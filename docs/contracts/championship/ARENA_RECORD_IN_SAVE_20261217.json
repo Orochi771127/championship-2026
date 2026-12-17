@@ -1,0 +1,17 @@
+{
+  "id": "ARENA_RECORD_IN_SAVE_20261217",
+  "classification": "OWNER_APPROVED_ADAPTATION: the Data Arena's own record and the evolution goals move into the save, so one account shows one progress on every device (Owner 2026-12-16 「不管從哪個裝置登錄他都會切到同一個遊戲進度」; 2026-12-17 the 3v3 Data Arena and the world map are part of it).",
+  "supersedes": {
+    "contract": "docs/contracts/championship/FIRST_STEPS_20261211.json",
+    "sourceLock": "src/championship/app/championshipStandaloneSave.js"
+  },
+  "saveField": {
+    "path": "progression.arenaRecord = { schemaVersion: 1, kind: 'DATA_ARENA_RECORDS', runs, wins, bestScore, bestVictorySeconds, lastPartnerId, lastMode, modes, relayLoadouts (the 32 changed last), relayLoadoutsRev, relayReserveId, relayThirdId, relayArenaId, rank: { rp, peakRp, streak, bestStreak }, briefingSeen } (optional; absent until something is played or chosen); progression.evolutionPins = { [instanceId]: { speciesIndex, branchIndex } } (optional; partners still held only)",
+    "owner": "src/championship/contracts/productArenaRecord.js",
+    "device": "championshipModernSave:dataArena:v1 keeps only the screen settings (shake, quality, touch layout); app/arenaRecordPort.js splits the two",
+    "migration": "none: a save without the fields loads unchanged. A record an older build left under the device key is taken over with the next write, and dropped when a new game or the account's save replaces the one on the device. The save key and schemaVersion are unchanged."
+  },
+  "sourceLocks": {
+    "src/championship/app/championshipStandaloneSave.js": "f6841fb095674b1ccb5f10fa8b18aae023d1e65a71c37e1d66113fd03b887df2"
+  }
+}

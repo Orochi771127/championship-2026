@@ -407,7 +407,7 @@ export function createElementVfxLayer({PIXI, ground, front, art = null, quality 
     if (d.ember) { d.ember.scale.set(d.unit * pop * d.flip, d.unit * pop); d.ember.alpha = fade * emberWeight(d.age); d.ember.visible = d.ember.alpha > 0.01; }
   }
   /** The signature backdrop over the field rectangle (world space). */
-  function storm({kind, palette, paletteKey = 'neutral', rect, center = null, bounds = null}) {
+  function storm({kind, palette, paletteKey = 'neutral', rect, center = null, intensity = 1, bounds = null}) {
     if (!rect || !stormTexture(kind, paletteKey, palette, 1)) return;
     for (const old of storms.splice(0)) old.sprites.forEach(s => s.destroy());
     const cx = center?.x ?? rect.x + rect.width / 2, cy = center?.y ?? rect.y + rect.height / 2;
@@ -423,7 +423,7 @@ export function createElementVfxLayer({PIXI, ground, front, art = null, quality 
       stormLayer.addChild(sprite);
       return sprite;
     });
-    storms.push({sprites, age: 0, life: reducedMotion ? 360 : ELEMENT_STORM_MS, weight: rich ? 1 : 0.7});
+    storms.push({sprites, age: 0, life: reducedMotion ? 360 : ELEMENT_STORM_MS, weight: (rich ? 1 : 0.7) * intensity});
     created.storms++;
   }
   /** Charge at a release point: an orb that swells while four glints spiral in. */

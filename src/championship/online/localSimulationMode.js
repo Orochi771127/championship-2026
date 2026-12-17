@@ -6,13 +6,17 @@
 // touches storage or the network, and its "rivals" are mirrors built from the
 // player's own partners by the hooks the service injects.
 
+import { ONLINE_OAUTH_PROVIDERS } from "./onlineServiceConfig.js";
+import { normalizeTamerCode, tamerCodeFromWords } from "../contracts/tamerCode.js";
+
 export const LOCAL_SIMULATION_MODE = "LOCAL_SIMULATION";
-export const SIMULATED_OAUTH_PROVIDERS = Object.freeze(["google", "facebook", "discord"]);
+export const SIMULATED_OAUTH_PROVIDERS = ONLINE_OAUTH_PROVIDERS;
 // Owner 2026-10-29: the same 6-character, 15-minute, single-use code shape as the cloud.
 export const TRANSFER_CODE_TTL_MS = 15 * 60 * 1000;
 const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const SIM_REWARD_BITS = 5000;
 
+const tamerCode = random => tamerCodeFromWords(Math.floor(random() * 0x100000000), Math.floor(random() * 0x100000000));
 function code(random, prefix, groups = 2, size = 4) {
   let out = prefix;
   for (let g = 0; g < groups; g++) { out += (g ? "-" : "") + Array.from({ length: size }, () => CROCKFORD[Math.floor(random() * 32)]).join(""); }
@@ -33,7 +37,7 @@ export function createLocalSimulationAdapter({
   const userId = `local-${code(random, "", 2).replace("-", "")}`.toLowerCase();
   let identity = null, defenseTeam = null, cloud = null, transfer = null, rewardPreviewed = false;
   const friends = new Map(), matches = new Map(), listeners = new Map(), presence = new Map();
-  const rivals = rivalNames.map((name, index) => ({ userId: `sim-${index + 1}`, tamerCode: code(random, "TM-"), tamerName: name, rankTitle: rivalRanks[index] ?? "",
+  const rivals = rivalNames.map((name, index) => ({ userId: `sim-${index + 1}`, tamerCode: tamerCode(random), tamerName: name, rankTitle: rivalRanks[index] ?? "",
     acePartner: {}, lastSeenAt: now(), hasDefenseTeam: true, simulated: true }));
   const notify = matchId => { const match = matches.get(matchId); for (const fn of listeners.get(matchId) ?? []) { try { fn(match); } catch { /* listener error */ } } };
   const result = (ok, extra = {}) => Object.freeze({ ok, ...extra });
@@ -42,7 +46,7 @@ export function createLocalSimulationAdapter({
     mode: LOCAL_SIMULATION_MODE,
     async ensureIdentity({ preferredCode = null, tamerName = "", rankTitle = "", acePartner = null } = {}) {
       // A simulated link survives a refresh of the card within this page (it is never stored).
-      identity = Object.freeze({ userId, tamerCode: preferredCode ?? identity?.tamerCode ?? code(random, "TM-"), tamerName, rankTitle, acePartner: acePartner ?? {},
+      identity = Object.freeze({ userId, tamerCode: preferredCode ?? identity?.tamerCode ?? tamerCode(random), tamerName, rankTitle, acePartner: acePartner ?? {},
         isAnonymous: identity?.isAnonymous ?? true, email: null, providers: identity?.providers ?? Object.freeze([]), simulated: true });
       return identity;
     },
@@ -91,7 +95,7 @@ export function createLocalSimulationAdapter({
     },
 
     async findTamer(input) {
-      const wanted = String(input ?? "").trim().toUpperCase();
+      const wanted = normalizeTamerCode(input);
       const rival = rivals.find(r => r.tamerCode === wanted);
       return rival ? { ...rival } : null;
     },

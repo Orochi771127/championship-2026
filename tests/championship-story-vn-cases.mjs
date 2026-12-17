@@ -53,7 +53,7 @@ test("three parts of main chapters, side stories, requests and the part-three hu
 });
 
 test("every key a chapter reads exists in all five locales, with the tamer and partner placeholders intact", () => {
-  assert.deepEqual(STORY_VN_LOCALES, ["zh-Hant", "en", "ja", "th", "vi"]);
+  assert.deepEqual(STORY_VN_LOCALES, ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]);
   const keys = Object.keys(STORY_VN_COPY["zh-Hant"]).sort();
   for (const locale of STORY_VN_LOCALES) assert.deepEqual(Object.keys(STORY_VN_COPY[locale]).sort(), keys, locale);
   for (const id of STORY_VN_CHAPTER_IDS) for (const key of storyVnChapterKeys(id)) assert.ok(keys.includes(key), `${id}: ${key}`);
@@ -303,7 +303,7 @@ test("the app wires the theater into the chart, the real battle and the reward l
   assert.match(app, /prepared\.freeMatch=Object\.freeze\(\{id:'story',kind:'STORY',presetIndices:\[\.\.\.presetIndices\],slots:3,entryFee:0,payout:0\}\)/);
   assert.match(app, /getGachaClaimedRewards\(\)\{requireSession\(\);return Object\.freeze\(\[\.\.\.gachaState\(\)\.claimed\]\);\}/);
   const html = read("championship.html");
-  assert.match(html, /href="\.\/src\/championship\/app\/ui\/storyVn\.css\?v=prelaunch-b2-20261208"/);
+  assert.match(html, /href="\.\/src\/championship\/app\/ui\/storyVn\.css\?v=zh-hans-20261217"/);
   for (const file of ["storyVnStage.js", "storyVnTheater.js", "storyVnDirector.js"]) {
     const source = read(`src/championship/presentation/story/${file}`).replace(/^\s*\/\/.*$/gm, "");
     assert.doesNotMatch(source, /requestAnimationFrame|getContext\(|new PIXI|THREE\./, `${file} stays DOM-only`);

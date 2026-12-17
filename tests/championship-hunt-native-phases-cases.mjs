@@ -166,3 +166,20 @@ test("wild RNG selects B2/B3 from channel-zero parity and scales endpoints", () 
     assert.deepEqual(channels, [0, parity % 2 ? 0xB3 : 0xB2]);
   }
 });
+
+test("capture arrival clears the portrait dock and its hint without moving unobstructed targets", () => {
+  const dock = { left: 10, right: 365, top: 730, bottom: 802 };
+  const hint = { left: 58, right: 317, top: 692, bottom: 724 };
+  const target = captureStorageTarget(375, 812, Object.freeze([hint, dock]));
+  assert.deepEqual(target, { x: 331, y: 656 });
+  const start = { x: 120, y: 481 };
+  const end = captureStorageVfxFrame({ phase: 2, counter: 60 }, start, target);
+  assert.deepEqual([end.x, end.y], [target.x, target.y]);
+  for (let counter = 0; counter <= 10; counter++) {
+    const frame = captureStorageVfxFrame({ phase: 3, counter }, start, target);
+    assert.ok(frame.y + 21 * frame.scale < hint.top);
+  }
+  const centerDock = { left: 297, right: 547, top: 308, bottom: 380 };
+  assert.deepEqual(captureStorageTarget(844, 390, [centerDock]), { x: 800, y: 320 });
+  assert.deepEqual(captureStorageTarget(375, 812), { x: 331, y: 742 });
+});

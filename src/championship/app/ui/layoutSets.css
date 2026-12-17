@@ -398,7 +398,7 @@ body[data-hunt-wide] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-controls-pa
 :root[data-layout-set="desktop"] .cm-gacha__pane--synth > .cm-gacha__actions { width: min(100%, 640px); justify-self: center; margin-inline: auto; }
 :root[data-layout-set="desktop"] dialog.cm-dialog:has(.cm-backpack) .cm-dialog__actions { grid-template-columns: minmax(0, 240px); justify-content: end; }
 :root[data-layout-set="desktop"] .cm-tamer-shell > .cm-brag-cta { width: min(100%, 360px); justify-self: start; }
-:root[data-layout-set="desktop"] .cm-tamer-shell .cm-passport__providers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:root[data-layout-set="desktop"] .cm-tamer-shell .cm-passport__providers { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 /* (dataArena.css loads with the arena, after this sheet.) */
 :root[data-layout-set="desktop"] .da-root.da-root .da-panel--select .da-actions { justify-content: flex-end; }
 :root[data-layout-set="desktop"] .da-root.da-root .da-panel--select .da-actions > .da-btn { flex: 0 1 280px; max-width: 280px; }
@@ -445,6 +445,13 @@ body[data-landscape-menu]:not([data-portrait-frame]) .cm-vs2-root[data-screen] .
 @media (max-height: 480px) {
   :root body[data-landscape-entry] #cm-title { --cm-entry-action-width: min(calc(86 * var(--cm-vw, 1vw)), 460px); }
   :root body[data-landscape-entry] #cm-title .cm-title__actions { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  /* With the sign-in keys there is a second row: lower keys, so both rows end above the screen's edge. */
+  :root body[data-landscape-entry] #cm-title:has(#cm-title-account:not([hidden])) { --cm-entry-action-width: min(calc(86 * var(--cm-vw, 1vw)), 460px); }
+  :root body[data-landscape-entry] #cm-title .cm-title__actions:has(#cm-title-account:not([hidden])) { gap: 10px; }
+  :root body[data-landscape-entry] #cm-title .cm-title__actions:has(#cm-title-account:not([hidden])) :is(.cm-button, .cm-title__account) { min-height: 44px; height: 44px; padding-block: 2px; }
+  :root body[data-landscape-entry] #cm-title .cm-title__actions:has(#cm-title-account:not([hidden])) .cm-button::after { content: none; }
+  :root body[data-landscape-entry] #cm-title .cm-title__actions:has(#cm-title-account:not([hidden])) #cm-new-game:first-child { grid-column: 1 / -1; }
+  :root body[data-landscape-entry] #cm-title .cm-title__account .cm-passport__provider-glyph { width: 18px; height: 18px; font-size: 16px; }
 }
 @media (max-height: 420px) { :root body[data-landscape-entry] #cm-title .cm-title__walker canvas { height: 76px; } }
 
@@ -947,6 +954,24 @@ dialog.cm-dialog:has(.cm-backpack) .cm-backpack__list:where(:not([hidden])) { di
 .cm-bag-slot { min-width:0; list-style:none; }
 .cm-bag-slot__key { position:relative; display:grid; width:100%; min-height:64px; justify-items:center; align-content:start; padding:3px 2px 12px; border-radius:8px; font:inherit; }
 .cm-bag-slot__key .cm-backpack__art { width:32px;height:32px; }
+.cm-backpack__art { position:relative; }
+/* Use the same category colours as the gacha. Shape is a second cue at bag scale. */
+.cm-backpack__art .cm-bag-skill, .cm-backpack__art .cm-bag-edition {
+  --g-ink:#171629;
+  position:absolute; box-sizing:border-box; pointer-events:none;
+  inset:auto -6px 0 auto; width:16px; height:16px;
+  display:grid; place-items:center; border:1.5px solid var(--g-ink); border-radius:50%;
+}
+.cm-bag-skill::after { content:""; width:9px; height:9px; background:var(--g-ink); clip-path:polygon(35% 0,65% 0,65% 60%,35% 60%,35% 75%,65% 75%,65% 100%,35% 100%); }
+.cm-bag-skill[data-category="HEAL"]::after { clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%); }
+.cm-bag-skill[data-category="CLEANSE"]::after { clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%); }
+.cm-bag-skill[data-category="BUFF"]::after { clip-path:polygon(50% 0,100% 53%,68% 53%,68% 100%,32% 100%,32% 53%,0 53%); }
+.cm-bag-skill[data-category="RESIST"]::after { clip-path:polygon(50% 0,95% 15%,85% 70%,50% 100%,15% 70%,5% 15%); }
+.cm-bag-skill[data-category="REVIVE"]::after { clip-path:polygon(0 18%,22% 0,50% 21%,78% 0,100% 18%,100% 46%,50% 100%,0 46%); }
+.cm-backpack__art .cm-bag-edition { background:#fff2bd; width:18px; height:18px; }
+.cm-bag-slot__key .cm-backpack__art[data-module-art] img { image-rendering:auto; filter:drop-shadow(0 1px 0 #191933); }
+.cm-bag-slot__key .cm-backpack__art[data-module-art="CORE"] { background:#b8d2ec; }
+.cm-bag-slot__key .cm-backpack__art[data-module-art="CORE"][data-rarity="SSR"] { background:#ffd979; }
 .cm-bag-slot__name { max-width:100%; font-size:.72em; white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
 .cm-bag-slot__count { position:absolute;bottom:0;right:3px;font-size:.72em; }
 .cm-bag-details { padding:0;list-style:none; }

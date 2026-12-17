@@ -18,16 +18,22 @@ function quadratic(start, control, end, progress) {
   };
 }
 
-export function captureStorageTarget(viewportWidth, viewportHeight) {
+export function captureStorageTarget(viewportWidth, viewportHeight, overlays = []) {
   if (!(viewportWidth > 0) || !(viewportHeight > 0)) {
     return freeze({ x: 0, y: 0 });
   }
-  // The recording lands in the lower tool/card rail, near its right edge.
-  // Keep the target inside the touch-safe viewport on narrow phones.
-  return freeze({
-    x: Math.max(28, viewportWidth - 44),
-    y: Math.max(28, viewportHeight - 70)
-  });
+  const x = Math.max(28, viewportWidth - 44);
+  let y = Math.max(28, viewportHeight - 70);
+  // The arrival frame expands to a 31px radius. Clear the bottom dock
+  // and its hint in order, leaving the original path on wider fields.
+  const clearance = 36;
+  for (const box of [...overlays].sort((a, b) => b.top - a.top)) {
+    if (box.right <= x - clearance || box.left >= x + clearance) continue;
+    if (box.top < y + clearance && box.bottom > y - clearance) {
+      y = Math.max(clearance, box.top - clearance);
+    }
+  }
+  return freeze({ x, y });
 }
 
 /**

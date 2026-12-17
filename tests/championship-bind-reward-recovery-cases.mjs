@@ -23,7 +23,7 @@ import { ONLINE_BIND_REWARD_BITS } from "../src/championship/app/onlineBindRewar
 const catalog = JSON.parse(fs.readFileSync("src/data/championship/catalogs/creature-species.r1.json", "utf8"));
 const presentation = JSON.parse(fs.readFileSync("docs/contracts/championship/raising-home-presentation.v1.json", "utf8"));
 const PROJECT = "https://abcdefghijklmnopqrst.supabase.co";
-const CONFIGURED = resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x" }, runtime: null });
+const CONFIGURED = resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x", accountFeaturesEnabled: true, bindRewardEnabled: true }, runtime: null });
 const UNCONFIGURED = resolveOnlineServiceConfig({ file: { supabaseUrl: "", supabaseAnonKey: "" }, runtime: null });
 const noWin = { addEventListener() {}, removeEventListener() {} };
 function memoryStorage({ failWrites = () => false } = {}) {
@@ -188,13 +188,14 @@ test("a final refusal or another account clears the pending claim; a simulation 
 test("main.js asks once per page after the session opens, and settles when the save holds the gift", () => {
   const source = fs.readFileSync("src/championship/app/main.js", "utf8");
   const body = source.slice(source.indexOf("async function recoverBindReward()"), source.indexOf("// OAuth return (Owner 2026-10-29)"));
-  assert.match(body, /if \(bindRewardRecoveryTried \|\| bindRewardRunning \|\| !onlineConfig\.configured\) return null;/);
+  assert.match(body, /if \(bindRewardRecoveryTried \|\| bindRewardRunning \|\| !onlineConfig\.bindReward\) return null;/);
   assert.match(body, /if \(app\.getOnlineBindReward\?\.\(\)\) \{ bindRewardRecoveryTried = true; onlineService\(\)\.settleBindReward\(\); return null; \}/);
   assert.match(body, /const saveId = app\.ensureSaveReference\?\.\(\);\n  if \(!saveId\) return null;/);
   assert.match(body, /onlineService\(\)\.recoverBindReward\(\{ saveRef: await sha256Hex\(saveId\) \}\)/);
   assert.match(source, /const saveId = app\.ensureSaveReference\?\.\(\);\n    const out = await onlineService\(\)\.claimBindReward\(\{ saveRef: saveId \? await sha256Hex\(saveId\) : null \}\);/);
   assert.ok(!/getSaveReference/.test(source), "claims never name an id that is not stored");
   assert.equal(source.match(/if \(paid\?\.ok \|\| paid\?\.reason === 'BIND_REWARD_ALREADY_CLAIMED'\) onlineService\(\)\.settleBindReward\(\);/g)?.length, 2, "both payers settle");
-  assert.match(source, /if \(returned\) void handleOnlineAuthReturn\(returned\); else void recoverBindReward\(\);/);
-  assert.match(source, /else if \(identity && identity\.isAnonymous === false\) await recoverBindReward\(\);/);
+  // The sign-in is finished before the save opens (one account, one progress); the gift still waits for the open save.
+  assert.match(source, /function takeOnlineAuthReturn\(\) \{ const provider = bindRewardDue; bindRewardDue = null; void \(provider \? runBindReward\(provider\) : recoverBindReward\(\)\); \}/);
+  assert.match(source, /if \(!identity\.bindRewardClaimed && onlineConfig\.bindReward\) bindRewardDue = /);
 });

@@ -10,7 +10,7 @@ export const HUNT_FEEDBACK_ART_MANIFEST='assets/production/internal-faithful-bas
 export function huntFeedbackBinding(object){
   if(object.kind==='SHOT_IMPACT')return {kind:'SHOT',item:object.status,sequence:0,remaining:object.remaining};
   if(object.kind==='TOOL_BURST')return {kind:object.sourceKind,item:object.itemIndex,sequence:object.sequence,remaining:object.remaining};
-  if(['BOMB','MINE'].includes(object.kind))return {kind:object.kind,item:object.itemIndex,sequence:object.state===4?1:0,elapsed:object.visualTicks??0};
+  if(['BOMB','MINE'].includes(object.kind))return {kind:object.kind,item:object.itemIndex,sequence:object.state>=4?1:0,elapsed:object.visualTicks??0};
   if(object.kind==='MEAT')return {kind:'MEAT',item:object.itemIndex,sequence:3-object.tier,elapsed:0}; // 02113540..598 quarter thresholds
   if(object.kind==='DECOY')return {kind:'DECOY',item:object.itemIndex,sequence:object.sequence,elapsed:object.visualTicks}; // 02127DD8, 02128198, 021280F0
   if(object.kind==='LIGHT')return {kind:'LIGHT',item:object.itemIndex,sequence:0,elapsed:object.visualTicks}; // 0212432C
@@ -37,12 +37,13 @@ export function huntTrapLayers(object){
 // The strong trap is a solid pad with a cage over it; on the overlay the pad covered the partner it
 // held, so nothing could be seen inside the cage. Its pad now lies under whoever stands on it and its
 // cage, rim and glints stand in front of the held partner, behind anyone walking past in front.
-// The plain trap's ground marks lie under the partners too. Its pillars and arcs stay on the overlay.
+// The starter trap has a solid centre post. Keep both it and its arc
+// behind the captive, with the arc above the posts in the Pixi fallback.
 export function huntPlacedDepth(object){
   if(object.kind==='MEAT')return 0;
   if(object.kind!=='CAPTURE_TRAP')return null;
   if(object.itemIndex===1)return object.visualBinding?36:-30;
-  return object.triggered?null:-41;
+  return object.visualBinding?-40:-41;
 }
 
 export function validateHuntFeedbackArt(manifest){return structuredClone(validatePublicRenderDescriptor(manifest,'hunt-feedback'));}

@@ -13,7 +13,7 @@ import { CAGE_DISPLAY_CAPACITY_OVERRIDES } from '../src/championship/cage/cageEf
 import { SHOP_DESCRIPTIONS_ZH } from '../src/championship/text/catalogs.zhHant.js';
 import { TOOLBAR_MENU_GROUPS, TOOLBAR_PRODUCT_ENTRIES, TOOLBAR_QUICK_ENTRIES } from '../src/championship/app/championshipToolbar.js';
 import { backpackSections } from '../src/championship/app/ranchBackpack.js';
-import { ranchDiscoveryReward, ranchDiscoveryTotals } from '../src/championship/app/ranchDiscoveryJournal.js';
+import { ranchDiscoveryReward, ranchDiscoveryTotals, ranchWaitingTotals } from '../src/championship/app/ranchDiscoveryJournal.js';
 import { shopItemName } from '../src/championship/text/zhHant.js';
 
 const WR = 'championship:2026:cage:waiting-room', cage = (n) => `championship:2026:cage:${n}`;
@@ -120,4 +120,20 @@ test('the bag lists owned supplies; journal finds name the records they credit',
   assert.equal(ranchDiscoveryReward('bits').bits, 20);
   const totals = ranchDiscoveryTotals([{ kind: 'food' }, { kind: 'bits' }, { kind: 'food' }]);
   assert.deepEqual(totals.map((t) => [t.name, t.quantity]), [[shopItemName(0), 4], ['金幣', 20]]);
+});
+
+test('the journal lists one row per item: twelve finds and the waiting stroll finds total together', () => {
+  // Owner 2026-12-15 screenshot: twelve one-find rows repeated 飼料 ×2 and named an unnamed partner 拍檔.
+  const cycle = ['food', 'bits', 'herb', 'food', 'bits', 'rare'];
+  const pending = Array.from({ length: 12 }, (_, i) => ({ id: i + 1, kind: cycle[i % 6] }));
+  const stroll = [{ reward: 'feed', quantity: 1 }, { reward: 'bits', quantity: 1 }, { reward: 'woundMedicine', quantity: 2 }, { reward: 'nope', quantity: 9 }];
+  const rows = ranchWaitingTotals(pending, stroll);
+  assert.equal(new Set(rows.map((r) => r.bits ? 'bits' : r.record)).size, rows.length, 'no item twice');
+  const of = (pick) => rows.find(pick)?.quantity;
+  assert.equal(of((r) => r.bits), 4 * 20 + 30, 'four discoveries of 20 and one stroll find of 30');
+  assert.equal(of((r) => r.record === 0), 4 * 2 + 1, 'feed: four discoveries of 2 and one stroll find');
+  assert.equal(of((r) => r.record === 1), 2);
+  assert.equal(of((r) => r.record === 2), 2 + 2, 'wound medicine: two herb discoveries and a stroll find of 2');
+  assert.ok(rows.length <= 5, `${rows.length} rows`);
+  assert.deepEqual(ranchWaitingTotals([], []), []);
 });

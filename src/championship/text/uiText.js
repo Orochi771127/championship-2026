@@ -1,7 +1,9 @@
 // Display-only PRODUCT_AUTHORED copy. Never translate identifiers or saved input.
 import { formatNumber, getLocale, pluralCategory } from "./locale.js";
 import { growthStageUiAlias } from "./growthStageTerms.js";
-import { PATTERNS_EN, TEXT_EN, UI_COPY_EN, UNTRANSLATED_PROPER_NOUNS } from "./uiText.en.js";
+import { isFixedNameZh, translatedNameFromZh } from "./speciesNames.js";
+import { HANS_LOCALE, keepAsTyped, toHans, withoutKeepMarks } from "./zhHans.js";
+import { PATTERNS_EN, TEXT_EN, UI_COPY_EN } from "./uiText.en.js";
 import { PATTERNS_JA, TEXT_JA, UI_COPY_JA } from "./uiText.ja.js";
 import { PATTERNS_TH, TEXT_TH, UI_COPY_TH } from "./uiText.th.js";
 import { PATTERNS_VI, TEXT_VI, UI_COPY_VI } from "./uiText.vi.js";
@@ -30,8 +32,8 @@ export const UI_COPY = Object.freeze({
   "ACCOUNT_MENU_HINT": "遊客通行證、綁定帳號與雲端備份",
   "TAMER_OPEN_FRIENDS": "名片",
   "TAMER_OPEN_ACCOUNT": "同步",
-  "RANCH_JOURNAL_ABOUT": "拍檔會在相通的牧場步道自由溜達！全牧場每 2 小時帶回 1 份發現（最多囤放 12 份），就算離線也會持續累積，找到的好東西絕不會過期。",
-  "RANCH_JOURNAL_EMPTY": "拍檔正四處東聞西嗅呢，過一會兒再來看看牠撿到了什麼寶！",
+  "RANCH_JOURNAL_ABOUT": "拍檔在打通的步道散步、相遇時，會撿到東西。",
+  "RANCH_JOURNAL_EMPTY": "還沒撿到東西，晚點再來看。",
   "RANCH_JOURNAL_NONE": "等剛孵化的拍檔住進牧場，牠就會開始替你四處尋寶囉。",
   "RANCH_JOURNAL_FULL": "背包或錢包滿出來的戰利品會先寄放在這裡，清出空間隨時來領！",
   "RANCH_JOURNAL_COLLECT": "收下發現",
@@ -238,7 +240,7 @@ export const UI_COPY = Object.freeze({
   "CHALLENGE_RULE_SAFE": "落敗保留已拾取戰利品・可隨時帶回",
   "CHALLENGE_THREAT_LINE": "第 1 波：敵 ×1・第 3 波起 3 敵・第 4 波起逐波強化",
   "CHALLENGE_TEAM_RESONANCE": "陣營共鳴：{label}",
-  "CHALLENGE_NO_RESONANCE": "未觸發陣營共鳴（3 同陣營或 3 不同陣營啟動）",
+  "CHALLENGE_NO_RESONANCE": "未觸發陣營共鳴（同陣營 2 隻，或三陣營各 1 隻）",
   "TAMER_UPGRADE_SHORT": "強化馴獸師",
   "DATA_ARENA_SIDE_TAG": "手動接力支線",
   "JOURNEY_NO_TEAM_HINT": "目前還沒有可出戰的拍檔（培育蛋孵化後即可出戰，或先去狩獵捉第一隻拍檔）。",
@@ -778,6 +780,7 @@ export function uiText(value, params) {
   if (loc === "ja") return localizedText(value, params, UI_COPY_JA, TEXT_JA, PATTERNS_JA);
   if (loc === "th") return localizedText(value, params, UI_COPY_TH, TEXT_TH, PATTERNS_TH);
   if (loc === "vi") return localizedText(value, params, UI_COPY_VI, TEXT_VI, PATTERNS_VI);
+  if (loc === HANS_LOCALE) return simplifiedText(value, params);
   if (Object.hasOwn(PARTNER_LABELS_ZH, value)) return fillTemplate(PARTNER_LABELS_ZH[value], params);
   if (Object.hasOwn(UI_COPY, value)) return fillTemplate(UI_COPY[value], params);
   for (const [pattern, format] of PATTERNS) {
@@ -785,6 +788,30 @@ export function uiText(value, params) {
     if (match) return format(...match.slice(1));
   }
   return fillTemplate(value, params);
+}
+
+/**
+ * The zh-Hant wording in Simplified Chinese. The template is converted before
+ * its placeholders are filled, and a string the game did not write itself is
+ * left alone: a screen that hands a partner's nickname to the text layer gets
+ * it back as the player typed it.
+ */
+function simplifiedText(value, params) {
+  const source = withoutKeepMarks(value);
+  if (Object.hasOwn(PARTNER_LABELS_ZH, source)) return fillTemplate(toHans(PARTNER_LABELS_ZH[source]), params);
+  if (Object.hasOwn(UI_COPY, source)) return fillTemplate(toHans(UI_COPY[source]), params);
+  for (const [pattern, format] of PATTERNS) {
+    const match = source.match(pattern);
+    if (match) return toHans(format(...match.slice(1).map((part) => (part && HAN.test(part) ? keepAsTyped(part) : part))));
+  }
+  return fillTemplate(isAuthored(source, params) ? toHans(source) : source, params);
+}
+
+/** A string from the game's own copy. TEXT_EN holds every line the source shows (check-locale-coverage). */
+function isAuthored(value, params) {
+  if (Object.hasOwn(TEXT_EN, value) || isFixedNameZh(value) || (params && value.includes("{"))) return true;
+  if (HAN.test(value) && value !== toHans(value)) missing.add(value);
+  return false;
 }
 
 function localizedText(value, params, uiCopyTable, textTable, patternsTable) {
@@ -802,7 +829,7 @@ function localizedText(value, params, uiCopyTable, textTable, patternsTable) {
     const match = value.match(pattern);
     if (match) return format(...match.slice(1));
   }
-  return fillTemplate(value, params);
+  return translatedNameFromZh(value, getLocale()) ?? fillTemplate(value, params);
 }
 
 const HAN = /[㐀-鿿豈-﫿]/;
@@ -822,7 +849,9 @@ function englishText(value, params) {
     const match = value.match(pattern);
     if (match) return format(...match.slice(1));
   }
-  if (HAN.test(value) && !UNTRANSLATED_PROPER_NOUNS.has(value)) missing.add(value);
+  const name = translatedNameFromZh(value, "en");
+  if (name) return name;
+  if (HAN.test(value)) missing.add(value);
   return fillTemplate(value, params);
 }
 
@@ -969,7 +998,9 @@ const TAMER_FIELD_LABELS_ZH = Object.freeze({
   name: '名稱', rank: '階級', money: '持有金額', time: '遊玩時間', license: '育成執照', have: '收納容量', cage: '設施格數'
 });
 
-export const TAMER_FIELD_LABELS = new Proxy(TAMER_FIELD_LABELS_ZH, {
+// Over a copy: a proxy must answer a frozen target's own values, so over the frozen table every language
+// but zh-Hant threw here and the tamer page did not open.
+export const TAMER_FIELD_LABELS = new Proxy({ ...TAMER_FIELD_LABELS_ZH }, {
   get(target, prop) {
     if (typeof prop !== "string") return target[prop];
     const zh = target[prop];

@@ -1,14 +1,15 @@
-import { EMOTE_ICONS, drawRanchPixels, drawRanchCrest, drawRanchCount } from './ranchPixelIndicators.js';
+import { EMOTE_ICONS, drawRanchPixels, drawRanchCrest, drawRanchCount, anchorPartnerSignal } from './ranchPixelIndicators.js';
 import {createCareImageTextureScope} from './careImageTextureScope.js';
 import {createRaisingAppearanceFrames} from './raisingAppearanceFrame.js';
 import { getReviewedRaisingContactShadow } from './raisingContactShadow.js';
 import { getRaisingFootprintShadow } from './raisingFootprintShadow.js';
-import { stepFacingTurn } from '../grounding/facingTurn.js';
+import { stepFacingTurn, ranchTravelFlip } from '../grounding/facingTurn.js';
 import {createPixiAssetScope} from '../pixiCharacterRuntimeBundle.js';
 import {isOriginalRuntimeLocation} from '../originalRuntimeLocation.js';
 import publicCare from '../../../../assets/production/public-runtime/raising-care.v1.json' with {type:'json'};
 import ranchFood from '../../../data/championship/ranch-food-cells.v1.json' with {type:'json'};
 import {careGroundEllipse,drawCareGroundShadow} from './raisingCareGround.js';
+import {foodPicture,foodContact,drawPantryFly,drawBite,drawSweepDust,drawCareSuccess,removedWaste,sweepIntoPan,dropScale} from './ranchCareMotion.js';
 // INT-RH2 Raising field -- a scene on the single Championship Pixi stage.
 //
 // VS1 created its own Application here. VS2 needs a second playable field, and
@@ -225,6 +226,7 @@ export async function mountRaisingFieldPixiPresentation({
   }
   const foodGraphics = new Map();
   const wasteGraphics = new Map();
+  let wasteSampled = false;
   const evolutionGlow=new PIXI.Graphics();evolutionGlow.eventMode='none';fxLayer.addChild(evolutionGlow);
   const emoteLayer=new PIXI.Container({label:'partner emotes'});emoteLayer.eventMode='none';fxLayer.addChild(emoteLayer);
   // Awakening raising (OWNER_APPROVED_ADAPTATION 2026-11-02): a partner close to learning a form wears a hex crest
@@ -352,27 +354,33 @@ export async function mountRaisingFieldPixiPresentation({
   // original glyph band. Private reference decorations are not a public input.
   const silhouette=new PIXI.ColorMatrixFilter();silhouette.matrix=[0,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,1,0];
   let evolutionCamera=null;
-  // Licensed original cells (common/i000_item) carry their own size and sprite
-  // origin, so each one is placed by its own geometry rather than a shared
-  // square. The celebration platter and cake (items/ranch-food-r1) are drawn
-  // in the same style and carry the same fields, spoiled poses included.
-  const FOOD_KINDS=['meat','protein','feast','cake'];
+  // Only the held broom uses the shared UI sheet. Food and droppings have
+  // separate field-only cells, all anchored at the native floor point.
   async function loadCareArt() {
     const art=new Map();
     const local=isOriginalRuntimeLocation();
     if(!local)return art;
-    await Promise.all([...publicCare.cells,...ranchFood.cells].map(async cell=>art.set(`${cell.role}-${cell.pose}`,{
+    await Promise.all([...publicCare.cells.filter(c=>c.role==='broom'),...ranchFood.cells,...ranchFood.scenery].map(async cell=>art.set(`${cell.role}-${cell.pose}`,{
       texture:await careImageTextures.load(new URL('../../../../'+cell.src,import.meta.url).href),
       width:cell.nativeWidth,height:cell.nativeHeight,
       anchorX:cell.nativeAnchorX/cell.nativeWidth,anchorY:cell.nativeAnchorY/cell.nativeHeight})));
     return art;
   }
-  const toolPreview = careArt.size?new PIXI.Sprite(careArt.get('broom-0').texture):null;
-  if(toolPreview){toolPreview.eventMode='none';toolPreview.visible=false;
-    toolPreview.label='Clean broom and dustpan';fxLayer.addChild(toolPreview);}
-  // i000_item plays spoiled food, waste and the sweep as two poses of 18
-  // native ticks each (sequences 4, 9, 10 and 11), and gives meat and the
-  // capsule one spoiled identity apiece rather than one per remaining amount.
+  const toolPreview = careArt.size ? new PIXI.Container() : null;
+  // One reusable visual handoff. The removed record is never kept in the scene.
+  const swept = toolPreview && new PIXI.Sprite();
+  const broom = toolPreview && new PIXI.Sprite();
+  if(toolPreview){
+    toolPreview.eventMode='none';toolPreview.visible=false;
+    toolPreview.label='Clean broom and dustpan';
+    toolPreview.addChild(swept,broom);
+    fxLayer.addChild(toolPreview);
+  }
+  // All accents share the scene lifespan and clamp of the existing ticker.
+  const careFx=new PIXI.Graphics();
+  careFx.eventMode='none';careFx.label='Care accents';
+  fxLayer.addChild(careFx);
+  // Retain the original two-phase clock for the sweep, waste and spoilage.
   const NATIVE_POSE_MS=18*560190/33513982*1000;
   const placeCare=(sprite,art)=>{sprite.texture=art.texture;sprite.anchor.set(art.anchorX,art.anchorY);};
   let pointerPreview=null,cleanFeedback=null,careElapsed=0;
@@ -589,6 +597,8 @@ export async function mountRaisingFieldPixiPresentation({
 
   const fieldSound = kind => app.canvas?.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind } }));
 
+  fieldSound('ranch-prime');
+
   function finishDrag(event) {
     if (cameraDrag && (event.pointerId === undefined || cameraDrag.pointerId === event.pointerId)) {
       const completed=cameraDrag;
@@ -597,12 +607,15 @@ export async function mountRaisingFieldPixiPresentation({
       if(!completed.moved&&event.type!=="pointercancel"&&event.type!=="pointerupoutside"&&["feed","protein","clean"].includes(completed.tool)) {
         const point=screenToNativeGround(event.global??{x:completed.startX,y:completed.startY});
         if(point){if(completed.tool==='clean') {
-          if (source.intents.cleanFood?.({...point,checkpoint:completed.tutorialCheckpoint})) fieldSound('sweep');
+          const before=!reducedMotion && toolPreview ? source.getWasteFrame?.() : null;
+          const cleaned=source.intents.cleanFood?.({...point,checkpoint:completed.tutorialCheckpoint});
+          if (cleaned) fieldSound('sweep');
           // Tool feedback is transient presentation; removal stays app-owned.
-          cleanFeedback={point,elapsed:0};
+          const gone=cleaned && before?.length ? removedWaste(before,source.getWasteFrame()) : null;
+          cleanFeedback={point:gone ?? point,elapsed:0,cleaned,wastePose:gone ? carePose() : null};
         } else {
           const placed = source.intents.placeFood?.({...point,protein:completed.tool==='protein',checkpoint:completed.tutorialCheckpoint});
-          if (placed?.ok) fieldSound('feed');
+          if (placed?.ok) fieldSound(completed.tool === 'protein' ? 'protein' : 'feed');
         }}
       }
       // Owner 2026-09-16: the readout now floats over the habitat, so tapping
@@ -633,7 +646,8 @@ export async function mountRaisingFieldPixiPresentation({
     if(!completed.moved&&event.type!=='pointercancel'&&event.type!=='pointerupoutside'
       &&['medicine','woundMedicine'].includes(completed.tool)) {
       const treatment = source.intents.treatResident?.(completed.creatureId,completed.tool==='woundMedicine'?0:1,completed.tutorialCheckpoint);
-      if (treatment?.applied) fieldSound('treatment');
+      if (treatment?.applied) fieldSound(treatment.success === false ? 'care-failed'
+        : completed.tool === 'woundMedicine' ? 'bandage' : 'treatment');
     }
     // OVL18 0210C4FC: release before ten native frames selects request 7E.
     // A cancelled pointer never becomes a tool action.
@@ -699,7 +713,7 @@ export async function mountRaisingFieldPixiPresentation({
     });
   }
 
-  function createActor(resident) {
+  function createActor(resident, heldPose = null) {
     const root = new PIXI.Container({ label: resident.displayName });
     const shadow = new PIXI.Graphics().ellipse(0, 3, 42, 12).fill({ color: 0x02070a, alpha: 0.38 });
     // The pick is the interface's one living colour (mint, 2026-09-29), drawn as
@@ -708,7 +722,7 @@ export async function mountRaisingFieldPixiPresentation({
     // A canonical species must never appear to hatch into a fabricated animal
     // while its atlas loads (or fails). DOM status owns loading/error feedback.
     const canonicalSpecies=/^(championship:creature:)?species-\d{3}$/.test(resident.speciesId);
-    const fallback = canonicalSpecies ? new PIXI.Container({label:'resident art pending'}) : fallbackCreature(PIXI);
+    const fallback = heldPose?.sprite ?? (canonicalSpecies ? new PIXI.Container({label:'resident art pending'}) : fallbackCreature(PIXI));
     selection.visible = resident.selected;
     root.addChild(shadow, selection, fallback);
     actorLayer.addChild(root);
@@ -720,6 +734,7 @@ export async function mountRaisingFieldPixiPresentation({
       shadow,
       selection,
       fallback,
+      heldScale: heldPose?.scale,
       sprite: null,
       characterController: null,
       characterReactionActive: false,
@@ -813,6 +828,7 @@ export async function mountRaisingFieldPixiPresentation({
     } catch (error) {
       if(disposed||token!==entry.loadToken)return;
       assetFailures += 1;
+      if (entry.heldScale != null && entry.fallback) entry.fallback.visible=false;
       entry.assetState='error';entry.assetError=error.message;reportResidentAssets();
       onFallback(`CHAMPIONSHIP_RESIDENT_ART_FAILED ${resident.speciesId}: ${error.message} ${JSON.stringify(characterBundle?.getDiagnostics?.().failures??[])}`);
     }
@@ -957,9 +973,22 @@ export async function mountRaisingFieldPixiPresentation({
     for (const frameResident of frame.residents) {
       const resident = shownResident(frameResident);
       const previous = actors.get(resident.creatureId);
+      let heldPose = null;
       if (previous && previous.speciesId !== resident.speciesId) {
         const species = id => Number(/species-(\d+)$/.exec(id)?.[1]);
-        if (species(previous.speciesId) < 8 && species(resident.speciesId) >= 8) fieldSound('hatch');
+        const from = species(previous.speciesId), to = species(resident.speciesId);
+        if (from < 8 && to >= 8) fieldSound('hatch');
+        // Hatching and learned appearances can outpace a cold atlas. Retain
+        // only this partner's last verified sprite until its replacement loads.
+        // Evolution owns its own reveal and must never flash the previous form.
+        if (from >= 0 && to >= 8 && !previous.evolutionActive && previous.root.visible) {
+          const sprite = previous.nativeFramePresenter ? previous.sprite
+            : previous.heldScale != null ? previous.fallback : null;
+          if (sprite?.visible) {
+            heldPose = {sprite, scale:previous.root.scale.y};
+            previous.root.removeChild(sprite);
+          }
+        }
         previous.loadToken++;
         if (drag?.creatureId === resident.creatureId) drag=null;
         actorLayer.removeChild(previous.root);previous.root.destroy({children:true});
@@ -968,7 +997,7 @@ export async function mountRaisingFieldPixiPresentation({
         previous.emote?.destroy({children:true});previous.sleepZ?.destroy({children:true});
         actors.delete(resident.creatureId);
       }
-      const entry = actors.get(resident.creatureId) ?? createActor(resident);
+      const entry = actors.get(resident.creatureId) ?? createActor(resident, heldPose);
       entry.selection.visible = resident.selected;
       entry.root.zIndex = Math.round(resident.lane.y * 1000);
       if (drag?.creatureId !== resident.creatureId||drag?.carried) {
@@ -982,9 +1011,10 @@ export async function mountRaisingFieldPixiPresentation({
         applyNativeCharacterCellGeometry(entry.sprite,entry.nativeFramePresenter.apply(actorFrame));
       }
       // A facing-locked clip (front-facing handoff art) is never mirrored by facing.
-      const flipX=Boolean(entry.nativeFramePresenter&&actorFrame?.flipBits&1)&&!entry.nativeFramePresenter?.getSnapshot()?.facingLocked;
+      const flipX=Boolean(entry.nativeFramePresenter&&ranchTravelFlip(entry.travel??={},actorFrame))&&!entry.nativeFramePresenter?.getSnapshot()?.facingLocked;
       const geometry = actorGeometry(entry,undefined,flipX);
-      const scale = geometry ? nativeScale : clamp(Math.min(app.screen.width / 390, app.screen.height / 620), 0.78, 1.18);
+      const holdingPose = entry.fallback && entry.heldScale != null;
+      const scale = geometry ? nativeScale : holdingPose ? entry.heldScale : clamp(Math.min(app.screen.width / 390, app.screen.height / 620), 0.78, 1.18);
       const facing = resident.facing === "left" ? -1 : 1;
       if (geometry) {
         entry.sprite.scale.set(geometry.spriteScale*raisingTurn(entry,flipX),geometry.spriteScale);
@@ -993,7 +1023,7 @@ export async function mountRaisingFieldPixiPresentation({
         decorateActor(entry,geometry);
       }
       entry.nativeScale = geometry ? nativeScale : null;
-      entry.root.scale.set(scale * (entry.nativeFramePresenter?1:facing), scale);
+      entry.root.scale.set(scale * (entry.nativeFramePresenter||holdingPose?1:facing), scale);
       entry.restScale=scale;
       if (resident.intent === "care-reaction") playReaction(entry, resident, frame.revision);
     }
@@ -1322,13 +1352,14 @@ export async function mountRaisingFieldPixiPresentation({
     }
     fieldArt?.update(ticker.deltaMS);
     careElapsed+=Math.min(100,Math.max(0,ticker.deltaMS));
-    drawFood();
-    drawWaste();
-    drawCareTool(ticker.deltaMS);
-    evolutionGlow.clear();
+    careFx.clear();
     const lifecycle=source.getLifecycleFrame?.()?.evolution;
     const activeFrame=lifecycle?source.getActorFrame?.(lifecycle.instanceId)?.evolution:null;
     const covered=!!activeFrame&&activeFrame.phase>=1;
+    drawFood(covered);
+    drawWaste();
+    drawCareTool(ticker.deltaMS);
+    evolutionGlow.clear();
     evolutionBackdrop.clear();evolutionWriting.visible=covered&&activeFrame.target>=0&&activeFrame.phase>=2;
     if(covered){
       evolutionBackdrop.rect(0,0,app.screen.width,app.screen.height).fill(evolutionWriting.visible?0x08163f:0x000000);
@@ -1340,8 +1371,12 @@ export async function mountRaisingFieldPixiPresentation({
         evolutionWords.forEach((word,index)=>{const i=EVOLUTION_TEXT_ROWS[index].row;word.x=((i*113+activeFrame.totalFrames*(i%2?1:-1))%(app.screen.width+220)+app.screen.width+220)%(app.screen.width+220)-150;word.y=evolutionWritingY(i,app.screen.height);});
       }
     }
+    careFx.visible=!covered;
     for(const g of foodGraphics.values())g.visible=!covered;for(const g of wasteGraphics.values())g.visible=g.careShadow.visible=!covered;
     const trainingLabels=[];
+    const autoCare=fieldArt?.threeScene ? source.getAutoCareFrame?.() ?? null : null;
+    // A riding partner is drawn above its normal ground-level sprite.
+    const passengerLift=scale=>Math.max(18,10*scale);
     readPartnerLife(covered);
     drawAwakeningCrests(covered);stepAwakeningCeremonies();
     for (const [creatureId, entry] of actors) {
@@ -1349,8 +1384,20 @@ export async function mountRaisingFieldPixiPresentation({
       const native=actorFrameFor(creatureId);
       if (!covered && native?.state === 8 && !entry.stroking) fieldSound('stroke');
       entry.stroking = native?.state === 8;
+      if (native) {
+        const sleeping = native.state === 4 && native.speciesIndex >= 8;
+        if (!covered && sleeping && entry.sleeping === false) fieldSound('sleep');
+        entry.sleeping = sleeping;
+        const working = native.training?.phase === 0 && native.training.lanes.some(lane =>
+          lane.stage >= 2 && lane.command && lane.command.outcome !== 'BLOCKED');
+        if (!covered && working && entry.working === false) fieldSound('training');
+        entry.working = working;
+      }
       drawNativeFeedback(entry,native,covered,'feedback');
-      drawNativeFeedback(entry,native,covered,'statusFeedback');
+      // On failure the condition persists. Its bubble can cover the entire
+      // result glyph, so yield that space until the native reaction ends.
+      const failedTreatment=native?.treatment?.success===false;
+      drawNativeFeedback(entry,native,covered||failedTreatment,'statusFeedback');
       // OVL18 02110FB0: native stars in the recovery cages, same effect bank as the icons.
       drawNativeFeedback(entry,native,covered,'recoveryStars');
       drawTreatment(entry,native?.treatment,covered);
@@ -1358,7 +1405,7 @@ export async function mountRaisingFieldPixiPresentation({
       if(!covered&&native?.training?.phase===0&&native.positionQ12){
         const point=raisingNativeToScreen(native.positionQ12,fieldArt?.field,view,cameraX),scale=getRaisingNativePixelScale(fieldArt?.field,view);
         if(point)native.training.lanes.forEach((lane,index)=>{if(lane.stage>=2&&lane.command&&lane.command.outcome!=='BLOCKED')
-          trainingLabels.push({id:`${creatureId}:${index}`,command:lane.command,x:point.x,y:point.y-(22+lane.rise/4096)*scale,alpha:Math.max(0,lane.alpha/31),scale});});
+          trainingLabels.push({creatureId,id:`${creatureId}:${index}`,command:lane.command,x:point.x,y:point.y-(22+lane.rise/4096)*scale,alpha:Math.max(0,lane.alpha/31),scale});});
       }
       if(native?.positionQ12&&fieldArt?.field?.presentationMode==='NATIVE_RANCH'&&(drag?.creatureId!==creatureId||drag?.carried||drag?.nativeHand)) {
         const point=raisingNativeToScreen(native.positionQ12,fieldArt.field,view,cameraX);
@@ -1375,7 +1422,7 @@ export async function mountRaisingFieldPixiPresentation({
           {const visualFrame=entry.nativeFramePresenter.apply(frame);if(entry.sprite){
             if(entry.nativeScale!==null)applyNativeCharacterCellGeometry(entry.sprite,visualFrame);
             entry.visualLift=(frame.positionQ12?.[2]??0)/4096;
-            const flip=Boolean(frame.flipBits&1)&&!visualFrame?.facingLocked;
+            const flip=ranchTravelFlip(entry.travel??={},frame)&&!visualFrame?.facingLocked;
             const geometry=entry.nativeScale!==null?actorGeometry(entry,visualFrame?.geometry,flip):null;
             if(geometry){entry.sprite.scale.set(geometry.spriteScale);entry.baseSpriteScale=geometry.spriteScale;entry.sprite.x=geometry.offset.x;decorateActor(entry,geometry);}
             if(entry.nativeScale!==null)entry.root.scale.x=Math.abs(entry.root.scale.x);
@@ -1393,10 +1440,10 @@ export async function mountRaisingFieldPixiPresentation({
         entry.sprite.update(ticker);
       }
       drawEvolution(entry,native);
-      drawPartnerEmote(entry,covered);
+      const riding=autoCare?.cleaners?.some(bot=>bot.rider===creatureId);
+      drawPartnerEmote(entry,covered,riding?passengerLift(entry.nativeScale):0);
       drawSleepZzz(entry,native,covered);
     }
-    onTrainingFrame(trainingLabels);
     const cageBadges=[],automationEvents=[];
     if(!covered&&fieldArt?.field){
       const nativeScale=getRaisingNativePixelScale(fieldArt.field,view),lift=fieldArt.field.view?.screenLift??16*Math.cos(52*Math.PI/180);
@@ -1405,21 +1452,32 @@ export async function mountRaisingFieldPixiPresentation({
       for(const tag of source.getCageAutomation?.()??[]){
         if(!tag.positionQ12)continue;
         const point=raisingNativeToScreen(tag.positionQ12,fieldArt.field,view,cameraX);
-        if(point)cageBadges.push({...tag,x:point.x,y:point.y-groundLift(tag.positionQ12)-tag.lift*nativeScale});
+        if(!point)continue;
+        const floorY=point.y-groundLift(tag.positionQ12);
+        let y=floorY-tag.lift*nativeScale;
+        if(tag.kind==='CLEAN' && autoCare?.cleaners?.some(bot=>bot.key===tag.id && bot.rider)){
+          // The usual countdown sits directly on the passenger. Clear both
+          // the rider and its emote, or tuck the label below near the top HUD.
+          const above=y-Math.max(58,30*nativeScale)-passengerLift(nativeScale);
+          y=above>=80 ? above : floorY+Math.max(36,17*nativeScale);
+        }
+        cageBadges.push({...tag,x:point.x,y});
       }
       for(const event of source.getAutomationEvents?.()??[]){
         const point=event.positionQ12?raisingNativeToScreen(event.positionQ12,fieldArt.field,view,cameraX):null;
         if(point)automationEvents.push({serial:event.serial,kind:event.kind,x:point.x,y:point.y-groundLift(event.positionQ12),
           bits:event.bits??0,affection:event.affection??0,meat:event.meat??0,machine:event.machine??null,instanceId:event.instanceId??null});
       }
-      reactToMachines(source.getAutomationEvents?.()??[]);
     }
-    onCageBadgeFrame(cageBadges,automationEvents);
+    const space=covered?null:layoutPartnerIndicators(trainingLabels.length>0,cageBadges);
+    onTrainingFrame(trainingLabels,space);
+    if(!covered&&fieldArt?.field)reactToMachines(source.getAutomationEvents?.()??[]);
+    careNotices=onCageBadgeFrame(cageBadges,automationEvents,space);
     if(fieldArt?.threeScene){
       const rendered=fieldArt.threeScene.render({
         bounds:raisingFieldViewport(fieldArt.field,view,12,cameraX),
         actors,food:foodGraphics,waste:wasteGraphics,covered,deltaMS:ticker.deltaMS,
-        autoCare:source.getAutoCareFrame?.()??null
+        autoCare
       });
       productionArtLayer.visible=!rendered;
       backgroundLayer.visible=!rendered;
@@ -1454,6 +1512,7 @@ export async function mountRaisingFieldPixiPresentation({
     if(!entry[key]){entry[key]=new PIXI.Sprite();entry[key].eventMode='none';entry.root.addChild(entry[key]);}
     const sprite=entry[key];
     sprite.visible=true;sprite.texture=cell.texture;
+    sprite.overhead=feedback.sequenceId===6;
     sprite.anchor.set(cell.origin[0]/cell.width,cell.origin[1]/cell.height);
     const p=raisingNativeToScreen(feedback.positionQ12,fieldArt?.field,view,cameraX);
     const body=raisingNativeToScreen(native.positionQ12,fieldArt?.field,view,cameraX);
@@ -1483,17 +1542,34 @@ export async function mountRaisingFieldPixiPresentation({
     const scale=getRaisingNativePixelScale(fieldArt?.field,view);
     if(!careArt.size||!(scale>0))return;
     const key=`waste-${carePose()}`,art=careArt.get(key),ellipse=careGroundEllipse(key);
+    const canLand=wasteSampled && !reducedMotion;
+    wasteSampled=true;
     for(const item of waste){let g=wasteGraphics.get(item.slot);
       if(!g){g=new PIXI.Sprite();g.eventMode='none';g.label='Waste';
+        if(canLand && !item.sweep)g.arrivedAt=careElapsed;
         // Its contact shadow is a sibling drawn just under it (raisingCareGround.js): the sprite itself stays the 3D scene's root.
         g.careShadow=new PIXI.Graphics();g.careShadow.eventMode='none';g.careShadow.label='Waste contact shadow';
         actorLayer.addChild(g.careShadow,g);wasteGraphics.set(item.slot,g);}
       placeCare(g,art);// Owner 2026-10-10: 60% visual candidate; native cleanup hit area stays unchanged.
-      g.width=art.width*scale*0.6;g.height=art.height*scale*0.6;
+      const sweep=!reducedMotion&&item.sweep;
+      const pull=sweep?sweep.progress**2:0;
+      const size=1-.89*pull;
+      g.width=art.width*scale*0.6*size;g.height=art.height*scale*0.6*size;
+      if(g.arrivedAt!=null){
+        const age=careElapsed-g.arrivedAt;
+        if(sweep || reducedMotion || age>=260)g.arrivedAt=null;
+        else {
+          const stretch=dropScale(age);
+          g.width*=stretch.x;g.height*=stretch.y;
+        }
+      }
       if(g.groundKey!==key){g.groundKey=key;g.groundShadowEllipses=ellipse?[ellipse]:null;drawCareGroundShadow(g.careShadow,ellipse);}
-      const point=raisingNativeToScreen(item.positionQ12,fieldArt?.field,view,cameraX);
-      if(point){g.position.set(point.x,point.y);g.zIndex=fieldArt?.field?.fold?Math.round(point.y):Math.round(item.positionQ12[1]/4096);alignThreeGround(g,point,item.positionQ12);
-        g.careShadow.position.copyFrom(g.position);g.careShadow.scale.set(scale*0.6);g.careShadow.zIndex=g.zIndex-.5;}}
+      const q=item.positionQ12;
+      const at=sweep?[q[0]+(sweep.x*4096-q[0])*pull,q[1]+(sweep.y*4096-q[1])*pull,0]:q;
+      const point=raisingNativeToScreen(at,fieldArt?.field,view,cameraX);
+      if(point){g.position.set(point.x,point.y);g.zIndex=fieldArt?.field?.fold?Math.round(point.y):Math.round(at[1]/4096);alignThreeGround(g,point,at);
+        g.careShadow.position.copyFrom(g.position);g.careShadow.scale.set(scale*0.6);g.careShadow.zIndex=g.zIndex-.5;
+        if(sweep)g.careShadow.scale.set(scale*.6*size);}}
   }
 
   // Evolution uses the same streamed atlas contract as residents. Readiness
@@ -1594,13 +1670,19 @@ export async function mountRaisingFieldPixiPresentation({
     const g = entry.treatmentGlyph;
     g.visible = Boolean(treatment) && !covered;
     if (!g.visible) return;
-    if (entry.treatmentSuccess !== treatment.success) {
+    // A successful treatment first shows which item was used and then
+    // the existing confirmation. A failed attempt retains its own glyph.
+    if(treatment.success&&!reducedMotion&&treatment.elapsed<33){
+      entry.treatmentSuccess=null;
+      g.clear();
+      drawCareSuccess(g,treatment.kind===0,treatment.elapsed/33);
+    } else if (entry.treatmentSuccess !== treatment.success) {
       entry.treatmentSuccess = treatment.success;
       g.clear();
       drawRanchPixels(g, EMOTE_ICONS[treatment.success ? 'treated' : 'failed'], 2, -9, -9);
     }
-    g.y = -(entry.nativeSizing?.height ?? 28) - 8;
-    g.alpha = 1 - (treatment.frame % 4) * 0.1;
+    g.position.set(0, -(entry.nativeSizing?.height ?? 28) - 8);
+    g.alpha = reducedMotion ? 1 : 1 - (treatment.frame % 4) * 0.1;
   }
 
   // Owner 2026-10-27: a partner heading to look at a newly opened passage
@@ -1696,7 +1778,78 @@ export async function mountRaisingFieldPixiPresentation({
   function raisingTurn(entry,flip,locked=false){
     return stepFacingTurn(entry.turn??={},flip?-1:1,performance.now(),{instant:locked||reducedMotion||prefersReducedMotion()});
   }
-  function drawPartnerEmote(entry,covered){
+
+  // Resolve overhead space only after all bodies and feedback have this
+  // tick's geometry. The card opens on selection, before the next HUD poll.
+  let indicatorArea=null,careNotices=null;
+  function layoutPartnerIndicators(training,badges){
+    let any=training||badges.length>0;
+    for(const e of actors.values()){
+      if(e.emote||e.sleepZ?.visible||e.treatmentGlyph?.visible||e.statusFeedbackSprite?.visible||(e.feedbackSprite?.visible&&e.feedbackSprite.overhead)){any=true;break;}
+    }
+    if(!any)return;
+    const {width,height}=app.screen;
+    const selected=latestFrame?.selection?.creatureId,now=performance.now();
+    if(!indicatorArea||indicatorArea.selected!==selected||indicatorArea.width!==width||
+        indicatorArea.height!==height||now-indicatorArea.at>=250){
+      const rect=canvasCssRect(),band=getClearBand();
+      const sy=height/(rect?.height||height);
+      // On wide screens the companion card sits beside the field. Only
+      // exclude its own rectangle, not the entire row across the board.
+      const card=selected&&rect?.width?band?.companion:null;
+      const sx=width/(rect?.width||width);
+      const side=card&&card.width<rect.width*.75
+        ? {x:(card.left-rect.left)*sx,y:(card.top-rect.top)*sy,width:card.width*sx,height:card.height*sy}:null;
+      const header=selected&&band&&!side?Math.max(60,band.top):60;
+      const top=Math.max(2,(header-(rect?.top??0))*sy+2);
+      const bottom=band&&rect&&band.bottom>rect.top+72/sy?Math.min(height-2,(band.bottom-rect.top)*sy-2):height-2;
+      indicatorArea={width,height,side,selected,at:now,left:2,right:width-2,top:bottom-top>72?top:2,bottom};
+    }
+    const occupied=indicatorArea.side?[indicatorArea.side]:[];
+    // Training labels can avoid earlier notices. Actor signals ignore both.
+    if(careNotices?.length)occupied.push(...careNotices);
+    // The clock is anchored to a moving machine. Reserve its label and
+    // pointer at the largest text size without measuring DOM every frame.
+    for(const tag of badges)occupied.push({x:tag.x-40,y:tag.y-24,width:80,height:32});
+    const bodies=training?new Map():null;
+    for(const [key,e] of actors){
+      const visible=e.visibleGeometry;
+      if(!e.root.visible||!visible)continue;
+      const a=e.root.toGlobal({x:visible.x,y:visible.y-(e.visualLift??0)-(e.hopLift??0)});
+      const b=e.root.toGlobal({x:visible.x+visible.width,y:visible.y+visible.height-(e.visualLift??0)});
+      const onScreen=b.x>=0&&a.x<=width&&b.y>=0&&a.y<=height;
+      const body={x:a.x,y:a.y,width:b.x-a.x,height:b.y-a.y};
+      if(onScreen){bodies?.set(key,body);occupied.push(body);}
+      // Keep the crest's tap target and contact effects in place.
+      const effect=e.feedbackSprite;
+      for(const mark of [crests.get(key),e.recoveryStarsSprite,effect?.overhead?null:effect]){
+        if(onScreen&&mark?.visible)occupied.push(mark.getBounds());
+      }
+      // An owner keeps the same anchor even during crossings or a camera pan.
+      // Only multiple signals on this one partner stack, in a fixed order.
+      let bottom=a.y-4-(e.rideLift??0);
+      for(const node of [e.statusFeedbackSprite,e.emote,effect?.overhead?effect:null,e.treatmentGlyph]){
+        if(!node?.visible||node.destroyed)continue;
+        const bounds=node.getBounds(),origin=node.getGlobalPosition();
+        // Reserve the full spring envelope. A count extends to the right of
+        // the bubble, but the pointer at the local origin stays on centre.
+        const emote=node===e.emote,scale=emote?1.1/node.scale.x:1;
+        const inset=node===e.statusFeedbackSprite?Math.floor(bounds.width/12):0;
+        const box={x:origin.x+(bounds.x-origin.x)*scale+inset,y:origin.y+(bounds.y-origin.y)*scale+inset,
+          width:bounds.width*scale-2*inset,height:bounds.height*scale-2*inset};
+        const placed=anchorPartnerSignal(body,box,bottom,emote?origin:null);
+        bottom=placed.y-2;
+        if(onScreen)occupied.push(placed);
+        const local=node.parent.toLocal({x:origin.x+placed.x-box.x,y:origin.y+placed.y-box.y});
+        node.position.set(local.x,local.y);
+      }
+      // The little Zs already animate relative to the sleeper's face.
+      if(onScreen&&e.sleepZ?.visible)occupied.push(e.sleepZ.getBounds());
+    }
+    return {area:indicatorArea,bodies,occupied};
+  }
+
+  function drawPartnerEmote(entry,covered,rideLift){
     const now=performance.now();
     // Squash-and-stretch hop on the native sprite (the 3D billboard follows it).
     if(entry.hopStart&&entry.sprite&&entry.baseSpriteScale){
@@ -1708,12 +1861,13 @@ export async function mountRaisingFieldPixiPresentation({
         entry.hopLift=Math.sin(Math.min(1,t*1.25)*Math.PI)*10;
         entry.sprite.y-=entry.hopLift;}
     }
+    entry.rideLift=rideLift;
     const bubble=entry.emote;if(!bubble)return;
     const age=now-entry.emoteStart;
     if(covered||!entry.root.visible||age>entry.emoteMs||bubble.destroyed){bubble.destroy({children:true});entry.emote=null;return;}
     const visible=entry.visibleGeometry;
     const head=entry.root.toGlobal({x:visible?visible.x+visible.width/2:0,y:visible?visible.y:-90});
-    const local=emoteLayer.toLocal(head);bubble.position.set(local.x,local.y-4);
+    const local=emoteLayer.toLocal(head);bubble.position.set(local.x,local.y-4-rideLift);
     // Spring pop with a small overshoot, then a fade over the last 300 ms.
     const k=Math.min(1,age/260),back=1.70158;
     bubble.scale.set(Math.max(.01,1+(back+1)*(k-1)**3+back*(k-1)**2));
@@ -1762,7 +1916,7 @@ export async function mountRaisingFieldPixiPresentation({
     entry.visitGlyph.y = -(entry.nativeSizing?.height ?? 28) - 20 + bob;
   }
 
-  function drawFood() {
+  function drawFood(covered) {
     if(!careArt.size)return;
     const foods=source.getFoodFrame?.()??[],live=new Set(foods.map(f=>f.slot));
     for(const [slot,g] of foodGraphics)if(!live.has(slot)){g.destroy({children:true});foodGraphics.delete(slot);}
@@ -1777,17 +1931,39 @@ export async function mountRaisingFieldPixiPresentation({
         actorLayer.addChild(g);foodGraphics.set(food.slot,g);
       }
       const kind=food.kind??(food.protein?1:0),spoiled=food.freshness<=0;
-      // Every food has its own spoiled picture: two poses that differ only by the flies.
-      const art=careArt.get(spoiled?`${FOOD_KINDS[kind]}-rot-${carePose()}`:`${FOOD_KINDS[kind]}-${food.quarter}`);
+      const art=careArt.get(foodPicture(kind,food.quarter,spoiled,carePose()));
       const sprite=g.children[1];placeCare(sprite,art);
-      sprite.width=art.width;sprite.height=art.height;sprite.y=-food.heightQ12/4096;
-      // The shadow stays on the floor while the food drops in and keeps still under the two spoiled poses;
-      // a plated food's contact is its plate, which does not shrink as the food is eaten.
-      const groundKey=kind>=2?`${FOOD_KINDS[kind]}-0`:spoiled?`${FOOD_KINDS[kind]}-rot-0`:`${FOOD_KINDS[kind]}-${food.quarter}`;
+      // Trigger only on an observed landing or bite. Loading an old portion,
+      // changing freshness and reusing an empty slot are not bites.
+      const landed=g.lastLift>0 && food.heightQ12===0;
+      const bite=!spoiled && !food.heightQ12 && !g.lastLift &&
+        kind===g.lastKind && food.remaining<g.lastRemaining;
+      if(landed||bite){g.pressAt=careElapsed;g.pressAmount=landed ? .115 : .062;}
+      if (bite) {
+        g.biteAt = careElapsed;
+        if (!covered) fieldSound(kind === 1 ? 'crunch' : 'bite');
+      }
+      if(spoiled || food.heightQ12 || kind!==g.lastKind || food.remaining>g.lastRemaining)g.biteAt=null;
+      g.lastLift=food.heightQ12;g.lastKind=kind;g.lastRemaining=food.remaining;
+      const t=(careElapsed-(g.pressAt??-1000))/260;
+      const press=!reducedMotion&&!spoiled&&t<1?Math.sin(t*Math.PI*2)*(1-t)*g.pressAmount:0;
+      sprite.width=art.width*(1+press*.52);sprite.height=art.height*(1-press);
+      sprite.y=-food.heightQ12/4096;
+      const air=Math.min(1,Math.max(0,-sprite.y/16));
+      sprite.rotation=!reducedMotion&&kind===1?-.26*air:0;
+      // A 32-unit plate can hide a small eater approaching the rear seats
+      // at ±16. Keep its footprint constant across bites and spoilage.
+      const servingScale=kind===2||kind===3?scale*.75:scale;
+      const groundKey=foodContact(kind,food.quarter);
       if(g.groundKey!==groundKey){g.groundKey=groundKey;const ellipse=careGroundEllipse(groundKey);
         g.groundShadowEllipses=ellipse?[ellipse]:null;drawCareGroundShadow(g.children[0],ellipse);}
       const point=raisingNativeToScreen(food.positionQ12,fieldArt?.field,view,cameraX);
-      if(point){g.position.set(point.x,point.y);g.scale.set(scale);g.zIndex=fieldArt?.field?.fold?Math.round(point.y):Math.round(food.positionQ12[1]/4096);alignThreeGround(g,point,food.positionQ12);}
+      if(point){g.position.set(point.x,point.y);g.scale.set(servingScale);g.zIndex=fieldArt?.field?.fold?Math.round(point.y):Math.round(food.positionQ12[1]/4096);alignThreeGround(g,point,food.positionQ12);
+        if(!reducedMotion){
+          if(spoiled)drawPantryFly(careFx,g,kind,food.quarter,food.slot,careElapsed,servingScale);
+          else if(g.biteAt!=null)drawBite(careFx,g,kind,food.quarter,careElapsed-g.biteAt,servingScale);
+        }
+      }
     }
   }
 
@@ -1801,9 +1977,23 @@ export async function mountRaisingFieldPixiPresentation({
     toolPreview.visible=tool==='clean'&&Boolean(inside&&(cleanFeedback||!pointerPreview?.touch||pointerPreview?.held));
     if(!toolPreview.visible)return;
     const scale=getRaisingNativePixelScale(fieldArt?.field,view);
-    const art=careArt.get(`broom-${carePose()}`);placeCare(toolPreview,art);
-    toolPreview.width=art.width*scale;toolPreview.height=art.height*scale;
     toolPreview.position.set(point.x,point.y);
+    const art=careArt.get(`broom-${carePose()}`);placeCare(broom,art);
+    broom.width=art.width*scale;broom.height=art.height*scale;
+    const progress=!reducedMotion&&cleanFeedback?cleanFeedback.elapsed/610:0;
+    const reach=Math.sin(progress*Math.PI*2)*(1-progress);
+    broom.rotation=-.29*reach;
+    broom.position.set(reach*scale*6,-Math.abs(reach)*scale*2);
+    const transfer=!reducedMotion && cleanFeedback?.wastePose!=null ? sweepIntoPan(progress) : null;
+    swept.visible=!!transfer;
+    if(transfer){
+      const drop=careArt.get(`waste-${cleanFeedback.wastePose}`);
+      placeCare(swept,drop);
+      swept.position.set(transfer.x*scale,transfer.y*scale);
+      swept.width=drop.width*scale*.6*transfer.size;
+      swept.height=drop.height*scale*.6*transfer.size;
+    }
+    if(cleanFeedback?.cleaned && progress>0)drawSweepDust(careFx,point.x,point.y,scale,progress);
   }
 
   app.stage.on("globalpointermove", moveDrag);
@@ -2010,7 +2200,7 @@ export async function mountRaisingFieldPixiPresentation({
         residentAssets:[...actors].map(([creatureId,e])=>({creatureId,speciesId:e.speciesId,entityId:e.entityId,state:e.evolutionAssetState==='error'?'error':e.assetState==='error'?'error':e.evolutionAssetState==='loading'?'loading':e.assetState,hasVisibleSprite:Boolean(e.sprite),loadKind:['loading','error'].includes(e.evolutionAssetState)?'evolution':e.pendingAnimation!=null&&e.sprite?'animation':'appearance',error:e.evolutionAssetError??e.assetError??null,visible:e.visibleGeometry??null})),
         foodCount:foodGraphics.size,
         wasteCount:wasteGraphics.size,
-        careArt:'LICENSED_PIXEL_FAITHFUL_WITH_AUTHORED_CELEBRATION',
+        careArt:'RANCH_FIELD_PORTIONS',
         // Spoiled food, waste and the sweep share one clock so a QA run can
         // read the pose instead of comparing pixels. 0 while reduced motion.
         carePose:carePose(),

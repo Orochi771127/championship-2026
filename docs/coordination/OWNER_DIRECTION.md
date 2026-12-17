@@ -1,5 +1,90 @@
 # Championship Owner Direction
 
+<!-- record-id: ARENA_RECORD_IN_SAVE_20261217 -->
+## 2026-12-17 — The 3v3 record and the evolution goals follow the account
+
+Owner: 「幫我把整個連線都做好喔，你都有自我審查過了嗎？包含 3v3 data arena 跟大地圖模式？」, after 「綁定之後不管從哪個裝置登錄他都會切到同一個遊戲進度」 (2026-12-16).
+
+What was checked, mode by mode:
+
+| Mode | Where its progress was | Result |
+|---|---|---|
+| World map | in the save (`progression.worldSurvival`) | already followed the account; a trip in progress is never saved, on any device |
+| 3v3 Data Arena | its own device key (`championshipModernSave:dataArena:v1`) | rank points, wins, chosen moves and team stayed behind on the old device: moved into the save |
+| Evolution goal of a partner | its own device key, outside the storage guard | moved into the save |
+| Screen shake, quality, touch layout, language, volume | device keys | stay on the device on purpose |
+
+`OWNER_APPROVED_ADAPTATION`: `progression.arenaRecord` and `progression.evolutionPins`, both optional. A rank an older build kept on a device moves into that device's save with the next change; a new game, or an account's save taken over, starts without it. Contract: `docs/contracts/championship/ARENA_RECORD_IN_SAVE_20261217.json`. Code: `contracts/productArenaRecord.js`, `app/arenaRecordPort.js`. Tests: `championship-arena-record-save-cases.mjs`, `championship-cloud-modes-browser.cjs` (two devices, one account, inside 3v3 and inside a world map trip).
+
+<!-- record-id: TAMER_RANK_UNIFIED_20261216 -->
+## 2026-12-16 — One tamer rank for the whole game
+
+The Owner sent two phone screenshots of one save: the Journey's 馴獸師 tab read 「Lv.14 … 🔒 Lv.15 白階」 while 馴獸師資料 read 「階級 綠階」. Owner: 「征途裡面的這個什麼紅階白階，跟可以買東西還有在訓獸師資料裡的這個階級是不一樣的，那些階級可以整合在一起嗎？包括開放買東西的那些階級。請幫我盤點所有階級系統然後把他們整合在一起，所以你還要盤點徽章跟商店還有征途，直接變成一套系統，我交給你去規劃還有做出這個遊戲系統」.
+
+Inventory (read from the code on 2026-12-16, main `d44b28a7c`):
+
+| What | Where it came from | What read it |
+|---|---|---|
+| Title rank 0–9 (綠階 … 大師, save word `tamerRank`) | won title matches only | the 階級 on the tamer card, the growth licence (成熟期 from rank 1), ranch capacity G and slots, title entry tiers (rank ÷ 2), the Sync and commander caps in title matches, +2 talent points a rank, the card hand in title matches (2 at rank 3, 3 at rank 6), arena rival strength, first-time rank diamonds |
+| Level rank 0–9 (the SAME ten names; `ROADMAP_R1B_20261118`) | tamer level ÷ 5 | 65 shop rows, 12 hunt gates, the hunt tools; shown in the Journey as 「Lv.15 白階」 |
+| Badges (61 titles) | a won title | 38 shop rows and 3 hunt gates, one badge each |
+| Tamer level 1–50 and 超載 0–20 | crystals | talent points, 結晶工坊 (Lv.50), talent builds |
+| First-goal chain (9 goals) | a new player's first hours | which modes are open at all |
+| Data Arena ladder (六段, by RP) | arena wins and losses | shown in the arena only; its six names were tamer rank names 4–9 with 階 added |
+
+The screenshots show the first two rows disagreeing: Lv.14 is level rank 2 (紅階, next 白階 at Lv.15) and the same save had won no title, so its title rank was 0 (綠階). That save could buy 紅階 goods yet could not grow a partner past 成長期, because the licence read the other rank and a new player's title matches open last and by the real clock.
+
+`OWNER_DECISION` (planning and build handed to Claude):
+
+- **There is one tamer rank.** It is the rank the tamer's level stands for (5 levels a rank: Lv.5 藍階 … Lv.45 大師) or the one the title matches gave, whichever is higher. It never falls. `tamerUnifiedRank(titleRank, level)` in `productTamerTalents.js` is the rule; the app's `tamerRank()` is the only reader.
+- **Everything a rank opens or caps reads it:** shop rows, hunt gates and tools (as before), and now also the 階級 on the tamer card and the share card, the growth licence, ranch capacity G and slots, title entry tiers and the weekly title list, the Sync cap and the commander cap in title matches, the +2 talent points a rank, the card hand, arena rival strength, the rank diamonds, and the rank in the save-conflict cards.
+- **The original title counter stays as it is** (PlayerData +0xAE8, `resolveNativeTitleResult`, the 600 CPU vectors): the title result routine reads and writes it, the save keeps it, no screen shows it. A title win that lifts it above the level rank lifts the one rank; the promotion letter goes out only when the rank the player sees rose. The championship still opens through the title rule (title counter 4), as in the original.
+- **Badges hang on the same ladder.** 階級解鎖一覽 lists each rank with its level, what it opens, the title matches it opens and how many goods those matches' badges open (7 / 13 / 12 / 8 / 1 at ranks 0 / 2 / 4 / 6 / 8: all 38 shop rows and 3 gates). A locked badge good keeps its line 贏得「…」開放.
+- **Lock copy names one condition**, in five languages: 「紅階（Lv.10）開放」, not 「階級 2／Lv.10」 or 「階級「紅階」或馴獸師 Lv.10」. The Journey's tamer card shows the current rank beside 馴獸師; the padlock chip is the next rank.
+- **The Data Arena ladder is a win/loss rating, not an unlock rank, so it stays its own thing with its own words:** 見習・正式・精銳・王牌・傳說・殿堂 (Rookie, Regular, Elite, Ace, Legend, Hall of Fame). The first-goal chain and the tamer level are unchanged.
+
+What changes for a player (no save field changes; an old save simply reads its higher rank):
+
+- A tamer who levels without title matches now also gets, at the same levels the shop already opened: 成熟期 growth from Lv.5; ranch capacity 136 → 144 → 152 → 160 → 220 → 232 → 248 → 264 → 276 G (rank 0 → 8, before land bonuses); title tiers at Lv.10 / 20 / 30 / 40; the Sync cap in title matches at 10 + 5 a rank; 2 talent points at each of Lv.5 … Lv.45 (18 in all, the same total a full title career gave); a 2-card hand at Lv.15 and 3 at Lv.30 in title matches; the 300–500 first-time diamonds of each rank (3,600 in all, unchanged, each paid once).
+- Crystals to reach each rank by level: 548 / 3,078 / 8,149 / 16,114 / 27,245 / 41,767 / 59,875 / 81,743 / 107,528.
+- The tutorial keeps the title counter alone, and the friends playtest keeps its own lifts.
+
+Code: `src/championship/contracts/productTamerTalents.js`, `src/championship/app/championshipStandaloneApp.js`, `src/championship/app/rankUnlocks.js`, `src/championship/app/tamerInfoScreen.js`, `src/championship/app/journeyScreen.js`, `src/championship/app/huntToolFamilyCards.js`, `src/championship/app/vs2Screens.js`, `src/championship/online/cloudSaveEnvelope.js`, `src/championship/text/uiText.{en,ja,th,vi}.js`, `src/championship/text/tamerTalentText.js`, `src/championship/text/dataArenaText.js`, `src/championship/app/styles.css`, `src/championship/app/ui/journey.css`, `src/championship/app/ui/screenLayout.css` (the lock line wraps in two even lines), `championship.html` (style cache tags). Tests: `tests/championship-tamer-level-unlocks-cases.mjs` (the rule; Lv.14 with no title is rank 2 on every reader; the title counter only lifts; the ladder's levels, 61 titles and 41 badge goods; arena words never a tamer rank name), `tests/championship-tamer-emblems-cases.mjs`, `tests/championship-hud-gate-stability-cases.mjs`, `tests/championship-rank-launch-readiness-cases.mjs`, `tests/championship-locked-shop-dex-shadow-cases.mjs`, `tests/championship-tamer-talents-t3-cases.mjs` and `-t5-cases.mjs` (the commander cap reads the one rank: a tamer below Lv.5 with no title is capped, a Lv.50 tamer is not). Browser check at 375×812 on a Lv.14 save with no title: the tamer card reads 紅階 and 成熟期, the Journey reads 紅階 with 「Lv.15 白階」 next, shop locks read 「白階（Lv.15）開放」, 0 console errors.
+
+<!-- record-id: BATTLE_PACE_INFIRMARY_TP_20261216 -->
+## 2026-12-16 — Normal-battle moves play out; infirmary cages restore TP; the vigor drink costs 500
+
+The Owner played 幼年期 in the normal battle and asked how TP comes back: 「一般對戰模式放技能的時候好像有點太趕…閃一下就沒了，技能都沒有完整放完的感覺就很趕時間那種」. Claude filmed and measured two battles and proposed three changes; the Owner answered 「照這三項改一般對戰,每個保健室育成籠 改成也會回TP」 and 「然後保健室回復量 HP也再提高一些,元氣飲售價改成500位元幣」.
+
+`OWNER_DECISION`:
+
+- **Hit art plays its whole clip** (presentation only). A basic bite's art is 500–556 ms; it was squeezed into 365 ms (heavy 485, beam impacts 440) and faded from its first frame. It now plays its authored length and only the last quarter fades. Filmed 幼年期 battle: art on screen 395 ms → 576 ms (median), none under 450 ms.
+- **A launched basic attack finishes** — `OWNER_APPROVED_ADAPTATION`, policy `COMMITTED_V1` (`src/championship/battle/battleCastAdaptation.js`), NOT original behaviour. A light or blocked hit the caster survives still costs its HP, but no longer releases the caster's launched basic attack; in the launch state the caster does not flinch either. A knockout, a launching or shaking hit and a hit whose status lands end the attack the original way. Menu battles use it for both teams; `?battleCast=original` keeps the original rule; the guided tutorial battle, parity fixtures and replays stay on the original rule (the runtime default).
+- **Special strips take turns** in the normal battle: each plays its 650 ms, at most two wait, one that waited over 1.3 s is dropped. Data Arena and the Dex theater keep replacing.
+- **The two infirmary cages (小保健室 15, 保健室 28) heal 1.6 times as fast and restore TP** at the same share per step: full HP and TP in about 6 min and about 4 min (were 10 and 7, HP only). The hot spring keeps its 4 min of HP and, by the Owner's follow-up 「溫泉也改成會回TP」 the same day, restores TP in those 4 min too. The native command table and the overnight settlement are unchanged. No save change.
+- **元氣飲 costs 500 Bits** (was 150). 拾荒 still finds it (the scavenge pool is named, not picked by price). The world-map trader's own price (55 of that mode's coins) is unchanged.
+
+Measured, 56 seeded headless battles per rule (幼年期 II to 覺醒體, both teams on the improved AI): basic attacks cut by a hit 35–41 % → 6–9 % (all knockouts or launching hits); no stuck launch, no timeout; wins 7/7 at every stage. Because more attacks land, the median battle is shorter: 幼年期 II 25.2 → 18.9 s, 成長期 40.4 → 37.5 s, 成熟期 45.7 → 39.4 s, 覺醒體 39.4 → 29.5 s. Damage, costs and cooldowns are unchanged; lengthening battles again would be a separate decision.
+
+Asked whether the hot spring should also restore TP, the Owner answered 「溫泉也改成會回TP」 (built in the same PR). The hospital is a faction cage and heals nothing on real time, so it is unchanged.
+
+Code: `src/championship/presentation/battleFx/autoMoveAtlas.js`, `src/championship/battle/battleCastAdaptation.js`, `battleHitState.js`, `battleHitRuntime.js`, `src/championship/app/battleRuntime.js`, `main.js`, `src/championship/presentation/juicy/skillCutIn.js`, `src/championship/time/realtimeClock.js`, `championshipStandaloneApp.js`, `src/championship/contracts/productSupplements.js`, cage and tip copy in five languages. Tests: `tests/championship-battle-cast-adaptation-cases.mjs` (new), `championship-battle-dynamic-fx-cases.mjs`, `championship-juicy-showcase-cases.mjs`, `championship-realtime-clock-cases.mjs`, `championship-supplements-cases.mjs`.
+
+<!-- record-id: JOURNAL_TIMED_FINDS_RETIRED_20261215 -->
+## 2026-12-15 — The discovery journal holds only what partners find strolling and meeting
+
+The Owner sent a phone screenshot of 探索手帳 at 12/12 with 0 connected paths and asked: 「這個功能要飼養籠舍地圖有打通，夥伴們見到面打招呼才會取得不是嗎？為什麼會一直隨時都有拿到這個取得的東西？」 Claude's read-only check found two sources in one journal: the stroll finds and greetings, gated on a connected region since the Owner's 2026-11-03 rule (`championshipStandaloneApp.js`, `actorInConnectedRanchRegion`), and a timed discovery from the 2026-10-21 ranch batch (one find every 2 real hours for the whole ranch, up to 12, offline too, from any partner in any placed cage, no passage needed, partner names assigned in turn). No Owner record approved the timed source. Offered "remove it" (recommended) or "keep it but only for connected partners", the Owner answered 「拿掉A，開工，併進470一起上線」.
+
+`OWNER_DECISION`:
+
+- **The timed discovery is gone.** Nothing adds to `nativeHome.discoveries` any more (`settleRanchDiscoveries` and the app's settle tick are removed). Items in the journal come only from strolls and greetings in a connected region (unchanged rules: 8 finds and 4 greetings per in-game day, 15–30 min of strolling per find).
+- **Old saves lose nothing:** finds a save already holds stay in the journal and 收下發現 pays them once, as before (a full wallet or bag keeps them waiting).
+- **The journal key** shows the number waiting (no "/12"); it hides when nothing waits.
+- **The list** (same PR #470): one row per item, totalled over everything one 收下發現 pays; 待領 N 份 · 步道 N 條; with no passage one line 到設施配置連接籠舍，拍檔才會散步相遇; stroll rows end in 待領 / 已領.
+- **Copy that promised the timed find is rewritten** in five languages: the journal blurb and empty line, and the no-meat hint, now 缺肉待補：到商店買肉 (a new player's single cage has no passage, so the journal never brings meat).
+
+Code: `src/championship/app/championshipStandaloneApp.js`, `src/championship/raising/ranchDiscoveries.js`, `src/championship/app/ranchDiscoveryJournal.js`, `src/championship/app/raisingHomeP1RView.js`, `src/championship/text/uiText*.js`. Tests: `tests/championship-ranch-discoveries-cases.mjs` (no timed find over 1, 2 and 7 days; legacy finds paid once, kept through a failed save and a full wallet), `tests/championship-resident-notice-cases.mjs`, `tests/championship-hex-builder-cases.mjs`, `tests/championship-ranch-six-fixes-cases.mjs`.
+
 <!-- record-id: INCOME_BONUSES_ADD_20261213 -->
 ## 2026-12-13 — Income bonuses already add; no cap is added
 

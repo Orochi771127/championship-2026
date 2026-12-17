@@ -9,7 +9,7 @@ import {STROLL_REWARDS,pendingStrollEntries} from '../raising/ranchPartnerLife.j
 import { getCageDefinition } from '../cage/productCageCatalog.js';
 import {cageName,localizeSpeciesCodes} from '../text/zhHant.js';
 import {formatWorldClockTime} from '../time/championshipWorldClock.js';
-const copy=()=>Object.fromEntries(["title", "about", "empty", "none", "full", "collect", "close", "food", "herb", "bits", "rare", "partner", "path", "blocked", "saved", "failed"].map(key=>[key,uiText(`RANCH_JOURNAL_${key.toUpperCase()}`)]));
+const copy=()=>Object.fromEntries(["title", "about", "empty", "full", "collect", "close", "blocked", "saved", "failed"].map(key=>[key,uiText(`RANCH_JOURNAL_${key.toUpperCase()}`)]));
 const BITS_ICON=new URL('../../../assets/production/public-media-clean-20261017/currency-hud-r1/bits-48.png',import.meta.url).href;
 // Opens the journal from the System menu as well as from its badge.
 export const RANCH_JOURNAL_OPEN_EVENT='cm-open-ranch-journal';
@@ -32,6 +32,24 @@ export function ranchDiscoveryTotals(entries){
   }
   return [...totals.values()];
 }
+/**
+ * What one 收下發現 pays, one row per item: the discoveries and the waiting stroll finds
+ * totalled together (Owner 2026-12-15 screenshot: twelve one-find rows repeated 飼料 ×2 and
+ * showed an unnamed partner as 拍檔; numbers first, one line per item).
+ */
+export function ranchWaitingTotals(pending,strollEntries=[]){
+  const got=ranchDiscoveryTotals(pending);
+  for(const entry of strollEntries){
+    const spec=STROLL_REWARDS[entry.reward];if(!spec)continue;
+    const quantity=spec.bits?spec.bits*entry.quantity:entry.quantity;
+    const same=got.find(g=>spec.bits?g.bits:g.record===spec.record);
+    if(same){same.quantity+=quantity;continue;}
+    let src=null;if(spec.record!==undefined)try{src=shopItemIcon(spec.record)?.src??null;}catch{src=null;}
+    got.push(spec.bits?{kind:'bits',bits:spec.bits,quantity,name:'金幣',src:BITS_ICON}
+      :{kind:entry.reward,record:spec.record,quantity,name:shopItemName(spec.record)??spec.label,src});
+  }
+  return got;
+}
 function rewardRow(doc,reward,label){
   const row=doc.createElement('p');row.className='int-rh2-discovery-item';row.dataset.kind=reward.kind;
   const art=doc.createElement('span');art.className='int-rh2-discovery-item__art';
@@ -52,9 +70,13 @@ const NAME_MARKS={a:'⁣A⁣',b:'⁣B⁣'};
 function strollLogParts(entry,names){
   const when=uiText('{season} 第{day}日 {time}',{season:uiText(STROLL_SEASONS[entry.season]??''),day:entry.day+1,time:formatWorldClockTime(entry.minute)});
   const place=Number.isInteger(entry.cage)?cageName(entry.cage,getCageDefinition(entry.cage)?.displayName??null):null;
-  const item=uiText('【{item} ×{n}】',{item:uiText(STROLL_REWARDS[entry.reward]?.label??entry.reward),n:entry.quantity});
+  // Named and counted as the list above pays it: 飼料 not 食物, a coin find as its 30 coins.
+  const spec=STROLL_REWARDS[entry.reward];
+  const label=spec?.record!==undefined?shopItemName(spec.record)??spec.label:spec?.label??entry.reward;
+  const item=uiText('【{item} ×{n}】',{item:uiText(label),n:spec?.bits?spec.bits*entry.quantity:entry.quantity});
   // Owner 2026-11-03: a find waits here until 收下發現 pays it (entries saved before that were paid at once).
-  const stored=entry.claimed===false?uiText('（點擊下方收下發現領取）'):uiText('（已領取入袋）');
+  // A two-character tag, not a sentence per row (Owner 2026-11-16: in-game copy short).
+  const stored=entry.claimed===false?uiText('待領'):uiText('已領');
   const what=entry.kind==='greeting'
     ?uiText(place?'{a} 和 {b} 在{place}相遇打招呼，一起找到了{item}':'{a} 和 {b} 相遇打招呼，一起找到了{item}',{a:names.a,b:names.b,place:uiText(place??''),item})
     :uiText(place?'{name}在{place}散步，找到了{item}':'{name}散步時找到了{item}',{name:names.a,place:uiText(place??''),item});
@@ -62,7 +84,7 @@ function strollLogParts(entry,names){
 }
 export function strollLogLine(entry){
   const {when,what,stored}=strollLogParts(entry,{a:strollName(entry.partnerName),b:strollName(entry.partnerBName)});
-  return `${when} — ${what}${stored}`;
+  return `${when} — ${what} · ${stored}`;
 }
 function strollLogRow(doc,entry){
   const row=doc.createElement('li');row.dataset.kind=entry.kind;row.dataset.reward=entry.reward;
@@ -72,7 +94,7 @@ function strollLogRow(doc,entry){
   const time=doc.createElement('span');time.className='int-rh2-stroll-log__when';time.textContent=when;
   const text=doc.createElement('span');text.className='int-rh2-stroll-log__text';
   const names={[NAME_MARKS.a]:strollName(entry.partnerName),[NAME_MARKS.b]:strollName(entry.partnerBName)};
-  for(const piece of `${what}${stored}`.split(/(⁣[AB]⁣)/u)){
+  for(const piece of what.split(/(⁣[AB]⁣)/u)){
     if(!piece)continue;
     if(Object.hasOwn(names,piece)){
       const chip=doc.createElement('span');chip.className='int-rh2-stroll-log__name';chip.dataset.role=piece===NAME_MARKS.a?'a':'b';
@@ -84,6 +106,7 @@ function strollLogRow(doc,entry){
     const pill=doc.createElement('span');pill.className='int-rh2-stroll-log__item';pill.textContent=item;text.append(pill);
     if(at+item.length<piece.length)text.append(doc.createTextNode(piece.slice(at+item.length)));
   }
+  const state=doc.createElement('span');state.className='int-rh2-stroll-log__state';state.textContent=stored;text.append(state);
   row.setAttribute('aria-label',strollLogLine(entry));
   row.append(time,text);return row;
 }
@@ -131,8 +154,11 @@ export function mountRanchDiscoveryJournal(root,source){
     const waiting=pendingStrollEntries(source.getPartnerLife?.()?.log).length;
     // Called on every ranch frame (~17 times a second): write and re-measure only on a change
     // (each rewrite replaced the label's text node; each place() forced a layout).
-    const hidden=!(last?.pending?.length||waiting)||!!frame?.tutorial&&!frame.tutorial.finished;
-    const text=`${last?.pending.length??0}/12${waiting?` · +${waiting}`:''}`;
+    // Owner 2026-12-15: no timed 12-find cap any more; the key counts what waits (strolls, plus
+    // any finds an older save still holds).
+    const total=(last?.pending?.length??0)+waiting;
+    const hidden=!total||!!frame?.tutorial&&!frame.tutorial.finished;
+    const text=formatNumber(total);
     const label=`${uiText('RANCH_JOURNAL_TITLE')} · ${text}`;
     const changed=button.hidden!==hidden||button.dataset.waiting!==String(waiting)||count.textContent!==text;
     if(button.hidden!==hidden)button.hidden=hidden;
@@ -146,21 +172,20 @@ export function mountRanchDiscoveryJournal(root,source){
     try{
       source.intents.refreshDiscoveries();const data=source.getFrame().exploration;if(!data)return;
       const c=copy(),body=doc.createElement('div');body.className='int-rh2-discovery-list';
+      const waiting=pendingStrollEntries(source.getPartnerLife?.()?.log),count=data.pending.length+waiting.length;
       const p=doc.createElement('p'),closed=data.boundaries.filter(b=>b.reason==='NO_SAFE_EXIT').length;
       p.className='int-rh2-discovery-paths';
-      p.textContent=`${data.connections.length} ${c.path}${closed?` · ${closed} ${c.blocked}`:''}`;
+      // Numbers first: how many finds wait, then the passages (Owner 2026-11-16: in-game copy short).
+      p.textContent=[count?uiText('待領 {n} 份',{n:count}):null,uiText('步道 {n} 條',{n:data.connections.length}),
+        closed?`${closed} ${c.blocked}`:null].filter(Boolean).join(' · ');
       p.dataset.connections=String(data.connections.length);
       // Owner 2026-11-03: partners stroll -- and meet on the way -- only once passages link cages.
       if(!data.connections.length){const note=doc.createElement('span');note.className='int-rh2-discovery-paths__note';
-        note.textContent=uiText('請先於【設施配置】放置並連接更多籠舍，當棲地連通擴大後，拍檔就會沿著連通步道跨區散步、並在途中偶遇打招呼！');p.append(doc.createElement('br'),note);}
+        note.textContent=uiText('到設施配置連接籠舍，拍檔才會散步相遇');p.append(doc.createElement('br'),note);}
       body.append(p);
-      if(!data.pending.length&&!pendingStrollEntries(source.getPartnerLife?.()?.log).length){const empty=doc.createElement('p');empty.textContent=data.active?c.empty:c.none;body.append(empty);}
-      for(const item of data.pending){
-        const reward=ranchDiscoveryReward(item.kind);if(!reward)continue;
-        body.append(rewardRow(doc,reward,`${item.name??c.partner} · ${uiText(reward.name)}`));
-      }
-      const waiting=pendingStrollEntries(source.getPartnerLife?.()?.log);
-      if(data.pending.length||waiting.length){const hint=doc.createElement('p');hint.className='int-rh2-discovery-claim';
+      if(!count&&data.connections.length){const empty=doc.createElement('p');empty.textContent=c.empty;body.append(empty);}
+      for(const reward of ranchWaitingTotals(data.pending,waiting))body.append(rewardRow(doc,reward,uiText(reward.name)));
+      if(count){const hint=doc.createElement('p');hint.className='int-rh2-discovery-claim';
         hint.textContent=uiText('（點擊下方收下發現領取）');body.append(hint);}
       if(source.getPartnerLife?.())body.append(strollSection(doc,source.getPartnerLife().log));
       const foot=doc.createElement('p');foot.className='int-rh2-discovery-foot';foot.textContent=`${uiText('收下的發現會放進背包，飼料、蛋白質、傷藥也會加到育成工具的數量。')} ${c.full}`;body.append(foot);
@@ -169,23 +194,15 @@ export function mountRanchDiscoveryJournal(root,source){
       if(action==='collect'&&!life.signal.aborted){
         const before=data.pending,result=source.intents.collectDiscoveries();
         const left=new Set((source.getFrame().exploration?.pending??[]).map(p=>p.id));
-        const got=ranchDiscoveryTotals(before.filter(p=>!left.has(p.id)));
-        // Stroll finds paid by this collect, totalled per item beside the discoveries.
+        // What this collect paid, discoveries and stroll finds totalled per item.
         const still=new Set(pendingStrollEntries(source.getPartnerLife?.()?.log).map(e=>e.id));
-        for(const entry of waiting.filter(e=>!still.has(e.id))){
-          const spec=STROLL_REWARDS[entry.reward];if(!spec)continue;
-          let src=null;if(spec.record!==undefined)try{src=shopItemIcon(spec.record)?.src??null;}catch{src=null;}
-          const reward=spec.bits?{kind:'bits',bits:spec.bits,quantity:spec.bits*entry.quantity,name:'金幣',src:BITS_ICON}
-            :{kind:entry.reward,record:spec.record,quantity:entry.quantity,name:shopItemName(spec.record)??spec.label,src};
-          const same=got.find(g=>spec.bits?g.bits:g.record===spec.record);
-          if(same)same.quantity+=reward.quantity;else got.push(reward);
-        }
+        const got=ranchWaitingTotals(before.filter(p=>!left.has(p.id)),waiting.filter(e=>!still.has(e.id)));
         const message=result.ok?`${c.saved} · ${result.collected}${result.remaining?` · ${c.full}`:''}`
           :result.reason==='INVENTORY_FULL'?c.full:result.reason==='EMPTY'?c.empty:c.failed;
         let content=null;
         if(result.ok&&got.length){
           content=doc.createElement('div');content.className='int-rh2-discovery-list';
-          const head=doc.createElement('p');head.textContent=uiText('（已領取入袋）已放入背包與育成工具欄：');content.append(head);
+          const head=doc.createElement('p');head.textContent=uiText('已放入背包與育成工具');content.append(head);
           for(const reward of got)content.append(rewardRow(doc,reward,uiText(reward.name)));
         }
         await showChoiceDialog({title:c.title,message,content,variant:'ranch-discoveries',actions:[{id:'close',label:c.close}],cancelId:'close',signal:life.signal,doc});

@@ -19,6 +19,7 @@ import {paintStarHealth} from '../starBattleLook.js';
 // owns no clock (the scene hands it the one Pixi ticker's elapsed time) and
 // writes nothing the simulation reads. Textures are generated at mount.
 import {battleOpeningText} from '../../text/battleOpeningText.js';
+import {canvasFonts} from '../../text/zhHans.js';
 import {BATTLE_FX_PALETTES, battleFxFamilyForm, battleFxFamilyPalette} from './battleFxRecipes.js';
 import {createElementVfxLayer} from '../vfx/elementVfxLayer.js';
 import {pixelateCanvas} from '../vfx/pixelateCanvas.js';
@@ -489,7 +490,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
   }
 
   function makeText(content, {size, fill = 0xffffff, stroke = 0x101418, weight = '900', letterSpacing = 1}) {
-    return new PIXI.Text({text: content, style: {fontFamily: '"Cyber Partner Rounded","Noto Sans TC","Arial Black",system-ui,sans-serif', fontSize: size,
+    return new PIXI.Text({text: content, style: {fontFamily: canvasFonts('"Cyber Partner Rounded","Noto Sans TC","Arial Black",system-ui,sans-serif'), fontSize: size,
       fontWeight: weight, fill, letterSpacing, stroke: {color: stroke, width: Math.max(3, size * 0.16), join: 'round'},
       dropShadow: {color: 0x000000, alpha: 0.45, distance: Math.max(1, size * 0.06), blur: 0, angle: Math.PI / 2}}});
   }
@@ -744,6 +745,9 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
           const stormFree = elapsed - lastStormAt >= BATTLE_FX_COMFORT.stormGapMs;
           if (stormFree) lastStormAt = elapsed;
           if (stormFree) element?.storm({kind: vfx?.storm ?? 'burst', palette, paletteKey: vfx?.paletteKey ?? look.palette, rect: ctx.artRect, bounds: ctx.canvasRect ?? null,
+            // 144's short lead-in overlaps this wash with its own contact
+            // star. Only damp the wash, leaving that star and ray intact.
+            intensity: event.moveId === 144 || ctx.autoMoveAtlas?.hasBeamFinisher?.(event.moveId) ? 0.18 : 1,
             center: foe ? {x: (info.x + foe.x) / 2, y: (info.groundY + foe.groundY) / 2 - info.height * 0.4} : {x: info.x, y: info.groundY}});
           if (vfx?.weather) cue({type: 'WEATHER', system: vfx.weather, slot: event.slot, x: info.x, y: info.groundY, element: vfx.element});
           spawnRing({x: info.x, groundY: info.groundY, radius: info.width * 1.3, tint: palette.core, life: 560, delay: 140});
@@ -791,6 +795,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         if (hitLog.length > 48) hitLog.shift();
         for (const end of endings) if (Math.abs(end.x - found.x) < 1 && Math.abs(end.y - found.y) < 1) end.used = true;
         const hasAtlasContact = ctx.autoMoveAtlas?.ownsContact(event.contactId) === true;
+        const beamFinisher = ctx.autoMoveAtlas?.hasBeamFinisher?.(event.moveId);
         const fx = fxFor(event.slot);
         fx.flash = 1; fx.squash = tier === 'heavy' ? 1 : tier === 'medium' ? 0.7 : 0.4;
         fx.knock = tier === 'heavy' ? 1 : 0.6; fx.knockDir = attacker ? Math.sign(target.x - attacker.x) || -target.facing : -target.facing;
@@ -816,7 +821,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
           // White first, then the move's element on the rim; the knock follows the hit.
           fx.flashTint = palette.main; fx.knock = 1; fx.knockPx = choreo?.knockPx ?? BATTLE_FX_JUICY.knockPx[tier];
           // Contact: a saturated halo under a white-hot core (additive), readable on dark and pale floors.
-          if (!hasAtlasContact) spawnFlash({x: hit.x, y: hit.y, tint: palette.main, size: (tier === 'heavy' ? 46 : 30) * 1.9, life: tier === 'heavy' ? 210 : 150});
+          if (!hasAtlasContact && !beamFinisher) spawnFlash({x: hit.x, y: hit.y, tint: palette.main, size: (tier === 'heavy' ? 46 : 30) * 1.9, life: tier === 'heavy' ? 210 : 150});
           const holdMs = choreo?.hitStopMs ?? BATTLE_FX_JUICY.hitStopByTier[critical || look?.tier === 'ultimate' ? (tier === 'light' ? 'medium' : 'ultimate') : tier] ?? 0;
           if (holdMs > 0 && !reducedMotion) {
             hitStop = {ms: holdMs, slots: new Set([event.slot, event.attackerSlot].filter(s => s !== null && s !== undefined))};
@@ -829,10 +834,19 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
           // The atlas owns the impact phase, including its ground accent.
           if (!hasAtlasContact) dust({x: target.x, groundY: target.groundY, count: rich ? 4 : 2, spread: target.width * 0.3, push: fx.knockDir, life: 520, scale: 0.9});
         }
-        if (hasAtlasContact) continue;
+        if (hasAtlasContact || beamFinisher) {
+          const element = ctx.autoMoveAtlas.impact?.(event, hit, target);
+          if (element) {
+            pixelHits?.spawn({element, x: hit.x, y: hit.y, groundY: hit.groundY,
+              size: target.width, unit: ctx.nativeScale, heavy: true, flip: fx.knockDir < 0});
+          }
+          // Beam finishers keep the original star frame, impact
+          // camera, hit-stop and combat feedback below.
+          if (hasAtlasContact) continue;
+        }
         const signature = signatureOf(event.moveId);
         // Clean Single-Layer PixelFX + 00GameDevs: when the move's own baked piece plays, never stack legacy cells, kit bursts, or a second pixelHit explosion on top of it!
-        const hasOwnContact = Boolean(choreo?.contact && setPieces && piecesBaked());
+        const hasOwnContact = beamFinisher || Boolean(choreo?.contact && setPieces && piecesBaked());
         // Original cells drawn by this layer only when no clean baked contact piece owns the impact.
         if (vfx && !hasOwnContact) {
           const cellAt = {x: hit.x, y: hit.y, scale: ctx.nativeScale, flip: (fx.knockDir || 1) < 0, hue: vfx.cellHue};
@@ -856,8 +870,9 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         // An ultimate opens its contact with an impact frame: the blow's star in white, held by the hit-stop.
         if ((choreo?.impactFrame || critical) && setPieces) setPieces.play('impact-frame', {x: hit.x, y: hit.y,
           angle: attacker ? Math.atan2(target.groundY - attacker.groundY, target.x - attacker.x) : 0,
-          palette: {core: 0xffffff, main: 0xffffff, edge: 0xffffff, flat: true}, size: target.width, unit: ctx.nativeScale, groundY: hit.groundY, scale: (choreo?.contact?.scale ?? 1) * 0.7});
-        if (choreo?.contact && setPieces) {
+          palette: {core: 0xffffff, main: 0xffffff, edge: 0xffffff, flat: true}, size: target.width, unit: ctx.nativeScale, groundY: hit.groundY,
+          scale: beamFinisher ? 0.45 : (choreo?.contact?.scale ?? 1) * 0.7});
+        if (!beamFinisher && choreo?.contact && setPieces) {
           const contactPiece = resolve00GameDevsPiece({ piece: choreo.contact.piece, paletteKey: signature?.paletteKey ?? look?.palette ?? 'fire', tier: look?.tier ?? tier }) || choreo.contact.piece;
           setPieces.play(contactPiece, {x: hit.x, y: hit.y,
             angle: attacker ? Math.atan2(target.groundY - attacker.groundY, target.x - attacker.x) : 0, palette, size: target.width,
@@ -940,12 +955,12 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         }
         continue;
       }
-      if (event.type === 'STATUS') {
+      if (event.type === 'STATUS' || event.type === 'STATUS_SOUND') {
         if (event.tauntId && ctx.autoMoveAtlas?.ownsTaunt(event.tauntId)) continue;
         const info = slot(event.slot);
         if (info) {
-          impactAudio?.playStatus?.({ status: event.status ?? event.statusCode ?? null, pan: info.team === ctx.localTeam ? -0.2 : 0.2 });
-          spawnRing({x: info.x, groundY: info.groundY, radius: info.width * 0.7, tint: BATTLE_FX_PALETTES.dark.main, life: 420});
+          impactAudio?.playStatus?.({ status: event.code ?? event.status ?? event.statusCode ?? null, pan: info.team === ctx.localTeam ? -0.2 : 0.2 });
+          if (event.type === 'STATUS') spawnRing({x: info.x, groundY: info.groundY, radius: info.width * 0.7, tint: BATTLE_FX_PALETTES.dark.main, life: 420});
         }
         continue;
       }

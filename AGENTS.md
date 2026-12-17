@@ -1,6 +1,12 @@
 # Cyber Partner: Tournament repository rules
 
-This is the standalone product authority for **Cyber Partner: Tournament / 網線拍檔：錦標賽**: web-first, mobile-first, portrait 9:16 and touch-first, with desktop-browser compatibility. The approved five-language titles are in `src/championship/text/brandTerms.js`. `championship-2026` remains the repository and engineering identifier; historical source names below are provenance, not the public product title.
+This is the standalone product authority for **Cyber Partner: Tournament / 網線拍檔：錦標賽**: web-first, mobile-first, portrait 9:16 and touch-first, with desktop-browser compatibility. The approved six-language titles are in `src/championship/text/brandTerms.js`; Simplified Chinese is derived from the Traditional text by `src/championship/text/zhHans.js`, so never hand-write a `zh-Hans` copy of a line. `championship-2026` remains the repository and engineering identifier; historical source names below are provenance, not the public product title.
+
+## HIVEMIND · Codex and Claude
+
+At the start of every project conversation run `node scripts/hivemind.mjs start` from the repository root. This is read-only. Check a relevant `brief ID` before resuming. Do not ask the Owner to operate the tool. Discussion, support and verification alone do not create development assignments.
+
+For authorized development on a configured machine, use the [local workflow](scripts/hivemind/README.md) automatically. On a clean, current worktree record this batch's rules, paths and checks outside Git. Run `plan` then `claim` before editing. Keep its short link visible in the tool result. For a new PR or additional session on the same task run `begin` on its feature branch. One task per PR. Respect active owners. Report exceptions and evidence via `handoff` and review before local `close`. Keep cost collection local. No transcript data in commits or PRs. When the local meter is unavailable, report the gap and continue authorized work with the repository's ownership rules. Neither a task nor a local closure grants Git or publication authority.
 
 ## Stable boundaries
 
@@ -37,6 +43,7 @@ Confirm Git root, branch, HEAD and status at the start, and re-read files before
 | Architecture, save, navigation or cross-module changes | [Current architecture](docs/architecture/CHAMPIONSHIP_2026_ARCHITECTURE.md), relevant contracts and dependencies |
 | Current implementation or acceptance claims | [Current Product Status](docs/CURRENT_PRODUCT_STATUS.md), then source, manifests and acceptance evidence for the relevant commit |
 | Art inventory, production or integration | The [`championship-art-production`](.claude/skills/championship-art-production/SKILL.md) skill, selecting the requested mode and only the relevant registry records |
+| Local task coordination and usage checks | [HIVEMIND](scripts/hivemind/README.md) · For registered work, check `node scripts/hivemind.mjs board` and the task brief before editing. Respect file ownership and return evidence paths plus exceptions. Local closure never grants release permission. |
 | Cross-agent handoff or shared status changes | [Shared-file update protocol](docs/coordination/SHARED_FILE_UPDATE_PROTOCOL.md), affected owned status/deltas, dependency and blocker records |
 | Public build or deployment | Applicable Owner authorization, `src/data/championship/public-playtest.r1.json`, the build-input contract and current workflow |
 

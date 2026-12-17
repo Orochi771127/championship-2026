@@ -4,8 +4,9 @@
 // guideName (Owner 2026-11-02): the guide is Ai-chan, one character in every
 // locale: 愛醬 / Ai-chan / アイちゃん / ไอจัง (never 愛將 or 澄音).
 import {getLocale} from './locale.js';
+import {withHans} from './zhHans.js';
 
-const COPY={
+const COPY=withHans({
  'zh-Hant':{
   skipPrologue:'跳過序章',tapToContinue:'點擊繼續',prologue:'序章',narrator:'旁白',
   licenseKicker:'NEW CHALLENGER',licenseTitle:'馴獸師執照申請',licenseNumber:'執照編號',licensePending:'登錄後核發',
@@ -23,14 +24,14 @@ const COPY={
  },
  en:{
   skipPrologue:'Skip prologue',tapToContinue:'Tap to continue',prologue:'Prologue',narrator:'Narrator',
-  licenseKicker:'NEW CHALLENGER',licenseTitle:'Tamer licence application',licenseNumber:'Licence no.',licensePending:'Issued on entry',
+  licenseKicker:'NEW CHALLENGER',licenseTitle:'Tamer license application',licenseNumber:'License no.',licensePending:'Issued after you register',
   namePlaceholder:'Tamer name',nameCount:'{n} / {max}',randomName:'Random',
   guestTitle:'Guest pass mode',guestNote:'Progress saves on this device · link an account later',
   mailKicker:'INCOMING MAIL',mailFrom:'Tournament Office',
   incubatorKicker:'ELEMENTAL INCUBATOR',locked:'Locked',
   podKicker:'HATCHING POD',partnerPlaceholder:'Partner nickname',randomPartner:'Suggest',giftEgg:'Tournament gift egg',
-  guideName:'Ai-chan',guideNext:'Next',guideSkip:'Skip tutorial',guideAction:'Use the highlighted control',
-  tamerCode:'Tamer ID',guestPass:'Guest pass',
+  guideName:'Ai-chan',guideNext:'Next',guideSkip:'Skip tutorial',guideAction:'Tap the highlighted spot',
+  tamerCode:'Friend Code',guestPass:'Guest pass',
   lessons:['Hatch','Feed','Train','Hunt'],
   elements:{star:'Star',fire:'Flame',water:'Tide',forest:'Grove',thunder:'Thunder',moon:'Moon',crystal:'Crystal',holy:'Holy'},
   tamerNames:['Kai','Rex','Nova','Aero','Juno','Zed','Mika','Ryu','Luna','Ash'],
@@ -46,42 +47,42 @@ const COPY={
   podKicker:'HATCHING POD',partnerPlaceholder:'パートナーのニックネーム',randomPartner:'おまかせ',giftEgg:'大会からの贈り物のタマゴ',
   guideName:'アイちゃん',guideNext:'次へ',guideSkip:'スキップ',guideAction:'光っている場所を操作しよう',
   tamerCode:'テイマーID',guestPass:'ゲストパス',
-  lessons:['孵化','ごはん','訓練','狩り'],
+  lessons:['孵化','ごはん','訓練','ハント'],
   elements:{star:'星',fire:'炎',water:'水',forest:'森',thunder:'雷',moon:'月',crystal:'晶',holy:'聖'},
   tamerNames:['ハヤト','ソラ','リン','カイト','ミオ','レン','ヒカリ','ツバサ','アオイ','ユウ'],
-  partnerNames:['ポポ','ほむら','ルル','モチ','ピカ','チビ','ココ','プリン','マロ','ノノ']
+  partnerNames:['ポポ','ほむら','ルル','モチ','キララ','チビ','ココ','ミルク','マロ','ノノ']
  },
  th:{
   skipPrologue:'ข้ามบทนำ',tapToContinue:'แตะเพื่อไปต่อ',prologue:'บทนำ',narrator:'ผู้บรรยาย',
-  licenseKicker:'NEW CHALLENGER',licenseTitle:'สมัครใบอนุญาตผู้ฝึก',licenseNumber:'เลขที่ใบอนุญาต',licensePending:'ออกให้เมื่อลงทะเบียน',
-  namePlaceholder:'ชื่อผู้ฝึก',nameCount:'{n} / {max}',randomName:'สุ่ม',
+  licenseKicker:'NEW CHALLENGER',licenseTitle:'สมัครใบอนุญาตเทมเมอร์',licenseNumber:'เลขที่ใบอนุญาต',licensePending:'ออกให้เมื่อลงทะเบียน',
+  namePlaceholder:'ชื่อเทมเมอร์',nameCount:'{n} / {max}',randomName:'สุ่ม',
   guestTitle:'โหมดบัตรผ่านผู้เยี่ยมชม',guestNote:'บันทึกในเครื่องนี้อัตโนมัติ · ผูกบัญชีได้ภายหลัง',
   mailKicker:'INCOMING MAIL',mailFrom:'สำนักงานจัดการแข่งขัน',
   incubatorKicker:'ELEMENTAL INCUBATOR',locked:'ล็อกแล้ว',
   podKicker:'HATCHING POD',partnerPlaceholder:'ชื่อเล่นคู่หู',randomPartner:'สุ่มชื่อ',giftEgg:'ไข่ของขวัญจากการแข่งขัน',
   guideName:'ไอจัง',guideNext:'ต่อไป',guideSkip:'ข้ามบทสอน',guideAction:'แตะตำแหน่งที่ไฮไลต์',
-  tamerCode:'รหัสผู้ฝึก',guestPass:'บัตรผ่านผู้เยี่ยมชม',
+  tamerCode:'รหัสเพื่อน',guestPass:'บัตรผ่านผู้เยี่ยมชม',
   lessons:['ฟักไข่','ให้อาหาร','ฝึก','ล่า'],
-  elements:{star:'ดวงดาว',fire:'เปลวไฟ',water:'สายน้ำ',forest:'พงไพร',thunder:'สายฟ้า',moon:'จันทรา',crystal:'ผลึก',holy:'แสงศักดิ์สิทธิ์'},
+  elements:{star:'ดวงดาว',fire:'เปลวไฟ',water:'สายน้ำ',forest:'พงไพร',thunder:'สายฟ้า',moon:'จันทรา',crystal:'ผลึก',holy:'แสง'},
   tamerNames:['ไค','ฟ้า','ดาว','ลม','ภูมิ','เมฆ','ต้น','ปาย','นนท์','ไอซ์'],
   partnerNames:['ปุย','ถั่ว','โมจิ','ส้ม','ฟองฟู','ปิ๊ก','ข้าว','ลูกไฟ','ป๊อป','บอล']
  },
  vi:{
   skipPrologue:'Bỏ qua mở đầu',tapToContinue:'Chạm để tiếp tục',prologue:'Mở đầu',narrator:'Người kể',
   licenseKicker:'NEW CHALLENGER',licenseTitle:'Đơn cấp giấy phép huấn luyện',licenseNumber:'Số giấy phép',licensePending:'Cấp khi đăng ký',
-  namePlaceholder:'Tên huấn luyện viên',nameCount:'{n} / {max}',randomName:'Ngẫu nhiên',
+  namePlaceholder:'Tên Tamer',nameCount:'{n} / {max}',randomName:'Ngẫu nhiên',
   guestTitle:'Chế độ thẻ khách',guestNote:'Tiến độ tự lưu trên máy này · có thể liên kết tài khoản sau',
   mailKicker:'INCOMING MAIL',mailFrom:'Ban tổ chức giải',
   incubatorKicker:'ELEMENTAL INCUBATOR',locked:'Đã chọn',
   podKicker:'HATCHING POD',partnerPlaceholder:'Biệt danh bạn đồng hành',randomPartner:'Gợi ý',giftEgg:'Trứng quà tặng của giải',
   guideName:'Ai-chan',guideNext:'Tiếp',guideSkip:'Bỏ qua hướng dẫn',guideAction:'Chạm vào vị trí được làm sáng',
-  tamerCode:'Mã huấn luyện viên',guestPass:'Thẻ khách',
+  tamerCode:'Mã bạn bè',guestPass:'Thẻ khách',
   lessons:['Ấp trứng','Cho ăn','Luyện tập','Săn bắt'],
-  elements:{star:'Tinh tú',fire:'Lửa',water:'Nước',forest:'Rừng',thunder:'Sấm',moon:'Trăng',crystal:'Pha lê',holy:'Thánh quang'},
+  elements:{star:'Tinh tú',fire:'Lửa',water:'Nước',forest:'Rừng',thunder:'Sấm',moon:'Trăng',crystal:'Pha lê',holy:'Thánh'},
   tamerNames:['Minh','Long','Lan','Vy','Khoa','Nam','An','Huy','Mai','Phong'],
   partnerNames:['Bông','Lửa','Mochi','Bi','Kem','Sóc','Bơ','Na','Mít','Tôm']
  }
-};
+});
 
 export function onboardingText(locale=getLocale()){return COPY[locale]??COPY['zh-Hant'];}
 export function fillOnboardingText(template,params={}){return template.replace(/\{(\w+)\}/g,(match,key)=>Object.hasOwn(params,key)?String(params[key]):match);}

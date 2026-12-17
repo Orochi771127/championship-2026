@@ -125,7 +125,10 @@ export function createHuntSoundObserver(play) {
     for (const object of tools.objects ?? []) {
       switch (object.kind) {
         case 'MEAT': now.bait++; break;
-        case 'BOMB': case 'MINE': now.armed++; break;
+        case 'BOMB': case 'MINE':
+          // A finishing picture may still be visible under the effect.
+          if ((object.state ?? 0) <= 4) now.armed++;
+          break;
         case 'CAPTURE_TRAP': now.armed++; now.trap ||= object.triggered; break;
         case 'TOOL_BURST': case 'FLASH': now.burst = true; break;
       }
@@ -191,7 +194,7 @@ export async function mountHuntFieldPixiPresentation({
   const toolGraphic = new PIXI.Graphics();
   const tutorialGuide=new PIXI.Graphics();
   const nativeTools = new PIXI.Container({label:'native tool feedback'});
-  const toolSprites=[];
+  const toolSprites=[],floorSprites=[];
   const flashGraphic = new PIXI.Graphics();
   // Screen-space, original-created capture feedback. The native hand controller
   // publishes the phase/counter; this layer only presents that existing clock.
@@ -646,12 +649,36 @@ export async function mountHuntFieldPixiPresentation({
   const observeTools = createHuntSoundObserver(kind => {
     app.canvas?.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind } }));
   });
+  // A short wisp, bubble or glint identifies the three baits even at phone
+  // scale. Share the existing stroke layer and paint clock, with no simulation
+  // state or particle allocation. Keep the last bite quiet under a feeding actor.
+  function drawBaitCue(o,now) {
+    if(o.itemIndex<1||o.itemIndex>3||o.tier<1)return;
+    const tick=Math.floor((now+o.x*13+o.y*7)/96)%16;
+    if(tick>=7)return;
+    const large=o.itemIndex===1;
+    const x=Math.round(o.x)-(large?4:2),y=Math.round(o.y)-(large?33:23);
+    const g=toolGraphic,fade=1-tick/8;
+    if(large){
+      const dx=tick<3?1:-1;
+      g.rect(x+dx,y-tick,2,4).rect(x+5-dx,y+2-tick,1,3).fill({color:0xffedcd,alpha:.83*fade});
+    }else if(o.itemIndex===2){
+      g.rect(x-1,y-tick,3,3).fill({color:0x532d76,alpha:fade});
+      g.rect(x,y-tick,2,2).fill({color:0xf1adff,alpha:fade});
+      if(tick>2)g.rect(x+4,y+5-tick,2,2).fill({color:0xc693ed,alpha:fade});
+    }else{
+      const d=tick<2?2:3;
+      g.rect(x-d,y,2*d+1,1).rect(x,y-d,1,2*d+1).fill({color:0xfffcaf,alpha:fade});
+    }
+  }
   function syncEnclosure(view) {
     observeTools(view.tools);
     let nativeCount=0;
+    floorSprites.length=0;
     for(const sprite of toolSprites)sprite.visible=false;
     strokeGraphic.clear();
     toolGraphic.clear();flashGraphic.clear();
+    const cueTime=reducedFx()?null:performance.now();
     if(view.tools){
       for(const o of (view.tools.objects??[]).flatMap(huntTrapLayers)){
         if(o.visible===false||o.kind==='WIRE')continue; // wires: huntWireVfx below
@@ -665,7 +692,11 @@ export async function mountHuntFieldPixiPresentation({
           if(sprite.parent!==layer)layer.addChild(sprite);
           sprite.zIndex=Math.round(o.y)+(depth??0);
           nativeCount++;sprite.texture=frame.texture;sprite.anchor.set(frame.origin[0]/frame.width,frame.origin[1]/frame.height);
-          sprite.scale.set(frame.displayScale??2);sprite.position.set(o.x,o.y);sprite.visible=true;continue;
+          sprite.scale.set(frame.displayScale??2);sprite.position.set(o.x,o.y);sprite.visible=true;
+          // A Pixi-only overlay covers Three actors, even for the starter tiers.
+          if(depth!==null && depth<=0)floorSprites.push(sprite);
+          if(o.kind==='MEAT'&&cueTime!==null)drawBaitCue(o,cueTime);
+          continue;
         }
         const g=toolGraphic,x=o.x,y=o.y;
         if(o.kind==='MEAT'){
@@ -684,6 +715,7 @@ export async function mountHuntFieldPixiPresentation({
           g.ellipse(x,y,20,11).fill({color:0x79dcdb,alpha:.2}).stroke({color:0x6fc5d9,width:3});
           if(o.triggered)g.roundRect(x-18,y-27,36,34,6).stroke({color:0xffe58e,width:3});
         }else if(o.kind==='BOMB'||o.kind==='MINE'){
+          if(o.state>4)continue; // No transition cells in the fallback drawing.
           g.ellipse(x,y,12,7).fill(o.kind==='MINE'?0x789aa3:0x708298).stroke({color:0xe9ddb0,width:2});
           g.circle(x,y-5,3).fill(o.state===4?0xff8568:0xfadd71);
         }else if(o.kind==='SHOT_IMPACT'||o.kind==='TOOL_BURST'){
@@ -720,9 +752,34 @@ export async function mountHuntFieldPixiPresentation({
     };
   }
 
+  // Measure once per capture. DOM boxes use CSS pixels, the path uses
+  // Pixi screen coordinates, and the field may occupy only part of the page.
+  let captureTarget = null;
+  function measureCaptureTarget() {
+    const { width, height } = app.screen;
+    const canvas = app.canvas;
+    const field = canvas?.closest?.(".cm-vs2-field");
+    const bounds = field && canvas.getBoundingClientRect();
+    const overlays = [];
+    if (bounds?.width && bounds.height) {
+      for (const element of field.querySelectorAll(".cm-hunt-tools, .cm-vs2-field__hint")) {
+        const box = element.getBoundingClientRect();
+        if (!box.width || !box.height) continue;
+        overlays.push({
+          left: (box.left - bounds.left) * width / bounds.width,
+          right: (box.right - bounds.left) * width / bounds.width,
+          top: (box.top - bounds.top) * height / bounds.height,
+          bottom: (box.bottom - bounds.top) * height / bounds.height
+        });
+      }
+    }
+    return captureStorageTarget(width, height, overlays);
+  }
+
   function syncCaptureStorageVfx(view) {
     const effect = view.tools?.captureEffects?.[0] ?? null;
     if (!effect) {
+      captureTarget = null;
       if (captureLayer.visible) captureTrail.clear();
       captureLayer.visible = false;
       captureVfxDiagnostics = Object.freeze({ visible: false, stage: "HIDDEN", wildId: null });
@@ -735,7 +792,7 @@ export async function mountHuntFieldPixiPresentation({
       x: (view.viewportOffset?.x ?? 0) + (effect.worldX - (view.viewRect ?? view.camera).left) * scale,
       y: (view.viewportOffset?.y ?? 0) + (effect.worldY - (effect.worldZ ?? 0) - (view.viewRect ?? view.camera).top) * scale
     };
-    const target = captureStorageTarget(app.screen.width, app.screen.height);
+    const target = captureTarget ??= measureCaptureTarget();
     const frame = captureStorageVfxFrame(effect, start, target);
     captureLayer.visible = frame.visible;
     captureNode.visible = frame.visible;
@@ -840,7 +897,7 @@ export async function mountHuntFieldPixiPresentation({
     world.position.set((view.viewportOffset?.x ?? 0) - (view.viewRect ?? view.camera).left * view.transform.scale, (view.viewportOffset?.y ?? 0) - (view.viewRect ?? view.camera).top * view.transform.scale);
     fieldArt?.occluders?.syncView(view.visibleMapRect ?? view.viewRect ?? {left:(view.viewRect ?? view.camera).left,top:(view.viewRect ?? view.camera).top,right:(view.viewRect ?? view.camera).left+app.screen.width/view.transform.scale,bottom:(view.viewRect ?? view.camera).top+app.screen.height/view.transform.scale});
     if (threePilot) {
-      const active = threePilot.sync({view, wildNodes,
+      const active = threePilot.sync({view, wildNodes, floorSprites,
         backgroundNodes:[backdrop, productionArtLayer, terrainLayer, objectLayer], dust:{puffs:dustPuffs, graphic:dustGraphic}});
       if (active && !threeActive) fieldArt?.occluders?.detach();
       if (!active && threeActive) fieldArt?.occluders?.attach(actorLayer);
@@ -893,7 +950,7 @@ export async function mountHuntFieldPixiPresentation({
   app.stage.on("pointercancel", onPointerCancel);
   app.ticker.add(advance);
 
-  const unobserveResize = stage.onResize(() => { cancelPointer(); render(); });
+  const unobserveResize = stage.onResize(() => { captureTarget = null; cancelPointer(); render(); });
   const unobserveContextLost = stage.onContextLost(() => {
     cancelPointer();
     onFallback("The 2D field context was lost. Screen controls remain available; reload to restore the field.");

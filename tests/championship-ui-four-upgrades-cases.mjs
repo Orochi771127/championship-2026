@@ -86,8 +86,8 @@ test("a journal line never shows an internal code, even from a log that was neve
 test("the stroll name generator prefers the nickname, then the catalog name, never the code", () => {
   const app = fs.readFileSync(new URL("../src/championship/app/championshipStandaloneApp.js", import.meta.url), "utf8");
   const partnerName = app.slice(app.indexOf("function partnerName(id)"), app.indexOf("function partnerReading("));
-  assert.match(partnerName, /localizeSpeciesCodes\(entry\?\.displayName/);
-  assert.match(partnerName, /speciesNameForId\(entry\.speciesId\)/);
+  // raisingDisplayName: the nickname, else the species name in the display language.
+  assert.match(partnerName, /localizeSpeciesCodes\(raisingDisplayName\(entry\)\)/);
   assert.doesNotMatch(partnerName, /speciesDisplayName/);
   assert.match(app, /raising = repairStrollLogNames\(candidate\.production\);/);
 });
@@ -204,8 +204,9 @@ test("the hunt view keeps every hook the gates use and routes deploys through th
 // ---- task 2: rift observation chart and the dedicated stage ------------------
 test("the chart data is pure, every node's copy exists in five locales, and chapters resolve", () => {
   const text = fs.readFileSync(new URL("../src/championship/data/storyRiftMap.js", import.meta.url), "utf8");
-  assert.doesNotMatch(text, /^\s*import\s/m); assert.doesNotMatch(text, /https?:|localStorage|fetch\(|Math\.random/);
-  assert.deepEqual(STORY_RIFT_MAP_LOCALES, ["zh-Hant", "en", "ja", "th", "vi"]);
+  // Its one import derives the Simplified copy from the Traditional one.
+  assert.deepEqual(text.match(/^[ \t]*import\s.*$/gm), ['import { withHans } from "../text/zhHans.js";']); assert.doesNotMatch(text, /https?:|localStorage|fetch\(|Math\.random/);
+  assert.deepEqual(STORY_RIFT_MAP_LOCALES, ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]);
   const keys = Object.keys(STORY_RIFT_MAP_COPY["zh-Hant"]).sort();
   for (const locale of STORY_RIFT_MAP_LOCALES) assert.deepEqual(Object.keys(STORY_RIFT_MAP_COPY[locale]).sort(), keys, locale);
   for (const node of STORY_RIFT_MAP_NODES) {

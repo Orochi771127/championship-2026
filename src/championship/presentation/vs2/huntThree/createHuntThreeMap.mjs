@@ -60,7 +60,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
   const onAbort=()=>dispose();
   signal?.addEventListener('abort',onAbort,{once:true});
   let offLost=null;
-  const actors=new Map(),hidden=new Map();
+  const actors=new Map(),hidden=new Map(),floorProps=[];
   // HUNT_SPAWN_CLUSTERS_20261130: up to 32 wild partners. Partners the player is not touching are drawn as one quad
   // each in the shared batched layer (one draw call per atlas page, one for all their ground shadows); the partner
   // being roped, bound, carried or selected, the elite and ancestral ones (their footprint glow) and partners in
@@ -82,6 +82,8 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
     cleanup('shared pass',()=>pass?.dispose());cleanup('borrowed nodes',restore);cleanup('scene extension',()=>extension?.dispose?.());
     cleanup('context listener',()=>offLost?.());
     for(const a of actors.values())for(const owned of [a.geometry,a.material,a.userData.shadow?.geometry,a.userData.shadow?.material,a.userData.cast?.geometry,a.userData.cast?.material,a.userData.core?.geometry,a.userData.core?.material])resourceDisposer.once(owned);
+    for(const mesh of floorProps){scene.remove(mesh);resourceDisposer.once(mesh.geometry);resourceDisposer.once(mesh.material);}
+    floorProps.length=0;
     actors.clear();cleanup('wild batch',()=>wildBatch?.dispose());wildBatch=null;cleanup('ground contact',()=>groundContact.dispose());cleanup('sun shade',()=>sunShade?.dispose());cleanup('dust',()=>{for(const m of dustMeshes.splice(0)){scene.remove(m);m.geometry.dispose();m.material.dispose();}if(dustTexture){const c=dustTexture.image;dustTexture.dispose();if(c&&typeof c.getContext==='function'){c.width=0;c.height=0;}dustTexture=null;}});cleanup('ambient life',()=>ambientLife.dispose());cleanup('drain flow',()=>drainFlow.dispose());cleanup('water shimmer',()=>waterShimmer?.dispose());cleanup('actor textures',()=>textures.dispose());
     for(const batch of batches)resourceDisposer.once(batch);batches.clear();
     cleanup('scene',()=>resourceDisposer.gltf(gltf));cleanup('prototypes',()=>resourceDisposer.gltf(prototypeGltf));cleanup('external assets',releaseExternal);
@@ -241,6 +243,50 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
     }
     for(let i=shown;i<dustMeshes.length;i++)dustMeshes[i].visible=false;
   }
+  // Pixi overlays the *whole* Three pass. A negative Pixi zIndex alone
+  // cannot put a solid tray beneath a wild partner drawn by that pass.
+  // Project just the floor pieces on the same support as the partners.
+  // The rising cage, rim, feedback and controls stay on their native layers.
+  function syncFloorProps(sprites,next){
+    let count=0;
+    for(const sprite of sprites){
+      const {x,y,width,height,anchor,texture}=sprite;
+      const wild={worldX:x,worldY:y};
+      const node={scale:{x:1,y:1},characterSprite:{x:0,y:0,anchor,texture,scale:sprite.scale}};
+      const support=resolveSupport({wild,node,view:next});
+      if(!support?.verifiedSourceId||!Number.isFinite(support.groundHeight))continue;
+      hide(sprite);
+      if(support.offscreen)continue;
+      let mesh=floorProps[count++];
+      if(!mesh){
+        const geometry=new THREE.BufferGeometry();
+        geometry.setIndex([0,1,2,0,2,3]);
+        geometry.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(12),3));
+        geometry.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,0,0,1,0,1,1],2));
+        // Tools validly placed under a tree or beside a ledge must stay readable.
+        // Draw after opaque scenery but before the transparent partner pass.
+        // Leave scene depth intact for the partner and its own occluders.
+        const material=new THREE.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,
+          side:THREE.DoubleSide});
+        mesh=new THREE.Mesh(geometry,material);
+        mesh.renderOrder=-3;
+        floorProps.push(mesh);
+        scene.add(mesh);
+      }
+      // Cancel the projected height shift so the front and rear share a pivot.
+      const h=(support.sampleHeight??support.groundHeight)+.04;
+      const left=x-anchor.x*width,top=y-anchor.y*height-(map.screen(map.ground(x,y,h))[1]-y);
+      const right=left+width,bottom=top+height;
+      writeAttributes(mesh,{position:[[map.ground(left,top,h),map.ground(left,bottom,h),
+        map.ground(right,bottom,h),map.ground(right,top,h)].flat(),3]});
+      mesh.material.map=textures.get(texture);
+      mesh.visible=true;
+    }
+    for(let i=count;i<floorProps.length;i++){
+      floorProps[i].visible=false;
+      floorProps[i].material.map=null;
+    }
+  }
   function hideActor(actor){
     actor.visible=false;actor.material.map=null;if(actor.userData.shadow)actor.userData.shadow.visible=false;if(actor.userData.core)actor.userData.core.visible=false;
     if(actor.userData.cast){actor.userData.cast.visible=false;actor.userData.cast.material.map=null;}
@@ -283,7 +329,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
   }
   return Object.freeze({
     setFallbackRestore(callback){restoreFallback=callback;},
-    sync({view:next,wildNodes,backgroundNodes=[],dust=null}) {
+    sync({view:next,wildNodes,backgroundNodes=[],dust=null,floorSprites=[]}) {
       if(!active)return false;
       try {
         restore();
@@ -298,7 +344,10 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
         });
         const touched=new Set([next.selectedWildId,next.tools?.rope?.wildId].filter(Boolean));
         for(const r of records)r.batched=!r.support.offscreen&&batchable(r,next,touched);
-        textures.beginFrame(records.filter(r=>!r.support.offscreen&&!r.batched).map(r=>r.sprite.texture));
+        const current=records.filter(r=>!r.support.offscreen&&!r.batched).map(r=>r.sprite.texture);
+        for(const sprite of floorSprites)current.push(sprite.texture);
+        textures.beginFrame(current);
+        syncFloorProps(floorSprites,next);
         view=next;const live=new Set();
         if(!wildBatch&&records.some(r=>r.batched))wildBatch=createBatchedActorLayer({THREE,scene,map,light:actorLightUniforms,capacity:40});
         wildBatch?.begin();

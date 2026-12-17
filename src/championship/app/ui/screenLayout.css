@@ -124,6 +124,7 @@
 .cm-vs2-shop__lock {
   justify-self: stretch; display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 2px; padding: 3px 8px;
   border-radius: 10px; background: #2b2540; color: #fff; font-size: var(--fs-label, 12px); font-weight: 800; line-height: 1.35;
+  text-wrap: balance; /* two even lines: 「白階（Lv.15）／開放」, never a lone last character */
 }
 .cm-vs2-shop__lock::before {
   content: ""; flex: 0 0 12px; width: 12px; height: 14px;
@@ -475,6 +476,27 @@
 :root body #cm-title .cm-title__actions #cm-continue::after { content: "CONTINUE"; }
 :root body #cm-title .cm-title__actions #cm-continue { --key-face: #3ddc84; --key-shade: #188a49; animation-delay: 90ms; }
 :root body #cm-title .cm-title__actions #cm-new-game:not(:only-child) { --key-face: #fffdf6; --key-shade: #b9ad8f; }
+/* The logins stand side by side under the game keys; Google's is white, so that its yellow letter can be read. */
+#cm-title .cm-title__accounts { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
+/* Upright, the note stood on the bottom row; that row is the logins' now, so it reads under the logo. */
+:root body:not([data-landscape-entry]) #cm-title:has(.cm-title__accounts:not([hidden])) .cm-title__note { top: 39%; bottom: auto; }
+#cm-title .cm-title__accounts[hidden] { display: none; }
+:root body #cm-title .cm-title__account {
+  --key-face: #5865f2; --key-shade: #2b318a;
+  display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 56px; margin: 0; padding: 5px 2px 6px;
+  border: 3px solid #14141f; border-radius: 14px; background: var(--key-face); color: #fff; cursor: pointer;
+  font-size: calc(11px * min(var(--text-scale, 1), 1.1)); font-weight: 900; line-height: 1.2; letter-spacing: 0;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.3), 0 5px 0 var(--key-shade);
+}
+:root body #cm-title .cm-title__account[data-provider="google"] { --key-face: #fff; --key-shade: #8c94a6; }
+:root body #cm-title .cm-title__account[data-provider="facebook"] { --key-face: #1877f2; --key-shade: #0b3f86; }
+:root body #cm-title .cm-title__account[data-provider="line"] { --key-face: #06c755; --key-shade: #04702f; color: #fff; }
+:root body #cm-title .cm-title__account .cm-passport__provider-glyph { width: 24px; height: 24px; border-radius: 7px; background: none; color: inherit; font-size: 20px; }
+:root body #cm-title .cm-title__account[data-provider="google"] .cm-passport__provider-glyph { color: #4285f4; }
+#cm-title .cm-title__account > span:last-child { white-space: nowrap; }
+:root body #cm-title .cm-title__account:not(:disabled):active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.3), 0 1px 0 var(--key-shade); }
+:root body #cm-title .cm-title__account:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#cm-title .cm-title__account:disabled { opacity: .55; }
 @media (hover: hover) and (pointer: fine) {
   :root body #cm-title :is(.cm-title__login, .cm-title__actions .cm-button):not(:disabled):hover {
     translate: none;
@@ -1214,7 +1236,7 @@
 /* Narrow canvases: the keys run down the right edge so the counter keeps the top. */
 @media (max-width: 600px) {
   .cm-hexworld__keys { flex-direction: column; top: 10px; right: 10px; }
-  .cm-hexworld__keys > button { min-width: 44px; min-height: 40px; padding: 0 6px; font-size: calc(13px * var(--text-scale, 1)); }
+  .cm-hexworld__keys > button { min-width: 44px; max-width: 48px; min-height: 40px; padding: 0 2px; line-height: 1.15; white-space: normal; font-size: calc(13px * var(--text-scale, 1)); }
 }
 .cm-hexworld__toast {
   position: absolute; top: 8px; left: 50%; z-index: 4; margin: 0; padding: 6px 14px;
@@ -1353,7 +1375,7 @@
   :root body .cm-vs2-root[data-screen="CAGE_EDIT"][data-hex-world="true"] :is(.cm-vs2-cage-tray, .cm-cage-facilities) { flex-wrap: wrap; width: auto; }
   :root body .cm-vs2-root[data-screen="CAGE_EDIT"][data-hex-world="true"] :is(.cm-vs2-cage-tray__item, .cm-cage-facility) { flex-basis: 136px; min-height: 100px; }
   .cm-hexworld__keys { flex-direction: column; top: 10px; right: 10px; }
-  .cm-hexworld__keys > button { min-width: 44px; min-height: 40px; padding: 0 6px; font-size: calc(13px * var(--text-scale, 1)); }
+  .cm-hexworld__keys > button { min-width: 44px; max-width: 48px; min-height: 40px; padding: 0 2px; line-height: 1.15; white-space: normal; font-size: calc(13px * var(--text-scale, 1)); }
 }
 :root[data-motion="reduced"] :is(.cm-hexworld__cell, .cm-hexworld__bridge, .cm-hexworld__rim--synergy, .cm-hexworld__exit--synergy, .cm-hexworld__toast, .cm-vs2-action--primary) { animation: none !important; }
 
@@ -3172,6 +3194,9 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
 .int-rh2-stroll-log__list li[data-relation="rival"] .int-rh2-stroll-log__name[data-role="b"] { background: #ffb38a; color: #3a1500; }
 .int-rh2-stroll-log__item { display: inline-block; padding: 0 6px; border-radius: 6px; background: rgba(255,209,102,.38); color: #5a3a00; font-weight: 900; }
 .int-rh2-discovery-paths__note { color: #4a4a60; font-size: calc(12px * var(--text-scale, 1)); font-weight: 700; }
+/* 待領 / 已領: a small tag after each stroll line instead of a sentence (2026-12-15). */
+.int-rh2-stroll-log__state { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 6px; background: rgba(20,20,31,.08); color: #4a4a60; font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; line-height: 18px; vertical-align: 1px; }
+.int-rh2-stroll-log__list li[data-claimed="false"] .int-rh2-stroll-log__state { background: #ffd166; color: #3a2600; box-shadow: 0 1px 0 #14141f; }
 
 .cm-name-slot__same:not([hidden]) {
   margin: 4px 0 0; padding: 6px 10px; border: 2px solid #14141f; border-radius: 10px;

@@ -116,8 +116,8 @@ export function createHexWorldBoard({ source, openLandPurchase, doc = globalThis
   const keys = el(doc, 'div', 'cm-hexworld__keys');
   const zoomOut = el(doc, 'button', 'cm-vs2-action cm-hexworld__zoom', '−');
   const zoomIn = el(doc, 'button', 'cm-vs2-action cm-hexworld__zoom', '＋');
-  const fit = el(doc, 'button', 'cm-vs2-action cm-hexworld__zoom', '全覽');
-  const revert = el(doc, 'button', 'cm-vs2-action cm-hexworld__revert', '還原');
+  const fit = el(doc, 'button', 'cm-vs2-action cm-hexworld__zoom', uiText('全覽'));
+  const revert = el(doc, 'button', 'cm-vs2-action cm-hexworld__revert', uiText('還原'));
   for (const [b, label] of [[zoomOut, '縮小'], [zoomIn, '放大'], [fit, '顯示全部設施'], [revert, '還原這次的變更']]) { b.type = 'button'; b.setAttribute('aria-label', uiText(label)); }
   revert.dataset.hexAction = 'revert';
   keys.append(zoomOut, zoomIn, fit, revert);
@@ -308,11 +308,11 @@ export function createHexWorldBoard({ source, openLandPurchase, doc = globalThis
     if (selected.fixed) { selection.append(el(doc, 'p', 'cm-hexworld__note', uiText('等候室固定在牧場入口。'))); }
     const actions = el(doc, 'div', 'cm-hexworld__actions');
     if (!selected.fixed && !moving) {
-      const move = el(doc, 'button', 'cm-vs2-action', '移動');
+      const move = el(doc, 'button', 'cm-vs2-action', uiText('移動'));
       move.type = 'button';
       move.dataset.hexAction = 'move';
       move.addEventListener('click', () => { moving = true; paintSelection(); paintCells(); });
-      const remove = el(doc, 'button', 'cm-vs2-action cm-hexworld__remove', '收回');
+      const remove = el(doc, 'button', 'cm-vs2-action cm-hexworld__remove', uiText('收回'));
       remove.type = 'button';
       remove.dataset.hexAction = 'remove';
       remove.addEventListener('click', () => { const id = selected.instanceId ?? selected.moduleId; selected = null; source.intents.removeCagePlacement(id); });
@@ -329,7 +329,7 @@ export function createHexWorldBoard({ source, openLandPurchase, doc = globalThis
       mount.addEventListener('click', () => { mountOpen = !mountOpen; paintSelection(); });
       actions.append(mount);
     }
-    const cancel = el(doc, 'button', 'cm-vs2-action', moving ? '取消移動' : '取消選取');
+    const cancel = el(doc, 'button', 'cm-vs2-action', uiText(moving ? '取消移動' : '取消選取'));
     cancel.type = 'button';
     cancel.dataset.hexAction = 'cancel';
     cancel.addEventListener('click', () => { if (moving) { moving = false; paintSelection(); paintCells(); } else select(null); });

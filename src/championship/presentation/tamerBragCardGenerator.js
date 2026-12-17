@@ -15,6 +15,8 @@
 import { getActiveGameTitle } from "../text/brandTerms.js";
 import { socialText } from "../text/socialText.js";
 import { getLocale } from "../text/locale.js";
+import { canvasFonts } from "../text/zhHans.js";
+import { formatTamerCode, normalizeTamerCode } from "../contracts/tamerCode.js";
 import { loadShowcaseMotionShared, showcaseMotionAvailable } from "./juicy/spriteMotionPlayer.js";
 
 export const BRAG_CARD_SIZES = Object.freeze({
@@ -36,7 +38,6 @@ const int = (value, min, max) => (Number.isSafeInteger(value) ? Math.min(max, Ma
 /** Everything the card prints, cleaned and bounded; missing figures stay null (drawn as "—"). */
 export function normalizeBragCardData(input = {}, locale = getLocale()) {
   const partner = input.partner && typeof input.partner === "object" ? input.partner : null;
-  const tamerCode = text(input.tamerCode).toUpperCase();
   const roomCode = text(String(input.roomCode ?? ""));
   return Object.freeze({
     locale,
@@ -48,7 +49,7 @@ export function normalizeBragCardData(input = {}, locale = getLocale()) {
     battles: int(input.battles, 0, 99999),
     dexPercent: int(input.dexPercent, 0, 100),
     bits: int(input.bits, 0, 9999999),
-    tamerCode: /^TM-[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(tamerCode) ? tamerCode : null,
+    tamerCode: normalizeTamerCode(input.tamerCode),
     roomCode: /^[0-9]{4,6}$/.test(roomCode) ? roomCode : null,
     playUrl: clip(input.playUrl, 64) || null,
     partner: partner ? Object.freeze({
@@ -84,13 +85,13 @@ function alpha(hex, a) {
   return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${a})`;
 }
 /** The largest size from `size` down to `min` at which `value` fits `maxWidth`. */
-function fit(ctx, value, maxWidth, size, min, weight = 900, family = SANS) {
+function fit(ctx, value, maxWidth, size, min, weight = 900, family = canvasFonts(SANS)) {
   let current = size;
   for (; current > min; current -= 1) { ctx.font = `${weight} ${current}px ${family}`; if (ctx.measureText(value).width <= maxWidth) break; }
   ctx.font = `${weight} ${current}px ${family}`;
   return current;
 }
-function label(ctx, value, x, y, { size = 18, weight = 800, color = "#ffffff", align = "left", maxWidth = Infinity, min = 10, family = SANS, glow = null } = {}) {
+function label(ctx, value, x, y, { size = 18, weight = 800, color = "#ffffff", align = "left", maxWidth = Infinity, min = 10, family = canvasFonts(SANS), glow = null } = {}) {
   ctx.save();
   fit(ctx, value, maxWidth, size, min, weight, family);
   ctx.textAlign = align; ctx.textBaseline = "alphabetic"; ctx.fillStyle = color;
@@ -290,7 +291,7 @@ function drawReferral(ctx, L, data) {
   ctx.save(); chamfer(ctx, R.x, R.y, codeW, R.h, 14);
   ctx.fillStyle = "rgba(30, 18, 4, 0.9)"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = linear(ctx, R.x, R.y, R.x + codeW, R.y, GOLD); ctx.stroke(); ctx.restore();
   label(ctx, words("cardFriendCode"), R.x + 20, R.y + 24, { size: 15, weight: 800, color: "#ffd76a", maxWidth: codeW - 40 });
-  label(ctx, data.tamerCode ?? "TM-????-????", R.x + 20, R.y + R.h - 13, { size: 32, color: "#fff4c2", maxWidth: codeW - 40, min: 16, family: MONO, glow: "rgba(255, 200, 80, 0.6)" });
+  label(ctx, formatTamerCode(data.tamerCode) ?? "--- --- ---", R.x + 20, R.y + R.h - 13, { size: 32, color: "#fff4c2", maxWidth: codeW - 40, min: 16, family: MONO, glow: "rgba(255, 200, 80, 0.6)" });
   if (room) {
     const x = R.x + codeW + 12;
     ctx.save(); chamfer(ctx, x, R.y, roomW, R.h, 14);

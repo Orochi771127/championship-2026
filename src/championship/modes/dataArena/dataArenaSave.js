@@ -1,11 +1,10 @@
-// Data Arena -- the mode's own local records, isolated from the game save.
+// Data Arena -- the mode's own local records, isolated from the game's economy.
 //
-// Schema `dataArena.v1` under its own storage key, written only through the
-// product's one persistent writer (ChampionshipPersistentSavePort's
-// createChampionshipDataArenaPort). It never reads, writes, migrates or clears
-// the Championship save or the preference key, and nothing it stores feeds the
-// Championship economy: arena results are records (best score, wins), not
-// currency or items, so replaying the arena cannot farm progress.
+// Schema `dataArena.v1`, read and written as text through the port the host hands
+// in. In the game that port keeps the player's part in the save, so it follows the
+// account, and the screen settings on the device (app/arenaRecordPort.js). Nothing
+// stored here feeds the Championship economy: arena results are records (best score,
+// wins), not currency or items, so replaying the arena cannot farm progress.
 
 import { DATA_ARENA_PARTNERS, DATA_ARENA_VERSION } from "./dataArenaConfig.js";
 
@@ -137,7 +136,7 @@ export function createDataArenaRecordStore({ port = null } = {}) {
       return write();
     },
     setRelayTeam(reserveId,arenaId,thirdId=null) { records.relayReserveId=PARTNER_IDS.has(reserveId)?reserveId:null;records.relayThirdId=PARTNER_IDS.has(thirdId)?thirdId:records.relayThirdId;records.relayArenaId=RELAY_MAP_IDS.includes(arenaId)?arenaId:RELAY_MAP_IDS[0];return write(); },
-    setRelayLoadout(id, moves) { if (!PARTNER_IDS.has(id)) return false; records.relayLoadouts[id] = relayKit(id,moves,RELAY_TRIAL_KIT_SIZE).moves; return write(); },
+    setRelayLoadout(id, moves) { if (!PARTNER_IDS.has(id)) return false; delete records.relayLoadouts[id]; /* newest last: the save keeps the latest */ records.relayLoadouts[id] = relayKit(id,moves,RELAY_TRIAL_KIT_SIZE).moves; return write(); },
     markBriefingSeen() { if (!records.briefingSeen) { records.briefingSeen = true; return write(); } return true; },
     setLastPartner(id) { if (PARTNER_IDS.has(id)) { records.lastPartnerId = id; return write(); } return false; },
     setLastMode(mode) { if (MODES.includes(mode)) { records.lastMode = mode; return write(); } return false; },

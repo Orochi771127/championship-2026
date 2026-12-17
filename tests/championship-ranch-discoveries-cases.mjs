@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {settleRanchDiscoveries,normalizeRanchDiscoveries,removeCollectedDiscoveries,RANCH_DISCOVERY_INTERVAL_MS as INTERVAL} from '../src/championship/raising/ranchDiscoveries.js';
+import * as discoveries from '../src/championship/raising/ranchDiscoveries.js';
+const {normalizeRanchDiscoveries,removeCollectedDiscoveries,RANCH_DISCOVERY_INTERVAL_MS:INTERVAL}=discoveries;
 import {ranchSharedBoundaries,connectRanchGround} from '../src/championship/cage/ranchConnections.js';
 import {composeProductRanchGround} from '../src/championship/raising/nativeRaisingRanchRing.js';
 import {PRODUCT_RANCH_GRID,productGridSlot,productPlacementCells,legacyGrid100SlotToWorld as W} from '../src/championship/cage/productRanchGrid.js';
@@ -75,31 +76,35 @@ test('100 occupied hex capacity builds once; repeated reads do not search or mut
   const before=Buffer.from(g.terrain);for(let i=0;i<100;i++)g.navigation.ownerAt([500,400]);
   assert.deepEqual(Buffer.from(g.terrain),before);
 });
-test('same online/offline rate; one or sixteen partners; 24-hour cap; no expiry',()=>{
-  const one=settleRanchDiscoveries(null,epoch,participant);
-  const many=settleRanchDiscoveries(null,epoch,Array.from({length:16},(_,i)=>({id:`partner:${i}`,cageId:`cage:${i}`})));
-  const offline=settleRanchDiscoveries(one,epoch+INTERVAL*12,participant);
-  let online=one;for(let i=1;i<=24;i++)online=settleRanchDiscoveries(online,epoch+i*INTERVAL/2,participant);
-  assert.deepEqual(online.pending,offline.pending);assert.equal(offline.pending.length,12);
-  assert.equal(settleRanchDiscoveries(many,epoch+INTERVAL*12,many.participants).pending.length,12);
-  const later=settleRanchDiscoveries(offline,epoch+INTERVAL*240,participant);
-  assert.deepEqual(later.pending,offline.pending);assert.equal(later.carryMs,0);
-  const collected=removeCollectedDiscoveries(later,later.pending.map(p=>p.id));
-  assert.equal(settleRanchDiscoveries(collected,epoch+INTERVAL*240,participant).pending.length,0,'no banked overflow');
+// Owner 2026-12-15: the timed discovery (one find every 2 hours, passages or not) is retired. Items
+// come only from strolls and greetings in a connected region; finds an older save holds stay claimable.
+const CYCLE=['food','bits','herb','food','bits','rare'];
+function legacyState(count,finders=participant,{collected=0}={}){
+  const pending=Array.from({length:count},(_,i)=>{const id=collected+i+1,p=finders[(id-1)%finders.length];return {id,kind:CYCLE[(id-1)%6],partnerId:p.id,cageId:p.cageId};});
+  return {version:1,lastAt:epoch,carryMs:0,sequence:collected+count,collected,participants:finders,pending};
+}
+test('nothing adds timed discoveries any more; the module only reads and pays old ones',()=>{
+  assert.equal('settleRanchDiscoveries' in discoveries,false,'the 2-hour accrual is gone');
+  const app=fs.readFileSync(new URL('../src/championship/app/championshipStandaloneApp.js',import.meta.url),'utf8');
+  assert.doesNotMatch(app,/settleDiscoveries|settleRanchDiscoveries|discoveryCheckAt/);
 });
-test('clock rollback, no participants, partial claims and malformed saves',()=>{
-  const initial=settleRanchDiscoveries(null,epoch,participant),full=settleRanchDiscoveries(initial,epoch+INTERVAL*6,participant);
-  assert.equal(full.pending.at(-1).kind,'rare');
-  const rollback=settleRanchDiscoveries(full,epoch,participant);assert.deepEqual(rollback.pending,full.pending);assert.equal(rollback.lastAt,full.lastAt);
-  const partial=removeCollectedDiscoveries(full,[2,3]);assert.equal(partial.pending.length,4);assert.equal(partial.collected,2);
+test('a legacy save: twelve finds normalize, partial claims, malformed saves fail',()=>{
+  const full=normalizeRanchDiscoveries(legacyState(12));
+  assert.equal(full.pending.length,12);assert.equal(full.pending.at(-1).kind,'rare');
+  const partial=removeCollectedDiscoveries(full,[2,3]);assert.equal(partial.pending.length,10);assert.equal(partial.collected,2);
   assert.deepEqual(normalizeRanchDiscoveries(JSON.parse(JSON.stringify(partial))),partial);
   assert.throws(()=>normalizeRanchDiscoveries({...full,pending:[full.pending[0],full.pending[0]]}));
   assert.throws(()=>normalizeRanchDiscoveries({...full,carryMs:-1}));
-  assert.equal(settleRanchDiscoveries(settleRanchDiscoveries(null,epoch,[]),epoch+INTERVAL*24,[]).pending.length,0);
+  assert.throws(()=>normalizeRanchDiscoveries(legacyState(13)),'never more than the old cap of 12');
+  assert.equal(normalizeRanchDiscoveries(null),null);
 });
-async function appHarness({full=false}={}){
+async function appHarness({full=false,legacy=0}={}){
   let time=epoch,blocked=false;
   const seed=read('qa/championship-full-qa-save.json');
+  if(legacy){
+    const finders=Object.entries(seed.raising.assignments).filter(([id])=>id.includes(':instance:')).slice(0,3).map(([id,cageId])=>({id,cageId}));
+    seed.raising.nativeHome={...seed.raising.nativeHome,discoveries:legacyState(legacy,finders)};
+  }
   seed.shop.bits=full?9999999:1000;
   for(const i of [0,1,2])seed.shop.quantities[i]=full?99:0;
   const data=new Map([[CHAMPIONSHIP_MODERN_SAVE_KEY,JSON.stringify(seed)]]);
@@ -109,11 +114,20 @@ async function appHarness({full=false}={}){
   const app=create();await app.continueGame();
   return {app,create,data,time:n=>{time=n;},block:v=>{blocked=v;}};
 }
-test('real app accrues, atomically claims into existing inventory, reloads without duplication',async()=>{
-  const h=await appHarness();let a=h.app;
+test('the real app adds no timed find as days pass',async()=>{
+  const h=await appHarness();const a=h.app;
   try{
-    assert.ok(a.getRanchExplorationFrame().active);a.save();h.time(epoch+INTERVAL*6);a.refreshRanchDiscoveries();
+    assert.equal(a.getRanchExplorationFrame().pending.length,0);
+    for(const day of [1,2,7]){h.time(epoch+day*24*3600*1000);a.refreshRanchDiscoveries();a.advanceNaturalClock({frames:1});
+      assert.equal(a.getRanchExplorationFrame().pending.length,0,`day ${day}: no timed find`);}
+    assert.equal(a.collectRanchDiscoveries().reason,'EMPTY');
+  }finally{await a.dispose();}
+});
+test('a legacy save\'s finds are paid once into existing inventory and do not come back on reload',async()=>{
+  const h=await appHarness({legacy:6});let a=h.app;
+  try{
     assert.equal(a.getRanchExplorationFrame().pending.length,6);
+    h.time(epoch+INTERVAL*24);a.refreshRanchDiscoveries();assert.equal(a.getRanchExplorationFrame().pending.length,6,'no growth on top');
     const before=a.getShopFrame().bits,result=a.collectRanchDiscoveries();
     assert.equal(result.ok,true);assert.equal(result.collected,6);assert.equal(a.getShopFrame().bits,before+40);
     assert.equal(a.collectRanchDiscoveries().reason,'EMPTY');
@@ -124,18 +138,17 @@ test('real app accrues, atomically claims into existing inventory, reloads witho
   }finally{await a.dispose();}
 });
 test('failed durable claim preserves wallet, inventory and pending; retry is exactly once',async()=>{
-  const h=await appHarness(),a=h.app;
+  const h=await appHarness({legacy:2}),a=h.app;
   try{
-    h.time(epoch+INTERVAL*2);a.refreshRanchDiscoveries();const before=JSON.stringify(a.getShopFrame());
+    const before=JSON.stringify(a.getShopFrame());
     h.block(true);assert.equal(a.collectRanchDiscoveries().reason,'SAVE_FAILED');
     assert.equal(JSON.stringify(a.getShopFrame()),before);assert.equal(a.getRanchExplorationFrame().pending.length,2);
     h.block(false);assert.equal(a.collectRanchDiscoveries().ok,true);assert.equal(a.collectRanchDiscoveries().reason,'EMPTY');
   }finally{await a.dispose();}
 });
 test('full inventory and wallet preserve all discoveries through reload',async()=>{
-  const h=await appHarness({full:true});let a=h.app;
+  const h=await appHarness({full:true,legacy:6});let a=h.app;
   try{
-    h.time(epoch+INTERVAL*6);a.refreshRanchDiscoveries();
     const before=JSON.stringify(a.getShopFrame());
     assert.equal(a.collectRanchDiscoveries().reason,'INVENTORY_FULL');
     assert.equal(JSON.stringify(a.getShopFrame()),before);

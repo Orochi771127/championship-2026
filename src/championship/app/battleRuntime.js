@@ -17,6 +17,7 @@
 
 import {createBattleOpeningPhase} from '../battle/battleOpeningPhase.js';
 import {BATTLE_AI_ORIGINAL,BATTLE_AI_POLICIES} from '../battle/battleAiAdaptation.js';
+import {BATTLE_CAST_ORIGINAL,BATTLE_CAST_POLICIES} from '../battle/battleCastAdaptation.js';
 import {BATTLE_TAXONOMY_ORIGINAL,createBattleTaxonomyAdaptation} from '../battle/battleTaxonomyAdaptation.js';
 import { deepFreeze } from "../contracts/championshipContracts.js";
 import {
@@ -124,6 +125,9 @@ export function createBattleRuntime(options = {}) {
   // Owner-approved improved AI (2026-10-13) is opt-in; the runtime default is
   // the original rule so parity fixtures and replays keep their behaviour.
   const aiPolicy=options.aiPolicy??BATTLE_AI_ORIGINAL;
+  // Committed basic attacks (OWNER_APPROVED_ADAPTATION 2026-12-16) are opt-in the same way: the runtime
+  // default releases a hit target's ordinary launches as the original does.
+  const castPolicy=options.castPolicy??BATTLE_CAST_ORIGINAL;
   const taxonomyPolicy=options.taxonomyPolicy??BATTLE_TAXONOMY_ORIGINAL;
   let taxonomy=createBattleTaxonomyAdaptation({policy:taxonomyPolicy});
   // Burst evolution (OWNER_APPROVED_ADAPTATION 2026-11-02) is opt-in like the taxonomy: OFF keeps parity
@@ -161,6 +165,7 @@ export function createBattleRuntime(options = {}) {
     const actor=nativeActors.actorOf(s);if(actor){m.writeU32(actor,0x24,Math.round(x*4096));m.writeU32(actor,0x28,Math.round(y*4096));}
   }
   if(!BATTLE_AI_POLICIES.includes(aiPolicy))throw runtimeError('AI_POLICY_UNKNOWN');
+  if(!BATTLE_CAST_POLICIES.includes(castPolicy))throw runtimeError('CAST_POLICY_UNKNOWN');
   if(!['BASELINE','ORIGINAL'].includes(personalityPolicy))throw runtimeError('PERSONALITY_POLICY_UNKNOWN');
   if(![0,1].includes(localTeamIndex)||localTeamIndex!==0&&mode!==3)throw runtimeError('LOCAL_TEAM_CONTEXT_REQUIRED');
   if(opponentIndividuals!==null&&(![3,4,5].includes(mode)||!playerIndividuals||!Array.isArray(opponentIndividuals)
@@ -925,6 +930,7 @@ export function createBattleRuntime(options = {}) {
           if(!blocked&&(move.field46||critical))impactFlashFrame=session.frame;
         }});
       session.aiPolicy=aiPolicy;
+      session.castPolicy=castPolicy;
       session.normalFlow=createBattleNormalRuntime({session,actors:nativeActors,creatures:roster,applyStatus:hitRuntime.status,
         initialize:(slot,action)=>{const ok=prepareActionLaunch(slot,action),tally=launchTally[slot];
           if(tally&&ok)tally.launched+=1;
@@ -971,6 +977,7 @@ export function createBattleRuntime(options = {}) {
 
     personalityPolicy(){return personalityPolicy;},
     aiPolicy(){return aiPolicy;},
+    castPolicy(){return castPolicy;},
     taxonomy(){return {policy:taxonomyPolicy,resonance:[taxonomy.resonance(0),taxonomy.resonance(1)],rewardPercent:[taxonomy.rewardPercent(0),taxonomy.rewardPercent(1)]};},
 
     /**

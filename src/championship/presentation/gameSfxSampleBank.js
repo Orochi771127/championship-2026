@@ -15,7 +15,13 @@ export const GAME_SFX_STOP_FADE_SECONDS = 0.015;
 
 const ROOT = "assets/production/original-game-sfx-r2/";
 
+const FIELD_ROOT = "assets/production/original-field-sfx-r1/";
+const fieldPaths = keys => Object.freeze(Object.fromEntries(keys.map(key => [key, FIELD_ROOT + key + ".wav"])));
+
 export const GAME_SFX_SAMPLE_PATHS = Object.freeze({
+  ranch: fieldPaths(["feed", "protein", "sweep", "bite", "crunch", "stroke", "treatment", "bandage",
+    "egg-tap", "hatch", "sleep", "training"]),
+  hunt: fieldPaths(["bait", "arm", "trap", "lasso", "pull"]),
   ui: Object.freeze({
     tap: `${ROOT}ui/tap.wav`,
     click: `${ROOT}ui/tap.wav`,
@@ -65,8 +71,8 @@ export const GAME_SFX_SAMPLE_PATHS = Object.freeze({
     revert: `${ROOT}ceremony-story/ceremony-revert.wav`,
     cutin: `${ROOT}ceremony-story/ceremony-cutin.wav`,
     cocoon: `${ROOT}ceremony-story/ceremony-cocoon.wav`,
-    cocoonCrack: `${ROOT}ceremony-story/ceremony-cocoon.wav`,
-    cocoonSpread: `${ROOT}ceremony-story/ceremony-cocoon.wav`,
+    cocoonCrack: FIELD_ROOT + "cocoonCrack.wav",
+    cocoonSpread: FIELD_ROOT + "cocoonSpread.wav",
     cocoonShatter: `${ROOT}ceremony-story/ceremony-cocoon.wav`
   }),
   highlight: Object.freeze({
@@ -122,6 +128,7 @@ function resolveRequestUrl(relPath, baseUrl) {
 export function createGameSfxSampleBank({
   fetchImpl = () => globalThis.fetch,
   baseUrl = () => globalThis.location?.href ?? null,
+  now = () => Date.now(),
   concurrency = GAME_SFX_LOAD_CONCURRENCY
 } = {}) {
   const ctxCaches = new WeakMap();
@@ -132,7 +139,7 @@ export function createGameSfxSampleBank({
   function stateFor(context) {
     let entry = ctxCaches.get(context);
     if (!entry) {
-      entry = { buffers: new Map(), pending: new Map(), failed: new Set(), primedGroups: new Set() };
+      entry = { buffers: new Map(), pending: new Map(), failed: new Map(), primedGroups: new Set() };
       ctxCaches.set(context, entry);
     }
     return entry;
@@ -158,7 +165,13 @@ export function createGameSfxSampleBank({
     }
     const cache = stateFor(context);
     if (cache.buffers.has(relPath)) return Promise.resolve(cache.buffers.get(relPath));
-    if (cache.failed.has(relPath)) return Promise.resolve(null);
+    // Retry only on demand. No timers or deferred playback after leaving a scene.
+    const failure = cache.failed.get(relPath);
+    if (failure && now() < failure.retryAt) return Promise.resolve(null);
+    const fail = () => {
+      const attempts = Math.min(5, (failure?.attempts ?? 0) + 1);
+      cache.failed.set(relPath, { attempts, retryAt: now() + 2000 * 2 ** (attempts - 1) });
+    };
     if (cache.pending.has(relPath)) return cache.pending.get(relPath);
 
     const fetcher = options.fetchImpl ?? (typeof fetchImpl === "function" ? fetchImpl() : fetchImpl);
@@ -171,15 +184,15 @@ export function createGameSfxSampleBank({
         try {
           if (context.state === "closed") { resolve(null); return; }
           const response = await fetcher(url);
-          if (!response?.ok) { cache.failed.add(relPath); resolve(null); return; }
+          if (!response?.ok) { fail(); resolve(null); return; }
           const bytes = await response.arrayBuffer();
           if (context.state === "closed") { resolve(null); return; }
           const decoded = await context.decodeAudioData(bytes);
-          if (decoded) cache.buffers.set(relPath, decoded);
-          else cache.failed.add(relPath);
+          if (decoded) { cache.buffers.set(relPath, decoded); cache.failed.delete(relPath); }
+          else fail();
           resolve(decoded ?? null);
         } catch {
-          cache.failed.add(relPath);
+          fail();
           resolve(null);
         } finally {
           cache.pending.delete(relPath);

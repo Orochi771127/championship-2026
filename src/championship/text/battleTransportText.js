@@ -1,8 +1,9 @@
 // PRODUCT_AUTHORED display copy only. Never translate protocol identifiers,
 // payload data, player names or approved species proper names.
 import {getLocale} from './locale.js';
+import {withHans} from './zhHans.js';
 
-export const BATTLE_TRANSPORT_COPY=Object.freeze({
+export const BATTLE_TRANSPORT_COPY=withHans({
   'zh-Hant':Object.freeze({
     SPECIES_NOT_READY:'這隻新拍檔尚未開放登場參戰，敬請期待。',
     CATALOG_MISMATCH:'雙方遊戲版本不同步，請更新至相同版本後再連線切磋。',
@@ -22,21 +23,21 @@ export const BATTLE_TRANSPORT_COPY=Object.freeze({
     EMPTY_TEAM:'這組密碼裡沒有可出戰的拍檔。'
   }),
   en:Object.freeze({
-    SPECIES_NOT_READY:'This new partner has not entered tournament battles yet — stay tuned!',
+    SPECIES_NOT_READY:'This new partner can\'t battle yet — stay tuned!',
     CATALOG_MISMATCH:'Game versions are out of sync. Update both devices to the same version to battle.',
-    V2_INVITE_REQUIRED:'This squad requires a V2 link code. Have the host check "Create V2 invitation" and exchange codes again.',
-    V2_REQUIRED:'This squad carries a new form or bloodline data and cannot use a classic battle code.',
-    VERSION_MISMATCH:'Link code versions do not match. Exchange codes using the same version on both sides.',
-    VALUES_UNSUPPORTED:'This V2 battle code contains values outside the supported range. Check both game versions.',
+    V2_INVITE_REQUIRED:'This team needs a V2 Link Code. Ask the host to check "Create V2 invitation", then swap codes again.',
+    V2_REQUIRED:'This team carries a new form or bloodline data and cannot use a classic battle code.',
+    VERSION_MISMATCH:'Link Code versions do not match. Exchange codes using the same version on both sides.',
+    VALUES_UNSUPPORTED:'This V2 battle code isn\'t supported by your version. Check that both games are up to date.',
     INVALID_CODE:'Could not read this V2 battle code. Make sure you copied the full code and paste again.',
     PASSWORD_V2_NOTICE:'V2 Battle Code: supports new partners and bloodline data on updated game versions.',
     LINK_V2_NOTICE:'V2 Link Invitations support new partners when both players are on the latest version.',
     PASSWORD_INPUT_HINT:'Supports classic short passwords and V2 codes starting with CM26-PASSWORD-2. Paste the full code.',
-    LINK_VERSION_HINT:'Squads with new forms switch to V2 codes automatically. To invite a new form, enable V2 invitation first.',
+    LINK_VERSION_HINT:'Teams with new forms switch to V2 codes automatically. To invite a new form, enable V2 invitation first.',
     CREATE_V2_INVITE:'Create V2 invitation',
     CREATE_V2_INVITE_LABEL:'Create V2 invitation (allows new partner forms)',
     PASSWORD_SPECIES_NOT_READY:'This new partner cannot generate or load battle codes yet — stay tuned!',
-    PROFILE_UNAVAILABLE:'This partner’s registration profile is incomplete.',
+    PROFILE_UNAVAILABLE:'This partner\'s data isn\'t complete yet.',
     EMPTY_TEAM:'This code contains no battle-ready partners.'
   }),
   ja:Object.freeze({
@@ -58,22 +59,22 @@ export const BATTLE_TRANSPORT_COPY=Object.freeze({
     EMPTY_TEAM:'このパスワードには出場できるパートナーがいません。'
   }),
   th:Object.freeze({
-    SPECIES_NOT_READY:'พาร์ตเนอร์ร่างใหม่นี้ยังไม่เปิดให้ลงสนามประลอง โปรดรอติดตามเร็ว ๆ นี้!',
+    SPECIES_NOT_READY:'คู่หูตัวใหม่นี้ยังไม่เปิดให้ลงสนาม รอติดตามได้เลย!',
     CATALOG_MISMATCH:'เวอร์ชันเกมของทั้งสองฝ่ายไม่ตรงกัน โปรดอัปเดตเป็นเวอร์ชันเดียวกันก่อนท้าประลอง',
-    V2_INVITE_REQUIRED:'ทีมนี้ต้องใช้รหัสเชื่อมต่อ V2 ให้หัวหน้าห้องเลือก “สร้างคำเชิญ V2” แล้วแลกรหัสกันใหม่',
+    V2_INVITE_REQUIRED:'ทีมนี้ต้องใช้รหัสแลกเปลี่ยน V2 ให้หัวหน้าห้องเลือก “สร้างคำเชิญ V2” แล้วแลกรหัสกันใหม่',
     V2_REQUIRED:'ทีมนี้มีร่างใหม่หรือข้อมูลสายเลือด จึงไม่สามารถใช้รหัสต่อสู้แบบคลาสสิกได้',
     VERSION_MISMATCH:'เวอร์ชันของรหัสไม่เข้ากัน โปรดแลกเปลี่ยนรหัสเวอร์ชันเดียวกันทั้งสองฝ่าย',
     VALUES_UNSUPPORTED:'รหัสต่อสู้ V2 นี้มีข้อมูลเกินช่วงที่รองรับ โปรดตรวจสอบเวอร์ชันเกมของทั้งสองฝ่าย',
     INVALID_CODE:'อ่านรหัสต่อสู้ V2 ไม่ได้ โปรดคัดลอกรหัสให้ครบทุกตัวอักษรแล้ววางใหม่อีกครั้ง',
-    PASSWORD_V2_NOTICE:'รหัสต่อสู้ V2: รองรับพาร์ตเนอร์ร่างใหม่และข้อมูลสายเลือดบนเกมเวอร์ชันล่าสุด',
-    LINK_V2_NOTICE:'คำเชิญเชื่อมต่อ V2 รองรับพาร์ตเนอร์ร่างใหม่เมื่อทั้งสองฝ่ายใช้เกมเวอร์ชันล่าสุด',
+    PASSWORD_V2_NOTICE:'รหัสต่อสู้ V2: รองรับคู่หูร่างใหม่และข้อมูลสายเลือดบนเกมเวอร์ชันล่าสุด',
+    LINK_V2_NOTICE:'คำเชิญเชื่อมต่อ V2 รองรับคู่หูร่างใหม่เมื่อทั้งสองฝ่ายใช้เกมเวอร์ชันล่าสุด',
     PASSWORD_INPUT_HINT:'รองรับทั้งรหัสสั้นแบบคลาสสิกและรหัส V2 ที่ขึ้นต้นด้วย CM26-PASSWORD-2 โปรดวางให้ครบถ้วน',
     LINK_VERSION_HINT:'ทีมที่มีร่างใหม่จะสลับเป็นรหัส V2 อัตโนมัติ หากต้องการเชิญร่างใหม่ให้ติ๊ก “สร้างคำเชิญ V2” ก่อน',
     CREATE_V2_INVITE:'สร้างคำเชิญ V2',
-    CREATE_V2_INVITE_LABEL:'สร้างคำเชิญ V2 (เปิดรับพาร์ตเนอร์ร่างใหม่เข้าประลอง)',
-    PASSWORD_SPECIES_NOT_READY:'พาร์ตเนอร์ร่างใหม่นี้ยังไม่เปิดให้สร้างหรือโหลดรหัสต่อสู้ โปรดรอติดตามเร็ว ๆ นี้!',
-    PROFILE_UNAVAILABLE:'ข้อมูลลงทะเบียนของพาร์ตเนอร์ตัวนี้ยังไม่ครบถ้วน',
-    EMPTY_TEAM:'รหัสนี้ไม่มีพาร์ตเนอร์ที่พร้อมลงสนาม'
+    CREATE_V2_INVITE_LABEL:'สร้างคำเชิญ V2 (เปิดรับคู่หูร่างใหม่เข้าประลอง)',
+    PASSWORD_SPECIES_NOT_READY:'คู่หูตัวใหม่นี้ยังไม่เปิดให้สร้างหรือโหลดรหัสต่อสู้ รอติดตามได้เลย!',
+    PROFILE_UNAVAILABLE:'ข้อมูลลงทะเบียนของคู่หูตัวนี้ยังไม่ครบถ้วน',
+    EMPTY_TEAM:'รหัสนี้ไม่มีคู่หูที่พร้อมลงสนาม'
   }),
   vi:Object.freeze({
     SPECIES_NOT_READY:'Bạn đồng hành dạng mới này chưa mở thi đấu — hãy chờ bản cập nhật tới nhé!',

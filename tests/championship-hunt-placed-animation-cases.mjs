@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {originalHuntPlacedCells,originalHuntPlacedSequences,ORIGINAL_HUNT_PLACED_MANIFEST,HUNT_FEEDBACK_ART_MANIFEST} from '../tools/authoring/legacy-render/huntFeedbackArt.mjs';
@@ -56,4 +57,31 @@ test('own timelines are refused when an id, a mode, a length or a cell does not 
   assert.throws(()=>originalHuntPlacedSequences(broken(row=>{const last=row.cells.at(-1);row.cells.push({...last,cell:last.cell+1});}),old),/HUNT_ORIGINAL_PLACED_CELL_UNUSED/);
   assert.throws(()=>originalHuntPlacedCells(broken(row=>{row.cells.reverse();}),old),/HUNT_ORIGINAL_PLACED_CELLS_INVALID/);
   assert.throws(()=>originalHuntPlacedCells(placed,old,[bank.cells[0].cell]),/HUNT_ORIGINAL_PLACED_CELLS_INVALID/);
+});
+
+test('Blender hunt pictures agree with the runtime and their twelve equipment cards',()=>{
+  const buttons={'meat-large':35,'meat-poison':36,'meat-paralysis':37,'decoy-evolved':39,
+    'lamp-yellow':40,'lamp-blue':41,'bomb-normal':42,'bomb-sleep':43,'bomb-paralysis':44,
+    'bomb-flash':45,'mine-giant':47,prison:49};
+  const files=new Map(read('assets/production/items/icon-style-r1/manifest.json').files.map(row=>[row.path,row.sha256]));
+  const actual=path=>createHash('sha256').update(fs.readFileSync(path)).digest('hex');
+  let frames=0;
+  for(const [name,index] of Object.entries(buttons)){
+    const path='assets/production/items/hunt-tools-r1/tool-'+index+'_160.webp';
+    assert.equal(actual(path),files.get(path),path);
+    const bank=placed.banks.find(b=>b.name===name);
+    const game=published.banks.find(b=>b.kind===bank.kind&&b.itemIndex===bank.itemIndex);
+    const count=bank.kind==='MEAT'?4:['BOMB','MINE'].includes(bank.kind)?13:bank.cells.length;
+    const hashes=new Set();
+    for(const cell of bank.cells.slice(0,count)){
+      const hash=actual(cell.src);
+      assert.equal(hash,cell.sha256,cell.src);
+      assert.equal(hash,files.get(cell.src),cell.src);
+      assert.equal(hash,game.cells.find(c=>c.cell===cell.cell).sha256,cell.src);
+      hashes.add(hash);
+      frames++;
+    }
+    assert.ok(hashes.size>=Math.min(count,4),name+' has distinct poses');
+  }
+  assert.equal(frames,164);
 });

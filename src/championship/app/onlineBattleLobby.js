@@ -20,6 +20,7 @@
 // species in the display language) and never the save's instance id; the
 // passport and connection mode share one short status line under the title.
 
+import { formatTamerCode } from "../contracts/tamerCode.js";
 import { onlineText, onlineReasonText } from "../text/onlineText.js";
 import { raisingDisplayName } from "../text/zhHant.js";
 import { createPvpRoomSession } from "../online/pvpRoomSession.js";
@@ -40,9 +41,9 @@ function statusBar(doc, service) {
   void service.getIdentitySummary().then(id => {
     const guest = id.isAnonymous !== false;
     line.dataset.passport = guest ? "guest" : "linked"; line.dataset.tamerCode = id.tamerCode ?? "";
-    line.textContent = onlineText("lobbyIdentity", { pass: onlineText(guest ? "guestShort" : "linkedShort"), code: id.tamerCode ?? onlineText("unknown") });
+    line.textContent = onlineText("lobbyIdentity", { pass: onlineText(guest ? "guestShort" : "linkedShort"), code: formatTamerCode(id.tamerCode) ?? onlineText("unknown") });
     line.title = onlineText(guest ? "guestPass" : "linkedAccount");
-    const mode = id.simulated ? "Local" : id.online ? "Cloud" : "Offline";
+    const mode = id.simulated ? "Local" : id.online && !id.error ? "Cloud" : "Offline";
     modeTag.textContent = onlineText(`mode${mode}Short`); modeTag.title = onlineText(`mode${mode}`); modeTag.dataset.mode = id.mode;
   }).catch(() => {});
   return bar;
@@ -166,7 +167,9 @@ export function mountRoomLobby(panel, { service, game, codeLength = 4, start, on
   async function begin(role) {
     const ids = picker?.selected ?? [];
     if (!ids.length) { say(onlineText("ownTeamNeeded"), "error"); return; }
-    const adapter = await service.roomAdapter();
+    let adapter = null;
+    try { adapter = await service.roomAdapter(); }
+    catch (error) { say(onlineText("roomFailed", { reason: onlineReasonText(error?.reason ?? error?.message) }), "error"); return; }
     session?.dispose(); handedOff = false;
     session = createPvpRoomSession({ adapter, game, codeLength, setTimer, clearTimer });
     session.subscribe(paint);

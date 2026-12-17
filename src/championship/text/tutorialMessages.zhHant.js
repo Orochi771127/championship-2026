@@ -5,6 +5,7 @@
 // a demonstration. See TUTORIAL_MESSAGE_COVERAGE_2026-09-13.json.
 // English (2026-09-29) lives beside it, keyed identically; the display
 import { getLocale } from './locale.js';
+import { showHant } from './zhHans.js';
 import { speciesName } from './zhHant.js';
 import { uiText } from './uiText.js';
 import { TUTORIAL_LINES_EN, TUTORIAL_PROMPTS_EN } from './tutorialMessages.en.js';
@@ -50,7 +51,7 @@ const lines = {
   1515: '進場就開練，能力會成長！',
   1516: '不過特訓很耗體力，飽足度跟 HP 都會跟著掉喔。',
   1517: '差不多該歇口氣啦，把牠搬去保健室回回血吧！',
-  1518: '待在保健室裡，HP 跟累積的疲勞都會慢慢補回來。',
+  1518: '待在保健室裡，HP、TP 跟累積的疲勞都會慢慢補回來。',
   1519: '讓牠好好喘口氣吧。',
   1520: '特訓太拚或是打比賽，偶爾難免會擦傷掛彩。',
   1521: '要是受傷了，別忘了替牠上傷藥！',
@@ -128,14 +129,14 @@ export function tutorialLine(textId) {
   const line = lines[textId];
   if (line === undefined) throw new Error(`TUTORIAL_TEXT_MISSING: ${textId}`);
   const loc = getLocale();
-  return formatTutorialCopy((TUTORIAL_LINES_MAP[loc]?.[textId]) ?? line);
+  return formatTutorialCopy((TUTORIAL_LINES_MAP[loc]?.[textId]) ?? showHant(line));
 }
 
 export function tutorialPrompt(advance) {
   const prompt = prompts[advance];
   if (prompt === undefined) throw new Error(`TUTORIAL_PROMPT_MISSING: ${advance}`);
   const loc = getLocale();
-  return formatTutorialCopy((TUTORIAL_PROMPTS_MAP[loc]?.[advance]) ?? prompt);
+  return formatTutorialCopy((TUTORIAL_PROMPTS_MAP[loc]?.[advance]) ?? showHant(prompt));
 }
 
 export const TUTORIAL_TEXT_IDS = Object.freeze(Object.keys(lines).map(Number));

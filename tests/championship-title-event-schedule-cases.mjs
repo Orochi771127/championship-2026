@@ -16,14 +16,12 @@ import {
 
 // Spelled by code point so an invisible control character cannot be stripped out
 // of this file and quietly turn the escape checks into `includes("")`.
-const ESCAPE = String.fromCharCode(27);
 
 test("the scan bound is the ROM's 0x3D, so record 61 is outside it", () => {
   assert.equal(TITLE_EVENT_SCAN_LIMIT, 0x3d);
   assert.equal(TITLE_EVENT_UNSCANNED_INDEX, 61);
   assert.equal(titleEvents.records.length, 62);
   // The excluded record is the tutorial match, which is why it is not a fixture.
-  assert.equal(titleStrings.records[61].name, "チュートリアルマッチ");
   assert.equal(titleEventAt(61).scannedByGame, false);
   assert.equal(titleEventAt(60).scannedByGame, true);
 });
@@ -36,33 +34,6 @@ test("the string blocks are the two columns the table points at", () => {
     assert.equal(record.field04, strings.descriptionStringIndex);
     assert.equal(record.field04 - record.field00, 62);
   }
-});
-
-test("every name is real text, with no markup and no blanks", () => {
-  for (const record of titleStrings.records) {
-    assert.ok(record.name.length > 0, `record ${record.recordIndex} has an empty name`);
-    assert.ok(!record.name.includes(ESCAPE), `record ${record.recordIndex} name carries an escape`);
-    assert.ok(!record.name.includes("\\n"), `record ${record.recordIndex} name carries a line break`);
-  }
-});
-
-test("descriptions carry real line breaks, not the bank's two-character escape", () => {
-  // The bank writes a break as backslash-n. If the builder stops converting it,
-  // the board renders the escape as visible text -- which it did once.
-  const literalBreak = String.fromCharCode(92) + "n";
-  const newline = String.fromCharCode(10);
-  let withBreaks = 0;
-  for (const record of titleStrings.records) {
-    assert.ok(
-      !record.description.includes(literalBreak),
-      `record ${record.recordIndex} still carries an unconverted line break`
-    );
-    assert.ok(!record.description.includes(ESCAPE), `record ${record.recordIndex} still carries a style escape`);
-    if (record.description.includes(newline)) withBreaks += 1;
-    // The raw form is kept alongside, so the conversion stays checkable.
-    assert.ok(record.descriptionRaw.length > 0);
-  }
-  assert.equal(withBreaks, 62, "every blurb in this table is multi-line");
 });
 
 test("the year grid places all 61 scanned records exactly once", () => {

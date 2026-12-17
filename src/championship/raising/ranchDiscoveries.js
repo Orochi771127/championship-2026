@@ -1,4 +1,6 @@
 // One optional child of the canonical Raising save. No second wallet or timer.
+// Owner 2026-12-15: the timed discovery (one find every 2 hours, passages or not) is retired; no
+// code adds to this state any more. A save may still hold finds from before, which 收下發現 pays.
 export const RANCH_DISCOVERY_INTERVAL_MS=2*60*60*1000;
 export const RANCH_DISCOVERY_CAP=12;
 export const RANCH_DISCOVERY_REWARDS=Object.freeze({
@@ -25,23 +27,6 @@ export function normalizeRanchDiscoveries(raw){
   if(raw.collected+pending.length!==raw.sequence)fail();
   return Object.freeze({version:1,lastAt:raw.lastAt,carryMs:raw.carryMs,sequence:raw.sequence,collected:raw.collected,
     participants:Object.freeze(participants),pending:Object.freeze(pending)});
-}
-export function settleRanchDiscoveries(raw,nowMs,participants){
-  if(!integer(nowMs))throw new TypeError('INVALID_RANCH_DISCOVERY_CLOCK');
-  const state=normalizeRanchDiscoveries(raw)??normalizeRanchDiscoveries({
-    version:1,lastAt:nowMs,carryMs:0,sequence:0,collected:0,pending:[],participants:[]});
-  // A backwards system clock cannot replay time. Keep its high-water mark.
-  const elapsed=Math.max(0,nowMs-state.lastAt),next={...state,lastAt:Math.max(state.lastAt,nowMs),participants,pending:[...state.pending]};
-  if(state.participants.length&&state.pending.length<RANCH_DISCOVERY_CAP){
-    const budget=Math.min(RANCH_DISCOVERY_INTERVAL_MS*RANCH_DISCOVERY_CAP,elapsed+state.carryMs);
-    const count=Math.min(RANCH_DISCOVERY_CAP-next.pending.length,Math.floor(budget/RANCH_DISCOVERY_INTERVAL_MS),1000000000-state.sequence);
-    for(let n=0;n<count;n++){
-      const id=++next.sequence,p=state.participants[(id-1)%state.participants.length];
-      next.pending.push({id,kind:CYCLE[(id-1)%CYCLE.length],partnerId:p.id,cageId:p.cageId});
-    }
-    next.carryMs=next.pending.length===RANCH_DISCOVERY_CAP?0:budget%RANCH_DISCOVERY_INTERVAL_MS;
-  }else if(!state.participants.length||state.pending.length===RANCH_DISCOVERY_CAP)next.carryMs=0;
-  return normalizeRanchDiscoveries(next);
 }
 export function removeCollectedDiscoveries(state,ids){
   const set=new Set(ids),pending=state.pending.filter(p=>!set.has(p.id));

@@ -7,6 +7,7 @@
 // share sheet with the PNG file, a PNG download, and the invite text with the
 // friend code. Nothing here touches the save, storage or the network.
 
+import { formatTamerCode } from "../contracts/tamerCode.js";
 import publicPlaytest from "../../data/championship/public-playtest-runtime.v1.json" with { type: "json" };
 import { renderTamerBragCard, exportTamerBragCard, releaseBragCardCanvas } from "../presentation/tamerBragCardGenerator.js";
 import { socialText } from "../text/socialText.js";
@@ -20,7 +21,7 @@ export function publicPlayUrl(policy = publicPlaytest) {
 }
 
 export function bragInviteText({ code, room = null, locale = getLocale(), url = publicPlayUrl().href } = {}) {
-  return socialText("inviteText", { title: getActiveGameTitle(locale), code: code ?? "", room: room ? socialText("inviteRoom", { room }, locale) : "", url }, locale);
+  return socialText("inviteText", { title: getActiveGameTitle(locale), code: formatTamerCode(code) ?? "", room: room ? socialText("inviteRoom", { room }, locale) : "", url }, locale);
 }
 
 export function bragCardFileName({ tamerCode = null, orientation = "landscape", now = new Date() } = {}) {

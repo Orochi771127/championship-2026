@@ -93,7 +93,7 @@ test("social and online copy are complete in all five locales", () => {
       for (const key of keys) assert.ok(String(table[locale][key]).trim().length > 0, `${locale}:${key}`);
     }
   }
-  assert.match(socialText("inviteText", { title: "T", code: "TM-AAAA-BBBB", room: "", url: "U" }, "en"), /TM-AAAA-BBBB/);
+  assert.match(socialText("inviteText", { title: "T", code: "482916035", room: "", url: "U" }, "en"), /482916035/);
 });
 
 // ------------------------------------------------------------------ brag card
@@ -119,7 +119,7 @@ function fakeCanvas({ taint = false, dataUrl = "data:image/png;base64,iVBORw0KGg
     toDataURL(type) { if (throwOnExport) { const error = new Error("tainted"); error.name = "SecurityError"; throw error; } return type === "image/png" ? dataUrl : ""; },
     toBlob(callback) { callback(new Blob([Buffer.from(dataUrl.split(",")[1], "base64")], { type: "image/png" })); } };
 }
-const CARD = { tamerName: "阿光", rankName: "大師", licenseName: "究極體", winPercent: 80, battles: 500, dexPercent: 100, bits: 9999999, tamerCode: "tm-er2b-wact",
+const CARD = { tamerName: "阿光", rankName: "大師", licenseName: "究極體", winPercent: 80, battles: 500, dexPercent: 100, bits: 9999999, tamerCode: "317204958",
   roomCode: "2913", playUrl: "orochi771127.github.io/championship-2026", partner: { name: "戰鬥暴龍獸", attributeIndex: 1, portraitSrc: "assets/production/x.webp" } };
 
 test("brag card data is bounded: unknown figures stay blank, codes are checked, the title is the approved one", () => {
@@ -128,7 +128,7 @@ test("brag card data is bounded: unknown figures stay blank, codes are checked, 
   assert.equal(data.tamerCode, null); assert.equal(data.roomCode, null); assert.equal(data.partner.attributeIndex, 4); assert.equal(data.partner.name, null);
   const blank = normalizeBragCardData({}, "en");
   assert.equal(blank.tamerName, socialText("cardTamerFallback", {}, "en")); assert.equal(blank.winPercent, null); assert.equal(blank.partner, null);
-  assert.equal(normalizeBragCardData(CARD).tamerCode, "TM-ER2B-WACT", "codes are upper-cased before the check");
+  assert.equal(normalizeBragCardData(CARD).tamerCode, "317204958", "spaces and dashes are dropped before the check");
 });
 
 test("both layouts draw the title, tamer, record, friend code, room code and game address without throwing", () => {
@@ -137,7 +137,7 @@ test("both layouts draw the title, tamer, record, friend code, room code and gam
     const layout = drawTamerBragCard(ctx, normalizeBragCardData(CARD, "zh-Hant"), { orientation, portrait: { image: { id: "portrait" }, width: 864, height: 790 } });
     assert.deepEqual([layout.width, layout.height], [BRAG_CARD_SIZES[orientation].width, BRAG_CARD_SIZES[orientation].height]);
     const all = ctx.texts.join("\n");
-    for (const expected of ["網線拍檔：錦標賽", "阿光", "TM-ER2B-WACT", "2913", "80%", "500", "100%", "9,999,999", "orochi771127.github.io/championship-2026", "戰鬥暴龍獸"]) assert.ok(all.includes(expected), `${orientation}: ${expected}`);
+    for (const expected of ["網線拍檔：錦標賽", "阿光", "317 204 958", "2913", "80%", "500", "100%", "9,999,999", "orochi771127.github.io/championship-2026", "戰鬥暴龍獸"]) assert.ok(all.includes(expected), `${orientation}: ${expected}`);
     assert.ok(ctx.calls.some(call => Array.isArray(call) && call[0] === "drawImage" && call[1] === "portrait"), `${orientation}: the partner art is drawn`);
     assert.equal(ctx.calls.filter(c => c === "save").length, ctx.calls.filter(c => c === "restore").length, `${orientation}: balanced save/restore`);
   }
@@ -170,13 +170,13 @@ test("the preview shows the PNG as a long-press-savable image and shares the fil
   const card = { dataUrl: "data:image/png;base64,iVBORw0KGgo=", blob, width: 2400, height: 1350 };
   const data = normalizeBragCardData(CARD, "zh-Hant");
   const invite = bragInviteText({ code: data.tamerCode, room: data.roomCode, locale: "zh-Hant" });
-  assert.match(invite, /TM-ER2B-WACT/); assert.match(invite, /2913/); assert.match(invite, /orochi771127\.github\.io\/championship-2026\//);
+  assert.match(invite, /317 204 958/); assert.match(invite, /2913/); assert.match(invite, /orochi771127\.github\.io\/championship-2026\//);
   const nav = { canShare: ({ files }) => files?.length === 1, share: async payload => { shared.push(payload); } };
   const view = buildBragPreviewContent({ doc, card, data, inviteText: invite, fileName: bragCardFileName({ tamerCode: data.tamerCode, now: new Date("2026-10-29T00:00:00Z") }), nav, clipboard: { writeText: async text => { copied.push(text); } },
     urlApi: { createObjectURL: () => "blob:card", revokeObjectURL() {} } });
   assert.equal(view.image.src, card.dataUrl); assert.equal(view.image.dataset.selectable, "true", "the dialog's long-press block is lifted for the image");
   await view.keys.share.click(); await Promise.resolve();
-  assert.equal(shared.length, 1); assert.equal(shared[0].files[0].name, "cyber-partner-tm-er2b-wact-landscape-20261029.png"); assert.equal(shared[0].files[0].type, "image/png");
+  assert.equal(shared.length, 1); assert.equal(shared[0].files[0].name, "cyber-partner-317204958-landscape-20261029.png"); assert.equal(shared[0].files[0].type, "image/png");
   await view.keys.copy.click();
   assert.deepEqual(copied, [invite]);
   await view.keys.download.click();
@@ -309,21 +309,22 @@ function fakeLibrary(log) {
     auth: { async getSession() { return { data: { session } }; }, async signInAnonymously() { session = { user: { id: "u1", is_anonymous: true, identities: [] } }; return { data: session, error: null }; },
       async linkIdentity(args) { log.push(["link", args.provider, args.options?.redirectTo]); return { data: { url: "provider" }, error: null }; },
       async signInWithOAuth(args) { log.push(["oauth", args.provider, args.options?.redirectTo]); return { data: {}, error: null }; } },
-    async rpc(name, args) { log.push(["rpc", name, args]); if (name === "ensure_tamer_profile") return { data: { userId: "u1", tamerCode: "TM-AAAA-BBBB", bindRewardClaimed: false }, error: null };
+    async rpc(name, args) { log.push(["rpc", name, args]); if (name === "ensure_tamer_profile") return { data: { userId: "u1", tamerCode: "482916035", bindRewardClaimed: false }, error: null };
       if (name === "claim_bind_reward") return { data: { ok: true, repeat: false, rewardBits: 5000, provider: "facebook" }, error: null }; return { data: null, error: { code: "PGRST202" } }; },
     channel() { const ch = { handlers: [], on(type, filter, fn) { ch.handlers.push([type, filter?.event, fn]); return ch; }, subscribe(fn) { log.push(["subscribe"]); fn?.("SUBSCRIBED"); return ch; }, async track(meta) { log.push(["track", meta.role]); },
       presenceState() { return { host: [{}], guest: [{}] }; } }; log.push(["channel", ch]); return ch; },
     removeChannel() {}, realtime: { async setAuth() {} } }; } };
 }
 
-test("the cloud adapter links Google / Facebook / Discord through linkIdentity, claims the gift by RPC and tracks room Presence", async () => {
+test("the cloud adapter links every offered login through linkIdentity, claims the gift by RPC and tracks room Presence", async () => {
   const log = [];
   const win = { location: { origin: "https://example.test", pathname: "/championship-2026/" }, addEventListener() {}, removeEventListener() {} };
   assert.equal(oauthReturnUrl(win, "discord"), "https://example.test/championship-2026/?cm_link=discord");
   const adapter = createSupabaseAdapter({ library: fakeLibrary(log), url: "u", anonKey: "k", win, setIntervalFn: () => 0, clearIntervalFn() {} });
   await adapter.ensureIdentity({});
-  for (const provider of ["google", "facebook", "discord"]) assert.equal((await adapter.bindProvider(provider)).redirect, true);
-  assert.deepEqual(log.filter(e => e[0] === "link").map(e => [e[1], e[2]]), ["google", "facebook", "discord"].map(p => [p, `https://example.test/championship-2026/?cm_link=${p}`]));
+  const offered = ["google", "facebook", "line", "discord"];
+  for (const provider of offered) assert.equal((await adapter.bindProvider(provider)).redirect, true);
+  assert.deepEqual(log.filter(e => e[0] === "link").map(e => [e[1], e[2]]), offered.map(p => [p === "line" ? "custom:line" : p, `https://example.test/championship-2026/?cm_link=${p}`]));
   assert.equal((await adapter.bindProvider("myspace")).reason, "PROVIDER_UNSUPPORTED");
   assert.equal((await adapter.signInWithProvider("discord")).redirect, true); assert.ok(log.some(e => e[0] === "oauth" && e[1] === "discord"));
   const claim = await adapter.claimBindReward("f".repeat(64));
@@ -357,11 +358,11 @@ test("showing the passport on Tamer Info or in the System menu never signs in: i
   let asked = 0;
   const real = createChampionshipCloudService({ config: resolveOnlineServiceConfig({ file: {}, runtime: null }), win: noWin, nav: { onLine: true } });
   const service = { ...real, get state() { return real.state; }, subscribe: fn => real.subscribe(fn), getIdentitySummary: async () => { asked++; return real.getIdentitySummary(); } };
-  const panel = createOnlineAccountPanel({ service, doc, fallbackCode: () => "TM-LOCA-L000" });
+  const panel = createOnlineAccountPanel({ service, doc, fallbackCode: () => "208340017" });
   panel.mount(doc.createElement("div"), { eager: false });
-  assert.equal(panel.element.dataset.tamerCode, "TM-LOCA-L000");
-  const strip = createPassportStrip({ service, doc, fallbackCode: () => "TM-LOCA-L000" });
-  assert.equal(strip.element.querySelector(".cm-online__code").textContent, "TM-LOCA-L000");
+  assert.equal(panel.element.dataset.tamerCode, "208340017");
+  const strip = createPassportStrip({ service, doc, fallbackCode: () => "208340017" });
+  assert.equal(strip.element.querySelector(".cm-online__code").textContent, "208 340 017");
   assert.equal(asked, 0, "no identity request (and so no cloud sign-in) just for showing them");
   panel.dispose(); strip.dispose();
 });
@@ -374,17 +375,66 @@ test("opening the System menu never issues a guest pass: the strip only reads a 
   assert.match(main, /const issuedTamerCode = \(\) => \{ try \{ return typeof createChampionshipGuestIdentityPort\(\{ storage: window\.localStorage \}\)\.read\(\)\.text === 'string' \? localTamerCode\(\) : null;/);
 });
 
-test("the passport panel shows the three provider keys and puts the in-app routes first in a Home Screen app", async () => {
+test("the passport panel shows the provider keys and puts the in-app routes first in a Home Screen app", async () => {
   const doc = fakeDocument();
   const service = createChampionshipCloudService({ config: resolveOnlineServiceConfig({ file: {}, runtime: null }), win: noWin, nav: { onLine: true } });
   const panel = createOnlineAccountPanel({ service, doc, standalone: true });
   const host = doc.createElement("div"); panel.mount(host);
   await service.getIdentitySummary(); panel.refresh();
   const keys = panel.element.querySelectorAll(".cm-passport__provider").map(key => key.dataset.provider);
-  assert.deepEqual(keys, ["google", "facebook", "discord"]);
+  assert.deepEqual(keys, ["google", "facebook", "line", "discord"]);
   const order = panel.element.children.map(child => child.className.split(" ").find(name => name.startsWith("cm-passport__")) ?? child.className.split(" ")[0]);
   assert.ok(order.indexOf("cm-passport__standalone") < order.indexOf("cm-passport__providers"), "standalone: 6-character code and email come before OAuth");
   assert.equal(panel.element.querySelector(".cm-passport__standalone").hidden, false);
   assert.equal(panel.element.dataset.passport, "guest");
   panel.dispose();
+});
+
+// ------------------------------------------------------------------ accounts open / not open (Owner 2026-12-16)
+test("while accounts are not open the passport says so and offers no key that could look like a real backup", async () => {
+  const { createPassportStrip } = await import("../src/championship/app/onlineAccountPanel.js");
+  const doc = fakeDocument(), service = createChampionshipCloudService({ config: resolveOnlineServiceConfig({ file: {}, runtime: null }), win: noWin, nav: { onLine: true } });
+  const panel = createOnlineAccountPanel({ service, doc, available: false, standalone: true, fallbackCode: () => "208340017" });
+  panel.mount(doc.createElement("div"));
+  for (const part of ["cm-passport__providers", "cm-passport__standalone", "cm-passport__transfer", "cm-passport__cloud", "cm-online__mode", "cm-online__sync"]) assert.equal(panel.element.querySelector(`.${part}`).hidden, true, part);
+  assert.equal(panel.element.querySelector(".cm-online__note").hidden, false);
+  assert.equal(panel.element.querySelector(".cm-online__code").textContent, "208 340 017");
+  const strip = createPassportStrip({ service, doc, available: false }); assert.equal(strip.element.querySelector(".cm-passport__providers").hidden, true);
+  panel.dispose(); strip.dispose();
+});
+
+/** A configured cloud as the panel sees it. */
+function cloudService({ identity = null, account = null, backup = async () => ({ ok: true, serverRevision: 1 }), peek = async () => ({ ok: false }) } = {}) {
+  const calls = [], listeners = new Set();
+  const service = { calls, state: { configured: true, online: true, mode: identity ? "SUPABASE" : "LOCAL_SIMULATION", identity, account, syncState: "LOCAL_ONLY", lastSync: null },
+    subscribe(fn) { listeners.add(fn); fn(service.state); return () => listeners.delete(fn); },
+    async getIdentitySummary() { calls.push("identity"); return identity ? { ...identity, simulated: false } : { simulated: false, isAnonymous: account?.linked !== true, providers: [], error: account ? "SIGNED_OUT" : undefined }; },
+    async bindProvider(provider) { calls.push(`bind:${provider}`); return { ok: true, redirect: true }; }, async signInWithProvider(provider) { calls.push(`signin:${provider}`); return { ok: true, redirect: true }; },
+    async backupNow(text, options) { calls.push(options?.force ? "force" : "backup"); return backup(text, options); }, async peekCloudSave() { calls.push("peek"); return peek(); }, adoptCloudBaseline() { calls.push("adopt"); } };
+  return service;
+}
+
+test("with a cloud, only the logins that are switched on have keys, and looking at the page issues no guest pass", async () => {
+  const doc = fakeDocument(), service = cloudService();
+  const panel = createOnlineAccountPanel({ service, doc, oauthProviders: ["google"], emailSignIn: false });
+  panel.mount(doc.createElement("div"));
+  assert.deepEqual(service.calls, []);
+  assert.deepEqual(panel.element.querySelectorAll(".cm-passport__provider").filter(key => !key.hidden).map(key => key.dataset.provider), ["google"]);
+  for (const action of ["signInEmail", "bindEmail"]) assert.equal(panel.element.querySelectorAll("button").find(b => b.dataset.onlineAction === action).hidden, true, action);
+  panel.dispose();
+});
+
+test("a signed-in account is backed up at once; a different cloud copy goes to the chooser and nothing is forced", async () => {
+  const doc = fakeDocument(), identity = { userId: "u1", tamerCode: "482916035", isAnonymous: false, providers: ["google"] }, text = JSON.stringify({ schemaVersion: 5, progression: { revision: 2 } });
+  const first = cloudService({ identity }), panel = createOnlineAccountPanel({ service: first, doc, getSaveText: () => text });
+  await panel.reconcile(); assert.deepEqual(first.calls, ["backup"]);
+  const asked = [], taken = cloudService({ identity, backup: async () => ({ ok: false, reason: "CONFLICT" }), peek: async () => ({ ok: true, payload: JSON.stringify({ schemaVersion: 5, progression: { revision: 9 } }), contentSha256: "x", serverRevision: 4 }) });
+  await createOnlineAccountPanel({ service: taken, doc, getSaveText: () => text, chooseSaveSide: async args => { asked.push(args.remote.gameRevision); return "later"; } }).reconcile();
+  assert.deepEqual(asked, [9]); assert.deepEqual(taken.calls, ["backup", "peek"]);
+});
+
+test("a linked account whose session ended signs in again instead of linking a new guest pass", async () => {
+  const service = cloudService({ account: { linked: true, tamerCode: "482916035" } });
+  assert.equal((await bindProviderFlow({ service, provider: "google", oauthProviders: ["google"] })).ok, true);
+  assert.deepEqual(service.calls, ["identity", "signin:google"]);
 });

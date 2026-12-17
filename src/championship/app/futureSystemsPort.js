@@ -8,7 +8,8 @@
 // callers, the save and its firewall do not change. No network, no second save,
 // no second router. Storage goes through ChampionshipPersistentSavePort.
 
-const CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+import { isTamerCode, tamerCodeFromWords } from "../contracts/tamerCode.js";
+
 const GUEST_ID = /^guest-[0-9a-f]{16}$/;
 
 function defaultRandomBytes(count) {
@@ -73,17 +74,12 @@ function fnv1a(text) {
   return hash >>> 0;
 }
 
-/** A readable tamer card code, TM-XXXX-XXXX, stable for one guest and tamer name. */
+/** A tamer card code, nine digits (contracts/tamerCode.js), stable for one guest and tamer name. */
 export function tamerIdCode({ guestId, trainerName = "" } = {}) {
   if (typeof guestId !== "string" || !guestId) throw new TypeError("GUEST_ID_REQUIRED");
-  const words = [fnv1a(`${guestId}|${trainerName}`), fnv1a(`${trainerName}|${guestId}|tm`)];
-  let chars = "";
-  for (const word of words) for (let shift = 15; shift >= 0; shift -= 5) chars += CROCKFORD[(word >>> shift) & 31];
-  return `TM-${chars.slice(0, 4)}-${chars.slice(4, 8)}`;
+  return tamerCodeFromWords(fnv1a(`${guestId}|${trainerName}`), fnv1a(`${trainerName}|${guestId}|tm`));
 }
-export function isTamerIdCode(code) {
-  return typeof code === "string" && /^TM-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/.test(code);
-}
+export function isTamerIdCode(code) { return isTamerCode(code); }
 
 /** A friend's defence team for an AI mirror friendly: up to three partners. */
 export function normalizeFriendDefenseTeam(team) {

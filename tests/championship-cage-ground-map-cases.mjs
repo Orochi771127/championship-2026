@@ -129,3 +129,25 @@ test('bundle: 海灘 and 小海灘 carry the showcase water and its edge spans; 
   }
   assert.deepEqual(wet.sort(),['field_cm09_01','field_cm39_01']);
 });
+
+test('only the two gym GLBs use the softer checker, retaining the existing prop mask and sampler count',()=>{
+  const manifest=JSON.parse(fs.readFileSync(B+'manifest.json','utf8'));
+  const gyms=[];
+  for(const {fieldId,url} of manifest.fields){
+    for(const {name,extras} of glbJson(fs.readFileSync(R+url)).materials){
+      const m=material(name,extras?.cageGroundMap);
+      if(!cageGroundMapSpec(m))continue;
+      const entry={texture:{},bounds:spec.bounds};
+      assert.equal(installCageGroundMap(root([m]),new Map([[name,entry]])),1);
+      const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <map_fragment>'};
+      m.onBeforeCompile(shader);
+      if(/gym-rubber/.test(m.customProgramCacheKey())){
+        gyms.push(fieldId);
+        assert.match(shader.fragmentShader,/cageGroundColor\.r/);
+        assert.match(shader.fragmentShader,/mix\( diffuseColor\.rgb, .*cageGroundCover \)/);
+        assert.equal(shader.fragmentShader.match(/texture2D/g).length,2);
+      }else assert.ok(shader.fragmentShader.includes(CAGE_GROUND_FRAGMENT),fieldId);
+    }
+  }
+  assert.deepEqual(gyms.sort(),['field_cm05_01','field_cm34_01']);
+});

@@ -28,7 +28,7 @@ test("three tabs, the main line first; the story tab is retired but still drawn 
   assert.match(screen, /const entries = \[\["ZONES", t\("zones"\)\], \["TOWER", t\("tower"\)\], \["FEED", t\("feed"\)\]\];/);
   assert.match(screen, /let tab = host\.prefill\?\.tab \?\? JOURNEY_HOME_TAB,/);
   assert.doesNotMatch(screen, /DATA_ARENA_SIDE_TAG|cm-journey__side-tag|waveOf\(/, "no side-line tag and no wave chip on the main line");
-  assert.deepEqual(LOCALES.map((locale) => journeyText("zones", {}, locale)), ["主線戰區", "Main line", "主線戦区", "เส้นทางหลัก", "Tuyến chính"]);
+  assert.deepEqual(LOCALES.map((locale) => journeyText("zones", {}, locale)), ["主線戰區", "Campaign zones", "メインエリア", "เส้นทางหลัก", "Tuyến chính"]);
   assert.equal(journeyText("feed", {}, "zh-Hant"), "馴獸師");
 });
 

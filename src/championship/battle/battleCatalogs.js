@@ -45,6 +45,7 @@ import arenaDocument from "../../data/championship/catalogs/battle-arenas.r1.jso
 import eligibilityDocument from "../../data/championship/catalogs/battle-eligibility.r1.json" with { type: "json" };
 import moveDocument from "../../data/championship/catalogs/battle-moves.r1.json" with { type: "json" };
 import { productOriginalMoveRecord, listProductOriginalMoveRecords } from "../contracts/productOriginalSpecies.js";
+import { getProductExtension } from "../contracts/productSpeciesExtensions.js";
 import { productArenaMoveRecord } from "../contracts/productArenaMoves.js";
 import opponentTeamDocument from "../../data/championship/catalogs/battle-opponent-teams.r1.json" with { type: "json" };
 import presetDocument from "../../data/championship/catalogs/battle-presets.r1.json" with { type: "json" };
@@ -162,6 +163,12 @@ export function listMoveRecordsForSpecies(speciesId) {
     if (matches.length === BATTLE_MOVES_PER_COMBATANT_CAP) {
       break;
     }
+  }
+  // Alternate burst forms share their base's move table until they have their own.
+  // Keep canonical move IDs for the effect banks and the actual species on the fighter.
+  if (!matches.length) {
+    const extension = getProductExtension(speciesId);
+    if (extension?.runtimeReady) return listMoveRecordsForSpecies(extension.baseSpeciesIndex);
   }
   return matches;
 }

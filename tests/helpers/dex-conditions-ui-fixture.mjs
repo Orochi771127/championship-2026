@@ -8,10 +8,10 @@ import {deepFreeze} from '../../src/championship/contracts/championshipContracts
 import {projectDatabase} from '../../src/championship/database/databaseRuntime.js';
 import {databaseDisplayRows,getDatabaseDisplayEntry} from '../../src/championship/database/databaseDisplayCatalog.js';
 import {databaseIllustrationText,databaseIllustrationLinks} from '../../src/championship/database/databaseIllustrations.js';
-import {speciesName,generationName,cageName} from '../../src/championship/text/zhHant.js';
+import {fixedNameText,raisingDisplayName,speciesName,generationName,cageName} from '../../src/championship/text/zhHant.js';
 import {recommendedCages} from '../../src/championship/raising/productTrainingPolicy.js';
 import {setLabel,setText,uiText} from '../../src/championship/text/uiText.js';
-import {setLocale} from '../../src/championship/text/locale.js';
+import {formatList,setLocale} from '../../src/championship/text/locale.js';
 import {isDesktopBrowseLayout} from '../../src/championship/app/portraitFrame.js';
 import {taxonomyBadge} from '../../src/championship/presentation/taxonomyBadgeArt.js';
 import {elementChartButton} from '../../src/championship/app/elementChartModal.js';
@@ -46,12 +46,12 @@ export function makeView({locale='zh-Hant',fullView=false,selectedSpeciesIndex=8
     setTimeout:forbidden('TIMER'),setInterval:forbidden('TIMER'),requestAnimationFrame:forbidden('RAF'),
     addEventListener(type,fn){if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(fn);},
     removeEventListener(type,fn){listeners.get(type)?.delete(fn);},
-    databaseHeroPortrait,databaseHeroSilhouette,databaseBodyStats,formatBodyHeight,formatDataWeight,databaseStory,databaseStoryHeading,databaseVerifiedData,databaseVerifiedHeading,databaseDisplayRows,getDatabaseDisplayEntry,databaseIllustrationText,databaseIllustrationLinks,speciesName,generationName,cageName,recommendedCages,setLabel,setText,uiText,isDesktopBrowseLayout,
+    databaseHeroPortrait,databaseHeroSilhouette,formatList,raisingDisplayName,databaseBodyStats,formatBodyHeight,formatDataWeight,databaseStory,databaseStoryHeading,databaseVerifiedData,databaseVerifiedHeading,databaseDisplayRows,getDatabaseDisplayEntry,databaseIllustrationText,databaseIllustrationLinks,speciesName,generationName,cageName,recommendedCages,setLabel,setText,uiText,isDesktopBrowseLayout,
     // Emblem helpers draw into this fixture's document.
     taxonomyBadge:inDocument(document,taxonomyBadge),elementChartButton:inDocument(document,elementChartButton),
-    originalDatabaseIcon:()=>null,
+    originalDatabaseIcon:()=>null,fixedNameText,
     openingEggChoices:()=>Array.from({length:8},(_,speciesIndex)=>({speciesIndex,formalName:`Fixture egg ${speciesIndex}`,src:''})),
-    openingEggText:()=>({nameNote:''}),
+    openingEggText:()=>({}),
     loadAcceptedDatabasePortrait(speciesIndex,options){calls.art.push({speciesIndex,signal:options.signal});return Promise.resolve(null);},
     PRODUCT_GIVEN_NAME_MAX_LENGTH:24,VS2_UI_AUTHORITY:'FIXTURE',VS2_PRESENTATION_MODES:{PLAYER:'PLAYER',DEVELOPER:'DEVELOPER'},
     RANCH_EXPANSION_DECK_SLOTS:5,NATIVE_RANCH_LAYOUT:{},prefersReducedMotion:()=>true,

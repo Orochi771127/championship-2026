@@ -39,13 +39,13 @@ test('rank 0/2/4/6/9 main locks show the exact authoritative threshold and never
   assert.deepEqual(actions,[]);
  }
 });
-test('all five locales expose complete translated tooltip and accessible label with slot/rank values',()=>{
+test('every locale exposes complete translated tooltip and accessible label with slot/rank values',()=>{
  const labels=[];
  for(const locale of LOCALES){setLocale(locale);const {cells}=render(0);const cell=cells[14];const label=cell.attributes['aria-label'];
   assert.equal(label,uiText('CAGE_SLOT_RANK_LOCKED',{n:15,rank:2}));assert.equal(label,cell.attributes.title);
   assert.match(label,/15/);assert.match(label,/2/);assert.doesNotMatch(label,/CAGE_SLOT_RANK_LOCKED|\{(?:n|rank)\}/);labels.push(label);
  }
- assert.equal(new Set(labels).size,5);setLocale('zh-Hant');
+ assert.equal(new Set(labels).size,LOCALES.length);setLocale('zh-Hant');
 });
 test('remembered title and aria labels retranslate without changing lock state or rank',()=>{
  setLocale('zh-Hant');const {cells}=render(0);setLocale('en');retranslate({querySelectorAll:()=>cells});

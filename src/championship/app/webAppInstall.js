@@ -1,12 +1,13 @@
 import {getLocale, onLocaleChange} from '../text/locale.js';
+import {withHans} from '../text/zhHans.js';
 
-export const WEB_APP_INSTALL_COPY = {
+export const WEB_APP_INSTALL_COPY = withHans({
   'zh-Hant': ['加入主畫面', 'iPhone：在 Safari 點「分享」→「加入主畫面」，開啟「作為網頁 App 打開」（若有此選項）。之後從主畫面進入，即可隱藏瀏覽器網址列。請先在設定匯出存檔備份；主畫面 App 的存檔可能與 Safari 分開。', '關閉'],
   en: ['Add to Home Screen', 'On iPhone, open Safari → Share → Add to Home Screen. Turn on Open as Web App if offered, then launch from the Home Screen to hide the browser bar. Export a save backup in Settings first; the installed app may have separate storage.', 'Close'],
   ja: ['ホーム画面に追加', 'iPhone の Safari で「共有」→「ホーム画面に追加」を選び、「Webアプリとして開く」があれば有効にします。ホーム画面から起動するとアドレスバーを非表示にできます。先に設定でセーブをエクスポートしてください。保存領域が Safari と別になる場合があります。', '閉じる'],
-  th: ['เพิ่มไปยังหน้าจอโฮม', 'บน iPhone เปิด Safari → แชร์ → เพิ่มไปยังหน้าจอโฮม และเปิด Open as Web App หากมี จากนั้นเปิดจากหน้าจอโฮมเพื่อซ่อนแถบที่อยู่ โปรดส่งออกไฟล์บันทึกสำรองในตั้งค่าก่อน เพราะแอปอาจใช้พื้นที่บันทึกแยกจาก Safari', 'ปิด'],
-  vi: ['Thêm vào Màn hình chính', 'Trên iPhone, mở Safari → Chia sẻ → Thêm vào Màn hình chính. Bật Mở dưới dạng ứng dụng web nếu có, rồi mở từ Màn hình chính để ẩn thanh địa chỉ. Hãy xuất bản sao lưu trong Cài đặt trước; ứng dụng có thể dùng bộ nhớ riêng với Safari.', 'Đóng']
-};
+  th: ['เพิ่มไปยังหน้าจอโฮม', 'บน iPhone เปิดใน Safari แตะ “แชร์” → “เพิ่มไปยังหน้าจอโฮม” แล้วเปิดตัวเลือก “เปิดเป็นเว็บแอป” (ถ้ามี) จากนั้นเข้าเกมจากหน้าจอโฮม แถบที่อยู่เว็บจะหายไป อย่าลืมส่งออกไฟล์เซฟสำรองไว้ที่หน้าตั้งค่าก่อน เพราะเซฟของแอปบนหน้าจอโฮมอาจแยกจาก Safari', 'ปิด'],
+  vi: ['Thêm vào Màn hình chính', 'Trên iPhone: trong Safari, chạm “Chia sẻ” → “Thêm vào MH chính”, bật “Mở dưới dạng ứng dụng web” (nếu có). Sau đó mở game từ Màn hình chính là thanh địa chỉ sẽ ẩn đi. Hãy xuất bản sao lưu trong Cài đặt trước; bản lưu của ứng dụng có thể tách riêng với Safari.', 'Đóng']
+});
 
 export function isInstalledWebApp(view = globalThis.window) {
   return view?.navigator?.standalone === true || Boolean(view?.matchMedia?.('(display-mode: standalone)').matches)

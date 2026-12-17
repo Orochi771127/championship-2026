@@ -2,8 +2,12 @@
   "schemaVersion": 1,
   "supabaseUrl": "",
   "supabaseAnonKey": "",
+  "accountFeaturesEnabled": false,
   "googleSignIn": false,
   "oauthProviders": [],
+  "emailSignIn": false,
+  "bindRewardEnabled": false,
   "roomCodeLength": 4,
-  "note": "Owner: paste the Supabase Project URL on line 3 and the publishable (sb_publishable_) or legacy anon key on line 4. Leave both empty for offline/local-simulation play. Never paste sb_secret_ or service_role keys. List the OAuth providers you switched on in Supabase Auth on line 6, e.g. [\"google\", \"facebook\", \"discord\"]. See docs/SOCIAL_AND_MULTIPLAYER_SETUP_ZH_TW.md."
+  "arenaServerUrl": "",
+  "note": "supabaseUrl and supabaseAnonKey are public values (publishable key only; never sb_secret_ or service_role). accountFeaturesEnabled opens accounts, cloud saves, friends and rooms. oauthProviders lists the logins switched on in Supabase Auth. emailSignIn needs an own mail sender in Supabase. bindRewardEnabled pays the first-bind gift. arenaServerUrl is the room server of online 3v3 (server/arena-room); empty hides its key. See docs/SOCIAL_AND_MULTIPLAYER_SETUP_ZH_TW.md."
 }

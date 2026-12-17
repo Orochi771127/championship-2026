@@ -686,7 +686,9 @@ dialog.cm-dialog[data-variant="tutorial-guide"] .cm-dialog__action:active:not(:d
   background: radial-gradient(ellipse, color-mix(in srgb, var(--egg-aura) 80%, transparent), transparent 70%);
 }
 #cm-opening .cm-egg-card__egg { position: relative; z-index: 1; width: 58px; height: 66px; object-fit: contain; transform-origin: 50% 90%; }
-#cm-opening .cm-egg-card__name { align-self: end; font-size: 15px; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
+#cm-opening .cm-egg-card__name { align-self: end; font-size: 15px; font-weight: 900; line-height: 1.2; overflow-wrap: break-word; }
+#cm-opening .cm-egg-card__name:not(:lang(zh)) { font-size: 13px; text-wrap: balance; }
+#cm-opening .cm-egg-card__element:not(:lang(zh)) { gap: 3px; margin-left: -8px; padding-right: 6px; }
 #cm-opening .cm-egg-card__element {
   align-self: start;
   justify-self: start;
@@ -702,6 +704,7 @@ dialog.cm-dialog[data-variant="tutorial-guide"] .cm-dialog__action:active:not(:d
   font-size: 11px;
   font-weight: 900;
   line-height: 1.6;
+  white-space: nowrap;
 }
 #cm-opening .cm-egg-card__icon { font-size: 12px; }
 #cm-opening .cm-egg-card__badge {
@@ -980,7 +983,7 @@ dialog.cm-dialog[data-variant="tutorial-guide"][open] { animation: ob-holo-in 42
   font-size: calc(12px * var(--text-scale, 1));
 }
 .cm-tamer-code__label { color: var(--ob-text-2); font-weight: 800; }
-.cm-tamer-code__value { color: var(--ob-gold); font-family: ui-monospace, "SFMono-Regular", monospace; font-size: calc(16px * var(--text-scale, 1)); font-weight: 900; letter-spacing: 0.08em; }
+.cm-tamer-code__value { color: var(--ob-gold); font-family: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: calc(16px * var(--text-scale, 1)); font-weight: 900; letter-spacing: 0.08em; }
 .cm-tamer-code__guest { margin-left: auto; padding: 1px 8px; border: 1.5px solid rgba(61, 220, 132, 0.6); border-radius: 999px; color: #8ff0b9; font-weight: 900; }
 
 /* ---- Ai-chan (Owner 2026-11-02) -------------------------------------------------

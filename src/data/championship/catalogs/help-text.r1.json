@@ -4,7 +4,6 @@
   "catalogKind": "championship:2026:catalog:help-text",
   "sourceEvidence": "ROM_VERIFIED",
   "language": "ja",
-  "languageNote": "The cartridge under study is the Japanese YDIJ release. The research footage is the English release, a different build, so its labels are not evidence for this ROM's string table. No translation is invented here.",
   "source": {
     "file": "nitrofs/ui/txt/help_text_txt.dat",
     "sha256": "a9ff6b037a5c625430825587cc6710457eea43e6a279d560662322f8344d8013",
@@ -28,762 +27,679 @@
   "headingCount": 16,
   "topicCount": 68,
   "recordCount": 84,
+  "languageNote": "The cartridge's own Japanese text was taken out of this repository on 2026-12-17 (Owner decision). Only record numbers stay; the game shows its own copy from src/championship/text.",
   "records": [
     {
       "entryIndex": 0,
       "titleStringIndex": 0,
       "bodyStringIndex": 84,
-      "title": "ハント",
+      "title": "help-000",
       "kind": "heading",
-      "body": null,
-      "bodyRaw": null
+      "body": null
     },
     {
       "entryIndex": 1,
       "titleStringIndex": 1,
       "bodyStringIndex": 85,
-      "title": "ハントそうび",
+      "title": "help-001",
       "kind": "heading",
-      "body": null,
-      "bodyRaw": null
+      "body": null
     },
     {
       "entryIndex": 2,
       "titleStringIndex": 2,
       "bodyStringIndex": 86,
-      "title": "デジタルワールド",
+      "title": "help-002",
       "kind": "heading",
-      "body": null,
-      "bodyRaw": null
+      "body": null
     },
     {
       "entryIndex": 3,
       "titleStringIndex": 3,
       "bodyStringIndex": 87,
-      "title": "ゲート",
+      "title": "help-003",
       "kind": "heading",
-      "body": null,
-      "bodyRaw": null
+      "body": null
     },
     {
       "entryIndex": 4,
       "titleStringIndex": 4,
       "bodyStringIndex": 88,
-      "title": "つかまえかた",
+      "title": "help-004",
       "kind": "heading",
-      "body": null,
-      "bodyRaw": null
+      "body": null
     },
     {
       "entryIndex": 5,
       "titleStringIndex": 5,
       "bodyStringIndex": 89,
-      "title": "ロープ",
+      "title": "help-005",
       "kind": "topic",
-      "body": "パートナーをしばってダメージをあたえる　もっともきほんてきなハントそうび。\nきれてしまっても　なん回でもつかえる。\nたいきゅうりょくがたかいほどきれにくくなる。\n",
-      "bodyRaw": "パートナーをしばってダメージをあたえる　もっともきほんてきなハントそうび。\\nきれてしまっても　なん回でもつかえる。\\nたいきゅうりょくがたかいほどきれにくくなる。\\n"
+      "body": "help-005"
     },
     {
       "entryIndex": 6,
       "titleStringIndex": 6,
       "bodyStringIndex": 90,
-      "title": "ショット",
+      "title": "help-006",
       "kind": "topic",
-      "body": "タマをはっしゃしてパートナーをひるませるそうび。\nうごきをとめるためのそうびでつかまえるためのほじょとしてしようすることがおおい。\nざんだんがあるのでしようにはちゅうい。\n",
-      "bodyRaw": "タマをはっしゃしてパートナーをひるませるそうび。\\nうごきをとめるためのそうび\u001b\u0002でつかまえるためのほじょとしてしようすることがおおい。\\nざんだんがあるのでしようにはちゅうい。\\n"
+      "body": "help-006"
     },
     {
       "entryIndex": 7,
       "titleStringIndex": 7,
       "bodyStringIndex": 91,
-      "title": "ワイヤー",
+      "title": "help-007",
       "kind": "topic",
-      "body": "フィールドにはってパートナーをとおせんぼしたりゆうどうしたりするそうび。\nせっちしたあといっていじかんでこわれてしまう。\nパートナーやフィールド上のものにかさなるようにせっちすることはできない。\n",
-      "bodyRaw": "フィールドにはってパートナーをとおせんぼしたりゆうどうしたりするそうび。\\nせっちしたあといっていじかんでこわれてしまう。\\nパートナーやフィールド上のものにかさなるようにせっちすることはできない。\\n"
+      "body": "help-007"
     },
     {
       "entryIndex": 8,
       "titleStringIndex": 8,
       "bodyStringIndex": 92,
-      "title": "エントラップ",
+      "title": "help-008",
       "kind": "topic",
-      "body": "パートナーをひきつけるこうかがあるトラップ系そうび。\nエサはシビレやドクなどのこうかをはっきするものもある。\nライトはパートナーをおびきよせる。\nオトリはいどうするのでワナへさそうときにしようする。\n",
-      "bodyRaw": "パートナーをひきつけるこうかがあるトラップ系そうび。\\nエサはシビレやドクなどのこうかをはっきするものもある。\\nライトはパートナーをおびきよせる。\\nオトリはいどうするのでワナへさそうときにしようする。\\n"
+      "body": "help-008"
     },
     {
       "entryIndex": 9,
       "titleStringIndex": 9,
       "bodyStringIndex": 93,
-      "title": "ダメージトラップ",
+      "title": "help-009",
       "kind": "topic",
-      "body": "ちょくせつパートナーにダメージをあたえるトラップ系そうび。\nせっちごじどうでさどうするものとパートナーがさわることでさどうするものの2しゅるいがある。\n",
-      "bodyRaw": "ちょくせつパートナーにダメージをあたえるトラップ系そうび。\\nせっちごじどうでさどうするものとパートナーがさわることでさどうするものの2しゅるいがある。\\n"
+      "body": "help-009"
     },
     {
       "entryIndex": 10,
       "titleStringIndex": 10,
       "bodyStringIndex": 94,
-      "title": "プラグイン",
+      "title": "help-010",
       "kind": "topic",
-      "body": "パートナーハントでかかせないもののひとつにプラグインがある。\nパートナーのパラメーターをひょうじできるようにしたりレーダーにひょうじされるようにしたりする。\nくみあわせてしようすることでさまざまなじょうきょうにたいおうすることができる。\n",
-      "bodyRaw": "パートナーハントでかかせないもののひとつにプラグインがある。\\nパートナーのパラメーターをひょうじできるようにしたりレーダーにひょうじされるようにしたりする。\\nくみあわせてしようすることでさまざまなじょうきょうにたいおうすることができる。\\n"
+      "body": "help-010"
     },
     {
       "entryIndex": 11,
       "titleStringIndex": 11,
       "bodyStringIndex": 95,
-      "title": "メモリーカード",
+      "title": "help-011",
       "kind": "topic",
-      "body": "パートナーにはそれぞれようりょうがある。\nしたがってデジタルワールドからつれてくるばあいや　デジタルワールドへつれていくばあいにメモリーカードのようりょうにきをつけたい。\n",
-      "bodyRaw": "パートナーにはそれぞれようりょうがある。\\nしたがってデジタルワールドからつれてくるばあいや　デジタルワールドへつれていくばあいにメモリーカードのようりょうにきをつけたい。\\n"
+      "body": "help-011"
     },
     {
       "entryIndex": 12,
       "titleStringIndex": 12,
       "bodyStringIndex": 96,
-      "title": "じかん",
+      "title": "help-012",
       "kind": "topic",
-      "body": "デジタルワールドの1日はだいたいリアルワールドの10分にそうとうする。\n週や月のがいねんはなく　8日で1つのきせつがすぎ　4つのきせつがすぎると1年となる。\n",
-      "bodyRaw": "デジタルワールドの1日はだいたいリアルワールドの10分にそうとうする。\\n週や月のがいねんはなく　8日で1つのきせつがすぎ　4つのきせつがすぎると1年となる。\\n"
+      "body": "help-012"
     },
     {
       "entryIndex": 13,
       "titleStringIndex": 13,
       "bodyStringIndex": 97,
-      "title": "ハントじかん",
+      "title": "help-013",
       "kind": "topic",
-      "body": "ハントにでかけると　しゅうりょうじかんにはきょうせいてきに　よびもどされる。\nハントにいくばあいは　じかんをよくかんがえてからいくようにしたい。\n",
-      "bodyRaw": "ハントにでかけると　しゅうりょうじかんにはきょうせいてきに　よびもどされる。\\nハントにいくばあいは　じかんをよくかんがえてからいくようにしたい。\\n"
+      "body": "help-013"
     },
     {
       "entryIndex": 14,
       "titleStringIndex": 14,
       "bodyStringIndex": 98,
-      "title": "きせつ",
+      "title": "help-014",
       "kind": "topic",
-      "body": "デジタルワールドにもきせつがある。\nきせつによってとれやすいパートナーがかわるし　せいそくちをかえるパートナーもいる。\nまたたいかいのかずもきせつによってちがうため　バトルのおおいきせつにハントをするテイマーもおおい。\n",
-      "bodyRaw": "デジタルワールドにもきせつがある。\\nきせつによってとれやすいパートナーがかわるし　せいそくちをかえるパートナーもいる。\\nまたたいかいのかずもきせつによってちがうため　バトルのおおいきせつにハントをするテイマーもおおい。\\n"
+      "body": "help-014"
     },
     {
       "entryIndex": 15,
       "titleStringIndex": 15,
       "bodyStringIndex": 99,
-      "title": "てんき",
+      "title": "help-015",
       "kind": "topic",
-      "body": "デジタルワールドにもてんきはある。\nばしょときせつによってさまざまなへんかがあるようだ。\n",
-      "bodyRaw": "デジタルワールドにもてんきはある。\\nばしょときせつによってさまざまなへんかがあるようだ。\\n"
+      "body": "help-015"
     },
     {
       "entryIndex": 16,
       "titleStringIndex": 16,
       "bodyStringIndex": 100,
-      "title": "ゲート",
+      "title": "help-016",
       "kind": "topic",
-      "body": "デジタルワールドのとくていのちいきへいくためにしようする。\nしようかのうなゲートのかずやしゅるいは　きほんてきにテイマーのランクによってせいげんされている。\n",
-      "bodyRaw": "デジタルワールドのとくていのちいきへいくためにしようする。\\nしようかのうなゲートのかずやしゅるいは　きほんてきにテイマーのランクによってせいげんされている。\\n"
+      "body": "help-016"
     },
     {
       "entryIndex": 17,
       "titleStringIndex": 17,
       "bodyStringIndex": 101,
-      "title": "りょうきん",
+      "title": "help-017",
       "kind": "topic",
-      "body": "デジタルワールドにいくためにはゲートをしようするが　そのゲートをしようするさいにはニュウジョウリョウがかかる。\nりょうきんはゲートによってことなり　じどうてきにショジキンよりひかれるが　たりないばあいはゲートがしようできないのでショジキンにはちゅういしたい。\n",
-      "bodyRaw": "デジタルワールドにいくためにはゲートをしようするが　そのゲートをしようするさいにはニュウジョウリョウがかかる。\\nりょうきんはゲートによってことなり　じどうてきにショジキンよりひかれるが　たりないばあいはゲートがしようできないのでショジキンにはちゅういしたい。\\n"
+      "body": "help-017"
     },
     {
       "entryIndex": 18,
       "titleStringIndex": 18,
       "bodyStringIndex": 102,
-      "title": "せいそくち",
+      "title": "help-018",
       "kind": "topic",
-      "body": "パートナーもせいめい体であるいじょう　じぶんにてきしたせいそくちにすんでいる。\nデジタルワールド上でせんたくできるゲートによってすんでいるパートナーもちがうといってよいだろう。\n",
-      "bodyRaw": "パートナーもせいめい体であるいじょう　じぶんにてきしたせいそくちにすんでいる。\\nデジタルワールド上でせんたくできるゲートによってすんでいるパートナーもちがうといってよいだろう。\\n"
+      "body": "help-018"
     },
     {
       "entryIndex": 19,
       "titleStringIndex": 19,
       "bodyStringIndex": 103,
-      "title": "リリース",
+      "title": "help-019",
       "kind": "topic",
-      "body": "メモリーカードにいれて　つれていったパートナーを　フィールドににがすと　しばらくのあいだ　そのばしょでせいかつをする。\nリリースによりせいそくのじょうきょうがへんかすることもあるので　ちゅういがひつようだ。\n",
-      "bodyRaw": "メモリーカードにいれて　つれていったパートナーを　フィールドににがすと　しばらくのあいだ　そのばしょでせいかつをする。\\nリリースによりせいそくのじょうきょうがへんかすることもあるので　ちゅういがひつようだ。\\n"
+      "body": "help-019"
     },
     {
       "entryIndex": 20,
       "titleStringIndex": 20,
       "bodyStringIndex": 104,
-      "title": "きほん",
+      "title": "help-020",
       "kind": "topic",
-      "body": "そうびをしようしてパートナーのHPを0にして　ハンドアイコンでキャッチすることで　メモリーカードの中にパートナーをつかまえることができる。\n",
-      "bodyRaw": "そうびをしようしてパートナーのHPを0にして　ハンドアイコンでキャッチすることで　メモリーカードの中にパートナーをつかまえることができる。\\n"
+      "body": "help-020"
     },
     {
       "entryIndex": 21,
       "titleStringIndex": 21,
       "bodyStringIndex": 105,
-      "title": "たいせい",
+      "title": "help-021",
       "kind": "topic",
-      "body": "パートナーの中にはあるそうびではHPがへらない　またはあるそうびでしかHPがへらせないものもいる。\nまたそうびによってまったくダメージをあたえられないこともあるのでちゅういしたい。\n",
-      "bodyRaw": "パートナーの中にはあるそうびではHPがへらない　またはあるそうびでしかHPがへらせないものもいる。\\nまたそうびによってまったくダメージをあたえられないこともあるのでちゅういしたい。\\n"
+      "body": "help-021"
     },
     {
       "entryIndex": 22,
       "titleStringIndex": 22,
       "bodyStringIndex": 106,
-      "title": "イクセイ",
+      "title": "help-022",
       "kind": "heading",
-      "body": null,
-      "bodyRaw": null
+      "body": null
     },
     {
       "entryIndex": 23,
       "titleStringIndex": 23,
       "bodyStringIndex": 107,
-      "title": "パートナーの進化",
+      "title": "help-023",
       "kind": "heading",
-      "body": null,
-      "bodyRaw": null
+      "body": null
     },
     {
       "entryIndex": 24,
       "titleStringIndex": 24,
       "bodyStringIndex": 108,
-      "title": "パートナーぶんるい",
+      "title": "help-024",
       "kind": "heading",
-      "body": null,
-      "bodyRaw": null
+      "body": null
     },
     {
       "entryIndex": 25,
       "titleStringIndex": 25,
       "bodyStringIndex": 109,
-      "title": "ステータス",
+      "title": "help-025",
       "kind": "heading",
-      "body": null,
-      "bodyRaw": null
+      "body": null
     },
     {
       "entryIndex": 26,
       "titleStringIndex": 26,
       "bodyStringIndex": 110,
-      "title": "ケージ",
+      "title": "help-026",
       "kind": "heading",
-      "body": null,
-      "bodyRaw": null
+      "body": null
     },
     {
       "entryIndex": 27,
       "titleStringIndex": 27,
       "bodyStringIndex": 111,
-      "title": "そだてかた",
+      "title": "help-027",
       "kind": "heading",
-      "body": null,
-      "bodyRaw": null
+      "body": null
     },
     {
       "entryIndex": 28,
       "titleStringIndex": 28,
       "bodyStringIndex": 112,
-      "title": "テイマーじょうほう",
+      "title": "help-028",
       "kind": "heading",
-      "body": null,
-      "bodyRaw": null
+      "body": null
     },
     {
       "entryIndex": 29,
       "titleStringIndex": 29,
       "bodyStringIndex": 113,
-      "title": "幼年期Ⅰ・Ⅱ",
+      "title": "help-029",
       "kind": "topic",
-      "body": "生まれたてのパートナーとそのつぎのだんかいを幼年期という。\n幼年期Ⅰはまだバトルすることはできない。\n幼年期Ⅱからバトルへさんかすることができる。\n",
-      "bodyRaw": "生まれたてのパートナーとそのつぎのだんかいを幼年期という。\\n幼年期Ⅰはまだバトルすることはできない。\\n幼年期Ⅱからバトルへさんかすることができる。\\n"
+      "body": "help-029"
     },
     {
       "entryIndex": 30,
       "titleStringIndex": 30,
       "bodyStringIndex": 114,
-      "title": "成長期",
+      "title": "help-030",
       "kind": "topic",
-      "body": "幼年期を終えて成長したパートナー。\nこうげき力もあがり　さまざまなじょうきょうへたいおうするべく　しゅるいがさいぶんかしはじめるだんかい。\n",
-      "bodyRaw": "幼年期を終えて成長したパートナー。\\nこうげき力もあがり　さまざまなじょうきょうへたいおうするべく　しゅるいがさいぶんかしはじめるだんかい。\\n"
+      "body": "help-030"
     },
     {
       "entryIndex": 31,
       "titleStringIndex": 31,
       "bodyStringIndex": 115,
-      "title": "成熟期",
+      "title": "help-031",
       "kind": "topic",
-      "body": "成長期を終えていちにんまえになったパートナー。\nさらにこうげき力やちせいもあがり　じょうきょうにとっかしたしゅるいのパートナーがおおい。\n",
-      "bodyRaw": "成長期を終えていちにんまえになったパートナー。\\nさらにこうげき力やちせいもあがり　じょうきょうにとっかしたしゅるいのパートナーがおおい。\\n"
+      "body": "help-031"
     },
     {
       "entryIndex": 32,
       "titleStringIndex": 32,
       "bodyStringIndex": 116,
-      "title": "完全体",
+      "title": "help-032",
       "kind": "topic",
-      "body": "成熟期を終えてパートナーとして完全なじょうたいになっただんかい。\nしぜんなじょうたいで完全体までせいちょうすることはむずかしいといわれる。\n",
-      "bodyRaw": "成熟期を終えてパートナーとして完全なじょうたいになっただんかい。\\nしぜんなじょうたいで完全体までせいちょうすることはむずかしいといわれる。\\n"
+      "body": "help-032"
     },
     {
       "entryIndex": 33,
       "titleStringIndex": 33,
       "bodyStringIndex": 117,
-      "title": "究極体",
+      "title": "help-033",
       "kind": "topic",
-      "body": "完全体をさらにきびしいじょうけんですごしたときに　とうたつできる究極のつよさをもつパートナー。\nきほんてきにテイマーの力がなければこのだんかいまで成長はしない。\n",
-      "bodyRaw": "完全体をさらにきびしいじょうけんですごしたときに　とうたつできる究極のつよさをもつパートナー。\\nきほんてきにテイマーの力がなければこのだんかいまで成長はしない。\\n"
+      "body": "help-033"
     },
     {
       "entryIndex": 34,
       "titleStringIndex": 34,
       "bodyStringIndex": 118,
-      "title": "デジタマ",
+      "title": "help-034",
       "kind": "topic",
-      "body": "パートナーのタマゴ。\nパートナーにはオス・メスのくべつがないのでせいしょくかつどうはおこなわないが　デジタマ化することでせだいこうたいをおこなう。\n",
-      "bodyRaw": "パートナーのタマゴ。\\nパートナーにはオス・メスのくべつがないのでせいしょくかつどうはおこなわないが　デジタマ化することでせだいこうたいをおこなう。\\n"
+      "body": "help-034"
     },
     {
       "entryIndex": 35,
       "titleStringIndex": 35,
       "bodyStringIndex": 119,
-      "title": "ぞくせい",
+      "title": "help-035",
       "kind": "topic",
-      "body": "ほとんどのパートナーは　ワクチン　ウイルス　データ　の3つのぞくせいにぶんるいされる。\nただしフリーというぞくせいのないパートナーもそんざいする。\nまた幼年期にはぞくせいがない。\n",
-      "bodyRaw": "ほとんどのパートナーは　ワクチン　ウイルス　データ　の3つのぞくせいにぶんるいされる。\\nただしフリーというぞくせいのないパートナーもそんざいする。\\nまた幼年期にはぞくせいがない。\\n"
+      "body": "help-035"
     },
     {
       "entryIndex": 36,
       "titleStringIndex": 36,
       "bodyStringIndex": 120,
-      "title": "しゅぞく",
+      "title": "help-036",
       "kind": "topic",
-      "body": "パートナーを進化のほうこうせいでぶんるいしたばあい　おおきく8つのしゅぞくにわけることができる。\nしゅぞくをコントロールすることで　あるていど進化をコントロールすることがかのうになっている。\n",
-      "bodyRaw": "パートナーを進化のほうこうせいでぶんるいしたばあい　おおきく8つのしゅぞくにわけることができる。\\nしゅぞくをコントロールすることで　あるていど進化をコントロールすることがかのうになっている。\\n"
+      "body": "help-036"
     },
     {
       "entryIndex": 37,
       "titleStringIndex": 37,
       "bodyStringIndex": 121,
-      "title": "タイプ",
+      "title": "help-037",
       "kind": "topic",
-      "body": "パートナーけんきゅうしゃたちのあいだで　ながくつかわれてきたぶんるいほうほうで○○型パートナーのようなかたちでかかれている。\nこまかくなりがちで　あまりとういつされたほうほうではないがパートナーずかんでみることができる。\n",
-      "bodyRaw": "パートナーけんきゅうしゃたちのあいだで　ながくつかわれてきたぶんるいほうほうで○○型パートナーのようなかたちでかかれている。\\nこまかくなりがちで　あまりとういつされたほうほうではないがパートナーずかんでみることができる。\\n"
+      "body": "help-037"
     },
     {
       "entryIndex": 38,
       "titleStringIndex": 38,
       "bodyStringIndex": 122,
-      "title": "せいかく",
+      "title": "help-038",
       "kind": "topic",
-      "body": "パートナーにもせいかくがあって　せいかくによってテイマーのしじどおりにこうどうしたりしなかったり　ケージの中でのうごきもちがう。\nせいかくは進化やデジタマ化によってへんかすることはない。\n",
-      "bodyRaw": "パートナーにもせいかくがあって　せいかくによってテイマーのしじどおりにこうどうしたりしなかったり　ケージの中でのうごきもちがう。\\nせいかくは進化やデジタマ化によってへんかすることはない。\\n"
+      "body": "help-038"
     },
     {
       "entryIndex": 39,
       "titleStringIndex": 39,
       "bodyStringIndex": 123,
-      "title": "じゅみょう",
+      "title": "help-039",
       "kind": "topic",
-      "body": "パートナーにはそれぞれかつどうじかんがあり　かつどうじかんがすぎたパートナーはきえるかデジタマ化してしまう。\nかつどうじかんのげんかいがくるまでに　つぎのパートナーへ進化することで　かつどうじかんがえんちょうされる。\n",
-      "bodyRaw": "パートナーにはそれぞれかつどうじかんがあり　かつどうじかんがすぎたパートナーはきえるかデジタマ化してしまう。\\nかつどうじかんのげんかいがくるまでに　つぎのパートナーへ進化することで　かつどうじかんがえんちょうされる。\\n"
+      "body": "help-039"
     },
     {
       "entryIndex": 40,
       "titleStringIndex": 40,
       "bodyStringIndex": 124,
-      "title": "ＨＰ",
+      "title": "help-040",
       "kind": "topic",
-      "body": "ヒットポイントのこと。\nパートナーのたいりょくをあらわす。\nこのすうじがゼロになるとパートナーはひんしになりうごけなくなる。\n",
-      "bodyRaw": "ヒットポイントのこと。\\nパートナーのたいりょくをあらわす。\\nこのすうじがゼロになるとパートナーはひんしになりうごけなくなる。\\n"
+      "body": "help-040"
     },
     {
       "entryIndex": 41,
       "titleStringIndex": 41,
       "bodyStringIndex": 125,
-      "title": "ＴＰ",
+      "title": "help-041",
       "kind": "topic",
-      "body": "テクニカルポイントのこと。\nひっさつ技やサポート技をしようするのにひつよう。\n",
-      "bodyRaw": "テクニカルポイントのこと。\\nひっさつ技やサポート技をしようするのにひつよう。\\n"
+      "body": "help-041"
     },
     {
       "entryIndex": 42,
       "titleStringIndex": 42,
       "bodyStringIndex": 126,
-      "title": "たいせい（ＡＰ）",
+      "title": "help-042",
       "kind": "topic",
-      "body": "パートナーは　ねつ　さむさ　かみなり　ひかり　やみ　の5つのこうげきにたいするたいせいをもっている。\nたいせいはケージをいどうすることでへんかする。\n",
-      "bodyRaw": "パートナーは　ねつ　さむさ　かみなり　ひかり　やみ　の5つのこうげきにたいするたいせいをもっている。\\nたいせいはケージをいどうすることでへんかする。\\n"
+      "body": "help-042"
     },
     {
       "entryIndex": 43,
       "titleStringIndex": 43,
       "bodyStringIndex": 127,
-      "title": "ストレス",
+      "title": "help-043",
       "kind": "topic",
-      "body": "パートナーはデリケートないきもので　ストレスがたまるとびょうきになってロストしてしまう。\nストレスはケージのひろさやえいせいじょうたい　パートナーのせいかくやサイズ　パートナーどうしのかんけいによってへんかする。\n　",
-      "bodyRaw": "パートナーはデリケートないきもので　ストレスがたまるとびょうきになってロストしてしまう。\\nストレスはケージのひろさやえいせいじょうたい　パートナーのせいかくやサイズ　パートナーどうしのかんけいによってへんかする。\\n　"
+      "body": "help-043"
     },
     {
       "entryIndex": 44,
       "titleStringIndex": 44,
       "bodyStringIndex": 128,
-      "title": "ようりょう（Ｇ）",
+      "title": "help-044",
       "kind": "topic",
-      "body": "ようりょう（G）はパートナーごとにきまっている。\nいちどにたくさんのようりょうはイクセイできない。\nまた　進化するとようりょうがふえるためあきようりょうがないと進化できないのでちゅういがひつようだ。\n",
-      "bodyRaw": "ようりょう（G）はパートナーごとにきまっている。\\nいちどにたくさんのようりょうはイクセイできない。\\nまた　進化するとようりょうがふえるためあきようりょうがないと進化できないのでちゅういがひつようだ。\\n"
+      "body": "help-044"
     },
     {
       "entryIndex": 45,
       "titleStringIndex": 45,
       "bodyStringIndex": 129,
-      "title": "バトルすう",
+      "title": "help-045",
       "kind": "topic",
-      "body": "バトルをしたかいすう。\nバトルしたかいすうも進化にえいきょうをあたえる。\n",
-      "bodyRaw": "バトルをしたかいすう。\\nバトルしたかいすうも進化にえいきょうをあたえる。\\n"
+      "body": "help-045"
     },
     {
       "entryIndex": 46,
       "titleStringIndex": 46,
       "bodyStringIndex": 130,
-      "title": "デジタマ化",
+      "title": "help-046",
       "kind": "topic",
-      "body": "バトルやじゅみょうでロストしたパートナーはデジタマになることがある。\nデジタマ化するごとにきほんちがじょうしょうしてつよくなっていく。\n",
-      "bodyRaw": "バトルやじゅみょうでロストしたパートナーはデジタマになることがある。\\nデジタマ化するごとにきほんちがじょうしょうしてつよくなっていく。\\n"
+      "body": "help-046"
     },
     {
       "entryIndex": 47,
       "titleStringIndex": 47,
       "bodyStringIndex": 131,
-      "title": "パートナーケージ",
+      "title": "help-047",
       "kind": "topic",
-      "body": "パートナーをいくせいするためにしようするカゴのようなもの。\nパートナーのHPをかいふくさせたりパラメーターをへんかさせるのにしようする。\nケージのしゅるいによってへんかしやすいパラメーターがきまっている。\n",
-      "bodyRaw": "パートナーをいくせいするためにしようするカゴのようなもの。\\nパートナーのHPをかいふくさせたりパラメーターをへんかさせるのにしようする。\\nケージのしゅるいによってへんかしやすいパラメーターがきまっている。\\n"
+      "body": "help-047"
     },
     {
       "entryIndex": 48,
       "titleStringIndex": 48,
       "bodyStringIndex": 132,
-      "title": "ケージエディット",
+      "title": "help-048",
       "kind": "topic",
-      "body": "ケージはテイマーのすきなようにならべかえたり　くみかえたりすることができるようになっている。\nテイマーランクがあがることで　ケージをならべられるばしょがおおきくなる。\n",
-      "bodyRaw": "ケージはテイマーのすきなようにならべかえたり　くみかえたりすることができるようになっている。\\nテイマーランクがあがることで　ケージをならべられるばしょがおおきくなる。\\n"
+      "body": "help-048"
     },
     {
       "entryIndex": 49,
       "titleStringIndex": 49,
       "bodyStringIndex": 133,
-      "title": "しゅうようすう",
+      "title": "help-049",
       "kind": "topic",
-      "body": "かくケージにさいてきなパートナーのかず。\nしゅうようすうをこえてパートナーをいれることはできるが　パートナーにストレスがたまりやすくなる。\n",
-      "bodyRaw": "かくケージにさいてきなパートナーのかず。\\nしゅうようすうをこえてパートナーをいれることはできるが　パートナーにストレスがたまりやすくなる。\\n"
+      "body": "help-049"
     },
     {
       "entryIndex": 50,
       "titleStringIndex": 50,
       "bodyStringIndex": 134,
-      "title": "ケージこうか",
+      "title": "help-050",
       "kind": "topic",
-      "body": "ケージごとにきめられたこうか。\nトレーニングしてパラメーターをへんかさせたり　ＨＰをかいふくしたりする。\n",
-      "bodyRaw": "ケージごとにきめられたこうか。\\nトレーニングしてパラメーターをへんかさせたり　ＨＰをかいふくしたりする。\\n"
+      "body": "help-050"
     },
     {
       "entryIndex": 51,
       "titleStringIndex": 51,
       "bodyStringIndex": 135,
-      "title": "トレーニング",
+      "title": "help-051",
       "kind": "topic",
-      "body": "トレーニングはおおまかに２しゅるいある。\n「ＨＰ」や「たいせい」がアップするバトルにかんけいするもの。\n進化にえいきょうする「しゅぞく」や「ぞくせい」がへんかするものにわけられる。",
-      "bodyRaw": "トレーニングはおおまかに２しゅるいある。\\n「ＨＰ」や「たいせい」がアップするバトルにかんけいするもの。\\n進化にえいきょうする「しゅぞく」や「ぞくせい」がへんかするものにわけられる。"
+      "body": "help-051"
     },
     {
       "entryIndex": 52,
       "titleStringIndex": 52,
       "bodyStringIndex": 136,
-      "title": "きせつ",
+      "title": "help-052",
       "kind": "topic",
-      "body": "きせつはハントだけでなくイクセイにもえいきょうがある。\nなつはトレーニングのこうかがたかく。\nふゆはパートナーがケガをしやすくなる。\n",
-      "bodyRaw": "きせつはハントだけでなくイクセイにもえいきょうがある。\\nなつはトレーニングのこうかがたかく。\\nふゆはパートナーがケガをしやすくなる。\\n"
+      "body": "help-052"
     },
     {
       "entryIndex": 53,
       "titleStringIndex": 53,
       "bodyStringIndex": 137,
-      "title": "エサ",
+      "title": "help-053",
       "kind": "topic",
-      "body": "パートナーも生きているのでオナカがへる。\nオナカがへったままだとひんしじょうたいになり　ほうっておけばやがてしんでしまう。\n",
-      "bodyRaw": "パートナーも生きているのでオナカがへる。\\nオナカがへったままだとひんしじょうたいになり　ほうっておけばやがてしんでしまう。\\n"
+      "body": "help-053"
     },
     {
       "entryIndex": 54,
       "titleStringIndex": 54,
       "bodyStringIndex": 138,
-      "title": "プロテイン",
+      "title": "help-054",
       "kind": "topic",
-      "body": "パートナーにプロテインをあたえることでいっていじかんのあいだだけパートナーのこうげき力をあげることができる。\nただしパートナーがケガをするかくりつがあがってしまうのでちゅうい。\nプロテインもたべのこすとくさってしまうのでちゅういしたい。\n",
-      "bodyRaw": "パートナーにプロテインをあたえることでいっていじかんのあいだだけパートナーのこうげき力をあげることができる。\\nただしパートナーがケガをするかくりつがあがってしまうのでちゅうい。\\nプロテインもたべのこすとくさってしまうのでちゅういしたい。\\n"
+      "body": "help-054"
     },
     {
       "entryIndex": 55,
       "titleStringIndex": 55,
       "bodyStringIndex": 139,
-      "title": "そうじ",
+      "title": "help-055",
       "kind": "topic",
-      "body": "パートナーはいっていじかんでウンチをする。\nウンチやくさったエサのあるケージにいるとパートナーはびょうきになってしまうのでちゅうい。\n",
-      "bodyRaw": "パートナーはいっていじかんでウンチをする。\\nウンチやくさったエサのあるケージにいるとパートナーはびょうきになってしまうのでちゅうい。\\n"
+      "body": "help-055"
     },
     {
       "entryIndex": 56,
       "titleStringIndex": 56,
       "bodyStringIndex": 140,
-      "title": "ケガ",
+      "title": "help-056",
       "kind": "topic",
-      "body": "バトルやトレーニングをしたときはパートナーがケガをするかのうせいがある。\nケガをほうっておくとパートナーはひんしじょうたいになってしまう。\nケガをしたときはキズグスリでなおしてあげよう。",
-      "bodyRaw": "バトルやトレーニングをしたときはパートナーがケガをするかのうせいがある。\\nケガをほうっておくとパートナーはひんしじょうたいになってしまう。\\nケガをしたときはキズグスリでなおしてあげよう。"
+      "body": "help-056"
     },
     {
       "entryIndex": 57,
       "titleStringIndex": 57,
       "bodyStringIndex": 141,
-      "title": "びょうき",
+      "title": "help-057",
       "kind": "topic",
-      "body": "ウンチやくさったエサのあるケージにながいあいだパートナーをいれておくとびょうきになってしまう。\nびょうきをほうっておくとパートナーはひんしじょうたいになってしまう。\nびょうきのパートナーとおなじケージにいるとうつってしまうこともある。\nびょうきになったらクスリでなおしてあげよう。\n",
-      "bodyRaw": "ウンチやくさったエサのあるケージにながいあいだパートナーをいれておくとびょうきになってしまう。\\nびょうきをほうっておくとパートナーはひんしじょうたいになってしまう。\\nびょうきのパートナーとおなじケージにいるとうつってしまうこともある。\\nびょうきになったらクスリでなおしてあげよう。\\n"
+      "body": "help-057"
     },
     {
       "entryIndex": 58,
       "titleStringIndex": 58,
       "bodyStringIndex": 142,
-      "title": "ひんし・ロスト",
+      "title": "help-058",
       "kind": "topic",
-      "body": "ひんしじょうたいのパートナーをほうちするとパートナーはロストしてしまう。\nロストしたパートナーは0と1のデータにぶんかいされ　にどともどってくることはない。\nただしあるじょうけんをみたしていればデジタマ化してまたうまれかわる。",
-      "bodyRaw": "ひんしじょうたいのパートナーをほうちするとパートナーはロストしてしまう。\\nロストしたパートナーは0と1のデータにぶんかいされ　にどともどってくることはない。\\nただしあるじょうけんをみたしていればデジタマ化してまたうまれかわる。"
+      "body": "help-058"
     },
     {
       "entryIndex": 59,
       "titleStringIndex": 59,
       "bodyStringIndex": 143,
-      "title": "そのたのそうさ",
+      "title": "help-059",
       "kind": "topic",
-      "body": "手のアイコンせんたくちゅうにパートナーをつかんでケージをいどうさせたりできるが　それいがいにもパートナーをなでたりつついたりすることができる。\nまたときどきパートナーがなにに進化しようとしているかがログにひょうじされるばあいもある。\n",
-      "bodyRaw": "手のアイコンせんたくちゅうにパートナーをつかんでケージをいどうさせたりできるが　それいがいにもパートナーをなでたりつついたりすることができる。\\nまたときどきパートナーがなにに進化しようとしているかがログにひょうじされるばあいもある。\\n"
+      "body": "help-059"
     },
     {
       "entryIndex": 60,
       "titleStringIndex": 60,
       "bodyStringIndex": 144,
-      "title": "テイマー",
+      "title": "help-060",
       "kind": "topic",
-      "body": "パートナーをそだてる人のそうしょう。\nそだてたパートナーのせんせきなどでこまかくランクわけされている。\n",
-      "bodyRaw": "パートナーをそだてる人のそうしょう。\\nそだてたパートナーのせんせきなどでこまかくランクわけされている。\\n"
+      "body": "help-060"
     },
     {
       "entryIndex": 61,
       "titleStringIndex": 61,
       "bodyStringIndex": 145,
-      "title": "テイマーランク",
+      "title": "help-061",
       "kind": "topic",
-      "body": "テイマーのランクがあがることで　パートナーの進化のはばがふえたり　ケージスペースがふえたり　たくさんパートナーをイクセイできるようになる。\nさんかできるタイトルマッチもふえていく。\n",
-      "bodyRaw": "テイマーのランクがあがることで　パートナーの進化のはばがふえたり　ケージスペースがふえたり　たくさんパートナーをイクセイできるようになる。\\nさんかできるタイトルマッチもふえていく。\\n"
+      "body": "help-061"
     },
     {
       "entryIndex": 62,
       "titleStringIndex": 62,
       "bodyStringIndex": 146,
-      "title": "いくせいライセンス",
+      "title": "help-062",
       "kind": "topic",
-      "body": "テイマーランクによって　パートナーが進化できるせだいに　げんかいがある。\nつよいパートナーにそだてるには　テイマーランクをあげて　ライセンスをえることがじゅうよう。\n",
-      "bodyRaw": "テイマーランクによって　パートナーが進化できるせだいに　げんかいがある。\\nつよいパートナーにそだてるには　テイマーランクをあげて　ライセンスをえることがじゅうよう。\\n"
+      "body": "help-062"
     },
     {
       "entryIndex": 63,
       "titleStringIndex": 63,
       "bodyStringIndex": 147,
-      "title": "ケージスペース",
+      "title": "help-063",
       "kind": "topic",
-      "body": "ケージをおけるひろさ。\nろっかくけいを１マスとして　いくつおけるかがきまる。\nテイマーランクがあがるとケージスペースがひろくなる。\n",
-      "bodyRaw": "ケージをおけるひろさ。\\nろっかくけいを１マスとして　いくつおけるかがきまる。\\nテイマーランクがあがるとケージスペースがひろくなる。\\n"
+      "body": "help-063"
     },
     {
       "entryIndex": 64,
       "titleStringIndex": 64,
       "bodyStringIndex": 148,
-      "title": "さいだいようりょう",
+      "title": "help-064",
       "kind": "topic",
-      "body": "パートナーにはそれぞれようりょうがあり　いちどにそだてられるようりょうには　げんかいがある。\nテイマーランクをあげることで　いちどにそだてられるようりょうがふえる。\n",
-      "bodyRaw": "パートナーにはそれぞれようりょうがあり　いちどにそだてられるようりょうには　げんかいがある。\\nテイマーランクをあげることで　いちどにそだてられるようりょうがふえる。\\n"
+      "body": "help-064"
     },
     {
       "entryIndex": 65,
       "titleStringIndex": 65,
       "bodyStringIndex": 149,
-      "title": "バトル",
+      "title": "help-065",
       "kind": "heading",
-      "body": null,
-      "bodyRaw": null
+      "body": null
     },
     {
       "entryIndex": 66,
       "titleStringIndex": 66,
       "bodyStringIndex": 150,
-      "title": "バトルのしゅるい",
+      "title": "help-066",
       "kind": "heading",
-      "body": null,
-      "bodyRaw": null
+      "body": null
     },
     {
       "entryIndex": 67,
       "titleStringIndex": 67,
       "bodyStringIndex": 151,
-      "title": "バトルのじゅんび",
+      "title": "help-067",
       "kind": "heading",
-      "body": null,
-      "bodyRaw": null
+      "body": null
     },
     {
       "entryIndex": 68,
       "titleStringIndex": 68,
       "bodyStringIndex": 152,
-      "title": "サポート（ＳＰ）",
+      "title": "help-068",
       "kind": "heading",
-      "body": null,
-      "bodyRaw": null
+      "body": null
     },
     {
       "entryIndex": 69,
       "titleStringIndex": 69,
       "bodyStringIndex": 153,
-      "title": "レンシュウバトル",
+      "title": "help-069",
       "kind": "topic",
-      "body": "じぶんのそだてているパートナーどうしでやるバトル。\nパートナーのバトルかいすうやパートナーのしょうりつははんえいされるが　ファイトマネーはもらえない。\n",
-      "bodyRaw": "じぶんのそだてているパートナーどうしでやるバトル。\\nパートナーのバトルかいすうやパートナーのしょうりつははんえいされるが　ファイトマネーはもらえない。\\n"
+      "body": "help-069"
     },
     {
       "entryIndex": 70,
       "titleStringIndex": 70,
       "bodyStringIndex": 154,
-      "title": "フリーバトル",
+      "title": "help-070",
       "kind": "topic",
-      "body": "エントリーさえできればいつでもさんかできるバトル。\nでてくるチームはまいにちへんかするのでよくみてきめること。\nファイトマネーももらえるのでうでだめしやちょうせいにちょうどよい。\n",
-      "bodyRaw": "エントリーさえできればいつでもさんかできるバトル。\\nでてくるチームはまいにちへんかするのでよくみてきめること。\\nファイトマネーももらえるのでうでだめしやちょうせいにちょうどよい。\\n"
+      "body": "help-070"
     },
     {
       "entryIndex": 71,
       "titleStringIndex": 71,
       "bodyStringIndex": 155,
-      "title": "タイトルマッチ",
+      "title": "help-071",
       "kind": "topic",
-      "body": "タイトルごとにパートナーやフィールドにじょうけんがきめられたバトル。\nかいさい日がきまっていて　さんかをのがすと1年たたないとチャンスがこないのでちゅうい。\n",
-      "bodyRaw": "タイトルごとにパートナーやフィールドにじょうけんがきめられたバトル。\\nかいさい日がきまっていて　さんかをのがすと1年たたないとチャンスがこないのでちゅうい。\\n"
+      "body": "help-071"
     },
     {
       "entryIndex": 72,
       "titleStringIndex": 72,
       "bodyStringIndex": 156,
-      "title": "チャンピオンシップ",
+      "title": "help-072",
       "kind": "topic",
-      "body": "チャンピオンシップのよせんバトルは1年にいちどかいさいされる。\nよせんでいちどでもゆうしょうしていないとほんせんにさんかすることはできない。\nチャンピオンシップはトーナメントほうしきでゆうしょうするまでれんせんになる。\n",
-      "bodyRaw": "チャンピオンシップのよせんバトルは1年にいちどかいさいされる。\\nよせんでいちどでもゆうしょうしていないとほんせんにさんかすることはできない。\\nチャンピオンシップはトーナメントほうしきでゆうしょうするまでれんせんになる。\\n"
+      "body": "help-072"
     },
     {
       "entryIndex": 73,
       "titleStringIndex": 73,
       "bodyStringIndex": 157,
-      "title": "ツウシンバトル",
+      "title": "help-073",
       "kind": "topic",
-      "body": "ニンテンドーDSのつうしんきのうをしようしてパートナーどうしをたたかわせるバトル。\nちかくのニンテンドーDSどうしでするバトルと　Ｗｉ－Ｆｉをつかってするバトルがある。\n",
-      "bodyRaw": "ニンテンドーDSのつうしんきのうをしようしてパートナーどうしをたたかわせるバトル。\\nちかくのニンテンドーDSどうしでするバトルと　Ｗｉ－Ｆｉをつかってするバトルがある。\\n"
+      "body": "help-073"
     },
     {
       "entryIndex": 74,
       "titleStringIndex": 74,
       "bodyStringIndex": 158,
-      "title": "パスワードバトル",
+      "title": "help-074",
       "kind": "topic",
-      "body": "パスワード化されたパートナーどうしでたたかわせるバトル。\nつよさがかわらないため　かそうてきなあいてとしてつかいやすい。\n",
-      "bodyRaw": "パスワード化されたパートナーどうしでたたかわせるバトル。\\nつよさがかわらないため　かそうてきなあいてとしてつかいやすい。\\n"
+      "body": "help-074"
     },
     {
       "entryIndex": 75,
       "titleStringIndex": 75,
       "bodyStringIndex": 159,
-      "title": "さくせん",
+      "title": "help-075",
       "kind": "topic",
-      "body": "バトルにさんかするパートナーにゆうせんするこうどうをしていする。\n「スペシャルアタック」はひっさつ技をよくつかい「サポート」はSPをよくつかう。\n「ノーマルアタック」はりょうほうをバランスよくつかう。",
-      "bodyRaw": "バトルにさんかするパートナーにゆうせんするこうどうをしていする。\\n「スペシャルアタック」はひっさつ技をよくつかい「サポート」はSPをよくつかう。\\n「ノーマルアタック」はりょうほうをバランスよくつかう。"
+      "body": "help-075"
     },
     {
       "entryIndex": 76,
       "titleStringIndex": 76,
       "bodyStringIndex": 160,
-      "title": "ひっさつ技",
+      "title": "help-076",
       "kind": "topic",
-      "body": "パートナーこゆうのきょうりょくなこうげき。\nダメージだけでなく　ついかこうかのある技もある。\nひっさつ技にはぞくせいがあり　技をうけたパートナーのたいせいによってダメージがへんかする。\nひっさつ技はTPをしょうひしてしようするのでTPがないとつかうことができない。\n",
-      "bodyRaw": "パートナーこゆうのきょうりょくなこうげき。\\nダメージだけでなく　ついかこうかのある技もある。\\nひっさつ技にはぞくせいがあり　技をうけたパートナーのたいせいによってダメージがへんかする。\\nひっさつ技はTPをしょうひしてしようするのでTPがないとつかうことができない。\\n"
+      "body": "help-076"
     },
     {
       "entryIndex": 77,
       "titleStringIndex": 77,
       "bodyStringIndex": 161,
-      "title": "バトルフィールド",
+      "title": "help-077",
       "kind": "topic",
-      "body": "パートナーがバトルするばしょ。\nばしょによってパートナーのとくいふとくいがある。\n",
-      "bodyRaw": "パートナーがバトルするばしょ。\\nばしょによってパートナーのとくいふとくいがある。\\n"
+      "body": "help-077"
     },
     {
       "entryIndex": 78,
       "titleStringIndex": 78,
       "bodyStringIndex": 162,
-      "title": "パスワード化",
+      "title": "help-078",
       "kind": "topic",
-      "body": "パートナーは生きているため　おなじじょうたいをいじすることはできない。\nしかしパスワード化することで　そのじょうたいをほぞんしておくことができる。\nこれをりようして　じぶんのかこさいきょうパートナーをとっておくことや　パートナーをくばることもできるようになった。\n",
-      "bodyRaw": "パートナーは生きているため　おなじじょうたいをいじすることはできない。\\nしかしパスワード化することで　そのじょうたいをほぞんしておくことができる。\\nこれをりようして　じぶんのかこさいきょうパートナーをとっておくことや　パートナーをくばることもできるようになった。\\n"
+      "body": "help-078"
     },
     {
       "entryIndex": 79,
       "titleStringIndex": 79,
       "bodyStringIndex": 163,
-      "title": "ＳＰとは",
+      "title": "help-079",
       "kind": "topic",
-      "body": "パートナーがもっているバトルをサポートするとくしゅなのうりょく。\nパートナーのしゅるいやせいかくによってもってるＳＰがことなる。\nTPをしょうひする。",
-      "bodyRaw": "パートナーがもっているバトルをサポートするとくしゅなのうりょく。\\nパートナーのしゅるいやせいかくによってもってるＳＰがことなる。\\nTPをしょうひする。"
+      "body": "help-079"
     },
     {
       "entryIndex": 80,
       "titleStringIndex": 80,
       "bodyStringIndex": 164,
-      "title": "のうりょくＵＰ",
+      "title": "help-080",
       "kind": "topic",
-      "body": "こうげきやぼうぎょ・すばやさなどパラメータをアップさせるＳＰ。\n",
-      "bodyRaw": "こうげきやぼうぎょ・すばやさなどパラメータをアップさせるＳＰ。\\n"
+      "body": "help-080"
     },
     {
       "entryIndex": 81,
       "titleStringIndex": 81,
       "bodyStringIndex": 165,
-      "title": "とくしゅ",
+      "title": "help-081",
       "kind": "topic",
-      "body": "「ふっかつ」このＳＰがあるとHPが0になってもかならずいちどたちあがる。\n「ちょうはつ」てきチームをちょうはつしてじぶんにこうげきをしゅうちゅうさせる。\n",
-      "bodyRaw": "「ふっかつ」このＳＰがあるとHPが0になってもかならずいちどたちあがる。\\n「ちょうはつ」てきチームをちょうはつしてじぶんにこうげきをしゅうちゅうさせる。\\n"
+      "body": "help-081"
     },
     {
       "entryIndex": 82,
       "titleStringIndex": 82,
       "bodyStringIndex": 166,
-      "title": "かいふく",
+      "title": "help-082",
       "kind": "topic",
-      "body": "HPをかいふくするSP。\n",
-      "bodyRaw": "HPをかいふくするSP。\\n"
+      "body": "help-082"
     },
     {
       "entryIndex": 83,
       "titleStringIndex": 83,
       "bodyStringIndex": 167,
-      "title": "レジスト",
+      "title": "help-083",
       "kind": "topic",
-      "body": "たいせいをアップさせるSP。\nねつ　さむさ　かみなり　ひかり　やみ　のそれぞれのタイプでたいせいがある。\n",
-      "bodyRaw": "たいせいをアップさせるSP。\\nねつ　さむさ　かみなり　ひかり　やみ　のそれぞれのタイプでたいせいがある。\\n"
+      "body": "help-083"
     }
   ]
 }

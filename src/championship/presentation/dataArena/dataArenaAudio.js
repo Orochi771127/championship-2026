@@ -58,6 +58,29 @@ function sampleEnvelope(id, final) {
   return final ? profile?.finish : profile?.strike;
 }
 
+// One damage receipt and its projectile confirmation share the same contact.
+// EFFECTIVE follows the damage receipt, within the same simulation step.
+export function relayAudioFrame(events) {
+  const contacts = new Set();
+  const modifiers = new Map();
+  let player, rival;
+  for (const e of events) {
+    if (e.type === "PLAYER_HIT" || e.type === "RIVAL_HIT") {
+      if (e.type === "PLAYER_HIT") player = e;
+      else rival = e;
+      if (e.contact) contacts.add(e.contact);
+    } else if (e.type === "EFFECTIVE") {
+      const hit = e.target === "player" ? player : rival;
+      if (hit && hit.t === e.t && !hit.guarded) {
+        modifiers.set(hit, e.mult > 1 ? "super" : "resist");
+      }
+      if (e.target === "player") player = null;
+      else rival = null;
+    }
+  }
+  return { contacts, modifiers };
+}
+
 // Use the simulation's final flag, never the attacker's running combo count.
 export function playRelayImpact(audio, event, options) {
   const contact = event.contact;

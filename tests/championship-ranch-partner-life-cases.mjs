@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {anchorPartnerSignal,placeCareNotice,placeRanchIndicator,placeTrainingLabel,EMOTE_ICONS,drawRanchPixels} from '../src/championship/presentation/intRh2/ranchPixelIndicators.js';
 import {PARTNER_LIFE_RULES,PARTNER_MOOD_TIERS,PARTNER_MOOD_MOMENTS,PARTNER_MOOD_BATTLE,moodBattleProfile,cappedMoodTier,moodArenaPower,partnerMoodScore,partnerMoodTier,partnerMoodForTier,strollFindChance,partnerHabitatFit,partnerMood,partnerAffectionHearts,partnerTypeBits,partnerPeerRelation,
   strollFindWeights,rollStrollFind,strollIntervalFrames,emptyStrollLog,normalizeStrollLog,appendStrollEntry,pendingStrollEntries,claimStrollEntries,greetingGapFrames,strollLogForDay,
   canStrollFind,canGreet,canTapAffection,recordTap,strollLogName} from '../src/championship/raising/ranchPartnerLife.js';
@@ -247,4 +248,164 @@ test('a tap reads the mood and adds one affection per cooldown; harnesses withou
     assert.equal(off.app.getPartnerLifeFrame(),null);
     assert.equal(off.app.grantStrollDiscoveryReward({partnerId:off.partner,reward:'feed'}).reason,'UNAVAILABLE');
   }finally{await off.app.dispose();}
+});
+
+test('ranch reactions leave room for status, other residents and the open companion card',()=>{
+  const area={left:2,right:373,top:229,bottom:750};
+  const occupied=[{x:145,y:288,width:41,height:44},{x:90,y:262,width:45,height:61}];
+  for(const box of [
+    {x:140,y:220,width:68,height:63}, // pop with affection label
+    {x:142,y:228,width:48,height:48}, // concurrent condition
+    {x:99,y:210,width:48,height:48},  // neighbour
+    {x:366,y:400,width:32,height:40}, // sleep near the right edge
+  ]){
+    const before={...box},p=placeRanchIndicator(box,occupied,area);
+    assert.deepEqual(box,before);
+    assert.ok(p.x>=area.left&&p.y>=area.top&&p.x+p.width<=area.right&&p.y+p.height<=area.bottom);
+    for(const b of occupied)assert.ok(p.x>=b.x+b.width||b.x>=p.x+p.width||p.y>=b.y+b.height||b.y>=p.y+p.height);
+    occupied.push(p);
+  }
+});
+
+test('a free indicator returns to its own anchor without accumulating offsets',()=>{
+  const box={x:80,y:85,width:48,height:48},area={left:2,right:373,top:60,bottom:750};
+  const blocked=placeRanchIndicator(box,[box],area);
+  assert.ok(blocked.dx||blocked.dy);
+  assert.deepEqual(placeRanchIndicator(box,[box],area,blocked),blocked);
+  assert.deepEqual(placeRanchIndicator(box,[],area,blocked),{...box,dx:0,dy:0});
+});
+
+test('a side card clears only its own column and does not push unrelated indicators down',()=>{
+  const card={x:1018,y:72,width:340,height:284},area={left:2,right:1364,top:62,bottom:702};
+  const local={x:661,y:170,width:48,height:48};
+  assert.deepEqual(placeRanchIndicator(local,[card],area),{...local,dx:0,dy:0});
+  const near=placeRanchIndicator({...local,x:1004},[card],area);
+  assert.ok(near.x+near.width<=card.x);
+  assert.equal(near.y,local.y);
+});
+
+test('Training values fit at the gym edge and clear the bodies and overhead marks',()=>{
+  const area={left:2,top:62,right:373,bottom:735};
+  const bodies=[
+    {x:171,y:361,width:38,height:45},{x:117,y:316,width:44,height:54},
+    {x:149,y:300,width:43,height:45},{x:337,y:350,width:28,height:30}
+  ];
+  const mark={x:160,y:268,width:26,height:28};
+  const occupied=[...bodies,mark], space={area,occupied};
+  const clear=(a,b)=>a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y;
+  for(const [i,body] of bodies.entries()){
+    const label={y:[341,315,279,315][i]};
+    const text={width:i===3?80:69,height:22};
+    const box=placeTrainingLabel(label,body,text,space);
+    assert.ok(box.x>=area.left&&box.x+box.width<=area.right);
+    assert.ok(box.y>=area.top&&box.y+box.height<=area.bottom);
+    assert.ok(occupied.every(b=>clear(box,b)));
+    assert.deepEqual(placeTrainingLabel(label,body,text,space,box),box);
+    occupied.push(box);
+  }
+});
+
+test('An unobstructed training value follows its own rise and leaves room for the outline',()=>{
+  const body={x:172,y:310,width:32,height:40};
+  const area={left:2,top:62,right:373,bottom:735};
+  const space={area,occupied:[body]};
+  const place=y=>placeTrainingLabel({y},body,{width:102,height:25},space);
+  const start=place(328),later=place(275);
+  assert.equal(start.x+start.width/2,188);
+  assert.equal(start.y+start.height,308);
+  assert.equal(later.y+later.height,275);
+  assert.ok(later.width>102&&later.height>25);
+});
+
+test('a remaining condition can sit beside the treatment result on a small ranch screen',()=>{
+  const area={left:2,top:62,right:373,bottom:735};
+  const body={x:64,y:285,width:40,height:28};
+  const result=placeRanchIndicator({x:65,y:230,width:36,height:36},[body],area);
+  const other=placeRanchIndicator({x:63,y:236,width:40,height:40},[body,result],area);
+  assert.ok(result.x+result.width<=other.x || other.x+other.width<=result.x ||
+    result.y+result.height<=other.y || other.y+other.height<=result.y);
+  assert.ok(other.x>=area.left&&other.x+other.width<=area.right);
+});
+
+test('sleep glyph uses bright strokes with a dark edge on both kinds of ranch floor',()=>{
+  const colors=new Set();
+  const graphics={rect(){return this;},fill(color){colors.add(color);return this;}};
+  drawRanchPixels(graphics,EMOTE_ICONS.sleepZ,1);
+  assert.ok(colors.has(0xffffff)&&colors.has(0x2a1e3f));
+});
+
+test('factory training can clear the last row when the usual band is full',()=>{
+  const area={left:2,top:62,right:373,bottom:749};
+  // Four residents at the conveyor and the seven values already placed.
+  const occupied=[[208,332,34,39],[192,337,37,44],[89,372,53,54],[39,362,43,46],
+    [178,287,95,28],[178,257,95,28],[95,317,95,28],[163,383,95,28],
+    [68,287,95,28],[9,332,84,28],[13,257,95,28]]
+    .map(([x,y,width,height])=>({x,y,width,height}));
+  const body=occupied[3],size={width:87,height:22},label={y:359};
+  const placed=placeTrainingLabel(label,body,size,{area,occupied});
+  assert.ok(placed.y>=area.top&&placed.dy>=-126&&Math.abs(placed.dx)<=96);
+  for(const b of occupied)assert.ok(placed.x+placed.width<=b.x||b.x+b.width<=placed.x||
+    placed.y+placed.height<=b.y||b.y+b.height<=placed.y);
+  // When the upper band fills first there is still a free row just below.
+  const dense=[[209,341,34,39],[174,330,37,44],[90,373,54,54],[40,362,43,47],
+    [179,287,95,28],[179,257,95,28],[82,287,95,28],[77,317,95,28],
+    [70,257,95,28],[146,382,84,28],[14,227,95,28]]
+    .map(([x,y,width,height])=>({x,y,width,height}));
+  const next=placeTrainingLabel({y:365},dense[3],size,{area,occupied:dense},placed);
+  assert.ok(next.y>=427&&next.dy<=126&&Math.abs(next.dx)<=96);
+  const clear=placeTrainingLabel(label,body,size,{area,occupied:[body]},placed);
+  assert.equal(clear.dy,0);
+});
+
+test('meat and affection share one visible row, clear the timer and reserve the entire rise',()=>{
+  for(const width of [320,375,390,844]){
+    const area={left:2,right:width-2,top:62,bottom:702};
+    for(const x of [-50,0,85,width/2,width-4,width+35]){
+      const parts=[{width:120,height:31},{width:52,height:28}];
+      const event={x,y:390};
+      const tag={x:Math.max(0,Math.min(width-62,x-30)),y:182,width:62,height:24};
+      const {placed,centres,y}=placeCareNotice(event,parts,area,[tag]);
+      assert.ok(centres[0]-60>=area.left&&centres[1]+26<=area.right);
+      assert.ok(centres[0]+60<centres[1]-26);
+      assert.ok(y+6<=placed.y+placed.height&&y-31-30>=placed.y);
+      assert.ok(placed.y>=area.top&&placed.y+placed.height<=area.bottom);
+      const clears=(a,b)=>a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y;
+      assert.ok(clears(placed,tag));
+      const clean=placeCareNotice(event,[{width:89,height:27}],area,[tag,placed]);
+      assert.ok(clears(clean.placed,placed));
+      assert.ok(clears(clean.placed,tag));
+    }
+  }
+});
+
+test('status and reaction tips stay on their own visible head through crossings and camera edges',()=>{
+  const status={x:90,y:12,width:40,height:40};
+  const counted={x:205,y:31,width:62,height:45},tip={x:225,y:76};
+  for(const cx of [-32,0,102.5,103,102.5,320,378,426]){
+    const body={x:cx-16,y:104,width:32,height:24};
+    const first=anchorPartnerSignal(body,status,body.y-4);
+    assert.equal(first.x+20,cx);
+    assert.equal(first.y+40,body.y-4);
+    for(const end of [body.y-4,first.y-2]){
+      const reaction=anchorPartnerSignal(body,counted,end,tip);
+      assert.equal(reaction.x+20,cx);
+      assert.equal(reaction.y+45,end);
+    }
+    assert.deepEqual(anchorPartnerSignal(body,first,body.y-4),first);
+  }
+});
+
+test('ranch meal and care notices reserve the title button and late hint at enlarged text size',()=>{
+  const area={left:2,right:318,top:62,bottom:383};
+  const title={x:7,y:75,width:112,height:49};
+  const hint={x:0,y:262,width:260,height:60};
+  const reserved=[title,hint];
+  for(const parts of [[{width:97,height:32},{width:54,height:31}],[{width:35,height:29}]]){
+    const {placed}=placeCareNotice({x:49,y:297},parts,area,[],Infinity,reserved);
+    for(const b of reserved){
+      assert.ok(placed.x+placed.width<=b.x||b.x+b.width<=placed.x||
+        placed.y+placed.height<=b.y||b.y+b.height<=placed.y);
+    }
+    reserved.push(placed);
+  }
 });

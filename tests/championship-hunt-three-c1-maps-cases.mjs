@@ -3,6 +3,8 @@
 // on 180x180 fields (2880 world) with the untrimmed candidate geometry (c2). On 2026-11-26
 // hm10/hm13 (c3) dress their extension areas with their own props, which block their tiles.
 import test from 'node:test';
+import * as THREE from 'three';
+import { frostIceEdges } from '../src/championship/presentation/vs2/huntThree/authoredMapAssets.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -142,4 +144,35 @@ test('props added to the hm10/hm13 extension areas block their tiles, day and ni
       assert.equal(regions(env), regions(open), `${id} regions`);
     }
   }
+});
+
+test('HM13 frost joins ice chunks without recolouring snow, water or raised cracks', () => {
+  const projection = {worldWidthPx: 2880, worldHeightPx: 2880, unitsPerWorldPixel: 1/45, elevationDegrees: 55};
+  const scene = new THREE.Group();
+  const ice = new THREE.MeshStandardMaterial({name: 'HM13 frozen dry ice'});
+  const snow = new THREE.MeshStandardMaterial({name: 'HM13 snow ground'});
+  const water = new THREE.MeshStandardMaterial({name: 'HM13 blue open water'});
+  const cell = 16 / 45;
+  function tile(x, material, y = 0) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setIndex([0,1,2]);
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(
+      [x*cell,y,0, (x+1)*cell,y,0, x*cell,y,cell], 3));
+    scene.add(new THREE.Mesh(geometry, material));
+  }
+  tile(-1, snow); tile(0, ice); tile(1, ice); tile(2, water); tile(3, ice, 0.01);
+  const mask = frostIceEdges(THREE, scene, projection);
+  assert.equal(mask.image.data.length, 180*180);
+  assert.equal(mask.image.data.filter(x=>x).length, 2);
+  assert.equal(mask.image.data[90*180+90], 255);
+  assert.equal(mask.image.data[90*180+91], 255);
+  assert.equal(mask.magFilter, THREE.LinearFilter);
+  assert.match(ice.customProgramCacheKey(), /hm13-ice-rim-v1$/);
+  for(const material of [water, snow]) assert.doesNotMatch(material.customProgramCacheKey(), /hm13-ice-rim-v1/);
+  const shader={vertexShader:'#include <begin_vertex>',fragmentShader:'#include <color_fragment>',uniforms:{}};
+  ice.onBeforeCompile(shader);
+  assert.equal(shader.uniforms.iceCoverage.value, mask);
+  assert.match(shader.fragmentShader, /texture2D\(iceCoverage/);
+  assert.equal(frostIceEdges(THREE, new THREE.Group(), projection), null);
+  mask.dispose();
 });

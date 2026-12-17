@@ -1191,3 +1191,37 @@ test("a burn topped up while it burns is not announced again (Owner 2026-12-12)"
   const scene = fs.readFileSync("src/championship/presentation/dataArena/dataArenaPixiScene.js", "utf8");
   assert.match(scene, /!\(event\.status === "BURN" && event\.refresh\)/, "the scene skips the label for a top-up");
 });
+
+test("an explicit first-frame release plays its own pose from key zero in every direction", async () => {
+  const { createReviewedArenaPlayback } = await import("../src/championship/presentation/reviewedCharacterAnimation.js");
+  const selected = JSON.parse(fs.readFileSync(new URL("../src/data/championship/reviewed-animation-selection.v1.json", import.meta.url), "utf8"));
+  const directions = ["R", "DR", "D", "DL", "L", "UL", "U", "UR"];
+  const cases = {
+    melee: ["MA17", "AW19"],
+    ranged: ["MA31", "MA66", "MA68", "AW26", "AW36", "AW37", "AW44", "AW46"],
+    special: ["MA35", "MA49", "MA66", "MA68", "AW28", "AW37", "AW44", "UL14"]
+  };
+  for (const [pose, codes] of Object.entries(cases)) for (const code of codes) {
+    const { path } = selected.characters.find(e => e.displayCode === code);
+    const doc = JSON.parse(fs.readFileSync(new URL("../" + path, import.meta.url), "utf8"));
+    for (const [i, direction] of directions.entries()) {
+      const clip = doc.clips.find(c => c.mode === "arena" && c.direction === direction && c.action === pose);
+      assert.equal(clip.release.alignSourceEvent, true, clip.id);
+      assert.equal(clip.release.frameIndex, 0, clip.id);
+      const p = createReviewedArenaPlayback(doc);
+      const cast = { actionId: 1, angle: i * Math.PI / 4, moveType: pose === "melee" ? "MELEE" : "BOLT", pose };
+      const state = { hp: 100, sourceCastId: 1, completeMove: true };
+      p.observe({ ...cast, type: "CAST", t: 0 });
+      assert.equal(p.sample({ ...state, time: 0.2 }).phase, "WINDUP", clip.id);
+      p.observe({ ...cast, type: "CAST_RELEASE", t: 0.25 });
+      const first = p.sample({ ...state, time: 0.25 });
+      assert.deepEqual([first.phase, first.clipId, first.frameIndex, first.assetId],
+        ["RELEASE", clip.id, 0, clip.frames[0].assetId], clip.id);
+      const next = 0.25 + clip.frames[0].durationMs / 1000;
+      assert.equal(p.sample({ ...state, time: next - 0.00001 }).frameIndex, 0, clip.id);
+      assert.equal(p.sample({ ...state, time: next }).frameIndex, 1, clip.id);
+      p.restrike(next + 0.01);
+      assert.equal(p.sample({ ...state, time: next + 0.01 }).frameIndex, 0, clip.id);
+    }
+  }
+});

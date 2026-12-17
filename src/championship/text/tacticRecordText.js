@@ -4,8 +4,9 @@
 import { deepFreeze } from '../contracts/championshipContracts.js';
 import { getLocale } from './locale.js';
 import { battleStyleText } from './battleStyleText.js';
+import {withHans} from './zhHans.js';
 
-export const TACTIC_RECORD_COPY = deepFreeze({
+export const TACTIC_RECORD_COPY = withHans(deepFreeze({
   'zh-Hant': {
     tpLeft: 'TP 剩 {n}/{max}',
     'practice.rule': 'HP 每場回滿・TP 延續',
@@ -30,31 +31,31 @@ export const TACTIC_RECORD_COPY = deepFreeze({
     'practice.rule': 'HP refills each bout · TP carries over',
     'practice.tp': 'TP {n}/{max}',
     kicker: 'Battle log', title: 'How it fought',
-    'plan.0': 'Special first', 'plan.1': 'Normal attack', 'plan.2': 'Support',
-    head: '{name} · {plan}', stats: 'Hits {total}  Skills {skill}  Move {pct}%', support: '  Support {n}',
+    'plan.0': 'Special first', 'plan.1': 'Normal attack', 'plan.2': 'Support first',
+    head: '{name} · {plan}', stats: 'Attacks {total}  Skills {skill}  Moving {pct}%', support: '  Support {n}',
     moves: '{moves}', move: '{name} ×{n}', firstSkill: 'First skill: {t}s', spEmpty: 'Out of TP: {t}s', down: 'Down: {t}s',
-    previous: 'Last ({plan}): {total} hits · {skill} skills',
+    previous: 'Last ({plan}): {total} attacks · {skill} skills',
     'practice.title': 'Sparring trio', 'practice.tab': 'Sparring', 'practice.hint': 'One partner fights three bouts.',
     'practice.partner': 'Partner', 'practice.pick': 'Pick a partner first', 'practice.plan': 'Plan', 'practice.keep': 'Same as last',
     'practice.round': 'Bout {n} · {foe}', 'practice.start': 'Start bout {n}', 'practice.done': 'All 3 done', 'practice.cleared': 'Cleared!', 'practice.clearTag': 'Clear +{clear}',
     'practice.foe.1': 'Brawler', 'practice.foe.2': 'Skill user', 'practice.foe.SECOND_RIVAL': 'Rival 2', 'practice.foe.3': 'Trio',
     'practice.won': 'Win', 'practice.lost': 'Loss', 'practice.reward': '+{crystals} per bout · +{clear} for winning bout 3',
     'practice.again': 'Again', 'practice.log': 'Download playtest log', 'practice.next': 'Next ({n}/3)',
-    'practice.boutLine': '{plan} | Hits {total} · Skills {skill} · {seconds}s',
-    'practice.memory': '📝 {line}', 'practice.memory.skillWin': 'First {plan}: {skill} skills, beat the {foe}',
+    'practice.boutLine': '{plan} | Attacks {total} · Skills {skill} · {seconds}s',
+    'practice.memory': '📝 {line}', 'practice.memory.skillWin': 'First time with {plan}: beat {foe} using {skill} skills',
     'practice.memory.fastWin': '{plan}: beat the {foe} in {seconds}s', 'practice.memory.comeback': '{plan}: won on {pct}% HP vs the {foe}'
   },
   ja: {
     tpLeft: '残りTP {n}/{max}',
     'practice.rule': 'HPは毎戦全快・TPは持ち越し',
     'practice.tp': 'TP {n}/{max}',
-    kicker: 'さくせん記録', title: 'この試合の戦い方',
-    'plan.0': 'ひっさつ優先', 'plan.1': 'ノーマルアタック', 'plan.2': 'サポート',
+    kicker: '作戦記録', title: 'この試合の戦い方',
+    'plan.0': '必殺優先', 'plan.1': '通常攻撃', 'plan.2': '支援優先',
     head: '{name}・{plan}', stats: '行動 {total}　技 {skill}　移動 {pct}%', support: '　サポート {n}',
     moves: '{moves}', move: '{name} ×{n}', firstSkill: '初回技：{t} 秒', spEmpty: 'TP切れ：{t} 秒', down: 'ダウン：{t} 秒',
     previous: '前回「{plan}」：行動 {total}　技 {skill}',
     'practice.title': 'スパーリング三連戦', 'practice.tab': 'スパー', 'practice.hint': '同じパートナーで3連戦。',
-    'practice.partner': 'パートナー', 'practice.pick': '先にパートナーを選ぶ', 'practice.plan': 'さくせん', 'practice.keep': '前と同じ',
+    'practice.partner': 'パートナー', 'practice.pick': '先にパートナーを選ぶ', 'practice.plan': '作戦', 'practice.keep': '前と同じ',
     'practice.round': '第 {n} 戦・{foe}', 'practice.start': '第 {n} 戦スタート', 'practice.done': '3戦終了', 'practice.cleared': 'クリア！', 'practice.clearTag': 'クリア +{clear}',
     'practice.foe.1': '通常攻撃型', 'practice.foe.2': '技型', 'practice.foe.SECOND_RIVAL': '相手 2', 'practice.foe.3': '3体チーム',
     'practice.won': '勝', 'practice.lost': '負', 'practice.reward': '1戦ごと +{crystals}・第3戦勝利で +{clear}',
@@ -71,11 +72,11 @@ export const TACTIC_RECORD_COPY = deepFreeze({
     'plan.0': 'เน้นท่าไม้ตาย', 'plan.1': 'โจมตีปกติ', 'plan.2': 'เน้นสนับสนุน',
     head: '{name} · {plan}', stats: 'โจมตี {total}  ท่า {skill}  เดิน {pct}%', support: '  สนับสนุน {n}',
     moves: '{moves}', move: '{name} ×{n}', firstSkill: 'ออกท่าแรก: {t} วิ', spEmpty: 'TP หมด: {t} วิ', down: 'ล้ม: {t} วิ',
-    previous: 'รอบก่อน「{plan}」: โจมตี {total} ท่า {skill}',
+    previous: 'รอบก่อน "{plan}": โจมตี {total} ท่า {skill}',
     'practice.title': 'ซ้อมสามแมตช์', 'practice.tab': 'ซ้อม', 'practice.hint': 'คู่หูตัวเดียวสู้ 3 แมตช์',
     'practice.partner': 'คู่หู', 'practice.pick': 'เลือกคู่หูก่อน', 'practice.plan': 'แผน', 'practice.keep': 'เหมือนเดิม',
     'practice.round': 'แมตช์ {n} · {foe}', 'practice.start': 'เริ่มแมตช์ {n}', 'practice.done': 'ครบ 3 แมตช์', 'practice.cleared': 'ผ่านครบ!', 'practice.clearTag': 'ผ่าน +{clear}',
-    'practice.foe.1': 'สายโจมตีปกติ', 'practice.foe.2': 'สายท่า', 'practice.foe.SECOND_RIVAL': 'คู่แข่ง 2', 'practice.foe.3': 'ทีมสามตัว',
+    'practice.foe.1': 'สายโจมตีปกติ', 'practice.foe.2': 'สายสกิล', 'practice.foe.SECOND_RIVAL': 'คู่แข่ง 2', 'practice.foe.3': 'ทีมสามตัว',
     'practice.won': 'ชนะ', 'practice.lost': 'แพ้', 'practice.reward': '+{crystals} ต่อแมตช์ · ชนะแมตช์ 3 รับ +{clear}',
     'practice.again': 'อีกรอบ', 'practice.log': 'ดาวน์โหลดบันทึกทดสอบ', 'practice.next': 'ถัดไป ({n}/3)',
     'practice.boutLine': '{plan} | โจมตี {total} · ท่า {skill} · {seconds}วิ',
@@ -86,22 +87,22 @@ export const TACTIC_RECORD_COPY = deepFreeze({
     tpLeft: 'TP còn {n}/{max}',
     'practice.rule': 'HP hồi đầy mỗi trận · TP giữ nguyên',
     'practice.tp': 'TP {n}/{max}',
-    kicker: 'Nhật ký trận', title: 'Cách nó đánh',
+    kicker: 'Nhật ký trận', title: 'Lối đánh trận này',
     'plan.0': 'Ưu tiên tuyệt chiêu', 'plan.1': 'Tấn công thường', 'plan.2': 'Ưu tiên hỗ trợ',
     head: '{name} · {plan}', stats: 'Ra đòn {total}  Chiêu {skill}  Di chuyển {pct}%', support: '  Hỗ trợ {n}',
     moves: '{moves}', move: '{name} ×{n}', firstSkill: 'Tung chiêu đầu: {t}s', spEmpty: 'Hết TP: {t}s', down: 'Gục: {t}s',
     previous: 'Lần trước ({plan}): {total} đòn · {skill} chiêu',
-    'practice.title': 'Ba trận tập', 'practice.tab': 'Đấu tập', 'practice.hint': 'Một cộng sự đấu ba trận liên tiếp.',
-    'practice.partner': 'Cộng sự', 'practice.pick': 'Chọn cộng sự trước', 'practice.plan': 'Chiến thuật', 'practice.keep': 'Như trận trước',
+    'practice.title': 'Ba trận tập', 'practice.tab': 'Đấu tập', 'practice.hint': 'Một bạn đồng hành đấu ba trận liên tiếp.',
+    'practice.partner': 'Bạn đồng hành', 'practice.pick': 'Chọn bạn đồng hành trước', 'practice.plan': 'Chiến thuật', 'practice.keep': 'Như trận trước',
     'practice.round': 'Trận {n} · {foe}', 'practice.start': 'Đấu trận {n}', 'practice.done': 'Xong 3 trận', 'practice.cleared': 'Qua ải!', 'practice.clearTag': 'Qua ải +{clear}',
-    'practice.foe.1': 'Đánh thường', 'practice.foe.2': 'Dùng chiêu', 'practice.foe.SECOND_RIVAL': 'Đối thủ 2', 'practice.foe.3': 'Đội ba',
+    'practice.foe.1': 'Đánh thường', 'practice.foe.2': 'Dùng chiêu', 'practice.foe.SECOND_RIVAL': 'Đối thủ 2', 'practice.foe.3': 'Đội 3 con',
     'practice.won': 'Thắng', 'practice.lost': 'Thua', 'practice.reward': '+{crystals} mỗi trận · thắng trận 3 thêm +{clear}',
     'practice.again': 'Lượt nữa', 'practice.log': 'Tải nhật ký thử nghiệm', 'practice.next': 'Tiếp ({n}/3)',
     'practice.boutLine': '{plan} | Ra đòn {total} · Chiêu {skill} · {seconds}s',
     'practice.memory': '📝 {line}', 'practice.memory.skillWin': 'Lần đầu {plan}: {skill} chiêu, hạ {foe}',
     'practice.memory.fastWin': '{plan}: hạ {foe} trong {seconds}s', 'practice.memory.comeback': '{plan}: thắng {foe} với {pct}% HP'
   }
-});
+}));
 
 /** The rival label for a practice bout kind (productTacticPractice). */
 export const tacticPracticeFoeKey = (kind) => ({ NORMAL_RIVAL: 'practice.foe.1', SKILL_RIVAL: 'practice.foe.2', SECOND_RIVAL: 'practice.foe.SECOND_RIVAL', TEAM: 'practice.foe.3' })[kind] ?? 'practice.foe.SECOND_RIVAL';
