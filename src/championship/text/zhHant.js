@@ -376,13 +376,12 @@ export function shopItemDescription(recordIndex, fallback = null) {
 // Original starter constructor's 25 variants (two produce the same name).
 // This is a display alias for the automatically named STARTER only. The native
 // name stays in its record, and collection/player-edited names bypass this map.
+/** Our own pet names for a starter the player did not name; the keys are what a save holds. */
 export const STARTER_NAMES_ZH = deepFreeze({
-  デジデジ: "迪吉迪吉", デジコ: "迪吉子", デジオ: "迪吉歐", デジリン: "迪吉鈴",
-  デジリータ: "迪吉莉塔", デジポン: "迪吉碰", デジタロウ: "迪吉太郎", デジジロウ: "迪吉次郎",
-  デジッチ: "迪吉奇", デジスケ: "迪吉助", デジルス: "迪吉魯斯", デジヨン: "迪吉勇",
-  デジーン: "迪吉恩", デジックス: "迪吉克斯", デジノスケ: "迪吉之助", デジエモン: "迪吉衛門",
-  デジタナ: "迪吉塔娜", デジジ: "迪吉吉", デジータ: "迪吉塔", デジプー: "迪吉噗",
-  デジプス: "迪吉普斯", デジデ: "迪吉迪", デジドン: "迪吉咚", デジヤン: "迪吉楊"
+  デジデジ: "豆豆", デジコ: "糰子", デジオ: "阿福", デジリン: "鈴鐺", デジリータ: "小星", デジポン: "麻糬",
+  デジタロウ: "芋頭", デジジロウ: "栗子", デジッチ: "果凍", デジスケ: "芝麻", デジルス: "棉花", デジヨン: "餅乾",
+  デジーン: "可可", デジックス: "泡泡", デジノスケ: "絨絨", デジエモン: "小雲", デジタナ: "露露", デジジ: "紅豆",
+  デジータ: "柚子", デジプー: "薄荷", デジプス: "楓糖", デジデ: "蜂蜜", デジドン: "海苔", デジヤン: "小芽"
 });
 
 export function starterName(stored) {

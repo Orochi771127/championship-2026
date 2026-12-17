@@ -58390,19 +58390,19 @@
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRounded-Bold.woff2",
-        "sha256": "5f8403ce587f7c8e46443f92f623039c0dc55bd8bdcd56da9347ffce68541823"
+        "sha256": "1b1439dc89b87dab9953c4e3666d6e1a7fb8e3acae3e03add2f96392d9746760"
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRounded-Heavy.woff2",
-        "sha256": "0404199c3a3c09f844527e0e2d05d9aab00bf32c9d933b69f996391578f6a75a"
+        "sha256": "eefa5918eb30445aea3e75448a146bf8d5e0825611099152724d383fc7e291a2"
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Bold.woff2",
-        "sha256": "639543495373bb6bcd31c41dcd01136f883e42205da5b0de29d929209d97eaac"
+        "sha256": "ef1c8fa6da33d7e5342a073213a5d40ee938cb6d89d0a8d364ad716cc98db5cc"
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Heavy.woff2",
-        "sha256": "00ff8c340e24a9ae0e39076f3eb26466dfbadb152ce65af6ef4ee0f461976276"
+        "sha256": "af4198b39e63363baf0954b338f7e000c30c02477a9e587687f2eb239520e0d6"
       },
       {
         "path": "src/championship/app/ui/fonts/OFL.txt",
@@ -60798,7 +60798,7 @@
       },
       {
         "path": "src/championship/text/speciesNames.js",
-        "sha256": "9be7d80356cc69130cb76db8ca135daf2c58deb02cf9d265c5d31304e3b9bf0e"
+        "sha256": "5f6b0e9365aec741f269895bbbec83b9dbbbad9116ef83c02d155f58c98b4b14"
       },
       {
         "path": "src/championship/text/storyVnText.js",
@@ -60878,7 +60878,7 @@
       },
       {
         "path": "src/championship/text/zhHant.js",
-        "sha256": "7978c5060b8ab111bd74472c1ba8ae7a091db3a81bddfa80873ed2a0af9cf603"
+        "sha256": "ea699c67c01d754c4d1d83f30f575809d51d69f3213c876c9ef7750becc39a9a"
       },
       {
         "path": "src/championship/time/championshipWorldClock.js",

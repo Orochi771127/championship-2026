@@ -133,7 +133,7 @@ test("English keeps player names and approved proper nouns, and never shows a ke
   assert.equal(uiText("{name}，查看詳細資料", { name: "小蛋" }), "小蛋, see details", "a player's name is inserted as typed");
   assert.equal(speciesName(34), "Flameplate Dragon");
   assert.equal(speciesName(3), "Egg");
-  assert.equal(starterName("デジデジ"), "Dijidiji");
+  assert.equal(starterName("デジデジ"), "Beanie");
   const before = listMissingTranslations().length;
   assert.equal(uiText(SPECIES_NAMES_ZH[40]), "Furcoat Dragon", "a zh-Hant partner name handed to the text layer is translated");
   assert.equal(listMissingTranslations().length, before);
