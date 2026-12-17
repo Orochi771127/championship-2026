@@ -51,7 +51,7 @@ function exitBand(exit) {
  * The context gives { PIXI, world, ground, front, liftAt, heightAt, camera, battle, freeze, shake }:
  * `ground` draws under the fog with the telegraphs, `front` over the bodies' bars; both are in world px.
  */
-export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, art, zoneName = id => id, fx = null, onCollect = () => {}, signal }) {
+export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, art, zoneName = id => id, fx = null, coinTexture = null, onCollect = () => {}, signal }) {
   const app = stage.app, fieldId = zone.fieldId;
   const request = huntThreeProductionRequest(globalThis.location, fieldId);
   if (!request) throw new Error('WORLD_ZONE_MAP_NOT_ALLOWED_HERE');
@@ -261,10 +261,18 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   const shake = (px, seconds = 0.25) => { if (!(px > 0)) return; shakePower = Math.max(amountNow(), Math.min(px, 14)); shakeTotal = shakeLeft = seconds; };
   const amountNow = () => shakeLeft > 0 ? shakePower * (shakeLeft / shakeTotal) : 0;
   let effects = null;
-  function floatText(x, y, text, color) {
-    if (texts.length >= 24) texts.shift().node.destroy();
-    const node = new PIXI.Text({ text, style: textStyle(13, color) });
-    node.anchor.set(0.5, 1); node.position.set(x, y); floaters.addChild(node);
+  function floatText(x, y, text, color, coin = false) {
+    if (texts.length >= 24) texts.shift().node.destroy({ children: true });
+    const label = new PIXI.Text({ text, style: textStyle(13, color) });
+    let node = label;
+    if (coin && coinTexture) {
+      // Money that floats up wears the game's coin: the picture, then the amount, centred as one.
+      const mark = new PIXI.Sprite(coinTexture), size = 13, gap = 2, left = -(size + gap + label.width) / 2;
+      mark.anchor.set(0, 1); mark.width = mark.height = size; mark.position.set(left, 0);
+      label.anchor.set(0, 1); label.position.set(left + size + gap, 0);
+      node = new PIXI.Container(); node.addChild(mark, label);
+    } else label.anchor.set(0.5, 1);
+    node.position.set(x, y); floaters.addChild(node);
     texts.push({ node, at: battle.state.time, y });
   }
   function drawMarks(time) {
@@ -419,7 +427,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
     terrainAt: (x, y) => terrain.valueAt(x, y), selectedWildId: null };
 
   // Chests, coins and drops move (worldLootFx.js); the fog hides the ones out of sight.
-  const loot = createWorldLootFx({ PIXI, renderer: app.renderer, layer: lootLayer, battle, liftAt, reducedMotion,
+  const loot = createWorldLootFx({ PIXI, renderer: app.renderer, layer: lootLayer, battle, liftAt, reducedMotion, coinTexture,
     visible: (x, y) => fog.visibleAt(x, y), seen: (x, y) => fog.stateAt(x, y) !== FOG_UNSEEN, onCollect });
   if (typeof fx === 'function') effects = fx({ PIXI, world, ground: fxGround, front: fxFront, liftAt, heightAt, camera, battle, freeze, shake,
     seen: (x, y) => fog.stateAt(x, y) !== FOG_UNSEEN });
@@ -437,13 +445,13 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
         else if (event.type === 'NEAR_MISS') floatText(...at(event.x, event.y, 52), T('好險！'), 0x9fffd0);
         else if (event.type === 'HIT') floatText(...at(event.x, event.y, 30), `${event.amount}`, OWN.has(event.kind) ? 0xff8a7a : 0xffffff);
         else if (event.type === 'SKILL') rings.push({ x: event.x, y: event.y - liftAt(event.x, event.y), radius: event.radius, color: 0x7fe9ff, at: state.time, life: 0.45 });
-        else if (event.type === 'LOOT' || event.type === 'CHEST_OPEN') floatText(...at(event.x, event.y, 44), `◆+${event.coins}`, 0xffe066);
+        else if (event.type === 'LOOT' || event.type === 'CHEST_OPEN') floatText(...at(event.x, event.y, 44), `${coinTexture ? '' : '◆'}+${event.coins}`, 0xffe066, true);
         else if (event.type === 'BOSS_ENRAGE') rings.push({ x: event.x, y: event.y - liftAt(event.x, event.y), radius: 120, color: 0xc58bff, at: state.time, life: 0.7 });
       }
       for (let i = rings.length - 1; i >= 0; i--) if (state.time - rings[i].at >= rings[i].life) rings.splice(i, 1);
       for (let i = texts.length - 1; i >= 0; i--) {
         const text = texts[i], age = (state.time - text.at) / 0.8;
-        if (age >= 1) { text.node.destroy(); texts.splice(i, 1); } else { text.node.y = text.y - age * 22; text.node.alpha = 1 - age * age; }
+        if (age >= 1) { text.node.destroy({ children: true }); texts.splice(i, 1); } else { text.node.y = text.y - age * 22; text.node.alpha = 1 - age * age; }
       }
       fogClock -= dt;
       const watchers = [state.tamer, state.partner].filter(unit => unit.hp > 0);
@@ -532,7 +540,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       try { effects?.dispose?.(); } catch (error) { console.warn('WORLD_ZONE_FX_DISPOSE', error); }
       loot.dispose();
       map.dispose();
-      for (const text of texts) text.node.destroy();
+      for (const text of texts) text.node.destroy({ children: true });
       world.destroy({ children: true }); fogTexture.destroy(true);
       for (const view of views.values()) if (view.owned && !view.node.characterSprite.destroyed) view.node.characterSprite.destroy();
       views.clear();

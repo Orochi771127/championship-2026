@@ -33,6 +33,10 @@
 .wm-minimap { display: block; width: clamp(100px, calc(13 * var(--cm-vw, 1vw)), 164px); height: clamp(100px, calc(13 * var(--cm-vw, 1vw)), 164px); image-rendering: pixelated; }
 .wm-zone-name { padding: 3px 10px; border: 2px solid var(--ax-ink); border-radius: 999px; background: var(--ax-paper); color: var(--ax-ink);
   font-size: clamp(12px, calc(1.4 * var(--cm-vw, 1vw)), 14px); box-shadow: 0 3px 0 var(--ax-ink); white-space: nowrap; }
+/* The world map's money is Bits: wherever an amount stands, the game's own coin picture stands before it
+   (worldCoinMark.js). Doubled class: the keys, wares and cards here size every picture they hold. */
+img.wm-bit.wm-bit { display: inline-block; width: 1.2em; height: 1.2em; margin: 0 0.15em 0 0; vertical-align: -0.24em; object-fit: contain; pointer-events: none; }
+.cm-hunt-gate__count img.wm-bit.wm-bit { width: 0.8em; height: 0.8em; margin-right: 0.08em; vertical-align: -0.06em; }
 .wm-coins--pop { animation: wm-coin-pop 260ms var(--ax-spring); }
 @keyframes wm-coin-pop { 0% { transform: scale(1); } 35% { transform: scale(1.28) rotate(-4deg); } 100% { transform: scale(1); } }
 .wm-coins { padding: 3px 10px; border: 2px solid var(--ax-ink); border-radius: 999px; background: var(--ax-ink); color: var(--ax-yellow);
@@ -61,7 +65,7 @@
 /* ✕ mid-trip: the trip waits on a card that says what is carried; the red key says what leaving costs. */
 .wm-leave:not([hidden]) { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; padding: 16px; pointer-events: auto;
   background: rgba(20, 20, 31, .62) var(--ax-dots-light); }
-.wm-leave__card { display: grid; gap: 14px; justify-items: center; padding: 16px 18px; border: var(--ax-border); border-radius: var(--r-card);
+.wm-leave__card:where(:not([hidden])) { display: grid; gap: 14px; justify-items: center; padding: 16px 18px; border: var(--ax-border); border-radius: var(--r-card);
   background: var(--ax-paper); color: var(--ax-ink); box-shadow: var(--ax-hl), 0 6px 0 var(--ax-ink); animation: ax-pop 380ms var(--ax-spring) both; }
 .wm-leave__card b { font-size: calc(18px * var(--text-scale-hud, 1)); }
 .wm-leave__keys { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }

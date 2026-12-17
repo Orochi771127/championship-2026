@@ -157120,7 +157120,7 @@
     },
     {
       "path": "src/championship/app/ui/huntGateCurtain.js",
-      "sha256": "975fdab9ed4b181d1e7c1f3cfb8b93734b80ca4d789630f59cf6a490171828f0"
+      "sha256": "218fe11f0676c2ac84b002808a78b4a439982dd23fb6f7340b8d90b8df5e6894"
     },
     {
       "path": "src/championship/app/ui/journey.css",
@@ -161615,7 +161615,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMapSession.js",
-      "sha256": "f70fbd267dd825e767b2853792d24de4d262413d657c83d38d4ffd797affdf94"
+      "sha256": "167b4c11ef89a837851808a8062f839190b9258b51f7f8d22ad7ca9fffa28e97"
     },
     {
       "path": "src/championship/worldMap/worldLayoutPlanner.js",
@@ -161635,7 +161635,7 @@
     },
     {
       "path": "src/championship/worldMap/worldZoneScene.js",
-      "sha256": "d7f05536729bdf4ff7f7d3a5807c433862ab0be12897e0e0ef0b8f07be140c99"
+      "sha256": "3b23b4ee3ff6cb9defdfb6e7fd7b9472e1f64848037f5769edd101b89a5d2715"
     },
     {
       "path": "src/championship/worldMap/worldBulletLayer.mjs",
@@ -161643,7 +161643,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMap.css",
-      "sha256": "5b987fe83090b81afd84d3e6bafb94e4219dc95897e9348fc636189524bd07a9"
+      "sha256": "266ed6610674d85a6777ae626db09c7ca7fc6e7517407dca7e4c3c703edf9aa8"
     },
     {
       "path": "src/championship/worldMap/worldBattle.js",
@@ -161695,7 +161695,7 @@
     },
     {
       "path": "src/championship/worldMap/worldLootFx.js",
-      "sha256": "cfae300bfb278df57da3bb876929b383b40dd3615c3b42d27a16f2e1168c28b1"
+      "sha256": "973035f689a5ce5a6c2f8a0daf516e83484ae22c59ed87d71fd5e0f0869f80a9"
     },
     {
       "path": "src/championship/worldMap/worldHud.js",
@@ -163307,7 +163307,7 @@
     },
     {
       "path": "src/championship/worldMap/worldGateFx.js",
-      "sha256": "e49387f19e4022356ecb52a11a4cd085dd26273d14fb0703c27a0a6b9fc3aca5"
+      "sha256": "f7735c6ef0da76ebc53f58493683093eab696b0092f5ebf1104058a305ac060a"
     },
     {
       "path": "src/championship/worldMap/worldGlobe.js",
@@ -163323,7 +163323,11 @@
     },
     {
       "path": "src/championship/worldMap/worldEventHud.js",
-      "sha256": "7a73a861190203a349bc9fc82d1066d4a5612bef28375034674bce7f46c2000b"
+      "sha256": "90ecb820ebd252344b5e1575a7472713c45ae5c222d324cf62f25a09dce7ff0e"
+    },
+    {
+      "path": "src/championship/worldMap/worldCoinMark.js",
+      "sha256": "b75dffb9f928ba0036153f3229ab0db766edb542e89498449b3add3a6244a02a"
     },
     {
       "path": "assets/production/items/hunt-cartridges-r1/cartridge-53.png",

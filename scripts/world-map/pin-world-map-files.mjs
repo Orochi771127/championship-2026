@@ -35,6 +35,7 @@ export const WORLD_MAP_FILES = Object.freeze([
   { path: 'src/championship/worldMap/worldGateFx.js', entry: true },
   { path: 'src/championship/worldMap/worldGlobe.js', entry: true },
   { path: 'src/championship/worldMap/worldEventHud.js', entry: true },
+  { path: 'src/championship/worldMap/worldCoinMark.js', entry: true },   // the game's coin picture (2026-12-18)
   { path: 'src/championship/worldMap/worldTamerArt.js', entry: true },
   { path: 'src/championship/worldMap/worldTamerPick.js', entry: true },
   // The tamer's 16 CC0 walkers (2026-12-06) and the same 16 standing, for the picker (2026-12-07).

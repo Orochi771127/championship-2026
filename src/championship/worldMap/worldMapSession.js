@@ -26,6 +26,7 @@ import { setActionPortrait, clearActionPortrait } from '../presentation/juicy/ac
 import { mountWorldHud } from './worldHud.js';
 import { mountWorldBoonPick } from './worldBoonPick.js';
 import { mountWorldEventHud } from './worldEventHud.js';
+import { loadWorldCoinTexture, setCoinText, worldCoinMarkup } from './worldCoinMark.js';
 import { createFodderSkins, fodderFacing, fodderRow, loadFodderSheet, fodderAttackPose } from './worldFodderArt.js';
 
 // Who may come along: a species that fights in the 3v3 (stage 3 and up; never an egg or a baby).
@@ -109,8 +110,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       <div class="wm-corner">
         <button type="button" class="wm-minimap-key" data-action="overview" aria-label="${T('大地圖總覽')}"><canvas class="wm-minimap" width="180" height="180"></canvas></button>
         <span class="wm-zone-name" data-zone></span>
-        <span class="wm-coins">◆ <span data-coins>0</span></span>
-        <span class="wm-banked" hidden>${T('已存入')} ◆ <span data-banked>0</span></span>
+        <span class="wm-coins">${worldCoinMarkup()}<span data-coins>0</span></span>
+        <span class="wm-banked" hidden>${T('已存入')} ${worldCoinMarkup()}<span data-banked>0</span></span>
       </div>
       <div class="wm-actions">
         <button type="button" class="cm-arcade-key wm-btn wm-btn--burst" data-action="burst" hidden><span>${T('爆裂')}</span></button>
@@ -178,6 +179,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   }
   const fogs = new Map(), terrains = new Map(), bundles = new Map();
   let tamer = null, expansions = null, busy = false, tamerFacing = 'D';
+  const coinArt = loadWorldCoinTexture(PIXI);   // the game's coin picture, for the field (null when it cannot load)
   // Waits run on the application's one ticker: `frames` frames, or until `ms` have passed.
   const ticks = (frames, ms = 0) => new Promise(resolve => {
     if (!stage) { resolve(); return; }
@@ -197,6 +199,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     globe?.dispose(); globe = null;
     for (const speciesId of [...bundles.keys()]) releaseBundle(speciesId);
     for (const texture of tamer?.owned ?? []) texture.destroy(true);
+    (await coinArt)?.destroy(true);
     for (const sheet of fodderSheets.values()) for (const texture of sheet.owned) texture.destroy(true);
     fodderSheets.clear();
     for (const [slot] of portraitSlots) clearActionPortrait(slot);
@@ -382,7 +385,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     await moveArt;
     signal.throwIfAborted();
     releaseUnusedBundles();
-    scene = await mountZoneScene({ PIXI, stage, zone, terrain, battle, fog: fogOf(zone), art, zoneName, fx: battleFx, onCollect: collected, signal: zoneLife.life.signal });
+    scene = await mountZoneScene({ PIXI, stage, zone, terrain, battle, fog: fogOf(zone), art, zoneName, fx: battleFx, coinTexture: await coinArt, onCollect: collected, signal: zoneLife.life.signal });
     pick('[data-zone]').textContent = zoneName(zone.mapId);
   }
   async function curtainOver(text, work) {
@@ -534,8 +537,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
 
   function askLeave() {
     const carried = Math.max(0, Math.floor(battle.state.coins ?? 0)), panel = pick('.wm-leave');
-    pick('[data-leave-carry]').textContent = T('帶在身上 ◆{n}', { n: carried });
-    pick('[data-action="leave-now"]').textContent = carried > 0 ? `${T('離開')}・${T('失去 ◆{n}', { n: carried })}` : T('離開');
+    setCoinText(pick('[data-leave-carry]'), T('帶在身上 ◆{n}', { n: carried }));
+    setCoinText(pick('[data-action="leave-now"]'), carried > 0 ? `${T('離開')}・${T('失去 ◆{n}', { n: carried })}` : T('離開'));
     panel.hidden = false;
     cueKey(panel, 'denied');
     pick('[data-action="stay"]').focus({ preventScroll: true });
@@ -701,7 +704,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     }
     const out = state.extraction, panel = pick('.wm-extract');
     panel.hidden = !out?.open;
-    if (out?.open) pick('[data-extract-text]').textContent = T('帶在身上 ◆{n}', { n: state.coins });
+    if (out?.open) setCoinText(pick('[data-extract-text]'), T('帶在身上 ◆{n}', { n: state.coins }));
     pick('[data-banked]').textContent = state.banked?.coins ?? 0;
     pick('.wm-banked').hidden = !(state.banked?.coins > 0);
     scene.drawMinimap(pick('.wm-minimap').getContext('2d'));

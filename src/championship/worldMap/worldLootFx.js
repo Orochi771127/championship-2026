@@ -21,15 +21,17 @@ const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const easeOutBack = t => { const c = 1.9; return 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2; };
 const easeOut = t => 1 - (1 - t) ** 3;
 
-function makeTextures(PIXI, renderer, ink) {
+function makeTextures(PIXI, renderer, ink, coinTexture = null) {
   const bake = (draw, w, h) => {
     const g = new PIXI.Graphics(); draw(g);
     const texture = renderer.generateTexture({ target: g, frame: new PIXI.Rectangle(0, 0, w, h), resolution: 2 });
     g.destroy(); texture.source.scaleMode = 'nearest';
     return texture;
   };
-  // A coin: gold disc, ink rim, a bright notch. It spins by squeezing its width.
-  const coin = bake(g => g.circle(7, 7, 6).fill(0xffd23f).stroke({ color: ink, width: 2 }).rect(5, 4, 2, 6).fill(0xfff6c2), 14, 14);
+  // A coin: the game's own coin picture (Bits), which the session lends at the size of the plain disc it
+  // replaces (worldCoinMark.js); that disc (gold, ink rim, a bright notch) is still drawn when the picture did
+  // not load. It spins by squeezing its width. A lent picture is not this zone's to destroy.
+  const coin = coinTexture ?? bake(g => g.circle(7, 7, 6).fill(0xffd23f).stroke({ color: ink, width: 2 }).rect(5, 4, 2, 6).fill(0xfff6c2), 14, 14);
   // A chest body and its lid, drawn to sit on a hinge at the lid's back edge.
   const body = bake(g => {
     g.roundRect(1, 1, 24, 15, 3).fill(0xb86a2c).stroke({ color: ink, width: 2 });
@@ -46,16 +48,16 @@ function makeTextures(PIXI, renderer, ink) {
   fade.addColorStop(0, 'rgba(255,255,255,0)'); fade.addColorStop(0.5, 'rgba(255,255,255,.55)'); fade.addColorStop(1, 'rgba(255,255,255,.9)');
   ctx.fillStyle = fade; ctx.fillRect(4, 0, 8, 64);
   const beam = PIXI.Texture.from(canvas);
-  return { coin, body, lid, gem, star, beam, list: [coin, body, lid, gem, star, beam] };
+  return { coin, body, lid, gem, star, beam, list: [coin, body, lid, gem, star, beam].filter(texture => texture !== coinTexture) };
 }
 
 /**
  * layer: a world-px container in the zone scene. liftAt(x, y): screen lift of raised ground.
  * visible(x, y): fog says in sight. onCollect({coins, item}): a coin or item reached the tamer.
  */
-export function createWorldLootFx({ PIXI, renderer, layer, battle, liftAt, visible, seen, onCollect = () => {}, reducedMotion = false }) {
+export function createWorldLootFx({ PIXI, renderer, layer, battle, liftAt, visible, seen, onCollect = () => {}, reducedMotion = false, coinTexture = null }) {
   const ink = 0x14141f;
-  const tex = makeTextures(PIXI, renderer, ink);
+  const tex = makeTextures(PIXI, renderer, ink, coinTexture);
   const root = new PIXI.Container(); layer.addChild(root);
   const pool = [], coins = [], sparks = [], chests = new Map(), drops = new Map();
   let time = 0, disposed = false;

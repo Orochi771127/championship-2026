@@ -41,6 +41,51 @@ test('the world map asks before a trip is walked away from, and waits while it a
   assert.match(source('src/championship/worldMap/worldMap.css'), /\.wm-leave:not\(\[hidden\]\) \{[^}]*pointer-events: auto/);
 });
 
+// Owner, 12-18: the world map's money did not look like the game's money. It is the same money (a trip pays out
+// in Bits), so every place that showed the "◆" mark now shows the game's own coin picture.
+test("the world map shows the game's own coin wherever its money is named", async () => {
+  const {worldCoinParts, worldCoinMarkup, setCoinText, WORLD_COIN_SRC, WORLD_COIN_SRC_2X} = await import('../src/championship/worldMap/worldCoinMark.js');
+  // The picture is the wallet's own, and both sizes are on the public file list.
+  const allow = JSON.parse(source('docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json')).files.map(file => file.path);
+  for (const [src, name] of [[WORLD_COIN_SRC, 'bits-24.png'], [WORLD_COIN_SRC_2X, 'bits-48.png']]) {
+    assert.ok(src.endsWith(`/assets/production/public-media-clean-20261017/currency-hud-r1/${name}`), src);
+    assert.ok(allow.includes(`assets/production/public-media-clean-20261017/currency-hud-r1/${name}`), name);
+  }
+  assert.ok(allow.includes('src/championship/worldMap/worldCoinMark.js'));
+  assert.match(worldCoinMarkup(), /^<img class="wm-bit" alt="" src="[^"]+bits-24\.png" srcset="[^"]+bits-48\.png 2x">$/);
+  // Copy keeps "◆" as the place the coin stands, in any language and anywhere in the line.
+  assert.deepEqual(worldCoinParts('◆240'), [null, '240']);
+  assert.deepEqual(worldCoinParts('帶在身上 ◆51'), ['帶在身上 ', null, '51']);
+  assert.deepEqual(worldCoinParts('Lost ◆51 · banked ◆9'), ['Lost ', null, '51 · banked ', null, '9']);
+  assert.deepEqual(worldCoinParts('已售'), ['已售']);
+  assert.deepEqual(worldCoinParts(null), []);
+  // Drawn: words stay text (never markup), the mark becomes the picture.
+  const made = [];
+  const doc = { createTextNode: words => ({ words }), createElement: tag => { const node = { tag }; made.push(node); return node; } };
+  const node = { ownerDocument: doc, replaceChildren(...kids) { this.kids = kids; } };
+  setCoinText(node, '失去 ◆<b>51</b>');
+  assert.deepEqual(node.kids.map(kid => kid.words ?? kid.tag), ['失去 ', 'img', '<b>51</b>']);
+  assert.equal(made[0].className, 'wm-bit'); assert.equal(made[0].alt, ''); assert.equal(made[0].src, WORLD_COIN_SRC);
+  // Every screen of the trip uses it: counter, leave card, extract line, merchant prices, result plate, the field.
+  assert.match(session, /<span class="wm-coins">\$\{worldCoinMarkup\(\)\}<span data-coins>/);
+  const ask = session.slice(session.indexOf('function askLeave()'), session.indexOf('// ---- Overview map'));
+  assert.equal(ask.split('setCoinText(').length - 1, 2);
+  assert.doesNotMatch(session.replace(/T\('[^']*'/g, ''), /[>`'"]◆/, 'a bare ◆ is still drawn by the session');
+  assert.match(source('src/championship/worldMap/worldEventHud.js'), /setCoinText\(node\.querySelector\('\.wm-ware__price'\)/);
+  assert.match(source('src/championship/worldMap/worldGateFx.js'), /gate\.showResult\(\{ \.\.\.worldResultCard\(result, summary\), paint: setCoinText \}\)/);
+  assert.match(source('src/championship/app/ui/huntGateCurtain.js'), /showResult\(\{[^)]*paint = null \} = \{\}\)[^]*if \(paint\) paint\(p, text\);/);
+  assert.match(session, /coinTexture: await coinArt/);
+  assert.match(session, /\(await coinArt\)\?\.destroy\(true\)/);
+  assert.match(scene, /createWorldLootFx\(\{[^}]*coinTexture/);
+  // A coin on the ground is the lent picture; the zone that borrows it never destroys it.
+  const loot = source('src/championship/worldMap/worldLootFx.js');
+  assert.match(loot, /const coin = coinTexture \?\? bake\(/);
+  assert.match(loot, /list: \[coin, body, lid, gem, star, beam\]\.filter\(texture => texture !== coinTexture\)/);
+  const css = source('src/championship/worldMap/worldMap.css');
+  assert.match(css, /img\.wm-bit\.wm-bit \{[^}]*width: 1\.2em;[^}]*pointer-events: none/);
+  assert.match(css, /\.wm-leave__card:where\(:not\(\[hidden\]\)\) \{ display: grid/);
+});
+
 test('a zone crossing that starts on a frame ends that frame before the old scene is used again', () => {
   const tick = session.slice(session.indexOf('function tick(ticker)'), session.indexOf('const session = Object.freeze'));
   const cross = tick.indexOf('void crossTo(step)'), minimap = tick.indexOf('scene.drawMinimap(');
