@@ -63,6 +63,16 @@ test('all five runtime loaders fetch only the selected public descriptor and enf
  assert.equal(calls.length,5);assert.ok(calls.every(url=>url.includes('/public-runtime/')&&!url.includes('/internal-')));
 });
 
+test('a browser that still holds the last version of a description asks the server once more, and only once',async()=>{
+ const row=byRole.get('battle-effects'),asked=[];
+ const held=async(url,options)=>{asked.push(options.cache);return {ok:true,status:200,text:async()=>options.cache==='reload'?row.bytes.toString('utf8'):'{"image":"last version"}'};};
+ assert.deepEqual(await loadPublicRenderDescriptor('battle-effects',{baseUrl,fetchImpl:held}),row.value);
+ assert.deepEqual(asked,[undefined,'reload']);
+ asked.length=0;
+ await assert.rejects(loadPublicRenderDescriptor('battle-effects',{baseUrl,fetchImpl:async(url,options)=>{asked.push(options.cache);return {ok:true,text:async()=>'{}'};}}),/PUBLIC_RENDER_HASH/);
+ assert.deepEqual(asked,[undefined,'reload']);
+});
+
 test('battle effects publish numbers only: 1231 cells keep their size, origin and blank flag, and no picture is named or loaded',async()=>{
  const data=byRole.get('battle-effects').value,calls=[],PIXI=pixi(new Map());PIXI.Texture.EMPTY={empty:true};
  const source=read('assets/production/internal-faithful-baseline/battle-effects-v1/manifest.json');

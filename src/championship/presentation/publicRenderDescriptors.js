@@ -92,11 +92,17 @@ export function validatePublicRenderDescriptor(value,role){
 export async function loadPublicRenderDescriptor(role,{baseUrl,fetchImpl=globalThis.fetch,signal}={}){
  const selected=publicRuntimeAsset(publicRenderId(role));
  if(!selected)throw Error('PUBLIC_RENDER_SELECTION_MISSING:'+role);
- const response=await fetchImpl(new URL(selected.src,baseUrl),{signal});
- if(!response.ok)throw Error('PUBLIC_RENDER_HTTP_'+response.status+':'+role);
- const text=await response.text();
- const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
- const actual=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
- if(actual!==selected.sha256)throw Error('PUBLIC_RENDER_HASH:'+role);
- return validatePublicRenderDescriptor(JSON.parse(text),role);
+ const read=async options=>{
+  const response=await fetchImpl(new URL(selected.src,baseUrl),{signal,...options});
+  if(!response.ok)throw Error('PUBLIC_RENDER_HTTP_'+response.status+':'+role);
+  const text=await response.text();
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+  return {text,hash:Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('')};
+ };
+ let file=await read();
+ // Right after an update the browser may still hold the last version of this file (Pages keeps it ten minutes):
+ // ask the server once more, past the browser's copy, before calling it wrong.
+ if(file.hash!==selected.sha256)file=await read({cache:'reload'});
+ if(file.hash!==selected.sha256)throw Error('PUBLIC_RENDER_HASH:'+role);
+ return validatePublicRenderDescriptor(JSON.parse(file.text),role);
 }
