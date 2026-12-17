@@ -58,6 +58,14 @@
 .wm-extract__keys { display: flex; gap: 12px; }
 .wm-root .wm-btn--bank.cm-arcade-key { --key-face: var(--ax-green); --key-shade: var(--ax-green-sh); padding: 0 22px; }
 .wm-end--home b { background: var(--ax-green); }
+/* ✕ mid-trip: the trip waits on a card that says what is carried; the red key says what leaving costs. */
+.wm-leave:not([hidden]) { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; padding: 16px; pointer-events: auto;
+  background: rgba(20, 20, 31, .62) var(--ax-dots-light); }
+.wm-leave__card { display: grid; gap: 14px; justify-items: center; padding: 16px 18px; border: var(--ax-border); border-radius: var(--r-card);
+  background: var(--ax-paper); color: var(--ax-ink); box-shadow: var(--ax-hl), 0 6px 0 var(--ax-ink); animation: ax-pop 380ms var(--ax-spring) both; }
+.wm-leave__card b { font-size: calc(18px * var(--text-scale-hud, 1)); }
+.wm-leave__keys { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.wm-root .wm-leave__keys .wm-btn.cm-arcade-key { min-height: 48px; white-space: nowrap; }
 /* Dodge: the big key under the right thumb, a sweep while it cools. Recall: a smaller key, a ring while it runs. */
 .wm-root .wm-btn--dodge.cm-arcade-key, .wm-root .wm-btn--recall.cm-arcade-key { position: relative; padding: 0; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 0; line-height: 1; }
 .wm-root .wm-btn--dodge.cm-arcade-key { --key-face: var(--ax-cyan); --key-shade: var(--ax-cyan-sh); width: clamp(84px, calc(8 * var(--cm-vw, 1vw)), 100px); height: clamp(84px, calc(8 * var(--cm-vw, 1vw)), 100px); font-size: clamp(14px, calc(1.5 * var(--cm-vw, 1vw)), 16px); }
@@ -347,7 +355,7 @@
   .wm-curtain::before, .wm-curtain::after, .wm-danger s { transition: none; }
   .wm-coins--pop { animation: none; }
   .wm-root .wm-btn--burst[data-phase="READY"], .wm-extract { animation: none; }
-  .wm-warn, .wm-overview__map, .wm-end b { animation: none; }
+  .wm-warn, .wm-overview__map, .wm-end b, .wm-leave__card { animation: none; }
   .wm-pick__card, .wm-minimap-key, .wm-tamer, .wm-tamer-chip { transition: none; }
   .wm-level s, .wm-card { transition: none; }
   .wm-level--up b, .wm-feed__line, .wm-root .wm-item--urgent, .wm-root .wm-item--used, .wm-root .wm-item--new, .wm-root .wm-shake, .wm-items.wm-shake, .wm-card[data-state="READY"] { animation: none; }

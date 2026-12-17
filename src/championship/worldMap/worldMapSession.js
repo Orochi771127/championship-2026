@@ -139,6 +139,15 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       <div class="wm-overview__legend"><i class="wm-key wm-key--here"></i>${T('這裡')} <i class="wm-key wm-key--boss"></i>${T('王')} <i class="wm-key wm-key--exit"></i>${T('撤離點')}</div>
       <button type="button" class="cm-arcade-key wm-btn" data-action="close-overview">${T('返回')}</button>
     </div>
+    <div class="wm-leave" hidden role="alertdialog" aria-label="${T('離開')}">
+      <div class="wm-leave__card">
+        <b data-leave-carry></b>
+        <div class="wm-leave__keys">
+          <button type="button" class="cm-arcade-key wm-btn wm-btn--quiet" data-action="stay">${T('取消')}</button>
+          <button type="button" class="cm-arcade-key wm-btn wm-btn--danger" data-action="leave-now"></button>
+        </div>
+      </div>
+    </div>
     <div class="wm-curtain" aria-hidden="true"><b></b></div>
     <div class="wm-end" hidden><b></b><button type="button" class="cm-arcade-key wm-btn wm-btn--danger" data-action="leave">${T('返回')}</button></div>
     <div class="wm-loading" hidden>${T('載入中…')}</div>`;
@@ -498,9 +507,16 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     const action = event.target.closest('[data-action]')?.dataset.action;
     if (!action) return;
     // Walking away mid-trip ends it like the hunt does: behind the gate, on a result (what is carried is lost).
+    // One press on ✕ used to do that at once (2026-12-18 play test: 59, 18 and 18 ◆ gone on a mis-tap), so the
+    // trip stops on a card that names what is carried and the leaving key says what it costs.
     if (action === 'leave') {
-      if (battle?.state.status === 'RUNNING' && !busy && !soak) { settleTrip('ABANDONED'); endTrip('ABANDONED', battle.summary?.() ?? null); }
+      if (battle?.state.status === 'RUNNING' && !busy && !soak) askLeave();
       else if (!ending) void close();
+    }
+    else if (action === 'stay') pick('.wm-leave').hidden = true;
+    else if (action === 'leave-now') {
+      pick('.wm-leave').hidden = true;
+      if (battle?.state.status === 'RUNNING' && !busy && !soak) { settleTrip('ABANDONED'); endTrip('ABANDONED', battle.summary?.() ?? null); }
     }
     else if (action === 'burst') battle?.burst?.();
     else if (action === 'bank') battle?.bank?.();
@@ -515,6 +531,15 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     }
     else if (action === 'close-overview') { pick('.wm-overview').hidden = true; pick('.wm-overview').classList.remove('wm-overview--globe'); globe?.hide(); }
   }, { signal });
+
+  function askLeave() {
+    const carried = Math.max(0, Math.floor(battle.state.coins ?? 0)), panel = pick('.wm-leave');
+    pick('[data-leave-carry]').textContent = T('帶在身上 ◆{n}', { n: carried });
+    pick('[data-action="leave-now"]').textContent = carried > 0 ? `${T('離開')}・${T('失去 ◆{n}', { n: carried })}` : T('離開');
+    panel.hidden = false;
+    cueKey(panel, 'denied');
+    pick('[data-action="stay"]').focus({ preventScroll: true });
+  }
 
   // ---- Overview map (Owner's reference: a grid of areas, each with its name) -------------------
   function drawOverview() {
@@ -618,7 +643,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   function tick(ticker) {
     if (closed || busy || !battle || !scene) return;
     const dt = Math.min(ticker.deltaMS, 100) / 1000, state = battle.state;
-    if (!pick('.wm-overview').hidden) return;  // the overview pauses the trip
+    if (!pick('.wm-overview').hidden || !pick('.wm-leave').hidden) return;  // the overview and the leave question pause the trip
     battle.step(dt, inputVector());
     const events = battle.takeEvents();
     for (const event of events) {
@@ -648,7 +673,12 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     eventHud.frame(state, events);
     if (state.status === 'RUNNING') {
       const step = run.check(state.tamer.x, state.tamer.y);
-      if (step) void crossTo(step).catch(error => { if (!signal.aborted) console.error('WORLD_MAP_CROSS_FAILED', error); });
+      if (step) {
+        void crossTo(step).catch(error => { if (!signal.aborted) console.error('WORLD_MAP_CROSS_FAILED', error); });
+        // The crossing lets go of this zone's scene at once when its transition starts on this frame; the HUD
+        // and the minimap below belong to the next zone's first frame (2026-12-18: `drawMinimap` of null, 2 in 6).
+        return;
+      }
     }
     hudClock -= dt;
     if (hudClock > 0) return;

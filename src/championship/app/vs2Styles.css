@@ -825,6 +825,9 @@
   color: var(--c-text-2);
   font: var(--fw-strong) var(--fs-body-sm)/1 var(--font-ui);
 }
+/* Thai and Vietnamese stack marks above and below a letter: a two-line tab at a leading of 1 let the lines touch
+   (2026-12-18 play test). */
+.cm-vs2-shop__tab:is(:lang(th), :lang(vi)) { line-height: 1.25; }
 .cm-vs2-shop__tab[data-active="true"] { border-color: var(--c-accent); background: var(--c-accent-soft); color: var(--c-accent-strong); }
 .cm-vs2-shop__tabs[hidden], .cm-vs2-shop__list[hidden], .cm-vs2-database__detail[hidden] { display: none; }
 

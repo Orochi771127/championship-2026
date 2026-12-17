@@ -754,6 +754,12 @@ body:not([data-desktop-raising]) .int-rh2-root:has(.int-rh2-companion[data-open=
     right: auto;
     max-width: min(360px, calc(100% - 216px - var(--safe-left) - var(--safe-right)));
   }
+  /* The mail key lives in that corner: with a letter waiting the hint starts to its right, not under it
+     (2026-12-18 play test: the key covered the hint's first words). */
+  :root[data-theme="arcade"] body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .int-rh2-root:has(.int-rh2-mail-icon:not([hidden])) .int-rh2-hint {
+    left: calc(max(12px, var(--safe-left)) + 64px);
+    max-width: min(360px, calc(100% - 280px - var(--safe-left) - var(--safe-right)));
+  }
 }
 
 /* 2. Cyber Gacha: collapsible prize-pool bar + clean one-screen cabinet fit (no peeking card). */

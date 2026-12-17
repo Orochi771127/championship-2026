@@ -1648,7 +1648,7 @@ function resultSummary(summary, winningTeam) {
   return box;
 }
 
-export function createBattleResultView({ root, outcome, receipt = null, matchTitle = null, progression=null, statistics=null, unlocks=[], gachaDrop=null, syncPanel=null, followUp=null, hudArt=null, onExit, exitLabel="返回牧場", feedback = null, highlight = null, tutorial=false, responsiveLayout=false, ceremonies=null, brag=null, summary=null, sponsor=null, tacticRecord=null, diagnosis=null, loopActions=null, pvpMeta=null }) {
+export function createBattleResultView({ root, outcome, receipt = null, matchTitle = null, matchNotes = [], progression=null, statistics=null, unlocks=[], gachaDrop=null, syncPanel=null, followUp=null, hudArt=null, onExit, exitLabel="返回牧場", feedback = null, highlight = null, tutorial=false, responsiveLayout=false, ceremonies=null, brag=null, summary=null, sponsor=null, tacticRecord=null, diagnosis=null, loopActions=null, pvpMeta=null }) {
   if (!outcome || typeof outcome !== "object") throw new TypeError("The Battle result requires an outcome");
   let disposed=false;
 
@@ -1755,6 +1755,7 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
         frag.append(element("p", "cm-vs5-result__detail", "本場沒有獲得獎金。"));
       }
       if (matchTitle) frag.append(element("p", "cm-vs5-result__detail", matchTitle));
+      for (const note of matchNotes ?? []) frag.append(element("p", "cm-vs5-result__detail cm-vs5-result__note", note, false));
       // Cyber Gachapon drop (OWNER_APPROVED_ADAPTATION 2026-10-29): only this match's own win.
       if (gachaDrop?.tickets > 0) {
         const drop = element("p", "cm-vs5-result__detail cm-vs5-result__gacha",

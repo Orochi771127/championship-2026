@@ -1841,7 +1841,14 @@ function clearActivePvpBattle() {
 // summary. Presentation record only; the settlement never reads it.
 let battleSummaryTally = null;
 function startBattleSummaryTally(attemptId) {
-  battleSummaryTally = {attemptId, damage: new Map(), knockouts: new Map(), lastHitter: new Map(), final: null};
+  battleSummaryTally = {attemptId, damage: new Map(), knockouts: new Map(), lastHitter: new Map(), names: new Map(), final: null};
+}
+// A burst form fights under its own name, so the last frame may name a partner nobody chose (2026-12-18 play
+// test: 熔岩龍 won and the result's MVP read 太陽龍). The result names each slot as the match first showed it.
+function noteBattleSummaryNames(attemptId, combatants) {
+  const tally = battleSummaryTally;
+  if (!tally || tally.attemptId !== attemptId) return;
+  for (const c of combatants ?? []) if (c?.present !== false && c?.displayName && !tally.names.has(c.slot)) tally.names.set(c.slot, c.displayName);
 }
 function tallyBattleEvent(event) {
   const tally = battleSummaryTally;
@@ -1858,7 +1865,7 @@ function battleSummaryFor(attemptId) {
   const tally = battleSummaryTally;
   if (!tally || tally.attemptId !== attemptId || !tally.final) return null;
   const {combatants, localTeam} = tally.final;
-  const rows = combatants.filter(c => c?.present !== false && c?.speciesId).map(c => ({slot: c.slot, name: c.displayName ?? '',
+  const rows = combatants.filter(c => c?.present !== false && c?.speciesId).map(c => ({slot: c.slot, name: tally.names.get(c.slot) ?? c.displayName ?? '',
     side: c.team === localTeam ? 'player' : 'opponent', team: c.team === localTeam ? 0 : 1, down: Boolean(c.down),
     damage: tally.damage.get(c.slot) ?? 0, knockouts: tally.knockouts.get(c.slot) ?? 0}));
   return rows.length ? {rows} : null;
@@ -2757,6 +2764,7 @@ async function mountBattleField() {
       // A paint fault must never keep a finished battle from its result: settlement below still runs.
       try { view.render(observed); } catch (error) { console.warn('BATTLE_VIEW_RENDER_FAULT', error); }
       if (showPersonality) root.dataset.battlePersonality = battlePersonalityReadout(runtime);
+      noteBattleSummaryNames(attemptId, observed.combatants);
       if (observed.outcome.ended && battleSummaryTally?.attemptId === attemptId && !battleSummaryTally.final)
         battleSummaryTally.final = {combatants: observed.combatants.map(c => ({slot: c.slot, present: c.present, speciesId: c.speciesId,
           displayName: c.displayName, team: c.team, down: c.down})), localTeam: runtime.localTeamIndex()};
@@ -2988,6 +2996,12 @@ async function mountBattleResult() {
     :tower?journeyText(tower.won?'result.clear':'result.fail',{floor:tower.floor}):chosen?.link?(onlineConfig.configured?onlineText('linkAuto'):uiText('通訊對戰')):chosen?.password?uiText('密碼對戰'):chosen?.practice?uiText('練習對戰'):chosen?.freeBattle?uiText('自由對戰')
     :chosen?.championship?uiText('{event} 第 {round} 戰',{event:uiText(chosen.recordIndex===0?'冠軍大會':'世界大會'),round:chosen.cursor+1})
     :chosen?titleEventText(chosen.recordIndex,"name",chosen.title):null;
+  // A floor's first clear pays crystals, and tickets or diamonds on a chest floor, beside the win's own ticket
+  // drop; the result listed only the drop (2026-12-18 play test, floor 5: 1,000 crystals and a ticket unnamed).
+  const matchNotes = tower?.won && tower.rewards ? [`${journeyText('tower.rewards')}　${[
+    tower.rewards.crystals > 0 ? journeyText('tower.crystals', { value: tower.rewards.crystals.toLocaleString() }) : null,
+    tower.rewards.tickets > 0 ? journeyText('tower.tickets', { value: tower.rewards.tickets }) : null,
+    tower.rewards.diamonds > 0 ? journeyText('tower.diamonds', { value: tower.rewards.diamonds }) : null].filter(Boolean).join('・')}`] : [];
   const tactic=tutorial?null:tacticRecordPanelFor(battleRuntime,{attemptId:battleAttemptId,matchTitle,context:sparSettled?{series:'PRACTICE',bout:sparSettled.bout,tactic:sparSettled.tactic,won:sparSettled.won}:null});
   const diagnosis = tutorial || typeof buildBattleResultDiagnosis !== 'function' ? null : buildBattleResultDiagnosis({
     outcome,
@@ -3067,6 +3081,7 @@ async function mountBattleResult() {
     highlight: (request) => playResultHighlight(request,
       () => Promise.all([stageReady,hudReady]).then(([stage])=>stage), heroAnchor),
     matchTitle,
+    matchNotes,
     hudArt,
     // exitBattle returns to the tournament board while the run is still owed
     // a round; the verdict is already recorded when this result mounts.
