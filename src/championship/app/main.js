@@ -168,7 +168,7 @@ import {
 import { createArenaRecordPort, dropDeviceArenaProgress } from './arenaRecordPort.js';
 // Online (Owner 2026-10-28): guest pass, cloud backup, friends and PvP lobbies;
 // local simulation until a Supabase project is configured.
-import { createChampionshipCloudService } from '../online/championshipCloudService.js';
+import { createChampionshipCloudService, authReturnReason } from '../online/championshipCloudService.js';
 import { createCloudAutoBackup } from '../online/cloudAutoBackup.js';
 import { resolveOnlineServiceConfig, ONLINE_OAUTH_PROVIDERS } from '../online/onlineServiceConfig.js';
 import { createOnlineAccountPanel, createPassportStrip, bindProviderFlow, createTitleSignInKeys } from './onlineAccountPanel.js';
@@ -3309,7 +3309,7 @@ async function mountCurrentScreen() {
         tamerRank: app.getTamerRank?.() ?? null,
         trainerName:app.getOpeningState()?.trainerName??null,
         // Owner 2026-10-29: once the passport is linked the licence no longer reads as a guest pass.
-        tamerCard:(card=>{const account=onlineService().state.account;return account?{...card,code:account.tamerCode??card.code,mode:account.linked?'LINKED':card.mode}:onlineService().state.identity?.isAnonymous===false?{...card,mode:'LINKED'}:card;})(futureSystems().social.getTamerCard({trainerName:app.getOpeningState()?.trainerName??''})),
+        tamerCard:(card=>{const account=onlineService().state.account,own=onlineConfig.configured?null:card.code;return account?{...card,code:account.tamerCode??own,mode:account.linked?'LINKED':card.mode}:onlineService().state.identity?.isAnonymous===false?{...card,code:own,mode:'LINKED'}:{...card,code:own};})(futureSystems().social.getTamerCard({trainerName:app.getOpeningState()?.trainerName??''})),
         renderOnline: renderTamerOnline,
         onExit() { app.leaveScreen(); }
       });
@@ -4354,8 +4354,11 @@ async function restoreSaveFromCloud(payload) {
   return adopted;
 }
 const localSaveText = () => { try { return app.persistenceFacade().exportRecovery().text ?? null; } catch { return null; } };
-/** This device's own tamer code (futureSystemsPort): shown before any online action, and the code a cloud profile adopts. */
-const localTamerCode = () => { try { return futureSystems().social.getTamerCard({ trainerName: app.getOpeningState()?.trainerName ?? '' }).code; } catch { return null; } };
+/**
+ * This device's own tamer code (futureSystemsPort), for a game with no cloud. With a cloud the server issues the code
+ * (migration 005), so a made-up one is never shown as the player's: nobody could be found by it.
+ */
+const localTamerCode = () => { if (onlineConfig.configured) return null; try { return futureSystems().social.getTamerCard({ trainerName: app.getOpeningState()?.trainerName ?? '' }).code; } catch { return null; } };
 // The System menu opens often: show the code only once the guest pass exists, so
 // opening it never issues one (no new storage key).
 const issuedTamerCode = () => { try { return typeof createChampionshipGuestIdentityPort({ storage: window.localStorage }).read().text === 'string' ? localTamerCode() : null; } catch { return null; } };
@@ -4466,25 +4469,37 @@ async function handleOnlineAuthReturn(returned) {
   const name = ONLINE_PROVIDER_NAMES[returned.provider ?? 'google'] ?? returned.provider;
   try {
     const service = onlineService();
+    // What this device knew before the return: the account it used, and whether it left to link a login itself.
+    const before = service.state.account, linkStarted = service.takeLinkAttempt(returned.provider);
     const identity = returned.kind === 'error' ? null : await service.refreshIdentity();
     const clean = new URL(location.href);
     for (const key of ['code', 'state', 'error', 'error_code', 'error_description', 'cm_link']) clean.searchParams.delete(key);
     history.replaceState(history.state, '', `${clean.pathname}${clean.search}`);
     if (returned.kind === 'error') {
+      const reason = authReturnReason(returned);
       // A signed-in player added a login that belongs to someone's other account: say so, never switch accounts for them.
-      if (/identity.?already.?exists/i.test(`${returned.errorCode} ${returned.description}`) && service.state.account?.linked === true) {
+      // The same when this device did not start the link (an address that only arrived): nothing signs in without a press.
+      if (reason === 'IDENTITY_ALREADY_EXISTS' && (service.state.account?.linked === true || !linkStarted || !returned.provider)) {
         showGameToast(onlineText('providerFailed', { reason: onlineReasonText('IDENTITY_ALREADY_EXISTS') }), 6000); return;
       }
       // This Google account already has a tamer: sign in to it. The player chose the account a moment ago; asking again says nothing new.
-      if (/identity.?already.?exists/i.test(`${returned.errorCode} ${returned.description}`)) {
-        const out = await service.signInWithProvider(returned.provider ?? 'google');
+      if (reason === 'IDENTITY_ALREADY_EXISTS') {
+        const out = await service.signInWithProvider(returned.provider);
         if (out?.redirect) await new Promise(resolve => setTimeout(resolve, 10_000)); // the page is leaving
         return;
       }
-      showGameToast(onlineText('providerFailed', { reason: onlineReasonText(returned.errorCode === 'access_denied' ? 'CANCELLED' : 'NETWORK') }), 6000);
+      showGameToast(onlineText('providerFailed', { reason: onlineReasonText(reason) }), 6000);
       return;
     }
     if (identity?.isAnonymous !== false) return;
+    // One account, one progress: a device that used a linked account and now holds another one asks before anything
+    // is read or sent. Going back ends this session and keeps the old account as the one this device waits for.
+    if (before?.linked === true && before.userId && identity.userId && before.userId !== identity.userId) {
+      const names = (before.providers ?? []).map(id => ONLINE_PROVIDER_NAMES[id] ?? id).join(' / ');
+      const choice = await showChoiceDialog({ title: onlineText('otherAccountTitle'), message: names ? onlineText('otherAccountBody', { before: names }) : onlineText('otherAccountBodyPlain'),
+        actions: [{ id: 'back', label: onlineText('otherAccountBack'), tone: 'secondary' }, { id: 'use', label: onlineText('otherAccountUse'), tone: 'primary' }], cancelId: 'back', variant: 'other-account' });
+      if (choice !== 'use') { await service.returnToAccount(before); showGameToast(onlineText('otherAccountBackDone'), 6000); return; }
+    }
     if (!identity.bindRewardClaimed && onlineConfig.bindReward) bindRewardDue = returned.provider ?? identity.providers?.[0] ?? 'google';
     showGameToast(onlineText('signedInAs', { provider: name }), 4000);
   } catch (error) {
@@ -4639,7 +4654,7 @@ async function bragCardInput({ winner = null, victory = null } = {}) {
   let identity = null;
   try { identity = await onlineService().getIdentitySummary(); } catch { identity = null; }
   let tamerCode = identity?.tamerCode ?? null;
-  if (!tamerCode) { try { tamerCode = futureSystems().social.getTamerCard({ trainerName }).code; } catch { tamerCode = null; } }
+  if (!tamerCode) tamerCode = localTamerCode();
   return {
     tamerName: trainerName, rankName: Number.isInteger(rank) ? tamerRankName(rank) : null, licenseName: rankRule ? generationName(rankRule.generation) : null,
     winPercent: nativeBattleWinPercent(record), battles: record?.battles ?? null,

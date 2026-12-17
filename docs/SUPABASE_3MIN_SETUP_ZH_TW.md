@@ -39,7 +39,8 @@
 2. 把整份 [`supabase/migrations/001_championship_online.sql`](../supabase/migrations/001_championship_online.sql) 複製貼上 → **Run**。
 3. 看到 `Success. No rows returned` 就完成。可以重複執行，不會壞。
 4. 再開一個新查詢，把 [`supabase/migrations/003_numeric_tamer_code.sql`](../supabase/migrations/003_numeric_tamer_code.sql) 整份貼上 → **Run**。它把馴獸師代碼改成 9 位數字（畫面顯示成 `482 916 035`）。順序是先 001、再 003；重跑 001 之後要再跑一次 003。
-5. 再開一個新查詢，把 [`supabase/migrations/004_online_hardening.sql`](../supabase/migrations/004_online_hardening.sql) 整份貼上 → **Run**。這份是安全加固：房號固定 6 碼、亂猜有次數上限、結束的房間自動清掉、存檔與好友只能透過函式寫入。順序是 001 → 003 → 004；重跑前面任何一份之後都要再跑一次 004。
+5. 再開一個新查詢，把 [`supabase/migrations/004_online_hardening.sql`](../supabase/migrations/004_online_hardening.sql) 整份貼上 → **Run**。這份是安全加固：房號固定 6 碼、亂猜有次數上限、結束的房間自動清掉、存檔與好友只能透過函式寫入。順序是 001 → 003 → 004 → 005；重跑前面任何一份之後，後面的都要再跑一次。
+6. 再開一個新查詢，把 [`supabase/migrations/005_server_issued_tamer_code.sql`](../supabase/migrations/005_server_issued_tamer_code.sql) 整份貼上 → **Run**。玩家代碼改成一律由伺服器發，別人看到炫耀卡也沒辦法搶先註冊同一個代碼。已有名片的代碼不會變。
 
 它建立了 5 張表（`tamer_profiles`、`tamer_cloud_saves`、`friendships`、`pvp_matches`、首次綁定帳本 `bind_reward_claims`）、每張表的 RLS 安全鎖（只有本人能改自己的列），以及遊戲會呼叫的 RPC 函式。
 

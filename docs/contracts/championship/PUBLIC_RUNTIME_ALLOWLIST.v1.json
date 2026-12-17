@@ -157032,7 +157032,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "01bdd2b8ed6fdafce8246418ade046030d5d5af4b532d270473e0ccb8d3f173b"
+      "sha256": "52eef4c0af7acb04d67bb829ed3b09298ba772daa3d6ede7363405b4679cb9ea"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -157076,7 +157076,7 @@
     },
     {
       "path": "src/championship/app/onlineAccountPanel.js",
-      "sha256": "de6e0d35aa539bd445f7409cbc923f7b113843b0b64a7c973d2be427b69cea6e"
+      "sha256": "0fbb4c4a5cef16adaf1b1bfff7e83d208337ad2f9c6f87b3882ed88dc6d7acda"
     },
     {
       "path": "src/championship/app/onlineBattleLobby.js",
@@ -158288,7 +158288,7 @@
     },
     {
       "path": "src/championship/online/championshipCloudService.js",
-      "sha256": "2d964038198eb95777764b8ab11ee9fd3fda6a70fe848e9811762d46f2a8c71d"
+      "sha256": "7e1cb9dbb4e187f173451e83519544029a5143bb811bffe54b5681d2b4f5045e"
     },
     {
       "path": "src/championship/online/accountSaveFollow.js",
@@ -158332,7 +158332,7 @@
     },
     {
       "path": "src/championship/online/supabaseMode.js",
-      "sha256": "3390e5076fc9366468f61cb0db16db0a2b1ef54c647fd0ddd37dc5de360f7f01"
+      "sha256": "fc9acff6fef1f1091651f11f72a12a4cf77793e2caf6875c80120fbd9e17b71a"
     },
     {
       "path": "src/championship/presentation/acceptedDatabasePortraits.js",
@@ -159636,7 +159636,7 @@
     },
     {
       "path": "src/championship/text/onlineText.js",
-      "sha256": "988c2140542cfa4a2f5fcbe39f190997fd7058d3774bf83b9cda1557524aa237"
+      "sha256": "7a37d95955f2db711d682222e82cbe1084ec566fb7209722ac2a5f3205382b23"
     },
     {
       "path": "src/championship/text/openEvolutionText.js",

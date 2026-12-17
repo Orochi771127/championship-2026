@@ -14,7 +14,7 @@ function createFakeOnlineProject() {
   function linkGoogle(user) { user.is_anonymous = false; user.email = "player@example.com"; user.identities = [{ id: "g", provider: "google", user_id: user.id, identity_id: "g" }]; cloud.google = user.id; }
   function rpc(name, args, uid) {
     const at = new Date().toISOString();
-    if (name === "ensure_tamer_profile") { const user = cloud.users.get(uid); user.code ??= args.p_preferred_code ?? "555000111"; return { userId: uid, tamerCode: user.code, tamerName: args.p_tamer_name ?? "", bindRewardClaimed: false }; }
+    if (name === "ensure_tamer_profile") { const user = cloud.users.get(uid); user.code ??= "555000111"; return { userId: uid, tamerCode: user.code, tamerName: args.p_tamer_name ?? "", bindRewardClaimed: false }; }
     if (name === "upload_cloud_save") {
       const rows = cloud.row ??= {}, row = rows[uid];
       if (row && !args.p_force && row.serverRevision !== args.p_expected_revision) return { ok: false, reason: "CONFLICT", serverRevision: row.serverRevision, contentSha256: row.contentSha256, summary: row.summary, deviceLabel: row.deviceLabel, updatedAt: row.updatedAt };

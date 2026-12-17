@@ -72,12 +72,15 @@ function makeHelpers(doc) {
   return { el, button, providerKey };
 }
 
-function paintProviderKeys(keys, identity, { simulated, oauthProviders, compact = false }) {
+/** The logins of the account this device waits for, when its session ended; empty when any login may be pressed. */
+const awaitedProviders = (identity, account) => (identity == null || identity.error === "SIGNED_OUT") && account?.linked === true && Array.isArray(account.providers) ? account.providers : [];
+function paintProviderKeys(keys, identity, { simulated, oauthProviders, compact = false, awaited = [] }) {
   for (const key of keys) {
     const provider = key.dataset.provider, linked = Boolean(identity?.providers?.includes(provider));
     const full = onlineText(linked ? "providerLinkedKey" : "bindProviderKey", { provider: providerName(provider) });
     // With a cloud, a login that is not switched on has no key at all.
-    key.hidden = !simulated && !linked && !oauthProviders.includes(provider);
+    // A device whose session ended shows the logins of its own account only: another one would be another account.
+    key.hidden = (!simulated && !linked && !oauthProviders.includes(provider)) || (awaited.length > 0 && !awaited.includes(provider));
     key.dataset.linked = String(linked); key.setAttribute("aria-pressed", String(linked));
     key.dataset.state = linked ? "linked" : simulated || oauthProviders.includes(provider) ? "ready" : "off";
     // The menu strip is narrow: the provider's name on the key, the full sentence for assistive tech.
@@ -147,7 +150,7 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
     sync.hidden = !available; localNote.hidden = state.configured;
     sync.textContent = onlineText(SYNC_KEY[state.syncState] ?? "syncLocalOnly"); sync.dataset.state = state.syncState;
     sync.title = state.lastSync ? onlineText("lastBackup", { at: formatDateTime(state.lastSync.at), rev: state.lastSync.serverRevision }) : onlineText("neverBackedUp");
-    paintProviderKeys(providerKeys, identity, { simulated, oauthProviders: providersOn });
+    paintProviderKeys(providerKeys, identity, { simulated, oauthProviders: providersOn, awaited: awaitedProviders(identity, service.state.account) });
     bindEmail.hidden = !guest || !(simulated || emailSignIn); signIn.hidden = !(simulated || emailSignIn); signOut.hidden = guest || simulated;
     for (const b of root.querySelectorAll("button")) if (b !== copy) b.disabled = busy;
   }
@@ -322,7 +325,7 @@ export function createPassportStrip({ service, doc = globalThis.document, onProv
     const identity = state.identity, guest = identity ? identity.isAnonymous !== false : state.account?.linked !== true;
     badge.textContent = guest ? onlineText("guestPass") : onlineText("linkedAccount"); badge.dataset.kind = guest ? "guest" : "linked";
     code.textContent = formatTamerCode(identity?.tamerCode ?? state.account?.tamerCode ?? fallbackCode?.() ?? null) ?? onlineText("unknown"); root.dataset.passport = guest ? "guest" : "linked";
-    paintProviderKeys(keys, identity, { simulated: !state.configured, oauthProviders, compact: true });
+    paintProviderKeys(keys, identity, { simulated: !state.configured, oauthProviders, compact: true, awaited: awaitedProviders(identity, state.account) });
   };
   for (const key of keys) key.addEventListener("click", () => { onProvider?.(key.dataset.provider, key); });
   more.addEventListener("click", () => { onMore?.(more); });
