@@ -159564,11 +159564,11 @@
     },
     {
       "path": "src/championship/text/uiText.th.js",
-      "sha256": "77b51a8ef380dbc3a1ac03f674a1f9c8913893171a0324103a2818a38cf7d711"
+      "sha256": "baf17296529ed3569d456fed3983ab694f93cb9f48c32c8f395f0ba6d1327b1f"
     },
     {
       "path": "src/championship/text/uiText.vi.js",
-      "sha256": "1f48b7e3747c8c64a556703763ed37c9b9a794a76bbf2b7eebc8991c2d8df02e"
+      "sha256": "3ad55652c553453666d8ba79af1272631c782f20bdb1c5218176b01798de8eab"
     },
     {
       "path": "src/championship/text/waveRunText.js",
