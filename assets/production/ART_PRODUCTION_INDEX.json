@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 903,
+    "registeredRuntimeBundles": 904,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -647,6 +647,20 @@
       "shippingReady": false,
       "scope": "Field food portions, spoilage and dropping poses only. Retain original daily care UI.",
       "count": 50
+    },
+    {
+      "assetId": "art:items:ranch-reactions:r1",
+      "manifestPath": "assets/production/items/ranch-reactions-r1/manifest.json",
+      "manifestSha256": "6f0fe44b1573d82dae33dcc89e7999fe72dd0011e2475918becddc444c00589d",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "assistantReviewed": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "scope": "48 ranch partner reaction pictures, RANCH_REACTIONS_20261217; presentation only, no gameplay or commercial-rights claim",
+      "count": 48
     },
     {
       "assetId": "art:characters:aw12-two-set-r7-20261110",

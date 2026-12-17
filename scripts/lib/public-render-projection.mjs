@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {validateBattleEffectArt} from '../../tools/authoring/legacy-render/battleEffectArt.mjs';
-import {validateRaisingFeedbackArt} from '../../tools/authoring/legacy-render/raisingFeedbackArt.mjs';
+import {validateRaisingFeedbackArt,originalRanchReactionCells} from '../../tools/authoring/legacy-render/raisingFeedbackArt.mjs';
 import {validateHuntFeedbackArt,originalHuntMeatCells,originalHuntPlacedCells,originalHuntPlacedSequences} from '../../tools/authoring/legacy-render/huntFeedbackArt.mjs';
 import {validateBattleAudio} from '../../tools/authoring/legacy-render/battleAudioPresentation.mjs';
 import {validateOriginalSharedVfx} from '../../tools/authoring/legacy-render/originalSharedVfxReview.mjs';
@@ -49,7 +49,8 @@ export function projectPublicRenderSources({root,input,index}){
   if(role==='battle-effects'){
    value.image=image(source.image);value.cells=source.cells.map(cell);mediaImage(value.image);
   }else if(role==='raising-feedback'){
-   value.cells=source.cells.filter(row=>row.cell<=36||row.cell>=144&&row.cell<=154).map(cell);
+   // The reference bank is only the authoring record; every picture is this game's own.
+   value.cells=originalRanchReactionCells(sources.get('ranch-reactions'),index).map(cell);
    value.cells.forEach(mediaImage);
   }else if(role==='hunt-feedback'){
    value.banks=source.banks.map(bank=>{
