@@ -122,6 +122,29 @@ async function step(name, shot, task) { try { await task(); } catch (error) { no
     note("continuing there loads the newest progress without a question", saveId(await stored(phone.page)) === saveId(newest) && row().serverRevision > before && !(await dialog(phone.page).count()), `rev ${row().serverRevision}`);
   });
 
+  // 3a. A new device with no game types a transfer code. The only place it can is the title's settings
+  // (Owner's new-player test 2026-12-18: this ended in "CHAMPIONSHIP_SAVE_SESSION_NOT_OWNED").
+  const fresh = await device(browser, "fresh", null);
+  await step("transfer code typed at the title", fresh.shot, async () => {
+    await openAccount(phone.page); await phone.page.locator('.cm-settings .cm-passport [data-online-action="transferCode"]').click();
+    const code = await until(() => phone.page.evaluate(() => document.querySelector(".cm-settings .cm-passport [data-transfer-code]")?.dataset.transferCode ?? null));
+    await phone.page.locator(".cm-settings__close:visible").first().click();
+    note("the played device shows a transfer code", /^[0-9A-Z]{3}-[0-9A-Z]{3}$/.test(String(code)), String(code));
+    await fresh.page.locator("#cm-title-settings").click(); await fresh.page.locator(".cm-settings__category", { hasText: "資料與帳號" }).click();
+    await fresh.page.locator('.cm-settings .cm-passport [data-online-action="redeemCode"]').click();
+    await fresh.page.locator(".cm-settings .cm-passport form input").fill(String(code).toLowerCase()); await fresh.shot("code-typed");
+    await fresh.page.locator('.cm-settings .cm-passport form button[type="submit"]').click();
+    const asks = dialog(fresh.page).locator('[data-action="remote"]');
+    await until(async () => saveId(await stored(fresh.page).catch(() => null)) === PHONE_GAME || await asks.count() > 0);
+    if (await asks.count()) await asks.click();
+    await until(async () => saveId(await stored(fresh.page).catch(() => null)) === PHONE_GAME);
+    const said = await fresh.page.locator(".cm-settings .cm-passport .cm-online__status").innerText().catch(() => "");
+    note("a new device at the title receives the progress", saveId(await stored(fresh.page).catch(() => null)) === PHONE_GAME && !/NOT_OWNED|無法還原/.test(said), said);
+    await fresh.page.waitForLoadState("load"); await settle(fresh.page);
+    note("and plays on from it", await fresh.page.locator("[data-screen='RAISING_HOME']").count() === 1 && saveId(await stored(fresh.page)) === PHONE_GAME);
+  });
+  await fresh.page.context().close();
+
   // 3b. A device with a different game of its own: the one case that asks.
   const other = await device(browser, "other", await qaSave({ name: "新手", saveId: "sv1-33333333333333333333333333333333", bits: 321 }));
   await step("another game on the device", other.shot, async () => {
