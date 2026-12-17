@@ -1,3 +1,4 @@
+import { formatList } from "../text/locale.js";
 import {supplementArt} from "../presentation/shopGoodsUiArt.js";
 import {SUPPLY_STACK_MAX} from "../contracts/productSupplements.js";
 import { createRanchRowPurchasePrompt } from './ranchRowPurchasePrompt.js';
@@ -13,7 +14,7 @@ import {databaseHeroPortrait, databaseHeroSilhouette} from '../presentation/data
 import {databaseBodyStats, formatBodyHeight, formatDataWeight} from '../database/databaseBodyStats.js';
 import {databaseStory, databaseStoryHeading, databaseVerifiedData, databaseVerifiedHeading} from '../database/databaseStories.js';
 import {originalDatabaseIcon} from "../presentation/completedOriginalUi20261007.js";
-import { fixedNameText, speciesName, generationName, shopItemDescription as shopDescriptionText, shopItemName, cageName } from "../text/zhHant.js";
+import { fixedNameText, raisingDisplayName, speciesName, generationName, shopItemDescription as shopDescriptionText, shopItemName, cageName } from "../text/zhHant.js";
 import { recommendedCages } from "../raising/productTrainingPolicy.js";
 import {databaseDisplayRows, getDatabaseDisplayEntry} from '../database/databaseDisplayCatalog.js';
 import {databaseIllustrationText,databaseIllustrationLinks} from '../database/databaseIllustrations.js';
@@ -1172,7 +1173,7 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
       nameInput.type = "text";
       nameInput.className = "cm-vs2-result__name-input";
       nameInput.maxLength = PRODUCT_GIVEN_NAME_MAX_LENGTH;
-      nameInput.value = instance.displayName ?? "";
+      nameInput.value = instance.displayName ? raisingDisplayName(instance) : "";
       nameInput.setAttribute("aria-label", uiText("Given name"));
       nameInput.autocomplete = "off";
       nameInput.spellcheck = false;
@@ -1273,7 +1274,7 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
   function dexAwakeningHint(conditions) {
     const hints = [];
     const point = conditions.find(condition => recommendedCages(condition.id).length);
-    if (point) hints.push(uiText('AWAKENING_HINT_CAGES', {cages: recommendedCages(point.id).slice(0, 2).map(cage => cageName(cage.definition, null)).join('、')}));
+    if (point) hints.push(uiText('AWAKENING_HINT_CAGES', {cages: formatList(recommendedCages(point.id).slice(0, 2).map(cage => cageName(cage.definition, null)))}));
     const battles = conditions.find(condition => condition.id === 'BATTLE_COUNT');
     if (battles) hints.push(uiText('AWAKENING_HINT_BATTLES_TOTAL', {count: battles.value}));
     if (conditions.some(condition => condition.id === 'EVOLUTION_WIN_PERCENT')) hints.push(uiText('AWAKENING_HINT_WINS'));
@@ -1549,7 +1550,7 @@ export function cageSynergyLabel(moduleId) {
   const partners = ranchSynergyPartners(moduleId);
   if (partners.type === null) return uiText('固定設施，不與其他設施連通');
   if (partners.sameTypeOnly) return uiText('🔗 同類連通（對齊安全出口）');
-  return uiText('🔗 可連通：{names}', { names: partners.names.map((name) => uiText(name)).join('、') });
+  return uiText('🔗 可連通：{names}', { names: formatList(partners.names.map((name) => uiText(name))) });
 }
 
 export function createCageEditView({ root, source, askToLeave = showChoiceDialog, askToBuy = showChoiceDialog, openExpansionPreview = openRanchExpansionPreview }) {

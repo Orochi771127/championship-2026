@@ -1,10 +1,10 @@
 // Data Arena display copy (PRODUCT_AUTHORED, OWNER_APPROVED_ADAPTATION 2026-10-15).
-// Traditional Chinese is the source; English is complete. Japanese, Thai and
-// Vietnamese currently fall back to English for this mode only (recorded as a
-// known gap in the batch report) -- no machine translation was invented.
+// Traditional Chinese is the source; English sits beside it here. Japanese, Thai and
+// Vietnamese live in dataArenaTextI18n.js (2026-12-17). A missing line falls back to English.
 
 import { getLocale, isChinese } from "./locale.js";
 import { withHans } from "./zhHans.js";
+import { DATA_ARENA_JA, DATA_ARENA_TH, DATA_ARENA_VI } from "./dataArenaTextI18n.js";
 
 const ZH = {
   // Online 3v3 by room number (ONLINE_ARENA_3V3_20261217).
@@ -184,7 +184,7 @@ const ZH = {
   "move.glacierGuard": "冰脊盾 | 前方短暫格擋投射物",
 
   "mode.RELAY": "3v3 即時競技場",
-  "mode.RELAY.desc": "PB-Rank 節奏 3v3 即時對戰：三拍檔獨立 HP／TP、四招冷卻、無敵閃避、雙後備換角與純 PixelFX 招式演出。",
+  "mode.RELAY.desc": "3v3 即時對戰：三位拍檔各有 HP／TP，用四招、無敵閃避和換角取勝。",
   "goal.first.RELAY": "體驗雙後備直選換角與登場震波，完成一場 3v3 接力對戰。",
   "goal.win.RELAY": "運用屬性剋制換角與爆裂進化，擊敗對手三位拍檔。",
   "relay.switch": "換角 X",
@@ -392,7 +392,7 @@ const ZH = {
   "ai.settings.autoGuard": "自動防禦",
   "ai.settings.inputBuffer": "按鍵緩衝",
   "v2.system.heading": "招式與特效架構",
-  "v2.system.v2": "新世代 V2 · PixelFX",
+  "v2.system.v2": "新世代 V2",
   "v2.system.legacy": "經典舊版",
   "relay.previewUnavailable": "暫時無法預覽",
   "v2.arch.RADIAL_SALVO": "環射",
@@ -549,7 +549,7 @@ const ZH = {
   "select.best.T": "最佳分數 {score}　奪冠 {wins}／{runs}",
   "result.tStats": "招式 {moves}　終極技 {ults}　光盾擋下 {blocks}　漂亮閃避 {perfect}　對手閃避 {dodges}",
   "entry": "數據競技場",
-  "entry.description": "3v3 即時操作 · 走位、閃避、換角與 PixelFX 招式對戰",
+  "entry.description": "3v3 即時對戰 · 走位、閃避、換角決勝",
   "entry.badge": "⚡ LIVE ACTION",
   "mode.title": "數據競技場",
   "mode.subtitle": "潮汐資料港挑戰賽",
@@ -677,7 +677,7 @@ const ZH = {
   "rank.pill": "{badge} {tier} · {rp} RP",
   "rank.streak": "🔥 {streak} 連勝",
   "rank.promoted": "🏆 晉升 {tier}！",
-  "rank.delta": "PB-Rank：{badge} {tier} · {rp} RP（{delta}）",
+  "rank.delta": "段位：{badge} {tier} · {rp} RP（{delta}）",
   "ability.skillII": "技能Ⅱ（被動）：{name}",
   "ability.scrollNote": "刻印至技能Ⅱ，只在數據競技場生效。",
   "ability.scrollInstall": "刻印到技能Ⅱ",
@@ -697,7 +697,7 @@ const ZH = {
   "spectator.takeover": "🎮 接手操作",
   "spectator.exit": "離開觀戰",
   "spectator.resultTitle": "觀戰結束",
-  "spectator.resultNote": "觀戰模式不計入 PB-Rank 積分與牧場獎勵，可隨時再看一場或更換編隊。",
+  "spectator.resultNote": "觀戰不計入段位積分與牧場獎勵，可再看一場或更換編隊。",
   "spectator.rematch": "再看一場",
   "spectator.takeoverCall": "🎮 已接手操作！",
   "pause.on": "開",
@@ -796,7 +796,7 @@ const EN = {
   "mode.RELAY.short": "3v3 Real-Time · 180 s",
   "intel.TOURNAMENT": "Three knockout rounds of 90 s: footwork, four cooldowns, dodges and cover decide it; pick one upgrade between rounds.",
   "intel.HARBOR": "A 4–5 minute field challenge: fire zones, channels and a scan laser, then the guardian. Your water-type association mate can carry you across.",
-  "intel.RELAY": "PB-Rank 3v3 real-time arena: free movement, 4 active moves, invulnerable dodge, instant reserve tag-in & dynamic field events.",
+  "intel.RELAY": "A 180-second 3v3 relay in real time: free movement, four moves, an invulnerable dodge, shockwave tag-ins and field events.",
   "seat.heading": "Squad seats",
   "seat.ace": "Ace seat",
   "seat.first": "🥇 Seat 1 · Lead",
@@ -878,20 +878,20 @@ const EN = {
   "move.relayGust": "Wing gust",
   "move.relaySweep": "Tail sweep",
   "move.relayRam": "Body ram",
-  "move.arcBolt": "Arc needle",
-  "move.arcFan": "Arc fan",
-  "move.arcField": "Static field",
-  "move.arcStorm": "Arc storm",
-  "move.seedBolt": "Seed bolt",
-  "move.vineSnare": "Vine snare",
-  "move.leafFan": "Leaf fan",
-  "move.grovePulse": "Grove pulse",
-  "move.shadeBolt": "Shade bolt",
-  "move.shadeStep": "Shade step",
-  "move.shadeField": "Shade field",
-  "move.nightPulse": "Night pulse",
-  "move.impactShot": "Impact shot",
-  "move.impactNova": "Impact nova",
+  "move.arcBolt": "Arc Needle",
+  "move.arcFan": "Arc Fan",
+  "move.arcField": "Static Field",
+  "move.arcStorm": "Arc Storm",
+  "move.seedBolt": "Seed Bolt",
+  "move.vineSnare": "Vine Snare",
+  "move.leafFan": "Leaf Fan",
+  "move.grovePulse": "Grove Pulse",
+  "move.shadeBolt": "Shade Bolt",
+  "move.shadeStep": "Shade Step",
+  "move.shadeField": "Shade Field",
+  "move.nightPulse": "Night Pulse",
+  "move.impactShot": "Impact Shot",
+  "move.impactNova": "Impact Nova",
 
   "relay.loadout": "Choose 3 moves per partner. Selecting a duplicate swaps slots. Basic and ultimate stay fixed; loadouts are saved in local arena records.",
   "move.cinderGuard": "Cinder Guard | Brief frontal projectile block",
@@ -902,7 +902,7 @@ const EN = {
   "move.glacierGuard": "Glacier Guard | Brief frontal projectile block",
 
   "mode.RELAY": "3v3 Real-Time Arena",
-  "mode.RELAY.desc": "PB-Rank 3v3 real-time combat: independent HP/TP, 4-move cooldowns, invulnerable dodge, instant tag-in & pure PixelFX moves.",
+  "mode.RELAY.desc": "3v3 real-time combat: each partner keeps their own HP/TP. Win with four moves, an invulnerable dodge and quick tag-ins.",
   "goal.first.RELAY": "Switch partners with the dual reserve buttons and finish a 3v3 relay duel.",
   "goal.win.RELAY": "Use elemental advantage switching and Burst Evolution to defeat all 3 rivals.",
   "relay.switch": "Switch X",
@@ -1109,7 +1109,7 @@ const EN = {
   "ai.settings.autoGuard": "Auto-Guard",
   "ai.settings.inputBuffer": "Input Buffer",
   "v2.system.heading": "Move & VFX Engine",
-  "v2.system.v2": "Next-Gen V2 · PixelFX",
+  "v2.system.v2": "Next-Gen V2",
   "v2.system.legacy": "Classic Legacy",
   "relay.previewUnavailable": "Preview unavailable",
   "v2.arch.RADIAL_SALVO": "Salvo",
@@ -1202,7 +1202,7 @@ const EN = {
   "move.coreNova": "Core Nova | huge burst around you, lights the ground",
   "move.dawnLance": "Dawn Lances | five heavy piercing lances",
   "move.whiteout": "Whiteout | wide freezing root",
-  "move.tideBolt": "Tide Shot", "move.tideWave": "Breaker", "move.foamZone": "Foam Field", "move.surfRush": "Surf Rush",
+  "move.tideBolt": "Tide Shot", "move.tideWave": "Tidal Wave", "move.foamZone": "Foam Field", "move.surfRush": "Surf Rush",
   "move.flameBall": "Fireball", "move.emberFan": "Ember Fan", "move.flamePillar": "Flame Pillar",
   "move.shardVolley": "Shard Volley", "move.quakeSlam": "Quake Slam", "move.brutalCharge": "Brutal Charge",
   "move.vortex": "Vortex", "move.inferno": "Inferno", "move.shardStorm": "Shard Storm",
@@ -1257,7 +1257,7 @@ const EN = {
   "select.best.T": "Best score {score}   Cups {wins}/{runs}",
   "result.tStats": "Moves {moves}   Ultimates {ults}   Shield blocks {blocks}   Perfect dodges {perfect}   Rival dodges {dodges}",
   "entry": "Data Arena",
-  "entry.description": "3v3 real-time arena · footwork, dodge, tag-in & PixelFX moves",
+  "entry.description": "3v3 real-time arena · footwork, dodges and tag-ins",
   "entry.badge": "⚡ LIVE ACTION",
   "mode.title": "Data Arena",
   "mode.subtitle": "Tidal Data Harbor Challenge",
@@ -1385,7 +1385,7 @@ const EN = {
   "rank.pill": "{badge} {tier} · {rp} RP",
   "rank.streak": "🔥 {streak} Streak",
   "rank.promoted": "🏆 Promoted to {tier}!",
-  "rank.delta": "PB-Rank: {badge} {tier} · {rp} RP ({delta})",
+  "rank.delta": "Rank: {badge} {tier} · {rp} RP ({delta})",
   "ability.skillII": "Skill II (passive): {name}",
   "ability.scrollNote": "Engraves Skill II. This passive takes effect only in Data Arena.",
   "ability.scrollInstall": "Engrave Skill II",
@@ -1405,7 +1405,7 @@ const EN = {
   "spectator.takeover": "🎮 Take Over",
   "spectator.exit": "Exit",
   "spectator.resultTitle": "Spectator Match Complete",
-  "spectator.resultNote": "Spectator matches do not affect PB-Rank RP or ranch rewards.",
+  "spectator.resultNote": "Spectator matches do not affect your rank or ranch rewards.",
   "spectator.rematch": "Watch Another",
   "spectator.takeoverCall": "🎮 Control taken over!",
   "pause.on": "On",
@@ -1432,13 +1432,13 @@ const EN = {
   "touch.ride": "Ride"
 };
 
-export const DATA_ARENA_TEXT = withHans({ "zh-Hant": Object.freeze(ZH), en: Object.freeze(EN) });
+export const DATA_ARENA_TEXT = withHans({ "zh-Hant": Object.freeze(ZH), en: Object.freeze(EN), ja: DATA_ARENA_JA, th: DATA_ARENA_TH, vi: DATA_ARENA_VI });
 
 export function arenaText(key, params = null) {
   const locale = getLocale();
   const chinese = DATA_ARENA_TEXT[isChinese(locale) ? locale : "zh-Hant"];
-  const table = isChinese(locale) ? chinese : EN;
-  let text = table[key] ?? chinese[key] ?? key;
+  const table = DATA_ARENA_TEXT[locale] ?? EN;
+  let text = table[key] ?? (isChinese(locale) ? undefined : EN[key]) ?? chinese[key] ?? key;
   if (params) for (const [name, value] of Object.entries(params)) text = text.replaceAll(`{${name}}`, () => String(value));
   return text;
 }

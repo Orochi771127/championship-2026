@@ -1,3 +1,4 @@
+import { formatList } from "../text/locale.js";
 import { uiText, TAMER_FIELD_LABELS } from "../text/uiText.js";
 import { formatTamerCode } from '../contracts/tamerCode.js';
 import {generationName,tamerRankName,gateName,shopItemName} from '../text/zhHant.js';
@@ -158,8 +159,8 @@ function rankUnlockPanel(current) {
 /** One rank's openings as short localized lines; rank 0 reads as what is open from the start. */
 function unlockLines(row) {
   const lines = [];
-  if (row.gates.length) lines.push(uiText("狩獵場：{names}", { names: row.gates.map(index => gateName(index)).join("、") }));
-  if (row.shop.cages.length) lines.push(uiText("商店籠舍：{names}", { names: row.shop.cages.map(index => shopItemName(index)).join("、") }));
+  if (row.gates.length) lines.push(uiText("狩獵場：{names}", { names: formatList(row.gates.map(index => gateName(index))) }));
+  if (row.shop.cages.length) lines.push(uiText("商店籠舍：{names}", { names: formatList(row.shop.cages.map(index => shopItemName(index))) }));
   if (row.shop.tools || row.shop.plugins) lines.push(uiText("狩獵道具 {tools} 項・外掛 {plugins} 項", { tools: row.shop.tools, plugins: row.shop.plugins }));
   if (row.titles) lines.push(uiText("頭銜賽 {n} 場", { n: row.titles }));
   if (row.badgeGoods) lines.push(uiText("徽章商品 {n} 項", { n: row.badgeGoods }));

@@ -13,7 +13,7 @@ import { showChoiceDialog } from './uiDialog.js';
 import { RAISING_TOOL_SHOP_RECORDS } from '../shop/shopCatalog.js';
 import { uiText } from '../text/uiText.js';
 import { arenaText } from '../text/dataArenaText.js';
-import { formatNumber } from '../text/locale.js';
+import { formatNumber, formatList } from '../text/locale.js';
 import { shopItemName, cageName, personalityName } from '../text/zhHant.js';
 import { shopItemIcon } from '../presentation/shopGoodsUiArt.js';
 import { GACHA_PERSONALITY_CHOICES, gachaChipEffectLines } from '../gacha/cyberGacha.js';
@@ -342,7 +342,7 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
     // Owner 2026-11-03: a core says where its machine runs now, by cage name, with the time left.
     const at = item.kind === 'AUTOMATION' && !item.edition ? mountedAt(item, gacha) : [];
     if (at.length) {
-      const where = el(doc, 'span', 'cm-backpack__mounted', uiText('運轉中：{cages}', { cages: at.join('、') }));
+      const where = el(doc, 'span', 'cm-backpack__mounted', uiText('運轉中：{cages}', { cages: formatList(at) }));
       where.dataset.count = String(at.length);
       copy.append(where);
     }
