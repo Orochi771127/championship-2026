@@ -60,7 +60,8 @@
 2. 打開 [`supabase/migrations/001_championship_online.sql`](../supabase/migrations/001_championship_online.sql)，**整份複製**貼上 → 按 **Run**。
 3. 看到 `Success. No rows returned` 就完成。這份 SQL 可以重複執行；以前跑過 10-28 版的專案，直接再跑一次就會升級。
 4. 再開一個新查詢，把 [`supabase/migrations/003_numeric_tamer_code.sql`](../supabase/migrations/003_numeric_tamer_code.sql) 整份貼上 → **Run**，好友碼就變成 9 位數字。重跑 001 之後要再跑一次 003。
-5. 再開一個新查詢，把 [`supabase/migrations/004_online_hardening.sql`](../supabase/migrations/004_online_hardening.sql) 整份貼上 → **Run**。這份是安全加固（2026-12-17 審查）：房號固定 6 碼、亂猜房號與引繼碼有次數上限、結束的房間自動清掉、存檔與好友只能透過函式寫入、首次綁定禮包在開放前伺服器端也關著。順序是 001 → 003 → 004；重跑 001 或 003 之後都要再跑一次 004。
+5. 再開一個新查詢，把 [`supabase/migrations/004_online_hardening.sql`](../supabase/migrations/004_online_hardening.sql) 整份貼上 → **Run**。這份是安全加固（2026-12-17 審查）：房號固定 6 碼、亂猜房號與引繼碼有次數上限、結束的房間自動清掉、存檔與好友只能透過函式寫入、首次綁定禮包在開放前伺服器端也關著。順序是 001 → 003 → 004 → 005；重跑 001 或 003 之後，004 和 005 都要再跑一次。
+6. 再開一個新查詢，把 [`supabase/migrations/005_server_issued_tamer_code.sql`](../supabase/migrations/005_server_issued_tamer_code.sql) 整份貼上 → **Run**。玩家代碼改成一律由伺服器發，別人看到炫耀卡也沒辦法搶先註冊同一個代碼。已有名片的代碼不會變。
 
 它一次建立：
 

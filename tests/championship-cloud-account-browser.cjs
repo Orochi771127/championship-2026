@@ -170,6 +170,24 @@ async function step(name, shot, task) { try { await task(); } catch (error) { no
     await laptop.shot("lost-network"); cloud.down = false;
     note("without a connection the page says it failed", Boolean(status) && row().serverRevision === before, String(status));
   });
+  // 5. Review 2026-12-17: the session ended and the next sign-in is somebody else's account: the device asks first.
+  await step("another account on a linked device", laptop.shot, async () => {
+    const own = cloud.google, rows = JSON.stringify(cloud.row), SESSION = "championshipModernSave:onlineSession:v1";
+    await laptop.page.evaluate(key => { const map = JSON.parse(localStorage.getItem(key)); delete map.entries["championship-online"]; localStorage.setItem(key, JSON.stringify(map)); }, SESSION);
+    cloud.google = null; // the Google account chosen next belongs to another player
+    await laptop.page.reload({ waitUntil: "networkidle" }); await settle(laptop.page);
+    await openAccount(laptop.page);
+    const keys = await visibleButtons(laptop.page);
+    note("a device whose session ended offers its own account's login", keys.includes("bind-google"), keys.join());
+    await laptop.page.locator('.cm-settings .cm-passport [data-online-action="bind-google"]').click();
+    await dialog(laptop.page, '[data-variant="other-account"]').waitFor({ timeout: 45000 }); await sleep(400); await laptop.shot("other-account");
+    note("another account asks before anything is read or sent", JSON.stringify(cloud.row) === rows && cloud.google !== own, await dialog(laptop.page).innerText().then(text => text.replace(/\s+/g, " ").slice(0, 120)));
+    await laptop.page.locator('dialog.cm-dialog[open] [data-action="back"]').click(); await sleep(1500);
+    const kept = await laptop.page.evaluate(key => JSON.parse(JSON.parse(localStorage.getItem(key)).entries["championship-cloud-account"]), SESSION);
+    const signedIn = await laptop.page.evaluate(key => Object.hasOwn(JSON.parse(localStorage.getItem(key)).entries, "championship-online"), SESSION);
+    note("going back keeps the old account and ends the new session", kept.userId === own && kept.linked === true && !signedIn && JSON.stringify(cloud.row) === rows, JSON.stringify(kept));
+    await settle(laptop.page);
+  });
   const wide = await laptop.page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   note("no sideways overflow at 375", !wide);
   const keys = await laptop.page.evaluate(() => Object.keys(localStorage).sort());
