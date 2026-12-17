@@ -40,7 +40,7 @@
 
 <aside class="draft-banner" role="note" lang="zh-Hant">
   <strong>六語定稿草稿（尚未公開，未納入公開發佈清單）</strong>
-  Owner 已於 2026-12-17 確認全部三項定案：聯絡信箱 <code>nexuslink1321@gmail.com</code>、營運者「《網線拍檔：錦標賽》開發團隊」、確認本人後 <b>30 天內</b> 刪除帳號與雲端資料（尚未經律師審閱）。本檔目前仍為未公開草稿；待帳號功能準備開放並獲 Owner 指示公開時，移除本提示框、補上生效日期並覆寫正式 <code>privacy.html</code>（同步更新 <code>POLICY_VERSION</code> 與雜湊清單）。
+  Owner 已於 2026-12-17 確認全部三項定案：聯絡信箱 <code>nexuslink1321@gmail.com</code>、營運者「《網線拍檔：錦標賽》開發團隊」、確認本人後 <b>30 天內</b> 刪除帳號與雲端資料（並已補入 Cloudflare Web Analytics 訪客統計說明；尚未經律師審閱）。本檔目前仍為未公開草稿；待帳號功能準備開放並獲 Owner 指示公開時，移除本提示框、補上生效日期並覆寫正式 <code>privacy.html</code>（同步更新 <code>POLICY_VERSION</code> 與雜湊清單）。
 </aside>
 
 <!-- ====================================================================== -->
@@ -59,7 +59,7 @@
 <h2>3. 我們收集什麼</h2>
 
 <h3>3.1 匿名遊玩分析（僅在你同意後收集）</h3>
-<p>只有在你按「同意」，或在 <b>設定 → 資料與帳號 → 資料分析</b> 打開「匿名遊玩分析」之後，才收集以下最小必要資料（分析事件本身不包含你的 Email、登入帳號或完整存檔內容）：</p>
+<p>只有在你按「同意」，或在 <b>設定 → 資料與帳號 → 資料分析</b> 打開「匿名遊玩分析」之後，才收集以下最小必要資料（分析事件本身不包含你的 Email、登入帳號或完整存檔內容）。第 5 節所述由 Cloudflare 自動執行的無 Cookie 訪客統計不屬於此同意開關的控制範圍：</p>
 <ul>
   <li><b>遊玩里程碑與模式統計</b>：開啟遊戲、開新遊戲、選蛋、首次孵化／狩獵／捕捉／進化／對戰、核心循環完成、工作階段前景停留心跳與結束、以及各模式停留秒數。</li>
   <li><b>穩定性與存檔健康度</b>：載入耗時區間、載入／執行期錯誤代碼、存檔成功與錯誤代碼（不含原始堆疊與網址）。</li>
@@ -92,7 +92,7 @@
 <h2>5. 資料放在哪裡與第三方處理者</h2>
 <ul>
   <li><b>Supabase（伺服器位於日本東京）</b>：存放帳號、雲端存檔、好友與對戰資料，以及（啟用時）第一方匿名試玩分析與回饋。匿名遙測用戶端僅能寫入，無法讀取他人資料。</li>
-  <li><b>Cloudflare 與 GitHub</b>：託管並傳遞遊戲網頁與靜態資源。</li>
+  <li><b>Cloudflare 與 GitHub</b>：託管並傳遞遊戲網頁與靜態資源。經過 Cloudflare 的網頁會自動加入 Cloudflare Web Analytics（<code>static.cloudflareinsights.com/beacon.min.js</code>），不使用 Cookie、不含帳號或存檔內容，只彙總瀏覽量、國家／地區、瀏覽器與載入速度；此項統計不受遊戲內「匿名遊玩分析」同意開關控制。</li>
   <li><b>第三方登入服務（Google、Facebook、LINE、Discord）</b>：登入時會經過你選擇的登入服務，並適用各服務各自的隱私權政策。</li>
   <li><b>Google LLC（Google Analytics 4，僅在同意匿名分析時）</b>：用於彙總流量與版本對照；已關閉 Google 信號、廣告個人化與精細位置，且 GA4 不儲存 IP 位址。</li>
 </ul>
@@ -128,7 +128,7 @@
 <h2>3. 我们收集哪些信息</h2>
 
 <h3>3.1 匿名游玩分析（仅在征得同意后收集）</h3>
-<p>只有在你点击“同意”，或在 <b>设置 → 数据与账号 → 数据分析</b> 中开启“匿名游玩分析”之后，才会收集以下最小必要数据（分析事件本身不包含你的邮箱、登录账号或完整存档内容）：</p>
+<p>只有在你点击“同意”，或在 <b>设置 → 数据与账号 → 数据分析</b> 中开启“匿名游玩分析”之后，才会收集以下最小必要数据（分析事件本身不包含你的邮箱、登录账号或完整存档内容）。第 5 节所述由 Cloudflare 自动运行的无 Cookie 访问统计不在本同意开关的控制范围内：</p>
 <ul>
   <li><b>游玩里程碑与模式统计</b>：打开游戏、开始新游戏、选蛋、首次孵化／狩猎／捕捉／进化／对战、核心循环完成、前台会话停留心跳与结束，以及各模式停留时长。</li>
   <li><b>稳定性与存档健康度</b>：加载耗时区间、加载／运行期错误代码、存档成功与错误代码（不含原始堆栈与网址）。</li>
@@ -161,7 +161,7 @@
 <h2>5. 数据存放位置与第三方服务商</h2>
 <ul>
   <li><b>Supabase（服务器位于日本东京）</b>：用于存放账号、云端存档、好友与对战数据，以及（启用时）第一方匿名试玩分析与反馈。匿名遥测客户端仅可写入，无法读取他人数据。</li>
-  <li><b>Cloudflare 与 GitHub</b>：托管并分发游戏网页与静态资源。</li>
+  <li><b>Cloudflare 与 GitHub</b>：托管并分发游戏网页与静态资源。经过 Cloudflare 的网页会自动加载 Cloudflare Web Analytics（<code>static.cloudflareinsights.com/beacon.min.js</code>），不使用 Cookie、不含账号或存档内容，仅汇总浏览量、国家／地区、浏览器和加载速度；该项统计不受游戏内“匿名游玩分析”同意开关控制。</li>
   <li><b>第三方登录服务（Google、Facebook、LINE、Discord）</b>：登录过程会经过你所选的登录服务，并适用各服务各自的隐私政策。</li>
   <li><b>Google LLC（Google Analytics 4，仅在同意匿名分析时）</b>：用于汇总流量与版本对比；已关闭 Google 信号、广告个性化与精细定位，且 GA4 不存储 IP 地址。</li>
 </ul>
@@ -197,7 +197,7 @@
 <h2>3. What We Collect</h2>
 
 <h3>3.1 Anonymous Play Analytics (opt-in only)</h3>
-<p>Collected only after you tap <b>Allow</b> or enable <b>Anonymous play analytics</b> under <b>Settings → Data &amp; Account → Play analytics</b> (analytics events never include your email, login account, or save contents):</p>
+<p>Collected only after you tap <b>Allow</b> or enable <b>Anonymous play analytics</b> under <b>Settings → Data &amp; Account → Play analytics</b> (analytics events never include your email, login account, or save contents). Note that the cookie-free Cloudflare Web Analytics described in Section 5 is outside the scope of this in-game consent toggle:</p>
 <ul>
   <li><b>Play milestones &amp; modes</b>: game open, new game, egg selected, first hatch/hunt/capture/evolution/battle, core loop completion, foreground session heartbeats and session end, and mode duration.</li>
   <li><b>Stability &amp; save health</b>: load duration buckets, sanitized load/runtime error codes, save success/error codes (never raw stacks or URLs).</li>
@@ -230,7 +230,7 @@
 <h2>5. Where Data Is Stored &amp; Third-Party Processors</h2>
 <ul>
   <li><b>Supabase (Tokyo, Japan)</b>: stores accounts, cloud saves, friends, battle records, and (when configured) first-party anonymous playtest analytics and feedback. Anonymous telemetry clients are write-only and cannot read others' data.</li>
-  <li><b>Cloudflare &amp; GitHub</b>: host and deliver the game web pages and static assets.</li>
+  <li><b>Cloudflare &amp; GitHub</b>: host and deliver the game web pages and static assets. Pages served through Cloudflare automatically include Cloudflare Web Analytics (<code>static.cloudflareinsights.com/beacon.min.js</code>), which uses no cookies, contains no account or save data, and only aggregates page views, country/region, browser, and load speed; it is not controlled by the in-game "Anonymous play analytics" consent toggle.</li>
   <li><b>Sign-in providers (Google, Facebook, LINE, Discord)</b>: signing in routes through the provider you choose under their own privacy policy.</li>
   <li><b>Google LLC (Google Analytics 4, opt-in analytics only)</b>: aggregated traffic and version comparisons with Google Signals, ad personalization, and granular location disabled; GA4 does not store IP addresses.</li>
 </ul>
@@ -266,7 +266,7 @@
 <h2>3. 収集・保存する情報</h2>
 
 <h3>3.1 匿名プレイ分析（同意した場合のみ）</h3>
-<p>同意した場合、または <b>設定 → データとアカウント → プレイ分析</b> をオンにした場合のみ最小限の匿名データを記録します（分析イベントにメールアドレス、ログインアカウント、セーブ内容は含まれません）：ゲーム開始・チュートリアル・初捕獲／進化／バトル・各モード滞在時間・読み込み／セーブ／実行エラーコード・任意の匿名フィードバック・非課金の興味クリック・バージョン・ランダムな32桁匿名ID・セッションID・重複防止用イベントID・<code>utm_*</code>。</p>
+<p>同意した場合、または <b>設定 → データとアカウント → プレイ分析</b> をオンにした場合のみ最小限の匿名データを記録します（分析イベントにメールアドレス、ログインアカウント、セーブ内容は含まれません）：ゲーム開始・チュートリアル・初捕獲／進化／バトル・各モード滞在時間・読み込み／セーブ／実行エラーコード・任意の匿名フィードバック・非課金の興味クリック・バージョン・ランダムな32桁匿名ID・セッションID・重複防止用イベントID・<code>utm_*</code>。なお、第5項に記載の Cloudflare による Cookie 不使用のアクセス統計は、ゲーム内の「プレイ分析」同意スイッチの対象外です。</p>
 
 <h3>3.2 ログイン・クラウドセーブ・オンライン機能（利用時のみ）</h3>
 <table>
@@ -292,7 +292,7 @@
 <h2>5. 保存先と外部サービス</h2>
 <ul>
   <li><b>Supabase（東京リージョン）</b>：アカウント、クラウドセーブ、フレンド・対戦データ、および（有効時）匿名プレイ分析・フィードバックを保存します。</li>
-  <li><b>Cloudflare・GitHub</b>：ゲーム本体の配信・ホスティング。</li>
+  <li><b>Cloudflare・GitHub</b>：ゲーム本体の配信・ホスティング。Cloudflare を経由するページには Cloudflare Web Analytics（<code>static.cloudflareinsights.com/beacon.min.js</code>）が自動的に組み込まれますが、Cookie を使用せず、アカウントやセーブ内容も含みません。閲覧数・国／地域・ブラウザ・読み込み速度のみを集計し、ゲーム内の「プレイ分析」同意スイッチでは制御されません。</li>
   <li><b>ログインサービス（Google、Facebook、LINE、Discord）</b>：各サービスのプライバシーポリシーが適用されます。</li>
   <li><b>Google LLC（Google Analytics 4・分析同意時のみ）</b>：広告シグナル・パーソナライズ無効、IP非保存で集計します。</li>
 </ul>
@@ -324,7 +324,7 @@
 <h2>3. ข้อมูลที่เราเก็บ</h2>
 
 <h3>3.1 การวิเคราะห์การเล่นแบบไม่ระบุตัวตน (เฉพาะเมื่อยินยอม)</h3>
-<p>เก็บเฉพาะเมื่อกดยินยอมหรือเปิดใน <b>ตั้งค่า → ข้อมูลและบัญชี → การวิเคราะห์การเล่น</b> (ไม่รวมอีเมล บัญชีเข้าสู่ระบบ หรือเนื้อหาเซฟ): ขั้นตอนการเล่นหลัก ระยะเวลาใช้งาน โหมดที่เล่น รหัสข้อผิดพลาดการโหลด/เซฟ ความคิดเห็นแบบไม่ระบุตัวตน การกดสนใจฟีเจอร์ตัวอย่าง (ไม่มีการชำระเงินจริง) เวอร์ชันเกม รหัสสุ่มไม่ระบุตัวตน รหัสเซสชัน และ <code>utm_*</code></p>
+<p>เก็บเฉพาะเมื่อกดยินยอมหรือเปิดใน <b>ตั้งค่า → ข้อมูลและบัญชี → การวิเคราะห์การเล่น</b> (ไม่รวมอีเมล บัญชีเข้าสู่ระบบ หรือเนื้อหาเซฟ): ขั้นตอนการเล่นหลัก ระยะเวลาใช้งาน โหมดที่เล่น รหัสข้อผิดพลาดการโหลด/เซฟ ความคิดเห็นแบบไม่ระบุตัวตน การกดสนใจฟีเจอร์ตัวอย่าง (ไม่มีการชำระเงินจริง) เวอร์ชันเกม รหัสสุ่มไม่ระบุตัวตน รหัสเซสชัน และ <code>utm_*</code> หมายเหตุ: สถิติผู้เข้าชมแบบไม่ใช้คุกกี้ของ Cloudflare ตามข้อ 5 อยู่นอกขอบเขตของสวิตช์ยินยอมการวิเคราะห์ในเกมนี้</p>
 
 <h3>3.2 บัญชีผู้ใช้ เซฟคลาวด์ และโหมดออนไลน์ (เฉพาะเมื่อใช้งาน)</h3>
 <table>
@@ -348,7 +348,7 @@
 </ul>
 
 <h2>5. สถานที่จัดเก็บและผู้ให้บริการภายนอก</h2>
-<p>บัญชี เซฟคลาวด์ เพื่อน การต่อสู้ และข้อมูลวิเคราะห์จัดเก็บที่ <b>Supabase (โตเกียว ประเทศญี่ปุ่น)</b> หน้าเว็บให้บริการผ่าน <b>Cloudflare</b> และ <b>GitHub</b> การเข้าสู่ระบบผ่านผู้ให้บริการที่คุณเลือกอยู่ภายใต้นโยบายของผู้ให้บริการนั้นๆ และเมื่อยินยอมวิเคราะห์ข้อมูลจะใช้ <b>Google Analytics 4</b> (ปิดสัญญาณโฆษณาและไม่เก็บ IP)</p>
+<p>บัญชี เซฟคลาวด์ เพื่อน การต่อสู้ และข้อมูลวิเคราะห์จัดเก็บที่ <b>Supabase (โตเกียว ประเทศญี่ปุ่น)</b> หน้าเว็บให้บริการผ่าน <b>Cloudflare</b> และ <b>GitHub</b> โดยหน้าเว็บที่ผ่าน Cloudflare จะมี Cloudflare Web Analytics (<code>static.cloudflareinsights.com/beacon.min.js</code>) ทำงานอัตโนมัติแบบไม่ใช้คุกกี้และไม่เก็บข้อมูลบัญชีหรือเซฟ เก็บเฉพาะยอดเข้าชม ประเทศ/ภูมิภาค เบราว์เซอร์ และความเร็วการโหลดแบบภาพรวม ซึ่งอยู่นอกการควบคุมของสวิตช์ยินยอมการวิเคราะห์ในเกม การเข้าสู่ระบบผ่านผู้ให้บริการที่คุณเลือกอยู่ภายใต้นโยบายของผู้ให้บริการนั้นๆ และเมื่อยินยอมวิเคราะห์ข้อมูลจะใช้ <b>Google Analytics 4</b> (ปิดสัญญาณโฆษณาและไม่เก็บ IP)</p>
 
 <h2>6. ระยะเวลาเก็บและการลบข้อมูล</h2>
 <ul>
@@ -376,7 +376,7 @@
 <h2>3. Dữ liệu chúng tôi thu thập &amp; lưu trữ</h2>
 
 <h3>3.1 Phân tích lượt chơi ẩn danh (chỉ khi bạn đồng ý)</h3>
-<p>Chỉ thu thập sau khi bạn chọn <b>Đồng ý</b> hoặc bật trong <b>Cài đặt → Dữ liệu &amp; Tài khoản → Phân tích lượt chơi</b> (sự kiện phân tích không chứa email, tài khoản đăng nhập hay nội dung bản lưu): các mốc chơi chính, thời lượng phiên, chế độ đã chơi, mã lỗi tải/lưu, góp ý ẩn danh tự nguyện, lượt quan tâm tính năng xem trước (không có thanh toán thật), phiên bản trò chơi, mã ẩn danh ngẫu nhiên 32 ký tự, mã phiên và thẻ <code>utm_*</code>.</p>
+<p>Chỉ thu thập sau khi bạn chọn <b>Đồng ý</b> hoặc bật trong <b>Cài đặt → Dữ liệu &amp; Tài khoản → Phân tích lượt chơi</b> (sự kiện phân tích không chứa email, tài khoản đăng nhập hay nội dung bản lưu): các mốc chơi chính, thời lượng phiên, chế độ đã chơi, mã lỗi tải/lưu, góp ý ẩn danh tự nguyện, lượt quan tâm tính năng xem trước (không có thanh toán thật), phiên bản trò chơi, mã ẩn danh ngẫu nhiên 32 ký tự, mã phiên và thẻ <code>utm_*</code>. Lưu ý: thống kê lượt truy cập không dùng cookie của Cloudflare nêu tại Mục 5 nằm ngoài phạm vi kiểm soát của công tắc đồng ý phân tích trong trò chơi.</p>
 
 <h3>3.2 Tài khoản đăng nhập, lưu đám mây &amp; chơi trực tuyến (chỉ khi sử dụng)</h3>
 <table>
@@ -400,7 +400,7 @@
 </ul>
 
 <h2>5. Nơi lưu trữ &amp; Bên xử lý</h2>
-<p>Tài khoản, bản lưu đám mây, bạn bè, trận đấu và phân tích thử nghiệm được lưu tại <b>Supabase (Tokyo, Nhật Bản)</b>. Trang trò chơi được phân phối qua <b>Cloudflare</b> và <b>GitHub</b>. Khi đăng nhập, dịch vụ đăng nhập bạn chọn áp dụng chính sách quyền riêng tư riêng của họ. Khi đồng ý phân tích, <b>Google Analytics 4</b> (tắt tín hiệu quảng cáo, không lưu IP) được dùng để thống kê tổng hợp.</p>
+<p>Tài khoản, bản lưu đám mây, bạn bè, trận đấu và phân tích thử nghiệm được lưu tại <b>Supabase (Tokyo, Nhật Bản)</b>. Trang trò chơi được phân phối qua <b>Cloudflare</b> và <b>GitHub</b>; các trang đi qua Cloudflare tự động tích hợp Cloudflare Web Analytics (<code>static.cloudflareinsights.com/beacon.min.js</code>), không dùng cookie, không chứa thông tin tài khoản hay bản lưu, chỉ tổng hợp lượt xem trang, quốc gia/khu vực, trình duyệt và tốc độ tải, và không chịu sự kiểm soát của công tắc đồng ý phân tích ẩn danh trong trò chơi. Khi đăng nhập, dịch vụ đăng nhập bạn chọn áp dụng chính sách quyền riêng tư riêng của họ. Khi đồng ý phân tích, <b>Google Analytics 4</b> (tắt tín hiệu quảng cáo, không lưu IP) được dùng để thống kê tổng hợp.</p>
 
 <h2>6. Thời hạn lưu trữ &amp; Xóa dữ liệu</h2>
 <ul>
