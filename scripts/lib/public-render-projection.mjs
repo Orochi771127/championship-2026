@@ -47,7 +47,9 @@ export function projectPublicRenderSources({root,input,index}){
   }else validators[role](source,index);
   const value={schemaVersion:1,kind:PUBLIC_RENDER_KINDS[role],assetId:publicRenderId(role)};
   if(role==='battle-effects'){
-   value.image=image(source.image);value.cells=source.cells.map(cell);mediaImage(value.image);
+   // Numbers only (REFERENCE_ATLAS_UNPUBLISHED_20261217): every cell is drawn by the game's own art, so the
+   // reference picture is neither named nor published. A cell keeps its size and origin, not its place in the atlas.
+   value.cells=source.cells.map(row=>{const own=cell(row);return {...own,frame:[0,0,own.frame[2],own.frame[3]]};});
   }else if(role==='raising-feedback'){
    value.cells=source.cells.filter(row=>row.cell<=36||row.cell>=144&&row.cell<=154).map(cell);
    value.cells.forEach(mediaImage);

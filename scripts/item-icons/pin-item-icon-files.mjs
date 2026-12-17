@@ -67,6 +67,8 @@ const REJECTED_VECTOR_FOOD = /^assets\/production\/raising-care-r1\/(?:feast|cak
 
 const HUNT_PLACED = 'assets/production/items/hunt-placed-r1/manifest.json';
 const HUNT_REFERENCE_CELLS = 'assets/production/internal-faithful-baseline/hunt-feedback-v1/';
+// REFERENCE_ATLAS_UNPUBLISHED_20261217: the battle plays the game's own drawings; only the cells' numbers are published.
+const BATTLE_REFERENCE_ART = 'assets/production/internal-faithful-baseline/battle-effects-v1/';
 const ART_INDEX = 'assets/production/ART_PRODUCTION_INDEX.json';
 
 const sha = file => createHash('sha256').update(readFileSync(resolve(ROOT, file))).digest('hex');
@@ -125,7 +127,7 @@ function syncHuntPlacedFrames({ web, allow, problems, check }) {
   const index = read(ART_INDEX);
   // A placed frame the manifest no longer lists (a bank animated again with other cell numbers) leaves the lists too.
   const placedRoot = HUNT_PLACED.replace('manifest.json', ''), placedNow = new Set(read(HUNT_PLACED).banks.flatMap(bank => bank.cells.map(cell => cell.src)));
-  const dropped = file => file.startsWith(HUNT_REFERENCE_CELLS) || REJECTED_VECTOR_FOOD.test(file) || file === RANCH_FOOD
+  const dropped = file => file.startsWith(HUNT_REFERENCE_CELLS) || file.startsWith(BATTLE_REFERENCE_ART) || REJECTED_VECTOR_FOOD.test(file) || file === RANCH_FOOD
     || file.startsWith(placedRoot) && file.endsWith('.webp') && !placedNow.has(file);
   const before = allow.files.length;
   web.files = web.files.filter(file => !dropped(file));
@@ -145,8 +147,10 @@ function syncHuntPlacedFrames({ web, allow, problems, check }) {
     setHash(path, createHash('sha256').update(bytes).digest('hex'));
   };
   const render = projectPublicRenderSources({ root: ROOT, input: web, index });
-  const descriptor = render.descriptors.find(row => row.role === 'hunt-feedback');
-  settle(descriptor.path, descriptor.bytes);
+  for (const role of ['hunt-feedback', 'battle-effects']) {
+    const descriptor = render.descriptors.find(row => row.role === role);
+    settle(descriptor.path, descriptor.bytes);
+  }
   const selected = new Map([...render.media, ...selectedMapProjections({ root: ROOT, input: web }).files, ...projectPublicMetadata({ root: ROOT, input: web }).media]);
   settle(PUBLIC_RUNTIME_INDEX_PATH, Buffer.from(`${JSON.stringify(publicRuntimeIndex(allow, index, selected), null, 2)}\n`));
 }

@@ -29,7 +29,7 @@ function cell(value,atlas){
  if(value.frame!==undefined){
   const [x,y,w,h]=value.frame;
   if(!Array.isArray(value.frame)||value.frame.length!==4||![x,y,w,h].every(Number.isInteger)
-   ||x<0||y<0||!positive(w)||!positive(h)||x+w>atlas.width||y+h>atlas.height||typeof value.blank!=='boolean')fail('FRAME');
+   ||x<0||y<0||!positive(w)||!positive(h)||(atlas?x+w>atlas.width||y+h>atlas.height:x!==0||y!==0)||typeof value.blank!=='boolean')fail('FRAME');
  }
 }
 function sequence(value){
@@ -43,7 +43,8 @@ function sequence(value){
 export function validatePublicRenderDescriptor(value,role){
  const kind=PUBLIC_RENDER_KINDS[role];
  const roots={
-  'battle-effects':['schemaVersion','kind','assetId','image','cells'],
+  // Geometry only (REFERENCE_ATLAS_UNPUBLISHED_20261217): the size and origin the effect pool places, no picture.
+  'battle-effects':['schemaVersion','kind','assetId','cells'],
   'raising-feedback':['schemaVersion','kind','assetId','cells'],
   'hunt-feedback':['schemaVersion','kind','assetId','banks'],
   'battle-audio':['schemaVersion','kind','assetId','sounds'],
