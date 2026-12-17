@@ -87,7 +87,8 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
         if (error) throw Object.assign(new Error(error.message), { reason: "ANONYMOUS_SIGNIN_FAILED" });
         user = data.user;
       }
-      const profile = await rpc("ensure_tamer_profile", { p_tamer_name: tamerName, p_rank_title: rankTitle, p_preferred_code: preferredCode, p_ace_partner: acePartner });
+      // The server issues the tamer code (migration 005): a code this device made up could be registered first by anyone who saw it.
+      const profile = await rpc("ensure_tamer_profile", { p_tamer_name: tamerName, p_rank_title: rankTitle, p_preferred_code: null, p_ace_partner: acePartner });
       if (profile?.ok === false) throw Object.assign(new Error(profile.message ?? profile.reason), { reason: profile.reason });
       identity = userToIdentity(user, profile);
       return identity;

@@ -2,6 +2,10 @@
 
 Repository rules live in [AGENTS.md](AGENTS.md); read it first.
 
+## HIVEMIND
+
+Follow the HIVEMIND section in AGENTS.md in every new project session. Run `node scripts/hivemind.mjs start` once at entry. For development automatically plan and claim the work, then hand off evidence. A resumed session contributing to an existing PR should run `begin` on its branch. Do not wait for the Owner to request tracking.
+
 ## Skills
 
 - [championship-art-production](.claude/skills/championship-art-production/SKILL.md):

@@ -169,3 +169,17 @@ test("2026-12-17: the hardening migration closes what the code review found and 
   assert.doesNotMatch(hard, /drop table|^\s*truncate\b|delete from public\.(tamer_|friendships|bind_)/im);
   for (const found of hard.match(/delete from public\.pvp_matches[\s\S]*?;/g)) assert.match(found, /status in \('finished', ?'disputed', ?'expired', ?'cancelled'\)/);
 });
+
+test("2026-12-17: the tamer code is issued by the server only, and the game sends none", () => {
+  const issued = fs.readFileSync("supabase/migrations/005_server_issued_tamer_code.sql", "utf8");
+  assert.match(issued, /^begin;$/m); assert.match(issued, /^commit;\s*$/m);
+  const fn = /create or replace function public\.ensure_tamer_profile\([\s\S]*?\n\$\$;/.exec(issued)[0];
+  assert.match(fn, /p_preferred_code text default null/, "the signature stays, so an older game still gets an answer");
+  assert.doesNotMatch(fn.replace(/--.*$/gm, "").replace(/p_preferred_code text default null/, ""), /p_preferred_code/, "the code a client sends is never read");
+  assert.match(fn, /v_code := public\.championship_random_tamer_code\(\);/);
+  assert.match(fn, /security definer\s+set search_path = ''/); assert.match(fn, /if v_uid is null then raise exception 'AUTH_REQUIRED'/);
+  assert.match(issued, /revoke all on function public\.ensure_tamer_profile\(text, text, text, jsonb\) from public, anon;/);
+  assert.doesNotMatch(issued, /^\s*(drop|delete|truncate|alter)\b/im);
+  const adapter = fs.readFileSync("src/championship/online/supabaseMode.js", "utf8");
+  assert.match(adapter, /p_preferred_code: null/);
+});

@@ -3986,7 +3986,7 @@ export function createChampionshipStandaloneApp({
           const profile=nativeIndividualProfile(createNativeHuntIndividual({species:nativeHuntSpeciesByIndex(effect.value),rng:{next:nextGameplayRandom}}));
           const allocation=allocateRaisingInstanceIdentity(instanceIdentity,instanceSources());
           raising=recordNativeGiftCreature(raising,{instanceId:allocation.instanceId,speciesId:`species-${String(effect.value).padStart(3,'0')}`,
-            displayName:profile.name,enclosedAt:now(),cageId:cageIds[0],nativeProfile:profile});
+            displayName:null,enclosedAt:now(),cageId:cageIds[0],nativeProfile:profile}); // unnamed: every screen shows the species in the display language
           instanceIdentity=allocation.state;synchronizeNativeRaisingActors();
           registeredSpeciesValue=retainOwnedBookSpecies(registeredSpeciesValue,creature,raising.collection);
         }else if(effect.kind===5)nativeMessages=normalizeNativeRaisingMessages({...nativeMessages,cake:effect.value});

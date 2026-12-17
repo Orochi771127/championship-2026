@@ -147,7 +147,7 @@ const near = (a, b, slack) => a.length === b.length && a.every((value, i) => Mat
     await a.press("enter"); await b.page.getByText("離開房間", { exact: true }).click();
     note("the other one is told when the room empties", await until(async () => (await a.page.locator('.da-room__card[data-who="peer"] .da-room__mark').innerText()) === "等朋友輸入房號", 5000) === true);
     await a.page.locator('[data-room="leave"]').click(); await sleep(500);
-    note("leaving goes back to the team", await a.state() === "SELECT" && await a.page.locator('[data-room="enter"]').innerText() === "房號對戰");
+    note("leaving goes back to the team", await a.state() === "SELECT" && await a.page.locator('[data-room="enter"]').innerText() === "3v3 房號對戰");
   } catch (error) { note("run", false, error.message.split("\n")[0]); for (const side of both) await side.shot("fail").catch(() => {}); }
   note("no page errors", errors.length === 0, errors.slice(0, 5).join(" ; "));
   clearInterval(timer); await browser.close();

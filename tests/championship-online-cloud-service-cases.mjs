@@ -8,7 +8,7 @@ import fs from "node:fs";
 import { resolveOnlineServiceConfig, refuseOnlineKeyReason, refuseOnlineUrlReason } from "../src/championship/online/onlineServiceConfig.js";
 import { createLocalSimulationAdapter } from "../src/championship/online/localSimulationMode.js";
 import { createSupabaseAdapter } from "../src/championship/online/supabaseMode.js";
-import { createChampionshipCloudService } from "../src/championship/online/championshipCloudService.js";
+import { createChampionshipCloudService, authReturnReason } from "../src/championship/online/championshipCloudService.js";
 import { createCloudAutoBackup } from "../src/championship/online/cloudAutoBackup.js";
 import { createPvpRoomSession, PVP_COUNTDOWN_MS } from "../src/championship/online/pvpRoomSession.js";
 import { buildCloudSaveEnvelope, sha256Hex, summarizeSaveText, confirmsSync } from "../src/championship/online/cloudSaveEnvelope.js";
@@ -206,7 +206,7 @@ function fakeCloud({ linked = true } = {}) {
   function open(kept, online) {
     const nav = { onLine: online }, handlers = {}, win = { addEventListener(type, fn) { handlers[type] = fn; }, removeEventListener() {} };
     const library = { createClient: () => ({ auth: { async getSession() { return { data: { session: kept.session } }; }, async signInAnonymously() { signups++; kept.session = { user: user() }; return { data: kept.session, error: null }; },
-      async signOut() { kept.session = null; return { error: null }; } }, async rpc(name, args) { const data = rpc[name](args ?? {}); return data ? { data, error: null } : { data: null, error: { message: "Failed to fetch" } }; } }) };
+      async signOut() { kept.session = null; return { error: null }; }, async linkIdentity() { return { error: null }; } }, async rpc(name, args) { const data = rpc[name](args ?? {}); return data ? { data, error: null } : { data: null, error: { message: "Failed to fetch" } }; } }) };
     const service = createChampionshipCloudService({ config: resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_x", accountFeaturesEnabled: true }, runtime: null }),
       win, nav, sessionStorage: createChampionshipOnlineSessionPort({ storage: kept.storage }), loadLibrary: async () => library });
     return { service, kept, reload: () => open(kept, true), goOnline() { nav.onLine = true; handlers.online(); } };
@@ -222,7 +222,8 @@ test("the Supabase adapter signs in anonymously once, keeps the uid through emai
   const adapter = createSupabaseAdapter({ library: fakeLibrary(log), url: PROJECT, anonKey: "sb_publishable_x", sessionStorage: port, win: noWin, setIntervalFn: () => 0, clearIntervalFn() {} });
   assert.deepEqual(log[0], ["createClient", PROJECT, "sb_publishable_x", "championship-online", true, "pkce"]);
   const identity = await adapter.ensureIdentity({ preferredCode: "482916035", tamerName: "T" });
-  assert.equal(identity.userId, "u1"); assert.equal(identity.tamerCode, "482916035"); assert.equal(identity.isAnonymous, true);
+  // Review 2026-12-17: the server issues the code; the one this device made up is not sent.
+  assert.equal(identity.userId, "u1"); assert.equal(identity.tamerCode, "555000111"); assert.equal(identity.isAnonymous, true);
   await adapter.ensureIdentity({}); assert.equal(log.filter(e => e[0] === "anon").length, 1, "a second ensure reuses the session");
   assert.equal((await adapter.bindEmail("a@b.c")).step, "OTP_SENT");
   const bound = await adapter.verifyEmailOtp("a@b.c", "123456"); assert.equal(bound.identity.email, "a@b.c"); assert.equal(bound.identity.isAnonymous, false); assert.equal(bound.identity.userId, "u1");
@@ -264,7 +265,7 @@ test("the facade simulates only without a cloud; a configured cloud that cannot 
   const cloud = createChampionshipCloudService({ config: configured, win: noWin, nav: { onLine: true }, sessionStorage: createChampionshipOnlineSessionPort({ storage }), loadLibrary: async () => fakeLibrary(log),
     hooks: { preferredCode: () => "777000333", tamerName: () => "T" } });
   const id = await cloud.getIdentitySummary();
-  assert.equal(id.mode, "SUPABASE"); assert.equal(id.tamerCode, "777000333"); assert.equal(id.simulated, false);
+  assert.equal(id.mode, "SUPABASE"); assert.equal(id.tamerCode, "555000111"); assert.equal(id.simulated, false);
   const text = JSON.stringify({ schemaVersion: 5, progression: { revision: 3 } });
   const first = await cloud.backupNow(text); assert.equal(first.ok, true); assert.equal(cloud.state.syncState, "SYNCED"); assert.equal(cloud.state.lastSync.serverRevision, 1);
   // A library that does not load answers like a lost network: no simulated backup, and the panel does not break.
@@ -434,6 +435,46 @@ test("an ended session of a linked account asks for a sign-in and never becomes 
   const guests = fakeCloud({ linked: false }), guest = guests.device();
   await guest.service.backupNow(saveText("a", 1));
   assert.equal((await guest.service.backupInBackground(saveText("a", 2))).reason, "NOT_LINKED");
+});
+
+test("review 2026-12-17: a device remembers its account's logins, tells another account apart, and can go back to its own", async () => {
+  const cloud = fakeCloud(), phone = cloud.device();
+  await phone.service.getIdentitySummary();
+  const own = phone.service.state.account;
+  assert.deepEqual([own.userId, own.linked, [...own.providers]], ["u1", true, ["google"]]);
+  // The session ended and the player signed in with a login of another account.
+  phone.kept.session = { user: { id: "u2", is_anonymous: false, identities: [{ provider: "facebook" }] } };
+  const page = phone.reload(), before = page.service.state.account;
+  assert.deepEqual([before.userId, [...before.providers]], ["u1", ["google"]]);
+  const now = await page.service.refreshIdentity();
+  assert.equal(now.userId, "u2"); assert.notEqual(before.userId, now.userId);
+  assert.equal((await page.service.returnToAccount(before)).ok, true);
+  assert.equal(page.kept.session, null);
+  const back = page.reload(), summary = await back.service.getIdentitySummary();
+  assert.deepEqual([back.service.state.account.userId, [...back.service.state.account.providers]], ["u1", ["google"]]);
+  assert.equal(summary.error, "SIGNED_OUT"); assert.equal(summary.isAnonymous, false);
+});
+
+test("review 2026-12-17: only a link this device started may go on to a sign-in, once and for that login", async () => {
+  const guests = fakeCloud({ linked: false }), guest = guests.device();
+  assert.equal(guest.service.takeLinkAttempt("google"), false);
+  assert.equal((await guest.service.bindProvider("google")).redirect, true);
+  const returned = guest.reload();
+  assert.equal(returned.service.takeLinkAttempt("facebook"), false);
+  assert.equal(returned.service.takeLinkAttempt("google"), false, "the note is spent by the first question");
+  await guest.service.bindProvider("line");
+  assert.equal(guest.reload().service.takeLinkAttempt("line"), true);
+  assert.equal(guest.reload().service.takeLinkAttempt("line"), false);
+});
+
+test("review 2026-12-17: a provider's refusal is named for what it is", () => {
+  assert.equal(authReturnReason({ errorCode: "access_denied", description: "The user denied the request" }), "CANCELLED");
+  assert.equal(authReturnReason({ errorCode: "identity_already_exists", description: "Identity is already linked to another user" }), "IDENTITY_ALREADY_EXISTS");
+  assert.equal(authReturnReason({ errorCode: "email_exists", description: "A user with this email address has already been registered" }), "IDENTITY_ALREADY_EXISTS");
+  assert.equal(authReturnReason({ errorCode: "unexpected_failure", description: "Error getting user email from external provider" }), "PROVIDER_EMAIL_MISSING");
+  assert.equal(authReturnReason({ errorCode: "server_error", description: "" }), "NETWORK");
+  for (const locale of Object.keys(ONLINE_COPY)) for (const key of ["reasonPROVIDER_EMAIL_MISSING", "otherAccountTitle", "otherAccountBody", "otherAccountBodyPlain", "otherAccountUse", "otherAccountBack", "otherAccountBackDone"])
+    assert.ok(ONLINE_COPY[locale][key], `${locale} ${key}`);
 });
 
 test("automatic backup spaces uploads out, sends what waits when the page is left, and reports a choice once", async () => {

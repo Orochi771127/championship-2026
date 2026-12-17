@@ -2098,12 +2098,12 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 
 /* Online 3v3 by room number (ONLINE_ARENA_3V3_20261217) */
 .da-panel--room { width:min(640px, 100%); text-align:center; }
-.da-panel--room:where(:not([hidden])) { display:grid; gap:12px; }
+.da-panel--room:where(:not([hidden])) { display:grid; grid-template-columns:minmax(0, 1fr); gap:12px; }
 .da-panel--room :is(.da-title, .da-note) { margin:0; }
 .da-panel--room .da-actions { margin-top:2px; }
 .da-panel--room .da-btn { min-height:48px; }
 .da-room__copy { min-width:72px; padding-inline:14px; }
-.da-room__outside:where(:not([hidden])) { display:grid; gap:10px; justify-items:center; }
+.da-room__outside:where(:not([hidden])) { display:grid; grid-template-columns:minmax(0, 1fr); gap:10px; justify-items:center; }
 .da-room__outside > .da-btn { width:min(320px, 100%); font-size:calc(19px * var(--text-scale-hud, 1)); }
 .da-room__or { margin:0; font-weight:700; opacity:.85; }
 .da-room__typed { display:flex; gap:8px; width:min(320px, 100%); }
@@ -2112,7 +2112,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   font-family:inherit; font-size:calc(24px * var(--text-scale-hud, 1)); font-weight:900; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:.14em; text-align:center; }
 .da-room__input::placeholder { color:#14141f; opacity:.28; }
 .da-room__input:focus-visible { outline:3px solid var(--ax-yellow, #ffd23f); outline-offset:2px; }
-.da-room__inside:where(:not([hidden])) { display:grid; gap:12px; }
+.da-room__inside:where(:not([hidden])) { display:grid; grid-template-columns:minmax(0, 1fr); gap:12px; }
 .da-room__coderow { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 12px; }
 .da-room__label { font-weight:800; }
 .da-room__code { font-size:calc(40px * var(--text-scale-hud, 1)); line-height:1; font-weight:900; letter-spacing:.1em; font-variant-numeric:tabular-nums; color:var(--ax-ink, #14141f); user-select:text; -webkit-user-select:text; }
@@ -2137,4 +2137,9 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   .da-panel--room > .da-note { display:none; }
   .da-room__code { font-size:calc(30px * var(--text-scale-hud, 1)); }
   .da-room__face { flex-basis:48px; } .da-room__faces { min-height:40px; } .da-room__card { padding:6px; gap:3px; }
+}
+/* 連線對戰 → 3v3 競技場 (Owner 2026-12-17): on an upright phone three keys can share the row; then each keeps its name whole
+   (a break only at a space), in a size that fits six characters on a 375 screen. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .da-panel--select .da-actions:has(> .da-btn:nth-child(3)) .da-btn { padding-inline: 4px; font-size: calc(14px * var(--text-scale-hud, 1)); line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
 }

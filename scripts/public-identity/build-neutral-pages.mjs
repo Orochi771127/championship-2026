@@ -15,7 +15,7 @@ import {deriveHostContract} from './derive-neutral-host.mjs';
 import {makeNeutralDelivery} from './neutral-delivery-contract.mjs';
 import {makeSpeciesAliases,makeVfxAliases} from './identity-aliases.mjs';
 import {assertNoTrademark} from './trademark-guard.mjs';
-import {nativeTextTokens,nativeTextHits} from './native-text-projection.mjs';
+import {nativeTextHits} from './native-text-projection.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
@@ -95,7 +95,6 @@ assert.ok(!pattern.test(JSON.stringify(marker))&&!pattern.test(hostPlan.manifest
 // Other companies' brand names are refused in every published path and text file (PL-002).
 assertNoTrademark('RECEIPT',JSON.stringify(marker));assertNoTrademark('RECEIPT',hostPlan.manifestBytes.toString('utf8'));
 // The cartridge's own sentences and creature names are refused as well.
-const nativeTokens=nativeTextTokens(p=>read(path.join(root,p)));
 for(const r of files){
  assert.ok(!pattern.test(r.path),'LEGACY_NAME_IN_PUBLIC_PATH');
  assertNoTrademark('PATH',r.path);
@@ -103,7 +102,7 @@ for(const r of files){
   const text=fs.readFileSync(path.join(out,r.path),'utf8');
   assert.ok(!pattern.test(text),'LEGACY_NAME_IN_PUBLIC_FILE '+r.path);
   assertNoTrademark('FILE '+r.path,text);
-  assert.deepEqual(nativeTextHits(text,nativeTokens),[],'NATIVE_TEXT_IN_PUBLIC_FILE '+r.path);
+  assert.deepEqual(nativeTextHits(text),[],'NATIVE_TEXT_IN_PUBLIC_FILE '+r.path);
  }
 }
 console.log(JSON.stringify({status:'NEUTRAL_CANDIDATE_PASSED',files:report.checkedFiles,buildId,identityContractSha256:hostPlan.manifestSha256,commit:liveSource}));

@@ -1,0 +1,32 @@
+{
+ "id": "art:ui:online-ways:r1",
+ "rightsStatus": "ORIGINAL_GENERATED",
+ "provenance": "Generated 2026-12-17 by Codex (codex.exe 0.167 exec, gpt-6.3-astra, built-in image tool) from the written brief in briefs/b001.md, at the Owner's direction (2026-12-17, on seeing the line-drawing placeholders of the two online battle keys: 「這個圖好醜喔，可不可以讓codex生成比較好看的美術圖」). Inputs: the brief text, three of Codex's own stickers already in this product (art:ui:wave-run:r1 key-continue and wave-flag, art:ui:tamer-emblems:r1 evolve-ready) and two screenshots of this product's own screens (the chooser with the placeholders, the 3v3 arena during a fight; isolated QA origin) as style and context only; no ROM frame, research-library file or third-party character was an input. Two options of each picture were drawn; option 1 of each was chosen by Claude. Masters are 1448 x 1086 RGBA PNG kept outside the repository; each runtime file is the master cropped to its drawing, scaled into 512 x 384 with a 10 px margin and saved as WebP (quality 92, full alpha quality).",
+ "scope": "Two pictures for the online battle chooser (自走棋對戰, 3v3 競技場), ONLINE_BATTLE_ONE_ENTRY_20261217; presentation only, no gameplay or commercial-rights claim",
+ "files": [
+  {
+   "path": "assets/production/ui/online-ways-r1/auto.webp",
+   "key": "auto",
+   "size": [
+    512,
+    384
+   ],
+   "sha256": "1f90f5d71e6c7b37ed08ea7f5a9f482a00baec6ce714394aeaedd6eedc20ddad",
+   "masterSha256": "652bb1c0ad4d7199001f9d3992d6af3d777d227a5157a1655b5d80a5769ee7fa",
+   "master": "auto-1.png",
+   "brief": "briefs/b001.md"
+  },
+  {
+   "path": "assets/production/ui/online-ways-r1/arena.webp",
+   "key": "arena",
+   "size": [
+    512,
+    384
+   ],
+   "sha256": "4031c7e50a3b21d45c84bd01a80a5785cf08e9894671b3461f6e1e2970d99f1b",
+   "masterSha256": "22741831e513f2cc8b96321c03619d0d2f7b01ec2f880dd8805b64501b828b56",
+   "master": "arena-1.png",
+   "brief": "briefs/b001.md"
+  }
+ ]
+}

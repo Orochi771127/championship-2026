@@ -19,6 +19,8 @@
     "node_modules/three/examples/jsm/loaders/GLTFLoader.js",
     "node_modules/three/examples/jsm/utils/BufferGeometryUtils.js",
     "node_modules/three/examples/jsm/utils/SkeletonUtils.js",
+    "src/championship/app/arenaRecordPort.js",
+    "src/championship/app/arenaRoomPanel.js",
     "src/championship/app/assetPrefetch.js",
     "src/championship/app/autosaveScheduler.js",
     "src/championship/app/badgeUnlockText.js",
@@ -41,8 +43,6 @@
     "src/championship/app/championshipStandaloneApp.js",
     "src/championship/app/championshipStandaloneMessages.js",
     "src/championship/app/championshipStandaloneSave.js",
-    "src/championship/app/arenaRecordPort.js",
-    "src/championship/app/arenaRoomPanel.js",
     "src/championship/app/championshipStatusBar.js",
     "src/championship/app/championshipStorageGuard.js",
     "src/championship/app/championshipToolbar.js",
@@ -51,12 +51,12 @@
     "src/championship/app/cyberGachaPhysics.js",
     "src/championship/app/cyberGachaView.js",
     "src/championship/app/dataArenaScreen.js",
-    "src/championship/app/partnerListScreen.js",
     "src/championship/app/downloadSaveBackup.js",
     "src/championship/app/elementChartModal.js",
     "src/championship/app/friendsDrawer.js",
     "src/championship/app/friendsPlaytestPolicy.js",
     "src/championship/app/futureSystemsPort.js",
+    "src/championship/app/gamepadInputMapper.js",
     "src/championship/app/gateHuntPresentationSource.js",
     "src/championship/app/helpScreen.js",
     "src/championship/app/hexWorldEditor.js",
@@ -90,7 +90,11 @@
     "src/championship/app/openingStoryPresentation.js",
     "src/championship/app/openingStoryScript.js",
     "src/championship/app/partnerEvolutionCompass.js",
+    "src/championship/app/partnerListScreen.js",
     "src/championship/app/phase1ProductCreatures.js",
+    "src/championship/app/playerAnalyticsBridge.js",
+    "src/championship/app/playerAnalyticsConsentUi.js",
+    "src/championship/app/playtestFeedbackDialog.js",
     "src/championship/app/portraitFrame.js",
     "src/championship/app/qaUnlock.js",
     "src/championship/app/raisingGroundSupport.js",
@@ -125,16 +129,16 @@
     "src/championship/app/ui/arcadeFx.js",
     "src/championship/app/ui/firstHint.js",
     "src/championship/app/ui/firstStepLocks.js",
-    "src/championship/app/ui/firstStepUnlock.js",
     "src/championship/app/ui/firstStepsLine.js",
+    "src/championship/app/ui/firstStepUnlock.js",
     "src/championship/app/ui/huntGateCurtain.js",
     "src/championship/app/ui/loadingWalker.js",
     "src/championship/app/ui/menuEntryGlyphs.js",
     "src/championship/app/ui/modeCardMarks.js",
-    "src/championship/app/ui/modeCardSets.js",
     "src/championship/app/ui/modeCards.js",
-    "src/championship/app/ui/partnerCardIcon.js",
+    "src/championship/app/ui/modeCardSets.js",
     "src/championship/app/ui/overLimitPress.js",
+    "src/championship/app/ui/partnerCardIcon.js",
     "src/championship/app/ui/ranchPartnerPointer.js",
     "src/championship/app/ui/syncGainPanel.js",
     "src/championship/app/uiDialog.js",
@@ -148,9 +152,9 @@
     "src/championship/battle/battleActionApplication.js",
     "src/championship/battle/battleActionSelection.js",
     "src/championship/battle/battleAiAdaptation.js",
-    "src/championship/battle/battleCastAdaptation.js",
     "src/championship/battle/battleBurst.js",
     "src/championship/battle/battleCandidateBuckets.js",
+    "src/championship/battle/battleCastAdaptation.js",
     "src/championship/battle/battleCatalogs.js",
     "src/championship/battle/battleContactTargeting.js",
     "src/championship/battle/battleCreatureBuild.js",
@@ -223,6 +227,7 @@
     "src/championship/contracts/evidenceTaxonomy.js",
     "src/championship/contracts/productArenaMoves.js",
     "src/championship/contracts/productArenaProfile.js",
+    "src/championship/contracts/productArenaRecord.js",
     "src/championship/contracts/productAwakeningOverdrive.js",
     "src/championship/contracts/productBattleStyle.js",
     "src/championship/contracts/productBattleTransport.js",
@@ -237,8 +242,6 @@
     "src/championship/contracts/productOriginalSpecies.js",
     "src/championship/contracts/productPartnerStats.js",
     "src/championship/contracts/productPartnerTendency.js",
-    "src/championship/contracts/productWorldSurvival.js",
-    "src/championship/contracts/productArenaRecord.js",
     "src/championship/contracts/productPasswordTransport.js",
     "src/championship/contracts/productSpeciesData.js",
     "src/championship/contracts/productSpeciesExtensions.js",
@@ -248,7 +251,10 @@
     "src/championship/contracts/productTamerSkillCards.js",
     "src/championship/contracts/productTamerTalents.js",
     "src/championship/contracts/productWaveRun.js",
+    "src/championship/contracts/productWorldSurvival.js",
     "src/championship/contracts/speciesTaxonomy.js",
+    "src/championship/contracts/tamerCode.js",
+    "src/championship/data/journeyZoneRoutes.js",
     "src/championship/data/monsterVisualAnchors218.js",
     "src/championship/data/storyRiftChapters.js",
     "src/championship/data/storyRiftMap.js",
@@ -334,6 +340,7 @@
     "src/championship/kernel/ChampionshipSavePortR2.js",
     "src/championship/modes/championshipModeRegistry.js",
     "src/championship/modes/createChampionshipModeShell.js",
+    "src/championship/modes/dataArena/dataArenaChain.js",
     "src/championship/modes/dataArena/dataArenaCombos.js",
     "src/championship/modes/dataArena/dataArenaConfig.js",
     "src/championship/modes/dataArena/dataArenaEligibility.js",
@@ -341,32 +348,36 @@
     "src/championship/modes/dataArena/dataArenaMoveCatalogV2.js",
     "src/championship/modes/dataArena/dataArenaNav.js",
     "src/championship/modes/dataArena/dataArenaPb324Catalog.js",
-    "src/championship/modes/dataArena/dataArenaProps.js",
     "src/championship/modes/dataArena/dataArenaPersonality.js",
+    "src/championship/modes/dataArena/dataArenaProps.js",
     "src/championship/modes/dataArena/dataArenaRelay.js",
     "src/championship/modes/dataArena/dataArenaRelayArena.js",
-    "src/championship/modes/dataArena/dataArenaStageMechanic.js",
     "src/championship/modes/dataArena/dataArenaRelayElements.js",
     "src/championship/modes/dataArena/dataArenaRelayKits.js",
     "src/championship/modes/dataArena/dataArenaRelayMaps.js",
     "src/championship/modes/dataArena/dataArenaRelayRoster.js",
-    "src/championship/modes/dataArena/dataArenaReplay.js",
     "src/championship/modes/dataArena/dataArenaRemote.js",
+    "src/championship/modes/dataArena/dataArenaReplay.js",
+    "src/championship/modes/dataArena/dataArenaRivalDraft.js",
     "src/championship/modes/dataArena/dataArenaSave.js",
     "src/championship/modes/dataArena/dataArenaSimulation.js",
+    "src/championship/modes/dataArena/dataArenaSpeciesStats.js",
+    "src/championship/modes/dataArena/dataArenaStageMechanic.js",
     "src/championship/modes/dataArena/dataArenaSurvival.js",
     "src/championship/modes/dataArena/dataArenaTacticalArts.js",
     "src/championship/modes/dataArena/dataArenaUnifiedAI.js",
     "src/championship/modes/dataArena/dataArenaUpgrades.js",
+    "src/championship/online/accountSaveFollow.js",
+    "src/championship/online/arenaMatchSync.js",
+    "src/championship/online/arenaRoomLink.js",
     "src/championship/online/championshipCloudService.js",
     "src/championship/online/cloudAutoBackup.js",
-    "src/championship/online/accountSaveFollow.js",
-    "src/championship/contracts/tamerCode.js",
     "src/championship/online/cloudSaveEnvelope.js",
     "src/championship/online/localSimulationMode.js",
     "src/championship/online/onlineServiceConfig.js",
-    "src/championship/online/arenaMatchSync.js",
-    "src/championship/online/arenaRoomLink.js",
+    "src/championship/online/playerAnalyticsConsent.js",
+    "src/championship/online/playerAnalyticsCore.js",
+    "src/championship/online/playerAnalyticsTransport.js",
     "src/championship/online/pvpRoomSession.js",
     "src/championship/online/supabaseLoader.js",
     "src/championship/online/supabaseMode.js",
@@ -408,34 +419,47 @@
     "src/championship/presentation/cm07Ambient.js",
     "src/championship/presentation/combatMoveAudioEngine.js",
     "src/championship/presentation/completedOriginalUi20261007.js",
+    "src/championship/presentation/dataArena/arenaPixelParts.js",
     "src/championship/presentation/dataArena/dataArenaAudio.js",
     "src/championship/presentation/dataArena/dataArenaCamera.js",
     "src/championship/presentation/dataArena/dataArenaCharacterAction.js",
+    "src/championship/presentation/dataArena/dataArenaElectricPixelArt.js",
+    "src/championship/presentation/dataArena/dataArenaElectroBallParts.js",
     "src/championship/presentation/dataArena/dataArenaElementFx.js",
     "src/championship/presentation/dataArena/dataArenaEnvironment.js",
+    "src/championship/presentation/dataArena/dataArenaFirebird.js",
     "src/championship/presentation/dataArena/dataArenaInteractionArt.js",
     "src/championship/presentation/dataArena/dataArenaInteractionView.js",
     "src/championship/presentation/dataArena/dataArenaMoveAtlas.js",
     "src/championship/presentation/dataArena/dataArenaOriginalMoveFx.js",
     "src/championship/presentation/dataArena/dataArenaOriginalMovePreview.js",
+    "src/championship/presentation/dataArena/dataArenaPbCombatInk.js",
+    "src/championship/presentation/dataArena/dataArenaPbElectricContact.js",
+    "src/championship/presentation/dataArena/dataArenaPbFoliage.js",
+    "src/championship/presentation/dataArena/dataArenaPbForge.js",
     "src/championship/presentation/dataArena/dataArenaPbMoveScripts.js",
     "src/championship/presentation/dataArena/dataArenaPbMoveTemplates.js",
-    "src/championship/presentation/dataArena/dataArenaFirebird.js",
+    "src/championship/presentation/dataArena/dataArenaPbOrganicParts.js",
+    "src/championship/presentation/dataArena/dataArenaPbPartLibrary.js",
+    "src/championship/presentation/dataArena/dataArenaPbPixelBrush.js",
     "src/championship/presentation/dataArena/dataArenaPixelFxV2.js",
+    "src/championship/presentation/dataArena/dataArenaPixelJets.js",
     "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-    "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
     "src/championship/presentation/dataArena/dataArenaRelayEffects.js",
     "src/championship/presentation/dataArena/dataArenaRelayMapArt.js",
     "src/championship/presentation/dataArena/dataArenaReviewedMotion.js",
     "src/championship/presentation/dataArena/dataArenaRoster.js",
+    "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
     "src/championship/presentation/dataArena/dataArenaTextures.js",
     "src/championship/presentation/dataArena/dataArenaTournamentArt.js",
+    "src/championship/presentation/dataArena/dataArenaVoltPixelArt.js",
     "src/championship/presentation/dataArena/dataArenaVolumetricFx3D.js",
     "src/championship/presentation/dataArena/dataArenaVolumetricTerrain3D.js",
     "src/championship/presentation/databaseHeroPortraits.js",
     "src/championship/presentation/evolutionGlyphArt.js",
     "src/championship/presentation/finalHuntArt20261008.js",
     "src/championship/presentation/gameSfxSampleBank.js",
+    "src/championship/presentation/gradeAura.js",
     "src/championship/presentation/grounding/actorFootprint.js",
     "src/championship/presentation/grounding/facingTurn.js",
     "src/championship/presentation/grounding/sunShade.js",
@@ -447,13 +471,13 @@
     "src/championship/presentation/huntMobileReadouts.js",
     "src/championship/presentation/intRh2/careImageTextureScope.js",
     "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-    "src/championship/presentation/intRh2/ranchPixelIndicators.js",
     "src/championship/presentation/intRh2/raisingAppearanceFrame.js",
     "src/championship/presentation/intRh2/raisingContactShadow.js",
     "src/championship/presentation/intRh2/raisingFieldViewport.js",
     "src/championship/presentation/intRh2/raisingFootprintShadow.js",
     "src/championship/presentation/intRh2/raisingNativeSizing.js",
     "src/championship/presentation/intRh2/raisingZoomInput.js",
+    "src/championship/presentation/intRh2/ranchPixelIndicators.js",
     "src/championship/presentation/juicy/actionPortrait.js",
     "src/championship/presentation/juicy/codexShowcaseTheater.js",
     "src/championship/presentation/juicy/cyberMorphEvolutionRunner.js",
@@ -504,6 +528,7 @@
     "src/championship/presentation/ranchCastShadows.js",
     "src/championship/presentation/ranchContactHeight.js",
     "src/championship/presentation/ranchDecalFloor.js",
+    "src/championship/presentation/ranchGradeAura.js",
     "src/championship/presentation/ranchGroundContact.js",
     "src/championship/presentation/ranchGroundShadows.js",
     "src/championship/presentation/ranchPassages.js",
@@ -521,6 +546,7 @@
     "src/championship/presentation/sceneMusicCatalog.js",
     "src/championship/presentation/shopGoodsUiArt.js",
     "src/championship/presentation/stageBodySize.js",
+    "src/championship/presentation/starBattleLook.js",
     "src/championship/presentation/starEmblemArt.js",
     "src/championship/presentation/story/HybridStoryDirector.js",
     "src/championship/presentation/story/portraitVnOverlay.js",
@@ -591,6 +617,7 @@
     "src/championship/presentation/vs2/huntThree/actorTextureCache.mjs",
     "src/championship/presentation/vs2/huntThree/ambientLife.mjs",
     "src/championship/presentation/vs2/huntThree/authoredMapAssets.mjs",
+    "src/championship/presentation/vs2/huntThree/batchedActorLayer.mjs",
     "src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs",
     "src/championship/presentation/vs2/huntThree/dracoLifecycle.mjs",
     "src/championship/presentation/vs2/huntThree/drainFlow.mjs",
@@ -734,18 +761,6 @@
     "src/championship/time/monthlyCalendar.js",
     "src/championship/time/realtimeClock.js",
     "src/championship/time/weeklyTitleSchedule.js",
-    "src/data/championship/battleCharacterGeometry.js",
-    "src/data/championship/battleCharacterProfiles.js",
-    "src/data/championship/battleNativeMathTables.js",
-    "src/data/championship/nativeBookSpecies.js",
-    "src/data/championship/r2/fields/fieldInventoryR2.js",
-    "src/championship/worldMap/worldMapSession.js",
-    "src/championship/worldMap/worldLayoutPlanner.js",
-    "src/championship/worldMap/worldRun.js",
-    "src/championship/worldMap/worldZoneTerrain.js",
-    "src/championship/worldMap/worldFog.js",
-    "src/championship/worldMap/worldZoneScene.js",
-    "src/championship/worldMap/worldBulletLayer.mjs",
     "src/championship/worldMap/worldBattle.js",
     "src/championship/worldMap/worldBattleAi.js",
     "src/championship/worldMap/worldBattleFx.js",
@@ -754,50 +769,35 @@
     "src/championship/worldMap/worldBattleRoster.js",
     "src/championship/worldMap/worldBattleRules.js",
     "src/championship/worldMap/worldBehavior.js",
-    "src/championship/worldMap/worldExtraction.js",
-    "src/championship/worldMap/worldItems.js",
-    "src/championship/worldMap/worldRandom.js",
-    "src/championship/worldMap/worldTeams.js",
-    "src/championship/worldMap/worldLootFx.js",
-    "src/championship/worldMap/worldHud.js",
-    "src/championship/app/gamepadInputMapper.js",
-    "src/championship/modes/dataArena/dataArenaChain.js",
-    "src/championship/modes/dataArena/dataArenaRivalDraft.js",
-    "src/championship/modes/dataArena/dataArenaSpeciesStats.js",
-    "src/championship/presentation/vs2/huntThree/batchedActorLayer.mjs",
-    "src/championship/worldMap/worldWindupPose.js",
-    "src/championship/worldMap/worldFodderArt.js",
-    "src/championship/worldMap/worldSoak.js",
-    "src/championship/worldMap/worldBoons.js",
     "src/championship/worldMap/worldBoonPick.js",
-    "src/championship/presentation/gradeAura.js",
-    "src/championship/presentation/ranchGradeAura.js",
+    "src/championship/worldMap/worldBoons.js",
+    "src/championship/worldMap/worldBulletLayer.mjs",
+    "src/championship/worldMap/worldEventHud.js",
+    "src/championship/worldMap/worldEvents.js",
+    "src/championship/worldMap/worldExtraction.js",
+    "src/championship/worldMap/worldFodderArt.js",
+    "src/championship/worldMap/worldFog.js",
     "src/championship/worldMap/worldGateFx.js",
     "src/championship/worldMap/worldGlobe.js",
-    "src/championship/worldMap/worldEvents.js",
-    "src/championship/worldMap/worldEventHud.js",
-    "src/championship/presentation/starBattleLook.js",
+    "src/championship/worldMap/worldHud.js",
+    "src/championship/worldMap/worldItems.js",
+    "src/championship/worldMap/worldLayoutPlanner.js",
+    "src/championship/worldMap/worldLootFx.js",
+    "src/championship/worldMap/worldMapSession.js",
+    "src/championship/worldMap/worldRandom.js",
+    "src/championship/worldMap/worldRun.js",
+    "src/championship/worldMap/worldSoak.js",
     "src/championship/worldMap/worldTamerArt.js",
     "src/championship/worldMap/worldTamerPick.js",
-    "src/championship/presentation/dataArena/arenaPixelParts.js",
-    "src/championship/presentation/dataArena/dataArenaPbCombatInk.js",
-    "src/championship/presentation/dataArena/dataArenaElectricPixelArt.js",
-    "src/championship/presentation/dataArena/dataArenaElectroBallParts.js",
-    "src/championship/presentation/dataArena/dataArenaPbForge.js",
-    "src/championship/presentation/dataArena/dataArenaPbElectricContact.js",
-    "src/championship/presentation/dataArena/dataArenaPbFoliage.js",
-    "src/championship/presentation/dataArena/dataArenaPbOrganicParts.js",
-    "src/championship/presentation/dataArena/dataArenaPbPartLibrary.js",
-    "src/championship/presentation/dataArena/dataArenaPbPixelBrush.js",
-    "src/championship/presentation/dataArena/dataArenaPixelJets.js",
-    "src/championship/presentation/dataArena/dataArenaVoltPixelArt.js",
-    "src/championship/data/journeyZoneRoutes.js",
-    "src/championship/app/playerAnalyticsBridge.js",
-    "src/championship/app/playerAnalyticsConsentUi.js",
-    "src/championship/app/playtestFeedbackDialog.js",
-    "src/championship/online/playerAnalyticsConsent.js",
-    "src/championship/online/playerAnalyticsCore.js",
-    "src/championship/online/playerAnalyticsTransport.js"
+    "src/championship/worldMap/worldTeams.js",
+    "src/championship/worldMap/worldWindupPose.js",
+    "src/championship/worldMap/worldZoneScene.js",
+    "src/championship/worldMap/worldZoneTerrain.js",
+    "src/data/championship/battleCharacterGeometry.js",
+    "src/data/championship/battleCharacterProfiles.js",
+    "src/data/championship/battleNativeMathTables.js",
+    "src/data/championship/nativeBookSpecies.js",
+    "src/data/championship/r2/fields/fieldInventoryR2.js"
   ],
   "importMap": {
     "three": "./node_modules/three/build/three.module.js",
@@ -11373,6 +11373,8 @@
     "assets/production/ui/move-icons-r1/move_vineSnare_64.webp",
     "assets/production/ui/move-icons-r1/move_vortex_64.webp",
     "assets/production/ui/move-icons-r1/move_whiteout_64.webp",
+    "assets/production/ui/online-ways-r1/arena.webp",
+    "assets/production/ui/online-ways-r1/auto.webp",
     "assets/production/ui/skill-cards-r1/basic.cheer_128.webp",
     "assets/production/ui/skill-cards-r1/basic.cover_128.webp",
     "assets/production/ui/skill-cards-r1/basic.firstAid_128.webp",
@@ -56214,6 +56216,14 @@
         "sha256": "0f1171fba3a584bfb82dda22e9debdda0eadd3a29856e7f391e3f1f53fa5384d"
       },
       {
+        "path": "assets/production/ui/online-ways-r1/arena.webp",
+        "sha256": "4031c7e50a3b21d45c84bd01a80a5785cf08e9894671b3461f6e1e2970d99f1b"
+      },
+      {
+        "path": "assets/production/ui/online-ways-r1/auto.webp",
+        "sha256": "1f90f5d71e6c7b37ed08ea7f5a9f482a00baec6ce714394aeaedd6eedc20ddad"
+      },
+      {
         "path": "assets/production/ui/skill-cards-r1/basic.cheer_128.webp",
         "sha256": "825ee8c2822f8f3267760bb290886e734da4098074069741d5d32b34aa384a45"
       },
@@ -62843,7 +62853,7 @@
       },
       {
         "path": "championship.html",
-        "sha256": "7d92e00bd1fc8bf612b640cb86e7444db91c74dddd47c1c1728f3ec7e38d970e"
+        "sha256": "b6927a029ca47cedca0fb688928de3a04a0d98196bf587a4024b8ec84d2f7a4e"
       },
       {
         "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -62987,7 +62997,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "f86104547b9ed7b4062364bf6f63d04030c420e274b168c59c6e47bdfb33d60b"
+        "sha256": "ea229609d0ff85193d94048519f641ff041d35d1a46832706321b42d6cb015aa"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -63031,11 +63041,11 @@
       },
       {
         "path": "src/championship/app/dataArena.css",
-        "sha256": "17d03dac955806f8383eb900f439bea995cf54e03cfe22da372f0d381ec4f38b"
+        "sha256": "de3d1edd26028acb1a0cfb08f1f0406a527c40179a95c523516bd8dd3fda2476"
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "49e5271f9b171473a5d908b55d227c6270f3de47e0211f0a8e026c45ed6bc704"
+        "sha256": "24f4b4b76956359b95454bca811f0aa8806c8cd672d0756166a7d291c29b2291"
       },
       {
         "path": "src/championship/app/downloadSaveBackup.js",
@@ -63135,7 +63145,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "2dd71617770a62e0e0161b7e7148e37b546b63ab9173cc303d8d1c076c314b06"
+        "sha256": "d1c863de304a38fe9e77ab0441e4c75dc4762cfe4756bc0f3300b598731495ad"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -63179,7 +63189,7 @@
       },
       {
         "path": "src/championship/app/onlineAccountPanel.js",
-        "sha256": "de6e0d35aa539bd445f7409cbc923f7b113843b0b64a7c973d2be427b69cea6e"
+        "sha256": "0fbb4c4a5cef16adaf1b1bfff7e83d208337ad2f9c6f87b3882ed88dc6d7acda"
       },
       {
         "path": "src/championship/app/onlineBattleLobby.js",
@@ -63403,19 +63413,19 @@
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRounded-Bold.woff2",
-        "sha256": "517543730e449f16cf4c5c0d1f194dac3ae2a6501ffbffc5560375a8b27bac51"
+        "sha256": "1b1439dc89b87dab9953c4e3666d6e1a7fb8e3acae3e03add2f96392d9746760"
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRounded-Heavy.woff2",
-        "sha256": "9843b747260d15ad8329cbddf34137b9edf0f4d96d00a8d9d4b61320340c8105"
+        "sha256": "eefa5918eb30445aea3e75448a146bf8d5e0825611099152724d383fc7e291a2"
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Bold.woff2",
-        "sha256": "c01600fa4df9147a4fb612d03339fec564dff7c6b1fe9573ebaf5692bf539850"
+        "sha256": "ef1c8fa6da33d7e5342a073213a5d40ee938cb6d89d0a8d364ad716cc98db5cc"
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Heavy.woff2",
-        "sha256": "fc8efa12c818fc611e64a6d96cb33d2a243987307ac21c0ee6e7be26ec87cf19"
+        "sha256": "af4198b39e63363baf0954b338f7e000c30c02477a9e587687f2eb239520e0d6"
       },
       {
         "path": "src/championship/app/ui/fonts/OFL.txt",
@@ -63463,7 +63473,7 @@
       },
       {
         "path": "src/championship/app/ui/online.css",
-        "sha256": "7a16fe16fee877e0aa9e1f959b9a2136afeaa6248471938cf385b9741e501a9e"
+        "sha256": "d7397326f4f48f098be55b4bad51157a2e97266ff1d55d094f14ea300d41eb20"
       },
       {
         "path": "src/championship/app/ui/overLimitPress.js",
@@ -63523,7 +63533,7 @@
       },
       {
         "path": "src/championship/app/vs2Screens.js",
-        "sha256": "88b3b147607e78608695b96eacf079ce6c65aea3dac2af8f2e934bb170f5e476"
+        "sha256": "b3bce7a60c5c0917b6ccab4c6775dabd2b1f19f882e3e96ab363e33465bd75b9"
       },
       {
         "path": "src/championship/app/vs2Styles.css",
@@ -63539,7 +63549,7 @@
       },
       {
         "path": "src/championship/app/vs5Screens.js",
-        "sha256": "97aeee3b79bf56dcc6d2345ec505f6f32b3f54efbc00f5263ea496885fe0d23a"
+        "sha256": "95aed6b2fb6b2fb544859653c2de68cbb930b4eb945102b7ab655fd24ee26eed"
       },
       {
         "path": "src/championship/app/vs5Styles.css",
@@ -64439,7 +64449,7 @@
       },
       {
         "path": "src/championship/online/championshipCloudService.js",
-        "sha256": "2d964038198eb95777764b8ab11ee9fd3fda6a70fe848e9811762d46f2a8c71d"
+        "sha256": "7e1cb9dbb4e187f173451e83519544029a5143bb811bffe54b5681d2b4f5045e"
       },
       {
         "path": "src/championship/online/cloudAutoBackup.js",
@@ -64479,7 +64489,7 @@
       },
       {
         "path": "src/championship/online/supabaseMode.js",
-        "sha256": "3390e5076fc9366468f61cb0db16db0a2b1ef54c647fd0ddd37dc5de360f7f01"
+        "sha256": "fc9acff6fef1f1091651f11f72a12a4cf77793e2caf6875c80120fbd9e17b71a"
       },
       {
         "path": "src/championship/presentation/acceptedDatabasePortraits.js",
@@ -65791,11 +65801,11 @@
       },
       {
         "path": "src/championship/text/dataArenaText.js",
-        "sha256": "96dc2b56094554f9a3ed8b5b68f26c6cc975d181deaba0c96cbe79b9e0c44879"
+        "sha256": "e358a508ec77e65614d50a8e6ad8c3b907eb7162f890e7e1bb02048701310e3f"
       },
       {
         "path": "src/championship/text/dataArenaTextI18n.js",
-        "sha256": "f7b836ee7a08f2201bdc92656a559936a0d9b76a755d1270ef5138cc444a9cc4"
+        "sha256": "f93ff4e1276f5df44ba5fd9f9292ed256a73173d59558faad9ece08ac44918f4"
       },
       {
         "path": "src/championship/text/evolutionPresentationText.js",
@@ -65803,19 +65813,19 @@
       },
       {
         "path": "src/championship/text/gameText.en.js",
-        "sha256": "bfb322b24aa0e2478f8602c01aa5610944bfae0ffbf6e592133d30c465827ec4"
+        "sha256": "f004a569a08ee3f3e16d459ff17663a75a6d70621169abb9e11e8064ac1f0d99"
       },
       {
         "path": "src/championship/text/gameText.ja.js",
-        "sha256": "d667c5c1a12f7069925daf4f6ed288c2adcb4ff26663cb941558f3f8d1774ec3"
+        "sha256": "aa9bf9ae5ffd447d53e700c6e88d1d9eca71db1e6b029008fa2888771a0b2bc3"
       },
       {
         "path": "src/championship/text/gameText.th.js",
-        "sha256": "aa9beae0e01b8067ee0907b99acea66b1798c1824e1bc277c1fb07bfa50a48c3"
+        "sha256": "dd667395380a5b779437c9441c0b27153a6f9a17bf0047141019c0a886ca9d07"
       },
       {
         "path": "src/championship/text/gameText.vi.js",
-        "sha256": "1b835c219d464ce413e425da3792630fd4986a1746b7f005fe05eba009535bb0"
+        "sha256": "3ce039a2aabc3b427815779765d22bd9b2564910797cd1b418bbc0acb33a95d0"
       },
       {
         "path": "src/championship/text/growthStageTerms.js",
@@ -65855,7 +65865,7 @@
       },
       {
         "path": "src/championship/text/onlineText.js",
-        "sha256": "988c2140542cfa4a2f5fcbe39f190997fd7058d3774bf83b9cda1557524aa237"
+        "sha256": "52d68db713007c2c56910a04ac6b94dfc14a26412335a275088e2228941472e6"
       },
       {
         "path": "src/championship/text/openEvolutionText.js",
@@ -65911,7 +65921,7 @@
       },
       {
         "path": "src/championship/text/speciesNames.js",
-        "sha256": "9be7d80356cc69130cb76db8ca135daf2c58deb02cf9d265c5d31304e3b9bf0e"
+        "sha256": "5f6b0e9365aec741f269895bbbec83b9dbbbad9116ef83c02d155f58c98b4b14"
       },
       {
         "path": "src/championship/text/storyVnText.js",
@@ -65955,11 +65965,11 @@
       },
       {
         "path": "src/championship/text/uiText.en.js",
-        "sha256": "ab324c262e3a4d56ec44daabb9416be4d9734e6e5a64ca6865b54e9ff28505c6"
+        "sha256": "45daad9b53ef7454734fb82cb2cb9eefa408dded5da3a7bc1aea4f5e4f35fa2c"
       },
       {
         "path": "src/championship/text/uiText.ja.js",
-        "sha256": "cf16f66f91ee4497deccbcd43b91e09b36c19ef3006285e2b3601fb67911489f"
+        "sha256": "5e6ebeb99b8cc3862f8219ec09e38610e2354104125d1c6db1789b2f1a184e98"
       },
       {
         "path": "src/championship/text/uiText.js",
@@ -65967,11 +65977,11 @@
       },
       {
         "path": "src/championship/text/uiText.th.js",
-        "sha256": "cb143ded43bc1f2647e643bcdf28af115b292d61ebad643a4826f84dd2e24e2e"
+        "sha256": "39cf81edeedec6b0739125b58429d3ad280afac8794781fb8b9aee5fb4be39e9"
       },
       {
         "path": "src/championship/text/uiText.vi.js",
-        "sha256": "d6d34c7c98a015288ac97764da44d01cf928c218b3bd0ef832874a398e17700a"
+        "sha256": "300816054d4fe1987ad34fcf43c5f25d4a54735d779aed92d472ae1c821b42b4"
       },
       {
         "path": "src/championship/text/waveRunText.js",
@@ -65991,7 +66001,7 @@
       },
       {
         "path": "src/championship/text/zhHant.js",
-        "sha256": "144bea3a52d66f4c93a9f220ecf1a28abacd932f130e58bd2543c8e9b68a6074"
+        "sha256": "ea699c67c01d754c4d1d83f30f575809d51d69f3213c876c9ef7750becc39a9a"
       },
       {
         "path": "src/championship/time/championshipWorldClock.js",
@@ -66207,7 +66217,7 @@
       },
       {
         "path": "src/data/championship/catalogs/battle-title-event-strings.r1.json",
-        "sha256": "1d38d3fb7afbb2b1a35cb3c1c55f8a664e638f697155950674c97bd0955eac67"
+        "sha256": "667eaf298dbc7000550b4c36988ed8556346e52c645a8b22a4648db84281c11e"
       },
       {
         "path": "src/data/championship/catalogs/battle-title-events.r1.json",
@@ -66215,7 +66225,7 @@
       },
       {
         "path": "src/data/championship/catalogs/cage-definitions.r1.json",
-        "sha256": "c024d7b611d6d610e26fbadae84b8c9804f38ecf47baec06f5b4769e3a557ad4"
+        "sha256": "87f50364050e528380abcf505b16abf80aa8eb9b64403134f326f694bccff191"
       },
       {
         "path": "src/data/championship/catalogs/championship-pools.r1.json",
@@ -66235,11 +66245,11 @@
       },
       {
         "path": "src/data/championship/catalogs/gate-table.r1.json",
-        "sha256": "9c4740cbb9ffb37517c8281660f1fed35031b425cbb78e6ccb8b5dd981831ea3"
+        "sha256": "ea2f57f96f5cc21d474062224fa18593927a22c333a41828b5ec3354de174787"
       },
       {
         "path": "src/data/championship/catalogs/help-text.r1.json",
-        "sha256": "4f5221781fc77f1e6447630f5123ee9fa17a208f750facf67fa82f61b132bbe2"
+        "sha256": "9be3de28da4003cb60f91fc5738019d02a7255d6a80ace1d53f6285f183241a9"
       },
       {
         "path": "src/data/championship/catalogs/hunt-art-expansions-20261023.json",
@@ -66247,7 +66257,7 @@
       },
       {
         "path": "src/data/championship/catalogs/hunt-entry.r1.json",
-        "sha256": "fe0c26de5d9110711e372feabb255be12fffee0e4889d5e2bb9a4b3315bc3dc9"
+        "sha256": "f21c6ebcd8249d36965f002b2f075de1a24c4331f829ed8bcfef644cbd0df091"
       },
       {
         "path": "src/data/championship/catalogs/hunt-scene.r1.json",
