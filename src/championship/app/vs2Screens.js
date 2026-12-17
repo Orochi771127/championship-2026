@@ -1078,6 +1078,10 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
   // without it (the local development server) gets the bytes received so far
   // and a bar that only says "moving"; neither invents a number.
   let spokenStep = null;
+  // Every byte is here but the field is still being built (models, textures): say so instead of
+  // a percentage that stopped, and do not blame the network (seen 2026-12-16: 8.6 / 8.6 MB, 90%).
+  let downloaded = false;
+  const slowNote = () => uiText(downloaded ? '下載好了，場地佈置中；也可以先返回牧場。' : '網路較慢，仍在下載中；也可以先返回牧場。');
   const sizeText = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
   function showProgress(progress) {
     watchdog.activity();
@@ -1095,8 +1099,10 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
       loadingBytes.textContent = `${sizeText(progress.loaded)} / ${sizeText(progress.total)}`;
       walker?.setProgress(percent / 100);
       portalCharge(percent / 100);
-      step = `p${Math.floor(percent / 10)}`;
-      text = uiText('正在下載狩獵場 {percent}%', { percent: Math.floor(percent / 10) * 10 });
+      const done = progress.loaded >= progress.total;
+      step = done ? 'placing' : `p${Math.floor(percent / 10)}`;
+      text = done ? uiText('下載完成，正在佈置狩獵場…') : uiText('正在下載狩獵場 {percent}%', { percent: Math.floor(percent / 10) * 10 });
+      if (done !== downloaded) { downloaded = done; if (!loadingNote.hidden) loadingNote.textContent = slowNote(); }
     } else {
       loadingBar.dataset.indeterminate = 'true';
       loadingFill.style.removeProperty('width');
@@ -1116,7 +1122,7 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
   } catch { resources = null; }
   const slowNotice = setTimeout(() => {
     if (fieldHost.getAttribute('aria-busy') !== 'true' || load.signal.aborted) return;
-    loadingNote.textContent = uiText('網路較慢，仍在下載中；也可以先返回牧場。');
+    loadingNote.textContent = slowNote();
     loadingNote.hidden = false;
   }, slowNoticeMs);
   try {

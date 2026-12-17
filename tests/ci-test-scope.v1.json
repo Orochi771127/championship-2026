@@ -23,6 +23,7 @@
     "tests/championship-online-arena-3v3-cases.mjs",
     "tests/championship-online-arena-room-server-cases.mjs",
     "tests/championship-online-battle-entry-cases.mjs",
+    "tests/championship-boot-retry-cases.mjs",
     "tests/championship-arena-move-art-preload-cases.mjs",
     "tests/championship-pb-moves-any-mode-cases.mjs",
     "tests/championship-simplified-chinese-cases.mjs",

@@ -659,6 +659,15 @@
           message.textContent = words[slow ? 2 : 3]; retry.hidden = false;
         }
         function runtimeError() { failed(false); }
+        // The game's files did not arrive (a dropped connection, seen with HTTP/3 on 2026-12-16). Load once more
+        // without asking; a load that is already a reload, or a browser that cannot tell, shows the panel.
+        function filesFailed() {
+          if (ready) return;
+          let retried = true;
+          try { const entry = performance.getEntriesByType("navigation")[0]; retried = !entry || entry.type === "reload"; } catch (error) { retried = true; }
+          if (retried) { failed(false); return; }
+          clearTimeout(timer); window.location.reload();
+        }
         retry.addEventListener("click", () => { retry.disabled = true; window.location.reload(); });
         window.addEventListener("championship:ready", () => {
           ready = true; clearTimeout(timer); panel.hidden = true;
@@ -679,7 +688,7 @@
         const gameModule = document.createElement("script");
         gameModule.type = "module";
         gameModule.src = "./src/championship/app/main.js?v=settings-2";
-        gameModule.addEventListener("error", runtimeError, { once: true });
+        gameModule.addEventListener("error", filesFailed, { once: true });
         document.body.appendChild(gameModule);
       })();
     </script>
