@@ -257,38 +257,38 @@ const FIRST_EGG_ROWS = [
   ["聖耀蛋", "Radiant Egg", "聖光のタマゴ", "ไข่แสงศักดิ์สิทธิ์", "Trứng Thánh Quang"]
 ];
 
-// [stored name, en and vi, ja, th]: the 24 names the game gives a starter that the player did not name.
+// [stored name, en, ja, th, vi]: the 24 pet names shown for a starter that the player did not name.
 const STARTER_ROWS = [
-  ["デジデジ", "Dijidiji", "ディジディジ", "ดิจิดิจิ"],
-  ["デジコ", "Dijiko", "ディジコ", "ดิจิโกะ"],
-  ["デジオ", "Dijio", "ディジオ", "ดิจิโอะ"],
-  ["デジリン", "Dijirin", "ディジリン", "ดิจิริน"],
-  ["デジリータ", "Dijirita", "ディジリータ", "ดิจิริต้า"],
-  ["デジポン", "Dijipon", "ディジポン", "ดิจิปอน"],
-  ["デジタロウ", "Dijitaro", "ディジタロウ", "ดิจิทาโร่"],
-  ["デジジロウ", "Dijijiro", "ディジジロウ", "ดิจิจิโร่"],
-  ["デジッチ", "Dijichi", "ディジッチ", "ดิจิจจิ"],
-  ["デジスケ", "Dijisuke", "ディジスケ", "ดิจิสึเกะ"],
-  ["デジルス", "Dijirus", "ディジルス", "ดิจิรุส"],
-  ["デジヨン", "Dijiyon", "ディジヨン", "ดิจิยอน"],
-  ["デジーン", "Dijean", "ディジーン", "ดิจีน"],
-  ["デジックス", "Dijix", "ディジックス", "ดิจิกซ์"],
-  ["デジノスケ", "Dijinosuke", "ディジノスケ", "ดิจิโนะสึเกะ"],
-  ["デジエモン", "Dijibei", "ディジベエ", "ดิจิเบเอะ"],
-  ["デジタナ", "Dijitana", "ディジタナ", "ดิจิทานะ"],
-  ["デジジ", "Dijiji", "ディジジ", "ดิจิจิ"],
-  ["デジータ", "Dijita", "ディジータ", "ดิจีต้า"],
-  ["デジプー", "Dijipu", "ディジプー", "ดิจิปู"],
-  ["デジプス", "Dijips", "ディジプス", "ดิจิปุส"],
-  ["デジデ", "Dijide", "ディジデ", "ดิจิเดะ"],
-  ["デジドン", "Dijidon", "ディジドン", "ดิจิดอน"],
-  ["デジヤン", "Dijiyan", "ディジヤン", "ดิจิยัง"]
+  ["デジデジ", "Beanie", "まめた", "ถั่วน้อย", "Đậu Đậu"],
+  ["デジコ", "Dumpling", "だんご", "ดังโงะ", "Viên Viên"],
+  ["デジオ", "Lucky", "ふく", "นำโชค", "May Mắn"],
+  ["デジリン", "Jingle", "すず", "กระดิ่ง", "Chuông Nhỏ"],
+  ["デジリータ", "Twinkle", "きらり", "ดาวน้อย", "Sao Nhỏ"],
+  ["デジポン", "Mochi", "もち", "โมจิ", "Mochi"],
+  ["デジタロウ", "Taro", "さといも", "เผือก", "Khoai Môn"],
+  ["デジジロウ", "Chestnut", "くり", "เกาลัด", "Hạt Dẻ"],
+  ["デジッチ", "Jelly", "ゼリー", "เยลลี่", "Thạch"],
+  ["デジスケ", "Sesame", "ごま", "งาดำ", "Mè Đen"],
+  ["デジルス", "Cotton", "わたげ", "ปุยฝ้าย", "Bông Gòn"],
+  ["デジヨン", "Cookie", "クッキー", "คุกกี้", "Bánh Quy"],
+  ["デジーン", "Cocoa", "ココア", "โกโก้", "Ca Cao"],
+  ["デジックス", "Bubbles", "ぷくぷく", "ฟองฟอด", "Bong Bóng"],
+  ["デジノスケ", "Fluffy", "もふもふ", "ปุกปุย", "Xù Xù"],
+  ["デジエモン", "Cloudy", "もくもく", "เมฆน้อย", "Mây Nhỏ"],
+  ["デジタナ", "Dewdrop", "しずく", "หยดน้ำ", "Giọt Sương"],
+  ["デジジ", "Azuki", "あずき", "ถั่วแดง", "Đậu Đỏ"],
+  ["デジータ", "Yuzu", "ゆず", "ยูซุ", "Bưởi"],
+  ["デジプー", "Minty", "ミント", "มินต์", "Bạc Hà"],
+  ["デジプス", "Maple", "メープル", "เมเปิล", "Lá Phong"],
+  ["デジデ", "Honey", "はちみつ", "น้ำผึ้ง", "Mật Ong"],
+  ["デジドン", "Nori", "のり", "โนริ", "Rong Biển"],
+  ["デジヤン", "Sprout", "わかば", "ต้นกล้า", "Mầm Non"]
 ];
 
 const columns = (rows, pick) => Object.freeze(Object.fromEntries(LOCALES.map((locale, i) =>
   [locale, Object.freeze(Object.fromEntries(rows.map(row => [row[0], pick(row, i, locale)])))])));
 export const SPECIES_NAMES_BY_LOCALE = columns(SPECIES_ROWS, (row, i) => row[i + 1]);
-export const STARTER_NAMES_BY_LOCALE = columns(STARTER_ROWS, (row, i, locale) => row[{en: 1, vi: 1, ja: 2, th: 3}[locale]]);
+export const STARTER_NAMES_BY_LOCALE = columns(STARTER_ROWS, (row, i) => row[i + 1]);
 const FIRST_EGG_NAMES_BY_LOCALE = columns(FIRST_EGG_ROWS, (row, i) => row[i + 1]);
 
 /** The zh-Hant name of a species, or null. */

@@ -42,6 +42,12 @@ test('first eggs and automatic starter names are translated, typed names are not
     for (const [stored, zh] of Object.entries(STARTER_NAMES_ZH)) {
       assert.notEqual(starterName(stored), zh); assert.notEqual(starterName(stored), stored);
     }
+    const shown = Object.keys(STARTER_NAMES_ZH).map(starterName);
+    assert.equal(new Set(shown).size, 24);
+    for (const name of shown) {
+      assert.doesNotMatch(name, /di[gj]i|ディジ|デジ|ดิจิ/i, name);
+      assert.ok(!Object.values(SPECIES_NAMES_BY_LOCALE[locale]).includes(name), `${locale} ${name} is also a partner's name`);
+    }
     const partner = displayName => raisingDisplayName({displayName, speciesId: 'species-034', source: {kind: 'HUNT'}});
     assert.equal(partner('火甲龍'), speciesName(34)); assert.equal(partner(null), speciesName(34));
     for (const typed of ['龍寶貝', 'Lava Dragon', '小火']) assert.equal(partner(typed), typed);
