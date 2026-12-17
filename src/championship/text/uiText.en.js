@@ -1677,6 +1677,8 @@ export const TEXT_EN = Object.freeze({
   "已下載 {size}": "{size} downloaded",
   "正在下載狩獵場…": "Downloading the Hunting Ground…",
   "網路較慢，仍在下載中；也可以先返回牧場。": "Your connection is slow, but the download is still going. You can head back to the ranch for now.",
+  "下載完成，正在佈置狩獵場…": "Download complete. Setting up the Hunting Ground…",
+  "下載好了，場地佈置中；也可以先返回牧場。": "The download is done and the field is being set up. You can head back to the ranch for now.",
   "狩獵場下載沒有回應，請返回牧場後再試一次。": "The Hunting Ground download stopped responding. Return to the ranch and try again.",
   "狩獵場載入時間過長，請返回牧場後再試一次。": "The Hunting Ground took too long to load. Return to the ranch and try again.",
   "剩餘 {time}": "{time} left",

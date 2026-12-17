@@ -156451,7 +156451,7 @@
     },
     {
       "path": "championship.html",
-      "sha256": "ce7d859722f5a73c4c354b956fd5d41a47e49ccdb347f3583b5d65f6e814e2fb"
+      "sha256": "e95bc88a38202017164548362dc88e633ee3e20df235b0dd5d44a64b348a6930"
     },
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -157408,7 +157408,7 @@
     },
     {
       "path": "src/championship/app/vs2Screens.js",
-      "sha256": "88b3b147607e78608695b96eacf079ce6c65aea3dac2af8f2e934bb170f5e476"
+      "sha256": "b3bce7a60c5c0917b6ccab4c6775dabd2b1f19f882e3e96ab363e33465bd75b9"
     },
     {
       "path": "src/championship/app/vs2Styles.css",
@@ -159740,11 +159740,11 @@
     },
     {
       "path": "src/championship/text/uiText.en.js",
-      "sha256": "bf267c2ef0037067e1d2eaa9192abc1a65b1fcac7c7c5052b9cc9331a3b437db"
+      "sha256": "45260c223df338a186c6ca67f9a04c7d07c3026b0f64e6db6c8a392561402155"
     },
     {
       "path": "src/championship/text/uiText.ja.js",
-      "sha256": "15b8bce0ed4dfe3cf23fa9d5b99c1608dd0eabb91f867d69a90d7de6ad02a841"
+      "sha256": "7fa384b936166c25f2104bec99268b71d03bb58648e10802a290eba60b26be10"
     },
     {
       "path": "src/championship/text/uiText.js",
@@ -159752,11 +159752,11 @@
     },
     {
       "path": "src/championship/text/uiText.th.js",
-      "sha256": "0caaaf5c35d9bba30f26be5cdc4981fcfb2799624e33defff9ae1ac459476200"
+      "sha256": "14fde990e499bd9a41ae83c221d156a748bb67ffe1ebfa36b5a233c2aaa44143"
     },
     {
       "path": "src/championship/text/uiText.vi.js",
-      "sha256": "76a8d17bf0deab62fa5d224f1fd32de18bd7e37181f779b4e1e4d203b57f5c39"
+      "sha256": "f0dc9208b9f03b39a0eb2f5fb3d8c08cb0934201a6329b59f3319b089ef90bfc"
     },
     {
       "path": "src/championship/text/waveRunText.js",

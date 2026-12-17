@@ -1829,6 +1829,8 @@ export const TEXT_VI = Object.freeze({
   "已下載 {size}": "Đã tải xuống {size}",
   "正在下載狩獵場…": "Đang tải bãi săn…",
   "網路較慢，仍在下載中；也可以先返回牧場。": "Mạng chậm và vẫn đang tải xuống; bạn cũng có thể quay lại trang trại trước.",
+  "下載完成，正在佈置狩獵場…": "Đã tải xong. Đang dựng bãi săn…",
+  "下載好了，場地佈置中；也可以先返回牧場。": "Đã tải xong, đang dựng bãi săn; bạn cũng có thể quay lại trang trại trước.",
   "狩獵場下載沒有回應，請返回牧場後再試一次。": "Bãi săn tải mãi không phản hồi. Hãy về trang trại rồi thử lại.",
   "狩獵場載入時間過長，請返回牧場後再試一次。": "Bãi săn tải quá lâu. Hãy về trang trại rồi thử lại.",
   "剩餘 {time}": "{time} còn lại",
