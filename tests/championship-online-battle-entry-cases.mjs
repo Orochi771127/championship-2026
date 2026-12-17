@@ -85,6 +85,8 @@ test("every language names the door and both ways", () => {
   const zh = ONLINE_COPY["zh-Hant"];
   assert.equal(zh.linkTitle, "連線對戰"); assert.equal(zh.linkAuto, "自走棋對戰"); assert.equal(zh.linkArena, "3v3 競技場"); assert.equal(zh.roomTitle, "自走棋對戰");
   for (const copy of Object.values(ONLINE_COPY)) assert.equal(copy.roomTitle, copy.linkAuto, "the lobby is titled as its card");
+  // The live server issues six digits whatever the game asks for (migration 004), so the hint names no length.
+  for (const [locale, copy] of Object.entries(ONLINE_COPY)) assert.doesNotMatch(copy.roomPlaceholder, /\d/, `${locale} roomPlaceholder`);
   for (const [locale, copy] of Object.entries(DATA_ARENA_TEXT)) { assert.match(copy["room.key"], /3v3/, `${locale} room.key`); assert.match(copy["room.title"], /3v3/, `${locale} room.title`); }
   assert.equal(DATA_ARENA_TEXT["zh-Hant"]["room.title"], "3v3 競技場");
   assert.match(readFileSync(new URL("../src/championship/text/zhHant.js", import.meta.url), "utf8"), /HUB_LINK: "連線對戰"/);
