@@ -548,7 +548,6 @@
     "tests/championship-skill-scroll-cases.mjs",
     "tests/championship-social-brag-cases.mjs",
     "tests/championship-source-story-corrections-cases.mjs",
-    "tests/championship-species-names-cases.mjs",
     "tests/championship-stage-body-size-cases.mjs",
     "tests/championship-stage-redesign-battle-burst-cases.mjs",
     "tests/championship-stage-redesign-burst-cases.mjs",

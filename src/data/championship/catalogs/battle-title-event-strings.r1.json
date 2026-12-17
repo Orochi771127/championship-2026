@@ -4,7 +4,6 @@
   "catalogKind": "championship:2026:catalog:battle-title-event-strings",
   "sourceEvidence": "ROM_VERIFIED",
   "language": "ja",
-  "languageNote": "The cartridge under study is the Japanese YDIJ release, so these are the Japanese names the ROM itself carries. The gameplay footage in the research set is the English release, which is a different build; its English labels are NOT evidence for this ROM's string indices and no translation is invented here.",
   "source": {
     "file": "nitrofs/ui/txt/txt_list_txt.dat",
     "sha256": "e9f390cab3c61e4c17791f2253043a8d1ca9bfc036f48ea9723ef769ef8012b3",
@@ -25,502 +24,441 @@
   },
   "indexEvidence": "battle-title-events field00 runs 675..736 contiguously and field04 runs 737..798 contiguously, with field04 - field00 == 62 for all 62 records",
   "recordCount": 62,
+  "languageNote": "The cartridge's own Japanese text was taken out of this repository on 2026-12-17 (Owner decision). Only record numbers stay; the game shows its own copy from src/championship/text.",
   "records": [
     {
       "recordIndex": 0,
       "nameStringIndex": 675,
       "descriptionStringIndex": 737,
-      "name": "アクセストゥルーパー",
-      "description": "成長期のトイアグモンと\n１VS１のガチンコソロバトル！\n\n\n１ＶＳ１バトル",
-      "descriptionRaw": "成長期のトイアグモンと\\n１VS１のガチンコソロバトル！\\n\\n\\n\u001b\r１ＶＳ１\u001b\u0002バトル"
+      "name": "title-000",
+      "description": "title-000"
     },
     {
       "recordIndex": 1,
       "nameStringIndex": 676,
       "descriptionStringIndex": 738,
-      "name": "キャプテンリージョン",
-      "description": "むてきとよばれるコンビとバトル！\nタイトルホルダーは１体すくなく\n成熟期２体だがゆだんはできない！\n『成熟期』げんてい\n３ＶＳ２バトル",
-      "descriptionRaw": "むてきとよばれるコンビとバトル！\\nタイトルホルダーは１体すくなく\\n成熟期２体だがゆだんはできない！\\n\u001b\r『成熟期』\u001b\u0002げんてい\\n\u001b\r３ＶＳ２\u001b\u0002バトル"
+      "name": "title-001",
+      "description": "title-001"
     },
     {
       "recordIndex": 2,
       "nameStringIndex": 677,
       "descriptionStringIndex": 739,
-      "name": "サンシャインレボリューション",
-      "description": "ビッグ７とよばれる\nさいきょうレベルタイトルの１つ！\nそのれきしに　なをきざめ！\n\n３ＶＳ３バトル",
-      "descriptionRaw": "ビッグ７とよばれる\\nさいきょうレベルタイトルの１つ！\\nそのれきしに　なをきざめ！\\n\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-002",
+      "description": "title-002"
     },
     {
       "recordIndex": 3,
       "nameStringIndex": 678,
       "descriptionStringIndex": 740,
-      "name": "ベクターパーティション",
-      "description": "リーダーであるレナモンのワザを\nいかにおさえるかがしょうぶの\nポイント！\n\n３ＶＳ３バトル\n",
-      "descriptionRaw": "リーダーであるレナモンのワザを\\nいかにおさえるかがしょうぶの\\nポイント！\\n\\n\u001b\r３ＶＳ３\u001b\u0002バトル\\n"
+      "name": "title-003",
+      "description": "title-003"
     },
     {
       "recordIndex": 4,
       "nameStringIndex": 679,
       "descriptionStringIndex": 741,
-      "name": "ビットエージェント",
-      "description": "ツノモンのパワーにさえきをつければ\nむずかしいあいてではない！\n\n\n３ＶＳ３バトル\n",
-      "descriptionRaw": "ツノモンのパワーにさえきをつければ\\nむずかしいあいてではない！\\n\\n\\n\u001b\r３ＶＳ３\u001b\u0002バトル\\n"
+      "name": "title-004",
+      "description": "title-004"
     },
     {
       "recordIndex": 5,
       "nameStringIndex": 680,
       "descriptionStringIndex": 742,
-      "name": "タフデジタイザー",
-      "description": "パワーじまんのタッグチーム！\nＨＰをアップさせて　いどもう！\n\n『成長期』げんてい\n３ＶＳ３バトル",
-      "descriptionRaw": "パワーじまんのタッグチーム！\\nＨＰをアップさせて　いどもう！\\n\\n\u001b\r『成長期』\u001b\u0002げんてい\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-005",
+      "description": "title-005"
     },
     {
       "recordIndex": 6,
       "nameStringIndex": 681,
       "descriptionStringIndex": 743,
-      "name": "コアブレーカー",
-      "description": "究極体ファラオモンがとうじょう！\n１VS１のガチンコソロバトル。\nあらゆるテイマーがちゅうもくする\nタイトルマッチだ！\n１ＶＳ１バトル",
-      "descriptionRaw": "究極体ファラオモンがとうじょう！\\n１VS１のガチンコソロバトル。\\nあらゆるテイマーがちゅうもくする\\nタイトルマッチだ！\\n\u001b\r１ＶＳ１\u001b\u0002バトル"
+      "name": "title-006",
+      "description": "title-006"
     },
     {
       "recordIndex": 7,
       "nameStringIndex": 682,
       "descriptionStringIndex": 744,
-      "name": "シルバーフリーズ",
-      "description": "タイトルホルダーは成熟期３体のてごわいトリオ！　それにたいし\n１体で　いどまなければならない\nへんそくマッチだ！\n１ＶＳ３バトル",
-      "descriptionRaw": "タイトルホルダーは成熟期３体のてごわいトリオ！　それにたいし\\n１体で　いどまなければならない\\nへんそくマッチだ！\\n\u001b\r１ＶＳ３\u001b\u0002バトル"
+      "name": "title-007",
+      "description": "title-007"
     },
     {
       "recordIndex": 8,
       "nameStringIndex": 683,
       "descriptionStringIndex": 745,
-      "name": "エースオブスプリング",
-      "description": "ルールは1ＶＳ1のソロバトル！\nチームのエースをしゅつじょう\nさせよう！\n\n１ＶＳ１バトル",
-      "descriptionRaw": "ルールは1ＶＳ1のソロバトル！\\nチームのエースをしゅつじょう\\nさせよう！\\n\\n\u001b\r１ＶＳ１\u001b\u0002バトル"
+      "name": "title-008",
+      "description": "title-008"
     },
     {
       "recordIndex": 9,
       "nameStringIndex": 684,
       "descriptionStringIndex": 746,
-      "name": "サマーオブミラージュ",
-      "description": "３VS１のへんそくマッチ！\n３体がかりでホエーモンをたおし\nまなつのはしゃとなれるのか！\n『成熟期』げんてい\n３ＶＳ１バトル",
-      "descriptionRaw": "３VS１のへんそくマッチ！\\n３体がかりでホエーモンをたおし\\nまなつのはしゃとなれるのか！\\n\u001b\r『成熟期』\u001b\u0002げんてい\\n\u001b\r３ＶＳ１\u001b\u0002バトル"
+      "name": "title-009",
+      "description": "title-009"
     },
     {
       "recordIndex": 10,
       "nameStringIndex": 685,
       "descriptionStringIndex": 747,
-      "name": "オータムサバイバー",
-      "description": "タイトルホルダーはクールな完全体\nジュレイモン１体！\nソロでバトルするには　こうげきも\nかいふくも　バランスよく　だ！\n１ＶＳ１バトル",
-      "descriptionRaw": "タイトルホルダーはクールな完全体\\nジュレイモン１体！\\nソロでバトルするには　こうげきも\\nかいふくも　バランスよく　だ！\\n\u001b\r１ＶＳ１\u001b\u0002バトル"
+      "name": "title-010",
+      "description": "title-010"
     },
     {
       "recordIndex": 11,
       "nameStringIndex": 686,
       "descriptionStringIndex": 748,
-      "name": "ジェネラルオブウインター",
-      "description": "３体のタイトルホルダーチームに\n１体でいどむ　へんそくバトル！\nあらゆるテイマーがちゅうもくする\nタイトルマッチだ！\n１ＶＳ３バトル",
-      "descriptionRaw": "３体のタイトルホルダーチームに\\n１体でいどむ　へんそくバトル！\\nあらゆるテイマーがちゅうもくする\\nタイトルマッチだ！\\n\u001b\r１ＶＳ３\u001b\u0002バトル"
+      "name": "title-011",
+      "description": "title-011"
     },
     {
       "recordIndex": 12,
       "nameStringIndex": 687,
       "descriptionStringIndex": 749,
-      "name": "ミリオンソロダイブ",
-      "description": "ビッグ７とよばれる\nさいきょうレベルタイトルの１つ！\nてき３体にたいしソロでいどめ！\n\n１ＶＳ３バトル",
-      "descriptionRaw": "ビッグ７とよばれる\\nさいきょうレベルタイトルの１つ！\\nてき３体にたいしソロでいどめ！\\n\\n\u001b\r１ＶＳ３\u001b\u0002バトル"
+      "name": "title-012",
+      "description": "title-012"
     },
     {
       "recordIndex": 13,
       "nameStringIndex": 688,
       "descriptionStringIndex": 750,
-      "name": "ドラゴンロード",
-      "description": "さいきょうのリュウぞくをあやつる\nバトル！　あらゆるテイマーが\nちゅうもくするタイトルマッチだ！\nしゅぞく　が『リュウ』げんてい\n３ＶＳ３バトル",
-      "descriptionRaw": "さいきょうのリュウぞくをあやつる\\nバトル！　あらゆるテイマーが\\nちゅうもくするタイトルマッチだ！\\nしゅぞく　が\u001b\r『リュウ』\u001b\u0002げんてい\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-013",
+      "description": "title-013"
     },
     {
       "recordIndex": 14,
       "nameStringIndex": 689,
       "descriptionStringIndex": 751,
-      "name": "ビーストチャンピオン",
-      "description": "あらあらしいやせいのパワーを\nしはいして　ケモノのおうをめざせ！\n\nしゅぞく　が『ケモノ』げんてい\n３ＶＳ３バトル",
-      "descriptionRaw": "あらあらしいやせいのパワーを\\nしはいして　ケモノのおうをめざせ！\\n\\nしゅぞく　が\u001b\r『ケモノ』\u001b\u0002げんてい\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-014",
+      "description": "title-014"
     },
     {
       "recordIndex": 15,
       "nameStringIndex": 690,
       "descriptionStringIndex": 752,
-      "name": "アクアセンチュリオン",
-      "description": "ぶたいは「みず」フィールド！\nしょうぐんユキアグモンを\nちゅうしんとしたチームへいどめ！\n『みずフィールド』で\n３ＶＳ３バトル",
-      "descriptionRaw": "ぶたいは「みず」フィールド！\\nしょうぐんユキアグモンを\\nちゅうしんとしたチームへいどめ！\\n\u001b\r『みずフィールド』\u001b\u0002で\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-015",
+      "description": "title-015"
     },
     {
       "recordIndex": 16,
       "nameStringIndex": 691,
       "descriptionStringIndex": 753,
-      "name": "ウイングマスター",
-      "description": "おおぞらのバトルでは　かぜの力を\nみかたにつけると　ゆうりに\nたたかえる。\nしゅぞく　が『トリ』げんてい\n１ＶＳ１バトル",
-      "descriptionRaw": "おおぞらのバトルでは　かぜの力を\\nみかたにつけると　ゆうりに\\nたたかえる。\\nしゅぞく　が\u001b\r『トリ』\u001b\u0002げんてい\\n\u001b\r１ＶＳ１\u001b\u0002バトル"
+      "name": "title-016",
+      "description": "title-016"
     },
     {
       "recordIndex": 17,
       "nameStringIndex": 692,
       "descriptionStringIndex": 754,
-      "name": "ネイチャーキング",
-      "description": "リーダー「ローズ」のこうげきに\nかえりうちにあったチームは\nかずおおい！\n『成熟期』げんてい\n３ＶＳ３バトル",
-      "descriptionRaw": "リーダー「ローズ」のこうげきに\\nかえりうちにあったチームは\\nかずおおい！\\n\u001b\r『成熟期』\u001b\u0002げんてい\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-017",
+      "description": "title-017"
     },
     {
       "recordIndex": 18,
       "nameStringIndex": 693,
       "descriptionStringIndex": 755,
-      "name": "セイントソルジャーズ",
-      "description": "セイしゅぞくどうしのバトルは\nせいせいどうどうと　バトルする\nしせいがもとめられる。\nしゅぞく　が『セイ』げんてい\n ３ＶＳ３バトル\n ",
-      "descriptionRaw": "セイしゅぞくどうしのバトルは\\nせいせいどうどうと　バトルする\\nしせいがもとめられる。\\nしゅぞく　が\u001b\r『セイ』\u001b\u0002げんてい\\n \u001b\r３ＶＳ３\u001b\u0002バトル\\n "
+      "name": "title-018",
+      "description": "title-018"
     },
     {
       "recordIndex": 19,
       "nameStringIndex": 694,
       "descriptionStringIndex": 756,
-      "name": "ナイトメアヘッド",
-      "description": "たびかさなるじっけんのすえに\nうまれた　マシーンチームから\nいまだしょうりを　てにしたものは\nいない。　『成熟期』げんてい\n３ＶＳ３バトル",
-      "descriptionRaw": "たびかさなるじっけんのすえに\\nうまれた　マシーンチームから\\nいまだしょうりを　てにしたものは\\nいない。　\u001b\r『成熟期』\u001b\u0002げんてい\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-019",
+      "description": "title-019"
     },
     {
       "recordIndex": 20,
       "nameStringIndex": 695,
       "descriptionStringIndex": 757,
-      "name": "メタルエンペラー",
-      "description": "キカイのパートナーがひばなをちらし\nつよさをもとめてバトルする。\n\nしゅぞく　が『キカイ』げんてい\n３ＶＳ３バトル",
-      "descriptionRaw": "キカイのパートナーがひばなをちらし\\nつよさをもとめてバトルする。\\n\\nしゅぞく　が\u001b\r『キカイ』\u001b\u0002げんてい\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-020",
+      "description": "title-020"
     },
     {
       "recordIndex": 21,
       "nameStringIndex": 696,
       "descriptionStringIndex": 758,
-      "name": "スカイウォーカーズ",
-      "description": "そらのしはいしゃをめざして\nパートナーたちがげきとつする。\n\nしゅぞく　が『リュウ』『トリ』\nげんてい　３ＶＳ３バトル",
-      "descriptionRaw": "そらのしはいしゃをめざして\\nパートナーたちがげきとつする。\\n\\nしゅぞく　が\u001b\r『リュウ』『トリ』\u001b\u0002\\nげんてい　\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-021",
+      "description": "title-021"
     },
     {
       "recordIndex": 22,
       "nameStringIndex": 697,
       "descriptionStringIndex": 759,
-      "name": "ダークソルジャーズ",
-      "description": "アンコク　キカイだけのたいかい。\nえりすぐりのダークソルジャーが\nひばなをちらす！\nしゅぞく　が『キカイ』『アンコク』\nげんてい　３ＶＳ３バトル",
-      "descriptionRaw": "アンコク　キカイだけのたいかい。\\nえりすぐりのダークソルジャーが\\nひばなをちらす！\\nしゅぞく　が\u001b\r『キカイ』『アンコク』\u001b\u0002\\nげんてい　\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-022",
+      "description": "title-022"
     },
     {
       "recordIndex": 23,
       "nameStringIndex": 698,
       "descriptionStringIndex": 760,
-      "name": "ワイルドハンターズ",
-      "description": "てきはパワーファイターがあつまる\nケモノけいのきょうごうチームだ！\n\n『成長期』げんてい\n３ＶＳ３バトル",
-      "descriptionRaw": "てきはパワーファイターがあつまる\\nケモノけいのきょうごうチームだ！\\n\\n\u001b\r『成長期』\u001b\u0002げんてい\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-023",
+      "description": "title-023"
     },
     {
       "recordIndex": 24,
       "nameStringIndex": 699,
       "descriptionStringIndex": 761,
-      "name": "クリアファイターズ",
-      "description": "いろもじつりょくもバランスの\nとれたナイスなチームだ！\n\n３ＶＳ３バトル",
-      "descriptionRaw": "いろもじつりょくもバランスの\\nとれたナイスなチームだ！\\n\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-024",
+      "description": "title-024"
     },
     {
       "recordIndex": 25,
       "nameStringIndex": 700,
       "descriptionStringIndex": 762,
-      "name": "スモールチャレンジャー",
-      "description": "タイトルホルダーは\nきょうりょくなツメをもつ\nギザモンだが　じゃくてんを\nつけばらくしょう！？\n１ＶＳ１バトル",
-      "descriptionRaw": "タイトルホルダーは\\nきょうりょくなツメをもつ\\nギザモンだが　じゃくてんを\\nつけばらくしょう！？\\n\u001b\r１ＶＳ１\u001b\u0002バトル"
+      "name": "title-025",
+      "description": "title-025"
     },
     {
       "recordIndex": 26,
       "nameStringIndex": 701,
       "descriptionStringIndex": 763,
-      "name": "ラージファイター",
-      "description": "３VS１のへんそくマッチ！\nズドモンのけたはずれのパワーを\nチームでうちやぶれ！\n『成熟期』げんてい\n３ＶＳ１バトル",
-      "descriptionRaw": "３VS１のへんそくマッチ！\\nズドモンのけたはずれのパワーを\\nチームでうちやぶれ！\\n\u001b\r『成熟期』\u001b\u0002げんてい\\n\u001b\r３ＶＳ１\u001b\u0002バトル"
+      "name": "title-026",
+      "description": "title-026"
     },
     {
       "recordIndex": 27,
       "nameStringIndex": 702,
       "descriptionStringIndex": 764,
-      "name": "ヒュージマキシマム",
-      "description": "３VS１のへんそくマッチ！\nピエモンのこうげきにまけず\nチームワークでたおせるか！\nせだい　が『完全体』げんてい\n３ＶＳ１バトル",
-      "descriptionRaw": "３VS１のへんそくマッチ！\\nピエモンのこうげきにまけず\\nチームワークでたおせるか！\\nせだい　が\u001b\r『完全体』\u001b\u0002げんてい\\n\u001b\r３ＶＳ１\u001b\u0002バトル"
+      "name": "title-027",
+      "description": "title-027"
     },
     {
       "recordIndex": 28,
       "nameStringIndex": 703,
       "descriptionStringIndex": 765,
-      "name": "パーフェクトバトラー",
-      "description": "あらゆるテイマーがちゅうもくする\nタイトルマッチだ！　さいきょうの\nくみあわせでいどめ！\nせだい　が『究極体』げんてい\n３ＶＳ３バトル",
-      "descriptionRaw": "あらゆるテイマーがちゅうもくする\\nタイトルマッチだ！　さいきょうの\\nくみあわせでいどめ！\\nせだい　が\u001b\r『究極体』\u001b\u0002げんてい\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-028",
+      "description": "title-028"
     },
     {
       "recordIndex": 29,
       "nameStringIndex": 704,
       "descriptionStringIndex": 766,
-      "name": "バグマーダーズ",
-      "description": "しんりゃくしゃとよばれる\nウイルスけいパートナーのちからが\nばくはつする！\nぞくせい　が『ウイルス』げんてい\n３ＶＳ３バトル",
-      "descriptionRaw": "しんりゃくしゃとよばれる\\nウイルスけいパートナーのちからが\\nばくはつする！\\nぞくせい　が\u001b\r『ウイルス』\u001b\u0002げんてい\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-029",
+      "description": "title-029"
     },
     {
       "recordIndex": 30,
       "nameStringIndex": 705,
       "descriptionStringIndex": 767,
-      "name": "ジーンセイバーズ",
-      "description": "てきは幼年期Ⅱが３体。\nそれらに１体でいどむ\nへんそくマッチ！かずではふりだが\nそれぞれはたいしたことないぞ！\n１ＶＳ３バトル",
-      "descriptionRaw": "てきは幼年期Ⅱが３体。\\nそれらに１体でいどむ\\nへんそくマッチ！かずではふりだが\\nそれぞれはたいしたことないぞ！\\n\u001b\r１ＶＳ３\u001b\u0002バトル"
+      "name": "title-030",
+      "description": "title-030"
     },
     {
       "recordIndex": 31,
       "nameStringIndex": 706,
       "descriptionStringIndex": 768,
-      "name": "データキラーズ",
-      "description": "バトルをせいするには\nデータをしることがじゅうようだ！\n\nぞくせい　が『データ』げんてい\n３ＶＳ３バトル",
-      "descriptionRaw": "バトルをせいするには\\nデータをしることがじゅうようだ！\\n\\nぞくせい　が\u001b\r『データ』\u001b\u0002げんてい\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-031",
+      "description": "title-031"
     },
     {
       "recordIndex": 32,
       "nameStringIndex": 707,
       "descriptionStringIndex": 769,
-      "name": "ノイジーディバイダー",
-      "description": "Dインフィニットのせいえいたちを\nやぶることができるか！\n『ウイルス』ぞくせい\n『究極体』げんてい\n３ＶＳ３バトル",
-      "descriptionRaw": "Dインフィニットのせいえいたちを\\nやぶることができるか！\\n\u001b\r『ウイルス』\u001b\u0002ぞくせい\\n\u001b\r『究極体』\u001b\u0002げんてい\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-032",
+      "description": "title-032"
     },
     {
       "recordIndex": 33,
       "nameStringIndex": 708,
       "descriptionStringIndex": 770,
-      "name": "セキュリティファイナリスト",
-      "description": "さいきょうのワクチンぞくせいをきめる\nタイトルマッチ！！\n『ワクチン』ぞくせい\n『究極体』げんてい\n３ＶＳ３バトル",
-      "descriptionRaw": "さいきょうのワクチンぞくせいをきめる\\nタイトルマッチ！！\\n\u001b\r『ワクチン』\u001b\u0002ぞくせい\\n\u001b\r『究極体』\u001b\u0002げんてい\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-033",
+      "description": "title-033"
     },
     {
       "recordIndex": 34,
       "nameStringIndex": 709,
       "descriptionStringIndex": 771,
-      "name": "ヒュージゲートキーパー",
-      "description": "さいきょうのデータぞくせいをきめる\nソロバトル！！\n『データ』ぞくせい\n『究極体』げんてい\n１ＶＳ１バトル",
-      "descriptionRaw": "さいきょうのデータぞくせいをきめる\\nソロバトル！！\\n\u001b\r『データ』\u001b\u0002ぞくせい\\n\u001b\r『究極体』\u001b\u0002げんてい\\n\u001b\r１ＶＳ１\u001b\u0002バトル"
+      "name": "title-034",
+      "description": "title-034"
     },
     {
       "recordIndex": 35,
       "nameStringIndex": 710,
       "descriptionStringIndex": 772,
-      "name": "アクアクラッシャー",
-      "description": "バトルフィールドが　みず。\nミズ系のパートナーがいれば\nゆうりにたたかえる。\n『みずフィールド』でバトル\n３ＶＳ３バトル",
-      "descriptionRaw": "バトルフィールドが　みず。\\nミズ系のパートナーがいれば\\nゆうりにたたかえる。\\n\u001b\r『みずフィールド』\u001b\u0002でバトル\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-035",
+      "description": "title-035"
     },
     {
       "recordIndex": 36,
       "nameStringIndex": 711,
       "descriptionStringIndex": 773,
-      "name": "ブリザードドミニオン",
-      "description": "スノウマウンテンが　ぶたい！\nアイスデビモンのこおりのツメと\nユキダルモンのパンチにちゅうい！\n『こおりフィールド』で\n３ＶＳ３バトル",
-      "descriptionRaw": "スノウマウンテンが　ぶたい！\\nアイスデビモンのこおりのツメと\\nユキダルモンのパンチにちゅうい！\\n\u001b\r『こおりフィールド』\u001b\u0002で\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-036",
+      "description": "title-036"
     },
     {
       "recordIndex": 37,
       "nameStringIndex": 712,
       "descriptionStringIndex": 774,
-      "name": "ボルケーノストライカー",
-      "description": "かざん　でのタイトルマッチ。\nあれくるうマグマのねつが\nパートナーをおそう！\n『かざんフィールド』で\n３ＶＳ３バトル",
-      "descriptionRaw": "かざん　でのタイトルマッチ。\\nあれくるうマグマのねつが\\nパートナーをおそう！\\n\u001b\r『かざんフィールド』\u001b\u0002で\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-037",
+      "description": "title-037"
     },
     {
       "recordIndex": 38,
       "nameStringIndex": 713,
       "descriptionStringIndex": 775,
-      "name": "デザートストーマー",
-      "description": "さばくのフィールドがぶたい。\nもうれつなあつさをこくふくした\nチームにふさわしいタイトルだ！\n『さばくフィールド』で\n３ＶＳ３バトル",
-      "descriptionRaw": "さばくのフィールドがぶたい。\\nもうれつなあつさをこくふくした\\nチームにふさわしいタイトルだ！\\n\u001b\r『さばくフィールド』\u001b\u0002で\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-038",
+      "description": "title-038"
     },
     {
       "recordIndex": 39,
       "nameStringIndex": 714,
       "descriptionStringIndex": 776,
-      "name": "トップオブグラディエーター",
-      "description": "コロシアムでかいさいされる\nあらゆるテイマーがちゅうもくする\nタイトルマッチだ！\n『コロシアムフィールド』で\n１ＶＳ１バトル",
-      "descriptionRaw": "コロシアムでかいさいされる\\nあらゆるテイマーがちゅうもくする\\nタイトルマッチだ！\\n\u001b\r『コロシアムフィールド』\u001b\u0002で\\n\u001b\r１ＶＳ１\u001b\u0002バトル"
+      "name": "title-039",
+      "description": "title-039"
     },
     {
       "recordIndex": 40,
       "nameStringIndex": 715,
       "descriptionStringIndex": 777,
-      "name": "トップオブザワールド",
-      "description": "タイトルホルダーはマジカルな\nやつら！　まどわされずにパワーで\nあいてをねじふせろ！\n\n３ＶＳ３バトル",
-      "descriptionRaw": "タイトルホルダーはマジカルな\\nやつら！　まどわされずにパワーで\\nあいてをねじふせろ！\\n\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-040",
+      "description": "title-040"
     },
     {
       "recordIndex": 41,
       "nameStringIndex": 716,
       "descriptionStringIndex": 778,
-      "name": "クイーンオブデュエリスト",
-      "description": "タイトルホルダーはじょせいたち。\nしょうりしたパートナーは\nたたかいの　めがみとして\nあがめられるだろう。\n３ＶＳ３バトル",
-      "descriptionRaw": "タイトルホルダーはじょせいたち。\\nしょうりしたパートナーは\\nたたかいの　めがみとして\\nあがめられるだろう。\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-041",
+      "description": "title-041"
     },
     {
       "recordIndex": 42,
       "nameStringIndex": 717,
       "descriptionStringIndex": 779,
-      "name": "ダンシングドールズ",
-      "description": "１VS３のへんそくマッチ！\nおそいかかるハグルモン３体を\nかるくうちやぶれ！\n『成熟期』げんてい\n１ＶＳ３バトル",
-      "descriptionRaw": "１VS３のへんそくマッチ！\\nおそいかかるハグルモン３体を\\nかるくうちやぶれ！\\n\u001b\r『成熟期』\u001b\u0002げんてい\\n\u001b\r１ＶＳ３\u001b\u0002バトル"
+      "name": "title-042",
+      "description": "title-042"
     },
     {
       "recordIndex": 43,
       "nameStringIndex": 718,
       "descriptionStringIndex": 780,
-      "name": "シーズオブエメラルド",
-      "description": "しょくぶつタイプのパートナーだけが\nつどう　タイトルマッチ！\n\n『しょくぶつ』タイプげんてい\n３ＶＳ３バトル",
-      "descriptionRaw": "しょくぶつタイプのパートナーだけが\\nつどう　タイトルマッチ！\\n\\n\u001b\r『しょくぶつ』\u001b\u0002タイプげんてい\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-043",
+      "description": "title-043"
     },
     {
       "recordIndex": 44,
       "nameStringIndex": 719,
       "descriptionStringIndex": 781,
-      "name": "マメザワールド",
-      "description": "マメモンのみのレアなバトル。\nマメモンをせいするモノは\nパートナーをせいするといわれている。\n『マメモン』タイプげんてい\n３ＶＳ３バトル",
-      "descriptionRaw": "マメモンのみのレアなバトル。\\nマメモンをせいするモノは\\nパートナーをせいするといわれている。\\n\u001b\r『マメモン』\u001b\u0002タイプげんてい\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-044",
+      "description": "title-044"
     },
     {
       "recordIndex": 45,
       "nameStringIndex": 720,
       "descriptionStringIndex": 782,
-      "name": "メタルアルマゲドン",
-      "description": "つよさはバラバラだが　みためは\nまさにフルメタルなタイトル\nホルダーがあいてだ！\n\n３ＶＳ３バトル",
-      "descriptionRaw": "つよさはバラバラだが　みためは\\nまさにフルメタルなタイトル\\nホルダーがあいてだ！\\n\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-045",
+      "description": "title-045"
     },
     {
       "recordIndex": 46,
       "nameStringIndex": 721,
       "descriptionStringIndex": 783,
-      "name": "インセクトロワイヤル",
-      "description": "かたいそうこうをもった\nこんちゅうタイプのパートナーを\nたおすには　パワーがひつようだ！\n\n３ＶＳ３バトル",
-      "descriptionRaw": "かたいそうこうをもった\\nこんちゅうタイプのパートナーを\\nたおすには　パワーがひつようだ！\\n\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-046",
+      "description": "title-046"
     },
     {
       "recordIndex": 47,
       "nameStringIndex": 722,
       "descriptionStringIndex": 784,
-      "name": "エンシェントバスター",
-      "description": "ながいあいだねむっていた\nめずらしい　こだいタイプの\nパートナーが　つどう。\n\n３ＶＳ３バトル",
-      "descriptionRaw": "ながいあいだねむっていた\\nめずらしい　こだいタイプの\\nパートナーが　つどう。\\n\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-047",
+      "description": "title-047"
     },
     {
       "recordIndex": 48,
       "nameStringIndex": 723,
       "descriptionStringIndex": 785,
-      "name": "オリジンサバイバー",
-      "description": "しょきにはっけんされたパートナー\nだけが　しゅつじょうできる！\n『はじまりのきろく』に\nとうじょうしたパートナーげんてい\n１ＶＳ１バトル",
-      "descriptionRaw": "しょきにはっけんされたパートナー\\nだけが　しゅつじょうできる！\\n\u001b\r『はじまりのきろく』\u001b\u0002に\\nとうじょうしたパートナーげんてい\\n\u001b\r１ＶＳ１\u001b\u0002バトル"
+      "name": "title-048",
+      "description": "title-048"
     },
     {
       "recordIndex": 49,
       "nameStringIndex": 724,
       "descriptionStringIndex": 786,
-      "name": "ペンデュラムディストーション",
-      "description": "『ペンデュラム』のころにいた\nパートナーだけのバトル！\n『ペンデュラム』にとうじょうした\nパートナーげんてい\n３ＶＳ３バトル",
-      "descriptionRaw": "『ペンデュラム』のころにいた\\nパートナーだけのバトル！\\n\u001b\r『ペンデュラム』\u001b\u0002にとうじょうした\\nパートナーげんてい\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-049",
+      "description": "title-049"
     },
     {
       "recordIndex": 50,
       "nameStringIndex": 725,
       "descriptionStringIndex": 787,
-      "name": "ハンドレッドソウル",
-      "description": "ながいつきあいのパートナー\nだけが　しゅつじょうできる！\n\nデジタマ化　が『３』いじょう\nげんてい　３ＶＳ３バトル",
-      "descriptionRaw": "ながいつきあいのパートナー\\nだけが　しゅつじょうできる！\\n\\nデジタマ化　が\u001b\r『３』いじょう\u001b\u0002\\nげんてい　\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-050",
+      "description": "title-050"
     },
     {
       "recordIndex": 51,
       "nameStringIndex": 726,
       "descriptionStringIndex": 788,
-      "name": "サウザンドソウル",
-      "description": "ビッグ７とよばれる\nさいきょうレベルタイトルの１つ！\n\nデジタマ化　が『５』いじょう\nげんてい　３ＶＳ３バトル",
-      "descriptionRaw": "ビッグ７とよばれる\\nさいきょうレベルタイトルの１つ！\\n\\nデジタマ化　が\u001b\r『５』いじょう\u001b\u0002\\nげんてい　\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-051",
+      "description": "title-051"
     },
     {
       "recordIndex": 52,
       "nameStringIndex": 727,
       "descriptionStringIndex": 789,
-      "name": "インフィニティーソウル",
-      "description": "ビッグ７とよばれる\nさいきょうレベルタイトルの１つ！\n\nデジタマ化　が『１０』いじょう\nげんてい　３ＶＳ３バトル",
-      "descriptionRaw": "ビッグ７とよばれる\\nさいきょうレベルタイトルの１つ！\\n\\nデジタマ化　が\u001b\r『１０』いじょう\u001b\u0002\\nげんてい　\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-052",
+      "description": "title-052"
     },
     {
       "recordIndex": 53,
       "nameStringIndex": 728,
       "descriptionStringIndex": 790,
-      "name": "グラビティナイツ",
-      "description": "ビッグ７とよばれる\nさいきょうレベルタイトルの１つ！\n\nようりょう　が『２４』いじょう\nげんてい　３ＶＳ３バトル",
-      "descriptionRaw": "ビッグ７とよばれる\\nさいきょうレベルタイトルの１つ！\\n\\nようりょう　が\u001b\r『２４』いじょう\u001b\u0002\\nげんてい　\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-053",
+      "description": "title-053"
     },
     {
       "recordIndex": 54,
       "nameStringIndex": 729,
       "descriptionStringIndex": 791,
-      "name": "ロンサムへブン",
-      "description": "せいかくがおくびょうなパートナー\nだけでバトルするたいかい。\nコントロールするちからがひつよう。\nせいかくが『おくびょう』げんてい\n３ＶＳ３バトル",
-      "descriptionRaw": "せいかくがおくびょうなパートナー\\nだけでバトルするたいかい。\\nコントロールするちからがひつよう。\\nせいかくが\u001b\r『おくびょう』\u001b\u0002げんてい\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-054",
+      "description": "title-054"
     },
     {
       "recordIndex": 55,
       "nameStringIndex": 730,
       "descriptionStringIndex": 792,
-      "name": "チャレンジギアーズ",
-      "description": "ルールは1ＶＳ1のソロバトル！\nこのタイトルがとれないようでは\nテイマーとしてのさきゆきが\nふあんだ！\n１ＶＳ１バトル",
-      "descriptionRaw": "ルールは1ＶＳ1のソロバトル！\\nこのタイトルがとれないようでは\\nテイマーとしてのさきゆきが\\nふあんだ！\\n\u001b\r１ＶＳ１\u001b\u0002バトル"
+      "name": "title-055",
+      "description": "title-055"
     },
     {
       "recordIndex": 56,
       "nameStringIndex": 731,
       "descriptionStringIndex": 793,
-      "name": "レインボーフライヤー",
-      "description": "ヨウコモン　サイケモンなど\nカラフルなパートナーがとうじょう\nする！\n\n３ＶＳ３バトル",
-      "descriptionRaw": "ヨウコモン　サイケモンなど\\nカラフルなパートナーがとうじょう\\nする！\\n\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-056",
+      "description": "title-056"
     },
     {
       "recordIndex": 57,
       "nameStringIndex": 732,
       "descriptionStringIndex": 794,
-      "name": "ムーンエボリューション",
-      "description": "ビッグ７とよばれる\nさいきょうレベルタイトルの１つ！\nてきはきゅうきょくのうつくしさを\nもとめるデリシアローズだ！\n３ＶＳ３バトル",
-      "descriptionRaw": "ビッグ７とよばれる\\nさいきょうレベルタイトルの１つ！\\nてきはきゅうきょくのうつくしさを\\nもとめるデリシアローズだ！\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-057",
+      "description": "title-057"
     },
     {
       "recordIndex": 58,
       "nameStringIndex": 733,
       "descriptionStringIndex": 795,
-      "name": "ブレイドガーディアン",
-      "description": "ビッグ７とよばれる\nさいきょうレベルタイトルの１つ！\nてきはリュウぞくのすべてをしりつくしたエクスドラグナー！\n３ＶＳ３バトル",
-      "descriptionRaw": "ビッグ７とよばれる\\nさいきょうレベルタイトルの１つ！\\nてきはリュウぞくのすべてをしりつくしたエクスドラグナー！\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-058",
+      "description": "title-058"
     },
     {
       "recordIndex": 59,
       "nameStringIndex": 734,
       "descriptionStringIndex": 796,
-      "name": "ゴールデンフェザー",
-      "description": "かがやきあふれるタイトルホルダー\nにバトルをいどめ！\nあらゆるテイマーがちゅうもくする\nタイトルマッチだ！\n３ＶＳ３バトル",
-      "descriptionRaw": "かがやきあふれるタイトルホルダー\\nにバトルをいどめ！\\nあらゆるテイマーがちゅうもくする\\nタイトルマッチだ！\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-059",
+      "description": "title-059"
     },
     {
       "recordIndex": 60,
       "nameStringIndex": 735,
       "descriptionStringIndex": 797,
-      "name": "リフレクトウォー",
-      "description": "究極体のなかでは　ひかくてき\nたおしやすい　あいてだろう。\nあらゆるテイマーがちゅうもくする\nタイトルマッチだ！\n３ＶＳ３バトル",
-      "descriptionRaw": "究極体のなかでは　ひかくてき\\nたおしやすい　あいてだろう。\\nあらゆるテイマーがちゅうもくする\\nタイトルマッチだ！\\n\u001b\r３ＶＳ３\u001b\u0002バトル"
+      "name": "title-060",
+      "description": "title-060"
     },
     {
       "recordIndex": 61,
       "nameStringIndex": 736,
       "descriptionStringIndex": 798,
-      "name": "チュートリアルマッチ",
-      "description": "チュートリアルようのバトル。\nまけても　だいじょうぶだ！",
-      "descriptionRaw": "チュートリアルようのバトル。\\nまけても　だいじょうぶだ！"
+      "name": "title-061",
+      "description": "title-061"
     }
   ]
 }

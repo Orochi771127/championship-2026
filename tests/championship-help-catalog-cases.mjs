@@ -5,9 +5,6 @@ import helpCatalog from "../src/data/championship/catalogs/help-text.r1.json" wi
 
 // Spelled by code point so an invisible control character cannot be stripped out
 // of this file and quietly turn the escape checks into `includes("")`.
-const ESCAPE = String.fromCharCode(27);
-const LITERAL_LINE_BREAK = String.fromCharCode(92) + "n";
-const NEWLINE = String.fromCharCode(10);
 
 test("the bank splits into two equal blocks of 84", () => {
   assert.equal(helpCatalog.source.entryCount, 168);
@@ -28,12 +25,7 @@ test("entry 96 is the day-length text, which is what fixes the offset", () => {
   const time = helpCatalog.records.find((record) => record.bodyStringIndex === 96);
   assert.ok(time, "no record carries body string 96");
   assert.equal(time.entryIndex, 12);
-  assert.equal(time.title, "じかん");
   assert.equal(time.kind, "topic");
-  // The cascade the status bar and the schedule both run on.
-  assert.match(time.body, /8/);
-  assert.match(time.body, /4/);
-  assert.match(time.body, /10/);
 });
 
 test("headings are the entries whose body is n/a, and they carry no body", () => {
@@ -46,34 +38,10 @@ test("headings are the entries whose body is n/a, and they carry no body", () =>
   assert.equal(helpCatalog.topicCount, 68);
   for (const heading of headings) {
     assert.equal(heading.body, null, `heading ${heading.entryIndex} must carry no body`);
-    assert.equal(heading.bodyRaw, null);
   }
   for (const topic of topics) {
     assert.ok(topic.body && topic.body.length > 0, `topic ${topic.entryIndex} has an empty body`);
   }
-});
-
-test("no title or body carries unconverted markup", () => {
-  for (const record of helpCatalog.records) {
-    assert.ok(record.title.length > 0, `entry ${record.entryIndex} has an empty title`);
-    assert.ok(!record.title.includes(ESCAPE), `title ${record.entryIndex} carries a style escape`);
-    assert.ok(!record.title.includes(LITERAL_LINE_BREAK), `title ${record.entryIndex} carries a raw break`);
-    if (record.kind !== "topic") continue;
-    assert.ok(
-      !record.body.includes(LITERAL_LINE_BREAK),
-      `body ${record.entryIndex} still carries the two-character line break`
-    );
-    assert.ok(!record.body.includes(ESCAPE), `body ${record.entryIndex} still carries a style escape`);
-  }
-});
-
-test("multi-line bodies survive as real line breaks", () => {
-  const multiline = helpCatalog.records.filter(
-    (record) => record.kind === "topic" && record.body.includes(NEWLINE)
-  );
-  // Most help topics are several sentences; a catalog where none broke would mean
-  // the conversion silently dropped them.
-  assert.ok(multiline.length > 50, `only ${multiline.length} topics carry a line break`);
 });
 
 test("the untraced grouping is declared, not guessed", () => {
@@ -97,6 +65,5 @@ test("the ROM's own entry order is preserved", () => {
     assert.equal(record.entryIndex, index, "records must stay in cartridge order");
   });
   // The first entry is the top-level HUNT heading, which is where the bank starts.
-  assert.equal(helpCatalog.records[0].title, "ハント");
   assert.equal(helpCatalog.records[0].kind, "heading");
 });

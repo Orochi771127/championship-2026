@@ -156884,7 +156884,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "6e461872c019a37f215920694a00071201647570abd1de1d8119fcf854358a35"
+      "sha256": "738dcfa91fda3d3dc756ee2b84df908dc516adc4079a18a9b407941994285b92"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -159580,11 +159580,11 @@
     },
     {
       "path": "src/championship/text/dataArenaText.js",
-      "sha256": "d9f2a25ed1c449a3454da8ab0ddafb8833cbc4511b077ea6e5b5f87045efe18e"
+      "sha256": "e358a508ec77e65614d50a8e6ad8c3b907eb7162f890e7e1bb02048701310e3f"
     },
     {
       "path": "src/championship/text/dataArenaTextI18n.js",
-      "sha256": "6b3aec68d3107d3a3554bc5318a73f18d838612aa2a815813a3a69e01ee414f9"
+      "sha256": "f93ff4e1276f5df44ba5fd9f9292ed256a73173d59558faad9ece08ac44918f4"
     },
     {
       "path": "src/championship/text/evolutionPresentationText.js",
@@ -159780,7 +159780,7 @@
     },
     {
       "path": "src/championship/text/zhHant.js",
-      "sha256": "c2305af0448f0fa62309354a9ae005bf5246abe47a8db354f0907d07c22f1b69"
+      "sha256": "7978c5060b8ab111bd74472c1ba8ae7a091db3a81bddfa80873ed2a0af9cf603"
     },
     {
       "path": "src/championship/time/championshipWorldClock.js",
@@ -160252,7 +160252,7 @@
     },
     {
       "path": "src/data/championship/catalogs/battle-title-event-strings.r1.json",
-      "sha256": "1d38d3fb7afbb2b1a35cb3c1c55f8a664e638f697155950674c97bd0955eac67",
+      "sha256": "667eaf298dbc7000550b4c36988ed8556346e52c645a8b22a4648db84281c11e",
       "jsonFields": [
         "authority",
         "blocks",
@@ -160325,7 +160325,7 @@
     },
     {
       "path": "src/data/championship/catalogs/cage-definitions.r1.json",
-      "sha256": "c024d7b611d6d610e26fbadae84b8c9804f38ecf47baec06f5b4769e3a557ad4",
+      "sha256": "87f50364050e528380abcf505b16abf80aa8eb9b64403134f326f694bccff191",
       "jsonFields": [
         "address",
         "authority",
@@ -160469,7 +160469,7 @@
     },
     {
       "path": "src/data/championship/catalogs/gate-table.r1.json",
-      "sha256": "9c4740cbb9ffb37517c8281660f1fed35031b425cbb78e6ccb8b5dd981831ea3",
+      "sha256": "ea2f57f96f5cc21d474062224fa18593927a22c333a41828b5ec3354de174787",
       "jsonFields": [
         "address",
         "authority",
@@ -160512,7 +160512,7 @@
     },
     {
       "path": "src/data/championship/catalogs/help-text.r1.json",
-      "sha256": "4f5221781fc77f1e6447630f5123ee9fa17a208f750facf67fa82f61b132bbe2",
+      "sha256": "9be3de28da4003cb60f91fc5738019d02a7255d6a80ace1d53f6285f183241a9",
       "jsonFields": [
         "authority",
         "bodies",
@@ -160607,7 +160607,7 @@
     },
     {
       "path": "src/data/championship/catalogs/hunt-entry.r1.json",
-      "sha256": "fe0c26de5d9110711e372feabb255be12fffee0e4889d5e2bb9a4b3315bc3dc9",
+      "sha256": "f21c6ebcd8249d36965f002b2f075de1a24c4331f829ed8bcfef644cbd0df091",
       "jsonFields": [
         "aiPairs",
         "aiSelectors",

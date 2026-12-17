@@ -385,8 +385,10 @@ export const STARTER_NAMES_ZH = deepFreeze({
   デジプス: "迪吉普斯", デジデ: "迪吉迪", デジドン: "迪吉咚", デジヤン: "迪吉楊"
 });
 
-export function starterName(name) {
-  if (!Object.hasOwn(STARTER_NAMES_ZH, name)) return name;
+export function starterName(stored) {
+  // The eggs' own base name is a neutral code ("CP000"), so an automatic name is "CP" + ending; older saves hold デジ.
+  const name = /^CP[CP0\u30a1-\u30fc]/.test(stored) ? stored.replaceAll("C", "デ").replaceAll("P", "ジ").replace("0", "タ") : stored;
+  if (!Object.hasOwn(STARTER_NAMES_ZH, name)) return stored;
   return STARTER_NAMES_BY_LOCALE[getLocale()]?.[name] ?? showHant(STARTER_NAMES_ZH[name]);
 }
 
