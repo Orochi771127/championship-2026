@@ -53,7 +53,7 @@ export const GATE_NAMES_VI = Object.freeze({
 export const BATTLE_FACE_LABELS_VI = Object.freeze({
   HUB_JOURNEY: "Hành trình",
   HUB_TOURNAMENT: "Giải đấu",
-  HUB_LINK: "Kết nối",
+  HUB_LINK: "Đấu trực tuyến",
   HUB_WORLD: "Bản đồ thế giới",
   WORLD_MAP: "Bản đồ lớn",
   JOURNEY: "Hành trình",

@@ -53,7 +53,7 @@ export const GATE_NAMES_JA = Object.freeze({
 export const BATTLE_FACE_LABELS_JA = Object.freeze({
   HUB_JOURNEY: "征途",
   HUB_TOURNAMENT: "トーナメント",
-  HUB_LINK: "通信",
+  HUB_LINK: "オンライン対戦",
   HUB_WORLD: "ワールドマップ",
   WORLD_MAP: "大地図",
   JOURNEY: "征途",

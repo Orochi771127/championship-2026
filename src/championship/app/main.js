@@ -2985,7 +2985,7 @@ async function mountBattleResult() {
     :!tower?null:tower.won&&tower.next?{label:journeyText('result.next',{floor:tower.next}),onClick:()=>leaveToJourney({floor:tower.next,team:tower.team,autoStart:true})}
     :!tower.won?{label:journeyText('result.retry',{floor:tower.floor}),onClick:()=>leaveToJourney({floor:tower.floor,team:tower.team,autoStart:true})}:null;
   const matchTitle = sparSettled?`${tacticRecordText('practice.title')}・${tacticRecordText('practice.round',{n:sparSettled.bout,foe:tacticRecordText(tacticPracticeFoeKey(app.getTacticPractice?.()?.series?.bouts?.[sparSettled.bout-1]?.kind))})}`
-    :tower?journeyText(tower.won?'result.clear':'result.fail',{floor:tower.floor}):chosen?.link?uiText('通訊對戰'):chosen?.password?uiText('密碼對戰'):chosen?.practice?uiText('練習對戰'):chosen?.freeBattle?uiText('自由對戰')
+    :tower?journeyText(tower.won?'result.clear':'result.fail',{floor:tower.floor}):chosen?.link?(onlineConfig.configured?onlineText('linkAuto'):uiText('通訊對戰')):chosen?.password?uiText('密碼對戰'):chosen?.practice?uiText('練習對戰'):chosen?.freeBattle?uiText('自由對戰')
     :chosen?.championship?uiText('{event} 第 {round} 戰',{event:uiText(chosen.recordIndex===0?'冠軍大會':'世界大會'),round:chosen.cursor+1})
     :chosen?titleEventText(chosen.recordIndex,"name",chosen.title):null;
   const tactic=tutorial?null:tacticRecordPanelFor(battleRuntime,{attemptId:battleAttemptId,matchTitle,context:sparSettled?{series:'PRACTICE',bout:sparSettled.bout,tactic:sparSettled.tactic,won:sparSettled.won}:null});
@@ -4754,6 +4754,8 @@ function onlineLobbies() {
   return Object.freeze({
     // Owner 2026-12-16: with accounts open, playing a friend is a room number and nothing else.
     roomOnly: onlineConfig.configured,
+    // Owner 2026-12-17: with a room server set, 連線對戰 offers both the auto battle and the 3v3 arena.
+    arena: Boolean(onlineConfig.arenaServer),
     room: (panel, { start }) => mountRoomLobby(panel, { service: onlineService(), codeLength: onlineConfig.roomCodeLength,
       start: async (prepared, meta = null) => {
         clearActivePvpBattle();
@@ -5033,7 +5035,7 @@ async function enterWorldMap() {
 
 /** The arena's device key: its screen settings, and whatever an older build kept there. */
 function arenaDevicePort() { try { return createChampionshipDataArenaPort({ storage: window.localStorage }); } catch { return null; } }
-async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResult = null, reopen = null, home = null } = {}) {
+async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResult = null, reopen = null, home = null, room = false } = {}) {
   stopRanchTitlePreload();
   if (dataArenaSession || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT || !dataArenaButton?.isConnected) return;
   dataArenaButton.disabled = true;
@@ -5094,7 +5096,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       syncPanelFor: (record) => syncGainPanelFor(record),
       campaign, onCampaignResult,
       // Online 3v3 by room number (ONLINE_ARENA_3V3_20261217): no account needed; hidden while no server is set.
-      online: onlineConfig.arenaServer ? { server: onlineConfig.arenaServer, tamerName: app.getOpeningState?.()?.trainerName ?? '' } : null,
+      online: onlineConfig.arenaServer ? { server: onlineConfig.arenaServer, tamerName: app.getOpeningState?.()?.trainerName ?? '', enterRoom: room === true && !campaign } : null,
       // Sponsor stake contracts (AWAKENING_OVERDRIVE_20261109): the one armed in the battle menu rides the next cup or relay.
       sponsor: { begin: (power) => { const result = app.beginArenaSponsorContract?.(power) ?? null;
           showSponsorNotice(result?.ok ? result : null, result?.ok ? null : app.takeSponsorRefusal?.() ?? null); return result; },

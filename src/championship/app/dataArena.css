@@ -2138,3 +2138,8 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   .da-room__code { font-size:calc(30px * var(--text-scale-hud, 1)); }
   .da-room__face { flex-basis:48px; } .da-room__faces { min-height:40px; } .da-room__card { padding:6px; gap:3px; }
 }
+/* 連線對戰 → 3v3 競技場 (Owner 2026-12-17): on an upright phone three keys can share the row; then each keeps its name whole
+   (a break only at a space), in a size that fits six characters on a 375 screen. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .da-panel--select .da-actions:has(> .da-btn:nth-child(3)) .da-btn { padding-inline: 4px; font-size: calc(14px * var(--text-scale-hud, 1)); line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
+}
