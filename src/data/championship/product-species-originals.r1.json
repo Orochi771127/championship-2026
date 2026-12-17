@@ -1215,7 +1215,7 @@
           "donorMoveRecord": 173,
           "nameByLocale": {
             "zh-Hant": "雷牙咬",
-            "en": "Thunder Fang",
+            "en": "Volt Bite",
             "ja": "サンダーファング",
             "th": "เขี้ยวสายฟ้า",
             "vi": "Nanh Sấm"
@@ -1395,7 +1395,7 @@
           "donorMoveRecord": null,
           "nameByLocale": {
             "zh-Hant": "萬伏雷刃",
-            "en": "Megavolt Edge",
+            "en": "10,000-Volt Blade",
             "ja": "メガボルトエッジ",
             "th": "ใบมีดสายฟ้าหมื่นโวลต์",
             "vi": "Lưỡi Sét Vạn Vôn"
@@ -1489,7 +1489,7 @@
           "donorMoveRecord": null,
           "nameByLocale": {
             "zh-Hant": "神雷風暴",
-            "en": "Divine Storm",
+            "en": "Divine Thunderstorm",
             "ja": "神雷ストーム",
             "th": "พายุสายฟ้าเทพ",
             "vi": "Bão Thần Lôi"

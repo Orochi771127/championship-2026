@@ -78,7 +78,7 @@ const TRACED_DETAIL_ROWS = Object.freeze([
   { id: "sp2", label: "特殊技能Ⅱ", read: (entry) => specialSkillName(entry.stats?.source130) },
   { id: "num_battle", label: "戰鬥次數", read: (entry) => entry.stats?.battleCount ?? null },
   { id: "win_rate", label: "勝率", read: (entry) => entry.stats?.winPercent == null ? null : `${entry.stats.winPercent.toFixed(1)} %` },
-  { id: "digitama", label: "退化次數", read: (entry) => entry.stats?.rebirthCount ?? null },
+  { id: "digitama", label: "轉生次數", read: (entry) => entry.stats?.rebirthCount ?? null },
   { id: "gen", label: "GEN.", read: (entry) => generationName(entry.identity?.generationIndex) },
   { id: "mind", label: "性格", read: (entry) => entry.identity?.generationIndex===0?'？？？':personalityName(entry.stats?.personalityIndex) },
   // Owner 2026-10-29: the raw attribute index and family give way to the three-axis taxonomy
