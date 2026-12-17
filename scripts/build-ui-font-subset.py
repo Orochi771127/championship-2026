@@ -14,6 +14,8 @@ Simplified character but sets punctuation in the middle of its square, as Taiwan
 Mainland sets it to the lower left, so seven marks are moved.
 
 Writes src/championship/app/ui/fonts/*.woff2 and prints the character count.
+tests/championship-ui-font-coverage-cases.mjs reads those files and fails when a Han or kana
+character of the game's text is missing: rerun this script in the same change as the new text.
 """
 import pathlib
 import re
@@ -34,10 +36,14 @@ HANS_TERMS = ROOT / 'src' / 'championship' / 'text' / 'zhHans.terms.js'
 # Mainland punctuation: where the mark's left edge and its bottom sit, in thousandths of the square.
 HANS_MARKS = {'，': (90, -135), '。': (60, -80), '、': (70, -100), '；': (120, -150), '：': (130, 0), '！': (150, -9), '？': (70, -9)}
 TEXT_SUFFIXES = {'.js', '.mjs', '.css', '.html', '.json'}
+# Text on its way in from an open branch (2026-12-17: the privacy page of the accounts work), kept so
+# that tests/championship-ui-font-coverage-cases.mjs does not stop its merge. Drop a character once it is in src.
+RESERVED = '勿政'
 
 
 def game_characters():
     chars = set(chr(c) for c in range(0x20, 0x7F))
+    chars.update(RESERVED)
     chars.update('　、。，．・：；？！「」『』（）［］【】〈〉《》〔〕—–…‧·～﹏％＋－＝／＆＃＠＊×÷→←↑↓▲▼◀▶●○◎★☆♪♥✓✕∞≥≤≠±°′″№¥€£')
     files = [ROOT / 'championship.html', ROOT / 'index.html']
     files += [p for p in (ROOT / 'src').rglob('*') if p.is_file() and p.suffix in TEXT_SUFFIXES]
