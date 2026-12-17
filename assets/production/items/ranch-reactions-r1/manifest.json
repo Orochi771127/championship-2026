@@ -1,0 +1,633 @@
+{
+  "schemaVersion": 1,
+  "id": "art:items:ranch-reactions:r1",
+  "rightsStatus": "ORIGINAL_GENERATED",
+  "provenance": "Drawn 2026-12-17 by Codex (codex.exe exec, gpt-6.3-astra, reasoning high) with its own drawing scripts, from written briefs, at the Owner's direction. The only pictures given to the model were this project's own art (the Owner's daily-care icons, item icons and screenshots of this game's ranch floor). The meat in cell 34 is reduced from this project's own Blender render assets/production/items/ranch-food-r1/meat-0.webp. Cells 148-154 were mirrored after delivery. No ROM frame, research-library file or other game's art was an input. The Owner reviewed all the pictures on 2026-12-17 and asked for the green light, the thin gloom lines, the small sweat drop and the thin electricity.",
+  "scope": "How a ranch partner shows its state: bubbles, gloom, sweat, humming, static, treatment and recovery light. Cell numbers are the ones the existing reaction timelines play; timing and behaviour are unchanged.",
+  "cells": [
+    {
+      "cell": 0,
+      "group": "gloom",
+      "src": "assets/production/items/ranch-reactions-r1/cell-000.webp",
+      "sha256": "00294e4ae3707c4351c714523e0e21f2fc6ac9923a2da4ebd089a8f0c4cac7a4",
+      "width": 24,
+      "height": 16,
+      "origin": [
+        -2,
+        52
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 1,
+      "group": "gloom",
+      "src": "assets/production/items/ranch-reactions-r1/cell-001.webp",
+      "sha256": "5a485a6936501842936e79768399a6934b93c59015ef8708e37b252058e7b05d",
+      "width": 52,
+      "height": 30,
+      "origin": [
+        26,
+        52
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 2,
+      "group": "gloom",
+      "src": "assets/production/items/ranch-reactions-r1/cell-002.webp",
+      "sha256": "d18aba82bfe26d724cdf69b250f256683b0ef0c35346dc31c87d05017ad0a2b1",
+      "width": 52,
+      "height": 52,
+      "origin": [
+        26,
+        52
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 3,
+      "group": "gloom",
+      "src": "assets/production/items/ranch-reactions-r1/cell-003.webp",
+      "sha256": "daaca404322cddfa7642c0fe18a50dc1afadda2e3f9d7ec4a0265dee41e4d981",
+      "width": 52,
+      "height": 48,
+      "origin": [
+        26,
+        52
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 4,
+      "group": "sweat",
+      "src": "assets/production/items/ranch-reactions-r1/cell-004.webp",
+      "sha256": "d1724f2a216f0d5377a03e41c2577af1411b9d35f43b2524c70c860400658991",
+      "width": 14,
+      "height": 18,
+      "origin": [
+        22,
+        46
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 5,
+      "group": "sweat",
+      "src": "assets/production/items/ranch-reactions-r1/cell-005.webp",
+      "sha256": "4efec85f1315f5db81ef84a7afd498bb5d3c138d208e2b9fae6b74ef4d6ea185",
+      "width": 18,
+      "height": 26,
+      "origin": [
+        24,
+        46
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 6,
+      "group": "sweat",
+      "src": "assets/production/items/ranch-reactions-r1/cell-006.webp",
+      "sha256": "a22a46587ef90f9506689a4c29a3dd1a4f6becd9258dd03520557856e76da98a",
+      "width": 16,
+      "height": 26,
+      "origin": [
+        22,
+        30
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 7,
+      "group": "sweat",
+      "src": "assets/production/items/ranch-reactions-r1/cell-007.webp",
+      "sha256": "8ee66096142ed566780dcde52fe8a408a5c35e0ee9d9c3352f47e5077d78458d",
+      "width": 10,
+      "height": 14,
+      "origin": [
+        18,
+        -4
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 8,
+      "group": "ripple",
+      "src": "assets/production/items/ranch-reactions-r1/cell-008.webp",
+      "sha256": "0500922f068f3f6ec18d12761e1bc6ff6635c1f27d58582dd2dbd20bf6b28de3",
+      "width": 40,
+      "height": 16,
+      "origin": [
+        20,
+        8
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 9,
+      "group": "ripple",
+      "src": "assets/production/items/ranch-reactions-r1/cell-009.webp",
+      "sha256": "4055c08e11759083ec67ef0a2d0c185f0eadae5804f1088b01fa2747a977725e",
+      "width": 64,
+      "height": 20,
+      "origin": [
+        32,
+        10
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 10,
+      "group": "ripple",
+      "src": "assets/production/items/ranch-reactions-r1/cell-010.webp",
+      "sha256": "c5519bbf5e8726fbde78053d27922548531ecc8642c69842542946ae1bc49669",
+      "width": 88,
+      "height": 24,
+      "origin": [
+        44,
+        12
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 11,
+      "group": "ripple",
+      "src": "assets/production/items/ranch-reactions-r1/cell-011.webp",
+      "sha256": "243596f12eac70f81e63481fb58f43c3d5d0f9cc59e31df269909a28a6513fee",
+      "width": 104,
+      "height": 24,
+      "origin": [
+        52,
+        12
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 12,
+      "group": "ripple",
+      "src": "assets/production/items/ranch-reactions-r1/cell-012.webp",
+      "sha256": "1deddcd72b55c0ba09b6b57232abe4ad4adbc439dea510b35ef059ba2001b156",
+      "width": 108,
+      "height": 24,
+      "origin": [
+        54,
+        12
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 13,
+      "group": "ripple",
+      "src": "assets/production/items/ranch-reactions-r1/cell-013.webp",
+      "sha256": "595e5413569de37d860cd4d04ffd6017086e2a98d62c215e655e62e5bcc060c0",
+      "width": 96,
+      "height": 24,
+      "origin": [
+        48,
+        12
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 14,
+      "group": "treat",
+      "src": "assets/production/items/ranch-reactions-r1/cell-014.webp",
+      "sha256": "bdac1c4e7a4be88c9cc37476f482fa6e862eb76236723e176304e4abd8d83017",
+      "width": 86,
+      "height": 146,
+      "origin": [
+        44,
+        144
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 15,
+      "group": "treat",
+      "src": "assets/production/items/ranch-reactions-r1/cell-015.webp",
+      "sha256": "97d96b378690f86d163dbca76716056bc77f55359c614b46eaf1d1cb9a9d701c",
+      "width": 82,
+      "height": 142,
+      "origin": [
+        44,
+        142
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 16,
+      "group": "treat",
+      "src": "assets/production/items/ranch-reactions-r1/cell-016.webp",
+      "sha256": "f432e920b8607267f427fac008d71730d989eebf5929eba87b3e0c9e79abde41",
+      "width": 88,
+      "height": 146,
+      "origin": [
+        42,
+        146
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 17,
+      "group": "treat",
+      "src": "assets/production/items/ranch-reactions-r1/cell-017.webp",
+      "sha256": "e54e765725d52c8fbfefaca92f3d8d8a53bbd41e7da7d221c123fef7e3117363",
+      "width": 98,
+      "height": 146,
+      "origin": [
+        48,
+        144
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 18,
+      "group": "heal",
+      "src": "assets/production/items/ranch-reactions-r1/cell-018.webp",
+      "sha256": "e2ae373ee24041d7a0212fce42838be066bf8d432f0cf6e82b613a7c722a2c6e",
+      "width": 94,
+      "height": 150,
+      "origin": [
+        46,
+        146
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 19,
+      "group": "heal",
+      "src": "assets/production/items/ranch-reactions-r1/cell-019.webp",
+      "sha256": "d0a7472a27cb14771323f653b9b93b731d89fc5b675a03554e90c17f3c23aff3",
+      "width": 90,
+      "height": 148,
+      "origin": [
+        42,
+        146
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 20,
+      "group": "heal",
+      "src": "assets/production/items/ranch-reactions-r1/cell-020.webp",
+      "sha256": "2a3e528ef7be84dc0aaa4a359f5d8a2f78a0fe8a7fa681f17abd65b41855ad3c",
+      "width": 94,
+      "height": 148,
+      "origin": [
+        44,
+        146
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 21,
+      "group": "heal",
+      "src": "assets/production/items/ranch-reactions-r1/cell-021.webp",
+      "sha256": "c960138f2c99a28e5cd1fcfdf9a2b22086dc52f21914126e56d23a6ba3c9eed1",
+      "width": 92,
+      "height": 144,
+      "origin": [
+        48,
+        142
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 22,
+      "group": "heal",
+      "src": "assets/production/items/ranch-reactions-r1/cell-022.webp",
+      "sha256": "33dad53876f5edf0e2d0e46ce3ac9d40df9be83ba095d4bc90400392234b5284",
+      "width": 86,
+      "height": 142,
+      "origin": [
+        46,
+        142
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 23,
+      "group": "heal",
+      "src": "assets/production/items/ranch-reactions-r1/cell-023.webp",
+      "sha256": "23161da29646ff8ae783792a7d08ba0d4f27be9659c9063e5bb7d2390a7437f3",
+      "width": 92,
+      "height": 142,
+      "origin": [
+        44,
+        142
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 24,
+      "group": "static",
+      "src": "assets/production/items/ranch-reactions-r1/cell-024.webp",
+      "sha256": "4d980b6aa7367d0c9ea45596adbd8a6eeb02e9ac42d8286d063f4c4c6d1a5efe",
+      "width": 110,
+      "height": 72,
+      "origin": [
+        52,
+        78
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 25,
+      "group": "static",
+      "src": "assets/production/items/ranch-reactions-r1/cell-025.webp",
+      "sha256": "071d54a5c903e8b855df61cd5a5ef7cffb5f6621a0a86151d81f88a5974b8a31",
+      "width": 110,
+      "height": 78,
+      "origin": [
+        52,
+        80
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 26,
+      "group": "static",
+      "src": "assets/production/items/ranch-reactions-r1/cell-026.webp",
+      "sha256": "0bf6de805dec821dd2a15714665fb2b1ab66254a81194bb226eb81a875b3f8ce",
+      "width": 48,
+      "height": 42,
+      "origin": [
+        56,
+        -2
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 27,
+      "group": "static",
+      "src": "assets/production/items/ranch-reactions-r1/cell-027.webp",
+      "sha256": "13e83008abbc05172f4cc6443326277f41669e24e3dc60b41124f01f3169d50c",
+      "width": 96,
+      "height": 82,
+      "origin": [
+        48,
+        82
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 28,
+      "group": "static",
+      "src": "assets/production/items/ranch-reactions-r1/cell-028.webp",
+      "sha256": "e701afb91b60fbf0b8591e86768438d18bfee1a54c23db49c0adff45bab1f8ff",
+      "width": 72,
+      "height": 82,
+      "origin": [
+        22,
+        82
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 29,
+      "group": "static",
+      "src": "assets/production/items/ranch-reactions-r1/cell-029.webp",
+      "sha256": "484d7f77059ea1b0797c5d69f795471f1cfba161cf0c39bc038015347b38bc4f",
+      "width": 48,
+      "height": 38,
+      "origin": [
+        -2,
+        -2
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 30,
+      "group": "bubbles",
+      "src": "assets/production/items/ranch-reactions-r1/cell-030.webp",
+      "sha256": "ca953732463a544758aa0bd01dc12fedc3e62ceb3045e8083020dbf71e6bf1ca",
+      "width": 100,
+      "height": 98,
+      "origin": [
+        38,
+        92
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 31,
+      "group": "bubbles",
+      "src": "assets/production/items/ranch-reactions-r1/cell-031.webp",
+      "sha256": "ec1d01b8ccbe943d36ddf901c0cf6189dc020a0f243d7f25d87a9aa85c3ae555",
+      "width": 100,
+      "height": 98,
+      "origin": [
+        38,
+        92
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 32,
+      "group": "bubbles",
+      "src": "assets/production/items/ranch-reactions-r1/cell-032.webp",
+      "sha256": "cc99315d1b999a7019690015803fe833651c73b0cd9ac3b2b52786133f111665",
+      "width": 100,
+      "height": 98,
+      "origin": [
+        38,
+        92
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 33,
+      "group": "bubbles",
+      "src": "assets/production/items/ranch-reactions-r1/cell-033.webp",
+      "sha256": "393edd509de87702e89f3abd1f251ab476a2ba6d530bbebfd8fdf70ac8eacc3b",
+      "width": 100,
+      "height": 98,
+      "origin": [
+        38,
+        92
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 34,
+      "group": "bubbles",
+      "src": "assets/production/items/ranch-reactions-r1/cell-034.webp",
+      "sha256": "1b1659eb03115be8e23727a34836c4deb48402700facb7e3237b905d41ca67eb",
+      "width": 100,
+      "height": 98,
+      "origin": [
+        38,
+        92
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 35,
+      "group": "bubbles",
+      "src": "assets/production/items/ranch-reactions-r1/cell-035.webp",
+      "sha256": "9f172d39c2c1253aadef8f186e61cf75f4264ca342ea6f8eec0548b5d4b2e2ff",
+      "width": 100,
+      "height": 98,
+      "origin": [
+        38,
+        92
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 36,
+      "group": "bubbles",
+      "src": "assets/production/items/ranch-reactions-r1/cell-036.webp",
+      "sha256": "ab8a8f1061ca0831a0459dcaa05850f52e873dd249a53baa19c75af2ac8d019c",
+      "width": 100,
+      "height": 98,
+      "origin": [
+        38,
+        92
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 144,
+      "group": "song",
+      "src": "assets/production/items/ranch-reactions-r1/cell-144.webp",
+      "sha256": "14e8e32dd905657f5501ffa3b0f8be1edce62ed6fc6354d019da74bd2b6e963e",
+      "width": 60,
+      "height": 84,
+      "origin": [
+        12,
+        78
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 145,
+      "group": "song",
+      "src": "assets/production/items/ranch-reactions-r1/cell-145.webp",
+      "sha256": "0be765db0b7fa199dfc1578ca36eeba8248a3e753e7473b1d4b4f8f467ea0c20",
+      "width": 52,
+      "height": 84,
+      "origin": [
+        22,
+        92
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 146,
+      "group": "song",
+      "src": "assets/production/items/ranch-reactions-r1/cell-146.webp",
+      "sha256": "9d4ba404ff703bbc727efad2e49f30ca797b1b001f4326a9b1b94865270ead17",
+      "width": 56,
+      "height": 84,
+      "origin": [
+        24,
+        78
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 147,
+      "group": "song",
+      "src": "assets/production/items/ranch-reactions-r1/cell-147.webp",
+      "sha256": "4993420766873e31b55b10a6fae0af00b95e6f5f1206d7180cb849f9452c375f",
+      "width": 62,
+      "height": 84,
+      "origin": [
+        12,
+        92
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 148,
+      "group": "recover",
+      "src": "assets/production/items/ranch-reactions-r1/cell-148.webp",
+      "sha256": "3b05f124c59cfc892e7d652b1292d10da225cea98fa9744d3af88fd52993b95a",
+      "width": 24,
+      "height": 24,
+      "origin": [
+        48,
+        52
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 149,
+      "group": "recover",
+      "src": "assets/production/items/ranch-reactions-r1/cell-149.webp",
+      "sha256": "a59512e3f09c177ce2c7660ae89a6ec24d2da098aafb443a19127482766a8b5b",
+      "width": 106,
+      "height": 94,
+      "origin": [
+        54,
+        104
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 150,
+      "group": "recover",
+      "src": "assets/production/items/ranch-reactions-r1/cell-150.webp",
+      "sha256": "1f39a1c7de398aced78f568a056168633d817b6682ebb5e145138ac3e37d1950",
+      "width": 110,
+      "height": 102,
+      "origin": [
+        54,
+        124
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 151,
+      "group": "recover",
+      "src": "assets/production/items/ranch-reactions-r1/cell-151.webp",
+      "sha256": "4f13e520306520e9c7f29c6e7106dde863829db3ea47135edab7c146ddd359d0",
+      "width": 114,
+      "height": 98,
+      "origin": [
+        60,
+        138
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 152,
+      "group": "recover",
+      "src": "assets/production/items/ranch-reactions-r1/cell-152.webp",
+      "sha256": "75b5656d8dc6e6993a6a0a674f4284b882d9964be17dd5ab438a8a8e8823088a",
+      "width": 122,
+      "height": 110,
+      "origin": [
+        62,
+        160
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 153,
+      "group": "recover",
+      "src": "assets/production/items/ranch-reactions-r1/cell-153.webp",
+      "sha256": "7c36a23c2ead25dc4637a356e1a27758f4ac324e7fb195fad38574cb1a086d18",
+      "width": 80,
+      "height": 106,
+      "origin": [
+        18,
+        170
+      ],
+      "pixelsPerNativePixel": 4
+    },
+    {
+      "cell": 154,
+      "group": "recover",
+      "src": "assets/production/items/ranch-reactions-r1/cell-154.webp",
+      "sha256": "a7df7a592f493a337fe8236caa86ffe7968feeabb9f57bc129dc35ad1ac75fa7",
+      "width": 48,
+      "height": 48,
+      "origin": [
+        20,
+        144
+      ],
+      "pixelsPerNativePixel": 4
+    }
+  ]
+}
