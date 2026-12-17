@@ -134935,10 +134935,6 @@
       "sha256": "af93bb3e4c40508a6fe80fc7ffd6e2b97c99a81d999f70d0ac5b853f42e1075b"
     },
     {
-      "path": "assets/production/internal-faithful-baseline/battle-effects-v1/effects.png",
-      "sha256": "d24cebb99d921eb5288aa654d1ae91d46e6f4a3e186cc69c7aef8443d635098b"
-    },
-    {
       "path": "assets/production/items/auto-care-3d-r1/auto_cleaner_bot.glb",
       "sha256": "263ab20d10c0a0b81b9e089bd89515031d00b17031b14489469152194681bdde"
     },
@@ -136568,7 +136564,7 @@
     },
     {
       "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-      "sha256": "83adcb31a06e9cbde2928f6174a601753561b0f66fae30eaa856dd2994a9f3d5"
+      "sha256": "e4aed92bf158d0e965b653d1331e83dbf9d1409b55623bc59306ea32bca9e34a"
     },
     {
       "path": "assets/production/partner-supplements-r1/gale.png",
@@ -136686,7 +136682,7 @@
     },
     {
       "path": "assets/production/public-runtime/battle-effects.render.v1.json",
-      "sha256": "50bfda1b33cb6761318076ca88719cfadf9a05e1f6d52bf5b0faf55a6e8b41b6",
+      "sha256": "fc40994dca1238c72dfeee80af3068f972e66feba3eb79c93e64d0e530c1e772",
       "jsonFields": [
         "schemaVersion",
         "kind",
@@ -158180,7 +158176,7 @@
     },
     {
       "path": "src/championship/presentation/battleEffectArt.js",
-      "sha256": "06388e7460ad4c314bf153e3b1b8d67783a8908e4217e32d7c9faacd87e63ab0"
+      "sha256": "336214aa3998c91115bec6a8f8756fabdd308bf46965133370a6c2390f05aaa6"
     },
     {
       "path": "src/championship/presentation/battleEffectSprites.js",
@@ -158512,7 +158508,7 @@
     },
     {
       "path": "src/championship/presentation/juicy/showcaseBankCells.js",
-      "sha256": "4a9c5899ac69a5a7c589c5d50a0cd7a3ef1f831641430354a24930d0c6d15007"
+      "sha256": "468315de0024c41adbb337afa5f9dd7c22ce2a97727ccfe79a13127c752a6277"
     },
     {
       "path": "src/championship/presentation/juicy/showcaseMoveVfx.js",
@@ -158640,7 +158636,7 @@
     },
     {
       "path": "src/championship/presentation/publicRenderDescriptors.js",
-      "sha256": "54a948e7fc27785fdee34c37ad81ac40dbd71167eca05877d26d313db7fd4300"
+      "sha256": "4a5aad1de5cfe7cf7d39f81107cf0f477deb94ddbb3381121bdf3bce0a129360"
     },
     {
       "path": "src/championship/presentation/publicRuntimeAssets.js",
@@ -159136,7 +159132,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-      "sha256": "5a76be21e5b52733b263e14ce8bfa4cb5d770df2795556c5453ae3eb634b6be6"
+      "sha256": "1bfc2fbd8a77dd2a882c2d9e0fe35c3f3781935cfe4302678e9e14888ef7dea5"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
@@ -168241,7 +168237,7 @@
     {
       "id": "art:public:battle-effects:v1",
       "src": "assets/production/public-runtime/battle-effects.render.v1.json",
-      "sha256": "50bfda1b33cb6761318076ca88719cfadf9a05e1f6d52bf5b0faf55a6e8b41b6"
+      "sha256": "fc40994dca1238c72dfeee80af3068f972e66feba3eb79c93e64d0e530c1e772"
     },
     {
       "id": "art:public:hunt-feedback:v1",

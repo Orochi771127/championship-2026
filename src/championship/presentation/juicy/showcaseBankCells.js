@@ -1,8 +1,8 @@
 // The battle's own effect cells in the Dex preview (Owner 2026-10-28: 「找一下，
 // 原本我們做好的Vfx招式」). A move record names its effect banks; the battle
-// draws their native sequences from the public battle-effects atlas, with the
-// Owner's remade shared VFX (210 cells; the 292-cell web atlas on loopback
-// review) over the sequences it covers. This
+// draws their native sequences from the Owner's remade shared VFX (the 292-cell
+// web atlas) where it covers them and from the remade cells elsewhere; the
+// battle-effects descriptor only gives each cell's size and origin. This
 // plays those same cells as CSS sprites, so the preview shows the real missile,
 // rose vine or thunderball instead of a generic shape. DOM + Web Animations
 // only: no canvas, no renderer, no clock of its own.
@@ -41,7 +41,7 @@ async function loadFirstImage(doc, sources) {
  * `play(bankId, sequenceId, host, options)` appends one sprite to `host`,
  * anchored at the host's (0, 0) like the battle anchors its sprite.
  */
-export function createShowcaseBankCells({doc = globalThis.document, href = globalThis.location?.href, fetchImpl = globalThis.fetch, remake = true} = {}) {
+export function createShowcaseBankCells({doc = globalThis.document, href = globalThis.location?.href, fetchImpl = globalThis.fetch} = {}) {
   let disposed = false, base = null, shared = null;
   const baseUrl = doc?.baseURI ?? href;
   const allowed = Boolean(doc && href && typeof fetchImpl === 'function' && isLocalBattleEffectPreview(href));
@@ -56,7 +56,7 @@ export function createShowcaseBankCells({doc = globalThis.document, href = globa
   const ready = !allowed ? Promise.resolve(false) : (async () => {
     try {
       const [own, remade] = await Promise.all([
-        loadPublicRenderDescriptor('battle-effects', {baseUrl, fetchImpl}).then(d => atlas(d)),
+        loadPublicRenderDescriptor('battle-effects', {baseUrl, fetchImpl}).then(d => ({cells: new Map(d.cells.map(cell => [`${cell.bankId}:${cell.cell}`, cell]))})),
         sharedAllowed ? loadOriginalSharedVfxDescriptor({href, baseUrl, fetchImpl}).then(r => atlas(r.descriptor, r.revision)).catch(() => null) : null
       ]);
       base = own; shared = remade;
@@ -84,7 +84,7 @@ export function createShowcaseBankCells({doc = globalThis.document, href = globa
     if (!sequence || !base) return null;
     // The remakes replace whole sequences, so one sequence reads one atlas.
     const covers = sheet => sheet && sequence.frames.every(f => sheet.cells.has(`${bankId}:${f.cell}`));
-    const source = covers(shared) ? shared : remake ? REMADE : base;
+    const source = covers(shared) ? shared : REMADE;
     const list = sequence.frames.map(f => {
       const cell = source === REMADE ? base.cells.get(`${bankId}:${f.cell}`) : source.cells.get(`${bankId}:${f.cell}`);
       return {cell: source === REMADE && cell ? remadeCell(bankId, cell) : cell, ticks: Math.max(1, f.ticks)};
@@ -100,7 +100,7 @@ export function createShowcaseBankCells({doc = globalThis.document, href = globa
     const holder = doc.createElement('i');
     holder.className = 'cm-showcase__cell';
     holder.dataset.bank = String(bankId);
-    holder.dataset.art = source === REMADE ? 'remade' : source !== shared ? 'battle-effects' : shared.revision === 'WEB_ATLAS_292' ? 'original-shared-292' : 'original-shared';
+    holder.dataset.art = source === REMADE ? 'remade' : shared.revision === 'WEB_ATLAS_292' ? 'original-shared-292' : 'original-shared';
     if (flip) holder.style.transform = 'scaleX(-1)';
     // A name that contradicts the bank's colour turns its cells (unifiedMoveVfxResolver cellHue).
     if (hue) holder.style.filter = `hue-rotate(${Math.round(hue)}deg) saturate(1.15)`;

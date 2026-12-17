@@ -67,6 +67,8 @@ const REJECTED_VECTOR_FOOD = /^assets\/production\/raising-care-r1\/(?:feast|cak
 
 const HUNT_PLACED = 'assets/production/items/hunt-placed-r1/manifest.json';
 const HUNT_REFERENCE_CELLS = 'assets/production/internal-faithful-baseline/hunt-feedback-v1/';
+// REFERENCE_ATLAS_UNPUBLISHED_20261217: the battle plays the game's own drawings; only the cells' numbers are published.
+const BATTLE_REFERENCE_ART = 'assets/production/internal-faithful-baseline/battle-effects-v1/';
 // RANCH_REACTIONS_20261217: what a ranch partner shows over its head is drawn by this game; the reference cells leave.
 const RANCH_REACTIONS = 'assets/production/items/ranch-reactions-r1/manifest.json';
 const RAISING_REFERENCE_CELLS = 'assets/production/internal-faithful-baseline/raising-feedback-v1/';
@@ -130,7 +132,7 @@ function syncHuntPlacedFrames({ web, allow, problems, check }) {
   const index = read(ART_INDEX);
   // A placed frame the manifest no longer lists (a bank animated again with other cell numbers) leaves the lists too.
   const placedRoot = HUNT_PLACED.replace('manifest.json', ''), placedNow = new Set(read(HUNT_PLACED).banks.flatMap(bank => bank.cells.map(cell => cell.src)));
-  const dropped = file => file.startsWith(HUNT_REFERENCE_CELLS) || file.startsWith(RAISING_REFERENCE_CELLS) || REJECTED_VECTOR_FOOD.test(file) || file === RANCH_FOOD
+  const dropped = file => file.startsWith(HUNT_REFERENCE_CELLS) || file.startsWith(RAISING_REFERENCE_CELLS) || file.startsWith(BATTLE_REFERENCE_ART) || REJECTED_VECTOR_FOOD.test(file) || file === RANCH_FOOD
     || file.startsWith(placedRoot) && file.endsWith('.webp') && !placedNow.has(file);
   const before = allow.files.length;
   web.files = web.files.filter(file => !dropped(file));
@@ -150,7 +152,7 @@ function syncHuntPlacedFrames({ web, allow, problems, check }) {
     setHash(path, createHash('sha256').update(bytes).digest('hex'));
   };
   const render = projectPublicRenderSources({ root: ROOT, input: web, index });
-  for (const role of ['hunt-feedback', 'raising-feedback']) {
+  for (const role of ['hunt-feedback', 'raising-feedback', 'battle-effects']) {
     const descriptor = render.descriptors.find(row => row.role === role);
     settle(descriptor.path, descriptor.bytes);
   }

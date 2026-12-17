@@ -212,7 +212,7 @@ test("remade cells: every brief names real sequences and drawings, and a referen
 
 test("the Dex preview plays the remade cells for a sequence only the reference atlas has", () => {
   const source = fs.readFileSync("src/championship/presentation/juicy/showcaseBankCells.js", "utf8");
-  assert.match(source, /const source = covers\(shared\) \? shared : remake \? REMADE : base;/, "the Owner's remade atlas first, then the remade cells");
+  assert.match(source, /const source = covers\(shared\) \? shared : REMADE;/, "the Owner's remade atlas first, then the remade cells");
   assert.match(source, /paintRemadedCell\(bankId, ref\.cell, ref, \{doc\}\)/, "the same painter as the battle");
   assert.match(source, /holder\.dataset\.art = source === REMADE \? 'remade'/);
 });
