@@ -4342,12 +4342,16 @@ function cloudSaveLine() {
 }
 /** The save text for an account action, with the save's own id stored first: the cloud copy is matched by that id. */
 const accountSaveText = () => { try { app.ensureSaveReference?.(); } catch { /* the stored text stands */ } return localSaveText(); };
+/** The write itself. The account page also opens from the title's settings, where no save is open (a new device
+ * typing a transfer code has nowhere else to do it): there the app holds the one-tab lock just for this write. */
+async function adoptCloudSave(payload) {
+  const adopted = await app.adoptExternalSaveAtTitle?.(payload) ?? Object.freeze({ ok: false, reason: 'RESTORE_UNAVAILABLE' });
+  return adopted.reason === 'OTHER_TAB' ? Object.freeze({ ok: false, reason: uiText('另一個分頁正在遊玩。請先關閉該分頁，再繼續遊戲。') }) : adopted;
+}
 /** A cloud or transfer-code save replaces the stored text through the save port, then the page reloads to adopt it. */
 async function restoreSaveFromCloud(payload) {
-  // The account page also opens from the title's settings, where no save is open (a new device typing a
-  // transfer code has nowhere else to do it): the app takes the one-tab lock just for this write.
-  const adopted = await app.adoptExternalSaveAtTitle?.(payload) ?? Object.freeze({ ok: false, reason: 'RESTORE_UNAVAILABLE' });
-  if (!adopted.ok) return adopted.reason === 'OTHER_TAB' ? Object.freeze({ ok: false, reason: uiText('另一個分頁正在遊玩。請先關閉該分頁，再繼續遊戲。') }) : adopted;
+  const adopted = await adoptCloudSave(payload);
+  if (!adopted.ok) return adopted;
   // PL-011: the reload opens the adopted save from the title, never the old session's screen.
   sessionCheckpoint?.clear();
   cloudRestorePending = true;
