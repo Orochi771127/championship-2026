@@ -12,6 +12,7 @@
 // It reads the state and events the session hands it each frame; it never decides anything.
 
 import { uiText as T } from '../text/uiText.js';
+import { setCoinText } from './worldCoinMark.js';
 
 const GLYPH = name => `assets/production/ui/battle-glyphs-r1/${name}_64.webp`;
 // ITEM_ICON_STYLE_20261214: what the tamer picks up is drawn as the item itself, in the supplement style.
@@ -90,7 +91,7 @@ export function mountWorldEventHud({ hud, battle, signal }) {
       node.innerHTML = '<img alt=""><span class="wm-ware__name"></span><b class="wm-ware__price"></b>';
       node.querySelector('img').src = view?.art ?? GLYPH('skill_none');
       node.querySelector('.wm-ware__name').textContent = view?.name() ?? ware.id;
-      node.querySelector('.wm-ware__price').textContent = ware.sold ? T('已售') : `◆${ware.price}`;
+      setCoinText(node.querySelector('.wm-ware__price'), ware.sold ? T('已售') : `◆${ware.price}`);
       return node;
     }));
   }
