@@ -20,6 +20,22 @@ export function validateRaisingFeedbackArt(manifest,index){
   return structuredClone(manifest);
 }
 
+// RANCH_REACTIONS_20261217: the 48 pictures the ranch shows are this game's own drawings. They keep the cell
+// numbers the reaction timelines play; nothing of the reference bank above reaches the published descriptor.
+export const RANCH_REACTIONS_ART_ID='art:items:ranch-reactions:r1';
+export const RANCH_REACTIONS_MANIFEST='assets/production/items/ranch-reactions-r1/manifest.json';
+export const RANCH_REACTION_CELLS=Object.freeze([...Array.from({length:37},(_,cell)=>cell),...Array.from({length:11},(_,index)=>144+index)]);
+export function originalRanchReactionCells(manifest,index){
+  const entry=index?.entries?.find(e=>e.assetId===RANCH_REACTIONS_ART_ID);
+  if(manifest?.schemaVersion!==1||manifest.id!==RANCH_REACTIONS_ART_ID||manifest.rightsStatus!=='ORIGINAL_GENERATED'
+    ||entry?.manifestPath!==RANCH_REACTIONS_MANIFEST||entry.rightsStatus!=='ORIGINAL_GENERATED'||entry.runtimeEligible!==true)throw new Error('RANCH_REACTIONS_NOT_REGISTERED');
+  if(JSON.stringify(manifest.cells?.map(c=>c.cell))!==JSON.stringify(RANCH_REACTION_CELLS))throw new Error('RANCH_REACTIONS_CELLS_INCOMPLETE');
+  for(const c of manifest.cells)if(c.src!==RANCH_REACTIONS_MANIFEST.replace('manifest.json',`cell-${String(c.cell).padStart(3,'0')}.webp`)
+    ||![c.width,c.height].every(n=>Number.isInteger(n)&&n>0)||!Array.isArray(c.origin)||c.origin.length!==2||!c.origin.every(Number.isInteger)
+    ||c.pixelsPerNativePixel!==4||!/^[a-f0-9]{64}$/.test(c.sha256))throw new Error('RANCH_REACTIONS_CELL_INVALID');
+  return structuredClone(manifest.cells);
+}
+
 export async function loadRegisteredRaisingFeedbackArt({PIXI,baseUrl,fetchImpl=globalThis.fetch}){
   if(!isLocalBattleEffectPreview(baseUrl))return null;
   const indexResponse=await fetchImpl(new URL('assets/production/ART_PRODUCTION_INDEX.json',baseUrl));

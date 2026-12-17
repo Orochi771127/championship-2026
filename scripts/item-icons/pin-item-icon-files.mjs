@@ -69,6 +69,9 @@ const HUNT_PLACED = 'assets/production/items/hunt-placed-r1/manifest.json';
 const HUNT_REFERENCE_CELLS = 'assets/production/internal-faithful-baseline/hunt-feedback-v1/';
 // REFERENCE_ATLAS_UNPUBLISHED_20261217: the battle plays the game's own drawings; only the cells' numbers are published.
 const BATTLE_REFERENCE_ART = 'assets/production/internal-faithful-baseline/battle-effects-v1/';
+// RANCH_REACTIONS_20261217: what a ranch partner shows over its head is drawn by this game; the reference cells leave.
+const RANCH_REACTIONS = 'assets/production/items/ranch-reactions-r1/manifest.json';
+const RAISING_REFERENCE_CELLS = 'assets/production/internal-faithful-baseline/raising-feedback-v1/';
 const ART_INDEX = 'assets/production/ART_PRODUCTION_INDEX.json';
 
 const sha = file => createHash('sha256').update(readFileSync(resolve(ROOT, file))).digest('hex');
@@ -77,7 +80,8 @@ const write = (file, value) => writeFileSync(resolve(ROOT, file), `${JSON.string
 
 export function itemIconFiles() {
   const pictures = [...MANIFESTS.flatMap(file => read(file).files.map(row => row.path)),
-    ...read(RANCH_FOOD).cells.map(cell => cell.src), ...read(RANCH_FOOD).scenery.map(cell => cell.src), ...RANCH_FOOD_FILES];
+    ...read(RANCH_FOOD).cells.map(cell => cell.src), ...read(RANCH_FOOD).scenery.map(cell => cell.src), ...RANCH_FOOD_FILES,
+    ...read(RANCH_REACTIONS).cells.map(cell => cell.src)];
   return Object.freeze({ pictures: Object.freeze([...new Set(pictures)]), sources: CHANGED_SOURCES });
 }
 
@@ -115,19 +119,20 @@ export function pinItemIconFiles({ check = false } = {}) {
 
 // The projection reads the recipe from disk, so the recipe is the one file written before the lists.
 function syncHuntPlacedFrames({ web, allow, problems, check }) {
-  const recipe = read(PUBLIC_RENDER_RECIPE), placedHash = sha(HUNT_PLACED);
-  const source = recipe.sources.find(row => row.role === 'hunt-placed');
-  if (source?.path !== HUNT_PLACED || source.sha256 !== placedHash) {
-    problems.push(`stale ${PUBLIC_RENDER_RECIPE} hunt-placed`);
+  const recipe = read(PUBLIC_RENDER_RECIPE);
+  for (const [role, path] of [['hunt-placed', HUNT_PLACED], ['ranch-reactions', RANCH_REACTIONS]]) {
+    const source = recipe.sources.find(row => row.role === role), hash = sha(path);
+    if (source?.path === path && source.sha256 === hash) continue;
+    problems.push(`stale ${PUBLIC_RENDER_RECIPE} ${role}`);
     if (check) return;
-    if (source) Object.assign(source, { path: HUNT_PLACED, sha256: placedHash });
-    else recipe.sources.push({ role: 'hunt-placed', path: HUNT_PLACED, sha256: placedHash });
+    if (source) Object.assign(source, { path, sha256: hash });
+    else recipe.sources.push({ role, path, sha256: hash });
     write(PUBLIC_RENDER_RECIPE, recipe);
   }
   const index = read(ART_INDEX);
   // A placed frame the manifest no longer lists (a bank animated again with other cell numbers) leaves the lists too.
   const placedRoot = HUNT_PLACED.replace('manifest.json', ''), placedNow = new Set(read(HUNT_PLACED).banks.flatMap(bank => bank.cells.map(cell => cell.src)));
-  const dropped = file => file.startsWith(HUNT_REFERENCE_CELLS) || file.startsWith(BATTLE_REFERENCE_ART) || REJECTED_VECTOR_FOOD.test(file) || file === RANCH_FOOD
+  const dropped = file => file.startsWith(HUNT_REFERENCE_CELLS) || file.startsWith(RAISING_REFERENCE_CELLS) || file.startsWith(BATTLE_REFERENCE_ART) || REJECTED_VECTOR_FOOD.test(file) || file === RANCH_FOOD
     || file.startsWith(placedRoot) && file.endsWith('.webp') && !placedNow.has(file);
   const before = allow.files.length;
   web.files = web.files.filter(file => !dropped(file));
@@ -147,7 +152,7 @@ function syncHuntPlacedFrames({ web, allow, problems, check }) {
     setHash(path, createHash('sha256').update(bytes).digest('hex'));
   };
   const render = projectPublicRenderSources({ root: ROOT, input: web, index });
-  for (const role of ['hunt-feedback', 'battle-effects']) {
+  for (const role of ['hunt-feedback', 'raising-feedback', 'battle-effects']) {
     const descriptor = render.descriptors.find(row => row.role === role);
     settle(descriptor.path, descriptor.bytes);
   }
