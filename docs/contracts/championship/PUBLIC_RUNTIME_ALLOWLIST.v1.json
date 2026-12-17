@@ -159700,7 +159700,7 @@
     },
     {
       "path": "src/championship/text/speciesNames.js",
-      "sha256": "9be7d80356cc69130cb76db8ca135daf2c58deb02cf9d265c5d31304e3b9bf0e"
+      "sha256": "5f6b0e9365aec741f269895bbbec83b9dbbbad9116ef83c02d155f58c98b4b14"
     },
     {
       "path": "src/championship/text/storyVnText.js",
@@ -159780,7 +159780,7 @@
     },
     {
       "path": "src/championship/text/zhHant.js",
-      "sha256": "7978c5060b8ab111bd74472c1ba8ae7a091db3a81bddfa80873ed2a0af9cf603"
+      "sha256": "ea699c67c01d754c4d1d83f30f575809d51d69f3213c876c9ef7750becc39a9a"
     },
     {
       "path": "src/championship/time/championshipWorldClock.js",
