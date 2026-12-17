@@ -28,7 +28,7 @@ export function databaseStoryHeading(locale = getLocale()) {
 
 const verifiedHeadings = withHans({
   'zh-Hant': '能力與招式',
-  en: 'Traits & Moves',
+  en: 'Stats & Moves',
   ja: '能力と技',
   th: 'ความสามารถและท่าต่อสู้',
   vi: 'Năng lực & Kỹ năng'
@@ -36,10 +36,10 @@ const verifiedHeadings = withHans({
 
 const FIELD_LABELS = withHans({
   'zh-Hant': Object.freeze({ attribute: '陣營', element: '屬性', family: '種族', baseStats: '基礎能力', hp: '生命值', tp: '技力', moves: '習得招式', power: '威力', cost: '消耗', height: '身高', weight: '體重' }),
-  en: Object.freeze({ attribute: 'Faction', element: 'Element', family: 'Race', baseStats: 'Base Stats', hp: 'HP', tp: 'TP', moves: 'Learned Moves', power: 'Power', cost: 'Cost', height: 'Height', weight: 'Weight' }),
+  en: Object.freeze({ attribute: 'Faction', element: 'Element', family: 'Family', baseStats: 'Base Stats', hp: 'HP', tp: 'TP', moves: 'Learned Moves', power: 'Power', cost: 'Cost', height: 'Height', weight: 'Weight' }),
   ja: Object.freeze({ attribute: '陣営', element: '属性', family: '種族', baseStats: '基本能力', hp: 'HP', tp: 'TP', moves: '習得技', power: '威力', cost: '消費', height: '身長', weight: '体重' }),
   th: Object.freeze({ attribute: 'ฝ่าย', element: 'ธาตุ', family: 'เผ่า', baseStats: 'ค่าพลังพื้นฐาน', hp: 'HP', tp: 'TP', moves: 'ท่าต่อสู้ที่เรียนรู้', power: 'พลัง', cost: 'ใช้', height: 'ส่วนสูง', weight: 'น้ำหนัก' }),
-  vi: Object.freeze({ attribute: 'Phe', element: 'Thuộc tính', family: 'Chủng tộc', baseStats: 'Chỉ số cơ bản', hp: 'HP', tp: 'TP', moves: 'Kỹ năng đã học', power: 'Uy lực', cost: 'Tiêu hao', height: 'Chiều cao', weight: 'Cân nặng' })
+  vi: Object.freeze({ attribute: 'Phe', element: 'Thuộc tính', family: 'Tộc', baseStats: 'Chỉ số cơ bản', hp: 'HP', tp: 'TP', moves: 'Kỹ năng đã học', power: 'Uy lực', cost: 'Tiêu hao', height: 'Chiều cao', weight: 'Cân nặng' })
 });
 
 const FAMILIES_BY_LOCALE = withHans({
@@ -47,7 +47,7 @@ const FAMILIES_BY_LOCALE = withHans({
   en: Object.freeze(['None','Beast','Mechanoid','Sylvan','Avian','Dragon','Aquatic','Astral','Nether']),
   ja: Object.freeze(['無','獣族','機巧族','森羅族','羽翼族','竜族','海淵族','星霊族','幽冥族']),
   th: Object.freeze(['ไม่มี','สัตว์ป่า','เครื่องจักร','แมลงและพืช','นก','มังกร','สัตว์น้ำ','ศักดิ์สิทธิ์','ความมืด']),
-  vi: Object.freeze(['Không','Thú tộc','Cơ Xảo tộc','Sâm La tộc','Vũ Dực tộc','Long tộc','Hải Uyên tộc','Tinh Linh tộc','U Minh tộc'])
+  vi: Object.freeze(['Không','Tộc Thú','Tộc Máy','Tộc Rừng','Tộc Cánh','Tộc Rồng','Tộc Biển Sâu','Tộc Sao','Tộc U Minh'])
 });
 
 const ATTRIBUTES_BY_LOCALE = withHans({
@@ -62,7 +62,7 @@ const MOVE_KINDS_BY_LOCALE = withHans({
   'zh-Hant': Object.freeze(['近戰', '射擊']),
   en: Object.freeze(['Melee', 'Ranged']),
   ja: Object.freeze(['近接', '射撃']),
-  th: Object.freeze(['โจมตีใกล้', 'โจมตีไกล']),
+  th: Object.freeze(['ระยะประชิด', 'ระยะไกล']),
   vi: Object.freeze(['Cận chiến', 'Bắn xa'])
 });
 

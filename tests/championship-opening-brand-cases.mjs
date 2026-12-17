@@ -13,7 +13,7 @@ test('shared tutorial, battle, database and error labels use neutral partner ter
    '練習對戰需要至少兩隻可以參賽的拍檔。','選擇最多 3 隻自己的拍檔，產生可以分享給朋友的密碼。密碼保存的是現在的狀態。',
    '目前沒有可以密碼化的拍檔。','選擇本輪參賽拍檔；確認後抽出對手。','目前沒有可以參賽的拍檔。',
    '拍檔圖鑑','尚未登錄這隻拍檔。','這隻拍檔的名字無法更改。',
-   '拍檔物種名稱與初始夥伴的自動名稱在英文正式名稱核定前，沿用已核定的繁體中文名稱；你取的名字不會被翻譯。',
+   '拍檔名稱會跟著顯示語言改變；你自己取的名字不會被翻譯。',
    '同一隻拍檔只能加入一隊。','通訊碼內含不能參戰的拍檔。','請選擇 1 至 3 隻拍檔。',
    '請選擇 1 至 {limit} 隻符合條件的拍檔。','選擇的拍檔已不在目前名冊。'];
  try{for(const locale of ['zh-Hant','zh-Hans','en','ja','th','vi']){
@@ -37,7 +37,7 @@ test('neutral authored labels never replace terms inside player nicknames or fal
 for(const [locale,four,eligibility,heartCore,name]of [
  ['zh-Hant','每四年','取得參賽資格','心核','愛醬'],['zh-Hans','每四年','取得参赛资格','心核','爱酱'],['en','every four years','Earning a place','heart core','Ai-chan'],
  ['ja','四年に一度','出場資格','心核','アイちゃん'],['th','ทุกสี่ปี','ได้สิทธิ์เข้าร่วม','แกนหัวใจ','ไอจัง'],
- ['vi','bốn năm một lần','tư cách dự giải','lõi tâm','Ai-chan']])test(locale+' New Game story keeps the approved core and Ai-chan\'s name',()=>{
+ ['vi','bốn năm một lần','tư cách dự giải','lõi tim','Ai-chan']])test(locale+' New Game story keeps the approved core and Ai-chan\'s name',()=>{
  try{
   setLocale(locale);const chapter=openingPrologueChapter(),pages=chapter.beats.map(beat=>resolveOpeningStoryText(beat.text));
   assert.ok(pages.every(page=>typeof page==='string'&&page.trim().length>0));

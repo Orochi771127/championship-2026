@@ -189,11 +189,12 @@ function fakeLibrary(log) {
 
 /** One account's cloud with the migration's If-Match rule, reachable from several devices; each device keeps its own storage across reloads. */
 function fakeCloud({ linked = true } = {}) {
-  let row = null, lose = false, signups = 0;
+  let row = null, lose = false, drop = false, signups = 0;
   const now = "2026-12-16T00:00:00.000Z";
   const rpc = {
     ensure_tamer_profile: () => ({ userId: "u1", tamerCode: "555000111" }),
     upload_cloud_save(args) {
+      if (drop) { drop = false; return null; }
       if (row && !args.p_force && row.serverRevision !== args.p_expected_revision) return { ok: false, reason: "CONFLICT", serverRevision: row.serverRevision, contentSha256: row.contentSha256, updatedAt: now };
       row = { serverRevision: (row?.serverRevision ?? 0) + 1, contentSha256: args.p_content_sha256, gameRevision: args.p_game_revision, payload: args.p_payload };
       if (lose) { lose = false; return null; }
@@ -210,7 +211,7 @@ function fakeCloud({ linked = true } = {}) {
       win, nav, sessionStorage: createChampionshipOnlineSessionPort({ storage: kept.storage }), loadLibrary: async () => library });
     return { service, kept, reload: () => open(kept, true), goOnline() { nav.onLine = true; handlers.online(); } };
   }
-  return { row: () => row, signups: () => signups, loseNextAnswer() { lose = true; }, endSession(device) { device.kept.session = null; },
+  return { row: () => row, signups: () => signups, loseNextAnswer() { lose = true; }, dropNextRequest() { drop = true; }, endSession(device) { device.kept.session = null; },
     device: ({ online = true } = {}) => open({ storage: memoryStorage(), session: linked ? { user: user() } : null }, online) };
 }
 const saveText = (saveId, revision) => JSON.stringify({ schemaVersion: 5, flags: { saveId }, progression: { revision } });
@@ -351,6 +352,51 @@ test("a new game, an older save or another account never replaces the cloud copy
   }
   // The refused attempts changed no note: the real save still goes forward.
   assert.equal((await phone.reload().service.backupInBackground(saveText("a", 51))).ok, true); assert.equal(cloud.row().payload, saveText("a", 51));
+});
+
+test("a first upload that never arrived is sent again, and never lets another game replace this one unasked", async () => {
+  const cloud = fakeCloud(), phone = cloud.device();
+  cloud.dropNextRequest();
+  assert.equal((await phone.service.backupNow(saveText("a", 10))).ok, false);
+  assert.equal(cloud.row(), null);
+  // Reviewed 2026-12-17: the note of the failed upload used to read as "another device went on" at the next launch.
+  const other = cloud.device(); await other.service.backupNow(saveText("b", 1), { force: true });
+  assert.equal((await phone.reload().service.compareWithCloud(saveText("a", 500))).action, "OTHER_GAME", "the player is asked");
+  assert.equal((await phone.reload().service.backupInBackground(saveText("a", 500))).reason, "CONFLICT", "and the retry cannot overwrite the account");
+  assert.equal(cloud.row().payload, saveText("b", 1));
+  // With the account still empty the retry is the backup that was missing.
+  const empty = fakeCloud(), tablet = empty.device();
+  empty.dropNextRequest();
+  assert.equal((await tablet.service.backupNow(saveText("a", 10))).ok, false);
+  assert.equal((await tablet.service.backupInBackground(saveText("a", 11))).ok, true); assert.equal(empty.row().payload, saveText("a", 11));
+  assert.equal((await tablet.reload().service.backupInBackground(saveText("z", 1))).reason, "NOT_MATCHED", "a game that was never sent is still left alone");
+});
+
+test("a choice put off holds the automatic backup for the page", async () => {
+  const cloud = fakeCloud(), phone = cloud.device();
+  await phone.service.backupNow(saveText("a", 1));
+  const found = await phone.service.compareWithCloud(saveText("a", 1));
+  phone.service.holdForChoice(found.cloud);
+  assert.equal(phone.service.state.syncState, "CHOICE");
+  assert.equal((await phone.service.backupInBackground(saveText("a", 2))).reason, "CHOICE_OPEN");
+  assert.equal(cloud.row().payload, saveText("a", 1));
+});
+
+test("leaving the room page gives the room back, also while it is still being opened", async () => {
+  const calls = [], game = { createInvite: async () => ({ ok: true, inviteCode: "INV" }), prepareGuest: async () => ({ ok: true, replyCode: "R" }), prepareHost: async () => ({ ok: true }) };
+  let release = null;
+  const adapter = { createRoom: () => new Promise(resolve => { release = () => resolve({ ok: true, matchId: "m1", roomCode: "1234" }); }), joinRoom: async () => ({ ok: true, matchId: "m2", roomCode: "1234", inviteCode: "INV" }),
+    cancelRoom: async id => { calls.push(`cancel:${id}`); return { ok: true }; }, subscribeMatch: () => { calls.push("watch"); return () => calls.push("unwatch"); }, submitReply: async () => ({ ok: true }), setReady: async () => ({ status: "ready" }) };
+  const waiting = createPvpRoomSession({ adapter: { ...adapter, createRoom: async () => ({ ok: true, matchId: "m0", roomCode: "0000" }) }, game });
+  await waiting.host({ instanceIds: ["a"] }); waiting.dispose(); waiting.dispose();
+  assert.deepEqual(calls, ["watch", "cancel:m0", "unwatch"]);
+  calls.length = 0;
+  const opening = createPvpRoomSession({ adapter, game }), hosting = opening.host({ instanceIds: ["a"] });
+  await new Promise(resolve => setTimeout(resolve, 0)); opening.dispose(); release(); await hosting;
+  assert.deepEqual(calls, ["cancel:m1"], "no watcher is left behind");
+  calls.length = 0;
+  const guest = createPvpRoomSession({ adapter, game }); await guest.join({ roomCode: "1234", instanceIds: ["a"] }); guest.dispose();
+  assert.deepEqual(calls, ["watch", "cancel:m2", "unwatch"]);
 });
 
 test("a page closed mid-upload recognises its own copy next time instead of calling it another device's", async () => {

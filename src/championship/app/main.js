@@ -59,7 +59,6 @@ import {mountBattleResultCharacters} from '../presentation/battleResultCharacter
 import {nativeBattleWinPercent} from '../battle/nativeTitleProgression.js';
 import { mountBattleAudioPresentation } from '../presentation/battleAudioPresentation.js';
 import { createBattleImpactAudio } from '../presentation/battleFx/battleImpactAudio.js';
-import { getPinnedEvolutionBranch, togglePinnedEvolutionBranch } from './partnerEvolutionCompass.js';
 // The battle menu box. Its four faces are ROM_VERIFIED from launcher13.nsbmd;
 // the geometry is original-created, exactly as the Gate world sphere is.
 import { battleMenuLabels, speciesName, raisingDisplayName, starterName, titleEventText, tamerRankName } from "../text/zhHant.js";
@@ -166,8 +165,10 @@ import {
   createChampionshipGuestIdentityPort,
   createChampionshipOnlineSessionPort,
   createChampionshipAnalyticsConsentPort,
-  createChampionshipAnalyticsOutboxPort
+  createChampionshipAnalyticsOutboxPort,
+  createChampionshipDataArenaPort
 } from './ChampionshipPersistentSavePort.js';
+import { createArenaRecordPort, dropDeviceArenaProgress } from './arenaRecordPort.js';
 // Online (Owner 2026-10-28): guest pass, cloud backup, friends and PvP lobbies;
 // local simulation until a Supabase project is configured.
 import { createChampionshipCloudService } from '../online/championshipCloudService.js';
@@ -3309,10 +3310,9 @@ async function mountCurrentScreen() {
         return result.ok ? { ...result, entries: projectRoster() } : result;
       },
       onToggleEvolutionPin(instanceId, speciesIndex, branchIndex) {
-        if (typeof togglePinnedEvolutionBranch === 'function') {
-          togglePinnedEvolutionBranch(globalThis.localStorage, instanceId, speciesIndex, branchIndex);
-        }
-        return { ok: true, entries: projectRoster() };
+        const result = app.toggleEvolutionPin(instanceId, speciesIndex, branchIndex);
+        if (result.ok) autosave?.request('evolution-goal');
+        return { ok: result.ok, entries: projectRoster() };
       },
       onSetTrainingTendency(instanceId, kind) {
         const result = kind ? app.setPartnerTrainingTendency(instanceId, kind, { source: 'RANCH_DRILL' }) : app.clearPartnerTrainingTendency(instanceId);
@@ -3885,9 +3885,7 @@ function projectRoster() {
       burst: app.getPartnerBurst?.(instanceId) ?? null,
       awakening: app.getPartnerAwakening?.(instanceId) ?? null,
       evolutionCompass: app.getPartnerEvolutionCompass?.(instanceId, {
-        pinnedBranchIndex: typeof getPinnedEvolutionBranch === 'function'
-          ? getPinnedEvolutionBranch(globalThis.localStorage, instanceId, profile?.speciesIndex ?? null)
-          : null
+        pinnedBranchIndex: app.getEvolutionPin?.(instanceId, profile?.speciesIndex ?? null) ?? null
       }) ?? null,
       identityCard: app.getPartnerIdentityCard?.(instanceId) ?? null,
       trainingTendency: app.getPartnerTrainingTendency?.(instanceId) ?? null,
@@ -4685,16 +4683,22 @@ async function followAccountSave({ claim = false } = {}) {
     if (choice === 'remote') action = 'CLOUD';
     else if (choice === 'local') { const kept = await service.backupNow(localSaveText(), { force: true }); return kept?.ok ? 'UPLOAD' : 'OFFLINE'; }
     // A signed-in device always plays the account's progress, so "not now" keeps this device's game and leaves the account.
-    else { if (action === 'OTHER_GAME') { try { await service.signOut(); } catch { /* still this device's game */ } } return 'LATER'; }
+    // Put off with play that never reached the cloud: backups stand still, so this page is not sent back to the same question.
+    else { if (action === 'OTHER_GAME') { try { await service.signOut(); } catch { /* still this device's game */ } } else service.holdForChoice(found.cloud); return 'LATER'; }
   }
   if (action === 'CLOUD') {
     const adopted = await app.adoptExternalSaveAtTitle(found.cloud.payload);
     if (!adopted.ok) {
       console.warn(`CHAMPIONSHIP_ACCOUNT_SAVE: ${adopted.reason}`);
-      showGameToast(adopted.reason === 'OTHER_TAB' ? uiText('另一個分頁正在遊玩。請先關閉該分頁，再繼續遊戲。') : onlineText('restoreFailed', { reason: onlineReasonText(adopted.reason) }), 6000);
+      // The account's copy could not be opened here (for one, it was saved by a newer version): this device's older
+      // game must not start a backup that ends in "played elsewhere" and a reload, over and over.
+      service.holdForChoice(found.cloud);
+      showGameToast(adopted.reason === 'OTHER_TAB' ? uiText('另一個分頁正在遊玩。請先關閉該分頁，再繼續遊戲。')
+        : adopted.reason === 'SAVE_SCHEMA_VERSION_UNSUPPORTED' ? onlineText('accountNewer') : onlineText('restoreFailed', { reason: onlineReasonText(adopted.reason) }), 9000);
       return 'FAILED';
     }
     service.adoptCloudBaseline(found.cloud);
+    dropDeviceArenaProgress(arenaDevicePort());
     // PL-011: the adopted save never resumes into the old session's screen.
     sessionCheckpoint?.clear();
     recoveryDiagnostics.record('CLOUD_RESTORE', { revision: adopted.revision });
@@ -4744,17 +4748,23 @@ function mountTitleAccountKey() {
   titleActions.append(titleSignIn.element); refreshTitleAccountKey();
 }
 /** A sign-in that returned to the title: the account's progress is in place before Continue is offered. */
+let titleAccountTries = 0;
 async function settleTitleSignIn() {
-  if (!pendingOnlineAuthReturn) return;
+  // Also a signed-in device with no game to continue (the first try timed out, or the save was cleared): New Game
+  // must never be the only key while the account's progress may be waiting in the cloud.
+  const empty = onlineConfig.configured && onlineService().state.account?.linked === true && !app.canContinue().loadable;
+  if (!pendingOnlineAuthReturn && !empty) return;
   newGameButton.disabled = continueButton.disabled = true;
   titleSignIn?.setDisabled(true);
   showGameToast(onlineText('accountLoading'), 9000);
-  try { await finishAuthReturn(); await openAccountSave(); }
+  let outcome = null;
+  try { await finishAuthReturn(); outcome = await openAccountSave(); }
   finally {
     if (!titleScreen.hidden) { newGameButton.disabled = false; refreshContinue(); }
     titleSignIn?.setDisabled(false);
     refreshTitleAccountKey();
   }
+  if (outcome === 'OFFLINE' && !titleScreen.hidden && !app.canContinue().loadable && titleAccountTries++ < 5) setTimeout(() => { if (!titleScreen.hidden) void settleTitleSignIn(); }, 12_000);
 }
 /** A provider key from the menu strip or the panel: the passport's own flow, then the gift. */
 function startProviderBind(provider) {
@@ -4980,6 +4990,7 @@ async function startNewGame(names={}) {
     await app.newGame(names);
     // PL-011: a checkpoint left by the replaced game must not resume into the new one.
     sessionCheckpoint?.clear();
+    dropDeviceArenaProgress(arenaDevicePort());
     // newGame clears the previous save before the first write, so until the
     // page is next hidden there would be no save at all. Write the new game
     // once now, through the same port, so Continue always has something.
@@ -5176,6 +5187,8 @@ async function enterWorldMap() {
   }
 }
 
+/** The arena's device key: its screen settings, and whatever an older build kept there. */
+function arenaDevicePort() { try { return createChampionshipDataArenaPort({ storage: window.localStorage }); } catch { return null; } }
 async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResult = null, reopen = null, home = null } = {}) {
   stopRanchTitlePreload();
   if (dataArenaSession || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT || !dataArenaButton?.isConnected) return;
@@ -5201,15 +5214,15 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
     if (home?.() && app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_SELECT) app.leaveScreen();
     else if (reopen) queueMicrotask(() => void openJourney(reopen));
   };
-  let storage = null;
-  try { storage = window.localStorage; } catch { storage = null; }
+  const recordPort = createArenaRecordPort({ device: arenaDevicePort(), getRecord: () => app.getArenaRecord?.() ?? null,
+    setRecord: record => app.setArenaRecord?.(record) === true, onSaved: () => autosave?.request('data-arena-record') });
   // ?arenaQa=1 exposes read-only observation for browser QA; ?arenaSeed=N replays a match seed.
   const arenaParams = new URLSearchParams(location.search);
   const seedParam = arenaParams.get("arenaSeed") ?? "";
   try {
     const session = await openDataArena({
       ensureStage: (host, signal) => ensureSharedPixiStage(host, signal),
-      audioBus: settings.audio, music, storage,
+      audioBus: settings.audio, music, recordPort,
       reducedMotion: prefersReducedMotion(),
       resolutionCap: currentQuality().pixiResolutionCap,
       qa: arenaParams.get("arenaQa") === "1",
@@ -5261,6 +5274,8 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
         });
         return out;
       } : null,
+      // Online 3v3 by room number (ONLINE_ARENA_3V3_20261217): no account needed; hidden while no server is set.
+      online: onlineConfig.arenaServer ? { server: onlineConfig.arenaServer, tamerName: app.getOpeningState?.()?.trainerName ?? '' } : null,
       // Sponsor stake contracts (AWAKENING_OVERDRIVE_20261109): the one armed in the battle menu rides the next cup or relay.
       sponsor: { begin: (power) => { const result = app.beginArenaSponsorContract?.(power) ?? null;
           showSponsorNotice(result?.ok ? result : null, result?.ok ? null : app.takeSponsorRefusal?.() ?? null); return result; },

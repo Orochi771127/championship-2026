@@ -31,5 +31,8 @@ export function chooseAccountSave({ local = null, baseline = null, cloud = null 
   // The cloud still holds what this device sent last: this device is simply ahead.
   if (baseline.sentSha256 && baseline.sentSha256 === cloud.contentSha256) return "UPLOAD";
   if (baseline.serverRevision > 0 && baseline.serverRevision === cloud.serverRevision) return "UPLOAD";
+  // This save was sent but never confirmed (the first upload failed or was refused): none of it is in the
+  // cloud, so the account's copy is another game as far as this device knows. Ask, never replace in silence.
+  if (!(baseline.serverRevision > 0)) return "OTHER_GAME";
   return unsentPlayMs({ localUpdatedAt: local.updatedAt, baselineAt: baseline.at, supersededAt: baseline.supersededAt }) > UNSENT_PLAY_ASK_MS ? "ASK" : "CLOUD";
 }

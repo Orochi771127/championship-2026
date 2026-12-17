@@ -126,8 +126,9 @@ export function createChampionshipFriendsSwitchPort({ storage } = {}) {
 }
 
 // Data Arena (OWNER_APPROVED_ADAPTATION 2026-10-15): the mode's own records
-// (schema dataArena.v1), beside the save and never inside it. Arena results
-// are records only and feed nothing in the Championship economy.
+// (schema dataArena.v1). Arena results are records only and feed nothing in the
+// Championship economy. Since 2026-12-17 this key holds the device's part (screen
+// settings); the player's part is in the save (app/arenaRecordPort.js).
 export const CHAMPIONSHIP_DATA_ARENA_KEY = "championshipModernSave:dataArena:v1";
 export function createChampionshipDataArenaPort({ storage } = {}) {
   if (!storage || typeof storage.getItem !== "function" || typeof storage.setItem !== "function") {
@@ -428,6 +429,8 @@ export function createChampionshipPersistentSavePort({
         ...(request.waveRun!=null?{waveRun:request.waveRun}:{}),
         ...(request.worldSurvival!=null?{worldSurvival:request.worldSurvival}:{}),
         ...(request.firstSteps!=null?{firstSteps:request.firstSteps}:{}),
+        ...(request.arenaRecord!=null?{arenaRecord:request.arenaRecord}:{}),
+        ...(request.evolutionPins!=null?{evolutionPins:request.evolutionPins}:{}),
         ...(request.nativeTitles!==undefined?{nativeTitles:request.nativeTitles}:{}),
         ...(request.championshipRun!==undefined?{championshipRun:request.championshipRun}:{}),
         ...(request.nativeMessages!==undefined?{nativeMessages:request.nativeMessages}:{}),

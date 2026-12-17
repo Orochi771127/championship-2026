@@ -14,7 +14,7 @@ test('Vietnamese calls the currency Bit, never a coin', () => {
   assert.deepEqual(rows.filter(v => crypto.test(v)), []);
   assert.deepEqual(rows.filter(v => /\bBits\b|\bbit\b/.test(v)), [], 'one spelling: Bit');
   assert.equal(TEXT_VI['位元幣'], 'Bit');
-  assert.equal(TEXT_VI['{bits} 位元幣 · 持有 {owned}/{max}'], '{bits} Bit · Giữ {owned}/{max}');
+  assert.equal(TEXT_VI['{bits} 位元幣 · 持有 {owned}/{max}'], '{bits} Bit · Đang có {owned}/{max}');
   const amount = PATTERNS_VI.find(([pattern]) => pattern.test('120 Bits'));
   assert.equal(amount[1]('120'), '120 Bit');
 });

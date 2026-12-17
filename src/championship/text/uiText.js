@@ -1,8 +1,9 @@
 // Display-only PRODUCT_AUTHORED copy. Never translate identifiers or saved input.
 import { formatNumber, getLocale, pluralCategory } from "./locale.js";
 import { growthStageUiAlias } from "./growthStageTerms.js";
+import { isFixedNameZh, translatedNameFromZh } from "./speciesNames.js";
 import { HANS_LOCALE, keepAsTyped, toHans, withoutKeepMarks } from "./zhHans.js";
-import { PATTERNS_EN, TEXT_EN, UI_COPY_EN, UNTRANSLATED_PROPER_NOUNS } from "./uiText.en.js";
+import { PATTERNS_EN, TEXT_EN, UI_COPY_EN } from "./uiText.en.js";
 import { PATTERNS_JA, TEXT_JA, UI_COPY_JA } from "./uiText.ja.js";
 import { PATTERNS_TH, TEXT_TH, UI_COPY_TH } from "./uiText.th.js";
 import { PATTERNS_VI, TEXT_VI, UI_COPY_VI } from "./uiText.vi.js";
@@ -239,7 +240,7 @@ export const UI_COPY = Object.freeze({
   "CHALLENGE_RULE_SAFE": "落敗保留已拾取戰利品・可隨時帶回",
   "CHALLENGE_THREAT_LINE": "第 1 波：敵 ×1・第 3 波起 3 敵・第 4 波起逐波強化",
   "CHALLENGE_TEAM_RESONANCE": "陣營共鳴：{label}",
-  "CHALLENGE_NO_RESONANCE": "未觸發陣營共鳴（3 同陣營或 3 不同陣營啟動）",
+  "CHALLENGE_NO_RESONANCE": "未觸發陣營共鳴（同陣營 2 隻，或三陣營各 1 隻）",
   "TAMER_UPGRADE_SHORT": "強化馴獸師",
   "DATA_ARENA_SIDE_TAG": "手動接力支線",
   "JOURNEY_NO_TEAM_HINT": "目前還沒有可出戰的拍檔（培育蛋孵化後即可出戰，或先去狩獵捉第一隻拍檔）。",
@@ -820,7 +821,7 @@ function simplifiedText(value, params) {
 
 /** A string from the game's own copy. TEXT_EN holds every line the source shows (check-locale-coverage). */
 function isAuthored(value, params) {
-  if (Object.hasOwn(TEXT_EN, value) || UNTRANSLATED_PROPER_NOUNS.has(value) || (params && value.includes("{"))) return true;
+  if (Object.hasOwn(TEXT_EN, value) || isFixedNameZh(value) || (params && value.includes("{"))) return true;
   if (HAN.test(value) && value !== toHans(value)) missing.add(value);
   return false;
 }
@@ -840,7 +841,7 @@ function localizedText(value, params, uiCopyTable, textTable, patternsTable) {
     const match = value.match(pattern);
     if (match) return format(...match.slice(1));
   }
-  return fillTemplate(value, params);
+  return translatedNameFromZh(value, getLocale()) ?? fillTemplate(value, params);
 }
 
 const HAN = /[㐀-鿿豈-﫿]/;
@@ -860,7 +861,9 @@ function englishText(value, params) {
     const match = value.match(pattern);
     if (match) return format(...match.slice(1));
   }
-  if (HAN.test(value) && !UNTRANSLATED_PROPER_NOUNS.has(value)) missing.add(value);
+  const name = translatedNameFromZh(value, "en");
+  if (name) return name;
+  if (HAN.test(value)) missing.add(value);
   return fillTemplate(value, params);
 }
 

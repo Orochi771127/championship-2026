@@ -13,7 +13,7 @@ import {databaseHeroPortrait, databaseHeroSilhouette} from '../presentation/data
 import {databaseBodyStats, formatBodyHeight, formatDataWeight} from '../database/databaseBodyStats.js';
 import {databaseStory, databaseStoryHeading, databaseVerifiedData, databaseVerifiedHeading} from '../database/databaseStories.js';
 import {originalDatabaseIcon} from "../presentation/completedOriginalUi20261007.js";
-import { speciesName, generationName, shopItemDescription as shopDescriptionText, shopItemName, cageName } from "../text/zhHant.js";
+import { fixedNameText, speciesName, generationName, shopItemDescription as shopDescriptionText, shopItemName, cageName } from "../text/zhHant.js";
 import { recommendedCages } from "../raising/productTrainingPolicy.js";
 import {databaseDisplayRows, getDatabaseDisplayEntry} from '../database/databaseDisplayCatalog.js';
 import {databaseIllustrationText,databaseIllustrationLinks} from '../database/databaseIllustrations.js';
@@ -36,7 +36,6 @@ import { PRODUCT_GIVEN_NAME_MAX_LENGTH } from "./championshipRaisingProduction.j
 import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES } from "./vs2Screens.js";
 import { cageUiImage, cageUiLidImage, shopCageUiImage, cageEditorArtCells, cageUiName, shopCageUiName, cageUiSummary } from '../presentation/cageUiArt.js';
 import { setLabel, setText, uiText } from '../text/uiText.js';
-import { showHant } from '../text/zhHans.js';
 import { markFirstStepLock, refuseFirstStepLock } from './ui/firstStepLocks.js';
 import { TAMER_RANK_SLOT_TABLE } from '../cage/cageCatalog.js';
 import { ranchBoardCell } from '../cage/ranchSlotGeometry.js';
@@ -958,7 +957,7 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
         item.type = "button";
         item.dataset.state = row.state;
         item.dataset.displayCode = row.displayCode;
-        const visibleName = row.kind === 'EGG' ? showHant(eggs.get(row.speciesIndex).formalName) : (row.viewable || row.state === 'REGISTERED') ? speciesName(row.speciesIndex, row.displayName) : uiText('Undiscovered');
+        const visibleName = row.kind === 'EGG' ? fixedNameText(eggs.get(row.speciesIndex).formalName) : (row.viewable || row.state === 'REGISTERED') ? speciesName(row.speciesIndex, row.displayName) : uiText('Undiscovered');
         item.setAttribute("aria-label", `${row.displayCode} · ${row.numberingStageIndex !== null ? generationName(row.numberingStageIndex) : databaseIllustrationText('label')} · ${visibleName}`);
         const name = element("div", "cm-vs2-shop__name");
         name.append(element("strong", "", (row.kind !== 'EGG' && !row.viewable && row.state !== 'REGISTERED') ? '????' : visibleName));
@@ -1009,7 +1008,7 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
     portraitAbort = new AbortController();
     detail.replaceChildren();
     const egg = selected.kind === 'EGG' ? eggs.get(selected.speciesIndex) : null;
-    const title = element("h2", "cm-vs2-database__detail-title", egg ? showHant(egg.formalName) : (selected.viewable || selected.state === "REGISTERED") ? speciesName(selected.speciesIndex, selected.displayName) : "Undiscovered");
+    const title = element("h2", "cm-vs2-database__detail-title", egg ? fixedNameText(egg.formalName) : (selected.viewable || selected.state === "REGISTERED") ? speciesName(selected.speciesIndex, selected.displayName) : "Undiscovered");
     title.tabIndex = -1;
     const meta = element(
       "p",
@@ -1024,7 +1023,6 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
       image.src = egg.src;
       image.alt = '';
       detail.append(image, element('p','cm-vs2-shop__status','DEX_EGG_INDEX'));
-      if (openingEggText().nameNote) detail.append(element('p','cm-vs2-shop__meta',openingEggText().nameNote));
       return;
     }
     if (selected.kind==='ILLUSTRATION') meta.textContent=databaseIllustrationText('status');
@@ -1474,7 +1472,7 @@ const CAGE_VERDICT_COPY = Object.freeze({
   RESIDENTS_PRESENT: "這裡是夥伴的家。請先把夥伴移到其他設施，再收回這個設施。",
   NOT_PLACED: "這個設施不在牧場上。",
   // Ranch expansion prototype (2026-10-05): no price, no purchase.
-  EXPANSION_GRANTED: "已加入擴充區（原型，不收費）。",
+  EXPANSION_GRANTED: "已加入擴充區。",
   EXPANSION_ALREADY_GRANTED: "擴充區已經開放。",
   EXPANSION_REVOKED: "已移除擴充區，牧場回到原本的格數。",
   EXPANSION_NOT_EMPTY: "請先把擴充區的設施取回，再移除擴充區。",
@@ -1603,7 +1601,7 @@ export function createCageEditView({ root, source, askToLeave = showChoiceDialog
   const boardScroll = element('div', 'cm-cage-board-scroll');
   // The expansion prototype's annex: its own five-column board under the main
   // one, with the same cells and rules (ranchExpansion.js).
-  const annexLabel = element('p', 'cm-cage-annex-label', '擴充區 · 原型（未定價、不收費）');
+  const annexLabel = element('p', 'cm-cage-annex-label', '擴充區 · 測試期免費');
   // Its own class: the main board stays the one .cm-vs2-cage-board on screen.
   const annexBoard = element('div', 'cm-cage-annex-board');
   annexBoard.setAttribute('role', 'grid');
@@ -1769,7 +1767,7 @@ export function createCageEditView({ root, source, askToLeave = showChoiceDialog
     } else {
       annexBoard.setAttribute('role', 'grid');
       setLabel(annexBoard, 'aria-label', '擴充區格位');
-      setText(annexLabel, '擴充區 · 原型（未定價、不收費）');
+      setText(annexLabel, '擴充區 · 測試期免費');
     }
     boardScroll.dataset.annex = annex || preview ? 'true' : 'false';
     boardHint.textContent = uiText(productGrid ? 'CAGE_PUBLIC_TEST_GRID_HINT' : annex ? '牧場平面配置 · 左右滑動查看格位，往下是擴充區' : '牧場平面配置 · 左右滑動查看所有格位');
@@ -1809,7 +1807,7 @@ export function createCageEditView({ root, source, askToLeave = showChoiceDialog
     }
     if (!productGrid && ranchExpansionPrototypeVisible(mode) && cage.layoutVersion) {
       const annexUsed = cage.slots.some((slot) => slot.deck === 1 && slot.moduleId);
-      const toggle = element('button', 'cm-vs2-action', annex ? '移除擴充區（原型）' : '加入擴充區（原型，不收費）');
+      const toggle = element('button', 'cm-vs2-action', annex ? '移除擴充區' : '加入擴充區（免費）');
       toggle.type = 'button';
       toggle.dataset.expansionAction = annex ? 'revoke' : 'grant';
       toggle.disabled = (annex && annexUsed) || (!annex && cage.dirty);

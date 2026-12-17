@@ -39,6 +39,7 @@
 2. 把整份 [`supabase/migrations/001_championship_online.sql`](../supabase/migrations/001_championship_online.sql) 複製貼上 → **Run**。
 3. 看到 `Success. No rows returned` 就完成。可以重複執行，不會壞。
 4. 再開一個新查詢，把 [`supabase/migrations/003_numeric_tamer_code.sql`](../supabase/migrations/003_numeric_tamer_code.sql) 整份貼上 → **Run**。它把馴獸師代碼改成 9 位數字（畫面顯示成 `482 916 035`）。順序是先 001、再 003；重跑 001 之後要再跑一次 003。
+5. 再開一個新查詢，把 [`supabase/migrations/004_online_hardening.sql`](../supabase/migrations/004_online_hardening.sql) 整份貼上 → **Run**。這份是安全加固：房號固定 6 碼、亂猜有次數上限、結束的房間自動清掉、存檔與好友只能透過函式寫入。順序是 001 → 003 → 004；重跑前面任何一份之後都要再跑一次 004。
 
 它建立了 5 張表（`tamer_profiles`、`tamer_cloud_saves`、`friendships`、`pvp_matches`、首次綁定帳本 `bind_reward_claims`）、每張表的 RLS 安全鎖（只有本人能改自己的列），以及遊戲會呼叫的 RPC 函式。
 
@@ -54,7 +55,7 @@
 ### 4. 設定允許的網址（約 30 秒）
 **Authentication → URL Configuration**：
 - Site URL：`https://orochi771127.github.io/championship-2026/`
-- Redirect URLs 加入：`https://orochi771127.github.io/championship-2026/**` 與 `http://127.0.0.1:8732/**`（本機測試）；換成 `cyberpartnergame.com` 後再加 `https://cyberpartnergame.com/**`。
+- Redirect URLs 加入：`https://orochi771127.github.io/championship-2026/**` ；正式專案不要加任何 `127.0.0.1` 網址（本機測試請另開專案）；換成 `cyberpartnergame.com` 後再加 `https://cyberpartnergame.com/**`。
 
 ### 5. 複製兩個值
 **Project Settings → API Keys**：

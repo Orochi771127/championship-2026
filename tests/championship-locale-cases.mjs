@@ -11,7 +11,7 @@ import { UI_COPY_JA, TEXT_JA } from "../src/championship/text/uiText.ja.js";
 import { UI_COPY_TH, TEXT_TH } from "../src/championship/text/uiText.th.js";
 import { UI_COPY_VI, TEXT_VI } from "../src/championship/text/uiText.vi.js";
 import { SPECIES_NAMES_ZH } from "../src/championship/text/catalogs.zhHant.js";
-import { battleMenuLabels, cageName, gateName, generationName, helpText, shopItemName, shopItemDescription, speciesName, starterName, tamerRankName, titleEventText, raisingDisplayName } from "../src/championship/text/zhHant.js";
+import { battleMenuLabels, cageName, gateName, generationName, helpText, shopItemName, shopItemDescription, speciesName, starterName, tamerRankName, titleEventText, raisingDisplayName, fixedNameText } from "../src/championship/text/zhHant.js";
 import { AWAKENED_FORM_NAMES, AWAKENED_RADAR_NAMES, GROWTH_STAGE_TERM_REVIEW } from "../src/championship/text/growthStageTerms.js";
 import { nativeHuntAnalyzedFields, nativeHuntRadarMask, nativeHuntRadarMatches } from "../src/championship/hunt/loadout/nativeHuntPluginRules.js";
 import { HUNT_PLUGIN_ITEMS } from "../src/championship/hunt/loadout/huntEquipmentCatalog.js";
@@ -48,8 +48,7 @@ test('stage copy covers ropes, radar, analyzed fields, help and title restrictio
     assert.equal(uiText(radar.displayName),AWAKENED_RADAR_NAMES[locale]);
     assert.equal(uiText('完全體雷達'),AWAKENED_RADAR_NAMES[locale]);
     for(const record of [13,14,15,70])assert.ok(shopItemDescription(record).toLowerCase().includes(name.toLowerCase()),`${locale} shop ${record}`);
-    const helpStage=['th','vi'].includes(locale)?26:32;
-    assert.equal(helpText(helpStage,'title'),name);
+    assert.equal(helpText(32,'title'),name);
     for(const record of [10,27])assert.ok(titleEventText(record,'description').toLowerCase().includes(name.toLowerCase()),`${locale} event ${record}`);
   }
   assert.equal(GROWTH_STAGE_TERM_REVIEW.nativeSpeakerReview.th,false);
@@ -70,7 +69,7 @@ test('stage aliases never rewrite placeholder names, ordinary perfect adjectives
   }
   setLocale('en');assert.equal(generationName(6),'Awakened II');
   assert.equal(titleEventText(28,'name'),'Perfect Fighter');
-  assert.ok(titleEventText(57,'description').includes('ultimate beauty'));
+  assert.ok(titleEventText(57,'description').includes('most beautiful'));
   setLocale('ja');assert.equal(generationName(6),'覚醒体・二段');
 });
 
@@ -132,12 +131,12 @@ test("English: design keys, zh-Hant sources, patterns, plurals and contexts", (t
 test("English keeps player names and approved proper nouns, and never shows a key", (t) => {
   inEnglish(t);
   assert.equal(uiText("{name}，查看詳細資料", { name: "小蛋" }), "小蛋, see details", "a player's name is inserted as typed");
-  assert.equal(speciesName(34), SPECIES_NAMES_ZH[34], "species names keep their approved zh-Hant form");
-  assert.equal(speciesName(3), "Creature Egg");
-  assert.equal(starterName("デジデジ"), "迪吉迪吉");
+  assert.equal(speciesName(34), "Flameplate Dragon");
+  assert.equal(speciesName(3), "Egg");
+  assert.equal(starterName("デジデジ"), "Dijidiji");
   const before = listMissingTranslations().length;
-  uiText(SPECIES_NAMES_ZH[40]);
-  assert.equal(listMissingTranslations().length, before, "an approved proper noun is not a missing translation");
+  assert.equal(uiText(SPECIES_NAMES_ZH[40]), "Furcoat Dragon", "a zh-Hant partner name handed to the text layer is translated");
+  assert.equal(listMissingTranslations().length, before);
   assert.equal(uiText("完全不存在的字串"), "完全不存在的字串", "an untranslated string falls back to its source");
   assert.ok(listMissingTranslations().includes("完全不存在的字串"), "and is recorded for the report");
   assert.equal(uiText(undefined), undefined);
@@ -156,7 +155,7 @@ test("English catalogs: names, help, events, shop, mail, tutorial", (t) => {
   assert.equal(battleMenuLabels().chooseMatch, "Choose a match");
   assert.equal(raisingMessageText(196, "Pico"), "Pico seems to have found something!");
   assert.equal(raisingMessageSender(4), "Shop Manager");
-  assert.equal(raisingMessageSender(5), "浩司", "a personal name without an approved English form");
+  assert.equal(raisingMessageSender(5), "Koji");
   assert.equal(tutorialLine(1500), "Tap [Feed] on the toolbar.");
   assert.equal(tutorialPrompt("ROPE_ENCLOSE"), "Circle it with the rope");
 });
@@ -164,8 +163,8 @@ test("English catalogs: names, help, events, shop, mail, tutorial", (t) => {
 test("Japanese: design keys, catalogs, shop, tutorial, and battle", (t) => {
   inJapanese(t);
   assert.equal(uiText("SAVE"), "セーブ");
-  assert.equal(uiText("1,250 Bits"), "1,250 Bits");
-  assert.equal(gateName(0), "ダイナ草原");
+  assert.equal(uiText("1,250 Bits"), "1,250 ビット");
+  assert.equal(gateName(0), "ダイナ大草原");
   assert.equal(cageName(18), "温泉");
   assert.equal(generationName(6), "覚醒体・二段");
   assert.equal(tamerRankName(9), "マスター");
@@ -179,7 +178,7 @@ test("Japanese: design keys, catalogs, shop, tutorial, and battle", (t) => {
 test("Thai: design keys, catalogs, shop, tutorial, and Gregorian calendar dates", (t) => {
   inThai(t);
   assert.equal(uiText("SAVE"), "บันทึก");
-  assert.equal(uiText("1,250 Bits"), "1,250 Bits");
+  assert.equal(uiText("1,250 Bits"), "1,250 บิต");
   assert.equal(gateName(0), "ทุ่งหญ้าไดนา");
   assert.equal(cageName(18), "น้ำพุร้อน");
   assert.equal(generationName(6), "ร่างตื่นพลัง ขั้น 2");
@@ -205,7 +204,7 @@ test("Vietnamese: design keys, catalogs, shop, tutorial, and battle", (t) => {
   assert.equal(shopItemName(0), "Thức ăn");
   assert.equal(battleMenuLabels().chooseMatch, "Chọn trận đấu");
   assert.equal(raisingMessageSender(4), "Chủ cửa hàng");
-  assert.equal(tutorialPrompt("ROPE_ENCLOSE"), "Dùng dây thừng khoanh vùng");
+  assert.equal(tutorialPrompt("ROPE_ENCLOSE"), "Vẽ dây vòng quanh nó");
   assert.equal(speciesName(3), "Trứng");
 });
 
@@ -330,9 +329,11 @@ test('canonical character names omit age descriptor without changing species ide
     setLocale(locale);
     for (const {speciesIndex, old, new: name} of AGE_NAME_RENAMES) {
       assert.equal(SPECIES_NAMES_ZH[speciesIndex], name);
-      assert.equal(speciesName(speciesIndex), showHant(name));
-      assert.equal(ageRenameSpeciesNameForId(`species-${speciesIndex}`), showHant(name));
-      assert.equal(ageRenameSpeciesNameForId(`championship:creature:species-${speciesIndex}`), showHant(name));
+      const shown = fixedNameText(name);
+      assert.equal(shown === showHant(name), locale.startsWith('zh'));
+      assert.equal(speciesName(speciesIndex), shown);
+      assert.equal(ageRenameSpeciesNameForId(`species-${speciesIndex}`), shown);
+      assert.equal(ageRenameSpeciesNameForId(`championship:creature:species-${speciesIndex}`), shown);
       assert.equal(raisingDisplayName({speciesId:`species-${speciesIndex}`, displayName:old}), old, 'player nickname is never migrated');
     }
   }
@@ -352,8 +353,8 @@ test('title-event references use renamed proper names in every locale without re
   for (const locale of LOCALES) {
     setLocale(locale);
     const descriptions = Array.from({length:80}, (_,i) => titleEventText(i, 'description')).filter(Boolean).join('\n');
-    assert.ok(descriptions.includes(showHant('堆雪龍')));
-    assert.ok(descriptions.includes(showHant('花紋狗')));
+    assert.ok(descriptions.includes(fixedNameText('堆雪龍')));
+    assert.ok(descriptions.includes(fixedNameText('花紋狗')));
     for (const {old} of AGE_NAME_RENAMES) assert.equal(descriptions.includes(showHant(old)), false);
   }
   setLocale('zh-Hant');

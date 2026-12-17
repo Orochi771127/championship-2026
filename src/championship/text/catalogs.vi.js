@@ -27,29 +27,29 @@ export const SHOP_NAMES_VI = Object.freeze([
   "Súng liên thanh β",
   "Súng trường gây ngủ α",
   "Súng trường gây ngủ β",
-  "Súng trường gây tê liệt α",
-  "Súng trường gây tê liệt β",
+  "Súng trường tê liệt α",
+  "Súng trường tê liệt β",
   "Súng săn α",
   "Súng săn β",
-  "Súng săn gây tê liệt α",
-  "Súng săn gây tê liệt β",
-  "Dây cáp tiêu chuẩn α",
-  "Dây cáp tiêu chuẩn β",
-  "Dây cáp từ tính α",
-  "Dây cáp từ tính β",
-  "Dây cáp giật điện α",
-  "Dây cáp giật điện β",
+  "Súng săn tê liệt α",
+  "Súng săn tê liệt β",
+  "Dây thép tiêu chuẩn α",
+  "Dây thép tiêu chuẩn β",
+  "Dây thép từ tính α",
+  "Dây thép từ tính β",
+  "Dây thép giật điện α",
+  "Dây thép giật điện β",
   "Mồi thịt thường",
   "Mồi thịt lớn",
   "Mồi thịt độc",
-  "Mồi thịt gây tê liệt",
+  "Mồi thịt tê liệt",
   "Mồi nhử",
   "Mồi nhử tiến hóa",
   "Đèn nhử vàng",
-  "Đèn nhử xanh",
+  "Đèn nhử xanh dương",
   "Bom thường",
   "Bom gây ngủ",
-  "Bom gây tê liệt",
+  "Bom tê liệt",
   "Bom sáng",
   "Mìn thường",
   "Mìn khổng lồ",
@@ -58,8 +58,8 @@ export const SHOP_NAMES_VI = Object.freeze([
   "Thẻ nhớ 32G",
   "Thẻ nhớ 64G",
   "Thẻ nhớ 96G",
-  "Máy phân tích thế hệ",
-  "Máy phân tích chủng tộc",
+  "Máy phân tích giai đoạn",
+  "Máy phân tích tộc",
   "Máy phân tích phe",
   "Máy phân tích HP",
   "Máy phân tích tính cách",
@@ -68,25 +68,25 @@ export const SHOP_NAMES_VI = Object.freeze([
   "Máy phân tích tổng hợp β",
   "Máy phân tích tổng hợp Ω",
   "Máy kiểm tra súng",
-  "Máy kiểm tra dây cáp",
+  "Máy kiểm tra dây thép",
   "Máy kiểm tra mồi nhử",
   "Máy kiểm tra bẫy sát thương",
-  "Máy kiểm tra toàn bộ đạo cụ",
-  "Radar thế hệ α",
-  "Radar thế hệ β",
-  "Radar thế hệ γ",
-  "Radar thế hệ Ω",
+  "Máy kiểm tra toàn bộ vật phẩm",
+  "Radar giai đoạn α",
+  "Radar giai đoạn β",
+  "Radar giai đoạn γ",
+  "Radar giai đoạn Ω",
   "Tìm kiếm Hắc Thiết",
   "Tìm kiếm Tâm Huy",
   "Tìm kiếm Khe Nứt",
-  "Radar rồng",
-  "Radar thú",
-  "Radar Vũ Dực tộc",
-  "Radar Hải Uyên tộc",
-  "Radar Tinh Linh tộc",
-  "Radar U Minh tộc",
-  "Radar Sâm La tộc",
-  "Radar Cơ Xảo tộc",
+  "Radar tộc Rồng",
+  "Radar tộc Thú",
+  "Radar tộc Cánh",
+  "Radar tộc Biển Sâu",
+  "Radar tộc Sao",
+  "Radar tộc U Minh",
+  "Radar tộc Rừng",
+  "Radar tộc Máy",
   "Máy kiểm tra thẻ nhớ",
   "Khu đất trống",
   "Sân vận động nhỏ",
@@ -117,8 +117,8 @@ export const SHOP_NAMES_VI = Object.freeze([
   "Viện nghiên cứu",
   "Bệnh viện",
   "Phòng khí độc",
-  "Trạm xá nhỏ",
-  "Trạm xá",
+  "Phòng y tế nhỏ",
+  "Phòng y tế",
   "Suối nước nóng",
   "Vườn thú",
   "Trang trại",
@@ -126,698 +126,276 @@ export const SHOP_NAMES_VI = Object.freeze([
 ]);
 
 export const SHOP_DESCRIPTIONS_VI = Object.freeze([
-  "Thịt giàu dinh dưỡng. Hãy cho bạn đồng hành ăn khi đói bụng nhé!",
-  "Ăn vào sẽ tham gia chiến đấu với sức tấn công tăng cao. Ăn quá nhiều sẽ dễ bị thương hơn.",
-  "Thuốc mỡ dùng để trị thương. Thế hệ càng cao đôi khi càng khó chữa khỏi.",
-  "Thuốc dùng để chữa bệnh. Thế hệ càng thấp đôi khi càng khó chữa khỏi.",
-  "Dây thừng dành cho giai đoạn sơ sinh. Độ bền 10.",
-  "Dây thừng dành cho giai đoạn sơ sinh. Độ bền 15.",
-  "Dây thừng dành cho giai đoạn sơ sinh. Độ bền 20.",
-  "Dây thừng dành cho giai đoạn trưởng thành non. Độ bền 32.",
-  "Dây thừng dành cho giai đoạn trưởng thành non. Độ bền 44.",
-  "Dây thừng dành cho giai đoạn trưởng thành non. Độ bền 56.",
-  "Dây thừng dành cho giai đoạn trưởng thành. Độ bền 60.",
-  "Dây thừng dành cho giai đoạn trưởng thành. Độ bền 80.",
-  "Dây thừng dành cho giai đoạn trưởng thành. Độ bền 100.",
-  `Dây thừng dành cho giai đoạn ${AWAKENED_FORM_NAMES.vi.toLowerCase()}/tối hậu. Độ bền 150.`,
-  `Dây thừng dành cho giai đoạn ${AWAKENED_FORM_NAMES.vi.toLowerCase()}/tối hậu. Độ bền 200.`,
-  `Dây thừng dành cho giai đoạn ${AWAKENED_FORM_NAMES.vi.toLowerCase()}/tối hậu. Độ bền 250.`,
-  "Bắn đạn khiến mục tiêu khựng lại. Số đạn 10.",
-  "Bắn đạn khiến mục tiêu khựng lại. Số đạn 10.",
-  "能連續發射子彈。威力 10。",
-  "能連續發射子彈。威力 20。",
-  "發射麻醉彈。威力 10，效果：睡眠。",
-  "發射麻醉彈。威力 20，效果：睡眠。",
-  "Dùng đạn đặc biệt gây tê liệt đối tác. Uy lực 10, hiệu quả: Tê liệt.",
-  "Dùng đạn đặc biệt gây tê liệt đối tác. Uy lực 20, hiệu quả: Tê liệt.",
-  "一次發射 6 發子彈。威力 10×6。",
-  "一次發射 6 發子彈。威力 20×6。",
-  "一次發射 6 發麻痺彈。威力 10×6，效果：麻痺。",
-  "一次發射 6 發麻痺彈。威力 20×6，效果：麻痺。",
-  "Trải trên mặt đất ngăn đối tác đi qua. Chiều dài 24.",
-  "Trải trên mặt đất ngăn đối tác đi qua. Chiều dài 48.",
-  "Dây cáp tiêu chuẩn ngăn chặn di chuyển. Chiều dài 24.",
-  "Dây cáp tiêu chuẩn ngăn chặn di chuyển. Chiều dài 48.",
-  "Dùng điện giật gây sát thương đối tác. Chiều dài 24, uy lực 10.",
-  "Dùng điện giật gây sát thương đối tác. Chiều dài 48, uy lực 20.",
-  "Thịt ưa thích nhất của đối tác! Mùi thơm thu hút đối tác tụ tập.",
-  "超大塊的肉，香味能傳到普通肉兩倍遠的地方。",
-  "放入毒素的肉。效果：中毒。",
-  "吃下後會麻痺的肉。效果：麻痺。",
-  "Đồ chơi hình bí ngô biết đi, khiến đối tác không kìm được muốn đuổi theo.",
-  "Đồ chơi biết đi phiên bản tiến hóa, khiến đối tác muốn đuổi theo hơn.",
-  "Đèn dẫn dụ đối tác cụ thể, chỉ dùng được vào ban đêm.",
-  "Dùng ánh sáng xanh bí ẩn dẫn dụ đối tác, chỉ dùng được vào ban đêm.",
-  "用爆炸造成傷害。威力 40。",
-  "爆炸後釋放催眠氣體。威力 40，效果：睡眠。",
-  "爆炸後釋放麻痺氣體。威力 40，效果：麻痺。",
-  "放出強烈閃光。威力 40，效果：致盲。",
-  "Đối tác giẫm phải sẽ phát nổ. Uy lực 50.",
-  "踩到後會引發大爆炸。威力 70。",
-  "Đặt trên mặt đất dùng để bắt đối tác.",
-  "Bẫy bắt dạng đặt, có hiệu quả với nhiều loại đối tác.",
-  "Lúc đi săn có thể chứa tối đa 32G đối tác.",
-  "Lúc đi săn có thể chứa tối đa 64G đối tác.",
-  "Lúc đi săn có thể chứa tối đa 96G đối tác.",
-  "Hiển thị chủng loại và thế hệ của đối tác.",
-  "Hiển thị chủng loại và chủng tộc của đối tác.",
-  "Hiển thị chủng loại và phe của đối tác.",
-  "Hiển thị chủng loại và lượng máu tối đa của đối tác.",
-  "Hiển thị chủng loại và tính cách của đối tác.",
-  "Hiển thị dung lượng của thẻ nhớ.",
-  "Hiển thị chủng loại, thế hệ và chủng tộc của đối tác.",
-  "Hiển thị chủng loại, thế hệ, chủng tộc và phe của đối tác.",
-  "Hiển thị dung lượng của thẻ nhớ.",
-  "Hiển thị số lượng 顯示射擊道具的持有 đang nắm giữ.",
-  "Hiển thị số lượng 顯示鋼索道具的持有 đang nắm giữ.",
-  "Hiển thị số lượng 顯示誘引道具的持有 đang nắm giữ.",
-  "Hiển thị số lượng 顯示傷害陷阱的持有 đang nắm giữ.",
-  "Hiển thị số lượng 顯示所有道具的持有 đang nắm giữ.",
-  "Hiển thị đối tác thời thơ ấu trên radar.",
-  "Hiển thị đối tác thời kỳ tăng trưởng trên radar.",
-  "Hiển thị đối tác thời kỳ thành thục trên radar.",
-  `Hiển thị đối tác ${AWAKENED_FORM_NAMES.vi.toLowerCase()} trên radar.`,
-  "Hiển thị đối tác phe Hắc Thiết trên radar.",
-  "Hiển thị đối tác phe Tâm Huy trên radar.",
-  "Hiển thị đối tác phe Khe Nứt trên radar.",
-  "Hiển thị đối tác Long tộc trên radar.",
-  "Hiển thị đối tác Thú tộc trên radar.",
-  "Hiển thị đối tác Vũ Dực tộc trên radar.",
-  "Hiển thị đối tác Hải Uyên tộc trên radar.",
-  "Hiển thị đối tác Tinh Linh tộc trên radar.",
-  "Hiển thị đối tác U Minh tộc trên radar.",
-  "Hiển thị đối tác Sâm La tộc trên radar.",
-  "Hiển thị đối tác Cơ Xảo tộc trên radar.",
-  "Hiển thị dung lượng của thẻ nhớ.",
-  "Khu đất trống. Giúp tăng phòng thủ. Khuyến nghị 2 cá thể.",
-  "Sân vận động nhỏ. Giúp tăng HP. Khuyến nghị 2 cá thể.",
-  "Sân vận động. Giúp tăng HP. Khuyến nghị 6 cá thể.",
-  "Đấu trường. Giúp tăng tốc độ. Khuyến nghị 10 cá thể.",
-  "Võ đường. Giúp tăng TP. Khuyến nghị 6 cá thể.",
-  "Phòng gym nhỏ. Giúp tăng tấn công. Khuyến nghị 2 cá thể.",
-  "Phòng gym. Giúp tăng tấn công. Khuyến nghị 8 cá thể.",
-  "Ngôi đền. Giúp tăng trí tuệ. Khuyến nghị 2 cá thể.",
-  "Đồng cỏ. Giúp tăng điểm Thú tộc. Khuyến nghị 6 cá thể.",
-  "Núi lửa nhỏ. Giúp tăng điểm Long tộc. Khuyến nghị 2 cá thể.",
-  "Núi lửa. Giúp tăng điểm Long tộc. Khuyến nghị 8 cá thể.",
-  "Bãi biển nhỏ. Giúp tăng điểm Hải Uyên tộc. Khuyến nghị 2 cá thể.",
-  "Bãi biển. Giúp tăng điểm Hải Uyên tộc. Khuyến nghị 8 cá thể.",
-  "Núi nhỏ. Giúp tăng điểm Vũ Dực tộc. Khuyến nghị 2 cá thể.",
-  "Núi cao. Giúp tăng điểm Vũ Dực tộc. Khuyến nghị 8 cá thể.",
-  "Rừng rậm. Giúp tăng điểm Sâm La tộc. Khuyến nghị 6 cá thể.",
-  "Rừng nhiệt đới. Giúp tăng điểm Sâm La tộc. Khuyến nghị 6 cá thể.",
-  "Nhà máy. Giúp tăng điểm Cơ Xảo tộc. Khuyến nghị 6 cá thể.",
-  "Vườn nhỏ. Giúp tăng điểm Tinh Linh tộc. Khuyến nghị 2 cá thể.",
-  "Vườn hoa. Giúp tăng điểm Tinh Linh tộc. Khuyến nghị 4 cá thể.",
-  "Nghĩa địa. Giúp tăng điểm U Minh tộc. Khuyến nghị 6 cá thể.",
-  "Sa mạc. Giúp tăng kháng nhiệt. Khuyến nghị 6 cá thể.",
-  "Cánh đồng băng. Giúp tăng kháng lạnh. Khuyến nghị 8 cá thể.",
-  "Nhà máy điện. Giúp tăng kháng sét. Khuyến nghị 6 cá thể.",
-  "Thánh điện. Giúp tăng kháng quang. Khuyến nghị 6 cá thể.",
-  "Hang động. Giúp tăng kháng ám. Khuyến nghị 2 cá thể.",
-  "Viện nghiên cứu. Giúp tăng danh vọng phe Hắc Thiết. Khuyến nghị 8 cá thể.",
-  "Bệnh viện. Giúp tăng danh vọng phe Tâm Huy. Khuyến nghị 6 cá thể.",
-  "Phòng khí độc. Giúp tăng danh vọng phe Khe Nứt. Khuyến nghị 4 cá thể.",
-  "Trạm xá nhỏ. Hồi HP và TP, giảm căng thẳng. Khuyến nghị 2 cá thể.",
-  "Trạm xá. Hồi HP và TP, giảm căng thẳng. Khuyến nghị 4 cá thể.",
-  "Suối nước nóng. Hồi HP và TP, giảm căng thẳng. Khuyến nghị 8 cá thể.",
-  "Vườn thú. Giúp tăng điểm Thú tộc. Khuyến nghị 4 cá thể.",
-  "Trang trại. Giúp tăng điểm Thú tộc. Khuyến nghị 8 cá thể.",
-  "Võ đài. Giúp tăng số trận đấu. Khuyến nghị 6 cá thể."
+  "Thịt tươi cắt dày kinh điển của trang trại. Bụng bạn đồng hành réo lên là cứ ném một miếng!",
+  "Uống trước trận là tấn công tăng vọt! Nhưng dùng nhiều dễ chấn thương, đừng cho ăn thay cơm.",
+  "Thuốc mỡ cơ bản khi bạn đồng hành bị thương. Giai đoạn càng cao cơ thể càng cứng, đôi khi phải bôi vài lần.",
+  "Thuốc không thể thiếu khi bạn đồng hành sốt. Các bé còn nhỏ sức yếu, đôi khi phải kiên nhẫn cho uống vài lần.",
+  "Sợi dây đầu tiên của thợ săn mới, vừa vặn cho giai đoạn sơ sinh. | Độ bền 10",
+  "Dây bện dày hơn cho giai đoạn sơ sinh, kéo yên tâm hơn. | Độ bền 15",
+  "Loại tốt nhất cho giai đoạn sơ sinh, nhóc nào hiếu động mấy cũng không thoát. | Độ bền 20",
+  "Dây gia cường nhắm vào giai đoạn thiếu niên, cầm rất chắc tay. | Độ bền 32",
+  "Dây dai hơn nữa cho giai đoạn thiếu niên, kéo mạnh cũng khó đứt. | Độ bền 44",
+  "Dây căng lực cao mà thợ săn lão luyện ưa dùng cho giai đoạn thiếu niên. | Độ bền 56",
+  "Dây cao cấp làm ra để đối đầu sức mạnh của giai đoạn trưởng thành. | Độ bền 60",
+  "Dây lõi kép cho giai đoạn trưởng thành, chịu được những cú giãy dữ dội. | Độ bền 80",
+  "Át chủ bài khi săn giai đoạn trưởng thành, đã siết là không buông. | Độ bền 100",
+  "Dây hạng nặng chuyên để khống chế thể Thức tỉnh. | Độ bền 150",
+  "Dây sợi hợp kim căng lực cao, chịu được cơn cuồng nộ của thể Thức tỉnh. | Độ bền 200",
+  "Tuyệt phẩm của hội thợ săn, thể Thức tỉnh mạnh nhất cũng khó thoát! | Độ bền 250",
+  "Súng lục nhẹ, một phát là chặn đứng bước chân thú hoang. | Uy lực 10",
+  "Súng lục cường hóa, hỏa lực mạnh hơn, bắt mục tiêu đứng yên. | Uy lực 20",
+  "Súng bắn nhanh xả đạn liên tục, chuyên trị kẻ thích chạy. | Uy lực 10",
+  "Súng liên thanh vừa nhanh vừa mạnh, chặn đường chạy cực tốt. | Uy lực 20",
+  "Súng trường gây mê, trúng là buồn ngủ. Rất hợp để đánh lén. | Uy lực 10 · Hiệu ứng: Ngủ",
+  "Đạn gây ngủ sâu khiến mục tiêu khó nhằn cũng ngoan ngoãn lim dim. | Uy lực 20 · Hiệu ứng: Ngủ",
+  "Đạn điện nhẹ khiến mục tiêu đứng sững tại chỗ! | Uy lực 10 · Hiệu ứng: Tê liệt",
+  "Súng trường điện cao áp, thú hoang cứng cựa cũng tê liệt ngay. | Uy lực 20 · Hiệu ứng: Tê liệt",
+  "Một lần bóp cò bắn 6 viên tỏa hình quạt, áp sát bắn cực đã! | Uy lực 10×6",
+  "Súng săn hạng nặng 6 viên, đối đầu trực diện đầy khí thế. | Uy lực 20×6",
+  "Rải một lúc 6 viên gây tê liệt, hết đường chạy! | Uy lực 10×6 · Hiệu ứng: Tê liệt",
+  "Súng săn điện cao áp tầm rộng, vũ khí mơ ước khi vây bắt cả bầy. | Uy lực 20×6 · Hiệu ứng: Tê liệt",
+  "Dây cáp cơ bản, giăng xuống đất là chặn đường chạy. | Độ dài 24",
+  "Dây cáp kéo dài, bịt kín cả lối đi. | Độ dài 48",
+  "Dây cáp từ tính, chạm vào là dính chặt! | Độ dài 24",
+  "Dây cáp từ tính cực dài, giăng sẵn rồi ngồi chờ con mồi tự lao vào. | Độ dài 48",
+  "Dây cáp điện cao áp, đụng vào là giật nảy người! | Độ dài 24 · Uy lực 10",
+  "Dây cáp điện tầm rộng, vừa chặn đường vừa trừ HP. | Độ dài 48 · Uy lực 20",
+  "Miếng thịt nướng thơm lừng để nhử, hiếm thú hoang nào cưỡng nổi!",
+  "Miếng thịt gấp đôi, mùi thơm bay xa gấp đôi, kéo cả những con ở xa tới.",
+  "Thịt nhử tẩm độc, ăn vào là trúng độc. | Hiệu ứng: Trúng độc",
+  "Thịt nhử trộn thuốc tê, nuốt xuống là không nhúc nhích nổi. | Hiệu ứng: Tê liệt",
+  "Đồ chơi bí ngô biết đi lạch bạch, thú hoang thấy là đuổi theo!",
+  "Bản cao cấp với động tác màu mè hơn, sức hút tối đa.",
+  "Đèn nhử vàng ấm chỉ sáng vào ban đêm, dụ những con ẩn trong bóng tối ra ngoài.",
+  "Đèn nhử ánh xanh huyền bí, thu hút những loài sống về đêm hiếm gặp.",
+  "Giật chốt ném là nổ tung! Bom kinh điển của thợ săn. | Uy lực 40",
+  "Nổ xong tỏa sương ru ngủ, khiến xung quanh buồn ngủ. | Uy lực 40 · Hiệu ứng: Ngủ",
+  "Bom chiến thuật tỏa sương điện, khóa cả vùng rộng trong chớp mắt. | Uy lực 40 · Hiệu ứng: Tê liệt",
+  "Nổ ra ánh sáng chói làm mục tiêu mù tạm thời, tranh thủ bắt ngay! | Uy lực 40 · Hiệu ứng: Mù",
+  "Mìn cảm ứng chôn trên lối đi, giẫm vào là nổ! | Uy lực 50",
+  "Mìn khổng lồ uy lực khủng khiếp, dành cho thú hoang hạng nặng. | Uy lực 70",
+  "Bẫy tự động đặt dưới đất, giẫm vào là bắt luôn!",
+  "Bẫy bắt cao cấp, tóm gọn hầu hết thú hoang chỉ trong một lần.",
+  "Thẻ nhớ cơ bản, mỗi chuyến mang về tối đa 32G bạn đồng hành.",
+  "Thẻ nhớ mở rộng, mỗi chuyến mang về tối đa 64G!",
+  "Thẻ nhớ 96G trong mơ của mọi thợ săn, bắt đầy tay vẫn còn chỗ.",
+  "Hiện ngay loài và giai đoạn của thú hoang.",
+  "Hiện loài và chủng tộc, rất tiện khi tìm một tộc nhất định.",
+  "Nhìn là biết loài và phe của thú hoang.",
+  "Hiện loài và HP tối đa để canh đúng lúc bắt.",
+  "Biết trước tính cách của thú hoang. Muốn chọn bạn hợp tính thì phải có!",
+  "Hiện dung lượng cần có, tránh bắt xong mới biết thẻ nhớ đã đầy.",
+  "Một chip hiện cả loài, giai đoạn và chủng tộc.",
+  "Chip tổng hợp nâng cao: loài, giai đoạn, chủng tộc và phe cùng lúc!",
+  "Chip toàn năng cao cấp nhất: giai đoạn, chủng tộc, phe, HP, tính cách, dung lượng, biết hết!",
+  "Hiện số đạn còn lại của súng ngay trên màn hình săn.",
+  "Luôn biết còn bao nhiêu dây cáp.",
+  "Hiện số mồi nhử còn lại để bày bẫy thong thả hơn.",
+  "Hiện số bẫy sát thương còn lại, nổ đúng lúc đúng chỗ.",
+  "Xem số lượng của mọi đạo cụ cùng lúc, đồ nghề chuẩn của thợ săn lão luyện!",
+  "Đánh dấu mọi tín hiệu sơ sinh trên radar.",
+  "Đánh dấu vị trí giai đoạn thiếu niên trên radar.",
+  "Đánh dấu vị trí giai đoạn trưởng thành trên radar.",
+  "Quét tần số cao, làm lộ các thể Thức tỉnh đang ẩn trên radar!",
+  "Dò sóng riêng của phe Hắc Thiết và đánh dấu trên radar.",
+  "Cảm nhận cộng hưởng của phe Tâm Huy và định vị trên radar.",
+  "Phát hiện tín hiệu dị biến của phe Khe Nứt trên radar.",
+  "Bắt phản ứng nhiệt của tộc Rồng và đánh dấu trên radar.",
+  "Lần theo dấu chân tộc Thú, hết cảnh tìm mò.",
+  "Quét tín hiệu tộc Cánh trên trời và trong rừng.",
+  "Cảm nhận tộc Biển Sâu quanh vùng nước và bờ biển.",
+  "Bắt ánh sáng mờ của tộc Sao và đánh dấu trên radar.",
+  "Dò tín hiệu tộc U Minh ẩn trong bóng tối. Săn đêm là phải có!",
+  "Cảm nhận hơi thở của tộc Rừng giữa cỏ cây.",
+  "Dò sóng kim loại của tộc Máy để tìm chỗ ẩn nấp.",
+  "Luôn thấy dung lượng còn trống của thẻ nhớ.",
+  "Khoảnh đất thoáng đãng, gió nhẹ, hợp để luyện phòng thủ. | Phòng thủ ↑ · Nên nuôi 2 bé",
+  "Sân vận động nhỏ để chạy bộ tăng thể lực. | HP ↑ · Nên nuôi 2 bé",
+  "Đường chạy chuẩn có rào nhảy, đổ mồ hôi luyện thể lực! | HP ↑ · Nên nuôi 6 bé",
+  "Đấu trường hoành tráng, chạy hết tốc lực để luyện độ nhanh nhẹn! | Tốc độ ↑ · Nên nuôi 10 bé",
+  "Võ đường sàn gỗ đủ bao cát, chuyên rèn tuyệt chiêu. | TP ↑ · Nên nuôi 6 bé",
+  "Phòng tập nhỏ mà đủ đồ, tăng tấn công nhẹ nhàng. | Tấn công ↑ · Nên nuôi 2 bé",
+  "Phòng gym đầy tạ. Muốn có cú đấm nặng thì vào đây! | Tấn công ↑ · Nên nuôi 8 bé",
+  "Ngôi chùa cổ thoang thoảng hương trầm, tĩnh tâm rèn trí tuệ. | Trí tuệ ↑ · Nên nuôi 2 bé",
+  "Đồng cỏ lộng gió, tộc Thú vừa bước vào đã tràn đầy sức sống. | Điểm tộc Thú ↑ · Nên nuôi 6 bé",
+  "Núi lửa nhỏ âm ấm, các bé tộc Rồng mê lăn lộn ở đây. | Điểm tộc Rồng ↑ · Nên nuôi 2 bé",
+  "Núi lửa cuộn trào dung nham ngày đêm, tộc Rồng lại thấy thoải mái nhất! | Điểm tộc Rồng ↑ · Nên nuôi 8 bé",
+  "Vịnh nhỏ sóng vỗ nhẹ, tộc Biển Sâu đến rồi là chẳng muốn về. | Điểm tộc Biển Sâu ↑ · Nên nuôi 2 bé",
+  "Bãi biển rộng sóng trắng gió mặn, thiên đường của tộc Biển Sâu! | Điểm tộc Biển Sâu ↑ · Nên nuôi 8 bé",
+  "Vách đá nhỏ gió mát, tộc Cánh thích đậu đầu cành đón gió. | Điểm tộc Cánh ↑ · Nên nuôi 2 bé",
+  "Núi cao gió rít, đánh thức bản năng bay của tộc Cánh! | Điểm tộc Cánh ↑ · Nên nuôi 8 bé",
+  "Khu rừng yên tĩnh lấp lánh nắng, tộc Rừng lớn lên đầy sức sống. | Điểm tộc Rừng ↑ · Nên nuôi 6 bé",
+  "Rừng nguyên sinh dây leo chằng chịt, tộc Rừng lớn rất nhanh! | Điểm tộc Rừng ↑ · Nên nuôi 6 bé",
+  "Nhà máy bánh răng quay, tia lửa bắn, tộc Máy như cá gặp nước! | Điểm tộc Máy ↑ · Nên nuôi 6 bé",
+  "Vườn hoa nhỏ ngập nắng, tộc Sao thích ngủ gật bên khóm hoa. | Điểm tộc Sao ↑ · Nên nuôi 2 bé",
+  "Vườn hoa lớn nở rộ, hương thơm trong trẻo nâng sức mạnh tộc Sao. | Điểm tộc Sao ↑ · Nên nuôi 4 bé",
+  "Nghĩa địa tĩnh lặng mờ sương, nơi tộc U Minh thấy yên lòng nhất. | Điểm tộc U Minh ↑ · Nên nuôi 6 bé",
+  "Cồn cát cháy nắng, rèn cơ thể chịu nóng! | Kháng nhiệt ↑ · Nên nuôi 6 bé",
+  "Cánh đồng băng gió buốt lấp lánh, rèn bản lĩnh không sợ lạnh. | Kháng lạnh ↑ · Nên nuôi 8 bé",
+  "Nhà máy điện nổ lách tách, quen rồi thì sét cũng chẳng sợ! | Kháng sét ↑ · Nên nuôi 6 bé",
+  "Thánh điện cổ ngập ánh sáng, tắm trong hào quang để rèn kháng quang. | Kháng quang ↑ · Nên nuôi 6 bé",
+  "Hang sâu tối đen như mực, rèn kháng ám trong bóng tối. | Kháng ám ↑ · Nên nuôi 2 bé",
+  "Căn cứ tiền tuyến nơi phe Hắc Thiết nghiên cứu kỷ luật và kỹ thuật chính xác. | Danh tiếng Hắc Thiết ↑ · Nên nuôi 8 bé",
+  "Bệnh viện trắng nơi phe Tâm Huy chăm người bị thương và lan tỏa sự dịu dàng. | Danh tiếng Tâm Huy ↑ · Nên nuôi 6 bé",
+  "Phòng thí nghiệm kín cuộn sương mù và năng lượng Khe Nứt, gan dạ mới dám vào. | Danh tiếng Khe Nứt ↑ · Nên nuôi 4 bé",
+  "Trạm xá nhỏ ấm cúng để nghỉ lấy sức: hồi HP, TP và giảm căng thẳng. | Nên nuôi 2 bé",
+  "Trạm xá đầy đủ thiết bị: hồi HP, TP và giảm căng thẳng đều đặn. | Nên nuôi 4 bé",
+  "Suối nước nóng ngoài trời mờ hơi nước, ngâm một lát là hết mệt mỏi căng thẳng! | Hồi HP, TP, giảm căng thẳng · Nên nuôi 8 bé",
+  "Công viên hoang dã náo nhiệt, hơi chật nhưng tộc Thú rất mê. | Điểm tộc Thú ↑ · Nên nuôi 4 bé",
+  "Trang trại bao la gió ngọt, tộc Thú tha hồ chạy nhảy! | Điểm tộc Thú ↑ · Nên nuôi 8 bé",
+  "Võ đài luyện tập nảy lửa, đấu mỗi ngày để tích lũy số trận thật nhanh! | Số trận ↑ · Nên nuôi 6 bé"
 ]);
 
 const HELP_ROWS = [
-  [
-    "Săn bắt"
-  ],
-  [
-    "Đạo cụ bắt"
-  ],
-  [
-    "Đạo cụ mồi nhử"
-  ],
-  [
-    "Bẫy sát thương"
-  ],
-  [
-    "Plug-in"
-  ],
-  [
-    "Thẻ nhớ",
-    "The most basic piece of hunting gear, used to bind a partner and deal damage. It can be used again and again, even after it breaks. The higher its durability, the less easily it breaks."
-  ],
-  [
-    "Thời gian",
-    "Gear that fires pellets to make a partner flinch. It is mainly used to stop a partner moving and to help with a capture. Ammo is limited, so keep an eye on how many rounds are left."
-  ],
-  [
-    "Thời gian săn bắt",
-    "Gear laid on the field to block or guide partner. It breaks after it has been in place for a while. It can't be placed on top of a partner or an object on the field."
-  ],
-  [
-    "Mùa",
-    "Trap-type gear that attracts partner. Some baits cause paralysis or poison; lights draw partner in, and moving decoys can lead them into traps."
-  ],
-  [
-    "Thời tiết",
-    "Trap-type gear that damages partner directly. Some go off on their own once set; others go off when a partner touches them."
-  ],
-  [
-    "Cánh cổng",
-    "Essential gear for hunting partner. Plug-ins show a partner's stats or put partner on the radar. Combine them to handle different situations."
-  ],
-  [
-    "Phí vào cổng",
-    "Every partner takes up its own capacity. Mind your memory card's capacity when bringing partner back from the Digital World or taking them there."
-  ],
-  [
-    "Môi trường sống",
-    "Thời gian ở Thế giới Số trùng với thời gian thực. Ngày 1–7 hằng tháng là mùa xuân, 8–14 mùa hạ, 15–21 mùa thu, từ ngày 22 đến cuối tháng là mùa đông; mỗi tháng là một năm và mọi trận tranh danh hiệu diễn ra một vòng mỗi tháng."
-  ],
-  [
-    "Thả tự do",
-    "Bắt bạn đồng hành cần dùng dây thừng hoặc bẫy. Ném hoặc đặt ở khoảng cách phù hợp để bắt giữ mục tiêu."
-  ],
-  [
-    "Cơ bản về bắt",
-    "The Digital World has seasons too. Different partner are easier to catch in different seasons, and some partner move to new habitats. The number of tournaments also varies by season, so many tamers also go hunting in the seasons with the most tournaments."
-  ],
-  [
-    "Kháng tính",
-    "The Digital World has weather as well, and it changes in many ways with place and season."
-  ],
-  [
-    "Nuôi dưỡng",
-    "Gates take you to particular regions of the Digital World. How many gates you can use, and which ones, depends mainly on your tamer rank."
-  ],
-  [
-    "Tiến hóa",
-    "Going to the Digital World means using a gate and paying its entry fee. Each gate costs a different amount, taken automatically from the Bits you hold. You can't use a gate you can't afford, so check your funds before setting out."
-  ],
-  [
-    "Phân loại",
-    "partner are living things and live in surroundings that suit them. The regions reached through different gates are home to different partner."
-  ],
-  [
-    "Chỉ số trạng thái",
-    "When you release a partner you brought on your memory card, it lives in that area for a while. Releasing can change what lives there, so take care."
-  ],
-  [
-    "Chuồng trại",
-    "Use your gear to bring a partner's HP down to zero, then grab it with the hand icon to capture it onto your memory card."
-  ],
-  [
-    "Phương pháp chăm sóc",
-    "Some partner take no damage from certain gear, and some can only have their HP lowered by particular gear. Some gear may deal no damage at all, so take care."
-  ],
-  [
-    "Thông tin huấn luyện viên"
-  ],
-  [
-    "Sơ sinh I và II"
-  ],
-  [
-    "Trưởng thành non"
-  ],
-  [
-    "Trưởng thành"
-  ],
-  [
-    `${AWAKENED_FORM_NAMES.vi}`
-  ],
-  [
-    "Tối hậu"
-  ],
-  [
-    "Trứng"
-  ],
-  [
-    "Phe",
-    "Từ giai đoạn Trưởng thành trở đi, mỗi bạn đồng hành thuộc một trong ba phe: Tâm Huy, Hắc Thiết hoặc Khe Nứt. Nơi ở giúp tăng danh vọng phe, ảnh hưởng đến hướng tiến hóa."
-  ],
-  [
-    "Chủng tộc",
-    "Phân loại theo hướng tiến hóa gồm tám chủng tộc chính. Điều chỉnh chủng tộc sẽ giúp định hướng tiến hóa."
-  ],
-  [
-    "Phân loại cá thể",
-    "Cách phân loại được các nhà nghiên cứu sử dụng từ lâu, có thể tra cứu chi tiết trong hệ thống Thư viện."
-  ],
-  [
-    "Tính cách",
-    "Bạn đồng hành có tính cách riêng, ảnh hưởng đến việc nghe lệnh và hành vi trong chuồng. Tính cách không đổi khi tiến hóa."
-  ],
-  [
-    "Tuổi thọ",
-    "Mỗi cá thể đều có tuổi thọ hoạt động. Khi hết hạn sẽ tan biến hoặc trở về dạng trứng. Tiến hóa giúp kéo dài thời gian này."
-  ],
-  [
-    "HP",
-    "Thể lực và sinh mệnh. Khi giảm về 0, bạn đồng hành sẽ rơi vào trạng thái nguy kịch và không thể hành động."
-  ],
-  [
-    "TP",
-    "Điểm năng lượng cần thiết để thi triển tuyệt kỹ và kỹ năng hỗ trợ trong trận chiến."
-  ],
-  [
-    "Kháng tính",
-    "Kháng 5 dạng tấn công: nhiệt, lạnh, sét, quang và ám. Đổi chuồng trại sẽ giúp thay đổi chỉ số kháng."
-  ],
-  [
-    "Căng thẳng",
-    "Bạn đồng hành rất nhạy cảm. Căng thẳng tích tụ dẫn đến bệnh tật hoặc tan biến. Không gian, vệ sinh và tính cách ảnh hưởng đến căng thẳng."
-  ],
-  [
-    "Dung lượng",
-    "Mỗi cá thể chiếm dung lượng khác nhau, và tổng dung lượng nuôi cùng lúc có giới hạn. Dung lượng tăng khi tiến hóa."
-  ],
-  [
-    "Số trận chiến đấu",
-    "Số trận chiến bạn đồng hành đã tham gia. Số trận này cũng tác động trực tiếp đến điều kiện tiến hóa."
-  ],
-  [
-    "Biến thành trứng",
-    "Khi tan biến do trận đấu hoặc tuổi già, đôi khi sẽ trở về dạng trứng. Mỗi lần tái sinh giúp tăng chỉ số cơ bản."
-  ],
-  [
-    "Chuồng nuôi dưỡng",
-    "Khu vực có rào chắn dùng để nuôi dưỡng, giúp hồi phục HP hoặc tăng chỉ số. Mỗi loại chuồng hỗ trợ chỉ số khác nhau."
-  ],
-  [
-    "Bố trí chuồng",
-    "HLV có thể tự do sắp xếp và kết hợp chuồng trại. Thăng cấp bậc HLV sẽ mở rộng thêm không gian đặt chuồng."
-  ],
-  [
-    "Dung lượng khuyến nghị",
-    "Số lượng cá thể phù hợp nhất cho mỗi chuồng. Nuôi vượt quá số lượng này sẽ khiến chúng dễ bị căng thẳng."
-  ],
-  [
-    "Hiệu quả của chuồng",
-    "Mỗi chuồng có tác dụng riêng biệt, huấn luyện tại đó giúp tăng chỉ số hoặc hồi phục thể lực."
-  ],
-  [
-    "Huấn luyện",
-    "Huấn luyện chia làm hai loại: tăng chỉ số chiến đấu và biến đổi chủng tộc/thuộc tính định hướng tiến hóa."
-  ],
-  [
-    "Mùa nuôi dưỡng",
-    "Mùa ảnh hưởng đến việc nuôi dưỡng lẫn săn bắt. Huấn luyện hiệu quả hơn vào mùa hè, và mùa đông dễ bị chấn thương."
-  ],
-  [
-    "Thức ăn",
-    "Bạn đồng hành cũng biết đói. Để đói quá lâu sẽ rơi vào tình trạng nguy kịch và có thể tử vong."
-  ],
-  [
-    "Protein",
-    "Cho ăn protein giúp tăng sức tấn công tạm thời nhưng tăng nguy cơ chấn thương. Thức ăn thừa cũng bị hỏng nên cần chú ý."
-  ],
-  [
-    "Dọn dẹp",
-    "Bạn đồng hành sẽ bài tiết định kỳ. Để chuồng dơ bẩn hoặc thức ăn ôi thiu sẽ khiến chúng ngã bệnh."
-  ],
-  [
-    "Chấn thương",
-    "Có thể bị chấn thương khi thi đấu hoặc luyện tập. Nếu không chữa trị sẽ rơi vào nguy kịch, hãy dùng thuốc mỡ."
-  ],
-  [
-    "Ngã bệnh",
-    "Ở lâu trong chuồng bẩn thỉu sẽ gây bệnh tật. Không chữa trị sẽ nguy hiểm tính mạng và lây lan, cần dùng thuốc chữa."
-  ],
-  [
-    "Nguy kịch và tan biến",
-    "Để nguy kịch quá lâu sẽ khiến bạn đồng hành tan biến thành dữ liệu vĩnh viễn, trừ khi đạt điều kiện tái sinh thành trứng."
-  ],
-  [
-    "Thao tác khác",
-    "Dùng biểu tượng bàn tay để nhấc và di chuyển sang chuồng khác, hoặc vuốt ve. Đôi khi có thể xem trước dạng tiến hóa."
-  ],
-  [
-    "Huấn luyện viên",
-    "Người chịu trách nhiệm chăm sóc và nuôi dưỡng bạn đồng hành. HLV được xếp hạng theo thành tích chiến đấu."
-  ],
-  [
-    "Cấp bậc HLV",
-    "Cấp bậc cao hơn mở ra nhiều nhánh tiến hóa, thêm chỗ đặt chuồng, nuôi được nhiều cá thể hơn và mở khóa giải đấu mới."
-  ],
-  [
-    "Giấy phép nuôi",
-    "Cấp HLV giới hạn bậc tiến hóa cao nhất. Nâng cấp và nhận giấy phép là chìa khóa để nuôi dưỡng đội hình mạnh mẽ."
-  ],
-  [
-    "Không gian đặt chuồng",
-    "Diện tích đặt chuồng tính bằng số ô lục giác. Thăng cấp bậc HLV sẽ mở rộng thêm không gian này."
-  ],
-  [
-    "Dung lượng tối đa",
-    "Mỗi cá thể đều tốn dung lượng và tổng số nuôi có giới hạn. Thăng cấp HLV sẽ tăng trần dung lượng tối đa."
-  ],
-  [
-    "Chiến đấu",
-    "With the hand icon selected, you can pick up a partner and move it to another cage, or pet it and poke it. Sometimes the record shows what a partner is getting ready to evolve into."
-  ],
-  [
-    "Chế độ chiến đấu",
-    "The name for people who raise partner. Tamers are divided into ranks by conditions such as their partner's battle record."
-  ],
-  [
-    "Chuẩn bị chiến đấu",
-    "A higher rank gives more evolution choices, more room for cages, and lets you raise more partner at once. It also opens more title matches."
-  ],
-  [
-    "Kỹ năng hỗ trợ",
-    "Your tamer rank limits the generation your partner can evolve into. To raise strong partner, raising your rank and earning licenses is important."
-  ],
-  [
-    "Đấu luyện tập",
-    "Trận đấu giữa các bạn đồng hành của chính bạn. Tính vào số trận và tỷ lệ thắng nhưng không có tiền thưởng."
-  ],
-  [
-    "Đấu tự do",
-    "Tham gia bất cứ lúc nào khi đủ điều kiện. Đội đối thủ thay đổi mỗi ngày, có tiền thưởng và thích hợp rèn luyện."
-  ],
-  [
-    "Trận đấu danh hiệu"
-  ],
-  [
-    "Giải vô địch"
-  ],
-  [
-    "Đấu liên kết"
-  ],
-  [
-    "Đấu bằng mật khẩu"
-  ],
-  [
-    "Phương châm tác chiến",
-    "Thiết lập phương châm hành động: ưu tiên tuyệt kỹ, ưu tiên kỹ năng hỗ trợ, hoặc tấn công cân bằng."
-  ],
-  [
-    "Tuyệt kỹ",
-    "Đòn đánh uy lực mang thuộc tính riêng, sát thương phụ thuộc vào kháng tính của đối thủ. Tiêu tốn TP khi sử dụng."
-  ],
-  [
-    "Đấu trường",
-    "Địa điểm diễn ra trận đấu. Mỗi bạn đồng hành có độ thích nghi và lợi thế riêng trên từng đấu trường."
-  ],
-  [
-    "Mã hóa mật khẩu",
-    "Lưu trạng thái của bạn đồng hành tại thời điểm đó thành mật khẩu để lưu giữ thời hoàng kim hoặc chia sẻ với người khác."
-  ],
-  [
-    "Kỹ năng hỗ trợ là gì",
-    "Năng lực đặc biệt hỗ trợ tác chiến tùy theo chủng tộc và tính cách. Tiêu tốn điểm TP khi kích hoạt."
-  ],
-  [
-    "Tăng năng lực",
-    "Kỹ năng hỗ trợ giúp gia tăng chỉ số tạm thời như tấn công, phòng thủ và tốc độ trong trận đấu."
-  ],
-  [
-    "Kỹ năng đặc biệt",
-    "Kỹ năng đặc thù như Hồi sinh khi HP về 0, hoặc Khiêu khích để hút đòn tấn công của đối thủ về phía mình."
-  ],
-  [
-    "Hồi phục",
-    "Kỹ năng hỗ trợ chuyên phục hồi lượng sinh mệnh HP cho bản thân hoặc toàn đội."
-  ],
-  [
-    "Tăng kháng tính",
-    "Kỹ năng hỗ trợ gia tăng khả năng chống chịu 5 nguyên tố: nhiệt, lạnh, sét, quang và ám."
-  ],
-  [
-    "Huy hiệu",
-    "partner are living things and can't stay the same forever, but a password can save their state at a moment in time. This lets you keep your strongest partner from the past, or share them with others."
-  ],
-  [
-    "Chi tiết huy hiệu",
-    "Special abilities partner use to support a battle; which ones a partner has depends on its species and personality. Using one costs TP."
-  ],
-  [
-    "Đã nhận",
-    "Support skills that raise stats such as attack, defense and speed."
-  ],
-  [
-    "Chưa nhận",
-    "\"Revive\" guarantees that a partner gets back up once after its HP drops to zero. \"Taunt\" provokes the opposing team so their attacks focus on the user."
-  ],
-  [
-    "Cách nhận",
-    "Support skills that restore HP."
-  ],
-  [
-    "Huy hiệu trận danh hiệu",
-    "Support skills that raise resistance, one for each of the five types: heat, cold, thunder, light and dark."
-  ]
+  ["Săn bắt"],
+  ["Dụng cụ săn"],
+  ["Thế giới mạng"],
+  ["Cổng dịch chuyển"],
+  ["Cách bắt"],
+  ["Dây thừng", "Dụng cụ cơ bản nhất của thợ săn! Quăng vòng trúng bạn đồng hành hoang dã rồi kéo liên tục để làm nó mất sức. Dây đứt vẫn quăng lại được; độ bền càng cao càng chịu kéo."],
+  ["Súng bắn", "Bắn trúng sẽ làm mục tiêu khựng lại, rất hợp để bắt những con chạy nhanh. Hết đạn là hết, nhớ mua thêm trước khi lên đường."],
+  ["Dây chắn", "Sợi dây căng trên mặt đất để chặn đường chạy. Dây tự biến mất sau một lúc, và không đặt được lên bạn đồng hành hay vật cản."],
+  ["Mồi nhử", "Dùng thịt thơm, đồ chơi biết đi hoặc đèn đêm để dụ mục tiêu vào vòng vây. Có loại mồi gây tê liệt hoặc trúng độc, rất hợp để bắt loài hiếm."],
+  ["Bẫy sát thương", "Chất nổ làm giảm thẳng HP của bạn đồng hành hoang dã. Có loại tự nổ sau khi đặt, có loại nổ khi bị giẫm phải. Hãy đặt đúng đường chạy!"],
+  ["Plug-in", "Chip hỗ trợ đi săn: xem được chỉ số của mục tiêu hoặc hiện loài hiếm trên radar. Hãy đổi theo từng khu vực."],
+  ["Thẻ nhớ", "Mỗi bạn đồng hành chiếm một dung lượng khác nhau. Dù bắt mang về hay mang đi thả, hãy tính trước chỗ trống trên thẻ nhớ."],
+  ["Thời gian", "Thế giới mạng chạy theo ngày thật: ngày 1–7 là xuân, 8–14 là hạ, 15–21 là thu, từ 22 đến cuối tháng là đông. Một tháng là trọn một năm thi đấu!"],
+  ["Thời gian săn", "Đồng hồ đếm ngược về 0 là bạn tự động trở về trang trại. Hãy chọn đường đi và tranh thủ bắt mục tiêu!"],
+  ["Mùa", "Đổi mùa không chỉ đổi cảnh: bạn đồng hành hoang dã di cư và lịch tranh danh hiệu cũng khác. Muốn đủ Bách khoa thì mùa nào cũng nên ghé!"],
+  ["Thời tiết", "Nắng, mưa, gió, tuyết thay đổi theo khu vực và mùa. Có loài chỉ xuất hiện trong một kiểu thời tiết nhất định."],
+  ["Cổng dịch chuyển", "Điểm nhảy đến các khu hoang dã của thế giới mạng. Hạng Tamer càng cao thì mở được càng nhiều nơi bí ẩn!"],
+  ["Phí vào cổng", "Mở cổng sẽ tự trừ một khoản Bit. Hết Bit thì không đi được, nhớ kiểm tra ví trước khi lên đường!"],
+  ["Nơi sống", "Mỗi cổng dẫn đến một vùng sinh thái riêng. Ven nước, núi lửa hay mỏ cũ đều có những loài khác nhau."],
+  ["Thả về tự nhiên", "Bạn đồng hành được thả từ thẻ nhớ sẽ ở lại vùng đó một thời gian, và còn âm thầm làm thay đổi các loài sống ở đó."],
+  ["Bắt cơ bản", "Dùng dụng cụ đưa HP của bạn đồng hành hoang dã về 0, rồi đổi sang biểu tượng bàn tay để thu nó vào thẻ nhớ!"],
+  ["Kháng dụng cụ", "Một số loài miễn nhiễm hẳn với vài dụng cụ, hoặc chỉ mất HP vì vài loại nhất định. Đánh không ăn thua thì đổi cách ngay!"],
+  ["Nuôi dưỡng"],
+  ["Tiến hóa"],
+  ["Phân loại bạn đồng hành"],
+  ["Trạng thái"],
+  ["Công trình nuôi dưỡng"],
+  ["Cách chăm sóc"],
+  ["Thông tin Tamer"],
+  ["Sơ sinh I và II", "Bạn đồng hành vừa nở. Sơ sinh I còn quá yếu để đấu; lên Sơ sinh II là có thể ra sân thử sức!"],
+  ["Thiếu niên", "Bước trưởng thành đầu tiên! Sức tấn công tăng rõ, và tùy cách luyện tập sẽ rẽ sang nhiều loài rất khác nhau."],
+  ["Trưởng thành", "Chủ lực có thể tự mình gánh trận! Tấn công, phòng thủ và trí tuệ đều lên một bậc, đủ sức dự các giải cao."],
+  ["Thức tỉnh", "Dạng bùng nổ của giai đoạn Trưởng thành ngay trong trận! Thanh năng lượng đầy thì phá kén, sức mạnh tăng vọt trong thời gian ngắn, hết trận sẽ trở lại Trưởng thành (cần hạng Tamer 4)."],
+  ["Thức tỉnh bậc 2", "Dạng bùng nổ cao nhất, vượt trên bậc 1 (cần hạng Tamer 6)! Giai đoạn Trưởng thành không tự tiến hóa nữa; hãy hoàn thành thử thách thức tỉnh hoặc dùng kim loại tiến hóa."],
+  ["Trứng nuôi dưỡng", "Quả trứng sinh ra bạn đồng hành. Chúng không có giới tính mà tái sinh thành trứng, rồi nở lại với nền tảng mạnh hơn."],
+  ["Phe", "Từ giai đoạn Thiếu niên, bạn đồng hành thuộc một trong ba phe: Tâm Huy, Hắc Thiết, Khe Nứt. Dùng công trình của phe để tích danh tiếng và định hướng tiến hóa (Sơ sinh chưa có phe)."],
+  ["Tộc", "Chia thành tám tộc theo huyết thống và hướng tiến hóa. Muốn đi đúng nhánh mình thích, hãy luyện ở công trình của tộc đó!"],
+  ["Loại", "Nhãn chi tiết do các nhà nghiên cứu của liên minh đặt. Hồ sơ đầy đủ nằm trong Bách khoa."],
+  ["Tính cách", "Bạn đồng hành nào cũng có tính riêng từ khi sinh ra, ảnh hưởng đến việc nghe lời trên sân và thói quen hằng ngày. Tiến hóa hay tái sinh cũng không đổi!"],
+  ["Tuổi thọ", "Mỗi bạn đồng hành có thời gian hoạt động giới hạn; hết hạn sẽ tan biến hoặc tái sinh thành trứng. Tiến hóa kịp lúc sẽ giúp ở bên nhau lâu hơn nhiều."],
+  ["HP", "Thể lực của bạn đồng hành. Về 0 là ngã gục, nguy kịch và không cử động được, đừng bắt nó gắng quá sức!"],
+  ["TP", "Năng lượng để tung tuyệt chiêu và kỹ năng hỗ trợ."],
+  ["Kháng tính", "Khả năng chịu năm loại đòn: nhiệt, lạnh, sét, quang, ám. Chuyển đến công trình có môi trường phù hợp để tăng kháng!"],
+  ["Căng thẳng", "Bạn đồng hành rất nhạy cảm! Chật chội, bẩn thỉu hay ở cạnh kẻ không hợp đều làm căng thẳng tăng vọt. Tích quá nhiều sẽ đổ bệnh, nặng thì tan biến."],
+  ["Dung lượng", "Chỗ mà mỗi bạn đồng hành chiếm. Tiến hóa sẽ làm dung lượng tăng theo; trang trại không đủ chỗ thì không tiến hóa được!"],
+  ["Số trận đấu", "Số trận đã tham gia. Nhiều nhánh tiến hóa đẹp đòi hỏi đủ số trận."],
+  ["Tái sinh thành trứng", "Bạn đồng hành dày dạn trận mạc khi hết tuổi thọ hoặc gục ngã sẽ hóa thành trứng để bắt đầu lại. Mỗi kiếp đều thừa hưởng nền tảng tốt hơn, càng nuôi càng mạnh!"],
+  ["Công trình cho bạn đồng hành", "Các công trình đặt trên ô lục giác của trang trại: hồi phục thể lực, tăng chỉ số hoặc đổi khuynh hướng tộc và phe."],
+  ["Bố trí công trình", "Tamer được tự do sắp xếp cả trang trại. Hạng càng cao, liên minh mở càng nhiều ô!"],
+  ["Số lượng khuyến nghị", "Số bạn đồng hành ở thoải mái nhất trong mỗi công trình. Nhét thêm vẫn được, nhưng chật thì căng thẳng tăng rất nhanh."],
+  ["Hiệu ứng công trình", "Mỗi công trình có sở trường riêng: nơi tăng tấn công và tốc độ, nơi ngâm suối nóng để hồi HP và giảm căng thẳng."],
+  ["Luyện tập", "Có hai hướng: luyện chỉ số và kháng tính, hoặc tích điểm tộc và danh tiếng phe để quyết định nhánh tiến hóa."],
+  ["Mùa nuôi dưỡng", "Mùa cũng ảnh hưởng đến việc luyện tập: mùa hè tăng chỉ số nhanh nhất, còn luyện nặng vào mùa đông rất dễ bị thương!"],
+  ["Thức ăn", "Đói bụng thì không có sức luyện tập! Để đói quá lâu sẽ rơi vào nguy kịch, nhớ cho ăn đúng giờ."],
+  ["Protein", "Uống trước trận là tấn công tăng vọt, nhưng cũng dễ bị thương hơn. Ăn không hết sẽ bốc mùi, nhớ dọn đi."],
+  ["Dọn dẹp", "Bạn đồng hành cứ một lúc lại đi vệ sinh. Không dọn phân và thịt thối thì bệnh sẽ lây rất nhanh!"],
+  ["Bị thương", "Luyện quá sức hoặc trúng đòn nặng đều có thể bị thương. Để lâu sẽ thành nguy kịch, hãy dùng thuốc trị thương ngay!"],
+  ["Bị bệnh", "Ở nơi bẩn quá lâu sẽ đổ bệnh và lây cho bạn cùng công trình! Hãy dùng thuốc chữa bệnh ngay."],
+  ["Nguy kịch và tan biến", "Bỏ mặc bạn đồng hành đang nguy kịch, nó sẽ tan thành những đốm sáng và ra đi mãi mãi. Nhưng nếu đủ điều kiện, nó sẽ trở lại dưới dạng trứng."],
+  ["Thao tác khác", "Đổi sang bàn tay để nhấc bạn đồng hành sang công trình khác, xoa đầu cho bớt căng thẳng hoặc chọc nhẹ để chơi cùng. Đôi khi nhật ký còn hé lộ nó sắp tiến hóa thành ai!"],
+  ["Tamer", "Người nuôi dưỡng và cùng bạn đồng hành chinh chiến ở các giải đấu. Liên minh trao hạng dựa trên số danh hiệu bạn giành được!"],
+  ["Hạng Tamer", "Lên hạng có nhiều lợi ích: mở giấy phép tiến hóa cao hơn, thêm ô và dung lượng cho trang trại, được dự các giải danh hiệu lớn hơn!"],
+  ["Giấy phép nuôi dưỡng", "Quyết định bạn được nuôi đến giai đoạn nào. Muốn có át chủ bài Thức tỉnh mạnh nhất, hãy nâng hạng trước đã!"],
+  ["Ô xây dựng", "Tổng số ô lục giác có thể xây trên trang trại, mở rộng dần khi bạn lên hạng!"],
+  ["Dung lượng tối đa", "Tổng dung lượng bạn đồng hành mà cả trang trại chứa được cùng lúc, tăng mạnh khi lên hạng."],
+  ["Chiến đấu"],
+  ["Các loại trận đấu"],
+  ["Chuẩn bị chiến đấu"],
+  ["Kỹ năng hỗ trợ"],
+  ["Đấu luyện tập", "Cho bạn đồng hành của mình chia đội đấu với nhau! Vẫn tính số trận và tỉ lệ thắng, rất tiện để đủ số trận tiến hóa (không có tiền thưởng)."],
+  ["Đấu tự do", "Đủ điều kiện là đấu được bất cứ lúc nào! Đối thủ đổi mỗi ngày, vừa kiếm Bit vừa thử sức. Nhớ xem kỹ thực lực đối thủ trước khi đấu."],
+  ["Tranh danh hiệu", "Mỗi danh hiệu có điều kiện và ngày thi đấu riêng. Lỡ mất thì phải đợi cả một năm thi đấu, nhớ theo dõi lịch!"],
+  ["Giải vô địch", "Giải cao quý nhất, mỗi năm thi đấu chỉ mở một lần! Thắng vòng loại để lấy vé, rồi đấu loại trực tiếp đến ngôi vô địch!"],
+  ["Đấu liên kết", "Dùng mã liên kết để đấu với bạn bè trên máy khác, xem át chủ bài của ai mạnh hơn!"],
+  ["Đấu bằng mật khẩu", "Nhập mật khẩu đội để gọi ra đội hình đã lưu! Sức mạnh đối thủ cố định, rất hợp để tập luyện hoặc so tài từ xa."],
+  ["Tự động chiến đấu", "Chọn đội là ra sân được ngay. Bạn đồng hành tự chọn chiêu theo tính cách, cách nuôi dưỡng và TP còn lại."],
+  ["Tuyệt chiêu", "Chiêu đặc trưng của từng bạn đồng hành! Có thuộc tính và hiệu ứng kèm theo, tốn TP để dùng. Nắm vững khắc hệ để xuyên thủng đối thủ!"],
+  ["Sân đấu", "Núi lửa, băng tuyết, sân nước, đấu trường lớn: mỗi sân một kiểu, và mỗi bạn đồng hành hợp với một sân khác nhau!"],
+  ["Lưu bằng mật khẩu", "Bạn đồng hành thay đổi theo thời gian, nhưng mật khẩu sẽ giữ mãi phong độ đỉnh cao của nó để đấu lại hoặc thách bạn bè!"],
+  ["Kỹ năng hỗ trợ là gì", "Kỹ năng phụ trợ học được tùy loài và tính cách. Dùng TP để thi triển, đúng lúc có thể lật ngược thế trận!"],
+  ["Tăng chỉ số", "Kỹ năng hỗ trợ giúp tăng tấn công, phòng thủ, tốc độ... ngay trong trận."],
+  ["Kỹ năng đặc biệt", "\"Hồi sinh\" giúp đứng dậy đánh tiếp ngay khi vừa ngã; \"Khiêu khích\" kéo hết đòn của địch về phía mình để che cho đồng đội!"],
+  ["Hồi phục", "Kỹ năng hỗ trợ giúp hồi HP cho bản thân hoặc cả đội."],
+  ["Tăng kháng tính", "Dựng lớp phòng hộ, tăng khả năng chịu từng loại đòn nhiệt, lạnh, sét, quang, ám!"]
 ];
 export const HELP_VI = Object.freeze(HELP_ROWS.map(([title, body], entryIndex) => Object.freeze({ entryIndex, title, body: body ?? null })));
 
 const EVENT_ROWS = [
-  [
-    "Access Striker",
-    "A head-to-head, one-on-one duel with the Child-stage 發條龍!\nTrận đấu 1 chọi 1."
-  ],
-  [
-    "Legion Captain",
-    "Take on the pair they call invincible! The title holders field only two Adult bạn đồng hành, one fewer than you, but don't let your guard down.\nChỉ giới hạn Trưởng thành, 3-on-2 battle."
-  ],
-  [
-    "Sunshine Revolution",
-    "One of the \"Seven Top Titles\", the highest rank of title there is! Write your name into its history!\nTrận đấu 3 chọi 3."
-  ],
-  [
-    "Vector Sector",
-    "Holding back the moves of the team captain, 小仙狐, is the key to winning!\nTrận đấu 3 chọi 3."
-  ],
-  [
-    "Bit Agent",
-    "Watch out for 摔跤絨's power and they're not a hard team to beat!\nTrận đấu 3 chọi 3."
-  ],
-  [
-    "Tough Digitizer",
-    "A duo proud of their strength! Raise your HP before you take them on!\nChỉ giới hạn Trưởng thành non, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Core Crusher",
-    "The Ultimate 法老王 enters the ring! A one-on-one showdown that every tamer is watching!\nTrận đấu 1 chọi 1."
-  ],
-  [
-    "Silver Freeze",
-    "The title holders are three tricky Adult bạn đồng hành! You must take on their team of three alone!\nTrận đấu 1 chọi 3."
-  ],
-  [
-    "Spring Ace",
-    "The rule is a one-on-one duel! Send out your team's ace!\nTrận đấu 1 chọi 1."
-  ],
-  [
-    "Summer Phantom",
-    "A special three-on-one match! Can three bạn đồng hành work together to beat 海島鯨 and rule the height of summer?\nChỉ giới hạn Trưởng thành, Trận đấu 3 chọi 1."
-  ],
-  [
-    "Autumn Survivor",
-    `The title holder is one calm ${AWAKENED_FORM_NAMES.vi}, 千年樹! Fighting alone, balance attack with recovery!\nTrận đấu 1 chọi 1.`
-  ],
-  [
-    "Winter General",
-    "Take on the title-holding team of three bạn đồng hành alone! A title match that every tamer is watching!\nTrận đấu 1 chọi 3."
-  ],
-  [
-    "Million Solo Attack",
-    "One of the \"Seven Top Titles\", the highest rank of title there is! Take on three opponents alone!\nTrận đấu 1 chọi 3."
-  ],
-  [
-    "Dragon Lord",
-    "A battle to master the strongest dragons! A title match that every tamer is watching!\nChỉ giới hạn Long tộc, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Beast Champion",
-    "Master wild power and make your way to king of the beasts!\nChỉ giới hạn Thú tộc, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Aqua Centurion",
-    "The stage is a water arena! Take on the team built around 堆雪龍將軍!\nĐấu trường nước, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Wing Master",
-    "In a battle in the sky, the one who uses the wind wins the upper hand.\nChỉ giới hạn Vũ Dực tộc, Trận đấu 1 chọi 1."
-  ],
-  [
-    "King of Nature",
-    "Nhiều đội đã thất bại trước những đòn tấn công của đội trưởng 刺拳花!\nChỉ giới hạn Trưởng thành, trận đấu 3 chọi 3."
-  ],
-  [
-    "Sanctuary Warrior",
-    "In a battle between Astral bạn đồng hành, fighting fair and square is everything.\nChỉ giới hạn Tinh Linh tộc, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Nightmare Leader",
-    "A machine team born of experiment after experiment, and still unbeaten!\nChỉ giới hạn Trưởng thành, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Steel Emperor",
-    "Sparks fly as Mechanoid bạn đồng hành fight for ever greater power.\nChỉ giới hạn Cơ Xảo tộc, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Sky Walker",
-    "bạn đồng hành battle fiercely for rule of the skies.\nChỉ giới hạn Long tộc hoặc Vũ Dực tộc, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Dark Warrior",
-    "A tournament only the Nether and Mechanoid races can enter. Hand-picked warriors of darkness clash!\nChỉ giới hạn Cơ Xảo tộc hoặc U Minh tộc, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Wild Hunter",
-    "The opponent is a strong beast team gathered from power fighters!\nChỉ giới hạn Trưởng thành non, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Clear Fighter",
-    "A fine team balanced in both color and strength!\nTrận đấu 3 chọi 3."
-  ],
-  [
-    "Small Challenger",
-    "The title holder 嚇人蜥 has powerful claws, but find its weak point and you might win easily!\nTrận đấu 1 chọi 1."
-  ],
-  [
-    "Big Fighter",
-    "A special three-on-one match! Break the unbelievable power of 划槳將 with teamwork!\nChỉ giới hạn Trưởng thành, Trận đấu 3 chọi 1."
-  ],
-  [
-    "Giant Extreme",
-    `A special three-on-one match! Can you withstand 老千皇's attacks and beat it with teamwork?\nChỉ giới hạn ${AWAKENED_FORM_NAMES.vi}, Trận đấu 3 chọi 1.`
-  ],
-  [
-    "Perfect Fighter",
-    "A title match that every tamer is watching! Face it with your strongest line-up!\nChỉ giới hạn Tối hậu, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Rift Slayer",
-    "The Rift bạn đồng hành they call invaders are about to unleash their power!\nChỉ giới hạn phe Khe Nứt, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Gene Guardian",
-    "Your opponents are three Baby II bạn đồng hành, and you must face them alone! You're outnumbered, but none of them is that strong!\nTrận đấu 1 chọi 3."
-  ],
-  [
-    "Black Iron Killer",
-    "To master battle, you must understand Black Iron discipline!\nChỉ giới hạn phe Hắc Thiết, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Noise Divider",
-    "Bạn có thể đánh bại đội tinh nhuệ của đối thủ không?\nChỉ phe Khe Nứt và giai đoạn Tối hậu, trận đấu 3 chọi 3."
-  ],
-  [
-    "Security Line Decider",
-    "The title match that decides the strongest Lumen bạn đồng hành!\nChỉ giới hạn phe Tâm Huy và Tối hậu, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Giant Gatekeeper",
-    "A one-on-one duel to decide the strongest Black Iron bạn đồng hành!\nChỉ giới hạn phe Hắc Thiết và Tối hậu, Trận đấu 1 chọi 1."
-  ],
-  [
-    "Aqua Crusher",
-    "The arena is water. Aquatic bạn đồng hành have the advantage.\nĐấu trường nước, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Blizzard Field",
-    "The stage is a snowy mountain! Beware 冰魔人's icy claws and 雪人偶's punches!\nĐấu trường tuyết, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Volcano Striker",
-    "A title match held on a volcano. Waves of heat from raging magma sweep over the bạn đồng hành!\nĐấu trường núi lửa, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Desert Storm",
-    "Set in a desert arena, for the teams that can beat the scorching heat!\nĐấu trường sa mạc, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Top of the Arena",
-    "A title match held in the arena that every tamer is watching!\nĐấu trường tiêu chuẩn, Trận đấu 1 chọi 1."
-  ],
-  [
-    "Top of the World",
-    "The title holders are masters of magic! Don't be fooled: overwhelm them with power!\nTrận đấu 3 chọi 3."
-  ],
-  [
-    "Duel Queen",
-    "The title holders are a team of women. The winning bạn đồng hành will be honored as a goddess of battle!\nTrận đấu 3 chọi 3."
-  ],
-  [
-    "Dancing Puppet",
-    "A special one-on-three match! Deftly beat the three 齒輪仔 that come at you!\nChỉ giới hạn Trưởng thành, Trận đấu 1 chọi 3."
-  ],
-  [
-    "Emerald Seed",
-    "A title match that brings together only Plant-type bạn đồng hành!\nPlant type only, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Bean World",
-    "Trận đấu riêng dành cho 鐵球豆, 小鋼豆 và 土豪豆. Phát huy thế mạnh của từng loài để giành chiến thắng!\nChỉ ba loài này, trận đấu 3 chọi 3."
-  ],
-  [
-    "Steel Doom",
-    "The title holders vary in strength, but every one of them is armored in metal from head to toe!\nTrận đấu 3 chọi 3."
-  ],
-  [
-    "Insect King",
-    "To beat the hard-armored Insect-type bạn đồng hành, you need enough power!\nTrận đấu 3 chọi 3."
-  ],
-  [
-    "Ancient Destroyer",
-    "Rare Ancient-type bạn đồng hành, long asleep, gather in one place.\nTrận đấu 3 chọi 3."
-  ],
-  [
-    "Origin Survivor",
-    "Trận đấu riêng dành cho bạn đồng hành thuộc nhóm Khởi nguyên. Xem danh sách loài đầy đủ trong Điều kiện thành viên.\nTrận đấu 1 chọi 1."
-  ],
-  [
-    "Pendulum Twist",
-    "Trận đấu riêng dành cho bạn đồng hành thuộc nhóm Con lắc. Xem danh sách loài đầy đủ trong Điều kiện thành viên.\nTrận đấu 3 chọi 3."
-  ],
-  [
-    "Hundred Souls",
-    "Only bạn đồng hành that have been with you a long time can enter!\nOnly bạn đồng hành that have returned to a trứng nuôi dưỡng at least three times, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Thousand Souls",
-    "One of the \"Seven Top Titles\", the highest rank of title there is!\nOnly bạn đồng hành that have returned to a trứng nuôi dưỡng at least five times, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Infinite Soul",
-    "One of the \"Seven Top Titles\", the highest rank of title there is!\nOnly bạn đồng hành that have returned to a trứng nuôi dưỡng at least ten times, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Gravity Knight",
-    "One of the \"Seven Top Titles\", the highest rank of title there is!\nCapacity of at least twenty-four only, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Lonely Paradise",
-    "Only Timid bạn đồng hành can enter, so good command skills are a must.\nTimid personality only, Trận đấu 3 chọi 3."
-  ],
-  [
-    "Challenge Gear",
-    "The rule is a one-on-one duel! If you can't even take this title, your future as a tamer looks worrying!\nTrận đấu 1 chọi 1."
-  ],
-  [
-    "Rainbow Flyer",
-    "Colorful bạn đồng hành such as 紅妖狐 and 花紋狗 take the stage!\nTrận đấu 3 chọi 3."
-  ],
-  [
-    "Lunar Evolution",
-    "Một trong bảy danh hiệu cao nhất! Thách đấu đội đối thủ hùng mạnh luôn theo đuổi vẻ đẹp tối thượng!\nTrận đấu 3 chọi 3."
-  ],
-  [
-    "Blade Guardian",
-    "Một trong bảy danh hiệu cao nhất! Thách đấu đội đối thủ hùng mạnh đã làm chủ chiến thuật của tộc Rồng!\nTrận đấu 3 chọi 3."
-  ],
-  [
-    "Golden Wings",
-    "Take on the dazzling title holders! A title match that every tamer is watching!\nTrận đấu 3 chọi 3."
-  ],
-  [
-    "Reflection War",
-    "Among Ultimates, this may be one of the easier opponents. A title match that every tamer is watching!\nTrận đấu 3 chọi 3."
-  ],
-  [
-    "Tutorial Battle",
-    "A battle for learning the ropes. It's fine if you lose!"
-  ]
+  ["Xung Kích Truy Cập", "Đối đầu trực diện với {s50} ở giai đoạn Thiếu niên! Ai mới là tân binh số một?\nĐấu tay đôi 1v1"],
+  ["Đội Trưởng Quân Đoàn", "Thách đấu bộ đôi bất bại! Nhà vô địch chỉ có hai bạn đồng hành Trưởng thành, nhưng lơ là là thua ngay.\nChỉ giai đoạn Trưởng thành · 3v2"],
+  ["Cách Mạng Ánh Dương", "Một trong Bảy Danh Hiệu Đỉnh Cao! Hãy khắc tên bạn vào lịch sử liên minh!\nĐồng đội 3v3"],
+  ["Phân Khu Vector", "Đội trưởng {s62} tấn công biến hóa khôn lường. Phá được nhịp của nó là nắm chắc phần thắng!\nĐồng đội 3v3"],
+  ["Đặc Vụ Bit", "Đừng để sức mạnh của {s23} dọa sợ! Nắm được nhịp đánh của nó là bạn sẽ thắng.\nĐồng đội 3v3"],
+  ["Chiến Binh Số Kiên Cường", "Đội tân binh cứng rắn chỉ thắng bằng sức mạnh! Tăng HP cho dày rồi hãy đối đầu.\nChỉ giai đoạn Thiếu niên · 3v3"],
+  ["Kẻ Nghiền Lõi", "{s202} ở dạng Thức tỉnh bậc 2 đích thân lên võ đài! Mọi Tamer đều nín thở dõi theo!\nĐấu tay đôi 1v1"],
+  ["Băng Phong Bạc", "Ba nhà vô địch Trưởng thành khó nhằn cùng vây đánh. Bạn dám một mình xông vào không?\nĐấu 1v3"],
+  ["Át Chủ Bài Mùa Xuân", "Trận đấu tay đôi không có đồng đội che chắn! Hãy cử át chủ bài bạn tin tưởng nhất!\nĐấu tay đôi 1v1"],
+  ["Ảo Ảnh Mùa Hè", "Ba chọi một, hạ gục kẻ khổng lồ! Ba bạn đồng hành Trưởng thành có chặn nổi cơn sóng dữ của {s161}?\nChỉ giai đoạn Trưởng thành · 3v1"],
+  ["Kẻ Sống Sót Mùa Thu", "Người giữ ải là {s145}, một Thức tỉnh điềm tĩnh và dày dạn. Không chỉ cần hỏa lực mà còn phải bền sức!\nĐấu tay đôi 1v1"],
+  ["Tướng Quân Mùa Đông", "Một mình đấu với cả đội vô địch ba thành viên! Thử thách mùa đông được cả liên minh chờ đợi!\nĐấu 1v3"],
+  ["Đơn Độc Triệu Trận", "Trận đấu điên rồ nhất trong Bảy Danh Hiệu Đỉnh Cao: một mình hạ ba cường địch để thành huyền thoại!\nĐấu 1v3"],
+  ["Chúa Tể Tộc Rồng", "Chỉ những con rồng mạnh nhất mới được tranh ngôi này! Trận chiến nảy lửa của loài rồng!\nChỉ tộc Rồng · 3v3"],
+  ["Quán Quân Thú Tộc", "Giải phóng bản năng hoang dã và tranh ngai vàng của muôn thú!\nChỉ tộc Thú · 3v3"],
+  ["Bách Phu Trưởng Thủy Vực", "Quyết chiến giữa sóng dữ! Hãy phá vỡ đội hình của tướng quân {s61}!\nSân nước · 3v3"],
+  ["Bậc Thầy Đôi Cánh", "Trên bầu trời, thắng bại chỉ trong chớp mắt. Ai làm chủ luồng gió sẽ làm chủ bầu trời!\nChỉ tộc Cánh · 1v1"],
+  ["Vua Của Thiên Nhiên", "Vô số đội đã gục trước đòn tấn công của đội trưởng {s106}. Đừng để bị cuốn theo nhịp của nó!\nChỉ giai đoạn Trưởng thành · 3v3"],
+  ["Chiến Binh Thánh Vực", "Trận đấu danh dự của tộc Sao. Không mánh khóe, chỉ có thực lực!\nChỉ tộc Sao · 3v3"],
+  ["Thủ Lĩnh Ác Mộng", "Đội máy móc bí ẩn được tôi luyện qua vô số thí nghiệm. Đến nay chưa ai đánh bại được!\nChỉ giai đoạn Trưởng thành · 3v3"],
+  ["Hoàng Đế Thép", "Tia lửa tung tóe, nắm đấm thép va nhau! Tộc Máy đặt cược cả danh dự!\nChỉ tộc Máy · 3v3"],
+  ["Kẻ Lướt Trời", "Cánh rồng đọ cánh chim! Hai bá chủ trên không tranh giành bầu trời!\nChỉ tộc Rồng hoặc tộc Cánh · 3v3"],
+  ["Chiến Binh Bóng Tối", "Trận chiến trong đêm chỉ dành cho tộc U Minh và tộc Máy. Không ai nương tay!\nChỉ tộc Máy hoặc tộc U Minh · 3v3"],
+  ["Thợ Săn Hoang Dã", "Đội hình hoang dã toàn mãnh thú trẻ đánh cực mạnh, không ai tin chúng mới là Thiếu niên!\nChỉ giai đoạn Thiếu niên · 3v3"],
+  ["Đấu Sĩ Trong Suốt", "Màu sắc rực rỡ, công thủ vững vàng: một đội nổi tiếng có thực lực!\nĐồng đội 3v3"],
+  ["Kẻ Thách Đấu Nhỏ", "Móng vuốt của nhà vô địch {s42} không phải chuyện đùa, nhưng tìm ra điểm yếu là lật ngược thế cờ!\nĐấu tay đôi 1v1"],
+  ["Đấu Sĩ Khổng Lồ", "Ba chọi một! Dùng phối hợp ăn ý để đánh bại sức mạnh phi thường của {s147}!\nChỉ giai đoạn Trưởng thành · 3v1"],
+  ["Cực Hạn Khổng Lồ", "Ba chọi một ở giới hạn cuối cùng! Bạn có trụ nổi trước mưa đòn của {s200} và cùng nhau hạ nó?\nChỉ dạng Thức tỉnh · 3v1"],
+  ["Đấu Sĩ Hoàn Hảo", "Trận đỉnh cao được cả liên minh chờ đợi! Hãy tung ra đội hình mạnh nhất!\nChỉ loài có Thức tỉnh bậc 2 · 3v3"],
+  ["Kẻ Diệt Khe Nứt", "Tinh anh Khe Nứt sống bên lề trật tự tụ họp về đây. Đấu trường sắp bùng nổ!\nChỉ phe Khe Nứt · 3v3"],
+  ["Người Bảo Vệ Gen", "Một mình bạn đấu với ba nhóc Sơ sinh II! Tuy ít người hơn nhưng bạn mạnh hơn hẳn!\nĐấu 1v3"],
+  ["Sát Thủ Hắc Thiết", "Muốn giành danh hiệu này, hãy áp đảo đối thủ bằng kỷ luật thép và chiến thuật chính xác!\nChỉ phe Hắc Thiết · 3v3"],
+  ["Kẻ Chia Cắt Ồn Ào", "Đối đầu đội quân át chủ bài của phe Khe Nứt. Bạn có mở được đường máu?\nChỉ loài có Thức tỉnh bậc 2 phe Khe Nứt · 3v3"],
+  ["Phòng Tuyến Quyết Định", "Trận chung kết tìm ra tấm khiên và ngọn giáo mạnh nhất của phe Tâm Huy!\nChỉ loài có Thức tỉnh bậc 2 phe Tâm Huy · 3v3"],
+  ["Người Gác Cổng Khổng Lồ", "Trận tay đôi chọn ra chiến binh mạnh nhất phe Hắc Thiết. Không có đường lui!\nChỉ loài có Thức tỉnh bậc 2 phe Hắc Thiết · 1v1"],
+  ["Kẻ Nghiền Sóng", "Sân đấu ngập nước trơn trượt. Mang theo bạn đồng hành hệ nước là chiếm trọn lợi thế!\nSân nước · 3v3"],
+  ["Vùng Bão Tuyết", "Núi tuyết lạnh buốt giữa bão! Coi chừng móng băng của {s127} và nắm đấm sắt của {s116}!\nSân băng tuyết · 3v3"],
+  ["Xung Kích Núi Lửa", "Khai chiến ngay miệng núi lửa! Bạn chịu nổi cả sức nóng lẫn đòn tấn công không?\nSân núi lửa · 3v3"],
+  ["Bão Sa Mạc", "Cát bỏng dưới nắng gắt. Chỉ đội chịu được mặt trời mới cười đến cuối cùng!\nSân sa mạc · 3v3"],
+  ["Đỉnh Cao Đấu Trường", "Trận tay đôi giữa tiếng reo hò của vạn khán giả! Cả liên minh đang dõi theo!\nSân đấu trường · 1v1"],
+  ["Đỉnh Cao Thế Giới", "Nhà vô địch toàn cao thủ phép thuật! Đừng để hoa mắt, hãy nghiền nát họ bằng sức mạnh!\nĐồng đội 3v3"],
+  ["Nữ Hoàng Quyết Đấu", "Đội nữ chiến binh đầy khí thế trấn giữ võ đài! Người thắng được gọi là Nữ Thần Chiến Đấu!\nĐồng đội 3v3"],
+  ["Con Rối Nhảy Múa", "Một chọi ba! Hãy lần lượt hạ ba {s52} đang ùa tới!\nChỉ giai đoạn Trưởng thành · 1v3"],
+  ["Hạt Giống Ngọc Bích", "Trăm hoa khoe sắc, gai nhọn ẩn mình: giải đấu riêng của loài thực vật!\nChỉ loại thực vật · 3v3"],
+  ["Thế Giới Đậu", "{s157}, {s164} và {s205} lăn vào trận đỉnh cao! Ai mới là vua đậu?\nChỉ ba bạn đồng hành trên · 3v3"],
+  ["Ngày Tận Thế Thép", "Thực lực có thể chênh lệch, nhưng ai cũng mặc giáp thép nặng từ đầu đến chân!\nĐồng đội 3v3"],
+  ["Vua Côn Trùng", "Lớp vỏ côn trùng cứng như thành trì. Hỏa lực yếu thì đừng mong xuyên thủng!\nĐồng đội 3v3"],
+  ["Kẻ Hủy Diệt Cổ Đại", "Những cường giả cổ đại hiếm thấy tỉnh giấc sau bao kỷ nguyên, làm rung chuyển cả khán đài!\nĐồng đội 3v3"],
+  ["Kẻ Sống Sót Khởi Nguyên", "Võ đài dành riêng cho nhóm Khởi Nguyên huyền thoại! Xem danh sách ở mục Điều kiện tham gia.\nĐấu tay đôi 1v1"],
+  ["Con Lắc Xoay Vòng", "Trận hỗn chiến chỉ dành cho nhóm Con Lắc! Xem danh sách ở mục Điều kiện tham gia.\nĐồng đội 3v3"],
+  ["Trăm Linh Hồn", "Võ đài vinh quang của những chiến hữu đã cùng nhau qua nhiều kiếp!\nChỉ ai đã tái sinh từ 3 lần · 3v3"],
+  ["Ngàn Linh Hồn", "Một trong Bảy Danh Hiệu Đỉnh Cao! Chưa trải qua nhiều đời thì không bước nổi qua cửa!\nChỉ ai đã tái sinh từ 5 lần · 3v3"],
+  ["Linh Hồn Vô Hạn", "Thử thách cuối cùng của Bảy Danh Hiệu Đỉnh Cao! Tình bạn mười kiếp tỏa sáng tại đây!\nChỉ ai đã tái sinh từ 10 lần · 3v3"],
+  ["Kỵ Sĩ Trọng Lực", "Giải hạng nặng của Bảy Danh Hiệu Đỉnh Cao. Nhẹ cân thì miễn vào!\nChỉ dung lượng từ 24 · 3v3"],
+  ["Thiên Đường Cô Độc", "Cả sân toàn bạn đồng hành Nhút nhát! Khơi dậy dũng khí cho chúng là tài của Tamer!\nChỉ tính cách Nhút nhát · 3v3"],
+  ["Bánh Răng Thử Thách", "Trận tay đôi mà tân binh nào cũng phải qua! Kẹt ở đây thì Giải vô địch còn xa lắm.\nĐấu tay đôi 1v1"],
+  ["Kẻ Bay Cầu Vồng", "Các ngôi sao rực rỡ như {s118} và {s67} lộng lẫy xuất hiện, xem thật mãn nhãn!\nĐồng đội 3v3"],
+  ["Tiến Hóa Mặt Trăng", "Một trong Bảy Danh Hiệu Đỉnh Cao! Đối đầu đội hình vừa đẹp nhất vừa hung hãn nhất!\nĐồng đội 3v3"],
+  ["Người Bảo Vệ Lưỡi Đao", "Một trong Bảy Danh Hiệu Đỉnh Cao! Đối thủ đã rèn chiến thuật tộc Rồng đến mức hoàn hảo!\nĐồng đội 3v3"],
+  ["Đôi Cánh Vàng", "Xông lên trước đội vô địch vàng chói lọi! Giải đấu ngôi sao được cả liên minh dõi theo!\nĐồng đội 3v3"],
+  ["Chiến Tranh Phản Chiếu", "Trong các trận Thức tỉnh bậc 2, đội này dễ tìm kẽ hở nhất. Nắm lấy cơ hội để nổi danh!\nĐồng đội 3v3"],
+  ["Trận Hướng Dẫn", "Trận khởi động cho người mới. Cứ thử mọi đòn đánh, thua cũng không sao!"]
 ];
 export const TITLE_EVENTS_VI = Object.freeze(EVENT_ROWS.map(([name, description], recordIndex) => Object.freeze({ recordIndex, name, description })));

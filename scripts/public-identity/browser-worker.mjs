@@ -3,6 +3,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import * as esbuild from 'esbuild';
 import {projectRomHeader} from './rom-header-projection.mjs';
+import {projectNativeText} from './native-text-projection.mjs';
 import {validateCharacterAssetDelivery} from './characterAssetDelivery.mjs';
 
 import {LEGACY_SPECIES_CATALOG,projectPublicSpeciesCatalog} from './public-species-projection.mjs';
@@ -59,6 +60,7 @@ const result=await esbuild.build({absWorkingDir:root,entryPoints:[recipe.entry],
       const bytes=fs.readFileSync(args.path);sources.set(file,createHash('sha256').update(bytes).digest('hex'));
       let contents=bytes.toString('utf8');const loader=file.endsWith('.json')?'json':'js';
       if(loader==='json')contents=projectRomHeader(contents); // PL-002: no ROM header strings ship
+      if(loader==='json')contents=projectNativeText(file,contents); // no native sentence or place name ships
       if(file==='src/championship/presentation/characterAssetDelivery.js' && delivery?.overlayAssetBaseUrl){
         if(createHash('sha256').update(bytes).digest('hex')!=='7829a26ae22875c8f6865c56bb1b89f12e0c999edd3d20b33dc50b87beab4472')throw Error('NEUTRAL_ROUTING_SOURCE_MISMATCH');
         contents=fs.readFileSync(new URL('./characterAssetDelivery.mjs',import.meta.url),'utf8')
@@ -90,7 +92,6 @@ const result=await esbuild.build({absWorkingDir:root,entryPoints:[recipe.entry],
         if(file.endsWith('/raisingNativeSizing.js'))contents=contents.replace(/^(\s+)([a-z]\d{3}_[a-z0-9_]+)(?=:)/gim,(m,pre,key)=>Object.hasOwn(qaAliases,key.toLowerCase())?pre+JSON.stringify(key):m);
         if(file==='src/data/championship/catalogs/hunt-entry.r1.json')contents=projectQaHunt(contents);
         if(file==='src/data/championship/battleEffectProfiles.json'||/\/(?:battleFxRecipes|moveVfxRecipes|remadeEffectBriefs)\.js$/.test(file))contents=qaRenameVfx(contents);
-        if(file==="src/data/championship/catalogs/battle-title-event-strings.r1.json")contents=JSON.stringify(profile.events);
         if(file==='src/data/championship/public-character-catalog.v1.json')contents=qaProjectCharacterRenderHashes(contents);
         contents=rewriteQaText(contents);
       }

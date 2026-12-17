@@ -52,6 +52,7 @@ import {OVERCLOCK_RULES,startOverclock,overclockWinPay,overclockFrame,overclockW
 import {ownedSkillCards,skillCardHandSize,drawSkillHand} from '../contracts/productTamerSkillCards.js';
 import {createWaveRun,normalizeWaveRun,waveFoes,recordWaveResult,continueWaveRun as continueWaveRunRule,collectWaveDrop as collectWaveDropRule,
   waveLoot,markWaveDropsSettled,finishWaveRun,waveSyncBonusPercent,WAVE_RUN_RULES,WAVE_RUN_FINAL} from '../contracts/productWaveRun.js';
+import {normalizeArenaRecord,normalizeEvolutionPins,pinnedEvolutionBranch,toggleEvolutionPin} from '../contracts/productArenaRecord.js';
 import {normalizeWorldSurvival,createWorldSurvival,settleWorldSurvival,worldSurvivalBring,chooseWorldSurvivalTamer,WORLD_SURVIVAL_SUPPLY} from '../contracts/productWorldSurvival.js';
 import {normalizeTamerSupplies,createTamerSupplies,SUPPLEMENTS,getSupplement,supplyOwned,supplyPurchase,spendSupply,addSupply,applyRecoverySupply,
   startRanchSupply,ranchSupplyActive,ranchSupplyGrowthPercent,ranchSupplyNightCalm,armSupply,disarmSupply,armedSupplies,supplyBattleProfile,
@@ -536,6 +537,8 @@ export function createChampionshipStandaloneApp({
   // WORLD_SURVIVAL_20261130: what the world map mode keeps between trips (progression.worldSurvival). A trip in
   // progress is never saved.
   let worldSurvival=null;
+  // 2026-12-17: the Data Arena's own record and the evolution goals (progression.arenaRecord, .evolutionPins), in the save so they follow the account.
+  let arenaRecord=null,evolutionPins=null;
   // FIRST_STEPS_20261211: a new game's goal line (progression.firstSteps); null in an older game, which shows none.
   // `tutorialGraduationNotice` is what the guided session just handed over, read once by the screen that shows it.
   let firstSteps=null,tutorialGraduationNotice=null;
@@ -920,7 +923,7 @@ export function createChampionshipStandaloneApp({
   // The player's nickname, else the catalog name; never the internal species code.
   function partnerName(id){
     const entry=resolveRaisingInstance(instanceSources(),id);
-    return strollLogName(localizeSpeciesCodes(entry?.displayName??'')||(entry?speciesNameForId(entry.speciesId):null));
+    return strollLogName(entry?localizeSpeciesCodes(raisingDisplayName(entry)):null);
   }
   function partnerReading(id,actor=nativeRaisingActor(id)){
     const profile=raisingNativeProfile(id);if(!actor||!profile||actor.speciesIndex<8)return null;
@@ -2530,7 +2533,7 @@ export function createChampionshipStandaloneApp({
     return {
       snapshot:requireSession().getRaisingHomeSnapshot(),creature,sessionId,revision:nextRevision,
       interactionCount,friendsPlaytest,onlineBindReward,saveId,tamerRank:tamerRankValue,battleBadges:battleBadgesValue,nativeTitles,
-      championshipRun,freeBattleMenu,battleTactics,trainingTendencies,cyberGacha,burstEvolution,syncLevels,tamerTalents,tamerSupplies,waveRun:waveRun&&!WAVE_RUN_FINAL.includes(waveRun.status)?waveRun:null,worldSurvival,firstSteps,journey,nativeMessages,nativeOpening,registeredSpecies:registeredSpeciesValue,
+      championshipRun,freeBattleMenu,battleTactics,trainingTendencies,cyberGacha,burstEvolution,syncLevels,tamerTalents,tamerSupplies,waveRun:waveRun&&!WAVE_RUN_FINAL.includes(waveRun.status)?waveRun:null,worldSurvival,arenaRecord,evolutionPins,firstSteps,journey,nativeMessages,nativeOpening,registeredSpecies:registeredSpeciesValue,
       raising,shop:shop?shop.toSave():null,cageEdit:cageEdit?cageEdit.toSave():null,battleEconomy,
       instanceIdentity,gameplayRng:gameplayRngSnapshot(),huntHistory:projectNativeHuntPersistentSave(huntPersistentState)
     };
@@ -2872,6 +2875,7 @@ export function createChampionshipStandaloneApp({
     {const saved_=normalizeWaveRun(saved.progression.waveRun);
       waveRun=saved_&&saved_.status==='FIGHTING'&&saved_.wave>0?normalizeWaveRun({...saved_,status:'REST'}):saved_;pendingWave=null;lastWaveFinish=null;}
     worldSurvival=normalizeWorldSurvival(saved.progression.worldSurvival);
+    arenaRecord=normalizeArenaRecord(saved.progression.arenaRecord);evolutionPins=normalizeEvolutionPins(saved.progression.evolutionPins);
     firstSteps=normalizeFirstSteps(saved.progression.firstSteps);
     journey = saved.progression.journey===undefined?null:normalizeJourney(saved.progression.journey);pendingTower=null;lastTowerResult=null;tacticPractice=null;pendingSpar=null;lastSparResult=null;
     migrateLegacyBurstPartners();
@@ -3173,7 +3177,7 @@ export function createChampionshipStandaloneApp({
       nativeOpening=opening;
       cyberGacha=grantGachaWelcome(null).state;
       burstEvolution=withBurstMigrated(createBurstEvolutionState());
-      syncLevels=null;lastSyncGains=null;tamerTalents=null;lastTamerGain=null;tamerSupplies=null;waveRun=null;pendingWave=null;lastWaveFinish=null;worldSurvival=null;journey=null;pendingTower=null;lastTowerResult=null;tacticPractice=null;pendingSpar=null;lastSparResult=null;battleTactics={};trainingTendencies={};
+      syncLevels=null;lastSyncGains=null;tamerTalents=null;lastTamerGain=null;tamerSupplies=null;waveRun=null;pendingWave=null;lastWaveFinish=null;worldSurvival=null;arenaRecord=null;evolutionPins=null;journey=null;pendingTower=null;lastTowerResult=null;tacticPractice=null;pendingSpar=null;lastSparResult=null;battleTactics={};trainingTendencies={};
       tutorialBaseline=null;tutorialExitRequest=null;tutorialPendingOpening=null;tutorialOfferEligible=opening!==null;
       // The goal line belongs to a game a player started (it has a tamer name); a bare harness game has none.
       firstSteps=opening!==null?createFirstSteps():null;tutorialGraduationNotice=null;
@@ -5243,7 +5247,7 @@ export function createChampionshipStandaloneApp({
     getRanchGlanceAction(){
       if(!session||tutorialBaseline)return null;
       const homes=cachedRaisingInstances();
-      const partnerLabel=(home)=>localizeSpeciesCodes(home.displayName??'')||speciesNameForId(home.speciesId);
+      const partnerLabel=(home)=>localizeSpeciesCodes(raisingDisplayName(home));
       // Priority 1: partner with evolution conditions met but gated by Sync Level
       for(const home of homes){
         const actor=raisingActors.get(home.instanceId);
@@ -5852,6 +5856,25 @@ export function createChampionshipStandaloneApp({
       if(reason==='CLEARED'&&waveRun.status!=='CLEARED')return Object.freeze({ok:false,reason:'NOT_CLEARED'});
       return endWaveRun(waveRun,reason);
     },
+    /** Data Arena: the player's own record (3v3 rank, wins, moves, team), or null before the first one. It feeds nothing else. */
+    getArenaRecord(){return session?arenaRecord:null;},
+    /** Data Arena: keep the record in the save. True when the save now carries it; the caller asks for the write. */
+    setArenaRecord(record){
+      if(!session||tutorialBaseline)return false;
+      const next=normalizeArenaRecord(record);
+      if(JSON.stringify(next)!==JSON.stringify(arenaRecord)){arenaRecord=next===null?null:deepFreeze(next);savePort.markDirty();}
+      return true;
+    },
+    /** Partner list: set a partner's evolution goal, or take it away when it is the one already set. */
+    toggleEvolutionPin(instanceId,speciesIndex,branchIndex){
+      requireSession();
+      const held=this.getRaisingInstances().map(entry=>entry.instanceId);
+      if(!held.includes(instanceId)||!Number.isInteger(speciesIndex)||!Number.isInteger(branchIndex))return Object.freeze({ok:false,reason:'UNKNOWN_PARTNER'});
+      evolutionPins=normalizeEvolutionPins(toggleEvolutionPin(evolutionPins,instanceId,speciesIndex,branchIndex),held);
+      savePort.markDirty();
+      return Object.freeze({ok:true,pinned:pinnedEvolutionBranch(evolutionPins,instanceId,speciesIndex)});
+    },
+    getEvolutionPin(instanceId,speciesIndex){return pinnedEvolutionBranch(evolutionPins,instanceId,speciesIndex);},
     /** World map mode: its record and what a trip may take along (the vigor drinks owned and the mode's own kit). */
     getWorldSurvival(){
       requireSession();

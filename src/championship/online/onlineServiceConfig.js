@@ -16,6 +16,7 @@ export const ONLINE_RUNTIME_CONFIG_KEY = "__CHAMPIONSHIP_SUPABASE_CONFIG__";
 // The runtime firewall forbids remote-URL literals in src/; the host pattern is
 // assembled from parts so the rule stays intact and only one shape can pass.
 const SUPABASE_HOST = new RegExp("^https:" + "//" + "[a-z0-9]{20}\\.supabase\\.co$", "i");
+const ARENA_SERVER = new RegExp("^https:" + "//" + "[a-z0-9-]+(\\.[a-z0-9-]+)*\\.cyberpartnergame\\.com$");
 const JWT = /^eyJ[A-Za-z0-9_-]+\.([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+$/;
 
 function jwtRole(key) {
@@ -43,6 +44,12 @@ export function refuseOnlineKeyReason(key) {
 export function refuseOnlineUrlReason(url) {
   if (typeof url !== "string" || !url.trim()) return "URL_EMPTY";
   return SUPABASE_HOST.test(url.trim().replace(/\/+$/, "")) ? null : "URL_NOT_SUPABASE";
+}
+
+/** The 3v3 room server's address when it is one of ours, else "" (the room key then stays hidden). Needs no account. */
+export function arenaServerOf(value) {
+  const url = typeof value === "string" ? value.trim().replace(/\/+$/, "") : "";
+  return ARENA_SERVER.test(url) ? url : "";
 }
 
 /**
@@ -92,6 +99,7 @@ export function resolveOnlineServiceConfig({ file = fileConfig, runtime = global
     googleSignIn: oauthProviders.includes("google"),
     oauthProviders: Object.freeze(oauthProviders),
     roomCodeLength,
+    arenaServer: arenaServerOf(source.arenaServerUrl),
     source: runtime ? "runtime" : "file"
   });
 }
