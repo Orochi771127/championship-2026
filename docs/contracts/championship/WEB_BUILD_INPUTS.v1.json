@@ -58792,15 +58792,15 @@
       },
       {
         "path": "src/championship/data/storyRiftChapters.js",
-        "sha256": "1f69b67d147cf311584411f4f1bd65cedb190131acc937bead708ce7a99f8b33"
+        "sha256": "338c470e58a83513e4e4f9ef35380e8b1e0338ad9aa2a3c27170e5fa98a4773b"
       },
       {
         "path": "src/championship/data/storyRiftMap.js",
-        "sha256": "abb297d9093f62c07e082899dcf45abbba87790ecfae3113d5252c73731ff84f"
+        "sha256": "aec4b46f86e218ad38c26e305c81210da1dbf80c232aa34b6e6290f3f6ef3aaf"
       },
       {
         "path": "src/championship/data/storyVnCampaign.js",
-        "sha256": "b1c4d0159df00fea07ccfcc78abfaa75d414ce4c56d115c8b2e7a99ec6f03c51"
+        "sha256": "8ef75c5cb7c0cd4184fdf1a53a3c5ed7fab7a3e23b048d755d3d9bbcf8a7a17d"
       },
       {
         "path": "src/championship/data/storyVnExpressions.js",
@@ -59880,7 +59880,7 @@
       },
       {
         "path": "src/championship/presentation/story/HybridStoryDirector.js",
-        "sha256": "57bb251d3db558373aeccc2fd786dc424317659e80bb82f35e4c4e82ed917462"
+        "sha256": "bf833de7d3dcfe21c3b8d049651443a2fdfe127bf16424b4341ba7ef1d8e76cf"
       },
       {
         "path": "src/championship/presentation/story/portraitVnOverlay.js",
@@ -60632,7 +60632,7 @@
       },
       {
         "path": "src/championship/text/storyVnText.js",
-        "sha256": "7bc51eeaac93f7f92fe04ddd3b6dbf3cc99cb151670962781b4969788097aab0"
+        "sha256": "2c54a01fb8943ad21482d0b084ce340b6a1ae083428bc0d0e77ca5534a6b9bcb"
       },
       {
         "path": "src/championship/text/syncLevelText.js",

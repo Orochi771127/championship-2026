@@ -248,7 +248,7 @@ test("the chart opens on the chapter, shows a locked coordinate, plays a chapter
   const play = () => find(root, n => n.className === "cm-story-map__play");
   assert.equal(play().disabled, false);
   const castNames = findAll(root, n => n.className === "cm-story-map__cast-name").map(n => n.textContent);
-  assert.deepEqual(castNames, ["雜訊殘響", "亞古獸", "大會導覽 NAVI"]);
+  assert.deepEqual(castNames, ["雜訊殘響", "亞古獸", "愛醬"]);
   click(byId("chapter2"));
   assert.equal(play().disabled, true); assert.equal(textOf(find(root, n => n.className === "cm-story-map__detail-title")), "牠把自己的名字寫了上去");
   click(byId("chapter1"));
