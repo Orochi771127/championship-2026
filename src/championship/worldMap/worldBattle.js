@@ -1145,6 +1145,12 @@ export function createZoneCore({ terrain, zone, seed = 1, world = null, roster =
       chooseBoon: index => seat.systems.boons.choose(index),
       throwCard: (index, x, y) => seat.systems.items.throwCard(index, x, y),
       bank: () => seat.systems.extraction.bank(),
+      /** A shared trip: the person is gone for good (a line that never came back, the trip's last minute). They fall where they stand. */
+      forfeit() {
+        if (solo || st.status !== 'RUNNING') return false;
+        defeated(null);
+        return true;
+      },
       leave() {
         if (!seat.systems.extraction.leave()) return false;
         // Out of a shared zone: the others hear of it as of any entrant who gets out.
@@ -1246,6 +1252,14 @@ export function createZoneCore({ terrain, zone, seed = 1, world = null, roster =
     },
     /** The zone is over (its last person left): nothing more happens in it. */
     close() { state.status = 'CLOSED'; },
+    /** A shared trip: an entrant walks in from fromMap. False when the zone holds enough of them. */
+    admit: (record, fromMap = null) => systems.teams.admit(record, fromMap),
+    /** A shared trip: does this entrant have a body here? */
+    holds: teamId => teams.has(teamId) && !seatsByTeam.has(teamId),
+    /** How many entrants have a body here. */
+    crowd: () => systems.teams.size(),
+    /** Are these two sides (seat ids or entrant ids) fighting each other here? */
+    atWar: (a, b) => atWar(a, b),
     diagnostics: () => ({ bodies: state.enemies.length + seatList.length * 2, wildAlive: wildAlive(), bullets: state.bullets.length, bulletsSkipped, marks: state.telegraphs.length, floods: nav.floods, packs: packs.length })
   });
 }

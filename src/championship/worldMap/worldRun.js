@@ -6,7 +6,7 @@
 // have been visited. Battle, items and rewards are other modules' (see WORLD_MAP_WORK_SPLIT).
 // Pure: no DOM, no Pixi, no save. The trip is not saved; only visited zones may be kept by batch 3.
 
-import { WORLD_TILE, WORLD_ZONE_TILES } from './worldZoneTerrain.js';
+import { WORLD_TILE, WORLD_ZONE_SIZE, WORLD_ZONE_TILES } from './worldZoneTerrain.js';
 
 const SIZE = WORLD_ZONE_TILES;
 const OPPOSITE = Object.freeze({ N: 'S', S: 'N', W: 'E', E: 'W' });
@@ -34,15 +34,33 @@ export function onExit(exit, x, y) {
   return x >= size - depth;
 }
 
+/**
+ * A roomy spot near the middle of a zone, away from every pack: where a trip starts. ground: the zone's terrain.
+ * away: other people's start spots in the same zone (a shared trip), kept at least `spread` px off.
+ */
+export function worldStartSpot(zone, ground, { away = [], spread = 360 } = {}) {
+  const packs = zone.spawns?.packs ?? [];
+  let best = null, score = -Infinity;
+  for (let ty = 30; ty < 150; ty += 6) for (let tx = 30; tx < 150; tx += 6) {
+    const x = tx * WORLD_TILE + 8, y = ty * WORLD_TILE + 8;
+    if (!ground.fits(x, y, 24)) continue;
+    if (away.some(spot => Math.hypot(spot.x - x, spot.y - y) < spread)) continue;
+    const fromPacks = Math.min(400, ...packs.map(pack => Math.hypot(pack.x - x, pack.y - y)));
+    const value = fromPacks - Math.hypot(x - WORLD_ZONE_SIZE / 2, y - WORLD_ZONE_SIZE / 2) * 0.3;
+    if (value > score) { score = value; best = { x, y }; }
+  }
+  return best ?? ground.nearestOpen(WORLD_ZONE_SIZE / 2, WORLD_ZONE_SIZE / 2, 6, 60) ?? { x: WORLD_ZONE_SIZE / 2, y: WORLD_ZONE_SIZE / 2 };
+}
+
 const warpWorld = ([tx, ty]) => ({ x: tx * WORLD_TILE + WORLD_TILE / 2, y: ty * WORLD_TILE + WORLD_TILE / 2 });
 
 /**
- * world: buildTripWorld(). Starts in the start zone, at a roomy spot its caller supplies
- * (`startAt(zone)`), or the zone's centre.
+ * world: buildTripWorld(). Starts in the start zone (a shared trip: `startMap`, each person their own), at a roomy
+ * spot its caller supplies (`startAt(zone)`), or the zone's centre.
  */
-export function createWorldRun(world, { startAt = null } = {}) {
+export function createWorldRun(world, { startAt = null, startMap = world.layout.startMap } = {}) {
   const byMap = new Map(world.zones.map(zone => [zone.mapId, zone]));
-  const start = byMap.get(world.layout.startMap);
+  const start = byMap.get(startMap);
   if (!start) throw new Error('WORLD_RUN_START_ZONE_MISSING');
   const visited = new Set([start.mapId]);
   let zone = start, entry = startAt?.(start) ?? { x: SIZE * WORLD_TILE / 2, y: SIZE * WORLD_TILE / 2 };
