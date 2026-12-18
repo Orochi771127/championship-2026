@@ -13940,7 +13940,8 @@
     "src/data/championship/analytics-service.v1.json",
     "src/championship/worldMap/worldEntrants.js",
     "src/championship/text/worldEntrantNames.js",
-    "src/championship/worldMap/worldLobby.js"
+    "src/championship/worldMap/worldLobby.js",
+    "favicon.ico"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -57680,7 +57681,7 @@
       },
       {
         "path": "championship.html",
-        "sha256": "a7545efbbc65d9536e543d1d30fa702ab2efd113d9a15a334e090620a4f8714b"
+        "sha256": "2490196493494d167ea95d8ad68069cceadb6e89b6b2b66cd56761f5d9807e97"
       },
       {
         "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -57884,7 +57885,7 @@
       },
       {
         "path": "src/championship/app/friendsDrawer.js",
-        "sha256": "8465aec2a48cf53c751089b4e75e000016256c7ed69b633ef23000bc9862703b"
+        "sha256": "8b6208281572e8fb0ade3370f0c7b13fd1ed8a5d2922ea85288853746b274937"
       },
       {
         "path": "src/championship/app/friendsPlaytestPolicy.js",
@@ -58016,7 +58017,7 @@
       },
       {
         "path": "src/championship/app/onlineBattleLobby.js",
-        "sha256": "56829c708d64ade63fa83d8c340ae7bf596b6e4bdcfcc351681890753196d6ca"
+        "sha256": "d90d6c5ccd6fda3f8ded84c919e5666929bcccf6e764aead32025e49b7db7c94"
       },
       {
         "path": "src/championship/app/onlineBindRewardPolicy.js",
@@ -58160,7 +58161,7 @@
       },
       {
         "path": "src/championship/app/styles.css",
-        "sha256": "75ec1e19d534848e0524ec78c656ac9a50ba38bcffb068fb0bcf1f7a0288c840"
+        "sha256": "c1d355e8d05dd4d48288be89c463e40b08ee3cf592062c92aacc7dcd0bbcd545"
       },
       {
         "path": "src/championship/app/tamerInfoScreen.js",
@@ -58188,7 +58189,7 @@
       },
       {
         "path": "src/championship/app/ui/arcade.css",
-        "sha256": "44f9de620e4ab9655867b26f38124a1e7329ad9801e1f282e13709ccff15bbed"
+        "sha256": "ae92c5a67ba2677960de46b51beb9ccc879844078ac1454028e29aced9d0805e"
       },
       {
         "path": "src/championship/app/ui/arcadeFx.js",
@@ -58256,7 +58257,7 @@
       },
       {
         "path": "src/championship/app/ui/layoutSets.css",
-        "sha256": "fdfc2e82730deb0d9da1a8d598b28496243b758871b80e1f79e8f7a3fd5cb9f2"
+        "sha256": "72397628054d1cfe51cd0ff1be8acb543416d0d2eb5fe9b7c92ce68f08404444"
       },
       {
         "path": "src/championship/app/ui/loadingWalker.js",
@@ -58284,7 +58285,7 @@
       },
       {
         "path": "src/championship/app/ui/online.css",
-        "sha256": "d7397326f4f48f098be55b4bad51157a2e97266ff1d55d094f14ea300d41eb20"
+        "sha256": "ba4c035979caa6668e5ed51df0270a219ed884f77526727b8cc932780e83b1d5"
       },
       {
         "path": "src/championship/app/ui/overLimitPress.js",
@@ -58296,7 +58297,7 @@
       },
       {
         "path": "src/championship/app/ui/screenLayout.css",
-        "sha256": "d977c505e65de4bed629841123a0067495c0057f62edb209fd0fcf15db7bd51b"
+        "sha256": "2a816de89ffa74938d97637f2b1fd1325d4b84674d72a9c115e1b56ec00c4b81"
       },
       {
         "path": "src/championship/app/ui/settings.css",
@@ -60572,7 +60573,7 @@
       },
       {
         "path": "src/championship/text/onlineText.js",
-        "sha256": "098d7141fca8cef91cebb4beaabf63550caaed65f87e35d59aa4cdf8a5e89dec"
+        "sha256": "0e2abb2183cdbd24dc0d1a3d0761e528da77dad58048d00d9e164a01b87af741"
       },
       {
         "path": "src/championship/text/openEvolutionText.js",
@@ -61044,7 +61045,7 @@
       },
       {
         "path": "src/championship/worldMap/worldZoneScene.js",
-        "sha256": "0d3901f57d376e978be38840e5ac8686458f3c77a918a77c6158b9d34c1e3912"
+        "sha256": "0eea3c6a55bfc8e063cd176ff917d5b19c11231b531ca8b6dd5716f05995cfbc"
       },
       {
         "path": "src/championship/worldMap/worldBulletLayer.mjs",
@@ -66477,6 +66478,10 @@
       {
         "path": "src/championship/worldMap/worldLobby.js",
         "sha256": "18407c02836bcfe9d43d76c704ed660e7a183c28a6065e67b3fff86f60e9fd8c"
+      },
+      {
+        "path": "favicon.ico",
+        "sha256": "152cd2f1c580a02f987facf8b5728ef8945f61adee7b0f6cdfa76fcd0fd9fcca"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",

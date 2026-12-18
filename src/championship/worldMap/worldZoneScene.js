@@ -23,6 +23,9 @@ import { createWindupPoses, poseQuad, markDashes } from './worldWindupPose.js';
 const PHONE_VIEW_WIDTH = 512;              // world px across on a phone: the hunt's own distance
 const DESKTOP_VIEW_WIDTH = 48 * WORLD_TILE; // desktop sees 48 tiles across, not the hunt's ~89
 const SOUTH_EDGE_UNDER_HAND = 0.14;      // upright phone: share of the view that may show past the south edge (the card hand covers it)
+// Screen px the view may show past the north edge, under the top HUD (danger meter, level, minimap). Upright keeps
+// room for a notch above that HUD (about the south edge's share); screen px, so it holds at every zoom.
+const NORTH_EDGE_UNDER_HUD_PX = Object.freeze({ UPRIGHT: 112, WIDE: 64 });
 const ROLE_HEIGHT = Object.freeze({ PARTNER: 46, RIVAL_PARTNER: 46, MINION: 34, ELITE: 46, BOSS: 96, TAMER: 40, RIVAL_TAMER: 40 });
 const OWN = new Set(['TAMER', 'PARTNER']);
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -229,7 +232,10 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
     // ...and at the zone's south edge the view may run a little past the map, under that hand: clamped to the
     // map alone, a tamer who had just come in from the south stood behind the cards (2026-12-18 play test).
     const under = upright ? spanY * SOUTH_EDGE_UNDER_HAND : 0;
-    camera.cy = clamp(tamer.y - liftAt(tamer.x, tamer.y) + camera.aheadY + biasY, spanY / 2, WORLD_ZONE_SIZE - spanY / 2 + under);
+    // The same at the north edge, under the top HUD: clamped to the map alone, a tamer who had just come in from
+    // the north stood behind the danger meter (2026-12-18 official-site test F11).
+    const over = (upright ? NORTH_EDGE_UNDER_HUD_PX.UPRIGHT : NORTH_EDGE_UNDER_HUD_PX.WIDE) / camera.scale;
+    camera.cy = clamp(tamer.y - liftAt(tamer.x, tamer.y) + camera.aheadY + biasY, spanY / 2 - over, WORLD_ZONE_SIZE - spanY / 2 + under);
     camera.left = camera.cx - spanX / 2; camera.top = camera.cy - spanY / 2;
     // Shake (drawing only): a decaying offset on the world layer; the map, the battle and the HUD stay still.
     shakeLeft = Math.max(0, shakeLeft - dt);

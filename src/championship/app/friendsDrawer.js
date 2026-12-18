@@ -11,8 +11,14 @@ import { onlineText, onlineReasonText } from "../text/onlineText.js";
 import { formatDateTime } from "../text/locale.js";
 
 export const FRIENDS_DRAWER_OPEN_EVENT = "cm-open-friends-drawer";
+/** While the drawer is open and a request of ours waits, the list is read again this often (ms). */
+export const FRIENDS_DRAWER_POLL_MS = 5000;
 
-export function createFriendsDrawer({ service, doc = globalThis.document, onSpar = null, onSetDefense = null, clipboard = globalThis.navigator?.clipboard ?? null } = {}) {
+// 2026-12-18 official-site test (N03): when two players add each other, the server makes them friends on the
+// second request. The second player now reads "已和 … 成為好友！" instead of "request sent", and the first
+// player's open drawer reads the list again while its request waits, so it turns into a friend without reopening.
+export function createFriendsDrawer({ service, doc = globalThis.document, onSpar = null, onSetDefense = null, clipboard = globalThis.navigator?.clipboard ?? null,
+  setTimer = (fn, ms) => globalThis.setTimeout(fn, ms), clearTimer = id => globalThis.clearTimeout(id) } = {}) {
   if (!service) throw new TypeError("ONLINE_SERVICE_REQUIRED");
   const el = (tag, className, text) => { const node = doc.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
   const button = (key, extra = "", text = onlineText(key)) => { const b = el("button", `cm-online__button ${extra}`.trim(), text); b.type = "button"; b.dataset.onlineAction = key; return b; };
@@ -72,18 +78,39 @@ export function createFriendsDrawer({ service, doc = globalThis.document, onSpar
     return item;
   }
   async function act(task) { if (busy) return; setBusy(true); try { await task(); await refresh(); } catch (error) { say(onlineReasonText(error?.reason ?? error?.message), "error"); } finally { setBusy(false); } }
-  async function refresh() {
+  // friendshipId -> status as last shown, and the list's shape, so a poll redraws only when something changed.
+  let shown = new Map(), shape = "", pollTimer = null;
+  const stopPoll = () => { if (pollTimer !== null) clearTimer(pollTimer); pollTimer = null; };
+  async function refresh({ quiet = false } = {}) {
     const identity = await service.getIdentitySummary();
     codeValue.textContent = formatTamerCode(identity.tamerCode) ?? onlineText("unknown"); dialog.dataset.tamerCode = identity.tamerCode ?? "";
     modeTag.hidden = !identity.simulated; modeTag.textContent = onlineText("simulatedTag");
     const list = await service.listFriends();
-    const pending = list.filter(f => f.status === "pending"), accepted = list.filter(f => f.status === "accepted");
-    requests.replaceChildren(...pending.map(friendCard)); requestsHead.hidden = requests.hidden = pending.length === 0;
-    friends.replaceChildren(...(accepted.length ? accepted.map(friendCard) : [el("li", "cm-online__empty", onlineText("noFriends"))]));
+    const joined = list.find(f => f.status === "accepted" && shown.get(f.friendshipId) === "pending");
+    shown = new Map(list.map(f => [f.friendshipId, f.status]));
+    const nextShape = JSON.stringify(list.map(f => [f.friendshipId, f.status, f.direction, f.tamerName, f.tamerCode, f.rankTitle, f.hasDefenseTeam]));
+    if (!quiet || nextShape !== shape) {
+      const pending = list.filter(f => f.status === "pending"), accepted = list.filter(f => f.status === "accepted");
+      requests.replaceChildren(...pending.map(friendCard)); requestsHead.hidden = requests.hidden = pending.length === 0;
+      friends.replaceChildren(...(accepted.length ? accepted.map(friendCard) : [el("li", "cm-online__empty", onlineText("noFriends"))]));
+    }
+    shape = nextShape;
+    if (quiet && joined) say(onlineText("friendAdded", { code: formatTamerCode(joined.tamerCode) ?? joined.tamerName ?? "" }), "ok");
+    stopPoll();
+    if (opened && list.some(f => f.status === "pending" && f.direction === "outgoing")) pollTimer = setTimer(poll, FRIENDS_DRAWER_POLL_MS);
+  }
+  // A quiet read: no busy keys, no redraw unless the list changed, errors kept off the status line.
+  function poll() {
+    pollTimer = null;
+    if (!opened) return;
+    if (busy) { pollTimer = setTimer(poll, FRIENDS_DRAWER_POLL_MS); return; }
+    void refresh({ quiet: true }).catch(() => { if (opened && pollTimer === null) pollTimer = setTimer(poll, FRIENDS_DRAWER_POLL_MS); });
   }
   add.addEventListener("submit", event => { event.preventDefault(); if (!input.value.trim()) return; const code = normalizeTamerCode(input.value); if (!code) { say(onlineReasonText("INVALID"), "error"); return; } act(async () => {
     const out = await service.addFriend(code);
-    say(out?.ok ? onlineText("requestSent", { code: formatTamerCode(code) }) : onlineText("requestFailed", { reason: onlineReasonText(out?.reason) }), out?.ok ? "ok" : "error");
+    // The other player had already asked: the server made us friends on this request.
+    const sent = out?.status === "accepted" ? "friendAdded" : "requestSent";
+    say(out?.ok ? onlineText(sent, { code: formatTamerCode(code) }) : onlineText("requestFailed", { reason: onlineReasonText(out?.reason) }), out?.ok ? "ok" : "error");
     if (out?.ok) input.value = "";
   }); });
   copy.addEventListener("click", async () => { try { await clipboard?.writeText?.(codeValue.textContent); say(onlineText("copied")); } catch { /* clipboard blocked */ } });
@@ -99,7 +126,7 @@ export function createFriendsDrawer({ service, doc = globalThis.document, onSpar
     void act(async () => {});
   }
   function closeDrawer() {
-    if (!opened) return; opened = false;
+    if (!opened) return; opened = false; stopPoll();
     try { if (dialog.open) dialog.close(); } catch { /* closed */ }
   }
   doc.addEventListener(FRIENDS_DRAWER_OPEN_EVENT, openDrawer);
