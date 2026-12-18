@@ -156644,7 +156644,7 @@
     },
     {
       "path": "src/championship/app/battleRuntime.js",
-      "sha256": "0e652f9ee601164b9ce127591ce3526688bae03a763fa789f6094c89d415458f"
+      "sha256": "0fb1003fbaa8bd6a4b39f7105f32633047b8727908134357d741f2606db619d7"
     },
     {
       "path": "src/championship/app/battleSkillHand.js",
@@ -156844,7 +156844,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "3fcffb2943fea5766d94aba1dd1df594e484588d05168ed8a77eb1795c5d246b"
+      "sha256": "6b7fafdc844d8a582ebeedd46b013f950ab3ac94b61565600deff10c8165403f"
     },
     {
       "path": "src/championship/app/medalCollection.css",
