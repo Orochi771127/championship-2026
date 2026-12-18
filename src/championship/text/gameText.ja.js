@@ -1,7 +1,7 @@
 import { AWAKENED_FORM_NAMES, AWAKENED_SECOND_TIER_NAMES } from "./growthStageTerms.js";
 // Japanese for the tables in zhHant.js. PRODUCT_AUTHORED, 2026-10-09.
 
-export const GENERATIONS_JA = Object.freeze(["タマゴ", "幼年期Ⅰ", "幼年期Ⅱ", "成長期", "成熟期", AWAKENED_FORM_NAMES.ja, AWAKENED_SECOND_TIER_NAMES.ja]);
+export const GENERATIONS_JA = Object.freeze(["タマゴ", "初生体", "幼生体", "成長体", "成熟体", AWAKENED_FORM_NAMES.ja, AWAKENED_SECOND_TIER_NAMES.ja]);
 export const PERSONALITIES_JA = Object.freeze(["素直", "わがまま", "せっかち", "のんき", "熱血", "冷静", "大胆", "臆病", "？？？"]);
 export const ROSTER_FAMILIES_JA = Object.freeze(["なし", "獣族", "機巧族", "森羅族", "羽翼族", "竜族", "海淵族", "星霊族", "幽冥族"]);
 export const TAMER_RANK_NAMES_JA = Object.freeze(["グリーン", "ブルー", "レッド", "ホワイト", "ブロンズ", "シルバー", "ゴールド", "プラチナ", "チャンピオン", "マスター"]);

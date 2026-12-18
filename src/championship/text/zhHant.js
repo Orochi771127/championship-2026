@@ -59,7 +59,7 @@ export const TEXT_SOURCE_LANGUAGE = "ja";
 
 // Display translations keyed by the original text-bank selectors confirmed at
 // ARM9 02088480 and OVL4 0210BB9C (2026-09-13). Unknown indices stay absent.
-const GENERATIONS = Object.freeze(['培育蛋','幼年期Ⅰ','幼年期Ⅱ','成長期','成熟期',AWAKENED_FORM_NAMES['zh-Hant'],AWAKENED_SECOND_TIER_NAMES['zh-Hant']]);
+const GENERATIONS = Object.freeze(['培育蛋','初生體','幼生體','成長體','成熟體',AWAKENED_FORM_NAMES['zh-Hant'],AWAKENED_SECOND_TIER_NAMES['zh-Hant']]);
 const PERSONALITIES = Object.freeze(['坦率','任性','急躁','悠閒','熱血','冷靜','大膽','膽小','？？？']);
 const ROSTER_FAMILIES = Object.freeze(['無','獸族','機巧族','森羅族','羽翼族','龍族','海淵族','星靈族','幽冥族']);
 const TAMER_RANK_NAMES = Object.freeze(['綠階','藍階','紅階','白階','青銅','白銀','黃金','白金','冠軍','大師']);

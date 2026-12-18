@@ -7,7 +7,7 @@ import {withHans} from './zhHans.js';
 export const TAXONOMY_COPY = withHans(deepFreeze({
   'zh-Hant': {
     'faction.LUMEN': '心輝', 'faction.IRON': '黑鐵', 'faction.RIFT': '裂隙', 'faction.NONE': '未定',
-    'race.DRAGON': '龍族', 'race.BEAST': '獸族', 'race.AVIAN': '羽翼族', 'race.SYLVAN': '森羅族', 'race.AQUATIC': '海淵族', 'race.MECHANOID': '機巧族', 'race.ASTRAL': '星靈族', 'race.NETHER': '幽冥族', 'race.NONE': '幼生',
+    'race.DRAGON': '龍族', 'race.BEAST': '獸族', 'race.AVIAN': '羽翼族', 'race.SYLVAN': '森羅族', 'race.AQUATIC': '海淵族', 'race.MECHANOID': '機巧族', 'race.ASTRAL': '星靈族', 'race.NETHER': '幽冥族', 'race.NONE': '未定',
     'element.METAL': '金', 'element.WOOD': '木', 'element.EARTH': '土', 'element.WATER': '水', 'element.FIRE': '火', 'element.SUN': '日', 'element.ICE': '冰', 'element.WIND': '風', 'element.THUNDER': '雷', 'element.MOON': '月',
     'ring.EARTHLY': '地上五行環', 'ring.CELESTIAL': '天上天象環',
     'axis.HEAT': '熱', 'axis.COLD': '冷', 'axis.LIGHT': '光', 'axis.DARK': '暗', 'axis.THUNDER': '雷',
@@ -23,7 +23,7 @@ export const TAXONOMY_COPY = withHans(deepFreeze({
   },
   en: {
     'faction.LUMEN': 'Lumen', 'faction.IRON': 'Black Iron', 'faction.RIFT': 'Rift', 'faction.NONE': 'Unaligned',
-    'race.DRAGON': 'Dragon', 'race.BEAST': 'Beast', 'race.AVIAN': 'Avian', 'race.SYLVAN': 'Sylvan', 'race.AQUATIC': 'Aquatic', 'race.MECHANOID': 'Mechanoid', 'race.ASTRAL': 'Astral', 'race.NETHER': 'Nether', 'race.NONE': 'Fledgling',
+    'race.DRAGON': 'Dragon', 'race.BEAST': 'Beast', 'race.AVIAN': 'Avian', 'race.SYLVAN': 'Sylvan', 'race.AQUATIC': 'Aquatic', 'race.MECHANOID': 'Mechanoid', 'race.ASTRAL': 'Astral', 'race.NETHER': 'Nether', 'race.NONE': 'Undecided',
     'element.METAL': 'Metal', 'element.WOOD': 'Wood', 'element.EARTH': 'Earth', 'element.WATER': 'Water', 'element.FIRE': 'Fire', 'element.SUN': 'Sun', 'element.ICE': 'Ice', 'element.WIND': 'Wind', 'element.THUNDER': 'Thunder', 'element.MOON': 'Moon',
     'ring.EARTHLY': 'Earthly Ring', 'ring.CELESTIAL': 'Celestial Ring',
     'axis.HEAT': 'Heat', 'axis.COLD': 'Cold', 'axis.LIGHT': 'Light', 'axis.DARK': 'Dark', 'axis.THUNDER': 'Thunder',
@@ -39,7 +39,7 @@ export const TAXONOMY_COPY = withHans(deepFreeze({
   },
   ja: {
     'faction.LUMEN': '心輝', 'faction.IRON': '黒鉄', 'faction.RIFT': '裂隙', 'faction.NONE': '未定',
-    'race.DRAGON': '竜族', 'race.BEAST': '獣族', 'race.AVIAN': '羽翼族', 'race.SYLVAN': '森羅族', 'race.AQUATIC': '海淵族', 'race.MECHANOID': '機巧族', 'race.ASTRAL': '星霊族', 'race.NETHER': '幽冥族', 'race.NONE': '幼体',
+    'race.DRAGON': '竜族', 'race.BEAST': '獣族', 'race.AVIAN': '羽翼族', 'race.SYLVAN': '森羅族', 'race.AQUATIC': '海淵族', 'race.MECHANOID': '機巧族', 'race.ASTRAL': '星霊族', 'race.NETHER': '幽冥族', 'race.NONE': '未定',
     'element.METAL': '金', 'element.WOOD': '木', 'element.EARTH': '土', 'element.WATER': '水', 'element.FIRE': '火', 'element.SUN': '日', 'element.ICE': '氷', 'element.WIND': '風', 'element.THUNDER': '雷', 'element.MOON': '月',
     'ring.EARTHLY': '地上五行環', 'ring.CELESTIAL': '天上天象環',
     'axis.HEAT': '熱', 'axis.COLD': '冷', 'axis.LIGHT': '光', 'axis.DARK': '闇', 'axis.THUNDER': '雷',
@@ -55,7 +55,7 @@ export const TAXONOMY_COPY = withHans(deepFreeze({
   },
   th: {
     'faction.LUMEN': 'ลูเมน', 'faction.IRON': 'เหล็กดำ', 'faction.RIFT': 'รอยแยก', 'faction.NONE': 'ยังไม่กำหนด',
-    'race.DRAGON': 'เผ่ามังกร', 'race.BEAST': 'เผ่าสัตว์ป่า', 'race.AVIAN': 'เผ่าปีก', 'race.SYLVAN': 'เผ่าพงไพร', 'race.AQUATIC': 'เผ่าห้วงน้ำ', 'race.MECHANOID': 'เผ่าจักรกล', 'race.ASTRAL': 'เผ่าดวงดาว', 'race.NETHER': 'เผ่ายมโลก', 'race.NONE': 'วัยเยาว์',
+    'race.DRAGON': 'เผ่ามังกร', 'race.BEAST': 'เผ่าสัตว์ป่า', 'race.AVIAN': 'เผ่าปีก', 'race.SYLVAN': 'เผ่าพงไพร', 'race.AQUATIC': 'เผ่าห้วงน้ำ', 'race.MECHANOID': 'เผ่าจักรกล', 'race.ASTRAL': 'เผ่าดวงดาว', 'race.NETHER': 'เผ่ายมโลก', 'race.NONE': 'ยังไม่กำหนด',
     'element.METAL': 'โลหะ', 'element.WOOD': 'ไม้', 'element.EARTH': 'ดิน', 'element.WATER': 'น้ำ', 'element.FIRE': 'ไฟ', 'element.SUN': 'ตะวัน', 'element.ICE': 'น้ำแข็ง', 'element.WIND': 'ลม', 'element.THUNDER': 'สายฟ้า', 'element.MOON': 'จันทรา',
     'ring.EARTHLY': 'วงธาตุพิภพ', 'ring.CELESTIAL': 'วงธาตุนภา',
     'axis.HEAT': 'ร้อน', 'axis.COLD': 'เย็น', 'axis.LIGHT': 'แสง', 'axis.DARK': 'มืด', 'axis.THUNDER': 'สายฟ้า',
@@ -71,7 +71,7 @@ export const TAXONOMY_COPY = withHans(deepFreeze({
   },
   vi: {
     'faction.LUMEN': 'Tâm Huy', 'faction.IRON': 'Hắc Thiết', 'faction.RIFT': 'Khe Nứt', 'faction.NONE': 'Chưa xác định',
-    'race.DRAGON': 'Tộc Rồng', 'race.BEAST': 'Tộc Thú', 'race.AVIAN': 'Tộc Cánh', 'race.SYLVAN': 'Tộc Rừng', 'race.AQUATIC': 'Tộc Biển Sâu', 'race.MECHANOID': 'Tộc Máy', 'race.ASTRAL': 'Tộc Sao', 'race.NETHER': 'Tộc U Minh', 'race.NONE': 'Ấu sinh',
+    'race.DRAGON': 'Tộc Rồng', 'race.BEAST': 'Tộc Thú', 'race.AVIAN': 'Tộc Cánh', 'race.SYLVAN': 'Tộc Rừng', 'race.AQUATIC': 'Tộc Biển Sâu', 'race.MECHANOID': 'Tộc Máy', 'race.ASTRAL': 'Tộc Sao', 'race.NETHER': 'Tộc U Minh', 'race.NONE': 'Chưa xác định',
     'element.METAL': 'Kim', 'element.WOOD': 'Mộc', 'element.EARTH': 'Thổ', 'element.WATER': 'Thủy', 'element.FIRE': 'Hỏa', 'element.SUN': 'Nhật', 'element.ICE': 'Băng', 'element.WIND': 'Phong', 'element.THUNDER': 'Lôi', 'element.MOON': 'Nguyệt',
     'ring.EARTHLY': 'Vòng Ngũ Hành', 'ring.CELESTIAL': 'Vòng Thiên Tượng',
     'axis.HEAT': 'Nóng', 'axis.COLD': 'Lạnh', 'axis.LIGHT': 'Sáng', 'axis.DARK': 'Tối', 'axis.THUNDER': 'Sấm',

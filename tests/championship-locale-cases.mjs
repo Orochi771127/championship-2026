@@ -358,10 +358,10 @@ test('title-event references use renamed proper names in every locale without re
     for (const {old} of AGE_NAME_RENAMES) assert.equal(descriptions.includes(showHant(old)), false);
   }
   setLocale('zh-Hant');
-  assert.equal(generationName(1), '幼年期Ⅰ');
-  assert.equal(generationName(2), '幼年期Ⅱ');
-  assert.equal(uiText('幼年期 I'), '幼年期 I');
-  assert.equal(uiText('幼年期 II'), '幼年期 II');
+  assert.equal(generationName(1), '初生體');
+  assert.equal(generationName(2), '幼生體');
+  assert.equal(uiText('初生體'), '初生體');
+  assert.equal(uiText('幼生體'), '幼生體');
 });
 
 // 2026-12-17: a bulk Japanese edit twice replaced the Traditional Chinese word that was spelled the same.

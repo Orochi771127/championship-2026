@@ -175,7 +175,7 @@ export function overdriveBlock(overdrive, onToggle, enabled = true) {
   return block;
 }
 
-// The awakening path on a 成熟期's card: each form with one progress bar, a plain state and at most two hints;
+// The awakening path on a 成熟體's card: each form with one progress bar, a plain state and at most two hints;
 // energy items, the core-transcendence star, the battle form and the ranch look are one tap each.
 function appendAwakening(detail, entry, onAwakening) {
   const view = entry.awakening;
@@ -249,7 +249,7 @@ function appendAwakening(detail, entry, onAwakening) {
   }
   // Overdrive training (AWAKENING_OVERDRIVE_20261109): one switch, the core heat and where it cools.
   if (view.overdrive?.available && view.forms.some((form) => !form.learned)) cell.append(overdriveBlock(view.overdrive, (on) => act("overdrive", on), Boolean(onAwakening)));
-  // The ranch look: the usual 成熟期 or any learned form, switched at any time.
+  // The ranch look: the usual 成熟體 or any learned form, switched at any time.
   const learned = view.forms.filter((form) => form.learned).flatMap((form) => [form.form, ...(form.alternatesUnlocked ?? [])]);
   if (learned.length) {
     const looks = element("div", "cm-awakening__looks");
@@ -626,7 +626,7 @@ export function appendCreatureDetail(detail, entry, { onBurstForm = null, onAwak
     group.append(term, cell);
     detail.append(group);
   }
-  // OWNER_APPROVED_ADAPTATION 2026-11-02: a 成熟期 partner's awakening path (or, without it, its burst forms).
+  // OWNER_APPROVED_ADAPTATION 2026-11-02: a 成熟體 partner's awakening path (or, without it, its burst forms).
   if (entry.awakening?.forms?.length) appendAwakening(detail, entry, onAwakening);
   else if (Array.isArray(entry.burst) && entry.burst.length) {
     const group = element("div", "cm-partner-stat cm-partner-burst");
@@ -834,7 +834,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     controls.append(button);
   }
   controls.prepend(nameEdit);
-  // OWNER_APPROVED_ADAPTATION 2026-11-02: 成熟期 no longer ages out, so rebirth is the player's choice.
+  // OWNER_APPROVED_ADAPTATION 2026-11-02: 成熟體 no longer ages out, so rebirth is the player's choice.
   const rebirth = element("button", "cm-partner-control", "轉生");
   rebirth.type = "button";
   rebirth.dataset.control = "rebirth_button";
@@ -913,7 +913,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   const REBIRTH_REFUSALS = Object.freeze({
     PARTNER_NOT_IN_RANCH: "這隻拍檔不在牧場裡，請先讓牠住進籠舍再轉生。",
     EVOLUTION_RUNNING: "牧場裡正在進化，請稍後再試。",
-    NOT_FINAL_STAGE: "只有成熟期的拍檔可以轉生。"
+    NOT_FINAL_STAGE: "只有成熟體的拍檔可以轉生。"
   });
   // The fusion panel: tick up to five same-line partners, read what the base gains, confirm once.
   const fusionPanel = element("div", "cm-partner-rename cm-partner-fusion");
@@ -1031,7 +1031,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     const mature = entry?.identity?.generationIndex === 4;
     rebirth.disabled = !(onRebirth && mature);
     rebirth.dataset.state = onRebirth ? "READY" : "NOT_IMPLEMENTED";
-    rebirth.title = onRebirth && !mature ? uiText("只有成熟期的拍檔可以轉生。") : "";
+    rebirth.title = onRebirth && !mature ? uiText("只有成熟體的拍檔可以轉生。") : "";
     const fodders = entry && fusion ? fusion.candidates?.(entry.instanceId)?.fodders ?? [] : [];
     const usableCount = fodders.filter((fodder) => !fodder.refusal).length;
     const sync = entry && fusion?.sync ? fusion.sync(entry.instanceId) : null;

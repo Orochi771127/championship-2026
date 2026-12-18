@@ -1,7 +1,7 @@
 import { AWAKENED_FORM_NAMES, AWAKENED_SECOND_TIER_NAMES } from "./growthStageTerms.js";
 // Thai for the tables in zhHant.js. PRODUCT_AUTHORED, 2026-10-09.
 
-export const GENERATIONS_TH = Object.freeze(["ไข่", "ทารก I", "ทารก II", "วัยเติบโต", "วัยโตเต็มที่", AWAKENED_FORM_NAMES.th, AWAKENED_SECOND_TIER_NAMES.th]);
+export const GENERATIONS_TH = Object.freeze(["ไข่", "ร่างแรกเกิด", "ร่างเยาว์วัย", "ร่างเติบโต", "ร่างโตเต็มที่", AWAKENED_FORM_NAMES.th, AWAKENED_SECOND_TIER_NAMES.th]);
 export const PERSONALITIES_TH = Object.freeze(["ซื่อตรง", "เอาแต่ใจ", "ใจร้อน", "สบาย ๆ", "กระตือรือร้น", "สุขุม", "กล้าหาญ", "ขี้กลัว", "???"]);
 export const ROSTER_FAMILIES_TH = Object.freeze(["ไม่มี", "เผ่าสัตว์ป่า", "เผ่าจักรกล", "เผ่าพงไพร", "เผ่าปีก", "เผ่ามังกร", "เผ่าห้วงน้ำ", "เผ่าดวงดาว", "เผ่ายมโลก"]);
 export const TAMER_RANK_NAMES_TH = Object.freeze(["ขั้นเขียว", "ขั้นน้ำเงิน", "ขั้นแดง", "ขั้นขาว", "บรอนซ์", "ซิลเวอร์", "โกลด์", "แพลตทินัม", "แชมเปียน", "มาสเตอร์"]);

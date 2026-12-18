@@ -10,7 +10,7 @@ import { AWAKENED_FORM_NAMES, AWAKENED_SECOND_TIER_NAMES } from "./growthStageTe
 // franchise has more than one English convention, and choosing one is an
 // Owner decision recorded in the glossary.
 
-export const GENERATIONS_EN = Object.freeze(["Egg", "Baby I", "Baby II", "Junior", "Prime", AWAKENED_FORM_NAMES.en, AWAKENED_SECOND_TIER_NAMES.en]);
+export const GENERATIONS_EN = Object.freeze(["Egg", "Hatchling", "Youngling", "Junior", "Prime", AWAKENED_FORM_NAMES.en, AWAKENED_SECOND_TIER_NAMES.en]);
 export const PERSONALITIES_EN = Object.freeze(["Honest", "Willful", "Impatient", "Easygoing", "Passionate", "Calm", "Bold", "Timid", "???"]);
 export const ROSTER_FAMILIES_EN = Object.freeze(["None", "Beast", "Mechanoid", "Sylvan", "Avian", "Dragon", "Aquatic", "Astral", "Nether"]);
 export const TAMER_RANK_NAMES_EN = Object.freeze(["Green", "Blue", "Red", "White", "Bronze", "Silver", "Gold", "Platinum", "Champion", "Master"]);

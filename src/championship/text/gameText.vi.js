@@ -1,7 +1,7 @@
 import { AWAKENED_FORM_NAMES, AWAKENED_SECOND_TIER_NAMES } from "./growthStageTerms.js";
 // Vietnamese for the tables in zhHant.js. PRODUCT_AUTHORED, 2026-10-09.
 
-export const GENERATIONS_VI = Object.freeze(["Trứng", "Sơ sinh I", "Sơ sinh II", "Thiếu niên", "Trưởng thành", AWAKENED_FORM_NAMES.vi, AWAKENED_SECOND_TIER_NAMES.vi]);
+export const GENERATIONS_VI = Object.freeze(["Trứng", "Sơ sinh", "Ấu thể", "Thiếu niên", "Trưởng thành", AWAKENED_FORM_NAMES.vi, AWAKENED_SECOND_TIER_NAMES.vi]);
 export const PERSONALITIES_VI = Object.freeze(["Thẳng thắn", "Bướng bỉnh", "Nóng vội", "Thảnh thơi", "Nhiệt huyết", "Điềm tĩnh", "Táo bạo", "Nhút nhát", "???"]);
 export const ROSTER_FAMILIES_VI = Object.freeze(["Không", "Tộc Thú", "Tộc Máy", "Tộc Rừng", "Tộc Cánh", "Tộc Rồng", "Tộc Biển Sâu", "Tộc Sao", "Tộc U Minh"]);
 export const TAMER_RANK_NAMES_VI = Object.freeze(["Xanh lá", "Xanh dương", "Đỏ", "Trắng", "Đồng", "Bạc", "Vàng", "Bạch kim", "Quán quân", "Bậc thầy"]);

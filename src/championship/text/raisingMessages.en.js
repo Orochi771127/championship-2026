@@ -11,7 +11,7 @@ export const SEQUENTIAL_EN = Object.freeze([
   "Low on HP after a tough fight? Rest your partner in the Infirmary, and HP and TP slowly come back.",
   "Always keep spare Bits in your pocket for meat — nobody trains well on an empty stomach!",
   "Free Battles are a great way to earn extra Bits. Just don't pick a rival team way out of your league!",
-  "Even Baby-stage partners can train specific stats — what you focus on now shapes their future evolution!",
+  "Even Youngling partners can train specific stats — what you focus on now shapes their future evolution!",
   "Battle count is one of the requirements for evolution. Get your partner into the ring more often and you might discover a surprising new form!",
   "See a grumpy cloud over your partner's head? It's probably stressed out. Give it a pat or move it to a roomier facility!",
   "Evolution changes more than your partner's looks. It can completely change its role in battle and how its stats grow!",
