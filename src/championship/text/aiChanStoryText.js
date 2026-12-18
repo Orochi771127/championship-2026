@@ -1,11 +1,13 @@
 // New Game opening story and Ai-chan guide copy.
 //
 // PROVENANCE
-// - Owner-approved concise 2026-12-06 rewrite (Batch 1, Option A): preserves the
-//   8-section video beat sync and approved story core (heart core, Lumen / Black
-//   Iron / Rift factions, phone invitation, Ai-chan's name & dual-form choice,
-//   and the four-yearly tournament) while trimming verbose literary prose into
-//   crisp subtitle-length beats across all five locales.
+// - Owner 2026-12-18 「可以重寫開場」 after a fresh playthrough (「故事寫得好爛…一點都不吸引人」):
+//   the eight sections keep their video beats, but the pages now follow one distress call instead
+//   of a lore lecture. "Is anyone out there?" drifts down, a light grows ears and waits, the phone
+//   knocks, the player answers, Ai-chan (the receptionist) opens the door and slips 「歡迎回來」
+//   (paid off in part three), the partner taps the player's palm twice, and the tournament is the
+//   way to keep its name from the Noise. The three factions are left to part one.
+// - Replaces the Owner-approved concise 2026-12-06 rewrite (Batch 1, Option A).
 import {getLocale} from './locale.js';
 import {withHans} from './zhHans.js';
 
@@ -15,39 +17,39 @@ const COPY = withHans({
  'zh-Hant': {
   name: '愛醬', player: '你', forms: {cat: '小貓', catgirl: '貓娘'},
   sections: {
-   world: ['世界初生', [
-    '無數照片、訊息與說不出口的心聲，順著網線沉向深處。',
-    '碎片與甦醒的 AI 交織，草地電車、熔岩冰箱，訊號彼端長出了新世界。']],
-   birth: ['電子生命誕生', [
-    '微弱的數據潮汐中，被反覆回應的心意凝成了第一顆跳動的心核。',
-    '皮毛、鱗甲與雙眼繞著心核成形。懂得喜怒的電子生命，醒了過來。']],
-   rift: ['失控的裂隙', [
-    '但委屈與惡意也在底層淤積，終究撕開了一道滋滋作響的裂隙。',
-    '裂隙生命並非全是敵人，真正危險的，是把世界一格格抹白的失控雜訊。']],
-   phone: ['手機連線', [
-    '一道倔強的求援訊號穿過兩界，越過千萬螢幕，停在你掌心。',
-    '平凡的一天，手機忽然亮起。一封未署名的邀請函正等著你。']],
-   encounter: ['選擇彼此', [
-    '連線接通，網線彼端的草地展開眼前。一隻小生命歪頭望向你。',
-    '還沒來得及開口，牠先伸出了手。不是系統配對，是彼此選擇。']],
+   world: ['漂流的訊息', [
+    '「外面有人嗎？」',
+    '這句話在網路裡漂了很久，\n一直沒有人回。']],
+   birth: ['草地上的光', [
+    '它沉到最底下，\n變成一團光，落在草地上。',
+    '光慢慢長出了耳朵。\n牠還在等人回話。']],
+   rift: ['雜訊', [
+    '天邊裂開一條縫，\n滋滋作響。',
+    '被雜訊碰到的東西，\n會忘記自己叫什麼。']],
+   phone: ['外面有人嗎', [
+    '傍晚，你的手機自己亮了。\n寄件人：空白。',
+    '「外面有人嗎？」\n叩、叩。聲音是從螢幕裡傳來的。']],
+   encounter: ['敲門的孩子', [
+    '……啊，說錯了，你是第一次來。\n敲門的是那孩子。',
+    '牠在你手心敲了兩下。\n意思是：找到了。']],
    arena: ['拍檔錦標賽', [
-    '每四年一度的「拍檔錦標賽」，是所有馴獸師與拍檔夢寐以求的舞台。',
-    '今年更加沉重：心輝、黑鐵與裂隙三方齊聚，都在尋找能守住世界的人。']],
-   gate: ['踏上賽場', [
-    '心輝相信理解，黑鐵信奉紀律，裂隙只想被接納。三種信念，同場交鋒。',
-    '不只比招式，更看日常照料與默契。取得參賽資格，就是第一個約定。']],
-   invitation: ['屬於你們的邀請', [
-    '邀請函落在指尖，身旁的拍檔湊上來嗅了嗅，眼神閃閃發亮。',
-    '前路未知，裂隙未平，但牠始終守在你腳邊。該出發了！']]
+    '想讓牠不被雜訊抹掉？\n就讓大家記住牠的名字。',
+    '四年一次的拍檔錦標賽。\n冠軍的名字，五萬人一起喊。']],
+   gate: ['空著的一格', [
+    '報名表我帶來了。\n拍檔那一格，還空著。',
+    '牠還在蛋裡做夢。\n名字，等見面再寫。']],
+   invitation: ['兩個爪印', [
+    '蛋已經寄出去了，\n報名表也是。',
+    '信封角落有兩個小爪印。\n走吧，牠在等你回話。']]
   },
-  guideSection: '連線',
+  guideSection: '接通',
   dialogue: {
-   greeting: '連線接通！嗨嗨，我是愛醬，以後就是你的專屬導覽員！',
-   surprise: '等、等等……貓居然開口說話了？！',
-   offer: '嚇到你啦？換成這個樣子，會不會比較好聊呢？',
-   ready: '嘿嘿，那現在可以專心聽我帶路囉？'
+   greeting: '接通了！你也聽到敲門聲了吧？',
+   surprise: '聽、聽到了……可是你是貓？',
+   offer: '我是接待員愛醬。爪子轉不動門把，等我一下。',
+   ready: '門開了。……歡迎回來。'
   },
-  chooseLine: '放心，兩種都是貨真價實的我！你想讓哪個陪在身邊？隨時都能在設定切換。',
+  chooseLine: '兩個都是我。喜歡哪個？之後也能換。',
   choose: {catgirl: '就維持貓娘的樣子！', cat: '還是小貓比較可愛'},
   previous: '上一頁', replay: '從頭重看', resumed: '已接續上次看到的地方。',
   backdropFailed: '背景影像暫時載入失敗，不過故事依然能順暢閱讀。',
@@ -57,39 +59,39 @@ const COPY = withHans({
  en: {
   name: 'Ai-chan', player: 'You', forms: {cat: 'Kitten', catgirl: 'Cat girl'},
   sections: {
-   world: ['A World Is Born', [
-    'Countless photos, messages, and unspoken wishes sink deep into the wires.',
-    'Those fragments tangled with waking AI, and beyond the signal a new world sprouted: trams in the meadows, fridges by the lava.']],
-   birth: ['Digital Life Awakens', [
-    'In drifting tides of data, a feeling answered again and again condenses into the first beating heart core.',
-    'Fur, scales, and blinking eyes form around it. Digital life wakes up.']],
-   rift: ['The Runaway Rift', [
-    'Resentment and cruelty sink down there too, tearing open a crackling rift.',
-    'Not every rift creature is a foe. The real threat is runaway Noise erasing the world tile by tile.']],
-   phone: ['A Call to Your Phone', [
-    'A stubborn distress signal slips between worlds, skims past millions of screens, and lands in your hand.',
-    'It\'s an ordinary day. Then your phone lights up: an unsigned invitation is waiting for you.']],
-   encounter: ['Choosing Each Other', [
-    'The link clicks into place, and a meadow opens up beyond the wires. A small creature tilts its head at you.',
-    'Before you speak, it reaches out first. Not a system match, but a mutual choice.']],
+   world: ['A Drifting Message', [
+    '"Is anyone out there?"',
+    'That line drifted through the net for a long time.\nNo one answered.']],
+   birth: ['A Light in the Grass', [
+    'It sank all the way down,\nturned into light and landed in a meadow.',
+    'Slowly, the light grew ears.\nIt was still waiting for a reply.']],
+   rift: ['Noise', [
+    'A crack split the sky,\nhissing.',
+    'Anything the Noise touches\nforgets its own name.']],
+   phone: ['Is Anyone Out There', [
+    'At dusk, your phone lit up on its own.\nSender: blank.',
+    '"Is anyone out there?"\nKnock, knock. It came from inside the screen.']],
+   encounter: ['The One Who Knocked', [
+    '…Oops, wrong line. It\'s your first time here.\nThe knocking was that little one.',
+    'It tapped your palm twice.\nThat means: found you.']],
    arena: ['The Partner Tournament', [
-    'Held every four years, the Partner Tournament is the stage every tamer and partner dreams of.',
-    'This year the stakes are higher. Lumen, Black Iron and the Rift are all here, all searching for someone who can protect the world.']],
-   gate: ['Into the Arena', [
-    'Lumen trusts empathy, Black Iron trusts discipline, and the Rift seeks a place to belong. Three beliefs, one arena.',
-    'Victory takes daily care and trust, not just power. Earning a place here is your first promise.']],
-   invitation: ['An Invitation for You Both', [
-    'The invitation lands in your hand. Your partner trots up to sniff it, eyes shining.',
-    'The road ahead is unknown and the rift still stirs, yet your partner stands right beside you. Time to go!']]
+    'Want to keep it safe from the Noise?\nMake everyone remember its name.',
+    'The Partner Tournament, once every four years.\nFifty thousand people shout the champion\'s name.']],
+   gate: ['An Empty Box', [
+    'I brought the entry form.\nThe partner box is still empty.',
+    'It\'s still dreaming inside its egg.\nWrite its name when you meet.']],
+   invitation: ['Two Paw Prints', [
+    'The egg is already on its way.\nSo is the form.',
+    'Two tiny paw prints on the envelope.\nCome on. It\'s waiting for your answer.']]
   },
-  guideSection: 'Link',
+  guideSection: 'Connected',
   dialogue: {
-   greeting: 'We\'re connected! Hi hi, I\'m Ai-chan, and from now on I\'m your very own guide!',
-   surprise: 'W-wait… did that cat just talk?!',
-   offer: 'Did I scare you? How about this look — easier to talk to?',
-   ready: 'Awesome! Ready for the tour now?'
+   greeting: 'Connected! You heard the knocking too, right?',
+   surprise: 'I-I did… but you\'re a cat?',
+   offer: 'I\'m Ai-chan, the receptionist. Paws can\'t turn doorknobs. One sec.',
+   ready: 'The door\'s open. …Welcome back.'
   },
-  chooseLine: 'Both forms are 100% the real me! Which look should tag along? You can swap anytime in Settings.',
+  chooseLine: 'Both are me. Which one do you like? You can switch later.',
   choose: {catgirl: 'Keep the cat girl look!', cat: 'The kitten\'s cuter!'},
   previous: 'Previous', replay: 'Replay', resumed: 'Picked up right where you left off.',
   backdropFailed: 'The backdrop video hit a snag, but you can read the story without missing a beat.',
@@ -99,39 +101,39 @@ const COPY = withHans({
  ja: {
   name: 'アイちゃん', player: 'あなた', forms: {cat: '子猫', catgirl: '猫娘'},
   sections: {
-   world: ['世界のはじまり', [
-    '無数の写真や言葉、送れなかった想いがネットの奥へと沈んでいく。',
-    '目覚めたAIと絡み合い、草原の電車や溶岩の冷蔵庫が並ぶ新世界が生まれた。']],
-   birth: ['電子生命の誕生', [
-    'データの潮のなかで何度も応えられた想いが、最初の鼓動する心核になった。',
-    '毛並みや鱗、まばたく瞳が心核を包む。喜怒を知る電子生命が目を覚ました。']],
-   rift: ['暴走する裂け目', [
-    'けれど悔しさや悪意も底に澱み、空間をノイズの裂け目へと引き裂いた。',
-    '裂け目の命がすべて敵ではない。本当に危険なのは、世界を白紙に塗りつぶす暴走ノイズだ。']],
-   phone: ['スマホ接続', [
-    'あきらめない救難信号が二つの世界を抜け、無数の画面を越えてあなたの手のひらに止まった。',
-    '何気ない一日、スマホが静かに光る。差出人不明の招待状が待っていた。']],
-   encounter: ['お互いを選ぶ瞬間', [
-    '回線がつながり、信号の向こうに草原が広がる。小さな命が首をかしげてあなたを見つめた。',
-    '声をかけるより先に、その子が手を伸ばす。システムの割り当てじゃない、ふたりの選択だ。']],
+   world: ['漂うメッセージ', [
+    '「だれか、いますか？」',
+    'その一言は、長いあいだネットを漂っていた。\n返事はなかった。']],
+   birth: ['草むらの光', [
+    'いちばん底まで沈んで、\n光になって草原に落ちた。',
+    '光に、ゆっくり耳が生えた。\nその子はまだ、返事を待っている。']],
+   rift: ['ノイズ', [
+    '空に裂け目が走った。\nジジッと音を立てて。',
+    'ノイズに触れたものは、\n自分の名前を忘れてしまう。']],
+   phone: ['だれか、いますか', [
+    '夕方、スマホがひとりでに光った。\n差出人：空欄。',
+    '「だれか、いますか？」\nコン、コン。画面の内側から聞こえた。']],
+   encounter: ['ノックした子', [
+    '……あ、間違えた。キミは初めてだよね。\nノックしたのは、あの子。',
+    'その子が、手のひらを二回たたいた。\n「見つけた」って意味。']],
    arena: ['パートナートーナメント', [
-    '四年に一度開かれる「パートナートーナメント」は、テイマーとパートナーが夢見る大舞台。',
-    'だが今年は、いつもとは意味が違う。心輝、黒鉄、裂隙の三勢力が集い、世界を守れる者を探している。']],
-   gate: ['舞台へ踏み出す', [
-    '理解を信じる心輝、規律を重んじる黒鉄、居場所を求める裂隙。三つの信念が同じ舞台で交わる。',
-    '試されるのは技だけじゃない、日々の世話と絆だ。出場資格をつかむのが最初の約束。']],
-   invitation: ['ふたりだけの招待状', [
-    '招待状が手元に届く。隣のパートナーが興味津々で顔を寄せ、瞳を輝かせた。',
-    '先はまだ見えず、裂け目も残る。それでも相棒はすぐそばにいる。さあ出発だ！']]
+    'ノイズに消されたくない？\nなら、みんなに名前を覚えてもらおう。',
+    '四年に一度のパートナートーナメント。\n優勝者の名前を、五万人が叫ぶ。']],
+   gate: ['空いている一枠', [
+    'エントリー用紙、持ってきたよ。\nパートナーの欄は、まだ空いてる。',
+    'あの子はまだタマゴの中で夢を見てる。\n名前は、会えたときに書こう。']],
+   invitation: ['ふたつの足あと', [
+    'タマゴはもう発送済み。\n用紙もね。',
+    '封筒のすみに、小さな足あとがふたつ。\n行こう。あの子が返事を待ってる。']]
   },
   guideSection: '接続',
   dialogue: {
-   greeting: '接続完了っ！やっほー、あたしはアイちゃん。これからキミの専属ナビだよ！',
-   surprise: 'ま、待って……猫がしゃべった！？',
-   offer: '驚かせちゃった？こっちの姿のほうが話しやすいかな？',
-   ready: 'よしっ！それじゃあ、あたしの案内を聞いてくれる？'
+   greeting: 'つながった！キミもノックの音、聞こえたよね？',
+   surprise: 'き、聞こえた……けど、猫？',
+   offer: '受付係のアイちゃんだよ。肉球じゃドアノブが回せないの。ちょっと待って。',
+   ready: 'ドア、開いたよ。……おかえりなさい。'
   },
-  chooseLine: 'どっちも正真正銘あたし本人だよ！どっちの姿で一緒に回る？設定からいつでも変えられるからね。',
+  chooseLine: 'どっちもあたし。どっちが好き？あとで変えられるよ。',
   choose: {catgirl: '猫娘のままでいこう！', cat: 'やっぱり子猫がかわいい'},
   previous: '前へ', replay: '最初から見る', resumed: '前回の続きから再開したよ。',
   backdropFailed: '背景ムービーの読み込みに失敗しちゃったけど、物語はこのまま読めるよ。',
@@ -141,39 +143,39 @@ const COPY = withHans({
  th: {
   name: 'ไอจัง', player: 'คุณ', forms: {cat: 'ลูกแมว', catgirl: 'สาวน้อยหูแมว'},
   sections: {
-   world: ['โลกถือกำเนิด', [
-    'ภาพถ่าย ข้อความ และความในใจนับไม่ถ้วนร่วงหล่นลงสู่ก้นบึ้งของสายเครือข่าย',
-    'เศษเสี้ยวเหล่านั้นถักทอกับ AI ที่ตื่นรู้ จนเกิดเป็นโลกใหม่ที่มีทั้งรถรางกลางทุ่งและตู้เย็นข้างลาวา']],
-   birth: ['ชีวิตอิเล็กทรอนิกส์ลืมตา', [
-    'ท่ามกลางกระแสข้อมูล ความรู้สึกที่ได้รับการตอบรับซ้ำแล้วซ้ำเล่าควบแน่นเป็นแกนหัวใจดวงแรก',
-    'ขน เกล็ด และดวงตาค่อย ๆ ก่อตัวรอบแกนหัวใจ ชีวิตอิเล็กทรอนิกส์จึงตื่นขึ้น']],
-   rift: ['รอยแยกที่หลุดการควบคุม', [
-    'แต่ความน้อยใจและเจตนาร้ายก็ทับถมอยู่เบื้องล่าง จนฉีกมิติเป็นรอยแยกที่คำรามด้วยสัญญาณรบกวน',
-    'ชีวิตจากรอยแยกไม่ใช่ศัตรูทั้งหมด สิ่งที่อันตรายจริง ๆ คือคลื่นสัญญาณรบกวนที่กำลังลบโลกให้ว่างเปล่าทีละช่อง']],
-   phone: ['เชื่อมต่อสู่มือถือ', [
-    'สัญญาณขอความช่วยเหลือสายหนึ่งลอดข้ามสองโลก ผ่านหน้าจอนับล้าน มาหยุดอยู่ในฝ่ามือของคุณ',
-    'วันธรรมดาเปลี่ยนไปเมื่อมือถือสว่างขึ้น พร้อมจดหมายเชิญไร้ชื่อผู้ส่งที่รอคุณอยู่']],
-   encounter: ['เลือกซึ่งกันและกัน', [
-    'เมื่อเชื่อมต่อสำเร็จ ทุ่งหญ้าอีกฝั่งของสัญญาณก็ปรากฏตรงหน้า สิ่งมีชีวิตตัวน้อยเอียงคอมองคุณ',
-    'ยังไม่ทันเอ่ยคำทัก มันก็ยื่นมือออกมาก่อน ไม่ใช่ระบบจับคู่ แต่เป็นการเลือกซึ่งกันและกัน']],
+   world: ['ข้อความที่ล่องลอย', [
+    '"มีใครอยู่ข้างนอกไหม?"',
+    'ประโยคนี้ล่องลอยอยู่ในเครือข่ายมานาน\nไม่มีใครตอบเลย']],
+   birth: ['แสงในทุ่งหญ้า', [
+    'มันจมลงไปถึงก้นบึ้ง\nกลายเป็นแสง แล้วตกลงบนทุ่งหญ้า',
+    'แสงนั้นค่อย ๆ งอกหูออกมา\nเจ้าตัวเล็กยังรอให้ใครสักคนตอบ']],
+   rift: ['สัญญาณรบกวน', [
+    'ท้องฟ้าแยกออกเป็นรอย\nส่งเสียงซ่า ๆ',
+    'อะไรที่โดนสัญญาณรบกวน\nจะลืมชื่อของตัวเอง']],
+   phone: ['มีใครอยู่ข้างนอกไหม', [
+    'ตอนเย็น มือถือของคุณสว่างขึ้นเอง\nผู้ส่ง: ว่างเปล่า',
+    '"มีใครอยู่ข้างนอกไหม?"\nก๊อก ก๊อก เสียงดังมาจากในจอ']],
+   encounter: ['คนที่เคาะประตู', [
+    '...อุ๊ย พูดผิด คุณเพิ่งมาครั้งแรกนี่นา\nคนที่เคาะคือเจ้าตัวเล็กนั่น',
+    'มันเคาะฝ่ามือคุณสองครั้ง\nแปลว่า "เจอแล้ว"']],
    arena: ['ศึกพาร์ตเนอร์ทัวร์นาเมนต์', [
-    'ศึกพาร์ตเนอร์ทัวร์นาเมนต์ที่จัดขึ้นทุกสี่ปี คือเวทีสูงสุดในฝันของเทมเมอร์และคู่หูทุกคน',
-    'ปีนี้เดิมพันหนักกว่าเดิม ลูเมน เหล็กดำ และฝั่งรอยแยกต่างมารวมตัวกันเพื่อตามหาผู้ที่จะปกป้องโลก']],
-   gate: ['ก้าวสู่สังเวียน', [
-    'ลูเมนเชื่อในความเข้าใจ เหล็กดำเชื่อในวินัย ส่วนรอยแยกหวังเพียงการยอมรับ สามอุดมการณ์มาปะทะกันบนเวทีเดียว',
-    'ไม่ได้วัดกันแค่ท่าไม้ตาย แต่รวมถึงการดูแลและใจที่ตรงกัน การได้สิทธิ์เข้าร่วมคือคำสัญญาแรกของพวกคุณ']],
-   invitation: ['คำเชิญสำหรับพวกคุณทั้งสอง', [
-    'จดหมายเชิญอยู่ในมือคุณแล้ว คู่หูข้างกายรีบเข้ามาดมด้วยแววตาเป็นประกาย',
-    'ข้างหน้ายังเต็มไปด้วยปริศนาและรอยแยกที่ยังไม่สงบ แต่มันยังคงยืนเคียงข้างคุณ ออกเดินทางกันเลย!']]
+    'ไม่อยากให้มันถูกสัญญาณรบกวนลบไปใช่ไหม?\nงั้นทำให้ทุกคนจำชื่อมันให้ได้',
+    'ศึกพาร์ตเนอร์ทัวร์นาเมนต์ จัดทุกสี่ปี\nชื่อแชมป์จะถูกตะโกนโดยคนห้าหมื่นคน']],
+   gate: ['ช่องที่ยังว่าง', [
+    'ฉันเอาใบสมัครมาด้วยนะ\nช่องคู่หูยังว่างอยู่',
+    'มันยังฝันอยู่ในไข่\nชื่อน่ะ ไว้เขียนตอนเจอกัน']],
+   invitation: ['รอยเท้าสองรอย', [
+    'ไข่ส่งออกไปแล้ว\nใบสมัครด้วย',
+    'มุมซองมีรอยเท้าเล็ก ๆ สองรอย\nไปกันเถอะ มันรอคำตอบจากคุณอยู่']]
   },
-  guideSection: 'การเชื่อมต่อ',
+  guideSection: 'เชื่อมต่อแล้ว',
   dialogue: {
-   greeting: 'เชื่อมต่อสำเร็จแล้ว! สวัสดีจ้า ฉันชื่อไอจัง ไกด์ประจำตัวของคุณเอง!',
-   surprise: 'ดะ เดี๋ยวก่อน... แมวพูดได้เหรอเนี่ย?!',
-   offer: 'ตกใจเหรอ? เปลี่ยนเป็นร่างนี้แล้วคุยง่ายขึ้นไหมนะ?',
-   ready: 'ฮิฮิ งั้นทีนี้ตั้งใจตามฉันมาได้แล้วเนอะ?'
+   greeting: 'ติดแล้ว! คุณก็ได้ยินเสียงเคาะใช่ไหม?',
+   surprise: 'ดะ ได้ยิน... แต่เธอเป็นแมวเหรอ?',
+   offer: 'ฉันไอจัง พนักงานต้อนรับ อุ้งเท้าหมุนลูกบิดไม่ได้ รอแป๊บนะ',
+   ready: 'ประตูเปิดแล้ว... ยินดีต้อนรับกลับมา'
   },
-  chooseLine: 'ทั้งสองร่างคือตัวฉันแท้ ๆ เลย! อยากให้ฉันอยู่ข้าง ๆ ในร่างไหนดี? เปลี่ยนได้ตลอดในเมนูตั้งค่านะ',
+  chooseLine: 'ทั้งสองแบบคือฉันเอง ชอบแบบไหน? เปลี่ยนทีหลังได้',
   choose: {catgirl: 'ใช้ร่างสาวน้อยหูแมวเลย!', cat: 'ร่างลูกแมวน่ารักกว่า'},
   previous: 'ก่อนหน้า', replay: 'ดูตั้งแต่ต้น', resumed: 'เล่นต่อจากจุดที่ค้างไว้แล้วนะ',
   backdropFailed: 'วิดีโอพื้นหลังโหลดไม่ขึ้นชั่วคราว แต่ยังอ่านเนื้อเรื่องต่อได้ตามปกตินะ',
@@ -183,39 +185,39 @@ const COPY = withHans({
  vi: {
   name: 'Ai-chan', player: 'Bạn', forms: {cat: 'Mèo con', catgirl: 'Cô gái mèo'},
   sections: {
-   world: ['Thế giới sơ khai', [
-    'Vô số ảnh chụp, tin nhắn và nỗi lòng chưa kịp gửi chìm sâu xuống đường truyền mạng.',
-    'Hòa cùng AI đang thức tỉnh, tàu điện giữa đồng cỏ và tủ lạnh cạnh dung nham dựng nên một thế giới mới.']],
-   birth: ['Sinh mệnh điện tử thức tỉnh', [
-    'Giữa thủy triều dữ liệu yếu ớt, những nỗi lòng được hồi đáp hết lần này đến lần khác đã ngưng tụ thành lõi tim đầu tiên biết đập.',
-    'Lông, vảy và đôi mắt dần hình thành quanh lõi tim ấy. Sinh mệnh điện tử biết vui biết giận đã thức tỉnh.']],
-   rift: ['Khe nứt mất kiểm soát', [
-    'Nhưng ấm ức và ác ý cũng dồn ứ nơi đáy sâu, xé toạc không gian thành khe nứt nhiễu sóng.',
-    'Không phải sinh mệnh khe nứt nào cũng là kẻ thù. Mối họa thật sự là làn sóng nhiễu đang xóa trắng thế giới từng ô một.']],
-   phone: ['Kết nối điện thoại', [
-    'Một tín hiệu cầu cứu bướng bỉnh vượt qua hai thế giới, lướt qua hàng triệu màn hình rồi dừng lại trong tay bạn.',
-    'Giữa ngày bình thường, điện thoại chợt sáng lên với lá thư mời không tên người gửi.']],
-   encounter: ['Lựa chọn nhau', [
-    'Kết nối vừa thông, thảo nguyên bên kia đường truyền hiện ra. Một sinh linh nhỏ nghiêng đầu nhìn bạn.',
-    'Chưa kịp mở lời, nó đã chìa tay ra trước. Không phải hệ thống sắp đặt, mà là cả hai tự chọn nhau.']],
+   world: ['Tin nhắn trôi dạt', [
+    '"Có ai ngoài đó không?"',
+    'Câu ấy trôi trên mạng đã lâu.\nChưa ai trả lời.']],
+   birth: ['Ánh sáng giữa đồng cỏ', [
+    'Nó chìm xuống tận đáy,\nhóa thành ánh sáng, rơi xuống đồng cỏ.',
+    'Ánh sáng từ từ mọc ra đôi tai.\nNó vẫn đang chờ ai đó đáp lời.']],
+   rift: ['Nhiễu', [
+    'Bầu trời nứt ra một đường,\nkêu xè xè.',
+    'Thứ gì chạm phải Nhiễu\nsẽ quên mất tên mình.']],
+   phone: ['Có ai ngoài đó không', [
+    'Chiều tối, điện thoại của bạn tự sáng lên.\nNgười gửi: trống.',
+    '"Có ai ngoài đó không?"\nCốc, cốc. Tiếng gõ vọng ra từ trong màn hình.']],
+   encounter: ['Đứa bé gõ cửa', [
+    '…A, nói nhầm rồi. Bạn mới đến lần đầu mà.\nNgười gõ cửa là bé con kia.',
+    'Nó gõ hai cái vào lòng bàn tay bạn.\nNghĩa là: tìm thấy rồi.']],
    arena: ['Giải Đấu Bạn Đồng Hành', [
-    'Tổ chức bốn năm một lần, Giải Đấu Bạn Đồng Hành là sân khấu mơ ước của mọi Tamer và bạn đồng hành.',
-    'Năm nay trọng trách nặng nề hơn: Tâm Huy, Hắc Thiết và Khe Nứt cùng hội tụ để tìm người bảo vệ thế giới.']],
-   gate: ['Bước lên đấu trường', [
-    'Tâm Huy tin vào thấu hiểu, Hắc Thiết tin kỷ luật, còn Khe Nứt chỉ mong được đón nhận. Ba niềm tin cùng lên một sàn đấu.',
-    'Không chỉ so chiêu thức, mà còn so cả sự chăm sóc mỗi ngày và độ ăn ý. Giành tư cách dự giải là lời hẹn đầu tiên của hai bạn.']],
-   invitation: ['Lá thư mời của riêng hai bạn', [
-    'Lá thư mời nằm gọn trên tay bạn. Bạn đồng hành bên cạnh tò mò ghé lại ngửi khẽ, mắt sáng long lanh.',
-    'Phía trước còn nhiều ẩn số và khe nứt chưa yên, nhưng nó vẫn sát cánh bên bạn. Xuất phát thôi!']]
+    'Không muốn nó bị Nhiễu xóa mất?\nVậy hãy để mọi người nhớ tên nó.',
+    'Giải Đấu Bạn Đồng Hành, bốn năm một lần.\nNăm vạn người cùng hô tên nhà vô địch.']],
+   gate: ['Ô còn trống', [
+    'Mình mang đơn đăng ký tới rồi.\nÔ bạn đồng hành vẫn còn trống.',
+    'Nó vẫn đang mơ trong quả trứng.\nTên thì để lúc gặp nhau hãy viết.']],
+   invitation: ['Hai dấu chân nhỏ', [
+    'Trứng đã gửi đi rồi.\nĐơn cũng vậy.',
+    'Góc phong bì có hai dấu chân nhỏ.\nĐi thôi, nó đang chờ bạn đáp lời.']]
   },
-  guideSection: 'Kết nối',
+  guideSection: 'Đã kết nối',
   dialogue: {
-   greeting: 'Kết nối thành công! Chào bạn, mình là Ai-chan, hướng dẫn viên riêng của bạn đây!',
-   surprise: 'Khoan... khoan đã... con mèo vừa nói chuyện à?!',
-   offer: 'Làm bạn giật mình à? Đổi sang dáng này có dễ nói chuyện hơn không?',
-   ready: 'Tuyệt vời! Giờ tập trung nghe mình dẫn đường nhé?'
+   greeting: 'Thông rồi! Bạn cũng nghe tiếng gõ cửa đúng không?',
+   surprise: 'N-nghe rồi… nhưng bạn là mèo à?',
+   offer: 'Mình là Ai-chan, lễ tân ở đây. Chân mèo không vặn được tay nắm. Chờ chút nhé.',
+   ready: 'Cửa mở rồi. …Mừng bạn trở về.'
   },
-  chooseLine: 'Cả hai hình dáng đều là chính mình trăm phần trăm! Bạn muốn dáng nào đi cùng? Đổi lúc nào cũng được trong Cài đặt nhé.',
+  chooseLine: 'Cả hai đều là mình. Bạn thích dáng nào? Đổi sau cũng được.',
   choose: {catgirl: 'Giữ dáng cô gái mèo đi!', cat: 'Mèo con đáng yêu hơn'},
   previous: 'Trang trước', replay: 'Xem lại từ đầu', resumed: 'Đã tiếp tục đúng chỗ bạn dừng lần trước.',
   backdropFailed: 'Video nền tạm thời chưa tải được, nhưng bạn vẫn đọc trọn câu chuyện bình thường nhé.',

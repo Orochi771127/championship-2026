@@ -31,19 +31,22 @@ test('neutral authored labels never replace terms inside player nicknames or fal
    assert.equal(speciesName(-1,nickname),nickname);
  }}finally{setLocale('zh-Hant');}
 });
-// Owner 2026-11-02: the New Game story is the Ai-chan layered v3 text. zh-Hant is the
-// approved wording; the other four locales are product-authored translations that must
-// keep the approved core in every language.
-for(const [locale,four,eligibility,heartCore,name]of [
- ['zh-Hant','每四年','取得參賽資格','心核','愛醬'],['zh-Hans','每四年','取得参赛资格','心核','爱酱'],['en','every four years','Earning a place','heart core','Ai-chan'],
- ['ja','四年に一度','出場資格','心核','アイちゃん'],['th','ทุกสี่ปี','ได้สิทธิ์เข้าร่วม','แกนหัวใจ','ไอจัง'],
- ['vi','bốn năm một lần','tư cách dự giải','lõi tim','Ai-chan']])test(locale+' New Game story keeps the approved core and Ai-chan\'s name',()=>{
+// Owner 2026-11-02: the New Game story is the Ai-chan layered v3 film. Owner 2026-12-18 「可以重寫開場」:
+// the pages follow one distress call: the drifting question, the knock, Ai-chan's slipped 「歡迎回來」
+// (part three pays it off), the four-yearly tournament. The factions are left to part one.
+for(const [locale,four,call,knock,welcome,name]of [
+ ['zh-Hant','四年一次','外面有人嗎','叩、叩','歡迎回來','愛醬'],['zh-Hans','四年一次','外面有人吗','叩、叩','欢迎回来','爱酱'],
+ ['en','once every four years','Is anyone out there?','Knock, knock','Welcome back','Ai-chan'],
+ ['ja','四年に一度','だれか、いますか','コン、コン','おかえりなさい','アイちゃん'],
+ ['th','ทุกสี่ปี','มีใครอยู่ข้างนอกไหม','ก๊อก ก๊อก','ยินดีต้อนรับกลับมา','ไอจัง'],
+ ['vi','bốn năm một lần','Có ai ngoài đó không','Cốc, cốc','Mừng bạn trở về','Ai-chan']])test(locale+' New Game story keeps the distress call, the knock and Ai-chan\'s name',()=>{
  try{
   setLocale(locale);const chapter=openingPrologueChapter(),pages=chapter.beats.map(beat=>resolveOpeningStoryText(beat.text));
   assert.ok(pages.every(page=>typeof page==='string'&&page.trim().length>0));
   const all=pages.join('\n');
-  for(const phrase of [four,eligibility,heartCore,name])assert.ok(all.includes(phrase),locale+' '+phrase);
+  for(const phrase of [four,call,knock,welcome,name])assert.ok(all.includes(phrase),locale+' '+phrase);
   assert.ok(!/數碼獸|數碼寶貝|Digimon|デジモン|ดิจิมอน|愛將|澄音/i.test(all));
+  assert.ok(!/心輝|心辉|黑鐵|黑铁|Lumen|Black Iron|黒鉄|ลูเมน|Tâm Huy/.test(all),locale+' factions wait for part one');
   for(const choice of chapter.beats.flatMap(beat=>beat.choices))assert.ok(resolveOpeningStoryText(choice.label).length>0);
  }finally{setLocale('zh-Hant');}
 });
@@ -57,16 +60,18 @@ test('five-language opening gift letters and egg naming use central terms withou
   assert.equal(openingStoryText('數碼獸小蛋'),'數碼獸小蛋');
  }
  setLocale('zh-Hant');assert.equal(setLocale('unsupported'),false);
- assert.equal(openingStoryText(egg),'這顆培育蛋就交給你保管囉！\n快幫裡頭的小傢伙取個響亮的名字吧。');
- assert.equal(openingStoryText(tamer).split('\n')[0],'從今天起，你也是正式的拍檔馴獸師了！');
+ assert.equal(openingStoryText(egg),'叩、叩。是培育蛋在敲殼。\n幫裡面的小傢伙取個名字吧。');
+ assert.equal(openingStoryText(tamer).split('\n').at(-1),'箱子裡，有東西在敲。');
+ assert.equal(openingStoryText('歡迎來到數位世界。\n首先，請輸入姓名，完成馴獸師登錄。'),'報名表到了。\n先在馴獸師欄寫上你的名字。');
  assert.equal(getOpeningBrandTerms('unsupported').egg,'培育蛋');
  }finally{setLocale('zh-Hant');}
 });
 test('the approved zh-Hant story is used verbatim, page by page, in the package order',()=>{
  setLocale('zh-Hant');
  const pages=openingPrologueChapter().beats.map(beat=>resolveOpeningStoryText(beat.text));
- assert.equal(pages[0],'無數照片、訊息與說不出口的心聲，順著網線沉向深處。');
- assert.equal(pages[8],'連線接通！嗨嗨，我是愛醬，以後就是你的專屬導覽員！');assert.equal(pages[9],'等、等等……貓居然開口說話了？！');
- assert.equal(pages[10],'嚇到你啦？換成這個樣子，會不會比較好聊呢？');assert.equal(pages[12],'嘿嘿，那現在可以專心聽我帶路囉？');
- assert.equal(pages.at(-1),'前路未知，裂隙未平，但牠始終守在你腳邊。該出發了！');
+ assert.equal(pages[0],'「外面有人嗎？」');
+ assert.equal(pages[8],'接通了！你也聽到敲門聲了吧？');assert.equal(pages[9],'聽、聽到了……可是你是貓？');
+ assert.equal(pages[10],'我是接待員愛醬。爪子轉不動門把，等我一下。');assert.equal(pages[12],'門開了。……歡迎回來。');
+ assert.equal(pages[13],'……啊，說錯了，你是第一次來。\n敲門的是那孩子。');
+ assert.equal(pages.at(-1),'信封角落有兩個小爪印。\n走吧，牠在等你回話。');
 });
