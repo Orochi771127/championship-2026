@@ -114,10 +114,14 @@ export function rollMerchantWares(random, tier, rules = WORLD_EVENT_RULES) {
   return wares;
 }
 
+/**
+ * The zone's events, shared by every seat in it (WORLD_ONLINE_20261218): where they are, what is used up,
+ * and a trial that runs for the seat that started it. Each seat's own part (the event it stands at, a
+ * merchant's open stall, starting and buying) comes from forSeat().
+ */
 export function createWorldEvents(ctx, rules = WORLD_EVENT_RULES) {
   const { state, zone, terrain, memory, emit, alive, world, tier } = ctx;
   const worldSeed = world?.seed ?? hashSeed(`solo:${zone.mapId}`);
-  const tamer = state.tamer, mate = state.partner;
   memory.events ??= {};
   state.curses = ctx.carry?.curses ?? 0;
   // A zone may name its events outright (a test, a QA page); otherwise the trip places them.
@@ -136,16 +140,14 @@ export function createWorldEvents(ctx, rules = WORLD_EVENT_RULES) {
     if (event.status === 'ACTIVE') event.status = 'FAILED';
     return event;
   });
-  state.nearEvent = null; state.shop = null;
 
   const remember = event => {
     memory.events[event.index] = { status: event.status, ...(event.wares ? { sold: event.wares.filter(ware => ware.sold).map(ware => ware.index) } : {}) };
   };
-  const near = event => alive(tamer) && Math.hypot(tamer.x - event.x, tamer.y - event.y) <= event.reach + tamer.radius;
-  const finish = (event, result, extra = {}) => {
+  const finish = (event, result, extra = {}, say = emit) => {
     event.status = result === 'FAILED' ? 'FAILED' : 'DONE';
     remember(event);
-    emit({ type: 'EVENT_DONE', id: event.id, kind: event.kind, result, x: event.x, y: event.y, ...extra });
+    say({ type: 'EVENT_DONE', id: event.id, kind: event.kind, result, x: event.x, y: event.y, ...extra });
   };
   function ambush(x, y, { elite = false, size = 4 } = {}) {
     // Never past the zone's cap on live bodies: a smaller pack rather than none.
@@ -161,107 +163,120 @@ export function createWorldEvents(ctx, rules = WORLD_EVENT_RULES) {
     return count;
   }
 
-  const starters = {
-    SPRING(event) {
-      const revived = !alive(mate);
-      if (revived) {
-        const spot = terrain.nearestOpen(tamer.x + 14, tamer.y + 8, mate.radius, 5) ?? tamer;
-        mate.x = spot.x; mate.y = spot.y; mate.hp = Math.max(1, Math.round(mate.maxHp * rules.spring.revive)); mate.cast = null; mate.order = null; mate.invulnUntil = state.time + 1;
-        emit({ type: 'PARTNER_UP', x: mate.x, y: mate.y, reason: 'SPRING' });
-      } else ctx.heal(mate, mate.maxHp * rules.spring.heal, 'SPRING');
-      ctx.heal(tamer, tamer.maxHp * rules.spring.heal, 'SPRING');
-      finish(event, 'HEALED', { revived });
-      return true;
-    },
-    SHRINE(event) {
-      const cost = Math.round(tamer.maxHp * rules.shrine.cost);
-      if (tamer.hp <= cost) { emit({ type: 'EVENT_REFUSED', id: event.id, kind: event.kind, reason: 'LIFE' }); return false; }
-      tamer.hp -= cost; tamer.hitUntil = tamer.flashUntil = state.time + 0.3;
-      emit({ type: 'SHRINE_PAID', id: event.id, hp: cost, x: tamer.x, y: tamer.y });
-      ctx.systems.boons.earn('SHRINE');
-      finish(event, 'BOON');
-      return true;
-    },
-    CURSED(event) {
-      const [low, high] = rules.cursed.coins, coins = ctx.systems.extraction.addCoins(Math.round(ctx.random.int(low, high) * (1 + rules.cursed.perTier * tier)));
-      state.curses++;
-      ctx.systems.boons.earn('CURSED');
-      const foes = ambush(event.x, event.y, { elite: true });
-      emit({ type: 'CURSE', id: event.id, curses: state.curses, foes, x: event.x, y: event.y });
-      finish(event, 'OPENED', { coins });
-      return true;
-    },
-    TRIAL(event) {
-      event.status = 'ACTIVE'; event.startedAt = state.time; event.until = state.time + rules.trial.seconds; event.wave = 0; event.outsideSince = null;
-      remember(event);
-      emit({ type: 'TRIAL_START', id: event.id, x: event.x, y: event.y, ring: event.ring, until: event.until, waves: rules.trial.waves.length });
-      return true;
-    }
-  };
-
+  // A trial belongs to the seat that started it: its tamer must stay in the ring, and the prize is theirs.
   function stepTrial(event) {
-    const rule = rules.trial, elapsed = state.time - event.startedAt;
+    const seat = ctx.seatById(event.by);
+    if (!seat) { finish(event, 'FAILED'); return; }
+    const rule = rules.trial, elapsed = state.time - event.startedAt, tamer = seat.tamer, say = seat.emit;
     event.progress = Math.min(1, elapsed / rule.seconds);
     while (event.wave < rule.waves.length && elapsed >= rule.waves[event.wave]) {
       const last = event.wave === rule.waves.length - 1;
       const size = Math.round(rule.waveSize + rule.perTier * tier);
       const foes = ambush(event.x, event.y, { elite: last && tier >= rule.eliteFromTier, size });
       event.wave++;
-      emit({ type: 'TRIAL_WAVE', id: event.id, wave: event.wave, of: rule.waves.length, foes, x: event.x, y: event.y });
+      say({ type: 'TRIAL_WAVE', id: event.id, wave: event.wave, of: rule.waves.length, foes, x: event.x, y: event.y });
     }
     const inside = alive(tamer) && Math.hypot(tamer.x - event.x, tamer.y - event.y) <= event.ring;
-    if (inside) { if (event.outsideSince !== null) emit({ type: 'TRIAL_BACK', id: event.id }); event.outsideSince = null; }
-    else if (event.outsideSince === null) { event.outsideSince = state.time; emit({ type: 'TRIAL_OUTSIDE', id: event.id, lostAt: state.time + rule.graceOutside }); }
-    else if (state.time - event.outsideSince >= rule.graceOutside) { finish(event, 'FAILED'); return; }
+    if (inside) { if (event.outsideSince !== null) say({ type: 'TRIAL_BACK', id: event.id }); event.outsideSince = null; }
+    else if (event.outsideSince === null) { event.outsideSince = state.time; say({ type: 'TRIAL_OUTSIDE', id: event.id, lostAt: state.time + rule.graceOutside }); }
+    else if (state.time - event.outsideSince >= rule.graceOutside) { finish(event, 'FAILED', {}, say); return; }
     if (elapsed >= rule.seconds) {
-      const coins = ctx.systems.extraction.addCoins(Math.round(rule.coins * (1 + rule.perTierCoins * tier)));
-      ctx.systems.boons.earn('TRIAL');
-      finish(event, 'CLEARED', { coins });
+      const coins = seat.systems.extraction.addCoins(Math.round(rule.coins * (1 + rule.perTierCoins * tier)));
+      seat.systems.boons.earn('TRIAL');
+      finish(event, 'CLEARED', { coins }, say);
     }
   }
 
-  function wareFor(index) {
-    const shop = state.shop;
-    return shop ? shop.wares[index] ?? null : null;
+  /** One seat's part. sctx: the seat's context (its state view, emit, systems). */
+  function forSeat(sctx) {
+    const st = sctx.state, say = sctx.emit, tamer = st.tamer, mate = st.partner;
+    st.nearEvent = null; st.shop = null;
+    const near = event => alive(tamer) && Math.hypot(tamer.x - event.x, tamer.y - event.y) <= event.reach + tamer.radius;
+    const starters = {
+      SPRING(event) {
+        const revived = !alive(mate);
+        if (revived) {
+          const spot = terrain.nearestOpen(tamer.x + 14, tamer.y + 8, mate.radius, 5) ?? tamer;
+          mate.x = spot.x; mate.y = spot.y; mate.hp = Math.max(1, Math.round(mate.maxHp * rules.spring.revive)); mate.cast = null; mate.order = null; mate.invulnUntil = st.time + 1;
+          say({ type: 'PARTNER_UP', x: mate.x, y: mate.y, reason: 'SPRING' });
+        } else sctx.heal(mate, mate.maxHp * rules.spring.heal, 'SPRING');
+        sctx.heal(tamer, tamer.maxHp * rules.spring.heal, 'SPRING');
+        finish(event, 'HEALED', { revived }, say);
+        return true;
+      },
+      SHRINE(event) {
+        const cost = Math.round(tamer.maxHp * rules.shrine.cost);
+        if (tamer.hp <= cost) { say({ type: 'EVENT_REFUSED', id: event.id, kind: event.kind, reason: 'LIFE' }); return false; }
+        tamer.hp -= cost; tamer.hitUntil = tamer.flashUntil = st.time + 0.3;
+        say({ type: 'SHRINE_PAID', id: event.id, hp: cost, x: tamer.x, y: tamer.y });
+        sctx.systems.boons.earn('SHRINE');
+        finish(event, 'BOON', {}, say);
+        return true;
+      },
+      CURSED(event) {
+        const [low, high] = rules.cursed.coins, coins = sctx.systems.extraction.addCoins(Math.round(ctx.random.int(low, high) * (1 + rules.cursed.perTier * tier)));
+        state.curses++;
+        sctx.systems.boons.earn('CURSED');
+        const foes = ambush(event.x, event.y, { elite: true });
+        say({ type: 'CURSE', id: event.id, curses: state.curses, foes, x: event.x, y: event.y });
+        finish(event, 'OPENED', { coins }, say);
+        return true;
+      },
+      TRIAL(event) {
+        event.status = 'ACTIVE'; event.startedAt = st.time; event.until = st.time + rules.trial.seconds; event.wave = 0; event.outsideSince = null; event.by = sctx.seat.id;
+        remember(event);
+        say({ type: 'TRIAL_START', id: event.id, x: event.x, y: event.y, ring: event.ring, until: event.until, waves: rules.trial.waves.length });
+        return true;
+      }
+    };
+    function wareFor(index) {
+      const shop = st.shop;
+      return shop ? shop.wares[index] ?? null : null;
+    }
+    return Object.freeze({
+      /** Start the event the tamer stands at (spring, shrine, cursed chest, trial). */
+      activate(id = st.nearEvent) {
+        const event = state.events.find(entry => entry.id === id);
+        if (st.status !== 'RUNNING' || !event || event.status !== 'READY' || !near(event) || !starters[event.kind]) return false;
+        return starters[event.kind](event);
+      },
+      /** Buy ware `index` of the stall the tamer stands at, with carried coins. */
+      buy(index) {
+        const ware = wareFor(index), event = state.events.find(entry => entry.id === st.shop?.eventId);
+        if (st.status !== 'RUNNING' || !ware || ware.sold || !event) return false;
+        if (!sctx.systems.extraction.spendCoins(ware.price)) { say({ type: 'EVENT_REFUSED', id: event.id, kind: 'MERCHANT', reason: 'COINS', price: ware.price }); return false; }
+        if (ware.kind === 'ITEM') sctx.systems.items.addItem(ware.id);
+        else if (ware.kind === 'CHARGE') sctx.systems.items.addCharge();
+        else if (ware.kind === 'PATCH') { sctx.heal(tamer, tamer.maxHp * ware.heal, 'MERCHANT'); if (alive(mate)) sctx.heal(mate, mate.maxHp * ware.heal, 'MERCHANT'); }
+        else if (ware.kind === 'BOON') sctx.systems.boons.earn('MERCHANT');
+        ware.sold = true;
+        remember(event);
+        say({ type: 'BOUGHT', id: event.id, ware: ware.id, kind: ware.kind, price: ware.price, x: tamer.x, y: tamer.y });
+        return true;
+      },
+      /** The event this seat's tamer stands at, and a merchant's stall that opens and shuts. After the zone's step. */
+      step() {
+        let nearest = null, gap = Infinity;
+        for (const event of state.events) {
+          if (event.status !== 'READY' || !near(event)) continue;
+          const far = Math.hypot(tamer.x - event.x, tamer.y - event.y);
+          if (far < gap) { gap = far; nearest = event; }
+        }
+        const was = st.nearEvent;
+        st.nearEvent = nearest?.id ?? null;
+        if (st.nearEvent !== was && nearest) say({ type: 'EVENT_NEAR', id: nearest.id, kind: nearest.kind, x: nearest.x, y: nearest.y });
+        // A merchant's stall is open while the tamer stands by it.
+        const stall = nearest?.kind === 'MERCHANT' ? nearest : null;
+        if (stall && st.shop?.eventId !== stall.id) { st.shop = { eventId: stall.id, wares: stall.wares }; say({ type: 'SHOP_OPEN', id: stall.id }); }
+        else if (!stall && st.shop) { say({ type: 'SHOP_CLOSE', id: st.shop.eventId }); st.shop = null; }
+      }
+    });
   }
 
   return Object.freeze({
-    /** Start the event the tamer stands at (spring, shrine, cursed chest, trial). */
-    activate(id = state.nearEvent) {
-      const event = state.events.find(entry => entry.id === id);
-      if (state.status !== 'RUNNING' || !event || event.status !== 'READY' || !near(event) || !starters[event.kind]) return false;
-      return starters[event.kind](event);
-    },
-    /** Buy ware `index` of the stall the tamer stands at, with carried coins. */
-    buy(index) {
-      const ware = wareFor(index), event = state.events.find(entry => entry.id === state.shop?.eventId);
-      if (state.status !== 'RUNNING' || !ware || ware.sold || !event) return false;
-      if (!ctx.systems.extraction.spendCoins(ware.price)) { emit({ type: 'EVENT_REFUSED', id: event.id, kind: 'MERCHANT', reason: 'COINS', price: ware.price }); return false; }
-      if (ware.kind === 'ITEM') ctx.systems.items.addItem(ware.id);
-      else if (ware.kind === 'CHARGE') ctx.systems.items.addCharge();
-      else if (ware.kind === 'PATCH') { ctx.heal(tamer, tamer.maxHp * ware.heal, 'MERCHANT'); if (alive(mate)) ctx.heal(mate, mate.maxHp * ware.heal, 'MERCHANT'); }
-      else if (ware.kind === 'BOON') ctx.systems.boons.earn('MERCHANT');
-      ware.sold = true;
-      remember(event);
-      emit({ type: 'BOUGHT', id: event.id, ware: ware.id, kind: ware.kind, price: ware.price, x: tamer.x, y: tamer.y });
-      return true;
-    },
-    step() {
-      let nearest = null, gap = Infinity;
-      for (const event of state.events) {
-        if (event.status === 'ACTIVE' && event.kind === 'TRIAL') { stepTrial(event); continue; }
-        if (event.status !== 'READY' || !near(event)) continue;
-        const far = Math.hypot(tamer.x - event.x, tamer.y - event.y);
-        if (far < gap) { gap = far; nearest = event; }
-      }
-      const was = state.nearEvent;
-      state.nearEvent = nearest?.id ?? null;
-      if (state.nearEvent !== was && nearest) emit({ type: 'EVENT_NEAR', id: nearest.id, kind: nearest.kind, x: nearest.x, y: nearest.y });
-      // A merchant's stall is open while the tamer stands by it.
-      const stall = nearest?.kind === 'MERCHANT' ? nearest : null;
-      if (stall && state.shop?.eventId !== stall.id) { state.shop = { eventId: stall.id, wares: stall.wares }; emit({ type: 'SHOP_OPEN', id: stall.id }); }
-      else if (!stall && state.shop) { emit({ type: 'SHOP_CLOSE', id: state.shop.eventId }); state.shop = null; }
-    },
+    forSeat,
+    /** Trials running in the zone; each seat's own part steps after (forSeat().step). */
+    step() { for (const event of state.events) if (event.status === 'ACTIVE' && event.kind === 'TRIAL') stepTrial(event); },
     /** A zone body's life is raised by the curses of this trip. */
     enemyHpScale: () => 1 + rules.cursed.enemyHpPerCurse * state.curses,
     carryOut: () => ({ curses: state.curses })

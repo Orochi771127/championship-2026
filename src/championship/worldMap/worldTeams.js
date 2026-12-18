@@ -16,6 +16,9 @@
 // starts in a zone of its own. Seats no person takes are played here; the record's `ai` flag
 // says so and nothing drawn reads it. Away from the player the trip goes on: two entrants
 // in one zone may fight, the wild takes some, and the HUD counts who is left.
+//
+// WORLD_ONLINE_20261218: a zone may hold several people (seats). A team at war fights one seat
+// (`team.foe`); a shared trip hands over its records and moves the entrants that have no body itself.
 
 import { action, BT_FAILURE, BT_SUCCESS, combine, condition, curves, selector, sequence } from './worldBehavior.js';
 import { resolveWorldPartner, worldDefaultBurst } from './worldBattleMoves.js';
@@ -69,8 +72,11 @@ export function rollWorldTeams(world, random, rules = WORLD_TEAM_RULES, entrants
 
 export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
   const { state, zone, world, carry, random, terrain, emit, alive, gap, hurt, heal, makeBody, setIntent, runIntent, stepCaster, foesOf, teams, feuds, outsiders, tamers } = ctx;
-  const battleRules = ctx.rules, player = ctx.player;
-  const records = carry?.rivals ? carry.rivals.map(record => ({ ...record })) : rollWorldTeams(world, random.fork('teams'), rules, ctx.entrants ?? null);
+  const battleRules = ctx.rules;
+  // WORLD_ONLINE_20261218: a shared trip hands over its own records (the trip moves entrants between zones);
+  // one person's trip carries copies from zone to zone.
+  const shared = Array.isArray(ctx.sharedRivals), tripTeams = ctx.tripTeams ?? null;
+  const records = shared ? ctx.sharedRivals : carry?.rivals ? carry.rivals.map(record => ({ ...record })) : rollWorldTeams(world, random.fork('teams'), rules, ctx.entrants ?? null);
   const byMap = world ? new Map(world.zones.map(entry => [entry.mapId, entry])) : null;
   const here = [];          // team objects in this zone
   state.rivals = records;
@@ -141,8 +147,9 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
     const door = fromMap ? zone.exits.find(exit => exit.toMap === fromMap) : null;
     let spot = door ? exitDoor(door) : null;
     if (!spot) {
-      // Already here when the player walks in: at a pack's place, far from the player's way in.
-      const places = ctx.packs.filter(pack => !pack.boss && Math.hypot(pack.x - state.tamer.x, pack.y - state.tamer.y) > 480);
+      // Already here when a person walks in: at a pack's place, far from every person's way in.
+      const people = ctx.seats().map(seat => seat.tamer);
+      const places = ctx.packs.filter(pack => !pack.boss && people.every(tamer => Math.hypot(pack.x - tamer.x, pack.y - tamer.y) > 480));
       const place = places.length ? places[Math.floor(random.next() * places.length)] : { x: WORLD_ZONE_SIZE / 2, y: WORLD_ZONE_SIZE / 2 };
       spot = { x: place.x + 30, y: place.y + 20 };
     }
@@ -160,7 +167,7 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
       thinkAt: state.time + random.next() * rules.tamer.think, decideAt: state.time + 2, calmAt: 0, standAt: 0, extractAt: 0, plan: 'ROAM', away: false };
     state.enemies.push(lead, mate); outsiders.push(lead, mate); tamers.push(lead);
     teams.set(record.id, team); here.push(team);
-    if (record.feud) feuds.add(record.id);
+    if (record.feud) { if (ctx.soleSeatId()) { feuds.add(record.id); team.foe = ctx.soleSeatId(); } else record.feud = false; }
     news('RIVAL_ENTER', record, { x: lead.x, y: lead.y, speciesId: kit.speciesId, level: record.level });
     return team;
   }
@@ -172,16 +179,21 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
       const out = outsiders.indexOf(body); if (out >= 0) outsiders.splice(out, 1);
     }
     const watcher = tamers.indexOf(team.tamer); if (watcher >= 0) tamers.splice(watcher, 1);
-    teams.delete(team.id); feuds.delete(team.id); record.feud = false;
+    teams.delete(team.id); feuds.delete(team.id); record.feud = false; team.foe = null;
     here.splice(here.indexOf(team), 1);
-    if (state.focusId === team.tamer.id || state.focusId === team.partner.id) state.focusId = null;
+    ctx.forgetBody(team.tamer.id, team.partner.id);
     if (how) news(how, record, { x: team.tamer.x, y: team.tamer.y });
   }
-  function startFeud(teamId, reason) {
+  /** A team turns on one person (seat: their seat id; one person's trip may leave it out). */
+  function startFeud(teamId, reason, seat = ctx.soleSeatId()) {
     const team = teams.get(teamId);
-    if (!team || team.player || feuds.has(teamId)) return;
-    feuds.add(teamId); team.record.feud = true; team.calmAt = 0;
-    news('RIVAL_HOSTILE', team.record, { reason, x: team.tamer.x, y: team.tamer.y });
+    if (!team || team.player || feuds.has(teamId) || !ctx.seatById(seat)) return;
+    feuds.add(teamId); team.record.feud = true; team.calmAt = 0; team.foe = seat;
+    news('RIVAL_HOSTILE', team.record, { reason, x: team.tamer.x, y: team.tamer.y, seat });
+  }
+  function calm(team, seat = team.foe) {
+    feuds.delete(team.id); team.record.feud = false; team.calmAt = 0; team.focusId = null; team.foe = null;
+    news('RIVAL_CALM', team.record, { seat });
   }
 
   // ---- a tamer's decisions -------------------------------------------------------------------
@@ -189,7 +201,7 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
   function inMark(b) {
     b.mark = null;
     for (const mark of state.telegraphs) {
-      if (mark.resolved || (mark.team !== 'W' && !(mark.team === 'P' && feuds.has(b.team.id)))) continue;
+      if (mark.resolved || (mark.team !== 'W' && !(mark.team === b.team.foe && feuds.has(b.team.id)))) continue;
       if (mark.hitsAt - b.now < 1.3 && ctx.insideMark(mark, b.self, 6) && (!b.mark || mark.hitsAt < b.mark.hitsAt)) b.mark = mark;
     }
     return b.mark !== null;
@@ -234,10 +246,12 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
     if (!door) return BT_FAILURE;
     team.plan = how === 'RIVAL_FLED' ? 'FLEE' : 'LEAVE'; team.strategy = 'GUARD'; team.focusId = null;
     if (gap(door, b.self) <= 22) {
+      const from = team.record.mapId;
       team.record.mapId = byMap ? door.toMap : team.record.mapId; team.record.arrivedAt = state.time;
       team.record.nextTravelAt = state.time + random.range(rules.travel[0], rules.travel[1]);
       if (!byMap) team.record.status = 'GONE';
       depart(team, how);
+      if (tripTeams && byMap) tripTeams.moved(team.record, from);
       return BT_SUCCESS;
     }
     setIntent(b.self, 'TO', door.x, door.y, how === 'RIVAL_FLED' ? 1.15 : 1, 8, true);
@@ -254,14 +268,16 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
     } else setIntent(self, 'HOLD');
   }
   function fightPlayer(b) {
-    const team = b.team, tamer = state.tamer, mate = state.partner;
+    const team = b.team, foe = ctx.seatById(team.foe);
+    if (!foe) { calm(team, null); return BT_SUCCESS; }
+    const tamer = foe.tamer, mate = foe.mate;
     team.plan = 'FEUD'; team.strategy = 'ATTACK';
     // Go for the tamer when the partner is away from them or down; otherwise break the partner first.
     const exposed = !alive(mate) || gap(mate, tamer) > 150;
     team.focusId = exposed ? tamer.id : mate.id;
     standBack(b, exposed ? tamer : mate);
     const far = gap(b.self, tamer);
-    if (far > rules.feud.calmRange) { if (!team.calmAt) team.calmAt = b.now + rules.feud.calmSeconds; else if (b.now >= team.calmAt) { feuds.delete(team.id); team.record.feud = false; team.calmAt = 0; team.focusId = null; news('RIVAL_CALM', team.record); } }
+    if (far > rules.feud.calmRange) { if (!team.calmAt) team.calmAt = b.now + rules.feud.calmSeconds; else if (b.now >= team.calmAt) calm(team); }
     else team.calmAt = 0;
     return BT_SUCCESS;
   }
@@ -340,18 +356,21 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
     action(idle)
   );
 
-  // Does this team go for the player? Strength, what the player carries, and its own nerve.
+  // Does this team go for a person? The nearest one in sight: strength, what they carry, and its own nerve.
   function weighFeud(team, now) {
     team.decideAt = now + rules.feud.decideEvery;
-    const tamer = state.tamer, mate = state.partner;
-    if (feuds.has(team.id) || !alive(tamer) || gap(team.tamer, tamer) > rules.sight || !alive(team.partner)) return;
+    if (feuds.has(team.id) || !alive(team.partner)) return;
+    let seat = null, near = rules.sight;
+    for (const other of ctx.seats()) { if (!alive(other.tamer)) continue; const far = gap(team.tamer, other.tamer); if (far <= near) { near = far; seat = other; } }
+    if (!seat) return;
+    const mate = seat.mate;
     const mine = hurtShare(team.partner) * team.partner.maxHp * (1 + 0.08 * team.record.level);
-    const theirs = (alive(mate) ? hurtShare(mate) * mate.maxHp : 1) * (1 + 0.08 * state.level);
+    const theirs = (alive(mate) ? hurtShare(mate) * mate.maxHp : 1) * (1 + 0.08 * seat.state.level);
     scores[0] = curves.linear(mine / theirs, 0.6, 1.4);
-    scores[1] = Math.max(0.3, curves.linear(ctx.systems.extraction.carried.coins, 40, 500));
+    scores[1] = Math.max(0.3, curves.linear(seat.systems.extraction.carried.coins, 40, 500));
     scores[2] = team.plan === 'BOSS' && bossHere() ? 0.45 : 1;
     scores[3] = team.record.bold;
-    if (combine(scores, 4) >= rules.feud.threshold) startFeud(team.id, 'AMBUSH');
+    if (combine(scores, 4) >= rules.feud.threshold) startFeud(team.id, 'AMBUSH', seat.id);
   }
 
   function stepTeam(team, dt) {
@@ -384,13 +403,24 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
       for (const record of records) {
         if (record.status !== 'ACTIVE') continue;
         if (record.mapId === zone.mapId && here.length < rules.hereMax) arrive(record);
-        else advanceAway(record);
+        else if (!tripTeams) advanceAway(record);
       }
     },
     step(dt) {
       for (const team of here.slice()) stepTeam(team, dt);
-      for (const record of records) if (record.status === 'ACTIVE' && !teams.has(record.id)) advanceAway(record);
+      // A shared trip moves the entrants that have no body (the trip's director); one person's trip does it here.
+      if (!tripTeams) for (const record of records) if (record.status === 'ACTIVE' && !teams.has(record.id)) advanceAway(record);
     },
+    /** A shared trip: an entrant walks in from fromMap (null: it was here already). False when the zone holds enough. */
+    admit(record, fromMap = null) {
+      if (teams.has(record.id) || here.length >= rules.hereMax || record.status !== 'ACTIVE') return false;
+      arrive(record, fromMap);
+      return true;
+    },
+    /** A seat is gone from the zone: the teams that fought it let it be. */
+    forgetSeat(seat) { for (const team of here) if (team.foe === seat) calm(team, seat); },
+    /** The entrants with a body here, as the trip should know them (life shares). */
+    sync() { for (const team of here) { team.record.tamerShare = team.tamer.hp / team.tamer.maxHp; team.record.partnerShare = Math.max(0, team.partner.hp / team.partner.maxHp); } },
     startFeud,
     /** A team's own kill pays that team. */
     pay(teamId, coins) { const team = teams.get(teamId); if (team && !team.player) team.record.coins += coins; },
@@ -398,7 +428,7 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
     onDown(body, source) {
       const team = teams.get(body.team);
       if (!team) return;
-      if (body.kind === 'RIVAL_PARTNER') { if (source?.team === 'P') ctx.grantXp(battleRules.xp.RIVAL_PARTNER); emit({ type: 'RIVAL_PARTNER_DOWN', teamId: team.id, name: team.record.name, x: body.x, y: body.y }); return; }
+      if (body.kind === 'RIVAL_PARTNER') { ctx.seatOf(source)?.grantXp(battleRules.xp.RIVAL_PARTNER); emit({ type: 'RIVAL_PARTNER_DOWN', teamId: team.id, name: team.record.name, x: body.x, y: body.y }); return; }
       // The tamer is out: what the team carried lies on the ground, and the team is gone from the trip.
       const record = team.record, coins = record.coins + rules.loot.coinsPerLevel * record.level, items = ctx.systems.items;
       for (let i = 0; i < 3; i++) items.drop(body.x + Math.cos(i * 2.1) * 16, body.y + Math.sin(i * 2.1) * 12, 'COINS', Math.round(coins / 3));
@@ -406,10 +436,11 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
       record.coins = 0; record.status = 'OUT';
       team.partner.hp = 0;
       depart(team, null);
-      news('RIVAL_DEFEATED', record, { x: body.x, y: body.y, by: source?.team ?? null });
+      const by = ctx.seatOf(source);
+      news('RIVAL_DEFEATED', record, { x: body.x, y: body.y, by: source?.team ?? null, ...(by && !ctx.solo ? { byName: by.name } : {}) });
     },
-    /** Teams in this zone (for the scene's labels): { id, name, look, plan, hostile, tamerId, partnerId, level }. */
-    list: () => here.map(team => ({ id: team.id, name: team.record.name, look: team.record.look, plan: team.plan, hostile: feuds.has(team.id), tamerId: team.tamer.id, partnerId: team.partner.id, level: team.record.level })),
+    /** Teams in this zone (for the scene's labels): { id, name, look, plan, hostile, tamerId, partnerId, level }. seat: whose view (hostile to them). */
+    list: (seat = ctx.soleSeatId()) => here.map(team => ({ id: team.id, name: team.record.name, look: team.record.look, plan: team.plan, hostile: feuds.has(team.id) && team.foe === seat, tamerId: team.tamer.id, partnerId: team.partner.id, level: team.record.level })),
     carryOut() {
       for (const team of here) {
         team.record.tamerShare = team.tamer.hp / team.tamer.maxHp; team.record.partnerShare = Math.max(0, team.partner.hp / team.partner.maxHp);
