@@ -12,6 +12,7 @@
 // hidden page holds the clock until it is visible again. No animation-frame
 // loop and no second ticker.
 
+import { AI_CHAN_PORTRAITS, getGuideAppearance, resolveGuideAppearance } from "../aiChanGuide.js";
 import { STORY_RIFT_CHAPTERS, STORY_RIFT_SPEAKERS, storyRiftText, storyRiftSpeakerName, validateStoryRiftChapter } from "../../data/storyRiftChapters.js";
 
 export const STORY_EMOTE_HOLD_MS = 300;
@@ -51,6 +52,8 @@ export function createHybridStoryDirector({
     if (speaker === "partner") return { kind: "image", species, src: params.partnerPortrait?.src ?? null, alt: params.partner ?? "" };
     if (speaker === "echo") return { kind: "silhouette", species, src: params.partnerPortrait?.src ?? null, alt: "" };
     if (speaker === "navi") return { kind: "navi" };
+    // Ai-chan speaks in the form the player chose for her (Owner 2026-12-18: she replaces NAVI on the story map).
+    if (speaker === "aichan") { const art = AI_CHAN_PORTRAITS[resolveGuideAppearance(params.guideForm ?? getGuideAppearance())]; return { kind: "image", species: null, src: art.src, alt: "" }; }
     return null;
   }
 

@@ -1,5 +1,18 @@
 # Championship Owner Direction
 
+<!-- record-id: STORY_STOP_BLEED_20261218 -->
+## 2026-12-18 — Story mode: Ai-chan opens the story map, continuity holes closed
+
+Second batch of the same 12-18 diagnosis (record `OPENING_REWRITE_20261218` below). Story mode is delegated (ask only about plot); nothing here changes where the plot goes.
+
+- **The story map's first three cells.** The prologue cell replayed the old world-origin lore and the first-resonance cell had NAVI order a player who may be fifty hours in to feed the partner. The prologue now replays the opening's call (「外面有人嗎？」 … 叩、叩 … 「有。」); Ai-chan, in the form the player chose, speaks NAVI's lines in all three cells and teaches the two-tap signal instead of the feeding order. Card titles and summaries follow.
+- **Part one to part two.** Part one ends before the promised local final against Rin, yet part two called the player 「地方冠軍」. Now the final was called off after the evacuation, Rin is 「先記著」, and everyone who held the evacuation line was invited to the regional cup.
+- **Subaru's partner has a name: 小金平** (en/vi Konpei, ja こんぺい, th คนเป), after the star candy it steals. The scoreboard now eats that name in the quarter-final, and Subaru calls it back by it.
+- **Choices are heard.** Chapter 11's thanks no longer credits only 「喊停」, whichever option was picked. Chapter 5's two answers to Hush each get the partner's own line before they meet.
+- **Smaller:** the part-two side story no longer says the train doors are not open yet; 「贏球」 → 「贏」; the AIN_9 teaser asks instead of telling what is in the pipes.
+
+Left for the scene batch: part three's fifth request (the gears) still comes after the purge deadline.
+
 <!-- record-id: OPENING_REWRITE_20261218 -->
 ## 2026-12-18 — The New Game opening follows one distress call
 
