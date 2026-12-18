@@ -161649,7 +161649,7 @@
     },
     {
       "path": "src/championship/worldMap/worldBattle.js",
-      "sha256": "10a6bbb652111e1e0940e5630fe948a0a29f9e8cc8387d9358a87e132c6faea5"
+      "sha256": "153c4713ff36c9c2ab889f07344b67a99490c1262f17a8e553b5738ee7ef1e52"
     },
     {
       "path": "src/championship/worldMap/worldBattleAi.js",

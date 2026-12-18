@@ -320,6 +320,7 @@
     "tests/championship-world-map-teams-cases.mjs",
     "tests/championship-world-map-online-cases.mjs",
     "tests/championship-world-map-online-trip-cases.mjs",
+    "tests/championship-world-trip-server-cases.mjs",
     "tests/championship-world-map-trip-cases.mjs",
     "tests/championship-hunt-spawn-cases.mjs",
     "tests/championship-hunt-spawn-spread-cases.mjs",

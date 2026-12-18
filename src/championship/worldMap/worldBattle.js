@@ -1258,6 +1258,8 @@ export function createZoneCore({ terrain, zone, seed = 1, world = null, roster =
     holds: teamId => teams.has(teamId) && !seatsByTeam.has(teamId),
     /** How many entrants have a body here. */
     crowd: () => systems.teams.size(),
+    /** Are these two sides (seat ids or entrant ids) fighting each other here? */
+    atWar: (a, b) => atWar(a, b),
     diagnostics: () => ({ bodies: state.enemies.length + seatList.length * 2, wildAlive: wildAlive(), bullets: state.bullets.length, bulletsSkipped, marks: state.telegraphs.length, floods: nav.floods, packs: packs.length })
   });
 }

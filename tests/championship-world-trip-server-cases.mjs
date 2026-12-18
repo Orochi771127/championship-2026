@@ -1,0 +1,321 @@
+// World map online, step 3 (WORLD_ONLINE_20261218): the trip server (server/world-trip) and what it sends a device
+// (src/championship/worldMap/worldWire.js), run in Node with a stand-in for Cloudflare. Time is a number the tests move.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+import { TRIP_ROOM_RULES, createTripRoom, tripName } from '../server/world-trip/tripRoom.mjs';
+import { lobbyClass, tripClass, tripEntry } from '../server/world-trip/tripObject.mjs';
+import { partnerOk, tripMaker } from '../server/world-trip/tripWorld.mjs';
+import { WORLD_TRIP_RULES } from '../src/championship/worldMap/worldTrip.js';
+import { createWorldMirror } from '../src/championship/worldMap/worldWire.js';
+
+const expansions = JSON.parse(readFileSync(new URL('../src/data/championship/catalogs/hunt-art-expansions-20261023.json', import.meta.url), 'utf8'));
+const makeTrip = tripMaker(expansions);
+const shortTrip = tripMaker(expansions, { rules: { ...WORLD_TRIP_RULES, lastMinute: 3 } });
+const SPECIES = ['species-035', 'species-061', 'species-150', 'species-187'];
+const hello = (i, extra = {}) => ({ k: 'hello', v: 1, name: ['阿明', '小晴', '阿哲', 'Mika'][i] ?? `訪客${i}`, look: i % 16, partner: { speciesId: SPECIES[i % 4] }, ...extra });
+const T0 = 1_700_000_000_000;
+const roomOf = (opts = {}) => createTripRoom({ id: 'abcdefghij', now: T0, makeTrip, partnerOk, seed: 7, worldSeed: 5, ...opts });
+const to = (out, token) => out.filter(entry => entry.to === token).map(entry => entry.msg);
+/** No text a device is sent may say which seats are people: no ai flag, no S1 / R3 side names, no trip seed. */
+function assertNothingTells(messages) {
+  const text = JSON.stringify(messages);
+  assert.doesNotMatch(text, /"ai"/);
+  assert.doesNotMatch(text, /"(S|R)\d+"/);
+  assert.doesNotMatch(text, /"seed"/);
+}
+/** Two people sat down and the wait ran out; returns the room, their tokens and the start messages. */
+function started(count = 2, opts = {}) {
+  const room = roomOf(opts), tokens = [];
+  for (let i = 0; i < count; i++) tokens.push(room.sit({ hello: hello(i), newToken: `tok-${i}` }, T0 + i).token);
+  const step = room.pump(T0 + TRIP_ROOM_RULES.fillMs);
+  return { room, tokens, out: step.out };
+}
+/** The room's clock runs `ms` in 50 ms beats; each person says a heartbeat every second. */
+function play(room, tokens, from, ms, stickOf = () => null) {
+  const got = [];
+  for (let t = from + 50; t <= from + ms; t += 50) {
+    for (const token of tokens) {
+      const stick = stickOf(token, t);
+      if (stick) got.push(...room.hear(token, { k: 'in', ...stick }, t).out);
+      else if ((t - from) % 1000 === 0) got.push(...room.hear(token, { k: 'hb' }, t).out);
+    }
+    got.push(...room.pump(t).out);
+  }
+  return got;
+}
+
+test('the wait says only "matching" and the start shows all sixteen at once', () => {
+  const room = roomOf();
+  const a = room.sit({ hello: hello(0), newToken: 'tok-a' }, T0), b = room.sit({ hello: hello(1), newToken: 'tok-b' }, T0 + 500);
+  assert.ok(a.ok && b.ok);
+  const wait = to(b.out, 'tok-b')[0];
+  assert.equal(wait.k, 'wait');
+  assert.equal(wait.fillBy, T0 + TRIP_ROOM_RULES.fillMs, 'one clock for the whole wait');
+  assert.deepEqual(Object.keys(wait).sort(), ['fillBy', 'k', 'phase', 'token', 'v'], 'no count and no names while waiting');
+  assert.equal(room.pump(T0 + 5000).out.length, 0);
+  const { out } = room.pump(T0 + TRIP_ROOM_RULES.fillMs);
+  const startA = to(out, 'tok-a')[0], startB = to(out, 'tok-b')[0];
+  assert.equal(startA.k, 'start');
+  assert.equal(startA.board.length, 16);
+  for (const entry of startA.board) assert.deepEqual(Object.keys(entry).sort(), ['look', 'name', 'seat']);
+  assert.notEqual(startA.seat, startB.seat);
+  assert.equal(startA.world, 5, 'the world seed, so the device draws the same zones');
+  assert.ok(startA.view && startA.view.b.length >= 14, 'the first view comes with the start');
+  assertNothingTells(out);
+  assert.equal(room.phase, 'PLAY');
+});
+
+test('who may sit: partners the world map knows, sixteen at most, nobody after the start', () => {
+  const room = roomOf();
+  assert.equal(room.sit({ hello: hello(0, { partner: { speciesId: 'species-999' } }), newToken: 'x' }, T0).reason, 'PARTNER');
+  assert.equal(room.sit({ hello: hello(0, { partner: null }), newToken: 'x' }, T0).reason, 'PARTNER');
+  for (let i = 0; i < 15; i++) assert.ok(room.sit({ hello: hello(i), newToken: `tok-${i}` }, T0).ok);
+  assert.equal(room.phase, 'FILL');
+  const last = room.sit({ hello: hello(15), newToken: 'tok-15' }, T0 + 10);
+  assert.ok(last.ok);
+  assert.equal(room.phase, 'PLAY', 'a full trip starts at once');
+  assert.equal(to(last.out, 'tok-0')[0].k, 'start');
+  assert.equal(to(last.out, 'tok-0')[0].board.length, 16);
+  assert.equal(room.sit({ hello: hello(16), newToken: 'tok-16' }, T0 + 20).reason, 'TRIP_STARTED');
+  assert.equal(room.sit({ token: 'never-given' }, T0 + 20).reason, 'SEAT_GONE');
+  assert.equal(tripName('  阿明\u202e\n  '), '阿明');
+  assert.equal([...tripName('一二三四五六七八九十十一十二十三')].length, TRIP_ROOM_RULES.nameChars);
+});
+
+test('leaving the wait frees the seat; a wait nobody stays for ends without a trip', () => {
+  const room = roomOf();
+  room.sit({ hello: hello(0), newToken: 'tok-a' }, T0);
+  room.sit({ hello: hello(1), newToken: 'tok-b' }, T0);
+  assert.ok(room.hear('tok-a', { k: 'bye' }, T0 + 100).left);
+  assert.equal(room.count(), 1);
+  room.drop('tok-b');
+  const end = room.pump(T0 + TRIP_ROOM_RULES.fillMs);
+  assert.equal(end.over, true);
+  assert.equal(room.phase, 'OVER');
+  assert.equal(room.trip, null);
+});
+
+test('the beat: ten views a second, sticks move the tamer, moves answer by number', () => {
+  const { room, tokens } = started(2);
+  const [a, b] = tokens, trip = room.trip;
+  const pid = trip.people()[0].id, from = trip.seatOf(pid).state.tamer.x;
+  const out = play(room, tokens, T0 + TRIP_ROOM_RULES.fillMs, 2000, token => (token === a ? { x: 1, y: 0 } : null));
+  const views = to(out, a).filter(msg => msg.k === 'v');
+  assert.ok(views.length >= 19 && views.length <= 21, `views ${views.length}`);
+  assert.ok(views.every(msg => msg.view && Array.isArray(msg.view.b) && Array.isArray(msg.e)));
+  assert.notEqual(trip.seatOf(pid).state.tamer.x, from, 'the stick moved the tamer');
+  assertNothingTells(out);
+  const t = T0 + TRIP_ROOM_RULES.fillMs + 2100;
+  const did = room.hear(a, { k: 'do', verb: 'dodge', a: [-1, 0], n: 7 }, t).out;
+  assert.deepEqual(to(did, a)[0], { k: 'did', n: 7, ok: true });
+  assert.equal(room.hear(a, { k: 'do', verb: 'constructor', n: 8 }, t).out.length, 0, 'only the game\'s own moves');
+  assert.equal(room.hear(a, { k: 'do', verb: 'focus', a: [{ evil: 1 }], n: 9 }, t).out.length, 0, 'only numbers and short ids');
+  assert.equal(room.hear(b, { k: 'in', x: 1e300, y: NaN }, t).out.length, 0);
+});
+
+test('a dropped line: the seat waits, the device comes back with its token and is drawn in again', () => {
+  const { room, tokens } = started(2);
+  const [a] = tokens, trip = room.trip, pid = trip.people()[0].id;
+  let t = T0 + TRIP_ROOM_RULES.fillMs;
+  play(room, tokens, t, 1000); t += 1000;
+  room.drop(a);
+  assert.equal(room.online(), 1);
+  const quiet = play(room, tokens.slice(1), t, 1000); t += 1000;
+  assert.equal(to(quiet, a).length, 0, 'nothing is sent down a dropped line');
+  const back = room.sit({ token: a }, t);
+  assert.ok(back.ok);
+  const welcome = to(back.out, a)[0];
+  assert.equal(welcome.k, 'start');
+  assert.ok(welcome.view.fresh, 'the device draws its zone from scratch');
+  assert.equal(room.online(), 2);
+  assert.equal(trip.people()[0].id, pid);
+});
+
+test('a silent line is dropped, and gone longer than the grace its tamer falls where it stands', () => {
+  const { room, tokens } = started(2);
+  const [a, b] = tokens;
+  let t = T0 + TRIP_ROOM_RULES.fillMs, closed = [];
+  for (let i = 0; i < 12 * 20; i++) {
+    t += 50;
+    if (i % 20 === 0) room.hear(b, { k: 'hb' }, t);
+    closed.push(...(room.pump(t).closing ?? []));
+  }
+  assert.deepEqual(closed, [a]);
+  play(room, [b], t, (WORLD_TRIP_RULES.awayGrace + 2) * 1000);
+  assert.equal(room.trip.people()[0].status, 'DEFEATED');
+  assert.equal(room.trip.people()[0].summary.reason, 'AWAY');
+  assert.equal(room.trip.people()[1].status, 'RUNNING');
+});
+
+test('the end: everybody is told how it went, and only the server keeps who played which seat', () => {
+  const room = roomOf({ makeTrip: shortTrip });
+  room.sit({ hello: hello(0), newToken: 'tok-a' }, T0);
+  room.sit({ hello: hello(1), newToken: 'tok-b' }, T0);
+  room.pump(T0 + TRIP_ROOM_RULES.fillMs);
+  const out = play(room, ['tok-a', 'tok-b'], T0 + TRIP_ROOM_RULES.fillMs, 4000);
+  const over = to(out, 'tok-a').find(msg => msg.k === 'over');
+  assert.ok(over, 'the trip ended');
+  assert.equal(over.results.length, 2);
+  const ends = to(out, 'tok-a').filter(msg => msg.end);
+  assert.equal(ends.length, 1, 'one end for each person');
+  assert.equal(ends[0].end.summary.entrants.seats, 16);
+  assert.equal(room.phase, 'OVER');
+  assertNothingTells(out);
+  const record = room.record();
+  assert.equal(record.people, 2);
+  assert.equal(record.results.length, 2);
+  assert.equal(record.entrants.length, 14);
+  assert.ok(record.entrants.every(entrant => entrant.ai === true));
+});
+
+test('the device\'s mirror keeps one state and one object per body, and follows the zone', () => {
+  const { room, tokens, out } = started(1);
+  const mirror = createWorldMirror({ kitOf: speciesId => ({ speciesId, moves: [] }) });
+  const state = mirror.state;
+  mirror.apply(to(out, tokens[0])[0].view);
+  const tamer = state.tamer, firstFoe = state.enemies[0];
+  assert.equal(tamer.kind, 'TAMER');
+  assert.equal(state.partner.kit.speciesId, SPECIES[0]);
+  const views = to(play(room, tokens, T0 + TRIP_ROOM_RULES.fillMs, 3000), tokens[0]).filter(msg => msg.view);
+  for (const msg of views) mirror.apply(msg.view);
+  assert.equal(mirror.state, state);
+  assert.equal(state.tamer, tamer, 'the scene holds on to body objects');
+  if (firstFoe && state.enemies.includes(firstFoe)) assert.equal(mirror.body(firstFoe.id), firstFoe);
+  const real = room.trip.seatOf(room.trip.people()[0].id).state;
+  assert.ok(Math.abs(state.tamer.tx - real.tamer.x) < 30, 'the mirror is where the server is (one view behind at most)');
+  assert.equal(state.level, real.level);
+  mirror.glide(0.05);
+  assert.ok(Number.isFinite(state.tamer.x) && state.time > 0);
+});
+
+// ---- the Durable Objects, through the Worker ----------------------------------------------------
+
+const clock = { t: T0 };
+class ServerSocket {
+  readyState = 1; out = []; closed = null; listeners = {};
+  accept() {}
+  addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
+  emit(type, event = {}) { for (const fn of this.listeners[type] ?? []) fn(event); }
+  send(text) { if (this.readyState !== 1) throw new TypeError('closed'); this.out.push(text); }
+  close(code, reason) { if (this.readyState >= 2) return; this.readyState = 3; this.closed = { code, reason }; this.emit('close', { code }); }
+  take() { const got = this.out.map(text => JSON.parse(text)); this.out = []; return got; }
+}
+globalThis.WebSocketPair = class { constructor() { this[1] = new ServerSocket(); this[0] = { server: this[1] }; } };
+const NodeResponse = globalThis.Response;
+class StandInResponse {
+  constructor(body, init = {}) { Object.assign(this, { body, status: init.status ?? 200, webSocket: init.webSocket ?? null, headers: new Headers(init.headers ?? {}) }); }
+  static json(value, init = {}) { return Object.assign(new StandInResponse(JSON.stringify(value), init), { value }); }
+}
+function storage() {
+  const store = new Map(), ctx = { alarm: null };
+  ctx.storage = {
+    async put(key, value) { store.set(key, structuredClone(value)); },
+    async get(key) { return store.get(key); },
+    async delete(keys) { for (const key of [].concat(keys)) store.delete(key); },
+    async list({ prefix = '', reverse = false, limit = Infinity } = {}) {
+      const keys = [...store.keys()].filter(key => key.startsWith(prefix)).sort();
+      if (reverse) keys.reverse();
+      return new Map(keys.slice(0, limit).map(key => [key, structuredClone(store.get(key))]));
+    },
+    async setAlarm(t) { ctx.alarm = t; },
+    async deleteAlarm() { ctx.alarm = null; }
+  };
+  return ctx;
+}
+/** The Cloudflare side: namespaces of objects by name, the trip's timer, and the clock. */
+function cloud({ make = makeTrip } = {}) {
+  const timers = { list: new Map(), next: 1, setInterval(fn, ms) { const id = this.next++; this.list.set(id, { fn, ms, at: clock.t + ms }); return id; }, clearInterval(id) { this.list.delete(id); } };
+  const Base = class { constructor(ctx, env) { this.ctx = ctx; this.env = env; } };
+  const Trip = tripClass(Base, { makeTrip: make, partnerOk, now: () => clock.t, timers });
+  const Lobby = lobbyClass(Base, { now: () => clock.t });
+  const env = { ALLOWED_ORIGINS: 'http://127.0.0.1:8791' };
+  const space = Kind => { const objects = new Map(); return { objects, idFromName: name => name, get: name => { if (!objects.has(name)) objects.set(name, new Kind(storage(), env)); return objects.get(name); } }; };
+  env.TRIPS = space(Trip); env.LOBBY = space(Lobby);
+  const ask = (path, init = {}) => tripEntry.fetch(new Request(`https://world.example${path}`, { ...init, headers: { Origin: 'http://127.0.0.1:8791', ...(init.headers ?? {}) } }), env);
+  return {
+    env, timers,
+    lobby: () => env.LOBBY.get('lobby'),
+    seat: async (not = '') => (await ask(`/trips${not ? `?not=${not}` : ''}`, { method: 'POST' })).value.trip,
+    async line(trip, token = null) {
+      const answer = await ask(`/trips/${trip}${token ? `?token=${token}` : ''}`, { headers: { Upgrade: 'websocket' } });
+      return answer.webSocket.server;
+    },
+    say: (ws, msg) => ws.emit('message', { data: typeof msg === 'string' ? msg : JSON.stringify(msg) }),
+    /** Time passes: the trip's timer beats and its alarm fires when due. */
+    async advance(ms) {
+      const until = clock.t + ms;
+      for (;;) {
+        const trips = [...env.TRIPS.objects.values()];
+        const beats = [...timers.list.values()].map(entry => entry.at), alarms = trips.map(trip => trip.ctx.alarm ?? Infinity);
+        const next = Math.min(...beats, ...alarms);
+        if (next > until) break;
+        clock.t = Math.max(clock.t, next);
+        for (const entry of timers.list.values()) if (entry.at <= clock.t) { entry.at += entry.ms; entry.fn(); }
+        for (const trip of trips) if (trip.ctx.alarm !== null && trip.ctx.alarm <= clock.t) { trip.ctx.alarm = null; await trip.alarm(); }
+        await new Promise(resolve => setImmediate(resolve));
+      }
+      clock.t = until;
+    }
+  };
+}
+
+test('through the Worker: only the game\'s own page, a trip for whoever comes, a full trip run to its end', async () => {
+  globalThis.Response = StandInResponse;
+  try {
+    clock.t = T0;
+    const c = cloud({ make: shortTrip });
+    const stranger = await tripEntry.fetch(new Request('https://world.example/trips', { method: 'POST', headers: { Origin: 'https://elsewhere.example' } }), c.env);
+    assert.equal(stranger.status, 403);
+    const id = await c.seat();
+    assert.match(id, /^[a-z0-9]{10}$/);
+    assert.equal(await c.seat(), id, 'the next person joins the same trip');
+    const a = await c.line(id), b = await c.line(id);
+    c.say(a, hello(0)); c.say(b, hello(1));
+    const waitA = a.take()[0];
+    assert.equal(waitA.k, 'wait');
+    assert.equal(c.env.TRIPS.get(id).ctx.alarm, waitA.fillBy, 'the trip wakes itself when the wait is over');
+    const late = await c.line(id);
+    c.say(late, 'not json');
+    assert.equal(late.closed?.code, 4004, 'a line must start with its hello');
+    await c.advance(TRIP_ROOM_RULES.fillMs + 1000);
+    const startA = a.take().find(msg => msg.k === 'start');
+    assert.ok(startA, 'the trip started at fillBy');
+    assert.notEqual(await c.seat(), id, 'a started trip is no longer offered');
+    for (let i = 0; i < 40; i++) { c.say(a, { k: 'hb' }); c.say(b, { k: 'hb' }); await c.advance(100); }
+    const after = [...a.take(), ...b.take()];
+    assert.ok(after.some(msg => msg.k === 'over'), 'the short trip ended');
+    assertNothingTells(after);
+    assert.equal(a.closed?.reason, 'TRIP_OVER');
+    await new Promise(resolve => setImmediate(resolve));
+    const records = await c.lobby().records();
+    assert.equal(records.length, 1);
+    assert.equal(records[0].people, 2);
+    assert.equal(records[0].entrants.filter(entrant => entrant.ai).length, 14, 'the back office knows which seats were the game\'s');
+    assert.equal(c.timers.list.size, 0, 'the beat stopped');
+  } finally { globalThis.Response = NodeResponse; }
+});
+
+test('through the Worker: coming back with a token, a stranger\'s token, and a line that talks too fast', async () => {
+  globalThis.Response = StandInResponse;
+  try {
+    clock.t = T0 + 10_000_000;
+    const c = cloud();
+    const id = await c.seat();
+    const a = await c.line(id), b = await c.line(id);
+    c.say(a, hello(0)); c.say(b, hello(1));
+    const token = a.take()[0].token;
+    await c.advance(TRIP_ROOM_RULES.fillMs + 500);
+    a.close(1006);
+    const stranger = await c.line(id, 'not-a-seat');
+    assert.equal(stranger.take()[0].reason, 'SEAT_GONE');
+    const back = await c.line(id, token);
+    assert.equal(back.take().find(msg => msg.k === 'start')?.view?.fresh, 1);
+    for (let i = 0; i <= TRIP_ROOM_RULES.controlsPerWindow; i++) c.say(b, { k: 'do', verb: 'focus', a: [null] });
+    assert.equal(b.closed?.reason, 'TOO_FAST');
+    c.say(back, 'x'.repeat(TRIP_ROOM_RULES.controlBytes + 1));
+    assert.equal(back.closed?.reason, 'TOO_LARGE');
+    for (const timer of [...c.timers.list.keys()]) c.timers.clearInterval(timer);
+  } finally { globalThis.Response = NodeResponse; }
+});
