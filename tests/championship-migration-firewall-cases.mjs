@@ -82,7 +82,9 @@ test("runtime has no unapproved external repository, CDN, or research import", (
       assert.equal(config.schemaVersion, 1);
       assert.ok(config.supabaseUrl === '' || /^https:\/\/[a-z0-9]{20}\.supabase\.co$/i.test(config.supabaseUrl), 'supabaseUrl must be empty or a Supabase project host');
       assert.doesNotMatch(String(config.supabaseAnonKey ?? ''), /^sb_secret_/i, 'secret keys never enter the repository');
-      const { supabaseUrl, ...rest } = config;
+      // Owner 2026-12-18: the game's own room server is the one other address this file may carry.
+      assert.ok(config.arenaServerUrl === '' || config.arenaServerUrl === 'https://live.cyberpartnergame.com', 'arenaServerUrl must be empty or the game room server');
+      const { supabaseUrl, arenaServerUrl, ...rest } = config;
       return EXTERNAL_DEPENDENCY.test(JSON.stringify(rest));
     }
     if (relative(file) === 'src/championship/config/socialLinksConfig.js') {

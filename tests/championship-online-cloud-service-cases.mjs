@@ -60,21 +60,31 @@ test("the config stays offline until a Supabase URL and a browser-safe key are b
   // The simulated account screens are a page-config rehearsal, never something the shipped file can switch on.
   assert.equal(resolveOnlineServiceConfig({ file: { ...file, rehearsal: true }, runtime: null }).rehearsal, false);
   assert.equal(resolveOnlineServiceConfig({ file, runtime: { rehearsal: true } }).rehearsal, true);
-  // Shipped Alpha config: public telemetry URL & publishable key may be filled, while accountFeaturesEnabled MUST stay false.
+  // Shipped config since the official site opened (Owner 2026-12-18): accounts on with the four logins the Owner chose
+  // (no Apple until the game earns its fee), the game's own room server, and still no e-mail sign-in or bind gift.
   const shipped = JSON.parse(fs.readFileSync("src/data/championship/online-service.v1.json", "utf8"));
-  assert.equal(shipped.accountFeaturesEnabled, false);
+  assert.equal(shipped.accountFeaturesEnabled, true);
+  assert.deepEqual(shipped.oauthProviders, ["google", "facebook", "line", "discord"]);
+  assert.equal(shipped.arenaServerUrl, "https://live.cyberpartnergame.com");
   assert.equal(shipped.emailSignIn, false);
   assert.equal(shipped.bindRewardEnabled, false);
-  assert.doesNotMatch(String(shipped.supabaseAnonKey ?? ""), /^sb_secret_/i);
+  assert.match(String(shipped.supabaseAnonKey ?? ""), /^sb_publishable_/);
   const resolvedShipped = resolveOnlineServiceConfig({ file: shipped, runtime: null });
-  assert.equal(resolvedShipped.configured, false);
-  assert.equal(resolvedShipped.accountFeaturesEnabled, false);
+  assert.equal(resolvedShipped.configured, true);
+  assert.equal(resolvedShipped.accountFeaturesEnabled, true);
+  assert.deepEqual([...resolvedShipped.oauthProviders], ["google", "facebook", "line", "discord"]);
+  assert.equal(resolvedShipped.arenaServer, "https://live.cyberpartnergame.com");
   assert.equal(resolvedShipped.emailSignIn, false);
   assert.equal(resolvedShipped.bindReward, false);
   assert.equal(resolvedShipped.rehearsal, false);
-  assert.equal(resolvedShipped.url, "");
-  assert.equal(resolvedShipped.anonKey, "");
-  assert.equal(resolvedShipped.telemetryConfigured, Boolean(shipped.supabaseUrl && shipped.supabaseAnonKey));
+  assert.equal(resolvedShipped.url, shipped.supabaseUrl);
+  assert.equal(resolvedShipped.anonKey, shipped.supabaseAnonKey);
+  assert.equal(resolvedShipped.telemetryConfigured, true);
+  // The one switch still closes everything: the same file with it off resolves to no account features at all.
+  const switchedOff = resolveOnlineServiceConfig({ file: { ...shipped, accountFeaturesEnabled: false }, runtime: null });
+  assert.equal(switchedOff.configured, false);
+  assert.deepEqual([...switchedOff.oauthProviders], []);
+  assert.equal(switchedOff.url, "");
 });
 
 test("when accountFeaturesEnabled is false, filled Supabase credentials trigger ZERO account, friends, cloud-save, bind-reward or PvP requests", async () => {
@@ -82,7 +92,7 @@ test("when accountFeaturesEnabled is false, filled Supabase credentials trigger 
   const configs = [
     resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_abc" }, runtime: null }),
     resolveOnlineServiceConfig({ file: { supabaseUrl: PROJECT, supabaseAnonKey: "sb_publishable_abc", accountFeaturesEnabled: false, googleSignIn: true, oauthProviders: ["google", "discord"] }, runtime: null }),
-    resolveOnlineServiceConfig({ file: shipped, runtime: null })
+    resolveOnlineServiceConfig({ file: { ...shipped, accountFeaturesEnabled: false }, runtime: null })
   ];
   for (const config of configs) {
     assert.equal(config.configured, false);
