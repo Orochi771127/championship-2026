@@ -91,7 +91,7 @@ test("showcase copy is complete in all five locales and fills placeholders", () 
     assert.deepEqual(Object.keys(JUICY_SHOWCASE_TEXT[locale]).sort(), [...keys].sort(), `${locale} has every key`);
     for (const key of keys) assert.ok(JUICY_SHOWCASE_TEXT[locale][key].trim().length > 0, `${locale}:${key}`);
   }
-  assert.equal(juicyText("evolution.plate", { name: "岩甲穿獸", stage: "成長期" }, "zh-Hant"), "岩甲穿獸 · 成長期");
+  assert.equal(juicyText("evolution.plate", { name: "岩甲穿獸", stage: "成長體" }, "zh-Hant"), "岩甲穿獸 · 成長體");
   assert.equal(juicyText("preview.power", { value: 400 }, "en"), "Power 400");
 });
 
@@ -211,13 +211,13 @@ test("preview: tap settles, a second tap leaves, the node and its art are releas
   const doc = fakeDocument(), timers = fakeTimers(), host = doc.createElement("div");
   let done = 0;
   const run = playCyberMorphEvolution({ host, doc, ...timers, mode: "preview",
-    from: { name: "鎧焰蜥", portrait: { src: "a.webp" } }, to: { name: "地炎暴牙", stageLabel: "成熟期", portrait: { src: "b.webp" } },
+    from: { name: "鎧焰蜥", portrait: { src: "a.webp" } }, to: { name: "地炎暴牙", stageLabel: "成熟體", portrait: { src: "b.webp" } },
     traits: ["龍屬性值 至少 20"], special: { name: "焚天炎砲" }, onDone: () => done++ });
   const root = host.querySelector(".cm-morph");
   assert.ok(root, "one overlay on the host");
   assert.equal(root.dataset.mode, "preview");
   assert.match(root.querySelector(".cm-morph__plate").text, /進化完成！/);
-  assert.match(root.querySelector(".cm-morph__plate").text, /【地炎暴牙 · 成熟期】/);
+  assert.match(root.querySelector(".cm-morph__plate").text, /【地炎暴牙 · 成熟體】/);
   assert.match(root.querySelector(".cm-morph__panel").text, /龍屬性值 至少 20/);
   assert.match(root.querySelector(".cm-morph__panel").text, /焚天炎砲/);
   root.dispatch("pointerdown");
@@ -236,7 +236,7 @@ test("live: a tap asks the native clock to hurry; the real stat change rolls in 
   const doc = fakeDocument(), timers = fakeTimers(), host = doc.createElement("div");
   const speeds = [];
   const run = playCyberMorphEvolution({ host, doc, ...timers, mode: "live", onSpeed: rate => speeds.push(rate),
-    from: { name: "鎧焰蜥", portrait: { src: "a.webp" } }, to: { name: "岩甲穿獸", stageLabel: "成長期", portrait: { src: "b.webp" } } });
+    from: { name: "鎧焰蜥", portrait: { src: "a.webp" } }, to: { name: "岩甲穿獸", stageLabel: "成長體", portrait: { src: "b.webp" } } });
   const root = host.querySelector(".cm-morph");
   assert.match(root.querySelector(".cm-morph__panel").text, new RegExp(juicyText("evolution.saving")));
   root.dispatch("pointerdown");
@@ -262,8 +262,8 @@ test("live: an empty or missing stat report still lets the overlay go; late deta
   const run = playCyberMorphEvolution({ host, doc, ...timers, mode: "live",
     from: { name: "鎧焰蜥", portrait: null }, to: { name: "岩甲穿獸", portrait: null } });
   const root = host.querySelector(".cm-morph");
-  assert.equal(run.setDetails({ stageLabel: "成長期", special: { name: "滾岩重擊" } }), true);
-  assert.match(root.querySelector(".cm-morph__plate-title").textContent, /岩甲穿獸 · 成長期/);
+  assert.equal(run.setDetails({ stageLabel: "成長體", special: { name: "滾岩重擊" } }), true);
+  assert.match(root.querySelector(".cm-morph__plate-title").textContent, /岩甲穿獸 · 成長體/);
   assert.match(root.querySelector(".cm-morph__panel").text, /滾岩重擊/);
   root.dispatch("pointerdown");
   assert.equal(run.setStats(null), true, "an empty report settles the wait");

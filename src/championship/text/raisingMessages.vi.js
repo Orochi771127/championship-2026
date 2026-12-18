@@ -10,7 +10,7 @@ export const SEQUENTIAL = Object.freeze([
   "Vừa đánh xong, HP gần cạn? Cho bạn đồng hành vào phòng y tế nghỉ một lát, HP và TP sẽ hồi dần.",
   "Mua trang bị sướng tay thì sướng, nhưng nhớ chừa lại ít Bit mua thịt cho bạn đồng hành nhé!",
   "Thiếu Bit thì đi đấu tự do kiếm thêm, nhưng chọn đối thủ quá mạnh coi chừng bị dạy cho một bài đó.",
-  "Ở giai đoạn sơ sinh, tập trung rèn luyện các chỉ số nhất định sẽ định hình hướng tiến hóa sau này.",
+  "Ở giai đoạn Ấu thể, tập trung rèn luyện các chỉ số nhất định sẽ định hình hướng tiến hóa sau này.",
   "Số trận chiến đấu cũng là điều kiện tiến hóa. Càng chiến đấu nhiều càng có cơ hội mở ra các hướng tiến hóa mới.",
   "Trên đầu bạn đồng hành hiện biểu tượng bực bội thường là do căng thẳng quá cao. Xoa đầu nó hoặc chuyển sang công trình rộng hơn nhé.",
   "Tiến hóa đâu chỉ để lớn hơn, ngầu hơn! Cả vai trò trong trận lẫn tốc độ tăng từng chỉ số đều thay đổi hẳn đấy!",

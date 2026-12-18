@@ -176,7 +176,7 @@ const bestRarity = (prizes) => prizes.reduce((top, prize) => (RARITY_ORDER[prize
 const ENHANCE_STATS = Object.freeze([["maxHp", "最大 HP"], ["attack", "攻擊"], ["defense", "防禦"], ["wisdom", "智力"], ["speed", "速度"], ["maxTp", "最大 TP"]]);
 const FOUR_STATS = Object.freeze(["attack", "defense", "wisdom", "speed"]);
 /**
- * The bag's note for one metal row of the gacha frame: what 「進化銘刻」 and 「催化進化」 do. On a 成熟期 a
+ * The bag's note for one metal row of the gacha frame: what 「進化銘刻」 and 「催化進化」 do. On a 成熟體 a
  * metal feeds the awakening (Owner 2026-11-02 awakening raising); `item.awaken` carries its numbers.
  */
 export function gachaMetalNote(item) {
@@ -187,13 +187,13 @@ export function gachaMetalNote(item) {
     : RARITY_ORDER[item.rarity] >= 2 ? uiText("注入：下一次進化最缺的經驗 +{n}，並銘刻金屬血統「{perk}」與腳底流光。", { n: item.gapExp, perk })
       : uiText("注入：下一次進化最缺的經驗 +{n}。", { n: item.gapExp });
   // GACHA_FULL_EFFECTS_20261109: a shard waives at most two unmet conditions of the route picked, a whole metal any.
-  const stage = item.rarity === "R" ? "幼年期" : "成長期以前";
+  const stage = item.rarity === "R" ? "初生體與幼生體" : "成長體以前";
   const early = uiText(item.id?.endsWith("-shard") ? "催化：{stage}選一條差 1～2 項條件的路線，當場突破進化。" : "催化：{stage}無視不足條件，強制進化。",
     { stage: uiText(stage) });
-  const mature = awaken.fill ? uiText("成熟期：覺醒能量一次充滿，並免除轉生條件。")
+  const mature = awaken.fill ? uiText("成熟體：覺醒能量一次充滿，並免除轉生條件。")
     : awaken.tier2 && awaken.tier2 !== awaken.tier1
-      ? uiText("成熟期：注入覺醒能量 +{n}%（二段 +{m}%），道具最多補到 {cap}%。", { n: awaken.tier1, m: awaken.tier2, cap: awaken.cap })
-      : uiText("成熟期：注入覺醒能量 +{n}%，道具最多補到 {cap}%。", { n: awaken.tier1, cap: awaken.cap });
+      ? uiText("成熟體：注入覺醒能量 +{n}%（二段 +{m}%），道具最多補到 {cap}%。", { n: awaken.tier1, m: awaken.tier2, cap: awaken.cap })
+      : uiText("成熟體：注入覺醒能量 +{n}%，道具最多補到 {cap}%。", { n: awaken.tier1, cap: awaken.cap });
   const fuse = item.fusesInto ? [uiText("集滿 {count} 個可熔合成「{metal}」。", { count: item.fusionCost, metal: uiText(item.fusesInto.name) })] : [];
   return [enhance, early, mature, ...fuse].join("");
 }
@@ -916,7 +916,7 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     const box = element("div", "cm-gacha__routes");
     if (!partner) return box;
     if (!partner.routes?.length) {
-      box.append(element("p", "cm-gacha__use-note", uiText(partner.generation === 4 ? "成熟期：催化進化會注入覺醒能量。" : "這隻拍檔目前沒有可以催化的進化路線。")));
+      box.append(element("p", "cm-gacha__use-note", uiText(partner.generation === 4 ? "成熟體：催化進化會注入覺醒能量。" : "這隻拍檔目前沒有可以催化的進化路線。")));
       return box;
     }
     box.append(element("strong", "cm-gacha__routes-title", uiText("進化候選路線")));

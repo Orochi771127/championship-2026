@@ -1,5 +1,23 @@
 # Championship Owner Direction
 
+<!-- record-id: STAGE_NAMES_20261218 -->
+## 2026-12-18 — The four growth stages get new names, in every language
+
+Owner: 「幼年期I能不能全遊戲改成初生體，幼年期II改成幼生體，成長期改成 成長體，成熟期改成成熟體，你先盤點…要全部不要漏掉的來改動，包含其他語言的」. It replaces the old stage names wherever the game shows them: Dex, partner list, shop, hunt radar and analyzers, 3v3 arena, title matches, journey, cyber dungeon, capsule bag, help, evolution show.
+
+| Generation | 繁中 | 日本語 | English | ไทย | Tiếng Việt |
+|---|---|---|---|---|---|
+| 1 (was 幼年期Ⅰ) | 初生體 | 初生体 | Hatchling | ร่างแรกเกิด | Sơ sinh |
+| 2 (was 幼年期Ⅱ) | 幼生體 | 幼生体 | Youngling | ร่างเยาว์วัย | Ấu thể |
+| 3 (was 成長期) | 成長體 | 成長体 | Junior (kept) | ร่างเติบโต | Thiếu niên (kept) |
+| 4 (was 成熟期) | 成熟體 | 成熟体 | Prime (kept) | ร่างโตเต็มที่ | Trưởng thành (kept) |
+
+- The Owner chose the Traditional Chinese names; the other languages are our translation of them. Simplified Chinese follows by itself.
+- Text that meant both young stages now names both (「初生體與幼生體」); the radar and the battle texts, where one name must do, say 幼生體.
+- A partner with no race yet showed 「種族：幼生」, which now reads like a stage: it says 「未定」, as the faction beside it does.
+- Names only: no rule, number or save field changed. Records, reports and code comments from before this date keep the old words.
+- `tests/championship-stage-names-cases.mjs` fails when an old name comes back in any shown text.
+
 <!-- record-id: RANCH_AWAY_TIME_20261218 -->
 ## 2026-12-18 — Partners' time goes on while the player is away
 
