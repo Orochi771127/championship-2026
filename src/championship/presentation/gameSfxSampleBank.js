@@ -15,6 +15,7 @@ export const GAME_SFX_STOP_FADE_SECONDS = 0.015;
 
 const ROOT = "assets/production/original-game-sfx-r2/";
 
+const OPENING_ROOT = "assets/production/original-opening-sfx-r1/";
 const FIELD_ROOT = "assets/production/original-field-sfx-r1/";
 const fieldPaths = keys => Object.freeze(Object.fromEntries(keys.map(key => [key, FIELD_ROOT + key + ".wav"])));
 
@@ -89,6 +90,10 @@ export const GAME_SFX_SAMPLE_PATHS = Object.freeze({
     warning: `${ROOT}ceremony-story/story-warning.wav`,
     clear: `${ROOT}ceremony-story/story-clear.wav`
   }),
+  // The New Game opening (app/openingSound.js says which page plays which).
+  opening: Object.freeze(Object.fromEntries(["knock-far", "knock-glass", "knock-palm", "knock-box", "knock-egg",
+    "drift", "glow", "rift", "noise-wipe", "phone-buzz", "connect", "paw-knob", "door-open", "send"]
+    .map(key => [key, `${OPENING_ROOT}${key}.wav`]))),
   arena: Object.freeze({
     FIRE: `${ROOT}arena-elements/el-fire.wav`,
     WATER: `${ROOT}arena-elements/el-water.wav`,

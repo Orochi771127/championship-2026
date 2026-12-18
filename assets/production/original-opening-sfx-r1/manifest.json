@@ -1,0 +1,783 @@
+{
+ "schemaVersion": 1,
+ "assetId": "art:audio:opening:foley:r1",
+ "license": "CC0-1.0",
+ "sourcePacks": [
+  {
+   "pack": "kenney_impact-sounds",
+   "license": "CC0-1.0",
+   "author": "Kenney (kenney.nl)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  {
+   "pack": "kenney_rpg-audio",
+   "license": "CC0-1.0",
+   "author": "Kenney (kenney.nl)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  {
+   "pack": "oga_100-cc0-metal-and-wood-sfx",
+   "license": "CC0-1.0",
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "pack": "oga_100-cc0-sfx",
+   "license": "CC0-1.0",
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "pack": "oga_100-cc0-sfx-2",
+   "license": "CC0-1.0",
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "pack": "oga_swishes-sound-pack",
+   "license": "CC0-1.0",
+   "author": "artisticdude",
+   "url": "https://opengameart.org/content/swishes-sound-pack"
+  },
+  {
+   "pack": "oga_wind1",
+   "license": "CC0-1.0",
+   "author": "Luke.RUSTLTD",
+   "url": "https://opengameart.org/content/wind1"
+  }
+ ],
+ "productionStatus": "OWNER_REQUESTED_OPENING_SFX_R1_20261218",
+ "madeBy": "Codex (gpt-6.3-astra) mixes of CC0 recordings plus in-house synthesis; levelled against bgm hexagon_cradles",
+ "humanApproved": false,
+ "runtimeScope": "PUBLIC_RUNTIME",
+ "publicReleasePermitted": true,
+ "shippingReady": false,
+ "sounds": [
+  {
+   "id": "knock-far",
+   "src": "assets/production/original-opening-sfx-r1/knock-far.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 33600,
+   "bytes": 67244,
+   "sha256": "9ce19d1d14ee46b49c01edce6f622d2876672aaf5d152ed826c764d0490ff44a",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactWood_light_000.ogg",
+     "sha256": "eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 1.22,
+     "relativeGain": 0.7
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactPlank_medium_002.ogg",
+     "sha256": "f6a14da45994229676b4f29e6a35f504b5c2ec2b8166fb1a3b1aa004bc6911ef",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 1.22,
+     "relativeGain": 0.38
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_hit_03.ogg",
+     "sha256": "0f78a5cbe44d2ee45dfc1709f72af87bcbe5e3a8ad369b52535cfe6dbbd626a6",
+     "startMs": 8.7,
+     "atMs": 0,
+     "speed": 1.22,
+     "relativeGain": 0.82
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactWood_light_003.ogg",
+     "sha256": "cdfbe8af2fe7ff9ee28f337a0a989deee0f327620da456c8413644880e9d0004",
+     "startMs": 0,
+     "atMs": 327,
+     "speed": 1.1797,
+     "relativeGain": 0.7
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactPlank_medium_001.ogg",
+     "sha256": "d7c304319f8beac616231b62041fa8da74045b62d7155965516efb9b19303df4",
+     "startMs": 0,
+     "atMs": 327,
+     "speed": 1.1797,
+     "relativeGain": 0.38
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_hit_08.ogg",
+     "sha256": "b91720c949e065eabf8980beefe95bc1ede281224d834838c32a6753f2ad93a1",
+     "startMs": 17.4,
+     "atMs": 327,
+     "speed": 1.1797,
+     "relativeGain": 0.82
+    }
+   ],
+   "synthesis": "Wire band-pass and diffuse 119 ms return"
+  },
+  {
+   "id": "knock-glass",
+   "src": "assets/production/original-opening-sfx-r1/knock-glass.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 26400,
+   "bytes": 52844,
+   "sha256": "8e971261739e7cf8d982b35b11d886ca168d53cbcfeadccafe0ff5a6fe86c74d",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactWood_light_000.ogg",
+     "sha256": "eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 1.09,
+     "relativeGain": 0.7
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactGlass_light_000.ogg",
+     "sha256": "d750cf88097d0c3e69920e6e14496e1444e1a9da01aa4cca8f5ec8cb44c57b4f",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 0.89,
+     "relativeGain": 0.61
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_hit_03.ogg",
+     "sha256": "0f78a5cbe44d2ee45dfc1709f72af87bcbe5e3a8ad369b52535cfe6dbbd626a6",
+     "startMs": 8.7,
+     "atMs": 0,
+     "speed": 1.09,
+     "relativeGain": 0.82
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactWood_light_003.ogg",
+     "sha256": "cdfbe8af2fe7ff9ee28f337a0a989deee0f327620da456c8413644880e9d0004",
+     "startMs": 0,
+     "atMs": 298,
+     "speed": 1.054,
+     "relativeGain": 0.7
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactGlass_light_002.ogg",
+     "sha256": "710db7451bb7857b9140dfe6afe4621ea2188ad65eda3919c569d1bb285b933d",
+     "startMs": 0,
+     "atMs": 298,
+     "speed": 0.92,
+     "relativeGain": 0.61
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_hit_08.ogg",
+     "sha256": "b91720c949e065eabf8980beefe95bc1ede281224d834838c32a6753f2ad93a1",
+     "startMs": 17.4,
+     "atMs": 298,
+     "speed": 1.054,
+     "relativeGain": 0.82
+    }
+   ],
+   "synthesis": "Dry wood, glass limited to first 29 ms"
+  },
+  {
+   "id": "knock-palm",
+   "src": "assets/production/original-opening-sfx-r1/knock-palm.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 21600,
+   "bytes": 43244,
+   "sha256": "3eefa16325efd4cc11234b2fb00610adc3da6a4e4fe6e61cbc4bdb4736bcd45d",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactWood_light_000.ogg",
+     "sha256": "eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 0.87,
+     "relativeGain": 0.7
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactSoft_medium_000.ogg",
+     "sha256": "7d3ba0bb5e60a11b5d3e558c141303dcf494256675fbf753c0d252d2cf0481e3",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 1.34,
+     "relativeGain": 0.91
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_hit_03.ogg",
+     "sha256": "0f78a5cbe44d2ee45dfc1709f72af87bcbe5e3a8ad369b52535cfe6dbbd626a6",
+     "startMs": 8.7,
+     "atMs": 0,
+     "speed": 0.87,
+     "relativeGain": 0.82
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactWood_light_003.ogg",
+     "sha256": "cdfbe8af2fe7ff9ee28f337a0a989deee0f327620da456c8413644880e9d0004",
+     "startMs": 0,
+     "atMs": 313,
+     "speed": 0.8413,
+     "relativeGain": 0.7
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactSoft_medium_001.ogg",
+     "sha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+     "startMs": 0,
+     "atMs": 313,
+     "speed": 1.26,
+     "relativeGain": 0.91
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_hit_08.ogg",
+     "sha256": "b91720c949e065eabf8980beefe95bc1ede281224d834838c32a6753f2ad93a1",
+     "startMs": 17.4,
+     "atMs": 313,
+     "speed": 0.8413,
+     "relativeGain": 0.82
+    }
+   ],
+   "synthesis": "Soft contact, rounded attack, hand damping"
+  },
+  {
+   "id": "knock-box",
+   "src": "assets/production/original-opening-sfx-r1/knock-box.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 28800,
+   "bytes": 57644,
+   "sha256": "a38d9edfb252fa054b17bc77cd0ed50f3fdf3c99eeb577c732b205da13361a7c",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactWood_light_000.ogg",
+     "sha256": "eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 0.96,
+     "relativeGain": 0.7
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "wooded_box_open.ogg",
+     "sha256": "f564d93620fa150f6a85f86f26c3dc61ca42b62c887bc833b3af3a564897796f",
+     "startMs": 36,
+     "atMs": 0,
+     "speed": 0.9,
+     "relativeGain": 0.62
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_hit_03.ogg",
+     "sha256": "0f78a5cbe44d2ee45dfc1709f72af87bcbe5e3a8ad369b52535cfe6dbbd626a6",
+     "startMs": 8.7,
+     "atMs": 0,
+     "speed": 0.96,
+     "relativeGain": 0.82
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactWood_light_003.ogg",
+     "sha256": "cdfbe8af2fe7ff9ee28f337a0a989deee0f327620da456c8413644880e9d0004",
+     "startMs": 0,
+     "atMs": 320,
+     "speed": 0.9283,
+     "relativeGain": 0.7
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "wooded_box_open.ogg",
+     "sha256": "f564d93620fa150f6a85f86f26c3dc61ca42b62c887bc833b3af3a564897796f",
+     "startMs": 36,
+     "atMs": 320,
+     "speed": 0.96,
+     "relativeGain": 0.62
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_hit_08.ogg",
+     "sha256": "b91720c949e065eabf8980beefe95bc1ede281224d834838c32a6753f2ad93a1",
+     "startMs": 17.4,
+     "atMs": 320,
+     "speed": 0.9283,
+     "relativeGain": 0.82
+    }
+   ],
+   "synthesis": "Wooden parcel with a muffled body"
+  },
+  {
+   "id": "knock-egg",
+   "src": "assets/production/original-opening-sfx-r1/knock-egg.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 21600,
+   "bytes": 43244,
+   "sha256": "45418294ee7dea626deb67eb3c34c778b7111a66d19fabcd7bb54e83a0bba5f3",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactWood_light_000.ogg",
+     "sha256": "eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 1.53,
+     "relativeGain": 0.7
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactPlank_medium_002.ogg",
+     "sha256": "f6a14da45994229676b4f29e6a35f504b5c2ec2b8166fb1a3b1aa004bc6911ef",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 1.53,
+     "relativeGain": 0.38
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_hit_03.ogg",
+     "sha256": "0f78a5cbe44d2ee45dfc1709f72af87bcbe5e3a8ad369b52535cfe6dbbd626a6",
+     "startMs": 8.7,
+     "atMs": 0,
+     "speed": 1.53,
+     "relativeGain": 0.82
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactWood_light_003.ogg",
+     "sha256": "cdfbe8af2fe7ff9ee28f337a0a989deee0f327620da456c8413644880e9d0004",
+     "startMs": 0,
+     "atMs": 276,
+     "speed": 1.4795,
+     "relativeGain": 0.7
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactPlank_medium_001.ogg",
+     "sha256": "d7c304319f8beac616231b62041fa8da74045b62d7155965516efb9b19303df4",
+     "startMs": 0,
+     "atMs": 276,
+     "speed": 1.4795,
+     "relativeGain": 0.38
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_hit_08.ogg",
+     "sha256": "b91720c949e065eabf8980beefe95bc1ede281224d834838c32a6753f2ad93a1",
+     "startMs": 17.4,
+     "atMs": 276,
+     "speed": 1.4795,
+     "relativeGain": 0.82
+    }
+   ],
+   "synthesis": "Light shell contact, raised playback speed"
+  },
+  {
+   "id": "drift",
+   "src": "assets/production/original-opening-sfx-r1/drift.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 52800,
+   "bytes": 105644,
+   "sha256": "446a8cb8615eb897928eacd14b081ff79c445a8d815475b830335923244f0517",
+   "sources": [
+    {
+     "pack": "oga_wind1",
+     "file": "wind1.wav",
+     "sha256": "a2856f794fbf77e05f8241dc4adeade7f62fa21c3c9dc49f7725b6c6218060c3",
+     "startMs": 735,
+     "atMs": 0,
+     "speed": 0.88,
+     "relativeGain": 0.5
+    },
+    {
+     "pack": "oga_100-cc0-sfx-2",
+     "file": "sfx100v2_air_01.ogg",
+     "sha256": "bb292a9fc082557e65199d01abe124459d910519b39c913ecb6c6f2207576d6f",
+     "startMs": 220,
+     "atMs": 0,
+     "speed": 0.63,
+     "relativeGain": 0.31
+    }
+   ],
+   "synthesis": "Falling filtered air, fine wire tone and three scattered glints"
+  },
+  {
+   "id": "glow",
+   "src": "assets/production/original-opening-sfx-r1/glow.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 38400,
+   "bytes": 76844,
+   "sha256": "13bdfdc291ff086a39956d46f0aae2fc9608630f9bc80d9648f7fc7fe1b07d4b",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "footstep_grass_002.ogg",
+     "sha256": "73a520139f5be716a403bfe9c80e0e94d1e61d8e9de04a354b336392164b53dc",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 0.73,
+     "relativeGain": 0.28
+    },
+    {
+     "pack": "oga_wind1",
+     "file": "wind1.wav",
+     "sha256": "a2856f794fbf77e05f8241dc4adeade7f62fa21c3c9dc49f7725b6c6218060c3",
+     "startMs": 1270,
+     "atMs": 0,
+     "speed": 0.77,
+     "relativeGain": 0.41
+    }
+   ],
+   "synthesis": "Grass brush, upward fifth resolving into a soft open chord"
+  },
+  {
+   "id": "rift",
+   "src": "assets/production/original-opening-sfx-r1/rift.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 31200,
+   "bytes": 62444,
+   "sha256": "bbb648d4002ff097cbdf1d8fe2471595645b81c27280414de36241fb105a54cc",
+   "sources": [
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_cracking_02.ogg",
+     "sha256": "128a798ebb92958c9bee5a71c420c3f61f59c241ecaca75f0bbde780bb086abd",
+     "startMs": 12,
+     "atMs": 0,
+     "speed": 0.79,
+     "relativeGain": 0.94
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_hit_03.ogg",
+     "sha256": "0f78a5cbe44d2ee45dfc1709f72af87bcbe5e3a8ad369b52535cfe6dbbd626a6",
+     "startMs": 8,
+     "atMs": 0,
+     "speed": 0.68,
+     "relativeGain": 0.51
+    },
+    {
+     "pack": "oga_100-cc0-sfx-2",
+     "file": "sfx100v2_air_02.ogg",
+     "sha256": "c2d5d5f73b70c155797c1655bdd1850145a47606803e1d9b6dd9c59d35a6909a",
+     "startMs": 30,
+     "atMs": 59,
+     "speed": 0.69,
+     "relativeGain": 0.41
+    }
+   ],
+   "synthesis": "Split wood, short downward pressure wave and fluttering electric arc"
+  },
+  {
+   "id": "noise-wipe",
+   "src": "assets/production/original-opening-sfx-r1/noise-wipe.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 28800,
+   "bytes": 57644,
+   "sha256": "41a80503561ce036f0b6ca4a8672c07aa2d9e37c42c5dba19a44b56f14f1a221",
+   "sources": [
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "machine_01.ogg",
+     "sha256": "9b4ee1e0737a99c63b1ada16766f22231484de244a5deb53986e93957634eff6",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 0.94,
+     "relativeGain": 0.19
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "noise_02.ogg",
+     "sha256": "65c3fc73139f56af481a54082fefb10b671b1881dd5e1ea1ecfdc20b84f7f795",
+     "startMs": 73,
+     "atMs": 393,
+     "speed": 0.71,
+     "relativeGain": 0.52
+    }
+   ],
+   "synthesis": "Fading carrier broken by irregular dropouts, crossfade to static"
+  },
+  {
+   "id": "phone-buzz",
+   "src": "assets/production/original-opening-sfx-r1/phone-buzz.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 31200,
+   "bytes": 62444,
+   "sha256": "122e241d10e5b29f7fb25d7bd9846c2c301645d349bf7d8f7acf9270b1eb717e",
+   "sources": [
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "machine_03.ogg",
+     "sha256": "41534a39fc6187eb696a851ad0cac5495cafc964eb5195050102fe55b02cf377",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 1,
+     "relativeGain": 0.21
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_hit_02.ogg",
+     "sha256": "533144d0633e756d91a7ee6d3a1f00bed81ad85d221232c5e4812e4fd7b14177",
+     "startMs": 11,
+     "atMs": 0,
+     "speed": 0.71,
+     "relativeGain": 0.67
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactWood_medium_000.ogg",
+     "sha256": "1723a9fd25103ed41af06054814e84e65f4a772bac86ab2dc927da93d9592ff5",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 0.91,
+     "relativeGain": 0.19
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "machine_03.ogg",
+     "sha256": "41534a39fc6187eb696a851ad0cac5495cafc964eb5195050102fe55b02cf377",
+     "startMs": 28,
+     "atMs": 505,
+     "speed": 1,
+     "relativeGain": 0.21
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_hit_04.ogg",
+     "sha256": "c7723f3c577cc6f46b091233fcb735016c6e15d462b371393baa4d265aef52b6",
+     "startMs": 13,
+     "atMs": 505,
+     "speed": 0.71,
+     "relativeGain": 0.67
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactWood_medium_001.ogg",
+     "sha256": "15271dbe8e2872dbb0ff1aeb7b12b2d2b92b7c1951c88532b9ab9158c36dfc73",
+     "startMs": 0,
+     "atMs": 505,
+     "speed": 0.91,
+     "relativeGain": 0.19
+    }
+   ],
+   "synthesis": "Two motor spin-ups with table chatter, one soft notification chime"
+  },
+  {
+   "id": "connect",
+   "src": "assets/production/original-opening-sfx-r1/connect.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 19200,
+   "bytes": 38444,
+   "sha256": "4207dc1126f2d4c24de583b438deb2f6b27cc2c8479e10a75851c7039ac67b65",
+   "sources": [
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "switch_01.ogg",
+     "sha256": "a24004ad0adbc08571324456963533c496bd27cf4808b40cb90833dc06b95792",
+     "startMs": 24,
+     "atMs": 0,
+     "speed": 0.82,
+     "relativeGain": 0.81
+    }
+   ],
+   "synthesis": "Line switch, two mellow rising notes"
+  },
+  {
+   "id": "paw-knob",
+   "src": "assets/production/original-opening-sfx-r1/paw-knob.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 24000,
+   "bytes": 48044,
+   "sha256": "86300d870cf09007c9c6aadfb0f0b5ee539f1a659da1f4213b2729abdbbccf7a",
+   "sources": [
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "keys_02.ogg",
+     "sha256": "ce802cc346ef49a71fcae75ec2a45bbf8c7a1cfe365d3d5b6755b902ce4b9523",
+     "startMs": 19,
+     "atMs": 0,
+     "speed": 0.74,
+     "relativeGain": 1
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "metal_spring_01.ogg",
+     "sha256": "bc7d84bf0353ef884c62dc0a9ef29e05864d452ac8509a40e125fb9d7507f98f",
+     "startMs": 30,
+     "atMs": 13,
+     "speed": 0.629,
+     "relativeGain": 0.4
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "keys_03.ogg",
+     "sha256": "7feae62edb5f00bff8f798aca958413a058a3ec3c341677235834903291e6fe4",
+     "startMs": 60,
+     "atMs": 218,
+     "speed": 0.84,
+     "relativeGain": 0.84
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "metal_spring_01.ogg",
+     "sha256": "bc7d84bf0353ef884c62dc0a9ef29e05864d452ac8509a40e125fb9d7507f98f",
+     "startMs": 30,
+     "atMs": 231,
+     "speed": 0.714,
+     "relativeGain": 0.336
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "keys_02.ogg",
+     "sha256": "ce802cc346ef49a71fcae75ec2a45bbf8c7a1cfe365d3d5b6755b902ce4b9523",
+     "startMs": 15,
+     "atMs": 574,
+     "speed": 0.66,
+     "relativeGain": 0.96
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "metal_spring_01.ogg",
+     "sha256": "bc7d84bf0353ef884c62dc0a9ef29e05864d452ac8509a40e125fb9d7507f98f",
+     "startMs": 30,
+     "atMs": 587,
+     "speed": 0.561,
+     "relativeGain": 0.384
+    }
+   ],
+   "synthesis": "Three staggered key and spring rattles with short knob resonances"
+  },
+  {
+   "id": "door-open",
+   "src": "assets/production/original-opening-sfx-r1/door-open.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 38400,
+   "bytes": 76844,
+   "sha256": "30a8e7f4725e34a98b3d5efdcf645348dc81dc3f8d006e7c71696d452fa387a4",
+   "sources": [
+    {
+     "pack": "kenney_rpg-audio",
+     "file": "metalLatch.ogg",
+     "sha256": "ba9ba60b172b3ebc131a940f25793cd2e207aca7af73dc80d637277f060f1708",
+     "startMs": 39,
+     "atMs": 0,
+     "speed": 0.73,
+     "relativeGain": 0.73
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "switch_02.ogg",
+     "sha256": "769dca6ccbea5c33cef602cdaa6ab0350b0dc2b093f02eae36f33e2552036f67",
+     "startMs": 37,
+     "atMs": 0,
+     "speed": 0.72,
+     "relativeGain": 0.47
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "door_open_01.ogg",
+     "sha256": "58455b99af8f62b10559607435de0f72b9c798ebe085f49101df3c3d9ec043c7",
+     "startMs": 31,
+     "atMs": 117,
+     "speed": 0.84,
+     "relativeGain": 0.85
+    },
+    {
+     "pack": "kenney_rpg-audio",
+     "file": "cloth2.ogg",
+     "sha256": "8a7451193c38bc05483aec25dd193e163a15d44cf7fff04ac7912573231b0201",
+     "startMs": 70,
+     "atMs": 220,
+     "speed": 0.68,
+     "relativeGain": 0.31
+    },
+    {
+     "pack": "oga_wind1",
+     "file": "wind1.wav",
+     "sha256": "a2856f794fbf77e05f8241dc4adeade7f62fa21c3c9dc49f7725b6c6218060c3",
+     "startMs": 1870,
+     "atMs": 225,
+     "speed": 0.82,
+     "relativeGain": 0.43
+    }
+   ],
+   "synthesis": "Latch release, short wooden swing, warm air and quiet fifth"
+  },
+  {
+   "id": "send",
+   "src": "assets/production/original-opening-sfx-r1/send.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 24000,
+   "bytes": 48044,
+   "sha256": "f15ba43669fb0e13384676ea899c0d78caa88c7c8206f506c7651f9ff9abe2bb",
+   "sources": [
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_03.ogg",
+     "sha256": "90147dde68b9e2082404f439165bbcb6f7c2364e88e9373d1cd1f7446a37f7b2",
+     "startMs": 42,
+     "atMs": 0,
+     "speed": 0.85,
+     "relativeGain": 0.74
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "wooded_box_open.ogg",
+     "sha256": "f564d93620fa150f6a85f86f26c3dc61ca42b62c887bc833b3af3a564897796f",
+     "startMs": 36,
+     "atMs": 0,
+     "speed": 1.18,
+     "relativeGain": 0.53
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_02.ogg",
+     "sha256": "4d0c68b367bd3fbdf9817e764908e5524b2cad6536eb0911fc74f6ab4f60c50a",
+     "startMs": 46,
+     "atMs": 39,
+     "speed": 1.17,
+     "relativeGain": 0.57
+    },
+    {
+     "pack": "oga_swishes-sound-pack",
+     "file": "swish-4.wav",
+     "sha256": "0060f4a7040edce4cc50d1daa10a9cb76764128a942e4688339e69cd1d5d784c",
+     "startMs": 19,
+     "atMs": 216,
+     "speed": 0.58,
+     "relativeGain": 0.95
+    },
+    {
+     "pack": "oga_100-cc0-sfx-2",
+     "file": "sfx100v2_air_02.ogg",
+     "sha256": "c2d5d5f73b70c155797c1655bdd1850145a47606803e1d9b6dd9c59d35a6909a",
+     "startMs": 12,
+     "atMs": 245,
+     "speed": 1.22,
+     "relativeGain": 0.44
+    }
+   ],
+   "synthesis": "Paper folds and parcel lift, tapering air rush"
+  }
+ ]
+}

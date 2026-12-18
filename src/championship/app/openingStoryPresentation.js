@@ -52,9 +52,10 @@ function motionReduced(doc){
  * host        #cm-opening
  * onComplete  after the last page (or a skip once the form is chosen)
  * onCancel    the loading screen's return key
+ * sound       the opening's sound effects (openingSound.js); null stays silent
  * guide       { appearance(): '' | 'cat' | 'catgirl', choose(form), resume(): beat id, progress(beatId) }
  */
-export function createOpeningStoryPresentation({host,onComplete,onCancel=()=>{},guide={},doc=globalThis.document}){
+export function createOpeningStoryPresentation({host,onComplete,onCancel=()=>{},guide={},sound=null,doc=globalThis.document}){
   const copy=onboardingText(),words=aiChanStoryText();
   const el=(tag,cls,text)=>{const n=doc.createElement(tag);n.className=cls;if(text)n.textContent=uiText(text);return n;};
   const raw=(tag,cls,text)=>{const n=doc.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
@@ -72,6 +73,9 @@ export function createOpeningStoryPresentation({host,onComplete,onCancel=()=>{},
     skipTo:index=>openingStorySkipTarget(index,Boolean(chosen)),
     onComplete:()=>finish(),onSkip:()=>finish()});
   const root=stage.root;
+  // This runs after the stage's own tap: a page typed out early still gets its sound.
+  const typedOut=()=>{if(root.dataset.typing==='false')sound?.typedOut();};
+  root.addEventListener('click',typedOut);root.addEventListener('keydown',typedOut);
   root.dataset.backdrop='loading';root.dataset.guide='hidden';
   root.setAttribute('aria-busy','true');
 
@@ -169,7 +173,7 @@ export function createOpeningStoryPresentation({host,onComplete,onCancel=()=>{},
   });
   function visibility(){
     if(disposed)return;
-    if(doc.hidden){stopWatch();video.pause();}
+    if(doc.hidden){stopWatch();video.pause();sound?.stop();}
     else if(started&&segment&&root.dataset.backdropHold!=='true')playSegment(segment,loop);
   }
   doc.addEventListener('visibilitychange',visibility);
@@ -191,6 +195,7 @@ export function createOpeningStoryPresentation({host,onComplete,onCancel=()=>{},
     root.dataset.guideDock=String(beat.guide==='docked');
     if(form){portrait.setAppearance(form);guideLayer.dataset.form=form;}
     guide.progress?.(beat.id);
+    sound?.page(beat.id,resolveOpeningStoryText(textKey(beat),words));
     if(started)playSegment(beat.video,beat.loop??null);else{segment=beat.video;loop=beat.loop??null;}
   }
   previous.addEventListener('click',event=>{event.stopPropagation();if(current>0)stage.goTo(current-1);});
@@ -210,7 +215,7 @@ export function createOpeningStoryPresentation({host,onComplete,onCancel=()=>{},
   }
   function finish(){if(disposed)return;clearTimeout(timer);dispose();onComplete({chosen,pickedThisRun});}
   readText.addEventListener('click',beginPlayback);
-  function leaveToTitle(){if(disposed)return;clearTimeout(timer);dispose();onCancel();}
+  function leaveToTitle(){if(disposed)return;sound?.stop();clearTimeout(timer);dispose();onCancel();}
   back.addEventListener('click',leaveToTitle);
   leave.addEventListener('click',event=>{event.stopPropagation();leaveToTitle();});
   // The text never waits long for the picture: eight seconds, then read anyway.

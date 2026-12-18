@@ -87,6 +87,7 @@
     "src/championship/app/openingEggChoices.js",
     "src/championship/app/openingFilm.js",
     "src/championship/app/openingPresentation.js",
+    "src/championship/app/openingSound.js",
     "src/championship/app/openingStoryPresentation.js",
     "src/championship/app/openingStoryScript.js",
     "src/championship/app/partnerEvolutionCompass.js",
@@ -9034,6 +9035,20 @@
     "assets/production/original-battle-sfx-r2/ff19.wav",
     "assets/production/original-battle-sfx-r2/ff1a.wav",
     "assets/production/original-battle-sfx-r2/ff1b.wav",
+    "assets/production/original-opening-sfx-r1/knock-far.wav",
+    "assets/production/original-opening-sfx-r1/knock-glass.wav",
+    "assets/production/original-opening-sfx-r1/knock-palm.wav",
+    "assets/production/original-opening-sfx-r1/knock-box.wav",
+    "assets/production/original-opening-sfx-r1/knock-egg.wav",
+    "assets/production/original-opening-sfx-r1/drift.wav",
+    "assets/production/original-opening-sfx-r1/glow.wav",
+    "assets/production/original-opening-sfx-r1/rift.wav",
+    "assets/production/original-opening-sfx-r1/noise-wipe.wav",
+    "assets/production/original-opening-sfx-r1/phone-buzz.wav",
+    "assets/production/original-opening-sfx-r1/connect.wav",
+    "assets/production/original-opening-sfx-r1/paw-knob.wav",
+    "assets/production/original-opening-sfx-r1/door-open.wav",
+    "assets/production/original-opening-sfx-r1/send.wav",
     "assets/production/original-field-sfx-r1/arm.wav",
     "assets/production/original-field-sfx-r1/bait.wav",
     "assets/production/original-field-sfx-r1/bandage.wav",
@@ -11831,6 +11846,7 @@
     "src/championship/app/openingEggChoices.js",
     "src/championship/app/openingFilm.js",
     "src/championship/app/openingPresentation.js",
+    "src/championship/app/openingSound.js",
     "src/championship/app/openingStoryPresentation.js",
     "src/championship/app/openingStoryScript.js",
     "src/championship/app/partnerEvolutionCompass.js",
@@ -46852,6 +46868,62 @@
         "sha256": "8e4b0f746bf320a4c9dc5cb7793497567e95302ee1316d5750743f53c49b4b14"
       },
       {
+        "path": "assets/production/original-opening-sfx-r1/knock-far.wav",
+        "sha256": "9ce19d1d14ee46b49c01edce6f622d2876672aaf5d152ed826c764d0490ff44a"
+      },
+      {
+        "path": "assets/production/original-opening-sfx-r1/knock-glass.wav",
+        "sha256": "8e971261739e7cf8d982b35b11d886ca168d53cbcfeadccafe0ff5a6fe86c74d"
+      },
+      {
+        "path": "assets/production/original-opening-sfx-r1/knock-palm.wav",
+        "sha256": "3eefa16325efd4cc11234b2fb00610adc3da6a4e4fe6e61cbc4bdb4736bcd45d"
+      },
+      {
+        "path": "assets/production/original-opening-sfx-r1/knock-box.wav",
+        "sha256": "a38d9edfb252fa054b17bc77cd0ed50f3fdf3c99eeb577c732b205da13361a7c"
+      },
+      {
+        "path": "assets/production/original-opening-sfx-r1/knock-egg.wav",
+        "sha256": "45418294ee7dea626deb67eb3c34c778b7111a66d19fabcd7bb54e83a0bba5f3"
+      },
+      {
+        "path": "assets/production/original-opening-sfx-r1/drift.wav",
+        "sha256": "446a8cb8615eb897928eacd14b081ff79c445a8d815475b830335923244f0517"
+      },
+      {
+        "path": "assets/production/original-opening-sfx-r1/glow.wav",
+        "sha256": "13bdfdc291ff086a39956d46f0aae2fc9608630f9bc80d9648f7fc7fe1b07d4b"
+      },
+      {
+        "path": "assets/production/original-opening-sfx-r1/rift.wav",
+        "sha256": "bbb648d4002ff097cbdf1d8fe2471595645b81c27280414de36241fb105a54cc"
+      },
+      {
+        "path": "assets/production/original-opening-sfx-r1/noise-wipe.wav",
+        "sha256": "41a80503561ce036f0b6ca4a8672c07aa2d9e37c42c5dba19a44b56f14f1a221"
+      },
+      {
+        "path": "assets/production/original-opening-sfx-r1/phone-buzz.wav",
+        "sha256": "122e241d10e5b29f7fb25d7bd9846c2c301645d349bf7d8f7acf9270b1eb717e"
+      },
+      {
+        "path": "assets/production/original-opening-sfx-r1/connect.wav",
+        "sha256": "4207dc1126f2d4c24de583b438deb2f6b27cc2c8479e10a75851c7039ac67b65"
+      },
+      {
+        "path": "assets/production/original-opening-sfx-r1/paw-knob.wav",
+        "sha256": "86300d870cf09007c9c6aadfb0f0b5ee539f1a659da1f4213b2729abdbbccf7a"
+      },
+      {
+        "path": "assets/production/original-opening-sfx-r1/door-open.wav",
+        "sha256": "30a8e7f4725e34a98b3d5efdcf645348dc81dc3f8d006e7c71696d452fa387a4"
+      },
+      {
+        "path": "assets/production/original-opening-sfx-r1/send.wav",
+        "sha256": "f15ba43669fb0e13384676ea899c0d78caa88c7c8206f506c7651f9ff9abe2bb"
+      },
+      {
         "path": "assets/production/original-field-sfx-r1/arm.wav",
         "sha256": "9c88791c09c5713a1aa82344aa23eed8f1136e33560056897991e7b1813b3508"
       },
@@ -57681,7 +57753,7 @@
       },
       {
         "path": "championship.html",
-        "sha256": "2490196493494d167ea95d8ad68069cceadb6e89b6b2b66cd56761f5d9807e97"
+        "sha256": "4fa6d7a2577ab05b249b1e75bfff547d297b4bc061f26694d621897f8da593ec"
       },
       {
         "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -58037,11 +58109,15 @@
       },
       {
         "path": "src/championship/app/openingPresentation.js",
-        "sha256": "c3d08dbca8853b81a247e18fdc3369a3e73cb364f828b2530cef13cd8e6ac7ae"
+        "sha256": "db9967c0948f79d1bbd3605749e60d2d99930036e22ac3b4e65cf36392955a58"
+      },
+      {
+        "path": "src/championship/app/openingSound.js",
+        "sha256": "b12eeb82f19320f30b25d0d0d8d680f6072fe269e25e2db87352ae124adae63f"
       },
       {
         "path": "src/championship/app/openingStoryPresentation.js",
-        "sha256": "f40a56de787dcaee0753c4388afe0879fdbc55c5a081108ddb1f2a0461a26b48"
+        "sha256": "1ae0745d49ffee04f5ac0da74fc082eeeb8bbf9b0829459858139213d012cb0c"
       },
       {
         "path": "src/championship/app/openingStoryScript.js",
@@ -59385,7 +59461,7 @@
       },
       {
         "path": "src/championship/presentation/ceremony/ceremonyRunner.js",
-        "sha256": "cbd9c3bec802969ae7ea1b51504a8f7cbab195755d28efa6bb0616a8eaa1c412"
+        "sha256": "562d1cd1333d1080ba6176f84d789838fc1da4c9bb187307d2109aae60e910a2"
       },
       {
         "path": "src/championship/presentation/ceremony/ceremonyScenes.js",
@@ -59533,7 +59609,7 @@
       },
       {
         "path": "src/championship/presentation/gameSfxSampleBank.js",
-        "sha256": "7dbb654e7f53684262904a2b725ff9ae43eecd95f31ad179fa37350fea1f89d2"
+        "sha256": "95c38fca243fd4bbacf0f50c1da25baa68fa6e7908fbda021b99ac5e6f2a36eb"
       },
       {
         "path": "src/championship/presentation/grounding/actorFootprint.js",

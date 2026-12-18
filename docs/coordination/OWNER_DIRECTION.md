@@ -1,5 +1,12 @@
 # Championship Owner Direction
 
+<!-- record-id: OPENING_SOUND_20261218 -->
+## 2026-12-18 — The New Game opening has sound effects, the knock first
+
+Owner, reading the new opening: 「你能不能讓codex做音效，例如我有看到你寫叩叩，那應該也要有call call的音效」.
+
+As built: fourteen sounds by Codex (`original-opening-sfx-r1`, CC0 recordings plus in-house synthesis), levelled against this scene's music and for a phone speaker. Five are the same two knocks heard from a wire, the screen, the palm, the parcel and the egg; the rest stay under them. `app/openingSound.js` says which page plays which. A sound waits for its words, plays at once when the reader finishes the page early, and is dropped when they read on. Mute and the sfx volume apply; a missing sound never holds a page. Text, film and music are unchanged.
+
 <!-- record-id: STORY_STOP_BLEED_20261218 -->
 ## 2026-12-18 — Story mode: Ai-chan opens the story map, continuity holes closed
 

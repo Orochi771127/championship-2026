@@ -10,6 +10,7 @@
 // one button, .cm-opening__name with one submit, #cm-opening-name,
 // .cm-opening__choices, input[name=starterEgg] and [data-egg-confirm].
 import {createOpeningStoryPresentation} from './openingStoryPresentation.js';
+import {createOpeningSound} from './openingSound.js';
 import {uiText} from '../text/uiText.js';
 import {openingEggChoices} from './openingEggChoices.js';
 import {openingEggText} from '../text/openingEggText.js';
@@ -24,7 +25,7 @@ const pick=(list,current)=>{const options=list.filter(name=>name!==current);retu
 
 // guide: the Ai-chan story hooks (appearance, choose, resume, progress, started),
 // backed by the preference store in main.js. The opening itself stores nothing.
-export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEggChoice=false,guide={}}){
+export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEggChoice=false,guide={},sound=createOpeningSound()}){
   let trainerName='',eggName='',eggSpeciesIndex=0,busy=false,story=null;
   // Copy is resolved when each card is built, so the language the player
   // chose on the title is the language of the whole opening.
@@ -42,7 +43,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
     const beacon=raw('span','cm-opening__envelope-beacon');beacon.setAttribute('aria-hidden','true');
     beacon.append(raw('span','cm-opening__envelope-ring'),raw('span','cm-opening__envelope-ring'),raw('span','cm-opening__envelope-glyph','✉'));
     b.append(beacon,raw('span','cm-opening__envelope-label',onboardingText().mailKicker));
-    b.addEventListener('click',next,{once:true});show(b);b.focus({preventScroll:true});
+    b.addEventListener('click',next,{once:true});show(b);b.focus({preventScroll:true});sound.card('mail');
   }
   // The gift egg: the mystery egg before the incubator, or the fixed gift egg
   // on a single-egg build, lifted on a hatching pedestal.
@@ -54,14 +55,14 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
     else {stage.dataset.mystery='true';stage.append(raw('span','cm-opening__egg'),raw('span','cm-opening__gift-mark','?'));}
     return stage;
   }
-  function letter(text,next,{egg=false}={}){
+  function letter(text,next,{egg=false,knocks=false}={}){
     const copy=onboardingText(),n=el('section','cm-opening__letter');n.setAttribute('aria-label',uiText('信件'));n.setAttribute('role','dialog');
     const header=raw('header','cm-opening__letter-head');
     header.append(raw('span','cm-opening__letter-icon','✉'),raw('span','cm-opening__letter-kicker',copy.mailKicker),el('span','cm-opening__letter-from','數位競技場'));
     n.append(header);
     if(egg)n.append(giftEgg());
     n.append(el('p','cm-opening__letter-body',openingStoryText(text)));
-    const b=el('button','cm-onboard-cta','確認');b.type='button';b.addEventListener('click',next,{once:true});n.append(b);show(n);b.focus({preventScroll:true});
+    const b=el('button','cm-onboard-cta','確認');b.type='button';b.addEventListener('click',next,{once:true});n.append(b);show(n);b.focus({preventScroll:true});if(knocks)sound.card('parcel',{delay:.35});
   }
   // One name slot for both names: a glowing input, a character count and a
   // random-name key that never submits.
@@ -148,7 +149,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
     card.append(crown,heading);
     n.append(card,el('p','cm-license__question',uiText('馴獸師姓名使用「{name}」嗎？',{name:trainerName})));const row=el('div','cm-opening__choices');
     for(const [label,next] of [['是',giftMail],['否',()=>name('trainer',confirmTrainer)]]){const b=el('button','',label);b.type='button';b.addEventListener('click',next,{once:true});row.append(b);}n.append(row);show(n);}
-  function giftMail(){envelope(()=>letter('從現在起，你也是拍檔馴獸師了。\n與夥伴一起，朝冠軍賽優勝邁進吧！\n贈禮應該就快送到了。',()=>letter('這顆培育蛋送給你。\n請替牠取個名字。',()=>allowEggChoice?chooseEgg():name('egg',start),{egg:true})));}
+  function giftMail(){envelope(()=>letter('從現在起，你也是拍檔馴獸師了。\n與夥伴一起，朝冠軍賽優勝邁進吧！\n贈禮應該就快送到了。',()=>letter('這顆培育蛋送給你。\n請替牠取個名字。',()=>allowEggChoice?chooseEgg():name('egg',start),{egg:true}),{knocks:true}));}
   function chooseEgg(){
     const copy=openingEggText(),words=onboardingText(),n=el('form','cm-opening__egg-choice cm-incubator'),title=el('h2','',copy.title),hint=el('p','cm-incubator__hint',copy.hint);
     title.id='cm-egg-choice-title';n.setAttribute('aria-labelledby',title.id);
@@ -158,7 +159,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
       label.dataset.element=egg.element.key;label.style.setProperty('--egg-aura',egg.element.color);
       input.type='radio';input.name='starterEgg';input.value=String(egg.speciesIndex);input.checked=egg.speciesIndex===eggSpeciesIndex;
       input.setAttribute('aria-label',`${fixedNameText(egg.formalName)} · ${words.elements[egg.element.key]}`);
-      input.addEventListener('change',()=>{eggSpeciesIndex=egg.speciesIndex;});
+      input.addEventListener('change',()=>{eggSpeciesIndex=egg.speciesIndex;sound.card('egg',{pitchVariance:.06});});
       const pod=raw('span','cm-egg-card__pod');pod.append(eggImage(egg,'cm-egg-card__egg'));
       const tag=raw('span','cm-egg-card__element');tag.append(raw('span','cm-egg-card__icon',egg.element.icon),raw('span','',words.elements[egg.element.key]));
       const badge=raw('span','cm-egg-card__badge',`✓ ${words.locked}`);badge.setAttribute('aria-hidden','true');
@@ -171,5 +172,5 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
     n.append(grid,actions);n.addEventListener('submit',e=>{e.preventDefault();name('egg',start);});show(n);grid.querySelector('input:checked').focus({preventScroll:true});
   }
   async function start(){if(busy)return;busy=true;host.inert=true;try{if(await onStart({trainerName,eggName,eggSpeciesIndex})===false){name('egg',start);return;}guide.started?.();host.hidden=true;host.replaceChildren();}finally{busy=false;host.inert=false;}}
-  return {begin(){trainerName='';eggName='';eggSpeciesIndex=0;story?.dispose();story=createOpeningStoryPresentation({host,guide,onCancel(){story=null;host.replaceChildren();host.hidden=true;onCancel();},onComplete(){story=null;envelope(()=>letter('歡迎來到數位世界。\n首先，請輸入姓名，完成馴獸師登錄。',()=>name('trainer',confirmTrainer)));}});},reset(){story?.dispose();story=null;host.replaceChildren();host.hidden=true;host.inert=false;busy=false;}};
+  return {begin(){trainerName='';eggName='';eggSpeciesIndex=0;story?.dispose();sound.prime();story=createOpeningStoryPresentation({host,guide,sound,onCancel(){story=null;host.replaceChildren();host.hidden=true;onCancel();},onComplete(){story=null;envelope(()=>letter('歡迎來到數位世界。\n首先，請輸入姓名，完成馴獸師登錄。',()=>name('trainer',confirmTrainer)));}});},reset(){sound.stop();story?.dispose();story=null;host.replaceChildren();host.hidden=true;host.inert=false;busy=false;}};
 }
