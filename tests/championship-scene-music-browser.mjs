@@ -14,9 +14,11 @@ const PREF = 'championshipModernSave:preferences:v1';
 const SAVE = 'championshipModernSave:v1';
 const SCENE_MANIFEST = JSON.parse(await fs.readFile('assets/production/scene-music-r1/manifest.json','utf8')), SCENE_CUES = SCENE_MANIFEST.cues;
 const TRACKS = SCENE_MANIFEST.files.map(f=>({...f,scene:f.category,path:'assets/production/scene-music-r1/'+f.path,zh:f.titles.zh,en:f.titles.en}));
-// Settings offers only ranch and battle scene tracks; the New Game story/tutorial cue (category 'opening') is never a choice.
+// Settings offers only ranch and battle tracks. These cues follow their scenes.
 const CHOICE_TRACKS = TRACKS.filter(t=>t.scene==='raising'||t.scene==='battle');
-assert.deepEqual(TRACKS.filter(t=>!CHOICE_TRACKS.includes(t)).map(t=>[t.id,t.scene]),[['hexagon_cradles','opening']],'Only the onboarding cue is outside the settings choices');
+assert.deepEqual(TRACKS.filter(t=>!CHOICE_TRACKS.includes(t)).map(t=>[t.id,t.scene]),[
+ ['hexagon_cradles','opening'],['perimeter_breach','exploration'],['ascent_to_majesty','system']
+]);
 const NAMES = {
  moon:['空靈月湖畔','Ethereal Moon Lakefront'],lofi:['林卡拉慢拍','Linkara Lo-fi'],
  battle_normal:['石緣交鋒','Clash at the Concrete Edge'],battle_final:['錦標賽決戰','Championship Final'],
@@ -278,9 +280,14 @@ async function main() {
   try{
    await page.waitForTimeout(200);assert.equal((await page.evaluate(()=>musicQA.inspect())).native.media.length,0,'No autoplay bypass');
    await page.locator('#open').click();await waitCue(page,'a_quiet_evening_training');
-   for(const t of CHOICE_TRACKS){
-    await page.evaluate(({id,scene})=>musicQA.music.setScene(id,null,scene),sourceForTrack(t));
-    await select(page,t.scene+'Music',t.id);const evidence=await nativeEvidence(page,t.id);checkNativeMedia(evidence,t);
+   const sceneScreens={perimeter_breach:'WORLD_MAP',ascent_to_majesty:'CHAMPIONSHIP'};
+   for(const t of TRACKS.filter(track=>CHOICE_TRACKS.includes(track)||sceneScreens[track.id])){
+    if(sceneScreens[t.id])await page.evaluate(screen=>musicQA.project(screen),sceneScreens[t.id]);
+    else {
+     await page.evaluate(({id,scene})=>musicQA.music.setScene(id,null,scene),sourceForTrack(t));
+     await select(page,t.scene+'Music',t.id);
+    }
+    const evidence=await nativeEvidence(page,t.id);checkNativeMedia(evidence,t);
     // Full response byte identity is additional evidence, not the decoder claim.
     const fetched=await page.evaluate(async pathname=>{const r=await fetch('/'+pathname,{cache:'reload'});const b=await r.arrayBuffer();return {status:r.status,bytes:b.byteLength,sha256:[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('')};},t.path);
     assert.equal(fetched.status,200);assert.equal(fetched.bytes,t.bytes);assert.equal(fetched.sha256,t.sha256);report.media.push({id:t.id,fetched,evidence});
