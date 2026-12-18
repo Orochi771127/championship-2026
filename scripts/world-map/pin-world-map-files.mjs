@@ -38,6 +38,10 @@ export const WORLD_MAP_FILES = Object.freeze([
   { path: 'src/championship/worldMap/worldCoinMark.js', entry: true },   // the game's coin picture (2026-12-18)
   { path: 'src/championship/worldMap/worldTamerArt.js', entry: true },
   { path: 'src/championship/worldMap/worldTamerPick.js', entry: true },
+  // WORLD_SIXTEEN_20261218: the trip's 16 entrants, their names (text layer) and the board that seats them on the way in.
+  { path: 'src/championship/worldMap/worldEntrants.js', entry: true },
+  { path: 'src/championship/text/worldEntrantNames.js', entry: true },
+  { path: 'src/championship/worldMap/worldLobby.js', entry: true },
   // The tamer's 16 CC0 walkers (2026-12-06) and the same 16 standing, for the picker (2026-12-07).
   { path: 'assets/production/world-map/tamer-townspeople-cc0-r1/townspeople-walk.png', entry: false },
   { path: 'assets/production/world-map/tamer-townspeople-cc0-r1/townspeople-portraits.png', entry: false },

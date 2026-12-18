@@ -10,17 +10,25 @@
 // A team's partner runs the same tree as the player's partner (worldBattleAi.js); the
 // tamer has its own small tree here. Between zones a team is only a record that moves
 // along the trip's map on a timer; it is a body only in the zone the player is in.
+//
+// WORLD_SIXTEEN_20261218 (Owner): a trip is 16 entrants, the player and 15 others. Each of the
+// others is an entrant of worldEntrants.js (a name as a player types it, a walker, a seat) and
+// starts in a zone of its own. Seats no person takes are played here; the record's `ai` flag
+// says so and nothing drawn reads it. Away from the player the trip goes on: two entrants
+// in one zone may fight, the wild takes some, and the HUD counts who is left.
 
 import { action, BT_FAILURE, BT_SUCCESS, combine, condition, curves, selector, sequence } from './worldBehavior.js';
 import { resolveWorldPartner, worldDefaultBurst } from './worldBattleMoves.js';
 import { worldZoneRoster } from './worldBattleRoster.js';
 import { WORLD_TILE, WORLD_ZONE_SIZE } from './worldZoneTerrain.js';
+import { rollWorldEntrants } from './worldEntrants.js';
 
 export const WORLD_TEAM_RULES = Object.freeze({
-  count: 5,                 // teams on a trip
-  hereMax: 2,               // teams in the player's zone at once
-  names: 8,                 // tamer names in the HUD's text table; a team carries a name id, not a name
-  tamer: Object.freeze({ hp: 190, speed: 112, radius: 5, think: 0.35 }),
+  count: 15,                // other entrants on a trip: 16 with the player
+  hereMax: 2,               // entrants with a body in the player's zone at once
+  tamer: Object.freeze({ hp: 190, speed: 112, radius: 5, think: 0.35, thinkSpread: [0.8, 1.3] }),
+  // Away from the player, each time an entrant moves on: a fight with another entrant in its zone, or a fall to the wild.
+  away: Object.freeze({ calm: 90, duel: 0.12, wild: 0.02 }),
   power: Object.freeze({ base: 0.9, perLevel: 0.05 }),
   levelEvery: 150,          // trip seconds for a team's level to rise by one
   travel: [75, 125],        // seconds a team spends in a zone before moving on
@@ -40,15 +48,18 @@ const exitDoor = exit => {
 };
 
 /** The teams of a new trip. world: buildTripWorld() or null (then none travel). */
-export function rollWorldTeams(world, random, rules = WORLD_TEAM_RULES) {
+export function rollWorldTeams(world, random, rules = WORLD_TEAM_RULES, entrants = null) {
   if (!world) return [];
-  const names = random.shuffle([...Array(rules.names).keys()]), zones = world.zones.filter(zone => zone.stepsFromStart >= 1);
-  const teams = [];
-  for (let i = 0; i < rules.count && zones.length; i++) {
-    const home = random.pick(zones.filter(zone => zone.stepsFromStart <= 3).length ? zones.filter(zone => zone.stepsFromStart <= 3) : zones);
+  const zones = world.zones.filter(zone => zone.stepsFromStart >= 1);
+  const seats = entrants ?? rollWorldEntrants(random.fork('entrants'), { count: rules.count });
+  // A zone each while there are zones (16 zones, 16 entrants): nobody starts beside the player or beside another.
+  const homes = random.shuffle(zones), teams = [];
+  for (let i = 0; i < rules.count && i < seats.length && homes.length; i++) {
+    const home = homes[i % homes.length], seat = seats[i];
     const roster = worldZoneRoster(home.mapId), speciesId = random.pick(random.chance(0.4) ? roster.elites : roster.minions);
     teams.push({
-      id: `R${i + 1}`, nameId: names[i % names.length], speciesId, level: 1 + random.int(0, 2), mapId: home.mapId, status: 'ACTIVE',
+      id: `R${i + 1}`, seat: seat.seat, name: seat.name, look: seat.look, ai: seat.ai !== false,
+      speciesId, level: 1 + random.int(0, 2), mapId: home.mapId, status: 'ACTIVE',
       goal: random.weighted([[5, 'FARM'], [3, 'BOSS'], [1, 'EXTRACT']]), coins: random.int(20, 90), heals: rules.heals,
       tamerShare: 1, partnerShare: 1, bold: random.range(0.25, 1), nextTravelAt: random.range(rules.travel[0], rules.travel[1]), arrivedAt: 0
     });
@@ -59,7 +70,7 @@ export function rollWorldTeams(world, random, rules = WORLD_TEAM_RULES) {
 export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
   const { state, zone, world, carry, random, terrain, emit, alive, gap, hurt, heal, makeBody, setIntent, runIntent, stepCaster, foesOf, teams, feuds, outsiders, tamers } = ctx;
   const battleRules = ctx.rules, player = ctx.player;
-  const records = carry?.rivals ? carry.rivals.map(record => ({ ...record })) : rollWorldTeams(world, random.fork('teams'), rules);
+  const records = carry?.rivals ? carry.rivals.map(record => ({ ...record })) : rollWorldTeams(world, random.fork('teams'), rules, ctx.entrants ?? null);
   const byMap = world ? new Map(world.zones.map(entry => [entry.mapId, entry])) : null;
   const here = [];          // team objects in this zone
   state.rivals = records;
@@ -84,16 +95,31 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
     return nextZoneToward(record.mapId, goalZone(record));
   }
   function news(type, record, extra = {}) {
-    const entry = { type, teamId: record.id, nameId: record.nameId, mapId: record.mapId, at: state.time, ...extra };
+    const entry = { type, teamId: record.id, name: record.name, mapId: record.mapId, at: state.time, ...extra };
     state.feed.push(entry); if (state.feed.length > 12) state.feed.shift();
     emit(entry);
   }
-  /** Teams that are not in the player's zone live on a timer. */
+  // Away from the player the trip goes on. Never in the player's own zone: what happens there is seen.
+  function awayRisk(record) {
+    if (record.mapId === zone.mapId || state.time < rules.away.calm) return false;
+    const other = records.find(entry => entry !== record && entry.status === 'ACTIVE' && entry.mapId === record.mapId && !teams.has(entry.id));
+    if (other && random.chance(rules.away.duel * (0.5 + Math.max(record.bold, other.bold)))) {
+      const mine = record.level + record.bold + random.next() * 2, theirs = other.level + other.bold + random.next() * 2;
+      const winner = mine >= theirs ? record : other, loser = winner === record ? other : record;
+      winner.coins += loser.coins; loser.coins = 0; loser.status = 'OUT';
+      news('RIVAL_DEFEATED', loser, { away: true, by: winner.id, byName: winner.name });
+      return loser === record;
+    }
+    if (random.chance(rules.away.wild)) { record.coins = 0; record.status = 'OUT'; news('RIVAL_DEFEATED', record, { away: true, by: null }); return true; }
+    return false;
+  }
+  /** Entrants with no body (in another zone, or one too many in this one) live on a timer. */
   function advanceAway(record) {
     record.level = Math.max(record.level, 1 + Math.floor(state.time / rules.levelEvery));
     while (record.status === 'ACTIVE' && state.time >= record.nextTravelAt) {
       const at = byMap?.get(record.mapId);
       if (!at) return;
+      if (awayRisk(record)) return;
       if (record.goal === 'EXTRACT' && at.spawns?.extraction) { record.status = 'EXTRACTED'; news('RIVAL_EXTRACTED', record, { away: true }); return; }
       if (record.goal === 'BOSS' && at.spawns?.boss && state.time - record.arrivedAt < rules.bossWait) { record.nextTravelAt += 30; continue; }
       if (record.goal === 'BOSS' && at.spawns?.boss) record.goal = 'EXTRACT';
@@ -121,12 +147,12 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
       spot = { x: place.x + 30, y: place.y + 20 };
     }
     spot = terrain.nearestOpen(spot.x, spot.y, 6, 12) ?? spot;
-    const lead = makeBody('RIVAL_TAMER', record.id, spot.x, spot.y, { radius: rules.tamer.radius, speed: rules.tamer.speed, teamNameId: record.nameId });
+    const lead = makeBody('RIVAL_TAMER', record.id, spot.x, spot.y, { radius: rules.tamer.radius, speed: rules.tamer.speed, teamName: record.name, look: record.look });
     lead.maxHp = Math.round(rules.tamer.hp * (1 + 0.05 * (record.level - 1))); lead.hp = Math.max(1, Math.round(lead.maxHp * record.tamerShare));
     const side = terrain.nearestOpen(spot.x + 16, spot.y + 10, 6, 6) ?? spot;
     const mate = makeBody('RIVAL_PARTNER', record.id, side.x, side.y, {
       speciesId: kit.speciesId, radius: battleRules.partner.radius, element: kit.element, speed: kit.stats.speed, guard: kit.stats.guard,
-      kit, readyAt: {}, order: null, energy: kit.stats.energyMax, energyAt: 0, statMelee: kit.stats.melee, statRanged: kit.stats.ranged, teamNameId: record.nameId
+      kit, readyAt: {}, order: null, energy: kit.stats.energyMax, energyAt: 0, statMelee: kit.stats.melee, statRanged: kit.stats.ranged, teamName: record.name
     });
     mate.maxHp = kit.stats.maxHp; mate.hp = Math.round(mate.maxHp * record.partnerShare);
     lead.alert = mate.alert = true;
@@ -332,7 +358,8 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
     const lead = team.tamer, mate = team.partner, now = state.time;
     if (now >= team.decideAt) weighFeud(team, now);
     if (alive(lead) && now >= team.thinkAt) {
-      team.thinkAt = now + rules.tamer.think;
+      // Not on an exact beat: a person's hands are not a clock.
+      team.thinkAt = now + rules.tamer.think * random.range(rules.tamer.thinkSpread[0], rules.tamer.thinkSpread[1]);
       const b = board(team); b.now = now;
       (team.tree ?? (team.tree = tamerTree())).tick(b, 0);
     }
@@ -357,12 +384,12 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
       for (const record of records) {
         if (record.status !== 'ACTIVE') continue;
         if (record.mapId === zone.mapId && here.length < rules.hereMax) arrive(record);
-        else if (record.mapId !== zone.mapId) advanceAway(record);
+        else advanceAway(record);
       }
     },
     step(dt) {
       for (const team of here.slice()) stepTeam(team, dt);
-      for (const record of records) if (record.status === 'ACTIVE' && record.mapId !== zone.mapId) advanceAway(record);
+      for (const record of records) if (record.status === 'ACTIVE' && !teams.has(record.id)) advanceAway(record);
     },
     startFeud,
     /** A team's own kill pays that team. */
@@ -371,7 +398,7 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
     onDown(body, source) {
       const team = teams.get(body.team);
       if (!team) return;
-      if (body.kind === 'RIVAL_PARTNER') { if (source?.team === 'P') ctx.grantXp(battleRules.xp.RIVAL_PARTNER); emit({ type: 'RIVAL_PARTNER_DOWN', teamId: team.id, nameId: team.record.nameId, x: body.x, y: body.y }); return; }
+      if (body.kind === 'RIVAL_PARTNER') { if (source?.team === 'P') ctx.grantXp(battleRules.xp.RIVAL_PARTNER); emit({ type: 'RIVAL_PARTNER_DOWN', teamId: team.id, name: team.record.name, x: body.x, y: body.y }); return; }
       // The tamer is out: what the team carried lies on the ground, and the team is gone from the trip.
       const record = team.record, coins = record.coins + rules.loot.coinsPerLevel * record.level, items = ctx.systems.items;
       for (let i = 0; i < 3; i++) items.drop(body.x + Math.cos(i * 2.1) * 16, body.y + Math.sin(i * 2.1) * 12, 'COINS', Math.round(coins / 3));
@@ -381,8 +408,8 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
       depart(team, null);
       news('RIVAL_DEFEATED', record, { x: body.x, y: body.y, by: source?.team ?? null });
     },
-    /** Teams in this zone (for the scene's labels): { id, nameId, plan, hostile, tamerId, partnerId, level }. */
-    list: () => here.map(team => ({ id: team.id, nameId: team.record.nameId, plan: team.plan, hostile: feuds.has(team.id), tamerId: team.tamer.id, partnerId: team.partner.id, level: team.record.level })),
+    /** Teams in this zone (for the scene's labels): { id, name, look, plan, hostile, tamerId, partnerId, level }. */
+    list: () => here.map(team => ({ id: team.id, name: team.record.name, look: team.record.look, plan: team.plan, hostile: feuds.has(team.id), tamerId: team.tamer.id, partnerId: team.partner.id, level: team.record.level })),
     carryOut() {
       for (const team of here) {
         team.record.tamerShare = team.tamer.hp / team.tamer.maxHp; team.record.partnerShare = Math.max(0, team.partner.hp / team.partner.maxHp);

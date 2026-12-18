@@ -7,7 +7,10 @@
 // One Pixi application and its ticker, borrowed through ensureStage. Nothing is saved here.
 
 import { buildTripWorld, START_MAP } from './worldLayoutPlanner.js';
-import { worldTamerAvatar } from './worldTamerArt.js';
+import { worldTamerAvatar, WORLD_TAMER_DEFAULT } from './worldTamerArt.js';
+import { createWorldRandom } from './worldRandom.js';
+import { rollWorldEntrants } from './worldEntrants.js';
+import { openWorldLobby, worldLobbySeats, worldLobbyTimes } from './worldLobby.js';
 import { mountWorldTamerPick } from './worldTamerPick.js';
 import { openWorldPortal, crossWorldGate, closeWorldTrip } from './worldGateFx.js';
 import { createWorldGlobe } from './worldGlobe.js';
@@ -100,9 +103,11 @@ const ensureStyles = (() => {
  * tamerChoice: { current(): 0..15 | null, choose(index) -> { ok } } (WORLD_TAMER_LOOK_20261207): which of the 16
  *   Townspeople walkers the player walks as. Never chosen: the picker opens before the partner pick. Null: no picker.
  * createZoneBattle: batch 2's battle factory; the placeholder until then.
+ * playerName() / locale (WORLD_SIXTEEN_20261218): the player's own tamer name for their seat on the way in, and the
+ *   language most of the other entrants' names are in.
  */
 export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], profileOf = () => null, powerOf = () => 1, burstOf = () => null,
-  tamerAvatar = null, tamerChoice = null, createZoneBattle = fieldBattle, battleFx = createWorldBattleFx, tripLoadout = () => null, overclock = null, onTripEnd = () => {}, zoneName = id => id, seed = null, onExit = () => {}, parent = document.body, soak = false }) {
+  tamerAvatar = null, tamerChoice = null, createZoneBattle = fieldBattle, battleFx = createWorldBattleFx, tripLoadout = () => null, overclock = null, onTripEnd = () => {}, zoneName = id => id, seed = null, onExit = () => {}, parent = document.body, soak = false, playerName = () => '', locale = 'zh-Hant' }) {
   await ensureStyles();
   const lifetime = new AbortController(), { signal } = lifetime;
   const root = document.createElement('section');
@@ -115,6 +120,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       <div class="wm-corner">
         <button type="button" class="wm-minimap-key" data-action="overview" aria-label="${T('大地圖總覽')}"><canvas class="wm-minimap" width="180" height="180"></canvas></button>
         <span class="wm-zone-name" data-zone></span>
+        <span class="wm-left" hidden aria-label="${T('場上人數')}"><i class="wm-left__mark" aria-hidden="true"></i><b data-left></b>/<span data-seats></span></span>
         <span class="wm-coins">${worldCoinMarkup()}<span data-coins>0</span></span>
         <span class="wm-banked" hidden>${T('已存入')} ${worldCoinMarkup()}<span data-banked>0</span></span>
       </div>
@@ -183,7 +189,21 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     catch (error) { console.error('WORLD_MAP_SETTLE_FAILED', error); }
   }
   const fogs = new Map(), terrains = new Map(), bundles = new Map();
-  let tamer = null, expansions = null, busy = false, tamerFacing = 'D';
+  let tamer = null, expansions = null, busy = false, tripEntrants = null;
+  // WORLD_SIXTEEN_20261218: every entrant walks as their own one of the 16 walkers and faces their own way
+  // (one shared facing made every tamer in a zone turn with whoever moved last).
+  const tamerFacings = new Map(), lookSheets = new Map();
+  function lookSheet(look) {
+    if (!Number.isInteger(look)) return null;
+    if (!lookSheets.has(look)) {
+      lookSheets.set(look, null);
+      loadTamerSheet(PIXI, worldTamerAvatar(look)).then(sheet => {
+        if (signal.aborted) { for (const texture of sheet.owned) texture.destroy(true); return; }
+        lookSheets.set(look, sheet);
+      }).catch(error => console.warn('[world map] entrant sheet', error));
+    }
+    return lookSheets.get(look);
+  }
   const coinArt = loadWorldCoinTexture(PIXI);   // the game's coin picture, for the field (null when it cannot load)
   // Waits run on the application's one ticker: `frames` frames, or until `ms` have passed.
   const ticks = (frames, ms = 0) => new Promise(resolve => {
@@ -204,6 +224,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     globe?.dispose(); globe = null;
     for (const speciesId of [...bundles.keys()]) releaseBundle(speciesId);
     for (const texture of tamer?.owned ?? []) texture.destroy(true);
+    for (const sheet of lookSheets.values()) for (const texture of sheet?.owned ?? []) texture.destroy(true);
+    lookSheets.clear();
     (await coinArt)?.destroy(true);
     for (const sheet of fodderSheets.values()) for (const texture of sheet.owned) texture.destroy(true);
     fodderSheets.clear();
@@ -282,16 +304,20 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     signal.addEventListener('abort', stop, { once: true });
     return { life, end() { signal.removeEventListener('abort', stop); life.abort(); } };
   }
-  async function bundleFor(speciesId) {
-    if (bundles.has(speciesId)) return bundles.get(speciesId);
+  // One load per species at a time: an entrant walking in asks for its partner's art while another load may be running.
+  const bundleLoads = new Map();
+  function bundleFor(speciesId) {
+    if (bundles.has(speciesId)) return Promise.resolve(bundles.get(speciesId));
+    if (bundleLoads.has(speciesId)) return bundleLoads.get(speciesId);
     const art = dataArenaArtRecord(speciesId);
-    if (!art) return null;
+    if (!art) return Promise.resolve(null);
     const owner = linkedLife();
-    try {
-      const bundle = await loadDataArenaCharacter({ art, PIXI, signal: owner.life.signal });
+    const load = loadDataArenaCharacter({ art, PIXI, signal: owner.life.signal }).then(bundle => {
       bundles.set(speciesId, bundle); bundleLives.set(speciesId, owner);
       return bundle;
-    } catch (error) { owner.end(); throw error; }
+    }, error => { owner.end(); throw error; }).finally(() => bundleLoads.delete(speciesId));
+    bundleLoads.set(speciesId, load);
+    return load;
   }
   function releaseBundle(speciesId) {
     try { bundles.get(speciesId)?.dispose?.(); } catch (error) { console.warn('WORLD_MAP_BUNDLE_RELEASE', error); }
@@ -332,6 +358,9 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   const art = {
     speciesOf,
     ready: unit => bundles.has(speciesOf(unit)),
+    // A body that should wear its own species' art and does not have it yet (an entrant who walks in mid-zone):
+    // the scene rebuilds it once the art is in (WORLD_SIXTEEN_20261218).
+    pending: unit => unit.kind !== 'TAMER' && unit.kind !== 'RIVAL_TAMER' && !fodderSheets.has(fodderOf(unit)) && !bundles.has(speciesOf(unit)),
     bodyOf(unit) {
       if (unit.kind === 'TAMER' || unit.kind === 'RIVAL_TAMER' || fodderSheets.has(fodderOf(unit))) return null;
       const bundle = bundles.get(speciesOf(unit)) ?? bundles.get(FALLBACK_SPECIES.MINION);
@@ -348,9 +377,15 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
         fodderFacings.set(unit.id, facing);
         return sheet[facing][fodderRow(unit, time)];
       }
+      // An entrant's partner whose art is still loading shows nothing for that moment: the player's own walker
+      // standing in for it read as a copy of the player (WORLD_SIXTEEN_20261218).
+      if (unit.kind === 'RIVAL_PARTNER') return PIXI.Texture.EMPTY;
+      // Another entrant wears their own walker once it has loaded (the player's stands in for that moment).
+      const walker = (unit.kind === 'RIVAL_TAMER' ? lookSheet(unit.look) : null) ?? tamer;
       const moving = Math.hypot(unit.vx ?? 0, unit.vy ?? 0) > 4;
-      if (moving) tamerFacing = Math.abs(unit.vx) > Math.abs(unit.vy) ? (unit.vx > 0 ? 'R' : 'L') : (unit.vy > 0 ? 'D' : 'U');
-      return tamer[tamerFacing][moving ? [0, 1, 2, 1][Math.floor(time * 8) % 4] : 1];
+      let facing = tamerFacings.get(unit.id) ?? 'D';
+      if (moving) { facing = Math.abs(unit.vx) > Math.abs(unit.vy) ? (unit.vx > 0 ? 'R' : 'L') : (unit.vy > 0 ? 'D' : 'U'); tamerFacings.set(unit.id, facing); }
+      return walker[facing][moving ? [0, 1, 2, 1][Math.floor(time * 8) % 4] : 1];
     }
   };
 
@@ -384,7 +419,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     await ticks(1);
     terrain = terrainOf(zone);
     // `world`: batch 2's AI teams travel between zones and its danger warning points at the nearest way out.
-    battle = createZoneBattle({ terrain, zone, entry, carry, partner, world: run.world, seed: (run.world.seed ^ (run.crossings * 0x9E37)) >>> 0, boonChoice: 'PAUSE', perks, ...(carry ? null : loadout) });
+    battle = createZoneBattle({ terrain, zone, entry, carry, partner, world: run.world, seed: (run.world.seed ^ (run.crossings * 0x9E37)) >>> 0, boonChoice: 'PAUSE', perks, entrants: carry ? null : tripEntrants, ...(carry ? null : loadout) });
     const moveArt = preloadMoveArt();
     await preloadBodies();
     await moveArt;
@@ -407,21 +442,25 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   async function begin(entry) {
     busy = true;
     pick('.wm-pick').hidden = true;
-    // The hunt's way in (Owner 2026-12-01): its loading dashboard under the 傳送門連線 portal, charged by
+    // A new world every trip (Owner 2026-11-30); ?worldSeed=N replays one.
+    const tripSeed = Number.isSafeInteger(seed) ? seed : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
+    // WORLD_SIXTEEN_20261218: the trip's 16 seats fill first (worldLobby.js) while the world is built behind the board;
+    // then the hunt's way in (Owner 2026-12-01): its loading dashboard under the 傳送門連線 portal, charged by
     // the loading, split open onto the first zone (worldGateFx.js).
-    const portal = openWorldPortal({ host: root, zoneName: zoneName(START_MAP) });
+    const tripRandom = createWorldRandom(tripSeed), lobbyRandom = tripRandom.fork('lobby');
+    const ownLook = tamerChoice?.current?.() ?? WORLD_TAMER_DEFAULT, ownName = String(playerName?.() ?? '').trim();
+    tripEntrants = rollWorldEntrants(tripRandom.fork('entrants'), { locale, taken: { name: ownName, look: ownLook } });
+    let portal = null;
+    let lobby = openWorldLobby({ host: root, player: { name: ownName || T('你'), look: ownLook }, entrants: tripEntrants,
+      times: worldLobbyTimes(lobbyRandom, tripEntrants.length), seats: worldLobbySeats(lobbyRandom, tripEntrants.length),
+      quick: soak || (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false) });
     try {
       partner = { instanceId: entry.instanceId, speciesId: dataArenaArtRecord(entry.speciesId) ? entry.speciesId : FALLBACK_SPECIES.PARTNER,
         profile: entry.instanceId ? profileOf(entry.instanceId) : null, name: entry.name,
         power: entry.instanceId ? powerOf(entry.instanceId) : 1, burst: entry.instanceId ? burstOf(entry.instanceId) : null };
       stage = await ensureStage(stageHost, signal);
-      portal.progress(0.25);
       expansions = await loadExpansions();
-      portal.progress(0.45);
       tamer = await loadTamerSheet(PIXI, chosenTamer()).catch(error => { console.warn('[world map] tamer sheet', error); return placeholderTamer(PIXI); });
-      portal.progress(0.55);
-      // A new world every trip (Owner 2026-11-30); ?worldSeed=N replays one.
-      const tripSeed = Number.isSafeInteger(seed) ? seed : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
       const world = buildTripWorld(expansions, { seed: tripSeed });
       if (overclock && !soak) { if (!overclockArmed || !overclock.start().ok) overclock.clear(); overclockArmed = false; }
       loadout = tripLoadout(partner) ?? {}; tripId = `w${tripSeed}.${Date.now().toString(36)}`; settled = false;
@@ -432,6 +471,10 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       try { globe = createWorldGlobe({ host: root, world, ticker: stage.app.ticker, zoneName }); }
       catch (error) { console.warn('WORLD_MAP_GLOBE_UNAVAILABLE', error); globe = null; }
       fodderSkins.clear();
+      await lobby.done;
+      signal.throwIfAborted();
+      lobby.dispose(); lobby = null;
+      portal = openWorldPortal({ host: root, zoneName: zoneName(START_MAP) });
       portal.progress(0.65);
       await enterZone(run.zone, run.entry, null);
       stage.app.ticker.add(tick);
@@ -439,7 +482,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       bindInput();
       void portal.open();
     } catch (error) {
-      portal.dispose();
+      lobby?.dispose(); portal?.dispose();
       if (signal.aborted) return;
       console.error('WORLD_MAP_OPEN_FAILED', error);
       pick('.wm-end b').textContent = T('載入失敗，請再試一次。');
@@ -671,6 +714,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
         if (event.type === 'BURST_START') cueKey(hud, 'world-burst');
         void preloadBodies();
       }
+      // An entrant who walks in brings a partner this zone has not loaded yet.
+      else if (event.type === 'RIVAL_ENTER') void preloadBodies().catch(error => console.warn('[world map] entrant art', error));
       else if (event.type === 'DODGE') dodgeTotal = Math.max(0.1, event.readyAt - state.time);
       else if (event.type === 'DODGE_BLOCKED') { const key = pick('[data-action="dodge"]'); shakeKey(key); cueKey(key, 'denied'); }
     }

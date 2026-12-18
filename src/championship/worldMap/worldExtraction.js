@@ -9,6 +9,8 @@
 // This system owns coins and the bank/leave/lose flow; the item piles live in
 // worldItems.js and follow the same three steps.
 
+import { worldEntrantsLeft, worldSeatCount } from './worldEntrants.js';
+
 export const WORLD_EXTRACTION_RULES = Object.freeze({
   radius: 44,           // world px round the point
   seconds: 3,           // standing still inside, unhurt, to open it
@@ -52,7 +54,9 @@ export function createWorldExtraction(ctx, rules = WORLD_EXTRACTION_RULES) {
       banked: { coins: banked.coins, items: items ? items.pile('banked') : {} },
       carried: { coins: carried.coins, items: items ? items.pile('found') : {} },
       // Supplements of the player's own that the trip used up.
-      spent: items ? items.pile('spent') : {}
+      spent: items ? items.pile('spent') : {},
+      // WORLD_SIXTEEN_20261218: the trip's seats (how many people, how many played by the game) and who is still on it.
+      entrants: { ...worldSeatCount(state.rivals), left: worldEntrantsLeft(state.rivals, state.status !== 'DEFEATED' && state.status !== 'EXTRACTED') }
     };
   }
 

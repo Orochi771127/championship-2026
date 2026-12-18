@@ -13,13 +13,17 @@
 //    your own feet (the others). The scene draws the reach and the landing ring while you
 //    aim. Keys Z, X, C throw at the mouse.
 //  - Trip level: a badge and its experience bar, top left; a level-up pops it.
-//  - News: three short lines under it (rival teams, pick-ups, a boss down), gone after 5 s.
+//  - News: three short lines under it (other entrants, pick-ups, a boss down), gone after 5 s.
+//  - Who is left (WORLD_SIXTEEN_20261218): a count beside the zone's name, "12/16". It drops with a
+//    bump and a click each time an entrant falls or gets out, wherever on the trip that happens.
+//    An entrant's name is shown as it is, never translated: it is a player's name.
 // Sound is the game's own cm-fx cues. Everything runs on the frames the session hands over:
 // no timers, no frame callbacks of its own (migration firewall).
 
 import { uiText as T } from '../text/uiText.js';
 import { skillCardText } from '../text/skillCardText.js';
 import { WORLD_ITEMS, WORLD_ITEM_RULES, WORLD_FOE_CARDS, worldCardRadius } from './worldItems.js';
+import { worldEntrantsLeft } from './worldEntrants.js';
 
 const CARD_ART_BASE = 'assets/production/ui/skill-cards-r1/';
 // ITEM_ICON_STYLE_20261214: the three quick items are drawn as the items themselves (the same pictures the pick-up shows).
@@ -30,23 +34,20 @@ const SUPPLY_VIEW = Object.freeze({
 });
 const LOOT_NAME = Object.freeze({ ...Object.fromEntries(Object.entries(SUPPLY_VIEW).map(([id, view]) => [id, view.name])),
   'shop:wound': () => T('傷藥'), 'shop:medicine': () => T('藥品') });
-// Rival tamers' names (worldTeams.js carries an index, rules.names = 8). Originals of this game.
-const RIVAL_NAMES = Object.freeze([() => T('阿凱'), () => T('莉娜'), () => T('小澄'), () => T('美雪'), () => T('鐵男'), () => T('珊瑚'), () => T('卓也'), () => T('星奈')]);
 export const WORLD_CARD_KEYS = Object.freeze(['z', 'x', 'c']);
 const THROW_LIFT_PX = 48;      // a card dragged this far above where it was pressed is on the field
 const FEED_SECONDS = 5, FEED_LINES = 3;
 
-export const worldRivalName = nameId => (RIVAL_NAMES[nameId] ?? RIVAL_NAMES[0])();
-
 /** What a news line says for an event, or null. tone: good | bad | info. */
 export function worldNewsLine(event) {
-  const name = () => worldRivalName(event.nameId);
+  const name = event.name ?? '';
   switch (event.type) {
-    case 'RIVAL_ENTER': return { text: T('{name}隊出現', { name: name() }), tone: 'info' };
-    case 'RIVAL_HOSTILE': return { text: T('{name}隊盯上你了', { name: name() }), tone: 'bad' };
-    case 'RIVAL_CALM': return { text: T('{name}隊走了', { name: name() }), tone: 'info' };
-    case 'RIVAL_DEFEATED': return event.by === 'P' ? { text: T('擊倒{name}隊', { name: name() }), tone: 'good' } : { text: T('{name}隊被打倒', { name: name() }), tone: 'info' };
-    case 'RIVAL_EXTRACTED': return { text: T('{name}隊撤離了', { name: name() }), tone: 'info' };
+    case 'RIVAL_ENTER': return { text: T('{name} 來了', { name }), tone: 'info' };
+    case 'RIVAL_HOSTILE': return { text: T('{name} 盯上你了', { name }), tone: 'bad' };
+    case 'RIVAL_CALM': return { text: T('{name} 走了', { name }), tone: 'info' };
+    case 'RIVAL_DEFEATED': return event.by === 'P' ? { text: T('擊倒 {name}', { name }), tone: 'good' }
+      : event.byName ? { text: T('{a} 擊倒 {b}', { a: event.byName, b: name }), tone: 'info' } : { text: T('{name} 倒下', { name }), tone: 'info' };
+    case 'RIVAL_EXTRACTED': return { text: T('{name} 撤離了', { name }), tone: 'info' };
     case 'PICKUP': return event.kind === 'CHARGE' ? { text: T('卡片 +1'), tone: 'good' }
       : LOOT_NAME[event.itemId] ? { text: `+ ${LOOT_NAME[event.itemId]()}`, tone: 'good' } : null;
     case 'BOSS_DOWN': return { text: T('王倒下了'), tone: 'good' };
@@ -118,6 +119,21 @@ export function mountWorldHud({ hud, battle, scene, signal, reducedMotion = fals
     const node = make('li', `wm-feed__line wm-feed__line--${line.tone}`, line.text);
     feed.append(node); lines.push({ node, until: now + FEED_SECONDS });
     while (lines.length > FEED_LINES) lines.shift().node.remove();
+  }
+
+  // ---- Who is left ---------------------------------------------------------------------------
+  const leftChip = hud.querySelector('.wm-left'), leftCount = leftChip?.querySelector('[data-left]'), leftOf = leftChip?.querySelector('[data-seats]');
+  let leftShown = null;
+  function paintLeft(state) {
+    if (!leftChip) return;
+    const left = worldEntrantsLeft(state.rivals, state.tamer.hp > 0);
+    if (left === leftShown) return;
+    if (leftShown !== null && left < leftShown) {
+      cue(leftChip, 'toggle');
+      if (!reducedMotion) { leftChip.classList.remove('wm-left--drop'); void leftChip.offsetWidth; leftChip.classList.add('wm-left--drop'); }
+    }
+    leftShown = left; leftCount.textContent = String(left); leftOf.textContent = String((state.rivals?.length ?? 0) + 1);
+    leftChip.hidden = !(state.rivals?.length > 0);
   }
 
   // ---- Supplies -----------------------------------------------------------------------------
@@ -296,7 +312,7 @@ export function mountWorldHud({ hud, battle, scene, signal, reducedMotion = fals
         level.querySelector('b').textContent = T('Lv {n}', { n: state.level });
         level.querySelector('s').style.width = `${state.xpToNext > 0 ? Math.min(100, state.xp / state.xpToNext * 100) : 100}%`;
       }
-      paintSupplies(state); paintHand(state);
+      paintSupplies(state); paintHand(state); paintLeft(state);
     },
     /** A tap on the field with a card lifted throws it there; true when the tap was used. */
     tapField(event) {
