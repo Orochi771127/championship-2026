@@ -227,3 +227,16 @@ test('walking faster and dodging sooner: the two boons for the tamer\'s own feet
   assert.ok(Math.abs(keen.state.dodgeReadyAt - R.tamer.dodge.cooldown * 0.6) < 1e-6);
   assert.ok(Math.abs(plainRoll.state.dodgeReadyAt - R.tamer.dodge.cooldown) < 1e-6);
 });
+
+test('the 疾步 talent makes the tamer walk faster on the world map, on top of a boon', () => {
+  const walk = (perks, boons = null) => {
+    const battle = createZoneBattle({ terrain: openField(), zone: zoneOf(), entry: { x: 1000, y: 1000 }, partner: { speciesId: 'species-035' }, seed: 1, perks, carry: boons ? { boons } : null });
+    for (let n = 0; n < 30; n++) battle.step(1 / 30, { x: 1, y: 0 });
+    return battle.state.tamer.x - 1000;
+  };
+  const plain = walk(null), talent = walk({ tamerSpeed: 0.1 }), swift = worldBoon('tamer.swift').mods.tamerSpeed;
+  assert.ok(Math.abs(talent / plain - 1.1) < 0.01, `${talent} against ${plain}`);
+  assert.ok(Math.abs(walk({ tamerSpeed: 0.5 }) / plain - 1.15) < 0.01, 'the talent is held to 15%');
+  // A boon taken during the trip recomputes the table: the talent stays.
+  assert.ok(Math.abs(walk({ tamerSpeed: 0.1 }, { 'tamer.swift': 1 }) / plain - (1.1 + swift)) < 0.01);
+});

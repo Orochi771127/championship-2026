@@ -891,9 +891,10 @@ export function createZoneCore({ terrain, zone, seed = 1, world = null, roster =
   function join({ id = 'P', entry, carry: seatCarry = null, partner, bring = null, hand = null, boonChoice = 'TIMED', perks = null, name = '', look = null }) {
     if (seatsByTeam.has(id) || id === 'W' || teams.has(id)) throw new Error(`WORLD_SEAT_TAKEN ${id}`);
     // What the trip's boons add (worldBoons.js). The fight reads this table at a few fixed places.
-    const mods = fillWorldMods(emptyWorldMods(), seatCarry?.boons);
     // Batch B, for the whole trip (every zone): the talent 疾步 makes the tamer walk faster (on top of the boons).
-    if (perks?.tamerSpeed > 0) mods.tamerSpeed += Math.min(0.15, perks.tamerSpeed);
+    const talent = perks?.tamerSpeed > 0 ? { tamerSpeed: Math.min(0.15, perks.tamerSpeed) } : null;
+    const mods = fillWorldMods(emptyWorldMods(), seatCarry?.boons);
+    if (talent) mods.tamerSpeed += talent.tamerSpeed;
     const kitBase = partner.loadout ?? resolveWorldPartner(partner, { rules });
     // The seat's view: its own fields, and the zone's read through (a solo seat's status is the zone's).
     const own = {
@@ -1072,7 +1073,7 @@ export function createZoneCore({ terrain, zone, seed = 1, world = null, roster =
         Object.assign(sctx, { state: st, emit: seatEmit, carry: seatCarry, mods, kitBase, player: team, seat, grantXp, chargeBurst, refreshStats,
           boonStream: id === 'P' ? 'boons' : `boons:${id}` });
         seat.systems = sctx.systems = { teams: systems.teams };
-        seat.systems.boons = createWorldBoons(sctx, mods, { choice: solo ? boonChoice : 'TIMED' });
+        seat.systems.boons = createWorldBoons(sctx, mods, { choice: solo ? boonChoice : 'TIMED', extra: talent });
         seat.systems.extraction = createWorldExtraction(sctx);
         seat.systems.items = systems.items.forSeat(sctx, { bring, hand, carry: seatCarry });
         seat.systems.events = systems.events.forSeat(sctx);
