@@ -1,5 +1,14 @@
 // Owner-approved original audio presentation; provisional mapping and gain, listening acceptance pending.
 export const ORIGINAL_MUSIC_CUES = Object.freeze({
+  // Keep the map intro once. Hand over just before the next bass attack, ahead of the long tail.
+  "perimeter_breach": {
+    "path": "./assets/production/scene-music-r1/exploration/perimeter_breach.mp3",
+    "loop": true, "gainDb": -6.2, "trimStart": 0, "trimEnd": 1.735, "crossfade": 0.24, "loopStart": 9.29
+  },
+  "ascent_to_majesty": {
+    "path": "./assets/production/scene-music-r1/system/ascent_to_majesty.mp3",
+    "loop": true, "gainDb": -5.6, "trimStart": 0, "trimEnd": 1.24, "crossfade": 0.8
+  },
   // 2026-11-02 web audit: loopStart cues hand off on a measured musical repeat; other trims skip silent tails.
   "podium_geometry": {
     "path": "./assets/production/scene-music-r1/system/podium_geometry.mp3",
@@ -200,7 +209,16 @@ const BIOMES = Object.freeze({grass:'plains',savanna:'plains',forest:'plains',ju
   damp:'tidal',oasis:'tidal',canyon:'mystic',crag:'mystic',desert:'mystic',ruins:'mystic'});
 const SCREENS = Object.freeze({RAISING_HOME:'moon',CAGE_EDIT:'podium_geometry',DATABASE:'moon',PARTNER_LIST:'moon',
   HELP:'moon',TAMER_INFO:'moon',SHOP:'lucky_draw_counter',GATE_SELECT:'sweetest_level_up',HUNT_LOADOUT:'sweetest_level_up',
-  MEDALS:'core',SCHEDULE:'core',BATTLE_SELECT:'sweetest_level_up',CHAMPIONSHIP:'core'});
+  MEDALS:'core',SCHEDULE:'core',BATTLE_SELECT:'sweetest_level_up',CHAMPIONSHIP:'ascent_to_majesty',
+  WORLD_MAP:'perimeter_breach'});
+
+// The world map mounts beside the battle menu. Its session hides #cm-root only after
+// a successful mount and restores it on exit. Keep the underlying menu request intact.
+export function selectMountedMusic(id, root) {
+  if (id === SCREENS.BATTLE_SELECT && root?.hidden && root.dataset.activeScreen === 'BATTLE_SELECT'
+    && root.ownerDocument.querySelector('.wm-root')) return SCREENS.WORLD_MAP;
+  return id;
+}
 // Owner-specified field assignments; unassigned fields retain the prior normal/final cues.
 export const BATTLE_FIELD_MUSIC = Object.freeze({
   1: 'clash_at_the_emerald_edge', 2: 'magma_breach',

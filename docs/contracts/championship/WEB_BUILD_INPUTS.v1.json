@@ -9374,8 +9374,10 @@
     "assets/production/scene-music-r1/battle/south_pole_siege.mp3",
     "assets/production/scene-music-r1/battle/titan_s_final_strike.mp3",
     "assets/production/scene-music-r1/battle/unison_under_fire.mp3",
+    "assets/production/scene-music-r1/exploration/perimeter_breach.mp3",
     "assets/production/scene-music-r1/opening/hexagon_cradles.mp3",
     "assets/production/scene-music-r1/raising/a_quiet_evening_training.mp3",
+    "assets/production/scene-music-r1/system/ascent_to_majesty.mp3",
     "assets/production/scene-music-r1/system/podium_geometry.mp3",
     "assets/production/story/vn-backgrounds-v3/arena.678ee4ff309838da.mp4",
     "assets/production/story/vn-backgrounds-v3/arena.8cfe45f0f0ce8fec.webp",
@@ -48210,12 +48212,20 @@
         "sha256": "3ec79829ce642ba14a043ac873b674c5b5b17562699257a65d7c3cf13a7ce8c4"
       },
       {
+        "path": "assets/production/scene-music-r1/exploration/perimeter_breach.mp3",
+        "sha256": "902289e9467ebac5d84bdb00d1bb718a75dc3384719775fc129ee0a8bfcb2278"
+      },
+      {
         "path": "assets/production/scene-music-r1/opening/hexagon_cradles.mp3",
         "sha256": "5227d9193d545a72349dfbd3ff79b672116b0748c7748c82dc7b41404845d535"
       },
       {
         "path": "assets/production/scene-music-r1/raising/a_quiet_evening_training.mp3",
         "sha256": "e02524e6ebba8ee5b580b7071216105bde45a0f33b1f5c4bd08dbc49d623ba57"
+      },
+      {
+        "path": "assets/production/scene-music-r1/system/ascent_to_majesty.mp3",
+        "sha256": "0bb9663ada309a6e51d2cc3ca3b85b10339952a13ae6f5d4a73c594303572d89"
       },
       {
         "path": "assets/production/scene-music-r1/system/podium_geometry.mp3",
@@ -59687,7 +59697,7 @@
       },
       {
         "path": "src/championship/presentation/musicPresentation.js",
-        "sha256": "10d2a0145bb32651d03ab8f36d38dc107567a9fa6d2f3f28422ae69a4863ab6f"
+        "sha256": "81afd99f806a6a2b48b4618700152dd9e477858e8f245962509c19282339a1b7"
       },
       {
         "path": "src/championship/presentation/nativeHuntCharacterAction.js",
@@ -59707,7 +59717,7 @@
       },
       {
         "path": "src/championship/presentation/originalMusicCatalog.js",
-        "sha256": "43945181248ad8964026aa8ea748a5b266baa75d697233278eb0ae38518f6ec5"
+        "sha256": "da3e09cbfbbd10d61e672b71a0f1bded6bf6e531e9d7f2f2b15e714f6f44d288"
       },
       {
         "path": "src/championship/presentation/originalRuntimeLocation.js",
@@ -59867,7 +59877,7 @@
       },
       {
         "path": "src/championship/presentation/sceneMusicCatalog.js",
-        "sha256": "51f5ade56bebfc84d2faebe6fb95f74db1b3439624921ab692c808ae45e8e2c6"
+        "sha256": "659a43f00e35c9369afc8455f4edf73e6d2534dba064795e61d0324d7fbe1018"
       },
       {
         "path": "src/championship/presentation/shopGoodsUiArt.js",

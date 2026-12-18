@@ -1,3 +1,5 @@
+import { selectMountedMusic } from './originalMusicCatalog.js';
+
 // Bounded music transport, projected from the existing screen/session only.
 // Two lazily loaded media elements feed the ONE audioBus. Streaming avoids
 // decoding the entire original music library into mobile AudioBuffers.
@@ -248,8 +250,13 @@ export function createMusicPresentation({ bus, cues, baseUrl = globalThis.locati
   doc?.addEventListener('keydown', gesture, { capture: true });
   doc?.addEventListener('visibilitychange', visibility);
   win?.addEventListener('pagehide', pageHide); win?.addEventListener('pageshow', pageShow);
+  // Session overlays leave the screen stack in place. A single attribute change
+  // projects their music without observing the scene tree or polling the game.
+  const root = doc?.getElementById?.('cm-root');
+  const modeObserver = root && win?.MutationObserver ? new win.MutationObserver(projectRequested) : null;
+  modeObserver?.observe(root, { attributes: true, attributeFilter: ['hidden'] });
   function projectRequested() {
-    const sourceId = requested?.id ?? null;
+    const sourceId = selectMountedMusic(requested?.id ?? null, root);
     const chosen = sourceId == null ? null : resolveCue(sourceId, requested.scene);
     // A stale preference never invents a URL or replaces intentional silence.
     const id = chosen != null && cues[chosen] ? chosen : sourceId;
@@ -277,6 +284,7 @@ export function createMusicPresentation({ bus, cues, baseUrl = globalThis.locati
     },
     dispose() {
       disposed = true; serial++; clearFade(); clearLoop();
+      modeObserver?.disconnect();
       transportContext?.removeEventListener?.('statechange', contextChanged);
       for (const s of slots) { release(s); s.source.disconnect(); s.gain.disconnect(); }
       doc?.removeEventListener('pointerdown', gesture, { capture: true });
