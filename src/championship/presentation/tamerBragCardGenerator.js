@@ -12,7 +12,7 @@
 // it, so toDataURL / toBlob never throw a SecurityError. No clock, no
 // requestAnimationFrame, no storage; the canvas is released after export.
 
-import { getActiveGameTitle } from "../text/brandTerms.js";
+import { APPROVED_GAME_TITLES, getActiveGameTitle } from "../text/brandTerms.js";
 import { socialText } from "../text/socialText.js";
 import { getLocale } from "../text/locale.js";
 import { canvasFonts } from "../text/zhHans.js";
@@ -166,8 +166,15 @@ function drawFrame(ctx, L) {
   ctx.restore();
 }
 
+/** The approved English name, letter-spaced, under a title that does not already carry it; null under one that does. */
+export function bragCardEnglishLine(title) {
+  const english = APPROVED_GAME_TITLES.en, name = english.split(":")[0];
+  return title.includes(name) ? null : [...english.toUpperCase()].join(" ").replace(" :", ":");
+}
+
 function drawTitle(ctx, L, data) {
-  const { x, y, w, h } = L.title, center = L.align === "center";
+  const { x, y, w, h } = L.title, center = L.align === "center", english = bragCardEnglishLine(data.title);
+  const baseline = y + h * (english ? 0.56 : 0.64);
   ctx.save();
   chamfer(ctx, x, y, w, h, 18);
   ctx.fillStyle = "rgba(14, 8, 30, 0.82)"; ctx.fill();
@@ -175,9 +182,9 @@ function drawTitle(ctx, L, data) {
   const tx = center ? x + w / 2 : x + 26, maxWidth = w - 52;
   fit(ctx, data.title, maxWidth, center ? 44 : 40, 22);
   ctx.textAlign = center ? "center" : "left"; ctx.textBaseline = "alphabetic";
-  ctx.lineWidth = 5; ctx.strokeStyle = "#2a1300"; ctx.strokeText(data.title, tx, y + h * 0.56);
-  ctx.fillStyle = linear(ctx, x, y, x, y + h * 0.6, ["#fffbe6", "#ffd76a", "#d29a30"]); ctx.fillText(data.title, tx, y + h * 0.56);
-  label(ctx, "C H A M P I O N S H I P   2 0 2 6", tx, y + h * 0.86, { size: 15, weight: 800, color: CYAN, align: center ? "center" : "left", maxWidth });
+  ctx.lineWidth = 5; ctx.strokeStyle = "#2a1300"; ctx.strokeText(data.title, tx, baseline);
+  ctx.fillStyle = linear(ctx, x, y, x, y + h * 0.6, ["#fffbe6", "#ffd76a", "#d29a30"]); ctx.fillText(data.title, tx, baseline);
+  if (english) label(ctx, english, tx, y + h * 0.86, { size: 15, weight: 800, color: CYAN, align: center ? "center" : "left", maxWidth });
   ctx.restore();
 }
 

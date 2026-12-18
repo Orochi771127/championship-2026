@@ -168,5 +168,6 @@ test('small keys are pressed over a larger area than they are drawn', () => {
   assert.ok(vs5.includes('.cm-vs5-prism__hint::after { content: ""; position: absolute; inset: -10px -2px; }'));
   const page = source('championship.html');
   assert.ok(page.includes('vs5Styles.css?v=touch-20261218'), 'vs5Styles.css');
-  for (const sheet of ['ui/arcade.css', 'ui/screenLayout.css']) assert.ok(page.includes(`${sheet}?v=site-fixes-20261218`), sheet);
+  assert.ok(page.includes('ui/screenLayout.css?v=site-fixes-20261218'), 'ui/screenLayout.css');
+  assert.ok(page.includes('ui/arcade.css?v=ranch-dock-20261218'), 'ui/arcade.css');
 });

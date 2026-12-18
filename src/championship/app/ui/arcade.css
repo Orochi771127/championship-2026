@@ -343,6 +343,10 @@
 :root[data-theme="arcade"] .cm-toolbar__quick-entry .cm-toolbar__entry-icon { display: none; }
 :root[data-theme="arcade"] .cm-toolbar__quick-entry .cm-toolbar__entry-label { font-size: var(--fs-body); font-weight: var(--fw-heavy); line-height: 1.1; }
 :root[data-theme="arcade"] .cm-toolbar__quick-entry .cm-toolbar__entry-hint { display: none; }
+/* Owner 2026-12-18: the ranch dock takes its shape once the ranch is mounted. Until then (opening the game, coming back
+   from another screen) it would show its unstyled square keys, so it keeps its box and waits out of sight. */
+body:has(#cm-root:not([data-active-screen="RAISING_HOME"])) .cm-toolbar[data-mode="1"],
+body:has(#cm-root:not([data-active-screen="RAISING_HOME"])) .cm-toolbar[data-mode="1"] * { visibility: hidden; }
 body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry :is(.cm-toolbar__entry-label,.cm-toolbar__entry-hint) { display: none; }
 body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .cm-toolbar__entry-glyph {
   position: static; display: inline-flex; width: 30px; height: 30px; align-self: center; justify-self: center; pointer-events: none;

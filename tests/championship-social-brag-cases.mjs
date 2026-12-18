@@ -148,6 +148,17 @@ test("both layouts draw the title, tamer, record, friend code, room code and gam
   assert.ok(crest.texts.includes("戰")); assert.ok(!crest.calls.some(call => Array.isArray(call) && call[0] === "drawImage"));
 });
 
+// Owner 2026-12-18: the card still said "C H A M P I O N S H I P   2 0 2 6" under the title.
+test("the card carries the approved English name once in every language, never the project's working name", () => {
+  for (const locale of ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]) for (const orientation of ["landscape", "portrait"]) {
+    const ctx = recordingContext();
+    drawTamerBragCard(ctx, normalizeBragCardData(CARD, locale), { orientation });
+    const closed = ctx.texts.map(line => line.replace(/\s/g, "").toUpperCase());
+    assert.equal(closed.filter(line => line.includes("CYBERPARTNER")).length, 1 + closed.filter(line => line.includes("CYBERPARTNERGAME.COM")).length, `${locale} ${orientation}`);
+    assert.ok(!closed.some(line => line.includes("CHAMPIONSHIP2026")), `${locale} ${orientation}`);
+  }
+});
+
 test("rendering at 2x exports a non-empty PNG, and a tainted canvas is redrawn without the portrait instead of throwing", async () => {
   const doc = fakeDocument();
   const clean = await renderTamerBragCard(CARD, { doc, orientation: "landscape", createCanvas: (w, h) => Object.assign(fakeCanvas(), { width: w, height: h }), loadImage: async () => ({ image: { id: "portrait" }, width: 864, height: 790 }) });
