@@ -380,17 +380,6 @@
     position: absolute; left: var(--sp-3); top: var(--sp-3);
     width: var(--dex-visual); height: calc(100% - 2 * var(--sp-3));
   }
-  :root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"][data-database-layout="ARCADE_GRID_R1"] .cm-vs2-database__sheet .cm-vs2-database__detail:has(> .cm-showcase-motion__controls:not([hidden])) > .cm-dex-hero {
-    height: calc(100% - 2 * var(--sp-3) - 64px);
-  }
-  :root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"][data-database-layout="ARCADE_GRID_R1"] .cm-vs2-database__sheet .cm-vs2-database__detail > .cm-showcase-motion__controls {
-    position: absolute; left: var(--sp-3); bottom: var(--sp-3); width: var(--dex-visual);
-    flex-wrap: nowrap; gap: 4px; padding: 6px;
-  }
-  .cm-vs2-database__sheet .cm-showcase-motion__controls .cm-showcase-motion__turn,
-  .cm-vs2-database__sheet .cm-showcase-motion__controls .cm-showcase-motion__action { padding: 2px 5px; white-space: nowrap; }
-  .cm-vs2-database__sheet .cm-showcase-motion__controls .cm-showcase-motion__actions { flex: 1 1 auto; gap: 3px; }
-  .cm-vs2-database__sheet .cm-showcase-motion__controls .cm-showcase-motion__action { flex: 1 1 0; min-width: 0; }
 }
 
 /* ======================================================================== *

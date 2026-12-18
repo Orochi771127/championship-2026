@@ -234,9 +234,8 @@ async function runCorePlaythrough(browser) {
       await row.scrollIntoViewIfNeeded();
       await row.click();
       await page.locator('.cm-dex-hero[data-art="ready"]').waitFor();
-      await page.locator('.cm-showcase-toggle__option[data-view="motion"]').click();
+      await page.locator('.cm-showcase-toggle').click();
       await page.locator('.cm-showcase-motion .cm-sprite__body').waitFor();
-      await page.locator('.cm-showcase-motion__action[data-action="walk"]').click();
       await page.waitForFunction(() => {
         const body = document.querySelector('.cm-showcase-motion .cm-sprite__body');
         return body && Number(body.dataset.cells) > 1 && body.getAnimations().some(a => a.playState === 'running');

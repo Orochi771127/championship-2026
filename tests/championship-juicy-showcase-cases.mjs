@@ -616,11 +616,20 @@ test("the motion player shows one packed cell at a time and stands it on its foo
   assert.match(css, /\.cm-showcase__body \{[^}]*--foot-y: 1%/, "the preview caster's feet sit on its pad's centre");
 });
 
-test("the motion toggle carries drawn icons, never emoji", () => {
+test("the Dex picture has one small key: the illustration or the idle from above, no other action (DEX_ONE_VIEW_KEY_20261219)", () => {
   const source = fs.readFileSync("src/championship/presentation/juicy/codexShowcaseTheater.js", "utf8");
+  const css = fs.readFileSync("src/championship/app/ui/juicyShowcase.css", "utf8");
   assert.doesNotMatch(source, /🏃|🖼️|💥/u);
-  for (const locale of Object.keys(JUICY_SHOWCASE_TEXT)) {
-    assert.doesNotMatch(JUICY_SHOWCASE_TEXT[locale]["view.motion"], /\p{Extended_Pictographic}|[.,]/u);
+  for (const gone of ["cm-showcase-toggle__option", "cm-showcase-motion__controls", "cm-showcase-motion__turn", "cm-showcase-motion__action"]) {
+    assert.ok(!source.includes(gone) && !css.includes(gone), gone);
+  }
+  assert.match(source, /sprite\.play\(IDLE_SEQUENCE\)/);
+  assert.equal(SHOWCASE_ACTIONS.find(action => action.id === "stand").sequence, 0, "the idle the viewer plays");
+  assert.match(css, /\.cm-showcase-toggle \{[^}]*min-width: 44px;[^}]*min-height: 44px;/, "a small key with a full touch target");
+  assert.match(css, /\.cm-showcase-toggle__name \{ grid-area: 1 \/ 1;/, "both names share one cell, so the key keeps its size");
+  assert.deepEqual([JUICY_SHOWCASE_TEXT["zh-Hant"]["view.motion"], JUICY_SHOWCASE_TEXT["zh-Hant"]["view.portrait"]], ["牧場模樣", "高清立繪"]);
+  for (const locale of Object.keys(JUICY_SHOWCASE_TEXT)) for (const key of ["view.motion", "view.portrait"]) {
+    assert.doesNotMatch(JUICY_SHOWCASE_TEXT[locale][key], /\p{Extended_Pictographic}|[.,]/u);
   }
 });
 

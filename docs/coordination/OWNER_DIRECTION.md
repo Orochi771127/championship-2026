@@ -1,5 +1,15 @@
 # Championship Owner Direction
 
+<!-- record-id: DEX_ONE_VIEW_KEY_20261219 -->
+## 2026-12-19 — The Dex picture has one small key: illustration or ranch look
+
+Owner: 「圖鑑的高清立繪跟時機動作可以改成一個按鈕嗎？一般都是保持高清立繪」, 「叫牧場模樣好了，切回只有牧場模樣的待機動作不用其他的動作，然後再按一下就換回高清立繪然後保持一個按鈕的大小，不用分成兩半的感覺」, 「現在的按鈕就是太長，然後又太大顆了…一般小按鈕就好」.
+
+- The detail opens on the illustration. 「牧場模樣」 swaps it for the partner's idle seen from above; the same key then reads 「高清立繪」 and swaps back.
+- Idle only: the turn key and the walk, attack and cheer keys of 2026-10-28 are gone from the Dex. The motion data stays, the battle and story screens use it.
+- The key is a small pill in the picture's lower right corner, the same size for both names, with a 44 px touch target round it.
+- Names in the other languages are our translation: Ranch look / HD art, 牧場での姿 / イラスト, ลุคในฟาร์ม / ภาพ HD, Ở trang trại / Ảnh HD.
+
 <!-- record-id: STAGE_NAMES_20261218 -->
 ## 2026-12-18 — The four growth stages get new names, in every language
 

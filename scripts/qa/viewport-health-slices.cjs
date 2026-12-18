@@ -531,7 +531,7 @@ function dexDetailSpec(extra = {}) {
   return {
     groups: { status: STATUS, footer: '.cm-vs2-footer', ...(extra.groups ?? {}) },
     allowOverlap: [['footer', 'status']],
-    primary: ['.cm-vs2-database__close', '.cm-showcase-toggle__option', '.cm-showcase-motion__turn', '.cm-showcase-motion__action',
+    primary: ['.cm-vs2-database__close', '.cm-showcase-toggle',
       '.cm-showcase-cta', '.cm-element-chart-button', '.cm-dex-conditions__toggle'],
     mustSee: [{ selector: '.cm-vs2-database__close', role: 'exit' }, ...(extra.mustSee ?? [])],
     lists: [{ container: '.cm-vs2-database__sheet', item: '.cm-dex-routes__target, .cm-showcase-cta, .cm-dex-conditions__toggle', covers: ['.cm-vs2-footer'] }],
@@ -571,11 +571,10 @@ async function slice3(run, { repo }) {
   await run.step('dex-detail', async () => {
     await run.tap('.cm-vs2-database__row[data-state="REGISTERED"]', { state: 'dex-detail', what: '已登錄夥伴' });
     await page.locator('.cm-vs2-database__close').waitFor({ state: 'visible', timeout: 10000 });
-    await run.check('dex-detail', dexDetailSpec({ mustSee: [{ selector: '.cm-showcase-toggle__option' }] }));
-    await run.tap('.cm-showcase-toggle__option[data-view="motion"]', { state: 'dex-motion', what: '實機動作' });
-    await page.locator('.cm-showcase-motion__action').first().waitFor({ state: 'visible', timeout: 10000 });
-    await run.check('dex-motion', dexDetailSpec({ mustSee: ['stand', 'walk', 'attack', 'cheer'].map(a => ({ selector: `.cm-showcase-motion__action[data-action="${a}"]` })).concat({ selector: '.cm-showcase-motion__turn' }) }));
-    await run.tap('.cm-showcase-motion__action[data-action="attack"]', { state: 'dex-motion', what: '攻擊動作' });
+    await run.check('dex-detail', dexDetailSpec({ mustSee: [{ selector: '.cm-showcase-toggle' }] }));
+    await run.tap('.cm-showcase-toggle', { state: 'dex-motion', what: '牧場模樣' });
+    await page.locator('.cm-showcase-motion .cm-sprite__body').waitFor({ state: 'visible', timeout: 10000 });
+    await run.check('dex-motion', dexDetailSpec({ mustSee: [{ selector: '.cm-showcase-toggle' }] }));
   });
   // Each overlay opened from the detail must layer above it and close back onto it.
   // A top-layer dialog (the element chart) covers the status pills on purpose; the showcase

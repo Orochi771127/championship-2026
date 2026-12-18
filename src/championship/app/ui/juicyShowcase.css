@@ -352,47 +352,42 @@
 }
 .cm-cutin[data-motion="reduced"] .cm-cutin__band { transform: rotate(-8deg); }
 
-/* ---- Dex showcase: portrait / motion toggle on the hero frame ------------ */
-/* The silhouette-fitted portrait stands above the toggle (bottom 6 px, ~38 px tall). */
-.cm-dex-hero--showcase { position: relative; --dex-floor: 48px; }
-/* A segmented capsule along the frame's bottom edge: the hero column can be
-   ~150 px on a phone, so the two halves share its full width. */
+/* ---- Dex showcase: one small key on the hero frame (DEX_ONE_VIEW_KEY_20261219) ---- */
+/* The silhouette-fitted portrait stands above the key (its pill ends 34 px up). */
+.cm-dex-hero--showcase { position: relative; --dex-floor: 38px; }
+/* The button is the touch target; only the pill inside it is drawn. */
 .cm-showcase-toggle {
   position: absolute;
-  left: 6px;
-  right: 6px;
-  bottom: 6px;
+  right: 0;
+  bottom: 0;
   z-index: 2;
-  display: flex;
-  gap: 2px;
-  padding: 2px;
+  display: grid;
+  align-items: end;
+  justify-items: end;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 6px 8px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ax-ink, #14152a);
+  font: 800 calc(11px * var(--text-scale, 1))/1.2 var(--font-ui, system-ui);
+  cursor: pointer;
+}
+.cm-showcase-toggle__pill {
+  display: grid;
+  padding: 4px 9px;
   border: 2px solid var(--ax-ink, #14152a);
   border-radius: 999px;
   background: #ffffff;
   box-shadow: 0 2px 0 var(--ax-ink, #14152a);
 }
-.cm-showcase-toggle__option {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 40px;
-  padding: 2px 4px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ax-ink, #14152a);
-  font: 800 calc(11px * var(--text-scale, 1))/1.15 var(--font-ui, system-ui);
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: clip;
-  cursor: pointer;
-}
-.cm-showcase-toggle__option[aria-pressed="true"] { background: linear-gradient(#5ff3ff, #2fc7ff); }
-/* Drawn icons in place of emoji (a picture frame, a play mark). */
-.cm-showcase-toggle__option::before { content: ""; display: inline-block; vertical-align: -1px; margin-right: 4px; }
-.cm-showcase-toggle__option[data-view="portrait"]::before { width: 9px; height: 7px; border: 2px solid currentColor; border-radius: 2px;
-  background: linear-gradient(135deg, transparent 52%, currentColor 52% 70%, transparent 70%); }
-.cm-showcase-toggle__option[data-view="motion"]::before { width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 9px; border-color: transparent transparent transparent currentColor; }
+.cm-showcase-toggle:active .cm-showcase-toggle__pill { transform: translateY(2px); box-shadow: 0 0 0 var(--ax-ink, #14152a); }
+/* Both names share one cell: the pill is as wide as the longer one and never changes size. */
+.cm-showcase-toggle__name { grid-area: 1 / 1; text-align: center; white-space: nowrap; }
+.cm-showcase-toggle__name[data-shown="false"] { visibility: hidden; }
 .cm-dex-hero[data-view="motion"] > .cm-dex-hero__image,
 .cm-dex-hero[data-view="motion"] > .cm-dex-hero__placeholder { visibility: hidden; }
 .cm-showcase-motion { position: absolute; inset: 0; border-radius: inherit; overflow: hidden;
@@ -407,23 +402,6 @@
 .cm-showcase-motion__sprite { position: absolute; inset: 0; overflow: hidden; --foot-y: calc(40px + 6% + var(--dex-pad-lift, 0px)); }
 .cm-showcase-motion__status { position: absolute; inset: auto 8px 46% 8px; margin: 0; color: #e9fbff; font-size: calc(12px * var(--text-scale, 1)); font-weight: 700; text-align: center; }
 .cm-showcase-motion__status[hidden] { display: none; }
-.cm-showcase-motion__controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 8px; border: 2px solid var(--ax-ink, #14152a); border-radius: 14px;
-  background: linear-gradient(180deg, #16245a, #0c1640); box-shadow: 0 3px 0 var(--ax-ink, #14152a); }
-.cm-showcase-motion__controls[hidden] { display: none; }
-.cm-showcase-motion__turn, .cm-showcase-motion__action {
-  min-height: 40px;
-  padding: 2px 12px;
-  border: 2px solid #05060d;
-  border-radius: 10px;
-  background: #ffffff;
-  color: #05060d;
-  font: 800 calc(12px * var(--text-scale, 1))/1.2 var(--font-ui, system-ui);
-  box-shadow: 0 2px 0 #05060d;
-  cursor: pointer;
-}
-.cm-showcase-motion__turn { background: linear-gradient(#ffe27a, #ffb83d); }
-.cm-showcase-motion__actions { display: flex; gap: 4px; }
-.cm-showcase-motion__action[aria-pressed="true"] { background: linear-gradient(#5ff3ff, #2fc7ff); transform: translateY(2px); box-shadow: 0 0 0 #05060d; }
 /* One packed cell at a time (spriteMotionPlayer.js sizes and offsets the body per
    frame); a footed sprite stands its foot origin on (--foot-x, --foot-y) of its host. */
 .cm-sprite { position: relative; flex: none; }
