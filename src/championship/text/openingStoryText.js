@@ -12,7 +12,8 @@ const SOURCE = [
   '好像已經收到郵件了。',
   '從現在起，你也是拍檔馴獸師了。\n與夥伴一起，朝冠軍賽優勝邁進吧！\n贈禮應該就快送到了。',
   '這顆培育蛋送給你。\n請替牠取個名字。',
-  '請替培育蛋取名字'
+  '請替培育蛋取名字',
+  '歡迎來到數位世界。\n首先，請輸入姓名，完成馴獸師登錄。'
 ];
 const COPY = withHans({
   'zh-Hant': ({creature:c,tournament:t}) => [
@@ -34,29 +35,35 @@ const COPY = withHans({
 export function openingStoryText(source) {
   const rawIndex = SOURCE.indexOf(source);
   if (rawIndex < 0) return uiText(source);
-  const index = rawIndex % 7;
+  const index = rawIndex;
   const locale = getLocale();
   const terms=getOpeningBrandTerms(locale);
   if(index>=4)return (LETTER_COPY[locale]??LETTER_COPY['zh-Hant'])(terms)[index-4];
   return (COPY[locale] ?? COPY['zh-Hant'])(terms)[index];
 }
 
-// Owner 2026-10-12: the actual TITLE gift letters and naming label, before
-// onStart creates a save. Exact authored keys only; never rewrite saved names.
+// Owner 2026-12-18 「可以重寫開場」: the letters carry the opening's knock. The welcome letter brings the
+// entry form Ai-chan promised; the gift box knocks; the egg is the one that was knocking all along.
+// Index 3 is the welcome letter before the tamer licence.
 const LETTER_COPY=withHans({
   'zh-Hant':({creature:c,egg:e})=>[
-    `從今天起，你也是正式的${c}馴獸師了！\n和拍檔並肩作戰，向冠軍賽最高寶座衝刺吧！\n協會準備的見面禮應該馬上送到。`,
-    `這顆${e}就交給你保管囉！\n快幫裡頭的小傢伙取個響亮的名字吧。`,`幫${e}取個名字`],
+    `報名完成！你是正式的${c}馴獸師了。\n協會的贈禮寄到了。\n箱子裡，有東西在敲。`,
+    `叩、叩。是${e}在敲殼。\n幫裡面的小傢伙取個名字吧。`,`幫${e}取個名字`,
+    '報名表到了。\n先在馴獸師欄寫上你的名字。'],
   en:({creature:c,egg:e})=>[
-    `Welcome aboard — from today on, you're an official ${c} Tamer!\nTeam up with your partner and charge for the Championship crown!\nYour Association welcome gift should arrive any moment now.`,
-    `This ${e} is in your care now!\nGive the little one inside a name to remember.`,`Name your ${e}`],
+    `Registration complete! You're an official ${c} Tamer now.\nThe Association's gift just arrived.\nSomething inside the box is knocking.`,
+    `Knock, knock. It's the ${e}, tapping its shell.\nGive the little one inside a name.`,`Name your ${e}`,
+    'Your entry form is here.\nFirst, write your name in the tamer box.'],
   ja:({creature:c,egg:e})=>[
-    `今日からあなたも正式な${c}テイマーだよ！\nパートナーと力を合わせて、チャンピオンシップの頂点を目指そう！\n協会からのウェルカムギフトも、もうすぐ届くはず。`,
-    `この${e}をあなたに預けるね！\n中にいる小さな子に、ステキな名前を付けてあげよう。`,`${e}に名前を付けよう`],
+    `エントリー完了！今日からあなたは正式な${c}テイマー。\n協会からの贈り物が届いたよ。\n箱の中で、何かがノックしてる。`,
+    `コン、コン。${e}が殻をたたいてる。\n中の子に名前を付けてあげよう。`,`${e}に名前を付けよう`,
+    'エントリー用紙が届いた。\nまずはテイマー欄に名前を書こう。'],
   th:({creature:c,egg:e})=>[
-    `ยินดีต้อนรับ! ตั้งแต่วันนี้ คุณคือเทมเมอร์${c}อย่างเป็นทางการแล้ว!\nจับมือคู่หูแล้วพุ่งทะยานสู่บัลลังก์แชมเปียนชิปกันเลย!\nของขวัญต้อนรับจากสมาคมกำลังจะส่งถึงมือเร็ว ๆ นี้`,
-    `ขอฝาก${e}ใบนี้ไว้ในความดูแลของคุณนะ!\nตั้งชื่อเท่ ๆ ให้เจ้าตัวน้อยข้างในกันเลย`,`ตั้งชื่อให้${e}`],
+    `สมัครเรียบร้อย! ตอนนี้คุณเป็นเทมเมอร์${c}อย่างเป็นทางการแล้ว\nของขวัญจากสมาคมมาถึงแล้ว\nมีอะไรบางอย่างเคาะอยู่ในกล่อง`,
+    `ก๊อก ก๊อก ${e}กำลังเคาะเปลือก\nตั้งชื่อให้เจ้าตัวเล็กข้างในกันเถอะ`,`ตั้งชื่อให้${e}`,
+    'ใบสมัครมาถึงแล้ว\nก่อนอื่น เขียนชื่อคุณในช่องเทมเมอร์'],
   vi:({creature:c,egg:e})=>[
-    `Chào mừng gia nhập! Từ hôm nay bạn đã là Tamer ${c} chính thức!\nHãy kề vai cùng bạn đồng hành tiến thẳng tới ngôi vô địch!\nMón quà chào sân từ Hiệp hội sẽ tới tay bạn ngay thôi.`,
-    `Quả ${e} này giao lại cho bạn chăm sóc nhé!\nHãy đặt cho nhóc con bên trong một cái tên thật vang dội nào.`,`Đặt tên cho ${e}`]
+    `Đăng ký xong! Giờ bạn là Tamer ${c} chính thức.\nQuà của Hiệp hội đã tới.\nCó thứ gì đó đang gõ trong hộp.`,
+    `Cốc, cốc. ${e} đang gõ vỏ.\nĐặt tên cho bé con bên trong nhé.`,`Đặt tên cho ${e}`,
+    'Đơn đăng ký đã tới.\nTrước tiên, hãy viết tên bạn vào ô Tamer.']
 });
