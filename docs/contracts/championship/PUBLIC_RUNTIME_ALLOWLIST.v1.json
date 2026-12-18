@@ -159332,7 +159332,7 @@
     },
     {
       "path": "src/championship/text/aiChanStoryText.js",
-      "sha256": "22adc02b4a529d46bc46f348c10902e58ce27d3be7069e0e6627785427b9713f"
+      "sha256": "801151490c3a7eb5d9d83e532a2033529655b3c9fed066d78dbfe0e495738828"
     },
     {
       "path": "src/championship/text/battleMoveNames.js",
@@ -159456,7 +159456,7 @@
     },
     {
       "path": "src/championship/text/openingEggText.js",
-      "sha256": "50680f1f5c389823b0edd6039fc171930039983b5c5fd3d8a659072a9d42e09d"
+      "sha256": "0a616df27e8a685c59168c89af7c392ff74a4bac8e2c0a307744563bb9bfee5d"
     },
     {
       "path": "src/championship/text/openingFilmText.js",
@@ -159464,7 +159464,7 @@
     },
     {
       "path": "src/championship/text/openingStoryText.js",
-      "sha256": "62bb2f9706abd4fa9385a9dda1a9a7b90951c18226f848c5c43c9b2b292d8c7e"
+      "sha256": "51c5284cabdf54d967d6e5404c4a3babf4185687e552c0b490ebf372095a2ca7"
     },
     {
       "path": "src/championship/text/partnerTendencyText.js",

@@ -1,5 +1,16 @@
 # Championship Owner Direction
 
+<!-- record-id: OPENING_REWRITE_20261218 -->
+## 2026-12-18 — The New Game opening follows one distress call
+
+Owner, after playing a new game from the start: 「故事寫得好爛…一點都不吸引人也沒故事性」. A read-only diagnosis by three agents (Codex reading as a first-time player and scoring each part, Antigravity, Claude) agreed that the first fifteen minutes are the weakest part: the world's origin is explained four times, the three-faction page scored 2/10, and the first moment with feeling (the distress call, the partner reaching out) is buried a page later. Owner, asked whether the protected prologue and letters may be rewritten: 「可以重寫開場」.
+
+Scope of that permission: the New Game story pages (`text/aiChanStoryText.js`), the welcome and gift letters (`text/openingStoryText.js`) and the egg-chooser hint. The 80-second `background.mp4`, Ai-chan's portraits, the title, the menu and the title film are not part of it and are unchanged.
+
+As built: the eight sections keep their video beats in order. 「外面有人嗎？」 drifts down the net, becomes a light that grows ears and waits; the Noise makes things forget their names; the phone knocks, the player answers, Ai-chan (the receptionist) opens the door and slips 「歡迎回來」 before correcting herself (paid off in part three); the partner taps the player's palm twice; the four-yearly tournament is the way to keep its name. The letters carry the knock: the entry form arrives, the gift box knocks, the egg is knocking its shell. The factions are left to part one. Five locales; zh-Hans derived.
+
+Not in this record: the story-mode fixes (old NAVI rift nodes, continuity holes) and the part-one scene pass are separate batches. Parts four and five stay held.
+
 <!-- record-id: ARENA_RECORD_IN_SAVE_20261217 -->
 ## 2026-12-17 — The 3v3 record and the evolution goals follow the account
 
