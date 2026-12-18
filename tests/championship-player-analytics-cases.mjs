@@ -412,12 +412,13 @@ test("anonymous feedback dialog enforces zero-PII contract and 60s client cooldo
   assert.equal(res2.reason, "COOLDOWN");
 });
 
-test("privacy.html ships all 5 locales, zero scripts, policy version 2026-12-p01, and Owner contact", () => {
+test("privacy.html ships all 6 locales, zero scripts, policy version 2026-12-p02 (accounts and cloud saves), and Owner contact", () => {
   const html = fs.readFileSync("privacy.html", "utf8");
   assert.doesNotMatch(html, /<script/i, "privacy.html must remain zero-script");
-  assert.match(html, /2026-12-p01/);
+  assert.match(html, /2026-12-p02/);
+  assert.doesNotMatch(html, /draft|noindex/i, "the published page carries no draft marker");
   assert.match(html, /nexuslink1321@gmail\.com/);
-  for (const id of ["zh-Hant", "en", "ja", "th", "vi"]) {
+  for (const id of ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]) {
     assert.match(html, new RegExp(`id="${id}"`), `missing locale section ${id}`);
     assert.equal(analyticsPolicyHref(id), `./privacy.html#${id}`);
   }
@@ -431,7 +432,7 @@ test("malformed, oversized, or stale-policy consent records are refused and GA c
   const port = createChampionshipAnalyticsConsentPort({ storage });
   port.write(JSON.stringify({
     version: 1,
-    policyVersion: "2026-12", // older policy version before 2026-12-p01
+    policyVersion: "2026-12", // older policy version before 2026-12-p02
     analytics: "granted",
     analyticsId: "0123456789abcdef0123456789abcdef"
   }));

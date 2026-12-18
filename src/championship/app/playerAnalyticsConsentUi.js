@@ -7,7 +7,7 @@
 import { uiText, setText } from "../text/uiText.js";
 import { getLocale } from "../text/locale.js";
 
-const POLICY_SECTIONS = Object.freeze(["zh-Hant", "en", "ja", "th", "vi"]);
+const POLICY_SECTIONS = Object.freeze(["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]);
 export function analyticsPolicyHref(locale = getLocale()) {
   const section = POLICY_SECTIONS.includes(locale) ? locale : "zh-Hant";
   return `./privacy.html#${section}`;

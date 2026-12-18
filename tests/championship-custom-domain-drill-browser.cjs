@@ -108,12 +108,12 @@ async function createIsolatedContext(browser, viewport, label, { seedSave = null
     await context.addInitScript(({ save }) => {
       localStorage.setItem('championshipModernSave:v1', save);
       localStorage.setItem('championshipModernSave:preferences:v1', JSON.stringify({ locale: 'zh-Hant', muted: true, reducedMotion: 'off' }));
-      localStorage.setItem('championshipModernSave:analytics:v1', JSON.stringify({ version: 1, policyVersion: '2026-12-p01', analytics: 'denied', decidedAt: '2026-12-16T00:00:00Z' }));
+      localStorage.setItem('championshipModernSave:analytics:v1', JSON.stringify({ version: 1, policyVersion: '2026-12-p02', analytics: 'denied', decidedAt: '2026-12-16T00:00:00Z' }));
     }, { save: seedSave });
   } else {
     await context.addInitScript(() => {
       localStorage.setItem('championshipModernSave:preferences:v1', JSON.stringify({ locale: 'zh-Hant', muted: true, reducedMotion: 'off' }));
-      localStorage.setItem('championshipModernSave:analytics:v1', JSON.stringify({ version: 1, policyVersion: '2026-12-p01', analytics: 'denied', decidedAt: '2026-12-16T00:00:00Z' }));
+      localStorage.setItem('championshipModernSave:analytics:v1', JSON.stringify({ version: 1, policyVersion: '2026-12-p02', analytics: 'denied', decidedAt: '2026-12-16T00:00:00Z' }));
     });
   }
 
