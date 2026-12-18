@@ -57683,7 +57683,7 @@
       },
       {
         "path": "championship.html",
-        "sha256": "25a98fec0db1b78a44e9eb8296519d9df13babd713ed120b50c7052c65b722b8"
+        "sha256": "a2ad82cab1b487674e3a48db980e62c08715b1e5f0ac108c165d580dfcc1093c"
       },
       {
         "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -58255,7 +58255,7 @@
       },
       {
         "path": "src/championship/app/ui/juicyShowcase.css",
-        "sha256": "175ec9f2135aefa1051991e8785d5d2c2a75f7bb3bd5e2e358f32d6231958705"
+        "sha256": "1493395cf3b82639cc4decd06ed51cd9f5463b7da87013645d21c60146dea677"
       },
       {
         "path": "src/championship/app/ui/layoutSets.css",
@@ -58299,7 +58299,7 @@
       },
       {
         "path": "src/championship/app/ui/screenLayout.css",
-        "sha256": "2a816de89ffa74938d97637f2b1fd1325d4b84674d72a9c115e1b56ec00c4b81"
+        "sha256": "0fa2a0e677e5e023c348fe588933726f086f8094e5b43eb09483256c2ef82906"
       },
       {
         "path": "src/championship/app/ui/settings.css",
@@ -59615,7 +59615,7 @@
       },
       {
         "path": "src/championship/presentation/juicy/codexShowcaseTheater.js",
-        "sha256": "8ca752efbbdeba0b86eafb29be698c42bbb045978ef8549d74fd42d052f274e3"
+        "sha256": "596dfc58ef3fbdd6cfb4d7b76a37c96d652c8983abdea858524769590d3d9f3a"
       },
       {
         "path": "src/championship/presentation/juicy/cyberMorphEvolutionRunner.js",
@@ -60559,7 +60559,7 @@
       },
       {
         "path": "src/championship/text/juicyShowcaseText.js",
-        "sha256": "c2709eaf4f51b210c682deb70bfe1b62c496e73bdf1c19ae7ca7bbf8673924f5"
+        "sha256": "737ee7674bd5f913aedcff8cb0c1057e0def3628d6214f7c8380f6c84b220000"
       },
       {
         "path": "src/championship/text/locale.js",

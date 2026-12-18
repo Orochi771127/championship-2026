@@ -125,9 +125,8 @@ async function checkDex(page,label,checks){
   const row=page.locator(`.cm-vs2-database__row[data-species-index="${species}"]`);
   await row.scrollIntoViewIfNeeded();await row.click();
   await page.locator('.cm-dex-hero[data-art="ready"]').waitFor();
-  await page.locator('.cm-showcase-toggle__option[data-view="motion"]').click();
+  await page.locator('.cm-showcase-toggle').click();
   const body=page.locator('.cm-showcase-motion .cm-sprite__body');await body.waitFor();
-  await page.locator('.cm-showcase-motion__action[data-action="walk"]').click();
   await page.waitForFunction(()=>{
    const body=document.querySelector('.cm-showcase-motion .cm-sprite__body');
    return body&&Number(body.dataset.cells)>1&&body.getAnimations().some(animation=>animation.playState==='running');
@@ -138,9 +137,8 @@ async function checkDex(page,label,checks){
    const s=getComputedStyle(node);return [s.backgroundImage,s.backgroundPosition,s.transform].join('|')!==before;
   },before,{timeout:12000});
   assert.equal(await page.locator('.cm-showcase-motion[data-error]').count(),0);
-  for(const action of ['attack','cheer'])await page.locator(`.cm-showcase-motion__action[data-action="${action}"]`).click();
   await page.locator('.cm-showcase-motion__sprite').scrollIntoViewIfNeeded();
-  await shot(page,`${label}-dex-${species}`);checks.push(`Dex ${species}: live motion pages, native frames advance, attack/cheer controls`);
+  await shot(page,`${label}-dex-${species}`);checks.push(`Dex ${species}: live motion pages, native frames advance`);
   await page.locator('.cm-vs2-footer button').first().click();
  }
  await page.locator('.cm-vs2-footer button').first().click();await ranchReady(page);
