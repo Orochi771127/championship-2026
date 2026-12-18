@@ -128,7 +128,7 @@ fs.mkdirSync(output, {recursive:true});
           await home.click();await dialog.locator('button').last().click();
         }
         assert.equal(await dialog.locator('[data-fuse-key]:enabled').count(),0);
-        assert.ok(await dialog.getByText('目前沒有可接受素材的牧場夥伴').isVisible());
+        assert.ok(await dialog.getByText('目前沒有可接受素材的牧場拍檔').isVisible());
       }else if(branch==='full'){
         await actions.first().click();
         await page.locator('.cm-vs2-footer [role=alert]').waitFor();

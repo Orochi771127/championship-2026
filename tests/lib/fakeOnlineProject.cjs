@@ -23,6 +23,15 @@ function createFakeOnlineProject() {
     }
     if (name === "download_cloud_save") { const row = cloud.row?.[uid]; return row ? { ok: true, ...row } : { ok: false, reason: "NO_CLOUD_SAVE" }; }
     if (name === "list_friend_cards") return [];
+    // 001/004: a transfer code points at the maker's cloud copy, works once, and only hands the save over.
+    if (name === "create_transfer_code") { if (!cloud.row?.[uid]) return { ok: false, reason: "BACKUP_REQUIRED" }; cloud.transfer = { code: "K7M2QX", from: uid }; return { ok: true, transferCode: "K7M-2QX", expiresAt: at }; }
+    if (name === "redeem_transfer_code") {
+      const made = cloud.transfer, typed = String(args.p_code ?? "").toUpperCase().replace(/[^0-9A-Z]/g, "");
+      if (!made || typed !== made.code) return { ok: false, reason: "TRANSFER_CODE_INVALID" };
+      if (made.from === uid) return { ok: false, reason: "SAME_ACCOUNT" };
+      cloud.transfer = null; const row = cloud.row[made.from];
+      return { ok: true, contentSha256: row.contentSha256, gameRevision: row.gameRevision, summary: row.summary, payload: row.payload, updatedAt: row.updatedAt };
+    }
     const room = args.p_match_id ? cloud.rooms.get(args.p_match_id) : null;
     if (name === "create_pvp_room") { const id = `10000000-0000-4000-8000-${String(++cloud.serial).padStart(12, "0")}`, made = { matchId: id, roomCode: "4821", mode: "room", status: "open", seed: 7, hostId: uid, guestId: null, inviteCode: args.p_invite_code, replyCode: null, hostReady: false, guestReady: false, winnerId: null, results: {} }; cloud.rooms.set(id, made); return { ok: true, matchId: id, roomCode: made.roomCode, seed: 7, status: "open" }; }
     if (name === "join_pvp_room") { const found = [...cloud.rooms.values()].find(m => m.roomCode === args.p_room_code && m.status === "open"); if (!found) return { ok: false, reason: "ROOM_NOT_FOUND" }; Object.assign(found, { guestId: uid, status: "joined" }); return { ok: true, matchId: found.matchId, roomCode: found.roomCode, seed: 7, status: "joined", inviteCode: found.inviteCode, host: { tamerCode: "1", tamerName: "阿光", rankTitle: "" } }; }

@@ -1032,6 +1032,11 @@
   column-gap: 4px;
 }
 :root body .cm-toolbar__menu .cm-toolbar__group[data-separate="true"] .cm-toolbar__entry[data-glyph="prefix"] { padding-inline: 6px; }
+/* Three keys to a row leave about 50px for a word. Latin, Thai and Vietnamese words are longer than two Chinese
+   characters and ran onto the key's frame ("Settings", "Account & cloud"; 2026-12-18 play test): those languages
+   get a slightly smaller word and a little more of the key. */
+:root body .cm-toolbar__menu .cm-toolbar__group[data-separate="true"] .cm-toolbar__entry[data-glyph="prefix"]:is(:lang(en), :lang(vi), :lang(th)) { grid-template-columns: 20px minmax(0, 1fr); padding-inline: 4px; }
+:root body .cm-toolbar__menu .cm-toolbar__group[data-separate="true"] .cm-toolbar__entry[data-glyph="prefix"]:is(:lang(en), :lang(vi), :lang(th)) .cm-toolbar__entry-label { font-size: calc(13px * var(--text-scale, 1)); overflow-wrap: anywhere; }
 :root body .cm-toolbar__menu .cm-toolbar__entry[data-glyph="prefix"] .cm-toolbar__entry-glyph {
   grid-row: 1 / span 2; width: 22px; height: 22px;
 }
@@ -1343,6 +1348,8 @@
   scroll-snap-align: start;
 }
 :root body .cm-vs2-root[data-screen="CAGE_EDIT"][data-hex-world="true"] :is(.cm-vs2-cage-tray__item, .cm-cage-facility)[hidden] { display: none; }
+/* The fixed room's tag stays in the card's one column: column 2 squeezed its name to one letter per line. */
+:root body .cm-vs2-root[data-screen="CAGE_EDIT"][data-hex-world="true"] .cm-cage-facility:disabled::after { grid-column: 1; }
 :root body .cm-vs2-root[data-screen="CAGE_EDIT"][data-hex-world="true"] :is(.cm-vs2-cage-tray__item, .cm-cage-facility) .cm-facility-thumb {
   position: absolute; top: 6px; right: 34px; width: 40px; height: 22px; object-fit: cover; border-radius: 4px;
 }

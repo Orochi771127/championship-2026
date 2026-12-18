@@ -14,7 +14,7 @@
     {
       "id": "art:public:battle-effects:v1",
       "src": "assets/production/public-runtime/battle-effects.render.v1.json",
-      "sha256": "50bfda1b33cb6761318076ca88719cfadf9a05e1f6d52bf5b0faf55a6e8b41b6"
+      "sha256": "fc40994dca1238c72dfeee80af3068f972e66feba3eb79c93e64d0e530c1e772"
     },
     {
       "id": "art:public:hunt-feedback:v1",
@@ -209,7 +209,7 @@
     {
       "id": "art:public:raising-feedback:v1",
       "src": "assets/production/public-runtime/raising-feedback.render.v1.json",
-      "sha256": "0117557917ec500cc9a8c7f8c5167b5c79cc25059dec8df07cba7d8e4891a23a"
+      "sha256": "e79054165ca6a79198fd9abbe1498005418720c12eb6b9f8b67071b9aafd1f60"
     },
     {
       "id": "art:public:shared-vfx:v1",

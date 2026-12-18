@@ -37,6 +37,11 @@
       "role": "hunt-placed",
       "path": "assets/production/items/hunt-placed-r1/manifest.json",
       "sha256": "eb5fb93524a221ddf227d9782ce1350557d12196873bff71123a124ced7d017c"
+    },
+    {
+      "role": "ranch-reactions",
+      "path": "assets/production/items/ranch-reactions-r1/manifest.json",
+      "sha256": "6f0fe44b1573d82dae33dcc89e7999fe72dd0011e2475918becddc444c00589d"
     }
   ]
 }

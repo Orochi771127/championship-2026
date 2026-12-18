@@ -284,7 +284,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
   if (fieldArt?.foregroundObject) world.addChildAt(fieldArt.foregroundObject, world.getChildIndex(fxFront));
   // UNIQUE_PIXEL_MOVE_VFX_20261108: cells only the reference atlas has come back
   // remade in the kit's pixel style, played by the native pool where and when the old ones were.
-  const shownArt = dynamicFx && effectArt ? createRemadeEffectArt({PIXI:stage.PIXI, base:effectArt}) : effectArt;
+  // Every look needs it: the loaded cells are geometry only (REFERENCE_ATLAS_UNPUBLISHED_20261217).
+  const shownArt = effectArt ? createRemadeEffectArt({PIXI:stage.PIXI, base:effectArt}) : effectArt;
   // Hit feel (UNIQUE_PIXEL_MOVE_VFX_20261108): short screen-sized filters on the camera for heavy hits, criticals and signature releases.
   const hitFeel = dynamicFx ? createBattleHitFeel({PIXI:stage.PIXI, target:world, screen:() => lastViewport, quality:currentQualityTier(), reducedMotion}) : null;
   const fxLayer = dynamicFx ? createBattleFxLayer({PIXI:stage.PIXI, worldBack:fxBack, worldFront:fxFront, screen:fxScreen, hitFeel,

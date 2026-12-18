@@ -29,7 +29,7 @@ test('instinct glow: the footprint shadow takes the tier colour, nothing fancier
 
 test('the hand tool is labelled 捕獲移動 in every language', () => {
   assert.match(read('src/championship/hunt/capture/nativeHuntFieldControls.js'), /\{id:"HAND",label:"捕獲移動",enabled:true\}/);
-  for (const [file, text] of [['en', 'Grab & Move'], ['ja', '捕獲移動'], ['th', 'จับ/ย้าย'], ['vi', 'Bắt & dời']]) {
+  for (const [file, text] of [['en', 'Grab & Move'], ['ja', '捕獲・移動'], ['th', 'จับ/ย้าย'], ['vi', 'Bắt & dời']]) {
     const source = read(`src/championship/text/uiText.${file}.js`);
     assert.ok(source.includes(`"捕獲移動": "${text}"`), file);
   }

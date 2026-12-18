@@ -599,6 +599,9 @@ export function createSettingsPanel({
     view = "detail";
     dialog.dataset.view = view;
     renderAll();
+    // A category opens at its first choice: renderContent keeps the scroll for a redraw of the same page, which
+    // left the next page half-way down (2026-12-18 play test: 畫面品質 opened past 自動, 聲音 past 全部靜音).
+    content.scrollTop = 0;
     if (focus) content.querySelector("#cm-settings-section-title")?.focus({ preventScroll: false });
   }
 

@@ -54,8 +54,16 @@ const duplicateRays = new Map([
   [519,0x0c00],[537,0x0c00],[558,0x0c00],[569,0x0c00],[572,0x0c00],[609,0x0c00],
   [549,0x9700],[561,0x9700],[463,0x9600],[591,0x7f00]
 ]);
-// Only the stopped probes above can pin an endpoint. A contact
-// effect must never stop a moving ray or erase a second sweep.
+// BEAM_ONE_RAY_20261217 (Owner: 「好像兩個區塊」): these banks fire one straight ray from two probes. Cell 1 stays
+// at the mouth, cell 2 flies 162 native px along one line (measured over every cast; it never sweeps), and cell 4
+// is the mouth part of the same ray. The sheet already paints the whole ray, so only cell 2 gets one: drawn from
+// both, a short second flame stuck out of the mouth. The ray also stops at what it hits and goes out once that
+// target is thrown clear, instead of running on past an empty spot. Rays that do turn (bank 0x96) are not here.
+const straightRayBanks = new Set([0x0c,0x0d,0x7e,0x7f,0x8a,0x92]);
+const straightPart = o => o && autoMoveBindings.get(o.moveId)?.family === 'beam' && straightRayBanks.has(o.selector >> 8)
+  ? o.selector & 255 : 0;
+const RAY_HOLD_MS = 260, RAY_OUT_MS = 180; // after the hit: stay for the blow, then go out
+// Effects that only dress a hit never move a ray's end.
 const beamFinishers = new Map([
   [94,  {element:'WIND', packs:['wind'], draw:drawFunnel}],
   [167, {element:'WIND', packs:['wind'], draw:drawFunnel}],
@@ -477,13 +485,13 @@ const nativeFlightSelectors = new Map([[76, 0x0702], [441, 0x4302], [565, 0x5301
 const shrinkSteps = [0.77, 0.54, 0.31];
 
 // Scale only along the painted beam axis. The measured extremities meet the native endpoints.
-function placeBeam(atlas, id, key, start, end, scale, age, transient) {
+function placeBeam(atlas, id, key, start, end, scale, age, transient, alpha=1) {
   const span = atlas.span(key, 'beam');
   if (!span || !start || !end) return false;
   const dx=end.x-start.x, dy=end.y-start.y, distance=Math.hypot(dx,dy);
   if (distance < scale) return false;
   return atlas.place(id,key,'beam',start.x-dx*span.left/span.width,start.y-dy*span.left/span.width,
-    Math.atan2(dy,dx),scale,age,false,transient,distance/(span.width*scale));
+    Math.atan2(dy,dx),scale,age,false,transient,distance/(span.width*scale),alpha);
 }
 
 export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
@@ -664,16 +672,22 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       atlas.request(event.moveId);
       prepareParts(prepare,event.moveId);
     }
+    const castOf = o => o.slot+'/'+o.actionId+'/'+o.moveId;
+    const straightTips = new Set((view.nativeLifecycle?.effectActors ?? [])
+      .filter(a => a.origin?.contactProbe && straightPart(a.origin) === 2).map(a => castOf(a.origin)));
+    const straightDrawn = new Set();
     // The actor remains in its native allocation and collision lifecycle.
     for (const a of view.nativeLifecycle?.effectActors ?? []) {
       const o = a.origin;
+      if (straightPart(o) === 1 && straightTips.has(castOf(o))) continue;
       const family = autoMoveBindings.get(o?.moveId)?.family;
       if (family !== 'travel' && family !== 'beam') continue;
       if (!o.contactProbe && !(nativeFlightSelectors.has(o.moveId) && nativeFlightSelectors.get(o.moveId) === o.selector)) continue;
       live.add(a.id);
       let shot = flights.get(a.id);
       if (!shot) {
-        shot = {key:o.moveId, family, draw:atlas.ready(o.moveId,family), actionId:o.actionId, slot:o.slot, age:0, ended:null};
+        shot = {key:o.moveId, family, draw:atlas.ready(o.moveId,family), actionId:o.actionId, slot:o.slot, age:0, ended:null,
+          straight:straightPart(o) === 2, from:[...a.point]};
         flights.set(a.id,shot);
         if (shot.draw && family === 'travel') {
           shot.size = projectileSize(atlas,shot.key,bodies?.get(o.slot),scale);
@@ -689,13 +703,24 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
         const body=bodies?.get(o.slot);
         const paired = pairedBeam(o.moveId);
         const holdBeam = singleBeamHits.has(o.moveId) || stoppedBeams.has(o.moveId) || paired;
-        const contact = holdBeam && events.find(e=>e.type==='MOVE_CONTACT'
+        const straight = shot.straight;
+        // A point-blank target is struck by the mouth probe. It is still this ray that hit.
+        const contact = (holdBeam || straight) && events.find(e=>e.type==='MOVE_CONTACT'
           && e.contact.actionId===o.actionId && e.contact.slot===o.slot && e.contact.moveId===o.moveId
-          && e.contact.actorId===a.id)?.contact;
+          && (straight || e.contact.actorId===a.id))?.contact;
         const target = contact && bodies?.get(contact.targetSlot);
-        // Pin the tip to this hit for a stopped projectile. Sweeping rays
-        // still turn past the defender with their native probe.
-        if (target && body && paired && stoppedBeams.has(o.moveId)) {
+        // Pin the tip to this hit for a stopped projectile or a straight ray. Sweeping
+        // rays still turn past the defender with their native probe.
+        if (target && body && straight) {
+          const cx = body.x, cy = body.top+body.height*0.5, tip = nearSide(body,target), reach = Math.hypot(tip.x-cx,tip.y-cy);
+          // A second target behind the first one carries the ray on to it.
+          if (!(shot.reach > reach)) {
+            const fx = a.point[0]-shot.from[0], fy = a.point[1]-a.point[2]-shot.from[1]+shot.from[2], flown = Math.hypot(fx,fy);
+            const tx = target.x-cx, ty = target.top+target.height*0.5-cy, gap = Math.max(1,Math.hypot(tx,ty));
+            Object.assign(shot,{contactTip:tip, reach, struck:contact.targetSlot, since:0, clear:false,
+              aim:flown > 4096 ? [fx/flown,fy/flown] : [tx/gap,ty/gap]});
+          }
+        } else if (target && body && paired && stoppedBeams.has(o.moveId)) {
           shot.contactTip = nearSide(body,target);
         } else if (target && body && stoppedBeams.has(o.moveId)) {
           const middle = target.top + target.height*0.5;
@@ -713,11 +738,26 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
         else if (target && body && paired) shot.end = nearSide(body,target);
         else if (!held || !shot.end || !holdBeam || target) shot.end = target
           ? {x:target.x, y:target.top+target.height*0.50} : project(a.point,rect,scale);
-        const end = shot.end;
+        let end = shot.end;
+        if (straight && shot.contactTip && body) {
+          // Point-blank the near side can lie inside the caster. Keep a short ray the way it was flying.
+          const cx = body.x, cy = body.top+body.height*0.5;
+          if (Math.hypot(end.x-cx,end.y-cy) < body.width) end = {x:cx+shot.aim[0]*body.width, y:cy+shot.aim[1]*body.width};
+        }
         const start = body && beamStart(body,end,o.moveId);
         const beamScale = paired && body ? Math.min(scale,body.height*0.82/atlas.frameHeight(o.moveId,'beam')) : scale;
-        if (start && placeBeam(atlas,shot,o.moveId,start,end,beamScale,shot.age,false)) {
+        let glow = 1;
+        if (straight && shot.contactTip) {
+          const struck = bodies?.get(shot.struck), now = struck && body && nearSide(body,struck);
+          // Once the target is thrown clear of the tip, the ray stays only for the rest of the blow.
+          if (!now || Math.hypot(now.x-shot.end.x,now.y-shot.end.y) > struck.width*0.6) shot.clear = true;
+          if (shot.clear) glow = 1 - Math.max(0,shot.since-RAY_HOLD_MS)/RAY_OUT_MS;
+          shot.since += partDt;
+          if (glow <= 0) { owned.add(a.id); straightDrawn.add(castOf(o)); continue; }
+        }
+        if (start && placeBeam(atlas,shot,o.moveId,start,end,beamScale,shot.age,false,glow)) {
           owned.add(a.id);
+          if (straight) straightDrawn.add(castOf(o));
           if (duplicateRays.has(o.moveId)) mark(o);
           if (singleBeamHits.has(o.moveId)) {
             mark(o);
@@ -769,10 +809,13 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
           if(bodyAnchors.has(binding.anchor))attachedContacts.set(c.id,{binding,c,phase:binding.family==='target_single'?'target_single':'contact',age:dt});
         }
       } else if (binding?.family === 'beam' || binding?.family === 'travel') {
-        const shot = flights.get(c.actorId);
+        // A hit by the mouth part of a straight ray belongs to the one ray that is drawn.
+        const ray = flights.has(c.actorId) || c.actorId == null ? null : [...flights].find(([,f])=>f.straight
+          && f.actionId === c.actionId && f.slot === c.slot && f.key === c.moveId);
+        const shot = ray ? ray[1] : flights.get(c.actorId), shotId = ray ? ray[0] : c.actorId;
         const same = shot?.actionId === c.actionId && shot.slot === c.slot && shot.key === c.moveId;
         if (same && !shot.draw && (singleBeamHits.has(c.moveId) || pairedBeam(c.moveId))) continue;
-        if (binding.family === 'beam' && !(same && owned.has(c.actorId))) {
+        if (binding.family === 'beam' && !(same && owned.has(shotId))) {
           // A non-projectile contact can supply a true endpoint even when there is no live beam actor.
           const start=project(c.casterPoint,rect,scale), end=project(c.targetPoint,rect,scale);
           const body=bodies?.get(c.slot);
@@ -817,6 +860,10 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
     }
     for (const id of contactIds) remember(claimedContacts,id);
     const actors = view.nativeLifecycle?.effectActors ?? [];
+    for (const a of actors) {
+      const part = straightPart(a.origin);
+      if ((part === 1 || part === 4) && straightDrawn.has(castOf(a.origin))) owned.add(a.id);
+    }
     // #38 retires its wind-up one tick before the body hit. The frozen
     // renderer still has that sprite until retireOwned runs. Never take a
     // recycled ID or a different caster's wind-up.

@@ -6,8 +6,8 @@ export const PERSONALITIES_VI = Object.freeze(["Thẳng thắn", "Bướng bỉn
 export const ROSTER_FAMILIES_VI = Object.freeze(["Không", "Tộc Thú", "Tộc Máy", "Tộc Rừng", "Tộc Cánh", "Tộc Rồng", "Tộc Biển Sâu", "Tộc Sao", "Tộc U Minh"]);
 export const TAMER_RANK_NAMES_VI = Object.freeze(["Xanh lá", "Xanh dương", "Đỏ", "Trắng", "Đồng", "Bạc", "Vàng", "Bạch kim", "Quán quân", "Bậc thầy"]);
 export const SPECIAL_SKILLS_VI = Object.freeze(["Không", "Khiêu khích", "Hồi phục α", "Hồi phục β", "Hồi phục γ", "Hồi phục toàn đội α", "Hồi phục toàn đội β", "Hồi phục toàn đội γ",
-  "Thanh tẩy", "Thanh tẩy toàn đội", "Tăng tấn công", "Tăng tấn công toàn đội", "Phòng thủ", "Phòng thủ toàn đội", "Tăng tốc", "Tăng tốc toàn đội", "Cảm nhận", "Cảm nhận toàn đội",
-  "Kháng lửa", "Kháng lửa toàn đội", "Kháng nước", "Kháng nước toàn đội", "Kháng lôi", "Kháng lôi toàn đội", "Kháng quang", "Kháng quang toàn đội", "Kháng ám", "Kháng ám toàn đội", "Hồi sinh α", "Hồi sinh β", "Dũng cảm"]);
+  "Thanh tẩy", "Thanh tẩy toàn đội", "Tăng tấn công", "Tăng tấn công toàn đội", "Phòng thủ", "Phòng thủ toàn đội", "Tăng tốc", "Tăng tốc toàn đội", "Nhạy bén", "Nhạy bén toàn đội",
+  "Kháng lửa", "Kháng lửa toàn đội", "Kháng nước", "Kháng nước toàn đội", "Kháng sét", "Kháng sét toàn đội", "Kháng quang", "Kháng quang toàn đội", "Kháng ám", "Kháng ám toàn đội", "Hồi sinh α", "Hồi sinh β", "Dũng cảm"]);
 
 export const MODE_LABELS_VI = Object.freeze({ RAISING: "Nuôi dưỡng", BATTLE: "Chiến đấu", HUNT: "Săn bắt", SHOP: "Cửa hàng" });
 export const STAT_LABELS_VI = Object.freeze({ HP: "HP", TP: "TP", ATTACK: "Tấn công", DEFENSE: "Phòng thủ", WISDOM: "Trí tuệ", SPEED: "Tốc độ" });
@@ -23,9 +23,9 @@ export const CAGE_NAMES_VI = Object.freeze({
   8: "Bãi biển", 9: "Núi cao", 10: "Rừng rậm", 11: "Rừng nhiệt đới",
   12: "Thánh điện", 13: "Nghĩa địa", 14: "Nhà máy", 15: "Phòng y tế nhỏ",
   16: "Bệnh viện", 17: "Vườn hoa", 18: "Suối nước nóng", 19: "Sa mạc",
-  20: "Cánh đồng băng", 21: "Nhà máy điện", 22: "Phòng khí độc", 23: "Ngôi đền",
+  20: "Cánh đồng băng", 21: "Nhà máy điện", 22: "Phòng khí độc", 23: "Ngôi chùa",
   24: "Vườn thú", 25: "Trang trại", 26: "Võ đài", 27: "Sân vận động nhỏ",
-  28: "Phòng y tế", 29: "Vườn nhỏ", 30: "Phòng gym nhỏ", 31: "Núi lửa nhỏ",
+  28: "Phòng y tế", 29: "Vườn hoa nhỏ", 30: "Phòng gym nhỏ", 31: "Núi lửa nhỏ",
   32: "Núi nhỏ", 33: "Bãi biển nhỏ", 34: "Hang động", 35: "Phòng chờ",
   36: "Trang trại Hoàng gia Tự động", 37: "Vườn thú Vũ trụ Tự động"
 });
@@ -46,7 +46,7 @@ export const GATE_NAMES_VI = Object.freeze({
   0: "Đồng cỏ Dyna", 1: "Savanna Drive", 2: "Rừng Module", 3: "Rừng Boot",
   4: "Đầm lầy Bùn", 5: "Bờ biển Sóng", 6: "Hẻm núi Cầu Nam", 7: "Mỏ Clone",
   8: "Nhà máy Dolbi", 9: "Đường Cống ngầm", 10: "Xứ Tuyết", 11: "Vùng Đá Nứt",
-  12: "Núi Magma", 13: "Sa mạc Nắng cháy", 14: "Ốc đảo Trong xanh", 15: "Tàn tích Nguy cấp",
+  12: "Núi Magma", 13: "Sa mạc Nắng cháy", 14: "Ốc đảo Trong xanh", 15: "Tàn tích Tới Hạn",
   16: "Màn Hướng dẫn"
 });
 
@@ -55,7 +55,7 @@ export const BATTLE_FACE_LABELS_VI = Object.freeze({
   HUB_TOURNAMENT: "Giải đấu",
   HUB_LINK: "Đấu trực tuyến",
   HUB_WORLD: "Bản đồ thế giới",
-  WORLD_MAP: "Bản đồ lớn",
+  WORLD_MAP: "Bản đồ thế giới",
   JOURNEY: "Hành trình",
   CHAMPIONSHIP: "Giải vô địch",
   TITLE_MATCH: "Trận tranh danh hiệu",
@@ -82,9 +82,9 @@ export const BATTLE_FACE_TAGLINES_VI = Object.freeze({
   CHAMPIONSHIP: "Cúp nhiều vòng, giành huy chương",
   TITLE_MATCH: "Giải theo lịch, giành danh hiệu",
   FREE_BATTLE: "Tự chọn đối thủ để đấu",
-  LINK_BATTLE: "Phòng 2 người, tự động đấu cùng lúc",
+  LINK_BATTLE: "Phòng 2 người · Đấu tự động trực tuyến",
   PASSWORD_BATTLE: "Thách đấu đội phòng thủ do AI điều khiển",
-  PRACTICE_BATTLE: "Luyện tập giữa các bạn đồng hành"
+  PRACTICE_BATTLE: "Bạn đồng hành của mình đấu tập với nhau"
 });
 
 export const BATTLE_PRISM_LABELS_VI = Object.freeze({

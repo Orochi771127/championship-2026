@@ -7,11 +7,11 @@ export const ROSTER_FAMILIES_JA = Object.freeze(["なし", "獣族", "機巧族"
 export const TAMER_RANK_NAMES_JA = Object.freeze(["グリーン", "ブルー", "レッド", "ホワイト", "ブロンズ", "シルバー", "ゴールド", "プラチナ", "チャンピオン", "マスター"]);
 export const SPECIAL_SKILLS_JA = Object.freeze(["なし", "挑発", "ヒール α", "ヒール β", "ヒール γ", "全体ヒール α", "全体ヒール β", "全体ヒール γ",
   "クレンズ", "全体クレンズ", "パワーアップ", "全体パワーアップ", "ガード", "全体ガード", "スピードアップ", "全体スピードアップ", "感知アップ", "全体感知アップ",
-  "炎耐性", "全体炎耐性", "水耐性", "全体水耐性", "耐雷", "全体雷耐性", "耐光", "全体光耐性", "耐暗", "全体闇耐性", "リバイブ α", "リバイブ β", "勇気"]);
+  "炎耐性", "全体炎耐性", "水耐性", "全体水耐性", "雷耐性", "全体雷耐性", "光耐性", "全体光耐性", "闇耐性", "全体闇耐性", "リバイブ α", "リバイブ β", "勇気"]);
 
 export const MODE_LABELS_JA = Object.freeze({ RAISING: "育成", BATTLE: "バトル", HUNT: "ハント", SHOP: "ショップ" });
 export const STAT_LABELS_JA = Object.freeze({ HP: "HP", TP: "TP", ATTACK: "攻撃", DEFENSE: "防御", WISDOM: "賢さ", SPEED: "素早さ" });
-export const RESIST_LABELS_JA = Object.freeze({ ねつ: "耐熱", さむさ: "耐寒", かみなり: "耐雷", ひかり: "耐光", やみ: "耐暗" });
+export const RESIST_LABELS_JA = Object.freeze({ ねつ: "耐熱", さむさ: "耐寒", かみなり: "耐雷", ひかり: "耐光", やみ: "耐闇" });
 export const FAMILY_LABELS_JA = Object.freeze({
   ワクチン: "心輝", データ: "黒鉄", リュウ: "竜族", ケモノ: "獣族", ミズ: "海淵族", トリ: "羽翼族",
   キカイ: "機巧族", セイ: "星霊族", ムシクサ: "森羅族", アンコク: "幽冥族", ウイルス: "裂隙"
@@ -37,8 +37,8 @@ export const CAGE_EFFECT_LABELS_JA = Object.freeze({
   "STAT_UP:DEFENSE": "防御上昇",
   "STAT_UP:SPEED": "素早さ上昇",
   "STAT_UP:WISDOM": "賢さ上昇",
-  "STAT_UP:BATTLE_COUNT": "バトル回数上昇",
-  "RECOVER:HP_AND_STRESS": "HPとストレス回復",
+  "STAT_UP:BATTLE_COUNT": "バトル回数増加",
+  "RECOVER:HP_AND_STRESS": "HP回復・ストレス解消",
   "AUTO_CARE:FOOD_AND_DROPPINGS": "自動給餌・清掃"
 });
 
@@ -51,12 +51,12 @@ export const GATE_NAMES_JA = Object.freeze({
 });
 
 export const BATTLE_FACE_LABELS_JA = Object.freeze({
-  HUB_JOURNEY: "征途",
+  HUB_JOURNEY: "遠征",
   HUB_TOURNAMENT: "トーナメント",
   HUB_LINK: "オンライン対戦",
   HUB_WORLD: "ワールドマップ",
-  WORLD_MAP: "大地図",
-  JOURNEY: "征途",
+  WORLD_MAP: "ワールドマップ",
+  JOURNEY: "遠征",
   CHAMPIONSHIP: "チャンピオンシップ",
   TITLE_MATCH: "タイトルマッチ",
   FREE_BATTLE: "フリーバトル",
@@ -73,14 +73,14 @@ export const BATTLE_MENU_LABELS_JA = Object.freeze({
 });
 
 export const BATTLE_FACE_TAGLINES_JA = Object.freeze({
-  HUB_JOURNEY: "主線・塔・テイマー",
+  HUB_JOURNEY: "メインストーリー・シンクロの塔・テイマー",
   HUB_TOURNAMENT: "タイトルマッチ・チャンピオンシップ",
-  HUB_LINK: "ルーム番号でフレンドとバトル",
+  HUB_LINK: "ルームコードでフレンドとバトル",
   HUB_WORLD: "野外サバイバル・脱出",
   WORLD_MAP: "野外サバイバル・脱出",
-  JOURNEY: "主線・シンクロの塔・テイマー",
+  JOURNEY: "メインストーリー・シンクロの塔・テイマー",
   CHAMPIONSHIP: "連戦カップでメダル獲得",
-  TITLE_MATCH: "日程の大会でタイトルを獲得",
+  TITLE_MATCH: "カレンダーの大会でタイトルを獲得",
   FREE_BATTLE: "好きな相手と自由に対戦",
   LINK_BATTLE: "2人部屋でリアルタイムにオートバトル",
   PASSWORD_BATTLE: "AIが操作する他プレイヤーの防衛チームに挑戦",
@@ -88,7 +88,7 @@ export const BATTLE_FACE_TAGLINES_JA = Object.freeze({
 });
 
 export const BATTLE_PRISM_LABELS_JA = Object.freeze({
-  canvas: "バトルモードのプリズム：スワイプで回転、面をタップでモードに入ります",
+  canvas: "バトルモードのプリズム：左右にスワイプで回転、面をタップでモードに入ります",
   enter: "タップで入る",
   current: "選択中",
   previous: "前のモード",

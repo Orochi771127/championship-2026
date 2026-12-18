@@ -1514,6 +1514,7 @@ export async function mountRaisingFieldPixiPresentation({
     sprite.visible=true;sprite.texture=cell.texture;
     sprite.overhead=feedback.sequenceId===6;
     sprite.anchor.set(cell.origin[0]/cell.width,cell.origin[1]/cell.height);
+    sprite.scale.set(1/(cell.pixelsPerNativePixel??1));
     const p=raisingNativeToScreen(feedback.positionQ12,fieldArt?.field,view,cameraX);
     const body=raisingNativeToScreen(native.positionQ12,fieldArt?.field,view,cameraX);
     const scale=entry.restScale??1,groundY=fieldArt?.field?.view?.groundScaleY??1;

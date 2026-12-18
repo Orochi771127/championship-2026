@@ -54,7 +54,7 @@ const COPY=withHans({
  },
  th:{
   skipPrologue:'ข้ามบทนำ',tapToContinue:'แตะเพื่อไปต่อ',prologue:'บทนำ',narrator:'ผู้บรรยาย',
-  licenseKicker:'NEW CHALLENGER',licenseTitle:'สมัครใบอนุญาตเทมเมอร์',licenseNumber:'เลขที่ใบอนุญาต',licensePending:'ออกให้เมื่อลงทะเบียน',
+  licenseKicker:'NEW CHALLENGER',licenseTitle:'ขอใบอนุญาตเทมเมอร์',licenseNumber:'เลขที่ใบอนุญาต',licensePending:'ออกให้เมื่อลงทะเบียน',
   namePlaceholder:'ชื่อเทมเมอร์',nameCount:'{n} / {max}',randomName:'สุ่ม',
   guestTitle:'โหมดบัตรผ่านผู้เยี่ยมชม',guestNote:'บันทึกในเครื่องนี้อัตโนมัติ · ผูกบัญชีได้ภายหลัง',
   mailKicker:'INCOMING MAIL',mailFrom:'สำนักงานจัดการแข่งขัน',
@@ -69,16 +69,16 @@ const COPY=withHans({
  },
  vi:{
   skipPrologue:'Bỏ qua mở đầu',tapToContinue:'Chạm để tiếp tục',prologue:'Mở đầu',narrator:'Người kể',
-  licenseKicker:'NEW CHALLENGER',licenseTitle:'Đơn cấp giấy phép huấn luyện',licenseNumber:'Số giấy phép',licensePending:'Cấp khi đăng ký',
+  licenseKicker:'NEW CHALLENGER',licenseTitle:'Đơn xin giấy phép Tamer',licenseNumber:'Số giấy phép',licensePending:'Cấp khi đăng ký',
   namePlaceholder:'Tên Tamer',nameCount:'{n} / {max}',randomName:'Ngẫu nhiên',
   guestTitle:'Chế độ thẻ khách',guestNote:'Tiến độ tự lưu trên máy này · có thể liên kết tài khoản sau',
   mailKicker:'INCOMING MAIL',mailFrom:'Ban tổ chức giải',
-  incubatorKicker:'ELEMENTAL INCUBATOR',locked:'Đã chọn',
+  incubatorKicker:'ELEMENTAL INCUBATOR',locked:'Đã chốt',
   podKicker:'HATCHING POD',partnerPlaceholder:'Biệt danh bạn đồng hành',randomPartner:'Gợi ý',giftEgg:'Trứng quà tặng của giải',
   guideName:'Ai-chan',guideNext:'Tiếp',guideSkip:'Bỏ qua hướng dẫn',guideAction:'Chạm vào vị trí được làm sáng',
   tamerCode:'Mã bạn bè',guestPass:'Thẻ khách',
   lessons:['Ấp trứng','Cho ăn','Luyện tập','Săn bắt'],
-  elements:{star:'Tinh tú',fire:'Lửa',water:'Nước',forest:'Rừng',thunder:'Sấm',moon:'Trăng',crystal:'Pha lê',holy:'Thánh'},
+  elements:{star:'Tinh tú',fire:'Lửa',water:'Nước',forest:'Rừng',thunder:'Sấm',moon:'Trăng',crystal:'Pha lê',holy:'Thánh quang'},
   tamerNames:['Minh','Long','Lan','Vy','Khoa','Nam','An','Huy','Mai','Phong'],
   partnerNames:['Bông','Lửa','Mochi','Bi','Kem','Sóc','Bơ','Na','Mít','Tôm']
  }

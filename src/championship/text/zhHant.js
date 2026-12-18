@@ -65,7 +65,7 @@ const ROSTER_FAMILIES = Object.freeze(['無','獸族','機巧族','森羅族','�
 const TAMER_RANK_NAMES = Object.freeze(['綠階','藍階','紅階','白階','青銅','白銀','黃金','白金','冠軍','大師']);
 const SPECIAL_SKILLS = Object.freeze(['無','挑釁','治癒 α','治癒 β','治癒 γ','全體治癒 α','全體治癒 β','全體治癒 γ',
   '淨化','全體淨化','強化攻擊','全體強化攻擊','防護','全體防護','加速','全體加速','感知','全體感知',
-  '炎耐性','全體耐火','水耐性','全體耐水','雷耐性','全體耐雷','光耐性','全體耐光','闇耐性','全體耐暗','復活 α','復活 β','勇氣']);
+  '耐火','全體耐火','耐水','全體耐水','耐雷','全體耐雷','耐光','全體耐光','耐暗','全體耐暗','復活 α','復活 β','勇氣']);
 
 const GENERATIONS_BY_LOCALE = withHans({
   "zh-Hant": GENERATIONS, "en": GENERATIONS_EN, "ja": GENERATIONS_JA, "th": GENERATIONS_TH, "vi": GENERATIONS_VI
@@ -116,9 +116,9 @@ export const STAT_LABELS = deepFreeze({
 export const RESIST_LABELS = deepFreeze({
   ねつ: "耐熱",
   さむさ: "耐寒",
-  かみなり: "雷耐性",
-  ひかり: "光耐性",
-  やみ: "闇耐性"
+  かみなり: "耐雷",
+  ひかり: "耐光",
+  やみ: "耐暗"
 });
 
 /** The ten families (text bank entries 20..29). */
@@ -179,7 +179,7 @@ export const BATTLE_FACE_LABELS = deepFreeze({
   HUB_LINK: "連線對戰",
   HUB_WORLD: "大地圖",
   WORLD_MAP: "大地圖",
-  JOURNEY: "遠征",
+  JOURNEY: "征途",
   CHAMPIONSHIP: "冠軍賽",
   TITLE_MATCH: "頭銜賽",
   FREE_BATTLE: "自由對戰",
