@@ -7,6 +7,13 @@
 // Items, cards, chests and drops (worldItems.js), AI tamer teams (worldTeams.js) and
 // carrying loot out (worldExtraction.js) are systems that join this fight.
 //
+// WORLD_ONLINE_20261218 (Owner: the world map is a game for several people): the fight is a
+// zone shared by SEATS. A seat is one person's side: their tamer, their partner, their
+// trip level, what they carry, their cards and their boons. The zone's own bodies, its
+// chests, drops and events, and the entrants the game plays belong to the zone. One
+// person on their own is one seat with the team id 'P' (createZoneBattle below), and
+// plays exactly as before; a trip server puts several seats in one zone (createZoneCore).
+//
 // The zone scene reads this through the interface in
 // docs/planning/WORLD_MAP_WORK_SPLIT_2026-11-30_ZH_TW.md. Pure: no DOM, no Pixi, no
 // save; the same seed and inputs replay the same fight. Positions are hunt world px.
@@ -19,14 +26,23 @@ import { resolveWorldPartner, worldSpeciesElement } from './worldBattleMoves.js'
 import { worldMinionStyle, worldZoneRoster } from './worldBattleRoster.js';
 import { createWorldBrains } from './worldBattleAi.js';
 import { createWorldItems } from './worldItems.js';
-import { createWorldTeams } from './worldTeams.js';
-import { createWorldExtraction } from './worldExtraction.js';
+import { createWorldTeams, WORLD_TEAM_RULES } from './worldTeams.js';
+import { createWorldExtraction, worldExtractionHint } from './worldExtraction.js';
 import { createWorldBoons, emptyWorldMods, fillWorldMods, WORLD_BOON_RULES } from './worldBoons.js';
 import { createWorldEvents, WORLD_EVENT_RULES } from './worldEvents.js';
 
 const TAU = Math.PI * 2;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 const ELEMENT_COLOR = Object.freeze({ FIRE: 0xff7a3c, WATER: 0x4fb4ff, ICE: 0x9fe8ff, THUNDER: 0xffe14a, WIND: 0x9cf0b0, EARTH: 0xd0a060, WOOD: 0x6fdc5a, METAL: 0xc8d2e0, SUN: 0xfff0a0, MOON: 0xb48cff });
+
+// A seat's view of the fight is one object, as the solo fight's state always was: the seat's own
+// fields, and the zone's fields read through to the zone. The order is the solo state's.
+const VIEW_KEYS = Object.freeze(['mapId', 'time', 'zoneTime', 'status', 'danger', 'dangerProgress', 'level', 'xp', 'xpToNext', 'kills', 'bossKills', 'coins',
+  'strategy', 'focusId', 'skillReadyAt', 'tamer', 'partner', 'enemies', 'telegraphs', 'bullets', 'chests', 'drops', 'zones', 'moves', 'burst', 'extraction',
+  'rivals', 'feed', 'secondWindUsed', 'recallUntil', 'dodgeReadyAt', 'curses', 'events', 'nearEvent', 'shop']);
+const ZONE_KEYS = new Set(['mapId', 'time', 'zoneTime', 'danger', 'dangerProgress', 'enemies', 'telegraphs', 'bullets', 'chests', 'drops', 'zones', 'rivals', 'feed', 'curses', 'events']);
+/** Seat-vs-seat feud rules: like an AI team's (worldTeams.js), they calm down once far apart for a while. */
+export const WORLD_SEAT_FEUD = Object.freeze({ calmRange: WORLD_TEAM_RULES.feud.calmRange, calmSeconds: WORLD_TEAM_RULES.feud.calmSeconds });
 
 /** Is a body inside a ground mark? margin widens the mark (a body leaving wants to clear it). */
 export function insideWorldMark(mark, body, margin = 0) {
@@ -50,14 +66,81 @@ export function insideWorldMark(mark, body, margin = 0) {
  * burst? } (see worldBattleMoves.resolveWorldPartner). seed: this entry's seed.
  * Optional: world (buildTripWorld(), lets AI teams travel between zones), bring
  * (supplements taken into the trip), hand (tamer card ids), roster (species override).
+ *
+ * The fight of one person: one seat 'P' in a zone of its own (WORLD_ONLINE_20261218).
  */
 export function createZoneBattle({ terrain, zone, entry, carry = null, partner, seed = 1, world = null, bring = null, hand = null, roster = null, boonChoice = 'TIMED', rules = WORLD_BATTLE_RULES, perks = null, entrants = null }) {
-  // What the trip's boons add (worldBoons.js). The fight reads this table at a few fixed places.
-  const mods = fillWorldMods(emptyWorldMods(), carry?.boons);
-  // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B, for the whole trip (every zone): the talent 疾步 makes the tamer
-  // walk faster (on top of the boons), and the 超頻協議 makes every wild partner stronger in HP and attack.
-  if (perks?.tamerSpeed > 0) mods.tamerSpeed += Math.min(0.15, perks.tamerSpeed);
-  const overclock = perks?.enemyPercent > 0 ? 1 + Math.min(100, perks.enemyPercent) / 100 : 1;
+  const core = createZoneCore({ terrain, zone, seed, world, roster, rules, carry, entrants, overclock: perks?.enemyPercent ?? 0, solo: true });
+  const seat = core.join({ id: 'P', entry, carry, partner, bring, hand, boonChoice, perks });
+  core.populate();
+  return Object.freeze({
+    state: seat.state, rules, kit: seat.kit,
+    step(dt, input = { x: 0, y: 0 }) { core.step(dt, () => input); return seat.state; },
+    /** Drain the events raised since the last call. */
+    takeEvents: core.takeEvents,
+    setStrategy: seat.setStrategy,
+    /** Order the partner onto one enemy; null clears the order. Pointing at an AI team's body starts a fight with it. */
+    focus: seat.focus,
+    /**
+     * Recall: the partner gives up what it chases, runs back to the tamer and deals with whoever is near them.
+     * It does not teleport and nothing is shielded. Lasts rules.recall.seconds; pressing again starts it anew.
+     */
+    recall: seat.recall,
+    /**
+     * Dodge: the tamer dashes a short way along (x, y), or the way it last walked. On a cooldown
+     * (state.dodgeReadyAt). Returns false while it cools down or the tamer is held.
+     */
+    dodge: seat.dodge,
+    /** A move button: slot 0..2 are the kit's moves, the last slot the ultimate. The partner uses it at once if it can. */
+    castSkill: seat.castSkill,
+    burst: seat.burst,
+    /** A warp: the tamer and the partner arrive together at (x, y); shots in the air are gone. */
+    place: seat.place,
+    useItem: seat.useItem,
+    /** Start the event the tamer stands at: state.nearEvent (spring, shrine, cursed chest, trial). */
+    activateEvent: seat.activateEvent,
+    /** Buy ware `index` of the merchant's stall the tamer stands at (state.shop), with carried coins. */
+    buy: seat.buy,
+    /** Take one of the boons on offer (state.offer.options), by its index. */
+    chooseBoon: seat.chooseBoon,
+    throwCard: seat.throwCard,
+    bank: seat.bank,
+    leave: seat.leave,
+    /** What the next zone's battle needs: pass it as `carry`. */
+    carryOut() {
+      const own = seat.carryOut(), here = core.carryZone();
+      return {
+        time: here.time, level: own.level, xp: own.xp, kills: own.kills, bossKills: own.bossKills, strategy: own.strategy,
+        tamer: own.tamer, partner: own.partner, burst: own.burst,
+        zones: { ...(carry?.zones ?? {}), [zone.mapId]: here.memory },
+        secondWindUsed: own.secondWindUsed,
+        pack: own.pack, hand: own.hand, carried: own.carried, banked: own.banked, coinBonus: own.coinBonus,
+        rivals: here.rivals, boons: own.boons, boonQueue: own.boonQueue, boonPity: own.boonPity, boonSerial: own.boonSerial, curses: here.curses
+      };
+    },
+    /** The other entrants with a body in this zone: [{ id, name, look, plan, hostile, tamerId, partnerId, level }]. */
+    rivals: seat.rivals,
+    /** The trip's result so far (banked and carried loot, level, kills, time). */
+    summary: seat.summary,
+    diagnostics: core.diagnostics
+  });
+}
+
+/**
+ * The fight of one zone, shared by every seat in it (WORLD_ONLINE_20261218).
+ * terrain, zone, seed, world, roster, rules: as createZoneBattle.
+ * solo: one person's trip (createZoneBattle): the seat's end ends the zone, and the zone keeps the solo rules
+ *   (a boon's tougher enemies, a staked trip's stronger wild partners).
+ * carry: solo only, the player's carry (its time, zone memory, entrant records and curses).
+ * Shared trip (a trip server): time (the trip clock), memory (this zone's memory from earlier visits, kept by the trip),
+ * rivals (the trip's entrant records, the same objects the trip holds), curses, tripTeams (the trip moves entrants that
+ * have no body: { moved(record, fromMap) } is told when one walks out of this zone).
+ * Seats join with join() and go with part(); step(dt, inputOf) runs the zone with each seat's stick.
+ */
+export function createZoneCore({ terrain, zone, seed = 1, world = null, roster = null, rules = WORLD_BATTLE_RULES, carry = null, entrants = null, overclock: stake = 0, solo = false,
+  time = null, memory: zoneMemory = null, rivals = null, curses = null, tripTeams = null }) {
+  // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B: the 超頻協議 makes every wild partner stronger in HP and attack (a solo trip's stake).
+  const overclock = stake > 0 ? 1 + Math.min(100, stake) / 100 : 1;
   const random = createWorldRandom(seed);
   const nav = createWorldNav(terrain);
   const species = roster ?? worldZoneRoster(zone.mapId);
@@ -67,6 +150,8 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
   const emit = event => { events.push(event); return event; };
   const alive = body => body !== null && body.hp > 0;
   const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  // What the zone's systems read of the trip: a solo trip's carry, or what the trip server hands over.
+  const tripCarry = solo ? carry : { curses: curses ?? 0 };
 
   // ---- bodies ---------------------------------------------------------------------
   function makeBody(kind, team, x, y, fields) {
@@ -81,61 +166,61 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     };
   }
 
-  const kitBase = partner.loadout ?? resolveWorldPartner(partner, { rules });
+  // The zone's own state. A seat reads it through its view (seatView).
   const state = {
-    mapId: zone.mapId, time: carry?.time ?? 0, zoneTime: 0, status: 'RUNNING', danger: 1, dangerProgress: 0,
-    level: carry?.level ?? 1, xp: carry?.xp ?? 0, xpToNext: 0, kills: carry?.kills ?? 0, bossKills: carry?.bossKills ?? 0,
-    coins: 0, strategy: carry?.strategy ?? 'BALANCED', focusId: null, skillReadyAt: 0,
-    tamer: null, partner: null, enemies: [], telegraphs: [], bullets: [], chests: [], drops: [], zones: [],
-    moves: [], burst: { gauge: carry?.burst?.gauge ?? 0, max: kitBase.burst?.gaugeMax ?? 100, phase: 'NONE', until: 0, available: Boolean(kitBase.burst) },
-    extraction: null, rivals: [], feed: [], secondWindUsed: Boolean(carry?.secondWindUsed), recallUntil: 0, dodgeReadyAt: 0,
-    // Cursed chests opened this trip (worldEvents.js): each makes every zone body tougher.
-    curses: carry?.curses ?? 0, events: [], nearEvent: null, shop: null
+    mapId: zone.mapId, time: time ?? carry?.time ?? 0, zoneTime: 0, status: 'RUNNING', danger: 1, dangerProgress: 0,
+    enemies: [], telegraphs: [], bullets: [], chests: [], drops: [], zones: [], extraction: null, rivals: [], feed: [], curses: tripCarry?.curses ?? 0, events: []
   };
-  state.xpToNext = worldXpToNext(state.level, rules);
-  if (kitBase.burst) state.burst.phase = state.burst.gauge >= state.burst.max ? 'READY' : 'CHARGING';
+  state.extraction = zone.spawns?.extraction ? { x: zone.spawns.extraction.x, y: zone.spawns.extraction.y } : null;
 
-  const levelBonus = perLevel => 1 + perLevel * (state.level - 1);
-  const tamer = state.tamer = makeBody('TAMER', 'P', entry.x, entry.y, { radius: rules.tamer.radius, speed: rules.tamer.speed, baseHp: rules.tamer.hp, guts: carry?.tamer?.guts ?? 0 });
-  const startSpot = terrain.nearestOpen(entry.x + 16, entry.y + 10, rules.partner.radius, 6) ?? entry;
-  const mate = state.partner = makeBody('PARTNER', 'P', startSpot.x, startSpot.y, {
-    speciesId: kitBase.speciesId, radius: rules.partner.radius, element: kitBase.element, energy: carry?.partner?.energy ?? kitBase.stats.energyMax,
-    energyAt: 0, readyAt: {}, kit: kitBase, order: null, downs: carry?.partner?.downs ?? 0, weakUntil: 0
-  });
-  // The player's side as one record; AI teams (worldTeams.js) use the same shape.
-  const playerTeam = { id: 'P', tamer, partner: mate, strategy: state.strategy, focusId: null, player: true, recallUntil: 0, recallArrived: false };
-  const teams = new Map([['P', playerTeam]]);
-  const feuds = new Set();          // AI team ids at war with the player
-
-  // Life is always derived: base, trip level and burst form. Hit points keep their share.
-  function refreshStats({ keepShare = true } = {}) {
-    const tamerShare = tamer.hp / tamer.maxHp, mateShare = mate.hp / mate.maxHp;
-    tamer.maxHp = Math.round(tamer.baseHp * levelBonus(rules.level.tamerPerLevel) * Math.max(0.3, 1 + mods.tamerHp));
-    const bursting = state.burst.phase === 'ACTIVE';
-    mate.maxHp = Math.round(kitBase.stats.maxHp * levelBonus(rules.level.partnerPerLevel) * (bursting ? kitBase.burst.hpRatio : 1) * Math.max(0.3, 1 + mods.partnerHp));
-    mate.speed = kitBase.stats.speed; mate.guard = kitBase.stats.guard;
-    if (keepShare) { tamer.hp = Math.max(tamer.hp > 0 ? 1 : 0, Math.round(tamer.maxHp * tamerShare)); mate.hp = mate.hp > 0 ? Math.max(1, Math.round(mate.maxHp * mateShare)) : 0; }
-  }
-  tamer.maxHp = tamer.hp = 1; mate.maxHp = mate.hp = 1;
-  refreshStats({ keepShare: false });
-  tamer.hp = carry?.tamer ? clamp(Math.round(tamer.maxHp * carry.tamer.share), 1, tamer.maxHp) : tamer.maxHp;
-  mate.hp = carry?.partner ? clamp(Math.round(mate.maxHp * carry.partner.share), 0, mate.maxHp) : mate.maxHp;
-
-  const kitOf = body => (body === mate && state.burst.phase === 'ACTIVE' ? kitBase.burst : body.kit);
-  const teamOf = body => teams.get(body.team) ?? null;
-  const hostile = (a, b) => a.team !== b.team && (a.team === 'W' || b.team === 'W'
-    || (a.team === 'P' ? feuds.has(b.team) : b.team === 'P' ? feuds.has(a.team) : false));
+  // ---- seats ------------------------------------------------------------------------
+  const seatList = [];              // seats in this zone, in the order they came
+  const seatsByTeam = new Map();
+  const seatOf = body => (body ? seatsByTeam.get(body.team) ?? null : null);
+  const isSeat = team => seatsByTeam.has(team);
+  const active = seat => seat.state.status === 'RUNNING';
+  const teams = new Map();          // every side with bodies here: seats and AI teams
+  const feuds = new Set();          // AI team ids at war with a seat (the team's `foe` says which)
+  const pairs = new Map();          // seat-vs-seat feuds: 'a|b' -> { a, b, calmAt }
+  const pairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
   // Everybody who is not the zone's own: the bodies a wild shot can hit.
-  const outsiders = [tamer, mate];
-  const tamers = [tamer];
+  const outsiders = [];
+  const tamers = [];
+
+  const teamOf = body => teams.get(body.team) ?? null;
+  function atWar(x, y) {
+    const sx = seatsByTeam.has(x), sy = seatsByTeam.has(y);
+    if (sx && sy) return pairs.has(pairKey(x, y));
+    if (sx) return feuds.has(y) && teams.get(y)?.foe === x;
+    if (sy) return feuds.has(x) && teams.get(x)?.foe === y;
+    return false;
+  }
+  const hostile = (a, b) => a.team !== b.team && (a.team === 'W' || b.team === 'W' || atWar(a.team, b.team));
   function foesOf(body, out) {
     out.length = 0;
     if (body.team === 'W') { for (const other of outsiders) if (alive(other)) out.push(other); return out; }
     for (const other of state.enemies) if (alive(other) && hostile(body, other)) out.push(other);
-    if (body.team !== 'P' && feuds.has(body.team)) { if (alive(tamer)) out.push(tamer); if (alive(mate)) out.push(mate); }
+    for (const seat of seatList) {
+      if (seat.id === body.team || !active(seat) || !atWar(body.team, seat.id)) continue;
+      if (alive(seat.tamer)) out.push(seat.tamer); if (alive(seat.mate)) out.push(seat.mate);
+    }
     return out;
   }
-  const bodyById = id => (id === tamer.id ? tamer : id === mate.id ? mate : state.enemies.find(body => body.id === id) ?? null);
+  function bodyById(id) {
+    for (const seat of seatList) { if (id === seat.tamer.id) return seat.tamer; if (id === seat.mate.id) return seat.mate; }
+    return state.enemies.find(body => body.id === id) ?? null;
+  }
+  const kitOf = body => { const seat = seatOf(body); return seat && body === seat.mate && seat.state.burst.phase === 'ACTIVE' ? seat.kitBase.burst : body.kit; };
+  /** A body is gone or down: no seat's partner is told to chase it any more. */
+  function forgetBody(...ids) {
+    for (const seat of seatList) if (ids.includes(seat.state.focusId)) { seat.state.focusId = null; seat.team.focusId = null; }
+  }
+  // The nearest standing seat tamer within `within` of a body, or null.
+  function nearestSeatTamer(body, within) {
+    let best = null, far = within;
+    for (const seat of seatList) { if (!active(seat) || !alive(seat.tamer)) continue; const d = gap(seat.tamer, body); if (d < far) { far = d; best = seat.tamer; } }
+    return best;
+  }
 
   // ---- movement -------------------------------------------------------------------
   const pace = body => body.speed * (state.time < body.slowUntil ? body.slowMove : 1) * terrain.speedAt(body.x, body.y);
@@ -198,11 +283,17 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
       emit({ type: 'ALERT', sourceId: other.id, kind: other.kind, x: other.x, y: other.y });
     }
   }
-  function chargeBurst(points) {
-    const burst = state.burst;
-    if (burst.phase !== 'CHARGING' || !(points > 0)) return;
-    burst.gauge = Math.min(burst.max, burst.gauge + points);
-    if (burst.gauge >= burst.max) { burst.phase = 'READY'; emit({ type: 'BURST_READY' }); }
+  /** Two seats at war: started by a blow or by pointing a partner at the other (a person's choice, as with an AI team). */
+  function startPair(from, to, reason) {
+    const key = pairKey(from, to);
+    if (from === to || pairs.has(key) || !isSeat(from) || !isSeat(to)) return;
+    pairs.set(key, { a: from, b: to, calmAt: 0 });
+    const by = seatsByTeam.get(from), target = seatsByTeam.get(to);
+    target.emit({ type: 'RIVAL_HOSTILE', teamId: from, name: by.name, reason, x: by.tamer.x, y: by.tamer.y });
+  }
+  function startFeudWith(seat, team, reason) {
+    if (isSeat(team)) startPair(seat.id, team, reason);
+    else if (!feuds.has(team)) systems.teams.startFeud(team, reason, seat.id);
   }
   /**
    * raw: damage before the target's guard. opts: element (attacker's), moveId, heavy,
@@ -211,8 +302,9 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
   function hurt(target, raw, source = null, opts = {}) {
     if (!alive(target) || state.status !== 'RUNNING' || !(raw > 0)) return 0;
     if (opts.bullet && state.time < target.invulnUntil) return 0;
+    const owner = seatOf(target), by = seatOf(source), isTamer = owner !== null && target === owner.tamer;
     // Mid-dodge nothing lands on the tamer.
-    if (target === tamer && tamer.dodge && state.time < tamer.dodge.until) { if (!opts.silent) emit({ type: 'DODGED', x: tamer.x, y: tamer.y, bullet: Boolean(opts.bullet) }); return 0; }
+    if (isTamer && target.dodge && state.time < target.dodge.until) { if (!opts.silent) owner.emit({ type: 'DODGED', x: target.x, y: target.y, bullet: Boolean(opts.bullet) }); return 0; }
     let amount = raw / target.guard, weak = 0, crit = false;
     if (opts.element && target.element) {
       const percent = elementMultiplierPercent(opts.element, target.element);
@@ -222,9 +314,9 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     // A body standing open after its own attack takes more: the reward for having dodged it.
     if (target.cast && state.time >= target.cast.spentFrom) amount *= rules.spentBonus;
     if (state.time < target.coverUntil) amount *= 1 - target.cover;
-    if (opts.bullet && target.team === 'P') amount *= 1 - mods.bulletWard;
+    if (opts.bullet && owner) amount *= 1 - owner.mods.bulletWard;
     // A tamer standing by its partner is sheltered (a boon).
-    if (target === tamer && mods.guardAura > 0 && alive(mate) && gap(tamer, mate) <= WORLD_BOON_RULES.guardRange) amount *= 1 - mods.guardAura;
+    if (isTamer && owner.mods.guardAura > 0 && alive(owner.mate) && gap(target, owner.mate) <= WORLD_BOON_RULES.guardRange) amount *= 1 - owner.mods.guardAura;
     if (!opts.bullet) {
       amount *= 1 + (random.next() * 2 - 1) * rules.damage.variance;
       if ((opts.crit ?? (source ? source.team !== 'W' : false)) && random.chance(rules.damage.critChance + (source && state.time < source.mightUntil ? source.critBonus ?? 0 : 0))) { crit = true; amount *= rules.damage.critMultiplier; }
@@ -234,7 +326,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
       const soaked = Math.min(target.shield, dealt); target.shield -= soaked; dealt -= soaked;
       if (dealt <= 0) { emit({ type: 'BLOCK', targetId: target.id, x: target.x, y: target.y, amount: soaked }); return 0; }
     }
-    if (target === tamer && dealt >= target.hp && tamer.guts > 0) { tamer.guts--; dealt = target.hp - 1; emit({ type: 'GUTS', x: tamer.x, y: tamer.y }); if (dealt <= 0) return 0; }
+    if (isTamer && dealt >= target.hp && target.guts > 0) { target.guts--; dealt = target.hp - 1; owner.emit({ type: 'GUTS', x: target.x, y: target.y }); if (dealt <= 0) return 0; }
     target.hp = Math.max(0, target.hp - dealt);
     target.hitUntil = state.time + 0.22;
     // The body's hurt flash (the scene reads flashUntil). A burn or poison tick (`dot`) drains HP without it, so a burning
@@ -246,55 +338,34 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     emit({ type: 'HIT', targetId: target.id, kind: target.kind, x: target.x, y: target.y, amount: dealt, sourceId: source?.id ?? null,
       sourceKind: source?.kind ?? null, crit, weak, moveId: opts.moveId ?? null, heavy: Boolean(opts.heavy), bullet: Boolean(opts.bullet) });
     wake(target);
-    // A player's blow on an AI team starts a feud with it; theirs on the player is their choice (worldTeams).
-    if (source?.team === 'P' && target.team !== 'W' && target.team !== 'P' && !feuds.has(target.team)) systems.teams.startFeud(target.team, 'ATTACKED');
-    if (source === mate) chargeBurst(dealt * rules.burst.perDealt);
-    if (target === mate) chargeBurst(dealt * rules.burst.perTaken);
-    if (target === tamer) chargeBurst(dealt * rules.burst.perTamerTaken);
-    if (target === tamer || target === mate) systems.extraction.interrupt();
+    // A seat's blow on an AI team (or on another seat) starts a feud with it; theirs on a seat is their choice (worldTeams).
+    if (by && target.team !== 'W' && target.team !== by.id) startFeudWith(by, target.team, 'ATTACKED');
+    if (by && source === by.mate) by.chargeBurst(dealt * rules.burst.perDealt);
+    if (owner && target === owner.mate) owner.chargeBurst(dealt * rules.burst.perTaken);
+    if (isTamer) owner.chargeBurst(dealt * rules.burst.perTamerTaken);
+    if (owner) owner.systems.extraction.interrupt();
     if (target.hp <= 0) down(target, source);
     return dealt;
-  }
-  function grantXp(amount) {
-    if (!(amount > 0) || state.level >= rules.level.max) return;
-    state.xp += amount;
-    while (state.level < rules.level.max && state.xp >= state.xpToNext) {
-      state.xp -= state.xpToNext; state.level++; state.xpToNext = worldXpToNext(state.level, rules);
-      refreshStats();
-      heal(tamer, tamer.maxHp * rules.level.healShare, 'LEVEL'); heal(mate, mate.maxHp * rules.level.healShare, 'LEVEL');
-      emit({ type: 'LEVEL_UP', level: state.level, x: tamer.x, y: tamer.y });
-      systems.boons.earn('LEVEL');
-    }
   }
   function down(target, source) {
     emit({ type: 'DOWN', targetId: target.id, kind: target.kind, x: target.x, y: target.y, speciesId: target.speciesId });
     target.cast = null; target.dash = null; target.vx = target.vy = 0;
     cancelMarks(target.id);
-    if (state.focusId === target.id) { state.focusId = null; playerTeam.focusId = null; }
-    if (target === tamer) { systems.extraction.lose(); state.status = 'DEFEATED'; emit({ type: 'RUN_END', result: 'DEFEATED', summary: systems.extraction.summary() }); return; }
-    if (target === mate) {
-      // A second wind (a boon): once a trip the partner gets straight back up.
-      if (mods.secondWind > 0 && !state.secondWindUsed) {
-        state.secondWindUsed = true; mate.hp = Math.max(1, Math.round(mate.maxHp * 0.4)); mate.invulnUntil = state.time + 1;
-        emit({ type: 'PARTNER_UP', x: mate.x, y: mate.y, reason: 'SECOND_WIND' });
-        return;
-      }
-      mate.downs++;
-      if (state.burst.phase === 'ACTIVE') endBurst(true);
-      emit({ type: 'PARTNER_DOWN', x: mate.x, y: mate.y });
-      return;
-    }
+    forgetBody(target.id);
+    const owner = seatOf(target);
+    if (owner && target === owner.tamer) { owner.defeated(source); return; }
+    if (owner && target === owner.mate) { owner.partnerDown(source); return; }
     if (target.team !== 'W') { systems.teams.onDown(target, source); return; }
-    const byPlayer = source?.team === 'P';
-    if (byPlayer) {
-      state.kills++; if (target.kind === 'BOSS') state.bossKills++;
+    const by = seatOf(source);
+    if (by) {
+      by.state.kills++; if (target.kind === 'BOSS') by.state.bossKills++;
       // The prize for the elite or the boss is offered before the level its experience brings.
-      if (target.kind === 'ELITE' || target.kind === 'BOSS') systems.boons.earn(target.kind);
-      grantXp(rules.xp[target.kind] ?? 0);
-      if (mods.killHeal > 0) heal(mate, mate.maxHp * mods.killHeal, 'BOON');
-      if (mods.killHealTamer > 0) heal(tamer, tamer.maxHp * mods.killHealTamer, 'BOON');
+      if (target.kind === 'ELITE' || target.kind === 'BOSS') by.systems.boons.earn(target.kind);
+      by.grantXp(rules.xp[target.kind] ?? 0);
+      if (by.mods.killHeal > 0) heal(by.mate, by.mate.maxHp * by.mods.killHeal, 'BOON');
+      if (by.mods.killHealTamer > 0) heal(by.tamer, by.tamer.maxHp * by.mods.killHealTamer, 'BOON');
     }
-    systems.items.dropFrom(target, byPlayer ? 'P' : source?.team ?? null);
+    systems.items.dropFrom(target, by ? by.id : source?.team ?? null);
     if (target.kind === 'BOSS') { memory.bossDead = true; emit({ type: 'BOSS_DOWN', x: target.x, y: target.y, speciesId: target.speciesId, by: source?.team ?? null }); }
     const pack = packs[target.pack];
     if (pack && !state.enemies.some(other => other.team === 'W' && other.pack === target.pack && alive(other))) {
@@ -318,20 +389,25 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
   const scratch = [];
   function stepMarks() {
     for (const mark of state.telegraphs) {
-      // Was the tamer standing in it during its last half second? Then walking out is a near miss.
-      if (!mark.resolved && mark.team === 'W' && !mark.grazed && state.time >= mark.hitsAt - 0.5 && alive(tamer) && insideWorldMark(mark, tamer)) mark.grazed = true;
+      // Was a tamer standing in it during its last half second? Then walking out is a near miss.
+      if (!mark.resolved && mark.team === 'W' && state.time >= mark.hitsAt - 0.5) {
+        for (const seat of seatList) if (active(seat) && alive(seat.tamer) && !mark.grazed?.includes(seat.id) && insideWorldMark(mark, seat.tamer)) (mark.grazed ??= []).push(seat.id);
+      }
       if (mark.resolved || state.time < mark.hitsAt) continue;
       mark.resolved = true;
       const source = bodyById(mark.sourceId);
-      // Out of it at the last moment, or dodging straight through it: both are a near miss.
-      const through = Boolean(tamer.dodge) && insideWorldMark(mark, tamer);
-      if (alive(tamer) && ((mark.grazed && !insideWorldMark(mark, tamer)) || (mark.team === 'W' && through))) {
-        emit({ type: 'NEAR_MISS', x: tamer.x, y: tamer.y, weight: mark.weight, boon: mods.nearMissEnergy > 0, through });
-        // With the boon it also fires the partner up: energy now, and its next move hits harder.
-        if (mods.nearMissEnergy > 0 && alive(mate)) { mate.energy = Math.min(kitBase.stats.energyMax, mate.energy + mods.nearMissEnergy); mate.focusBonus = Math.max(mate.focusBonus, 0.25); }
+      for (const seat of seatList) {
+        if (!active(seat)) continue;
+        // Out of it at the last moment, or dodging straight through it: both are a near miss.
+        const tamer = seat.tamer, mate = seat.mate, through = Boolean(tamer.dodge) && insideWorldMark(mark, tamer);
+        if (alive(tamer) && ((mark.grazed?.includes(seat.id) && !insideWorldMark(mark, tamer)) || (mark.team === 'W' && through))) {
+          seat.emit({ type: 'NEAR_MISS', x: tamer.x, y: tamer.y, weight: mark.weight, boon: seat.mods.nearMissEnergy > 0, through });
+          // With the boon it also fires the partner up: energy now, and its next move hits harder.
+          if (seat.mods.nearMissEnergy > 0 && alive(mate)) { mate.energy = Math.min(seat.kitBase.stats.energyMax, mate.energy + seat.mods.nearMissEnergy); mate.focusBonus = Math.max(mate.focusBonus, 0.25); }
+        }
       }
       emit({ type: 'TELEGRAPH_HIT', mark, weight: mark.weight, moveId: mark.moveId, friendly: mark.friendly });
-      const victims = mark.team === 'W' ? outsiders : foesOf(source ?? mate, scratch);
+      const victims = mark.team === 'W' ? outsiders : foesOf(source ?? (solo ? seatList[0].mate : { team: mark.team }), scratch);
       for (const body of victims.slice()) {
         if (!alive(body) || !insideWorldMark(mark, body)) continue;
         if (mark.damage > 0) hurt(body, mark.damage, source, { element: mark.element, moveId: mark.moveId, heavy: mark.weight >= 3, knock: mark.weight * 60, fromX: mark.x, fromY: mark.y, crit: mark.friendly });
@@ -356,15 +432,18 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     }
   }
 
-  // ---- partner moves (the player's partner and AI teams' partners) --------------------
+  // ---- partner moves (every seat's partner and AI teams' partners) --------------------
   const moveDamage = (body, move) => {
-    const kit = kitOf(body), own = body === mate;
-    let scale = (move.melee ? body.statMelee ?? kitBase.stats.melee : body.statRanged ?? kitBase.stats.ranged);
+    const kit = kitOf(body), seat = seatOf(body), own = seat !== null && body === seat.mate;
+    let scale = (move.melee ? body.statMelee ?? body.kit?.stats?.melee : body.statRanged ?? body.kit?.stats?.ranged);
     if (own) {
-      scale = (move.melee ? kitBase.stats.melee : kitBase.stats.ranged) * levelBonus(rules.level.partnerPerLevel) * (1 + mods.partnerDamage);
+      const base = seat.kitBase, mods = seat.mods;
+      scale = (move.melee ? base.stats.melee : base.stats.ranged) * seat.levelBonus(rules.level.partnerPerLevel) * (1 + mods.partnerDamage);
       if (move.slot === 'ULTIMATE') scale *= 1 + mods.ultimateDamage;
-      if (state.burst.phase === 'ACTIVE') scale *= kit.multiplier;
-      if (state.time < mate.weakUntil) scale *= kitBase.burst?.weakMultiplier ?? 1;
+      if (seat.state.burst.phase === 'ACTIVE') scale *= kit.multiplier;
+      if (state.time < body.weakUntil) scale *= base.burst?.weakMultiplier ?? 1;
+      // A shared zone keeps its bodies as they are: the curse boon's tougher enemies are paid by its taker's partner alone.
+      if (!solo && mods.enemyHp > 0) scale /= 1 + mods.enemyHp;
     }
     if (state.time < body.mightUntil) scale *= body.might;
     if (body.focusBonus > 0 && move.slot !== 'BASIC') { scale *= 1 + body.focusBonus; body.focusBonus = 0; }
@@ -376,10 +455,11 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
   /** Begin a move at a foe (or a point {x, y}). Returns false when it cannot start. */
   function startMove(body, move, target) {
     if (!moveReady(body, move) || !target) return false;
+    const seat = seatOf(body), own = seat !== null && body === seat.mate;
     const angle = Math.atan2(target.y - body.y, target.x - body.x), haste = state.time < body.hasteUntil ? body.haste : 1;
-    body.readyAt[move.id] = state.time + move.cooldown / haste * (body !== mate ? 1 : move.slot === 'BASIC' ? 1 - mods.basicHaste : 1 - mods.cooldown);
+    body.readyAt[move.id] = state.time + move.cooldown / haste * (!own ? 1 : move.slot === 'BASIC' ? 1 - seat.mods.basicHaste : 1 - seat.mods.cooldown);
     body.energy -= move.energy; body.energyAt = state.time + rules.partner.energyDelay;
-    if (move.slot === 'BASIC') body.energy = Math.min(kitOf(body).stats?.energyMax ?? kitBase.stats.energyMax, body.energy + rules.partner.basicEnergy);
+    if (move.slot === 'BASIC') body.energy = Math.min(kitOf(body).stats?.energyMax ?? seat?.kitBase.stats.energyMax ?? body.kit.stats.energyMax, body.energy + rules.partner.basicEnergy);
     body.cast = { move, startedAt: state.time, releaseAt: state.time + move.windup / haste, endAt: state.time + (move.windup + move.recovery) / haste,
       tx: target.x, ty: target.y, angle, targetId: target.id ?? 0, released: false };
     body.attackUntil = body.cast.endAt; body.attackAngle = angle; body.castId++;
@@ -423,7 +503,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     } else if (move.shape === 'ZONE') {
       const far = Math.hypot(cast.tx - body.x, cast.ty - body.y), reach = Math.min(far, move.range) / (far || 1);
       addMark({ shape: 'CIRCLE', x: body.x + (cast.tx - body.x) * reach, y: body.y + (cast.ty - body.y) * reach, radius: move.radius, hitsAt: state.time + move.delay,
-        team: body.team, sourceId: body.id, damage, element, status: move.status, moveId: move.id, weight: move.heavy ? 3 : 2, friendly: body.team === 'P' });
+        team: body.team, sourceId: body.id, damage, element, status: move.status, moveId: move.id, weight: move.heavy ? 3 : 2, friendly: isSeat(body.team) });
     } else if (move.shape === 'BLINK') {
       if (!alive(target)) return;
       const spot = terrain.nearestOpen(target.x - Math.cos(angle) * (target.radius + body.radius + 4), target.y - Math.sin(angle) * (target.radius + body.radius + 4), body.radius, 3);
@@ -570,15 +650,12 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
   }
 
   // ---- the zone's own bodies ------------------------------------------------------------
-  const memory = carry?.zones?.[zone.mapId] ?? { bossDead: false, chests: [], cleared: {}, extractionUsed: 0 };
+  const memory = (solo ? carry?.zones?.[zone.mapId] : zoneMemory) ?? { bossDead: false, chests: [], cleared: {}, extractionUsed: 0 };
   const packs = [];
-  const zoneSpecies = {
-    minions: random.shuffle(species.minions).slice(0, 3),
-    elites: random.shuffle(species.elites).slice(0, 2),
-    boss: species.bosses.length ? random.pick(species.bosses) : null
-  };
-  const patternsHere = rules.patternsByTier[Math.min(rules.patternsByTier.length - 1, Math.floor(tier / 2))];
+  let zoneSpecies = null, patternsHere = null;
   const wildAlive = () => state.enemies.reduce((count, body) => count + (body.team === 'W' && alive(body) ? 1 : 0), 0);
+  // A solo trip's curse boon makes the zone's bodies tougher; a shared zone never changes for one person's boon.
+  const enemyHpMod = () => (solo ? seatList[0]?.mods.enemyHp ?? 0 : 0);
   function spawnWild(kind, speciesId, x, y, packIndex, slot) {
     const base = kind === 'BOSS' ? rules.boss : kind === 'ELITE' ? rules.elite : rules.minion, scale = worldEnemyScale(tier, state.danger, rules);
     const spot = terrain.nearestOpen(x, y, base.radius, 8) ?? { x, y };
@@ -588,7 +665,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
       pack: packIndex, slot, homeX: spot.x, homeY: spot.y, wander: random.next() * TAU, sleep: true,
       bulletColor: ELEMENT_COLOR[element] ?? 0xff5a4a, attackAt: {}, nextAttackAt: 0, lastAttack: null, phase: 0, combo: 0
     });
-    body.maxHp = body.hp = Math.round(base.hp * scale.hp * overclock * (1 + mods.enemyHp) * (1 + WORLD_EVENT_RULES.cursed.enemyHpPerCurse * state.curses));
+    body.maxHp = body.hp = Math.round(base.hp * scale.hp * overclock * (1 + enemyHpMod()) * (1 + WORLD_EVENT_RULES.cursed.enemyHpPerCurse * state.curses));
     body.thinkAt = state.time + random.next() * base.think;
     if (kind === 'MINION') {
       body.style = worldMinionStyle(speciesId, rules.rushShare);
@@ -619,24 +696,7 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     if (announce) emit({ type: 'PACK_SPAWN', pack: index, x: pack.x, y: pack.y, elite: pack.elite });
     return true;
   }
-  zone.spawns.packs.forEach((spot, index) => {
-    const pack = { x: spot.x, y: spot.y, size: spot.size, elite: Boolean(spot.elite), clearedAt: memory.cleared[index] ?? null, live: false };
-    packs.push(pack);
-    // A pack the player cleared stays cleared until its respawn time has passed.
-    if (pack.clearedAt === null || state.time - pack.clearedAt >= respawnSeconds()) spawnPack(pack, index);
-  });
   function respawnSeconds() { return Math.max(rules.respawn.least, rules.respawn.base - rules.respawn.perDanger * (state.danger - 1)); }
-  let boss = null;
-  if (zone.spawns.boss && zoneSpecies.boss && !memory.bossDead) {
-    const index = packs.length;
-    packs.push({ x: zone.spawns.boss.x, y: zone.spawns.boss.y, size: 0, elite: false, clearedAt: null, live: true, boss: true });
-    boss = spawnWild('BOSS', zoneSpecies.boss, zone.spawns.boss.x, zone.spawns.boss.y, index, 0);
-    const guards = random.int(rules.boss.escort[0], rules.boss.escort[1]), guardSpecies = random.pick(zoneSpecies.minions);
-    for (let i = 0; i < guards; i++) {
-      const angle = i / guards * TAU;
-      spawnWild('MINION', guardSpecies, boss.x + Math.cos(angle) * 54, boss.y + Math.sin(angle) * 44, index, i + 1);
-    }
-  }
   function summonRound(body, count) {
     const guardSpecies = random.pick(zoneSpecies.minions);
     for (let i = 0; i < count && wildAlive() < rules.aliveCap; i++) {
@@ -663,8 +723,8 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     const rule = rules.minion, foes = foesOf(body, preyOut);
     let prey = null, best = body.alert ? rule.aggro * 1.7 : rule.aggro;
     for (const foe of foes) { const far = gap(foe, body); if (far < best) { best = far; prey = foe; } }
-    // A hunter goes round the partner for the tamer once its pack is in the fight.
-    if (body.hunter && prey && alive(tamer) && gap(tamer, body) < rule.aggro * 1.7) { prey = tamer; best = gap(tamer, body); }
+    // A hunter goes round the partner for a person's tamer once its pack is in the fight.
+    if (body.hunter && prey) { const target = nearestSeatTamer(body, rule.aggro * 1.7); if (target) { prey = target; best = gap(target, body); } }
     const fromHome = Math.hypot(body.x - body.homeX, body.y - body.homeY);
     if (prey && !body.alert) wake(body);
     if (!prey || (fromHome > rule.leash && best > rule.aggro)) {
@@ -727,8 +787,11 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     const first = state.zoneTime === 0;
     state.danger = level;
     if (first) return;
-    emit({ type: 'DANGER_UP', level, extraction: systems.extraction.hint() });
-    // An ambush walks in from out of sight.
+    emit({ type: 'DANGER_UP', level, extraction: worldExtractionHint(zone, world, state.extraction) });
+    // An ambush walks in from out of sight, round one of the people here.
+    const here = seatList.filter(active);
+    if (!here.length) return;
+    const tamer = here.length === 1 ? here[0].tamer : random.pick(here).tamer;
     for (let attempt = 0; attempt < 12; attempt++) {
       const angle = random.next() * TAU, far = random.range(rule.ambushRange[0], rule.ambushRange[1]);
       const x = tamer.x + Math.cos(angle) * far, y = tamer.y + Math.sin(angle) * far;
@@ -750,65 +813,362 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
       if (spawnPack(pack, index)) delete memory.cleared[index];
     }
   }
-
-  // ---- burst evolution (press only, as in the 3v3) ---------------------------------------
-  function startBurst() {
-    const burst = state.burst;
-    if (state.status !== 'RUNNING' || burst.phase !== 'READY' || !alive(mate) || !kitBase.burst) return false;
-    burst.phase = 'ACTIVE'; burst.until = state.time + kitBase.burst.seconds; burst.gauge = 0;
-    mate.speciesId = kitBase.burst.speciesId; mate.element = kitBase.burst.element ?? mate.element; mate.cast = null; mate.readyAt = {};
-    refreshStats();
-    heal(mate, mate.maxHp * rules.burst.healShare, 'BURST');
-    mate.energy = kitBase.stats.energyMax;
-    emit({ type: 'BURST_START', targetId: mate.id, speciesId: mate.speciesId, from: kitBase.speciesId, tier: kitBase.burst.tier, seconds: kitBase.burst.seconds, x: mate.x, y: mate.y });
-    return true;
-  }
-  function endBurst(fallen = false) {
-    const burst = state.burst;
-    if (burst.phase !== 'ACTIVE') return;
-    burst.phase = 'CHARGING'; burst.until = 0;
-    mate.speciesId = kitBase.speciesId; mate.element = kitBase.element; mate.cast = null; mate.readyAt = {};
-    mate.weakUntil = state.time + kitBase.burst.weakSeconds;
-    refreshStats();
-    emit({ type: 'BURST_END', targetId: mate.id, speciesId: mate.speciesId, fallen, x: mate.x, y: mate.y });
+  // Two seats at war calm down once their tamers have stayed far apart for a while.
+  function stepPairs() {
+    for (const [key, pair] of pairs) {
+      const a = seatsByTeam.get(pair.a), b = seatsByTeam.get(pair.b);
+      if (!a || !b || !active(a) || !active(b)) { pairs.delete(key); continue; }
+      if (gap(a.tamer, b.tamer) <= WORLD_SEAT_FEUD.calmRange) { pair.calmAt = 0; continue; }
+      if (!pair.calmAt) { pair.calmAt = state.time + WORLD_SEAT_FEUD.calmSeconds; continue; }
+      if (state.time < pair.calmAt) continue;
+      pairs.delete(key);
+      a.emit({ type: 'RIVAL_CALM', teamId: b.id, name: b.name });
+      b.emit({ type: 'RIVAL_CALM', teamId: a.id, name: a.name });
+    }
   }
 
   // ---- systems that join the fight ---------------------------------------------------------
   const ctx = {
-    rules, state, random, terrain, nav, zone, tier, world, carry, memory, emit, alive, gap, hostile, foesOf, bodyById, teamOf, kitOf, teams, feuds,
-    outsiders, tamers, makeBody, mods, spawnPack, wildAlive, setIntent, runIntent, stepTo, pace, held, hurt, heal, addStatus, addMark, grantXp, chargeBurst, wake,
-    moveReady, startMove, moveDamage, attackReady, startAttack, stepCaster, insideMark: insideWorldMark, refreshStats, packs, zoneSpecies,
-    player: playerTeam, kitBase, nextId: () => nextId++,
+    rules, state, random, terrain, nav, zone, tier, world, carry: tripCarry, memory, emit, alive, gap, hostile, foesOf, bodyById, teamOf, kitOf, teams, feuds,
+    outsiders, tamers, makeBody, spawnPack, wildAlive, setIntent, runIntent, stepTo, pace, held, hurt, heal, addStatus, addMark, wake,
+    moveReady, startMove, moveDamage, attackReady, startAttack, stepCaster, insideMark: insideWorldMark, packs, nextId: () => nextId++,
     // WORLD_SIXTEEN_20261218: the trip's other entrants (worldEntrants.js), rolled before the first zone so the way in can show them.
-    entrants
+    entrants,
+    // WORLD_ONLINE_20261218: the seats, for the systems the zone shares.
+    solo, isSeat, seatOf, seatById: id => seatsByTeam.get(id) ?? null, seats: () => seatList.filter(active), forgetBody,
+    soleSeatId: () => (seatList.length === 1 ? seatList[0].id : null),
+    sharedRivals: solo ? null : rivals, tripTeams: solo ? null : tripTeams
   };
   const systems = {};
-  systems.boons = createWorldBoons(ctx, mods, { choice: boonChoice });
-  systems.extraction = createWorldExtraction(ctx);
-  systems.items = createWorldItems(ctx, { bring, hand });
-  systems.teams = createWorldTeams(ctx);
-  systems.events = createWorldEvents(ctx);
   ctx.systems = systems;
-  const brains = createWorldBrains(ctx);
-  ctx.brains = brains;
-  systems.teams.enter();
-  // Boons carried into this zone count from the first frame.
-  refreshStats();
-  systems.boons.resume();
+  let brains = null, populated = false;
 
-  function refreshMoves() {
-    const kit = kitOf(mate), list = [...kit.moves, ...(kit.ultimate ? [kit.ultimate] : [])];
-    state.moves.length = list.length;
-    list.forEach((move, slot) => {
-      const row = state.moves[slot] ?? (state.moves[slot] = {});
-      row.slot = slot; row.id = move.id; row.cooldown = move.cooldown; row.energy = move.energy; row.ultimate = move.slot === 'ULTIMATE';
-      row.readyAt = mate.readyAt[move.id] ?? 0; row.ready = alive(mate) && state.time >= row.readyAt && mate.energy >= move.energy;
+  /** The zone's packs, boss, chests, events and entrants: once, after a solo trip's seat or before the first shared one. */
+  function populate() {
+    if (populated) return;
+    populated = true;
+    zoneSpecies = {
+      minions: random.shuffle(species.minions).slice(0, 3),
+      elites: random.shuffle(species.elites).slice(0, 2),
+      boss: species.bosses.length ? random.pick(species.bosses) : null
+    };
+    ctx.zoneSpecies = zoneSpecies;
+    patternsHere = rules.patternsByTier[Math.min(rules.patternsByTier.length - 1, Math.floor(tier / 2))];
+    zone.spawns.packs.forEach((spot, index) => {
+      const pack = { x: spot.x, y: spot.y, size: spot.size, elite: Boolean(spot.elite), clearedAt: memory.cleared[index] ?? null, live: false };
+      packs.push(pack);
+      // A pack the player cleared stays cleared until its respawn time has passed.
+      if (pack.clearedAt === null || state.time - pack.clearedAt >= respawnSeconds()) spawnPack(pack, index);
     });
-    state.skillReadyAt = state.moves[0]?.readyAt ?? 0;
-    state.coins = systems.extraction.carried.coins;
+    if (zone.spawns.boss && zoneSpecies.boss && !memory.bossDead) {
+      const index = packs.length;
+      packs.push({ x: zone.spawns.boss.x, y: zone.spawns.boss.y, size: 0, elite: false, clearedAt: null, live: true, boss: true });
+      const boss = spawnWild('BOSS', zoneSpecies.boss, zone.spawns.boss.x, zone.spawns.boss.y, index, 0);
+      const guards = random.int(rules.boss.escort[0], rules.boss.escort[1]), guardSpecies = random.pick(zoneSpecies.minions);
+      for (let i = 0; i < guards; i++) {
+        const angle = i / guards * TAU;
+        spawnWild('MINION', guardSpecies, boss.x + Math.cos(angle) * 54, boss.y + Math.sin(angle) * 44, index, i + 1);
+      }
+    }
+    systems.items = createWorldItems(ctx);
+    systems.teams = createWorldTeams(ctx);
+    systems.events = createWorldEvents(ctx);
+    for (const seat of seatList) seat.attach();
+    brains = createWorldBrains(ctx);
+    ctx.brains = brains;
+    systems.teams.enter();
+    for (const seat of seatList) seat.settle();
+    stepDanger();
+    for (const seat of seatList) seat.refreshMoves();
   }
-  stepDanger();
-  refreshMoves();
+
+  // ---- one seat: a person's tamer and partner --------------------------------------------
+  /**
+   * id: the seat's team id ('P' for a solo trip). entry: where the tamer stands. carry: the seat's carry from the
+   * zone before (the solo carry, or a shared trip's per-seat part). partner, bring, hand, boonChoice, perks: as
+   * createZoneBattle. name, look: how other people see this tamer.
+   */
+  function join({ id = 'P', entry, carry: seatCarry = null, partner, bring = null, hand = null, boonChoice = 'TIMED', perks = null, name = '', look = null }) {
+    if (seatsByTeam.has(id) || id === 'W' || teams.has(id)) throw new Error(`WORLD_SEAT_TAKEN ${id}`);
+    // What the trip's boons add (worldBoons.js). The fight reads this table at a few fixed places.
+    // Batch B, for the whole trip (every zone): the talent 疾步 makes the tamer walk faster (on top of the boons).
+    const talent = perks?.tamerSpeed > 0 ? { tamerSpeed: Math.min(0.15, perks.tamerSpeed) } : null;
+    const mods = fillWorldMods(emptyWorldMods(), seatCarry?.boons);
+    if (talent) mods.tamerSpeed += talent.tamerSpeed;
+    const kitBase = partner.loadout ?? resolveWorldPartner(partner, { rules });
+    // The seat's view: its own fields, and the zone's read through (a solo seat's status is the zone's).
+    const own = {
+      status: 'RUNNING', level: seatCarry?.level ?? 1, xp: seatCarry?.xp ?? 0, xpToNext: 0, kills: seatCarry?.kills ?? 0, bossKills: seatCarry?.bossKills ?? 0,
+      coins: 0, strategy: seatCarry?.strategy ?? 'BALANCED', focusId: null, skillReadyAt: 0, tamer: null, partner: null,
+      moves: [], burst: { gauge: seatCarry?.burst?.gauge ?? 0, max: kitBase.burst?.gaugeMax ?? 100, phase: 'NONE', until: 0, available: Boolean(kitBase.burst) },
+      extraction: null, secondWindUsed: Boolean(seatCarry?.secondWindUsed), recallUntil: 0, dodgeReadyAt: 0, nearEvent: null, shop: null
+    };
+    const st = {};
+    for (const key of VIEW_KEYS) {
+      if (ZONE_KEYS.has(key) || (solo && key === 'status')) Object.defineProperty(st, key, { get: () => state[key], set: value => { state[key] = value; }, enumerable: true, configurable: true });
+      else st[key] = own[key];
+    }
+    st.xpToNext = worldXpToNext(st.level, rules);
+    if (kitBase.burst) st.burst.phase = st.burst.gauge >= st.burst.max ? 'READY' : 'CHARGING';
+
+    const levelBonus = perLevel => 1 + perLevel * (st.level - 1);
+    const tamer = st.tamer = makeBody('TAMER', id, entry.x, entry.y, { radius: rules.tamer.radius, speed: rules.tamer.speed, baseHp: rules.tamer.hp, guts: seatCarry?.tamer?.guts ?? 0 });
+    const startSpot = terrain.nearestOpen(entry.x + 16, entry.y + 10, rules.partner.radius, 6) ?? entry;
+    const mate = st.partner = makeBody('PARTNER', id, startSpot.x, startSpot.y, {
+      speciesId: kitBase.speciesId, radius: rules.partner.radius, element: kitBase.element, energy: seatCarry?.partner?.energy ?? kitBase.stats.energyMax,
+      energyAt: 0, readyAt: {}, kit: kitBase, order: null, downs: seatCarry?.partner?.downs ?? 0, weakUntil: 0
+    });
+    if (!solo) { tamer.teamName = name; tamer.look = look; mate.teamName = name; }
+    // The seat's side as one record; AI teams (worldTeams.js) use the same shape.
+    const team = { id, tamer, partner: mate, strategy: st.strategy, focusId: null, player: true, recallUntil: 0, recallArrived: false };
+    const seatEmit = event => { event.seat = id; return emit(event); };
+    const seat = { id, name, look, state: st, tamer, mate, team, kitBase, mods, emit: seatEmit, systems: null, levelBonus };
+    // Life is always derived: base, trip level and burst form. Hit points keep their share.
+    function refreshStats({ keepShare = true } = {}) {
+      const tamerShare = tamer.hp / tamer.maxHp, mateShare = mate.hp / mate.maxHp;
+      tamer.maxHp = Math.round(tamer.baseHp * levelBonus(rules.level.tamerPerLevel) * Math.max(0.3, 1 + mods.tamerHp));
+      const bursting = st.burst.phase === 'ACTIVE';
+      mate.maxHp = Math.round(kitBase.stats.maxHp * levelBonus(rules.level.partnerPerLevel) * (bursting ? kitBase.burst.hpRatio : 1) * Math.max(0.3, 1 + mods.partnerHp));
+      mate.speed = kitBase.stats.speed; mate.guard = kitBase.stats.guard;
+      if (keepShare) { tamer.hp = Math.max(tamer.hp > 0 ? 1 : 0, Math.round(tamer.maxHp * tamerShare)); mate.hp = mate.hp > 0 ? Math.max(1, Math.round(mate.maxHp * mateShare)) : 0; }
+    }
+    tamer.maxHp = tamer.hp = 1; mate.maxHp = mate.hp = 1;
+    refreshStats({ keepShare: false });
+    tamer.hp = seatCarry?.tamer ? clamp(Math.round(tamer.maxHp * seatCarry.tamer.share), 1, tamer.maxHp) : tamer.maxHp;
+    mate.hp = seatCarry?.partner ? clamp(Math.round(mate.maxHp * seatCarry.partner.share), 0, mate.maxHp) : mate.maxHp;
+
+    function chargeBurst(points) {
+      const burst = st.burst;
+      if (burst.phase !== 'CHARGING' || !(points > 0)) return;
+      burst.gauge = Math.min(burst.max, burst.gauge + points);
+      if (burst.gauge >= burst.max) { burst.phase = 'READY'; seatEmit({ type: 'BURST_READY' }); }
+    }
+    function grantXp(amount) {
+      if (!(amount > 0) || st.level >= rules.level.max) return;
+      st.xp += amount;
+      while (st.level < rules.level.max && st.xp >= st.xpToNext) {
+        st.xp -= st.xpToNext; st.level++; st.xpToNext = worldXpToNext(st.level, rules);
+        refreshStats();
+        heal(tamer, tamer.maxHp * rules.level.healShare, 'LEVEL'); heal(mate, mate.maxHp * rules.level.healShare, 'LEVEL');
+        seatEmit({ type: 'LEVEL_UP', level: st.level, x: tamer.x, y: tamer.y });
+        seat.systems.boons.earn('LEVEL');
+      }
+    }
+    // ---- burst evolution (press only, as in the 3v3) ---------------------------------------
+    function startBurst() {
+      const burst = st.burst;
+      if (st.status !== 'RUNNING' || burst.phase !== 'READY' || !alive(mate) || !kitBase.burst) return false;
+      burst.phase = 'ACTIVE'; burst.until = state.time + kitBase.burst.seconds; burst.gauge = 0;
+      mate.speciesId = kitBase.burst.speciesId; mate.element = kitBase.burst.element ?? mate.element; mate.cast = null; mate.readyAt = {};
+      refreshStats();
+      heal(mate, mate.maxHp * rules.burst.healShare, 'BURST');
+      mate.energy = kitBase.stats.energyMax;
+      emit({ type: 'BURST_START', targetId: mate.id, speciesId: mate.speciesId, from: kitBase.speciesId, tier: kitBase.burst.tier, seconds: kitBase.burst.seconds, x: mate.x, y: mate.y });
+      return true;
+    }
+    function endBurst(fallen = false) {
+      const burst = st.burst;
+      if (burst.phase !== 'ACTIVE') return;
+      burst.phase = 'CHARGING'; burst.until = 0;
+      mate.speciesId = kitBase.speciesId; mate.element = kitBase.element; mate.cast = null; mate.readyAt = {};
+      mate.weakUntil = state.time + kitBase.burst.weakSeconds;
+      refreshStats();
+      emit({ type: 'BURST_END', targetId: mate.id, speciesId: mate.speciesId, fallen, x: mate.x, y: mate.y });
+    }
+    function partnerDown(source) {
+      // A second wind (a boon): once a trip the partner gets straight back up.
+      if (mods.secondWind > 0 && !st.secondWindUsed) {
+        st.secondWindUsed = true; mate.hp = Math.max(1, Math.round(mate.maxHp * 0.4)); mate.invulnUntil = state.time + 1;
+        seatEmit({ type: 'PARTNER_UP', x: mate.x, y: mate.y, reason: 'SECOND_WIND' });
+        return;
+      }
+      mate.downs++;
+      if (st.burst.phase === 'ACTIVE') endBurst(true);
+      seatEmit({ type: 'PARTNER_DOWN', x: mate.x, y: mate.y });
+      // Another person's partner knocked this one out: their experience, as for an entrant's partner.
+      const by = seatOf(source);
+      if (by && by !== seat) by.grantXp(rules.xp.RIVAL_PARTNER ?? 0);
+    }
+    function defeated(source) {
+      const by = seatOf(source);
+      // In a shared zone what this tamer carried lies on the ground for whoever takes it.
+      if (!solo) {
+        const coins = seat.systems.extraction.carried.coins, found = seat.systems.items.pile('found');
+        for (let i = 0; i < 3 && coins > 0; i++) systems.items.drop(tamer.x + Math.cos(i * 2.1) * 16, tamer.y + Math.sin(i * 2.1) * 12, 'COINS', Math.round(coins / 3));
+        let index = 0;
+        for (const [itemId, count] of Object.entries(found)) for (let n = 0; n < count; n++, index++) systems.items.drop(tamer.x + Math.cos(index * 1.3) * 22, tamer.y + Math.sin(index * 1.3) * 18, 'ITEM', itemId);
+      }
+      seat.systems.extraction.lose();
+      st.status = 'DEFEATED';
+      seatEmit({ type: 'RUN_END', result: 'DEFEATED', summary: seat.systems.extraction.summary() });
+      if (solo) return;
+      if (by && by !== seat) { by.state.kills++; by.grantXp(rules.xp.RIVAL_PARTNER ?? 0); }
+      // The others hear of it as they hear of any entrant's fall.
+      emit({ type: 'RIVAL_DEFEATED', teamId: id, name, mapId: zone.mapId, at: state.time, x: tamer.x, y: tamer.y, by: source?.team ?? null, ...(by ? { byName: by.name } : {}) });
+      retire();
+    }
+    /** The seat's bodies leave the zone: nothing hits them, nothing chases them. */
+    function retire() {
+      for (const list of [outsiders, tamers]) for (const body of [tamer, mate]) { const at = list.indexOf(body); if (at >= 0) list.splice(at, 1); }
+      const at = seatList.indexOf(seat); if (at >= 0) seatList.splice(at, 1);
+      seatsByTeam.delete(id); teams.delete(id);
+      forgetBody(tamer.id, mate.id);
+      for (const key of [...pairs.keys()]) if (key.split('|').includes(id)) pairs.delete(key);
+      systems.teams?.forgetSeat?.(id);
+      for (const mark of state.telegraphs) if (mark.team === id && !mark.resolved) { mark.resolved = true; mark.cancelled = true; }
+    }
+
+    function refreshMoves() {
+      const kit = kitOf(mate), list = [...kit.moves, ...(kit.ultimate ? [kit.ultimate] : [])];
+      st.moves.length = list.length;
+      list.forEach((move, slot) => {
+        const row = st.moves[slot] ?? (st.moves[slot] = {});
+        row.slot = slot; row.id = move.id; row.cooldown = move.cooldown; row.energy = move.energy; row.ultimate = move.slot === 'ULTIMATE';
+        row.readyAt = mate.readyAt[move.id] ?? 0; row.ready = alive(mate) && state.time >= row.readyAt && mate.energy >= move.energy;
+      });
+      st.skillReadyAt = st.moves[0]?.readyAt ?? 0;
+      st.coins = seat.systems.extraction.carried.coins;
+    }
+    function stepBodies(dt, input) {
+      // The tamer: the person's stick or keys, or the dash of a dodge.
+      const push = Math.hypot(input.x, input.y);
+      if (push > 0.08) { tamer.aimX = input.x / push; tamer.aimY = input.y / push; }
+      if (tamer.dodge) {
+        const roll = tamer.dodge, left = Math.min(dt, Math.max(0, roll.until - (state.time - dt)));
+        stepTo(tamer, roll.vx * left, roll.vy * left, dt);
+        if (state.time >= roll.until) tamer.dodge = null;
+      } else if (push > 0.08 && !held(tamer)) {
+        const scale = Math.min(1, push) / push, speed = pace(tamer) * (1 + mods.tamerSpeed);
+        stepTo(tamer, input.x * scale * speed * dt, input.y * scale * speed * dt, dt);
+      } else { tamer.vx = 0; tamer.vy = 0; }
+      stepStatuses(tamer, dt);
+
+      // The partner.
+      if (alive(mate)) {
+        if (state.time >= mate.energyAt) mate.energy = Math.min(kitBase.stats.energyMax, mate.energy + kitBase.stats.energyRegen * (1 + mods.energyRegen) * dt);
+        if (st.burst.phase === 'ACTIVE' && state.time >= st.burst.until) endBurst();
+        stepCaster(mate, dt);
+        if (state.time >= mate.thinkAt) { mate.thinkAt = state.time + rules.partner.think; team.strategy = st.strategy; team.focusId = st.focusId;
+          if (team.recallUntil && state.time >= team.recallUntil) { team.recallUntil = 0; st.recallUntil = 0; seatEmit({ type: 'RECALL_END', reason: 'TIME' }); }
+          brains.partner(mate, team); }
+        if (!mate.cast && !mate.dash) runIntent(mate, dt);
+        else if (!mate.dash) { mate.vx = 0; mate.vy = 0; }
+        stepStatuses(mate, dt);
+      } else { mate.vx = 0; mate.vy = 0; }
+    }
+    // A body this seat's partner may be pointed at: the zone's own, an entrant's, or another person's.
+    function focusable(bodyId) {
+      const body = state.enemies.find(entry => entry.id === bodyId && alive(entry));
+      if (body) return body;
+      for (const other of seatList) if (other !== seat && active(other)) for (const entry of [other.tamer, other.mate]) if (entry.id === bodyId && alive(entry)) return entry;
+      return null;
+    }
+
+    Object.assign(seat, {
+      chargeBurst, grantXp, refreshStats, refreshMoves, partnerDown, defeated, retire, stepBodies,
+      waiting: () => seat.systems.boons.waiting(),
+      /** The seat's systems, once the zone's exist. */
+      attach() {
+        const sctx = Object.create(ctx);
+        Object.assign(sctx, { state: st, emit: seatEmit, carry: seatCarry, mods, kitBase, player: team, seat, grantXp, chargeBurst, refreshStats,
+          boonStream: id === 'P' ? 'boons' : `boons:${id}` });
+        seat.systems = sctx.systems = { teams: systems.teams };
+        seat.systems.boons = createWorldBoons(sctx, mods, { choice: solo ? boonChoice : 'TIMED', extra: talent });
+        seat.systems.extraction = createWorldExtraction(sctx);
+        seat.systems.items = systems.items.forSeat(sctx, { bring, hand, carry: seatCarry });
+        seat.systems.events = systems.events.forSeat(sctx);
+      },
+      /** Boons carried into this zone count from the first frame. */
+      settle() { refreshStats(); seat.systems.boons.resume(); }
+    });
+    seatList.push(seat); seatsByTeam.set(id, seat); teams.set(id, team);
+    outsiders.push(tamer, mate); tamers.push(tamer);
+    if (populated) { seat.attach(); seat.settle(); refreshMoves(); }
+
+    // ---- what a person does ----------------------------------------------------------------
+    const running = () => st.status === 'RUNNING' && state.status === 'RUNNING';
+    return Object.freeze({
+      id, state: st, kit: kitBase,
+      setStrategy(strategy) { if (WORLD_STRATEGIES.includes(strategy)) { st.strategy = strategy; seatEmit({ type: 'STRATEGY', strategy }); } },
+      focus(enemyId) {
+        const target = enemyId ? focusable(enemyId) : null;
+        st.focusId = target ? target.id : null;
+        // Pointing at an enemy is a new order: a recall still running is over.
+        if (target && st.recallUntil > state.time) { st.recallUntil = 0; team.recallUntil = 0; seatEmit({ type: 'RECALL_END', reason: 'FOCUS' }); }
+        if (target && target.team !== 'W') startFeudWith(seat, target.team, 'CHALLENGED');
+        return st.focusId;
+      },
+      recall() {
+        if (!running() || !alive(mate)) return false;
+        st.focusId = null; team.focusId = null; mate.order = null;
+        st.recallUntil = team.recallUntil = state.time + rules.recall.seconds; team.recallArrived = false;
+        mate.thinkAt = 0;
+        seatEmit({ type: 'RECALL', until: st.recallUntil, x: tamer.x, y: tamer.y });
+        return true;
+      },
+      dodge(x = 0, y = 0) {
+        const rule = rules.tamer.dodge;
+        if (!running() || !alive(tamer) || state.time < st.dodgeReadyAt || held(tamer) || tamer.dodge) return false;
+        let dx = x, dy = y, far = Math.hypot(dx, dy);
+        if (far < 0.08) { dx = tamer.aimX ?? tamer.facing; dy = tamer.aimY ?? 0; far = Math.hypot(dx, dy) || 1; }
+        // A dash that a wall would stop at once does not start, and costs nothing.
+        const reach = terrain.slide(tamer.x, tamer.y, dx / far * rule.distance, dy / far * rule.distance, tamer.radius);
+        if (Math.hypot(reach.x - tamer.x, reach.y - tamer.y) < rule.distance * 0.3) { seatEmit({ type: 'DODGE_BLOCKED', x: tamer.x, y: tamer.y }); return false; }
+        const speed = rule.distance / rule.seconds;
+        tamer.dodge = { vx: dx / far * speed, vy: dy / far * speed, until: state.time + rule.seconds };
+        st.dodgeReadyAt = state.time + rule.cooldown * (1 - mods.dodgeCooldown);
+        seat.systems.extraction.interrupt();
+        seatEmit({ type: 'DODGE', x: tamer.x, y: tamer.y, dx: dx / far, dy: dy / far, seconds: rule.seconds, readyAt: st.dodgeReadyAt });
+        return true;
+      },
+      castSkill(slot = 0) {
+        const row = st.moves[slot];
+        if (!running() || !row || !alive(mate)) return false;
+        const kit = kitOf(mate), move = [...kit.moves, ...(kit.ultimate ? [kit.ultimate] : [])][slot];
+        if (state.time < (mate.readyAt[move.id] ?? 0) || mate.energy < move.energy) return false;
+        mate.order = { move, at: state.time }; mate.thinkAt = 0;
+        return true;
+      },
+      burst: () => (state.status === 'RUNNING' ? startBurst() : false),
+      place(x, y) {
+        const spot = terrain.nearestOpen(x, y, tamer.radius, 6) ?? { x, y };
+        tamer.x = spot.x; tamer.y = spot.y; tamer.vx = tamer.vy = 0;
+        const side = terrain.nearestOpen(spot.x + 16, spot.y + 10, mate.radius, 6) ?? spot;
+        mate.x = side.x; mate.y = side.y; mate.vx = mate.vy = 0; mate.cast = null; mate.dash = null; mate.order = null;
+        // Alone in the zone, a warp leaves the shots in the air behind; others are still in them.
+        if (seatList.length === 1) while (state.bullets.length) bulletPool.push(state.bullets.pop());
+        seatEmit({ type: 'WARPED', x: spot.x, y: spot.y });
+      },
+      useItem: itemId => seat.systems.items.use(itemId),
+      activateEvent: eventId => seat.systems.events.activate(eventId),
+      buy: index => seat.systems.events.buy(index),
+      chooseBoon: index => seat.systems.boons.choose(index),
+      throwCard: (index, x, y) => seat.systems.items.throwCard(index, x, y),
+      bank: () => seat.systems.extraction.bank(),
+      leave() {
+        if (!seat.systems.extraction.leave()) return false;
+        // Out of a shared zone: the others hear of it as of any entrant who gets out.
+        if (!solo) { emit({ type: 'RIVAL_EXTRACTED', teamId: id, name, mapId: zone.mapId, at: state.time, x: tamer.x, y: tamer.y }); retire(); }
+        return true;
+      },
+      /** The seat's own part of what the next zone needs (a solo trip adds the zone's: createZoneBattle). */
+      carryOut() {
+        if (st.burst.phase === 'ACTIVE') endBurst();
+        return {
+          level: st.level, xp: st.xp, kills: st.kills, bossKills: st.bossKills, strategy: st.strategy,
+          tamer: { share: tamer.hp / tamer.maxHp, hp: tamer.hp, maxHp: tamer.maxHp, guts: tamer.guts },
+          partner: { share: mate.hp / mate.maxHp, hp: mate.hp, maxHp: mate.maxHp, energy: mate.energy, downs: mate.downs },
+          burst: { gauge: st.burst.gauge },
+          secondWindUsed: Boolean(st.secondWindUsed),
+          ...seat.systems.items.carryOut(), ...seat.systems.extraction.carryOut(), ...seat.systems.boons.carryOut()
+        };
+      },
+      rivals: () => systems.teams.list(id),
+      summary: () => seat.systems.extraction.summary(),
+      /** A shared zone: is this seat still in it (not fallen, not out, not gone to another zone)? */
+      get here() { return seatsByTeam.get(id) === seat; }
+    });
+  }
 
   function stepStatuses(body, dt) {
     if (!alive(body)) return;
@@ -822,39 +1182,16 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     }
   }
 
-  function step(dt, input = { x: 0, y: 0 }) {
-    if (state.status !== 'RUNNING' || !(dt > 0)) return state;
-    // A choice of boons the fight waits for (boonChoice 'PAUSE').
-    if (systems.boons.waiting()) return state;
+  const still = { x: 0, y: 0 };
+  /** One frame. inputOf(seatId) -> { x, y }, each seat's stick. */
+  function step(dt, inputOf = () => still) {
+    if (state.status !== 'RUNNING' || !(dt > 0) || !populated) return state;
+    // A choice of boons the fight waits for (boonChoice 'PAUSE', a solo trip only).
+    if (solo && seatList[0]?.waiting()) return state;
     dt = Math.min(dt, 0.1);
     state.time += dt; state.zoneTime += dt;
     stepDanger();
-
-    // The tamer: the player's stick or keys, or the dash of a dodge.
-    const push = Math.hypot(input.x, input.y);
-    if (push > 0.08) { tamer.aimX = input.x / push; tamer.aimY = input.y / push; }
-    if (tamer.dodge) {
-      const roll = tamer.dodge, left = Math.min(dt, Math.max(0, roll.until - (state.time - dt)));
-      stepTo(tamer, roll.vx * left, roll.vy * left, dt);
-      if (state.time >= roll.until) tamer.dodge = null;
-    } else if (push > 0.08 && !held(tamer)) {
-      const scale = Math.min(1, push) / push, speed = pace(tamer) * (1 + mods.tamerSpeed);
-      stepTo(tamer, input.x * scale * speed * dt, input.y * scale * speed * dt, dt);
-    } else { tamer.vx = 0; tamer.vy = 0; }
-    stepStatuses(tamer, dt);
-
-    // The partner.
-    if (alive(mate)) {
-      if (state.time >= mate.energyAt) mate.energy = Math.min(kitBase.stats.energyMax, mate.energy + kitBase.stats.energyRegen * (1 + mods.energyRegen) * dt);
-      if (state.burst.phase === 'ACTIVE' && state.time >= state.burst.until) endBurst();
-      stepCaster(mate, dt);
-      if (state.time >= mate.thinkAt) { mate.thinkAt = state.time + rules.partner.think; playerTeam.strategy = state.strategy; playerTeam.focusId = state.focusId;
-        if (playerTeam.recallUntil && state.time >= playerTeam.recallUntil) { playerTeam.recallUntil = 0; state.recallUntil = 0; emit({ type: 'RECALL_END', reason: 'TIME' }); }
-        brains.partner(mate, playerTeam); }
-      if (!mate.cast && !mate.dash) runIntent(mate, dt);
-      else if (!mate.dash) { mate.vx = 0; mate.vy = 0; }
-      stepStatuses(mate, dt);
-    } else { mate.vx = 0; mate.vy = 0; }
+    for (const seat of seatList.slice()) if (active(seat)) seat.stepBodies(dt, inputOf(seat.id) ?? still);
 
     // The zone's own bodies. Those far from every tamer sleep.
     const reach = rules.activeRadius;
@@ -881,107 +1218,34 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     stepMarks();
     stepBullets(dt);
     systems.items.step(dt);
+    for (const seat of seatList) if (active(seat)) seat.systems.items.step(dt);
     systems.events.step();
-    systems.extraction.step(dt);
-    systems.boons.step();
+    for (const seat of seatList.slice()) {
+      if (!active(seat)) continue;
+      seat.systems.events.step(); seat.systems.extraction.step(dt); seat.systems.boons.step();
+    }
+    stepPairs();
     stepRespawn();
-    refreshMoves();
+    for (const seat of seatList) seat.refreshMoves();
     return state;
   }
 
   return Object.freeze({
-    state, rules, kit: kitBase,
-    step,
-    /** Drain the events raised since the last call. */
+    state, rules, zone,
+    join, populate, step,
+    /** Drain the events raised since the last call. A seat's own events carry `seat`. */
     takeEvents() { return events.splice(0, events.length); },
-    setStrategy(strategy) { if (WORLD_STRATEGIES.includes(strategy)) { state.strategy = strategy; emit({ type: 'STRATEGY', strategy }); } },
-    /** Order the partner onto one enemy; null clears the order. Pointing at an AI team's body starts a fight with it. */
-    focus(enemyId) {
-      const target = enemyId ? state.enemies.find(body => body.id === enemyId && alive(body)) : null;
-      state.focusId = target ? target.id : null;
-      // Pointing at an enemy is a new order: a recall still running is over.
-      if (target && state.recallUntil > state.time) { state.recallUntil = 0; playerTeam.recallUntil = 0; emit({ type: 'RECALL_END', reason: 'FOCUS' }); }
-      if (target && target.team !== 'W' && !feuds.has(target.team)) systems.teams.startFeud(target.team, 'CHALLENGED');
-      return state.focusId;
-    },
-    /**
-     * Recall: the partner gives up what it chases, runs back to the tamer and deals with whoever is near them.
-     * It does not teleport and nothing is shielded. Lasts rules.recall.seconds; pressing again starts it anew.
-     */
-    recall() {
-      if (state.status !== 'RUNNING' || !alive(mate)) return false;
-      state.focusId = null; playerTeam.focusId = null; mate.order = null;
-      state.recallUntil = playerTeam.recallUntil = state.time + rules.recall.seconds; playerTeam.recallArrived = false;
-      mate.thinkAt = 0;
-      emit({ type: 'RECALL', until: state.recallUntil, x: tamer.x, y: tamer.y });
-      return true;
-    },
-    /**
-     * Dodge: the tamer dashes a short way along (x, y), or the way it last walked. On a cooldown
-     * (state.dodgeReadyAt). Returns false while it cools down or the tamer is held.
-     */
-    dodge(x = 0, y = 0) {
-      const rule = rules.tamer.dodge;
-      if (state.status !== 'RUNNING' || !alive(tamer) || state.time < state.dodgeReadyAt || held(tamer) || tamer.dodge) return false;
-      let dx = x, dy = y, far = Math.hypot(dx, dy);
-      if (far < 0.08) { dx = tamer.aimX ?? tamer.facing; dy = tamer.aimY ?? 0; far = Math.hypot(dx, dy) || 1; }
-      // A dash that a wall would stop at once does not start, and costs nothing.
-      const reach = terrain.slide(tamer.x, tamer.y, dx / far * rule.distance, dy / far * rule.distance, tamer.radius);
-      if (Math.hypot(reach.x - tamer.x, reach.y - tamer.y) < rule.distance * 0.3) { emit({ type: 'DODGE_BLOCKED', x: tamer.x, y: tamer.y }); return false; }
-      const speed = rule.distance / rule.seconds;
-      tamer.dodge = { vx: dx / far * speed, vy: dy / far * speed, until: state.time + rule.seconds };
-      state.dodgeReadyAt = state.time + rule.cooldown * (1 - mods.dodgeCooldown);
-      systems.extraction.interrupt();
-      emit({ type: 'DODGE', x: tamer.x, y: tamer.y, dx: dx / far, dy: dy / far, seconds: rule.seconds, readyAt: state.dodgeReadyAt });
-      return true;
-    },
-    /** A move button: slot 0..2 are the kit's moves, the last slot the ultimate. The partner uses it at once if it can. */
-    castSkill(slot = 0) {
-      const row = state.moves[slot];
-      if (state.status !== 'RUNNING' || !row || !alive(mate)) return false;
-      const kit = kitOf(mate), move = [...kit.moves, ...(kit.ultimate ? [kit.ultimate] : [])][slot];
-      if (state.time < (mate.readyAt[move.id] ?? 0) || mate.energy < move.energy) return false;
-      mate.order = { move, at: state.time }; mate.thinkAt = 0;
-      return true;
-    },
-    burst: startBurst,
-    /** A warp: the tamer and the partner arrive together at (x, y); shots in the air are gone. */
-    place(x, y) {
-      const spot = terrain.nearestOpen(x, y, tamer.radius, 6) ?? { x, y };
-      tamer.x = spot.x; tamer.y = spot.y; tamer.vx = tamer.vy = 0;
-      const side = terrain.nearestOpen(spot.x + 16, spot.y + 10, mate.radius, 6) ?? spot;
-      mate.x = side.x; mate.y = side.y; mate.vx = mate.vy = 0; mate.cast = null; mate.dash = null; mate.order = null;
-      while (state.bullets.length) bulletPool.push(state.bullets.pop());
-      emit({ type: 'WARPED', x: spot.x, y: spot.y });
-    },
-    useItem: id => systems.items.use(id),
-    /** Start the event the tamer stands at: state.nearEvent (spring, shrine, cursed chest, trial). */
-    activateEvent: id => systems.events.activate(id),
-    /** Buy ware `index` of the merchant's stall the tamer stands at (state.shop), with carried coins. */
-    buy: index => systems.events.buy(index),
-    /** Take one of the boons on offer (state.offer.options), by its index. */
-    chooseBoon: index => systems.boons.choose(index),
-    throwCard: (index, x, y) => systems.items.throwCard(index, x, y),
-    bank: () => systems.extraction.bank(),
-    leave: () => systems.extraction.leave(),
-    /** What the next zone's battle needs: pass it as `carry`. */
-    carryOut() {
-      if (state.burst.phase === 'ACTIVE') endBurst();
+    /** A seat walks on to another zone: its bodies leave this one. Returns nothing; read its carryOut() first. */
+    part(id) { const seat = seatsByTeam.get(id); if (seat) seat.retire(); },
+    /** The seats still here, in the order they came. */
+    seats: () => seatList.filter(active).map(seat => seat.id),
+    /** What the zone leaves behind: its memory, the entrants' records and the trip's curses (a solo carryOut's zone part). */
+    carryZone() {
       memory.chests = state.chests.filter(chest => chest.opened).map(chest => chest.index);
-      return {
-        time: state.time, level: state.level, xp: state.xp, kills: state.kills, bossKills: state.bossKills, strategy: state.strategy,
-        tamer: { share: tamer.hp / tamer.maxHp, hp: tamer.hp, maxHp: tamer.maxHp, guts: tamer.guts },
-        partner: { share: mate.hp / mate.maxHp, hp: mate.hp, maxHp: mate.maxHp, energy: mate.energy, downs: mate.downs },
-        burst: { gauge: state.burst.gauge },
-        zones: { ...(carry?.zones ?? {}), [zone.mapId]: memory },
-        secondWindUsed: Boolean(state.secondWindUsed),
-        ...systems.items.carryOut(), ...systems.extraction.carryOut(), ...systems.teams.carryOut(), ...systems.boons.carryOut(), ...systems.events.carryOut()
-      };
+      return { time: state.time, memory, ...systems.teams.carryOut(), ...systems.events.carryOut() };
     },
-    /** The other entrants with a body in this zone: [{ id, name, look, plan, hostile, tamerId, partnerId, level }]. */
-    rivals: () => systems.teams.list(),
-    /** The trip's result so far (banked and carried loot, level, kills, time). */
-    summary: () => systems.extraction.summary(),
-    diagnostics: () => ({ bodies: state.enemies.length + 2, wildAlive: wildAlive(), bullets: state.bullets.length, bulletsSkipped, marks: state.telegraphs.length, floods: nav.floods, packs: packs.length })
+    /** The zone is over (its last person left): nothing more happens in it. */
+    close() { state.status = 'CLOSED'; },
+    diagnostics: () => ({ bodies: state.enemies.length + seatList.length * 2, wildAlive: wildAlive(), bullets: state.bullets.length, bulletsSkipped, marks: state.telegraphs.length, floods: nav.floods, packs: packs.length })
   });
 }

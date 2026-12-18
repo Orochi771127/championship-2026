@@ -87,10 +87,12 @@ export function fillWorldMods(mods, taken, rules = WORLD_BOON_RULES) {
 /**
  * ctx: the fight's context. mods: the table the fight reads (filled in place).
  * choice: 'TIMED' (default), 'PAUSE', or 'OFF' (no offers at all).
+ * extra: mods that come from outside the boons (a talent), added on top of them and past their caps.
  */
-export function createWorldBoons(ctx, mods, { choice = 'TIMED', rules = WORLD_BOON_RULES } = {}) {
+export function createWorldBoons(ctx, mods, { choice = 'TIMED', rules = WORLD_BOON_RULES, extra = null } = {}) {
   const { state, carry, random, emit } = ctx;
-  const stream = random.fork('boons');
+  // Each seat of a shared zone rolls its own offers (WORLD_ONLINE_20261218); one person's stream keeps its old name.
+  const stream = random.fork(ctx.boonStream ?? 'boons');
   const taken = new Map(Object.entries(carry?.boons ?? {}).filter(([id, stacks]) => byId.has(id) && stacks > 0).map(([id, stacks]) => [id, Math.min(byId.get(id).max, stacks)]));
   const queue = [...(carry?.boonQueue ?? [])];
   let pity = carry?.boonPity ?? 0, offerSerial = carry?.boonSerial ?? 0;
@@ -98,6 +100,8 @@ export function createWorldBoons(ctx, mods, { choice = 'TIMED', rules = WORLD_BO
 
   function recompute() {
     fillWorldMods(mods, taken, rules);
+    // WORLD_ONLINE_20261218: a talent used to be wiped here, so 疾步 never made the tamer faster on the world map.
+    for (const [key, value] of Object.entries(extra ?? {})) mods[key] += value;
     state.boons.length = 0;
     for (const [id, stacks] of taken) { const boon = byId.get(id); state.boons.push({ id, stacks, max: boon.max, family: boon.family, rarity: boon.rarity }); }
   }
