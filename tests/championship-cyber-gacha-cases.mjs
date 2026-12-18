@@ -318,7 +318,7 @@ test('every chip spells out its effect from its own numbers, in every locale', a
   assert.deepEqual(lines('chip:bounty-omega').map(line => [line.text, line.params.n]),
     [['位元幣獎金 ×{n}', 5], ['轉蛋券 +{n}', 5], ['參戰拍檔的戰鬥與勝場各 +{n} 場', 5], ['隨機金屬碎片 ×{n}', 1]]);
   const keys = new Set([...GACHA_CHIPS.flatMap(chip => [...gachaChipEffectLines(chip).map(line => line.text), gachaChipTiming(chip)]),
-    ...GACHA_BITS_BAGS.map(bag => bag.name), '附贈 {item} ×{n}', '補給已滿的部分換成 {bits} 位元幣', '已取回',
+    ...GACHA_BITS_BAGS.map(bag => bag.name), '補給已滿的部分換成 {bits} 位元幣', '已取回',
     '性格：{name}', '選擇新的性格', '請先選擇新的性格。', '拍檔已經是這個性格了。', '這個晶片沒有裝填。', '最大 HP', '最大 TP',
     '轉蛋卡匣', '誘餌引來：{name}', '賞金信標', '下一場勝利生效', '賞金信標掉落：{item}',
     ...GACHA_SUPPLY_PACKS.map(pack => pack.name), GACHA_TICKET_PACK.name,
@@ -369,13 +369,12 @@ test('the Bits machine follows the Owner sheet: supplies 45%, coins/basic chips 
   assert.deepEqual(pull(0.995).prizes[0], {kind: 'SCROLL', id: 'scroll:blank:SR', rarity: 'SR', quantity: 1});
 });
 
-test('the premium jackpot: coin chest at SR, vault (with protein x5) or a ticket pack at SSR, a ticket pack at UR', () => {
+test('the premium jackpot: coin chest at SR, vault or a ticket pack at SSR, a ticket pack at UR', () => {
   const state = normalizeCyberGacha({version: 1, tickets: 10});
   const pull = (...rolls) => pullCyberGacha(state, {machine: 'PREMIUM', count: 1, random: seq(rolls)});
   // rarity roll, then the category roll: 0.8 sits above the chip/metal share and below automation.
   assert.deepEqual(pull(0.7, 0.8).prizes[0], {kind: 'BITS', id: 'bits:chest', rarity: 'SR', quantity: 1, bits: 150_000});
-  const vault = pull(0.9, 0.8, 0.1).prizes[0];
-  assert.deepEqual([vault.id, vault.bits, vault.bonus.id, vault.bonus.quantity], ['bits:vault', 500_000, 'goods:protein', 5]);
+  assert.deepEqual(pull(0.9, 0.8, 0.1).prizes[0], {kind: 'BITS', id: 'bits:vault', rarity: 'SSR', quantity: 1, bits: 500_000});
   const pack = pull(0.9, 0.8, 0.9, 0);
   assert.deepEqual([pack.prizes[0].id, pack.prizes[0].quantity, pack.state.tickets], ['ticket:pack', 2, 9 + 2]);
   assert.deepEqual([pull(0.99, 0.8, 0.99).prizes[0].id, pull(0.99, 0.8, 0.99).prizes[0].quantity], ['ticket:pack', 5]);
@@ -383,14 +382,13 @@ test('the premium jackpot: coin chest at SR, vault (with protein x5) or a ticket
   assert.equal(GACHA_PREMIUM_JACKPOT_SHARE, 0.1);
 });
 
-test('an R chip from the premium machine brings feed x5 or protein x1, alternating by pull position', () => {
+test('an R chip from the premium machine comes alone: no prize brings a bonus supply (Owner 2026-12-19)', () => {
   const ten = pullCyberGacha(normalizeCyberGacha({version: 1, tickets: 10}), {machine: 'PREMIUM', count: 10, random: seq([0.55])});
   const chips = ten.prizes.slice(0, 9);
   assert.ok(chips.every(prize => prize.kind === 'CHIP' && prize.rarity === 'R'));
-  assert.deepEqual(chips.map(prize => [prize.bonus.id, prize.bonus.quantity, prize.bonus.shopRecordIndex]),
-    Array.from({length: 9}, (_, i) => (i % 2 ? ['goods:protein', 1, 1] : ['goods:feed', 5, 0])));
   assert.equal(ten.prizes[9].guaranteed, true);
-  assert.equal(ten.prizes[9].bonus, undefined);
+  assert.ok(ten.prizes.every(prize => !('bonus' in prize)));
+  assert.ok(GACHA_BITS_BAGS.every(bag => !('bonus' in bag)));
 });
 
 test('the reshape chip writes the picked personality; loaded cartridges and beacons come back out', () => {

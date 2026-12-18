@@ -1923,8 +1923,7 @@ export function createChampionshipStandaloneApp({
       :getGachaSupplyPack(prize.id)??getGachaGoods(prize.id);
     return Object.freeze({...prize,name:entry?.name??prize.id,art:entry?.art??null,
       shopRecordIndex:prize.shopRecordIndex??entry?.shopRecordIndex??null,family:entry?.family??null,
-      ...(prize.kind==='GOODS'&&getGachaSupplyPack(prize.id)?{itemName:getShopRecord(prize.shopRecordIndex)?.name??null}:{}),
-      ...(prize.bonus?{bonus:gachaPrizeView(prize.bonus)}:{})});
+      ...(prize.kind==='GOODS'&&getGachaSupplyPack(prize.id)?{itemName:getShopRecord(prize.shopRecordIndex)?.name??null}:{})});
   }
   function gachaReceipt(result){
     lastGachaResult=Object.freeze({...result,serial:++gachaSerial});publishScreens();return lastGachaResult;
@@ -6272,10 +6271,10 @@ export function createChampionshipStandaloneApp({
       if(!result.ok)return gachaRefusal(result.reason);
       const friends=result.charge.diamonds?normalizeFriendsPlaytestState({...friendsPlaytest,
         diamonds:friendsPlaytest.diamonds-result.charge.diamonds}):friendsPlaytest;
-      // Goods, and the supply riding with a premium R chip, land in the shop's own
-      // stacks; what a full stack cannot hold comes back at its shop price.
+      // Goods land in the shop's own stacks; what a full stack cannot hold
+      // comes back at its shop price.
       // Coin bags pay the wallet in the same transaction as the Bits charge.
-      const goods=result.prizes.flatMap(prize=>prize.kind==='GOODS'?[prize]:prize.bonus?[prize.bonus]:[]);
+      const goods=result.prizes.filter(prize=>prize.kind==='GOODS');
       const coins=result.prizes.reduce((sum,prize)=>sum+(prize.kind==='BITS'?prize.bits:0),0);
       let candidate=null,refundBits=0;
       if(result.charge.bits||goods.length||coins){

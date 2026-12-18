@@ -573,16 +573,6 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
         : prize.kind === "METAL" ? uiText("進化金屬") : prize.kind === "CHIP" ? uiText("晶片") : ""));
     card.append(art, element("span", "cm-gacha__card-rarity", prize.rarity), info);
     if (prize.guaranteed) card.append(element("span", "cm-gacha__card-guarantee", uiText("保底")));
-    // The supply riding with a premium R chip: its own picture and count in the art's corner.
-    if (prize.bonus) {
-      const bonus = element("span", "cm-gacha__card-bonus");
-      const label = uiText("附贈 {item} ×{n}", { item: uiText(prize.bonus.name), n: prize.bonus.quantity });
-      bonus.setAttribute("title", label);
-      bonus.setAttribute("aria-label", label);
-      if (prize.bonus.art) bonus.append(image(prize.bonus.art, "cm-gacha__card-bonus-icon"));
-      bonus.append(element("span", "", `+${prize.bonus.quantity}`));
-      art.append(bonus);
-    }
     return card;
   }
 
