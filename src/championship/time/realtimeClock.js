@@ -3,8 +3,9 @@
 // NOT original behaviour. Under REALTIME_V1 the ranch clock is the device's local time: no fast-forward and no
 // 22:00 day end. 22:00-07:00 is the night nap: partners sleep, and a touch, feeding or treatment wakes one for
 // ten minutes. Growth keeps the native age units and lifespans but runs at a product pace per stage (units per
-// real second), so a new egg reaches 成熟期 in about a day and a half. While the game is closed up to twelve
-// hours count, as growth only: no hunger, sickness or death, and an evolution waits until the player is back.
+// real second), so a new egg reaches 成熟期 in about a day and a half. Time away from the ranch counts too
+// (RANCH_AWAY_TIME_20261218, raising/realtimeAwayTime.js): growth, sleep, recovery and gentle hunger, never sickness
+// or death, and an evolution waits until the player is back.
 // The calendar keeps the native eight days a season, so a season is about eight real days.
 // The app's default stays NATIVE (parity fixtures and replays); the product entry passes REALTIME_V1.
 
@@ -20,6 +21,7 @@ export const REALTIME_WAKE_SECONDS = 600;
 // evolution routes read it) and affection -5. It stays awake for REALTIME_WAKE_SECONDS, so it is counted again
 // only after it falls asleep again.
 export const REALTIME_DISTURBANCE = Object.freeze({careMistakes: 1, careMistakeMaximum: 7, affectionLoss: 5});
+// The most real time food left out spoils at once. Partners have no such cap since RANCH_AWAY_TIME_20261218.
 export const REALTIME_OFFLINE_CAP_SECONDS = 12 * 3600;
 // Native age units per real second by generation (egg, 幼年期 I, 幼年期 II, 成長期, 成熟期, 覺醒體, 究極體).
 // With the native lifespans 60 / 1440 / 5760 / 11520 that is about 3 min / 30 min / 3 h / 32 h per stage.
@@ -44,7 +46,7 @@ export const REALTIME_FOOD_UNITS_PER_SECOND = 0.1;
 // same pace, at most REALTIME_OFFLINE_CAP_SECONDS at a time.
 export const REALTIME_FOOD_CATCHUP_GAP_MS = 2000;
 
-/** Freshness units food loses over `ms` of real time the ranch did not run (capped like offline growth). */
+/** Freshness units food loses over `ms` of real time the ranch did not run (at most twelve hours of them). */
 export function realtimeFoodAwayAmount(ms) {
   if (!Number.isFinite(ms) || ms <= REALTIME_FOOD_CATCHUP_GAP_MS) return 0;
   return Math.min(REALTIME_OFFLINE_CAP_SECONDS, ms / 1000) * REALTIME_FOOD_UNITS_PER_SECOND;
@@ -78,10 +80,10 @@ export function realtimeClockAdvance({clockMinutes, lastMs, nowMs, rollForward =
   return minutes;
 }
 
-/** Real seconds that count as offline growth (capped at twelve hours). */
-export function offlineGrowthSeconds(lastMs, nowMs) {
-  if (!Number.isFinite(lastMs) || !Number.isFinite(nowMs)) return 0;
-  return Math.max(0, Math.min(REALTIME_OFFLINE_CAP_SECONDS, (nowMs - lastMs) / 1000));
+/** Real seconds the ranch did not run between two of its frames (or since the save): 0 for an ordinary frame gap. */
+export function realtimeAwaySeconds(lastMs, nowMs) {
+  if (!Number.isFinite(lastMs) || !Number.isFinite(nowMs) || nowMs - lastMs <= REALTIME_FOOD_CATCHUP_GAP_MS) return 0;
+  return (nowMs - lastMs) / 1000;
 }
 
 // Recovery cages -- OWNER_APPROVED_ADAPTATION 2026-11-03 (infirmary heal on real time). Natively the mini infirmary,

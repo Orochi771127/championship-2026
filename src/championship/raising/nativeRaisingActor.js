@@ -432,6 +432,19 @@ export function wakeNativeRaisingActor(actor,profile,foods,rng) {
   if(actor.state!==4)return null;
   const next=exitNativeRaisingSleep(profile,actor.poolSlot,rng);detachFood(actor,foods);enterIdle(actor,rng);return next;
 }
+// RANCH_AWAY_TIME_20261218 (realtimeAwayTime.js; not original behaviour): the states time away may lay down or get up
+// -- idle, walking, running, asleep. Anything else (carried, eating, training, treated, collapsed, evolving) goes on.
+export function nativeRaisingActorCanRest(actor) {
+  return Boolean(actor)&&actor.speciesIndex>=8&&!actor.detached&&!actor.evolution&&[1,2,3,4].includes(actor.state);
+}
+/** Put a free partner where the time away left it: asleep in the sleep its profile holds, or up. */
+export function settleNativeRaisingActorRest(actor,asleep,foods,rng) {
+  if(!nativeRaisingActorCanRest(actor)||asleep===(actor.state===4))return false;
+  delete actor.explorationRoute;delete actor.explorationGround;delete actor.explorationVisit;
+  detachFood(actor,foods);enterIdle(actor,rng);
+  if(asleep){actor.state=4;request(actor,13);}
+  return true;
+}
 export function startNativeRaisingMorning(actor,profile,rng) {
   if(actor.speciesIndex<8)return profile;
   actor.state=25;request(actor,13); // 0211C9AC preserves an already playing sleep sequence.

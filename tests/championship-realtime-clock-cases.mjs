@@ -4,9 +4,11 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import species from '../src/data/championship/catalogs/creature-species.r1.json' with {type: 'json'};
 import lifecycle from '../src/data/championship/catalogs/raising-lifecycle.r1.json' with {type: 'json'};
-import {REALTIME_AGE_UNITS_PER_SECOND,REALTIME_OFFLINE_CAP_SECONDS,realtimeAgeRate,isNightNap,localMinuteOfDay,offlineGrowthSeconds,
+import {REALTIME_AGE_UNITS_PER_SECOND,REALTIME_OFFLINE_CAP_SECONDS,realtimeAgeRate,isNightNap,localMinuteOfDay,realtimeAwaySeconds,
   realtimeClockAdvance,realtimeDayPeriod,realtimeRecoveryEffect,realtimeRecoveryTp,takeAgeUnits} from '../src/championship/time/realtimeClock.js';
 import {nativeCageConditionEffects} from '../src/championship/raising/nativeRaisingOvernight.js';
+import {REALTIME_AWAY_SATIETY_FLOOR,awaySleepSpans,nativeProfileAsleep,settleRealtimeAwayTime} from '../src/championship/raising/realtimeAwayTime.js';
+import {nativeHuntSpeciesByIndex} from '../src/championship/hunt/capture/nativeHuntSources.js';
 import {SHOP_DESCRIPTIONS_ZH} from '../src/championship/text/catalogs.zhHant.js';
 import {SHOP_DESCRIPTIONS_EN} from '../src/championship/text/catalogs.en.js';
 import {SHOP_DESCRIPTIONS_JA} from '../src/championship/text/catalogs.ja.js';
@@ -30,12 +32,15 @@ test('the clock moves to the device time: same day, across midnight, never backw
   assert.equal(realtimeClockAdvance({clockMinutes: 12 * 60, lastMs: at(12), nowMs: at(11)}), 0, 'a device clock set back never rewinds the world');
 });
 
-test('the night nap is 22:00-07:00; four parts of the day; offline growth counts at most twelve hours', () => {
+test('the night nap is 22:00-07:00; four parts of the day; time away counts in full', () => {
   assert.deepEqual([21 * 60 + 59, 22 * 60, 3 * 60, 6 * 60 + 59, 7 * 60].map(isNightNap), [false, true, true, true, false]);
   assert.deepEqual([6 * 60, 12 * 60, 18 * 60, 23 * 60].map(realtimeDayPeriod), ['MORNING', 'DAY', 'DUSK', 'NIGHT']);
-  assert.equal(offlineGrowthSeconds(at(8), at(10)), 7200);
-  assert.equal(offlineGrowthSeconds(at(8), at(8, 0, 2)), REALTIME_OFFLINE_CAP_SECONDS);
-  assert.equal(offlineGrowthSeconds(at(10), at(8)), 0);
+  // Owner 2026-12-18: growth counts in full, so the time away has no cap (food alone keeps the twelve hours).
+  assert.equal(realtimeAwaySeconds(at(8), at(10)), 7200);
+  assert.equal(realtimeAwaySeconds(at(8), at(8, 0, 2)), 48 * 3600);
+  assert.equal(realtimeAwaySeconds(at(10), at(8)), 0, 'a device clock set back');
+  assert.equal(realtimeAwaySeconds(at(10), at(10) + 1500), 0, 'an ordinary frame gap is the frames\' own');
+  assert.equal(realtimeAwaySeconds(null, at(10)), 0);
 });
 
 test('egg hatch times (Owner 2026-11-09): the new game egg in 30 s, a reborn egg in 3 min', () => {
@@ -265,6 +270,7 @@ test('REALTIME_V1: a partner at HP 57 and TP 0 in the mini infirmary heals fully
   await first.dispose();
   const patient = saved.raising.collection[1];
   patient.nativeProfile.fields['050'] = 57; patient.nativeProfile.fields['01c'] = 60; patient.nativeProfile.fields['054'] = 0;
+  saved.updatedAt = new Date(clock.ms).toISOString(); // saved just now: nothing heals before the first minute
   data.set(CHAMPIONSHIP_MODERN_SAVE_KEY, JSON.stringify(saved));
   const app = make('REALTIME_V1');
   await app.continueGame();
@@ -448,4 +454,202 @@ test('FOOD_SPOILS_REALTIME_20261211: food on the ranch keeps spoiling while the 
     clock.ms += 16; third.advanceNaturalClock({frames: 1});
     assert.equal(third.getRaisingFoodFrame()[0].freshness, 0);
   } finally { await third.dispose(); }
+});
+
+// RANCH_AWAY_TIME_20261218 (Owner 2026-12-18): partners' time goes on while the ranch is not running.
+const awaySpecies = () => Object.keys(lifecycle.species).map(Number).filter(index => index >= 8 && nativeHuntSpeciesByIndex(index));
+/** A saved partner of the QA save turned into `index`, standing awake with nothing owed. */
+async function awayFixture() {
+  const {data, cages, make} = harness({ms: at(9)});
+  const first = make('REALTIME_V1');
+  await first.newGame(); first.save(); await first.dispose();
+  const saved = JSON.parse(createFullQaSaveText(JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY)), {cageIds: cages.map(e => e.cageId)}));
+  const base = saved.raising.collection[1].nativeProfile;
+  const partner = (index, fields = {}) => {
+    const p = structuredClone(base), s = nativeHuntSpeciesByIndex(index);
+    Object.assign(p.fields, {'000': index, '008': s.field1c, '00c': 0, '170': 0, '174': 0, '178': s.field20, '17c': 0, '180': 0, '184': 0, '188': 0, '18c': 0,
+      '134': 0, '138': 0, '13c': 0, '050': p.fields['058'], '04c': 0}, fields);
+    return p;
+  };
+  return {saved, partner};
+}
+const steadyRng = () => { let i = 0; return {next: () => (i = (i * 37 + 11) % 103)}; };
+const settle = (profile, {from, to, rng = steadyRng(), ...rest}) => {
+  const rate = realtimeAgeRate(nativeHuntSpeciesByIndex(profile.fields['000']).generation), seconds = (to - from) / 1000;
+  return settleRealtimeAwayTime(profile, {seconds, nowMs: to, rate, units: Math.floor(rate * seconds + 1e-9), rng, ...rest});
+};
+
+test('RANCH_AWAY_TIME: a saved profile tells whether the partner was asleep, for every species', () => {
+  for (const index of awaySpecies()) {
+    const rule = lifecycle.species[index], s = nativeHuntSpeciesByIndex(index);
+    assert.ok(rule.sleepMax < s.field20, `species ${index}: its longest sleep is shorter than its shortest day`);
+    assert.equal(nativeProfileAsleep({fields: {'000': index, '178': rule.sleepMax}}), true);
+    assert.equal(nativeProfileAsleep({fields: {'000': index, '178': s.field20}}), false);
+  }
+  assert.equal(nativeProfileAsleep({fields: {'000': 3, '178': 0}}), false, 'an egg does not sleep');
+});
+
+test('RANCH_AWAY_TIME: the time away is cut at 22:00 and 07:00, and only its last day decides the sleep', () => {
+  const hours = spans => spans.map(span => [span.night, span.seconds / 3600]);
+  assert.deepEqual(hours(awaySleepSpans(at(22, 30), at(16, 30, 1))), [[true, 8.5], [false, 9.5]]);
+  assert.deepEqual(hours(awaySleepSpans(at(1), at(6))), [[true, 5]]);
+  assert.deepEqual(hours(awaySleepSpans(at(20), at(23))), [[false, 2], [true, 1]]);
+  assert.deepEqual(awaySleepSpans(at(9), at(9)), []);
+  const long = awaySleepSpans(at(9), at(12, 0, 90));
+  assert.equal(long.reduce((sum, span) => sum + span.seconds, 0), 24 * 3600, 'ninety days away: one day and night is worked through');
+});
+
+test('RANCH_AWAY_TIME: closed asleep at night, up in the morning; asleep again only for its own afternoon nap', async () => {
+  const {partner} = await awayFixture();
+  let naps = 0, all = 0;
+  for (const index of awaySpecies().filter(i => nativeHuntSpeciesByIndex(i).generation >= 4)) {
+    const asleep = partner(index, {'00c': 400, '178': 100, '17c': 0});
+    assert.equal(settle(asleep, {from: at(22, 30), to: at(6, 30, 1)}).asleep, true, `species ${index} sleeps through the night`);
+    for (const [hour, minute] of [[8, 30], [11, 0], [13, 0], [17, 0]]) {
+      const away = settle(asleep, {from: at(22, 30), to: at(hour, minute, 1)});
+      assert.equal(away.asleep, false, `species ${index} is up at ${hour}:${minute}`);
+      assert.equal(nativeProfileAsleep(away.profile), false);
+      assert.ok(away.profile.fields['00c'] < away.profile.fields['178'], 'and does not lie down again at once');
+    }
+    all++; if (settle(asleep, {from: at(22, 30), to: at(14, 45, 1)}).asleep) naps++;
+  }
+  assert.ok(naps < all, 'the afternoon nap is each partner\'s own, not the whole ranch at once');
+});
+
+test('RANCH_AWAY_TIME: one long absence equals many short ones (growth, sleep and hunger)', async () => {
+  const {partner} = await awayFixture();
+  for (const index of [34, awaySpecies().find(i => nativeHuntSpeciesByIndex(i).generation === 4), awaySpecies().find(i => nativeHuntSpeciesByIndex(i).generation === 6)]) {
+    const start = partner(index), whole = settle(start, {from: at(8), to: at(20)});
+    const rng = steadyRng(); let step = {profile: start};
+    for (let t = at(8); t < at(20); t += 600_000) step = settle(step.profile, {from: t, to: t + 600_000, rng});
+    assert.equal(step.asleep, whole.asleep);
+    for (const key of ['008', '00c', '170', '174', '178', '17c', '18c']) assert.equal(step.profile.fields[key], whole.profile.fields[key], `species ${index} field ${key}`);
+  }
+});
+
+test('RANCH_AWAY_TIME: time away feeds nobody to death: hunger stops at the bubble, nothing gets worse', async () => {
+  const {partner} = await awayFixture();
+  const untouched = ['134', '138', '13c', '180', '184', '188', '190', '020', '040', '100', '104', '108', '10c', '110', '114', '118', '11c'];
+  for (const index of awaySpecies()) for (const hours of [0.01, 1, 9, 30, 24 * 40]) {
+    const s = nativeHuntSpeciesByIndex(index), start = partner(index, {'050': 1, '01c': 70, '184': 900, '190': 50});
+    const {profile} = settle(start, {from: at(10) - hours * HOUR, to: at(10)}), f = profile.fields;
+    assert.ok(f['008'] >= REALTIME_AWAY_SATIETY_FLOOR && f['008'] <= s.field1c, `species ${index}: satiety ${f['008']}`);
+    if (hours >= 30) assert.equal(f['008'], Math.min(s.field1c, REALTIME_AWAY_SATIETY_FLOOR), 'a long absence ends at the hungry bubble');
+    assert.ok(f['050'] >= start.fields['050'] && f['050'] <= f['058'], 'HP only recovers, never past its maximum');
+    assert.equal(f['01c'], 70, 'stress eases in a recovery cage only');
+    for (const key of untouched) assert.equal(f[key], start.fields[key], `species ${index}: field ${key} belongs to the ranch`);
+    assert.deepEqual(profile.narrowFields, start.narrowFields);
+    if (s.generation < 4) assert.ok(f['18c'] <= lifecycle.species[index].life, 'growth waits at the end of the stage');
+    else assert.equal(f['18c'], start.fields['18c']);
+  }
+  const starved = partner(34, {'008': 1});
+  assert.equal(settle(starved, {from: at(1), to: at(13)}).profile.fields['008'], 1, 'one that was already starving is not fed either');
+});
+
+test('RANCH_AWAY_TIME: 成長期 growth counts in full, past the old twelve hours', async () => {
+  const {partner} = await awayFixture();
+  const grown = hours => settle(partner(34), {from: at(9) - hours * HOUR, to: at(9)}).profile.fields['18c'];
+  assert.equal(grown(6), 2160);
+  assert.equal(grown(24), 8640);
+  assert.equal(grown(24 * 9), lifecycle.species[34].life, 'nine days away: the end of the stage, and the evolution waits');
+});
+
+test('RANCH_AWAY_TIME: the infirmaries and the hot spring treat a partner while the player is away', async () => {
+  const {partner} = await awayFixture();
+  const hurt = partner(34, {'050': 10, '058': 2000, '054': 0, '05c': 200, '01c': 60});
+  const after = (cage, minutes) => settle(hurt, {from: at(12) - minutes * 60_000, to: at(12), cage}).profile.fields;
+  for (const cage of [15, 18, 28]) {
+    const done = after(cage, 10), half = after(cage, 2);
+    assert.deepEqual([done['050'], done['054'], done['01c']], [2000, 200, 0], `cage ${cage}: well again after ten minutes`);
+    assert.ok(half['050'] > 500 && half['050'] < 2000, `cage ${cage}: on the way after two minutes (${half['050']})`);
+  }
+  const elsewhere = after(0, 10);
+  assert.ok(elsewhere['050'] < 300 && elsewhere['054'] === 0 && elsewhere['01c'] === 60, 'another cage only has the slow HP recovery');
+});
+
+test('RANCH_AWAY_TIME: a partner that cannot lie down only grows tired', async () => {
+  const {partner} = await awayFixture();
+  const tired = settle(partner(34), {from: at(22), to: at(6, 0, 1), canSleep: false});
+  assert.equal(tired.asleep, false);
+  assert.equal(tired.profile.fields['00c'], tired.profile.fields['178'], 'ready to lie down, not past it');
+  const collapsed = partner(34, {'13c': 1, '00c': 1100, '178': 110, '17c': 5, '040': 2, '01c': 30});
+  const {profile: {fields}} = settle(collapsed, {from: at(9), to: at(9, 1), canSleep: false});
+  assert.deepEqual([fields['13c'], fields['040'], fields['01c']], [1, 2, 30], 'a collapsed partner asleep when saved: no care mistake, no stress');
+});
+
+async function rosterSave({savedAt, fields = {}}) {
+  const clock = {ms: at(9)};
+  const {data, cages, make} = harness(clock);
+  const first = make('REALTIME_V1');
+  await first.newGame(); first.save();
+  const saved = JSON.parse(createFullQaSaveText(JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY)), {cageIds: cages.map(e => e.cageId)}));
+  await first.dispose();
+  for (const entry of saved.raising.collection) Object.assign(entry.nativeProfile.fields, fields);
+  saved.updatedAt = new Date(savedAt).toISOString();
+  data.set(CHAMPIONSHIP_MODERN_SAVE_KEY, JSON.stringify(saved));
+  const ids = saved.raising.collection.filter(e => nativeHuntSpeciesByIndex(e.nativeProfile.fields['000'])?.generation >= 4).map(e => e.instanceId);
+  const states = app => ids.map(id => app.getRaisingActorFrame(id)?.state);
+  const stored = app => { app.save(); return JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY)).raising.collection.filter(e => ids.includes(e.instanceId)).map(e => e.nativeProfile.fields); };
+  return {clock, make, ids, states, stored, run: (app, frames) => { for (let i = 0; i < frames; i++) { clock.ms += 1000 / 60; app.advanceNaturalClock({frames: 1}); } }};
+}
+
+test('RANCH_AWAY_TIME (Owner 2026-12-18 「為什麼下午4:13這些夥伴還會再睡覺」): closed asleep at 22:30, opened in the morning and at 17:00', async () => {
+  const {clock, make, ids, states, stored, run} = await rosterSave({savedAt: at(21, 50), fields: {'00c': 400}});
+  clock.ms = at(22, 30);
+  const night = make('REALTIME_V1');
+  await night.continueGame();
+  run(night, 120);
+  assert.ok(ids.length >= 3 && states(night).every(state => state === 4), `asleep at night: ${states(night)}`);
+  assert.ok(stored(night).every(f => f['00c'] >= f['178']), 'the save keeps the tiredness it lay down with');
+  await night.dispose();
+  for (const [hour, minute] of [[8, 44], [17, 0]]) {
+    clock.ms = at(hour, minute, 1);
+    const app = make('REALTIME_V1');
+    await app.continueGame();
+    run(app, 180);
+    assert.ok(states(app).every(state => state !== 4), `up at ${hour}:${minute}: ${states(app)}`);
+    app.save();
+    await app.dispose();
+  }
+});
+
+test('RANCH_AWAY_TIME: reopening in the night goes on with the sleep at once, and a short nap by day is not started again', async () => {
+  const asleepField = {'00c': 1250, '178': 120, '17c': 60};
+  const {clock, make, states, stored, run} = await rosterSave({savedAt: at(14), fields: asleepField});
+  clock.ms = at(14, 10); // ten minutes: thirty units of the sixty left
+  const app = make('REALTIME_V1');
+  await app.continueGame();
+  try {
+    assert.ok(states(app).every(state => state === 4), `still asleep on loading: ${states(app)}`);
+    assert.ok(stored(app).every(f => f['178'] === 120 && f['17c'] === 90), 'the same sleep, ten minutes further on');
+    run(app, 60);
+    assert.ok(states(app).every(state => state === 4));
+    clock.ms = at(14, 25); // the player was on another screen or the phone was locked
+    run(app, 2);
+    assert.ok(states(app).every(state => state !== 4), `slept out while the ranch was not running: ${states(app)}`);
+    assert.ok(stored(app).every(f => f['00c'] < 200 && f['178'] >= 1200), 'rested');
+  } finally { await app.dispose(); }
+});
+
+test('RANCH_AWAY_TIME: hunts and other screens count too, and a partner woken by hand at night stays up', async () => {
+  const {clock, make, ids, states, run, stored} = await rosterSave({savedAt: at(22, 59), fields: {'00c': 0}});
+  clock.ms = at(23);
+  const app = make('REALTIME_V1');
+  await app.continueGame();
+  try {
+    run(app, 60);
+    assert.ok(states(app).every(state => state === 4));
+    app.touchRaisingPartner(ids[0]);
+    assert.notEqual(app.getRaisingActorFrame(ids[0]).state, 4);
+    app.openShop?.();
+    const onRanch = app.getScreen() === 'RAISING_HOME';
+    clock.ms += 60_000;
+    if (!onRanch) app.leaveScreen();
+    run(app, 2);
+    assert.notEqual(app.getRaisingActorFrame(ids[0]).state, 4, 'a minute later it is still within its ten minutes');
+    assert.equal(app.getRaisingActorFrame(ids[1]).state, 4, 'the others sleep on');
+    const before = stored(app)[1]['17c'];
+    clock.ms += 20_000; run(app, 1);
+    assert.equal(stored(app)[1]['17c'] - before, 1, 'twenty seconds: one unit, counted once');
+  } finally { await app.dispose(); }
 });

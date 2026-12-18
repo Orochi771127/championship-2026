@@ -663,6 +663,7 @@
     "src/championship/raising/ranchExplorationWalk.js",
     "src/championship/raising/ranchLayoutPositions.js",
     "src/championship/raising/ranchPartnerLife.js",
+    "src/championship/raising/realtimeAwayTime.js",
     "src/championship/shop/huntToolTiers.js",
     "src/championship/shop/shopCatalog.js",
     "src/championship/shop/shopRuntime.js",
@@ -12432,6 +12433,7 @@
     "src/championship/raising/ranchExplorationWalk.js",
     "src/championship/raising/ranchLayoutPositions.js",
     "src/championship/raising/ranchPartnerLife.js",
+    "src/championship/raising/realtimeAwayTime.js",
     "src/championship/shop/huntToolTiers.js",
     "src/championship/shop/shopCatalog.js",
     "src/championship/shop/shopRuntime.js",
@@ -57681,7 +57683,7 @@
       },
       {
         "path": "championship.html",
-        "sha256": "2490196493494d167ea95d8ad68069cceadb6e89b6b2b66cd56761f5d9807e97"
+        "sha256": "25a98fec0db1b78a44e9eb8296519d9df13babd713ed120b50c7052c65b722b8"
       },
       {
         "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -57813,7 +57815,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "ea229609d0ff85193d94048519f641ff041d35d1a46832706321b42d6cb015aa"
+        "sha256": "79a429d78704802156b6e65d0ee03e72a515dc5f2e69932a5f11ffc0cea28ef9"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -58189,7 +58191,7 @@
       },
       {
         "path": "src/championship/app/ui/arcade.css",
-        "sha256": "ae92c5a67ba2677960de46b51beb9ccc879844078ac1454028e29aced9d0805e"
+        "sha256": "a7c67f291292cd369f237b85ff172655f383f9f1686fca851124892a47fc69c0"
       },
       {
         "path": "src/championship/app/ui/arcadeFx.js",
@@ -59921,7 +59923,7 @@
       },
       {
         "path": "src/championship/presentation/tamerBragCardGenerator.js",
-        "sha256": "cdd9ae30d23157c729f4d2ad4773bda53dcb27a2f533a48b9652db9f282950e6"
+        "sha256": "c9b2e53a0c4d6fdb4cc83fc5dab3f154e4ff058f501c32abc14a44c0fd3a1413"
       },
       {
         "path": "src/championship/presentation/tamerEmblemArt.js",
@@ -60301,7 +60303,7 @@
       },
       {
         "path": "src/championship/raising/nativeRaisingActor.js",
-        "sha256": "1fdf3b6573367d51e4e5273891d4ca2e52c90bbb06afe5bff2c6cb41e7281ab9"
+        "sha256": "1040fc7bb912db86e6689dbc3eb44adff1a129ad3fd5d12909df409a947659b8"
       },
       {
         "path": "src/championship/raising/nativeRaisingCalendar.js",
@@ -60442,6 +60444,10 @@
       {
         "path": "src/championship/raising/ranchPartnerLife.js",
         "sha256": "87e0beefff3c543456ed5de859df0ff63c97dab5685f24875367e2e3b1ed3840"
+      },
+      {
+        "path": "src/championship/raising/realtimeAwayTime.js",
+        "sha256": "3ddf7850edd3a3fce9fca69b7fed7e20b22b3030346f121d699bb5c9dc6f5ebd"
       },
       {
         "path": "src/championship/shop/huntToolTiers.js",
@@ -60721,7 +60727,7 @@
       },
       {
         "path": "src/championship/time/realtimeClock.js",
-        "sha256": "0f6fb5aa7e2566aa52557fb7944ba37b771c92e415679b4fa6c4d26a5a06e9fb"
+        "sha256": "4337d2c416a2e910fb3b8c164a2e5b61a9038977fb77582b60364fec5c11e194"
       },
       {
         "path": "src/championship/time/weeklyTitleSchedule.js",
