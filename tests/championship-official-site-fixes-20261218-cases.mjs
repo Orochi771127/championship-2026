@@ -225,5 +225,7 @@ test('N02: favicon.ico is the existing app icon, published at the site root and 
 
 test('the edited stylesheets carry a new version string', () => {
   const page = read('championship.html');
-  for (const sheet of ['app/styles.css', 'ui/screenLayout.css', 'ui/online.css', 'ui/arcade.css', 'ui/layoutSets.css']) assert.ok(page.includes(`${sheet}?v=site-fixes-20261218`), sheet);
+  for (const sheet of ['app/styles.css', 'ui/screenLayout.css', 'ui/online.css', 'ui/layoutSets.css']) assert.ok(page.includes(`${sheet}?v=site-fixes-20261218`), sheet);
+  // The ranch dock waits for the ranch (RANCH_AWAY_TIME_20261218).
+  assert.ok(page.includes('ui/arcade.css?v=ranch-dock-20261218'), 'ui/arcade.css');
 });
