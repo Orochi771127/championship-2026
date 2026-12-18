@@ -57660,7 +57660,7 @@
       },
       {
         "path": "championship.html",
-        "sha256": "18bee25b692a0cb584dcb7156333da7092813e567a74851336945741c3a16451"
+        "sha256": "0e438811dc0d67049c39c89247f975ee9742267d88803ac347d84d14208c724d"
       },
       {
         "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -58168,7 +58168,7 @@
       },
       {
         "path": "src/championship/app/ui/arcade.css",
-        "sha256": "7b85f08bc72d179b3a93adab7f75e8fb723d31923b8e409a817ca198e36a6a28"
+        "sha256": "44f9de620e4ab9655867b26f38124a1e7329ad9801e1f282e13709ccff15bbed"
       },
       {
         "path": "src/championship/app/ui/arcadeFx.js",
@@ -58276,7 +58276,7 @@
       },
       {
         "path": "src/championship/app/ui/screenLayout.css",
-        "sha256": "26e6ef1b26d7147eadab7a6ac23ba82a2b39d84986d0324f75456969edcdb95c"
+        "sha256": "d977c505e65de4bed629841123a0067495c0057f62edb209fd0fcf15db7bd51b"
       },
       {
         "path": "src/championship/app/ui/settings.css",
@@ -58340,7 +58340,7 @@
       },
       {
         "path": "src/championship/app/vs5Styles.css",
-        "sha256": "474e8d07a9dc48cc9cce214cf71d5f6cfcaeb586910eaf631da43224680fd80c"
+        "sha256": "39c8c3b230743a3afeca5c77255978b45fbd5e936a034d08bc50ede014f233fb"
       },
       {
         "path": "src/championship/app/waveRunField.js",

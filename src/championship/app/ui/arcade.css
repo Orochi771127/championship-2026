@@ -627,6 +627,23 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
 :root[data-theme="arcade"] body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .cm-toolbar[data-mode="1"] .cm-toolbar__cell::before { width: calc(var(--key-size) * 0.6); height: calc(var(--key-size) * 0.6); margin: 0; }
 :root[data-theme="arcade"] body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .cm-toolbar[data-mode="1"] .cm-toolbar__cell-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 :root[data-theme="arcade"] body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .cm-toolbar[data-mode="1"] .cm-toolbar__cell[data-menu-id="MANAGEMENT"] { margin-left: 5px; }
+/* Touch (play test 2026-12-18, F01): a key is drawn at --key-size and pressed anywhere in its own column of the rail,
+   so no press falls between two keys or between a key and the rail (40px drawn, 42 by 54 pressed on a 375px phone). */
+:root[data-theme="arcade"] body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .cm-toolbar[data-mode="1"] .cm-toolbar__cell::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: -9px -3px;   /* from the padding box: the 2px border, then 7px to the rail and half the 2px gap */
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  opacity: 1;
+  transform: none;
+}
+:root[data-theme="arcade"] body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .cm-toolbar[data-mode="1"] .cm-toolbar__cell[data-menu-id="MANAGEMENT"]::after { left: -7px; }   /* its 5px step belongs to it */
 :root[data-theme="arcade"] body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .cm-toolbar[data-mode="1"] .cm-toolbar__stock {
   top: -7px;
   right: -7px;
