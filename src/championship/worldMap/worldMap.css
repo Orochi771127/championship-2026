@@ -383,7 +383,7 @@ img.wm-bit.wm-bit { display: inline-block; width: 1.2em; height: 1.2em; margin: 
 .wm-lobby__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; width: min(100%, 420px); }
 .wm-lobby__seat { display: grid; justify-items: center; gap: 4px; min-width: 0; }
 .wm-lobby__face { display: block; width: clamp(48px, calc(15 * var(--cm-vw, 1vw)), 64px); aspect-ratio: 1; border: 3px dashed rgba(255, 255, 255, .32); border-radius: 50%;
-  background-color: rgba(255, 255, 255, .06); background-repeat: no-repeat; background-size: 400% 400%; image-rendering: pixelated; animation: wm-lobby-wait 1100ms ease-in-out infinite; }
+  background-color: rgba(255, 255, 255, .06); background-repeat: no-repeat; background-size: 400% 400%; image-rendering: pixelated; animation: wm-lobby-wait 1100ms var(--ease-loop) infinite; }
 @keyframes wm-lobby-wait { 0%, 100% { opacity: .45; } 50% { opacity: .9; } }
 .wm-lobby__name { display: block; max-width: 100%; height: 1.25em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(12px * var(--text-scale-hud, 1)); line-height: 1.25; color: #fff;
   text-shadow: 0 2px 0 var(--ax-ink); }
