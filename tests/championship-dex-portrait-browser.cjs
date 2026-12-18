@@ -276,7 +276,7 @@ async function clickOptionalComicControl(page, control, options = {}) {
 }
 async function main() {
   const { chromium } = require('playwright');
-  const { playStory } = require('./championship-browser-opening.cjs'); // the one shared New Game story driver
+  const { playStory, finishOpening } = require('./championship-browser-opening.cjs'); // the one shared New Game story driver
   const { resolveAsset, serveBuild } = require('./alternate-form-browser-support.cjs');
   const root = path.resolve(process.env.CHAMPIONSHIP_QA_ARTIFACT || 'dist/github-playtest');
   const output = require('./browser-qa-output.cjs')('dex-portrait');
@@ -406,12 +406,7 @@ async function main() {
     await page.locator('#cm-new-game').click();
     const story = page.locator('.cm-opening-story'), deadline = Date.now() + 120000;
     await playStory(page);
-    await page.locator('.cm-opening__envelope').click(); await page.locator('.cm-opening__letter button').click();
-    await page.locator('#cm-opening-name').fill('圖鑑測試'); await page.locator('.cm-opening__name button[type="submit"]').click();
-    await page.locator('.cm-opening__choices button').first().click();
-    await page.locator('.cm-opening__envelope').click(); await page.locator('.cm-opening__letter button').click(); await page.locator('.cm-opening__letter button').click();
-    if (await page.locator('[data-egg-confirm]').isVisible()) await page.locator('[data-egg-confirm]').click();
-    await page.locator('#cm-opening-name').fill('小夥伴'); await page.locator('.cm-opening__name button[type="submit"]').click();
+    await finishOpening(page,{trainerName:'圖鑑測試',eggName:'小夥伴'});
     await page.locator('#cm-root[data-active-screen="RAISING_HOME"]').waitFor();
     const decline = page.locator('dialog[open] [data-action="decline"]');
     await decline.waitFor({ state: 'visible', timeout: 15000 }); await decline.click(); await decline.waitFor({ state: 'hidden' });

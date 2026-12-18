@@ -8,7 +8,7 @@ import {withHans} from './zhHans.js';
 
 const COPY=withHans({
  'zh-Hant':{
-  skipPrologue:'跳過序章',tapToContinue:'點擊繼續',prologue:'序章',narrator:'旁白',
+  skipPrologue:'跳過',tapToContinue:'點擊繼續',prologue:'序章',narrator:'旁白',
   licenseKicker:'NEW CHALLENGER',licenseTitle:'馴獸師執照申請',licenseNumber:'執照編號',licensePending:'登錄後核發',
   namePlaceholder:'輸入馴獸師姓名',nameCount:'{n} / {max} 字',randomName:'隨機',
   guestTitle:'遊客通行證模式',guestNote:'進度自動保存於本機 · 支援後續綁定帳號',
@@ -23,7 +23,7 @@ const COPY=withHans({
   partnerNames:['小焰','阿星','波波','嘟嘟','咕嚕','雷雷','團子','米露','布丁','可可']
  },
  en:{
-  skipPrologue:'Skip prologue',tapToContinue:'Tap to continue',prologue:'Prologue',narrator:'Narrator',
+  skipPrologue:'Skip',tapToContinue:'Tap to continue',prologue:'Prologue',narrator:'Narrator',
   licenseKicker:'NEW CHALLENGER',licenseTitle:'Tamer license application',licenseNumber:'License no.',licensePending:'Issued after you register',
   namePlaceholder:'Tamer name',nameCount:'{n} / {max}',randomName:'Random',
   guestTitle:'Guest pass mode',guestNote:'Progress saves on this device · link an account later',
@@ -38,7 +38,7 @@ const COPY=withHans({
   partnerNames:['Pip','Ember','Bubbo','Mochi','Zap','Puff','Nugi','Bean','Taro','Coco']
  },
  ja:{
-  skipPrologue:'プロローグをスキップ',tapToContinue:'タップで続ける',prologue:'序章',narrator:'ナレーション',
+  skipPrologue:'スキップ',tapToContinue:'タップで続ける',prologue:'序章',narrator:'ナレーション',
   licenseKicker:'NEW CHALLENGER',licenseTitle:'テイマーライセンス申請',licenseNumber:'ライセンス番号',licensePending:'登録後に発行',
   namePlaceholder:'テイマーの名前',nameCount:'{n} / {max} 文字',randomName:'ランダム',
   guestTitle:'ゲストパスモード',guestNote:'進行状況はこの端末に自動保存 · あとでアカウント連携できます',
@@ -53,7 +53,7 @@ const COPY=withHans({
   partnerNames:['ポポ','ほむら','ルル','モチ','キララ','チビ','ココ','ミルク','マロ','ノノ']
  },
  th:{
-  skipPrologue:'ข้ามบทนำ',tapToContinue:'แตะเพื่อไปต่อ',prologue:'บทนำ',narrator:'ผู้บรรยาย',
+  skipPrologue:'ข้าม',tapToContinue:'แตะเพื่อไปต่อ',prologue:'บทนำ',narrator:'ผู้บรรยาย',
   licenseKicker:'NEW CHALLENGER',licenseTitle:'ขอใบอนุญาตเทมเมอร์',licenseNumber:'เลขที่ใบอนุญาต',licensePending:'ออกให้เมื่อลงทะเบียน',
   namePlaceholder:'ชื่อเทมเมอร์',nameCount:'{n} / {max}',randomName:'สุ่ม',
   guestTitle:'โหมดบัตรผ่านผู้เยี่ยมชม',guestNote:'บันทึกในเครื่องนี้อัตโนมัติ · ผูกบัญชีได้ภายหลัง',
@@ -68,7 +68,7 @@ const COPY=withHans({
   partnerNames:['ปุย','ถั่ว','โมจิ','ส้ม','ฟองฟู','ปิ๊ก','ข้าว','ลูกไฟ','ป๊อป','บอล']
  },
  vi:{
-  skipPrologue:'Bỏ qua mở đầu',tapToContinue:'Chạm để tiếp tục',prologue:'Mở đầu',narrator:'Người kể',
+  skipPrologue:'Bỏ qua',tapToContinue:'Chạm để tiếp tục',prologue:'Mở đầu',narrator:'Người kể',
   licenseKicker:'NEW CHALLENGER',licenseTitle:'Đơn xin giấy phép Tamer',licenseNumber:'Số giấy phép',licensePending:'Cấp khi đăng ký',
   namePlaceholder:'Tên Tamer',nameCount:'{n} / {max}',randomName:'Ngẫu nhiên',
   guestTitle:'Chế độ thẻ khách',guestNote:'Tiến độ tự lưu trên máy này · có thể liên kết tài khoản sau',

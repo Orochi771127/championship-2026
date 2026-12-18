@@ -1,5 +1,17 @@
 # Championship Owner Direction
 
+<!-- record-id: OPENING_REPLAY_20261219 -->
+## 2026-12-19 — The New Game opening: last tournament's replay, a phone call, a world made of photos and wishes
+
+Owner: 「聲音跟劇情好像沒有搭配得上，然後貓咪他是透過手機來跟你聯絡，所以不知道為什麼會有門」, 「一開始看到的那些圖還有角色都不是現在這個玩家固定搭配的夥伴…真正屬於你的搭檔是後面給的那一顆蛋」, 「直接說啊，那是他們的暗號就好了，就是那個對話有點不像自然語言」, 「大家在網路上留著這些照片跟許下的心願就慢慢匯聚成這個…世界的地方，世界而不是長成拍檔」.
+
+- Canon: photos and wishes people left online gather into a **world**. Partners live in that world; they do not grow out of photos.
+- The creatures in the first pages are another tamer's, in the replay of the last tournament. The player's partner is the egg given later, and its two taps become their own signal.
+- Ai-chan reaches the player by phone. There is no door anywhere, and every sound belongs to what the page shows.
+- 「啊！那是他們的暗號！」 is the Owner's line. Dialogue is spoken language, two short lines a page.
+- Made with Codex (gpt-6.3-astra): layered match pictures, the world, nine photos, three wishes (`match-replay-r1-20261219`), the effects layer `app/openingStoryFx.js`, fourteen sounds (`original-opening-sfx-r1`, CC0 recordings plus in-house synthesis) and a native-reader pass over English, Japanese, Thai and Vietnamese.
+- `app/openingStoryScenes.js` draws the pages, `app/openingSound.js` says which page plays which sound. Reduced motion ends every page on its finished picture. Mute and the sfx volume apply; a missing sound or picture never holds a page.
+
 <!-- record-id: DEX_ONE_VIEW_KEY_20261219 -->
 ## 2026-12-19 — The Dex picture has one small key: illustration or ranch look
 

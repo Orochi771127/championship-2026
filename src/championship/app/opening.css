@@ -105,8 +105,9 @@ body[data-portrait-frame] #cm-title .cm-title__panel { --cm-title-height:var(--c
 @keyframes cm-title-partner { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
 @keyframes cm-title-light { 50% { opacity:.45; } }
 @keyframes cm-title-spark { 0%,100% { opacity:.2; transform:scale(.75); } 50% { opacity:.9; transform:scale(1); } }
-:root[data-motion="reduced"] #cm-title *, :root[data-quality="saver"] #cm-title * { animation:none !important; transition:none; }
-@media(prefers-reduced-motion:reduce) { :root:not([data-motion]) #cm-title * { animation:none !important; transition:none; } }
+/* The New Game opening sits inside the title page and has its own rule (onboarding.css): every page ends on its finished picture. */
+:root[data-motion="reduced"] #cm-title *:not(#cm-opening, #cm-opening *), :root[data-quality="saver"] #cm-title *:not(#cm-opening, #cm-opening *) { animation:none !important; transition:none; }
+@media(prefers-reduced-motion:reduce) { :root:not([data-motion]) #cm-title *:not(#cm-opening, #cm-opening *) { animation:none !important; transition:none; } }
 @media(max-height:650px) and (orientation:portrait) {
   #cm-title .cm-title__actions { display:grid; grid-template-columns:minmax(0,1fr); }
   #cm-title .cm-title__entry { top:auto; bottom:max(12px,env(safe-area-inset-bottom,0px)); }

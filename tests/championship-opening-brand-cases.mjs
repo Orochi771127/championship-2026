@@ -31,20 +31,19 @@ test('neutral authored labels never replace terms inside player nicknames or fal
    assert.equal(speciesName(-1,nickname),nickname);
  }}finally{setLocale('zh-Hant');}
 });
-// Owner 2026-11-02: the New Game story is the Ai-chan layered v3 film. Owner 2026-12-18 「可以重寫開場」:
-// the pages follow one distress call: the drifting question, the knock, Ai-chan's slipped 「歡迎回來」
-// (part three pays it off), the four-yearly tournament. The factions are left to part one.
-for(const [locale,four,call,knock,welcome,name]of [
- ['zh-Hant','四年一次','外面有人嗎','叩、叩','歡迎回來','愛醬'],['zh-Hans','四年一次','外面有人吗','叩、叩','欢迎回来','爱酱'],
- ['en','once every four years','Is anyone out there?','Knock, knock','Welcome back','Ai-chan'],
- ['ja','四年に一度','だれか、いますか','コン、コン','おかえりなさい','アイちゃん'],
- ['th','ทุกสี่ปี','มีใครอยู่ข้างนอกไหม','ก๊อก ก๊อก','ยินดีต้อนรับกลับมา','ไอจัง'],
- ['vi','bốn năm một lần','Có ai ngoài đó không','Cốc, cốc','Mừng bạn trở về','Ai-chan']])test(locale+' New Game story keeps the distress call, the knock and Ai-chan\'s name',()=>{
+// Owner 2026-12-18/19: somebody else's match, a video call from Ai-chan (her slipped 「歡迎回來」 is paid off in
+// part three), the world that people's photos and wishes became, and the eggs waiting in it.
+for(const [locale,signal,four,welcome,world,name]of [
+ ['zh-Hant','他們的暗號','四年才一次','歡迎回來','這個世界','愛醬'],['zh-Hans','他们的暗号','四年才一次','欢迎回来','这个世界','爱酱'],
+ ['en','secret signal','Once every four years','Welcome back','this world','Ai-chan'],
+ ['ja','ふたりの合図','四年に一度','おかえりなさい','この世界','アイちゃん'],
+ ['th','รหัสลับของทั้งคู่','สี่ปีถึงจะมีสักครั้ง','ยินดีต้อนรับกลับมา','โลกใบนี้','ไอจัง'],
+ ['vi','ám hiệu của họ','bốn năm mới có một lần','Mừng bạn trở lại','thế giới này','Ai-chan']])test(locale+' New Game story keeps the signal, the call and the world made of photos and wishes',()=>{
  try{
   setLocale(locale);const chapter=openingPrologueChapter(),pages=chapter.beats.map(beat=>resolveOpeningStoryText(beat.text));
-  assert.ok(pages.every(page=>typeof page==='string'&&page.trim().length>0));
+  assert.ok(pages.every(page=>typeof page==='string'&&page.trim().length>0&&page.split('\n').length<=(locale.startsWith('zh')?2:4)));
   const all=pages.join('\n');
-  for(const phrase of [four,call,knock,welcome,name])assert.ok(all.includes(phrase),locale+' '+phrase);
+  for(const phrase of [signal,four,welcome,world,name])assert.ok(all.includes(phrase),locale+' '+phrase);
   assert.ok(!/數碼獸|數碼寶貝|Digimon|デジモン|ดิจิมอน|愛將|澄音/i.test(all));
   assert.ok(!/心輝|心辉|黑鐵|黑铁|Lumen|Black Iron|黒鉄|ลูเมน|Tâm Huy/.test(all),locale+' factions wait for part one');
   for(const choice of chapter.beats.flatMap(beat=>beat.choices))assert.ok(resolveOpeningStoryText(choice.label).length>0);
@@ -54,24 +53,40 @@ import {openingPrologueChapter,resolveOpeningStoryText} from '../src/championshi
 test('five-language opening gift letters and egg naming use central terms without rewriting player input',()=>{
  const tamer='從現在起，你也是拍檔馴獸師了。\n與夥伴一起，朝冠軍賽優勝邁進吧！\n贈禮應該就快送到了。',egg='這顆培育蛋送給你。\n請替牠取個名字。';
  try{for(const locale of ['zh-Hant','zh-Hans','en','ja','th','vi']){
-  setLocale(locale);const terms=getOpeningBrandTerms(locale),letters=[openingStoryText(tamer),openingStoryText(egg),openingStoryText('請替培育蛋取名字')];
-  assert.ok(letters[0].includes(terms.creature));assert.ok(letters.slice(1).every(t=>t.includes(terms.egg)));
+  setLocale(locale);const letters=[openingStoryText(tamer),openingStoryText(egg),openingStoryText('請替培育蛋取名字')];
+  assert.ok(letters.every(text=>text&&![tamer,egg].includes(text)),locale);assert.ok(letters[0].includes('{tamer}'),locale+' greets the player by name');
   assert.ok(letters.every(t=>! /數碼獸|數碼蛋|Digimon|Digi[- ]?Egg|デジモン|デジタマ|ดิจิมอน/i.test(t)));
   assert.equal(openingStoryText('數碼獸小蛋'),'數碼獸小蛋');
  }
  setLocale('zh-Hant');assert.equal(setLocale('unsupported'),false);
- assert.equal(openingStoryText(egg),'叩、叩。是培育蛋在敲殼。\n幫裡面的小傢伙取個名字吧。');
- assert.equal(openingStoryText(tamer).split('\n').at(-1),'箱子裡，有東西在敲。');
- assert.equal(openingStoryText('歡迎來到數位世界。\n首先，請輸入姓名，完成馴獸師登錄。'),'報名表到了。\n先在馴獸師欄寫上你的名字。');
+ assert.equal(openingStoryText(tamer),'{tamer}，歡迎加入！\n協會要送你一顆蛋，自己挑吧。');
+ assert.equal(openingStoryText('請替培育蛋取名字'),'這就是你們的暗號囉。\n要叫牠什麼名字？');
  assert.equal(getOpeningBrandTerms('unsupported').egg,'培育蛋');
  }finally{setLocale('zh-Hant');}
 });
-test('the approved zh-Hant story is used verbatim, page by page, in the package order',()=>{
+test('the zh-Hant story says what the Owner asked for, and nothing it ruled out',()=>{
  setLocale('zh-Hant');
- const pages=openingPrologueChapter().beats.map(beat=>resolveOpeningStoryText(beat.text));
- assert.equal(pages[0],'「外面有人嗎？」');
- assert.equal(pages[8],'接通了！你也聽到敲門聲了吧？');assert.equal(pages[9],'聽、聽到了……可是你是貓？');
- assert.equal(pages[10],'我是接待員愛醬。爪子轉不動門把，等我一下。');assert.equal(pages[12],'門開了。……歡迎回來。');
- assert.equal(pages[13],'……啊，說錯了，你是第一次來。\n敲門的是那孩子。');
- assert.equal(pages.at(-1),'信封角落有兩個小爪印。\n走吧，牠在等你回話。');
+ const pages=Object.fromEntries(openingPrologueChapter().beats.map(beat=>[beat.id,resolveOpeningStoryText(beat.text)])),all=Object.values(pages).join('\n');
+ // Owner 2026-12-19: 「直接說啊，那是他們的暗號就好了」. The taps are heard and drawn; nobody explains them.
+ assert.equal(pages['replay-tap'],'啊！那是他們的暗號！');
+ assert.doesNotMatch(all,/找到了|意思是|代表/);
+ // Owner 2026-12-18: Ai-chan calls by phone, so there is no door; the creature in the replay is not the player's partner.
+ assert.doesNotMatch(all,/門/);
+ for(const [id,page] of Object.entries(pages))if(id.startsWith('replay'))assert.doesNotMatch(page,/你/,id);
+ // Owner 2026-12-19: the photos and wishes gather into a WORLD; they do not grow into partners.
+ assert.match(pages['world-gather'],/照片.*\n.*願望/);assert.match(pages['world-born'],/變成了這個世界/);assert.match(pages['world-egg'],/蛋.*\n.*拍檔/);
+ assert.doesNotMatch(all,/長成拍檔|變成拍檔/);
+});
+
+test('every opening picture is in its art manifest, byte for byte and at the size the page reserves',async()=>{
+ const {createHash}=await import('node:crypto');
+ const {OPENING_STORY_PICTURES,OPENING_STORY_PHOTOS}=await import('../src/championship/app/openingStoryScript.js');
+ const manifest=JSON.parse(fs.readFileSync('assets/production/opening/match-replay-r1-20261219/manifest.json','utf8'));
+ const files=new Map(manifest.files.map(file=>[file.src,file])),local=src=>src.replace(/^\.\//,'');
+ const used=[...Object.values(OPENING_STORY_PICTURES),...Object.values(OPENING_STORY_PHOTOS).map(src=>({src}))];
+ assert.deepEqual(used.map(picture=>local(picture.src)).sort(),[...files.keys()].sort(),'nothing missing, nothing left over');
+ for(const picture of used){const file=files.get(local(picture.src)),bytes=fs.readFileSync(file.src);
+  assert.equal(bytes.length,file.bytes);assert.equal(createHash('sha256').update(bytes).digest('hex'),file.sha256);
+  if(picture.width)assert.deepEqual([picture.width,picture.height],[file.width,file.height],file.src);
+ }
 });

@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "assetId": "art:opening:match-replay-r1:20261219",
+  "scope": "New Game story only: the replay of the last tournament in separate layers, the river at sunset, the world made of photos and wishes, nine photo cards and three paper wishes. Not the title, logo or NS33 title film.",
+  "rightsStatus": "ORIGINAL_GENERATED",
+  "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
+  "shippingStatus": "NOT_SHIPPING_READY",
+  "humanApproved": false,
+  "assistantReviewed": true,
+  "runtimeEligible": true,
+  "publicReleasePermitted": true,
+  "shippingReady": false,
+  "madeBy": "Codex (gpt-6.3-astra) with its built-in image generation; layers cut from its own paintings",
+  "romDerived": false,
+  "thirdPartyCharacters": false,
+  "conversion": "PNG originals trimmed to their visible box and saved as WebP at the same pixel size; the photo cards are reduced to the size they are shown at.",
+  "files": [
+    {
+      "role": "match:fallen-back",
+      "src": "assets/production/opening/match-replay-r1-20261219/fallen-back.webp",
+      "bytes": 292506,
+      "sha256": "d53435439a3742cd58b3be80c88b610c6f3da3a4e10ac39b666759ad2413dd25",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "role": "match:fallen-front",
+      "src": "assets/production/opening/match-replay-r1-20261219/fallen-front.webp",
+      "bytes": 233910,
+      "sha256": "1361b6e35136010ed3b05e5eb410dd8369e70d2f1777266a97a2b20d3fcddfd3",
+      "width": 1186,
+      "height": 866
+    },
+    {
+      "role": "match:hand-back",
+      "src": "assets/production/opening/match-replay-r1-20261219/hand-back.webp",
+      "bytes": 171032,
+      "sha256": "44ba915d57fc6bd0cd24cae6f0fa9b4f367e549b2dd8f5d01cb078d41700e97c",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "role": "match:hand-front",
+      "src": "assets/production/opening/match-replay-r1-20261219/hand-front.webp",
+      "bytes": 171652,
+      "sha256": "0edc646856c547b7f866c236bcdb715fdb097d4b34ddda1bb83b2891c2790b8c",
+      "width": 1517,
+      "height": 809
+    },
+    {
+      "role": "match:lost-back",
+      "src": "assets/production/opening/match-replay-r1-20261219/lost-back.webp",
+      "bytes": 271448,
+      "sha256": "2c43e9a6f195eac200c248fb57f92e8e3892721fb6e12b7bc19bd854c0c7b314",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "role": "match:lost-front",
+      "src": "assets/production/opening/match-replay-r1-20261219/lost-front.webp",
+      "bytes": 224588,
+      "sha256": "86a2f6dffcb8efb2dc54afbb80d172459b696799b768a1b95792645c02195cd8",
+      "width": 1186,
+      "height": 866
+    },
+    {
+      "role": "phone-screen:phone-match",
+      "src": "assets/production/opening/match-replay-r1-20261219/phone-match.webp",
+      "bytes": 139648,
+      "sha256": "c5996c9c3912c0dc4b2f142c2584f0a02b4065277eb0ee814a3212dc36c28e6d",
+      "width": 960,
+      "height": 640
+    },
+    {
+      "role": "photo-p1",
+      "src": "assets/production/opening/match-replay-r1-20261219/photos/p1.webp",
+      "bytes": 36588,
+      "sha256": "5f4efd0c5ac05902f4b32d8e7d3a7c61747ad9e47f48582ae6992e2a60ba3214",
+      "width": 319,
+      "height": 426
+    },
+    {
+      "role": "photo-p2",
+      "src": "assets/production/opening/match-replay-r1-20261219/photos/p2.webp",
+      "bytes": 27530,
+      "sha256": "d856bf09e61e9c42d62e43ab4439724e52e01c17f62f798cd5ce06d1507df4ff",
+      "width": 319,
+      "height": 426
+    },
+    {
+      "role": "photo-p3",
+      "src": "assets/production/opening/match-replay-r1-20261219/photos/p3.webp",
+      "bytes": 48500,
+      "sha256": "82c402a22717e431484edce5786329e9a8bd01300b47f94a761b72de1b9dc185",
+      "width": 319,
+      "height": 426
+    },
+    {
+      "role": "photo-p4",
+      "src": "assets/production/opening/match-replay-r1-20261219/photos/p4.webp",
+      "bytes": 35660,
+      "sha256": "29b2b5cdb34737d4bf8b9f4d4f3b6d96ddcd94872538e040e5068f688a795594",
+      "width": 319,
+      "height": 426
+    },
+    {
+      "role": "photo-p5",
+      "src": "assets/production/opening/match-replay-r1-20261219/photos/p5.webp",
+      "bytes": 25430,
+      "sha256": "2c8e8f5508d2cfe013b7b73cb05c4bf36b217734cd04a4ddc6618b14853033dc",
+      "width": 319,
+      "height": 426
+    },
+    {
+      "role": "photo-p6",
+      "src": "assets/production/opening/match-replay-r1-20261219/photos/p6.webp",
+      "bytes": 32086,
+      "sha256": "0ab4ec48c7ed25168c0f097d971ecfb42e0a99607cd60e0c688673d3cd2ae06f",
+      "width": 319,
+      "height": 426
+    },
+    {
+      "role": "photo-p7",
+      "src": "assets/production/opening/match-replay-r1-20261219/photos/p7.webp",
+      "bytes": 33482,
+      "sha256": "455f1ec5994436e0e840f557838b2eab89b3839e72f410e8a020b668bd9110f1",
+      "width": 319,
+      "height": 426
+    },
+    {
+      "role": "photo-p8",
+      "src": "assets/production/opening/match-replay-r1-20261219/photos/p8.webp",
+      "bytes": 36306,
+      "sha256": "03ff6e52f30b78c25a03c087b013592692d88fc46ad41e2c319bfb4f44b510f2",
+      "width": 319,
+      "height": 426
+    },
+    {
+      "role": "photo-p9",
+      "src": "assets/production/opening/match-replay-r1-20261219/photos/p9.webp",
+      "bytes": 28462,
+      "sha256": "aa14ff1e3f8f98aec8839c5d15cde6f90e5105074b15107fca0adec9f2069cfc",
+      "width": 319,
+      "height": 426
+    },
+    {
+      "role": "wish-w1",
+      "src": "assets/production/opening/match-replay-r1-20261219/photos/w1.webp",
+      "bytes": 6958,
+      "sha256": "b945ea91a39a2c1296480e01e19f877cab512597873e1427150e4c4d9606fd1f",
+      "width": 106,
+      "height": 240
+    },
+    {
+      "role": "wish-w2",
+      "src": "assets/production/opening/match-replay-r1-20261219/photos/w2.webp",
+      "bytes": 9446,
+      "sha256": "abfc8185bbb65270ce19caa804c1e4701cd4e86ca659624aabb439e458683fdc",
+      "width": 200,
+      "height": 192
+    },
+    {
+      "role": "wish-w3",
+      "src": "assets/production/opening/match-replay-r1-20261219/photos/w3.webp",
+      "bytes": 6988,
+      "sha256": "164305ee30f39ac20183737d8fdc459874299669c134cee440b0f7e291f34e03",
+      "width": 200,
+      "height": 154
+    },
+    {
+      "role": "river:river",
+      "src": "assets/production/opening/match-replay-r1-20261219/river.webp",
+      "bytes": 248618,
+      "sha256": "a8f2e54d2a54eb9dc7e90e9815f58a6b1d8e513c44cf63b75cc6323cfb5eb142",
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "role": "match:tap-front",
+      "src": "assets/production/opening/match-replay-r1-20261219/tap-front.webp",
+      "bytes": 168494,
+      "sha256": "90280a041a7ba0aa38b991b99155b0ae83b1acf711af4b11e2bcf7cab1cff56d",
+      "width": 1517,
+      "height": 809
+    },
+    {
+      "role": "match:win-back",
+      "src": "assets/production/opening/match-replay-r1-20261219/win-back.webp",
+      "bytes": 139858,
+      "sha256": "fb9ad55c67a69c87bf5e11f3098eed80dac0f1c3ef4511f078765670f6430b3e",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "role": "match:win-dragon",
+      "src": "assets/production/opening/match-replay-r1-20261219/win-dragon.webp",
+      "bytes": 149618,
+      "sha256": "1d219764a7327ec6a795c2241dd93a04f1f7f62254efa84d0b16a60c174980a3",
+      "width": 1051,
+      "height": 644
+    },
+    {
+      "role": "match:win-hero",
+      "src": "assets/production/opening/match-replay-r1-20261219/win-hero.webp",
+      "bytes": 115488,
+      "sha256": "e6e5c9df228f3a15da7d679c3694b2c2bfc19fd62b476e046dacbc462408981d",
+      "width": 1049,
+      "height": 508
+    },
+    {
+      "role": "world:world-front",
+      "src": "assets/production/opening/match-replay-r1-20261219/world-front.webp",
+      "bytes": 50766,
+      "sha256": "d1d6daef21dc930c82b99a7d5d9752a4e9706ba43e442e36a88be24e5969b24a",
+      "width": 1024,
+      "height": 1536
+    },
+    {
+      "role": "world:world",
+      "src": "assets/production/opening/match-replay-r1-20261219/world.webp",
+      "bytes": 357424,
+      "sha256": "3637d28831dfb11f8c2b76815160b67f33b343af1293786750f4cc4c6a1d7324",
+      "width": 1024,
+      "height": 1536
+    }
+  ]
+}

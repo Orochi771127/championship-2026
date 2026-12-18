@@ -28,10 +28,12 @@ function graphemes(text) {
  * onChoice(id, beat, index)      when a choice is picked, before advancing
  * skipTo(index) => index | null  a later beat the skip key must still show
  *             (a choice the player has not made yet); null finishes
+ * paceOf(index) => { start, line2 }   milliseconds the words (and their second line) wait, so a
+ *             picture can land before the sentence about it; a tap still shows everything at once
  */
 export function createStoryCutsceneStage({ host, chapter, labels = {}, onComplete = () => {}, onSkip = null,
   resolveText = text => text, resolveSpeaker = speaker => speaker, rootClass = "", doc = globalThis.document,
-  panels: showPanels = true, startAt = 0, onBeat = null, onChoice = null, skipTo = null } = {}) {
+  panels: showPanels = true, startAt = 0, onBeat = null, onChoice = null, skipTo = null, paceOf = null } = {}) {
   if (!host || !chapter?.beats?.length) throw new TypeError("STORY_STAGE_REQUIRES_HOST_AND_CHAPTER");
   const el = (tag, className, text) => { const node = doc.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
   const root = el("section", `cm-cutscene ${rootClass}`.trim());
@@ -96,18 +98,20 @@ export function createStoryCutsceneStage({ host, chapter, labels = {}, onComplet
     panels.replaceChildren(...figures);
   }
 
-  function renderLine(text) {
+  /** Returns when the last character appears, in typing steps. */
+  function renderLine(text, { start = 0, line2 = 0 } = {}) {
     line.replaceChildren();
     line.setAttribute("aria-label", text);
     const characters = graphemes(text);
-    characters.forEach((character, i) => {
-      if (character === "\n") { line.append(el("br")); return; }
+    let step = start / TYPE_MS;
+    characters.forEach(character => {
+      if (character === "\n") { line.append(el("br")); step = Math.max(step, line2 / TYPE_MS); return; }
       const glyph = el("span", "cm-cutscene__char", character);
-      glyph.style.setProperty("--c", String(i));
+      glyph.style.setProperty("--c", String(Number(step.toFixed(2)))); step += 1;
       glyph.setAttribute("aria-hidden", "true");
       line.append(glyph);
     });
-    return characters.length;
+    return step;
   }
 
   function show(next) {
@@ -125,7 +129,7 @@ export function createStoryCutsceneStage({ host, chapter, labels = {}, onComplet
     const who = current.speaker ? resolveSpeaker(current.speaker) : labels.narrator ?? "";
     speaker.textContent = who;
     speaker.hidden = !who;
-    const count = renderLine(resolveText(current.text));
+    const count = renderLine(resolveText(current.text), paceOf?.(index) ?? undefined);
     choiceRow.replaceChildren(...current.choices.map(choice => {
       const button = el("button", "cm-cutscene__choice cm-arcade-key", resolveText(choice.label));
       button.type = "button";

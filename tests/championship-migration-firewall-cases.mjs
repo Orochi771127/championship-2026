@@ -339,6 +339,7 @@ test("one save key, one persistent writer, one Pixi bootstrap and no second tick
     'src/championship/app/interactiveTutorialPreview.js',
     'src/championship/app/main.js',
     // Owner 2026-10-26 title parade: walk frames on the title only, stopped when it closes.
+    'src/championship/app/openingStoryFx.js',
     'src/championship/app/titleParade.js',
     // Owner 2026-10-27 HD-2D ambience: at most 35 pooled particles; stops when hidden, reduced or saver.
     'src/championship/app/ui/ambienceLayer.js',

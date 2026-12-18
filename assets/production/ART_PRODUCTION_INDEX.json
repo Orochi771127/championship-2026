@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 904,
+    "registeredRuntimeBundles": 905,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -491,6 +491,20 @@
       "maturity": "OWNER_APPROVED_LAYERED_V3_STATIC_FIRST_VERSION",
       "scope": "New Game story only: 16:9 background video plus Ai-chan cat/catgirl idle portraits as separate layers; title, logo and NS33 film untouched; no gameplay or commercial-rights change",
       "ownerDirection": "Owner 2026-11-02T16:14:44Z approved layered v3 and its integration; Owner later authorized self-reviewed integration to main and public playtest publication (public-playtest.r1.json#onboardingAiChan20261103). Not commercial or physical-device acceptance."
+    },
+    {
+      "assetId": "art:opening:match-replay-r1:20261219",
+      "manifestPath": "assets/production/opening/match-replay-r1-20261219/manifest.json",
+      "manifestSha256": "787300c13f460842ef6a336a1ef45a186198ae415df75394af8a61f0693a10cf",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "assistantReviewed": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "scope": "New Game story pictures, OPENING_REPLAY_20261219; presentation only, no gameplay or commercial-rights claim",
+      "count": 26
     },
     {
       "assetId": "art:characters:accepted-scopes-20261101:gr03",

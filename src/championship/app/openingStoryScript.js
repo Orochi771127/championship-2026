@@ -1,61 +1,88 @@
-// The New Game opening's reading script (Owner-approved layered v3, 2026-11-02;
-// paging and interaction completed by Claude 2026-11-03 under that approval).
-// Pure data: no DOM, save, router or ticker.
+// The New Game opening's reading script. Pure data: no DOM, save, router or ticker.
 //
-// Four separate layers: the 80-second silent 16:9 background video, Ai-chan's
-// transparent portrait, the DOM text and the music. Text is never squeezed into
-// the video's timing: every page owns one segment of the background, which
-// plays once and then holds on its last frame until the player reads on (the connection grid loops). The
-// package's paragraphs are one page each; a section's video scene is shared
-// evenly between its pages. Ai-chan stands full size inside the package's 38-50 s
-// guide window (timeline.json visibleWindows) and stays docked after it, with the package's dialogue
-// timings (master_visual_seconds).
+// Owner 2026-12-18/19: the player first watches somebody else's match, a replay on their own phone
+// (小滿 is NOT the player's partner); the Association's video call brings Ai-chan; the player's partner is
+// the egg that answers afterwards (openingPresentation.js). Each page names one scene, which
+// openingStoryScenes.js draws:
 //
-// speaker  narrator | ai | player
-// guide    null (not shown) | cat | catgirl | chosen (the player's choice) | docked (the chosen form, small,
-//          in the corner while she narrates)
-// loop     a background range played round and round under the page instead of holding its last frame
-//
-// Owner 2026-11-03 (phone test): once Ai-chan has connected and asked 「現在，可以好好聽我介紹了嗎？」 she
-// no longer vanishes for an unnamed narrator; she tells the rest of the prologue herself, docked small
-// in the corner so the partner's scenes stay clear. The connection grid (32-50 s) keeps flowing under
-// the phone's last page and her whole conversation instead of freezing on one frame.
+// scene    replay (a match video on the phone) | river (the player holding that phone) | call (Ai-chan's video call)
+//          | world (the phone's frame falls away: where the photos and wishes went)
+// speaker  commentator | player | phone | ai
+// guide    null | cat | catgirl | chosen (the form the player picked)
+// kind     dialogue | choice (Ai-chan's two looks) | answer (the ringing phone: the player picks up)
+// film     the approved background film's connection grid runs round and round behind Ai-chan in the call
+const GRID = Object.freeze({ range: Object.freeze([32.2, 49.8]), loop: true });
 
-const page = (id, section, paragraph, video) => Object.freeze({ id, kind: "narration", section, paragraph, speaker: "narrator", guide: null, video: Object.freeze(video) });
-const line = (id, dialogue, speaker, guide, video, kind = "dialogue") => Object.freeze({ id, kind, section: "guide", dialogue, speaker, guide, video: Object.freeze(video), loop: GRID_LOOP });
-/** A page Ai-chan tells, docked in the corner, after she has introduced herself. */
-const told = (id, section, paragraph, video) => Object.freeze({ ...page(id, section, paragraph, video), speaker: "ai", guide: "docked" });
+const page = (id, section, scene, speaker, extra = {}) => Object.freeze({ id, kind: "dialogue", section, scene, speaker, guide: null, film: null, ...extra });
+const call = (id, speaker, guide, extra = {}) => page(id, "call", "call", speaker, { guide, film: GRID, ...extra });
 
 export const OPENING_STORY_BACKGROUND = Object.freeze({
   src: "assets/production/opening/ai-chan-layered-v3-20261103/background.mp4",
   width: 1280, height: 720, durationSeconds: 80, fps: 24
 });
-/** Seconds of the background during which Ai-chan stands full size (afterwards she is docked). */
-export const AI_CHAN_GUIDE_WINDOW = Object.freeze([38, 50]);
-/** The connection grid: the phone's last page and the whole conversation loop inside it. */
-const GRID_LOOP = Object.freeze([32, 50]);
+const ART = "assets/production/opening/match-replay-r1-20261219/";
+const BACK = { width: 1536, height: 1024 };
+const art = (name, width, height, box = null) => Object.freeze({ src: `${ART}${name}.webp`, width, height, box: box && Object.freeze(box) });
+/**
+ * The pictures, in the order they are needed. A match page is two or three layers of one 1536 x 1024 painting;
+ * `box` is where a trimmed layer lies in it (left, top, width, height as fractions).
+ */
+export const OPENING_STORY_PICTURES = Object.freeze({
+  fallenBack: art("fallen-back", BACK.width, BACK.height),
+  fallen: art("fallen-front", 1186, 866, [0.1074, 0, 0.7721, 0.8457]),
+  lostBack: art("lost-back", BACK.width, BACK.height),
+  lost: art("lost-front", 1186, 866, [0.11, 0, 0.7721, 0.8457]),
+  handBack: art("hand-back", BACK.width, BACK.height),
+  hand: art("hand-front", 1517, 809, [0, 0.0107, 0.9876, 0.79]),
+  tap: art("tap-front", 1517, 809, [0, 0.0107, 0.9876, 0.79]),
+  winBack: art("win-back", BACK.width, BACK.height),
+  winDragon: art("win-dragon", 1051, 644, [0, 0.3223, 0.6842, 0.6289]),
+  win: art("win-hero", 1049, 508, [0.0905, 0.0273, 0.6829, 0.4961]),
+  match: art("phone-match", 960, 640),
+  river: art("river", 1280, 720),
+  world: art("world", 1024, 1536),
+  worldFront: art("world-front", 1024, 1536)
+});
+/** The snapshots and paper wishes that fly out of the phone (openingStoryFx.js asks for them by name). */
+export const OPENING_STORY_PHOTOS = Object.freeze(Object.fromEntries(
+  ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "w1", "w2", "w3"].map(name => [name, `${ART}photos/${name}.webp`])));
 
 export const OPENING_STORY_BEATS = Object.freeze([
-  page("world-1", "world", 0, [0, 4]), page("world-2", "world", 1, [4, 8]),
-  page("birth-1", "birth", 0, [8, 12.5]), page("birth-2", "birth", 1, [12.5, 17]),
-  page("rift-1", "rift", 0, [17, 20.5]), page("rift-2", "rift", 1, [20.5, 24]),
-  // The phone section spans the phone scene and the six-second connection grid.
-  page("phone-1", "phone", 0, [24, 32]), Object.freeze({ ...page("phone-2", "phone", 1, [32, 38]), loop: GRID_LOOP }),
-  line("ai-greeting", "greeting", "ai", "cat", [38, 40.6]),
-  line("ai-surprise", "surprise", "player", "cat", [40.6, 41.5]),
-  line("ai-offer", "offer", "ai", "cat", [41.5, 43.6]),
+  page("replay-hit", "replay", "replay", "commentator"),
+  page("replay-lost", "replay", "replay", "commentator"),
+  page("replay-noise", "replay", "replay", "commentator"),
+  page("replay-tap", "replay", "replay", "commentator"),
+  page("replay-win", "replay", "replay", "commentator"),
+  page("river-wish", "river", "river", "player"),
+  page("river-ring", "river", "river", "phone", { kind: "answer" }),
+  call("call-cat", "player", "cat"),
+  call("call-desk", "ai", "cat"),
   // She changes form, then lets the player choose; both forms are the same guide.
-  line("ai-choose", "choose", "ai", "catgirl", [43.6, 45.2], "choice"),
-  line("ai-ready", "ready", "ai", "chosen", [45.2, 50]),
-  told("encounter-1", "encounter", 0, [50, 54]), told("encounter-2", "encounter", 1, [54, 58]),
-  told("arena-1", "arena", 0, [58, 61.5]), told("arena-2", "arena", 1, [61.5, 65]),
-  told("gate-1", "gate", 0, [65, 68.5]), told("gate-2", "gate", 1, [68.5, 72]),
-  told("invitation-1", "invitation", 0, [72, 76]), told("invitation-2", "invitation", 1, [76, 80])
+  call("call-form", "ai", "catgirl", { kind: "choice" }),
+  call("call-welcome", "ai", "chosen"),
+  call("call-partner", "player", "chosen"),
+  // Owner 2026-12-19: the photos and wishes people left online gathered into a WORLD; partners live there.
+  page("world-gather", "world", "world", "ai", { guide: "chosen", film: GRID }),
+  page("world-born", "world", "world", "ai"),
+  page("world-egg", "world", "world", "ai"),
+  call("call-entry", "ai", "chosen", { section: "entry" })
 ]);
+/**
+ * How long a page's words (and their second line) wait for its picture, in milliseconds: the tail lands
+ * before the commentator cries out, both taps are heard before anyone names them, and the line "became this
+ * world" starts as the world appears.
+ */
+export const OPENING_STORY_PACE = Object.freeze({
+  "replay-hit": Object.freeze({ start: 620 }),
+  "replay-tap": Object.freeze({ start: 1150 }),
+  "call-welcome": Object.freeze({ line2: 900 }),
+  "world-gather": Object.freeze({ start: 400 }),
+  "world-born": Object.freeze({ line2: 1050 }),
+  "world-egg": Object.freeze({ start: 500 })
+});
 export const OPENING_STORY_BEAT_IDS = Object.freeze(OPENING_STORY_BEATS.map(beat => beat.id));
-export const OPENING_STORY_FIRST_GUIDE_BEAT = OPENING_STORY_BEAT_IDS.indexOf("ai-greeting");
-export const OPENING_STORY_CHOICE_BEAT = OPENING_STORY_BEAT_IDS.indexOf("ai-choose");
-
+export const OPENING_STORY_FIRST_GUIDE_BEAT = OPENING_STORY_BEAT_IDS.indexOf("call-cat");
+export const OPENING_STORY_CHOICE_BEAT = OPENING_STORY_BEAT_IDS.indexOf("call-form");
 /** The beat index a stored resume id points at, or 0 for anything unknown. */
 export function openingStoryResumeIndex(id) {
   const index = OPENING_STORY_BEAT_IDS.indexOf(id);
