@@ -14,8 +14,8 @@ import { openWorldLobby, worldLobbySeats, worldLobbyTimes } from './worldLobby.j
 import { mountWorldTamerPick } from './worldTamerPick.js';
 import { openWorldPortal, crossWorldGate, closeWorldTrip } from './worldGateFx.js';
 import { createWorldGlobe } from './worldGlobe.js';
-import { createWorldRun } from './worldRun.js';
-import { createWorldZoneTerrain, WORLD_TILE, WORLD_ZONE_SIZE } from './worldZoneTerrain.js';
+import { createWorldRun, worldStartSpot } from './worldRun.js';
+import { createWorldZoneTerrain, WORLD_ZONE_SIZE } from './worldZoneTerrain.js';
 import { createWorldFog } from './worldFog.js';
 import { mountZoneScene } from './worldZoneScene.js';
 import { createZoneBattle as fieldBattle } from './worldBattle.js';
@@ -395,19 +395,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     return terrains.get(zone.mapId);
   };
   const fogOf = zone => { if (!fogs.has(zone.mapId)) fogs.set(zone.mapId, createWorldFog()); return fogs.get(zone.mapId); };
-  // A roomy spot near the middle of the start zone, away from every pack.
-  function startPoint(zone) {
-    const ground = terrainOf(zone), packs = zone.spawns?.packs ?? [];
-    let best = null, score = -Infinity;
-    for (let ty = 30; ty < 150; ty += 6) for (let tx = 30; tx < 150; tx += 6) {
-      const x = tx * WORLD_TILE + 8, y = ty * WORLD_TILE + 8;
-      if (!ground.fits(x, y, 24)) continue;
-      const fromPacks = Math.min(400, ...packs.map(pack => Math.hypot(pack.x - x, pack.y - y)));
-      const value = fromPacks - Math.hypot(x - WORLD_ZONE_SIZE / 2, y - WORLD_ZONE_SIZE / 2) * 0.3;
-      if (value > score) { score = value; best = { x, y }; }
-    }
-    return best ?? ground.nearestOpen(WORLD_ZONE_SIZE / 2, WORLD_ZONE_SIZE / 2, 6, 60) ?? { x: WORLD_ZONE_SIZE / 2, y: WORLD_ZONE_SIZE / 2 };
-  }
+  // A roomy spot near the middle of the start zone, away from every pack (worldRun.js).
+  const startPoint = zone => worldStartSpot(zone, terrainOf(zone));
   async function enterZone(zone, entry, carry) {
     fieldHud.reset(); boonPick.reset(); eventHud.reset();
     zoneMapId = zone.mapId; fodderFacings.clear();

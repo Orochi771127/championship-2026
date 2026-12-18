@@ -23,13 +23,15 @@ const homeOf = locale => (String(locale ?? '').startsWith('zh') ? 'zh' : locale 
 
 /**
  * The other entrants of a trip: `count` of them, seats 1..count (the player is seat 0).
- * taken: the player's own name and look, which no other entrant repeats.
+ * taken: the player's own name and look, which no other entrant repeats; a shared trip: `names` and `looks` of
+ * every person on it.
  * Returns [{ seat, name, look, ai }].
  */
 export function rollWorldEntrants(random, { count = WORLD_ENTRANT_COUNT - 1, locale = 'zh-Hant', taken = {} } = {}) {
   const pools = { han: random.shuffle([...NAMES.han]), kana: random.shuffle([...NAMES.kana]), latin: random.shuffle([...NAMES.latin]) };
-  const used = new Set(taken.name ? [String(taken.name).trim().toLowerCase()] : []);
-  const looks = random.shuffle([...Array(WORLD_TAMER_COUNT).keys()].filter(look => look !== taken.look));
+  const used = new Set([taken.name, ...(taken.names ?? [])].filter(Boolean).map(name => String(name).trim().toLowerCase()));
+  const takenLooks = new Set([taken.look, ...(taken.looks ?? [])]);
+  const looks = random.shuffle([...Array(WORLD_TAMER_COUNT).keys()].filter(look => !takenLooks.has(look)));
   const mix = MIX[homeOf(locale)], entrants = [];
   for (let seat = 1; seat <= count; seat++) {
     let name = null;
