@@ -70,6 +70,13 @@ test('two apps exchange Link teams, run one canonical battle and persist no Link
     for(let tick=0;tick<30000&&!hostSource.getView().outcome.ended;tick++){hostSource.tick();guestSource.tick();}
     assert.deepEqual(hostSource.getView().outcome,guestSource.getView().outcome,'both devices simulate the same canonical host-first battle');
     assert.equal(hostRuntime.outcome().winningTeam,1-guestRuntime.outcome().winningTeam);
+    // The result table: both devices count the same damage and knock-outs per partner, and a wiped team was knocked out by someone.
+    const hostDamage=hostRuntime.getDamageRecord(),guestDamage=guestRuntime.getDamageRecord();
+    assert.deepEqual([...hostDamage.damage].sort(),[...guestDamage.damage].sort(),'both devices count the same damage per partner');
+    assert.deepEqual([...hostDamage.knockouts].sort(),[...guestDamage.knockouts].sort(),'both devices count the same knock-outs per partner');
+    assert.ok([...hostDamage.damage.values()].reduce((sum,value)=>sum+value,0)>0,'damage was counted');
+    const downed=hostSource.getView().combatants.filter(c=>c?.present!==false&&c?.down).length;
+    assert.equal([...hostDamage.knockouts.values()].reduce((sum,value)=>sum+value,0),downed,'every partner that is down was knocked out by someone');
     const hostResult=hostRuntime.getSettlementResult(),guestResult=guestRuntime.getSettlementResult();
     assert.equal(hostResult.individualResults,undefined);assert.equal(guestResult.individualResults,undefined);
     assert.notEqual(hostResult.outcomeEntries[0],guestResult.outcomeEntries[0]);

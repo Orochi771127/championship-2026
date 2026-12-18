@@ -1924,9 +1924,12 @@ function battleSummaryFor(attemptId) {
   const tally = battleSummaryTally;
   if (!tally || tally.attemptId !== attemptId || !tally.final) return null;
   const {combatants, localTeam} = tally.final;
+  // The battle rules' own count when the runtime keeps one: two phones in one room then show the same table.
+  // The count rebuilt from redraws (tally) stays as the fallback for a runtime without it.
+  const record = battleRuntime?.getDamageRecord?.() ?? tally;
   const rows = combatants.filter(c => c?.present !== false && c?.speciesId).map(c => ({slot: c.slot, name: tally.names.get(c.slot) ?? c.displayName ?? '',
     side: c.team === localTeam ? 'player' : 'opponent', team: c.team === localTeam ? 0 : 1, down: Boolean(c.down),
-    damage: tally.damage.get(c.slot) ?? 0, knockouts: tally.knockouts.get(c.slot) ?? 0}));
+    damage: record.damage.get(c.slot) ?? 0, knockouts: record.knockouts.get(c.slot) ?? 0}));
   return rows.length ? {rows} : null;
 }
 let battleProgressBefore = null;
