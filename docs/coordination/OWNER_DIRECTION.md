@@ -1,5 +1,25 @@
 # Championship Owner Direction
 
+<!-- record-id: RANCH_AWAY_TIME_20261218 -->
+## 2026-12-18 — Partners' time goes on while the player is away
+
+Owner, with a phone screenshot of every partner asleep at 16:13: 「為什麼下午4:13這些夥伴還會再睡覺嗎？」, then 「玩家的夥伴的時間。在玩家沒有上線的時候也可以照常計算嗎？」. The Owner approved the proposal below with 「嗯 好做完後自我審查沒問題就合併更新到正式站cyberpartnergame.com」. OWNER_APPROVED_ADAPTATION; it replaces the rule of 2026-11-02 that only growth counts offline, and only up to twelve hours.
+
+Cause: the ranch runs only on its own screen. A partner asleep when the game closed kept its full tiredness and started the same sleep over on every opening.
+
+| Time away from the ranch (game closed, background, hunt, battle, other screens) | Rule |
+|---|---|
+| Growth | counts in full to the end of the stage; the evolution waits for the player |
+| Sleep | runs out and comes back on the ranch's own clock and the 22:00-07:00 nap |
+| HP, TP, stress | the slow HP recovery counts; infirmaries and the hot spring keep treating |
+| Hunger | counts, but stops at the hungry bubble (satiety 2) |
+| Food left out | unchanged: at most twelve hours |
+| Sickness, collapse, death, droppings, training, affection, journal rewards | never |
+
+Code: `raising/realtimeAwayTime.js` (the rules) and `catchUpRanch` in the app. The time is the device's own; a server clock for signed-in players is a separate step that needs its own yes.
+
+Same day, same approval: the ranch dock stays hidden until the ranch is mounted (its unstyled square keys used to flash on opening), and the brag card says CYBER PARTNER: TOURNAMENT instead of the project's working name.
+
 <!-- record-id: STORY_STOP_BLEED_20261218 -->
 ## 2026-12-18 — Story mode: Ai-chan opens the story map, continuity holes closed
 
@@ -1597,7 +1617,7 @@ OWNER_APPROVED_ADAPTATION. ROM growth, hatch and evolution functions and tables 
 - Unlock conditions are the former evolution conditions; former lifetime-only routes use the standard ones (tier 1: race counter ≥ 30 and 8 battles; tier 2: race counter ≥ 60, 16 battles, win 50%). SSR metals unlock a tier-1 form, UR metals a tier-2 form; three shards of one family fuse into the next rarity.
 - Opponents that were 覺醒體/究極體 start as the 成熟期 that bursts into the same form; the five title fixtures restricted to 覺醒體/究極體 accept a 成熟期 with that tier unlocked. Hunts no longer spawn 覺醒體 (each entry becomes a 成熟期 that bursts into it); capturable species absent from every map are placed by element, race and gate fee.
 - Saves: a partner that is already 覺醒體/究極體 returns to its 成熟期 ancestor with that form unlocked.
-- Real time (same day): natural growth to 成熟期 takes about 1.5 days, offline included up to 12 hours; offline never causes sickness, hunger or death.
+- Real time (same day): natural growth to 成熟期 takes about 1.5 days, offline included up to 12 hours; offline never causes sickness, hunger or death. (The offline part is replaced by `RANCH_AWAY_TIME_20261218`.)
 - Real-time clock (REALTIME_V1, `src/championship/time/realtimeClock.js`; Owner 2026-11-02 「時間要改成跟現實世界一樣」「取消快轉」): the ranch clock is the device's local time and the calendar keeps eight days a season (about eight real days). No 22:00 day end; 22:00-07:00 is a night nap in which a touch, feeding or treatment wakes a partner for ten minutes, and the End Day entry becomes 「讓拍檔休息」. Age runs at 0.5 / 0.8 / 0.533 / 0.1 native units a second for egg / 幼年期 I / 幼年期 II / 成長期 (about 2 min / 30 min / 3 h / 32 h), 0.05 from 成熟期 for care pacing. A hunt keeps its own 480-hunt-minute countdown. Up to 12 hours count while closed, as age only and never past the end of a stage, so an evolution waits for the player. The field is lit for morning / day / dusk / night. `?clock=native` keeps the fast clock; tests and harnesses default to NATIVE.
 - Awakening raising (Owner 2026-11-02, approving the awakening plan with his decisions: 「不要剝奪玩家養成更高階的型態的樂趣」; then 「後台自己有這些資料，但是玩家他們要能夠理解的」): burst forms are raised on the ranch and learned in a first-awakening ceremony there (tap the crest that glows from 80 % and flashes at 100 %; hex shell, then the learned card; a tier-2 form plays through its tier-1 form), registered in the encyclopedia and shown on the ranch for ten minutes; a learned look can be kept on the ranch at any time. No tamer rank gate. Progress = the form's own conditions plus item energy: shards +8/+15/+25 %, SSR metals +50 % (tier 1) / +30 % (tier 2), items at most 60 %; a UR metal fills the form and lifts its rebirth gate. Rebirth keeps learned forms; core-transcendence stars (bond ≥ 80 and one SSR/UR metal each, at most five) count as rebirths; the account remembers learned forms and halves their point and battle thresholds. Battle: the player's partner waits for the player's call when its gauge is full (six seconds at most, at once below 30 % HP); damage taken below 30 % HP fills the gauge ×1.5, bond adds up to 20 %; opponents warn from 80 %; bloodline colours and perks (艾瑪 gauge +20 %, 貝塔 no weakness, 時晶 +4 s, 時鋼 heal 15 %, 時輪 quicker cooldowns/actions, 星核 multiplier +0.1). Real-time ranch training: entering cages trains at most once per five minutes, staying trains every five minutes, a battle or hunt adds one (a minute after the last at the earliest); each point family's best cage gives +10. Players read one progress bar and one or two plain hints per form (where to train, battles left, stars needed), never the raw conditions. The relay uses each ranch partner's own learned form and bloodline.
 - Gacha metal health fixes (Owner 2026-11-02 「修」 after an item health check): the bag's metal note follows the awakening rules (on a 成熟期 「催化進化」 adds awakening energy: shards +8/15/25 %, SSR metals +50 %, tier 2 +30 %, items stop at 60 %, a UR fills it and waives the rebirth gate) instead of the old SSR/UR unlock wording; near the 60 % cap a metal's button and receipt show what it really adds; the metal card names the bloodline it inscribes with its perk (超新星金屬 → 「星核：爆裂威力更強」).
