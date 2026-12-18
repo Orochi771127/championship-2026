@@ -159,7 +159,8 @@ export function mountRoomLobby(panel, { service, game, codeLength = 4, start, on
           void start(state.prepared, { session, state });
         }
         break;
-      case "failed": say(onlineText("roomFailed", { reason: onlineReasonText(state.reason) }), "error"); break;
+      // A guest who typed a room number failed to join, not to open a room (2026-12-18 official-site test N01).
+      case "failed": say(onlineText(state.role === "guest" ? "joinFailed" : "roomFailed", { reason: onlineReasonText(state.reason) }), "error"); break;
       case "cancelled": say(onlineText("roomCancelled")); break;
       default: say("");
     }
@@ -169,7 +170,7 @@ export function mountRoomLobby(panel, { service, game, codeLength = 4, start, on
     if (!ids.length) { say(onlineText("ownTeamNeeded"), "error"); return; }
     let adapter = null;
     try { adapter = await service.roomAdapter(); }
-    catch (error) { say(onlineText("roomFailed", { reason: onlineReasonText(error?.reason ?? error?.message) }), "error"); return; }
+    catch (error) { say(onlineText(role === "guest" ? "joinFailed" : "roomFailed", { reason: onlineReasonText(error?.reason ?? error?.message) }), "error"); return; }
     session?.dispose(); handedOff = false;
     session = createPvpRoomSession({ adapter, game, codeLength, setTimer, clearTimer });
     session.subscribe(paint);

@@ -147,23 +147,26 @@ test('long-word languages: the System keys keep their words inside the frame and
 
 // F01 (keys under 44px). The keys keep their drawn size (eight dock keys cannot be 44px wide on a 375px phone);
 // what grows is where a press counts: a key's whole column of the rail, the gaps between the card keys, and the
-// battle-select arrows are simply 44px.
+// battle-select arrows are simply 44px. Official-site test 2026-12-18: the dock's 4px gaps and the card's 6px gaps
+// make every column 44px wide on a 375px phone.
 test('small keys are pressed over a larger area than they are drawn', () => {
   const arcade = source('src/championship/app/ui/arcade.css');
   const dock = ':root[data-theme="arcade"] body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .cm-toolbar[data-mode="1"] .cm-toolbar__cell';
   const at = arcade.indexOf(`${dock}::after {`);
   assert.ok(at > 0, 'dock key press area');
   const rule = arcade.slice(at, arcade.indexOf('}', at));
-  assert.match(rule, /content: "";[^]*display: block;[^]*position: absolute;[^]*inset: -9px -3px;[^]*background: none;/);
-  assert.ok(arcade.includes(`${dock}[data-menu-id="MANAGEMENT"]::after { left: -7px; }`));
+  assert.match(rule, /content: "";[^]*display: block;[^]*position: absolute;[^]*inset: -9px -4px;[^]*background: none;/);
+  assert.ok(arcade.includes(`${dock}[data-menu-id="MANAGEMENT"]::after { left: -9px; }`));
   const layout = source('src/championship/app/ui/screenLayout.css');
   const keys = ':root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion :is(.int-rh2-companion__nav, .int-rh2-companion__close, .int-rh2-companion__boost)';
   assert.ok(layout.includes(`${keys} { position: relative; }`));
-  assert.ok(layout.includes(`${keys}::after { content: ""; position: absolute; inset: -5px -4px; }`));
+  assert.ok(layout.includes(`${keys}::after { content: ""; position: absolute; inset: -5px; }`));
+  assert.ok(layout.includes(':root[data-theme="arcade"] body .int-rh2-root .int-rh2-companion__actions { gap: 7px; }\n  /* Round keys: one size'));
   const vs5 = source('src/championship/app/vs5Styles.css');
   assert.match(vs5, /\.cm-vs5-prism__turn \{[^}]*width: 44px; height: 44px;/);
   assert.match(vs5, /\.cm-vs5-prism__hint \{[^}]*position: relative; \}/);
   assert.ok(vs5.includes('.cm-vs5-prism__hint::after { content: ""; position: absolute; inset: -10px -2px; }'));
   const page = source('championship.html');
-  for (const sheet of ['vs5Styles.css', 'ui/arcade.css', 'ui/screenLayout.css']) assert.ok(page.includes(`${sheet}?v=touch-20261218`), sheet);
+  assert.ok(page.includes('vs5Styles.css?v=touch-20261218'), 'vs5Styles.css');
+  for (const sheet of ['ui/arcade.css', 'ui/screenLayout.css']) assert.ok(page.includes(`${sheet}?v=site-fixes-20261218`), sheet);
 });

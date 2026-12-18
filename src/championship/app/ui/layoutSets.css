@@ -746,6 +746,13 @@ body:not([data-desktop-raising]) .int-rh2-root:has(.int-rh2-companion[data-open=
   letter-spacing: 0.02em;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
 }
+/* Desktop (mouse): the hint and the mail key share the lower-left lane over the dock, so with a letter waiting the
+   hint starts to the key's right (2026-12-18 official-site test F06: the key covered 「點選拍檔…」 and its hand).
+   Before the short-landscape block below, which keeps its own spacing when both apply. */
+:root body[data-desktop-raising]:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .int-rh2-root:has(.int-rh2-mail-icon:not([hidden])) .int-rh2-hint {
+  left: calc(8px + var(--safe-left) + 64px);
+  max-width: min(560px, calc(100% - 16px - 128px - var(--safe-left) - var(--safe-right)));
+}
 @media (max-height: 500px) and (orientation: landscape) {
   :root[data-theme="arcade"] body:has(#cm-root[data-active-screen="RAISING_HOME"]:not([hidden])) .int-rh2-hint {
     top: auto;

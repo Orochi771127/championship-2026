@@ -1991,8 +1991,10 @@ body[data-day-period="NIGHT"] .int-rh2-field-host::after { background-color: rgb
 .cm-skill-hand { position: absolute; left: 0; right: 0; bottom: 0; height: 0; z-index: 40; pointer-events: none; }
 .cm-skill-hand[hidden] { display: none; }
 /* The hand peeks from the bottom edge, but its names must stay on screen: at -28px only the top 4px of a name showed
-   on a phone held upright (2026-12-18 play test). -12px is the world map hand's own peek, less two for the larger tilt. */
-.cm-skill-card { --fan: 0; --drag: 0px; --wait: 1; position: absolute; left: calc(42% - 32px + var(--fan) * 44px); bottom: calc(-12px + env(safe-area-inset-bottom, 0px));
+   on a phone held upright (2026-12-18 play test). -12px is the world map hand's own peek, less two for the larger tilt.
+   54px between cards: at 44 each card covered the last word of the name on the card to its left (「令」 of 指令;
+   official-site test 2026-12-18 F05). With the 9° tilt a 4-character name needs about 52. */
+.cm-skill-card { --fan: 0; --drag: 0px; --wait: 1; position: absolute; left: calc(42% - 32px + var(--fan) * 54px); bottom: calc(-12px + env(safe-area-inset-bottom, 0px));
   width: 64px; height: 92px; padding: 0; border: 3px solid #0e101a; border-radius: 12px; background: linear-gradient(180deg, #fffaf0, #f1e6c9); color: #0e101a; font: inherit;
   box-shadow: 0 5px 0 #0e101a; transform-origin: 50% 120%; transform: translateY(var(--drag)) rotate(calc(var(--fan) * 9deg)); pointer-events: auto; cursor: grab;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;

@@ -23,6 +23,9 @@
 .cm-online__status { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--c-surface-2); font-size: calc(13px * var(--text-scale, 1)); font-weight: 800; line-height: 1.45; word-break: break-word; }
 .cm-online__status[data-tone="ok"] { background: var(--c-success-soft); color: var(--c-success); }
 .cm-online__status[data-tone="error"] { background: var(--c-danger-soft); color: var(--c-danger-text); }
+/* A .cm-online card stays dark in every theme, so its failed line keeps light words: the theme's dark red
+ * (#a3192a in arcade) was hard to read on it (2026-12-18 official-site test N01). */
+:root .cm-online .cm-online__status[data-tone="error"] { background: rgba(255, 92, 92, 0.22); color: #ffc9c6; }
 .cm-online__status[hidden], .cm-online__form[hidden], .cm-online__roomcode[hidden], .cm-online__tag[hidden], .cm-online__note[hidden] { display: none; }
 .cm-online__actions, .cm-online__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 :root body .cm-online__button.cm-online__button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 3px solid var(--ax-ink, #1c1c26); background: var(--c-surface-2); color: var(--c-text-1); font-weight: 900; font-size: calc(14px * var(--text-scale, 1)); cursor: pointer;
