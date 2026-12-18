@@ -80,15 +80,20 @@ test('two people who walk into the same zone share its fight', () => {
   const trip = tripOf({ people: 2, seed: 22 });
   run(trip, 0.2);
   const [a, b] = trip.people();
+  const heard = [];
   // Walk A towards B's zone, one step at a time along the map.
   for (let hops = 0; hops < 8 && trip.zoneOf('S1') !== trip.zoneOf('S2'); hops++) {
     const target = trip.people()[1].mapId, world = trip.world;
     const steps = new Map([[target, 0]]), queue = [target];
     for (let head = 0; head < queue.length; head++) for (const exit of world.zones.find(zone => zone.mapId === queue[head]).exits) if (!steps.has(exit.toMap)) { steps.set(exit.toMap, steps.get(queue[head]) + 1); queue.push(exit.toMap); }
-    walkOut(trip, 'S1', exits => exits.reduce((best, exit) => (steps.get(exit.toMap) < steps.get(best.toMap) ? exit : best)));
-    run(trip, 0.5);
+    heard.push(...walkOut(trip, 'S1', exits => exits.reduce((best, exit) => (steps.get(exit.toMap) < steps.get(best.toMap) ? exit : best))).events);
+    heard.push(...run(trip, 0.5));
   }
   assert.equal(trip.zoneOf('S1'), trip.zoneOf('S2'), `${a.mapId} -> ${b.mapId}`);
+  // B hears A walk in as they would hear one of the game's entrants; A is not told of themself.
+  const enter = of(heard, 'RIVAL_ENTER').filter(event => event.teamId === 'S1');
+  assert.equal(enter.length, 1);
+  assert.equal(enter[0].mapId, trip.people()[1].mapId); assert.equal(enter[0].except, 'S1'); assert.equal(enter[0].name, a.name);
   assert.deepEqual(trip.zoneOf('S1').seats(), ['S2', 'S1']);
   assert.equal(trip.seatOf('S1').state.enemies, trip.seatOf('S2').state.enemies);
   assert.equal(trip.diagnostics().zones, 1);
@@ -158,6 +163,8 @@ test('the trip ends when everybody is out, and at its last minute at the latest'
   events = run(short, 5);
   assert.equal(short.status, 'DONE');
   assert.deepEqual(of(events, 'RUN_END').map(event => event.summary.reason), ['TIME', 'TIME']);
+  // Every person ends at the last minute and no entrant does: news of those falls would name the people.
+  assert.equal(of(events, 'RIVAL_DEFEATED').filter(event => event.teamId === 'S1' || event.teamId === 'S2').length, 0);
 });
 
 test('a trip replays exactly from the same seed, people and hands', () => {

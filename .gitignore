@@ -64,3 +64,5 @@ _tmp_*
 # Local review descriptors contain intake metadata. Public render projections
 # must pass the closed artifact boundary before they can replace these inputs.
 assets/production/characters/accepted-20261010/*/ranch-streaming-v1/*/runtime.review.json
+# wrangler dev keeps its local server state here
+.wrangler/

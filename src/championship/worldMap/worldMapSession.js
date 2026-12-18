@@ -10,7 +10,8 @@ import { buildTripWorld, START_MAP } from './worldLayoutPlanner.js';
 import { worldTamerAvatar, WORLD_TAMER_DEFAULT } from './worldTamerArt.js';
 import { createWorldRandom } from './worldRandom.js';
 import { rollWorldEntrants } from './worldEntrants.js';
-import { openWorldLobby, worldLobbySeats, worldLobbyTimes } from './worldLobby.js';
+import { openWorldLobby, openWorldMatching, worldLobbySeats, worldLobbyTimes } from './worldLobby.js';
+import { joinWorldTrip, worldServerFromPage } from './worldOnline.js';
 import { mountWorldTamerPick } from './worldTamerPick.js';
 import { openWorldPortal, crossWorldGate, closeWorldTrip } from './worldGateFx.js';
 import { createWorldGlobe } from './worldGlobe.js';
@@ -22,7 +23,7 @@ import { createZoneBattle as fieldBattle } from './worldBattle.js';
 import { createWorldBattleFx } from './worldBattleFx.js';
 import { dataArenaArtRecord, loadDataArenaCharacter } from '../presentation/dataArena/dataArenaRoster.js';
 import { preloadPbMoveParts } from '../presentation/dataArena/dataArenaPbPartLibrary.js';
-import { worldKitMoveIds } from './worldBattleMoves.js';
+import { resolveWorldPartner, worldKitMoveIds } from './worldBattleMoves.js';
 import { uiText as T } from '../text/uiText.js';
 import { RELAY_ROSTER } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { setActionPortrait, clearActionPortrait } from '../presentation/juicy/actionPortrait.js';
@@ -105,9 +106,11 @@ const ensureStyles = (() => {
  * createZoneBattle: batch 2's battle factory; the placeholder until then.
  * playerName() / locale (WORLD_SIXTEEN_20261218): the player's own tamer name for their seat on the way in, and the
  *   language most of the other entrants' names are in.
+ * server (WORLD_ONLINE_20261218, INTERNAL TEST): the trip server's address. Only the local QA page has one
+ *   (?worldServer=, worldOnline.js); with it the trip is shared with whoever else joins and the server runs it.
  */
 export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], profileOf = () => null, powerOf = () => 1, burstOf = () => null,
-  tamerAvatar = null, tamerChoice = null, createZoneBattle = fieldBattle, battleFx = createWorldBattleFx, tripLoadout = () => null, overclock = null, onTripEnd = () => {}, zoneName = id => id, seed = null, onExit = () => {}, parent = document.body, soak = false, playerName = () => '', locale = 'zh-Hant' }) {
+  tamerAvatar = null, tamerChoice = null, createZoneBattle = fieldBattle, battleFx = createWorldBattleFx, tripLoadout = () => null, overclock = null, onTripEnd = () => {}, zoneName = id => id, seed = null, onExit = () => {}, parent = document.body, soak = false, playerName = () => '', locale = 'zh-Hant', server = worldServerFromPage() }) {
   await ensureStyles();
   const lifetime = new AbortController(), { signal } = lifetime;
   const root = document.createElement('section');
@@ -175,6 +178,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   const boonPick = mountWorldBoonPick({ host: hud, badge: pick('.wm-level'), battle: () => battle, signal,
     reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
   let stage = null, closed = false, scene = null, battle = null, run = null, terrain = null, partner = null, zoneLife = null, globe = null;
+  // WORLD_ONLINE_20261218: the line to the trip server when the trip is shared (null: the one-person trip).
+  let link = null;
   // Batches 2-3: what the trip takes along ({ bring, hand } from the save), and its one settlement.
   let loadout = {}, tripId = null, settled = false;
   // Batch B: talent and 超頻協議 perks for every zone of the trip (loadout's bring and hand go to the first zone only).
@@ -216,6 +221,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   async function close() {
     if (closed) return; closed = true;
     settleTrip('ABANDONED');
+    link?.close();
+    if (link) delete globalThis.__worldOnlineQA;
     lifetime.abort();
     if (stage) stage.app.ticker.remove(tick);
     removeInput();
@@ -397,7 +404,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   const fogOf = zone => { if (!fogs.has(zone.mapId)) fogs.set(zone.mapId, createWorldFog()); return fogs.get(zone.mapId); };
   // A roomy spot near the middle of the start zone, away from every pack (worldRun.js).
   const startPoint = zone => worldStartSpot(zone, terrainOf(zone));
-  async function enterZone(zone, entry, carry) {
+  async function enterZone(zone, entry, carry, given = null) {
     fieldHud.reset(); boonPick.reset(); eventHud.reset();
     zoneMapId = zone.mapId; fodderFacings.clear();
     scene?.dispose(); scene = null;
@@ -408,7 +415,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     await ticks(1);
     terrain = terrainOf(zone);
     // `world`: batch 2's AI teams travel between zones and its danger warning points at the nearest way out.
-    battle = createZoneBattle({ terrain, zone, entry, carry, partner, world: run.world, seed: (run.world.seed ^ (run.crossings * 0x9E37)) >>> 0, boonChoice: 'PAUSE', perks, entrants: carry ? null : tripEntrants, ...(carry ? null : loadout) });
+    // A shared trip's fight is the server's (worldOnline.js); the one-person trip makes its own.
+    battle = given ?? createZoneBattle({ terrain, zone, entry, carry, partner, world: run.world, seed: (run.world.seed ^ (run.crossings * 0x9E37)) >>> 0, boonChoice: 'PAUSE', perks, entrants: carry ? null : tripEntrants, ...(carry ? null : loadout) });
     const moveArt = preloadMoveArt();
     await preloadBodies();
     await moveArt;
@@ -429,6 +437,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   }
 
   async function begin(entry) {
+    if (server) return beginOnline(entry);
     busy = true;
     pick('.wm-pick').hidden = true;
     // A new world every trip (Owner 2026-11-30); ?worldSeed=N replays one.
@@ -476,6 +485,72 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       console.error('WORLD_MAP_OPEN_FAILED', error);
       pick('.wm-end b').textContent = T('載入失敗，請再試一次。');
       pick('.wm-end').hidden = false;
+    } finally { busy = false; }
+  }
+
+  // ---- A shared trip (WORLD_ONLINE_20261218, internal test) -----------------------------------------
+  // The wait says only "matching" and how long; the trip's sixteen seats show when it starts. The server runs the
+  // trip: everybody starts even (no supplies, cards, talents or 超頻協議 on a shared trip yet) and it moves the tamer
+  // between zones. What is taken home is paid as the one-person trip pays it.
+  async function beginOnline(entry) {
+    busy = true;
+    pick('.wm-pick').hidden = true;
+    const ownLook = tamerChoice?.current?.() ?? WORLD_TAMER_DEFAULT, ownName = String(playerName?.() ?? '').trim() || T('你');
+    const quick = soak || (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+    let matching = openWorldMatching({ host: root, player: { name: ownName, look: ownLook }, quick }), portal = null;
+    try {
+      partner = { instanceId: entry.instanceId, speciesId: dataArenaArtRecord(entry.speciesId) ? entry.speciesId : FALLBACK_SPECIES.PARTNER,
+        profile: null, name: entry.name, power: 1, burst: null };
+      link = joinWorldTrip({ server, hello: { name: ownName, look: ownLook, partner: { speciesId: partner.speciesId }, locale },
+        kitOf: speciesId => { try { return resolveWorldPartner({ speciesId }); } catch { return null; } } });
+      void link.waiting.then(({ fillBy }) => matching?.waitUntil(fillBy));
+      stage = await ensureStage(stageHost, signal);
+      expansions = await loadExpansions();
+      tamer = await loadTamerSheet(PIXI, chosenTamer()).catch(error => { console.warn('[world map] tamer sheet', error); return placeholderTamer(PIXI); });
+      const start = await link.started;
+      signal.throwIfAborted();
+      const world = buildTripWorld(expansions, { seed: start.world });
+      loadout = {}; perks = null; tripId = `o${start.world}.${Date.now().toString(36)}`; settled = false;
+      run = createWorldRun(world, { startAt: startPoint, startMap: start.mapId });
+      try { globe = createWorldGlobe({ host: root, world, ticker: stage.app.ticker, zoneName }); }
+      catch (error) { console.warn('WORLD_MAP_GLOBE_UNAVAILABLE', error); globe = null; }
+      fodderSkins.clear();
+      await matching.fill(start.board, start.seat);
+      signal.throwIfAborted();
+      matching.dispose(); matching = null;
+      portal = openWorldPortal({ host: root, zoneName: zoneName(run.zone.mapId) });
+      portal.progress(0.65);
+      await enterZone(run.zone, run.entry, null, link.battle);
+      stage.app.ticker.add(tick);
+      hud.hidden = false;
+      bindInput();
+      void portal.open();
+      // QA (the local page only, like the switch itself): what the shared trip's screen holds, read-only.
+      globalThis.__worldOnlineQA = Object.freeze({ get state() { return battle?.state ?? null; }, get zone() { return run?.zone ?? null; }, get busy() { return busy; }, get seat() { return link?.seat ?? null; } });
+    } catch (error) {
+      matching?.dispose(); portal?.dispose();
+      link?.close(); link = null;
+      if (signal.aborted) return;
+      console.error('WORLD_MAP_ONLINE_FAILED', error);
+      pick('.wm-end b').textContent = T('載入失敗，請再試一次。');
+      pick('.wm-end').hidden = false;
+    } finally { busy = false; }
+  }
+  /** The server moved the tamer to `mapId`: the field pulls back into the globe and comes down on the next zone. */
+  async function hopOnline(mapId) {
+    busy = true;
+    battle.step(0, { x: 0, y: 0 });   // the stick lets go: the tamer stands while the next zone loads
+    const from = run.zone.mapId, exit = run.zone.exits.find(way => way.toMap === mapId);
+    const work = async () => {
+      if (exit) run.cross(exit);
+      else run = createWorldRun(run.world, { startAt: startPoint, startMap: mapId });
+      await enterZone(run.zone, run.entry, null, link.battle);
+    };
+    try {
+      if (globe) {
+        globe.update({ at: from, been: run.visited(), marks: run.visited() });
+        await globe.hop({ from, to: mapId, work, reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
+      } else await crossWorldGate(`→ ${zoneName(mapId)}`, work);
     } finally { busy = false; }
   }
 
@@ -556,7 +631,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     else if (action === 'stay') pick('.wm-leave').hidden = true;
     else if (action === 'leave-now') {
       pick('.wm-leave').hidden = true;
-      if (battle?.state.status === 'RUNNING' && !busy && !soak) { settleTrip('ABANDONED'); endTrip('ABANDONED', battle.summary?.() ?? null); }
+      if (battle?.state.status === 'RUNNING' && !busy && !soak) { battle.quit?.(); settleTrip('ABANDONED'); endTrip('ABANDONED', battle.summary?.() ?? null); }
     }
     else if (action === 'burst') battle?.burst?.();
     else if (action === 'bank') battle?.bank?.();
@@ -679,7 +754,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     ending = true; busy = true;
     void closeWorldTrip({ result, summary, leave: () => close() }).catch(error => { console.error('WORLD_MAP_END_FAILED', error); void close(); });
   }
-  let impactReadyAt = 0;
+  let impactReadyAt = 0, artCheckAt = 0;
   function tick(ticker) {
     if (closed || busy || !battle || !scene) return;
     const dt = Math.min(ticker.deltaMS, 100) / 1000, state = battle.state;
@@ -713,7 +788,17 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     fieldHud.frame(state, events, dt);
     boonPick.frame(state);
     eventHud.frame(state, events);
-    if (state.status === 'RUNNING') {
+    if (link) {
+      // A shared trip: the server moves the tamer between zones; the screen follows (and loads who walks in).
+      if (state.status === 'RUNNING' && state.mapId && state.mapId !== zoneMapId) {
+        void hopOnline(state.mapId).catch(error => { if (!signal.aborted) console.error('WORLD_MAP_CROSS_FAILED', error); });
+        return;
+      }
+      if (performance.now() > artCheckAt) {
+        artCheckAt = performance.now() + 500;
+        if (state.enemies.some(unit => art.pending(unit) && !bundleLoads.has(speciesOf(unit)))) void preloadBodies().catch(error => console.warn('[world map] entrant art', error));
+      }
+    } else if (state.status === 'RUNNING') {
       const step = run.check(state.tamer.x, state.tamer.y);
       if (step) {
         void crossTo(step).catch(error => { if (!signal.aborted) console.error('WORLD_MAP_CROSS_FAILED', error); });

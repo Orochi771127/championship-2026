@@ -23,9 +23,25 @@ export const TRIP_ROOM_RULES = Object.freeze({
   nameChars: 12,
   controlBytes: 1024, controlsPerWindow: 90, controlWindowMs: 10000, sticksPerSecond: 25
 });
-const VERBS = new Set(['setStrategy', 'focus', 'recall', 'dodge', 'castSkill', 'burst', 'useItem', 'activateEvent', 'buy', 'chooseBoon', 'throwCard', 'bank', 'leave']);
-// What a person may pass to a move: numbers and short ids only.
-const argOk = value => (typeof value === 'number' && Number.isFinite(value) && Math.abs(value) < 1e6) || (typeof value === 'string' && value.length <= 48) || value === null;
+// What a person may pass to each move, argument by argument: the game's own moves only, and for each the shape of what
+// the one-person game passes (worldBattle.js seat API). Anything else is not run.
+const id = value => value === null || (Number.isSafeInteger(value) && value >= 0);
+const unit = value => typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 1.5;
+const spot = value => typeof value === 'number' && Number.isFinite(value) && value >= -1000 && value <= 10000;
+const small = top => value => Number.isInteger(value) && value >= 0 && value < top;
+const word = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(value);
+const VERBS = Object.freeze({
+  setStrategy: [word], focus: [id], recall: [], dodge: [unit, unit], castSkill: [small(4)], burst: [], useItem: [word],
+  activateEvent: [id], buy: [small(12)], chooseBoon: [small(6)], throwCard: [small(8), spot, spot], bank: [], leave: []
+});
+/** The move's arguments when they fit its shape (missing trailing ones are left to the move's defaults), else null. */
+export function tripMoveArgs(verb, args) {
+  const shape = Object.hasOwn(VERBS, verb) ? VERBS[verb] : null;
+  if (!shape) return null;
+  const given = Array.isArray(args) ? args : [];
+  if (given.length > shape.length) return null;
+  return given.every((value, index) => shape[index](value)) ? given : null;
+}
 
 /** A name as a person typed it: one line, no control characters, at most nameChars characters. */
 export function tripName(text, rules = TRIP_ROOM_RULES) {
@@ -98,11 +114,11 @@ export function createTripRoom({ id, now, makeTrip, partnerOk = () => true, seed
     if (msg.k === 'in') {
       const x = Number(msg.x), y = Number(msg.y);
       if (Number.isFinite(x) && Number.isFinite(y)) { const far = Math.hypot(x, y); seat.stick = far > 1 ? { x: x / far, y: y / far } : far > 0.02 ? { x, y } : null; }
-    } else if (msg.k === 'do' && phase === 'PLAY' && VERBS.has(msg.verb)) {
-      const args = Array.isArray(msg.a) ? msg.a.slice(0, 3) : [];
-      if (args.every(argOk)) {
+    } else if (msg.k === 'do' && phase === 'PLAY') {
+      const args = tripMoveArgs(msg.verb, msg.a);
+      if (args) {
         const answer = trip.act(seat.pid, msg.verb, ...args);
-        if (msg.n !== undefined) send(token, { k: 'did', n: msg.n, ok: answer !== null && answer !== false });
+        if (msg.n === 'ping' || (Number.isSafeInteger(msg.n) && msg.n >= 0)) send(token, { k: 'did', n: msg.n, ok: answer !== null && answer !== false });
       }
     } else if (msg.k === 'bye') {
       if (phase === 'PLAY') trip.quit(seat.pid);
@@ -129,6 +145,7 @@ export function createTripRoom({ id, now, makeTrip, partnerOk = () => true, seed
       if (!seat.online) continue;
       const person = people[seat.index];
       for (const event of events) {
+        if (event.except === person.id) continue;
         if (event.seat !== undefined ? event.seat === person.id : event.trip || event.type === 'TRIP_END' || event.mapId === person.mapId) seat.events.push(event);
       }
     }
@@ -165,8 +182,8 @@ export function createTripRoom({ id, now, makeTrip, partnerOk = () => true, seed
     if (trip.status !== 'RUNNING' || t - startedAt > rules.wallMs) {
       if (trip.status === 'RUNNING') for (const person of trip.people()) trip.quit(person.id);
       route(trip.takeEvents());
-      const results = trip.people().map(person => ({ seat: person.seat, name: person.name, result: person.status }));
-      for (const seat of order) if (seat.online) send(seat.token, { k: 'over', e: worldEventsFor(trip, seat.pid, seat.events, seat.memo), end: seat.ended ? undefined : { result: trip.people()[seat.index].status, summary: trip.people()[seat.index].summary }, results });
+      // No list of how the people did: next to the board of sixteen it would say which seats were the game's.
+      for (const seat of order) if (seat.online) send(seat.token, { k: 'over', e: worldEventsFor(trip, seat.pid, seat.events, seat.memo), end: seat.ended ? undefined : { result: trip.people()[seat.index].status, summary: trip.people()[seat.index].summary } });
       phase = 'OVER';
       return { out: flush(), over: true, next: null, closing };
     }

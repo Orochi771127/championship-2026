@@ -100,6 +100,7 @@ export function createWorldTrip({ world, terrainOf, seed, people: guests, locale
         if (person?.status === 'RUNNING') finish(person);
         event.summary = person?.summary ?? event.summary;
       }
+      if (hush !== null && event.type === 'RIVAL_DEFEATED' && event.teamId === hush) continue;
       if (TRIP_NEWS.has(event.type)) { event.trip = true; feed.push(event); if (feed.length > rules.feed) feed.shift(); }
       events.push(event);
     }
@@ -121,9 +122,13 @@ export function createWorldTrip({ world, terrainOf, seed, people: guests, locale
   // ---- people ------------------------------------------------------------------------------
   function enter(person, entry, carry) {
     const mapId = person.run.zone.mapId, core = open.get(mapId) ?? openZone(mapId);
+    const company = core.seats().length > 0;
     person.core = core; person.mapId = mapId;
     person.api = core.join({ id: person.id, entry, carry, partner: person.partner, perks: person.perks, name: person.name, look: person.look,
       ...(carry ? null : { bring: person.bring, hand: person.hand }) });
+    // Whoever is already here hears them walk in, as they hear one of the game's entrants (worldTeams.js): an arrival
+    // nobody announced would say who it is. The person themself is not told (`except`).
+    if (company) say({ type: 'RIVAL_ENTER', teamId: person.id, name: person.name, mapId, x: person.api.state.tamer.x, y: person.api.state.tamer.y, except: person.id });
   }
   function cross(person, exit) {
     const from = person.mapId, carry = person.api.carryOut();
@@ -138,10 +143,14 @@ export function createWorldTrip({ world, terrainOf, seed, people: guests, locale
     person.summary = person.api.summary();
     person.summary = { ...person.summary, entrants: { seats: rules.seats, left: left() } };
   }
+  // The last minute ends every person still out there at once, and only people: that news would name them all.
+  let hush = null;
   function fall(person, reason) {
     if (person.status !== 'RUNNING') return;
     person.api.forfeit();
+    hush = reason === 'TIME' ? person.id : null;
     collect(person.core, person.mapId);
+    hush = null;
     if (person.status === 'RUNNING') finish(person);
     person.summary.reason = reason;
   }

@@ -4,11 +4,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { TRIP_ROOM_RULES, createTripRoom, tripName } from '../server/world-trip/tripRoom.mjs';
+import { TRIP_ROOM_RULES, createTripRoom, tripMoveArgs, tripName } from '../server/world-trip/tripRoom.mjs';
 import { lobbyClass, tripClass, tripEntry } from '../server/world-trip/tripObject.mjs';
 import { partnerOk, tripMaker } from '../server/world-trip/tripWorld.mjs';
 import { WORLD_TRIP_RULES } from '../src/championship/worldMap/worldTrip.js';
-import { createWorldMirror } from '../src/championship/worldMap/worldWire.js';
+import { createWorldMirror, worldEventsFor } from '../src/championship/worldMap/worldWire.js';
+import { joinWorldTrip, worldServerFromPage } from '../src/championship/worldMap/worldOnline.js';
+import { resolveWorldPartner } from '../src/championship/worldMap/worldBattleMoves.js';
 
 const expansions = JSON.parse(readFileSync(new URL('../src/data/championship/catalogs/hunt-art-expansions-20261023.json', import.meta.url), 'utf8'));
 const makeTrip = tripMaker(expansions);
@@ -115,6 +117,43 @@ test('the beat: ten views a second, sticks move the tamer, moves answer by numbe
   assert.equal(room.hear(b, { k: 'in', x: 1e300, y: NaN }, t).out.length, 0);
 });
 
+test('each move takes only what the game passes it: a picked boon is a small number, never a name', () => {
+  assert.equal(tripMoveArgs('chooseBoon', ['constructor']), null);
+  assert.equal(tripMoveArgs('chooseBoon', [99]), null);
+  assert.deepEqual(tripMoveArgs('chooseBoon', [1]), [1]);
+  assert.equal(tripMoveArgs('buy', ['__proto__']), null);
+  assert.equal(tripMoveArgs('castSkill', [0.5]), null);
+  assert.deepEqual(tripMoveArgs('throwCard', [2, 1400.5, 900]), [2, 1400.5, 900]);
+  assert.equal(tripMoveArgs('throwCard', [2, 1400, 900, 1]), null, 'no more than the move takes');
+  assert.equal(tripMoveArgs('useItem', ['bad id!']), null);
+  assert.deepEqual(tripMoveArgs('useItem', ['ITEM_HEAL_S']), ['ITEM_HEAL_S']);
+  assert.deepEqual(tripMoveArgs('recall', undefined), []);
+  assert.equal(tripMoveArgs('hasOwnProperty', []), null);
+  assert.equal(tripMoveArgs('toString', []), null);
+  const { room, tokens } = started(2);
+  const t = T0 + TRIP_ROOM_RULES.fillMs + 100;
+  assert.equal(room.hear(tokens[0], { k: 'do', verb: 'chooseBoon', a: ['constructor'], n: 1 }, t).out.length, 0, 'not run, not answered');
+  assert.equal(room.hear(tokens[0], { k: 'do', verb: 'recall', n: { x: 1 } }, t).out.length, 0, 'an odd number tag gets no answer');
+});
+
+test('news of an entrant reads the same whoever plays the seat', () => {
+  // The game's entrants and people make their news in different places; a device sees one shape.
+  const trip = makeTrip({ seed: 3, worldSeed: 5, locale: 'zh-Hant', people: [{ id: 'S1', seat: 0, name: '阿明', look: 1, partner: { speciesId: SPECIES[0] } }] });
+  const memo = {};
+  const sent = worldEventsFor(trip, 'S1', [
+    { type: 'RIVAL_DEFEATED', teamId: 'R4', name: '小黑', mapId: 'hm01', at: 12, away: true, by: null, x: 1, y: 2, trip: true },
+    { type: 'RIVAL_DEFEATED', teamId: 'S1', name: '阿明', mapId: 'hm01', at: 12, by: 'R4', byName: '小黑', x: 3, y: 4, trip: true },
+    { type: 'RIVAL_ENTER', teamId: 'R5', name: '月見', mapId: 'hm01', x: 5, y: 6, speciesId: 'species-035', level: 3 },
+    { type: 'RIVAL_HOSTILE', teamId: 'R5', name: '月見', reason: 'HIT', x: 5, y: 6, seat: 'S1' }
+  ], memo);
+  for (const event of sent) {
+    for (const key of ['at', 'away', 'mapId', 'trip', 'seat', 'speciesId', 'level', 'reason']) assert.equal(key in event, false, `${event.type} sends ${key}`);
+  }
+  assert.deepEqual(Object.keys(sent[0]).sort(), ['by', 'name', 'teamId', 'type']);
+  assertNothingTells(sent);
+});
+
+
 test('a dropped line: the seat waits, the device comes back with its token and is drawn in again', () => {
   const { room, tokens } = started(2);
   const [a] = tokens, trip = room.trip, pid = trip.people()[0].id;
@@ -157,7 +196,9 @@ test('the end: everybody is told how it went, and only the server keeps who play
   const out = play(room, ['tok-a', 'tok-b'], T0 + TRIP_ROOM_RULES.fillMs, 4000);
   const over = to(out, 'tok-a').find(msg => msg.k === 'over');
   assert.ok(over, 'the trip ended');
-  assert.equal(over.results.length, 2);
+  assert.equal('results' in over, false, 'no list of how the people did: it would say which seats were the game\'s');
+  const falls = out.filter(entry => entry.msg.e).flatMap(entry => entry.msg.e).filter(event => event.type === 'RIVAL_DEFEATED');
+  assert.equal(falls.length, 0, 'the last minute ends every person at once and says so of nobody');
   const ends = to(out, 'tok-a').filter(msg => msg.end);
   assert.equal(ends.length, 1, 'one end for each person');
   assert.equal(ends[0].end.summary.entrants.seats, 16);
@@ -198,8 +239,15 @@ class ServerSocket {
   accept() {}
   addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
   emit(type, event = {}) { for (const fn of this.listeners[type] ?? []) fn(event); }
-  send(text) { if (this.readyState !== 1) throw new TypeError('closed'); this.out.push(text); }
-  close(code, reason) { if (this.readyState >= 2) return; this.readyState = 3; this.closed = { code, reason }; this.emit('close', { code }); }
+  send(text) {
+    if (this.readyState !== 1) throw new TypeError('closed');
+    if (this.peer) { const peer = this.peer; queueMicrotask(() => peer.onmessage?.({ data: text })); } else this.out.push(text);
+  }
+  close(code, reason) {
+    if (this.readyState >= 2) return;
+    this.readyState = 3; this.closed = { code, reason }; this.emit('close', { code });
+    if (this.peer) { const peer = this.peer; peer.readyState = 3; queueMicrotask(() => peer.onclose?.({ code, reason })); }
+  }
   take() { const got = this.out.map(text => JSON.parse(text)); this.out = []; return got; }
 }
 globalThis.WebSocketPair = class { constructor() { this[1] = new ServerSocket(); this[0] = { server: this[1] }; } };
@@ -207,6 +255,8 @@ const NodeResponse = globalThis.Response;
 class StandInResponse {
   constructor(body, init = {}) { Object.assign(this, { body, status: init.status ?? 200, webSocket: init.webSocket ?? null, headers: new Headers(init.headers ?? {}) }); }
   static json(value, init = {}) { return Object.assign(new StandInResponse(JSON.stringify(value), init), { value }); }
+  get ok() { return this.status < 400; }
+  async json() { return JSON.parse(this.body); }
 }
 function storage() {
   const store = new Map(), ctx = { alarm: null };
@@ -226,7 +276,8 @@ function storage() {
 }
 /** The Cloudflare side: namespaces of objects by name, the trip's timer, and the clock. */
 function cloud({ make = makeTrip } = {}) {
-  const timers = { list: new Map(), next: 1, setInterval(fn, ms) { const id = this.next++; this.list.set(id, { fn, ms, at: clock.t + ms }); return id; }, clearInterval(id) { this.list.delete(id); } };
+  const timers = { list: new Map(), next: 1, setInterval(fn, ms) { const id = this.next++; this.list.set(id, { fn, ms, at: clock.t + ms }); return id; }, clearInterval(id) { this.list.delete(id); },
+    later(ms, fn) { const id = this.next++; this.list.set(id, { fn: () => { this.list.delete(id); fn(); }, ms: Infinity, at: clock.t + ms }); return id; } };
   const Base = class { constructor(ctx, env) { this.ctx = ctx; this.env = env; } };
   const Trip = tripClass(Base, { makeTrip: make, partnerOk, now: () => clock.t, timers });
   const Lobby = lobbyClass(Base, { now: () => clock.t });
@@ -234,8 +285,28 @@ function cloud({ make = makeTrip } = {}) {
   const space = Kind => { const objects = new Map(); return { objects, idFromName: name => name, get: name => { if (!objects.has(name)) objects.set(name, new Kind(storage(), env)); return objects.get(name); } }; };
   env.TRIPS = space(Trip); env.LOBBY = space(Lobby);
   const ask = (path, init = {}) => tripEntry.fetch(new Request(`https://world.example${path}`, { ...init, headers: { Origin: 'http://127.0.0.1:8791', ...(init.headers ?? {}) } }), env);
+  /** A device's WebSocket, joined to the trip object's end of the line. */
+  class DeviceSocket {
+    constructor(url) {
+      this.readyState = 0;
+      const http = url.replace(/^ws/, 'http').replace('world.example', 'world.example');
+      void tripEntry.fetch(new Request(http, { headers: { Origin: 'http://127.0.0.1:8791', Upgrade: 'websocket' } }), env).then(answer => {
+        const server = answer.webSocket.server;
+        this.server = server; server.peer = this;
+        const early = server.out.splice(0, server.out.length);
+        if (server.readyState !== 1) { this.readyState = 3; for (const text of early) this.onmessage?.({ data: text }); this.onclose?.(server.closed ?? { code: 1006 }); return; }
+        this.readyState = 1; this.onopen?.();
+        for (const text of early) this.onmessage?.({ data: text });
+      });
+    }
+    send(text) { if (this.readyState === 1) this.server.emit('message', { data: text }); }
+    close(code = 1000, reason = '') { if (this.readyState >= 2) return; this.readyState = 3; this.server?.close(code, reason); }
+  }
+  const device = hello => joinWorldTrip({ server: 'https://world.example', hello, WebSocketImpl: DeviceSocket, clock: () => clock.t,
+    wait: (ms, fn) => timers.later(ms, fn), kitOf: speciesId => resolveWorldPartner({ speciesId }),
+    fetchImpl: (url, init) => tripEntry.fetch(new Request(url, { ...init, headers: { Origin: 'http://127.0.0.1:8791' } }), env) });
   return {
-    env, timers,
+    env, timers, device,
     lobby: () => env.LOBBY.get('lobby'),
     seat: async (not = '') => (await ask(`/trips${not ? `?not=${not}` : ''}`, { method: 'POST' })).value.trip,
     async line(trip, token = null) {
@@ -318,4 +389,90 @@ test('through the Worker: coming back with a token, a stranger\'s token, and a l
     assert.equal(back.closed?.reason, 'TOO_LARGE');
     for (const timer of [...c.timers.list.keys()]) c.timers.clearInterval(timer);
   } finally { globalThis.Response = NodeResponse; }
+});
+
+test("two devices on one trip: the wait, the start, a shared field, moves, and each one's end", async () => {
+  globalThis.Response = StandInResponse;
+  try {
+    clock.t = T0 + 20_000_000;
+    const c = cloud({ make: shortTrip });
+    const flush = () => new Promise(resolve => setImmediate(resolve));
+    const one = c.device({ name: '阿明', look: 2, partner: { speciesId: SPECIES[0] }, locale: 'zh-Hant' });
+    await flush(); await flush();
+    const two = c.device({ name: '小晴', look: 5, partner: { speciesId: SPECIES[1] }, locale: 'zh-Hant' });
+    const waitOne = await one.waiting;
+    assert.ok(waitOne.fillBy > clock.t);
+    let starts = null;
+    void Promise.all([one.started, two.started]).then(both => { starts = both; });
+    await c.advance(TRIP_ROOM_RULES.fillMs + 500);
+    await flush();
+    assert.ok(starts, 'both devices were told the trip started');
+    assert.equal(starts[0].board.length, 16);
+    assert.equal(starts[0].world, starts[1].world, 'one world for both');
+    const state = one.battle.state, events = [];
+    assert.equal(state.tamer.kind, 'TAMER');
+    assert.ok(state.mapId);
+    for (let i = 0; i < 20; i++) {
+      one.battle.step(0.05, { x: 1, y: 0 }); two.battle.step(0.05, null);
+      events.push(...one.battle.takeEvents());
+      await c.advance(50); await flush();
+    }
+    assert.ok(Number.isFinite(state.tamer.x) && state.time > 0);
+    assert.ok(one.battle.dodge(-1, 0), 'a dodge goes to the server');
+    for (let i = 0; i < 60 && !events.some(event => event.type === 'RUN_END'); i++) {
+      one.battle.step(0.05, null); two.battle.step(0.05, null);
+      events.push(...one.battle.takeEvents());
+      await c.advance(50); await flush();
+    }
+    const end = events.filter(event => event.type === 'RUN_END');
+    assert.equal(end.length, 1, 'one end for the person');
+    assert.ok(one.battle.summary(), 'the summary to pay out');
+    assert.equal(one.phase, 'OVER');
+    assertNothingTells(events);
+  } finally { globalThis.Response = NodeResponse; }
+});
+
+test('the online switch is only on the local QA page', () => {
+  assert.equal(worldServerFromPage({ hostname: 'cyberpartnergame.com', search: '?worldServer=https://evil.example' }), null);
+  assert.equal(worldServerFromPage({ hostname: '127.0.0.1', search: '' }), null);
+  assert.equal(worldServerFromPage({ hostname: '127.0.0.1', search: '?worldServer=javascript:alert(1)' }), null);
+  assert.equal(worldServerFromPage({ hostname: '127.0.0.1', search: '?worldServer=https://world.example/x' }), 'https://world.example');
+});
+
+test('the device: a seat the server no longer holds ends the trip at once, with what the screen showed', async () => {
+  const lines = [];
+  class Line {
+    constructor(url) { this.url = url; this.readyState = 0; this.sent = []; lines.push(this); queueMicrotask(() => { this.readyState = 1; this.onopen?.(); }); }
+    send(text) { this.sent.push(JSON.parse(text)); }
+    close() { this.readyState = 3; }
+    tell(msg) { this.onmessage?.({ data: JSON.stringify(msg) }); }
+    cut() { this.readyState = 3; this.onclose?.({ code: 1006, reason: '' }); }
+  }
+  let now = 0;
+  const waits = [];
+  const link = joinWorldTrip({ server: 'http://127.0.0.1:1', hello: hello(0), WebSocketImpl: Line, kitOf: speciesId => resolveWorldPartner({ speciesId }),
+    fetchImpl: async () => ({ ok: true, json: async () => ({ trip: 'abcdefghij' }) }), clock: () => now, wait: (ms, fn) => waits.push({ at: now + ms, fn }) });
+  for (let i = 0; i < 5 && !lines[0]?.sent.length; i++) await new Promise(resolve => setTimeout(resolve, 0));
+  const room = roomOf(), first = lines[0];
+  const sat = room.sit({ hello: first.sent[0], newToken: 'tok-x' }, T0);
+  for (const msg of to(sat.out, 'tok-x')) first.tell(msg);
+  for (const msg of to(room.pump(T0 + TRIP_ROOM_RULES.fillMs).out, 'tok-x')) first.tell(msg);
+  assert.equal(link.phase, 'PLAY');
+  for (let t = T0 + TRIP_ROOM_RULES.fillMs + 50; t <= T0 + TRIP_ROOM_RULES.fillMs + 1000; t += 50) for (const msg of to(room.pump(t).out, 'tok-x')) first.tell(msg);
+  now = 5000;
+  first.cut();
+  waits.splice(0).filter(entry => entry.fn.name === 'open').forEach(entry => entry.fn());
+  for (let i = 0; i < 5 && lines.length < 2; i++) await new Promise(resolve => setTimeout(resolve, 0));
+  assert.match(lines[1].url, /token=tok-x/, 'back with its token');
+  lines[1].tell({ k: 'refused', reason: 'SEAT_GONE' });
+  const ends = link.battle.takeEvents().filter(event => event.type === 'RUN_END');
+  assert.equal(ends.length, 1);
+  assert.equal(ends[0].result, 'DEFEATED');
+  assert.equal(Math.round(ends[0].summary.time), 5, 'the time on the trip, not zero');
+  assert.equal(ends[0].summary.level, 1);
+  assert.equal(ends[0].summary.entrants.seats, 16);
+  assert.equal(link.phase, 'FAILED');
+  // Walking away (the ✕ question) before the server's word comes: the same kind of summary, never an empty one.
+  assert.ok(link.battle.summary().time > 0);
+  link.close();
 });

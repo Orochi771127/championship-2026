@@ -17,6 +17,14 @@ export const WORLD_VIEW_RULES = Object.freeze({ reach: 1100 });
 const EXTRAS = ['maxHp', 'hitUntil', 'flashUntil', 'burnUntil', 'poisonUntil', 'attackUntil', 'attackAngle', 'castId', 'alert', 'energy', 'speciesId'];
 const TEAM_KEYS = new Set(['teamId', 'by', 'foe', 'team']);
 const SEAT_KINDS = Object.freeze({ TAMER: 'RIVAL_TAMER', PARTNER: 'RIVAL_PARTNER' });
+// What an entrant's news may carry, whoever plays the seat: the game's entrants and people make them in different places
+// (worldTeams.js, worldBattle.js, worldTrip.js), and any field only one of them has would tell them apart.
+const ENTRANT_NEWS = Object.freeze({
+  RIVAL_ENTER: ['teamId', 'name', 'x', 'y'], RIVAL_HOSTILE: ['teamId', 'name', 'x', 'y'], RIVAL_CALM: ['teamId', 'name'],
+  RIVAL_DEFEATED: ['teamId', 'name', 'by', 'byName'], RIVAL_EXTRACTED: ['teamId', 'name']
+});
+// Never sent: whose seat an event is for, the trip's routing, its clock, and how the game settled an entrant out of sight.
+const UNSENT = new Set(['seat', 'trip', 'mapId', 'at', 'away', 'except']);
 
 // ---- the server's half ------------------------------------------------------------------------
 
@@ -124,7 +132,7 @@ export function worldView(trip, id, memo, rules = WORLD_VIEW_RULES) {
 
   // The person's own: what their HUD shows. Small, and sent only when it changed.
   const own = {
-    status: st.status, danger: zone.danger, dangerProgress: round(zone.dangerProgress), level: st.level, xp: st.xp, xpToNext: st.xpToNext,
+    status: st.status, danger: zone.danger, dangerProgress: round(zone.dangerProgress), level: st.level, xp: st.xp, xpToNext: st.xpToNext, kills: st.kills ?? 0, bossKills: st.bossKills ?? 0,
     coins: st.coins, carried: { coins: st.carried?.coins ?? st.coins }, banked: { coins: st.banked?.coins ?? 0 },
     focusId: st.focusId ?? null, recallUntil: round(st.recallUntil ?? 0), dodgeReadyAt: round(st.dodgeReadyAt ?? 0),
     burst: st.burst ? { available: Boolean(st.burst.available), gauge: round(st.burst.gauge ?? 0), max: st.burst.max ?? 1, phase: st.burst.phase ?? 'NONE' } : null,
@@ -161,9 +169,9 @@ export function worldEventsFor(trip, id, events, memo) {
   const name = team => (team === id ? 'P' : masks.get(team) ?? team);
   const out = [];
   for (const event of events) {
-    const copy = {};
+    const copy = {}, news = ENTRANT_NEWS[event.type];
     for (const [key, value] of Object.entries(event)) {
-      if (key === 'seat' || key === 'trip' || key === 'mapId') continue;
+      if (UNSENT.has(key) || (news && key !== 'type' && !news.includes(key))) continue;
       if (TEAM_KEYS.has(key) && typeof value === 'string') copy[key] = name(value);
       else if (key === 'mark' && value && typeof value === 'object') copy.mark = core ? markFor(value, id, core, masks) : null;
       else copy[key] = value;
@@ -183,8 +191,9 @@ const BLANK_BODY = () => ({ id: 0, kind: 'MINION', team: 'W', speciesId: null, x
 
 /**
  * The client's copy of its zone. kitOf(speciesId) -> a partner's kit (resolveWorldPartner(...)), for the effects'
- * art preloading; it is called once per partner and kept. Returns { state, rivals(), kit, apply(view, at), reset() }.
- * `apply` takes a view and the client's clock; positions are kept as targets the client glides to (glide()).
+ * art preloading; it is called once per species and kept. Returns { state, apply(view, { lead }), glide(dt), setLeft,
+ * rivals(), kit, speed, body(id) }. Positions are targets the client glides to; `lead` (seconds) puts the person's own
+ * tamer that far ahead of the server's place along its way, so a stick the server has not heard yet is not undone.
  */
 export function createWorldMirror({ kitOf = () => null } = {}) {
   const state = {
@@ -193,13 +202,15 @@ export function createWorldMirror({ kitOf = () => null } = {}) {
     tamer: BLANK_BODY(), partner: BLANK_BODY(), enemies: [], bullets: [], telegraphs: [], chests: [], drops: [], zones: [], events: [], rivals: [], feed: []
   };
   state.tamer.kind = 'TAMER'; state.partner.kind = 'PARTNER';
-  const bodies = new Map();       // id -> body object (kept for the zone)
+  const bodies = new Map();       // id -> body object on the field now
+  const parked = new Map();       // id -> body object that went out of reach: the scene still holds it, so it comes back as itself
   const kits = new Map();
   let rivalList = [], ownKit = null, speed = 0;
 
   function reset(mapId) {
-    bodies.clear(); state.enemies.length = 0; state.bullets.length = 0; state.telegraphs.length = 0;
+    bodies.clear(); parked.clear(); state.enemies.length = 0; state.bullets.length = 0; state.telegraphs.length = 0;
     state.chests.length = 0; state.drops.length = 0; state.zones.length = 0; state.events.length = 0; rivalList = [];
+    delete state.tamer.seen; delete state.partner.seen;
     state.mapId = mapId;
   }
   const kitFor = speciesId => { if (!kits.has(speciesId)) kits.set(speciesId, kitOf(speciesId)); return kits.get(speciesId); };
@@ -209,40 +220,58 @@ export function createWorldMirror({ kitOf = () => null } = {}) {
     list.length = 0;
     for (const item of items) list.push(Object.assign(byId.get(item.id) ?? {}, item));
   }
+  const OWN = new Set(['TAMER', 'PARTNER']);
+  function park(id) {
+    const body = bodies.get(id);
+    bodies.delete(id);
+    if (!body || OWN.has(body.kind)) return;
+    const at = state.enemies.indexOf(body);
+    if (at >= 0) state.enemies.splice(at, 1);
+    parked.set(id, body);
+  }
 
-  function apply(view) {
-    if (view.fresh || view.z !== state.mapId) reset(view.z);
-    state.time = view.zt;
+  function apply(view, { lead = 0 } = {}) {
+    // Another zone: everything starts again. The same zone sent afresh (a line that came back): the bodies it no
+    // longer names leave, the others keep their objects.
+    const again = Boolean(view.fresh) && view.z === state.mapId;
+    if (view.z !== state.mapId) reset(view.z);
+    // The server's clock wins when it is far off; otherwise the client's runs on and is pulled to it.
+    state.time = Math.abs(view.zt - state.time) > 0.3 ? view.zt : state.time + (view.zt - state.time) * 0.25;
     for (const [key, head] of Object.entries(view.n ?? {})) {
       const id = Number(key);
-      let body = head.k === 'TAMER' ? state.tamer : head.k === 'PARTNER' ? state.partner : bodies.get(id);
-      if (!body || (head.k !== 'TAMER' && head.k !== 'PARTNER' && body.kind !== head.k)) { body = BLANK_BODY(); bodies.set(id, body); }
+      let body = head.k === 'TAMER' ? state.tamer : head.k === 'PARTNER' ? state.partner : bodies.get(id) ?? parked.get(id);
+      if (!body || (!OWN.has(head.k) && body.kind !== head.k)) body = BLANK_BODY();
+      parked.delete(id);
       Object.assign(body, { id, kind: head.k, radius: head.r, speciesId: head.s ?? null });
       if (head.style) body.style = head.style;
-      if (head.hunter) body.hunter = true;
+      body.hunter = Boolean(head.hunter);
       if (head.name !== undefined) body.teamName = head.name;
       if (head.look !== undefined) body.look = head.look;
-      if (head.k === 'TAMER' || head.k === 'PARTNER') bodies.set(id, body);
+      bodies.set(id, body);
       if ((head.k === 'PARTNER' || head.k === 'RIVAL_PARTNER') && head.s) { body.kit = kitFor(head.s); if (head.k === 'PARTNER') ownKit = body.kit; }
-      if (head.k !== 'TAMER' && head.k !== 'PARTNER' && !state.enemies.includes(body)) state.enemies.push(body);
+      if (!OWN.has(head.k) && !state.enemies.includes(body)) state.enemies.push(body);
     }
-    for (const id of view.gone ?? []) {
-      const body = bodies.get(id);
-      bodies.delete(id);
-      if (body) { const at = state.enemies.indexOf(body); if (at >= 0) state.enemies.splice(at, 1); }
+    if (again) {
+      const named = new Set(Object.keys(view.n ?? {}).map(Number));
+      for (const id of [...bodies.keys()]) if (!named.has(id)) park(id);
     }
+    for (const id of view.gone ?? []) park(id);
     const list = view.b ?? [];
     for (let i = 0; i + 6 < list.length; i += 7) {
       const body = bodies.get(list[i]);
       if (!body) continue;
       body.tx = list[i + 1]; body.ty = list[i + 2]; body.vx = list[i + 3]; body.vy = list[i + 4]; body.hp = list[i + 5]; body.facing = list[i + 6];
-      if (body.seen === undefined) { body.x = body.tx; body.y = body.ty; body.seen = true; }
+      if (body === state.tamer && lead > 0) { body.tx += body.vx * lead; body.ty += body.vy * lead; }
+      if (!body.seen) { body.x = body.tx; body.y = body.ty; body.seen = true; }
     }
     for (const [key, changed] of Object.entries(view.x ?? {})) {
       const body = bodies.get(Number(key));
       if (!body) continue;
       for (const [field, value] of Object.entries(changed)) {
-        if (field === 'speciesId' && value !== body.speciesId && (body.kind === 'PARTNER' || body.kind === 'RIVAL_PARTNER')) body.kit = kitFor(value);
+        if (field === 'speciesId' && value !== body.speciesId && (body.kind === 'PARTNER' || body.kind === 'RIVAL_PARTNER')) {
+          body.kit = kitFor(value);
+          if (body.kind === 'PARTNER') ownKit = body.kit;
+        }
         body[field] = value;
       }
     }
@@ -269,22 +298,32 @@ export function createWorldMirror({ kitOf = () => null } = {}) {
     return state;
   }
 
+  /**
+   * How many of the trip's seats are still out there (the HUD's count): the board as the HUD reads it, every other
+   * seat an entry, the ones still out there ACTIVE. Nothing in it says who they are.
+   */
+  function setLeft(left, seats = 16) {
+    const others = Math.max(0, seats - 1), out = Math.max(0, Math.min(others, left - (state.tamer.hp > 0 && state.status === 'RUNNING' ? 1 : 0)));
+    if (state.rivals.length !== others) state.rivals = Array.from({ length: others }, () => ({ status: 'ACTIVE' }));
+    state.rivals.forEach((entry, index) => { entry.status = index < out ? 'ACTIVE' : 'OUT'; });
+  }
+
   /** Between views: bodies glide to where the server last put them, shots fly on. dt: seconds of the client's frame. */
   function glide(dt) {
-    const k = 1 - Math.exp(-dt * 12);
+    const k = 1 - Math.exp(-dt * 10);
     for (const body of bodies.values()) {
       if (body.tx === undefined) continue;
       // Ahead along the body's own speed, then pulled to the server's place.
       body.x += body.vx * dt; body.y += body.vy * dt;
-      body.x += (body.tx - body.x) * k; body.y += (body.ty - body.y) * k;
       body.tx += body.vx * dt; body.ty += body.vy * dt;
+      body.x += (body.tx - body.x) * k; body.y += (body.ty - body.y) * k;
     }
     for (const shot of state.bullets) { shot.x += shot.vx * dt; shot.y += shot.vy * dt; }
     state.time += dt;
   }
 
   return Object.freeze({
-    state, apply, glide, reset,
+    state, apply, glide, reset, setLeft,
     rivals: () => rivalList,
     get kit() { return ownKit; },
     get speed() { return speed; },
