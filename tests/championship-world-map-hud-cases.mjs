@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { worldNewsLine, worldSupplyHelps, worldCardAutoTarget, worldCardClamp, worldRivalName, WORLD_CARD_KEYS } from '../src/championship/worldMap/worldHud.js';
+import { worldNewsLine, worldSupplyHelps, worldCardAutoTarget, worldCardClamp, WORLD_CARD_KEYS } from '../src/championship/worldMap/worldHud.js';
 import { WORLD_ITEM_RULES, WORLD_FOE_CARDS, worldCardRadius } from '../src/championship/worldMap/worldItems.js';
 import { WORLD_TEAM_RULES } from '../src/championship/worldMap/worldTeams.js';
 
@@ -11,17 +11,23 @@ const source = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf
 const body = (x, y, extra = {}) => ({ x, y, hp: 10, maxHp: 10, ...extra });
 const fieldState = (extra = {}) => ({ tamer: body(1000, 1000), partner: body(1030, 1000), enemies: [], focusId: null, ...extra });
 
-test('every rival team has a name, and the news says who did what in a short line', () => {
-  for (let id = 0; id < WORLD_TEAM_RULES.names; id++) assert.ok(worldRivalName(id).length > 0);
+test('the news says which entrant did what in a short line, with the name as it was typed', () => {
+  assert.equal(WORLD_TEAM_RULES.count, 15, '16 entrants with the player');
   const lines = [
-    worldNewsLine({ type: 'RIVAL_ENTER', nameId: 2 }), worldNewsLine({ type: 'RIVAL_HOSTILE', nameId: 2 }),
-    worldNewsLine({ type: 'RIVAL_DEFEATED', nameId: 2, by: 'P' }), worldNewsLine({ type: 'RIVAL_DEFEATED', nameId: 2, by: 'R1' }),
-    worldNewsLine({ type: 'RIVAL_EXTRACTED', nameId: 2 }), worldNewsLine({ type: 'PICKUP', kind: 'CHARGE' }),
+    worldNewsLine({ type: 'RIVAL_ENTER', name: '小澄' }), worldNewsLine({ type: 'RIVAL_HOSTILE', name: '小澄' }),
+    worldNewsLine({ type: 'RIVAL_DEFEATED', name: '小澄', by: 'P' }), worldNewsLine({ type: 'RIVAL_DEFEATED', name: '小澄', by: null, away: true }),
+    worldNewsLine({ type: 'RIVAL_EXTRACTED', name: '小澄' }), worldNewsLine({ type: 'PICKUP', kind: 'CHARGE' }),
     worldNewsLine({ type: 'PICKUP', kind: 'ITEM', itemId: 'field:medkit' }), worldNewsLine({ type: 'BOSS_DOWN' }),
     worldNewsLine({ type: 'LEVEL_UP', level: 4 })
   ];
   for (const line of lines) { assert.ok(line?.text, 'a line'); assert.ok(line.text.length <= 14, `short: ${line.text}`); }
   assert.equal(lines[1].tone, 'bad');
+  for (const line of lines.slice(0, 5)) assert.ok(line.text.includes('小澄') && !line.text.includes('隊'), line.text);
+  // One entrant beating another, somewhere else on the trip: both names, the winner first.
+  const duel = worldNewsLine({ type: 'RIVAL_DEFEATED', name: 'Mochi07', by: 'R3', byName: 'ShiroFox', away: true });
+  assert.equal(duel.text, 'ShiroFox 擊倒 Mochi07');
+  // Nothing a line says tells a played seat from a person's.
+  assert.doesNotMatch(source('src/championship/worldMap/worldHud.js') + source('src/championship/worldMap/worldLobby.js') + source('src/championship/worldMap/worldZoneScene.js'), /\.ai\b|isAi|\bAI\b|電腦|機器人/);
   assert.equal(lines[2].tone, 'good');
   assert.match(lines[8].text, /4/);
   assert.equal(worldNewsLine({ type: 'HIT' }), null, 'not every event is news');

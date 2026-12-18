@@ -5201,6 +5201,9 @@ async function enterWorldMap() {
         choose: (index) => { const chosen = app.setWorldTamer(index); if (chosen.ok) autosave.request(); else console.warn('WORLD_MAP_TAMER_FAILED', chosen.reason); return chosen; }
       },
       zoneName: (mapId) => uiText(names.get(mapId) ?? mapId),
+      // WORLD_SIXTEEN_20261218: the player's seat among the trip's 16 entrants carries their own tamer name.
+      playerName: () => app.getOpeningState?.()?.trainerName ?? '',
+      locale: getLocale(),
       // Batches 2-3: what the trip takes along (the vigor drinks owned, the mode's own kit, the tamer's card hand) and
       // its one settlement through the game's own owners (WORLD_SURVIVAL_20261130).
       tripLoadout: () => ({ bring: app.getWorldSurvival().bring, hand: app.getBattleSkillHand?.(2) ?? null, perks: app.getWorldTripPerks?.() ?? null }),

@@ -42,7 +42,8 @@ function exitBand(exit) {
 }
 
 /**
- * art: { bodyOf(unit) -> {actor, sprite} | null, sheetTexture(unit, time) -> texture | null, sheetHeight?(unit) }.
+ * art: { bodyOf(unit) -> {actor, sprite} | null, sheetTexture(unit, time) -> texture | null, sheetHeight?(unit),
+ *   ready?(unit), pending?(unit): its own species' art is loaded / is still owed (the body is rebuilt once it is in) }.
  *   A unit with no body is drawn from a plain sheet at 2 world px per art px (the tamer, fodder minions).
  * zoneName(mapId) -> text shown on exits. fog: this zone's createWorldFog() for the trip.
  */
@@ -117,7 +118,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       contactShadow: { x: 0, y: 0, scale: { x: 1, y: 1 }, alpha: 1, visible: true, rotation: 0 },
       threeContactEllipses: [], nativeFramePresenter: { getSnapshot: () => snapshot }
     };
-    view = { unit, node, actor: body?.actor ?? null, castSeen: 0, height: (body ? null : art.sheetHeight?.(unit)) ?? ROLE_HEIGHT[unit.kind] ?? 40, owned: !body, speciesKey: art.speciesOf?.(unit) ?? null,
+    view = { unit, node, actor: body?.actor ?? null, castSeen: 0, height: (body ? null : art.sheetHeight?.(unit)) ?? ROLE_HEIGHT[unit.kind] ?? 40, owned: !body, speciesKey: art.pending?.(unit) ? null : art.speciesOf?.(unit) ?? null,
       wild: { wildId: `world:${unit.id}`, worldX: unit.x, worldY: unit.y, worldZ: 0, speciesId: unit.speciesId ?? null,
         instinct: unit.kind === 'ELITE' ? 'ELITE' : unit.kind === 'BOSS' ? 'ANCESTOR' : undefined } };
     views.set(unit.id, view);
@@ -369,9 +370,29 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       if (age < 0.25) marks.circle(ring.x, ring.y, ring.radius * 0.8).fill({ color: ring.color, alpha: 0.35 * (1 - age * 4) });
     }
   }
+  // WORLD_SIXTEEN_20261218: another entrant's name over their head, as any player's is; it turns red while they are after you.
+  const nameTags = new Map(), hostileTamers = new Set();
+  function drawNames(state) {
+    hostileTamers.clear();
+    for (const team of battle.rivals?.() ?? []) if (team.hostile) hostileTamers.add(team.tamerId);
+    for (const tag of nameTags.values()) tag.seen = false;
+    for (const unit of state.enemies) {
+      if (unit.kind !== 'RIVAL_TAMER' || !unit.teamName || unit.hp <= 0 || !fog.visibleAt(unit.x, unit.y)) continue;
+      let tag = nameTags.get(unit.id);
+      if (!tag) {
+        tag = { text: new PIXI.Text({ text: unit.teamName, style: textStyle(11, 0xffffff) }), seen: true };
+        tag.text.anchor.set(0.5, 1); labels.addChild(tag.text); nameTags.set(unit.id, tag);
+      }
+      tag.seen = true;
+      tag.text.tint = hostileTamers.has(unit.id) ? 0xff9a8a : 0xffffff;
+      tag.text.position.set(unit.x, unit.y - liftAt(unit.x, unit.y) - (views.get(unit.id)?.height ?? 40) - 11);
+    }
+    for (const [id, tag] of nameTags) if (!tag.seen) { tag.text.destroy(); nameTags.delete(id); }
+  }
   function drawBars() {
     const state = battle.state;
     bars.clear();
+    drawNames(state);
     for (const unit of [state.tamer, state.partner, ...state.enemies]) {
       if (unit.hp <= 0 || (!OWN.has(unit.kind) && (!unit.alert || !fog.visibleAt(unit.x, unit.y)))) continue;
       const view = views.get(unit.id), width = unit.kind === 'BOSS' ? 70 : 26, x = unit.x - width / 2, y = unit.y - liftAt(unit.x, unit.y) - (view?.height ?? 40) - 7;

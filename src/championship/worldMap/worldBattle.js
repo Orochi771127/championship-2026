@@ -51,7 +51,7 @@ export function insideWorldMark(mark, body, margin = 0) {
  * Optional: world (buildTripWorld(), lets AI teams travel between zones), bring
  * (supplements taken into the trip), hand (tamer card ids), roster (species override).
  */
-export function createZoneBattle({ terrain, zone, entry, carry = null, partner, seed = 1, world = null, bring = null, hand = null, roster = null, boonChoice = 'TIMED', rules = WORLD_BATTLE_RULES, perks = null }) {
+export function createZoneBattle({ terrain, zone, entry, carry = null, partner, seed = 1, world = null, bring = null, hand = null, roster = null, boonChoice = 'TIMED', rules = WORLD_BATTLE_RULES, perks = null, entrants = null }) {
   // What the trip's boons add (worldBoons.js). The fight reads this table at a few fixed places.
   const mods = fillWorldMods(emptyWorldMods(), carry?.boons);
   // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B, for the whole trip (every zone): the talent 疾步 makes the tamer
@@ -778,7 +778,9 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
     rules, state, random, terrain, nav, zone, tier, world, carry, memory, emit, alive, gap, hostile, foesOf, bodyById, teamOf, kitOf, teams, feuds,
     outsiders, tamers, makeBody, mods, spawnPack, wildAlive, setIntent, runIntent, stepTo, pace, held, hurt, heal, addStatus, addMark, grantXp, chargeBurst, wake,
     moveReady, startMove, moveDamage, attackReady, startAttack, stepCaster, insideMark: insideWorldMark, refreshStats, packs, zoneSpecies,
-    player: playerTeam, kitBase, nextId: () => nextId++
+    player: playerTeam, kitBase, nextId: () => nextId++,
+    // WORLD_SIXTEEN_20261218: the trip's other entrants (worldEntrants.js), rolled before the first zone so the way in can show them.
+    entrants
   };
   const systems = {};
   systems.boons = createWorldBoons(ctx, mods, { choice: boonChoice });
@@ -976,6 +978,8 @@ export function createZoneBattle({ terrain, zone, entry, carry = null, partner, 
         ...systems.items.carryOut(), ...systems.extraction.carryOut(), ...systems.teams.carryOut(), ...systems.boons.carryOut(), ...systems.events.carryOut()
       };
     },
+    /** The other entrants with a body in this zone: [{ id, name, look, plan, hostile, tamerId, partnerId, level }]. */
+    rivals: () => systems.teams.list(),
     /** The trip's result so far (banked and carried loot, level, kills, time). */
     summary: () => systems.extraction.summary(),
     diagnostics: () => ({ bodies: state.enemies.length + 2, wildAlive: wildAlive(), bullets: state.bullets.length, bulletsSkipped, marks: state.telegraphs.length, floods: nav.floods, packs: packs.length })
