@@ -33,15 +33,16 @@ test("every chapter validates, ends, and every key exists in all five locales", 
   assert.deepEqual(validateStoryRiftChapter(null), ["NO_BEATS"]);
 });
 
-test("the map's first cells replay the opening's call, keep the comment echoes, and Ai-chan speaks in place of NAVI", () => {
+test("the map's first cells recall the opening, keep the comment echoes, and Ai-chan speaks in place of NAVI", () => {
   const zh = STORY_RIFT_COPY["zh-Hant"];
-  // Owner 2026-12-18 「可以重寫開場」: the prologue replays the distress call; no lore retold, no feeding order.
-  assert.match(zh.PRO_T1_SEA, /外面有人嗎/);
-  assert.match(zh.PRO_T4_INVITE, /叩、叩/);
+  // Owner 2026-12-18/19: the prologue recalls the stranger's match, the signal and the player's own egg; no lore, no feeding order.
+  assert.match(zh.PRO_T1_SEA, /重播/);
+  assert.match(zh.PRO_T2_WORLD, /他們的暗號/);
+  assert.match(zh.PRO_T4_INVITE, /蛋.*回敲兩下/);
   assert.equal(zh.C1_ECHO_1, "只要贏過別人就好了吧…");
   assert.equal(zh.C1_ECHO_2, "為什麼沒有人看見我…");
   assert.doesNotMatch(zh.FR_NAVI_FEED, /【餵食】/);
-  assert.match(zh.FR_NAVI_BEFORE, /敲兩下/);
+  assert.match(zh.FR_NAVI_BEFORE, /敲了兩下/);
   assert.equal(STORY_RIFT_SPEAKERS.aichan.nameKey, "SPEAKER_AICHAN");
   for (const id of STORY_RIFT_CHAPTER_IDS) assert.ok(!storyRiftChapter(id).beats.some(beat => beat.speaker === "navi"), id);
   for (const text of Object.values(zh)) assert.ok(text.length <= 60, text);

@@ -2,7 +2,7 @@
 // The fixture does NOT prove save/gameplay state. The normal flow never injects state.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const {chromium,webkit}=require('playwright');
-const {playStory}=require('./championship-browser-opening.cjs'); // the one shared New Game story driver
+const {playStory,finishOpening}=require('./championship-browser-opening.cjs'); // the one shared New Game story driver
 const {resolveAsset,serveBuild}=require('./alternate-form-browser-support.cjs');
 const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
 const repo=path.resolve(process.env.HUD_SOURCE_ROOT||process.cwd()),out=path.resolve(process.env.CHAMPIONSHIP_QA_OUTPUT_ROOT||'.tmp/browser-qa','currency-layout');
@@ -108,8 +108,7 @@ const intersects=(a,b)=>a&&b&&Math.min(a.right,b.right)-Math.max(a.x,b.x)>1&&Mat
    await page.locator('#cm-login').click();await page.locator('#cm-new-game').click();
    const story=page.locator('.cm-opening-story'),deadline=Date.now()+120000;
    await playStory(page);
-   await page.locator('.cm-opening__envelope').click();await page.locator('.cm-opening__letter button').click();await page.locator('#cm-opening-name').fill('介面測試');await page.locator('.cm-opening__name button[type="submit"]').click();await page.locator('.cm-opening__choices button').first().click();
-   await page.locator('.cm-opening__envelope').click();await page.locator('.cm-opening__letter button').click();await page.locator('.cm-opening__letter button').click();if(await page.locator('[data-egg-confirm]').isVisible())await page.locator('[data-egg-confirm]').click();await page.locator('#cm-opening-name').fill('小夥伴');await page.locator('.cm-opening__name button[type="submit"]').click();
+   await finishOpening(page,{trainerName:'介面測試',eggName:'小夥伴'});
    await page.locator('#cm-root[data-active-screen="RAISING_HOME"]').waitFor();
    await page.locator('#cm-root[data-active-screen="RAISING_HOME"] canvas').first().waitFor({state:'visible',timeout:180000});
    await page.waitForFunction(()=>{const h=document.querySelector('.int-rh2-field-host');const a=JSON.parse(h?.dataset.residentAssets||'[]');return h?.dataset.loadState==='ready'&&a.length>0&&a.every(x=>x.state==='ready');},{},{timeout:180000});

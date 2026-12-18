@@ -1,0 +1,822 @@
+{
+ "schemaVersion": 1,
+ "assetId": "art:audio:opening:foley:r1",
+ "license": "CC0-1.0",
+ "sourcePacks": [
+  {
+   "pack": "kenney_casino-audio",
+   "license": "CC0-1.0",
+   "author": "Kenney (kenney.nl)",
+   "url": "https://kenney.nl/assets/casino-audio"
+  },
+  {
+   "pack": "kenney_impact-sounds",
+   "license": "CC0-1.0",
+   "author": "Kenney (kenney.nl)",
+   "url": "https://kenney.nl/assets/impact-sounds"
+  },
+  {
+   "pack": "kenney_rpg-audio",
+   "license": "CC0-1.0",
+   "author": "Kenney (kenney.nl)",
+   "url": "https://kenney.nl/assets/rpg-audio"
+  },
+  {
+   "pack": "oga_100-cc0-metal-and-wood-sfx",
+   "license": "CC0-1.0",
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx"
+  },
+  {
+   "pack": "oga_100-cc0-sfx",
+   "license": "CC0-1.0",
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/100-cc0-sfx"
+  },
+  {
+   "pack": "oga_100-cc0-sfx-2",
+   "license": "CC0-1.0",
+   "author": "rubberduck",
+   "url": "https://opengameart.org/content/100-cc0-sfx-2"
+  },
+  {
+   "pack": "oga_fireplace-sound-loop",
+   "license": "CC0-1.0",
+   "author": "PagDev",
+   "url": "https://opengameart.org/content/fireplace-sound-loop"
+  },
+  {
+   "pack": "oga_swishes-sound-pack",
+   "license": "CC0-1.0",
+   "author": "artisticdude",
+   "url": "https://opengameart.org/content/swishes-sound-pack"
+  },
+  {
+   "pack": "oga_wind1",
+   "license": "CC0-1.0",
+   "author": "Luke.RUSTLTD",
+   "url": "https://opengameart.org/content/wind1"
+  }
+ ],
+ "productionStatus": "OWNER_REQUESTED_OPENING_SFX_R1_20261218",
+ "madeBy": "Codex (gpt-6.3-astra) mixes of CC0 recordings plus in-house synthesis; levelled against bgm hexagon_cradles",
+ "humanApproved": false,
+ "runtimeScope": "PUBLIC_RUNTIME",
+ "publicReleasePermitted": true,
+ "shippingReady": false,
+ "sounds": [
+  {
+   "id": "replay-hit",
+   "src": "assets/production/original-opening-sfx-r1/replay-hit.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 43200,
+   "bytes": 86444,
+   "sha256": "02c8fe824d4054cb4892f464099f3ce5d968e676f46e184c624bebd8d6d16baf",
+   "sources": [
+    {
+     "pack": "oga_swishes-sound-pack",
+     "file": "swish-9.wav",
+     "sha256": "123883f006ce55feecbff11eea5f87c4493df4399989983037144570a23723c1",
+     "startMs": 34,
+     "atMs": 0,
+     "speed": 0.39,
+     "relativeGain": 1.12
+    },
+    {
+     "pack": "oga_swishes-sound-pack",
+     "file": "swish-3.wav",
+     "sha256": "55b100e2c67fa43dad8510e31e85bbd51a68d5ce84a6e0259e21e19030083e24",
+     "startMs": 25,
+     "atMs": 31,
+     "speed": 0.32,
+     "relativeGain": 0.62
+    },
+    {
+     "pack": "oga_fireplace-sound-loop",
+     "file": "fire.wav",
+     "sha256": "85ca0cc60d0c037fff8b185e31ad1fcdbda6ce45eee17c3ee1318d1b8f59e330",
+     "startMs": 11455,
+     "atMs": 49,
+     "speed": 1.14,
+     "relativeGain": 0.87
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactPunch_heavy_001.ogg",
+     "sha256": "f92f5cb6ba4ff2766497292ffd90865654317eeca976f5652e0708dbdcdc0dd9",
+     "startMs": 10,
+     "atMs": 345,
+     "speed": 1.36,
+     "relativeGain": 1
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactSoft_heavy_001.ogg",
+     "sha256": "4d0096364ba9e46119d2ff6df493fdc101bd2e1efae061da5e5f77a53b3fdcb6",
+     "startMs": 0,
+     "atMs": 353,
+     "speed": 1.64,
+     "relativeGain": 0.87
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "footstep_concrete_001.ogg",
+     "sha256": "507a75eb19b897087855a3be3cf11a12d7fa37d143ad535eeebe0b8031c7325d",
+     "startMs": 0,
+     "atMs": 361,
+     "speed": 0.66,
+     "relativeGain": 0.32
+    }
+   ],
+   "synthesis": "Air arc, modulated fire and stone landing, rising then closing oh gasp. Four moving formants per glottal voice, arena reflections and tail."
+  },
+  {
+   "id": "crowd-chant",
+   "src": "assets/production/original-opening-sfx-r1/crowd-chant.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 62400,
+   "bytes": 124844,
+   "sha256": "895f313b2430ec786e0220084d8cf629e0215ccd4871e0acb141ee0169f75538",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactGeneric_light_000.ogg",
+     "sha256": "f0e982611e97512fee5f777986b67e8b435434b601f94992ec044f7e89fb5acb",
+     "startMs": 0,
+     "atMs": 541,
+     "speed": 1.24,
+     "relativeGain": 1.65
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactGeneric_light_001.ogg",
+     "sha256": "c3cd1c073d186ae8fa35788ba94de581f1826e7427a7bb26490b2695fac18efa",
+     "startMs": 0,
+     "atMs": 781,
+     "speed": 1.3,
+     "relativeGain": 1.65
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactGeneric_light_002.ogg",
+     "sha256": "d0bf60905b59ff630ffe01eb0edeeacd2504eaa8fb6523aeef7d2458b78264d3",
+     "startMs": 0,
+     "atMs": 1653,
+     "speed": 1.36,
+     "relativeGain": 1.65
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactGeneric_light_000.ogg",
+     "sha256": "f0e982611e97512fee5f777986b67e8b435434b601f94992ec044f7e89fb5acb",
+     "startMs": 0,
+     "atMs": 1887,
+     "speed": 1.42,
+     "relativeGain": 1.65
+    }
+   ],
+   "synthesis": "Two pairs of voiced oh syllables alternating with two clap pairs. Four moving formants, hand cavity grains and stadium reflections."
+  },
+  {
+   "id": "noise-wipe",
+   "src": "assets/production/original-opening-sfx-r1/noise-wipe.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 28800,
+   "bytes": 57644,
+   "sha256": "41a80503561ce036f0b6ca4a8672c07aa2d9e37c42c5dba19a44b56f14f1a221",
+   "sources": [
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "machine_01.ogg",
+     "sha256": "9b4ee1e0737a99c63b1ada16766f22231484de244a5deb53986e93957634eff6",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 0.94,
+     "relativeGain": 0.19
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "noise_02.ogg",
+     "sha256": "65c3fc73139f56af481a54082fefb10b671b1881dd5e1ea1ecfdc20b84f7f795",
+     "startMs": 73,
+     "atMs": 393,
+     "speed": 0.71,
+     "relativeGain": 0.52
+    }
+   ],
+   "synthesis": "Fading carrier broken by irregular dropouts, crossfade to static"
+  },
+  {
+   "id": "knock-palm",
+   "src": "assets/production/original-opening-sfx-r1/knock-palm.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 21600,
+   "bytes": 43244,
+   "sha256": "3eefa16325efd4cc11234b2fb00610adc3da6a4e4fe6e61cbc4bdb4736bcd45d",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactWood_light_000.ogg",
+     "sha256": "eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 0.87,
+     "relativeGain": 0.7
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactSoft_medium_000.ogg",
+     "sha256": "7d3ba0bb5e60a11b5d3e558c141303dcf494256675fbf753c0d252d2cf0481e3",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 1.34,
+     "relativeGain": 0.91
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_hit_03.ogg",
+     "sha256": "0f78a5cbe44d2ee45dfc1709f72af87bcbe5e3a8ad369b52535cfe6dbbd626a6",
+     "startMs": 8.7,
+     "atMs": 0,
+     "speed": 0.87,
+     "relativeGain": 0.82
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactWood_light_003.ogg",
+     "sha256": "cdfbe8af2fe7ff9ee28f337a0a989deee0f327620da456c8413644880e9d0004",
+     "startMs": 0,
+     "atMs": 313,
+     "speed": 0.8413,
+     "relativeGain": 0.7
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactSoft_medium_001.ogg",
+     "sha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+     "startMs": 0,
+     "atMs": 313,
+     "speed": 1.26,
+     "relativeGain": 0.91
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_hit_08.ogg",
+     "sha256": "b91720c949e065eabf8980beefe95bc1ede281224d834838c32a6753f2ad93a1",
+     "startMs": 17.4,
+     "atMs": 313,
+     "speed": 0.8413,
+     "relativeGain": 0.82
+    }
+   ],
+   "synthesis": "Soft contact, rounded attack, hand damping"
+  },
+  {
+   "id": "crowd-win",
+   "src": "assets/production/original-opening-sfx-r1/crowd-win.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 76800,
+   "bytes": 153644,
+   "sha256": "8890505828fbeddb5fddab30c2558cad4bae0fc9bc391735cc1d1ad8da92bdfc",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactGeneric_light_000.ogg",
+     "sha256": "f0e982611e97512fee5f777986b67e8b435434b601f94992ec044f7e89fb5acb",
+     "startMs": 0,
+     "atMs": 162,
+     "speed": 1.24,
+     "relativeGain": 0.73
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactGeneric_light_001.ogg",
+     "sha256": "c3cd1c073d186ae8fa35788ba94de581f1826e7427a7bb26490b2695fac18efa",
+     "startMs": 0,
+     "atMs": 377,
+     "speed": 1.3,
+     "relativeGain": 0.73
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactGeneric_light_002.ogg",
+     "sha256": "d0bf60905b59ff630ffe01eb0edeeacd2504eaa8fb6523aeef7d2458b78264d3",
+     "startMs": 0,
+     "atMs": 612,
+     "speed": 1.36,
+     "relativeGain": 0.73
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactGeneric_light_000.ogg",
+     "sha256": "f0e982611e97512fee5f777986b67e8b435434b601f94992ec044f7e89fb5acb",
+     "startMs": 0,
+     "atMs": 903,
+     "speed": 1.42,
+     "relativeGain": 0.73
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactGeneric_light_001.ogg",
+     "sha256": "c3cd1c073d186ae8fa35788ba94de581f1826e7427a7bb26490b2695fac18efa",
+     "startMs": 0,
+     "atMs": 1352,
+     "speed": 1.48,
+     "relativeGain": 0.73
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactGeneric_light_002.ogg",
+     "sha256": "d0bf60905b59ff630ffe01eb0edeeacd2504eaa8fb6523aeef7d2458b78264d3",
+     "startMs": 0,
+     "atMs": 1577,
+     "speed": 1.54,
+     "relativeGain": 0.73
+    }
+   ],
+   "synthesis": "Staggered open vowels and individual whoops, four formants per voice, scattered hand claps and arena decay."
+  },
+  {
+   "id": "phone-ring",
+   "src": "assets/production/original-opening-sfx-r1/phone-ring.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 36000,
+   "bytes": 72044,
+   "sha256": "233f45826f2f408ef66e62804e2c98e196bba85a15c0d0666f6b74c411d1ef12",
+   "sources": [
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "machine_03.ogg",
+     "sha256": "41534a39fc6187eb696a851ad0cac5495cafc964eb5195050102fe55b02cf377",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 1,
+     "relativeGain": 0.21
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "machine_03.ogg",
+     "sha256": "41534a39fc6187eb696a851ad0cac5495cafc964eb5195050102fe55b02cf377",
+     "startMs": 39,
+     "atMs": 769,
+     "speed": 1,
+     "relativeGain": 0.21
+    }
+   ],
+   "synthesis": "Round 4 mallets and motor spin-ups, no answer tap. 36 ms tail taper and 4 ms silence."
+  },
+  {
+   "id": "pick-up",
+   "src": "assets/production/original-opening-sfx-r1/pick-up.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 8400,
+   "bytes": 16844,
+   "sha256": "3786fc2b0399aa1728aea68ebb8287271a2059a501199328830244924ea41c76",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactSoft_medium_001.ogg",
+     "sha256": "7642a4fd43e547afe4f7adfadb3dabb681c0ff512f52c1674bae30a726841faf",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 1.35,
+     "relativeGain": 0.59
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactGlass_light_003.ogg",
+     "sha256": "765290ce32fa108c939a0dbd6fbacbcd05abde622b57b708eb8a64058ef4225a",
+     "startMs": 0,
+     "atMs": 1,
+     "speed": 0.88,
+     "relativeGain": 0.46
+    }
+   ],
+   "synthesis": "One padded glass touch with a quiet rising F#5 to C#6 connection blip."
+  },
+  {
+   "id": "change",
+   "src": "assets/production/original-opening-sfx-r1/change.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 19200,
+   "bytes": 38444,
+   "sha256": "d043612a00c59216f350bde8dee99a7e9c7e606cc19bf735e0fb558e921170f2",
+   "sources": [
+    {
+     "pack": "kenney_rpg-audio",
+     "file": "cloth4.ogg",
+     "sha256": "e7ab9a6c4466dea874196c61f59bf1da05cfe58748f42fadd695d441a154a99b",
+     "startMs": 19,
+     "atMs": 0,
+     "speed": 1.28,
+     "relativeGain": 0.61
+    },
+    {
+     "pack": "oga_100-cc0-sfx-2",
+     "file": "sfx100v2_air_03.ogg",
+     "sha256": "df32019155c3a8b5fc77244126261695f762ba7018a4fc4c6d9ad201cedeb985",
+     "startMs": 12,
+     "atMs": 0,
+     "speed": 0.81,
+     "relativeGain": 0.47
+    }
+   ],
+   "synthesis": "Cloth puff with a round breath envelope and four upward flecks of light."
+  },
+  {
+   "id": "world-gather",
+   "src": "assets/production/original-opening-sfx-r1/world-gather.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 86400,
+   "bytes": 172844,
+   "sha256": "b2d835ab86f186bbab0376d9faeb70c47fc6398ba57b3e3d06e250755e9d5206",
+   "sources": [
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_03.ogg",
+     "sha256": "90147dde68b9e2082404f439165bbcb6f7c2364e88e9373d1cd1f7446a37f7b2",
+     "startMs": 22,
+     "atMs": 0,
+     "speed": 0.76,
+     "relativeGain": 0.4
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_01.ogg",
+     "sha256": "b2b2b55e44761c7a45283bce0196f41f72207180fb08c970d7dcf93b705d280c",
+     "startMs": 47,
+     "atMs": 276,
+     "speed": 1.04,
+     "relativeGain": 0.54
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_04.ogg",
+     "sha256": "afae7236bce275fad555922cc8578882eb0c0b5d822be0a9180c9efdadf4a770",
+     "startMs": 73,
+     "atMs": 536,
+     "speed": 1.38,
+     "relativeGain": 0.91
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_02.ogg",
+     "sha256": "4d0c68b367bd3fbdf9817e764908e5524b2cad6536eb0911fc74f6ab4f60c50a",
+     "startMs": 89,
+     "atMs": 795,
+     "speed": 0.88,
+     "relativeGain": 0.48
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_01.ogg",
+     "sha256": "b2b2b55e44761c7a45283bce0196f41f72207180fb08c970d7dcf93b705d280c",
+     "startMs": 37,
+     "atMs": 1104,
+     "speed": 0.7,
+     "relativeGain": 0.31
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_02.ogg",
+     "sha256": "4d0c68b367bd3fbdf9817e764908e5524b2cad6536eb0911fc74f6ab4f60c50a",
+     "startMs": 96,
+     "atMs": 1397,
+     "speed": 1.19,
+     "relativeGain": 0.7
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_03.ogg",
+     "sha256": "90147dde68b9e2082404f439165bbcb6f7c2364e88e9373d1cd1f7446a37f7b2",
+     "startMs": 62,
+     "atMs": 1681,
+     "speed": 1.48,
+     "relativeGain": 0.86
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_04.ogg",
+     "sha256": "afae7236bce275fad555922cc8578882eb0c0b5d822be0a9180c9efdadf4a770",
+     "startMs": 65,
+     "atMs": 1889,
+     "speed": 1.08,
+     "relativeGain": 0.66
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_01.ogg",
+     "sha256": "b2b2b55e44761c7a45283bce0196f41f72207180fb08c970d7dcf93b705d280c",
+     "startMs": 31,
+     "atMs": 2145,
+     "speed": 0.83,
+     "relativeGain": 0.45
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_03.ogg",
+     "sha256": "90147dde68b9e2082404f439165bbcb6f7c2364e88e9373d1cd1f7446a37f7b2",
+     "startMs": 2,
+     "atMs": 2410,
+     "speed": 1.27,
+     "relativeGain": 0.69
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_02.ogg",
+     "sha256": "4d0c68b367bd3fbdf9817e764908e5524b2cad6536eb0911fc74f6ab4f60c50a",
+     "startMs": 73,
+     "atMs": 2636,
+     "speed": 0.78,
+     "relativeGain": 0.48
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_04.ogg",
+     "sha256": "afae7236bce275fad555922cc8578882eb0c0b5d822be0a9180c9efdadf4a770",
+     "startMs": 45,
+     "atMs": 2820,
+     "speed": 0.71,
+     "relativeGain": 0.34
+    },
+    {
+     "pack": "kenney_rpg-audio",
+     "file": "bookFlip2.ogg",
+     "sha256": "3409042acbfaebc24c1a6327dc073e36f9250841712e96c5040da566a97df73c",
+     "startMs": 21,
+     "atMs": 416,
+     "speed": 1.17,
+     "relativeGain": 0.27
+    },
+    {
+     "pack": "kenney_casino-audio",
+     "file": "card-slide-7.ogg",
+     "sha256": "bda2040194f43484d03ee3c65ed6fff57251882ea7227abce4214bfa30bf2705",
+     "startMs": 115,
+     "atMs": 1570,
+     "speed": 1.1,
+     "relativeGain": 0.31
+    },
+    {
+     "pack": "kenney_rpg-audio",
+     "file": "bookFlip3.ogg",
+     "sha256": "c85db5dceb3f1df073e960630277eaa88a5afda0477c1ddd68dad707621767be",
+     "startMs": 7,
+     "atMs": 2354,
+     "speed": 0.86,
+     "relativeGain": 0.24
+    }
+   ],
+   "synthesis": "Paper and card flybys at varied speed, level and bandwidth. Rising air, distant C#5 G#5 F#6 glass and diffuse reflections. Fade from 2800 ms."
+  },
+  {
+   "id": "world-born",
+   "src": "assets/production/original-opening-sfx-r1/world-born.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 100800,
+   "bytes": 201644,
+   "sha256": "b213111e63260023981f011eb1c631df4ad0cc96bcb756d6fc997e46e5bfbaa4",
+   "sources": [
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_01.ogg",
+     "sha256": "b2b2b55e44761c7a45283bce0196f41f72207180fb08c970d7dcf93b705d280c",
+     "startMs": 48,
+     "atMs": 0,
+     "speed": 0.87,
+     "relativeGain": 0.19
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_02.ogg",
+     "sha256": "4d0c68b367bd3fbdf9817e764908e5524b2cad6536eb0911fc74f6ab4f60c50a",
+     "startMs": 48,
+     "atMs": 295,
+     "speed": 1.05,
+     "relativeGain": 0.214
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_03.ogg",
+     "sha256": "90147dde68b9e2082404f439165bbcb6f7c2364e88e9373d1cd1f7446a37f7b2",
+     "startMs": 48,
+     "atMs": 522,
+     "speed": 1.23,
+     "relativeGain": 0.238
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_04.ogg",
+     "sha256": "afae7236bce275fad555922cc8578882eb0c0b5d822be0a9180c9efdadf4a770",
+     "startMs": 48,
+     "atMs": 683,
+     "speed": 1.41,
+     "relativeGain": 0.262
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_01.ogg",
+     "sha256": "b2b2b55e44761c7a45283bce0196f41f72207180fb08c970d7dcf93b705d280c",
+     "startMs": 105,
+     "atMs": 2138,
+     "speed": 1.58,
+     "relativeGain": 0.095
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_02.ogg",
+     "sha256": "4d0c68b367bd3fbdf9817e764908e5524b2cad6536eb0911fc74f6ab4f60c50a",
+     "startMs": 105,
+     "atMs": 2790,
+     "speed": 1.58,
+     "relativeGain": 0.077
+    },
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_03.ogg",
+     "sha256": "90147dde68b9e2082404f439165bbcb6f7c2364e88e9373d1cd1f7446a37f7b2",
+     "startMs": 105,
+     "atMs": 3353,
+     "speed": 1.58,
+     "relativeGain": 0.059000000000000004
+    }
+   ],
+   "synthesis": "Accelerating paper and F# major pentatonic swell, silence from 900 to 1020 ms, warm F#2 body, open F# add9, ascending shimmer, wind and three paper stars."
+  },
+  {
+   "id": "glow",
+   "src": "assets/production/original-opening-sfx-r1/glow.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 38400,
+   "bytes": 76844,
+   "sha256": "13bdfdc291ff086a39956d46f0aae2fc9608630f9bc80d9648f7fc7fe1b07d4b",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "footstep_grass_002.ogg",
+     "sha256": "73a520139f5be716a403bfe9c80e0e94d1e61d8e9de04a354b336392164b53dc",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 0.73,
+     "relativeGain": 0.28
+    },
+    {
+     "pack": "oga_wind1",
+     "file": "wind1.wav",
+     "sha256": "a2856f794fbf77e05f8241dc4adeade7f62fa21c3c9dc49f7725b6c6218060c3",
+     "startMs": 1270,
+     "atMs": 0,
+     "speed": 0.77,
+     "relativeGain": 0.41
+    }
+   ],
+   "synthesis": "Grass brush, upward fifth resolving into a soft open chord"
+  },
+  {
+   "id": "mail-ding",
+   "src": "assets/production/original-opening-sfx-r1/mail-ding.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 21600,
+   "bytes": 43244,
+   "sha256": "a28243ace4c8008a706e763b13bf0e1a58217d372c16ec97514895f45fee0f71",
+   "sources": [
+    {
+     "pack": "oga_100-cc0-sfx",
+     "file": "paper_04.ogg",
+     "sha256": "afae7236bce275fad555922cc8578882eb0c0b5d822be0a9180c9efdadf4a770",
+     "startMs": 40,
+     "atMs": 0,
+     "speed": 1.08,
+     "relativeGain": 0.55
+    },
+    {
+     "pack": "kenney_casino-audio",
+     "file": "card-place-1.ogg",
+     "sha256": "d8f26c33a665dcbdcc6f632f6050bc9dd548feb0d4942d4547615926d3926810",
+     "startMs": 124,
+     "atMs": 0,
+     "speed": 0.96,
+     "relativeGain": 0.41
+    }
+   ],
+   "synthesis": "Paper and card contact into an ascending D5 to B5 chime."
+  },
+  {
+   "id": "shell-tap",
+   "src": "assets/production/original-opening-sfx-r1/shell-tap.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 8400,
+   "bytes": 16844,
+   "sha256": "1bde526afa19570adcbd97a204228881271b5798928b7a9ff9ae11fc379b5268",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactWood_light_002.ogg",
+     "sha256": "b183cf7a5bd783817e0e4b82af34ac6658fa1927049089dadc8b15c2ecc771dc",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 1.84,
+     "relativeGain": 0.62
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactGeneric_light_001.ogg",
+     "sha256": "c3cd1c073d186ae8fa35788ba94de581f1826e7427a7bb26490b2695fac18efa",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 1.58,
+     "relativeGain": 0.48
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactSoft_medium_002.ogg",
+     "sha256": "5069e3571a77d7f7aae9ef71d0364aa245fb7d64a7c8cc9956f221d03088c089",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 1.68,
+     "relativeGain": 0.22
+    }
+   ],
+   "synthesis": "One fingertip contact. Short wood and hard surface layers, damped with a soft pad."
+  },
+  {
+   "id": "knock-egg",
+   "src": "assets/production/original-opening-sfx-r1/knock-egg.wav",
+   "sampleRate": 24000,
+   "channels": 1,
+   "sampleFrames": 21600,
+   "bytes": 43244,
+   "sha256": "45418294ee7dea626deb67eb3c34c778b7111a66d19fabcd7bb54e83a0bba5f3",
+   "sources": [
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactWood_light_000.ogg",
+     "sha256": "eb45e35b4bed784d3f120de4afec4b0d6ac09d9e143cce8cfcb7d739e1b1f3c3",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 1.53,
+     "relativeGain": 0.7
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactPlank_medium_002.ogg",
+     "sha256": "f6a14da45994229676b4f29e6a35f504b5c2ec2b8166fb1a3b1aa004bc6911ef",
+     "startMs": 0,
+     "atMs": 0,
+     "speed": 1.53,
+     "relativeGain": 0.38
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_hit_03.ogg",
+     "sha256": "0f78a5cbe44d2ee45dfc1709f72af87bcbe5e3a8ad369b52535cfe6dbbd626a6",
+     "startMs": 8.7,
+     "atMs": 0,
+     "speed": 1.53,
+     "relativeGain": 0.82
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactWood_light_003.ogg",
+     "sha256": "cdfbe8af2fe7ff9ee28f337a0a989deee0f327620da456c8413644880e9d0004",
+     "startMs": 0,
+     "atMs": 276,
+     "speed": 1.4795,
+     "relativeGain": 0.7
+    },
+    {
+     "pack": "kenney_impact-sounds",
+     "file": "impactPlank_medium_001.ogg",
+     "sha256": "d7c304319f8beac616231b62041fa8da74045b62d7155965516efb9b19303df4",
+     "startMs": 0,
+     "atMs": 276,
+     "speed": 1.4795,
+     "relativeGain": 0.38
+    },
+    {
+     "pack": "oga_100-cc0-metal-and-wood-sfx",
+     "file": "wood_hit_08.ogg",
+     "sha256": "b91720c949e065eabf8980beefe95bc1ede281224d834838c32a6753f2ad93a1",
+     "startMs": 17.4,
+     "atMs": 276,
+     "speed": 1.4795,
+     "relativeGain": 0.82
+    }
+   ],
+   "synthesis": "Light shell contact, raised playback speed"
+  }
+ ]
+}

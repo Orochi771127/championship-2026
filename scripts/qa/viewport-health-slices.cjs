@@ -197,7 +197,7 @@ async function slice1(run, { repo }) {
     await run.check('opening-story', { primary: [] });
     // Since 2026-11-03 the story stops at Ai-chan's cat / catgirl choice: read page by page,
     // measure the choice, answer it with its own key.
-    let choiceChecked = false;
+    let choiceChecked = false, callChecked = false;
     for (let i = 0; i < 160 && !(await page.locator('.cm-opening__envelope').count()); i += 1) {
       const beat = await page.evaluate(() => {
         const root = document.querySelector('.cm-opening-story');
@@ -210,6 +210,12 @@ async function slice1(run, { repo }) {
             primary: ['[data-story-choice]'] });
         }
         await page.click('[data-story-choice="cat"]').catch(() => {});
+      } else if (beat?.kind === 'answer' && beat.typing === 'false') {
+        if (!callChecked) {
+          callChecked = true;
+          await run.check('opening-story-call', { mustSee: [{ selector: '[data-story-choice="answer"]' }, { selector: '.cm-cutscene__skip' }], primary: ['[data-story-choice]'] });
+        }
+        await page.click('[data-story-choice="answer"]').catch(() => {});
       } else if (beat?.busy === 'true') await page.locator('[data-story-action="text"]').click().catch(() => {});
       else {
         const size = page.viewportSize();
@@ -219,9 +225,6 @@ async function slice1(run, { repo }) {
     }
     await run.check('opening-envelope', { mustSee: [{ selector: '.cm-opening__envelope' }] });
     await run.tap('.cm-opening__envelope', { state: 'opening-envelope', what: '信封' });
-    await page.locator('.cm-opening__letter button').waitFor();
-    await run.check('opening-letter', { mustSee: [{ selector: '.cm-opening__letter button' }], primary: ['.cm-opening__letter button'] });
-    await run.tap('.cm-opening__letter button', { state: 'opening-letter', what: '信件按鈕' });
     await page.locator('#cm-opening-name').waitFor();
     await run.check('opening-tamer-name', { mustSee: [{ selector: '#cm-opening-name' }, { selector: '.cm-opening__name button[type=submit]' }], primary: ['.cm-opening__name button[type=submit]'] });
     await page.fill('#cm-opening-name', '健檢');
@@ -232,14 +235,18 @@ async function slice1(run, { repo }) {
     await run.tap('.cm-opening__envelope', { state: 'opening-gift', what: '禮物信封' });
     await page.locator('.cm-opening__letter button').waitFor();
     await run.check('opening-gift-letter', { mustSee: [{ selector: '.cm-opening__letter button' }], primary: ['.cm-opening__letter button'] });
-    await run.tap('.cm-opening__letter button', { state: 'opening-gift-letter', what: '下一封' });
-    await page.waitForTimeout(300);
-    await run.tap('.cm-opening__letter button', { state: 'opening-gift-letter-2', what: '收下禮物' });
+    await run.tap('.cm-opening__letter button', { state: 'opening-gift-letter', what: '收下禮物' });
     if (await page.locator('.cm-opening__egg-choice').waitFor({ state: 'visible', timeout: 8000 }).then(() => true, () => false)) {
       await run.check('opening-egg-choice', { mustSee: [{ selector: '[data-egg-confirm]' }], primary: ['[data-egg-confirm]'] });
       await page.locator('input[name="starterEgg"][value="0"]').check();
       await run.tap('[data-egg-confirm]', { state: 'opening-egg-choice', what: '確認蛋' });
     }
+    await page.locator('[data-egg-tap]').waitFor();
+    await run.check('opening-egg-answer', { mustSee: [{ selector: '[data-egg-tap]' }], primary: ['[data-egg-tap]'] });
+    await run.tap('[data-egg-tap]', { state: 'opening-egg-answer', what: '敲蛋殼' });
+    await page.locator('[data-egg-name]').waitFor({ state: 'visible' });
+    await run.check('opening-egg-answered', { mustSee: [{ selector: '[data-egg-name]' }], primary: ['[data-egg-name]'] });
+    await run.tap('[data-egg-name]', { state: 'opening-egg-answered', what: '幫牠取名字' });
     await page.locator('#cm-opening-name').waitFor();
     await run.check('opening-egg-name', { mustSee: [{ selector: '#cm-opening-name' }, { selector: '.cm-opening__name button[type=submit]' }], primary: ['.cm-opening__name button[type=submit]'] });
     await page.fill('#cm-opening-name', '小蛋');

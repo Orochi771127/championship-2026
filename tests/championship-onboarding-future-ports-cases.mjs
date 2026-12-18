@@ -18,15 +18,16 @@ import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 const memoryStore=()=>{let text=null;return {writes:0,read(){return {text,error:null};},write(next){this.writes++;text=next;return {ok:true,error:null};}};};
 const chapter=(beats,extra={})=>({schemaVersion:1,chapterId:'chapter-1',beats,...extra});
 
-test('the New Game prologue (Ai-chan v3, Owner 2026-11-02) is a valid story chapter the reader paces',()=>{
+test('the New Game prologue is a valid story chapter the reader paces',()=>{
   const prologue=openingPrologueChapter();
   assert.equal(prologue.chapterId,'prologue-opening');assert.equal(prologue.unlockCondition.kind,'newGame');
-  // One page per approved paragraph (16) plus Ai-chan's four lines and her form choice.
-  assert.equal(prologue.beats.length,21);assert.deepEqual(prologue.beats.map(beat=>beat.id),OPENING_STORY_BEATS.map(beat=>beat.id));
-  // The background is a separate video layer: no comic panels, and no page advances on its own.
+  // A stranger's match (5), the river (2), Ai-chan's call (5), the world (3), the entry form.
+  assert.equal(prologue.beats.length,16);assert.deepEqual(prologue.beats.map(beat=>beat.id),OPENING_STORY_BEATS.map(beat=>beat.id));
+  // The pictures are a separate layer: no comic panels, and no page advances on its own.
   assert.ok(prologue.beats.every(beat=>beat.illustration.length===0&&beat.autoAdvanceMs===null));
   const choices=prologue.beats.filter(beat=>beat.choices.length);
-  assert.equal(choices.length,1);assert.deepEqual(choices[0].choices.map(choice=>choice.id).sort(),['cat','catgirl']);
+  // Two pages wait for a key: answering the phone and choosing Ai-chan's form.
+  assert.deepEqual(choices.map(beat=>[beat.id,beat.choices.map(choice=>choice.id).sort()]),[['river-ring',['answer']],['call-form',['cat','catgirl']]]);
   assert.deepEqual(validateStoryChapter(prologue),prologue);
 });
 
