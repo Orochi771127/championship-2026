@@ -90,7 +90,7 @@ export function createTripRoom({ id, now, makeTrip, partnerOk = () => true, seed
     if (back) {
       back.online = true; back.heardAt = t; back.stick = null;
       if (phase === 'PLAY') { trip.away(back.pid, false); send(back.token, { k: 'start', ...welcomeOf(back) }); }
-      else send(back.token, { k: 'wait', v: TRIP_PROTOCOL, token: back.token, fillBy, phase });
+      else send(back.token, { k: 'wait', v: TRIP_PROTOCOL, token: back.token, left: Math.max(0, fillBy - t), phase });
       return { ok: true, token: back.token, out: flush() };
     }
     if (phase !== 'FILL') return { ok: false, reason: 'TRIP_STARTED', out: [] };
@@ -101,7 +101,8 @@ export function createTripRoom({ id, now, makeTrip, partnerOk = () => true, seed
     const locale = typeof hello?.locale === 'string' ? hello.locale.slice(0, 8) : 'zh-Hant';
     seats.set(newToken, { token: newToken, name: tripName(hello?.name, rules), look, speciesId, locale, online: true, heardAt: t, stick: null, memo: {}, pid: null, index: -1 });
     fillBy ??= t + rules.fillMs;
-    send(newToken, { k: 'wait', v: TRIP_PROTOCOL, token: newToken, fillBy, phase });
+    // How long is left, never the time on this clock: a device's own clock may be minutes off.
+    send(newToken, { k: 'wait', v: TRIP_PROTOCOL, token: newToken, left: Math.max(0, fillBy - t), phase });
     if (seats.size >= rules.seats) start(t);
     return { ok: true, token: newToken, out: flush() };
   }

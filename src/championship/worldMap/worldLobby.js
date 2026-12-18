@@ -100,7 +100,7 @@ export function openWorldLobby({ host, player, entrants, times, seats, quick = f
 /**
  * The trip server's wait (WORLD_ONLINE_20261218): only "matching" and how long, never who or how many came; when the
  * trip starts, fill(board, ownSeat) seats all of them at once (board: the start's [{ seat, name, look }]).
- * fillBy: when the wait ends, on the server's clock (Date.now is close enough for a countdown).
+ * fillBy: when the wait ends, on this device's Date.now (the server says how long is left, not its own time).
  * Returns { fill(board, ownSeat) -> Promise (the full board has been seen), dispose() }.
  */
 export function openWorldMatching({ host, player, fillBy = null, seats = 16, quick = false, clock = () => Date.now(), doc = host.ownerDocument }) {
@@ -113,7 +113,7 @@ export function openWorldMatching({ host, player, fillBy = null, seats = 16, qui
   countdown();
   const ticker = setInterval(countdown, 250);
   return Object.freeze({
-    /** The server's fillBy came (a seat is held). */
+    /** A seat is held: the wait ends at this Date.now. */
     waitUntil(at) { fillBy = at; countdown(); },
     fill(entries, ownSeat) {
       clearInterval(ticker);

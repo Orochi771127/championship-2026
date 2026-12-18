@@ -66481,7 +66481,7 @@
       },
       {
         "path": "src/championship/worldMap/worldLobby.js",
-        "sha256": "b1a90bb299654c9ad9382fd617a740da5d0708bc86181c111cc66fd331b7b62f"
+        "sha256": "87a1caf48d10adad9b49245eb1672a55d6c899dd12d0471c216a82409c557ca1"
       },
       {
         "path": "favicon.ico",
@@ -66489,11 +66489,11 @@
       },
       {
         "path": "src/championship/worldMap/worldOnline.js",
-        "sha256": "5f9853f7b82e90c6a64f273f4d1de900ef7eaecc0348e3e9385d0231936de8c0"
+        "sha256": "aafb550f04a6e846d008c361c36131f6958a8cfc67e1381a0512f1f2a46b8b43"
       },
       {
         "path": "src/championship/worldMap/worldWire.js",
-        "sha256": "b190939a56c2be6990c646e8618d52fd027c603b118e266e7f691341592e8067"
+        "sha256": "b3a1eed03451d79c1dbb6eb496f3af52cbe2b903a8b6a908ed19309c94bc015e"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",

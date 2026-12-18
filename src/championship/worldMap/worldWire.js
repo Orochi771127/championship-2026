@@ -189,6 +189,8 @@ export function worldEventsFor(trip, id, events, memo) {
 const BLANK_BODY = () => ({ id: 0, kind: 'MINION', team: 'W', speciesId: null, x: 0, y: 0, vx: 0, vy: 0, facing: 1, radius: 5, hp: 1, maxHp: 1,
   hitUntil: 0, flashUntil: 0, attackUntil: 0, attackAngle: 0, castId: 0, alert: false, burnUntil: 0, poisonUntil: 0 });
 
+const GLIDE_SECONDS = 0.5;   // views come every 0.1 s: this long without one, the guess stops
+
 /**
  * The client's copy of its zone. kitOf(speciesId) -> a partner's kit (resolveWorldPartner(...)), for the effects'
  * art preloading; it is called once per species and kept. Returns { state, apply(view, { lead }), glide(dt), setLeft,
@@ -205,7 +207,7 @@ export function createWorldMirror({ kitOf = () => null } = {}) {
   const bodies = new Map();       // id -> body object on the field now
   const parked = new Map();       // id -> body object that went out of reach: the scene still holds it, so it comes back as itself
   const kits = new Map();
-  let rivalList = [], ownKit = null, speed = 0;
+  let rivalList = [], ownKit = null, speed = 0, quiet = 0;
 
   function reset(mapId) {
     bodies.clear(); parked.clear(); state.enemies.length = 0; state.bullets.length = 0; state.telegraphs.length = 0;
@@ -231,6 +233,7 @@ export function createWorldMirror({ kitOf = () => null } = {}) {
   }
 
   function apply(view, { lead = 0 } = {}) {
+    quiet = 0;
     // Another zone: everything starts again. The same zone sent afresh (a line that came back): the bodies it no
     // longer names leave, the others keep their objects.
     const again = Boolean(view.fresh) && view.z === state.mapId;
@@ -310,6 +313,10 @@ export function createWorldMirror({ kitOf = () => null } = {}) {
 
   /** Between views: bodies glide to where the server last put them, shots fly on. dt: seconds of the client's frame. */
   function glide(dt) {
+    // With no word from the server for a while (the line is gone, or the trip ended) bodies finish their last step and
+    // stand: a guess that runs on for ever carries them off the map.
+    quiet += dt;
+    if (quiet > GLIDE_SECONDS) { state.time += dt; return; }
     const k = 1 - Math.exp(-dt * 10);
     for (const body of bodies.values()) {
       if (body.tx === undefined) continue;

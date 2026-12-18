@@ -54,8 +54,8 @@ test('the wait says only "matching" and the start shows all sixteen at once', ()
   assert.ok(a.ok && b.ok);
   const wait = to(b.out, 'tok-b')[0];
   assert.equal(wait.k, 'wait');
-  assert.equal(wait.fillBy, T0 + TRIP_ROOM_RULES.fillMs, 'one clock for the whole wait');
-  assert.deepEqual(Object.keys(wait).sort(), ['fillBy', 'k', 'phase', 'token', 'v'], 'no count and no names while waiting');
+  assert.equal(wait.left, TRIP_ROOM_RULES.fillMs - 500, 'what is left of the one wait, not a time on the server clock');
+  assert.deepEqual(Object.keys(wait).sort(), ['k', 'left', 'phase', 'token', 'v'], 'no count and no names while waiting');
   assert.equal(room.pump(T0 + 5000).out.length, 0);
   const { out } = room.pump(T0 + TRIP_ROOM_RULES.fillMs);
   const startA = to(out, 'tok-a')[0], startB = to(out, 'tok-b')[0];
@@ -346,7 +346,7 @@ test('through the Worker: only the game\'s own page, a trip for whoever comes, a
     c.say(a, hello(0)); c.say(b, hello(1));
     const waitA = a.take()[0];
     assert.equal(waitA.k, 'wait');
-    assert.equal(c.env.TRIPS.get(id).ctx.alarm, waitA.fillBy, 'the trip wakes itself when the wait is over');
+    assert.equal(c.env.TRIPS.get(id).ctx.alarm, clock.t + waitA.left, 'the trip wakes itself when the wait is over');
     const late = await c.line(id);
     c.say(late, 'not json');
     assert.equal(late.closed?.code, 4004, 'a line must start with its hello');
@@ -472,6 +472,11 @@ test('the device: a seat the server no longer holds ends the trip at once, with 
   assert.equal(ends[0].summary.level, 1);
   assert.equal(ends[0].summary.entrants.seats, 16);
   assert.equal(link.phase, 'FAILED');
+  // The end card is over a field that stands still: the fallen tamer does not glide off along its last step.
+  const tamer = link.battle.state.tamer, x = tamer.x, y = tamer.y;
+  for (let i = 0; i < 200; i++) link.battle.step(0.05, { x: 1, y: 1 });
+  assert.ok(Math.hypot(tamer.x - x, tamer.y - y) < 40, 'stands where it fell');
+  assert.equal(link.battle.state.status, 'DEFEATED');
   // Walking away (the ✕ question) before the server's word comes: the same kind of summary, never an empty one.
   assert.ok(link.battle.summary().time > 0);
   link.close();

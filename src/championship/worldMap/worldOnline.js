@@ -35,7 +35,7 @@ const wsOf = origin => origin.replace(/^http/, 'ws');
 /**
  * Join a trip. hello: { name, look, partner: { speciesId }, locale }. kitOf(speciesId): a partner's kit for the art.
  * Returns { waiting, started, battle, close(), get phase }:
- *   waiting: resolves { fillBy } (server time) once a seat is held; started: resolves the start ({ seat, board, world,
+ *   waiting: resolves { fillBy } (this device's Date.now) once a seat is held; started: resolves the start ({ seat, board, world,
  *   left }) when the trip begins, rejects when no trip could be joined. battle: the stand-in fight (see below).
  */
 export function joinWorldTrip({ server, hello, kitOf = () => null, rules = WORLD_ONLINE_RULES,
@@ -100,20 +100,27 @@ export function joinWorldTrip({ server, hello, kitOf = () => null, rules = WORLD
       spent: {}, entrants: { seats, left }
     };
   }
+  // The fight on this screen stops where it ended: no stick, no gliding on under the end card.
+  function halt(result) {
+    state.status = result;
+    for (const body of [state.tamer, state.partner]) body.vx = body.vy = 0;
+    if (result === 'DEFEATED') state.tamer.hp = 0;
+  }
   function finish(result) {
     end = result;
+    halt(result.result);
     if (!endSent) { endSent = true; queue.push({ type: 'RUN_END', result: result.result, summary: result.summary }); }
   }
   function take(events) {
     for (const event of events ?? []) {
-      if (event.type === 'RUN_END') { if (endSent) continue; endSent = true; end ??= { result: event.result, summary: event.summary }; }
+      if (event.type === 'RUN_END') { if (endSent) continue; endSent = true; end ??= { result: event.result, summary: event.summary }; halt(event.result); }
       queue.push(event);
     }
   }
   function hear(data) {
     let msg; try { msg = JSON.parse(data); } catch { return; }
     if (!msg || typeof msg !== 'object') return;
-    if (msg.k === 'wait') { token = msg.token; tries = 0; phase = 'WAIT'; resolveWait({ fillBy: msg.fillBy }); }
+    if (msg.k === 'wait') { token = msg.token; tries = 0; phase = 'WAIT'; resolveWait({ fillBy: Date.now() + Math.max(0, Number(msg.left) || 0) }); }
     else if (msg.k === 'refused') {
       if ((msg.reason === 'TRIP_STARTED' || msg.reason === 'TRIP_FULL' || msg.reason === 'TRIP_OVER') && phase === 'FIND' && finds++ < rules.findTries) {
         ws = null; void find(trip).then(next => { trip = next; open(); }, error => { phase = 'FAILED'; rejectStart(error); });
