@@ -90,7 +90,8 @@ export function fillWorldMods(mods, taken, rules = WORLD_BOON_RULES) {
  */
 export function createWorldBoons(ctx, mods, { choice = 'TIMED', rules = WORLD_BOON_RULES } = {}) {
   const { state, carry, random, emit } = ctx;
-  const stream = random.fork('boons');
+  // Each seat of a shared zone rolls its own offers (WORLD_ONLINE_20261218); one person's stream keeps its old name.
+  const stream = random.fork(ctx.boonStream ?? 'boons');
   const taken = new Map(Object.entries(carry?.boons ?? {}).filter(([id, stacks]) => byId.has(id) && stacks > 0).map(([id, stacks]) => [id, Math.min(byId.get(id).max, stacks)]));
   const queue = [...(carry?.boonQueue ?? [])];
   let pity = carry?.boonPity ?? 0, offerSerial = carry?.boonSerial ?? 0;
