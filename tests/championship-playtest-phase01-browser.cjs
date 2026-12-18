@@ -1,7 +1,7 @@
 // Phase 01 Web Playtest Browser Verification Gate (2026-12-15).
 //
 // Verifies end-to-end in real headless Chromium (mobile portrait 375x812):
-//   1. privacy.html loads with 0 scripts, 0 errors, policy 2026-12-p01, 5 locales.
+//   1. privacy.html loads with 0 scripts, 0 errors, policy 2026-12-p02, 6 locales.
 //   2. ops-console.html opens with 0 errors and shows "尚無數據" across all 10 panels (zero fake data).
 //   3. championship.html?analyticsDebug=1 prompts opt-in consent on ENTER_GAME with privacy policy link.
 //   4. Settings -> 資料與帳號 exposes local JSON backup import (rejects invalid JSON safely),
@@ -77,16 +77,16 @@ const server = http.createServer((req, res) => {
   page.on("console", m => { if (m.type() === "error") consoleErrors.push(m.text().slice(0, 300)); });
 
   try {
-    // 1. Verify privacy.html (zero scripts, 5 locales, policy version)
+    // 1. Verify privacy.html (zero scripts, 6 locales, policy version)
     await page.goto(`${base}privacy.html#zh-Hant`, { waitUntil: "networkidle" });
     const privacyCheck = await page.evaluate(() => ({
       scripts: document.querySelectorAll("script").length,
       text: document.body.innerText,
-      locales: ["zh-Hant", "en", "ja", "th", "vi"].filter(id => Boolean(document.getElementById(id)))
+      locales: ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"].filter(id => Boolean(document.getElementById(id)))
     }));
     assert.equal(privacyCheck.scripts, 0, "privacy.html must contain zero scripts");
-    assert.deepEqual(privacyCheck.locales, ["zh-Hant", "en", "ja", "th", "vi"]);
-    assert.match(privacyCheck.text, /2026-12-p01/);
+    assert.deepEqual(privacyCheck.locales, ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]);
+    assert.match(privacyCheck.text, /2026-12-p02/);
     assert.match(privacyCheck.text, /nexuslink1321@gmail\.com/);
 
     // 2. Verify ops-console.html strict empty state ("尚無數據")

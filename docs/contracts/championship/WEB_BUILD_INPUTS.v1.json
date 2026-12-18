@@ -66430,7 +66430,7 @@
       },
       {
         "path": "privacy.html",
-        "sha256": "bac3dc9ec55e676eb088dd7a70a83a571bbffb64c23489eb83313dd60e73f4b9"
+        "sha256": "093fc81a555b2b92d5696d14fa8d3e9f66151a75b08fcf1563cf12fbb3643850"
       },
       {
         "path": "src/championship/app/playerAnalyticsBridge.js",
@@ -66438,7 +66438,7 @@
       },
       {
         "path": "src/championship/app/playerAnalyticsConsentUi.js",
-        "sha256": "f50ba9c7ddbd3e10fe8310d8401a5a8df91028479521dd473384ece1754aa35c"
+        "sha256": "6ad032aeaf283babb26afb37b3b67a89f2a509b8f4b072294c4d928544dacf60"
       },
       {
         "path": "src/championship/app/playtestFeedbackDialog.js",
@@ -66446,7 +66446,7 @@
       },
       {
         "path": "src/championship/online/playerAnalyticsConsent.js",
-        "sha256": "56d9f27a963ed06913370aac8e1c19d1d811418eb7c766ff824f5885e4dccad7"
+        "sha256": "46af601366a34323ae465ef42624be1a5cbadc3df57ae2bfa57d3b227259bfe1"
       },
       {
         "path": "src/championship/online/playerAnalyticsCore.js",

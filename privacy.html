@@ -7,8 +7,8 @@
 <title>隱私權政策 · Privacy Policy — 網線拍檔：錦標賽</title>
 <style>
   :root { color-scheme: light dark; }
-  body { margin: 0; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Noto Sans JP", "Noto Sans Thai", sans-serif; }
-  main { max-width: 46rem; margin: 0 auto; padding: 1.25rem 1rem 4rem; }
+  body { margin: 0; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Noto Sans SC", "Noto Sans JP", "Noto Sans Thai", sans-serif; }
+  main { max-width: 48rem; margin: 0 auto; padding: 1.25rem 1rem 4rem; }
   nav { position: sticky; top: 0; padding: .6rem 1rem; display: flex; flex-wrap: wrap; gap: .4rem .9rem; justify-content: center;
     background: Canvas; border-bottom: 1px solid color-mix(in srgb, CanvasText 18%, transparent); }
   nav a { padding: .35rem .2rem; min-height: 44px; display: inline-flex; align-items: center; }
@@ -16,13 +16,18 @@
   section:first-of-type { border-top: 0; margin-top: 0; }
   h1 { font-size: 1.45rem; line-height: 1.3; }
   h2 { font-size: 1.1rem; margin-top: 1.6rem; }
+  h3 { font-size: 1rem; margin-top: 1.1rem; }
   .meta { opacity: .75; }
   li { margin: .25rem 0; }
+  table { width: 100%; border-collapse: collapse; margin: .8rem 0; font-size: .95rem; }
+  th, td { border: 1px solid color-mix(in srgb, CanvasText 22%, transparent); padding: .5rem .65rem; text-align: left; vertical-align: top; }
+  th { background: color-mix(in srgb, CanvasText 6%, Canvas); }
 </style>
 </head>
 <body>
 <nav aria-label="Language">
   <a href="#zh-Hant" lang="zh-Hant">繁體中文</a>
+  <a href="#zh-Hans" lang="zh-Hans">简体中文</a>
   <a href="#en" lang="en">English</a>
   <a href="#ja" lang="ja">日本語</a>
   <a href="#th" lang="th">ไทย</a>
@@ -30,98 +35,373 @@
 </nav>
 <main>
 
+<!-- ====================================================================== -->
+<!-- zh-Hant                                                                -->
+<!-- ====================================================================== -->
 <section id="zh-Hant" lang="zh-Hant">
 <h1>《網線拍檔：錦標賽》隱私權政策</h1>
-<p class="meta">政策版本 2026-12-p01｜生效日 2026-12-15</p>
-<h2>1. 營運者與聯絡方式</h2>
+<p class="meta">政策版本 2026-12-p02｜生效日 2026-12-18</p>
+
+<h2>1. 誰在營運與聯絡方式</h2>
 <p>營運者：《網線拍檔：錦標賽》開發團隊。聯絡信箱：<a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a></p>
-<h2>2. 資料最小化與我們收集什麼</h2>
-<p>只有在你按「同意」，或在 <b>設定 → 資料與帳號 → 資料分析</b> 打開「匿名遊玩分析」之後才收集以下最小必要資料：</p>
+
+<h2>2. 不登入也能玩</h2>
+<p>不登入時，遊戲進度只保存在你的裝置。當你進入線上對戰或好友功能時，我們會替你建立一個不含個人資料的遊客帳號。</p>
+
+<h2>3. 我們收集什麼</h2>
+
+<h3>3.1 匿名遊玩分析（僅在你同意後收集）</h3>
+<p>只有在你按「同意」，或在 <b>設定 → 資料與帳號 → 資料分析</b> 打開「匿名遊玩分析」之後，才收集以下最小必要資料（分析事件本身不包含你的 Email、登入帳號或完整存檔內容）。第 5 節所述由 Cloudflare 自動執行的無 Cookie 訪客統計不屬於此同意開關的控制範圍：</p>
 <ul>
-<li><b>遊玩里程碑與模式統計</b>：開啟遊戲、開新遊戲、選蛋、首次孵化／狩獵／捕捉／進化／對戰、核心循環完成、工作階段前景停留心跳與結束、以及各模式停留秒數。</li>
-<li><b>穩定性與存檔健康度</b>：載入耗時區間、載入／執行期錯誤代碼、存檔成功與錯誤代碼（不含原始堆疊與網址）。</li>
-<li><b>匿名回饋與非付費意願</b>：當你主動填寫試玩回饋（1–5 分、分類、選填 300 字匿名意見）或點擊擴充預覽「有興趣」按鈕時紀錄；目前無任何真實付費。</li>
-<li><b>版本與匿名識別</b>：遊戲版本代號、介面語言、裝置類別（手機／平板／桌機）、隨機產生之 32 碼匿名分析 ID、工作階段 ID、事件 ID（去重用）與 <code>utm_*</code> 來源參數。</li>
+  <li><b>遊玩里程碑與模式統計</b>：開啟遊戲、開新遊戲、選蛋、首次孵化／狩獵／捕捉／進化／對戰、核心循環完成、工作階段前景停留心跳與結束、以及各模式停留秒數。</li>
+  <li><b>穩定性與存檔健康度</b>：載入耗時區間、載入／執行期錯誤代碼、存檔成功與錯誤代碼（不含原始堆疊與網址）。</li>
+  <li><b>匿名回饋與非付費意願</b>：當你主動填寫試玩回饋（1–5 分、分類、選填 300 字匿名意見）或點擊擴充預覽「有興趣」按鈕時紀錄；目前無任何真實付費。</li>
+  <li><b>版本與匿名識別</b>：遊戲版本代號、介面語言、裝置類別（手機／平板／桌機）、隨機產生之 32 碼匿名分析 ID、工作階段 ID、事件 ID（去重用）與 <code>utm_*</code> 來源參數。</li>
 </ul>
-<h2>3. 我們不收集什麼</h2>
+
+<h3>3.2 登入帳號、雲端存檔與線上功能（僅在你使用帳號或連線功能時儲存）</h3>
+<table>
+  <thead>
+    <tr><th>資料</th><th>內容</th><th>用途</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>登入資料</td><td>登入服務（Google、Facebook、LINE、Discord）提供的帳號編號、名稱、頭像網址；有提供時也包含 Email（LINE 不提供）</td><td>認出是你本人</td></tr>
+    <tr><td>玩家資料</td><td>馴獸師名字、9 位數代碼、稱號、主力拍檔、隊伍、最後上線時間</td><td>好友與對戰</td></tr>
+    <tr><td>雲端存檔</td><td>遊戲進度、存檔時間、裝置種類</td><td>換裝置也能繼續玩</td></tr>
+    <tr><td>好友與對戰</td><td>好友名單、房號、雙方隊伍、勝負</td><td>好友與連線對戰</td></tr>
+    <tr><td>伺服器紀錄</td><td>IP 位址、連線時間</td><td>防止濫用、排除故障</td></tr>
+  </tbody>
+</table>
+<p>我們拿不到你的 Google、Facebook、LINE、Discord 密碼，不會替你發文，也不會讀取你在那些服務的好友名單或訊息。</p>
+
+<h2>4. 我們不收集什麼、別的玩家看得到什麼</h2>
 <ul>
-<li>你取的馴獸師名字、拍檔暱稱、存檔內容。</li>
-<li>Email、登入帳號、通行證代碼、電話、地址、精確位置與通訊錄。</li>
-<li>網址上 <code>utm_*</code> 以外的查詢參數、個人化廣告識別碼。</li>
+  <li><b>我們絕不收集</b>：你在第三方登入服務的密碼、電話、住址、精確 GPS 位置、通訊錄、網址上 <code>utm_*</code> 以外的查詢參數，以及個人化廣告識別碼。</li>
+  <li><b>不登入也不開分析時</b>：你的馴獸師名字、拍檔暱稱、存檔內容都不會離開你的裝置。</li>
+  <li><b>別的玩家看得到什麼</b>：好友和對戰對手會看到你的馴獸師名字、9 位數代碼、稱號和隊伍。他們看不到你的 Email，也看不到你用哪個帳號登入。</li>
 </ul>
-<h2>4. 處理者與跨境傳輸</h2>
+
+<h2>5. 資料放在哪裡與第三方處理者</h2>
 <ul>
-<li><b>Supabase（第一方匿名試玩資料庫，啟用雲端時）</b>：用於彙總試玩留存、漏斗、錯誤率與匿名回饋；匿名用戶端僅能寫入，無法讀取他人資料。</li>
-<li><b>Google LLC（Google Analytics 4）</b>：用於彙總流量與版本對照。已關閉 Google 信號、廣告個人化與精細位置；GA4 不儲存 IP 位址。</li>
+  <li><b>Supabase（伺服器位於日本東京）</b>：存放帳號、雲端存檔、好友與對戰資料，以及（啟用時）第一方匿名試玩分析與回饋。匿名遙測用戶端僅能寫入，無法讀取他人資料。</li>
+  <li><b>Cloudflare 與 GitHub</b>：託管並傳遞遊戲網頁與靜態資源。經過 Cloudflare 的網頁會自動加入 Cloudflare Web Analytics（<code>static.cloudflareinsights.com/beacon.min.js</code>），不使用 Cookie、不含帳號或存檔內容，只彙總瀏覽量、國家／地區、瀏覽器與載入速度；此項統計不受遊戲內「匿名遊玩分析」同意開關控制。</li>
+  <li><b>第三方登入服務（Google、Facebook、LINE、Discord）</b>：登入時會經過你選擇的登入服務，並適用各服務各自的隱私權政策。</li>
+  <li><b>Google LLC（Google Analytics 4，僅在同意匿名分析時）</b>：用於彙總流量與版本對照；已關閉 Google 信號、廣告個人化與精細位置，且 GA4 不儲存 IP 位址。</li>
 </ul>
-<h2>5. 保存期間與刪除權</h2>
-<p>Supabase 原始匿名事件保存 <b>180 天</b> 後自動清除（保留去識別化彙總統計）；Google Analytics 保存 <b>14 個月</b> 後自動刪除。本機僅保存同意紀錄、匿名分析 ID 與最多 72 小時之離線重試佇列。</p>
+<p>我們不賣你的資料，也不拿登入資料或分析資料投放廣告。</p>
+
+<h2>6. 保存多久、怎麼刪除</h2>
 <ul>
-<li><b>隨時撤回</b>：設定 → 資料與帳號 → 資料分析，關閉「匿名遊玩分析」即立即停止傳送並刪除裝置上的分析 ID 與待送佇列。</li>
-<li><b>重設 ID</b>：同一頁可重設匿名 ID，之後的紀錄不再與舊 ID 相連。</li>
-<li><b>刪除申請</b>：來信附上設定頁顯示的分析 ID 前 8 碼即可申請刪除。</li>
+  <li><b>帳號與雲端存檔</b>：保存到你要求刪除為止。要刪除請寄信到 <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a>，附上你的 9 位數馴獸師代碼（遊戲裡：<b>設定 → 資料與帳號</b>）。我們確認是本人後，<b>30 天內</b>刪除帳號、雲端存檔、好友和對戰紀錄。你也可以在第三方登入服務移除本遊戲的授權。</li>
+  <li><b>裝置本機進度</b>：不會跟著雲端刪除請求一起移除；清除瀏覽器的網站資料即可刪除。</li>
+  <li><b>匿名遊玩分析</b>：Supabase 原始匿名事件保存 <b>180 天</b> 後自動清除（保留去識別化彙總統計）；Google Analytics 保存 <b>14 個月</b> 後自動刪除；本機僅保留同意紀錄、匿名分析 ID 與最多 72 小時離線重試佇列。你可隨時在 <b>設定 → 資料與帳號 → 資料分析</b> 關閉分析（立即停止傳送並清除本機分析 ID 與佇列）或重設匿名 ID，或來信附上分析 ID 前 8 碼申請刪除。</li>
 </ul>
-<h2>6. 兒童與政策更新</h2>
-<p>本試玩不以 13 歲以下兒童為對象。政策版本更新時遊戲會重新詢問你的同意。</p>
+
+<h2>7. 兒童</h2>
+<p>本遊戲不以 13 歲以下兒童為對象。未達當地法定年齡的玩家，請在家長或監護人同意後再登入帳號。</p>
+
+<h2>8. 政策變更</h2>
+<p>內容有變更時會更新本頁與生效日期；涉及匿名分析同意範圍變更時，遊戲會重新詢問你的同意。</p>
 </section>
 
+<!-- ====================================================================== -->
+<!-- zh-Hans                                                                -->
+<!-- ====================================================================== -->
+<section id="zh-Hans" lang="zh-Hans">
+<h1>《网线拍档：锦标赛》隐私政策</h1>
+<p class="meta">政策版本 2026-12-p02｜生效日期 2026-12-18</p>
+
+<h2>1. 运营方与联系方式</h2>
+<p>运营方：《网线拍档：锦标赛》开发团队。联系邮箱：<a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a></p>
+
+<h2>2. 不登录也能玩</h2>
+<p>不登录时，游戏进度仅保存在你的本地设备上。进入联机对战或好友功能时，我们会为你创建一个不含个人信息的游客账号。</p>
+
+<h2>3. 我们收集哪些信息</h2>
+
+<h3>3.1 匿名游玩分析（仅在征得同意后收集）</h3>
+<p>只有在你点击“同意”，或在 <b>设置 → 数据与账号 → 数据分析</b> 中开启“匿名游玩分析”之后，才会收集以下最小必要数据（分析事件本身不包含你的邮箱、登录账号或完整存档内容）。第 5 节所述由 Cloudflare 自动运行的无 Cookie 访问统计不在本同意开关的控制范围内：</p>
+<ul>
+  <li><b>游玩里程碑与模式统计</b>：打开游戏、开始新游戏、选蛋、首次孵化／狩猎／捕捉／进化／对战、核心循环完成、前台会话停留心跳与结束，以及各模式停留时长。</li>
+  <li><b>稳定性与存档健康度</b>：加载耗时区间、加载／运行期错误代码、存档成功与错误代码（不含原始堆栈与网址）。</li>
+  <li><b>匿名反馈与非付费意向</b>：你主动提交试玩反馈（1–5 分、分类、选填 300 字匿名意见）或点击扩展预览“感兴趣”按钮时记录；目前不包含任何真实付费。</li>
+  <li><b>版本与匿名标识</b>：游戏版本代号、界面语言、设备类型（手机／平板／电脑）、随机生成的 32 位匿名分析 ID、会话 ID、事件 ID（用于去重）以及 <code>utm_*</code> 来源参数。</li>
+</ul>
+
+<h3>3.2 登录账号、云端存档与联机功能（仅在使用账号或联机功能时保存）</h3>
+<table>
+  <thead>
+    <tr><th>数据类别</th><th>保存内容</th><th>用途</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>登录信息</td><td>第三方登录服务（Google、Facebook、LINE、Discord）提供的账号编号、昵称、头像地址；提供时也包含邮箱（LINE 不提供邮箱）</td><td>识别你的本人身份</td></tr>
+    <tr><td>玩家资料</td><td>驯兽师名字、9 位数代码、称号、主力拍档、队伍、最后上线时间</td><td>好友与对战展示</td></tr>
+    <tr><td>云端存档</td><td>游戏进度、保存时间、设备类型</td><td>更换设备后继续游玩</td></tr>
+    <tr><td>好友与对战</td><td>好友列表、房间号、双方队伍、胜负结果</td><td>好友与联机对战</td></tr>
+    <tr><td>服务器日志</td><td>IP 地址、连接时间</td><td>防止滥用与排查故障</td></tr>
+  </tbody>
+</table>
+<p>我们无法获取你的 Google、Facebook、LINE、Discord 密码，不会替你发布任何内容，也不会读取你在这些服务中的好友列表或消息。</p>
+
+<h2>4. 我们不收集什么、其他玩家能看到什么</h2>
+<ul>
+  <li><b>绝不收集</b>：你在第三方登录服务中的密码、手机号、住址、精确 GPS 定位、通讯录、网址中 <code>utm_*</code> 以外的查询参数，以及个性化广告标识符。</li>
+  <li><b>离线单机游玩时</b>：如果不登录且未开启分析，你的驯兽师名字、拍档昵称和存档内容都不会离开你的设备。</li>
+  <li><b>其他玩家能看到什么</b>：好友和对战对手只能看到你的驯兽师名字、9 位数代码、称号和队伍，无法看到你的邮箱，也无法看到你使用哪个平台登录。</li>
+</ul>
+
+<h2>5. 数据存放位置与第三方服务商</h2>
+<ul>
+  <li><b>Supabase（服务器位于日本东京）</b>：用于存放账号、云端存档、好友与对战数据，以及（启用时）第一方匿名试玩分析与反馈。匿名遥测客户端仅可写入，无法读取他人数据。</li>
+  <li><b>Cloudflare 与 GitHub</b>：托管并分发游戏网页与静态资源。经过 Cloudflare 的网页会自动加载 Cloudflare Web Analytics（<code>static.cloudflareinsights.com/beacon.min.js</code>），不使用 Cookie、不含账号或存档内容，仅汇总浏览量、国家／地区、浏览器和加载速度；该项统计不受游戏内“匿名游玩分析”同意开关控制。</li>
+  <li><b>第三方登录服务（Google、Facebook、LINE、Discord）</b>：登录过程会经过你所选的登录服务，并适用各服务各自的隐私政策。</li>
+  <li><b>Google LLC（Google Analytics 4，仅在同意匿名分析时）</b>：用于汇总流量与版本对比；已关闭 Google 信号、广告个性化与精细定位，且 GA4 不存储 IP 地址。</li>
+</ul>
+<p>我们不会出售你的数据，也不会将登录信息或分析数据用于投放广告。</p>
+
+<h2>6. 保存期限与删除方式</h2>
+<ul>
+  <li><b>账号与云端存档</b>：持续保存至你申请删除为止。如需删除，请发送邮件至 <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a> 并附上你的 9 位数驯兽师代码（游戏内路径：<b>设置 → 数据与账号</b>）。核实本人身份后，我们会在 <b>30 天内</b>删除你的账号、云端存档、好友与对战记录。你也可以随时在第三方登录服务中取消本游戏的授权。</li>
+  <li><b>设备本地进度</b>：不会随云端删除请求一并清除；清除浏览器的网站数据即可在本地删除。</li>
+  <li><b>匿名游玩分析</b>：Supabase 原始匿名事件保存 <b>180 天</b>后自动清除（仅保留去标识化的汇总统计）；Google Analytics 保存 <b>14 个月</b>后自动删除；本地仅保存同意记录、匿名分析 ID 与最多 72 小时的离线重试队列。你可随时在 <b>设置 → 数据与账号 → 数据分析</b> 关闭分析（立即停止上报并清除本地分析 ID 与队列）或重置匿名 ID，也可以发邮件附上分析 ID 前 8 位申请删除。</li>
+</ul>
+
+<h2>7. 未成年人保护</h2>
+<p>本游戏不面向 13 岁以下儿童。未达到所在地法定年龄的玩家，请在家长或监护人同意后再登录账号。</p>
+
+<h2>8. 政策更新</h2>
+<p>政策内容有变更时，我们会更新本页面及生效日期；若涉及匿名分析授权范围变更，游戏会重新征求你的同意。</p>
+</section>
+
+<!-- ====================================================================== -->
+<!-- en                                                                     -->
+<!-- ====================================================================== -->
 <section id="en" lang="en">
 <h1>Cyber Partner: Tournament — Privacy Policy</h1>
-<p class="meta">Policy version 2026-12-p01 · Effective 2026-12-15</p>
+<p class="meta">Policy version 2026-12-p02 · Effective 2026-12-18</p>
+
 <h2>1. Operator &amp; Contact</h2>
 <p>Operator: Cyber Partner: Tournament Development Team. Contact: <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a></p>
-<h2>2. Data Minimization &amp; What We Collect</h2>
-<p>Collected only after you tap <b>Allow</b> or enable <b>Anonymous play analytics</b> under <b>Settings → Data &amp; Account → Play analytics</b>:</p>
+
+<h2>2. Play Without Signing In</h2>
+<p>You can play without signing in; your progress stays on your device. When you enter online battles or friend features without an account, we create a guest account with no personal information.</p>
+
+<h2>3. What We Collect</h2>
+
+<h3>3.1 Anonymous Play Analytics (opt-in only)</h3>
+<p>Collected only after you tap <b>Allow</b> or enable <b>Anonymous play analytics</b> under <b>Settings → Data &amp; Account → Play analytics</b> (analytics events never include your email, login account, or save contents). Note that the cookie-free Cloudflare Web Analytics described in Section 5 is outside the scope of this in-game consent toggle:</p>
 <ul>
-<li><b>Play milestones &amp; modes</b>: game open, new game, egg selected, first hatch/hunt/capture/evolution/battle, core loop completion, foreground session heartbeats and session end, and mode duration.</li>
-<li><b>Stability &amp; save health</b>: load duration buckets, sanitized load/runtime error codes, save success/error codes (never raw stacks or URLs).</li>
-<li><b>Voluntary feedback &amp; non-paid interest</b>: anonymous 1–5 rating, category, optional 300-char comment when submitted, and non-transactional preview interest clicks. No real payments exist.</li>
-<li><b>Technical metadata</b>: build version, locale, device class, random 32-hex anonymous ID, session ID, event ID (for deduplication), and allowed <code>utm_*</code> tags.</li>
+  <li><b>Play milestones &amp; modes</b>: game open, new game, egg selected, first hatch/hunt/capture/evolution/battle, core loop completion, foreground session heartbeats and session end, and mode duration.</li>
+  <li><b>Stability &amp; save health</b>: load duration buckets, sanitized load/runtime error codes, save success/error codes (never raw stacks or URLs).</li>
+  <li><b>Voluntary feedback &amp; non-paid interest</b>: anonymous 1–5 rating, category, optional 300-char comment when submitted, and non-transactional preview interest clicks. No real payments exist.</li>
+  <li><b>Technical metadata</b>: build version, locale, device class, random 32-hex anonymous ID, session ID, event ID (deduplication), and allowed <code>utm_*</code> tags.</li>
 </ul>
-<h2>3. What We Never Collect</h2>
+
+<h3>3.2 Signed-In Accounts, Cloud Saves &amp; Online Play (only when you sign in or use online features)</h3>
+<table>
+  <thead>
+    <tr><th>Category</th><th>Data Stored</th><th>Purpose</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Sign-in data</td><td>Account ID, display name, and avatar URL from your chosen sign-in provider (Google, Facebook, LINE, Discord); email when provided (LINE does not provide email)</td><td>Recognize your account</td></tr>
+    <tr><td>Player profile</td><td>Tamer name, 9-digit tamer code, title, ace partner, team, last online time</td><td>Friends and battles</td></tr>
+    <tr><td>Cloud save</td><td>Game progress, save timestamp, device type</td><td>Continue playing across devices</td></tr>
+    <tr><td>Friends &amp; battles</td><td>Friend list, room code, both teams, match outcome</td><td>Friends and online room battles</td></tr>
+    <tr><td>Server logs</td><td>IP address, connection time</td><td>Abuse prevention and troubleshooting</td></tr>
+  </tbody>
+</table>
+<p>We never receive your Google, Facebook, LINE, or Discord password, never post on your behalf, and never read your friend lists or messages on those services.</p>
+
+<h2>4. What We Never Collect &amp; What Other Players Can See</h2>
 <ul>
-<li>Tamer names, partner nicknames, or game save contents.</li>
-<li>Email addresses, login accounts, pass codes, precise location, contacts, or advertising IDs.</li>
+  <li><b>Never collected</b>: third-party passwords, phone numbers, street addresses, precise GPS location, contacts, URL query parameters other than <code>utm_*</code>, or personalized advertising IDs.</li>
+  <li><b>Offline play</b>: if you do not sign in and do not enable analytics, your tamer name, partner nicknames, and save data never leave your device.</li>
+  <li><b>Visible to other players</b>: friends and battle opponents can see your tamer name, 9-digit tamer code, title, and team. They never see your email address or which sign-in provider you used.</li>
 </ul>
-<h2>4. Processors &amp; Retention</h2>
-<p>First-party Supabase telemetry (when configured) retains raw anonymous events for <b>180 days</b>; Google Analytics 4 (ads/signals disabled) retains data for <b>14 months</b>. A bounded local retry queue expires after 72 hours and is wiped immediately if you opt out.</p>
-<h2>5. Your Rights</h2>
-<p>Turn off analytics or reset your anonymous ID anytime in Settings. To request deletion, email us with the first 8 characters of your Analytics ID shown in Settings. Not directed to children under 13.</p>
+
+<h2>5. Where Data Is Stored &amp; Third-Party Processors</h2>
+<ul>
+  <li><b>Supabase (Tokyo, Japan)</b>: stores accounts, cloud saves, friends, battle records, and (when configured) first-party anonymous playtest analytics and feedback. Anonymous telemetry clients are write-only and cannot read others' data.</li>
+  <li><b>Cloudflare &amp; GitHub</b>: host and deliver the game web pages and static assets. Pages served through Cloudflare automatically include Cloudflare Web Analytics (<code>static.cloudflareinsights.com/beacon.min.js</code>), which uses no cookies, contains no account or save data, and only aggregates page views, country/region, browser, and load speed; it is not controlled by the in-game "Anonymous play analytics" consent toggle.</li>
+  <li><b>Sign-in providers (Google, Facebook, LINE, Discord)</b>: signing in routes through the provider you choose under their own privacy policy.</li>
+  <li><b>Google LLC (Google Analytics 4, opt-in analytics only)</b>: aggregated traffic and version comparisons with Google Signals, ad personalization, and granular location disabled; GA4 does not store IP addresses.</li>
+</ul>
+<p>We do not sell your data and do not use sign-in or analytics data for advertising.</p>
+
+<h2>6. Retention &amp; Deletion</h2>
+<ul>
+  <li><b>Account &amp; cloud saves</b>: retained until you request deletion. Email <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a> with your 9-digit tamer code (<b>Settings → Data &amp; Account</b>). After verifying ownership, we will delete your account, cloud saves, friends, and battle records <b>within 30 days</b>. You can also revoke this game's access in your sign-in provider's settings.</li>
+  <li><b>Local device save</b>: not removed by a cloud deletion request; clear your browser's site data to remove it locally.</li>
+  <li><b>Anonymous analytics</b>: raw Supabase telemetry events are purged after <b>180 days</b> (de-identified aggregates may remain); GA4 retains data for <b>14 months</b>; the local retry queue expires after 72 hours. Turn off analytics or reset your anonymous ID anytime in <b>Settings → Data &amp; Account → Play analytics</b>, or email the first 8 characters of your Analytics ID to request deletion.</li>
+</ul>
+
+<h2>7. Children</h2>
+<p>This game is not directed to children under 13. Players below the legal age in their jurisdiction should obtain a parent or guardian's consent before signing in.</p>
+
+<h2>8. Changes</h2>
+<p>We will update this page and its effective date when this policy changes, and re-ask for your consent whenever the scope of anonymous analytics changes.</p>
 </section>
 
+<!-- ====================================================================== -->
+<!-- ja                                                                     -->
+<!-- ====================================================================== -->
 <section id="ja" lang="ja">
 <h1>『サイバーパートナー：トーナメント』プライバシーポリシー</h1>
-<p class="meta">ポリシー版 2026-12-p01｜発効日 2026-12-15</p>
+<p class="meta">ポリシー版 2026-12-p02｜発効日 2026-12-18</p>
+
 <h2>1. 運営者・お問い合わせ</h2>
-<p>運営：サイバーパートナー：トーナメント開発チーム｜連絡先：<a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a></p>
-<h2>2. 収集する最小限の匿名データ</h2>
-<p>同意した場合、または <b>設定 → データとアカウント → プレイ分析</b> をオンにした場合のみ記録します：ゲーム開始・チュートリアル・初捕獲／進化／バトル・各モード滞在時間・読み込み／セーブ／実行エラーコード・任意の匿名フィードバック・非課金の興味クリック・バージョン・ランダムな匿名ID・セッションID・重複防止用イベントID・<code>utm_*</code>。</p>
-<h2>3. 収集しないもの</h2>
-<p>テイマー名、パートナー名、セーブデータ内容、メールアドレス、位置情報、広告IDは収集しません。</p>
-<h2>4. 保存期間と管理</h2>
-<p>Supabase の生イベントは <b>180 日</b>、Google Analytics 4（広告シグナル無効）は <b>14 か月</b>で自動削除されます。設定からいつでも停止・匿名IDリセットができ、先頭8桁を添えてメールで削除請求できます。13歳未満を対象としません。</p>
+<p>運営：『サイバーパートナー：トーナメント』開発チーム｜連絡先：<a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a></p>
+
+<h2>2. ログインしなくても遊べます</h2>
+<p>ログインしない場合、進行状況はお使いの端末内にのみ保存されます。オンライン対戦やフレンド機能を利用すると、個人情報を含まないゲストアカウントが作成されます。</p>
+
+<h2>3. 収集・保存する情報</h2>
+
+<h3>3.1 匿名プレイ分析（同意した場合のみ）</h3>
+<p>同意した場合、または <b>設定 → データとアカウント → プレイ分析</b> をオンにした場合のみ最小限の匿名データを記録します（分析イベントにメールアドレス、ログインアカウント、セーブ内容は含まれません）：ゲーム開始・チュートリアル・初捕獲／進化／バトル・各モード滞在時間・読み込み／セーブ／実行エラーコード・任意の匿名フィードバック・非課金の興味クリック・バージョン・ランダムな32桁匿名ID・セッションID・重複防止用イベントID・<code>utm_*</code>。なお、第5項に記載の Cloudflare による Cookie 不使用のアクセス統計は、ゲーム内の「プレイ分析」同意スイッチの対象外です。</p>
+
+<h3>3.2 ログイン・クラウドセーブ・オンライン機能（利用時のみ）</h3>
+<table>
+  <thead>
+    <tr><th>区分</th><th>保存内容</th><th>利用目的</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>ログイン情報</td><td>連携サービス（Google、Facebook、LINE、Discord）から提供されるアカウントID、表示名、アイコンURL、および提供される場合のメールアドレス（LINEは非提供）</td><td>本人確認</td></tr>
+    <tr><td>プレイヤー情報</td><td>テイマー名、9桁のコード、称号、エースパートナー、チーム、最終オンライン日時</td><td>フレンド・対戦</td></tr>
+    <tr><td>クラウドセーブ</td><td>ゲーム進行状況、保存日時、端末種別</td><td>複数端末での引き継ぎ</td></tr>
+    <tr><td>フレンド・対戦</td><td>フレンド一覧、ルーム番号、双方のチーム、勝敗</td><td>フレンド・オンライン対戦</td></tr>
+    <tr><td>サーバーログ</td><td>IPアドレス、接続日時</td><td>不正防止・障害対応</td></tr>
+  </tbody>
+</table>
+<p>Google、Facebook、LINE、Discord のパスワードは取得せず、代理投稿や連絡先・メッセージの読み取りも一切行いません。</p>
+
+<h2>4. 収集しない情報と他プレイヤーに表示される範囲</h2>
+<ul>
+  <li><b>収集しないもの</b>：外部サービスのパスワード、電話番号、住所、正確な位置情報、連絡先、<code>utm_*</code> 以外のURLクエリ、パーソナライズ広告ID。</li>
+  <li><b>他のプレイヤーに見えるもの</b>：フレンドや対戦相手にはテイマー名、9桁コード、称号、チームが表示されます。メールアドレスや利用中のログインサービスは表示されません。</li>
+</ul>
+
+<h2>5. 保存先と外部サービス</h2>
+<ul>
+  <li><b>Supabase（東京リージョン）</b>：アカウント、クラウドセーブ、フレンド・対戦データ、および（有効時）匿名プレイ分析・フィードバックを保存します。</li>
+  <li><b>Cloudflare・GitHub</b>：ゲーム本体の配信・ホスティング。Cloudflare を経由するページには Cloudflare Web Analytics（<code>static.cloudflareinsights.com/beacon.min.js</code>）が自動的に組み込まれますが、Cookie を使用せず、アカウントやセーブ内容も含みません。閲覧数・国／地域・ブラウザ・読み込み速度のみを集計し、ゲーム内の「プレイ分析」同意スイッチでは制御されません。</li>
+  <li><b>ログインサービス（Google、Facebook、LINE、Discord）</b>：各サービスのプライバシーポリシーが適用されます。</li>
+  <li><b>Google LLC（Google Analytics 4・分析同意時のみ）</b>：広告シグナル・パーソナライズ無効、IP非保存で集計します。</li>
+</ul>
+<p>データの販売や、ログイン・分析データを用いた広告配信は行いません。</p>
+
+<h2>6. 保存期間と削除方法</h2>
+<ul>
+  <li><b>アカウント・クラウドセーブ</b>：削除請求があるまで保存します。削除を希望する場合は、<a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a> へ 9桁のテイマーコード（<b>設定 → データとアカウント</b>）を添えてご連絡ください。本人確認後、<b>30日以内</b>にアカウント、クラウドセーブ、フレンド、対戦記録を削除します。端末内のセーブはブラウザのサイトデータ削除で消去でき、外部サービス側で連携解除も可能です。</li>
+  <li><b>匿名プレイ分析</b>：Supabase の生イベントは <b>180日</b>、GA4 は <b>14か月</b> で自動削除されます。設定からいつでも停止・匿名IDリセットができ、先頭8桁を添えてメールで削除請求できます。</li>
+</ul>
+
+<h2>7. お子様・ポリシー変更</h2>
+<p>本ゲームは13歳未満を対象としていません。居住地域の法定年齢未満の方は保護者の同意を得てからログインしてください。改定時は本ページと発効日を更新します。</p>
 </section>
 
+<!-- ====================================================================== -->
+<!-- th                                                                     -->
+<!-- ====================================================================== -->
 <section id="th" lang="th">
 <h1>นโยบายความเป็นส่วนตัว — ไซเบอร์พาร์ตเนอร์: ทัวร์นาเมนต์</h1>
-<p class="meta">เวอร์ชัน 2026-12-p01 · มีผล 2026-12-15</p>
+<p class="meta">เวอร์ชัน 2026-12-p02 · มีผล 2026-12-18</p>
+
 <h2>1. ผู้ดูแลและติดต่อ</h2>
 <p>ทีมพัฒนา ไซเบอร์พาร์ตเนอร์: ทัวร์นาเมนต์ · อีเมล <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a></p>
-<h2>2. ข้อมูลแบบไม่ระบุตัวตนที่เก็บเมื่อยินยอม</h2>
-<p>เก็บเฉพาะเมื่อกดยินยอมหรือเปิดใน <b>ตั้งค่า → ข้อมูลและบัญชี → การวิเคราะห์การเล่น</b>: ขั้นตอนการเล่นหลัก ระยะเวลาใช้งาน โหมดที่เล่น รหัสข้อผิดพลาดการโหลด/เซฟ ความคิดเห็นแบบไม่ระบุตัวตน การกดสนใจฟีเจอร์ตัวอย่าง (ไม่มีการชำระเงินจริง) เวอร์ชันเกม รหัสสุ่มไม่ระบุตัวตน รหัสเซสชัน และ <code>utm_*</code> โดยไม่เก็บชื่อผู้เล่น ชื่อพาร์ตเนอร์ ข้อมูลเซฟ หรือข้อมูลส่วนตัว</p>
-<h2>3. ระยะเวลาเก็บและสิทธิของคุณ</h2>
-<p>เก็บข้อมูลดิบใน Supabase <b>180 วัน</b> และ GA4 <b>14 เดือน</b> ปิดหรือรีเซ็ตรหัสได้ทุกเมื่อในการตั้งค่า และขอข้อมูลลบทางอีเมลโดยระบุ 8 ตัวแรกของรหัสวิเคราะห์ ไม่มุ่งเป้าไปยังเด็กอายุต่ำกว่า 13 ปี</p>
+
+<h2>2. เล่นได้โดยไม่ต้องเข้าสู่ระบบ</h2>
+<p>หากไม่เข้าสู่ระบบ ข้อมูลการเล่นจะเก็บไว้เฉพาะในอุปกรณ์ของคุณ เมื่อเข้าสู่โหมดต่อสู้ออนไลน์หรือเพื่อน เราจะสร้างบัญชีผู้เยี่ยมชมที่ไม่มีข้อมูลส่วนบุคคลให้</p>
+
+<h2>3. ข้อมูลที่เราเก็บ</h2>
+
+<h3>3.1 การวิเคราะห์การเล่นแบบไม่ระบุตัวตน (เฉพาะเมื่อยินยอม)</h3>
+<p>เก็บเฉพาะเมื่อกดยินยอมหรือเปิดใน <b>ตั้งค่า → ข้อมูลและบัญชี → การวิเคราะห์การเล่น</b> (ไม่รวมอีเมล บัญชีเข้าสู่ระบบ หรือเนื้อหาเซฟ): ขั้นตอนการเล่นหลัก ระยะเวลาใช้งาน โหมดที่เล่น รหัสข้อผิดพลาดการโหลด/เซฟ ความคิดเห็นแบบไม่ระบุตัวตน การกดสนใจฟีเจอร์ตัวอย่าง (ไม่มีการชำระเงินจริง) เวอร์ชันเกม รหัสสุ่มไม่ระบุตัวตน รหัสเซสชัน และ <code>utm_*</code> หมายเหตุ: สถิติผู้เข้าชมแบบไม่ใช้คุกกี้ของ Cloudflare ตามข้อ 5 อยู่นอกขอบเขตของสวิตช์ยินยอมการวิเคราะห์ในเกมนี้</p>
+
+<h3>3.2 บัญชีผู้ใช้ เซฟคลาวด์ และโหมดออนไลน์ (เฉพาะเมื่อใช้งาน)</h3>
+<table>
+  <thead>
+    <tr><th>ประเภทข้อมูล</th><th>รายละเอียด</th><th>วัตถุประสงค์</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>ข้อมูลเข้าสู่ระบบ</td><td>รหัสบัญชี ชื่อ และลิงก์รูปโปรไฟล์จากผู้ให้บริการ (Google, Facebook, LINE, Discord) รวมถึงอีเมลหากมีให้ (LINE ไม่ส่งอีเมล)</td><td>ยืนยันตัวตนบัญชีของคุณ</td></tr>
+    <tr><td>ข้อมูลผู้เล่น</td><td>ชื่อเทมเมอร์ รหัส 9 หลัก ฉายา คู่หูหลัก ทีม เวลาออนไลน์ล่าสุด</td><td>ระบบเพื่อนและการต่อสู้</td></tr>
+    <tr><td>เซฟคลาวด์</td><td>ความคืบหน้าเกม เวลาที่บันทึก ประเภทอุปกรณ์</td><td>เล่นต่อข้ามอุปกรณ์ได้</td></tr>
+    <tr><td>เพื่อนและการต่อสู้</td><td>รายชื่อเพื่อน หมายเลขห้อง ทีมทั้งสองฝ่าย ผลการแข่ง</td><td>เพื่อนและการต่อสู้ออนไลน์</td></tr>
+    <tr><td>บันทึกระบบ</td><td>ที่อยู่ IP เวลาเชื่อมต่อ</td><td>ป้องกันการใช้งานผิดวัตถุประสงค์และแก้ไขปัญหา</td></tr>
+  </tbody>
+</table>
+<p>เราไม่ได้รับรหัสผ่านของ Google, Facebook, LINE หรือ Discord จะไม่โพสต์แทนคุณ และไม่อ่านรายชื่อเพื่อนหรือข้อความของคุณ</p>
+
+<h2>4. ข้อมูลที่เราไม่เก็บ และสิ่งที่ผู้เล่นอื่นเห็น</h2>
+<ul>
+  <li>ไม่เก็บรหัสผ่าน เบอร์โทร ที่อยู่ พิกัด GPS แม่นยำ รายชื่อผู้ติดต่อ หรือรหัสโฆษณา และไม่ขายข้อมูลหรือนำไปยิงโฆษณา</li>
+  <li>เพื่อนและคู่ต่อสู้จะเห็นเฉพาะชื่อเทมเมอร์ รหัส 9 หลัก ฉายา และทีม โดยจะไม่เห็นอีเมลหรือช่องทางเข้าสู่ระบบของคุณ</li>
+</ul>
+
+<h2>5. สถานที่จัดเก็บและผู้ให้บริการภายนอก</h2>
+<p>บัญชี เซฟคลาวด์ เพื่อน การต่อสู้ และข้อมูลวิเคราะห์จัดเก็บที่ <b>Supabase (โตเกียว ประเทศญี่ปุ่น)</b> หน้าเว็บให้บริการผ่าน <b>Cloudflare</b> และ <b>GitHub</b> โดยหน้าเว็บที่ผ่าน Cloudflare จะมี Cloudflare Web Analytics (<code>static.cloudflareinsights.com/beacon.min.js</code>) ทำงานอัตโนมัติแบบไม่ใช้คุกกี้และไม่เก็บข้อมูลบัญชีหรือเซฟ เก็บเฉพาะยอดเข้าชม ประเทศ/ภูมิภาค เบราว์เซอร์ และความเร็วการโหลดแบบภาพรวม ซึ่งอยู่นอกการควบคุมของสวิตช์ยินยอมการวิเคราะห์ในเกม การเข้าสู่ระบบผ่านผู้ให้บริการที่คุณเลือกอยู่ภายใต้นโยบายของผู้ให้บริการนั้นๆ และเมื่อยินยอมวิเคราะห์ข้อมูลจะใช้ <b>Google Analytics 4</b> (ปิดสัญญาณโฆษณาและไม่เก็บ IP)</p>
+
+<h2>6. ระยะเวลาเก็บและการลบข้อมูล</h2>
+<ul>
+  <li><b>บัญชีและเซฟคลาวด์</b>: เก็บจนกว่าคุณจะขอลบ โดยส่งอีเมลมาที่ <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a> พร้อมรหัสเทมเมอร์ 9 หลัก (<b>ตั้งค่า → ข้อมูลและบัญชี</b>) หลังยืนยันตัวตนแล้ว เราจะลบบัญชี เซฟคลาวด์ เพื่อน และประวัติการต่อสู้ <b>ภายใน 30 วัน</b> ส่วนเซฟในเครื่องลบได้โดยล้างข้อมูลเว็บไซต์ของเบราว์เซอร์ และยกเลิกสิทธิ์ได้ที่ผู้ให้บริการเข้าสู่ระบบ</li>
+  <li><b>การวิเคราะห์แบบไม่ระบุตัวตน</b>: ข้อมูลดิบใน Supabase เก็บ <b>180 วัน</b> และ GA4 เก็บ <b>14 เดือน</b> ปิดหรือรีเซ็ตรหัสได้ทุกเมื่อในการตั้งค่า และขอลบทางอีเมลโดยระบุ 8 ตัวแรกของรหัสวิเคราะห์</li>
+</ul>
+
+<h2>7. เด็กและการเปลี่ยนแปลงนโยบาย</h2>
+<p>เกมนี้ไม่มุ่งเป้าไปยังเด็กอายุต่ำกว่า 13 ปี ผู้เล่นที่อายุต่ำกว่าเกณฑ์ตามกฎหมายท้องถิ่นควรได้รับความยินยอมจากผู้ปกครองก่อนเข้าสู่ระบบ เมื่อมีการแก้ไขจะอัปเดตหน้านี้และวันที่มีผลบังคับใช้</p>
 </section>
 
+<!-- ====================================================================== -->
+<!-- vi                                                                     -->
+<!-- ====================================================================== -->
 <section id="vi" lang="vi">
 <h1>Chính sách quyền riêng tư — Cyber Partner: Giải đấu</h1>
-<p class="meta">Phiên bản 2026-12-p01 · Hiệu lực 2026-12-15</p>
+<p class="meta">Phiên bản 2026-12-p02 · Hiệu lực 2026-12-18</p>
+
 <h2>1. Đơn vị vận hành &amp; Liên hệ</h2>
 <p>Nhóm phát triển Cyber Partner: Giải đấu · Email: <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a></p>
-<h2>2. Dữ liệu ẩn danh tối thiểu (chỉ khi bạn đồng ý)</h2>
-<p>Chỉ thu thập sau khi bạn chọn Đồng ý hoặc bật trong <b>Cài đặt → Dữ liệu &amp; Tài khoản → Phân tích lượt chơi</b>: các mốc chơi chính, thời lượng phiên, chế độ đã chơi, mã lỗi tải/lưu, góp ý ẩn danh tự nguyện, lượt quan tâm tính năng xem trước (không có thanh toán thật), phiên bản trò chơi, mã ẩn danh ngẫu nhiên, mã phiên và thẻ <code>utm_*</code>. Không thu thập tên người chơi, tên bạn đồng hành, nội dung bản lưu hay thông tin cá nhân.</p>
-<h2>3. Thời hạn lưu trữ &amp; Quyền của bạn</h2>
-<p>Sự kiện thô trên Supabase lưu tối đa <b>180 ngày</b>; Google Analytics 4 (tắt tín hiệu quảng cáo) lưu <b>14 tháng</b>. Bạn có thể tắt hoặc đặt lại mã ẩn danh bất kỳ lúc nào trong Cài đặt, hoặc gửi email kèm 8 ký tự đầu mã phân tích để yêu cầu xóa. Không hướng tới trẻ em dưới 13 tuổi.</p>
+
+<h2>2. Chơi không cần đăng nhập</h2>
+<p>Bạn có thể chơi mà không cần đăng nhập; tiến độ chỉ lưu trên thiết bị của bạn. Khi dùng tính năng đấu trực tuyến hoặc bạn bè, hệ thống sẽ tạo một tài khoản khách không chứa dữ liệu cá nhân.</p>
+
+<h2>3. Dữ liệu chúng tôi thu thập &amp; lưu trữ</h2>
+
+<h3>3.1 Phân tích lượt chơi ẩn danh (chỉ khi bạn đồng ý)</h3>
+<p>Chỉ thu thập sau khi bạn chọn <b>Đồng ý</b> hoặc bật trong <b>Cài đặt → Dữ liệu &amp; Tài khoản → Phân tích lượt chơi</b> (sự kiện phân tích không chứa email, tài khoản đăng nhập hay nội dung bản lưu): các mốc chơi chính, thời lượng phiên, chế độ đã chơi, mã lỗi tải/lưu, góp ý ẩn danh tự nguyện, lượt quan tâm tính năng xem trước (không có thanh toán thật), phiên bản trò chơi, mã ẩn danh ngẫu nhiên 32 ký tự, mã phiên và thẻ <code>utm_*</code>. Lưu ý: thống kê lượt truy cập không dùng cookie của Cloudflare nêu tại Mục 5 nằm ngoài phạm vi kiểm soát của công tắc đồng ý phân tích trong trò chơi.</p>
+
+<h3>3.2 Tài khoản đăng nhập, lưu đám mây &amp; chơi trực tuyến (chỉ khi sử dụng)</h3>
+<table>
+  <thead>
+    <tr><th>Nhóm dữ liệu</th><th>Nội dung lưu trữ</th><th>Mục đích</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Dữ liệu đăng nhập</td><td>Mã tài khoản, tên hiển thị, URL ảnh đại diện từ nhà cung cấp (Google, Facebook, LINE, Discord); và email nếu nhà cung cấp chia sẻ (LINE không cung cấp email)</td><td>Nhận diện tài khoản của bạn</td></tr>
+    <tr><td>Hồ sơ người chơi</td><td>Tên Huấn luyện viên, mã 9 chữ số, danh hiệu, bạn đồng hành chủ lực, đội hình, lần trực tuyến gần nhất</td><td>Bạn bè và thi đấu</td></tr>
+    <tr><td>Bản lưu đám mây</td><td>Tiến độ trò chơi, thời gian lưu, loại thiết bị</td><td>Tiếp tục chơi trên nhiều thiết bị</td></tr>
+    <tr><td>Bạn bè &amp; trận đấu</td><td>Danh sách bạn bè, mã phòng, đội hình hai bên, kết quả</td><td>Bạn bè và đấu phòng trực tuyến</td></tr>
+    <tr><td>Nhật ký máy chủ</td><td>Địa chỉ IP, thời gian kết nối</td><td>Chống lạm dụng và xử lý sự cố</td></tr>
+  </tbody>
+</table>
+<p>Chúng tôi không nhận mật khẩu Google, Facebook, LINE hay Discord của bạn, không đăng bài thay bạn và không đọc danh sách bạn bè hay tin nhắn trên các dịch vụ đó.</p>
+
+<h2>4. Dữ liệu không thu thập &amp; những gì người chơi khác thấy</h2>
+<ul>
+  <li>Không thu thập mật khẩu, số điện thoại, địa chỉ nhà, vị trí GPS chính xác, danh bạ hay mã quảng cáo cá nhân hóa; không bán dữ liệu và không dùng dữ liệu đăng nhập cho quảng cáo.</li>
+  <li>Bạn bè và đối thủ chỉ thấy tên Huấn luyện viên, mã 9 chữ số, danh hiệu và đội hình của bạn; không thấy email hay dịch vụ đăng nhập bạn sử dụng.</li>
+</ul>
+
+<h2>5. Nơi lưu trữ &amp; Bên xử lý</h2>
+<p>Tài khoản, bản lưu đám mây, bạn bè, trận đấu và phân tích thử nghiệm được lưu tại <b>Supabase (Tokyo, Nhật Bản)</b>. Trang trò chơi được phân phối qua <b>Cloudflare</b> và <b>GitHub</b>; các trang đi qua Cloudflare tự động tích hợp Cloudflare Web Analytics (<code>static.cloudflareinsights.com/beacon.min.js</code>), không dùng cookie, không chứa thông tin tài khoản hay bản lưu, chỉ tổng hợp lượt xem trang, quốc gia/khu vực, trình duyệt và tốc độ tải, và không chịu sự kiểm soát của công tắc đồng ý phân tích ẩn danh trong trò chơi. Khi đăng nhập, dịch vụ đăng nhập bạn chọn áp dụng chính sách quyền riêng tư riêng của họ. Khi đồng ý phân tích, <b>Google Analytics 4</b> (tắt tín hiệu quảng cáo, không lưu IP) được dùng để thống kê tổng hợp.</p>
+
+<h2>6. Thời hạn lưu trữ &amp; Xóa dữ liệu</h2>
+<ul>
+  <li><b>Tài khoản &amp; bản lưu đám mây</b>: lưu cho đến khi bạn yêu cầu xóa. Hãy gửi email tới <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a> kèm mã Huấn luyện viên 9 chữ số (<b>Cài đặt → Dữ liệu &amp; Tài khoản</b>). Sau khi xác minh chính chủ, chúng tôi sẽ xóa tài khoản, bản lưu đám mây, bạn bè và lịch sử trận đấu <b>trong vòng 30 ngày</b>. Bản lưu trên thiết bị có thể xóa bằng cách xóa dữ liệu trang web của trình duyệt; bạn cũng có thể thu hồi quyền truy cập tại nhà cung cấp đăng nhập.</li>
+  <li><b>Phân tích ẩn danh</b>: sự kiện thô trên Supabase lưu tối đa <b>180 ngày</b>; GA4 lưu <b>14 tháng</b>. Bạn có thể tắt hoặc đặt lại mã ẩn danh bất kỳ lúc nào trong Cài đặt, hoặc gửi email kèm 8 ký tự đầu mã phân tích để yêu cầu xóa.</li>
+</ul>
+
+<h2>7. Trẻ em &amp; Cập nhật chính sách</h2>
+<p>Trò chơi không hướng tới trẻ em dưới 13 tuổi. Người chơi chưa đủ độ tuổi quy định tại địa phương cần có sự đồng ý của cha mẹ hoặc người giám hộ trước khi đăng nhập. Khi có thay đổi, trang này và ngày hiệu lực sẽ được cập nhật.</p>
 </section>
 
 </main>
