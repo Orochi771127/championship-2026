@@ -22,6 +22,7 @@ import { createBattleFxEventTracker } from "../src/championship/presentation/bat
 import { statusCueFor } from "../src/championship/presentation/battleFx/battleImpactAudio.js";
 import { relayAudioFrame } from "../src/championship/presentation/dataArena/dataArenaAudio.js";
 import { createAudioBus } from "../src/championship/presentation/audioBus.js";
+import { PUBLIC_PLAYTEST_HTML } from './lib/publicPlaytestUrl.mjs';
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -191,7 +192,7 @@ test("gameSfxSampleBank enforces <=4 concurrency, plays cached samples with 15 m
   let peak = 0;
   const mock = makeMockAudioContext();
   const bank = createGameSfxSampleBank({
-    baseUrl: () => "https://orochi771127.github.io/championship-2026/championship.html",
+    baseUrl: () => PUBLIC_PLAYTEST_HTML,
     fetchImpl: () => async () => {
       active += 1;
       peak = Math.max(peak, active);

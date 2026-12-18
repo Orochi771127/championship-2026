@@ -9,6 +9,7 @@ import {fetchRuntimeMapResponse,publicMapManifestPath} from '../src/championship
 import {finalHuntArtManifestUrl} from '../src/championship/presentation/finalHuntArt20261008.js';
 import {huntGateThumbnail} from '../src/championship/presentation/huntMobileReadouts.js';
 import {listChampionshipGates} from '../src/championship/gate/gateCatalog.js';
+import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const input=read('docs/contracts/championship/WEB_BUILD_INPUTS.v1.json');
 const recipe=read('docs/contracts/championship/PUBLIC_MAP_RENDER_SOURCES.v1.json');
@@ -60,7 +61,7 @@ test('map exports require existing media hash approvals, including all final cag
 });
 
 test('normal Hunt uses approved selection, the night variant remains explicit, and all Gate identities stay fixed',()=>{
- const publicUrl=new URL('https://orochi771127.github.io/championship-2026/');
+ const publicUrl=new URL(PUBLIC_PLAYTEST_BASE);
  assert.equal(finalHuntArtManifestUrl('field_hm10_01',17,publicUrl),publicMapManifestPath('hunt-night'));
  assert.equal(finalHuntArtManifestUrl('field_hm10_01',16,publicUrl),publicMapManifestPath('hunt-accepted'));
  for(const gate of listChampionshipGates()){
@@ -72,7 +73,7 @@ test('normal Hunt uses approved selection, the night variant remains explicit, a
 });
 
 test('runtime map request validates selected hash and refuses raw metadata on a public URL',async()=>{
- const descriptor=maps.descriptors[0],base='https://orochi771127.github.io/championship-2026/';let calls=0;
+ const descriptor=maps.descriptors[0],base=PUBLIC_PLAYTEST_BASE;let calls=0;
  const fetchImpl=async()=>{calls++;return {ok:true,status:200,text:async()=>descriptor.bytes.toString()};};
  const response=await fetchRuntimeMapResponse(descriptor.path,base,{fetchImpl});assert.deepEqual(await response.json(),descriptor.value);assert.equal(calls,1);
  await assert.rejects(()=>fetchRuntimeMapResponse(descriptor.path,base,{fetchImpl:async()=>({ok:true,status:200,text:async()=>'{"fields":[]}'})}),/PUBLIC_MAP_RUNTIME_HASH/);

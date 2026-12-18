@@ -2484,6 +2484,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           const step = dom?.sequences.get(0)?.[0];
           if (!step || !box.isConnected) return;
           const img = new Image();
+          try {
+            const base = document?.baseURI ?? globalThis.location?.href;
+            if (base && new URL(step.url, base).origin !== new URL(base).origin) img.crossOrigin = "anonymous";
+          } catch { /* ignore */ }
           img.onload = () => { actorImg = { img, step, facesRight: dom.facesRight === true }; };
           img.src = step.url;
         }).catch(() => {});

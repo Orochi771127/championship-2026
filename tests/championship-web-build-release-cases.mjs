@@ -10,6 +10,7 @@ import {auditWebBuild,auditReleaseRights,sha256,BUILD_INPUT_PATH,ART_INDEX_PATH,
 import {buildWebArtifact,validateWebArtifact,INTERNAL_TARGET,PUBLIC_TARGET,PLAYTEST_TARGET} from '../scripts/lib/web-build-artifact.mjs';
 import {isShippingArtEntry,publicArtIndex} from '../scripts/lib/public-art-boundary.mjs';
 import {isLocalBattleEffectPreview} from '../src/championship/presentation/battleEffectArt.js';
+import {PUBLIC_PLAYTEST_ORIGIN,PUBLIC_PLAYTEST_BASE_PATH,PUBLIC_PLAYTEST_BASE,PUBLIC_PLAYTEST_HTML,PUBLIC_LEGACY_ORIGINS} from './lib/publicPlaytestUrl.mjs';
 import {PUBLIC_RUNTIME_INDEX_PATH,PUBLIC_RUNTIME_ALLOWLIST_PATH} from '../scripts/lib/public-runtime-boundary.mjs';
 import {compileBrowserBundle,compiledPublicArtifactPlan,bundledBrowserHtml} from '../scripts/lib/browser-bundle.mjs';
 import {openingFilmPublicationFiles} from '../scripts/lib/opening-film-publication.mjs';
@@ -113,7 +114,7 @@ test('Owner public playtest validates exact reviewed files without claiming veri
   const f=fixture(t),output=path.join(f.root,'dist/playtest');
   f.evidence.document.status='PENDING_PRIVATE_DOCUMENT_LINK';f.write(RIGHTS_PATH,{entries:[f.evidence]});
   assert.throws(()=>buildWebArtifact({root:f.root,output,target:PLAYTEST_TARGET}),/PUBLIC_PLAYTEST_NOT_APPROVED/);
-  const policy={id:'TEST_OWNER_PREVIEW',status:'OWNER_AUTHORIZED_PUBLIC_PLAYTEST',origin:'https://orochi771127.github.io',basePath:'/championship-2026/',rightsDocumentVerified:false,commercialReleaseAccepted:false};
+  const policy={id:'TEST_OWNER_PREVIEW',status:'OWNER_AUTHORIZED_PUBLIC_PLAYTEST',origin:PUBLIC_PLAYTEST_ORIGIN,basePath:PUBLIC_PLAYTEST_BASE_PATH,rightsDocumentVerified:false,commercialReleaseAccepted:false};
   f.write(PLAYTEST_PATH,policy);f.input.files.push(PLAYTEST_PATH);
   f.input.publicPlaytest={policyId:policy.id,files:f.input.files.map(file=>({path:file,sha256:sha256(fs.readFileSync(path.join(f.root,file)))}))};
   f.write(BUILD_INPUT_PATH,f.input);
@@ -131,10 +132,16 @@ test('Owner public playtest validates exact reviewed files without claiming veri
   assert.throws(()=>buildWebArtifact({root:f.root,output,target:PLAYTEST_TARGET}),/INVALID_WEB_BUILD_INPUTS/);
 });
 
-test('reference presentation adds only the exact Owner playtest origin and repository path',()=>{
-  assert.equal(isLocalBattleEffectPreview('https://orochi771127.github.io/championship-2026/'),true);
-  assert.equal(isLocalBattleEffectPreview('https://orochi771127.github.io/championship-2026/championship.html'),true);
-  for(const url of ['http://orochi771127.github.io/championship-2026/',
+test('reference presentation adds the configured Owner playtest origin plus transition legacy origin only',()=>{
+  assert.equal(isLocalBattleEffectPreview(PUBLIC_PLAYTEST_BASE),true);
+  assert.equal(isLocalBattleEffectPreview(PUBLIC_PLAYTEST_HTML),true);
+  for(const legacy of PUBLIC_LEGACY_ORIGINS){
+    assert.equal(isLocalBattleEffectPreview(legacy.base),true);
+    assert.equal(isLocalBattleEffectPreview(legacy.html),true);
+  }
+  for(const url of ['http://cyberpartnergame.com/',
+    'https://cyberpartnergame.com.evil.example/',
+    'http://orochi771127.github.io/championship-2026/',
     'https://orochi771127.github.io/championship-2026-fake/',
     'https://orochi771127.github.io/other-project/',
     'https://orochi771127.github.io.evil.example/championship-2026/'])assert.equal(isLocalBattleEffectPreview(url),false);

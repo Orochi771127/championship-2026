@@ -27,6 +27,7 @@ test('each of the 30 fitted plugins reaches the matching display without changin
 import { listChampionshipGates } from '../src/championship/gate/gateCatalog.js';
 import { createChampionshipStandaloneApp } from '../src/championship/app/championshipStandaloneApp.js';
 import { createGateHuntPresentationSource } from '../src/championship/app/gateHuntPresentationSource.js';
+import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 
 test('all sixteen Gate previews resolve real production images by field identity, including shared variants', () => {
   for (const gate of listChampionshipGates()) {
@@ -92,7 +93,7 @@ test('all sixteen public Gate previews use the selected field artwork',()=>{
   const roles=['hunt-hm01x2','hunt-three-fallback','hunt-accepted'];
   const fields=roles.flatMap(role=>JSON.parse(fs.readFileSync(`assets/production/public-runtime/${role}.map.v1.json`)).fields);
   for(const gate of listChampionshipGates()){
-    const thumbnail=huntGateThumbnail(gate,'https://orochi771127.github.io/championship-2026/');
+    const thumbnail=huntGateThumbnail(gate,PUBLIC_PLAYTEST_BASE);
     const field=fields.find(row=>row.fieldId===gate.originalFields.dayFieldId);
     assert.equal(thumbnail.fieldId,field.fieldId);
     assert.equal(thumbnail.src,(field.thumbnail??field.frames[0]).src);

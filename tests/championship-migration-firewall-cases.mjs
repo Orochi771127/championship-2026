@@ -44,22 +44,34 @@ const HISTORICAL_NAMESPACE = /NexusLink|NEXUS_|nexus:/i;
 
 test("runtime has no unapproved external repository, CDN, or research import", () => {
   const offenders = runtimeText().filter(({ file, text }) => {
-    if(relative(file)==='src/championship/presentation/characterAssetDelivery.js'){
-      // Owner 2026-11-06: only the approved game origin may activate the pinned
-      // runtime-only host. Reject any second URL or remote program import.
-      const declaration="const GAME_ORIGIN = 'https://orochi771127.github.io';";
-      assert.equal(text.split(declaration).length,2);
-      return EXTERNAL_DEPENDENCY.test(text.replace(declaration,''));
-    }
     if(relative(file)==='src/data/championship/public-playtest-runtime.v1.json'){
-      const policy=JSON.parse(text);assert.equal(policy.origin,'https://orochi771127.github.io');
-      assert.equal(policy.basePath,'/championship-2026/');const {origin,...rest}=policy;
+      // Single runtime source of truth for the game's public origin, basePath, assetOrigin and transition legacyOrigins.
+      const policy=JSON.parse(text);
+      assert.match(policy.origin,/^https:\/\/[a-z0-9.-]+$/i);
+      assert.match(policy.basePath,/^\/(?:[A-Za-z0-9._-]+\/)*$/);
+      if(policy.assetOrigin!==undefined)assert.match(policy.assetOrigin,/^https:\/\/[a-z0-9.-]+$/i);
+      if(policy.legacyOrigins!==undefined){
+        assert.ok(Array.isArray(policy.legacyOrigins));
+        for(const row of policy.legacyOrigins){
+          assert.match(row.origin,/^https:\/\/[a-z0-9.-]+$/i);
+          assert.match(row.basePath,/^\/(?:[A-Za-z0-9._-]+\/)*$/);
+        }
+      }
+      const {origin,assetOrigin,legacyOrigins,...rest}=policy;
       return EXTERNAL_DEPENDENCY.test(JSON.stringify(rest));
     }
     if(relative(file)==='src/championship/presentation/publicMetadata.js'){
       // The only URL literal is the controlled-reader loopback default.
       assert.match(text,/'http:\/\/localhost\/'/);
       return EXTERNAL_DEPENDENCY.test(text.replaceAll("'http://localhost/'","''"));
+    }
+    if (relative(file) === 'src/championship/online/playerAnalyticsTransport.js') {
+      // Owner 2026-12-10 / 2026-12-15 (analytics plan D4): the one file that may name
+      // the gtag.js address, loaded only after the player grants analytics. Any
+      // second URL literal fails here (Supabase URL comes from online-service.v1.json).
+      const declaration = 'const GTAG_SCRIPT = "https://www.googletagmanager.com/gtag/js";';
+      assert.equal(text.split(declaration).length, 2);
+      return EXTERNAL_DEPENDENCY.test(text.replace(declaration, ''));
     }
     if (relative(file) === 'src/data/championship/online-service.v1.json') {
       // Owner 2026-10-28: the one place a Supabase project URL may live. It is
@@ -70,7 +82,9 @@ test("runtime has no unapproved external repository, CDN, or research import", (
       assert.equal(config.schemaVersion, 1);
       assert.ok(config.supabaseUrl === '' || /^https:\/\/[a-z0-9]{20}\.supabase\.co$/i.test(config.supabaseUrl), 'supabaseUrl must be empty or a Supabase project host');
       assert.doesNotMatch(String(config.supabaseAnonKey ?? ''), /^sb_secret_/i, 'secret keys never enter the repository');
-      const { supabaseUrl, ...rest } = config;
+      // Owner 2026-12-18: the game's own room server is the one other address this file may carry.
+      assert.ok(config.arenaServerUrl === '' || config.arenaServerUrl === 'https://live.cyberpartnergame.com', 'arenaServerUrl must be empty or the game room server');
+      const { supabaseUrl, arenaServerUrl, ...rest } = config;
       return EXTERNAL_DEPENDENCY.test(JSON.stringify(rest));
     }
     if (relative(file) === 'src/championship/config/socialLinksConfig.js') {
@@ -86,12 +100,15 @@ test("runtime has no unapproved external repository, CDN, or research import", (
       return EXTERNAL_DEPENDENCY.test(rest);
     }
     if (relative(file) === 'src/data/championship/public-playtest.r1.json') {
-      // These two exact policy values identify the Owner's destination; they
-      // are not remote imports. All remaining policy text is still checked.
+      // Must stay locked to the central runtime site config; all remaining policy text is checked.
       const policy = JSON.parse(text);
-      assert.equal(policy.origin, 'https://orochi771127.github.io');
+      const runtimePolicy = JSON.parse(fs.readFileSync(path.join(root, 'src/data/championship/public-playtest-runtime.v1.json'), 'utf8'));
+      assert.equal(policy.origin, runtimePolicy.origin);
+      assert.equal(policy.basePath, runtimePolicy.basePath);
+      assert.equal(policy.assetOrigin ?? policy.origin, runtimePolicy.assetOrigin ?? runtimePolicy.origin);
+      assert.deepEqual(policy.legacyOrigins ?? [], runtimePolicy.legacyOrigins ?? []);
       assert.equal(policy.sourceRepository, 'https://github.com/Orochi771127/championship-2026');
-      const {origin, sourceRepository, ...rest} = policy;
+      const {origin, assetOrigin, legacyOrigins, sourceRepository, ...rest} = policy;
       return EXTERNAL_DEPENDENCY.test(JSON.stringify(rest));
     }
     return EXTERNAL_DEPENDENCY.test(text);
@@ -312,7 +329,7 @@ test("one save key, one persistent writer, one Pixi bootstrap and no second tick
   // Owner responsive contract requires two stable DOM/font layout samples.
   // This bounded, cancelable measurement is not a game animation clock.
   const layoutFrames=sources.filter(({text})=>/requestAnimationFrame\s*\(/.test(text));
-  assert.deepEqual(layoutFrames.map(({file})=>relative(file)),[
+  assert.deepEqual(layoutFrames.map(({file})=>relative(file)).sort(),[
     // Prelaunch batch 2 (PL-018): the arena lobby's move preview, when the stage's ticker is not running,
     // draws on display frames (it was a 33 ms interval); the frame is cancelled with the preview.
     'src/championship/app/dataArenaScreen.js',

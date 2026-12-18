@@ -8,10 +8,15 @@ export function isLocalBattleEffectPreview(baseUrl) {
   try {
     const url = new URL(baseUrl);
     const local = ['http:', 'https:'].includes(url.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-    // The Owner's 2026-09-10 publication instruction adds one exact Pages
-    // destination. It does not relabel the source assets as rights-verified.
+    // The Owner's publication instruction approves the primary playtest URL plus
+    // any transition legacyOrigins. It does not relabel source assets as rights-verified.
+    const locations = [
+      { origin: publicPlaytest.origin, basePath: publicPlaytest.basePath },
+      ...(Array.isArray(publicPlaytest.legacyOrigins) ? publicPlaytest.legacyOrigins : [])
+    ];
     const approvedPlaytest = publicPlaytest.status === 'OWNER_AUTHORIZED_PUBLIC_PLAYTEST'
-      && url.origin === publicPlaytest.origin && url.pathname.startsWith(publicPlaytest.basePath);
+      && !url.username && !url.password
+      && locations.some(loc => url.origin === loc.origin && url.pathname.startsWith(loc.basePath));
     return local || approvedPlaytest;
   } catch { return false; }
 }

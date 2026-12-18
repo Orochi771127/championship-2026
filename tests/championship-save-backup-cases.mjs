@@ -10,6 +10,7 @@ import {CHAMPIONSHIP_MODERN_SAVE_KEY} from '../src/championship/app/championship
 import {CHAMPIONSHIP_MODERN_SAVE_BACKUP_KEY, CHAMPIONSHIP_MODERN_SAVE_NEWEST_SCHEMA, createChampionshipPersistentSavePort}
   from '../src/championship/app/ChampionshipPersistentSavePort.js';
 import {isForbiddenChampionshipStorageKey} from '../src/championship/app/championshipStorageGuard.js';
+import {readSaveBackupText} from '../src/championship/app/downloadSaveBackup.js';
 
 const read = path => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
 const source = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -133,4 +134,31 @@ test('the title asks before replacing an unreadable save, restores a damaged one
   assert.match(start, /await app\.newGame\(names\);\s*\/\/[^\n]*\n\s*sessionCheckpoint\?\.clear\(\);/);
   const cloud = main.slice(main.indexOf('async function restoreSaveFromCloud'), main.indexOf('async function restoreSaveFromCloud') + 600);
   assert.match(cloud, /if \(!adopted\.ok\) return adopted;[^]*sessionCheckpoint\?\.clear\(\);[^]*location\.reload/);
+});
+
+test('local JSON backup import validates size and schema without touching existing save on failure', async () => {
+  const {storage, first, second} = await twoSaves();
+  const app = makeApp(storage);
+
+  // Oversized file is rejected before JSON parsing
+  const tooBig = await readSaveBackupText({ size: 70 * 1024, text: async () => first });
+  assert.deepEqual(tooBig, { ok: false, key: 'BACKUP_IMPORT_TOO_LARGE' });
+
+  // Empty file is rejected
+  const empty = await readSaveBackupText({ size: 0, text: async () => '' });
+  assert.deepEqual(empty, { ok: false, key: 'BACKUP_IMPORT_INVALID' });
+
+  // Corrupt JSON fails validateExternalSaveText and leaves stored save intact
+  assert.equal(app.validateExternalSaveText('{corrupt').ok, false);
+  assert.equal(storage.data.get(CHAMPIONSHIP_MODERN_SAVE_KEY), second);
+
+  // Valid exported JSON passes readSaveBackupText + validateExternalSaveText and adopts safely
+  const readOk = await readSaveBackupText({ size: first.length, text: async () => first });
+  assert.equal(readOk.ok, true);
+  assert.equal(app.validateExternalSaveText(readOk.text).ok, true);
+  const adopted = app.adoptExternalSaveText(readOk.text);
+  assert.equal(adopted.ok, true);
+  assert.equal(storage.data.get(CHAMPIONSHIP_MODERN_SAVE_KEY), first);
+  assert.equal(storage.data.get(CHAMPIONSHIP_MODERN_SAVE_BACKUP_KEY), second);
+  await app.dispose();
 });

@@ -2,10 +2,11 @@
 const {chromium}=require('playwright');
 const {serveBuild,resolveAsset}=require('./alternate-form-browser-support.cjs');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
 const root=path.resolve(__dirname,'..'),artifact=path.join(root,'dist/github-playtest');
 const output=path.join(root,'.tmp/browser-qa/cage100'),fixtures=path.join(output,'performance-fixtures');
 const cases=JSON.parse(fs.readFileSync(path.join(fixtures,'cases.json'),'utf8'));
-const base='https://orochi771127.github.io/championship-2026/',saveKey='championshipModernSave:v1';
+const base=PUBLIC_PLAYTEST_BASE,saveKey='championshipModernSave:v1';
 const report={started:new Date().toISOString(),scope:'12 isolated QA saves, normal Continue and UI; desktop only',
  limitations:['30/50/80/100 unlocked cells because ordinary land purchases use ten-cell rows; world extent always100',
  'static CM01 versus animated CM39 substitutions is not a same-art animation-off A/B',

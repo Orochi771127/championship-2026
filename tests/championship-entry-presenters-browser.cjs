@@ -2,7 +2,8 @@
 // QA save and fully intercepted approved-artifact URLs. No game/RNG overrides.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright'),{login}=require('./championship-browser-opening.cjs');
-const root=path.resolve('dist/github-playtest'),base='https://orochi771127.github.io/championship-2026/';
+const {PUBLIC_PLAYTEST_BASE, PUBLIC_PLAYTEST_BASE_PATH } = require('./lib/publicPlaytestUrl.cjs');
+const root=path.resolve('dist/github-playtest'),base=PUBLIC_PLAYTEST_BASE;
 const output=path.resolve('docs/reports/title-entry-2026-10-13/presenters-browser.json');
 const report={schemaVersion:1,normalUi:true,physicalDeviceAccepted:false,checks:[],errors:[],missing:[]};
 const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.mp4':'video/mp4','.wav':'audio/wav','.mp3':'audio/mpeg','.ogg':'audio/ogg','.woff2':'font/woff2'};
@@ -15,7 +16,7 @@ async function menu(page,id){await page.locator('button[data-menu-id="SYSTEM"]')
  page.on('pageerror',e=>report.errors.push(e.message));
  await page.addInitScript(seed=>{localStorage.setItem('championshipModernSave:v1',seed);localStorage.setItem('championshipModernSave:preferences:v1',JSON.stringify({theme:'warm',reducedMotion:'on',muted:true}));},fs.readFileSync('qa/championship-full-qa-save.json','utf8'));
  await ctx.route('**/*',async r=>{
-  assert.ok(r.request().url().startsWith(base));const relative=decodeURIComponent(new URL(r.request().url()).pathname.slice('/championship-2026/'.length)),file=path.resolve(root,relative);
+  assert.ok(r.request().url().startsWith(base));const relative=decodeURIComponent(new URL(r.request().url()).pathname.slice(PUBLIC_PLAYTEST_BASE_PATH.length)),file=path.resolve(root,relative);
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)){report.missing.push(relative);return r.fulfill({status:404,body:'Missing QA input'});}
   return r.fulfill({path:file,contentType:mime[path.extname(file)]||'application/octet-stream'});
  });

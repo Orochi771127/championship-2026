@@ -7,6 +7,7 @@ import {createChampionshipScreenStack} from '../src/championship/app/championshi
 import {originalMedalArt,originalShopItemArt,originalCareItemArt,originalDatabaseIcon,isOriginalUiIntakeLocal} from '../src/championship/presentation/completedOriginalUi20261007.js';
 import {shopGoodsPresentation} from '../src/championship/presentation/shopGoodsUiArt.js';
 import {getShopRecord} from '../src/championship/shop/shopCatalog.js';
+import {PUBLIC_PLAYTEST_BASE} from './lib/publicPlaytestUrl.mjs';
 const local='http://127.0.0.1:8766/championship.html';
 const manifest=JSON.parse(readFileSync(new URL('../assets/production/original-ui-intake-20261007/manifest.json',import.meta.url)));
 test('collection reads the 61 canonical title flags without fabricating old history or tutorial awards',()=>{
@@ -31,7 +32,7 @@ test('83 non-cage goods preserve record/item identity and deferred cage icons',(
 });
 test('medals follow the approved original-runtime location while local intake and unknown icons stay bounded',()=>{
  for(const url of ['https://example.com/game','file:///R:/game','https://orochi771127.github.io/other/']){assert.equal(isOriginalUiIntakeLocal(url),false);assert.equal(originalMedalArt(0,url),null);}
- const approved='https://orochi771127.github.io/championship-2026/';
+ const approved=PUBLIC_PLAYTEST_BASE;
  assert.equal(isOriginalUiIntakeLocal(approved),false);
  assert.equal(originalMedalArt(0,approved).src,originalMedalArt(0,local).src);
  assert.equal(originalDatabaseIcon('DATABASE',local).cell,0);assert.equal(originalDatabaseIcon('MEDALS',local).cell,1);assert.equal(originalDatabaseIcon('HELP',local),null);

@@ -47,8 +47,8 @@ export function ranchExpansionMap(doc = globalThis.document) {
   return template.content.firstElementChild;
 }
 
-/** The sheet's body: the map with its key, three points, and the status. */
-export function ranchExpansionPreviewContent(doc = globalThis.document) {
+/** The sheet's body: the map with its key, four points, status, and optional non-paid interest button. */
+export function ranchExpansionPreviewContent(doc = globalThis.document, { onPurchaseInterest = null } = {}) {
   const body = doc.createElement('div');
   body.className = 'cm-expansion-sheet';
   const figure = doc.createElement('figure');
@@ -77,6 +77,24 @@ export function ranchExpansionPreviewContent(doc = globalThis.document) {
   const statusNote = doc.createElement('p');
   setText(statusNote, 'EXPANSION_STATUS_NOTE');
   status.append(statusTitle, statusNote);
+  if (typeof onPurchaseInterest === 'function') {
+    const interest = doc.createElement('button');
+    interest.type = 'button';
+    interest.className = 'cm-settings__action cm-expansion-sheet__interest';
+    interest.dataset.action = 'purchase-interest';
+    setText(interest, 'EXPANSION_INTEREST_CTA');
+    const feedback = doc.createElement('p');
+    feedback.className = 'cm-expansion-sheet__interest-note';
+    feedback.setAttribute('role', 'status');
+    feedback.hidden = true;
+    interest.addEventListener('click', () => {
+      interest.disabled = true;
+      try { onPurchaseInterest({ offerId: 'ranch_expansion_10', priceTierHint: 'undecided' }); } catch {}
+      setText(feedback, 'EXPANSION_INTEREST_DONE');
+      feedback.hidden = false;
+    });
+    status.append(interest, feedback);
+  }
   body.append(figure, points, status);
   return body;
 }
@@ -85,11 +103,11 @@ export function ranchExpansionPreviewContent(doc = globalThis.document) {
  * Open the sheet. Resolves when it closes ('close' or null); the disabled
  * "not available yet" action can never be chosen.
  */
-export function openRanchExpansionPreview({ ask = showChoiceDialog, doc = globalThis.document } = {}) {
+export function openRanchExpansionPreview({ ask = showChoiceDialog, doc = globalThis.document, onPurchaseInterest = null } = {}) {
   return ask({
     title: uiText('EXPANSION_TITLE'),
     message: uiText('EXPANSION_LEAD'),
-    content: ranchExpansionPreviewContent(doc),
+    content: ranchExpansionPreviewContent(doc, { onPurchaseInterest }),
     variant: 'expansion',
     actions: [
       { id: 'close', label: uiText('EXPANSION_CLOSE'), tone: 'secondary' },

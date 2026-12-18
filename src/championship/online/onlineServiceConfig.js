@@ -53,11 +53,15 @@ export function arenaServerOf(value) {
 }
 
 /**
- * Resolves the effective configuration. `configured` is true only when the URL
- * and a browser-safe key are present AND `accountFeaturesEnabled` is true;
- * otherwise `reason` says why and the service stays in local simulation. The
- * switch has the same name and meaning as in the playtest telemetry work, so
- * filling the project's public values alone never opens accounts.
+ * Resolves the effective configuration.
+ *
+ * Telemetry (`telemetryConfigured` / `telemetryUrl` / `telemetryAnonKey`) is
+ * decoupled from account/social/cloud-save/PvP features (`configured` / `url` /
+ * `anonKey`). `configured` is true only when the URL and a browser-safe key
+ * are present AND `accountFeaturesEnabled` is true (default false); otherwise
+ * `reason` says why and account/cloud/friends/PvP stay closed, so filling the
+ * project's public values for anonymous playtest telemetry & feedback never
+ * activates account, friends, cloud-save, bind-reward or PvP requests.
  *
  * `emailSignIn` needs an own mail sender in Supabase Auth (the built-in one
  * only mails the project's team); `bindRewardEnabled` pays the first-bind gift.
@@ -68,13 +72,15 @@ export function resolveOnlineServiceConfig({ file = fileConfig, runtime = global
   const anonKey = typeof source.supabaseAnonKey === "string" ? source.supabaseAnonKey.trim() : "";
   const urlReason = refuseOnlineUrlReason(url);
   const keyReason = refuseOnlineKeyReason(anonKey);
+  const credentialsValid = urlReason === null && keyReason === null;
+  const accountFeaturesEnabled = source.accountFeaturesEnabled === true;
+  const accountConfigured = credentialsValid && accountFeaturesEnabled;
   const roomCodeLength = Number.isInteger(source.roomCodeLength) ? Math.min(6, Math.max(4, source.roomCodeLength)) : 4;
   // Owner 2026-10-29: the OAuth providers switched on in Supabase Auth (googleSignIn is the older Google-only flag).
-  const accountFeaturesEnabled = source.accountFeaturesEnabled === true;
-  const credentialsValid = urlReason === null && keyReason === null;
-  const accountConfigured = credentialsValid && accountFeaturesEnabled;
-  const oauthProviders = !accountFeaturesEnabled ? [] : [...new Set([...(source.googleSignIn === true ? ["google"] : []), ...(Array.isArray(source.oauthProviders) ? source.oauthProviders : [])])]
-    .filter(provider => ONLINE_OAUTH_PROVIDERS.includes(provider));
+  const oauthProviders = accountFeaturesEnabled
+    ? [...new Set([...(source.googleSignIn === true ? ["google"] : []), ...(Array.isArray(source.oauthProviders) ? source.oauthProviders : [])])]
+      .filter(provider => ONLINE_OAUTH_PROVIDERS.includes(provider))
+    : [];
   return Object.freeze({
     schemaVersion: ONLINE_CONFIG_SCHEMA_VERSION,
     accountFeaturesEnabled,
@@ -82,6 +88,10 @@ export function resolveOnlineServiceConfig({ file = fileConfig, runtime = global
     reason: urlReason ?? keyReason ?? (accountFeaturesEnabled ? null : "ACCOUNT_FEATURES_DISABLED"),
     url: accountConfigured ? url : "",
     anonKey: accountConfigured ? anonKey : "",
+    telemetryConfigured: credentialsValid,
+    telemetryReason: urlReason ?? keyReason ?? null,
+    telemetryUrl: credentialsValid ? url : "",
+    telemetryAnonKey: credentialsValid ? anonKey : "",
     emailSignIn: accountConfigured && source.emailSignIn === true,
     bindReward: accountConfigured && source.bindRewardEnabled === true,
     // QA only (page config, never the shipped file): play the account screens against the local simulation.

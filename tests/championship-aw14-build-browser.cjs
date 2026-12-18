@@ -1,8 +1,9 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const {chromium}=require('playwright');const {login}=require('./championship-browser-opening.cjs');
+const { PUBLIC_PLAYTEST_BASE_PATH, PUBLIC_PLAYTEST_ORIGIN } = require('./lib/publicPlaytestUrl.cjs');
 const fast=false,report={errors:[],missing:[],requests:[],naturalTicker:true,unmodifiedCompiledArtifact:true};
 const out=path.resolve(process.env.AW14_BUILD_OUTPUT||'../browser-built-r12'),root=path.resolve('dist/github-playtest');fs.mkdirSync(out,{recursive:true});
-const origin='https://orochi771127.github.io',prefix='/championship-2026/';
+const origin=PUBLIC_PLAYTEST_ORIGIN,prefix=PUBLIC_PLAYTEST_BASE_PATH;
 const write=()=>fs.writeFileSync(path.join(out,'RESULTS.json'),JSON.stringify(report,null,2)+'\n');
 async function seed(){
  const [save,identity,raising,capture,sources,profile]=await Promise.all([

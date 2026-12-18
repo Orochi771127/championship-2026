@@ -7,12 +7,13 @@ import {validateRuntimeMapArtBundle} from '../src/championship/presentation/runt
 import {mountDataArenaEnvironment} from '../src/championship/presentation/dataArena/dataArenaEnvironment.js';
 import {dataArenaCast,loadDataArenaCharacter} from '../src/championship/presentation/dataArena/dataArenaRoster.js';
 import {publicCharacterConfig} from '../src/championship/presentation/publicCharacterCatalog.js';
+import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8')),input=read('docs/contracts/championship/WEB_BUILD_INPUTS.v1.json'),recipe=read(METADATA_RECIPE),projection=projectPublicMetadata({root:process.cwd(),input});
 const row=role=>projection.descriptors.find(r=>r.role===role),source=r=>projection.sources.get(r.sourcePath);
 const sha=b=>createHash('sha256').update(b).digest('hex');
 
 test('arena cast uses exact public character and HUD bindings; changed bytes fail before decoding',async()=>{
- const base='https://orochi771127.github.io/championship-2026/',cast=dataArenaCast(base);
+ const base=PUBLIC_PLAYTEST_BASE,cast=dataArenaCast(base);
  for(const member of [...cast.partners,cast.mate,...cast.rivals,cast.boss]){
   if(!member.art)continue;
   const selected=publicCharacterConfig(member.speciesId),hud=read(selected.hudPath);

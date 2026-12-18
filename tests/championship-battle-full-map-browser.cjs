@@ -3,7 +3,8 @@ const repo=path.resolve(process.env.CHAMPIONSHIP_QA_ARTIFACT||path.join(__dirnam
 const {chromium}=require(repo+'/node_modules/playwright');
 const profile=process.argv[3]||'public-default';assert.ok(['public-default','lagoon-r2'].includes(profile));
 const out=require('./browser-qa-output.cjs')('battle-full-map/'+profile),phase=process.argv[2]||'verified';fs.mkdirSync(out,{recursive:true});
-const review=profile==='lagoon-r2',base=review?'http://127.0.0.1:8879/':'https://orochi771127.github.io/championship-2026/';
+const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
+const review=profile==='lagoon-r2',base=review?'http://127.0.0.1:8879/':PUBLIC_PLAYTEST_BASE;
 const crypto=require('node:crypto'),hash=rel=>crypto.createHash('sha256').update(fs.readFileSync(path.join(repo,rel))).digest('hex');
 const registry=JSON.parse(fs.readFileSync(path.join(repo,'assets/production/PUBLIC_RUNTIME_INDEX.json')));
 const manifestPath=review?'assets/production/battle/bm04-island-polish-r2/manifest.json':registry.assets.find(a=>a.id==='art:public:metadata:battle-original:v1').src;

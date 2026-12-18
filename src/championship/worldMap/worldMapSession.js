@@ -63,7 +63,12 @@ function placeholderTamer(PIXI) {
  * (default down / left / right / up).
  */
 async function loadTamerSheet(PIXI, avatar) {
-  const image = new Image(); image.src = avatar.url; await image.decode();
+  const image = new Image();
+  try {
+    const base = globalThis.document?.baseURI ?? globalThis.location?.href;
+    if (base && new URL(avatar.url, base).origin !== new URL(base).origin) image.crossOrigin = 'anonymous';
+  } catch { /* ignore */ }
+  image.src = avatar.url; await image.decode();
   const { cellWidth: w, cellHeight: h, originX = 0, originY = 0 } = avatar;
   const frames = { owned: [] };
   (avatar.rows ?? ['D', 'L', 'R', 'U']).forEach((direction, row) => {

@@ -13,6 +13,7 @@ import {TUTORIAL_BATTLE_STEPS} from '../src/championship/app/interactiveTutorial
 import {openingPrologueChapter} from '../src/championship/app/openingStoryPresentation.js';
 import {OPENING_STORY_BEATS} from '../src/championship/app/openingStoryScript.js';
 import {OPENING_EGG_CHOICES,OPENING_EGG_ELEMENTS,openingEggChoices} from '../src/championship/app/openingEggChoices.js';
+import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 
 const memoryStore=()=>{let text=null;return {writes:0,read(){return {text,error:null};},write(next){this.writes++;text=next;return {ok:true,error:null};}};};
 const chapter=(beats,extra={})=>({schemaVersion:1,chapterId:'chapter-1',beats,...extra});
@@ -120,6 +121,6 @@ test('every tutorial stage maps to a lesson, in play order, for the STEP counter
 
 test('each starter egg carries its element tag on local and public selections',()=>{
   assert.deepEqual(OPENING_EGG_CHOICES.map(egg=>egg.element.key),['star','fire','water','forest','thunder','moon','crystal','holy']);
-  assert.deepEqual(openingEggChoices('https://orochi771127.github.io/championship-2026/').map(egg=>egg.element.key),OPENING_EGG_CHOICES.map(egg=>egg.element.key));
+  assert.deepEqual(openingEggChoices(PUBLIC_PLAYTEST_BASE).map(egg=>egg.element.key),OPENING_EGG_CHOICES.map(egg=>egg.element.key));
   assert.ok(OPENING_EGG_ELEMENTS.every(element=>/^#[0-9a-f]{6}$/.test(element.color)));
 });

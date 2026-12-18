@@ -35,3 +35,34 @@ export function downloadRuntimeDiagnostics(exportText, {doc=globalThis.document,
   }catch{return {ok:false,key:'DIAGNOSTIC_FAILED'};}
   finally{if(url)defer(()=>urls.revokeObjectURL(url),1000);}
 }
+
+/**
+ * Phase 01 (2026-12-15): read a local backup JSON file chosen by the player,
+ * bounded to the canonical 64 KiB save budget before any JSON parsing runs.
+ * Pure file reader: no storage access or state mutation here.
+ */
+export async function readSaveBackupText(file, { maxBytes = 64 * 1024 } = {}) {
+  if (!file || typeof file !== 'object') return { ok: false, key: 'BACKUP_IMPORT_READ_FAILED' };
+  const size = Number(file.size);
+  if (Number.isFinite(size) && size > maxBytes) return { ok: false, key: 'BACKUP_IMPORT_TOO_LARGE' };
+  try {
+    let text;
+    if (typeof file.text === 'function') {
+      text = await file.text();
+    } else if (typeof globalThis.FileReader === 'function') {
+      text = await new Promise((resolve, reject) => {
+        const reader = new globalThis.FileReader();
+        reader.onload = () => resolve(String(reader.result ?? ''));
+        reader.onerror = () => reject(new Error('FILE_READ_ERROR'));
+        reader.readAsText(file, 'utf-8');
+      });
+    } else {
+      return { ok: false, key: 'BACKUP_IMPORT_READ_FAILED' };
+    }
+    if (typeof text !== 'string' || text.length === 0) return { ok: false, key: 'BACKUP_IMPORT_INVALID' };
+    if (new TextEncoder().encode(text).length > maxBytes) return { ok: false, key: 'BACKUP_IMPORT_TOO_LARGE' };
+    return { ok: true, text };
+  } catch {
+    return { ok: false, key: 'BACKUP_IMPORT_READ_FAILED' };
+  }
+}

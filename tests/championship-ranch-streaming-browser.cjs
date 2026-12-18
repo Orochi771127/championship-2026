@@ -1,5 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
+const {PUBLIC_PLAYTEST_ORIGIN,PUBLIC_PLAYTEST_BASE_PATH,PUBLIC_PLAYTEST_BASE}=require('./lib/publicPlaytestUrl.cjs');
 const repo=path.resolve(__dirname,'..'),root=repo,temp=path.join(repo,'.tmp/stream-loader-review'),out=process.env.CHAMPIONSHIP_QA_OUTPUT||path.join(repo,'.tmp/loading-browser-results');fs.mkdirSync(temp,{recursive:true});fs.mkdirSync(out,{recursive:true});
 const entities=['e000_digitama','m503_warglaymon','m509_shinegraymon','m518_blackwargreymon','m529_metalgarurumon_va','m541_dukemon'];
 const entry=`import * as PIXI from '../../node_modules/pixi.js/dist/pixi.mjs';
@@ -7,7 +8,7 @@ import {loadPublicCharacterRoster} from '../../src/championship/presentation/pub
 import {createPixiAssetScope} from '../../src/championship/presentation/pixiCharacterRuntimeBundle.js';
 
 import selection from '../../src/data/championship/public-character-catalog.v1.json' with {type:'json'};
-const base='https://orochi771127.github.io/championship-2026/',entities=${JSON.stringify(entities)},selected=selection.characters.filter(c=>entities.includes(c.entityId));
+const base=${JSON.stringify(PUBLIC_PLAYTEST_BASE)},entities=${JSON.stringify(entities)},selected=selection.characters.filter(c=>entities.includes(c.entityId));
 let app,roster,actors=[];const initial={};
 const frame=seq=>({contract:'HUNT_CHARACTER_PRESENTATION.v1',sequenceId:seq.id,frameIndex:0,flipBits:0});
 async function run(){
@@ -42,8 +43,8 @@ const html='<!doctype html><html><meta charset="utf-8"><meta name="viewport" con
  const report={kind:'ISOLATED_REAL_PIXI_LOADER_NOT_NORMAL_GAME_OR_PERFORMANCE_BENCHMARK',status:'RUNNING',requests:[],errors:[],externalNetworkRequestsAllowed:false};
  const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});report.browser=browser.version();
  try{const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
- await ctx.route('**/*',async route=>{const url=new URL(route.request().url());if(!['http://127.0.0.1:8879','https://orochi771127.github.io'].includes(url.origin))return route.abort();
- let rel=decodeURIComponent(url.pathname).replace(/^\/championship-2026\//,'/').slice(1);if(!rel)return route.fulfill({body:html,contentType:'text/html'});
+ await ctx.route('**/*',async route=>{const url=new URL(route.request().url());if(!['http://127.0.0.1:8879',PUBLIC_PLAYTEST_ORIGIN].includes(url.origin))return route.abort();
+ let rel=decodeURIComponent(url.pathname);if(PUBLIC_PLAYTEST_BASE_PATH!=='/'&&rel.startsWith(PUBLIC_PLAYTEST_BASE_PATH))rel='/'+rel.slice(PUBLIC_PLAYTEST_BASE_PATH.length);rel=rel.slice(1);if(!rel)return route.fulfill({body:html,contentType:'text/html'});
  const full=path.resolve(repo,rel);if(!full.startsWith(repo+path.sep)||!fs.existsSync(full))return route.abort();
  report.requests.push(rel);return route.fulfill({path:full,headers:{'Access-Control-Allow-Origin':'*'},contentType:rel.endsWith('.js')||rel.endsWith('.mjs')?'text/javascript':rel.endsWith('.json')?'application/json':rel.endsWith('.webp')?'image/webp':undefined});});
  const page=await ctx.newPage();page.on('pageerror',e=>report.errors.push(e.message));await page.goto('http://127.0.0.1:8879/',{waitUntil:'networkidle'});await page.waitForFunction(()=>window.loadingQA);

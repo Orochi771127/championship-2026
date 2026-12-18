@@ -17,6 +17,7 @@ import {factoryShutterSpec} from '../src/championship/presentation/vs2/huntFacto
 import {finalHuntArtManifestUrl} from '../src/championship/presentation/finalHuntArt20261008.js';
 
 import {resolveNativeHuntSceneSources} from '../src/championship/hunt/capture/nativeHuntSceneSources.js';
+import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 
@@ -140,4 +141,4 @@ test('intake registration permits only local runtime and does not promote static
 });
 
 
-test("approved public hunts select only packaged normal manifests while other hosts stay closed",()=>{const url="https://orochi771127.github.io/championship-2026/";assert.equal(finalHuntArtManifestUrl("field_hm10_01",17,url),"assets/production/public-runtime/hunt-night.map.v1.json");assert.equal(finalHuntArtManifestUrl("field_hm01_01",0,url+"?caveReview=natural-r11"),"assets/production/public-runtime/hunt-accepted.map.v1.json");for(const u of ["http://orochi771127.github.io/championship-2026/","https://orochi771127.github.io/other/","https://orochi771127.github.io.evil.test/championship-2026/"])assert.equal(finalHuntArtManifestUrl("field_hm01_01",0,u),null);});
+test("approved public hunts select only packaged normal manifests while other hosts stay closed",()=>{const url=PUBLIC_PLAYTEST_BASE;assert.equal(finalHuntArtManifestUrl("field_hm10_01",17,url),"assets/production/public-runtime/hunt-night.map.v1.json");assert.equal(finalHuntArtManifestUrl("field_hm01_01",0,url+"?caveReview=natural-r11"),"assets/production/public-runtime/hunt-accepted.map.v1.json");for(const u of ["http://orochi771127.github.io/championship-2026/","https://orochi771127.github.io/other/","https://orochi771127.github.io.evil.test/championship-2026/"])assert.equal(finalHuntArtManifestUrl("field_hm01_01",0,u),null);});

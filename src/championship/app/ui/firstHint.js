@@ -14,7 +14,7 @@ import { requestArcadeFx } from "./arcadeFx.js";
 /** How long a hint with a lit key stays when nothing is pressed, and one with no key (the night). */
 export const FIRST_HINT_HOLD_MS = 30000;
 export const FIRST_HINT_QUIET_HOLD_MS = 12000;
-const FOLLOW_MS = 250;
+const FOLLOW_MS = 100;
 const EDGE = 8;
 const GAP = 12;
 // The tip stays this far inside the bubble's ends, and may point this far off the key's middle.
@@ -157,6 +157,8 @@ export function showFirstHint({ id, text, targets = [], anchor = null, avoid = [
     view.clearInterval(timer); view.clearTimeout(stay);
     view.removeEventListener("resize", follow);
     doc.removeEventListener("click", press, true);
+    doc.removeEventListener("animationend", follow, true);
+    doc.removeEventListener("transitionend", follow, true);
     light(null);
     ring.remove(); bubble.remove();
     if (live === api) { live = null; if (doc.documentElement) delete doc.documentElement.dataset.firstHint; }
@@ -165,6 +167,8 @@ export function showFirstHint({ id, text, targets = [], anchor = null, avoid = [
   const api = Object.freeze({ id, element: bubble, ring, lit: () => lit, end, dispose: () => end("disposed") });
   bubble.addEventListener("click", () => end("dismissed"));
   doc.addEventListener("click", press, true);
+  doc.addEventListener("animationend", follow, true);
+  doc.addEventListener("transitionend", follow, true);
   view.addEventListener("resize", follow);
   const timer = view.setInterval(follow, FOLLOW_MS);
   const stay = view.setTimeout(() => end("timeout"), holdMs);

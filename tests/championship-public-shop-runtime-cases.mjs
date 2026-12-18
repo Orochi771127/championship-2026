@@ -8,6 +8,7 @@ import {publicRuntimeIndex,assertPublicArtifact,PUBLIC_RUNTIME_INDEX_PATH} from 
 import {publicRuntimeAsset} from '../src/championship/presentation/publicRuntimeAssets.js';
 import {shopGoodsPresentation} from '../src/championship/presentation/shopGoodsUiArt.js';
 import {openingFilmPublicationFiles} from '../scripts/lib/opening-film-publication.mjs';
+import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
 const input=read('docs/contracts/championship/WEB_BUILD_INPUTS.v1.json'),index=read('assets/production/ART_PRODUCTION_INDEX.json');
@@ -44,7 +45,7 @@ test('all 83 normal Shop goods retain selected original pixels without the priva
   assert.deepEqual(items.map(row=>row.shopRecordIndex).sort((a,b)=>a-b),Array.from({length:83},(_,i)=>i));
   for(const item of items){
     assert.equal(selected.get(item.src),item.sha256,item.src);
-    for(const url of ['http://127.0.0.1:18743/championship.html','https://orochi771127.github.io/championship-2026/']){
+    for(const url of ['http://127.0.0.1:18743/championship.html',PUBLIC_PLAYTEST_BASE]){
       const shown=shopGoodsPresentation(item.shopRecordIndex,url);
       const art=item.shopRecordIndex===0?ui.items.find(row=>row.assetId==='care19/meat-0'):item;
       for(const key of ['src','sha256','nativeSize','rasterSize'])assert.deepEqual(shown[key],art[key],item.shopRecordIndex+': '+key);
@@ -53,7 +54,7 @@ test('all 83 normal Shop goods retain selected original pixels without the priva
       assert.equal(shown.width,art.nativeSize[0]);assert.equal(shown.height,art.nativeSize[1]);
     }
   }
-  for(const id of [83,117,-1,118,1.5,'0',null])assert.equal(shopGoodsPresentation(id,'https://orochi771127.github.io/championship-2026/'),null);
+  for(const id of [83,117,-1,118,1.5,'0',null])assert.equal(shopGoodsPresentation(id,PUBLIC_PLAYTEST_BASE),null);
   const code=fs.readFileSync(path.join(root,'src/championship/presentation/shopGoodsUiArt.js'),'utf8');
   assert.doesNotMatch(code,/assembledUiArt|assembledShopArt|ART_PRODUCTION_INDEX|internal-faithful-baseline/);
 });

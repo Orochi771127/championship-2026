@@ -7,9 +7,10 @@ const {chromium}=require('playwright');
 const {playStory}=require('./championship-browser-opening.cjs'); // the one shared New Game story driver
 const {resolveAsset,serveBuild}=require('./alternate-form-browser-support.cjs');
 const {clickOptionalComicControl}=require('./championship-dex-portrait-browser.cjs');
+const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
 const root=path.resolve(process.env.DEX_GAP_ROOT||'dist/github-playtest');
 const output=path.resolve(process.env.DEX_GAP_OUTPUT||'output/playwright/dex-approved-gap');fs.mkdirSync(output,{recursive:true});
-const base='https://orochi771127.github.io/championship-2026/';
+const base=PUBLIC_PLAYTEST_BASE;
 const manifest=JSON.parse(fs.readFileSync('docs/art/production/characters/approved-dex-gap-20261018/manifest.json','utf8'));
 manifest.entries.push(...JSON.parse(fs.readFileSync('docs/art/production/characters/approved-equipped-closeout-20261019/manifest.json','utf8')).entries);
 const registry=JSON.parse(fs.readFileSync(path.join(root,'src/data/championship/database-hero-portraits.public.v1.json'),'utf8'));

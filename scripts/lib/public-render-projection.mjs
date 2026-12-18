@@ -7,6 +7,7 @@ import {validateHuntFeedbackArt,originalHuntMeatCells,originalHuntPlacedCells,or
 import {validateBattleAudio} from '../../tools/authoring/legacy-render/battleAudioPresentation.mjs';
 import {validateOriginalSharedVfx} from '../../tools/authoring/legacy-render/originalSharedVfxReview.mjs';
 import {PUBLIC_RENDER_KINDS,publicRenderId,validatePublicRenderDescriptor} from '../../src/championship/presentation/publicRenderDescriptors.js';
+import {isConfiguredPublicSitePolicy} from './public-site-policy.mjs';
 
 export const PUBLIC_RENDER_RECIPE='docs/contracts/championship/PUBLIC_RENDER_SOURCES.v1.json';
 export const PUBLIC_RENDER_FIELDS=['schemaVersion','kind','assetId','image','cells','banks','sounds','timing','blend','pixelsPerNativePixel','localizedText','schema','bankId','sequences','selection','source','sets','zh-Hant','ja','en','family','itemIndex','id','playbackMode','loopStartFrame','frames','cell','ticks','durationTicks','totalTicks','src','sha256','width','height','scaleMode','origin','frame','blank','rgbaSha256','rasterWidth','rasterHeight','displayScale','art','soundId','channels','sampleRate','sampleFrames','loop'];
@@ -23,7 +24,7 @@ export function projectPublicRenderSources({root,input,index}){
  const read=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
  const recipe=read(PUBLIC_RENDER_RECIPE),policy=read('src/data/championship/public-playtest.r1.json');
  if(recipe.schemaVersion!==1||recipe.policyId!==policy.id||policy.status!=='OWNER_AUTHORIZED_PUBLIC_PLAYTEST'
-  ||policy.origin!=='https://orochi771127.github.io'||policy.basePath!=='/championship-2026/')throw Error('PUBLIC_RENDER_SOURCE_POLICY');
+  ||!isConfiguredPublicSitePolicy(root,policy))throw Error('PUBLIC_RENDER_SOURCE_POLICY');
  const approved=new Map(input.publicPlaytest.files.map(row=>[row.path,row.sha256]));
  const sources=new Map();
  for(const item of recipe.sources){

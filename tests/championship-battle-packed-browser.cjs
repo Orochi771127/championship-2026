@@ -2,7 +2,8 @@
 // local reviewed bytes. Controlled clock and desktop Chromium, never iPhone.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const {chromium}=require('playwright');
-const root=path.resolve(process.env.CHAMPIONSHIP_QA_ARTIFACT||'dist/github-playtest'),base='https://orochi771127.github.io/championship-2026/';
+const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
+const root=path.resolve(process.env.CHAMPIONSHIP_QA_ARTIFACT||'dist/github-playtest'),base=PUBLIC_PLAYTEST_BASE;
 const out=require('./browser-qa-output.cjs')('battle-packed');fs.mkdirSync(out,{recursive:true});
 const key='championshipModernSave:v1',pack=JSON.parse(fs.readFileSync('assets/production/characters/battle-packed-20261013/manifest.json'));
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.glb':'model/gltf-binary','.wav':'audio/wav','.mp3':'audio/mpeg'};

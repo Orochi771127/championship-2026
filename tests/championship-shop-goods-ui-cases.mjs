@@ -7,6 +7,7 @@ import {HUNT_EQUIPMENT_ITEMS} from '../src/championship/hunt/loadout/huntEquipme
 import {createBattlePresentationSource} from '../src/championship/app/battlePresentationSource.js';
 import {originalToolbarArt} from '../src/championship/presentation/completedOriginalUi20261007.js';
 import publicCare from '../assets/production/public-runtime/raising-care.v1.json' with {type:'json'};
+import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 
 test('bag and shop preserve all four pre-446 care drawings, independently of prize art',()=>{
   const expected=[
@@ -18,7 +19,7 @@ test('bag and shop preserve all four pre-446 care drawings, independently of pri
   for(const [id,[file,sha]] of expected.entries()){
     const src='assets/production/original-ui-intake-20261007/items/'+file;
     assert.equal(createHash('sha256').update(readFileSync(new URL('../'+src,import.meta.url))).digest('hex'),sha);
-    for(const url of ['http://127.0.0.1:8761/championship.html','https://orochi771127.github.io/championship-2026/']){
+    for(const url of ['http://127.0.0.1:8761/championship.html',PUBLIC_PLAYTEST_BASE]){
       const icon=shopItemIcon(id,url);
       assert.equal(icon.src,src);
       assert.deepEqual(icon,shopGoodsPresentation(id,url));
@@ -30,7 +31,7 @@ test('bag and shop preserve all four pre-446 care drawings, independently of pri
 
 test('Shop feed shares the full-quantity raising meat pixels while tools and hunt bait keep their identities',()=>{
   const field=publicCare.cells.find(cell=>cell.role==='meat'&&cell.pose===0);
-  for(const url of ['http://127.0.0.1:18743/championship.html','https://orochi771127.github.io/championship-2026/']){
+  for(const url of ['http://127.0.0.1:18743/championship.html',PUBLIC_PLAYTEST_BASE]){
     const feed=shopGoodsPresentation(0,url);
     assert.equal(feed.src,field.src);assert.equal(feed.sha256,field.sha256);
     assert.equal(feed.width,field.nativeWidth);assert.equal(feed.height,field.nativeHeight);
@@ -74,7 +75,7 @@ test('battle identity projects the existing session species; unknown species doe
 
 test('all 46 Hunt equipment variants use the same exact art as their Shop and Loadout identity',()=>{
  const local='http://127.0.0.1:18743/championship.html';
- const approved='https://orochi771127.github.io/championship-2026/';
+ const approved=PUBLIC_PLAYTEST_BASE;
  assert.equal(HUNT_EQUIPMENT_ITEMS.length,46);
  for(const item of HUNT_EQUIPMENT_ITEMS){
   const tool={id:item.equipmentClass,itemId:item.itemId,shopRecordIndex:item.shopRecordIndex};

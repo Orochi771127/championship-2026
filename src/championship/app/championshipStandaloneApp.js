@@ -565,6 +565,13 @@ export function createChampionshipStandaloneApp({
   // Snapshot of the last enclosed wild, for Hunt Result. Session-scoped: the
   // durable write is the raising.collection entry, not this screen payload.
   let huntResult = null;
+  // Phase 01 read-only milestone observers (zero state/RNG/save mutation).
+  const milestoneListeners = new Set();
+  const notifyMilestone = (event) => {
+    if (!milestoneListeners.size || !event) return;
+    const frozen = Object.freeze({ ...event });
+    for (const listener of [...milestoneListeners]) { try { listener(frozen); } catch {} }
+  };
   const screenListeners = new Set();
   const shopListeners = new Set();
   let shopRuntimeUnsubscribe = null;
@@ -1259,6 +1266,7 @@ export function createChampionshipStandaloneApp({
         if(result.changed) {writeRaisingNativeProfile(id,result.profile);changed=true;}
         // Owner 2026-11-03: a partner fresh out of its egg stays up a while before any night nap.
         if(result.hatched)realtimeWake.set(id,realNowMs()+REALTIME_WAKE_SECONDS*1000);
+      if(result.hatched)notifyMilestone({type:'hatch',inTutorial:false});
         // DIAMOND_ECONOMY_20261102: a royal cage feeds a hungry partner and speeds up its sleep (a deployed
         // feeding tower throws meat instead: stepAutoCare).
         if(autoFeedRaisingPartner(id,actor))changed=true;
@@ -2624,7 +2632,7 @@ export function createChampionshipStandaloneApp({
     try{tutorialHuntCandidate=await prepareTutorialHunt();}
     catch(error){huntEntryError=error.message;return screens.current();}
     finally{tutorialTransitionActive=false;publishRaising();}
-    tutorialNext('hunt-intro');return screens.current();
+    tutorialNext('hunt-intro');notifyMilestone({type:'hunt_start',tutorial:true,gateId:TUTORIAL_GATE.gateId});return screens.current();
   }
 
   // The tutorial's points are original-board coordinates. A new game on the
@@ -2780,7 +2788,7 @@ export function createChampionshipStandaloneApp({
       const result=stepNativeTutorialRaisingActor(actor,profile,{rng,ground:raisingGround,foods:raisingFoods,season:requireSession().getRaisingHomeSnapshot().season,
         hatched:actor.state===18?tutorialGuidedPartner().hatched:null});
       if(result.profile!==profile)writeRaisingNativeProfile(id,result.profile,{markDirty:false});
-      if(result.hatched){tutorialNext("raising-hatched");break;}
+      if(result.hatched){tutorialNext("raising-hatched");notifyMilestone({type:'hatch',inTutorial:true});break;}
       actor.tutorialElapsed++;
       if(cp.stage==="raising-hunger-wait"&&actor.tutorialElapsed>=40)tutorialRaisingStatus(actor,raisingNativeProfile(id),true);
       if(step.action==="carry"&&result.landed){
@@ -2824,6 +2832,7 @@ export function createChampionshipStandaloneApp({
           // What the session handed over, for the screen that greets the player back in the real game.
           tutorialGraduationNotice=tutorialExitRequest&&tutorialExitReached?Object.freeze({...tutorialExitReached,completed:nativeOpening.checkpoint.stage==='completed',
             ownSpeciesId:creature.speciesId,caughtSpeciesId:tutorialExitReached.caught?raising.collection.at(-1)?.speciesId??null:null}):null;
+          if(tutorialGraduationNotice?.caught)notifyMilestone({type:'capture_success',tutorial:true,count:1});
           tutorialBaseline=null;tutorialExitRequest=null;tutorialExitReached=null;tutorialHatchedFor=null;tutorialHatchedProfile=null;publishScreens();
         }
         else {restoreInteractiveTutorialActor();restoreTutorialScreen();}
@@ -3380,6 +3389,7 @@ export function createChampionshipStandaloneApp({
         }
         // Owner 2026-11-03: a new form stays up a while before any night nap, like a fresh hatch.
         if(result.evolved&&result.event.target>=8)realtimeWake.set(id,realNowMs()+REALTIME_WAKE_SECONDS*1000);
+      if(result.evolved&&result.event.target>=8)notifyMilestone({type:'evolution',targetSpeciesIndex:result.event.target});
         if(result.evolved)settleCatalystReservation(id);
         if(result.evolved){const event=result.event;raisingLifecycleMessage={kind:event.target<8?'REBORN':'EVOLVED',instanceId:id,target:event.target,
             // Display only: the persistent stats before and after the form write, plus open-evolution causal summary.
@@ -5183,6 +5193,7 @@ export function createChampionshipStandaloneApp({
       const frame=shop.getFrame();
       for(const listener of [...shopListeners])try{listener(frame);}catch{/* observers never break the shop */}
       publishScreens();
+      if(claim.goal.id==='FIRST_BATTLE')notifyMilestone({type:'core_loop_complete',hasCapture:(raising.collection?.length??0)>0,hasHatch:(creature?.nativeProfile?.fields?.['000']??0)>=8});
       return Object.freeze({ok:true,id:claim.goal.id,index:claim.state.index-1,bits,unlocks:claim.goal.unlocks,
         next:firstStepFrame(firstSteps,firstStepFacts())});
     },
@@ -7268,6 +7279,7 @@ export function createChampionshipStandaloneApp({
         if (gradeLure?.id) { tamerSupplies = gradeLure.state; savePort.markDirty(); }
         lastHuntGradeLure = Boolean(gradeLure?.id);
         huntRuntime = candidateRuntime;
+        notifyMilestone({ type: "hunt_start", tutorial: false, gateId: gate.gateId });
         huntDeadlineMinute = entry ? Math.min(requireSession().getRaisingHomeSnapshot().clockMinutes + 480 + (boosts.extraSeconds ?? 0), DAY_END_MINUTES) : null;
         // Real time: the hunt's own countdown, no 22:00 cut. Owner 2026-11-10: one real minute (144 hunt minutes at
         // 400 units a minute, 16 a frame); more time only from chrono cartridges (armed, or used during the hunt).
@@ -7522,6 +7534,7 @@ export function createChampionshipStandaloneApp({
             if (releasedHomeIds.includes(selectedCreatureId)) selectedCreatureId = null;
             if (releasedResidents.length) requireSession().commitRaisingResidentRelease(releasedResidents, beforeSnapshot.revision);
             huntRuntime.completeHomeCaptureCommit();
+            if (entries.length > 0) notifyMilestone({ type: "capture_success", tutorial: false, count: entries.length });
           }
         } finally { huntCommitActive = false; }
         if (status.phase !== "SAVED") {
@@ -7687,6 +7700,26 @@ export function createChampionshipStandaloneApp({
         getSnapshot: active.getRaisingHomeSnapshot,
         dispatch: (command) => app.dispatch(command),
         subscribe: active.subscribeRaisingHome
+      });
+    },
+
+    /** Phase 01 read-only milestone subscription (hatch, hunt_start, capture_success, evolution, core_loop_complete). */
+    subscribeMilestones(listener) {
+      if (typeof listener !== "function") return () => {};
+      milestoneListeners.add(listener);
+      return () => milestoneListeners.delete(listener);
+    },
+
+    /** Read-only dry-run validation of an external JSON backup before confirmation/adoption. */
+    validateExternalSaveText(text) {
+      let save;
+      try { save = deserializeChampionshipModernSave(text); } catch (error) { return Object.freeze({ ok: false, reason: `SAVE_TEXT_INVALID: ${error.message}` }); }
+      try { restoreCandidate(save); } catch (error) { return Object.freeze({ ok: false, reason: `SAVE_NOT_LOADABLE: ${error.message}` }); }
+      return Object.freeze({
+        ok: true,
+        revision: save.progression?.revision ?? 0,
+        updatedAt: save.updatedAt ?? null,
+        partnerName: save.creature?.displayName ?? null
       });
     },
 

@@ -58,8 +58,12 @@ npm run serve
 npm test
 npm run test:ci
 npm run validate:preload
-npm run build:playtest
-npm run validate:playtest
+# 可部署至 GitHub Pages 的正式試玩版（抽離角色圖集，控制於 1 GB 上限內，與 github-pages.yml 一致）：
+npm run build:playtest -- --external-characters
+npm run validate:playtest -- --external-characters
+# 若需於本機測試全角色內嵌版（超過 1 GB、不可直接部署）：
+# npm run build:playtest
+# npm run validate:playtest -- --local-test
 ```
 
 GitHub Pages 工作流程會在 `main` 更新後執行 CI、建立公開試玩版、核對核准檔案與 SHA-256，再發布網站。公開版使用明確檔案清單；檔案進入清單不代表第三方權利、商業發布或實體裝置驗收已完成。

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {characterAssetUrl} from '../src/championship/presentation/characterAssetDelivery.js';
+import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 const read=path=>JSON.parse(fs.readFileSync(new URL(path,import.meta.url),'utf8'));
 const selection=read('../src/data/championship/public-character-catalog.v1.json');
 const policy=read('../src/data/championship/public-playtest.r1.json');
@@ -12,7 +13,7 @@ const create=(hero,{runtimeReady=false,evolutionReady=false,assetReady=false}={}
  const value=selection.characters.find(c=>c.speciesId===id);
  return ['species-211','species-222','species-229','species-230'].includes(id)&&!assetReady?null:value??null;
 },hero??(id=>heroes.entries.find(e=>e.speciesIndex===id)),id=>[229,230].includes(id)?{runtimeReady,evolutionReady,entityId:`entity-${id}`}:null,characterAssetUrl);
-const base='https://orochi771127.github.io/championship-2026/';
+const base=PUBLIC_PLAYTEST_BASE;
 test('211 missing accepted-animation config uses its already-public OC220 encyclopedia image only',async()=>{
  const api=create();assert.equal(api.acceptedDatabasePortraitConfig(211),null);let calls=0;
  const image=await api.loadAcceptedDatabasePortrait(211,{baseUrl:base,fetchImpl:async()=>{calls++;throw Error('Must not fetch missing runtime');}});
