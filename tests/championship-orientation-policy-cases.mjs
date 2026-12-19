@@ -51,6 +51,15 @@ test('only the Data Arena relay forces landscape', () => {
   assert.match(source('src/championship/app/dataArenaScreen.js'), /needsLandscape/);
 });
 
+test('a Journey zone battle is the same landscape 3v3 as the arena (Owner 2026-12-19)', () => {
+  const screen = source('src/championship/app/dataArenaScreen.js');
+  assert.match(screen, /const needsLandscape = \(\) => isPortrait\(\) && gameMode === "RELAY";/);
+  assert.match(screen, /landscapeRelay: gameMode === "RELAY",/);
+  assert.match(screen, /relayFieldControls: gameMode === "RELAY",/);
+  assert.match(screen, /\n  root\.classList\.add\("da-standalone"\);/, 'one HUD and control pad for both');
+  assert.doesNotMatch(screen, /usePortraitMap = \(\) => [^;]*campaign/);
+});
+
 function fixture(width, height) {
   const attributes = new Set(), properties = new Map();
   let mounted = null;

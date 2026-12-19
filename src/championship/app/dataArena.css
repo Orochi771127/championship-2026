@@ -1102,6 +1102,9 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-hud__weather[hidden] { display: none; }
 /* STAGE_MECHANICS_20261215: a Journey stage's one special rule -- HUD name pill and the team screen line. */
 .da-hud__mechanic { border-color: rgba(134, 239, 172, .85); color: #dcfce7; }
+.da-hud__mechanic-rule { display: none; margin-left: 7px; font-weight: 700; color: #fff; white-space: nowrap; }
+.da-hud__mechanic.is-open { padding: 4px 12px; }
+.da-hud__mechanic.is-open .da-hud__mechanic-rule { display: inline; }
 .da-hud__mechanic[data-mechanic="DUEL"] { border-color: rgba(248, 113, 113, .9); color: #fee2e2; }
 .da-hud__mechanic[data-mechanic="MUD"] { border-color: rgba(217, 164, 108, .9); color: #fde8cf; }
 .da-mechanic { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 2px 0 6px; padding: 5px 10px; border-radius: 10px;

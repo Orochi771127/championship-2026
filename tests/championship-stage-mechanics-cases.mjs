@@ -207,7 +207,7 @@ test('in the real 3v3: each zone 1 stage plays under its rule, and a stage witho
   assert.equal(plain.sim.getState().suddenDeath.multiplier, 1);
 });
 
-test('the rule reaches the player: stage card, team screen, the opening call and the HUD', () => {
+test('the rule reaches the player: stage card, team screen and the HUD', () => {
   const app = source('src/championship/app/championshipStandaloneApp.js'), main = source('src/championship/app/main.js');
   const screen = source('src/championship/app/dataArenaScreen.js'), journey = source('src/championship/app/journeyScreen.js');
   const scene = source('src/championship/presentation/dataArena/dataArenaPixiScene.js');
@@ -216,7 +216,9 @@ test('the rule reaches the player: stage card, team screen, the opening call and
   assert.match(main, /mechanic: begun\.mechanic \?\? null,/);
   assert.match(main, /journeyText\(`mechanic\.\$\{begun\.mechanic\.id\}\.rule`\)/);
   assert.match(screen, /relayMechanic: campaign\?\.mechanic \?\? null/);
-  assert.match(screen, /case 'STAGE_MECHANIC':[\s\S]{0,260}tactical\(`\$\{campaign\.mechanicLabel\.name\}｜\$\{campaign\.mechanicLabel\.rule\}`/);
+  // The whole rule stands under the clock while the fight opens (it was cut short in the landscape tactical line).
+  assert.match(screen, /el\("span", "da-hud__mechanic-rule", campaign\.mechanicLabel\.rule\)/);
+  assert.match(screen, /put\('mechanicOpen', hudRefs\.mechanic/);
   assert.match(screen, /el\("p", "da-mechanic"\)/);
   assert.match(screen, /da-hud__weather da-hud__mechanic/);
   assert.match(screen, /w\.remaining > 900 \? t\(`weather\.\$\{w\.kind\}`\)/);
