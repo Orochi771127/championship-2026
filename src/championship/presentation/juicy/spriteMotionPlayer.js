@@ -222,6 +222,38 @@ export function showcaseFitScale(motion, { width, height, maxNative = 6, minNati
 }
 
 /**
+ * The drawn box of chosen sequences round the foot origin, in packed atlas px
+ * (`motion.bounds` covers every loaded sequence, walk and attack included).
+ */
+export function showcaseDrawnBounds(motion, sequenceIds) {
+  const box = { left: Infinity, top: Infinity, right: -Infinity, bottom: 0 };
+  for (const id of sequenceIds) for (const frame of motion.sequences?.get?.(id) ?? []) {
+    box.left = Math.min(box.left, frame.ox); box.top = Math.min(box.top, frame.oy);
+    box.right = Math.max(box.right, frame.ox + frame.w); box.bottom = Math.max(box.bottom, frame.oy + frame.h);
+  }
+  return Object.freeze(box.left < box.right ? box : { ...motion.bounds });
+}
+
+/**
+ * One camera for partners shown together: CSS px per NATIVE pixel, the same for
+ * all of them. Artwork density (atlas px per native px) differs per species, so
+ * partners share a native zoom and each is drawn at zoom / its own density --
+ * one atlas scale for both would show the denser drawing too big (Owner: a
+ * partner's size is its species' size).
+ */
+export function showcaseSharedNative(motions, { width, height, maxNative = 6, minNative = 1, sequences = [0] }) {
+  let native = maxNative;
+  for (const motion of motions) {
+    const b = showcaseDrawnBounds(motion, sequences), density = showcaseDensity(motion);
+    native = Math.min(native, width * density / (2 * Math.max(-b.left, b.right, 1)), height * density / Math.max(-b.top, 1));
+  }
+  return Math.max(minNative, Math.floor(native * 2) / 2);
+}
+
+/** Atlas px per native px of a loaded motion. */
+export const showcaseDensity = motion => Math.max(1, motion?.density || 1);
+
+/**
  * One animated sprite element. `scale` maps packed atlas pixels to CSS px.
  * play(sequenceId) loops that sequence; setFacing(+1|-1) mirrors with a flip.
  *

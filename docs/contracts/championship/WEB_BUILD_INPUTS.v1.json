@@ -57903,7 +57903,7 @@
       },
       {
         "path": "championship.html",
-        "sha256": "80308dac16b8735ef92092be1ffccdef5fff06e77b8e67737ddac43b91e46398"
+        "sha256": "6b459df303b1c4ec6459c478ecda2cc0ac4b3220cd0d22fea0d87001e0607d5b"
       },
       {
         "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -58487,7 +58487,7 @@
       },
       {
         "path": "src/championship/app/ui/juicyShowcase.css",
-        "sha256": "1493395cf3b82639cc4decd06ed51cd9f5463b7da87013645d21c60146dea677"
+        "sha256": "33c7f1b9d64f60d74bc87efc0ea04338f8b33b0742026c076c6c56b8de48a8b1"
       },
       {
         "path": "src/championship/app/ui/layoutSets.css",
@@ -59615,7 +59615,7 @@
       },
       {
         "path": "src/championship/presentation/ceremony/ceremonyAudio.js",
-        "sha256": "01a227303480ae01587d45bad53d9159a284bc0e1ce4676a662ebda7dcb7c418"
+        "sha256": "49666fe0a41f4031922d8b21cecf4a26ef5b38b5249c6e37c358ff1fc23896dd"
       },
       {
         "path": "src/championship/presentation/ceremony/ceremonyRunner.js",
@@ -59851,7 +59851,7 @@
       },
       {
         "path": "src/championship/presentation/juicy/cyberMorphEvolutionRunner.js",
-        "sha256": "131a2052f25df21132dc32a3c06628c4f945d19e27830c53bb030ca6b608fea3"
+        "sha256": "22e6345b4784c48ffe7108c85ea32d3139f2de2ddd907d8ac7b17ff102834201"
       },
       {
         "path": "src/championship/presentation/juicy/juicyArt.js",
@@ -59879,7 +59879,7 @@
       },
       {
         "path": "src/championship/presentation/juicy/spriteMotionPlayer.js",
-        "sha256": "46add1ab95bcc3c1a01723028828661604b659049112c92ecb1c5f135a0572c8"
+        "sha256": "2bf334c305a08d319a2680d65dc93b851e541bd2eb523a73048ce1299a174d1c"
       },
       {
         "path": "src/championship/presentation/medals/medalFaceTexture.js",
@@ -60475,7 +60475,7 @@
       },
       {
         "path": "src/championship/presentation/vs5/battleBurstShell.js",
-        "sha256": "df687a2b97db2bc15b9f3bde9b84c7d207656a5a85c63e9b6129e376220575c7"
+        "sha256": "4267e1dc390744ee0397c52f5815f8812e65bc0826551e747d850a8125376057"
       },
       {
         "path": "src/championship/presentation/vs5/battleContactShadows.js",
