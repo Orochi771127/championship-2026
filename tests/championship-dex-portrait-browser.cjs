@@ -8,10 +8,9 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const { pathToFileURL } = require('node:url');
-const { PUBLIC_LEGACY_ORIGINS } = require('./lib/publicPlaytestUrl.cjs');
-// The same approved build under its older approved address: the hidden ?friends=1 switch this gate enters through is
-// closed on the official site (Owner 2026-12-19).
-const PUBLIC_BASE = PUBLIC_LEGACY_ORIGINS[0].base;
+// The public build's exact files at this computer's own address: this gate reads the friends mode's full Dex, and that
+// mode opens nowhere else (Owner 2026-12-19). Nothing listens here; context.route answers every request from the build.
+const PUBLIC_BASE = 'http://localhost/';
 const HERO = '.cm-vs2-root[data-screen="DATABASE"] .cm-dex-hero';
 const {APPROVED20:OLD20,APPROVED10,APPROVED_GR_FIXES,assertApproved20Registry} = require('./approved20-20261022-contract.cjs');
 const {beforeWebRendition,webRenditions} = require('./helpers/dex-web-renditions.cjs');
@@ -356,7 +355,7 @@ async function main() {
     context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1, locale: 'zh-TW', serviceWorkers: 'block' });
     await context.tracing.start({ screenshots: true, snapshots: true, sources: true });
     // Existing repository exact-build routing pattern: no live/public provider is
-    // contacted. Public-location code sees its approved URL and receives only the
+    // contacted. The page sees this computer's own address and receives only the
     // byte-identical locally built files; no response body or runtime code is edited.
     await context.route('**/*', async route => {
       const url = route.request().url();
@@ -394,8 +393,7 @@ async function main() {
         imageResponses.set(expected.speciesIndex, observed);
       })().catch(error => evidence.networkErrors.push({ url: response.url(), error: String(error) })));
     });
-    // A public address plays the real economy; this gate reads the friends mode's full Dex through its hidden URL switch.
-    await page.goto(PUBLIC_BASE + 'championship.html?friends=1', { waitUntil: 'domcontentloaded' });
+    await page.goto(PUBLIC_BASE + 'championship.html', { waitUntil: 'domcontentloaded' });
     await page.locator('#cm-login').waitFor({ state: 'visible' });
     await page.waitForFunction(() => document.querySelector('#cm-login')?.disabled === false);
     if (await page.locator('#cm-film-skip').isVisible()) {
