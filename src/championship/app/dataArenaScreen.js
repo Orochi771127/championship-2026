@@ -34,6 +34,7 @@ import { createSkillCutInLayer } from "../presentation/juicy/skillCutIn.js";
 import { juicyPresentationEnabled } from "../presentation/juicy/juicyArt.js";
 
 import { RELAY_ROSTER, relayPartner } from '../modes/dataArena/dataArenaRelayRoster.js';
+import { bossArtSources, prepareBossPacks } from '../presentation/dataArena/dataArenaBossArt.js';
 import { bossSound } from '../presentation/dataArena/dataArenaBossView.js';
 import { RELAY_MAP_IDS } from '../modes/dataArena/dataArenaRelayMaps.js';
 import { databaseHeroPortrait, databaseHeroFace } from '../presentation/databaseHeroPortraits.js';
@@ -1620,7 +1621,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           flashVignette();
           break;
         case "DASH": audio?.play("dash"); break;
-        case "PERFECT_DODGE": audio?.play("perfect"); toast(t("fct.perfect"), { x: event.x, y: event.y - 64, tone: "dodge", key: "perfect", gap: 600 }); break;
+        case "PERFECT_DODGE": audio?.play("perfect"); if (!bossStage) toast(t("fct.perfect"), { x: event.x, y: event.y - 64, tone: "dodge", key: "perfect", gap: 600 }); break;
         case "ELEMENT_CHAIN": tactical(t(`toast.chain.${event.kind}`), { tone: "chain", key: `chain-${event.kind}` }); break;
         case "FIRE_IGNITE": if (event.source !== "SPREAD") audio?.play("ignite"); break;
         case "FIRE_OUT": audio?.play("splash"); break;
@@ -2239,7 +2240,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
     // The match's move art loads alongside the field (Owner 2026-12-14 「招式動畫有時候都不顯示」): every move the three
     // partners, their burst forms and the rivals can cast has its pack before the first cast, not seconds after it.
-    const moveArt = gameMode === "RELAY" && typeof preloadPbMoveParts === "function" ? preloadPbMoveParts(sim.relayMoveIds?.() ?? []) : null;
+    const moveArt = gameMode === "RELAY" && typeof preloadPbMoveParts === "function" ? preloadPbMoveParts([...(sim.relayMoveIds?.() ?? []), ...(bossStage ? bossArtSources(campaign.mechanic.field) : [])]) : null;
     // Harbor art is loaded on entry only; a failed pack keeps the playable
     // geometry and existing presentation available. No character texture changes.
     const scopedMatchPIXI = typeof createPixiAssetScope === "function" ? createPixiAssetScope(stage.PIXI, href, { signal: owner.signal }) : stage.PIXI;
@@ -2256,7 +2257,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       }), "DATA_ARENA_ORIGINAL_VFX_FALLBACK");
       owner.signal.throwIfAborted(); effectArt = next; owner.transfer(next);
     }
-    if (moveArt) {
+    if (moveArt && bossStage) {
+      // Boss tells are mandatory. Never start this encounter on the versus timeout.
+      const [loaded] = await owner.wait(Promise.all([moveArt, prepareBossPacks(stage.PIXI, campaign.mechanic.field)]));
+      if (loaded.includes(null)) throw new Error('BOSS_ART_UNAVAILABLE');
+    } else if (moveArt) {
       // A dead link must not hold the fight: after MOVE_ART_WAIT_MS it starts, and a late pack joins mid-match as before.
       let capTimer = null;
       try { await owner.wait(Promise.race([moveArt, new Promise((resolve) => { capTimer = setTimeout(resolve, MOVE_ART_WAIT_MS); })])); }

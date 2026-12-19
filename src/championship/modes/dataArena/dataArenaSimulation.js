@@ -1020,6 +1020,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const hd = Math.hypot(hdx, hdy) || 1;
     player.hitDirX = hdx / hd;
     player.hitDirY = hdy / hd;
+    if (source === 'BOSS_AREA' && !guarded) launch(player, player.hitDirX, player.hitDirY, 245);
     if (relayMode && !guarded && source !== "BURN" && source !== "FIRE" && source !== "WATER" && source !== "WEATHER") {
       player.hitstun = Math.max(player.hitstun ?? 0, clamp(0.12 + amount / 1500, 0.12, 0.2));
     }

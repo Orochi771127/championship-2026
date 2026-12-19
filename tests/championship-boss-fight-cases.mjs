@@ -12,6 +12,10 @@ import { BOSS_FIELDS } from '../src/championship/modes/dataArena/dataArenaBossDa
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
+import { createDataArenaCamera } from '../src/championship/presentation/dataArena/dataArenaCamera.js';
+import { bossArtSources, prepareBossPacks, createBossArt } from '../src/championship/presentation/dataArena/dataArenaBossArt.js';
+import { preloadPbMoveParts } from '../src/championship/presentation/dataArena/dataArenaPbPartLibrary.js';
+
 const row = campaignMechanic(1,6);
 const team = ['ember-lizard','frost-drake','corona-cub'];
 const config = {
@@ -219,5 +223,102 @@ test('slowest base partner, no attack or invulnerability cheats, 160 ms reaction
   console.log(JSON.stringify({id:slow.id,total,hits,count}));
   assert.ok(total>=200&&hits/total<=.05);
   assert.deepEqual(Object.keys(count).sort(),Object.keys(row.moves).sort());
+});
+
+test('framing keeps all clipped vertices, feet and standing silhouettes inside the phone shot',()=>{
+  assert.deepEqual([court.right-court.left,court.bottom-court.top],[1600,832]);
+  for(const reducedMotion of [false,true]) {
+    const camera=createDataArenaCamera({worldWidth:1664,worldHeight:1088,reducedMotion});
+    for(let i=0;i<16;i++) {
+      const a=i*Math.PI/8;
+      const opponent={x:832+row.leash*Math.cos(a),y:608+row.leash*Math.sin(a)};
+      for(const x of [52,832,1612]) for(const y of [212,608,1004]) {
+        const target={x,y};
+        for(const move of Object.values(row.moves)) {
+          const warning=bossWarning(move,opponent,target);
+          const v=camera.update({bossCourt:true,dtMs:16,viewport:{width:844,height:390},
+            encounter:{warning},target,opponent});
+          assert.ok(v.zoom*v.bodyScale*300>=110 && v.zoom*v.bodyScale*106>=34);
+          for(const p of [target,opponent,...warning.areas.flat()]){
+            const px=v.x+p.x*v.zoom, py=v.y+p.y*v.zoom;
+            assert.ok(px>=110 && px<=634 && py>=54 && py<=370,JSON.stringify({px,py,move,target,opponent}));
+          }
+          assert.ok(v.y+(opponent.y-300*v.bodyScale)*v.zoom>=54);
+          assert.ok(v.y+(y-126*v.bodyScale)*v.zoom>=54);
+          assert.ok(v.x-896*v.zoom<1 && v.x+2560*v.zoom>843);
+        }
+      }
+    }
+  }
+});
+
+test('actual PB manifests: six standing roots on saver, hand-off at landing, bounded pooling and release', async t=>{
+  const original={Image:globalThis.Image,document:globalThis.document,fetch:globalThis.fetch};
+  t.after(()=>{for(const [name,value] of Object.entries(original)) {
+    if(value===undefined) delete globalThis[name]; else globalThis[name]=value;
+  }});
+  globalThis.document={baseURI:new URL('../',import.meta.url).href};
+  globalThis.Image=class {async decode(){ assert.ok(readFileSync(new URL(this.src)).length>0); }};
+  globalThis.fetch=async url=>({ok:true,json:()=>JSON.parse(readFileSync(url))});
+  const textures=new Set(), nodes=new Set();
+  class Rectangle {
+    constructor(x,y,width,height){Object.assign(this,{x,y,width,height});}
+    clone(){return new Rectangle().copyFrom(this);}
+    copyFrom(r){return Object.assign(this,r);}
+  }
+  class Texture {
+    static from(){return new Texture({source:{}});}
+    constructor(opts){Object.assign(this,opts);textures.add(this);}
+    update(){}
+    get height(){return this.frame.height;}
+    get width(){return this.frame.width;}
+    destroy(){assert.ok(textures.delete(this));}
+  }
+  class Graphics {
+    constructor(){nodes.add(this);}
+    rect(){return this;}
+    fill(){return this;}
+    clear(){}
+    destroy(){assert.ok(nodes.delete(this));}
+  }
+  class Sprite extends Graphics {
+    pivot={set(){}};
+    position={set(){}};
+    scale={set(x,y){assert.ok(Number.isInteger(x)&&Number.isInteger(y));}};
+  }
+  const PIXI={Texture,Rectangle,Graphics,Sprite};
+  const layer={addChild(){}};
+  const packs=await preloadPbMoveParts(bossArtSources(row.field));
+  assert.ok(!packs.includes(null));
+  await prepareBossPacks(PIXI,row.field);
+  assert.equal(textures.size,0);
+  const player={x:1120,y:608};
+  for(const [rich,reducedMotion] of [[false,false],[true,false],[true,true]]) {
+    const art=createBossArt({PIXI,field:row.field,ground:layer,front:layer,objects:layer,rich,reducedMotion});
+    let ceiling;
+    for(let repeat=0;repeat<10;repeat++) {
+      for(const move of Object.values(row.moves)) {
+        const w={...bossWarning(move,origin,player),windup:move.windup,serial:repeat+1};
+        for(const age of [-.5,-.18,-.05,0,.15,.4,.59,.66]) {
+          const state=age<0?{warning:w,left:-age}:{impact:{...w,age}};
+          art.draw(state,origin,player,1+age);
+          const d=art.diagnostics();
+          assert.deepEqual(d.misses,[]);
+          assert.ok(d.live<=d.limit);
+          if(age===0 || age===.15) {
+            if(w.shape==='GAPS') assert.equal(d.stands,6);
+            if(w.shape==='LANE') assert.ok(d.stands>=2);
+          }
+          if(age===.66) assert.equal(d.live,0);
+        }
+      }
+      if (!repeat) ceiling=[textures.size,nodes.size];
+      assert.deepEqual([textures.size,nodes.size],ceiling);
+    }
+    art.draw({action:'DOWN',age:1.28},origin,player,10);
+    assert.equal(art.diagnostics().live,0);
+    art.dispose();art.dispose();
+    assert.deepEqual([textures.size,nodes.size],[0,0]);
+  }
 });
 

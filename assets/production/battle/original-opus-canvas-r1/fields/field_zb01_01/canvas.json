@@ -19,15 +19,15 @@
   },
   "frame": {
     "src": "frame-00.webp",
-    "sha256": "c0bcafbfa43549bf112ef69241012edce8d8682617a1aa4a77d1b5e21447fc58",
-    "bytes": 504528,
-    "quality": 82
+    "sha256": "8239fac77c8175216ad92e68523f9fe70fa0bd92d2eeb01a1621fada4ce637bb",
+    "bytes": 480644,
+    "quality": 86
   },
-  "centreCropSha256": "59c25ac1886ad7204c0ff7d8d0ec798b6aef0d0e4ac918caaf6b8911b416c165",
+  "centreCropSha256": "5f2378ca28fc8ab69dd9f788ef1ecaaea7847eda5688d878b87c6cf3f855e349",
   "sourceBlend": "assets/production/battle/original-opus-canvas-r1/fields/field_zb01_01/master-canvas.blend",
-  "sourceBlendSha256": "fa91e0f6a89cf7f70cb7c4e74b5ec2d14db4b7e709fe1eebd44f5471a4b21fa2",
+  "sourceBlendSha256": "d10486944e2f335f7eb36d4adb9d07d2e6ee60ab0a7bec789292683de5d1e789",
   "producersLfSha256": {
-    "arenas/field_zb01_01.py": "973f6acfb27e62417354513da82547288a7226fbd4351acef4c3958744bb7795",
+    "arenas/field_zb01_01.py": "1dd91e5007f29cf4c2eec504daec742f555bf76ef4a4cc5d75e006d19138ccdd",
     "make.py": "36b69c9a4992ff749e037183b3bffb32b7f0764ec3b05af195ad1131400c46a4",
     "kit.py": "c4d0ff1428345ddf27a34110e8ef359dc73fdfc3feaf333cd75141297cd65503",
     "canvaslib.py": "f7bd3b7c44289277c8c3bb86be8c56fcb746ec2b93844c08b1b7635a5dc63d8f",

@@ -1,4 +1,4 @@
-"""Last tape, greenwood practice court. Original full-frame producer.
+"""The name tree, greenwood practice court. Original full-frame producer.
 
 From scripts/battle-canvas, run python arenas/field_zb01_01.py <work> ground,
 make.py --field field_zb01_01 --steps props --work <work> --samples 48,
@@ -23,36 +23,40 @@ def ground(work):
     w, h = C.CANVAS_W, C.CANVAS_H
     y, x = np.ogrid[:h, :w]
     x = (x.astype('f') - w / 2)
-    y = (y.astype('f') - C.OY - 596)
+    y = (y.astype('f') - C.OY - 608)
     def noise(n):
         a = rng.normal(size=(h // n, w // n)).astype('f')
         return np.asarray(Image.fromarray(a).resize((w, h), Image.Resampling.BICUBIC))
-    # Deep moss, with an old flattened path and islands of sun through the leaves.
-    n = noise(75) * .64 + noise(22) * .3 + noise(7) * .16
-    r = ((abs(x) / 724)**4 + (abs(y) / 411)**4)**.25
-    edge = np.clip((r - .84 + n * .06) * 5, 0, 1)
-    light = np.clip(noise(230) + .5 * n, -1, 1) * (7 + 15 * edge)
-    value = n * 7 + noise(2) * 3.5 + light - np.clip((r - 1.15) * 40, 0, 46)
-    worn = np.exp(-((r - .89) * 11)**2) + .4 * np.exp(-r**2 * 5)
-    img = Image.fromarray(np.stack([np.clip(c + value + edge * e + worn * d, 0, 255)
-        for c, e, d in [(58, 23, 39), (100, 30, 14), (74, -26, -7)]], axis=-1).astype('uint8'))
+    # A broad, broken annulus of trampled grass, not painted lines. The
+    # change in the sward follows the four collision edges, even in the wings.
+    n = .62*noise(87) + .33*noise(32) + .19*noise(9)
+    verge = np.clip((np.maximum(abs(x)-800, abs(y)-416) + 54 + n*27)/100, 0, 1)
+    distance = np.hypot(x, y/.79) + n*30
+    worn = .78*np.exp(-((distance-349)/92)**2) + .37*np.exp(-(distance/190)**2)
+    worn = np.clip(worn + n*.14 + .08*noise(13) - .25*verge, 0, 1)
+    sun = np.clip(.44 + .47*noise(288) + .13*noise(103), 0, 1)
+    value = n*5 + noise(3)*1.9 + (sun-.5)*28
+    img = Image.fromarray(np.stack([np.clip(c + value + verge*e + worn*d, 0, 255)
+        for c, e, d in [(96, -24, 75), (139, -11, -10), (79, 10, 3)]], axis=-1).astype('uint8'))
     ink = ImageDraw.Draw(img, 'RGBA')
-    cx, cy = w // 2, C.OY + 596
-    # Weathered chalk: paired service marks and a broken centre circle.
-    for a in range(0, 360, 15):
-        ink.arc((cx-204, cy-161, cx+204, cy+161), a, a+13, (241, 232, 154, 44), 5)
-    for sign in (-1, 1):
-        for i in range(-5, 6):
-            px, py = cx + sign * 556, cy + i * 48
-            ink.line((px, py, px, py+36), (255, 240, 175, 42), 6)
     rand = random.Random(6)
-    for _ in range(21000):
+    for _ in range(5100):
         px, py = rand.randrange(w), rand.randrange(h)
-        if r[py, px] < .98 and rand.random() > .055:
+        if rand.random() < worn[py,px]*.92:
+            ink.rectangle((px,py,px+rand.randint(4,18),py+2),(253,214,128,47))
             continue
-        length = rand.randint(3, 13)
-        ink.polygon([(px, py), (px+length, py-4), (px+4, py+2)],
-                    rand.choice([(201, 225, 70, 84), (245, 184, 38, 114), (10, 33, 44, 74)]))
+        tint = rand.choice([(207,223,95,63), (48,100,67,60), (249,222,118,58)])
+        ink.rectangle((px-6,py,px+9,py+3),(32,76,53,45))
+        for dx in (-5,0,6):
+            size = rand.randint(3,9)
+            ink.rectangle((px+dx,py-size,px+dx+3,py),tint)
+            ink.rectangle((px+dx+dx//2,py-size-2,px+dx+dx//2+3,py-size+1),tint)
+        flower = rand.random()
+        if flower < .025:
+            ink.rectangle((px-3,py-10,px+5,py-6),(247,236,168,195))
+            ink.rectangle((px,py-12,px+2,py-4),(255,247,191,217))
+        elif flower < .06:
+            ink.polygon([(px,py),(px+6,py-7),(px+16,py-6),(px+10,py)],(224,162,58,144))
     img.save(work / 'ground.png')
     img.resize((w//2, h//2)).save(work / 'ground-view.jpg', quality=88)
 
@@ -64,75 +68,60 @@ def build(k):
     k.scene.cycles.tile_size = 512
     print('OPTIX_TILES', k.scene.cycles.tile_size)
     rand = random.Random(145)
-    bark = k.ramp('chestnut', (46, 23, 31), (132, 77, 35), mottle=.18, scale=5)
-    wood = k.ramp('cedar', (77, 38, 22), (200, 130, 54), mottle=.15)
-    iron = k.matte('old radio', (27, 47, 56), .15)
-    teal = k.matte('patina', (33, 134, 115), .14)
-    gold = k.matte('brass', (255, 181, 55), .1)
-    lamp = k.glow('on air', (255, 212, 62), 2)
-    rock = k.ramp('lichen', (43, 55, 60), (139, 158, 100))
-    leaves = [k.ramp('leaf'+str(i), a, b, mottle=.24, scale=3, grain=.05)
-              for i, (a, b) in enumerate([((12, 51, 55), (51, 144, 79)),
-                                          ((18, 63, 51), (130, 185, 43)),
-                                          ((45, 78, 34), (214, 204, 57))])]
-    for side in (-1, 1):
-        # Cable runs behind the door. A loose end coils around the western mast.
-        x = 832 + side * 654
-        for z in (3.55, 3.76):
-            k.pole('wire', [(x-side*1308*t/32, 127, z-1.36*math.sin(math.pi*t/32)) for t in range(33)],
-                   .032, iron)
-        k.box('station', x, 156, 87, 64, 0, .82, iron, teal)
-        k.pole('mast', [(x, 156, .55), (x, 142, 4.2)], .18, wood)
-        for z in (1.2, 2.5, 3.7):
-            k.pole('band', [(x, 149, z), (x, 149, z+.15)], .21, gold)
-        k.box('pilot', x, 193-.42*C.LIFT, 50, 7, .42, .57, lamp)
-        # Two flared, angled public-address horns, with recessed dark throats.
-        for sign in (-1, 1):
-            dx = sign * 69
-            k.pole('horn', [(x, 146, 3), (x+dx, 187, 3.15)], .22, teal, 3.5)
-            for d, radius, mat in [(1, .81, gold), (1.08, .67, iron), (1.13, .23, teal)]:
-                k.pole('mouth', [(x+dx*d, 146+41*d, 3.15), (x+dx*(d+.07), 149+41*d, 3.16)], radius, mat)
-        k.fence('rail', [(x-side*58, 142), (832+side*138, 142)], wood, post=104)
-        k.fence('rail', [(x+side*30, 180), (x+side*112, 256), (x+side*112, 937), (x, 1044)], bark)
-    # The old gate, one leaf ajar, with a narrow shaft of light behind the latch.
-    for x in (694, 970):
-        k.box('pier', x, 145, 58, 66, 0, 3.75, rock, teal)
-        k.box('cap', x, 145-3.75*C.LIFT, 79, 77, 3.75, 3.98, teal, gold)
-    k.box('lintel', 832, 135-3.38*C.LIFT, 383, 62, 3.38, 3.7, bark, teal)
-    k.box('passage', 832, 108, 226, 18, 0, 3.4, iron)
-    k.box('light', 856, 120, 34, 10, 0, 3.4, lamp)
-    for i in range(10):
-        x, y = (733+i*22, 158) if i < 5 else (941-(i-5)*14, 158+(i-5)*17)
-        k.box('plank', x, y, 21, 19, 0, 3.2, wood if i%2 else bark)
-        for z in (.56, 2.58):
-            k.box('strap', x, y+10-z*C.LIFT, 22, 8, z, z+.18, teal)
-        if i in (4, 9):
-            k.lump('handle', x, y+11, 9, 8, .22, gold, z0=1.5)
-    # Buttress roots curl along the banks. The entire inner court stays clear.
-    for i, (x, y) in enumerate(C.scatter('forest', 75, (-224, -194, 1870, 1360), 222)
-                               + [(0, 510), (1664, 675), (406, 26), (1244, 23), (218, 1250), (1302, 1255)]):
-        size = rand.uniform(.62, 1.06)
-        if 0 <= x <= 1664 and y < 950:
-            size = .76
-        k.pole('bole', [(x, y, 0), (x+18, y, 2.7), (x-35, y, 5.3)], 1.26*size, bark, .45)
-        for j in range(5):
-            a = 1.257*j + i
-            path = [(x+math.cos(a+.21*math.sin(t))*t*46, y+math.sin(a)*t*33, z)
-                    for t, z in enumerate([1.8, .86, .48, .28, .15, 0])]
-            k.pole('root', path, .61*size, bark, .04)
-            k.lump('crown', x+math.cos(a)*82, y+math.sin(a)*55, 119*size, 91*size,
-                   2.1*size, leaves[(i+j)%2], seed=i+j, jag=.23, z0=4.75+rand.random())
+    bark = k.ramp('chestnut', (68,39,37), (142,83,43), mottle=.18, scale=5)
+    cedar = k.ramp('cedar', (108,59,34), (209,145,73), mottle=.16)
+    maple = k.matte('maple', (229,178,104), .12)
+    cord = k.matte('hemp', (118,79,42), .14)
+    foliage = [k.ramp('distant leaf'+str(i), a, b, mottle=.12, scale=3, grain=.06)
+               for i,(a,b) in enumerate([((39,76,72),(90,133,91)),
+                                         ((34,68,67),(76,118,85)),
+                                         ((51,84,63),(108,148,74))])]
+    # The canopy stops well north of the play space, including at either end.
+    for i,x in enumerate(range(-875,2580,59)):
+        y = -19 + rand.randrange(-13,14)
+        k.pole('distant trunk', [(x,y,0),(x+5,y,1.7)], .14, bark)
+        for j in range(3):
+            k.lump('crown', x+rand.randrange(-28,29), y-j*52-34, 69, 47, 1.0+rand.random(),
+                   foliage[(i+j)%3], seed=i+j, jag=.21, z0=.65)
+    # Twisted buttresses and a shallow hollow around a small, unmarked plaque.
+    x, y = 432, 101
+    for i in range(12):
+        a = math.tau*i/12
+        path = []
+        for j in range(13):
+            t = j/12
+            r = 46 + 55*t*t + 12*math.sin(t*math.pi)
+            theta = a + t*t*.98
+            path.append((x+r*math.cos(theta),y+.71*r*math.sin(theta),1.16*(1-t)**2+.09))
+        k.pole('curl',path,.24+.06*(i%2),bark if i%3 else cedar,.13)
+    k.pole('hollow',[(x,y,.04),(x,y,.65)],.69,bark)
+    for j in range(3):
+        ring = []
+        for i in range(33):
+            a = math.tau*i/32
+            r = 53-7*j + 4*math.sin(a*5+j)
+            ring.append((x+r*math.cos(a),y+.78*r*math.sin(a),.74+.16*j+.11*math.sin(a*3)))
+        k.pole('rim',ring,.115,cedar if j==1 else bark)
+    k.pole('stake',[(x,y,.54),(x-14,y,2.04)],.066,cedar)
+    k.box('little sign',x-11,y-1.44*C.LIFT,57,9,1.44,2.12,maple,cedar)
     for side in (-1,1):
-        for i in range(5):
-            x = 832+side*(881+i*23)
-            y = 445+side*76+i*101
-            k.pole('exposed root', [(x,y,.85),(x-side*135,y+25,.74),(x-side*185,y-12,.46),
-                                   (832+side*703,y+85,.32),(832+side*671,y+170,0)], .54, bark, .04)
-    for i, (x, y) in enumerate(C.scatter('hedge', 260, (143, 202, 1521, 1020), 83)):
-        r = rand.randint(31, 76)
-        if -75 < x < 1740 and -40 < y < 225:
+        k.pole('peg',[(x-11+side*21,y,1.78),(x-11+side*21,y+6,1.78)],.038,bark)
+    # Two catenaries. Small differences in drop and timber keep each tag separate.
+    for i in range(3):
+        px = 556+i*157
+        k.pole('post',[(px,95,0),(px,95,2.34)],.139,cedar)
+        k.pole('cap',[(px,95,2.34),(px,95,2.4)],.146,maple)
+        if not i:
             continue
-        k.lump('bank', x, y, r, r*.8, r/54, rock if i%4 == 0 else leaves[i%3], seed=i)
+        def height(u):
+            return 2.13 - 1.7*u*(1-u)
+        k.pole('string',[(px-157*j/20,95,height(j/20)) for j in range(21)],.031,cord)
+        for j in range(1,6):
+            u = j/6
+            tx = px-157*u
+            top = height(u)-rand.uniform(.12,.32)
+            k.pole('loop',[(tx,95,height(u)),(tx,95,top-.07)],.024,cord)
+            k.box('name tag',tx,95-(top-.69)*C.LIFT,17,5,top-.69,top,maple if j%3 else cedar)
 
 
 def join(work):

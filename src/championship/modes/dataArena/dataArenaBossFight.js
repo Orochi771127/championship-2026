@@ -7,7 +7,7 @@ const range = (p, q) => Math.hypot(q.x-p.x, q.y-p.y);
 const arc = (p, radius, a, width, n) => Array.from({ length: n+1 }, (_, i) => point(p, a+width*i/n, radius));
 
 // Same cell edges as the SOLID border. No half-cell notches, traps or cover.
-export const court = Object.freeze({ left: 192, right: 1472, top: 288, bottom: 928 });
+export const court = Object.freeze({ left: 32, right: 1632, top: 192, bottom: 1024 });
 function clip(vertices) {
   for (const [key, side, sign] of [['x','left',1], ['x','right',-1], ['y','top',1], ['y','bottom',-1]]) {
     const out = [], edge = court[side];
@@ -29,7 +29,7 @@ function clip(vertices) {
 export function bossWarning(move, boss, target) {
   const { x, y } = boss, aim = bearing(boss, target);
   const disk = (p) => arc(p, move.radius, 0, TAU, 56).slice(1);
-  let areas;
+  let areas, centres;
   switch (move.shape) {
     case 'LANE': {
       const l = point(boss, aim-Math.PI/2, move.width/2);
@@ -42,7 +42,8 @@ export function bossWarning(move, boss, target) {
       const a = point(target, aim+Math.PI/2, move.radius*2.22);
       const b = point(target, aim-Math.PI/2, move.radius*2.22);
       const room = p => Math.min(p.x-court.left, court.right-p.x, p.y-court.top, court.bottom-p.y);
-      areas = [disk(target), disk(room(a)>room(b) ? a : b)];
+      centres = [{ x:target.x, y:target.y }, room(a)>room(b) ? a : b];
+      areas = centres.map(disk);
       break;
     }
     case 'GAPS':
@@ -56,7 +57,7 @@ export function bossWarning(move, boss, target) {
     default: throw new RangeError('Unknown Journey attack '+move.shape);
   }
   return { x, y, aim, shape:move.shape, radius:move.radius, arc:move.arc, inner:move.inner, outer:move.outer,
-    width:move.width, areas:areas.map(clip).filter(p => p.length>=3) };
+    width:move.width, centres, areas:areas.map(clip).filter(p => p.length>=3) };
 }
 
 export function bossContains(warning, p) {
@@ -78,7 +79,7 @@ export function bossReplayInput(input) {
 
 export function createBossFight(spec, body, player, { emit, damage, perfectDodge, facing8 }) {
   const home = { x:body.x, y:body.y };
-  const state = { phase:1, action:'ENTER', left:0, serial:0, warning:null, impact:null, multiplier:1 };
+  const state = { phase:1, action:'ENTER', left:0, age:0, serial:0, warning:null, impact:null, multiplier:1 };
   let anchor = home;
   let string = 0, index = 0, stepFrom, stepTo, duration, autoGoal;
   const current = () => spec.phases[state.phase-1].strings[string];
@@ -86,6 +87,7 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     shape:spec.moves[state.move]?.shape, windup:spec.moves[state.move]?.windup, x:body.x, y:body.y });
   function enter(action, seconds) {
     state.action = action;
+    state.age = 0;
     state.left = duration = seconds;
     state.multiplier = action === 'REST' ? spec.vulnerability : 1;
     body.vx = body.vy = 0;
@@ -106,7 +108,8 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     if (Math.abs(Math.cos(angle))>.03) body.facing = Math.cos(angle)>0 ? 1 : -1;
   }
   function fade(dt) {
-    if (state.impact && (state.impact.age += dt) >= .42) state.impact = null;
+    state.age += dt;
+    if (state.impact && (state.impact.age += dt) >= .66) state.impact = null;
   }
   function step(dt) {
     if (body.hp<=0) return;
@@ -118,7 +121,12 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     }
     state.left = Math.max(0, state.left-dt);
     if (state.action === 'WALK') {
-      const t = 1-state.left/duration, k = t*t*(3-2*t);
+      const t = 1-state.left/duration;
+      // Two weight transfers per long stride, one for the short connecting step.
+      const steps = duration > .5 ? 2 : 1;
+      const k = t - Math.sin(TAU*steps*t)/(TAU*steps);
+      const foot = t*steps+.24;
+      if (Math.floor(foot-dt*steps/duration) < Math.floor(foot)) cue('STEP');
       const x = stepFrom.x+(stepTo.x-stepFrom.x)*k, y = stepFrom.y+(stepTo.y-stepFrom.y)*k;
       body.vx = (x-body.x)/dt; body.vy = (y-body.y)/dt;
       body.x=x; body.y=y; anchor = {x,y};
@@ -173,7 +181,7 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     const w = state.warning;
     if (!w || w.serial%2===0 || state.left > w.windup-.23) return input;
     if (!autoGoal && bossContains(w,player)) {
-      for (let d=42; d<=252 && !autoGoal; d+=21) for (let i=0; i<16; i++) {
+      for (let d=63; d<=315 && !autoGoal; d+=21) for (let i=0; i<16; i++) {
         const p = point(player,i*TAU/16,d);
         if (p.x< court.left+26 || p.x>court.right-26 || p.y<court.top+26 || p.y>court.bottom-26 ||
             range(p,body)<body.radius+32 || bossContains(w,p)) continue;
@@ -181,6 +189,7 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
       }
     }
     if (!autoGoal) return input;
+    if (state.left<.12 && bossContains(w, player) && player.dashCharges) return { ...input, dash:true };
     const d = Math.max(25,range(player,autoGoal));
     return { ...input, moveX:(autoGoal.x-player.x)/d, moveY:(autoGoal.y-player.y)/d, dash:false };
   }

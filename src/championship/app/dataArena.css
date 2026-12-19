@@ -2164,6 +2164,10 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
     & .da-tbtn--ult { --across: 155; --up: 232; }
     & .da-tbtn--dash { --up: 142; }
   }
+  & .da-banner[data-tone="warn"]:not([hidden]) {
+    top: auto; bottom: max(6px, env(safe-area-inset-bottom)); animation: none;
+    transform: translateX(-50%); font-size: clamp(14px, 4vh, 19px); max-width: 48%;
+  }
   & .da-boss:not([hidden]) {
     display: grid; position: absolute; left: 50%; right: auto; top: max(7px, env(safe-area-inset-top));
     transform: translateX(-50%); width: min(47%, 490px); max-width: none; height: auto;
