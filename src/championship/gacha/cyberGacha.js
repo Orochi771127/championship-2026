@@ -773,10 +773,11 @@ const WIN_DAY = /^\d{4}-\d{2}-\d{2}$/;
  * Win settlement: one ticket 60% of the time; an armed beacon multiplies the purse, adds
  * tickets (the Ω beacon also a random metal shard) and is used up.
  */
-export function settleGachaBattleWin(state, { bits = 0, tournamentChampion = false, random, day = null }) {
+export function settleGachaBattleWin(state, { bits = 0, tournamentChampion = false, random, day = null, spendBeacon = true }) {
   const current = normalizeCyberGacha(state);
   if (typeof random !== "function") throw gachaError("RANDOM_REQUIRED");
-  const beacon = current.armed.bounty ? getGachaChip(current.armed.bounty) : null;
+  // FRIENDS_20261219: a password or link battle has no purse to multiply, so a beacon armed for a real match stays armed.
+  const beacon = spendBeacon && current.armed.bounty ? getGachaChip(current.armed.bounty) : null;
   const bonusBits = beacon && Number.isSafeInteger(bits) && bits > 0 ? Math.round(bits * (beacon.effect.bitsRate - 1)) : 0;
   // GACHA_FULL_EFFECTS_20261109 (Owner 2026-11-09 balance): a win drops one ticket 60% of the time (was 1-3),
   // a tournament title 2-4 more (was 3-10); a beacon's tickets come on top.
@@ -793,7 +794,7 @@ export function settleGachaBattleWin(state, { bits = 0, tournamentChampion = fal
   next.tickets = Math.min(GACHA_TICKET_CAP, next.tickets + tickets);
   if (winTicket && today) next.winDrops = { day: today, count: droppedToday + 1 };
   for (const id of metals) addPrize(next, { kind: "METAL", id, quantity: 1 });
-  delete next.armed.bounty;
+  if (spendBeacon) delete next.armed.bounty;
   // The caller writes these onto every partner who fought: extra battles and wins, race and faction points.
   return deepFreeze({ state: normalizeCyberGacha(next), tickets, bonusBits, beacon: beacon?.id ?? null, metals,
     battles: beacon?.effect.battles ?? 0, exp: beacon?.effect.exp ?? 0 });

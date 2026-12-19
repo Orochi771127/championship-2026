@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { ONLINE_COPY, onlineText } from '../src/championship/text/onlineText.js';
-import { createFriendsDrawer, FRIENDS_DRAWER_POLL_MS } from '../src/championship/app/friendsDrawer.js';
+import { createFriendsDrawer, FRIENDS_DRAWER_IDLE_POLL_MS, FRIENDS_DRAWER_POLL_MS } from '../src/championship/app/friendsDrawer.js';
 import { mountRoomLobby } from '../src/championship/app/onlineBattleLobby.js';
 import { permittedCopyPath } from '../scripts/lib/web-build-plan.mjs';
 
@@ -79,11 +79,12 @@ test('N03: the second of two players who add each other reads "now friends", not
   input.value = '100222222'; form.fire('submit'); await flush();
   assert.equal(statusOf(drawer.element).textContent, '已和 100 222 222 成為好友！');
   assert.equal(statusOf(drawer.element).dataset.tone, 'ok');
-  assert.equal(clock.queue.size, 0, 'nothing of ours waits: no polling');
+  // FRIENDS_20261219: an open drawer keeps looking, slower, so a friend's request shows up without reopening it.
+  assert.deepEqual([...clock.queue.values()].map(t => t.ms), [FRIENDS_DRAWER_IDLE_POLL_MS], 'nothing of ours waits: the slow look only');
   drawer.dispose();
 });
 
-test('N03: an open drawer with a waiting request reads the list again until the friend answers, then stops', async () => {
+test('N03: an open drawer with a waiting request reads the list again until the friend answers, then slows down', async () => {
   const doc = fakeDocument(), service = friendsService(), clock = timers();
   const drawer = createFriendsDrawer({ service, doc, setTimer: clock.setTimer, clearTimer: clock.clearTimer });
   drawer.open(); await flush();
@@ -105,8 +106,8 @@ test('N03: an open drawer with a waiting request reads the list again until the 
   const friends = walk(drawer.element).find(n => n.dataset?.list === 'friends');
   assert.match(textOf(friends), /測試丁/);
   assert.equal(requests.hidden, true);
-  assert.equal(statusOf(drawer.element).textContent, '已和 100 222 222 成為好友！');
-  assert.equal(clock.queue.size, 0, 'no request waits: polling stops');
+  assert.equal(statusOf(drawer.element).textContent, '已和 測試丁 成為好友！');
+  assert.deepEqual([...clock.queue.values()].map(t => t.ms), [FRIENDS_DRAWER_IDLE_POLL_MS], 'no request waits: the slow look');
   drawer.dispose();
 });
 

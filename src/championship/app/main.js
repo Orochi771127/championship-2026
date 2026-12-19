@@ -194,7 +194,7 @@ import { createAnalyticsDebugSink, createPlayerAnalyticsBridge } from './playerA
 import { promptAnalyticsConsent, renderAnalyticsSettings } from './playerAnalyticsConsentUi.js';
 import { openPlaytestFeedbackDialog } from './playtestFeedbackDialog.js';
 import { createOnlineAccountPanel, createPassportStrip, bindProviderFlow, createTitleSignInKeys } from './onlineAccountPanel.js';
-import { createFriendsDrawer } from './friendsDrawer.js';
+import { createFriendRequestWatch, createFriendsDrawer, friendLabel } from './friendsDrawer.js';
 import { mountRoomLobby, mountQuickMatchLobby } from './onlineBattleLobby.js';
 import { createAuthAndCloudSyncPort, createSocialFriendPort } from './futureSystemsPort.js';
 // Social (Owner 2026-10-29): community dock, first-bind gift, brag card.
@@ -3666,7 +3666,7 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
 function refreshToolbarMode() {
   if (!toolbar) return;
   const screen = app.getScreen();
-  if (screen === CHAMPIONSHIP_SCREENS.RAISING_HOME) toolbar.setMode(TOOLBAR_MODES.TRAINING);
+  if (screen === CHAMPIONSHIP_SCREENS.RAISING_HOME) { toolbar.setMode(TOOLBAR_MODES.TRAINING); watchFriendRequests(); }
   // The active Hunt presenter already exposes the equipped controllers. The
   // historical neutral eight-slot rail has no commands and duplicated it.
   else if (screen === CHAMPIONSHIP_SCREENS.HUNT_FIELD && !app.getHuntRuntime()?.getToolState?.()) toolbar.setMode(TOOLBAR_MODES.HUNT);
@@ -4906,32 +4906,62 @@ function systemMenuExtras(menuId, { close }) {
   block.append(strip.element, dock.element);
   return { element: block, dispose() { strip.dispose(); dock.dispose(); block.remove(); } };
 }
-async function setOwnDefenseTeam() {
-  const candidates = await app.getPasswordTeamCandidates();
-  const ids = ownTeamIds(candidates);
+async function setOwnDefenseTeam(chosen = null) {
+  const candidates = withSyncLevel(await app.getPasswordTeamCandidates());
+  const ids = chosen ?? ownTeamIds(candidates);
   if (!ids.length) return Object.freeze({ ok: false, reason: 'TEAM_REQUIRED' });
   const made = await app.createTeamPassword(ids);
   if (!made?.ok) return Object.freeze({ ok: false, reason: made?.reason ?? 'TEAM_REQUIRED' });
-  return onlineService().setDefenseTeam({ passwordCode: made.password, members: ids.map(id => { const c = candidates.find(x => x.instanceId === id); return { instanceId: id, name: c?.displayName ?? null }; }) });
+  const members = ids.map(id => candidates.find(c => c.instanceId === id)).filter(Boolean);
+  const out = await onlineService().setDefenseTeam({ passwordCode: made.password, members: members.map(c => ({ instanceId: c.instanceId, name: c.displayName ?? null })) });
+  return out?.ok === false ? out : Object.freeze({ ok: true, members });
+}
+/** A defense team registered on an older version may no longer be readable: the drawer says so before the player leaves it. */
+async function defenseCodePlays(code) {
+  const { decodeChampionshipPasswordTeam, championshipPasswordTeamAdmission } = await import('../battle/nativePasswordBattle.js');
+  try { return championshipPasswordTeamAdmission(decodeChampionshipPasswordTeam(code)).ok === true; } catch { return false; }
 }
 /** 【⚔️ 友誼切磋】: the friend's defense code against our own team, as the existing password battle. */
-async function startFriendSpar({ friend, defense }) {
-  const ids = ownTeamIds(await app.getPasswordTeamCandidates());
+async function startFriendSpar({ friend, defense, instanceIds = null, isCancelled = () => false }) {
+  if (!await defenseCodePlays(defense?.passwordCode)) return Object.freeze({ ok: false, reason: 'DEFENSE_OUTDATED' });
+  const ids = instanceIds ?? ownTeamIds(await app.getPasswordTeamCandidates());
   if (!ids.length) return Object.freeze({ ok: false, reason: 'TEAM_REQUIRED' });
   const made = await app.createTeamPassword(ids);
   if (!made?.ok) return Object.freeze({ ok: false, reason: made?.reason ?? 'TEAM_REQUIRED' });
+  // The player closed the drawer while this was on its way: no battle opens over whatever they are doing now.
+  if (isCancelled()) return Object.freeze({ ok: false, reason: 'CANCELLED' });
   clearActivePvpBattle();
   activePvpBattle = { kind: 'ASYNC_DEFENSE', opponentName: friend?.tamerName || friend?.tamerCode || onlineText('unknown'), simulated: Boolean(friend?.simulated) };
   pendingSpar = Object.freeze({ mode: 'PASSWORD_BATTLE', codes: [made.password, defense.passwordCode], autoStart: true, opponent: friend?.tamerName ?? null });
   try {
-    if (app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_SELECT) await mountCurrentScreen();
-    else { if (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME) app.leaveScreen(); app.openBattle(); }
+    if (app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_SELECT) {
+      await mountCurrentScreen();
+      if (pendingSpar) { pendingSpar = null; clearActivePvpBattle(); return Object.freeze({ ok: false, reason: 'BATTLE_NOT_READY' }); }
+    } else { if (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME) app.leaveScreen(); app.openBattle(); }
   } catch (error) { pendingSpar = null; return Object.freeze({ ok: false, reason: error?.message ?? 'BATTLE_NOT_READY' }); }
   return Object.freeze({ ok: true });
 }
 function ensureFriendsDrawer() {
-  friendsDrawer ??= createFriendsDrawer({ service: onlineService(), onSpar: startFriendSpar, onSetDefense: setOwnDefenseTeam });
+  friendsDrawer ??= createFriendsDrawer({ service: onlineService(), onSpar: startFriendSpar, onSetDefense: setOwnDefenseTeam,
+    teamCandidates: async () => withSyncLevel(await app.getPasswordTeamCandidates()), onRequests: incoming => friendRequestWatch?.adopt(incoming) });
   return friendsDrawer;
+}
+// FRIENDS_20261219: a friend request waited unseen until its receiver happened to open the drawer. On the ranch the
+// game looks now and then, puts the number on 選單 and 好友, and says who it is once. A device that never went
+// online is not asked: looking would create a guest account for it.
+let friendRequestWatch = null, friendsAccountWatched = false;
+function watchFriendRequests() {
+  if (!onlineConfig.configured) return;
+  friendRequestWatch ??= createFriendRequestWatch({ service: onlineService(),
+    isQuiet: () => app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME || app.hasRaisingPresentation() || app.getInteractiveTutorial?.()?.finished === false,
+    onChange: count => toolbar?.setEntryNotice('friends', count),
+    onNew: list => showGameToast(list.length === 1 ? onlineText('requestArrived', { name: friendLabel(list[0]) }) : onlineText('requestsWaiting', { n: list.length }), 4200) });
+  if (!friendsAccountWatched) {
+    friendsAccountWatched = true; let held = onlineService().state.account?.userId ?? null;
+    // Signing out or into another account: the old one's cards, mark and last team leave with it.
+    onlineService().subscribe(({ account }) => { const id = account?.userId ?? null; if (id === held) return; const had = held !== null; held = id; if (had) { friendRequestWatch.reset(); friendsDrawer?.forget(); } });
+  }
+  friendRequestWatch.start();
 }
 // UX_POLISH_20261208: lobby picker keys print "name Lv.N", so each candidate carries its Sync level.
 const withSyncLevel = list => (Array.isArray(list) ? list : []).map(c => ({ ...c, level: app.getSyncLevel?.(c.instanceId)?.level ?? null }));
@@ -5533,7 +5563,7 @@ function boot() {
     titleSettingsButton.hidden = false;
   }
   relabelChrome();
-  onLocaleChange(() => { relabelChrome(); syncTitleArt(); updateRanchTitlePreloadStatus(); });
+  onLocaleChange(() => { relabelChrome(); if (friendsDrawer && !friendsDrawer.isOpen) { friendsDrawer.dispose(); friendsDrawer = null; } syncTitleArt(); updateRanchTitlePreloadStatus(); });
   try {
     app = createChampionshipStandaloneApp({
       playtestPolicy: FRIENDS_PLAYTEST_POLICY,

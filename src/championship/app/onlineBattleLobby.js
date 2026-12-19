@@ -56,8 +56,8 @@ export function lobbyMemberLabel(entry) {
   return Number.isInteger(level) && level > 0 ? `${name} Lv.${level}` : name;
 }
 
-/** A compact 1–3 partner picker over the battle candidates the app supplies. */
-function teamPicker(doc, candidates, onChange) {
+/** A compact 1–3 partner picker over the battle candidates the app supplies; `preselected` (the last choice) wins over the first three. */
+export function teamPicker(doc, candidates, onChange, { preselected = null } = {}) {
   const { el } = helpers(doc);
   const wrap = el("div", "cm-online__team"); const selected = [];
   wrap.append(el("p", "cm-online__label", onlineText("pickTeam")));
@@ -69,7 +69,9 @@ function teamPicker(doc, candidates, onChange) {
   });
   function paint() { for (const b of buttons) { const picked = selected.includes(b.dataset.instanceId); b.setAttribute("aria-pressed", String(picked)); if (!picked && selected.length >= 3) b.disabled = true; else if (!b.dataset.locked) b.disabled = candidates.find(c => c.instanceId === b.dataset.instanceId)?.admission?.ok === false; } }
   // Preselect the first admissible partners so one tap can start.
-  for (const entry of candidates) { if (selected.length >= 3) break; if (!entry.admission || entry.admission.ok) selected.push(entry.instanceId); }
+  // The order is the order on the field, so the last choice comes back as it was made.
+  for (const id of preselected ?? []) { const entry = candidates.find(c => c.instanceId === id); if (entry && selected.length < 3 && (!entry.admission || entry.admission.ok)) selected.push(id); }
+  if (!selected.length) for (const entry of candidates) { if (selected.length >= 3) break; if (!entry.admission || entry.admission.ok) selected.push(entry.instanceId); }
   paint();
   return { element: wrap, get selected() { return [...selected]; }, lock(value) { for (const b of buttons) { b.dataset.locked = value ? "1" : ""; b.disabled = value || b.disabled; } if (!value) paint(); } };
 }
@@ -118,7 +120,7 @@ export function mountRoomLobby(panel, { service, game, codeLength = 4, start, on
             if (!team?.defenseTeam?.passwordCode) { say(onlineText("sparFailed", { reason: onlineText("noDefense") }), "error"); return; }
             const started = await onFriendSpar({ friend, defense: team.defenseTeam });
             if (started?.ok === false) say(onlineText("sparFailed", { reason: onlineReasonText(started.reason) }), "error");
-          } finally { challenge.disabled = false; }
+          } catch (error) { say(onlineText("sparFailed", { reason: onlineReasonText(error?.reason ?? error?.message) }), "error"); } finally { challenge.disabled = false; }
         });
         item.append(main, challenge); return item;
       }));
