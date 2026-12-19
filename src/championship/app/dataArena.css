@@ -2162,7 +2162,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   /* Owner 2026-12-19: the buttons stay exactly where every other 3v3 has them. Never move them here. */
   & .da-banner[data-tone="warn"]:not([hidden]) {
     top: auto; bottom: max(6px, env(safe-area-inset-bottom)); animation: none;
-    transform: translateX(-50%); font-size: clamp(14px, 4vh, 19px); max-width: 48%;
+    transform: translateX(-50%); font-size: clamp(14px, calc(4 * var(--cm-vh, 1vh)), 19px); max-width: 48%;
   }
   & .da-boss:not([hidden]) {
     display: grid; position: absolute; left: 50%; right: auto; top: max(7px, env(safe-area-inset-top));

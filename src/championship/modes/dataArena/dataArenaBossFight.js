@@ -9,7 +9,7 @@ const arc = (p, radius, a, width, n) => Array.from({ length: n+1 }, (_, i) => po
 // One hill size for Journey. Coordinates are feet. Grid SOLID guards the
 // bounding box. The same ellipse limits walks, dashes and projected tells.
 const x=1184, y=768, rx=1152, ry=736;
-export const court=Object.freeze({x,y,rx,ry,left:x-rx,right:x+rx,top:y-ry,bottom:y+ry,entry:672});
+export const court=Object.freeze({x,y,rx,ry,left:x-rx,right:x+rx,top:y-ry,bottom:y+ry,entry:400});
 export function courtRatio(px,py,pad=0) {
   return Math.hypot((px-x)/(rx-pad),(py-y)/(ry-pad));
 }
@@ -49,7 +49,7 @@ export function bossEntry(body,w) {
   for(let i=0;i<=24;i++) for(const sign of [-1,1]) {
     const a=i*.045*sign;
     const p={x:x+(rx-64)*Math.sin(a),y:y+court.entry*Math.cos(a)};
-    if (range(p,body)<460 || (w && (bossContains(w,p) ||
+    if (range(p,body)<380 || (w && (bossContains(w,p) ||
         Array.from({length:12},(_,j)=>point(p,j*TAU/12,39)).some(q=>bossContains(w,q))))) continue;
     return p;
   }

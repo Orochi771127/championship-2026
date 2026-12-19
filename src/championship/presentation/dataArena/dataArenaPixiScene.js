@@ -22,7 +22,7 @@ import { mixColor } from "../battleFx/battleFxLayer.js";
 import { bossWarning } from '../../modes/dataArena/dataArenaBossFight.js';
 import { createBossArt } from './dataArenaBossArt.js';
 import { bossPose, drawBossFloor } from './dataArenaBossView.js';
-import { createDataArenaCamera, relayPerformanceShot } from "./dataArenaCamera.js";
+import { createDataArenaCamera, relayPerformanceShot, GATEKEEPER_HEIGHT } from "./dataArenaCamera.js";
 import { createDataArenaTextures } from "./dataArenaTextures.js";
 import { DATA_ARENA_SEQUENCES } from "./dataArenaRoster.js";
 import { createDataArenaCharacterAction, sampleDataArenaRelayAction, dataArenaRelaySlotPlacement } from './dataArenaCharacterAction.js';
@@ -380,23 +380,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   // A wider hazard shot can see beyond the playable rectangle. Tile only the
   // outer border of the loaded field, shaded to distinguish it from walkable ground.
   const outskirts = [];
-  if (MAP.bossCourt && environment?.fieldTexture) {
-    // At the widest lens the wings can run beyond the shot. Continue only
-    // valley pixels. Subframes share the one texture and its lifetime.
-    const base=environment.fieldTexture, width=base.width,height=base.height;
-    const x=environment.art.displayObject.x,y=environment.art.displayObject.y;
-    for(const h of [-1,0,1]) for(const v of [-1,0,1]) {
-      if(!h&&!v) continue;
-      const rect=new PIXI.Rectangle(h>0?width-624:0,v>0?height-122:0,h?624:width,v?122:height);
-      const texture=new PIXI.Texture({source:base.source,frame:rect});
-      const strip=new PIXI.Sprite(texture);
-      strip.position.set(x+(h>0?width*1.25-1:h<0?1:0),y+(v>0?height*1.25-1:v<0?1:0));
-      strip.scale.set(h?-6:1.25,v?-12:1.25);
-      groundChunks.addChild(strip);
-      outskirts.push({strip,texture,h,v});
-      rollback.push(()=>texture.destroy(false));
-    }
-  }
   if (landscapeRelay && !MAP.bossCourt && environment?.fieldTexture) {
     const base = environment.fieldTexture, frame = base.frame;
     const rimX = Math.max(1, Math.floor(frame.width / 32)), rimY = Math.max(1, Math.floor(frame.height / 32));
@@ -611,7 +594,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   }
   rollback.push(destroyGradeAuras);
   function createActorView(role, member, body) {
-    const displayScale = body.zoneBoss ? 2.68 : MAP.bossCourt && role==='PLAYER' ? 1.28 : landscapeRelay ? RELAY_FIELD_BODY_SCALE * (RELAY_DISPLAY_SCALE[member?.speciesId] ?? 1) : 1;
+    const displayScale = body.zoneBoss ? GATEKEEPER_HEIGHT / ROLE_HEIGHT[role] : landscapeRelay ? RELAY_FIELD_BODY_SCALE * (RELAY_DISPLAY_SCALE[member?.speciesId] ?? 1) : 1;
     const roleHeight = ROLE_HEIGHT[role] * displayScale;
     const container = new PIXI.Container({ label: `arena ${role}` });
     objects.addChild(container);
@@ -938,14 +921,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         const cellScale=currentPlacement ? scale*(bundle.runtime.artProfile?.scale??1)/currentPlacement.packingScale : scale;
         if(nativeDraw)sprite.scale.set(cellScale * (facing > 0 ? -1 : 1), cellScale * (1 - sink * 0.5));
         // The spotlight is optical. Keep the authored frame size and facing while camera focus changes.
-        if (MAP.bossCourt && (role === 'PLAYER' || body.zoneBoss)) {
+        if (body.zoneBoss) {
           // Measure the first standing cel only. Keep that scale throughout
           // the clip so an extended arm never makes the rest of the body shrink.
           const h = (sprite.texture.trim ?? sprite.texture.orig).height * Math.abs(sprite.scale.y);
-          if (standingScale == null && h>0) standingScale = (body.zoneBoss ? 334 : 112)/h;
-          const size = (standingScale ?? 1) * (body.zoneBoss ? view.bodyScale : view.partnerScale);
-          sprite.scale.x *= size;
-          sprite.scale.y *= size;
+          if (standingScale == null && h>0) standingScale = GATEKEEPER_HEIGHT/h;
+          sprite.scale.x *= standingScale ?? 1;
+          sprite.scale.y *= standingScale ?? 1;
         }
         const stageScaleX = sprite.scale.x, stageScaleY = sprite.scale.y;
         sprite.y = -lift + sink * 30;
@@ -1613,20 +1595,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         shadow.alpha = actionAlphaMult <= 0.01 && firebirdShadow === 1 ? 0 : (0.75 - sink * 0.6) * (totalLift > 0 ? Math.max(0.35, 1 - totalLift / 48) : 1);
         const tex = sprite.texture, orig = tex?.orig, trim = tex?.trim ?? orig;
         if (orig?.height > 0 && trim?.height > 0 && sprite.visible !== false) {
-          if (MAP.bossCourt && body===state.player && body.hp>0) {
-            const min=44.01*view.unit;
-            const ratio=min/(trim.height*Math.abs(sprite.scale.y)*view.zoom);
-            if (Number.isFinite(ratio) && ratio>1) { sprite.scale.x*=ratio; sprite.scale.y*=ratio; }
-            // A melee cel may include the whole advance. Constrain the final
-            // rotated, trimmed feet after both zoom compensation and recoil.
-            const foot=(trim.y+trim.height-sprite.anchor.y*orig.height)*sprite.scale.y;
-            const side=(trim.x+trim.width*.5-sprite.anchor.x*orig.width)*sprite.scale.x;
-            const cos=Math.cos(sprite.rotation),sin=Math.sin(sprite.rotation);
-            const dx=sprite.x+side*cos-foot*sin,dy=sprite.y+side*sin+foot*cos;
-            const slack=6*view.unit/view.zoom;
-            sprite.x+=clamp(dx,-slack,slack)-dx;
-            sprite.y+=clamp(dy,-slack-totalLift,slack*.65)-dy;
-          }
           const now = (sprite.anchor.y * orig.height - (trim.y + trim.height * 0.58)) * Math.abs(sprite.scale.y);
           if (now > 4) torsoLift = torsoLift == null ? now : torsoLift + (now - torsoLift) * 0.2;
           const tall = trim.height * Math.abs(sprite.scale.y);
@@ -4312,8 +4280,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       if (rival.zoneBoss) bossArt.restore(actorView.sprite);
       actorView.update(film?.cues.some(c => c.side === "rival") ? performanceMs : dtMs, { x: rival.x, y: rival.y, facing: rival.facing, flash: rival.hitFlash, alpha: rival.invulnerable > 0 && !film?.cues.some(c => c.side === "rival") ? 0.55 : 1, lift: rival.airZ ?? 0, seq });
       relayDeployment(actorView, rival);
-      if (rival.zoneBoss && rival.hp>0 && state.player.hp>0 && Math.abs(state.player.x-rival.x)<137*view.bodyScale &&
-          state.player.y<rival.y && state.player.y>rival.y-334*view.bodyScale) actorView.container.alpha=.64;
+      if (rival.zoneBoss && rival.hp>0 && state.player.hp>0 && Math.abs(state.player.x-rival.x)<GATEKEEPER_HEIGHT*.41 &&
+          state.player.y<rival.y && state.player.y>rival.y-GATEKEEPER_HEIGHT) actorView.container.alpha=.64;
       if (landscapeRelay && !rival.zoneBoss && rival.active !== false && rival.hp > 0) placeVitals(vitals[1], actorView, rival, viewport, realDt);
       if ((rival.vortexHeld ?? 0) > 0) actorView.sprite.rotation = Math.sin(elapsed * 22) * 0.45;
       actorView.sprite.tint = statusTint(rival, rival.hitFlash > 0 ? 0xff9a9a : 0xffffff);

@@ -41,14 +41,14 @@ export function bossArtSources(field) {
 // Pack-only additions have no selectable move id. Warm the library's shared
 // decoded source after preloadPbMoveParts selects this match. No retained GPU
 // resources in the loading panel, including on cancellation.
-function extraPacks(field) {
+export function bossArtPacks(field) {
   const row=fields[field];
   return [...new Set([row.kit,...Object.values(row.moves).map(m=>m.kit)].flatMap(k=>k?.packs??[]))];
 }
 export async function prepareBossPacks(PIXI,field) {
   const warm=createPbPartLibrary(PIXI);
   try {
-    for (const pack of extraPacks(field)) {
+    for (const pack of bossArtPacks(field)) {
       await warm.preparePack(pack);
       if (!warm.ready(pack)) throw new Error('Missing Journey pack '+pack);
     }
@@ -68,7 +68,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
   ground.addChild(floor); front.addChild(sky);
   const under=createPbPixelBrush(floor), top=createPbPixelBrush(sky);
   for (const id of bossArtSources(field)) library.prepare(id);
-  for (const pack of extraPacks(field)) library.preparePack(pack);
+  for (const pack of bossArtPacks(field)) library.preparePack(pack);
   const limit=rich && !reducedMotion ? 48 : 32;
   let used=0, count=0, peak=0, stands=0, player, disposed=false, reward=null, foot=null, contacts=0;
   let riseTexture, original, ambient=0;

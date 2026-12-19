@@ -12,7 +12,7 @@ import { BOSS_FIELDS } from '../src/championship/modes/dataArena/dataArenaBossDa
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
-import { createDataArenaCamera } from '../src/championship/presentation/dataArena/dataArenaCamera.js';
+import { createDataArenaCamera, GATEKEEPER_HEIGHT } from '../src/championship/presentation/dataArena/dataArenaCamera.js';
 import { bossArtSources, prepareBossPacks, createBossArt } from '../src/championship/presentation/dataArena/dataArenaBossArt.js';
 import { preloadPbMoveParts } from '../src/championship/presentation/dataArena/dataArenaPbPartLibrary.js';
 
@@ -57,7 +57,7 @@ test('1-6 loads one centred gatekeeper on a flat court outside the random map dr
   assert.equal(createHash('sha256').update(bytes).digest('hex'),art.sha256);
   assert.ok(bytes.length<=700000);
   assert.equal(s.player.x,court.x);
-  assert.equal(s.player.y-court.y,672);
+  assert.equal(s.player.y-court.y,400);
   assert.equal(s.player.facing8,4);
   for(let x=court.left+16;x<court.right;x+=32) for(let y=court.top+16;y<court.bottom;y+=32)
     assert.equal(sim.grid.surfaceAt(x,y),'GROUND');
@@ -248,35 +248,6 @@ test('slowest base partner, no attack or invulnerability cheats, 160 ms reaction
   assert.deepEqual(Object.keys(count).sort(),Object.keys(row.moves).sort());
 });
 
-test('both hands keep clipped vertices and actors between the actual control columns',()=>{
-  assert.deepEqual([court.right-court.left,court.bottom-court.top],[2304,1472]);
-  for(const reducedMotion of [false,true]) for(const [l,r] of [[154,560],[284,690]]) {
-    const boxes=[{left:0,right:l},{left:r,right:844},{bar:true,bottom:54}];
-    const camera=createDataArenaCamera({worldWidth:2368,worldHeight:1536,reducedMotion});
-    let fixed;
-    for(let i=0;i<16;i++) {
-      const a=i*Math.PI/8;
-      const opponent={x:court.x+row.leash*Math.cos(a),y:court.y+row.leash*Math.sin(a)};
-      for(let j=0;j<12;j++) {
-        const target={x:court.x+1128*Math.cos(j*Math.PI/6),y:court.y+712*Math.sin(j*Math.PI/6)};
-        for(const move of Object.values(row.moves)) {
-          const warning=bossWarning(move,opponent,target);
-          const v=camera.update({bossCourt:true,boxes,dtMs:16,viewport:{width:844,height:390},
-            encounter:{warning,leash:row.leash},target,opponent});
-          if(reducedMotion) { fixed??=v; assert.deepEqual(v,fixed); }
-          assert.ok(v.zoom*v.bodyScale*334>=126 && v.zoom*v.partnerScale*112>=44);
-          for(const p of [target,opponent,...warning.areas.flat()]){
-            const px=v.x+p.x*v.zoom, py=v.y+p.y*v.zoom;
-            assert.ok(px>=l && px<=r && py>=54 && py<=390,JSON.stringify({px,py,move,target,opponent}));
-          }
-          assert.ok(v.y+(opponent.y-334*v.bodyScale)*v.zoom>=54);
-          assert.ok(v.y+(target.y-112*v.partnerScale)*v.zoom>=54);
-        }
-      }
-    }
-  }
-});
-
 test('approach, first hit, every rim bearing, replacement and five manual runs',()=>{
   const sim=createDataArenaSimulation(config), s=sim.getState();
   let contact,first;
@@ -297,7 +268,7 @@ test('approach, first hit, every rim bearing, replacement and five manual runs',
       if(move.shape==='LANE'||move.shape==='FALL') assert.ok(bossContains(w,t));
       const p=bossEntry(b,w);
       assert.ok(!bossContains(w,p)&&p.y>court.y+300&&courtRatio(p.x,p.y,22)<1);
-      assert.ok(Math.hypot(p.x-b.x,p.y-b.y)>=460);
+      assert.ok(Math.hypot(p.x-b.x,p.y-b.y)>=380);
     }
   }
   const times=[19,41,63,97,107].map((seed,i)=>run('alert',{...config,seed},null,14+i).summary);
@@ -457,3 +428,60 @@ test('actual PB manifests: six standing roots on saver, hand-off at landing, bou
   }
 });
 
+const phones=[[667,375],[844,390],[932,430],[1024,768],[1920,1080]];
+function controls(w,h,hand) {
+  const k=Math.min(1.3,Math.min(w/844,h/390)), near=154*k, far=284*k, bar={bar:true,bottom:54};
+  if(hand==='mouse') return [{deck:true,left:0,right:w,top:h-76*k,bottom:h},bar];
+  return [{left:0,right:hand==='right'?near:far},{left:w-(hand==='right'?far:near),right:w},bar];
+}
+
+test('a gatekeeper fight stands at the 3v3 distance and no body ever changes size on screen',()=>{
+  assert.deepEqual([court.right-court.left,court.bottom-court.top],[2304,1472]);
+  for(const [w,h] of phones) {
+    const viewport={width:w,height:h};
+    const usual=createDataArenaCamera({worldWidth:1664,worldHeight:1088,landscapeRelay:true,relayWide:true})
+      .update({dtMs:16,viewport,target:{x:1488,y:624},opponent:{x:1100,y:624}}).zoom;
+    for(const reducedMotion of [false,true]) for(const hand of ['right','left','mouse']) {
+      const camera=createDataArenaCamera({worldWidth:2368,worldHeight:1536,reducedMotion,landscapeRelay:true});
+      for(let i=0;i<16;i++) for(let j=0;j<12;j++) {
+        const a=i*Math.PI/8, c=j*Math.PI/6;
+        const opponent={x:court.x+row.leash*Math.cos(a),y:court.y+row.leash*Math.sin(a)};
+        const target={x:court.x+1128*Math.cos(c),y:court.y+712*Math.sin(c)};
+        for(const move of [null,...Object.values(row.moves)]) {
+          const v=camera.update({bossCourt:true,boxes:controls(w,h,hand),dtMs:16,viewport,target,opponent,
+            encounter:{warning:move&&bossWarning(move,opponent,target)}});
+          assert.ok(Math.abs(v.zoom-usual)<1e-9,JSON.stringify({w,h,zoom:v.zoom,usual}));
+          const x=v.x+target.x*v.zoom, feet=v.y+target.y*v.zoom;
+          assert.ok(x-40*v.zoom>=v.safe.l&&x+40*v.zoom<=v.safe.r&&feet-90*v.zoom>=v.safe.t&&feet<=v.safe.floor,
+            JSON.stringify({w,h,hand,x,feet,safe:v.safe}));
+        }
+      }
+    }
+  }
+});
+
+test('a played fight keeps the field under the view and the gatekeeper in it',()=>{
+  const left=court.x-1728*1.25, top=court.y-1205*1.25, right=left+3456*1.25, bottom=top+2240*1.25;
+  for(const [w,h] of phones) for(const hand of ['right','mouse']) {
+    const sim=createDataArenaSimulation(config), s=sim.getState(), b=s.relay.boss;
+    const camera=createDataArenaCamera({worldWidth:2368,worldHeight:1536,landscapeRelay:true});
+    let frames=0,feet=0,half=0,start;
+    for(let i=0;i<60*70&&s.mode!=='ENDED';i++) {
+      const p=s.player,r=s.rivals[0],dx=r.x-p.x,dy=r.y-p.y,d=Math.hypot(dx,dy)||1;
+      const duck=b.warning&&b.left<.9;
+      sim.step({moveX:d>155?dx/d:0,moveY:d>155?dy/d:0,autoAim:true,fire:!duck,dash:!!duck&&b.left<=.1,
+        ...(!duck&&i%16===0?{cast:i/16%4}:{})});
+      sim.drainEvents();
+      const overview=s.tournament.status==='INTRO';
+      const v=camera.update({bossCourt:true,boxes:controls(w,h,hand),elapsed:s.time,dtMs:1000/60,viewport:{width:w,height:h},
+        encounter:b,target:s.player,opponent:r,overview});
+      assert.ok(-v.x/v.zoom>=left&&-v.y/v.zoom>=top&&(w-v.x)/v.zoom<=right&&(h-v.y)/v.zoom<=bottom,JSON.stringify({w,h,hand,t:s.time}));
+      if(overview) continue;
+      const x=v.x+r.x*v.zoom, y=v.y+r.y*v.zoom;
+      start??=y-GATEKEEPER_HEIGHT*v.zoom;
+      frames++; if(x>0&&x<w&&y>54&&y<h) { feet++; if(y-GATEKEEPER_HEIGHT*.6*v.zoom>0) half++; }
+    }
+    console.log('boss in view',w,hand,{feet:+(feet/frames).toFixed(3),most:+(half/frames).toFixed(3),crownAtStart:Math.round(start)});
+    assert.ok(feet/frames>.97);
+  }
+});

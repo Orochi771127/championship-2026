@@ -171,6 +171,40 @@ def build(k):
                 lambda l,i: stone, humus)
     b.flush('broken shale undercut')
 
+    # Wind-cut shelves, thin roots and near mist break up the shaded face.
+    # Keep the old seed position for the court and tag drifts.
+    old = rng.getstate()
+    lichen = k.matte('verdigris',(87,123,69),.25)
+    bark = k.matte('hanging roots',(143,82,48),.18)
+    for i in range(69):
+        a = pi*i/68
+        x,y,z = summit(a,rim(a))
+        for j in range(3):
+            d = 114+j*149+u(-35,69)
+            t = u(.98,1.13)-j*.026
+            xx,yy = X+(x-X)*t,Y+(y-Y)*t
+            r = u(43,112)
+            stone = pick(strata)
+            b.rings([oval(xx-36*cos(a),yy-34*sin(a),z-d-210,r*.51,r*.36,7),
+                     oval(xx,yy,z-d-26,r,r*.78,7),
+                     oval(xx,yy,z-d,r*.9,r*.69,7)],lambda l,i:stone,
+                    lichen if rng.random()<.47 else pick(strata))
+            if j==0 and rng.random()<.63:
+                b.rings([oval(xx+(r+18)*cos(a)+sin(h*.85)*14,
+                              yy+(r*.78+4)*sin(a)+h*3,z-d+8-h*32,14-h,12-h*.87,6)
+                         for h in range(12)],lambda l,i:bark,bark)
+    b.flush('cantilevered moss and roots')
+    for j,rgb in enumerate([(77,117,108),(106,148,128),(134,166,145)]):
+        mist=k.glow('rising mist%d'%j,rgb)
+        for _ in range(17):
+            cx=u(-300,1960)
+            cy=1490+121*j-220*((cx-X)/1080)**2+u(-51,42)
+            for i in range(10):
+                dx=u(-138,138)
+                b.sheet(oval(cx+dx,cy+.14*dx+u(-33,33),0,u(36,135),u(14,55),13),mist)
+    b.flush('mist below the roots').visible_shadow=False
+    rng.setstate(old)
+
     # The practice circle is an irregular cut through the turf. Inset paving
     # follows the original circle even where turf has reclaimed whole stones.
     def radial(a, r, dz=0):
