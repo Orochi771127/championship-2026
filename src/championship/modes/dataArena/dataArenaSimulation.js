@@ -7126,6 +7126,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // Replays store analogue axes to three decimals. Run this encounter at
     // precisely that precision too, before vector normalisation or aiming.
     let input = normalizeInput(bossFight ? bossReplayInput(rawInput) : rawInput);
+    // A press in the opening is consumed by the existing countdown. The
+    // recorded dash bit also skips this exact step during replay.
+    if (bossFight && state.tournament.status==='INTRO' && input.dash) state.tournament.timer=0;
     if (input.controlMode) state.controlMode = input.controlMode;
     if (relayMode && state.tournament.status === 'FIGHT' && input.switchPartner) {
       const targetSlot = Number.isInteger(input.switchPartner) ? input.switchPartner - 1 : null;

@@ -319,7 +319,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   stagePatchLife.label = 'stage rule ground motion';
   zoneSigils.addChild(stagePatchLife);
   const bossArt = MAP.bossCourt ? createBossArt({ PIXI, ground:zoneSigils, objects, front:particles,
-    field:MAP.battleFieldId, rich, reducedMotion }) : null;
+    field:MAP.battleFieldId, backdrop:groundChunks, rich, reducedMotion }) : null;
   if (bossArt) rollback.push(() => bossArt.dispose());
   let stageGroundDrawn = '';
   const toxicSpikeMarks = new PIXI.Graphics();
@@ -908,7 +908,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           // Measure the first standing cel only. Keep that scale throughout
           // the clip so an extended arm never makes the rest of the body shrink.
           const h = (sprite.texture.trim ?? sprite.texture.orig).height * Math.abs(sprite.scale.y);
-          if (standingScale == null && h>0) standingScale = (body.zoneBoss ? 300 : 106)/h;
+          if (standingScale == null && h>0) standingScale = (body.zoneBoss ? 334 : 112)/h;
           const size = (standingScale ?? 1) * view.bodyScale;
           sprite.scale.x *= size;
           sprite.scale.y *= size;
@@ -1600,7 +1600,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         const cx = (trim.x + trim.width * 0.5 - sprite.anchor.x * tex.orig.width) * sprite.scale.x;
         const cy = (trim.y + trim.height * 0.58 - sprite.anchor.y * tex.orig.height) * sprite.scale.y;
         const c = Math.cos(sprite.rotation), s = Math.sin(sprite.rotation);
-        return { waistX: container.x + sprite.x + cx * c - cy * s, waistY: container.y + sprite.y + cx * s + cy * c };
+        const waistX=container.x+sprite.x+cx*c-cy*s, waistY=container.y+sprite.y+cx*s+cy*c;
+        if (!body.zoneBoss) return {waistX,waistY};
+        // AW13's grip is on the advancing edge of the *current* trimmed cel.
+        // Mirror with the gesture, then apply the actual cast lean and scale.
+        const dir=state.relay.boss.warning?.aim ?? state.relay.boss.impact?.aim ?? 0;
+        const hx=Math.cos(dir)*trim.width*Math.abs(sprite.scale.x)*.385;
+        const hy=(Math.sin(dir)*.17-.09)*trim.height*Math.abs(sprite.scale.y);
+        return {waistX,waistY,handX:waistX+hx*c-hy*s,handY:waistY+hx*s+hy*c};
       },
       visualX: () => container.position.x + sprite.x,
       visualY: () => container.position.y + sprite.y - (torsoLift ?? 30 * displayScale),
@@ -3963,6 +3970,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   function relayDeployment(view, body) {
     if (!relayMode || state.relayRules !== 'pb') return;
     const opening = state.tournament?.status === 'INTRO';
+    if (bossArt && body===state.player) view.container.visible=true;
+    if (bossArt && opening) {
+      bossArt.deploy(view,body,state.time);
+      return;
+    }
     const film = state.relay?.performance;
     const side = body === state.player ? 'player' : 'rival';
     const swap = film?.cues.find(c => c.kind === 'SWAP' && c.side === side);
@@ -4249,10 +4261,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         : relayWinner === 'rival' ? DATA_ARENA_SEQUENCES.WIN
         : rival.zoneBoss && (state.relay.boss.action==='LAND' || state.relay.boss.warning && state.relay.boss.left<.44) ? DATA_ARENA_SEQUENCES.ATTACK
         : rival.cast || rival.lunge || rival.recovery > 0 ? DATA_ARENA_SEQUENCES.ATTACK : Math.hypot(rival.vx, rival.vy) > 30 || rival.dashTimer > 0 ? DATA_ARENA_SEQUENCES.WALK : DATA_ARENA_SEQUENCES.STAND;
+      if (rival.zoneBoss) bossArt.restore(actorView.sprite);
       actorView.update(film?.cues.some(c => c.side === "rival") ? performanceMs : dtMs, { x: rival.x, y: rival.y, facing: rival.facing, flash: rival.hitFlash, alpha: rival.invulnerable > 0 && !film?.cues.some(c => c.side === "rival") ? 0.55 : 1, lift: rival.airZ ?? 0, seq });
       relayDeployment(actorView, rival);
-      if (rival.zoneBoss && rival.hp>0 && state.player.hp>0 && Math.abs(state.player.x-rival.x)<161*view.bodyScale &&
-          state.player.y<rival.y && state.player.y>rival.y-300*view.bodyScale) actorView.container.alpha=.41;
+      if (rival.zoneBoss && rival.hp>0 && state.player.hp>0 && Math.abs(state.player.x-rival.x)<180*view.bodyScale &&
+          state.player.y<rival.y && state.player.y>rival.y-334*view.bodyScale) actorView.container.alpha=.41;
       if (landscapeRelay && !rival.zoneBoss && rival.active !== false && rival.hp > 0) placeVitals(vitals[1], actorView, rival, viewport, realDt);
       if ((rival.vortexHeld ?? 0) > 0) actorView.sprite.rotation = Math.sin(elapsed * 22) * 0.45;
       actorView.sprite.tint = statusTint(rival, rival.hitFlash > 0 ? 0xff9a9a : 0xffffff);
@@ -4608,7 +4621,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     if (state.relay?.boss) {
       stagePatchLife.clear();
       drawBossFloor(stagePatchLife,state.relay.boss);
-      bossArt.draw(state.relay.boss,state.rivals[0],state.player,state.time,rivalViews.get(state.rivals[0].id)?.waistPoint());
+      bossArt.draw(state.relay.boss,state.rivals[0],state.player,state.time,rivalViews.get(state.rivals[0].id)?.waistPoint(),
+        state.tournament?.status==='INTRO');
     }
     if (stageKind === 'PATCHES' || stageKind === 'ENTRY_HAZARD') {
       const thorns = stageKind === 'ENTRY_HAZARD', clock = reducedMotion ? 0 : elapsed;

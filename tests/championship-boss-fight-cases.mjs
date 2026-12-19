@@ -6,7 +6,7 @@ import { createDataArenaSimulation } from '../src/championship/modes/dataArena/d
 import { createRelayReplayRecorder, createRelayReplayPlayer } from '../src/championship/modes/dataArena/dataArenaReplay.js';
 import { RELAY_ROSTER } from '../src/championship/modes/dataArena/dataArenaRelayRoster.js';
 import { relaySpeciesStats } from '../src/championship/modes/dataArena/dataArenaSpeciesStats.js';
-import { bossContains, bossWarning, court } from '../src/championship/modes/dataArena/dataArenaBossFight.js';
+import { bossContains, bossWarning, bossFill, court } from '../src/championship/modes/dataArena/dataArenaBossFight.js';
 import { bossSound, drawBossFloor } from '../src/championship/presentation/dataArena/dataArenaBossView.js';
 import { BOSS_FIELDS } from '../src/championship/modes/dataArena/dataArenaBossData.js';
 import { readFileSync } from 'node:fs';
@@ -25,6 +25,26 @@ const config = {
   partnerPower:Object.fromEntries(team.map(id=>[id,.85]))
 };
 const origin = { x:832,y:608 };
+
+test('boss CSS has no overrides on 3v3 controls, including the left-handed arc and mouse deck',()=>{
+  const css=readFileSync(new URL('../src/championship/app/dataArena.css',import.meta.url),'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g,'');
+  // Follow nested selectors through media queries, including overrides on a parent
+  // that would move the whole arc without mentioning an individual skill.
+  const scope=[];
+  const controls=/\.da-(?:tbtn|touch|stick|move-hint|slot|chip|hud__(?:bottom|mode|pause)|relay-(?:team|switch)|mini)(?:\b|__)/;
+  const geometry=/--(?:across|up|diameter|unit|size|da-control-(?:bottom|left|right)|deck-key)\s*:/;
+  assert.match(css,/\.da-gatekeeper\b/);
+  for(const [,part,delimiter] of css.matchAll(/([^{};]*)([{};])/g)){
+    if(delimiter==='{') scope.push(part.trim());
+    const selector=scope.join(' ');
+    if(/\.da-gatekeeper\b/.test(selector)){
+      assert.doesNotMatch(selector,controls,selector);
+      if(delimiter!=='{') assert.doesNotMatch(part,geometry,selector);
+    }
+    if(delimiter==='}') scope.pop();
+  }
+});
 
 test('1-6 loads one centred gatekeeper on a flat court outside the random map draw',()=>{
   const sim=createDataArenaSimulation(config), s=sim.getState();
@@ -238,17 +258,81 @@ test('framing keeps all clipped vertices, feet and standing silhouettes inside t
           const warning=bossWarning(move,opponent,target);
           const v=camera.update({bossCourt:true,dtMs:16,viewport:{width:844,height:390},
             encounter:{warning},target,opponent});
-          assert.ok(v.zoom*v.bodyScale*300>=110 && v.zoom*v.bodyScale*106>=34);
+          assert.ok(v.zoom*v.bodyScale*334>=126 && v.zoom*v.bodyScale*112>=34);
           for(const p of [target,opponent,...warning.areas.flat()]){
             const px=v.x+p.x*v.zoom, py=v.y+p.y*v.zoom;
             assert.ok(px>=110 && px<=634 && py>=54 && py<=370,JSON.stringify({px,py,move,target,opponent}));
           }
-          assert.ok(v.y+(opponent.y-300*v.bodyScale)*v.zoom>=54);
+          assert.ok(v.y+(opponent.y-334*v.bodyScale)*v.zoom>=54);
           assert.ok(v.y+(y-126*v.bodyScale)*v.zoom>=54);
           assert.ok(v.x-896*v.zoom<1 && v.x+2560*v.zoom>843);
         }
       }
     }
+  }
+});
+
+test('a press skips only the two-second boss opening, with no dash spent, including replay',()=>{
+  const sim=createDataArenaSimulation(config), tape=createRelayReplayRecorder(config);
+  const s=sim.getState(), charges=s.player.dashCharges;
+  const timeline=[];
+  for(let i=0;i<180;i++) {
+    const input={dash:i===20};
+    tape.record(input);
+    sim.step(input);
+    timeline.push([s.tournament.status,s.player.dashCharges,s.relay.boss.action,s.rivals[0].x]);
+  }
+  assert.deepEqual(timeline[19].slice(0,2),['INTRO',charges]);
+  assert.deepEqual(timeline[20].slice(0,2),['FIGHT',charges]);
+  const saved=tape.finalize(), playback=createRelayReplayPlayer(saved), replay=createDataArenaSimulation(config);
+  const r=replay.getState();
+  for (const step of timeline) {
+    replay.step(playback.nextInput());
+    assert.deepEqual([r.tournament.status,r.player.dashCharges,r.relay.boss.action,r.rivals[0].x],step);
+  }
+  const normal=createDataArenaSimulation(config);
+  let n=0;
+  while(normal.getState().tournament.status==='INTRO' && n<152) {normal.step({});n++;}
+  assert.ok(n>=120&&n<=121);
+});
+
+test('the clock stays inside each clipped footprint and finishes on LAND, including six safe gaps',()=>{
+  const area=polys=>polys.reduce((total,poly)=>total+Math.abs(poly.reduce((sum,p,i)=>{
+    const q=poly[(i+1)%poly.length];
+    return sum+p.x*q.y-p.y*q.x;
+  },0))/2,0);
+  let cases=0;
+  for(const move of Object.values(row.moves)) for(let i=0;i<16;i++){
+    const a=i*Math.PI/8, b={x:832+172*Math.cos(a),y:608+172*Math.sin(a)};
+    for(const target of [{x:55,y:215},{x:1610,y:1002},{x:1410,y:510},{x:560,y:997}]) {
+      const w=bossWarning(move,b,target), full=area(w.areas);
+      let prior=0;
+      assert.deepEqual(bossFill(w,0),[]);
+      for(const t of [.1,.4,.73,.99,1]) {
+        const fill=bossFill(w,t), now=area(fill);
+        assert.ok(now>prior && now<=full+.001);
+        if(t<1) assert.ok(now<full);
+        else assert.equal(fill,w.areas);
+        for(const poly of fill) {
+          for (let n=0;n<poly.length;n++){
+            const p=poly[n],q=poly[(n+1)%poly.length];
+            const x=(p.x+q.x)*.5, y=(p.y+q.y)*.5;
+            // Include points exactly on a shared edge.
+            assert.ok([[0,0],[0,.001],[0,-.001],[.001,0],[-.001,0]].some(([dx,dy])=>
+              w.areas.some(r=>winding(r,x+dx,y+dy))),w.shape);
+          }
+        }
+        prior=now; cases++;
+      }
+    }
+  }
+  assert.equal(cases,1600);
+  const w={...bossWarning(row.moves.roots,origin,{x:1130,y:532}),windup:1.15};
+  for (const left of [.201,.2,0]) {
+    const strokes=[];
+    const pen=new Proxy({}, {get:(_,k)=>arg=>{if(k==='stroke')strokes.push(arg);return pen;}});
+    drawBossFloor(pen,{warning:w,left});
+    assert.equal(strokes.some(s=>s.color===0xfff6bf),left<=.2);
   }
 });
 
@@ -295,6 +379,24 @@ test('actual PB manifests: six standing roots on saver, hand-off at landing, bou
   const player={x:1120,y:608};
   for(const [rich,reducedMotion] of [[false,false],[true,false],[true,true]]) {
     const art=createBossArt({PIXI,field:row.field,ground:layer,front:layer,objects:layer,rich,reducedMotion});
+    const start=art.diagnostics();
+    assert.equal(start.ambient,0);
+    const texture=new Texture({frame:new Rectangle(0,0,120,110),orig:new Rectangle(0,0,120,110),source:{}});
+    const view={sprite:{texture},container:{visible:true}};
+    for (const time of [.1,.65,1.13,1.48,1.99]) {
+      art.deploy(view,{zoneBoss:true},time);
+      if(!reducedMotion && time===1.13) assert.ok(view.sprite.texture.frame.height<110);
+      art.draw({phase:1},origin,player,time,null,true);
+      assert.equal(art.diagnostics().ambient===0,reducedMotion);
+      art.restore(view.sprite);
+      assert.equal(view.sprite.texture,texture);
+      assert.equal(texture.frame.height,110);
+    }
+    texture.destroy();
+    art.observe({type:'BOSS_BEAT',beat:'STEP',...origin},.1);
+    art.draw({phase:3},origin,player,.24);
+    assert.ok(art.diagnostics().ambient<=22);
+    assert.equal(art.diagnostics().ambient===0,reducedMotion);
     let ceiling;
     for(let repeat=0;repeat<10;repeat++) {
       for(const move of Object.values(row.moves)) {

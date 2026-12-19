@@ -594,6 +594,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (root.dataset.state === "PLAY") pointer.fire = (event.buttons & 1) === 1;
     }
   }, { signal });
+  if (bossStage) root.addEventListener("pointerdown", event => {
+    if (root.dataset.state !== 'PLAY' || sim?.getState().tournament?.status !== 'INTRO' ||
+        event.target.closest('button, .da-overlay, .da-rotate-live')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    latch.dash = true;
+  }, { signal, capture:true });
   field.addEventListener("pointerdown", (event) => {
     if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
     if (root.dataset.state !== "PLAY") return;
@@ -986,6 +993,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (share < previous && !reducedMotion) hudRefs.bossFlash.animate?.([{ opacity: 0.85 }, { opacity: 0 }], { duration: 180, easing: "cubic-bezier(.2,.8,.2,1)" });
   };
   function updateHud() {
+    if (bossStage) hudRefs.vignette.classList.toggle('is-hit',sim.getState().player.hitFlash>.09);
     const film = sim.getState().relay?.performance;
     const cues = film?.cues.filter(c => c.kind === "POWER" && film.elapsed < c.duration) ?? [];
     const stripKey = cues.map(c => c.actionId).join(",");
@@ -1618,7 +1626,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
               moveId, archetype: spec?.archetype, element: spec?.element ?? null, pan: panOf(event.x), effectiveness: relayAudio?.modifiers.get(event) }) ?? meteorImpact;
           }
           else audio?.play("hurt");
-          flashVignette();
+          if (!bossStage) flashVignette();
           break;
         case "DASH": audio?.play("dash"); break;
         case "PERFECT_DODGE": audio?.play("perfect"); if (!bossStage) toast(t("fct.perfect"), { x: event.x, y: event.y - 64, tone: "dodge", key: "perfect", gap: 600 }); break;

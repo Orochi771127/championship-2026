@@ -1,13 +1,38 @@
+import { bossFill } from '../../modes/dataArena/dataArenaBossFight.js';
+
 // Only the warning sign is vector geometry. Its vertices include the real
 // clipped outer edges and safe gaps. All illustration uses PB pixel parts.
 export function drawBossFloor(g, state) {
   const w = state.warning ?? state.impact;
   if (!w || w.age > 0) return;
-  const t = state.warning ? 1-state.left/w.windup : 1;
+  const left = state.warning ? state.left : 0;
+  const t = Math.max(0,1-left/w.windup);
+  const hot = left<=.2;
+  // The full footprint never disappears behind the clock. A double edge
+  // and broken light stitching retain the sign even without red perception.
   for (const points of w.areas) {
-    g.poly(points).fill({color:0xe6223a,alpha:.31+.18*t*t});
-    g.poly(points).stroke({color:0x8c1734,width:6,alpha:.86});
-    g.poly(points).stroke({color:t>.8?0xffecad:0xffaaa0,width:3,alpha:1});
+    g.poly(points).fill({color:0xa70d34,alpha:.22});
+  }
+  for (const points of bossFill(w,t)) {
+    const xy=[];
+    for (const p of points) xy.push(p.x,p.y);
+    g.poly(xy).fill({color:0xff322d,alpha:hot ? .46 : .32});
+    if (t<1) g.poly(xy).stroke({color:0xffbd61,width:4,alpha:.86});
+  }
+  for (const points of w.areas) {
+    g.poly(points).stroke({color:0x47182b,width:10,alpha:.87});
+    g.poly(points).stroke({color:hot?0xfff6bf:0xff9480,width:hot?6:3,alpha:1});
+    let a=points.at(-1), offset=0;
+    for(const b of points) {
+      const dx=b.x-a.x, dy=b.y-a.y, len=Math.hypot(dx,dy);
+      for(;offset<len;offset+=39) {
+        const f=offset/len, x=a.x+dx*f, y=a.y+dy*f;
+        const l=Math.min(14,len-offset)/len;
+        g.moveTo(x,y).lineTo(x+dx*l,y+dy*l);
+      }
+      offset-=len; a=b;
+    }
+    g.stroke({width:hot?7:5,color:0xfff5cd,alpha:.96});
   }
 }
 

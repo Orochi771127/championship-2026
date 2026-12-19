@@ -81,6 +81,9 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 rgba(255, 0, 40, 0); transition: box-shadow 0.15s; }
 .da-vignette.is-low { box-shadow: inset 0 0 90px rgba(255, 30, 60, 0.45); }
 .da-vignette.is-hit { box-shadow: inset 0 0 120px rgba(255, 30, 60, 0.7); }
+.da-gatekeeper .da-vignette { transition: none; }
+.da-gatekeeper .da-vignette:is(.is-low,.is-final30) { box-shadow: inset 0 0 9px rgba(255, 50, 35, 0.4); }
+.da-gatekeeper .da-vignette.is-hit { box-shadow: inset 0 0 0 3px #ff334f, inset 0 0 14px #ed173aab; }
 
 /* ---- kit (energy, skills, ultimate) ------------------------------------------ */
 .da-gauges { display: grid; gap: 4px; }
@@ -2156,14 +2159,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 
 /* Journey solo gate. The actual relay clock, controls and held films stay mounted. */
 .da-root.da-standalone.da-gatekeeper[data-mode="RELAY"][data-input][data-state] {
-  & .da-touch__buttons {
-    & .da-tbtn--s1 { --across: 155; --up: 112; }
-    & .da-tbtn--s2 { --across: 155; --up: 173; }
-    & .da-tbtn--s3 { --across: 94; --up: 173; }
-    & .da-tbtn--s4 { --across: 94; --up: 232; }
-    & .da-tbtn--ult { --across: 155; --up: 232; }
-    & .da-tbtn--dash { --up: 142; }
-  }
+  /* Owner 2026-12-19: the buttons stay exactly where every other 3v3 has them. Never move them here. */
   & .da-banner[data-tone="warn"]:not([hidden]) {
     top: auto; bottom: max(6px, env(safe-area-inset-bottom)); animation: none;
     transform: translateX(-50%); font-size: clamp(14px, 4vh, 19px); max-width: 48%;

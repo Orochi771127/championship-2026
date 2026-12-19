@@ -26,6 +26,13 @@ function clip(vertices) {
   return vertices;
 }
 
+function gapAreas(p, aim, inner, outer) {
+  return Array.from({length:6}, (_,i) => {
+    const a = aim+i*TAU/6-.32;
+    return [...arc(p,outer,a,.64,12), ...arc(p,inner,a+.64,-.64,12)];
+  });
+}
+
 export function bossWarning(move, boss, target) {
   const { x, y } = boss, aim = bearing(boss, target);
   const disk = (p) => arc(p, move.radius, 0, TAU, 56).slice(1);
@@ -47,10 +54,7 @@ export function bossWarning(move, boss, target) {
       break;
     }
     case 'GAPS':
-      areas = Array.from({ length: 6 }, (_, i) => {
-        const a = aim+i*TAU/6-.32;
-        return [...arc(boss, move.outer, a, .64, 12), ...arc(boss, move.inner, a+.64, -.64, 12)];
-      });
+      areas = gapAreas(boss, aim, move.inner, move.outer);
       break;
     case 'ARC': areas = [[{x,y}, ...arc(boss, move.radius, aim-move.arc/2, move.arc, 32)]]; break;
     case 'CHASE': areas = [disk(boss)]; break;
@@ -58,6 +62,43 @@ export function bossWarning(move, boss, target) {
   }
   return { x, y, aim, shape:move.shape, radius:move.radius, arc:move.arc, inner:move.inner, outer:move.outer,
     width:move.width, centres, areas:areas.map(clip).filter(p => p.length>=3) };
+}
+
+// The moving ink is strictly inside the advertised footprint. Grow the
+// concave sectors from the safe bore before clipping to the play surface.
+export function bossFill(w, t) {
+  if (t >= 1) return w.areas;
+  if (t <= 0) return [];
+  if (w.shape === 'GAPS') {
+    return gapAreas(w,w.aim,w.inner,w.inner+(w.outer-w.inner)*t).map(clip).filter(a=>a.length>=3);
+  }
+  if (w.shape === 'LANE') {
+    const dx=Math.cos(w.aim), dy=Math.sin(w.aim);
+    const project=p=>(p.x-w.x)*dx+(p.y-w.y)*dy;
+    const line=w.areas[0], stop=Math.max(...line.map(project))*t;
+    const out=[];
+    let a=line.at(-1), u=project(a);
+    for (const b of line) {
+      const v=project(b);
+      if ((v<=stop)!==(u<=stop)) {
+        const f=(stop-u)/(v-u);
+        out.push({x:a.x+(b.x-a.x)*f, y:a.y+(b.y-a.y)*f});
+      }
+      if (v<=stop) out.push(b);
+      a=b; u=v;
+    }
+    return [out];
+  }
+  // The arc and disks remain convex after clipping. A fruit centre may
+  // itself be beyond the court, so start at the clipped disk's centroid.
+  return w.areas.map(poly=>{
+    let x=w.x, y=w.y;
+    if (w.shape==='FALL') {
+      x=0; y=0;
+      for (const p of poly) { x+=p.x/poly.length; y+=p.y/poly.length; }
+    }
+    return poly.map(p=>({x:x+(p.x-x)*t,y:y+(p.y-y)*t}));
+  });
 }
 
 export function bossContains(warning, p) {

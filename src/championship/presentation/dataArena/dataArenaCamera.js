@@ -85,14 +85,14 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         // the overhead bars and every clipped vertex in the unobstructed area.
         const left=112*unit, right=w-215*unit, top=57*unit, bottom=h-23*unit;
         const mid=(left+right)/2, horizon=(top+bottom)/2;
-        let x0=Math.min(other.x-158,target.x-80), x1=Math.max(other.x+158,target.x+80);
-        let y0=Math.min(other.y-332,target.y-164), y1=Math.max(other.y,target.y)+31;
+        let x0=Math.min(other.x-179,target.x-80), x1=Math.max(other.x+179,target.x+80);
+        let y0=Math.min(other.y-360,target.y-168), y1=Math.max(other.y,target.y)+31;
         for(const area of tell?.areas??[]) for(const p of area) {
           x0=Math.min(x0,p.x-12); x1=Math.max(x1,p.x+12);
           y0=Math.min(y0,p.y-12); y1=Math.max(y1,p.y+12);
         }
         const fit=Math.min((right-left)/(x1-x0),(bottom-top)/(y1-y0),
-          (bottom-top-118*unit)/(y1-other.y),(bottom-top-55*unit)/(y1-target.y));
+          (bottom-top-135*unit)/(y1-other.y),(bottom-top-58*unit)/(y1-target.y));
         const wanted=Math.min(overview ? .34*unit : .406*unit,fit);
         const follow=1-Math.exp(-dt*5);
         zoom=zoom==null || reducedMotion ? wanted : Math.min(fit,zoom+(wanted-zoom)*follow);
@@ -106,7 +106,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         // The commissioned wide canvas has 896 world pixels at either side.
         const west=mid/zoom-896, east=worldWidth+896-(w-mid)/zoom;
         x=clamp(nextX,Math.max(x1-hx,west),Math.min(x0+hx,east));
-        y=clamp(nextY,y1-hy,Math.max(y1-hy,Math.min(y0,other.y-306*bodyScale,target.y-140*bodyScale)+hy));
+        y=clamp(nextY,y1-hy,Math.max(y1-hy,Math.min(y0,other.y-352*bodyScale,target.y-148*bodyScale)+hy));
         time+=dt;
         trauma=Math.max(0,trauma-dt*3.6);
         const kick=trauma*trauma*8*unit;

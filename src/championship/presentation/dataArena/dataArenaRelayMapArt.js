@@ -23,11 +23,11 @@ export async function loadRelayMapArt({PIXI,map,quality,href,signal,fetchImpl,re
   }
   let art=await loadRuntimeMapArtField({PIXI:scope,manifest,fieldId:map.battleFieldId});
   const fieldTexture = art.displayObject.texture;
-  // Low tier uses the approved composite only. The shared renderer's pooled
+  // The hill has only the cloud tile and petals on low. Other low-tier fields use the composite. The shared renderer's pooled
   // alpha-mask filter can retain a disposed BindGroup across screen leases.
   // High tier uses the existing single-pass mesh path; omit the lagoon's
   // sprite-mask caustics, retaining its approved water, foam and palm art.
-  try { if(quality!=='low'&&renderer?.type===PIXI.RendererType?.WEBGL&&art.field.ambient) {
+  try { if((quality!=='low'||map.bossCourt)&&renderer?.type===PIXI.RendererType?.WEBGL&&art.field.ambient) {
     const {waterMask,caustics,...ambient}=art.field.ambient;
     art=await withBattleFieldAmbient({PIXI:scope,art:{...art,field:{...art.field,ambient}},quality,renderer});
   } }

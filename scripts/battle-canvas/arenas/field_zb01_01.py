@@ -1,149 +1,381 @@
-"""The name tree, greenwood practice court. Original full-frame producer.
-
-From scripts/battle-canvas, run python arenas/field_zb01_01.py <work> ground,
-make.py --field field_zb01_01 --steps props --work <work> --samples 48,
-then python arenas/field_zb01_01.py <work> join. A single scene across the seam,
-so the centre comes FROM this render rather than an existing arena.
+"""Name-tree hill. Run with Blender -b --factory-startup --python-exit-code 1
+--python scripts/battle-canvas/arenas/field_zb01_01.py -- WORK
+then python -B scripts/battle-canvas/arenas/field_zb01_01.py WORK join.
+The entire canvas, including the soil and the valley, is a single Cycles shot.
 """
-import math
 import random
 import sys
+from math import cos, sin, tau, hypot, atan2, pi
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import canvaslib as C
 
 FIELD_ID = 'field_zb01_01'
+X, Y = 832, 608
+RX, RY = 1220, 618
 
 
-def ground(work):
-    import numpy as np
-    from PIL import Image, ImageDraw
-    rng = np.random.default_rng(145)
-    w, h = C.CANVAS_W, C.CANVAS_H
-    y, x = np.ogrid[:h, :w]
-    x = (x.astype('f') - w / 2)
-    y = (y.astype('f') - C.OY - 608)
-    def noise(n):
-        a = rng.normal(size=(h // n, w // n)).astype('f')
-        return np.asarray(Image.fromarray(a).resize((w, h), Image.Resampling.BICUBIC))
-    # A broad, broken annulus of trampled grass, not painted lines. The
-    # change in the sward follows the four collision edges, even in the wings.
-    n = .62*noise(87) + .33*noise(32) + .19*noise(9)
-    verge = np.clip((np.maximum(abs(x)-800, abs(y)-416) + 54 + n*27)/100, 0, 1)
-    distance = np.hypot(x, y/.79) + n*30
-    worn = .78*np.exp(-((distance-349)/92)**2) + .37*np.exp(-(distance/190)**2)
-    worn = np.clip(worn + n*.14 + .08*noise(13) - .25*verge, 0, 1)
-    sun = np.clip(.44 + .47*noise(288) + .13*noise(103), 0, 1)
-    value = n*5 + noise(3)*1.9 + (sun-.5)*28
-    img = Image.fromarray(np.stack([np.clip(c + value + verge*e + worn*d, 0, 255)
-        for c, e, d in [(96, -24, 75), (139, -11, -10), (79, 10, 3)]], axis=-1).astype('uint8'))
-    ink = ImageDraw.Draw(img, 'RGBA')
-    rand = random.Random(6)
-    for _ in range(5100):
-        px, py = rand.randrange(w), rand.randrange(h)
-        if rand.random() < worn[py,px]*.92:
-            ink.rectangle((px,py,px+rand.randint(4,18),py+2),(253,214,128,47))
-            continue
-        tint = rand.choice([(207,223,95,63), (48,100,67,60), (249,222,118,58)])
-        ink.rectangle((px-6,py,px+9,py+3),(32,76,53,45))
-        for dx in (-5,0,6):
-            size = rand.randint(3,9)
-            ink.rectangle((px+dx,py-size,px+dx+3,py),tint)
-            ink.rectangle((px+dx+dx//2,py-size-2,px+dx+dx//2+3,py-size+1),tint)
-        flower = rand.random()
-        if flower < .025:
-            ink.rectangle((px-3,py-10,px+5,py-6),(247,236,168,195))
-            ink.rectangle((px,py-12,px+2,py-4),(255,247,191,217))
-        elif flower < .06:
-            ink.polygon([(px,py),(px+6,py-7),(px+16,py-6),(px+10,py)],(224,162,58,144))
-    img.save(work / 'ground.png')
-    img.resize((w//2, h//2)).save(work / 'ground-view.jpg', quality=88)
+def height(x, y):
+    return 21 - 55 * (((x-X)/RX)**2 + ((y-Y)/RY)**2)**1.65
+
+
+def rim(a):
+    return 1 + .014*sin(13*a) + .012*cos(23*a) + .005*sin(65*a)
+
+
+def court(a):
+    return 508 + 19*sin(7*a) + 12*sin(13*a) + 10*cos(26*a) + 6*sin(84*a)
+
+
+class Batch:
+    """Coordinates in base pixels, including height. Batch each material family."""
+    def __init__(self, kit):
+        self.k = kit
+        self.v, self.f, self.ids, self.mats = [], [], [], []
+
+    def face(self, mat, indices):
+        if mat not in self.mats:
+            self.mats.append(mat)
+        self.f.append(indices)
+        self.ids.append(self.mats.index(mat))
+
+    def sheet(self, points, mat):
+        n = len(self.v)
+        self.v.extend(points)
+        self.face(mat, tuple(range(n, len(self.v))))
+
+    def rings(self, rows, side, top, bottom=True):
+        n, m = len(self.v), len(rows[0])
+        self.v.extend(rows[0])
+        if bottom:
+            self.face(side(0, 0), tuple(range(n, n+m)))
+        for j, row in enumerate(rows[1:]):
+            self.v.extend(row)
+            for i in range(m):
+                a, b = n+i, n+(i+1)%m
+                self.face(side(j, i), (a, b, b+m, a+m))
+            n += m
+        if top:
+            self.face(top, tuple(range(n, n+m)))
+
+    def flush(self, name):
+        from kit import world
+        obj = self.k.mesh(name, [world(x/4, y/4, z/64) for x,y,z in self.v],
+                          self.f, self.mats, self.ids)
+        print('HILL', name, len(self.f))
+        self.__init__(self.k)
+        return obj
 
 
 def build(k):
-    if k.scene.cycles.device != 'GPU':
+    import bpy
+    from kit import world, lin
+    rng = random.Random(145)
+    u, pick = rng.uniform, rng.choice
+    b = Batch(k)
+    scene = k.scene
+    if scene.cycles.device != 'GPU':
         raise RuntimeError('OptiX required')
-    k.scene.cycles.use_auto_tile = True
-    k.scene.cycles.tile_size = 512
-    print('OPTIX_TILES', k.scene.cycles.tile_size)
-    rand = random.Random(145)
-    bark = k.ramp('chestnut', (68,39,37), (142,83,43), mottle=.18, scale=5)
-    cedar = k.ramp('cedar', (108,59,34), (209,145,73), mottle=.16)
-    maple = k.matte('maple', (229,178,104), .12)
-    cord = k.matte('hemp', (118,79,42), .14)
-    foliage = [k.ramp('distant leaf'+str(i), a, b, mottle=.12, scale=3, grain=.06)
-               for i,(a,b) in enumerate([((39,76,72),(90,133,91)),
-                                         ((34,68,67),(76,118,85)),
-                                         ((51,84,63),(108,148,74))])]
-    # The canopy stops well north of the play space, including at either end.
-    for i,x in enumerate(range(-875,2580,59)):
-        y = -19 + rand.randrange(-13,14)
-        k.pole('distant trunk', [(x,y,0),(x+5,y,1.7)], .14, bark)
-        for j in range(3):
-            k.lump('crown', x+rand.randrange(-28,29), y-j*52-34, 69, 47, 1.0+rand.random(),
-                   foliage[(i+j)%3], seed=i+j, jag=.21, z0=.65)
-    # Twisted buttresses and a shallow hollow around a small, unmarked plaque.
-    x, y = 432, 101
-    for i in range(12):
-        a = math.tau*i/12
-        path = []
-        for j in range(13):
-            t = j/12
-            r = 46 + 55*t*t + 12*math.sin(t*math.pi)
-            theta = a + t*t*.98
-            path.append((x+r*math.cos(theta),y+.71*r*math.sin(theta),1.16*(1-t)**2+.09))
-        k.pole('curl',path,.24+.06*(i%2),bark if i%3 else cedar,.13)
-    k.pole('hollow',[(x,y,.04),(x,y,.65)],.69,bark)
+    scene.cycles.use_auto_tile = True
+    scene.cycles.tile_size = 512
+    scene.cycles.max_bounces = 2
+    scene.cycles.adaptive_threshold = .035
+    sun = bpy.data.objects['sun']
+    sun.rotation_euler = world(240, 180, -10).to_track_quat('-Z', 'Y').to_euler()
+    sun.data.energy, sun.data.angle, sun.data.color = 2.62, .125, (1, .79, .49)
+    scene.world.node_tree.nodes.get('Background').inputs[0].default_value = (.27,.37,.49,1)
+    print('OPTIX_TILES', scene.cycles.tile_size)
+
+    def surface(name, low, high, scale):
+        # Large changes in grass species follow the land. Fine grain is distinct
+        # from the silhouettes, which all come from actual geometry.
+        mat = k.matte(name, high, .17, 3.6, .11)
+        nodes, links = mat.node_tree.nodes, mat.node_tree.links
+        noise = nodes.new('ShaderNodeTexNoise')
+        noise.inputs['Scale'].default_value = scale
+        noise.inputs['Detail'].default_value = 3
+        links.new(nodes.get('Geometry').outputs['Position'], noise.inputs['Vector'])
+        ramp = nodes.new('ShaderNodeValToRGB')
+        for e, rgb, pos in zip(ramp.color_ramp.elements, (low, high), (.32, .68)):
+            e.position = pos
+            e.color = (*lin(rgb), 1)
+        links.new(noise.outputs['Fac'], ramp.inputs[0])
+        for link in list(next(n for n in nodes if n.bl_idname == 'ShaderNodeRGB').outputs[0].links):
+            links.new(ramp.outputs[0], link.to_socket)
+        return mat
+
+    def oval(x, y, z, rx, ry, n=9, rot=0, rough=.08):
+        return [(x+rx*cos(a)*r, y+ry*sin(a)*r, z) for i in range(n)
+                for a, r in [(rot+tau*i/n, u(1-rough,1+rough))]]
+
+    # Valley in three depths. Clustered crowns, blue-green aerial perspective
+    # and breaks between ridges. Project the valley far below the grass lip.
+    fog = k.glow('valley haze', (188,217,203))
+    b.sheet([(-1200,-2500,-2600),(2900,-2500,-2600),(2900,400,-2600),(-1200,400,-2600)], fog)
+    layers = [((156,197,191),(204,221,194)), ((120,177,174),(181,204,166)),
+              ((98,155,161),(163,193,154))]
+    for j, (shade, light) in enumerate(layers):
+        leaf = k.ramp('mist%d'%j, shade, light, mottle=.015, grain=0, own=1, share=0)
+        for i in range(246 if not j else 68):
+            cx, cy = u(-1080,2700), u(-760,1900)
+            if hypot((cx-X)/RX,(cy-Y)/RY)<.67:
+                continue
+            for _ in range(24):
+                x, y = rng.gauss(cx,114), rng.gauss(cy,65)
+                r = u(28,62)+j*5
+                z = -2320 + 510*j + u(0,100)
+                y += C.COS_E*z
+                b.rings([oval(x,y,z,r*.69,r*.58,8),oval(x,y,z+r*.45,r,r*.8,8,.17,.18),
+                         oval(x-5,y,z+r,r*.52,r*.48,8,.36,.24)],
+                        lambda l,i: leaf, leaf)
+        obj = b.flush('valley %d'%j)
+        obj.visible_shadow = False
+
+    # Ribbons of low cloud between the crowns. These are the distant planes,
+    # separated from the live mist along the upper lip.
     for j in range(3):
-        ring = []
-        for i in range(33):
-            a = math.tau*i/32
-            r = 53-7*j + 4*math.sin(a*5+j)
-            ring.append((x+r*math.cos(a),y+.78*r*math.sin(a),.74+.16*j+.11*math.sin(a*3)))
-        k.pole('rim',ring,.115,cedar if j==1 else bark)
-    k.pole('stake',[(x,y,.54),(x-14,y,2.04)],.066,cedar)
-    k.box('little sign',x-11,y-1.44*C.LIFT,57,9,1.44,2.12,maple,cedar)
-    for side in (-1,1):
-        k.pole('peg',[(x-11+side*21,y,1.78),(x-11+side*21,y+6,1.78)],.038,bark)
-    # Two catenaries. Small differences in drop and timber keep each tag separate.
-    for i in range(3):
-        px = 556+i*157
-        k.pole('post',[(px,95,0),(px,95,2.34)],.139,cedar)
-        k.pole('cap',[(px,95,2.34),(px,95,2.4)],.146,maple)
-        if not i:
+        veil = k.glow('cloud bank%d'%j, [(201,224,207),(174,210,195),(192,219,205)][j])
+        for i in range(8):
+            x, y = u(-840,2470),u(-630,1780)
+            z = -1840 + j*456
+            for _ in range(14):
+                dx = u(-241,241)
+                b.sheet(oval(x+dx,y+dx*.23+u(-30,30)+C.COS_E*z,z,u(80,225),u(24,64),15),veil)
+    b.flush('valley cloud ribbons').visible_shadow = False
+
+    grass = surface('sward',(42,101,71),(132,165,57),.36)
+    clay = surface('worn loam',(132,103,72),(163,133,96),.91)
+    humus = k.matte('cut soil',(84,56,49),.35)
+    sod = k.matte('sod',(56,90,44),.32)
+    strata = [k.ramp('ledge%d'%i, (49,43,58), c, mottle=.24)
+              for i,c in enumerate([(114,78,58),(147,97,61),(121,83,72)])]
+    def summit(a,t,drop=0):
+        x,y = X+RX*t*cos(a), Y+RY*t*sin(a)
+        return x,y,height(x,y)-drop
+    angles = [tau*i/384 for i in range(384)]
+    b.rings([[summit(a,rim(a)*s,d+u(-7,7)) for a in angles]
+             for s,d in [( .66,1000),(.88,215),(.974,75),(1,24),(.998,0)]] +
+            [[summit(a,rim(a)*j/16) for a in angles] for j in range(15,0,-1)],
+            lambda l,i: pick(strata) if l<2 else humus if l==2 else sod if l==3 else grass, grass)
+    b.flush('summit and turf ledge')
+    for i in range(134):
+        a = i*tau/134
+        x,y,z = summit(a,rim(a)*.966)
+        r = u(41,79)
+        stone = pick(strata)
+        b.rings([oval(x-40*cos(a),y-33*sin(a),z-u(550,980),r*.68,r*.5,7),
+                 oval(x+45*cos(a),y+27*sin(a),z-u(110,260),r,r*.77,7), oval(x+9*cos(a),y+6*sin(a),z-u(41,92),r*.88,r*.7,7)],
+                lambda l,i: stone, humus)
+    b.flush('broken shale undercut')
+
+    # The practice circle is an irregular cut through the turf. Inset paving
+    # follows the original circle even where turf has reclaimed whole stones.
+    def radial(a, r, dz=0):
+        x, y = X+r*cos(a), Y+.769*r*sin(a)
+        return x, y, height(x,y)+dz
+    b.rings([[radial(a,court(a)*s,z) for a in angles]
+             for s,z in [(1,-3),(1,2),(.96,3),(.75,3),(.48,3),(.25,3)]],
+            lambda l,i: humus if not l else clay, clay)
+    b.flush('tamped earth')
+    stones = [k.ramp('slate%d'%i,(65,63,61),c, mottle=.23) for i,c in enumerate(
+        [(157,146,115),(154,152,125),(131,135,112),(184,165,122)])]
+    moss = k.matte('moss',(108,145,46),.33)
+    for i in range(51):
+        a = i*tau/51
+        if i in (2,3,14,21,22,23,31,37,45,46):
             continue
-        def height(u):
-            return 2.13 - 1.7*u*(1-u)
-        k.pole('string',[(px-157*j/20,95,height(j/20)) for j in range(21)],.031,cord)
-        for j in range(1,6):
-            u = j/6
-            tx = px-157*u
-            top = height(u)-rand.uniform(.12,.32)
-            k.pole('loop',[(tx,95,height(u)),(tx,95,top-.07)],.024,cord)
-            k.box('name tag',tx,95-(top-.69)*C.LIFT,17,5,top-.69,top,maple if j%3 else cedar)
+        da, r, w = u(.038,.058), u(509,524), u(20,34)
+        points = [(-1,-.73),(-.67,-1),(.83,-1),(1,-.53),(.9,.89),(.48,1),(-.84,.94),(-1,.38)]
+        def pave(s,h):
+            return [radial(a+da*t*s, r+w*v*s, h) for t,v in points]
+        t = pick(stones)
+        b.rings([pave(1,-4),pave(1,5),pave(.84,10)],lambda j,l: humus if j==0 else t,t)
+        if rng.random()<.52:
+            x,y,z=radial(a-da*.6,r+w*.47,11)
+            for _ in range(5):
+                b.sheet(oval(x+u(-9,9),y+u(-7,7),z+u(0,1),u(5,10),u(3,7),7,rough=.27),moss)
+    for i in range(780):
+        a,r=u(0,tau),u(120,595)
+        if i>300:
+            r = rng.gauss(court(a),39)
+        x,y,z=radial(a,r,4)
+        w=u(1,7)
+        b.rings([oval(x,y,z-2,w,w*.65,5),oval(x-1,y,z+w*.41,w*.7,w*.4,5)],
+                lambda j,l: humus,pick(stones))
+    b.flush('worn paving, moss and grit')
+
+    bark = [k.ramp('bark%d'%i,(58,40,44),c,mottle=.21) for i,c in enumerate(
+        [(125,76,46),(162,103,48),(104,64,43),(139,90,50)])]
+    heart = k.matte('end grain',(219,155,78),.21)
+    cord = k.matte('vermilion cord',(184,49,28))
+    def root(path, buried=.48):
+        rows = []
+        for i,(x,y,z,w) in enumerate(path):
+            p,q = path[max(0,i-1)],path[min(len(path)-1,i+1)]
+            a = atan2(q[1]-p[1],q[0]-p[0])
+            rows.append([(x-sin(a)*w*cos(t), y+cos(a)*w*cos(t), z+w*(sin(t)*buried-.07))
+                         for t in [j*tau/10 for j in range(10)]])
+        b.rings(rows,lambda j,i: bark[(0,3,1,3,2,0,0,0,0,2)[i]], bark[2])
+    for i in range(10):
+        a, length = tau*i/10 + u(-.13,.13), u(608,913)
+        path = []
+        for j in range(36):
+            t=j/35
+            r = 72+length*t
+            theta = a+.14*sin(t*6+i)+.042*sin(t*15+i)
+            x,y,z=radial(theta,r,3)
+            path.append((x,y,z+5*sin(t*19+i), (1-t)**.68*(u(23,35)+6*sin(t*17))))
+        root(path,.40)
+        for j in (6,14,22):
+            x,y,z,w = path[j]
+            sign=pick([-1,1])
+            root([(x+cos(a+sign*(.43+t*.79))*t*202,y+sin(a+sign*(.43+t*.79))*t*144,
+                   z-7*t+4*sin(t*11),w*.56*(1-t)+.3) for t in [l/11 for l in range(12)]])
+    b.flush('half-buried runners')
+
+    # Root cradle above the far edge. Stepped cut, annular growth rings,
+    # asymmetric split bark. The little plaque leans inside the hollow.
+    sx,sy = 405,125
+    sz = height(sx,sy)
+    for i in range(14):
+        a = i*tau/14
+        spread=u(116,201)
+        path=[]
+        for j in range(15):
+            t=j/14
+            r=55+spread*t*t
+            theta=a+.9*t+.14*sin(t*7)
+            x,y=sx+cos(theta)*r,sy+.63*sin(theta)*r
+            drop=max(0,hypot((x-X)/RX,(y-Y)/RY)-.99)*850
+            path.append((x,y,height(x,y)+119*(1-t)**3-drop,36*(1-t)+3))
+        root(path,.89)
+    angles = [j*tau/42 for j in range(42)]
+    def bole(s,h,ragged):
+        return [(sx+s*cos(a)*r,sy+s*sin(a)*r*.78,sz+h+ragged*(10*sin(5*a)+8*cos(9*a)))
+                for a in angles for r in [1+.046*sin(9*a)+.04*sin(4*a)]]
+    b.rings([bole(114,-17,0),bole(87,61,.5),bole(85,145,1),
+             bole(72,150,1),bole(64,144,1),bole(58,146,1),bole(48,142,1),bole(44,138,1),bole(33,118,.1)],
+            lambda j,i: bark[(i*7+i//3)%4] if j<2 else (heart if j in (2,4,6) else bark[0]),bark[2])
+    # Narrow root ends wrap over the near scarp, below the playable shelf.
+    for i in range(29):
+        a, length = u(.03, pi), u(145,570)
+        path=[]
+        for j in range(17):
+            t=j/16
+            theta=a+.054*sin(t*9+i)
+            x,y,z=summit(theta,rim(theta)*(.95+.12*sin(pi*t)))
+            path.append((x,y,z+18-t*length,22*(1-t)+1))
+        root(path,.76)
+    b.flush('tree of names')
+    def stick(x,y,z,xx,yy,zz,w,mat):
+        k.pole('timber',[(x,y,z/64),(xx,yy,zz/64)],w/64,mat)
+    for i,(x,y,dx) in enumerate([(160,161,-17),(301,147,10),(489,131,-6),(585,115,14)]):
+        z=height(x,y)
+        stick(x,y,z-13,x+dx,y,z+131,10,bark[1])
+        stick(x+dx,y,z+128,x+dx,y,z+134,11,heart)
+        if i%2:
+            def line(t):
+                return (px+(x+dx-px)*t,py+(y-py)*t,(pz+(z-pz)*t+114-111*t*(1-t))/64)
+            k.pole('hemp',[line(j/18) for j in range(19)],.034,bark[2])
+            for j in range(1,5):
+                tx,ty,tz=line(j/5)
+                top=tz*64-14
+                stick(tx,ty,tz*64+4,tx,ty,top-7,2,cord)
+                k.box('hanging tag',tx,ty-(top-41)*C.COS_E,21,5,(top-41)/64,top/64,bark[0],heart)
+                k.box('blank face',tx,ty+3-(top-38)*C.COS_E,18,2,(top-38)/64,(top-2)/64,heart)
+        px,py,pz=x+dx,y,z
+    k.box('first tag',sx,sy-127*C.COS_E,26,7,127/64,185/64,heart)
+    stick(sx,sy+5,175,sx+3,sy+6,196,3,cord)
+
+    tags=[k.matte('tag%d'%i,tint,.16) for i,tint in enumerate(
+        [(202,141,76),(222,170,96),(181,114,55),(204,144,87)])]
+    for i in range(281):
+        a = u(0,tau)
+        r = u(220,798) if i<124 else min(791,max(158,rng.gauss(512,132)))
+        x,y,z=radial(a,r,6 if r<540 else 2)
+        phi=u(0,tau)
+        w=u(8,12)
+        def tagpoint(dx,dy,h):
+            return (x+w*(cos(phi)*dx-sin(phi)*dy), y+.8*w*(sin(phi)*dx+cos(phi)*dy), z+h)
+        shape=[(-1,-2),(1,-2),(1,1.44),(.53,2),(-.53,2),(-1,1.44)]
+        b.rings([[tagpoint(dx*s,dy*s,h) for dx,dy in shape] for h,s in [(-2,1),(4,1),(6,.9)]],
+                lambda j,l: bark[j],pick(tags))
+        b.sheet(oval(*tagpoint(0,1.21,6.4),3.5,2.9,7),bark[2])
+        if i%3:
+            for dx,dy,ex,ey,h in [(0,1.21,.21,2.45,7),(.21,2.45,-.46,3.22,7),(-.46,3.22,.4,3.64,6),(-.46,3.22,-.69,3.74,6)]:
+                b.sheet([tagpoint(dx-.15,dy,h),tagpoint(dx+.15,dy,h),tagpoint(ex+.13,ey,h),tagpoint(ex-.13,ey,h)],cord)
+    b.flush('281 blank name tags')
+
+    green = [k.matte('blade%d'%i,c) for i,c in enumerate(
+        [(64,116,51),(118,159,46),(149,183,59),(190,195,71),(63,124,67)])]
+    white, yellow = k.matte('daisies',(249,246,204)),k.matte('pollen',(253,187,42))
+    cap = k.matte('scarlet',(214,65,25))
+    for i in range(7600):
+        a=u(0,tau)
+        t=u(.38,.99)**.72 if i<5800 else .98+u(-.04,.02)
+        x,y,z=summit(a,t*rim(a))
+        if i<1200:
+            x,y,z=radial(a,court(a)+u(-32,52),3)
+        elif hypot(x-X,(y-Y)/.769)<court(atan2((y-Y)/.769,x-X)):
+            continue
+        size=u(9,17) if i%4 else u(22,37)
+        m=pick(green)
+        for _ in range(rng.randint(4,9)):
+            dx,dy=x+u(-14,14),y+u(-10,10)
+            w,h=u(1,4.5),u(.45,1.12)*size
+            b.sheet([(dx-w,dy,z-3),(dx+w,dy,z-3),(dx+u(-.87,.94)*h,dy+u(-6,6),z+h)],pick(green) if _%3 else m)
+        if i%23==2:
+            for _ in range(rng.randint(1,4)):
+                xx,yy=x+u(-18,18),y+u(-12,12)
+                zz=z+u(9,25)
+                b.sheet([(xx-1,yy,z),(xx+1,yy,z),(xx+2,yy,zz)],m)
+                for j in range(5):
+                    b.sheet(oval(xx+4*cos(1.26*j),yy+3*sin(1.26*j),zz,3.8,3,5),white if i%2 else yellow)
+                b.sheet(oval(xx,yy,zz+1,3,2.5,6),yellow)
+    b.flush('meadow')
+    for i in range(19):
+        x,y,z=summit(u(0,tau),u(.9,.96))
+        for _ in range(3):
+            xx,yy=x+u(-35,35),y+u(-19,19)
+            r=u(7,17)
+            b.rings([oval(xx,yy,z+h*r,w*r,w*.78*r) for h,w in
+                     [(-.6,.34),(1.08,.33),(1.13,1),(1.43,.99),(2,.46)]],
+                    lambda j,l: white if j<2 else cap, cap)
+            b.sheet(oval(xx-4,yy,z+r*2.01,3,2.3),white)
+    b.flush('mushrooms')
+
+
+def render(work):
+    from kit import Kit
+    k = Kit(work,48)
+    build(k)
+    k.save(work/'master-canvas.blend')
+    k.render(work/'field.png')
 
 
 def join(work):
     import json
-    import numpy as np
+    import shutil
     from PIL import Image
     import joinlib as J
     out = C.ROOT / C.OUT_ROOT / FIELD_ID
     base = C.ROOT / 'assets/production/battle/original-opus-v1/fields' / FIELD_ID
     base.mkdir(parents=True, exist_ok=True)
-    rgb, _ = J.lay_props(np.asarray(Image.open(work/'ground.png'), dtype='f'),
-                         np.asarray(Image.open(work/'props.png').convert('RGBA')))
-    full = Image.fromarray(np.clip(rgb+.5, 0, 255).astype('uint8'))
-    full.save(work/'canvas.png')
+    out.mkdir(parents=True, exist_ok=True)
+    full = Image.open(work/'field.png')
+    if full.size != (C.CANVAS_W, C.CANVAS_H) or full.getchannel('A').getextrema()[0] != 255:
+        raise ValueError('incomplete canvas')
+    full = full.convert('RGB')
     frame = out/'frame-00.webp'
-    for q in (90, 86, 82, 78, 74, 70, 66):
+    for q in (84, 78, 72, 66, 60, 54, 48, 42):
         full.save(frame, quality=q, method=6)
         if frame.stat().st_size <= 510000:
             break
     centre = base/'frame-00.webp'
     Image.open(frame).crop((C.OX, C.OY, C.OX+C.BASE_W, C.OY+C.BASE_H)).save(centre, quality=92, method=6)
     blend = out/'master-canvas.blend'
+    shutil.copyfile(work/blend.name, blend)
     info = dict(fieldId=FIELD_ID, canvasWorldPx=full.size, playOffsetWorldPx=[C.OX, C.OY],
                 worldScale=4, camera=dict(elevationDegrees=52, nativePixelsPerUnit=16, centreNative=[208, 136]),
                 frame=dict(src=frame.name, sha256=J.sha(frame), bytes=frame.stat().st_size, quality=q),
@@ -156,7 +388,7 @@ def join(work):
 
 
 if __name__ == '__main__':
-    directory = Path(sys.argv[1])
-    directory.mkdir(parents=True, exist_ok=True)
-    {'ground': ground, 'join': join}[sys.argv[2]](directory)
-
+    if '--' in sys.argv:
+        render(Path(sys.argv[sys.argv.index('--')+1]))
+    elif sys.argv[2] == 'join':
+        join(Path(sys.argv[1]))
