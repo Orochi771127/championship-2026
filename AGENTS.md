@@ -59,6 +59,8 @@ Read-only work reports without updating project state. Documentation/skill chang
 
 Commit, push, merge, deploy, rebase, reset and deletion require applicable authorization. Publication of an earlier snapshot does not authorize a later batch, and a successful build does not itself authorize publication.
 
+Before every merge, wait for the automatic review, answer each review comment with a fix or a written reason, one by one, and run `node scripts/review-gate.mjs <PR number>`; it must say READY. When no automatic review was finished, a fresh agent that has not seen the implementation reviews the diff. [REVIEW.md](REVIEW.md) says how to review, post and answer. GitHub accepts a merge into `main` only when the `deterministic-tests` check passed.
+
 ## External product-reference research
 
 Before starting new research into Digimon or other commercial reference games, read:
