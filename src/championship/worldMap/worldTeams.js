@@ -207,6 +207,7 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
     news('RIVAL_HOSTILE', team.record, { reason, x: team.tamer.x, y: team.tamer.y, seat });
   }
   function calm(team, seat = team.foe) {
+    if (team.foe) ctx.standDown(team.id, team.foe);
     feuds.delete(team.id); team.record.feud = false; team.calmAt = 0; team.focusId = null; team.foe = null;
     news('RIVAL_CALM', team.record, { seat });
   }

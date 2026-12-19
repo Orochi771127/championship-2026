@@ -159764,7 +159764,7 @@
     },
     {
       "path": "src/championship/text/zhHans.terms.js",
-      "sha256": "0fa586afbd658223f59bd2a1c58dab61847c1063bc85c43e48744929d0315a90"
+      "sha256": "585aa8db27cec74163206fc95274201553f87a2909d9c72cdfa08fda35d1f3f7"
     },
     {
       "path": "src/championship/text/zhHant.js",
@@ -161801,7 +161801,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMapSession.js",
-      "sha256": "b5b072e8ff397d17d404a3a6219f80970a6f7238366623e5ff7410fcf331f538"
+      "sha256": "a2b7d5961899eeb06fdd16fedf9fb4c89cbfe280e68bf217807887ba4113a2d1"
     },
     {
       "path": "src/championship/worldMap/worldLayoutPlanner.js",
@@ -161833,7 +161833,7 @@
     },
     {
       "path": "src/championship/worldMap/worldBattle.js",
-      "sha256": "153c4713ff36c9c2ab889f07344b67a99490c1262f17a8e553b5738ee7ef1e52"
+      "sha256": "47a3089a1ed1f4326a9ef392915a7a4274517c510c581e0a6540b09ddc8ec439"
     },
     {
       "path": "src/championship/worldMap/worldBattleAi.js",
@@ -161877,7 +161877,7 @@
     },
     {
       "path": "src/championship/worldMap/worldTeams.js",
-      "sha256": "3f0659c42e6db4bedb3945315afd80d6a02581fefe0a4173383310108e694e6d"
+      "sha256": "88c5343a2f8cdd2befe00d7b8bfc37a112b98c54ab9c1d56aeb6b045f129efa5"
     },
     {
       "path": "src/championship/worldMap/worldLootFx.js",
@@ -168414,7 +168414,7 @@
     },
     {
       "path": "privacy.html",
-      "sha256": "093fc81a555b2b92d5696d14fa8d3e9f66151a75b08fcf1563cf12fbb3643850"
+      "sha256": "5c09f99c69a6a86cc95b6bfc30b6486fe0732c965397caa468eab33ad5e9d5c4"
     },
     {
       "path": "src/championship/app/playerAnalyticsBridge.js",
@@ -168470,7 +168470,7 @@
     },
     {
       "path": "src/championship/worldMap/worldOnline.js",
-      "sha256": "aafb550f04a6e846d008c361c36131f6958a8cfc67e1381a0512f1f2a46b8b43"
+      "sha256": "c0768f94cb8e7b3a7f39cba61c085b37b0d64267de32ce4498434c0d1d98fe0e"
     },
     {
       "path": "src/championship/worldMap/worldWire.js",
