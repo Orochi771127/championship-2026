@@ -47,6 +47,29 @@ test('a shorter chain (the arena clock) is stretched, not cut', () => {
   assert.deepEqual(cues, ['RING:0', 'RING:1', 'RING:2', 'RING:3', 'RING:4', 'PILLAR']);
 });
 
+test('reduced motion draws the landed rings without sparks frozen round them', () => {
+  const sparks = [];
+  class Graphics {
+    constructor() { this.zIndex = 0; this.visible = true; this.line = 0; }
+    clear() { return this; } destroy() {}
+    moveTo() { this.line = 0; return this; }
+    lineTo() { this.line++; return this; }
+    // A spark is the only single straight line stroked in plain white.
+    stroke(style) { if (this.line === 1 && style.color === 0xffffff) sparks.push(style.alpha); this.line = 0; return this; }
+  }
+  for (const name of ['poly', 'circle', 'ellipse', 'rect', 'arc', 'fill']) Graphics.prototype[name] = function () { this.line = 0; return this; };
+  const wrapFrames = BATTLE_BURST_WRAP_FRAMES + BATTLE_BURST_CHAIN_FRAMES, seen = {};
+  for (const reducedMotion of [false, true]) {
+    const shell = createBattleBurstShell({PIXI: {Graphics}, layer: {addChild() {}}, reducedMotion});
+    sparks.length = 0;
+    for (let f = BATTLE_BURST_WRAP_FRAMES; f < wrapFrames; f++) shell.update(0, {x: 0, y: 0, width: 50, height: 80, zIndex: 1, burst: {phase: 'WRAP', tier: 2, wrapFrame: f, wrapFrames}});
+    seen[reducedMotion] = sparks.length;
+    shell.dispose();
+  }
+  assert.ok(seen.false > 0, 'the sparks fly when motion is on');
+  assert.equal(seen.true, 0);
+});
+
 test('the rings wrap the fighter: their far half is drawn behind it', () => {
   const front = [], back = [];
   class Graphics {
