@@ -113,7 +113,7 @@ import { createStoryVnDirector } from '../presentation/story/storyVnDirector.js'
 import { playStoryVnCue } from '../presentation/story/storyVnAudio.js';
 import { storyVnText } from '../text/storyVnText.js';
 import { storyStageText } from '../text/storyStageText.js';
-import { mainLineState, mainLineNeeds } from '../data/storyMainLine.js';
+import { MAIN_LINE_CHAPTERS, mainLineState, mainLineNeeds, mainLineNameFade } from '../data/storyMainLine.js';
 import { STORY_VN_CHAPTERS, storyVnChapterStates, storyVnRewardKey } from '../data/storyVnCampaign.js';
 import { mountAmbience } from './ui/ambienceLayer.js';
 import {mountInteractiveTutorialPreview,isInteractiveTutorialPreviewLocation,shouldOfferInteractiveTutorial,tutorialGuideLesson} from './interactiveTutorialPreview.js';
@@ -578,6 +578,7 @@ let app = null;
 let view = null;
 // Story theater run and its battle (declared early: the screen subscription reads them).
 let vnRun = null;
+let storyScored = false; // a story scene chose the music: the screens leave it alone until the scene ends
 let storyBattle = null;
 let raisingSource = null;
 let expeditionSource = null;
@@ -952,6 +953,7 @@ setGuideAppearance(settings.store.get().guideAppearance);
 settings.store.subscribe((values,changed)=>{if(changed.includes('guideAppearance'))setGuideAppearance(values.guideAppearance);});
 const tutorialMusicAttempts=new WeakMap();let tutorialMusicSequence=0;
 function syncMusic(){
+  if(storyScored)return;
   if(dataArenaSession)return; // the arena picks its own cues on the shared music presentation
   if(openingFilm?.isPlaying()){music.setScene(null);return;}
   if(!titleScreen.hidden){const cue=selectOriginalMusic({titleVisible:true,openingVisible:!document.getElementById('cm-opening').hidden});music.setScene(cue.id);return;}
@@ -4184,6 +4186,10 @@ async function playVnChapter(chapterId, { source = 'map', from = null } = {}) {
     runBattle: request => runWaveRun({ mode: 'STORY', encounterId: request.encounterId ?? null, bossPresets: request.presetIndices,
       partnerInstanceId: partner.resident.creatureId, signal: request.signal }),
     cue: name => playStoryVnCue(name, settings.audio.output('sfx')),
+    output: () => settings.audio.output('sfx'),
+    music: { inspect: () => music.inspect(), setScene: (...cue) => { storyScored = true; music.setScene(...cue); } },
+    // The partner's name fades with the chapter, not with the save (data/storyMainLine.js).
+    nameFade: mainLineNameFade(MAIN_LINE_CHAPTERS.find(row => row.play.vnChapterId === chapterId)?.id),
     boardItems: unionBoardItems,
     // Every main chapter ends with a bond moment, so the bond total is the main chapters cleared (no new save key).
     recordBond: () => storyVnStates().filter(state => !state.side && !state.hub && state.state === 'cleared').length,
@@ -4212,6 +4218,7 @@ async function playVnChapter(chapterId, { source = 'map', from = null } = {}) {
     return result;
   } finally {
     vnRun = null;
+    if (storyScored) { storyScored = false; syncMusic(); }
     delete root.dataset.storyPlaying;
     delete document.body.dataset.storyStage;
     if (!root.hidden && typeof setActionPortraitsSuspended === 'function') setActionPortraitsSuspended(root, false);

@@ -1,3 +1,5 @@
+@import "./storyVnFx.css";
+
 /* Story mode: half-body visual novel (OWNER_APPROVED_ADAPTATION 2026-11-11).
  * presentation/story/storyVnStage.js + storyVnTheater.js. A painted scene
  * plate, partners standing on its ground line, large Database-art busts and a
@@ -188,8 +190,8 @@
 /* ---- chrome ---- */
 .cm-vn__top { position: absolute; z-index: 6; left: var(--vn-safe-x); right: var(--vn-safe-x); top: max(10px, env(safe-area-inset-top)); display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; pointer-events: none; }
 .cm-vn__chapter { margin: 0; padding: 5px 14px; border-radius: 999px; font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; letter-spacing: 0.04em; background: rgba(8, 25, 27, 0.78); border: 1px solid var(--vn-gold-dim); max-width: calc(50 * var(--cm-vw, 1vw)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cm-vn__controls { display: flex; gap: 6px; pointer-events: auto; }
-.cm-vn__key { min-height: 34px; padding: 4px 12px; border-radius: 8px; font: inherit; font-size: calc(13px * var(--text-scale, 1)); font-weight: 800; color: var(--vn-ink); background: rgba(8, 25, 27, 0.82); border: 1.5px solid var(--vn-gold-dim); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.cm-vn__controls { display: flex; flex-shrink: 0; gap: 6px; pointer-events: auto; }
+.cm-vn__key { min-width: 44px; min-height: 44px; justify-content: center; padding: 4px 12px; border-radius: 8px; font: inherit; font-size: calc(13px * var(--text-scale, 1)); font-weight: 800; color: var(--vn-ink); background: rgba(8, 25, 27, 0.82); border: 1.5px solid var(--vn-gold-dim); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .cm-vn__key[aria-pressed="true"] { background: rgba(214, 191, 134, 0.28); border-color: var(--vn-gold); }
 .cm-vn__key:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .cm-vn__kbd { font: 700 calc(10px * var(--text-scale, 1)) ui-monospace, monospace; padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, 0.85); color: #10292b; }
@@ -311,8 +313,8 @@
   .cm-vn__line { font-size: calc(15px * var(--text-scale, 1)); line-height: 1.55; }
   .cm-vn__prompt { bottom: auto; top: calc(var(--vn-scene-h) - 46px); }
   .cm-vn__choices { bottom: calc(var(--vn-box-h) + var(--vn-safe-b) + 12px); }
-  .cm-vn__chapter { max-width: calc(40 * var(--cm-vw, 1vw)); }
-  .cm-vn__key { padding: 4px 9px; font-size: calc(12px * var(--text-scale, 1)); }
+  .cm-vn__chapter { min-width: 0; padding-inline: 6px; max-width: calc(40 * var(--cm-vw, 1vw)); }
+  .cm-vn__key { padding: 4px 7px; font-size: calc(12px * var(--text-scale, 1)); }
   .cm-vn__key--skip .cm-vn__kbd { display: none; }
   .cm-vn__objectives { top: calc(var(--vn-scene-h) - 8px); right: var(--vn-safe-x); min-width: 0; max-width: calc(52 * var(--cm-vw, 1vw)); z-index: 4; }
 }

@@ -13,19 +13,24 @@ const freezeDeep = value => {
 
 export const STORY_STAGE_COPY = withHans(freezeDeep({
   "zh-Hant": {
-    LINE_NEXT: "主線下一步", LINE_READ: "看故事", LINE_CHAPTER: "第 {n} 章", LINE_NEED_STAGE: "先打贏 {stage}", LINE_DONE: "主線完結"
+    LINE_NEXT: "主線下一步", LINE_READ: "看故事", LINE_CHAPTER: "第 {n} 章", LINE_NEED_STAGE: "先打贏 {stage}", LINE_DONE: "主線完結",
+    GOOD_NIGHT: "晚安。", KNOCK: "敲兩下", LORD: "螺旋領主"
   },
   en: {
-    LINE_NEXT: "Next on the main line", LINE_READ: "Read the story", LINE_CHAPTER: "Chapter {n}", LINE_NEED_STAGE: "Win {stage} first", LINE_DONE: "Main line complete"
+    LINE_NEXT: "Next on the main line", LINE_READ: "Read the story", LINE_CHAPTER: "Chapter {n}", LINE_NEED_STAGE: "Win {stage} first", LINE_DONE: "Main line complete",
+    GOOD_NIGHT: "Good night.", KNOCK: "Tap twice", LORD: "Spiral Lord"
   },
   ja: {
-    LINE_NEXT: "メインの続き", LINE_READ: "物語を見る", LINE_CHAPTER: "第{n}章", LINE_NEED_STAGE: "先に{stage}をクリア", LINE_DONE: "メイン完結"
+    LINE_NEXT: "メインの続き", LINE_READ: "物語を見る", LINE_CHAPTER: "第{n}章", LINE_NEED_STAGE: "先に{stage}をクリア", LINE_DONE: "メイン完結",
+    GOOD_NIGHT: "おやすみ。", KNOCK: "2回ノック", LORD: "螺旋の主"
   },
   th: {
-    LINE_NEXT: "ขั้นต่อไปของเส้นทางหลัก", LINE_READ: "ดูเนื้อเรื่อง", LINE_CHAPTER: "บทที่ {n}", LINE_NEED_STAGE: "ชนะ {stage} ก่อน", LINE_DONE: "จบเส้นทางหลักแล้ว"
+    LINE_NEXT: "ขั้นต่อไปของเส้นทางหลัก", LINE_READ: "ดูเนื้อเรื่อง", LINE_CHAPTER: "บทที่ {n}", LINE_NEED_STAGE: "ชนะ {stage} ก่อน", LINE_DONE: "จบเส้นทางหลักแล้ว",
+    GOOD_NIGHT: "ราตรีสวัสดิ์", KNOCK: "เคาะสองครั้ง", LORD: "เจ้าแห่งเกลียว"
   },
   vi: {
-    LINE_NEXT: "Bước tiếp theo", LINE_READ: "Xem truyện", LINE_CHAPTER: "Chương {n}", LINE_NEED_STAGE: "Thắng {stage} trước", LINE_DONE: "Hoàn thành tuyến chính"
+    LINE_NEXT: "Bước tiếp theo", LINE_READ: "Xem truyện", LINE_CHAPTER: "Chương {n}", LINE_NEED_STAGE: "Thắng {stage} trước", LINE_DONE: "Hoàn thành tuyến chính",
+    GOOD_NIGHT: "Ngủ ngon.", KNOCK: "Gõ hai lần", LORD: "Chúa Tể Xoắn Ốc"
   }
 }));
 

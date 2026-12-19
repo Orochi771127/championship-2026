@@ -70,19 +70,20 @@ export function createStoryVnTheater({ doc = globalThis.document, host = doc.bod
   const later = (fn, ms) => { const t = setTimer(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
   const cancel = t => { if (t) { clearTimer(t); timers.delete(t); } };
   let auto = false, fastForward = false, pending = null, typer = null, autoTimer = null, previousFocus = null;
-  let onSkip = null, onQuit = null, disposed = false;
+  let onSkip = null, onQuit = null, onAdvance = null, onLog = null, disposed = false;
   const history = [];
 
-  function setAuto(value) { auto = Boolean(value); autoKey.setAttribute("aria-pressed", String(auto)); root.dataset.auto = String(auto); if (auto && pending?.phase === "done") armAuto(); }
+  function setAuto(value) { cancel(autoTimer); autoTimer = null; auto = Boolean(value); autoKey.setAttribute("aria-pressed", String(auto)); root.dataset.auto = String(auto); if (auto && pending?.phase === "done") armAuto(); }
   function armAuto() { cancel(autoTimer); autoTimer = null; if (!auto || !log.hidden || !pending) return; const length = pending.text.length; autoTimer = later(() => { if (pending?.phase === "done" && log.hidden) advance(); }, VN_AUTO_BASE_MS + VN_AUTO_PER_CHAR_MS * Math.min(90, length)); }
   function settle() { if (pending?.phase !== "typing") return; cancel(typer); typer = null; pending.phase = "done"; line.textContent = pending.text; box.dataset.phase = "done"; armAuto(); }
   function advance() {
     if (!log.hidden) { showLog(false); return; }
-    if (!pending) return;
+    if (!pending) { onAdvance?.(); return; }
     if (pending.phase === "typing") { settle(); return; }
     const done = pending; pending = null; cancel(autoTimer); autoTimer = null; done.resolve();
   }
   function showLog(open) {
+    onLog?.(open);
     log.hidden = !open; logKey.setAttribute("aria-pressed", String(open)); root.dataset.log = String(open);
     if (open) {
       cancel(autoTimer); autoTimer = null;
@@ -117,7 +118,9 @@ export function createStoryVnTheater({ doc = globalThis.document, host = doc.bod
     stageHost,
     get isOpen() { return !root.hidden; },
     get auto() { return auto; },
-    open({ label = "", onSkip: skip = null, onQuit: quit = null } = {}) {
+    remember,
+    open({ label = "", onSkip: skip = null, onQuit: quit = null, onAdvance: step, onLog: hold } = {}) {
+      onAdvance = step; onLog = hold;
       previousFocus = doc.activeElement;
       onSkip = skip; onQuit = quit; chapter.textContent = label;
       history.length = 0; showLog(false); setAuto(false);
@@ -132,7 +135,10 @@ export function createStoryVnTheater({ doc = globalThis.document, host = doc.bod
       const card = el(doc, "div", "cm-vn-title");
       card.append(el(doc, "p", "cm-vn-title__kicker", kicker), el(doc, "h2", "cm-vn-title__title", title), el(doc, "p", "cm-vn-title__sub", sub));
       layer.replaceChildren(card); layer.hidden = false; layer.dataset.kind = "title";
-      await new Promise(resolve => { const t = later(resolve, fastForward ? 300 : ms); layer.addEventListener("click", () => { cancel(t); resolve(); }, { once: true }); });
+      await new Promise(resolve => {
+        const finish = () => { cancel(t); layer.removeEventListener("click", finish); resolve(); };
+        const t = later(finish, fastForward ? 300 : ms); layer.addEventListener("click", finish);
+      });
       layer.hidden = true; layer.replaceChildren();
     },
     location(value) {
@@ -140,12 +146,15 @@ export function createStoryVnTheater({ doc = globalThis.document, host = doc.bod
       location.classList.remove("is-in"); void location.offsetWidth; if (value) location.classList.add("is-in");
     },
     /** One line. `overwrite` types the first text, then glitches it into the second. Resolves on advance. */
-    say({ name: speaker = "", sub: caption = "", side = "left", faction = "", narrator = false, text: said = "", overwrite = null } = {}) {
+    say({ name: speaker = "", sub: caption = "", side = "left", faction = "", narrator = false, text: said = "", overwrite = null, voice = "", nameFade = 0, blank = false } = {}) {
       box.hidden = false; choices.hidden = true;
       box.dataset.side = side; box.dataset.narrator = String(narrator); box.dataset.faction = faction || "";
-      name.textContent = speaker; sub.textContent = caption; plate.hidden = narrator || !speaker; sub.hidden = !caption;
+      name.dataset.fade = String(nameFade); box.dataset.voice = voice;
+      delete box.dataset.glitch;
+      const shown = nameFade === 5 || blank ? "" : speaker;
+      name.textContent = shown; sub.textContent = caption; plate.hidden = narrator || !(speaker || blank || nameFade); sub.hidden = !caption;
       cancel(typer); cancel(autoTimer);
-      live.textContent = speaker ? `${speaker}: ${overwrite ?? said}` : overwrite ?? said;
+      live.textContent = shown ? `${shown}: ${overwrite ?? said}` : overwrite ?? said;
       return new Promise(resolve => {
         const entry = { text: said, phase: "typing", resolve };
         pending = entry;
@@ -153,9 +162,9 @@ export function createStoryVnTheater({ doc = globalThis.document, host = doc.bod
         const finishOverwrite = () => {
           if (!overwrite || pending !== entry) return;
           box.dataset.glitch = "on";
-          later(() => { if (pending !== entry) return; delete box.dataset.glitch; entry.text = overwrite; line.textContent = overwrite; remember({ name: speaker, text: overwrite }); armAuto(); }, fastForward ? 0 : 520);
+          later(() => { if (pending !== entry) return; delete box.dataset.glitch; entry.text = overwrite; line.textContent = overwrite; remember({ name: shown, text: overwrite }); armAuto(); }, fastForward ? 0 : 520);
         };
-        remember({ name: speaker, text: said });
+        remember({ name: shown, text: said });
         if (fastForward || reducedMotion) {
           line.textContent = said; entry.phase = "done"; box.dataset.phase = "done";
           if (overwrite) { finishOverwrite(); }
@@ -163,19 +172,24 @@ export function createStoryVnTheater({ doc = globalThis.document, host = doc.bod
           else armAuto();
           return;
         }
-        const chars = Array.from(said); let i = 0;
+        const chars = typeof Intl.Segmenter === "function"
+          ? Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(said), g => g.segment)
+          : Array.from(said);
+        const speed = ({ small: 47, far: 38, shout: 16, phone: 29 })[voice] ?? VN_TYPE_MS;
+        let i = 0;
         const step = () => {
           if (pending !== entry) return;
           i += 1; line.textContent = chars.slice(0, i).join("");
           if (i >= chars.length) { entry.phase = "done"; box.dataset.phase = "done"; typer = null; if (overwrite) { later(finishOverwrite, 650); return; } armAuto(); return; }
-          typer = later(step, VN_TYPE_MS);
+          typer = later(step, speed);
         };
-        typer = later(step, VN_TYPE_MS);
+        typer = later(step, speed);
       });
     },
     hideBox() { box.hidden = true; },
     /** Choices; resolves with the chosen index. */
     choose({ prompt = "", options = [] } = {}) {
+      box.dataset.voice = "";
       box.hidden = !prompt; if (prompt) { name.textContent = ""; plate.hidden = true; line.textContent = prompt; box.dataset.phase = "done"; box.dataset.narrator = "true"; }
       cancel(autoTimer);
       return new Promise(resolve => {
@@ -307,6 +321,8 @@ export function createStoryVnTheater({ doc = globalThis.document, host = doc.bod
       for (const t of timers) clearTimer(t); timers.clear();
       pending?.resolve(); pending = null;
       doc.removeEventListener("keydown", onKey);
+      onSkip = onQuit = onLog = onAdvance = null;
+      root.getAnimations?.({ subtree: true }).forEach(animation => animation.cancel());
       root.remove();
     }
   });

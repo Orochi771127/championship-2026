@@ -6,15 +6,15 @@
 // from the Database hero art (head-framed by the 218-partner cut-in
 // calibration, monsterVisualAnchors218.js).
 //
-// DOM + CSS only: motion is transform / opacity through CSS and Web
-// Animations. No requestAnimationFrame loop, no canvas, no WebGL context and
-// no second ticker, so the shared Pixi stage stays the only GPU owner. It owns
-// no game state and writes nothing.
-
+// The short strike canvas shares the actor plane. All scene timelines are local.
+import { createStageClock, createStrike } from "./storyVnFx.js";
+import { createNameSignal } from "./storyVnKnock.js";
+import { createStoryCamera, createAtmosphere } from "./storyVnCamera.js";
+import { performGesture, resolveAction, STORY_SEQUENCES } from "./storyVnCast.js";
 import { createSpriteMotion, loadShowcaseMotion, showcaseFitScale, showcaseMotionAvailable, showcaseSpeciesId } from "../juicy/spriteMotionPlayer.js";
 import { juicyPortrait } from "../juicy/juicyArt.js";
 import { monsterVisualAnchor } from "../../data/monsterVisualAnchors218.js";
-import { STORY_VN_SEQUENCES, storyVnBackground } from "../../data/storyVnCampaign.js";
+import { storyVnBackground } from "../../data/storyVnCampaign.js";
 import { storyVnExpression } from "../../data/storyVnExpressions.js";
 import { AI_CHAN_PORTRAITS, resolveGuideAppearance } from "../aiChanGuide.js";
 
@@ -43,20 +43,11 @@ function el(doc, tag, className, html) {
 }
 
 // ---- motion loading -----------------------------------------------------------
-const motionCache = new Map();
-/** The five story sequences of one species, loaded once per page. */
-export function loadStoryVnMotion(speciesIndex, { href = globalThis.location?.href, fetchImpl } = {}) {
+// Keep fetched metadata local to the chapter. The browser caches atlas bytes.
+export function loadStoryVnMotion(speciesIndex, { href = globalThis.location?.href, fetchImpl, signal } = {}) {
   const speciesId = showcaseSpeciesId(speciesIndex);
   if (!speciesId || !showcaseMotionAvailable(speciesId, href)) return Promise.reject(new Error("STORY_VN_MOTION_UNAVAILABLE"));
-  let entry = motionCache.get(speciesId);
-  if (!entry) {
-    // Owner 2026-11-26: story stage actors keep the high-detail set (detail).
-    entry = loadShowcaseMotion(speciesId, { baseUrl: href, sequences: Object.values(STORY_VN_SEQUENCES), detail: true, ...(fetchImpl ? { fetchImpl } : {}) });
-    entry.catch(() => { if (motionCache.get(speciesId) === entry) motionCache.delete(speciesId); });
-    motionCache.set(speciesId, entry);
-    while (motionCache.size > 18) motionCache.delete(motionCache.keys().next().value);
-  }
-  return entry;
+  return loadShowcaseMotion(speciesId, { baseUrl: href, sequences: STORY_SEQUENCES, detail: true, signal, fetchImpl });
 }
 
 /**
@@ -112,10 +103,15 @@ export function storyVnPlateLayout({ naturalWidth, naturalHeight, ground = 0.78,
 export function createStoryVnStage({
   host, doc = host?.ownerDocument ?? globalThis.document, reducedMotion = false,
   loadMotion = loadStoryVnMotion, portraitOf = juicyPortrait, expressionOf = storyVnExpression, motionPlates = true,
+  audio = {}, locale = "zh-Hant", timeScale = 1, stills = {},
   setTimer = globalThis.setTimeout, clearTimer = globalThis.clearTimeout
 } = {}) {
   if (!host) throw new TypeError("STORY_VN_STAGE_HOST");
+  reducedMotion ||= !motionPlates;
   const motionOk = !reducedMotion;
+  timeScale = timeScale === .25 ? .25 : 1;
+  const clock = createStageClock(doc, timeScale === .25 ? .25 : 1);
+  const loading = new AbortController(), motions = new Map();
   // Living plates: a looping 2.5D parallax clip over its still (the still shows until the clip
   // plays, and alone under reduced motion or the saver tier).
   const playClips = motionOk && motionPlates;
@@ -139,7 +135,12 @@ export function createStoryVnStage({
   const ground = el(doc, "div", "cm-vn-scene__ground");
   const fx = el(doc, "div", "cm-vn-fx", '<i class="cm-vn-fx__noise"></i><i class="cm-vn-fx__scan"></i><i class="cm-vn-fx__flash"></i><i class="cm-vn-fx__glow"></i>');
   const taps = el(doc, "div", "cm-vn-taps");
-  scene.append(...plates.map(plate => plate.slot), ambient, shade, ground, fx, taps);
+  const far = el(doc, "div", "cm-vn-far"), near = el(doc, "div", "cm-vn-near");
+  const canvas = el(doc, "canvas", "cm-vn-strike");
+  canvas.hidden = true;
+  far.append(...plates.map(plate => plate.slot), ambient, shade);
+  near.append(ground, canvas);
+  scene.append(far, near, fx, taps);
   const busts = { left: el(doc, "figure", "cm-vn-bust"), right: el(doc, "figure", "cm-vn-bust") };
   for (const [side, figure] of Object.entries(busts)) { figure.dataset.side = side; figure.hidden = true; figure.setAttribute("aria-hidden", "true"); }
   host.append(scene, busts.left, busts.right);
@@ -148,7 +149,25 @@ export function createStoryVnStage({
   const timers = new Set();
   let disposed = false, plateIndex = 0, plateSpec = null, plateLayout = null, groundY = null, speakingKey = null;
   const later = (fn, ms) => { const t = setTimer(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
-  const wait = (ms, instant) => new Promise(resolve => { if (instant || ms <= 0 || disposed) resolve(); else later(resolve, ms); });
+  const wait = (ms, instant) => clock.play(instant || disposed ? 0 : ms);
+  let geometry = { w: 390, h: 560, groundY: 448 };
+  const size = () => geometry;
+  const camera = createStoryCamera({ far, near, size, actors, motion: motionOk });
+  const atmosphere = createAtmosphere({ host, scene, near, far, reduced: reducedMotion, audio, plateOf: storyVnBackground, portraitOf });
+  const names = createNameSignal({ host, clock, reduced: reducedMotion, audio, locale });
+  const blows = createStrike({ canvas, clock, size, actors, play, face: setFacing, audio, reduced: reducedMotion });
+  let releaseImage = null, beatSerial = 0;
+  function finishBeat() {
+    beatSerial++;
+    clock.finish();
+    releaseImage?.();
+    for (const actor of actors.values()) for (const anim of actor.runs) anim.finish();
+    for (const node of [far, near]) node.getAnimations?.().forEach(run => run.finish());
+  }
+  function updateGeometry() {
+    geometry = { ...box(), groundY };
+    camera.layout(); blows.resize();
+  }
   const resizer = typeof globalThis.ResizeObserver === "function" ? new globalThis.ResizeObserver(() => { if (!disposed) relayout(); }) : null;
   resizer?.observe(scene);
 
@@ -167,16 +186,29 @@ export function createStoryVnStage({
   function relayout() {
     const live = plates[plateIndex];
     if (live?.slot.dataset.on === "true") placePlate(live); else groundY = box().h * STORY_VN_GROUND_IN_BOX;
-    for (const actor of actors.values()) if (!actor.runs.size) placeActor(actor);
+    updateGeometry();
+    for (const actor of actors.values()) {
+      placeActor(actor);
+      if (actor.sprite && !actor.runs.size) {
+        const scale = showcaseFitScale(actor.motion, { ...fitBox(actor.spec), maxNative: 8, minNative: 1 });
+        const factor = scale / actor.sprite.scale;
+        actor.body.style.scale = String(factor);
+        actor.bodyHeight = actor.unscaledHeight * factor;
+        actor.wrap.style.setProperty("--head", Math.round(actor.bodyHeight + 8) + "px");
+      }
+    }
     for (const side of ["left", "right"]) layoutBust(side);
   }
 
   // ---- plates ----
   async function setPlate(id, { cut = "fade", instant = false } = {}) {
     const spec = storyVnBackground(id);
+    const serial = beatSerial;
     if (!spec || disposed) return;
     const next = plates[1 - plateIndex], prev = plates[plateIndex];
     plateSpec = spec;
+    camera.set("wide", null, 0);
+    atmosphere.clear();
     scene.dataset.plate = id;
     scene.dataset.ambient = spec.ambient ?? "none";
     // Phones upright show a blurred copy of the scene behind the bust band (ui/storyVn.css).
@@ -184,15 +216,23 @@ export function createStoryVnStage({
     host.style?.setProperty?.("--vn-backdrop", `url("${new URL(spec.src, doc.baseURI ?? globalThis.location?.href).href}")`);
     await new Promise(resolve => {
       let done = false; const finish = () => { if (!done) { done = true; resolve(); } };
-      next.img.onload = finish; next.img.onerror = finish;
+      releaseImage = finish;
+      next.img.onload = () => {
+        next.img.hidden = false;
+        if (!disposed && plates[plateIndex] === next) relayout();
+        finish();
+      };
+      next.img.onerror = () => { next.img.hidden = true; finish(); };
       next.img.src = spec.src;
       if (next.img.complete && next.img.naturalWidth) finish();
-      later(finish, 2500);
+      later(finish, 360);
     });
     if (disposed) return;
-    placePlate(next);
+    releaseImage = null;
+    instant ||= serial !== beatSerial;
+    placePlate(next); updateGeometry();
     next.video.dataset.live = "false";
-    if (playClips && spec.motion) {
+    if (playClips && spec.motion && !instant) {
       next.video.src = spec.motion;
       try { next.video.play()?.catch?.(() => {}); } catch { /* autoplay refused: the still stays */ }
     }
@@ -220,45 +260,89 @@ export function createStoryVnStage({
     const grow = spec.scale ?? 1;
     return { width: Math.min(w * 0.34, 320) * grow, height: Math.min(h * 0.4, 280) * grow };
   }
+  function portraitBody(actor) {
+    actor.sprite?.dispose(); actor.sprite = null;
+    actor.body.style.scale = "";
+    const portrait = actor.spec.guide ? guidePortrait(actor.spec.form) : portraitOf(actor.species);
+    const fallback = () => {
+      actor.body.replaceChildren(el(doc, "i", "cm-vn-standin"));
+      actor.wrap.dataset.art = "standin";
+    };
+    actor.bodyHeight = Math.round(fitBox(actor.spec).height * .85);
+    actor.wrap.style.setProperty("--head", actor.bodyHeight + 8 + "px");
+    if (!portrait?.src) { fallback(); return; }
+    const img = actor.portrait = el(doc, "img", "cm-vn-actor__portrait");
+    img.alt = ""; img.onerror = fallback; img.src = portrait.src; img.decoding = "async"; img.draggable = false;
+    img.style.height = actor.bodyHeight + "px";
+    actor.facesRight = actor.spec.guide || heroFacesRight(actor.species, portrait);
+    if ((actor.facing > 0) !== actor.facesRight) img.style.transform = "scaleX(-1)";
+    actor.body.replaceChildren(img);
+    actor.wrap.dataset.art = "portrait";
+  }
   async function buildBody(actor) {
     actor.body.replaceChildren();
     actor.sprite?.dispose(); actor.sprite = null;
     let motion = null;
-    try { motion = await loadMotion(actor.species); } catch { motion = null; }
-    if (disposed) return;
+    if (actor.species != null) {
+      if (!motions.has(actor.species)) motions.set(actor.species, Promise.resolve()
+        .then(() => loadMotion(actor.species, { signal: loading.signal })).catch(() => null));
+      // A tap can settle even a cold network entrance. The same-species
+      // portrait stands in if the atlas manifest misses the loading window.
+      motion = await new Promise(resolve => {
+        const timer = later(() => resolve(null), 380);
+        releaseImage = () => resolve(null);
+        motions.get(actor.species).then(value => {
+          clearTimer(timer); timers.delete(timer);
+          resolve(value);
+        });
+      });
+      releaseImage = null;
+    }
+    if (disposed || actors.get(actor.key) !== actor) return;
     const fit = fitBox(actor.spec);
     if (motion) {
-      const sprite = createSpriteMotion({ doc, motion, scale: showcaseFitScale(motion, { ...fit, maxNative: 8, minNative: 2 }), reducedMotion });
+      // Trimmed cells can extend a few pixels below the native pivot. Correct
+      // the ground contact per cell, preserving the vertical arc of a jump.
+      motion = { ...motion, sequences: new Map([...motion.sequences].map(([id, cells]) =>
+        [id, cells.map(cell => id === 4 ? cell : { ...cell, oy: -cell.h })])) };
+      actor.motion = motion;
+      const scale = showcaseFitScale(motion, { ...fit, maxNative: 8, minNative: 1 });
+      const sprite = createSpriteMotion({ doc, motion, scale, reducedMotion, grounded: false });
       sprite.element.classList.add("cm-vn-actor__sprite");
       actor.body.append(sprite.element);
       actor.sprite = sprite;
-      actor.bodyHeight = sprite.height;
+      const idle = motion.sequences.get(0) ?? [];
+      actor.bodyHeight = idle.length ? Math.max(...idle.map(f => f.h * scale)) : sprite.height;
+      actor.unscaledHeight = actor.bodyHeight;
       sprite.setFacing(actor.facing);
-      sprite.play(STORY_VN_SEQUENCES.idle);
+      play(actor, "idle");
       actor.wrap.dataset.art = "motion";
-    } else {
-      const portrait = portraitOf(actor.species);
-      if (portrait?.src) {
-        const img = el(doc, "img", "cm-vn-actor__portrait"); img.alt = ""; img.src = portrait.src; img.decoding = "async"; img.draggable = false;
-        img.style.height = `${Math.round(fit.height * 0.85)}px`;
-        if ((actor.facing > 0) !== heroFacesRight(actor.species, portrait)) img.style.transform = "scaleX(-1)";
-        actor.body.append(img);
-      }
-      actor.bodyHeight = fit.height * 0.85;
-      actor.wrap.dataset.art = portrait?.src ? "portrait" : "none";
-    }
-    actor.wrap.style.setProperty("--head", `${Math.round(actor.bodyHeight + 8)}px`);
+    } else portraitBody(actor);
+    actor.wrap.style.setProperty("--head", Math.round(actor.bodyHeight + 8) + "px");
   }
   function setFacing(actor, face) {
     if (!face) return;
     actor.facing = face === "right" ? 1 : -1;
     actor.sprite?.setFacing(actor.facing);
+    if (actor.portrait) actor.portrait.style.transform = (actor.facing > 0) !== actor.facesRight ? "scaleX(-1)" : "";
     actor.wrap.dataset.facing = face;
   }
   function play(actor, action, { loop = action === "idle" || action === "walk", onEnd = null } = {}) {
     actor.wrap.dataset.action = action;
+    if (action !== "hide") { actor.concealed = false; actor.wrap.style.opacity = ""; }
     if (!actor.sprite) { onEnd?.(); return; }
-    actor.sprite.play(STORY_VN_SEQUENCES[action] ?? 0, { loop, onEnd });
+    const id = resolveAction(actor.motion, action).id ?? 0;
+    actor.wrap.dataset.sequence = String(id);
+    actor.sprite.play(id, { loop, onEnd });
+    if (timeScale === .25) for (const run of actor.sprite.element.getAnimations({ subtree: true })) run.playbackRate = .25;
+    // CSS background failures have no error event. Probe the pages in use.
+    for (const cell of actor.motion.sequences.get(id) ?? []) {
+      if (actor.probes.has(cell.url)) continue;
+      const img = doc.createElement("img");
+      actor.probes.set(cell.url, img);
+      img.onerror = () => { if (!disposed && actors.get(actor.key) === actor && actor.sprite) portraitBody(actor); };
+      img.src = cell.url;
+    }
   }
   function walkMs(a, b, actor) {
     const speed = (actor.spec.scale ?? 1) >= 1.5 ? WALK_SPEED.boss : (actor.spec.scale ?? 1) > 1 ? WALK_SPEED.heavy : WALK_SPEED.light;
@@ -268,15 +352,16 @@ export function createStoryVnStage({
     const from = actor.wrap.style.transform;
     actor.x = x; placeActor(actor, x);
     if (instant || !motionOk || ms <= 0 || typeof actor.wrap.animate !== "function") return Promise.resolve();
-    const run = actor.wrap.animate([{ transform: from }, { transform: actor.wrap.style.transform }], { duration: ms, easing: "linear" });
+    const run = actor.wrap.animate([{ transform: from }, { transform: actor.wrap.style.transform }], { duration: ms / timeScale, easing: "linear" });
     actor.runs.add(run);
-    return run.finished.then(() => actor.runs.delete(run), () => actor.runs.delete(run));
+    const done = () => { actor.runs.delete(run); placeActor(actor); };
+    return run.finished.then(done, done);
   }
 
   async function enter(key, { species, spec = {}, x = 0.6, from = null, face = "left", tag = null, instant = false } = {}) {
     if (disposed) return;
     const existing = actors.get(key);
-    if (existing) { existing.sprite?.dispose(); existing.wrap.remove(); actors.delete(key); }
+    if (existing) removeActor(existing);
     const wrap = el(doc, "div", "cm-vn-actor");
     wrap.dataset.actor = key;
     if (spec.overwritten) wrap.dataset.overwritten = "true";
@@ -287,11 +372,15 @@ export function createStoryVnStage({
     const tagNode = el(doc, "span", "cm-vn-actor__tag"); tagNode.hidden = !tag; tagNode.textContent = tag ?? "";
     const bubble = el(doc, "span", "cm-vn-actor__bubble"); bubble.hidden = true;
     wrap.append(shadow, body, tagNode, bubble);
-    const actor = { key, species, spec, wrap, body, tag: tagNode, bubble, sprite: null, x, facing: face === "right" ? 1 : -1, bodyHeight: 80, runs: new Set(), bubbleTimer: null };
+    const actor = { key, species, spec, probes: new Map(), wrap, body, tag: tagNode, bubble, sprite: null, x, facing: face === "right" ? 1 : -1, bodyHeight: 80, runs: new Set(), bubbleTimer: null };
     actors.set(key, actor);
     wrap.dataset.facing = face;
+    wrap.style.visibility = "hidden";
     ground.append(wrap);
+    const serial = beatSerial;
     await buildBody(actor);
+    instant ||= serial !== beatSerial;
+    wrap.style.visibility = "";
     if (disposed || actors.get(key) !== actor) return;
     if (from === "warp" || from === "rift") {
       placeActor(actor, x);
@@ -323,24 +412,31 @@ export function createStoryVnStage({
   }
   async function act(key, action, { face = null, instant = false } = {}) {
     const actor = actors.get(key); if (!actor || disposed) return;
-    setFacing(actor, face);
-    if (action === "idle" || action === "walk") { play(actor, action); return; }
-    if (instant || !actor.sprite || reducedMotion) { play(actor, action, { loop: false }); await wait(instant ? 0 : 160, instant); if (actors.get(key) === actor) play(actor, "idle"); return; }
-    await new Promise(resolve => {
-      let settled = false; const done = () => { if (!settled) { settled = true; resolve(); } };
-      play(actor, action, { loop: false, onEnd: done });
-      later(done, 1600);
-    });
-    if (actors.get(key) === actor && !disposed) play(actor, "idle");
+    setFacing(actor, face ?? (action === "turn" ? (actor.facing > 0 ? "left" : "right") : null));
+    const clip = resolveAction(actor.sprite && actor.motion, action);
+    const duration = Math.min(1050, Math.max(320, clip.ms || 380));
+    const hold = ["down", "sleep", "hide"].includes(action);
+    const loop = ["walk", "idle", "run", "sleep"].includes(action);
+    play(actor, action, { loop });
+    if (clip.id === null) performGesture(actor, action, duration, instant || reducedMotion);
+    else actor.body.style.transform = "";
+    if (action === "idle" || action === "walk") return;
+    await wait(duration, instant || reducedMotion);
+    if (!disposed && actors.get(key) === actor && !hold) play(actor, "idle");
+  }
+  function removeActor(actor) {
+    for (const run of actor.runs) run.cancel();
+    for (const img of actor.probes.values()) { img.onerror = null; img.removeAttribute("src"); }
+    actor.probes.clear();
+    actor.sprite?.dispose(); actor.wrap.remove(); actors.delete(actor.key);
   }
   async function exit(key, to = "warp", { instant = false } = {}) {
     const actor = actors.get(key); if (!actor) return;
     if (to === "left" || to === "right") await move(key, to === "left" ? -0.14 : 1.14, { instant });
     else if (!instant && motionOk) { actor.wrap.dataset.leave = to; await wait(460); }
-    actor.sprite?.dispose(); actor.wrap.remove();
-    if (actors.get(key) === actor) actors.delete(key);
+    if (actors.get(key) === actor) removeActor(actor);
   }
-  function clearActors() { for (const actor of actors.values()) { for (const run of actor.runs) run.cancel(); actor.sprite?.dispose(); actor.wrap.remove(); } actors.clear(); speakingKey = null; }
+  function clearActors() { for (const actor of actors.values()) removeActor(actor); speakingKey = null; }
 
   // ---- busts ----
   const bustState = { left: null, right: null };
@@ -371,6 +467,7 @@ export function createStoryVnStage({
         const frame = figure.querySelector(".cm-vn-bust__frame");
         const img = el(doc, "img", "cm-vn-bust__art"); img.alt = ""; img.decoding = "async"; img.draggable = false; img.src = art.src;
         const old = state.img;
+        img.onerror = () => { img.onerror = () => { img.hidden = true; }; img.src = old.src; };
         bustState[side] = { portrait: art, img, faceRight: state.faceRight };
         layoutBust(side);
         img.classList.add("is-swapping"); frame.append(img);
@@ -390,6 +487,10 @@ export function createStoryVnStage({
         if (!portrait?.src) { figure.hidden = true; bustState[side] = null; return; }
         figure.dataset.expression = portrait.expression ?? "base";
         const img = el(doc, "img", "cm-vn-bust__art"); img.alt = ""; img.decoding = "async"; img.draggable = false; img.src = portrait.src;
+        img.onerror = () => {
+          if (base?.src && base.src !== portrait.src) { img.onerror = () => { img.hidden = true; }; img.src = base.src; }
+          else img.hidden = true;
+        };
         frame.append(img); figure.dataset.kind = "hero";
         // Facing comes from the Database art the expressions were drawn from.
         bustState[side] = { portrait, img, faceRight: who.guide ? true : heroFacesRight(who.species, base) };
@@ -413,7 +514,26 @@ export function createStoryVnStage({
 
   return Object.freeze({
     element: scene,
-    setPlate, enter, exit, move, act, clearActors,
+    setPlate, enter, exit, move, act, clearActors, finishBeat,
+    pause: ms => wait(ms, false),
+    hold(on) {
+      clock.hold(on);
+      for (const actor of actors.values()) if (on) actor.sprite?.pause(); else actor.sprite?.resume();
+      const video = plates[plateIndex].video;
+      if (video.hasAttribute("src")) { if (on) video.pause(); else video.play()?.catch?.(() => {}); }
+    },
+    cam(to, who, ms) { camera.set(to, who, ms); },
+    weather: atmosphere.weather, light: atmosphere.light, crowd: atmosphere.crowd,
+    picture(beat, species) {
+      const portrait = beat.type !== "cutin" ? null : beat.who === "aichan"
+        ? guidePortrait(actors.get("aichan")?.spec.form)
+        : expressionOf(species, beat.mood) ?? portraitOf(species);
+      const src = Object.hasOwn(stills, beat.id) ? stills[beat.id] : null;
+      atmosphere.picture({ ...beat, portrait, src });
+    },
+    clearPicture: atmosphere.clear,
+    strike: blows.strike, nameEvent: names.name,
+    signal: (from, prompt, answer) => names.signal(from, prompt, actors.get("partner")?.x, answer),
     face(key, face) { const actor = actors.get(key); if (actor) setFacing(actor, face); },
     has: key => actors.has(key),
     keys: () => [...actors.keys()],
@@ -428,7 +548,7 @@ export function createStoryVnStage({
     },
     async setTag(key, text, { glitch = true, instant = false, state = "" } = {}) {
       const actor = actors.get(key); if (!actor) return;
-      actor.tag.hidden = !text;
+      actor.tag.hidden = !text && state !== "blank";
       if (glitch && !instant && motionOk) { actor.tag.dataset.glitch = "on"; await wait(420); }
       actor.tag.textContent = text ?? "";
       actor.tag.dataset.state = state;
@@ -482,6 +602,11 @@ export function createStoryVnStage({
     dispose() {
       if (disposed) return; disposed = true;
       resizer?.disconnect();
+      loading.abort(); motions.clear(); releaseImage?.();
+      clock.dispose(); names.dispose(); blows.dispose(); atmosphere.dispose();
+      host.getAnimations?.({ subtree: true }).forEach(a => a.cancel());
+      host.style.removeProperty("--vn-backdrop");
+      for (const img of host.querySelectorAll("img")) { img.onload = img.onerror = null; img.removeAttribute("src"); }
       for (const t of timers) clearTimer(t); timers.clear();
       clearActors();
       // load() after dropping src is what makes WebKit free the decoder buffers now.
