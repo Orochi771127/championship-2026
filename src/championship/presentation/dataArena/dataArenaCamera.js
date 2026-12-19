@@ -76,7 +76,15 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
       boostTimer = Math.max(boostTimer, boostDuration);
     },
     snap(targetX, targetY) { x = targetX; y = targetY; },
-    update({ dtMs, viewport, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null, overview = false, performanceFocus = null, areaFrame = null, visibleHeadY = Infinity }) {
+    update({ dtMs, viewport, bossCourt = false, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null, overview = false, performanceFocus = null, areaFrame = null, visibleHeadY = Infinity }) {
+      if (bossCourt) {
+        // Keep the full field fixed, including the space for the crown above
+        // the top of the leash and the HUD. No attack zoom on a live warning.
+        const zoom = Math.min(viewport.width/2050,viewport.height/1230);
+        const centerX = worldWidth/2, centerY = 504;
+        return { zoom, centerX, centerY, x:viewport.width/2-centerX*zoom, y:viewport.height/2-centerY*zoom,
+          halfW:viewport.width/(2*zoom), halfH:viewport.height/(2*zoom), trauma:0 };
+      }
       const frameHud = !landscapeRelay && insets && (relayWide || !spectator);
       const hudTop = frameHud ? clamp(insets.top ?? 0, 0, viewport.height * 0.4) : 0;
       const hudBottom = frameHud ? clamp(insets.bottom ?? 0, 0, viewport.height * 0.5) : 0;

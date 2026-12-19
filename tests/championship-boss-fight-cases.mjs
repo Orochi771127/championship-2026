@@ -1,0 +1,223 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { campaignMechanic, campaignRivals } from '../src/championship/contracts/productCampaign.js';
+import { burstFormsFor } from '../src/championship/contracts/productBurstEvolution.js';
+import { createDataArenaSimulation } from '../src/championship/modes/dataArena/dataArenaSimulation.js';
+import { createRelayReplayRecorder, createRelayReplayPlayer } from '../src/championship/modes/dataArena/dataArenaReplay.js';
+import { RELAY_ROSTER } from '../src/championship/modes/dataArena/dataArenaRelayRoster.js';
+import { relaySpeciesStats } from '../src/championship/modes/dataArena/dataArenaSpeciesStats.js';
+import { bossContains, bossWarning, court } from '../src/championship/modes/dataArena/dataArenaBossFight.js';
+import { bossSound, drawBossFloor } from '../src/championship/presentation/dataArena/dataArenaBossView.js';
+import { BOSS_FIELDS } from '../src/championship/modes/dataArena/dataArenaBossData.js';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+
+const row = campaignMechanic(1,6);
+const team = ['ember-lizard','frost-drake','corona-cub'];
+const config = {
+  seed:19, mode:'RELAY', relayRules:'pb', moveSystem:'v2', relayArenaId:'field_bm02_01',
+  relayMechanic:row, relayRivals:campaignRivals(1,6), relayFieldControls:true, relayManualBurst:true,
+  partnerId:team[0], relayReserveId:team[1], relayThirdId:team[2], relayPlayerSide:'left',
+  partnerPower:Object.fromEntries(team.map(id=>[id,.85]))
+};
+const origin = { x:832,y:608 };
+
+test('1-6 loads one centred gatekeeper on a flat court outside the random map draw',()=>{
+  const sim=createDataArenaSimulation(config), s=sim.getState();
+  assert.equal(s.controlMode,'MANUAL');
+  assert.deepEqual(s.relay.rivals.map(r=>[r.speciesId,r.x,r.y]),[['species-145',832,608]]);
+  assert.deepEqual(s.relay.team.map(t=>t.partnerId),team);
+  assert.equal(sim.grid.map.battleFieldId,'field_zb01_01');
+  const art=BOSS_FIELDS[row.field];
+  const bytes=readFileSync(new URL('../'+art.src,import.meta.url));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),art.sha256);
+  assert.ok(bytes.length<520000);
+  for(let x=court.left+16;x<court.right;x+=32) for(let y=court.top+16;y<court.bottom;y+=32)
+    assert.equal(sim.grid.surfaceAt(x,y),'GROUND');
+  assert.equal(sim.grid.map.cover.length,0);
+  for(let i=0;i<142;i++)sim.step({});
+  assert.equal(s.tournament.status,'FIGHT');
+  assert.ok(s.rivals[0].active);
+  assert.notEqual(s.rivals[0].x,832);
+});
+
+test('a guard mitigates the first root, the bench can take over and a learned burst still charges',()=>{
+  const sim=createDataArenaSimulation({...config,relayFilms:true});
+  const s=sim.getState(), b=s.relay.boss;
+  let block,swapped=false;
+  for(let i=0;i<600;i++){
+    sim.step({guard:b.serial===1 && b.warning!=null && b.left<.18,
+      switchPartner:!swapped&&b.action==='REST'?2:false});
+    for(const e of sim.drainEvents())if(e.type==='GUARD_BLOCK')block=e;
+    if(s.relay.active===1)swapped=true;
+    assert.equal(s.relay.rivals.length,1);
+  }
+  assert.ok(block && block.amount<s.relay.team[0].maxHp*row.moves.roots.damage);
+  assert.ok(swapped);
+  assert.equal(s.player.partnerId,team[1]);
+  const id='relay-species-087',form=burstFormsFor(87).find(f=>f.tier===1).form;
+  const runner=createDataArenaSimulation({...config,partnerId:id,relayFilms:true,relayBurstPlans:{[id]:{form,tier:1}}});
+  const st=runner.getState();
+  let ready=false,started=false;
+  for(let i=0;i<1800&&!started;i++){
+    runner.step({burst:ready});
+    for(const e of runner.drainEvents()){
+      if(e.type==='BURST_READY' && e.side==='player')ready=true;
+      if(e.type==='BURST' && e.side==='player')started=true;
+    }
+  }
+  assert.ok(ready && started);
+  assert.equal(st.player.formPartnerId,'relay-species-'+String(form).padStart(3,'0'));
+  assert.equal(st.rivals[0].burst,null);
+});
+
+// Independent winding-number check against the actual polygons sent to Graphics.
+function winding(poly,x,y) {
+  let n=0;
+  for (let i=0;i<poly.length;i++) {
+    const a=poly[i], b=poly[(i+1)%poly.length];
+    const cross=(b.x-a.x)*(y-a.y)-(x-a.x)*(b.y-a.y);
+    if(a.y<=y && b.y>y && cross>0)n++;
+    if(a.y>y && b.y<=y && cross<0)n--;
+  }
+  return n!==0;
+}
+test('every tell and landing draws the damaging polygons, including clipped corners and safe gaps',()=>{
+  for(const move of Object.values(row.moves)){
+    assert.ok(move.windup>=.9 && move.windup<=1.6);
+    assert.ok(move.damage>=.18 && move.damage<=.3);
+    const sounds=[];
+    const audio={play(){},playMove:o=>sounds.push(o),playWindup:o=>sounds.push(o)};
+    for(const beat of ['WARN','LAND'])bossSound(audio,{beat,...move});
+    assert.equal(sounds.length,2);
+    assert.ok(sounds[0].archetype && sounds[0].archetype===sounds[1].archetype);
+    for(const target of [{x:1264,y:608},{x:216,y:312},{x:1440,y:896}]) {
+      const w={...bossWarning(move,origin,target),windup:move.windup};
+      for(const hit of [false,true]){
+        const polys=[];
+        const pen=new Proxy({}, {get:(_,k)=>(...args)=>{
+          if(k==='poly' && typeof args[0][0]==='object' && !polys.includes(args[0]))polys.push(args[0]);
+          return pen;
+        }});
+        drawBossFloor(pen,hit?{impact:{...w,age:0}}:{warning:w,left:.3},origin,{rich:true,reducedMotion:false});
+        assert.deepEqual(polys,w.areas);
+        let safe=0, danger=0;
+        for(let x=218;x<1450;x+=23)for(let y=310;y<914;y+=19){
+          const drawn=polys.some(p=>winding(p,x,y));
+          assert.equal(bossContains(w,{x,y}),drawn);
+          if(drawn)danger++;else safe++;
+        }
+        assert.ok(safe && danger);
+      }
+    }
+  }
+});
+
+function run(style, cfg=config, playback=null) {
+  const sim=createDataArenaSimulation({...cfg,controlMode:style==='auto'?'AUTO':'MANUAL'});
+  const s=sim.getState(), r=s.rivals[0], p=s.player, b=s.relay.boss;
+  const tape=createRelayReplayRecorder(cfg), phases=[], moves=new Set();
+  let tells=0,hits=0,steps=0,announced,at;
+  for(;steps<13000 && s.mode!=='ENDED';steps++){
+    const dx=r.x-p.x,dy=r.y-p.y,d=Math.hypot(dx,dy)||1;
+    let input={};
+    if(playback) input=playback.nextInput();
+    else if(style==='half'||style==='alert'){
+      const duck=b.warning&&b.left<.9&&(style==='alert'||b.serial%2===1);
+      input={moveX:d>155?dx/d:0,moveY:d>155?dy/d:0,autoAim:true,fire:!duck,dash:!!duck&&b.left<=.1};
+      if(!duck&&(!b.warning||b.left>.78)&&steps%16===0)input.cast=Math.floor(steps/16)%4;
+    }
+    tape.record(input);
+    sim.step(input);
+    assert.ok(Math.hypot(r.x-origin.x,r.y-origin.y)<=row.leash+1e-6);
+    assert.equal(s.suddenDeath.multiplier,1);
+    assert.equal(b.multiplier,b.action==='REST'?1.25:1);
+    if(b.warning)assert.deepEqual([b.warning.x,b.warning.y],[r.x,r.y]);
+    for(const e of sim.drainEvents()){
+      if(e.beat==='PHASE')phases.push(e.phase);
+      if(e.beat==='WARN'){announced=b.warning;at=s.time;}
+      if(e.beat==='LAND'){
+        assert.equal(b.impact.age,0);
+        assert.equal(b.impact.areas,announced.areas);
+        assert.ok(Math.abs(s.time-at-announced.windup)<.017);
+        moves.add(e.move); tells++;
+      }
+      if(e.type==='PLAYER_HIT'&&e.source==='BOSS_AREA'){
+        assert.ok(bossContains(b.impact,p));
+        assert.ok(e.amount/p.maxHp>=.18&&e.amount/p.maxHp<=.3);
+        hits++;
+      }
+    }
+  }
+  assert.equal(s.mode,'ENDED');
+  return {tape:tape.finalize(),summary:{style,result:s.result.outcome,seconds:s.result.timeSeconds,steps,
+    phases,moves:[...moves],hits,tells,perfect:s.stats.perfectDodges,damage:s.stats.damageTaken}};
+}
+
+test('loan team: standing still loses, alternate tells win, watching every tell beats AUTO on health',()=>{
+  const runs=['still','half','alert','auto'].map(style=>run(style).summary);
+  console.log(JSON.stringify(runs));
+  const [still,half,alert,auto]=runs;
+  assert.equal(still.result,'DEFEAT');
+  assert.equal(half.result,'VICTORY');
+  assert.ok(half.seconds>=60&&half.seconds<=110);
+  assert.ok(half.hits/half.tells>=.4&&half.hits/half.tells<=.6);
+  assert.deepEqual(half.phases,[2,3]);
+  assert.deepEqual(half.moves.sort(),Object.keys(row.moves).sort());
+  assert.ok(half.perfect>0);
+  assert.equal(alert.result,'VICTORY');
+  assert.equal(auto.result,'VICTORY');
+  assert.ok(auto.hits<auto.tells&&auto.damage>alert.damage);
+});
+test('same seed and saved replay reproduce the entire result and move sequence',()=>{
+  const first=run('half');
+  assert.deepEqual(first.summary,run('half').summary);
+  const tape=JSON.parse(JSON.stringify(first.tape));
+  const replay=createRelayReplayPlayer(tape);
+  assert.deepEqual(first.summary,run('half',tape.config,replay).summary);
+  assert.ok(replay.isDone());
+});
+
+// See only the pictured attack and the two feet. Walk to the first safe
+// point on a short spoke. Roll at the last moment if walking fell short.
+function escape(w,p,r) {
+  for(let d=36;d<=225;d+=12)for(let i=0;i<24;i++){
+    const x=Math.cos(i*Math.PI/12),y=Math.sin(i*Math.PI/12);
+    const q={x:p.x+d*x,y:p.y+d*y};
+    if(q.x<court.left+25||q.x>court.right-25||q.y<court.top+25||q.y>court.bottom-25||
+       Math.hypot(q.x-r.x,q.y-r.y)<120||bossContains(w,q))continue;
+    if(Math.hypot((q.x+p.x)/2-r.x,(q.y+p.y)/2-r.y)<111)continue;
+    return {moveX:x,moveY:y};
+  }
+  return {};
+}
+test('slowest base partner, no attack or invulnerability cheats, 160 ms reaction: avoid at least 95%',()=>{
+  const speed=p=>p.speed*relaySpeciesStats(p.speciesId).spd;
+  const slow=[...RELAY_ROSTER].sort((a,b)=>speed(a)-speed(b))[0];
+  let hits=0,total=0;
+  const count={};
+  for(const side of ['left','right'])for(const share of [1,.61,.30]){
+    const sim=createDataArenaSimulation({...config,partnerId:slow.id,relayPlayerSide:side});
+    const s=sim.getState(),p=s.player,r=s.rivals[0],b=s.relay.boss;
+    r.hp=r.maxHp*share;
+    for(let i=0;i<60*140;i++){
+      const w=b.warning;
+      let input={};
+      if(w&&w.windup-b.left>.16&&bossContains(w,p)){
+        input=escape(w,p,r);
+        if(b.left<.13&&p.dashCharges)input.dash=true;
+      }
+      sim.step(input);
+      for(const e of sim.drainEvents()){
+        if(e.beat==='LAND'){total++;count[e.move]=(count[e.move]??0)+1;}
+        if(e.type==='PLAYER_HIT')hits++;
+      }
+      assert.equal(s.relay.active,0);
+      assert.ok(Math.hypot(r.x-origin.x,r.y-origin.y)<=row.leash+1e-6);
+    }
+  }
+  console.log(JSON.stringify({id:slow.id,total,hits,count}));
+  assert.ok(total>=200&&hits/total<=.05);
+  assert.deepEqual(Object.keys(count).sort(),Object.keys(row.moves).sort());
+});
+

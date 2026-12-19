@@ -82,7 +82,7 @@ test('each rule is named and explained in five languages, short, with the number
     assert.ok(copy['mechanic.BLOOM_RUSH.rule'].includes(pct(RELAY_ARENA_RULES.healShare)), `${lang} bloom share`);
     assert.ok(copy['mechanic.SUN.rule'].includes(pct(WEATHER_RULES.boostScale - 1)) && copy['mechanic.SUN.rule'].includes(pct(1 - WEATHER_RULES.dampenScale)), `${lang} sun`);
     assert.ok(copy['mechanic.THORNS.rule'].includes(pct(TACTICAL_CAPS.hazardDamageShares[byId.THORNS.layers])), `${lang} thorns`);
-    assert.ok(copy['mechanic.DUEL.rule'].includes(String(byId.DUEL.start)) && copy['mechanic.DUEL.rule'].includes(`×${byId.DUEL.max}`), `${lang} showdown`);
+    assert.ok(copy['mechanic.DUEL.rule'].includes(`×${byId.DUEL.vulnerability}`), `${lang} rest opening`);
     assert.ok(copy['mechanic.MUD.rule'].includes('52%') && copy['mechanic.MUD.rule'].includes(String(byId.MUD.spots.length)), `${lang} mud`);
   }
   // The mud number is the field's own slow.
@@ -143,7 +143,8 @@ test('the runner: patches grow back, a stage weather returns, thorn rows regrow,
   thorns.step(20 + CAMPAIGN_MECHANICS['1-4'].regrow);
   assert.deepEqual(thornHost.spikes, { player: 1, rival: 1 });
   // Ramp and pacing.
-  const duel = CAMPAIGN_MECHANICS['1-6'];
+  const duel = { id:'TEST', kind:'DAMAGE_RAMP', start:30, full:90, max:2.5 };
+  assert.equal(stageMechanicDamageRamp(CAMPAIGN_MECHANICS['1-6'], 120), 1);
   assert.equal(stageMechanicDamageRamp(duel, duel.start - 1), 1);
   assert.equal(stageMechanicDamageRamp(duel, (duel.start + duel.full) / 2), 1 + (duel.max - 1) / 2);
   assert.equal(stageMechanicDamageRamp(duel, duel.full + 60), duel.max);
@@ -199,11 +200,10 @@ test('in the real 3v3: each zone 1 stage plays under its rule, and a stage witho
   duel.run(20);
   assert.equal(duel.sim.getState().suddenDeath.multiplier, 1);
   duel.run(40);
-  if (duel.sim.getState().mode !== 'ENDED') {
-    assert.ok(duel.sim.getState().suddenDeath.multiplier > 1.3, 'damage is climbing a minute in');
-    assert.equal(duel.of('SUDDEN_DEATH').length, 1);
-    assert.ok(Math.abs(duel.of('SUDDEN_DEATH')[0].at - (2 + CAMPAIGN_MECHANICS['1-6'].start)) < 1.5, 'the showdown is called when the ramp starts');
-  }
+  assert.equal(duel.sim.getState().suddenDeath.multiplier, 1);
+  assert.equal(duel.of('SUDDEN_DEATH').length, 0);
+  assert.equal(duel.sim.getState().relay.rivals.length, 1);
+  assert.ok(duel.of('BOSS_BEAT').some(e => e.beat === 'REST'));
   assert.equal(plain.sim.getState().suddenDeath.multiplier, 1);
 });
 

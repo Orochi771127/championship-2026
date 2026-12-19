@@ -415,6 +415,12 @@ test("speed: species walk at their own pace; raising (trial) speeds the walk onl
   assert.equal(a.sim.moveInfo("pb-169").cooldown, b.sim.moveInfo("pb-169").cooldown);
 });
 
+test("trial controls: a 3v3 and a boss stage open in MANUAL, and one press of the mode key gives AUTO", () => {
+  const screen = fs.readFileSync(new URL("../src/championship/app/dataArenaScreen.js", import.meta.url), "utf8");
+  assert.match(screen, /let controlModePref = "MANUAL";/);
+  assert.match(screen, /current === "COMMANDER" \? "MANUAL" : "AUTO";/, "from MANUAL the next press is AUTO");
+});
+
 test("trial controls: a mode switch drops stale calls; a press on the switch frame still goes; no drift after AUTO", () => {
   const ctx = fight({ controlMode: "AUTO" }); stage(ctx, 260);
   ctx.st.reviewPuppetRivals = true;

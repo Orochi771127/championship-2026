@@ -34,6 +34,7 @@ import { createSkillCutInLayer } from "../presentation/juicy/skillCutIn.js";
 import { juicyPresentationEnabled } from "../presentation/juicy/juicyArt.js";
 
 import { RELAY_ROSTER, relayPartner } from '../modes/dataArena/dataArenaRelayRoster.js';
+import { bossSound } from '../presentation/dataArena/dataArenaBossView.js';
 import { RELAY_MAP_IDS } from '../modes/dataArena/dataArenaRelayMaps.js';
 import { databaseHeroPortrait, databaseHeroFace } from '../presentation/databaseHeroPortraits.js';
 import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayTeamIds, RELAY_LOADOUTS, relayKit, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE, relayMove, relayEffectStyle, relayMoveElement, equippedArenaPassiveSkillII } from '../modes/dataArena/dataArenaRelay.js';
@@ -261,9 +262,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   let gameMode = campaign ? "RELAY" : (urlMode ?? "RELAY");
   const slotKeyLabel = slot => gameMode === "RELAY" ? SLOT_KEYS[slot].split("·")[1] : SLOT_KEYS[slot];
   if (campaign) { gameMode = "RELAY"; relayArenaId = campaign.field; }
-  const campaignCast = campaign ? campaign.rivals.map((r) => cast.partners.find((p) => p.speciesId === r.speciesId) ?? null) : null;
+  const bossStage = campaign?.mechanic?.kind === 'BOSS';
+  const campaignTeam = bossStage ? campaign.rivals.filter(r => r.speciesId === campaign.mechanic.speciesId) : campaign?.rivals;
+  const campaignCast = campaign ? campaignTeam.map((r) => cast.partners.find((p) => p.speciesId === r.speciesId) ?? null) : null;
   const rivalName = (rivalId) => cast.rivals.find((rival) => rival.rivalId === rivalId)?.name
-    ?? campaignCast?.[campaign.rivals.findIndex((r) => r.id === rivalId)]?.name
+    ?? campaignCast?.[campaignTeam.findIndex((r) => r.id === rivalId)]?.name
     // 3v3 trial: a drafted rival is a roster partner (its id is the partner id).
     ?? cast.partners.find((p) => p.partnerId === rivalId)?.name ?? "";
   // Entry rights (Owner 2026-11-02): partners raised on the ranch or lit in the
@@ -321,6 +324,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
 
   // ------------------------------------------------------------------ DOM skeleton
   const root = el("div", "da-root");
+  if (bossStage) root.classList.add('da-gatekeeper');
   root.dataset.state = "SELECT";
   root.dataset.mode = gameMode;
   root.dataset.quality = quality;
@@ -401,7 +405,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   let padFamily = null;
   const padPrompt = (kind) => padFamily ? ((relayTrial ? RELAY_FOUR_MOVE_PROMPTS : GAMEPAD_PROMPTS)[padFamily]?.[kind] ?? "") : "";
   const padText = (label, kind) => padFamily ? `${String(label).replace(/\s+[A-Z]$/, "")} ${padPrompt(kind)}`.trim() : label;
-  let controlModePref = relayTrial ? "AUTO" : "MANUAL";
+  // Owner 2026-12-19: every battle opens with the player in control; the mode key changes it and a rematch keeps the choice.
+  let controlModePref = "MANUAL";
   // ARENA_PERSONALITY_20261201 (Owner 2026-12-01: 「簡單中等高手也都可以取消」): no difficulty chips. The AI's skill follows
   // the tamer rank (ranks 0-2 easy, 3-6 normal, 7-9 hard; skill 0.55 + 0.05 a rank inside the trial); variety comes from
   // each rival's personality. `?arenaAi=easy|normal|hard` pins a band for QA.
@@ -837,7 +842,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     hudRefs.powerNotice.hidden = true;
     hudRefs.powerNotice.setAttribute("role", "status");
 
-    hudRefs.boss.append(hudRefs.bossElement, hudRefs.powerNotice, hudRefs.bossName, ...(overheadVitals ? [] : [bossBar]), hudRefs.bossTeam, hudRefs.bossShield);
+    hudRefs.boss.append(hudRefs.bossElement, hudRefs.powerNotice, hudRefs.bossName, ...(overheadVitals && !bossStage ? [] : [bossBar]), hudRefs.bossTeam, hudRefs.bossShield);
+    if (bossStage) {
+      for (const phase of campaign.mechanic.phases.slice(1)) {
+        const mark = el('i','da-gate-mark');
+        mark.style.left = (phase.hp*100)+'%';
+        bossBar.append(mark);
+      }
+    }
     hudRefs.boss.hidden = true;
     const bottom = el("div", "da-hud__bottom");
     hudRefs.heatFill = el("span", "da-bar__fill");
@@ -1331,7 +1343,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         node.style.setProperty('--tax-color', element ? TAXONOMY_COLORS[`element.${element}`] ?? '#cbd5e1' : 'transparent');
       }, rival.speciesId ?? '');
       put("bossHp", hudRefs.bossFill, bossWidth, Math.round((rival.hp / rival.maxHp) * 200) / 200);
-      put("bossShield", hudRefs.bossShield, text, rival.rooted ? "❄" : rival.slowed ? "≋" : rival.casting ? "!" : "");
+      const battle = snap.relay?.boss;
+      if (battle) {
+        put('bossAction',hudRefs.boss,(node,value)=>{node.dataset.action=value;},battle.action);
+        put('bossPhase',hudRefs.boss,(node,value)=>{node.dataset.phase=value;},battle.phase);
+        put('bossShield',hudRefs.bossShield,text,battle.action==='REST' ? '×'+battle.multiplier : ['Ⅰ','Ⅱ','Ⅲ'][battle.phase-1]);
+      } else put("bossShield", hudRefs.bossShield, text, rival.rooted ? "❄" : rival.slowed ? "≋" : rival.casting ? "!" : "");
     } else {
       put("bossShown", hudRefs.boss, (node, v) => { node.hidden = !v; }, Boolean(boss && boss.state !== "DOWN"));
       if (boss) {
@@ -1539,6 +1556,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'DECOY_BREAK': audio?.playImpact({ guardBreak: true }); break;
         case 'SUDDEN_DEATH': audio?.play('warn'); banner(t('relay.suddenDeathShort'), 'warn', 2000); break;
         // STAGE_MECHANICS_20261215: the stage's rule is named as the fight opens; a patch or thorn row that grows back is heard.
+        case 'BOSS_BEAT': bossSound(audio,event); break;
         case 'STAGE_MECHANIC':
           if (event.phase === 'START' && campaign?.mechanicLabel) {
             if (event.kind === 'PATCHES') audio?.playMove({ archetype: 'GROUND_SPIKES', element: event.id === 'MUD' ? 'earth' : 'nature' });
@@ -1555,6 +1573,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'SUPER_CORE_ACTIVE': audio?.play('level'); tactical(t('arena.SUPER_CORE.active'), { tone: 'good', ms: 2400 }); break;
         case 'RIVAL_KO': audio?.play('kill'); break;
         case 'RELAY_INTRO': {
+          if (bossStage) { audio?.play('roar'); break; }
           // 3v3 trial: name the rival's style (流派) for this match.
           // ...and the AI player who brings it (its name from the text dictionary, in the reader's language).
           const rs = sim?.getSnapshot?.()?.relay?.rivalStyle ?? null, style = rs?.id ?? null;
@@ -1664,7 +1683,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           music?.setScene(selectDataArenaMusic(gameMode === "RELAY" ? "TOURNAMENT" : gameMode), `arena:${matchId}`);
           break;
         }
-        case "ROUND_START": audio?.play("roar"); banner(t("round.fight"), "good", 900); break;
+        case "ROUND_START": audio?.play("roar"); if (!bossStage) banner(t("round.fight"), "good", 900); break;
         case "ROUND_WON": audio?.play("capture"); banner(t(event.reason === "TIME" ? "round.wonTime" : "round.won"), "good", 2000); break;
         case "ROUND_LOST": audio?.play("slam"); banner(t(event.reason === "TIME" ? "round.lostTime" : "round.lost"), "boss", 2000); break;
         case "CAST_REFUSED": {
@@ -3160,9 +3179,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       root.dataset.mode = gameMode;
       panel.dataset.mode = gameMode;
       music?.setScene(selectDataArenaMusic(gameMode), `arena-select:${gameMode}`);
-      eyebrow.textContent = t(`mode.${gameMode}`);
+      eyebrow.textContent = bossStage ? campaignCast[0]?.name : t(`mode.${gameMode}`);
       for (const node of modes.children) node.setAttribute("aria-checked", String(node.dataset.mode === gameMode));
-      intel.textContent = t(`intel.${gameMode}`);
+      intel.textContent = bossStage ? '' : t(`intel.${gameMode}`);
       // Owner 2026-12-01 (「場地的話也是每場隨機好了」): the 3v3 trial draws its field at the start of every match.
       maps.hidden = Boolean(campaign) || gameMode !== "RELAY" || (typeof relayTrial !== "undefined" && relayTrial);
       for (const node of maps.children) node.setAttribute("aria-checked", String(node.dataset.map === relayArenaId));
@@ -3272,7 +3291,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     root.dataset.state = "BRIEF";
     const panel = el("div", "da-panel da-panel--brief");
     const duel = !harborLike(gameMode);
-    panel.append(el("h2", "da-title", t("brief.heading")), el("p", "da-goal", t(gameMode === "RELAY" ? "relay.goal" : duel ? "brief.T.goal" : "brief.goal")));
+    panel.append(el("h2", "da-title", t("brief.heading")), el("p", "da-goal", bossStage ? campaign.mechanicLabel.rule : t(gameMode === "RELAY" ? "relay.goal" : duel ? "brief.T.goal" : "brief.goal")));
     const listing = el("ul", "da-controls");
     const lines = gameMode === 'RELAY' && touchActive ? ['brief.touch.move', 'relay.touch.attack', 'relay.touch.buttons'] : duel
       ? (touchActive ? ["brief.T.touch.move", "brief.T.touch.buttons"] : ["brief.T.kb.move", "brief.T.kb.beam", "brief.T.kb.skills", "brief.T.kb.ult", "brief.T.kb.dash", "brief.T.kb.aim", "brief.kb.pause"])
@@ -3281,7 +3300,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (gameMode === 'RELAY') listing.appendChild(el('li', '', t(touchActive ? 'relay.touch.controls' : 'relay.controls')));
     const go = button("da-btn da-btn--primary", t("brief.go"), () => { records.markBriefingSeen(); void startMatch(); }, signal);
     go.dataset.autofocus = "1";
-    panel.append(listing, el("p", "da-tips", t(gameMode === "RELAY" ? "relay.materials" : duel ? "brief.T.tips" : "brief.tips")), go);
+    panel.append(listing, el("p", "da-tips", bossStage ? campaignCast[0]?.name : t(gameMode === "RELAY" ? "relay.materials" : duel ? "brief.T.tips" : "brief.tips")), go);
     showOverlay(panel);
   }
 
@@ -3294,11 +3313,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       // A Journey zone stage: its own guards and lead, the next one up after this pick.
       panel.append(el("h2", "da-title", t("bracket.heading")));
       const bracket = el("ol", "da-bracket"), current = sim.getState().relay?.enemyIndex ?? 0;
-      campaign.rivals.forEach((rival, index) => {
+      campaignTeam.forEach((rival, index) => {
         const name = campaignCast[index]?.name ?? "";
         const item = el("li", `da-bracket__step${index < current ? " is-done" : ""}${index === current ? " is-next" : ""}`,
           index < current ? t("bracket.done", { name }) : index === current ? t("bracket.next", { name }) : name);
-        if (index === campaign.rivals.length - 1) item.appendChild(el("span", "da-bracket__tag", t("bracket.final")));
+        if (index === campaignTeam.length - 1) item.appendChild(el("span", "da-bracket__tag", t("bracket.final")));
         bracket.appendChild(item);
       });
       panel.appendChild(bracket);

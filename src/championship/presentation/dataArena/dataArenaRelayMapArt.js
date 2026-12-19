@@ -1,3 +1,4 @@
+import { BOSS_FIELDS } from '../../modes/dataArena/dataArenaBossData.js';
 import {createPixiAssetScope} from '../pixiCharacterRuntimeBundle.js';
 import {loadPublicMetadata} from '../publicMetadata.js';
 import {loadRuntimeMapArtField} from '../runtimeMapArtBundle.js';
@@ -5,7 +6,21 @@ import {withBattleFieldAmbient} from '../battleFieldAmbient.js';
 
 export async function loadRelayMapArt({PIXI,map,quality,href,signal,fetchImpl,renderer}) {
   const scope=createPixiAssetScope(PIXI,href,{signal});
-  const manifest=await loadPublicMetadata('battle-original',{baseHref:href,signal,fetchImpl});
+  let manifest=await loadPublicMetadata('battle-original',{baseHref:href,signal,fetchImpl});
+  if (map.bossCourt) {
+    // The full MAP_ART_RENDER_V1 texture includes both the court and the
+    // wings, even on low quality. Never add this field to the versus pool.
+    const fieldId = map.battleFieldId;
+    const {src,sha256,particles,lamps} = BOSS_FIELDS[fieldId];
+    const cloudTile = manifest.fields.find(f=>f.ambient?.cloudTile)?.ambient.cloudTile;
+    manifest = {...manifest, fields:[{
+      fieldId, worldWidthPx:3456, worldHeightPx:2240, nativeWidthPx:864, nativeHeightPx:560,
+      visualRole:'BATTLE_ARENA', gameplayBinding:'EXTERNAL_EXISTING_RUNTIME',
+      gateMapping:'UNBOUND_EXPLICIT_FIELD_ID_REQUIRED', collisionBinding:'EXTERNAL_NOT_IN_ART_BUNDLE',
+      frames:[{src,sha256,durationMs:null}],
+      ambient:{kind:'R1_POLISH_R2',clouds:.09,cloudTile,particles,emitters:{lamps:lamps.map(([x,y])=>[x+896,y+576])}}
+    }]};
+  }
   let art=await loadRuntimeMapArtField({PIXI:scope,manifest,fieldId:map.battleFieldId});
   const fieldTexture = art.displayObject.texture;
   // Low tier uses the approved composite only. The shared renderer's pooled
@@ -17,6 +32,7 @@ export async function loadRelayMapArt({PIXI,map,quality,href,signal,fetchImpl,re
     art=await withBattleFieldAmbient({PIXI:scope,art:{...art,field:{...art.field,ambient}},quality,renderer});
   } }
   catch(error) { await art.dispose();throw error; }
+  if (map.bossCourt) art.displayObject.position.set(-896,-576);
   let disposed=false;
   return {manifest:{kind:'RELAY_BATTLE',id:map.battleFieldId,portrait:map.portrait},art,fieldTexture,propArt:new Map(),
     detach(){art.displayObject.parent?.removeChild(art.displayObject);art.foregroundObject?.parent?.removeChild(art.foregroundObject);},

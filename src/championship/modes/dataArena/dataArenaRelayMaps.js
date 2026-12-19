@@ -2,6 +2,7 @@
 // The boundary comes from finishBattleHitNotification's native arena clamp:
 // x=32..384, y=56+abs(x-208)/11 .. 272-abs(x-208)/11 native px.
 // No collision is inferred from illustration alpha or decorative objects.
+import { court } from './dataArenaBossFight.js';
 import terrain from '../../../data/championship/data-arena-relay-maps.v1.json' with {type:'json'};
 import { DATA_ARENA_TERRAIN as T, DATA_ARENA_DUEL_MAP } from './dataArenaConfig.js';
 import { relayFieldLayout, RELAY_FIELD_COVER } from './dataArenaRelayArena.js';
@@ -72,6 +73,17 @@ function relayEndSpawns(cells, dry, covered) {
     }
   }
   return best;
+}
+
+// Boss fields never enter the random, ranked or online map pool.
+export function bossBattleMap(spec, side) {
+  const { left, right, top, bottom } = court;
+  const home = [side==='left' ? 12 : 39, 18.5], centre = [25.5,18.5];
+  return { battleFieldId:spec.field, bossCourt:true, portrait:false, cell:32, cols:52, rows:34,
+    playerSpawn:home, mateSpawn:home, rivalSpawn:centre, bossSpawn:centre,
+    rects:[[0,0,52,top/32,T.SOLID],[0,bottom/32,52,34-bottom/32,T.SOLID],
+      [0,top/32,left/32,(bottom-top)/32,T.SOLID],[right/32,top/32,52-right/32,(bottom-top)/32,T.SOLID]],
+    naturalIce:[], cover:[], arenaZones:[], stage:null, pylons:[], flammable:[], pods:[], beacons:[], fireCores:[], gates:[] };
 }
 
 export function relayBattleMap(fieldId,portrait=false,endSpawns=false,fieldControls=false,{cover:coverOn=RELAY_FIELD_COVER}={}) {

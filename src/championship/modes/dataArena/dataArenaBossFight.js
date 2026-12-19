@@ -1,0 +1,193 @@
+// The simulation, renderer and accessibility tests all consume the same
+// clipped polygons. Damage tests the ground contact point, never sprite bounds.
+const TAU = 2 * Math.PI;
+const point = (p, a, d) => ({ x: p.x + Math.cos(a)*d, y: p.y + Math.sin(a)*d });
+const bearing = (p, q) => Math.atan2(q.y-p.y, q.x-p.x);
+const range = (p, q) => Math.hypot(q.x-p.x, q.y-p.y);
+const arc = (p, radius, a, width, n) => Array.from({ length: n+1 }, (_, i) => point(p, a+width*i/n, radius));
+
+// Same cell edges as the SOLID border. No half-cell notches, traps or cover.
+export const court = Object.freeze({ left: 192, right: 1472, top: 288, bottom: 928 });
+function clip(vertices) {
+  for (const [key, side, sign] of [['x','left',1], ['x','right',-1], ['y','top',1], ['y','bottom',-1]]) {
+    const out = [], edge = court[side];
+    let a = vertices.at(-1);
+    for (const b of vertices) {
+      const inside = (b[key]-edge)*sign >= 0;
+      if (inside !== ((a[key]-edge)*sign >= 0)) {
+        const t = (edge-a[key])/(b[key]-a[key]);
+        out.push({ x:a.x+t*(b.x-a.x), y:a.y+t*(b.y-a.y) });
+      }
+      if (inside) out.push(b);
+      a = b;
+    }
+    vertices = out;
+  }
+  return vertices;
+}
+
+export function bossWarning(move, boss, target) {
+  const { x, y } = boss, aim = bearing(boss, target);
+  const disk = (p) => arc(p, move.radius, 0, TAU, 56).slice(1);
+  let areas;
+  switch (move.shape) {
+    case 'LANE': {
+      const l = point(boss, aim-Math.PI/2, move.width/2);
+      const r = point(boss, aim+Math.PI/2, move.width/2);
+      areas = [[l, point(l, aim, 1600), point(r, aim, 1600), r]];
+      break;
+    }
+    case 'FALL': {
+      // Two separate fruit shadows, never a wall across the court.
+      const a = point(target, aim+Math.PI/2, move.radius*2.22);
+      const b = point(target, aim-Math.PI/2, move.radius*2.22);
+      const room = p => Math.min(p.x-court.left, court.right-p.x, p.y-court.top, court.bottom-p.y);
+      areas = [disk(target), disk(room(a)>room(b) ? a : b)];
+      break;
+    }
+    case 'GAPS':
+      areas = Array.from({ length: 6 }, (_, i) => {
+        const a = aim+i*TAU/6-.32;
+        return [...arc(boss, move.outer, a, .64, 12), ...arc(boss, move.inner, a+.64, -.64, 12)];
+      });
+      break;
+    case 'ARC': areas = [[{x,y}, ...arc(boss, move.radius, aim-move.arc/2, move.arc, 32)]]; break;
+    case 'CHASE': areas = [disk(boss)]; break;
+    default: throw new RangeError('Unknown Journey attack '+move.shape);
+  }
+  return { x, y, aim, shape:move.shape, radius:move.radius, arc:move.arc, inner:move.inner, outer:move.outer,
+    width:move.width, areas:areas.map(clip).filter(p => p.length>=3) };
+}
+
+export function bossContains(warning, p) {
+  return warning.areas.some(poly => {
+    let inside = false, a = poly.at(-1);
+    for (const b of poly) {
+      if ((b.y>p.y) !== (a.y>p.y) && p.x < (a.x-b.x)*(p.y-b.y)/(a.y-b.y)+b.x) inside = !inside;
+      a = b;
+    }
+    return inside;
+  });
+}
+
+export function bossReplayInput(input) {
+  const key = n => Number.isFinite(n) ? Math.round(n*1000)/1000 : n;
+  return { ...input, moveX:key(input.moveX), moveY:key(input.moveY),
+    aimX:key(input.aimX)||null, aimY:key(input.aimY)||null };
+}
+
+export function createBossFight(spec, body, player, { emit, damage, perfectDodge, facing8 }) {
+  const home = { x:body.x, y:body.y };
+  const state = { phase:1, action:'ENTER', left:0, serial:0, warning:null, impact:null, multiplier:1 };
+  let anchor = home;
+  let string = 0, index = 0, stepFrom, stepTo, duration, autoGoal;
+  const current = () => spec.phases[state.phase-1].strings[string];
+  const cue = (beat) => emit({ type:'BOSS_BEAT', beat, phase:state.phase, move:state.move,
+    shape:spec.moves[state.move]?.shape, windup:spec.moves[state.move]?.windup, x:body.x, y:body.y });
+  function enter(action, seconds) {
+    state.action = action;
+    state.left = duration = seconds;
+    state.multiplier = action === 'REST' ? spec.vulnerability : 1;
+    body.vx = body.vy = 0;
+  }
+  function walk() {
+    state.move = current()[index];
+    const chase = spec.moves[state.move].shape === 'CHASE';
+    enter('WALK', chase ? 1.14 : index ? .36 : 1.14);
+    stepFrom = { x:body.x, y:body.y };
+    const turn = state.serial%2 ? 1 : -1;
+    const angle = bearing(body, player) + (chase ? 0 : turn*(range(body,player)<210 ? 1.7 : .43));
+    const dest = point(body, angle, spec.stride*duration*(chase ? 2.3 : 1));
+    stepTo = point(home, bearing(home,dest), Math.min(spec.leash, range(home,dest)));
+    if (range(stepTo,body)<24) stepTo = point(home, bearing(home,body)+turn*.52, spec.leash*.83);
+  }
+  function face(angle) {
+    body.facing8 = facing8(angle);
+    if (Math.abs(Math.cos(angle))>.03) body.facing = Math.cos(angle)>0 ? 1 : -1;
+  }
+  function fade(dt) {
+    if (state.impact && (state.impact.age += dt) >= .42) state.impact = null;
+  }
+  function step(dt) {
+    if (body.hp<=0) return;
+    fade(dt);
+    if (player.hp<=0 || body.homeRun) {
+      state.warning = null;
+      enter('ENTER',0);
+      return;
+    }
+    state.left = Math.max(0, state.left-dt);
+    if (state.action === 'WALK') {
+      const t = 1-state.left/duration, k = t*t*(3-2*t);
+      const x = stepFrom.x+(stepTo.x-stepFrom.x)*k, y = stepFrom.y+(stepTo.y-stepFrom.y)*k;
+      body.vx = (x-body.x)/dt; body.vy = (y-body.y)/dt;
+      body.x=x; body.y=y; anchor = {x,y};
+      face(bearing(stepFrom,stepTo));
+    }
+    if (state.left > 1e-8 && state.action !== 'ENTER') return;
+    if (state.action === 'WARN') {
+      const w = state.warning;
+      state.impact = { ...w, age:0 };
+      state.warning = null;
+      cue('LAND');
+      if (bossContains(w,player)) {
+        if (player.dashGrace>0) perfectDodge(w.x,w.y);
+        else damage(Math.round(player.maxHp*spec.moves[state.move].damage),w);
+      }
+      enter('LAND',.32);
+      return;
+    }
+    const next = spec.phases[state.phase];
+    if (next && body.hp <= body.maxHp*next.hp) {
+      state.phase++; string = index = 0;
+      enter('PHASE',.82); cue('PHASE'); return;
+    }
+    if (state.action === 'WALK') {
+      const move = spec.moves[state.move];
+      state.serial++;
+      state.warning = { ...bossWarning(move,body,player), windup:move.windup, serial:state.serial };
+      face(state.warning.aim);
+      autoGoal = null;
+      enter('WARN',move.windup); cue('WARN'); return;
+    }
+    if (state.action === 'LAND' && ++index >= current().length) {
+      string = (string+1)%spec.phases[state.phase-1].strings.length;
+      index = 0;
+      enter('REST',spec.rest); cue('REST'); return;
+    }
+    walk();
+  }
+  // Anchor the trunk independently of knockback/grab animations. A dash can
+  // cross the trunk. On ordinary contact slide the partner around its roots.
+  function settle() {
+    body.kbx = body.kby = body.airZ = 0;
+    body.air = null;
+    body.x=anchor.x; body.y=anchor.y;
+    if (player.hp<=0 || player.state==='DASH' || player.lunge || player.air) return;
+    const min = body.radius+player.radius+6;
+    if (range(body,player)<min) Object.assign(player, point(body,bearing(body,player),min));
+  }
+  // AUTO reads alternating tells after a short reaction delay. Choose the
+  // nearest clear point on a walkable spoke. Leave attacks to the relay AI.
+  function assist(input) {
+    const w = state.warning;
+    if (!w || w.serial%2===0 || state.left > w.windup-.23) return input;
+    if (!autoGoal && bossContains(w,player)) {
+      for (let d=42; d<=252 && !autoGoal; d+=21) for (let i=0; i<16; i++) {
+        const p = point(player,i*TAU/16,d);
+        if (p.x< court.left+26 || p.x>court.right-26 || p.y<court.top+26 || p.y>court.bottom-26 ||
+            range(p,body)<body.radius+32 || bossContains(w,p)) continue;
+        autoGoal=p; break;
+      }
+    }
+    if (!autoGoal) return input;
+    const d = Math.max(25,range(player,autoGoal));
+    return { ...input, moveX:(autoGoal.x-player.x)/d, moveY:(autoGoal.y-player.y)/d, dash:false };
+  }
+  function end() {
+    state.warning = null;
+    enter(body.hp<=0 ? 'DOWN' : 'WIN',0);
+  }
+  return { state, step, settle, assist, end, fade };
+}
+

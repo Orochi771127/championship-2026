@@ -2153,3 +2153,36 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 @media (max-width: 480px) and (orientation: portrait) {
   .da-panel--select .da-actions:has(> .da-btn:nth-child(3)) .da-btn { padding-inline: 4px; font-size: calc(14px * var(--text-scale-hud, 1)); line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
 }
+
+/* Journey solo gate. The actual relay clock, controls and held films stay mounted. */
+.da-root.da-standalone.da-gatekeeper[data-mode="RELAY"][data-input][data-state] {
+  & .da-touch__buttons {
+    & .da-tbtn--s1 { --across: 155; --up: 112; }
+    & .da-tbtn--s2 { --across: 155; --up: 173; }
+    & .da-tbtn--s3 { --across: 94; --up: 173; }
+    & .da-tbtn--s4 { --across: 94; --up: 232; }
+    & .da-tbtn--ult { --across: 155; --up: 232; }
+    & .da-tbtn--dash { --up: 142; }
+  }
+  & .da-boss:not([hidden]) {
+    display: grid; position: absolute; left: 50%; right: auto; top: max(7px, env(safe-area-inset-top));
+    transform: translateX(-50%); width: min(47%, 490px); max-width: none; height: auto;
+    grid-template-columns: auto auto 1fr auto; align-items: center; padding: 4px 9px 7px; gap: 4px 6px;
+    background: rgba(11,28,32,.9); border: 0; border-radius: 10px; box-shadow: none;
+    color: var(--ax-white); pointer-events: none;
+  }
+  & .da-boss:not([hidden]) .da-boss__shield { grid-column:4; color:var(--ax-yellow); font-weight:900; }
+  & .da-boss:not([hidden]) .da-boss__name { max-width: 24em; }
+  & .da-boss:not([hidden]) .da-bar--boss {
+    display:block; position:relative; grid-row:2; grid-column:1 / -1; width:100%; height:10px; border:0; border-radius:5px;
+    background:#481c31; overflow:hidden;
+  }
+  & .da-boss:not([hidden]) .da-bar--boss .da-bar__fill { background:linear-gradient(#ffa661,#ff4258); }
+  & .da-boss[data-phase="2"] .da-bar--boss .da-bar__fill { background:var(--ax-orange); }
+  & .da-boss[data-phase="3"] .da-bar--boss .da-bar__fill { background:var(--ax-red); }
+  & .da-boss[data-action="REST"]:not([hidden]) { background:#094841; }
+  & .da-boss[data-action="PHASE"]:not([hidden]) { background:#823d1d; }
+  & .da-gate-mark { display:block; z-index:3; position:absolute; top:0; bottom:0; width:3px; background:#fff4c5; box-shadow:1px 0 #431327; }
+  & .da-boss__team, & .da-hud__mechanic, & .da-hud__phase, & .da-hud__objective { display:none; }
+  & .da-hud__center { position:absolute; top:0; left:calc(50% + min(24%, 255px) + 15px); transform:none; }
+}
