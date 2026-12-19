@@ -329,7 +329,7 @@ async function main() {
     for(const entry of promotedAssets){assert.equal(entry.runtimeReady,true);assert.equal(entry.qa.normalPath,'PASS');}
     assert.equal(publicBindings.length,4);
     for(const entry of promotedAssets){const binding=publicBindings.find(row=>row.speciesIndex===entry.speciesIndex);assert.ok(binding);for(const key of ['speciesId','speciesIndex','entityId','motionDonorEntityId'])assert.equal(binding[key],entry[key]);}
-    const previewExpected=await require('./dex-preview-contract.cjs').previewExpectations(root, JSON.parse(compiledCatalogs.read(registryPath)));
+    const previewExpected=await require('./dex-preview-contract.cjs').previewExpectations(root, JSON.parse(compiledCatalogs.read(registryPath)), PUBLIC_BASE);
     evidence.previewAssetChecks=[...previewExpected.values()];
     for (const expected of Object.values(EXPECTED)) {
       const entry = catalog.entries.find(e => e.speciesIndex === expected.speciesIndex);
