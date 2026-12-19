@@ -419,6 +419,14 @@ test('the Ω beacon also drops one random metal shard into the bag', () => {
   assert.deepEqual(settleGachaBattleWin(normalizeCyberGacha({version: 1}), {bits: 1000, random: seq([0])}).metals, []);
 });
 
+test('a won password or link battle leaves an armed beacon for a real match', async () => {
+  const state = spendGachaItem(normalizeCyberGacha({version: 1, chips: {'chip:bounty-omega': 1}}), 'chip:bounty-omega').state;
+  const win = settleGachaBattleWin(state, {bits: 0, random: seq([0]), spendBeacon: false});
+  assert.deepEqual([win.state.armed.bounty, win.beacon, win.tickets, win.metals, win.battles], ['chip:bounty-omega', null, 1, [], 0]);
+  const {readFileSync} = await import('node:fs');
+  assert.match(readFileSync(new URL('../src/championship/app/championshipStandaloneApp.js', import.meta.url), 'utf8'), /settleGachaBattleWin\(gachaState\(\),\{bits:purse,random:gachaRandom,spendBeacon:Boolean\(syncKind\)/);
+});
+
 test('the rare lure calls the field rarest candidate into a prepared entry, after the untouched native actors', async () => {
   const {prepareNativeHuntEntry, appendNativeRareLureActor} = await import('../src/championship/hunt/capture/nativeHuntEntryTransaction.js');
   const {resolveNativeHuntPoolSources} = await import('../src/championship/hunt/capture/nativeHuntSources.js');

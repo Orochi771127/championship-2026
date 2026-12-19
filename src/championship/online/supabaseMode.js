@@ -149,9 +149,10 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
     async sendFriendRequest(code) { return rpc("send_friend_request", { p_code: code }); },
     async respondFriendRequest(friendshipId, accept) { return rpc("respond_friend_request", { p_friendship_id: friendshipId, p_accept: Boolean(accept) }); },
     async removeFriend(friendshipId) { return rpc("remove_friend", { p_friendship_id: friendshipId }); },
-    async listFriends() { const data = await rpc("list_friend_cards"); return Array.isArray(data) ? data : []; },
+    // FRIENDS_20261219: a read that failed is an error, never an empty list or "no team yet".
+    async listFriends() { const data = await rpc("list_friend_cards"); if (Array.isArray(data)) return data; throw Object.assign(new Error("FRIENDS_UNREAD"), { reason: data?.reason ?? "NETWORK" }); },
     async setDefenseTeam(team) { return rpc("set_defense_team", { p_team: team }); },
-    async getFriendDefenseTeam(userId) { const data = await rpc("get_friend_defense_team", { p_user_id: userId }); return data?.ok === false ? null : data; },
+    async getFriendDefenseTeam(userId) { const data = await rpc("get_friend_defense_team", { p_user_id: userId }); if (data?.ok === false) throw Object.assign(new Error("DEFENSE_UNREAD"), { reason: data.reason ?? "NETWORK" }); return data ?? null; },
     async pickLadderOpponents(limit = 5) { const data = await rpc("pick_ladder_opponents", { p_limit: limit }); return Array.isArray(data) ? data : []; },
 
     async createRoom(inviteCode, codeLength = 4, mode = "room") { return rpc("create_pvp_room", { p_invite_code: inviteCode, p_code_length: codeLength, p_mode: mode }); },

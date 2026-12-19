@@ -3047,7 +3047,7 @@ export function createChampionshipStandaloneApp({
       let wallet=result.wallet;
       if(result.receipt?.status==="SETTLED"&&result.receipt.won&&!sparBout){
         const purse=Math.max(0,result.wallet-expectedBits);
-        const drop=settleGachaBattleWin(gachaState(),{bits:purse,random:gachaRandom,day:journeyLocalDay()});
+        const drop=settleGachaBattleWin(gachaState(),{bits:purse,random:gachaRandom,spendBeacon:Boolean(syncKind),day:journeyLocalDay()});
         // 賞金獵人 (the trader's keystone, TAMER_TALENTS_T5_20261118): the beacon's extra Bits are half as large again.
         const hunterBits=drop.bonusBits>0&&hasKeystone(talentState(),'trader.bountyHunter')?Math.floor(drop.bonusBits*KEYSTONE_RULES.bountyHunterPercent/100):0;
         cyberGacha=drop.state;wallet=Math.min(BITS_WALLET_CAP,result.wallet+drop.bonusBits+hunterBits);

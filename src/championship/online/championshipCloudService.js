@@ -141,10 +141,14 @@ export function createChampionshipCloudService({
     const baseline = readEntry(CLOUD_BASELINE_ENTRY);
     if (baseline && !baseline.supersededAt) writeEntry(CLOUD_BASELINE_ENTRY, { ...baseline, supersededAt: new Date().toISOString() });
   }
-  const identityArgs = () => ({ allowGuest: state.account?.linked !== true, preferredCode: hooks.preferredCode?.() ?? null, tamerName: hooks.tamerName?.() ?? "", rankTitle: hooks.rankTitle?.() ?? "", acePartner: hooks.acePartner?.() ?? null });
+  // FRIENDS_20261219: a page with no game open (no tamer name yet) says nothing about rank or ace, so the card the
+  // server holds keeps them; it used to be written back as the lowest rank on every cold start.
+  const cardArgs = () => { const tamerName = hooks.tamerName?.() ?? ""; return { tamerName, rankTitle: tamerName ? hooks.rankTitle?.() ?? "" : "", acePartner: tamerName ? hooks.acePartner?.() ?? null : null }; };
+  let sentCard = null;
   async function ensureIdentity() {
-    const a = await adapter();
-    const identity = await a.ensureIdentity(identityArgs());
+    const a = await adapter(), card = cardArgs();
+    const identity = await a.ensureIdentity({ allowGuest: state.account?.linked !== true, preferredCode: hooks.preferredCode?.() ?? null, ...card });
+    sentCard = JSON.stringify(card);
     adoptIdentity(identity, { mode: a.mode });
     return identity;
   }
@@ -156,6 +160,11 @@ export function createChampionshipCloudService({
   async function identityFor() {
     await adapter();
     return state.identity ?? ensureIdentity();
+  }
+  /** The identity with today's card on the server: the name, rank or ace a friend reads is sent again once it changed. */
+  async function cardIdentity() {
+    const identity = await identityFor(), card = cardArgs();
+    return card.tamerName && JSON.stringify(card) !== sentCard ? ensureIdentity() : identity;
   }
 
   // One upload at a time: two with the same baseline would make the second look like another device.
@@ -197,7 +206,7 @@ export function createChampionshipCloudService({
         const identity = await identityFor();
         return Object.freeze({ mode: state.mode, online: state.online, configured: config.configured, tamerCode: identity?.tamerCode ?? null, isAnonymous: identity?.isAnonymous !== false,
           email: identity?.email ?? null, providers: identity?.providers ?? [], simulated: identity?.simulated === true, syncState: state.syncState, lastSync: state.lastSync,
-          bindRewardClaimed: identity?.bindRewardClaimed === true });
+          bindRewardClaimed: identity?.bindRewardClaimed === true, hasDefenseTeam: identity?.hasDefenseTeam === true });
       } catch (error) {
         return Object.freeze({ mode: state.mode, online: state.online, configured: config.configured, tamerCode: state.account?.tamerCode ?? null, isAnonymous: state.account?.linked !== true, email: null, providers: [], simulated: !config.configured, syncState: state.syncState, lastSync: state.lastSync, error: error?.reason ?? error?.message ?? String(error) });
       }
@@ -357,11 +366,22 @@ export function createChampionshipCloudService({
     async redeemTransferCode(code) { const a = await adapter(); await identityFor(); return a.redeemTransferCode(code); },
 
     async findTamer(code) { const a = await adapter(); return a.findTamer(code); },
-    async listFriends() { const a = await adapter(); await identityFor(); return a.listFriends(); },
-    async addFriend(code) { const a = await adapter(); await identityFor(); return a.sendFriendRequest(code); },
+    async listFriends() { const a = await adapter(); await cardIdentity(); return a.listFriends(); },
+    /** Requests waiting for this player's answer; null on a device with no online identity yet, where asking would create a guest account. */
+    async pendingFriendRequests() {
+      if (!config.configured || !state.account?.userId) return null;
+      const a = await adapter();
+      if (!state.identity && !await a.currentIdentity()) return null;
+      return (await this.listFriends()).filter(f => f?.status === "pending" && f.direction === "incoming");
+    },
+    async addFriend(code) { const a = await adapter(); await cardIdentity(); return a.sendFriendRequest(code); },
     async respondFriendRequest(id, accept) { const a = await adapter(); return a.respondFriendRequest(id, accept); },
     async removeFriend(id) { const a = await adapter(); return a.removeFriend(id); },
-    async setDefenseTeam(team) { const a = await adapter(); await identityFor(); return a.setDefenseTeam(team); },
+    async setDefenseTeam(team) {
+      const a = await adapter(); await cardIdentity(); const out = await a.setDefenseTeam(team);
+      if (out?.ok !== false && state.identity) emit({ identity: Object.freeze({ ...state.identity, hasDefenseTeam: true }) });
+      return out;
+    },
     async getFriendDefenseTeam(userId) { const a = await adapter(); return a.getFriendDefenseTeam(userId); },
     async ladderOpponents(limit = 3) { const a = await adapter(); await identityFor(); return a.pickLadderOpponents(limit); },
     async roomAdapter() { const a = await adapter(); await identityFor(); return a; },

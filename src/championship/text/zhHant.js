@@ -92,6 +92,11 @@ export const generationName = index => localized(GENERATIONS_BY_LOCALE, index);
 export const personalityName = index => localized(PERSONALITIES_BY_LOCALE, index);
 export const rosterFamilyName = ordinal => localized(ROSTER_FAMILIES_BY_LOCALE, ordinal);
 export const tamerRankName = index => localized(TAMER_RANK_NAMES_BY_LOCALE, index);
+/** A rank another player's game wrote in its own language, read in this one's; any other text comes back as it was. */
+export const localTamerRankName = title => {
+  for (const names of Object.values(TAMER_RANK_NAMES_BY_LOCALE)) { const index = names.indexOf(title); if (index >= 0) return tamerRankName(index); }
+  return title;
+};
 export const specialSkillName = index => localized(SPECIAL_SKILLS_BY_LOCALE, index);
 
 /** The status bar's mode field. The cartridge's own words are in the comments. */

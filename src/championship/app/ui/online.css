@@ -54,8 +54,9 @@
 .cm-online__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .cm-online__friend { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--c-line-2); background: var(--c-surface-1); }
 .cm-online__friend-main { min-width: 0; display: grid; gap: 2px; }
-.cm-online__friend-name { margin: 0; font-weight: 900; font-size: calc(15px * var(--text-scale, 1)); }
+.cm-online__friend-name { margin: 0; font-weight: 900; font-size: calc(15px * var(--text-scale, 1)); overflow-wrap: anywhere; }
 .cm-online__friend-meta, .cm-online__friend-seen { margin: 0; font-size: calc(12px * var(--text-scale, 1)); color: var(--c-text-3); overflow-wrap: anywhere; }
+.cm-online__friend-note { margin: 0; font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; color: var(--c-text-2); }
 .cm-online__friend-side { display: flex; flex-direction: column; gap: 6px; flex: none; }
 .cm-online__card:where(:not([hidden])) { display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--c-accent-line); background: var(--c-accent-soft); }
 /* UX_POLISH_20261208: the lobby opens with one short status line (passport + connection mode) and a one-line hint,
@@ -81,6 +82,16 @@
 :root body .cm-online-drawer .cm-online__button.cm-online__button--ghost { background: var(--c-surface-1); border-color: var(--c-line-3); color: var(--c-text-1); }
 .cm-online-drawer :is(.cm-online__hint, .cm-online__label, .cm-online__empty, .cm-online__pending) { color: var(--c-text-3); }
 .cm-online-drawer__panel:where(:not([hidden])) { display: grid; gap: 10px; }
+/* FRIENDS_20261219: choosing partners fills the drawer; the second press of 移除 is the red one. */
+.cm-online-drawer__pick[hidden], .cm-online-drawer__panel > [hidden], dialog .cm-online-drawer__panel > .cm-dialog__actions[hidden] { display: none; }
+.cm-online-drawer__pick { box-shadow: none; border-width: 2px; }
+:root body .cm-online-drawer__pick .cm-online__label { color: #eaf5f2; font-weight: 900; }
+.cm-online-drawer__pick .cm-online__row > .cm-online__button { flex: 1 1 0; }
+:root body .cm-online-drawer .cm-online__button[data-online-action="remove"][data-armed="true"] { background: var(--c-danger-soft); border-color: var(--c-danger); color: var(--c-danger-text); }
+/* A waiting friend request: the number on the menu key and on the 好友 entry. */
+.cm-toolbar__notice:where(:not([hidden])) { position: absolute; top: -6px; right: -4px; z-index: 2; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; display: grid; place-items: center; border-radius: 999px;
+  border: 2px solid var(--ax-ink, #1c1c26); background: #e0243a; color: #fff; font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; pointer-events: none; }
+.cm-toolbar__entry:has(> .cm-toolbar__notice) { position: relative; }
 /* Settings page placement */
 .cm-settings__block .cm-online { box-shadow: none; border-width: 2px; }
 /* Tamer Info placement */
