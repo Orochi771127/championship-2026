@@ -22,6 +22,21 @@ import { createStoryVnTheater } from "./storyVnTheater.js";
 
 const INTERACTIVE = new Set(["choice", "tap", "battle", "explore", "board"]);
 
+/**
+ * The side a speaker's half-body picture comes in from: the one the speaker stands on. Of the
+ * bodies on stage the left half speaks from the left and the right half from the right, so two
+ * who talk to each other always face each other. `actors` is [{ key, x }], x from 0 to 1.
+ */
+export function storyVnSide(key, actors, { speaker = key, last = null, lastSide = null } = {}) {
+  const row = actors.filter(actor => Number.isFinite(actor.x)).sort((a, b) => a.x - b.x);
+  const place = row.findIndex(actor => actor.key === key), middle = (row.length - 1) / 2;
+  if (place >= 0 && row.length > 1 && place !== middle) return place < middle ? "left" : "right";
+  if (place >= 0 && Math.abs(row[place].x - .5) > .08) return row[place].x < .5 ? "left" : "right";
+  if (last === speaker && lastSide) return lastSide;
+  // Off stage or dead centre: opposite whoever spoke last.
+  return lastSide === "left" || !lastSide && ["partner", "saku", "lord"].includes(speaker) ? "right" : "left";
+}
+
 export function createStoryVnDirector({
   doc = globalThis.document, host = doc.body, locale = "zh-Hant", reducedMotion = false, motionPlates = true, guideForm = "cat",
   speciesName = () => "", runBattle = null, claim = null,
@@ -179,9 +194,8 @@ export function createStoryVnDirector({
       }
       const castKey = beat.alt && speaker.alt ? speaker.alt : speaker.cast;
       const who = faceOf(beat);
-      let side = beat.speaker === "partner" || beat.speaker === "saku" || beat.speaker === "lord" ? "right" : "left";
-      if (speaker.tamer && lastSpeaker && lastSpeaker !== beat.speaker && lastSide === side && speakers[lastSpeaker]?.tamer) side = "right";
-      if (lastSpeaker === beat.speaker) side = lastSide;
+      const side = storyVnSide(castKey, (stage.keys?.() ?? []).map(key => ({ key, x: stage.xOf?.(key) })),
+        { speaker: beat.speaker, last: lastSpeaker, lastSide });
       if (!skipping && !narrator && who) {
         stage.setBust(side, who, { key: castKey, speaker: beat.speaker, mood: beat.mood ?? "calm", pose: beat.pose, body: beat.body });
         lastSide = side; lastSpeaker = beat.speaker;
@@ -199,7 +213,7 @@ export function createStoryVnDirector({
         if (beat.mood === "shock") stage.bubble(castKey, "!");
         else if (beat.mood === "angry") stage.bubble(castKey, "anger");
       }
-      await until(theater.say({ name, sub: caption, side: castKey === "aichan" ? "left" : side, faction: speaker.faction ?? "", narrator,
+      await until(theater.say({ name, sub: caption, side, faction: speaker.faction ?? "", narrator,
         text: t(beat.key ?? beat.text), overwrite: beat.overwrite ? t(beat.overwrite) : null,
         voice: beat.voice, blank: !narrator && !name, nameFade: beat.speaker === "partner" ? fadeLevel : 0 }));
       stage.clearPicture?.();

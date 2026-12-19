@@ -1,5 +1,4 @@
 import { PROP_MARKS, STORY_VN_PROPS } from "../../data/storyVnProps.js";
-const hand = '<svg viewBox="0 0 80 54" aria-hidden="true"><path fill="#e8aa77" stroke="#482f43" stroke-width="3" d="M1 15 20 9q10-1 23 3L55 3q10-1 4 8l-6 7 18-3q13 1 0 10L49 39Q39 44 18 40L1 45"/><path fill="#2a435e" stroke="#f5d591" stroke-width="3" d="M0 6 22 5l3 41-24 5"/></svg>';
 const lamps = ["entrance", "roots", "steps", "foot", "shield", "far"];
 
 export function createStoryProps({ host, actors, clock, audio, reduced }) {
@@ -16,17 +15,12 @@ export function createStoryProps({ host, actors, clock, audio, reduced }) {
     const actor = actors.get(k);
     return actor ? [Math.max(.18,Math.min(.82,actor.x)), .68-.22*(actor.ratio ?? 1)] : PROP_MARKS[k];
   }
-  function draw(node, id, at) {
-    const { file, svg, size, anchor } = STORY_VN_PROPS[id];
+  function draw(node, id) {
+    const { file, size, anchor } = STORY_VN_PROPS[id];
     node.style.setProperty("--size", String(size));
     node.style.translate = -100*anchor[0]+"% "+ -100*anchor[1]+"%";
-    const art = make(node, "object-art");
-    const paper = id === "form" && at === "cat" ? '<path fill="#fff0ce" d="M8 5 32 27h36L92 5v61L50 96 8 66Z"/><path d="m8 5 42 91L92 5M8 65h84"/>' : svg;
-    const fallback = () => { art.innerHTML = '<svg viewBox="0 0 100 100" fill="none" stroke="#312237" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paper + '</svg>'; };
-    if (!file) fallback();
-    else {
-      const img = doc.createElement("img"); img.alt = ""; img.onerror = fallback; img.src = file; art.append(img);
-    }
+    const art = make(node, "object-art"), img = doc.createElement("img");
+    img.alt = ""; img.onerror = () => { node.hidden = true; }; img.src = file; art.append(img);
     return art;
   }
   function shed() {
@@ -48,7 +42,7 @@ export function createStoryProps({ host, actors, clock, audio, reduced }) {
   }
   async function play(b, skip) {
     const { id, from, to, by, ms, do: action } = b;
-    if (!Object.hasOwn(STORY_VN_PROPS, id) || !position(from) || !position(to)) return false;
+    if (!STORY_VN_PROPS[id]?.file || !position(from) || !position(to)) return false;
     const lamp = id === "lamp", letter = id === "tag" && ["sun", "moon"].includes(from);
     const old = [...live].find(p => !p.moving && p.id === id && p.at === from && (id !== "mote" || p.by === by));
     if (action === "hide" && !old) return false;
@@ -58,16 +52,9 @@ export function createStoryProps({ host, actors, clock, audio, reduced }) {
     live.add(item);
     node.dataset.prop = id; node.dataset.at = to; node.dataset.moving = "true";
     node.dataset.action = action;
-    const art = draw(node, id, to);
+    const art = draw(node, id);
     const ratio = actors.get(to)?.ratio ?? actors.get(by)?.ratio ?? 1;
     node.style.scale = String(lamp || letter ? 1 : Math.min(1.12, .63+.37*ratio));
-    const sign = letter ? from : to;
-    if (id === "tag" && ["sun", "moon"].includes(sign)) {
-      const glyph = make(node, "carved");
-      // Engraved shapes on the two tags stay identical in every language.
-      const mark = sign === "sun" ? "M34 42h35v39H34zM34 61h35" : "M24 84q9-8 9-32V40h39v44h-9M33 54h39M33 68h39";
-      glyph.innerHTML = '<svg viewBox="0 0 100 100" fill="none" stroke="#6a371d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="' + mark + '"/></svg>';
-    }
     // Keep both halves of a split, objects being exchanged, and all six lamps.
     const placed = [...live].filter(p => p !== item && !p.moving && p.id !== "lamp");
     const paired = id === "mote" || id === "tag" || id === "receiver" || (id === "bandage" && from !== "tight");
@@ -91,14 +78,6 @@ export function createStoryProps({ host, actors, clock, audio, reduced }) {
     if (!letter && !lamp && [...live].some(p => p.point && Math.abs(p.point[0]-x)<.13 && Math.abs(p.point[1]-y)<.25)) x += x > .5 ? -.2 : .2;
     item.point = [x,y];
     const passed = ["hand","give","take"].includes(action);
-    const palms = passed || letter ? (letter ? [from === "sun" ? 1 : -1] : [1,-1]).map(dir => {
-      const palm = make(node, "palm");
-      palm.innerHTML = hand; palm.dataset.dir = String(dir); return palm;
-    }) : [];
-    if (id === "lunch" && to === "shield") {
-      const guard = make(node, "guard");
-      guard.innerHTML = '<svg viewBox="0 0 70 84" fill="#284e86" stroke="#f9ca62" stroke-width="4"><path d="M35 4 65 17Q65 65 35 80 5 65 5 17Z"/><path fill="#8ce4f4" d="m35 17 12 22-12 23-12-23Z"/></svg>';
-    }
     const arc = passed ? .28 : action === "toss" ? .4 : action === "roll" ? .07 : 0;
     const distance = Math.sign(x-start[0]) || 1;
     let landed = false;
@@ -110,13 +89,7 @@ export function createStoryProps({ host, actors, clock, audio, reduced }) {
       const angle = distance * (action === "roll" ? u*360 : action === "toss" ? u*180 : 12*Math.sin(v*Math.PI)) - 9*rock;
       node.style.transform = "translate(" + px*100 + "cqw," + py*100 + "cqh)";
       art.style.transform = "rotate(" + angle + "deg) scale(" + (1+rock*.045) + "," + (1-rock*.07) + ")";
-      if (node.lastElementChild.className === "cm-vn-guard") node.lastElementChild.style.transform = "translateX(" + (1-u)*100 + "%) rotate(" + (-12*u) + "deg)";
       node.style.opacity = String(action === "hide" ? 1-u : old ? 1 : Math.min(1, t*5));
-      for (const palm of palms) {
-        const d = Number(palm.dataset.dir);
-        palm.style.transform = "translateX(" + (-d*(64+Math.sin(u*Math.PI)*25)) + "%) scaleX(" + d + ")";
-        palm.style.opacity = String(letter ? 1 : (d === distance ? 1-u : u));
-      }
       if (!landed && v === 1) {
         landed = true;
         if (!skip && t < 1 && (passed || lamp || action === "drop")) audio.cue(lamp ? "discover" : "step");

@@ -233,15 +233,12 @@ button .cm-vn-signal__pair { left: 50%; }
   position: absolute; width: min(calc(var(--size) * .24cqw),calc(var(--size) * .57cqh));
   aspect-ratio: 1; pointer-events: none;
 }
-.cm-vn-object-art, .cm-vn-object svg, .cm-vn-object img { display: block; width: 100%; height: 100%; }
+.cm-vn-object-art, .cm-vn-object img { display: block; width: 100%; height: 100%; }
 .cm-vn-object-art { filter: drop-shadow(0 3px 2px #08092290); }
 .cm-vn-object[data-prop="lamp"], .cm-vn-object[data-prop="mote"] { filter: drop-shadow(0 0 10px #ffb336); }
 .cm-vn-object[data-prop="egg"][data-at="rivalSleeve"]:not([data-moving])::after {
   content: ""; position: absolute; inset: 46% -15% -18%; background: #18365b; border-radius: 18%; border-top: 4px solid #bc7245;
 }
-.cm-vn-palm { position: absolute; top: 52%; width: 90%; z-index: -1; }
-.cm-vn-guard { position:absolute; width: 78%; bottom: 4%; right: 0; }
-.cm-vn-carved { position: absolute; inset: 0; }
 .cm-vn-shedding { position: absolute; inset: calc(-26 * var(--cm-vh, 1vh)) 0 0; }
 .cm-vn-fur, .cm-vn-loose-tag { position: absolute; background: #251635; width: 12px; height: 26px;
   border-radius: 100% 0; box-shadow: 1px 0 #aa8abf; }

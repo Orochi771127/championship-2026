@@ -15,7 +15,7 @@ import { STORY_VN_COPY } from "../src/championship/text/storyVnText.js";
 import { stageIntroduced, normalizeCampaign, recordCampaignStage } from "../src/championship/contracts/productCampaign.js";
 import { validateStoryVnChapter, STORY_VN_CHAPTERS, STORY_VN_CAST as cast, STORY_VN_SPEAKERS as speakers, STORY_VN_MOODS as moods } from "../src/championship/data/storyVnCampaign.js";
 import { ORIGINAL_MUSIC_CUES } from "../src/championship/presentation/originalMusicCatalog.js";
-import { createStoryVnDirector } from "../src/championship/presentation/story/storyVnDirector.js";
+import { createStoryVnDirector, storyVnSide } from "../src/championship/presentation/story/storyVnDirector.js";
 import { createStageClock, strikePoints } from "../src/championship/presentation/story/storyVnFx.js";
 import { framing } from "../src/championship/presentation/story/storyVnCamera.js";
 import { lettersOf, stageWords } from "../src/championship/presentation/story/storyVnKnock.js";
@@ -321,7 +321,7 @@ test("prop, camera, group and line vocabulary rejects bad values without accepti
   assert.equal(Object.keys(STORY_VN_PROPS).length,20);
   assert.equal(Object.keys(STORY_VN_STILLS).length,10);
   for(const [id,p] of Object.entries(STORY_VN_PROPS)) {
-    assert.ok(p.svg && p.size && p.anchor.length===2 && p.states.length);
+    assert.ok(p.size && p.anchor.length===2 && p.states.length);
     for(const action of PROP_ACTIONS) assert.deepEqual(check({...prop,id,do:action}),[]);
   }
   for(const to of ["push","shake"]) assert.deepEqual(check({type:"cam",to}),[]);
@@ -428,4 +428,24 @@ test("the actual director reaches the end on all legal choice and investigation 
     }
   }
   assert.equal(paths,36);assert.equal(parts,168);
+});
+
+test("a half-body picture comes in from the side its speaker stands on, and two speakers face each other", () => {
+  const row = [["rinMon", .24], ["partner", .5], ["subaruMon", .68], ["lavaMon", .87]].map(([key, x]) => ({ key, x }));
+  const side = (key, actors = row, rest) => storyVnSide(key, actors, rest);
+  assert.deepEqual(row.map(a => side(a.key)), ["left", "left", "right", "right"]);
+  const pair = [{ key: "partner", x: .62 }, { key: "lavaMon", x: .86 }];
+  assert.deepEqual(pair.map(a => side(a.key, pair)), ["left", "right"]);
+  assert.equal(side("lavaMon", [{ key: "lavaMon", x: .8 }]), "right");
+  assert.equal(side("lavaMon", [{ key: "lavaMon", x: .2 }]), "left");
+  // Nobody to look at on stage: answer from across the last speaker, and stay there.
+  assert.equal(side("shizuMon", [], { speaker: "shizu", last: "rin", lastSide: "left" }), "right");
+  assert.equal(side("shizuMon", [], { speaker: "shizu", last: "shizu", lastSide: "right" }), "right");
+});
+
+test("an object without an approved picture stays off the stage", () => {
+  for (const [id, item] of Object.entries(STORY_VN_PROPS)) {
+    assert.ok(!("svg" in item), id);
+    assert.ok(item.file === null || /\.webp$/.test(item.file), id);
+  }
 });
