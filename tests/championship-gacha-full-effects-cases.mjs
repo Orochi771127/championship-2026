@@ -356,12 +356,21 @@ test('a Data Arena win spends an armed beacon: tickets 60% of the time, battles 
   } finally { await app.dispose(); }
 });
 
-test('the friends mode is off on the public site and a remembered hidden switch elsewhere', async () => {
+test('the friends mode is closed on the official site and a remembered hidden switch elsewhere', async () => {
   const {resolveFriendsPlaytestPolicy} = await import('../src/championship/app/friendsPlaytestPolicy.js');
   const {createChampionshipFriendsSwitchPort, CHAMPIONSHIP_FRIENDS_SWITCH_KEY: FRIENDS_PLAYTEST_SWITCH_KEY} = await import('../src/championship/app/ChampionshipPersistentSavePort.js');
   const raw = () => { const data = new Map(); return {data, getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k)}; };
   const store = (backing = raw()) => ({...createChampionshipFriendsSwitchPort({storage: backing}), data: backing.data});
-  const pub = PUBLIC_PLAYTEST_HOST;
+  // The official site: neither the address nor a choice remembered from before opens it, and nothing is written.
+  for (const official of [PUBLIC_PLAYTEST_HOST, `www.${PUBLIC_PLAYTEST_HOST}`, PUBLIC_PLAYTEST_HOST.toUpperCase(), `${PUBLIC_PLAYTEST_HOST}.`]) {
+    const kept = store(); kept.write('1');
+    const policy = resolveFriendsPlaytestPolicy({hostname: official, search: '?friends=1', remembered: kept});
+    assert.deepEqual([policy.enabled, policy.shopOpen, policy.huntOpen, policy.fullDexView, policy.lateMedalPreview], [false, false, false, false, false], official);
+    assert.equal(resolveFriendsPlaytestPolicy({hostname: official, remembered: kept}).enabled, false, official);
+    const fresh = store(); resolveFriendsPlaytestPolicy({hostname: official, search: '?friends=1', remembered: fresh}); assert.equal(fresh.data.size, 0);
+    assert.equal(resolveFriendsPlaytestPolicy({hostname: official, remembered: store(), forced: true}).enabled, true, 'a browser gate under the official origin forces it on');
+  }
+  const pub = 'test.cyberpartnergame.com';
   assert.equal(resolveFriendsPlaytestPolicy({hostname: pub, remembered: store()}).enabled, false, 'public default: off');
   assert.equal(resolveFriendsPlaytestPolicy({hostname: pub, remembered: store()}).shopOpen, false);
   assert.equal(resolveFriendsPlaytestPolicy({hostname: '127.0.0.1', remembered: store()}).enabled, true, 'loopback default: on');
