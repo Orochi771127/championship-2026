@@ -10,8 +10,10 @@
 
 import { createStorySound } from "./storyVnAudio.js";
 import { stageWords, lettersOf } from "./storyVnKnock.js";
-import { nameFadeLevel, STAGE_BEAT_TYPES, validateStageBeats } from "../../data/storyVnStageLanguage.js";
-import { STORY_VN_CAST, STORY_VN_SPEAKERS, STORY_VN_MOODS, STORY_VN_ACTIONS, storyVnBackground, storyVnChapter, validateStoryVnChapter } from "../../data/storyVnCampaign.js";
+import { nameFadeLevel, STAGE_BEAT_TYPES } from "../../data/storyVnStageLanguage.js";
+import { STORY_VN_CAST, STORY_VN_SPEAKERS, storyVnBackground, storyVnChapter, validateStoryVnChapter } from "../../data/storyVnCampaign.js";
+import { storyVnPortrait } from "../../data/storyVnPortraits.js";
+import { storyStageText } from "../../text/storyStageText.js";
 import { storyVnText } from "../../text/storyVnText.js";
 import { createStoryVnStage, guidePortrait } from "./storyVnStage.js";
 import { createStoryVnField } from "./storyVnField.js";
@@ -23,9 +25,8 @@ export function createStoryVnDirector({
   doc = globalThis.document, host = doc.body, locale = "zh-Hant", reducedMotion = false, motionPlates = true, guideForm = "cat",
   speciesName = () => "", runBattle = null, claim = null,
   music = null, nameFade = 0, timeScale = 1, stills = {}, output,
-  // Optional host hooks: a sound cue by name, the request board's rows, and the bond ledger
-  // (records a chapter's bond and returns the running total).
-  cue = () => {}, boardItems = null, recordBond = null,
+  // Optional sound cue and request board rows.
+  cue = () => {}, boardItems = null,
   createStage = createStoryVnStage, createTheater = createStoryVnTheater, createField = createStoryVnField
 } = {}) {
   let running = null;
@@ -37,26 +38,12 @@ export function createStoryVnDirector({
     const chapter = scene ?? storyVnChapter(chapterId);
     if (!chapter) return { outcome: "invalid", chapterId, problems: ["missing chapter"] };
     const cast = { ...STORY_VN_CAST, ...scene?.cast }, speakers = { ...STORY_VN_SPEAKERS, ...scene?.speakers };
-    const problems = validateStageBeats(chapter.beats, { cast, speakers, moods: STORY_VN_MOODS });
-    if (problems.length) return { outcome: "invalid", chapterId, problems };
-    // Preserve labels/branch validation in the legacy schema, including when a
-    // scene supplies its own cast. Extended fields were checked above.
-    const legacy = list => list.map(b => {
-      if (STAGE_BEAT_TYPES.includes(b.type)) return { type: "wait", label: b.label, ms: 0 };
-      if (b.type === "explore") return { ...b, spots: b.spots.map(s => ({ ...s, beats: legacy(s.beats ?? []) })) };
-      if (b.type === "line" && scene?.speakers?.[b.speaker]) return { ...b, speaker: "narrator" };
-      if (["enter", "exit", "move", "act", "bubble"].includes(b.type)) {
-        return { ...b, who: scene?.cast?.[b.who] ? "partner" : b.who,
-          action: b.type === "act" && !STORY_VN_ACTIONS.includes(b.action) ? "idle" : b.action };
-      }
-      return b;
-    });
-    problems.push(...validateStoryVnChapter(chapterId, { ...chapter, beats: legacy(chapter.beats) }));
+    const problems = validateStoryVnChapter(chapterId, chapter, { cast, speakers });
     if (problems.length) return { outcome: "invalid", chapterId, problems };
     const params = { tamer, partner };
     const t = (key, extra = {}) => {
       const vars = { ...params, ...extra };
-      const value = scene?.copy?.[key] ?? storyVnText(key, locale, vars);
+      const value = scene?.copy?.[key] ?? storyVnText(key, locale, vars) ?? storyStageText(key, locale, vars);
       if (typeof value === "string") return scene?.copy?.[key] ? value.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m) : value;
       return String(key ?? "").replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
     };
@@ -67,6 +54,18 @@ export function createStoryVnDirector({
     const staged = Boolean(scene || chapter.beats.some(b => STAGE_BEAT_TYPES.includes(b.type)));
     if (staged && theater.element) theater.element.dataset.staged = "true";
     const names = new Map();
+    // An eaten shield stays blank through the next entrance. Recovered tags
+    // follow the scene chronology, independent of the player's save/replays.
+    if (chapter.mapNumber === 7) names.set("subaruMon", "");
+    if (scene?.stageId === "4-6" && scene.part !== "after") names.set("subaruMon", "");
+    const returned = { tree: "NM_TREE", sea: "NM_SEA", lava: "NM_LAVA", hawk: "NM_HAWK" };
+    for (const [who, key] of Object.entries(returned)) {
+      const zone = { tree: 1, sea: 2, lava: 3, hawk: 5 }[who];
+      const current = Number(scene?.stageId?.[0]);
+      if (current > zone || (scene?.stageId === zone + "-6" && scene.part === "after")
+          || chapter.mapNumber >= [0, 2, 4, 7, 11, 13][zone]) names.set(who, t(key));
+    }
+    if (chapter.mapNumber === 19) { names.set("saku", t("NM_SAKU")); names.set("aichan", t("NM_AI")); }
     const samples = new Set();
     for (const b of chapter.beats) {
       if (b.type === "strike") samples.add("replay-hit");
@@ -117,19 +116,28 @@ export function createStoryVnDirector({
       const narrator = beat.speaker === "narrator";
       const castKey = beat.alt && speaker.alt ? speaker.alt : speaker.cast;
       const side = beat.speaker === "partner" ? "right" : "left";
-      if (!narrator) {
+      // A full portrait already present on the ground also serves as its
+      // own speaking image. Never draw a second copy of Ai or the silhouette.
+      const onStage = castKey && stage.has(castKey);
+      const standingPortrait = onStage && (cast[castKey]?.guide || cast[castKey]?.art);
+      const art = storyVnPortrait(speaker.art ?? cast[castKey]?.art, beat.mood, guideForm);
+      if (standingPortrait) stage.setBust(side, null);
+      else if (!narrator) {
         if (castKey === "aichan") stage.setBust("left", { guide: guideForm || "cat" }, { key: "aichan", mood: beat.mood ?? "calm" });
-        else { const species = speciesOf(castKey); if (species !== null) stage.setBust(side, { species }, { key: castKey, mood: beat.mood ?? "calm" }); }
+        else {
+          const species = speciesOf(castKey);
+          stage.setBust(side, art || species !== null ? { species, art } : null, { key: castKey, mood: beat.mood ?? "calm" });
+        }
       }
       // A speaker whose name plate is overwritten speaks as "【contestant】".
       const overwritten = castKey && tags.get(castKey) === "contestant";
       const name = narrator ? "" : overwritten ? t("CONTESTANT")
-        : !speaker.tamer && names.has(castKey) ? names.get(castKey) : t(speaker.nameKey);
+        : !speaker.tamer && castKey !== "aichan" && castKey !== "subaruMon" && names.has(castKey) ? names.get(castKey) : t(speaker.nameKey);
       const species = castKey && castKey !== "aichan" ? speciesOf(castKey) : null;
       const caption = speaker.tamer && species !== null ? t("VN_PARTNER_OF", { name: speciesName(species) }) : "";
       for (const s of ["left", "right"]) stage.bustMood(s, { active: !narrator && s === (castKey === "aichan" ? "left" : side), mood: beat.mood ?? "calm" });
-      stage.speaking(castKey && stage.has(castKey) ? castKey : null);
-      if (castKey && stage.has(castKey) && !skipping) {
+      stage.speaking(onStage ? castKey : null, standingPortrait ? art : null);
+      if (onStage && !skipping) {
         if (beat.mood === "shock") stage.bubble(castKey, "!");
         else if (beat.mood === "angry") stage.bubble(castKey, "anger");
       }
@@ -137,6 +145,11 @@ export function createStoryVnDirector({
         text: t(beat.key ?? beat.text), overwrite: beat.overwrite ? t(beat.overwrite) : null,
         voice: beat.voice, blank: !narrator && !name, nameFade: beat.speaker === "partner" ? fadeLevel : 0 }));
       stage.clearPicture?.();
+      // The shield enters anonymously. Subaru calls it by name from below the podium.
+      if (chapter.mapNumber === 7 && beat.speaker === "subaru" && names.get("subaruMon") === "") {
+        names.set("subaruMon", t("TAG_SUBARU"));
+        await stage.setTag("subaruMon", t("TAG_SUBARU"), { instant: true });
+      }
     }
 
     async function battle(beat) {
@@ -189,7 +202,7 @@ export function createStoryVnDirector({
 
     // ---- exploration (storyVnField.js): walk the partner, talk to people, look at things ----
     const castName = key => {
-      const speaker = Object.values(STORY_VN_SPEAKERS).find(s => s.cast === key && s.nameKey);
+      const speaker = Object.values(speakers).find(s => s.cast === key && s.nameKey);
       return speaker ? t(speaker.nameKey) : castTag(key) ?? "";
     };
     function spotState(spot, done) {
@@ -202,6 +215,7 @@ export function createStoryVnDirector({
       theater.hideBox(); stage.setBust("left", null); stage.setBust("right", null);
       const plate = storyVnBackground(beat.field);
       if (!field) field = createField({ host: stage.fieldHost?.() ?? theater.stageHost, doc, reducedMotion });
+      stage.clearActors();
       field.hidden(false);
       await field.open({ id: beat.field, src: plate?.src, walk: plate?.walk ?? beat.walk }, {
         partnerSpecies, start: (beat.start ?? [30, 86]).map(v => v / 100),
@@ -277,10 +291,11 @@ export function createStoryVnDirector({
       const index = new Map(beats.map((beat, i) => [beat.label, i]).filter(([label]) => label));
       let i = from && index.has(from) ? index.get(from) : 0;
       // Starting mid-chapter (review): the scene that beat stands in comes up first.
-      const scene = i > 0 ? beats.slice(0, i).reverse().find(beat => beat.type === "bg") : null;
-      if (scene) { await stage.setPlate(scene.id, { instant: true }); theater.location(scene.titleKey ? t(scene.titleKey) : null); }
+      const priorPlate = i > 0 ? beats.slice(0, i).reverse().find(beat => beat.type === "bg") : null;
+      if (priorPlate) { await stage.setPlate(priorPlate.id, { instant: true }); theater.location(priorPlate.titleKey ? t(priorPlate.titleKey) : null); }
       while (i < beats.length) {
         guard();
+        if (i === scene?.afterIndex) fadeLevel = nameFadeLevel(scene.afterFade);
         const beat = beats[i];
         if (skipping && INTERACTIVE.has(beat.type)) fastForward(false);
         let next = null;
@@ -314,10 +329,11 @@ export function createStoryVnDirector({
             break;
           case "nameEat": case "nameBack": await nameEvent(beat); break;
           case "knock":
-            if (beat.from === "player") fastForward(false);
+            // The initiating knock and the answer are a pair, even on Skip.
+            if (beat.from === "player" || beats[i + 1]?.from === "player") fastForward(false);
             if (!skipping) {
               theater.hideBox(); stage.setBust("left", null); stage.setBust("right", null);
-              await until(stage.signal?.(beat.from, beat.prompt ? t(beat.prompt) : "",
+              await until(stage.signal?.(beat.from, beat.promptKey ? t(beat.promptKey) : beat.prompt ? t(beat.prompt) : "",
                 beats[i - 1]?.type === "knock" && beats[i - 1].from === "partner"));
             }
             break;
@@ -330,7 +346,8 @@ export function createStoryVnDirector({
             theater.location(beat.titleKey ? t(beat.titleKey) : null);
             break;
           case "enter": {
-            const spec = beat.who === "aichan" ? { ...cast.aichan, form: guideForm } : cast[beat.who];
+            const spec = beat.who === "aichan" ? { ...cast.aichan, form: guideForm } : cast[beat.who]?.art
+              ? { ...cast[beat.who], portrait: storyVnPortrait(cast[beat.who].art, "talk", guideForm) } : cast[beat.who];
             if (staged && !instant() && ["left", "right"].includes(beat.from)) sound("step");
             await until(stage.enter(beat.who, { species: speciesOf(beat.who), spec, x: beat.x, from: beat.from ?? null, face: beat.face ?? "left", tag: castTag(beat.who), instant: instant() }));
             if ((spec.blank && !names.has(beat.who)) || names.get(beat.who) === "") await stage.setTag(beat.who, "", { state: "blank", instant: true });
@@ -345,6 +362,7 @@ export function createStoryVnDirector({
           case "bubble": if (!skipping) stage.bubble(beat.who, beat.glyph); break;
           case "line": await line(beat); break;
           case "choice": {
+            if (staged) { stage.speaking(null); stage.setBust("left", null); stage.setBust("right", null); }
             sound("choice");
             const option = await until(theater.choose({ prompt: t(beat.key), options: beat.options.map(entry => t(entry.key)) }));
             choices.push({ key: beat.key, option: beat.options[option].key });
@@ -385,34 +403,6 @@ export function createStoryVnDirector({
       }
     }
 
-    // Ai-chan hosts every main chapter: a "last time" recap once the first scene is up,
-    // a bond moment with the partner and a "next time" teaser before the clear card.
-    const bonded = !scene && !chapter.side && !chapter.hub;
-    // host: false (no Ai-chan at all) or "teaser" (no recap: she is away when it opens).
-    const teased = bonded && chapter.host !== false && storyVnText(`AIN_${chapter.mapNumber}`, locale) !== null;
-    const hosted = teased && chapter.host !== "teaser" && storyVnText(`AIR_${chapter.mapNumber}`, locale) !== null;
-    function hostBeats(beats) {
-      if (!hosted || from) return beats;
-      const first = beats.findIndex(beat => beat.type === "bg");
-      const recap = { type: "line", speaker: "aichan", key: `AIR_${chapter.mapNumber}`, mood: "happy" };
-      return first < 0 ? [recap, ...beats] : [...beats.slice(0, first + 1), recap, ...beats.slice(first + 1)];
-    }
-    const BOND = [["BOND_OPT_PAT", "BOND_REACT_PAT"], ["BOND_OPT_FIVE", "BOND_REACT_FIVE"], ["BOND_OPT_CHEER", "BOND_REACT_CHEER"]];
-    let bond = null;
-    async function bondMoment() {
-      fastForward(false);
-      if (partnerSpecies !== null) stage.setBust("right", { species: partnerSpecies }, { key: "partner", mood: "happy" });
-      stage.bustMood("left", { active: false, mood: "calm" }); stage.bustMood("right", { active: true, mood: "happy" });
-      sound("choice");
-      const choice = await until(theater.choose({ prompt: t("BOND_PROMPT"), options: BOND.map(([key]) => t(key)) }));
-      bond = BOND[choice][0];
-      sound("bond");
-      if (stage.has("partner") && !instant()) stage.act("partner", "cheer").catch(() => {});
-      if (!instant()) stage.fx("resonance");
-      await line({ speaker: "partner", key: BOND[choice][1], mood: "happy" });
-      await until(theater.toast(t("BOND_TOAST"), 1100));
-    }
-
     const label = chapter.side ? t("VN_SIDE_LABEL") : t("VN_CHAPTER_NUM", { n: chapter.mapNumber });
     running = { chapterId, theater, stage, life, field: () => field };
     theater.open({
@@ -424,16 +414,14 @@ export function createStoryVnDirector({
     });
     let outcome = "completed";
     try {
-      if (!scene && !from && !chapter.hub) await until(theater.titleCard({ kicker: chapter.side ? t("VN_SIDE_LABEL") : t(chapter.partKey ?? "PART_ONE"), title: t(chapter.titleKey), sub: chapter.side ? "" : label }));
-      await run(hostBeats(chapter.beats));
+      if (!scene && !from && !chapter.hub) await until(theater.titleCard({ kicker: label, title: t(chapter.titleKey), sub: chapter.recapKey ? t(chapter.recapKey) : "" }));
+      await run(chapter.beats);
       guard();
       if (scene) return { outcome: "completed", chapterId, log: theater.log() };
       if (chapter.hub) {
         fastForward(false);
         return picked ? { outcome: "picked", chapterId, pick: picked, log: theater.log() } : { outcome: "left", chapterId, log: theater.log() };
       }
-      if (bonded) await bondMoment();
-      if (teased) await line({ speaker: "aichan", key: `AIN_${chapter.mapNumber}`, mood: "talk" });
       fastForward(false);
       theater.hideBox(); theater.objectives({ items: [] });
       const reward = (typeof claim === "function" ? await claim(chapterId) : null) ?? null;
@@ -441,18 +429,13 @@ export function createStoryVnDirector({
       if (reward?.granted) lines.push(`${t(chapter.side ? "VN_SIDE_REWARD" : "VN_REWARD")}　${t("VN_REWARD_TICKETS", { n: reward.granted })}`);
       else if (reward?.claimedBefore) lines.push(t("VN_REWARD_DONE"));
       for (const extra of reward?.lines ?? []) lines.push(extra);
-      if (bond) {
-        lines.push(t("VN_BOND_LINE"));
-        let total = null;
-        try { total = typeof recordBond === "function" ? recordBond(chapterId, bond) : null; } catch { total = null; }
-        if (Number.isSafeInteger(total) && total > 0) lines.push(t("VN_BOND_TOTAL", { n: total }));
-      }
+      if (chapter.teaserKey) lines.unshift(t(chapter.teaserKey));
       sound("clear");
       await Promise.race([
         theater.clearCard({ kicker: t("VN_CLEAR"), title: t(chapter.titleKey), echo: t(chapter.echoKey), lines, back: t("VN_BACK") }),
         new Promise(resolve => life.signal.addEventListener("abort", resolve, { once: true }))
       ]);
-      return { outcome: "completed", chapterId, choices, battles, bond, reward, log: theater.log() };
+      return { outcome: "completed", chapterId, choices, battles, reward, log: theater.log() };
     } catch (error) {
       outcome = error?.name === "AbortError" ? "aborted" : "failed";
       if (outcome === "failed") console.warn(`STORY_VN_FAILED: ${error?.message ?? error}`);

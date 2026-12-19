@@ -17,6 +17,7 @@ import {raisingMessageText} from '../src/championship/text/raisingMessages.zhHan
 import {TUTORIAL_TEXT_IDS, tutorialLine} from '../src/championship/text/tutorialMessages.zhHant.js';
 import {battleMoveName} from '../src/championship/text/battleMoveNames.js';
 import {DATA_ARENA_TEXT, arenaText} from '../src/championship/text/dataArenaText.js';
+import {STORY_STAGE_COPY} from '../src/championship/text/storyStageText.js';
 import {STORY_VN_COPY} from '../src/championship/text/storyVnText.js';
 import {STORY_RIFT_COPY} from '../src/championship/data/storyRiftChapters.js';
 import {aiChanStoryText} from '../src/championship/text/aiChanStoryText.js';
@@ -54,7 +55,7 @@ const authored = [...new Set([
   ...Object.values(UI_COPY), ...Object.keys(TEXT_EN),
   ...strings(SPECIES_NAMES_ZH), ...strings(SHOP_NAMES_ZH), ...strings(SHOP_DESCRIPTIONS_ZH), ...strings(HELP_ZH), ...strings(TITLE_EVENTS_ZH),
   ...TUTORIAL_TEXT_IDS.map(id => tutorialLine(id)), ...Array.from({length: 220}, (_, id) => raisingMessageText(id, '拍檔')),
-  ...[DATA_ARENA_TEXT, STORY_VN_COPY, STORY_RIFT_COPY, SOCIAL_COPY, ONLINE_COPY, TAXONOMY_COPY, MEDAL_PRESENTATION_COPY, DATABASE_STORY_COPY].flatMap(table => strings(table['zh-Hant'])),
+  ...[DATA_ARENA_TEXT, STORY_VN_COPY, STORY_STAGE_COPY, STORY_RIFT_COPY, SOCIAL_COPY, ONLINE_COPY, TAXONOMY_COPY, MEDAL_PRESENTATION_COPY, DATABASE_STORY_COPY].flatMap(table => strings(table['zh-Hant'])),
   ...strings(aiChanStoryText('zh-Hant')), ...strings(onboardingText('zh-Hant'))
 ].filter(text => typeof text === 'string' && HAN.test(text) && !/[\u3040-\u30ff]/.test(text)))];
 

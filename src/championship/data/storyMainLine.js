@@ -114,3 +114,14 @@ export function mainLineNameFade(id) {
   if (at === undefined || at > INDEX.get("6-6")) return 0;
   return MAIN_LINE_STEPS.slice(0, at).filter((step) => step.kind === "stage" && step.stage === 6).length;
 }
+
+/** Scene-local changes happen inside the chapter or on the far side of a win.
+ * The first hit belongs to chapter 2, not the tree's defeat. */
+export function storySceneFade(id, part = "before") {
+  if (id === "chapter2") return 0;
+  if (part === "after" && id.endsWith("-6")) {
+    if (id === "6-6" || id === "1-6") return 0;
+    return mainLineNameFade(id) + 1;
+  }
+  return mainLineNameFade(id);
+}

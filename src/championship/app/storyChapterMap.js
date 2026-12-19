@@ -83,7 +83,7 @@ export function createStoryChapterMap({
 } = {}) {
   const t = (key, params) => storyRiftMapText(key, locale, params) ?? key;
   const vt = (key, params) => storyVnText(key, locale, { partner: partner.name, ...params }) ?? key;
-  const vnChapter = node => (node.vnChapterId ? STORY_VN_CHAPTERS[node.vnChapterId] ?? null : null);
+  const vnChapter = node => STORY_VN_CHAPTERS[node.vnChapterId ?? node.chapterId] ?? null;
   const titleOf = node => (vnChapter(node) ? vt(vnChapter(node).titleKey) : t(node.titleKey));
   const summaryOf = node => (vnChapter(node) ? vt(vnChapter(node).summaryKey) : t(node.summaryKey));
   const playableNode = node => Boolean(node.chapterId || vnChapter(node));
@@ -168,6 +168,9 @@ export function createStoryChapterMap({
       face.append(img);
     } else if (member.speaker === "navi") face.innerHTML = NAVI_MARK;
     else if (art?.species !== undefined) face.append(createActionPortrait({ doc, species: art.species, still: true, className: "cm-story-map__cast-body" }).element);
+    else if (["lord", "saku"].includes(member.speaker)) {
+      const shadow = doc.createElement("i"); shadow.className = "cm-vn-silhouette"; face.append(shadow);
+    }
     else if (partner.portrait?.species !== undefined) face.append(createActionPortrait({ doc, species: partner.portrait.species, still: true, className: "cm-story-map__cast-body" }).element);
     else if (art?.src) { const img = doc.createElement("img"); img.src = art.src; img.alt = ""; img.decoding = "async"; img.draggable = false; face.append(img); }
     else if (partner.portrait?.src) { const img = doc.createElement("img"); img.src = partner.portrait.src; img.alt = ""; img.decoding = "async"; img.draggable = false; face.append(img); }

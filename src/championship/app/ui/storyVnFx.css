@@ -180,3 +180,21 @@ button .cm-vn-signal__pair { left: 50%; }
   .cm-vn .cm-vn__controls { gap: 4px; max-width: 90%; }
   .cm-vn .cm-vn__controls .cm-vn__key { padding-inline: 5px; }
 }
+
+/* No face, eyes or borrowed creature art while the exclusive portraits are pending. */
+.cm-vn-silhouette {
+  display: block; position: absolute; left: 50%; bottom: 0; translate: -50% 0;
+  height: 90%; aspect-ratio: .72; background: #080d19;
+  border-radius: 48% 48% 26% 26% / 59% 59% 16% 16%;
+  filter: drop-shadow(0 0 2px #b4c6e0);
+}
+.cm-vn-silhouette::before {
+  content: ""; position: absolute; inset: 0 16% 55%; border-radius: 50%;
+  background: inherit; box-shadow: -.12em -.06em 0 #080d19, .12em -.06em 0 #080d19;
+}
+.cm-vn-actor__body > .cm-vn-silhouette { left: 0; }
+.cm-vn-bust__portrait { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+
+.cm-vn[data-staged] .cm-vn-actor[data-speaking="true"] .cm-vn-actor__body {
+  filter: brightness(1.12) drop-shadow(0 0 3px #ffe6a5);
+}

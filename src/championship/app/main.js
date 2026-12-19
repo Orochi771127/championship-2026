@@ -113,7 +113,8 @@ import { createStoryVnDirector } from '../presentation/story/storyVnDirector.js'
 import { playStoryVnCue } from '../presentation/story/storyVnAudio.js';
 import { storyVnText } from '../text/storyVnText.js';
 import { storyStageText } from '../text/storyStageText.js';
-import { MAIN_LINE_CHAPTERS, mainLineState, mainLineNeeds, mainLineNameFade } from '../data/storyMainLine.js';
+import { mainLineState, mainLineNeeds, storySceneFade } from '../data/storyMainLine.js';
+import { createStoryStageRun, storyStageScene } from '../data/storyStages.js';
 import { STORY_VN_CHAPTERS, storyVnChapterStates, storyVnRewardKey } from '../data/storyVnCampaign.js';
 import { mountAmbience } from './ui/ambienceLayer.js';
 import {mountInteractiveTutorialPreview,isInteractiveTutorialPreviewLocation,shouldOfferInteractiveTutorial,tutorialGuideLesson} from './interactiveTutorialPreview.js';
@@ -2455,10 +2456,22 @@ async function startZoneStage(zone, stage, overclock = false) {
   // One main line (Owner 2026-12-19): the map already shows a stage that waits as locked; no other way in skips a chapter.
   const needs = mainLineNeeds(mainLineNow(), `${zone}-${stage}`);
   if (needs) return { ok: false, reason: 'MAIN_LINE_LOCKED', needs };
+  if (vnRun || storyRun || dataArenaSession) return;
   const begun = app.beginCampaignStage(zone, stage);
   if (!begun.ok) return begun;
   const arenaButton = document.getElementById('cm-data-arena');
   if (!arenaButton) return { ok: false, reason: 'DATA_ARENA_UNAVAILABLE' };
+  const stageId = `${zone}-${stage}`;
+  const residents = app.getRaisingInstances();
+  const selected = app.getSelectedCreatureId();
+  const partner = storyPartner({ residents: residents.map(entry => ({ ...entry, creatureId: entry.instanceId })), selection: { creatureId: selected } });
+  const params = { tamer: app.getOpeningState()?.trainerName ?? '', partner: partner?.name ?? '', partnerSpecies: partner?.portrait?.species ?? null };
+  const title = journeyText('stage.title', { zone, stage, name: journeyText(`zone.${zone}`) });
+  const run = createStoryStageRun(stageId, parts => playZoneScenes(stageId, title, parts, params));
+  if (!await run.enter(begun.introduced, () => {
+    if (app.noteCampaignIntroduction(zone, stage)) autosave?.request('campaign-intro');
+  })) return;
+  if (!arenaButton.isConnected || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT) return;
   // 超頻協議: the stake is spent as the stage opens; the rivals read the boost when the arena builds the match.
   app.clearOverclock?.('ZONE');
   if (overclock) {
@@ -2466,25 +2479,19 @@ async function startZoneStage(zone, stage, overclock = false) {
     if (!started.ok) return started;
   }
   closeJourney();
-  const title = journeyText('stage.title', { zone, stage, name: journeyText(`zone.${zone}`) });
-  // FIRST_STEPS_20261211: the battle the goal line asked for goes straight home once it is won -- the result's
-  // key says so -- where the line holds its reward for the player to claim. Every other stage returns to its zone.
-  // (GOAL_CHAIN_20261211: a met goal now waits on the line for its claim, so "won" is the goal turning met.)
-  const firstBattle = () => { const goal = app.getFirstSteps?.() ?? null; return goal?.id === 'FIRST_BATTLE' ? goal : null; };
-  const askedFor = firstBattle()?.met === false;
-  const goalWon = () => askedFor && firstBattle()?.met !== false;
+  // The goal reward remains claimable at home. Stage results always return to the route.
   return enterDataArena(arenaButton, {
     // STAGE_MECHANICS_20261215: the stage's one special rule rides along with its name and one-line rule.
     campaign: Object.freeze({ field: begun.field, rivals: begun.rivals, title, mechanic: begun.mechanic ?? null,
       mechanicLabel: begun.mechanic ? Object.freeze({ name: journeyText(`mechanic.${begun.mechanic.id}.name`), rule: journeyText(`mechanic.${begun.mechanic.id}.rule`) }) : null,
-      rivalBoost: () => app.getOverclockPercent?.('ZONE') ?? 0,
-      exitLabel: () => goalWon() ? uiText('返回牧場') : null }),
-    home: goalWon,
+      rivalBoost: () => app.getOverclockPercent?.('ZONE') ?? 0 }),
+    beforeReturn: run.leave,
     onCampaignResult: (result) => {
       const settled = app.settleCampaignStage(result);
       autosave?.request('campaign-stage');
       if (!settled) return null;
-      const lines = [journeyText('campaign.best', { stars: settled.best })];
+      const response = run.result(settled);
+      const lines = [storyStageText(response.key, getLocale(), params), journeyText('campaign.best', { stars: settled.best })];
       if (settled.firstClear) lines.push(journeyText('campaign.first', { crystals: settled.crystals.toLocaleString() }));
       if (settled.tickets) lines.push(journeyText('campaign.tickets', { n: settled.tickets }));
       if (settled.diamonds) lines.push(journeyText('campaign.chest', { diamonds: settled.diamonds }));
@@ -4049,6 +4056,7 @@ function storyPartner(frame) {
   return { resident, name: resident.displayName ? raisingDisplayName(resident) : (speciesIndex !== null ? speciesName(speciesIndex) : ''), portrait: speciesIndex !== null ? { species: speciesIndex } : null };
 }
 async function playStoryChapter(chapterId = STORY_FIRST_CHAPTER_ID, { source = 'menu' } = {}) {
+  if (chapterId === STORY_FIRST_CHAPTER_ID) return playVnChapter(chapterId, { source });
   if (storyRun) return storyRun;
   const refusal = await storyStageReady();
   // A second call that waited alongside joins the run the first one started.
@@ -4082,7 +4090,6 @@ async function playStoryChapter(chapterId = STORY_FIRST_CHAPTER_ID, { source = '
   try {
     const result = await storyRun;
     if (result.outcome === 'completed' || result.outcome === 'skipped') {
-      if (chapterId === STORY_FIRST_CHAPTER_ID) { try { settings.store.set('storyRiftChapter1Seen', true); } catch { /* read-only store */ } }
       // GOAL_CHAIN_20261211: a chapter played to its end, or skipped, is a chapter read.
       app.noteStoryRead?.();
       document.querySelector('.int-rh2-story')?.setAttribute('data-new', 'false');
@@ -4147,11 +4154,46 @@ function closeStoryMap() {
   if (wasOpen && app) recordSessionScreenMounted(app.getScreen());
 }
 
-// Story mode part one (OWNER_APPROVED_ADAPTATION 2026-11-11): the half-body story theater.
-// Chapters open in order once the rift chapter one was watched; progress is the
-// once-only reward ledger (story:vn1:cN / sN), so no new save field. The clock
-// pauses for the chapter; a battle runs as the game's own free battle and the
-// chapter resumes on its win or loss branch.
+// Main chapters use the zone battles. Only optional sparring requests use runWaveRun.
+function storyTheaterOptions() {
+  return {
+    locale: getLocale(), reducedMotion: prefersReducedMotion(), speciesName,
+    motionPlates: currentQualityTier() !== 'saver',
+    guideForm: resolveGuideAppearance(settings.store.get().guideAppearance),
+    cue: name => playStoryVnCue(name, settings.audio.output('sfx')),
+    output: () => settings.audio.output('sfx'),
+    music: { inspect: () => music.inspect(), setScene: (...cue) => { storyScored = true; music.setScene(...cue); } }
+  };
+}
+
+// The 6-6 blackout covers the arena result until the player answers. All other
+// post-win scenes wait for arena teardown so their assets do not share its peak.
+async function playZoneScenes(stageId, title, parts, params) {
+  const layer = document.querySelector('.da-root, .cm-journey');
+  const wasInert = layer?.inert;
+  if (layer) layer.inert = true;
+  clockDriver?.setActive(false);
+  try {
+    const director = vnRun = createStoryVnDirector(storyTheaterOptions());
+    const part = parts[0];
+    const scene = { id: stageId + ':' + part, stageId, part, title,
+      beats: parts.flatMap(key => storyStageScene(stageId, key)),
+      afterIndex: parts.length > 1 ? storyStageScene(stageId, part).length : null,
+      afterFade: storySceneFade(stageId, 'after') };
+    const result = await director.playScene(scene, { ...params, nameFade: storySceneFade(stageId, part) });
+    if (result.outcome === 'invalid') console.warn('Invalid stage scene', scene.id, result.problems);
+    return result;
+  } catch (error) {
+    console.warn('Journey scene unavailable', stageId, error);
+    return { outcome: 'failed' };
+  } finally {
+    vnRun = null;
+    if (layer) layer.inert = wasInert;
+    if (storyScored) { storyScored = false; syncMusic(); }
+    if (!dataArenaSession) clockDriver?.setActive(!root.hidden);
+  }
+}
+
 function storyVnStates() {
   let claimed = [];
   try { claimed = app?.getGachaClaimedRewards?.() ?? []; } catch { claimed = []; }
@@ -4177,23 +4219,18 @@ async function playVnChapter(chapterId, { source = 'map', from = null } = {}) {
   if (!partner) return Object.freeze({ outcome: 'refused', reason: 'NO_PARTNER', chapterId });
   const partnerSpecies = speciesIndexOf(partner.resident.speciesId);
   const director = createStoryVnDirector({
-    locale: getLocale(), reducedMotion: prefersReducedMotion(), speciesName,
-    // Living scene clips everywhere but the saver tier, which keeps the stills.
-    motionPlates: currentQualityTier() !== 'saver',
-    // Ai-chan speaks in the form the player chose for her (preference guideAppearance).
-    guideForm: resolveGuideAppearance(settings.store.get().guideAppearance),
+    ...storyTheaterOptions(),
     // WAVE_RUN_20261118: every story battle node is a run of waves (about three, the authored foes last).
     runBattle: request => runWaveRun({ mode: 'STORY', encounterId: request.encounterId ?? null, bossPresets: request.presetIndices,
       partnerInstanceId: partner.resident.creatureId, signal: request.signal }),
-    cue: name => playStoryVnCue(name, settings.audio.output('sfx')),
-    output: () => settings.audio.output('sfx'),
-    music: { inspect: () => music.inspect(), setScene: (...cue) => { storyScored = true; music.setScene(...cue); } },
     // The partner's name fades with the chapter, not with the save (data/storyMainLine.js).
-    nameFade: mainLineNameFade(MAIN_LINE_CHAPTERS.find(row => row.play.vnChapterId === chapterId)?.id),
+    nameFade: storySceneFade('chapter' + chapter.mapNumber),
     boardItems: unionBoardItems,
-    // Every main chapter ends with a bond moment, so the bond total is the main chapters cleared (no new save key).
-    recordBond: () => storyVnStates().filter(state => !state.side && !state.hub && state.state === 'cleared').length,
     claim: id => {
+      if (id === STORY_FIRST_CHAPTER_ID) {
+        try { settings.store.set('storyRiftChapter1Seen', true); } catch { /* read-only store */ }
+        document.querySelector('.int-rh2-story')?.setAttribute('data-new', 'false');
+      }
       const key = storyVnRewardKey(id);
       const claimedBefore = (app.getGachaClaimedRewards?.() ?? []).includes(key);
       app.noteStoryRead?.();
@@ -5287,7 +5324,7 @@ async function enterWorldMap() {
 
 /** The arena's device key: its screen settings, and whatever an older build kept there. */
 function arenaDevicePort() { try { return createChampionshipDataArenaPort({ storage: window.localStorage }); } catch { return null; } }
-async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResult = null, reopen = null, home = null, room = false } = {}) {
+async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResult = null, reopen = null, beforeReturn = null, room = false } = {}) {
   stopRanchTitlePreload();
   if (dataArenaSession || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT || !dataArenaButton?.isConnected) return;
   dataArenaButton.disabled = true;
@@ -5308,9 +5345,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
     autosave?.request('data-arena');
     syncMusic();
     dataArenaButton.focus({ preventScroll: true });
-    // A Journey zone stage returns to its zone -- or, when it was the new player's first goal, to the ranch.
-    if (home?.() && app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_SELECT) app.leaveScreen();
-    else if (reopen) queueMicrotask(() => void openJourney(reopen));
+    if (reopen) queueMicrotask(() => void openJourney(reopen));
   };
   const recordPort = createArenaRecordPort({ device: arenaDevicePort(), getRecord: () => app.getArenaRecord?.() ?? null,
     setRecord: record => app.setArenaRecord?.(record) === true, onSaved: () => autosave?.request('data-arena-record') });
@@ -5378,7 +5413,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       sponsor: { begin: (power) => { const result = app.beginArenaSponsorContract?.(power) ?? null;
           showSponsorNotice(result?.ok ? result : null, result?.ok ? null : app.takeSponsorRefusal?.() ?? null); return result; },
         settle: (stats) => { const settled = app.settleArenaSponsorContract?.(stats) ?? null; autosave?.request('data-arena-sponsor'); return settled; } },
-      onExit: restoreBattle,
+      onExit: beforeReturn ? () => { void beforeReturn().finally(restoreBattle); } : restoreBattle,
       // Cyber Gachapon: a manual-battle win settles like an AI win (tickets, and an armed beacon), into the one save.
       onVictory: ({ tournament, partyIds }) => { const won = app?.settleDataArenaWin?.({ tournament, partyIds }); autosave?.request('data-arena-win'); return won; }
     });

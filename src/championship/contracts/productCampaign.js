@@ -24,7 +24,7 @@ export const CAMPAIGN_ZONES = deepFreeze([
   { zone: 3, field: "field_bm03_01", map: 3, elements: ["fire"], midBoss: 113, boss: 96 },
   { zone: 4, field: "field_bm05_01", map: 5, elements: ["frost", "shadow"], midBoss: 73, boss: 183 },
   { zone: 5, field: "field_bm06_01", map: 6, elements: ["earth", "storm"], midBoss: 181, boss: 180 },
-  { zone: 6, field: "field_bm01_01", map: 1, elements: ["light", "physical"], midBoss: 173, boss: 222 }
+  { zone: 6, field: "field_bm01_01", map: 1, elements: ["light", "physical"], midBoss: 148, boss: 222 }
 ]);
 
 const species = (index) => `species-${String(index).padStart(3, "0")}`;
@@ -97,6 +97,8 @@ export function campaignRewards(zone, stage) {
 
 export const CAMPAIGN_ZONE_CHEST = deepFreeze({ stars: 18, diamonds: 150, tickets: 2 });
 
+export const stageIntroduced = (campaign, zone, stage) => Object.hasOwn(campaign?.stars ?? {}, stageKey(zone, stage));
+
 /** Stars held for one stage (0..3) in a normalized campaign record. */
 export const starsOf = (campaign, zone, stage) => campaign?.stars?.[stageKey(zone, stage)] ?? 0;
 export const zoneStars = (campaign, zone) => Array.from({ length: CAMPAIGN_STAGES }, (_, i) => starsOf(campaign, zone, i + 1)).reduce((a, b) => a + b, 0);
@@ -113,7 +115,8 @@ export function normalizeCampaign(value) {
   const stars = {};
   for (const zone of CAMPAIGN_ZONES) for (let s = 1; s <= CAMPAIGN_STAGES; s++) {
     const n = value?.stars?.[stageKey(zone.zone, s)];
-    if (Number.isInteger(n) && n > 0) stars[stageKey(zone.zone, s)] = Math.min(3, n);
+    // A present zero means the introduction played but the stage has no win.
+    if (Number.isInteger(n) && n >= 0) stars[stageKey(zone.zone, s)] = Math.min(3, n);
   }
   const sweepDay = typeof value?.sweepDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.sweepDay) ? value.sweepDay : null;
   const sweeps = sweepDay && Number.isInteger(value?.sweeps) ? Math.max(0, Math.min(CAMPAIGN_DAILY_SWEEPS, value.sweeps)) : 0;

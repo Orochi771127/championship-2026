@@ -189,6 +189,11 @@ export function createStoryVnStage({
     updateGeometry();
     for (const actor of actors.values()) {
       placeActor(actor);
+      if (actor.spec.guide || actor.spec.art) {
+        actor.bodyHeight = portraitHeight(actor.spec);
+        actor.wrap.style.setProperty("--head", actor.bodyHeight + 8 + "px");
+        if (actor.body.firstElementChild) actor.body.firstElementChild.style.height = actor.bodyHeight + "px";
+      }
       if (actor.sprite && !actor.runs.size) {
         const scale = showcaseFitScale(actor.motion, { ...fitBox(actor.spec), maxNative: 8, minNative: 1 });
         const factor = scale / actor.sprite.scale;
@@ -260,21 +265,30 @@ export function createStoryVnStage({
     const grow = spec.scale ?? 1;
     return { width: Math.min(w * 0.34, 320) * grow, height: Math.min(h * 0.4, 280) * grow };
   }
+  function portraitHeight(spec) {
+    const { height } = fitBox(spec);
+    // The final conversation brings the two actors as close as .17 of the stage width.
+    return Math.round(spec.guide || spec.art ? Math.min(height * .85, box().w * .19) : height * .85);
+  }
   function portraitBody(actor) {
     actor.sprite?.dispose(); actor.sprite = null;
     actor.body.style.scale = "";
-    const portrait = actor.spec.guide ? guidePortrait(actor.spec.form) : portraitOf(actor.species);
+    const portrait = actor.spec.portrait ?? (actor.spec.guide ? guidePortrait(actor.spec.form) : portraitOf(actor.species));
     const fallback = () => {
-      actor.body.replaceChildren(el(doc, "i", "cm-vn-standin"));
+      if (disposed || actors.get(actor.key) !== actor) return;
+      actor.portrait = null;
+      const shape = el(doc, "i", actor.spec.art ? "cm-vn-silhouette" : "cm-vn-standin");
+      if (actor.spec.art) shape.style.height = actor.bodyHeight + "px";
+      actor.body.replaceChildren(shape);
       actor.wrap.dataset.art = "standin";
     };
-    actor.bodyHeight = Math.round(fitBox(actor.spec).height * .85);
+    actor.bodyHeight = portraitHeight(actor.spec);
     actor.wrap.style.setProperty("--head", actor.bodyHeight + 8 + "px");
     if (!portrait?.src) { fallback(); return; }
     const img = actor.portrait = el(doc, "img", "cm-vn-actor__portrait");
     img.alt = ""; img.onerror = fallback; img.src = portrait.src; img.decoding = "async"; img.draggable = false;
     img.style.height = actor.bodyHeight + "px";
-    actor.facesRight = actor.spec.guide || heroFacesRight(actor.species, portrait);
+    actor.facesRight = Boolean(actor.spec.art) || actor.spec.guide || heroFacesRight(actor.species, portrait);
     if ((actor.facing > 0) !== actor.facesRight) img.style.transform = "scaleX(-1)";
     actor.body.replaceChildren(img);
     actor.wrap.dataset.art = "portrait";
@@ -303,8 +317,12 @@ export function createStoryVnStage({
     if (motion) {
       // Trimmed cells can extend a few pixels below the native pivot. Correct
       // the ground contact per cell, preserving the vertical arc of a jump.
-      motion = { ...motion, sequences: new Map([...motion.sequences].map(([id, cells]) =>
-        [id, cells.map(cell => id === 4 ? cell : { ...cell, oy: -cell.h })])) };
+      // Egg cells are untrimmed. Their original foot pivot excludes transparent
+      // padding (27–34 source pixels in the eight starter atlases).
+      if (!/^species-00[0-7]$/.test(motion.speciesId)) {
+        motion = { ...motion, sequences: new Map([...motion.sequences].map(([id, cells]) =>
+          [id, cells.map(cell => id === 4 ? cell : { ...cell, oy: -cell.h })])) };
+      }
       actor.motion = motion;
       const scale = showcaseFitScale(motion, { ...fit, maxNative: 8, minNative: 1 });
       const sprite = createSpriteMotion({ doc, motion, scale, reducedMotion, grounded: false });
@@ -457,6 +475,29 @@ export function createStoryVnStage({
   function setBust(side, who, { key = null, mood = "calm" } = {}) {
     const figure = busts[side];
     if (!who) { figure.hidden = true; bustState[side] = null; delete figure.dataset.key; return; }
+    if (who.art) {
+      const { name, src } = who.art;
+      const id = name + ":" + (key ?? "");
+      if (!figure.hidden && figure.dataset.key === id && bustState[side]?.src === src) return;
+      const frame = el(doc, "div", "cm-vn-bust__frame");
+      figure.replaceChildren(frame);
+      figure.dataset.key = id;
+      figure.dataset.kind = "portrait";
+      figure.dataset.expression = mood;
+      figure.hidden = false;
+      bustState[side] = { src };
+      const fallback = () => {
+        if (disposed || !frame.isConnected) return;
+        if (who.species != null) setBust(side, { species: who.species }, { key, mood });
+        else frame.replaceChildren(el(doc, "i", "cm-vn-silhouette"));
+      };
+      if (src) {
+        const img = el(doc, "img", "cm-vn-bust__portrait");
+        img.alt = ""; img.onerror = fallback; img.src = src;
+        frame.append(img);
+      } else fallback();
+      return;
+    }
     const id = who.guide ? `aichan-${resolveGuideAppearance(who.guide)}` : who.navi ? "navi" : `species-${who.species}`;
     const state = bustState[side];
     // Ai-chan talks with an open mouth on her ordinary lines.
@@ -555,9 +596,16 @@ export function createStoryVnStage({
       delete actor.tag.dataset.glitch;
     },
     tagText: key => actors.get(key)?.tag.textContent ?? null,
-    speaking(key) {
-      if (speakingKey) actors.get(speakingKey)?.wrap.removeAttribute("data-speaking");
-      speakingKey = key; if (key) actors.get(key)?.wrap.setAttribute("data-speaking", "true");
+    speaking(key, portrait) {
+      const previous = actors.get(speakingKey);
+      previous?.wrap.removeAttribute("data-speaking");
+      if (previous?.spec.portrait?.src && previous.portrait) previous.portrait.src = previous.spec.portrait.src;
+      speakingKey = key;
+      const actor = actors.get(key);
+      if (!actor) return;
+      actor.wrap.dataset.speaking = "true";
+      // Ai's expression crops are busts. Her standing body always uses the full pose.
+      if (portrait?.src && actor.portrait) actor.portrait.src = portrait.src;
     },
     setBust, bustMood,
     /** Hide whichever bust shows this cast member (it left the scene). */

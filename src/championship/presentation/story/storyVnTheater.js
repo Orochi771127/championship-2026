@@ -106,6 +106,19 @@ export function createStoryVnTheater({ doc = globalThis.document, host = doc.bod
   log.addEventListener("click", () => showLog(false));
   logKey.addEventListener("click", () => showLog(log.hidden));
   autoKey.addEventListener("click", () => setAuto(!auto));
+  // The first synthesized click after the arena closes can be retargeted away
+  // from the key in landscape. Accept a touch released inside the same key,
+  // suppressing its follow-up click. Mouse and keyboard still use click.
+  const touchKeys = [skipKey, quitKey, logKey, autoKey];
+  function touchKey(event) {
+    const point = event.changedTouches[0];
+    if (!point || event.touches.length || !event.cancelable) return;
+    const { left, top, right, bottom } = event.currentTarget.getBoundingClientRect();
+    if (point.clientX < left || point.clientX > right || point.clientY < top || point.clientY > bottom) return;
+    event.preventDefault();
+    event.currentTarget.click();
+  }
+  for (const key of touchKeys) key.addEventListener("touchend", touchKey, { passive: false });
   skipKey.addEventListener("click", () => onSkip?.());
   quitKey.addEventListener("click", () => onQuit?.());
   doc.addEventListener("keydown", onKey);
@@ -321,6 +334,7 @@ export function createStoryVnTheater({ doc = globalThis.document, host = doc.bod
       for (const t of timers) clearTimer(t); timers.clear();
       pending?.resolve(); pending = null;
       doc.removeEventListener("keydown", onKey);
+      for (const key of touchKeys) key.removeEventListener("touchend", touchKey);
       onSkip = onQuit = onLog = onAdvance = null;
       root.getAnimations?.({ subtree: true }).forEach(animation => animation.cancel());
       root.remove();

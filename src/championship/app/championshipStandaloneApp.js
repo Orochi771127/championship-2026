@@ -63,7 +63,7 @@ import {normalizeJourney,createJourneyState,TOWER_FLOORS,towerBand,towerOpponent
 import {TACTIC_PRACTICE_CRYSTALS,TACTIC_PRACTICE_CLEAR_CRYSTALS,tacticPracticeBoutCrystals,tacticPracticeCleared,createTacticPracticeSeries,tacticPracticeNextBout,recordTacticPracticeBout} from '../contracts/productTacticPractice.js';
 import {battleStyleOfProfile} from '../contracts/productBattleStyle.js';
 import {CAMPAIGN_ZONES,CAMPAIGN_STAGES,CAMPAIGN_ZONE_CHEST,campaignMechanic,campaignRivals,campaignStars,campaignRewards,recordCampaignStage,sweepCampaignStage,
-  sweepsLeft,stageOpen,starsOf,zoneStars,totalStars} from '../contracts/productCampaign.js';
+  sweepsLeft,stageOpen,stageIntroduced, starsOf,zoneStars,totalStars} from '../contracts/productCampaign.js';
 import {ranchPositionAfterLayout} from '../raising/ranchLayoutPositions.js';
 import {assertPlayableProductSaveData,PRODUCT_RAISING_LIFECYCLE_RULES,productPartnerG} from '../contracts/productSpeciesData.js';
 import {selectNativeRaisingEvolutionChoice} from '../raising/nativeRaisingActor.js';
@@ -5648,7 +5648,16 @@ export function createChampionshipStandaloneApp({
       if(!stageOpen(journeyState().campaign,zone,stage))return {ok:false,reason:'STAGE_LOCKED'};
       const info=CAMPAIGN_ZONES[zone-1];
       pendingCampaign=Object.freeze({zone,stage});
-      return {ok:true,zone,stage,field:info.field,map:info.map,rivals:campaignRivals(zone,stage),mechanic:campaignMechanic(zone,stage)};
+      return {ok:true,zone,stage,introduced:stageIntroduced(journeyState().campaign,zone,stage),field:info.field,map:info.map,rivals:campaignRivals(zone,stage),mechanic:campaignMechanic(zone,stage)};
+    },
+    /** A completed (including fast-forwarded) intro is not a win, nor a reward. */
+    noteCampaignIntroduction(zone,stage){
+      if(tutorialBaseline||pendingCampaign?.zone!==zone||pendingCampaign.stage!==stage)return false;
+      const state=journeyState(),campaign=state.campaign;
+      if(stageIntroduced(campaign,zone,stage))return false;
+      journey={...state,campaign:{...campaign,stars:{...campaign.stars,[zone+'-'+stage]:0}}};
+      flushJourneySave();
+      return true;
     },
     /** A finished zone stage: stars, its first-clear prize and, at 18 stars, the zone chest. */
     settleCampaignStage({outcome,timeSeconds,fainted}={}){
