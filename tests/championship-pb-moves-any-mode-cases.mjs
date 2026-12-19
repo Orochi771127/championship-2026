@@ -53,7 +53,11 @@ test("each of the 326 moves has its art on disk: frames, the PNG master and a We
   }
   assert.deepEqual(bare, [], "every move names the packs its art comes from (the last twelve joined on 2026-12-14)");
   const onDisk = fs.readdirSync(ART).filter((name) => name.endsWith(".json")).map((name) => name.slice(0, -5)).sort();
-  assert.deepEqual([...used].sort(), onDisk, "every pack is used by a move and every used pack exists");
+  // A Journey gatekeeper draws its blows with a pack of its own, which no partner's move uses.
+  const { bossArtPacks } = await import("../src/championship/presentation/dataArena/dataArenaBossArt.js");
+  const { BOSS_FIELDS } = await import("../src/championship/modes/dataArena/dataArenaBossData.js");
+  for (const field of Object.keys(BOSS_FIELDS)) for (const pack of bossArtPacks(field)) used.add(pack);
+  assert.deepEqual([...used].sort(), onDisk, "every pack is used by a move or a gatekeeper and every used pack exists");
 
   const index = JSON.parse(fs.readFileSync("tests/fixtures/pb-pixel-parts-webp.v1.json", "utf8"));
   assert.equal(index.encoding, "webp-lossless-exact");

@@ -20,6 +20,12 @@
       "webpSha256": "b4a6de7e4bde35d789fbaab7d6fc367958a2b7f54bd5f7d5640d7660eb07e04a",
       "webpBytes": 6318
     },
+    "boss-grove": {
+      "pngSha256": "4f6beed48b699b8697b7c7dadd4029345513c6894f81060c0d739776a96ff561",
+      "pngBytes": 10917,
+      "webpSha256": "093ae3de979bfe728e7100331d1bb6a056b3d6ae2ec32141376d8ddedc98cc99",
+      "webpBytes": 4424
+    },
     "burrow": {
       "pngSha256": "20d6c895b1798ee9c263c825955b8802e34890dc4e75a2a77d750e13478c5e75",
       "pngBytes": 45062,

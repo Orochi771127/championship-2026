@@ -81,6 +81,9 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 rgba(255, 0, 40, 0); transition: box-shadow 0.15s; }
 .da-vignette.is-low { box-shadow: inset 0 0 90px rgba(255, 30, 60, 0.45); }
 .da-vignette.is-hit { box-shadow: inset 0 0 120px rgba(255, 30, 60, 0.7); }
+.da-gatekeeper .da-vignette { transition: none; }
+.da-gatekeeper .da-vignette:is(.is-low,.is-final30) { box-shadow: inset 0 0 9px rgba(255, 50, 35, 0.4); }
+.da-gatekeeper .da-vignette.is-hit { box-shadow: inset 0 0 0 3px #ff334f, inset 0 0 14px #ed173aab; }
 
 /* ---- kit (energy, skills, ultimate) ------------------------------------------ */
 .da-gauges { display: grid; gap: 4px; }
@@ -1102,6 +1105,9 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-hud__weather[hidden] { display: none; }
 /* STAGE_MECHANICS_20261215: a Journey stage's one special rule -- HUD name pill and the team screen line. */
 .da-hud__mechanic { border-color: rgba(134, 239, 172, .85); color: #dcfce7; }
+.da-hud__mechanic-rule { display: none; margin-left: 7px; font-weight: 700; color: #fff; white-space: nowrap; }
+.da-hud__mechanic.is-open { padding: 4px 12px; }
+.da-hud__mechanic.is-open .da-hud__mechanic-rule { display: inline; }
 .da-hud__mechanic[data-mechanic="DUEL"] { border-color: rgba(248, 113, 113, .9); color: #fee2e2; }
 .da-hud__mechanic[data-mechanic="MUD"] { border-color: rgba(217, 164, 108, .9); color: #fde8cf; }
 .da-mechanic { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 2px 0 6px; padding: 5px 10px; border-radius: 10px;
@@ -2149,4 +2155,38 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
    (a break only at a space), in a size that fits six characters on a 375 screen. */
 @media (max-width: 480px) and (orientation: portrait) {
   .da-panel--select .da-actions:has(> .da-btn:nth-child(3)) .da-btn { padding-inline: 4px; font-size: calc(14px * var(--text-scale-hud, 1)); line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
+}
+
+/* Journey solo gate. The actual relay clock, controls and held films stay mounted. */
+.da-root.da-standalone.da-gatekeeper[data-mode="RELAY"][data-input][data-state] {
+  /* Owner 2026-12-19: the buttons stay exactly where every other 3v3 has them. Never move them here. */
+  & .da-banner[data-tone="warn"]:not([hidden]) {
+    top: auto; bottom: max(6px, env(safe-area-inset-bottom)); animation: none;
+    transform: translateX(-50%); font-size: clamp(14px, calc(4 * var(--cm-vh, 1vh)), 19px); max-width: 48%;
+  }
+  & .da-boss:not([hidden]) {
+    display: grid; position: absolute; left: 50%; right: auto; top: max(7px, env(safe-area-inset-top));
+    transform: translateX(-50%); width: min(47%, 490px); max-width: none; height: auto;
+    grid-template-columns: auto auto 1fr auto; align-items: center; padding: 4px 9px 7px; gap: 4px 6px;
+    background: rgba(11,28,32,.9); border: 0; border-radius: 10px; box-shadow: none;
+    color: var(--ax-white); pointer-events: none;
+  }
+  & .da-boss:not([hidden]) .da-boss__shield { grid-column:4; color:var(--ax-yellow); font-weight:900; }
+  & .da-boss:not([hidden]) .da-boss__name { max-width: 24em; }
+  & .da-boss:not([hidden]) .da-bar--boss {
+    display:block; position:relative; grid-row:2; grid-column:1 / -1; width:100%; height:10px; border:0; border-radius:5px;
+    background:#481c31; overflow:hidden;
+  }
+  & .da-boss:not([hidden]) .da-bar--boss .da-bar__fill { background:linear-gradient(#ffa661,#ff4258); }
+  & .da-boss[data-phase="2"] .da-bar--boss .da-bar__fill { background:var(--ax-orange); }
+  & .da-boss[data-phase="3"] .da-bar--boss .da-bar__fill { background:var(--ax-red); }
+  & .da-boss[data-action="REST"]:not([hidden]) { background:#094841; }
+  & .da-boss[data-action="PHASE"]:not([hidden]) { background:#823d1d; }
+  & .da-gate-mark { display:block; z-index:3; position:absolute; top:0; bottom:0; width:3px; background:#fff4c5; box-shadow:1px 0 #431327; }
+  & .da-boss__team, & .da-hud__mechanic, & .da-hud__phase, & .da-hud__objective { display:none; }
+  /* Leave the clock's existing grid cell in place on a tall touch display. */
+  @media (max-height:520px) {
+    & .da-hud__center { top:0; left:calc(50% + min(24%, 255px) + 15px); transform:none; }
+  }
+  &[data-input="mouse"] .da-hud__center { left:calc(50% + min(24%, 255px) + 15px); transform:none; }
 }
