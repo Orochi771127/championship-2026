@@ -19,6 +19,7 @@ import { canvasFonts } from '../../text/zhHans.js';
 import { voltInkRays } from "./dataArenaVoltPixelArt.js";
 import { DATA_ARENA_TERRAIN, DATA_ARENA_SCAN, DATA_ARENA_BEACON, DATA_ARENA_GRID_RULES } from "../../modes/dataArena/dataArenaConfig.js";
 import { mixColor } from "../battleFx/battleFxLayer.js";
+import { bossWarning } from '../../modes/dataArena/dataArenaBossFight.js';
 import { createBossArt } from './dataArenaBossArt.js';
 import { bossPose, drawBossFloor } from './dataArenaBossView.js';
 import { createDataArenaCamera, relayPerformanceShot } from "./dataArenaCamera.js";
@@ -349,7 +350,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   let ambientElapsed = 0;
   let view = null;
   // Screen px the DOM HUD covers at the top and bottom (portrait touch pad); the camera frames the bodies between them.
-  let hudInsets = null;
+  let hudInsets = null, bossControls=null;
   const floorOffset=(x,y)=>(environment?dataArenaEnvironmentFloorOffset(grid,x,y,environment.manifest):0)
     +(interactionArt&&grid.surfaceAt(x,y).startsWith("ICE")?(interactionArt.manifest.ice.floorOffsetPx??2.94):0);
 
@@ -379,6 +380,23 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   // A wider hazard shot can see beyond the playable rectangle. Tile only the
   // outer border of the loaded field, shaded to distinguish it from walkable ground.
   const outskirts = [];
+  if (MAP.bossCourt && environment?.fieldTexture) {
+    // At the widest lens the wings can run beyond the shot. Continue only
+    // valley pixels. Subframes share the one texture and its lifetime.
+    const base=environment.fieldTexture, width=base.width,height=base.height;
+    const x=environment.art.displayObject.x,y=environment.art.displayObject.y;
+    for(const h of [-1,0,1]) for(const v of [-1,0,1]) {
+      if(!h&&!v) continue;
+      const rect=new PIXI.Rectangle(h>0?width-624:0,v>0?height-122:0,h?624:width,v?122:height);
+      const texture=new PIXI.Texture({source:base.source,frame:rect});
+      const strip=new PIXI.Sprite(texture);
+      strip.position.set(x+(h>0?width*1.25-1:h<0?1:0),y+(v>0?height*1.25-1:v<0?1:0));
+      strip.scale.set(h?-6:1.25,v?-12:1.25);
+      groundChunks.addChild(strip);
+      outskirts.push({strip,texture,h,v});
+      rollback.push(()=>texture.destroy(false));
+    }
+  }
   if (landscapeRelay && !MAP.bossCourt && environment?.fieldTexture) {
     const base = environment.fieldTexture, frame = base.frame;
     const rimX = Math.max(1, Math.floor(frame.width / 32)), rimY = Math.max(1, Math.floor(frame.height / 32));
@@ -827,7 +845,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
           const boss = body.zoneBoss ? state.relay.boss : null;
           const pose = boss && bossPose(reviewedArena,boss,state.time);
-          const aim = boss?.warning?.aim;
+          // A unit heading selects an octant without crossing playback's
+          // 2 px/s walk threshold. Cast, explicit aim and motion still win.
+          const other=boss ? state.player : state.rivals[0];
+          const idle=MAP.bossCourt && other && (boss || body===state.player) &&
+            !body.cast && !body.lunge && Math.hypot(body.vx??0,body.vy??0)<2;
+          const aim = boss?.warning?.aim ?? (idle ? (!boss && aimGuide ? aimGuide.angle :
+            Math.atan2(other.y-body.y,other.x-body.x)) : null);
           const vx=aim!=null?Math.cos(aim):body.vx??0,vy=aim!=null?Math.sin(aim):body.vy??0;
           const gestureAction = body.action;
           const clapInterval = gestureAction && pbMoveBody(gestureAction.moveId)?.clapInterval;
@@ -865,14 +889,24 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 direction: aimGesture.direction ?? reviewedDirection(Math.cos(stage.angle), Math.sin(stage.angle)) };
             }
           }
-          const sample=reviewedArena.sample({frontGesture,time:state.time,hp:seq===DATA_ARENA_SEQUENCES.DOWN?0:body.hp,
+          const playbackInput={frontGesture,time:state.time,hp:seq===DATA_ARENA_SEQUENCES.DOWN?0:body.hp,
             vx,vy,facing,hit:seq===DATA_ARENA_SEQUENCES.HIT,
             completeMove:state.relayRules==='pb', hitTime:hitTimes.get(body.id),
             sustainActionId:body.lunge?.actionId ?? (event?.type === 'CAST_RELEASE' &&
               state.projectiles.some(p => p.actionId === event.actionId && !p.dead) ? event.actionId : null),
               attack:!boss && seq===DATA_ARENA_SEQUENCES.ATTACK && !pbMoveBody(body.action?.moveId ?? event?.moveId)?.stationaryPose,castId:pose??body.cast?.actionId??null,sourceCastId:body.action?.id??null,angle:body.cast?.angle??null,
             moveRate:reviewedMoveRate(vx,vy),victory:seq===DATA_ARENA_SEQUENCES.WIN,
-            hold:(state.relayRules==='pb'&&Boolean(body.beam))||Boolean(stage.cue?.pose?.holdKey&&stage.endAt!=null&&state.time-stage.endAt<stage.cue.pose.holdKey)});
+            hold:(state.relayRules==='pb'&&Boolean(body.beam))||Boolean(stage.cue?.pose?.holdKey&&stage.endAt!=null&&state.time-stage.endAt<stage.cue.pose.holdKey)};
+          let sample=reviewedArena.sample(playbackInput);
+          if (idle && sample?.missing && !partial) {
+            // A replacement-only atlas may have no native cells. Hold the
+            // nearest available reviewed direction instead of a stale cast.
+            for (const turn of [1,-1,2,-2,3,-3,4]) {
+              const a=aim+turn*Math.PI/4;
+              sample=reviewedArena.sample({...playbackInput,vx:Math.cos(a),vy:Math.sin(a)});
+              if(sample?.geometry) break;
+            }
+          }
           reviewedSample=sample;
           if(partial&&!sample?.geometry){
             // Not covered by the partial set (missing clip or a native fallback): the native sequence, restarted cleanly.
@@ -909,7 +943,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           // the clip so an extended arm never makes the rest of the body shrink.
           const h = (sprite.texture.trim ?? sprite.texture.orig).height * Math.abs(sprite.scale.y);
           if (standingScale == null && h>0) standingScale = (body.zoneBoss ? 334 : 112)/h;
-          const size = (standingScale ?? 1) * view.bodyScale;
+          const size = (standingScale ?? 1) * (body.zoneBoss ? view.bodyScale : view.partnerScale);
           sprite.scale.x *= size;
           sprite.scale.y *= size;
         }
@@ -1579,6 +1613,20 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         shadow.alpha = actionAlphaMult <= 0.01 && firebirdShadow === 1 ? 0 : (0.75 - sink * 0.6) * (totalLift > 0 ? Math.max(0.35, 1 - totalLift / 48) : 1);
         const tex = sprite.texture, orig = tex?.orig, trim = tex?.trim ?? orig;
         if (orig?.height > 0 && trim?.height > 0 && sprite.visible !== false) {
+          if (MAP.bossCourt && body===state.player && body.hp>0) {
+            const min=44.01*view.unit;
+            const ratio=min/(trim.height*Math.abs(sprite.scale.y)*view.zoom);
+            if (Number.isFinite(ratio) && ratio>1) { sprite.scale.x*=ratio; sprite.scale.y*=ratio; }
+            // A melee cel may include the whole advance. Constrain the final
+            // rotated, trimmed feet after both zoom compensation and recoil.
+            const foot=(trim.y+trim.height-sprite.anchor.y*orig.height)*sprite.scale.y;
+            const side=(trim.x+trim.width*.5-sprite.anchor.x*orig.width)*sprite.scale.x;
+            const cos=Math.cos(sprite.rotation),sin=Math.sin(sprite.rotation);
+            const dx=sprite.x+side*cos-foot*sin,dy=sprite.y+side*sin+foot*cos;
+            const slack=6*view.unit/view.zoom;
+            sprite.x+=clamp(dx,-slack,slack)-dx;
+            sprite.y+=clamp(dy,-slack-totalLift,slack*.65)-dy;
+          }
           const now = (sprite.anchor.y * orig.height - (trim.y + trim.height * 0.58)) * Math.abs(sprite.scale.y);
           if (now > 4) torsoLift = torsoLift == null ? now : torsoLift + (now - torsoLift) * 0.2;
           const tall = trim.height * Math.abs(sprite.scale.y);
@@ -1615,7 +1663,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       drawnHeight: () => drawnHeight,
       stageAlpha: () => stage.alpha ?? 1,
       camLift: () => (stage.cue?.skyDrop ? 0 : Math.max(stage.lift ?? 0, stage.camLift ?? 0)),
-      diagnostics: () => ({ displayScale, roleHeight, drawnHeight, sequenceId: sequence, frameIndex: controller?.getSnapshot().sourceFrameIndex ?? null,
+      diagnostics: () => ({ ...(MAP.bossCourt ? {celHeight:(sprite.texture.trim??sprite.texture.orig).height*Math.abs(sprite.scale.y)*view.zoom} : {}), displayScale, roleHeight, drawnHeight, sequenceId: sequence, frameIndex: controller?.getSnapshot().sourceFrameIndex ?? null,
         draw: { x: sprite.x, y: sprite.y, rotation: sprite.rotation, scaleX: sprite.scale.x, scaleY: sprite.scale.y, alpha: sprite.alpha, visible: sprite.visible },
         shown: { x: container.x, y: container.y, scale: container.scale.x, alpha: container.alpha, visible: container.visible },
         speciesId: member?.speciesId, facing8: body.facing8 ?? null, slotPreserved: Boolean(currentPlacement), anchor: currentPlacement?.anchor ?? null, actionId: motion?.actionId??motion?.id ?? null, phase: motion?.phase ?? null, moveId: motion?.moveId ?? null,
@@ -4112,7 +4160,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       if (evolving) slot.revealLift = slot.lift;
       if (slot.revealLift != null) visibleHeadY = Math.min(visibleHeadY, slot.actor.container.y - slot.revealLift);
     }
-    view = camera.update({ bossCourt:MAP.bossCourt, encounter:state.relay?.boss, dtMs: Math.min(100, performanceMs), viewport, performanceFocus, areaFrame, visibleHeadY, target: focus, velocity: { x: focus.vx, y: focus.vy },
+    view = camera.update({ bossCourt:MAP.bossCourt, boxes:bossControls, elapsed:state.time, encounter:state.relay?.boss, dtMs: Math.min(100, performanceMs), viewport, performanceFocus, areaFrame, visibleHeadY, target: focus, velocity: { x: focus.vx, y: focus.vy },
       aim: state.laser.firing ? { x: state.laser.x1, y: state.laser.y1 } : null, threat,
       opponent: MAP.bossCourt ? state.rivals[0] : state.rivals.find((rival) => rival.active !== false && rival.hp > 0) ?? null, spectator: spectatorCamera, lift: stageCamLift, insets: hudInsets,
       overview: state.gameMode === "RELAY" && state.tournament?.status === "INTRO" });
@@ -4264,8 +4312,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       if (rival.zoneBoss) bossArt.restore(actorView.sprite);
       actorView.update(film?.cues.some(c => c.side === "rival") ? performanceMs : dtMs, { x: rival.x, y: rival.y, facing: rival.facing, flash: rival.hitFlash, alpha: rival.invulnerable > 0 && !film?.cues.some(c => c.side === "rival") ? 0.55 : 1, lift: rival.airZ ?? 0, seq });
       relayDeployment(actorView, rival);
-      if (rival.zoneBoss && rival.hp>0 && state.player.hp>0 && Math.abs(state.player.x-rival.x)<180*view.bodyScale &&
-          state.player.y<rival.y && state.player.y>rival.y-334*view.bodyScale) actorView.container.alpha=.41;
+      if (rival.zoneBoss && rival.hp>0 && state.player.hp>0 && Math.abs(state.player.x-rival.x)<137*view.bodyScale &&
+          state.player.y<rival.y && state.player.y>rival.y-334*view.bodyScale) actorView.container.alpha=.64;
       if (landscapeRelay && !rival.zoneBoss && rival.active !== false && rival.hp > 0) placeVitals(vitals[1], actorView, rival, viewport, realDt);
       if ((rival.vortexHeld ?? 0) > 0) actorView.sprite.rotation = Math.sin(elapsed * 22) * 0.45;
       actorView.sprite.tint = statusTint(rival, rival.hitFlash > 0 ? 0xff9a9a : 0xffffff);
@@ -5035,6 +5083,30 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     handleEvents,
     worldToScreen,
     screenToWorld,
+    setBossControls(boxes) { bossControls=boxes; },
+    warmBoss(spec) {
+      // Render on the existing stage, under LOADING. Upload the hill, actors,
+      // PB atlas pages and both graphics passes without stepping the battle.
+      render(0,true);
+      const renderer=stage.app.renderer;
+      const tree=state.rivals[0],partner=state.player;
+      const move=spec.moves[spec.phases[0].strings[0][0]];
+      const w={...bossWarning(move,tree,partner),windup:move.windup};
+      bossArt.warmPages();
+      const sprite=playerView.sprite, prior=sprite.filters;
+      try {
+        if(whiteSilFilter) sprite.filters=[whiteSilFilter];
+        renderer.render({container:stage.app.stage});
+      } finally { sprite.filters=prior; }
+      for (const sample of [{warning:w,left:.16},{impact:{...w,age:.14}}]) {
+        stagePatchLife.clear();
+        drawBossFloor(stagePatchLife,sample);
+        bossArt.draw({...sample,phase:1},tree,partner,0,null);
+        renderer.render({container:stage.app.stage});
+      }
+      render(0,true);
+      renderer.render({container:stage.app.stage});
+    },
     fighterScreenBounds({ includeVitals = false } = {}) {
       const bounds = [];
       if (includeVitals) for (const { rect } of vitals) {
@@ -5091,7 +5163,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         groundChunks: chunks.length, groundBakeScale: bakeScale, enemyViews: enemyViews.size, shotViews: shotViews.size, pooledShots: shotPool.length, fans: fans.length,
         frameMsMedian: sorted.length ? sorted[Math.floor(sorted.length / 2)] : null,
         frameMsP95: sorted.length ? sorted[Math.floor(sorted.length * 0.95)] : null,
-        zoom: view?.zoom ?? null, areaFrame, camera: view ? { x: view.centerX, y: view.centerY } : null
+        ...(MAP.bossCourt ? {safe:view?.safe} : {}), zoom: view?.zoom ?? null, areaFrame, camera: view ? { x: view.centerX, y: view.centerY } : null
       };
     },
     dispose() {

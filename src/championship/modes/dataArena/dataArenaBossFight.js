@@ -6,24 +6,54 @@ const bearing = (p, q) => Math.atan2(q.y-p.y, q.x-p.x);
 const range = (p, q) => Math.hypot(q.x-p.x, q.y-p.y);
 const arc = (p, radius, a, width, n) => Array.from({ length: n+1 }, (_, i) => point(p, a+width*i/n, radius));
 
-// Same cell edges as the SOLID border. No half-cell notches, traps or cover.
-export const court = Object.freeze({ left: 32, right: 1632, top: 192, bottom: 1024 });
+// One hill size for Journey. Coordinates are feet. Grid SOLID guards the
+// bounding box. The same ellipse limits walks, dashes and projected tells.
+const x=1184, y=768, rx=1152, ry=736;
+export const court=Object.freeze({x,y,rx,ry,left:x-rx,right:x+rx,top:y-ry,bottom:y+ry,entry:672});
+export function courtRatio(px,py,pad=0) {
+  return Math.hypot((px-x)/(rx-pad),(py-y)/(ry-pad));
+}
+export function rimReach(p,a) {
+  const dx=Math.cos(a)/rx, dy=Math.sin(a)/ry, u=(p.x-x)/rx, v=(p.y-y)/ry;
+  const k=dx*dx+dy*dy, b=dx*u+dy*v;
+  return (Math.sqrt(b*b+k*(1-u*u-v*v))-b)/k;
+}
+// Half-planes of an inscribed 96-gon, <0.62 world px inside the lip.
+const rim=Array.from({length:96},(_,i)=>{
+  const angle=(i+.5)*TAU/96;
+  return [Math.cos(angle)/rx,Math.sin(angle)/ry,Math.cos(Math.PI/96)];
+});
 function clip(vertices) {
-  for (const [key, side, sign] of [['x','left',1], ['x','right',-1], ['y','top',1], ['y','bottom',-1]]) {
-    const out = [], edge = court[side];
-    let a = vertices.at(-1);
-    for (const b of vertices) {
-      const inside = (b[key]-edge)*sign >= 0;
-      if (inside !== ((a[key]-edge)*sign >= 0)) {
-        const t = (edge-a[key])/(b[key]-a[key]);
-        out.push({ x:a.x+t*(b.x-a.x), y:a.y+t*(b.y-a.y) });
+  if (vertices.every(p=>courtRatio(p.x,p.y)<rim[0][2])) return vertices;
+  for (const [nx,ny,d] of rim) {
+    const out=[];
+    let a=vertices.at(-1), u=(a.x-x)*nx+(a.y-y)*ny-d;
+    for(const b of vertices) {
+      const v=(b.x-x)*nx+(b.y-y)*ny-d;
+      if ((u<=0)!==(v<=0)) {
+        const t=u/(u-v);
+        out.push({x:a.x+t*(b.x-a.x),y:a.y+t*(b.y-a.y)});
       }
-      if (inside) out.push(b);
-      a = b;
+      if(v<=0) out.push(b);
+      a=b;u=v;
     }
-    vertices = out;
+    if (!out.length) return [];
+    vertices=out;
   }
   return vertices;
+}
+
+// Take the middle berth when clear. Search the lower arc on both sides
+// for a free landing pad including clearance for the newcomer's feet.
+export function bossEntry(body,w) {
+  for(let i=0;i<=24;i++) for(const sign of [-1,1]) {
+    const a=i*.045*sign;
+    const p={x:x+(rx-64)*Math.sin(a),y:y+court.entry*Math.cos(a)};
+    if (range(p,body)<460 || (w && (bossContains(w,p) ||
+        Array.from({length:12},(_,j)=>point(p,j*TAU/12,39)).some(q=>bossContains(w,q))))) continue;
+    return p;
+  }
+  throw new RangeError('No clear Journey entry');
 }
 
 function gapAreas(p, aim, inner, outer) {
@@ -41,14 +71,14 @@ export function bossWarning(move, boss, target) {
     case 'LANE': {
       const l = point(boss, aim-Math.PI/2, move.width/2);
       const r = point(boss, aim+Math.PI/2, move.width/2);
-      areas = [[l, point(l, aim, 1600), point(r, aim, 1600), r]];
+      areas = [[l, point(l, aim, move.length), point(r, aim, move.length), r]];
       break;
     }
     case 'FALL': {
       // Two separate fruit shadows, never a wall across the court.
       const a = point(target, aim+Math.PI/2, move.radius*2.22);
       const b = point(target, aim-Math.PI/2, move.radius*2.22);
-      const room = p => Math.min(p.x-court.left, court.right-p.x, p.y-court.top, court.bottom-p.y);
+      const room = p => 1-courtRatio(p.x,p.y);
       centres = [{ x:target.x, y:target.y }, room(a)>room(b) ? a : b];
       areas = centres.map(disk);
       break;
@@ -61,7 +91,7 @@ export function bossWarning(move, boss, target) {
     default: throw new RangeError('Unknown Journey attack '+move.shape);
   }
   return { x, y, aim, shape:move.shape, radius:move.radius, arc:move.arc, inner:move.inner, outer:move.outer,
-    width:move.width, centres, areas:areas.map(clip).filter(p => p.length>=3) };
+    width:move.width, length:move.length, centres, areas:areas.map(clip).filter(p => p.length>=3) };
 }
 
 // The moving ink is strictly inside the advertised footprint. Grow the
@@ -120,7 +150,7 @@ export function bossReplayInput(input) {
 
 export function createBossFight(spec, body, player, { emit, damage, perfectDodge, facing8 }) {
   const home = { x:body.x, y:body.y };
-  const state = { phase:1, action:'ENTER', left:0, age:0, serial:0, warning:null, impact:null, multiplier:1 };
+  const state = { leash:spec.leash, phase:1, action:'ENTER', left:0, age:0, serial:0, warning:null, impact:null, multiplier:1 };
   let anchor = home;
   let string = 0, index = 0, stepFrom, stepTo, duration, autoGoal;
   const current = () => spec.phases[state.phase-1].strings[string];
@@ -128,6 +158,7 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     shape:spec.moves[state.move]?.shape, windup:spec.moves[state.move]?.windup, x:body.x, y:body.y });
   function enter(action, seconds) {
     state.action = action;
+    state.preview = null;
     state.age = 0;
     state.left = duration = seconds;
     state.multiplier = action === 'REST' ? spec.vulnerability : 1;
@@ -173,6 +204,9 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
       body.x=x; body.y=y; anchor = {x,y};
       face(bearing(stepFrom,stepTo));
     }
+    // Show the director the pending footprint from the end of the stride.
+    // Aim can still track the player until the actual WARN locks it.
+    if (state.action==='WALK') state.preview=bossWarning(spec.moves[state.move],stepTo,player);
     if (state.left > 1e-8 && state.action !== 'ENTER') return;
     if (state.action === 'WARN') {
       const w = state.warning;
@@ -212,6 +246,11 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     body.kbx = body.kby = body.airZ = 0;
     body.air = null;
     body.x=anchor.x; body.y=anchor.y;
+    const pad=player.radius*.8, ratio=courtRatio(player.x,player.y,pad);
+    if (ratio>1) {
+      player.x=x+(player.x-x)/ratio;
+      player.y=y+(player.y-y)/ratio;
+    }
     if (player.hp<=0 || player.state==='DASH' || player.lunge || player.air) return;
     const min = body.radius+player.radius+6;
     if (range(body,player)<min) Object.assign(player, point(body,bearing(body,player),min));
@@ -224,7 +263,7 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     if (!autoGoal && bossContains(w,player)) {
       for (let d=63; d<=315 && !autoGoal; d+=21) for (let i=0; i<16; i++) {
         const p = point(player,i*TAU/16,d);
-        if (p.x< court.left+26 || p.x>court.right-26 || p.y<court.top+26 || p.y>court.bottom-26 ||
+        if (courtRatio(p.x,p.y,26)>1 ||
             range(p,body)<body.radius+32 || bossContains(w,p)) continue;
         autoGoal=p; break;
       }

@@ -519,6 +519,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     hudCache.clear?.();
   }
   window.addEventListener("keydown", (event) => {
+    if (bossStage && root.dataset.state==='PLAY' && sim?.getState().tournament?.status==='INTRO') {
+      latch.dash=true; event.preventDefault(); return;
+    }
     if (padFamily && GAME_KEYS.has(event.code)) setPadFamily(null);
     if (!GAME_KEYS.has(event.code)) return;
     const playing = root.dataset.state === "PLAY";
@@ -594,13 +597,24 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (root.dataset.state === "PLAY") pointer.fire = (event.buttons & 1) === 1;
     }
   }, { signal });
-  if (bossStage) root.addEventListener("pointerdown", event => {
-    if (root.dataset.state !== 'PLAY' || sim?.getState().tournament?.status !== 'INTRO' ||
-        event.target.closest('button, .da-overlay, .da-rotate-live')) return;
-    event.preventDefault();
-    event.stopPropagation();
-    latch.dash = true;
-  }, { signal, capture:true });
+  if (bossStage) {
+    let skipPointer;
+    root.addEventListener("pointerdown", event => {
+      skipPointer=null;
+      if (root.dataset.state !== 'PLAY' || sim?.getState().tournament?.status !== 'INTRO' ||
+          event.target.closest('.da-overlay, .da-rotate-live')) return;
+      skipPointer=event.pointerId;
+      event.preventDefault();
+      event.stopPropagation();
+      latch.dash = true;
+    }, { signal, capture:true });
+    root.addEventListener("click", event => {
+      if (skipPointer==null || event.pointerId!==skipPointer) return;
+      skipPointer=null;
+      event.preventDefault();
+      event.stopPropagation();
+    }, { signal, capture:true });
+  }
   field.addEventListener("pointerdown", (event) => {
     if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
     if (root.dataset.state !== "PLAY") return;
@@ -715,6 +729,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const visual = isMove ? moveStick : aimStick;
     sticks[slot] = { id: event.pointerId, ox: event.clientX, oy: event.clientY, vector: { x: 0, y: 0 }, visual };
     visual.base.hidden = false;
+    if (bossStage) measureControlsAt=0;
     // Screen pixels to the arena's own pixels (they differ by the interface zoom).
     const k = rect.width / (root.offsetWidth || rect.width || 1) || 1;
     sticks[slot].k = k;
@@ -755,6 +770,34 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   let controlBoxes = [], measureControlsAt = 0;
   // Fade just the controls covering a fighter. Measure DOM layout infrequently,
   // then intersect it with the sprites as actually drawn (including jumps and recovery).
+  // Convert the live controls to stage pixels. Retain the most recent
+  // thumb footprint when released so repeated taps do not pump the lens.
+  let thumb=null, lastLayout='';
+  function measureHill() {
+    if(!bossStage || !scene) return;
+    const layout=[root.dataset.input,root.dataset.touchLayout,stage.screen.width,stage.screen.height].join('/');
+    if(layout!==lastLayout) { lastLayout=layout; thumb=null; measureControlsAt=0; }
+    if(performance.now()<measureControlsAt) return;
+    const rect=field.getBoundingClientRect();
+    if(!rect.width || !rect.height) return;
+    const sx=stage.screen.width/rect.width, sy=stage.screen.height/rect.height;
+    const boxes=[];
+    // Measure the unlockable disc in the real layout, even before it is
+    // ready. Restore hidden synchronously, before paint or hit testing.
+    const hidden=ultButton.hidden;
+    if(hidden) ultButton.hidden=false;
+    for(const node of root.querySelectorAll('.da-tbtn,.da-move-hint,.da-stick,.da-slot,.da-chip,.da-hud__pause,.da-hud__mode,.da-boss,.da-hud__timer')) {
+      const b=node.getBoundingClientRect();
+      if(!b.width || !b.height || getComputedStyle(node).visibility==='hidden') continue;
+      const box={left:(b.left-rect.left)*sx,right:(b.right-rect.left)*sx,top:(b.top-rect.top)*sy,bottom:(b.bottom-rect.top)*sy,
+        bar:node.matches('.da-boss,.da-hud__timer'),deck:node.matches('.da-slot,.da-chip')};
+      if(node.matches('.da-move-hint,.da-stick--move')) thumb={...box,stick:true};
+      else boxes.push(box);
+    }
+    ultButton.hidden=hidden;
+    if(thumb) boxes.push(thumb);
+    scene.setBossControls(boxes);
+  }
   function revealFightersUnderHud() {
     if (gameMode !== "RELAY" || root.dataset.state !== "PLAY" || isPortrait()) return;
     const now = performance.now();
@@ -773,7 +816,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
     const fighters = scene.fighterScreenBounds({ includeVitals: true });
     for (const box of controlBoxes) {
-      const covered = fighters.some(b => b.minX <= box.right + 3 && b.maxX >= box.left - 3
+      // Journey already reserves the measured strip above the crown.
+      const covered = !(bossStage && box.node===hudRefs.boss) && fighters.some(b => b.minX <= box.right + 3 && b.maxX >= box.left - 3
         && b.minY <= box.bottom + 3 && b.maxY >= box.top - 3);
       box.node.classList.toggle("da-over-fighter", covered);
     }
@@ -1952,6 +1996,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const state = sim.getState();
     audio?.setLaser(state.laser.firing && root.dataset.state === "PLAY" && !paused, state.laser.heat / sim.stats.heatCapacity);
     scene.setAimGuide?.(touchActive && root.dataset.state === "PLAY" ? aimGuide() : null);
+    if (bossStage) measureHill();
     scene.render(dtMs, paused || replayPaused || document.hidden);
     revealFightersUnderHud();
     if (root.dataset.state !== "SELECT") updateHud();
@@ -2248,7 +2293,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
     // The match's move art loads alongside the field (Owner 2026-12-14 「招式動畫有時候都不顯示」): every move the three
     // partners, their burst forms and the rivals can cast has its pack before the first cast, not seconds after it.
-    const moveArt = gameMode === "RELAY" && typeof preloadPbMoveParts === "function" ? preloadPbMoveParts([...(sim.relayMoveIds?.() ?? []), ...(bossStage ? bossArtSources(campaign.mechanic.field) : [])]) : null;
+    const onHill = sim.grid.map.bossCourt;
+    let moveArt = null;
+    if (gameMode === "RELAY" && typeof preloadPbMoveParts === "function") {
+      moveArt = onHill
+        ? preloadPbMoveParts([...(sim.relayMoveIds?.() ?? []), ...bossArtSources(campaign.mechanic.field)])
+        : preloadPbMoveParts(sim.relayMoveIds?.() ?? []);
+    }
     // Harbor art is loaded on entry only; a failed pack keeps the playable
     // geometry and existing presentation available. No character texture changes.
     const scopedMatchPIXI = typeof createPixiAssetScope === "function" ? createPixiAssetScope(stage.PIXI, href, { signal: owner.signal }) : stage.PIXI;
@@ -2265,7 +2316,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       }), "DATA_ARENA_ORIGINAL_VFX_FALLBACK");
       owner.signal.throwIfAborted(); effectArt = next; owner.transfer(next);
     }
-    if (moveArt && bossStage) {
+    if (moveArt && onHill) {
       // Boss tells are mandatory. Never start this encounter on the versus timeout.
       const [loaded] = await owner.wait(Promise.all([moveArt, prepareBossPacks(stage.PIXI, campaign.mechanic.field)]));
       if (loaded.includes(null)) throw new Error('BOSS_ART_UNAVAILABLE');
@@ -2285,6 +2336,48 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     accumulator = 0;
     releaseInputs();
     buildHud();
+    if (onHill) {
+      // Under the loading panel, allow rasterisation and shader compilation
+      // to finish before the first INTRO tick. No simulated input or damage.
+      const ticker=stage.app.ticker, key=skillButtons[0];
+      const old=[hud.style.display,touch.style.visibility,touch.style.opacity,hud.style.opacity];
+      const meta=key.querySelector('.da-tbtn__meta');
+      const oldClass=key.className,oldCool=key.style.getPropertyValue('--cool'),oldText=meta?.textContent;
+      const stickHidden=moveStick.base.hidden;
+      let wait;
+      try {
+        hud.style.display='block';
+        touch.style.visibility='visible';
+        touch.style.opacity=hud.style.opacity='.01';
+        updateHud();
+        measureHill();
+        scene.warmBoss(campaign.mechanic);
+        // Rasterise a pressed key, the pie mask and digits during loading.
+        key.classList.add('is-cooling','is-pressed');
+        key.classList.remove('is-ready','is-inrange-ready');
+        setCool(key,.92);
+        if(meta) meta.textContent='3';
+        if(touchActive) moveStick.base.hidden=false;
+        await owner.wait(new Promise(resolve=>{
+          let frames=0;
+          wait=()=>{
+            if(++frames===3) { key.classList.remove('is-pressed'); setCool(key,.42); }
+            if(frames===6) resolve();
+          };
+          ticker.add(wait);
+        }));
+      } finally {
+        if(wait) ticker.remove(wait);
+        key.className=oldClass;
+        key.style.setProperty('--cool',oldCool);
+        if(meta) meta.textContent=oldText;
+        moveStick.base.hidden=stickHidden;
+        [hud.style.display,touch.style.visibility,touch.style.opacity,hud.style.opacity]=old;
+        hudCache.clear();
+        measureControlsAt=0;
+      }
+      owner.signal.throwIfAborted();
+    }
     if (typeof mountSpectatorBar === "function") mountSpectatorBar();
     hideOverlay();
     if (netMatch) netMatch.sync = createArenaMatchSync({ link: roomLink, sim });
@@ -3761,6 +3854,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
               // The scene's hit-stop holds the field: step the simulation only when it lets time pass.
               if ((scene.getTimeScale?.() ?? 1) > 0) sim.step(inp);
               const events = sim.drainEvents(); if (events.length) handleEvents(events);
+              if(bossStage && i===0) measureHill();
               scene.render(STEP_MS, false);
             }
             updateHud();

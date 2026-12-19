@@ -56,6 +56,7 @@ export function dataArenaBaseZoom(viewportWidth, viewportHeight) {
 }
 
 export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion = false, shake = true, cover = false, artBounds = null, relayWide = false, landscapeRelay = false } = {}) {
+  const hill=hillDirector(worldWidth,worldHeight,reducedMotion);
   let x = worldWidth / 2, y = worldHeight / 2, zoom = null, trauma = 0, time = 0;
   let heldEvolution = null, evolutionTail = null, areaScale = 1;
   let fitWidth = 0, fitHeight = 0, relayFit = Infinity;
@@ -76,44 +77,12 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
       boostTimer = Math.max(boostTimer, boostDuration);
     },
     snap(targetX, targetY) { x = targetX; y = targetY; },
-    update({ dtMs, viewport, bossCourt = false, encounter = null, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null, overview = false, performanceFocus = null, areaFrame = null, visibleHeadY = Infinity }) {
+    update({ dtMs, viewport, bossCourt = false, elapsed = 0, boxes = null, encounter = null, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null, overview = false, performanceFocus = null, areaFrame = null, visibleHeadY = Infinity }) {
       if (bossCourt) {
-        const {width:w,height:h}=viewport, unit=Math.min(w/844,h/390);
         const dt=Math.min(.1,dtMs/1000);
-        const other=opponent??target, tell=encounter?.warning??encounter?.impact;
-        // The right thumb owns the skill fan. Fit both feet, the crown,
-        // the overhead bars and every clipped vertex in the unobstructed area.
-        const left=112*unit, right=w-215*unit, top=57*unit, bottom=h-23*unit;
-        const mid=(left+right)/2, horizon=(top+bottom)/2;
-        let x0=Math.min(other.x-179,target.x-80), x1=Math.max(other.x+179,target.x+80);
-        let y0=Math.min(other.y-360,target.y-168), y1=Math.max(other.y,target.y)+31;
-        for(const area of tell?.areas??[]) for(const p of area) {
-          x0=Math.min(x0,p.x-12); x1=Math.max(x1,p.x+12);
-          y0=Math.min(y0,p.y-12); y1=Math.max(y1,p.y+12);
-        }
-        const fit=Math.min((right-left)/(x1-x0),(bottom-top)/(y1-y0),
-          (bottom-top-135*unit)/(y1-other.y),(bottom-top-58*unit)/(y1-target.y));
-        const wanted=Math.min(overview ? .34*unit : .406*unit,fit);
-        const follow=1-Math.exp(-dt*5);
-        zoom=zoom==null || reducedMotion ? wanted : Math.min(fit,zoom+(wanted-zoom)*follow);
-        // Retain a minimum size when a long diagonal or a full ring opens.
-        const bodyScale=Math.max(1,.378*unit/zoom);
-        const hx=(right-left)/2/zoom, hy=(bottom-top)/2/zoom;
-        const lead= reducedMotion ? 0 : .55;
-        const aimX=other.x+(target.x-other.x)*lead;
-        const aimY=other.y+(target.y-other.y)*lead-117;
-        const nextX=x+(aimX-x)*follow, nextY=y+(aimY-y)*follow;
-        // The commissioned wide canvas has 896 world pixels at either side.
-        const west=mid/zoom-896, east=worldWidth+896-(w-mid)/zoom;
-        x=clamp(nextX,Math.max(x1-hx,west),Math.min(x0+hx,east));
-        y=clamp(nextY,y1-hy,Math.max(y1-hy,Math.min(y0,other.y-352*bodyScale,target.y-148*bodyScale)+hy));
         time+=dt;
         trauma=Math.max(0,trauma-dt*3.6);
-        const kick=trauma*trauma*8*unit;
-        const ox=mid-x*zoom+Math.sin(time*104)*kick;
-        const oy=horizon-y*zoom+Math.cos(time*129)*kick;
-        return {zoom,bodyScale,x:ox,y:oy,centerX:(w/2-ox)/zoom,centerY:(h/2-oy)/zoom,
-          halfW:w/(2*zoom),halfH:h/(2*zoom),trauma};
+        return hill({viewport,dtMs,target,opponent,encounter,overview,elapsed,boxes,trauma,time});
       }
       const frameHud = !landscapeRelay && insets && (relayWide || !spectator);
       const hudTop = frameHud ? clamp(insets.top ?? 0, 0, viewport.height * 0.4) : 0;
@@ -330,4 +299,120 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         centerX: x, centerY: y, halfW, halfH, trauma });
     }
   });
+}
+
+// Journey size class. All distances are world pixels, silhouettes and HUD
+// bounds are in screen pixels. Zoom never changes the direction of an input.
+const hillShot = Object.freeze({
+  near: .49, far: .248, inner: 220, outer: 690, band: 36,
+  partner: 50, tree: 128, settle: 1.86, travel: .24
+});
+
+function hillDirector(worldWidth,worldHeight,reducedMotion) {
+  let zoom, ox, oy, distance, previous, locked, still;
+  return ({viewport,dtMs,target,opponent,encounter,overview,elapsed,boxes,trauma,time})=>{
+    const {width:w,height:h}=viewport, unit=Math.min(w/844,h/390);
+    const dt=Math.min(.1,dtMs/1000), b=opponent??target, shot=hillShot;
+    const tell=encounter?.warning??encounter?.impact;
+    const preview=encounter?.preview;
+    const reset=zoom==null || previous?.w!==w || previous?.h!==h ||
+      Math.hypot(previous.x-target.x,previous.y-target.y)>240 || previous.intro && !overview;
+    previous={w,h,x:target.x,y:target.y,intro:overview};
+    const d=Math.hypot(b.x-target.x,b.y-target.y);
+    if(reset) distance=d;
+    else if(!tell || preview) distance=clamp(distance,d-shot.band,d+shot.band);
+    const near=1-smoothStep((distance-shot.inner)/(shot.outer-shot.inner));
+    const opening=overview&&!reducedMotion ? 1-smoothStep((elapsed-.16)/(shot.settle-.16)) : 0;
+    const size=unit*(1+near*.19);
+    const actorH=reducedMotion ? shot.partner*unit : shot.partner*size+opening*47*unit;
+    const treeH=reducedMotion ? shot.tree*unit : shot.tree*size-opening*27*unit;
+    const margin=6*unit;
+    let l=margin,r=w-margin,t=margin,floor=h-margin;
+    for(const box of boxes??[]) {
+      if(box.bar) t=Math.max(t,box.bottom+margin);
+      else if(box.deck) floor=Math.min(floor,box.top-margin);
+      else if((box.left+box.right)/2<w/2) l=Math.max(l,box.right+margin);
+      else r=Math.min(r,box.left-margin);
+    }
+    const mid=(l+r)/2, horizon=(t+floor)/2;
+    const width=Math.max(100*unit,r-l),height=Math.max(100*unit,floor-t);
+    // Fixed composition in reduced motion, including the worst leash and
+    // the high point of the health strip. No chase, reveal or trauma.
+    if(reducedMotion) {
+      const layout=[w,h,t,floor,...(boxes??[]).filter(box=>!box.stick).flatMap(box=>[box.left,box.right])].join('/');
+      if(still?.layout===layout) return still.shot;
+      const z=Math.min((width-actorH*2)/worldWidth,(height-actorH-36*unit)/worldHeight,
+        (height-treeH-16*unit)/(worldHeight/2+(encounter?.leash??248)));
+      still={layout,shot:frame(z,mid-worldWidth*z/2,floor-worldHeight*z-8*unit)};
+      return still.shot;
+    }
+    // Work in screen offsets: each foot, crown and footprint vertex
+    // contributes an interval of possible translations. Intersect them
+    // before damping. The lead-in uses the end of the upcoming stride.
+    const area=encounter?.warning??preview??encounter?.impact;
+    let x0=Math.min(b.x,target.x),x1=Math.max(b.x,target.x);
+    let y0=Math.min(b.y,target.y),y1=Math.max(b.y,target.y);
+    for(const poly of area?.areas??[]) for(const p of poly) {
+      x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);
+      y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);
+    }
+    const bx=treeH*.65,px=actorH*.87,py=actorH+22*unit+Math.max(0,target.airZ??0)*(.49*unit);
+    const by=treeH+8*unit, pad=10*unit;
+    const ratio=(space,span)=>span>0 ? Math.max(.01,space)/span : Infinity;
+    const fit=.99999*Math.min(ratio(width-2*pad,x1-x0),ratio(height-2*pad,y1-y0),
+      ratio(height-by-pad,y1-b.y),ratio(height-py-pad,y1-target.y),
+      ratio(width-bx-px,Math.abs(target.x-b.x)),
+      ratio(width-bx-pad,Math.max(x1-b.x,b.x-x0)),
+      ratio(width-px-pad,Math.max(x1-target.x,target.x-x0)));
+    const close=encounter?.action==='DOWN'?1:encounter?.action==='PHASE'?0:near;
+    const wanted=unit*(shot.far+(shot.near-shot.far)*close+.072*opening);
+    // Draw back through WALK. Hold the lens on WARN and LAND. A change of
+    // control layout, a swap or a dash to the rim can override the hold.
+    if(!tell || reset || preview) locked=null;
+    const prior=zoom;
+    const desired=Math.min(wanted,fit);
+    if(reset || overview) zoom=desired;
+    else if(tell&&!preview) zoom=Math.min(locked??zoom,fit);
+    else {
+      const step=preview ? Math.max(shot.travel*unit,Math.abs(desired-zoom)/Math.max(dt,encounter.left-.09)) : shot.travel*unit;
+      zoom+=clamp(desired-zoom,-dt*step,dt*shot.travel*unit);
+      if(!preview) zoom=Math.min(zoom,fit);
+    }
+    if(tell&&!preview) locked=zoom;
+    if (!reset && !overview) {
+      // Scale around the controlled foot, not the top left of the map.
+      ox+=(prior-zoom)*target.x;
+      oy+=(prior-zoom)*target.y;
+    }
+    const lowX=l+Math.max(pad-x0*zoom,bx-b.x*zoom,px-target.x*zoom);
+    const highX=r-Math.max(pad+x1*zoom,bx+b.x*zoom,px+target.x*zoom);
+    const lowY=t+Math.max(pad-y0*zoom,by-b.y*zoom,py-target.y*zoom);
+    const highY=floor-pad-y1*zoom;
+    const smooth=(old,goal,lo,hi)=>{
+      // A future footprint does not have to fit on frame one of WALK.
+      if(preview && !reset && !overview) {
+        const end=lo>hi ? (lo+hi)/2 : clamp(goal,lo,hi);
+        const remaining=Math.max(.001,encounter.left-.09);
+        const speed=Math.max(135*unit,Math.abs(end-old)/remaining);
+        return old+clamp(end-old,-speed*dt,speed*dt);
+      }
+      const delta=goal-old;
+      const next=reset||overview ? goal : tell&&!preview || Math.abs(delta)<5*unit ? old
+        : old+clamp(delta*(1-Math.exp(-4*dt)),-135*unit*dt,135*unit*dt);
+      return clamp(next,lo,hi);
+    };
+    const kick=trauma*trauma*6*unit;
+    ox=smooth(ox,mid-(target.x*.52+b.x*.48)*zoom,lowX,highX);
+    oy=smooth(oy,horizon+treeH*.39-(target.y*.52+b.y*.48)*zoom+opening*50*unit,lowY,highY);
+    if(preview) {
+      ox=clamp(ox,l+Math.max(bx-b.x*zoom,px-target.x*zoom),r-Math.max(bx+b.x*zoom,px+target.x*zoom));
+      oy=clamp(oy,t+Math.max(by-b.y*zoom,py-target.y*zoom),floor-pad-Math.max(target.y,b.y)*zoom);
+    }
+    return frame(zoom,ox+Math.sin(time*104)*kick,oy+Math.cos(time*129)*kick);
+
+    function frame(z,x,y) {
+      return {zoom:z,x,y,unit,bodyScale:treeH/(334*z),partnerScale:actorH/(112*z),
+        safe:{l,r,t,floor},centerX:(w/2-x)/z,centerY:(h/2-y)/z,halfW:w/(2*z),halfH:h/(2*z),trauma};
+    }
+  };
 }

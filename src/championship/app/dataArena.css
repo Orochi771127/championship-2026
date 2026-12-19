@@ -2184,5 +2184,9 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   & .da-boss[data-action="PHASE"]:not([hidden]) { background:#823d1d; }
   & .da-gate-mark { display:block; z-index:3; position:absolute; top:0; bottom:0; width:3px; background:#fff4c5; box-shadow:1px 0 #431327; }
   & .da-boss__team, & .da-hud__mechanic, & .da-hud__phase, & .da-hud__objective { display:none; }
-  & .da-hud__center { position:absolute; top:0; left:calc(50% + min(24%, 255px) + 15px); transform:none; }
+  /* Leave the clock's existing grid cell in place on a tall touch display. */
+  @media (max-height:520px) {
+    & .da-hud__center { top:0; left:calc(50% + min(24%, 255px) + 15px); transform:none; }
+  }
+  &[data-input="mouse"] .da-hud__center { left:calc(50% + min(24%, 255px) + 15px); transform:none; }
 }

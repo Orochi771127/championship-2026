@@ -8,6 +8,11 @@
     896,
     576
   ],
+  "texelWorldPx": 1.25,
+  "summitTexel": [
+    1728,
+    1205
+  ],
   "worldScale": 4,
   "camera": {
     "elevationDegrees": 52,
@@ -19,15 +24,15 @@
   },
   "frame": {
     "src": "frame-00.webp",
-    "sha256": "3afc0a1d4d99dfa87eea1ee537c3d2fcc4ff7dbe7b7d3359145c9eaa6830559a",
-    "bytes": 458670,
-    "quality": 72
+    "sha256": "70ed6c88128827d78ae70f3b695c24a89b76712a77c5d4c9b34fd68501bdbf5b",
+    "bytes": 598852,
+    "quality": 84
   },
-  "centreCropSha256": "82e2a1cb37848b78c10d040ca10ce71b7da23e60cdb1c6831be135715d8be089",
+  "centreCropSha256": "644528be4bc2cc0612c12b4c609d4c13b3d22fb03c47f6d4181f26f509313f45",
   "sourceBlend": "assets/production/battle/original-opus-canvas-r1/fields/field_zb01_01/master-canvas.blend",
-  "sourceBlendSha256": "1e025669f68a242a9298bc985061546b3ab6b848ee3b0cd80f44c7f6b8e07c2f",
+  "sourceBlendSha256": "ff9593cadcc301e12c23b80815994e0bdf84a941296d15f8dbba8a09252b1eed",
   "producersLfSha256": {
-    "arenas/field_zb01_01.py": "b8f1a94daebead13747c85e7a803c60b99136c0c16c4e755c43a0b5886a99ca6",
+    "arenas/field_zb01_01.py": "feb2f4757580c94f4d7372faf970305eafef247d374b03c51d8d9bf422ba882f",
     "make.py": "36b69c9a4992ff749e037183b3bffb32b7f0764ec3b05af195ad1131400c46a4",
     "kit.py": "c4d0ff1428345ddf27a34110e8ef359dc73fdfc3feaf333cd75141297cd65503",
     "canvaslib.py": "f7bd3b7c44289277c8c3bb86be8c56fcb746ec2b93844c08b1b7635a5dc63d8f",

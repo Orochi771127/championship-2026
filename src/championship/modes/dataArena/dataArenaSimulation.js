@@ -37,7 +37,7 @@ import { DATA_ARENA_RELAY, relayBurstPerformanceSeconds, RELAY_SWAP_SECONDS, REL
 import { PB_GROUND_MOVE_IDS, pb324Move, pb324PartnerKit, PB_MOVE_TUNING } from './dataArenaPb324Catalog.js';
 import { relaySpeciesKit } from './dataArenaRelayKits.js';
 import { createRelayArenaEvents, RELAY_FIELD_COVER } from './dataArenaRelayArena.js';
-import { bossReplayInput, createBossFight } from './dataArenaBossFight.js';
+import { bossEntry, courtRatio, bossReplayInput, createBossFight } from './dataArenaBossFight.js';
 import { bossBattleMap } from './dataArenaRelayMaps.js';
 import { createStageMechanic, stageMechanicArenaRules, STAGE_MECHANIC_HOLD_SECONDS } from './dataArenaStageMechanic.js';
 import {
@@ -378,6 +378,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // ------------------------------------------------------------------ movement
   const movementKind = (body) => body.canSwim === true ? "swimmer" : "walker";
   function blocked(x, y, radius, kind) {
+    if (bossSpec && courtRatio(x,y,radius)>1) return true;
     if (x - radius < 0 || y - radius < 0 || x + radius > worldWidth || y + radius > worldHeight) return true;
     const c0 = grid.cellOf(x - radius), c1 = grid.cellOf(x + radius), r0 = grid.cellOf(y - radius), r1 = grid.cellOf(y + radius);
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
@@ -6466,7 +6467,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const shockDamage = (DATA_ARENA_RELAY.tagShockwaveDamage ?? 28) * (perfectSwitch ? 2 : 1) * (1 + upgradeValue(upgrades, "tagShock"));
       if (rival && rival.active && rival.hp > 0) {
         const d0 = distance(rival.x, rival.y, player.x, player.y) || 1;
-        if (d0 > 58) moveBody(player, ((rival.x - player.x) / d0) * 26, ((rival.y - player.y) / d0) * 26, movementKind(player));
+        if (!bossFight && d0 > 58) moveBody(player, ((rival.x - player.x) / d0) * 26, ((rival.y - player.y) / d0) * 26, movementKind(player));
         const d = distance(rival.x, rival.y, player.x, player.y) || 1;
         if ((d <= shockRadius + rival.radius || (perfectSwitch && d <= 280)) && hasSight(player.x, player.y, rival.x, rival.y)) {
           const basicId = RELAY_ACTION_PROFILES[partner.id]?.basic ?? 'relaySlash';
@@ -6551,7 +6552,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // recall, then the camera pulls out; its next fighter showed 2.7-5.3 s after the knock-out).
   const TRIAL_OPENING_ULT_HOLD = 20, TRIAL_ULT_DAMAGE = 0.55;
   const HOME_RUN_SPEED = 300, HOME_RUN_MAX = 3, NEWCOMER_HOLD = 0.5, STAYER_HOLD = 0.83, PAIRING_MIN = 2.5;
-  const homeSpot = (body) => (body === player ? at(map.playerSpawn) : at(map.rivalSpawn ?? map.bossSpawn));
+  const homeSpot = (body) => bossFight && body===player ? bossEntry(state.rivals[0],bossFight.state.warning) : (body === player ? at(map.playerSpawn) : at(map.rivalSpawn ?? map.bossSpawn));
   function beginHomeRun(body, side) {
     if (!body || body.hp <= 0) return;
     Object.assign(body, { cast: null, lunge: null, action: null, approach: null, flurry: null, backstab: null, grabSlam: null, tkSlam: null,

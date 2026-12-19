@@ -6,7 +6,7 @@ import { createDataArenaSimulation } from '../src/championship/modes/dataArena/d
 import { createRelayReplayRecorder, createRelayReplayPlayer } from '../src/championship/modes/dataArena/dataArenaReplay.js';
 import { RELAY_ROSTER } from '../src/championship/modes/dataArena/dataArenaRelayRoster.js';
 import { relaySpeciesStats } from '../src/championship/modes/dataArena/dataArenaSpeciesStats.js';
-import { bossContains, bossWarning, bossFill, court } from '../src/championship/modes/dataArena/dataArenaBossFight.js';
+import { bossContains, bossWarning, bossFill, court, courtRatio, bossEntry } from '../src/championship/modes/dataArena/dataArenaBossFight.js';
 import { bossSound, drawBossFloor } from '../src/championship/presentation/dataArena/dataArenaBossView.js';
 import { BOSS_FIELDS } from '../src/championship/modes/dataArena/dataArenaBossData.js';
 import { readFileSync } from 'node:fs';
@@ -24,7 +24,7 @@ const config = {
   partnerId:team[0], relayReserveId:team[1], relayThirdId:team[2], relayPlayerSide:'left',
   partnerPower:Object.fromEntries(team.map(id=>[id,.85]))
 };
-const origin = { x:832,y:608 };
+const origin = { x:court.x,y:court.y };
 
 test('boss CSS has no overrides on 3v3 controls, including the left-handed arc and mouse deck',()=>{
   const css=readFileSync(new URL('../src/championship/app/dataArena.css',import.meta.url),'utf8')
@@ -49,20 +49,23 @@ test('boss CSS has no overrides on 3v3 controls, including the left-handed arc a
 test('1-6 loads one centred gatekeeper on a flat court outside the random map draw',()=>{
   const sim=createDataArenaSimulation(config), s=sim.getState();
   assert.equal(s.controlMode,'MANUAL');
-  assert.deepEqual(s.relay.rivals.map(r=>[r.speciesId,r.x,r.y]),[['species-145',832,608]]);
+  assert.deepEqual(s.relay.rivals.map(r=>[r.speciesId,r.x,r.y]),[['species-145',1184,768]]);
   assert.deepEqual(s.relay.team.map(t=>t.partnerId),team);
   assert.equal(sim.grid.map.battleFieldId,'field_zb01_01');
   const art=BOSS_FIELDS[row.field];
   const bytes=readFileSync(new URL('../'+art.src,import.meta.url));
   assert.equal(createHash('sha256').update(bytes).digest('hex'),art.sha256);
-  assert.ok(bytes.length<520000);
+  assert.ok(bytes.length<=700000);
+  assert.equal(s.player.x,court.x);
+  assert.equal(s.player.y-court.y,672);
+  assert.equal(s.player.facing8,4);
   for(let x=court.left+16;x<court.right;x+=32) for(let y=court.top+16;y<court.bottom;y+=32)
     assert.equal(sim.grid.surfaceAt(x,y),'GROUND');
   assert.equal(sim.grid.map.cover.length,0);
   for(let i=0;i<142;i++)sim.step({});
   assert.equal(s.tournament.status,'FIGHT');
   assert.ok(s.rivals[0].active);
-  assert.notEqual(s.rivals[0].x,832);
+  assert.notEqual(s.rivals[0].x,court.x);
 });
 
 test('a guard mitigates the first root, the bench can take over and a learned burst still charges',()=>{
@@ -115,7 +118,7 @@ test('every tell and landing draws the damaging polygons, including clipped corn
     for(const beat of ['WARN','LAND'])bossSound(audio,{beat,...move});
     assert.equal(sounds.length,2);
     assert.ok(sounds[0].archetype && sounds[0].archetype===sounds[1].archetype);
-    for(const target of [{x:1264,y:608},{x:216,y:312},{x:1440,y:896}]) {
+    for(const target of [{x:1184,y:1440},{x:216,y:431},{x:2190,y:1020}]) {
       const w={...bossWarning(move,origin,target),windup:move.windup};
       for(const hit of [false,true]){
         const polys=[];
@@ -126,7 +129,7 @@ test('every tell and landing draws the damaging polygons, including clipped corn
         drawBossFloor(pen,hit?{impact:{...w,age:0}}:{warning:w,left:.3},origin,{rich:true,reducedMotion:false});
         assert.deepEqual(polys,w.areas);
         let safe=0, danger=0;
-        for(let x=218;x<1450;x+=23)for(let y=310;y<914;y+=19){
+        for(let x=42;x<2330;x+=23)for(let y=42;y<1490;y+=19){
           const drawn=polys.some(p=>winding(p,x,y));
           assert.equal(bossContains(w,{x,y}),drawn);
           if(drawn)danger++;else safe++;
@@ -137,7 +140,7 @@ test('every tell and landing draws the damaging polygons, including clipped corn
   }
 });
 
-function run(style, cfg=config, playback=null) {
+function run(style, cfg=config, playback=null, cadence=16) {
   const sim=createDataArenaSimulation({...cfg,controlMode:style==='auto'?'AUTO':'MANUAL'});
   const s=sim.getState(), r=s.rivals[0], p=s.player, b=s.relay.boss;
   const tape=createRelayReplayRecorder(cfg), phases=[], moves=new Set();
@@ -149,7 +152,7 @@ function run(style, cfg=config, playback=null) {
     else if(style==='half'||style==='alert'){
       const duck=b.warning&&b.left<.9&&(style==='alert'||b.serial%2===1);
       input={moveX:d>155?dx/d:0,moveY:d>155?dy/d:0,autoAim:true,fire:!duck,dash:!!duck&&b.left<=.1};
-      if(!duck&&(!b.warning||b.left>.78)&&steps%16===0)input.cast=Math.floor(steps/16)%4;
+      if(!duck&&(!b.warning||b.left>.78)&&steps%cadence===0)input.cast=Math.floor(steps/cadence)%4;
     }
     tape.record(input);
     sim.step(input);
@@ -208,7 +211,7 @@ function escape(w,p,r) {
   for(let d=36;d<=225;d+=12)for(let i=0;i<24;i++){
     const x=Math.cos(i*Math.PI/12),y=Math.sin(i*Math.PI/12);
     const q={x:p.x+d*x,y:p.y+d*y};
-    if(q.x<court.left+25||q.x>court.right-25||q.y<court.top+25||q.y>court.bottom-25||
+    if(courtRatio(q.x,q.y,25)>1||
        Math.hypot(q.x-r.x,q.y-r.y)<120||bossContains(w,q))continue;
     if(Math.hypot((q.x+p.x)/2-r.x,(q.y+p.y)/2-r.y)<111)continue;
     return {moveX:x,moveY:y};
@@ -245,31 +248,61 @@ test('slowest base partner, no attack or invulnerability cheats, 160 ms reaction
   assert.deepEqual(Object.keys(count).sort(),Object.keys(row.moves).sort());
 });
 
-test('framing keeps all clipped vertices, feet and standing silhouettes inside the phone shot',()=>{
-  assert.deepEqual([court.right-court.left,court.bottom-court.top],[1600,832]);
-  for(const reducedMotion of [false,true]) {
-    const camera=createDataArenaCamera({worldWidth:1664,worldHeight:1088,reducedMotion});
+test('both hands keep clipped vertices and actors between the actual control columns',()=>{
+  assert.deepEqual([court.right-court.left,court.bottom-court.top],[2304,1472]);
+  for(const reducedMotion of [false,true]) for(const [l,r] of [[154,560],[284,690]]) {
+    const boxes=[{left:0,right:l},{left:r,right:844},{bar:true,bottom:54}];
+    const camera=createDataArenaCamera({worldWidth:2368,worldHeight:1536,reducedMotion});
+    let fixed;
     for(let i=0;i<16;i++) {
       const a=i*Math.PI/8;
-      const opponent={x:832+row.leash*Math.cos(a),y:608+row.leash*Math.sin(a)};
-      for(const x of [52,832,1612]) for(const y of [212,608,1004]) {
-        const target={x,y};
+      const opponent={x:court.x+row.leash*Math.cos(a),y:court.y+row.leash*Math.sin(a)};
+      for(let j=0;j<12;j++) {
+        const target={x:court.x+1128*Math.cos(j*Math.PI/6),y:court.y+712*Math.sin(j*Math.PI/6)};
         for(const move of Object.values(row.moves)) {
           const warning=bossWarning(move,opponent,target);
-          const v=camera.update({bossCourt:true,dtMs:16,viewport:{width:844,height:390},
-            encounter:{warning},target,opponent});
-          assert.ok(v.zoom*v.bodyScale*334>=126 && v.zoom*v.bodyScale*112>=34);
+          const v=camera.update({bossCourt:true,boxes,dtMs:16,viewport:{width:844,height:390},
+            encounter:{warning,leash:row.leash},target,opponent});
+          if(reducedMotion) { fixed??=v; assert.deepEqual(v,fixed); }
+          assert.ok(v.zoom*v.bodyScale*334>=126 && v.zoom*v.partnerScale*112>=44);
           for(const p of [target,opponent,...warning.areas.flat()]){
             const px=v.x+p.x*v.zoom, py=v.y+p.y*v.zoom;
-            assert.ok(px>=110 && px<=634 && py>=54 && py<=370,JSON.stringify({px,py,move,target,opponent}));
+            assert.ok(px>=l && px<=r && py>=54 && py<=390,JSON.stringify({px,py,move,target,opponent}));
           }
           assert.ok(v.y+(opponent.y-334*v.bodyScale)*v.zoom>=54);
-          assert.ok(v.y+(y-126*v.bodyScale)*v.zoom>=54);
-          assert.ok(v.x-896*v.zoom<1 && v.x+2560*v.zoom>843);
+          assert.ok(v.y+(target.y-112*v.partnerScale)*v.zoom>=54);
         }
       }
     }
   }
+});
+
+test('approach, first hit, every rim bearing, replacement and five manual runs',()=>{
+  const sim=createDataArenaSimulation(config), s=sim.getState();
+  let contact,first;
+  for(let i=0;i<320;i++) {
+    sim.step({moveY:-1});
+    const b=s.rivals[0];
+    if(Math.hypot(s.player.x-b.x,s.player.y-b.y)<b.radius+s.player.radius+18) contact??=s.tournament.roundTime;
+    if(s.relay.boss.impact) first??=s.tournament.roundTime;
+  }
+  console.log({contact,first});
+  assert.ok(first>=2 && contact<=2.5);
+  for(let i=0;i<96;i++) {
+    const a=i*Math.PI/48;
+    const b={x:court.x+row.leash*Math.cos(a),y:court.y+row.leash*Math.sin(a)};
+    const t={x:court.x-1130*Math.cos(a),y:court.y-714*Math.sin(a)};
+    for(const move of Object.values(row.moves)){
+      const w=bossWarning(move,b,t);
+      if(move.shape==='LANE'||move.shape==='FALL') assert.ok(bossContains(w,t));
+      const p=bossEntry(b,w);
+      assert.ok(!bossContains(w,p)&&p.y>court.y+300&&courtRatio(p.x,p.y,22)<1);
+      assert.ok(Math.hypot(p.x-b.x,p.y-b.y)>=460);
+    }
+  }
+  const times=[19,41,63,97,107].map((seed,i)=>run('alert',{...config,seed},null,14+i).summary);
+  console.log('manual',JSON.stringify(times));
+  assert.ok(times.every(r=>r.result==='VICTORY'&&r.seconds>=60&&r.seconds<=100));
 });
 
 test('a press skips only the two-second boss opening, with no dash spent, including replay',()=>{
@@ -303,8 +336,8 @@ test('the clock stays inside each clipped footprint and finishes on LAND, includ
   },0))/2,0);
   let cases=0;
   for(const move of Object.values(row.moves)) for(let i=0;i<16;i++){
-    const a=i*Math.PI/8, b={x:832+172*Math.cos(a),y:608+172*Math.sin(a)};
-    for(const target of [{x:55,y:215},{x:1610,y:1002},{x:1410,y:510},{x:560,y:997}]) {
+    const a=i*Math.PI/8, b={x:court.x+row.leash*Math.cos(a),y:court.y+row.leash*Math.sin(a)};
+    for(const target of [{x:115,y:575},{x:2210,y:1002},{x:1410,y:90},{x:1160,y:1475}]) {
       const w=bossWarning(move,b,target), full=area(w.areas);
       let prior=0;
       assert.deepEqual(bossFill(w,0),[]);

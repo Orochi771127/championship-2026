@@ -32,7 +32,13 @@ export async function loadRelayMapArt({PIXI,map,quality,href,signal,fetchImpl,re
     art=await withBattleFieldAmbient({PIXI:scope,art:{...art,field:{...art.field,ambient}},quality,renderer});
   } }
   catch(error) { await art.dispose();throw error; }
-  if (map.bossCourt) art.displayObject.position.set(-896,-576);
+  if (map.bossCourt) {
+    // Register the projected lip, not the centre of the camera sensor.
+    for (const layer of [art.displayObject,art.foregroundObject]) if(layer) {
+      layer.scale.set(1.25);
+      layer.position.set(map.cols*map.cell/2-1728*1.25,map.rows*map.cell/2-1205*1.25);
+    }
+  }
   let disposed=false;
   return {manifest:{kind:'RELAY_BATTLE',id:map.battleFieldId,portrait:map.portrait},art,fieldTexture,propArt:new Map(),
     detach(){art.displayObject.parent?.removeChild(art.displayObject);art.foregroundObject?.parent?.removeChild(art.foregroundObject);},

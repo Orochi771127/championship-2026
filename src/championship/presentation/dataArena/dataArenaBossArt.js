@@ -1,6 +1,6 @@
 import { createPbPartLibrary } from './dataArenaPbPartLibrary.js';
 import { createPbPixelBrush } from './dataArenaPbPixelBrush.js';
-import { court, bossContains } from '../../modes/dataArena/dataArenaBossFight.js';
+import { court, rimReach as reach, bossContains } from '../../modes/dataArena/dataArenaBossFight.js';
 
 // Move ids are preload keys for the shared PB library, never attacks given to
 // a fighter. A row may mix kits (e.g. a last boss borrowing earlier attacks).
@@ -58,12 +58,6 @@ const tau=Math.PI*2, clamp=n=>Math.max(0,Math.min(1,n));
 const snap=n=>Math.round(n/3)*3;
 const ease=t=>1-(1-clamp(t))**3;
 const at=(o,a,r)=>({x:o.x+Math.cos(a)*r,y:o.y+Math.sin(a)*r});
-function reach(w,a) {
-  const x=Math.cos(a), y=Math.sin(a);
-  return Math.min((x>0?court.right-w.x:w.x-court.left)/Math.max(.00001,Math.abs(x)),
-    (y>0?court.bottom-w.y:w.y-court.top)/Math.max(.00001,Math.abs(y)));
-}
-
 // One library per encounter. Its under pool lives just over the warning.
 // Route its other pool into Pixi's existing sortable actors, by ground Y.
 // The library still owns all sprites, frame textures and atlas sources.
@@ -128,11 +122,11 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       if (reducedMotion) return;
       const {sprite,container}=view;
       if (!body.zoneBoss) {
-        container.visible=time>=1.37;
-        container.alpha=ease((time-1.37)/.36);
+        container.visible=true;
+        container.alpha=1;
         return;
       }
-      const t=clamp((time-.73)/.92);
+      const t=.74+.26*clamp((time-.28)/1.25);
       container.visible=t>0;
       if (!t || t>=1) return;
       const src=original=sprite.texture;
@@ -215,6 +209,13 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       if (reward) rewardGlint(g,kit,player,(time-reward.time)/.44);
       peak=Math.max(count,peak);
     },
+    warmPages() {
+      library.beginFrame();
+      const kit=row.kit;
+      for(const key of Object.values(kit).flat()) {
+        if(typeof key==='string' && key.includes('/')) air(key,court.x,court.y,1,1);
+      }
+    },
     diagnostics:()=>({live:count,ambient,stands,peak,limit,contacts,misses:library.misses(),draws:library.drawCount()}),
     dispose(){
       if(disposed)return;
@@ -235,16 +236,16 @@ function hillLife(air,k,battle,body,time,opening,step,rich) {
   const wind=battle.phase===3;
   for (let i=0;i<(rich?5:3);i++) {
     const a=-2.56+i*(rich ? .50 : 1)+.16*Math.sin(time*.19+i*3);
-    air(k.mist,832+Math.cos(a)*1430,608+Math.sin(a)*814,3,.56+.21*Math.sin(time*.46+i));
+    air(k.mist,court.x+Math.cos(a)*1430,court.y+Math.sin(a)*980,3,.56+.21*Math.sin(time*.46+i));
   }
   // Coordinates follow the two sagging cords in field_zb01_01.py.
-  for (const [x,y] of [[160,117],[193,122],[227,119],[260,111],[494,83],[517,89],[540,88],[564,79]]) {
+  for (const [x,y] of [[485,146],[525,133],[565,120],[603,96],[562+270,45],[865,44],[902,38],[937,19]]) {
     air(k.tag,x,y,1,.96,(wind ? .59 : .26)*Math.sin(time*2.7+x*.023));
   }
   const age=step ? time-step.time : 1;
   for (let i=0;i<(rich?9:6);i++) {
     const a=i*2.4;
-    const p=at(body,a,165+i%3*53);
+    const p=at(body,a,376+i%3*74);
     const gust=wind ? (time*.52+i*.618)%1 : 0;
     const shake=opening ? Math.sin(time*51+i)*8*clamp((time-.16)*6)*clamp((1.54-time)*3) : 0;
     const hop=age<.29 ? Math.sin(Math.PI*age/.29)*(22+i%4*7) : 0;
@@ -323,7 +324,7 @@ function stand(g,k,p,age,delay,i,scale,clip) {
   if(g.rich) g.part(k.chips,s,p.x,p.y,3,fade,p.y+2);
 }
 function lane(g,k,w,age) {
-  const length=reach(w,w.aim)-54;
+  const length=Math.min(w.length,reach(w,w.aim))-54;
   const n=Math.min(g.rich?8:7,Math.max(2,Math.round(length/113)));
   for(let i=0;i<n;i++) {
     const u=i/(n-1), p=at(w,w.aim,Math.min(100,length*.38)+(length-Math.min(100,length*.38))*u);
@@ -331,11 +332,11 @@ function lane(g,k,w,age) {
       anticipate(g,k,p,age,w.windup,w.aim,i);
       if (i%2===0) g.part(k.root,clamp(1+age/w.windup-u*.32),p.x,p.y,2,.91,null,w.aim+.18*Math.sin(i*5));
     } else {
-      const t=age+.12-.22*u;
+      const t=age+.24-.15*u;
       p.x+=Math.sin(w.aim)*(i%2?17:-17);
       p.y-=Math.cos(w.aim)*(i%2?17:-17);
       const last=i===n-1;
-      stand(g,k,p,age,.12-.22*u,i,last?4:i%3===1?3:2,k.spike);
+      stand(g,k,p,age,.24-.15*u,i,last?4:i%3===1?3:2,k.spike);
       if (last && t>=0 && t<.42 && !g.still) {
         const s=t/.42;
         g.part(k.earth,0,p.x,p.y-84*4*s*(1-s),3,1-s*s,p.y+4,s*.52);
@@ -351,16 +352,20 @@ function circle(g,k,w,age) {
   for(let i=0;i<6;i++) {
     const a=w.aim+tau*i/6, end=Math.min(reach(w,a)-14,w.outer);
     if (end<w.inner) continue;
-    const p=at(w,a,w.inner+(end-w.inner)*.55);
+    const p=at(w,a,end-Math.min(60,(end-w.inner)*.23));
     if(age<0) {
       anticipate(g,k,p,age,w.windup,a,i);
       const q=at(w,a,w.inner+(end-w.inner)*.23);
       g.part(k.root,clamp(1+age/w.windup),q.x,q.y,3,.9,null,a);
     } else {
-      const wave=at(w,a,w.inner+(end-w.inner)*(.25+.6*ease(age/.33)));
-      g.part(k.wave,age*2,wave.x,wave.y,3,1-age*2,null,a);
-      stand(g,k,p,age,.095,i,Math.sin(a)>.15 && i%2===0 ? 3 : 2,k.fork);
-      if (g.rich) g.part(k.dust,age*2,p.x,p.y,2,.8-age*1.6);
+      const wave=at(w,a,w.inner+(end-w.inner)*(.25+.68*ease((age+.08)/.24)));
+      g.part(k.wave,age*2,wave.x,wave.y,5,1-age*2,null,a);
+      stand(g,k,p,age,.095,i,Math.sin(a)>.15 && i%2===0 ? 5 : 4,k.fork);
+      if (g.rich) {
+        const q=at(w,a,w.inner+80);
+        g.part(k.spike,.6,q.x,q.y,2,clamp(1-age*2),q.y);
+        g.part(k.dust,age*2,p.x,p.y,3,.8-age*1.6);
+      }
       const q=at(w,a,w.inner+19);
       g.under.moveTo(q.x,q.y).lineTo((q.x+p.x)/2+12,(q.y+p.y)/2-13).lineTo(p.x,p.y)
         .stroke({width:8,color:0x572833,alpha:clamp(1-age*2)});
@@ -372,20 +377,20 @@ function fruit(g,k,w,age) {
     if(age<0) {
       const t=clamp(1+age/w.windup), fall=clamp(1+age/.45);
       anticipate(g,k,p,age,w.windup,i,i);
-      g.part(k.shadow,t,p.x,p.y,2+Math.round(t*3),.45+.55*t);
+      g.part(k.shadow,t,p.x,p.y,3+Math.round(t*4),.45+.55*t);
       const lift=g.still?84:206*(1-fall**3);
-      const y=p.y-lift-38;
-      g.part(k.fruit,t,p.x,y,3,.65+.35*t,p.y);
-      g.part(k.crown,t,p.x,y-32,2,1,p.y+1);
+      const y=p.y-lift-54;
+      g.part(k.fruit,t,p.x,y,5,.65+.35*t,p.y);
+      g.part(k.crown,t,p.x,y-54,4,1,p.y+1);
       if (!g.still && fall>.26) for (const dx of [-29,31]) g.part(k.edge,0,p.x+dx,y-43,2,fall,p.y+2,Math.PI/2);
     } else {
-      g.part(k.glow,0,p.x,p.y,3,1-age*3);
+      g.part(k.glow,0,p.x,p.y,5,1-age*3);
       impact(g,k,p,age,4);
-      g.part(k.shell,.47+age*2,p.x,p.y-22,4,1-age*2,p.y+1);
+      g.part(k.shell,.47+age*2,p.x,p.y-32,6,1-age*2,p.y+1);
       const t=clamp(age/.54);
       for (const d of [-1,1]) {
         const x=p.x+d*(36+91*ease(t));
-        g.part(k.husk,d<0?0:1,x,p.y-24-(96+22*d)*4*t*(1-t),2,1-t*t,p.y+4,d*(.21+t*3.9));
+        g.part(k.husk,d<0?0:1,x,p.y-24-(96+22*d)*4*t*(1-t),3,1-t*t,p.y+4,d*(.21+t*3.9));
       }
       debris(g,k.seeds,p,age+.046,g.rich?13:8,172,i,true);
     }
@@ -411,29 +416,36 @@ function sweep(g,k,w,age) {
     const x=sx+(tip.x-sx)*v*extension+Math.sin(end)*bend*56;
     const y=sy+(tip.y-sy)*v*extension-Math.cos(end)*bend*46-26*bend;
     path.push(x,y);
-    if (extension>.18 && i%3===2) g.part(k.thorn,0,x,y,3,fade,2000,end+(i%2?1:-1));
-    if (extension>.12 && i===12) g.part(k.tip,0,x,y,3,fade,2000,end);
+    if (extension>.18 && i%2===1) g.part(k.thorn,0,x,y,4,fade,2000,end+(i%2?1:-1));
+    if (extension>.12 && i===12) g.part(k.tip,0,x,y,5,fade,2000,end);
   }
-  if (extension>0) for (const [color,width] of [[0x311a24,25],[0xaa5425,18],[0xffbb45,7]]) {
+  if (extension>0) for (const [color,width] of [[0x311a24,48],[0xaa5425,36],[0xffbb45,13]]) {
     for(let i=2;i<path.length;i+=2) {
       g.top.moveTo(path[i-2],path[i-1]).lineTo(path[i],path[i+1])
-        .stroke({color,width:width*(1-i/36),alpha:fade});
+        .stroke({color,width:width*(1-i/44),alpha:fade});
     }
     for(let i=1;i<path.length;i+=2) path[i]-=3;
   }
   for (let i=0;i<3;i++) {
-    const a=end-.19-i*.34;
+    const a=end-.03-i*.32;
     if (a<edge) continue;
     const p=at(w,a,Math.min(w.radius,reach(w,a))*(.9-i*.065));
-    g.part(k.blade,0,p.x,p.y-9,2,fade,2000,a+2.11);
+    g.part(k.blade,0,p.x,p.y-9,4,fade,2000,a+2.11);
   }
-  const n=g.rich?22:15;
+  // The contact travels on the outside lip of the fan. Bark and torn
+  // leaves mark both ends even on the exact simulation frame of the hit.
+  if(age>=0) for(let i=0;i<7;i++) {
+    const a=edge+arc*(i+.5)/7;
+    const p=at(w,a,Math.min(reach(w,a),w.radius)-42);
+    g.part(k.flash,age*2,p.x,p.y,3,fade,p.y,a);
+  }
+  const n=g.rich?20:12;
   for (let i=0;i<n;i++) {
     const a=end-arc*((i*.618)%1)*.94;
     if(a<edge) continue;
     const r=Math.min(w.radius,reach(w,a))*(.57+(i*7%11)*.037);
     const p=at(w,a,r), y=p.y-18-Math.sin(i*4+u*4)*20;
-    g.part(k.blades[i%4],(u+i*.34)%1,p.x,y,3,fade,p.y+4,a+1.57);
+    g.part(k.blades[i%4],(u+i*.34)%1,p.x,y,4,fade,p.y+4,a+1.57);
     if (i%3===0) g.part(k.blade,0,p.x,y,1,fade*.86,p.y+3,a+2.08);
   }
 }
@@ -458,7 +470,7 @@ function slam(g,k,w,age) {
   }
   const n=g.rich?10:7;
   for(let i=0;i<n;i++) {
-    const a=i*tau/n+.15+.12*Math.sin(i*4), r=Math.min(reach(w,a)-38,w.radius-34-i%3*24);
+    const a=i*tau/n+.15+.19*Math.sin(i*4), r=Math.min(reach(w,a)-38,w.radius-34-i%3*24);
     const p=at(w,a,r*(.69+.31*ease(age/.22)));
     if(age<0) anticipate(g,k,p,age,w.windup,a,i);
     else {

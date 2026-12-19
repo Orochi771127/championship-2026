@@ -13,7 +13,9 @@ import canvaslib as C
 
 FIELD_ID = 'field_zb01_01'
 X, Y = 832, 608
-RX, RY = 1220, 618
+# The turf edge is projected 21 px below Y (-34 * cos(52 degrees)).
+# At 1.25 world px/texel leave a narrow skirt outside the collision ellipse.
+RX, RY = 932, 598
 
 
 def height(x, y):
@@ -21,7 +23,7 @@ def height(x, y):
 
 
 def rim(a):
-    return 1 + .014*sin(13*a) + .012*cos(23*a) + .005*sin(65*a)
+    return 1 + .003*sin(13*a) + .003*cos(23*a) + .002*sin(65*a)
 
 
 def court(a):
@@ -111,10 +113,10 @@ def build(k):
 
     # Valley in three depths. Clustered crowns, blue-green aerial perspective
     # and breaks between ridges. Project the valley far below the grass lip.
-    fog = k.glow('valley haze', (188,217,203))
+    fog = k.glow('valley haze', (130,173,158))
     b.sheet([(-1200,-2500,-2600),(2900,-2500,-2600),(2900,400,-2600),(-1200,400,-2600)], fog)
-    layers = [((156,197,191),(204,221,194)), ((120,177,174),(181,204,166)),
-              ((98,155,161),(163,193,154))]
+    layers = [((51,109,103),(122,161,130)), ((31,85,80),(87,137,85)),
+              ((23,68,57),(72,112,61))]
     for j, (shade, light) in enumerate(layers):
         leaf = k.ramp('mist%d'%j, shade, light, mottle=.015, grain=0, own=1, share=0)
         for i in range(246 if not j else 68):
@@ -135,13 +137,13 @@ def build(k):
     # Ribbons of low cloud between the crowns. These are the distant planes,
     # separated from the live mist along the upper lip.
     for j in range(3):
-        veil = k.glow('cloud bank%d'%j, [(201,224,207),(174,210,195),(192,219,205)][j])
+        veil = k.glow('cloud bank%d'%j, [(152,186,164),(133,171,150),(141,181,159)][j])
         for i in range(8):
             x, y = u(-840,2470),u(-630,1780)
-            z = -1840 + j*456
+            z = -2120 + j*274
             for _ in range(14):
                 dx = u(-241,241)
-                b.sheet(oval(x+dx,y+dx*.23+u(-30,30)+C.COS_E*z,z,u(80,225),u(24,64),15),veil)
+                b.sheet(oval(x+dx,y+dx*.23+u(-30,30)+C.COS_E*z,z,u(80,225),u(10,28),15),veil)
     b.flush('valley cloud ribbons').visible_shadow = False
 
     grass = surface('sward',(42,101,71),(132,165,57),.36)
@@ -218,11 +220,11 @@ def build(k):
                          for t in [j*tau/10 for j in range(10)]])
         b.rings(rows,lambda j,i: bark[(0,3,1,3,2,0,0,0,0,2)[i]], bark[2])
     for i in range(10):
-        a, length = tau*i/10 + u(-.13,.13), u(608,913)
+        a, length = tau*i/10 + u(-.13,.13), u(511,663)
         path = []
         for j in range(36):
             t=j/35
-            r = 72+length*t
+            r = 106+length*t
             theta = a+.14*sin(t*6+i)+.042*sin(t*15+i)
             x,y,z=radial(theta,r,3)
             path.append((x,y,z+5*sin(t*19+i), (1-t)**.68*(u(23,35)+6*sin(t*17))))
@@ -236,7 +238,7 @@ def build(k):
 
     # Root cradle above the far edge. Stepped cut, annular growth rings,
     # asymmetric split bark. The little plaque leans inside the hollow.
-    sx,sy = 405,125
+    sx,sy = 440,76
     sz = height(sx,sy)
     for i in range(14):
         a = i*tau/14
@@ -270,7 +272,7 @@ def build(k):
     b.flush('tree of names')
     def stick(x,y,z,xx,yy,zz,w,mat):
         k.pole('timber',[(x,y,z/64),(xx,yy,zz/64)],w/64,mat)
-    for i,(x,y,dx) in enumerate([(160,161,-17),(301,147,10),(489,131,-6),(585,115,14)]):
+    for i,(x,y,dx) in enumerate([(208,166,-17),(339,113,10),(532,61,-6),(655,31,14)]):
         z=height(x,y)
         stick(x,y,z-13,x+dx,y,z+131,10,bark[1])
         stick(x+dx,y,z+128,x+dx,y,z+134,11,heart)
@@ -290,10 +292,22 @@ def build(k):
 
     tags=[k.matte('tag%d'%i,tint,.16) for i,tint in enumerate(
         [(202,141,76),(222,170,96),(181,114,55),(204,144,87)])]
-    for i in range(281):
-        a = u(0,tau)
-        r = u(220,798) if i<124 else min(791,max(158,rng.gauss(512,132)))
-        x,y,z=radial(a,r,6 if r<540 else 2)
+    # Loose drifts by the spokes and the turf lip. Leave the approach bare.
+    placed = []
+    for i in range(94):
+        group = i//6
+        for attempt in range(200):
+            a = group*2.4 + rng.gauss(0,.104)
+            if group%3:
+                x,y,z = summit(a,u(.79,.955))
+            else:
+                x,y,z = radial(a,u(375,625))
+            if (abs(x-X)>78 or y<Y) and all(hypot(x-p,y-q)>33 for p,q in placed):
+                break
+        else:
+            raise ValueError('no room for tag drift')
+        placed.append((x,y))
+        z+=6
         phi=u(0,tau)
         w=u(8,12)
         def tagpoint(dx,dy,h):
@@ -305,17 +319,17 @@ def build(k):
         if i%3:
             for dx,dy,ex,ey,h in [(0,1.21,.21,2.45,7),(.21,2.45,-.46,3.22,7),(-.46,3.22,.4,3.64,6),(-.46,3.22,-.69,3.74,6)]:
                 b.sheet([tagpoint(dx-.15,dy,h),tagpoint(dx+.15,dy,h),tagpoint(ex+.13,ey,h),tagpoint(ex-.13,ey,h)],cord)
-    b.flush('281 blank name tags')
+    b.flush('94 blank name tags')
 
     green = [k.matte('blade%d'%i,c) for i,c in enumerate(
         [(64,116,51),(118,159,46),(149,183,59),(190,195,71),(63,124,67)])]
     white, yellow = k.matte('daisies',(249,246,204)),k.matte('pollen',(253,187,42))
     cap = k.matte('scarlet',(214,65,25))
-    for i in range(7600):
+    for i in range(5120):
         a=u(0,tau)
-        t=u(.38,.99)**.72 if i<5800 else .98+u(-.04,.02)
+        t=u(.38,.99)**.72 if i<3810 else .98+u(-.04,.02)
         x,y,z=summit(a,t*rim(a))
-        if i<1200:
+        if i<680:
             x,y,z=radial(a,court(a)+u(-32,52),3)
         elif hypot(x-X,(y-Y)/.769)<court(atan2((y-Y)/.769,x-X)):
             continue
@@ -325,7 +339,7 @@ def build(k):
             dx,dy=x+u(-14,14),y+u(-10,10)
             w,h=u(1,4.5),u(.45,1.12)*size
             b.sheet([(dx-w,dy,z-3),(dx+w,dy,z-3),(dx+u(-.87,.94)*h,dy+u(-6,6),z+h)],pick(green) if _%3 else m)
-        if i%23==2:
+        if t>.84 and i%16==2 and i>=680:
             for _ in range(rng.randint(1,4)):
                 xx,yy=x+u(-18,18),y+u(-12,12)
                 zz=z+u(9,25)
@@ -370,14 +384,14 @@ def join(work):
     frame = out/'frame-00.webp'
     for q in (84, 78, 72, 66, 60, 54, 48, 42):
         full.save(frame, quality=q, method=6)
-        if frame.stat().st_size <= 510000:
+        if frame.stat().st_size <= 690000:
             break
     centre = base/'frame-00.webp'
     Image.open(frame).crop((C.OX, C.OY, C.OX+C.BASE_W, C.OY+C.BASE_H)).save(centre, quality=92, method=6)
     blend = out/'master-canvas.blend'
     shutil.copyfile(work/blend.name, blend)
     info = dict(fieldId=FIELD_ID, canvasWorldPx=full.size, playOffsetWorldPx=[C.OX, C.OY],
-                worldScale=4, camera=dict(elevationDegrees=52, nativePixelsPerUnit=16, centreNative=[208, 136]),
+                texelWorldPx=1.25, summitTexel=[C.OX+X, C.OY+Y+21], worldScale=4, camera=dict(elevationDegrees=52, nativePixelsPerUnit=16, centreNative=[208, 136]),
                 frame=dict(src=frame.name, sha256=J.sha(frame), bytes=frame.stat().st_size, quality=q),
                 centreCropSha256=J.sha(centre), sourceBlend=blend.relative_to(C.ROOT).as_posix(),
                 sourceBlendSha256=J.sha(blend), producersLfSha256={f:J.sha_text(C.ROOT/'scripts/battle-canvas'/f)

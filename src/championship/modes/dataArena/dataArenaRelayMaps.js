@@ -76,13 +76,14 @@ function relayEndSpawns(cells, dry, covered) {
 }
 
 // Boss fields never enter the random, ranked or online map pool.
-export function bossBattleMap(spec, side) {
-  const { left, right, top, bottom } = court;
-  const home = [side==='left' ? 12 : 39, 18.5], centre = [25.5,18.5];
-  return { battleFieldId:spec.field, bossCourt:true, portrait:false, cell:32, cols:52, rows:34,
+export function bossBattleMap(spec) {
+  const {x,y,entry,left,right,top,bottom}=court;
+  const cell=32, cols=2*x/cell, rows=2*y/cell;
+  const centre=[x/cell-.5,y/cell-.5], home=[centre[0],centre[1]+entry/cell];
+  return { battleFieldId:spec.field, bossCourt:true, portrait:false, cell, cols, rows,
     playerSpawn:home, mateSpawn:home, rivalSpawn:centre, bossSpawn:centre,
-    rects:[[0,0,52,top/32,T.SOLID],[0,bottom/32,52,34-bottom/32,T.SOLID],
-      [0,top/32,left/32,(bottom-top)/32,T.SOLID],[right/32,top/32,52-right/32,(bottom-top)/32,T.SOLID]],
+    rects:[[0,0,cols,top/cell,T.SOLID],[0,bottom/cell,cols,rows-bottom/cell,T.SOLID],
+      [0,top/cell,left/cell,(bottom-top)/cell,T.SOLID],[right/cell,top/cell,cols-right/cell,(bottom-top)/cell,T.SOLID]],
     naturalIce:[], cover:[], arenaZones:[], stage:null, pylons:[], flammable:[], pods:[], beacons:[], fireCores:[], gates:[] };
 }
 
