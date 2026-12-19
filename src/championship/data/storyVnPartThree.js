@@ -97,7 +97,7 @@ export const STORY_VN_PART_THREE_CHAPTERS = {
 
   // ---- chapter 15: the abandoned channel street; echoes that sound like her ----
   "vn3-c2": {
-    part: 3, partKey: P3, number: 2, mapNumber: 15, needs: 1, titleKey: "P3C2_TITLE", summaryKey: "P3C2_SUMMARY", echoKey: "P3C2_ECHO", reward: { tickets: 1 },
+    part: 3, partKey: P3, number: 2, mapNumber: 15, titleKey: "P3C2_TITLE", summaryKey: "P3C2_SUMMARY", echoKey: "P3C2_ECHO", reward: { tickets: 1 },
     beats: [
       { type: "bg", id: "oldstreet", titleKey: "LOC_OLDSTREET" },
       nar("P3C2_N1"),
@@ -130,7 +130,7 @@ export const STORY_VN_PART_THREE_CHAPTERS = {
 
   // ---- chapter 16: the old records; where "welcome back" came from ----
   "vn3-c3": {
-    part: 3, partKey: P3, number: 3, mapNumber: 16, needs: 2, titleKey: "P3C3_TITLE", summaryKey: "P3C3_SUMMARY", echoKey: "P3C3_ECHO", reward: { tickets: 1 },
+    part: 3, partKey: P3, number: 3, mapNumber: 16, titleKey: "P3C3_TITLE", summaryKey: "P3C3_SUMMARY", echoKey: "P3C3_ECHO", reward: { tickets: 1 },
     beats: [
       { type: "bg", id: "vault", titleKey: "LOC_VAULT" },
       { type: "enter", who: "rivalMon", x: 0.7, from: "right", face: "left" },
@@ -160,7 +160,7 @@ export const STORY_VN_PART_THREE_CHAPTERS = {
 
   // ---- chapter 17: the Echo Forest; partners still waiting, and the Recycler ----
   "vn3-c4": {
-    part: 3, partKey: P3, number: 4, mapNumber: 17, needs: 3, titleKey: "P3C4_TITLE", summaryKey: "P3C4_SUMMARY", echoKey: "P3C4_ECHO", reward: { tickets: 1 },
+    part: 3, partKey: P3, number: 4, mapNumber: 17, titleKey: "P3C4_TITLE", summaryKey: "P3C4_SUMMARY", echoKey: "P3C4_ECHO", reward: { tickets: 1 },
     beats: [
       { type: "bg", id: "forest", titleKey: "LOC_FOREST" },
       nar("P3C4_N1"),
@@ -193,7 +193,7 @@ export const STORY_VN_PART_THREE_CHAPTERS = {
 
   // ---- chapter 18: a morning with no receptionist; the partner keeps the counter ----
   "vn3-c5": {
-    part: 3, partKey: P3, number: 5, mapNumber: 18, needs: 4, host: false, titleKey: "P3C5_TITLE", summaryKey: "P3C5_SUMMARY", echoKey: "P3C5_ECHO", reward: { tickets: 1 },
+    part: 3, partKey: P3, number: 5, mapNumber: 18, host: false, titleKey: "P3C5_TITLE", summaryKey: "P3C5_SUMMARY", echoKey: "P3C5_ECHO", reward: { tickets: 1 },
     beats: [
       { type: "bg", id: "lobby", titleKey: "LOC_LOBBY" },
       nar("P3C5_N1"),
@@ -223,7 +223,7 @@ export const STORY_VN_PART_THREE_CHAPTERS = {
 
   // ---- chapter 19: the forgotten ranch; Ai-chan signs her own name ----
   "vn3-c6": {
-    part: 3, partKey: P3, number: 6, mapNumber: 19, needs: 5, host: "teaser", titleKey: "P3C6_TITLE", summaryKey: "P3C6_SUMMARY", echoKey: "P3C6_ECHO", reward: { tickets: 1 },
+    part: 3, partKey: P3, number: 6, mapNumber: 19, host: "teaser", titleKey: "P3C6_TITLE", summaryKey: "P3C6_SUMMARY", echoKey: "P3C6_ECHO", reward: { tickets: 1 },
     beats: [
       { type: "bg", id: "origin", titleKey: "LOC_ORIGIN" },
       nar("P3C6_N1"),

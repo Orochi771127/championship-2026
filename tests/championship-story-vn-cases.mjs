@@ -47,7 +47,8 @@ test("three parts of main chapters, side stories, requests and the part-three hu
   for (const [key, cast] of Object.entries(STORY_VN_CAST)) if (cast.preset) assert.ok(presets.includes(cast.preset) || key === "rivalMon", key);
   const data = read("src/championship/data/storyVnCampaign.js");
   assert.deepEqual(data.match(/^import .*$/gm), ['import { STORY_VN_PART_TWO_BACKGROUNDS, STORY_VN_PART_TWO_CAST, STORY_VN_PART_TWO_CHAPTERS, STORY_VN_PART_TWO_SPEAKERS } from "./storyVnPartTwo.js";',
-    'import { STORY_VN_PART_THREE_BACKGROUNDS, STORY_VN_PART_THREE_CAST, STORY_VN_PART_THREE_CHAPTERS, STORY_VN_PART_THREE_SPEAKERS } from "./storyVnPartThree.js";'], "pure data, the later parts only");
+    'import { mainLineStageBefore } from "./storyMainLine.js";',
+    'import { STORY_VN_PART_THREE_BACKGROUNDS, STORY_VN_PART_THREE_CAST, STORY_VN_PART_THREE_CHAPTERS, STORY_VN_PART_THREE_SPEAKERS } from "./storyVnPartThree.js";'], "pure data: the later parts and the main line's order");
   assert.equal(read("src/championship/data/storyVnPartThree.js").match(/^import /m), null, "part three is pure data");
   assert.doesNotMatch(data, /https?:|localStorage|fetch\(|Math\.random/);
 });
@@ -87,16 +88,19 @@ test("progress rides the once-only reward ledger: chapters open in order, side s
   assert.equal(states([...all1, "story:vn2:c1"])["vn2-s1"], "open");
   // A side story never gates the main line.
   assert.equal(states(["story:vn1:c1", "story:vn1:c2", "story:vn1:c3"])["vn1-c4"], "open");
-  // Part three: the hub opens after chapter 13; each chapter after 14 also needs 1, 2, 3, 4, 5 cleared requests.
+  // Part three: the hub opens after chapter 13; its chapters follow each other and no longer count side requests
+  // (Owner 2026-12-19, one main line: the zones' stages stand between the chapters instead).
   const all2 = [...all1, ...["c1", "c2", "c3", "c4", "c5", "c6"].map(c => `story:vn2:${c}`)];
   assert.equal(states(all2.slice(0, -1))["vn3-hub"], "locked");
   const p3 = [...all2, "story:vn3:c1"];
-  const row = storyVnChapterStates(p3).find(s => s.id === "vn3-c2");
-  assert.deepEqual([states(all2)["vn3-hub"], states(all2)["vn3-c1"], row.state, row.lock, row.need, row.have], ["open", "open", "locked", "requests", 1, 0]);
+  assert.deepEqual([states(all2)["vn3-hub"], states(all2)["vn3-c1"], states(all2)["vn3-c2"], states(p3)["vn3-c2"]], ["open", "open", "locked", "open"]);
   assert.deepEqual([states(p3)["vn3-r1"], states(p3)["vn3-r2"], states(p3)["vn3-r3"]], ["open", "open", "locked"]);
-  assert.equal(states([...p3, "story:vn3:s2"])["vn3-c2"], "open");
-  assert.equal(states([...p3, "story:vn3:s2", "story:vn3:c2"])["vn3-c3"], "locked", "chapter 16 needs two requests");
-  assert.equal(states([...p3, "story:vn3:s1", "story:vn3:s2", "story:vn3:c2"])["vn3-c3"], "open");
+  // With the zones in the line a chapter also waits for the stage won just before it, and says which.
+  const row = (claimed, wins) => storyVnChapterStates(claimed, { entryOpen: false, stageWon: stage => wins.includes(stage) });
+  assert.deepEqual([row([], [])[0].state, row([], [])[0].stage, row([], ["1-6"])[0].state], ["locked", "1-6", "open"]);
+  const c2 = row(["story:vn1:c1"], ["1-6"]).find(s => s.id === "vn1-c2");
+  assert.deepEqual([c2.state, c2.lock, c2.stage], ["locked", "stage", "2-2"]);
+  assert.equal(row([], ["1-6", "2-2"]).find(s => s.id === "vn1-c2").lock, "previous");
   assert.ok(!storyVnChapterStates(all2).some(s => s.id === "vn3-hub" && s.state === "cleared"), "a hub is never cleared");
 });
 

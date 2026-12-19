@@ -403,6 +403,13 @@
 .cm-journey__pin > .cm-journey__glyph { width: 100%; height: 100%; stroke-width: 1.6; }
 .cm-journey__pin path + path { fill: var(--ax-white); }
 @keyframes cm-journey-pin { from { translate: 0 -18px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+/* Chapters between two stages, and a stage that waits for one (Owner 2026-12-19, one main line). */
+.cm-journey__map .cm-journey__stage[data-waits="true"] { filter: grayscale(0.85) brightness(0.8); cursor: pointer; }
+.cm-journey__chapter[data-kind="hub"] { background: var(--ax-cyan); color: var(--ax-ink); }
+.cm-journey__next { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 8px 8px 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--ax-pink) 22%, var(--ax-white)); box-shadow: inset 0 0 0 2px var(--ax-ink); }
+.cm-journey__next-title { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 0; font-size: calc(15px * var(--text-scale, 1)); line-height: 1.35; }
+.cm-journey__next-title > .cm-journey__glyph { width: 22px; height: 22px; color: var(--ax-pink); }
+.cm-journey__next-no { font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; }
 .cm-journey__stage-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: calc(16px * var(--text-scale, 1)); font-weight: 900; }
 .cm-journey__face--small { width: 34px; height: 34px; }
 @media (min-width: 720px) and (min-height: 521px) {

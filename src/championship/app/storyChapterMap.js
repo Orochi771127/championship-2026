@@ -78,7 +78,7 @@ const NAVI_MARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l
 
 export function createStoryChapterMap({
   doc = globalThis.document, host = doc.body, locale = "zh-Hant", reducedMotion = false,
-  nodes = STORY_RIFT_MAP_NODES, isSeen = () => false, vnStateOf = () => "locked", castPortrait = () => null, partner = { name: "", portrait: null }, guideForm = "cat",
+  nodes = STORY_RIFT_MAP_NODES, isSeen = () => false, vnStateOf = () => "locked", unlockNote = () => null, castPortrait = () => null, partner = { name: "", portrait: null }, guideForm = "cat",
   onPlay = async () => null, onClose = () => {}, closeKey = "MAP_CLOSE"
 } = {}) {
   const t = (key, params) => storyRiftMapText(key, locale, params) ?? key;
@@ -214,7 +214,7 @@ export function createStoryChapterMap({
     if (!playableNode(node) || state === "locked") {
       const unlock = doc.createElement("span");
       const branch = node.branchOf ? nodes.find(n => n.id === node.branchOf) : null;
-      unlock.textContent = !playableNode(node) ? t("MAP_UNLOCK_NEXT") : branch ? t("MAP_SIDE_BRANCH", { n: branch.number }) : t("MAP_UNLOCK_PREV");
+      unlock.textContent = !playableNode(node) ? t("MAP_UNLOCK_NEXT") : unlockNote(node) ? unlockNote(node) : branch ? t("MAP_SIDE_BRANCH", { n: branch.number }) : t("MAP_UNLOCK_PREV");
       facts.append(row(t("MAP_LABEL_UNLOCK"), unlock));
     }
     const play = doc.createElement("button"); play.type = "button"; play.className = "cm-story-map__play"; play.dataset.storyMapAction = "play";

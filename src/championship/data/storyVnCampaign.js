@@ -1,7 +1,7 @@
 // Story mode, part one: "Unheard Echoes" as a half-body visual novel
 // (OWNER_APPROVED_ADAPTATION 2026-11-11: the Owner handed the story mode over;
 // the six-chapter script first written 2026-10-29 is restaged as portrait
-// dialogue over painted scene plates). Pure data and lookups: no imports, no
+// dialogue over painted scene plates). Pure data and lookups: no
 // ROM evidence, never a save field. Every actor is one of the product's own
 // partners (species index -> the public character runtime and the Database
 // hero art); tamers speak through their partners' figures.
@@ -33,6 +33,7 @@
 // Text keys resolve in STORY_VN_COPY (text/storyVnText.js).
 
 import { STORY_VN_PART_TWO_BACKGROUNDS, STORY_VN_PART_TWO_CAST, STORY_VN_PART_TWO_CHAPTERS, STORY_VN_PART_TWO_SPEAKERS } from "./storyVnPartTwo.js";
+import { mainLineStageBefore } from "./storyMainLine.js";
 import { STORY_VN_PART_THREE_BACKGROUNDS, STORY_VN_PART_THREE_CAST, STORY_VN_PART_THREE_CHAPTERS, STORY_VN_PART_THREE_SPEAKERS } from "./storyVnPartThree.js";
 
 export const STORY_VN_SCHEMA_VERSION = 1;
@@ -468,22 +469,22 @@ export const storyVnBackground = id => STORY_VN_BACKGROUNDS[id] ?? null;
 /**
  * Chapter states from the claimed reward keys: 'cleared' once claimed; 'open'
  * when the gate before it is passed (the first chapter opens once `entryOpen`);
- * otherwise 'locked'.
+ * otherwise 'locked'. `stageWon(stage)` adds the zones (Owner 2026-12-19, one main line): a chapter then also waits
+ * for the stage won just before it (data/storyMainLine.js), and says which one it is.
  */
-export function storyVnChapterStates(claimedKeys = [], { entryOpen = true } = {}) {
+export function storyVnChapterStates(claimedKeys = [], { entryOpen = true, stageWon = null } = {}) {
   const claimed = new Set(Array.isArray(claimedKeys) ? claimedKeys : []);
   const cleared = id => claimed.has(storyVnRewardKey(id));
-  // Requests cleared per part: a chapter with `needs` opens only once that many of its part's requests are done
-  // (the story / side-job rhythm of the Moonlight research brief).
-  const requestsDone = part => STORY_VN_SIDE_IDS.filter(id => STORY_VN_CHAPTERS[id].request && (STORY_VN_CHAPTERS[id].part ?? 1) === part && cleared(id)).length;
-  let previousCleared = Boolean(entryOpen);
+  // With the zones in the line, 1-6 opens the first of these chapters whether or not the rift chapter was watched.
+  let previousCleared = Boolean(entryOpen) || typeof stageWon === "function";
   const main = STORY_VN_MAIN_IDS.map(id => {
     const chapter = STORY_VN_CHAPTERS[id];
-    const need = chapter.needs ?? 0, have = need ? requestsDone(chapter.part ?? 1) : 0;
-    const state = cleared(id) ? "cleared" : previousCleared && have >= need ? "open" : "locked";
-    const lock = state === "locked" && previousCleared ? "requests" : state === "locked" ? "previous" : null;
+    const stage = typeof stageWon === "function" ? mainLineStageBefore(id) : null;
+    const won = stage === null || Boolean(stageWon(stage));
+    const state = cleared(id) ? "cleared" : previousCleared && won ? "open" : "locked";
+    const lock = state !== "locked" ? null : previousCleared ? "stage" : "previous";
     previousCleared = cleared(id);
-    return Object.freeze({ id, number: chapter.number, side: false, state, ...(need ? { need, have } : {}), ...(lock ? { lock } : {}) });
+    return Object.freeze({ id, number: chapter.number, side: false, state, ...(lock === "stage" ? { stage } : {}), ...(lock ? { lock } : {}) });
   });
   const hubs = STORY_VN_HUB_IDS.map(id => Object.freeze({ id, number: 0, side: false, hub: true,
     state: cleared(STORY_VN_CHAPTERS[id].after) ? "open" : "locked" }));

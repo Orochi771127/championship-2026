@@ -112,6 +112,7 @@ import { storyRiftMapText } from '../data/storyRiftMap.js';
 import { createStoryVnDirector } from '../presentation/story/storyVnDirector.js';
 import { playStoryVnCue } from '../presentation/story/storyVnAudio.js';
 import { storyVnText } from '../text/storyVnText.js';
+import { storyStageText } from '../text/storyStageText.js';
 import { STORY_VN_CHAPTERS, storyVnChapterStates, storyVnRewardKey } from '../data/storyVnCampaign.js';
 import { mountAmbience } from './ui/ambienceLayer.js';
 import {mountInteractiveTutorialPreview,isInteractiveTutorialPreviewLocation,shouldOfferInteractiveTutorial,tutorialGuideLesson} from './interactiveTutorialPreview.js';
@@ -2316,7 +2317,8 @@ function closeJourney() {
  * the same zone when the chapter ends, is refused or the chart is closed.
  */
 function openStoryFromJourney({ chapterId = null, zone = null, map = false } = {}) {
-  if (refusedByGoal('STORY')) return;
+  // One main line (Owner 2026-12-19): a chapter on the route needs no goal of its own; only the chart still does.
+  if ((map || !chapterId) && refusedByGoal('STORY')) return;
   closeJourney();
   app.leaveScreen();
   let tries = 0;
@@ -4115,6 +4117,7 @@ async function openStoryMap({ chapterId = null, source = 'menu', onClosed = null
   storyMap?.dispose();
   storyMap = createStoryChapterMap({ locale: getLocale(), reducedMotion: prefersReducedMotion(), isSeen: storyNodeSeen,
     vnStateOf: node => storyVnStates().find(state => state.id === node.vnChapterId)?.state ?? 'locked',
+    unlockNote: node => { const row = storyVnStates().find(state => state.id === node.vnChapterId); return row?.lock === 'stage' ? storyStageText('LINE_NEED_STAGE', getLocale(), { stage: row.stage }) : null; },
     castPortrait: species => Number.isSafeInteger(species) ? { species } : null,
     partner: { name: partner?.name ?? '', portrait: partner?.portrait ?? null },
     guideForm: resolveGuideAppearance(settings.store.get().guideAppearance),
@@ -4147,7 +4150,10 @@ function storyVnStates() {
   let claimed = [];
   try { claimed = app?.getGachaClaimedRewards?.() ?? []; } catch { claimed = []; }
   const entryOpen = settings.store.get().storyRiftChapter1Seen === true || claimed.some(key => key.startsWith('story:vn1:'));
-  return storyVnChapterStates(claimed, { entryOpen });
+  // One main line (Owner 2026-12-19): a chapter also waits for the stage won just before it (data/storyMainLine.js).
+  let won = new Set();
+  try { won = new Set(app.getCampaignFrame().zones.flatMap(zone => zone.stages.filter(stage => stage.stars > 0).map(stage => `${zone.zone}-${stage.stage}`))); } catch { won = new Set(); }
+  return storyVnChapterStates(claimed, { entryOpen, stageWon: stage => won.has(stage) });
 }
 async function playVnChapter(chapterId, { source = 'map', from = null } = {}) {
   if (vnRun || storyRun) return Object.freeze({ outcome: 'busy', chapterId });
@@ -4204,7 +4210,7 @@ async function playVnChapter(chapterId, { source = 'map', from = null } = {}) {
   }
 }
 // Part three: the Tamer Union hall (a walkable hub). Ai-chan's counter hands out chapters 14-19 and the
-// requests that open them; after each one the player is back in the hall until they walk out.
+// side requests; after each one the player is back in the hall until they walk out.
 function unionBoardItems() {
   const t = (key, params) => storyVnText(key, getLocale(), params) ?? key;
   return storyVnStates().filter(state => state.id.startsWith('vn3-') && !state.hub).map(state => {
@@ -4213,7 +4219,7 @@ function unionBoardItems() {
       id: state.id, kind: main ? 'main' : 'request', state: state.state,
       tag: main ? `${t('BOARD_TAG_MAIN')} ${chapter.mapNumber}` : t('BOARD_TAG_REQ'),
       title: t(chapter.titleKey), sub: state.state === 'cleared' ? t('BOARD_CLEARED') : t(chapter.summaryKey),
-      note: state.lock === 'requests' ? t('BOARD_NEED', { n: state.need - state.have, have: state.have, need: state.need }) : t('BOARD_LOCKED')
+      note: state.lock === 'stage' ? storyStageText('LINE_NEED_STAGE', getLocale(), { stage: state.stage }) : t('BOARD_LOCKED')
     };
   });
 }
