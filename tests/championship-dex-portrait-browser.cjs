@@ -8,8 +8,10 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const { pathToFileURL } = require('node:url');
-const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
-const PUBLIC_BASE = PUBLIC_PLAYTEST_BASE;
+const { PUBLIC_LEGACY_ORIGINS } = require('./lib/publicPlaytestUrl.cjs');
+// The same approved build under its older approved address: the hidden ?friends=1 switch this gate enters through is
+// closed on the official site (Owner 2026-12-19).
+const PUBLIC_BASE = PUBLIC_LEGACY_ORIGINS[0].base;
 const HERO = '.cm-vs2-root[data-screen="DATABASE"] .cm-dex-hero';
 const {APPROVED20:OLD20,APPROVED10,APPROVED_GR_FIXES,assertApproved20Registry} = require('./approved20-20261022-contract.cjs');
 const {beforeWebRendition,webRenditions} = require('./helpers/dex-web-renditions.cjs');
@@ -392,8 +394,7 @@ async function main() {
         imageResponses.set(expected.speciesIndex, observed);
       })().catch(error => evidence.networkErrors.push({ url: response.url(), error: String(error) })));
     });
-    // The public origin plays the real economy since 2026-11-10; this gate reads the friends mode's full Dex
-    // through its own hidden URL switch.
+    // A public address plays the real economy; this gate reads the friends mode's full Dex through its hidden URL switch.
     await page.goto(PUBLIC_BASE + 'championship.html?friends=1', { waitUntil: 'domcontentloaded' });
     await page.locator('#cm-login').waitFor({ state: 'visible' });
     await page.waitForFunction(() => document.querySelector('#cm-login')?.disabled === false);
@@ -716,7 +717,7 @@ async function selfTest() {
   const missing=Buffer.from(JSON.stringify({entries:[{speciesIndex:55}]}));assert.throws(()=>assertRegistry(missing,missing));
   console.log('DEX_PORTRAIT_SELF_TEST_PASS: sizing, identity, registration, silhouette fit, measured geometry and bounded onboarding-race guards; no browser launched.');
 }
-module.exports = { assertScopedGRThumbnailMeasured,assertScopedGRThumbnailCoverage, SCOPED_GR_ENTRIES,visibleHeroRect,assertScopedGRGeometry,assertScopedGRCoverage, APPROVED44,APPROVED44_IDS,assertApproved44Coverage,assertThumbnailMeasured, EXPECTED, assertRegistry, sizePlan, assertAsset, assertMeasured, silhouetteFixture, mountedSnapshot, checkPolicy, clickOptionalComicControl, selfTestOptionalComicClick };
+module.exports = { PUBLIC_BASE, assertScopedGRThumbnailMeasured,assertScopedGRThumbnailCoverage, SCOPED_GR_ENTRIES,visibleHeroRect,assertScopedGRGeometry,assertScopedGRCoverage, APPROVED44,APPROVED44_IDS,assertApproved44Coverage,assertThumbnailMeasured, EXPECTED, assertRegistry, sizePlan, assertAsset, assertMeasured, silhouetteFixture, mountedSnapshot, checkPolicy, clickOptionalComicControl, selfTestOptionalComicClick };
 if (require.main === module) {
   if (process.argv.includes('--self-test')) selfTest().catch(error => { console.error(error); process.exitCode = 1; });
   else main().catch(error => { console.error(error); process.exitCode = 1; });
