@@ -4157,6 +4157,7 @@ function closeStoryMap() {
 // Main chapters use the zone battles. Only optional sparring requests use runWaveRun.
 function storyTheaterOptions() {
   return {
+    ticker: pixiStage?.app?.ticker?.started ? pixiStage.app.ticker : null,
     locale: getLocale(), reducedMotion: prefersReducedMotion(), speciesName,
     motionPlates: currentQualityTier() !== 'saver',
     guideForm: resolveGuideAppearance(settings.store.get().guideAppearance),

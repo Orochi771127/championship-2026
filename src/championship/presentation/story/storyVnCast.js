@@ -33,7 +33,7 @@ const gestures = {
   reach: ["translateX(12px) skewX(-8deg)", "translateX(16px) skewX(-6deg)"]
 };
 
-export function performGesture(actor, action, duration, instant) {
+export function performGesture(actor, action, duration, instant, clock) {
   const hold = ["sleep", "down", "hide"].includes(action);
   const keys = gestures[action] ?? [];
   const pose = hold && keys.length ? keys.at(-1) : "none";
@@ -45,7 +45,8 @@ export function performGesture(actor, action, duration, instant) {
     transform: transform.replace(/(translateX|skewX|rotate)\((-?[\d.]+)/g, (_, op, n) => op + "(" + n * actor.facing)
   }));
   const run = actor.body.animate(frames, { duration, easing: "ease-in-out" });
-  actor.runs.add(run);
-  const done = () => actor.runs.delete(run);
-  run.finished.then(done, done);
+  run.pause(); actor.runs.add(run);
+  clock.play(duration, t => { run.currentTime = t * duration; }).then(() => {
+    actor.runs.delete(run); run.cancel();
+  });
 }

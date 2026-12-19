@@ -7,7 +7,7 @@
 // the partner signs itself, tap prompts, the objective tracker, the WARNING
 // band, the battle banner and the chapter-clear card are all layers here.
 //
-// DOM only; motion is CSS (ui/storyVn.css) plus one typewriter timer. It reads
+// The stage clock drives typing, holds and Auto. This view reads
 // only what it is handed and writes nothing.
 
 export const VN_TYPE_MS = 26;
@@ -27,7 +27,7 @@ function button(doc, className, text, action) {
 }
 
 export function createStoryVnTheater({ doc = globalThis.document, host = doc.body, text = key => key, reducedMotion = false,
-  setTimer = globalThis.setTimeout, clearTimer = globalThis.clearTimeout } = {}) {
+  clock = null, setTimer = globalThis.setTimeout, clearTimer = globalThis.clearTimeout } = {}) {
   const root = el(doc, "section", "cm-vn");
   root.hidden = true; root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true");
   root.dataset.storyTheater = "vn"; if (reducedMotion) root.dataset.motion = "reduced";
@@ -66,6 +66,7 @@ export function createStoryVnTheater({ doc = globalThis.document, host = doc.bod
   root.append(stageHost, top, location, objectives, promptBar, box, choices, layer, log, toast, live);
   host.append(root);
 
+  if (clock) { setTimer = clock.after; clearTimer = clock.cancel; }
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimer(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
   const cancel = t => { if (t) { clearTimer(t); timers.delete(t); } };
@@ -74,11 +75,27 @@ export function createStoryVnTheater({ doc = globalThis.document, host = doc.bod
   const history = [];
 
   function setAuto(value) { cancel(autoTimer); autoTimer = null; auto = Boolean(value); autoKey.setAttribute("aria-pressed", String(auto)); root.dataset.auto = String(auto); if (auto && pending?.phase === "done") armAuto(); }
-  function armAuto() { cancel(autoTimer); autoTimer = null; if (!auto || !log.hidden || !pending) return; const length = pending.text.length; autoTimer = later(() => { if (pending?.phase === "done" && log.hidden) advance(); }, VN_AUTO_BASE_MS + VN_AUTO_PER_CHAR_MS * Math.min(90, length)); }
-  function settle() { if (pending?.phase !== "typing") return; cancel(typer); typer = null; pending.phase = "done"; line.textContent = pending.text; box.dataset.phase = "done"; armAuto(); }
+  function armAuto() {
+    cancel(autoTimer); autoTimer = null;
+    if (!auto || !log.hidden || !pending) return;
+    const entry = pending;
+    function read() {
+      if (!auto || !log.hidden || pending !== entry) return;
+      if (clock?.busy) autoTimer = later(read, 30);
+      else autoTimer = later(() => { if (pending === entry && pending.phase === "done" && log.hidden) advance(); },
+        VN_AUTO_BASE_MS + VN_AUTO_PER_CHAR_MS * Math.min(90, entry.text.length));
+    }
+    read();
+  }
+  function settle() {
+    if (pending?.phase !== "typing") return;
+    cancel(typer); typer = null;
+    pending.phase = "done"; line.textContent = pending.text; box.dataset.phase = "done"; armAuto();
+  }
   function advance() {
     if (!log.hidden) { showLog(false); return; }
     if (!pending) { onAdvance?.(); return; }
+    if (!fastForward && onAdvance?.()) { settle(); return; }
     if (pending.phase === "typing") { settle(); return; }
     const done = pending; pending = null; cancel(autoTimer); autoTimer = null; done.resolve();
   }
@@ -125,6 +142,7 @@ export function createStoryVnTheater({ doc = globalThis.document, host = doc.bod
 
   function remember(entry) { history.push(entry); if (history.length > 120) history.shift(); }
   const wait = ms => new Promise(resolve => later(resolve, ms));
+  const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
 
   return Object.freeze({
     element: root,
@@ -181,18 +199,22 @@ export function createStoryVnTheater({ doc = globalThis.document, host = doc.bod
         if (fastForward || reducedMotion) {
           line.textContent = said; entry.phase = "done"; box.dataset.phase = "done";
           if (overwrite) { finishOverwrite(); }
-          if (fastForward) later(() => { if (pending === entry) advance(); }, overwrite ? 40 : 0);
+          if (fastForward && !overwrite) advance();
+          else if (fastForward) later(() => { if (pending === entry) advance(); }, 40);
           else armAuto();
           return;
         }
-        const chars = typeof Intl.Segmenter === "function"
-          ? Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(said), g => g.segment)
+        const chars = segmenter
+          ? Array.from(segmenter.segment(said), g => g.segment)
           : Array.from(said);
         const speed = ({ small: 47, far: 38, shout: 16, phone: 29 })[voice] ?? VN_TYPE_MS;
+        // Typeset once. Revealing a glyph must not rewrap the paragraph.
+        const glyphs = chars.map(c => el(doc, "span", "cm-vn-glyph", c));
+        line.replaceChildren(...glyphs);
         let i = 0;
         const step = () => {
           if (pending !== entry) return;
-          i += 1; line.textContent = chars.slice(0, i).join("");
+          glyphs[i++].style.opacity = "1";
           if (i >= chars.length) { entry.phase = "done"; box.dataset.phase = "done"; typer = null; if (overwrite) { later(finishOverwrite, 650); return; } armAuto(); return; }
           typer = later(step, speed);
         };

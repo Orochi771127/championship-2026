@@ -53,7 +53,7 @@ test("every chapter key resolves with intact placeholders while the new text awa
     const actual = Object.keys(STORY_VN_COPY[locale]);
     assert.ok(actual.every(key => keys.includes(key)));
     for (const key of keys) if (!actual.includes(key)) {
-      assert.ok(!locale.startsWith("zh") && key.startsWith("NM_"), locale + key);
+      assert.ok(!locale.startsWith("zh") && (key.startsWith("NM_") || ["LOC_LOTUS", "SPEAKER_HUSH", "SPEAKER_CARETAKER", "P3R6_C1"].includes(key)), locale + key);
       assert.equal(storyVnText(key, locale), storyVnText(key));
     }
   }

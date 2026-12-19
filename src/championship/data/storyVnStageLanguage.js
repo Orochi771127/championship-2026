@@ -1,6 +1,18 @@
 // Staging vocabulary. No imports from the campaign: its data validator can also use this module.
+import { PROP_MARKS, STORY_VN_PROPS, STORY_VN_STILLS } from "./storyVnProps.js";
+
+export const STAGE_BODY = Object.freeze(["nod", "lean", "back", "shake", "droop", "bounce", "turn"]);
+export const PROP_ACTIONS = Object.freeze(["show", "hold", "slide", "drop", "give", "hand", "take", "hide", "roll", "toss"]);
+const poses = {
+  partner: ["sign"], registrar: ["form"], hush: ["palm", "copy"], aichan: ["route"], envoy: ["stop"],
+  mechanic: ["rope"], sea: ["tail"], rival: ["span", "bandage", "scissors"], caretaker: ["curtain"],
+  lava: ["sleeve"], abyss: ["sort"], subaru: ["fold", "wipe", "bow"], axle: ["clamp"], victor: ["sell", "cuff"],
+  host: ["stage", "bare"], hawk: ["feather"], saku: ["chin", "stool", "palm"], rivalMon: ["fist"],
+  neighborB: ["bread"], neighborA: ["bite"], resident: ["knot"], starKid: ["cone"],
+  lord: ["record", "reach", "stop"], subaruMon: ["shield"]
+};
 export const STAGE_BEAT_TYPES = Object.freeze(["cam", "strike", "cutin", "still", "weather", "light",
-  "nameEat", "nameBack", "knock", "crowd", "music"]);
+  "nameEat", "nameBack", "knock", "crowd", "music", "together", "prop"]);
 export const STAGE_ACTIONS = Object.freeze(["idle", "walk", "run", "cheer", "attack", "special", "hit", "guard",
   "down", "getup", "sleep", "eat", "jump", "shake", "turn", "nod", "reach", "hide"]);
 export const STAGE_MUSIC = Object.freeze({
@@ -27,8 +39,32 @@ export function validateStageBeats(beats, { cast, speakers, moods } = {}) {
       const oneOf = (k, values) => check(values.includes(b[k]), k);
       const mood = () => check(text(b.mood) && (!moods || moods.includes(b.mood)), "mood");
       if (["cam", "light", "still"].includes(b.type) && b.ms !== undefined) check(integer(b.ms, 0, 60000), "ms");
+      for (const k of ["beat", "pose", "body", "show"]) if (k in b) check(b.type === "line", k);
       switch (b.type) {
-        case "cam": oneOf("to", ["wide", "close", "two", "low", "over"]); if (b.who !== undefined) actor("who"); break;
+        case "together": {
+          const children = b.beats;
+          if (!Array.isArray(children)) { check(false, "beats"); break; }
+          check(integer(children.length, 2, 4), "group length");
+          for (const [index, c] of children.entries()) {
+            check(["act", "move", "prop", "line"].includes(c?.type) && !c?.label, "child");
+            if (c?.type === "line") check(index === children.length - 1 && c.beat == null, "reader");
+          }
+          visit(children, at + ".beats");
+          break;
+        }
+        case "prop":
+          check(Object.hasOwn(STORY_VN_PROPS, b.id), "id"); oneOf("do", PROP_ACTIONS);
+          for (const key of ["from", "to", "by"]) {
+            const place = b[key];
+            check(text(place) && (Object.hasOwn(PROP_MARKS, place) || !cast || Object.hasOwn(cast, place)), key);
+          }
+          check(integer(b.ms, 1, 60000), "ms");
+          break;
+        case "move":
+          actor("who"); check(Number.isFinite(b.x) && b.x >= 0 && b.x <= 1, "x");
+          if (b.face != null) oneOf("face", ["left", "right"]);
+          break;
+        case "cam": oneOf("to", ["wide", "close", "two", "low", "over", "push", "shake"]); if (b.who !== undefined) actor("who"); break;
         case "act":
           actor("who"); oneOf("action", STAGE_ACTIONS);
           if (b.face != null) oneOf("face", ["left", "right"]);
@@ -39,7 +75,7 @@ export function validateStageBeats(beats, { cast, speakers, moods } = {}) {
           break;
         case "cutin":
           actor("who"); mood(); if (b.text !== undefined) check(text(b.text), "text"); break;
-        case "still": check(text(b.id), "id"); stills.add(b.id); break;
+        case "still": check(Object.hasOwn(STORY_VN_STILLS, b.id), "id"); stills.add(b.id); break;
         case "weather":
           oneOf("kind", STAGE_WEATHER);
           if (b.kind !== "none" || b.level !== undefined) check(integer(b.level, 1, 3), "level");
@@ -55,9 +91,17 @@ export function validateStageBeats(beats, { cast, speakers, moods } = {}) {
           check(text(b.speaker) && (!speakers || Object.hasOwn(speakers, b.speaker)), "speaker");
           check(text(b.key) || text(b.text), "text");
           if (b.mood != null) mood();
+          if (b.show !== undefined) check(b.show === true && b.speaker === "narrator", "show");
+          if (b.pose !== undefined) check(Object.hasOwn(poses, b.speaker) && poses[b.speaker].includes(b.pose), "pose");
+          if (b.body !== undefined) check(b.speaker !== "narrator" && STAGE_BODY.includes(b.body), "body");
           if (b.voice !== undefined) oneOf("voice", ["small", "shout", "far", "phone"]);
           if (b.beat !== undefined) check(integer(b.beat, 0, 60000), "beat");
           break;
+        case "bg": case "enter": case "exit": case "bubble": case "choice": case "fx":
+        case "file": case "form": case "tag": case "tap": case "objectives": case "battle":
+        case "jump": case "end": case "board": break;
+        case "wait": check(integer(b.ms, 0, 60000), "ms"); break;
+        default: check(false, "type " + b.type); break;
         case "explore": for (const spot of b.spots ?? []) visit(spot.beats ?? [], at + "." + spot.id); break;
       }
     });

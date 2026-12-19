@@ -1,36 +1,62 @@
 // All positions are in unscaled scene pixels. Keep the actor, shadow and hit
 // canvas on the same plane, including during a resize or a camera move.
 export function framing(to, x, { w, h, groundY }) {
-  const zoom = ({ wide: 1, two: 1.12, close: 1.54, low: 1.38, over: 1.28 })[to] ?? 1;
+  const zoom = ({ wide: 1, two: 1.12, close: 1.54, low: 1.38, over: 1.28, push: 1.67 })[to] ?? 1;
   const focus = Math.max(0, Math.min(1, x));
   const dx = Math.min(0, Math.max(1 - zoom, .5 - focus * zoom)) * w;
   const dy = (1 - zoom) * groundY + h * (to === "low" ? -.065 : to === "over" ? .015 : 0);
   return { zoom, dx, dy };
 }
 
-export function createStoryCamera({ far, near, size, actors, motion }) {
-  let shot = "wide", target = null;
+export function createStoryCamera({ far, near, size, actors, motion, clock }) {
+  let shot = "wide", target = null, small = null;
   function focus() {
     const xs = [...actors.values()].filter(a => !a.concealed).map(a => a.x);
     if (shot === "two" && xs.length) return (Math.min(...xs) + Math.max(...xs)) / 2;
     return actors.get(target)?.x ?? .5;
   }
+  const layers = [[near, 1], [far, .54]];
+  let current = { dx: 0, dy: 0, zoom: 1 };
   function layout(ms = 0) {
-    const { zoom, dx, dy } = framing(shot, focus(), size());
-    for (const [node, depth] of [[near, 1], [far, .54]]) {
-      node.style.transitionDuration = (motion ? ms : 0) + "ms";
-      node.style.transform = "translate(" + dx * depth + "px," + dy * depth + "px) scale(" + (1 + (zoom - 1) * depth) + ")";
+    const view = size();
+    const target = small ? framing("over", small.x, view) : framing(shot, focus(), view), start = current;
+    // Keep a group inside the two widescreen portrait lanes. A close-up
+    // still follows its authored subject rather than the ensemble.
+    if (actors.size >= 3 && (small || ["two","low","over"].includes(shot))) {
+      const zoom = small ? 1.075 : shot === "low" ? 1.09 : 1.035;
+      target.dx = (1-zoom) * (small?.x ?? .5) * view.w;
+      target.dy = (1-zoom) * view.groundY - (shot === "low" ? .055*view.h : 0);
+      target.zoom = zoom;
     }
+    return clock.play(motion ? ms : 0, t => {
+      const u = t * t * (3 - 2 * t);
+      const tween = k => start[k] + (target[k] - start[k]) * u;
+      current = { dx: tween("dx"), dy: tween("dy"), zoom: tween("zoom") };
+      for (const [node, depth] of layers) {
+        node.style.transform = "translate(" + current.dx * depth + "px," + current.dy * depth + "px) scale(" + (1 + (current.zoom - 1) * depth) + ")";
+      }
+    });
   }
   return {
     layout,
+    follow(actor) {
+      const next = actor?.ratio < .8 && ["wide","two"].includes(shot) ? actor : null;
+      if (next === small) return;
+      small = next;
+      layout(240);
+    },
     set(to, who, ms) {
+      small = null;
+      if (to === "shake") return clock.play(motion ? ms : 0, t => {
+        const x = Math.sin(t * 24) * (1 - t) ** 2 * 10;
+        for (const [node, depth] of layers) node.style.translate = t === 1 ? "" : x * depth + "px 0";
+      });
       shot = to; target = who;
       near.dataset.shot = to;
       for (const actor of actors.values()) {
         actor.wrap.dataset.outside = String(to === "close" && !!who && who !== actor.key);
       }
-      layout(ms);
+      return layout(ms);
     }
   };
 }
@@ -58,7 +84,7 @@ const bandage = `<svg viewBox="321 408 396 267" preserveAspectRatio="xMidYMid sl
   <path d="M495 531L501 538M501 531L495 539M504 530L509 537M509 530L504 537" fill="none" stroke="#ad4936" stroke-width="2"/>
 </svg>`;
 
-export function createAtmosphere({ host, scene, near, far, reduced, audio, plateOf, portraitOf }) {
+export function createAtmosphere({ host, scene, near, far, reduced, audio, plateOf, portraitOf, clock }) {
   const doc = host.ownerDocument;
   function layer(parent, cls, tag = "div") {
     const n = doc.createElement(tag); n.className = "cm-vn-" + cls; parent.append(n); return n;
@@ -66,10 +92,23 @@ export function createAtmosphere({ host, scene, near, far, reduced, audio, plate
   const lights = layer(host, "light"), stands = layer(far, "stands");
   const skies = [layer(far, "weather"), layer(near, "weather")];
   let insert = null, dim = null;
+  // Reuse authored keyframes, with the same playback position as the dialogue.
+  const ambient = new Map();
+  clock.onFrame(delta => {
+    for (const group of ambient.values()) {
+      group.time += delta;
+      for (const animation of group.runs) animation.currentTime = group.time;
+    }
+  });
+  function bind(node) {
+    const runs = node.getAnimations?.({ subtree: true }) ?? [];
+    for (const animation of runs) animation.pause();
+    ambient.set(node, { runs, time: 0 });
+  }
   function weather(kind, level = 1) {
     scene.dataset.weather = kind;
     skies.forEach((sky, j) => {
-      sky.replaceChildren(); sky.dataset.kind = kind;
+      ambient.delete(sky); sky.replaceChildren(); sky.dataset.kind = kind;
       if (kind === "none") return;
       const count = (j ? 3 : 7) * level;
       for (let i = 0; i < count; i++) {
@@ -80,22 +119,31 @@ export function createAtmosphere({ host, scene, near, far, reduced, audio, plate
         piece.style.animationDelay = -(i * 1.37 + j + .25) + "s";
         if (reduced) piece.style.top = (12 + (i * 37 + j * 25) % 78) + "%";
       }
+      if (!reduced) bind(sky);
     });
   }
+  let elapsed = 334, future = null;
+  clock.onFrame(dt => {
+    elapsed += dt;
+    if (future && elapsed >= 334) { const to = future; future = null; light(to, 0); }
+  });
   function light(to, ms) {
+    if (elapsed < 334) { future = to; return Promise.resolve(); }
+    future = null; elapsed = 0;
     lights.style.transitionDuration = (reduced ? 0 : ms) + "ms";
     lights.dataset.light = to;
     // Crossfade the new wash over the previous one with opacity only.
     dim?.remove(); dim = lights.firstElementChild;
     const wash = layer(lights, "wash");
     wash.dataset.light = to;
-    if (!reduced && ms) {
-      wash.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: ms });
-      dim?.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: ms, fill: "forwards" });
-    } else dim?.remove();
+    return clock.play(reduced ? 0 : ms, t => {
+      wash.style.opacity = String(t);
+      if (dim) dim.style.opacity = String(1 - t);
+      if (t === 1) { dim?.remove(); dim = null; }
+    });
   }
   function crowd(mood, muted) {
-    stands.replaceChildren(); stands.dataset.mood = mood;
+    ambient.delete(stands); stands.replaceChildren(); stands.dataset.mood = mood;
     if (!muted) audio.crowd(mood);
     if (mood === "gone") return;
     for (let i = 0; i < 42; i++) {
@@ -104,6 +152,7 @@ export function createAtmosphere({ host, scene, near, far, reduced, audio, plate
       wand.style.bottom = (12 + 17 * Math.abs(i / 21 - 1) + i % 3 * 4) + "%";
       wand.style.animationDelay = mood === "flat" ? "0s" : -i * .17 + "s";
     }
+    if (!reduced) bind(stands);
   }
   function clear() { insert?.remove(); insert = null; delete host.dataset.insert; }
   function picture({ type, id, mood, text, portrait, ms, src }) {
@@ -144,11 +193,17 @@ export function createAtmosphere({ host, scene, near, far, reduced, audio, plate
       }
     }
     if (text) layer(insert, "insert-caption", "strong").textContent = text;
+    const image = insert.firstElementChild;
+    if (!image) { clear(); return false; }
     if (!reduced) {
-      if (type === "cutin") insert.animate?.([{ transform: "translateX(-104%)" }, { transform: "none" }], { duration: 245, easing: "cubic-bezier(.16,.84,.2,1)" });
-      else insert.firstElementChild?.animate?.([{ transform: "scale(1)" }, { transform: "scale(1.09)" }],
-        { duration: Math.max(ms ?? 0, 2200), easing: "ease-out", fill: "forwards" });
+      if (type === "cutin") clock.play(245, t => { image.style.transform = "translateX(" + -104 * (1 - t) ** 3 + "%)"; });
+      else clock.play(ms ?? 360, t => { image.style.transform = "scale(" + (1 + .09 * t) + ")"; });
     }
+    return true;
   }
-  return { light, weather, crowd, picture, clear, dispose() { clear(); lights.remove(); } };
+  function pictureReady() {
+    const image = insert?.firstElementChild;
+    return !!image && (image.tagName === "IMG" ? !!image.naturalWidth : image.style.visibility !== "hidden");
+  }
+  return { light, weather, crowd, picture, pictureReady, clear, dispose() { ambient.clear(); clear(); lights.remove(); } };
 }

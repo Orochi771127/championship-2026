@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 905,
+    "registeredRuntimeBundles": 906,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -9598,6 +9598,19 @@
       "humanApproved": false,
       "runtimeEligible": true,
       "shippingReady": false
+    },
+    {
+      "assetId": "art:story:cast:original:v1",
+      "manifestPath": "assets/production/story/cast/manifest.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "assistantReviewed": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "maturity": "STORY_BUST_EXPRESSIONS_ORIGINAL_LOSSY_WEBP",
+      "scope": "Story theatre only. Original cast poses and expressions. Local review, no commercial clearance."
     }
   ]
 }

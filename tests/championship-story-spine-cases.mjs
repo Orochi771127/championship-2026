@@ -121,7 +121,12 @@ test("words: short, in six languages, and every chapter has a title and a line",
       if (!key.startsWith("NM_") || locale.startsWith("zh")) assert.ok(STORY_STAGE_COPY[locale][key], locale + key);
       assert.ok(storyStageText(key, locale), locale + key);
     }
-    for (const key of Object.keys(STORY_STAGE_COPY[locale])) assert.ok([...storyStageText(key, locale, { n: 12, stage: "3-4" })].length <= 28, `${locale} ${key}`);
+    // The director's three longer lines are literal, including the seven-character tamer token.
+    const limits = { NM_ST4_4_BEFORE_10: 29, NM_ST4_5_BEFORE_08: 31, NM_ST5_5_WIN: 30 };
+    for (const key of Object.keys(STORY_STAGE_COPY[locale])) {
+      const length = [...storyStageText(key, locale, { n: 12, stage: "3-4" })].length;
+      assert.ok(length <= (locale.startsWith("zh") && limits[key] || 28), `${locale} ${key}`);
+    }
     for (const row of MAIN_LINE_CHAPTERS) { const words = mainLineChapterText(row, locale); assert.ok(words.title && words.summary, `${locale} ${row.id}`); }
   }
 });

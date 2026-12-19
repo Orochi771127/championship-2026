@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { STAGE_ACTIONS, STAGE_MUSIC, validateStageBeats, nameFadeLevel } from "../src/championship/data/storyVnStageLanguage.js";
+import { storyBody, storyPositions, storyZoom } from "../src/championship/presentation/story/storyVnSizing.js";
+import { bodyTransform, portraitCache } from "../src/championship/presentation/story/storyVnBusts.js";
+import { STORY_VN_PROPS, STORY_VN_STILLS } from "../src/championship/data/storyVnProps.js";
+import { STAGE_BODY, PROP_ACTIONS, STAGE_ACTIONS, STAGE_MUSIC, validateStageBeats, nameFadeLevel } from "../src/championship/data/storyVnStageLanguage.js";
 import { STORY_VN_PROOF_SCENE as proof } from "./fixtures/story-vn-proof-scene.mjs";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -70,9 +73,8 @@ test("native clip fallback is per species and discards the stand alias", () => {
   assert.equal(resolveAction(null,"down").id,null);
 });
 test("single clock is idle without jobs, skips, suspends and disposes", async () => {
-  const doc=new EventTarget(), pending=new Map(); let serial=0;
-  doc.defaultView={requestAnimationFrame:fn=>{pending.set(++serial,fn);return serial;},cancelAnimationFrame:id=>pending.delete(id)};
-  const c=createStageClock(doc,.25);
+  const doc=new EventTarget(),pending=new Set();
+  const c=createStageClock(doc,.25,{ add:cb=>pending.add(cb), remove:cb=>pending.delete(cb) });
   const a=c.play(150), b=c.play(350);
   assert.equal(pending.size,1); c.hold(true); assert.equal(pending.size,0);
   c.hold(false);assert.equal(pending.size,1);c.finish();await Promise.all([a,b]);assert.equal(pending.size,0);
@@ -173,7 +175,7 @@ test("retired names are absent throughout src", () => {
   for (const entry of readdirSync(new URL("../src/", import.meta.url), {recursive:true, withFileTypes:true})) {
     if (!entry.isFile()) continue;
     const file = join(entry.parentPath, entry.name);
-    assert.equal(/小早|小晚|六無名/.test(readFileSync(file, "utf8")), false, file);
+    assert.equal(/黑蓮|小早|小晚|六無名/.test(readFileSync(file, "utf8")), false, file);
   }
 });
 
@@ -266,4 +268,164 @@ test("trainer mood fallback, the player's two forms and the faceless lord", () =
   assert.equal(storyVnPortrait("saku","talk","catgirl").name,"man");
   assert.equal(speakers.rival.art,"rin");
   assert.equal(speakers.rivalMon.art,undefined);
+});
+
+test("the whole cast shares native pixels, including the ranch baby and a late boss", () => {
+  const fixture = (species, w, h, density) => storyBody(species, {
+    density, sequences: new Map([[0, [{ w, h, ox: -w/2, oy: -h }]]])
+  });
+  const row = [[14,37,41,4], [50,80,67,3.799], [96,143,113,2.667], [145,261,268,4.479], [222,641,473,14.376]];
+  const bodies = row.map(x=>fixture(...x));
+  const zoom = storyZoom(bodies,5,{w:390,h:355});
+  const pixels = row.map((r,i) => r[2]*zoom/bodies[i].density);
+  assert.deepEqual(pixels.map(n => Math.round(100*n/pixels[1])), [62,100,133,147,135]);
+  assert.equal(pixels[0], 41*zoom/4);
+  const egg = fixture(0,384,352,4);
+  assert.equal(egg.height,45.75*14/49);
+  assert.ok(egg.height < bodies[1].height);
+  for (const entry of Object.values(cast)) assert.ok(!("scale" in entry));
+  const group = bodies.map((b,i)=>({mark:.3+i*.09,radius:row[i][1]*zoom/b.density/2}));
+  const placed = storyPositions(group,390);
+  for (const [i,a] of group.entries()) {
+    const left = placed.get(a)*390-a.radius;
+    const prev = group[i-1];
+    assert.ok(left >= (prev ? placed.get(prev)*390+prev.radius : 0)-.001);
+    assert.ok(placed.get(a)*390+a.radius <= 390.001);
+  }
+});
+test("seven gestures anticipate and settle, pose overrides mood, the portrait queue releases images", () => {
+  const rest = bodyTransform("nod", 0);
+  const signatures = STAGE_BODY.map(action => {
+    assert.equal(bodyTransform(action,1),rest);
+    assert.notEqual(bodyTransform(action,.12),rest);
+    return bodyTransform(action,.48);
+  });
+  assert.equal(new Set(signatures).size,7);
+  assert.match(storyVnPortrait("rin","sad",null,undefined,"span").src,/rin\/span\.webp$/);
+  const images = [];
+  const pool = portraitCache({createElement(){
+    const img={removeAttribute(k){delete this[k]}, remove(){}};
+    images.push(img);return img;
+  }});
+  pool.get("pinned").isConnected = true;
+  for(let i=0;i<25;i++) pool.warm(["a","b","c","d","e","f",String(i)]);
+  assert.equal(pool.stats().peak,6);
+  assert.equal(pool.get("pinned"),images[0]);
+  pool.clear();
+  assert.ok(images.every(img=>!img.src));
+});
+test("prop, camera, group and line vocabulary rejects bad values without accepting extra readers", () => {
+  const check = beat => validateStageBeats([beat],{cast,speakers,moods});
+  const prop = {type:"prop",id:"tag",from:"left",to:"right",do:"give",by:"partner",ms:420};
+  const line = {type:"line",speaker:"rival",key:"NM_CH04_39",mood:"sad",pose:"span",body:"turn"};
+  assert.equal(Object.keys(STORY_VN_PROPS).length,20);
+  assert.equal(Object.keys(STORY_VN_STILLS).length,10);
+  for(const [id,p] of Object.entries(STORY_VN_PROPS)) {
+    assert.ok(p.svg && p.size && p.anchor.length===2 && p.states.length);
+    for(const action of PROP_ACTIONS) assert.deepEqual(check({...prop,id,do:action}),[]);
+  }
+  for(const to of ["push","shake"]) assert.deepEqual(check({type:"cam",to}),[]);
+  assert.deepEqual(check({type:"together",beats:[prop,line]}),[]);
+  for(const b of [{...prop,id:"missing"},{...prop,do:"blink"},{...prop,to:"nowhere"},
+    {type:"cam",to:"spin"},{...line,body:"fly"},{...line,pose:"bare"},{...line,beat:-1},{...line,show:true},
+    {type:"together",beats:[line,line]},{type:"together",beats:[prop,{...line,beat:600}]},{type:"unknown"}])
+    assert.ok(check(b).length,JSON.stringify(b));
+});
+test("synchronous cues start once, log performed prose, read a missing visual and preserve reduced pauses", async () => {
+  const calls=[],noop=()=>{};
+  let release;
+  const stage = new Proxy({
+    has:()=>true, pause:ms=>calls.push(ms), picture:()=>false,
+    prop:b=>{calls.push(b.id);return b.id==="tag" ? new Promise(resolve=>{release=resolve}) : false},
+    act:()=>{calls.push("nod");return true},
+    cam:to=>calls.push(to)
+  },{get:(o,k)=>o[k]??noop});
+  const theater = new Proxy({element:{dataset:{}},log:()=>[],
+    say:b=>{if (b.text==="spoken") {assert.ok(release); release(true)} calls.push(b.text)},
+    remember:b=>calls.push("log "+b.text)
+  },{get:(o,k)=>o[k]??noop});
+  const d = createStoryVnDirector({doc:{},host:{},createStage:()=>stage,createTheater:()=>theater,reducedMotion:true});
+  const text=(key,extra={})=>({type:"line",speaker:"narrator",key,...extra});
+  const prop={type:"prop",id:"tag",from:"partner",to:"left",do:"slide",by:"partner",ms:280};
+  const beats=[{type:"future-stage-word"},{type:"cam",to:"push"},{type:"cam",to:"shake"},
+    {type:"together",beats:[prop,{type:"act",who:"partner",action:"nod"},text("said")]},
+    {type:"act",who:"partner",action:"nod"},text("acted",{show:true}),
+    {type:"still",id:"candy"},text("read",{show:true,beat:450}),
+    {...prop,id:"apple"},text("extra",{show:true})];
+  const out=await d.playScene({beats,copy:{said:"spoken",acted:"performed",read:"no still",extra:"no place"}});
+  assert.equal(out.outcome,"completed",JSON.stringify(out.problems));
+  assert.deepEqual(calls.filter(c=>typeof c==="string"),["push","shake","tag","nod","spoken","nod","log performed","no still","apple","no place"]);
+  assert.ok(calls.includes(450) && calls.includes(930));
+});
+test("a data-only clock returns its alarm handle before settling and respects cleanup", async () => {
+  const clock = createStageClock({});
+  const fired = [];
+  const handle = clock.after(() => fired.push(handle), 20);
+  clock.cancel(clock.after(() => fired.push("cancelled"), 10));
+  await Promise.resolve();
+  assert.deepEqual(fired, [handle]);
+  clock.after(() => fired.push("disposed"), 0);
+  clock.dispose();
+  await Promise.resolve();
+  assert.deepEqual(fired, [handle]);
+});
+
+test("a held Pixi clock freezes its alarms, clamps dt, scales time and detaches",async()=>{
+  const callbacks=new Set(), draw=[];
+  const ticker={add:cb=>callbacks.add(cb),remove:cb=>callbacks.delete(cb)};
+  const clock=createStageClock({},.25,ticker);
+  const tick=()=>[...callbacks].forEach(cb=>cb({deltaMS:200}));
+  let alarms=0;
+  clock.after(()=>alarms++,50);
+  const done=clock.play(100,t=>draw.push(t));
+  tick();clock.hold(true);tick();
+  assert.deepEqual(draw,[0,.25]);assert.equal(alarms,0);
+  clock.hold(false);tick();assert.equal(alarms,1);
+  assert.ok(clock.finish());await done;
+  assert.deepEqual(draw,[0,.25,.5,1]);assert.equal(clock.finish(),false);
+  clock.dispose();assert.equal(callbacks.size,0);
+});
+
+test("the actual director reaches the end on all legal choice and investigation routes and every stage part",async()=>{
+  function routes(spots,used=[]) {
+    if (used.length===spots.length) return [used];
+    return spots.filter(s=>!used.includes(s.id) && [...s.after??[],...s.requires??[]].every(k=>used.includes(k)))
+      .flatMap(s=>routes(spots,[...used,s.id]));
+  }
+  const stub = methods => new Proxy(methods,{get:(o,k)=>o[k]??(()=>{})});
+  async function perform(scene,choice,route) {
+    const pending=[...route], records=[],actors=new Set();
+    const director=createStoryVnDirector({doc:{},host:{},reducedMotion:true,
+      createField:()=>stub({listen({onSpot}) {assert.ok(pending.length,"unexpected spot");onSpot(pending.shift())}}),
+      createStage:()=>stub({
+        has:k=>actors.has(k),enter:k=>actors.add(k),exit:k=>actors.delete(k),clearActors:()=>actors.clear(),
+        keys:()=>[...actors],prop:()=>true,tapTarget:()=>({done:true}),picture:()=>false
+      }),
+      createTheater:()=>stub({element:{dataset:{}},say:c=>records.push(c.text),remember:c=>records.push(c.text),
+        log:()=>records,choose:()=>choice})
+    });
+    const result=await director.playScene(scene,{partner:"芽",partnerSpecies:14,tamer:"溫"});
+    assert.equal(result.outcome,"completed",JSON.stringify(result.problems));
+    assert.equal(pending.length,0);
+    assert.ok(records.every(s=>s&&!s.startsWith("NM_")));
+    return records;
+  }
+  let paths=0,parts=0;
+  for(const {play} of MAIN_LINE_CHAPTERS){
+    const scene=STORY_VN_CHAPTERS[play.vnChapterId??play.chapterId];
+    const spots=scene.beats.find(b=>b.type==="explore")?.spots??[];
+    const options=scene.beats.find(b=>b.type==="choice")?.options??[null];
+    for(const route of routes(spots)) for(const i of options.keys()){
+      const lines=await perform(scene,i,route);
+      assert.ok(lines.length>0);paths++;
+    }
+  }
+  for(const [stageId,v] of Object.entries(STORY_STAGES)){
+    for(const part of ["before","after","win","lose",...v.boss?["entrance","phase","rest","defeat"]:[]]){
+      const data=storyStageScene(stageId,part);
+      const beats=Array.isArray(data)?data:[{type:"line",...data}];
+      await perform({stageId,part,beats},0,[]);parts++;
+    }
+  }
+  assert.equal(paths,36);assert.equal(parts,168);
 });

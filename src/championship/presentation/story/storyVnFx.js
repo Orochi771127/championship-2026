@@ -1,47 +1,71 @@
-// A single demand-driven clock for short DOM stage cues. Ambient layers run
-// on the compositor. A reader holding a line never keeps this loop alive.
+// Scene jobs, ambient animation and dialogue share the host Pixi ticker.
 const unit = v => Math.max(0, Math.min(1, v));
 const tau = Math.PI * 2;
 const ease = t => 1 - (1 - t) ** 3;
 
-export function createStageClock(doc, rate = 1) {
-  const win = doc.defaultView;
-  let frame = null, last = null, held = false, disposed = false;
-  const jobs = new Set();
-  function stop() {
-    if (frame != null) win.cancelAnimationFrame(frame);
-    frame = last = null;
-  }
+// A document without a host (e.g. a data-only rehearsal) settles cues
+// immediately. Defer alarms until their callers have saved the handle.
+export function createStageClock(doc, rate = 1, ticker = null) {
+  let held = false, disposed = false, attached = false;
+  const jobs = new Set(), listeners = new Set(), alarms = new Set();
+  const step = t => update(t.deltaMS);
   function schedule() {
-    if (!jobs.size || held || doc.hidden || disposed) { stop(); return; }
-    if (frame === null) frame = win.requestAnimationFrame(tick);
+    if (!ticker) return;
+    const active = Boolean(jobs.size || listeners.size || alarms.size) && !held && !doc.hidden && !disposed;
+    if (active === attached) return;
+    attached = active;
+    if (active) ticker.add(step);
+    else ticker.remove(step);
   }
-  function tick(now) {
-    frame = null;
-    const delta = last === null ? 0 : Math.min(100, Math.max(0, now - last)) * rate;
-    last = now;
+  function update(dt) {
+    if (held || disposed || doc.hidden) return;
+    const delta = Math.min(100, Math.max(0, dt)) * rate;
+    for (const fn of listeners) fn(delta);
     for (const job of [...jobs]) {
       job.elapsed += delta;
       if (job.elapsed >= job.ms) job.finish();
       else job.draw(job.elapsed / job.ms, job.elapsed);
     }
+    for (const alarm of [...alarms]) {
+      alarm.left -= delta;
+      if (alarm.left <= 0 && alarms.delete(alarm)) alarm.fn();
+    }
     schedule();
   }
-  const finish = () => { for (const job of [...jobs]) job.finish(); stop(); };
-  doc.addEventListener("visibilitychange", schedule);
+  function finish() {
+    const busy = jobs.size > 0;
+    for (const job of [...jobs]) job.finish();
+    schedule();
+    return busy;
+  }
+  function play(ms, draw = () => {}) {
+    if (!ms || disposed || !ticker) { draw(1, ms); return Promise.resolve(); }
+    return new Promise(resolve => {
+      const job = { ms, draw, elapsed: 0, finish() {
+        if (jobs.delete(job)) { draw(1, ms); resolve(); }
+      } };
+      jobs.add(job); draw(0, 0); schedule();
+    });
+  }
+  doc.addEventListener?.("visibilitychange", schedule);
   return {
-    play(ms, draw = () => {}) {
-      if (!ms || disposed || !win?.requestAnimationFrame) { draw(1, ms); return Promise.resolve(); }
-      return new Promise(resolve => {
-        const job = { ms, draw, elapsed: 0, finish() {
-          if (jobs.delete(job)) { draw(1, ms); resolve(); }
-        } };
-        jobs.add(job); draw(0, 0); schedule();
-      });
+    play, finish,
+    get busy() { return jobs.size !== 0; },
+    onFrame(fn) { listeners.add(fn); schedule(); return () => { listeners.delete(fn); schedule(); }; },
+    after(fn, ms) {
+      if (disposed) return null;
+      const alarm = { fn, left: ms };
+      alarms.add(alarm);
+      if (ticker) schedule();
+      else queueMicrotask(() => { if (alarms.delete(alarm)) fn(); });
+      return alarm;
     },
+    cancel(alarm) { alarms.delete(alarm); schedule(); },
     hold(on) { held = on; schedule(); },
-    finish,
-    dispose() { disposed = true; doc.removeEventListener("visibilitychange", schedule); finish(); }
+    dispose() {
+      disposed = true; doc.removeEventListener?.("visibilitychange", schedule);
+      listeners.clear(); alarms.clear(); finish();
+    }
   };
 }
 
@@ -110,7 +134,7 @@ export function createStrike({ canvas, clock, size, actors, play, face, audio, r
     const r = 22 + strength * 7;
     let hit = false, stopped = false, reacted = false;
     const freeze = on => {
-      for (const actor of [a, b]) if (on) actor?.sprite?.pause(); else actor?.sprite?.resume();
+      for (const actor of [a, b]) if (actor) actor.frozen = on;
       stopped = on;
     };
     function draw(time) {

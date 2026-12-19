@@ -14,7 +14,7 @@
 
 import { STORY_RIFT_CHAPTERS, storyRiftSpeakerName } from "../data/storyRiftChapters.js";
 import { STORY_RIFT_MAP_NODES, storyRiftMapText, storyRiftMapStates } from "../data/storyRiftMap.js";
-import { STORY_VN_CAST, STORY_VN_CHAPTERS, STORY_VN_SPEAKERS } from "../data/storyVnCampaign.js";
+import { STORY_VN_CAST, STORY_VN_CHAPTERS, STORY_VN_SPEAKERS, storyVnBeats } from "../data/storyVnCampaign.js";
 import { storyVnText } from "../text/storyVnText.js";
 import { AI_CHAN_PORTRAITS, resolveGuideAppearance } from "../presentation/aiChanGuide.js";
 import { createActionPortrait } from "../presentation/juicy/actionPortrait.js";
@@ -143,7 +143,7 @@ export function createStoryChapterMap({
     const vn = vnChapter(node);
     if (vn) {
       const seen = [];
-      for (const beat of vn.beats) if (beat.type === "line" && beat.speaker !== "narrator" && !seen.includes(beat.speaker)) seen.push(beat.speaker);
+      for (const beat of storyVnBeats(vn.beats)) if (beat.type === "line" && beat.speaker !== "narrator" && !seen.includes(beat.speaker)) seen.push(beat.speaker);
       return seen.map(speaker => {
         const spec = STORY_VN_SPEAKERS[speaker];
         return { speaker, name: vt(spec.nameKey), species: spec.cast === "partner" ? null : STORY_VN_CAST[spec.cast]?.species ?? null };
