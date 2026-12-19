@@ -79,6 +79,21 @@ test("a new game: the first battle never waits for the story; a chapter does hol
   assert.equal(mainLineNeeds(told, "2-1"), null);
 });
 
+test("no stage can be fought ahead of its chapter: the battle itself refuses, and says what to do first", () => {
+  const won = (last) => Object.fromEntries(STAGES.slice(0, STAGES.indexOf(last) + 1).map((id) => [id, 1]));
+  for (const row of MAIN_LINE_CHAPTERS.filter((chapter) => chapter.after && chapter.after !== "6-6")) {
+    const read = VN.slice(0, VN.indexOf(row.play.vnChapterId));
+    const after = STAGES[STAGES.indexOf(row.after) + 1];
+    const held = mainLineState({ stars: won(row.after), clearedStory: read });
+    assert.equal(stageOpen({ stars: won(row.after) }, ...after.split("-").map(Number)), true, "the campaign alone would let it through");
+    assert.deepEqual(mainLineNeeds(held, after), { kind: "chapter", id: row.id, number: row.number }, after);
+  }
+  const main = source("src/championship/app/main.js"), start = main.slice(main.indexOf("async function startZoneStage("));
+  assert.ok(start.indexOf("mainLineNeeds(mainLineNow()") > 0 && start.indexOf("mainLineNeeds(mainLineNow()") < start.indexOf("app.beginCampaignStage("), "checked before the stage begins");
+  assert.equal(main.split("app.beginCampaignStage(").length, 2, "one way into a stage");
+  assert.match(source("src/championship/app/journeyScreen.js"), /say\(result\.needs \? waitsFor\(result\.needs\) : reasonText\(result\.reason\)\)/);
+});
+
 test("the partner's name fades one step per zone boss and comes back after the last fight; a replay keeps its own step", () => {
   assert.deepEqual(["chapter1", "1-6", "chapter2", "2-6", "chapter4", "chapter7", "4-1", "chapter11", "5-6", "chapter13", "6-6", "chapter19"].map(mainLineNameFade),
     [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 0]);

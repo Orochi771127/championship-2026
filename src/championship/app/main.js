@@ -113,6 +113,7 @@ import { createStoryVnDirector } from '../presentation/story/storyVnDirector.js'
 import { playStoryVnCue } from '../presentation/story/storyVnAudio.js';
 import { storyVnText } from '../text/storyVnText.js';
 import { storyStageText } from '../text/storyStageText.js';
+import { mainLineState, mainLineNeeds } from '../data/storyMainLine.js';
 import { STORY_VN_CHAPTERS, storyVnChapterStates, storyVnRewardKey } from '../data/storyVnCampaign.js';
 import { mountAmbience } from './ui/ambienceLayer.js';
 import {mountInteractiveTutorialPreview,isInteractiveTutorialPreviewLocation,shouldOfferInteractiveTutorial,tutorialGuideLesson} from './interactiveTutorialPreview.js';
@@ -2449,6 +2450,9 @@ function returnToJourney(zone) {
 }
 /** A Journey zone stage, fought in the Data Arena relay; leaving the arena reopens the zone. */
 async function startZoneStage(zone, stage, overclock = false) {
+  // One main line (Owner 2026-12-19): the map already shows a stage that waits as locked; no other way in skips a chapter.
+  const needs = mainLineNeeds(mainLineNow(), `${zone}-${stage}`);
+  if (needs) return { ok: false, reason: 'MAIN_LINE_LOCKED', needs };
   const begun = app.beginCampaignStage(zone, stage);
   if (!begun.ok) return begun;
   const arenaButton = document.getElementById('cm-data-arena');
@@ -4154,6 +4158,13 @@ function storyVnStates() {
   let won = new Set();
   try { won = new Set(app.getCampaignFrame().zones.flatMap(zone => zone.stages.filter(stage => stage.stars > 0).map(stage => `${zone.zone}-${stage.stage}`))); } catch { won = new Set(); }
   return storyVnChapterStates(claimed, { entryOpen, stageWon: stage => won.has(stage) });
+}
+/** Where this save stands on the one main line (data/storyMainLine.js). */
+function mainLineNow() {
+  const stars = {};
+  try { for (const zone of app.getCampaignFrame().zones) for (const stage of zone.stages) stars[`${zone.zone}-${stage.stage}`] = stage.stars; } catch { /* no campaign yet: the line starts at its first step */ }
+  return mainLineState({ stars, clearedStory: storyVnStates().filter(state => state.state === 'cleared').map(state => state.id),
+    chapter1Seen: settings.store.get().storyRiftChapter1Seen === true });
 }
 async function playVnChapter(chapterId, { source = 'map', from = null } = {}) {
   if (vnRun || storyRun) return Object.freeze({ outcome: 'busy', chapterId });

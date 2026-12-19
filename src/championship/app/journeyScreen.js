@@ -888,7 +888,7 @@ export function createJourneyScreen(host) {
       const overclock = overclockArmed.ZONE;
       overclockArmed.ZONE = false;
       const result = await host.challengeZone(zone.zone, st.stage, overclock);
-      if (result?.ok === false && !disposed) { say(reasonText(result.reason)); requestArcadeFx(go, "denied"); paint(); }
+      if (result?.ok === false && !disposed) { say(result.needs ? waitsFor(result.needs) : reasonText(result.reason)); requestArcadeFx(go, "denied"); paint(); }
     });
     go.dataset.journeyAction = "zone";
     go.disabled = !st.open;
