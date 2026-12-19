@@ -6,29 +6,24 @@ export const FRIENDS_PLAYTEST_POLICY = Object.freeze({
   initialTestDiamonds: 20000, shopOpen: true, huntOpen: true, fullDexView: true, lateMedalPreview: true
 });
 /**
- * Owner 2026-11-10: the public site plays the real economy (no grant, rank-gated shop and hunt, Dex records
- * only); the friends mode stays as a hidden switch for testing. `?friends=1` turns it on for this device and
- * `?friends=0` off (remembered through the save port's friends switch); without a remembered choice loopback hosts --
- * local play and every browser gate -- keep it on and public hosts keep it off. The grant only ever reaches a
- * save started while it is on.
- * Owner 2026-12-19: the official site has no such door. There the address and a remembered choice both count for
- * nothing, so every new game starts from the real economy; a save that already holds the grant is left as it is.
+ * Owner 2026-12-19: the friends mode opens only on this computer (loopback hosts: local play and every browser gate),
+ * where it is on unless `?friends=0` was chosen; the choice is remembered through the save port's friends switch.
+ * At any public address -- the official site, the test site, the old github.io one -- the URL and a remembered choice
+ * count for nothing and every new game starts from the real economy. They share one account service, so a door at one
+ * of them was a door to all. A save that already holds the grant is left as it is.
  */
 export const FRIENDS_PLAYTEST_OFF_POLICY = Object.freeze({ ...FRIENDS_PLAYTEST_POLICY, enabled: false,
   shopOpen: false, huntOpen: false, fullDexView: false, lateMedalPreview: false });
-const OFFICIAL_HOSTS = new Set(['cyberpartnergame.com', 'www.cyberpartnergame.com']);
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 export function resolveFriendsPlaytestPolicy({ hostname = '', search = '', remembered = null, forced = null } = {}) {
   // Browser gates that serve the build under the public origin say so before the page runs (an init script).
   if (forced === true) return FRIENDS_PLAYTEST_POLICY;
-  const host = String(hostname).toLowerCase().replace(/\.$/, '');
-  if (OFFICIAL_HOSTS.has(host)) return FRIENDS_PLAYTEST_OFF_POLICY;
+  if (!LOOPBACK_HOSTS.has(String(hostname).toLowerCase())) return FRIENDS_PLAYTEST_OFF_POLICY;
   let choice = null;
   try { choice = new URLSearchParams(search).get('friends'); } catch { choice = null; }
   if (choice === '1' || choice === '0') remembered?.write?.(choice);
   else choice = remembered?.read?.() ?? null;
-  const on = choice === '1' ? true : choice === '0' ? false : LOOPBACK_HOSTS.has(host);
-  return on ? FRIENDS_PLAYTEST_POLICY : FRIENDS_PLAYTEST_OFF_POLICY;
+  return choice === '0' ? FRIENDS_PLAYTEST_OFF_POLICY : FRIENDS_PLAYTEST_POLICY;
 }
 // DIAMOND_ECONOMY_20261102: this wallet is the public build's diamond balance. Story,
 // rank and encyclopedia rewards add to it, so it may grow past the starting grant.
