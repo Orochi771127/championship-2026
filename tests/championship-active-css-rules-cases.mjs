@@ -71,3 +71,26 @@ test('the tutorial follows the reading size; the title and the opening keep thei
     '#cm-title .t { font-size: 13px; } .x { font-size: calc(0.8rem * var(--text-scale, 1)); }');
   assert.equal(literalSizes('#cm-title .t { font-size: 13px; } .x { font: 800 1rem/1 serif; }'), 1);
 });
+
+// Owner 2026-12-20: on a 4K TV with large text the browser leaves 1280 x 547, and the opening took that for a phone on its side.
+test('the opening calls a window a sideways phone only when it is narrow, or very short and touched', () => {
+  const css = read('src/championship/app/onboarding.css'), PHONE = '(orientation: landscape) and (max-height: 560px) and (max-width: 959.98px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse)';
+  const blocks = [...css.matchAll(/^@media ([^{]+) \{\n([\s\S]*?)^\}/gm)].map(([, query, body]) => ({ query, body }));
+  const beside = blocks.filter(({ body }) => /\.cm-story-scenes \{ right: 42%; \}|\.cm-egg-answer__shell \{ grid-area: 1 \/ 1 \/ -1 \/ 2; \}/.test(body));
+  assert.deepEqual(beside.map(block => block.query), [PHONE, PHONE], 'the story and the egg that answers use the same test');
+  // A tiny evaluator for exactly the features these queries use, so the windows below are checked, not only the wording.
+  const matches = (query, { width, height, pointer }) => query.split(',').some(part => [...part.matchAll(/\((?:(min|max)-)?(width|height|pointer|orientation|aspect-ratio): ([\w./]+?)(?:px)?\)/g)].every(([, bound, feature, value]) =>
+    feature === 'orientation' ? (width >= height ? 'landscape' : 'portrait') === value : feature === 'pointer' ? pointer === value : feature === 'aspect-ratio' ? width / height >= value.split('/')[0] / value.split('/')[1]
+      : bound === 'min' ? (feature === 'width' ? width : height) >= Number(value) : (feature === 'width' ? width : height) <= Number(value)));
+  const wide = blocks.filter(({ body }) => /--story-side: 258px;/.test(body));
+  assert.equal(wide.length, 1);
+  assert.match(wide[0].body, /\.cm-story-window \{ left: 50%; right: auto; top: calc\([^;]+; bottom: auto; width: var\(--story-wide\); aspect-ratio: 3 \/ 2; translate: -50% -50%; \}/, 'the picture stands in the middle');
+  assert.deepEqual(blocks.filter(({ body }) => /\.cm-egg-answer__egg \{ max-height:/.test(body)).map(block => block.query), [wide[0].query], 'the egg that answers uses the same windows');
+  const letter = blocks.filter(({ body }) => /\.cm-opening__letter:has\(> \.cm-opening__gift\) \{ display: grid;/.test(body));
+  assert.ok(letter.length === 1 && matches(letter[0].query, { width: 1280, height: 410, pointer: 'fine' }) && matches(letter[0].query, { width: 844, height: 390, pointer: 'coarse' }) && !matches(letter[0].query, { width: 1280, height: 547, pointer: 'fine' }), 'the letter lies on its side only in very short windows');
+  const kind = view => (matches(PHONE, view) ? 'phone' : matches(wide[0].query, view) ? 'wide' : 'other');
+  const view = (width, height, pointer = 'fine') => ({ width, height, pointer });
+  for (const window of [view(1280, 547), view(1280, 560), view(1280, 560.5), view(1280, 561), view(1097, 444), view(960, 540, 'none'), view(1366, 650), view(1280, 700), view(1280, 547, 'coarse')]) assert.equal(kind(window), 'wide', JSON.stringify(window));
+  for (const phone of [view(667, 375, 'coarse'), view(844, 390, 'coarse'), view(956, 440, 'coarse'), view(1000, 450, 'coarse')]) assert.equal(kind(phone), 'phone', JSON.stringify(phone));
+  for (const window of [view(390, 844, 'coarse'), view(1366, 768), view(1920, 940), view(1024, 672, 'coarse'), view(1024, 700), view(960, 700)]) assert.equal(kind(window), 'other', JSON.stringify(window));
+});
