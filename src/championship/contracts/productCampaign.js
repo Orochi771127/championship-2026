@@ -10,7 +10,7 @@
 // Pure: data and rules only. Progress is saved in progression.journey.campaign
 // (productJourney.normalizeJourney keeps the shape).
 
-import { OLD_GROWTH, RISING_TIDE, LAME_FOOT, SHIELD_OATH, bossAtTier } from "../modes/dataArena/dataArenaBossData.js";
+import { OLD_GROWTH, RISING_TIDE, LAME_FOOT, SHIELD_OATH, FAR_SIGHT, LAST_LAMP, bossAtTier } from "../modes/dataArena/dataArenaBossData.js";
 import roster from "../../data/championship/data-arena-relay-roster.v1.json" with { type: "json" };
 import { deepFreeze } from "./championshipContracts.js";
 
@@ -61,7 +61,9 @@ export const CAMPAIGN_MECHANICS = deepFreeze({
   "1-6": OLD_GROWTH,
   "2-6": RISING_TIDE,
   "3-6": LAME_FOOT,
-  "4-6": SHIELD_OATH
+  "4-6": SHIELD_OATH,
+  "5-6": FAR_SIGHT,
+  "6-6": LAST_LAMP
 });
 
 /** The stage's special rule, or null where a zone has none yet. `tier` only changes a gatekeeper (BOSS_TIERS). */

@@ -11,8 +11,9 @@ const SEEDS = [1,2,3,4,5,6];
 const many = opt => SEEDS.map(seed => playBoss({ ...opt, seed }));
 const wins = runs => runs.filter(run => run.won).length;
 const mean = (runs, key) => runs.reduce((sum,run) => sum+run[key],0)/runs.length;
-// What a practised player has learnt: behind a shield, hold back and go round it. The others are met head on.
-const knows = zone => campaignMechanic(zone,6).shield ? { patient:true, flank:true, gap:200 } : {};
+// What a practised player has learnt: behind a shield, hold back and go round it; in the dark, strike from under the
+// lit lamp. The others are met head on.
+const knows = zone => { const row = campaignMechanic(zone,6); return row.shield ? { patient:true, flank:true, gap:200 } : row.lamps ? { lamp:true } : {}; };
 const line = (name, runs) => console.log(`${name}: ${wins(runs)}/${runs.length} wins, ${mean(runs,'seconds').toFixed(0)} s, ${mean(runs,'bars').toFixed(1)} partners of health`);
 
 test('a first try with a loaned team mostly loses, a practised one wins, and it takes more than one partner',()=>{
