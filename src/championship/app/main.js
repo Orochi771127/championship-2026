@@ -213,9 +213,9 @@ import { tamerCompletionPercent } from './tamerInfoScreen.js';
 import { createPreferenceStore } from './settings/preferenceStore.js';
 import { consumeRaisingHintDuration } from './transientHint.js';
 import { createPreferenceEnvironment } from './settings/preferenceEnvironment.js';
+import { createContextLossReload } from './contextLossReload.js';
 import { createQualityController } from './settings/qualityController.js';
 import { createSettingsPanel } from './settings/settingsPanel.js';
-import { createSystemBackgroundController } from '../presentation/systemBackgrounds.js';
 import { createAudioBus } from '../presentation/audioBus.js';
 import { createMusicPresentation } from '../presentation/musicPresentation.js';
 import { resolveSceneMusic } from '../presentation/sceneMusicCatalog.js';
@@ -937,7 +937,6 @@ const battleCeremonies = Object.freeze({
   versus: ({ host, playerLabel, playerNames, opponentLabel, opponentNames, onDone }) => playCeremony({ host, kind: 'versus', cue: 'versus', onDone,
     build: (stage, env) => buildVersus(stage, env, { playerLabel, playerNames, opponentLabel, opponentNames }) })
 });
-const systemBackgrounds = createSystemBackgroundController({ root, store: settings.store });
 const music = createMusicPresentation({bus:settings.audio,cues:ORIGINAL_MUSIC_CUES,
   resolveCue:(id,scene)=>resolveSceneMusic(id,scene,settings.store.get()),
   onState(state){
@@ -1044,6 +1043,17 @@ function loadPixiModule(){
   return pixiModulePromise??=import("../../../assets/production/public-runtime/vendor-pixi.mjs")
     .catch(error=>{pixiModulePromise=null;throw error;});
 }
+// Watched from the stage's first moment: the arena and the world map can be its first user, before the ranch.
+function watchStageContext(stage) {
+  stage.onContextLost(() => { recoveryDiagnostics.record('CONTEXT_LOST', { renderer: 'PIXI' }); clockDriver?.reset(); contextLossReload.arm(); });
+  stage.onContextRestored(() => {
+    contextLossReload.disarm();
+    recoveryDiagnostics.record('CONTEXT_RESTORED', { renderer: 'PIXI' });
+    clockDriver?.reset();
+    delete root.dataset.fieldFallback;
+  });
+  return stage;
+}
 // The one Application, created on first use. The Data Arena attaches to it
 // from the title without a game session, so no clock driver is made here.
 async function ensureSharedPixiStage(canvasHost, signal) {
@@ -1055,7 +1065,7 @@ async function ensureSharedPixiStage(canvasHost, signal) {
     // antialiasing (fixed for the Application's life: next launch).
     const tier = currentQuality();
     pixiStagePromise ??= createChampionshipPixiStage({ PIXI, canvasHost, resolutionCap: tier.pixiResolutionCap, antialias: tier.pixiAntialias })
-      .catch(error => { pixiStagePromise = null; throw error; });
+      .then(watchStageContext, error => { pixiStagePromise = null; throw error; });
     pixiStage = await pixiStagePromise;
     // "Auto" may step down once if frames stay long on a settled scene.
     settings.quality.attachTicker(pixiStage.app.ticker, { isStable: sceneIsSettled });
@@ -1073,33 +1083,43 @@ async function ensureSharedPixiStage(canvasHost, signal) {
   }
   return pixiStage;
 }
-// A lost GPU context the browser never hands back (a GPU process that keeps
-// failing, or WebKit under memory pressure) left the stage hidden and the game
-// frozen with no way out. Give the browser a few seconds to restore it; if it
-// does not while the page is in view, save and reload -- the session checkpoint
-// brings the player back to the same screen. A page younger than a minute never
-// reloads itself, so a context that is lost again right after a reload cannot loop.
-const CONTEXT_RESTORE_GRACE_MS = 6000;
-const CONTEXT_LOSS_MIN_UPTIME_MS = 60000;
-let contextLossReloadTimer = null;
-function disarmContextLossReload() {
-  if (contextLossReloadTimer !== null) clearTimeout(contextLossReloadTimer);
-  contextLossReloadTimer = null;
-  document.removeEventListener('visibilitychange', armContextLossReload);
+// A lost GPU context that never comes back (contextLossReload.js): save and reload, or ask when something would be lost.
+function stageInUse() {
+  // The title, the shop or the cage editor leaves the canvas out of the page; a story's dialogue covers the ranch.
+  // The battle menu has a canvas of its own, but turns it on the stage's ticker, and everything behind it needs the stage.
+  return titleScreen?.hidden === true && (pixiStage?.app.canvas.isConnected === true || mountedScreen === CHAMPIONSHIP_SCREENS.BATTLE_SELECT)
+    && !(vnRun && mountedScreen === CHAMPIONSHIP_SCREENS.RAISING_HOME);
 }
-function armContextLossReload() {
-  disarmContextLossReload();
-  contextLossReloadTimer = setTimeout(() => {
-    contextLossReloadTimer = null;
-    if (!pixiStage?.contextLost) return;
-    // Hidden: wait until the player looks again, then give the browser its grace once more.
-    if (document.visibilityState !== 'visible') { document.addEventListener('visibilitychange', armContextLossReload, { once: true }); return; }
-    if (performance.now() < CONTEXT_LOSS_MIN_UPTIME_MS) return;
-    if (app && titleScreen?.hidden) recordSessionScreenMounted(app.getScreen());
-    autosaveOnHide();
-    location.reload();
-  }, CONTEXT_RESTORE_GRACE_MS);
+/** True while the picture is gone, and the reload or its question follows: no mode may open, or take a stake, on a dead stage. */
+function refusedByLostStage() {
+  if (pixiStage?.contextLost !== true) return false;
+  showGameToast(uiText('畫面停住了'));
+  contextLossReload.look();
+  return true;
 }
+function saveBeforeReload() {
+  // A cloud copy about to replace this save must not be overwritten.
+  if (cloudRestorePending) return true;
+  recordSessionScreenMounted(app.getScreen());
+  let saved = false;
+  try { saved = safeSaveRoute()?.()?.phase === 'SAVED'; }
+  catch (error) { console.warn(`CHAMPIONSHIP_SAVE_BEFORE_RELOAD: ${error.message}`); }
+  // An arena match, a world map trip and a chapter run over a screen that can be saved, but they are in no save until they end.
+  // A room waiting for a friend lives on this page only.
+  return saved && !dataArenaSession && !worldMapSession && !storyRun && !vnRun && !cloudService?.state.activeRoom;
+}
+const contextLossReload = createContextLossReload({
+  isLost: () => pixiStage?.contextLost === true,
+  inUse: stageInUse,
+  save: saveBeforeReload,
+  reload: () => location.reload(),
+  ask: async (signal, saved) => {
+    const choice = await showChoiceDialog({ title: uiText('畫面停住了'),
+      message: uiText(saved ? '進度已經存好，重新載入就能繼續。' : '重新載入會失去還沒存的進度。正在對戰或狩獵的話，先離開，能存的會先存好。'),
+      actions: [{ id: 'reload', label: uiText('重新載入'), tone: saved ? 'primary' : 'danger' }, { id: 'wait', label: uiText('先不要'), tone: saved ? 'secondary' : 'primary' }], cancelId: 'wait', signal });
+    return choice === null ? null : choice === 'reload';
+  }
+});
 async function ensurePixiStage(canvasHost, signal) {
   await ensureSharedPixiStage(canvasHost, signal);
   if (!clockDriver) {
@@ -1112,13 +1132,6 @@ async function ensurePixiStage(canvasHost, signal) {
       // Browser asset latency is outside the native clock. A screen publication
       // can precede its awaited mount; discard that interval without catch-up.
       isSceneReady: () => mountedScreen === app.getScreen() && view?.isPlayable !== false
-    });
-    pixiStage.onContextLost(() => {recoveryDiagnostics.record('CONTEXT_LOST',{renderer:'PIXI'});clockDriver.reset();armContextLossReload();});
-    pixiStage.onContextRestored(() => {
-      disarmContextLossReload();
-      recoveryDiagnostics.record('CONTEXT_RESTORED',{renderer:'PIXI'});
-      clockDriver.reset();
-      delete root.dataset.fieldFallback;
     });
     document.addEventListener("visibilitychange", () => clockDriver.reset());
   }
@@ -2448,6 +2461,7 @@ function returnToJourney(zone) {
 }
 /** A Journey zone stage, fought in the Data Arena relay; leaving the arena reopens the zone. */
 async function startZoneStage(zone, stage, overclock = false) {
+  if (refusedByLostStage()) return { ok: false, reason: '畫面停住了' }; // the Journey page prints an unknown reason as it is
   const begun = app.beginCampaignStage(zone, stage);
   if (!begun.ok) return begun;
   const arenaButton = document.getElementById('cm-data-arena');
@@ -3274,7 +3288,6 @@ async function mountCurrentScreen() {
         await huntGate.close();
       }
     }
-    systemBackgrounds.leave();
     view?.dispose?.();
     view = null;
     // The disposed route is no longer mounted, even if navigation returns to
@@ -3431,7 +3444,6 @@ async function mountCurrentScreen() {
     // One attribute every screen carries, whichever view family drew it. The
     // views' own data-screen stays theirs (the status bar also carries one).
     root.dataset.activeScreen = target;
-    if (app.getScreen() === target) systemBackgrounds.enter(target);
     if (target === CHAMPIONSHIP_SCREENS.CAGE_EDIT && app.getScreen() === target) offerModeCards('CAGE_LAYOUT');
     if (returningFromBrowse && target === CHAMPIONSHIP_SCREENS.RAISING_HOME && app.getScreen() === target) {
       document.querySelector('button[data-menu-id="SYSTEM"]')?.focus({preventScroll:true});
@@ -3846,7 +3858,6 @@ async function openSaveDetails() {
 async function returnToTitle(source = 'save-and-quit') {
   recoveryDiagnostics.record('TITLE_RETURN',{source,phase:'start'});
   sessionCheckpoint?.clear();
-  systemBackgrounds.leave();
   console.info('CHAMPIONSHIP_TITLE_RETURN', { source, screen: app.getScreen(), stack: new Error().stack });
   closeStoryMap();
   tutorialPreview?.dispose();tutorialPreview=null;
@@ -4238,7 +4249,7 @@ async function waitForScreen(target, timeoutMs = 15000) {
 /** A story battle: the free battle against the chapter's presets; resolves {ok, won} once the result screen is left. */
 async function runStoryBattle({ presetIndices, partnerInstanceId = null, signal = null }) {
   if (storyBattle) return { ok: false, reason: 'BATTLE_BUSY' };
-  if (!pixiStage || pixiStage.contextLost || !pixiStage.app.ticker.started) return { ok: false, reason: 'BATTLE_NOT_READY' };
+  if (refusedByLostStage() || !pixiStage?.app.ticker.started) return { ok: false, reason: 'BATTLE_NOT_READY' };
   const previousStage = document.body.dataset.storyStage;
   delete document.body.dataset.storyStage;
   try {
@@ -4286,7 +4297,7 @@ function followStoryBattle() {
 // {ok:false, reason, abandon} when a wave could not be fought (the director offers retry or back).
 let waveDriver = null, battleStandProjector = null, activeWaveController = null;
 async function fightWaveRunWave(choose, { carrySkillCards = null } = {}) {
-  if (!pixiStage || pixiStage.contextLost || !pixiStage.app.ticker.started) return { ok: false, reason: 'BATTLE_NOT_READY' };
+  if (refusedByLostStage() || !pixiStage?.app.ticker.started) return { ok: false, reason: 'BATTLE_NOT_READY' };
   const inPlace = Boolean(activeWaveController && app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_FIELD && mountedScreen === CHAMPIONSHIP_SCREENS.BATTLE_FIELD);
   if (!inPlace) {
     if (app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_FIELD || app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_RESULT) app.exitBattle();
@@ -5199,7 +5210,7 @@ let worldMapSession = null;
 async function enterWorldMap() {
   if (worldMapSession || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT) return;
   // GOAL_CHAIN_20261211: every way in stops here while a new player's goal still holds the world map.
-  if (refusedByGoal('WORLD_MAP')) return;
+  if (refusedByGoal('WORLD_MAP') || refusedByLostStage()) return;
   worldMapSession = "OPENING";
   stopRanchTitlePreload();
   clockDriver?.setActive(false);
@@ -5242,7 +5253,7 @@ async function enterWorldMap() {
       // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B: the pick screen's 超頻協議 key; the stake is spent as the trip starts.
       overclock: {
         frame: () => app.getOverclockFrame?.('WORLD') ?? null,
-        start: () => { const started = app.startOverclock('WORLD'); if (started.ok) autosave.request(); else showGameToast(journeyText(`reason.${started.reason}`)); return started; },
+        start: () => { if (refusedByLostStage()) return { ok: false, reason: 'BATTLE_NOT_READY' }; const started = app.startOverclock('WORLD'); if (started.ok) autosave.request(); else showGameToast(journeyText(`reason.${started.reason}`)); return started; },
         clear: () => app.clearOverclock?.('WORLD'),
         text: (key, vars) => journeyText(key, vars)
       },
@@ -5268,6 +5279,7 @@ function arenaDevicePort() { try { return createChampionshipDataArenaPort({ stor
 async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResult = null, reopen = null, home = null, room = false } = {}) {
   stopRanchTitlePreload();
   if (dataArenaSession || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT || !dataArenaButton?.isConnected) return;
+  if (refusedByLostStage()) return;
   dataArenaButton.disabled = true;
   dataArenaSession = "OPENING";
   clockDriver?.setActive(false);
@@ -5353,7 +5365,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       // Online 3v3 by room number (ONLINE_ARENA_3V3_20261217): no account needed; hidden while no server is set.
       online: onlineConfig.arenaServer ? { server: onlineConfig.arenaServer, tamerName: app.getOpeningState?.()?.trainerName ?? '', enterRoom: room === true && !campaign } : null,
       // Sponsor stake contracts (AWAKENING_OVERDRIVE_20261109): the one armed in the battle menu rides the next cup or relay.
-      sponsor: { begin: (power) => { const result = app.beginArenaSponsorContract?.(power) ?? null;
+      sponsor: { begin: (power) => { if (refusedByLostStage()) return null; const result = app.beginArenaSponsorContract?.(power) ?? null;
           showSponsorNotice(result?.ok ? result : null, result?.ok ? null : app.takeSponsorRefusal?.() ?? null); return result; },
         settle: (stats) => { const settled = app.settleArenaSponsorContract?.(stats) ?? null; autosave?.request('data-arena-sponsor'); return settled; } },
       onExit: restoreBattle,

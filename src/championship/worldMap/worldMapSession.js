@@ -588,7 +588,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
     // A key let go counts at any time: released behind a card, it must not keep the tamer walking afterwards.
     if (event.type === 'keyup') { keys.delete(key); return; }
-    if (busy || !hud.isConnected || asking()) return;
+    if (busy || !hud.isConnected || isChoiceDialogOpen() || asking()) return;
     // The partner fights on its own in this mode (Owner 2026-12-01: the player controls only the tamer). E: burst evolution.
     if (event.type === 'keydown' && !event.repeat && key === 'e') { battle?.burst?.(); return; }
     // 1 2 3 pick a boon while the choice is open (they use supplies otherwise).
