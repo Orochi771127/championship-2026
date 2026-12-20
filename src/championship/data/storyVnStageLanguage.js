@@ -12,7 +12,7 @@ const poses = {
   lord: ["record", "reach", "stop"], subaruMon: ["shield"]
 };
 export const STAGE_BEAT_TYPES = Object.freeze(["cam", "strike", "cutin", "still", "weather", "light",
-  "nameEat", "nameBack", "knock", "crowd", "music", "together", "prop"]);
+  "nameEat", "nameBack", "knock", "write", "crowd", "music", "together", "prop"]);
 export const STAGE_ACTIONS = Object.freeze(["idle", "walk", "run", "cheer", "attack", "special", "hit", "guard",
   "down", "getup", "sleep", "eat", "jump", "shake", "turn", "nod", "reach", "hide"]);
 export const STAGE_MUSIC = Object.freeze({
@@ -83,6 +83,8 @@ export function validateStageBeats(beats, { cast, speakers, moods } = {}) {
         case "light": oneOf("to", light); break;
         case "nameEat": actor("who"); if (b.letters !== undefined) check(integer(b.letters, 1, 256), "letters"); break;
         case "nameBack": actor("who"); check(text(b.textKey), "textKey"); break;
+        case "write":
+          oneOf("id", ["rice"]); check(text(b.promptKey), "promptKey"); break;
         case "knock":
           oneOf("from", ["partner", "player"]); if (b.prompt !== undefined) check(text(b.prompt), "prompt"); break;
         case "crowd": oneOf("mood", ["cheer", "flat", "gone", "lights"]); break;

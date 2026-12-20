@@ -1,0 +1,101 @@
+/* Chapter 8. All lettering and playable strokes sit above the painted rice. */
+.cm-vn-lunch {
+  position: absolute; inset: 0; overflow: hidden; z-index: 4;
+  background: linear-gradient(#36264122, #20132766), var(--vn-backdrop) center / cover;
+}
+.cm-vn-lunch [hidden], .cm-vn-lunch[hidden] { display: none; }
+.cm-vn-lunch img:not(.cm-vn-actor__portrait) {
+  position: absolute; max-width: none; pointer-events: none; user-select: none;
+}
+.cm-vn-lunch__frame {
+  position: absolute; inset: calc(62px + env(safe-area-inset-top)) 0 calc(var(--vn-box-h) + var(--vn-safe-b) + 18px);
+  container-type: size;
+}
+.cm-vn-lunch__table { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cm-vn-lunch__subaru {
+  height: min(105cqh, 143cqw); left: 50%; bottom: -5%; translate: -50% 0;
+  filter: drop-shadow(1px 5px 4px #270e263d);
+}
+.cm-vn-lunch__tray {
+  --zoom: 0; --wide: min(94cqw, 136cqh); --macro: max(566px, min(118cqh, 185cqw - 68px));
+  width: calc(var(--wide) + (var(--macro) - var(--wide)) * var(--zoom));
+  aspect-ratio: 1562 / 1007; position: absolute; left: 50%; top: 48%;
+  translate: calc(-50% + var(--zoom) * 18%) -50%;
+  filter: drop-shadow(1px 9px 6px #49201966);
+}
+.cm-vn-lunch__box, .cm-vn-lunch__lid, .cm-vn-lunch__rice, .cm-vn-lunch__laugh {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+}
+.cm-vn-lunch__square { position: absolute; left: 5.5%; top: 9%; width: 53%; aspect-ratio: 1; }
+.cm-vn-lunch__rice { outline: none; pointer-events: none; }
+.cm-vn-lunch__rice[data-writing] { pointer-events: auto; touch-action: none; cursor: crosshair; }
+.cm-vn-lunch__chopsticks { width: 57%; translate: -2% -98%; z-index: 2; }
+.cm-vn-lunch__lid { transform-origin: 50% 0; }
+.cm-vn-lunch__chicken, .cm-vn-lunch__egg, .cm-vn-lunch__hand { filter: drop-shadow(1px 4px 3px #5c261c80); }
+.cm-vn-lunch__chicken { width: 38%; left: 59%; top: 35%; }
+.cm-vn-lunch__tray .cm-vn-lunch__egg { width: 16%; left: 70%; top: 6%; }
+.cm-vn-lunch__hand { left: -21%; top: 22%; width: 91%; }
+.cm-vn-lunch__steam { left: 33%; top: -26%; width: 16%; }
+.cm-vn-lunch__steam + .cm-vn-lunch__steam { left: 71%; top: -8%; width: 13%; }
+.cm-vn-lunch__controls {
+  position: absolute; top: 71%; inset-inline: var(--vn-safe-x); text-align: center;
+  color: var(--ax-ink); font-weight: var(--fw-heavy); font-size: calc(16px * var(--text-scale, 1));
+}
+.cm-vn-lunch__hint {
+  display: block; width: fit-content; max-width: 100%; margin: 0 auto 14px;
+  padding: 5px 12px; border-radius: var(--r-tag); background: var(--ax-paper);
+}
+.cm-vn-lunch__button {
+  min-height: 46px; min-width: 96px; margin-inline: 6px; padding: 6px 14px; font: inherit;
+  color: var(--ax-ink); border: var(--ax-border); border-radius: var(--r-control);
+  background: var(--ax-white); box-shadow: 0 4px 0 var(--ax-ink); cursor: pointer;
+}
+.cm-vn-lunch__button:last-child { background: var(--ax-yellow); }
+.cm-vn-lunch__button:active { translate: 0 3px; box-shadow: 0 1px 0 var(--ax-ink); }
+.cm-vn-lunch__close {
+  position: absolute; width: min(99cqw, 76cqh); aspect-ratio: 940/819;
+  left: 50%; top: 50%; translate: -50% -74%;
+}
+.cm-vn-lunch__rin, .cm-vn-lunch__shock, .cm-vn-lunch__lip { inset: 0; width: 100%; }
+.cm-vn-lunch__lip {
+  clip-path: polygon(19% 73%,39% 64%,46% 68%,44% 83%,47% 88%,58% 83%,70% 83%,68% 97%,29% 97%);
+  transform-origin: 48% 83%; mask-image: radial-gradient(ellipse 27% 16% at 46% 82%, black 46%, transparent);
+}
+.cm-vn-lunch__close .cm-vn-lunch__egg { width: 12%; }
+.cm-vn-lunch__sauce { width: 10%; left: 40%; top: 73%; }
+.cm-vn-lunch__close .cm-vn-lunch__tray {
+  width: 80%; left: 10%; top: 94%; translate: none;
+}
+.cm-vn-lunch__group, .cm-vn-lunch__seat {
+  position: absolute; top: 50%; left: 50%; translate: -50% -50%;
+  width: min(100cqw, 98cqh); aspect-ratio: 1;
+}
+.cm-vn-lunch__group { box-shadow: 0 10px 42px #130e2780; }
+.cm-vn-lunch__group .cm-vn-lunch__tray {
+  top: 88%; left: 58%; width: 43%; transform: scaleY(.77) rotate(-3deg);
+}
+.cm-vn-lunch__seat { pointer-events: none; z-index: 1; }
+.cm-vn-lunch__seat .cm-vn-actor { top: 94%; left: 20%; transform: none !important; }
+.cm-vn-lunch__seat .cm-vn-actor__tag { visibility: hidden; }
+.cm-vn-lunch[data-shot="F"] {
+  background: linear-gradient(#201123db,#231629e6), var(--vn-backdrop) center / cover;
+}
+@media (orientation: landscape) {
+  .cm-vn-lunch__frame { inset: max(44px, env(safe-area-inset-top)) 45% var(--vn-safe-b) var(--vn-safe-x); }
+  .cm-vn:has(.cm-vn-lunch:not([hidden])) .cm-vn__box {
+    left: 56%; bottom: 12%; height: auto; min-height: var(--vn-box-h); padding: 23px 14px 15px;
+  }
+  .cm-vn:has(.cm-vn-lunch:not([hidden])) .cm-vn__choices { width: 40%; left: 77%; bottom: 42%; }
+  .cm-vn-lunch__controls { top: 40%; left: 60%; }
+  .cm-vn-lunch__tray {
+    --macro: min(141cqh, 121cqw);
+    translate: calc(-50% + var(--zoom) * 4%) -50%;
+  }
+  .cm-vn-lunch[data-shot="D"] .cm-vn-lunch__tray:has(.cm-vn-lunch__hand:not([hidden])) {
+    --wide: min(94cqw, 108cqh); top: 61%;
+  }
+  .cm-vn-lunch__subaru { height: 103cqh; bottom: -3%; }
+}
+@media (orientation: portrait) and (max-height: 685px) {
+  .cm-vn-lunch__controls { top: auto; bottom: calc(14px + var(--vn-safe-b)); }
+}

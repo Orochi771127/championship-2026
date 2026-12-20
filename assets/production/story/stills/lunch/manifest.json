@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "rightsStatus": "ORIGINAL_GENERATED",
+  "source": "20261219-story-nameless / perform/out-lunch/masters",
+  "tool": "image_gen.imagegen",
+  "model": "built-in (model id unavailable)",
+  "format": "WebP",
+  "lossless": true,
+  "references": [
+    {
+      "source": "trainers/poses/rin/calm.png",
+      "sha256": "c973477bd3f500ca5fa25961e5712515878c7f60691755418acc634f5867164a",
+      "inputSha256": "2d3de0e7f28cf39e4278c84538f7c46258fda6808a3e9dbecff17da8dee54ab2"
+    },
+    {
+      "source": "trainers/poses/subaru/happy.png",
+      "sha256": "28f7736b3a0d91c028c8c35f68eb449e7a68424627e53d71e1204dac3d30ddb9",
+      "inputSha256": "922cdfe30e4bb8eeef5a22dd8022a376b4e2cbed59080e3a5d748c87bae58168"
+    },
+    {
+      "source": "assets/production/story/cast/lava-96/calm.webp",
+      "sha256": "21960b68b0d285b8bbd274bac6c60c3b4d2ed9dafe3f757f2f8992ae3453e63c",
+      "inputSha256": "d3c83e4aea746f1600d9891db526e700a2504240bb31141a82d05034ab529246"
+    },
+    {
+      "source": "assets/production/database-display-gap-20261018/species-153.display.d42785be5cbc1f42.webp",
+      "sha256": "d42785be5cbc1f42365e18f1044bb00dd1f4b9e488b338bb84a9433227616553",
+      "inputSha256": "4d57ce6f6e7a34c142485341025771a43fae929cc448fa5fd5321e829ca7682d"
+    }
+  ],
+  "inputs": "Rin and Subaru for style and poses. Additional lava-96 and species-153 references for laugh only.",
+  "files": [
+    {
+      "src": "assets/production/story/stills/lunch/subaru.webp",
+      "size": [
+        1024,
+        1536
+      ],
+      "bytes": 1498614,
+      "sha256": "d054ff31a20de538db14362179a04a36e0af6c755afd80698befff7e6489e97e",
+      "source": "perform/out-lunch/masters/subaru.png",
+      "sourceSha256": "0ad8df0bf76f20e589ebc5a259ff0af87991358a13ed47b76acc035dc93eeeb5"
+    },
+    {
+      "src": "assets/production/story/stills/lunch/tray.webp",
+      "size": [
+        1562,
+        1007
+      ],
+      "bytes": 2076976,
+      "sha256": "4b346971267a28a1de267f7446f0b6d819e69898f13bb7238d3aa4680dcd5e44",
+      "source": "perform/out-lunch/masters/tray.png",
+      "sourceSha256": "769f2cef1e8e325bcce3bc2ab9d4f27e30b71de0fa15c8700636a08e812631f8"
+    },
+    {
+      "src": "assets/production/story/stills/lunch/table.webp",
+      "size": [
+        1254,
+        1254
+      ],
+      "bytes": 1798274,
+      "sha256": "db2e004fd6f44cef0269867b7304cdeb8ba873161915f19df2d5c4db4153fd05",
+      "source": "perform/out-lunch/masters/table.png",
+      "sourceSha256": "3695cb5c699c0dfabbe7baa7cd3c0a1d60240358c69ae2e684193a494c2427a7"
+    },
+    {
+      "src": "assets/production/story/stills/lunch/laugh.webp",
+      "size": [
+        1254,
+        1254
+      ],
+      "bytes": 2173902,
+      "sha256": "ac90f85ab3f30c5740501a9edd923aa7c21adbe4da95d4df586b0aac5e82762a",
+      "source": "perform/out-lunch/masters/laugh.png",
+      "sourceSha256": "da27b00fa8535bea2888cb228469382f5c8b7b8812e44655a25bdd99e255e4c5"
+    },
+    {
+      "src": "assets/production/story/stills/lunch/rin.webp",
+      "size": [
+        940,
+        819
+      ],
+      "bytes": 642444,
+      "sha256": "260fff06f3f5408ebd4f849a995d302099acf502aec8a848fe0b2dd984707237",
+      "source": "perform/out-lunch/masters/rin.png",
+      "sourceSha256": "cc01bdfea92c83cba665a116698c6c02980d7352c3ed02a3ed8b932370edc286",
+      "crop": "940x819+0+0",
+      "celSha256": "d07b1be1b9fed8bd7c346c4af50c83b2978717f5cba24522609c491cd922538c"
+    },
+    {
+      "src": "assets/production/story/stills/lunch/shock.webp",
+      "size": [
+        940,
+        819
+      ],
+      "bytes": 644616,
+      "sha256": "59b86fc5a7549439e50bf803af4a5b06beea45aa82a49808f50fae5408f679eb",
+      "source": "perform/out-lunch/masters/rin.png",
+      "sourceSha256": "cc01bdfea92c83cba665a116698c6c02980d7352c3ed02a3ed8b932370edc286",
+      "crop": "940x819+933+0",
+      "celSha256": "a3fc616de4bf1831739d4ca681c7c3a221404eaa22796b061af7a05fe015efbc"
+    },
+    {
+      "src": "assets/production/story/stills/lunch/egg.webp",
+      "size": [
+        404,
+        462
+      ],
+      "bytes": 172316,
+      "sha256": "c4c5429c05f46e3a1d2fdfaadb5c9f16d68bf2a204c1dfa5a4bc8a16c5dffd56",
+      "source": "perform/out-lunch/masters/layers.png",
+      "sourceSha256": "4418d13b088988db87ead02d3c8c429b23e1c3b4eaa6af1fd835adf134372de0",
+      "crop": "404x462+114+160",
+      "celSha256": "9b7a258ccf0fac391bc549985107d51ba789ae73948b1822a1bb621c1a6fe897"
+    },
+    {
+      "src": "assets/production/story/stills/lunch/chicken.webp",
+      "size": [
+        510,
+        510
+      ],
+      "bytes": 240616,
+      "sha256": "76cc4e37f3c2813d475712ea51625820892896d924a3f27b55068c3b8a3070bf",
+      "source": "perform/out-lunch/masters/layers.png",
+      "sourceSha256": "4418d13b088988db87ead02d3c8c429b23e1c3b4eaa6af1fd835adf134372de0",
+      "crop": "510x510+681+101",
+      "celSha256": "9c129e245d33dbe6cfd6376cb9a3680b6db18b8276a0ae85a15ff79088837738"
+    },
+    {
+      "src": "assets/production/story/stills/lunch/lid.webp",
+      "size": [
+        536,
+        352
+      ],
+      "bytes": 200466,
+      "sha256": "dcb2debe5a8eba47c1a891059d0b0002943543b4289c1b144ed8656f1981e804",
+      "source": "perform/out-lunch/masters/layers.png",
+      "sourceSha256": "4418d13b088988db87ead02d3c8c429b23e1c3b4eaa6af1fd835adf134372de0",
+      "crop": "536x352+46+779",
+      "celSha256": "15e20b899668cbbcd986f4261f458208e24e564eabf3334eb4e876c76c29e7e2"
+    },
+    {
+      "src": "assets/production/story/stills/lunch/hand.webp",
+      "size": [
+        601,
+        311
+      ],
+      "bytes": 147546,
+      "sha256": "b904266e3f30032bba4a255fd33e463ec3d3c088d1404ee342cde702849ace99",
+      "source": "perform/out-lunch/masters/layers.png",
+      "sourceSha256": "4418d13b088988db87ead02d3c8c429b23e1c3b4eaa6af1fd835adf134372de0",
+      "crop": "601x311+635+800",
+      "celSha256": "7484b5802b9572d357b911e3ba060b35e012f48fee48bce1b6f5417f82cf710b"
+    },
+    {
+      "src": "assets/production/story/stills/lunch/chopsticks.webp",
+      "size": [
+        536,
+        497
+      ],
+      "bytes": 67360,
+      "sha256": "0f87c0663581e29c771e859a292df78a8b669173d37b8bfe362db39b43a89a48",
+      "source": "perform/out-lunch/masters/detail.png",
+      "sourceSha256": "580d40b5c31d16f6691f20862ff5de2300d8d12d4874f8ca1fecea4e929e1ab9",
+      "crop": "536x497+77+71",
+      "celSha256": "567078de75b203715646e0b72a858f46cb0e170e14130ce2a15108159b530fb4"
+    },
+    {
+      "src": "assets/production/story/stills/lunch/grain.webp",
+      "size": [
+        262,
+        304
+      ],
+      "bytes": 56478,
+      "sha256": "5da69d4118b70482698f187f903560e6af9b01f611efb858e8b3523b2ef3db12",
+      "source": "perform/out-lunch/masters/detail.png",
+      "sourceSha256": "580d40b5c31d16f6691f20862ff5de2300d8d12d4874f8ca1fecea4e929e1ab9",
+      "crop": "262x304+816+176",
+      "celSha256": "aac0a6fe47606ccaded94d065e21c00857a2e9fee2e5594e322e42634719c282"
+    },
+    {
+      "src": "assets/production/story/stills/lunch/sauce.webp",
+      "size": [
+        260,
+        250
+      ],
+      "bytes": 28064,
+      "sha256": "bb3a3a83f9882d27405967626ec8fce69dc7cc149a1ec3f1412abcef969c4a3c",
+      "source": "perform/out-lunch/masters/detail.png",
+      "sourceSha256": "580d40b5c31d16f6691f20862ff5de2300d8d12d4874f8ca1fecea4e929e1ab9",
+      "crop": "260x250+184+825",
+      "celSha256": "8129ddb33bde2c140de7f4b59885e291e82eb5d8c277c895db21a7ee5a706ffd"
+    },
+    {
+      "src": "assets/production/story/stills/lunch/steam.webp",
+      "size": [
+        370,
+        620
+      ],
+      "bytes": 117170,
+      "sha256": "aedbd8496367825dfb74b71eb5aa086d7cd35fe8322e48ae161a46786dacd5f8",
+      "source": "perform/out-lunch/masters/detail.png",
+      "sourceSha256": "580d40b5c31d16f6691f20862ff5de2300d8d12d4874f8ca1fecea4e929e1ab9",
+      "crop": "370x620+727+634",
+      "celSha256": "86483d16f548ed6323f41eec0bd3535c46ce3dced1388d29ed5df43bbb9d47cb"
+    }
+  ]
+}

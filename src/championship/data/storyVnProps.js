@@ -49,5 +49,6 @@ export const PROP_MARKS = Object.freeze(Object.fromEntries([
 
 export const STORY_VN_STILLS = Object.freeze(Object.fromEntries(
   "cover knot lunch candy writing crown stranger lights signed ming".split(" ").map(id =>
-    [id, { file: null, size: [1600, 900], anchor: [.5, .5], states: ["still"] }])
+    [id, { file: id === "lunch" ? "assets/production/story/stills/lunch/laugh.webp" : null,
+      size: id === "lunch" ? [1254, 1254] : [1600, 900], anchor: [.5, .5], states: ["still"] }])
 ));

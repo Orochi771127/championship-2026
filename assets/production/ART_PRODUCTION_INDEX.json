@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 906,
+    "registeredRuntimeBundles": 907,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -9611,6 +9611,19 @@
       "shippingReady": false,
       "maturity": "STORY_BUST_EXPRESSIONS_ORIGINAL_LOSSY_WEBP",
       "scope": "Story theatre only. Original cast poses and expressions. Local review, no commercial clearance."
+    },
+    {
+      "assetId": "art:story:stills:lunch:v1",
+      "manifestPath": "assets/production/story/stills/lunch/manifest.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "assistantReviewed": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "maturity": "STORY_LUNCH_ORIGINAL_LOSSLESS_WEBP",
+      "scope": "Chapter 8 lunch only. Local review, no commercial clearance."
     }
   ]
 }

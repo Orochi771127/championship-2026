@@ -572,6 +572,14 @@ export function createStoryVnStage({
     frameCast, setPlate, enter, exit, move, act, clearActors, finishBeat, reveal,
     prepare: portraits.warm, portraitStats: portraits.stats,
     prop: props.play, moon: props.rise, resetForeground() { portraits.reset(); props.clear(); },
+    // Use the actual player's animated actor at its current species scale.
+    seatPartner(seat) {
+      const wrap = actors.get("partner")?.wrap;
+      if (!wrap) return;
+      const next = wrap.nextSibling;
+      seat.append(wrap);
+      return () => ground.insertBefore(wrap, next?.parentNode === ground ? next : null);
+    },
     pause: ms => wait(ms, false),
     hold(on) {
       clock.hold(on);

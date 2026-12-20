@@ -19,6 +19,7 @@ import { storyVnText } from "../../text/storyVnText.js";
 import { createStoryVnStage, guidePortrait } from "./storyVnStage.js";
 import { createStoryVnField } from "./storyVnField.js";
 import { createStoryVnTheater } from "./storyVnTheater.js";
+import { createLunchScene } from "./storyVnLunch.js";
 
 const INTERACTIVE = new Set(["choice", "tap", "battle", "explore", "board"]);
 
@@ -106,6 +107,8 @@ export function createStoryVnDirector({
     }
     if (chapter.mapNumber === 19) { names.set("saku", t("NM_SAKU")); names.set("aichan", t("NM_AI")); }
     const samples = new Set();
+    const hasRice = chapter.beats.some(b => b.type === "write" && b.id === "rice");
+    if (hasRice) for (const key of ["noise-wipe", "shell-tap", "knock-palm"]) samples.add(key);
     for (const b of chapter.beats) {
       if (b.type === "strike") samples.add("replay-hit");
       if (b.type === "nameBack" || b.type === "knock") samples.add("shell-tap");
@@ -120,6 +123,10 @@ export function createStoryVnDirector({
     let objectiveItems = [];
     let field = null, picked = null;
     const sound = audio.cue;
+    let lunch = hasRice && theater.stageHost && doc.createElement ? createLunchScene({
+      doc, host: theater.stageHost, clock: timeline, audio, reduced: reducedMotion,
+      auto: () => theater.auto, text: t, takePartner: stage.seatPartner
+    }) : null;
 
     const speciesOf = key => key === "partner" ? partnerSpecies : cast[key]?.species ?? null;
     const castTag = key => {
@@ -132,7 +139,7 @@ export function createStoryVnDirector({
     };
     function fastForward(on) {
       skipping = Boolean(on);
-      if (skipping) { stage.finishBeat?.(); audio.stop(); }
+      if (skipping) { lunch?.skip(); stage.finishBeat?.(); audio.stop(); }
       theater.setFastForward(skipping);
     }
     const instant = () => skipping || reducedMotion;
@@ -154,7 +161,7 @@ export function createStoryVnDirector({
       return art || species != null ? { art, species, trainer: speaker.tamer } : null;
     }
     function prepare(beats, i) {
-      if (!stage.prepare || skipping) return;
+      if (!stage.prepare || skipping || lunch?.visible) return;
       const upcoming = [];
       for (let j = i; j < beats.length && upcoming.length < 3; j++) {
         const b = beats[j];
@@ -193,7 +200,7 @@ export function createStoryVnDirector({
         stage.moon?.();
       }
       const castKey = beat.alt && speaker.alt ? speaker.alt : speaker.cast;
-      const who = faceOf(beat);
+      const who = lunch?.visible ? null : faceOf(beat);
       const side = storyVnSide(castKey, (stage.keys?.() ?? []).map(key => ({ key, x: stage.xOf?.(key) })),
         { speaker: beat.speaker, last: lastSpeaker, lastSide });
       if (!skipping && !narrator && who) {
@@ -209,7 +216,7 @@ export function createStoryVnDirector({
       const caption = speaker.tamer && species !== null ? t("VN_PARTNER_OF", { name: speciesName(species) }) : "";
       for (const s of ["left", "right"]) stage.bustMood(s, { active: !narrator && !!who && s === side, mood: beat.mood ?? "calm" });
       stage.speaking(onStage && !speaker.tamer && !dark ? castKey : null);
-      if (onStage && !who && !skipping) {
+      if (onStage && !who && !skipping && !lunch?.visible) {
         if (beat.mood === "shock") stage.bubble(castKey, "!");
         else if (beat.mood === "angry") stage.bubble(castKey, "anger");
       }
@@ -364,7 +371,15 @@ export function createStoryVnDirector({
     // run must never re-enter the jump/choice loop or replay a group member.
     async function perform(b) {
       if (b.type === "line") { await line(b); return true; }
-      if (b.type === "prop") return Boolean(await stage.prop?.(b, skipping));
+      if (b.type === "prop") {
+        if (lunch && ["lunch", "egg"].includes(b.id)) {
+          clearFaces();
+          const shown = await lunch.prop(b, skipping);
+          if (b.do === "hide") { lunch.dispose(); lunch = null; }
+          return shown;
+        }
+        return Boolean(await stage.prop?.(b, skipping));
+      }
       const present = stage.has(b.who);
       stage.dropBustOf(b.who);
       if (b.type === "move") await stage.move(b.who, b.x, { instant: instant(), face: b.face ?? null });
@@ -411,6 +426,10 @@ export function createStoryVnDirector({
             await until(stage.strike?.(beat, skipping)); break;
           case "cutin": case "still":
             showReady = false;
+            if (lunch && beat.id === "lunch") {
+              await until(lunch.still(skipping, beat.ms));
+              break;
+            }
             if (!skipping) {
               const shown = stage.picture?.({ ...beat, text: beat.text ? t(beat.text) : "" }, speciesOf(beat.who));
               if (shown) {
@@ -423,6 +442,10 @@ export function createStoryVnDirector({
             break;
           case "nameEat": case "nameBack":
             await nameEvent(beat); showReady = stage.has(beat.who); break;
+          case "write":
+            theater.hideBox(); clearFaces();
+            await until(lunch?.write(t(beat.promptKey), skipping));
+            break;
           case "knock":
             // The initiating knock and the answer are a pair, even on Skip.
             if (beat.from === "player" || beats[i + 1]?.from === "player") fastForward(false);
@@ -522,7 +545,7 @@ export function createStoryVnDirector({
     running = { chapterId, theater, stage, life, field: () => field };
     theater.open({
       label: scene?.title ?? `${label}　${t(chapter.titleKey)}`,
-      onAdvance: () => stage.finishBeat?.(),
+      onAdvance: () => lunch?.advance() || stage.finishBeat?.(),
       onLog: open => stage.hold?.(open),
       onSkip: () => { if (!skipping) fastForward(true); },
       onQuit: () => life.abort()
@@ -556,7 +579,7 @@ export function createStoryVnDirector({
       if (outcome === "failed") console.warn(`STORY_VN_FAILED: ${error?.message ?? error}`);
       return { outcome, chapterId, choices, battles, log: theater.log() };
     } finally {
-      audio.dispose(); field?.dispose(); theater.close(); stage.dispose(); theater.dispose(); timeline.dispose();
+      lunch?.dispose(); audio.dispose(); field?.dispose(); theater.close(); stage.dispose(); theater.dispose(); timeline.dispose();
       running = null;
     }
   }
