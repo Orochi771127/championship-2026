@@ -85,6 +85,7 @@ test('the opening calls a window a sideways phone only when it is narrow, or ver
   const wide = blocks.filter(({ body }) => /--story-side: 258px;/.test(body));
   assert.equal(wide.length, 1);
   assert.match(wide[0].body, /\.cm-story-window \{ left: 50%; right: auto; top: calc\([^;]+; bottom: auto; width: var\(--story-wide\); aspect-ratio: 3 \/ 2; translate: -50% -50%; \}/, 'the picture stands in the middle');
+  assert.match(wide[0].body, /\.cm-story-replay__head \{ left: 16px;[^}]*width: calc\(\(100% - var\(--story-wide\)\) \/ 2 - 28px\);[^}]*white-space: normal; \}/, 'the title of the replay has the whole room beside the picture and may take a second line');
   assert.deepEqual(blocks.filter(({ body }) => /\.cm-egg-answer__egg \{ max-height:/.test(body)).map(block => block.query), [wide[0].query], 'the egg that answers uses the same windows');
   const letter = blocks.filter(({ body }) => /\.cm-opening__letter:has\(> \.cm-opening__gift\) \{ display: grid;/.test(body));
   assert.ok(letter.length === 1 && matches(letter[0].query, { width: 1280, height: 410, pointer: 'fine' }) && matches(letter[0].query, { width: 844, height: 390, pointer: 'coarse' }) && !matches(letter[0].query, { width: 1280, height: 547, pointer: 'fine' }), 'the letter lies on its side only in very short windows');

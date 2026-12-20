@@ -1360,7 +1360,7 @@ dialog.cm-dialog[data-variant="tutorial-guide"][open] { animation: ob-holo-in 42
     --story-wide: min(calc(100% - 2 * var(--story-side)), calc((100 * var(--cm-vh, 1vh) - var(--story-high) - var(--story-low)) * 1.5));
   }
   #cm-opening .cm-story-window { left: 50%; right: auto; top: calc(50% + (var(--story-high) - var(--story-low)) / 2); bottom: auto; width: var(--story-wide); aspect-ratio: 3 / 2; translate: -50% -50%; }
-  #cm-opening .cm-story-replay__head { left: 16px; right: auto; top: calc(84px + env(safe-area-inset-top, 0px)); width: calc(var(--story-side) - 26px); translate: none; align-items: flex-start; white-space: normal; }
+  #cm-opening .cm-story-replay__head { left: 16px; right: auto; top: calc(84px + env(safe-area-inset-top, 0px)); width: calc((100% - var(--story-wide)) / 2 - 28px); translate: none; align-items: flex-start; white-space: normal; }
   #cm-opening .cm-story-replay__bar { display: none; }
   #cm-opening .cm-opening-story .cm-cutscene__chapter { flex: 0 1 auto; max-width: calc(var(--story-side) - 26px); margin-right: auto; }
   #cm-opening .cm-opening-story .cm-cutscene__pips { position: absolute; left: 0; top: 50px; width: calc(var(--story-side) - 40px); }
