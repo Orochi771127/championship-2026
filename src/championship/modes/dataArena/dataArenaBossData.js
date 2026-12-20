@@ -116,3 +116,24 @@ export const LAME_FOOT = {
     { hp: .33, strings: [['eruption'], ['leap', 'stomp'], ['wave', 'breath'], ['rocks', 'wave', 'stomp'], ['stomp', 'leap']] }
   ]
 };
+
+// Stage 4-6. A shield knight whose string never stops: it does what it was taught, to the beat, and looks at
+// nobody. What stands in front of the shield hardly marks it; whoever gets round it does. Strings run two moves
+// together with no gap between them, and only the shield driven into the ice gives an opening.
+export const SHIELD_OATH = {
+  id: 'SHIELD', kind: 'BOSS', field: 'field_zb04_01', music: 'south_pole_siege', speciesId: 'species-153',
+  hp: 2050, maxHpStrike: .055, radius: 103, stride: 168, leash: 248, rest: 1.5, link: .2, ...CONQUEST,
+  shield: { arc: 2.3, front: .35, back: 1.1 },
+  moves: {
+    slam: { shape: 'CRACK', radius: 272, rays: 7, width: 100, gap: .7, windup: 1.3, damage: .34, rest: 2.8 },
+    bash: { shape: 'ARC', radius: 400, arc: 1.75, windup: 1.2, damage: .28 },
+    rush: { shape: 'RUSH', length: 1460, width: 230, stop: 430, windup: 1.15, damage: .32 },
+    wall: { shape: 'WALL', length: 1460, width: 190, count: 7, windup: 1.3, damage: .3 },
+    whiteout: { shape: 'ALL', reach: .87, windup: 3.2, damage: .7, rest: 2.6 }
+  },
+  phases: [
+    { hp: 1, strings: [['slam'], ['bash', 'bash'], ['rush', 'slam']] },
+    { hp: .66, strings: [['bash', 'slam'], ['wall', 'rush'], ['bash', 'bash', 'slam']] },
+    { hp: .33, strings: [['whiteout'], ['rush', 'rush', 'slam'], ['wall', 'bash'], ['bash', 'slam'], ['wall', 'slam']] }
+  ]
+};

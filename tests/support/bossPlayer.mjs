@@ -17,7 +17,7 @@ function wayOut(w, p, r) {
   }
   return {};
 }
-export function playBoss({ zone, tier='NORMAL', seed=1, power=1, react=.25, reads=.8, swap=true, patient=false, guards=false, gap=430, team=TEAM }) {
+export function playBoss({ zone, tier='NORMAL', seed=1, power=1, react=.25, reads=.8, swap=true, patient=false, guards=false, gap=430, flank=false, team=TEAM }) {
   let roll = seed*7919+13;
   const random = () => (roll = (roll*48271)%2147483647)/2147483647;
   const sim = createDataArenaSimulation({ seed, mode:'RELAY', relayRules:'pb', moveSystem:'v2', relayArenaId:'field_bm02_01',
@@ -29,18 +29,23 @@ export function playBoss({ zone, tier='NORMAL', seed=1, power=1, react=.25, read
   for (; steps<60*600 && s.mode!=='ENDED'; steps++) {
     const w = b.warning, dx = r.x-p.x, dy = r.y-p.y, d = Math.hypot(dx,dy)||1;
     if (w && b.serial !== serial) { serial = b.serial; read = random() < reads; }
-    const awake = w && read && w.windup-b.left > react, held = awake || b.action==='WALK' && b.left<.3 || patient && !(b.action==='REST' && b.left>.45);
+    const awake = w && read && w.windup-b.left > react, held = awake || b.action==='WALK' && b.left<.3 || patient && !(b.action==='REST' && b.left>.45) && !(flank && w && b.left>.7 && Math.cos(Math.atan2(-dy,-dx)-b.face)<Math.cos(1.2));
     const strike = held ? {} : { autoAim:true, fire:true, burst:true, ult:b.action==='REST', ...(steps%16===0 ? { cast:Math.floor(steps/16)%4 } : {}) };
     // A patient player keeps out of arm's length and steps in only for the opening.
     const keep = patient && b.action!=='REST' ? gap : 155, go = d>keep ? 1 : d<keep-110 && courtRatio(p.x-60*dx/d,p.y-60*dy/d,25)<1 ? -1 : 0;
     let input = { moveX:go*dx/d, moveY:go*dy/d, ...strike };
+    // Round to its back while the shield is up: along the circle, the shorter way.
+    if (flank && b.face!=null && b.action!=='REST') {
+      const a = Math.atan2(-dy,-dx), turn = Math.atan2(Math.sin(a-b.face),Math.cos(a-b.face));
+      if (Math.abs(turn)<1.6) { const way = turn>=0 ? 1 : -1; input = { moveX:-Math.sin(a)*way+.25*go*dx/d, moveY:Math.cos(a)*way+.25*go*dy/d, ...strike }; }
+    }
     if (awake && bossContains(w,p)) {
       if (w.shape==='ALL') input = b.left>.8 ? { autoAim:true, fire:true } : { guard:b.left<.22 };
       else {
         const out = wayOut(w,p,r), left = out?.left ?? b.left;
         if (out) input = guards && left<.1 && !p.dashCharges && (p.guardCooldown ?? 0)<=0 ? { guard:true } : { moveX:out.moveX, moveY:out.moveY, dash:left<=.1 };
       }
-    } else if (awake && bossContains(w,{ x:p.x+48*go*dx/d, y:p.y+48*go*dy/d })) input = { ...strike };
+    } else if (awake && bossContains(w,{ x:p.x+48*(flank ? input.moveX : go*dx/d), y:p.y+48*(flank ? input.moveY : go*dy/d) })) input = { ...strike };
     if (swap && !awake && p.hp<p.maxHp*.3) {
       const mates = s.relay.team.map((m,i) => ({ i, share:(m.hp??0)/(m.maxHp||1) })).filter(m => m.i!==s.relay.active && m.share>.5);
       if (mates.length) input.switchPartner = mates[0].i+1;

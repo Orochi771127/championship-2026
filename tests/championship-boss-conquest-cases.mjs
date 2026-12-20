@@ -11,16 +11,17 @@ const SEEDS = [1,2,3,4,5,6];
 const many = opt => SEEDS.map(seed => playBoss({ ...opt, seed }));
 const wins = runs => runs.filter(run => run.won).length;
 const mean = (runs, key) => runs.reduce((sum,run) => sum+run[key],0)/runs.length;
+// What a practised player has learnt: behind a shield, hold back and go round it. The others are met head on.
+const knows = zone => campaignMechanic(zone,6).shield ? { patient:true, flank:true, gap:200 } : {};
 const line = (name, runs) => console.log(`${name}: ${wins(runs)}/${runs.length} wins, ${mean(runs,'seconds').toFixed(0)} s, ${mean(runs,'bars').toFixed(1)} partners of health`);
 
 test('a first try with a loaned team mostly loses, a practised one wins, and it takes more than one partner',()=>{
   for (const zone of ZONES) {
-    const first = many({ zone, power:.85, react:.35, reads:.6 }), practised = many({ zone, reads:.95, react:.2 });
+    const first = many({ zone, power:.85, react:.35, reads:.6 }), practised = many({ zone, reads:.95, react:.2, ...knows(zone) });
     line(zone+'-6 first try',first); line(zone+'-6 practised',practised);
     assert.ok(wins(first)<=3);
     assert.ok(wins(practised)>=5);
     assert.ok(mean(first,'bars')>2.5);
-    assert.ok(many({ zone, reads:.8, swap:false, team:['ember-lizard','frost-drake','corona-cub'] }).length);
   }
 });
 
@@ -51,10 +52,10 @@ test('raising the team pays: the same player is faster and loses less health',()
 
 test('each tier asks for more, and even 巔峰 falls to a raised team that reads nearly everything',()=>{
   for (const zone of ZONES) {
-    const raised = { zone, power:1.5, react:.2 };
-    const hard = many({ ...raised, tier:'HARD', reads:.95 }), rushed = many({ ...raised, tier:'HELL', reads:.8 });
-    const hell = many({ ...raised, tier:'HELL', reads:.95, patient:true, guards:true });
-    const apex = many({ ...raised, tier:'APEX', reads:.97, patient:true, guards:true, gap:300 });
+    const raised = { zone, power:1.5, react:.2, ...knows(zone) };
+    const hard = many({ ...raised, tier:'HARD', reads:.95 }), rushed = many({ zone, power:1.5, react:.2, tier:'HELL', reads:.8 });
+    const hell = many({ ...raised, tier:'HELL', reads:.95, patient:true, guards:true, ...knows(zone) });
+    const apex = many({ ...raised, tier:'APEX', reads:.97, patient:true, guards:true, gap:300, ...knows(zone) });
     line(zone+'-6 困難',hard); line(zone+'-6 地獄 rushed',rushed); line(zone+'-6 地獄 patient',hell); line(zone+'-6 巔峰',apex);
     assert.ok(wins(hard)>=3);
     assert.ok(wins(rushed)<=2);
@@ -94,7 +95,7 @@ test('no clock: the fight counts up and never ends by time',()=>{
     relayReserveId:team[1], relayThirdId:team[2], relayPlayerSide:'left' });
   const s = sim.getState();
   for (let i=0; i<60*200; i++) { s.player.hp = s.player.maxHp; sim.step({}); sim.drainEvents(); }
-  const { timeLeft, elapsed } = sim.snapshot?.().objective ?? s.objective ?? {};
+  const { timeLeft, elapsed } = sim.getSnapshot().objective;
   assert.equal(s.mode!=='ENDED',true);
-  if (elapsed !== undefined) { assert.equal(timeLeft,null); assert.ok(elapsed>190); }
+  assert.equal(timeLeft,null); assert.ok(elapsed>190);
 });

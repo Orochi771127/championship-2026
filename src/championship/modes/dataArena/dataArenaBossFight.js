@@ -144,17 +144,37 @@ function sectorPart(p, r0, r1, from, arcLength, born, at) {
   return { x:p.x, y:p.y, r0, r1, from, arc:arcLength, born, at, done:false, areas:sector(p,r0,r1,from,arcLength) };
 }
 
+// A strip of ground along `aim`, `side` px off the line and `width` across.
+function lane(p, aim, width, length, side=0, from=0) {
+  const l = point(point(p,aim,from), aim-Math.PI/2, width/2-side), r = point(point(p,aim,from), aim+Math.PI/2, width/2+side);
+  return [l, point(l, aim, length-from), point(r, aim, length-from), r];
+}
+// Split ice: one crack runs straight at the partner, so backing off in a line is not enough.
+const rays = (move, boss, aim) => Array.from({length:move.rays},(_,i)=>lane(boss,aim+i*TAU/move.rays,move.width,1500,0,move.radius*.72)).map(clip).filter(a=>a.length>=3);
+
 export function bossWarning(move, boss, target, old=[]) {
   const { x, y } = boss, aim = bearing(boss, target);
   const disk = (p) => arc(p, move.radius, 0, TAU, 56).slice(1);
   let areas, centres, parts, dry;
   switch (move.shape) {
     case 'LANE': {
-      const l = point(boss, aim-Math.PI/2, move.width/2);
-      const r = point(boss, aim+Math.PI/2, move.width/2);
-      areas = [[l, point(l, aim, move.length), point(r, aim, move.length), r]];
+      areas = [lane(boss,aim,move.width,move.length)];
       break;
     }
+    case 'RUSH': areas = [lane(boss,aim,move.width,move.length)]; break;
+    // A row of shields across the court with one place left open, next to the partner and on the side with more court.
+    case 'WALL': {
+      const beside = way => point(target,aim+Math.PI/2,way*move.width);
+      const open = courtRatio(beside(1).x,beside(1).y)<=courtRatio(beside(-1).x,beside(-1).y) ? 1 : -1;
+      areas = Array.from({length:move.count},(_,i)=>i-(move.count-1)/2).filter(i=>i!==open).map(i=>lane(boss,aim,move.width,move.length,i*move.width));
+      break;
+    }
+    // The shield comes down, then the ice gives.
+    case 'CRACK':
+      parts = [circlePart(boss,move.radius,0,move.windup),
+        { x, y, rays:true, aim, n:move.rays, born:move.gap, at:move.windup+move.gap, done:false, areas:rays(move,boss,aim) }];
+      areas = parts.flatMap(p=>p.areas);
+      break;
     case 'FALL': {
       // Two separate fruit shadows, never a wall across the court.
       const a = point(target, aim+Math.PI/2, move.radius*2.22);
@@ -201,6 +221,25 @@ export function bossWarning(move, boss, target, old=[]) {
   return w;
 }
 
+const middle = poly => ({ x:poly.reduce((v,q)=>v+q.x,0)/poly.length, y:poly.reduce((v,q)=>v+q.y,0)/poly.length });
+// The part of a strip the ink has reached, running out from p along `aim`.
+function upTo(line, p, aim, t) {
+  const dx=Math.cos(aim), dy=Math.sin(aim), project=q=>(q.x-p.x)*dx+(q.y-p.y)*dy;
+  const along=line.map(project), near=Math.max(0,Math.min(...along)), stop=near+(Math.max(...along)-near)*t;
+  const out=[];
+  let a=line.at(-1), u=project(a);
+  for (const b of line) {
+    const v=project(b);
+    if ((v<=stop)!==(u<=stop)) {
+      const f=(stop-u)/(v-u);
+      out.push({x:a.x+(b.x-a.x)*f, y:a.y+(b.y-a.y)*f});
+    }
+    if (v<=stop) out.push(b);
+    a=b; u=v;
+  }
+  return out;
+}
+
 // The moving ink is strictly inside the advertised footprint. Grow the
 // concave sectors from the safe bore before clipping to the play surface.
 export function bossFill(w, t) {
@@ -210,6 +249,7 @@ export function bossFill(w, t) {
     const k=Math.min(1,(w.span*t-p.born)/(p.at-p.born));
     if (!(k>0)) return [];
     if (p.arc) return sector(p,p.r0,p.r0+(p.r1-p.r0)*k,p.from,p.arc);
+    if (p.rays) return p.areas.map(a=>upTo(a,p,bearing(p,middle(a)),k)).filter(a=>a.length>=3);
     return p.areas.map(poly=>{
       const cx=poly.reduce((v,q)=>v+q.x,0)/poly.length, cy=poly.reduce((v,q)=>v+q.y,0)/poly.length;
       return poly.map(q=>({x:cx+(q.x-cx)*k,y:cy+(q.y-cy)*k}));
@@ -224,23 +264,7 @@ export function bossFill(w, t) {
   if (w.shape === 'GAPS') {
     return gapAreas(w,w.aim,w.inner,w.inner+(w.outer-w.inner)*t,w.wedge).map(clip).filter(a=>a.length>=3);
   }
-  if (w.shape === 'LANE') {
-    const dx=Math.cos(w.aim), dy=Math.sin(w.aim);
-    const project=p=>(p.x-w.x)*dx+(p.y-w.y)*dy;
-    const line=w.areas[0], stop=Math.max(...line.map(project))*t;
-    const out=[];
-    let a=line.at(-1), u=project(a);
-    for (const b of line) {
-      const v=project(b);
-      if ((v<=stop)!==(u<=stop)) {
-        const f=(stop-u)/(v-u);
-        out.push({x:a.x+(b.x-a.x)*f, y:a.y+(b.y-a.y)*f});
-      }
-      if (v<=stop) out.push(b);
-      a=b; u=v;
-    }
-    return [out];
-  }
+  if (w.shape === 'LANE' || w.shape === 'RUSH' || w.shape === 'WALL') return w.areas.map(a=>upTo(a,w,w.aim,t)).filter(a=>a.length>=3);
   // The arc and disks remain convex after clipping. A fruit centre may
   // itself be beyond the court, so start at the clipped disk's centroid.
   return w.areas.map(poly=>{
@@ -275,7 +299,8 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
   const home = { x:body.x, y:body.y }, tempo = spec.tempo ?? 1;
   const state = { tier:spec.tier ?? 'NORMAL', leash:spec.leash, phase:1, action:'ENTER', left:0, age:0, serial:0, warning:null, impact:null, multiplier:spec.armor, kneel:false, endured:false };
   let anchor = home;
-  let string = 0, index = 0, stepFrom, stepTo, duration, autoGoal, dry = [];
+  let string = 0, index = 0, stepFrom, stepTo, duration, autoGoal, dry = [], rush = null, rang = 0;
+  if (spec.shield) state.face = bearing(body,player);
   const current = () => spec.phases[state.phase-1].strings[string];
   const cue = (beat,part) => emit({ type:'BOSS_BEAT', beat, ...(part==null ? {} : {part}), phase:state.phase, move:state.move,
     shape:spec.moves[state.move]?.shape, windup:spec.moves[state.move]?.windup, x:body.x, y:body.y });
@@ -292,7 +317,7 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
   function walk() {
     state.move = current()[index];
     const shape = spec.moves[state.move].shape, chase = shape === 'CHASE' || shape === 'BREACH';
-    enter('WALK', (chase || !index ? 1.14 : .36)/tempo);
+    enter('WALK', (chase || !index ? 1.14 : spec.link ?? .36)/tempo);
     stepFrom = { x:body.x, y:body.y };
     const turn = state.serial%2 ? 1 : -1;
     const angle = bearing(body, player) + (chase ? 0 : turn*(range(body,player)<210 ? 1.7 : .43));
@@ -303,6 +328,7 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     if (range(stepTo,body)<24) stepTo = point(home, bearing(home,body)+turn*.52, spec.leash*.83);
   }
   function face(angle) {
+    state.face = angle;
     body.facing8 = facing8(angle);
     if (Math.abs(Math.cos(angle))>.03) body.facing = Math.cos(angle)>0 ? 1 : -1;
   }
@@ -338,6 +364,7 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
   function step(dt) {
     if (body.hp<=0) return;
     fade(dt);
+    rang = Math.max(0,rang-dt);
     if (player.hp<=0 || body.homeRun) {
       state.warning = null;
       enter('ENTER',0);
@@ -356,6 +383,12 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
       body.x=x; body.y=y; anchor = {x,y};
       face(bearing(stepFrom,stepTo));
     }
+    // Behind its shield it goes where it struck, and stays on its own ground.
+    if (state.action==='LAND' && rush) {
+      const k = 1-(state.left/duration)**2, p = { x:rush.from.x+(rush.to.x-rush.from.x)*k, y:rush.from.y+(rush.to.y-rush.from.y)*k };
+      body.vx = (p.x-body.x)/dt; body.vy = (p.y-body.y)/dt;
+      body.x=p.x; body.y=p.y; anchor = p;
+    }
     // Show the director the pending footprint from the end of the stride.
     // Aim can still track the player until the actual WARN locks it.
     if (state.action==='WALK') state.preview=bossWarning(spec.moves[state.move],stepTo,player,dry);
@@ -371,6 +404,12 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
         strike(w,w);
       }
       enter('LAND',.32/tempo);
+      rush = null;
+      if (w.shape==='RUSH') {
+        let d = spec.moves[state.move].stop;
+        while (d>0 && range(point(body,w.aim,d),home)>spec.leash) d -= 6;
+        rush = { from:{ x:body.x, y:body.y }, to:point(body,w.aim,Math.max(0,d)) };
+      }
       return;
     }
     const next = spec.phases[state.phase];
@@ -394,6 +433,15 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
       enter('REST',state.endured ? rest : rest/tempo); cue(state.kneel ? 'KNEEL' : 'REST'); state.endured = false; return;
     }
     walk();
+  }
+  // What a blow from `from` does to it. A raised shield covers its front; the opening is when the shield is down.
+  function taken(from) {
+    const f = spec.shield;
+    if (!f || state.submerged || state.action==='REST') return state.multiplier;
+    const turn = Math.abs(Math.atan2(Math.sin(bearing(body,from)-state.face),Math.cos(bearing(body,from)-state.face)));
+    if (turn>f.arc/2) return f.back;
+    if (!rang) { rang = .3; emit({ type:'BOSS_BEAT', beat:'BLOCK', phase:state.phase, move:state.move, angle:bearing(body,from), x:body.x, y:body.y }); }
+    return f.front;
   }
   // Anchor the trunk independently of knockback/grab animations. A dash can
   // cross the trunk. On ordinary contact slide the partner around its roots.
@@ -472,6 +520,6 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     state.warning = null;
     enter(body.hp<=0 ? 'DOWN' : 'WIN',0);
   }
-  return { state, step, settle, assist, end, fade };
+  return { state, step, settle, assist, taken, end, fade };
 }
 
