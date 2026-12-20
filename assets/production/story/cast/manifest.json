@@ -1,0 +1,1417 @@
+{
+  "schemaVersion": 1,
+  "rightsStatus": "ORIGINAL_GENERATED",
+  "source": "20261219-story-nameless / project cast designs, trainers/poses and xiaowan/bear",
+  "lists": {
+    "LIST-A.json": "4037d1a1628ba839b190b16e4f9a6a404bc50d9b2aaac2c6f4dcc3c10c7ffbb5",
+    "LIST-B.json": "4035b253232daa0f21e6a5a182cfde67a31a53743735933f972c15435e082fea"
+  },
+  "format": "WebP",
+  "size": [
+    1024,
+    1536
+  ],
+  "quality": 84,
+  "files": [
+    {
+      "src": "assets/production/story/cast/rin/serious.webp",
+      "sha256": "478319a2d628b5a84674c3bade4e859fe5bf25a4af90f4e6ca63f3795b8497f3",
+      "bytes": 176618,
+      "face": [
+        580,
+        384,
+        416
+      ],
+      "source": "trainers/poses/rin/serious.png",
+      "sourceSha256": "a21228daec2434446719a27ff22ae837246f6586c2adeea46e74857bf9281c05"
+    },
+    {
+      "src": "assets/production/story/cast/rin/talk.webp",
+      "sha256": "cd8efdbf5e1ab0179d7a8f43b20beaef367171f55117c8c2772192818003d91b",
+      "bytes": 164404,
+      "face": [
+        584,
+        388,
+        416
+      ],
+      "source": "trainers/poses/rin/talk.png",
+      "sourceSha256": "064b22777c1035519966a3353191ef5de99140f89527d80571f21cab601be3ba"
+    },
+    {
+      "src": "assets/production/story/cast/rin/calm.webp",
+      "sha256": "d7e8a9186152452b71a69fecfb091ddcd63c8b1e736a505a7885de47ca372714",
+      "bytes": 180444,
+      "face": [
+        580,
+        384,
+        416
+      ],
+      "source": "trainers/poses/rin/calm.png",
+      "sourceSha256": "c973477bd3f500ca5fa25961e5712515878c7f60691755418acc634f5867164a"
+    },
+    {
+      "src": "assets/production/story/cast/rin/think.webp",
+      "sha256": "c8387c620cdcc992eb100477824647aa2b54b00696ef890d829e4b1250df8f01",
+      "bytes": 153832,
+      "face": [
+        580,
+        400,
+        416
+      ],
+      "source": "trainers/poses/rin/think.png",
+      "sourceSha256": "af059d832ce5ed7292af7138bb47889cd8163dc8b6da41805f546910cc39fe22"
+    },
+    {
+      "src": "assets/production/story/cast/rin/angry.webp",
+      "sha256": "c7ca40dd167e3b789221d6d1a548e6d854239e275c74381aed52fb35e51260ff",
+      "bytes": 199398,
+      "face": [
+        592,
+        416,
+        416
+      ],
+      "source": "trainers/poses/rin/angry.png",
+      "sourceSha256": "9295a1605597a06181b817e242288c09329d3de76ad6095f2e1ad9e1b4a7ecbf"
+    },
+    {
+      "src": "assets/production/story/cast/rin/happy.webp",
+      "sha256": "e339bfe26564d7f16a63b80fe5fbc4177d8e5c775c0cff9e0ab5ec6a4e0b78eb",
+      "bytes": 160570,
+      "face": [
+        580,
+        404,
+        416
+      ],
+      "source": "trainers/poses/rin/happy.png",
+      "sourceSha256": "54bbf885529b67f90d2cb7c3bb0b573803817f0d16324d1621a113c796528c92"
+    },
+    {
+      "src": "assets/production/story/cast/rin/sad.webp",
+      "sha256": "8990d31371e9677c5b5add493f8414b593d40b25b4958a957d434052f3ef60f5",
+      "bytes": 171168,
+      "face": [
+        560,
+        404,
+        416
+      ],
+      "source": "trainers/poses/rin/sad.png",
+      "sourceSha256": "8399a64646df9999ded9ce533d50cea892d1e67451e55c33f417086a379271ca"
+    },
+    {
+      "src": "assets/production/story/cast/rin/shock.webp",
+      "sha256": "2a44bb5054dc3da5ec40cd6f2f0f02b8593ab9f12b2c21d4246f5ca3e6dd87ef",
+      "bytes": 198904,
+      "face": [
+        576,
+        376,
+        416
+      ],
+      "source": "trainers/poses/rin/shock.png",
+      "sourceSha256": "154748521822cfcd11fb88f01246dbab7f3e0ae5464c307769eb8d78cbf6d337"
+    },
+    {
+      "src": "assets/production/story/cast/rin/span.webp",
+      "sha256": "e5733a376e73187e0217ca3854bcc849dceadb38cd0bef4543f5ad7952556f6d",
+      "bytes": 198856,
+      "face": [
+        584,
+        388,
+        416
+      ],
+      "source": "trainers/poses/rin/span.png",
+      "sourceSha256": "3717b5efa95ea00f13962ad3a72fe4cdd5ee11242f080aac0d244beb3300ca3b"
+    },
+    {
+      "src": "assets/production/story/cast/rin/bandage.webp",
+      "sha256": "5b3b2c4658b1926a8a8e7842282faeadd2fc783d60dfa5428cea58461b235997",
+      "bytes": 176680,
+      "face": [
+        512,
+        384,
+        416
+      ],
+      "source": "trainers/poses/rin/bandage.png",
+      "sourceSha256": "963c31c1b28a142ef34c0d58d15d27688abf147740596b60cb3615d9f18bfd5e"
+    },
+    {
+      "src": "assets/production/story/cast/rin/scissors.webp",
+      "sha256": "144c8fd11555f8538dc7e7a2075ad3afbd613a219b8c1547160d5a85ffdb6e8a",
+      "bytes": 178260,
+      "face": [
+        580,
+        384,
+        416
+      ],
+      "source": "trainers/poses/rin/scissors.png",
+      "sourceSha256": "b122b1c62c62d14e5ed248fbea609f7ed04b00a18f924c73753122213f107a91"
+    },
+    {
+      "src": "assets/production/story/cast/subaru/happy.webp",
+      "sha256": "baaa8c0384a2d48e93eb7978c8b8521a56efd9dab7e091d742d6ce6036538afe",
+      "bytes": 309380,
+      "face": [
+        596,
+        384,
+        416
+      ],
+      "source": "trainers/poses/subaru/happy.png",
+      "sourceSha256": "28f7736b3a0d91c028c8c35f68eb449e7a68424627e53d71e1204dac3d30ddb9"
+    },
+    {
+      "src": "assets/production/story/cast/subaru/talk.webp",
+      "sha256": "730ab539e2a962059e84c8571f016981de2dd129585c761a4a1f0145a22503d2",
+      "bytes": 284644,
+      "face": [
+        596,
+        388,
+        416
+      ],
+      "source": "trainers/poses/subaru/talk.png",
+      "sourceSha256": "b7ed8f3f90aada7f42672b23b4d7cff332028978600290242bef21706fbb5761"
+    },
+    {
+      "src": "assets/production/story/cast/subaru/calm.webp",
+      "sha256": "9b76de3510f51b953b4e411ba2bf7e5379d5e7aeeee36a348b830ae857a64fc0",
+      "bytes": 258606,
+      "face": [
+        592,
+        384,
+        416
+      ],
+      "source": "trainers/poses/subaru/calm.png",
+      "sourceSha256": "2d6c6edf274a0a886e391c224c607db37d8f7d8b11181d0b39b66f6acb01a5ef"
+    },
+    {
+      "src": "assets/production/story/cast/subaru/think.webp",
+      "sha256": "07a772b43605af3b78c292eb4523780c4ff0450dfafee22e255f9c2beccddce1",
+      "bytes": 259910,
+      "face": [
+        604,
+        376,
+        416
+      ],
+      "source": "trainers/poses/subaru/think.png",
+      "sourceSha256": "954362394b48cbf418925e27b9e2aa5b48290b91287b7e40fc572bc868e5750e"
+    },
+    {
+      "src": "assets/production/story/cast/subaru/serious.webp",
+      "sha256": "ba9d9268d9ca57431a7b328f86d797467fc9a2c79f44bb5085f7ed8a5019dd4a",
+      "bytes": 295764,
+      "face": [
+        596,
+        488,
+        416
+      ],
+      "source": "trainers/poses/subaru/serious.png",
+      "sourceSha256": "a2737bbe6f607ee01b5d8d028817fb822660089d7c04c7dfc93f02cc903dc403"
+    },
+    {
+      "src": "assets/production/story/cast/subaru/sad.webp",
+      "sha256": "effe65033261bfe755e55eec32d74fbd5550097ed69c9c71db0f0b3a95491a95",
+      "bytes": 256020,
+      "face": [
+        580,
+        416,
+        416
+      ],
+      "source": "trainers/poses/subaru/sad.png",
+      "sourceSha256": "c8709623c6713d50d45575adba7e77accedd839a1955c4c0e85ce65bf000a924"
+    },
+    {
+      "src": "assets/production/story/cast/subaru/shock.webp",
+      "sha256": "2314f4a39fb47e475c3863a191c462e14f4e58ff9a7109ff4aafae16ea745dcb",
+      "bytes": 309220,
+      "face": [
+        596,
+        460,
+        416
+      ],
+      "source": "trainers/poses/subaru/shock.png",
+      "sourceSha256": "4b053dea109e9f8493a10131faa45706eadbc1b6631beda957d35838c0476bb9"
+    },
+    {
+      "src": "assets/production/story/cast/subaru/fold.webp",
+      "sha256": "a0e413a3e34cf8747e84ecae04a6475b5f5ae177c9d30c4acd4b1a9178701605",
+      "bytes": 273590,
+      "face": [
+        600,
+        480,
+        416
+      ],
+      "source": "trainers/poses/subaru/fold.png",
+      "sourceSha256": "f400e5c101bbb75c91aef5e1895bf753face528121f3e8adeb72a7145d13c57a"
+    },
+    {
+      "src": "assets/production/story/cast/subaru/wipe.webp",
+      "sha256": "6e3506699949760268aedfe21b3e5742b5b6cabfcda84e821e13241395350a40",
+      "bytes": 298558,
+      "face": [
+        592,
+        384,
+        416
+      ],
+      "source": "trainers/poses/subaru/wipe.png",
+      "sourceSha256": "b106f271f22c88057d840253a686b7132103e950c1b658550f3fc02d234052b0"
+    },
+    {
+      "src": "assets/production/story/cast/subaru/bow.webp",
+      "sha256": "0f3bda938713f3f302c318fdf3790d6103e9a5f320a46562d712987e62aeafe7",
+      "bytes": 254904,
+      "face": [
+        560,
+        528,
+        416
+      ],
+      "source": "trainers/poses/subaru/bow.png",
+      "sourceSha256": "ecd24ffec25ccab3e4bca9992cc6821dd7e8614f556492617283d29f5be38083"
+    },
+    {
+      "src": "assets/production/story/cast/hush/talk.webp",
+      "sha256": "bc50e45137ab788ddb13259a5256d3439e9504ce59cbd3187014997f5bf0b464",
+      "bytes": 157324,
+      "face": [
+        584,
+        392,
+        432
+      ],
+      "source": "trainers/poses/hush/talk.png",
+      "sourceSha256": "a936175232525d4a60cfb96889842427d841c24bbc2edcf41e6ab191a039d75f"
+    },
+    {
+      "src": "assets/production/story/cast/hush/calm.webp",
+      "sha256": "93904849526ecc59377dabd182382c8c5fbdc84f845fd4c5938263f84289b3b2",
+      "bytes": 144022,
+      "face": [
+        564,
+        392,
+        432
+      ],
+      "source": "trainers/poses/hush/calm.png",
+      "sourceSha256": "126b37ae76cec25e1b086609f6933df10acdc46ac208910affb22bb337acd43c"
+    },
+    {
+      "src": "assets/production/story/cast/hush/think.webp",
+      "sha256": "e3327dd67aef3aba9aed81917bfd25f4e2cb89c5198f5b8bf0d07168cdf8cfbf",
+      "bytes": 151274,
+      "face": [
+        580,
+        384,
+        432
+      ],
+      "source": "trainers/poses/hush/think.png",
+      "sourceSha256": "28c837510aa5b64861a97037531145c2b74182d4ffb590f0d0976d70a609a931"
+    },
+    {
+      "src": "assets/production/story/cast/hush/serious.webp",
+      "sha256": "cc319fcd64d1231d896ffc603449505c715d4175c4435ee47e3c591f5c71868b",
+      "bytes": 177402,
+      "face": [
+        516,
+        392,
+        416
+      ],
+      "source": "trainers/poses/hush/serious.png",
+      "sourceSha256": "75cfd97497fe002a6c21c80f9d44c0d748a76bda07bade8a59355fabc782434d"
+    },
+    {
+      "src": "assets/production/story/cast/hush/sad.webp",
+      "sha256": "56c96aa579474332b1be396ef383be30127e004675db988b32a809232c2bc04d",
+      "bytes": 137958,
+      "face": [
+        572,
+        448,
+        432
+      ],
+      "source": "trainers/poses/hush/sad.png",
+      "sourceSha256": "6ab1c485420162c830ada3077192fb53e572a86048b6b5ba3e33cb032be74046"
+    },
+    {
+      "src": "assets/production/story/cast/hush/shock.webp",
+      "sha256": "f4dd2cd6f8a3fc5353cf6a1670993081152f6ebdf957a55e662f77b740cb13d4",
+      "bytes": 158554,
+      "face": [
+        584,
+        376,
+        432
+      ],
+      "source": "trainers/poses/hush/shock.png",
+      "sourceSha256": "2693820cfb82b77762ee90fef8d0e38429a6abfc3a4facdb11d77ec995e59062"
+    },
+    {
+      "src": "assets/production/story/cast/hush/palm.webp",
+      "sha256": "8bf4c6f0379f5f6361f2e8dcbf7d5feaf091b18549685fb6cb8c6612b0f5f0b3",
+      "bytes": 147678,
+      "face": [
+        564,
+        392,
+        432
+      ],
+      "source": "trainers/poses/hush/palm.png",
+      "sourceSha256": "8d975ae0c4b00b6e7a71edb4d44cc1f92dd6ad13eeb1b7df55baab5023062874"
+    },
+    {
+      "src": "assets/production/story/cast/hush/copy.webp",
+      "sha256": "c322a7041ab751e77e1a7053a513b7ff33a630514969017f682b8bd8edda646f",
+      "bytes": 154600,
+      "face": [
+        580,
+        448,
+        432
+      ],
+      "source": "trainers/poses/hush/copy.png",
+      "sourceSha256": "bf7330bfe9a2f341bd6ede0654f39b34761863500dd7e47dcc4a07d6b1311fd4"
+    },
+    {
+      "src": "assets/production/story/cast/victor/happy.webp",
+      "sha256": "151a4b462f3b9b80b3ef510c8948b0fd501a7da771a87bd91f63668fbdacd3a7",
+      "bytes": 145304,
+      "face": [
+        556,
+        408,
+        432
+      ],
+      "source": "trainers/poses/victor/happy.png",
+      "sourceSha256": "fe71e4f698733f8cbb86b64fae366a6394ceb733bd31fca696c43b33ad1fe4ab"
+    },
+    {
+      "src": "assets/production/story/cast/victor/talk.webp",
+      "sha256": "ad8cfed347c1023c11ffdde8717aa7d819e98e5a29504a8bffb08e09d071fbbd",
+      "bytes": 158830,
+      "face": [
+        552,
+        400,
+        432
+      ],
+      "source": "trainers/poses/victor/talk.png",
+      "sourceSha256": "8db5e80aa57dacaea79159af80a7c9d6e5eba4b577ab059aa5765c2a35b68ad4"
+    },
+    {
+      "src": "assets/production/story/cast/victor/calm.webp",
+      "sha256": "c86d1ffe8f1d50d21b4fba51753b273aac8e6429d7f1ea457c9b9407ae122909",
+      "bytes": 146178,
+      "face": [
+        552,
+        392,
+        432
+      ],
+      "source": "trainers/poses/victor/calm.png",
+      "sourceSha256": "991045a69ebf563f6c9729d957fb3329b20f3964604898a1d1af6b03dc0002e2"
+    },
+    {
+      "src": "assets/production/story/cast/victor/think.webp",
+      "sha256": "568428f255e3af56596771134534c6dc405266780963576a3efb6af197494637",
+      "bytes": 144584,
+      "face": [
+        560,
+        424,
+        432
+      ],
+      "source": "trainers/poses/victor/think.png",
+      "sourceSha256": "7ecbdf3bb4cec9f55978868afdbf7b7aab201a58dc0c430d4a71bbded4cffc2c"
+    },
+    {
+      "src": "assets/production/story/cast/victor/serious.webp",
+      "sha256": "d4b1325be132263c2c4a3a5e54eea3ca5a3b45123c0c23580e41c2bb3fd3ba6a",
+      "bytes": 176106,
+      "face": [
+        540,
+        496,
+        432
+      ],
+      "source": "trainers/poses/victor/serious.png",
+      "sourceSha256": "e523b73a09f2dcd7b7473df7358265be4b3f7371392d30212b95922e1a847983"
+    },
+    {
+      "src": "assets/production/story/cast/victor/shock.webp",
+      "sha256": "b6c850fcf4e96732707ee118e683bc986e03fef85f54ddb73679c1f141795c64",
+      "bytes": 167492,
+      "face": [
+        532,
+        416,
+        432
+      ],
+      "source": "trainers/poses/victor/shock.png",
+      "sourceSha256": "9c43d12ef0966a7bfb17b70bafb89ae4adc834f7709d3eff951d4c54d5b7f98d"
+    },
+    {
+      "src": "assets/production/story/cast/victor/sell.webp",
+      "sha256": "f1ad0049d1facc0ea35e1dd61c64c214ee86e3ca0e384073cfb2f60a4d709a21",
+      "bytes": 183098,
+      "face": [
+        544,
+        400,
+        432
+      ],
+      "source": "trainers/poses/victor/sell.png",
+      "sourceSha256": "110f350ea4dd3014481ddee58d5eb8c62d148ac8314d93cb09d6d96960433a98"
+    },
+    {
+      "src": "assets/production/story/cast/victor/cuff.webp",
+      "sha256": "33d45ed153c397f3d9e0e743828160e975c18e65cffc091b837144dba61c8965",
+      "bytes": 183850,
+      "face": [
+        556,
+        404,
+        432
+      ],
+      "source": "trainers/poses/victor/cuff.png",
+      "sourceSha256": "f8c6e27a6b210f55532f422e934976cec4f5ac5246f20e38fd5e104c3881f23d"
+    },
+    {
+      "src": "assets/production/story/cast/host/happy.webp",
+      "sha256": "e7dae0aa73173febeecebfeedb60c7c0c574986c53d53e23799d662a0b550694",
+      "bytes": 238100,
+      "face": [
+        596,
+        396,
+        416
+      ],
+      "source": "trainers/poses/host/happy.png",
+      "sourceSha256": "a432bb8466098289d4df15beff5b5fac7ae994aeb793e18df64171f3b3c6dd90"
+    },
+    {
+      "src": "assets/production/story/cast/host/talk.webp",
+      "sha256": "22efe7a5e8ce4b74f930c42c4957e5f89710d6b34f70aeab8d82faf178779360",
+      "bytes": 247602,
+      "face": [
+        576,
+        408,
+        416
+      ],
+      "source": "trainers/poses/host/talk.png",
+      "sourceSha256": "0d6df323710d7d2f419938495f7aaa13d409139439fb1a59c13adf0e71bdd828"
+    },
+    {
+      "src": "assets/production/story/cast/host/think.webp",
+      "sha256": "7144f19fc80f6d7444952f191315a3660c951d37a6a64a1d3987f4a83de21644",
+      "bytes": 213586,
+      "face": [
+        592,
+        388,
+        416
+      ],
+      "source": "trainers/poses/host/think.png",
+      "sourceSha256": "c67e7a91efe2056721bf558cb1e26caa190db7b35dff497e07e57672418537fb"
+    },
+    {
+      "src": "assets/production/story/cast/host/serious.webp",
+      "sha256": "af309d491f863fba443e90df38e3658deeb632bc230b14498c6f33b5880fe50f",
+      "bytes": 227574,
+      "face": [
+        584,
+        376,
+        416
+      ],
+      "source": "trainers/poses/host/serious.png",
+      "sourceSha256": "2032c1e0132769586b5413800299ef3f2905cc1c090c5e725aecc0c51971660b"
+    },
+    {
+      "src": "assets/production/story/cast/host/sad.webp",
+      "sha256": "6d876365e43e6555b915e847e40384f7cf74048c365a38bc4b4a46df01a6907e",
+      "bytes": 235216,
+      "face": [
+        608,
+        456,
+        416
+      ],
+      "source": "trainers/poses/host/sad.png",
+      "sourceSha256": "397dcaefe3dfd42753927bca8a5aead0f11ba135e01be94fc47562556ce25061"
+    },
+    {
+      "src": "assets/production/story/cast/host/shock.webp",
+      "sha256": "9b164a77fb80b96e5fcd8cff7e42efe661c59723f6c8b0201ae247fdb10414fe",
+      "bytes": 231008,
+      "face": [
+        528,
+        408,
+        416
+      ],
+      "source": "trainers/poses/host/shock.png",
+      "sourceSha256": "824037b65188125e6161c62b2c5b3711849f134b9b7d4ffd3b251e8d8e87ff0e"
+    },
+    {
+      "src": "assets/production/story/cast/host/stage.webp",
+      "sha256": "350991beb5abf9b6b601b467effc1f75c7cb86d81e98556c31397582e2105fce",
+      "bytes": 254738,
+      "face": [
+        560,
+        392,
+        416
+      ],
+      "source": "trainers/poses/host/stage.png",
+      "sourceSha256": "6813ac9115024e8b401cd11d0191890fdf05af8fcb70fa4b053b72ffcb4709b9"
+    },
+    {
+      "src": "assets/production/story/cast/host/bare.webp",
+      "sha256": "597b589f2854b481b80651fa904f161f7f8bc2c8fc18e01ec0fd70c28f63b170",
+      "bytes": 245398,
+      "face": [
+        544,
+        392,
+        416
+      ],
+      "source": "trainers/poses/host/bare.png",
+      "sourceSha256": "6fdefb602f52c98a752c03987407c1e187dd6d987680407a62c851a71a40eac9"
+    },
+    {
+      "src": "assets/production/story/cast/shizu/calm.webp",
+      "sha256": "f95467a096640df3f6cd870cde3bc01ca197db888608982ef579e56d754f9d18",
+      "bytes": 179360,
+      "face": [
+        543,
+        399,
+        399
+      ],
+      "source": "trainers/poses/shizu/calm.png",
+      "sourceSha256": "6c14cb34230059872d3a9326da394dfb93898688b91c7bb005b48a88d20a224f"
+    },
+    {
+      "src": "assets/production/story/cast/shizu/talk.webp",
+      "sha256": "e3d990af858a51ab6d4b28af7e98288ba4689f66901211c3b9a9e637038f631b",
+      "bytes": 153006,
+      "face": [
+        543,
+        399,
+        389
+      ],
+      "source": "trainers/poses/shizu/talk.png",
+      "sourceSha256": "389ec6628078f4f4eb565bfe4f5bf94f09554b62c5760108761a90a399ddc043"
+    },
+    {
+      "src": "assets/production/story/cast/shizu/serious.webp",
+      "sha256": "19b69275ef5dc1ae38a08f40c8c78d4dd431c80b3cdab488a1d52656132d42a4",
+      "bytes": 155782,
+      "face": [
+        538,
+        399,
+        391
+      ],
+      "source": "trainers/poses/shizu/serious.png",
+      "sourceSha256": "8f0ec531d46cab0f1f89540433450d5284afc11ba3da1333cfd55e2380e927fc"
+    },
+    {
+      "src": "assets/production/story/cast/shizu/sad.webp",
+      "sha256": "6e7bef8433d37840af1f8f73f161ac1c7b4a4312229415fb26eb2ae2970882f8",
+      "bytes": 153548,
+      "face": [
+        538,
+        425,
+        378
+      ],
+      "source": "trainers/poses/shizu/sad.png",
+      "sourceSha256": "857b37d684506af2518b08194c48faf7f9b56716c1afe0b321357945d6cd3658"
+    },
+    {
+      "src": "assets/production/story/cast/shizu/curtain.webp",
+      "sha256": "c10b3a8e75b3cb9b5497dc2ec198de6382caa5386b4b4ba3573fce67655aad41",
+      "bytes": 176668,
+      "face": [
+        543,
+        399,
+        370
+      ],
+      "source": "trainers/poses/shizu/curtain.png",
+      "sourceSha256": "b1927c16c5755a13578b99ac49ac815e8e829ab9a1bb4b63451637c8f24aba06"
+    },
+    {
+      "src": "assets/production/story/cast/eileen/serious.webp",
+      "sha256": "e99f65e8c653aab239c7afa5c4f6e0ee5003ee008090e28282f8833293c266b1",
+      "bytes": 187062,
+      "face": [
+        568,
+        399,
+        369
+      ],
+      "source": "trainers/poses/eileen/serious.png",
+      "sourceSha256": "30c662fc150d7e841bae0cf458b4bec8c6e2ef86b467d7c9286fd710211ffce1"
+    },
+    {
+      "src": "assets/production/story/cast/eileen/talk.webp",
+      "sha256": "b903254d2e28576f5ce5200f923cff00bdb09a738c3c012b991b92b1243098b2",
+      "bytes": 179080,
+      "face": [
+        568,
+        399,
+        369
+      ],
+      "source": "trainers/poses/eileen/talk.png",
+      "sourceSha256": "1d3904d05b71a52fb5ab93663d8a267029458dd17108be023a83530bd79ae2ae"
+    },
+    {
+      "src": "assets/production/story/cast/eileen/calm.webp",
+      "sha256": "c8036965754267b2dd27e1f30b282bdc62f20e22a1df5b0e268cd0ebde715b7f",
+      "bytes": 157214,
+      "face": [
+        568,
+        399,
+        369
+      ],
+      "source": "trainers/poses/eileen/calm.png",
+      "sourceSha256": "a9c786859bc2a42b6f84401376d88709020b18428de474113e55cb4a55557e12"
+    },
+    {
+      "src": "assets/production/story/cast/eileen/think.webp",
+      "sha256": "0505a00b88447436bbdb1685831ee4fb1706a64ee840a771db9505e0304c83c1",
+      "bytes": 164004,
+      "face": [
+        568,
+        451,
+        348
+      ],
+      "source": "trainers/poses/eileen/think.png",
+      "sourceSha256": "7032add74700d7f203617ed92817586f38131a715c83de3602eb9c94de22d7a2"
+    },
+    {
+      "src": "assets/production/story/cast/eileen/shock.webp",
+      "sha256": "84176f1cddfbb35c3aaaf0ac4d3694de87196dd4b7aed089e7dcb85c159bd1ad",
+      "bytes": 1233024,
+      "face": [
+        601,
+        409,
+        348
+      ],
+      "source": "20261221-story-inserts/out/masters/shock.png",
+      "sourceSha256": "d8f5997c9d5690f4c3c9d42d3f3c3beeb6d57da9a93aeb69715b9673cd0e02e9",
+      "lossless": true,
+      "tool": "image_gen.imagegen",
+      "editInputs": [
+        {
+          "source": "20261221-story-inserts/out/masters/ref/eileen.png",
+          "sha256": "11f9a355bf2562033061fd7351fb3c18085f75efb40f53d3136ffb205c704ad0"
+        }
+      ]
+    },
+    {
+      "src": "assets/production/story/cast/eileen/stop.webp",
+      "sha256": "c72ba5afe10ecba43f1fc9d07d4e78a04e7e667875a7617134ee6c61f6a56029",
+      "bytes": 172396,
+      "face": [
+        563,
+        399,
+        369
+      ],
+      "source": "trainers/poses/eileen/stop.png",
+      "sourceSha256": "ee4c1b38949579bce21b4bb9bf8937755db60c9abf9f90300c8f7238e749ba56"
+    },
+    {
+      "src": "assets/production/story/cast/oran/happy.webp",
+      "sha256": "6cce907468f4e4371500936e22f65eb6aced6e6a3589e8c58819034cd4bd7f14",
+      "bytes": 180826,
+      "face": [
+        563,
+        415,
+        389
+      ],
+      "source": "trainers/poses/oran/happy.png",
+      "sourceSha256": "95b06d9409e923725d5b9c091344b7ae440910fe65229b0dd5338ce363108dde"
+    },
+    {
+      "src": "assets/production/story/cast/oran/talk.webp",
+      "sha256": "b287b2a501d8e2635207652b85907b1df2898a009cfb366d4fef3d6e1c0deb1c",
+      "bytes": 201522,
+      "face": [
+        543,
+        420,
+        389
+      ],
+      "source": "trainers/poses/oran/talk.png",
+      "sourceSha256": "5aa6fe69d707770acc9680dbcc0aadd63724f57d3c32b6ffb0a145c0bb11ad43"
+    },
+    {
+      "src": "assets/production/story/cast/oran/think.webp",
+      "sha256": "45728358047e24da2785d48cacc7d2c39ce26bc234ebb922ceb00e3e5c647931",
+      "bytes": 208168,
+      "face": [
+        563,
+        466,
+        389
+      ],
+      "source": "trainers/poses/oran/think.png",
+      "sourceSha256": "c6a5797a1d547015cc2b3ba0f490e18747ef9fa15e9f7b2f87bb9e515ec5c340"
+    },
+    {
+      "src": "assets/production/story/cast/oran/serious.webp",
+      "sha256": "e37e427e3f5eea76c356aa9755b6cdf0f0f74811b7d7f994e5d22be49e28b3b1",
+      "bytes": 166854,
+      "face": [
+        558,
+        420,
+        390
+      ],
+      "source": "trainers/poses/oran/serious.png",
+      "sourceSha256": "9bc8aa1b3706e06799ff7bb2c75c19cf565d1bc02fc68fd1df29bfdf3030549d"
+    },
+    {
+      "src": "assets/production/story/cast/oran/shock.webp",
+      "sha256": "567426d0daeabe4fc9ea599945b97e75edac1dc985a6eff74683736e5febcab0",
+      "bytes": 212424,
+      "face": [
+        543,
+        430,
+        379
+      ],
+      "source": "trainers/poses/oran/shock.png",
+      "sourceSha256": "a7be26c7ffe2abc1baff5bc83014f9f4024aefb495ee922fc042cbeff3a6e533"
+    },
+    {
+      "src": "assets/production/story/cast/oran/form.webp",
+      "sha256": "b9d3a002828ba27f55874d2284deda08eb66425e0d6664ecd5917e90a7ff13d6",
+      "bytes": 181126,
+      "face": [
+        568,
+        430,
+        389
+      ],
+      "source": "trainers/poses/oran/form.png",
+      "sourceSha256": "b43ee7929f2da63b17f7e55e3fc07b714fa2bb061b9e85f24925b9ca4b716809"
+    },
+    {
+      "src": "assets/production/story/cast/bard/angry.webp",
+      "sha256": "eec8fa06efad99a462cb67718b7c63b20afc5915cac0cde8474c767d2293b5a2",
+      "bytes": 202438,
+      "face": [
+        599,
+        425,
+        358
+      ],
+      "source": "trainers/poses/bard/angry.png",
+      "sourceSha256": "d329077968e5cc0604f203f9464d13f5633b4989c217c4c86fc319538d78aa91"
+    },
+    {
+      "src": "assets/production/story/cast/bard/talk.webp",
+      "sha256": "79a8fb30221f741ab6f99d419e4eef503b2edd42041d656f7deeb233becfb11c",
+      "bytes": 207532,
+      "face": [
+        604,
+        445,
+        357
+      ],
+      "source": "trainers/poses/bard/talk.png",
+      "sourceSha256": "f7017aca9fec92de8db275241fbc6b6682e8cbf4827dd2e9df74d357f03f5e1c"
+    },
+    {
+      "src": "assets/production/story/cast/bard/happy.webp",
+      "sha256": "12be9b91fae900e4ccc13a6856a4b3b5661366f442ab2cd81f8e9646d0b63335",
+      "bytes": 168572,
+      "face": [
+        594,
+        430,
+        359
+      ],
+      "source": "trainers/poses/bard/happy.png",
+      "sourceSha256": "8a491ef36a243c3c16d1ecc2d94fcce9bb0d2b6ae7284557da199d62b73344ab"
+    },
+    {
+      "src": "assets/production/story/cast/bard/serious.webp",
+      "sha256": "a63567aa5c630c3e93b2c5d07e57c4f4e6e8e7a011d7d5439433ef3116b0965d",
+      "bytes": 197660,
+      "face": [
+        589,
+        425,
+        359
+      ],
+      "source": "trainers/poses/bard/serious.png",
+      "sourceSha256": "60e8246b8c46ebbc3df2083077ea2a1af2ad0c8bad15805f2c3a7db042be58fd"
+    },
+    {
+      "src": "assets/production/story/cast/bard/shock.webp",
+      "sha256": "48bf38976dd784fe872ae72a5df9626e4d3d809b68fea584a2ad6af887530f7c",
+      "bytes": 196280,
+      "face": [
+        579,
+        420,
+        355
+      ],
+      "source": "trainers/poses/bard/shock.png",
+      "sourceSha256": "4c14d753585924dbfa56feae7de1e18426851d1328be9f037a345fa1b4391567"
+    },
+    {
+      "src": "assets/production/story/cast/bard/rope.webp",
+      "sha256": "3cc08bdbdd7dc975c0133cfd1eba09a35615923ab45a33e578f8c8bf2f4b17fb",
+      "bytes": 266920,
+      "face": [
+        625,
+        430,
+        343
+      ],
+      "source": "trainers/poses/bard/rope.png",
+      "sourceSha256": "b2016a433ca3b4949d10191d2ab22b4f1ad6d96ddb995b3c94d063e7cd8dc74e"
+    },
+    {
+      "src": "assets/production/story/cast/saku/calm.webp",
+      "sha256": "2c56ddcc515f3627120bfc0533bacdf91893c5dac7816c7504c97e15c634c588",
+      "bytes": 155586,
+      "face": [
+        550,
+        277,
+        228
+      ],
+      "source": "trainers/poses/saku/calm.png",
+      "sourceSha256": "6fd0eb3d581b9fc61afafd6910d5a9289e4c5fc74bae740c406fa50eca48a365"
+    },
+    {
+      "src": "assets/production/story/cast/saku/talk.webp",
+      "sha256": "dcb15b6afcaa012d9d9119bc565c6d12f4936444425fe9e408dd91e8bbece3ae",
+      "bytes": 168384,
+      "face": [
+        540,
+        277,
+        223
+      ],
+      "source": "trainers/poses/saku/talk.png",
+      "sourceSha256": "8814e94e472e0beaa3b8823c699388d481cc3c8901888e6b25d60a41a1b5b5a1"
+    },
+    {
+      "src": "assets/production/story/cast/saku/happy.webp",
+      "sha256": "68da07ae9a74f91437faefc92a6959ee17853050b4aee16e1111333bf9c6a7f5",
+      "bytes": 147198,
+      "face": [
+        546,
+        277,
+        223
+      ],
+      "source": "trainers/poses/saku/happy.png",
+      "sourceSha256": "f9257dcd7615b2dbcb89a0940731df6da4530c93294a43a5182c9f8924421fc1"
+    },
+    {
+      "src": "assets/production/story/cast/saku/think.webp",
+      "sha256": "4ddf2cbb68e4f0a43a032d7c7ad44af81f8eaceedee33434209a6757d19cc91a",
+      "bytes": 140570,
+      "face": [
+        561,
+        273,
+        228
+      ],
+      "source": "trainers/poses/saku/think.png",
+      "sourceSha256": "d5d10633cbdbfe3241d4b2dae1e924b5c9391d76ba6aeb7d6deed4a66bc360a8"
+    },
+    {
+      "src": "assets/production/story/cast/saku/serious.webp",
+      "sha256": "8ddedacf9f174ec1490981fd40f33ab27646fef0543b95d46e3102189d4af0d7",
+      "bytes": 139828,
+      "face": [
+        546,
+        277,
+        228
+      ],
+      "source": "trainers/poses/saku/serious.png",
+      "sourceSha256": "3a91fc8baefb08bcef77775985080360ae83c3a1d482088ef540adaae76f3e13"
+    },
+    {
+      "src": "assets/production/story/cast/saku/sad.webp",
+      "sha256": "998b24af3a9b64a4cda67532817149c5d3e7074a88416c97e9dfdfda0afd8e78",
+      "bytes": 166246,
+      "face": [
+        546,
+        356,
+        228
+      ],
+      "source": "trainers/poses/saku/sad.png",
+      "sourceSha256": "fed7d8494207b8bd72b0a143adbca36dda822e9f25722523f6e8450e9d62f892"
+    },
+    {
+      "src": "assets/production/story/cast/saku/shock.webp",
+      "sha256": "78ea1c9963aff04cf1123d50ef11a00ffa8f6d9faf68f0185e3384457128bf81",
+      "bytes": 171854,
+      "face": [
+        555,
+        277,
+        223
+      ],
+      "source": "trainers/poses/saku/shock.png",
+      "sourceSha256": "6b7b90034e916a493c155409b2d1eee392456763ba8bac89f9311babb986e8e7"
+    },
+    {
+      "src": "assets/production/story/cast/saku/chin.webp",
+      "sha256": "3f3f227cf28efcab8f3f622403682e82798634ff150f0a80d5916c2fccd15ea7",
+      "bytes": 141282,
+      "face": [
+        550,
+        311,
+        245
+      ],
+      "source": "trainers/poses/saku/chin.png",
+      "sourceSha256": "686dff0a5bcf90c76a40c9f47fc97c1654db1676df9be6af0703ce61d2f37c71"
+    },
+    {
+      "src": "assets/production/story/cast/saku/palm.webp",
+      "sha256": "8c68975aa7866084e3067e15d72940651c80059c03aa0a2fb7d0c7f6c447fee0",
+      "bytes": 161394,
+      "face": [
+        555,
+        297,
+        228
+      ],
+      "source": "trainers/poses/saku/palm.png",
+      "sourceSha256": "05b86509095c7019ef5a74a07472aab63d096f802036a65d95b7a0b77526d616"
+    },
+    {
+      "src": "assets/production/story/cast/saku/stool.webp",
+      "sha256": "d9fe13429aa275c7fef4661e5f27ede38a740f74c6243c0afe66bfcaa3bc3b19",
+      "bytes": 154344,
+      "face": [
+        565,
+        292,
+        228
+      ],
+      "source": "trainers/poses/saku/stool.png",
+      "sourceSha256": "9afddd904d46cc73f4c762984630ccb24e686826a94121f798b0c7432fba0927"
+    },
+    {
+      "src": "assets/production/story/cast/saku-bear/calm.webp",
+      "sha256": "37369b1f3ff0f76ab9b8183eb77cdfffbc571d722c884e0f2602e8bfb26729d4",
+      "bytes": 148592,
+      "face": [
+        489,
+        432,
+        298
+      ],
+      "source": "trainers/poses/saku-bear/calm.png",
+      "sourceSha256": "5f2bf1e053cf957ab5fd9e44d0d6d2d0d2025a8c29a97f5b923ffefdaf1386e1"
+    },
+    {
+      "src": "assets/production/story/cast/saku-bear/talk.webp",
+      "sha256": "ba87f84fae4ad76b1ef88b9cae49309e68f3d89f1869118ad81b2f443fa81f08",
+      "bytes": 142006,
+      "face": [
+        479,
+        446,
+        298
+      ],
+      "source": "trainers/poses/saku-bear/talk.png",
+      "sourceSha256": "3bae6b08dbc4f5ae23c79bbb8e60eedb474e2cfefb79d3f3c5144f8608e1df1a"
+    },
+    {
+      "src": "assets/production/story/cast/saku-bear/happy.webp",
+      "sha256": "918cbc7237fb73501c421bcec463a7a347a4a24566a975bfa817a8dc18700b61",
+      "bytes": 156260,
+      "face": [
+        489,
+        427,
+        298
+      ],
+      "source": "trainers/poses/saku-bear/happy.png",
+      "sourceSha256": "01a9f756c2a95e138427b1d7ba0873a2e1ea8a7dc0d0f0aca29e53813ca39692"
+    },
+    {
+      "src": "assets/production/story/cast/saku-bear/think.webp",
+      "sha256": "e4e8d3a693b17eb2a8d2f5d996e2afe855e46ec8a5d374f85b57592ab750db95",
+      "bytes": 136998,
+      "face": [
+        498,
+        441,
+        298
+      ],
+      "source": "trainers/poses/saku-bear/think.png",
+      "sourceSha256": "f3d9f233a2c1cf61ab5e3ae85e2ab7e4891f55af7b01c5121d8bde939e821dea"
+    },
+    {
+      "src": "assets/production/story/cast/saku-bear/serious.webp",
+      "sha256": "6c7fd9ea75115ca2ae7c4e2b814664b4e6da93b4cbffb3c05822abf41f28ff28",
+      "bytes": 165996,
+      "face": [
+        507,
+        441,
+        298
+      ],
+      "source": "trainers/poses/saku-bear/serious.png",
+      "sourceSha256": "df2999d6203e2961533805e162a9bb72f3b8258d5c58ffc177aeac6290afa07a"
+    },
+    {
+      "src": "assets/production/story/cast/saku-bear/sad.webp",
+      "sha256": "7d33130daa3c8a1d34d2cd137a2fc29cbf5509fc963233d5beca43193309b947",
+      "bytes": 144880,
+      "face": [
+        489,
+        502,
+        298
+      ],
+      "source": "trainers/poses/saku-bear/sad.png",
+      "sourceSha256": "47873ec45caeedf4e2d714943af64d0e77cb6ce294fa2628695c2f705cf8c4e8"
+    },
+    {
+      "src": "assets/production/story/cast/saku-bear/shock.webp",
+      "sha256": "11039358603a4aaa5500d8927714116363f9fc787688251dc0edaa17d8111585",
+      "bytes": 151442,
+      "face": [
+        479,
+        437,
+        298
+      ],
+      "source": "trainers/poses/saku-bear/shock.png",
+      "sourceSha256": "f9bfe9bea1923bbb34a84d57d4d9b8d968775f5d788faaa56ca445cecc68a5df"
+    },
+    {
+      "src": "assets/production/story/cast/saku-bear/chin.webp",
+      "sha256": "7f9d319b817fa5f897d1f41d2c72811a9562af1e06c3588110197b8c39cf3bc1",
+      "bytes": 156804,
+      "face": [
+        484,
+        441,
+        298
+      ],
+      "source": "trainers/poses/saku-bear/chin.png",
+      "sourceSha256": "a6460a13e85089d7e4940eb58cafd2513a9680618c42cfa25b575f605b1c1d61"
+    },
+    {
+      "src": "assets/production/story/cast/saku-bear/palm.webp",
+      "sha256": "6bf809a79955ef267982ce372146214d2b4bcd16829f3093e5040fe86a64e1ce",
+      "bytes": 138066,
+      "face": [
+        493,
+        465,
+        298
+      ],
+      "source": "trainers/poses/saku-bear/palm.png",
+      "sourceSha256": "70c3d7f29a827ba4feb2a6b8c9564b283a9bef13c2f152060a09bf7aa050b291"
+    },
+    {
+      "src": "assets/production/story/cast/saku-bear/stool.webp",
+      "sha256": "a2c4d2ec21ed0d4e8a68cb4f8f6516e91362b1f868852de4647c7a893662ae5a",
+      "bytes": 143052,
+      "face": [
+        475,
+        465,
+        298
+      ],
+      "source": "trainers/poses/saku-bear/stool.png",
+      "sourceSha256": "bc524f79c9cb6d99bf3a6178059310a847c5f6fd07c51b2e6dd43c110920d817"
+    },
+    {
+      "src": "assets/production/story/cast/lord/calm.webp",
+      "sha256": "ccc5d39b1e775ec6ca4767892cdcb09b8c100d5e0d2b38732215c6b9ef977679",
+      "bytes": 249452,
+      "face": [
+        495,
+        203,
+        189
+      ],
+      "source": "trainers/poses/lord/calm.png",
+      "sourceSha256": "384109879550ce9aeab11d2c0f5f39de26d0f35bc84d68d795039309768a9c6c"
+    },
+    {
+      "src": "assets/production/story/cast/lord/reach.webp",
+      "sha256": "0323fbbc336c26dc9661442ee599b42b14459f52e4c63c52bf4f3f0268789f28",
+      "bytes": 322692,
+      "face": [
+        506,
+        207,
+        189
+      ],
+      "source": "trainers/poses/lord/reach.png",
+      "sourceSha256": "40d3f7a6693c9256455f5f07fde4198ad9fa9ad9dcea21c4cda6262816769186"
+    },
+    {
+      "src": "assets/production/story/cast/lord/record.webp",
+      "sha256": "1874ed39e462ed004855022b9da57a1beff55b0b3be7ed818c6814b00b270475",
+      "bytes": 263782,
+      "face": [
+        506,
+        243,
+        189
+      ],
+      "source": "trainers/poses/lord/record.png",
+      "sourceSha256": "2cb23e9bfcf96b5c6a17537723f80a32d251cb514121cdbdd875085e1f0438b6"
+    },
+    {
+      "src": "assets/production/story/cast/lord/stop.webp",
+      "sha256": "60cf74addbec6d57be9f0c4e4001980e5ef19c5cfa0e30898fa1f42d310e3ba2",
+      "bytes": 216312,
+      "face": [
+        486,
+        218,
+        189
+      ],
+      "source": "trainers/poses/lord/stop.png",
+      "sourceSha256": "541a05592df72030c7670fe4eeb62ca05c39a1948cc853eeedf7be91380f46f7"
+    },
+    {
+      "src": "assets/production/story/cast/tree-145/calm.webp",
+      "sha256": "9880be0eeca84b0b2f078cf49c5e31de74e6636e68053e0c90aae3c9080685de",
+      "bytes": 105516,
+      "face": [
+        549,
+        542,
+        196
+      ],
+      "source": "trainers/poses/tree-145/calm.png",
+      "sourceSha256": "628539eb4ce6a3df8647262d3faf01279f241e6471660597dfcdec0bcacb692f"
+    },
+    {
+      "src": "assets/production/story/cast/tree-145/happy.webp",
+      "sha256": "c327223f3a5c45de1b4122154e472623d3381207ec22d65c27bb5d42e048032d",
+      "bytes": 167772,
+      "face": [
+        553,
+        570,
+        196
+      ],
+      "source": "trainers/poses/tree-145/happy.png",
+      "sourceSha256": "a5f71d923dded294783c7e4f1478cce780526d96125d4da79110d83042b280aa"
+    },
+    {
+      "src": "assets/production/story/cast/tree-145/sad.webp",
+      "sha256": "c2d2ef4596a7ec7744cfddfa17a3e7393699ba8f4d4b665cdb46065746b9dd12",
+      "bytes": 127574,
+      "face": [
+        549,
+        546,
+        196
+      ],
+      "source": "trainers/poses/tree-145/sad.png",
+      "sourceSha256": "6d3fe693c6391508ce0c6f8ce9f53cc1ff1f78631fde21037162f00fde6d72ce"
+    },
+    {
+      "src": "assets/production/story/cast/tree-145/shock.webp",
+      "sha256": "603a2a1b99a473231e5a0d4fae69ee972e55fbe3b907d158fec6bd3044547d3c",
+      "bytes": 170130,
+      "face": [
+        568,
+        555,
+        192
+      ],
+      "source": "trainers/poses/tree-145/shock.png",
+      "sourceSha256": "8b3f50973821a31746b7c86ec1d85938cbfba783934720504318d869e79aa4f8"
+    },
+    {
+      "src": "assets/production/story/cast/sea-166/calm.webp",
+      "sha256": "646eaa5c2bd46caa0e1bf69bd6fd7f3fd4b1e9934fedec59fa0c5e007722ec58",
+      "bytes": 174332,
+      "face": [
+        852,
+        459,
+        258
+      ],
+      "source": "trainers/poses/sea-166/calm.png",
+      "sourceSha256": "a52f74fda605323a95fd2d5aa321877381a4628665fdbe8b37f593120818a954"
+    },
+    {
+      "src": "assets/production/story/cast/sea-166/serious.webp",
+      "sha256": "61a7f22fed34d1d8cc9609b97f148c48470c8979a11de89e442741cc7f25a177",
+      "bytes": 211774,
+      "face": [
+        875,
+        486,
+        251
+      ],
+      "source": "trainers/poses/sea-166/serious.png",
+      "sourceSha256": "fefb7127908c490437d9311ebe003abd71c45295fb40ac72459b4242b3daf0b7"
+    },
+    {
+      "src": "assets/production/story/cast/sea-166/happy.webp",
+      "sha256": "0f479321ce9606487c314cf6bc97e73ffadb13a98503ec3180c8e25d392caff8",
+      "bytes": 212286,
+      "face": [
+        837,
+        473,
+        257
+      ],
+      "source": "trainers/poses/sea-166/happy.png",
+      "sourceSha256": "5b02251d97b71b1d8003bc5d0e7916d4202d1f2488169f0b5e729213f5cc5c3c"
+    },
+    {
+      "src": "assets/production/story/cast/sea-166/sad.webp",
+      "sha256": "13c14f81a475e833c7e7da4f233eca80b263866a68f4b702e71f9a3008d01059",
+      "bytes": 213916,
+      "face": [
+        871,
+        501,
+        251
+      ],
+      "source": "trainers/poses/sea-166/sad.png",
+      "sourceSha256": "877707127b798796502f22386f7710d1076ce80e63dd9ec3e075c16f2cc3760b"
+    },
+    {
+      "src": "assets/production/story/cast/sea-166/tail.webp",
+      "sha256": "d7b0ece076f0594603d54cb5d2832621cf969659f6e40de8727df889d9c64826",
+      "bytes": 219448,
+      "face": [
+        837,
+        524,
+        261
+      ],
+      "source": "trainers/poses/sea-166/tail.png",
+      "sourceSha256": "d6bfc64fccd3f5a48e0ef747b7eeb79ed7390631d486378bc85453955e642d6e"
+    },
+    {
+      "src": "assets/production/story/cast/lava-96/calm.webp",
+      "sha256": "21960b68b0d285b8bbd274bac6c60c3b4d2ed9dafe3f757f2f8992ae3453e63c",
+      "bytes": 116688,
+      "face": [
+        331,
+        495,
+        215
+      ],
+      "source": "trainers/poses/lava-96/calm.png",
+      "sourceSha256": "16b33dd059f06ffbbd073c7a029928598924eea4e8d1b7cac9291169a7d6c82e"
+    },
+    {
+      "src": "assets/production/story/cast/lava-96/angry.webp",
+      "sha256": "76c69bcb018c70d4c14fc4d0b1d8abc43c9dbc262c636f7100a1ecc6b08c06b1",
+      "bytes": 147788,
+      "face": [
+        284,
+        519,
+        222
+      ],
+      "source": "trainers/poses/lava-96/angry.png",
+      "sourceSha256": "aa330725850ed44dfde643d154db285fdb1cfdc0ca813ea10ef415449abbad8c"
+    },
+    {
+      "src": "assets/production/story/cast/lava-96/happy.webp",
+      "sha256": "9e51f373e102e847dae835ae5b2e29ca64f982c985331011db74a61ad47cd52a",
+      "bytes": 132332,
+      "face": [
+        326,
+        500,
+        215
+      ],
+      "source": "trainers/poses/lava-96/happy.png",
+      "sourceSha256": "fec0d912144fe5683f87c1d907ff28af4a02ad656d95b1e44d33bdf899006cbb"
+    },
+    {
+      "src": "assets/production/story/cast/lava-96/sad.webp",
+      "sha256": "fd9def21b5eef9b6cacef4af08bb38fb9be854c6d2529c4b085a8c08f0847a24",
+      "bytes": 98104,
+      "face": [
+        316,
+        495,
+        215
+      ],
+      "source": "trainers/poses/lava-96/sad.png",
+      "sourceSha256": "affc8755719e63fa74cb625cab0e31a239dece9641ac196410158dc0a496819e"
+    },
+    {
+      "src": "assets/production/story/cast/lava-96/sleeve.webp",
+      "sha256": "50021810b7214b92eb0ca2aae5203570a5f43eb2cb26fa388f070bf5c6641422",
+      "bytes": 142622,
+      "face": [
+        312,
+        495,
+        215
+      ],
+      "source": "trainers/poses/lava-96/sleeve.png",
+      "sourceSha256": "62bec2b22740f3991783ff381eb9befa12f53b2786ddd86dbf6471cffd8ef5c4"
+    },
+    {
+      "src": "assets/production/story/cast/hawk-180/calm.webp",
+      "sha256": "bc748bc6e292ec832e2e4b1fab8176143a572195c561c88f837cad1c9f2d6b8a",
+      "bytes": 156984,
+      "face": [
+        600,
+        497,
+        223
+      ],
+      "source": "trainers/poses/hawk-180/calm.png",
+      "sourceSha256": "9d21541a9c67594e08cb24601c804cd215f852edac12c03a8af52afb76a27f70"
+    },
+    {
+      "src": "assets/production/story/cast/hawk-180/serious.webp",
+      "sha256": "f2d4b14f7e2be7b31cdead6dfb80c21f2c4ec2b6e0ea7b496a016da716561e04",
+      "bytes": 185774,
+      "face": [
+        647,
+        520,
+        214
+      ],
+      "source": "trainers/poses/hawk-180/serious.png",
+      "sourceSha256": "006161ff801edc8572f3b5e9da7c8c81e19891ac45ffb3bc851095a0b70bb818"
+    },
+    {
+      "src": "assets/production/story/cast/hawk-180/happy.webp",
+      "sha256": "5e93e9dd7aa16b881533cdc170f2f2c48f9424859cbc3b121a5926ee42278dd7",
+      "bytes": 280506,
+      "face": [
+        586,
+        520,
+        214
+      ],
+      "source": "trainers/poses/hawk-180/happy.png",
+      "sourceSha256": "09ce3285942b9a03b15516860f3660b43b914fdfcec8daf829ebade5f7f3c67b"
+    },
+    {
+      "src": "assets/production/story/cast/hawk-180/sad.webp",
+      "sha256": "aea8fce718ef5f1e5de486aeae26c10391cc585d0ba7d9961e2e9af31cdc27a4",
+      "bytes": 228546,
+      "face": [
+        614,
+        469,
+        216
+      ],
+      "source": "trainers/poses/hawk-180/sad.png",
+      "sourceSha256": "8f26df1f39fac0eaf0ac0a2efad2f6da732290c80b6647c598a7a8dde659e033"
+    },
+    {
+      "src": "assets/production/story/cast/hawk-180/feather.webp",
+      "sha256": "079c8812e71963be7dfec5de12e02d7de57c5eaf7f318329fc62aa3f17f14dd5",
+      "bytes": 252224,
+      "face": [
+        553,
+        529,
+        216
+      ],
+      "source": "trainers/poses/hawk-180/feather.png",
+      "sourceSha256": "3894185fbf3752d5eb68eea8bf1631a14599fd2275551562f47cfe261ad69e09"
+    },
+    {
+      "src": "assets/production/story/cast/abyss-148/calm.webp",
+      "sha256": "defb0aa6ec13cb6bd3869401f6ec2152a1424576e5b2051ea158edbb36c1ad5b",
+      "bytes": 173874,
+      "face": [
+        553,
+        460,
+        372
+      ],
+      "source": "trainers/poses/abyss-148/calm.png",
+      "sourceSha256": "88adeb129f08e45e1bcb85109518e71368c33987766e13d05920e76263f76cad"
+    },
+    {
+      "src": "assets/production/story/cast/abyss-148/serious.webp",
+      "sha256": "43cb8bbe9808805ccaea302bb2763ca7b0066e3d8e26024dbfb6b89c35d264d3",
+      "bytes": 228746,
+      "face": [
+        568,
+        469,
+        372
+      ],
+      "source": "trainers/poses/abyss-148/serious.png",
+      "sourceSha256": "89889b3efffe79aec74334b55e23210e2b1367b83eecd5455c4f01a2ed92bc7b"
+    },
+    {
+      "src": "assets/production/story/cast/abyss-148/happy.webp",
+      "sha256": "2899e664cdf3fc699e026e49a280a49f2eced572d7f46f7d9ce9da633c5ca38d",
+      "bytes": 231794,
+      "face": [
+        550,
+        445,
+        372
+      ],
+      "source": "trainers/poses/abyss-148/happy.png",
+      "sourceSha256": "34a29b9a603b21fa16351c5f356ccc799db35297df4d05a357fe4510bd9d35ce"
+    },
+    {
+      "src": "assets/production/story/cast/abyss-148/shock.webp",
+      "sha256": "17b306d242a5032adc080d295d8a636d5399078fea376f881c747ec1b7237324",
+      "bytes": 225304,
+      "face": [
+        535,
+        450,
+        368
+      ],
+      "source": "trainers/poses/abyss-148/shock.png",
+      "sourceSha256": "e4d2f2492720ffe2ebcb0fe3d4cefb77339acc03a2a75f4641160fcc15334efc"
+    },
+    {
+      "src": "assets/production/story/cast/abyss-148/sort.webp",
+      "sha256": "28e8880e82c425597a6c6114619cea90aab2e1c66cd405beb1bbd18a23419ce5",
+      "bytes": 247474,
+      "face": [
+        568,
+        460,
+        372
+      ],
+      "source": "trainers/poses/abyss-148/sort.png",
+      "sourceSha256": "4c66dd73d962c9636524a0756af154d35d72faf5864ed84f12516b7ec1db00ab"
+    }
+  ]
+}

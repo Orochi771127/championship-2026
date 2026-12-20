@@ -14,7 +14,7 @@ test('six zones on six existing relay fields, each with its brief bosses', () =>
   assert.equal(CAMPAIGN_ZONES.length, 6);
   assert.equal(new Set(CAMPAIGN_ZONES.map(z => z.field)).size, 6);
   for (const zone of CAMPAIGN_ZONES) assert.ok(RELAY_MAP_IDS.includes(zone.field), zone.field);
-  assert.deepEqual(CAMPAIGN_ZONES.map(z => [z.midBoss, z.boss]), [[106, 145], [47, 166], [113, 96], [73, 183], [181, 180], [173, 222]]);
+  assert.deepEqual(CAMPAIGN_ZONES.map(z => [z.midBoss, z.boss]), [[106, 145], [47, 166], [113, 96], [73, 153], [181, 180], [148, 222]]);
 });
 
 test('every stage fights two guards then its lead, with kits the relay AI drives, harder further in', () => {

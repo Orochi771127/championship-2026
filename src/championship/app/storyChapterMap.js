@@ -14,7 +14,7 @@
 
 import { STORY_RIFT_CHAPTERS, storyRiftSpeakerName } from "../data/storyRiftChapters.js";
 import { STORY_RIFT_MAP_NODES, storyRiftMapText, storyRiftMapStates } from "../data/storyRiftMap.js";
-import { STORY_VN_CAST, STORY_VN_CHAPTERS, STORY_VN_SPEAKERS } from "../data/storyVnCampaign.js";
+import { STORY_VN_CAST, STORY_VN_CHAPTERS, STORY_VN_SPEAKERS, storyVnBeats } from "../data/storyVnCampaign.js";
 import { storyVnText } from "../text/storyVnText.js";
 import { AI_CHAN_PORTRAITS, resolveGuideAppearance } from "../presentation/aiChanGuide.js";
 import { createActionPortrait } from "../presentation/juicy/actionPortrait.js";
@@ -78,12 +78,12 @@ const NAVI_MARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l
 
 export function createStoryChapterMap({
   doc = globalThis.document, host = doc.body, locale = "zh-Hant", reducedMotion = false,
-  nodes = STORY_RIFT_MAP_NODES, isSeen = () => false, vnStateOf = () => "locked", castPortrait = () => null, partner = { name: "", portrait: null }, guideForm = "cat",
+  nodes = STORY_RIFT_MAP_NODES, isSeen = () => false, vnStateOf = () => "locked", unlockNote = () => null, castPortrait = () => null, partner = { name: "", portrait: null }, guideForm = "cat",
   onPlay = async () => null, onClose = () => {}, closeKey = "MAP_CLOSE"
 } = {}) {
   const t = (key, params) => storyRiftMapText(key, locale, params) ?? key;
   const vt = (key, params) => storyVnText(key, locale, { partner: partner.name, ...params }) ?? key;
-  const vnChapter = node => (node.vnChapterId ? STORY_VN_CHAPTERS[node.vnChapterId] ?? null : null);
+  const vnChapter = node => STORY_VN_CHAPTERS[node.vnChapterId ?? node.chapterId] ?? null;
   const titleOf = node => (vnChapter(node) ? vt(vnChapter(node).titleKey) : t(node.titleKey));
   const summaryOf = node => (vnChapter(node) ? vt(vnChapter(node).summaryKey) : t(node.summaryKey));
   const playableNode = node => Boolean(node.chapterId || vnChapter(node));
@@ -143,7 +143,7 @@ export function createStoryChapterMap({
     const vn = vnChapter(node);
     if (vn) {
       const seen = [];
-      for (const beat of vn.beats) if (beat.type === "line" && beat.speaker !== "narrator" && !seen.includes(beat.speaker)) seen.push(beat.speaker);
+      for (const beat of storyVnBeats(vn.beats)) if (beat.type === "line" && beat.speaker !== "narrator" && !seen.includes(beat.speaker)) seen.push(beat.speaker);
       return seen.map(speaker => {
         const spec = STORY_VN_SPEAKERS[speaker];
         return { speaker, name: vt(spec.nameKey), species: spec.cast === "partner" ? null : STORY_VN_CAST[spec.cast]?.species ?? null };
@@ -168,6 +168,9 @@ export function createStoryChapterMap({
       face.append(img);
     } else if (member.speaker === "navi") face.innerHTML = NAVI_MARK;
     else if (art?.species !== undefined) face.append(createActionPortrait({ doc, species: art.species, still: true, className: "cm-story-map__cast-body" }).element);
+    else if (["lord", "saku"].includes(member.speaker)) {
+      const shadow = doc.createElement("i"); shadow.className = "cm-vn-silhouette"; face.append(shadow);
+    }
     else if (partner.portrait?.species !== undefined) face.append(createActionPortrait({ doc, species: partner.portrait.species, still: true, className: "cm-story-map__cast-body" }).element);
     else if (art?.src) { const img = doc.createElement("img"); img.src = art.src; img.alt = ""; img.decoding = "async"; img.draggable = false; face.append(img); }
     else if (partner.portrait?.src) { const img = doc.createElement("img"); img.src = partner.portrait.src; img.alt = ""; img.decoding = "async"; img.draggable = false; face.append(img); }
@@ -214,7 +217,7 @@ export function createStoryChapterMap({
     if (!playableNode(node) || state === "locked") {
       const unlock = doc.createElement("span");
       const branch = node.branchOf ? nodes.find(n => n.id === node.branchOf) : null;
-      unlock.textContent = !playableNode(node) ? t("MAP_UNLOCK_NEXT") : branch ? t("MAP_SIDE_BRANCH", { n: branch.number }) : t("MAP_UNLOCK_PREV");
+      unlock.textContent = !playableNode(node) ? t("MAP_UNLOCK_NEXT") : unlockNote(node) ? unlockNote(node) : branch ? t("MAP_SIDE_BRANCH", { n: branch.number }) : t("MAP_UNLOCK_PREV");
       facts.append(row(t("MAP_LABEL_UNLOCK"), unlock));
     }
     const play = doc.createElement("button"); play.type = "button"; play.className = "cm-story-map__play"; play.dataset.storyMapAction = "play";

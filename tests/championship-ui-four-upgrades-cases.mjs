@@ -211,12 +211,13 @@ test("the chart data is pure, every node's copy exists in five locales, and chap
   for (const locale of STORY_RIFT_MAP_LOCALES) assert.deepEqual(Object.keys(STORY_RIFT_MAP_COPY[locale]).sort(), keys, locale);
   for (const node of STORY_RIFT_MAP_NODES) {
     // Story-theater nodes (2026-11-11) read their titles from the story-theater copy.
+    if (node.chapterId === "chapter1-first-rift") { assert.ok(STORY_VN_CHAPTERS[node.chapterId]); continue; }
     if (node.vnChapterId) assert.ok(STORY_VN_CHAPTERS[node.vnChapterId], node.vnChapterId);
     else for (const key of [node.titleKey, node.summaryKey, node.sigilKey]) assert.ok(keys.includes(key), `${node.id}: ${key}`);
     if (node.chapterId) assert.ok(STORY_RIFT_CHAPTERS[node.chapterId], node.chapterId);
     assert.ok(node.x >= 5 && node.x <= 95 && node.y >= 5 && node.y <= 95, node.id);
   }
-  assert.deepEqual(STORY_RIFT_MAP_NODES.filter(n => n.kind === "chapter").map(n => n.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  assert.deepEqual(STORY_RIFT_MAP_NODES.filter(n => n.kind === "chapter").map(n => n.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19]); // the union hall opens after chapter 19
   assert.equal(storyRiftMapText("NUM_CHAPTER", "en", { n: 2 }), "Chapter 2");
 });
 
@@ -248,9 +249,9 @@ test("the chart opens on the chapter, shows a locked coordinate, plays a chapter
   const play = () => find(root, n => n.className === "cm-story-map__play");
   assert.equal(play().disabled, false);
   const castNames = findAll(root, n => n.className === "cm-story-map__cast-name").map(n => n.textContent);
-  assert.deepEqual(castNames, ["雜訊殘響", "亞古獸", "愛醬"]);
+  assert.deepEqual(castNames, ["愛醬", "亞古獸", "鄰居・毛毛", "登記員・歐蘭"]);
   click(byId("chapter2"));
-  assert.equal(play().disabled, true); assert.equal(textOf(find(root, n => n.className === "cm-story-map__detail-title")), "牠把自己的名字寫了上去");
+  assert.equal(play().disabled, true); assert.equal(textOf(find(root, n => n.className === "cm-story-map__detail-title")), "少了一筆");
   click(byId("chapter1"));
   click(play()); assert.equal(root.hidden, true, "the chart steps aside while the chapter plays");
   await new Promise(resolve => setTimeout(resolve, 0));

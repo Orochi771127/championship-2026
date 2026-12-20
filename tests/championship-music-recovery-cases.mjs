@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import {createAudioBus} from '../src/championship/presentation/audioBus.js';
 import {createMusicPresentation} from '../src/championship/presentation/musicPresentation.js';
 import {ORIGINAL_MUSIC_CUES,selectOriginalMusic,selectDataArenaMusic} from '../src/championship/presentation/originalMusicCatalog.js';
+import {OLD_GROWTH,RISING_TIDE,LAME_FOOT} from '../src/championship/modes/dataArena/dataArenaBossData.js';
 import {resolveSceneMusic} from '../src/championship/presentation/sceneMusicCatalog.js';
 import {normalizePreferences} from '../src/championship/app/settings/preferenceSchema.js';
 
@@ -42,6 +43,17 @@ test('all ordinary battle types use actual field identity and preserve result st
  for(const arenaIndex of [0,6,8,9,10])assert.equal(selectOriginalMusic({screen:'BATTLE_FIELD',chosen:{arenaIndex}}).id,'battle_normal');
  assert.equal(selectOriginalMusic({screen:'BATTLE_FIELD',chosen:{championship:true,arenaIndex:4,cursor:2,totalRounds:3}}).id,'battle_final');
  assert.equal(selectOriginalMusic({screen:'BATTLE_RESULT',outcome:{ended:true,winningTeam:0},attemptId:1}).id,'victory');
+});
+test('every Journey gatekeeper fights to its own looping track, the one its kind of field has (Owner 2026-12-20)',()=>{
+ const fields={field_zb01_01:1,field_zb02_01:3,field_zb03_01:2},heard=new Set();
+ for(const boss of [OLD_GROWTH,RISING_TIDE,LAME_FOOT]){
+  const id=selectDataArenaMusic('TOURNAMENT',boss);
+  assert.equal(id,boss.music,boss.id);assert.ok(ORIGINAL_MUSIC_CUES[id].loop,boss.id);
+  assert.ok(!heard.has(id),`${boss.id} repeats ${id}`);heard.add(id);
+  if(fields[boss.field])assert.equal(id,selectOriginalMusic({screen:'BATTLE_FIELD',chosen:{arenaIndex:fields[boss.field]}}).id);
+ }
+ assert.ok(!heard.has('federation_siege'),'3v3 keeps its own track');
+ assert.equal(selectDataArenaMusic('TOURNAMENT',{music:'no_such_cue'}),'federation_siege');
 });
 test('repeated background/page cache returns keep rate, pitch, gains, context and one source stable',async()=>{
  const f=fixture();f.music.setScene('moon',null,'raising');f.doc.emit('pointerdown');await settle();

@@ -72,7 +72,7 @@ import {createBattleHitFeel} from '../battleFx/battleHitFeel.js';
 import {createBattleBurstShell} from './battleBurstShell.js';
 import {GACHA_BLOODLINES} from '../../gacha/cyberGacha.js';
 import {createStarBacklights,positionStarLight} from '../starBattleLook.js';
-import {createPixiGradeAura,gradeAuraLook} from '../gradeAura.js';
+import {createPixiGradeAura,gradeAuraId,gradeAuraLook} from '../gradeAura.js';
 
 const PALETTE = Object.freeze({
   letterbox: 0x072f5e,
@@ -601,7 +601,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
           if(!entry.starLight) entry.starLight=starLights.add(actorLayer,actorLayer.getChildIndex(sprite));
           if(!entry.starLight.visible || entry.starEntered==null) entry.starEntered=gradeAuraMs;
           entry.starLight.visible=true;entry.starLight.zIndex=sprite.zIndex-.02;
-          positionStarLight(entry.starLight,x,y-lift-bodyHeight*.52,bodyWidth,bodyHeight,combatant.grade==='UR',
+          positionStarLight(entry.starLight,x,y-lift-bodyHeight*.52,bodyWidth,bodyHeight,gradeAuraId(combatant.grade)==='UR',
             (gradeAuraMs-entry.starEntered)/1000,reducedMotion||currentQualityTier()==='saver');
         } else if(entry.starLight) entry.starLight.visible=false;
         const auraLook = !combatant.down && sprite.visible ? gradeAuraLook(combatant.grade, gradeAuraMs, {reducedMotion}) : null;

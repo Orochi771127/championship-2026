@@ -1,29 +1,26 @@
-// The six zones as one main line (JOURNEY_MAIN_LINE_20261208, Owner authorisation 2026-12-08).
+// The six zones as one main line (JOURNEY_MAIN_LINE_20261208; one order with the story since Owner 2026-12-19).
 //
 // NOT original behaviour: a product layout. Each Journey zone is drawn as a map with its six stages on a dotted
-// route, and the part-one story chapters ride on that route instead of a Journey tab of their own:
-//
-//   zone 1 綠野林間  chapter 1 before 1-1, chapter 2 after the 1-6 boss
-//   zone 2 海島淺灘  chapter 3 before 2-1, with its two side stories
-//   zone 3 熔岩裂谷  chapter 4      zone 4 冰原浮洲  chapter 5
-//   zone 5 砂岩荒漠  chapter 6      zone 6 競技石庭  chapter 7
-//
-// No lock is added: a chapter opens exactly as the story map opens it (the rift chapter 1 seen flag and the
-// story:vn1:* reward ledger), and a zone opens exactly as the campaign opens it. Pure data and pure functions.
+// route, and the story chapters ride on that route at the place where they happen (data/storyMainLine.js holds the
+// order): a chapter between two stages sits between them. The side stories and the union hall sit beside the route.
+// Pure data and pure functions.
 import { deepFreeze } from "../contracts/championshipContracts.js";
+import { MAIN_LINE_CHAPTERS, mainLineNeeds, mainLineStep } from "./storyMainLine.js";
 
-/** Chapter nodes per zone. `at` is where it sits on the route; `play` is what the story theatre plays. */
-export const JOURNEY_ZONE_CHAPTERS = deepFreeze({
-  1: [{ id: "chapter1", at: "lead", kind: "chapter", number: 1, play: { chapterId: "chapter1-first-rift" } },
-    { id: "chapter2", at: "end", kind: "chapter", number: 2, play: { vnChapterId: "vn1-c1" } }],
-  2: [{ id: "chapter3", at: "lead", kind: "chapter", number: 3, play: { vnChapterId: "vn1-c2" } },
-    { id: "side1", at: "side1", kind: "side", number: 3, play: { vnChapterId: "vn1-s1" } },
+// Beside the route: a side story opens with the chapter it follows, and holds nothing back.
+const BESIDE = deepFreeze({
+  2: [{ id: "side1", at: "side1", kind: "side", number: 3, play: { vnChapterId: "vn1-s1" } },
     { id: "side2", at: "side2", kind: "side", number: 3, play: { vnChapterId: "vn1-s2" } }],
-  3: [{ id: "chapter4", at: "lead", kind: "chapter", number: 4, play: { vnChapterId: "vn1-c3" } }],
-  4: [{ id: "chapter5", at: "lead", kind: "chapter", number: 5, play: { vnChapterId: "vn1-c4" } }],
-  5: [{ id: "chapter6", at: "lead", kind: "chapter", number: 6, play: { vnChapterId: "vn1-c5" } }],
-  6: [{ id: "chapter7", at: "lead", kind: "chapter", number: 7, play: { vnChapterId: "vn1-c6" } }]
+  4: [{ id: "side3", at: "side1", kind: "side", number: 8, play: { vnChapterId: "vn2-s1" } },
+    { id: "side4", at: "side2", kind: "side", number: 9, play: { vnChapterId: "vn2-s2" } }],
+  6: [{ id: "union", at: "side1", kind: "hub", number: 19, play: { vnChapterId: "vn3-hub" } }]
 });
+
+/** Chapter nodes per zone. `at` is where it sits on the route ("3+" = between stages 3 and 4); `play` is what the theatre plays. */
+export const JOURNEY_ZONE_CHAPTERS = deepFreeze(Object.fromEntries([1, 2, 3, 4, 5, 6].map((zone) => [zone, [
+  ...MAIN_LINE_CHAPTERS.filter((row) => row.zone === zone).map(({ id, number, play, at, after }) => ({ id, at, after, kind: "chapter", number, play: { ...play } })),
+  ...(BESIDE[zone] ?? [])
+]])));
 
 /**
  * The route on a portrait map, in percent of the map (x from the left, y from the top), climbing from the lead
@@ -44,12 +41,18 @@ const LANDSCAPE = deepFreeze({
 });
 export const JOURNEY_ZONE_ROUTE_POINTS = Object.freeze(["lead", 1, 2, 3, 4, 5, 6, "end"]);
 
+// Between two stages: a chapter sits on the dotted line between them ("3+" = after stage 3). Zone 6 has two chapters
+// after 6-4: the second one ("4++") stands beside the line. On its side the map is low, so the places are spread a
+// little wider than halfway; no mark touches another (championship-journey-main-line-cases measures them all).
+const GAP = deepFreeze({ "2+": [49.5, 64], "3+": [52.5, 52.5], "4+": [54, 41], "4++": [20, 46], "5+": [49, 28.5] });
+const GAP_LANDSCAPE = deepFreeze({ "2+": [33, 50], "3+": [46.5, 50], "4+": [60, 50], "4++": [74.5, 48], "5+": [70, 48] });
+
 /** Where `point` sits on `zone`'s map: {x, y} in portrait percent and {lx, ly} in landscape percent. */
 export function journeyZoneRoutePoint(zone, point) {
-  const base = ROUTE[point];
+  const base = ROUTE[point] ?? GAP[point];
   if (!base) return null;
   const mirror = Number(zone) % 2 === 0;
-  const x = mirror ? 100 - base[0] : base[0], y = base[1], [lx, ly] = LANDSCAPE[point];
+  const x = mirror ? 100 - base[0] : base[0], y = base[1], [lx, ly] = LANDSCAPE[point] ?? GAP_LANDSCAPE[point];
   return Object.freeze({ x, y, lx, ly: mirror ? 100 - ly : ly });
 }
 
@@ -75,18 +78,22 @@ export function journeyZoneRoutePath(zone, orientation = "portrait", through = n
 }
 
 /**
- * The chapter nodes of `zone` with their state, read from the story's own records:
+ * The chapter nodes of `zone` with their state:
  *   vnStates      storyVnChapterStates(...) rows ({id, state: 'cleared' | 'open' | 'locked'})
  *   chapter1Seen  the rift chapter 1 seen flag (preference storyRiftChapter1Seen)
- * `unread` marks an open chapter not watched yet (it glows on the map).
+ *   line          mainLineState(...): a main chapter follows the one order; without it, the story's own records decide
+ * `unread` marks an open chapter not watched yet (it glows on the map); `needs` says what a locked one waits for.
  */
-export function journeyZoneStoryNodes(zone, { vnStates = [], chapter1Seen = false } = {}) {
+export function journeyZoneStoryNodes(zone, { vnStates = [], chapter1Seen = false, line = null } = {}) {
   const rows = JOURNEY_ZONE_CHAPTERS[zone] ?? [];
   const stateOf = (id) => vnStates.find((row) => row?.id === id)?.state ?? "locked";
   return Object.freeze(rows.map((row) => {
-    const state = row.play.chapterId ? (chapter1Seen ? "cleared" : "open") : stateOf(row.play.vnChapterId);
+    const step = row.kind === "chapter" ? mainLineStep(line, row.id) : null;
+    const state = step ? (step.done ? "cleared" : step.open ? "open" : "locked")
+      : row.play.chapterId ? (chapter1Seen ? "cleared" : "open") : stateOf(row.play.vnChapterId);
     const point = journeyZoneRoutePoint(zone, row.at);
-    return Object.freeze({ ...row, play: { ...row.play }, state, unread: state === "open", point });
+    return Object.freeze({ ...row, play: { ...row.play }, state, unread: state === "open" && row.kind !== "hub", point,
+      needs: state === "locked" && step ? mainLineNeeds(line, row.id) : null });
   }));
 }
 
@@ -100,7 +107,8 @@ export function journeyZoneFocusChapter(zone, story = {}) {
 /** The main chapter that has to be watched before `node` opens (for the locked note), or null. */
 export function journeyChapterNeeds(node) {
   if (!node || node.state !== "locked") return null;
-  return node.kind === "side" ? node.number : Math.max(1, node.number - 1);
+  if (node.needs?.kind === "chapter") return node.needs.number;
+  return node.kind === "side" || node.kind === "hub" ? node.number : Math.max(1, node.number - 1);
 }
 
 /** Zone map art: one cropped Blender hunt-map render per zone (assets/production/journey/zone-maps-r1). */

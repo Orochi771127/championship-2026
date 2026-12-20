@@ -6,6 +6,10 @@
 
 import { playCeremonyCue } from "../ceremony/ceremonyAudio.js";
 
+import { ceremonyAudioOutput } from "../ceremony/ceremonyRunner.js";
+import { playGameSfxSample, primeGameSfxSample } from "../gameSfxSampleBank.js";
+import { STAGE_MUSIC } from "../../data/storyVnStageLanguage.js";
+
 const N = Object.freeze({ G4: 392, C5: 523.25, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.51, G6: 1567.98 });
 
 /** [startSeconds, type, freq, toFreq|null, duration, peak] per voice, as the ceremony cues. */
@@ -30,4 +34,67 @@ export const STORY_VN_CUES = Object.freeze({
 export function playStoryVnCue(name, output, { gain = 0.32 } = {}) {
   if (!STORY_VN_CUES[name]) return null;
   return playCeremonyCue(name, output, { gain, cues: STORY_VN_CUES, sampleGroup: "story" });
+}
+
+// Use the host's transport. Never open a second music player or AudioContext.
+export function createStorySound({ doc, music, cue, output = ceremonyAudioOutput }) {
+  const voices = new Set();
+  let serial = 0, duck = null, disposed = false, previous, changed = false, crowd = null;
+  function stop() {
+    serial++;
+    for (const v of voices) v.stop?.();
+    voices.clear(); crowd = null; duck?.(); duck = null;
+  }
+  function track(v) {
+    if (!v?.stop) return;
+    if (voices.size >= 12) {
+      const first = voices.values().next().value;
+      first.stop(); voices.delete(first);
+    }
+    voices.add(v);
+  }
+  function sample(key, options = {}) {
+    const out = output();
+    if (!out || disposed || doc.hidden) return;
+    const id = serial, asked = Date.now();
+    const start = () => {
+      const voice = playGameSfxSample("opening", key, out, { ...options, lazyLoad: false,
+        onStop: () => voices.delete(voice) });
+      track(voice);
+      if (voice && key.startsWith("crowd-")) crowd = voice;
+      return voice;
+    };
+    if (!start()) void primeGameSfxSample("opening", key, out).then(() => {
+      if (!disposed && !doc.hidden && serial === id && Date.now() - asked < 180) start();
+    }).catch(() => {});
+  }
+  function score(key) {
+    if (!music || disposed) return;
+    if (!changed) { previous = music.inspect?.(); changed = true; }
+    music.setScene(STAGE_MUSIC[key]);
+  }
+  return {
+    sample, stop, score,
+    prime(keys) {
+      const out = output();
+      if (out) for (const key of keys) void primeGameSfxSample("opening", key, out).catch(() => {});
+    },
+    cue(key) {
+      if (disposed || doc.hidden) return;
+      try { track(cue(key)); } catch { /* silent */ }
+    },
+    hush() {
+      stop(); score("off");
+      duck = output()?.duckMusic?.({ seconds: 1.6 });
+    },
+    crowd(mood) {
+      crowd?.stop(); crowd = null; serial++;
+      if (mood === "cheer") sample("crowd-win", { gain: .44 });
+      if (mood === "flat") sample("crowd-chant", { gain: .4 });
+    },
+    dispose() {
+      stop(); disposed = true;
+      if (changed) music.setScene(previous?.requestedCue ?? previous?.cue ?? null, null, previous?.scene);
+    }
+  };
 }

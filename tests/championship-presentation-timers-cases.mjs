@@ -39,7 +39,7 @@ function fakes(onFx) {
   return { createStage: () => stage, createTheater: () => theater };
 }
 
-// Track the timers armed while a chapter plays (vn1-c6 holds 900 ms after its resonance).
+// Track the timers armed while a chapter plays (the old resonance beat still supports a 900 ms pause).
 async function playTracked(leave) {
   const realSet = globalThis.setTimeout, realClear = globalThis.clearTimeout;
   const pending = new Map();
@@ -49,7 +49,7 @@ async function playTracked(leave) {
     let director = null;
     director = createStoryVnDirector({ doc: {}, host: {}, ...fakes((kind) => { if (kind === 'resonance') leave(() => director.stop()); }),
       runBattle: async () => ({ ok: true, won: true }), claim: async () => ({ granted: 1 }) });
-    const result = await director.play('vn1-c6', { partner: '小紅', partnerSpecies: 21 });
+    const result = await director.playScene([{ type: 'fx', kind: 'resonance' }], { partner: '小紅', partnerSpecies: 21 });
     return { result, left: [...pending.values()].filter((ms) => ms === 900).length };
   } finally {
     for (const id of pending.keys()) realClear(id);

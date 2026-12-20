@@ -1,4 +1,4 @@
-import { describeTitle } from "../contracts/tamerTitles.js";
+import { describeTitle, BOSS_TITLE_KEYS } from "../contracts/tamerTitles.js";
 import { showHant } from "../text/zhHans.js";
 import { uiIconSrc } from "./uiIconArt.js";
 // 📸 Tamer brag card generator (OWNER_APPROVED_ADAPTATION 2026-10-29).
@@ -29,7 +29,14 @@ export const BRAG_CARD_SIZES = Object.freeze({
 export const BRAG_CARD_SCALE = 2;
 // FOUNDER_ECONOMY_20261220: a drawn frame goes around the card, never over it, so the card grows by this margin
 // (logical px, each side). The art's name plate is empty: the title is written on it in the player's language.
+// The gatekeepers' frames (BOSS_TIERS_20261220): a thinner rail and a pale name plate, so the title on it is plain ink.
+const bossFrame = key => Object.freeze({
+  marginX: 30, marginY: 46, title: key,
+  plate: Object.freeze({ fromBottom: 55, width: 112, size: 21, pale: key !== "boss-6-6" }),
+  art: Object.freeze({ landscape: `assets/production/ui/brag-card-frames-r1/${key}-landscape.webp`, portrait: `assets/production/ui/brag-card-frames-r1/${key}-portrait.webp` })
+});
 export const BRAG_CARD_FRAMES = Object.freeze({
+  ...Object.fromEntries(BOSS_TITLE_KEYS.map(key => [key, bossFrame(key)])),
   FOUNDER_GOLD: Object.freeze({
     marginX: 30, marginY: 46, label: "cardFounder",
     plate: Object.freeze({ fromBottom: 55, width: 118, size: 23 }),
@@ -186,13 +193,13 @@ function drawFrame(ctx, L) {
 
 /** A drawn frame over the whole canvas (the card plus the margin), with the owner's title on its plate. */
 function drawArtFrame(ctx, L, data, spec, art) {
-  const w = L.width + spec.marginX * 2, h = L.height + spec.marginY * 2, title = socialText(spec.label, {}, data.locale);
+  const w = L.width + spec.marginX * 2, h = L.height + spec.marginY * 2, title = spec.title ? showHant(describeTitle(spec.title, data.locale).name, data.locale) : socialText(spec.label, {}, data.locale);
   ctx.save(); ctx.translate(-spec.marginX, -spec.marginY);
   ctx.drawImage(art.image, 0, 0, w, h);
   fit(ctx, title, spec.plate.width, spec.plate.size, 10);
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
-  ctx.lineWidth = 4; ctx.strokeStyle = "#0e101a"; ctx.strokeText(title, w / 2, h - spec.plate.fromBottom);
-  ctx.fillStyle = "#fffbe6"; ctx.fillText(title, w / 2, h - spec.plate.fromBottom);
+  if (!spec.plate.pale) { ctx.lineWidth = 4; ctx.strokeStyle = "#0e101a"; ctx.strokeText(title, w / 2, h - spec.plate.fromBottom); }
+  ctx.fillStyle = spec.plate.pale ? "#14141f" : "#fffbe6"; ctx.fillText(title, w / 2, h - spec.plate.fromBottom);
   ctx.restore();
 }
 
@@ -285,28 +292,39 @@ function drawHero(ctx, L, data, portrait) {
   ctx.restore();
 }
 
-/** How far under the picture's middle the plate's board sits, as a share of its height: the wings and bolts stand on top of it. */
-const PLATE_DROP = Object.freeze({ copper: .05, silver: .04, paleBlueSilver: .08, crystal: .03 });
+/** A dark plate carries cream letters with an ink rim; every other plate carries plain ink. */
+export const titlePlatePale = material => material !== "gold" && material !== "boss-6-6";
+/** Where the plate's end ornament stops, in the art's own pixels (720 wide): the gatekeepers' reach further in. */
+export const titlePlateCut = material => (BOSS_TITLE_KEYS.includes(material) ? 190 : 144);
+/** How far under the picture's middle the plate's board sits, as a share of its height: wings, bolts and crests stand on top of it. */
+const PLATE_DROP = Object.freeze({
+  copper: .05, silver: .04, paleBlueSilver: .08, crystal: .03,
+  "boss-1-6": .18, "boss-2-6": .1, "boss-3-6": .12, "boss-4-6": .05, "boss-5-6": .1, "boss-6-6": .07, "boss-all": .06
+});
 export const titlePlateDrop = material => PLATE_DROP[material] ?? 0;
+export const bragFrameThumb = key => `assets/production/ui/brag-card-frames-r1/${key === "FOUNDER_GOLD" ? "founder" : key}-thumb_240.webp`;
 export const titlePlateSrc = material => "assets/production/ui/title-plates-r1/" + material + ".webp";
 
 // Identical three slices and lettering for the exported PNG and live preview.
 function drawPlate(ctx, title, art, w, locale) {
   ctx.save();
   if (art) {
-    ctx.drawImage(art.image, 0, 0, 144, 108, 0, 0, 56, 56);
-    ctx.drawImage(art.image, 144, 0, 432, 108, 56, 0, w - 112, 56);
-    ctx.drawImage(art.image, 576, 0, 144, 108, w - 56, 0, 56, 56);
+    const cut = titlePlateCut(title.plate), end = 56 * cut / 144;
+    ctx.drawImage(art.image, 0, 0, cut, 108, 0, 0, end, 56);
+    ctx.drawImage(art.image, cut, 0, 720 - cut * 2, 108, end, 0, w - end * 2, 56);
+    ctx.drawImage(art.image, 720 - cut, 0, cut, 108, w - end, 0, end, 56);
   }
   const name = showHant(title.name, locale), max = w - 90;
-  fit(ctx, name, max, title.plate === "gold" ? 27 : 19, title.plate === "gold" ? 18 : 14); // the other metals leave a board 21 px tall
+  // How tall a letter the board takes: the metals leave 21 px, the gatekeepers' a little more.
+  const size = title.plate === "gold" ? 27 : titlePlateCut(title.plate) === 144 ? 19 : 23;
+  fit(ctx, name, max, size, Math.round(size * .7));
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
   ctx.lineWidth = 5;
   ctx.strokeStyle = "#14141f";
   // The gold plate is yellow; every other metal has a white field, where plain ink reads better.
-  const gold = title.plate === "gold", rim = gold || !art; // without its picture the name stands on the dark card
+  const gold = !titlePlatePale(title.plate), rim = gold || !art; // without its picture the name stands on the dark card
   const middle = 28 + 56 * titlePlateDrop(title.plate);
   if (rim) ctx.strokeText(name, w / 2, middle, max);
   ctx.fillStyle = rim ? "#fffbe6" : "#14141f";

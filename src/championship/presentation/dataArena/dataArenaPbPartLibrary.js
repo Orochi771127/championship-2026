@@ -337,7 +337,10 @@ export function isMartialMove(id) { return movePacks[id] === "martial"; }
 // 「招式動畫有時候都不顯示」: a pack used to start downloading when its fighter first cast, or when a bench partner came in,
 // and on a phone connection the first casts drew only the small procedural flash).
 const packSources = new Map(), packLoads = new Map();
-const packNamesOf = id => { const names = movePacks[id]; return names ? [].concat(names) : []; };
+// Non-selectable gatekeeper sheets participate in the same eviction and
+// in-flight load set as the team's moves. Never treat arbitrary ids as URLs.
+const encounterPacks = new Set(['boss-grove','boss-tide','boss-caldera','boss-oath','boss-spear','boss-night','boss-common']);
+const packNamesOf = id => { const names = encounterPacks.has(id) ? id : movePacks[id]; return names ? [].concat(names) : []; };
 async function fetchPackSource(pack) {
   const root = new URL(ATLAS_DIRECTORY, document.baseURI);
   const response = await fetch(new URL(pack + ".json", root));
@@ -393,14 +396,14 @@ export function createPbPartLibrary(PIXI, ground, front) {
     return Array.isArray(names) ? names.every(name => packs.has(name)) : packs.has(names);
   }
   function prepare(id) {
-    const names = movePacks[id];
+    const names = encounterPacks.has(id) ? id : movePacks[id];
     return Array.isArray(names) ? Promise.all(names.map(preparePack)) : preparePack(names);
   }
   function adopt(pack, source) {
     if (disposed || packs.has(pack)) return;
     const base = PIXI.Texture.from(source.image, true);
     base.source.scaleMode = "nearest";
-    packs.set(pack, { data: source.data, base, textures: [] });
+    packs.set(pack, { sheet: source, data: source.data, base, textures: [] });
   }
   function preparePack(pack) {
     if (!pack || disposed || !globalThis.Image || !PIXI.Texture || !PIXI.Rectangle || !PIXI.Sprite || packs.has(pack)) return;
@@ -414,12 +417,17 @@ export function createPbPartLibrary(PIXI, ground, front) {
     }
     return pending.get(pack);
   }
-  function draw(pack, clip, phase, x, y, {layer = "top", scale = 1, crossScale = scale, scaleX = scale, scaleY = crossScale, flip = 1, alpha = 1, rotation = 0, tint = 0xffffff} = {}) {
+  function frame(pack,clip,phase) {
     const entry = packs.get(pack), ids = entry?.data.clips[clip];
-    if (!ids?.length) { if (misses.size < 64) misses.add((entry ? "clip:" : "pack:") + pack + "/" + clip); return false; }
+    if (!ids?.length) { if (misses.size < 64) misses.add((entry ? "clip:" : "pack:") + pack + "/" + clip); return null; }
     const i = ids[Math.min(ids.length-1, Math.floor(Math.max(0,phase)*ids.length))];
     const [left, top, w, h, pivotX, pivotY] = entry.data.frames[i];
-    const texture = entry.textures[i] ??= new PIXI.Texture({source: entry.base.source, frame: new PIXI.Rectangle(left,top,w,h)});
+    return entry.textures[i] ??= {texture:new PIXI.Texture({source: entry.base.source, frame: new PIXI.Rectangle(left,top,w,h)}),pivotX,pivotY};
+  }
+  function draw(pack, clip, phase, x, y, {layer = "top", scale = 1, crossScale = scale, scaleX = scale, scaleY = crossScale, flip = 1, alpha = 1, rotation = 0, tint = 0xffffff} = {}) {
+    const cel=frame(pack,clip,phase);
+    if(!cel) return false;
+    const {texture,pivotX,pivotY}=cel;
     const index = used[layer]++, pool = pools[layer];
     if (!pool[index]) {
       pool[index] = new PIXI.Sprite(texture);
@@ -434,7 +442,8 @@ export function createPbPartLibrary(PIXI, ground, front) {
     return true;
   }
   return {
-    prepare, preparePack, draw, ready,
+    prepare, preparePack, draw, ready, frame,
+    sheet: name => packs.get(name)?.sheet,
     steelReady: id => Array.isArray(movePacks[id]) && movePacks[id][0] === "alloy-mill" && ready(id),
     dragonReady: id => movePacks[id] === "dragon-sigil" && ready(id),
     insectReady: id => movePacks[id] === "insect-wing" && ready(id),
@@ -455,7 +464,7 @@ export function createPbPartLibrary(PIXI, ground, front) {
       disposed = true;
       for (const pool of Object.values(pools)) for (const sprite of pool) sprite.destroy();
       for (const pack of packs.values()) if (pack) {
-        for (const tex of pack.textures) tex?.destroy(false);
+        for (const cel of pack.textures) cel?.texture.destroy(false);
         pack.base.destroy(true);
       }
       packs.clear();

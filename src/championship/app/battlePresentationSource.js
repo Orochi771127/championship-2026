@@ -230,7 +230,7 @@ export function createBattlePresentationSource({ session, step, arenaIndex = 0, 
       ...(displayed ? {speciesId:`species-${String(displayed.recordIndex).padStart(3,"0")}`,displayName:speciesName(displayed.recordIndex,displayed.identifier)} : {}),
       ...(bloodline ? {bloodline:{family:bloodline.family,title:bloodline.title,color:bloodline.color}} : {}),
       ...(instanceId && getStar(instanceId)===5 ? {star:5} : {}),
-      ...(typeof grade === 'string' ? {grade} : {}),
+      ...(typeof grade === 'string' || grade?.grade || grade?.glow ? {grade} : {}),
       ...(burst ? {burst:{phase:burst.phase,gauge:burst.gauge,gaugeMax:burst.gaugeMax,tier:burst.tier,form:burst.form,base:burst.base,
         wrapFrame:burst.wrapFrame,wrapFrames:burst.wrapFrames,phaseFrame:burst.phaseFrame,burstFrames:burst.burstFrames,weakFrames:burst.weakFrames,
         // Awakening raising (2026-11-02): the player's call window, the opponent warning, the tier-2 chain.

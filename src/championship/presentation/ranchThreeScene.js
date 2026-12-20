@@ -135,7 +135,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
       light=new THREE.Sprite(new THREE.SpriteMaterial({map:starTexture,transparent:true,depthWrite:false,toneMapped:false}));
       scene.add(light);starLights.set(id,light);
     }
-    light.material.opacity=getGrade?.(id)==='UR' ? .15 : .23;
+    const grade=getGrade?.(id);light.material.opacity=(grade?.grade??grade)==='UR' ? .15 : .23;
     light.position.copy(mesh.position);light.translateZ(-.01);
     light.scale.set(mesh.scale.x*1.25,mesh.scale.y*1.15,1);
     light.renderOrder=mesh.renderOrder-1;light.visible=true;

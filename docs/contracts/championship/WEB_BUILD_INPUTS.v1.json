@@ -811,7 +811,35 @@
     "src/championship/app/tamerTitlesPage.js",
     "src/championship/contracts/tamerTitles.js",
     "src/championship/presentation/uiIconArt.js",
-    "src/championship/text/tamerTitleText.js"
+    "src/championship/text/tamerTitleText.js",
+    "src/championship/data/storyMainLine.js",
+    "src/championship/data/storyStages.js",
+    "src/championship/data/storyVnPortraits.js",
+    "src/championship/data/storyVnProps.js",
+    "src/championship/data/storyVnStageLanguage.js",
+    "src/championship/modes/dataArena/dataArenaBossData.js",
+    "src/championship/modes/dataArena/dataArenaBossFight.js",
+    "src/championship/presentation/dataArena/dataArenaBossArt.js",
+    "src/championship/presentation/dataArena/dataArenaBossConquest.js",
+    "src/championship/presentation/dataArena/dataArenaBossLamp.js",
+    "src/championship/presentation/dataArena/dataArenaBossMat.js",
+    "src/championship/presentation/dataArena/dataArenaBossOath.js",
+    "src/championship/presentation/dataArena/dataArenaBossSpear.js",
+    "src/championship/presentation/dataArena/dataArenaBossUltimate.js",
+    "src/championship/presentation/dataArena/dataArenaBossView.js",
+    "src/championship/presentation/story/storyVnBusts.js",
+    "src/championship/presentation/story/storyVnCamera.js",
+    "src/championship/presentation/story/storyVnCast.js",
+    "src/championship/presentation/story/storyVnFx.js",
+    "src/championship/presentation/story/storyVnKnock.js",
+    "src/championship/presentation/story/storyVnObjects.js",
+    "src/championship/presentation/story/storyVnSizing.js",
+    "src/championship/text/storyStageText.js",
+    "src/championship/data/storyVnStills.js",
+    "src/championship/presentation/story/storyVnLunch.js",
+    "src/championship/presentation/story/storyVnPanel.js",
+    "src/championship/presentation/story/storyVnStills.js",
+    "src/championship/presentation/story/storyVnWrite.js"
   ],
   "importMap": {
     "three": "./node_modules/three/build/three.module.js",
@@ -14023,7 +14051,327 @@
     "assets/production/ui/title-plates-r1/copper.webp",
     "assets/production/ui/title-plates-r1/silver.webp",
     "assets/production/ui/title-plates-r1/paleBlueSilver.webp",
-    "assets/production/ui/title-plates-r1/crystal.webp"
+    "assets/production/ui/title-plates-r1/crystal.webp",
+    "assets/production/battle/original-opus-canvas-r1/fields/field_zb01_01/frame-00.webp",
+    "assets/production/battle/original-opus-canvas-r1/fields/field_zb02_01/frame-00.webp",
+    "assets/production/battle/original-opus-canvas-r1/fields/field_zb03_01/frame-00.webp",
+    "assets/production/battle/original-opus-canvas-r1/fields/field_zb04_01/frame-00.webp",
+    "assets/production/battle/original-opus-canvas-r1/fields/field_zb05_01/frame-00.webp",
+    "assets/production/battle/original-opus-canvas-r1/fields/field_zb06_01/frame-00.webp",
+    "assets/production/data-arena/pb-pixel-parts/boss-caldera.json",
+    "assets/production/data-arena/pb-pixel-parts/boss-caldera.png",
+    "assets/production/data-arena/pb-pixel-parts/boss-caldera.webp",
+    "assets/production/data-arena/pb-pixel-parts/boss-common.json",
+    "assets/production/data-arena/pb-pixel-parts/boss-common.png",
+    "assets/production/data-arena/pb-pixel-parts/boss-common.webp",
+    "assets/production/data-arena/pb-pixel-parts/boss-grove.json",
+    "assets/production/data-arena/pb-pixel-parts/boss-grove.png",
+    "assets/production/data-arena/pb-pixel-parts/boss-grove.webp",
+    "assets/production/data-arena/pb-pixel-parts/boss-night.json",
+    "assets/production/data-arena/pb-pixel-parts/boss-night.png",
+    "assets/production/data-arena/pb-pixel-parts/boss-night.webp",
+    "assets/production/data-arena/pb-pixel-parts/boss-oath.json",
+    "assets/production/data-arena/pb-pixel-parts/boss-oath.png",
+    "assets/production/data-arena/pb-pixel-parts/boss-oath.webp",
+    "assets/production/data-arena/pb-pixel-parts/boss-spear.json",
+    "assets/production/data-arena/pb-pixel-parts/boss-spear.png",
+    "assets/production/data-arena/pb-pixel-parts/boss-spear.webp",
+    "assets/production/data-arena/pb-pixel-parts/boss-tide.json",
+    "assets/production/data-arena/pb-pixel-parts/boss-tide.png",
+    "assets/production/data-arena/pb-pixel-parts/boss-tide.webp",
+    "assets/production/story/cast/abyss-148/calm.webp",
+    "assets/production/story/cast/abyss-148/happy.webp",
+    "assets/production/story/cast/abyss-148/serious.webp",
+    "assets/production/story/cast/abyss-148/shock.webp",
+    "assets/production/story/cast/abyss-148/sort.webp",
+    "assets/production/story/cast/bard/angry.webp",
+    "assets/production/story/cast/bard/happy.webp",
+    "assets/production/story/cast/bard/rope.webp",
+    "assets/production/story/cast/bard/serious.webp",
+    "assets/production/story/cast/bard/shock.webp",
+    "assets/production/story/cast/bard/talk.webp",
+    "assets/production/story/cast/eileen/calm.webp",
+    "assets/production/story/cast/eileen/serious.webp",
+    "assets/production/story/cast/eileen/shock.webp",
+    "assets/production/story/cast/eileen/stop.webp",
+    "assets/production/story/cast/eileen/talk.webp",
+    "assets/production/story/cast/eileen/think.webp",
+    "assets/production/story/cast/hawk-180/calm.webp",
+    "assets/production/story/cast/hawk-180/feather.webp",
+    "assets/production/story/cast/hawk-180/happy.webp",
+    "assets/production/story/cast/hawk-180/sad.webp",
+    "assets/production/story/cast/hawk-180/serious.webp",
+    "assets/production/story/cast/host/bare.webp",
+    "assets/production/story/cast/host/happy.webp",
+    "assets/production/story/cast/host/sad.webp",
+    "assets/production/story/cast/host/serious.webp",
+    "assets/production/story/cast/host/shock.webp",
+    "assets/production/story/cast/host/stage.webp",
+    "assets/production/story/cast/host/talk.webp",
+    "assets/production/story/cast/host/think.webp",
+    "assets/production/story/cast/hush/calm.webp",
+    "assets/production/story/cast/hush/copy.webp",
+    "assets/production/story/cast/hush/palm.webp",
+    "assets/production/story/cast/hush/sad.webp",
+    "assets/production/story/cast/hush/serious.webp",
+    "assets/production/story/cast/hush/shock.webp",
+    "assets/production/story/cast/hush/talk.webp",
+    "assets/production/story/cast/hush/think.webp",
+    "assets/production/story/cast/lava-96/angry.webp",
+    "assets/production/story/cast/lava-96/calm.webp",
+    "assets/production/story/cast/lava-96/happy.webp",
+    "assets/production/story/cast/lava-96/sad.webp",
+    "assets/production/story/cast/lava-96/sleeve.webp",
+    "assets/production/story/cast/lord/calm.webp",
+    "assets/production/story/cast/lord/reach.webp",
+    "assets/production/story/cast/lord/record.webp",
+    "assets/production/story/cast/lord/stop.webp",
+    "assets/production/story/cast/oran/form.webp",
+    "assets/production/story/cast/oran/happy.webp",
+    "assets/production/story/cast/oran/serious.webp",
+    "assets/production/story/cast/oran/shock.webp",
+    "assets/production/story/cast/oran/talk.webp",
+    "assets/production/story/cast/oran/think.webp",
+    "assets/production/story/cast/rin/angry.webp",
+    "assets/production/story/cast/rin/bandage.webp",
+    "assets/production/story/cast/rin/calm.webp",
+    "assets/production/story/cast/rin/happy.webp",
+    "assets/production/story/cast/rin/sad.webp",
+    "assets/production/story/cast/rin/scissors.webp",
+    "assets/production/story/cast/rin/serious.webp",
+    "assets/production/story/cast/rin/shock.webp",
+    "assets/production/story/cast/rin/span.webp",
+    "assets/production/story/cast/rin/talk.webp",
+    "assets/production/story/cast/rin/think.webp",
+    "assets/production/story/cast/saku-bear/calm.webp",
+    "assets/production/story/cast/saku-bear/chin.webp",
+    "assets/production/story/cast/saku-bear/happy.webp",
+    "assets/production/story/cast/saku-bear/palm.webp",
+    "assets/production/story/cast/saku-bear/sad.webp",
+    "assets/production/story/cast/saku-bear/serious.webp",
+    "assets/production/story/cast/saku-bear/shock.webp",
+    "assets/production/story/cast/saku-bear/stool.webp",
+    "assets/production/story/cast/saku-bear/talk.webp",
+    "assets/production/story/cast/saku-bear/think.webp",
+    "assets/production/story/cast/saku/calm.webp",
+    "assets/production/story/cast/saku/chin.webp",
+    "assets/production/story/cast/saku/happy.webp",
+    "assets/production/story/cast/saku/palm.webp",
+    "assets/production/story/cast/saku/sad.webp",
+    "assets/production/story/cast/saku/serious.webp",
+    "assets/production/story/cast/saku/shock.webp",
+    "assets/production/story/cast/saku/stool.webp",
+    "assets/production/story/cast/saku/talk.webp",
+    "assets/production/story/cast/saku/think.webp",
+    "assets/production/story/cast/sea-166/calm.webp",
+    "assets/production/story/cast/sea-166/happy.webp",
+    "assets/production/story/cast/sea-166/sad.webp",
+    "assets/production/story/cast/sea-166/serious.webp",
+    "assets/production/story/cast/sea-166/tail.webp",
+    "assets/production/story/cast/shizu/calm.webp",
+    "assets/production/story/cast/shizu/curtain.webp",
+    "assets/production/story/cast/shizu/sad.webp",
+    "assets/production/story/cast/shizu/serious.webp",
+    "assets/production/story/cast/shizu/talk.webp",
+    "assets/production/story/cast/subaru/bow.webp",
+    "assets/production/story/cast/subaru/calm.webp",
+    "assets/production/story/cast/subaru/fold.webp",
+    "assets/production/story/cast/subaru/happy.webp",
+    "assets/production/story/cast/subaru/sad.webp",
+    "assets/production/story/cast/subaru/serious.webp",
+    "assets/production/story/cast/subaru/shock.webp",
+    "assets/production/story/cast/subaru/talk.webp",
+    "assets/production/story/cast/subaru/think.webp",
+    "assets/production/story/cast/subaru/wipe.webp",
+    "assets/production/story/cast/tree-145/calm.webp",
+    "assets/production/story/cast/tree-145/happy.webp",
+    "assets/production/story/cast/tree-145/sad.webp",
+    "assets/production/story/cast/tree-145/shock.webp",
+    "assets/production/story/cast/victor/calm.webp",
+    "assets/production/story/cast/victor/cuff.webp",
+    "assets/production/story/cast/victor/happy.webp",
+    "assets/production/story/cast/victor/sell.webp",
+    "assets/production/story/cast/victor/serious.webp",
+    "assets/production/story/cast/victor/shock.webp",
+    "assets/production/story/cast/victor/talk.webp",
+    "assets/production/story/cast/victor/think.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-1-6-landscape.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-1-6-portrait.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-1-6-thumb_240.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-2-6-landscape.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-2-6-portrait.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-2-6-thumb_240.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-3-6-landscape.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-3-6-portrait.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-3-6-thumb_240.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-4-6-landscape.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-4-6-portrait.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-4-6-thumb_240.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-5-6-landscape.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-5-6-portrait.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-5-6-thumb_240.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-6-6-landscape.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-6-6-portrait.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-6-6-thumb_240.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-all-landscape.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-all-portrait.webp",
+    "assets/production/ui/brag-card-frames-r1/boss-all-thumb_240.webp",
+    "assets/production/ui/title-plates-r1/boss-1-6.webp",
+    "assets/production/ui/title-plates-r1/boss-2-6.webp",
+    "assets/production/ui/title-plates-r1/boss-3-6.webp",
+    "assets/production/ui/title-plates-r1/boss-4-6.webp",
+    "assets/production/ui/title-plates-r1/boss-5-6.webp",
+    "assets/production/ui/title-plates-r1/boss-6-6.webp",
+    "assets/production/ui/title-plates-r1/boss-all.webp",
+    "src/championship/app/ui/storyVnFx.css",
+    "src/championship/data/storyMainLine.js",
+    "src/championship/data/storyStages.js",
+    "src/championship/data/storyVnPortraits.js",
+    "src/championship/data/storyVnProps.js",
+    "src/championship/data/storyVnStageLanguage.js",
+    "src/championship/modes/dataArena/dataArenaBossData.js",
+    "src/championship/modes/dataArena/dataArenaBossFight.js",
+    "src/championship/presentation/dataArena/dataArenaBossArt.js",
+    "src/championship/presentation/dataArena/dataArenaBossConquest.js",
+    "src/championship/presentation/dataArena/dataArenaBossLamp.js",
+    "src/championship/presentation/dataArena/dataArenaBossMat.js",
+    "src/championship/presentation/dataArena/dataArenaBossOath.js",
+    "src/championship/presentation/dataArena/dataArenaBossSpear.js",
+    "src/championship/presentation/dataArena/dataArenaBossUltimate.js",
+    "src/championship/presentation/dataArena/dataArenaBossView.js",
+    "src/championship/presentation/story/storyVnBusts.js",
+    "src/championship/presentation/story/storyVnCamera.js",
+    "src/championship/presentation/story/storyVnCast.js",
+    "src/championship/presentation/story/storyVnFx.js",
+    "src/championship/presentation/story/storyVnKnock.js",
+    "src/championship/presentation/story/storyVnObjects.js",
+    "src/championship/presentation/story/storyVnSizing.js",
+    "src/championship/text/storyStageText.js",
+    "assets/production/story/panels/01_45-action.webp",
+    "assets/production/story/panels/01_45-base.webp",
+    "assets/production/story/panels/02_11-action.webp",
+    "assets/production/story/panels/02_11-base.webp",
+    "assets/production/story/panels/02_60-action.webp",
+    "assets/production/story/panels/02_60-base.webp",
+    "assets/production/story/panels/04_24-action.webp",
+    "assets/production/story/panels/04_24-base.webp",
+    "assets/production/story/panels/05_33-action.webp",
+    "assets/production/story/panels/05_33-base.webp",
+    "assets/production/story/panels/06_17-action.webp",
+    "assets/production/story/panels/06_17-base.webp",
+    "assets/production/story/panels/07_19-action.webp",
+    "assets/production/story/panels/07_19-base.webp",
+    "assets/production/story/panels/07_44-action.webp",
+    "assets/production/story/panels/07_44-base.webp",
+    "assets/production/story/panels/09_26-action.webp",
+    "assets/production/story/panels/09_26-base.webp",
+    "assets/production/story/panels/10_11-action.webp",
+    "assets/production/story/panels/10_11-base.webp",
+    "assets/production/story/panels/10_41-action.webp",
+    "assets/production/story/panels/10_41-base.webp",
+    "assets/production/story/panels/11_10-action.webp",
+    "assets/production/story/panels/11_10-base.webp",
+    "assets/production/story/panels/11_48-action.webp",
+    "assets/production/story/panels/11_48-base.webp",
+    "assets/production/story/panels/12_27-action.webp",
+    "assets/production/story/panels/12_27-base.webp",
+    "assets/production/story/panels/14_23-action.webp",
+    "assets/production/story/panels/14_23-base.webp",
+    "assets/production/story/panels/15_19-action.webp",
+    "assets/production/story/panels/15_19-base.webp",
+    "assets/production/story/panels/17_05-action.webp",
+    "assets/production/story/panels/17_05-base.webp",
+    "assets/production/story/panels/18_12-action.webp",
+    "assets/production/story/panels/18_12-base.webp",
+    "assets/production/story/panels/19_07-action.webp",
+    "assets/production/story/panels/19_07-base.webp",
+    "assets/production/story/panels/19_63-action.webp",
+    "assets/production/story/panels/19_63-base.webp",
+    "assets/production/story/stills/events/candy-portrait.webp",
+    "assets/production/story/stills/events/candy-wide.webp",
+    "assets/production/story/stills/events/cover-portrait.webp",
+    "assets/production/story/stills/events/cover-wide.webp",
+    "assets/production/story/stills/events/crown-portrait.webp",
+    "assets/production/story/stills/events/crown-wide.webp",
+    "assets/production/story/stills/events/knot-portrait.webp",
+    "assets/production/story/stills/events/knot-wide.webp",
+    "assets/production/story/stills/events/layers/claw.webp",
+    "assets/production/story/stills/events/layers/diadem.webp",
+    "assets/production/story/stills/events/layers/gauze.webp",
+    "assets/production/story/stills/events/layers/lights-portrait-entrance.webp",
+    "assets/production/story/stills/events/layers/lights-portrait-far.webp",
+    "assets/production/story/stills/events/layers/lights-portrait-foot.webp",
+    "assets/production/story/stills/events/layers/lights-portrait-roots.webp",
+    "assets/production/story/stills/events/layers/lights-portrait-shield.webp",
+    "assets/production/story/stills/events/layers/lights-portrait-steps.webp",
+    "assets/production/story/stills/events/layers/lights-wide-entrance.webp",
+    "assets/production/story/stills/events/layers/lights-wide-far.webp",
+    "assets/production/story/stills/events/layers/lights-wide-foot.webp",
+    "assets/production/story/stills/events/layers/lights-wide-roots.webp",
+    "assets/production/story/stills/events/layers/lights-wide-shield.webp",
+    "assets/production/story/stills/events/layers/lights-wide-steps.webp",
+    "assets/production/story/stills/events/layers/moon.webp",
+    "assets/production/story/stills/events/layers/pen.webp",
+    "assets/production/story/stills/events/layers/sun.webp",
+    "assets/production/story/stills/events/layers/sweet.webp",
+    "assets/production/story/stills/events/layers/tag.webp",
+    "assets/production/story/stills/events/lights-portrait.webp",
+    "assets/production/story/stills/events/lights-wide.webp",
+    "assets/production/story/stills/events/ming-portrait.webp",
+    "assets/production/story/stills/events/ming-wide.webp",
+    "assets/production/story/stills/events/signed-portrait.webp",
+    "assets/production/story/stills/events/signed-wide.webp",
+    "assets/production/story/stills/events/stranger-portrait.webp",
+    "assets/production/story/stills/events/stranger-wide.webp",
+    "assets/production/story/stills/events/writing-portrait.webp",
+    "assets/production/story/stills/events/writing-wide.webp",
+    "assets/production/story/stills/lunch/chicken.webp",
+    "assets/production/story/stills/lunch/chopsticks.webp",
+    "assets/production/story/stills/lunch/egg.webp",
+    "assets/production/story/stills/lunch/grain.webp",
+    "assets/production/story/stills/lunch/hand.webp",
+    "assets/production/story/stills/lunch/ice-station.webp",
+    "assets/production/story/stills/lunch/laugh-portrait.webp",
+    "assets/production/story/stills/lunch/laugh.webp",
+    "assets/production/story/stills/lunch/lid.webp",
+    "assets/production/story/stills/lunch/mountains.webp",
+    "assets/production/story/stills/lunch/rin.webp",
+    "assets/production/story/stills/lunch/sauce.webp",
+    "assets/production/story/stills/lunch/shock.webp",
+    "assets/production/story/stills/lunch/snow-train.webp",
+    "assets/production/story/stills/lunch/steam.webp",
+    "assets/production/story/stills/lunch/subaru.webp",
+    "assets/production/story/stills/lunch/table.webp",
+    "assets/production/story/stills/lunch/tray.webp",
+    "assets/production/story/vn-backgrounds-v3/backstage.46d12ad09d494112.webp",
+    "assets/production/story/vn-backgrounds-v3/brokenroom.fc292f7f9dbbf4ba.webp",
+    "assets/production/story/vn-backgrounds-v3/cabin.b6c0080d1b707a5e.webp",
+    "assets/production/story/vn-backgrounds-v3/icestation.4f12cc209589be21.webp",
+    "assets/production/story/vn-backgrounds-v3/infirmary.5d5381833a019959.webp",
+    "assets/production/story/vn-backgrounds-v3/isle.d6ba01cad7ad3bab.webp",
+    "assets/production/story/vn-backgrounds-v3/oldlane.a95871d9f92adf21.webp",
+    "assets/production/story/vn-backgrounds-v3/pier.7e0070e1eaac2e90.webp",
+    "assets/production/story/vn-backgrounds-v3/podium.6e8ac640e756db80.webp",
+    "assets/production/story/vn-backgrounds-v3/pond.5cbb6dc8bdd44bf2.webp",
+    "assets/production/story/vn-backgrounds-v3/ranchnight.2fe13e8053302139.webp",
+    "assets/production/story/vn-backgrounds-v3/stonegate.212f315966d570ba.webp",
+    "assets/production/story/vn-backgrounds-v3/topstand.1b4d799a2a705ef0.webp",
+    "src/championship/app/ui/storyVnLunch.css",
+    "src/championship/data/storyVnStills.js",
+    "src/championship/presentation/story/storyVnLunch.js",
+    "src/championship/presentation/story/storyVnPanel.js",
+    "src/championship/presentation/story/storyVnStills.js",
+    "src/championship/presentation/story/storyVnWrite.js",
+    "assets/production/story/vn-backgrounds-v3/duststop.a3375e718eef4e97.webp",
+    "assets/production/story/vn-backgrounds-v3/grove.c6d61fa5ce64a59b.webp",
+    "assets/production/story/vn-backgrounds-v3/lampcourt.a70a30bbfb8a3c92.webp",
+    "assets/production/story/vn-backgrounds-v3/nametree.1592a0a6c09ae10a.webp",
+    "assets/production/story/vn-backgrounds-v3/rift.ab12130205f6daca.webp",
+    "assets/production/story/vn-backgrounds-v3/sandcourt.0752a6d8465c4920.webp",
+    "assets/production/story/vn-backgrounds-v3/shoal.09184cc03d9284c1.webp",
+    "assets/production/story/vn-backgrounds-v3/snowcourt.e033ade3707983c4.webp",
+    "assets/production/story/vn-backgrounds-v3/stool.172d14d046fe028d.webp",
+    "assets/production/story/vn-backgrounds-v3/wood.730c44c0407bf99d.webp"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -57995,7 +58343,7 @@
       },
       {
         "path": "src/championship/app/battlePresentationSource.js",
-        "sha256": "387e78762db56a08f71bf1183248ccd77c66f6399a38298e02c48c12cb5ff9d2"
+        "sha256": "c69fa881ce0502f0fa994ce8c45145b5dccdad4755afa3b68a40d673a8bbcd95"
       },
       {
         "path": "src/championship/app/battleResultDiagnosis.js",
@@ -58051,7 +58399,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "1b0cadc8a47c0b9d146e62e3a33bdf814bf795e498e73a5f8777492bf0a56002"
+        "sha256": "62401ca4900f38bcda4c8e35bbbdc0e469ef3b3169844a1ba9962b3f80da9368"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -58059,7 +58407,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneSave.js",
-        "sha256": "5ce9ed8e67702807f947ee380e8ee30c2cdc6e57162a54240cea72cb78b97c94"
+        "sha256": "77b32e8f3f58dbaa32f910aa440d374759a11d0523268da6a413d326fc3249e6"
       },
       {
         "path": "src/championship/app/arenaRecordPort.js",
@@ -58107,11 +58455,11 @@
       },
       {
         "path": "src/championship/app/dataArena.css",
-        "sha256": "97cbbc9dc95af2011de13c56f9280cbffcd2b29f87c0192018b661a12928af34"
+        "sha256": "4a0454bea619a4451648b246c7b3f51712e9743b90fd19c5a0b9094da197acd9"
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "19d3853b6baaef51324422ab01171e55fce204a800531c891c6650019b2eeeb5"
+        "sha256": "f581fd2e79e3c33141d3261c3f8e75aaadbbbe2fbfdf626877d31b3d945581b1"
       },
       {
         "path": "src/championship/app/partnerListScreen.js",
@@ -58195,7 +58543,7 @@
       },
       {
         "path": "src/championship/app/journeyScreen.js",
-        "sha256": "cdb838c0f0e63447c15a4bd2f842d3e456907ae052faa2ae9ac84c79ef757753"
+        "sha256": "0746f03ccebee95be0ba43e6461c57d285c6ddce399588ff78bc2f816e576da7"
       },
       {
         "path": "src/championship/app/loadProgress.js",
@@ -58211,11 +58559,11 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "ffdc90fa35eaf94a7a6c0324a60bf30f18c949a3297df97107c2462091c5c9f7"
+        "sha256": "2ce84b9a7214250f5da018671799bcfc4b7ff24dfada9cd3c5266168e61f702a"
       },
       {
         "path": "src/championship/app/medalCollection.css",
-        "sha256": "812c424d204faf5408ee2bb96f8170b00d06a4fde229621e3d3f8ba5118d06a8"
+        "sha256": "13ed304027470a559dc126e4d5e8212cb123b6b4fa19a222250f81655a50c977"
       },
       {
         "path": "src/championship/app/medalCollection.js",
@@ -58407,7 +58755,7 @@
       },
       {
         "path": "src/championship/app/storyChapterMap.js",
-        "sha256": "b9d9e22e65eb711b0a4a468a4ab45961cd6d0db616487e9b76febb9c24ab62ce"
+        "sha256": "f44bd759586a686a9304116088c2eec3964ad96fb5fd7e593e9782be9be7cff8"
       },
       {
         "path": "src/championship/app/storyCutsceneStage.js",
@@ -58475,19 +58823,19 @@
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRounded-Bold.woff2",
-        "sha256": "b07c7c2434f41ca826521a235724a37ccf2f933b3f7af37a15189dcaec4c8aab"
+        "sha256": "eeb1d299d97eed5f48f2ecd2bccc1a976d3294969570f120cbd0454209e6cadf"
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRounded-Heavy.woff2",
-        "sha256": "0a4cf088c2a458917c8afd0237a503e5b4d73df3eba8ea671883c18483d4bb1d"
+        "sha256": "6bbeb32b6ac900702a2b1cdf6628100bbb4270e158960e9f57bbf4fe4a5bd750"
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Bold.woff2",
-        "sha256": "e109cb4a7a3c5a360ebcf5a00077ee25d8825c06c96f801b6bd187990c49813c"
+        "sha256": "1b9953e297880f7aa911eab1a656bed2f68203f40ccb0a8073ef8655f0418f95"
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Heavy.woff2",
-        "sha256": "24d7798080b6855879ddcf86d54bcf4b78da052ff78274fabeb64eae7d9eca09"
+        "sha256": "bbb278f4c062ecb3b5141a3ffecb626bcdce26816cb48d7cff5ba95d6c836b2f"
       },
       {
         "path": "src/championship/app/ui/fonts/OFL.txt",
@@ -58503,7 +58851,7 @@
       },
       {
         "path": "src/championship/app/ui/journey.css",
-        "sha256": "1b833439a17c5fdbc582f1bd0f10f0734f72ab9ed7ea2c763f9e74127e3f1495"
+        "sha256": "7526d4b1a4eba525ab896aa66734fbf99889a614798a5fc9b81be7c60842d1b1"
       },
       {
         "path": "src/championship/app/ui/juicyShowcase.css",
@@ -58567,7 +58915,7 @@
       },
       {
         "path": "src/championship/app/ui/storyVn.css",
-        "sha256": "18958547699be51cb1dc542b4ed6b343a0351a88e127669916beacb361479f4f"
+        "sha256": "0722fa6cbdb36989465913cd161beeb07feeff790c95a853a758a085614908af"
       },
       {
         "path": "src/championship/app/ui/syncGainPanel.js",
@@ -58951,7 +59299,7 @@
       },
       {
         "path": "src/championship/contracts/productCampaign.js",
-        "sha256": "52496c46372c09571a1a73cdb524a195ad9578dd28fc94b3014655429fd24bf7"
+        "sha256": "6745c1aa2ebd69c5feee8d9211a0c33108e314d8838e29b7dc44a1c15fe98ff6"
       },
       {
         "path": "src/championship/contracts/productCrystalWorkshop.js",
@@ -59043,15 +59391,15 @@
       },
       {
         "path": "src/championship/data/storyRiftChapters.js",
-        "sha256": "d84021573ae95635f76c3093fadfe8675c64e0612ff8f731600dd3b2142fb8d9"
+        "sha256": "5a7eb60eb2a445fcfad1942b6768c5bc16e99e6ab1cb252c17037adf364c8eb3"
       },
       {
         "path": "src/championship/data/storyRiftMap.js",
-        "sha256": "d998bd35167bb8ce8a46ee2a5fad6242989027c5f61f4555beedd59d9cab5461"
+        "sha256": "277d5aec3594e6ab65d26dea3b58d1cf3d689f0ba6bc154c4add7312e4b7defc"
       },
       {
         "path": "src/championship/data/storyVnCampaign.js",
-        "sha256": "8ef75c5cb7c0cd4184fdf1a53a3c5ed7fab7a3e23b048d755d3d9bbcf8a7a17d"
+        "sha256": "576f2c71c995e160093622dbfdc6aaf9b6d21f0a0ef26a290953aceb58a1e31e"
       },
       {
         "path": "src/championship/data/storyVnExpressions.js",
@@ -59059,11 +59407,11 @@
       },
       {
         "path": "src/championship/data/storyVnPartThree.js",
-        "sha256": "486a938bb7c5acdd1f001b05b5af6ccf599687adde0f9e6d206580ed8498a8de"
+        "sha256": "4d458cea5264aac0aee9ed704bce90de5679e684980f1ca76b0ccffc51257ea6"
       },
       {
         "path": "src/championship/data/storyVnPartTwo.js",
-        "sha256": "5059ce016ffbc6498802e9948d2a119897932c8d2247db8afa985c615d272479"
+        "sha256": "eba0f7a3f211ce0eb0e8060a6d9545baf4a3d9f88c17a7b1b65a8a42643319fb"
       },
       {
         "path": "src/championship/database/databaseBodyStats.js",
@@ -59423,7 +59771,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaStageMechanic.js",
-        "sha256": "889afb8aab2dd293ca3e8f4141e732fb3a29beb04de0eda8148138b3de86fb5d"
+        "sha256": "154c46fd4a59d3bcc9f21036fe08c78a5194239480ac597b3d25c7147ef2f932"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelayElements.js",
@@ -59435,7 +59783,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelayMaps.js",
-        "sha256": "cd3a2288cd5c13d00d1ed09f34a29cf755de1be9095ccf6fb7d9a6b91a0663d4"
+        "sha256": "bdc2d8e2663d2c68bd8940dc3b893cd33ecc0d3650de76fc8e027ffc355e6a0f"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelayRoster.js",
@@ -59455,7 +59803,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-        "sha256": "6222b5b3cee091c8382bb47cba940000a0d8f7e45fb83d1835009cbfab2102dc"
+        "sha256": "9d0dffa68179a18b0aa464ff8de704ac9622b03aae5ff6456db8cf5597136bce"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -59539,7 +59887,7 @@
       },
       {
         "path": "src/championship/presentation/audioBus.js",
-        "sha256": "98a50d704dd5bd275a68ec71e187d7b25019ed299f9849bef384042746787b6a"
+        "sha256": "1dbac290cd9a029d0700f6d9bbb574d0589358e42c80a6e7dbdeab2c63d13d7f"
       },
       {
         "path": "src/championship/presentation/battleAudioPresentation.js",
@@ -59667,7 +60015,7 @@
       },
       {
         "path": "src/championship/presentation/combatMoveAudioEngine.js",
-        "sha256": "d90788d0826e543dcbc820e8649b1a1906d23e6344f464b2467446e4707bdfea"
+        "sha256": "226c32f851782ab3639a17af34c5bcc2a6fba0c1fe80518e6a62dfce32e44a8e"
       },
       {
         "path": "src/championship/presentation/completedOriginalUi20261007.js",
@@ -59679,7 +60027,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaCamera.js",
-        "sha256": "65d3876677d0a08f3bcc29c5d58123f6d57b89ea6aef9f92ad8f70392107f5c5"
+        "sha256": "be6640d16c81119dce7d83e54d7d3bd0eaecb4f4e33f849114935c8a46e0e913"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaCharacterAction.js",
@@ -59727,11 +60075,11 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixelFxV2.js",
-        "sha256": "883fa3ae3d56c6e0bd73a790597c3f9c533aa362749c0a989ba70584b283eced"
+        "sha256": "ee6e6279943beb6fc2c70069ac5bcde539d04d6e25a8dd68151cf80a744b7633"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-        "sha256": "8425319c886bec14c827167110264d38dc27f1d3a72004d7dfd0be397b833b36"
+        "sha256": "9e565fd33553c657e2f9e1b1433aabdea8e157e95c4cef9adf9e04546ce36978"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
@@ -59743,7 +60091,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaRelayMapArt.js",
-        "sha256": "0b0f7980691544813bf9d0b7938475617f44321b828addf13631c489b5d3c577"
+        "sha256": "7a1e10bf30c9e34b47f641646a706f67f622ca4a732cfc239dffb2cd62750587"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaReviewedMotion.js",
@@ -59955,7 +60303,7 @@
       },
       {
         "path": "src/championship/presentation/originalMusicCatalog.js",
-        "sha256": "da3e09cbfbbd10d61e672b71a0f1bded6bf6e531e9d7f2f2b15e714f6f44d288"
+        "sha256": "cb1fe06ce2394e449a0be413928be3a86c487ef5f6d13132b391d5fc0937381f"
       },
       {
         "path": "src/championship/presentation/originalRuntimeLocation.js",
@@ -60091,7 +60439,7 @@
       },
       {
         "path": "src/championship/presentation/ranchThreeScene.js",
-        "sha256": "9543e9ede90c6ad1906c3c78b0d37e209f63c0e42401f63659085cb3fb31c133"
+        "sha256": "5cc112868a1603a495cb54117647ec199c805b1e7f5be02558a9a03de307ab17"
       },
       {
         "path": "src/championship/presentation/ranchWaterfalls.js",
@@ -60103,7 +60451,7 @@
       },
       {
         "path": "src/championship/presentation/reviewedCharacterLoader.js",
-        "sha256": "1855c7fa00be94fd98c75deeab45e5dfdd55dcef5728f9a5d2dacfa47d2b37a7"
+        "sha256": "746da28d56ad3469f9e98a58df3435742b3561af927c2ebb2e34c915dfeac476"
       },
       {
         "path": "src/championship/presentation/reviewedSelection.js",
@@ -60143,11 +60491,11 @@
       },
       {
         "path": "src/championship/presentation/story/storyVnAudio.js",
-        "sha256": "7b67306e8fcb11057082d80eb213665b1b1f000f4a79f66d57dac5bfc7aade9a"
+        "sha256": "c294ec0afe3bf0dd06aa98321afc5cc1ad65cfe77760c44c38319c286497a5bb"
       },
       {
         "path": "src/championship/presentation/story/storyVnDirector.js",
-        "sha256": "dc987327679bc5d3bb3ac2cd9ab22f07950052c8622179288fa606552397bd53"
+        "sha256": "289accbf9f8b3a74d686482331d6cefbc8720149b51250b797cafd7d0264469b"
       },
       {
         "path": "src/championship/presentation/story/storyVnField.js",
@@ -60155,11 +60503,11 @@
       },
       {
         "path": "src/championship/presentation/story/storyVnStage.js",
-        "sha256": "9ab4ea2b13f8775107a3594a74a3505f925aa7d65f48c1a8984c11e10bef2cb7"
+        "sha256": "9abe9f28da879713ee6ac570acea847e590ccbd5c73ff17e69e115f4859ffd79"
       },
       {
         "path": "src/championship/presentation/story/storyVnTheater.js",
-        "sha256": "8ee99310cf385eb482cee9ea38c7780c97f26fef94690e9ec8ef8222251d3f2a"
+        "sha256": "d9faf76727fa9db098bf7d1b4f7c6b183da962e594d5bcceadb4c733aa40c524"
       },
       {
         "path": "src/championship/presentation/talentIconArt.js",
@@ -60167,7 +60515,7 @@
       },
       {
         "path": "src/championship/presentation/tamerBragCardGenerator.js",
-        "sha256": "9f212fec7ac72aa72e050bf34b8384e03b045aca13a62894ae269c5a6c219a3d"
+        "sha256": "21774cf6bbcf4cdff38b02245e2b5c25088310da94a9c55188c00a88cf06b319"
       },
       {
         "path": "src/championship/presentation/tamerEmblemArt.js",
@@ -60503,7 +60851,7 @@
       },
       {
         "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-        "sha256": "fbc3d6415c8ae4f85e14fb9e193f6ac4e03e2feca9f0c127029c1b02e93fef15"
+        "sha256": "5a09e3c8cd346fe4f356430ccf0ab8177c963283d906b6f8d1c2f41f1b6a38cb"
       },
       {
         "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
@@ -60759,11 +61107,11 @@
       },
       {
         "path": "src/championship/text/dataArenaText.js",
-        "sha256": "749a7fb48ca62fd0c307409d06b6ee0b649782770371ecfab7555df980631c57"
+        "sha256": "04d016d906c794215d5a36b114025789ee8dc320ad70e42c94b844bbd42e15d8"
       },
       {
         "path": "src/championship/text/dataArenaTextI18n.js",
-        "sha256": "8aad841ba74572871526090647e9c36014c7699ad3b64a66904aae3673af7f8c"
+        "sha256": "f9671000b3a81aea729e5d1059a4c57d99705e9c50d7790d0b62a440748eec79"
       },
       {
         "path": "src/championship/text/evolutionPresentationText.js",
@@ -60799,7 +61147,7 @@
       },
       {
         "path": "src/championship/text/journeyText.js",
-        "sha256": "e90d146c7971a1c65c0cb6700c673d1a8a6a3d3b8d659e278b2ef24aa3a6673c"
+        "sha256": "0ad864e88b704db0f67d272850a43004fcc86e51b04957c0e0ab486cd4a5d91c"
       },
       {
         "path": "src/championship/text/juicyShowcaseText.js",
@@ -60883,7 +61231,7 @@
       },
       {
         "path": "src/championship/text/storyVnText.js",
-        "sha256": "ccf337f8f7a945fd9466f3ce48753ec96f852b5f1957ac01f202ac6abec09f76"
+        "sha256": "01a91b2efcfae3707524cbcc9e81b4cecf15c2f1ffd18f2afd5b38220ba5edad"
       },
       {
         "path": "src/championship/text/syncLevelText.js",
@@ -60955,7 +61303,7 @@
       },
       {
         "path": "src/championship/text/zhHans.terms.js",
-        "sha256": "585aa8db27cec74163206fc95274201553f87a2909d9c72cdfa08fda35d1f3f7"
+        "sha256": "70893120479396b422ef59cb57ca28f00a0b1668d7c758bc007f842cce1bcbeb"
       },
       {
         "path": "src/championship/text/zhHant.js",
@@ -62959,11 +63307,11 @@
       },
       {
         "path": "src/championship/presentation/gradeAura.js",
-        "sha256": "b29aa365128563fd9637905a8674a24eab3f2192c4781c53a66609700d595ad1"
+        "sha256": "e4dc97cfaa633e581e07a4e66c4cbe756157f5512988097d996a537aa61c4521"
       },
       {
         "path": "src/championship/presentation/ranchGradeAura.js",
-        "sha256": "365d020c0cd907b27c2495ebf1de646c644399ff76d7f01b2668028731fa7db5"
+        "sha256": "228c326a4cdfefa03ecb1e6e62aeafffa3ea080cbe11eb8848b68b08a7ec6f0a"
       },
       {
         "path": "src/championship/worldMap/worldGateFx.js",
@@ -63727,7 +64075,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbPartLibrary.js",
-        "sha256": "dd71372e14921e0e0418a2741eac14c71b80b0c644b4a483099a702415b738ab"
+        "sha256": "4254eaafb4531e4b7f4d7927417c4d9ff03cc2ffab616da250fa1c933a1cd7dc"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbPixelBrush.js",
@@ -63743,7 +64091,7 @@
       },
       {
         "path": "src/championship/data/journeyZoneRoutes.js",
-        "sha256": "b96f41a01712e314cb5b1443009ce18c1d7878d60fe55ca2ae4d358fae365d95"
+        "sha256": "5a5eb56a3505efcd466da8278370a455b6b10412234becba944be621bbd7e3a6"
       },
       {
         "path": "assets/production/journey/zone-maps-r1/zone1.webp",
@@ -66743,11 +67091,11 @@
       },
       {
         "path": "src/championship/app/tamerTitlesPage.js",
-        "sha256": "acb3a38052c136be8c9e74b1e70b375de929387edd79e206ba308fe6776224b6"
+        "sha256": "bcd0a2c0892e56cff9e16c7caa87539aaa1e563085b138ac15cafda3f3712168"
       },
       {
         "path": "src/championship/contracts/tamerTitles.js",
-        "sha256": "28a1a6a8bc1323b4fafadcc1b0e515af125354bf02787100d63e46dc77e5aa62"
+        "sha256": "604a3c16cd1064c44254dedb3bac4b899d23f3ae3337f493ee2fb256b9147596"
       },
       {
         "path": "src/championship/presentation/uiIconArt.js",
@@ -66755,7 +67103,7 @@
       },
       {
         "path": "src/championship/text/tamerTitleText.js",
-        "sha256": "6df4316932ad011537865b7cb1be780b06360a0436efb19e65b6cc5ba6446f91"
+        "sha256": "5847ca5d43085a5391d9bf4d7243b3975d1be6751b54df0c65e028a0941d3207"
       },
       {
         "path": "assets/production/ui/ui-icons-r1/camera.webp",
@@ -66852,6 +67200,1286 @@
       {
         "path": "assets/production/ui/title-plates-r1/crystal.webp",
         "sha256": "18c31ad157836bda614c8af7aa3be8232639940bab1397147193cd460d44b2ca"
+      },
+      {
+        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_zb01_01/frame-00.webp",
+        "sha256": "0f20848d1d722ba4250d7b6d5dd123e3f25a8501c3d7b9f138182ca631da6108"
+      },
+      {
+        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_zb02_01/frame-00.webp",
+        "sha256": "dc55dbff6b89cab4b179331fb689cba6321735275252dbbe886f18091776cc16"
+      },
+      {
+        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_zb03_01/frame-00.webp",
+        "sha256": "be9dce2ef02d70aa4180c64d68ecf5d31bcaa464adf14cd715a559f726995277"
+      },
+      {
+        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_zb04_01/frame-00.webp",
+        "sha256": "80ff3f8f937d9b137f2d8df1afe13ac6f5eca38cd754e03f49d5be353197b78c"
+      },
+      {
+        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_zb05_01/frame-00.webp",
+        "sha256": "ea96ebd42bded0e8b284ef71d2771b48cb42c6da8ae5d1b4053b90a8cc2e0c9b"
+      },
+      {
+        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_zb06_01/frame-00.webp",
+        "sha256": "77e112cc2a9a31ef4958ee222374dcad279205c497bd74318261a5aac484ab15"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-caldera.json",
+        "sha256": "35f22c233006b548955547b89d64727445ff093e8275dab21160aca171a49fd6"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-caldera.png",
+        "sha256": "293f7933cbf182ab84d84d262180608e72f731042f133358de01b027343f1d2f"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-caldera.webp",
+        "sha256": "a5e63c312accab1d52257e5ba2f7cb72372c86ea5be4eabd7c229564b5a98675"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-common.json",
+        "sha256": "e84330479281291452f6e26fe712261f101ff77d41dc9969cc18f8ccdebe87d2"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-common.png",
+        "sha256": "64f4fd5d9ae106473e5d4444d219a438e647afe59f2fa535c429b7e66eca75cf"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-common.webp",
+        "sha256": "e7e900e4eaa335aff5e96dc203f45cf5cb6b23723708a29045bd8a380943b681"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-grove.json",
+        "sha256": "2dd5afb2d4da6d1eb21af9994650b959a196259b9461c81a6c224252c94a24a4"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-grove.png",
+        "sha256": "60171d35191631c282586b6e33d4f479b6de7816822a0276972902f22e4de310"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-grove.webp",
+        "sha256": "f7451290f0b49eed1d06ca2f5c39f1b839f349c228f15b556b39c6f36a50ccaf"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-night.json",
+        "sha256": "7dc5e6c38862730dcf7f519557c0354d70cd43bbb15be5d5c187b5c6909f7ff9"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-night.png",
+        "sha256": "053abd9178f000e1f96acbdd02465de032e80f51bf29a56c21680b19a2cda3fd"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-night.webp",
+        "sha256": "f7b76f84755ed33e3267f42ea5f90855463aa10c276ec78662f2e4666f788458"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-oath.json",
+        "sha256": "76f7bd64ea58c98c13da98cc3c097874dc2b4fe43083ff672b59243eea5f0aeb"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-oath.png",
+        "sha256": "c521c08aeb062327d67f6b4c5b855d71c0d678ff84804c990619e27e6913c2e5"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-oath.webp",
+        "sha256": "9e58a162c6340061870b8873876ab2b1dfe75a3ccc219e7b7abcaa3e7e6ad270"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-spear.json",
+        "sha256": "f15822f943de82552353ebcd029ceca755923d669c125e3959263813a9ea8faf"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-spear.png",
+        "sha256": "beb0500df48d28f765095626981f85af8fad485a8614ebd9abc5ae17ed0d34f9"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-spear.webp",
+        "sha256": "7b387d479b951198d2c7dcc63142151e113762190f4ece737d036128bde92934"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-tide.json",
+        "sha256": "574a8e4539c006fdd4e24a8a772931a45348bdd23848f5768eb710e68d839885"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-tide.png",
+        "sha256": "9dae57884229ca27101c70afe785025a469766d410a66026379dc0d854e4368a"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-tide.webp",
+        "sha256": "decbc2a77808ffab1d96ef754864eb9ed789b2ca795394b7ebe309923e8ce278"
+      },
+      {
+        "path": "assets/production/story/cast/abyss-148/calm.webp",
+        "sha256": "defb0aa6ec13cb6bd3869401f6ec2152a1424576e5b2051ea158edbb36c1ad5b"
+      },
+      {
+        "path": "assets/production/story/cast/abyss-148/happy.webp",
+        "sha256": "2899e664cdf3fc699e026e49a280a49f2eced572d7f46f7d9ce9da633c5ca38d"
+      },
+      {
+        "path": "assets/production/story/cast/abyss-148/serious.webp",
+        "sha256": "43cb8bbe9808805ccaea302bb2763ca7b0066e3d8e26024dbfb6b89c35d264d3"
+      },
+      {
+        "path": "assets/production/story/cast/abyss-148/shock.webp",
+        "sha256": "17b306d242a5032adc080d295d8a636d5399078fea376f881c747ec1b7237324"
+      },
+      {
+        "path": "assets/production/story/cast/abyss-148/sort.webp",
+        "sha256": "28e8880e82c425597a6c6114619cea90aab2e1c66cd405beb1bbd18a23419ce5"
+      },
+      {
+        "path": "assets/production/story/cast/bard/angry.webp",
+        "sha256": "eec8fa06efad99a462cb67718b7c63b20afc5915cac0cde8474c767d2293b5a2"
+      },
+      {
+        "path": "assets/production/story/cast/bard/happy.webp",
+        "sha256": "12be9b91fae900e4ccc13a6856a4b3b5661366f442ab2cd81f8e9646d0b63335"
+      },
+      {
+        "path": "assets/production/story/cast/bard/rope.webp",
+        "sha256": "3cc08bdbdd7dc975c0133cfd1eba09a35615923ab45a33e578f8c8bf2f4b17fb"
+      },
+      {
+        "path": "assets/production/story/cast/bard/serious.webp",
+        "sha256": "a63567aa5c630c3e93b2c5d07e57c4f4e6e8e7a011d7d5439433ef3116b0965d"
+      },
+      {
+        "path": "assets/production/story/cast/bard/shock.webp",
+        "sha256": "48bf38976dd784fe872ae72a5df9626e4d3d809b68fea584a2ad6af887530f7c"
+      },
+      {
+        "path": "assets/production/story/cast/bard/talk.webp",
+        "sha256": "79a8fb30221f741ab6f99d419e4eef503b2edd42041d656f7deeb233becfb11c"
+      },
+      {
+        "path": "assets/production/story/cast/eileen/calm.webp",
+        "sha256": "c8036965754267b2dd27e1f30b282bdc62f20e22a1df5b0e268cd0ebde715b7f"
+      },
+      {
+        "path": "assets/production/story/cast/eileen/serious.webp",
+        "sha256": "e99f65e8c653aab239c7afa5c4f6e0ee5003ee008090e28282f8833293c266b1"
+      },
+      {
+        "path": "assets/production/story/cast/eileen/shock.webp",
+        "sha256": "84176f1cddfbb35c3aaaf0ac4d3694de87196dd4b7aed089e7dcb85c159bd1ad"
+      },
+      {
+        "path": "assets/production/story/cast/eileen/stop.webp",
+        "sha256": "c72ba5afe10ecba43f1fc9d07d4e78a04e7e667875a7617134ee6c61f6a56029"
+      },
+      {
+        "path": "assets/production/story/cast/eileen/talk.webp",
+        "sha256": "b903254d2e28576f5ce5200f923cff00bdb09a738c3c012b991b92b1243098b2"
+      },
+      {
+        "path": "assets/production/story/cast/eileen/think.webp",
+        "sha256": "0505a00b88447436bbdb1685831ee4fb1706a64ee840a771db9505e0304c83c1"
+      },
+      {
+        "path": "assets/production/story/cast/hawk-180/calm.webp",
+        "sha256": "bc748bc6e292ec832e2e4b1fab8176143a572195c561c88f837cad1c9f2d6b8a"
+      },
+      {
+        "path": "assets/production/story/cast/hawk-180/feather.webp",
+        "sha256": "079c8812e71963be7dfec5de12e02d7de57c5eaf7f318329fc62aa3f17f14dd5"
+      },
+      {
+        "path": "assets/production/story/cast/hawk-180/happy.webp",
+        "sha256": "5e93e9dd7aa16b881533cdc170f2f2c48f9424859cbc3b121a5926ee42278dd7"
+      },
+      {
+        "path": "assets/production/story/cast/hawk-180/sad.webp",
+        "sha256": "aea8fce718ef5f1e5de486aeae26c10391cc585d0ba7d9961e2e9af31cdc27a4"
+      },
+      {
+        "path": "assets/production/story/cast/hawk-180/serious.webp",
+        "sha256": "f2d4b14f7e2be7b31cdead6dfb80c21f2c4ec2b6e0ea7b496a016da716561e04"
+      },
+      {
+        "path": "assets/production/story/cast/host/bare.webp",
+        "sha256": "597b589f2854b481b80651fa904f161f7f8bc2c8fc18e01ec0fd70c28f63b170"
+      },
+      {
+        "path": "assets/production/story/cast/host/happy.webp",
+        "sha256": "e7dae0aa73173febeecebfeedb60c7c0c574986c53d53e23799d662a0b550694"
+      },
+      {
+        "path": "assets/production/story/cast/host/sad.webp",
+        "sha256": "6d876365e43e6555b915e847e40384f7cf74048c365a38bc4b4a46df01a6907e"
+      },
+      {
+        "path": "assets/production/story/cast/host/serious.webp",
+        "sha256": "af309d491f863fba443e90df38e3658deeb632bc230b14498c6f33b5880fe50f"
+      },
+      {
+        "path": "assets/production/story/cast/host/shock.webp",
+        "sha256": "9b164a77fb80b96e5fcd8cff7e42efe661c59723f6c8b0201ae247fdb10414fe"
+      },
+      {
+        "path": "assets/production/story/cast/host/stage.webp",
+        "sha256": "350991beb5abf9b6b601b467effc1f75c7cb86d81e98556c31397582e2105fce"
+      },
+      {
+        "path": "assets/production/story/cast/host/talk.webp",
+        "sha256": "22efe7a5e8ce4b74f930c42c4957e5f89710d6b34f70aeab8d82faf178779360"
+      },
+      {
+        "path": "assets/production/story/cast/host/think.webp",
+        "sha256": "7144f19fc80f6d7444952f191315a3660c951d37a6a64a1d3987f4a83de21644"
+      },
+      {
+        "path": "assets/production/story/cast/hush/calm.webp",
+        "sha256": "93904849526ecc59377dabd182382c8c5fbdc84f845fd4c5938263f84289b3b2"
+      },
+      {
+        "path": "assets/production/story/cast/hush/copy.webp",
+        "sha256": "c322a7041ab751e77e1a7053a513b7ff33a630514969017f682b8bd8edda646f"
+      },
+      {
+        "path": "assets/production/story/cast/hush/palm.webp",
+        "sha256": "8bf4c6f0379f5f6361f2e8dcbf7d5feaf091b18549685fb6cb8c6612b0f5f0b3"
+      },
+      {
+        "path": "assets/production/story/cast/hush/sad.webp",
+        "sha256": "56c96aa579474332b1be396ef383be30127e004675db988b32a809232c2bc04d"
+      },
+      {
+        "path": "assets/production/story/cast/hush/serious.webp",
+        "sha256": "cc319fcd64d1231d896ffc603449505c715d4175c4435ee47e3c591f5c71868b"
+      },
+      {
+        "path": "assets/production/story/cast/hush/shock.webp",
+        "sha256": "f4dd2cd6f8a3fc5353cf6a1670993081152f6ebdf957a55e662f77b740cb13d4"
+      },
+      {
+        "path": "assets/production/story/cast/hush/talk.webp",
+        "sha256": "bc50e45137ab788ddb13259a5256d3439e9504ce59cbd3187014997f5bf0b464"
+      },
+      {
+        "path": "assets/production/story/cast/hush/think.webp",
+        "sha256": "e3327dd67aef3aba9aed81917bfd25f4e2cb89c5198f5b8bf0d07168cdf8cfbf"
+      },
+      {
+        "path": "assets/production/story/cast/lava-96/angry.webp",
+        "sha256": "76c69bcb018c70d4c14fc4d0b1d8abc43c9dbc262c636f7100a1ecc6b08c06b1"
+      },
+      {
+        "path": "assets/production/story/cast/lava-96/calm.webp",
+        "sha256": "21960b68b0d285b8bbd274bac6c60c3b4d2ed9dafe3f757f2f8992ae3453e63c"
+      },
+      {
+        "path": "assets/production/story/cast/lava-96/happy.webp",
+        "sha256": "9e51f373e102e847dae835ae5b2e29ca64f982c985331011db74a61ad47cd52a"
+      },
+      {
+        "path": "assets/production/story/cast/lava-96/sad.webp",
+        "sha256": "fd9def21b5eef9b6cacef4af08bb38fb9be854c6d2529c4b085a8c08f0847a24"
+      },
+      {
+        "path": "assets/production/story/cast/lava-96/sleeve.webp",
+        "sha256": "50021810b7214b92eb0ca2aae5203570a5f43eb2cb26fa388f070bf5c6641422"
+      },
+      {
+        "path": "assets/production/story/cast/lord/calm.webp",
+        "sha256": "ccc5d39b1e775ec6ca4767892cdcb09b8c100d5e0d2b38732215c6b9ef977679"
+      },
+      {
+        "path": "assets/production/story/cast/lord/reach.webp",
+        "sha256": "0323fbbc336c26dc9661442ee599b42b14459f52e4c63c52bf4f3f0268789f28"
+      },
+      {
+        "path": "assets/production/story/cast/lord/record.webp",
+        "sha256": "1874ed39e462ed004855022b9da57a1beff55b0b3be7ed818c6814b00b270475"
+      },
+      {
+        "path": "assets/production/story/cast/lord/stop.webp",
+        "sha256": "60cf74addbec6d57be9f0c4e4001980e5ef19c5cfa0e30898fa1f42d310e3ba2"
+      },
+      {
+        "path": "assets/production/story/cast/oran/form.webp",
+        "sha256": "b9d3a002828ba27f55874d2284deda08eb66425e0d6664ecd5917e90a7ff13d6"
+      },
+      {
+        "path": "assets/production/story/cast/oran/happy.webp",
+        "sha256": "6cce907468f4e4371500936e22f65eb6aced6e6a3589e8c58819034cd4bd7f14"
+      },
+      {
+        "path": "assets/production/story/cast/oran/serious.webp",
+        "sha256": "e37e427e3f5eea76c356aa9755b6cdf0f0f74811b7d7f994e5d22be49e28b3b1"
+      },
+      {
+        "path": "assets/production/story/cast/oran/shock.webp",
+        "sha256": "567426d0daeabe4fc9ea599945b97e75edac1dc985a6eff74683736e5febcab0"
+      },
+      {
+        "path": "assets/production/story/cast/oran/talk.webp",
+        "sha256": "b287b2a501d8e2635207652b85907b1df2898a009cfb366d4fef3d6e1c0deb1c"
+      },
+      {
+        "path": "assets/production/story/cast/oran/think.webp",
+        "sha256": "45728358047e24da2785d48cacc7d2c39ce26bc234ebb922ceb00e3e5c647931"
+      },
+      {
+        "path": "assets/production/story/cast/rin/angry.webp",
+        "sha256": "c7ca40dd167e3b789221d6d1a548e6d854239e275c74381aed52fb35e51260ff"
+      },
+      {
+        "path": "assets/production/story/cast/rin/bandage.webp",
+        "sha256": "5b3b2c4658b1926a8a8e7842282faeadd2fc783d60dfa5428cea58461b235997"
+      },
+      {
+        "path": "assets/production/story/cast/rin/calm.webp",
+        "sha256": "d7e8a9186152452b71a69fecfb091ddcd63c8b1e736a505a7885de47ca372714"
+      },
+      {
+        "path": "assets/production/story/cast/rin/happy.webp",
+        "sha256": "e339bfe26564d7f16a63b80fe5fbc4177d8e5c775c0cff9e0ab5ec6a4e0b78eb"
+      },
+      {
+        "path": "assets/production/story/cast/rin/sad.webp",
+        "sha256": "8990d31371e9677c5b5add493f8414b593d40b25b4958a957d434052f3ef60f5"
+      },
+      {
+        "path": "assets/production/story/cast/rin/scissors.webp",
+        "sha256": "144c8fd11555f8538dc7e7a2075ad3afbd613a219b8c1547160d5a85ffdb6e8a"
+      },
+      {
+        "path": "assets/production/story/cast/rin/serious.webp",
+        "sha256": "478319a2d628b5a84674c3bade4e859fe5bf25a4af90f4e6ca63f3795b8497f3"
+      },
+      {
+        "path": "assets/production/story/cast/rin/shock.webp",
+        "sha256": "2a44bb5054dc3da5ec40cd6f2f0f02b8593ab9f12b2c21d4246f5ca3e6dd87ef"
+      },
+      {
+        "path": "assets/production/story/cast/rin/span.webp",
+        "sha256": "e5733a376e73187e0217ca3854bcc849dceadb38cd0bef4543f5ad7952556f6d"
+      },
+      {
+        "path": "assets/production/story/cast/rin/talk.webp",
+        "sha256": "cd8efdbf5e1ab0179d7a8f43b20beaef367171f55117c8c2772192818003d91b"
+      },
+      {
+        "path": "assets/production/story/cast/rin/think.webp",
+        "sha256": "c8387c620cdcc992eb100477824647aa2b54b00696ef890d829e4b1250df8f01"
+      },
+      {
+        "path": "assets/production/story/cast/saku-bear/calm.webp",
+        "sha256": "37369b1f3ff0f76ab9b8183eb77cdfffbc571d722c884e0f2602e8bfb26729d4"
+      },
+      {
+        "path": "assets/production/story/cast/saku-bear/chin.webp",
+        "sha256": "7f9d319b817fa5f897d1f41d2c72811a9562af1e06c3588110197b8c39cf3bc1"
+      },
+      {
+        "path": "assets/production/story/cast/saku-bear/happy.webp",
+        "sha256": "918cbc7237fb73501c421bcec463a7a347a4a24566a975bfa817a8dc18700b61"
+      },
+      {
+        "path": "assets/production/story/cast/saku-bear/palm.webp",
+        "sha256": "6bf809a79955ef267982ce372146214d2b4bcd16829f3093e5040fe86a64e1ce"
+      },
+      {
+        "path": "assets/production/story/cast/saku-bear/sad.webp",
+        "sha256": "7d33130daa3c8a1d34d2cd137a2fc29cbf5509fc963233d5beca43193309b947"
+      },
+      {
+        "path": "assets/production/story/cast/saku-bear/serious.webp",
+        "sha256": "6c7fd9ea75115ca2ae7c4e2b814664b4e6da93b4cbffb3c05822abf41f28ff28"
+      },
+      {
+        "path": "assets/production/story/cast/saku-bear/shock.webp",
+        "sha256": "11039358603a4aaa5500d8927714116363f9fc787688251dc0edaa17d8111585"
+      },
+      {
+        "path": "assets/production/story/cast/saku-bear/stool.webp",
+        "sha256": "a2c4d2ec21ed0d4e8a68cb4f8f6516e91362b1f868852de4647c7a893662ae5a"
+      },
+      {
+        "path": "assets/production/story/cast/saku-bear/talk.webp",
+        "sha256": "ba87f84fae4ad76b1ef88b9cae49309e68f3d89f1869118ad81b2f443fa81f08"
+      },
+      {
+        "path": "assets/production/story/cast/saku-bear/think.webp",
+        "sha256": "e4e8d3a693b17eb2a8d2f5d996e2afe855e46ec8a5d374f85b57592ab750db95"
+      },
+      {
+        "path": "assets/production/story/cast/saku/calm.webp",
+        "sha256": "2c56ddcc515f3627120bfc0533bacdf91893c5dac7816c7504c97e15c634c588"
+      },
+      {
+        "path": "assets/production/story/cast/saku/chin.webp",
+        "sha256": "3f3f227cf28efcab8f3f622403682e82798634ff150f0a80d5916c2fccd15ea7"
+      },
+      {
+        "path": "assets/production/story/cast/saku/happy.webp",
+        "sha256": "68da07ae9a74f91437faefc92a6959ee17853050b4aee16e1111333bf9c6a7f5"
+      },
+      {
+        "path": "assets/production/story/cast/saku/palm.webp",
+        "sha256": "8c68975aa7866084e3067e15d72940651c80059c03aa0a2fb7d0c7f6c447fee0"
+      },
+      {
+        "path": "assets/production/story/cast/saku/sad.webp",
+        "sha256": "998b24af3a9b64a4cda67532817149c5d3e7074a88416c97e9dfdfda0afd8e78"
+      },
+      {
+        "path": "assets/production/story/cast/saku/serious.webp",
+        "sha256": "8ddedacf9f174ec1490981fd40f33ab27646fef0543b95d46e3102189d4af0d7"
+      },
+      {
+        "path": "assets/production/story/cast/saku/shock.webp",
+        "sha256": "78ea1c9963aff04cf1123d50ef11a00ffa8f6d9faf68f0185e3384457128bf81"
+      },
+      {
+        "path": "assets/production/story/cast/saku/stool.webp",
+        "sha256": "d9fe13429aa275c7fef4661e5f27ede38a740f74c6243c0afe66bfcaa3bc3b19"
+      },
+      {
+        "path": "assets/production/story/cast/saku/talk.webp",
+        "sha256": "dcb15b6afcaa012d9d9119bc565c6d12f4936444425fe9e408dd91e8bbece3ae"
+      },
+      {
+        "path": "assets/production/story/cast/saku/think.webp",
+        "sha256": "4ddf2cbb68e4f0a43a032d7c7ad44af81f8eaceedee33434209a6757d19cc91a"
+      },
+      {
+        "path": "assets/production/story/cast/sea-166/calm.webp",
+        "sha256": "646eaa5c2bd46caa0e1bf69bd6fd7f3fd4b1e9934fedec59fa0c5e007722ec58"
+      },
+      {
+        "path": "assets/production/story/cast/sea-166/happy.webp",
+        "sha256": "0f479321ce9606487c314cf6bc97e73ffadb13a98503ec3180c8e25d392caff8"
+      },
+      {
+        "path": "assets/production/story/cast/sea-166/sad.webp",
+        "sha256": "13c14f81a475e833c7e7da4f233eca80b263866a68f4b702e71f9a3008d01059"
+      },
+      {
+        "path": "assets/production/story/cast/sea-166/serious.webp",
+        "sha256": "61a7f22fed34d1d8cc9609b97f148c48470c8979a11de89e442741cc7f25a177"
+      },
+      {
+        "path": "assets/production/story/cast/sea-166/tail.webp",
+        "sha256": "d7b0ece076f0594603d54cb5d2832621cf969659f6e40de8727df889d9c64826"
+      },
+      {
+        "path": "assets/production/story/cast/shizu/calm.webp",
+        "sha256": "f95467a096640df3f6cd870cde3bc01ca197db888608982ef579e56d754f9d18"
+      },
+      {
+        "path": "assets/production/story/cast/shizu/curtain.webp",
+        "sha256": "c10b3a8e75b3cb9b5497dc2ec198de6382caa5386b4b4ba3573fce67655aad41"
+      },
+      {
+        "path": "assets/production/story/cast/shizu/sad.webp",
+        "sha256": "6e7bef8433d37840af1f8f73f161ac1c7b4a4312229415fb26eb2ae2970882f8"
+      },
+      {
+        "path": "assets/production/story/cast/shizu/serious.webp",
+        "sha256": "19b69275ef5dc1ae38a08f40c8c78d4dd431c80b3cdab488a1d52656132d42a4"
+      },
+      {
+        "path": "assets/production/story/cast/shizu/talk.webp",
+        "sha256": "e3d990af858a51ab6d4b28af7e98288ba4689f66901211c3b9a9e637038f631b"
+      },
+      {
+        "path": "assets/production/story/cast/subaru/bow.webp",
+        "sha256": "0f3bda938713f3f302c318fdf3790d6103e9a5f320a46562d712987e62aeafe7"
+      },
+      {
+        "path": "assets/production/story/cast/subaru/calm.webp",
+        "sha256": "9b76de3510f51b953b4e411ba2bf7e5379d5e7aeeee36a348b830ae857a64fc0"
+      },
+      {
+        "path": "assets/production/story/cast/subaru/fold.webp",
+        "sha256": "a0e413a3e34cf8747e84ecae04a6475b5f5ae177c9d30c4acd4b1a9178701605"
+      },
+      {
+        "path": "assets/production/story/cast/subaru/happy.webp",
+        "sha256": "baaa8c0384a2d48e93eb7978c8b8521a56efd9dab7e091d742d6ce6036538afe"
+      },
+      {
+        "path": "assets/production/story/cast/subaru/sad.webp",
+        "sha256": "effe65033261bfe755e55eec32d74fbd5550097ed69c9c71db0f0b3a95491a95"
+      },
+      {
+        "path": "assets/production/story/cast/subaru/serious.webp",
+        "sha256": "ba9d9268d9ca57431a7b328f86d797467fc9a2c79f44bb5085f7ed8a5019dd4a"
+      },
+      {
+        "path": "assets/production/story/cast/subaru/shock.webp",
+        "sha256": "2314f4a39fb47e475c3863a191c462e14f4e58ff9a7109ff4aafae16ea745dcb"
+      },
+      {
+        "path": "assets/production/story/cast/subaru/talk.webp",
+        "sha256": "730ab539e2a962059e84c8571f016981de2dd129585c761a4a1f0145a22503d2"
+      },
+      {
+        "path": "assets/production/story/cast/subaru/think.webp",
+        "sha256": "07a772b43605af3b78c292eb4523780c4ff0450dfafee22e255f9c2beccddce1"
+      },
+      {
+        "path": "assets/production/story/cast/subaru/wipe.webp",
+        "sha256": "6e3506699949760268aedfe21b3e5742b5b6cabfcda84e821e13241395350a40"
+      },
+      {
+        "path": "assets/production/story/cast/tree-145/calm.webp",
+        "sha256": "9880be0eeca84b0b2f078cf49c5e31de74e6636e68053e0c90aae3c9080685de"
+      },
+      {
+        "path": "assets/production/story/cast/tree-145/happy.webp",
+        "sha256": "c327223f3a5c45de1b4122154e472623d3381207ec22d65c27bb5d42e048032d"
+      },
+      {
+        "path": "assets/production/story/cast/tree-145/sad.webp",
+        "sha256": "c2d2ef4596a7ec7744cfddfa17a3e7393699ba8f4d4b665cdb46065746b9dd12"
+      },
+      {
+        "path": "assets/production/story/cast/tree-145/shock.webp",
+        "sha256": "603a2a1b99a473231e5a0d4fae69ee972e55fbe3b907d158fec6bd3044547d3c"
+      },
+      {
+        "path": "assets/production/story/cast/victor/calm.webp",
+        "sha256": "c86d1ffe8f1d50d21b4fba51753b273aac8e6429d7f1ea457c9b9407ae122909"
+      },
+      {
+        "path": "assets/production/story/cast/victor/cuff.webp",
+        "sha256": "33d45ed153c397f3d9e0e743828160e975c18e65cffc091b837144dba61c8965"
+      },
+      {
+        "path": "assets/production/story/cast/victor/happy.webp",
+        "sha256": "151a4b462f3b9b80b3ef510c8948b0fd501a7da771a87bd91f63668fbdacd3a7"
+      },
+      {
+        "path": "assets/production/story/cast/victor/sell.webp",
+        "sha256": "f1ad0049d1facc0ea35e1dd61c64c214ee86e3ca0e384073cfb2f60a4d709a21"
+      },
+      {
+        "path": "assets/production/story/cast/victor/serious.webp",
+        "sha256": "d4b1325be132263c2c4a3a5e54eea3ca5a3b45123c0c23580e41c2bb3fd3ba6a"
+      },
+      {
+        "path": "assets/production/story/cast/victor/shock.webp",
+        "sha256": "b6c850fcf4e96732707ee118e683bc986e03fef85f54ddb73679c1f141795c64"
+      },
+      {
+        "path": "assets/production/story/cast/victor/talk.webp",
+        "sha256": "ad8cfed347c1023c11ffdde8717aa7d819e98e5a29504a8bffb08e09d071fbbd"
+      },
+      {
+        "path": "assets/production/story/cast/victor/think.webp",
+        "sha256": "568428f255e3af56596771134534c6dc405266780963576a3efb6af197494637"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-1-6-landscape.webp",
+        "sha256": "1e91f084b9639099be0894cdb0201295948bd50882c9f20538b4ebc1d15dc8f0"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-1-6-portrait.webp",
+        "sha256": "283dd818f693efee87ae2b4dec73b72dad0a0da380899ade4eadcc4a28c106be"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-1-6-thumb_240.webp",
+        "sha256": "4a8b825e34a32cd0eecc5d657d798311ccba80e8d978e18f8d78e1e260b5b4a4"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-2-6-landscape.webp",
+        "sha256": "bfe1c18fdd96d9e0d8fa3811d8a45d636540d7253679872467b45fed350f1b24"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-2-6-portrait.webp",
+        "sha256": "b8286ece62abacb93ecaa3673be0c4f6d9e38639b248656fdec1e748b3f4503f"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-2-6-thumb_240.webp",
+        "sha256": "6956160101ac081ffa38c5b9134f3d0db44eb302f7720289b7b9be0a336f4e32"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-3-6-landscape.webp",
+        "sha256": "567943d7ecb2cca6182d9fb0b3546ca05ec21ef0130f55c8540dda84f85c8e33"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-3-6-portrait.webp",
+        "sha256": "9df6c481228606ec5d69321c8bd465049e9fdbe316cda95eb8acc187f8cad4ea"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-3-6-thumb_240.webp",
+        "sha256": "d9fa1dac114191cb3e42466e0267f5a400975d4ca6dc6ff2b14077c2c0525b16"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-4-6-landscape.webp",
+        "sha256": "def295d4886dbfc9654c99b95393e191b60ae014eb59a72392d29a54c3164044"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-4-6-portrait.webp",
+        "sha256": "4d3dde12c3b587c8eac8d0437869d6b22454465b074640c6c34e02e51d460c11"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-4-6-thumb_240.webp",
+        "sha256": "176fd3a2bc47fc5683663af6a677c6a2d8e0e0b03ae7bcaa61d897c0316c8649"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-5-6-landscape.webp",
+        "sha256": "2286bcff5ac95866bf3fef4a417a93fa3f7d773bb09b48702260b7c2f1182d84"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-5-6-portrait.webp",
+        "sha256": "e144c5be6e3202016916091a7afb06b18f2357ef6fe518085c895617bfd6bc4e"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-5-6-thumb_240.webp",
+        "sha256": "aa1ba326dfbf7414435d3aeff1acd91b81b41898dbaa7441f8f6363a2b42cdde"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-6-6-landscape.webp",
+        "sha256": "77d154c2aa94901a2ad0e83777a7ae738323f877aabcac1a6c22a7aa1f92c43d"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-6-6-portrait.webp",
+        "sha256": "b15b07cdd409a360ff2e1ee67ed19d8fa8202d3ac6c50052ab5578dd42b8ff84"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-6-6-thumb_240.webp",
+        "sha256": "56a8c42a4c406efdfc50880c440e7d3418ce736de77b03612c66474672a6c82a"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-all-landscape.webp",
+        "sha256": "1975454a0ba4d96f5d88837a03ee49d54623a6535f41bd1932defed1a0ade5d6"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-all-portrait.webp",
+        "sha256": "d0b3a3c76059b157385a505820a692880b15ac51bdcd756a2c432c39c2c9fd4c"
+      },
+      {
+        "path": "assets/production/ui/brag-card-frames-r1/boss-all-thumb_240.webp",
+        "sha256": "143ea31c52fc9bfa11d725ac13cb83e0f72aaba6b27430bac073d44e0b943f13"
+      },
+      {
+        "path": "assets/production/ui/title-plates-r1/boss-1-6.webp",
+        "sha256": "a12c8a52eaa3c9ecd95d49d42a1bedf95b3d8bbb24f92ebe2480b7e4a9faa054"
+      },
+      {
+        "path": "assets/production/ui/title-plates-r1/boss-2-6.webp",
+        "sha256": "a621cd2f58ec514215bd15761b84cc252d50e94421b1abcb98eb7b34ef8f91a9"
+      },
+      {
+        "path": "assets/production/ui/title-plates-r1/boss-3-6.webp",
+        "sha256": "d05064cf6661fa5fdbbcbac84df16cc4045a5f9d10b10461243ac6c35ccdc97d"
+      },
+      {
+        "path": "assets/production/ui/title-plates-r1/boss-4-6.webp",
+        "sha256": "d3f17b5a087858a3372c6c4abf3e5f8a42d6d9335d45048f4bcb8a1609b2a4d8"
+      },
+      {
+        "path": "assets/production/ui/title-plates-r1/boss-5-6.webp",
+        "sha256": "25c8b11d8a6cd3a72fccd8a47bcb3325f017067f5a724361207f10839fd77770"
+      },
+      {
+        "path": "assets/production/ui/title-plates-r1/boss-6-6.webp",
+        "sha256": "1d04bc92351cdc864e565aa29f9fda343bae8fd0763e19dea325da092cea0416"
+      },
+      {
+        "path": "assets/production/ui/title-plates-r1/boss-all.webp",
+        "sha256": "99aea3a8d788cd02cb7977a74e2ed90a451a384afbd9f16cadd3504a49855383"
+      },
+      {
+        "path": "src/championship/app/ui/storyVnFx.css",
+        "sha256": "2caa20b7ab332f4b98605a0fbf1fe4a0373e20601f7883799ef1f5e4b05ed239"
+      },
+      {
+        "path": "src/championship/data/storyMainLine.js",
+        "sha256": "5ba3c0b2047b07ca4b41ea0a2d4e76e227c16493eaecb141a62e082d90c96db8"
+      },
+      {
+        "path": "src/championship/data/storyStages.js",
+        "sha256": "a17e15157ecbd4bab592bc70afdc9af2b81a0e53022ae7c5df04ffabd50fdc43"
+      },
+      {
+        "path": "src/championship/data/storyVnPortraits.js",
+        "sha256": "01a74fd11c6ed9fdf15e699ec2adeb380b3313140b105e1bd6b56fcef7752f69"
+      },
+      {
+        "path": "src/championship/data/storyVnProps.js",
+        "sha256": "85e190bc2d375220489a43298a0e9d350fd120214e71766515e1e927082ef61e"
+      },
+      {
+        "path": "src/championship/data/storyVnStageLanguage.js",
+        "sha256": "52a746d8c23c2af59fa5607c55e1f20d3eee05efa2a20aa4a7c9843f5ad21b84"
+      },
+      {
+        "path": "src/championship/modes/dataArena/dataArenaBossData.js",
+        "sha256": "a42846454ea21a8f9634a64ab474bc58347b87b5dc1409cdea3869bdfbad37f7"
+      },
+      {
+        "path": "src/championship/modes/dataArena/dataArenaBossFight.js",
+        "sha256": "d69024156e1e7094ba7439e55b40ce1cec1ee92883a3926931a817ce1f4c139b"
+      },
+      {
+        "path": "src/championship/presentation/dataArena/dataArenaBossArt.js",
+        "sha256": "e3e4a1a4799cec4da331776ebf5ba04c119e15abeeed7ed550c618e7805c230b"
+      },
+      {
+        "path": "src/championship/presentation/dataArena/dataArenaBossConquest.js",
+        "sha256": "65cd8cdd77797e01f1b8bb150af62d6d79a3efb7bfff86febbb636d6121eeeef"
+      },
+      {
+        "path": "src/championship/presentation/dataArena/dataArenaBossLamp.js",
+        "sha256": "efd4239bcc38acdbfea8e5b9ff1e272144c5e2d317a5e54edb4db699f7cdc8db"
+      },
+      {
+        "path": "src/championship/presentation/dataArena/dataArenaBossMat.js",
+        "sha256": "53cc086811cdbf5b136216b0c6ee72b17f4f43e04f839a31f69ee82e20430559"
+      },
+      {
+        "path": "src/championship/presentation/dataArena/dataArenaBossOath.js",
+        "sha256": "5d9d316977d0e657a4f64a615710de90b9033fb8e5b813d32b09631f456facca"
+      },
+      {
+        "path": "src/championship/presentation/dataArena/dataArenaBossSpear.js",
+        "sha256": "109ec91d04bf82aab4ab742549622a95fdc6b5479bbd3e02b4ad89edd528a275"
+      },
+      {
+        "path": "src/championship/presentation/dataArena/dataArenaBossUltimate.js",
+        "sha256": "50e598b82ad3f43f419cd7b8f04c1e2aa411dcebc7c598699e22d57ff8278b32"
+      },
+      {
+        "path": "src/championship/presentation/dataArena/dataArenaBossView.js",
+        "sha256": "039b3441928dd17e3522b334fc26806a08d931bcf7b53d9df46a1f30c35c61a8"
+      },
+      {
+        "path": "src/championship/presentation/story/storyVnBusts.js",
+        "sha256": "29f3bc964e7ddc8b59c104fa476699c347d16dd97a45779e34110217e006cd33"
+      },
+      {
+        "path": "src/championship/presentation/story/storyVnCamera.js",
+        "sha256": "c9bbf5067af930d4f58c179ee280fb60b129563fe8485f9770f10d2296d8b082"
+      },
+      {
+        "path": "src/championship/presentation/story/storyVnCast.js",
+        "sha256": "4ee6aa60b36a39c92339ad3f86c88036ce14cd02329359be498b6db0a3594787"
+      },
+      {
+        "path": "src/championship/presentation/story/storyVnFx.js",
+        "sha256": "b0b4d01879a2d455362f2460e80503006d7be167f777d122dcf0675647bb8635"
+      },
+      {
+        "path": "src/championship/presentation/story/storyVnKnock.js",
+        "sha256": "4db53fe1525a1ce12d1fabb4b10acd6878593310fbcc11deaf6322801be40481"
+      },
+      {
+        "path": "src/championship/presentation/story/storyVnObjects.js",
+        "sha256": "6583cc894de980a8d16a6098b285e3102bc86ab88adad0b3576f25c0bbaebe34"
+      },
+      {
+        "path": "src/championship/presentation/story/storyVnSizing.js",
+        "sha256": "3c16260799d1627b1126be0df613df92f37949f22a4f3643a86a4ebc4151b6a5"
+      },
+      {
+        "path": "src/championship/text/storyStageText.js",
+        "sha256": "c0d0233a1ea03df7728c51d911f398e42673bdfd239d10dc1a22a7d7e83230d9"
+      },
+      {
+        "path": "assets/production/story/panels/01_45-action.webp",
+        "sha256": "c6a71a588eb034dc81afe8fdde94d2659f573b92565ce39310c82ca2123bd9f9"
+      },
+      {
+        "path": "assets/production/story/panels/01_45-base.webp",
+        "sha256": "15af89e9823f0927f779ab1ef02ec9b679120a5b75ed688c7ab256eda6b72a6e"
+      },
+      {
+        "path": "assets/production/story/panels/02_11-action.webp",
+        "sha256": "f498c3568dd88130176a383f80738254a8668288eca5dc9ca731f43b6e4c7e41"
+      },
+      {
+        "path": "assets/production/story/panels/02_11-base.webp",
+        "sha256": "54e3f35a16c97f806afcaa896d6a439956ee924ba88827b6ef1ba97f53115030"
+      },
+      {
+        "path": "assets/production/story/panels/02_60-action.webp",
+        "sha256": "9310d4b9edf0eef88d2c833c2fcccf6f12f146e71218e380264ce0dfd64f451f"
+      },
+      {
+        "path": "assets/production/story/panels/02_60-base.webp",
+        "sha256": "9165910c47d8510c185609495d40553b428eeeced304c38c7066aba067553ff6"
+      },
+      {
+        "path": "assets/production/story/panels/04_24-action.webp",
+        "sha256": "8a85c56e43cdafb0d681f8118fff5a09edd8c414dc46fdae6b4bd6d7b0fcd164"
+      },
+      {
+        "path": "assets/production/story/panels/04_24-base.webp",
+        "sha256": "7c022abe89e769daddd0bb56f24c2cc9f701c53acb6726114fa3c5a7156e8cdc"
+      },
+      {
+        "path": "assets/production/story/panels/05_33-action.webp",
+        "sha256": "cc99eb1bafc6f44f460ac435d54334c8b73a940687570e5f9bb83d1df988f03b"
+      },
+      {
+        "path": "assets/production/story/panels/05_33-base.webp",
+        "sha256": "037c184e816cf9dbaddf3635904dfb5845fdb1a01fc8e6649e4d100d744ef747"
+      },
+      {
+        "path": "assets/production/story/panels/06_17-action.webp",
+        "sha256": "cc2b1d8f62baae71c7ce28339e0235cfbddec4c686bed47cf081f16d99c6269d"
+      },
+      {
+        "path": "assets/production/story/panels/06_17-base.webp",
+        "sha256": "3dc18138f05a5054ad9363d8c6d8556bd0790d0e01510230abf7586735fde42e"
+      },
+      {
+        "path": "assets/production/story/panels/07_19-action.webp",
+        "sha256": "38aa3d251c1ff35a159324d2e662ad0c35f5f8e5affa30aa59c93fc82bba72e2"
+      },
+      {
+        "path": "assets/production/story/panels/07_19-base.webp",
+        "sha256": "d5ed08bcf7eec1d9acf7a45428c630cfc236065636a377c617ea4a820f049485"
+      },
+      {
+        "path": "assets/production/story/panels/07_44-action.webp",
+        "sha256": "f9f95d8ef0794151e708bf8f64771fdbb1fa4921fb963168e7d05ef5c12b36a6"
+      },
+      {
+        "path": "assets/production/story/panels/07_44-base.webp",
+        "sha256": "0fe9098651a4bfabcc13235469a6ccd42baa9670702b17d09586a567ae743490"
+      },
+      {
+        "path": "assets/production/story/panels/09_26-action.webp",
+        "sha256": "193bf79e8eb28de2042fc5ba8b8c425a886c52c7e59c71e525beeb8ac82a843c"
+      },
+      {
+        "path": "assets/production/story/panels/09_26-base.webp",
+        "sha256": "0f22af97a8ca7ea15300b614ee31bbe7472a77f678e65f5d4d57820c09ff9648"
+      },
+      {
+        "path": "assets/production/story/panels/10_11-action.webp",
+        "sha256": "12e3eefbe66c0880ba95733aba15ab43421f35726fde06bef46be1cfd9d1cf6a"
+      },
+      {
+        "path": "assets/production/story/panels/10_11-base.webp",
+        "sha256": "5ff14627433e01765b44c9cce4f9327c0023a1387b086fb5e1edf5b8cefd9ec6"
+      },
+      {
+        "path": "assets/production/story/panels/10_41-action.webp",
+        "sha256": "843ed1ce5f94f3d61d0cf351b21b7324219d88954c28f3ef9f7cb31143374093"
+      },
+      {
+        "path": "assets/production/story/panels/10_41-base.webp",
+        "sha256": "7fafd7d65c38e34df3d2e50db0a2703479efa4de289e051caf1a051855e55e5f"
+      },
+      {
+        "path": "assets/production/story/panels/11_10-action.webp",
+        "sha256": "1f1da15e066e285cf101da085ebb6498e5fbbe0b59b5a4400a64084347f8265d"
+      },
+      {
+        "path": "assets/production/story/panels/11_10-base.webp",
+        "sha256": "e6f6e60342e5a409809bb0bf5ff406b32a6e4320d55a3a63e9de5a87d5e6d0f5"
+      },
+      {
+        "path": "assets/production/story/panels/11_48-action.webp",
+        "sha256": "e74e63e8c73f8ef13d2ab309b94e6183e28ae131aafdb03730e40740e279fbe4"
+      },
+      {
+        "path": "assets/production/story/panels/11_48-base.webp",
+        "sha256": "f7bf763778ea5fd82a94e1da6a41e0587f0ad16fd10976eff9104707fac7e81b"
+      },
+      {
+        "path": "assets/production/story/panels/12_27-action.webp",
+        "sha256": "06f211c0eb40bdd55421b6e31ca25ab7a2b459c11c68fc5957f5826b61b70f9b"
+      },
+      {
+        "path": "assets/production/story/panels/12_27-base.webp",
+        "sha256": "210114963b0a746c9ac982330b02fc7f9c2286e1c096198c3ea7d5ceb18593b8"
+      },
+      {
+        "path": "assets/production/story/panels/14_23-action.webp",
+        "sha256": "7e5d5f97546cd69d7e16871427cc3b1ce48162f6377b57efe8fa5146303aeaf5"
+      },
+      {
+        "path": "assets/production/story/panels/14_23-base.webp",
+        "sha256": "a572e7abc730ea6241e41f32ab99db385cf5e876d1a45c2a1dfa57fe44902e95"
+      },
+      {
+        "path": "assets/production/story/panels/15_19-action.webp",
+        "sha256": "19e4ff696044e1d2169cabec7cb5c9649905b4f07cd8326c7be539b38e8af249"
+      },
+      {
+        "path": "assets/production/story/panels/15_19-base.webp",
+        "sha256": "030c6ff4f4b5ed4785a42dc1d07608e782f1be51d88df69fae5d2a184db1f647"
+      },
+      {
+        "path": "assets/production/story/panels/17_05-action.webp",
+        "sha256": "12923f19a0a82121911f05b51f05cae8f9380b41398b932e903734cdebac9573"
+      },
+      {
+        "path": "assets/production/story/panels/17_05-base.webp",
+        "sha256": "9165910c47d8510c185609495d40553b428eeeced304c38c7066aba067553ff6"
+      },
+      {
+        "path": "assets/production/story/panels/18_12-action.webp",
+        "sha256": "6437aa7378efe6c904759e2504cb0655f686169b31b92d3dd37dd53a7a3554f5"
+      },
+      {
+        "path": "assets/production/story/panels/18_12-base.webp",
+        "sha256": "58fca9188e9645587a1fa529d8013bcf6a626bd10411665be0026867cb5e9303"
+      },
+      {
+        "path": "assets/production/story/panels/19_07-action.webp",
+        "sha256": "9703f4c1ee19b4114166ba71680280c43a5175f519c60a93df9ab7f99850e50f"
+      },
+      {
+        "path": "assets/production/story/panels/19_07-base.webp",
+        "sha256": "2e36beb06b778dd6b1834fa004bef2612074746764aaa378b9de6f7241814fdd"
+      },
+      {
+        "path": "assets/production/story/panels/19_63-action.webp",
+        "sha256": "38a285fbaaaf6e6174a22a4e21197b76db188fa5741a4a7ec94d3ac0403de862"
+      },
+      {
+        "path": "assets/production/story/panels/19_63-base.webp",
+        "sha256": "93b73dbef472ef9edaf1855cc127bd68a9a81a7c614f78bec2d91ab180d7547c"
+      },
+      {
+        "path": "assets/production/story/stills/events/candy-portrait.webp",
+        "sha256": "b020b26dfe9a73e67864b4b6f2d14f2285e9a46b6fc031920ea86d00bf9ef984"
+      },
+      {
+        "path": "assets/production/story/stills/events/candy-wide.webp",
+        "sha256": "eba210b9608faadeb88e9bf484de40b241687bfe3f4cd4930a977937578f793c"
+      },
+      {
+        "path": "assets/production/story/stills/events/cover-portrait.webp",
+        "sha256": "449766c95db16a00a65495cffdd961dfaca3757866799131084ca028b2769f0a"
+      },
+      {
+        "path": "assets/production/story/stills/events/cover-wide.webp",
+        "sha256": "e291ec280bd5dfbdcfd92543a0e632c8d383080fc39f3416dbdfd3eb1e94218e"
+      },
+      {
+        "path": "assets/production/story/stills/events/crown-portrait.webp",
+        "sha256": "8732e5f92b38b4bb3a887b6bf753a81346a802947313ddcae17ee3d627891ae0"
+      },
+      {
+        "path": "assets/production/story/stills/events/crown-wide.webp",
+        "sha256": "68b8644c5ace233041cb8826e48ace7ae87c6f52c87186bdddf2acf77687b1d4"
+      },
+      {
+        "path": "assets/production/story/stills/events/knot-portrait.webp",
+        "sha256": "1d5d8f1d8dca706755c08f0574c3cfe9cc89e142577d8abc20f49f30e9bfd688"
+      },
+      {
+        "path": "assets/production/story/stills/events/knot-wide.webp",
+        "sha256": "23467ba30de9c022d66070e02cc6d3839ad4a8c6514a105fea7c0c203f04c920"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/claw.webp",
+        "sha256": "3f5050c22b2d846df168233d154588c31b57a579845210be16cea15b1b59a1e8"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/diadem.webp",
+        "sha256": "cbb9ae78baf5f5b331020604a2cdccba8588bb62de8fe64dd00027a879916225"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/gauze.webp",
+        "sha256": "01a0c40e58bc85097595253668b981dcc639160716eb08422f3da918bc428f1b"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/lights-portrait-entrance.webp",
+        "sha256": "6df6d0af26f7110e44d072f94d16c5c38a1fac7bd64afe60fa563f01c2e0ebd5"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/lights-portrait-far.webp",
+        "sha256": "e95f7caf8d5c1d1da6a957886bcf14ef8382e580ab778afd8c3fcfa5733048e0"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/lights-portrait-foot.webp",
+        "sha256": "247340391764222590944381ac39b1e61326e921efcd8006fc2cad8ac8cd5513"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/lights-portrait-roots.webp",
+        "sha256": "120874a38eec5e38cb2054b6c51a4062ab60e9177be7e6b02eeedd0e16b9c6c7"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/lights-portrait-shield.webp",
+        "sha256": "4c56a375e1c962d1ce83182b66dad81e5b55e147da23c57fcace0d9f299db021"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/lights-portrait-steps.webp",
+        "sha256": "44cd116a6efe31a7f121980c48dfc2efe4237433b55652661518a7263015fc60"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/lights-wide-entrance.webp",
+        "sha256": "6c2426281e836307bd9e6921b1e503e23704caa9c91a9c1d8576086928498f8b"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/lights-wide-far.webp",
+        "sha256": "9741770d084e8d3735f63d287fee8fcb279e53227c6176f33a6711a7337d7192"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/lights-wide-foot.webp",
+        "sha256": "4b7711cae84bc16bbaf90081080f733086b22ab431362c08013949ad8e0c9e10"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/lights-wide-roots.webp",
+        "sha256": "c5b83b0f6dda5cc74b6efc665dbf77b4302f1d630b7e2e6b94c9c7857a7f3c92"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/lights-wide-shield.webp",
+        "sha256": "06126703faad59715f4c75113a958a0677161b8bce448a5172f0fce2955fcf0b"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/lights-wide-steps.webp",
+        "sha256": "b34dadc3cc4a0b02f8205f0ad2730e5323b1944daf44a2c82aac401c2f26541c"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/moon.webp",
+        "sha256": "de02a2f93337e43cc9062221418c9205bf9788efb7bc75538e6219940bc08738"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/pen.webp",
+        "sha256": "1f50a8c22584ea7d080fa5ff9e742ad99b536086493637de32d6e94cd4728417"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/sun.webp",
+        "sha256": "190514b897c6d4432430e6b35a611fb7e7ab6a13ec3c130955baa704cb772a7a"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/sweet.webp",
+        "sha256": "2a35b585c17d29bf63e4731ce3c1513a4dc0a7a1ba745aea7769f6e524641565"
+      },
+      {
+        "path": "assets/production/story/stills/events/layers/tag.webp",
+        "sha256": "88c7f89e43e55efe132c1530f8388fa5aae9fefc5f16e70316aa62df70da9335"
+      },
+      {
+        "path": "assets/production/story/stills/events/lights-portrait.webp",
+        "sha256": "5ae1569ec3722db77846a551f42a8cc1fde7dc7b24ae0988f5fe20544715e5cd"
+      },
+      {
+        "path": "assets/production/story/stills/events/lights-wide.webp",
+        "sha256": "af09fb5488320fe668eed9ec43c66ed9ad729dc00d69e86828c15b279460ff40"
+      },
+      {
+        "path": "assets/production/story/stills/events/ming-portrait.webp",
+        "sha256": "10d8689d452acbe1f6ab0f429dc5e046755332fe80560b7278806c43e5daaf00"
+      },
+      {
+        "path": "assets/production/story/stills/events/ming-wide.webp",
+        "sha256": "723d5f36b147c3ea0435b46048d6efb600e4225f9488a912ac77f4b494fe4cc0"
+      },
+      {
+        "path": "assets/production/story/stills/events/signed-portrait.webp",
+        "sha256": "2b88265a7e252f1e51f2bbe175b62e7e5292f0b703059d260e26c37f9311d0b3"
+      },
+      {
+        "path": "assets/production/story/stills/events/signed-wide.webp",
+        "sha256": "10f78753e733fea8f5d0419e29b5647424cdbf230f8eeaac479dbed0a50e1bf3"
+      },
+      {
+        "path": "assets/production/story/stills/events/stranger-portrait.webp",
+        "sha256": "2113d1836edaa77fa6bb969cf492afdab5d2b0c918e7b238029cfa7ac860da2f"
+      },
+      {
+        "path": "assets/production/story/stills/events/stranger-wide.webp",
+        "sha256": "ba25374fae1e426d2a060e7234e146f8ed533bb157b41b2cbb0517df2853d424"
+      },
+      {
+        "path": "assets/production/story/stills/events/writing-portrait.webp",
+        "sha256": "60c56de499615ad6c135b4ae09b7060e28f57dadd76a46edf751578d865e3986"
+      },
+      {
+        "path": "assets/production/story/stills/events/writing-wide.webp",
+        "sha256": "5e77d3fc367ff948aa77de6d6e821ba5c61573237d4ecd52dcddbf040f5267a8"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/chicken.webp",
+        "sha256": "76cc4e37f3c2813d475712ea51625820892896d924a3f27b55068c3b8a3070bf"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/chopsticks.webp",
+        "sha256": "0f87c0663581e29c771e859a292df78a8b669173d37b8bfe362db39b43a89a48"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/egg.webp",
+        "sha256": "c4c5429c05f46e3a1d2fdfaadb5c9f16d68bf2a204c1dfa5a4bc8a16c5dffd56"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/grain.webp",
+        "sha256": "5da69d4118b70482698f187f903560e6af9b01f611efb858e8b3523b2ef3db12"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/hand.webp",
+        "sha256": "b904266e3f30032bba4a255fd33e463ec3d3c088d1404ee342cde702849ace99"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/ice-station.webp",
+        "sha256": "69022a7d3c1abfb8417add88e720e03302cbab0677b42c8809a0799e7ed478ae"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/laugh-portrait.webp",
+        "sha256": "323c82360d44ea2f7a966009c3a2ebf6da749d7d3202abba68847f2fc609a9b1"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/laugh.webp",
+        "sha256": "4a72eb22e4eafef7d20e715a17cca92152f33958dcfa6e1fd5a24152706010bb"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/lid.webp",
+        "sha256": "dcb2debe5a8eba47c1a891059d0b0002943543b4289c1b144ed8656f1981e804"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/mountains.webp",
+        "sha256": "9aa1e4e4839d348dc9a127d43b8308f7a52c215ea43793819423faae8b0a944a"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/rin.webp",
+        "sha256": "260fff06f3f5408ebd4f849a995d302099acf502aec8a848fe0b2dd984707237"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/sauce.webp",
+        "sha256": "bb3a3a83f9882d27405967626ec8fce69dc7cc149a1ec3f1412abcef969c4a3c"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/shock.webp",
+        "sha256": "59b86fc5a7549439e50bf803af4a5b06beea45aa82a49808f50fae5408f679eb"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/snow-train.webp",
+        "sha256": "225378dca83b8a76ecf60f9365ee466259cc218dee5983b8af19fc8ecde1fc9a"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/steam.webp",
+        "sha256": "aedbd8496367825dfb74b71eb5aa086d7cd35fe8322e48ae161a46786dacd5f8"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/subaru.webp",
+        "sha256": "d054ff31a20de538db14362179a04a36e0af6c755afd80698befff7e6489e97e"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/table.webp",
+        "sha256": "db2e004fd6f44cef0269867b7304cdeb8ba873161915f19df2d5c4db4153fd05"
+      },
+      {
+        "path": "assets/production/story/stills/lunch/tray.webp",
+        "sha256": "4b346971267a28a1de267f7446f0b6d819e69898f13bb7238d3aa4680dcd5e44"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/backstage.46d12ad09d494112.webp",
+        "sha256": "46d12ad09d4941121408f97bd940ad73758e88c0d656a3bd4c6ffd6427a12c6e"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/brokenroom.fc292f7f9dbbf4ba.webp",
+        "sha256": "fc292f7f9dbbf4ba352b27a84803b10b53a888dd2c80517d5d3bf9edf4a618c4"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/cabin.b6c0080d1b707a5e.webp",
+        "sha256": "b6c0080d1b707a5e3fe0d4e368c37196225442be6ea6c53e168aeaf966196440"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/icestation.4f12cc209589be21.webp",
+        "sha256": "4f12cc209589be212eab6a631c87c1a6236ac026d01bae1056144d35af18f535"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/infirmary.5d5381833a019959.webp",
+        "sha256": "5d5381833a01995988e8039be04fc31ee6053ac3bc2f28783b5e70a5744b29ab"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/isle.d6ba01cad7ad3bab.webp",
+        "sha256": "d6ba01cad7ad3bab1f153d7c8545f743bf8fef06f83e2e4fba1f39042b278054"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/oldlane.a95871d9f92adf21.webp",
+        "sha256": "a95871d9f92adf213b3fda006c645036db687234674388293cdcd3ed1fa31fd6"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/pier.7e0070e1eaac2e90.webp",
+        "sha256": "7e0070e1eaac2e906cb82b6fe2b07d57058fa86dbadda4e89085f8f60d6053cf"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/podium.6e8ac640e756db80.webp",
+        "sha256": "6e8ac640e756db8031301d1acb60622f6e94cbc2478020a35f7d1ecd60263a45"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/pond.5cbb6dc8bdd44bf2.webp",
+        "sha256": "5cbb6dc8bdd44bf2d0706ab0cdf828d20500adc4d507dbdc37c68c0e8bc92369"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/ranchnight.2fe13e8053302139.webp",
+        "sha256": "2fe13e8053302139109abaeb3519b0f79bc449f1f497cb3791e9cb33d6a1bf13"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/stonegate.212f315966d570ba.webp",
+        "sha256": "212f315966d570bad1d7f36ab357f2e8ce6f310c00b80b363c1f45cfe82675c1"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/topstand.1b4d799a2a705ef0.webp",
+        "sha256": "1b4d799a2a705ef0d599139f73f1977cc556f7d3bad2a798e23a8016b6870a1f"
+      },
+      {
+        "path": "src/championship/app/ui/storyVnLunch.css",
+        "sha256": "d16767378176a3e57e7df87d56c58ead1a15b2e5f0b7323a099d2f43f6ac5013"
+      },
+      {
+        "path": "src/championship/data/storyVnStills.js",
+        "sha256": "f7947bbd7c151f079ebe4f1dc9183ec00f875fd14410cee10aeb595ae8c32adf"
+      },
+      {
+        "path": "src/championship/presentation/story/storyVnLunch.js",
+        "sha256": "9e32393b646dcfc3cdebaf594d3ee275ac63e2fb9744aa983d2910c9af505459"
+      },
+      {
+        "path": "src/championship/presentation/story/storyVnPanel.js",
+        "sha256": "0838138eceb738a8cef8d534f83011fac53e65384910a7e95504f9c24480b3f2"
+      },
+      {
+        "path": "src/championship/presentation/story/storyVnStills.js",
+        "sha256": "0e4e4391f5bfc3f6ac7c5cdbbb0c2148ff235b18f8720ed4cc9fe95d32bd8f08"
+      },
+      {
+        "path": "src/championship/presentation/story/storyVnWrite.js",
+        "sha256": "f00669ad7b906402d636e27bd73e26be3afa823263d76c8858032f78a7414dcd"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/duststop.a3375e718eef4e97.webp",
+        "sha256": "a3375e718eef4e970be75f36c9d0f6d85169beb102ec0248bef3036378324179"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/grove.c6d61fa5ce64a59b.webp",
+        "sha256": "c6d61fa5ce64a59bf587d9a8a07a25193b1b7a27989c77a0bfe1ed95eef0bc35"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/lampcourt.a70a30bbfb8a3c92.webp",
+        "sha256": "a70a30bbfb8a3c922785af3ea908c23c73f5bf8c9313387d4db87deec5bb645c"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/nametree.1592a0a6c09ae10a.webp",
+        "sha256": "1592a0a6c09ae10a7b40c8f8837dbb4c3fea10b57fe91f4b1430d8e677e960f9"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/rift.ab12130205f6daca.webp",
+        "sha256": "ab12130205f6dacac56e14dc9ff44690156449ff47de7f85814e908da1e11ca7"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/sandcourt.0752a6d8465c4920.webp",
+        "sha256": "0752a6d8465c492071cda6ec96ea1f87cb80c80e89c1d22c11b9b5d31a5112e9"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/shoal.09184cc03d9284c1.webp",
+        "sha256": "09184cc03d9284c13aa3091aeac48fbca7d88ad5905ca94caf994c804bc6d5b3"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/snowcourt.e033ade3707983c4.webp",
+        "sha256": "e033ade3707983c42b4a28cb093e66f3ec8bde3bc48ef3281234b4d230d0b36d"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/stool.172d14d046fe028d.webp",
+        "sha256": "172d14d046fe028d6832992b46b56f2975996a0cdd53ae656704e5bb2a5c2b6d"
+      },
+      {
+        "path": "assets/production/story/vn-backgrounds-v3/wood.730c44c0407bf99d.webp",
+        "sha256": "730c44c0407bf99d636c6b33bac19015aeead2b745dd92796e012763cd7ca8a3"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",
