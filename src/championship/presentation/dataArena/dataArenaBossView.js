@@ -1,5 +1,6 @@
 import { bossFill, bossContains, bossWet, court, courtRatio } from '../../modes/dataArena/dataArenaBossFight.js';
 import { createPbPixelBrush } from './dataArenaPbPixelBrush.js';
+import { ultimateFloor } from './dataArenaBossUltimate.js';
 
 // Trace the actual perimeter. Alternating broken sod and hot root veins
 // follow the inward normal, with the occasional longer, branching split.
@@ -392,9 +393,10 @@ export function breathAngle(w) {
   return first.from+first.arc*(1-cursor);
 }
 
-export function drawBossFloor(g, state, field) {
+export function drawBossFloor(g, state, field, {reducedMotion=false}={}) {
   const w=state.warning??state.impact;
   if (state.action==='DOWN') return;
+  if(w?.shape==='ALL') return ultimateFloor(g,w,state.left,!!state.warning,field,reducedMotion);
   if (!state.warning?.dry && state.dry) {
     for(const [i,p] of state.dry.entries()) sand(g,p,i,.26,false);
   }
@@ -474,7 +476,7 @@ export function drawBossEdge(g, state, body, height) {
 // per actor, so the serial stays stable over hit-stop and repeated renders.
 export function bossPose(playback, state, time) {
   const cue = state.warning ?? state.impact;
-  if (!cue || (state.warning && state.left>.44)) return null;
+  if (!cue || cue.shape==='ALL' || (state.warning && state.left>.44)) return null;
   playback.observe({type:state.warning?'CAST':'CAST_RELEASE',actionId:cue.serial,t:time,angle:cue.aim,
     moveType:cue.shape==='ARC'||cue.shape==='CHASE'?'MELEE':'RANGED'});
   return cue.serial;
@@ -498,6 +500,12 @@ export function tideGesture(state,angle) {
 }
 
 export function bossSound(audio, event) {
+  if(event.shape==='ALL' && (event.beat==='WARN'||event.beat==='LAND')) {
+    const element=event.move==='maelstrom'?'thunder':event.move==='eruption'?'fire':'wood';
+    const sound={archetype:'GROUND_SPIKES',element};
+    if(event.beat==='WARN') return audio?.playWindup({...sound,duration:event.windup,fieldSweep:true});
+    return audio?.playMove({...sound,phase:'hit',ultimate:true,fieldSweep:true});
+  }
   if(volcanic(event.shape,event.move)) {
     const {voice,...sound}=lavaMoves[event.shape];
     if(event.beat==='WARN') {

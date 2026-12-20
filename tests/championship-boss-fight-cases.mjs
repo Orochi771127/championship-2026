@@ -8,7 +8,8 @@ import { RELAY_ROSTER } from '../src/championship/modes/dataArena/dataArenaRelay
 import { relaySpeciesStats } from '../src/championship/modes/dataArena/dataArenaSpeciesStats.js';
 import { createBossFight, bossContains, bossWarning, bossFill, court, courtRatio, bossEntry } from '../src/championship/modes/dataArena/dataArenaBossFight.js';
 import { bossSound, drawBossFloor, bossHiddenEdge } from '../src/championship/presentation/dataArena/dataArenaBossView.js';
-import { BOSS_FIELDS } from '../src/championship/modes/dataArena/dataArenaBossData.js';
+import { BOSS_FIELDS, BOSS_TIERS } from '../src/championship/modes/dataArena/dataArenaBossData.js';
+import { guardCue } from '../src/championship/presentation/dataArena/dataArenaBossUltimate.js';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
@@ -790,6 +791,49 @@ test('actual PB manifests: six standing roots on saver, hand-off at landing, bou
     art.dispose();art.dispose();
     assert.deepEqual([textures.size,nodes.size],[0,0]);
   }
+  await t.test('each tier plays the real PB parts and clears ALL, guard and relief by 900 ms',async()=>{
+    for(const zone of [1,2,3]) {
+      const {field}=campaignMechanic(zone,6);
+      await preloadPbMoveParts(bossArtSources(field));
+      await prepareBossPacks(PIXI,field);
+      const art=createBossArt({PIXI,field,ground:layer,front:layer,objects:layer,rich:false,reducedMotion:false});
+      for(const tier of Object.keys(BOSS_TIERS)) {
+        const spec=campaignMechanic(zone,6,tier);
+        for(const name of Object.keys(spec.moves)) {
+          const body={...origin,hp:spec.hp,maxHp:spec.hp};
+          const partner={x:origin.x+298,y:origin.y+181,hp:50};
+          const fight=createBossFight({...spec,phases:[{strings:[[name]]}]},body,partner,
+            {emit(){},damage(){},perfectDodge(){},facing8:()=>0});
+          let landed=0;
+          for(let i=0;i<400;i++) {
+            fight.step(1/60);
+            const b=fight.state;
+            if(b.action==='REST') break;
+            const hit=b.impact?.age===0;
+            if(hit) landed++;
+            if(!hit && !(b.warning && (i%8===0 || b.left<.05))) continue;
+            art.draw(b,body,partner,i/60);
+            const d=art.diagnostics();
+            assert.ok(d.live<=32);
+            assert.deepEqual(d.misses,[]);
+            if(big(b.warning) && b.left<=.45) assert.ok(d.guardCue>0);
+            if(big(b.impact) && hit) {
+              assert.ok(d.stands>0);
+              art.observe({type:'GUARD_BLOCK',side:'player',...partner},i/60,b);
+              art.draw(b,body,partner,i/60);
+              assert.equal(art.diagnostics().guardCue,null);
+              art.draw({...b,impact:{...b.impact,age:.9}},body,partner,i/60+.9);
+              assert.equal(art.diagnostics().stands,0);
+              for(const node of nodes) if(['court relief','court fissures'].includes(node.label)) assert.equal(node.visible,false);
+            }
+          }
+          assert.ok(landed>0,name+' '+tier);
+        }
+      }
+      art.dispose();
+      assert.deepEqual([textures.size,nodes.size],[0,0]);
+    }
+  });
 });
 
 const phones=[[667,375],[844,390],[932,430],[1024,768],[1920,1080]];
@@ -859,4 +903,93 @@ test('the border of a warning behind the gatekeeper is drawn over its body, and 
   const below=bossWarning(row.moves.roots,boss,{x:court.x,y:court.y+400});
   assert.equal(bossHiddenEdge({warning:below,left:.5},boss,GATEKEEPER_HEIGHT).length,0);
   assert.equal(bossHiddenEdge({warning:null},boss,GATEKEEPER_HEIGHT).length,0);
+});
+
+test('ALL uses the court polygon at every tier, never drawing danger in the safe ring',()=>{
+  for(const zone of [1,2,3]) for(const tier of Object.keys(BOSS_TIERS)) {
+    const spec=campaignMechanic(zone,6,tier),move=Object.values(spec.moves).find(big);
+    const w={...bossWarning(move,{x:origin.x-100,y:origin.y+70},origin),windup:move.windup};
+    const outside={x:court.x,y:court.bottom-27};
+    for(const left of [w.windup,2,.45,.01,0]) {
+      const state=left?{warning:w,left}:{impact:{...w,age:0}};
+      const calls=tidePaint(state,spec.field);
+      assert.ok(calls.some(c=>c.op==='fill' && c.path[0][1]===w.areas[0]));
+      for(const c of calls) for(const [op,path] of c.path) {
+        if(op==='ellipse') {
+          assert.ok([0x899dbe,0xefd39e,0xb7f8bf,0x202332,0xcaa484,0x77b47a,0x5a637b,0xffefd4,0xcbffd8].includes(c.color));
+          continue;
+        }
+        assert.equal(op,'poly');
+        if(path===w.areas[0]) continue;
+        const pad=c.op==='stroke'?c.width/2:0;
+        for(let i=0;i<path.length;i+=2) {
+          assert.ok(courtRatio(path[i],path[i+1])+pad/court.ry<=w.reach+1e-9);
+        }
+      }
+      assert.equal(guardCue(state,outside),null);
+      assert.equal(guardCue(state,origin),left===0 || left>.45?null:left/.45);
+    }
+    assert.equal(guardCue({warning:w,left:.45001},origin),null);
+    assert.equal(guardCue({warning:w,left:.45},origin),1);
+    assert.equal(guardCue({warning:{...w,shape:'CHASE'},left:.1},origin),null);
+    assert.deepEqual(tidePaint({impact:{...w,age:.9}},spec.field),[]);
+    const sound=[];
+    for(const beat of ['WARN','LAND']) bossSound({playMove:o=>sound.push(o),playWindup:o=>sound.push(o)},
+      {beat,move:spec.phases[2].strings[0][0],...move});
+    assert.equal(sound[0].duration,move.windup);
+    assert.ok(sound.every(o=>o.fieldSweep && o.element===sound[0].element && o.archetype===sound[0].archetype));
+    assert.ok(sound[1].ultimate);
+  }
+});
+
+// Drive the actual fight through each LAND, including the dynamically born
+// trail spots. Sample the floor fill sent to Graphics, not the published radius.
+// Earlier spent ground can coexist with the current footprint on split attacks.
+test('all 72 move/tier combinations cover the struck ground to within five percentage points',()=>{
+  const coverage=[];
+  for(const zone of [1,2,3]) for(const name of Object.keys(campaignMechanic(zone,6).moves)) {
+    const ratios=[];
+    for(const tier of Object.keys(BOSS_TIERS)) {
+      const spec=campaignMechanic(zone,6,tier);
+      const body={...origin,hp:spec.hp,maxHp:spec.hp},player={x:origin.x+284,y:origin.y+202,hp:99};
+      const fight=createBossFight({...spec,phases:[{strings:[[name]]}]},body,player,
+        {emit(){},damage(){},perfectDodge(){},facing8:()=>0});
+      let samples=0,covered=0,beats=0;
+      for(let tick=0;tick<420;tick++) {
+        fight.step(1/60);
+        const state=fight.state,w=state.impact;
+        if(state.action==='REST') break;
+        if(!w || w.age!==0) continue;
+        beats++;
+        const painted=tidePaint(state,spec.field);
+        const polys=painted.filter(c=>c.op==='fill' && c.alpha>.01)
+          .flatMap(c=>c.path.filter(([op,p])=>op==='poly' && p[0]?.x!=null).map(([,p])=>p));
+        const holes=[];
+        if(w.dry) {
+          const pending=[];
+          const pen=new Proxy({},{get:(_,method)=>(...args)=>{
+            if(method==='circle') pending.push(args);
+            if(method==='cut') holes.push(...pending);
+            if(['cut','fill','stroke'].includes(method)) pending.length=0;
+            return pen;
+          }});
+          drawBossFloor(pen,state,spec.field);
+          assert.equal(holes.length,w.dry.length*2);
+        }
+        let local=0;
+        for(let y=court.top+5;y<court.bottom;y+=12) for(let x=court.left+7;x<court.right;x+=12) {
+          if(!bossContains(w,{x,y})) continue;
+          samples++;local++;
+          if(polys.some(p=>winding(p,x,y)) && !holes.some(([a,b,r])=>Math.hypot(x-a,y-b)<r)) covered++;
+        }
+        assert.ok(local>0,name+' '+tier+' beat '+beats);
+      }
+      assert.ok(beats && samples && covered/samples>=.95,name+' '+tier);
+      ratios.push(covered/samples);
+      coverage.push({zone,name,tier,beats,covered,samples});
+    }
+    assert.ok(Math.max(...ratios)-Math.min(...ratios)<=.05);
+  }
+  assert.equal(coverage.length,72);
+  console.log('boss floor coverage',JSON.stringify(coverage));
 });

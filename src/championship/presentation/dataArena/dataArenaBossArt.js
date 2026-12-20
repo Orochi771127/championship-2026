@@ -1,4 +1,5 @@
 import { breathAngle } from './dataArenaBossView.js';
+import { createUltimate, ultimatePose } from './dataArenaBossUltimate.js';
 import { createPbPartLibrary } from './dataArenaPbPartLibrary.js';
 import { createPbPixelBrush } from './dataArenaPbPixelBrush.js';
 import { court, courtRatio, bossWet, rimReach as reach, bossContains } from '../../modes/dataArena/dataArenaBossFight.js';
@@ -43,16 +44,17 @@ const fields = {
   field_zb03_01:{
     kit:lava,
     moves:{FEET:{draw:stomp},ROLL:{draw:fireWave},FAN:{draw:fireBreath},
-      FALL:{draw:rockfall},CHASE:{draw:crater}}
+      FALL:{draw:rockfall},CHASE:{draw:crater},ALL:{draw:wholeCourt}}
   },
   field_zb02_01:{
     kit:sea,
     moves:{UNDERTOW:{draw:undertow}, CHAIN:{draw:breakers}, TRAIL:{draw:breakers},
-      TAIL:{draw:tail}, BREACH:{draw:breach}}
+      TAIL:{draw:tail}, BREACH:{draw:breach},ALL:{draw:wholeCourt}}
   },
   field_zb01_01:{
     kit:grove,
     moves:{
+      ALL:{draw:wholeCourt},
       LANE:{ draw:lane, lean:-.14, lift:14, push:.23 },
       FALL:{ draw:fruit, lean:.08, lift:28, push:-.09 },
       ARC:{ draw:sweep, lean:-.24, lift:6, push:.29 },
@@ -61,6 +63,7 @@ const fields = {
     }
   }
 };
+function wholeCourt(g,k,w,age) { g.ultimate.draw(g,k,w,age); }
 export function bossArtSources(field) {
   const row=fields[field];
   return [...new Set([row.kit,...Object.values(row.moves).map(m=>m.kit)].flatMap(k=>k?.sources??[]))];
@@ -154,7 +157,8 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
     }
     count++;
   }
-  const g={part,air,stand:standingPart,show,relief,under,top,rich:limit===48,still:reducedMotion};
+  const ultimate=createUltimate(PIXI,field,ground,objects);
+  const g={part,air,stand:standingPart,show,relief,under,top,ultimate,rich:limit===48,still:reducedMotion};
   return {
     // Restore before the reviewed controller samples even a held cel. Never
     // modify an atlas frame or give ownership of its source to the crop.
@@ -188,12 +192,15 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       cut.update();
       sprite.texture=cut;
     },
-    observe(event,time) {
+    observe(event,time,state) {
+      ultimate.observe(event,state);
       if (event.type==='PERFECT_DODGE') reward={time};
       if (event.type==='BOSS_BEAT' && event.beat==='STEP') foot={...event,time};
       if (event.type==='PLAYER_HIT' && event.source==='BOSS_AREA' && !event.guarded) contacts++;
     },
     pose(sprite,state,body) {
+      if((state.warning??state.impact)?.shape==='ALL' && state.action!=='REST' && state.action!=='DOWN')
+        return ultimatePose(sprite,state,field,reducedMotion);
       if(row.kit===lava) return lavaPose(sprite,state,reducedMotion,body);
       if (state.action==='DOWN') {
         const t=clamp((state.age-.08)/.88);
@@ -238,18 +245,26 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
         sprite.y-=Math.abs(Math.sin((state.age+.137)*Math.PI/.57))*11;
       } else if (state.action==='PHASE') sprite.y-=42*Math.sin(Math.PI*state.age/.82);
     },
-    draw(battle,body,partner,time,waist,opening=false) {
+    draw(battle,body,partner,time,waist,opening=false,partnerWaist=null) {
+      g.state=battle;
+      g.player=partner;
+      g.partnerWaist=partnerWaist;
+      ultimate.reset(battle);
       g.waist=waist;
       g.body=body;
       library.beginFrame(); floor.clear(); sky.clear();
-      player=partner; count=used=stands=ambient=0;
+      player=partner; used=stands=ambient=0;
+      // The four edge copies share the phone's attack budget.
+      count=battle.tier && battle.tier!=='NORMAL' ? 4 : 0;
       const w=battle.warning??battle.impact, move=row.moves[w?.shape], kit=move?.kit??row.kit;
-      if (relief) {
-        relief.reset();
-        caldera(g,kit,battle,body,time,backdrop,foot);
-      }
-      if (row.kit===sea) shoal(g,kit,battle,body,time,backdrop);
-      if (!reducedMotion && row.kit.tag) {
+      relief?.reset();
+      const sweep=w?.shape==='ALL' && battle.action!=='DOWN';
+      if(sweep) {
+        if(backdrop) backdrop.tint=0x535476;
+      } else if(relief) caldera(g,kit,battle,body,time,backdrop,foot);
+      else if(row.kit===sea) shoal(g,kit,battle,body,time,backdrop);
+      else if(backdrop && reducedMotion) backdrop.tint=0xffffff;
+      if (!sweep && !reducedMotion && row.kit.tag) {
         if (backdrop) {
           const shade=battle.phase===1 ? 0 : battle.phase===2 && battle.action==='PHASE' ? ease(battle.age/.82) : 1;
           backdrop.tint=(255-Math.round(28*shade))<<16 | (255-Math.round(62*shade))<<8 | 255;
@@ -279,7 +294,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       }
     },
     diagnostics:()=>({live:count,ambient,stands,peak,limit,contacts,misses:library.misses(),draws:library.drawCount(),
-      ...(relief && {columns:relief.columns})}),
+      guardCue:ultimate.cue(),...(relief && {columns:relief.columns})}),
     dispose(){
       if(disposed)return;
       disposed=true;
@@ -287,6 +302,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       riseTexture?.destroy(false);
       original=riseTexture=null;
       for(const tex of cuts) tex?.destroy(false);
+      ultimate.dispose();
       relief?.dispose();
       library.dispose(); floor.destroy(); sky.destroy();
       sprites.length=cuts.length=count=ambient=0; names.clear();
@@ -1081,7 +1097,7 @@ const terraces=[
 function stomp(g,k,w) {
   const live=w.parts.find(p=>!p.done);
   if(live) {
-    const p=at(live,live.from+live.arc/2,235);
+    const p=at(live,live.from+live.arc/2,live.r1*.547);
     const start=live===w.parts[0]?live.born:w.parts[0].at;
     const t=clamp((w.clock-start)/(live.at-start));
     const print=g.relief.print;
@@ -1102,11 +1118,11 @@ function stomp(g,k,w) {
       const rise=g.still?1:(.55+.45*ease(elapsed/.07))*(1-sink**2);
       for(let j=0;j<band.count;j++) {
         const a=p.from+(j+.5+.1*Math.sin(j*4.8+row))*p.arc/band.count;
-        const base=at(p,a,band.radius+19*Math.sin(9*j+row));
+        const base=at(p,a,(band.radius+19*Math.sin(9*j+row))*p.r1/430);
         if(courtRatio(base.x,base.y)>1) continue;
         const h=snap(band.height*(i?1.25:1)*rise*(1+.13*Math.sin(4*j+row)));
         const slab=g.relief.slabs[band.start+j];
-        const width=1+.17*Math.sin(j*13.98+row*4);
+        const width=(1+.17*Math.sin(j*13.98+row*4))*p.r1/430;
         slab.scale.set(Math.cos(a)<0?-width:width,h/102);
         slab.tint=age<.1?0xffffff:row===2?0x9caed0:row?0xbdd0df:0xe4ecff;
         if(!row && age<.12) {
