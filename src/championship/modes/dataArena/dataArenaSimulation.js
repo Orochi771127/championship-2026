@@ -663,7 +663,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // Auto-Approach-to-Cast sprint into melee reach
     if (body.approach) {
       const ap = body.approach;
-      ap.ttl -= DT;
+      if (!moveLocked(body)) ap.ttl -= DT; // a tap during the last move's play-out waits for the feet
       const target = ap.target;
       if (ap.ttl <= 0 || body.hp <= 0 || !target || target.hp <= 0 || body.cast || body.lunge || (body.hitstun ?? 0) > 0) {
         body.approach = null;
@@ -866,8 +866,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function routeAround(body, field, tx, ty, ax, ay) {
     if (!field || (!ax && !ay) || !Number.isFinite(tx) || !Number.isFinite(ty)) return null;
     const w = body.routeWatch ?? (body.routeWatch = { x: body.x, y: body.y, t: state.time, until: 0, seen: state.time });
-    // Steps where the body was not steering (a cast, a dash, hitstun, a cover run) do not count as standing still.
-    if (state.time - w.seen > DT * 1.5) { w.x = body.x; w.y = body.y; w.t = state.time; }
+    // Steps where the body was not steering (a cast, a dash, hitstun, a cover run) do not count as standing still, nor
+    // those where a move still holds its feet.
+    if (moveLocked(body) || state.time - w.seen > DT * 1.5) { w.x = body.x; w.y = body.y; w.t = state.time; }
     w.seen = state.time;
     const len = Math.hypot(ax, ay) || 1, kind = movementKind(body), r = body.radius * 0.85;
     const ahead = blocked(body.x + ax / len * 14, body.y + ay / len * 14, r, kind);
@@ -6642,6 +6643,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     incoming.tauntTurns = 0; incoming.tauntFlashUntil = 0; incoming.silencedUntil = 0; incoming.slashLink = null; incoming.specialAttackStage = 0; incoming.lastStruckAt = -Infinity; incoming.specialDefenseStage = 0; incoming.gearAura = false; incoming.soundShiverUntil = 0; incoming.magnetRiseUntil = 0;
     incoming.atkStage = 0; incoming.defStage = 0; incoming.spdStage = 0; incoming.buffsUsed = 0;
     incoming.metalBrace = null; incoming.contactShield = null; incoming.counterTimer = 0; incoming.flurry = null; incoming.backstab = null; incoming.approach = null;
+    incoming.followThrough = incoming.playOut = 0; // the bench does not tick: the move it left on is long over
     triggerSwitchHazard(incoming, 'rival');
     player.fateBond = null; rival.fateBond = null; relay.enemyIndex = benchIdx; relay.rivalSwitchCooldown = pbRules ? DATA_ARENA_RELAY.switchCooldown : state.aiDifficulty === "hard" ? 16 : 22;
     state.rivals = [incoming];

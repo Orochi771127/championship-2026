@@ -217,11 +217,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   function drawArenaStatus(key, body, view, role, qaIndex = -1) {
     const look = statusFx && body && body.hp > 0 ? (statusQa[qaIndex] || dataArenaStatusLook(body)) : null;
     if (look) {
-      const grain = view.roleHeight ?? ROLE_HEIGHT[role] ?? 80, feet = body.y - floorOffset(body.x, body.y);
+      const grain = view.roleHeight ?? ROLE_HEIGHT[role] ?? 80, feet = body.y - floorOffset(body.x, body.y) + view.stand.y;
       // The box is the body as drawn (Owner 2026-12-12: no misplaced looks); the grain keeps the battle's ratio: one texel
       // is a fortieth of the role height over 0.35.
       const height = view.drawnHeight?.() ?? grain;
-      statusFx.place(key, look, { x: body.x, y: feet, top: feet - height, width: height * 0.8, height, zIndex: body.y, unit: grain / 40 },
+      statusFx.place(key, look, { x: body.x + view.stand.x, y: feet, top: feet - height, width: height * 0.8, height, zIndex: body.y, unit: grain / 40 },
         { visible: view.container.visible !== false, alpha: view.sprite.alpha });
       statusShown.add(key);
     }
@@ -869,7 +869,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               state.projectiles.some(p => p.actionId === event.actionId && !p.dead) ? event.actionId : null),
               attack:seq===DATA_ARENA_SEQUENCES.ATTACK && !pbMoveBody(body.action?.moveId ?? event?.moveId)?.stationaryPose,castId:body.cast?.actionId??null,sourceCastId:body.action?.id??null,angle:body.cast?.angle??null,
             moveRate:reviewedMoveRate(vx,vy),victory:seq===DATA_ARENA_SEQUENCES.WIN,
-            hold:(state.relayRules==='pb'&&Boolean(body.beam))||Boolean(stage.cue?.pose?.holdKey&&stage.endAt!=null&&state.time-stage.endAt<stage.cue.pose.holdKey)});
+            hold:(state.relayRules==='pb'&&Boolean(body.beam))||Boolean(stage.cue?.pose?.holdKey&&stage.endAt!=null&&state.time-stage.endAt<stage.cue.pose.holdKey&&Math.hypot(vx,vy)<1)}); // a partner that walks off lets the pose go
           reviewedSample=sample;
           if(partial&&!sample?.geometry){
             // Not covered by the partial set (missing clip or a native fallback): the native sequence, restarted cleanly.
@@ -1628,7 +1628,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     if (id === state.player.id) return playerView;
     if (id === state.mate?.id) return mateView;
     if (bossView && id === state.boss?.id) return bossView;
-    return rivalViews.get(id) ?? null;
+    return shownRivals.get(String(id)) ?? rivalViews.get(id) ?? null;
   }
   // Release point of a cast: a reviewed body's mouth or hand, else the default hand offset.
   const releaseOrigins = new Map();
@@ -1676,6 +1676,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const mateView = createActorView("MATE", cast.mate, state.mate);
   let bossView = null;
   const rivalViews = new Map();
+  const shownRivals = new Map(); // rival id -> the view drawn now: its burst form while it bursts
   function statusTint(body, base) {
     if (body.tauntFlashUntil > state.time) return 0xff6765;
     // With the status layer the body takes its look's tint in drawArenaStatus instead.
@@ -4243,6 +4244,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         actorView = createActorView(member?.role ?? "RIVAL", member, rival);
         rivalViews.set(viewKey, actorView);
       }
+      shownRivals.set(String(rival.id), actorView);
       for (const [key, view] of rivalViews) if (String(key).split(':')[0] === String(rival.id)) view.container.visible = key === viewKey;
       if (rb) drawArenaBurstShell(`rival:${rival.id}`, rival, rb, 'RIVAL', actorView);
       const seq = rival.hp <= 0 ? DATA_ARENA_SEQUENCES.DOWN : rival.hitFlash > 0 ? DATA_ARENA_SEQUENCES.HIT
@@ -4256,7 +4258,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       if (state.gameMode === 'RELAY' && !(impactFlashTimer > 0 && impactStyle)) drawArenaStatus(`rival:${rival.id}`, rival, actorView, actorView.role ?? 'RIVAL', state.rivals.indexOf(rival) + 1);
       actorView.setHealth(rival.active === false ? 0 : rival.hp / rival.maxHp);
     }
-    for (const [id, view] of rivalViews) if (!state.rivals.some((rival) => String(rival.id) === String(id).split(':')[0])) { view.destroy(); rivalViews.delete(id); burstShell.retire(`rival:${String(id).split(':')[0]}`); }
+    for (const [id, view] of rivalViews) if (!state.rivals.some((rival) => String(rival.id) === String(id).split(':')[0])) { view.destroy(); rivalViews.delete(id); shownRivals.delete(String(id).split(':')[0]); burstShell.retire(`rival:${String(id).split(':')[0]}`); }
     if (!(state.mate.state === "ABSENT")) mateView.container.visible = true; else mateView.container.visible = false;
     // The impact frame's silhouette must not outlive the frame (the player's tint builds on its last value).
     if (impactSilhouette && !(impactFlashTimer > 0)) {
@@ -4743,10 +4745,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     };
     if (self.barrier > 0 && !paintedGuard && !(elementFx && self.contactShield)) {
       if (relayMode) {
-        if (purePixelFx) drawHexDome(self.x, self.y - 24, 42);
+        const domeX = self.x + playerView.stand.x, domeY = self.y + playerView.stand.y - 24;
+        if (purePixelFx) drawHexDome(domeX, domeY, 42);
         else {
-          g.circle(self.x, self.y - 24, 46).fill({ color: 0x7fe9ff, alpha: 0.22 }).stroke({ color: 0xe6fbff, width: 3.5, alpha: 0.92 });
-          g.circle(self.x, self.y - 24, 38).stroke({ color: 0x5ce1ff, width: 2, alpha: 0.65 });
+          g.circle(domeX, domeY, 46).fill({ color: 0x7fe9ff, alpha: 0.22 }).stroke({ color: 0xe6fbff, width: 3.5, alpha: 0.92 });
+          g.circle(domeX, domeY, 38).stroke({ color: 0x5ce1ff, width: 2, alpha: 0.65 });
         }
       } else {
         const half = (self.barrierArc ?? 2) / 2;

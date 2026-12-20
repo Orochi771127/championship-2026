@@ -1195,6 +1195,35 @@ test("every PB move: the rules hold the caster exactly as long as its body is dr
   assert.equal(pbMovePlayOut("no-such-move"), 0);
 });
 
+test("a close-range move tapped while the last one still plays out waits for the feet, it is not dropped", () => {
+  for (const long of ["pb-113", "pb-155", "pb-273"]) {
+    const ctx = fight({ controlMode: "COMMANDER" }); stage(ctx, 420);
+    const cast = playerCasts(ctx, long), { P, R } = ctx;
+    P.kit = { ...P.kit, moves: [long, "pb-029", ...P.kit.moves.slice(2)] };
+    let tapped = false, went = false;
+    for (let f = 0; f < 600 && !went; f++) {
+      const idle = f > 2 && !P.cast && !P.lunge && !P.beam && !P.burstShots && !(P.recovery > 0);
+      const tap = !tapped && idle;
+      if (tap) { assert.ok(P.playOut > 0.2, `${long}: its body is still drawn acting`); tapped = true; P.energy = 100; P.cooldowns = {}; R.x = P.x + 280; R.y = P.y; }
+      ctx.sim.step(tap ? { cast: 1, autoAim: true } : cast(f));
+      went = ctx.sim.drainEvents().some((e) => e.type === "CAST" && e.casterId === P.id && e.moveId === "pb-029");
+    }
+    assert.ok(tapped && went, `${long}: the tapped move goes once the feet are free`);
+  }
+});
+
+test("a rival called back in the middle of its move comes in free to move", () => {
+  const ctx = fight(); stage(ctx, 300);
+  const { relay } = ctx.st;
+  Object.assign(relay.rivals[1], { playOut: 1.7, followThrough: 0.4 });
+  relay.rivalSwitchCooldown = 0;
+  ctx.R.recall = { slot: 1, end: 0 };
+  ctx.st.reviewPuppetRivals = false;
+  for (let f = 0; f < 30 && relay.enemyIndex !== 1; f++) ctx.sim.step({});
+  assert.equal(relay.enemyIndex, 1, "the bench rival is in");
+  assert.ok(!(relay.rivals[1].playOut > 0) && !(relay.rivals[1].followThrough > 0));
+});
+
 test("every PB move: a pushed stick does not walk the caster before its move is fully played out (Owner 2026-12-20)", () => {
   const path = (moveId, push) => {
     const ctx = fight(); stage(ctx, 230);
