@@ -1638,6 +1638,7 @@ export const TEXT_EN = Object.freeze({
   "已分享回覆碼，開始對戰": "I sent the reply code. Start!",
   "報名費 {bits} 位元幣": "Entry fee {bits} Bits",
   "已奪冠・免報名費": "Title won · free entry",
+  "這場沒有獎金，信標會留著。": "No prize in this match. Your beacon is kept.",
   "無獎金": "No prize money",
   "獎金 {bits} 位元幣": "Prize {bits} Bits",
   "獎金 {none}": "Prize: {none}",

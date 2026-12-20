@@ -562,6 +562,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     const back=actionButton('返回賽事選擇');back.addEventListener('click',()=>{if(entering)return;partyRequest++;selectedMatch=null;selectedIds=[];partyPanel.hidden=true;list.hidden=false;entryNotice.hidden=true;for(const node of matchOnlyNodes)node.hidden=false;setMenuFooter();});
     // A title already won has no purse to multiply: the beacon is not offered and stays armed (FOUNDER_ECONOMY_20261220).
     if(beaconRow&&!match.replay){beaconRow.paint();partyPanel.append(beaconRow.element);}
+    else if(beaconRow&&(gachaBeacons.read()??[]).some(slot=>slot.armed))partyPanel.append(element('p','cm-vs5-entry-notice','這場沒有獎金，信標會留著。'));
     setPanelFooter(back,confirm);
   }
 

@@ -12,7 +12,7 @@
     "founderBox": "1,000 diamonds, 10 tickets (was 5), one feed core, one clean core and the founder's brag card frame. No royal ranch",
     "founderFrame": "the brag card of a tamer who holds the box wears the frame FOUNDER_GOLD outside the card, with the title 創始馴獸師 on its plate in the card's language. The card's own layout is unchanged. If the frame art cannot load, the plain card is drawn",
     "zoneChest": "the 18-star zone chest pays 300 diamonds (was 150) and its 2 tickets",
-    "titleReplay": "a title pays its prize once. A title already won may be entered again on its own days: no entry fee, no prize. Tickets, Sync EXP and the battle record work as before. A title that was entered and lost costs its fee again and still pays in full on the first win. A replay has no purse, so an armed bounty beacon is not offered, not used and stays armed for a match that pays"
+    "titleReplay": "a title pays its prize once. A title already won may be entered again on its own days: no entry fee, no prize. Tickets, Sync EXP and the battle record work as before. A title that was entered and lost costs its fee again and still pays in full on the first win, up to the wallet's limit of 9,999,999 Bits: what does not fit is not paid later. A replay has no purse, so an armed bounty beacon is not offered, not used and stays armed for a match that pays"
   },
   "notChanged": [
     "ROM tables and the native fee and payout rows (matchEntryFee, matchPayout)",

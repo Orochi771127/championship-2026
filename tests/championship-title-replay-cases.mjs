@@ -5,6 +5,8 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createChampionshipStandaloneApp } from '../src/championship/app/championshipStandaloneApp.js';
 import { createBattleRuntime } from '../src/championship/app/battleRuntime.js';
+import { createBattleSelectView } from '../src/championship/app/vs5Screens.js';
+import { createScheduleView } from '../src/championship/app/scheduleScreen.js';
 import { getMatchRecord, matchEntryFee, matchPayout, titleMatchTerms } from '../src/championship/battle/battleMatchSelection.js';
 
 import { createNativeHuntIndividual } from '../src/championship/hunt/capture/nativeHuntIndividual.js';
@@ -163,3 +165,72 @@ async function teamBoutFast(app, recordIndex) {
   app.finishMatch({ attemptId: entry.attempt.attemptId, ended: true, mode: 1, battleType: 0, matchIndex: recordIndex, outcomeEntries: [1] });
   app.exitBattle();
 }
+
+// ---- What the screens say. A small DOM is enough; the layout is checked in a browser. ----
+class Element {
+  constructor(tagName) { Object.assign(this, { tagName, children: [], dataset: {}, attributes: {}, listeners: {}, className: '', textContent: '', style: { setProperty() {}, removeProperty() {} } });
+    this.classList = { add: name => { this.className = `${this.className} ${name}`.trim(); } }; }
+  append(...nodes) { this.children.push(...nodes); }
+  prepend(...nodes) { this.children.unshift(...nodes); }
+  replaceChildren(...nodes) { this.children = [...nodes]; }
+  setAttribute(key, value) { this.attributes[key] = String(value); }
+  removeAttribute(key) { delete this.attributes[key]; }
+  addEventListener(key, listener) { this.listeners[key] = listener; }
+  getBoundingClientRect() { return { height: 31 }; }
+  remove() {}
+  all() { return this.children.flatMap(child => child instanceof Element ? [child, ...child.all()] : []); }
+  byClass(name) { return this.all().filter(node => node.className.split(' ').includes(name)); }
+  querySelectorAll(selector) { return selector.startsWith('.') ? this.byClass(selector.slice(1)) : selector === '[data-record-index]' ? this.all().filter(node => 'recordIndex' in node.dataset) : []; }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
+  get text() { return [this, ...this.all()].map(node => node.textContent).filter(Boolean).join(' '); }
+}
+function screen(t) {
+  const before = globalThis.document, body = new Element('body');
+  globalThis.document = { body, createElement: tag => new Element(tag), createDocumentFragment: () => new Element('fragment') };
+  t.after(() => { if (before === undefined) delete globalThis.document; else globalThis.document = before; });
+  return new Element('main');
+}
+
+test('match list and team panel: a replay reads free and without prize, and an armed beacon is kept, not offered', async t => {
+  const beacon = armed => ({ id: 'chip:bounty-gamma', rarity: 'SR', name: '深網強敵信標', effect: { bitsRate: 3 }, effectText: '', owned: 1, armed });
+  const open = async (match, armed) => {
+    const root = screen(t);
+    const view = createBattleSelectView({ root, matches: [match], onEnter: () => ({ ok: true }), mountCube: () => ({ dispose() {} }),
+      menuCopy: { menu: '對戰', chooseMatch: '選擇對戰', availableMatches: '賽事', noPayout: '無獎金' },
+      gachaBeacons: { read: () => [beacon(armed)], arm() {}, disarm() {} },
+      getPartySelection: () => ({ limit: 1, candidates: [{ instanceId: 'a', displayName: '甲', admission: { ok: true } }] }) });
+    const labels = ['fee', 'payout'].map(part => root.byClass(`cm-vs5-match__${part}`)[0].textContent);
+    root.byClass('cm-vs5-match__enter')[0].listeners.click();
+    await Promise.resolve(); await Promise.resolve();
+    const result = { labels, beacons: root.byClass('cm-vs5-beacons').length, kept: root.text.includes('信標會留著') };
+    view.dispose();
+    return result;
+  };
+  const first = { recordIndex: TITLE, ...titleMatchTerms(TITLE, []) }, again = { recordIndex: TITLE, ...titleMatchTerms(TITLE, [TITLE]) };
+  const paid = await open(first, true);
+  assert.match(paid.labels[0], /900/); assert.match(paid.labels[1], /18,?000/);
+  assert.deepEqual([paid.beacons, paid.kept], [1, false]);
+  assert.deepEqual(await open(again, true), { labels: ['已奪冠・免報名費', '無獎金'], beacons: 0, kept: true });
+  assert.deepEqual(await open(again, false), { labels: ['已奪冠・免報名費', '無獎金'], beacons: 0, kept: false }, 'nothing armed, nothing to explain');
+});
+
+test('schedule page: the fee and the prize shown are those this player meets', t => {
+  const detail = won => {
+    const root = screen(t);
+    const view = createScheduleView({ root, bits: 100_000, calendar: { season: 0, dayOfSeason: 0 }, eligibleRecordIndices: [],
+      progress: { rank: 10, won, registered: [], championship: { stage: 0 } }, onToggleRegistration() {} });
+    root.querySelectorAll('[data-record-index]').find(node => Number(node.dataset.recordIndex) === TITLE).listeners.click();
+    const text = root.byClass('cm-schedule-facts')[0].text;
+    view.dispose();
+    return text;
+  };
+  assert.match(detail([]), /900/); assert.match(detail([]), /18,?000/); assert.doesNotMatch(detail([]), /免報名費/);
+  assert.match(detail([TITLE]), /已奪冠・免報名費/); assert.match(detail([TITLE]), /無獎金/); assert.doesNotMatch(detail([TITLE]), /18,?000/);
+});
+
+test('wiring: the brag card is given its frame, and the zone chest label reads the number that is paid', () => {
+  const source = path => readFileSync(new URL(`../src/championship/app/${path}`, import.meta.url), 'utf8');
+  const input = source('main.js').split('function bragCardInput(')[1].split('async function openTamerBragCard(')[0];
+  assert.match(input, /frame: app\.getBragCardFrame\?\.\(\)/);
+  assert.match(source('journeyScreen.js'), /t\("zone\.chest", \{ diamonds: CAMPAIGN_ZONE_CHEST\.diamonds, tickets: CAMPAIGN_ZONE_CHEST\.tickets \}\)/);
+});
