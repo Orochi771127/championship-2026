@@ -198,9 +198,9 @@
         240,
         146
       ],
-      "bytes": 4882,
-      "sha256": "e278795ce517c84dee7881c021e56f7ca5050c1c2a5ede852457eb5c404c5378",
-      "derivedFrom": "boss-1-6-landscape",
+      "bytes": 18384,
+      "sha256": "4a8b825e34a32cd0eecc5d657d798311ccba80e8d978e18f8d78e1e260b5b4a4",
+      "derivedFrom": "boss-1-6-landscape; corners, crest and plate kept larger",
       "set": "gatekeepers"
     },
     {
@@ -210,9 +210,9 @@
         240,
         146
       ],
-      "bytes": 4934,
-      "sha256": "1c0b356e40821fdbbc67c65ca2b16908163e000f59df821442072d179f3a4462",
-      "derivedFrom": "boss-2-6-landscape",
+      "bytes": 19636,
+      "sha256": "6956160101ac081ffa38c5b9134f3d0db44eb302f7720289b7b9be0a336f4e32",
+      "derivedFrom": "boss-2-6-landscape; corners, crest and plate kept larger",
       "set": "gatekeepers"
     },
     {
@@ -222,9 +222,9 @@
         240,
         146
       ],
-      "bytes": 4184,
-      "sha256": "bd7765a5ce56c7004fa8c7ede4d0e9d36d0683b74626bfb80a5dfd2164316932",
-      "derivedFrom": "boss-3-6-landscape",
+      "bytes": 16898,
+      "sha256": "d9fa1dac114191cb3e42466e0267f5a400975d4ca6dc6ff2b14077c2c0525b16",
+      "derivedFrom": "boss-3-6-landscape; corners, crest and plate kept larger",
       "set": "gatekeepers"
     },
     {
@@ -234,9 +234,9 @@
         240,
         146
       ],
-      "bytes": 4860,
-      "sha256": "3f1b8df9b76f6c8023f908a8083a31fbe94291c9282d98d21b3ba67ffce9638e",
-      "derivedFrom": "boss-4-6-landscape",
+      "bytes": 19198,
+      "sha256": "176fd3a2bc47fc5683663af6a677c6a2d8e0e0b03ae7bcaa61d897c0316c8649",
+      "derivedFrom": "boss-4-6-landscape; corners, crest and plate kept larger",
       "set": "gatekeepers"
     },
     {
@@ -246,9 +246,9 @@
         240,
         146
       ],
-      "bytes": 4664,
-      "sha256": "1fe570abf63550bf4f5bb7b5922941739f9699c6cd2b3eba9c6f2dc0eb77e18e",
-      "derivedFrom": "boss-5-6-landscape",
+      "bytes": 19426,
+      "sha256": "aa1ba326dfbf7414435d3aeff1acd91b81b41898dbaa7441f8f6363a2b42cdde",
+      "derivedFrom": "boss-5-6-landscape; corners, crest and plate kept larger",
       "set": "gatekeepers"
     },
     {
@@ -258,9 +258,9 @@
         240,
         146
       ],
-      "bytes": 5804,
-      "sha256": "b1fed9cdd4271f9ba8633894ccfc6434173e494f7ae6e82b3a46ce868c6cf043",
-      "derivedFrom": "boss-6-6-landscape",
+      "bytes": 22648,
+      "sha256": "56a8c42a4c406efdfc50880c440e7d3418ce736de77b03612c66474672a6c82a",
+      "derivedFrom": "boss-6-6-landscape; corners, crest and plate kept larger",
       "set": "gatekeepers"
     },
     {
@@ -270,9 +270,9 @@
         240,
         146
       ],
-      "bytes": 5498,
-      "sha256": "973855cf9b5c53961d6598ef265b482688e9663a08da86fe2c3056ee0bb1ed4a",
-      "derivedFrom": "boss-all-landscape",
+      "bytes": 22120,
+      "sha256": "143ea31c52fc9bfa11d725ac13cb83e0f72aaba6b27430bac073d44e0b943f13",
+      "derivedFrom": "boss-all-landscape; corners, crest and plate kept larger",
       "set": "gatekeepers"
     }
   ]
