@@ -5317,7 +5317,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       arenaProfileOf: (instanceId) => app.getArenaPartnerProfile?.(instanceId) ?? null,
       // ARENA_SPEED_RIVAL_20261201: the AI rival's own raising share, from the tamer rank (it no longer copies the player's).
       rivalRaisingOf: () => arenaRivalCompletion(app.getTamerRank?.() ?? 0),
-      // ARENA_PERSONALITY_20261201: personalities for auto play; the AI follows the tamer rank (?arenaAi= pins a band for QA).
+      // ARENA_PERSONALITY_20261201: personalities for auto play; the AI follows the tamer rank (?arenaAi= pins a band for QA, on this computer only).
       personalityOf: (instanceId) => app.getPartnerPersonality?.(instanceId) ?? null,
       tamerRankOf: () => app.getTamerRank?.() ?? 0,
       aiDifficultyParam: isOriginalLoopbackLocation() ? arenaParams.get("arenaAi") : null,
@@ -5580,7 +5580,7 @@ function boot() {
       catalog: productEntities,
       cages: RAISING_CAGES,
       // Owner 2026-11-02: the ranch runs on the device's local time (no fast-forward, a night nap 22:00-07:00,
-      // up to twelve hours of growth while closed); ?clock=native keeps the original fast clock.
+      // up to twelve hours of growth while closed); ?clock=native keeps the original fast clock, on this computer only.
       clockPolicy: isOriginalLoopbackLocation() && new URLSearchParams(location.search).get("clock") === "native" ? "NATIVE" : "REALTIME_V1"
     });
     setInterval(syncDayPeriod, 15000);
