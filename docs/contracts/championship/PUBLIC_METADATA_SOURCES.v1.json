@@ -231,12 +231,6 @@
       "type": "AUTHORING_ONLY"
     },
     {
-      "path": "assets/production/system-backgrounds-r1/manifest.json",
-      "sha256": "18dcdae5a93dc3a5a1976676927ce6ed9e91c85737dadbcffdd62802923d824a",
-      "role": null,
-      "type": "AUTHORING_ONLY"
-    },
-    {
       "path": "assets/production/temporary/int-rh2/environment/manifest.json",
       "sha256": "cf6c6ab42b8d78c2909d881138006644da35cc2fab84a2bb9a9b39d3f1166960",
       "role": null,

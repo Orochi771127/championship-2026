@@ -32,7 +32,7 @@ export const BRAG_CARD_SCALE = 2;
 // The gatekeepers' frames (BOSS_TIERS_20261220): a thinner rail and a pale name plate, so the title on it is plain ink.
 const bossFrame = key => Object.freeze({
   marginX: 30, marginY: 46, title: key,
-  plate: Object.freeze({ fromBottom: 39, width: 112, size: 21, pale: key !== "boss-6-6" }),
+  plate: Object.freeze({ fromBottom: 55, width: 112, size: 21, pale: key !== "boss-6-6" }),
   art: Object.freeze({ landscape: `assets/production/ui/brag-card-frames-r1/${key}-landscape.webp`, portrait: `assets/production/ui/brag-card-frames-r1/${key}-portrait.webp` })
 });
 export const BRAG_CARD_FRAMES = Object.freeze({
@@ -296,8 +296,11 @@ function drawHero(ctx, L, data, portrait) {
 export const titlePlatePale = material => material !== "gold" && material !== "boss-6-6";
 /** Where the plate's end ornament stops, in the art's own pixels (720 wide): the gatekeepers' reach further in. */
 export const titlePlateCut = material => (BOSS_TITLE_KEYS.includes(material) ? 190 : 144);
-/** How far under the picture's middle the plate's board sits, as a share of its height: their crests stand on top of it. */
-const PLATE_DROP = Object.freeze({ "boss-1-6": .18, "boss-2-6": .1, "boss-3-6": .12, "boss-4-6": .05, "boss-5-6": .1, "boss-6-6": .07, "boss-all": .06 });
+/** How far under the picture's middle the plate's board sits, as a share of its height: wings, bolts and crests stand on top of it. */
+const PLATE_DROP = Object.freeze({
+  copper: .05, silver: .04, paleBlueSilver: .08, crystal: .03,
+  "boss-1-6": .18, "boss-2-6": .1, "boss-3-6": .12, "boss-4-6": .05, "boss-5-6": .1, "boss-6-6": .07, "boss-all": .06
+});
 export const titlePlateDrop = material => PLATE_DROP[material] ?? 0;
 export const bragFrameThumb = key => `assets/production/ui/brag-card-frames-r1/${key === "FOUNDER_GOLD" ? "founder" : key}-thumb_240.webp`;
 export const titlePlateSrc = material => "assets/production/ui/title-plates-r1/" + material + ".webp";
@@ -312,17 +315,19 @@ function drawPlate(ctx, title, art, w, locale) {
     ctx.drawImage(art.image, 720 - cut, 0, cut, 108, w - end, 0, end, 56);
   }
   const name = showHant(title.name, locale), max = w - 90;
-  fit(ctx, name, max, 27, 18);
+  // How tall a letter the board takes: the metals leave 21 px, the gatekeepers' a little more.
+  const size = title.plate === "gold" ? 27 : titlePlateCut(title.plate) === 144 ? 19 : 23;
+  fit(ctx, name, max, size, Math.round(size * .7));
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
   ctx.lineWidth = 5;
   ctx.strokeStyle = "#14141f";
   // The gold plate is yellow; every other metal has a white field, where plain ink reads better.
-  const gold = !titlePlatePale(title.plate);
+  const gold = !titlePlatePale(title.plate), rim = gold || !art; // without its picture the name stands on the dark card
   const middle = 28 + 56 * titlePlateDrop(title.plate);
-  if (gold) ctx.strokeText(name, w / 2, middle, max);
-  ctx.fillStyle = gold ? "#fffbe6" : "#14141f";
+  if (rim) ctx.strokeText(name, w / 2, middle, max);
+  ctx.fillStyle = rim ? "#fffbe6" : "#14141f";
   ctx.fillText(name, w / 2, middle, max);
   ctx.restore();
 }
