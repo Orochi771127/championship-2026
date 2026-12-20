@@ -37,7 +37,7 @@ test("the acceptance grant answers on this computer only; no public address has 
   }
 });
 
-test("the one call site reads the page's own address", () => {
+test("without an address given, the check reads the page's own", () => {
   const page = globalThis.location;
   try {
     for (const [address, granted] of [["https://cyberpartnergame.com/championship.html?qa=unlock", false], ["http://127.0.0.1:8761/championship.html?qa=unlock", true]]) {
@@ -118,7 +118,9 @@ test("the grant is reachable only from the one guarded call site", () => {
   assert.equal((main.match(/applyQaUnlock\(/g) ?? []).length, 1);
   // The repository stores these files with CRLF, so the guard check is written
   // against whitespace rather than a bare newline.
-  assert.match(main, /if \(!qaUnlockRequested\([^)]*\)\) return;\s+const granted = applyQaUnlock\(/);
+  // The exact call: no second argument, so the host is always the page's own address and never one written in here.
+  assert.match(main, /if \(!qaUnlockRequested\(globalThis\.location\?\.search \?\? ""\)\) return;\s+const granted = applyQaUnlock\(/);
+  assert.equal((main.match(/qaUnlockRequested\(/g) ?? []).length, 1);
   // No other source file may reach it, so the grant cannot acquire a second,
   // unguarded entry point.
   const offenders = [];
