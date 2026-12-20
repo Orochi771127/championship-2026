@@ -19,13 +19,19 @@ export const BOSS_FIELDS = {
   }
 };
 
+// Owner 2026-12-20 「大王關卡，其實也不用做得太平衡，因為玩家需要征服感」: a gatekeeper is stronger than the team in front
+// of it, and one partner is not enough (「玩家是有三隻…一隻就可以單幹了…王有點太弱」). Three clean hits end a partner. Its
+// shell takes the edge off everything until it has spent itself; then it is open, and whoever stood through the
+// whole-field attack gets it on its knees. Measured in tests/championship-boss-conquest-cases.mjs.
+const CONQUEST = { armor: .8, vulnerability: 1.8, kneel: { seconds: 4, vulnerability: 2.4 } };
 // Owner 2026-12-20: once all six zones and the three story parts are cleared, every gatekeeper can be fought again
-// harder. Attacks come faster and cover a little more ground; at 巔峰 one clean hit ends a partner. HP stays the same.
+// harder: attacks come faster and cover a little more ground, there is more of it to bring down, and it hits harder
+// (「難度提升的話，王的血量也要變厚攻擊力也要變強」). At 巔峰 one clean hit ends a partner, and only there.
 export const BOSS_TIERS = {
-  NORMAL: { tempo: 1, reach: 1 },
-  HARD: { tempo: 1.15, reach: 1.06 },
-  HELL: { tempo: 1.3, reach: 1.12 },
-  APEX: { tempo: 1.45, reach: 1.18, lethal: true }
+  NORMAL: { tempo: 1, reach: 1, hp: 1, power: 1 },
+  HARD: { tempo: 1.15, reach: 1.06, hp: 1.2, power: 1.15 },
+  HELL: { tempo: 1.3, reach: 1.12, hp: 1.4, power: 1.3 },
+  APEX: { tempo: 1.45, reach: 1.18, hp: 1.6, power: 1.5, lethal: true }
 };
 export function bossAtTier(spec, tier = 'NORMAL') {
   const rule = BOSS_TIERS[tier];
@@ -33,7 +39,7 @@ export function bossAtTier(spec, tier = 'NORMAL') {
   if (spec?.kind !== 'BOSS' || tier === 'NORMAL') return spec;
   const { tempo, reach } = rule, moves = {};
   for (const [id, move] of Object.entries(spec.moves)) {
-    const m = moves[id] = { ...move, windup:move.windup/tempo };
+    const m = moves[id] = { ...move, windup:move.windup/tempo, damage:Math.min(.95,move.damage*rule.power) };
     if (m.gap) m.gap /= tempo;
     // Dry ground is what the wave leaves: there a harder fight means smaller patches.
     if (m.radius) m.radius *= move.shape === 'UNDERTOW' ? 1/reach : reach;
@@ -46,19 +52,19 @@ export function bossAtTier(spec, tier = 'NORMAL') {
     // Its tell shortens less, so that running for the ring stays a real answer for the slowest partner.
     if (move.shape === 'ALL') { m.reach = 1-(1-move.reach)/reach**3; m.windup = move.windup/tempo**.4; }
   }
-  return { ...spec, tier, tempo, lethal:rule.lethal === true, moves };
+  return { ...spec, hp:Math.round(spec.hp*rule.hp), tier, tempo, lethal:rule.lethal === true, moves };
 }
 
 export const OLD_GROWTH = {
   id: 'DUEL', kind: 'BOSS', field: 'field_zb01_01', music: 'clash_at_the_emerald_edge', speciesId: 'species-145',
-  hp: 1550, maxHpStrike: .055, radius: 103, stride: 156, leash: 248, rest: 2, vulnerability: 1.25,
+  hp: 2100, maxHpStrike: .055, radius: 103, stride: 156, leash: 248, rest: 2, ...CONQUEST,
   moves: {
-    roots:  { shape: 'LANE', length: 1460, width: 202, windup: 1.15, damage: .22 },
-    canopy: { shape: 'FALL', radius: 146, windup: 1.35, damage: .21 },
-    rings:  { shape: 'GAPS', inner: 202, outer: 620, windup: 1.55, damage: .24 },
-    branch: { shape: 'ARC', radius: 548, arc: 2.12, windup: 1.2, damage: .23 },
-    uproot: { shape: 'CHASE', radius: 348, windup: 1.05, damage: .28 },
-    overgrowth: { shape: 'ALL', reach: .87, windup: 3.2, damage: .55, rest: 2.6 }
+    roots:  { shape: 'LANE', length: 1460, width: 202, windup: 1.15, damage: .31 },
+    canopy: { shape: 'FALL', radius: 146, windup: 1.35, damage: .29 },
+    rings:  { shape: 'GAPS', inner: 202, outer: 620, windup: 1.55, damage: .34 },
+    branch: { shape: 'ARC', radius: 548, arc: 2.12, windup: 1.2, damage: .32 },
+    uproot: { shape: 'CHASE', radius: 348, windup: 1.05, damage: .39 },
+    overgrowth: { shape: 'ALL', reach: .87, windup: 3.2, damage: .7, rest: 2.6 }
   },
   phases: [
     { hp: 1, strings: [['roots'], ['canopy'], ['branch', 'roots']] },
@@ -74,14 +80,14 @@ export const OLD_GROWTH = {
 // parts, one after the other; one warning costs at most one blow.
 export const RISING_TIDE = {
   id: 'TIDE', kind: 'BOSS', field: 'field_zb02_01', music: 'titan_s_final_strike', speciesId: 'species-166',
-  hp: 1700, maxHpStrike: .055, radius: 103, stride: 156, leash: 248, rest: 1.75, vulnerability: 1.25,
+  hp: 2550, maxHpStrike: .055, radius: 103, stride: 156, leash: 248, rest: 1.75, ...CONQUEST,
   moves: {
-    undertow: { shape: 'UNDERTOW', radius: 122, patches: 3, windup: 1.9, damage: .24 },
-    chain:    { shape: 'CHAIN', radius: 92, count: 8, first: 190, step: 138, sway: 44, gap: .1, windup: 1, damage: .2 },
-    sweep:    { shape: 'TAIL', inner: 222, outer: 600, arc: 3.5, windup: 1.2, damage: .22 },
-    column:   { shape: 'TRAIL', radius: 112, count: 3, gap: .42, windup: .95, damage: .2 },
-    breach:   { shape: 'BREACH', radius: 330, windup: 1.1, damage: .28, rest: 2.5 },
-    maelstrom: { shape: 'ALL', reach: .87, windup: 3.2, damage: .55, rest: 2.6 }
+    undertow: { shape: 'UNDERTOW', radius: 122, patches: 3, windup: 1.9, damage: .36 },
+    chain:    { shape: 'CHAIN', radius: 92, count: 8, first: 190, step: 138, sway: 44, gap: .1, windup: 1, damage: .3 },
+    sweep:    { shape: 'TAIL', inner: 222, outer: 600, arc: 3.5, windup: 1.2, damage: .33 },
+    column:   { shape: 'TRAIL', radius: 112, count: 3, gap: .42, windup: .95, damage: .3 },
+    breach:   { shape: 'BREACH', radius: 330, windup: 1.1, damage: .42, rest: 2.5 },
+    maelstrom: { shape: 'ALL', reach: .87, windup: 3.2, damage: .7, rest: 2.6 }
   },
   phases: [
     { hp: 1, strings: [['undertow'], ['chain'], ['sweep', 'column']] },
@@ -95,14 +101,14 @@ export const RISING_TIDE = {
 // The heavy left foot leaves it limping, and that is the opening.
 export const LAME_FOOT = {
   id: 'FOOT', kind: 'BOSS', field: 'field_zb03_01', music: 'magma_breach', speciesId: 'species-096',
-  hp: 1800, maxHpStrike: .055, radius: 103, stride: 138, leash: 248, rest: 1.6, vulnerability: 1.25,
+  hp: 2700, maxHpStrike: .055, radius: 103, stride: 138, leash: 248, rest: 1.6, ...CONQUEST,
   moves: {
-    stomp:  { shape: 'FEET', radius: 430, lead: .26, gap: .8, windup: 1.05, damage: .23, rest: 2.2 },
-    wave:   { shape: 'ROLL', inner: 112, band: 146, count: 3, gap: .5, windup: 1.2, damage: .2 },
-    breath: { shape: 'FAN', radius: 560, count: 5, arc: .42, gap: .3, windup: 1, damage: .2 },
-    rocks:  { shape: 'FALL', radius: 146, windup: 1.3, damage: .2 },
-    leap:   { shape: 'CHASE', radius: 338, windup: 1.1, damage: .28 },
-    eruption: { shape: 'ALL', reach: .87, windup: 3.2, damage: .55, rest: 2.6 }
+    stomp:  { shape: 'FEET', radius: 430, lead: .26, gap: .8, windup: 1.05, damage: .34, rest: 2.2 },
+    wave:   { shape: 'ROLL', inner: 112, band: 146, count: 3, gap: .5, windup: 1.2, damage: .3 },
+    breath: { shape: 'FAN', radius: 560, count: 5, arc: .42, gap: .3, windup: 1, damage: .3 },
+    rocks:  { shape: 'FALL', radius: 146, windup: 1.3, damage: .3 },
+    leap:   { shape: 'CHASE', radius: 338, windup: 1.1, damage: .42 },
+    eruption: { shape: 'ALL', reach: .87, windup: 3.2, damage: .7, rest: 2.6 }
   },
   phases: [
     { hp: 1, strings: [['stomp'], ['rocks', 'stomp'], ['breath', 'stomp']] },

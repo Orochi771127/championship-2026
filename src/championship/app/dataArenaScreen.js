@@ -1070,9 +1070,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       }
     }, comboCount);
     if (objective.id === 'RELAY') {
-      put('timer', hudRefs.timer, text, formatTime(objective.timeLeft));
-      put('timerLow', hudRefs.timer, (node, v) => node.classList.toggle('is-low', v), objective.timeLeft <= 30 || snap.suddenDeath?.active);
-      put('lowTimeVignette', hudRefs.vignette, (node, v) => node.classList.toggle('is-final30', v), objective.timeLeft <= 30 || snap.suddenDeath?.active);
+      // A gatekeeper has no time limit: its clock counts up from one second (Owner 2026-12-20).
+      const untimed = objective.timeLeft === null, low = !untimed && objective.timeLeft <= 30;
+      put('timer', hudRefs.timer, text, formatTime(untimed ? Math.floor(objective.elapsed) + 1 : objective.timeLeft));
+      put('timerLow', hudRefs.timer, (node, v) => node.classList.toggle('is-low', v), low || snap.suddenDeath?.active);
+      put('lowTimeVignette', hudRefs.vignette, (node, v) => node.classList.toggle('is-final30', v), low || snap.suddenDeath?.active);
       if (hudRefs.suddenDeath) {
         const sdActive = Boolean(snap.suddenDeath?.active);
         const sdMult = snap.suddenDeath?.multiplier ? snap.suddenDeath.multiplier.toFixed(1) : '1.0';

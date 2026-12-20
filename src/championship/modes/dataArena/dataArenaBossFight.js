@@ -285,7 +285,8 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     state.age = 0;
     state.left = duration = seconds;
     state.submerged = spec.moves[state.move]?.shape === 'BREACH' && (action === 'WALK' || action === 'WARN');
-    state.multiplier = action === 'REST' ? spec.vulnerability : state.submerged ? 0 : 1;
+    state.kneel = action === 'REST' && state.endured;
+    state.multiplier = state.submerged ? 0 : state.kneel ? spec.kneel.vulnerability : action === 'REST' ? spec.vulnerability : spec.armor;
     body.vx = body.vy = 0;
   }
   function walk() {
@@ -310,11 +311,12 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     if (state.impact && (state.impact.age += dt) >= .66) state.impact = null;
   }
   function strike(w, area) {
+    const move = spec.moves[state.move], sweep = move.shape==='ALL';
+    if (sweep) state.endured = true; // until it is seen to hurt: behind a guard or out on the rim, the gatekeeper has spent itself for nothing
     if (w.struck || !bossContains(area,player)) return;
     w.struck = true;
-    const move = spec.moves[state.move], sweep = move.shape==='ALL';
     if (player.dashGrace>0 && !sweep) perfectDodge(area.x,area.y);
-    else damage(Math.round(player.maxHp*move.damage),area,{ sweep, lethal:spec.lethal===true });
+    else if (damage(Math.round(player.maxHp*move.damage),area,{ sweep, lethal:spec.lethal===true })) state.endured = false;
   }
   // Each part lands where it was drawn. A trail drops its next ring where the partner stands now.
   function beats(dt) {
@@ -386,10 +388,10 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
       enter('WARN',state.warning.windup); cue('WARN'); return;
     }
     if (state.action === 'LAND' && ++index >= current().length) {
-      const rest = spec.moves[state.move].rest ?? spec.rest;
+      const rest = state.endured ? spec.kneel.seconds : spec.moves[state.move].rest ?? spec.rest;
       string = (string+1)%spec.phases[state.phase-1].strings.length;
       index = 0;
-      enter('REST',rest/tempo); cue('REST'); return;
+      enter('REST',state.endured ? rest : rest/tempo); cue(state.kneel ? 'KNEEL' : 'REST'); state.endured = false; return;
     }
     walk();
   }

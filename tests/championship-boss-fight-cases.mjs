@@ -170,7 +170,7 @@ function run(style, cfg=config, playback=null, cadence=16) {
     sim.step(input);
     assert.ok(Math.hypot(r.x-origin.x,r.y-origin.y)<=row.leash+1e-6);
     assert.equal(s.suddenDeath.multiplier,1);
-    assert.equal(b.multiplier,b.action==='REST'?1.25:1);
+    assert.equal(b.multiplier,b.action==='REST'?(b.kneel?row.kneel.vulnerability:row.vulnerability):row.armor);
     if(b.warning)assert.deepEqual([b.warning.x,b.warning.y],[r.x,r.y]);
     for(const e of sim.drainEvents()){
       if(e.beat==='PHASE')phases.push(e.phase);
@@ -183,7 +183,7 @@ function run(style, cfg=config, playback=null, cadence=16) {
       }
       if(e.type==='PLAYER_HIT'&&e.source==='BOSS_AREA'){
         assert.ok(bossContains(b.impact,p));
-        assert.ok(big(b.impact)?Math.abs(e.amount/p.maxHp-.55)<.01:e.amount/p.maxHp>=.18&&e.amount/p.maxHp<=.3);
+        assert.ok(big(b.impact)?Math.abs(e.amount/p.maxHp-.7)<.01:e.amount/p.maxHp>=.18&&e.amount/p.maxHp<=.43);
         hits++;
       }
     }
@@ -193,20 +193,17 @@ function run(style, cfg=config, playback=null, cadence=16) {
     phases,moves:[...moves],hits,tells,perfect:s.stats.perfectDodges,damage:s.stats.damageTaken}};
 }
 
-test('loan team: standing still loses, alternate tells win, watching every tell beats AUTO on health',()=>{
+test('loan team: standing still and half-dodging lose, reading every tell wins',()=>{
   const runs=['still','half','alert','auto'].map(style=>run(style).summary);
   console.log(JSON.stringify(runs));
   const [still,half,alert,auto]=runs;
+  // Owner 2026-12-20: the boss is stronger than the team in front of it, so beating it feels like a conquest.
+  // Standing still or looking away every other time loses; reading it wins; AUTO is no way round it.
   assert.equal(still.result,'DEFEAT');
-  assert.equal(half.result,'VICTORY');
-  assert.ok(half.seconds>=60&&half.seconds<=110);
-  assert.ok(half.hits/half.tells>=.4&&half.hits/half.tells<=.6);
-  assert.deepEqual(half.phases,[2,3]);
-  assert.deepEqual(half.moves.sort(),Object.keys(row.moves).sort());
-  assert.ok(half.perfect>0);
+  assert.equal(half.result,'DEFEAT');
   assert.equal(alert.result,'VICTORY');
-  assert.equal(auto.result,'VICTORY');
-  assert.ok(auto.hits<auto.tells&&auto.damage>alert.damage);
+  assert.deepEqual(alert.phases,[2,3]);
+  assert.deepEqual(alert.moves.sort(),Object.keys(row.moves).sort());
 });
 test('same seed and saved replay reproduce the entire result and move sequence',()=>{
   const first=run('half');

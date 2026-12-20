@@ -124,13 +124,18 @@ test('whoever steps in during the big one lands on safe ground',()=>{
   }
 });
 
-test('each tier attacks more often and covers more ground than the one below, and normal is untouched',()=>{
+test('each tier attacks more often, covers more ground, has more health and hits harder than the one below',()=>{
   for (const zone of ZONES) {
     assert.deepEqual(campaignMechanic(zone,6,'NORMAL'),campaignMechanic(zone,6));
     const beats = [], cover = [];
     for (const tier of TIERS) {
       const row = campaignMechanic(zone,6,tier), sim = fight(zone,tier), s = sim.getState(), r = s.rivals[0];
-      assert.equal(row.hp,campaignMechanic(zone,6).hp);
+      const below = TIERS[TIERS.indexOf(tier)-1];
+      if (below) {
+        const easier = campaignMechanic(zone,6,below);
+        assert.ok(row.hp>easier.hp);
+        for (const id of Object.keys(row.moves)) assert.ok(row.moves[id].damage>easier.moves[id].damage && row.moves[id].damage<1);
+      }
       let n = 0;
       for (let i=0; i<60*60; i++) {
         safe(s.player);
