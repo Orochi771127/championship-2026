@@ -1,3 +1,4 @@
+import { heldTitles, shownTitle } from "../contracts/tamerTitles.js";
 import {readRaisingGroundSupport} from './raisingGroundSupport.js';
 import {habitatMatch,speciesTaxonomy} from '../contracts/speciesTaxonomy.js';
 import {GACHA_CHIPS,GACHA_METALS,GACHA_GOODS,GACHA_PITY_MAX,GACHA_MACHINES,GACHA_BLOODLINES,getGachaChip,getGachaMetal,getGachaGoods,gachaRarityRank,
@@ -467,6 +468,22 @@ export function createChampionshipStandaloneApp({
   // is a PRODUCT_AUTHORED seam (setTamerRank), same shape as creditBits.
   let tamerRankValue = 0;
   let battleBadgesValue = [];
+  let wornTitle = null, wornFrame = null;
+
+  function saveAppearance(nextTitle, nextFrame) {
+    if (!session || tutorialBaseline || battleTransactionActive || battleEconomy.active || huntCommitActive)
+      return { ok: false };
+    const before = [wornTitle, wornFrame];
+    wornTitle = nextTitle;
+    wornFrame = nextFrame;
+    try {
+      if (flushJourneySave()) return { ok: true };
+    } catch {
+      savePort.discardPendingWrite();
+    }
+    [wornTitle, wornFrame] = before;
+    return { ok: false, reason: "SAVE_FAILED" };
+  }
   let nativeTitles=emptyNativeTitleProgress();
   // The tournament in progress, or null. Carried through save so a round
   // boundary is not a place the player can lose a run by closing the tab.
@@ -2556,7 +2573,7 @@ export function createChampionshipStandaloneApp({
   function liveSaveRequest(nextRevision=revision) {
     return {
       snapshot:requireSession().getRaisingHomeSnapshot(),creature,sessionId,revision:nextRevision,
-      interactionCount,friendsPlaytest,onlineBindReward,saveId,tamerRank:tamerRankValue,battleBadges:battleBadgesValue,nativeTitles,
+      interactionCount,friendsPlaytest,onlineBindReward,saveId,tamerRank:tamerRankValue,battleBadges:battleBadgesValue,wornTitle,wornFrame,nativeTitles,
       championshipRun,freeBattleMenu,battleTactics,trainingTendencies,cyberGacha,burstEvolution,syncLevels,tamerTalents,tamerSupplies,waveRun:waveRun&&!WAVE_RUN_FINAL.includes(waveRun.status)?waveRun:null,worldSurvival,arenaRecord,evolutionPins,firstSteps,journey,nativeMessages,nativeOpening,registeredSpecies:registeredSpeciesValue,
       raising,shop:shop?shop.toSave():null,cageEdit:cageEdit?cageEdit.toSave():null,battleEconomy,
       instanceIdentity,gameplayRng:gameplayRngSnapshot(),huntHistory:projectNativeHuntPersistentSave(huntPersistentState)
@@ -2880,6 +2897,8 @@ export function createChampionshipStandaloneApp({
     interactionCount = saved.progression.interactionCount ?? 0;
     tamerRankValue = normalizeTamerRank(saved.progression.tamerRank);
     battleBadgesValue = [...saved.progression.battleBadges];
+    wornTitle = saved.progression.wornTitle ?? null;
+    wornFrame = saved.progression.wornFrame ?? null;
     nativeTitles=normalizeNativeTitleProgress(saved.progression.nativeTitles)??emptyNativeTitleProgress();
     championshipRun=saved.progression.championshipRun==null?null
       :normalizeNativeChampionshipRun(saved.progression.championshipRun);
@@ -3197,6 +3216,7 @@ export function createChampionshipStandaloneApp({
       interactionCount = 0;
       tamerRankValue = 0;
       battleBadgesValue = [];
+      wornTitle = wornFrame = null;
       nativeTitles=createNativeTitleProgress();
       championshipRun=null;
       nativeMessages=createNativeRaisingMessages();
@@ -4614,6 +4634,7 @@ export function createChampionshipStandaloneApp({
       const changed = next.length !== battleBadgesValue.length
         || next.some((badge, index) => badge !== battleBadgesValue[index]);
       battleBadgesValue = next;
+      if (!heldTitles({ badges: next }).includes(wornTitle)) wornTitle = null;
       applyProgression();
       if (changed) savePort.markDirty();
       publishScreens();
@@ -5154,7 +5175,20 @@ export function createChampionshipStandaloneApp({
     },
     /** Whether the player holds the founder box, and the frame its owner's brag card wears (null: the plain card). */
     hasFounderFrame(){return Boolean(cyberGacha?.claimed?.includes(FOUNDER_PACK.key));},
-    getBragCardFrame(){return this.hasFounderFrame()?FOUNDER_PACK.frame:null;},
+    getBragCardFrame(){return wornFrame !== "PLAIN" && this.hasFounderFrame() ? FOUNDER_PACK.frame : null;},
+    wearFrame(frame) {
+      if (!this.hasFounderFrame() || !["PLAIN", FOUNDER_PACK.frame].includes(frame)) return { ok: false };
+      return saveAppearance(wornTitle, frame === "PLAIN" ? frame : null);
+    },
+    getTamerTitles() {
+      const badges = battleBadgesValue;
+      const shown = shownTitle({ worn: wornTitle, badges });
+      return Object.freeze({ worn: shown?.key ?? null, held: heldTitles({ badges }), shown });
+    },
+    wearTitle(key) {
+      if (key !== null && !heldTitles({ badges: battleBadgesValue }).includes(key)) return { ok: false };
+      return saveAppearance(key, wornFrame);
+    },
     /** The ranch field's machine countdown tags (one per running machine, native Q12). */
     getCageAutomationFrame(){return session?autoCareTags():Object.freeze([]);},
     /** The deployed 3D machines (cleaning robots, feeding towers, the ones folding away), native px. */

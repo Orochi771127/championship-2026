@@ -1653,7 +1653,7 @@ function resultSummary(summary, winningTeam) {
   return box;
 }
 
-export function createBattleResultView({ root, outcome, receipt = null, matchTitle = null, matchNotes = [], progression=null, statistics=null, unlocks=[], gachaDrop=null, syncPanel=null, followUp=null, hudArt=null, onExit, exitLabel="返回牧場", feedback = null, highlight = null, tutorial=false, responsiveLayout=false, ceremonies=null, brag=null, summary=null, sponsor=null, tacticRecord=null, diagnosis=null, loopActions=null, pvpMeta=null }) {
+export function createBattleResultView({ root, outcome, receipt = null, matchTitle = null, matchNotes = [], progression=null, statistics=null, unlocks=[], gachaDrop=null, syncPanel=null, followUp=null, hudArt=null, onExit, exitLabel="返回牧場", feedback = null, highlight = null, tutorial=false, responsiveLayout=false, ceremonies=null, titles=null, brag=null, summary=null, sponsor=null, tacticRecord=null, diagnosis=null, loopActions=null, pvpMeta=null }) {
   if (!outcome || typeof outcome !== "object") throw new TypeError("The Battle result requires an outcome");
   let disposed=false;
 
@@ -1835,10 +1835,11 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
   }
   if(credited&&receipt.won&&progression?.earnedTitles?.length){
     panels.push({id:'TITLE',scene:'result_sub_titleget',build(){
-      const frag=document.createDocumentFragment();frag.append(element('span','cm-vs5-kicker','取得頭銜'));
+      const frag=document.createDocumentFragment();if (!titles) frag.append(element('span','cm-vs5-kicker','取得頭銜'));
       for(const title of progression.earnedTitles){
         const medal=hudArt?.getMedal?.(title.id);
         if(medal){const img=element('img','cm-vs5-result__medal');img.src=medal.src;img.alt='';img.width=medal.width*2;img.height=medal.height*2;frag.append(img);}
+        if (titles) frag.append(titles.award(title.id));
         frag.append(element('h1','cm-vs5-title',title.name));
       }return frag;
     }});
@@ -1936,6 +1937,7 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
     share.type = "button"; share.className = "cm-brag-cta cm-brag-cta--result cm-arcade-key"; share.dataset.onlineAction = "brag-card";
     // Owner 2026-11-09: a short key in the result's action row; the full sentence is its accessible name.
     share.textContent = brag.shortLabel ?? brag.label ?? "";
+    brag.decorate?.(share);
     if (brag.shortLabel && brag.label) share.setAttribute("aria-label", brag.label);
     share.addEventListener("click", () => { brag.onOpen(share); });
     section.insertBefore(share, advance);

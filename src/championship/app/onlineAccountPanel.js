@@ -1,3 +1,4 @@
+import { withUiIcon } from "../presentation/uiIconArt.js";
 // 🪪 數碼通行證: account & cloud sync (OWNER_APPROVED_ADAPTATION 2026-10-28,
 // passport and provider binding 2026-10-29).
 //
@@ -84,7 +85,7 @@ function paintProviderKeys(keys, identity, { simulated, oauthProviders, compact 
     key.dataset.linked = String(linked); key.setAttribute("aria-pressed", String(linked));
     key.dataset.state = linked ? "linked" : simulated || oauthProviders.includes(provider) ? "ready" : "off";
     // The menu strip is narrow: the provider's name on the key, the full sentence for assistive tech.
-    key.querySelector(".cm-passport__provider-label").textContent = compact ? `${linked ? "✓ " : ""}${providerName(provider)}` : full;
+    key.querySelector(".cm-passport__provider-label").textContent = compact ? `${providerName(provider)}` : full;
     key.setAttribute("aria-label", full);
   }
 }
@@ -99,6 +100,7 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
   // The licence card: pass kind, linked providers, tamer code, mode and sync.
   const head = el("header", "cm-online__head cm-passport__card");
   const title = el("p", "cm-passport__title", onlineText("passportTitle"));
+  withUiIcon(title, "license", doc);
   const badge = el("p", "cm-online__badge"); const linkedLine = el("p", "cm-passport__linked"); linkedLine.hidden = true;
   const idLine = el("p", "cm-online__id");
   const idValue = el("strong", "cm-online__code"); const copy = button("copy", "cm-online__button--ghost");

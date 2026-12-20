@@ -1,3 +1,5 @@
+import { medalTitle, titleEntry } from "./tamerTitlesPage.js";
+import { titleText } from "../text/tamerTitleText.js";
 import {weeklyTitleWhenText} from '../text/weeklyScheduleText.js';
 import {medalCollection} from './medalCollection.js';
 import {titleEventText,tamerRankName} from '../text/zhHant.js';
@@ -21,11 +23,11 @@ function applyPresentationProfile(node,profile) {
   node.dataset.medalMaterial=profile.material;node.dataset.medalShape=profile.shape;
 }
 function statusIcon(acquired) {
-  const icon=element('span',acquired?'cm-medals__state-icon cm-medals__state-icon--earned':'cm-medals__state-icon cm-medals__state-icon--locked',acquired?'✓':undefined);
+  const icon=element('span',acquired?'cm-medals__state-icon cm-medals__state-icon--earned':'cm-medals__state-icon cm-medals__state-icon--locked');
   icon.setAttribute('aria-hidden','true');return icon;
 }
 // unlockText(titleId): Owner 2026-11-04, what winning that title opens (badgeUnlockText.js), passed in by main.js.
-export function createMedalCollectionView({root,battleBadges=[],onExit,playtestPolicy=null,unlockText=null,calendarKind='NATIVE'}={}) {
+export function createMedalCollectionView({root,titles=null,battleBadges=[],onExit,playtestPolicy=null,unlockText=null,calendarKind='NATIVE'}={}) {
   const entries=medalCollection(battleBadges,playtestPolicy),count=entries.filter(m=>m.acquired).length;
   root.replaceChildren();root.className='cm-vs2-root';root.dataset.screen='MEDALS';
   root.dataset.uiAuthority='CHAMPIONSHIP_MODERN_UI_SYSTEM_P1R';
@@ -35,7 +37,7 @@ export function createMedalCollectionView({root,battleBadges=[],onExit,playtestP
   copy.append(element('span','cm-vs2-kicker','收藏'),element('h1','cm-vs2-title','徽章收藏'),
     element('p','cm-vs2-subtitle',uiText('已取得 {count} / {total}',{count,total:entries.length})));
   const board=artImage(originalDatabaseIcon('MEDALS'),'cm-collection-icon');
-  header.append(copy);if(board)header.append(board);
+  header.append(copy);if(titles)header.append(titleEntry("equip", () => titles.open()));if(board)header.append(board);
   const body=element('div','cm-vs2-body cm-medals__body');
   body.append(element('p','cm-medals__summary',entries.some(m=>m.testPreview)?'FRIENDS_MEDAL_PREVIEW_NOTICE':count===0?'尚未取得徽章。贏得頭銜賽後，徽章會記錄在這裡。':'每一枚徽章，都是一場頭銜賽的勝利紀錄。'));
   const grid=element('div','cm-medals__grid');grid.setAttribute('aria-label',uiText('61 枚頭銜賽徽章'));
@@ -65,7 +67,9 @@ export function createMedalCollectionView({root,battleBadges=[],onExit,playtestP
     const reset=element('button','cm-medal-display__reset',medalPresentationText('reset'));reset.type='button';reset.hidden=true;reset.addEventListener('click',()=>activePresentation?.reset());
     display.append(stage,presentationStatus,controls,reset);
     const status=element('span','cm-medals__status',entry.testPreview?'FRIENDS_MEDAL_PREVIEW_BADGE':entry.acquired?'已取得':'未取得');status.prepend(statusIcon(entry.acquired));
-    dialog.append(display,status,element('h2','cm-vs2-title',name));
+    dialog.append(display);
+    if(titles)dialog.append(medalTitle(titles, entry.titleId, entry.earned));
+    dialog.append(status,element('h2','cm-vs2-title',name));
     const description=titleEventText(entry.titleId,'description',event?.description??'');
     if(description)dialog.append(element('p','cm-medal-dialog__description',description));
     const details=element('dl','cm-medal-dialog__facts');
@@ -109,6 +113,17 @@ export function createMedalCollectionView({root,battleBadges=[],onExit,playtestP
     // A badge that opens something wears a small gold key, so the collection reads as a map of rewards.
     if(unlockText?.(entry.titleId)){button.dataset.unlocks='true';const key=element('span','cm-medals__key');key.setAttribute('aria-hidden','true');artwork.append(key);}
     button.addEventListener('click',()=>select(entry));grid.append(button);
+  }
+  if (titles) {
+    titles.refresh = () => {
+      grid.querySelector(".cm-wear-active")?.remove();
+      const id = titles.app.getTamerTitles().shown?.recordIndex;
+      if (id == null || !entries[id]?.earned) return;
+      const badge = element("small", "cm-wear-active");
+      badge.textContent = titleText("active");
+      grid.querySelector('[data-title-id="' + id + '"]')?.append(badge);
+    };
+    titles.refresh();
   }
   const footer=element('footer','cm-vs2-footer');const back=element('button','cm-vs2-action','返回牧場');back.type='button';back.addEventListener('click',()=>onExit?.());footer.append(back);
   shell.append(header,body,footer);root.append(shell,dialog);

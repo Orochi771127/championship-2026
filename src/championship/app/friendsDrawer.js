@@ -1,3 +1,4 @@
+import { withUiIcon } from "../presentation/uiIconArt.js";
 // 【👥 好友與馴獸師名片】 drawer (OWNER_APPROVED_ADAPTATION 2026-10-28).
 //
 // One native <dialog>: my tamer code with one-tap copy, add a friend by code,
@@ -42,6 +43,7 @@ export function createFriendsDrawer({ service, doc = globalThis.document, onSpar
   const dialog = el("dialog", "cm-dialog cm-online-drawer"); dialog.dataset.variant = "friends"; dialog.setAttribute("aria-labelledby", "cm-friends-title");
   const panel = el("div", "cm-dialog__panel cm-online-drawer__panel");
   const title = el("h2", "cm-dialog__title", onlineText("friendsTitle")); title.id = "cm-friends-title";
+  withUiIcon(title, "friends", doc);
   const card = el("section", "cm-online__card cm-online__card--mine");
   const codeLabel = el("p", "cm-online__label", onlineText("myCode")); const codeValue = el("strong", "cm-online__code", onlineText("unknown")); codeValue.dataset.selectable = "true";
   const copy = button("copy", "cm-online__button--ghost"); const modeTag = el("span", "cm-online__tag"); modeTag.hidden = true;
@@ -52,6 +54,7 @@ export function createFriendsDrawer({ service, doc = globalThis.document, onSpar
   const add = el("form", "cm-online__form cm-online__form--inline");
   const input = el("input", "cm-online__input"); input.placeholder = onlineText("friendCodePlaceholder"); input.autocomplete = "off"; input.inputMode = "numeric"; input.setAttribute("aria-label", onlineText("friendCodePlaceholder")); input.maxLength = 16;
   const addButton = el("button", "cm-online__button cm-online__button--primary", onlineText("addFriend")); addButton.type = "submit";
+  withUiIcon(addButton, "friends", doc);
   add.append(input, addButton);
   const status = el("p", "cm-online__status"); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite"); status.hidden = true;
   const requestsHead = el("h3", "cm-online__section", onlineText("requests")); const requests = el("ul", "cm-online__list"); requests.dataset.list = "requests"; requestsHead.hidden = requests.hidden = true;
@@ -81,7 +84,7 @@ export function createFriendsDrawer({ service, doc = globalThis.document, onSpar
     pick.hidden = !open; dialog.dataset.view = open ? "pick" : "list";
     for (const node of [card, add, friendsHead, friends, foot]) node.hidden = open;
     requestsHead.hidden = requests.hidden = open || requests.children.length === 0;
-    if (!open) { title.textContent = onlineText("friendsTitle"); pick.replaceChildren(); }
+    if (!open) { title.textContent = onlineText("friendsTitle"); withUiIcon(title, "friends", doc); pick.replaceChildren(); }
   }
   /** Resolves to 1-3 instance ids, or null when the player goes back. Without a candidate list the hook picks for itself (undefined). */
   async function chooseTeam(kind, { heading, confirm }) {
@@ -162,10 +165,10 @@ export function createFriendsDrawer({ service, doc = globalThis.document, onSpar
     } else if (friend.status === "pending") {
       const withdraw = button("withdraw", "cm-online__button--ghost");
       withdraw.addEventListener("click", () => act(() => takeBack(friend)));
-      side.append(el("span", "cm-online__pending", onlineText("pending")), withdraw);
+      side.append(withUiIcon(el("span", "cm-online__pending", onlineText("pending")), "waiting", doc), withdraw);
     } else {
       if (friend.hasDefenseTeam || friend.simulated) {
-        const spar = button("spar", "cm-online__button--spar"); spar.addEventListener("click", () => act(() => startSpar(friend))); side.append(spar);
+        const spar = button("spar", "cm-online__button--spar"); spar.addEventListener("click", () => act(() => startSpar(friend))); side.append(withUiIcon(spar, "battle", doc));
       } else main.append(el("p", "cm-online__friend-note", onlineText("noDefense")));
       side.append(removeKey(friend));
     }
