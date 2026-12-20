@@ -64,9 +64,13 @@ export function medalTitle(titles, id, earned, result = false) {
     return row;
   }
   const active = () => titles.app.getTamerTitles().worn === key;
+  const note = node("div", "cm-wear-status");
+  note.setAttribute("role", "status");
   const wear = button("wear", () => {
     const next = active() ? null : key;
-    if (!titles.app.wearTitle(next).ok) return;
+    const saved = titles.app.wearTitle(next).ok;
+    note.textContent = saved ? "" : t("notSaved");
+    if (!saved) return;
     refresh();
     titles.refresh?.();
     art.classList.remove("is-stamped");
@@ -81,8 +85,11 @@ export function medalTitle(titles, id, earned, result = false) {
     wear.setAttribute("aria-pressed", String(active()));
   }
   refresh();
-  if (result) row.append(node("strong", "cm-wear-earned", t("earned")));
-  row.append(wear);
+  if (result) {
+    row.append(node("strong", "cm-wear-earned", t("earned")));
+    titles.refresh = refresh; // the card opened from the same page can change the title too
+  }
+  row.append(wear, note);
   return row;
 }
 
@@ -111,7 +118,7 @@ export async function openTitles({ app, reduced, buildData }) {
       if (ticket !== version) return;
       const { canvas } = await renderTamerBragCard({ ...data, wornTitle, frame: app.getBragCardFrame() },
         { scale: 1, titleLayer: layer });
-      if (ticket !== version) { releaseBragCardCanvas(canvas); return; }
+      if (ticket !== version) { releaseBragCardCanvas(canvas); releaseBragCardCanvas(layer); return; }
       clearCard();
       canvas.setAttribute("role", "img");
       canvas.setAttribute("aria-label", socialText("imageAlt", { name: data.tamerName }));
@@ -149,7 +156,7 @@ export async function openTitles({ app, reduced, buildData }) {
       status.textContent = "";
       if (el.getAttribute("aria-pressed") === "true") return;
       const result = frames ? app.wearFrame(key) : app.wearTitle(key || null);
-      if (!result.ok) return;
+      if (!result.ok) { status.textContent = t("notSaved"); return; }
       mark();
       void redraw(!frames && !!key);
     });

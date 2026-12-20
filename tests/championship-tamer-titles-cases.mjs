@@ -84,7 +84,7 @@ test('local titles survive reload, reject unearned medals and disappear on remov
   assert.ok(!Object.hasOwn(JSON.parse(data.get(key)).progression, 'wornFrame'));
 });
 
-test('old saves, invalid appearance and cloud backup', async () => {
+test('old saves and invalid appearance, and the title goes with the save to every device', async () => {
   const save = json('qa/championship-full-qa-save.json');
   const load = () => deserializeChampionshipModernSave(JSON.stringify(save)).progression;
   assert.equal(load().wornFrame, undefined);
@@ -96,8 +96,14 @@ test('old saves, invalid appearance and cloud backup', async () => {
   save.progression.wornTitle = 'match-02';
   save.progression.wornFrame = 'PLAIN';
   assert.equal(load().wornFrame, 'PLAIN');
-  const remote = JSON.parse((await buildCloudSaveEnvelope(JSON.stringify(save))).payload);
-  assert.equal(remote.progression.wornFrame, undefined);
-  assert.equal(remote.progression.wornTitle, undefined);
-  assert.deepEqual(remote.progression.battleBadges, [2]);
+  // The cloud copy is the stored text itself: the same save has the same hash on both sides, and the other device shows the title.
+  const { payload } = await buildCloudSaveEnvelope(JSON.stringify(save));
+  assert.equal(payload, JSON.stringify(save));
+  const data = new Map();
+  const boot = () => createChampionshipStandaloneApp({ storage: { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k) },
+    catalog: json('src/data/championship/catalogs/creature-species.r1.json'), cages: json('docs/contracts/championship/raising-home-presentation.v1.json').cages });
+  assert.equal((await boot().adoptExternalSaveAtTitle(payload)).ok, true);
+  const other = boot();
+  await other.continueGame();
+  assert.equal(other.getTamerTitles().worn, 'match-02');
 });

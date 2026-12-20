@@ -306,10 +306,10 @@ function drawPlate(ctx, title, art, w, locale) {
   ctx.lineWidth = 5;
   ctx.strokeStyle = "#14141f";
   // The gold plate is yellow; every other metal has a white field, where plain ink reads better.
-  const gold = title.plate === "gold";
+  const gold = title.plate === "gold", rim = gold || !art; // without its picture the name stands on the dark card
   const middle = 28 + 56 * titlePlateDrop(title.plate);
-  if (gold) ctx.strokeText(name, w / 2, middle, max);
-  ctx.fillStyle = gold ? "#fffbe6" : "#14141f";
+  if (rim) ctx.strokeText(name, w / 2, middle, max);
+  ctx.fillStyle = rim ? "#fffbe6" : "#14141f";
   ctx.fillText(name, w / 2, middle, max);
   ctx.restore();
 }

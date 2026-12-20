@@ -3160,6 +3160,7 @@ async function mountBattleResult() {
     { id: 'roster', label: uiText('LOOP_GO_ROSTER'), onClick: () => leaveAndOpen(() => app.openPartnerList?.()) },
     { id: 'hunt', label: uiText('LOOP_GO_HUNT'), onClick: () => leaveAndOpen(() => expeditionSource?.intents.openGate()) }
   ];
+  const resultTitles = titleControls();
   const resultView=createBattleResultView({
     ceremonies: battleCeremonies,
     tacticRecord: tactic?.panel ?? null,
@@ -3187,8 +3188,8 @@ async function mountBattleResult() {
     unlocks:battleProgressBefore?app.getShopFrame().listings.filter(item=>!battleProgressBefore.shopIds.includes(item.shopRecordIndex)).map(item=>({name:uiText(item.displayName)})):[],
     progression,
     // Owner 2026-10-29: 📸 brag card for a won battle, starring the winning partner.
-    titles: titleControls(),
-    brag: battleResultBrag({ participants, matchTitle }),
+    titles: resultTitles,
+    brag: battleResultBrag({ participants, matchTitle, titles: resultTitles }),
     syncPanel,
     followUp,
     gachaDrop:tutorial?null:(drop=>drop&&receipt&&drop.attemptId===(receipt.attemptId??null)
@@ -4917,8 +4918,8 @@ function syncGainPanelFor(record) {
   return { ...panel, kicker: syncText('panel.kicker'), title: syncText('panel.title') };
 }
 
-function battleResultBrag({ participants, matchTitle }) {
-  return { decorate: button => withUiIcon(button, 'camera'), label: socialText('bragButton'), shortLabel: socialText('bragShort'), onOpen: button => openTamerBragCard({ trigger: button, winner: bragWinnerFrom(participants), victory: { matchTitle } }) };
+function battleResultBrag({ participants, matchTitle, titles }) {
+  return { decorate: button => withUiIcon(button, 'camera'), label: socialText('bragButton'), shortLabel: socialText('bragShort'), onOpen: button => openTamerBragCard({ trigger: button, titles, winner: bragWinnerFrom(participants), victory: { matchTitle } }) };
 }
 const bragButton = (onClick) => {
   const button = document.createElement('button'); button.type = 'button';

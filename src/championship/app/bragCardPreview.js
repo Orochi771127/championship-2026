@@ -147,9 +147,11 @@ export async function openBragCardPreview({ doc = globalThis.document, trigger =
       actions, cancelId: "done", focusId: "done", doc });
     if (settle === "titles") {
       await changeTitle(() => Promise.resolve(input));
-      input = await buildData();
-      current = await compose(orientation);
-      mount();
+      try {
+        input = await buildData();
+        current = await compose(orientation);
+        mount();
+      } catch (error) { view?.say(socialText("failed", { reason: error?.message ?? String(error) }), "error"); }
     }
   } while (settle === "titles");
   return Object.freeze({ ok: true, choice: settle, card: current.card, orientation });

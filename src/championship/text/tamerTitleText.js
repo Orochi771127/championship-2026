@@ -13,6 +13,7 @@ export const TITLE_COPY = {
   putOn: ["戴上", "Wear", "つける", "ใช้", "Đeo"],
   locked: ["打贏就能戴", "Win to wear it", "勝つとつけられる", "ชนะเพื่อใช้ฉายา", "Thắng để đeo"],
   win: ["贏得「{title}」就能戴", "Win “{title}” to wear it", "「{title}」に勝つとつけられる", "ชนะ “{title}” เพื่อใช้ฉายา", "Thắng “{title}” để đeo"],
+  notSaved: ["沒有存到，再試一次", "Not saved. Try again.", "保存できませんでした。もう一度どうぞ", "บันทึกไม่ได้ ลองอีกครั้ง", "Chưa lưu được. Thử lại nhé."],
   all: ["全部", "All", "すべて", "ทั้งหมด", "Tất cả"],
   held: ["已取得", "Earned", "獲得済み", "ได้รับแล้ว", "Đã nhận"],
   frames: ["名片框", "Card frames", "カード枠", "กรอบการ์ด", "Khung thẻ"],
