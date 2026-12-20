@@ -104,12 +104,22 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   // everything else through this mode's batched layer.
   const snapshot = Object.freeze({ authority: 'HUNT_CHARACTER_PRESENTATION.v1', geometry: Object.freeze({ blank: false }), sequenceId: 0 });
   const views = new Map();
+  // A pack that comes back has new bodies: the old ones go, with their sprite (its texture belongs to the art).
+  function retireView(id, view) {
+    if (!view.node.characterSprite.destroyed) view.node.characterSprite.destroy();
+    views.delete(id); spentUntil.delete(id);
+  }
+  function retireGone(state) {
+    if (views.size <= state.enemies.length + 2) return;
+    const here = new Set([state.tamer.id, state.partner.id]);
+    for (const unit of state.enemies) here.add(unit.id);
+    for (const [id, view] of views) if (!here.has(id)) { retireView(id, view); art.forget?.(id); }
+  }
   function viewOf(unit) {
     let view = views.get(unit.id);
     // Burst evolution swaps the partner's species: rebuild its body once the new art is loaded.
     if (view && view.speciesKey !== (art.speciesOf?.(unit) ?? null) && art.ready?.(unit)) {
-      if (view.owned && !view.node.characterSprite.destroyed) view.node.characterSprite.destroy();
-      views.delete(unit.id); view = null;
+      retireView(unit.id, view); view = null;
     }
     if (view) return view;
     const body = art.bodyOf(unit);
@@ -490,6 +500,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       view.viewRect = { left: camera.left, top: camera.top, right: camera.left + span.spanX, bottom: camera.top + span.spanY };
       view.visibleMapRect = view.viewRect;
       view.wildCreatures.length = 0; wildNodes.clear();
+      retireGone(state);
       for (const unit of [state.tamer, state.partner, ...state.enemies]) {
         if (unit.hp <= 0 && !OWN.has(unit.kind) && state.time > unit.hitUntil + 0.6) continue;
         const body = viewOf(unit);
@@ -569,8 +580,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       map.dispose();
       for (const text of texts) text.node.destroy({ children: true });
       world.destroy({ children: true }); fogTexture.destroy(true);
-      for (const view of views.values()) if (view.owned && !view.node.characterSprite.destroyed) view.node.characterSprite.destroy();
-      views.clear();
+      for (const [id, view] of views) retireView(id, view);
     }
   });
 }

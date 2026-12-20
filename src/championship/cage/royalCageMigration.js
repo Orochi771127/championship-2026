@@ -3,9 +3,10 @@
 // its edition recorded by instance id. This moves each such placement onto its own module,
 // keeping the instance id (so its edition, residents, food and droppings stay with it), on
 // the free four-hex footprint nearest the old one: the most old cells reused first, then
-// the shortest move. Pure; the caller re-homes positions inside the moved cages.
+// the shortest move. A ranch with no cells left for the larger map keeps the cage as it is
+// until some are free. Pure; the caller re-homes positions inside the moved cages.
 import { getCageDefinitionByModuleId, getGachaCageDefinitionByEdition } from './productCageCatalog.js';
-import { PRODUCT_RANCH_COLUMNS, PRODUCT_RANCH_ROWS, productGridCell, productGridSlot, productPlacementCells } from './productRanchGrid.js';
+import { PRODUCT_RANCH_CELL_CAP, PRODUCT_RANCH_COLUMNS, PRODUCT_RANCH_ROWS, productGridCell, productGridSlot, productPlacementCells } from './productRanchGrid.js';
 
 export function migrateRoyalCagePlacements(placements, editions) {
   const list = (placements ?? []).map((p) => ({ ...p }));
@@ -22,7 +23,8 @@ export function migrateRoyalCagePlacements(placements, editions) {
     for (let row = 0; row < PRODUCT_RANCH_ROWS; row++) for (let column = 0; column < PRODUCT_RANCH_COLUMNS; column++) {
       const slotIndex = productGridSlot(row, column);
       const cells = productPlacementCells({ moduleId: target.moduleId, slotIndex });
-      if (!cells || cells.some((slot) => owner.has(slot) && owner.get(slot) !== p.instanceId)) continue;
+      if (!cells || owner.size - old.size + cells.length > PRODUCT_RANCH_CELL_CAP) continue;
+      if (cells.some((slot) => owner.has(slot) && owner.get(slot) !== p.instanceId)) continue;
       const reused = cells.filter((slot) => old.has(slot)).length;
       const cell = productGridCell(slotIndex), distance = (cell.x - at.x) ** 2 + (cell.y - at.y) ** 2;
       if (!best || reused > best.reused || (reused === best.reused && distance < best.distance)) best = { slotIndex, cells, reused, distance };
