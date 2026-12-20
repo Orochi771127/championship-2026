@@ -2185,7 +2185,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     tickerCallback = null;
     const resources = [scene, environment, interactionArt];
     scene = null; environment = null; interactionArt = null;
-    if (lamp) audio?.quiet?.(null);
+    audio?.quiet?.(null);
     if (!keepAudio) { resources.push(audio); audio = null; }
     if (!keepEffects) { resources.push(effectArt); effectArt = null; }
     if (!keepCast) { resources.push(...bundles.values()); bundles.clear(); bundleScope = null; }
