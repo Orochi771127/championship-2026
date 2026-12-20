@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { applyQaUnlock, qaUnlockPlan, qaUnlockRequested, QA_UNLOCK_PARAMETER, QA_UNLOCK_VALUE }
   from "../src/championship/app/qaUnlock.js";
 import { developerPresentation } from "../src/championship/app/vs2PresentationAuthority.js";
+import { ARENA_RULE_SWITCHES, arenaAddress, loopbackSearchParams } from "../src/championship/presentation/originalRuntimeLocation.js";
 import { listChampionshipGates } from "../src/championship/gate/gateCatalog.js";
 import { isGateUnlocked } from "../src/championship/gate/gateAdmission.js";
 import { BITS_WALLET_CAP, SHOP_RECORD_COUNT } from "../src/championship/shop/shopCatalog.js";
@@ -234,4 +235,37 @@ test("?presentation=developer answers on this computer only, and every screen as
   const cageEditor = fs.readFileSync(new URL("app/vs4Screens.js", root), "utf8");
   assert.match(cageEditor, /if \(mode === VS2_PRESENTATION_MODES\.DEVELOPER\) census\.append\(down, rankLabel, up\);\s+else census\.append\(rankLabel\);/);
   assert.equal((cageEditor.match(/intents\.setTamerRank\(/g) ?? []).length, 2);
+});
+
+const PUBLIC_PAGES = ["https://cyberpartnergame.com/championship.html", "https://www.cyberpartnergame.com/", "https://test.cyberpartnergame.com/championship.html",
+  "https://orochi771127.github.io/championship-2026/championship.html", "https://localhost.example.com/", "http://192.168.1.20:8761/"];
+const LOCAL_PAGES = ["http://127.0.0.1:8761/championship.html", "http://localhost:8761/", "http://[::1]:8761/"];
+
+// Owner 2026-12-20 「都關掉」: on the official site ?mode= opened three hidden modes that pay, ?relay3v3=classic gave a rank 9
+// tamer "normal" rivals, ?arenaSeed= replayed one match and the ?battle…= switches changed the battle rules.
+test("the battle and arena switches are read on this computer only", () => {
+  const query = "?battleAi=original&arenaSeed=19";
+  for (const href of LOCAL_PAGES) assert.equal(loopbackSearchParams(new URL(query, href)).get("arenaSeed"), "19", href);
+  assert.equal(loopbackSearchParams({ protocol: "http:", hostname: "127.0.0.1", search: query }).get("battleAi"), "original");
+  for (const href of PUBLIC_PAGES) assert.equal(String(loopbackSearchParams(new URL(query, href))), "", href);
+  for (const location of [undefined, null, {}, { search: query }, query]) assert.equal(String(loopbackSearchParams(location)), "");
+});
+
+test("the arena gets the address as it is on this computer, and without its rule switches anywhere else", () => {
+  const query = "?arenaQa=1&mode=SURVIVAL&relay3v3=classic&relaySide=left&moveSystem=legacy&mode=HARBOR&vfxOriginal=off";
+  for (const href of LOCAL_PAGES) assert.equal(arenaAddress(new URL(query + "#x", href)), new URL(query + "#x", href).href);
+  for (const href of PUBLIC_PAGES) {
+    const out = new URL(arenaAddress(new URL(query, href))), page = new URL(href);
+    assert.deepEqual([...out.searchParams.keys()], ["arenaQa", "vfxOriginal"], href);
+    assert.equal(out.origin + out.pathname, page.origin + page.pathname);
+    // Spelled in another way: an escaped key, and a question mark inside the hash (the arena reads from the first "?").
+    for (const other of ["?%6Dode=TOURNAMENT", "#?mode=TOURNAMENT", "?arenaQa=1#?relay3v3=classic"])
+      assert.doesNotMatch(arenaAddress(new URL(other, href)), /mode|relay3v3|TOURNAMENT|classic|#/i, `${href} ${other}`);
+  }
+  for (const location of [undefined, null, {}]) assert.equal(arenaAddress(location), undefined);
+  // Every address key the arena screen reads is on the list; relayLayout only turns the map of the hidden modes.
+  const screen = fs.readFileSync(new URL("../src/championship/app/dataArenaScreen.js", import.meta.url), "utf8");
+  const read = new Set([...screen.matchAll(/URLSearchParams\([^)]*\)\.get\("(\w+)"\)/g)].map((m) => m[1]));
+  read.delete("relayLayout");
+  assert.deepEqual([...read].sort(), [...ARENA_RULE_SWITCHES].sort());
 });
