@@ -25,6 +25,9 @@ const config = {
   partnerPower:Object.fromEntries(team.map(id=>[id,.85]))
 };
 const origin = { x:court.x,y:court.y };
+// The last phase's whole-field attack has its own rules and its own file (championship-boss-tier-cases.mjs).
+const strikes = r => Object.values(r.moves).filter(m=>m.shape!=='ALL');
+const big = w => w?.shape==='ALL';
 
 test('boss CSS has no overrides on 3v3 controls, including the left-handed arc and mouse deck',()=>{
   const css=readFileSync(new URL('../src/championship/app/dataArena.css',import.meta.url),'utf8')
@@ -120,8 +123,8 @@ function winding(poly,x,y) {
 }
 test('every tell and landing draws the damaging polygons, including clipped corners and safe gaps',()=>{
   for(const move of Object.values(row.moves)){
-    assert.ok(move.windup>=.9 && move.windup<=1.6);
-    assert.ok(move.damage>=.18 && move.damage<=.3);
+    assert.ok(move.shape==='ALL' ? move.windup>=2.5 : move.windup>=.9 && move.windup<=1.6);
+    assert.ok(move.shape==='ALL' ? move.damage<=.6 : move.damage>=.18 && move.damage<=.3);
     const sounds=[];
     const audio={play(){},playMove:o=>sounds.push(o),playWindup:o=>sounds.push(o)};
     for(const beat of ['WARN','LAND'])bossSound(audio,{beat,...move});
@@ -160,7 +163,7 @@ function run(style, cfg=config, playback=null, cadence=16) {
     if(playback) input=playback.nextInput();
     else if(style==='half'||style==='alert'){
       const duck=b.warning&&b.left<.9&&(style==='alert'||b.serial%2===1);
-      input={moveX:d>155?dx/d:0,moveY:d>155?dy/d:0,autoAim:true,fire:!duck,dash:!!duck&&b.left<=.1};
+      input={moveX:d>155?dx/d:0,moveY:d>155?dy/d:0,autoAim:true,fire:!duck,dash:!!duck&&!big(b.warning)&&b.left<=.1,guard:!!duck&&big(b.warning)&&b.left<=.2};
       if(!duck&&(!b.warning||b.left>.78)&&steps%cadence===0)input.cast=Math.floor(steps/cadence)%4;
     }
     tape.record(input);
@@ -180,7 +183,7 @@ function run(style, cfg=config, playback=null, cadence=16) {
       }
       if(e.type==='PLAYER_HIT'&&e.source==='BOSS_AREA'){
         assert.ok(bossContains(b.impact,p));
-        assert.ok(e.amount/p.maxHp>=.18&&e.amount/p.maxHp<=.3);
+        assert.ok(big(b.impact)?Math.abs(e.amount/p.maxHp-.55)<.01:e.amount/p.maxHp>=.18&&e.amount/p.maxHp<=.3);
         hits++;
       }
     }
@@ -240,8 +243,8 @@ test('slowest base partner, no attack or invulnerability cheats, 160 ms reaction
       const w=b.warning;
       let input={};
       if(w&&w.windup-b.left>.16&&bossContains(w,p)){
-        input=escape(w,p,r);
-        if(b.left<.13&&p.dashCharges)input.dash=true;
+        input=big(w)?{guard:b.left<.2}:escape(w,p,r);
+        if(b.left<.13&&p.dashCharges&&!big(w))input.dash=true;
       }
       sim.step(input);
       for(const e of sim.drainEvents()){
@@ -272,7 +275,7 @@ test('approach, first hit, every rim bearing, replacement and five manual runs',
     const a=i*Math.PI/48;
     const b={x:court.x+row.leash*Math.cos(a),y:court.y+row.leash*Math.sin(a)};
     const t={x:court.x-1130*Math.cos(a),y:court.y-714*Math.sin(a)};
-    for(const move of Object.values(row.moves)){
+    for(const move of strikes(row)){
       const w=bossWarning(move,b,t);
       if(move.shape==='LANE'||move.shape==='FALL') assert.ok(bossContains(w,t));
       const p=bossEntry(b,w);
@@ -315,7 +318,7 @@ test('the clock stays inside each clipped footprint and finishes on LAND, includ
     return sum+p.x*q.y-p.y*q.x;
   },0))/2,0);
   let cases=0;
-  for(const move of Object.values(row.moves)) for(let i=0;i<16;i++){
+  for(const move of strikes(row)) for(let i=0;i<16;i++){
     const a=i*Math.PI/8, b={x:court.x+row.leash*Math.cos(a),y:court.y+row.leash*Math.sin(a)};
     for(const target of [{x:115,y:575},{x:2210,y:1002},{x:1410,y:90},{x:1160,y:1475}]) {
       const w=bossWarning(move,b,target), full=area(w.areas);

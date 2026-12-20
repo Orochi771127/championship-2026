@@ -933,11 +933,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   }
 
   // ------------------------------------------------------------------ damage
-  function hurtPlayer(amount, source, x, y, { sureShock = false, guardBreak = false, actionId = null, fixedDamage = null } = {}) {
+  /** `sweep`: a gatekeeper's whole-field attack; a guard stops all of it, a dash none. `lethal`: one clean hit ends this partner (巔峰). */
+  function hurtPlayer(amount, source, x, y, { sureShock = false, guardBreak = false, actionId = null, fixedDamage = null, sweep = false, lethal = false } = {}) {
     if (state.mode !== "PLAY" && state.mode !== "VICTORY_POSE") return false;
     if (player.state === "DOWNED" || player.state === "DEFEATED" || player.state === "FALLING") return false;
     if (player.state === "RIDING") { hurtMate(amount * DATA_ARENA_MATE.ride.damageShare, source, x, y); return true; }
-    if (player.invulnerable > 0 && !(sureShock && player.invulnerable <= player.dodgeEndsAt - state.time + DT)) return false;
+    if (player.invulnerable > 0 && !sweep && !(sureShock && player.invulnerable <= player.dodgeEndsAt - state.time + DT)) return false;
     // Data Decoy absorbs hits until broken, shielding real HP & hitstun!
     if (relayMode && player.decoy && player.decoy.hp > 0 && source !== "BURN" && source !== "FIRE" && source !== "WATER" && source !== "WEATHER") {
       player.decoy.hp -= amount;
@@ -990,18 +991,20 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       player.guardCooldown = GUARD_RULES.missCooldown;
       emit({ type: "GUARD_BROKEN", side: "player", x: player.x, y: player.y });
     } else if (guarded) {
-      amount *= GUARD_RULES.damageScale;
+      amount *= sweep ? 0 : GUARD_RULES.damageScale;
       player.guardBlocked = true;
       holdGuard(player, actionId);
       const gAng = Number.isFinite(x) && Number.isFinite(y) ? Math.atan2(player.y - y, player.x - x) : (player.facing > 0 ? Math.PI : 0);
       emit({ type: "GUARD_BLOCK", side: "player", amount: Math.round(amount), angle: gAng, x: player.x, y: player.y });
     }
+    if (guarded && sweep) return false;
+    if (lethal && !guarded) amount = Math.max(amount, player.hp);
     // Burst evolution (relay): every hit on the fighter is scaled by both sides' burst and fills both gauges.
     if (fixedDamage == null) amount = scaleArenaBurst(player, amount);
     chargeArenaBurst(player, amount);
     // Combat Wave 5: STURDY passive ability (earth) survives a lethal hit from >50% HP at 1 HP once per partner!
     const playerAbility = abilityOf(player);
-    if (relayMode && playerAbility?.id === "STURDY" && !player.sturdyUsed && player.hp > player.maxHp * 0.5 && player.hp - amount <= 0) {
+    if (relayMode && !lethal && playerAbility?.id === "STURDY" && !player.sturdyUsed && player.hp > player.maxHp * 0.5 && player.hp - amount <= 0) {
       player.sturdyUsed = true;
       amount = Math.max(0, player.hp - 1);
       player.invulnerable = Math.max(player.invulnerable ?? 0, 0.5);
@@ -7358,7 +7361,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const boss = allRivals[0], hp = Math.round(bossSpec.hp*rivalBoost);
       Object.assign(boss, { hp, maxHp:hp, radius:bossSpec.radius, burst:null, zoneBoss:true });
       bossFight = createBossFight(bossSpec, boss, player, { emit, perfectDodge, facing8:relayFacing8,
-        damage:(amount,w) => hurtPlayer(amount, 'BOSS_AREA', w.x, w.y, { fixedDamage:amount }) });
+        damage:(amount,w,how) => hurtPlayer(amount, 'BOSS_AREA', w.x, w.y, { fixedDamage:amount, ...how }) });
       state.relay.boss = bossFight.state;
     }
     // STAGE_MECHANICS_20261215: a Journey stage's one special field rule (contracts/productCampaign.js).

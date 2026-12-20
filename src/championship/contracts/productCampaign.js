@@ -10,7 +10,7 @@
 // Pure: data and rules only. Progress is saved in progression.journey.campaign
 // (productJourney.normalizeJourney keeps the shape).
 
-import { OLD_GROWTH, RISING_TIDE, LAME_FOOT } from "../modes/dataArena/dataArenaBossData.js";
+import { OLD_GROWTH, RISING_TIDE, LAME_FOOT, bossAtTier } from "../modes/dataArena/dataArenaBossData.js";
 import roster from "../../data/championship/data-arena-relay-roster.v1.json" with { type: "json" };
 import { deepFreeze } from "./championshipContracts.js";
 
@@ -63,8 +63,11 @@ export const CAMPAIGN_MECHANICS = deepFreeze({
   "3-6": LAME_FOOT
 });
 
-/** The stage's special rule, or null where a zone has none yet. */
-export const campaignMechanic = (zone, stage) => CAMPAIGN_MECHANICS[stageKey(clampZone(zone), clampStage(stage))] ?? null;
+/** The stage's special rule, or null where a zone has none yet. `tier` only changes a gatekeeper (BOSS_TIERS). */
+export const campaignMechanic = (zone, stage, tier) => {
+  const row = CAMPAIGN_MECHANICS[stageKey(clampZone(zone), clampStage(stage))] ?? null;
+  return row?.kind === 'BOSS' && tier ? deepFreeze(bossAtTier(row, tier)) : row;
+};
 
 /** The stage's three rivals in fighting order: two guards, then its lead. */
 export function campaignRivals(zone, stage) {
