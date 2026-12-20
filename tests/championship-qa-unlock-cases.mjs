@@ -226,4 +226,12 @@ test("?presentation=developer answers on this computer only, and every screen as
   assert.deepEqual(readers.sort(), ["app/vs2PresentationAuthority.js", "online/playerAnalyticsCore.js"]);
   assert.equal(calls.length, 9, calls.join(", "));
   for (const call of calls) assert.match(call, / developerPresentation\(\)$/);
+  // The three screens with modes take theirs from the check, and the rank keys are drawn in the developer mode alone.
+  for (const name of ["vs2Screens.js", "vs3Screens.js", "vs4Screens.js"]) {
+    const text = fs.readFileSync(new URL(`app/${name}`, root), "utf8");
+    assert.ok(text.includes("return developerPresentation() ? VS2_PRESENTATION_MODES.DEVELOPER : VS2_PRESENTATION_MODES.PLAYER;"), name);
+  }
+  const cageEditor = fs.readFileSync(new URL("app/vs4Screens.js", root), "utf8");
+  assert.match(cageEditor, /if \(mode === VS2_PRESENTATION_MODES\.DEVELOPER\) census\.append\(down, rankLabel, up\);\s+else census\.append\(rankLabel\);/);
+  assert.equal((cageEditor.match(/intents\.setTamerRank\(/g) ?? []).length, 2);
 });
