@@ -6,9 +6,10 @@ const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { openHunt, liveWilds, captureOneWild, leaveHuntField } = require('./championship-browser-opening.cjs');
 const output = require('./browser-qa-output.cjs')('capture-raising-recovery');
-const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
 const artifact = path.resolve(process.env.CHAMPIONSHIP_QA_ARTIFACT || 'dist/github-playtest');
-const base = PUBLIC_PLAYTEST_BASE;
+// Every request is answered from the build; no server runs. ?presentation=developer (the wild positions) answers on
+// loopback hosts only since 2026-12-20, so this gate uses one.
+const base = 'http://127.0.0.1/';
 const saveKey = 'championshipModernSave:v1';
 const mime = { '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.json':'application/json', '.css':'text/css', '.png':'image/png', '.webp':'image/webp', '.mp4':'video/mp4', '.mp3':'audio/mpeg', '.wav':'audio/wav', '.svg':'image/svg+xml' };
 fs.mkdirSync(output, {recursive:true});

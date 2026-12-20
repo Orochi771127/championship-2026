@@ -53,7 +53,7 @@ export function makeView({locale='zh-Hant',fullView=false,selectedSpeciesIndex=8
     openingEggChoices:()=>Array.from({length:8},(_,speciesIndex)=>({speciesIndex,formalName:`Fixture egg ${speciesIndex}`,src:''})),
     openingEggText:()=>({}),
     loadAcceptedDatabasePortrait(speciesIndex,options){calls.art.push({speciesIndex,signal:options.signal});return Promise.resolve(null);},
-    PRODUCT_GIVEN_NAME_MAX_LENGTH:24,VS2_UI_AUTHORITY:'FIXTURE',VS2_PRESENTATION_MODES:{PLAYER:'PLAYER',DEVELOPER:'DEVELOPER'},
+    PRODUCT_GIVEN_NAME_MAX_LENGTH:24,VS2_UI_AUTHORITY:'FIXTURE',VS2_PRESENTATION_MODES:{PLAYER:'PLAYER',DEVELOPER:'DEVELOPER'},developerPresentation:()=>false,
     RANCH_EXPANSION_DECK_SLOTS:5,NATIVE_RANCH_LAYOUT:{},prefersReducedMotion:()=>true,
     cageUiImage:()=>null,cageUiLidImage:()=>null,shopCageUiImage:()=>null,cageEditorArtCells:()=>[],cageUiName:()=>'',shopCageUiName:()=>'',cageUiSummary:()=>'',
     ranchBoardCell:()=>({x:0,y:0}),openRanchExpansionPreview:()=>{},shopGoodsPresentation:()=>null,getHuntCatalogItem:()=>null,showChoiceDialog:()=>{},shopDescriptionText:()=>'',shopItemName:()=>''
