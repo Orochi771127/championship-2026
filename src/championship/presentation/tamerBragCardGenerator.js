@@ -285,6 +285,9 @@ function drawHero(ctx, L, data, portrait) {
   ctx.restore();
 }
 
+/** How far under the picture's middle the plate's board sits, as a share of its height: the wings and bolts stand on top of it. */
+const PLATE_DROP = Object.freeze({ copper: .05, silver: .04, paleBlueSilver: .08, crystal: .03 });
+export const titlePlateDrop = material => PLATE_DROP[material] ?? 0;
 export const titlePlateSrc = material => "assets/production/ui/title-plates-r1/" + material + ".webp";
 
 // Identical three slices and lettering for the exported PNG and live preview.
@@ -296,7 +299,7 @@ function drawPlate(ctx, title, art, w, locale) {
     ctx.drawImage(art.image, 576, 0, 144, 108, w - 56, 0, 56, 56);
   }
   const name = showHant(title.name, locale), max = w - 90;
-  fit(ctx, name, max, 27, 18);
+  fit(ctx, name, max, title.plate === "gold" ? 27 : 19, title.plate === "gold" ? 18 : 14); // the other metals leave a board 21 px tall
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
@@ -304,9 +307,10 @@ function drawPlate(ctx, title, art, w, locale) {
   ctx.strokeStyle = "#14141f";
   // The gold plate is yellow; every other metal has a white field, where plain ink reads better.
   const gold = title.plate === "gold";
-  if (gold) ctx.strokeText(name, w / 2, 28, max);
+  const middle = 28 + 56 * titlePlateDrop(title.plate);
+  if (gold) ctx.strokeText(name, w / 2, middle, max);
   ctx.fillStyle = gold ? "#fffbe6" : "#14141f";
-  ctx.fillText(name, w / 2, 28, max);
+  ctx.fillText(name, w / 2, middle, max);
   ctx.restore();
 }
 

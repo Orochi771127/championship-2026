@@ -1,5 +1,5 @@
 import { describeTitle, matchTitleKey, TITLE_MATCH_COUNT } from "../contracts/tamerTitles.js";
-import { renderTamerBragCard, releaseBragCardCanvas, titlePlateSrc } from "../presentation/tamerBragCardGenerator.js";
+import { renderTamerBragCard, releaseBragCardCanvas, titlePlateSrc, titlePlateDrop } from "../presentation/tamerBragCardGenerator.js";
 import { withUiIcon } from "../presentation/uiIconArt.js";
 import { titleText as t } from "../text/tamerTitleText.js";
 import { titleEventText } from "../text/zhHant.js";
@@ -33,6 +33,7 @@ function plate(title, locked = false) {
   else {
     el.style.borderImageSource = "url(" + titlePlateSrc(title.plate) + ")";
     if (title.plate !== "gold") el.classList.add("is-pale");
+    el.style.setProperty("--plate-drop", String(titlePlateDrop(title.plate)));
   }
   if (locked) {
     el.classList.add("is-locked");
