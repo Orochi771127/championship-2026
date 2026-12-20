@@ -63,6 +63,97 @@
       "chips": "236a57a8e938ecea39239f64ac01b56d9bb215fd505aa8903ac29a44cf859e73"
     }
   },
+  "boss-night": {
+    "rightsStatus": "ORIGINAL_CREATED",
+    "generator": "image_gen (built-in, model unspecified)",
+    "reference": "Original boss-night art and five existing Journey packs. Original input hashes in sources.",
+    "tools": [
+      "generate2dsprite",
+      "pxl-pixel-art"
+    ],
+    "sources": {
+      "absorb": "056963a38994c6aeafed83bee343dbdf1604c3c094c7c988742393579d2834d5",
+      "curl": "2a933e46607d0eb01e0398816a2151313e646c9bb4defd05c313eacc9a8e06cc",
+      "flare": "5014f1076b280f1ac925017f263d0cf97ff244a2d03a93492820142d43199dac",
+      "floor": "03bb4e0370cba09039a0880e54e14834f916b9fb9a9bfd3407735fc53e111f8e",
+      "lantern": "14c5340acac5ae8d202b3ae266df5e1431755dd047b741fc3a47fd5e8a908ecb",
+      "light": "566ee52411710d1f8c3926e105a8591f10a2d1cf0fece2adb30eda6fbf5c5214",
+      "pool": "69bd50bcdf14ff94dc161876ffbeb9fe382b8c0c4f9962d77b76ee8b8e3b29c4",
+      "soot": "f27582e15a38429266e93de6c7d7c7f4ee0c5210bfc8c380d87ae446ee28660e",
+      "unwind": "738312dc6cdd286b9a77cc289c6463a815d13987e686b6a631c00fc83675fa45",
+      "veil": "0daa652cda9775f295bbd9bb1702ea16265553fd0a4d52a1c29817b97153b5f6",
+      "boss-grove": "60171d35191631c282586b6e33d4f479b6de7816822a0276972902f22e4de310",
+      "boss-tide": "9dae57884229ca27101c70afe785025a469766d410a66026379dc0d854e4368a",
+      "boss-caldera": "293f7933cbf182ab84d84d262180608e72f731042f133358de01b027343f1d2f",
+      "boss-oath": "89a2071f0bb73082d7c12423cf637736b2a83246fabc9cf0e236e99d680dc17c",
+      "boss-spear": "7f04785f62c20d853d076d90df11522d7560bf8b1dabac9b22e23e2e026817de"
+    },
+    "r2Sources": {
+      "light": "566ee52411710d1f8c3926e105a8591f10a2d1cf0fece2adb30eda6fbf5c5214",
+      "soot": "f27582e15a38429266e93de6c7d7c7f4ee0c5210bfc8c380d87ae446ee28660e"
+    },
+    "paletteSwap": {
+      "sha256": "ea42f8c33991d3e3cd913d7065d7c8e841227c3c04cc7ad54dfeb6a4c755f22d",
+      "masters": {
+        "boss-grove": "60171d35191631c282586b6e33d4f479b6de7816822a0276972902f22e4de310",
+        "boss-tide": "9dae57884229ca27101c70afe785025a469766d410a66026379dc0d854e4368a",
+        "boss-caldera": "293f7933cbf182ab84d84d262180608e72f731042f133358de01b027343f1d2f",
+        "boss-oath": "c521c08aeb062327d67f6b4c5b855d71c0d678ff84804c990619e27e6913c2e5",
+        "boss-spear": "beb0500df48d28f765095626981f85af8fad485a8614ebd9abc5ae17ed0d34f9"
+      },
+      "clips": [
+        "blackRoot",
+        "blackWave",
+        "blackClaw",
+        "blackSweep",
+        "blackLance"
+      ]
+    },
+    "derivatives": "Same source pixels, swaps from the integrated masters with the original two gold-mote frames. Nearest reductions for small props, amber pool and indigo curtain over floor tiles.",
+    "echoes": {
+      "root": [
+        "aw13-cp-arena-0281",
+        "aw13-cp-arena-0282",
+        "aw13-cp-arena-0283",
+        "aw13-cp-arena-0284",
+        "aw13-cp-arena-0285",
+        "aw13-cp-arena-0286"
+      ],
+      "tide": [
+        "aw38-cp-arena-0355",
+        "aw38-cp-arena-0356",
+        "aw38-cp-arena-0357",
+        "aw38-cp-arena-0358",
+        "aw38-cp-arena-0360",
+        "aw38-cp-arena-0362"
+      ],
+      "feet": [
+        "ma34-cp-arena-0255",
+        "ma34-cp-arena-0256",
+        "ma34-cp-arena-0257",
+        "ma34-cp-arena-0258",
+        "ma34-cp-arena-0260",
+        "ma34-cp-arena-0262"
+      ],
+      "shield": [
+        "aw22-cp-arena-0327",
+        "aw22-cp-arena-0328",
+        "aw22-cp-arena-0329",
+        "aw22-cp-arena-0330",
+        "aw22-cp-arena-0332",
+        "aw22-cp-arena-0334"
+      ],
+      "spears": [
+        "aw04-cp-arena-0321",
+        "aw04-cp-arena-0322",
+        "aw04-cp-arena-0323",
+        "aw04-cp-arena-0324",
+        "aw04-cp-arena-0325",
+        "aw04-cp-arena-0327"
+      ]
+    },
+    "echoSource": "Original chibi-pixel-20261123, DL special, nearest fit and indexed night palette"
+  },
   "boss-oath": {
     "rightsStatus": "ORIGINAL_CREATED",
     "generator": "image_gen (built-in, model unspecified)",

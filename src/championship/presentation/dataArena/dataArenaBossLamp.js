@@ -1,0 +1,265 @@
+import { LAST_LAMP } from '../../modes/dataArena/dataArenaBossData.js';
+import { court, courtRatio, rimReach, bossFill, bossWet } from '../../modes/dataArena/dataArenaBossFight.js';
+
+const pack='boss-night', tau=Math.PI*2, lamps=LAST_LAMP.lamps;
+export const lampField=LAST_LAMP.field;
+export const lampKit={packs:[pack,'boss-common']};
+const unit=t=>Math.max(0,Math.min(t,1));
+const ease=t=>1-(1-unit(t))**3;
+const cel=i=>(i+.5)/6;
+const land=t=>t<.08?2:t<.22?3:t<.36?4:5;
+const at=(p,a,r)=>({x:p.x+r*Math.cos(a),y:p.y+r*Math.sin(a)});
+const rim=(a,r)=>({x:court.x+court.rx*r*Math.cos(a),y:court.y+court.ry*r*Math.sin(a)});
+const sockets=Array.from({length:lamps.count},(_,i)=>rim(tau*(.25+i/lamps.count),lamps.ring));
+const snuffAt=i=>.09+i*.182;
+
+export function darkHit(s,p) {
+  return s.action!=='REST' && !!s.lamp && Math.hypot(s.lamp.x-p.x,s.lamp.y-p.y)>s.lamp.r;
+}
+
+// Keep the head on the light. The locked attack direction belongs to the tell.
+export function lampGesture(s,b,time,still) {
+  const l=s.lamp??sockets[0], angle=Math.atan2(l.y-b.y,l.x-b.x);
+  const pose=(pose,phase)=>({pose,phase,angle});
+  const t=unit(s.age/(s.age+s.left||1));
+  if(s.action==='DOWN') return s.age<.2?pose('hurt',.8):pose('faint',ease((s.age-.2)/.48));
+  if(s.action==='REST') {
+    if(s.left<.6) return pose('hurt',s.left/.6);
+    return s.kneel?pose('melee',.43):pose('hurt',still?.8:.76+.17*Math.cos(s.age*4));
+  }
+  if(s.action==='WALK') return pose('move',t<.36?.4*ease(t/.36):t<.6?.4:.4+.6*ease((t-.6)/.4));
+  if(s.action==='PHASE') return pose('special',t<.56?.26:ease(t-.56));
+  if(s.action==='WARN'||s.action==='LAND') {
+    const w=s.warning??s.impact;
+    const part=w?.parts?.find(p=>!p.done);
+    const left=part?part.at-w.clock:s.warning?s.left:-s.age;
+    const close=s.move==='feet'||s.move==='shield';
+    if(s.move==='goodnight') return pose('special',left>.16?.18:.29+.6*ease((.16-left)/.43));
+    return pose(close?'melee':'ranged',left>.21?.12:.12+.81*ease((.21-left)/.52));
+  }
+  return pose('idle',still?0:time*.64%1);
+}
+
+export function lampPose(sprite,s,still) {
+  const tex=sprite.texture,box=tex.trim??tex.orig;
+  sprite.y-=(box.y+box.height-sprite.anchor.y*tex.orig.height)*sprite.scale.y;
+  if(s.action==='DOWN') sprite.alpha=1;
+  if(still) return;
+  const t=unit(s.age/(s.age+s.left||1));
+  const lift=s.action==='WALK'?12*Math.sin(Math.PI*t)**2:s.action==='PHASE'?21*Math.sin(Math.PI*t):
+    s.action==='WARN'?9*ease(s.age/.32)*unit(s.left/.13):s.action==='REST'||s.action==='DOWN'?Math.sin(5*s.age):0;
+  sprite.y-=3*Math.round(lift);
+}
+
+export function lampFloor(g,s,w) {
+  const tell=!!s.warning, t=tell?unit(1-s.left/w.windup):1;
+  const next=tell?w.parts?.find(p=>!p.done):null, all=w.shape==='ALL';
+  for(const a of next?[...w.areas.filter(p=>!next.areas.includes(p)),...next.areas]:w.areas) {
+    const lead=next?.areas.includes(a);
+    const color=all?0x201939:lead?0x8b52b5:0x492670;
+    g.poly(a).fill({color,alpha:tell||w.age<.29?1:.5});
+  }
+  if(w.dry) {
+    for(const p of w.dry) g.circle(p.x,p.y,p.r);
+    g.cut();
+  } else if(tell) {
+    if(next) {
+      if(next.at-w.clock<.19) for(const a of next.areas) g.poly(a).fill({color:0xd8bcff,alpha:.5});
+    } else for(const a of bossFill(w,all?ease(t):t))
+      g.poly(a).fill({color:all?0x020109:s.left<.18?0xe7c7ff:0x9865db,alpha:all?1:.5});
+  }
+}
+
+// Draw on the existing ground surface before the live attack clip. Keep
+// the light at the rule radius even on the first flicker of a change.
+export function lampGround(stamp,s,time,still) {
+  const w=s.warning??s.impact, down=s.action==='DOWN', night=w?.shape==='ALL'&&!down;
+  const clock=still?0:time, pulse=Math.floor(clock*8);
+  if(!down && !night && s.phase>1) for(let i=0;i<25;i++) {
+    const a=tau*i/25, p=rim(a,1.04-(s.phase-1)*(.05+.06*Math.sin(i*3+clock)));
+    stamp(pack,'mist',1+(pulse+i)%3,p.x,p.y+41,.5,i%2===1);
+  }
+  if(night && (s.warning || w.age<.24)) return;
+  for(const [i,p] of sockets.entries()) {
+    if(!down && i!==(s.lamp?.index??0)) continue;
+    stamp(pack,'pool',2,p.x,p.y,.5);
+    if(!down) continue;
+    for(let j=0;j<24;j++) {
+      const q=at(p,tau*j/24,(s.lamp?.r??lamps.radius)-6);
+      stamp(pack,'spark',3+(j+pulse)%3,q.x,q.y,.5);
+    }
+  }
+}
+
+// The rim can extend beyond the fixed camera. Carry just the lights to the
+// frame edge in those directions. Never punch a safe hole into the court.
+export function lampWicks(stamp,s,time,still,change,view) {
+  const w=s.warning??s.impact, down=s.action==='DOWN', night=w?.shape==='ALL'&&!down;
+  const pulse=still?0:Math.floor(time*8),age=Math.max(0,time-change.time);
+  if(night) {
+    const flame=(p,i)=>stamp(pack,'wick',4+(i+pulse)%2,p.x,p.y+20);
+    for(let i=0;i<72;i++) {
+      const p=rim(tau*i/72,w.reach+.028);
+      flame(p,i);
+      if(i%2===0) stamp(pack,'spark',3+(i+pulse)%3,p.x,p.y,.5);
+    }
+    if(view) for(const sign of [-1,1]) for(let j=-3;j<=3;j++) {
+      const {centerX:x,centerY:y,halfW:u,halfH:v}=view;
+      for(const p of [{x:x+sign*(u-7),y:y+j*42},{x:x-u*.53+j*43,y:y+sign*(v-8)}])
+        if(courtRatio(p.x,p.y)<w.reach-.04) flame(p,j+3);
+    }
+  }
+  for(const [i,p] of sockets.entries()) {
+    const live=i===(s.lamp?.index??0);
+    const off=night?(s.warning?1-s.left/w.windup:1)-snuffAt((i+9-(s.lamp?.index??0))%5):0;
+    const lit=down || (night?off<0||!s.warning&&live&&w.age>.24:live);
+    if(!night && live && !down) for(let j=0;j<24;j++) {
+      const q=at(p,tau*j/24,(s.lamp?.r??lamps.radius)-6);
+      stamp(pack,'spark',3+(j+pulse)%3,q.x,q.y,j%2 && w ? .5 : 1);
+    }
+    if(night && s.warning && !still && off>0 && off<.23) for(let j=0;j<4;j++) {
+      const a=tau*(.25+i/lamps.count), t=unit(off*5-.05*j);
+      const q=rim(a,lamps.ring+(w.reach-lamps.ring)*ease(t));
+      stamp(pack,'spark',Math.min(5,2+j),q.x,q.y);
+    }
+    if(night && !lit && off*w.windup>=.32) continue;
+    const blink=live&&!night&&!down&&age<.52;
+    const smoke=night?off*w.windup:change.previous===i?age:1;
+    const key=lit?blink?'ignite':'flicker':smoke>=0&&smoke<.32?'snuff':'lampOff';
+    const f=blink?[5,0,5,1,4,5][Math.floor(age*11)]??5:lit?(i+pulse)%4:key==='snuff'?Math.floor(smoke*12):0;
+    stamp(pack,key,f,p.x,p.y-9,night && s.warning ? .5 : lit||key==='snuff'?1:.5);
+  }
+}
+
+function root(g,k,w,age) {
+  const end=Math.min(w.length,rimReach(w,w.aim));
+  for(let i=0,r=49;r<end;r+=97,i++) {
+    const p=at(w,w.aim,r),lag=age-r/end*.24;
+    g.mat?.stamp(pack,'seam1',age<0?1:land(age),p.x,p.y+44,1,i%2===0);
+    if(age<0 && r>end*unit(1+age/w.windup)) continue;
+    const f=lag<0?1:land(lag);
+    g.stand(pack+(age<0?'/briar0':'/blackRoot'),cel(f),p.x,p.y+18,i%2?-3:3,1,p.y);
+  }
+}
+
+const directions=['E','SE','S','SE','E','NE','N','NE'];
+function step(g,k,w) {
+  const next=w.parts.find(p=>!p.done), foot=w.shape==='FEET';
+  for(const [i,p] of w.parts.entries()) {
+    const age=w.clock-p.at+(w.age??0);
+    if(p!==next && (!p.done || age>.39)) continue;
+    const mid=p.from+p.arc*.5, dir=directions[(Math.round(mid*8/tau)+8)%8];
+    const a=foot?mid:mid+p.arc*(.5-ease((age+.23)/.42));
+    const q=at(p,a,p.r1*.61), f=age<-.35?0:age<0?1:land(age);
+    const part=foot?'blackClaw':dir==='E'?'blackSweep':'sweep'+dir;
+    g.part(pack+'/'+part,cel(f),q.x,q.y,foot?(i?-3:3):Math.cos(a)<0?-3:3,1,p.y+1);
+    for(let j=0;j<11;j++) {
+      const r=age<0?.95:.46+.45*ease(age/.19);
+      const v=at(p,p.from+p.arc*(j+.5)/11,r*p.r1);
+      if(age<0) g.mat?.stamp(pack,'rim0',f+1,v.x,v.y);
+      else if(foot) g.stand(pack+'/slab0',cel(f),v.x,v.y,j%2?-3:3,1,v.y);
+    }
+  }
+}
+
+function tide(g,k,w,age) {
+  const t=unit(1+age/w.windup), wet=bossWet(w,t);
+  for(const [i,p] of wet.holes.entries()) {
+    for(let j=0;j<16;j++) {
+      const a=tau*j/16,q=at(p,a,p.r+52);
+      if(courtRatio(q.x,q.y)>1.12) continue;
+      g.mat?.stamp(pack,'mist',age<0?1+(i+j)%2:land(age),q.x,q.y+44,1,j%2===0);
+    }
+    const q=at(p,i*tau/3,p.r+154);
+    g.mat?.stamp(pack,'blackWave',age<0?1:land(age),q.x,q.y+48);
+  }
+}
+
+function spears(g,k,w,age) {
+  for(let i=0;i<w.count;i++) {
+    const a=w.aim+tau*i/w.count,end=Math.min(w.outer,rimReach(w,a));
+    for(let r=w.inner+140;r<end;r+=222) {
+      const p=at(w,a,r);
+      g.mat?.stamp(pack,age<0?'omen':'pin',age<-.26?1:age<0?2:land(age),p.x,p.y+24);
+      if(r>w.inner+141 || age<-.36 || age>.45) continue;
+      const fall=g.still?0:481*(1-unit(1+age/.36)**2);
+      g.stand(pack+(age<0?'/shaft':'/drop'),cel(age<0?1:land(age)),p.x,p.y-fall,3,1,p.y);
+    }
+  }
+}
+export const lampMoves={LANE:{draw:root},FEET:{draw:step},FAN:{draw:step},UNDERTOW:{draw:tide},GAPS:{draw:spears}};
+
+export function goodnight(g,w,age,t) {
+  const {x,y,rx,ry}=court;
+  if(age<0) {
+    if(!g.still && t<.86) for(let i=0;i<20;i++) {
+      const a=tau*i/20,f=(t*2+.1*(i%3))%1,q=rim(a,w.reach*(.34+.65*ease(f)));
+      g.mat?.stamp(pack,'spark',3+Math.floor(f*3),q.x,q.y,.5);
+    }
+  } else if(age<.46) {
+    const f=land(age);
+    for(let j=-3;j<=3;j++) for(let i=-1;i<=1;i++)
+      g.wall(pack,'wall'+(j+3)%3,f,x+i*rx*w.reach*.66,y+j*ry*w.reach*.282,(j+i)%2===0);
+  }
+}
+
+export function lampLife(g,b,time,hit,block) {
+  const s=g.state,down=s.action==='DOWN',rest=s.action==='REST';
+  if(down) {
+    for(let i=0;i<3;i++) {
+      const t=unit((s.age-.19*i)/.82);
+      if(t<1) g.part(pack+'/unravel',t,b.x,b.y-149-(g.still?0:244*ease(t)),i%2?-3:3,.5,b.y-1);
+    }
+    return;
+  }
+  const phase=g.still?0:Math.floor(time*6);
+  const side=Math.sign(b.x-(s.lamp?.x??court.x))||1;
+  const x=b.x+side*68,y=(g.waist?.waistY??b.y-131)-29;
+  g.part(pack+'/unravel',cel(rest?3:1+phase%2),x,y,3*side,rest?.5:1,b.y-1);
+  if(!rest) g.part(pack+'/coil',cel(phase%3),x,y+36,3*side,.5,b.y+1);
+  if(s.warning && s.move && voices[s.move]) {
+    const t=unit(s.age/s.warning.windup);
+    const rise=g.still?1:ease(s.age/.33);
+    const dx=b.x+side*268,dy=b.y-32-56*rise;
+    g.part(pack+'/'+s.move,ease(t*.85),dx,dy,side*3,t>.8?.5:1,Math.min(b.y,g.player.y)-1);
+    g.part(pack+'/spark',t,dx-side*66,dy-117,-3,1,b.y);
+  }
+  if(block && time-block.time<.28 || hit && !hit.dark && time-hit.time<.28) {
+    const stopped=block && time-block.time<.28, cue=stopped?block:hit;
+    const p=at(b,cue.angle,122);
+    g.part(pack+(stopped?'/swallow':'/litHit'),(time-cue.time)/.28,p.x,p.y-127,3,1,3001);
+  }
+}
+
+const voices={
+  root:['warn','GROUND_SPIKES','earth'], feet:['crack','GROUND_SPIKES','earth'],
+  shield:['claw','MULTI_DASH','metal','freezeSnap'], tide:['surge','DRAG_WAVE','water'],
+  spears:['claw','VOLLEY_BARRAGE','metal','dash']
+};
+export function lampSound(audio,{beat,move,part,windup}) {
+  if(beat==='LAMP') return audio?.playLamp?.();
+  if(beat==='BLOCK') return audio?.play('block');
+  if(beat==='KNEEL'||beat==='REST'&&move==='goodnight') return audio?.playLamp?.();
+  if(move==='goodnight') {
+    if(beat==='LAND') audio?.play('hit');
+    return;
+  }
+  if(!voices[move]) return;
+  const [start,archetype,element,finish]=voices[move];
+  const options={archetype,element,pitch:.81};
+  if(move==='tide') options.moveId='pb-315';
+  if(beat==='WARN') {
+    audio?.play(start);
+    audio?.playWindup({...options,duration:windup});
+  } else if(beat==='LAND') {
+    if(finish) audio?.play(finish);
+    if(move==='feet'&&part===1) Object.assign(options,{archetype:'GUARD_BREAK_SLAM',ultimate:true});
+    audio?.playMove({...options,phase:'hit',step:move==='root'?1:move==='feet'?part:0});
+  }
+}
+
+export function lampAudioClock(audio,s) {
+  const w=s?.warning;
+  const t=w?.shape==='ALL'?1-s.left/w.windup:null;
+  audio?.quiet?.(t===null?null:s.serial,t===null?0:sockets.filter((_,i)=>t>=snuffAt(i)).length);
+}

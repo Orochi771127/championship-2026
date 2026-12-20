@@ -2,6 +2,11 @@
 // simulation seconds. Each inner list is one uninterrupted string, then rest.
 // Kept apart from selectable battle fields, including their random draw.
 export const BOSS_FIELDS = {
+  field_zb06_01: {
+    src:'assets/production/battle/original-opus-canvas-r1/fields/field_zb06_01/frame-00.webp',
+    sha256:'77e112cc2a9a31ef4958ee222374dcad279205c497bd74318261a5aac484ab15',
+    particles:'none', lamps:[]
+  },
   field_zb05_01: {
     src:'assets/production/battle/original-opus-canvas-r1/fields/field_zb05_01/frame-00.webp',
     sha256:'ea96ebd42bded0e8b284ef71d2771b48cb42c6da8ae5d1b4053b90a8cc2e0c9b',

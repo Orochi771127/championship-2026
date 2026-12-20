@@ -35,6 +35,7 @@ import { juicyPresentationEnabled } from "../presentation/juicy/juicyArt.js";
 
 import { RELAY_ROSTER, relayPartner } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { bossArtSources, prepareBossPacks } from '../presentation/dataArena/dataArenaBossArt.js';
+import { lampField, lampAudioClock, darkHit } from '../presentation/dataArena/dataArenaBossLamp.js';
 import { oathField, knockTimes, shieldFront } from '../presentation/dataArena/dataArenaBossOath.js';
 import { bossContains } from '../modes/dataArena/dataArenaBossFight.js';
 import { bossSound } from '../presentation/dataArena/dataArenaBossView.js';
@@ -1561,6 +1562,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     guardRing.style.opacity=String(1-.4*k);
   }
   const relayFilmed = () => gameMode === "RELAY" && relayTrial;
+  const lamp=bossStage && campaign.mechanic.field===lampField;
   const oath=bossStage && campaign.mechanic.field===oathField;
   let bossLandingPlayed=false, knocks=0, shieldFell=false;
   function handleEvents(events) {
@@ -1663,12 +1665,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'TRI_LINK_RUSH': audio?.play('roar'); banner(t('relay.triLink'), 'good', 1800); break;
         case 'SUPER_CORE_WARNING': audio?.play('warn'); tactical(t('arena.SUPER_CORE.warn'), { tone: 'warn', ms: 2400 }); break;
         case 'SUPER_CORE_ACTIVE': audio?.play('level'); tactical(t('arena.SUPER_CORE.active'), { tone: 'good', ms: 2400 }); break;
-        case 'RIVAL_KO': audio?.play('kill'); break;
+        case 'RIVAL_KO': if(!lamp) audio?.play('kill'); break;
         case 'RELAY_INTRO': {
           if (bossStage) {
             bossLandingPlayed=shieldFell=sweepTold=false;
             knocks=0;
-            if(!oath) audio?.play('slam');
+            if(lamp) audio?.playLamp?.();
+            else if(!oath) audio?.play('slam');
             break;
           }
           // 3v3 trial: name the rival's style (流派) for this match.
@@ -1777,12 +1780,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "PLAYER_RESPAWN": tactical(t("toast.respawn"), { tone: "good" }); break;
         case "ROUND_INTRO": {
           const final = event.round === event.rounds - 1;
-          if(!oath) audio?.play("warn");
+          if(!lamp && !oath) audio?.play("warn");
           banner(t(final ? "round.final" : "round.intro", { round: event.round + 1, name: rivalName(event.rivalId) }), final ? "boss" : "phase", DATA_ARENA_TOURNAMENT.introSeconds * 1000 - 300);
           music?.setScene(selectDataArenaMusic(gameMode === "RELAY" ? "TOURNAMENT" : gameMode, campaign?.mechanic), `arena:${matchId}`);
           break;
         }
-        case "ROUND_START": if(!oath) audio?.play("roar"); if (!bossStage) banner(t("round.fight"), "good", 900); break;
+        case "ROUND_START": if(!lamp && !oath) audio?.play("roar"); if (!bossStage) banner(t("round.fight"), "good", 900); break;
         case "ROUND_WON": audio?.play("capture"); banner(t(event.reason === "TIME" ? "round.wonTime" : "round.won"), "good", 2000); break;
         case "ROUND_LOST": audio?.play("slam"); banner(t(event.reason === "TIME" ? "round.lostTime" : "round.lost"), "boss", 2000); break;
         case "CAST_REFUSED": {
@@ -1837,6 +1840,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "CANCEL": if (event.rule === "BARRIER_BLOCKS_SHOT") { audio?.playImpact({ guarded: true, pan: panOf(event.x) }); toast(t("fct.blocked"), { x: event.x, y: event.y - 40, tone: "good", key: "blocked", gap: 1200 }); } break;
         case "RIVAL_HIT": {
           if(bossStage) {
+            if(lamp) {
+              const {player,relay}=sim.getState();
+              if(!darkHit(relay.boss,player)) audio?.playImpact({amount:38,pan:panOf(event.x)});
+              break;
+            }
             if(oath) {
               const {player,relay}=sim.getState();
               if(!shieldFront(relay.boss,event,player)) {
@@ -2052,6 +2060,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (replayProgressFill) replayProgressFill.style.transform = `scaleX(${replayPlayer.getProgress().ratio.toFixed(3)})`;
     } else accumulator = 0;
     const events = sim.drainEvents();
+    if (lamp) lampAudioClock(audio,sim.getState().relay?.boss);
     if (events.length) handleEvents(events);
     const state = sim.getState();
     audio?.setLaser(state.laser.firing && root.dataset.state === "PLAY" && !paused, state.laser.heat / sim.stats.heatCapacity);
@@ -2070,7 +2079,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       guardTiming(state);
       if(boss?.action==='DOWN' && !bossLandingPlayed && boss.age>=.5) {
         bossLandingPlayed=true;
-        audio?.play('slam');
+        if(lamp) audio?.playLamp?.();
+        else audio?.play('slam');
       }
     }
     scene.render(dtMs, paused || replayPaused || document.hidden);
@@ -2175,6 +2185,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     tickerCallback = null;
     const resources = [scene, environment, interactionArt];
     scene = null; environment = null; interactionArt = null;
+    if (lamp) audio?.quiet?.(null);
     if (!keepAudio) { resources.push(audio); audio = null; }
     if (!keepEffects) { resources.push(effectArt); effectArt = null; }
     if (!keepCast) { resources.push(...bundles.values()); bundles.clear(); bundleScope = null; }

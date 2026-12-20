@@ -8,6 +8,7 @@ import { bossContains, bossWarning, court } from '../src/championship/modes/data
 import { drawBossFloor, bossSound } from '../src/championship/presentation/dataArena/dataArenaBossView.js';
 import { farHit, spearLife, spearfall, spearMoves } from '../src/championship/presentation/dataArena/dataArenaBossSpear.js';
 import { oathShield, shieldFront, whiteout } from '../src/championship/presentation/dataArena/dataArenaBossOath.js';
+import { darkHit, lampAudioClock, lampGesture, lampWicks } from '../src/championship/presentation/dataArena/dataArenaBossLamp.js';
 import { conquestPose } from '../src/championship/presentation/dataArena/dataArenaBossConquest.js';
 import { createUltimate } from '../src/championship/presentation/dataArena/dataArenaBossUltimate.js';
 
@@ -30,8 +31,8 @@ test('the loading barrier decodes both Journey sheets before the first move, inc
       requests.push(url.pathname.split('/').at(-1));
     }
   };
-  for(const [i,pack] of ['boss-grove','boss-tide','boss-caldera','boss-oath','boss-grove','boss-spear','boss-grove'].entries()) {
-    const {field}=campaignMechanic([1,2,3,4,1,5,1][i],6);
+  for(const [i,pack] of ['boss-grove','boss-tide','boss-caldera','boss-oath','boss-grove','boss-spear','boss-grove','boss-night','boss-grove'].entries()) {
+    const {field}=campaignMechanic([1,2,3,4,1,5,1,6,1][i],6);
     const ids=bossArtSources(field);
     assert.deepEqual(bossArtPacks(field),[pack,'boss-common']);
     assert.ok(missingPbMoveParts(ids).includes(pack));
@@ -282,4 +283,82 @@ test('all six attacks announce themselves and make distinct contacts on the exis
     assert.equal(hit.at(-1).fieldSweep,m.shape==='ALL');
   }
   for(const list of [warn,hit]) assert.equal(new Set(list.map(v=>v.archetype)).size,6);
+});
+
+test('last lamp keeps the live danger polygons and subtracts exactly three dry pools on each difficulty',()=>{
+  for(const tier of ['NORMAL','HARD','HELL','APEX']) {
+    const spec=campaignMechanic(6,6,tier);
+    for(const [name,move] of Object.entries(spec.moves)) for(let i=0;i<8;i++) {
+      const a=i*Math.PI/4,body={x:court.x+145*Math.sin(a),y:court.y+179*Math.cos(a)};
+      const w=bossWarning(move,body,{x:body.x+548*Math.cos(a),y:body.y+548*Math.sin(a)});
+      w.windup=w.span??move.windup;
+      if(name==='shield') {
+        assert.equal(w.parts.length,5);
+        assert.ok(Math.abs(w.parts[0].from-w.parts[4].from-2*Math.PI)<1e-8);
+      }
+      if(name==='feet') assert.equal(w.parts.length,2);
+      if(name==='tide') assert.equal(w.dry.length,3);
+      const sample=(state,areas)=>{
+        const ink={areas:[]},cuts=[];
+        const pen={
+          poly(poly){ ink.areas.push(poly);return pen; },fill(){return pen;},
+          circle(x,y,r){cuts.push({x,y,r});},cut(){ink.dry=cuts;}
+        };
+        drawBossFloor(pen,state,spec.field);
+        for(const area of areas) assert.ok(ink.areas.includes(area));
+        assert.deepEqual(ink.dry,w.dry?.map(({x,y,r})=>({x,y,r})));
+        for(let y=10.5;y<1536;y+=69) for(let x=31.5;x<2368;x+=81) {
+          const p={x,y};
+          assert.equal(bossContains(ink,p),bossContains({areas,dry:w.dry},p),name+' '+tier+' '+x+','+y);
+        }
+      };
+      for(const part of w.parts??[{at:w.windup,areas:w.areas}]) {
+        const live=w.parts?w.parts.filter(p=>!p.done).flatMap(p=>p.areas):w.areas;
+        for(const clock of [part.at-.23,part.at-.005])
+          sample({warning:{...w,areas:live,clock},left:w.windup-clock},live);
+        part.done=true;
+        sample({impact:{...w,areas:part.areas,age:0}},part.areas);
+      }
+    }
+  }
+});
+
+test('the light includes its boundary, turns the head and extinguishes to five synchronized clicks',()=>{
+  const spec=campaignMechanic(6,6), w=bossWarning(spec.moves.goodnight,court,court);
+  w.windup=spec.moves.goodnight.windup;
+  for(let index=0;index<5;index++) {
+    const a=Math.PI*.5+index*2*Math.PI/5;
+    const lamp={x:court.x+court.rx*.35*Math.cos(a),y:court.y+court.ry*.35*Math.sin(a),r:215,index};
+    const s={lamp,action:'WARN',serial:18,warning:w,move:'goodnight'};
+    assert.equal(darkHit(s,{x:lamp.x+215,y:lamp.y}),false);
+    assert.equal(darkHit(s,{x:lamp.x+215.1,y:lamp.y}),true);
+    assert.equal(darkHit({...s,action:'REST'},{x:lamp.x+255,y:lamp.y}),false);
+    const log=[],audio={quiet:(...v)=>log.push(v)};
+    for(let i=0;i<=100;i++) {
+      s.left=w.windup*(1-i/100);s.age=w.windup-s.left;
+      const stamps=[];
+      lampWicks((pack,key)=>stamps.push(key),s,s.age,false,{time:0});
+      lampAudioClock(audio,s);
+      assert.deepEqual(log.at(-1),[18,5-stamps.filter(k=>k==='flicker').length]);
+      assert.equal(lampGesture(s,court,s.age,false).angle,Math.atan2(lamp.y-court.y,lamp.x-court.x));
+    }
+    assert.deepEqual([...new Set(log.map(v=>v[1]))],[0,1,2,3,4,5]);
+    lampAudioClock(audio,null);
+    assert.deepEqual(log.at(-1),[null,0]);
+    const end=[];
+    lampWicks((pack,key)=>end.push(key),{action:'DOWN',lamp},1,false,{time:0});
+    assert.equal(end.filter(k=>k==='flicker').length,5);
+  }
+});
+
+test('borrowed voices drop in pitch and the last warning leaves the music bus to the lanterns',()=>{
+  const spec=campaignMechanic(6,6),tones=[],contacts=[];
+  const audio={play(){},playWindup:v=>tones.push(v),playMove:v=>contacts.push(v)};
+  for(const [move,m] of Object.entries(spec.moves)) {
+    const before=tones.length;
+    for(const beat of ['WARN','LAND']) bossSound(audio,{move,beat,windup:m.windup},spec.field);
+    assert.equal(tones.length-before,move==='goodnight'?0:1);
+    assert.equal(contacts.length,tones.length);
+  }
+  for(const v of [...tones,...contacts]) assert.ok(v.pitch>0 && v.pitch<1);
 });

@@ -474,7 +474,28 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
     }
   }
 
+  let hush = null, releaseMusic = null, clicks = 0;
+  function playLamp(distance = 0) {
+    return admitVoice("lamp", 0, (g, t) => {
+      const level = .82 ** distance;
+      const click = CUES.block(g, t, level, 0);
+      if (distance) return click;
+      return Math.max(click, tone(g, { type: "sine", f0: 392, f1: 523, at: t + .023,
+        a: .018, h: .04, r: .32, peak: .047, pan: 0 }));
+    });
+  }
+  function quiet(serial, count = 0) {
+    if (disposed) return;
+    if (hush !== serial) {
+      releaseMusic?.();
+      releaseMusic = serial === null ? null : resolveOutput()?.holdMusicLow?.();
+      hush = serial;
+      clicks = 0;
+    }
+    while (clicks < count) playLamp(++clicks);
+  }
   function admitVoice(key, minGap, buildFn) {
+    if (hush !== null && key !== "lamp") return false;
     const graph = ensureGraph();
     if (!graph) return false;
     const t = graph.context.currentTime;
@@ -499,9 +520,9 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
   }
 
   /** Phase 1: Move anticipation windup sound (crisp charge hum before release). */
-  function playWindup({ archetype = "HOMING_ORB", element = null, moveId = null, duration = 0.2, pan = 0, fieldSweep = false } = {}) {
+  function playWindup({ archetype = "HOMING_ORB", element = null, moveId = null, duration = 0.2, pan = 0, pitch = 1, fieldSweep = false } = {}) {
     const canon = canonicalAudioElement(element, moveId);
-    const rate = movePitchRate(moveId);
+    const rate = movePitchRate(moveId) * pitch;
     const dur = Math.max(0.08, Math.min(0.45, duration));
     const ok = admitVoice(`wu:${archetype}:${canon}`, MIN_GAP.windup, (graph, t, duck) => {
       if (fieldSweep) {
@@ -550,9 +571,9 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
   }
 
   /** Phase 2: Move release / cast sound across all 20 V2 archetypes, 6 wall materials & 10 elements. */
-  function playMove({ archetype = "HOMING_ORB", element = null, moveId = null, phase = "release", material = null, ultimate = false, step = 0, pan = 0, fieldSweep = false } = {}) {
+  function playMove({ archetype = "HOMING_ORB", element = null, moveId = null, phase = "release", material = null, ultimate = false, step = 0, pan = 0, pitch = 1, fieldSweep = false } = {}) {
     const canon = canonicalAudioElement(element, moveId);
-    const rate = movePitchRate(moveId) * (1 + Math.min(5, step) * 0.06);
+    const rate = movePitchRate(moveId) * pitch * (1 + Math.min(5, step) * 0.06);
     const gap = archetype === "GROUND_SPIKES" || archetype === "FLURRY_COMBO" ? 0.045 : 0.075;
     const key = `mv:${archetype}:${phase}:${material ?? canon}`;
     const ok = admitVoice(key, gap, (graph, t, duck) => {
@@ -991,6 +1012,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
 
   function dispose() {
     if (disposed) return;
+    quiet(null);
     disposed = true;
     voiceEnds.length = 0;
     lastByKey.clear();
@@ -1005,6 +1027,8 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
   return Object.freeze({
     available: initialAvailable,
     play: playCue,
+    playLamp,
+    quiet,
     playCue,
     playWindup,
     playMove,

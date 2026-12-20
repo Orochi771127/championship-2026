@@ -1,3 +1,4 @@
+import { lampField, lampGround, lampWicks } from './dataArenaBossLamp.js';
 import { spearField, windBreak } from './dataArenaBossSpear.js';
 import { oathField } from './dataArenaBossOath.js';
 import { courtRatio, court } from '../../modes/dataArena/dataArenaBossFight.js';
@@ -32,11 +33,15 @@ export function createBossMat(PIXI,ground,library,field,pack,still) {
   });
   const holes=[];
   let border, pulses;
-  const circle=(x,y,r,cut=false)=>{
+  const change={index:0,previous:-1,time:0};
+  const circle=(x,y,r,cut=false,path=null)=>{
     if(cut) ctx.globalCompositeOperation='destination-out';
     for(let j=Math.floor((y-r)/3);j<=(y+r)/3;j++){
       const dx=Math.sqrt(r*r-(j*3+1.5-y)**2);
-      if(dx>0) ctx.fillRect(Math.round((x-dx)/3),j,Math.round((x+dx)/3)-Math.round((x-dx)/3),1);
+      if(!(dx>0)) continue;
+      const left=Math.round((x-dx)/3),width=Math.round((x+dx)/3)-left;
+      if(path) path.rect(left,j,width,1);
+      else ctx.fillRect(left,j,width,1);
     }
     if(cut) ctx.globalCompositeOperation='source-over';
   };
@@ -117,14 +122,22 @@ export function createBossMat(PIXI,ground,library,field,pack,still) {
     get visible() {return sprite.visible;},
     begin(state,body,time) {
       const w=state.warning??state.impact;
-      sprite.visible=Boolean((field===spearField || w || state.dry?.length || state.phase>1) && state.action!=='DOWN');
+      sprite.visible=field===lampField ? Boolean(state.lamp || w) : Boolean((field===spearField || w || state.dry?.length || state.phase>1) && state.action!=='DOWN');
       if(!sprite.visible) return;
       pulses=still?1:Math.floor((state.age??0)*7);
       ctx.clearRect(0,0,canvas.width,canvas.height);
       if(field===spearField) windBreak(stamp,state,body,time,still);
-      if(field===oathField || field===spearField) {
+      if(field===lampField) {
+        if(state.lamp && change.index!==state.lamp.index) {
+          change.previous=change.index;
+          change.index=state.lamp.index;
+          change.time=time;
+        }
+        lampGround(stamp,state,time,still);
+      }
+      if(field===oathField || field===spearField || field===lampField) {
         drawBossFloor(mask,state,field,{reducedMotion:still});
-        if(!w) return;
+        if(!w || state.action==='DOWN') return;
         // Multi-part strike arrays are replaced on every step. Key the
         // stencil on the first live polygon, which changes at each beat.
         if(footprint!==w.areas[0]) {
@@ -135,6 +148,12 @@ export function createBossMat(PIXI,ground,library,field,pack,still) {
         }
         ctx.save();
         ctx.clip(boundary);
+        if(field===lampField && w.dry) {
+          const wet=new Path2D();
+          wet.rect(0,0,canvas.width,canvas.height);
+          for(const p of w.dry) circle(p.x,p.y,p.r,false,wet);
+          ctx.clip(wet,'evenodd');
+        }
         clipped=true;
         return;
       }
@@ -155,11 +174,12 @@ export function createBossMat(PIXI,ground,library,field,pack,still) {
       }
       drawBossFloor(mask,state,field,{reducedMotion:still});
     },
-    flush() {
+    flush(state,time,view) {
       if(clipped) {
         ctx.restore();
         clipped=false;
       }
+      if(sprite.visible && field===lampField) lampWicks(stamp,state,time,still,change,view);
       if(sprite.visible) texture.source.update();
     },
     dispose(){sprite.destroy();texture.destroy(true);canvas.width=canvas.height=0;}

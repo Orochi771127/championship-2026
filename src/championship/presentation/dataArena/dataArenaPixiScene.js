@@ -1,3 +1,4 @@
+import { lampField, lampGesture, darkHit } from './dataArenaBossLamp.js';
 import { spearField, spearGesture, farHit } from './dataArenaBossSpear.js';
 // Data Arena -- the PixiJS scene on the one Championship stage.
 //
@@ -859,7 +860,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           const lava = boss && MAP.battleFieldId==='field_zb03_01';
           const oath = boss && MAP.battleFieldId===oathField;
           const spear = boss && MAP.battleFieldId===spearField;
-          const pose = boss && !tide && !lava && !oath && !spear ? bossPose(reviewedArena,boss,state.time) : null;
+          const lamp = boss && MAP.battleFieldId===lampField;
+          const pose = boss && !lamp && !tide && !lava && !oath && !spear ? bossPose(reviewedArena,boss,state.time) : null;
           // A unit heading selects an octant without crossing playback's
           // 2 px/s walk threshold. Cast, explicit aim and motion still win.
           const other=boss ? state.player : state.rivals[0];
@@ -904,7 +906,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 direction: aimGesture.direction ?? reviewedDirection(Math.cos(stage.angle), Math.sin(stage.angle)) };
             }
           }
-          const conquest=spear ? spearGesture(boss,state.tournament?.status==='INTRO',state.time,aim??Math.atan2(vy,vx),reducedMotion)
+          const conquest=lamp ? lampGesture(boss,body,state.time,reducedMotion)
+            : spear ? spearGesture(boss,state.tournament?.status==='INTRO',state.time,aim??Math.atan2(vy,vx),reducedMotion)
             : oath ? oathGesture(boss,state.tournament?.status==='INTRO',reducedMotion)
             : boss && conquestGesture(boss,MAP.battleFieldId,state.tournament?.status==='INTRO',
             state.time,aim??Math.atan2(vy,vx),reducedMotion);
@@ -3748,7 +3751,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "RIVAL_HIT": {
           const hitAng = Math.atan2(event.y - state.player.y, event.x - state.player.x);
           if (!purePixelFx && !atlasContact && event.cause !== "LASER" && !(kitShots && relayMode)) { burst(event.x, event.y - 30, { count: 5, speed: 220, tint: 0xffd0d0 }); contact(event.x, event.y - 30, 0xffb070); }
-          const blocked = MAP.battleFieldId===spearField ? farHit(state.relay.boss,event,state.player)
+          const blocked = MAP.battleFieldId===lampField ? darkHit(state.relay.boss,state.player)
+            : MAP.battleFieldId===spearField ? farHit(state.relay.boss,event,state.player)
             : MAP.battleFieldId===oathField && shieldFront(state.relay.boss,event,state.player);
           damageNumber(event.x, event.y - 56, event.amount, blocked ? 0xadb5bf : event.guarded ? 0xffe08a : 0xffffff,
             state.relayRules === 'pb' && event.contact?.actionId != null ? `R:${event.contact.actionId}` : null,blocked);
@@ -4769,9 +4773,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     if (state.relay?.boss) {
       stagePatchLife.clear();
       bossEdge.clear();
-      if(MAP.battleFieldId!==oathField && MAP.battleFieldId!==spearField && state.relay.boss.warning?.shape!=="ALL") drawBossEdge(bossEdge,state.relay.boss,state.rivals[0],GATEKEEPER_HEIGHT);
+      if(MAP.battleFieldId!==lampField && MAP.battleFieldId!==oathField && MAP.battleFieldId!==spearField && state.relay.boss.warning?.shape!=="ALL") drawBossEdge(bossEdge,state.relay.boss,state.rivals[0],GATEKEEPER_HEIGHT);
       bossArt.draw(state.relay.boss,state.rivals[0],state.player,state.time,rivalViews.get(state.rivals[0].id)?.waistPoint(),
-        state.tournament?.status==='INTRO',playerView.waistPoint());
+        state.tournament?.status==='INTRO',playerView.waistPoint(),view);
     }
     if (stageKind === 'PATCHES' || stageKind === 'ENTRY_HAZARD') {
       const thorns = stageKind === 'ENTRY_HAZARD', clock = reducedMotion ? 0 : elapsed;

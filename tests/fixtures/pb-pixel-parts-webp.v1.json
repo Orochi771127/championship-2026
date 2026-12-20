@@ -38,6 +38,12 @@
       "webpSha256": "f7451290f0b49eed1d06ca2f5c39f1b839f349c228f15b556b39c6f36a50ccaf",
       "webpBytes": 85354
     },
+    "boss-night": {
+      "pngSha256": "053abd9178f000e1f96acbdd02465de032e80f51bf29a56c21680b19a2cda3fd",
+      "pngBytes": 495121,
+      "webpSha256": "f7b76f84755ed33e3267f42ea5f90855463aa10c276ec78662f2e4666f788458",
+      "webpBytes": 207136
+    },
     "boss-oath": {
       "pngSha256": "c521c08aeb062327d67f6b4c5b855d71c0d678ff84804c990619e27e6913c2e5",
       "pngBytes": 480646,

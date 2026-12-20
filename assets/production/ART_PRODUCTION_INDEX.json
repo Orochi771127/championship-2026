@@ -9688,6 +9688,26 @@
       "humanApproved": false,
       "runtimeEligible": true,
       "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:boss-night",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/boss-night.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:field:field_zb06_01",
+      "manifestPath": "assets/production/battle/original-opus-canvas-r1/fields/field_zb06_01/canvas.json",
+      "rightsStatus": "PROJECT_ORIGINAL",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
     }
   ]
 }

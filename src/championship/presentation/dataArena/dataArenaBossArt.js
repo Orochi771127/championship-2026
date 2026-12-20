@@ -1,3 +1,4 @@
+import { lampField, lampKit, lampMoves, lampPose, lampLife, darkHit } from './dataArenaBossLamp.js';
 import { spearField, spearKit, spearMoves, spearPose, spearLife, farHit } from './dataArenaBossSpear.js';
 import { oathField, oathKit, oathMoves, oathPose, oathShield, iceWeather, shieldFront } from './dataArenaBossOath.js';
 import { conquestPose, conquestEffects, playerWard, tierFlakes } from './dataArenaBossConquest.js';
@@ -46,6 +47,7 @@ const lava = {
   hot:0xffefbe,weak:0x80ffe5
 };
 const fields = {
+  [lampField]:{kit:lampKit,moves:{...lampMoves,ALL:{draw:wholeCourt}}},
   [spearField]:{kit:spearKit,moves:{...spearMoves,ALL:{draw:wholeCourt}}},
   [oathField]:{kit:oathKit,moves:{...oathMoves,ALL:{draw:wholeCourt}}},
   field_zb03_01:{
@@ -187,7 +189,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       original=null;
     },
     deploy(view,body,time) {
-      if (reducedMotion || field===oathField || field===spearField) return;
+      if (reducedMotion || field===lampField || field===oathField || field===spearField) return;
       const {sprite,container}=view;
       if (!body.zoneBoss) {
         container.visible=true;
@@ -216,6 +218,10 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       ultimate.observe(event,state);
       if(event.type==='RIVAL_HIT') {
         hit={time,open:state?.action==='REST'};
+        if(field===lampField && player) {
+          hit.dark=darkHit(state,player);
+          hit.angle=Math.atan2(player.y-event.y,player.x-event.x);
+        }
         if(field===spearField && player) {
           hit.far=farHit(state,event,player);
           hit.angle=Math.atan2(player.y-event.y,player.x-event.x);
@@ -231,6 +237,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       if (event.type==='PLAYER_HIT' && event.source==='BOSS_AREA' && !event.guarded) contacts++;
     },
     pose(sprite,state,body) {
+      if(field===lampField) return lampPose(sprite,state,reducedMotion);
       if(field===spearField) return spearPose(sprite,state,reducedMotion);
       if(field===oathField) return oathPose(sprite,state,reducedMotion);
       if(conquestPose(sprite,state,reducedMotion)) return;
@@ -274,7 +281,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
         sprite.y-=Math.abs(Math.sin((state.age+.137)*Math.PI/.57))*11;
       } else if (state.action==='PHASE') sprite.y-=42*Math.sin(Math.PI*state.age/.82);
     },
-    draw(battle,body,partner,time,waist,opening=false,partnerWaist=null) {
+    draw(battle,body,partner,time,waist,opening=false,partnerWaist=null,view=null) {
       g.state=battle;
       g.player=partner;
       g.partnerWaist=partnerWaist;
@@ -289,7 +296,10 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       const w=battle.warning??battle.impact, move=row.moves[w?.shape], kit=move?.kit??row.kit;
       relief?.reset();
       const sweep=w?.shape==='ALL' && battle.action!=='DOWN';
-      if(field===spearField) {
+      if(field===lampField) {
+        if(backdrop) backdrop.tint=battle.action==='DOWN'||sweep?0xffffff:[0xffffff,0x9c9abb,0x393552][battle.phase-1];
+        lampLife(g,body,time,hit,block);
+      } else if(field===spearField) {
         if(backdrop) backdrop.tint=battle.phase<3 || battle.action==='DOWN' || sweep ? 0xffffff : 0xc8a4b3;
         if(block && time-block.time>=.28) block=null;
         spearLife(g,body,time,hit,block);
@@ -314,17 +324,17 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
         g.warning=w;
         move.draw(g,kit,w,age);
       }
-      if (kit!==oathKit && kit!==spearKit && battle.action==='REST' && !battle.impact) rest(g,kit,body,battle.age);
+      if (kit!==lampKit && kit!==oathKit && kit!==spearKit && battle.action==='REST' && !battle.impact) rest(g,kit,body,battle.age);
       if (foot && time-foot.time>=.29) foot=null;
       if (foot && kit.dust && !reducedMotion) part(kit.dust,(time-foot.time)/.29,foot.x,foot.y,2,.68);
       if (reward && time-reward.time>=.44) reward=null;
       if (reward) rewardGlint(g,kit,player,(time-reward.time)/.44);
       if(hit && time-hit.time>=.29) hit=null;
-      if(kit===oathKit || kit===spearKit) {
+      if(kit===lampKit || kit===oathKit || kit===spearKit) {
         if(battle.action!=='DOWN') playerWard(g);
       } else conquestEffects(g,kit,body,time,opening,hit);
       if(field!==spearField || !battle.submerged) tierFlakes(g,body,time);
-      mat?.flush();
+      mat?.flush(battle,time,view);
       peak=Math.max(count,peak);
     },
     warmPages() {
