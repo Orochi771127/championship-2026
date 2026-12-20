@@ -343,7 +343,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
   const slotInfos = new Map();
   let pendingDtMs = 0;
   let layoutDtMs = 0;
-  // Grade aura clock (S gold / UR rainbow breathe and turn on it).
+  // Grade aura clock (S gold / UR rainbow breathe and turn on it): slower in slow motion, stopped in a hit-stop.
   let gradeAuraMs = 0;
   const motionEvents = [];
   let lastStandProjection = null;
@@ -473,7 +473,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       // every battler facing away from its opponent (Owner report 2026-10-05).
       const mirror = -combatant.stand.facing;
       // Turning round eases through edge-on in the dynamic presentation (grounding/facingTurn.js).
-      const turn = fxLayer ? stepFacingTurn(entry.turn ??= {}, mirror, globalThis.performance?.now?.() ?? 0, {instant: reducedMotion}) : mirror;
+      if (!fxLayer?.holdFor?.(combatant.slot)) entry.turnMs = (entry.turnMs ?? 0) + layoutDtMs * (director?.timeScale?.() ?? 1);
+      const turn = fxLayer ? stepFacingTurn(entry.turn ??= {}, mirror, entry.turnMs ?? 0, {instant: reducedMotion}) : mirror;
       let center = trim.x + trim.width / 2 - texture.orig.width * sprite.anchor.x;
       let bottom = trim.y + trim.height - texture.orig.height * sprite.anchor.y;
       if (motion?.geometry) {
@@ -719,7 +720,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     const dtMs = pendingDtMs;
     pendingDtMs = 0;
     layoutDtMs = dtMs;
-    gradeAuraMs += dtMs;
+    if (!fxLayer?.hitStopActive?.()) gradeAuraMs += dtMs * (director?.timeScale?.() ?? 1);
 
     letterbox.clear();
     graphic.clear();

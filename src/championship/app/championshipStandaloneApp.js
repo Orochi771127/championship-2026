@@ -434,6 +434,9 @@ export function createChampionshipStandaloneApp({
         // Copies beyond what is owned (bought copies plus royal editions) first, then the cell rules.
         const [stock] = cageEditArgs(), placedOf = new Map();
         const owned = snapshot.placements.filter(entry => {
+          // A royal cage with no room for its own map goes back first, so no bought cage is returned in its place.
+          const royalMap = getGachaCageDefinitionByEdition(cyberGacha?.editions?.[entry?.instanceId]);
+          if (royalMap && royalMap.moduleId !== entry.moduleId) return false;
           const placed = (placedOf.get(entry?.moduleId) ?? 0) + 1;
           placedOf.set(entry?.moduleId, placed);
           return entry?.moduleId === WAITING_ROOM_MODULE || placed <= ownedModuleCount(entry?.moduleId, stock);
@@ -2985,7 +2988,7 @@ export function createChampionshipStandaloneApp({
     }
     return Object.freeze(gains);
   }
-  function applyBattleTransaction(result, individualResults=[], preparedRng=null, burstForms=[], sponsor=null) {
+  function applyBattleTransaction(result, individualResults=[], preparedRng=null, burstForms=[], sponsor=null, skillCards=null) {
     if(tutorialBaseline)return {ok:false,reason:'INTERACTIVE_TUTORIAL_ISOLATED'};
     if (!result.ok || result.duplicate) return result;
     const before = battleEconomy;
@@ -3021,7 +3024,7 @@ export function createChampionshipStandaloneApp({
         ||(pendingWave?.attemptId!=null&&pendingWave.attemptId===result.receipt?.attemptId);
       if(result.receipt?.status==="SETTLED"&&syncKind&&individualResults.length&&!sparBout)
         grantBattleSync(individualResults.map(entry=>entry.instanceId),{kind:syncKind,won:result.receipt.won===true,attemptId:result.receipt.attemptId??null,
-          cardPercent:result.skillCards?.syncPercent??0});
+          cardPercent:skillCards?.syncPercent??0});
       // Battles and wins are awakening conditions; the ranch partners also train once after the match.
       queueRanchTraining();refreshAwakeningSigns(individualResults.map(entry=>entry.instanceId),{publish:false});
       // A form the player's partner burst into this match is registered in the encyclopedia.
@@ -3055,17 +3058,19 @@ export function createChampionshipStandaloneApp({
         const beaconWallet=wallet,talentBits=syncKind?Math.floor(purse*talent('battleBitsPercent')/100):0;
         wallet=Math.min(BITS_WALLET_CAP,wallet+talentBits);
         // The trader's skill cards thrown in this won match (ROADMAP_R4_20261118): Bits on the purse, crystals, a ticket.
-        const cards=syncKind?result.skillCards:null,cardBits=cards?.bitsPercent>0?Math.floor(purse*cards.bitsPercent/100):0;
+        const talentWallet=wallet,cards=syncKind?skillCards:null,cardBits=cards?.bitsPercent>0?Math.floor(purse*cards.bitsPercent/100):0;
         wallet=Math.min(BITS_WALLET_CAP,wallet+cardBits);
-        if(cards?.crystals>0)addSyncCrystals(cards.crystals);
-        if(cards?.ticketPercent>0&&gachaRandom()*100<cards.ticketPercent){const grant=grantGachaTickets(cyberGacha,1);cyberGacha=grant.state;}
+        const cardCrystals=addSyncCrystals(cards?.crystals??0);
+        let cardTickets=0;
+        if(cards?.ticketPercent>0&&gachaRandom()*100<cards.ticketPercent){const grant=grantGachaTickets(cyberGacha,1);cyberGacha=grant.state;cardTickets=grant.granted;}
         // GACHA_FULL_EFFECTS_20261109: the beacon's extra battles/wins and race/faction points land on every
         // partner who fought, in this same transaction (the rollback restores them with the rest).
         if(drop.battles||drop.exp)for(const entry of individualResults){
           const current=gachaProfile(entry.instanceId)??entry.nativeProfile;
           writeRaisingNativeProfile(entry.instanceId,normalizeNativeIndividualProfile(beaconBattleWords(current,drop)),{markDirty:false});
         }
-        lastBattleGachaDrop=Object.freeze({attemptId:result.receipt.attemptId??null,tickets:drop.tickets,bonusBits:beaconWallet-result.wallet,talentBits:wallet-beaconWallet,beacon:drop.beacon,metals:drop.metals,
+        lastBattleGachaDrop=Object.freeze({attemptId:result.receipt.attemptId??null,tickets:drop.tickets,bonusBits:beaconWallet-result.wallet,talentBits:talentWallet-beaconWallet,
+          cardBits:wallet-talentWallet,cardCrystals,cardTickets,beacon:drop.beacon,metals:drop.metals,
           battles:drop.battles,exp:drop.exp});
       }
       const armed=sponsorContractOf(burstState());
@@ -7019,7 +7024,7 @@ export function createChampionshipStandaloneApp({
     },
 
     /** The battle judges itself; nothing else may push the result screen. */
-    finishMatch({ attemptId, ended, mode, battleType, matchIndex, outcomeEntries, individualResults=[], rewardPercent, bursts=[], contractStats=null } = {}) {
+    finishMatch({ attemptId, ended, mode, battleType, matchIndex, outcomeEntries, individualResults=[], rewardPercent, bursts=[], contractStats=null, skillCards=null } = {}) {
       requireSession();
       if(tutorialBaseline)return {ok:false,reason:'INTERACTIVE_TUTORIAL_ISOLATED'};
       if (battleTransactionActive) return Object.freeze({ ok: false, reason: "TRANSACTION_ACTIVE" });
@@ -7055,7 +7060,7 @@ export function createChampionshipStandaloneApp({
       const result = applyBattleTransaction(settleBattleAttempt(battleEconomy, { attemptId, outcomeEntries, ...(rewardPercent===undefined?{}:{rewardPercent}) }, requireShop().getBits()),updates,null,
         Array.isArray(bursts)?bursts.filter(form=>Number.isSafeInteger(form)&&burstFormTier(form)!==null):[],
         {settle:{stats:{partnerDowns:Number(contractStats?.partnerDowns)||0,seconds:Number.isFinite(contractStats?.seconds)?contractStats.seconds:Infinity},
-          partyIds:battlePartyIds??[]}});
+          partyIds:battlePartyIds??[]}},skillCards);
       if (!result.ok || result.duplicate) return result;
       for(const entry of updates)raisingActors.delete(entry.instanceId);
       battlePartyIds=null;
