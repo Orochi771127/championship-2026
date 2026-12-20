@@ -19,6 +19,36 @@ export const BOSS_FIELDS = {
   }
 };
 
+// Owner 2026-12-20: once all six zones and the three story parts are cleared, every gatekeeper can be fought again
+// harder. Attacks come faster and cover a little more ground; at 巔峰 one clean hit ends a partner. HP stays the same.
+export const BOSS_TIERS = {
+  NORMAL: { tempo: 1, reach: 1 },
+  HARD: { tempo: 1.15, reach: 1.06 },
+  HELL: { tempo: 1.3, reach: 1.12 },
+  APEX: { tempo: 1.45, reach: 1.18, lethal: true }
+};
+export function bossAtTier(spec, tier = 'NORMAL') {
+  const rule = BOSS_TIERS[tier];
+  if (!rule) throw new RangeError('Unknown gatekeeper tier '+tier);
+  if (spec?.kind !== 'BOSS' || tier === 'NORMAL') return spec;
+  const { tempo, reach } = rule, moves = {};
+  for (const [id, move] of Object.entries(spec.moves)) {
+    const m = moves[id] = { ...move, windup:move.windup/tempo };
+    if (m.gap) m.gap /= tempo;
+    // Dry ground is what the wave leaves: there a harder fight means smaller patches.
+    if (m.radius) m.radius *= move.shape === 'UNDERTOW' ? 1/reach : reach;
+    if (m.width) m.width *= reach;
+    if (m.outer) m.outer *= reach;
+    if (m.band) m.band *= reach;
+    if (move.shape === 'TAIL') m.inner /= reach;
+    if (move.shape === 'GAPS') m.wedge = .64*reach;
+    // The safe ring gets thinner but never closes: a partner pressed against the rim stands at .965.
+    // Its tell shortens less, so that running for the ring stays a real answer for the slowest partner.
+    if (move.shape === 'ALL') { m.reach = 1-(1-move.reach)/reach**3; m.windup = move.windup/tempo**.4; }
+  }
+  return { ...spec, tier, tempo, lethal:rule.lethal === true, moves };
+}
+
 export const OLD_GROWTH = {
   id: 'DUEL', kind: 'BOSS', field: 'field_zb01_01', music: 'clash_at_the_emerald_edge', speciesId: 'species-145',
   hp: 1550, maxHpStrike: .055, radius: 103, stride: 156, leash: 248, rest: 2, vulnerability: 1.25,
@@ -27,12 +57,13 @@ export const OLD_GROWTH = {
     canopy: { shape: 'FALL', radius: 146, windup: 1.35, damage: .21 },
     rings:  { shape: 'GAPS', inner: 202, outer: 620, windup: 1.55, damage: .24 },
     branch: { shape: 'ARC', radius: 548, arc: 2.12, windup: 1.2, damage: .23 },
-    uproot: { shape: 'CHASE', radius: 348, windup: 1.05, damage: .28 }
+    uproot: { shape: 'CHASE', radius: 348, windup: 1.05, damage: .28 },
+    overgrowth: { shape: 'ALL', reach: .87, windup: 3.2, damage: .55, rest: 2.6 }
   },
   phases: [
     { hp: 1, strings: [['roots'], ['canopy'], ['branch', 'roots']] },
     { hp: .66, strings: [['rings', 'canopy'], ['roots', 'branch'], ['canopy', 'roots']] },
-    { hp: .33, strings: [['uproot', 'roots'], ['rings', 'branch', 'canopy'], ['roots', 'uproot']] }
+    { hp: .33, strings: [['overgrowth'], ['uproot', 'roots'], ['rings', 'branch', 'canopy'], ['roots', 'uproot']] }
   ]
 };
 
@@ -49,12 +80,13 @@ export const RISING_TIDE = {
     chain:    { shape: 'CHAIN', radius: 92, count: 8, first: 190, step: 138, sway: 44, gap: .1, windup: 1, damage: .2 },
     sweep:    { shape: 'TAIL', inner: 222, outer: 600, arc: 3.5, windup: 1.2, damage: .22 },
     column:   { shape: 'TRAIL', radius: 112, count: 3, gap: .42, windup: .95, damage: .2 },
-    breach:   { shape: 'BREACH', radius: 330, windup: 1.1, damage: .28, rest: 2.5 }
+    breach:   { shape: 'BREACH', radius: 330, windup: 1.1, damage: .28, rest: 2.5 },
+    maelstrom: { shape: 'ALL', reach: .87, windup: 3.2, damage: .55, rest: 2.6 }
   },
   phases: [
     { hp: 1, strings: [['undertow'], ['chain'], ['sweep', 'column']] },
     { hp: .66, strings: [['undertow', 'undertow'], ['column', 'sweep'], ['chain', 'undertow']] },
-    { hp: .33, strings: [['breach'], ['undertow', 'undertow', 'undertow'], ['chain', 'sweep', 'column'], ['chain', 'breach']] }
+    { hp: .33, strings: [['maelstrom'], ['breach'], ['undertow', 'undertow', 'undertow'], ['chain', 'sweep', 'column'], ['chain', 'breach']] }
   ]
 };
 
@@ -69,11 +101,12 @@ export const LAME_FOOT = {
     wave:   { shape: 'ROLL', inner: 112, band: 146, count: 3, gap: .5, windup: 1.2, damage: .2 },
     breath: { shape: 'FAN', radius: 560, count: 5, arc: .42, gap: .3, windup: 1, damage: .2 },
     rocks:  { shape: 'FALL', radius: 146, windup: 1.3, damage: .2 },
-    leap:   { shape: 'CHASE', radius: 338, windup: 1.1, damage: .28 }
+    leap:   { shape: 'CHASE', radius: 338, windup: 1.1, damage: .28 },
+    eruption: { shape: 'ALL', reach: .87, windup: 3.2, damage: .55, rest: 2.6 }
   },
   phases: [
     { hp: 1, strings: [['stomp'], ['rocks', 'stomp'], ['breath', 'stomp']] },
     { hp: .66, strings: [['wave', 'stomp'], ['breath', 'rocks'], ['stomp', 'stomp']] },
-    { hp: .33, strings: [['leap', 'stomp'], ['wave', 'breath'], ['rocks', 'wave', 'stomp'], ['stomp', 'leap']] }
+    { hp: .33, strings: [['eruption'], ['leap', 'stomp'], ['wave', 'breath'], ['rocks', 'wave', 'stomp'], ['stomp', 'leap']] }
   ]
 };

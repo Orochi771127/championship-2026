@@ -48,6 +48,8 @@ function clip(vertices) {
 export function bossEntry(body,w) {
   // Under a wave the only fair landing is dry ground, the lowest patch on the court.
   if (w?.dry?.length) { const {x,y}=[...w.dry].sort((a,b)=>b.y-a.y)[0]; return {x,y}; }
+  // Under the big one it is the lowest spot of the outer ring.
+  if (w?.reach) return { x, y:y+ry-28 };
   for(let i=0;i<=24;i++) for(const sign of [-1,1]) {
     const a=i*.045*sign;
     const p={x:x+(rx-64)*Math.sin(a),y:y+court.entry*Math.cos(a)};
@@ -58,10 +60,10 @@ export function bossEntry(body,w) {
   throw new RangeError('No clear Journey entry');
 }
 
-function gapAreas(p, aim, inner, outer) {
+function gapAreas(p, aim, inner, outer, wedge=.64) {
   return Array.from({length:6}, (_,i) => {
-    const a = aim+i*TAU/6-.32;
-    return [...arc(p,outer,a,.64,12), ...arc(p,inner,a+.64,-.64,12)];
+    const a = aim+i*TAU/6-wedge/2;
+    return [...arc(p,outer,a,wedge,12), ...arc(p,inner,a+wedge,-wedge,12)];
   });
 }
 
@@ -89,7 +91,8 @@ function chainPath(move, boss, target, aim) {
 // Dry ground left by a wave. The first patch is the nearest one the partner can
 // walk to without rounding the boss; the rest lie across the court. None touches
 // a patch of the wave before, and none is under the partner's feet already.
-const shore = Array.from({length:96},(_,i)=>({x:x+rx*Math.cos(i*TAU/96),y:y+ry*Math.sin(i*TAU/96)}));
+const ring = k => Array.from({length:96},(_,i)=>({x:x+rx*k*Math.cos(i*TAU/96),y:y+ry*k*Math.sin(i*TAU/96)}));
+const shore = ring(1);
 function dryGround(move, boss, target, old) {
   const r = move.radius, dry = [], away = bearing(boss,target);
   const free = p => courtRatio(p.x,p.y,r+14)<=1 && range(p,boss)>=r+124 && range(p,target)>=r+64 &&
@@ -162,7 +165,7 @@ export function bossWarning(move, boss, target, old=[]) {
       break;
     }
     case 'GAPS':
-      areas = gapAreas(boss, aim, move.inner, move.outer);
+      areas = gapAreas(boss, aim, move.inner, move.outer, move.wedge);
       break;
     case 'ARC': areas = [[{x,y}, ...arc(boss, move.radius, aim-move.arc/2, move.arc, 32)]]; break;
     case 'CHASE': case 'BREACH': areas = [disk(boss)]; break;
@@ -186,11 +189,13 @@ export function bossWarning(move, boss, target, old=[]) {
       parts = Array.from({length:move.count},(_,i)=>sectorPart(boss,0,move.radius,aim+((move.count-2)/2-i)*move.arc,move.arc,i*move.gap,move.windup+i*move.gap));
       areas = parts.flatMap(p=>p.areas);
       break;
+    // The last phase's big one: the whole court but its outermost ring. Measured from the court, not from the boss.
+    case 'ALL': areas = [ring(move.reach)]; break;
     case 'UNDERTOW': areas = [shore]; dry = dryGround(move,boss,target,old); break;
     default: throw new RangeError('Unknown Journey attack '+move.shape);
   }
   const w = { x, y, aim, shape:move.shape, radius:move.radius, arc:move.arc, inner:move.inner, outer:move.outer,
-    width:move.width, length:move.length, centres, areas:dry||parts ? areas : areas.map(clip).filter(p => p.length>=3) };
+    width:move.width, length:move.length, wedge:move.wedge, reach:move.reach, centres, areas:dry||parts ? areas : areas.map(clip).filter(p => p.length>=3) };
   if (dry) Object.assign(w,{dry,old:old.map(p=>({...p}))});
   if (parts) Object.assign(w,{parts,clock:0,span:parts.at(-1).at+(move.shape==='TRAIL' ? (move.count-1)*move.gap : 0)});
   return w;
@@ -211,12 +216,13 @@ export function bossFill(w, t) {
     });
   });
   if (w.shape === 'UNDERTOW') return [];
+  if (w.shape === 'ALL') return [ring(w.reach*t)];
   if (w.shape === 'TAIL') {
     const r=w.inner+(w.outer-w.inner)*t, a=w.aim-w.arc/2;
     return [clip([...arc(w,r,a,w.arc,36),...arc(w,w.inner,a+w.arc,-w.arc,36)])].filter(p=>p.length>=3);
   }
   if (w.shape === 'GAPS') {
-    return gapAreas(w,w.aim,w.inner,w.inner+(w.outer-w.inner)*t).map(clip).filter(a=>a.length>=3);
+    return gapAreas(w,w.aim,w.inner,w.inner+(w.outer-w.inner)*t,w.wedge).map(clip).filter(a=>a.length>=3);
   }
   if (w.shape === 'LANE') {
     const dx=Math.cos(w.aim), dy=Math.sin(w.aim);
@@ -266,8 +272,8 @@ export function bossReplayInput(input) {
 }
 
 export function createBossFight(spec, body, player, { emit, damage, perfectDodge, facing8 }) {
-  const home = { x:body.x, y:body.y };
-  const state = { leash:spec.leash, phase:1, action:'ENTER', left:0, age:0, serial:0, warning:null, impact:null, multiplier:1 };
+  const home = { x:body.x, y:body.y }, tempo = spec.tempo ?? 1;
+  const state = { tier:spec.tier ?? 'NORMAL', leash:spec.leash, phase:1, action:'ENTER', left:0, age:0, serial:0, warning:null, impact:null, multiplier:1 };
   let anchor = home;
   let string = 0, index = 0, stepFrom, stepTo, duration, autoGoal, dry = [];
   const current = () => spec.phases[state.phase-1].strings[string];
@@ -284,12 +290,14 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
   }
   function walk() {
     state.move = current()[index];
-    const chase = spec.moves[state.move].shape === 'CHASE' || spec.moves[state.move].shape === 'BREACH';
-    enter('WALK', chase ? 1.14 : index ? .36 : 1.14);
+    const shape = spec.moves[state.move].shape, chase = shape === 'CHASE' || shape === 'BREACH';
+    enter('WALK', (chase || !index ? 1.14 : .36)/tempo);
     stepFrom = { x:body.x, y:body.y };
     const turn = state.serial%2 ? 1 : -1;
     const angle = bearing(body, player) + (chase ? 0 : turn*(range(body,player)<210 ? 1.7 : .43));
-    const dest = point(body, angle, spec.stride*duration*(chase ? 2.3 : 1));
+    // The big one is always called from the middle of the court.
+    if (shape === 'ALL') { stepTo = home; return; }
+    const dest = point(body, angle, spec.stride*duration*tempo*(chase ? 2.3 : 1));
     stepTo = point(home, bearing(home,dest), Math.min(spec.leash, range(home,dest)));
     if (range(stepTo,body)<24) stepTo = point(home, bearing(home,body)+turn*.52, spec.leash*.83);
   }
@@ -304,8 +312,9 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
   function strike(w, area) {
     if (w.struck || !bossContains(area,player)) return;
     w.struck = true;
-    if (player.dashGrace>0) perfectDodge(area.x,area.y);
-    else damage(Math.round(player.maxHp*spec.moves[state.move].damage),area);
+    const move = spec.moves[state.move], sweep = move.shape==='ALL';
+    if (player.dashGrace>0 && !sweep) perfectDodge(area.x,area.y);
+    else damage(Math.round(player.maxHp*move.damage),area,{ sweep, lethal:spec.lethal===true });
   }
   // Each part lands where it was drawn. A trail drops its next ring where the partner stands now.
   function beats(dt) {
@@ -359,7 +368,7 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
         cue('LAND');
         strike(w,w);
       }
-      enter('LAND',.32);
+      enter('LAND',.32/tempo);
       return;
     }
     const next = spec.phases[state.phase];
@@ -380,7 +389,7 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
       const rest = spec.moves[state.move].rest ?? spec.rest;
       string = (string+1)%spec.phases[state.phase-1].strings.length;
       index = 0;
-      enter('REST',rest); cue('REST'); return;
+      enter('REST',rest/tempo); cue('REST'); return;
     }
     walk();
   }
@@ -404,6 +413,7 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
   // nearest clear point on a walkable spoke. Leave attacks to the relay AI.
   function assist(input) {
     const w = state.warning;
+    if (w?.reach) return sweeping(w,input);
     if (!w || w.serial%2===0 || state.left > w.windup-.23) return input;
     if (w.parts?.[0].arc) return crossing(w,input);
     if (w.dry && !autoGoal && bossContains(w,player)) autoGoal = [...w.dry].sort((a,b)=>range(a,player)-range(b,player))[0];
@@ -421,6 +431,19 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     const d = Math.max(25,range(player,autoGoal));
     return { ...input, moveX:(autoGoal.x-player.x)/d, moveY:(autoGoal.y-player.y)/d, dash:false };
   }
+  // Nothing but a raised guard or the outer ring answers the big one. AUTO guards when it can and runs when it cannot.
+  function sweeping(w, input) {
+    if (state.left > w.windup-.23) return input;
+    const calm = { ...input, cast:null, ult:false, fire:false, tactical:false, dash:false };
+    if ((player.guardTimer ?? 0)>0 || (player.barrier ?? 0)>0) return { ...calm, moveX:0, moveY:0 };
+    if ((player.guardCooldown ?? 0) <= Math.max(0,state.left-.3)) return state.left>.75 ? { ...input, dash:false }
+      : { ...calm, moveX:0, moveY:0, guard:state.left<.3 };
+    // Once on the ring it stays there until the blow has landed.
+    if (courtRatio(player.x,player.y)>(1+w.reach)/2-.01) return { ...calm, moveX:0, moveY:0 };
+    const dx = (player.x-x)/rx, dy = (player.y-y)/ry, d = Math.hypot(dx*rx,dy*ry) || 1;
+    return { ...calm, moveX:d>1 ? dx*rx/d : 0, moveY:d>1 ? dy*ry/d : 1, dash:player.dashCharges>0 };
+  }
+
   // Ground that was just struck is safe, so leave only what lands on the partner next and what follows at once.
   function crossing(w, input) {
     const due = w.parts.filter(p=>!p.done && bossContains(p,player)).sort((a,b)=>a.at-b.at)[0];
