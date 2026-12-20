@@ -109,7 +109,8 @@ test('shared skills have identical files and contents across .agents and .claude
   const folders = dir => readdirSync(dir, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);
   const copies = new Set(folders(claude));
   const shared = folders(agents).filter(name => copies.has(name));
-  assert.ok(shared.length, 'no shared skills found');
+  // Named, so that deleting or renaming one whole copy fails too.
+  for (const name of ['championship-art-production', 'hd2d-cage-world', 'juicy-monster-ui']) assert.ok(shared.includes(name), `${name} is missing on one side`);
   const files = dir => readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter(entry => entry.isFile()).map(entry => path.relative(dir, path.join(entry.parentPath, entry.name))).sort();
   // Keep every byte except the CR in CRLF, even for non-UTF-8 references.

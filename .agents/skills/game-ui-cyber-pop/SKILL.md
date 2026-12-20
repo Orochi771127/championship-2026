@@ -1,6 +1,6 @@
 ---
 name: game-ui-cyber-pop
-description: De-tabularized Cyber Pop handheld arcade UI/HUD design constitution for Cyber Partner: Tournament. Enforces thick ink borders + 3D hard drop shadows ONLY on clickable controls, borderless non-interactive labels, break-out enlarged character card framing, zero text overflow at 375px narrow portrait width, and strict preservation of existing DOM hooks, event bindings, and #cm-title zero-diff. Use whenever redesigning or polishing in-game HUD, cards, sheets, drawers, shop, codex, roster, or battle overlays.
+description: "De-tabularized Cyber Pop handheld arcade UI/HUD design constitution for Cyber Partner: Tournament. Enforces thick ink borders + 3D hard drop shadows ONLY on clickable controls, borderless non-interactive labels, break-out enlarged character card framing, zero text overflow at 375px narrow portrait width, and strict preservation of existing DOM hooks, event bindings, and #cm-title zero-diff. Use whenever redesigning or polishing in-game HUD, cards, sheets, drawers, shop, codex, roster, or battle overlays."
 ---
 
 # Game UI Cyber Pop — 去表格化潮玩賽博掌機介面憲法

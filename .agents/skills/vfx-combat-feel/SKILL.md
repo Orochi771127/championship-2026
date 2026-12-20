@@ -1,6 +1,6 @@
 ---
 name: vfx-combat-feel
-description: Combat skill animation and VFX craft standard for Cyber Partner: Tournament. Enforces the 5-beat combat rhythm (anticipation, non-linear release/trail, impact point with 40-70ms hit-stop/flash/micro-shake, dual-layer impact particles, afterimage dissipation), bans pure linear constant-velocity motion, and sets per-move particle caps and mobile 60fps memory-safe budgets. Use whenever creating, tuning, or reviewing battle skill VFX, projectiles, melee swings, hit reactions, or sandbox previews.
+description: "Combat skill animation and VFX craft standard for Cyber Partner: Tournament. Enforces the 5-beat combat rhythm (anticipation, non-linear release/trail, impact point with 40-70ms hit-stop/flash/micro-shake, dual-layer impact particles, afterimage dissipation), bans pure linear constant-velocity motion, and sets per-move particle caps and mobile 60fps memory-safe budgets. Use whenever creating, tuning, or reviewing battle skill VFX, projectiles, melee swings, hit reactions, or sandbox previews."
 ---
 
 # VFX Combat Feel — 技能打擊感與演出憲法

@@ -1,6 +1,6 @@
 ---
 name: juicy-monster-ui
-description: In-game HUD rules for Cyber Partner: Tournament (arcade theme) — ranch/build dock, partner inspector, hunt visor, battle HUD, shop/codex, evolution surge. Use when laying out, animating or sounding any in-game HUD. Never applies to the title, logo, main menu or opening.
+description: "In-game HUD rules for Cyber Partner: Tournament (arcade theme) — ranch/build dock, partner inspector, hunt visor, battle HUD, shop/codex, evolution surge. Use when laying out, animating or sounding any in-game HUD. Never applies to the title, logo, main menu or opening."
 ---
 
 # Juicy monster UI — in-game HUD only
@@ -122,7 +122,8 @@ and picking agree at every pitch; keep it green.
   Follow [hd2d-cage-world](../hd2d-cage-world/SKILL.md) (Owner 2026-11-02).
   Same-series, same-height edges lose their border even where crossing is
   closed. No painted strip or threshold. Only beaches use `createRanchWaterSeam`.
-  Show bridges and allow crossing only where the walk rule opens a passage.
+  The editor shows bridges, and partners cross, only where the walk rule opens
+  a passage.
 - Never animate `transform` forever on a button gates click (Playwright waits
   for a stable box); pulse with `filter` or `box-shadow`.
 
@@ -130,10 +131,11 @@ and picking agree at every pitch; keep it green.
 
 - Title zero-diff: compare title / menu / opening computed styles against live
   main in desktop, portrait and landscape (all three must report 0 diff).
-- Hex checks: build, merge, walk and save a layout.
+- Hex checks: build, merge, walk and save a layout; 100-cell performance.
   `tests/championship-cage100-browser.cjs` checks unlocking 100 cells, repeat
   purchases, placement, save/reload, moving and withdrawing copies, and mobile
-  editor overflow. It does not measure rendering performance.
+  editor overflow. `tests/championship-cage100-performance-browser.cjs` measures
+  performance (`tests/README.md` says how to prepare and run it).
 - For sound changes, trigger real actions and listen live or review a recording
   with audio. Note the scene and timestamps, check playback counts, mute and
   volume, and verify cleanup on exit.

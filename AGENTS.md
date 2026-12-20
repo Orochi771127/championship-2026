@@ -4,7 +4,7 @@ This is the standalone product authority for **Cyber Partner: Tournament / 網�
 
 ## HIVEMIND · Codex and Claude
 
-At the start of every project conversation run `node scripts/hivemind.mjs start` from the repository root. If the workspace entry already ran `start` successfully for this repository in the same conversation, do not repeat it. This is read-only. Check a relevant `brief ID` before resuming. Do not ask the Owner to operate the tool. Discussion, support and verification alone do not create development assignments.
+At the start of every project conversation run `node scripts/hivemind.mjs start` from the repository root. This is read-only. Check a relevant `brief ID` before resuming. Do not ask the Owner to operate the tool. Discussion, support and verification alone do not create development assignments.
 
 For authorized development on a configured machine, use the [local workflow](scripts/hivemind/README.md) automatically. On a clean, current worktree record this batch's rules, paths and checks outside Git. Run `plan` then `claim` before editing. Keep its short link visible in the tool result. For a new PR or additional session on the same task run `begin` on its feature branch. One task per PR. Respect active owners. Report exceptions and evidence via `handoff` and review before local `close`. Keep cost collection local. No transcript data in commits or PRs. When the local meter is unavailable, report the gap and continue authorized work with the repository's ownership rules. Neither a task nor a local closure grants Git or publication authority.
 
@@ -90,7 +90,7 @@ Rules:
    - 不得修改 `#cm-title` 標題與開場畫面樣式（維持 title zero-diff）；禁止在即時 PixiJS Canvas 上疊加 `backdrop-filter` 以避免行動端 GPU read-back 掉幀。
 3. **視覺閉環強制驗收與主觀調整三輪上限（嚴禁盲改）**
    - 任何視覺改動須以真實瀏覽器渲染 `375x812` 手機直屏，保留截圖或連續動作證據，確認 Console 0 錯誤、零溢位與零洩漏。優先用 `/browser`，可用同等受控瀏覽器（如 Playwright）。無瀏覽器時標記「未驗證」。
-   - 主觀視覺調整最多 **3 輪**。其後僅依 `visual-qa-loop` Step 5 修復授權內的既有客觀缺陷，彙報各輪前後對比、證據路徑、量測結果與待決事項。
+   - 主觀視覺調整最多 **3 輪**。其後僅依 `visual-qa-loop` Step 5 修復第 3 輪前已列入清單、由量測判定的缺陷，合計最多 2 次，彙報各輪前後對比、證據路徑、量測結果與待決事項。
 
 ### Harness 資產索引
 

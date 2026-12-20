@@ -9,7 +9,7 @@ description: "Mobile-first (375x812) visual QA for Cyber Partner: Tournament. Pr
 
 ## 硬性紀律
 
-- **必須以真實瀏覽器渲染並保存畫面證據。** 優先使用 `/browser`，可用能提供同等視口、互動、畫面、Console 與量測證據的受控瀏覽器（如 Playwright）。無瀏覽器時視覺驗收標記「未驗證」。
+- **未經真實瀏覽器渲染並保存截圖或錄影，不得宣告視覺任務完成。** 優先使用 `/browser`，可用能提供同等視口、互動、畫面、Console 與量測證據的受控瀏覽器（如 Playwright）。無瀏覽器時視覺驗收標記「未驗證」。
 - **主觀視覺調整最多 3 輪**，第 3 輪後依 Step 5 處理剩餘缺陷。
 - **先寫客觀缺陷清單，再改程式碼**：每輪修訂前必須以「元件／時間點、實測現象、預期標準、嚴重度」列出缺陷，禁止無根據亂調數值。
 
@@ -67,7 +67,7 @@ description: "Mobile-first (375x812) visual QA for Cyber Partner: Tournament. Pr
 每輪驗收產出以下精簡表單：
 
 ```markdown
-### Visual QA Round <1|2|3>
+### Visual QA Round <1|2|3> 或 Fix pass <1|2>
 - Viewport: 375x812 | Target: <URL> | Artifacts: <截圖/錄影路徑>
 - Console Errors: 0 | Overflow: PASS/FAIL | Leak Check (live=0): PASS/FAIL
 
@@ -78,5 +78,5 @@ description: "Mobile-first (375x812) visual QA for Cyber Partner: Tournament. Pr
 
 - **終止條件**：
   - 僅當**所有適用硬性檢查均有證據通過，且 P0 = 0、P1 = 0** 才可判為 PASS。未執行或無法量測須據實標記，不得算作通過。
-  - 未滿 3 輪時，依缺陷清單修訂並重驗。第 3 輪後停止主觀調整，只能在原授權範圍內修復已記錄、可重現且能由既有檢查判定的缺陷。每次修復後重驗，若無進展、需改變設計決策或超出授權，立即停止該項並報告。
+  - 未滿 3 輪時，依缺陷清單修訂並重驗。第 3 輪後停止主觀調整，只能在原授權範圍內修復第 3 輪結束前已列入清單、可重現，且由量測判定的缺陷：Console 錯誤、溢位或裁切、重疊、觸控區小於 44px、`live` 未歸零。靠肉眼判斷的項目（節奏、亮度、構圖、去框）不在此列。這類修復全部合計最多 2 次，每次修復後重驗，若無進展、需改變設計決策或超出授權，立即停止並報告。
   - 彙報各輪前後對比、Artifact 路徑、量測與重驗結果，列出剩餘問題供使用者決策。
