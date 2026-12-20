@@ -12,6 +12,17 @@ export const GRADE_AURA = Object.freeze({
   UR: Object.freeze({kind: 2, ring: 0xff5fd2, colors: GRADE_AURA_RAINBOW, cycleMs: 3600})
 });
 
+// BOSS_TIERS_20261220: a gatekeeper beaten at 巔峰 leaves its ring on the player's own partner of that species: two
+// colours, a turning row of marks and a low light. Looks only, and quieter than an awakening's halo.
+export const BOSS_GLOW = Object.freeze({
+  '1-6': Object.freeze({ring: 0x7ee05a, mark: 0xffe27a, marks: 5}),
+  '2-6': Object.freeze({ring: 0x47c8ff, mark: 0xffe14d, marks: 6}),
+  '3-6': Object.freeze({ring: 0xff7a2e, mark: 0xffd04a, marks: 5}),
+  '4-6': Object.freeze({ring: 0x8fe9ff, mark: 0xffffff, marks: 4}),
+  '5-6': Object.freeze({ring: 0xf2c46b, mark: 0xfff4d6, marks: 8}),
+  '6-6': Object.freeze({ring: 0xa46bff, mark: 0xffc65c, marks: 6})
+});
+
 const lerp = (a, b, k) => {
   const ch = s => Math.round(((a >> s) & 255) + ((((b >> s) & 255) - ((a >> s) & 255)) * k));
   return (ch(16) << 16) | (ch(8) << 8) | ch(0);
@@ -23,15 +34,18 @@ export function gradeAuraId(grade) {
 }
 /** The look at time `ms`: shader kind (1 S, 2 UR), shader time (s) and the ring colour. Reduced motion holds still. */
 export function gradeAuraLook(grade, ms = 0, {reducedMotion = false} = {}) {
-  const id = gradeAuraId(grade);
-  if (!id) return null;
-  const rule = GRADE_AURA[id], t = reducedMotion ? 0 : Math.max(0, Number(ms) || 0);
+  const id = gradeAuraId(grade), glow = BOSS_GLOW[grade?.glow] ?? null;
+  if (!id && !glow) return null;
+  const t = reducedMotion ? 0 : Math.max(0, Number(ms) || 0);
+  const crest = glow ? Object.freeze({key: grade.glow, mark: glow.mark, marks: glow.marks, turn: t / 9000 * Math.PI * 2}) : null;
+  if (!id) return Object.freeze({grade: null, kind: 0, time: t / 1000, ring: glow.ring, rainbow: false, still: reducedMotion, crest});
+  const rule = GRADE_AURA[id];
   let ring = rule.ring;
   if (rule.colors.length > 1 && rule.cycleMs > 0) {
     const pos = (t % rule.cycleMs) / rule.cycleMs * rule.colors.length, i = Math.floor(pos);
     ring = lerp(rule.colors[i % rule.colors.length], rule.colors[(i + 1) % rule.colors.length], pos - i);
   }
-  return Object.freeze({grade: id, kind: rule.kind, time: t / 1000, ring, rainbow: rule.colors.length > 1, still: reducedMotion});
+  return Object.freeze({grade: id, kind: rule.kind, time: t / 1000, ring: glow?.ring ?? ring, rainbow: rule.colors.length > 1, still: reducedMotion, crest});
 }
 
 /**
@@ -141,8 +155,8 @@ export function createPixiGradeAura(PIXI, layer, {label = 'grade look', renderer
     foil, ring,
     sync(look, sprite, feet, {zIndex = sprite?.zIndex ?? 0, alpha = 1, texel = 2} = {}) {
       if (!look || !sprite || sprite.visible === false || !feet) { this.hide(); return; }
-      if (foil) {
-        foil.visible = true; foil.texture = sprite.texture; foil.anchor.copyFrom(sprite.anchor);
+      if (foil) foil.visible = look.kind > 0;
+      if (foil?.visible) { foil.texture = sprite.texture; foil.anchor.copyFrom(sprite.anchor);
         foil.scale.copyFrom(sprite.scale); foil.position.copyFrom(sprite.position); foil.rotation = sprite.rotation;
         foil.zIndex = zIndex + 0.006; foil.alpha = alpha;
         const u = filter.resources.gradeFoil.uniforms;
@@ -152,6 +166,13 @@ export function createPixiGradeAura(PIXI, layer, {label = 'grade look', renderer
       ring.clear()
         .ellipse(feet.x, feet.y, w * 0.62, h * 0.62 + 2).stroke({width: 4, color: look.ring, alpha: 0.18 * alpha})
         .ellipse(feet.x, feet.y, w * 0.55, h * 0.55).stroke({width: 2, color: look.ring, alpha: 0.85 * alpha});
+      if (look.crest) {
+        ring.ellipse(feet.x, feet.y, w * 0.72, h * 0.72).stroke({width: 2, color: look.crest.mark, alpha: 0.5 * alpha});
+        for (let i = 0; i < look.crest.marks; i += 1) {
+          const a = look.crest.turn + i / look.crest.marks * Math.PI * 2, x = feet.x + Math.cos(a) * w * 0.72, y = feet.y + Math.sin(a) * h * 0.72;
+          ring.poly([x - 5, y, x, y - 4, x + 5, y, x, y + 4]).fill({color: look.crest.mark, alpha: 0.9 * alpha});
+        }
+      }
       ring.zIndex = zIndex - 0.02; ring.visible = true;
     },
     hide() { if (foil) foil.visible = false; ring.visible = false; },

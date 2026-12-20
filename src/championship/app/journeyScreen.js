@@ -13,6 +13,9 @@ import { uiText } from "../text/uiText.js";
 import { taxonomyText } from "../text/taxonomyText.js";
 import { partnerTendencyText } from "../contracts/productPartnerTendency.js";
 import { CYBER_DUNGEON_SECTORS } from "../contracts/productCyberDungeon.js";
+import { plate, frameThumb } from "./tamerTitlesPage.js";
+import { describeTitle } from "../contracts/tamerTitles.js";
+import { BOSS_TIERS } from "../modes/dataArena/dataArenaBossData.js";
 import { CAMPAIGN_ZONE_CHEST } from "../contracts/productCampaign.js";
 import { journeyTabShown, retiredJourneyTabs, JOURNEY_HOME_TAB } from "../contracts/productJourney.js";
 import { tamerShownLevel, TAMER_SHOWN_LEVEL_MAX } from "../contracts/productTamerTalents.js";
@@ -137,7 +140,7 @@ export function createJourneyScreen(host) {
   let tab = host.prefill?.tab ?? JOURNEY_HOME_TAB, candidates = [], selectedFloor = null, team = [], busy = false, disposed = false;
   // FIRST_STEPS_20261211: arriving from the ranch's goal line (`prefill.coach`), the key to press is marked.
   let coach = host.prefill?.coach ?? null, coachShown = false;
-  let selectedZone = host.prefill?.zone ?? null, selectedStage = null, dismissedWaveRunId = null, selectedDungeonSector = 1;
+  let selectedZone = host.prefill?.zone ?? null, selectedStage = host.prefill?.stage ?? null, selectedTier = host.prefill?.tier ?? "NORMAL", dismissedWaveRunId = null, selectedDungeonSector = 1;
   // Batch B: which run the player armed the 超頻協議 for (spent only when the run starts), the supply offer's
   // chosen item and the last purchase (its effect plays on the freshly painted card).
   const overclockArmed = { TOWER: false, ZONE: false };
@@ -366,6 +369,22 @@ export function createJourneyScreen(host) {
   // 超頻協議 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B): a key on the tower floor and the zone stage. It only
   // arms the next run; the stake is spent when that run starts. Hidden below Lv.50, greyed out with its reason
   // (ENDGAME_BALANCE_20261208: a floor or zone behind the front line reads 只限最前線).
+  /** What a harder gatekeeper gives: the title plate, the frame or the glowing partner as a picture, then the numbers. */
+  function tierPrize(st, tier) {
+    const prize = tier.prize, chip = (text, gem = false) => el("span", `cm-journey__reward${gem ? " cm-journey__reward--gem" : ""}`, text);
+    const nodes = [el("span", "cm-journey__rewards-title", t("tower.rewards"))];
+    if (prize.title) nodes.push(plate(describeTitle(prize.title)));
+    if (prize.frame) nodes.push(frameThumb(prize.frame), el("b", "cm-journey__prize-name", t("tier.framePrize", { name: describeTitle(prize.frame).name })));
+    if (prize.glow) {
+      const face = portrait(host.speciesPortrait(Number(st.lead.slice(8))), "cm-journey__face cm-journey__face--glow");
+      nodes.push(face, el("b", "cm-journey__prize-name", t("tier.glowPrize", { name: host.speciesName?.(st.lead) ?? "" })));
+    }
+    nodes.push(chip(t("tower.crystals", { value: (tier.beaten ? prize.again : prize.crystals).toLocaleString() })));
+    if (!tier.beaten && prize.tickets) nodes.push(chip(t("tower.tickets", { value: prize.tickets })));
+    if (!tier.beaten && prize.diamonds) nodes.push(chip(t("tier.diamonds", { diamonds: prize.diamonds }), true));
+    return nodes;
+  }
+
   function overclockChip(mode, target = null) {
     const frame = host.workshop?.overclock?.(mode, target) ?? null;
     if (!frame?.open) { overclockArmed[mode] = false; return null; }
@@ -873,6 +892,10 @@ export function createJourneyScreen(host) {
     pin.append(glyph("pin"));
     map.append(placeOnMap(pin, journeyZoneRoutePoint(zone.zone, pinChapter ? pinChapter.at : frontier)));
     const st = zone.stages[selectedStage - 1];
+    // BOSS_TIERS_20261220: a beaten gatekeeper can be fought again, harder. The strength picked here is what the key starts.
+    const tiers = st.tiers?.[0].beaten ? st.tiers : null;
+    const tier = tiers?.find((row) => row.tier === selectedTier && row.open && row.tier !== "NORMAL") ?? null;
+    const tierName = (id) => t(`tier.${id}`);
     const detail = el("div", "cm-journey__detail");
     const title = el("p", "cm-journey__stage-title");
     title.append(portrait(host.speciesPortrait(Number(st.lead.slice(8))), "cm-journey__face cm-journey__face--small"), el("b", "", `${zone.zone}-${st.stage}`),
@@ -881,6 +904,8 @@ export function createJourneyScreen(host) {
     rewards.append(el("span", "cm-journey__rewards-title", t("tower.rewards")), el("span", "cm-journey__reward", t("tower.crystals", { value: st.rewards.crystals.toLocaleString() })));
     if (st.rewards.tickets) rewards.append(el("span", "cm-journey__reward", t("tower.tickets", { value: st.rewards.tickets })));
     if (st.stars > 0) rewards.dataset.claimed = "true";
+    if (tier) rewards.replaceChildren(...tierPrize(st, tier));
+    if (tier) rewards.dataset.claimed = String(tier.beaten);
     // STAGE_MECHANICS_20261215: the stage's one special rule, read before the fight -- mark, name, one line.
     if (st.mechanic) {
       const mechanic = el("p", "cm-journey__mechanic");
@@ -889,16 +914,42 @@ export function createJourneyScreen(host) {
       mechanic.setAttribute("aria-label", `${t("mechanic.label")}: ${t(`mechanic.${st.mechanic}.name`)}`);
       detail.append(title, mechanic, rewards);
     } else detail.append(title, rewards);
+    if (tiers) {
+      const picker = el("div", "cm-journey__tiers");
+      picker.setAttribute("role", "group");
+      picker.setAttribute("aria-label", t("tier.label"));
+      for (const row of tiers) {
+        const key = button("cm-journey__tier cm-arcade-key", tierName(row.tier), () => {
+          if (!row.open) { say(row.waits === "STORY" ? t("tier.waitsStory") : t("tier.waitsPrev", { tier: tierName(row.waits) })); requestArcadeFx(key, "denied"); return; }
+          selectedTier = row.tier; paint();
+        });
+        key.dataset.tier = row.tier;
+        key.dataset.state = row.open ? row.beaten ? "beaten" : "open" : "locked";
+        key.setAttribute("aria-pressed", String((tier?.tier ?? "NORMAL") === row.tier));
+        if (!row.open) { const lock = tamerEmblem("lock-rank", { size: 14 }); if (lock) key.append(lock); }
+        else if (row.beaten) key.setAttribute("aria-label", `${tierName(row.tier)}・${t("tier.beaten")}`);
+        picker.append(key);
+      }
+      title.after(picker);
+      if (tier) {
+        const rule = BOSS_TIERS[tier.tier], more = (value) => Math.round((value - 1) * 100);
+        const terms = el("p", "cm-journey__tier-terms");
+        terms.dataset.tier = tier.tier;
+        terms.append(el("span", "", t("tier.terms", { hp: more(rule.hp), power: more(rule.power), tempo: more(rule.tempo) })), ...(rule.lethal ? [el("b", "", t("tier.lethal"))] : []));
+        rewards.before(terms);
+      }
+    }
     const actions = el("div", "cm-journey__pod-actions");
-    const go = button(`${panel.querySelector?.(".cm-journey__next") ? "cm-journey__key" : "cm-journey__go"} cm-arcade-key`, t("stage.challenge", { zone: zone.zone, stage: st.stage }), async () => {
+    const go = button(`${panel.querySelector?.(".cm-journey__next") ? "cm-journey__key" : "cm-journey__go"} cm-arcade-key`, tier ? t("tier.go", { zone: zone.zone, stage: st.stage, tier: tierName(tier.tier) }) : t("stage.challenge", { zone: zone.zone, stage: st.stage }), async () => {
       const overclock = overclockArmed.ZONE;
       overclockArmed.ZONE = false;
-      const result = await host.challengeZone(zone.zone, st.stage, overclock);
+      const result = await host.challengeZone(zone.zone, st.stage, overclock && !tier, tier?.tier ?? "NORMAL");
       if (result?.ok === false && !disposed) { say(result.needs ? waitsFor(result.needs) : reasonText(result.reason)); requestArcadeFx(go, "denied"); paint(); }
     });
     go.dataset.journeyAction = "zone";
     go.disabled = !st.open;
-    const overclock = st.open ? overclockChip("ZONE", zone.zone) : null;
+    if (tier) overclockArmed.ZONE = false;
+    const overclock = st.open && !tier ? overclockChip("ZONE", zone.zone) : null;
     if (overclock) detail.append(overclock);
     const sweep = button("cm-journey__key cm-arcade-key", `${t("stage.sweep")}・${t("stage.sweepLeft", { n: frame.sweepsLeft })}`, () => {
       const result = host.sweep(zone.zone, st.stage);
@@ -907,7 +958,7 @@ export function createJourneyScreen(host) {
     });
     sweep.dataset.journeyAction = "sweep";
     sweep.disabled = st.stars < 3 || frame.sweepsLeft <= 0;
-    actions.append(go, sweep);
+    actions.append(go, ...(tier ? [] : [sweep]));
     detail.append(actions);
     const field = el("div", "cm-journey__field");
     field.append(map, detail);

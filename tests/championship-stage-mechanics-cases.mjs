@@ -211,7 +211,7 @@ test('the rule reaches the player: stage card, team screen and the HUD', () => {
   const app = source('src/championship/app/championshipStandaloneApp.js'), main = source('src/championship/app/main.js');
   const screen = source('src/championship/app/dataArenaScreen.js'), journey = source('src/championship/app/journeyScreen.js');
   const scene = source('src/championship/presentation/dataArena/dataArenaPixiScene.js');
-  assert.match(app, /rivals:campaignRivals\(zone,stage\),mechanic:campaignMechanic\(zone,stage\)\}/);
+  assert.match(app, /rivals:campaignRivals\(zone,stage\),mechanic:campaignMechanic\(zone,stage,tier\)\}/);
   assert.match(app, /mechanic:campaignMechanic\(zone\.zone,stage\)\?\.id\?\?null/);
   assert.match(main, /mechanic: begun\.mechanic \?\? null,/);
   assert.match(main, /journeyText\(`mechanic\.\$\{begun\.mechanic\.id\}\.rule`\)/);

@@ -1,10 +1,11 @@
-import { describeTitle, matchTitleKey, TITLE_MATCH_COUNT } from "../contracts/tamerTitles.js";
-import { renderTamerBragCard, releaseBragCardCanvas, titlePlateSrc } from "../presentation/tamerBragCardGenerator.js";
+import { describeTitle, matchTitleKey, TITLE_MATCH_COUNT, BOSS_TITLE_KEYS } from "../contracts/tamerTitles.js";
+import { renderTamerBragCard, releaseBragCardCanvas, titlePlateSrc, titlePlatePale, titlePlateCut, bragFrameThumb } from "../presentation/tamerBragCardGenerator.js";
 import { withUiIcon } from "../presentation/uiIconArt.js";
 import { titleText as t } from "../text/tamerTitleText.js";
 import { titleEventText } from "../text/zhHant.js";
 import { showHant } from "../text/zhHans.js";
 import { socialText } from "../text/socialText.js";
+import { journeyText } from "../text/journeyText.js";
 import { showChoiceDialog } from "./uiDialog.js";
 
 function node(tag, cls, text = "") {
@@ -27,12 +28,13 @@ export function titleEntry(label, open) {
   return key;
 }
 
-function plate(title, locked = false) {
+export function plate(title, locked = false) {
   const el = node("span", "cm-wear-plate", title ? showHant(title.name) : "");
   if (!title) el.classList.add("is-empty");
   else {
     el.style.borderImageSource = "url(" + titlePlateSrc(title.plate) + ")";
-    if (title.plate !== "gold") el.classList.add("is-pale");
+    if (titlePlatePale(title.plate)) el.classList.add("is-pale");
+    if (titlePlateCut(title.plate) !== 144) el.classList.add("is-crest");
   }
   if (locked) {
     el.classList.add("is-locked");
@@ -52,8 +54,35 @@ export function profileTitle(titles) {
   return row;
 }
 
-export function medalTitle(titles, id, earned, result = false) {
-  const key = matchTitleKey(id), title = describeTitle(key);
+/** A card frame as a small picture, with the name of the title on it. */
+export function frameThumb(key) {
+  const el = node("span", "cm-wear-frame");
+  const image = document.createElement("img");
+  Object.assign(image, { src: bragFrameThumb(key), alt: "", decoding: "async" });
+  el.append(image);
+  return el;
+}
+
+/** What a harder gatekeeper just gave, on the result card: the title with its "wear" key, the frame the same way. */
+export function bossPrizeNodes(titles, { titles: won = [], frames = [] } = {}) {
+  const nodes = won.map(key => titleAward(titles, key, true, true));
+  for (const key of frames) {
+    const row = node("div", "cm-wear-award");
+    const wear = button("putOn", () => {
+      if (!titles.app.wearFrame(key).ok) return;
+      wear.disabled = true;
+      wear.textContent = t("active");
+    });
+    row.append(frameThumb(key), node("strong", "cm-wear-earned", journeyText("tier.frame", { name: showHant(describeTitle(key).name) })), wear);
+    nodes.push(row);
+  }
+  return nodes;
+}
+
+export const medalTitle = (titles, id, earned, result = false) => titleAward(titles, matchTitleKey(id), earned, result);
+
+export function titleAward(titles, key, earned, result = false) {
+  const title = describeTitle(key);
   const row = node("div", "cm-wear-award");
   if (!title) return row;
   const art = plate(title, !earned);
@@ -95,7 +124,7 @@ export async function openTitles({ app, reduced, buildData }) {
   status.setAttribute("role", "status");
   const list = node("div", "cm-wear-list");
   const held = new Set(app.getTamerTitles().held);
-  const groups = [{ id: "matches", keys: Array.from({ length: TITLE_MATCH_COUNT }, (_, i) => matchTitleKey(i))
+  const groups = [{ id: "gatekeepers", keys: BOSS_TITLE_KEYS }, { id: "matches", keys: Array.from({ length: TITLE_MATCH_COUNT }, (_, i) => matchTitleKey(i))
     .sort((a, b) => Number(held.has(b)) - Number(held.has(a))) }];
   let frames = false, onlyHeld = false, version = 0;
   const input = buildData();
@@ -142,7 +171,8 @@ export async function openTitles({ app, reduced, buildData }) {
     const locked = title && !held.has(key);
     const el = button(label, () => {
       if (locked) {
-        status.textContent = t("win", titleEventText(title.recordIndex, "name", title.name));
+        status.textContent = title.recordIndex === null ? key === "boss-all" ? t("winAll") : t("winBoss", key.slice(5))
+          : t("win", titleEventText(title.recordIndex, "name", title.name));
         return;
       }
       status.textContent = "";
@@ -167,7 +197,12 @@ export async function openTitles({ app, reduced, buildData }) {
     for (const tab of preview.querySelectorAll("[data-frame-tab]"))
       tab.setAttribute("aria-pressed", String(tab.dataset.frameTab === String(frames)));
     if (frames) {
-      list.append(choice("PLAIN", "plain"), choice("FOUNDER_GOLD", "founder"));
+      list.append(choice("PLAIN", "plain"), ...app.getHeldFrames().map(key => {
+        const el = choice(key, "founder"), small = el.querySelector("small"), boss = key === "FOUNDER_GOLD" ? null : describeTitle(key);
+        el.replaceChildren(frameThumb(key), node("span", "", boss ? showHant(boss.name) : t("founder")), small);
+        el.classList.add("is-frame");
+        return el;
+      }));
     } else {
       all.setAttribute("aria-pressed", String(!onlyHeld));
       owned.setAttribute("aria-pressed", String(onlyHeld));
@@ -183,7 +218,7 @@ export async function openTitles({ app, reduced, buildData }) {
   }
 
   preview.append(card);
-  if (app.hasFounderFrame()) {
+  if (app.getHeldFrames().length) {
     const tabs = node("div", "cm-wear-tabs");
     for (const frame of [false, true]) {
       const tab = button(frame ? "frames" : "titles", () => { frames = frame; paint(); });
@@ -194,7 +229,7 @@ export async function openTitles({ app, reduced, buildData }) {
   }
   const all = button("all", () => { onlyHeld = false; paint(); });
   const owned = button("held", () => { onlyHeld = true; paint(); });
-  controls.append(node("strong", "", t("held") + " " + held.size + " / " + TITLE_MATCH_COUNT), all, owned);
+  controls.append(node("strong", "", t("held") + " " + held.size + " / " + (TITLE_MATCH_COUNT + BOSS_TITLE_KEYS.length)), all, owned);
   side.append(controls, status, list);
   page.append(preview, side);
   paint();

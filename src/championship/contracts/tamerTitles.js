@@ -24,6 +24,26 @@ export const WORN_TITLE_NAMES = Object.freeze({
   60: ["反射大師", "Master of Reflection", "反射の達人", "จ้าวแห่งการสะท้อน", "Bậc Thầy Phản Chiếu"]
 });
 
+// BOSS_TIERS_20261220: a gatekeeper beaten at 困難 gives its title, all six at 巔峰 give the last one. Each has a plate of its own.
+export const BOSS_TITLE_NAMES = Object.freeze({
+  "boss-1-6": ["撼樹者", "Treeshaker", "大樹を揺らす者", "ผู้สั่นไม้ใหญ่", "Kẻ Lay Đại Thụ"],
+  "boss-2-6": ["踏浪者", "Wavewalker", "波を踏む者", "ผู้เหยียบคลื่น", "Kẻ Đạp Sóng"],
+  "boss-3-6": ["熔岩行者", "Lavawalker", "溶岩を行く者", "ผู้เดินบนลาวา", "Kẻ Băng Dung Nham"],
+  "boss-4-6": ["破盾者", "Shieldbreaker", "盾を砕く者", "ผู้ทลายโล่", "Kẻ Phá Khiên"],
+  "boss-5-6": ["逐鷹者", "Hawkchaser", "鷹を追う者", "ผู้ไล่ตามเหยี่ยว", "Kẻ Đuổi Ưng"],
+  "boss-6-6": ["破曉者", "Daybreaker", "夜明けを呼ぶ者", "ผู้เปิดรุ่งอรุณ", "Kẻ Gọi Bình Minh"],
+  "boss-all": ["一擊未中", "Untouched", "無傷の覇者", "ไร้รอยแผล", "Không Một Vết Xước"]
+});
+export const BOSS_TITLE_KEYS = Object.freeze(Object.keys(BOSS_TITLE_NAMES));
+const TIER = Object.freeze({ HARD: 1, HELL: 2, APEX: 3 });
+/** The gatekeeper prizes a record of beaten tiers ({'1-6': 2}) holds: titles at 困難, card frames at 地獄, glows at 巔峰. */
+export function bossTierHoldings(tiers = {}) {
+  const at = rank => BOSS_TITLE_KEYS.filter(key => key !== "boss-all" && (tiers?.[key.slice(5)] ?? 0) >= rank);
+  const all = at(TIER.APEX).length === BOSS_TITLE_KEYS.length - 1 ? ["boss-all"] : [];
+  return Object.freeze({ titles: Object.freeze([...at(TIER.HARD), ...all]), frames: Object.freeze([...at(TIER.HELL), ...all]),
+    glows: Object.freeze(at(TIER.APEX).map(key => key.slice(5))) });
+}
+
 const MATCH_KEY = /^match-(\d{2})$/;
 export const matchTitleKey = recordIndex => `match-${String(recordIndex).padStart(2, "0")}`;
 function matchIndex(key) {
@@ -31,21 +51,23 @@ function matchIndex(key) {
   return Number.isInteger(index) && index < TITLE_MATCH_COUNT ? index : null;
 }
 /** The saved value, or null: an unknown key never reaches a screen. */
-export const normalizeWornTitle = key => (matchIndex(key) === null ? null : String(key));
-/** Every title the player holds, in the order of the badge collection. */
-export function heldTitles({ badges = [] } = {}) {
-  return Object.freeze([...new Set(badges)].filter(id => Number.isInteger(id) && id >= 0 && id < TITLE_MATCH_COUNT)
-    .sort((a, b) => a - b).map(matchTitleKey));
+export const normalizeWornTitle = key => (matchIndex(key) === null && !Object.hasOwn(BOSS_TITLE_NAMES, String(key ?? "")) ? null : String(key));
+/** Every title the player holds: the gatekeepers' first, then the badge collection in its order. */
+export function heldTitles({ badges = [], tiers = {} } = {}) {
+  return Object.freeze([...bossTierHoldings(tiers).titles, ...[...new Set(badges)].filter(id => Number.isInteger(id) && id >= 0 && id < TITLE_MATCH_COUNT)
+    .sort((a, b) => a - b).map(matchTitleKey)]);
 }
 /** What a title looks like: its name in the player's language and the plate it is written on (the badge's own metal). */
 export function describeTitle(key, locale = getLocale()) {
+  const boss = BOSS_TITLE_NAMES[key];
+  if (boss) return Object.freeze({ key, recordIndex: null, name: boss[LOCALE_COLUMN[locale] ?? 0], plate: key });
   const index = matchIndex(key);
   if (index === null) return null;
   const own = WORN_TITLE_NAMES[index]?.[LOCALE_COLUMN[locale] ?? 0];
   return Object.freeze({ key, recordIndex: index, name: own ?? titleEventText(index, "name", ""), plate: getMedalPresentationProfile(index)?.material ?? "gold" });
 }
 /** The title to show: the worn one, as long as the player still holds it. */
-export function shownTitle({ worn = null, badges = [] } = {}, locale = getLocale()) {
+export function shownTitle({ worn = null, badges = [], tiers = {} } = {}, locale = getLocale()) {
   const key = normalizeWornTitle(worn);
-  return key && heldTitles({ badges }).includes(key) ? describeTitle(key, locale) : null;
+  return key && heldTitles({ badges, tiers }).includes(key) ? describeTitle(key, locale) : null;
 }

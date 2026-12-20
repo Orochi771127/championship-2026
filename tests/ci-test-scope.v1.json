@@ -36,6 +36,7 @@
     "tests/championship-boss-spear-cases.mjs",
     "tests/championship-boss-lamp-cases.mjs",
     "tests/championship-boss-tier-cases.mjs",
+    "tests/championship-boss-rewards-cases.mjs",
     "tests/championship-boss-conquest-cases.mjs",
     "tests/championship-boss-tide-cases.mjs",
     "tests/championship-arena-personality-cases.mjs",

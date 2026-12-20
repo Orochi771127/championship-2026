@@ -1,4 +1,5 @@
-import { medalTitle, openTitles } from "./tamerTitlesPage.js";
+import { medalTitle, openTitles, bossPrizeNodes } from "./tamerTitlesPage.js";
+import { campaignMechanic } from "../contracts/productCampaign.js";
 import { withUiIcon } from "../presentation/uiIconArt.js";
 import {svgElement} from "../presentation/taxonomyBadgeArt.js";
 import {createResidentAssetNotice,collectRaisingInitialSequences} from './residentAssetNotice.js';
@@ -316,7 +317,7 @@ const loadBattleRuntime = async () => {
   return options => create({ aiPolicy: BATTLE_AI_POLICY, castPolicy: BATTLE_CAST_POLICY, taxonomyPolicy: BATTLE_TAXONOMY_POLICY, getBloodline: id => app?.getPartnerBloodline?.(id) ?? null,
     // Grade aura (Owner 2026-12-01): S gold, UR rainbow behind the owned partner's body.
     getStar: id => app?.getPartnerStar?.(id),
-    getGrade: id => app?.getPartnerGrade?.(id)?.grade ?? null,
+    getGrade: id => app?.getPartnerAura?.(id) ?? null,
     burstPolicy: options.mode === 3 ? "OFF" : BATTLE_BURST_POLICY,
     // Awakening raising (2026-11-02): the player calls a partner's burst; Owner 2026-11-08: only on the press.
     burstManual: true,
@@ -1268,7 +1269,7 @@ async function loadOptionalCageFieldArt(stage, { signal } = {}) {
         const field=ranchThreeField(manifest,plan,{pitch:RANCH_VIEW_PITCH});
         const threeScene=await createRanchThreeScene({stage,placements:plan.placements,field,signal,
           connections:app.getRanchExplorationFrame()?.connections??null,cagePlacements:cageFrame?.placements??[],
-          getStar:id=>app.getPartnerStar(id),getBloodline:id=>app.getPartnerBloodline?.(id)??null,getGrade:id=>app.getPartnerGrade?.(id)?.grade??null});
+          getStar:id=>app.getPartnerStar(id),getBloodline:id=>app.getPartnerBloodline?.(id)??null,getGrade:id=>app.getPartnerAura?.(id)??null});
         gradeQaRanchScene=threeScene;
         const displayObject=new PIXI.Container({label:'3D ranch metadata bridge'});
         return {assetId:'art:cage:three-20261021',field,displayObject,threeScene,update(){},
@@ -2219,7 +2220,8 @@ async function openJourney(prefill = null) {
       challenge: (floor, ids, overclock) => startTowerFloor(floor, ids, overclock),
       campaign: () => app.getCampaignFrame(),
       sweep: (zone, stage) => app.sweepCampaignStage(zone, stage),
-      challengeZone: (zone, stage, overclock) => startZoneStage(zone, stage, overclock),
+      challengeZone: (zone, stage, overclock, tier) => startZoneStage(zone, stage, overclock, tier),
+      speciesName: (speciesId) => speciesName(Number(String(speciesId).slice(8))),
       // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B: the Lv.50 結晶工坊 and the 超頻協議 keys.
       workshop: {
         frame: () => app.getWorkshopFrame?.() ?? null,
@@ -2455,12 +2457,12 @@ function returnToJourney(zone) {
   app.openBattle();
 }
 /** A Journey zone stage, fought in the Data Arena relay; leaving the arena reopens the zone. */
-async function startZoneStage(zone, stage, overclock = false) {
+async function startZoneStage(zone, stage, overclock = false, tier = 'NORMAL') {
   // One main line (Owner 2026-12-19): the map already shows a stage that waits as locked; no other way in skips a chapter.
   const needs = mainLineNeeds(mainLineNow(), `${zone}-${stage}`);
   if (needs) return { ok: false, reason: 'MAIN_LINE_LOCKED', needs };
   if (vnRun || storyRun || dataArenaSession) return;
-  const begun = app.beginCampaignStage(zone, stage);
+  const begun = app.beginCampaignStage(zone, stage, tier);
   if (!begun.ok) return begun;
   const arenaButton = document.getElementById('cm-data-arena');
   if (!arenaButton) return { ok: false, reason: 'DATA_ARENA_UNAVAILABLE' };
@@ -2469,7 +2471,8 @@ async function startZoneStage(zone, stage, overclock = false) {
   const selected = app.getSelectedCreatureId();
   const partner = storyPartner({ residents: residents.map(entry => ({ ...entry, creatureId: entry.instanceId })), selection: { creatureId: selected } });
   const params = { tamer: app.getOpeningState()?.trainerName ?? '', partner: partner?.name ?? '', partnerSpecies: partner?.portrait?.species ?? null };
-  const title = journeyText('stage.title', { zone, stage, name: journeyText(`zone.${zone}`) });
+  const harder = begun.tier !== 'NORMAL';
+  const title = journeyText('stage.title', { zone, stage, name: journeyText(`zone.${zone}`) }) + (harder ? `・${journeyText(`tier.${begun.tier}`)}` : '');
   const run = createStoryStageRun(stageId, parts => playZoneScenes(stageId, title, parts, params));
   if (!await run.enter(begun.introduced, () => {
     if (app.noteCampaignIntroduction(zone, stage)) autosave?.request('campaign-intro');
@@ -2494,6 +2497,7 @@ async function startZoneStage(zone, stage, overclock = false) {
       autosave?.request('campaign-stage');
       if (!settled) return null;
       const response = run.result(settled);
+      if (harder) return tierResult(settled, storyStageText(response.key, getLocale(), params));
       const lines = [storyStageText(response.key, getLocale(), params), journeyText('campaign.best', { stars: settled.best })];
       if (settled.firstClear) lines.push(journeyText('campaign.first', { crystals: settled.crystals.toLocaleString() }));
       if (settled.tickets) lines.push(journeyText('campaign.tickets', { n: settled.tickets }));
@@ -2502,8 +2506,18 @@ async function startZoneStage(zone, stage, overclock = false) {
       if (overclock) lines.push(overclock);
       return { stars: settled.stars, lines };
     },
-    reopen: { tab: 'ZONES', zone }
+    reopen: { tab: 'ZONES', zone, ...(harder ? { stage, tier: begun.tier } : {}) }
   });
+}
+/** The result card of a harder gatekeeper: what it gave the first time, the sweep's crystals after that. */
+function tierResult(settled, line) {
+  const tier = journeyText(`tier.${settled.tier}`), lines = [line];
+  if (settled.won) lines.push(settled.firstTier ? journeyText('tier.first', { tier, crystals: settled.crystals.toLocaleString() })
+    : settled.crystals ? journeyText('tier.again', { crystals: settled.crystals.toLocaleString() }) : journeyText('tier.empty'));
+  if (settled.tickets) lines.push(journeyText('campaign.tickets', { n: settled.tickets }));
+  if (settled.diamonds) lines.push(journeyText('tier.diamonds', { diamonds: settled.diamonds }));
+  for (const key of settled.glows) lines.push(journeyText('tier.glow', { name: speciesName(Number(campaignMechanic(Number(key[0]), 6).speciesId.slice(8))) }));
+  return { stars: null, stamp: settled.won ? tier : null, lines, nodes: bossPrizeNodes(titleControls(), settled) };
 }
 /** BATTLE_STYLE_V1 (2026-11-16): the 攻／技／支 chip beside a partner's name, or null. */
 function battleStyleChip(style) {
@@ -5386,7 +5400,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       burstPlanOf: (instanceId) => app.getBattleBurstPlan?.(instanceId) ?? null,
       // Grade aura (Owner 2026-12-01): S gold, UR rainbow on the player's own partner.
       starOf: id=>app.getPartnerStar(id),
-      gradeOf: (instanceId) => app.getPartnerGrade?.(instanceId)?.grade ?? null,
+      gradeOf: (instanceId) => app.getPartnerAura?.(instanceId) ?? null,
       // Sync Level (Owner 2026-11-09): ranch partners fight at their level and earn Sync EXP.
       // Mood (Owner 2026-11-16) rides on the same multiplier: +-4 % at most.
       syncPowerOf: (instanceId) => (app.getSyncArenaPower?.(instanceId) ?? 1) * (app.getMoodArenaPower?.(instanceId) ?? 1),
