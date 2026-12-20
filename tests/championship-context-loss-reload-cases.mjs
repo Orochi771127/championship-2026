@@ -83,9 +83,12 @@ test('a hidden page waits for the player, then gives the browser its grace again
   f.doc.visibilityState = 'hidden';
   f.guard.arm(); await f.fire();
   assert.deepEqual(f.calls, []);
+  f.uptime += CONTEXT_RESTORE_GRACE_MS * 10;
   f.doc.visibilityState = 'visible';
   for (const listener of [...f.listeners]) listener({ type: 'visibilitychange' });
   assert.equal(f.timers[0].ms, CONTEXT_RESTORE_GRACE_MS, 'the event itself is never read as a delay');
+  f.guard.look(); await settle();
+  assert.deepEqual(f.calls, [], 'nor does a press cut that grace short');
   await f.fire();
   assert.deepEqual(f.calls, ['save', 'reload']);
 });

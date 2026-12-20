@@ -28,7 +28,7 @@ export function createContextLossReload({ isLost, inUse, save, ask, reload, doc 
   uptime = () => globalThis.performance.now(), setTimer = globalThis.setTimeout.bind(globalThis),
   clearTimer = globalThis.clearTimeout.bind(globalThis) }) {
   let timer = null, question = null, refused = false, lostAt = 0;
-  const onVisible = () => wait();
+  const onVisible = () => { lostAt = uptime(); wait(); };
 
   function stop() {
     if (timer !== null) clearTimer(timer);
