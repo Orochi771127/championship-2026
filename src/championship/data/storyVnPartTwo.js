@@ -1,7 +1,9 @@
 // Chapters 8–13 and the existing side stories.
 export const STORY_VN_PART_TWO_BACKGROUNDS = {
-  train: { src: "assets/production/story/vn-backgrounds-v3/train.239eb5789b918932.webp", motion: "assets/production/story/vn-backgrounds-v3/train.4481f864d59c1934.mp4", ambient: "dust", ground: 0.8, focus: 0.55 },
-  skycity: { src: "assets/production/story/vn-backgrounds-v3/skycity.3fa7b089d1565e6c.webp", motion: "assets/production/story/vn-backgrounds-v3/skycity.03e026474e335430.mp4", ambient: "confetti", ground: 0.8, focus: 0.58 },
+  train: { src: "assets/production/story/vn-backgrounds-v3/train.239eb5789b918932.webp", motion: "assets/production/story/vn-backgrounds-v3/train.4481f864d59c1934.mp4", ambient: "dust", ground: 0.8, focus: 0.55,
+    views: { snow: { src: "assets/production/story/stills/lunch/snow-train.webp", windowSnow: true } } },
+  skycity: { src: "assets/production/story/vn-backgrounds-v3/skycity.3fa7b089d1565e6c.webp", motion: "assets/production/story/vn-backgrounds-v3/skycity.03e026474e335430.mp4", ambient: "confetti", ground: 0.8, focus: 0.58,
+    views: { ice: { src: "assets/production/story/stills/lunch/ice-station.webp" } } },
   locker: { src: "assets/production/story/vn-backgrounds-v3/locker.54beadabc9dd6a2f.webp", motion: "assets/production/story/vn-backgrounds-v3/locker.779f636597f3d126.mp4", ambient: "dust", ground: 0.8, focus: 0.55 },
   undercroft: { src: "assets/production/story/vn-backgrounds-v3/undercroft.37a478300027ec26.webp", motion: "assets/production/story/vn-backgrounds-v3/undercroft.0dd7b7803f931ca6.mp4", ambient: "data", ground: 0.8, focus: 0.6 },
   night: { src: "assets/production/story/vn-backgrounds-v3/night.a6ce723af630c629.webp", motion: "assets/production/story/vn-backgrounds-v3/night.af94500326a8324c.mp4", ambient: "confetti", ground: 0.8, focus: 0.55 },
@@ -31,7 +33,6 @@ export const STORY_VN_PART_TWO_CHAPTERS = {
     beats: [
       { type: "bg", id: "train", cut: "fade" },
       { type: "light", to: "day", ms: 320 },
-      { type: "weather", kind: "snow", level: 1 },
       { type: "music", cue: "walk" },
       { type: "enter", who: "subaruMon", x: 0.74, from: "right", face: "left" },
       { type: "enter", who: "rivalMon", x: 0.25, from: "left", face: "right" },
@@ -79,6 +80,7 @@ export const STORY_VN_PART_TWO_CHAPTERS = {
       { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH08_29" },
       { type: "wait", ms: 90, label: "join8" },
       { type: "music", cue: "off" },
+      { type: "bg", id: "train", view: "snow", keep: true },
       { type: "wait", ms: 410 },
       { type: "prop", id: "egg", do: "roll", from: "rice", to: "rivalSleeve", by: "player", ms: 1690 },
       { type: "wait", ms: 150 },
@@ -110,7 +112,7 @@ export const STORY_VN_PART_TWO_CHAPTERS = {
       { type: "wait", ms: 220 },
       { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH08_47" },
       { type: "together", beats: [{ type: "act", who: "rivalMon", action: "shake" }, { type: "line", speaker: "subaru", mood: "happy", voice: "small", body: "bounce", key: "NM_CH08_48" }] },
-      { type: "bg", id: "skycity", cut: "fade" },
+      { type: "bg", id: "skycity", view: "ice", cut: "fade" },
       { type: "light", to: "day", ms: 320 },
       { type: "weather", kind: "snow", level: 2 },
       { type: "enter", who: "victorMon", x: 0.75, from: "right", face: "left" },

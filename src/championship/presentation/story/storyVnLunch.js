@@ -12,7 +12,7 @@ export function eggFlight(t, start) {
     y: mix(start.y, 650, t) - 305 * 4*t*(1-t) };
 }
 
-export function createLunchScene({ doc, host, clock, audio, reduced, auto, text, takePartner }) {
+export function createLunchScene({ doc, host, clock, audio, reduced, auto, text, takePartner, placeSnow }) {
   const root = doc.createElement("div");
   root.className = "cm-vn-lunch";
   root.hidden = true;
@@ -31,10 +31,15 @@ export function createLunchScene({ doc, host, clock, audio, reduced, auto, text,
     return img;
   }
   const table = cel(root, "table");
+  const windows = add(root, "windows");
   const frame = add(root, "frame");
   const subaru = cel(frame, "subaru");
   const group = add(frame, "group");
-  cel(group, "laugh");
+  const picture = add(group, "photo", "picture");
+  const portrait = add(picture, "portrait", "source");
+  portrait.media = "(orientation: portrait)";
+  portrait.srcset = folder + "laugh-portrait.webp";
+  cel(picture, "laugh");
   const seat = add(frame, "seat");
   const close = add(frame, "close");
   const rin = cel(close, "rin"), shock = cel(close, "shock");
@@ -44,8 +49,11 @@ export function createLunchScene({ doc, host, clock, audio, reduced, auto, text,
   const canvas = add(rice, "rice", "canvas");
   canvas.tabIndex = -1;
   const grain = cel(rice, "grain"); grain.hidden = true;
-  const chicken = cel(tray, "chicken"), egg = cel(tray, "egg");
-  const hand = cel(tray, "hand"), lid = cel(tray, "lid");
+  const egg = cel(tray, "egg");
+  const grip = add(tray, "grip");
+  const hand = cel(grip, "hand"), chicken = cel(grip, "chicken");
+  const thumb = cel(grip, "thumb", "hand");
+  const lid = cel(tray, "lid");
   const steam = [cel(tray, "steam"), cel(tray, "steam")];
   const sticks = cel(rice, "chopsticks");
   // A second crop of the same inked sleeve occludes the egg as it slips inside.
@@ -57,7 +65,7 @@ export function createLunchScene({ doc, host, clock, audio, reduced, auto, text,
     const button = add(controls, "button", "button");
     button.type = "button"; button.dataset.vnAction = action; button.textContent = text(key);
   }
-  for (const item of [controls,sticks,hand,shock,sauce,lip,seat]) item.hidden = true;
+  for (const item of [controls,sticks,hand,thumb,shock,sauce,lip,seat]) item.hidden = true;
   tray.hidden = group.hidden = close.hidden = subaru.hidden = table.hidden = true;
   host.append(root);
   const pad = createRicePad({ canvas, sticks, grain, controls, clock, auto, reduced,
@@ -88,6 +96,7 @@ export function createLunchScene({ doc, host, clock, audio, reduced, auto, text,
   function zoom(t) { tray.style.setProperty("--zoom", t); }
   function hide() {
     restore?.(); restore = null; steamOff();
+    placeSnow?.(null);
     root.hidden = true;
   }
   async function prop(b, fast) {
@@ -118,16 +127,22 @@ export function createLunchScene({ doc, host, clock, audio, reduced, auto, text,
     } else if (b.to === "subaru") {
       shot("D");
       await play(ms, t => {
-        chicken.style.transform = `translate(${ease(t)*9}%, -8%) rotate(${ease(t)*103}deg)`;
+        const turn = ease(t);
+        const arc = 18*Math.sin(Math.PI*turn) - 8*turn;
+        chicken.style.transform = `translate(${turn*9}%, ${arc}%) rotate(${turn*103}deg)`;
       });
     } else if (b.to === "rival") {
-      shot("D"); hand.hidden = false;
+      shot("D"); hand.hidden = thumb.hidden = false;
       await play(ms, t => {
         const reach = ease(t/.48), lift = ease((t-.48)/.52);
-        hand.style.transform = `translate(${(reach-1)*112-lift*17}%, ${(reach-1)*40-lift*84}%)`;
-        egg.style.transform = `translateX(${-80-38*lift}%) rotate(${-52-60*lift}deg)`;
-        chicken.style.transformOrigin = "11% 12%";
-        chicken.style.transform = `translate(${-lift*42}%,${-lift*85}%) rotate(${-lift*32}deg)`;
+        // The index lies behind the bone and the thumb in front. Once closed,
+        // the whole grip moves as one, lifting clear before travelling left.
+        hand.style.transform = `translate(${(reach-1)*112}%, ${(reach-1)*40}%)`;
+        thumb.style.transform = hand.style.transform + ` rotate(${-10*ease((t-.36)/.12)}deg)`;
+        egg.style.transform = `translateX(${-80-99*reach}%) rotate(${-52-97*reach}deg)`;
+        grip.style.transform = `translate(${-12*lift**4}%,${-54*lift}%)`;
+        chicken.style.transformOrigin = "11.5% 11.5%";
+        chicken.style.transform = `rotate(${-38*lift}deg)`;
       });
     } else if (b.do === "roll") {
       await roll(ms);
@@ -139,9 +154,10 @@ export function createLunchScene({ doc, host, clock, audio, reduced, auto, text,
   }
   async function roll(ms) {
     shot("E"); steamOff();
-    // The lifted drumstick nudged the egg left on Rin's branch.
-    const fromX = hand.hidden ? 584 : 539;
-    hand.hidden = table.hidden = true;
+    const fromX = hand.hidden ? 584 : 465;
+    hand.hidden = thumb.hidden = table.hidden = true;
+    grip.style.transform = "";
+    placeSnow?.(windows);
     close.hidden = false;
     chicken.style.transform = "";
     const start = { x: 282, y: 878 };
@@ -178,6 +194,7 @@ export function createLunchScene({ doc, host, clock, audio, reduced, auto, text,
   async function still(fast, ms) {
     skip = fast; shot("F");
     close.hidden = true; group.hidden = seat.hidden = false;
+    placeSnow?.(group);
     tray.style.transform = ""; group.append(tray);
     restore = takePartner?.(seat);
     await play(ms, t => {
@@ -210,6 +227,7 @@ export function createLunchScene({ doc, host, clock, audio, reduced, auto, text,
       if (disposed) return;
       disposed = true;
       hide(); root.removeEventListener("click", stopTap); pad.dispose(); root.remove();
+      portrait.removeAttribute("srcset");
       for (const img of root.querySelectorAll("img")) img.removeAttribute("src");
     }
   };

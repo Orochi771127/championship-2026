@@ -230,8 +230,40 @@ export function createStoryVnStage({
   }
 
   // ---- plates ----
-  async function setPlate(id, { cut = "fade", instant = false } = {}) {
-    const spec = storyVnBackground(id);
+  // One set of flakes travels between the train plate and its two inserts.
+  // Each pane clips its own drift, even during camera moves and rotation.
+  let snow, stopSnow;
+  function clearSnow() {
+    stopSnow?.(); stopSnow = null;
+    snow?.remove(); snow = null;
+  }
+  function windowSnow(slot) {
+    snow = el(doc, "div", "cm-vn-window-snow");
+    slot.append(snow);
+    const flakes = [];
+    for (const count of [3, 9, 6]) {
+      const pane = el(doc, "div", "cm-vn-window-snow__pane");
+      snow.append(pane);
+      for (let i = 0; i < count; i++) {
+        const flake = el(doc, "i", "cm-vn-window-snow__flake");
+        flake.style.left = (i + .5) * 100 / count + "%";
+        pane.append(flake);
+        flakes.push(flake);
+      }
+    }
+    let elapsed = 0;
+    function drift(dt) {
+      elapsed += dt;
+      flakes.forEach((flake, i) => {
+        const t = (elapsed / (1750 + i % 5 * 310) + i * .618) % 1;
+        flake.style.transform = `translate(${12 - 24*t + 3*Math.sin(6*t+i)}%, ${105*t-4}%)`;
+      });
+    }
+    drift(0);
+    if (motionOk) stopSnow = clock.onFrame(drift);
+  }
+  async function setPlate(id, { cut = "fade", instant = false, view } = {}) {
+    const spec = storyVnBackground(id, view);
     const serial = beatSerial;
     if (!spec || disposed) return;
     const next = plates[1 - plateIndex], prev = plates[plateIndex];
@@ -261,8 +293,16 @@ export function createStoryVnStage({
     releaseImage = null;
     instant ||= serial !== beatSerial;
     placePlate(next); updateGeometry();
+    clearSnow();
+    if (spec.windowSnow) windowSnow(next.slot);
     zoom = storyZoom(sizing.values(), count, geometry);
     next.video.dataset.live = "false";
+    // A skip can reuse the sea slot before the previous clip's delayed cleanup.
+    if (!spec.motion && next.video.hasAttribute("src")) {
+      next.video.pause();
+      next.video.removeAttribute("src");
+      next.video.load();
+    }
     if (playClips && spec.motion && !instant) {
       next.video.src = spec.motion;
       try { next.video.play()?.catch?.(() => {}); } catch { /* autoplay refused: the still stays */ }
@@ -571,6 +611,9 @@ export function createStoryVnStage({
     element: scene,
     frameCast, setPlate, enter, exit, move, act, clearActors, finishBeat, reveal,
     prepare: portraits.warm, portraitStats: portraits.stats,
+    placeSnow(parent) {
+      if (snow) (parent ?? plates[plateIndex].slot).append(snow);
+    },
     prop: props.play, moon: props.rise, resetForeground() { portraits.reset(); props.clear(); },
     // Use the actual player's animated actor at its current species scale.
     seatPartner(seat) {
@@ -676,6 +719,7 @@ export function createStoryVnStage({
       if (disposed) return; disposed = true;
       resizer?.disconnect();
       loading.abort(); motions.clear(); releaseImage?.();
+      clearSnow();
       clock.dispose(); portraits.reset(); props.dispose(); names.dispose(); blows.dispose(); atmosphere.dispose();
       host.getAnimations?.({ subtree: true }).forEach(a => a.cancel());
       host.style.removeProperty("--vn-backdrop");

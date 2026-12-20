@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "rightsStatus": "ORIGINAL_GENERATED",
-  "source": "20261219-story-nameless / perform/out-lunch/masters",
+  "source": "20261219-story-nameless / perform/out-lunch/masters and perform/out-lunch-r2/masters",
   "tool": "image_gen.imagegen",
   "model": "built-in (model id unavailable)",
   "format": "WebP",
@@ -66,13 +66,17 @@
     {
       "src": "assets/production/story/stills/lunch/laugh.webp",
       "size": [
-        1254,
-        1254
+        971,
+        971
       ],
-      "bytes": 2173902,
-      "sha256": "ac90f85ab3f30c5740501a9edd923aa7c21adbe4da95d4df586b0aac5e82762a",
-      "source": "perform/out-lunch/masters/laugh.png",
-      "sourceSha256": "da27b00fa8535bea2888cb228469382f5c8b7b8812e44655a25bdd99e255e4c5"
+      "bytes": 1377436,
+      "sha256": "e953f99ad79a072da45f3c6c9f7144521027cbb99b90339102879fa551cea7c8",
+      "source": "perform/out-lunch-r2/masters/laugh.png",
+      "sourceSha256": "66f11767c97525209da4f6572cfe9da60ddfc8919d29a8f536cdb3dcf0d41be1",
+      "derivedFrom": {
+        "source": "perform/out-lunch-r2/masters/laugh-portrait.png",
+        "crop": "971x971+0+414"
+      }
     },
     {
       "src": "assets/production/story/stills/lunch/rin.webp",
@@ -203,6 +207,69 @@
       "sourceSha256": "580d40b5c31d16f6691f20862ff5de2300d8d12d4874f8ca1fecea4e929e1ab9",
       "crop": "370x620+727+634",
       "celSha256": "86483d16f548ed6323f41eec0bd3535c46ce3dced1388d29ed5df43bbb9d47cb"
+    },
+    {
+      "src": "assets/production/story/stills/lunch/snow-train.webp",
+      "size": [
+        1536,
+        1024
+      ],
+      "bytes": 1483864,
+      "sha256": "225378dca83b8a76ecf60f9365ee466259cc218dee5983b8af19fc8ecde1fc9a",
+      "source": "perform/out-lunch-r2/masters/snow-train.png",
+      "sourceSha256": "97d4983af1e24371872ad42a5a526a6024131462667620602d59d22ff16b0b33",
+      "editInputs": [
+        {
+          "source": "assets/production/story/vn-backgrounds-v3/train.239eb5789b918932.webp",
+          "sha256": "239eb5789b9189329f3351aa4ff41fcab59c64ffa26fd2e0075219b39e336fb6"
+        }
+      ]
+    },
+    {
+      "src": "assets/production/story/stills/lunch/ice-station.webp",
+      "size": [
+        1536,
+        1024
+      ],
+      "bytes": 2315166,
+      "sha256": "69022a7d3c1abfb8417add88e720e03302cbab0677b42c8809a0799e7ed478ae",
+      "source": "perform/out-lunch-r2/masters/ice-station.png",
+      "sourceSha256": "c7be923bbb89169e64509db9819879774a4777d95d675297b9b31c9bb2575269",
+      "editInputs": [
+        {
+          "source": "assets/production/story/vn-backgrounds-v3/skycity.3fa7b089d1565e6c.webp",
+          "sha256": "3fa7b089d1565e6c721c467d98ab3f0e006f010c42da8b666ec6e6b3abb68e51"
+        }
+      ]
+    },
+    {
+      "src": "assets/production/story/stills/lunch/laugh-portrait.webp",
+      "size": [
+        971,
+        1619
+      ],
+      "bytes": 2056660,
+      "sha256": "323c82360d44ea2f7a966009c3a2ebf6da749d7d3202abba68847f2fc609a9b1",
+      "source": "perform/out-lunch-r2/masters/laugh-portrait.png",
+      "sourceSha256": "83092d0d18c638339c0e6bbd24ce455b794a30ee7ccd8f98765cccb0e11aec59",
+      "editInputs": [
+        {
+          "source": "perform/out-lunch/qa/ref0.png",
+          "sha256": "2d3de0e7f28cf39e4278c84538f7c46258fda6808a3e9dbecff17da8dee54ab2"
+        },
+        {
+          "source": "perform/out-lunch/qa/ref1.png",
+          "sha256": "922cdfe30e4bb8eeef5a22dd8022a376b4e2cbed59080e3a5d748c87bae58168"
+        },
+        {
+          "source": "assets/production/story/vn-backgrounds-v3/train.239eb5789b918932.webp",
+          "sha256": "239eb5789b9189329f3351aa4ff41fcab59c64ffa26fd2e0075219b39e336fb6"
+        },
+        {
+          "source": "perform/out-lunch/masters/laugh.png",
+          "sha256": "da27b00fa8535bea2888cb228469382f5c8b7b8812e44655a25bdd99e255e4c5"
+        }
+      ]
     }
   ]
 }

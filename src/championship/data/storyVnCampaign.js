@@ -4,7 +4,7 @@
 // it without a new field.
 //
 // Beat schema (presentation/story/storyVnDirector.js reads exactly these):
-//   bg        {id, cut?:'fade'|'cut'|'glitch', titleKey?, keep?}   scene plate; clears actors unless keep
+//   bg        {id, view?, cut?:'fade'|'cut'|'glitch', titleKey?, keep?}   scene plate; clears actors unless keep
 //   enter     {who, x, from?:'left'|'right'|'warp'|'rift', face?:'left'|'right'}
 //   exit      {who, to?:'left'|'right'|'warp'|'rift'}
 //   move      {who, x, face?}          walk along the ground line
@@ -833,7 +833,13 @@ export const STORY_VN_HUB_IDS = Object.freeze(STORY_VN_CHAPTER_IDS.filter(id => 
 export const storyVnChapter = id => STORY_VN_CHAPTERS[id] ?? null;
 /** `story:vn1:c3` for the main line, `story:vn1:s1` for a side story. */
 export const storyVnRewardKey = id => id === "chapter1-first-rift" ? "story:chapter1-first-rift" : `story:vn${STORY_VN_CHAPTERS[id]?.part ?? 1}:${STORY_VN_CHAPTERS[id]?.side ? "s" : "c"}${STORY_VN_CHAPTERS[id]?.number ?? 0}`;
-export const storyVnBackground = id => STORY_VN_BACKGROUNDS[id] ?? null;
+export function storyVnBackground(id, view) {
+  const plate = STORY_VN_BACKGROUNDS[id];
+  if (!view) return plate ?? null;
+  // A seasonal painting shares the camera and ground, never the original video or weather.
+  const painting = plate?.views?.[view];
+  return painting?.src ? { ground: plate.ground, focus: plate.focus, ...painting } : null;
+}
 
 /**
  * Chapter states from the claimed reward keys: 'cleared' once claimed; 'open'
@@ -874,7 +880,7 @@ function checkBeats(problems, id, beats, cast, spot = false) {
     const at = `${id}#${index}`;
     if (!STORY_VN_BEAT_TYPES.includes(beat.type)) problems.push(`${at}: type ${beat.type}`);
     if (spot && !STORY_VN_SPOT_BEAT_TYPES.includes(beat.type)) problems.push(`${at}: ${beat.type} inside a spot`);
-    if (beat.type === "bg" && !STORY_VN_BACKGROUNDS[beat.id]) problems.push(`${at}: background ${beat.id}`);
+    if (beat.type === "bg" && !storyVnBackground(beat.id, beat.view)) problems.push(`${at}: background ${beat.id}`);
     if (["enter", "exit", "move", "act", "bubble"].includes(beat.type) && !cast[beat.who]) problems.push(`${at}: cast ${beat.who}`);
     if (beat.type === "bubble" && !STORY_VN_BUBBLES.includes(beat.glyph)) problems.push(`${at}: bubble ${beat.glyph}`);
     if (beat.type === "fx" && !STORY_VN_FX.includes(beat.kind)) problems.push(`${at}: fx ${beat.kind}`);

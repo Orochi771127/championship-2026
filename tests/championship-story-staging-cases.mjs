@@ -500,3 +500,29 @@ test("egg reaches the dark hollow in Rin's painted cuff from the rice before van
   // Rin's left cel, 940 x 819. The inner shadow lies above the wrist.
   assert.ok(end.x > 475 && end.x < 544 && end.y > 618 && end.y < 674);
 });
+
+test("chapter 8 crosses the snow line behind the tray and stays there until the ice arena", async () => {
+  const { STORY_VN_CHAPTERS, storyVnBackground, storyVnBeats } = await import("../src/championship/data/storyVnCampaign.js");
+  const beats = [...storyVnBeats(STORY_VN_CHAPTERS["vn2-c1"].beats)];
+  const plates = beats.filter(b => b.type === "bg");
+  assert.deepEqual(plates.map(b => [b.id, b.view]), [["train", undefined], ["train", "snow"], ["skycity", "ice"]]);
+  const [sea, snow, ice] = plates.map(b => storyVnBackground(b.id, b.view));
+  assert.match(sea.motion, /train\..+mp4$/);
+  assert.match(snow.src, /\/lunch\/snow-train\.webp$/);
+  assert.match(ice.src, /\/lunch\/ice-station\.webp$/);
+  assert.ok(!ice.motion && !snow.motion, "the old loop would paint over the snow");
+  assert.equal(plates[1].keep, true, "retain the cast and the live partner");
+  const roll = beats.findIndex(b => b.do === "roll" && b.id === "egg");
+  assert.ok(beats.indexOf(plates[1]) > beats.findIndex(b => b.do === "drop") && beats.indexOf(plates[1]) < roll);
+  for (const [i, beat] of beats.entries()) {
+    const live = beats.slice(0, i + 1).findLast(b => b.type === "bg");
+    if (beat.type === "weather" && live.id === "train") assert.equal(beat.kind, "none");
+    if (beat.type !== "line") continue;
+    const n = Number(beat.key.slice(-2));
+    if (n <= 15 || n >= 31) assert.equal(live, plates[n <= 15 ? 0 : n <= 48 ? 1 : 2], beat.key);
+  }
+  assert.match(storyVnBackground("skycity").motion, /skycity\..+mp4$/);
+  for (const [id, chapter] of Object.entries(STORY_VN_CHAPTERS)) {
+    if (id !== "vn2-c1") assert.ok(![...storyVnBeats(chapter.beats)].some(b => b.type === "bg" && b.view), id);
+  }
+});

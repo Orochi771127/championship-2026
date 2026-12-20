@@ -1,6 +1,7 @@
 /* Chapter 8. All lettering and playable strokes sit above the painted rice. */
 .cm-vn-lunch {
   position: absolute; inset: 0; overflow: hidden; z-index: 4;
+  container-type: size;
   background: linear-gradient(#36264122, #20132766), var(--vn-backdrop) center / cover;
 }
 .cm-vn-lunch [hidden], .cm-vn-lunch[hidden] { display: none; }
@@ -34,7 +35,16 @@
 .cm-vn-lunch__chicken, .cm-vn-lunch__egg, .cm-vn-lunch__hand { filter: drop-shadow(1px 4px 3px #5c261c80); }
 .cm-vn-lunch__chicken { width: 38%; left: 59%; top: 35%; }
 .cm-vn-lunch__tray .cm-vn-lunch__egg { width: 16%; left: 70%; top: 6%; }
-.cm-vn-lunch__hand { left: -21%; top: 22%; width: 91%; }
+.cm-vn-lunch__grip { position: absolute; inset: 0; pointer-events: none; }
+/* 601 × 311 hand. The pads around (545,117) meet the bone at 11.5% of its cel. */
+.cm-vn-lunch__hand, .cm-vn-lunch__thumb { left: -7.35%; top: 18.2%; width: 78%; }
+.cm-vn-lunch__hand {
+  clip-path: polygon(0 0,100% 0,100% 44%,75% 44%,72% 54%,73% 69%,76% 74%,100% 74%,100% 100%,0 100%);
+}
+.cm-vn-lunch__thumb {
+  clip-path: polygon(70% 54%,73% 54%,80% 44%,100% 44%,100% 80%,70% 70%);
+  transform-origin: 71% 61%;
+}
 .cm-vn-lunch__steam { left: 33%; top: -26%; width: 16%; }
 .cm-vn-lunch__steam + .cm-vn-lunch__steam { left: 71%; top: -8%; width: 13%; }
 .cm-vn-lunch__controls {
@@ -79,6 +89,45 @@
 .cm-vn-lunch__seat .cm-vn-actor__tag { visibility: hidden; }
 .cm-vn-lunch[data-shot="F"] {
   background: linear-gradient(#201123db,#231629e6), var(--vn-backdrop) center / cover;
+}
+/* Match the 3:2 cover crop behind Rin. The full-stage version rides the plate itself. */
+.cm-vn-lunch__windows {
+  position: absolute; top: 50%; left: 50%; translate: -50% -50%;
+  width: max(100cqw, 150cqh); aspect-ratio: 3/2;
+}
+.cm-vn-window-snow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.cm-vn-window-snow__pane {
+  position: absolute; overflow: hidden; top: 24.4%; height: 18.5%;
+  left: 33.9%; width: 27.3%; border-radius: 10% 10% 0 0 / 21% 21% 0 0;
+}
+.cm-vn-window-snow__pane:first-child { left: -19.1%; }
+.cm-vn-window-snow__pane:last-child { left: 68.8%; width: 23.6%; }
+.cm-vn-window-snow__flake { position: absolute; width: 100%; height: 100%; top: 0; }
+.cm-vn-window-snow__flake::before {
+  content: ""; display: block; width: 3px; height: 3px; border-radius: 50%; background: white;
+}
+.cm-vn-window-snow__flake:nth-child(odd)::before { width: 2px; height: 2px; opacity: .8; }
+/* The square is a 971px crop starting at row 414 of the 971 × 1619 painting. */
+.cm-vn-lunch__group .cm-vn-window-snow__pane { top: 0; height: 14.4%; left: 26.4%; width: 64%; border-radius: 0; }
+.cm-vn-lunch__group .cm-vn-window-snow__pane:first-child { left: 0; width: 9%; }
+.cm-vn-lunch__group .cm-vn-window-snow__pane:last-child { display: none; }
+.cm-vn-lunch__group .cm-vn-window-snow {
+  clip-path: polygon(0 0,100% 0,100% 15%,75% 15%,68% 10%,59% 11%,56% 15%,36% 15%,29% 9%,26% 6%,15% 6%,8% 14%,0 14%);
+}
+@media (orientation: portrait) {
+  .cm-vn-lunch[data-shot="F"] .cm-vn-lunch__frame {
+    top: calc(max(10px, env(safe-area-inset-top)) + 44px);
+    bottom: calc(var(--vn-box-h) + var(--vn-safe-b)); overflow: hidden;
+  }
+  .cm-vn-lunch__group { width: max(100cqw, 60cqh); aspect-ratio: 971/1619; }
+  .cm-vn-lunch__group .cm-vn-lunch__tray { top: min(83%, calc(50% + 45cqh - 12cqw)); left: 61%; width: 51%; }
+  .cm-vn-lunch__seat { width: 100%; height: 100%; aspect-ratio: auto; }
+  .cm-vn-lunch__seat .cm-vn-actor { left: 19%; top: 90%; }
+  .cm-vn-lunch__group .cm-vn-window-snow { top: 25.57%; height: 60%; overflow: visible; }
+  .cm-vn-lunch__group .cm-vn-window-snow__pane { top: -4%; height: 18.4%; }
+  .cm-vn-lunch__group .cm-vn-window-snow {
+    clip-path: polygon(0 -4%,100% -4%,100% 15%,75% 15%,68% 10%,59% 11%,56% 15%,36% 15%,29% 9%,26% 6%,15% 6%,8% 14%,0 14%);
+  }
 }
 @media (orientation: landscape) {
   .cm-vn-lunch__frame { inset: max(44px, env(safe-area-inset-top)) 45% var(--vn-safe-b) var(--vn-safe-x); }

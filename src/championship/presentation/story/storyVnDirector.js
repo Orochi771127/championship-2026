@@ -125,7 +125,7 @@ export function createStoryVnDirector({
     const sound = audio.cue;
     let lunch = hasRice && theater.stageHost && doc.createElement ? createLunchScene({
       doc, host: theater.stageHost, clock: timeline, audio, reduced: reducedMotion,
-      auto: () => theater.auto, text: t, takePartner: stage.seatPartner
+      auto: () => theater.auto, text: t, takePartner: stage.seatPartner, placeSnow: stage.placeSnow
     }) : null;
 
     const speciesOf = key => key === "partner" ? partnerSpecies : cast[key]?.species ?? null;
@@ -395,7 +395,7 @@ export function createStoryVnDirector({
       let i = from && index.has(from) ? index.get(from) : 0;
       // Starting mid-chapter (review): the scene that beat stands in comes up first.
       const priorPlate = i > 0 ? beats.slice(0, i).reverse().find(beat => beat.type === "bg") : null;
-      if (priorPlate) { await stage.setPlate(priorPlate.id, { instant: true }); theater.location(priorPlate.titleKey ? t(priorPlate.titleKey) : null); }
+      if (priorPlate) { await stage.setPlate(priorPlate.id, { instant: true, view: priorPlate.view }); theater.location(priorPlate.titleKey ? t(priorPlate.titleKey) : null); }
       while (i < beats.length) {
         guard();
         if (i === scene?.afterIndex) fadeLevel = nameFadeLevel(scene.afterFade);
@@ -471,7 +471,7 @@ export function createStoryVnDirector({
               peak = Math.max(peak, live.size);
             }
             await until(stage.frameCast?.([...roster].map(speciesOf), peak));
-            await stage.setPlate(beat.id, { cut: beat.cut ?? "fade", instant: instant() });
+            await stage.setPlate(beat.id, { cut: beat.cut ?? "fade", instant: instant(), view: beat.view });
             theater.location(beat.titleKey ? t(beat.titleKey) : null);
             break;
           }
