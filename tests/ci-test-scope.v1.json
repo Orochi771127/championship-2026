@@ -657,7 +657,8 @@
     "tests/championship-friends-cases.mjs",
     "tests/championship-story-spine-cases.mjs",
     "tests/championship-story-staging-cases.mjs",
-    "tests/championship-review-findings-cases.mjs"
+    "tests/championship-review-findings-cases.mjs",
+    "tests/championship-review-gate-cases.mjs"
   ],
   "localReference": {
     "tests/championship-scene-music-browser.mjs": "Requires real Playwright Chromium and a same-job loopback server; explicitly runs the Scene music actual-browser workflow with native media decoding, production Settings/transport, and controlled normal-game Raising/Battle/Data Arena flows.",

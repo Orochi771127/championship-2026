@@ -10,13 +10,42 @@ import { createChampionshipStandaloneApp } from "../src/championship/app/champio
 import { TAMER_RANK_TABLE_LAST_INDEX } from "../src/championship/cage/cageCatalog.js";
 import { TITLE_EVENT_SCAN_LIMIT } from "../src/championship/battle/titleEventSchedule.js";
 
+const LOCAL = { hostname: "127.0.0.1" };
+
 test("the acceptance grant is off unless the address asks for it by name", () => {
   for (const search of ["", "?", "?presentation=developer", "?qa", "?qa=", "?qa=1", "?qa=UNLOCK",
     "?unlock=qa", "?x=qa%3Dunlock", null, undefined, 42, {}]) {
-    assert.equal(qaUnlockRequested(search), false, `refused: ${String(search)}`);
+    assert.equal(qaUnlockRequested(search, LOCAL), false, `refused: ${String(search)}`);
   }
-  assert.equal(qaUnlockRequested(`?${QA_UNLOCK_PARAMETER}=${QA_UNLOCK_VALUE}`), true);
-  assert.equal(qaUnlockRequested("?gateMode=fallback&qa=unlock"), true);
+  assert.equal(qaUnlockRequested(`?${QA_UNLOCK_PARAMETER}=${QA_UNLOCK_VALUE}`, LOCAL), true);
+  assert.equal(qaUnlockRequested("?gateMode=fallback&qa=unlock", LOCAL), true);
+});
+
+test("the acceptance grant answers on this computer only; no public address has it", () => {
+  for (const hostname of ["localhost", "127.0.0.1", "[::1]"]) {
+    assert.equal(qaUnlockRequested("?qa=unlock", new URL(`http://${hostname}:8761/championship.html?qa=unlock`)), true, hostname);
+  }
+  for (const address of ["https://cyberpartnergame.com/championship.html", "https://www.cyberpartnergame.com/championship.html",
+    "https://test.cyberpartnergame.com/championship.html", "https://orochi771127.github.io/championship-2026/championship.html",
+    "https://localhost.example.com/", "https://127.0.0.1.example.com/", "http://192.168.1.20:8732/championship.html",
+    "http://tauri.localhost/championship.html", "file:///C:/game/championship.html"]) {
+    assert.equal(qaUnlockRequested("?qa=unlock", new URL(`${address}?qa=unlock`)), false, address);
+  }
+  // No location at all (or an unreadable one) is refused, not trusted.
+  for (const location of [null, {}, { hostname: "" }, "not an address"]) {
+    assert.equal(qaUnlockRequested("?qa=unlock", location), false, `refused: ${JSON.stringify(location)}`);
+  }
+});
+
+test("without an address given, the check reads the page's own", () => {
+  const page = globalThis.location;
+  try {
+    for (const [address, granted] of [["https://cyberpartnergame.com/championship.html?qa=unlock", false], ["http://127.0.0.1:8761/championship.html?qa=unlock", true]]) {
+      globalThis.location = new URL(address);
+      assert.equal(qaUnlockRequested(globalThis.location.search), granted, address);
+    }
+  } finally { if (page === undefined) delete globalThis.location; else globalThis.location = page; }
+  assert.equal(qaUnlockRequested("?qa=unlock"), false, "a runtime without an address is refused");
 });
 
 test("the grant is derived from the gate catalog, so it cannot drift below what the gates need", () => {
@@ -89,7 +118,9 @@ test("the grant is reachable only from the one guarded call site", () => {
   assert.equal((main.match(/applyQaUnlock\(/g) ?? []).length, 1);
   // The repository stores these files with CRLF, so the guard check is written
   // against whitespace rather than a bare newline.
-  assert.match(main, /if \(!qaUnlockRequested\([^)]*\)\) return;\s+const granted = applyQaUnlock\(/);
+  // The exact call: no second argument, so the host is always the page's own address and never one written in here.
+  assert.match(main, /if \(!qaUnlockRequested\(globalThis\.location\?\.search \?\? ""\)\) return;\s+const granted = applyQaUnlock\(/);
+  assert.equal((main.match(/qaUnlockRequested\(/g) ?? []).length, 1);
   // No other source file may reach it, so the grant cannot acquire a second,
   // unguarded entry point.
   const offenders = [];

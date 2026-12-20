@@ -22,6 +22,12 @@
 // Nothing here runs without `?qa=unlock` in the address. There is no stored
 // flag and no default-on path, and a test pins that.
 //
+// THIS COMPUTER ONLY
+// ------------------
+// Owner 2026-12-20: the grant answers on loopback hosts only. At any public
+// address -- the official site, the test site, the github.io one -- the
+// parameter counts for nothing, as with the friends test mode (2026-12-19).
+//
 // REVERTING
 // ---------
 // This changes the running session, not the rules. The product keeps exactly
@@ -32,17 +38,21 @@
 import { BITS_WALLET_CAP } from "../shop/shopCatalog.js";
 import { TAMER_RANK_TABLE_LAST_INDEX } from "../cage/cageCatalog.js";
 import { TITLE_EVENT_SCAN_LIMIT } from "../battle/titleEventSchedule.js";
+import { isOriginalLoopbackLocation } from "../presentation/originalRuntimeLocation.js";
 
 export const QA_UNLOCK_PARAMETER = "qa";
 export const QA_UNLOCK_VALUE = "unlock";
 
 /**
- * Whether the address asks for the unlock. Pure, so the decision is testable
- * without a browser and cannot be reached by anything but an explicit request.
+ * Whether the address asks for the unlock, on this computer. Testable without a
+ * browser, and not reached by anything but an explicit request; a missing or
+ * public address is refused.
  *
  * @param {string} search a `location.search` value
+ * @param {Location|URL|{hostname:string}} [location] the page's address
  */
-export function qaUnlockRequested(search) {
+export function qaUnlockRequested(search, location = globalThis.location) {
+  if (!isOriginalLoopbackLocation(location)) return false;
   if (typeof search !== "string" || search === "") return false;
   return new URLSearchParams(search).get(QA_UNLOCK_PARAMETER) === QA_UNLOCK_VALUE;
 }
