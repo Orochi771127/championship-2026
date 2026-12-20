@@ -67,7 +67,7 @@ function ownerFixture(target,{hudLoad=async()=>hud([cell('result')]),stageLoad=n
     // Owner 2026-12-08: the won podium hops unless the player asked for reduced motion.
     mountBattleResultCharacters,prefersReducedMotion:()=>false,classifyBattleResultFeedback:()=>highlight?'highlight':null,nativeBattleWinPercent:()=>null,
     // Owner 2026-10-29: the won battle's brag card key; navigation never waits on it.
-    battleResultBrag:()=>null,
+    battleResultBrag:()=>null, titleControls:()=>null, // No earned medal in this navigation fixture.
     // Owner 2026-11-12: the battle warms its fighters' action portraits; the plates' mini portraits draw them.
     warmActionPortraits(){},setActionPortrait:()=>null,releaseDetachedActionPortraits(){},
     playResultHighlight(_request,getStage){highlightStages.push(getStage);},

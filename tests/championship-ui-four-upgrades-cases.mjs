@@ -295,15 +295,17 @@ test("the observation log lists what was said, pauses advancing while open, and 
 });
 
 // ---- task 4: menu glyphs ------------------------------------------------------
-test("every System menu card and session key has a drawn glyph; the markup is original vector art with no URL", () => {
-  assert.deepEqual([...MENU_BADGE_GLYPH_IDS].sort(), ["backpack", "database", "journal", "medals", "story"]);
+test("every System menu card and session key has a drawn glyph; only the title sticker uses a local WebP", () => {
+  assert.deepEqual([...MENU_BADGE_GLYPH_IDS].sort(), ["backpack", "database", "journal", "medals", "story", "titles"]);
   const session = TOOLBAR_MENU_GROUPS.SYSTEM.find(group => group.id === "session").entries;
   assert.deepEqual([...MENU_PREFIX_GLYPH_IDS].sort(), [...session].sort());
   const doc = docDouble();
   for (const id of [...MENU_BADGE_GLYPH_IDS, ...MENU_PREFIX_GLYPH_IDS]) {
     const glyph = menuEntryGlyph(doc, id);
     assert.equal(glyph.getAttribute("data-placement"), MENU_BADGE_GLYPH_IDS.includes(id) ? "badge" : "prefix");
-    assert.match(glyph.innerHTML, /^<svg viewBox=/); assert.doesNotMatch(glyph.innerHTML, /https?:|xmlns|<image|href=/);
+    if (id === "titles") assert.equal(glyph.innerHTML, '<img width="32" height="32" alt="" src="assets/production/ui/ui-icons-r1/titles.webp">');
+    else assert.match(glyph.innerHTML, /^<svg viewBox=/);
+    assert.doesNotMatch(glyph.innerHTML, /https?:|xmlns|<image|href=/);
   }
   for (const id of ["hunt", "battle", "shop"]) assert.equal(menuEntryGlyph(doc, id).getAttribute("data-placement"), "destination");
   const css = fs.readFileSync(new URL("../src/championship/app/ui/arcade.css", import.meta.url), "utf8");

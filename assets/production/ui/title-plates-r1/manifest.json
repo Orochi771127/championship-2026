@@ -1,0 +1,63 @@
+{
+ "id": "art:ui:title-plates:r1",
+ "rightsStatus": "ORIGINAL_GENERATED",
+ "provenance": "Original drawings generated with built-in imagegen on 2026-12-20 from the Owner brief with product UI style sampling. No third-party logos or reference-game assets. Separated, sized and encoded as lossless WebP.",
+ "scope": "TAMER_TITLES_20261220 local presentation only",
+ "files": [
+  {
+   "path": "assets/production/ui/title-plates-r1/gold.webp",
+   "key": "gold",
+   "size": [
+    720,
+    108
+   ],
+   "bytes": 46548,
+   "sha256": "66cb2a928fd82f14fa13fe18527c9aa576f8e0377cc2c6afb3aafbc4297d3e97",
+   "masterSha256": "3aeab5e3b35d8ab0048d9df70161ba1be3a3faa8df3b2eaa407b29cb9ff2f6c7"
+  },
+  {
+   "path": "assets/production/ui/title-plates-r1/copper.webp",
+   "key": "copper",
+   "size": [
+    720,
+    108
+   ],
+   "bytes": 50178,
+   "sha256": "1bc2110e3d1b5f65dd2e3d01dd8b913472126ddf69f10e32e91dd5ef160cf129",
+   "masterSha256": "a057d2ec08d04065f6ad909050197905b3760c9dcfc76315ba17160afbd051a9"
+  },
+  {
+   "path": "assets/production/ui/title-plates-r1/silver.webp",
+   "key": "silver",
+   "size": [
+    720,
+    108
+   ],
+   "bytes": 49810,
+   "sha256": "8452efbf3a4d9b7ebd696d7bc01dcef915d4a4ea9d213f76cf694bfaa7055481",
+   "masterSha256": "a057d2ec08d04065f6ad909050197905b3760c9dcfc76315ba17160afbd051a9"
+  },
+  {
+   "path": "assets/production/ui/title-plates-r1/paleBlueSilver.webp",
+   "key": "paleBlueSilver",
+   "size": [
+    720,
+    108
+   ],
+   "bytes": 47950,
+   "sha256": "d6ddee3c32f74cb8b68d511739975d3283781e961fa5687f572629fe117e0687",
+   "masterSha256": "a057d2ec08d04065f6ad909050197905b3760c9dcfc76315ba17160afbd051a9"
+  },
+  {
+   "path": "assets/production/ui/title-plates-r1/crystal.webp",
+   "key": "crystal",
+   "size": [
+    720,
+    108
+   ],
+   "bytes": 50076,
+   "sha256": "18c31ad157836bda614c8af7aa3be8232639940bab1397147193cd460d44b2ca",
+   "masterSha256": "a057d2ec08d04065f6ad909050197905b3760c9dcfc76315ba17160afbd051a9"
+  }
+ ]
+}

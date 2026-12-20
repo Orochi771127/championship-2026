@@ -1,3 +1,5 @@
+import { medalTitle, openTitles } from "./tamerTitlesPage.js";
+import { withUiIcon } from "../presentation/uiIconArt.js";
 import {svgElement} from "../presentation/taxonomyBadgeArt.js";
 import {createResidentAssetNotice,collectRaisingInitialSequences} from './residentAssetNotice.js';
 import { resonanceStrip, taxonomyBadgeRow, taxonomyGlyph } from '../presentation/taxonomyBadgeArt.js';
@@ -3158,6 +3160,7 @@ async function mountBattleResult() {
     { id: 'roster', label: uiText('LOOP_GO_ROSTER'), onClick: () => leaveAndOpen(() => app.openPartnerList?.()) },
     { id: 'hunt', label: uiText('LOOP_GO_HUNT'), onClick: () => leaveAndOpen(() => expeditionSource?.intents.openGate()) }
   ];
+  const resultTitles = titleControls();
   const resultView=createBattleResultView({
     ceremonies: battleCeremonies,
     tacticRecord: tactic?.panel ?? null,
@@ -3185,7 +3188,8 @@ async function mountBattleResult() {
     unlocks:battleProgressBefore?app.getShopFrame().listings.filter(item=>!battleProgressBefore.shopIds.includes(item.shopRecordIndex)).map(item=>({name:uiText(item.displayName)})):[],
     progression,
     // Owner 2026-10-29: 📸 brag card for a won battle, starring the winning partner.
-    brag: battleResultBrag({ participants, matchTitle }),
+    titles: resultTitles,
+    brag: battleResultBrag({ participants, matchTitle, titles: resultTitles }),
     syncPanel,
     followUp,
     gachaDrop:tutorial?null:(drop=>drop&&receipt&&drop.attemptId===(receipt.attemptId??null)
@@ -3300,7 +3304,7 @@ async function mountCurrentScreen() {
     if (target === CHAMPIONSHIP_SCREENS.RAISING_HOME) view = await mountRaisingHome();
     else if (target === CHAMPIONSHIP_SCREENS.SHOP) view = await createShopView({ root, source: expeditionSource, onGachaOpen: () => offerModeCards('GACHA') });
     else if (target === CHAMPIONSHIP_SCREENS.DATABASE) view = await createDatabaseView({ root, source: expeditionSource, isWideLayout: () => portraitFrame.isBrowseWide('DATABASE') });
-    else if (target === CHAMPIONSHIP_SCREENS.MEDALS) view = createMedalCollectionView({root, playtestPolicy: FRIENDS_PLAYTEST_POLICY, battleBadges:app.getBattleBadges(), unlockText:badgeUnlockText, calendarKind: app.getTitleCalendarKind?.() ?? 'NATIVE', onExit(){app.leaveScreen();}});
+    else if (target === CHAMPIONSHIP_SCREENS.MEDALS) view = createMedalCollectionView({root, playtestPolicy: FRIENDS_PLAYTEST_POLICY, titles: titleControls(), battleBadges:app.getBattleBadges(), unlockText:badgeUnlockText, calendarKind: app.getTitleCalendarKind?.() ?? 'NATIVE', onExit(){app.leaveScreen();}});
     else if (target === CHAMPIONSHIP_SCREENS.CAGE_EDIT) view = await createCageEditView({
       root, source: expeditionSource,
       openExpansionPreview: () => openRanchExpansionPreview({
@@ -3411,7 +3415,9 @@ async function mountCurrentScreen() {
     else if (target === CHAMPIONSHIP_SCREENS.TAMER_INFO) {
       // OVL4 0210BB9C reads rank capacity/slots and lifetime completion counters.
       const shopFrame = app.getShopFrame?.() ?? null;
+      const titles = titleControls();
       const tamerView = createTamerInfoView({
+        titles,
         root,
         walletBits: Number.isInteger(shopFrame?.bits) ? shopFrame.bits : null,
         titleCount:app.getBattleBadges().filter(id=>id>=0&&id<61).length,
@@ -3424,7 +3430,7 @@ async function mountCurrentScreen() {
         trainerName:app.getOpeningState()?.trainerName??null,
         // Owner 2026-10-29: once the passport is linked the licence no longer reads as a guest pass.
         tamerCard:(card=>{const account=onlineService().state.account,own=onlineConfig.configured?null:card.code;return account?{...card,code:account.tamerCode??own,mode:account.linked?'LINKED':card.mode}:onlineService().state.identity?.isAnonymous===false?{...card,code:own,mode:'LINKED'}:{...card,code:own};})(futureSystems().social.getTamerCard({trainerName:app.getOpeningState()?.trainerName??''})),
-        renderOnline: renderTamerOnline,
+        renderOnline: shell => renderTamerOnline(shell, titles),
         onExit() { app.leaveScreen(); }
       });
       // The passport and dock subscribe to the cloud service; they leave with the screen.
@@ -3731,6 +3737,7 @@ function runToolbarMenuEntry(entry,context={}) {
   if (entry.action === "OPEN_RANCH_JOURNAL") { document.dispatchEvent(new CustomEvent(RANCH_JOURNAL_OPEN_EVENT)); return; }
   if (entry.action === "OPEN_STORY") { openStoryMap({ source: 'menu' }); return; }
   if (entry.action === "OPEN_FRIENDS") { ensureFriendsDrawer().open(); return; }
+  if (entry.action === "OPEN_TITLES") { void titleControls().open(); return; }
   if (entry.action === "OPEN_ACCOUNT") { openSettings(document.querySelector('.cm-toolbar__cell[data-menu-id="SYSTEM"]'), 'data'); return; }
   if (entry.action === "END_DAY") {
     app.requestRaisingDayEnd();
@@ -4594,12 +4601,12 @@ async function runBindReward(provider) {
   bindRewardRunning = true;
   try {
     const name = ONLINE_PROVIDER_NAMES[provider] ?? provider;
-    if (app.getOnlineBindReward?.()) { await showChoiceDialog({ title: onlineText('rewardTitle'), message: onlineText('rewardAlready'), actions: [{ id: 'ok', label: onlineText('close'), tone: 'primary' }], cancelId: 'ok' }); return Object.freeze({ ok: false, reason: 'BIND_REWARD_ALREADY_CLAIMED' }); }
+    if (app.getOnlineBindReward?.()) { await showChoiceDialog({ title: onlineText('rewardTitle'), titleIcon: 'gift', message: onlineText('rewardAlready'), actions: [{ id: 'ok', label: onlineText('close'), tone: 'primary' }], cancelId: 'ok' }); return Object.freeze({ ok: false, reason: 'BIND_REWARD_ALREADY_CLAIMED' }); }
     // The save's own fixed id, stored before it names this claim (Owner 2026-11-08).
     const saveId = app.ensureSaveReference?.();
     const out = await onlineService().claimBindReward({ saveRef: saveId ? await sha256Hex(saveId) : null });
     if (!out?.ok) {
-      if (out?.reason === 'BIND_REWARD_ALREADY_CLAIMED') await showChoiceDialog({ title: onlineText('rewardTitle'), message: onlineText('rewardAlready'), actions: [{ id: 'ok', label: onlineText('close'), tone: 'primary' }], cancelId: 'ok' });
+      if (out?.reason === 'BIND_REWARD_ALREADY_CLAIMED') await showChoiceDialog({ title: onlineText('rewardTitle'), titleIcon: 'gift', message: onlineText('rewardAlready'), actions: [{ id: 'ok', label: onlineText('close'), tone: 'primary' }], cancelId: 'ok' });
       return out ?? Object.freeze({ ok: false });
     }
     if (out.preview) { await showBindRewardPopup({ showChoiceDialog, bits: out.rewardBits, provider: out.provider ?? provider, simulated: true, fx: requestArcadeFx }); return out; }
@@ -4607,7 +4614,7 @@ async function runBindReward(provider) {
     // Paid now, or this save already holds the gift: this device's claim is settled. Otherwise the next page asks again.
     if (paid?.ok || paid?.reason === 'BIND_REWARD_ALREADY_CLAIMED') onlineService().settleBindReward();
     if (!paid?.ok) {
-      if (paid?.reason !== 'BIND_REWARD_ALREADY_CLAIMED') await showChoiceDialog({ title: onlineText('rewardTitle'), message: onlineText('rewardSaveFailed', { reason: onlineReasonText(paid?.reason) }), actions: [{ id: 'ok', label: onlineText('close'), tone: 'primary' }], cancelId: 'ok' });
+      if (paid?.reason !== 'BIND_REWARD_ALREADY_CLAIMED') await showChoiceDialog({ title: onlineText('rewardTitle'), titleIcon: 'gift', message: onlineText('rewardSaveFailed', { reason: onlineReasonText(paid?.reason) }), actions: [{ id: 'ok', label: onlineText('close'), tone: 'primary' }], cancelId: 'ok' });
       return paid;
     }
     refreshStatusBar();
@@ -4844,14 +4851,15 @@ function acePartnerForCard() {
   const pick = ranked[0];
   return pick ? { name: pick.displayName ?? null, attributeIndex: cardAttributeIndex(pick.identity, null), portraitSpecies: speciesOf(pick), role: 'ace' } : null;
 }
-async function bragCardInput({ winner = null, victory = null } = {}) {
+async function bragCardInput({ winner = null, victory = null, preview = false } = {}) {
   const record = app.getTitleProgress?.().record ?? null;
   const rank = app.getTamerRank?.();
   const rankRule = Number.isInteger(rank) ? NATIVE_RAISING_LIFECYCLE_RULES.ranks[rank] : null;
   const shopFrame = app.getShopFrame?.() ?? null;
   const trainerName = app.getOpeningState()?.trainerName ?? '';
   let identity = null;
-  try { identity = await onlineService().getIdentitySummary(); } catch { identity = null; }
+  if (preview) identity = onlineService().state.account;
+  else try { identity = await onlineService().getIdentitySummary(); } catch { identity = null; }
   let tamerCode = identity?.tamerCode ?? null;
   if (!tamerCode) tamerCode = localTamerCode();
   return {
@@ -4860,14 +4868,25 @@ async function bragCardInput({ winner = null, victory = null } = {}) {
     dexPercent: tamerCompletionPercent(app.getDatabaseFrame?.().registeredCount ?? null, 216), bits: Number.isInteger(shopFrame?.bits) ? shopFrame.bits : null,
     tamerCode, roomCode: onlineService().state.activeRoom?.roomCode ?? null, playUrl: publicPlayUrl().display,
     partner: winner ?? acePartnerForCard(), victory,
+    wornTitle: app.getTamerTitles().worn,
     frame: app.getBragCardFrame?.() ?? null
   };
 }
-async function openTamerBragCard({ trigger = null, winner = null, victory = null } = {}) {
+function titleControls() {
+  return {
+    app, reduced: prefersReducedMotion,
+    award(id) { return medalTitle(this, id, true, true); },
+    async open(buildData = () => bragCardInput({ preview: true })) {
+      await openTitles({ app, reduced: prefersReducedMotion, buildData });
+      this.refresh?.();
+    }
+  };
+}
+async function openTamerBragCard({ trigger = null, titles = titleControls(), winner = null, victory = null } = {}) {
   if (bragRunning) return;
   bragRunning = true;
   try {
-    await openBragCardPreview({ trigger, showChoiceDialog, fx: requestArcadeFx, reducedMotion: prefersReducedMotion(), buildData: () => bragCardInput({ winner, victory }) });
+    await openBragCardPreview({ changeTitle: data => titles.open(data), trigger, showChoiceDialog, fx: requestArcadeFx, reducedMotion: prefersReducedMotion(), buildData: () => bragCardInput({ winner, victory }) });
   } catch (error) { console.warn(`CHAMPIONSHIP_BRAG_CARD: ${error?.message ?? error}`); }
   finally { bragRunning = false; }
 }
@@ -4899,12 +4918,13 @@ function syncGainPanelFor(record) {
   return { ...panel, kicker: syncText('panel.kicker'), title: syncText('panel.title') };
 }
 
-function battleResultBrag({ participants, matchTitle }) {
-  return { label: socialText('bragButton'), shortLabel: socialText('bragShort'), onOpen: button => openTamerBragCard({ trigger: button, winner: bragWinnerFrom(participants), victory: { matchTitle } }) };
+function battleResultBrag({ participants, matchTitle, titles }) {
+  return { decorate: button => withUiIcon(button, 'camera'), label: socialText('bragButton'), shortLabel: socialText('bragShort'), onOpen: button => openTamerBragCard({ trigger: button, titles, winner: bragWinnerFrom(participants), victory: { matchTitle } }) };
 }
 const bragButton = (onClick) => {
   const button = document.createElement('button'); button.type = 'button';
   button.className = 'cm-brag-cta cm-arcade-key'; button.dataset.onlineAction = 'brag-card'; button.textContent = socialText('bragButton');
+  withUiIcon(button, 'camera');
   button.addEventListener('click', () => { void onClick(button); });
   return button;
 };
@@ -5015,15 +5035,15 @@ function onlineLobbies() {
 // brag card and the friends / account keys. The full passport lives in Settings.
 let tamerOnlineDisposers = [];
 function disposeTamerOnline() { for (const dispose of tamerOnlineDisposers.splice(0)) { try { dispose(); } catch { /* already gone */ } } }
-function renderTamerOnline(shell) {
+function renderTamerOnline(shell, titles) {
   disposeTamerOnline();
-  shell.append(bragButton(button => openTamerBragCard({ trigger: button })));
+  shell.append(bragButton(button => openTamerBragCard({ trigger: button, titles })));
   const row = document.createElement('div'); row.className = 'cm-tamer-online';
   const friends = document.createElement('button'); friends.type = 'button'; friends.className = 'cm-online__button cm-online__button--primary'; friends.dataset.onlineAction = 'open-friends';
   setText(friends, 'TAMER_OPEN_FRIENDS'); friends.addEventListener('click', () => ensureFriendsDrawer().open());
   const account = document.createElement('button'); account.type = 'button'; account.className = 'cm-online__button'; account.dataset.onlineAction = 'open-account';
   setText(account, 'TAMER_OPEN_ACCOUNT'); account.addEventListener('click', () => openSettings(account, 'data'));
-  row.append(friends, account); shell.append(row);
+  row.append(withUiIcon(friends, 'friends'), withUiIcon(account, 'license')); shell.append(row);
   // TAMER_TALENTS_20261117: the tamer level and talent tree open in place under the profile; the ROM layout is untouched.
   const talents = document.createElement('button'); talents.type = 'button'; talents.className = 'cm-online__button'; talents.dataset.onlineAction = 'open-talents';
   talents.textContent = talentText('open'); talents.setAttribute('aria-expanded', 'false');
@@ -5039,8 +5059,6 @@ function renderTamerOnline(shell) {
     if (open) { panel.element.scrollIntoView?.({ block: 'start' }); offerModeCards('TALENTS'); }
   });
   const glyphs = [
-    [friends, 'M3 5h18v14H3z M6 14c1-3 5-3 6 0 M8 9h2 M14 9h4 M14 13h4'],
-    [account, 'M6 15a4 4 0 0 1-1-8 6 6 0 0 1 11-1 4 4 0 0 1 4 7 M6 16h10l-3-3 M18 20H8l3 3'],
     [talents, 'M4 17l6-7 5 2 5-7 M10 6v8 M6 10h8 M18 5h4 M20 3v4']
   ];
   for (const [button, shape] of glyphs) {

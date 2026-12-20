@@ -1,0 +1,217 @@
+{
+ "id": "art:ui:ui-icons:r1",
+ "rightsStatus": "ORIGINAL_GENERATED",
+ "provenance": "Original drawings generated with built-in imagegen on 2026-12-20 from the Owner brief with product UI style sampling. No third-party logos or reference-game assets. Separated, sized and encoded as lossless WebP.",
+ "scope": "TAMER_TITLES_20261220 local presentation only",
+ "files": [
+  {
+   "path": "assets/production/ui/ui-icons-r1/camera.webp",
+   "key": "camera",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 9222,
+   "sha256": "944d7015a5c0ba5d8b2d7b0500b46705113838f9f145e7cefaf4543b54ef643a",
+   "masterSha256": "3aeab5e3b35d8ab0048d9df70161ba1be3a3faa8df3b2eaa407b29cb9ff2f6c7"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/landscape.webp",
+   "key": "landscape",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 6080,
+   "sha256": "da466d265055ed3d04cf121d19434c95859a1c7c49e1a65973879c441116ef86",
+   "masterSha256": "3aeab5e3b35d8ab0048d9df70161ba1be3a3faa8df3b2eaa407b29cb9ff2f6c7"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/copy.webp",
+   "key": "copy",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 7602,
+   "sha256": "2d58778f0a33aa39044c4b58b953c4b91724b1d169ef1683980c1c3b68ae17ab",
+   "masterSha256": "3aeab5e3b35d8ab0048d9df70161ba1be3a3faa8df3b2eaa407b29cb9ff2f6c7"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/hold.webp",
+   "key": "hold",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 9372,
+   "sha256": "2baea45eb108d903d930684237774c37bace35bdc2a5d466cc9c6bc373761d67",
+   "masterSha256": "61d052c1c9fecee3ec7bf43eab9b3d3488fbbd49fe6d91301da52088095fbfe2"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/portrait.webp",
+   "key": "portrait",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 7466,
+   "sha256": "f8d411e0e07ba4916a8ed203f9108936b09edbaad7cb25fc04ceca3b3a58e078",
+   "masterSha256": "61d052c1c9fecee3ec7bf43eab9b3d3488fbbd49fe6d91301da52088095fbfe2"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/share.webp",
+   "key": "share",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 5816,
+   "sha256": "04b348a72439e2f37998dabf203d14fa7c1e77506d29f09d9e48f6a9762bf899",
+   "masterSha256": "61d052c1c9fecee3ec7bf43eab9b3d3488fbbd49fe6d91301da52088095fbfe2"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/download.webp",
+   "key": "download",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 6644,
+   "sha256": "3f30f9a04c55314ac03666d5b4952e8bc11e387f1cfff038ef39aee20db9871c",
+   "masterSha256": "61d052c1c9fecee3ec7bf43eab9b3d3488fbbd49fe6d91301da52088095fbfe2"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/friends.webp",
+   "key": "friends",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 7902,
+   "sha256": "ac26377e1b35da5bd82d83ef2f2bb4746d7eefdafbc845be4b4622d7930a5955",
+   "masterSha256": "61d052c1c9fecee3ec7bf43eab9b3d3488fbbd49fe6d91301da52088095fbfe2"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/battle.webp",
+   "key": "battle",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 10464,
+   "sha256": "6068afe28cf9fdae443143cd94678507eb27904ceb9ccf8511ef17493c83b031",
+   "masterSha256": "61d052c1c9fecee3ec7bf43eab9b3d3488fbbd49fe6d91301da52088095fbfe2"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/trophy.webp",
+   "key": "trophy",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 9192,
+   "sha256": "46feefa3546ea08327e8e917c63cf7f30871618ed6d7a7304ae89905ec0dbd24",
+   "masterSha256": "61d052c1c9fecee3ec7bf43eab9b3d3488fbbd49fe6d91301da52088095fbfe2"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/community.webp",
+   "key": "community",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 8028,
+   "sha256": "ba0db41021dfc5d4a90561d8afff5851a61c1a466dc63a417a8c0ad290842b9f",
+   "masterSha256": "61d052c1c9fecee3ec7bf43eab9b3d3488fbbd49fe6d91301da52088095fbfe2"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/gift.webp",
+   "key": "gift",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 9404,
+   "sha256": "80daa0960a503dd164b00bd8c83b5c3bdfba41a354062eb0cbae33e61c4787ed",
+   "masterSha256": "61d052c1c9fecee3ec7bf43eab9b3d3488fbbd49fe6d91301da52088095fbfe2"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/license.webp",
+   "key": "license",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 9656,
+   "sha256": "17ae5904b8ffccaed6a298844f10a39b40e00501708a1b08fa970cbe0116ea81",
+   "masterSha256": "61d052c1c9fecee3ec7bf43eab9b3d3488fbbd49fe6d91301da52088095fbfe2"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/waiting.webp",
+   "key": "waiting",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 8124,
+   "sha256": "41a459cb6938566e08bc8c913107b12d41328609cde620594c03db7636b1a3be",
+   "masterSha256": "61d052c1c9fecee3ec7bf43eab9b3d3488fbbd49fe6d91301da52088095fbfe2"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/announce.webp",
+   "key": "announce",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 10348,
+   "sha256": "3c380f4dfe139ade7d37fad6a2e59720ce49fcfac245364fae01b3761eb29e03",
+   "masterSha256": "61d052c1c9fecee3ec7bf43eab9b3d3488fbbd49fe6d91301da52088095fbfe2"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/chat.webp",
+   "key": "chat",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 7462,
+   "sha256": "7cbac6c7a472758b72e9ab7bbf2183f441af98304246c587f4f4e5f04fa64578",
+   "masterSha256": "61d052c1c9fecee3ec7bf43eab9b3d3488fbbd49fe6d91301da52088095fbfe2"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/forum.webp",
+   "key": "forum",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 9500,
+   "sha256": "4618b85b964eca19d9a381b96eb5801f0189f0c974b12602fb3a6c201f42e4de",
+   "masterSha256": "61d052c1c9fecee3ec7bf43eab9b3d3488fbbd49fe6d91301da52088095fbfe2"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/titles.webp",
+   "key": "titles",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 12484,
+   "sha256": "c90ed0d0aee0da9b1480f86bb3f3d89f9af6d39e7d584802dbd70f6d8940b957",
+   "masterSha256": "61d052c1c9fecee3ec7bf43eab9b3d3488fbbd49fe6d91301da52088095fbfe2"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r1/lock.webp",
+   "key": "lock",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 7646,
+   "sha256": "62e6516baeef91779b206f35679ac00fa7f2db31563355ccfc99764ed9d37feb",
+   "masterSha256": "61d052c1c9fecee3ec7bf43eab9b3d3488fbbd49fe6d91301da52088095fbfe2"
+  }
+ ]
+}
