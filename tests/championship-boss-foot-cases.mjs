@@ -192,6 +192,7 @@ test('slowest base partner, 160 ms reaction, no attack: avoid at least 95%',()=>
       if (w && w.windup-b.left>.16 && bossContains(w,p)) {
         const go=escape(w,p,r);
         if (go) { const {left,...move}=go; input=move; if ((left??b.left)<.13 && p.dashCharges) input.dash=true; }
+        if (w.shape==='ALL') input={guard:b.left<.2}; // only a guard or the rim answers it (championship-boss-tier-cases.mjs)
       }
       sim.step(input);
       for (const e of sim.drainEvents()) {
@@ -224,12 +225,13 @@ function run(style,cfg=config,playback=null,cadence=16) {
         // Nobody walks back to the boss across ground that is still drawn.
         : awake && bossContains(w,{x:p.x+48*dx/d,y:p.y+48*dy/d}) ? shoot
         : {moveX:d>155?dx/d:0,moveY:d>155?dy/d:0,...shoot};
+      if (awake && w.shape==='ALL' && bossContains(w,p)) input=b.left>.7 ? shoot : {guard:b.left<.2};
     }
     tape.record(input); sim.step(input);
     for (const e of sim.drainEvents()) {
       if (e.beat==='PHASE') phases.push(e.phase);
       if (e.beat==='WARN') { tells++; moves.add(e.move); }
-      if (e.type==='PLAYER_HIT' && e.source==='BOSS_AREA') { hits++; by[b.move]=(by[b.move]??0)+1; assert.ok(e.amount/p.maxHp>=.09 && e.amount/p.maxHp<=.3); }
+      if (e.type==='PLAYER_HIT' && e.source==='BOSS_AREA') { hits++; by[b.move]=(by[b.move]??0)+1; assert.ok(e.amount/p.maxHp>=.09 && e.amount/p.maxHp<=(b.move==='eruption' ? .56 : .3)); }
     }
   }
   assert.equal(s.mode,'ENDED');
@@ -268,9 +270,9 @@ test('the opening comes after the left foot: every string that ends on it rests 
 test('one notch harder than 2-6: shorter rests, never shorter warnings, the same blow at most',()=>{
   assert.equal(row.speciesId,'species-096');
   assert.ok(row.hp>=RISING_TIDE.hp && row.rest<RISING_TIDE.rest);
-  const quick=spec=>Math.min(...Object.values(spec.moves).map(m=>m.windup));
+  const quick=spec=>Math.min(...Object.values(spec.moves).filter(m=>m.shape!=='ALL').map(m=>m.windup));
   assert.ok(quick(row)>=quick(RISING_TIDE));
-  for (const m of Object.values(row.moves)) assert.ok(m.damage>=.18 && m.damage<=.3);
+  for (const m of Object.values(row.moves)) assert.ok(m.shape==='ALL' ? m.damage===.55 : m.damage>=.18 && m.damage<=.3);
 });
 
 test('stage 3-6 is this fight, on its own ground',()=>{

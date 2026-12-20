@@ -243,6 +243,7 @@ test('slowest base partner, 160 ms reaction, no attack: avoid at least 95%',()=>
         const next=w.parts?.find(q=>!q.done);
         const due=next ? next.at-w.clock : b.left;
         if (due<.13 && p.dashCharges && (!next || bossContains({areas:next.areas},p))) input.dash=true;
+        if (w.shape==='ALL') input={guard:b.left<.2}; // only a guard or the rim answers it (championship-boss-tier-cases.mjs)
       }
       sim.step(input);
       for (const e of sim.drainEvents()) {
@@ -278,12 +279,13 @@ function run(style,cfg=config,playback=null,cadence=16) {
       if (!duck && w?.dry && !bossContains(w,p)) input={autoAim:true,fire:true};
       if (!duck && steps%cadence===0) input.cast=Math.floor(steps/cadence)%4;
       if (duck && b.left<=.1) input.dash=true;
+      if (duck && w.shape==='ALL') input=b.left>.7 ? {autoAim:true,fire:true} : {guard:b.left<.2};
     }
     tape.record(input); sim.step(input);
     for (const e of sim.drainEvents()) {
       if (e.beat==='PHASE') phases.push(e.phase);
       if (e.beat==='WARN') { tells++; moves.add(e.move); }
-      if (e.type==='PLAYER_HIT' && e.source==='BOSS_AREA') { hits++; by[b.move]=(by[b.move]??0)+1; assert.ok(e.amount/p.maxHp>=.09 && e.amount/p.maxHp<=.3); }
+      if (e.type==='PLAYER_HIT' && e.source==='BOSS_AREA') { hits++; by[b.move]=(by[b.move]??0)+1; assert.ok(e.amount/p.maxHp>=.09 && e.amount/p.maxHp<=(b.move==='maelstrom' ? .56 : .3)); }
     }
   }
   assert.equal(s.mode,'ENDED');
@@ -316,9 +318,9 @@ test('the same seed and a saved replay give the same fight',()=>{
 
 test('one notch harder than 1-6: shorter rests, never shorter warnings, the same blow at most',()=>{
   assert.ok(row.rest<OLD_GROWTH.rest);
-  const quick=spec=>Math.min(...Object.values(spec.moves).map(m=>m.windup));
+  const quick=spec=>Math.min(...Object.values(spec.moves).filter(m=>m.shape!=='ALL').map(m=>m.windup));
   assert.ok(quick(row)>=.95);
-  for (const m of Object.values(row.moves)) assert.ok(m.damage>=.18 && m.damage<=.3);
+  for (const m of Object.values(row.moves)) assert.ok(m.shape==='ALL' ? m.damage===.55 : m.damage>=.18 && m.damage<=.3);
   assert.equal(row.phases[0].strings[0][0],'undertow');
 });
 
