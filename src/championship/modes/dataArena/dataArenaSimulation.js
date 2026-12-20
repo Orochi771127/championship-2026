@@ -34,7 +34,7 @@ import { DATA_ARENA_SURVIVAL, createSurvivalStorm, survivalCircleAt, outsideCirc
 import { relayPartner, RELAY_ROSTER } from './dataArenaRelayRoster.js';
 import { relayBattleMap, relayMapForSide } from './dataArenaRelayMaps.js';
 import { DATA_ARENA_RELAY, relayBurstPerformanceSeconds, RELAY_SWAP_SECONDS, RELAY_ACTION_PROFILES, relayTeamIds, relayMove, relayHeldBeam, relayFacing8, relayKit, relayMoveElement, equippedArenaPassiveSkillII, RELAY_KIT_SIZE, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
-import { PB_GROUND_MOVE_IDS, pb324Move, pb324PartnerKit, PB_MOVE_TUNING } from './dataArenaPb324Catalog.js';
+import { PB_GROUND_MOVE_IDS, pb324Move, pb324PartnerKit, PB_MOVE_TUNING, pbMovePlayOut } from './dataArenaPb324Catalog.js';
 import { relaySpeciesKit } from './dataArenaRelayKits.js';
 import { createRelayArenaEvents, RELAY_FIELD_COVER } from './dataArenaRelayArena.js';
 import { createStageMechanic, stageMechanicArenaRules, STAGE_MECHANIC_HOLD_SECONDS } from './dataArenaStageMechanic.js';
@@ -663,7 +663,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // Auto-Approach-to-Cast sprint into melee reach
     if (body.approach) {
       const ap = body.approach;
-      ap.ttl -= DT;
+      if (!moveLocked(body)) ap.ttl -= DT; // a tap during the last move's play-out waits for the feet
       const target = ap.target;
       if (ap.ttl <= 0 || body.hp <= 0 || !target || target.hp <= 0 || body.cast || body.lunge || (body.hitstun ?? 0) > 0) {
         body.approach = null;
@@ -866,8 +866,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function routeAround(body, field, tx, ty, ax, ay) {
     if (!field || (!ax && !ay) || !Number.isFinite(tx) || !Number.isFinite(ty)) return null;
     const w = body.routeWatch ?? (body.routeWatch = { x: body.x, y: body.y, t: state.time, until: 0, seen: state.time });
-    // Steps where the body was not steering (a cast, a dash, hitstun, a cover run) do not count as standing still.
-    if (state.time - w.seen > DT * 1.5) { w.x = body.x; w.y = body.y; w.t = state.time; }
+    // Steps where the body was not steering (a cast, a dash, hitstun, a cover run) do not count as standing still, nor
+    // those where a move still holds its feet.
+    if (moveLocked(body) || state.time - w.seen > DT * 1.5) { w.x = body.x; w.y = body.y; w.t = state.time; }
     w.seen = state.time;
     const len = Math.hypot(ax, ay) || 1, kind = movementKind(body), r = body.radius * 0.85;
     const ahead = blocked(body.x + ax / len * 14, body.y + ay / len * 14, r, kind);
@@ -1793,7 +1794,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // follow-through the caster neither walks, dashes nor guards. A thrown shot flies on by itself: the longer play-out
   // (`recovery`) still holds the next move, not the feet. Being struck (stun, sleep, launch, KO) still cuts a move short.
   function moveLocked(body) {
-    return pbRules && Boolean(body && (body.cast || (body.beam && !body.beam.dead) || body.burstShots || (body.followThrough ?? 0) > 0));
+    return pbRules && Boolean(body && (body.cast || (body.beam && !body.beam.dead) || body.burstShots || (body.followThrough ?? 0) > 0 || (body.playOut ?? 0) > 0));
   }
   const moveScale = (body) => ((body.root > 0 || (body.sleep ?? 0) > 0 || body.beam) ? 0 : 1 - (body.slow ?? 0))
     * ((body.paralyze ?? 0) > 0 ? AILMENT_RULES.paralyzeMoveScale : 1)
@@ -2256,7 +2257,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       }
       return;
     }
-    if (relayMode) { caster.followThrough = move.recovery ?? 0; caster.recovery = Math.max(move.recovery ?? 0, pbRules ? trialPlayOut(move, caster, aimX, aimY, ultimate) : 0); if (caster.action) caster.action.releasedAt = state.time; }
+    if (relayMode) { caster.followThrough = move.recovery ?? 0; caster.playOut = pbRules ? pbMovePlayOut(moveId) : 0; caster.recovery = Math.max(move.recovery ?? 0, pbRules ? trialPlayOut(move, caster, aimX, aimY, ultimate) : 0); if (caster.action) caster.action.releasedAt = state.time; }
     emit({ type: 'CAST_RELEASE' , actionId, casterId: caster.id, team: caster.team, moveId, moveType: move.type,
       x: caster.x, y: caster.y, angle, ultimate, performance: relayFieldControls && ultimate, windup: move.windup, recovery: move.recovery });
     if (lostRecallTarget && lockOnKind(moveId, move) !== 'homing') {
@@ -4107,6 +4108,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (relayMode) {
       caster.recovery = Math.max(0, (caster.recovery ?? 0) - DT);
       caster.followThrough = Math.max(0, (caster.followThrough ?? 0) - DT);
+      // The strike pose and the hop back, counted from the end of the rush (Owner 2026-12-20 「在他放完招式前應該是不能移動」).
+      // A blow that staggers the caster ends its move.
+      if ((caster.hitstun ?? 0) > 0 || caster.hp <= 0) caster.playOut = 0;
+      else if (!caster.lunge) caster.playOut = Math.max(0, (caster.playOut ?? 0) - DT);
       if ((caster.abilityCooldown ?? 0) > 0) caster.abilityCooldown = Math.max(0, caster.abilityCooldown - DT);
       if ((caster.intimidateTimer ?? 0) > 0) caster.intimidateTimer = Math.max(0, caster.intimidateTimer - DT);
       if (state.tournament?.status === "FIGHT" && caster.hp > 0) {
@@ -6408,7 +6413,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     for(const key of Object.keys(upgrades))delete upgrades[key];Object.assign(upgrades,partner.startingUpgrades);
     for (const key of relayFields) player[key] = entry[key];
     Object.assign(player, { partnerId: partner.id, speciesId: partner.speciesId, canSwim: partner.canSwim === true, kit: relayKit(partner.id, relayLoadouts[partner.id], kitSize),
-      state: 'NORMAL', stateTime: 0, cast: null, lunge: null, action: null, recovery: 0, followThrough: 0, dashBuffer: null, barrier: 0, contactShield: null, metalBrace: null, hitFlash: 0,
+      state: 'NORMAL', stateTime: 0, cast: null, lunge: null, action: null, recovery: 0, followThrough: 0, playOut: 0, dashBuffer: null, barrier: 0, contactShield: null, metalBrace: null, hitFlash: 0,
       guardTimer: 0, guardCooldown: 0, guardBlocked: false, barrierStreak: 0,
       encoreLock: null, lastEncoreMove: null,
       tauntTurns: 0, tauntFlashUntil: 0, silencedUntil: 0, slashLink: null, specialAttackStage: 0, lastStruckAt: -Infinity, specialDefenseStage: 0, gearAura: false, soundShiverUntil: 0, magnetRiseUntil: 0, atkStage: 0, defStage: 0, spdStage: 0, buffsUsed: 0, healsUsed: entry.healsUsed ?? 0,
@@ -6587,7 +6592,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     state.projectiles.length = 0; state.zones.length = 0; state.telegraphs.length = 0; state.shockwaves.length = 0; state.groundSpikes.length = 0;
     const spot = homeSpot(newcomer);
     Object.assign(newcomer, { x: spot.x, y: spot.y, vx: 0, vy: 0, kbx: 0, kby: 0, cast: null, lunge: null, action: null, approach: null, intent: null });
-    for (const body of [player, rival]) if (body) Object.assign(body, { homeRun: null, recovery: 0, followThrough: 0, hitstun: 0, approach: null, intent: null, chain: null, air: null, airZ: 0 });
+    for (const body of [player, rival]) if (body) Object.assign(body, { homeRun: null, recovery: 0, followThrough: 0, playOut: 0, hitstun: 0, approach: null, intent: null, chain: null, air: null, airZ: 0 });
     const stayer = newcomer === player ? rival : player;
     const hold = (body, seconds) => { if (!body) return; if (body === player) { if (player.ai) player.ai.attackDelay = Math.max(player.ai.attackDelay ?? 0, seconds); } else body.attackDelay = Math.max(body.attackDelay ?? 0, seconds); };
     hold(newcomer, NEWCOMER_HOLD); hold(stayer, STAYER_HOLD);
@@ -6638,6 +6643,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     incoming.tauntTurns = 0; incoming.tauntFlashUntil = 0; incoming.silencedUntil = 0; incoming.slashLink = null; incoming.specialAttackStage = 0; incoming.lastStruckAt = -Infinity; incoming.specialDefenseStage = 0; incoming.gearAura = false; incoming.soundShiverUntil = 0; incoming.magnetRiseUntil = 0;
     incoming.atkStage = 0; incoming.defStage = 0; incoming.spdStage = 0; incoming.buffsUsed = 0;
     incoming.metalBrace = null; incoming.contactShield = null; incoming.counterTimer = 0; incoming.flurry = null; incoming.backstab = null; incoming.approach = null;
+    incoming.followThrough = incoming.playOut = 0; // the bench does not tick: the move it left on is long over
     triggerSwitchHazard(incoming, 'rival');
     player.fateBond = null; rival.fateBond = null; relay.enemyIndex = benchIdx; relay.rivalSwitchCooldown = pbRules ? DATA_ARENA_RELAY.switchCooldown : state.aiDifficulty === "hard" ? 16 : 22;
     state.rivals = [incoming];
