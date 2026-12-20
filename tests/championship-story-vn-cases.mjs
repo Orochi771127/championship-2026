@@ -121,14 +121,19 @@ test("story plates and available parallax loops are on disk, hashed, light, and 
   const byId = new Map(manifest.assets.map(asset => [asset.id, asset]));
   const ambients = new Set(["leaves", "petals", "confetti", "dust", "fireflies", "data", "shards", "sparks"]);
   const stillOnly = new Set(["pier", "cabin", "isle", "podium", "icestation", "brokenroom", "infirmary", "topstand", "backstage", "stonegate", "ranchnight", "pond", "oldlane"]);
-  let total = 0, added = 0;
+  const stagePlates = new Set(["grove", "nametree", "shoal", "rift", "snowcourt", "duststop", "sandcourt", "lampcourt"]);
+  let total = 0, added = 0, stageBytes = 0;
   for (const [id, plate] of Object.entries(STORY_VN_BACKGROUNDS)) {
     const asset = byId.get(id); assert.ok(asset, id);
     const files = [[plate.src, asset.still, 120_000]];
-    if (stillOnly.has(id)) {
+    if (stillOnly.has(id) || stagePlates.has(id)) {
       assert.equal(asset.generation.motion, "PENDING_DEPTHFLOW");
       assert.equal(plate.motion, null); assert.equal(asset.clip, null);
       assert.equal(plate.focus, asset.focus); assert.equal(plate.ambient, asset.ambient);
+      const props = Object.values(plate.props ?? {});
+      const layers = asset.layers ?? [];
+      assert.deepEqual(new Set(props.map(p => p.src)), new Set(layers.map(a => a.still.path)), id);
+      for (const layer of layers) files.push([layer.still.path, layer.still, 12_000]);
     } else {
       assert.match(plate.motion, /\.mp4$/);
       files.push([plate.motion, asset.clip, 300_000]);
@@ -139,23 +144,44 @@ test("story plates and available parallax loops are on disk, hashed, light, and 
       const sha = crypto.createHash("sha256").update(bytes).digest("hex");
       assert.equal(sha, record.sha256, path); assert.ok(path.includes(sha.slice(0, 16)), path);
       assert.ok(bytes.length < limit, `${path} stays light`);
-      if (stillOnly.has(id)) added += bytes.length;
+      if (stagePlates.has(id)) stageBytes += bytes.length;
+      else if (stillOnly.has(id)) added += bytes.length;
       else total += bytes.length;
     }
     assert.ok(ambients.has(plate.ambient), id);
     assert.ok(plate.ground > 0.7 && plate.ground < 0.9, id);
   }
-  assert.equal(Object.keys(STORY_VN_BACKGROUNDS).length, 32);
-  assert.equal(manifest.assets.length, 32);
+  assert.equal(Object.keys(STORY_VN_BACKGROUNDS).length, 40);
+  assert.equal(manifest.assets.length, 40);
+  assert.ok(stageBytes < 800_000, `stage stills and props stay under 800 kB (${stageBytes})`);
   assert.ok(added < 1_250_000, `new stills stay under 1.25 MB (${added})`);
   assert.ok(total < 5_200_000, `the nineteen scenes stay under 5.2 MB (${total})`);
   const index = JSON.parse(read("assets/production/ART_PRODUCTION_INDEX.json"));
+  assert.equal(index.summary.registeredRuntimeBundles, index.entries.length);
   const record = index.entries.find(entry => entry.manifestPath === "assets/production/story/vn-backgrounds-v3/manifest.json");
   assert.ok(record, "art index record"); assert.equal(record.rightsStatus, "ORIGINAL_GENERATED"); assert.equal(record.runtimeEligible, true);
 });
 
 test("the story visits the right places and the island request uses the same unlit lanterns", () => {
+  const zones = [
+    ["grove", "grove", "grove", "grove", "nametree", "nametree"],
+    ["pier", "pier", "pier/locker", "locker", "locker", "shoal"],
+    ["arena", "town/vault", "arena", "arena", "arena", "rift"],
+    ["skycity", "skycity", "snowcourt", "locker", "snowcourt", "snowcourt"],
+    ["duststop", "duststop", "duststop/sandcourt", "sandcourt", "sandcourt", "sandcourt"],
+    ["stonegate", "lobby", "safezone", "forest", "origin/lampcourt", "lampcourt/origin"]
+  ];
+  zones.forEach((row, z) => row.forEach((entry, n) => {
+    const id = `${z + 1}-${n + 1}`;
+    const [before, after = before] = entry.split("/");
+    for (const part of n === 5 ? ["before", "defeat", "after"] : ["before", "after"]) {
+      const actual = storyStageScene(id, part).filter(b => b.type === "bg").map(b => b.id);
+      const expected = id === "6-3" && part === "after" ? ["safezone", "pier", "safezone"] : [part === "after" ? after : before];
+      assert.deepEqual(actual, expected, id + " " + part);
+    }
+  }));
   const places = {
+    "vn1-c1": ["nametree"],
     "chapter1-first-rift": ["pond", "plaza"], "vn3-c2": ["oldlane"],
     "vn1-c2": ["pier"], "vn1-c3": ["pier", "cabin"], "vn1-c4": ["isle"], "vn1-c6": ["podium"],
     "vn2-c3": ["undercroft", "brokenroom"], "vn2-c4": ["infirmary", "icestation"], "vn2-c5": ["topstand"],

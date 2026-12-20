@@ -295,7 +295,7 @@ export function createStoryVnDirector({
         guard();
         theater.prompt(t(beat.promptKey, { n: index, total: beat.targets.length }));
         const label = beat.labels?.[index] ? t(beat.labels[index]) : t("VN_TAP");
-        const handle = stage.tapTarget(target, { label, signal: life.signal });
+        const handle = stage.tapTarget(target, { label, avoidActors: !!beat.labels, signal: life.signal });
         const hit = await until(handle.done);
         if (!hit) guard();
         if (beat.restore && target.who) { tags.delete(target.who); await stage.setTag(target.who, castTag(target.who), { instant: instant(), state: "restored" }); }

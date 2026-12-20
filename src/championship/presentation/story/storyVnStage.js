@@ -155,7 +155,8 @@ export function createStoryVnStage({
   const ratioOf = species => sizing.get(species)?.ratio ?? storyBody(species).ratio;
   const portraits = createBusts({ doc, busts, clock, reduced: reducedMotion, actors, ratioOf, portraitOf, expressionOf,
     guidePortrait, facesRight: heroFacesRight, appearance: resolveGuideAppearance, navi: NAVI_SVG });
-  const props = createStoryProps({ host, clock, actors, audio, reduced: reducedMotion });
+  const props = createStoryProps({ host, clock, actors, audio, reduced: reducedMotion,
+    plate: () => plates[plateIndex].slot, scenery: () => plateSpec?.props });
   const setBust = portraits.set;
   clock.onFrame(delta => {
     for (const actor of actors.values()) {
@@ -206,6 +207,7 @@ export function createStoryVnStage({
     }
     ground.style.transform = `translateY(${Math.round(groundY)}px)`;
   }
+  let placeTap = null;
   function relayout() {
     const live = plates[plateIndex];
     if (live?.slot.dataset.on === "true") placePlate(live); else groundY = box().h * STORY_VN_GROUND_IN_BOX;
@@ -228,6 +230,7 @@ export function createStoryVnStage({
       }
     }
     distribute();
+    placeTap?.();
     for (const side of ["left", "right"]) portraits.layout(side);
   }
 
@@ -272,7 +275,7 @@ export function createStoryVnStage({
     plateSpec = spec;
     camera.set("wide", null, 0);
     atmosphere.clear(); portraits.reset(); props.clear();
-    atmosphere.weather("none"); atmosphere.crowd("gone", true);
+    atmosphere.weather(spec.weather ?? "none"); atmosphere.crowd("gone", true);
     scene.dataset.plate = id;
     scene.dataset.ambient = spec.ambient ?? "none";
     scene.classList.toggle("cm-vn-scene--still", !spec.motion && Boolean(spec.ambient));
@@ -338,9 +341,12 @@ export function createStoryVnStage({
   }
   function distribute() {
     for (const [actor,x] of storyPositions(actors.values(), geometry.w, geometry.h)) {
-      if (actor.runs.size || actor.x === x) continue;
-      actor.x = x;
-      placeActor(actor);
+      if (actor.runs.size) continue;
+      if (actor.x !== x) {
+        actor.x = x;
+        placeActor(actor);
+      }
+      camera.trim(actor);
     }
   }
   function measureActor(actor) {
@@ -526,6 +532,8 @@ export function createStoryVnStage({
     wrap.style.visibility = "";
     if (disposed || actors.get(key) !== actor) return;
     distribute(); x = actor.x;
+    // A late third entrance can turn an already framed pair into a group.
+    if (actors.size === 3) camera.layout(instant ? 0 : 240);
     if (from === "warp" || from === "rift") {
       placeActor(actor, x);
       wrap.dataset.arrive = from;
@@ -549,10 +557,18 @@ export function createStoryVnStage({
     const actor = actors.get(key); if (!actor || disposed) return;
     const from = actor.x;
     actor.mark = x;
-    x = storyPositions(actors.values(), geometry.w, geometry.h).get(actor) ?? x;
+    const positions = storyPositions(actors.values(), geometry.w, geometry.h);
+    x = positions.get(actor) ?? x;
     if (Math.abs(x - from) > 0.01) setFacing(actor, x > from ? "right" : "left");
     play(actor, "walk");
-    await animateTo(actor, x, walkMs(from, x, actor), instant);
+    const ms = walkMs(from, x, actor);
+    // A step may also displace the neighbour. Move both on the same clock.
+    const moves = [animateTo(actor, x, ms, instant)];
+    for (const [other, dest] of positions) {
+      if (other !== actor && other.x !== dest && !other.runs.size) moves.push(animateTo(other, dest, ms, instant));
+    }
+    await Promise.all(moves);
+    distribute();
     if (face) setFacing(actor, face);
     if (actors.get(key) === actor) play(actor, "idle");
   }
@@ -704,26 +720,58 @@ export function createStoryVnStage({
       if (kind === "resonance") { scene.dataset.resonance = "on"; later(() => { delete scene.dataset.resonance; }, 1600); }
     },
     /** A pulsing tap point at stage percent [x, y] or over an actor; resolves when tapped. Returns { node, done, cancel }. */
-    tapTarget(target, { label = "", signal = null } = {}) {
+    tapTarget(target, { label = "", avoidActors = false, signal = null } = {}) {
       const node = el(doc, "button", "cm-vn-tap"); node.type = "button";
       node.innerHTML = `<i class="cm-vn-tap__ring"></i><i class="cm-vn-tap__ring cm-vn-tap__ring--late"></i><span class="cm-vn-tap__label"></span>`;
       node.querySelector(".cm-vn-tap__label").textContent = label;
       node.setAttribute("aria-label", label || "tap");
+      taps.append(node);
       if (Array.isArray(target.at)) {
-        // Plate percent -> scene px through the plate's cover placement (stage percent without a plate).
-        const { w, h } = box(), L = plateLayout;
-        const x = L ? L.left + (target.at[0] / 100) * L.width : (target.at[0] / 100) * w;
-        const y = L ? L.top + (target.at[1] / 100) * L.height : (target.at[1] / 100) * h;
-        node.style.left = `${Math.round(Math.min(w - 24, Math.max(24, x)))}px`; node.style.top = `${Math.round(Math.min(h - 24, Math.max(24, y)))}px`;
+        placeTap = () => {
+          const { w, h } = box(), L = plateLayout;
+          let x = (L?.left ?? 0) + target.at[0] / 100 * (L?.width ?? w);
+          let y = (L?.top ?? 0) + target.at[1] / 100 * (L?.height ?? h);
+          const caption = node.querySelector(".cm-vn-tap__label");
+          const half = avoidActors ? Math.max(32, caption.offsetWidth / 2) + 6 : 24;
+          const below = avoidActors ? 38 + caption.offsetHeight + 6 : 24;
+          x = Math.max(half, Math.min(w - half, x));
+          y = Math.max(24, Math.min(h - below, y));
+          if (avoidActors) {
+            // The keys float free of the plate. Include the caption and leave
+            // room for the idle cycle, name tags and the theatre controls.
+            const frame = scene.getBoundingClientRect();
+            const top = (host.parentElement.querySelector(".cm-vn__top")?.getBoundingClientRect().bottom ?? frame.top) - frame.top + 40;
+            // The cropped plate can put the authored y above the toolbar.
+            // Evaluate alternate columns at a usable height even then.
+            y = Math.max(y, top);
+            const bodies = [...actors.values()].flatMap(a => [a.body.firstElementChild, a.tag])
+              .filter(e => e && !e.hidden).map(e => e.getBoundingClientRect());
+            const ceiling = cx => Math.min(y, ...bodies.filter(b => b.right > frame.left + cx - half && b.left < frame.left + cx + half)
+              .map(b => b.top - frame.top - below));
+            // Short screens can fit the two keys at their original x marks
+            // by keeping the label beside the ring in the clear upper band.
+            const beside = ceiling(x) < top && x > caption.offsetWidth + 44 &&
+              bodies.every(b => b.top - frame.top >= top + 38);
+            caption.style.left = beside ? "auto" : "";
+            caption.style.right = beside ? "100%" : "";
+            caption.style.top = beside ? "50%" : "";
+            caption.style.translate = beside ? "-6px -50%" : "";
+            const right = Math.min(w - half, x + w * .19);
+            if (!beside) x = [x, right, w - half, half].find(cx => ceiling(cx) >= top) ?? x;
+            y = beside ? top : Math.max(top, ceiling(x));
+          }
+          node.style.left = Math.round(x) + "px";
+          node.style.top = Math.round(y) + "px";
+        };
+        placeTap();
       }
       else {
         const actor = actors.get(target.who);
         const y = (groundY ?? box().h * STORY_VN_GROUND_IN_BOX) - (actor?.bodyHeight ?? 80) * 0.5;
         node.style.left = `${Math.round(xPx(actor?.x ?? 0.5))}px`; node.style.top = `${Math.round(y)}px`;
       }
-      taps.append(node);
       let finish;
-      const done = new Promise(resolve => { finish = resolve; });
+      const done = new Promise(resolve => { finish = resolve; }).then(hit => { placeTap = null; return hit; });
       const handler = event => { event.preventDefault(); event.stopPropagation(); node.dataset.hit = "true"; later(() => node.remove(), 320); finish(true); };
       node.addEventListener("click", handler, { once: true });
       signal?.addEventListener?.("abort", () => { node.remove(); finish(false); }, { once: true });
