@@ -6,18 +6,23 @@
 // injected host, and every action goes back through it -- this view never
 // grants, saves or starts anything itself.
 
-import { formatPair } from "../text/locale.js";
+import { formatPair, getLocale } from "../text/locale.js";
 import { journeyText as t } from "../text/journeyText.js";
 import { syncText } from "../text/syncLevelText.js";
 import { uiText } from "../text/uiText.js";
 import { taxonomyText } from "../text/taxonomyText.js";
 import { partnerTendencyText } from "../contracts/productPartnerTendency.js";
 import { CYBER_DUNGEON_SECTORS } from "../contracts/productCyberDungeon.js";
+import { plate, frameThumb } from "./tamerTitlesPage.js";
+import { describeTitle } from "../contracts/tamerTitles.js";
+import { BOSS_TIERS } from "../modes/dataArena/dataArenaBossData.js";
 import { CAMPAIGN_ZONE_CHEST } from "../contracts/productCampaign.js";
 import { journeyTabShown, retiredJourneyTabs, JOURNEY_HOME_TAB } from "../contracts/productJourney.js";
 import { tamerShownLevel, TAMER_SHOWN_LEVEL_MAX } from "../contracts/productTamerTalents.js";
 import { journeyZoneStoryNodes, journeyZoneRoutePoint, journeyZoneRoutePath, journeyZoneFocusChapter, journeyChapterNeeds,
   journeyZoneMapSrc } from "../data/journeyZoneRoutes.js";
+import { mainLineState, mainLineStep, mainLineNeeds, mainLineChapterNext } from "../data/storyMainLine.js";
+import { storyStageText, mainLineChapterText } from "../text/storyStageText.js";
 import { createTamerTalentPanel } from "./tamerTalentPanel.js";
 import { talentText } from "../text/tamerTalentText.js";
 import { svgElement } from "../presentation/taxonomyBadgeArt.js";
@@ -71,6 +76,11 @@ const GLYPHS = Object.freeze({
   SUN: ["M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z", "M11 1.5h2v3h-2zM11 19.5h2v3h-2zM1.5 11h3v2h-3zM19.5 11h3v2h-3z"],
   THORNS: ["M2.5 20l3.5-11 3.5 11z", "M8.5 20L12 4l3.5 16z", "M14.5 20l3.5-9 3.5 9z"],
   VINES: ["M4 20C4 10 10 4 20 4c0 10-6 16-16 16z", "M4 20L14 10"],
+  FOOT: ["M6 11c0-5 11-5 11 0 0 3-3 4-3 7s-6 4-7 0z","M5 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4zM11 1a2 2 0 1 0 0 4 2 2 0 1 0 0-4zM17 3a2 2 0 1 0 0 4 2 2 0 1 0 0-4z"],
+  LAMP: ["M12 2a6.5 6.5 0 0 1 4 11.6V17H8v-3.4A6.5 6.5 0 0 1 12 2z", "M8.5 19h7M10 22h4"],
+  FARSIGHT: ["M1.5 12S5 5.5 12 5.5 22.5 12 22.5 12 19 18.5 12 18.5 1.5 12 1.5 12z", "M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8z"],
+  SHIELD: ["M12 2l8 3v7c0 5-3.5 8-8 10-4.5-2-8-5-8-10V5z", "M12 6v11M8 10h8"],
+  TIDE: ["M2 15c5 0 5-10 13-10 4 0 7 3 7 7-3-3-7-2-7 1s4 4 7 3v3H2z"],
   DUEL: ["M6 3h12v3l-5 6 5 6v3H6v-3l5-6-5-6z"]
 });
 function glyph(name, className) {
@@ -130,7 +140,7 @@ export function createJourneyScreen(host) {
   let tab = host.prefill?.tab ?? JOURNEY_HOME_TAB, candidates = [], selectedFloor = null, team = [], busy = false, disposed = false;
   // FIRST_STEPS_20261211: arriving from the ranch's goal line (`prefill.coach`), the key to press is marked.
   let coach = host.prefill?.coach ?? null, coachShown = false;
-  let selectedZone = host.prefill?.zone ?? null, selectedStage = null, dismissedWaveRunId = null, selectedDungeonSector = 1;
+  let selectedZone = host.prefill?.zone ?? null, selectedStage = host.prefill?.stage ?? null, selectedTier = host.prefill?.tier ?? "NORMAL", dismissedWaveRunId = null, selectedDungeonSector = 1;
   // Batch B: which run the player armed the 超頻協議 for (spent only when the run starts), the supply offer's
   // chosen item and the last purchase (its effect plays on the freshly painted card).
   const overclockArmed = { TOWER: false, ZONE: false };
@@ -359,6 +369,22 @@ export function createJourneyScreen(host) {
   // 超頻協議 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B): a key on the tower floor and the zone stage. It only
   // arms the next run; the stake is spent when that run starts. Hidden below Lv.50, greyed out with its reason
   // (ENDGAME_BALANCE_20261208: a floor or zone behind the front line reads 只限最前線).
+  /** What a harder gatekeeper gives: the title plate, the frame or the glowing partner as a picture, then the numbers. */
+  function tierPrize(st, tier) {
+    const prize = tier.prize, chip = (text, gem = false) => el("span", `cm-journey__reward${gem ? " cm-journey__reward--gem" : ""}`, text);
+    const nodes = [el("span", "cm-journey__rewards-title", t("tower.rewards"))];
+    if (prize.title) nodes.push(plate(describeTitle(prize.title)));
+    if (prize.frame) nodes.push(frameThumb(prize.frame), el("b", "cm-journey__prize-name", t("tier.framePrize", { name: describeTitle(prize.frame).name })));
+    if (prize.glow) {
+      const face = portrait(host.speciesPortrait(Number(st.lead.slice(8))), "cm-journey__face cm-journey__face--glow");
+      nodes.push(face, el("b", "cm-journey__prize-name", t("tier.glowPrize", { name: host.speciesName?.(st.lead) ?? "" })));
+    }
+    nodes.push(chip(t("tower.crystals", { value: (tier.beaten ? prize.again : prize.crystals).toLocaleString() })));
+    if (!tier.beaten && prize.tickets) nodes.push(chip(t("tower.tickets", { value: prize.tickets })));
+    if (!tier.beaten && prize.diamonds) nodes.push(chip(t("tier.diamonds", { diamonds: prize.diamonds }), true));
+    return nodes;
+  }
+
   function overclockChip(mode, target = null) {
     const frame = host.workshop?.overclock?.(mode, target) ?? null;
     if (!frame?.open) { overclockArmed[mode] = false; return null; }
@@ -712,8 +738,19 @@ export function createJourneyScreen(host) {
   // zone 1's second after its boss), a red pin marks the stage to play next, and the rift chart opens from the
   // zone's header. A chapter plays on the ranch and the Journey comes back to this zone afterwards.
   function paintZones() {
-    const frame = host.campaign();
-    if (selectedZone === null) selectedZone = [...frame.zones].reverse().find((z) => z.open)?.zone ?? 1;
+    const campaign = host.campaign();
+    // One main line (Owner 2026-12-19): the story and the stages share one order (data/storyMainLine.js). A stage opens
+    // when the campaign opens it AND every chapter before it was watched; a cleared stage always stays open.
+    const told = typeof host.openStory === "function" ? host.story?.() ?? null : null;
+    const line = told ? mainLineState({ stars: Object.fromEntries(campaign.zones.flatMap((z) => z.stages.map((st) => [`${z.zone}-${st.stage}`, st.stars]))),
+      clearedStory: (told.vnStates ?? []).filter((row) => row.state === "cleared").map((row) => row.id), chapter1Seen: told.chapter1Seen === true }) : null;
+    const story = told ? { ...told, line } : null;
+    const frame = !line ? campaign : { ...campaign, zones: campaign.zones.map((z) => ({ ...z, stages: z.stages.map((st) => {
+      const id = `${z.zone}-${st.stage}`;
+      return { ...st, open: st.open && mainLineStep(line, id).open, needs: st.open ? mainLineNeeds(line, id) : null };
+    }) })) };
+    const nextChapter = mainLineChapterNext(line);
+    if (selectedZone === null) selectedZone = line?.next?.zone ?? [...frame.zones].reverse().find((z) => z.open)?.zone ?? 1;
     const zone = frame.zones[selectedZone - 1];
     if (selectedStage === null || !zone.stages[selectedStage - 1]?.open) selectedStage = [...zone.stages].reverse().find((st) => st.open)?.stage ?? 1;
     const panel = el("div", "cm-journey__zones");
@@ -737,7 +774,6 @@ export function createJourneyScreen(host) {
       legend.append(chip);
     }
     panel.append(strip, legend);
-    const story = typeof host.openStory === "function" ? host.story?.() ?? null : null;
     // The zone's header: its number and name, the chest's stars, and the rift chart (the whole story) as a key.
     const head = el("div", "cm-journey__map-head");
     const name = el("span", "cm-journey__map-name");
@@ -755,6 +791,21 @@ export function createJourneyScreen(host) {
       head.append(chart);
     }
     panel.append(head);
+    // The next step is a chapter: one strip with one big key above the map, where a phone shows it without scrolling.
+    if (nextChapter && nextChapter.zone <= zone.zone) {
+      const words = mainLineChapterText(nextChapter, getLocale());
+      const card = el("section", "cm-journey__next");
+      card.dataset.chapter = nextChapter.id;
+      const head = el("p", "cm-journey__next-title");
+      head.append(glyph("book"), el("span", "cm-journey__next-no", storyStageText("LINE_CHAPTER", getLocale(), { n: nextChapter.number })), el("b", "", words.title));
+      const read = button("cm-journey__go cm-arcade-key", storyStageText("LINE_READ", getLocale()), () => {
+        host.openStory({ chapterId: nextChapter.play.vnChapterId ?? nextChapter.play.chapterId, zone: nextChapter.zone });
+      });
+      read.dataset.journeyAction = "read-next";
+      card.setAttribute("aria-label", storyStageText("LINE_NEXT", getLocale()));
+      card.append(head, read);
+      panel.append(card);
+    }
     const map = el("div", "cm-journey__map");
     map.dataset.zone = String(zone.zone);
     const art = journeyZoneMapSrc(zone.zone);
@@ -784,12 +835,18 @@ export function createJourneyScreen(host) {
     }
     map.append(route);
     const frontier = [...zone.stages].reverse().find((st) => st.open)?.stage ?? 1;
+    // A stage or chapter that still waits says what for; the map stays where it is.
+    const waitsFor = (needs) => needs?.kind === "stage" ? storyStageText("LINE_NEED_STAGE", getLocale(), { stage: needs.id }) : t("chapter.needPrev", { n: needs?.number ?? 1 });
     for (const st of zone.stages) {
-      const node = button("cm-journey__stage", "", () => { selectedStage = st.stage; paint(); });
+      const node = button("cm-journey__stage", "", () => {
+        if (!st.open && st.needs) { say(waitsFor(st.needs)); requestArcadeFx(node, "denied"); return; }
+        selectedStage = st.stage; paint();
+      });
       node.dataset.stage = `${zone.zone}-${st.stage}`;
       node.dataset.stars = String(st.stars);
       node.setAttribute("aria-pressed", String(st.stage === selectedStage));
-      node.disabled = !st.open;
+      node.disabled = !st.open && !st.needs;
+      if (!st.open && st.needs) node.dataset.waits = "true";
       if (st.boss) node.dataset.boss = st.stage === 6 ? "zone" : "mid";
       node.append(portrait(host.speciesPortrait(Number(st.lead.slice(8))), "cm-journey__face"), el("span", "cm-journey__stage-no", `${zone.zone}-${st.stage}`),
         el("span", "cm-journey__stage-stars", stars(st.stars)));
@@ -805,21 +862,20 @@ export function createJourneyScreen(host) {
     const chapters = story ? journeyZoneStoryNodes(zone.zone, story) : [];
     for (const chapter of chapters) {
       const key = button("cm-journey__chapter", "", () => {
-        if (chapter.state === "locked") { say(t("chapter.needPrev", { n: journeyChapterNeeds(chapter) })); requestArcadeFx(key, "denied"); return; }
+        if (chapter.state === "locked") { say(chapter.needs?.kind === "stage" ? waitsFor(chapter.needs) : t("chapter.needPrev", { n: journeyChapterNeeds(chapter) })); requestArcadeFx(key, "denied"); return; }
         host.openStory({ chapterId: chapter.play.vnChapterId ?? chapter.play.chapterId, zone: zone.zone });
       });
       key.dataset.chapter = chapter.id;
       key.dataset.kind = chapter.kind;
       key.dataset.state = chapter.state;
       key.dataset.journeyAction = "chapter";
-      markFirstStepLock(key, host.featureLock?.("STORY") ?? null);
       if (chapter.unread) key.dataset.unread = "true";
-      key.setAttribute("aria-label", `${chapter.kind === "side" ? t("map.side") : t("map.chapter", { n: chapter.number })}・${t(`chapter.${chapter.state}`)}`);
-      key.append(glyph("book"), el("b", "cm-journey__chapter-no", chapter.kind === "side" ? t("map.side") : String(chapter.number)));
+      key.setAttribute("aria-label", `${chapter.kind === "side" ? t("map.side") : chapter.kind === "hub" ? mainLineChapterText(chapter, getLocale()).title : t("map.chapter", { n: chapter.number })}・${t(`chapter.${chapter.state}`)}`);
+      key.append(glyph("book"), el("b", "cm-journey__chapter-no", chapter.kind === "side" ? t("map.side") : chapter.kind === "hub" ? "＋" : String(chapter.number)));
       if (chapter.state === "locked") { const lock = tamerEmblem("lock-rank", { size: 14 }); if (lock) key.append(lock); }
       map.append(placeOnMap(key, chapter.point));
     }
-    // The route's end: zone 1 ends on chapter 2; the others end on the zone chest.
+    // The route's end: a zone that ends on a chapter shows it there; otherwise it ends on the zone chest.
     if (!chapters.some((chapter) => chapter.at === "end")) {
       const goal = el("span", "cm-journey__goal");
       goal.dataset.open = String(Boolean(zone.chest));
@@ -829,11 +885,17 @@ export function createJourneyScreen(host) {
       map.append(placeOnMap(goal, journeyZoneRoutePoint(zone.zone, "end")));
     }
     const pin = el("span", "cm-journey__pin");
+    // The pin stands on the next step of the main line: a stage, or the chapter waiting between two stages.
+    const pinChapter = nextChapter?.zone === zone.zone ? nextChapter : null;
     pin.setAttribute("role", "img");
-    pin.setAttribute("aria-label", `${t("map.here")} ${zone.zone}-${frontier}`);
+    pin.setAttribute("aria-label", `${t("map.here")} ${pinChapter ? t("map.chapter", { n: pinChapter.number }) : `${zone.zone}-${frontier}`}`);
     pin.append(glyph("pin"));
-    map.append(placeOnMap(pin, journeyZoneRoutePoint(zone.zone, frontier)));
+    map.append(placeOnMap(pin, journeyZoneRoutePoint(zone.zone, pinChapter ? pinChapter.at : frontier)));
     const st = zone.stages[selectedStage - 1];
+    // BOSS_TIERS_20261220: a beaten gatekeeper can be fought again, harder. The strength picked here is what the key starts.
+    const tiers = st.tiers?.[0].beaten ? st.tiers : null;
+    const tier = tiers?.find((row) => row.tier === selectedTier && row.open && row.tier !== "NORMAL") ?? null;
+    const tierName = (id) => t(`tier.${id}`);
     const detail = el("div", "cm-journey__detail");
     const title = el("p", "cm-journey__stage-title");
     title.append(portrait(host.speciesPortrait(Number(st.lead.slice(8))), "cm-journey__face cm-journey__face--small"), el("b", "", `${zone.zone}-${st.stage}`),
@@ -842,6 +904,8 @@ export function createJourneyScreen(host) {
     rewards.append(el("span", "cm-journey__rewards-title", t("tower.rewards")), el("span", "cm-journey__reward", t("tower.crystals", { value: st.rewards.crystals.toLocaleString() })));
     if (st.rewards.tickets) rewards.append(el("span", "cm-journey__reward", t("tower.tickets", { value: st.rewards.tickets })));
     if (st.stars > 0) rewards.dataset.claimed = "true";
+    if (tier) rewards.replaceChildren(...tierPrize(st, tier));
+    if (tier) rewards.dataset.claimed = String(tier.beaten);
     // STAGE_MECHANICS_20261215: the stage's one special rule, read before the fight -- mark, name, one line.
     if (st.mechanic) {
       const mechanic = el("p", "cm-journey__mechanic");
@@ -850,16 +914,42 @@ export function createJourneyScreen(host) {
       mechanic.setAttribute("aria-label", `${t("mechanic.label")}: ${t(`mechanic.${st.mechanic}.name`)}`);
       detail.append(title, mechanic, rewards);
     } else detail.append(title, rewards);
+    if (tiers) {
+      const picker = el("div", "cm-journey__tiers");
+      picker.setAttribute("role", "group");
+      picker.setAttribute("aria-label", t("tier.label"));
+      for (const row of tiers) {
+        const key = button("cm-journey__tier cm-arcade-key", tierName(row.tier), () => {
+          if (!row.open) { say(row.waits === "STORY" ? t("tier.waitsStory") : t("tier.waitsPrev", { tier: tierName(row.waits) })); requestArcadeFx(key, "denied"); return; }
+          selectedTier = row.tier; paint();
+        });
+        key.dataset.tier = row.tier;
+        key.dataset.state = row.open ? row.beaten ? "beaten" : "open" : "locked";
+        key.setAttribute("aria-pressed", String((tier?.tier ?? "NORMAL") === row.tier));
+        if (!row.open) { const lock = tamerEmblem("lock-rank", { size: 14 }); if (lock) key.append(lock); }
+        else if (row.beaten) key.setAttribute("aria-label", `${tierName(row.tier)}・${t("tier.beaten")}`);
+        picker.append(key);
+      }
+      title.after(picker);
+      if (tier) {
+        const rule = BOSS_TIERS[tier.tier], more = (value) => Math.round((value - 1) * 100);
+        const terms = el("p", "cm-journey__tier-terms");
+        terms.dataset.tier = tier.tier;
+        terms.append(el("span", "", t("tier.terms", { hp: more(rule.hp), power: more(rule.power), tempo: more(rule.tempo) })), ...(rule.lethal ? [el("b", "", t("tier.lethal"))] : []));
+        rewards.before(terms);
+      }
+    }
     const actions = el("div", "cm-journey__pod-actions");
-    const go = button("cm-journey__go cm-arcade-key", t("stage.challenge", { zone: zone.zone, stage: st.stage }), async () => {
+    const go = button(`${panel.querySelector?.(".cm-journey__next") ? "cm-journey__key" : "cm-journey__go"} cm-arcade-key`, tier ? t("tier.go", { zone: zone.zone, stage: st.stage, tier: tierName(tier.tier) }) : t("stage.challenge", { zone: zone.zone, stage: st.stage }), async () => {
       const overclock = overclockArmed.ZONE;
       overclockArmed.ZONE = false;
-      const result = await host.challengeZone(zone.zone, st.stage, overclock);
-      if (result?.ok === false && !disposed) { say(reasonText(result.reason)); requestArcadeFx(go, "denied"); paint(); }
+      const result = await host.challengeZone(zone.zone, st.stage, overclock && !tier, tier?.tier ?? "NORMAL");
+      if (result?.ok === false && !disposed) { say(result.needs ? waitsFor(result.needs) : reasonText(result.reason)); requestArcadeFx(go, "denied"); paint(); }
     });
     go.dataset.journeyAction = "zone";
     go.disabled = !st.open;
-    const overclock = st.open ? overclockChip("ZONE", zone.zone) : null;
+    if (tier) overclockArmed.ZONE = false;
+    const overclock = st.open && !tier ? overclockChip("ZONE", zone.zone) : null;
     if (overclock) detail.append(overclock);
     const sweep = button("cm-journey__key cm-arcade-key", `${t("stage.sweep")}・${t("stage.sweepLeft", { n: frame.sweepsLeft })}`, () => {
       const result = host.sweep(zone.zone, st.stage);
@@ -868,7 +958,7 @@ export function createJourneyScreen(host) {
     });
     sweep.dataset.journeyAction = "sweep";
     sweep.disabled = st.stars < 3 || frame.sweepsLeft <= 0;
-    actions.append(go, sweep);
+    actions.append(go, ...(tier ? [] : [sweep]));
     detail.append(actions);
     const field = el("div", "cm-journey__field");
     field.append(map, detail);

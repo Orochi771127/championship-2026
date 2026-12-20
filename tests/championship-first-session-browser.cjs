@@ -96,6 +96,9 @@ const server=http.createServer((req,res)=>{
       if(Date.now()>end)throw new Error('the opening did not reach the ranch: '+await where());
       if(await find('.cm-dialog [data-action="accept"]'))break;
       if(await tap('button','=是')){await sleep(900);continue;}
+      // The opening now pauses for a guide form and a touch on the chosen egg.
+      if(await tap('[data-story-choice="cat"]')||await tap('[data-story-choice="answer"]')||await tap('.cm-opening-story .cm-cutscene__skip')){await sleep(450);continue;}
+      if(await tap('[data-egg-name]')||await tap('[data-egg-tap]')){await sleep(900);continue;}
       const cutscene=await page.evaluate(()=>{const c=document.querySelector('#cm-opening .cm-cutscene');return Boolean(c&&c.getBoundingClientRect().height>0&&!c.closest('[hidden]'));});
       if(cutscene){await tapAt(VIEW.width/2,VIEW.height-52);await sleep(700);continue;}
       if(await tap('.cm-opening__envelope')){await sleep(1200);continue;}
@@ -227,6 +230,7 @@ const server=http.createServer((req,res)=>{
     assert.ok(challenge,'the marked challenge key is on screen without scrolling');
     await shot('07-journey');mark('journey');
     await tapAt(challenge.x,challenge.y);
+    await waitTap('[data-vn-action="skip"]');
     await waitTap('.da-btn','立即出戰',30000);
     await waitTap('.da-btn','開始挑戰',30000);
     mark('battle-start');
@@ -236,8 +240,11 @@ const server=http.createServer((req,res)=>{
       await tap('.da-card');await sleep(1500);
     }
     mark('battle-won');await sleep(1500);await shot('08-battle-result');
-    // The result's last key reads "back to the ranch" and goes there in one press.
-    await waitTap('.da-btn','返回牧場',30000);
+    // The first clear now hands back to the map through the stage epilogue.
+    await waitTap('.da-actions .da-btn--quiet',null,30000);
+    await waitTap('[data-vn-action="skip"]');
+    await waitTap('.cm-journey__back');
+    await waitTap('.cm-vs5-exit');
     for(const end=Date.now()+30000;await screen()!=='RAISING_HOME';){if(Date.now()>end)throw new Error('could not get back to the ranch: '+await where());await sleep(300);}
     for(const end=Date.now()+30000;!await find('.int-rh2-goal__go');){if(Date.now()>end)throw new Error('no goal line back on the ranch: '+await where());await sleep(200);}
     mark('home-again');

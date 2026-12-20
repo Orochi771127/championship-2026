@@ -1,7 +1,7 @@
 // JOURNEY_MAIN_LINE_20261208 (Owner authorisation 2026-12-08): the Journey is three tabs, 主線戰區 | 同步之塔 | 馴獸師.
-// The story's own tab leaves the row; its chapters ride on the six zones' routes (zone 1 = chapters 1-2, zones 2-6 =
-// chapters 3-7), a chapter plays on the ranch and the Journey comes back to the same zone, and the rift chart opens
-// from the zone's header. No lock is added in either direction.
+// The story's own tab leaves the row; its chapters ride on the six zones' routes, a chapter plays on the ranch and the
+// Journey comes back to the same zone, and the rift chart opens from the zone's header. Since Owner 2026-12-19 all
+// nineteen chapters and the stages share one order (championship-story-spine-cases holds its rules).
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -9,7 +9,8 @@ import { createHash } from "node:crypto";
 import { JOURNEY_TABS, JOURNEY_HOME_TAB, RETIRED_JOURNEY_TABS, retiredJourneyTabs, journeyTabShown } from "../src/championship/contracts/productJourney.js";
 import { JOURNEY_ZONE_CHAPTERS, JOURNEY_ZONE_ROUTE_POINTS, journeyZoneRoutePoint, journeyZoneRoutePath, journeyZoneStoryNodes,
   journeyZoneFocusChapter, journeyChapterNeeds, journeyZoneMapSrc } from "../src/championship/data/journeyZoneRoutes.js";
-import { STORY_VN_CHAPTERS, storyVnChapterStates, storyVnRewardKey } from "../src/championship/data/storyVnCampaign.js";
+import { MAIN_LINE_STEPS, mainLineState, mainLineStep } from "../src/championship/data/storyMainLine.js";
+import { STORY_VN_CHAPTERS, STORY_VN_MAIN_IDS, storyVnChapterStates, storyVnRewardKey } from "../src/championship/data/storyVnCampaign.js";
 import { journeyText } from "../src/championship/text/journeyText.js";
 
 const source = (path) => fs.readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -32,54 +33,55 @@ test("three tabs, the main line first; the story tab is retired but still drawn 
   assert.equal(journeyText("feed", {}, "zh-Hant"), "馴獸師");
 });
 
-test("zone to chapter: zone 1 holds chapters 1 and 2, zones 2-6 hold chapters 3-7, each chapter once", () => {
-  const mains = ZONES.flatMap((zone) => JOURNEY_ZONE_CHAPTERS[zone].filter((row) => row.kind === "chapter").map((row) => [zone, row.number]));
-  assert.deepEqual(mains, [[1, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7]]);
+test("zone to chapter: all nineteen chapters, each once, on the zone and between the stages where they happen", () => {
+  const mains = ZONES.flatMap((zone) => JOURNEY_ZONE_CHAPTERS[zone].filter((row) => row.kind === "chapter").map((row) => [row.number, zone, row.at]));
+  assert.deepEqual(mains, [[1, 1, "lead"], [2, 1, "end"], [3, 2, "2+"], [4, 2, "end"], [5, 3, "2+"], [6, 3, "3+"], [7, 3, "end"], [8, 4, "lead"], [9, 4, "3+"], [10, 4, "5+"],
+    [11, 4, "end"], [12, 5, "3+"], [13, 5, "end"], [14, 6, "lead"], [15, 6, "2+"], [16, 6, "3+"], [17, 6, "4+"], [18, 6, "4++"], [19, 6, "end"]]);
   assert.equal(JOURNEY_ZONE_CHAPTERS[1][0].play.chapterId, "chapter1-first-rift");
   assert.match(source("src/championship/app/ranchStoryBadge.js"), /export const STORY_FIRST_CHAPTER_ID = 'chapter1-first-rift';/);
-  const vn = ZONES.flatMap((zone) => JOURNEY_ZONE_CHAPTERS[zone]).map((row) => row.play.vnChapterId).filter(Boolean);
-  assert.deepEqual(vn, ["vn1-c1", "vn1-c2", "vn1-s1", "vn1-s2", "vn1-c3", "vn1-c4", "vn1-c5", "vn1-c6"]);
-  for (const id of vn) assert.ok(STORY_VN_CHAPTERS[id], id);
-  // the side stories follow chapter 3 (vn1-c2) and sit on zone 2, beside it
-  for (const id of ["vn1-s1", "vn1-s2"]) assert.equal(STORY_VN_CHAPTERS[id].after, "vn1-c2");
-  assert.deepEqual(JOURNEY_ZONE_CHAPTERS[2].map((row) => row.at), ["lead", "side1", "side2"]);
+  for (const row of ZONES.flatMap((zone) => JOURNEY_ZONE_CHAPTERS[zone])) if (row.play.vnChapterId) assert.ok(STORY_VN_CHAPTERS[row.play.vnChapterId], row.id);
+  // beside the route: the four side stories next to the chapter they follow, and the union hall
+  const beside = ZONES.flatMap((zone) => JOURNEY_ZONE_CHAPTERS[zone].filter((row) => row.kind !== "chapter").map((row) => [zone, row.play.vnChapterId, row.number]));
+  assert.deepEqual(beside, [[2, "vn1-s1", 3], [2, "vn1-s2", 3], [4, "vn2-s1", 8], [4, "vn2-s2", 10], [6, "vn3-hub", 14]]);
+  for (const [, id, number] of beside) assert.equal(STORY_VN_CHAPTERS[STORY_VN_CHAPTERS[id].after].mapNumber, id === "vn3-hub" ? 13 : number, id);
 });
 
-test("a chapter's state is the story's own: the rift flag and the reward ledger, nothing new", () => {
-  // a new save: chapter 1 waits unread; the VN chapters stay as the story map has them
-  const fresh = { vnStates: storyVnChapterStates([], { entryOpen: false }), chapter1Seen: false };
-  const one = journeyZoneStoryNodes(1, fresh);
-  assert.deepEqual(one.map((node) => [node.id, node.state, node.unread]), [["chapter1", "open", true], ["chapter2", "locked", false]]);
-  assert.equal(journeyChapterNeeds(one[1]), 1, "a locked chapter names the one before it");
-  // chapter 1 seen: chapter 2 opens and glows
-  const seen = { vnStates: storyVnChapterStates([], { entryOpen: true }), chapter1Seen: true };
-  assert.deepEqual(journeyZoneStoryNodes(1, seen).map((node) => [node.state, node.unread]), [["cleared", false], ["open", true]]);
-  assert.equal(journeyZoneFocusChapter(1, seen), "vn1-c1", "the chart opens on the first chapter not watched");
-  // vn1-c1 and vn1-c2 cleared: chapter 3 is read, both side stories open, chapter 4 on zone 3 opens
-  const claimed = [storyVnRewardKey("vn1-c1"), storyVnRewardKey("vn1-c2")];
-  const later = { vnStates: storyVnChapterStates(claimed, { entryOpen: true }), chapter1Seen: true };
-  assert.deepEqual(journeyZoneStoryNodes(2, later).map((node) => [node.id, node.state]), [["chapter3", "cleared"], ["side1", "open"], ["side2", "open"]]);
-  assert.equal(journeyZoneStoryNodes(3, later)[0].state, "open");
-  assert.equal(journeyZoneStoryNodes(6, later)[0].state, "locked");
-  // nothing on the zone side: the story never reads the campaign, and the campaign never reads the story
-  const routes = source("src/championship/data/journeyZoneRoutes.js");
-  assert.doesNotMatch(routes, /productCampaign|campaign\./);
+/** The story half of the map as the screen reads it: the line, and the story's own records for what sits beside it. */
+const told = (stars, claimed, chapter1Seen) => ({ chapter1Seen, vnStates: storyVnChapterStates(claimed, { entryOpen: chapter1Seen, stageWon: (stage) => Boolean(stars[stage]) }),
+  line: mainLineState({ stars, clearedStory: STORY_VN_MAIN_IDS.filter((id) => claimed.includes(storyVnRewardKey(id))), chapter1Seen }) });
+const won = (n) => Object.fromEntries(MAIN_LINE_STEPS.filter((step) => step.kind === "stage").slice(0, n).map((step) => [step.id, 1]));
+
+test("a chapter's state comes from the game's own records: stars, the reward ledger and the rift flag, nothing new", () => {
+  const fresh = journeyZoneStoryNodes(1, told({}, [], false));
+  assert.deepEqual(fresh.map((node) => [node.id, node.state, node.unread]), [["chapter1", "open", true], ["chapter2", "locked", false]]);
+  assert.deepEqual(fresh[1].needs, { kind: "stage", id: "1-1" }, "a locked chapter says what comes first");
+  // zone 1 won: chapter 2 opens and glows, whether or not chapter 1 was watched
+  for (const seen of [false, true]) assert.equal(journeyZoneStoryNodes(1, told(won(6), [], seen))[1].state, "open");
+  assert.equal(journeyZoneFocusChapter(1, told(won(6), [], true)), "vn1-c1", "the chart opens on the first chapter not watched");
+  // 2-2 won and chapters 2-3 read: chapter 3 is done, both side stories open, chapter 4 waits for the end of the zone
+  const later = told(won(8), ["vn1-c1", "vn1-c2"].map(storyVnRewardKey), true);
+  assert.deepEqual(journeyZoneStoryNodes(2, later).map((node) => [node.id, node.state]), [["chapter3", "cleared"], ["chapter4", "locked"], ["side1", "open"], ["side2", "open"]]);
+  assert.deepEqual(journeyZoneStoryNodes(2, later)[1].needs, { kind: "stage", id: "2-3" });
+  assert.equal(journeyZoneStoryNodes(6, later).find((node) => node.id === "union").state, "locked");
+  // the data module holds no rule of the campaign's own
+  assert.doesNotMatch(source("src/championship/data/journeyZoneRoutes.js"), /productCampaign|campaign\./);
+  assert.doesNotMatch(source("src/championship/data/storyMainLine.js"), /^import /m);
 });
 
-test("no dead end: every chapter either plays or names an earlier chapter that is on a map", () => {
-  const onMap = new Set(ZONES.flatMap((zone) => JOURNEY_ZONE_CHAPTERS[zone].filter((row) => row.kind === "chapter").map((row) => row.number)));
-  const saves = [[], ["vn1-c1"], ["vn1-c1", "vn1-c2"], ["vn1-c1", "vn1-c2", "vn1-c3", "vn1-s1"], Object.keys(STORY_VN_CHAPTERS).filter((id) => id.startsWith("vn1-"))]
+test("no dead end: every mark on the map either plays or says which step comes first", () => {
+  const ledgers = [[], ["vn1-c1"], ["vn1-c1", "vn1-c2"], ["vn1-c1", "vn1-c2", "vn1-c3", "vn1-s1"], Object.keys(STORY_VN_CHAPTERS).filter((id) => id.startsWith("vn1-"))]
     .map((ids) => ids.map(storyVnRewardKey));
-  for (const claimed of saves) for (const chapter1Seen of [false, true]) {
-    const story = { vnStates: storyVnChapterStates(claimed, { entryOpen: chapter1Seen || claimed.length > 0 }), chapter1Seen };
+  for (const claimed of ledgers) for (const chapter1Seen of [false, true]) for (const n of [0, 3, 6, 8, 18, 36]) {
+    const story = told(won(n), claimed, chapter1Seen);
     for (const zone of ZONES) for (const node of journeyZoneStoryNodes(zone, story)) {
-      if (node.state === "locked") assert.ok(onMap.has(journeyChapterNeeds(node)), `${node.id} points at a chapter the player can find`);
-      else assert.ok(node.play.vnChapterId ?? node.play.chapterId, `${node.id} plays`);
+      if (node.state !== "locked") { assert.ok(node.play.vnChapterId ?? node.play.chapterId, `${node.id} plays`); continue; }
+      if (node.kind === "chapter") assert.ok(node.needs && mainLineStep(story.line, node.needs.id).open, `${node.id} points at a step the player can take now`);
+      else assert.ok(Number.isInteger(journeyChapterNeeds(node)), node.id);
     }
   }
   // a tapped chapter plays and brings the player back to the same zone; a locked one says why and stays
   const screen = source("src/championship/app/journeyScreen.js");
-  assert.match(screen, /if \(chapter\.state === "locked"\) \{ say\(t\("chapter\.needPrev", \{ n: journeyChapterNeeds\(chapter\) \}\)\); requestArcadeFx\(key, "denied"\); return; \}/);
+  assert.match(screen, /if \(chapter\.state === "locked"\) \{ say\(chapter\.needs\?\.kind === "stage" \? waitsFor\(chapter\.needs\) : t\("chapter\.needPrev", \{ n: journeyChapterNeeds\(chapter\) \}\)\); requestArcadeFx\(key, "denied"\); return; \}/);
   assert.match(screen, /host\.openStory\(\{ chapterId: chapter\.play\.vnChapterId \?\? chapter\.play\.chapterId, zone: zone\.zone \}\);/);
   assert.match(screen, /chart\.dataset\.journeyAction = "star-map";/);
   const main = source("src/championship/app/main.js");
@@ -92,18 +94,17 @@ test("no dead end: every chapter either plays or names an earlier chapter that i
 });
 
 test("the route: every mark inside the map and clear of its neighbours, in portrait and on its side", () => {
-  const points = [...JOURNEY_ZONE_ROUTE_POINTS, "side1", "side2"];
   for (const zone of ZONES) {
+    // what this zone really draws: its six stages, its end, its chapters and what stands beside the route
+    const points = [...new Set([...JOURNEY_ZONE_ROUTE_POINTS, ...JOURNEY_ZONE_CHAPTERS[zone].map((row) => row.at)])];
     const marks = points.map((point) => [point, journeyZoneRoutePoint(zone, point)]);
     for (const [point, mark] of marks) for (const v of [mark.x, mark.y, mark.lx, mark.ly]) assert.ok(v >= 6 && v <= 94, `${zone} ${point} ${v}`);
     // the smallest phone map (325 x 487 portrait; 336 x 224 on its side, measured at 667 x 375): marks never touch.
     // On its side each mark is a box: a stage 52 px, the boss 60 px, a chapter or the goal 44 px.
     const side = (point) => (point === 6 ? 60 : typeof point === "number" ? 52 : 44);
     for (const [i, [pa, a]] of marks.entries()) for (const [pb, b] of marks.slice(i + 1)) {
-      // the side stories are drawn in zone 2 only
-      if (zone !== 2 && (String(pa).startsWith("side") || String(pb).startsWith("side"))) continue;
-      assert.ok(Math.hypot((a.x - b.x) * 3.25, (a.y - b.y) * 4.87) >= 60, `${zone} ${pa}/${pb} portrait`);
       const reach = (side(pa) + side(pb)) / 2;
+      assert.ok(Math.hypot((a.x - b.x) * 3.25, (a.y - b.y) * 4.87) >= reach, `${zone} ${pa}/${pb} portrait`);
       assert.ok(Math.abs(a.lx - b.lx) * 3.36 >= reach || Math.abs(a.ly - b.ly) * 2.24 >= reach, `${zone} ${pa}/${pb} landscape`);
     }
     for (const [point, mark] of marks) {

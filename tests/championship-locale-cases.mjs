@@ -367,7 +367,7 @@ test('title-event references use renamed proper names in every locale without re
 // 2026-12-17: a bulk Japanese edit twice replaced the Traditional Chinese word that was spelled the same.
 test("the Traditional Chinese tables hold no Japanese kana and no Japanese-only characters", async () => {
   const files = ["aiChanStoryText", "battleStyleText", "cyberDungeonText", "journeyText", "medalDetailText", "onboardingText", "onlineText", "openEvolutionText",
-    "partnerTendencyText", "skillCardText", "socialText", "storyVnText", "syncLevelText", "tacticRecordText", "taxonomyText", "waveRunText"];
+    "partnerTendencyText", "skillCardText", "socialText", "storyStageText", "storyVnText", "syncLevelText", "tacticRecordText", "taxonomyText", "waveRunText"];
   const japanese = /[ぁ-んァ-ヴ]|[体竜獣戦変対気挙拡団囲壊栄営覚観関帰軽剣験広済雑児実渋縦焼乗浄]/;
   let seen = 0;
   for (const file of files) {

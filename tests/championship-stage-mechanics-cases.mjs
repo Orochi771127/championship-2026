@@ -82,7 +82,7 @@ test('each rule is named and explained in five languages, short, with the number
     assert.ok(copy['mechanic.BLOOM_RUSH.rule'].includes(pct(RELAY_ARENA_RULES.healShare)), `${lang} bloom share`);
     assert.ok(copy['mechanic.SUN.rule'].includes(pct(WEATHER_RULES.boostScale - 1)) && copy['mechanic.SUN.rule'].includes(pct(1 - WEATHER_RULES.dampenScale)), `${lang} sun`);
     assert.ok(copy['mechanic.THORNS.rule'].includes(pct(TACTICAL_CAPS.hazardDamageShares[byId.THORNS.layers])), `${lang} thorns`);
-    assert.ok(copy['mechanic.DUEL.rule'].includes(String(byId.DUEL.start)) && copy['mechanic.DUEL.rule'].includes(`×${byId.DUEL.max}`), `${lang} showdown`);
+    assert.ok(copy['mechanic.DUEL.rule'].includes(`×${byId.DUEL.vulnerability}`), `${lang} rest opening`);
     assert.ok(copy['mechanic.MUD.rule'].includes('52%') && copy['mechanic.MUD.rule'].includes(String(byId.MUD.spots.length)), `${lang} mud`);
   }
   // The mud number is the field's own slow.
@@ -143,7 +143,8 @@ test('the runner: patches grow back, a stage weather returns, thorn rows regrow,
   thorns.step(20 + CAMPAIGN_MECHANICS['1-4'].regrow);
   assert.deepEqual(thornHost.spikes, { player: 1, rival: 1 });
   // Ramp and pacing.
-  const duel = CAMPAIGN_MECHANICS['1-6'];
+  const duel = { id:'TEST', kind:'DAMAGE_RAMP', start:30, full:90, max:2.5 };
+  assert.equal(stageMechanicDamageRamp(CAMPAIGN_MECHANICS['1-6'], 120), 1);
   assert.equal(stageMechanicDamageRamp(duel, duel.start - 1), 1);
   assert.equal(stageMechanicDamageRamp(duel, (duel.start + duel.full) / 2), 1 + (duel.max - 1) / 2);
   assert.equal(stageMechanicDamageRamp(duel, duel.full + 60), duel.max);
@@ -199,24 +200,25 @@ test('in the real 3v3: each zone 1 stage plays under its rule, and a stage witho
   duel.run(20);
   assert.equal(duel.sim.getState().suddenDeath.multiplier, 1);
   duel.run(40);
-  if (duel.sim.getState().mode !== 'ENDED') {
-    assert.ok(duel.sim.getState().suddenDeath.multiplier > 1.3, 'damage is climbing a minute in');
-    assert.equal(duel.of('SUDDEN_DEATH').length, 1);
-    assert.ok(Math.abs(duel.of('SUDDEN_DEATH')[0].at - (2 + CAMPAIGN_MECHANICS['1-6'].start)) < 1.5, 'the showdown is called when the ramp starts');
-  }
+  assert.equal(duel.sim.getState().suddenDeath.multiplier, 1);
+  assert.equal(duel.of('SUDDEN_DEATH').length, 0);
+  assert.equal(duel.sim.getState().relay.rivals.length, 1);
+  assert.ok(duel.of('BOSS_BEAT').some(e => e.beat === 'REST'));
   assert.equal(plain.sim.getState().suddenDeath.multiplier, 1);
 });
 
-test('the rule reaches the player: stage card, team screen, the opening call and the HUD', () => {
+test('the rule reaches the player: stage card, team screen and the HUD', () => {
   const app = source('src/championship/app/championshipStandaloneApp.js'), main = source('src/championship/app/main.js');
   const screen = source('src/championship/app/dataArenaScreen.js'), journey = source('src/championship/app/journeyScreen.js');
   const scene = source('src/championship/presentation/dataArena/dataArenaPixiScene.js');
-  assert.match(app, /rivals:campaignRivals\(zone,stage\),mechanic:campaignMechanic\(zone,stage\)\}/);
+  assert.match(app, /rivals:campaignRivals\(zone,stage\),mechanic:campaignMechanic\(zone,stage,tier\)\}/);
   assert.match(app, /mechanic:campaignMechanic\(zone\.zone,stage\)\?\.id\?\?null/);
   assert.match(main, /mechanic: begun\.mechanic \?\? null,/);
   assert.match(main, /journeyText\(`mechanic\.\$\{begun\.mechanic\.id\}\.rule`\)/);
   assert.match(screen, /relayMechanic: campaign\?\.mechanic \?\? null/);
-  assert.match(screen, /case 'STAGE_MECHANIC':[\s\S]{0,260}tactical\(`\$\{campaign\.mechanicLabel\.name\}｜\$\{campaign\.mechanicLabel\.rule\}`/);
+  // The whole rule stands under the clock while the fight opens (it was cut short in the landscape tactical line).
+  assert.match(screen, /el\("span", "da-hud__mechanic-rule", campaign\.mechanicLabel\.rule\)/);
+  assert.match(screen, /put\('mechanicOpen', hudRefs\.mechanic/);
   assert.match(screen, /el\("p", "da-mechanic"\)/);
   assert.match(screen, /da-hud__weather da-hud__mechanic/);
   assert.match(screen, /w\.remaining > 900 \? t\(`weather\.\$\{w\.kind\}`\)/);

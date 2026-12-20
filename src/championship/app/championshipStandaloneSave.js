@@ -1,4 +1,4 @@
-import { normalizeWornTitle, heldTitles } from "../contracts/tamerTitles.js";
+import { normalizeWornTitle, heldTitles, bossTierHoldings } from "../contracts/tamerTitles.js";
 import { normalizeFriendsPlaytestState } from './friendsPlaytestPolicy.js';
 import { normalizeOnlineBindReward } from './onlineBindRewardPolicy.js';
 import { normalizePartnerTendencies } from '../contracts/productPartnerTendency.js';
@@ -506,8 +506,8 @@ export function createChampionshipModernSave({
       // Only wins observed by this build are carried. Legacy saves did not
       // retain this history; missing badges are not reconstructed from guesses.
       battleBadges: [...battleBadges].sort((a,b)=>a-b),
-      ...(wornTitle && heldTitles({ badges: battleBadges }).includes(wornTitle) ? { wornTitle } : {}),
-      ...(progression.wornFrame === "PLAIN" ? { wornFrame: "PLAIN" } : {}),
+      ...(wornTitle && heldTitles({ badges: battleBadges, tiers: progression.journey?.campaign?.tiers }).includes(wornTitle) ? { wornTitle } : {}),
+      ...(progression.wornFrame === "PLAIN" || bossTierHoldings(progression.journey?.campaign?.tiers).frames.includes(progression.wornFrame) ? { wornFrame: progression.wornFrame } : {}),
       interactionCount: Number.isSafeInteger(progression.interactionCount) ? progression.interactionCount : 0,
       revision: Number.isSafeInteger(progression.revision) ? progression.revision : 0,
       tamerRank: Number.isSafeInteger(progression.tamerRank) && progression.tamerRank > 0

@@ -8,7 +8,7 @@
 //
 // Pure: no DOM, no randomness. The simulation hands in a small host.
 
-export const STAGE_MECHANIC_KINDS = Object.freeze(["ZONE_PACE", "PATCHES", "WEATHER", "ENTRY_HAZARD", "DAMAGE_RAMP"]);
+export const STAGE_MECHANIC_KINDS = Object.freeze(["ZONE_PACE", "PATCHES", "WEATHER", "ENTRY_HAZARD", "DAMAGE_RAMP", "BOSS"]);
 
 /** How long a field-laid patch or a fixed weather is asked to last: longer than any match. */
 export const STAGE_MECHANIC_HOLD_SECONDS = 9999;

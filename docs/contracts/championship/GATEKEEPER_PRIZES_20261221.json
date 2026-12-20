@@ -1,0 +1,12 @@
+{
+  "id": "GATEKEEPER_PRIZES_20261221",
+  "classification": "OWNER_APPROVED_ADAPTATION",
+  "supersedes": {
+    "contract": "docs/contracts/championship/TAMER_TITLES_20261220.json",
+    "sourceLock": "src/championship/app/championshipStandaloneSave.js"
+  },
+  "progression": "The harder gatekeeper tiers (HARD, HELL, APEX) give a title, a card frame and a glow, each once (Owner 2026-12-20). What is held is read from the stored tier records; wornTitle and wornFrame may name one that is held, anything else is dropped. No key or version change.",
+  "sourceLocks": {
+    "src/championship/app/championshipStandaloneSave.js": "77b32e8f3f58dbaa32f910aa440d374759a11d0523268da6a413d326fc3249e6"
+  }
+}

@@ -1,0 +1,55 @@
+import { showcaseSharedNative, showcaseDensity } from "../juicy/spriteMotionPlayer.js";
+import { raisingOriginalBodyOffset, raisingOriginalBodyScale } from "../intRh2/raisingNativeSizing.js";
+
+// GR23's ranch idle is 83 packed pixels high. Height is measured over the
+// whole idle loop once, never per pose. Detail art has independent density.
+const unit = 83 / 5.0411215574548915;
+export const STORY_HEIGHTS = Object.freeze({
+  50: 1, 169: 1.38, 92: 1.38, 175: 1, 176: 1.15, 88: 1, 52: 1.07,
+  65: 1, 153: 1.15, 99: 1, 157: 1.15, 145: 1.47, 166: 1.47,
+  96: 1.33, 180: 1.35, 148: 1.35, 222: 1.35
+});
+const sizing = { evidence: "COMPLETED_ORIGINAL_DENSITY4_LOCAL_PLAY" };
+const idleHeight = motion => Math.max(1, ...motion.sequences.get(0).map(f => f.h));
+
+export function storyBody(species, motion, ranch = motion) {
+  if (!motion) return { height: unit, ratio: STORY_HEIGHTS[species] ?? 1, density: 1 };
+  if (species < 8) {
+    // Do not fit the transparent 96 x 88 egg page to the stage.
+    const id = "e00" + species + "_digitama";
+    const factor = raisingOriginalBodyScale(id, sizing);
+    const offset = raisingOriginalBodyOffset(id, sizing);
+    const density = showcaseDensity(motion) / factor;
+    const visible = [45.75,65.5,47.5,52.75,55.5,55,59.25,68.25][species]*factor;
+    return { density, height: visible, ratio: visible/unit, offset, fit: {
+      density: 1, bounds: { left: -7, right: 7, top: -visible, bottom: 0 }
+    }};
+  }
+  const height = STORY_HEIGHTS[species] ? STORY_HEIGHTS[species]*unit : idleHeight(ranch)/showcaseDensity(ranch);
+  const density = idleHeight(motion)/height;
+  return { height, ratio: height/unit, density, fit: { ...motion, density } };
+}
+
+// Compute once per backdrop. A late entrance, a jump or a crouch cannot
+// change this camera. Orientation changes recompute against the same roster.
+export function storyZoom(bodies, count, { w, h }) {
+  const row = [...bodies].map(body => body.fit).filter(Boolean);
+  const width = Math.min(185, (w>1.6*h ? w*.52 : w) * Math.min(.33, .97/Math.max(1,count)));
+  return showcaseSharedNative(row, { width, height: Math.min(170,h*.42), minNative: .5, maxNative: 5 });
+}
+
+// Distribute any missing space equally around close pairs, respecting the
+// scripted order and the edge. Distant actors retain their blocking marks.
+export function storyPositions(actors, width, height = width) {
+  const inset = width > 1.6*height ? .24 : 0;
+  const span = 1-2*inset;
+  const row = [...actors].filter(a => a.mark >= 0 && a.mark <= 1).sort((a,b) => a.mark-b.mark);
+  const radius = row.map(a => Math.min(.485*span/row.length, Math.max(16, a.radius || 24)/width));
+  const x = row.map((a,i) => inset+Math.min(span-radius[i],Math.max(radius[i],a.mark*span)));
+  for (let i=1; i<row.length; i++) x[i] = Math.max(x[i],x[i-1]+radius[i-1]+radius[i]);
+  const n = row.length-1;
+  if (n >= 0) x[n] = Math.min(x[n],1-inset-radius[n]);
+  for (let i=n-1; i>=0; i--) x[i] = Math.min(x[i],x[i+1]-radius[i]-radius[i+1]);
+  return new Map(row.map((actor,i) => [actor,x[i]]));
+}
+

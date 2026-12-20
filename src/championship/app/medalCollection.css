@@ -111,6 +111,11 @@ dialog.cm-dialog[data-variant="titles"] .cm-dialog__panel:where(:not([hidden])) 
 .cm-wear-plate.is-locked { filter:grayscale(1); }
 /* Silver and bronze are written on a white field: plain ink reads better there than outlined cream. */
 .cm-wear-plate.is-pale { color:#14141f; -webkit-text-stroke:0; }
+/* The gatekeepers' plates: their ornaments reach further in, so the ends are cut wider. */
+.cm-wear-plate.is-crest { --plate-drop:0; min-height:54px; padding:calc(5px + 108px * var(--plate-drop)) 0 5px; border-width:0 51px; border-image-slice:0 190 fill; }
+.cm-wear-frame { display:block; flex:none; width:108px; background:linear-gradient(135deg,#2a1d52,#14304f); border-radius:6px; }
+.cm-wear-frame > img { display:block; width:100%; height:auto; }
+.cm-wear-list .cm-wear-key.is-frame { justify-content:flex-start; gap:10px; padding:5px 10px; }
 .cm-wear-plate .cm-ui-icon { position:absolute; left:-31px; top:50%; transform:translateY(-50%); }
 .cm-wear-plate.is-empty { border:2px dashed currentColor; border-radius:12px; opacity:.6; color:inherit; }
 .cm-wear-award { width:min(100%,390px); margin:6px auto 12px; font-weight:800; }

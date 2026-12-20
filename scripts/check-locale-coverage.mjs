@@ -150,16 +150,17 @@ export async function buildLocaleCoverage() {
   const { STORY_RIFT_COPY } = await import('../src/championship/data/storyRiftChapters.js');
   const { STORY_RIFT_MAP_COPY } = await import('../src/championship/data/storyRiftMap.js');
   const { STORY_VN_COPY } = await import('../src/championship/text/storyVnText.js');
+  const { STORY_STAGE_COPY } = await import('../src/championship/text/storyStageText.js');
   const { ONLINE_COPY } = await import('../src/championship/text/onlineText.js');
   const { SOCIAL_COPY } = await import('../src/championship/text/socialText.js');
   const { TAXONOMY_COPY } = await import('../src/championship/text/taxonomyText.js');
-  const { WORN_TITLE_NAMES } = await import("../src/championship/contracts/tamerTitles.js");
+  const { WORN_TITLE_NAMES, BOSS_TITLE_NAMES } = await import("../src/championship/contracts/tamerTitles.js");
   const { TITLE_COPY } = await import("../src/championship/text/tamerTitleText.js");
   const { withHans } = await import("../src/championship/text/zhHans.js");
   const columns = rows => withHans(Object.fromEntries(["zh-Hant", "en", "ja", "th", "vi"].map((locale, i) =>
     [locale, Object.fromEntries(Object.entries(rows).map(([key, names]) => [key, names[i]]))])));
   const scopedCopy = [
-    inspectScopedLocaleCopy("src/championship/contracts/tamerTitles.js", columns(WORN_TITLE_NAMES)),
+    inspectScopedLocaleCopy("src/championship/contracts/tamerTitles.js", columns({ ...WORN_TITLE_NAMES, ...BOSS_TITLE_NAMES })),
     inspectScopedLocaleCopy("src/championship/text/tamerTitleText.js", columns(TITLE_COPY)),
     inspectScopedLocaleCopy('src/championship/text/onlineText.js', ONLINE_COPY),
     inspectScopedLocaleCopy('src/championship/text/socialText.js', SOCIAL_COPY),
@@ -167,6 +168,7 @@ export async function buildLocaleCoverage() {
     inspectScopedLocaleCopy('src/championship/data/storyRiftChapters.js', STORY_RIFT_COPY),
     inspectScopedLocaleCopy('src/championship/data/storyRiftMap.js', STORY_RIFT_MAP_COPY),
     inspectScopedLocaleCopy('src/championship/text/storyVnText.js', STORY_VN_COPY),
+    inspectScopedLocaleCopy('src/championship/text/storyStageText.js', STORY_STAGE_COPY),
     inspectScopedLocaleCopy('src/championship/database/databaseIllustrations.js', DATABASE_ILLUSTRATION_COPY),
     inspectScopedLocaleCopy('src/championship/app/webAppInstall.js', WEB_APP_INSTALL_COPY),
     inspectSceneMusicLocaleCopy(SCENE_MUSIC_TRACKS),

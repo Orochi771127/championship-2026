@@ -1,0 +1,46 @@
+{
+  "fieldId": "field_zb05_01",
+  "canvasWorldPx": [
+    3456,
+    2240
+  ],
+  "playOffsetWorldPx": [
+    896,
+    576
+  ],
+  "texelWorldPx": 1.25,
+  "summitTexel": [
+    1728,
+    1205
+  ],
+  "worldScale": 4,
+  "camera": {
+    "elevationDegrees": 52,
+    "nativePixelsPerUnit": 16,
+    "centreNative": [
+      208,
+      136
+    ]
+  },
+  "frame": {
+    "src": "frame-00.webp",
+    "sha256": "ea96ebd42bded0e8b284ef71d2771b48cb42c6da8ae5d1b4053b90a8cc2e0c9b",
+    "bytes": 513102,
+    "quality": 84
+  },
+  "centreCropSha256": "9d83455c73e23ef07dc69e40e0500a794c17807da9b52852c4b106d35a1832f1",
+  "sourceBlend": "assets/production/battle/original-opus-canvas-r1/fields/field_zb05_01/master-canvas.blend",
+  "sourceBlendSha256": "86ba402dac2242334d08ef8f674e6c8cbfa6fdf3599972965ba379b032ceab7d",
+  "producersLfSha256": {
+    "arenas/field_zb05_01.py": "89bc83cc76f8ac59bf2b3970dfcb39153b284776a56bc30a6874a3d5689a0eaf",
+    "arenas/field_zb01_01.py": "7e32a0c405c185fe6b2689d8ac585271401289cf0fb6530f89b45b947c07c654",
+    "make.py": "36b69c9a4992ff749e037183b3bffb32b7f0764ec3b05af195ad1131400c46a4",
+    "kit.py": "c4d0ff1428345ddf27a34110e8ef359dc73fdfc3feaf333cd75141297cd65503",
+    "canvaslib.py": "f7bd3b7c44289277c8c3bb86be8c56fcb746ec2b93844c08b1b7635a5dc63d8f",
+    "props_blender.py": "e4bf47b01a28d3694549c6b1f6ad0842f230cb1e812952393efe06e1a6f36d6e",
+    "joinlib.py": "a7348fe4f59c7d99b5eefd1967b93917d43e89981332af40cfbb0c7346040bea"
+  },
+  "rightsStatus": "PROJECT_ORIGINAL",
+  "romDerivedPixels": false,
+  "status": "LOCAL_REVIEW"
+}
