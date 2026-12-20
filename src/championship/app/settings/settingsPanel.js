@@ -23,7 +23,6 @@ import {
   preferenceIdsIn
 } from "./preferenceSchema.js";
 import { musicChoicesForScene, musicTrackTitle } from "../../presentation/sceneMusicCatalog.js";
-import { SYSTEM_BACKGROUNDS } from "../../presentation/systemBackgrounds.js";
 import { AI_CHAN_APPEARANCES, createAiChanPortrait, resolveGuideAppearance } from "../../presentation/aiChanGuide.js";
 import { aiChanStoryText } from "../../text/aiChanStoryText.js";
 import { QUALITY_TIERS } from "../../presentation/presentationPreferences.js";
@@ -39,11 +38,6 @@ const THEME_CHOICES = Object.freeze([
   { value: "arcade", name: "街機拍檔", desc: "粗黑框實體按鈕、網點紫底與鮮豔色塊的街機風格（預設）。" },
   { value: "cyber", name: "電子生命", desc: "深色的網路空間：液晶薄荷面板、霓虹按鍵，適合夜間與長時間遊玩。" },
   { value: "breeze", name: "晴空清新", desc: "晴朗的藍天與海水：白色面板、海軍藍線條，適合白天與戶外。" }
-]);
-const SYSTEM_BACKGROUND_CHOICES = Object.freeze([
-  { value: "default", name: "SYSTEM_BACKGROUND_DEFAULT", desc: "SYSTEM_BACKGROUND_DEFAULT_HINT" },
-  { value: "custom", name: "SYSTEM_BACKGROUND_CUSTOM", desc: "SYSTEM_BACKGROUND_CUSTOM_HINT" },
-  { value: "random", name: "SYSTEM_BACKGROUND_RANDOM", desc: "SYSTEM_BACKGROUND_RANDOM_HINT" }
 ]);
 const TEXT_SCALE_CHOICES = Object.freeze([
   { value: 100, name: "標準", desc: "100%" },
@@ -173,7 +167,7 @@ export function createSettingsPanel({
     return set;
   }
 
-  function radioGroup(id, labelKey, choices, { hint = null, render = null, onChoose = null, current = store.get()[id] } = {}) {
+  function radioGroup(id, labelKey, choices, { hint = null, render = null, current = store.get()[id] } = {}) {
     const set = fieldset(id, labelKey, hint);
     const options = node("div", "cm-setting__options");
     options.dataset.count = String(choices.length);
@@ -186,9 +180,7 @@ export function createSettingsPanel({
       input.checked = choice.value === current;
       input.className = "cm-choice__input";
       input.addEventListener("change", () => {
-        if (!input.checked) return;
-        if (onChoose) onChoose(choice.value);
-        else store.set(id, choice.value);
+        if (input.checked) store.set(id, choice.value);
       });
       const body = node("span", "cm-choice__body");
       if (render) body.append(render(choice));
@@ -207,20 +199,6 @@ export function createSettingsPanel({
   function musicChoices(scene) {
     return [{ value: "default", name: "MUSIC_SCENE_DEFAULT", desc: "MUSIC_SCENE_DEFAULT_HINT" },
       ...musicChoicesForScene(scene).map(track => ({ value: track.id, name: musicTrackTitle(track.id, store.get().locale), literal: true, lang: store.get().locale.startsWith("zh") ? hantLang(store.get().locale) : "en" }))];
-  }
-
-  function systemBackgroundPreview(choice) {
-    const image = doc.createElement("img");
-    image.className = "cm-system-background-preview";
-    image.alt = "";
-    image.setAttribute("aria-hidden", "true");
-    image.width = image.height = 192;
-    image.loading = "lazy";
-    image.decoding = "async";
-    image.draggable = false;
-    image.addEventListener("error", () => { image.hidden = true; }, { once: true });
-    image.src = choice.thumbnail;
-    return image;
   }
 
   function themePreview(choice) {
@@ -320,15 +298,6 @@ export function createSettingsPanel({
         hint: "只改變介面顏色，不會改變角色與場景的原圖。", render: themePreview
       }));
       const resolved = environment?.resolved?.() ?? {};
-      section.append(radioGroup("systemBackgroundMode", "SYSTEM_BACKGROUND_LABEL", SYSTEM_BACKGROUND_CHOICES, {
-        hint: "SYSTEM_BACKGROUND_HINT"
-      }));
-      section.append(radioGroup("systemBackgroundId", "SYSTEM_BACKGROUND_PICK", SYSTEM_BACKGROUNDS.map(asset => ({
-        value: asset.id, name: asset.name, thumbnail: asset.thumbnail
-      })), {
-        render: systemBackgroundPreview,
-        onChoose(id) { store.set("systemBackgroundId", id); store.set("systemBackgroundMode", "custom"); }
-      }));
       const text = radioGroup("textScale", "文字大小", TEXT_SCALE_CHOICES);
       text.append(note("這是文字大小的預覽：生命值 128／技力 64。"));
       section.append(text);

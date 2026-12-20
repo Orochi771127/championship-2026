@@ -122,7 +122,7 @@ test('the premium machine pays automation at the top of each SR+ roll; R tiers a
 
 test('directed forging is the pity path: fixed chips and shards in, that exact item out; locked chips and star-core shards never go in', () => {
   assert.deepEqual(AUTOMATION_RECIPES.map(r => [r.id, r.chips, r.shards]),
-    [['auto:clean-core', 5, 2], ['auto:feed-core', 5, 2], ['auto:royal-core', 8, 4], ['auto:royal-ranch', 5, 10], ['auto:stellar-zoo', 5, 10]]);
+    [['auto:clean-core', 5, 2], ['auto:feed-core', 5, 2], ['auto:royal-core', 8, 4]]);
   assert.ok(forgeShardPool().every(m => m.family !== 'supernova'));
   let state = normalizeCyberGacha({version: 1, chips: {'chip:hp': 3, 'chip:attack': 1, 'chip:core-omega': 9, 'chip:personality': 9},
     metals: {'metal:emma-shard': 1, 'metal:beta-shard': 1, 'metal:supernova-shard': 9}});
@@ -134,13 +134,25 @@ test('directed forging is the pity path: fixed chips and shards in, that exact i
   assert.equal(plan.ok, true, plan.reason);
   assert.deepEqual([...plan.chips].sort(), ['chip:attack', 'chip:defense', 'chip:hp', 'chip:hp', 'chip:hp'].sort());
   assert.deepEqual([...plan.shards].sort(), ['metal:beta-shard', 'metal:emma-shard']);
-  assert.equal(automationForgePlan(state, 'auto:royal-ranch').reason, 'NOT_ENOUGH_SHARDS', 'star-core shards do not count');
+  assert.equal(automationForgePlan({...state, metals: {'metal:supernova-shard': 9}}, 'auto:clean-core').reason, 'NOT_ENOUGH_SHARDS', 'star-core shards do not count');
   const forged = forgeAutomationItem(state, 'auto:clean-core');
   assert.equal(forged.ok, true);
   assert.equal(forged.state.automation['auto:clean-core'], 1);
   assert.equal(forged.state.chips['chip:hp'] ?? 0, 0);
   assert.equal(forged.state.metals['metal:supernova-shard'], 9, 'the star-core shards are untouched');
   assert.equal(forged.prize.rarity, 'SR');
+});
+
+test('Owner 2026-12-20: the two royal cages come out of pulls only, whatever the furnace holds', () => {
+  const rich = normalizeCyberGacha({version: 1, chips: {'chip:hp': 99, 'chip:attack': 99, 'chip:defense': 99}, metals: {'metal:emma-shard': 99, 'metal:beta-shard': 99}});
+  assert.equal(automationForgePlan(rich, 'auto:royal-core').ok, true, 'the bag is full enough for any recipe');
+  for (const id of ['auto:royal-ranch', 'auto:stellar-zoo']) {
+    const plan = automationForgePlan(rich, id), forged = forgeAutomationItem(rich, id);
+    assert.equal(plan.ok, false, id); assert.equal(forged.ok, false, id);
+    assert.equal(forged.reason, plan.reason);
+  }
+  const ur = AUTOMATION_ITEMS.filter(item => item.rarity === 'UR').map(item => item.id);
+  assert.deepEqual(ur, ['auto:royal-ranch', 'auto:stellar-zoo'], 'both are still items; the pull test above shows they come out of the premium machine');
 });
 
 test('cores deploy on one cage for an hour each; a royal edition already runs both; a confirmed layout settles the bag', () => {
@@ -444,6 +456,7 @@ test('app: story chapters, rank and the encyclopedia pay diamonds once; the foun
     assert.equal(h.saved().flags.friendsPlaytest.diamonds, before + 10 + paid.granted, 'saved at once');
     // Founder box: locked until a tournament medal, then once.
     assert.equal(app.getFounderPack().unlocked, false);
+    assert.equal(app.getBragCardFrame(), null, 'no box, no frame');
     assert.equal(app.claimFounderPack().reason, 'FOUNDER_PACK_LOCKED');
     app.setBattleBadges([0]);
     assert.equal(founderPackUnlocked({medals: app.getBattleBadges()}), true);
@@ -454,7 +467,10 @@ test('app: story chapters, rank and the encyclopedia pay diamonds once; the foun
     assert.equal(app.getCyberGachaFrame().tickets, ticketsBefore + FOUNDER_PACK.tickets);
     const items = Object.fromEntries(app.getCyberGachaFrame().automation.map(i => [i.id, i.owned]));
     assert.equal(items['auto:feed-core'], 1); assert.equal(items['auto:clean-core'], 1);
+    assert.equal(FOUNDER_PACK.tickets, 10);
     assert.equal(app.hasFounderFrame(), true);
+    assert.equal(app.getBragCardFrame(), 'FOUNDER_GOLD', 'the brag card wears the box\'s frame from now on');
+    assert.ok(readFileSync(new URL('../' + app.getFounderPack().frameArt, import.meta.url)).length > 0, 'the pack shows the real frame');
     assert.equal(app.claimFounderPack().reason, 'ALREADY_CLAIMED');
     const bundle = claimGachaBundle(normalizeCyberGacha({version: 1}), {key: FOUNDER_PACK.key, items: FOUNDER_PACK.items, tickets: 5});
     assert.equal(claimGachaBundle(bundle.state, {key: FOUNDER_PACK.key}).reason, 'ALREADY_CLAIMED');

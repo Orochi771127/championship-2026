@@ -1,5 +1,28 @@
 # Championship Owner Direction
 
+<!-- record-id: ADDRESS_SWITCHES_LOCAL_20261220 -->
+## 2026-12-20 — Switches in the address count on this computer only
+
+Owner: 「關掉並更新」, 「接著關掉」, 「一起關掉」, 「都關掉」. A link must not give a player money, rank, hidden modes, weaker rivals or other rules.
+
+- These answer on `localhost`, `127.0.0.1` and `[::1]` only; every public address ignores them: `?qa=unlock`, `?presentation=developer`, `?modes=all`, `?clock=native`, `?arenaAi=`, `?mode=`, `?relay3v3=`, `?relaySide=`, `?moveSystem=`, `?arenaSeed=` and every `?battle…=` switch (`battleAi`, `battleCast`, `battleTaxonomy`, `battleBurst`, `battlePolicy`, `battleFx`, `battleArt`). Earlier records that offer one of them for comparison mean a local page.
+- Other keys are still read at a public address, because none of them gives a reward. Examples: display fallbacks (`responsiveLayout`, `gateMode`, `moveVfx`, `tacticRecord`, `juicy`), art review keys, `?worldMap=0` (hides the world map entry), `?playtest=1` (a download of the player's own record), `?arenaQa=1` (read only), `?worldSoak=1` (a measurement trip: the tamer cannot fall, and it pays nothing) and the analytics keys.
+- `?ranchExpansion=prototype` is also still read. Its free expansion button cannot appear with today's ranch, and the ranch refuses the gift. Close it before any change to that ranch layout.
+- Saves that already gained from a switch are left alone.
+
+<!-- record-id: FOUNDER_ECONOMY_20261220 -->
+## 2026-12-20 — Launch prices: smaller coin bags, the two royal cages by pulls only, one prize per title
+
+Owner: 「為什麼皇家牧場跟星際動物園會用合成就可以得到啊？這個我想要改掉耶」, 「抽獎卷也很好拿，所以不用送啊，就是讓他們去抽」, 「不用調就是那個本來就是比較難拿的」, 「我也希望金錢包的金幣量也調低一點」, 「3分之一」, 「百元禮包，不要送皇家牧場啦」.
+
+- The royal ranch and the stellar zoo leave the furnace. They come out of premium pulls only, at the same odds, and nothing is given after a number of pulls.
+- The four coin bags hold 10,000 / 20,000 / 50,000 / 150,000 Bits. The second is now 「位元幣中錢袋」.
+- The founder box holds 1,000 diamonds, 10 gacha tickets, one feed core, one clean core and its own brag card frame. No royal ranch.
+- The brag card of a tamer who holds the box wears that frame, with 「創始馴獸師」 on its plate. The Owner left the choice between three frames to the implementer; the gold and blue one is used, the other two are kept for later.
+- A title pays its prize once. A title already won can be fought again with no entry fee and no prize.
+- The 18-star zone chest pays 300 diamonds.
+- Contract: `docs/contracts/championship/FOUNDER_ECONOMY_20261220.json`. Payment for the box is not decided and not part of it.
+
 <!-- record-id: OPENING_REPLAY_20261219 -->
 ## 2026-12-19 — The New Game opening: last tournament's replay, a phone call, a world made of photos and wishes
 

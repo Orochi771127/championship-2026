@@ -437,6 +437,8 @@ export function createChampionshipPersistentSavePort({
         ...(request.nativeOpening!=null?{nativeOpening:request.nativeOpening}:{}),
         registeredSpecies: request.registeredSpecies ?? [],
         battleBadges: request.battleBadges ?? [],
+        ...(request.wornTitle ? { wornTitle: request.wornTitle } : {}),
+        ...(request.wornFrame ? { wornFrame: request.wornFrame } : {}),
         interactionCount: request.interactionCount,
         revision: request.revision,
         tamerRank: request.tamerRank ?? 0

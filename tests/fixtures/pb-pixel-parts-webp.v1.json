@@ -20,11 +20,35 @@
       "webpSha256": "b4a6de7e4bde35d789fbaab7d6fc367958a2b7f54bd5f7d5640d7660eb07e04a",
       "webpBytes": 6318
     },
+    "boss-caldera": {
+      "pngSha256": "293f7933cbf182ab84d84d262180608e72f731042f133358de01b027343f1d2f",
+      "pngBytes": 261456,
+      "webpSha256": "a5e63c312accab1d52257e5ba2f7cb72372c86ea5be4eabd7c229564b5a98675",
+      "webpBytes": 105098
+    },
+    "boss-common": {
+      "pngSha256": "64f4fd5d9ae106473e5d4444d219a438e647afe59f2fa535c429b7e66eca75cf",
+      "pngBytes": 68917,
+      "webpSha256": "e7e900e4eaa335aff5e96dc203f45cf5cb6b23723708a29045bd8a380943b681",
+      "webpBytes": 27692
+    },
     "boss-grove": {
-      "pngSha256": "4f6beed48b699b8697b7c7dadd4029345513c6894f81060c0d739776a96ff561",
-      "pngBytes": 10917,
-      "webpSha256": "093ae3de979bfe728e7100331d1bb6a056b3d6ae2ec32141376d8ddedc98cc99",
-      "webpBytes": 4424
+      "pngSha256": "60171d35191631c282586b6e33d4f479b6de7816822a0276972902f22e4de310",
+      "pngBytes": 209569,
+      "webpSha256": "f7451290f0b49eed1d06ca2f5c39f1b839f349c228f15b556b39c6f36a50ccaf",
+      "webpBytes": 85354
+    },
+    "boss-oath": {
+      "pngSha256": "c521c08aeb062327d67f6b4c5b855d71c0d678ff84804c990619e27e6913c2e5",
+      "pngBytes": 480646,
+      "webpSha256": "9e58a162c6340061870b8873876ab2b1dfe75a3ccc219e7b7abcaa3e7e6ad270",
+      "webpBytes": 171186
+    },
+    "boss-tide": {
+      "pngSha256": "9dae57884229ca27101c70afe785025a469766d410a66026379dc0d854e4368a",
+      "pngBytes": 252387,
+      "webpSha256": "decbc2a77808ffab1d96ef754864eb9ed789b2ca795394b7ebe309923e8ce278",
+      "webpBytes": 109678
     },
     "burrow": {
       "pngSha256": "20d6c895b1798ee9c263c825955b8802e34890dc4e75a2a77d750e13478c5e75",

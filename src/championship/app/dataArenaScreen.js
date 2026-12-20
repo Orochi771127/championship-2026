@@ -35,6 +35,8 @@ import { juicyPresentationEnabled } from "../presentation/juicy/juicyArt.js";
 
 import { RELAY_ROSTER, relayPartner } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { bossArtSources, prepareBossPacks } from '../presentation/dataArena/dataArenaBossArt.js';
+import { oathField, knockTimes, shieldFront } from '../presentation/dataArena/dataArenaBossOath.js';
+import { bossContains } from '../modes/dataArena/dataArenaBossFight.js';
 import { bossSound } from '../presentation/dataArena/dataArenaBossView.js';
 import { RELAY_MAP_IDS } from '../modes/dataArena/dataArenaRelayMaps.js';
 import { databaseHeroPortrait, databaseHeroFace } from '../presentation/databaseHeroPortraits.js';
@@ -63,6 +65,7 @@ import { ARENA_NET_VERSION, arenaLoadout, readArenaLoadout } from "../modes/data
 import { createArenaRoomLink } from "../online/arenaRoomLink.js";
 import { createArenaMatchSync } from "../online/arenaMatchSync.js";
 import { createArenaRoomPanel } from "./arenaRoomPanel.js";
+import { isChoiceDialogOpen } from "./uiDialog.js";
 import { createRelayReplayRecorder, createRelayReplayPlayer } from "../modes/dataArena/dataArenaReplay.js";
 import { resolveMoveSpecV2 } from "../modes/dataArena/dataArenaMoveCatalogV2.js";
 import { pb324Move, pb324MoveName, pb324MoveDesc, PB324_ELEMENT_META } from "../modes/dataArena/dataArenaPb324Catalog.js";
@@ -519,6 +522,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     hudCache.clear?.();
   }
   window.addEventListener("keydown", (event) => {
+    if (isChoiceDialogOpen()) return; // the keys belong to the question over the match
     if (bossStage && root.dataset.state==='PLAY' && sim?.getState().tournament?.status==='INTRO') {
       latch.dash=true; event.preventDefault(); return;
     }
@@ -896,6 +900,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
 
     hudRefs.boss.append(hudRefs.bossElement, hudRefs.powerNotice, hudRefs.bossName, ...(overheadVitals && !bossStage ? [] : [bossBar]), hudRefs.bossTeam, hudRefs.bossShield);
     if (bossStage) {
+      const face = el('span','da-boss__face');
+      setActionPortrait(face, campaign.mechanic.speciesId, { still: true, lazy: false, snug: true, crop: 2.1 });
+      hudRefs.boss.prepend(face);
       for (const phase of campaign.mechanic.phases.slice(1)) {
         const mark = el('i','da-gate-mark');
         mark.style.left = (phase.hp*100)+'%';
@@ -1067,9 +1074,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       }
     }, comboCount);
     if (objective.id === 'RELAY') {
-      put('timer', hudRefs.timer, text, formatTime(objective.timeLeft));
-      put('timerLow', hudRefs.timer, (node, v) => node.classList.toggle('is-low', v), objective.timeLeft <= 30 || snap.suddenDeath?.active);
-      put('lowTimeVignette', hudRefs.vignette, (node, v) => node.classList.toggle('is-final30', v), objective.timeLeft <= 30 || snap.suddenDeath?.active);
+      // A gatekeeper has no time limit: its clock counts up from one second (Owner 2026-12-20).
+      const untimed = objective.timeLeft === null, low = !untimed && objective.timeLeft <= 30;
+      put('timer', hudRefs.timer, text, formatTime(untimed ? Math.floor(objective.elapsed) + 1 : objective.timeLeft));
+      put('timerLow', hudRefs.timer, (node, v) => node.classList.toggle('is-low', v), low || snap.suddenDeath?.active);
+      put('lowTimeVignette', hudRefs.vignette, (node, v) => node.classList.toggle('is-final30', v), low || snap.suddenDeath?.active);
       if (hudRefs.suddenDeath) {
         const sdActive = Boolean(snap.suddenDeath?.active);
         const sdMult = snap.suddenDeath?.multiplier ? snap.suddenDeath.multiplier.toFixed(1) : '1.0';
@@ -1523,7 +1532,37 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       moveId: moveId ?? null
     };
   }
+  // The whole-field move: a gold ring closes on the guard key and reaches it the moment a guard will hold until the blow.
+  // The first one of a fight also says what to do.
+  let sweepTold=false, guardRing=null;
+  function tellSweep() {
+    sweepTold=true;
+    const line=el('div','da-sweep-line',t('relay.bossSweep'));
+    root.append(line);
+    setTimeout(()=>line.remove(),3200);
+  }
+  function guardTiming(state) {
+    const boss=state.relay?.boss, w=boss?.action==='WARN' ? boss.warning : null, p=state.player;
+    const sweep=w?.shape==='ALL' && state.controlMode!=='AUTO';
+    if(sweep && !sweepTold) tellSweep();
+    const key=touchActive ? guardTouchButton : hudRefs.guard;
+    const due=sweep && key && boss.left>0 && boss.left<=1.5 && !(p.guardCooldown>0) && bossContains(w,p);
+    if(!due) { if(guardRing) guardRing.hidden=true; return; }
+    if(!guardRing?.isConnected) { guardRing=el('i','da-guard-ring'); guardRing.hidden=true; root.append(guardRing); }
+    if(guardRing.hidden) {
+      // Beside the key, not in it: the key is cut to its shield shape and would cut the ring too.
+      const box=key.getBoundingClientRect(), own=root.getBoundingClientRect(), size=Math.max(box.width,box.height)+10;
+      Object.assign(guardRing.style,{width:`${size}px`,height:`${size}px`,left:`${box.x+box.width/2-own.x-size/2}px`,top:`${box.y+box.height/2-own.y-size/2}px`});
+      guardRing.hidden=false;
+    }
+    const k=Math.max(0,(boss.left-.45)/1.05);
+    guardRing.classList.toggle('is-now',k===0);
+    guardRing.style.transform=`scale(${(1+1.2*k).toFixed(3)})`;
+    guardRing.style.opacity=String(1-.4*k);
+  }
   const relayFilmed = () => gameMode === "RELAY" && relayTrial;
+  const oath=bossStage && campaign.mechanic.field===oathField;
+  let bossLandingPlayed=false, knocks=0, shieldFell=false;
   function handleEvents(events) {
     if (qa && events.length) {
       qaRecentEvents.push(...events.map(event => ({ ...event, matchId })));
@@ -1609,7 +1648,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'DECOY_BREAK': audio?.playImpact({ guardBreak: true }); break;
         case 'SUDDEN_DEATH': audio?.play('warn'); banner(t('relay.suddenDeathShort'), 'warn', 2000); break;
         // STAGE_MECHANICS_20261215: the stage's rule is named as the fight opens; a patch or thorn row that grows back is heard.
-        case 'BOSS_BEAT': bossSound(audio,event); break;
+        case 'BOSS_BEAT': bossSound(audio,event,campaign?.mechanic?.field); break;
         case 'STAGE_MECHANIC':
           if (event.phase === 'START' && campaign?.mechanicLabel) {
             if (event.kind === 'PATCHES') audio?.playMove({ archetype: 'GROUND_SPIKES', element: event.id === 'MUD' ? 'earth' : 'nature' });
@@ -1626,7 +1665,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'SUPER_CORE_ACTIVE': audio?.play('level'); tactical(t('arena.SUPER_CORE.active'), { tone: 'good', ms: 2400 }); break;
         case 'RIVAL_KO': audio?.play('kill'); break;
         case 'RELAY_INTRO': {
-          if (bossStage) { audio?.play('roar'); break; }
+          if (bossStage) {
+            bossLandingPlayed=shieldFell=sweepTold=false;
+            knocks=0;
+            if(!oath) audio?.play('slam');
+            break;
+          }
           // 3v3 trial: name the rival's style (流派) for this match.
           // ...and the AI player who brings it (its name from the text dictionary, in the reader's language).
           const rs = sim?.getSnapshot?.()?.relay?.rivalStyle ?? null, style = rs?.id ?? null;
@@ -1659,7 +1703,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           tone: event.mult > 1 ? 'crit' : 'info', key: `effective-${event.target}-${event.mult > 1}`, gap: 700 }); break;
         case 'ARENA_PRESSURE': if (sim.grid.map.basaltPilot) break; tactical(t('arena.VENT.pressure'), { tone: 'warn', key: 'arena-pressure' }); break;
         case 'PROP_DESTROYED': if (gameMode === 'RELAY' && !sim.grid.map.basaltPilot) tactical(t('arena.coverBroken'), { tone: 'warn', key: 'cover-broken' }); break;
-        case 'RELAY_END': releaseInputs(); break;
+        case 'RELAY_END':
+          if(bossStage && event.winner==='player') audio?.play('shatter');
+          releaseInputs(); break;
         case "LASER_HIT": audio?.play("hit"); break;
         case "ENEMY_KILLED": audio?.play("kill"); break;
         case "PLAYER_HIT":
@@ -1731,12 +1777,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "PLAYER_RESPAWN": tactical(t("toast.respawn"), { tone: "good" }); break;
         case "ROUND_INTRO": {
           const final = event.round === event.rounds - 1;
-          audio?.play("warn");
+          if(!oath) audio?.play("warn");
           banner(t(final ? "round.final" : "round.intro", { round: event.round + 1, name: rivalName(event.rivalId) }), final ? "boss" : "phase", DATA_ARENA_TOURNAMENT.introSeconds * 1000 - 300);
-          music?.setScene(selectDataArenaMusic(gameMode === "RELAY" ? "TOURNAMENT" : gameMode), `arena:${matchId}`);
+          music?.setScene(selectDataArenaMusic(gameMode === "RELAY" ? "TOURNAMENT" : gameMode, campaign?.mechanic), `arena:${matchId}`);
           break;
         }
-        case "ROUND_START": audio?.play("roar"); if (!bossStage) banner(t("round.fight"), "good", 900); break;
+        case "ROUND_START": if(!oath) audio?.play("roar"); if (!bossStage) banner(t("round.fight"), "good", 900); break;
         case "ROUND_WON": audio?.play("capture"); banner(t(event.reason === "TIME" ? "round.wonTime" : "round.won"), "good", 2000); break;
         case "ROUND_LOST": audio?.play("slam"); banner(t(event.reason === "TIME" ? "round.lostTime" : "round.lost"), "boss", 2000); break;
         case "CAST_REFUSED": {
@@ -1790,6 +1836,20 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           break;
         case "CANCEL": if (event.rule === "BARRIER_BLOCKS_SHOT") { audio?.playImpact({ guarded: true, pan: panOf(event.x) }); toast(t("fct.blocked"), { x: event.x, y: event.y - 40, tone: "good", key: "blocked", gap: 1200 }); } break;
         case "RIVAL_HIT": {
+          if(bossStage) {
+            if(oath) {
+              const {player,relay}=sim.getState();
+              if(!shieldFront(relay.boss,event,player)) {
+                audio?.playImpact({amount:38,guarded:false,pan:panOf(event.x)});
+                audio?.play('crack');
+              }
+              break;
+            }
+            const exposed=sim.getState().relay.boss.action==='REST';
+            if(exposed) audio?.play('crack');
+            audio?.playImpact({amount:exposed?38:6,guarded:!exposed,pan:panOf(event.x)});
+            break;
+          }
           const nowT = sim?.getState?.()?.time ?? 0;
           audioComboCount = nowT - audioComboAt <= 1.85 ? audioComboCount + 1 : 1;
           audioComboAt = nowT;
@@ -1996,7 +2056,23 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const state = sim.getState();
     audio?.setLaser(state.laser.firing && root.dataset.state === "PLAY" && !paused, state.laser.heat / sim.stats.heatCapacity);
     scene.setAimGuide?.(touchActive && root.dataset.state === "PLAY" ? aimGuide() : null);
-    if (bossStage) measureHill();
+    if (bossStage) {
+      measureHill();
+      const boss=state.relay?.boss;
+      if(oath && state.tournament?.status==='INTRO' && state.time>=knockTimes[knocks]) {
+        knocks++;
+        audio?.play('block');
+      }
+      if(oath && boss?.action==='DOWN' && !shieldFell && boss.age>=.25) {
+        shieldFell=true;
+        audio?.play('block');
+      }
+      guardTiming(state);
+      if(boss?.action==='DOWN' && !bossLandingPlayed && boss.age>=.5) {
+        bossLandingPlayed=true;
+        audio?.play('slam');
+      }
+    }
     scene.render(dtMs, paused || replayPaused || document.hidden);
     revealFightersUnderHud();
     if (root.dataset.state !== "SELECT") updateHud();
@@ -2383,7 +2459,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (netMatch) netMatch.sync = createArenaMatchSync({ link: roomLink, sim });
     root.dataset.state = "PLAY";
     if (!tickerCallback) { tickerCallback = frame; stage.app.ticker.add(tickerCallback); }
-    music?.setScene(selectDataArenaMusic(gameMode), `arena:${matchId}`);
+    music?.setScene(selectDataArenaMusic(gameMode, campaign?.mechanic), `arena:${matchId}`);
     if (!ok) tactical(t("loading.failed"), { tone: "warn", key: "art" });
     if (gameMode === "HARBOR") banner(t("phase.WARMUP"), "phase", 2200);
     else if (gameMode === "SURVIVAL") banner(t("survival.start"), "phase", 2200);
@@ -3537,6 +3613,24 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     showOverlay(panel);
   }
 
+  let lastCampaignOutcome = null;
+  function appendCampaignOutcome(panel, outcome) {
+    // A harder gatekeeper gives no stars: its name is stamped instead (BOSS_TIERS_20261220).
+    const tier = outcome.stars === null, [said, ...earned] = outcome.lines ?? [];
+    if (!tier || outcome.stamp) {
+      const mark = el("p", tier ? "da-result__tier" : "da-result__stars", tier ? outcome.stamp : "★".repeat(outcome.stars) + "☆".repeat(3 - outcome.stars));
+      if (!tier) mark.dataset.stars = String(outcome.stars);
+      const call = el("div", "da-result__call");
+      call.append(panel.querySelector(".da-title"), mark);
+      panel.prepend(call);
+    }
+    if (said) panel.append(el("p", "da-result__line da-result__campaign", said));
+    panel.append(...(outcome.nodes ?? []));
+    const prizes = el("div", "da-result__prizes");
+    prizes.append(...[...earned, t("result.time", { time: formatTime(result.timeSeconds) })].map((text) => el("span", "da-result__prize", text)));
+    panel.append(prizes);
+  }
+
   function showResult(fromReplay = false) {
     if (!fromReplay) {
       result = sim.getState().result;
@@ -3561,10 +3655,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // Cyber Gachapon: the host settles a win like an AI match (a ticket 60% of the time, a cup 2-4 more) and
     // spends an armed bounty beacon on it (Owner 2026-11-10).
     let gachaTickets = 0;
-    let campaignOutcome = null;
+    // A replay ends on the card its own fight earned.
+    let campaignOutcome = fromReplay ? lastCampaignOutcome : null;
     if (!skipScoring && campaign && typeof onCampaignResult === "function") {
       try { campaignOutcome = onCampaignResult({ outcome: result.outcome, timeSeconds: result.timeSeconds, fainted: result.relayFainted ?? 0 }); } catch { campaignOutcome = null; }
     }
+    lastCampaignOutcome = campaignOutcome;
     if (!skipScoring && !campaign && result.outcome === "VICTORY" && typeof onVictory === "function") {
       try { gachaTickets = onVictory({ tournament: Boolean(result.tournament), partyIds })?.granted ?? 0; } catch { gachaTickets = 0; }
     }
@@ -3589,10 +3685,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const cup = result.tournament;
     panel.append(el("h2", "da-title", wasSpectator ? `${t("spectator.resultTitle")} · ${t(`result.${result.outcome}`)}` : (cup ? (result.outcome === "VICTORY" ? t("result.champion") : t("result.out", { round: cup.reachedRound })) : t(`result.${result.outcome}`))));
     if (wasSpectator) panel.append(el("p", "da-note", t("spectator.resultNote")));
+    // A Journey stage says what it earned first; points are the arena's own business.
+    if (campaignOutcome) appendCampaignOutcome(panel, campaignOutcome);
     const score = el("div", "da-result__score");
     score.append(el("span", "da-result__label", t("result.score")), el("strong", "", result.score.toLocaleString()));
     if (newBest) score.appendChild(el("span", "da-badge", t("result.newBest")));
-    panel.append(score, el("p", "da-note", t("result.best", { score: best.toLocaleString() })));
+    if (!campaignOutcome) panel.append(score, el("p", "da-note", t("result.best", { score: best.toLocaleString() })));
     if (rankUpdate) {
       const deltaTxt = `${rankUpdate.rpDelta >= 0 ? "+" : ""}${rankUpdate.rpDelta} RP`;
       const rLine = el("p", "da-result__line da-result__pbrank",
@@ -3610,7 +3708,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           t("result.rounds", { name: rivalName(entry.rivalId), state: t(entry.won ? "result.roundWon" : "result.roundLost"), time: formatTime(entry.seconds) })));
       }
       panel.append(rounds, el("p", "da-result__line", t("result.tStats", { moves: result.stats.movesCast, ults: result.stats.ultimates, blocks: result.stats.barrierBlocks, perfect: result.stats.perfectDodges, dodges: result.stats.rivalDodges })));
-    } else {
+    } else if (!campaignOutcome) {
       // SURVIVAL (P4 prototype): the place first, then the usual lines.
       if (result.survival) {
         const place = el("p", "da-result__line da-result__rank", [t("survival.rank", { rank: result.survival.rank, of: result.survival.of }), t("survival.knockouts", { n: result.survival.knockouts })].join("　"));
@@ -3628,11 +3726,6 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       drop.dataset.gachaTickets = String(gachaTickets);
       panel.append(drop);
     }
-    if (campaignOutcome) {
-      const stars = el("p", "da-result__stars", "★".repeat(campaignOutcome.stars) + "☆".repeat(3 - campaignOutcome.stars));
-      stars.dataset.stars = String(campaignOutcome.stars);
-      panel.append(stars, ...(campaignOutcome.lines ?? []).map((line) => el("p", "da-result__line da-result__campaign", line)));
-    }
     if (syncPanel) { panel.append(syncPanel.node); signal.addEventListener("abort", () => syncPanel.dispose(), { once: true }); }
     if (sponsorResult?.ok) {
       const line = el("p", "da-result__line da-result__sponsor", sponsorResult.met ? uiText("SPONSOR_WON", { bits: sponsorResult.payout }) : uiText("SPONSOR_LOST", { bits: sponsorResult.stake }));
@@ -3645,7 +3738,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (gameMode === "RELAY" && lastReplay?.totalSteps > 0) {
       actions.appendChild(button("da-btn da-btn--replay", t("replay.watch"), () => { syncPanel?.dispose(); startReplay(lastReplay); }, signal));
     }
-    actions.append(retry, button("da-btn", t("result.change"), () => { spectatorEverUsed = false; void releaseMatch({ keepCast: true, keepEffects: true, keepAudio: true }); showSelect(); }, signal), button("da-btn da-btn--quiet", campaign?.exitLabel?.() ?? t("result.exit"), () => close(), signal));
+    actions.append(retry, button("da-btn", t(campaign ? "room.team" : "result.change"), () => { spectatorEverUsed = false; void releaseMatch({ keepCast: true, keepEffects: true, keepAudio: true }); showSelect(); }, signal), button("da-btn da-btn--quiet", campaign?.exitLabel?.() ?? t("result.exit"), () => close(), signal));
     panel.append(actions, el("p", "da-fineprint", t(wasSpectator ? "spectator.resultNote" : (saved ? "result.recordNote" : "result.recordOff"))));
     // A short beat so the crowd reaction and the last hit read before the panel.
     setTimeout(() => { if (!signal.aborted && root.dataset.state === "RESULT") { showOverlay(panel); syncPanel?.play(); } }, 900);

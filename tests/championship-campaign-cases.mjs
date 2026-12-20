@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  CAMPAIGN_ZONES, CAMPAIGN_STAGES, CAMPAIGN_DAILY_SWEEPS, campaignRivals, campaignStars, campaignRewards, normalizeCampaign,
+  CAMPAIGN_ZONES, CAMPAIGN_STAGES, CAMPAIGN_DAILY_SWEEPS, CAMPAIGN_ZONE_CHEST, campaignRivals, campaignStars, campaignRewards, normalizeCampaign,
   recordCampaignStage, sweepCampaignStage, sweepsLeft, stageOpen, starsOf, zoneStars, totalStars
 } from '../src/championship/contracts/productCampaign.js';
 import { RELAY_MAP_IDS } from '../src/championship/modes/dataArena/dataArenaRelayMaps.js';
@@ -14,7 +14,7 @@ test('six zones on six existing relay fields, each with its brief bosses', () =>
   assert.equal(CAMPAIGN_ZONES.length, 6);
   assert.equal(new Set(CAMPAIGN_ZONES.map(z => z.field)).size, 6);
   for (const zone of CAMPAIGN_ZONES) assert.ok(RELAY_MAP_IDS.includes(zone.field), zone.field);
-  assert.deepEqual(CAMPAIGN_ZONES.map(z => [z.midBoss, z.boss]), [[106, 145], [47, 166], [113, 96], [73, 183], [181, 180], [148, 222]]);
+  assert.deepEqual(CAMPAIGN_ZONES.map(z => [z.midBoss, z.boss]), [[106, 145], [47, 166], [113, 96], [73, 153], [181, 180], [148, 222]]);
 });
 
 test('every stage fights two guards then its lead, with kits the relay AI drives, harder further in', () => {
@@ -66,6 +66,8 @@ test('a zone chest opens once at 18 stars, and the next zone opens after its bos
   assert.equal(zoneStars(campaign, 1), 18);
   assert.equal(chests, 1);
   assert.deepEqual(campaign.chests, [1]);
+  // FOUNDER_ECONOMY_20261220: the Owner doubled the chest's diamonds.
+  assert.deepEqual(CAMPAIGN_ZONE_CHEST, { stars: 18, diamonds: 300, tickets: 2 });
   assert.equal(recordCampaignStage(campaign, 1, 6, 3).chest, null);
   assert.equal(stageOpen(campaign, 2, 1), true);
   assert.equal(totalStars(campaign), 18);

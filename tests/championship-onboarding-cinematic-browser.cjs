@@ -314,6 +314,44 @@ async function landscapeAndRotation(browser) {
   }
 }
 
+// Owner 2026-12-20: a TV with large text leaves the browser 1280 x 547. It is a computer window: the text stays under the picture.
+async function wideShortWindow(browser) {
+  const out = {};
+  for (const [width, height, locale] of [[1280, 547, 'zh-Hant'], [1280, 547, 'ja'], [1097, 444, 'zh-Hant'], [960, 540, 'en']]) {
+    const { context, page, errors } = await open(browser, { viewport: { width, height } });
+    const label = `${width}x${height} ${locale}`;
+    try {
+      await login(page);
+      if (locale !== 'zh-Hant') {
+        await page.click('#cm-title-settings');
+        await page.locator('[data-category="language"]').first().click();
+        await page.locator(`input[name="cm-setting-locale"][value="${locale}"]`).check({ force: true });
+        await page.locator('.cm-settings__close').first().click();
+      }
+      await newGame(page);
+      for (const id of ['replay-hit', 'call-desk', 'call-form']) {
+        if (id === 'call-form') await page.click('.cm-cutscene__skip'); else await readTo(page, id);
+        await waitBeat(page, id);
+        await waitTyped(page);
+        await page.waitForTimeout(900);
+        const picture = await box(page, id === 'replay-hit' ? '.cm-story-replay__window' : '.cm-story-call__window'), text = await box(page, '.cm-cutscene__dialogue');
+        assert.ok(picture.bottom <= text.top + 3, `${label} ${id}: the picture ends above the text (${picture.bottom} / ${text.top})`);
+        assert.ok(picture.height >= (height - 146) * 0.7, `${label} ${id}: the picture uses the height (${picture.height})`);
+        assert.ok(Math.abs((picture.left + picture.right) / 2 - width / 2) <= 2 && text.bottom <= height, `${label} ${id}: centred, text inside the window`);
+        const keys = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.cm-cutscene__top button')].map(key => key.getBoundingClientRect().left)));
+        assert.ok(keys >= picture.right - 1, `${label} ${id}: the keys stand beside the picture (${keys} / ${picture.right})`);
+        if (id === 'replay-hit') assert.equal(await page.locator('.cm-story-replay__head span').evaluate(node => node.scrollWidth > node.clientWidth), false, `${label}: the title is not cut`);
+        await shot(page, `wide-short-${width}x${height}-${locale}-${id}`);
+      }
+      out[label] = 'text under the picture';
+    } finally {
+      collect('wide-short ' + label, errors);
+      await context.close();
+    }
+  }
+  report.scenarios.wideShort = out;
+}
+
 async function desktopReducedMotionHiddenAndSettings(browser) {
   const { context, page, errors } = await open(browser, { viewport: { width: 1366, height: 768 }, reducedMotion: 'reduce' });
   const out = {};
@@ -501,6 +539,7 @@ async function failedBackdropAndPortrait(browser) {
   try {
     await portraitStoryAndTutorial(browser);
     await landscapeAndRotation(browser);
+    await wideShortWindow(browser);
     await desktopReducedMotionHiddenAndSettings(browser);
     await desktopHiddenAndMusic(browser);
     await englishStory(browser);

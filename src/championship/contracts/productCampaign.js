@@ -10,7 +10,7 @@
 // Pure: data and rules only. Progress is saved in progression.journey.campaign
 // (productJourney.normalizeJourney keeps the shape).
 
-import { OLD_GROWTH } from "../modes/dataArena/dataArenaBossData.js";
+import { OLD_GROWTH, RISING_TIDE, LAME_FOOT, SHIELD_OATH, FAR_SIGHT, LAST_LAMP, bossAtTier } from "../modes/dataArena/dataArenaBossData.js";
 import roster from "../../data/championship/data-arena-relay-roster.v1.json" with { type: "json" };
 import { deepFreeze } from "./championshipContracts.js";
 
@@ -23,7 +23,7 @@ export const CAMPAIGN_ZONES = deepFreeze([
   { zone: 1, field: "field_bm02_01", map: 2, elements: ["nature"], midBoss: 106, boss: 145 },
   { zone: 2, field: "field_bm04_01", map: 4, elements: ["water"], midBoss: 47, boss: 166 },
   { zone: 3, field: "field_bm03_01", map: 3, elements: ["fire"], midBoss: 113, boss: 96 },
-  { zone: 4, field: "field_bm05_01", map: 5, elements: ["frost", "shadow"], midBoss: 73, boss: 183 },
+  { zone: 4, field: "field_bm05_01", map: 5, elements: ["frost", "shadow"], midBoss: 73, boss: 153 },
   { zone: 5, field: "field_bm06_01", map: 6, elements: ["earth", "storm"], midBoss: 181, boss: 180 },
   { zone: 6, field: "field_bm01_01", map: 1, elements: ["light", "physical"], midBoss: 148, boss: 222 }
 ]);
@@ -58,11 +58,19 @@ export const CAMPAIGN_MECHANICS = deepFreeze({
   "1-3": { id: "SUN", kind: "WEATHER", weather: "SUN" },
   "1-4": { id: "THORNS", kind: "ENTRY_HAZARD", layers: 1, regrow: 10 },
   "1-5": { id: "VINES", kind: "PATCHES", patch: "VINE_PATCH", radius: 72, regrow: 10, spots: [[0.36, 0.38], [0.5, 0.56], [0.64, 0.74]] },
-  "1-6": OLD_GROWTH
+  "1-6": OLD_GROWTH,
+  "2-6": RISING_TIDE,
+  "3-6": LAME_FOOT,
+  "4-6": SHIELD_OATH,
+  "5-6": FAR_SIGHT,
+  "6-6": LAST_LAMP
 });
 
-/** The stage's special rule, or null where a zone has none yet. */
-export const campaignMechanic = (zone, stage) => CAMPAIGN_MECHANICS[stageKey(clampZone(zone), clampStage(stage))] ?? null;
+/** The stage's special rule, or null where a zone has none yet. `tier` only changes a gatekeeper (BOSS_TIERS). */
+export const campaignMechanic = (zone, stage, tier) => {
+  const row = CAMPAIGN_MECHANICS[stageKey(clampZone(zone), clampStage(stage))] ?? null;
+  return row?.kind === 'BOSS' && tier ? deepFreeze(bossAtTier(row, tier)) : row;
+};
 
 /** The stage's three rivals in fighting order: two guards, then its lead. */
 export function campaignRivals(zone, stage) {
@@ -96,7 +104,7 @@ export function campaignRewards(zone, stage) {
   return deepFreeze({ crystals: 200 + 60 * depth + (boss ? 300 : 0), tickets: boss ? 1 : 0, sweepCrystals: Math.round((200 + 60 * depth) * 0.6) });
 }
 
-export const CAMPAIGN_ZONE_CHEST = deepFreeze({ stars: 18, diamonds: 150, tickets: 2 });
+export const CAMPAIGN_ZONE_CHEST = deepFreeze({ stars: 18, diamonds: 300, tickets: 2 });
 
 export const stageIntroduced = (campaign, zone, stage) => Object.hasOwn(campaign?.stars ?? {}, stageKey(zone, stage));
 
@@ -112,6 +120,45 @@ export function stageOpen(campaign, zone, stage) {
   return z === 1 || starsOf(campaign, z - 1, CAMPAIGN_STAGES) > 0;
 }
 
+// BOSS_TIERS_20261220 (Owner 2026-12-20: 「六區域跟三章劇情全破之後還會有困難等級、地獄等級跟巔峰等級」): after the last
+// chapter each gatekeeper can be fought again, harder. One tier opens the next on the same gatekeeper. Each tier of
+// each gatekeeper pays once; after that a win pays crystals and uses one of the day's sweeps.
+export const CAMPAIGN_TIERS = Object.freeze(["NORMAL", "HARD", "HELL", "APEX"]);
+const TIER_PRIZES = deepFreeze({
+  HARD: { crystals: 1.5, again: 1.5, tickets: 2 },
+  HELL: { crystals: 2, again: 2, diamonds: 100 },
+  APEX: { crystals: 3, again: 3 }
+});
+/** The highest tier beaten on a zone's gatekeeper: 0 none, 1 HARD, 2 HELL, 3 APEX. */
+export const bossTierBest = (campaign, zone) => campaign?.tiers?.[stageKey(clampZone(zone), CAMPAIGN_STAGES)] ?? 0;
+/** Every gatekeeper fell; the story's last chapter is the host's to say. */
+export const gatekeepersDown = (campaign) => CAMPAIGN_ZONES.every(({ zone }) => starsOf(campaign, zone, CAMPAIGN_STAGES) > 0);
+export function bossTierOpen(campaign, zone, tier, storyDone = false) {
+  const rank = CAMPAIGN_TIERS.indexOf(tier);
+  if (rank <= 0) return rank === 0 && stageOpen(campaign, zone, CAMPAIGN_STAGES);
+  return storyDone === true && gatekeepersDown(campaign) && bossTierBest(campaign, zone) >= rank - 1;
+}
+/** What beating `tier` pays: the first time, and every time after. */
+export function bossTierPrize(zone, tier) {
+  const prize = TIER_PRIZES[tier];
+  if (!prize) return null;
+  const base = campaignRewards(zone, CAMPAIGN_STAGES);
+  return deepFreeze({ crystals: Math.round(base.crystals * prize.crystals), again: Math.round(base.sweepCrystals * prize.again),
+    tickets: prize.tickets ?? 0, diamonds: prize.diamonds ?? 0 });
+}
+/** Record a won tier: {campaign, first, prize} with the prize null when today has no sweep left for a repeat. */
+export function recordBossTier(campaign, zone, tier, { storyDone = false, localDay = null } = {}) {
+  const current = normalizeCampaign(campaign), rank = CAMPAIGN_TIERS.indexOf(tier), prize = bossTierPrize(zone, tier);
+  if (!prize || !bossTierOpen(current, zone, tier, storyDone)) return { campaign: current, first: false, prize: null };
+  if (bossTierBest(current, zone) < rank) {
+    const next = normalizeCampaign({ ...current, tiers: { ...(current.tiers ?? {}), [stageKey(clampZone(zone), CAMPAIGN_STAGES)]: rank } });
+    return { campaign: next, first: true, prize: { crystals: prize.crystals, tickets: prize.tickets, diamonds: prize.diamonds } };
+  }
+  const used = current.sweepDay === localDay ? current.sweeps : 0;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(localDay ?? "") || used >= CAMPAIGN_DAILY_SWEEPS) return { campaign: current, first: false, prize: null };
+  return { campaign: { ...current, sweepDay: localDay, sweeps: used + 1 }, first: false, prize: { crystals: prize.again, tickets: 0, diamonds: 0 } };
+}
+
 export function normalizeCampaign(value) {
   const stars = {};
   for (const zone of CAMPAIGN_ZONES) for (let s = 1; s <= CAMPAIGN_STAGES; s++) {
@@ -122,7 +169,13 @@ export function normalizeCampaign(value) {
   const sweepDay = typeof value?.sweepDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.sweepDay) ? value.sweepDay : null;
   const sweeps = sweepDay && Number.isInteger(value?.sweeps) ? Math.max(0, Math.min(CAMPAIGN_DAILY_SWEEPS, value.sweeps)) : 0;
   const chests = Array.isArray(value?.chests) ? [...new Set(value.chests.filter((z) => Number.isInteger(z) && z >= 1 && z <= CAMPAIGN_ZONES.length))].sort() : [];
-  return { stars, sweepDay, sweeps, chests };
+  const tiers = {};
+  for (const { zone } of CAMPAIGN_ZONES) {
+    const key = stageKey(zone, CAMPAIGN_STAGES), rank = value?.tiers?.[key];
+    if (Number.isInteger(rank) && rank > 0 && stars[key] > 0) tiers[key] = Math.min(CAMPAIGN_TIERS.length - 1, rank);
+  }
+  // An older save, and every save before the first harder win, keeps its exact shape.
+  return { stars, sweepDay, sweeps, chests, ...(Object.keys(tiers).length ? { tiers } : {}) };
 }
 
 /**

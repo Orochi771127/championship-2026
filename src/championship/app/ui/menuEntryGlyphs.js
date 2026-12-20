@@ -1,7 +1,7 @@
 // Menu entry glyphs (Owner 2026-10-28): one drawn icon per System menu card so
 // the bag, the journal and the story chapters carry a picture like the medal
 // board does, and the session keys get a small leading mark. Original vector
-// drawings, authored here; nothing is loaded and nothing reads game state.
+// drawings plus the local title sticker. None reads game state.
 //
 // The markup is parsed as HTML so no namespace URL literal is needed (the
 // runtime firewall forbids remote-looking URLs in src/).
@@ -10,6 +10,7 @@ const INK = 'stroke="#14141f" stroke-linejoin="round" stroke-linecap="round"';
 
 // Cards: full-colour 32 px pictures in the same corner as the medal board.
 const BADGES = Object.freeze({
+  titles: '<img width="32" height="32" alt="" src="assets/production/ui/ui-icons-r1/titles.webp">',
   // Display case and red field guide are distinct from the leather exploration journal.
   medals: `<svg viewBox="0 0 32 32" aria-hidden="true" ${INK} stroke-width="1.7">
     <rect x="2" y="5" width="28" height="22" rx="3" fill="#bf8044"/><rect x="5" y="8" width="22" height="16" rx="1.5" fill="#36465e"/>

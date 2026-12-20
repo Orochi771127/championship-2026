@@ -64,22 +64,9 @@ export const UI_COPY = Object.freeze({
   "MODULE_LOAD_ERROR": "畫面載入卡住了，可能是剛更新版本或網路閃斷。請先保存再重新整理，你的牧場進度不會遺失！",
   "SCREEN_LOAD_ERROR": "畫面暫時打不開。請保存後重新載入，或先退回標題畫面。",
   "CAGE_SLOT_RANK_LOCKED": "第 {n} 格尚未開墾，馴獸師階級達 {rank} 即可解鎖！",
-  // Static system backgrounds; display copy only.
-  "SYSTEM_BACKGROUND_LABEL": "選單佈景主題",
-  "SYSTEM_BACKGROUND_HINT": "可替商店、圖鑑與說明介面換上專屬背景（標題、牧場與賽場維持原貌）。",
   // Ai-chan guide form setting (2026-11-03), PRODUCT_AUTHORED.
   "GUIDE_APPEARANCE_LABEL": "愛醬外觀",
   "GUIDE_APPEARANCE_HINT": "不管是小貓還是貓娘都是同一位愛醬，隨時都能切換陪你逛牧場！",
-  "SYSTEM_BACKGROUND_DEFAULT": "預設",
-  "SYSTEM_BACKGROUND_DEFAULT_HINT": "保留原本的介面背景。",
-  "SYSTEM_BACKGROUND_CUSTOM": "自選",
-  "SYSTEM_BACKGROUND_CUSTOM_HINT": "選擇會自動保存；請到商店、圖鑑或說明查看背景。",
-  "SYSTEM_BACKGROUND_RANDOM": "隨機",
-  "SYSTEM_BACKGROUND_RANDOM_HINT": "下次進入系統頁時選一張，停留期間不更換。",
-  "SYSTEM_BACKGROUND_PICK": "自選圖片（點選即套用）",
-  "SYSTEM_BACKGROUND_RESONANCE": "共鳴網路",
-  "SYSTEM_BACKGROUND_GROWTH": "成長紀錄",
-  "SYSTEM_BACKGROUND_GLORY": "榮耀結果",
 
   // Display-only evolution thresholds. PRODUCT_AUTHORED, 2026-10-14.
   "DEX_CONDITIONS": "進化條件",

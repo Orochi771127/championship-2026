@@ -1,3 +1,6 @@
+import { medalTitle, openTitles, bossPrizeNodes } from "./tamerTitlesPage.js";
+import { campaignMechanic } from "../contracts/productCampaign.js";
+import { withUiIcon } from "../presentation/uiIconArt.js";
 import {svgElement} from "../presentation/taxonomyBadgeArt.js";
 import {createResidentAssetNotice,collectRaisingInitialSequences} from './residentAssetNotice.js';
 import { resonanceStrip, taxonomyBadgeRow, taxonomyGlyph } from '../presentation/taxonomyBadgeArt.js';
@@ -10,7 +13,7 @@ const FRIENDS_PLAYTEST_POLICY = resolveFriendsPlaytestPolicy({ hostname: globalT
   search: globalThis.location?.search ?? '', forced: globalThis.__CHAMPIONSHIP_FRIENDS_PLAYTEST__ === true,
   remembered: createChampionshipFriendsSwitchPort({ storage: (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })() }) });
 import {PRODUCT_BATTLE_CODE_MAX_LENGTH} from '../contracts/productBattleTransport.js';
-import {isOriginalRuntimeLocation,isApprovedOriginalPublicLocation,isOriginalLoopbackLocation} from '../presentation/originalRuntimeLocation.js';
+import {isOriginalRuntimeLocation,isApprovedOriginalPublicLocation,isOriginalLoopbackLocation,loopbackSearchParams,arenaAddress} from '../presentation/originalRuntimeLocation.js';
 import {developerPresentation} from './vs2PresentationAuthority.js';
 import { finalHuntArtManifestUrl } from '../presentation/finalHuntArt20261008.js';
 import {publicMapManifestPath,fetchRuntimeMapResponse} from '../presentation/publicMapRequests.js';
@@ -216,9 +219,9 @@ import { tamerCompletionPercent } from './tamerInfoScreen.js';
 import { createPreferenceStore } from './settings/preferenceStore.js';
 import { consumeRaisingHintDuration } from './transientHint.js';
 import { createPreferenceEnvironment } from './settings/preferenceEnvironment.js';
+import { createContextLossReload } from './contextLossReload.js';
 import { createQualityController } from './settings/qualityController.js';
 import { createSettingsPanel } from './settings/settingsPanel.js';
-import { createSystemBackgroundController } from '../presentation/systemBackgrounds.js';
 import { createAudioBus } from '../presentation/audioBus.js';
 import { createMusicPresentation } from '../presentation/musicPresentation.js';
 import { resolveSceneMusic } from '../presentation/sceneMusicCatalog.js';
@@ -289,22 +292,24 @@ const mountBattleFieldPixiPresentation = async options => (await import('../pres
 // (OWNER_APPROVED_ADAPTATION, IMPROVED_V1) that walks out of the original
 // approach dead band; ?battleAi=original keeps the original rule. The guided
 // tutorial battle builds its own runtime and stays on the original rule.
+// Owner 2026-12-20: every ?battle... switch below answers on this computer only.
+const LOCAL_BATTLE_PARAMS = loopbackSearchParams();
 const BATTLE_AI_POLICY =
-  new URLSearchParams(globalThis.location?.search ?? "").get("battleAi") === "original" ? "ORIGINAL" : "IMPROVED_V1";
+  LOCAL_BATTLE_PARAMS.get("battleAi") === "original" ? "ORIGINAL" : "IMPROVED_V1";
 // Owner 2026-12-16: in menu battles a launched basic attack rides out a light hit instead of vanishing
 // (OWNER_APPROVED_ADAPTATION, COMMITTED_V1, both teams alike); ?battleCast=original keeps the original
 // rule. The tutorial stays original.
 const BATTLE_CAST_POLICY =
-  new URLSearchParams(globalThis.location?.search ?? "").get("battleCast") === "original" ? "ORIGINAL" : "COMMITTED_V1";
+  LOCAL_BATTLE_PARAMS.get("battleCast") === "original" ? "ORIGINAL" : "COMMITTED_V1";
 // Owner 2026-10-29: menu battles apply element matchups and faction resonance (TAXONOMY_V1, both
 // teams alike); ?battleTaxonomy=original keeps the original damage rules. The tutorial stays original.
 const BATTLE_TAXONOMY_POLICY =
-  new URLSearchParams(globalThis.location?.search ?? "").get("battleTaxonomy") === "original" ? "ORIGINAL" : "TAXONOMY_V1";
+  LOCAL_BATTLE_PARAMS.get("battleTaxonomy") === "original" ? "ORIGINAL" : "TAXONOMY_V1";
 // Owner 2026-11-02 (STAGE_REDESIGN_BURST_20261102): menu battles let a 成熟期 burst into its unlocked form and
 // former 覺醒體/究極體 opponents start as their 成熟期 (BURST_V1); ?battleBurst=off keeps the original rules.
 // Link battles stay off: their codes carry no burst plan, and both sides must simulate alike.
 const BATTLE_BURST_POLICY =
-  new URLSearchParams(globalThis.location?.search ?? "").get("battleBurst") === "off" ? "OFF" : "BURST_V1";
+  LOCAL_BATTLE_PARAMS.get("battleBurst") === "off" ? "OFF" : "BURST_V1";
 const loadBattleRuntime = async () => {
   const create = (await import("./battleRuntime.js")).createBattleRuntime;
   // A 覺醒體/究極體 match fixes the form that admitted the partner; otherwise its chosen form.
@@ -314,7 +319,7 @@ const loadBattleRuntime = async () => {
   return options => create({ aiPolicy: BATTLE_AI_POLICY, castPolicy: BATTLE_CAST_POLICY, taxonomyPolicy: BATTLE_TAXONOMY_POLICY, getBloodline: id => app?.getPartnerBloodline?.(id) ?? null,
     // Grade aura (Owner 2026-12-01): S gold, UR rainbow behind the owned partner's body.
     getStar: id => app?.getPartnerStar?.(id),
-    getGrade: id => app?.getPartnerGrade?.(id)?.grade ?? null,
+    getGrade: id => app?.getPartnerAura?.(id) ?? null,
     burstPolicy: options.mode === 3 ? "OFF" : BATTLE_BURST_POLICY,
     // Awakening raising (2026-11-02): the player calls a partner's burst; Owner 2026-11-08: only on the press.
     burstManual: true,
@@ -396,7 +401,7 @@ const HUNT_ART_PREVIEW_FIELD = new URLSearchParams(globalThis.location?.search ?
 const CAGE_ART_PREVIEW_FIELD = new URLSearchParams(globalThis.location?.search ?? "").get("cageArt");
 // Owner 2026-10-27 diorama review: ?ranchPitch=35|40|45 compares camera pitches.
 const RANCH_VIEW_PITCH = Number(new URLSearchParams(globalThis.location?.search ?? "").get("ranchPitch")) || undefined;
-const BATTLE_ART_PREVIEW_FIELD = new URLSearchParams(globalThis.location?.search ?? "").get("battleArt");
+const BATTLE_ART_PREVIEW_FIELD = LOCAL_BATTLE_PARAMS.get("battleArt");
 const VFX_ART_PREVIEW_SYSTEM = new URLSearchParams(globalThis.location?.search ?? "").get("vfxArt");
 // Owner 2026-10-18: arena hazards (BM04 lagoon, BM05 ice, BM03 lava) are a local
 // review in Free and Practice battles until accepted; other modes stay original.
@@ -437,11 +442,11 @@ function exposeArenaHazardsQa(runtime) {
 // password matches run it too; the link battle keeps the baseline (both ends must agree). ?battlePolicy=baseline
 // returns these two modes to the baseline so the two can be compared.
 const FREE_PRACTICE_PERSONALITY_POLICY =
-  new URLSearchParams(globalThis.location?.search ?? "").get("battlePolicy") === "baseline" ? "BASELINE" : "ORIGINAL";
+  LOCAL_BATTLE_PARAMS.get("battlePolicy") === "baseline" ? "BASELINE" : "ORIGINAL";
 // Owner 2026-10-12: battles use the dynamic presentation (original proportions,
 // following camera, skill-field interaction, callouts) over the unchanged
 // simulation. ?battleFx=classic returns to the earlier fixed full-field view.
-const BATTLE_DYNAMIC_FX = new URLSearchParams(globalThis.location?.search ?? "").get("battleFx") !== "classic";
+const BATTLE_DYNAMIC_FX = LOCAL_BATTLE_PARAMS.get("battleFx") !== "classic";
 // Public responsive layouts; the explicit legacy URL remains a rollback.
 // Keep the existing internal name so every reviewed scene shares one decision.
 const RESPONSIVE_LAYOUT_CANDIDATE = new URLSearchParams(globalThis.location?.search ?? '').get('responsiveLayout') !== 'legacy';
@@ -941,7 +946,6 @@ const battleCeremonies = Object.freeze({
   versus: ({ host, playerLabel, playerNames, opponentLabel, opponentNames, onDone }) => playCeremony({ host, kind: 'versus', cue: 'versus', onDone,
     build: (stage, env) => buildVersus(stage, env, { playerLabel, playerNames, opponentLabel, opponentNames }) })
 });
-const systemBackgrounds = createSystemBackgroundController({ root, store: settings.store });
 const music = createMusicPresentation({bus:settings.audio,cues:ORIGINAL_MUSIC_CUES,
   resolveCue:(id,scene)=>resolveSceneMusic(id,scene,settings.store.get()),
   onState(state){
@@ -1049,6 +1053,17 @@ function loadPixiModule(){
   return pixiModulePromise??=import("../../../assets/production/public-runtime/vendor-pixi.mjs")
     .catch(error=>{pixiModulePromise=null;throw error;});
 }
+// Watched from the stage's first moment: the arena and the world map can be its first user, before the ranch.
+function watchStageContext(stage) {
+  stage.onContextLost(() => { recoveryDiagnostics.record('CONTEXT_LOST', { renderer: 'PIXI' }); clockDriver?.reset(); contextLossReload.arm(); });
+  stage.onContextRestored(() => {
+    contextLossReload.disarm();
+    recoveryDiagnostics.record('CONTEXT_RESTORED', { renderer: 'PIXI' });
+    clockDriver?.reset();
+    delete root.dataset.fieldFallback;
+  });
+  return stage;
+}
 // The one Application, created on first use. The Data Arena attaches to it
 // from the title without a game session, so no clock driver is made here.
 async function ensureSharedPixiStage(canvasHost, signal) {
@@ -1060,7 +1075,7 @@ async function ensureSharedPixiStage(canvasHost, signal) {
     // antialiasing (fixed for the Application's life: next launch).
     const tier = currentQuality();
     pixiStagePromise ??= createChampionshipPixiStage({ PIXI, canvasHost, resolutionCap: tier.pixiResolutionCap, antialias: tier.pixiAntialias })
-      .catch(error => { pixiStagePromise = null; throw error; });
+      .then(watchStageContext, error => { pixiStagePromise = null; throw error; });
     pixiStage = await pixiStagePromise;
     // "Auto" may step down once if frames stay long on a settled scene.
     settings.quality.attachTicker(pixiStage.app.ticker, { isStable: sceneIsSettled });
@@ -1078,33 +1093,43 @@ async function ensureSharedPixiStage(canvasHost, signal) {
   }
   return pixiStage;
 }
-// A lost GPU context the browser never hands back (a GPU process that keeps
-// failing, or WebKit under memory pressure) left the stage hidden and the game
-// frozen with no way out. Give the browser a few seconds to restore it; if it
-// does not while the page is in view, save and reload -- the session checkpoint
-// brings the player back to the same screen. A page younger than a minute never
-// reloads itself, so a context that is lost again right after a reload cannot loop.
-const CONTEXT_RESTORE_GRACE_MS = 6000;
-const CONTEXT_LOSS_MIN_UPTIME_MS = 60000;
-let contextLossReloadTimer = null;
-function disarmContextLossReload() {
-  if (contextLossReloadTimer !== null) clearTimeout(contextLossReloadTimer);
-  contextLossReloadTimer = null;
-  document.removeEventListener('visibilitychange', armContextLossReload);
+// A lost GPU context that never comes back (contextLossReload.js): save and reload, or ask when something would be lost.
+function stageInUse() {
+  // The title, the shop or the cage editor leaves the canvas out of the page; a story's dialogue covers the ranch.
+  // The battle menu has a canvas of its own, but turns it on the stage's ticker, and everything behind it needs the stage.
+  return titleScreen?.hidden === true && (pixiStage?.app.canvas.isConnected === true || mountedScreen === CHAMPIONSHIP_SCREENS.BATTLE_SELECT)
+    && !(vnRun && mountedScreen === CHAMPIONSHIP_SCREENS.RAISING_HOME);
 }
-function armContextLossReload() {
-  disarmContextLossReload();
-  contextLossReloadTimer = setTimeout(() => {
-    contextLossReloadTimer = null;
-    if (!pixiStage?.contextLost) return;
-    // Hidden: wait until the player looks again, then give the browser its grace once more.
-    if (document.visibilityState !== 'visible') { document.addEventListener('visibilitychange', armContextLossReload, { once: true }); return; }
-    if (performance.now() < CONTEXT_LOSS_MIN_UPTIME_MS) return;
-    if (app && titleScreen?.hidden) recordSessionScreenMounted(app.getScreen());
-    autosaveOnHide();
-    location.reload();
-  }, CONTEXT_RESTORE_GRACE_MS);
+/** True while the picture is gone, and the reload or its question follows: no mode may open, or take a stake, on a dead stage. */
+function refusedByLostStage() {
+  if (pixiStage?.contextLost !== true) return false;
+  showGameToast(uiText('畫面停住了'));
+  contextLossReload.look();
+  return true;
 }
+function saveBeforeReload() {
+  // A cloud copy about to replace this save must not be overwritten.
+  if (cloudRestorePending) return true;
+  recordSessionScreenMounted(app.getScreen());
+  let saved = false;
+  try { saved = safeSaveRoute()?.()?.phase === 'SAVED'; }
+  catch (error) { console.warn(`CHAMPIONSHIP_SAVE_BEFORE_RELOAD: ${error.message}`); }
+  // An arena match, a world map trip and a chapter run over a screen that can be saved, but they are in no save until they end.
+  // A room waiting for a friend lives on this page only.
+  return saved && !dataArenaSession && !worldMapSession && !storyRun && !vnRun && !cloudService?.state.activeRoom;
+}
+const contextLossReload = createContextLossReload({
+  isLost: () => pixiStage?.contextLost === true,
+  inUse: stageInUse,
+  save: saveBeforeReload,
+  reload: () => location.reload(),
+  ask: async (signal, saved) => {
+    const choice = await showChoiceDialog({ title: uiText('畫面停住了'),
+      message: uiText(saved ? '進度已經存好，重新載入就能繼續。' : '重新載入會失去還沒存的進度。正在對戰或狩獵的話，先離開，能存的會先存好。'),
+      actions: [{ id: 'reload', label: uiText('重新載入'), tone: saved ? 'primary' : 'danger' }, { id: 'wait', label: uiText('先不要'), tone: saved ? 'secondary' : 'primary' }], cancelId: 'wait', signal });
+    return choice === null ? null : choice === 'reload';
+  }
+});
 async function ensurePixiStage(canvasHost, signal) {
   await ensureSharedPixiStage(canvasHost, signal);
   if (!clockDriver) {
@@ -1117,13 +1142,6 @@ async function ensurePixiStage(canvasHost, signal) {
       // Browser asset latency is outside the native clock. A screen publication
       // can precede its awaited mount; discard that interval without catch-up.
       isSceneReady: () => mountedScreen === app.getScreen() && view?.isPlayable !== false
-    });
-    pixiStage.onContextLost(() => {recoveryDiagnostics.record('CONTEXT_LOST',{renderer:'PIXI'});clockDriver.reset();armContextLossReload();});
-    pixiStage.onContextRestored(() => {
-      disarmContextLossReload();
-      recoveryDiagnostics.record('CONTEXT_RESTORED',{renderer:'PIXI'});
-      clockDriver.reset();
-      delete root.dataset.fieldFallback;
     });
     document.addEventListener("visibilitychange", () => clockDriver.reset());
   }
@@ -1266,7 +1284,7 @@ async function loadOptionalCageFieldArt(stage, { signal } = {}) {
         const field=ranchThreeField(manifest,plan,{pitch:RANCH_VIEW_PITCH});
         const threeScene=await createRanchThreeScene({stage,placements:plan.placements,field,signal,
           connections:app.getRanchExplorationFrame()?.connections??null,cagePlacements:cageFrame?.placements??[],
-          getStar:id=>app.getPartnerStar(id),getBloodline:id=>app.getPartnerBloodline?.(id)??null,getGrade:id=>app.getPartnerGrade?.(id)?.grade??null});
+          getStar:id=>app.getPartnerStar(id),getBloodline:id=>app.getPartnerBloodline?.(id)??null,getGrade:id=>app.getPartnerAura?.(id)??null});
         gradeQaRanchScene=threeScene;
         const displayObject=new PIXI.Container({label:'3D ranch metadata bridge'});
         return {assetId:'art:cage:three-20261021',field,displayObject,threeScene,update(){},
@@ -2217,7 +2235,8 @@ async function openJourney(prefill = null) {
       challenge: (floor, ids, overclock) => startTowerFloor(floor, ids, overclock),
       campaign: () => app.getCampaignFrame(),
       sweep: (zone, stage) => app.sweepCampaignStage(zone, stage),
-      challengeZone: (zone, stage, overclock) => startZoneStage(zone, stage, overclock),
+      challengeZone: (zone, stage, overclock, tier) => startZoneStage(zone, stage, overclock, tier),
+      speciesName: (speciesId) => speciesName(Number(String(speciesId).slice(8))),
       // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B: the Lv.50 結晶工坊 and the 超頻協議 keys.
       workshop: {
         frame: () => app.getWorkshopFrame?.() ?? null,
@@ -2453,12 +2472,13 @@ function returnToJourney(zone) {
   app.openBattle();
 }
 /** A Journey zone stage, fought in the Data Arena relay; leaving the arena reopens the zone. */
-async function startZoneStage(zone, stage, overclock = false) {
+async function startZoneStage(zone, stage, overclock = false, tier = 'NORMAL') {
+  if (refusedByLostStage()) return { ok: false, reason: '畫面停住了' }; // the Journey page prints an unknown reason as it is
   // One main line (Owner 2026-12-19): the map already shows a stage that waits as locked; no other way in skips a chapter.
   const needs = mainLineNeeds(mainLineNow(), `${zone}-${stage}`);
   if (needs) return { ok: false, reason: 'MAIN_LINE_LOCKED', needs };
   if (vnRun || storyRun || dataArenaSession) return;
-  const begun = app.beginCampaignStage(zone, stage);
+  const begun = app.beginCampaignStage(zone, stage, tier);
   if (!begun.ok) return begun;
   const arenaButton = document.getElementById('cm-data-arena');
   if (!arenaButton) return { ok: false, reason: 'DATA_ARENA_UNAVAILABLE' };
@@ -2467,7 +2487,8 @@ async function startZoneStage(zone, stage, overclock = false) {
   const selected = app.getSelectedCreatureId();
   const partner = storyPartner({ residents: residents.map(entry => ({ ...entry, creatureId: entry.instanceId })), selection: { creatureId: selected } });
   const params = { tamer: app.getOpeningState()?.trainerName ?? '', partner: partner?.name ?? '', partnerSpecies: partner?.portrait?.species ?? null };
-  const title = journeyText('stage.title', { zone, stage, name: journeyText(`zone.${zone}`) });
+  const harder = begun.tier !== 'NORMAL';
+  const title = journeyText('stage.title', { zone, stage, name: journeyText(`zone.${zone}`) }) + (harder ? `・${journeyText(`tier.${begun.tier}`)}` : '');
   const run = createStoryStageRun(stageId, parts => playZoneScenes(stageId, title, parts, params));
   if (!await run.enter(begun.introduced, () => {
     if (app.noteCampaignIntroduction(zone, stage)) autosave?.request('campaign-intro');
@@ -2492,6 +2513,7 @@ async function startZoneStage(zone, stage, overclock = false) {
       autosave?.request('campaign-stage');
       if (!settled) return null;
       const response = run.result(settled);
+      if (harder) return tierResult(settled, storyStageText(response.key, getLocale(), params));
       const lines = [storyStageText(response.key, getLocale(), params), journeyText('campaign.best', { stars: settled.best })];
       if (settled.firstClear) lines.push(journeyText('campaign.first', { crystals: settled.crystals.toLocaleString() }));
       if (settled.tickets) lines.push(journeyText('campaign.tickets', { n: settled.tickets }));
@@ -2500,8 +2522,18 @@ async function startZoneStage(zone, stage, overclock = false) {
       if (overclock) lines.push(overclock);
       return { stars: settled.stars, lines };
     },
-    reopen: { tab: 'ZONES', zone }
+    reopen: { tab: 'ZONES', zone, ...(harder ? { stage, tier: begun.tier } : {}) }
   });
+}
+/** The result card of a harder gatekeeper: what it gave the first time, the sweep's crystals after that. */
+function tierResult(settled, line) {
+  const tier = journeyText(`tier.${settled.tier}`), lines = [line];
+  if (settled.won) lines.push(settled.firstTier ? journeyText('tier.first', { tier, crystals: settled.crystals.toLocaleString() })
+    : settled.crystals ? journeyText('tier.again', { crystals: settled.crystals.toLocaleString() }) : journeyText('tier.empty'));
+  if (settled.tickets) lines.push(journeyText('campaign.tickets', { n: settled.tickets }));
+  if (settled.diamonds) lines.push(journeyText('tier.diamonds', { diamonds: settled.diamonds }));
+  for (const key of settled.glows) lines.push(journeyText('tier.glow', { name: speciesName(Number(campaignMechanic(Number(key[0]), 6).speciesId.slice(8))) }));
+  return { stars: null, stamp: settled.won ? tier : null, lines, nodes: bossPrizeNodes(titleControls(), settled) };
 }
 /** BATTLE_STYLE_V1 (2026-11-16): the 攻／技／支 chip beside a partner's name, or null. */
 function battleStyleChip(style) {
@@ -3157,6 +3189,7 @@ async function mountBattleResult() {
     { id: 'roster', label: uiText('LOOP_GO_ROSTER'), onClick: () => leaveAndOpen(() => app.openPartnerList?.()) },
     { id: 'hunt', label: uiText('LOOP_GO_HUNT'), onClick: () => leaveAndOpen(() => expeditionSource?.intents.openGate()) }
   ];
+  const resultTitles = titleControls();
   const resultView=createBattleResultView({
     ceremonies: battleCeremonies,
     tacticRecord: tactic?.panel ?? null,
@@ -3184,7 +3217,8 @@ async function mountBattleResult() {
     unlocks:battleProgressBefore?app.getShopFrame().listings.filter(item=>!battleProgressBefore.shopIds.includes(item.shopRecordIndex)).map(item=>({name:uiText(item.displayName)})):[],
     progression,
     // Owner 2026-10-29: 📸 brag card for a won battle, starring the winning partner.
-    brag: battleResultBrag({ participants, matchTitle }),
+    titles: resultTitles,
+    brag: battleResultBrag({ participants, matchTitle, titles: resultTitles }),
     syncPanel,
     followUp,
     gachaDrop:tutorial?null:(drop=>drop&&receipt&&drop.attemptId===(receipt.attemptId??null)
@@ -3289,7 +3323,6 @@ async function mountCurrentScreen() {
         await huntGate.close();
       }
     }
-    systemBackgrounds.leave();
     view?.dispose?.();
     view = null;
     // The disposed route is no longer mounted, even if navigation returns to
@@ -3300,7 +3333,7 @@ async function mountCurrentScreen() {
     if (target === CHAMPIONSHIP_SCREENS.RAISING_HOME) view = await mountRaisingHome();
     else if (target === CHAMPIONSHIP_SCREENS.SHOP) view = await createShopView({ root, source: expeditionSource, onGachaOpen: () => offerModeCards('GACHA') });
     else if (target === CHAMPIONSHIP_SCREENS.DATABASE) view = await createDatabaseView({ root, source: expeditionSource, isWideLayout: () => portraitFrame.isBrowseWide('DATABASE') });
-    else if (target === CHAMPIONSHIP_SCREENS.MEDALS) view = createMedalCollectionView({root, playtestPolicy: FRIENDS_PLAYTEST_POLICY, battleBadges:app.getBattleBadges(), unlockText:badgeUnlockText, calendarKind: app.getTitleCalendarKind?.() ?? 'NATIVE', onExit(){app.leaveScreen();}});
+    else if (target === CHAMPIONSHIP_SCREENS.MEDALS) view = createMedalCollectionView({root, playtestPolicy: FRIENDS_PLAYTEST_POLICY, titles: titleControls(), battleBadges:app.getBattleBadges(), unlockText:badgeUnlockText, calendarKind: app.getTitleCalendarKind?.() ?? 'NATIVE', onExit(){app.leaveScreen();}});
     else if (target === CHAMPIONSHIP_SCREENS.CAGE_EDIT) view = await createCageEditView({
       root, source: expeditionSource,
       openExpansionPreview: () => openRanchExpansionPreview({
@@ -3411,7 +3444,9 @@ async function mountCurrentScreen() {
     else if (target === CHAMPIONSHIP_SCREENS.TAMER_INFO) {
       // OVL4 0210BB9C reads rank capacity/slots and lifetime completion counters.
       const shopFrame = app.getShopFrame?.() ?? null;
+      const titles = titleControls();
       const tamerView = createTamerInfoView({
+        titles,
         root,
         walletBits: Number.isInteger(shopFrame?.bits) ? shopFrame.bits : null,
         titleCount:app.getBattleBadges().filter(id=>id>=0&&id<61).length,
@@ -3424,7 +3459,7 @@ async function mountCurrentScreen() {
         trainerName:app.getOpeningState()?.trainerName??null,
         // Owner 2026-10-29: once the passport is linked the licence no longer reads as a guest pass.
         tamerCard:(card=>{const account=onlineService().state.account,own=onlineConfig.configured?null:card.code;return account?{...card,code:account.tamerCode??own,mode:account.linked?'LINKED':card.mode}:onlineService().state.identity?.isAnonymous===false?{...card,code:own,mode:'LINKED'}:{...card,code:own};})(futureSystems().social.getTamerCard({trainerName:app.getOpeningState()?.trainerName??''})),
-        renderOnline: renderTamerOnline,
+        renderOnline: shell => renderTamerOnline(shell, titles),
         onExit() { app.leaveScreen(); }
       });
       // The passport and dock subscribe to the cloud service; they leave with the screen.
@@ -3446,7 +3481,6 @@ async function mountCurrentScreen() {
     // One attribute every screen carries, whichever view family drew it. The
     // views' own data-screen stays theirs (the status bar also carries one).
     root.dataset.activeScreen = target;
-    if (app.getScreen() === target) systemBackgrounds.enter(target);
     if (target === CHAMPIONSHIP_SCREENS.CAGE_EDIT && app.getScreen() === target) offerModeCards('CAGE_LAYOUT');
     if (returningFromBrowse && target === CHAMPIONSHIP_SCREENS.RAISING_HOME && app.getScreen() === target) {
       document.querySelector('button[data-menu-id="SYSTEM"]')?.focus({preventScroll:true});
@@ -3732,6 +3766,7 @@ function runToolbarMenuEntry(entry,context={}) {
   if (entry.action === "OPEN_RANCH_JOURNAL") { document.dispatchEvent(new CustomEvent(RANCH_JOURNAL_OPEN_EVENT)); return; }
   if (entry.action === "OPEN_STORY") { openStoryMap({ source: 'menu' }); return; }
   if (entry.action === "OPEN_FRIENDS") { ensureFriendsDrawer().open(); return; }
+  if (entry.action === "OPEN_TITLES") { void titleControls().open(); return; }
   if (entry.action === "OPEN_ACCOUNT") { openSettings(document.querySelector('.cm-toolbar__cell[data-menu-id="SYSTEM"]'), 'data'); return; }
   if (entry.action === "END_DAY") {
     app.requestRaisingDayEnd();
@@ -3861,7 +3896,6 @@ async function openSaveDetails() {
 async function returnToTitle(source = 'save-and-quit') {
   recoveryDiagnostics.record('TITLE_RETURN',{source,phase:'start'});
   sessionCheckpoint?.clear();
-  systemBackgrounds.leave();
   console.info('CHAMPIONSHIP_TITLE_RETURN', { source, screen: app.getScreen(), stack: new Error().stack });
   closeStoryMap();
   tutorialPreview?.dispose();tutorialPreview=null;
@@ -4300,7 +4334,7 @@ async function waitForScreen(target, timeoutMs = 15000) {
 /** A story battle: the free battle against the chapter's presets; resolves {ok, won} once the result screen is left. */
 async function runStoryBattle({ presetIndices, partnerInstanceId = null, signal = null }) {
   if (storyBattle) return { ok: false, reason: 'BATTLE_BUSY' };
-  if (!pixiStage || pixiStage.contextLost || !pixiStage.app.ticker.started) return { ok: false, reason: 'BATTLE_NOT_READY' };
+  if (refusedByLostStage() || !pixiStage?.app.ticker.started) return { ok: false, reason: 'BATTLE_NOT_READY' };
   const previousStage = document.body.dataset.storyStage;
   delete document.body.dataset.storyStage;
   try {
@@ -4348,7 +4382,7 @@ function followStoryBattle() {
 // {ok:false, reason, abandon} when a wave could not be fought (the director offers retry or back).
 let waveDriver = null, battleStandProjector = null, activeWaveController = null;
 async function fightWaveRunWave(choose, { carrySkillCards = null } = {}) {
-  if (!pixiStage || pixiStage.contextLost || !pixiStage.app.ticker.started) return { ok: false, reason: 'BATTLE_NOT_READY' };
+  if (refusedByLostStage() || !pixiStage?.app.ticker.started) return { ok: false, reason: 'BATTLE_NOT_READY' };
   const inPlace = Boolean(activeWaveController && app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_FIELD && mountedScreen === CHAMPIONSHIP_SCREENS.BATTLE_FIELD);
   if (!inPlace) {
     if (app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_FIELD || app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_RESULT) app.exitBattle();
@@ -4643,12 +4677,12 @@ async function runBindReward(provider) {
   bindRewardRunning = true;
   try {
     const name = ONLINE_PROVIDER_NAMES[provider] ?? provider;
-    if (app.getOnlineBindReward?.()) { await showChoiceDialog({ title: onlineText('rewardTitle'), message: onlineText('rewardAlready'), actions: [{ id: 'ok', label: onlineText('close'), tone: 'primary' }], cancelId: 'ok' }); return Object.freeze({ ok: false, reason: 'BIND_REWARD_ALREADY_CLAIMED' }); }
+    if (app.getOnlineBindReward?.()) { await showChoiceDialog({ title: onlineText('rewardTitle'), titleIcon: 'gift', message: onlineText('rewardAlready'), actions: [{ id: 'ok', label: onlineText('close'), tone: 'primary' }], cancelId: 'ok' }); return Object.freeze({ ok: false, reason: 'BIND_REWARD_ALREADY_CLAIMED' }); }
     // The save's own fixed id, stored before it names this claim (Owner 2026-11-08).
     const saveId = app.ensureSaveReference?.();
     const out = await onlineService().claimBindReward({ saveRef: saveId ? await sha256Hex(saveId) : null });
     if (!out?.ok) {
-      if (out?.reason === 'BIND_REWARD_ALREADY_CLAIMED') await showChoiceDialog({ title: onlineText('rewardTitle'), message: onlineText('rewardAlready'), actions: [{ id: 'ok', label: onlineText('close'), tone: 'primary' }], cancelId: 'ok' });
+      if (out?.reason === 'BIND_REWARD_ALREADY_CLAIMED') await showChoiceDialog({ title: onlineText('rewardTitle'), titleIcon: 'gift', message: onlineText('rewardAlready'), actions: [{ id: 'ok', label: onlineText('close'), tone: 'primary' }], cancelId: 'ok' });
       return out ?? Object.freeze({ ok: false });
     }
     if (out.preview) { await showBindRewardPopup({ showChoiceDialog, bits: out.rewardBits, provider: out.provider ?? provider, simulated: true, fx: requestArcadeFx }); return out; }
@@ -4656,7 +4690,7 @@ async function runBindReward(provider) {
     // Paid now, or this save already holds the gift: this device's claim is settled. Otherwise the next page asks again.
     if (paid?.ok || paid?.reason === 'BIND_REWARD_ALREADY_CLAIMED') onlineService().settleBindReward();
     if (!paid?.ok) {
-      if (paid?.reason !== 'BIND_REWARD_ALREADY_CLAIMED') await showChoiceDialog({ title: onlineText('rewardTitle'), message: onlineText('rewardSaveFailed', { reason: onlineReasonText(paid?.reason) }), actions: [{ id: 'ok', label: onlineText('close'), tone: 'primary' }], cancelId: 'ok' });
+      if (paid?.reason !== 'BIND_REWARD_ALREADY_CLAIMED') await showChoiceDialog({ title: onlineText('rewardTitle'), titleIcon: 'gift', message: onlineText('rewardSaveFailed', { reason: onlineReasonText(paid?.reason) }), actions: [{ id: 'ok', label: onlineText('close'), tone: 'primary' }], cancelId: 'ok' });
       return paid;
     }
     refreshStatusBar();
@@ -4893,14 +4927,15 @@ function acePartnerForCard() {
   const pick = ranked[0];
   return pick ? { name: pick.displayName ?? null, attributeIndex: cardAttributeIndex(pick.identity, null), portraitSpecies: speciesOf(pick), role: 'ace' } : null;
 }
-async function bragCardInput({ winner = null, victory = null } = {}) {
+async function bragCardInput({ winner = null, victory = null, preview = false } = {}) {
   const record = app.getTitleProgress?.().record ?? null;
   const rank = app.getTamerRank?.();
   const rankRule = Number.isInteger(rank) ? NATIVE_RAISING_LIFECYCLE_RULES.ranks[rank] : null;
   const shopFrame = app.getShopFrame?.() ?? null;
   const trainerName = app.getOpeningState()?.trainerName ?? '';
   let identity = null;
-  try { identity = await onlineService().getIdentitySummary(); } catch { identity = null; }
+  if (preview) identity = onlineService().state.account;
+  else try { identity = await onlineService().getIdentitySummary(); } catch { identity = null; }
   let tamerCode = identity?.tamerCode ?? null;
   if (!tamerCode) tamerCode = localTamerCode();
   return {
@@ -4908,14 +4943,26 @@ async function bragCardInput({ winner = null, victory = null } = {}) {
     winPercent: nativeBattleWinPercent(record), battles: record?.battles ?? null,
     dexPercent: tamerCompletionPercent(app.getDatabaseFrame?.().registeredCount ?? null, 216), bits: Number.isInteger(shopFrame?.bits) ? shopFrame.bits : null,
     tamerCode, roomCode: onlineService().state.activeRoom?.roomCode ?? null, playUrl: publicPlayUrl().display,
-    partner: winner ?? acePartnerForCard(), victory
+    partner: winner ?? acePartnerForCard(), victory,
+    wornTitle: app.getTamerTitles().worn,
+    frame: app.getBragCardFrame?.() ?? null
   };
 }
-async function openTamerBragCard({ trigger = null, winner = null, victory = null } = {}) {
+function titleControls() {
+  return {
+    app, reduced: prefersReducedMotion,
+    award(id) { return medalTitle(this, id, true, true); },
+    async open(buildData = () => bragCardInput({ preview: true })) {
+      await openTitles({ app, reduced: prefersReducedMotion, buildData });
+      this.refresh?.();
+    }
+  };
+}
+async function openTamerBragCard({ trigger = null, titles = titleControls(), winner = null, victory = null } = {}) {
   if (bragRunning) return;
   bragRunning = true;
   try {
-    await openBragCardPreview({ trigger, showChoiceDialog, fx: requestArcadeFx, reducedMotion: prefersReducedMotion(), buildData: () => bragCardInput({ winner, victory }) });
+    await openBragCardPreview({ changeTitle: data => titles.open(data), trigger, showChoiceDialog, fx: requestArcadeFx, reducedMotion: prefersReducedMotion(), buildData: () => bragCardInput({ winner, victory }) });
   } catch (error) { console.warn(`CHAMPIONSHIP_BRAG_CARD: ${error?.message ?? error}`); }
   finally { bragRunning = false; }
 }
@@ -4947,12 +4994,13 @@ function syncGainPanelFor(record) {
   return { ...panel, kicker: syncText('panel.kicker'), title: syncText('panel.title') };
 }
 
-function battleResultBrag({ participants, matchTitle }) {
-  return { label: socialText('bragButton'), shortLabel: socialText('bragShort'), onOpen: button => openTamerBragCard({ trigger: button, winner: bragWinnerFrom(participants), victory: { matchTitle } }) };
+function battleResultBrag({ participants, matchTitle, titles }) {
+  return { decorate: button => withUiIcon(button, 'camera'), label: socialText('bragButton'), shortLabel: socialText('bragShort'), onOpen: button => openTamerBragCard({ trigger: button, titles, winner: bragWinnerFrom(participants), victory: { matchTitle } }) };
 }
 const bragButton = (onClick) => {
   const button = document.createElement('button'); button.type = 'button';
   button.className = 'cm-brag-cta cm-arcade-key'; button.dataset.onlineAction = 'brag-card'; button.textContent = socialText('bragButton');
+  withUiIcon(button, 'camera');
   button.addEventListener('click', () => { void onClick(button); });
   return button;
 };
@@ -5063,15 +5111,15 @@ function onlineLobbies() {
 // brag card and the friends / account keys. The full passport lives in Settings.
 let tamerOnlineDisposers = [];
 function disposeTamerOnline() { for (const dispose of tamerOnlineDisposers.splice(0)) { try { dispose(); } catch { /* already gone */ } } }
-function renderTamerOnline(shell) {
+function renderTamerOnline(shell, titles) {
   disposeTamerOnline();
-  shell.append(bragButton(button => openTamerBragCard({ trigger: button })));
+  shell.append(bragButton(button => openTamerBragCard({ trigger: button, titles })));
   const row = document.createElement('div'); row.className = 'cm-tamer-online';
   const friends = document.createElement('button'); friends.type = 'button'; friends.className = 'cm-online__button cm-online__button--primary'; friends.dataset.onlineAction = 'open-friends';
   setText(friends, 'TAMER_OPEN_FRIENDS'); friends.addEventListener('click', () => ensureFriendsDrawer().open());
   const account = document.createElement('button'); account.type = 'button'; account.className = 'cm-online__button'; account.dataset.onlineAction = 'open-account';
   setText(account, 'TAMER_OPEN_ACCOUNT'); account.addEventListener('click', () => openSettings(account, 'data'));
-  row.append(friends, account); shell.append(row);
+  row.append(withUiIcon(friends, 'friends'), withUiIcon(account, 'license')); shell.append(row);
   // TAMER_TALENTS_20261117: the tamer level and talent tree open in place under the profile; the ROM layout is untouched.
   const talents = document.createElement('button'); talents.type = 'button'; talents.className = 'cm-online__button'; talents.dataset.onlineAction = 'open-talents';
   talents.textContent = talentText('open'); talents.setAttribute('aria-expanded', 'false');
@@ -5087,8 +5135,6 @@ function renderTamerOnline(shell) {
     if (open) { panel.element.scrollIntoView?.({ block: 'start' }); offerModeCards('TALENTS'); }
   });
   const glyphs = [
-    [friends, 'M3 5h18v14H3z M6 14c1-3 5-3 6 0 M8 9h2 M14 9h4 M14 13h4'],
-    [account, 'M6 15a4 4 0 0 1-1-8 6 6 0 0 1 11-1 4 4 0 0 1 4 7 M6 16h10l-3-3 M18 20H8l3 3'],
     [talents, 'M4 17l6-7 5 2 5-7 M10 6v8 M6 10h8 M18 5h4 M20 3v4']
   ];
   for (const [button, shape] of glyphs) {
@@ -5260,7 +5306,7 @@ let worldMapSession = null;
 async function enterWorldMap() {
   if (worldMapSession || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT) return;
   // GOAL_CHAIN_20261211: every way in stops here while a new player's goal still holds the world map.
-  if (refusedByGoal('WORLD_MAP')) return;
+  if (refusedByGoal('WORLD_MAP') || refusedByLostStage()) return;
   worldMapSession = "OPENING";
   stopRanchTitlePreload();
   clockDriver?.setActive(false);
@@ -5303,7 +5349,7 @@ async function enterWorldMap() {
       // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B: the pick screen's 超頻協議 key; the stake is spent as the trip starts.
       overclock: {
         frame: () => app.getOverclockFrame?.('WORLD') ?? null,
-        start: () => { const started = app.startOverclock('WORLD'); if (started.ok) autosave.request(); else showGameToast(journeyText(`reason.${started.reason}`)); return started; },
+        start: () => { if (refusedByLostStage()) return { ok: false, reason: 'BATTLE_NOT_READY' }; const started = app.startOverclock('WORLD'); if (started.ok) autosave.request(); else showGameToast(journeyText(`reason.${started.reason}`)); return started; },
         clear: () => app.clearOverclock?.('WORLD'),
         text: (key, vars) => journeyText(key, vars)
       },
@@ -5329,6 +5375,7 @@ function arenaDevicePort() { try { return createChampionshipDataArenaPort({ stor
 async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResult = null, reopen = null, beforeReturn = null, room = false } = {}) {
   stopRanchTitlePreload();
   if (dataArenaSession || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT || !dataArenaButton?.isConnected) return;
+  if (refusedByLostStage()) return;
   dataArenaButton.disabled = true;
   dataArenaSession = "OPENING";
   clockDriver?.setActive(false);
@@ -5351,15 +5398,17 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
   };
   const recordPort = createArenaRecordPort({ device: arenaDevicePort(), getRecord: () => app.getArenaRecord?.() ?? null,
     setRecord: record => app.setArenaRecord?.(record) === true, onSaved: () => autosave?.request('data-arena-record') });
-  // ?arenaQa=1 exposes read-only observation for browser QA; ?arenaSeed=N replays a match seed.
+  // ?arenaQa=1 exposes read-only observation for browser QA; ?arenaSeed=N replays a match seed, on this computer only.
   const arenaParams = new URLSearchParams(location.search);
-  const seedParam = arenaParams.get("arenaSeed") ?? "";
+  const seedParam = loopbackSearchParams().get("arenaSeed") ?? "";
   try {
     const session = await openDataArena({
       ensureStage: (host, signal) => ensureSharedPixiStage(host, signal),
       audioBus: settings.audio, music, recordPort,
       reducedMotion: prefersReducedMotion(),
       resolutionCap: currentQuality().pixiResolutionCap,
+      // The screen reads ?mode=, ?relay3v3= and ?moveSystem= from this address; a public one comes without them.
+      href: arenaAddress(),
       qa: arenaParams.get("arenaQa") === "1",
       seed: /^\d{1,10}$/.test(seedParam) ? Number(seedParam) >>> 0 : null,
       // Only partners raised or lit in the Dex may enter (Owner 2026-11-02).
@@ -5368,7 +5417,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       burstPlanOf: (instanceId) => app.getBattleBurstPlan?.(instanceId) ?? null,
       // Grade aura (Owner 2026-12-01): S gold, UR rainbow on the player's own partner.
       starOf: id=>app.getPartnerStar(id),
-      gradeOf: (instanceId) => app.getPartnerGrade?.(instanceId)?.grade ?? null,
+      gradeOf: (instanceId) => app.getPartnerAura?.(instanceId) ?? null,
       // Sync Level (Owner 2026-11-09): ranch partners fight at their level and earn Sync EXP.
       // Mood (Owner 2026-11-16) rides on the same multiplier: +-4 % at most.
       syncPowerOf: (instanceId) => (app.getSyncArenaPower?.(instanceId) ?? 1) * (app.getMoodArenaPower?.(instanceId) ?? 1),
@@ -5412,7 +5461,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       // Online 3v3 by room number (ONLINE_ARENA_3V3_20261217): no account needed; hidden while no server is set.
       online: onlineConfig.arenaServer ? { server: onlineConfig.arenaServer, tamerName: app.getOpeningState?.()?.trainerName ?? '', enterRoom: room === true && !campaign } : null,
       // Sponsor stake contracts (AWAKENING_OVERDRIVE_20261109): the one armed in the battle menu rides the next cup or relay.
-      sponsor: { begin: (power) => { const result = app.beginArenaSponsorContract?.(power) ?? null;
+      sponsor: { begin: (power) => { if (refusedByLostStage()) return null; const result = app.beginArenaSponsorContract?.(power) ?? null;
           showSponsorNotice(result?.ok ? result : null, result?.ok ? null : app.takeSponsorRefusal?.() ?? null); return result; },
         settle: (stats) => { const settled = app.settleArenaSponsorContract?.(stats) ?? null; autosave?.request('data-arena-sponsor'); return settled; } },
       onExit: beforeReturn ? () => { void beforeReturn().finally(restoreBattle); } : restoreBattle,

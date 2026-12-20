@@ -560,7 +560,9 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
       catch(error){if(!cubeDisposed)showRefusal({ok:false,message:'對戰準備失敗，請再試一次。'},match);}
       finally{entering=false;if(!cubeDisposed){confirm.disabled=selectedIds.length===0;back.disabled=false;}}});
     const back=actionButton('返回賽事選擇');back.addEventListener('click',()=>{if(entering)return;partyRequest++;selectedMatch=null;selectedIds=[];partyPanel.hidden=true;list.hidden=false;entryNotice.hidden=true;for(const node of matchOnlyNodes)node.hidden=false;setMenuFooter();});
-    if(beaconRow){beaconRow.paint();partyPanel.append(beaconRow.element);}
+    // A title already won has no purse to multiply: the beacon is not offered and stays armed (FOUNDER_ECONOMY_20261220).
+    if(beaconRow&&!match.replay){beaconRow.paint();partyPanel.append(beaconRow.element);}
+    else if(beaconRow&&(gachaBeacons.read()??[]).some(slot=>slot.armed))partyPanel.append(element('p','cm-vs5-entry-notice','這場沒有獎金，信標會留著。'));
     setPanelFooter(back,confirm);
   }
 
@@ -923,10 +925,13 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
         crest.append(art);
       }
       button.append(crest);
-      button.append(element("span", "cm-vs5-match__fee",
-        uiText("報名費 {bits} 位元幣", { bits: Number.isSafeInteger(match.entryFee) ? match.entryFee : "—" })));
+      // A title already won: free to enter, no second prize (FOUNDER_ECONOMY_20261220).
+      if (match.replay) item.dataset.replay = "true";
+      button.append(element("span", "cm-vs5-match__fee", match.replay ? uiText("已奪冠・免報名費")
+        : uiText("報名費 {bits} 位元幣", { bits: Number.isSafeInteger(match.entryFee) ? match.entryFee : "—" })));
       button.append(element("span", "cm-vs5-match__payout",
-        match.payout > 0 ? uiText("獎金 {bits} 位元幣", { bits: match.payout }) : uiText("獎金 {none}", { none: menuCopy.noPayout })));
+        match.payout > 0 ? uiText("獎金 {bits} 位元幣", { bits: match.payout })
+          : match.replay ? menuCopy.noPayout : uiText("獎金 {none}", { none: menuCopy.noPayout })));
       button.addEventListener("click", async () => {
         if(getPartySelection){await chooseParty(match);return;}
         const result = await onEnter(match.recordIndex,undefined,selectedMode);
@@ -1648,7 +1653,7 @@ function resultSummary(summary, winningTeam) {
   return box;
 }
 
-export function createBattleResultView({ root, outcome, receipt = null, matchTitle = null, matchNotes = [], progression=null, statistics=null, unlocks=[], gachaDrop=null, syncPanel=null, followUp=null, hudArt=null, onExit, exitLabel="返回牧場", feedback = null, highlight = null, tutorial=false, responsiveLayout=false, ceremonies=null, brag=null, summary=null, sponsor=null, tacticRecord=null, diagnosis=null, loopActions=null, pvpMeta=null }) {
+export function createBattleResultView({ root, outcome, receipt = null, matchTitle = null, matchNotes = [], progression=null, statistics=null, unlocks=[], gachaDrop=null, syncPanel=null, followUp=null, hudArt=null, onExit, exitLabel="返回牧場", feedback = null, highlight = null, tutorial=false, responsiveLayout=false, ceremonies=null, titles=null, brag=null, summary=null, sponsor=null, tacticRecord=null, diagnosis=null, loopActions=null, pvpMeta=null }) {
   if (!outcome || typeof outcome !== "object") throw new TypeError("The Battle result requires an outcome");
   let disposed=false;
 
@@ -1830,10 +1835,11 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
   }
   if(credited&&receipt.won&&progression?.earnedTitles?.length){
     panels.push({id:'TITLE',scene:'result_sub_titleget',build(){
-      const frag=document.createDocumentFragment();frag.append(element('span','cm-vs5-kicker','取得頭銜'));
+      const frag=document.createDocumentFragment();if (!titles) frag.append(element('span','cm-vs5-kicker','取得頭銜'));
       for(const title of progression.earnedTitles){
         const medal=hudArt?.getMedal?.(title.id);
         if(medal){const img=element('img','cm-vs5-result__medal');img.src=medal.src;img.alt='';img.width=medal.width*2;img.height=medal.height*2;frag.append(img);}
+        if (titles) frag.append(titles.award(title.id));
         frag.append(element('h1','cm-vs5-title',title.name));
       }return frag;
     }});
@@ -1931,6 +1937,7 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
     share.type = "button"; share.className = "cm-brag-cta cm-brag-cta--result cm-arcade-key"; share.dataset.onlineAction = "brag-card";
     // Owner 2026-11-09: a short key in the result's action row; the full sentence is its accessible name.
     share.textContent = brag.shortLabel ?? brag.label ?? "";
+    brag.decorate?.(share);
     if (brag.shortLabel && brag.label) share.setAttribute("aria-label", brag.label);
     share.addEventListener("click", () => { brag.onOpen(share); });
     section.insertBefore(share, advance);

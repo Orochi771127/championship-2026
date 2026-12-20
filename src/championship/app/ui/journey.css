@@ -93,6 +93,19 @@
 .cm-journey__mechanic[data-mechanic="MUD"] > .cm-journey__glyph { color: #a9825a; }
 .cm-journey__mechanic[data-mechanic="BLOOM_RUSH"] > .cm-journey__glyph { color: var(--ax-pink); }
 .cm-journey__mechanic[data-mechanic="DUEL"] > .cm-journey__glyph { color: var(--ax-red, #e5484d); }
+/* BOSS_TIERS_20261220: four strengths of one gatekeeper. Beaten ones keep a filled corner, locked ones a small lock. */
+.cm-journey__tiers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.cm-journey__tier.cm-arcade-key { position: relative; display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 44px; padding: 4px 2px; overflow: hidden; font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; }
+.cm-journey__tier[data-state="locked"] { opacity: 0.6; }
+.cm-journey__tier[data-state="beaten"]::before { content: ""; position: absolute; top: 0; right: 0; width: 14px; height: 14px; background: linear-gradient(225deg, var(--ax-yellow) 50%, transparent 50%); }
+:root .cm-journey__tier.cm-arcade-key[aria-pressed="true"] { --key-ink: var(--ax-ink); background: var(--ax-yellow); color: var(--ax-ink); }
+:root .cm-journey__tier.cm-arcade-key[data-tier="HELL"][aria-pressed="true"] { background: #ff6a4d; }
+:root .cm-journey__tier.cm-arcade-key[data-tier="APEX"][aria-pressed="true"] { background: linear-gradient(100deg, #b98cff, #ff6ab0); }
+.cm-journey__tier-terms { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0; font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; color: var(--c-text-2, var(--c-text-1)); }
+.cm-journey__tier-terms > b { color: #e5484d; font-weight: 900; }
+.cm-journey__rewards > .cm-wear-plate { width: min(100%, 230px); }
+.cm-journey__prize-name { font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; }
+.cm-journey__face--glow { box-shadow: 0 0 0 2px var(--ax-ink), 0 0 12px 3px #ffd76a; }
 .cm-journey__rewards-title { font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; color: var(--c-text-3); }
 .cm-journey__reward { padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ax-cyan) 32%, var(--ax-white)); color: var(--ax-ink); box-shadow: inset 0 0 0 2px var(--ax-ink); font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; }
 .cm-journey__reward--gem { background: color-mix(in srgb, var(--ax-pink) 34%, var(--ax-white)); }

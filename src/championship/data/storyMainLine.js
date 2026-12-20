@@ -36,6 +36,9 @@ export const MAIN_LINE_CHAPTERS = deepFreeze([
   { id: "chapter19", number: 19, play: { vnChapterId: "vn3-c6" }, after: "6-6", zone: 6, at: "end" }
 ]);
 
+/** The reward key the last chapter leaves in the save: the harder gatekeepers open with it (BOSS_TIERS_20261220). */
+export const MAIN_LINE_LAST_REWARD = "story:vn3:c6";
+
 const ZONES = [1, 2, 3, 4, 5, 6], STAGES = [1, 2, 3, 4, 5, 6];
 
 /** Every step in order: {kind:'chapter', ...row} and {kind:'stage', id:'2-3', zone, stage}. */
