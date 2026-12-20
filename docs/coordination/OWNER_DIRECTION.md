@@ -6,7 +6,7 @@
 Owner: 「關掉並更新」, 「接著關掉」, 「一起關掉」, 「都關掉」. A link must not give a player money, rank, hidden modes, weaker rivals or other rules.
 
 - These answer on `localhost`, `127.0.0.1` and `[::1]` only; every public address ignores them: `?qa=unlock`, `?presentation=developer`, `?modes=all`, `?clock=native`, `?arenaAi=`, `?mode=`, `?relay3v3=`, `?relaySide=`, `?moveSystem=`, `?arenaSeed=` and every `?battle…=` switch (`battleAi`, `battleCast`, `battleTaxonomy`, `battleBurst`, `battlePolicy`, `battleFx`, `battleArt`). Earlier records that offer one of them for comparison mean a local page.
-- Other keys are still read at a public address, because they give no reward and change no battle rule. They are display fallbacks (`responsiveLayout`, `gateMode`, `moveVfx`, `tacticRecord`), art review keys, `?worldMap=0` (hides the world map entry), `?playtest=1` (a download of the player's own record), `?arenaQa=1` (read only), `?worldSoak=1` and the analytics keys.
+- Other keys are still read at a public address, because none of them gives a reward. Examples: display fallbacks (`responsiveLayout`, `gateMode`, `moveVfx`, `tacticRecord`, `juicy`), art review keys, `?worldMap=0` (hides the world map entry), `?playtest=1` (a download of the player's own record), `?arenaQa=1` (read only), `?worldSoak=1` (a measurement trip: the tamer cannot fall, and it pays nothing) and the analytics keys.
 - `?ranchExpansion=prototype` is also still read. Its free expansion button cannot appear with today's ranch, and the ranch refuses the gift. Close it before any change to that ranch layout.
 - Saves that already gained from a switch are left alone.
 
