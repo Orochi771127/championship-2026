@@ -127,17 +127,17 @@ test('reward cards change nothing in the fight and are read by the settlement of
   assert.deepEqual(cards.rewards(), {bitsPercent: 20, syncPercent: 0, crystals: 30, ticketPercent: 0, played: ['trader.bounty', 'trader.probe']});
   assert.equal(getSkillCard('trader.lucky').amount, 30);
   const app = source('src/championship/app/championshipStandaloneApp.js');
-  assert.match(app, /const cards=syncKind\?result\.skillCards:null,cardBits=cards\?\.bitsPercent>0\?Math\.floor\(purse\*cards\.bitsPercent\/100\):0;/);
-  assert.match(app, /if\(cards\?\.crystals>0\)addSyncCrystals\(cards\.crystals\);/);
-  assert.match(app, /if\(cards\?\.ticketPercent>0&&gachaRandom\(\)\*100<cards\.ticketPercent\)\{const grant=grantGachaTickets\(cyberGacha,1\);cyberGacha=grant\.state;\}/);
-  assert.match(app, /cardPercent:result\.skillCards\?\.syncPercent\?\?0\}\);/);
+  assert.match(app, /const talentWallet=wallet,cards=syncKind\?skillCards:null,cardBits=cards\?\.bitsPercent>0\?Math\.floor\(purse\*cards\.bitsPercent\/100\):0;/);
+  assert.match(app, /const cardCrystals=addSyncCrystals\(cards\?\.crystals\?\?0\);/);
+  assert.match(app, /if\(cards\?\.ticketPercent>0&&gachaRandom\(\)\*100<cards\.ticketPercent\)\{const grant=grantGachaTickets\(cyberGacha,1\);cyberGacha=grant\.state;cardTickets=grant\.granted;\}/);
+  assert.match(app, /cardPercent:skillCards\?\.syncPercent\?\?0\}\);/);
   assert.match(app, /const syncBonus=talent\('syncExpPercent',battleTalents\(kind\)\)\+\(won\?Math\.max\(0,cardPercent\|0\):0\);/);
 });
 
 test('the runtime: opt-in per battle, effects after the native step, and the app draws no hand where it must not', () => {
   const runtime = source('src/championship/app/battleRuntime.js');
   assert.match(runtime, /let skillCards=createBattleSkillCards\(\);/);
-  assert.match(runtime, /skillCards=createBattleSkillCards\(\{hand:Array\.isArray\(options\.skillCards\)\?options\.skillCards:\[\],team:localTeamIndex,teamOf:battleTeamOfSlot\}\);/);
+  assert.match(runtime, /skillCards=createBattleSkillCards\(\{hand:Array\.isArray\(options\.skillCards\)\?options\.skillCards:\[\],team:localTeamIndex,teamOf:battleTeamOfSlot,\s+clearStatus:/);
   assert.match(runtime, /critBonus: taxonomy\.critBonus\(slot\) \+ skillCards\.critBonus\(slot\)/);
   assert.match(runtime, /const cardStep=skillCards\.step\(liveSession\.frame,liveSession\.slots\);/);
   assert.match(runtime, /if\(cardStep\.burstGaugePercent\)burst\.boostTeam\(localTeamIndex,cardStep\.burstGaugePercent\);/);

@@ -66,6 +66,7 @@ import {onboardingText} from '../text/onboardingText.js';
 // names remain in data-field-id for comparison with the source scene.
 
 import { deepFreeze } from "../contracts/championshipContracts.js";
+import { developerPresentation } from "./vs2PresentationAuthority.js";
 
 export const TAMER_INFO_FIELD_EVIDENCE = "ROM_VERIFIED";
 export const TAMER_INFO_SCENES = deepFreeze([
@@ -296,7 +297,7 @@ export function createTamerInfoView({ root, walletBits = null, tamerRank = null,
 
   const note = element("p", "cm-tamer-note",
     uiText("共 {total} 個欄位，其中 {unsourced} 個欄位的資料來源尚待確認，以橫線表示，並非零。", { total: TAMER_INFO_FIELDS.length, unsourced: TAMER_INFO_FIELDS.length - sourced }));
-  note.hidden = new URLSearchParams(globalThis.location?.search??'').get('presentation') !== 'developer';
+  note.hidden = !developerPresentation();
 
   // Every screen leaves from the same sticky footer, named for where it goes.
   const footer = element("footer", "cm-screen-footer");

@@ -15,8 +15,10 @@ const REGEN_EVERY_FRAMES = 2 * SKILL_CARD_FPS;
  * @param {string[]} [options.hand]   card ids, at most 3; empty or missing turns the module off
  * @param {number} [options.team]     the local team index
  * @param {(slot:number)=>number} options.teamOf
+ * @param {(slot:number)=>void} [options.clearStatus] the battle's own status clear: a partner held by a status also has
+ *   to leave the waiting state, or it stands still for the rest of the match
  */
-export function createBattleSkillCards({hand = [], playedIds = [], team = 0, teamOf} = {}) {
+export function createBattleSkillCards({hand = [], playedIds = [], team = 0, teamOf, clearStatus = null} = {}) {
   const cards = (Array.isArray(hand) ? hand : []).map(getSkillCard).filter(Boolean).slice(0, 3);
   const on = cards.length > 0 && typeof teamOf === 'function';
   const priorPlayed = new Set((Array.isArray(playedIds) ? playedIds : []).filter(id => cards.some(c => c.id === id)));
@@ -45,7 +47,7 @@ export function createBattleSkillCards({hand = [], playedIds = [], team = 0, tea
       case 'HEAL_LOWEST': { const slot = locals.reduce((best, s) => (best < 0 || slots[s].currentHp * slots[best].maxHp < slots[best].currentHp * slots[s].maxHp ? s : best), -1);
         if (slot >= 0) heal(slot, card.amount); break; }
       case 'TEAM_HEAL': for (const slot of locals) heal(slot, card.amount); break;
-      case 'CLEANSE': for (const slot of locals) slots[slot].statusCode = 0; break;
+      case 'CLEANSE': for (const slot of locals) { const c = slots[slot]; if (!c.statusCode) continue; if (clearStatus) clearStatus(slot); else c.statusCode = c.statusRemaining = 0; } break;
       case 'NEXT_SIGNATURE': signatureBoost += card.amount; break;
       case 'GUTS': guts = true; break;
       case 'FOE_DELAY': { const slot = target(); if (slot >= 0) slots[slot].field28 = Math.max(slots[slot].field28 | 0, 0) + card.seconds * SKILL_CARD_FPS; break; }
@@ -140,11 +142,15 @@ export function createBattleSkillCards({hand = [], playedIds = [], team = 0, tea
         playedIds: Object.freeze([...new Set([...played.keys(), ...queue.map(card => card.id)])])
       });
     },
-    /** The reward cards played this battle, for a won settlement: {bitsPercent, syncPercent, crystals, ticketPercent}. */
+    /**
+     * The reward cards played this battle, for a won settlement: {bitsPercent, syncPercent, crystals, ticketPercent}.
+     * A card thrown during the winning blow never lands, and still counts: the hand showed it as played.
+     */
     rewards() {
-      const sum = kind => [...played.keys()].map(getSkillCard).filter(card => card?.kind === kind).reduce((total, card) => total + card.amount, 0);
+      const thrown = [...new Set([...played.keys(), ...queue.map(card => card.id)])];
+      const sum = kind => thrown.map(getSkillCard).filter(card => card?.kind === kind).reduce((total, card) => total + card.amount, 0);
       return Object.freeze({bitsPercent: sum('BITS'), syncPercent: sum('SYNC_EXP'), crystals: sum('CRYSTALS'), ticketPercent: sum('TICKET'),
-        played: Object.freeze([...played.keys()])});
+        played: Object.freeze(thrown)});
     }
   });
 }

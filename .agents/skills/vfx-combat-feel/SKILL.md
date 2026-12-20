@@ -1,6 +1,6 @@
 ---
 name: vfx-combat-feel
-description: Combat skill animation and VFX craft standard for Cyber Partner: Tournament. Enforces the 5-beat combat rhythm (anticipation, non-linear release/trail, impact point with 40-70ms hit-stop/flash/micro-shake, dual-layer impact particles, afterimage dissipation), bans pure linear constant-velocity motion, and sets per-move particle caps and mobile 60fps memory-safe budgets. Use whenever creating, tuning, or reviewing battle skill VFX, projectiles, melee swings, hit reactions, or sandbox previews.
+description: "Combat skill animation and VFX craft standard for Cyber Partner: Tournament. Enforces the 5-beat combat rhythm (anticipation, non-linear release/trail, impact point with 40-70ms hit-stop/flash/micro-shake, dual-layer impact particles, afterimage dissipation), bans pure linear constant-velocity motion, and sets per-move particle caps and mobile 60fps memory-safe budgets. Use whenever creating, tuning, or reviewing battle skill VFX, projectiles, melee swings, hit reactions, or sandbox previews."
 ---
 
 # VFX Combat Feel — 技能打擊感與演出憲法
@@ -79,4 +79,6 @@ description: Combat skill animation and VFX craft standard for Cyber Partner: To
 
 ## 四、驗證方式
 
-所有技能 VFX 改動必須先在獨立試車場 `http://127.0.0.1:8732/vfx-sandbox.html` 切換 **實戰草地 / 暗色背景** 與 **`1.0x / 0.25x` 慢動作** 檢查五段節奏與可讀性，再交由 `visual-qa-loop` 以 `/browser` 鎖定 `375x812` 錄影截圖驗收。
+從本次隔離工作樹以 `CHAMPIONSHIP_PORT` 指定空閒埠（禁用 8732），執行 `node scripts/serve.mjs`。確認 `http://127.0.0.1:<port>/vfx-sandbox.html` 來自該工作樹與待驗版本。
+
+所有技能 VFX 改動須先在試車場切換 **實戰草地 / 暗色背景** 與 **`1.0x / 0.25x`** 檢查五段節奏與可讀性。依 `visual-qa-loop` 以真實瀏覽器鎖定 `375x812`，保留連續錄影或等效連續幀，並按 Step 4 量測效能與洩漏。優先用 `/browser`，可用同等受控瀏覽器（如 Playwright）。無瀏覽器時視覺驗收標記「未驗證」。

@@ -103,9 +103,10 @@ test('native data stays pinned, separately authorized savev7 is reviewed, the or
   // then the tamer talents record (2026-11-17), then the save's own fixed id (system sweep 2026-11-08, landed
   // 2026-11-17), then the supplement bag (2026-11-18), then the wave run (2026-11-18), then the partner tendency (2026-11-21), then the world map survival
   // record (2026-11-30), then the explicit battle plan 1 (2026-12-01), then the new-player goal progress (2026-12-11),
-  // then the 3v3 record and evolution goals (2026-12-17) supersede this one source pin only.
-  const followup=JSON.parse(fs.readFileSync("docs/contracts/championship/ARENA_RECORD_IN_SAVE_20261217.json","utf8"));
-  assert.equal(followup.supersedes.contract,"docs/contracts/championship/FIRST_STEPS_20261211.json");
+  // then the 3v3 record and evolution goals (2026-12-17), then the stock check of a royal cage still on its base map
+  // (2026-12-20) supersede this one source pin only.
+  const followup=JSON.parse(fs.readFileSync("docs/contracts/championship/ROYAL_CAGE_ON_BASE_MAP_20261220.json","utf8"));
+  assert.equal(followup.supersedes.contract,"docs/contracts/championship/ARENA_RECORD_IN_SAVE_20261217.json");
   assert.deepEqual(Object.keys(followup.sourceLocks),["src/championship/app/championshipStandaloneSave.js"]);
   // Owner-authorized MA05 replacement preserves the deployed AW40/GR01 trial and all other221 selections;
   // all unrelated native/gameplay pins remain exact. This pins the entire reviewed new file.

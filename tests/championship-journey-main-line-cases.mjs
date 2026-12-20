@@ -24,7 +24,7 @@ test("three tabs, the main line first; the story tab is retired but still drawn 
   assert.ok(RETIRED_JOURNEY_TABS.includes("STORY"));
   for (const id of JOURNEY_TABS) assert.equal(journeyTabShown(id), true, id);
   assert.equal(journeyTabShown("STORY"), false);
-  assert.equal(journeyTabShown("STORY", { retired: retiredJourneyTabs("?modes=all") }), true, "QA can still reach the old tab");
+  assert.equal(journeyTabShown("STORY", { retired: retiredJourneyTabs("?modes=all", { protocol: "http:", hostname: "127.0.0.1" }) }), true, "QA can still reach the old tab");
   const screen = source("src/championship/app/journeyScreen.js");
   assert.match(screen, /const entries = \[\["ZONES", t\("zones"\)\], \["TOWER", t\("tower"\)\], \["FEED", t\("feed"\)\]\];/);
   assert.match(screen, /let tab = host\.prefill\?\.tab \?\? JOURNEY_HOME_TAB,/);

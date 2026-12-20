@@ -75,6 +75,7 @@ export function createBattleHitRuntime({session,actors,onSound=null,onImpactFeed
   return {
     status(slot,code,tauntId){const h=host(slot);applyBattleHitStatus(session.slots[slot],code,h);writePoint(h);actors.syncCombatants();
       record(slot,'STATUS_APPLIED',{code,state:session.slots[slot].state,...(tauntId ? {tauntId} : {})});},
+    clearStatus(slot){const h=host(slot);clearBattleHitStatus(session.slots[slot],h);writePoint(h);actors.syncCombatants();record(slot,'STATUS_CLEARED');},
     notify(slot,code){const h=host(slot);notifyBattleHitState(session.slots[slot],code,h);writePoint(h);},
     apply(slot,input){
       const c=session.slots[slot],h=host(slot);

@@ -919,7 +919,8 @@ export function createBattleRuntime(options = {}) {
         commander:options.commander?{...options.commander,team:localTeamIndex}:null});
       signatureMoves=session.slots.map(c=>c?signatureMoveOf(c.speciesId):null);
       taxonomy.applyStart(session.slots);
-      skillCards=createBattleSkillCards({hand:Array.isArray(options.skillCards)?options.skillCards:[],team:localTeamIndex,teamOf:battleTeamOfSlot});
+      skillCards=createBattleSkillCards({hand:Array.isArray(options.skillCards)?options.skillCards:[],team:localTeamIndex,teamOf:battleTeamOfSlot,
+        clearStatus:slot=>hitRuntime.clearStatus(slot)});
       if(Array.isArray(options.skillCardsPlayed)&&options.skillCardsPlayed.length)skillCards.restorePlayed(options.skillCardsPlayed);
       nativeActors=createBattleNativeActors({slots:session.slots,creatures:roster,stands:normalBattleStands(session.slots)});
       soundEvents.attach(nativeActors.memory);

@@ -1744,9 +1744,10 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
         frag.append(element("p", "cm-vs5-result__detail", "獎金尚未入帳。"));
         return frag;
       }
-      // The receipt's wallet is the original purse only; the beacon's and the 賞金 talent's shares of this match
+      // The receipt's wallet is the original purse only; the beacon's, the 賞金 talent's and the skill cards' shares of this match
       // reached the wallet too (each already inside the wallet cap), so the figure shown is what the player holds.
-      const held = receipt.walletAfter + (gachaDrop?.bonusBits > 0 ? gachaDrop.bonusBits : 0) + (gachaDrop?.talentBits > 0 ? gachaDrop.talentBits : 0);
+      const held = receipt.walletAfter + (gachaDrop?.bonusBits > 0 ? gachaDrop.bonusBits : 0) + (gachaDrop?.talentBits > 0 ? gachaDrop.talentBits : 0)
+        + (gachaDrop?.cardBits > 0 ? gachaDrop.cardBits : 0);
       frag.append(element("p", "cm-vs5-result__detail", uiText("持有 {bits} 位元幣", { bits: held })));
       if (receipt.clamped) {
         frag.append(element("p", "cm-vs5-result__detail",
@@ -1780,6 +1781,9 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
         bounty.dataset.talentBits = String(gachaDrop.talentBits);
         frag.append(bounty);
       }
+      // What the trader's skill cards thrown in this match paid (ROADMAP_R4_20261118).
+      for (const [count, text] of [[gachaDrop?.cardBits, "技能卡 +{n} 位元幣"], [gachaDrop?.cardCrystals, "技能卡 +{n} 結晶"], [gachaDrop?.cardTickets, "技能卡 +{n} 轉蛋券"]])
+        if (count > 0) frag.append(element("p", "cm-vs5-result__detail cm-vs5-result__gacha", uiText(text, { n: count })));
       return frag;
     }
   });

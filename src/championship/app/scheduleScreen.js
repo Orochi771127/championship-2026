@@ -45,6 +45,7 @@ import { weeklyTitleGrid } from "../time/weeklyTitleSchedule.js";
 import { WEEKLY_SLOT_NAMES, weeklyDayText, weeklySlotText } from "../text/weeklyScheduleText.js";
 import { WORLD_SEASONS } from "../time/championshipWorldClock.js";
 import { matchEntryFee, matchPayout } from "../battle/battleMatchSelection.js";
+import { developerPresentation } from "./vs2PresentationAuthority.js";
 
 /** Columns the original's table carries that have no traced meaning yet. */
 export const SCHEDULE_UNTRACED_COLUMNS = Object.freeze(["field0C", "field1C"]);
@@ -84,7 +85,7 @@ export function createScheduleView({ root, bits = null, calendar = null, season 
     ? weeklyTitleGrid().map((days) => days.map((entries) => entries.map((entry) => Object.freeze({
       ...titleEventAt(entry.recordIndex), season: entry.season, dayOfSeason: entry.dayOfSeason, slot: entry.slot }))))
     : titleEventYearGrid();
-  const developer = new URLSearchParams(globalThis.location?.search ?? "").get("presentation") === "developer";
+  const developer = developerPresentation();
 
   const shell = element("section", "cm-schedule-shell");
   shell.append(

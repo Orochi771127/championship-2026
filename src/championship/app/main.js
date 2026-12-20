@@ -11,6 +11,7 @@ const FRIENDS_PLAYTEST_POLICY = resolveFriendsPlaytestPolicy({ hostname: globalT
   remembered: createChampionshipFriendsSwitchPort({ storage: (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })() }) });
 import {PRODUCT_BATTLE_CODE_MAX_LENGTH} from '../contracts/productBattleTransport.js';
 import {isOriginalRuntimeLocation,isApprovedOriginalPublicLocation,isOriginalLoopbackLocation} from '../presentation/originalRuntimeLocation.js';
+import {developerPresentation} from './vs2PresentationAuthority.js';
 import { finalHuntArtManifestUrl } from '../presentation/finalHuntArt20261008.js';
 import {publicMapManifestPath,fetchRuntimeMapResponse} from '../presentation/publicMapRequests.js';
 import {publicMetadataPath,fetchPublicMetadataResponse} from '../presentation/publicMetadata.js';
@@ -1577,7 +1578,7 @@ async function mountRaisingHome() {
                 residentStates = states; residentNotice.update(states); host.dataset.residentAssets = JSON.stringify(states);
                 if (phase === 'ready') show('ready');
               },
-              onActorFrame: new URLSearchParams(location.search).get('presentation') === 'developer' || app.getInteractiveTutorial()?.finished === false
+              onActorFrame: developerPresentation() || app.getInteractiveTutorial()?.finished === false
                 ? positions => { if (active(owner)) host.dataset.residentScreenPositions = JSON.stringify(positions); } : null,
               onFallback(text) { if (active(owner)) console.warn(text); },
               ...(app.getInteractiveTutorial()?.finished === false ? {} : {
@@ -2819,7 +2820,7 @@ async function mountBattleField() {
     .catch(error=>{if(!viewDisposed)console.warn('Battle HUD reference unavailable',error);})
     .finally(()=>hudLoad.stopTimer());
   // QA reads each slot's personality wiring and what it decided here.
-  const showPersonality = new URLSearchParams(location.search).get('presentation') === 'developer';
+  const showPersonality = developerPresentation();
   // The session advances itself; this repaints the DOM beside the scene and
   // moves on to the result once the battle has judged itself.
   // WAVE_RUN_20261118: a wave of a story or challenge run gets the wave chip, the drops and the rest over the field.
@@ -5377,10 +5378,10 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       arenaProfileOf: (instanceId) => app.getArenaPartnerProfile?.(instanceId) ?? null,
       // ARENA_SPEED_RIVAL_20261201: the AI rival's own raising share, from the tamer rank (it no longer copies the player's).
       rivalRaisingOf: () => arenaRivalCompletion(app.getTamerRank?.() ?? 0),
-      // ARENA_PERSONALITY_20261201: personalities for auto play; the AI follows the tamer rank (?arenaAi= pins a band for QA).
+      // ARENA_PERSONALITY_20261201: personalities for auto play; the AI follows the tamer rank (?arenaAi= pins a band for QA, on this computer only).
       personalityOf: (instanceId) => app.getPartnerPersonality?.(instanceId) ?? null,
       tamerRankOf: () => app.getTamerRank?.() ?? 0,
-      aiDifficultyParam: arenaParams.get("arenaAi"),
+      aiDifficultyParam: isOriginalLoopbackLocation() ? arenaParams.get("arenaAi") : null,
       // Arena settlements only mark the save dirty; ask for the write now, so an iOS
       // process kill on the next screen keeps the match (2026-11-16).
       onSyncResult: (match) => {
@@ -5640,8 +5641,8 @@ function boot() {
       catalog: productEntities,
       cages: RAISING_CAGES,
       // Owner 2026-11-02: the ranch runs on the device's local time (no fast-forward, a night nap 22:00-07:00,
-      // up to twelve hours of growth while closed); ?clock=native keeps the original fast clock.
-      clockPolicy: new URLSearchParams(location.search).get("clock") === "native" ? "NATIVE" : "REALTIME_V1"
+      // up to twelve hours of growth while closed); ?clock=native keeps the original fast clock, on this computer only.
+      clockPolicy: isOriginalLoopbackLocation() && new URLSearchParams(location.search).get("clock") === "native" ? "NATIVE" : "REALTIME_V1"
     });
     setInterval(syncDayPeriod, 15000);
     document.addEventListener("visibilitychange", syncDayPeriod);
