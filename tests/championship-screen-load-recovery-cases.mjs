@@ -23,7 +23,7 @@ function fixture({ error = new TypeError('Importing a module script failed.'), s
     returnToTitle: async () => calls.push('title'),
     recoveryDiagnostics: { record: (...args) => records.push(args) },
     console: { warn: (...args) => calls.push(['warning', ...args]) },
-    systemBackgrounds: { leave() {} }, expeditionSource: {}, releaseDetachedActionPortraits() {},
+    expeditionSource: {}, releaseDetachedActionPortraits() {},
     CHAMPIONSHIP_SCREENS: { RAISING_HOME: 'RAISING_HOME', SHOP: 'SHOP', DATABASE: 'DATABASE' },
     mountRaisingHome: async () => { throw error; }
   });
@@ -94,7 +94,6 @@ test('an obsolete failing route does not replace the newly selected screen with 
   f.context.syncMusic = () => {};
   f.context.performance = { now: () => 1 };
   f.context.screenChangedAt = 0;
-  f.context.systemBackgrounds.enter = () => {};
   await f.run('mountCurrentScreen()');
   assert.equal(f.run('mountedScreen'), 'SHOP'); assert.equal(f.run('view.isPlayable'), true);
   assert.equal(f.root.children.length, 0); assert.equal(f.calls.includes('save'), false);
@@ -110,7 +109,6 @@ test('returning to a disposed route during a rejected load remounts it rather th
   };
   f.context.createShopView = async () => { remounted++; return { isPlayable: true, render() {}, dispose() {} }; };
   f.context.syncMusic = () => {}; f.context.performance = { now: () => 1 }; f.context.screenChangedAt = 0;
-  f.context.systemBackgrounds.enter = () => {};
   await f.run('mountCurrentScreen()');
   assert.equal(disposed, 1); assert.equal(remounted, 1);
   assert.equal(f.run('mountedScreen'), 'SHOP'); assert.equal(f.run('view.isPlayable'), true);

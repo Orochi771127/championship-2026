@@ -159,6 +159,19 @@ test("reading: absent, current, older flat map, unreadable and newer versions", 
   assert.equal(newer.preferences.theme, "arcade", "a newer document is not guessed at");
 });
 
+test("a saved menu background (setting withdrawn 2026-12-20) is dropped quietly and the other choices stay", () => {
+  const saved = parsePreferences(JSON.stringify({ schemaVersion: 1, device: { masterVolume: 60 },
+    account: { theme: "breeze", systemBackgroundMode: "custom", systemBackgroundId: "growth-record-v1" } }));
+  assert.equal(saved.status, "OK");
+  assert.equal(saved.preferences.theme, "breeze");
+  assert.equal(saved.preferences.masterVolume, 60);
+  for (const id of ["systemBackgroundMode", "systemBackgroundId"]) {
+    assert.equal(PREFERENCE_DEFINITIONS[id], undefined, id);
+    assert.equal(id in saved.preferences, false, id);
+  }
+  assert.deepEqual(createPreferencesDocument(saved.preferences, { updatedAt: "t" }).account, { theme: "breeze" }, "and the next write leaves it out");
+});
+
 test("theme and motion resolution: three palettes on one interface; older choices move to the nearest", () => {
   for (const theme of ["arcade", "cyber", "breeze", "night", "system", "neon", undefined]) assert.equal(resolveTheme(theme), "arcade", "the interface is always the arcade one");
   assert.deepEqual(["arcade", "cyber", "breeze"].map(resolveThemeTone), ["arcade", "cyber", "breeze"]);

@@ -71,22 +71,9 @@ export const UI_COPY_EN = Object.freeze({
   "MODULE_LOAD_ERROR": "This screen got stuck. The game may have just updated, or your connection dropped. Save, then reload — your ranch is safe!",
   "SCREEN_LOAD_ERROR": "This screen won't open right now. Save and reload, or save and go back to the title.",
   "CAGE_SLOT_RANK_LOCKED": "Slot {n} is locked. Unlocks at tamer rank {rank}.",
-  // Static system backgrounds; display copy only.
-  "SYSTEM_BACKGROUND_LABEL": "Menu background",
-  "SYSTEM_BACKGROUND_HINT": "Adds a backdrop to the Shop, Database and Help screens. The title, ranch and battles stay the same.",
   // Ai-chan guide form setting (2026-11-03), PRODUCT_AUTHORED.
   "GUIDE_APPEARANCE_LABEL": "Ai-chan's look",
   "GUIDE_APPEARANCE_HINT": "Kitten or catgirl, it's the same Ai-chan. Switch whenever you like!",
-  "SYSTEM_BACKGROUND_DEFAULT": "Default",
-  "SYSTEM_BACKGROUND_DEFAULT_HINT": "Keep the original interface background.",
-  "SYSTEM_BACKGROUND_CUSTOM": "Choose an image",
-  "SYSTEM_BACKGROUND_CUSTOM_HINT": "Your choice is saved automatically. View it in Shop, Database or Help.",
-  "SYSTEM_BACKGROUND_RANDOM": "Random",
-  "SYSTEM_BACKGROUND_RANDOM_HINT": "Picks a random one when you open the menu and keeps it until you leave.",
-  "SYSTEM_BACKGROUND_PICK": "Pick an image (applies right away)",
-  "SYSTEM_BACKGROUND_RESONANCE": "Resonance Network",
-  "SYSTEM_BACKGROUND_GROWTH": "Growth Record",
-  "SYSTEM_BACKGROUND_GLORY": "Hall of Glory",
 
   // Display-only evolution thresholds. PRODUCT_AUTHORED, 2026-10-14.
   "DEX_CONDITIONS": "Conditions",
@@ -822,6 +809,12 @@ export const PATTERNS_EN = Object.freeze([
 // zh-Hant source string -> English. Grouped by where the string is shown.
 // "context|source" entries tell apart a word with two meanings.
 export const TEXT_EN = Object.freeze({
+  // A lost GPU context that never comes back (contextLossReload.js).
+  "畫面停住了": "The screen has stopped",
+  "重新載入會失去還沒存的進度。正在對戰或狩獵的話，先離開，能存的會先存好。": "Reloading loses progress that is not saved yet. In a battle or a hunt, leave it first: the game then saves what it can.",
+  "進度已經存好，重新載入就能繼續。": "Your progress is saved. Reload to go on.",
+  "重新載入": "Reload",
+  "先不要": "Not now",
   "牧場收納：已用 {used} / 最大 {max} G": "Ranch storage: {used} / {max} G",
   "資質 {grade}": "Grade {grade}",
   "HP {hp} · 攻 {atk} · 防 {def} · 智 {wis} · 速 {spd}": "HP {hp} · ATK {atk} · DEF {def} · WIS {wis} · SPD {spd}",

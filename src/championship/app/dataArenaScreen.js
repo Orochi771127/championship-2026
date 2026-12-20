@@ -61,6 +61,7 @@ import { ARENA_NET_VERSION, arenaLoadout, readArenaLoadout } from "../modes/data
 import { createArenaRoomLink } from "../online/arenaRoomLink.js";
 import { createArenaMatchSync } from "../online/arenaMatchSync.js";
 import { createArenaRoomPanel } from "./arenaRoomPanel.js";
+import { isChoiceDialogOpen } from "./uiDialog.js";
 import { createRelayReplayRecorder, createRelayReplayPlayer } from "../modes/dataArena/dataArenaReplay.js";
 import { resolveMoveSpecV2 } from "../modes/dataArena/dataArenaMoveCatalogV2.js";
 import { pb324Move, pb324MoveName, pb324MoveDesc, PB324_ELEMENT_META } from "../modes/dataArena/dataArenaPb324Catalog.js";
@@ -514,6 +515,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     hudCache.clear?.();
   }
   window.addEventListener("keydown", (event) => {
+    if (isChoiceDialogOpen()) return; // the keys belong to the question over the match
     if (padFamily && GAME_KEYS.has(event.code)) setPadFamily(null);
     if (!GAME_KEYS.has(event.code)) return;
     const playing = root.dataset.state === "PLAY";

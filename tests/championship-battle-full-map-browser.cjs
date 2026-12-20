@@ -11,6 +11,9 @@ const manifestPath=review?'assets/production/battle/bm04-island-polish-r2/manife
 const manifest=JSON.parse(fs.readFileSync(path.join(repo,manifestPath))),expectedField=manifest.fields.find(f=>f.fieldId==='field_bm04_01'),expectedFrame=expectedField.frames[0];
 assert.equal(hash(expectedFrame.src),expectedFrame.sha256.toLowerCase());
 const runtimeSource=process.env.CHAMPIONSHIP_QA_RUNTIME_SOURCE||null;
+// The partners' tiredness comes from the device's date, hour and time zone, and their mood changes a practice battle.
+// So the hour of the run chose the fight. Started at 13:34 UTC, the fight never shows the effect this check waits for.
+const START_TIME='2026-12-20T10:50:00Z',TIME_ZONE='UTC';
 const entryQuery='gateMode=fallback'+(review?'&battleReview=bm04-lagoon-r2':'');
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.wav':'audio/wav','.mp3':'audio/mpeg','.glb':'model/gltf-binary','.woff2':'font/woff2'};
 function hooks(body,rel){
@@ -19,19 +22,12 @@ function hooks(body,rel){
   body=body.replace(/\bscene\s*=\s*await mountBattleFieldPixiPresentation\(/,'scene=globalThis.__qaBattleScene=await mountBattleFieldPixiPresentation(');
   body+='\nglobalThis.__qaBattleRuntime=()=>battleRuntime; globalThis.__qaRecoveryDiagnostics=()=>JSON.parse(recoveryDiagnostics.exportText());\n';
  }
- // The ranch runs in real time until the clock is paused, and it uses the same random numbers as the battle. So the
- // speed of the machine chose the fight. The battle now starts from the numbers stored in the seed save.
- if(rel.endsWith('/championshipStandaloneApp.js')){
-  const live='const base=gameplayRngSnapshot();'+(body.includes('\r\n')?'\r\n':'\n')+'      const rng=base?restoreChannelRng(base):';
-  assert.equal(body.split(live).length,2,'the battle RNG hook must find its one place');
-  body=body.replace(live,live.replace('restoreChannelRng(base)','restoreChannelRng(globalThis.__qaBattleRng??base)'));
- }
  if(rel.endsWith('/createBattleFieldPixiPresentation.js'))body=body.replace('const { app } = stage;','const { app } = stage; globalThis.__qaStage=stage; globalThis.__qaSource=source;').replace('const actors = new Map();','const actors = new Map(); globalThis.__qaActors=actors; globalThis.__qaWorld=world;');
  return body;
 }
 (async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});let report={phase,profile,runtimeBaseline:runtimeSource?{source:runtimeSource,base:process.env.CHAMPIONSHIP_QA_RUNTIME_BASE||null,sha256:crypto.createHash('sha256').update(fs.readFileSync(runtimeSource)).digest('hex')}:null,sourceRoot:repo,origin:base,entryQuery,expectedMap:{assetId:manifest.assetId,manifest:manifestPath,manifestSha256:hash(manifestPath),frame:expectedFrame.src,frameSha256:hash(expectedFrame.src)},requests:[],cases:[],errors:[],missing:[],physicalDevice:false,publication:'NOT_PUBLISHED'};
 try{
- const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});const page=await context.newPage();page.setDefaultTimeout(60000);
+ const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,timezoneId:TIME_ZONE});const page=await context.newPage();page.setDefaultTimeout(60000);
  page.on('pageerror',e=>report.errors.push(e.message));
  await context.route('**/*',async route=>{const u=new URL(route.request().url());if(!u.href.startsWith(base)){report.missing.push(u.origin);return route.abort();}const rel=decodeURIComponent(u.pathname.slice(new URL(base).pathname.length)),file=path.resolve(repo,rel||'championship.html');if([manifestPath,expectedFrame.src].includes(rel)&&!report.requests.includes(rel))report.requests.push(rel);if(!fs.existsSync(file)||!fs.statSync(file).isFile()){report.missing.push(rel);return route.fulfill({status:404,body:'missing QA input'});}if(rel.endsWith('.js'))return route.fulfill({body:hooks(fs.readFileSync(runtimeSource&&rel==='src/championship/app/battleRuntime.js'?runtimeSource:file,'utf8'),rel),contentType:'text/javascript'});return route.fulfill({path:file,contentType:mime[path.extname(file)]||'application/octet-stream'});});
  // The shared seed has five eligible adults and one baby. Derive a test-only
@@ -42,10 +38,9 @@ try{
  Object.assign(sixActorSeed.creature,{speciesId:adult.speciesId,displayName:adult.displayName,nativeProfile:structuredClone(adult.nativeProfile)});
  report.teamFixture={kind:'six-admitted-adults-derived-test-seed',baseSha256:hash('qa/championship-full-qa-save.json'),derivedSha256:crypto.createHash('sha256').update(JSON.stringify(sixActorSeed)).digest('hex'),residentInstanceId:sixActorSeed.creature.creatureId,residentSpeciesId:adult.speciesId,sourceSeedUnchanged:true};
  await page.addInitScript(seed=>{localStorage.setItem('championshipModernSave:v1',seed);localStorage.setItem('championshipModernSave:preferences:v1',JSON.stringify({locale:'zh-Hant',theme:'warm',muted:true,reducedMotion:'off'}));},JSON.stringify(sixActorSeed));
- assert.ok(sixActorSeed.gameplayRng?.seeds?.length,'the seed save carries its own random numbers');
- await page.addInitScript(rng=>{globalThis.__qaBattleRng=rng;},sixActorSeed.gameplayRng);
+ report.start={time:START_TIME,timeZone:TIME_ZONE};await page.clock.install({time:new Date(START_TIME)});
  await page.goto(base+'championship.html?'+entryQuery,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>document.querySelector('#cm-login')?.disabled===false);await page.locator('#cm-login').click();await page.locator('#cm-continue').click();await page.waitForFunction(()=>document.querySelector('.int-rh2-field-host')?.dataset.loadState==='ready');
- await page.clock.install();await page.clock.pauseAt(new Date(Date.now()+1000));
+ await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+1000));
  async function step(ms=67){await page.waitForTimeout(40);await page.clock.runFor(ms);}
  await page.locator('button[data-menu-id="SYSTEM"]').click();await page.locator('[data-entry-id="battle"]').click();await page.locator('.cm-vs5-cube__face[data-face-id="PRACTICE_BATTLE"]').dispatchEvent('click');
  await page.locator('.cm-vs5-arena-choice .cm-vs5-arena-chip').first().waitFor();

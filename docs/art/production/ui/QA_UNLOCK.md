@@ -46,7 +46,10 @@ result could write.
 - **Loopback only.** Every public address, a missing address and the desktop build
   refuse. A test pins the list.
 - **The same rule since 2026-12-20** for `?arenaAi=`, `?modes=all`, `?clock=native`
-  and `?presentation=developer` (its cage editor can set the tamer rank).
+  and `?presentation=developer` (its cage editor can set the tamer rank), then for
+  `?mode=`, `?relay3v3=`, `?relaySide=`, `?moveSystem=`, `?arenaSeed=` and every
+  `?battle…=` switch. `loopbackSearchParams()` and `arenaAddress()` in
+  `src/championship/presentation/originalRuntimeLocation.js` hold the rule.
 - **Off unless asked for by name.** `?qa`, `?qa=`, `?qa=1`, `?qa=UNLOCK` and an
   absent query all refuse. A test pins the whole refusal list.
 - **One call site.** A test asserts `applyQaUnlock` is called exactly once in the
