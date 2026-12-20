@@ -560,7 +560,8 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
       catch(error){if(!cubeDisposed)showRefusal({ok:false,message:'對戰準備失敗，請再試一次。'},match);}
       finally{entering=false;if(!cubeDisposed){confirm.disabled=selectedIds.length===0;back.disabled=false;}}});
     const back=actionButton('返回賽事選擇');back.addEventListener('click',()=>{if(entering)return;partyRequest++;selectedMatch=null;selectedIds=[];partyPanel.hidden=true;list.hidden=false;entryNotice.hidden=true;for(const node of matchOnlyNodes)node.hidden=false;setMenuFooter();});
-    if(beaconRow){beaconRow.paint();partyPanel.append(beaconRow.element);}
+    // A title already won has no purse to multiply: the beacon is not offered and stays armed (FOUNDER_ECONOMY_20261220).
+    if(beaconRow&&!match.replay){beaconRow.paint();partyPanel.append(beaconRow.element);}
     setPanelFooter(back,confirm);
   }
 
@@ -923,10 +924,13 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
         crest.append(art);
       }
       button.append(crest);
-      button.append(element("span", "cm-vs5-match__fee",
-        uiText("報名費 {bits} 位元幣", { bits: Number.isSafeInteger(match.entryFee) ? match.entryFee : "—" })));
+      // A title already won: free to enter, no second prize (FOUNDER_ECONOMY_20261220).
+      if (match.replay) item.dataset.replay = "true";
+      button.append(element("span", "cm-vs5-match__fee", match.replay ? uiText("已奪冠・免報名費")
+        : uiText("報名費 {bits} 位元幣", { bits: Number.isSafeInteger(match.entryFee) ? match.entryFee : "—" })));
       button.append(element("span", "cm-vs5-match__payout",
-        match.payout > 0 ? uiText("獎金 {bits} 位元幣", { bits: match.payout }) : uiText("獎金 {none}", { none: menuCopy.noPayout })));
+        match.payout > 0 ? uiText("獎金 {bits} 位元幣", { bits: match.payout })
+          : match.replay ? menuCopy.noPayout : uiText("獎金 {none}", { none: menuCopy.noPayout })));
       button.addEventListener("click", async () => {
         if(getPartySelection){await chooseParty(match);return;}
         const result = await onEnter(match.recordIndex,undefined,selectedMode);

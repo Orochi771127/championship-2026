@@ -13,6 +13,7 @@ import { uiText } from "../text/uiText.js";
 import { taxonomyText } from "../text/taxonomyText.js";
 import { partnerTendencyText } from "../contracts/productPartnerTendency.js";
 import { CYBER_DUNGEON_SECTORS } from "../contracts/productCyberDungeon.js";
+import { CAMPAIGN_ZONE_CHEST } from "../contracts/productCampaign.js";
 import { journeyTabShown, retiredJourneyTabs, JOURNEY_HOME_TAB } from "../contracts/productJourney.js";
 import { tamerShownLevel, TAMER_SHOWN_LEVEL_MAX } from "../contracts/productTamerTalents.js";
 import { journeyZoneStoryNodes, journeyZoneRoutePoint, journeyZoneRoutePath, journeyZoneFocusChapter, journeyChapterNeeds,
@@ -743,7 +744,7 @@ export function createJourneyScreen(host) {
     name.append(el("span", "cm-journey__zone-no", t("zone.label", { zone: zone.zone })), el("strong", "", t(`zone.${zone.zone}`)));
     const chest = el("span", "cm-journey__map-chest");
     chest.dataset.open = String(Boolean(zone.chest));
-    chest.setAttribute("aria-label", zone.chest ? t("zone.chestOpen") : t("zone.chest", { diamonds: 150, tickets: 2 }));
+    chest.setAttribute("aria-label", zone.chest ? t("zone.chestOpen") : t("zone.chest", { diamonds: CAMPAIGN_ZONE_CHEST.diamonds, tickets: CAMPAIGN_ZONE_CHEST.tickets }));
     chest.append(glyph("chest"), el("b", "", t("map.chest", { stars: zone.stars, total: frame.chestStars })));
     head.append(name, chest);
     if (story) {

@@ -188,6 +188,15 @@ export function matchEntryFee(recordIndex) {
 }
 
 /**
+ * FOUNDER_ECONOMY_20261220 (OWNER_APPROVED_ADAPTATION, not ROM behaviour): a title pays its prize once. A title
+ * already won may be fought again for training, tickets and Sync, free to enter and with no prize money.
+ */
+export function titleMatchTerms(recordIndex, won = []) {
+  const replay = won.includes(recordIndex);
+  return deepFreeze({ replay, entryFee: replay ? 0 : matchEntryFee(recordIndex), payout: replay ? 0 : matchPayout(recordIndex) });
+}
+
+/**
  * OVL10 0x0211057C..0x02110594 loads the team record's +0x00, +0x04 and +0x08
  * and treats each as a preset index, multiplying by 0x44 into the preset table
  * at 0x021105D4. A slot of -1 is skipped, and a team index of -1 yields nothing.

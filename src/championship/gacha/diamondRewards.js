@@ -30,7 +30,7 @@ export const DIAMOND_REWARDS = deepFreeze({
 export const FOUNDER_PACK = deepFreeze({
   key: "founder:v1",
   diamonds: 1000,
-  tickets: 5,
+  tickets: 10, // Owner 2026-12-20 (FOUNDER_ECONOMY_20261220): was 5
   items: [["auto:feed-core", 1], ["auto:clean-core", 1]],
   frame: "FOUNDER_GOLD",
   unlock: "FIRST_TOURNAMENT_MEDAL"

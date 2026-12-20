@@ -591,6 +591,7 @@
     "tests/championship-title-multilingual-contract-cases.mjs",
     "tests/championship-title-parade-size-cases.mjs",
     "tests/championship-title-progression-cases.mjs",
+    "tests/championship-title-replay-cases.mjs",
     "tests/championship-toolbar-layout-cases.mjs",
     "tests/championship-toolbar-point64-intake-cases.mjs",
     "tests/championship-tutorial-battle-recovery-cases.mjs",

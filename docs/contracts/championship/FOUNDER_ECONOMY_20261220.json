@@ -1,0 +1,35 @@
+{
+  "id": "FOUNDER_ECONOMY_20261220",
+  "classification": "OWNER_APPROVED_ADAPTATION: launch prices before 2026-12-25; smaller coin bags, the two royal cages from pulls only, the founder box's tickets and its own brag card frame, and one prize per title",
+  "amends": "docs/contracts/championship/DIAMOND_ECONOMY_20261102.json (rules.furnace, rules.founderBox); every rule not named here stands",
+  "saveField": {
+    "path": "none",
+    "migration": "none: no new key, no changed shape. A won title is read from progression.battleBadges and the founder box from progression.cyberGacha.claimed, both already in the save"
+  },
+  "rules": {
+    "coinBags": "one third of the old amounts, rounded: 位元幣小錢袋 10,000 (was 30,000), 位元幣中錢袋 20,000 (was 60,000), 位元幣暴富金箱 50,000 (was 150,000), 皇家位元幣金庫 150,000 (was 500,000). The second bag was called 位元幣回本金袋; it no longer returns the price of a pull, so its name changed. Pull prices and odds are unchanged",
+    "royalCages": "全自動皇家牧場 and 全自動星際動物園 leave the furnace: premium pulls only, at their old odds, with no gift after a number of pulls. The furnace keeps the feed core, the clean core and the royal core",
+    "founderBox": "1,000 diamonds, 10 tickets (was 5), one feed core, one clean core and the founder's brag card frame. No royal ranch",
+    "founderFrame": "the brag card of a tamer who holds the box wears the frame FOUNDER_GOLD outside the card, with the title 創始馴獸師 on its plate in the card's language. The card's own layout is unchanged. If the frame art cannot load, the plain card is drawn",
+    "titleReplay": "a title pays its prize once. A title already won may be entered again on its own days: no entry fee, no prize. Tickets, Sync EXP and the battle record work as before. A title that was entered and lost costs its fee again and still pays in full on the first win. A replay has no purse, so an armed bounty beacon is not offered, not used and stays armed for a match that pays"
+  },
+  "notChanged": [
+    "ROM tables and the native fee and payout rows (matchEntryFee, matchPayout)",
+    "gacha odds, pull prices and the ten-pull guarantee",
+    "the founder box's key, unlock condition and free playtest claim; a paid box needs its own contract",
+    "the Championship run's own prize",
+    "the save key and schemaVersion"
+  ],
+  "assets": {
+    "manifest": "assets/production/ui/brag-card-frames-r1/manifest.json",
+    "note": "original art drawn for this project; lossless WebP at the card's export size, and one small picture for the box"
+  },
+  "authorization": "Owner, 2026-12-20: coin bags one third; royal ranch and stellar zoo by pulls only, odds not raised, no gift; no royal ranch in the founder box; the frame choice left to the implementer (frame A); approval to build these items on a new branch. Payment, publishing and the official site are not part of this contract.",
+  "tests": [
+    "tests/championship-title-replay-cases.mjs",
+    "tests/championship-diamond-economy-cases.mjs",
+    "tests/championship-cyber-gacha-cases.mjs",
+    "tests/championship-social-brag-cases.mjs"
+  ],
+  "physicalDeviceAccepted": false
+}
