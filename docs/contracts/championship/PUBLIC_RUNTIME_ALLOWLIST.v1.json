@@ -156904,7 +156904,7 @@
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "a7fc60695e9d76d2d6a5e834e81d4fcac55afcc7f6aa71f4ab52d082219ad5fd"
+      "sha256": "f581fd2e79e3c33141d3261c3f8e75aaadbbbe2fbfdf626877d31b3d945581b1"
     },
     {
       "path": "src/championship/app/partnerListScreen.js",
@@ -158524,7 +158524,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-      "sha256": "762b51ce37ca7a28cd97cc2c4059c8bcc8dfaebab5d397a7adb4c766d5f1ff25"
+      "sha256": "9e565fd33553c657e2f9e1b1433aabdea8e157e95c4cef9adf9e04546ce36978"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
@@ -158884,7 +158884,7 @@
     },
     {
       "path": "src/championship/presentation/ranchThreeScene.js",
-      "sha256": "9543e9ede90c6ad1906c3c78b0d37e209f63c0e42401f63659085cb3fb31c133"
+      "sha256": "5cc112868a1603a495cb54117647ec199c805b1e7f5be02558a9a03de307ab17"
     },
     {
       "path": "src/championship/presentation/ranchWaterfalls.js",
@@ -159296,7 +159296,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-      "sha256": "fbc3d6415c8ae4f85e14fb9e193f6ac4e03e2feca9f0c127029c1b02e93fef15"
+      "sha256": "5a09e3c8cd346fe4f356430ccf0ab8177c963283d906b6f8d1c2f41f1b6a38cb"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
