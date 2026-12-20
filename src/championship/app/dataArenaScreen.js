@@ -1529,6 +1529,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     };
   }
   const relayFilmed = () => gameMode === "RELAY" && relayTrial;
+  let bossLandingPlayed=false;
   function handleEvents(events) {
     if (qa && events.length) {
       qaRecentEvents.push(...events.map(event => ({ ...event, matchId })));
@@ -1631,7 +1632,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'SUPER_CORE_ACTIVE': audio?.play('level'); tactical(t('arena.SUPER_CORE.active'), { tone: 'good', ms: 2400 }); break;
         case 'RIVAL_KO': audio?.play('kill'); break;
         case 'RELAY_INTRO': {
-          if (bossStage) { audio?.play('roar'); break; }
+          if (bossStage) { bossLandingPlayed=false; audio?.play('slam'); break; }
           // 3v3 trial: name the rival's style (流派) for this match.
           // ...and the AI player who brings it (its name from the text dictionary, in the reader's language).
           const rs = sim?.getSnapshot?.()?.relay?.rivalStyle ?? null, style = rs?.id ?? null;
@@ -1664,7 +1665,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           tone: event.mult > 1 ? 'crit' : 'info', key: `effective-${event.target}-${event.mult > 1}`, gap: 700 }); break;
         case 'ARENA_PRESSURE': if (sim.grid.map.basaltPilot) break; tactical(t('arena.VENT.pressure'), { tone: 'warn', key: 'arena-pressure' }); break;
         case 'PROP_DESTROYED': if (gameMode === 'RELAY' && !sim.grid.map.basaltPilot) tactical(t('arena.coverBroken'), { tone: 'warn', key: 'cover-broken' }); break;
-        case 'RELAY_END': releaseInputs(); break;
+        case 'RELAY_END':
+          if(bossStage && event.winner==='player') audio?.play('shatter');
+          releaseInputs(); break;
         case "LASER_HIT": audio?.play("hit"); break;
         case "ENEMY_KILLED": audio?.play("kill"); break;
         case "PLAYER_HIT":
@@ -1795,6 +1798,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           break;
         case "CANCEL": if (event.rule === "BARRIER_BLOCKS_SHOT") { audio?.playImpact({ guarded: true, pan: panOf(event.x) }); toast(t("fct.blocked"), { x: event.x, y: event.y - 40, tone: "good", key: "blocked", gap: 1200 }); } break;
         case "RIVAL_HIT": {
+          if(bossStage) {
+            const exposed=sim.getState().relay.boss.action==='REST';
+            if(exposed) audio?.play('crack');
+            audio?.playImpact({amount:exposed?38:6,guarded:!exposed,pan:panOf(event.x)});
+            break;
+          }
           const nowT = sim?.getState?.()?.time ?? 0;
           audioComboCount = nowT - audioComboAt <= 1.85 ? audioComboCount + 1 : 1;
           audioComboAt = nowT;
@@ -2001,7 +2010,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const state = sim.getState();
     audio?.setLaser(state.laser.firing && root.dataset.state === "PLAY" && !paused, state.laser.heat / sim.stats.heatCapacity);
     scene.setAimGuide?.(touchActive && root.dataset.state === "PLAY" ? aimGuide() : null);
-    if (bossStage) measureHill();
+    if (bossStage) {
+      measureHill();
+      const boss=state.relay?.boss;
+      if(boss?.action==='DOWN' && !bossLandingPlayed && boss.age>=.5) {
+        bossLandingPlayed=true;
+        audio?.play('slam');
+      }
+    }
     scene.render(dtMs, paused || replayPaused || document.hidden);
     revealFightersUnderHud();
     if (root.dataset.state !== "SELECT") updateHud();

@@ -1,7 +1,8 @@
+import { conquestPose, conquestEffects, tierFlakes } from './dataArenaBossConquest.js';
+import { createBossMat } from './dataArenaBossMat.js';
 import { breathAngle } from './dataArenaBossView.js';
 import { createUltimate, ultimatePose } from './dataArenaBossUltimate.js';
 import { createPbPartLibrary } from './dataArenaPbPartLibrary.js';
-import { createPbPixelBrush } from './dataArenaPbPixelBrush.js';
 import { court, courtRatio, bossWet, rimReach as reach, bossContains } from '../../modes/dataArena/dataArenaBossFight.js';
 
 // Move ids are preload keys for the shared PB library, never attacks given to
@@ -9,7 +10,7 @@ import { court, courtRatio, bossWet, rimReach as reach, bossContains } from '../
 const grove = {
   tag:'boss-grove/tag', mist:'boss-grove/haze', earth:'boss-grove/loose-earth',
   shelf:'boss-grove/shelf', husk:'boss-grove/husk',
-  packs:['boss-grove'], spike:'boss-grove/thornwood', fork:'boss-grove/root-fork',
+  packs:['boss-grove','boss-common'], spike:'boss-grove/thornwood', fork:'boss-grove/root-fork',
   blade:'boss-grove/sickle', glow:'boss-grove/sap-light',
   sources:['pb-321','pb-077','pb-078','pb-307','pb-242','pb-261','pb-199'],
   crack:'terrain/fault', turf:'grove/turf', wave:'terrain/seismic-front',
@@ -25,6 +26,7 @@ const grove = {
   hot:0xffed94, rim:0xf59f44, weak:0x86ffdd
 };
 const sea = {
+  packs:['boss-tide','boss-common'],
   sources:['pb-312','pb-315','pb-010','pb-298'],
   pool:'tidal/undertow', foam:'tidal/foam-ring', jet:'tidal/fountain', splash:'tidal/crown',
   bubble:'tidal/globule',
@@ -34,6 +36,7 @@ const sea = {
   mote:'arc-contact/contact-splinters', hot:0xfff6c7, weak:0xffed7e
 };
 const lava = {
+  packs:['boss-caldera','boss-common'],
   sources:['pb-020','pb-077','pb-078'],
   flame:'forge/flame-wake', plume:'forge/sacred-plume',
   orb:'forge/cinder-orb', bomb:'forge/lava-bomb', ash:'granite/salt-dust',
@@ -66,7 +69,7 @@ const fields = {
 function wholeCourt(g,k,w,age) { g.ultimate.draw(g,k,w,age); }
 export function bossArtSources(field) {
   const row=fields[field];
-  return [...new Set([row.kit,...Object.values(row.moves).map(m=>m.kit)].flatMap(k=>k?.sources??[]))];
+  return [...new Set([row.kit,...Object.values(row.moves).map(m=>m.kit)].flatMap(k=>k?.sources??[])), ...bossArtPacks(field)];
 }
 // Pack-only additions have no selectable move id. Warm the library's shared
 // decoded source after preloadPbMoveParts selects this match. No retained GPU
@@ -94,26 +97,30 @@ const at=(o,a,r)=>({x:o.x+Math.cos(a)*r,y:o.y+Math.sin(a)*r});
 export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,reducedMotion}) {
   const row=fields[field], sprites=[], cuts=[], names=new Map();
   const library=createPbPartLibrary(PIXI,ground,{addChild(sprite){sprites.push(sprite); objects.addChild(sprite);}});
-  const floor=new PIXI.Graphics(), sky=new PIXI.Graphics();
-  ground.addChild(floor); front.addChild(sky);
-  const under=createPbPixelBrush(floor), top=createPbPixelBrush(sky);
+  const floor=new PIXI.Graphics();
+  ground.addChild(floor);
+  const under=floor;
   for (const id of bossArtSources(field)) library.prepare(id);
-  for (const pack of bossArtPacks(field)) library.preparePack(pack);
   const limit=rich && !reducedMotion ? 48 : 32;
   let used=0, count=0, peak=0, stands=0, player, disposed=false, reward=null, foot=null, contacts=0;
-  let riseTexture, original, ambient=0;
+  let riseTexture, original, ambient=0, hit=null;
+  const opacity=a=>a<.36?.25:a<.76?.5:1;
   const air=(key,x,y,scale,alpha,rotation=0,phase=0)=>{
     if (!key || alpha<=.02) return;
     if (!names.has(key)) names.set(key,key.split('/'));
     const [pack,clip]=names.get(key);
-    if (library.draw(pack,clip,phase,snap(x),snap(y),{scale,alpha,rotation,layer:'under'})) ambient++;
+    if (library.draw(pack,clip,phase,snap(x),snap(y),{scale:3,alpha:opacity(alpha),layer:'under'})) ambient++;
   };
   function part(key,phase,x,y,scale=2,alpha=1,z=null,rotation=0,show=1,tint=0xffffff) {
     if (count>=limit || alpha<=.015 || show<=0) return;
+    // Existing PB parts keep their native texels. Only the authored axial
+    // passes (e.g. falling fire) turn. Off-axis travel follows the stamps.
+    scale=scale<0?-3:3;
+    rotation=Math.abs(rotation)===Math.PI/2?rotation:0;
     if (!names.has(key)) names.set(key,key.split('/'));
     const [pack,clip]=names.get(key);
     const ok=library.draw(pack,clip,clamp(phase),snap(x),snap(y),{
-      scale,alpha:clamp(alpha),rotation,layer:z==null?'under':'top'
+      scale:Math.abs(scale),flip:Math.sign(scale),alpha:opacity(alpha),rotation,layer:z==null?'under':'top'
     });
     if (!ok) return;
     count++;
@@ -133,8 +140,8 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       s.texture=cut;
       s.pivot.y-=f.height-cut.frame.height;
     }
-    if (z>=player.y && Math.abs(player.x-x)<54+s.texture.width*scale*.45 &&
-        y>player.y-105 && y-player.y<s.texture.height*scale+24) s.alpha*=.36;
+    if (z<3000 && z>=player.y && Math.abs(player.x-x)<54+s.texture.width*Math.abs(scale)*.45 &&
+        y>player.y-105 && y-player.y<s.texture.height*Math.abs(scale)+24) s.alpha=.25;
     used++;
     return true;
   }
@@ -142,23 +149,23 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
     if (part(...args)) stands++;
   }
   // Custom pixel silhouettes share the attack budget and actor depth pass.
-  const relief=row.kit===lava ? createCalderaArt(PIXI,ground,objects) : null;
+  const relief=row.kit===lava ? createCalderaArt(PIXI,ground,objects,library) : null;
   function show(node,x,y,alpha,z=null,height=0) {
     if(count>=limit || alpha<=.015) return;
     node.visible=true;
     node.x=snap(x);
     node.y=snap(y);
-    node.alpha=clamp(alpha);
+    node.alpha=opacity(alpha);
     if(z!=null) {
       node.zIndex=z;
       if(z>=player.y && Math.abs(player.x-x)<122 && y>player.y-114 && y-player.y<height+24)
-        node.alpha*=.23;
+        node.alpha=.25;
       stands++;
     }
     count++;
   }
-  const ultimate=createUltimate(PIXI,field,ground,objects);
-  const g={part,air,stand:standingPart,show,relief,under,top,ultimate,rich:limit===48,still:reducedMotion};
+  const ultimate=createUltimate(), mat=createBossMat(PIXI,ground,library,field,row.kit.packs[0],reducedMotion);
+  const g={mat,part,air,stand:standingPart,show,relief,under,ultimate,rich:limit===48,still:reducedMotion};
   return {
     // Restore before the reviewed controller samples even a held cel. Never
     // modify an atlas frame or give ownership of its source to the crop.
@@ -174,7 +181,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
         container.alpha=1;
         return;
       }
-      const t=.74+.26*clamp((time-.28)/1.25);
+      const t=.69+.31*clamp((time-.28)/1.25);
       container.visible=t>0;
       if (!t || t>=1) return;
       const src=original=sprite.texture;
@@ -194,20 +201,16 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
     },
     observe(event,time,state) {
       ultimate.observe(event,state);
+      if(event.type==='RIVAL_HIT') hit={time,open:state?.action==='REST'};
       if (event.type==='PERFECT_DODGE') reward={time};
       if (event.type==='BOSS_BEAT' && event.beat==='STEP') foot={...event,time};
       if (event.type==='PLAYER_HIT' && event.source==='BOSS_AREA' && !event.guarded) contacts++;
     },
     pose(sprite,state,body) {
+      if(conquestPose(sprite,state,reducedMotion)) return;
       if((state.warning??state.impact)?.shape==='ALL' && state.action!=='REST' && state.action!=='DOWN')
         return ultimatePose(sprite,state,field,reducedMotion);
       if(row.kit===lava) return lavaPose(sprite,state,reducedMotion,body);
-      if (state.action==='DOWN') {
-        const t=clamp((state.age-.08)/.88);
-        sprite.alpha*=1-t*t;
-        if (!reducedMotion) sprite.y+=88*t*t;
-        return;
-      }
       if(row.kit===sea) {
         const tex=sprite.texture, box=tex.trim??tex.orig;
         sprite.y-=(box.y+box.height-sprite.anchor.y*tex.orig.height)*sprite.scale.y;
@@ -250,27 +253,27 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       g.player=partner;
       g.partnerWaist=partnerWaist;
       ultimate.reset(battle);
+      mat?.begin(battle);
       g.waist=waist;
       g.body=body;
-      library.beginFrame(); floor.clear(); sky.clear();
+      library.beginFrame(); floor.clear();
       player=partner; used=stands=ambient=0;
-      // The four edge copies share the phone's attack budget.
-      count=battle.tier && battle.tier!=='NORMAL' ? 4 : 0;
+      // Charge the visible mat and actor edge to the attack pool.
+      count=(mat?.visible?1:0)+(battle.action!=='DOWN' && battle.tier && battle.tier!=='NORMAL'?1:0);
       const w=battle.warning??battle.impact, move=row.moves[w?.shape], kit=move?.kit??row.kit;
       relief?.reset();
       const sweep=w?.shape==='ALL' && battle.action!=='DOWN';
       if(sweep) {
         if(backdrop) backdrop.tint=0x535476;
-      } else if(relief) caldera(g,kit,battle,body,time,backdrop,foot);
-      else if(row.kit===sea) shoal(g,kit,battle,body,time,backdrop);
-      else if(backdrop && reducedMotion) backdrop.tint=0xffffff;
-      if (!sweep && !reducedMotion && row.kit.tag) {
-        if (backdrop) {
-          const shade=battle.phase===1 ? 0 : battle.phase===2 && battle.action==='PHASE' ? ease(battle.age/.82) : 1;
-          backdrop.tint=(255-Math.round(28*shade))<<16 | (255-Math.round(62*shade))<<8 | 255;
-        }
+      } else {
+        const level=(battle.phase??1)-1;
+        if(backdrop) backdrop.tint=level===0?0xffffff:row.kit===sea?(level===1?0xb7ccec:0x838abd):
+          row.kit===lava?(level===1?0xffcda6:0xe39178):level===1?0xeadbff:0xcfa8f4;
+        if(row.kit===sea) shoal(g,kit,battle,body,time);
+      }
+      if (!sweep && battle.action!=='DOWN' && !reducedMotion && row.kit.tag) {
         hillLife(air,kit,battle,body,time,opening,foot,rich);
-        if (opening) arrive(g,kit,body,time);
+
       }
       if (w && battle.action!=='DOWN') {
         const age=battle.warning ? -battle.left : w.age;
@@ -278,23 +281,33 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
         move.draw(g,kit,w,age);
       }
       if (battle.action==='REST' && !battle.impact) rest(g,kit,body,battle.age);
-      if (row.kit===grove && battle.action==='PHASE') phase(g,kit,body,battle.age/.82);
-      if (row.kit===grove && battle.action==='DOWN') defeat(g,kit,body,battle.age);
       if (foot && time-foot.time>=.29) foot=null;
       if (foot && kit.dust && !reducedMotion) part(kit.dust,(time-foot.time)/.29,foot.x,foot.y,2,.68);
       if (reward && time-reward.time>=.44) reward=null;
       if (reward) rewardGlint(g,kit,player,(time-reward.time)/.44);
+      if(hit && time-hit.time>=.29) hit=null;
+      conquestEffects(g,kit,body,time,opening,hit);
+      tierFlakes(g,body,time);
+      mat?.flush();
       peak=Math.max(count,peak);
     },
     warmPages() {
       library.beginFrame();
       const kit=row.kit;
+      for(const name of bossArtPacks(field)) {
+        const source=library.sheet(name);
+        if(!source) continue;
+        for(const [clip,ids] of Object.entries(source.data.clips)) {
+          for(let i=0;i<ids.length;i++) library.frame(name,clip,(i+.5)/ids.length);
+        }
+        air(name+'/'+Object.keys(source.data.clips)[0],court.x,court.y,3,1);
+      }
       for(const key of Object.values(kit).flat()) {
         if(typeof key==='string' && key.includes('/')) air(key,court.x,court.y,1,1);
       }
     },
     diagnostics:()=>({live:count,ambient,stands,peak,limit,contacts,misses:library.misses(),draws:library.drawCount(),
-      guardCue:ultimate.cue(),...(relief && {columns:relief.columns})}),
+      guardCue:ultimate.cue(),packs:bossArtPacks(field).filter(name=>library.ready(name)),...(relief && {columns:relief.columns})}),
     dispose(){
       if(disposed)return;
       disposed=true;
@@ -303,8 +316,9 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       original=riseTexture=null;
       for(const tex of cuts) tex?.destroy(false);
       ultimate.dispose();
+      mat?.dispose();
       relief?.dispose();
-      library.dispose(); floor.destroy(); sky.destroy();
+      library.dispose(); floor.destroy();
       sprites.length=cuts.length=count=ambient=0; names.clear();
     }
   };
@@ -335,21 +349,6 @@ function hillLife(air,k,battle,body,time,opening,step,rich) {
     air(k.tag,x,y,2,fade,a+.014*(hop+shake)+gust*7);
   }
 }
-function arrive(g,k,b,t) {
-  if (t<.34 || t>=1.78) return;
-  const close=ease((t-.34)/.72), fade=clamp((1.78-t)/.38);
-  for(let i=0;i<8;i++) {
-    const a=i*tau/8+.08*Math.sin(i*3), p=at(b,a,325-259*close);
-    g.part(k.root,close,p.x,p.y,3,fade*clamp(close*4),null,a+Math.PI);
-    if(t>.74) g.part(k.turf,close,p.x,p.y,2,fade,p.y+3,a);
-  }
-  const lift=clamp((t-.71)/.76);
-  if (lift>0) {
-    g.part(k.glow,0,b.x,b.y,5,Math.sin(lift*Math.PI)*.85);
-    g.part(k.dust,lift,b.x,b.y,4,fade,b.y+10);
-  }
-}
-
 // All times are offsets to the simulation's one LAND step. The same clock
 // stops for hit-stop, a swap film, pause and replay. No queued animation work.
 function anticipate(g,k,p,age,windup,angle,index) {
@@ -360,17 +359,9 @@ function anticipate(g,k,p,age,windup,angle,index) {
   const q=at(p,tilt+side*1.39,11+index%3*7);
   g.part(k.crack,t,p.x,p.y,index%3===1?2:3,.26+.66*t,null,tilt);
   g.part(k.turf,t,q.x+tremor,q.y,2,.34+.56*t,null,tilt*.38);
-  if (t>.32) {
-    const end=at(q,tilt+side*.36,(t-.32)*75);
-    const mid=at(q,tilt-side*.21,(t-.32)*44);
-    // A dark fissure with a sunlit lip. Keep the ends away from clean gaps.
-    if (bossContains(g.warning,q) && bossContains(g.warning,mid) && bossContains(g.warning,end)) {
-      g.under.poly([p.x,p.y,q.x,q.y,mid.x,mid.y,end.x,end.y],false)
-        .stroke({width:7,color:0x35192a,alpha:.84});
-      g.under.poly([q.x,q.y-4,mid.x,mid.y-4,end.x,end.y-4],false)
-        .stroke({width:3,color:k.hot,alpha:t});
-    }
-    if (!g.still) g.part(k.dust,t*.77,q.x,q.y,1,.7*t,null,tilt);
+  if(t>.32) {
+    g.part('boss-grove/seam1',t*.4,q.x,q.y,3,t);
+    if(!g.still) g.part(k.dust,t*.77,q.x,q.y,1,.7*t);
   }
 }
 function debris(g,list,p,age,n,radius,phase=0,seeds=false) {
@@ -447,8 +438,7 @@ function circle(g,k,w,age) {
         g.part(k.dust,age*2,p.x,p.y,3,.8-age*1.6);
       }
       const q=at(w,a,w.inner+19);
-      g.under.moveTo(q.x,q.y).lineTo((q.x+p.x)/2+12,(q.y+p.y)/2-13).lineTo(p.x,p.y)
-        .stroke({width:8,color:0x572833,alpha:clamp(1-age*2)});
+      g.mat?.stamp('boss-grove','seam1',Math.min(5,2+Math.floor(age*7)),(q.x+p.x)/2,(q.y+p.y)/2);
     }
   }
 }
@@ -485,26 +475,15 @@ function sweep(g,k,w,age) {
     anticipate(g,k,at(w,a,Math.min(reach(w,a),w.radius)*.76),age,w.windup,a,i);
   }
   if (age<-.46 || fade<=0) return;
-  // The three passes of the PB whip are rasterised by the PB brush. The
-  // curled tip leads the leaves. Start at the arm, not at the actor's feet.
+  // Leaf clusters follow the forelimb. Their direction comes from the path.
   const extension=ease((age+.46)/.36)*clamp((.30-age)/.16);
   const sx=g.waist?.handX??w.x, sy=g.waist?.handY??w.y-122;
   const tip=at(w,end,Math.min(reach(w,end)-14,w.radius-18));
-  const path=[];
-  for (let i=0;i<=12;i++) {
-    const v=i/12, bend=Math.sin(v*Math.PI)*extension;
+  if(extension>.05) for(let i=1;i<=10;i++) {
+    const v=i/10,bend=Math.sin(v*Math.PI)*extension;
     const x=sx+(tip.x-sx)*v*extension+Math.sin(end)*bend*56;
     const y=sy+(tip.y-sy)*v*extension-Math.cos(end)*bend*46-26*bend;
-    path.push(x,y);
-    if (extension>.18 && i%2===1) g.part(k.thorn,0,x,y,4,fade,2000,end+(i%2?1:-1));
-    if (extension>.12 && i===12) g.part(k.tip,0,x,y,5,fade,2000,end);
-  }
-  if (extension>0) for (const [color,width] of [[0x311a24,48],[0xaa5425,36],[0xffbb45,13]]) {
-    for(let i=2;i<path.length;i+=2) {
-      g.top.moveTo(path[i-2],path[i-1]).lineTo(path[i],path[i+1])
-        .stroke({color,width:width*(1-i/44),alpha:fade});
-    }
-    for(let i=1;i<path.length;i+=2) path[i]-=3;
+    g.part(i===10?k.tip:i%2?k.thorn:k.blades[i%4],u,x,y,3,fade,2000);
   }
   for (let i=0;i<3;i++) {
     const a=end-.03-i*.32;
@@ -555,10 +534,7 @@ function slam(g,k,w,age) {
     if(age<0) anticipate(g,k,p,age,w.windup,a,i);
     else {
       const lift=clamp(1-age/.52), h=(.38+Math.sin(lift*Math.PI))*lift*(75+i%3*26);
-      const mx=(p.x+point.x)/2+24*Math.sin(i*15), my=(p.y+point.y)/2+29*Math.cos(i*9);
-      for(const [width,color] of [[9,0x4a2530],[3,k.hot]]) {
-        g.under.poly([point.x,point.y,mx,my,mx+27,my+13,p.x,p.y],false).stroke({color,width,alpha:fade});
-      }
+      g.mat?.stamp('boss-grove','seam1',Math.min(5,2+Math.floor(age*8)),(p.x+point.x)/2,(p.y+point.y)/2);
       g.part(k.wave,age*2,p.x,p.y,3,fade,null,a);
       // Keep the strata face upright while the shelf tips away from the crater.
       g.part(k.shelf,i%2,p.x,p.y-h,i%3===1?3:2,Math.sqrt(fade),p.y,Math.cos(a)*(.16+age));
@@ -572,94 +548,36 @@ function slam(g,k,w,age) {
   }
 }
 function rest(g,k,b,age) {
-  const t=g.still ? .5 : .5-.5*Math.cos(age*tau*1.2);
   for(const d of [-1,1]) {
-    const x=b.x+d*(164+21*t);
-    for(const [off,color,width] of [[0,0x194654,17],[0,k.weak,9],[32,k.weak,6]]) {
-      g.under.poly([x+d*(off+21),b.y-26,x+d*off,b.y,x+d*(off+21),b.y+26],false).stroke({color,width});
-    }
-    g.part(k.mote,t,x,b.y-46*t,2,.95);
+    const t=g.still?.45:(age*1.3+.18*d+1)%1;
+    g.part('boss-common/fleck1',.67+.3*t,b.x+d*136,b.y-72-36*t,3,1,b.y+4);
   }
-}
-function phase(g,k,b,t) {
-  const fade=clamp(4*(1-t));
-  g.part(k.glow,0,b.x,b.y,6,fade);
-  g.part(k.back,t,b.x,b.y-58,5,fade);
-  g.part(k.light,t,b.x,b.y-58,5,fade,2000);
-  for(let i=0;i<6;i++) {
-    const a=i*tau/6;
-    const p=at(b,a,148+ease(t)*95);
-    g.part(k.flash,t*.69,p.x,p.y-120,2,fade,2001,a);
-  }
-  for(let i=0;i<(g.rich?16:8);i++) {
-    const a=i*2.4+(g.still?0:3*t), p=at(b,a,100+110*ease(t));
-    g.part(k.blades[i%4],t,p.x,b.y+(p.y-b.y)*.46-324*t*t,3,fade,p.y,a);
-  }
-}
-function defeat(g,k,b,age) {
-  const t=clamp(age/1.22), fade=Math.sin(Math.PI*t);
-  if(t>=1) return;
-  for(let i=-3;i<=3;i++) {
-    const x=b.x+i*34, width=(i%2?8:14)*fade, height=(230+95*Math.cos(i*3))*ease(t*2);
-    for(const [w,color,alpha] of [[width*2.5,k.rim,.24],[width,k.hot,.8]]) {
-      g.top.poly([x-w,b.y,x+w,b.y,x+i*30+w,b.y-height,x+i*30-w,b.y-height]).fill({color,alpha:alpha*fade});
-    }
-    g.part(k.mote,t,x,b.y-height,3,fade,b.y+2);
-  }
-  debris(g,[k.flake,...k.blades],b,Math.max(0,age-.32)*.66,g.rich?18:7,206);
 }
 
-// The main refuge stays readable while the running foam closes in. Hide
-// inside arcs when two retreats meet, and don't paint a crest across sand.
 function undertow(g,k,w,age) {
-  const t=clamp(1+age/w.windup), wet=bossWet(w,t);
-  const fade=clamp(1-age/.58);
-  // Trace the exposed boundary of the union. The inner dark shelf,
-  // turquoise lip and torn white foam reach each rim on the LAND beat.
-  for(const [i,p] of wet.holes.entries()) {
-    const n=Math.min(100,Math.ceil(p.r*.31)), swell=Math.max(0,age);
-    let last;
-    for(let j=0;j<=n;j++) {
-      const a=tau*j/n, scallop=Math.sin(13*a+i+5*t)+.6*Math.cos(21*a-3*t);
-      const drawBack=20*ease(t)+62*ease(swell/.53);
-      const q=at(p,a,p.r+12+drawBack+6*scallop+10*Math.sin(4*a+i));
-      if(courtRatio(q.x,q.y)>1 || wet.holes.some(h=>h!==p && Math.hypot(h.x-q.x,h.y-q.y)<h.r+14)) {
-        last=null;
-        continue;
-      }
-      if(last) {
-        const span=(width,color,alpha)=>g.under.moveTo(last.x,last.y).lineTo(q.x,q.y)
-          .stroke({width,color,alpha:alpha*fade});
-        span(19,0x189db3,.67);
-        if(scallop>-.85) span(scallop>.3?11:5,0xdafff5,.96);
-        if(scallop>.52) g.under.rect(q.x+17*Math.cos(a),q.y+17*Math.sin(a),7,5)
-          .fill({color:0xf5ffff,alpha:.86*fade});
-      }
-      last=q;
+  const t=clamp(1+age/w.windup), fade=age<0?1:clamp(1-age/.59);
+  const wet=bossWet(w,t);
+  for(const [i,p] of w.dry.entries()) {
+    const size=p.r<109?0:1, frame=age<0?2:Math.min(5,2+Math.floor(age*7));
+    if(fade>0) g.part('boss-tide/bank'+size,frame/6,p.x,p.y,i===1?-3:3,fade);
+    for(let j=0;j<7;j++) {
+      const a=tau*j/7+i*.62, q=at(p,a,p.r+26);
+      if(courtRatio(q.x,q.y)>1 || wet.holes.some(h=>h!==p && Math.hypot(h.x-q.x,h.y-q.y)<h.r+4)) continue;
+      g.part('boss-tide/rim0',((j+Math.floor(t*8))%4)/6,q.x,q.y,3,fade);
     }
-    const parts=g.rich?9:6;
-    for(let j=0;j<parts;j++) {
-      const a=tau*j/parts+i*2.7, q=at(p,a,p.r+56+swell*126);
-      if(courtRatio(q.x,q.y)>1 || wet.holes.some(h=>h!==p && Math.hypot(h.x-q.x,h.y-q.y)<h.r+40)) continue;
-      g.part(k.wash,(t*2+j*.31+swell)%1,q.x,q.y,1,fade*.93,null,a-Math.PI/2);
-      if(j%2 && age>=0) g.part(k.splash,age*2,q.x,q.y,1,fade,null,a+Math.PI/2);
-    }
-  }
-  if(t<.42) for(const p of w.old) {
-    g.part(k.pool,t*2.3,p.x,p.y,2,.9);
-    g.part(k.splash,t*2.3,p.x,p.y,2,clamp(2-t*5));
   }
 }
 
-function bolt(ink,x,y,endX,endY,alpha,thin=false) {
-  const points=[x,y,x+18+(endX-x)*.3,y+(endY-y)*.35,x-15+(endX-x)*.5,y+(endY-y)*.51,
-    x+14+(endX-x)*.7,y+(endY-y)*.69,endX,endY];
-  for(const [width,color] of [[thin?8:27,0x5f36d0],[thin?4:14,0xffc732],[thin?3:6,0xfffee0]])
-    ink.poly(points,false).stroke({color,width,alpha});
+// A small, fixed glint joins two successive electric splashes.
+function bolt(g,a,b,t) {
+  const n=Math.max(2,2*Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/122));
+  for(let j=1;j<n;j++) {
+    const x=snap(a.x+(b.x-a.x)*j/n),y=snap(a.y+(b.y-a.y)*j/n);
+    g.mat?.stamp('boss-tide','seam0',(j+Math.floor(t*9))%4,x,y);
+    g.under.rect(x-3,y,9,3).rect(x,y-3,3,9).fill({color:0xffef88});
+  }
 }
 
-// w.clock stops advancing at the final part. Reconstruct the short foam
-// tails of the previous beats from the score, without scheduling timers.
 function breakers(g,k,w,age) {
   const chain=w.shape==='CHAIN', clock=w.clock+Math.max(0,age);
   for(let i=0;i<w.parts.length;i++) {
@@ -671,8 +589,8 @@ function breakers(g,k,w,age) {
     if(chain) {
       if(dt<.085) {
         const prior=w.parts[i-1]??w;
-        bolt(g.under,prior.x,prior.y,p.x,p.y,fade);
-        for(const d of [-1,1]) bolt(g.under,p.x,p.y,p.x+d*59,p.y-45+d*25,fade,true);
+        bolt(g,prior,p,t);
+
         g.part(k.core,t,p.x,p.y-7,4,fade);
       }
       g.part(k.spark,t,p.x,p.y-23,3,fade);
@@ -707,18 +625,12 @@ function breakers(g,k,w,age) {
         // A short fork at the far end keeps the direction legible on a crop.
         const dest=w.parts[i+1];
         if(dest) {
-          const dir=Math.atan2(dest.y-p.y,dest.x-p.x);
-          const tip=at(p,dir,Math.hypot(dest.x-p.x,dest.y-p.y)*.82);
-          bolt(g.under,p.x,p.y,tip.x,tip.y,1,true);
-          for(const d of [-1,1]) {
-            const branch=at(tip,dir+Math.PI+d*.55,31);
-            g.under.moveTo(branch.x,branch.y).lineTo(tip.x,tip.y).stroke({color:0xffef88,width:6,alpha:1});
-          }
+          bolt(g,p,dest,t);
         }
         const src=previous??w, angle=Math.atan2(p.y-src.y,p.x-src.x);
         const lead=previous?clamp(1+(clock-p.at)/(p.at-previous.at)):ease(t);
         const q=at(src,angle,Math.hypot(p.x-src.x,p.y-src.y)*lead);
-        bolt(g.under,src.x,src.y,q.x,q.y,.88,true);
+        bolt(g,src,q,t);
         g.part(k.arc,t,q.x,q.y,2,1,null,angle);
         g.part(k.core,t,q.x,q.y,3,1);
       }
@@ -735,34 +647,15 @@ function breakers(g,k,w,age) {
   }
 }
 
-// Water, not a limb: it leaves the tail as a thin stream, swells past the safe bore, bends back against the
-// swing, runs out to a thin tip and carries foam on its front.
 function whip(g,w,end,speed,alpha,age) {
-  const length=Math.min(w.outer,reach(w,end))-36, n=14, spine=[];
-  const solid=age!=null;
-  for(let i=0;i<=n;i++) {
-    const s=i/n, a=end-.62*speed*s*s+.035*Math.sin(s*8-(age??0)*22), r=30+(length-30)*s, q=at(w,a,r), full=clamp((r-60)/(w.inner-40));
-    const wide=(13+47*full*full*(3-2*full))*(s>.66 ? 1-.9*(s-.66)/.34:1);
-    spine.push({x:q.x,y:q.y-26*(1-s)**2,nx:-Math.sin(a),ny:Math.cos(a),wide});
+  const length=Math.min(w.outer,reach(w,end))-36;
+  let q=w;
+  for(let i=1;i<=12;i++) {
+    const u=i/12,a=end-.62*speed*u*u;
+    q=at(w,a,30+(length-30)*u);
+    g.mat?.stamp('boss-tide','rim'+(i<4?0:i<9?1:2),age==null?0:1+(i%3),q.x,q.y,alpha>.5?1:.25);
   }
-  const band=(from,to,color,strength)=>{
-    const edge=(v,k)=>[v.x+v.nx*v.wide*k,v.y+v.ny*v.wide*k];
-    g.under.poly([...spine.flatMap(v=>edge(v,to)),...[...spine].reverse().flatMap(v=>edge(v,from))],true)
-      .fill({color,alpha:alpha*strength});
-  };
-  if(!solid) { band(-.8,.8,0x55d5e6,1); return spine.at(-1); }
-  band(-1.16,1.16,0x0d4578,.92);
-  band(-1,1,0x168fc4,.96);
-  band(-.12,1,0x3fc6e2,.96);
-  band(.5,1,0x98f1f2,.96);
-  const run=Math.floor(age*26);
-  for(const [side,color,width] of [[-.56,0x57cfe6,6],[.2,0xc9fbf7,6],[1.02,0xf6ffff,11]]) for(let i=1;i<=n;i++) {
-    if((i+run*(side>1?0:1)+Math.round(side*9)+40)%(side>1?5:4)===0) continue;
-    const a=spine[i-1], b=spine[i];
-    g.under.moveTo(a.x+a.nx*a.wide*side,a.y+a.ny*a.wide*side).lineTo(b.x+b.nx*b.wide*side,b.y+b.ny*b.wide*side)
-      .stroke({color,width:b.wide<14 ? 4:width,alpha});
-  }
-  return spine.at(-1);
+  return q;
 }
 
 function tail(g,k,w,age) {
@@ -817,162 +710,50 @@ function breach(g,k,w,age) {
   }
 }
 
-// Follow the swimmer's velocity, including the submerged approach. The
-// actor's shadow is still owned by the scene when its cel is hidden.
-function shoal(g,k,b,body,time,backdrop) {
-  const win=b.action==='DOWN', storm=win?0:b.phase-1;
-  const dark=storm-(storm && b.action==='PHASE' && !g.still ? 1-ease(b.age/.82) : 0);
-  if(backdrop) {
-    const gleam=!g.still && storm===2 ? 26*(1-clamp(time%5.1/.24))**2:0;
-    backdrop.tint=(255-Math.round(75*dark-gleam))<<16 |
-      (255-Math.round(57*dark-gleam))<<8 | (255-Math.round(28*dark-gleam));
+function shoal(g,k,b,body,time) {
+  if(b.action==='DOWN') return;
+  if(!g.still && b.phase>1) for(let i=0;i<12;i++) {
+    const t=(time*1.7+i*.618)%1;
+    g.air(k.rain,body.x-634+i*693%1420-112*t,body.y-490+860*t,3,.5);
   }
-  if(storm===2 && !g.still) {
-    for(let i=0;i<10;i++) {
-      const a=i*tau/10, x=court.x+court.rx*Math.cos(a), y=court.y+court.ry*Math.sin(a);
-      g.air(k.wash,x,y,3,.72,a+1.57,g.still?0:(time*.82+i*.17)%1);
-    }
-    const flash=time%5.1;
-    if(flash<.19) bolt(g.under,court.x+336,-212,court.x+260,24,.74*(1-flash/.19));
-  }
-  if(storm && !g.still) for(let i=0;i<(storm===2?12:7);i++) {
-    const fall=(time*1.7+.618*i)%1;
-    const x=body.x-634+(i*693)%1420-112*fall, y=body.y-490+860*fall;
-    g.air(k.rain,x,y,storm===2?3:2,storm===2 ? .7:.39);
-    if(storm===2) {
-      for(let j=0;j<3;j++) {
-        const u=x+j*89, v=y+(j*301)%467-144;
-        g.under.moveTo(u,v).lineTo(u-13,v+38).stroke({color:0xa7eaff,width:3,alpha:.39});
-      }
-    }
-  }
-  if(win) {
-    const t=clamp(b.age/1.2);
-    for(let i=0;i<7;i++) {
-      const x=body.x+(i-3)*104;
-      g.under.poly([x,body.y+182,x+36,body.y+182,x+278,body.y-586,x+260,body.y-586])
-        .fill({color:0xffecae,alpha:.19*t});
-    }
-    if(t<1) g.part(k.wash,t,body.x,body.y,5,1-t);
-    return;
-  }
-  const swim=b.action==='WALK', cycle=g.still ? .3:(time*1.34)%1;
-  const a=Math.atan2(body.vy,body.vx)+Math.PI;
-  if(swim) for(const d of [-1,1]) {
-    const q=at(body,a+d*.47,102);
-    g.part(k.wash,cycle,q.x,q.y,2,.77,null,a+d*.47);
-  }
-  if(b.submerged) {
-    g.under.ellipse(body.x,body.y,107,46).fill({color:0x082440,alpha:.7});
-    for(let i=0;i<6;i++) {
-      const q=at(body,i*2.4,42+i*8), t=(cycle+.41*i)%1;
-      g.part(k.bubble,t,q.x,q.y-64*t*t,1,1-t*t);
-    }
-  } else {
-    g.part(k.foam,cycle,body.x,body.y,4,.72);
-    if(b.action==='PHASE'||b.action==='ENTER') {
-      const t=clamp(b.age/.82);
-      for(const d of [-1,1]) g.part(k.splash,t,body.x+112*d,body.y,2,1-t*t,body.y+5);
-    }
-  }
+  const cycle=g.still?.3:time*1.34%1;
+  if(b.submerged) g.part('boss-tide/fin0',cycle,body.x,body.y,3);
+  else g.part(k.foam,cycle,body.x,body.y,3,.5);
 }
 
 function rewardGlint(g,k,p,t) {
-  const y=p.y-162-28*ease(t);
-  for(const d of [-1,1]) {
-    g.part(k.mote,t,p.x+d*48,y+12,2,1-t*t,2010);
-    g.top.poly([p.x+d*40,y,p.x+d*21,y+19,p.x,y+10,p.x+d*22,y+3])
-      .fill({color:k.weak,alpha:1-t*t});
-  }
-  g.top.poly([p.x,y-26,p.x+16,y,p.x,y+26,p.x-16,y]).fill({color:0x204237,alpha:1-t*t});
-  g.top.poly([p.x,y-21,p.x+11,y,p.x,y+20,p.x-11,y]).fill({color:k.hot,alpha:1-t*t});
+  g.part('boss-common/hit1',.51+t*.49,p.x,p.y-154-30*ease(t),3,1,2010);
 }
 
-
-// These are authored once on the PB grid. Only depth, transforms and opacity
-// change in play. No texture or ticker of their own.
-function createCalderaArt(PIXI,ground,objects) {
-  const pool=[];
-  function make(parent,label,paint) {
-    const node=new PIXI.Graphics();
-    node.label=label;
-    paint(createPbPixelBrush(node));
-    parent.addChild(node);
-    node.visible=false;
-    pool.push(node);
-    return node;
+// These fixed slots cannot be displaced by the optional spray pool.
+// scaleX/Y describe the authored footprint in cells, independently of the
+// display transform (always ±3). Both stomp beats share a baseline.
+function createCalderaArt(PIXI,ground,objects,library) {
+  const slots=[];
+  function slot(parent,label) {
+    const sprite=new PIXI.Sprite();
+    parent.addChild(sprite);
+    sprite.visible=false;
+    sprite.label=label;
+    slots.push(sprite);
+    return sprite;
   }
-  const veins=make(ground,'caldera seams',ink=>{
-    // Disconnected, forked seams. Leave the exact centre unbroken.
-    for(let i=0;i<15;i++) {
-      const angle=i*tau/15+.18*Math.sin(i*8);
-      let prev;
-      for(let j=0;j<=10;j++) {
-        const r=.94-(.57+.26*Math.sin(i*5.4))*j/10;
-        const a=angle+.047*Math.sin(i*17+j*4.1)+.095*Math.cos(i+j*.52);
-        const x=court.x+court.rx*r*Math.cos(a),y=court.y+court.ry*r*Math.sin(a);
-        if(prev && (i+j*3)%11!==0) {
-          const line=(color,width,alpha)=>ink.moveTo(prev.x,prev.y).lineTo(x,y).stroke({color,width,alpha});
-          line(0x370e18,r>.57?10:5,.8*r);
-          line(0xff7628,r>.57?5:3,.47+.52*r);
-          if(r>.55 && j%3!==0) line(0xffe991,3,.8*r);
-          if((j+i)%4===0) {
-            const fork=at({x,y},a+2.12,55*r+22);
-            ink.moveTo(x,y).lineTo(fork.x,fork.y).lineTo(fork.x-39*Math.cos(a),fork.y-34*Math.sin(a))
-              .stroke({color:0xff9a48,width:3,alpha:.7*r});
-          }
-        }
-        prev={x,y};
-      }
-    }
-  });
-  const print=make(ground,'three talons',ink=>{
-    // Splayed toes with deep clefts, narrow instep and a round heel.
-    const sole=[-26,79,-44,62,-47,33,-80,9,-98,-28,-100,-62,-69,-46,-36,-16,
-      -28,-22,-26,-61,0,-106,24,-64,29,-21,37,-17,65,-45,99,-63,96,-26,
-      80,9,47,33,44,60,26,79,0,86];
-    ink.poly(sole).stroke({width:12,color:0xffce57});
-    ink.poly(sole).fill(0x1d1021);
-    ink.poly([-34,43,-10,49,23,41,36,27,29,60,7,76,-19,69]).fill(0x09091a);
-    for(const side of [-1,1]) {
-      ink.poly([side*94,-53,side*67,-35,side*80,-18]).fill(0x09091a);
-    }
-    ink.poly([0,-94,-16,-59,14,-59]).fill(0x09091a);
-  });
-  const slabs=Array.from({length:27},(_,i)=>make(objects,'heaved basalt',ink=>{
-    // Break the slab diagonally, then split the cap and exposed face.
-    const lip=7+(i*19)%38, tilt=3+(i*13)%42, notch=(i*11)%30-20;
-    const face=(color,...points)=>ink.poly(points).fill(color);
-    face(0x211829,-47,0,-42,-38,-52+tilt,-79,lip,-100,54+tilt,-88,49+tilt,-54,44,-27,50,-5,25,3);
-    face(0x423349,-39,-9,-34,-43,-46+tilt,-74,16,-66,14,-39,-3,-12);
-    face(0x705766,-39+tilt,-71,8,-64,-18,-52,-34,-21);
-    face(0x342739,17,-61,48+tilt,-82,40+tilt,-55,37,-37,12,-14,-5,-8);
-    face(0x604d60,21,-54,41+tilt,-72,38,-51,7,-27);
-    face(0xab8580,-47+tilt,-78,lip,-96,48+tilt,-87,15,-62,notch,-69);
-    face(0xe5bd98,-43+tilt,-78,lip,-96,48+tilt,-87,lip,-85,notch,-74);
-    face(0xffedbf,-46+tilt,-79,lip,-99,lip+22,-92,lip,-92);
-    face(0x2b1f32,lip,-97,lip-15,-83,lip-6,-83,notch,-66,lip+4,-85,lip-4,-85);
-    face(0x967777,-43,-4,-25,-22,-9,-25,-28,-13);
-    face(0x160f26,-29,-2,2,-17,15,-9,39,-24,28,0);
-    if(i%3!==1) {
-      face(0x251d30,-57,0,-53,-26,-35,-38,-21,-30,-18,-2);
-      face(0x755867,-51,-25,-35,-36,-24,-30,-36,-21);
-      face(0xce9b89,-51,-25,-35,-36,-29,-33);
-    }
-  }));
-  const chunks=Array.from({length:12},(_,i)=>make(objects,'bomb fragment',ink=>{
-    const r=[32,15,24,38,20,11][i%6], u=i%2?.52:.15;
-    const facet=(color,...pts)=>ink.poly(pts.map(v=>v*r)).fill(color);
-    facet(0x281827,-1,-.38,-u,-1,.61,-.82,1,.22,.36,.89,-.68,.69);
-    facet(0x664453,-.84,-.32,-u,-.87,.63,-.64,.25,.38,-.53,.56);
-    facet(0x996052,-.82,-.34,-u,-.91,.54,-.66,.16,-.14);
-    facet(0xffb351,-.83,-.32,-u,-.93,.62,-.7,-u,-.65);
-    facet(0x412c40,.14,-.09,.61,-.64,.83,.2,.28,.74,-.44,.59);
-    facet(0xffe398,-.83,-.38,-u,-.91,-u,-.71);
-  }));
-  return {veins,print,slabs,chunks,columns:0,
-    reset(){for(const node of pool) node.visible=false;this.columns=0;},
-    dispose(){for(const node of pool) node.destroy();pool.length=slabs.length=chunks.length=this.columns=0;}
+  return {
+    columns:0,
+    print:slot(ground,'three talons'),
+    slabs:Array.from({length:27},()=>slot(objects,'heaved basalt')),
+    chunks:Array.from({length:12},()=>slot(objects,'bomb fragment')),
+    pose(s,key,f,sign=1) {
+      const cel=library.frame('boss-caldera',key,f/6);
+      if(!cel) return;
+      s.texture=cel.texture;
+      s.pivot.set(cel.pivotX,cel.pivotY);
+      s.scale.set(sign*3,3);
+      s.scaleX=sign*s.texture.width;
+      s.scaleY=s.texture.height;
+    },
+    reset(){for(const node of slots) node.visible=false;this.columns=0;},
+    dispose(){for(const node of slots) node.destroy();slots.length=0;}
   };
 }
 
@@ -1012,80 +793,15 @@ function lavaPose(sprite,b,still,body) {
   }
 }
 
-function caldera(g,k,b,body,time,backdrop,foot) {
-  const down=b.action==='DOWN', clear=down?ease(b.age/.78):0;
-  const level=(b.phase??1)-1-(b.action==='PHASE'?1-ease(b.age/.82):0);
-  const heat=level*(1-clear);
-  if(backdrop) {
-    const night=Math.max(0,heat-1);
-    // Pull the rock below the luminance of the first faint warning,
-    // then restore it as the impact settles, without tinting the actors.
-    const shade=b.warning? .62 : b.impact? .62+.38*ease(b.impact.age/.46) : 1;
-    backdrop.tint=Math.round(255*shade)<<16 | Math.round((255-25*heat)*shade)<<8 | Math.round((255-46*heat)*shade);
-    if(night) g.under.rect(-1030,-790,4520,612).fill({color:0x090718,alpha:night});
-  }
-  const clock=g.still?0:time;
-  const seams=g.relief.veins;
-  seams.visible=!b.warning && clear<1;
-  seams.tint=heat<.8?0xb22b29:heat<1.8?0xff8044:0xffffff;
-  const pulse=heat>1.8?.09*Math.sin(clock*2):0;
-  seams.alpha=(.55+.17*heat+pulse)*(1-clear)*(b.impact?clamp((b.impact.age-.34)/.32):1);
-  if(heat) {
-    for(let i=0;i<76;i++) {
-      const a=i*tau/76,dx=court.rx*Math.cos(a),dy=court.ry*Math.sin(a);
-      const x=court.x+dx,y=court.y+dy;
-      const flicker=.7+.28*Math.sin(i*7.61+clock*4);
-      g.under.poly([x-dy*.026,y+dx*.013,x+dx*.12,y+dy*.12,x+dy*.026,y-dx*.013,
-        x-dx*.04*flicker,y-dy*.04*flicker]).fill({color:0xff6a16,alpha:heat*.37*flicker});
-      g.under.moveTo(x,y).lineTo(x+dx*.033-6,y+dy*.025).lineTo(x+dx*.092,y+dy*.092)
-        .stroke({color:0xffdd5a,width:5,alpha:heat*.48});
-    }
-  }
-  if(!g.still && !down) {
-    for(let i=0;i<12+heat*20;i++) {
-      const u=(clock*(.29+.1*Math.sin(i))+i*.371)%1;
-      const x=court.left+i*673%2300+14*Math.sin(i+u*9);
-      const y=court.top+i*443%1550-210*u;
-      g.under.rect(x,y,4,8).fill({color:i%2?0xffcf62:0xff7324,alpha:.83*Math.sin(Math.PI*u)});
-    }
-    if(foot && time-foot.time<.27) {
-      const t=(time-foot.time)/.27;
-      g.part(k.ash,t,foot.x+26,foot.y,1,.85*(1-t));
-      g.under.ellipse(foot.x+26,foot.y,18+51*ease(t),9+22*ease(t)).stroke({width:5,color:0xe5e1d2,alpha:.75*(1-t)});
-    }
-  }
-}
-
 function steam(g,p,t) {
-  if(t<0 || t>=1 || g.still) return;
-  // A broken, tapering strand; the top catches the wind first.
-  const seed=p.x*.13+p.y*.21;
-  for(let i=0;i<10;i++) {
-    const u=i/10, v=t+u*.45;
-    const x=p.x+16*Math.sin(7*v+seed)*u+27*v*Math.cos(seed);
-    const y=p.y-(32+17*Math.sin(seed))*ease(t)-u*(36+46*t);
-    const r=4+7*(1-u)+3*Math.cos(seed+i*6.9);
-    g.under.rect(x-r,y,r*2,6+4*Math.sin(i+seed)).fill({color:0xe1e5f6,alpha:.47*(1-u)*(1-t*t)});
-  }
+  if(t>=0 && t<1 && !g.still) g.part('boss-common/roll1',t,p.x,p.y,3,.5);
 }
-
-// The wave starts on the first frame of contact. The ash stays close
-// to the ground while the pale underside of the lifted crust catches light.
 function shock(g,p,age,radius) {
-  if(age<0 || age>=.3) return;
-  const t=age/.3, r=radius*(g.still?.9:.38+.67*ease(t*1.7));
-  const a=(1-t)**2;
-  if(age<.12) {
-    g.under.ellipse(p.x,p.y,r*.86,r*.47).stroke({color:0xffedbf,width:21,alpha:a});
-    g.under.ellipse(p.x,p.y,r*.72,r*.36).fill({color:0xffffed,alpha:1-ease(age/.12)});
-  }
+  if(age>=.54) return;
+  const t=clamp(age/.54);
   for(let i=0;i<13;i++) {
-    const angle=i*tau/13;
-    const edge=r*(1+.1*Math.sin(i*8));
-    const x=p.x+edge*Math.cos(angle),y=p.y+edge*.59*Math.sin(angle);
-    const w=radius*(.135+.037*Math.cos(i*5))*(1+t);
-    g.under.ellipse(x,y,w,w*.41).fill({color:0xb8acac,alpha:.94*a});
-    g.under.ellipse(x,y-w*.24,w*.85,w*.18).fill({color:0xfff5d3,alpha:a});
+    const q=at(p,tau*i/13,radius*(g.still?.8:ease(t)));
+    g.mat?.stamp('boss-caldera','rim'+(q.y>p.y?1:0),Math.min(5,2+Math.floor(t*4)),q.x,q.y);
   }
 }
 
@@ -1101,9 +817,8 @@ function stomp(g,k,w) {
     const start=live===w.parts[0]?live.born:w.parts[0].at;
     const t=clamp((w.clock-start)/(live.at-start));
     const print=g.relief.print;
-    const size=g.still?1:.41+.59*ease(t*.84);
-    print.scale.set(live===w.parts[0]?size:-size,size);
-    print.rotation=Math.cos(live.from+live.arc/2)*.26;
+    const size=g.still?2:Math.min(2,Math.floor(t*3));
+    g.relief.pose(print,'print'+size,size,live===w.parts[0]?1:-1);
     g.show(print,p.x,p.y,g.still?.91:.23+.77*t);
   }
   for(const [i,p] of w.parts.entries()) if(p.done) {
@@ -1122,17 +837,8 @@ function stomp(g,k,w) {
         if(courtRatio(base.x,base.y)>1) continue;
         const h=snap(band.height*(i?1.25:1)*rise*(1+.13*Math.sin(4*j+row)));
         const slab=g.relief.slabs[band.start+j];
-        const width=(1+.17*Math.sin(j*13.98+row*4))*p.r1/430;
-        slab.scale.set(Math.cos(a)<0?-width:width,h/102);
-        slab.tint=age<.1?0xffffff:row===2?0x9caed0:row?0xbdd0df:0xe4ecff;
-        if(!row && age<.12) {
-          const u=1-(age/.12)**2;
-          const x=base.x,y=base.y;
-          g.under.poly([x-89,y-19,x+13,y-28,x+94,y+6,x+4,y+25,x-68,y+8])
-            .fill({color:0xff7719,alpha:.94*u});
-          g.under.poly([x-71,y-6,x+43,y-19,x+71,y+3,x+10,y+19])
-            .fill({color:0xffec95,alpha:u});
-        }
+        const f=g.still?2:elapsed<.04?1:age<.23?2:age<.32?3:age<.4?4:5;
+        g.relief.pose(slab,'slab'+(row*2+i),f,Math.cos(a)<0?-1:1);
         const cover=base.y>=g.body.y && Math.abs(base.x-g.body.x)<(i?194:128) && base.y-g.body.y<h+25;
         g.show(slab,base.x,base.y,fade*(cover?.23:1),base.y,h);
         if(slab.visible) g.relief.columns++;
@@ -1143,59 +849,20 @@ function stomp(g,k,w) {
 }
 
 function fireWave(g,k,w) {
-  const p=w.parts.find(p=>!p.done);
-  if(p) {
+  const lead=w.parts.find(p=>!p.done);
+  for(const p of w.parts) {
+    const age=w.clock-p.at+(w.age??0);
+    if(p!==lead && (!p.done || age>=.45)) continue;
     const t=clamp((w.clock-p.born)/(p.at-p.born));
-    const radius=p.r0+t*(p.r1-p.r0);
-    const n=Math.round(radius/16)+13;
-    const roll=g.still?0:w.clock*9;
-    for(const [width,color] of [[43,0x9b2019],[28,0xff5811],[13,0xffba25],[5,0xfff7ac]]) {
-      g.under.circle(p.x,p.y,radius).stroke({width,color,alpha:.95});
-    }
-    // Each curl has a dark trough, gold crest and a bent white tip.
+    const r=p.r0+t*(p.r1-p.r0), n=Math.ceil(tau*r/86)+8;
     for(let i=0;i<n;i++) {
-      const a=(i+.5)*tau/n+.021*Math.sin(roll);
-      const h=(g.still?48:71+21*Math.cos(i*1.9+roll)+22*Math.sin(a*8-roll))*Math.min(1,2*t);
-      const base=at(w,a,radius);
-      if(courtRatio(base.x,base.y)>1) continue;
-      const u=Math.cos(a),v=Math.sin(a);
-      const curl=(size,color)=>{
-        const pts=[];
-        for(const [across,out,lift] of [[-1,0,0],[-.58,-.68,.54],[.3,-.29,1],[.75,.48,.92],[.27,.17,.62],[1,0,0],[0,-1,-.15]]) {
-          pts.push(base.x+(u*out-v*across)*30*size,base.y+(v*out+u*across)*30*size-lift*h*size);
-        }
-        g.under.poly(pts).fill({color});
-      };
-      curl(1.16,0x96211c);curl(1,0xff5511);curl(.72,0xffbf21);curl(.41,0xffffa9);
-      if(i%5===0) g.part(k.plume,t,base.x,base.y-h*.62,2,.91,null,a);
+      const q=at(p,tau*i/n,r);
+      if(courtRatio(q.x,q.y)>.99) continue;
+      const size=q.y<p.y-90?0:q.y>p.y+90?2:1;
+      const f=age<0?(g.still?1:Math.floor(t*9+i%3)%3):Math.min(5,2+Math.floor(age*9));
+      if(i%5===0) g.part('boss-caldera/rim'+size,f/6,q.x,q.y,3,1);
+      else g.mat?.stamp('boss-caldera','rim'+size,f,q.x,q.y);
     }
-  }
-  const last=w.parts.findLast(p=>p.done);
-  if(!last) return;
-  const age=Math.max(0,w.clock-last.at+(w.age??0));
-  steam(g,at(last,1.3,last.r1-51),age/.48);
-  steam(g,at(last,3.9,last.r1-31),age/.48);
-  if(age>=.29) return;
-  // The lip rolls past the outer rim, breaking into separate tongues.
-  // Keep the spent band itself cold, including on the last contact.
-  const t=age/.29, turn=g.still?.35:ease(t), alpha=1-t*t;
-  const n=Math.round(last.r1/16)+13;
-  for(let i=0;i<n;i++) {
-    const a=(i+.5)*tau/n+.021*Math.sin(g.still?0:last.at*9);
-    const x=Math.cos(a),y=Math.sin(a);
-    const h=105+31*Math.sin(i*7)+17*Math.cos(i*2.7);
-    const base=at(last,a,last.r1+turn*(47+19*Math.cos(7*i)));
-    if(courtRatio(base.x,base.y)>1) continue;
-    const curl=(scale,color)=>{
-      const pts=[];
-      for(const [u,v] of [[-1,0],[-.79,.45],[-.24,.85],[.78,1],[.38,.72],[.93,.29],[1,0],[0,-.13]]) {
-        const across=u*48*scale*(1-.8*t), out=v*(42+turn*(71+35*Math.sin(i*9)))*scale;
-        pts.push(base.x+x*out-y*across,base.y+y*out+x*across-h*v*scale*(1-turn*.94));
-      }
-      g.under.poly(pts).fill({color,alpha});
-    };
-    curl(1.1,0xa5261b);curl(1,0xff6413);curl(.83,0xffc225);curl(.61,0xfffad1);
-    if(i%4===0) g.part(k.plume,t,base.x,base.y-41*(1-turn),2,alpha,null,a);
   }
 }
 
@@ -1234,25 +901,6 @@ function fireBreath(g,k,w) {
   }
 }
 
-function splitBomb(g,p,age) {
-  if(age>=.16) return;
-  const t=age/.16, u=g.still?.34:ease(t);
-  // Tear the last airborne fireball open above the ash. Its white interior
-  // shows between the six faces, then only the tumbling rock remains.
-  for(let i=-3;i<=3;i++) {
-    const side=i/3, x=p.x+side*(21+97*u);
-    const y=p.y-14-41*u*(1-side*side);
-    const height=(94+24*Math.sin(i*5.1)-37*side*side)*(1-.57*t);
-    const tip=side*(46+30*u)+11*Math.cos(i);
-    const flame=(scale,color)=>{
-      const w=32*scale*(1-.75*t), h=height*scale, dx=tip*scale;
-      g.under.poly([x-w,y,x-w+dx*.38,y-h*.55,x+dx*.49,y-h*.47,
-        x+dx,y-h,x+w+dx*.76,y-h*.44,x+w,y+4,x,y+11]).fill({color,alpha:1-t*t});
-    };
-    flame(1.13,0xe14212);flame(1,0xff9517);flame(.79,0xffdf3d);flame(.58,0xffffda);
-  }
-}
-
 function rockfall(g,k,w,age) {
   for(const [index,p] of w.centres.entries()) {
     if(age<0) {
@@ -1266,7 +914,7 @@ function rockfall(g,k,w,age) {
     } else if(age<.58) {
       const t=age/.58;
       shock(g,p,age,155);
-      splitBomb(g,p,age);
+      g.part('boss-caldera/vent1',.34+t*.66,p.x,p.y,3,1,p.y);
       for(let i=0;i<6;i++) {
         const a=(i+.14)*tau/6+index*.43;
         const r=g.still?79:33+(90+29*Math.cos(i*4))*ease(t);
@@ -1275,9 +923,7 @@ function rockfall(g,k,w,age) {
         const flight=f<=1?4*f*(1-f):.19*Math.max(0,1-((f-1.2)/.2)**2);
         const lift=flight*(87+36*Math.sin(i*5.7));
         const rock=g.relief.chunks[index*6+i];
-        rock.rotation=a+(i%2?1:-1)*Math.min(f,1.4)*2.8;
-        rock.tint=age<.1?0xffffff:0xc4d3fa;
-        g.under.ellipse(x,y,18,8).fill({color:0x1a1425,alpha:.67*(1-t)});
+        g.relief.pose(rock,'plate0',g.still?0:Math.min(5,Math.floor(t*6)),i%2?1:-1);
         g.show(rock,x,y-lift,1-t**4,y,44);
       }
       steam(g,p,t);

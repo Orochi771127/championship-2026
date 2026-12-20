@@ -20,11 +20,29 @@
       "webpSha256": "b4a6de7e4bde35d789fbaab7d6fc367958a2b7f54bd5f7d5640d7660eb07e04a",
       "webpBytes": 6318
     },
+    "boss-caldera": {
+      "pngSha256": "9ec43983e0d78d228c767882d7687b5a54459e890adaf501b9fa33a6f0d66821",
+      "pngBytes": 83233,
+      "webpSha256": "32612b5cce985de0727fc82fb40c2f41851a1fdfe16e4fb6618ae0afe186f40c",
+      "webpBytes": 31492
+    },
+    "boss-common": {
+      "pngSha256": "93585bc1ef13c2795f321c31fb06a2513e9ad23fd8570c8d50f1f3c5a93055de",
+      "pngBytes": 56833,
+      "webpSha256": "d8f0eef24f3ead58b36582da199882d1cd0ec4a7361850ac5d04b3d609c47fcc",
+      "webpBytes": 22392
+    },
     "boss-grove": {
-      "pngSha256": "4f6beed48b699b8697b7c7dadd4029345513c6894f81060c0d739776a96ff561",
-      "pngBytes": 10917,
-      "webpSha256": "093ae3de979bfe728e7100331d1bb6a056b3d6ae2ec32141376d8ddedc98cc99",
-      "webpBytes": 4424
+      "pngSha256": "42d047886bbeb224ac13884aa03225672d55ddf20284e840a195425615393c18",
+      "pngBytes": 52819,
+      "webpSha256": "79ede67dd3393185f779046f359f49cd364f4a55d331a95d3e7579f4c4c5bd4a",
+      "webpBytes": 20366
+    },
+    "boss-tide": {
+      "pngSha256": "9ce018ae5aeacabbb33b94b3103c84846c97226e81623fe4c16ed767780b4007",
+      "pngBytes": 74845,
+      "webpSha256": "29edda77312645de4f534c01fe9f69e8bb155729ed0933d053284a98d7adbb7e",
+      "webpBytes": 32146
     },
     "burrow": {
       "pngSha256": "20d6c895b1798ee9c263c825955b8802e34890dc4e75a2a77d750e13478c5e75",

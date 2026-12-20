@@ -1,48 +1,8 @@
-import { bossFill, bossContains, bossWet, court, courtRatio } from '../../modes/dataArena/dataArenaBossFight.js';
-import { createPbPixelBrush } from './dataArenaPbPixelBrush.js';
+import { bossFill, bossWet, court, courtRatio } from '../../modes/dataArena/dataArenaBossFight.js';
 import { ultimateFloor } from './dataArenaBossUltimate.js';
 
-// Trace the actual perimeter. Alternating broken sod and hot root veins
-// follow the inward normal, with the occasional longer, branching split.
-// Reuse the cracks through contact so the soil cools under the flying turf.
-function fractures(g,w,heat,fade) {
-  const ink=createPbPixelBrush(g);
-  let seed=17;
-  const random=()=>((seed=seed*16807%2147483647)/2147483647);
-  for(const poly of w.areas) {
-    let a=poly.at(-1), offset=0;
-    for(const b of poly) {
-      const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
-      if(len<.01) continue;
-      const ux=dx/len,uy=dy/len;
-      for(;offset<len;offset+=25+random()*20) {
-        const x=a.x+ux*offset,y=a.y+uy*offset;
-        const xy=(u,v)=>({x:x+ux*u-uy*v,y:y+uy*u+ux*v});
-        const start=xy(0,8),side=xy(9+random()*14,9+random()*10);
-        if(!bossContains(w,start)) continue;
-        if(bossContains(w,side)) {
-          ink.moveTo(start.x,start.y).lineTo(side.x,side.y).stroke({color:0x361821,width:13,alpha:.88*fade});
-          ink.moveTo(start.x,start.y-4).lineTo(side.x,side.y-5).stroke({color:0xd77a37,width:6,alpha:.9*fade});
-        }
-        if(random()<.38) continue;
-        const path=[start];
-        for(let i=1;i<=4;i++) {
-          const p=xy((random()-.5)*52,10+i*(15+random()*14));
-          if(!bossContains(w,p)) break;
-          path.push(p);
-        }
-        if(path.length<2) continue;
-        for(const [width,color,alpha] of [[13,0x330e1a,.9],[7,0xff4919,.85],[3,0xffec78,heat]]) {
-          ink.moveTo(start.x,start.y);
-          for(let i=1;i<path.length;i++) ink.lineTo(path[i].x,path[i].y);
-          ink.stroke({color,width,alpha:alpha*fade});
-        }
-      }
-      offset-=len;a=b;
-    }
-  }
-}
-
+// Floor commands describe the actual rule masks. The PB surface maps their
+// perimeter signals to discontinuous stamps. No display Graphics paths.
 const cream=0xfff6ca, deep=0x052541;
 const waterMoves={
   UNDERTOW:{ archetype:'DRAG_WAVE',element:'water',moveId:'pb-315',voice:'surge' },
@@ -52,62 +12,23 @@ const waterMoves={
   BREACH:{ archetype:'METEOR_RAIN',element:'water',moveId:'pb-310',voice:'roar' }
 };
 
-// Keep the rule circle separate from the windward slope. The same shoal
-// persists between waves as a faint tide mark, never as a second safe rim.
+// Small authored tide-pool highlights stay on the three-unit grid.
 function sand(g,p,index,alpha,live,hot=false,sink=0) {
-  const {x,y,r}=p, ink=createPbPixelBrush(g);
-  const scale=r*(1-sink*sink), wind=[-.23,.12,-.06][index%3];
-  const put=(color,opacity=1)=>({color,alpha:opacity*alpha});
-  const point=(u,v)=>[x+scale*u,y+scale*(v+wind*u)];
-  const bank=(color,points,opacity)=>ink.poly(points.flatMap(([u,v])=>point(u,v))).fill(put(color,opacity));
-  if(live) {
-    g.circle(x,y,r).fill(put(0x945339));
-    // The incoming wave eats in from the edges, leaving a last sunny ridge.
-    if(sink>0) g.circle(x,y,r).fill(put(0x006a88,Math.min(1,4*sink)));
-    ink.circle(x,y,scale*.96).fill(put(0xe89a54));
-    const bias=(index%3-1)*.11;
-    ink.ellipse(...point(bias,-.06),scale*.81,scale*.84).fill(put(0xffcc76));
-    bank(0xffe191,[[-.83,-.12],[-.74,-.38],[-.36,-.67],[.12,-.78],[.46,-.64],
-      [.74,-.32],[.57,.02],[.27,.1],[.04,.37],[-.48,.46],[-.71,.27]]);
-  }
-  // Two-tone crescents. Wind angle, offshore pool and shell change by bank,
-  // never by frame (no boiling pixels when the camera tracks the partner).
-  for(let i=0;i<5;i++) {
-    const v=-.55+i*.25, u=.12*Math.sin(i*2+index*3);
-    const span=(.73-.62*v*v)*(i%2 ? .78:1);
-    const curl=(i%2 ? .09:-.09)+.055*Math.cos(i+index);
-    const crest=(t,h)=>[u+span*t,v+curl*Math.sin(t*3+index)+h];
-    bank(0xc17839,[crest(-1,0),crest(-.54,-.02),crest(.05,0),crest(.6,.01),
-      crest(1,0),crest(.45,.07),crest(-.12,.1),crest(-.52,.05)],.68);
-    bank(0xfff4bd,[crest(-1,0),crest(-.4,-.08),crest(.15,-.05),crest(.79,0),
-      crest(.15,.01),crest(-.43,-.01)],.94);
-  }
-  if(!live) return;
-  const poolX=index===1?-.49:.44, poolY=index===2?-.34:.48;
-  if(index!==2) {
-    const [u,v]=point(poolX,poolY);
-    for(const [off,a,b,c] of [[3,.25,.113,0xffedac],[0,.24,.105,0xae6739],[2,.21,.074,0x319aa7],[-1,.14,.032,0x93f2e6]]) {
-      ink.ellipse(u,v+off,a*scale,b*scale).fill(put(c));
+  const {x,y,r}=p;
+  if(alpha<=0) return;
+  if(live) g.circle(x,y,r).fill({color:0x945339,alpha});
+  const radius=r*(1-sink);
+  const cols=[0xbf6834,0xef994b,0xffda76,0xfff4ac,0x4ba5dc,0x98ffef,0xfffbec];
+  for(let j=0;j<3;j++) {
+    const a=(index+j*2)*2.39;
+    const dx=3*Math.round((x+Math.cos(a)*radius*.56)/3);
+    const dy=3*Math.round((y+Math.sin(a)*radius*.56)/3);
+    const rows=['..333..','.31663.','0255541','122441.','.0000..'];
+    for(const [v,row] of rows.entries()) for(let u=0;u<row.length;u++) {
+      if(row[u]!=='.') g.rect(dx+3*(u-3),dy+3*(v-2),3,3).fill({color:cols[row[u]],alpha});
     }
   }
-  const [sx,sy]=point(-poolX,index===2 ? .28:-.31);
-  ink.ellipse(sx,sy+6,12,6).fill(put(0xaa522d));
-  ink.poly([sx-10,sy,sx-7,sy-7,sx+4,sy-10,sx+11,sy-4,sx+9,sy+3,sx,sy+8]).fill(put(0xfffaf1));
-  ink.poly([sx-7,sy-3,sx-1,sy+6,sx+4,sy-7,sx+6,sy]).fill(put(0xfc9471));
-  for(let i=0;i<13;i++) {
-    const a=i*2.4+index;
-    ink.rect(x+Math.cos(a)*scale*.85,y+Math.sin(a)*scale*.84,3+i%3*3,3)
-      .fill(put(i%2?0xffefae:0xb26337));
-  }
-  if(sink>0) {
-    ink.arc(x,y,scale*.95,.15,2.5).stroke(put(0xc9fff6));
-    ink.arc(x,y,scale*.96,2.9,5.9).stroke(put(0x73e6f2));
-  }
-  const rim=Math.max(0,1-3*sink);
-  if(rim) {
-    g.circle(x,y,r).stroke({...put(deep,rim),width:15});
-    g.circle(x,y,r).stroke({...put(cream,rim),width:hot?8:6});
-  }
+  if(live && sink<.33) g.circle(x,y,r).stroke({color:hot?cream:0xafffff});
 }
 
 // While the holes overlap each other and cross the shore, take the union
@@ -116,8 +37,7 @@ function sand(g,p,index,alpha,live,hot=false,sink=0) {
 function flood(g,w,t,fade) {
   const wet=bossWet(w,t);
   g.poly(wet.areas[0]).fill({color:deep,alpha:(.48+.29*t)*fade});
-  // Pixi 8 can append a repeated cut to the preceding fill too. Group
-  // the islands so each ocean layer triangulates exactly three holes.
+  // Cut all three dry footprints before and after the moving water.
   for(const p of w.dry) g.circle(p.x,p.y,p.r);
   g.cut();
   const moving={color:0x005880,alpha:.52*fade};
@@ -147,50 +67,20 @@ function flood(g,w,t,fade) {
     for(const p of wet.holes) g.circle(p.x,p.y,p.r);
     g.cut();
   }
-  // Streaks behind the breaking wave. Check against the *moving* union of
-  // holes, including at their intersections, before drawing a single fleck.
-  const ink=createPbPixelBrush(g);
-  for(let i=0;i<148;i++) {
-    const x=court.left+48+(i*577.3+104*t)%(court.rx*2-96);
-    const y=court.top+30+(i*317.7+32*Math.sin(i*13+t*3))%(court.ry*2-60);
-    const n=20+43*(.5+.5*Math.cos(i*3.8));
-    if(courtRatio(x,y,n)>1 || wet.holes.some(p=>Math.hypot(x-p.x,y-p.y)<p.r+n)) continue;
-    const h=Math.sin(i+4*t)*11;
-    ink.poly([x-n,y,x-.34*n,y+h,x+n,y-4,x+.12*n,y+6+h,x-.32*n,y+7+h])
-      .fill({color:[0x032648,0x3aa9b8,0x5bbdc3,0x073153][i%4],alpha:fade*(i%4===2 ? .21:.44)});
-  }
   for(const [i,p] of w.dry.entries()) sand(g,p,i,fade,true,t>1-.2/w.windup,1-fade);
 }
 
-// Broken bands track the same radial clock as bossFill. Trace only short
-// pieces well inside the clipped edge, leaving the inner bore transparent.
+// A tiny comb of breaking foam marks the advancing fill on top of the wash.
 function surf(g,w,t,fade) {
-  const ink=createPbPixelBrush(g), tail=w.shape==='TAIL';
-  const arc=tail?w.arc:Math.PI*2, a0=tail?w.aim-arc/2:0;
-  const inner=tail?w.inner:0, span=(tail?w.outer:w.radius)-inner;
-  const front=inner+span*t;
-  if(front-inner<16) return;
-  for(let i=0;i<4;i++) {
-    const radius=front-(front-inner)*[.045,.20,.44,.70][i];
-    const count=tail?13:16;
-    for(let j=0;j<count;j++) {
-      const seed=j*7.47+i*13;
-      const start=(j+.09+.08*Math.sin(seed+t*5))/count;
-      const length=(.77+.15*Math.cos(seed))/count;
-      const near=[],far=[];
-      for(let k=0;k<=5;k++) {
-        const u=k/5, a=a0+arc*(start+length*u);
-        const swell=Math.sin(seed+u*4+t*3);
-        const r=radius+Math.min(10,(front-inner)*.04)*swell;
-        const width=Math.min(i===0?11:26,(front-inner)*.11)*Math.sin(Math.PI*u);
-        const dx=Math.cos(a),dy=Math.sin(a);
-        const x=w.x+dx*r,y=w.y+dy*r;
-        if(courtRatio(x,y,4)>1 || courtRatio(x-dx*width,y-dy*width,4)>1) break;
-        near.push(x,y);far.unshift(x-dx*width,y-dy*width);
-      }
-      if(near.length<6) continue;
-      ink.poly(near.concat(far)).fill({color:[0xe7fff6,0x21dddb,0x064874,0x6cebdd][i],alpha:fade*[.98,.76,.4,.33][i]});
-      if(i===1 && j%2) ink.poly(near,false).stroke({color:0xb5fffc,width:3,alpha:.78*fade});
+  const tail=w.shape==='TAIL',arc=tail?w.arc:Math.PI*2,from=tail?w.aim-arc/2:0;
+  const radius=tail?w.inner+(w.outer-w.inner)*t:w.radius*t;
+  for(let i=0;i<12;i++) {
+    const a=from+arc*(i+.5)/12,x=Math.round((w.x+radius*Math.cos(a))/3)*3,y=Math.round((w.y+radius*Math.sin(a))/3)*3;
+    if(courtRatio(x,y,12)>1) continue;
+    const colors=[0xe7fff6,0x21dddb,0x064874,0x6cebdd];
+    for(const [j,row] of ['..0..0','301001','21112.','.22...'].entries()) {
+      for(let k=0;k<row.length;k++) if(row[k]!=='.')
+        g.rect(x+3*(k-3),y+j*3,3,3).fill({color:colors[row[k]],alpha:j===3?.25:.5});
     }
   }
 }
@@ -221,7 +111,6 @@ function waterFloor(g,w,left,mark) {
   if(flow) surf(g,w,t,fade);
   if(mark) return;
   const rim=(poly,hot)=>{
-    g.poly(poly).stroke({color:deep,width:13});
     g.poly(poly).stroke({color:hot?cream:spark?0xffdb73:0xb4fff9,width:hot?7:4});
   };
   if(w.parts && left>0) {
@@ -243,51 +132,6 @@ const lavaMoves = {
   CHASE: {voice:'roar', archetype:'LEAP_SLAM',element:'earth'}
 };
 const volcanic=(shape,move)=>shape==='FEET'||shape==='ROLL'||shape==='FAN'||move==='rocks'||move==='leap';
-
-function basalt(g,part,t,lead,cold,fade) {
-  // Short branching seams in polar coordinates. Project each tip back
-  // inside the band so light never crosses a straight split or a safe bore.
-  const {x,y,from,arc,r0,r1}=part;
-  const n=Math.ceil(arc*r1/128);
-  const start=r0+9, span=r1-start-10;
-  const paths=[];
-  for(let i=0;i<n;i++) {
-    const path=[], phase=i*4.53+from+r0;
-    const noise=j=>Math.sin(phase*71+j*13.51+Math.cos(j*6.77+i*15)*7);
-    const offset=.1+.16*(1+noise(11));
-    for(let j=0;j<=6;j++) {
-      const u=j/6;
-      const angle=from+arc*(i+.5+.32*noise(j)+.12*noise(j+8))/n;
-      const r=start+span*(offset+u*(.91-offset+.08*noise(17)));
-      const a=x+r*Math.cos(angle),b=y+r*Math.sin(angle);
-      if(courtRatio(a,b,7)>1) break;
-      path.push(a,b);
-    }
-    if(path.length>=4) paths.push(path);
-    if(path.length>9) {
-      const join=path.slice(0,6);
-      const angle=from+arc*(i+.52+.38*noise(23))/n;
-      const r=start+span*.65;
-      const a=x+r*Math.cos(angle),b=y+r*Math.sin(angle);
-      if(courtRatio(a,b,8)<=1) paths.push([...join,a,b]);
-    }
-  }
-  const lines=(color,width,alpha,length)=>{
-    if(length<2 || alpha<.02) return;
-    for(const path of paths) {
-      g.moveTo(path[0],path[1]);
-      for(let j=1;j<Math.min(length,path.length/2);j++) g.lineTo(path[j*2],path[j*2+1]);
-    }
-    g.stroke({color,width,alpha:alpha*fade,join:'bevel'});
-  };
-  lines(0x201927,lead?15:7,cold ? .38:.56,7);
-  if(cold) return lines(0x899bb0,3,.26,7);
-  const front=Math.round(t*6)+1;
-  if(lead) lines(0xff7212,32,.22,front);
-  lines(0xff4319,12,lead ? .87:.27,front);
-  lines(0xffbd37,6,lead ? .55+.45*t:.18,front);
-  if(lead) lines(0xffffbd,3,t*t,front);
-}
 
 function lavaFloor(g,w,left,active) {
   const t=active?Math.max(0,1-left/w.windup):1;
@@ -314,38 +158,12 @@ function lavaFloor(g,w,left,active) {
     if(!ring && !w.parts) g.poly(xy).stroke({color:0xffb938,width:6,alpha:.75});
   }
   for(const p of parts) {
-    const cold=!active||p.done, lead=!w.parts||p===next;
-    const k=w.parts?Math.min(1,Math.max(0,(w.clock-p.born)/(p.at-p.born))):t;
-    basalt(g,p,k,lead,cold,fade);
-  }
-  // Draw the next rim last, over the adjoining dimmer one. Circles
-  // have no radial stroke along the polygon triangulation cut.
-  for(let i=parts.length-1;i>=0;i--) {
-    const p=parts[i];
     if(!active||p.done) continue;
     const lead=!w.parts||p===next, hot=lead && (w.parts?p.at-w.clock:left)<=.2;
-    const trace=(color,width,alpha)=>{
-      const stroke={color,width,alpha,join:'round'};
-      if(ring) {
-        for(const r of [p.r0,p.r1]) {
-          if(courtRatio(p.x,p.y,r)<=1) g.circle(p.x,p.y,r).stroke(stroke);
-          else {
-            let drawing=false;
-            for(let j=0;j<=144;j++) {
-              const a=p.from+p.arc*j/144,x=p.x+r*Math.cos(a),y=p.y+r*Math.sin(a);
-              if(courtRatio(x,y)>1) {drawing=false;continue;}
-              if(!drawing) g.moveTo(x,y);
-              else g.lineTo(x,y);
-              drawing=true;
-            }
-            g.stroke(stroke);
-          }
-        }
-      } else for(const poly of p.areas) g.poly(poly).stroke(stroke);
-    };
-    trace(0x301526,lead?15:9,.95);
-    trace(lead?0xff4816:0xe79165,lead?11:4,lead?1:.82);
-    if(lead) trace(hot?0xffffed:0xffdb60,hot?8:4,1);
+    const style={color:hot?0xffffed:lead?0xffdb60:0xe79165};
+    if(ring) {
+      for(const r of [p.r0,p.r1]) if(r>0) g.circle(p.x,p.y,r).stroke(style);
+    } else for(const poly of p.areas) g.poly(poly).stroke(style);
   }
 }
 
@@ -415,19 +233,15 @@ export function drawBossFloor(g, state, field, {reducedMotion=false}={}) {
   if(!fade) return;
   const mark=w.age>0;
   for(const points of w.areas) {
-    g.poly(points).fill({color:mark?0x301623:0x671421,alpha:mark ? .53*fade : .34});
+    g.poly(points).fill({color:mark?0x301623:0xba1725,alpha:mark ? .53*fade : .65});
   }
   if(!mark) for(const points of bossFill(w,t)) {
     const xy=[];
     for(const p of points) xy.push(p.x,p.y);
-    g.poly(xy).fill({color:hot?0xff5418:0xe63211,alpha:.24+.22*t});
+    g.poly(xy).fill({color:hot?0xff8f27:0xff501b,alpha:.54});
     if(t<1) g.poly(xy).stroke({color:0xffac37,width:6,alpha:.78});
   }
-  const broad=w.shape==='GAPS'||w.shape==='CHASE';
-  fractures(g,w,.1+.9*t*t,fade*(broad ? .56+.23*t:.88));
   if(!mark) for(const points of w.areas) {
-    g.poly(points).stroke({color:0x400f20,width:12,alpha:.96});
-    g.poly(points).stroke({color:0xf73213,width:8,alpha:1});
     g.poly(points).stroke({color:hot?0xfff6bf:0xffcb64,width:hot?6:3,alpha:1});
   }
 }
@@ -462,14 +276,10 @@ export function bossHiddenEdge(state, body, height) {
 export function drawBossEdge(g, state, body, height) {
   const edge=bossHiddenEdge(state,body,height);
   if (!edge.length) return;
-  for (const [a,b] of edge) g.moveTo(a.x,a.y).lineTo(b.x,b.y);
-  if(state.warning.shape==='FEET') {
-    g.stroke({color:0x231023,width:10,alpha:.95});
-    for(const [a,b] of edge) g.moveTo(a.x,a.y).lineTo(b.x,b.y);
-    return g.stroke({color:0xffffcc,width:5});
+  for(const [a] of edge) {
+    const x=Math.round(a.x/3)*3,y=Math.round(a.y/3)*3;
+    g.rect(x-3,y,9,3).rect(x,y-3,3,3).fill({color:state.left<=.2?0xffffed:0xffdb60});
   }
-  if(waterMoves[state.warning.shape]) return g.stroke({color:cream,width:4,alpha:.96});
-  g.stroke({color:state.left<=.2?0xfff6bf:0xffcb64,width:3,alpha:.85});
 }
 
 // The reviewed playback owns wind-up and release frames. Its action ids are
@@ -500,6 +310,8 @@ export function tideGesture(state,angle) {
 }
 
 export function bossSound(audio, event) {
+  if(event.beat==='KNEEL') { audio?.play('slam'); return audio?.play('perfect'); }
+  if(event.beat==='PHASE') { audio?.play('crack'); return audio?.play('roar'); }
   if(event.shape==='ALL' && (event.beat==='WARN'||event.beat==='LAND')) {
     const element=event.move==='maelstrom'?'thunder':event.move==='eruption'?'fire':'wood';
     const sound={archetype:'GROUND_SPIKES',element};
@@ -535,7 +347,6 @@ export function bossSound(audio, event) {
   }
   if (event.beat==='STEP') return audio?.play('hit');
   if (event.beat==='REST') return audio?.play('level');
-  if (event.beat==='PHASE') return audio?.play('roar');
   const archetype = ({ LANE:'GROUND_SPIKES', FALL:'METEOR_RAIN', GAPS:'SHOCKWAVE_RING',
     ARC:'MULTI_DASH', CHASE:'LEAP_SLAM' })[event.shape];
   const element = { LANE:'earth', FALL:'wood', GAPS:'earth', ARC:'wood', CHASE:'earth' }[event.shape];

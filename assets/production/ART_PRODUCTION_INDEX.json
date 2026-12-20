@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 906,
+    "registeredRuntimeBundles": 910,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -9611,6 +9611,46 @@
       "shippingReady": false,
       "maturity": "STORY_BUST_EXPRESSIONS_ORIGINAL_LOSSY_WEBP",
       "scope": "Story theatre only. Original cast poses and expressions. Local review, no commercial clearance."
+    },
+    {
+      "assetId": "art:arena:pb-parts:boss-grove",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/boss-grove.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:boss-common",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/boss-common.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:boss-tide",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/boss-tide.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:boss-caldera",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/boss-caldera.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
     }
   ]
 }
