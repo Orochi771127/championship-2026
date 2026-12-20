@@ -58,9 +58,22 @@ export function describeDevice(nav = globalThis.navigator, win = globalThis.wind
 }
 
 /** Builds what upload_cloud_save needs from the serialized save text. */
+// Local cosmetics are excluded from both the payload and its comparison hash.
+export function cloudSaveText(text) {
+  if (typeof text !== "string") return text;
+  let save;
+  try { save = JSON.parse(text); } catch { return text; }
+  const progress = save?.progression;
+  if (!progress || !(Object.hasOwn(progress, "wornTitle") || Object.hasOwn(progress, "wornFrame"))) return text;
+  delete progress.wornTitle;
+  delete progress.wornFrame;
+  return JSON.stringify(save);
+}
+
 export async function buildCloudSaveEnvelope(text, { deviceLabel = describeDevice() } = {}) {
   if (typeof text !== "string" || !text) throw new TypeError("SAVE_TEXT_REQUIRED");
   if (new TextEncoder().encode(text).length > CLOUD_SAVE_MAX_BYTES) throw new RangeError("SAVE_TEXT_TOO_LARGE");
+  text = cloudSaveText(text);
   const summary = summarizeSaveText(text);
   if (!summary.valid) throw new TypeError("SAVE_TEXT_INVALID");
   return Object.freeze({ payload: text, contentSha256: await sha256Hex(text), gameRevision: summary.gameRevision, summary, deviceLabel });

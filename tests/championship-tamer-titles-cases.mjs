@@ -36,3 +36,68 @@ test('the card and the tamer page carry no system emoji', () => {
     assert.equal(line, undefined, `${file}: ${line?.trim().slice(0, 120)}`);
   }
 });
+
+import { createChampionshipStandaloneApp } from '../src/championship/app/championshipStandaloneApp.js';
+import { deserializeChampionshipModernSave } from '../src/championship/app/championshipStandaloneSave.js';
+import { buildCloudSaveEnvelope } from '../src/championship/online/cloudSaveEnvelope.js';
+
+const json = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
+const key = 'championshipModernSave:v1';
+
+test('local titles survive reload, reject unearned medals and disappear on removal', async () => {
+  const data = new Map();
+  const storage = { getItem: k => data.get(k) ?? null, setItem: (k,v) => data.set(k,v), removeItem: k => data.delete(k) };
+  const boot = () => createChampionshipStandaloneApp({ storage,
+    catalog: json('src/data/championship/catalogs/creature-species.r1.json'),
+    cages: json('docs/contracts/championship/raising-home-presentation.v1.json').cages });
+  const app = boot();
+  await app.newGame();
+  app.save();
+  assert.ok(!Object.hasOwn(JSON.parse(data.get(key)).progression, 'wornTitle'));
+  assert.equal(app.getBragCardFrame(), null);
+  assert.equal(app.wearFrame('FOUNDER_GOLD').ok, false);
+  app.setBattleBadges([13]);
+  assert.equal(app.wearTitle('match-12').ok, false);
+  assert.equal(app.wearTitle('match-13').ok, true);
+  const write = storage.setItem;
+  storage.setItem = () => { throw new Error('quota'); };
+  assert.equal(app.wearTitle(null).ok, false);
+  assert.equal(app.getTamerTitles().worn, 'match-13');
+  storage.setItem = write;
+  const loaded = boot();
+  await loaded.continueGame();
+  assert.equal(loaded.getTamerTitles().shown.key, 'match-13');
+  assert.equal(loaded.wearTitle(null).ok, true);
+  assert.ok(!Object.hasOwn(JSON.parse(data.get(key)).progression, 'wornTitle'));
+
+  const founder = json('qa/championship-full-qa-save.json');
+  founder.progression.cyberGacha.claimed.push('founder:v1');
+  data.set(key, JSON.stringify(founder));
+  const first = boot();
+  await first.continueGame();
+  assert.equal(first.getBragCardFrame(), 'FOUNDER_GOLD');
+  assert.equal(first.wearFrame('PLAIN').ok, true);
+  const second = boot();
+  await second.continueGame();
+  assert.equal(second.getBragCardFrame(), null);
+  assert.equal(second.wearFrame('FOUNDER_GOLD').ok, true);
+  assert.ok(!Object.hasOwn(JSON.parse(data.get(key)).progression, 'wornFrame'));
+});
+
+test('old saves, invalid appearance and cloud backup', async () => {
+  const save = json('qa/championship-full-qa-save.json');
+  const load = () => deserializeChampionshipModernSave(JSON.stringify(save)).progression;
+  assert.equal(load().wornFrame, undefined);
+  save.progression.battleBadges = [2];
+  for (const bad of ['match-03', 'match-99', ['match-02'], { toString: 0 }]) {
+    save.progression.wornTitle = bad;
+    assert.equal(load().wornTitle, undefined);
+  }
+  save.progression.wornTitle = 'match-02';
+  save.progression.wornFrame = 'PLAIN';
+  assert.equal(load().wornFrame, 'PLAIN');
+  const remote = JSON.parse((await buildCloudSaveEnvelope(JSON.stringify(save))).payload);
+  assert.equal(remote.progression.wornFrame, undefined);
+  assert.equal(remote.progression.wornTitle, undefined);
+  assert.deepEqual(remote.progression.battleBadges, [2]);
+});

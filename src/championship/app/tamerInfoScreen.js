@@ -1,3 +1,4 @@
+import { profileTitle } from "./tamerTitlesPage.js";
 import { formatList } from "../text/locale.js";
 import { uiText, TAMER_FIELD_LABELS } from "../text/uiText.js";
 import { formatTamerCode } from '../contracts/tamerCode.js';
@@ -203,7 +204,7 @@ export function tamerCompletionPercent(count,total){
  * @param {number|null} [options.tamerRank]   PlayerData +0x0AE8
  * @param {() => void} [options.onExit]
  */
-export function createTamerInfoView({ root, walletBits = null, tamerRank = null, trainerName=null,
+export function createTamerInfoView({ root, walletBits = null, tamerRank = null, trainerName=null, titles=null,
   titleCount=null,registeredCount=null,battleRecord=null,tamerCard=null,renderOnline=null,onExit,landCells=null,ranchCapacity=null } = {}) {
   if (!root) throw new TypeError("Tamer Info requires a root element");
 
@@ -292,6 +293,7 @@ export function createTamerInfoView({ root, walletBits = null, tamerRank = null,
     group.dataset.group = TAMER_FIELD_GROUPS[field.id] ?? "stats";
     if (["title", "guid"].includes(field.id) && Number.isFinite(Number(value))) group.style.setProperty("--fill", String(Math.max(0, Math.min(1, Number(value) / 100))));
     group.append(label, cell);
+    if (titles && field.id === "name") group.append(profileTitle(titles));
     table.append(group);
   }
 

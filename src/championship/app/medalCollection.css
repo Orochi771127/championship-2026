@@ -69,3 +69,73 @@
 .cm-medal-dialog__facts dd.cm-medal-dialog__unlock { color:#8a5a00; font-weight:800; }
 .cm-medals__artwork > .cm-medals__key { position:absolute; left:-2px; top:-2px; width:22px; height:22px; border:2px solid #14141f; border-radius:50%;
   background:radial-gradient(circle at 50% 38%, #14141f 0 2.6px, transparent 3px), linear-gradient(#14141f,#14141f) 50% 66% / 3px 7px no-repeat, linear-gradient(180deg,#fff3a8,#ffd23f 55%,#e7a51b); }
+
+/* Tamer titles. Keep the real card pinned while the collection scrolls. */
+dialog.cm-dialog[data-variant="titles"] { width:min(960px,calc(calc(100 * var(--cm-vw, 1vw)) - 16px)); max-width:none; max-height:none; }
+dialog.cm-dialog[data-variant="titles"] .cm-dialog__panel:where(:not([hidden])) {
+  box-sizing:border-box; width:100%; max-width:none; height:min(880px,calc(calc(100 * var(--cm-dvh, 1dvh)) - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  max-height:none; display:grid; grid-template-rows:auto minmax(0,1fr) auto; padding:14px; gap:10px; overflow:hidden;
+}
+.cm-wear-page,.cm-wear-side { display:flex; flex-direction:column; min-width:0; min-height:0; gap:8px; }
+.cm-wear-side { flex:1; }
+.cm-wear-preview { display:grid; gap:8px; justify-items:center; align-content:center; }
+.cm-wear-card { position:relative; width:100%; max-width:calc(60 * var(--cm-dvh, 1dvh)); }
+.cm-wear-card > canvas:first-child:where(:not([hidden])) { display:block; width:100%; height:auto; border-radius:12px; }
+.cm-wear-layer { position:absolute; pointer-events:none; overflow:hidden; }
+.cm-wear-layer canvas { display:block; width:100%; height:auto; }
+.cm-wear-earned { color:#14141f; background:#ffd76a; border-radius:14px; padding:4px 10px; font-size:calc(16px * var(--text-scale, 1)); text-shadow:none; }
+.cm-wear-tabs,.cm-wear-controls:not([hidden]),.cm-wear-profile,.cm-wear-award { display:flex; gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; }
+.cm-wear-controls strong { margin-inline-end:auto; font-size:calc(14px * var(--text-scale, 1)); }
+.cm-wear-status { font-weight:800; font-size:calc(14px * var(--text-scale, 1)); line-height:1.35; text-align:center; }
+.cm-wear-status:empty { display:none; }
+.cm-wear-list { flex:1; overflow:auto; overscroll-behavior:contain; padding:4px 6px 10px; }
+.cm-wear-key.cm-arcade-key { min-height:44px; padding:4px 10px; font:inherit; font-weight:900; font-size:calc(14px * var(--text-scale, 1)); color:#14141f; background:#fffbee; border:3px solid #14141f; border-radius:14px; box-shadow:0 3px #14141f; cursor:pointer; line-height:1.25; }
+:root body .cm-wear-key.cm-arcade-key[aria-pressed="true"] { --key-face:#6ee7ff; --key-ink:#14141f; background:#6ee7ff; color:#14141f; }
+.cm-medals__state-icon--earned::before { content:""; width:6px; height:11px; border:solid currentColor; border-width:0 3px 3px 0; transform:translateY(-2px) rotate(45deg); }
+.cm-medals .cm-vs2-header:has([data-open-titles]) .cm-collection-icon { display:none; }
+.cm-ui-icon { display:inline-block; vertical-align:middle; flex:none; pointer-events:none; object-fit:contain; margin-inline-end:.25em; }
+.cm-social-key .cm-ui-icon { margin:0; }
+.cm-wear-profile .cm-wear-plate.is-empty { color:var(--c-text-1); }
+.cm-wear-key.cm-arcade-key:focus-visible { outline:3px solid #ff4285; outline-offset:1px; }
+/* The arcade hover glint extends beyond the key. Use the plate's own sweep instead. */
+:root[data-theme] body .cm-wear-key.cm-arcade-key::after { content:none; display:none; }
+.cm-wear-list .cm-wear-key { display:flex; position:relative; align-items:center; justify-content:center; width:100%; padding:5px 1px; margin-bottom:9px; min-height:52px; }
+/* Inside the key: the arcade key clips whatever sticks out of it. */
+.cm-wear-active:not([hidden]) { position:absolute; top:-1px; right:-1px; z-index:1; background:#14141f; color:#fff8ab; font-size:calc(12px * var(--text-scale, 1)); line-height:17px; padding:1px 10px 1px 8px; border-radius:0 10px 0 9px; }
+.cm-wear-plate {
+  box-sizing:border-box; position:relative; display:flex; align-items:center; justify-content:center; min-width:0; width:100%;
+  min-height:46px; padding:5px 0; border:solid transparent; border-width:0 39px; border-image-slice:0 144 fill;
+  color:#fffbe6; text-align:center; font:900 calc(16px * var(--text-scale, 1))/1.25 var(--font-ui,sans-serif); -webkit-text-stroke:3.5px #14141f; paint-order:stroke fill;
+  white-space:normal; overflow-wrap:anywhere; text-shadow:none;
+}
+.cm-wear-plate.is-locked { filter:grayscale(1); }
+/* Silver and bronze are written on a white field: plain ink reads better there than outlined cream. */
+.cm-wear-plate.is-pale { color:#14141f; -webkit-text-stroke:0; }
+.cm-wear-plate .cm-ui-icon { position:absolute; left:-31px; top:50%; transform:translateY(-50%); }
+.cm-wear-plate.is-empty { border:2px dashed currentColor; border-radius:12px; opacity:.6; color:inherit; }
+.cm-wear-award { width:min(100%,390px); margin:6px auto 12px; font-weight:800; }
+.cm-wear-profile { margin:10px 0; }
+.cm-wear-current { min-width:min(220px,100%); flex:1; }
+.cm-tamer-field .cm-wear-profile { grid-column:1/-1; width:100%; margin:6px 0 2px; }
+.cm-wear-profile .cm-wear-key { flex:auto; }
+.cm-medals .cm-vs2-header { flex-wrap:wrap; }
+.cm-wear-layer.is-stamped,.cm-wear-plate.is-stamped { animation:cm-wear-stamp 300ms ease-out; overflow:hidden; }
+.cm-wear-layer.is-stamped::after,.cm-wear-plate.is-stamped::after {
+  content:""; position:absolute; inset:8% 0; pointer-events:none;
+  background:linear-gradient(110deg,transparent 41%,#fff 50%,transparent 59%);
+  opacity:0; animation:cm-wear-flash 200ms 300ms ease-out;
+}
+@keyframes cm-wear-stamp { from { transform:scale(1.35) rotate(-5deg); opacity:0; } 60% { transform:scale(.93); opacity:1; } 82% { transform:scale(1.04); } to { transform:none; } }
+@keyframes cm-wear-flash { from { opacity:1; transform:translateX(-80%); } to { opacity:1; transform:translateX(80%); } }
+@media (prefers-reduced-motion:reduce) { .cm-wear-layer.is-stamped,.cm-wear-plate.is-stamped,.cm-wear-layer.is-stamped::after,.cm-wear-plate.is-stamped::after { animation:none; background:none; } }
+@media (orientation:landscape), (min-width:900px) {
+  .cm-wear-page { flex-direction:row; gap:16px; }
+  .cm-wear-preview { width:47%; }
+  .cm-wear-card { max-width:calc((calc(100 * var(--cm-dvh, 1dvh)) - 206px) * 1.64); }
+  dialog.cm-dialog[data-variant="titles"] .cm-dialog__panel { height:min(660px,calc(calc(100 * var(--cm-dvh, 1dvh)) - 16px)); }
+}
+@media (max-height:500px) and (orientation:landscape) {
+  dialog.cm-dialog[data-variant="titles"] .cm-dialog__panel { padding:8px 12px; gap:5px; }
+  dialog.cm-dialog[data-variant="titles"] .cm-dialog__title { font-size:calc(17px * var(--text-scale, 1)); }
+  .cm-medal-dialog:has(.cm-wear-award) .cm-medal-display__stage { height:116px; }
+}

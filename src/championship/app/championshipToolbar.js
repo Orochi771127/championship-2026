@@ -1,3 +1,4 @@
+import { titleText } from "../text/tamerTitleText.js";
 import { createTransientHint, TOOL_HINT_MS } from './transientHint.js';
 import {isOriginalUiIntakeLocal,originalToolbarArt} from "../presentation/completedOriginalUi20261007.js";
 import {isOriginalRuntimeLocation} from "../presentation/originalRuntimeLocation.js";
@@ -103,6 +104,7 @@ export const TOOLBAR_PRODUCT_ENTRIES = Object.freeze({
     Object.freeze({ id: "friends", label: "FRIENDS_MENU", action: "OPEN_FRIENDS", hint: "FRIENDS_MENU_HINT", evidence: "OWNER_APPROVED_ADAPTATION_20261028" }),
     Object.freeze({ id: "account", label: "ACCOUNT_MENU", action: "OPEN_ACCOUNT", hint: "ACCOUNT_MENU_HINT", evidence: "OWNER_APPROVED_ADAPTATION_20261028" }),
     Object.freeze({ id:"medals", label:"徽章收藏", screen:"MEDALS", hint:"61 場頭銜賽的勝利紀錄", originalRuntimeOnly:true, evidence:"OWNER_APPROVED_ADAPTATION_20261007" }),
+    Object.freeze({ id:"titles", label:"titles", action:"OPEN_TITLES", hint:"hint", evidence:"OWNER_APPROVED_ADAPTATION_20261220" }),
     Object.freeze({ id: "settings", label: "Settings", action: "OPEN_SETTINGS", hint: "主題、畫質、聲音與語言", evidence: "PRODUCT_AUTHORED" })
   ])
 });
@@ -132,7 +134,7 @@ export const TOOLBAR_MENU_GROUPS = Object.freeze({
   // hides the dock, still finds them here.
   SYSTEM: Object.freeze([
     Object.freeze({ id: "go", title: "出發", entries: Object.freeze(["hunt", "battle", "shop"]), prominent: true }),
-    Object.freeze({ id: "items", title: "背包與收藏", entries: Object.freeze(["backpack", "journal", "story", "medals", "database"]) }),
+    Object.freeze({ id: "items", title: "背包與收藏", entries: Object.freeze(["backpack", "journal", "story", "medals", "titles", "database"]) }),
     Object.freeze({ id: "session", title: "系統", entries: Object.freeze(["friends", "account", "help", "settings", "saveQuit"]), separate: true })
   ])
 });
@@ -213,6 +215,7 @@ export function createChampionshipToolbar({ responsiveLayout = false, root, onMe
   function entryButton(entry, className = "cm-toolbar__entry") {
     // The app may restate an entry for its mode (real time: End Day lets the partners rest).
     entry = relabelEntry?.(entry) ?? entry;
+    if (entry.id === "titles") entry = { ...entry, label: titleText("titles"), hint: titleText("hint") };
     // Two lines: the original entry name, then what it is for, so Hunt,
     // Battle and Shop can be found without knowing the menus by heart.
     const button = element("button", className);

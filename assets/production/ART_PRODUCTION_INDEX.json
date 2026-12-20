@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 905,
+    "registeredRuntimeBundles": 907,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -9592,6 +9592,26 @@
     {
       "assetId": "art:vfx:auto:671",
       "manifestPath": "assets/production/vfx/auto-moves/671.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "LOCAL_PLAYABLE_PILOT",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:ui:ui-icons:r1",
+      "manifestPath": "assets/production/ui/ui-icons-r1/manifest.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "LOCAL_PLAYABLE_PILOT",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:ui:title-plates:r1",
+      "manifestPath": "assets/production/ui/title-plates-r1/manifest.json",
       "rightsStatus": "ORIGINAL_GENERATED",
       "productionStatus": "LOCAL_PLAYABLE_PILOT",
       "shippingStatus": "NOT_SHIPPING_READY",

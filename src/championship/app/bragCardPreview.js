@@ -1,3 +1,5 @@
+import { titleText } from "../text/tamerTitleText.js";
+import { withUiIcon } from "../presentation/uiIconArt.js";
 // 📸 Brag card preview (OWNER_APPROVED_ADAPTATION 2026-10-29).
 //
 // The shutter (a 120 ms white flash and the arcade bus's `shutter` cue), the
@@ -48,7 +50,7 @@ export function playShutterFlash({ doc = globalThis.document, reducedMotion = fa
 export function buildBragPreviewContent({ doc = globalThis.document, card, data, orientation = "landscape", inviteText, fileName,
   nav = globalThis.navigator, clipboard = globalThis.navigator?.clipboard ?? null, onOrientation = null, urlApi = globalThis.URL } = {}) {
   const el = (tag, className, text) => { const node = doc.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
-  const key = (action, label, extra = "") => { const b = el("button", `cm-brag-preview__key cm-arcade-key ${extra}`.trim(), label); b.type = "button"; b.dataset.bragAction = action; return b; };
+  const key = (action, label, extra = "") => { const b = el("button", `cm-brag-preview__key cm-arcade-key ${extra}`.trim(), label); b.type = "button"; b.dataset.bragAction = action; return withUiIcon(b, action.replace("orientation-", ""), doc); };
   const root = el("div", "cm-brag-preview"); root.dataset.orientation = orientation;
   const frame = el("div", "cm-brag-preview__frame");
   const image = el("img", "cm-brag-preview__image");
@@ -97,7 +99,7 @@ export function buildBragPreviewContent({ doc = globalThis.document, card, data,
     catch { manual.hidden = false; manual.focus?.(); manual.select?.(); say(socialText("copyManual"), "error"); }
   });
   const actions = el("div", "cm-brag-preview__actions"); actions.append(share, download, copy);
-  root.append(frame, tip, orient, actions, manual, status);
+  root.append(frame, withUiIcon(tip, "hold", doc), orient, actions, manual, status);
   return Object.freeze({ element: root, image, keys: Object.freeze({ share, download, copy }), say });
 }
 
@@ -106,11 +108,11 @@ export function buildBragPreviewContent({ doc = globalThis.document, card, data,
  * then open (or refresh) the preview dialog. `buildData` returns the card
  * input; `showChoiceDialog` is the shared dialog.
  */
-export async function openBragCardPreview({ doc = globalThis.document, trigger = null, buildData, showChoiceDialog, fx = null, reducedMotion = false,
+export async function openBragCardPreview({ doc = globalThis.document, trigger = null, changeTitle = null, buildData, showChoiceDialog, fx = null, reducedMotion = false,
   render = renderTamerBragCard, exportCard = exportTamerBragCard, nav = globalThis.navigator, clipboard = globalThis.navigator?.clipboard ?? null } = {}) {
   playShutterFlash({ doc, reducedMotion });
   fx?.(trigger ?? doc.body, "shutter");
-  const input = await buildData();
+  let input = await buildData();
   let orientation = "landscape", view = null, settle = null;
   const compose = async value => {
     const rendered = await render(input, { doc, orientation: value });
@@ -119,7 +121,7 @@ export async function openBragCardPreview({ doc = globalThis.document, trigger =
   let current;
   try { current = await compose(orientation); }
   catch (error) {
-    await showChoiceDialog({ title: socialText("previewTitle"), message: socialText("failed", { reason: error?.message ?? String(error) }),
+    await showChoiceDialog({ title: socialText("previewTitle"), titleIcon: "camera", message: socialText("failed", { reason: error?.message ?? String(error) }),
       actions: [{ id: "done", label: socialText("done"), tone: "primary" }], cancelId: "done", doc });
     return Object.freeze({ ok: false, reason: error?.message ?? "BRAG_CARD_FAILED" });
   }
@@ -138,7 +140,17 @@ export async function openBragCardPreview({ doc = globalThis.document, trigger =
     host.dataset.orientation = orientation; host.dataset.bytes = String(current.card.blob?.size ?? 0);
   };
   mount();
-  settle = await showChoiceDialog({ title: socialText("previewTitle"), content: host, variant: "brag",
-    actions: [{ id: "done", label: socialText("done"), tone: "primary" }], cancelId: "done", focusId: "done", doc });
+  do {
+    const actions = [{ id: "done", label: socialText("done"), tone: "primary" }];
+    if (changeTitle) actions.unshift({ id: "titles", label: titleText("change") });
+    settle = await showChoiceDialog({ title: socialText("previewTitle"), titleIcon: "camera", content: host, variant: "brag",
+      actions, cancelId: "done", focusId: "done", doc });
+    if (settle === "titles") {
+      await changeTitle(() => Promise.resolve(input));
+      input = await buildData();
+      current = await compose(orientation);
+      mount();
+    }
+  } while (settle === "titles");
   return Object.freeze({ ok: true, choice: settle, card: current.card, orientation });
 }
