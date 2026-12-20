@@ -3,6 +3,7 @@ import test from "node:test";
 import fs from "node:fs";
 import { applyQaUnlock, qaUnlockPlan, qaUnlockRequested, QA_UNLOCK_PARAMETER, QA_UNLOCK_VALUE }
   from "../src/championship/app/qaUnlock.js";
+import { developerPresentation } from "../src/championship/app/vs2PresentationAuthority.js";
 import { listChampionshipGates } from "../src/championship/gate/gateCatalog.js";
 import { isGateUnlocked } from "../src/championship/gate/gateAdmission.js";
 import { BITS_WALLET_CAP, SHOP_RECORD_COUNT } from "../src/championship/shop/shopCatalog.js";
@@ -10,13 +11,42 @@ import { createChampionshipStandaloneApp } from "../src/championship/app/champio
 import { TAMER_RANK_TABLE_LAST_INDEX } from "../src/championship/cage/cageCatalog.js";
 import { TITLE_EVENT_SCAN_LIMIT } from "../src/championship/battle/titleEventSchedule.js";
 
+const LOCAL = { hostname: "127.0.0.1" };
+
 test("the acceptance grant is off unless the address asks for it by name", () => {
   for (const search of ["", "?", "?presentation=developer", "?qa", "?qa=", "?qa=1", "?qa=UNLOCK",
     "?unlock=qa", "?x=qa%3Dunlock", null, undefined, 42, {}]) {
-    assert.equal(qaUnlockRequested(search), false, `refused: ${String(search)}`);
+    assert.equal(qaUnlockRequested(search, LOCAL), false, `refused: ${String(search)}`);
   }
-  assert.equal(qaUnlockRequested(`?${QA_UNLOCK_PARAMETER}=${QA_UNLOCK_VALUE}`), true);
-  assert.equal(qaUnlockRequested("?gateMode=fallback&qa=unlock"), true);
+  assert.equal(qaUnlockRequested(`?${QA_UNLOCK_PARAMETER}=${QA_UNLOCK_VALUE}`, LOCAL), true);
+  assert.equal(qaUnlockRequested("?gateMode=fallback&qa=unlock", LOCAL), true);
+});
+
+test("the acceptance grant answers on this computer only; no public address has it", () => {
+  for (const hostname of ["localhost", "127.0.0.1", "[::1]"]) {
+    assert.equal(qaUnlockRequested("?qa=unlock", new URL(`http://${hostname}:8761/championship.html?qa=unlock`)), true, hostname);
+  }
+  for (const address of ["https://cyberpartnergame.com/championship.html", "https://www.cyberpartnergame.com/championship.html",
+    "https://test.cyberpartnergame.com/championship.html", "https://orochi771127.github.io/championship-2026/championship.html",
+    "https://localhost.example.com/", "https://127.0.0.1.example.com/", "http://192.168.1.20:8732/championship.html",
+    "http://tauri.localhost/championship.html", "file:///C:/game/championship.html"]) {
+    assert.equal(qaUnlockRequested("?qa=unlock", new URL(`${address}?qa=unlock`)), false, address);
+  }
+  // No location at all (or an unreadable one) is refused, not trusted.
+  for (const location of [null, {}, { hostname: "" }, "not an address"]) {
+    assert.equal(qaUnlockRequested("?qa=unlock", location), false, `refused: ${JSON.stringify(location)}`);
+  }
+});
+
+test("without an address given, the check reads the page's own", () => {
+  const page = globalThis.location;
+  try {
+    for (const [address, granted] of [["https://cyberpartnergame.com/championship.html?qa=unlock", false], ["http://127.0.0.1:8761/championship.html?qa=unlock", true]]) {
+      globalThis.location = new URL(address);
+      assert.equal(qaUnlockRequested(globalThis.location.search), granted, address);
+    }
+  } finally { if (page === undefined) delete globalThis.location; else globalThis.location = page; }
+  assert.equal(qaUnlockRequested("?qa=unlock"), false, "a runtime without an address is refused");
 });
 
 test("the grant is derived from the gate catalog, so it cannot drift below what the gates need", () => {
@@ -89,7 +119,9 @@ test("the grant is reachable only from the one guarded call site", () => {
   assert.equal((main.match(/applyQaUnlock\(/g) ?? []).length, 1);
   // The repository stores these files with CRLF, so the guard check is written
   // against whitespace rather than a bare newline.
-  assert.match(main, /if \(!qaUnlockRequested\([^)]*\)\) return;\s+const granted = applyQaUnlock\(/);
+  // The exact call: no second argument, so the host is always the page's own address and never one written in here.
+  assert.match(main, /if \(!qaUnlockRequested\(globalThis\.location\?\.search \?\? ""\)\) return;\s+const granted = applyQaUnlock\(/);
+  assert.equal((main.match(/qaUnlockRequested\(/g) ?? []).length, 1);
   // No other source file may reach it, so the grant cannot acquire a second,
   // unguarded entry point.
   const offenders = [];
@@ -158,4 +190,48 @@ test("full QA grant survives real app settlement, repeated entry and Save/Contin
     assert.deepEqual(restored.getTitleProgress(), app.getTitleProgress());
     assert.equal(data.size, 1);
   } finally { await restored?.dispose(); await app.dispose(); }
+});
+
+// Owner 2026-12-20: easy rivals still pay in full and the original fast clock raises a partner many times faster, so
+// both switches answer on this computer only, like the grant above. main.js cannot be loaded in Node: the text is pinned.
+test("?arenaAi and ?clock=native are read in one place each, behind the same loopback check", () => {
+  const main = fs.readFileSync(new URL("../src/championship/app/main.js", import.meta.url), "utf8");
+  assert.ok(main.includes('aiDifficultyParam: isOriginalLoopbackLocation() ? arenaParams.get("arenaAi") : null,'));
+  assert.equal((main.match(/["']arenaAi["']/g) ?? []).length, 1);
+  assert.ok(main.includes('clockPolicy: isOriginalLoopbackLocation() && new URLSearchParams(location.search).get("clock") === "native" ? "NATIVE" : "REALTIME_V1"'));
+  assert.equal((main.match(/get\(["']clock["']\)/g) ?? []).length, 1);
+  assert.equal((main.match(/clockPolicy:/g) ?? []).length, 1);
+});
+
+// Owner 2026-12-20: the developer view's cage editor has keys that set the tamer rank, and the save keeps it.
+test("?presentation=developer answers on this computer only, and every screen asks the one check", () => {
+  for (const href of ["http://127.0.0.1:8761/championship.html", "http://localhost:8761/", "http://[::1]:8761/"]) {
+    assert.equal(developerPresentation(new URL("?presentation=developer", href)), true, href);
+    for (const search of ["", "?presentation=player", "?presentation=DEVELOPER", "?developer"])
+      assert.equal(developerPresentation(new URL(search || "?", href)), false, `${href} ${search}`);
+  }
+  for (const href of ["https://cyberpartnergame.com/championship.html", "https://www.cyberpartnergame.com/", "https://test.cyberpartnergame.com/championship.html",
+    "https://orochi771127.github.io/championship-2026/championship.html", "https://localhost.example.com/", "http://192.168.1.20:8761/"])
+    assert.equal(developerPresentation(new URL("?presentation=developer", href)), false, href);
+  for (const location of [undefined, null, {}, { search: "?presentation=developer" }]) assert.equal(developerPresentation(location), false);
+  // No screen reads the parameter itself, and none hands the check an address. The analytics core only uses it to leave a device out.
+  const root = new URL("../src/championship/", import.meta.url), readers = [], calls = [];
+  for (const entry of fs.readdirSync(root, { recursive: true })) {
+    const path = String(entry).replaceAll("\\", "/");
+    if (!path.endsWith(".js") || path.includes("_bundled")) continue;
+    const text = fs.readFileSync(new URL(path, root), "utf8");
+    if (/get\(\s*["'`]presentation["'`]\s*\)/.test(text)) readers.push(path);
+    if (path !== "app/vs2PresentationAuthority.js") for (const call of text.match(/developerPresentation\([^)]*\)/g) ?? []) calls.push(`${path} ${call}`);
+  }
+  assert.deepEqual(readers.sort(), ["app/vs2PresentationAuthority.js", "online/playerAnalyticsCore.js"]);
+  assert.equal(calls.length, 9, calls.join(", "));
+  for (const call of calls) assert.match(call, / developerPresentation\(\)$/);
+  // The three screens with modes take theirs from the check, and the rank keys are drawn in the developer mode alone.
+  for (const name of ["vs2Screens.js", "vs3Screens.js", "vs4Screens.js"]) {
+    const text = fs.readFileSync(new URL(`app/${name}`, root), "utf8");
+    assert.ok(text.includes("return developerPresentation() ? VS2_PRESENTATION_MODES.DEVELOPER : VS2_PRESENTATION_MODES.PLAYER;"), name);
+  }
+  const cageEditor = fs.readFileSync(new URL("app/vs4Screens.js", root), "utf8");
+  assert.match(cageEditor, /if \(mode === VS2_PRESENTATION_MODES\.DEVELOPER\) census\.append\(down, rankLabel, up\);\s+else census\.append\(rankLabel\);/);
+  assert.equal((cageEditor.match(/intents\.setTamerRank\(/g) ?? []).length, 2);
 });

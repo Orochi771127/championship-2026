@@ -628,7 +628,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       if (partDt && accent.signature && !reducedMotion) {
         const body = bodies?.get(slot);
         if (body && !body.down) accent.lift = Math.min(accent.width*1.65,
-          Math.max(0,accent.groundY-body.groundY));
+          Math.max(0,body.groundY-body.y));
       }
       if (accent.age >= accent.duration) impacts.delete(slot);
       else drawImpact(accent);
@@ -650,22 +650,27 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
       strokes.set(c.slot,{c, side, alternate, fire, point, vertical, hand:hand && parts.ready(hand.pack) ? hand : null,
         age:0, duration:reducedMotion ? 155 : hand && moveVfxSignature(c.moveId).tier==='basic' ? 220 : 315});
       contactIds.add(c.id);
+      // The first contacts of a flurry may have drawn the plain sheet while this art was loading: one arm, not two.
+      for (const [id,attached] of attachedContacts)
+        if (attached.c.slot === c.slot && attached.c.actionId === c.actionId) attachedContacts.delete(id);
     }
     for (const [slot,stroke] of strokes) {
+      // Age first: the frame after the contact is often a held one and must show the contact pose again.
+      if (stroke.shown) stroke.age += partDt;
+      stroke.shown = true;
       if (stroke.age >= stroke.duration || !drawJab(parts,stroke,bodies,reducedMotion)) {
         strokes.delete(slot);
         continue;
       }
       mark(stroke.c);
-      stroke.age += partDt;
     }
     for (const [id,attached] of attachedContacts) {
       const {binding,c,phase}=attached;
+      attached.age+=partDt;
       if (attached.age>=atlas.duration(c.moveId,phase) || !placeContact(atlas,binding,c,rect,scale,bodies,attached.age)) {
         attachedContacts.delete(id);continue;
       }
       if (fistContacts.has(c.moveId)) mark(c);
-      attached.age+=dt;
     }
     const live = new Set();
     for (const event of events) if (event.type === 'LAUNCH') {
@@ -806,7 +811,7 @@ export function createAutoMoveAtlas({PIXI, front, ground, reducedMotion}) {
         if (placeContact(atlas, binding, c, rect, scale, bodies)) {
           contactIds.add(c.id);
           if (fistContacts.has(c.moveId)) mark(c);
-          if(bodyAnchors.has(binding.anchor))attachedContacts.set(c.id,{binding,c,phase:binding.family==='target_single'?'target_single':'contact',age:dt});
+          if(bodyAnchors.has(binding.anchor))attachedContacts.set(c.id,{binding,c,phase:binding.family==='target_single'?'target_single':'contact',age:0});
         }
       } else if (binding?.family === 'beam' || binding?.family === 'travel') {
         // A hit by the mouth part of a straight ray belongs to the one ray that is drawn.

@@ -101,7 +101,7 @@ export function campaignRewards(zone, stage) {
   return deepFreeze({ crystals: 200 + 60 * depth + (boss ? 300 : 0), tickets: boss ? 1 : 0, sweepCrystals: Math.round((200 + 60 * depth) * 0.6) });
 }
 
-export const CAMPAIGN_ZONE_CHEST = deepFreeze({ stars: 18, diamonds: 150, tickets: 2 });
+export const CAMPAIGN_ZONE_CHEST = deepFreeze({ stars: 18, diamonds: 300, tickets: 2 });
 
 export const stageIntroduced = (campaign, zone, stage) => Object.hasOwn(campaign?.stars ?? {}, stageKey(zone, stage));
 

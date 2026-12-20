@@ -24,6 +24,7 @@ import {talentIcon} from '../presentation/talentIconArt.js';
 import {partnerCardIcon} from './ui/partnerCardIcon.js';
 import {battleGlyph,STYLE_GLYPHS} from './battleGlyphs.js';
 import { syncVitalPercent, syncBreakthroughsAt } from "../contracts/productSyncLevel.js";
+import { developerPresentation } from "./vs2PresentationAuthority.js";
 // The Digimon roster -- the original's ui/digimon_list_* scenes.
 //
 // STRUCTURE COMES FROM THE ROM SCENES, NOT FROM TASTE
@@ -777,7 +778,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     const note = element("p", "cm-partner-untraced",
       `${UNTRACED_DETAIL_ROWS.length} further rows the original shows are not traced yet.`);
     note.dataset.untraced = UNTRACED_DETAIL_ROWS.join(",");
-    note.hidden = new URLSearchParams(globalThis.location?.search??'').get('presentation') !== 'developer';
+    note.hidden = !developerPresentation();
     detail.append(note);
     foldPartnerDetail(detail, { open: detailMore, onToggle: (open) => { detailMore = open; } });
   }

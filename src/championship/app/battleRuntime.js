@@ -24,9 +24,8 @@ import {
   BATTLE_MATCH_LIST_CAP,
   expandOpponentTeam,
   getMatchRecord,
-  matchEntryFee,
-  matchPayout,
-  resolveMatchList
+  resolveMatchList,
+  titleMatchTerms
 } from "../battle/battleMatchSelection.js";
 import {
   createBattleSession,
@@ -647,8 +646,8 @@ export function createBattleRuntime(options = {}) {
         recordIndex,
         // The title is the record's own field; no name is invented for it.
         title: `MATCH ${String(recordIndex).padStart(2, "0")}`,
-        payout: matchPayout(recordIndex),
-        entryFee: matchEntryFee(recordIndex),
+        // The prize and the fee this player meets: a title already won pays no second prize.
+        ...titleMatchTerms(recordIndex, schedule.wonTitles),
         source: resolved.source,
         record
       });
@@ -919,7 +918,8 @@ export function createBattleRuntime(options = {}) {
         commander:options.commander?{...options.commander,team:localTeamIndex}:null});
       signatureMoves=session.slots.map(c=>c?signatureMoveOf(c.speciesId):null);
       taxonomy.applyStart(session.slots);
-      skillCards=createBattleSkillCards({hand:Array.isArray(options.skillCards)?options.skillCards:[],team:localTeamIndex,teamOf:battleTeamOfSlot});
+      skillCards=createBattleSkillCards({hand:Array.isArray(options.skillCards)?options.skillCards:[],team:localTeamIndex,teamOf:battleTeamOfSlot,
+        clearStatus:slot=>hitRuntime.clearStatus(slot)});
       if(Array.isArray(options.skillCardsPlayed)&&options.skillCardsPlayed.length)skillCards.restorePlayed(options.skillCardsPlayed);
       nativeActors=createBattleNativeActors({slots:session.slots,creatures:roster,stands:normalBattleStands(session.slots)});
       soundEvents.attach(nativeActors.memory);

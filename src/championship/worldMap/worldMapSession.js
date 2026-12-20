@@ -25,6 +25,7 @@ import { dataArenaArtRecord, loadDataArenaCharacter } from '../presentation/data
 import { preloadPbMoveParts } from '../presentation/dataArena/dataArenaPbPartLibrary.js';
 import { resolveWorldPartner, worldKitMoveIds } from './worldBattleMoves.js';
 import { uiText as T } from '../text/uiText.js';
+import { isChoiceDialogOpen, showChoiceDialog } from '../app/uiDialog.js';
 import { RELAY_ROSTER } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { setActionPortrait, clearActionPortrait } from '../presentation/juicy/actionPortrait.js';
 import { mountWorldHud } from './worldHud.js';
@@ -181,7 +182,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   // WORLD_ONLINE_20261218: the line to the trip server when the trip is shared (null: the one-person trip).
   let link = null;
   // Batches 2-3: what the trip takes along ({ bring, hand } from the save), and its one settlement.
-  let loadout = {}, tripId = null, settled = false;
+  let loadout = {}, tripId = null, settled = false, owed = null;
   // Batch B: talent and 超頻協議 perks for every zone of the trip (loadout's bring and hand go to the first zone only).
   let perks = null;
   // The trip's result goes to the game once: an extraction, a tamer knocked out, or walking away (what is carried is lost).
@@ -190,8 +191,29 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     if (soak) return;
     if (settled || !battle || !run) return;
     settled = true;
-    try { onTripEnd({ result, summary: summary ?? battle.summary?.() ?? null, visited: run.visited(), danger: battle.state.danger, instanceId: partner?.instanceId ?? null, tripId }); }
-    catch (error) { console.error('WORLD_MAP_SETTLE_FAILED', error); }
+    owed = { result, summary: summary ?? battle.summary?.() ?? null, visited: run.visited(), danger: battle.state.danger, instanceId: partner?.instanceId ?? null, tripId };
+    payTrip();
+  }
+  // What the trip brought home is owed until it is saved. Paying twice is safe: the game knows the trip by its id.
+  function payTrip() {
+    if (!owed) return true;
+    try { if (onTripEnd(owed)?.ok === false) return false; }
+    catch (error) { console.error('WORLD_MAP_SETTLE_FAILED', error); return false; }
+    owed = null;
+    return true;
+  }
+  // Only the player's own 放棄收穫 gives the haul up. Escape tries again, and a question that is already open is answered first.
+  const dialogFree = () => new Promise(done => { const look = () => (signal.aborted || !isChoiceDialogOpen() ? done() : setTimeout(look, 200)); look(); });
+  async function askUntilPaid() {
+    while (!payTrip()) {
+      await dialogFree();
+      if (signal.aborted) return false;
+      const choice = await showChoiceDialog({ title: T('保存失敗'),
+        message: T('這次沒有寫入本機存檔。可以再試一次；若仍失敗，請確認瀏覽器沒有封鎖網站資料或處於私密瀏覽。'),
+        actions: [{ id: 'leave', label: T('放棄收穫'), tone: 'danger' }, { id: 'retry', label: T('再試一次'), tone: 'primary' }], cancelId: 'retry', signal });
+      if (choice === 'leave' || signal.aborted) return false;
+    }
+    return true;
   }
   const fogs = new Map(), terrains = new Map(), bundles = new Map();
   let tamer = null, expansions = null, busy = false, tripEntrants = null;
@@ -375,6 +397,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       const actor = bundle.createActor({ side: 'main', animation: 0, reducedMotion: false });
       return { actor, sprite: actor.sprite };
     },
+    /** A body that left the zone for good. */
+    forget(id) { fodderFacings.delete(id); tamerFacings.delete(id); },
     sheetHeight: unit => (fodderOf(unit) ? 30 : null),
     sheetPose: (unit, time) => (fodderOf(unit) ? fodderAttackPose(unit, time) : null),
     sheetTexture(unit, time) {
@@ -758,7 +782,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   function endTrip(result, summary) {
     if (ending) return;
     ending = true; busy = true;
-    void closeWorldTrip({ result, summary, leave: () => close() }).catch(error => { console.error('WORLD_MAP_END_FAILED', error); void close(); });
+    // The plate says what came home, so it waits for the save; a player who gives up on it leaves without the plate.
+    void askUntilPaid().then(paid => (paid ? closeWorldTrip({ result, summary, leave: () => close() }) : close())).catch(error => { console.error('WORLD_MAP_END_FAILED', error); void close(); });
   }
   let impactReadyAt = 0, artCheckAt = 0;
   function tick(ticker) {

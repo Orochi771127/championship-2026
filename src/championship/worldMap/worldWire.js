@@ -205,7 +205,7 @@ export function createWorldMirror({ kitOf = () => null } = {}) {
   };
   state.tamer.kind = 'TAMER'; state.partner.kind = 'PARTNER';
   const bodies = new Map();       // id -> body object on the field now
-  const parked = new Map();       // id -> body object that went out of reach: the scene still holds it, so it comes back as itself
+  const parked = new Map();       // id -> body object that went out of reach: it comes back as itself, and the scene draws it a new view
   const kits = new Map();
   let rivalList = [], ownKit = null, speed = 0, quiet = 0;
 

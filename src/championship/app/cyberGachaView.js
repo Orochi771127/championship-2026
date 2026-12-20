@@ -995,7 +995,7 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
   /** Directed forging: each recipe, what it takes, and its key. */
   function paintForge(frame) {
     forge.replaceChildren(element("h3", "cm-gacha__pool-title", uiText("定向合成（保底）")),
-      element("p", "cm-gacha__plate cm-gacha__note", uiText("抽不到也不怕：R／SR 晶片＋金屬碎片可指定合成全自動飼育道具（不使用星核碎片）。")));
+      element("p", "cm-gacha__plate cm-gacha__note", uiText("R／SR 晶片＋金屬碎片可合成下面三種（不使用星核碎片）。皇家牧場和星際動物園只能抽。")));
     const list = element("div", "cm-gacha__forge-list");
     for (const item of frame.automation ?? []) {
       if (!item.recipe) continue;
@@ -1044,7 +1044,7 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     const head = element("h3", "cm-gacha__pool-title");
     head.append(gachaCurrencyImage("diamond", "cm-gacha__price-icon"), element("span", "", uiText("鑽石獎勵")));
     rewardsCard.append(head, element("p", "cm-gacha__plate cm-gacha__note",
-      uiText("故事章節首通、錦標賽階級晉升、圖鑑登錄滿 10／25／50／100 隻，各領一次 200～500 鑽石。")));
+      uiText("階級晉升、圖鑑登錄滿 10／25／50／100 隻：各 200～500 鑽石。故事章節首通：10 鑽石。")));
     const list = element("ul", "cm-gacha__reward-list");
     const LABEL = { STORY: "故事章節首通", RANK: "階級 {n} 晉升", DEX: "圖鑑登錄 {n} 隻" };
     for (const entry of pending) {
@@ -1073,7 +1073,7 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     title.append(gachaIcon("crown", "cm-gacha__founder-crown"), element("span", "", uiText("創始馴獸師開拓禮盒")));
     const contents = element("ul", "cm-gacha__founder-items");
     const diamonds = element("li", "");
-    diamonds.append(gachaCurrencyImage("diamond", "cm-gacha__price-icon"), element("span", "", uiText("鑽石 ×{n}（可直接擴充 10 格土地）", { n: fmt(founder.diamonds) })));
+    diamonds.append(gachaCurrencyImage("diamond", "cm-gacha__price-icon"), element("span", "", uiText("鑽石 ×{n}", { n: fmt(founder.diamonds) })));
     contents.append(diamonds);
     for (const entry of founder.items) {
       const row = element("li", "");
@@ -1082,8 +1082,9 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     }
     const tickets = element("li", "");
     tickets.append(gachaTicketImage("cm-gacha__price-icon cm-gacha__price-icon--ticket"), element("span", "", uiText("數碼轉蛋券 ×{n}", { n: founder.tickets })));
+    // The box's own art: the frame the brag card wears from then on (FOUNDER_ECONOMY_20261220).
     const frameLine = element("li", "");
-    frameLine.append(gachaIcon("crown", "cm-gacha__founder-icon"), element("span", "", uiText("創始冠軍炫耀名片金框")));
+    frameLine.append(image(founder.frameArt, "cm-gacha__founder-frame"), element("span", "", uiText("創始專屬名片框")));
     contents.append(tickets, frameLine);
     const state = element("p", "cm-gacha__plate cm-gacha__note", uiText(founder.claimed ? "已領取，感謝支持！"
       : founder.unlocked ? "測試版：達成錦標賽頭銜，可免費領取 1 次。" : "測試版：贏得第一枚錦標賽獎牌後，可免費領取 1 次。"));

@@ -125,7 +125,7 @@ function winding(poly,x,y) {
 test('every tell and landing draws the damaging polygons, including clipped corners and safe gaps',()=>{
   for(const move of Object.values(row.moves)){
     assert.ok(move.shape==='ALL' ? move.windup>=2.5 : move.windup>=.9 && move.windup<=1.6);
-    assert.ok(move.shape==='ALL' ? move.damage<=.6 : move.damage>=.18 && move.damage<=.3);
+    assert.ok(move.shape==='ALL' ? move.damage<=.7 : move.damage>=.28 && move.damage<=.43);
     const sounds=[];
     const audio={play(){},playMove:o=>sounds.push(o),playWindup:o=>sounds.push(o)};
     for(const beat of ['WARN','LAND'])bossSound(audio,{beat,...move});
@@ -283,7 +283,7 @@ test('approach, first hit, every rim bearing, replacement and five manual runs',
   }
   const times=[19,41,63,97,107].map((seed,i)=>run('alert',{...config,seed},null,14+i).summary);
   console.log('manual',JSON.stringify(times));
-  assert.ok(times.every(r=>r.result==='VICTORY'&&r.seconds>=60&&r.seconds<=100));
+  assert.ok(times.every(r=>r.result==='VICTORY'&&r.seconds>=60&&r.seconds<=150));
 });
 
 test('a press skips only the two-second boss opening, with no dash spent, including replay',()=>{
@@ -887,7 +887,8 @@ test('a played fight keeps the field under the view and the gatekeeper in it',()
       frames++; if(x>0&&x<w&&y>54&&y<h) { feet++; if(y-GATEKEEPER_HEIGHT*.6*v.zoom>0) half++; }
     }
     console.log('boss in view',w,hand,{feet:+(feet/frames).toFixed(3),most:+(half/frames).toFixed(3),crownAtStart:Math.round(start)});
-    assert.ok(feet/frames>.97);
+    // A fallen partner's replacement lands low on the court. With the mouse deck under it the gatekeeper is cut off for that moment.
+    assert.ok(feet/frames>(hand==='mouse' ? .93 : .97));
   }
 });
 

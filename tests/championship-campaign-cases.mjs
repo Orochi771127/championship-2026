@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  CAMPAIGN_ZONES, CAMPAIGN_STAGES, CAMPAIGN_DAILY_SWEEPS, campaignRivals, campaignStars, campaignRewards, normalizeCampaign,
+  CAMPAIGN_ZONES, CAMPAIGN_STAGES, CAMPAIGN_DAILY_SWEEPS, CAMPAIGN_ZONE_CHEST, campaignRivals, campaignStars, campaignRewards, normalizeCampaign,
   recordCampaignStage, sweepCampaignStage, sweepsLeft, stageOpen, starsOf, zoneStars, totalStars
 } from '../src/championship/contracts/productCampaign.js';
 import { RELAY_MAP_IDS } from '../src/championship/modes/dataArena/dataArenaRelayMaps.js';
@@ -66,6 +66,8 @@ test('a zone chest opens once at 18 stars, and the next zone opens after its bos
   assert.equal(zoneStars(campaign, 1), 18);
   assert.equal(chests, 1);
   assert.deepEqual(campaign.chests, [1]);
+  // FOUNDER_ECONOMY_20261220: the Owner doubled the chest's diamonds.
+  assert.deepEqual(CAMPAIGN_ZONE_CHEST, { stars: 18, diamonds: 300, tickets: 2 });
   assert.equal(recordCampaignStage(campaign, 1, 6, 3).chest, null);
   assert.equal(stageOpen(campaign, 2, 1), true);
   assert.equal(totalStars(campaign), 18);

@@ -273,7 +273,7 @@ export function bossReplayInput(input) {
 
 export function createBossFight(spec, body, player, { emit, damage, perfectDodge, facing8 }) {
   const home = { x:body.x, y:body.y }, tempo = spec.tempo ?? 1;
-  const state = { tier:spec.tier ?? 'NORMAL', leash:spec.leash, phase:1, action:'ENTER', left:0, age:0, serial:0, warning:null, impact:null, multiplier:1 };
+  const state = { tier:spec.tier ?? 'NORMAL', leash:spec.leash, phase:1, action:'ENTER', left:0, age:0, serial:0, warning:null, impact:null, multiplier:spec.armor, kneel:false, endured:false };
   let anchor = home;
   let string = 0, index = 0, stepFrom, stepTo, duration, autoGoal, dry = [];
   const current = () => spec.phases[state.phase-1].strings[string];
@@ -413,8 +413,8 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
   }
   // After a short reaction delay. Choose the
   // nearest clear point on a walkable spoke. Leave attacks to the relay AI.
-  // AUTO misses every fourth tell: a player who watches does better, but a fair team still gets through.
-  const reads = serial => serial%4!==0;
+  // AUTO misses every third tell: it can finish an easy stage, but a gatekeeper has to be beaten by hand.
+  const reads = serial => serial%3!==0;
   // A move once begun is played to its end, so AUTO starts none while the ground it has read is still live under it.
   const calm = input => ({ ...input, cast:null, ult:false, fire:false, tactical:false, dash:false });
   function assist(input) {

@@ -41,7 +41,7 @@ import {normalizeFirstSteps} from '../contracts/productFirstSteps.js';
 import { normalizeJourney } from '../contracts/productJourney.js';
 import { RANCH_DECKS_LAYOUT, normalizeRanchExpansion } from "../cage/ranchExpansion.js";
 
-import { getCageDefinitionByModuleId } from "../cage/productCageCatalog.js";
+import { getCageDefinitionByModuleId, getGachaCageDefinitionByEdition } from "../cage/productCageCatalog.js";
 import { PRODUCT_RANCH_GRID, PRODUCT_RANCH_LAYOUTS, LEGACY_PRODUCT_RANCH_GRID, normalizeProductRanchAccess, migrateProductRanch, validateProductRanch } from '../cage/productRanchGrid.js';
 
 export const CHAMPIONSHIP_MODERN_SAVE_KEY = "championshipModernSave:v1";
@@ -527,13 +527,16 @@ export function createChampionshipModernSave({
     // DIAMOND_ECONOMY_20261102: a gachapon royal cage (bag or placed) is one more copy of its base cage.
     const royal=royalCopiesByDefinition(save.progression.cyberGacha);
     for(const placement of save.cageEdit.placements){
-      const definition=getCageDefinitionByModuleId(placement.moduleId);
-      if(definition.alwaysOwned)continue;
-      const count=(placedCounts.get(placement.moduleId)??0)+1;
+      const placed=getCageDefinitionByModuleId(placement.moduleId);
+      if(placed.alwaysOwned)continue;
+      // A full ranch leaves a royal cage on its base map (royalCageMigration.js): it is still one of the royal copies.
+      const royalMap=getGachaCageDefinitionByEdition(save.progression.cyberGacha?.editions?.[placement.instanceId]);
+      const definition=royalMap?.ruleDefinitionIndex===placed.cageDefinitionIndex?royalMap:placed;
+      const count=(placedCounts.get(definition.moduleId)??0)+1;
       const stock=(save.shop?.cageQuantities?.[definition.shopRecordIndex]??(save.shop?.cageOwned.includes(definition.shopRecordIndex)?1:0))
         +(royal.get(definition.cageDefinitionIndex)??0);
       if(count>stock)throw saveError('CAGE_INSTANCE_STOCK_MISMATCH');
-      placedCounts.set(placement.moduleId,count);
+      placedCounts.set(definition.moduleId,count);
     }
   }
   restoreFixedRanchContents(save, cageEdit);

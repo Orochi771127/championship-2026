@@ -1,0 +1,41 @@
+{
+ "id": "art:ui:brag-card-frames:r1",
+ "rightsStatus": "ORIGINAL_GENERATED",
+ "provenance": "Generated 2026-12-20 by Codex (gpt-6.3-astra, built-in image tool; skills imagegen, create-game-assets, game-ui-design) from a written brief, at the Owner's direction (2026-12-20: the founder box's card frame, in the game's own style). Inputs: the brief text and this product's own screens as style context only; no ROM frame, research-library file or third-party character was an input. The drawing is 1536 x 1024; the two runtime files are its own corners, centre pieces and rails (the name plate enlarged 1.45 times so it reads on a phone) set to the card's landscape and portrait size, lossless WebP. The plate is empty: the game draws the name on it in the player's language.",
+ "scope": "The frame of the shared tamer card for a player who holds the founder box, FOUNDER_ECONOMY_20261220; presentation only, no gameplay or commercial-rights claim",
+ "files": [
+  {
+   "path": "assets/production/ui/brag-card-frames-r1/founder-landscape.webp",
+   "key": "founder-landscape",
+   "size": [
+    2520,
+    1534
+   ],
+   "bytes": 267734,
+   "sha256": "3877fc425a2c70a36bdf176c26cef48e0a9659500fddc7c5d013c57028b63bd5",
+   "masterSha256": "7a1ea23e493a30a7085d469314cde5e2e3def4273f05a5ea26da768621ead54e"
+  },
+  {
+   "path": "assets/production/ui/brag-card-frames-r1/founder-portrait.webp",
+   "key": "founder-portrait",
+   "size": [
+    1560,
+    2744
+   ],
+   "bytes": 264552,
+   "sha256": "3a0c3d9247b2c7fd4f7386600a4284ab5c0d051ccfa0c595e7c12bdb250f643d",
+   "masterSha256": "12722efd1171a585d4e995c206088ff6c7ce5fa3cfdf3418f946b2ef548b6cdf"
+  },
+  {
+   "path": "assets/production/ui/brag-card-frames-r1/founder-thumb_240.webp",
+   "key": "founder-thumb",
+   "size": [
+    240,
+    146
+   ],
+   "bytes": 19848,
+   "sha256": "481fc9368739941506ee9fcba70cb2fc746a5d5d6350ef21fdcd17466f63facb",
+   "derivedFrom": "founder-landscape; corners, crown and ribbon kept larger"
+  }
+ ]
+}

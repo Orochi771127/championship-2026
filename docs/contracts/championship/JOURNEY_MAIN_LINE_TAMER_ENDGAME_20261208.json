@@ -19,7 +19,7 @@
       "CHALLENGE",
       "PRACTICE"
     ],
-    "qaEscape": "?modes=all draws every retired tab again",
+    "qaEscape": "?modes=all draws every retired tab again, on loopback hosts only (Owner 2026-12-20)",
     "zoneChapters": {
       "1": [
         "chapter1-first-rift (before 1-1)",

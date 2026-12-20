@@ -102,7 +102,7 @@ test('Moon Evolution ID57 shows actual costs and collection value, never invente
   assert.deepEqual(moon.shopUnlocks, []); assert.deepEqual(moon.gateUnlocks, []);
   assert.match(fact(moon, 'functions'), /頭銜殿堂.*無額外商店或狩獵場解鎖/);
   assert.match(moon.notes.join('\n'), /純榮譽收藏品.*不提供額外攻防加成/);
-  assert.match(moon.notes.join('\n'), /賽後立即結算入帳/);
+  assert.match(moon.notes.join('\n'), /獎金只在第一次奪冠時發放/);
 }));
 
 test('Shop eligibility is not a free item, Gate opening is not a fee waiver', () => localeWork('zh-Hant', () => {

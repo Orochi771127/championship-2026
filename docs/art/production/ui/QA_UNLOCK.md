@@ -1,6 +1,8 @@
 # QA unlock — `?qa=unlock`
 
-Date: 2026-09-12
+Date: 2026-09-12 · **Since 2026-12-20 it works on this computer only** (Owner): loopback
+addresses (`localhost`, `127.0.0.1`, `[::1]`). On the official site, the test site and
+the github.io address the parameter does nothing.
 Owner request: open every item, field and cage for acceptance testing, then
 return to ordinary progression afterwards.
 
@@ -41,6 +43,10 @@ result could write.
 
 ## Safety
 
+- **Loopback only.** Every public address, a missing address and the desktop build
+  refuse. A test pins the list.
+- **The same rule since 2026-12-20** for `?arenaAi=`, `?modes=all`, `?clock=native`
+  and `?presentation=developer` (its cage editor can set the tamer rank).
 - **Off unless asked for by name.** `?qa`, `?qa=`, `?qa=1`, `?qa=UNLOCK` and an
   absent query all refuse. A test pins the whole refusal list.
 - **One call site.** A test asserts `applyQaUnlock` is called exactly once in the

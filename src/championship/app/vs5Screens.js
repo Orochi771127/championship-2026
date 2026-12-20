@@ -560,7 +560,9 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
       catch(error){if(!cubeDisposed)showRefusal({ok:false,message:'對戰準備失敗，請再試一次。'},match);}
       finally{entering=false;if(!cubeDisposed){confirm.disabled=selectedIds.length===0;back.disabled=false;}}});
     const back=actionButton('返回賽事選擇');back.addEventListener('click',()=>{if(entering)return;partyRequest++;selectedMatch=null;selectedIds=[];partyPanel.hidden=true;list.hidden=false;entryNotice.hidden=true;for(const node of matchOnlyNodes)node.hidden=false;setMenuFooter();});
-    if(beaconRow){beaconRow.paint();partyPanel.append(beaconRow.element);}
+    // A title already won has no purse to multiply: the beacon is not offered and stays armed (FOUNDER_ECONOMY_20261220).
+    if(beaconRow&&!match.replay){beaconRow.paint();partyPanel.append(beaconRow.element);}
+    else if(beaconRow&&(gachaBeacons.read()??[]).some(slot=>slot.armed))partyPanel.append(element('p','cm-vs5-entry-notice','這場沒有獎金，信標會留著。'));
     setPanelFooter(back,confirm);
   }
 
@@ -923,10 +925,13 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
         crest.append(art);
       }
       button.append(crest);
-      button.append(element("span", "cm-vs5-match__fee",
-        uiText("報名費 {bits} 位元幣", { bits: Number.isSafeInteger(match.entryFee) ? match.entryFee : "—" })));
+      // A title already won: free to enter, no second prize (FOUNDER_ECONOMY_20261220).
+      if (match.replay) item.dataset.replay = "true";
+      button.append(element("span", "cm-vs5-match__fee", match.replay ? uiText("已奪冠・免報名費")
+        : uiText("報名費 {bits} 位元幣", { bits: Number.isSafeInteger(match.entryFee) ? match.entryFee : "—" })));
       button.append(element("span", "cm-vs5-match__payout",
-        match.payout > 0 ? uiText("獎金 {bits} 位元幣", { bits: match.payout }) : uiText("獎金 {none}", { none: menuCopy.noPayout })));
+        match.payout > 0 ? uiText("獎金 {bits} 位元幣", { bits: match.payout })
+          : match.replay ? menuCopy.noPayout : uiText("獎金 {none}", { none: menuCopy.noPayout })));
       button.addEventListener("click", async () => {
         if(getPartySelection){await chooseParty(match);return;}
         const result = await onEnter(match.recordIndex,undefined,selectedMode);
@@ -1744,9 +1749,10 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
         frag.append(element("p", "cm-vs5-result__detail", "獎金尚未入帳。"));
         return frag;
       }
-      // The receipt's wallet is the original purse only; the beacon's and the 賞金 talent's shares of this match
+      // The receipt's wallet is the original purse only; the beacon's, the 賞金 talent's and the skill cards' shares of this match
       // reached the wallet too (each already inside the wallet cap), so the figure shown is what the player holds.
-      const held = receipt.walletAfter + (gachaDrop?.bonusBits > 0 ? gachaDrop.bonusBits : 0) + (gachaDrop?.talentBits > 0 ? gachaDrop.talentBits : 0);
+      const held = receipt.walletAfter + (gachaDrop?.bonusBits > 0 ? gachaDrop.bonusBits : 0) + (gachaDrop?.talentBits > 0 ? gachaDrop.talentBits : 0)
+        + (gachaDrop?.cardBits > 0 ? gachaDrop.cardBits : 0);
       frag.append(element("p", "cm-vs5-result__detail", uiText("持有 {bits} 位元幣", { bits: held })));
       if (receipt.clamped) {
         frag.append(element("p", "cm-vs5-result__detail",
@@ -1780,6 +1786,9 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
         bounty.dataset.talentBits = String(gachaDrop.talentBits);
         frag.append(bounty);
       }
+      // What the trader's skill cards thrown in this match paid (ROADMAP_R4_20261118).
+      for (const [count, text] of [[gachaDrop?.cardBits, "技能卡 +{n} 位元幣"], [gachaDrop?.cardCrystals, "技能卡 +{n} 結晶"], [gachaDrop?.cardTickets, "技能卡 +{n} 轉蛋券"]])
+        if (count > 0) frag.append(element("p", "cm-vs5-result__detail cm-vs5-result__gacha", uiText(text, { n: count })));
       return frag;
     }
   });

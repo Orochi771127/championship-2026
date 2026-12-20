@@ -10,7 +10,7 @@ import { SOCIAL_LINKS, SOCIAL_LINK_IDS, refuseSocialLinkReason, resolveSocialLin
 import { createSocialLinkDock } from "../src/championship/app/socialLinkDock.js";
 import { SOCIAL_COPY, socialText } from "../src/championship/text/socialText.js";
 import { ONLINE_COPY } from "../src/championship/text/onlineText.js";
-import { BRAG_CARD_SIZES, BRAG_CARD_SCALE, normalizeBragCardData, drawTamerBragCard, renderTamerBragCard, exportTamerBragCard } from "../src/championship/presentation/tamerBragCardGenerator.js";
+import { BRAG_CARD_FRAMES, BRAG_CARD_SIZES, BRAG_CARD_SCALE, normalizeBragCardData, drawTamerBragCard, renderTamerBragCard, exportTamerBragCard } from "../src/championship/presentation/tamerBragCardGenerator.js";
 import { publicPlayUrl, bragInviteText, bragCardFileName, buildBragPreviewContent } from "../src/championship/app/bragCardPreview.js";
 import { describeSaveSides, chooseSaveSide, buildSaveConflictCards } from "../src/championship/app/saveConflictArbiter.js";
 import { buildBindRewardContent } from "../src/championship/app/bindRewardPopup.js";
@@ -174,6 +174,30 @@ test("rendering at 2x exports a non-empty PNG, and a tainted canvas is redrawn w
   await assert.rejects(() => exportTamerBragCard(fakeCanvas({ dataUrl: "data:," })), /BRAG_CARD_EXPORT_EMPTY/);
   const missing = await renderTamerBragCard({ ...CARD, partner: null }, { doc, createCanvas: (w, h) => Object.assign(fakeCanvas(), { width: w, height: h }), loadImage: async () => { throw new Error("must not load"); } });
   assert.equal(missing.portraitDrawn, false);
+});
+
+test("FOUNDER_ECONOMY_20261220: the founder frame goes around the card with the title on its plate; without the box, or without its art, the card is the plain one", async () => {
+  const doc = fakeDocument(), spec = BRAG_CARD_FRAMES.FOUNDER_GOLD;
+  assert.equal(normalizeBragCardData(CARD).frame, null); assert.equal(normalizeBragCardData({ ...CARD, frame: "constructor" }).frame, null);
+  const render = (input, orientation, locale, art = true) => { const loaded = [];
+    return renderTamerBragCard(input, { doc, orientation, locale, createCanvas: (w, h) => Object.assign(fakeCanvas(), { width: w, height: h }),
+      loadImage: async src => { loaded.push(src); return src.includes("brag-card-frames") ? (art ? { image: { id: "frame" }, width: 2520, height: 1534 } : null) : { image: { id: "portrait" }, width: 864, height: 790 }; } }).then(card => ({ card, loaded })); };
+  const drawn = card => card.canvas.context.calls.filter(c => Array.isArray(c) && c[0] === "drawImage").map(c => c[1]);
+  for (const orientation of ["landscape", "portrait"]) for (const locale of ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]) {
+    const { card, loaded } = await render({ ...CARD, frame: "FOUNDER_GOLD" }, orientation, locale), size = BRAG_CARD_SIZES[orientation];
+    assert.deepEqual([card.width, card.height], [(size.width + spec.marginX * 2) * BRAG_CARD_SCALE, (size.height + spec.marginY * 2) * BRAG_CARD_SCALE]);
+    assert.equal(card.frameDrawn, true); assert.ok(loaded.includes(spec.art[orientation]));
+    assert.deepEqual(drawn(card), ["portrait", "frame"], "the frame lies over the partner's light");
+    assert.equal(card.canvas.context.texts.filter(line => line === socialText("cardFounder", {}, locale)).length, 1, `${orientation} ${locale}`);
+    assert.ok(card.canvas.context.calls.some(c => c[0] === "setTransform" && c[5] === spec.marginX * BRAG_CARD_SCALE && c[6] === spec.marginY * BRAG_CARD_SCALE), "the card itself keeps its layout");
+    // The art on disk is the canvas, pixel for pixel.
+    const bytes = fs.readFileSync(spec.art[orientation]); assert.equal(bytes.toString("latin1", 12, 16), "VP8L");
+    const bits = bytes.readUInt32LE(21); assert.deepEqual([(bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1], [card.width, card.height]);
+  }
+  for (const { card } of [await render(CARD, "landscape", "zh-Hant"), await render({ ...CARD, frame: "FOUNDER_GOLD" }, "landscape", "zh-Hant", false)]) {
+    assert.deepEqual([card.width, card.height, card.frameDrawn], [1200 * BRAG_CARD_SCALE, 675 * BRAG_CARD_SCALE, false]);
+    assert.deepEqual(drawn(card), ["portrait"]); assert.ok(!card.canvas.context.texts.includes(socialText("cardFounder", {}, "zh-Hant")));
+  }
 });
 
 test("the preview shows the PNG as a long-press-savable image and shares the file, downloads it and copies the invite", async () => {

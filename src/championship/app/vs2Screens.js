@@ -6,7 +6,7 @@ import { playCeremony, ceremonyEnvironment, CEREMONY_TIMING } from '../presentat
 import { mountLoadingWalker } from './ui/loadingWalker.js';
 import { mountAmbience, ambienceTheme } from './ui/ambienceLayer.js';
 import { buildGateEntry, buildCapture } from '../presentation/ceremony/ceremonyScenes.js';
-import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES } from './vs2PresentationAuthority.js';
+import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES, developerPresentation } from './vs2PresentationAuthority.js';
 import { mountHuntTacticalDock, huntDockDeployable, HUNT_DOCK_TOOL_TAGS } from './huntTacticalDock.js';
 export { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES } from './vs2PresentationAuthority.js';
 // VS2-P -- Championship Modern P1R presentation for Gate Select, Hunt Loadout
@@ -71,13 +71,7 @@ function renderHuntTool(button, tool, { label = uiText(tool.label), count = '', 
 }
 
 function presentationMode() {
-  try {
-    return new URLSearchParams(globalThis.location?.search ?? "").get("presentation") === "developer"
-      ? VS2_PRESENTATION_MODES.DEVELOPER
-      : VS2_PRESENTATION_MODES.PLAYER;
-  } catch {
-    return VS2_PRESENTATION_MODES.PLAYER;
-  }
+  return developerPresentation() ? VS2_PRESENTATION_MODES.DEVELOPER : VS2_PRESENTATION_MODES.PLAYER;
 }
 
 function developerOnly(mode, text) {

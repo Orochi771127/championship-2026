@@ -35,6 +35,7 @@ import {elementChartButton} from './elementChartModal.js';
 
 import { PRODUCT_GIVEN_NAME_MAX_LENGTH } from "./championshipRaisingProduction.js";
 import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES } from "./vs2Screens.js";
+import { developerPresentation } from "./vs2PresentationAuthority.js";
 import { cageUiImage, cageUiLidImage, shopCageUiImage, cageEditorArtCells, cageUiName, shopCageUiName, cageUiSummary } from '../presentation/cageUiArt.js';
 import { setLabel, setText, uiText } from '../text/uiText.js';
 import { markFirstStepLock, refuseFirstStepLock } from './ui/firstStepLocks.js';
@@ -97,13 +98,7 @@ function element(tag, className, text) {
 }
 
 function presentationMode() {
-  try {
-    return new URLSearchParams(globalThis.location?.search ?? "").get("presentation") === "developer"
-      ? VS2_PRESENTATION_MODES.DEVELOPER
-      : VS2_PRESENTATION_MODES.PLAYER;
-  } catch {
-    return VS2_PRESENTATION_MODES.PLAYER;
-  }
+  return developerPresentation() ? VS2_PRESENTATION_MODES.DEVELOPER : VS2_PRESENTATION_MODES.PLAYER;
 }
 
 /** A short confirmation pulse on the element that changed; none under reduced motion. */

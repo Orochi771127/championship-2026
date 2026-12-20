@@ -97,7 +97,7 @@ test('a raised guard stops all of it, a dash stops none, the rim is safe',()=>{
     else {
       assert.ok(hit && !perfect,note);
       if (tier === 'APEX') assert.ok(p.hp<=0 || s.relay.active!==0,note);
-      else assert.ok(Math.abs(hit.amount/p.maxHp-.55)<.02,note);
+      else assert.ok(Math.abs(hit.amount/p.maxHp-campaignMechanic(zone,6,tier).moves[b.move].damage)<.02,note);
     }
   }
 });
