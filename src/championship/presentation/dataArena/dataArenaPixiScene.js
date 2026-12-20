@@ -118,12 +118,19 @@ export function applyReviewedArenaPoseScale(sprite,sample,roleHeight,sink=0){
 // The first camera kick can reveal a tiled border. Compile that shader and
 // measure the two Pixi label styles before play, using the scene renderer.
 // No fake contact events or changes to the game clock are needed.
-export function prepareArenaContact({ PIXI, renderer, edgeTexture, makeText, numberLayer, recycle }) {
+export function prepareArenaContact({ PIXI, renderer, edgeTexture, makeText, numberLayer, recycle, bossCourt = false }) {
   const sample = new PIXI.Container();
   const target = PIXI.RenderTexture.create({ width: 1, height: 1 });
   try {
     if (edgeTexture) {
       sample.addChild(new PIXI.TilingSprite({ texture: edgeTexture, width: 2, height: 2 }));
+    }
+    if (bossCourt) {
+      // A first basic attack can exceed Pixi's Graphics batch threshold.
+      // Compile the standalone program in the same 1 × 1 loading pass.
+      const contact = sample.addChild(new PIXI.Graphics());
+      contact.context.batchMode = 'no-batch';
+      contact.rect(0, 0, 1, 1).fill(0xffffff);
     }
     const digit = makeText(false, sample);
     const word = makeText(true, sample);
@@ -719,6 +726,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         container.destroy({ children: true });
       },
       fiveStar, role, roleHeight, container, sprite, flashSprite, shadow, ringGfx, healthGfx, scale, controller, hasArt: Boolean(bundle),
+      warmFinish(renderer) {
+        bundle?.warmArenaClips?.(renderer,body.zoneBoss
+          ? ['hurt','melee','special','faint','ko','down']
+          : ['move','idle','melee','ranged','win']);
+        if(!body.zoneBoss && relayProfile?.basic) originalFx?.prewarm([relayProfile.basic]);
+      },
       resetAction(){dashSample=null;dashRemainder=0;starAge=0;action.clear();reviewedArena?.reset();actionRequest=null;lastStrike=null;stage={id:null};},
       setHealth(share) {
         if (body.zoneBoss || !healthGfx) return;
@@ -894,6 +907,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             const gesture=sweep || (tide?tideGesture(boss,aim):lavaGesture(boss,aim??Math.atan2(vy,vx)));
             if(gesture) frontGesture={...gesture,actionId:boss.serial,
               direction:reviewedDirection(Math.cos(gesture.angle),Math.sin(gesture.angle))};
+          }
+          // The existing up-facing idle / walk keys give the partner
+          // one breath looking towards the fallen boss, then settle.
+          if(body===state.player && bossArt && state.relay.boss.action==='DOWN' && body.hp>0) {
+            const fall=state.relay.boss;
+            const breath=clamp((fall.age/fallRate-1.03)/.98,0,1);
+            frontGesture={actionId:fall.serial,pose:'idle',direction:reviewedDirection(other.x-body.x,other.y-body.y),
+              phase:reducedMotion ? 0 : Math.sin(Math.PI*breath)**2};
           }
           // Hold the original hurt and kneeling cels before handing off to
           // the terminal faint clip. This is a playback input only.
@@ -1669,7 +1690,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         const cy = (trim.y + trim.height * 0.58 - sprite.anchor.y * tex.orig.height) * sprite.scale.y;
         const c = Math.cos(sprite.rotation), s = Math.sin(sprite.rotation);
         const waistX=container.x+sprite.x+cx*c-cy*s, waistY=container.y+sprite.y+cx*s+cy*c;
-        if (!body.zoneBoss) return {waistX,waistY};
+        if (!body.zoneBoss) return {waistX,waistY,halfWidth:trim.width*Math.abs(sprite.scale.x)*.5,
+          topOffset:trim.height*Math.abs(sprite.scale.y)*.58};
         const breath=state.relay.boss.warning;
         if(breath?.shape==='FAN') {
           // Offset the jaw on the current MA34 cel, including the tail
@@ -2055,7 +2077,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   if (landscapeRelay && state.relayRules === 'pb') {
     prepareArenaContact({
       PIXI, renderer: stage.app.renderer, edgeTexture: outskirts[0]?.texture,
-      makeText, numberLayer, recycle
+      makeText, numberLayer, recycle, bossCourt: Boolean(bossArt)
     });
   }
   function damageNumber(x, y, amount, tint, key = null) {
@@ -4302,6 +4324,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     // still standing celebrates through it.
     const relayWinner = state.gameMode === 'RELAY' && state.tournament?.status === 'KO' ? state.tournament.winner : null;
     const playerSeq = player.state === "DOWNED" || player.state === "DEFEATED" ? DATA_ARENA_SEQUENCES.DOWN
+      : bossArt && state.relay.boss.action==='DOWN' ? DATA_ARENA_SEQUENCES.STAND
       : player.hitFlash > 0 ? DATA_ARENA_SEQUENCES.HIT
       : state.mode === "VICTORY_POSE" || state.result?.outcome === "VICTORY" || relayWinner === 'player' ? DATA_ARENA_SEQUENCES.WIN
       : state.laser.firing || player.cast || player.lunge || player.recovery > 0 ? DATA_ARENA_SEQUENCES.ATTACK
@@ -4735,7 +4758,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       bossEdge.clear();
       if(state.relay.boss.warning?.shape!=="ALL") drawBossEdge(bossEdge,state.relay.boss,state.rivals[0],GATEKEEPER_HEIGHT);
       bossArt.draw(state.relay.boss,state.rivals[0],state.player,state.time,rivalViews.get(state.rivals[0].id)?.waistPoint(),
-        state.tournament?.status==='INTRO',{...playerView.waistPoint(),bottom:(stage.screen.height-view.y)/view.zoom});
+        state.tournament?.status==='INTRO',playerView.waistPoint());
     }
     if (stageKind === 'PATCHES' || stageKind === 'ENTRY_HAZARD') {
       const thorns = stageKind === 'ENTRY_HAZARD', clock = reducedMotion ? 0 : elapsed;
@@ -5162,6 +5185,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const w={...bossWarning(move,tree,partner),windup:move.windup};
       if(w.span) w.windup=w.span;
       bossArt.warmPages();
+      playerView.warmFinish(renderer);
+      rivalViews.get(tree.id)?.warmFinish(renderer);
       const sprite=playerView.sprite, prior=sprite.filters;
       try {
         if(whiteSilFilter) sprite.filters=[whiteSilFilter];
@@ -5176,8 +5201,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const sweep=Object.values(spec.moves).find(m=>m.shape==='ALL');
       if(sweep) {
         const area={...bossWarning(sweep,tree,partner),windup:sweep.windup};
-        samples.push({warning:area,left:.12},{impact:{...area,age:.15}});
+        samples.push({warning:area,left:.12},{impact:{...area,age:.24}});
       }
+      samples.push({action:'DOWN',age:.11},{action:'DOWN',age:.66});
       for (const sample of samples) {
         stagePatchLife.clear();
         bossArt.draw({...sample,phase:1},tree,partner,0,null);

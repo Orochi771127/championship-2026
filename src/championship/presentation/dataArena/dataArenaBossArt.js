@@ -112,11 +112,11 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
     if (library.draw(pack,clip,phase,snap(x),snap(y),{scale:3,alpha:opacity(alpha),layer:'under'})) ambient++;
   };
   function part(key,phase,x,y,scale=2,alpha=1,z=null,rotation=0,show=1,tint=0xffffff) {
-    if (count>=limit || alpha<=.015 || show<=0) return;
+    if (count>=limit || (count>=32 && (g.state.warning??g.state.impact)?.shape==='ALL') || alpha<=.015 || show<=0) return;
     // Existing PB parts keep their native texels. Only the authored axial
     // passes (e.g. falling fire) turn. Off-axis travel follows the stamps.
     scale=scale<0?-3:3;
-    rotation=Math.abs(rotation)===Math.PI/2?rotation:0;
+    rotation=Math.abs(rotation)===Math.PI/2 || key.startsWith('boss-common/ward') && rotation===Math.PI ? rotation : 0;
     if (!names.has(key)) names.set(key,key.split('/'));
     const [pack,clip]=names.get(key);
     const ok=library.draw(pack,clip,clamp(phase),snap(x),snap(y),{
@@ -165,7 +165,16 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
     count++;
   }
   const ultimate=createUltimate(), mat=createBossMat(PIXI,ground,library,field,row.kit.packs[0],reducedMotion);
-  const g={mat,part,air,stand:standingPart,show,relief,under,ultimate,rich:limit===48,still:reducedMotion};
+  // Wide walls share the masked, native-resolution surface. Charge every
+  // placement to the same pool even when composited in a single upload.
+  function wall(pack,clip,frame,x,y,mirror) {
+    if(count>=32) return;
+    if(!mat) return standingPart(pack+'/'+clip,frame/6,x,y,mirror?-3:3,1,0);
+    mat.stamp(pack,clip,frame,x,y,1,mirror);
+    count++;
+    stands++;
+  }
+  const g={mat,part,air,wall,stand:standingPart,show,relief,under,ultimate,rich:limit===48,still:reducedMotion};
   return {
     // Restore before the reviewed controller samples even a held cel. Never
     // modify an atlas frame or give ownership of its source to the crop.
@@ -264,7 +273,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       relief?.reset();
       const sweep=w?.shape==='ALL' && battle.action!=='DOWN';
       if(sweep) {
-        if(backdrop) backdrop.tint=0x535476;
+        if(backdrop) backdrop.tint=0xffffff;
       } else {
         const level=(battle.phase??1)-1;
         if(backdrop) backdrop.tint=level===0?0xffffff:row.kit===sea?(level===1?0xb7ccec:0x838abd):

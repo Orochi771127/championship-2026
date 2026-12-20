@@ -17,6 +17,13 @@ export function createBossMat(PIXI,ground,library,field,pack,still) {
   sprite.scale.set(3);
   sprite.visible=false;
   ground.addChild(sprite);
+  // One cached stair-step clip at cell centres. The court is convex and
+  // stationary for a sweep, and LAND shares the same polygon as WARN.
+  let footprint=null, boundary=null, clipped=false;
+  const stencil=createPbPixelBrush({
+    rect(x,y,w,h){boundary.rect(x/3,y/3,w/3,h/3);},
+    fill(){}
+  });
   const brush=createPbPixelBrush({
     rect(x,y,w,h){ctx.fillRect(x/3,y/3,w/3,h/3);},
     fill(){}
@@ -32,6 +39,7 @@ export function createBossMat(PIXI,ground,library,field,pack,still) {
     if(cut) ctx.globalCompositeOperation='source-over';
   };
   const mask={
+    tiled:true,
     rect(x,y,w,h) {brush.rect(x,y,w,h);return mask;},
     circle(x,y,r) {holes.push([x,y,r]);return mask;},
     cut() {
@@ -72,6 +80,11 @@ export function createBossMat(PIXI,ground,library,field,pack,still) {
     fill({color,alpha}){
       ctx.globalAlpha=alpha<=0?0:alpha<.4?.25:alpha<.76?.5:1;
       ctx.fillStyle='#'+color.toString(16).padStart(6,'0');
+      if(clipped) {
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        border=null;
+        return;
+      }
       if(border) brush.poly(border);
       if(holes.length) for(const [x,y,r] of holes) circle(x,y,r);
       else brush.fill({color});
@@ -79,19 +92,26 @@ export function createBossMat(PIXI,ground,library,field,pack,still) {
       holes.length=0;
     }
   };
-  function stamp(pack,key,frame,x,y,alpha=1) {
+  function stamp(pack,key,frame,x,y,alpha=1,mirror=false) {
     const sheet=library.sheet(pack);
     if(!sheet) return;
     const {frames,clips}=sheet.data;
     const [sx,sy,width,height,ox,oy]=frames[clips[key][frame]];
     ctx.globalAlpha=alpha;
-    ctx.drawImage(sheet.image,sx,sy,width,height,Math.round(x/3)-ox,Math.round(y/3)-oy,width,height);
+    const col=Math.round(x/3);
+    if(mirror) ctx.setTransform(-1,0,0,1,2*col,0);
+    ctx.drawImage(sheet.image,sx,sy,width,height,col-ox,Math.round(y/3)-oy,width,height);
+    if(mirror) ctx.resetTransform();
   }
   function crest(x,y,f,i) {
     stamp(pack,'rim0',f===2?2:1+(pulses+i%3)%2,x,y+12);
   }
   return {
     stamp,
+    shelter(x,y) {
+      ctx.globalAlpha=1;
+      circle(x,y,159,true);
+    },
     get visible() {return sprite.visible;},
     begin(state) {
       const w=state.warning??state.impact;
@@ -100,12 +120,14 @@ export function createBossMat(PIXI,ground,library,field,pack,still) {
       pulses=still?1:Math.floor((state.age??0)*7);
       ctx.clearRect(0,0,canvas.width,canvas.height);
       if(w?.shape==='ALL') {
-        // Leave the playable rim clean. Only cold, spent fragments on its far lip.
-        for(let i=0;i<49;i++) {
-          const a=i*2*Math.PI/49, r=.972;
-          stamp(pack,pack==='boss-grove'?'shore0':'seam0',5,
-            court.x+court.rx*r*Math.cos(a),court.y+court.ry*r*Math.sin(a)+6,.5);
+        if(footprint!==w.areas[0]) {
+          footprint=w.areas[0];
+          boundary=new Path2D();
+          stencil.poly(footprint.flatMap(p=>[p.x,p.y])).fill({color:0xffffff});
         }
+        ctx.save();
+        ctx.clip(boundary);
+        clipped=true;
       } else if(state.phase>1) {
         for(let i=0;i<(state.phase-1)*18;i++) {
           const a=i*2.4, r=.50+(i*17%23)*.017;
@@ -115,6 +137,10 @@ export function createBossMat(PIXI,ground,library,field,pack,still) {
       drawBossFloor(mask,state,field,{reducedMotion:still});
     },
     flush() {
+      if(clipped) {
+        ctx.restore();
+        clipped=false;
+      }
       if(sprite.visible) texture.source.update();
     },
     dispose(){sprite.destroy();texture.destroy(true);canvas.width=canvas.height=0;}

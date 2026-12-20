@@ -1,4 +1,5 @@
-import { court, rimReach } from '../../modes/dataArena/dataArenaBossFight.js';
+import { ward } from './dataArenaBossUltimate.js';
+import { rimReach } from '../../modes/dataArena/dataArenaBossFight.js';
 
 // Victory has already been decided. Stretch the existing 1.3 s KO playback,
 // never the encounter clock, with the arena's single time-scale authority.
@@ -34,7 +35,7 @@ export function conquestPose(sprite,b,still) {
   if(down) {
     if(!still && t<.6) sprite.x+=Math.round(4*Math.sin(t*32)*(1-t/.6))*3;
     sprite.y+=36*ease((t-.83)/.25);
-    if(t>1.8) sprite.alpha=0;
+    sprite.alpha=1; // Hold the loaded faint cel through the results transition.
   }
   return true;
 }
@@ -48,9 +49,12 @@ function dust(g,b,t,far) {
     const r=far?rimReach(b,a)-21:170+i%4*26;
     const travel=56+(r-56)*(g.still?.45:ease(u*.84));
     const x=b.x+travel*Math.cos(a),y=b.y+travel*Math.sin(a)*(far?1:.52);
+    // Falling bodies extend 70 units below their rule anchor. Keep the
+    // roll on the ground plane, behind both actors even at take-off.
+    const falling=g.state.action==='DOWN';
     const key=far && front?'fall0':'roll'+(far?2:front?1:0);
     const f=Math.min(5,Math.floor(6*u));
-    g.part('boss-common/'+key,f/6,x,y,Math.cos(a)>0?3:-3,1,y);
+    g.part('boss-common/'+key,f/6,x,y+(falling?70*(1-u):0),Math.cos(a)>0?3:-3,1,falling?null:y);
   }
 }
 
@@ -62,25 +66,43 @@ export function conquestEffects(g,k,b,time,opening,hit) {
     dust(g,b,(t-.39)/.54,false);
     dust(g,b,(t-.83)/1.01,true);
     if(t>=.85 && t<1.5) {
-      for(let j=0;j<7;j++) {
-        const u=unit((t-.85)/.65),x=b.x+(j-3)*62*ease(u);
-        g.part('boss-common/roll1',.18+.8*u,x,b.y+15-58*4*u*(1-u),j%2?3:-3,1,b.y+35);
+      const u=unit((t-.85)/.65);
+      for(const sign of [-1,1]) {
+        const x=b.x+sign*(85+300*ease(u));
+        g.part('boss-common/roll1',u,x,b.y+78,sign*3);
       }
     }
     return;
   }
   const phase=s.action==='PHASE';
-  if(phase || opening && time<1.53) {
-    const t=unit(phase?s.age/.82:time/1.53);
+  if(phase) {
+    // Shed individual plates, one per take-off. Front and back faces
+    // tumble in flight, touch the floor, rebound once, then chip apart.
+    for(let i=0;i<8;i++) {
+      const u=(s.age-[0,.07,.025,.114,.093,.04,.145,.129][i])/.665;
+      if(u<0 || u>=1) continue;
+      const side=i%2?1:-1;
+      const takeoff=g.waist?.waistY??b.y-144;
+      const ground=b.y+((i*73)%165)-57;
+      const flight=unit(u/.57),bounce=unit((u-.57)/.25);
+      const lift=g.still?0:4*(flight*(1-flight)*(58+i*12)+bounce*(1-bounce)*(30+3*i));
+      const x=b.x+side*(23+i*6+(g.still?110:(152+(i*97)%213)*(1-(1-u)**2)));
+      const y=ground+(takeoff+(i%3-1)*49-ground)*(1-flight*flight)-lift;
+      const f=u<.57?(i+Math.floor(u*8))%3:u<.82?2:Math.min(5,3+Math.floor((u-.82)/.06));
+      g.part(pack+'/shard',f/6,x,y,side*3,1,b.y+12+i);
+    }
+    dust(g,b,(s.age-.39)/.43,false);
+  } else if(opening && time<1.53) {
+    const t=unit(time/1.53);
     for(let i=0;i<9;i++) {
       const sign=i%2?1:-1,u=unit((t-.05*(i%4))*1.29);
       const x=b.x+sign*(55+(67+10*i)*ease(u));
-      const y=b.y-(phase?(140+i%3*25)*(1-u*u):0)-(g.still?0:4*u*(1-u)*(32+7*i));
+      const y=b.y-(g.still?0:4*u*(1-u)*(32+7*i));
       const f=Math.min(5,Math.floor(6*u));
       if(u===1) continue;
-      g.part(pack+'/plate'+(phase?1:0),f/6,x,y,sign*3,1,b.y+12+i);
+      g.part(pack+'/plate0',f/6,x,y,sign*3,1,b.y+12+i);
     }
-    dust(g,b,phase?(t-.35)/.65:t,false);
+    dust(g,b,t,false);
   }
   if(s.kneel) dust(g,b,s.age/.64,false);
   if(hit) {
@@ -94,8 +116,7 @@ export function conquestEffects(g,k,b,time,opening,hit) {
   }
   if((g.player.guardTimer>0 || g.player.barrier>0) && !g.ultimate.shielded()) {
     const u=unit(1-(g.player.guardTimer||.3)/.5);
-    g.part('boss-common/aegis0',(u<.12?0:u<.8?1:4)/6,g.player.x,
-      Math.min(g.player.y-49,(g.partnerWaist?.bottom??Infinity)-82),3,1,3000);
+    ward(g,0,u<.12?0:u<.8?1:4);
   }
 }
 

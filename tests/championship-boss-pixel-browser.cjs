@@ -15,7 +15,7 @@ module.exports=async function checkBossPixels(zone) {
   const front=root.addChild(new PIXI.Container());
   const nodes=()=>root.children.flatMap(layer=>layer.children);
   const art=createBossArt({PIXI,field,ground,objects,front,rich:false,reducedMotion:false});
-  const frames=[],batches=[];
+  const frames=[],batches=[],coverage={};
   let transforms=0;
   function probe(label) {
     const frame=new PIXI.Rectangle(0,0,2370,1536);
@@ -78,6 +78,57 @@ module.exports=async function checkBossPixels(zone) {
       check(tell && hit,'missing beat '+name);
     }
     const sweep=Object.keys(spec.moves).find(id=>spec.moves[id].shape==='ALL');
+    // Replay only the actual upright atlas blits through the live floor
+    // clip and guard cut. Exclude the undercoat, bed, rim, lightning,
+    // actor, shield, gaps and overlapping ink from the coverage count.
+    const {bossContains,bossWarning}=await import('/src/championship/modes/dataArena/dataArenaBossFight.js');
+    const pack=art.diagnostics().packs[0];
+    const sheet=await (await fetch('/assets/production/data-arena/pb-pixel-parts/'+pack+'.json')).json();
+    const walls=new Set(Object.entries(sheet.clips).filter(([k])=>k.startsWith('wall'))
+      .flatMap(([,ids])=>ids.map(id=>sheet.frames[id].slice(0,2).join(','))));
+    const bolts=new Set((sheet.clips.thunder??[]).map(id=>sheet.frames[id].slice(0,2).join(',')));
+    const mat=ground.children.find(n=>n.label==='boss floor');
+    const canvas=mat.texture.source.resource,ctx=canvas.getContext('2d');
+    const move=spec.moves[sweep];
+    const hero={...partner,x:court.x,y:court.y+court.entry};
+    const impact={...bossWarning(move,body,hero),age:.25,windup:move.windup,serial:919};
+    const state={action:'LAND',phase:3,impact};
+    art.observe({type:'GUARD_BLOCK',side:'player',...hero},0,{impact:{...impact,age:0}});
+    const inside=new Uint8Array(canvas.width*canvas.height);
+    let danger=0;
+    for(let i=0;i<inside.length;i++) {
+      if(bossContains(impact,{x:3*(i%canvas.width)+1.5,y:3*Math.floor(i/canvas.width)+1.5})) {
+        inside[i]=1;
+        danger++;
+      }
+    }
+    const draw=ctx.drawImage,fill=ctx.fillRect;
+    let placements=0,lightning=0;
+    try {
+      ctx.drawImage=function(img,x,y,...rest) {
+        if(bolts.has(x+','+y)) lightning++;
+        if(!walls.has(x+','+y)) return;
+        placements++;
+        draw.call(this,img,x,y,...rest);
+      };
+      ctx.fillRect=function(...args) {
+        if(this.globalCompositeOperation==='destination-out') fill.apply(this,args);
+      };
+      render(state,body,hero,.25);
+      const data=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+      let covered=0,outside=0;
+      for(let i=0;i<inside.length;i++) {
+        if(data[i*4+3]===255 && inside[i]) covered++;
+        else if(data[i*4+3] && !inside[i]) outside++;
+      }
+      Object.assign(coverage,{age:impact.age,placements,lightning,covered,danger,outside,fraction:covered/danger,live:art.diagnostics().live});
+      check(placements+lightning===art.diagnostics().stands && lightning===(zone===2?2:0) && outside===0 && covered>=.5*danger,JSON.stringify(coverage));
+    } finally {
+      delete ctx.drawImage;
+      delete ctx.fillRect;
+    }
+    render(state,body,hero,.25,'guarded peak');
+    reset();
     for(let pass=0;pass<11;pass++) {
       const fight=createBossFight({...spec,phases:[{strings:[[sweep]]}]},body,partner,
         {emit(){},damage(){},perfectDodge(){},facing8:()=>0});
@@ -98,5 +149,5 @@ module.exports=async function checkBossPixels(zone) {
     check(nodes().length===0,'scene retained parts');
     root.destroy({children:true});
   }
-  return {field,frames,batches,transforms,disposed:true};
+  return {field,frames,batches,transforms,coverage,disposed:true};
 };

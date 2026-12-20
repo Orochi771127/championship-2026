@@ -111,14 +111,129 @@ export function ultimatePose(sprite,state,field,still) {
   }
 }
 
-// The expanding mask uses the simulation polygon even between animation cels.
+// The tiled pass needs only a stationary undercoat. Polygon-only consumers
+// still receive the continuous warning extent and the spent footprint.
 export function ultimateFloor(g,w,left,warning,field) {
-  if (!warning && w.age>=.66) return;
-  const tide=field===shore, lava=field===rock;
-  g.poly(w.areas[0]).fill({color:!warning?0x28314c:tide?0x083868:lava?0x502039:0x542036,alpha:.92});
-  if (warning && left<w.windup) {
-    const [fill]=bossFill(w,unit(1-left/w.windup));
-    g.poly(fill.flatMap(p=>[p.x,p.y])).fill({color:tide?0x118eca:lava?0xce3818:0xc83a1b,alpha:.56});
+  if(!warning && w.age>=.66) return;
+  const color=field===shore?0x0b1637:field===rock?0x260f24:0x281529;
+  if(g.tiled===true) {
+    g.poly(w.areas[0]).fill({color,alpha:warning || w.age<.4 ? .5 : .25});
+    return;
+  }
+  g.poly(w.areas[0]).fill({color:warning ? 0x542036 : 0x281529,alpha:.25});
+  if(warning && left<w.windup) {
+    const [front]=bossFill(w,unit(1-left/w.windup));
+    g.poly(front.flatMap(p=>[p.x,p.y])).fill({color:0xc83a1b,alpha:.25});
+  }
+}
+
+// Each surface advances one 80-texel patch at a time. Different arrival
+// times follow the roots, breakers or basalt faults, inside the same mask.
+function surface(g,pack,w,age,t) {
+  const tile=g.mat?.stamp;
+  if(!tile) {
+    // Without a compositing surface use only the inner strip, where
+    // uncropped tiles fit at every tier. Reserve the rest for the walls.
+    for(let i=-1;i<=1;i++)
+      g.part(pack+'/bed'+(1+i),age<0?t*.5:.5,cx+240*i,cy,3,.5);
+    return;
+  }
+  const tide=pack==='boss-tide', lava=pack==='boss-caldera';
+  for(let j=-3;j<=3;j++) for(let i=-5;i<=5;i++) {
+    const x=cx+240*i, y=cy+240*j;
+    const r=plant(x,y)/w.reach;
+    if(r>1.34) continue;
+    const variant=(i*i+7*i+17*j+2*i*j+61)%3;
+    const lag=tide ? .04*Math.abs(j) : lava ? .08*Math.abs((i+j)%2) : variant*.035;
+    const ahead=t-r*.80-lag;
+    const f=age>=0 ? age<.28?3:age<.43?4:5
+      : ahead<-.12?0:ahead<0?1:ahead<.09?3:2;
+    // Only outward-facing endcaps may have a torn edge. Keep the same
+    // alpha at both sides of every seam, including across animation cels.
+    const key=r>.96 && Math.abs(i)>=3?'edge':'bed'+variant;
+    tile(pack,key,f,x,y,.5,i<0 && key==='edge');
+  }
+  // Low ridges follow the true boundary even before the front gets there.
+  for(let i=0;i<56;i++) {
+    const a=tau*i/56;
+    const x=cx+rx*(w.reach-.027)*Math.cos(a), y=cy+ry*(w.reach-.027)*Math.sin(a);
+    const frame=age<0 ? g.still?1:1+((i+Math.floor(t*7))%3===0?1:0) : Math.min(5,2+Math.floor(age*6+i%3*.35));
+    tile(pack,'rim'+(y<cy-180?0:y<cy+160?1:2),frame,x,y+12);
+  }
+}
+
+// The ward is in front of the current drawn torso, leaving the head and
+// the overhead meter in the pocket. Only its four axial poses turn.
+export function ward(g,size,frame) {
+  const p=g.player, focus=g.partnerWaist, x=focus?.waistX??p.x, y=focus?.waistY??p.y-42;
+  const dx=g.body.x-p.x,dy=g.body.y-p.y;
+  const side=Math.abs(dx)>Math.abs(dy);
+  const dir=side?Math.sign(dx):dy>0?1:-1;
+  const ox=side?dir*Math.max(116,(focus?.halfWidth??0)+64):0;
+  const oy=side?0:dir*(dir<0?Math.max(133,(focus?.topOffset??0)+92):99);
+  const flip=!side && dir>0;
+  const atX=x+ox,atY=y+oy;
+  if(frame<6) g.part('boss-common/ward'+size,frame/6,atX,atY,3,1,3000,
+    side?dir*Math.PI/2:flip?Math.PI:0);
+  return {x:x+ox*.37,y:y+oy*.37};
+}
+
+// Positions are fractions of the current tier's footprint. Author in depth
+// order, independent of the order in which the three waves break ground.
+const forest=[
+  [-.49,-.39,2],[-.12,-.46,1],[.28,-.42,1],[.58,-.29,2],
+  [-.78,-.01,2],[-.41,.05,1],[-.05,-.04,0],[.39,.06,1],[.79,.01,2],
+  [-.69,.46,2],[-.30,.36,1],[.07,.42,0],[.46,.39,1],[.78,.5,2],
+  [-.46,.78,2],[-.08,.92,1],[.35,.86,2]
+];
+const faults=[
+  [-.49,-.30,2],[-.09,-.44,1],[.33,-.35,2],
+  [-.74,.08,2],[-.33,-.04,1],[.09,.08,0],[.54,-.03,1],[.84,.13,2],
+  [-.82,.49,2],[-.49,.32,1],[-.12,.41,0],[.29,.28,1],[.68,.44,2],
+  [-.49,.73,2],[-.18,.84,1],[.23,.92,1],[.56,.72,2]
+];
+const banks=[
+  [.19,-.36,0],[.61,-.23,1],[.93,.01,2],
+  [.20,.12,0],[.59,.26,1],[.88,.42,2],
+  [.16,.53,0],[.54,.65,1],[.82,.76,2],[.24,.95,2]
+];
+
+function surge(g,pack,w,age) {
+  const tide=pack==='boss-tide', lava=pack==='boss-caldera';
+  const rows=tide?banks:lava?faults:forest;
+  const width=rx*w.reach,depth=ry*w.reach;
+  // All walls fold on a common clock. The leading rows break through
+  // just before contact. No second timer or frame-rate dependent motion.
+  if(age<-.12 || age>=.61) return;
+  function raise(x,y,group,variant,mirror,delay=0) {
+    const at=group*.077+delay, local=age-at;
+    if(local<-.12) return;
+    const frame=local<-.06?0:local<0?1:age<.285?2:age<.39?3:age<.49?4:5;
+    const amount=g.still?1:ease((local+.11)/.21);
+    if(tide) x+=Math.sign(x)*(1-amount)*.34;
+    else if(!lava) {
+      x*=1+.20*(1-amount);
+      y+=.16*(1-amount);
+    }
+    g.wall(pack,'wall'+variant,frame,cx+x*width,cy+y*depth,mirror);
+  }
+  for(let i=0;i<rows.length;i++) {
+    const [x,y,group]=rows[i];
+    if(tide) {
+      for(const sign of [-1,1]) {
+        const near=group===0 && age>.19 && !g.still ? .065*ease((age-.19)/.12) : 0;
+        raise(sign*(x+near),y+(sign>0 ? .045 : 0),group,(i+group)%2,sign===1);
+      }
+    } else if(lava) {
+      raise(x,y,group,i%2,x>0,.019*(i%4));
+    } else {
+      raise(x,y,group,i%3===1?1:0,x>0);
+    }
+  }
+  if(lava) raise(0,.19,2,2,false,.076);
+  if(tide && age>=.08 && age<.38) {
+    const f=Math.min(5,Math.floor((age-.08)/.05));
+    for(const side of [-1,1]) g.wall(pack,'thunder',f,cx+side*162,cy+108,side===1);
   }
 }
 
@@ -127,14 +242,10 @@ export function createUltimate() {
   function draw(g,k,w,age) {
     if(age>=.66) return;
     const tell=age<0, t=tell?unit(1+age/w.windup):1;
-    const charge=unit((t-.3125)/.6875)**1.65;
-    const hole=!tell && block?.serial===w.serial ? block : null;
-    const clear=(x,y)=>hole && Math.hypot(x-hole.x,y-hole.y+36)<213;
-    const focus=g.partnerWaist;
-    const px=focus?.waistX??g.player.x,py=focus?.waistY??g.player.y-54;
+    const hole=!tell && block!==null && block.serial===w.serial;
     const tile=g.mat?.stamp;
     const pack=k.packs[0], tide=pack==='boss-tide', lava=pack==='boss-caldera';
-    const plume=tide?'geyser':lava?'vent':'briar';
+    surface(g,pack,w,age,t);
     if(tide && tell && t>.16) {
       const lap=unit((t-.18)/.82);
       const a=g.still?0:tau*(lap-.055*Math.sin(lap*tau));
@@ -149,64 +260,21 @@ export function createUltimate() {
     if(lava && tell && g.waist) {
       g.part(k.orb,t,g.waist.waistX-16,g.waist.waistY-4,3,1,1890);
     }
-
-    // Each elemental crest follows the exact perimeter. Animate adjacent pieces one
-    // or two cels apart. A separate, shorter front follows the fill clock.
-    if(tile) {
-      const edge=(r,n,front)=>{
-        for(let i=0;i<n;i++) {
-          const a=tau*i/n,x=cx+rx*r*Math.cos(a),y=cy+ry*r*Math.sin(a);
-          if(clear(x,y)) continue;
-          const size=front?0:y<cy-180?0:y<cy+160?1:2;
-          const f=tell?(g.still?1:Math.min(2,Math.floor(t*2+i%3*.3))):Math.min(5,2+Math.floor(age*6+i%3*.43));
-          tile(pack,'rim'+size,f,x,y+9,front?.5:1);
-        }
-      };
-      edge(w.reach-.086,58,false);
-      if(tell && charge>.05) edge((w.reach-.07)*charge,Math.ceil(46*charge),true);
-      for(let i=0;i<36;i++) {
-        const a=i*2.4, r=Math.sqrt((i+.5)/36)*.80;
-        const x=cx+rx*w.reach*r*Math.cos(a), y=cy+ry*w.reach*r*Math.sin(a);
-        if(clear(x,y)) continue;
-        const f=tell?(r<charge?1:0):Math.min(5,2+Math.floor(age*7+i%2*.35));
-        tile(pack,'seam'+(i%2),f,x,y,tide && !tell?1:.25);
-      }
-    }
     cue=guardCue(g.state,g.player);
-    if(cue!==null || hole && age<.41) {
+    surge(g,pack,w,age);
+    if(cue!==null || hole) {
       const size=hole?1:Math.min(2,Math.floor(cue*3));
-      const f=hole?Math.min(5,2+Math.floor(age*10)):cue>.73?0:1;
-      const y=Math.min(py,(focus?.bottom??Infinity)-[82,103,131][size]);
-      g.part('boss-common/aegis'+size,f/6,px,y,3,1,3000);
-    }
-    // Three staggered terraces of native-size, foot-anchored cels.
-    for(let i=0;i<24;i++) {
-      const row=i<5?0:i<13?1:2,n=[5,8,11][row];
-      const a=i*tau/n+row*.71+.13*Math.sin(i*7);
-      const r=[.31,.54,.78][row]+.055*Math.sin(13*i);
-      let x=cx+rx*r*w.reach*Math.cos(a),y=cy+ry*r*w.reach*Math.sin(a);
-      const size=y<cy-170?0:y<cy+100?1:i%4===1?1:2;
-      const pad=[68,98,132][size];
-      for(let attempt=0;attempt<32 && plant(cx+Math.abs(x-cx)+pad,cy+Math.max(Math.abs(y-cy-2*pad),Math.abs(y-cy)+pad*.2))>w.reach*.995;attempt++) {
-        x+=(cx-x)*.05;y+=(cy-y)*.05;
-      }
-      if(clear(x,y)) continue;
-      const local=age-.047*row;
-      const f=tell?Number(!tide && charge>r && i%3===1):local<0?1:local<.18?2:local<.29?3:local<.39?4:5;
-      if(local>.55) continue;
-      const cover=y>=cy && y-cy<230 && Math.abs(x-cx)<176;
-      if(tile && (tell || local<.44)) {
-        const split=tell?(r<charge?1:0):Math.min(5,2+Math.floor(Math.max(local,0)*8));
-        tile(pack,'seam'+size,split,x,y+15,tell&&r>charge?.5:1);
-      }
-      g.stand(pack+'/'+plume+size,f/6,x,y,i%2?3:-3,cover?.25:tell?.5:1,y);
+      const f=hole?2+Math.floor(age*10):cue>.73?0:1;
+      const pocket=ward(g,size,f);
+      if(hole) g.mat?.shelter(pocket.x,pocket.y);
     }
   }
+
   return {
     draw, cue:()=>cue, shielded:()=>cue!==null || Boolean(block),
     observe(event,state) {
       if(event.type==='GUARD_BLOCK' && event.side==='player' && state?.impact?.shape==='ALL' && state.impact.age<.05)
-        block={serial:state.impact.serial,x:event.x,y:event.y};
+        block={serial:state.impact.serial};
     },
     reset(state) {
       cue=null;

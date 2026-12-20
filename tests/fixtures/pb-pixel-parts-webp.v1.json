@@ -21,28 +21,28 @@
       "webpBytes": 6318
     },
     "boss-caldera": {
-      "pngSha256": "9ec43983e0d78d228c767882d7687b5a54459e890adaf501b9fa33a6f0d66821",
-      "pngBytes": 83233,
-      "webpSha256": "32612b5cce985de0727fc82fb40c2f41851a1fdfe16e4fb6618ae0afe186f40c",
-      "webpBytes": 31492
+      "pngSha256": "293f7933cbf182ab84d84d262180608e72f731042f133358de01b027343f1d2f",
+      "pngBytes": 261456,
+      "webpSha256": "a5e63c312accab1d52257e5ba2f7cb72372c86ea5be4eabd7c229564b5a98675",
+      "webpBytes": 105098
     },
     "boss-common": {
-      "pngSha256": "93585bc1ef13c2795f321c31fb06a2513e9ad23fd8570c8d50f1f3c5a93055de",
-      "pngBytes": 56833,
-      "webpSha256": "d8f0eef24f3ead58b36582da199882d1cd0ec4a7361850ac5d04b3d609c47fcc",
-      "webpBytes": 22392
+      "pngSha256": "64f4fd5d9ae106473e5d4444d219a438e647afe59f2fa535c429b7e66eca75cf",
+      "pngBytes": 68917,
+      "webpSha256": "e7e900e4eaa335aff5e96dc203f45cf5cb6b23723708a29045bd8a380943b681",
+      "webpBytes": 27692
     },
     "boss-grove": {
-      "pngSha256": "42d047886bbeb224ac13884aa03225672d55ddf20284e840a195425615393c18",
-      "pngBytes": 52819,
-      "webpSha256": "79ede67dd3393185f779046f359f49cd364f4a55d331a95d3e7579f4c4c5bd4a",
-      "webpBytes": 20366
+      "pngSha256": "60171d35191631c282586b6e33d4f479b6de7816822a0276972902f22e4de310",
+      "pngBytes": 209569,
+      "webpSha256": "f7451290f0b49eed1d06ca2f5c39f1b839f349c228f15b556b39c6f36a50ccaf",
+      "webpBytes": 85354
     },
     "boss-tide": {
-      "pngSha256": "9ce018ae5aeacabbb33b94b3103c84846c97226e81623fe4c16ed767780b4007",
-      "pngBytes": 74845,
-      "webpSha256": "29edda77312645de4f534c01fe9f69e8bb155729ed0933d053284a98d7adbb7e",
-      "webpBytes": 32146
+      "pngSha256": "9dae57884229ca27101c70afe785025a469766d410a66026379dc0d854e4368a",
+      "pngBytes": 252387,
+      "webpSha256": "decbc2a77808ffab1d96ef754864eb9ed789b2ca795394b7ebe309923e8ce278",
+      "webpBytes": 109678
     },
     "burrow": {
       "pngSha256": "20d6c895b1798ee9c263c825955b8802e34890dc4e75a2a77d750e13478c5e75",
