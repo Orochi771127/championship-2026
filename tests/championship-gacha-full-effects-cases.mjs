@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {PUBLIC_PLAYTEST_HOST} from './lib/publicPlaytestUrl.mjs';
+import {PUBLIC_PLAYTEST_HOST, PUBLIC_LEGACY_ORIGINS} from './lib/publicPlaytestUrl.mjs';
 import {readFileSync} from 'node:fs';
 import {createChampionshipStandaloneApp} from '../src/championship/app/championshipStandaloneApp.js';
 import {CHAMPIONSHIP_MODERN_SAVE_KEY} from '../src/championship/app/championshipStandaloneSave.js';
@@ -356,24 +356,30 @@ test('a Data Arena win spends an armed beacon: tickets 60% of the time, battles 
   } finally { await app.dispose(); }
 });
 
-test('the friends mode is off on the public site and a remembered hidden switch elsewhere', async () => {
+test('the friends mode opens on this computer only: no public address has a door', async () => {
   const {resolveFriendsPlaytestPolicy} = await import('../src/championship/app/friendsPlaytestPolicy.js');
   const {createChampionshipFriendsSwitchPort, CHAMPIONSHIP_FRIENDS_SWITCH_KEY: FRIENDS_PLAYTEST_SWITCH_KEY} = await import('../src/championship/app/ChampionshipPersistentSavePort.js');
   const raw = () => { const data = new Map(); return {data, getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k)}; };
   const store = (backing = raw()) => ({...createChampionshipFriendsSwitchPort({storage: backing}), data: backing.data});
-  const pub = PUBLIC_PLAYTEST_HOST;
-  assert.equal(resolveFriendsPlaytestPolicy({hostname: pub, remembered: store()}).enabled, false, 'public default: off');
-  assert.equal(resolveFriendsPlaytestPolicy({hostname: pub, remembered: store()}).shopOpen, false);
-  assert.equal(resolveFriendsPlaytestPolicy({hostname: '127.0.0.1', remembered: store()}).enabled, true, 'loopback default: on');
-  const s = store();
-  assert.equal(resolveFriendsPlaytestPolicy({hostname: pub, search: '?friends=1', remembered: s}).enabled, true);
-  assert.equal(s.data.get(FRIENDS_PLAYTEST_SWITCH_KEY), '1');
-  assert.equal(resolveFriendsPlaytestPolicy({hostname: pub, remembered: s}).enabled, true, 'remembered on this device');
-  assert.equal(resolveFriendsPlaytestPolicy({hostname: pub, search: '?friends=0', remembered: s}).enabled, false);
-  assert.equal(resolveFriendsPlaytestPolicy({hostname: '127.0.0.1', remembered: s}).enabled, false, 'a remembered choice wins on loopback too');
+  // Neither the address nor a choice remembered from before opens it, and nothing is written.
+  const legacy = PUBLIC_LEGACY_ORIGINS.map(row => new URL(row.origin).hostname); assert.ok(legacy.length > 0);
+  for (const pub of [PUBLIC_PLAYTEST_HOST, `www.${PUBLIC_PLAYTEST_HOST}`, `test.${PUBLIC_PLAYTEST_HOST}`, `${PUBLIC_PLAYTEST_HOST}.`, ...legacy, 'localhost.example.com', 'tauri.localhost', '']) {
+    const kept = store(); kept.write('1');
+    const policy = resolveFriendsPlaytestPolicy({hostname: pub, search: '?friends=1', remembered: kept});
+    assert.deepEqual([policy.enabled, policy.shopOpen, policy.huntOpen, policy.fullDexView, policy.lateMedalPreview], [false, false, false, false, false], pub);
+    assert.equal(resolveFriendsPlaytestPolicy({hostname: pub, remembered: kept}).enabled, false, pub);
+    const fresh = store(); resolveFriendsPlaytestPolicy({hostname: pub, search: '?friends=1', remembered: fresh}); assert.equal(fresh.data.size, 0);
+    assert.equal(resolveFriendsPlaytestPolicy({hostname: pub, search: '?friends=0', remembered: store(), forced: true}).enabled, true, 'a browser gate under a public origin forces it on');
+  }
+  for (const local of ['localhost', '127.0.0.1', '[::1]']) {
+    const s = store();
+    assert.equal(resolveFriendsPlaytestPolicy({hostname: local, remembered: s}).enabled, true, 'on by default');
+    assert.equal(resolveFriendsPlaytestPolicy({hostname: local, search: '?friends=0', remembered: s}).enabled, false);
+    assert.equal(s.data.get(FRIENDS_PLAYTEST_SWITCH_KEY), '0');
+    assert.equal(resolveFriendsPlaytestPolicy({hostname: local, remembered: s}).enabled, false, 'remembered on this device');
+    assert.equal(resolveFriendsPlaytestPolicy({hostname: local, search: '?friends=1', remembered: s}).enabled, true);
+    assert.equal(s.data.get(FRIENDS_PLAYTEST_SWITCH_KEY), '1');
+  }
   const blocked = createChampionshipFriendsSwitchPort({storage: {getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); }}});
-  assert.equal(resolveFriendsPlaytestPolicy({hostname: pub, search: '?friends=1', remembered: blocked}).enabled, true, 'blocked storage: the URL still works');
-  assert.equal(resolveFriendsPlaytestPolicy({hostname: pub, remembered: blocked}).enabled, false);
-  assert.equal(resolveFriendsPlaytestPolicy({hostname: pub, search: '?friends=0', remembered: store(), forced: true}).enabled, true,
-    'a browser gate under the public origin forces it on');
+  assert.equal(resolveFriendsPlaytestPolicy({hostname: 'localhost', search: '?friends=0', remembered: blocked}).enabled, false, 'blocked storage: the URL still works');
 });

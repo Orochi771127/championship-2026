@@ -557,9 +557,14 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   // ---- Input --------------------------------------------------------------------------------
   const keys = new Set(), stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
   const stickView = pick('.wm-stick');
+  // Nothing pressed behind the overview or the leave question may spend a supply or throw a card. The keys and the field
+  // ask here; the HUD's own buttons go inert (see the click handler below), so Tab cannot reach them either.
+  const asking = () => !pick('.wm-overview').hidden || !pick('.wm-leave').hidden;
   const onKey = event => {
-    if (busy || !hud.isConnected || !pick('.wm-overview').hidden) return;
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    // A key let go counts at any time: released behind a card, it must not keep the tamer walking afterwards.
+    if (event.type === 'keyup') { keys.delete(key); return; }
+    if (busy || !hud.isConnected || asking()) return;
     // The partner fights on its own in this mode (Owner 2026-12-01: the player controls only the tamer). E: burst evolution.
     if (event.type === 'keydown' && !event.repeat && key === 'e') { battle?.burst?.(); return; }
     // 1 2 3 pick a boon while the choice is open (they use supplies otherwise).
@@ -573,10 +578,10 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     if (event.type === 'keydown' && !event.repeat && battle && fieldHud.key(key)) return;
     if (!['w', 'a', 's', 'd', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) return;
     event.preventDefault();
-    if (event.type === 'keydown') keys.add(key); else keys.delete(key);
+    keys.add(key);
   };
   const onPointerDown = event => {
-    if (busy || event.target.closest('button, .wm-overview, .wm-end')) return;
+    if (busy || asking() || event.target.closest('button, .wm-overview, .wm-end')) return;
     if (boonPick.open) return;
     // A lifted card goes where the field is tapped.
     if (fieldHud.tapField(event)) return;
@@ -645,6 +650,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       pick('.wm-overview').hidden = false;
     }
     else if (action === 'close-overview') { pick('.wm-overview').hidden = true; pick('.wm-overview').classList.remove('wm-overview--globe'); globe?.hide(); }
+    hud.inert = asking();
   }, { signal });
 
   function askLeave() {
@@ -758,6 +764,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   function tick(ticker) {
     if (closed || busy || !battle || !scene) return;
     const dt = Math.min(ticker.deltaMS, 100) / 1000, state = battle.state;
+    if (link && asking()) battle.step(dt, { x: 0, y: 0 });  // a shared trip goes on behind them: the tamer stands there
     if (!pick('.wm-overview').hidden || !pick('.wm-leave').hidden) return;  // the overview and the leave question pause the trip
     battle.step(dt, inputVector());
     const events = battle.takeEvents();

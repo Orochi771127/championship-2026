@@ -8,8 +8,9 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const { pathToFileURL } = require('node:url');
-const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
-const PUBLIC_BASE = PUBLIC_PLAYTEST_BASE;
+// The public build's exact files at this computer's own address: this gate reads the friends mode's full Dex, and that
+// mode opens nowhere else (Owner 2026-12-19). Nothing listens here; context.route answers every request from the build.
+const PUBLIC_BASE = 'http://localhost/';
 const HERO = '.cm-vs2-root[data-screen="DATABASE"] .cm-dex-hero';
 const {APPROVED20:OLD20,APPROVED10,APPROVED_GR_FIXES,assertApproved20Registry} = require('./approved20-20261022-contract.cjs');
 const {beforeWebRendition,webRenditions} = require('./helpers/dex-web-renditions.cjs');
@@ -327,7 +328,7 @@ async function main() {
     for(const entry of promotedAssets){assert.equal(entry.runtimeReady,true);assert.equal(entry.qa.normalPath,'PASS');}
     assert.equal(publicBindings.length,4);
     for(const entry of promotedAssets){const binding=publicBindings.find(row=>row.speciesIndex===entry.speciesIndex);assert.ok(binding);for(const key of ['speciesId','speciesIndex','entityId','motionDonorEntityId'])assert.equal(binding[key],entry[key]);}
-    const previewExpected=await require('./dex-preview-contract.cjs').previewExpectations(root, JSON.parse(compiledCatalogs.read(registryPath)));
+    const previewExpected=await require('./dex-preview-contract.cjs').previewExpectations(root, JSON.parse(compiledCatalogs.read(registryPath)), PUBLIC_BASE);
     evidence.previewAssetChecks=[...previewExpected.values()];
     for (const expected of Object.values(EXPECTED)) {
       const entry = catalog.entries.find(e => e.speciesIndex === expected.speciesIndex);
@@ -354,7 +355,7 @@ async function main() {
     context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1, locale: 'zh-TW', serviceWorkers: 'block' });
     await context.tracing.start({ screenshots: true, snapshots: true, sources: true });
     // Existing repository exact-build routing pattern: no live/public provider is
-    // contacted. Public-location code sees its approved URL and receives only the
+    // contacted. The page sees this computer's own address and receives only the
     // byte-identical locally built files; no response body or runtime code is edited.
     await context.route('**/*', async route => {
       const url = route.request().url();
@@ -392,9 +393,7 @@ async function main() {
         imageResponses.set(expected.speciesIndex, observed);
       })().catch(error => evidence.networkErrors.push({ url: response.url(), error: String(error) })));
     });
-    // The public origin plays the real economy since 2026-11-10; this gate reads the friends mode's full Dex
-    // through its own hidden URL switch.
-    await page.goto(PUBLIC_BASE + 'championship.html?friends=1', { waitUntil: 'domcontentloaded' });
+    await page.goto(PUBLIC_BASE + 'championship.html', { waitUntil: 'domcontentloaded' });
     await page.locator('#cm-login').waitFor({ state: 'visible' });
     await page.waitForFunction(() => document.querySelector('#cm-login')?.disabled === false);
     if (await page.locator('#cm-film-skip').isVisible()) {
@@ -716,7 +715,7 @@ async function selfTest() {
   const missing=Buffer.from(JSON.stringify({entries:[{speciesIndex:55}]}));assert.throws(()=>assertRegistry(missing,missing));
   console.log('DEX_PORTRAIT_SELF_TEST_PASS: sizing, identity, registration, silhouette fit, measured geometry and bounded onboarding-race guards; no browser launched.');
 }
-module.exports = { assertScopedGRThumbnailMeasured,assertScopedGRThumbnailCoverage, SCOPED_GR_ENTRIES,visibleHeroRect,assertScopedGRGeometry,assertScopedGRCoverage, APPROVED44,APPROVED44_IDS,assertApproved44Coverage,assertThumbnailMeasured, EXPECTED, assertRegistry, sizePlan, assertAsset, assertMeasured, silhouetteFixture, mountedSnapshot, checkPolicy, clickOptionalComicControl, selfTestOptionalComicClick };
+module.exports = { PUBLIC_BASE, assertScopedGRThumbnailMeasured,assertScopedGRThumbnailCoverage, SCOPED_GR_ENTRIES,visibleHeroRect,assertScopedGRGeometry,assertScopedGRCoverage, APPROVED44,APPROVED44_IDS,assertApproved44Coverage,assertThumbnailMeasured, EXPECTED, assertRegistry, sizePlan, assertAsset, assertMeasured, silhouetteFixture, mountedSnapshot, checkPolicy, clickOptionalComicControl, selfTestOptionalComicClick };
 if (require.main === module) {
   if (process.argv.includes('--self-test')) selfTest().catch(error => { console.error(error); process.exitCode = 1; });
   else main().catch(error => { console.error(error); process.exitCode = 1; });

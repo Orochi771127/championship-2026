@@ -215,6 +215,25 @@ export function createZoneCore({ terrain, zone, seed = 1, world = null, roster =
   function forgetBody(...ids) {
     for (const seat of seatList) if (ids.includes(seat.state.focusId)) { seat.state.focusId = null; seat.team.focusId = null; }
   }
+  /**
+   * Two sides stop fighting. A seat's order to go for the other side ends with the war, and so does what is still on its
+   * way to it (a blow not let go yet, a shot in the air, a burn): any of them would start the war again by itself.
+   */
+  function standDown(x, y) {
+    const across = (from, to) => Boolean(from && to) && ((from.team === x && to.team === y) || (from.team === y && to.team === x));
+    for (const id of [x, y]) {
+      const side = teams.get(id), seat = seatsByTeam.get(id);
+      if (seat && across(seat.mate, bodyById(seat.state.focusId))) {
+        seat.state.focusId = null; seat.team.focusId = null; seat.mate.order = null; seat.mate.thinkAt = 0;
+      }
+      for (const body of [side?.tamer, side?.partner]) {
+        if (!body) continue;
+        if (body.cast && !body.cast.released && across(body, bodyById(body.cast.targetId))) body.cast = null;
+        if (across(bodyById(body.burnBy), body)) body.burnUntil = body.poisonUntil = 0;
+      }
+    }
+    for (let i = pendingHits.length - 1; i >= 0; i--) if (across(bodyById(pendingHits[i].sourceId), bodyById(pendingHits[i].targetId))) pendingHits.splice(i, 1);
+  }
   // The nearest standing seat tamer within `within` of a body, or null.
   function nearestSeatTamer(body, within) {
     let best = null, far = within;
@@ -822,6 +841,7 @@ export function createZoneCore({ terrain, zone, seed = 1, world = null, roster =
       if (!pair.calmAt) { pair.calmAt = state.time + WORLD_SEAT_FEUD.calmSeconds; continue; }
       if (state.time < pair.calmAt) continue;
       pairs.delete(key);
+      standDown(a.id, b.id);
       a.emit({ type: 'RIVAL_CALM', teamId: b.id, name: b.name });
       b.emit({ type: 'RIVAL_CALM', teamId: a.id, name: a.name });
     }
@@ -829,7 +849,7 @@ export function createZoneCore({ terrain, zone, seed = 1, world = null, roster =
 
   // ---- systems that join the fight ---------------------------------------------------------
   const ctx = {
-    rules, state, random, terrain, nav, zone, tier, world, carry: tripCarry, memory, emit, alive, gap, hostile, foesOf, bodyById, teamOf, kitOf, teams, feuds,
+    rules, state, random, terrain, nav, zone, tier, world, carry: tripCarry, memory, emit, alive, gap, hostile, foesOf, bodyById, teamOf, kitOf, teams, feuds, standDown,
     outsiders, tamers, makeBody, spawnPack, wildAlive, setIntent, runIntent, stepTo, pace, held, hurt, heal, addStatus, addMark, wake,
     moveReady, startMove, moveDamage, attackReady, startAttack, stepCaster, insideMark: insideWorldMark, packs, nextId: () => nextId++,
     // WORLD_SIXTEEN_20261218: the trip's other entrants (worldEntrants.js), rolled before the first zone so the way in can show them.

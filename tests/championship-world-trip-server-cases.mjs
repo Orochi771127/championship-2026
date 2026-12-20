@@ -439,6 +439,41 @@ test('the online switch is only on the local QA page', () => {
   assert.equal(worldServerFromPage({ hostname: '127.0.0.1', search: '?worldServer=https://world.example/x' }), 'https://world.example');
 });
 
+test('the device: measuring the delay gives no order, so it ends no recall and starts no fight', async () => {
+  const sent = [];
+  class Line {
+    constructor() { this.readyState = 0; queueMicrotask(() => { this.readyState = 1; this.onopen?.(); }); Line.last = this; }
+    send(text) { sent.push(JSON.parse(text)); }
+    close() { this.readyState = 3; }
+    tell(msg) { this.onmessage?.({ data: JSON.stringify(msg) }); }
+  }
+  let now = 0;
+  const waits = [], start = T0 + TRIP_ROOM_RULES.fillMs;
+  const link = joinWorldTrip({ server: 'http://127.0.0.1:1', hello: hello(0), WebSocketImpl: Line, kitOf: speciesId => resolveWorldPartner({ speciesId }),
+    fetchImpl: async () => ({ ok: true, json: async () => ({ trip: 'abcdefghij' }) }), clock: () => now, wait: (ms, fn) => waits.push(fn) });
+  for (let i = 0; i < 5 && !sent.length; i++) await new Promise(resolve => setTimeout(resolve, 0));
+  const room = roomOf();
+  for (const msg of to(room.sit({ hello: sent[0], newToken: 'tok-x' }, T0).out, 'tok-x')) Line.last.tell(msg);
+  for (const msg of to(room.pump(start).out, 'tok-x')) Line.last.tell(msg);
+  for (let t = start + 50; t <= start + 500; t += 50) for (const msg of to(room.pump(t).out, 'tok-x')) Line.last.tell(msg);
+  const person = room.trip.people().find(one => one.name === '阿明'), seat = room.trip.seatOf(person.id);
+  // The screen still shows an order the server has already ended, and the partner is on its way back.
+  link.battle.state.focusId = seat.state.enemies[0]?.id ?? 1;
+  seat.recall();
+  const recallUntil = seat.state.recallUntil;
+  assert.ok(recallUntil > seat.state.time);
+  now = 6000;
+  for (const fn of waits.splice(0)) fn();
+  const ping = sent.find(msg => msg.n === 'ping');
+  assert.ok(ping, 'the delay is measured');
+  const strategy = seat.state.strategy, answer = to(room.hear('tok-x', ping, start + 550).out, 'tok-x');
+  assert.equal(answer.filter(msg => msg.k === 'did' && msg.n === 'ping').length, 1, 'and answered');
+  assert.equal(seat.state.focusId, null);
+  assert.equal(seat.state.recallUntil, recallUntil);
+  assert.equal(seat.state.strategy, strategy);
+  link.close?.();
+});
+
 test('the device: a seat the server no longer holds ends the trip at once, with what the screen showed', async () => {
   const lines = [];
   class Line {

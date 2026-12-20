@@ -74,7 +74,9 @@ export function joinWorldTrip({ server, hello, kitOf = () => null, rules = WORLD
     if (closed || phase === 'OVER' || phase === 'FAILED') return;
     const t = clock();
     if ((phase === 'WAIT' || phase === 'PLAY') && t - beatAt >= rules.heartbeatMs) {
-      if (phase === 'PLAY' && t - pingAt > 5000) { pingAt = t; say({ k: 'do', verb: 'focus', a: [state.focusId ?? null], n: 'ping' }); }
+      // The ping is a strategy no partner has, which the fight leaves alone. The order on this screen would be a new
+      // order there: it ended a recall, and started a fight again that had just calmed down.
+      if (phase === 'PLAY' && t - pingAt > 5000) { pingAt = t; say({ k: 'do', verb: 'setStrategy', a: ['PING'], n: 'ping' }); }
       else say({ k: 'hb' });
     }
     wait(250, pulse);

@@ -156932,7 +156932,7 @@
     },
     {
       "path": "src/championship/app/friendsPlaytestPolicy.js",
-      "sha256": "903443f525c2000cb68e26c60bc46b9ab04b943fee14cf3083da6965c77103a9"
+      "sha256": "2e39ba112a5f120ba701546c6768f509186aff27a8d16b902b845142420ed8eb"
     },
     {
       "path": "src/championship/app/futureSystemsPort.js",
@@ -159764,7 +159764,7 @@
     },
     {
       "path": "src/championship/text/zhHans.terms.js",
-      "sha256": "f7f873d37fdf7ed283d1f487efdd48f8552f56befba3df90cf7ba5296260f786"
+      "sha256": "70893120479396b422ef59cb57ca28f00a0b1668d7c758bc007f842cce1bcbeb"
     },
     {
       "path": "src/championship/text/zhHant.js",
@@ -161801,7 +161801,7 @@
     },
     {
       "path": "src/championship/worldMap/worldMapSession.js",
-      "sha256": "b5b072e8ff397d17d404a3a6219f80970a6f7238366623e5ff7410fcf331f538"
+      "sha256": "a2b7d5961899eeb06fdd16fedf9fb4c89cbfe280e68bf217807887ba4113a2d1"
     },
     {
       "path": "src/championship/worldMap/worldLayoutPlanner.js",
@@ -161833,7 +161833,7 @@
     },
     {
       "path": "src/championship/worldMap/worldBattle.js",
-      "sha256": "153c4713ff36c9c2ab889f07344b67a99490c1262f17a8e553b5738ee7ef1e52"
+      "sha256": "47a3089a1ed1f4326a9ef392915a7a4274517c510c581e0a6540b09ddc8ec439"
     },
     {
       "path": "src/championship/worldMap/worldBattleAi.js",
@@ -161877,7 +161877,7 @@
     },
     {
       "path": "src/championship/worldMap/worldTeams.js",
-      "sha256": "3f0659c42e6db4bedb3945315afd80d6a02581fefe0a4173383310108e694e6d"
+      "sha256": "88c5343a2f8cdd2befe00d7b8bfc37a112b98c54ab9c1d56aeb6b045f129efa5"
     },
     {
       "path": "src/championship/worldMap/worldLootFx.js",
@@ -168414,7 +168414,7 @@
     },
     {
       "path": "privacy.html",
-      "sha256": "093fc81a555b2b92d5696d14fa8d3e9f66151a75b08fcf1563cf12fbb3643850"
+      "sha256": "5c09f99c69a6a86cc95b6bfc30b6486fe0732c965397caa468eab33ad5e9d5c4"
     },
     {
       "path": "src/championship/app/playerAnalyticsBridge.js",
@@ -168470,7 +168470,7 @@
     },
     {
       "path": "src/championship/worldMap/worldOnline.js",
-      "sha256": "aafb550f04a6e846d008c361c36131f6958a8cfc67e1381a0512f1f2a46b8b43"
+      "sha256": "c0768f94cb8e7b3a7f39cba61c085b37b0d64267de32ce4498434c0d1d98fe0e"
     },
     {
       "path": "src/championship/worldMap/worldWire.js",
