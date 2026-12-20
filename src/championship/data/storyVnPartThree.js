@@ -23,7 +23,7 @@ const nar = key => ({ type: "line", speaker: "narrator", key });
 export const STORY_VN_PART_THREE_CHAPTERS = {
   // ---- the hub: walk the hall, talk to Ai-chan at the counter to take a chapter or a request ----
   "vn3-hub": {
-    part: 3, hub: true, after: "vn2-c6", number: 0, mapNumber: 14,
+    part: 3, hub: true, after: "vn3-c6", number: 0, mapNumber: 19,
     titleKey: "P3H_TITLE", summaryKey: "P3H_SUMMARY", echoKey: "P3H_ECHO",
     beats: [
       { type: "bg", id: "lobby", titleKey: "LOC_LOBBY" },
@@ -687,7 +687,7 @@ export const STORY_VN_PART_THREE_CHAPTERS = {
       { type: "bg", id: "lotus", titleKey: "LOC_LOTUS" },
       { type: "enter", who: "caretakerMon", x: 0.7, from: "right", face: "left" },
       say("caretaker", "P3R6_C1", "calm"),
-      say("caretaker", "P3R6_C2", "sad"),
+      say("caretaker", "P3R6_C2", "calm"),
       { type: "explore", field: "lotus", titleKey: "LOC_LOTUS", goalKey: "P3R6_GOAL", count: ["l1", "l2", "l3"], start: [10, 88], spots: [
         { id: "l1", kind: "inspect", at: [16, 64], labelKey: "P3R6_L", beats: [{ type: "fx", kind: "flash" }, nar("P3R6_F")] },
         { id: "l2", kind: "inspect", at: [50, 30], labelKey: "P3R6_L", beats: [{ type: "fx", kind: "flash" }, nar("P3R6_F")] },

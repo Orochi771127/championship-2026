@@ -88,12 +88,14 @@ test("progress rides the once-only reward ledger: chapters open in order, side s
   assert.equal(states([...all1, "story:vn2:c1"])["vn2-s1"], "open");
   // A side story never gates the main line.
   assert.equal(states(["story:vn1:c1", "story:vn1:c2", "story:vn1:c3"])["vn1-c4"], "open");
-  // Part three: the hub opens after chapter 13; its chapters follow each other and no longer count side requests
-  // (Owner 2026-12-19, one main line: the zones' stages stand between the chapters instead).
+  // Part three: its chapters follow each other and no longer count side requests (Owner 2026-12-19, one main line:
+  // the zones' stages stand between the chapters instead). The hall opens after the last one: until then Ai-chan is
+  // away from her counter, and no moon may be seen.
   const all2 = [...all1, ...["c1", "c2", "c3", "c4", "c5", "c6"].map(c => `story:vn2:${c}`)];
-  assert.equal(states(all2.slice(0, -1))["vn3-hub"], "locked");
   const p3 = [...all2, "story:vn3:c1"];
-  assert.deepEqual([states(all2)["vn3-hub"], states(all2)["vn3-c1"], states(all2)["vn3-c2"], states(p3)["vn3-c2"]], ["open", "open", "locked", "open"]);
+  assert.deepEqual([states(all2)["vn3-hub"], states(all2)["vn3-c1"], states(all2)["vn3-c2"], states(p3)["vn3-c2"]], ["locked", "open", "locked", "open"]);
+  const all3 = [...all2, ...["c1", "c2", "c3", "c4", "c5", "c6"].map(c => `story:vn3:${c}`)];
+  assert.deepEqual([states(all3.slice(0, -1))["vn3-hub"], states(all3)["vn3-hub"]], ["locked", "open"]);
   assert.deepEqual([states(p3)["vn3-r1"], states(p3)["vn3-r2"], states(p3)["vn3-r3"]], ["open", "open", "locked"]);
   // With the zones in the line a chapter also waits for the stage won just before it, and says which.
   const row = (claimed, wins) => storyVnChapterStates(claimed, { entryOpen: false, stageWon: stage => wins.includes(stage) });
@@ -101,14 +103,14 @@ test("progress rides the once-only reward ledger: chapters open in order, side s
   const c2 = row(["story:vn1:c1"], ["1-6"]).find(s => s.id === "vn1-c2");
   assert.deepEqual([c2.state, c2.lock, c2.stage], ["locked", "stage", "2-2"]);
   assert.equal(row([], ["1-6", "2-2"]).find(s => s.id === "vn1-c2").lock, "previous");
-  assert.ok(!storyVnChapterStates(all2).some(s => s.id === "vn3-hub" && s.state === "cleared"), "a hub is never cleared");
+  assert.ok(!storyVnChapterStates(all3).some(s => s.id === "vn3-hub" && s.state === "cleared"), "a hub is never cleared");
 });
 
 test("the chart carries chapters 2-7 and the two side stories, each playing its story-theater chapter", () => {
   const vnNodes = STORY_RIFT_MAP_NODES.filter(node => node.vnChapterId);
   // Parts one and two sit on the chart chapter by chapter; part three is one node, its hall.
   assert.deepEqual(vnNodes.map(node => node.vnChapterId), [...STORY_VN_CHAPTER_IDS.filter(id => id.startsWith("vn1") || id.startsWith("vn2")), "vn3-hub"]);
-  assert.deepEqual(vnNodes.filter(n => n.kind === "chapter").map(n => n.number), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  assert.deepEqual(vnNodes.filter(n => n.kind === "chapter").map(n => n.number), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19]);
   for (const node of vnNodes.filter(n => n.kind === "side")) {
     const branch = STORY_RIFT_MAP_NODES.find(n => n.id === node.branchOf);
     assert.equal(STORY_VN_CHAPTERS[node.vnChapterId].after, branch.vnChapterId, node.id);

@@ -788,10 +788,11 @@ export const STORY_VN_CHAPTERS = freezeDeep({
       { type: "line", speaker: "narrator", key: "S21_F3" },
       { type: "act", who: "partner", action: "cheer" },
       { type: "line", speaker: "partner", key: "S21_P2", mood: "happy" },
-      { type: "tag", who: ["residentB"], to: "restore" },
       { type: "line", speaker: "residentB", key: "S21_READ", mood: "happy" },
+      { type: "move", who: "partner", x: 0.62, face: "right" },
+      { type: "line", speaker: "partner", key: "S21_P3", mood: "happy" },
+      { type: "tag", who: ["residentB"], to: "restore" },
       { type: "bubble", who: "residentB", glyph: "heart" },
-      { type: "line", speaker: "partner", key: "S21_P3", mood: "calm" },
       { type: "end" }
     ]
   },

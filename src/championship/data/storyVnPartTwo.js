@@ -624,17 +624,17 @@ export const STORY_VN_PART_TWO_CHAPTERS = {
     ]
   },
   "vn2-s2": {
-    part: 2, number: 2, side: true, after: "vn2-c3", titleKey: "P2S2_TITLE", summaryKey: "P2S2_SUMMARY", echoKey: "P2S2_ECHO", reward: { tickets: 1 },
+    part: 2, number: 2, side: true, after: "vn2-c2", titleKey: "P2S2_TITLE", summaryKey: "P2S2_SUMMARY", echoKey: "P2S2_ECHO", reward: { tickets: 1 },
     beats: [
       { type: "bg", id: "arena", titleKey: "LOC_TRAINING" },
-      { type: "enter", who: "rivalMonAwake", x: 0.74, face: "left" },
+      { type: "enter", who: "rivalMon", x: 0.74, face: "left" },
       { type: "enter", who: "partner", x: 0.44, from: "left", face: "right" },
-      { type: "line", speaker: "rival", key: "P2S2_R1", mood: "serious", alt: true },
-      { type: "line", speaker: "rival", key: "P2S2_R2", mood: "serious", alt: true },
+      { type: "line", speaker: "rival", key: "P2S2_R1", mood: "calm" },
+      { type: "line", speaker: "rival", key: "P2S2_R2", mood: "serious" },
       { type: "line", speaker: "partner", key: "P2S2_P1", mood: "serious" },
-      { type: "line", speaker: "rival", key: "P2S2_R3", mood: "happy", alt: true },
+      { type: "line", speaker: "rival", key: "P2S2_R3", mood: "think" },
       { type: "battle", presets: [491], titleKey: "CLASH_TITLE_TRAINING", win: "after", lose: "after" },
-      { type: "line", speaker: "rival", key: "P2S2_R4", mood: "happy", alt: true, label: "after" },
+      { type: "line", speaker: "rival", key: "P2S2_R4", mood: "calm", label: "after" },
       { type: "end" }
     ]
   }
