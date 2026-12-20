@@ -1,9 +1,8 @@
-// The two working rules that a machine keeps: no merge past an unanswered review comment (scripts/review-gate.mjs), and
-// the red-line guard answers for the checkout a file is in, wherever the session was started (.claude/hooks/guard.mjs).
+// Review answers, shared skill copies and the red-line guard for the checkout a file is in.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -103,6 +102,23 @@ test('new work after a review needs another; answering it and bringing in main d
 test('it says when it could not read everything', () => {
   assert.equal(reviewState(pull()).truncated, false);
   assert.equal(reviewState({ ...pull(), comments: list([], true) }).truncated, true);
+});
+
+test('shared skills have identical files and contents across .agents and .claude', () => {
+  const agents = path.join(root, '.agents/skills'), claude = path.join(root, '.claude/skills');
+  const folders = dir => readdirSync(dir, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);
+  const copies = new Set(folders(claude));
+  const shared = folders(agents).filter(name => copies.has(name));
+  assert.ok(shared.length, 'no shared skills found');
+  const files = dir => readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile()).map(entry => path.relative(dir, path.join(entry.parentPath, entry.name))).sort();
+  // Keep every byte except the CR in CRLF, even for non-UTF-8 references.
+  const content = file => readFileSync(file, 'latin1').replaceAll('\r\n', '\n');
+  for (const name of shared) {
+    const a = path.join(agents, name), b = path.join(claude, name), paths = files(a);
+    assert.deepEqual(paths, files(b), `${name} file list`);
+    for (const file of paths) assert.equal(content(path.join(a, file)), content(path.join(b, file)), `${name}/${file}`);
+  }
 });
 
 const GUARD = path.join(root, '.claude/hooks/guard.mjs');

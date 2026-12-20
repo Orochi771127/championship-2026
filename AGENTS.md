@@ -4,7 +4,7 @@ This is the standalone product authority for **Cyber Partner: Tournament / 網�
 
 ## HIVEMIND · Codex and Claude
 
-At the start of every project conversation run `node scripts/hivemind.mjs start` from the repository root. This is read-only. Check a relevant `brief ID` before resuming. Do not ask the Owner to operate the tool. Discussion, support and verification alone do not create development assignments.
+At the start of every project conversation run `node scripts/hivemind.mjs start` from the repository root. If the workspace entry already ran `start` successfully for this repository in the same conversation, do not repeat it. This is read-only. Check a relevant `brief ID` before resuming. Do not ask the Owner to operate the tool. Discussion, support and verification alone do not create development assignments.
 
 For authorized development on a configured machine, use the [local workflow](scripts/hivemind/README.md) automatically. On a clean, current worktree record this batch's rules, paths and checks outside Git. Run `plan` then `claim` before editing. Keep its short link visible in the tool result. For a new PR or additional session on the same task run `begin` on its feature branch. One task per PR. Respect active owners. Report exceptions and evidence via `handoff` and review before local `close`. Keep cost collection local. No transcript data in commits or PRs. When the local meter is unavailable, report the gap and continue authorized work with the repository's ownership rules. Neither a task nor a local closure grants Git or publication authority.
 
@@ -84,13 +84,13 @@ Rules:
 
 1. **VFX 與動畫嚴格生命週期／物件池紅線（零洩漏）**
    - 所有 VFX 與動畫必須支援物件池（Sprite / Graphics / Particle Pool）或嚴格生命週期銷毀（`dispose()` / `destroy()`），禁止在場景卸載、重播或特效結束後殘留任何 `PIXI.Sprite`、`PIXI.Graphics`、`PIXI.Texture`、事件 `Listener` 或野生 `setTimeout` / `setInterval` / `requestAnimationFrame`。
-   - 所有戰鬥與介面 VFX 必須掛載在單一 `championshipPixiStage` 的 `app.ticker` 驅動（吃 clamp 後的 `dtMs`），並支援時間縮放（`1.0x / 0.25x`）與視覺頓幀凍結，嚴禁用瀏覽器 `setTimeout` 編排招式段落。
+   - PixiJS 繪製的戰鬥與介面 VFX 必須由單一 `championshipPixiStage` 的 `app.ticker` 驅動（吃 clamp 後的 `dtMs`），並支援時間縮放（`1.0x / 0.25x`）與視覺頓幀凍結。既有 DOM / Web Animations 演出沿用各自契約。禁止新增第二個全域 ticker 或渲染器，嚴禁用瀏覽器 `setTimeout` 編排招式段落。
 2. **UI 樣式改造零破壞紅線（狀態與互動隔離）**
    - 修改 UI/HUD 樣式、排版或進行「去表格化」改版時，嚴禁破壞既有事件綁定、遊戲狀態邏輯、存檔行為，或改名／刪除既有 DOM `id`、`data-*` hook、`aria-*` 屬性與瀏覽器驗收選擇器。
    - 不得修改 `#cm-title` 標題與開場畫面樣式（維持 title zero-diff）；禁止在即時 PixiJS Canvas 上疊加 `backdrop-filter` 以避免行動端 GPU read-back 掉幀。
-3. **視覺閉環強制驗收與三輪迭代上限紅線（嚴禁盲改）**
-   - 任何視覺類改動（技能 VFX、受擊節奏、UI/HUD 樣式與排版）必須經由 `/browser` 鎖定 `375x812` 手機直屏視口進行截圖或慢動作錄影驗證，並確認 Console 0 錯誤與零溢位／零洩漏，嚴禁憑想像盲改。
-   - 自動視覺修正最多執行 **3 輪**；第 3 輪完成後必須立刻停止自動修改，彙報各輪前後對比截圖／錄影 Artifact 路徑、客觀缺陷與量化指標給使用者決策。
+3. **視覺閉環強制驗收與主觀調整三輪上限（嚴禁盲改）**
+   - 任何視覺改動須以真實瀏覽器渲染 `375x812` 手機直屏，保留截圖或連續動作證據，確認 Console 0 錯誤、零溢位與零洩漏。優先用 `/browser`，可用同等受控瀏覽器（如 Playwright）。無瀏覽器時標記「未驗證」。
+   - 主觀視覺調整最多 **3 輪**。其後僅依 `visual-qa-loop` Step 5 修復授權內的既有客觀缺陷，彙報各輪前後對比、證據路徑、量測結果與待決事項。
 
 ### Harness 資產索引
 
@@ -98,8 +98,8 @@ Rules:
 |---|---|---|
 | Skill | [`.agents/skills/vfx-combat-feel/SKILL.md`](.agents/skills/vfx-combat-feel/SKILL.md) | 技能五段式打擊節奏、非線性緩動、粒子上限與手機 60fps 預算 |
 | Skill | [`.agents/skills/game-ui-cyber-pop/SKILL.md`](.agents/skills/game-ui-cyber-pop/SKILL.md) | 去表格化潮玩賽博掌機介面憲法（破框立繪、375px 零溢位） |
-| Skill | [`.agents/skills/visual-qa-loop/SKILL.md`](.agents/skills/visual-qa-loop/SKILL.md) | `375x812` 直屏截圖／錄影、Console 與洩漏檢查、三輪迭代閉環 |
-| Sandbox | [`vfx-sandbox.html`](vfx-sandbox.html) | 獨立 VFX 試車場（`http://127.0.0.1:8732/vfx-sandbox.html`，不影響正式流程） |
+| Skill | [`.agents/skills/visual-qa-loop/SKILL.md`](.agents/skills/visual-qa-loop/SKILL.md) | `375x812` 直屏截圖／錄影、Console 與洩漏檢查、主觀調整最多三輪 |
+| Sandbox | [`vfx-sandbox.html`](vfx-sandbox.html) | 從本次隔離工作樹以 `CHAMPIONSHIP_PORT` 指定空閒埠（禁用 8732），確認 `http://127.0.0.1:<port>/vfx-sandbox.html` 來自該工作樹與待驗版本 |
 
 ## 模式路由規則（討論／施工隔離）
 - **討論／健檢／決策請求**（含 `【討論】`、`【健檢】`、`【決策】` 或未下達施工指令的架構／方向／優先序／盲點詢問）：強制走 [`.agents/skills/director-sparring/SKILL.md`](.agents/skills/director-sparring/SKILL.md) 唯讀模式，先查證程式碼、git 與 `.agents/PROJECT_STATE.md`，嚴禁修改任何程式碼檔案。
