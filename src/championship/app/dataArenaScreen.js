@@ -1736,7 +1736,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           const final = event.round === event.rounds - 1;
           audio?.play("warn");
           banner(t(final ? "round.final" : "round.intro", { round: event.round + 1, name: rivalName(event.rivalId) }), final ? "boss" : "phase", DATA_ARENA_TOURNAMENT.introSeconds * 1000 - 300);
-          music?.setScene(selectDataArenaMusic(gameMode === "RELAY" ? "TOURNAMENT" : gameMode), `arena:${matchId}`);
+          music?.setScene(selectDataArenaMusic(gameMode === "RELAY" ? "TOURNAMENT" : gameMode, campaign?.mechanic), `arena:${matchId}`);
           break;
         }
         case "ROUND_START": audio?.play("roar"); if (!bossStage) banner(t("round.fight"), "good", 900); break;
@@ -2386,7 +2386,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (netMatch) netMatch.sync = createArenaMatchSync({ link: roomLink, sim });
     root.dataset.state = "PLAY";
     if (!tickerCallback) { tickerCallback = frame; stage.app.ticker.add(tickerCallback); }
-    music?.setScene(selectDataArenaMusic(gameMode), `arena:${matchId}`);
+    music?.setScene(selectDataArenaMusic(gameMode, campaign?.mechanic), `arena:${matchId}`);
     if (!ok) tactical(t("loading.failed"), { tone: "warn", key: "art" });
     if (gameMode === "HARBOR") banner(t("phase.WARMUP"), "phase", 2200);
     else if (gameMode === "SURVIVAL") banner(t("survival.start"), "phase", 2200);

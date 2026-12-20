@@ -20,7 +20,7 @@ export const BOSS_FIELDS = {
 };
 
 export const OLD_GROWTH = {
-  id: 'DUEL', kind: 'BOSS', field: 'field_zb01_01', speciesId: 'species-145',
+  id: 'DUEL', kind: 'BOSS', field: 'field_zb01_01', music: 'clash_at_the_emerald_edge', speciesId: 'species-145',
   hp: 1550, maxHpStrike: .055, radius: 103, stride: 156, leash: 248, rest: 2, vulnerability: 1.25,
   moves: {
     roots:  { shape: 'LANE', length: 1460, width: 202, windup: 1.15, damage: .22 },
@@ -42,7 +42,7 @@ export const OLD_GROWTH = {
 // patches, and never the same ones twice running. CHAIN and TRAIL land in
 // parts, one after the other; one warning costs at most one blow.
 export const RISING_TIDE = {
-  id: 'TIDE', kind: 'BOSS', field: 'field_zb02_01', speciesId: 'species-166',
+  id: 'TIDE', kind: 'BOSS', field: 'field_zb02_01', music: 'titan_s_final_strike', speciesId: 'species-166',
   hp: 1700, maxHpStrike: .055, radius: 103, stride: 156, leash: 248, rest: 1.75, vulnerability: 1.25,
   moves: {
     undertow: { shape: 'UNDERTOW', radius: 122, patches: 3, windup: 1.9, damage: .24 },
@@ -62,7 +62,7 @@ export const RISING_TIDE = {
 // that was just struck has burnt out and is safe, so every attack is a step over a line and a step back.
 // The heavy left foot leaves it limping, and that is the opening.
 export const LAME_FOOT = {
-  id: 'FOOT', kind: 'BOSS', field: 'field_zb03_01', speciesId: 'species-096',
+  id: 'FOOT', kind: 'BOSS', field: 'field_zb03_01', music: 'magma_breach', speciesId: 'species-096',
   hp: 1800, maxHpStrike: .055, radius: 103, stride: 138, leash: 248, rest: 1.6, vulnerability: 1.25,
   moves: {
     stomp:  { shape: 'FEET', radius: 430, lead: .26, gap: .8, windup: 1.05, damage: .23, rest: 2.2 },

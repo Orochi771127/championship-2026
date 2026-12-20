@@ -228,7 +228,11 @@ export const BATTLE_FIELD_MUSIC = Object.freeze({
 // Paired survival -> Unison; successive tournament opponents -> Federation.
 // This is a gameplay/title-informed choice, not a listening acceptance claim.
 export const DATA_ARENA_MUSIC = Object.freeze({HARBOR:'unison_under_fire',TOURNAMENT:'federation_siege'});
-export function selectDataArenaMusic(mode) { return DATA_ARENA_MUSIC[mode === 'SURVIVAL' ? 'HARBOR' : mode] ?? 'battle_normal'; }
+// Each Journey gatekeeper fights to its own track (Owner 2026-12-20): the one the Owner chose for that kind of field.
+export function selectDataArenaMusic(mode, boss = null) {
+  if (ORIGINAL_MUSIC_CUES[boss?.music]?.loop) return boss.music;
+  return DATA_ARENA_MUSIC[mode === 'SURVIVAL' ? 'HARBOR' : mode] ?? 'battle_normal';
+}
 /** The New Game story and every tutorial screen share one cue, so the hand-over never restarts it. */
 export const ONBOARDING_MUSIC = 'hexagon_cradles';
 export function selectOriginalMusic({titleVisible=false,openingVisible=false,screen=null,tutorial=false,
