@@ -57903,7 +57903,7 @@
       },
       {
         "path": "championship.html",
-        "sha256": "6b459df303b1c4ec6459c478ecda2cc0ac4b3220cd0d22fea0d87001e0607d5b"
+        "sha256": "8758a92eca412ac81e1550bd637afb96b94e3a977931c90f3a8da4828801def6"
       },
       {
         "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -58231,7 +58231,7 @@
       },
       {
         "path": "src/championship/app/onboarding.css",
-        "sha256": "7907588e52651581d2bec0fbd9f3b90cc6c29d73aec1cc43fdbba4438476855c"
+        "sha256": "fca57425eb4db4bb36b5a0f430773684590279d1a603616308c3ac6f60d98833"
       },
       {
         "path": "src/championship/app/onlineAccountPanel.js",
@@ -58271,7 +58271,7 @@
       },
       {
         "path": "src/championship/app/openingStoryScenes.js",
-        "sha256": "fdb8c170071a34abd465eea40a3eeefe036406566c43f1c96665e4ba44047881"
+        "sha256": "d69cc51400e0547a57d0e42eeaa8184787ebfae9e703ae976cc13ce92d3c7501"
       },
       {
         "path": "src/championship/app/openingStoryPresentation.js",

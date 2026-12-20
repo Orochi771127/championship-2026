@@ -117,7 +117,7 @@ export function createOpeningStoryScenes({doc=globalThis.document,words,eggs=[],
     'replay-noise':[[0,f=>f.play('noise',{at:at(replayWindow,.52,.44),area:area(replayWindow)})]],
     'replay-tap':[[OPENING_TAP_MS,f=>f.play('tap',{at:at(replayWindow,.5,.675),second:OPENING_TAP_AGAIN_MS})]],
     'replay-win':[[250,f=>f.play('cheer',{area:area(replayWindow)})]],
-    'river-ring':[[0,f=>f.play('ring',{at:at(river,.469,.569,16/9)})]],
+    'river-ring':[[0,f=>f.play('ring',{at:at(riverBox,.469,.569,16/9)})]],
     // The call has shrunk to a phone (onboarding.css: st-phone-small) and its photos come out of its screen.
     'world-gather':[[500,f=>f.play('gather',{from:area(call,[.3,.46,.4,.1]),center:[.5,.36]})]],
     'world-born':[[0,f=>f.play('born',{center:[.5,.36]})]],

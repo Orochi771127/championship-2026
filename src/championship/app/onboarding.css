@@ -1330,8 +1330,9 @@ dialog.cm-dialog[data-variant="tutorial-guide"][open] { animation: ob-holo-in 42
 
 /* A very narrow phone has no room for the section's name beside the keys. */
 @media (max-width: 340px) { #cm-opening .cm-opening-story .cm-cutscene__chapter { visibility: hidden; } }
-/* A phone on its side: the picture on the left, the text beside it. */
-@media (orientation: landscape) and (max-height: 560px) {
+/* A phone on its side: the picture on the left, the text beside it. A short window on a computer or a TV is not a phone
+   (Owner 2026-12-20): from 960px wide it keeps the text under the picture, see "wide but short" below. Narrower ones have no room for that. */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 959.98px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   #cm-opening .cm-opening-story .cm-story-scenes { right: 42%; }
   #cm-opening .cm-opening-story .cm-cutscene__dialogue { justify-self: end; align-self: end; width: 40%; }
   #cm-opening .cm-story-window { inset: 0; border: 0; border-radius: 0; box-shadow: none; }
@@ -1341,12 +1342,48 @@ dialog.cm-dialog[data-variant="tutorial-guide"][open] { animation: ob-holo-in 42
   #cm-opening .cm-opening-story__guide { width: 84cqh; }
 }
 /* A tablet or a computer: one window in the middle, as wide as the whole painting at this height. Placed with `translate`, so the pages may move it with `transform`. */
-@media (orientation: landscape) and (min-height: 561px) {
+@media (orientation: landscape) and (min-height: 560.02px) {
   #cm-opening .cm-story-scenes { --story-lift: 0.06; --story-wide: min(calc(100% - 20px), 1080px, calc((calc(100 * var(--cm-vh, 1vh)) - var(--story-high) - var(--story-low) - 49px) * 1.5)); }
   #cm-opening .cm-story-window { left: 50%; right: auto; width: var(--story-wide); translate: -50% 0; }
   #cm-opening :is(.cm-story-replay__head, .cm-story-replay__bar) { left: 50%; right: auto; width: var(--story-wide); translate: -50% 0; }
   /* The eggs stand low in the painting; a wide screen lifts them clear of the text box. */
   #cm-opening .cm-story-scenes:is([data-beat="world-egg"], [data-beat="call-entry"]) :is(.cm-story-world__land, .cm-story-world__near) { translate: 0 calc(var(--story-lift) * -100%); transition: translate 3s cubic-bezier(.4, 0, .15, 1); }
+}
+/* Wide but short: a computer window with the browser's bars, a TV with large text (1280 x 547 on the Owner's). The picture takes the
+   whole height above the text; the section's name and the pips stand on its left and the keys on its right. --story-side is the room
+   each of the two gets. The second and third lines are the same windows below 500px, where only a touch screen is a phone. A window
+   nearer to square (under 16:10) keeps the layout above, whose picture is bigger there. */
+@media (orientation: landscape) and (min-width: 960px) and (min-height: 500.02px) and (max-height: 700px) and (min-aspect-ratio: 16/10), (orientation: landscape) and (min-width: 960px) and (max-height: 500px) and (pointer: fine), (orientation: landscape) and (min-width: 960px) and (max-height: 500px) and (pointer: none) {
+  #cm-opening .cm-opening-story { --story-side: 258px; }
+  #cm-opening .cm-story-scenes {
+    --story-lift: 0.1; --story-high: calc(8px + env(safe-area-inset-top, 0px)); --story-low: calc(138px + env(safe-area-inset-bottom, 0px));
+    --story-wide: min(calc(100% - 2 * var(--story-side)), calc((100 * var(--cm-vh, 1vh) - var(--story-high) - var(--story-low)) * 1.5));
+  }
+  #cm-opening .cm-story-window { left: 50%; right: auto; top: calc(50% + (var(--story-high) - var(--story-low)) / 2); bottom: auto; width: var(--story-wide); aspect-ratio: 3 / 2; translate: -50% -50%; }
+  #cm-opening .cm-story-replay__head { left: 16px; right: auto; top: calc(84px + env(safe-area-inset-top, 0px)); width: calc((100% - var(--story-wide)) / 2 - 28px); translate: none; align-items: flex-start; white-space: normal; }
+  #cm-opening .cm-story-replay__bar { display: none; }
+  #cm-opening .cm-opening-story .cm-cutscene__chapter { flex: 0 1 auto; max-width: calc(var(--story-side) - 26px); margin-right: auto; }
+  #cm-opening .cm-opening-story .cm-cutscene__pips { position: absolute; left: 0; top: 50px; width: calc(var(--story-side) - 40px); }
+  #cm-opening .cm-opening-story :is(.cm-cutscene__tool, .cm-cutscene__skip) { padding: 0 8px; }
+  #cm-opening .cm-opening-story .cm-cutscene__tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #cm-opening .cm-opening-story .cm-cutscene__dialogue { min-height: 112px; padding: 10px 18px 12px; }
+  #cm-opening .cm-opening-story .cm-cutscene__speaker { margin-bottom: 4px; }
+  #cm-opening .cm-opening-story .cm-cutscene__line { line-height: 1.45; }
+  /* A page with keys to press: they stand beside the words, so the box stays low and the picture whole. */
+  #cm-opening .cm-opening-story:is([data-beat-kind="choice"], [data-beat-kind="answer"]) .cm-cutscene__dialogue { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.3fr); column-gap: 18px; }
+  #cm-opening .cm-opening-story :is(.cm-cutscene__speaker, .cm-cutscene__line) { grid-column: 1; justify-self: start; }
+  #cm-opening .cm-opening-story .cm-cutscene__choices { grid-area: 1 / 2 / -1 / -1; align-self: center; margin: 0; }
+  /* Chinese pages have two lines at most. Other languages have up to four: the speaker's name stands beside them instead of above. */
+  #cm-opening .cm-opening-story:not([data-beat-kind="choice"], [data-beat-kind="answer"]) .cm-cutscene__dialogue:not(:lang(zh)) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: start; }
+  #cm-opening .cm-opening-story:not([data-beat-kind="choice"], [data-beat-kind="answer"]) .cm-cutscene__line:not(:lang(zh)) { grid-column: 2; line-height: 1.35; }
+  #cm-opening .cm-story-scenes:is([data-beat="world-egg"], [data-beat="call-entry"]) :is(.cm-story-world__land, .cm-story-world__near) { translate: 0 calc(var(--story-lift) * -100%); transition: translate 3s cubic-bezier(.4, 0, .15, 1); }
+  /* The phone in the player's hands stands clear of the text, as far as the painting reaches. */
+  #cm-opening .cm-story-river__film { translate: 0 calc(-1 * min((max(100cqw, 177.8cqh) * 0.5625 - 100cqh) / 2, max(100cqw, 177.8cqh) * 0.0388 + 65px)); }
+}
+/* The short Chinese key names, where they fit beside the picture at its full height; elsewhere the keys show their signs, as on a phone. */
+@media (orientation: landscape) and (min-width: 1280px) and (min-height: 500.02px) and (max-height: 700px) and (min-aspect-ratio: 11/5), (orientation: landscape) and (min-width: 1280px) and (max-height: 500px) and (pointer: fine), (orientation: landscape) and (min-width: 1280px) and (max-height: 500px) and (pointer: none) {
+  #cm-opening .cm-opening-story:lang(zh) { --story-side: 340px; }
+  #cm-opening .cm-opening-story .cm-cutscene__tool-label:lang(zh) { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
 }
 
 /* ---- The egg answers (Owner 2026-12-18/19) ------------------------------------------------- */
@@ -1355,12 +1392,15 @@ dialog.cm-dialog[data-variant="tutorial-guide"][open] { animation: ob-holo-in 42
   display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(62px, auto); gap: 14px; width: min(100%, 460px); height: 100%; box-sizing: border-box; margin: 0 auto;
   padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(18px + env(safe-area-inset-bottom, 0px));
 }
-/* On its side: the shell on the left, what happens and the key on the right. */
-@media (orientation: landscape) and (max-height: 560px) {
+/* A phone on its side (the same test as the story's): the shell on the left, what happens and the key on the right. */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 959.98px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
   #cm-opening .cm-opening__egg-answer { grid-template: minmax(0, 1fr) auto minmax(62px, auto) minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); width: min(100%, 760px); padding-top: 8px; padding-bottom: 8px; }
   #cm-opening .cm-egg-answer__shell { grid-area: 1 / 1 / -1 / 2; }
   #cm-opening .cm-egg-answer__say { grid-area: 2 / 2; }
   #cm-opening .cm-opening__egg-answer > .cm-onboard-cta { grid-area: 3 / 2; }
+}
+/* The letter with the gift lies on its side in every very short window, on a computer too: upright, its key would be cut. */
+@media (orientation: landscape) and (max-height: 560px) and (max-width: 959.98px), (orientation: landscape) and (max-height: 500px) {
   #cm-opening .cm-opening__letter:has(> .cm-opening__gift) { display: grid; grid-template-columns: 170px minmax(0, 1fr); column-gap: 16px; width: min(100%, 560px); }
   #cm-opening .cm-opening__letter > .cm-opening__letter-head { grid-column: 1 / -1; }
   #cm-opening .cm-opening__letter > .cm-opening__gift { grid-area: 2 / 1 / span 2; }
@@ -1422,6 +1462,20 @@ dialog.cm-dialog[data-variant="tutorial-guide"][open] { animation: ob-holo-in 42
 #cm-opening .cm-pod.is-typing .cm-pod__stage { height: 64px; }
 #cm-opening .cm-pod.is-typing .cm-pod__egg { height: 48px; }
 #cm-opening .cm-opening__name.is-typing .cm-onboard-cta { margin-top: 10px; }
+
+/* A short computer window: the pod is smaller, so the egg's name and its keys fit without scrolling. */
+@media (orientation: landscape) and (min-height: 500.02px) and (max-height: 620px) {
+  #cm-opening .cm-opening__name.cm-pod { padding-top: 12px; padding-bottom: 12px; }
+  #cm-opening .cm-pod__stage { height: 80px; }
+  #cm-opening .cm-pod__egg { height: 72px; margin-bottom: 10px; }
+  #cm-opening .cm-pod__caption { margin-bottom: 4px; }
+  #cm-opening .cm-pod > .cm-onboard-cta { margin-top: 8px; }
+}
+
+/* The same windows as "wide but short" above: the egg keeps clear of the box under it. */
+@media (orientation: landscape) and (min-width: 960px) and (min-height: 500.02px) and (max-height: 700px) and (min-aspect-ratio: 16/10), (orientation: landscape) and (min-width: 960px) and (max-height: 500px) and (pointer: fine), (orientation: landscape) and (min-width: 960px) and (max-height: 500px) and (pointer: none) {
+  #cm-opening .cm-egg-answer__egg { max-height: calc(100 * var(--cm-vh, 1vh) - 290px); }
+}
 
 /* ---- Short landscape phones (viewport health check 2026-11-01) ------------------
    On 844x390 and 667x375 the tamer licence and the egg incubator ran past the screen
