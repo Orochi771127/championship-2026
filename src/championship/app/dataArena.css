@@ -965,7 +965,12 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 /* Journey zone stage result (Owner 2026-11-10): the stars it earned. */
 .da-result__stars { margin: 4px 0; color: #ffd23f; font-size: calc(30px * var(--text-scale-hud, 1)); letter-spacing: 6px; text-align: center; text-shadow: 0 2px 0 #3a2400, 0 0 12px rgba(255, 210, 63, 0.6); }
 .da-result__tier { justify-self: center; width: max-content; margin: 4px auto; padding: 4px 18px; border-radius: 10px; background: #ffd23f; color: #14141f; box-shadow: 0 0 0 3px #14141f, 0 5px 0 #14141f; font-size: calc(22px * var(--text-scale-hud, 1)); font-weight: 900; letter-spacing: 4px; transform: rotate(-3deg); animation: cm-wear-stamp 300ms ease-out; }
-.da-result .cm-wear-award { color: #fffbe6; }
+/* The call and the strength it was won at share one row: a phone on its side has no room for two. */
+.da-result__call { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 0 0 6px; }
+.da-result__call .da-title, .da-result__call .da-result__tier { margin: 0; }
+.da-result__prizes { display: flex; flex-wrap: wrap; gap: 6px 8px; justify-content: center; margin: 8px 0; }
+.da-result__prize { padding: 3px 12px; border: 2px solid #14141f; border-radius: 999px; background: #fff; color: #14141f; font-size: calc(14px * var(--text-scale-hud, 1)); font-weight: 800; }
+.da-result__prize:last-child { background: none; border-color: transparent; padding-inline: 4px; }
 @media (prefers-reduced-motion: reduce) { .da-result__tier { animation: none; } }
 .da-result__campaign { color: #b9fbff; text-align: center; }
 .da-modes[hidden], .da-maps[hidden] { display: none; }

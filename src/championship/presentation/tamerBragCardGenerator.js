@@ -296,6 +296,9 @@ function drawHero(ctx, L, data, portrait) {
 export const titlePlatePale = material => material !== "gold" && material !== "boss-6-6";
 /** Where the plate's end ornament stops, in the art's own pixels (720 wide): the gatekeepers' reach further in. */
 export const titlePlateCut = material => (BOSS_TITLE_KEYS.includes(material) ? 190 : 144);
+/** How far under the picture's middle the plate's board sits, as a share of its height: their crests stand on top of it. */
+const PLATE_DROP = Object.freeze({ "boss-1-6": .18, "boss-2-6": .1, "boss-3-6": .12, "boss-4-6": .05, "boss-5-6": .1, "boss-6-6": .07, "boss-all": .06 });
+export const titlePlateDrop = material => PLATE_DROP[material] ?? 0;
 export const bragFrameThumb = key => `assets/production/ui/brag-card-frames-r1/${key === "FOUNDER_GOLD" ? "founder" : key}-thumb_240.webp`;
 export const titlePlateSrc = material => "assets/production/ui/title-plates-r1/" + material + ".webp";
 
@@ -317,9 +320,10 @@ function drawPlate(ctx, title, art, w, locale) {
   ctx.strokeStyle = "#14141f";
   // The gold plate is yellow; every other metal has a white field, where plain ink reads better.
   const gold = !titlePlatePale(title.plate);
-  if (gold) ctx.strokeText(name, w / 2, 28, max);
+  const middle = 28 + 56 * titlePlateDrop(title.plate);
+  if (gold) ctx.strokeText(name, w / 2, middle, max);
   ctx.fillStyle = gold ? "#fffbe6" : "#14141f";
-  ctx.fillText(name, w / 2, 28, max);
+  ctx.fillText(name, w / 2, middle, max);
   ctx.restore();
 }
 

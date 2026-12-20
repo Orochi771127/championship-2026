@@ -3558,6 +3558,24 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     showOverlay(panel);
   }
 
+  let lastCampaignOutcome = null;
+  function appendCampaignOutcome(panel, outcome) {
+    // A harder gatekeeper gives no stars: its name is stamped instead (BOSS_TIERS_20261220).
+    const tier = outcome.stars === null, [said, ...earned] = outcome.lines ?? [];
+    if (!tier || outcome.stamp) {
+      const mark = el("p", tier ? "da-result__tier" : "da-result__stars", tier ? outcome.stamp : "★".repeat(outcome.stars) + "☆".repeat(3 - outcome.stars));
+      if (!tier) mark.dataset.stars = String(outcome.stars);
+      const call = el("div", "da-result__call");
+      call.append(panel.querySelector(".da-title"), mark);
+      panel.prepend(call);
+    }
+    if (said) panel.append(el("p", "da-result__line da-result__campaign", said));
+    panel.append(...(outcome.nodes ?? []));
+    const prizes = el("div", "da-result__prizes");
+    prizes.append(...[...earned, t("result.time", { time: formatTime(result.timeSeconds) })].map((text) => el("span", "da-result__prize", text)));
+    panel.append(prizes);
+  }
+
   function showResult(fromReplay = false) {
     if (!fromReplay) {
       result = sim.getState().result;
@@ -3582,10 +3600,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // Cyber Gachapon: the host settles a win like an AI match (a ticket 60% of the time, a cup 2-4 more) and
     // spends an armed bounty beacon on it (Owner 2026-11-10).
     let gachaTickets = 0;
-    let campaignOutcome = null;
+    // A replay ends on the card its own fight earned.
+    let campaignOutcome = fromReplay ? lastCampaignOutcome : null;
     if (!skipScoring && campaign && typeof onCampaignResult === "function") {
       try { campaignOutcome = onCampaignResult({ outcome: result.outcome, timeSeconds: result.timeSeconds, fainted: result.relayFainted ?? 0 }); } catch { campaignOutcome = null; }
     }
+    lastCampaignOutcome = campaignOutcome;
     if (!skipScoring && !campaign && result.outcome === "VICTORY" && typeof onVictory === "function") {
       try { gachaTickets = onVictory({ tournament: Boolean(result.tournament), partyIds })?.granted ?? 0; } catch { gachaTickets = 0; }
     }
@@ -3610,10 +3630,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const cup = result.tournament;
     panel.append(el("h2", "da-title", wasSpectator ? `${t("spectator.resultTitle")} · ${t(`result.${result.outcome}`)}` : (cup ? (result.outcome === "VICTORY" ? t("result.champion") : t("result.out", { round: cup.reachedRound })) : t(`result.${result.outcome}`))));
     if (wasSpectator) panel.append(el("p", "da-note", t("spectator.resultNote")));
+    // A Journey stage says what it earned first; points are the arena's own business.
+    if (campaignOutcome) appendCampaignOutcome(panel, campaignOutcome);
     const score = el("div", "da-result__score");
     score.append(el("span", "da-result__label", t("result.score")), el("strong", "", result.score.toLocaleString()));
     if (newBest) score.appendChild(el("span", "da-badge", t("result.newBest")));
-    panel.append(score, el("p", "da-note", t("result.best", { score: best.toLocaleString() })));
+    if (!campaignOutcome) panel.append(score, el("p", "da-note", t("result.best", { score: best.toLocaleString() })));
     if (rankUpdate) {
       const deltaTxt = `${rankUpdate.rpDelta >= 0 ? "+" : ""}${rankUpdate.rpDelta} RP`;
       const rLine = el("p", "da-result__line da-result__pbrank",
@@ -3631,7 +3653,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           t("result.rounds", { name: rivalName(entry.rivalId), state: t(entry.won ? "result.roundWon" : "result.roundLost"), time: formatTime(entry.seconds) })));
       }
       panel.append(rounds, el("p", "da-result__line", t("result.tStats", { moves: result.stats.movesCast, ults: result.stats.ultimates, blocks: result.stats.barrierBlocks, perfect: result.stats.perfectDodges, dodges: result.stats.rivalDodges })));
-    } else {
+    } else if (!campaignOutcome) {
       // SURVIVAL (P4 prototype): the place first, then the usual lines.
       if (result.survival) {
         const place = el("p", "da-result__line da-result__rank", [t("survival.rank", { rank: result.survival.rank, of: result.survival.of }), t("survival.knockouts", { n: result.survival.knockouts })].join("　"));
@@ -3649,13 +3671,6 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       drop.dataset.gachaTickets = String(gachaTickets);
       panel.append(drop);
     }
-    if (campaignOutcome) {
-      // A harder gatekeeper gives no stars: its name is stamped instead (BOSS_TIERS_20261220).
-      const tier = campaignOutcome.stars === null;
-      const stars = el("p", tier ? "da-result__tier" : "da-result__stars", tier ? campaignOutcome.stamp ?? "" : "★".repeat(campaignOutcome.stars) + "☆".repeat(3 - campaignOutcome.stars));
-      if (!tier) stars.dataset.stars = String(campaignOutcome.stars);
-      panel.append(...(tier && !campaignOutcome.stamp ? [] : [stars]), ...(campaignOutcome.nodes ?? []), ...(campaignOutcome.lines ?? []).map((line) => el("p", "da-result__line da-result__campaign", line)));
-    }
     if (syncPanel) { panel.append(syncPanel.node); signal.addEventListener("abort", () => syncPanel.dispose(), { once: true }); }
     if (sponsorResult?.ok) {
       const line = el("p", "da-result__line da-result__sponsor", sponsorResult.met ? uiText("SPONSOR_WON", { bits: sponsorResult.payout }) : uiText("SPONSOR_LOST", { bits: sponsorResult.stake }));
@@ -3668,7 +3683,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (gameMode === "RELAY" && lastReplay?.totalSteps > 0) {
       actions.appendChild(button("da-btn da-btn--replay", t("replay.watch"), () => { syncPanel?.dispose(); startReplay(lastReplay); }, signal));
     }
-    actions.append(retry, button("da-btn", t("result.change"), () => { spectatorEverUsed = false; void releaseMatch({ keepCast: true, keepEffects: true, keepAudio: true }); showSelect(); }, signal), button("da-btn da-btn--quiet", campaign?.exitLabel?.() ?? t("result.exit"), () => close(), signal));
+    actions.append(retry, button("da-btn", t(campaign ? "room.team" : "result.change"), () => { spectatorEverUsed = false; void releaseMatch({ keepCast: true, keepEffects: true, keepAudio: true }); showSelect(); }, signal), button("da-btn da-btn--quiet", campaign?.exitLabel?.() ?? t("result.exit"), () => close(), signal));
     panel.append(actions, el("p", "da-fineprint", t(wasSpectator ? "spectator.resultNote" : (saved ? "result.recordNote" : "result.recordOff"))));
     // A short beat so the crowd reaction and the last hit read before the panel.
     setTimeout(() => { if (!signal.aborted && root.dataset.state === "RESULT") { showOverlay(panel); syncPanel?.play(); } }, 900);
