@@ -3055,17 +3055,19 @@ export function createChampionshipStandaloneApp({
         const beaconWallet=wallet,talentBits=syncKind?Math.floor(purse*talent('battleBitsPercent')/100):0;
         wallet=Math.min(BITS_WALLET_CAP,wallet+talentBits);
         // The trader's skill cards thrown in this won match (ROADMAP_R4_20261118): Bits on the purse, crystals, a ticket.
-        const cards=syncKind?skillCards:null,cardBits=cards?.bitsPercent>0?Math.floor(purse*cards.bitsPercent/100):0;
+        const talentWallet=wallet,cards=syncKind?skillCards:null,cardBits=cards?.bitsPercent>0?Math.floor(purse*cards.bitsPercent/100):0;
         wallet=Math.min(BITS_WALLET_CAP,wallet+cardBits);
         if(cards?.crystals>0)addSyncCrystals(cards.crystals);
-        if(cards?.ticketPercent>0&&gachaRandom()*100<cards.ticketPercent){const grant=grantGachaTickets(cyberGacha,1);cyberGacha=grant.state;}
+        let cardTickets=0;
+        if(cards?.ticketPercent>0&&gachaRandom()*100<cards.ticketPercent){const grant=grantGachaTickets(cyberGacha,1);cyberGacha=grant.state;cardTickets=1;}
         // GACHA_FULL_EFFECTS_20261109: the beacon's extra battles/wins and race/faction points land on every
         // partner who fought, in this same transaction (the rollback restores them with the rest).
         if(drop.battles||drop.exp)for(const entry of individualResults){
           const current=gachaProfile(entry.instanceId)??entry.nativeProfile;
           writeRaisingNativeProfile(entry.instanceId,normalizeNativeIndividualProfile(beaconBattleWords(current,drop)),{markDirty:false});
         }
-        lastBattleGachaDrop=Object.freeze({attemptId:result.receipt.attemptId??null,tickets:drop.tickets,bonusBits:beaconWallet-result.wallet,talentBits:wallet-beaconWallet,beacon:drop.beacon,metals:drop.metals,
+        lastBattleGachaDrop=Object.freeze({attemptId:result.receipt.attemptId??null,tickets:drop.tickets,bonusBits:beaconWallet-result.wallet,talentBits:talentWallet-beaconWallet,
+          cardBits:wallet-talentWallet,cardCrystals:cards?.crystals??0,cardTickets,beacon:drop.beacon,metals:drop.metals,
           battles:drop.battles,exp:drop.exp});
       }
       const armed=sponsorContractOf(burstState());

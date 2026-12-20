@@ -25,7 +25,7 @@ import { dataArenaArtRecord, loadDataArenaCharacter } from '../presentation/data
 import { preloadPbMoveParts } from '../presentation/dataArena/dataArenaPbPartLibrary.js';
 import { resolveWorldPartner, worldKitMoveIds } from './worldBattleMoves.js';
 import { uiText as T } from '../text/uiText.js';
-import { showChoiceDialog } from '../app/uiDialog.js';
+import { isChoiceDialogOpen, showChoiceDialog } from '../app/uiDialog.js';
 import { RELAY_ROSTER } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { setActionPortrait, clearActionPortrait } from '../presentation/juicy/actionPortrait.js';
 import { mountWorldHud } from './worldHud.js';
@@ -202,12 +202,16 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     owed = null;
     return true;
   }
+  // Only the player's own 放棄收穫 gives the haul up. Escape tries again, and a question that is already open is answered first.
+  const dialogFree = () => new Promise(done => { const look = () => (signal.aborted || !isChoiceDialogOpen() ? done() : setTimeout(look, 200)); look(); });
   async function askUntilPaid() {
     while (!payTrip()) {
+      await dialogFree();
+      if (signal.aborted) return false;
       const choice = await showChoiceDialog({ title: T('保存失敗'),
         message: T('這次沒有寫入本機存檔。可以再試一次；若仍失敗，請確認瀏覽器沒有封鎖網站資料或處於私密瀏覽。'),
-        actions: [{ id: 'leave', label: T('離開'), tone: 'secondary' }, { id: 'retry', label: T('再試一次'), tone: 'primary' }], focusId: 'retry', signal });
-      if (choice !== 'retry') return false;
+        actions: [{ id: 'leave', label: T('放棄收穫'), tone: 'danger' }, { id: 'retry', label: T('再試一次'), tone: 'primary' }], cancelId: 'retry', signal });
+      if (choice === 'leave' || signal.aborted) return false;
     }
     return true;
   }

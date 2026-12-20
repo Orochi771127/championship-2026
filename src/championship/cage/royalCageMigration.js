@@ -3,8 +3,8 @@
 // its edition recorded by instance id. This moves each such placement onto its own module,
 // keeping the instance id (so its edition, residents, food and droppings stay with it), on
 // the free four-hex footprint nearest the old one: the most old cells reused first, then
-// the shortest move. A ranch with no cells left for the larger map keeps the cage as it is
-// until some are free. Pure; the caller re-homes positions inside the moved cages.
+// the shortest move. A ranch with no cells left for the larger map does not move it: the ranch
+// loader then returns the cage to the bag. Pure; the caller re-homes positions inside the moved cages.
 import { getCageDefinitionByModuleId, getGachaCageDefinitionByEdition } from './productCageCatalog.js';
 import { PRODUCT_RANCH_CELL_CAP, PRODUCT_RANCH_COLUMNS, PRODUCT_RANCH_ROWS, productGridCell, productGridSlot, productPlacementCells } from './productRanchGrid.js';
 

@@ -18,7 +18,14 @@ import { BATTLE_CREATURE_STAT_MAP } from '../src/championship/battle/battleCreat
 import { migrateRoyalCagePlacements } from '../src/championship/cage/royalCageMigration.js';
 import { PRODUCT_RANCH_CELL_CAP, PRODUCT_RANCH_COLUMNS, PRODUCT_RANCH_ROWS, productGridSlot, productPlacementCells } from '../src/championship/cage/productRanchGrid.js';
 
+import { CHAMPIONSHIP_MODERN_SAVE_KEY } from '../src/championship/app/championshipStandaloneSave.js';
+import { FRIENDS_PLAYTEST_POLICY } from '../src/championship/app/friendsPlaytestPolicy.js';
+import { getCageDefinitionByModuleId } from '../src/championship/cage/productCageCatalog.js';
+import { royalCopiesByDefinition } from '../src/championship/gacha/ranchAutomation.js';
+import { stepFacingTurn } from '../src/championship/presentation/grounding/facingTurn.js';
+
 const source = path => fs.readFileSync(path, 'utf8');
+const read = path => JSON.parse(source(path));
 
 test('PR 296: the calming card lets go of a partner that a status holds still', () => {
   const memory = new Map(), m = { readU32: (a, o) => memory.get(a + o) ?? 0, writeU32: (a, o, v) => memory.set(a + o, v) };
@@ -39,8 +46,7 @@ test('PR 296: the calming card lets go of a partner that a status holds still', 
 });
 
 test('PR 296: a won battle pays what the thrown trader card promises', async () => {
-  const read = path => JSON.parse(source(path));
-  const win = async hand => {
+  const win = async (hand, early = true) => {
     const data = new Map(), storage = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k) };
     const app = createChampionshipStandaloneApp({ storage, catalog: read('src/data/championship/catalogs/creature-species.r1.json'),
       cages: read('docs/contracts/championship/raising-home-presentation.v1.json').cages, rngClock: () => ({ hour: 13, minute: 20, second: 50 }) });
@@ -65,28 +71,58 @@ test('PR 296: a won battle pays what the thrown trader card promises', async () 
       runtime.chooseFreeBattle({ presetIndices: match.presetIndices, arenaIndex: party.arenaIndex });
       const battle = runtime.startMatch(), entry = app.enterFreeBattle({ playerInstanceIds: [id], rngPreparation: party.rngPreparation });
       let thrown = false;
-      for (let tick = 0; tick < 30000 && !battle.getView().outcome.ended; tick++) { battle.tick(); thrown ||= hand?.length > 0 && runtime.requestSkillCard(hand[0]).ok; }
+      for (let tick = 0; tick < 30000 && !battle.getView().outcome.ended; tick++) { battle.tick(); if (early) thrown ||= hand?.length > 0 && runtime.requestSkillCard(hand[0]).ok; }
       const result = runtime.getSettlementResult();
       assert.equal(app.finishMatch({ ...result, attemptId: entry.attempt.attemptId }).ok, true);
-      return { won: result.verdict === 4, thrown, paid: app.getShopFrame().bits - bits, payout: match.payout };
+      const drop = app.getLastBattleGachaDrop();
+      return { won: result.verdict === 4, thrown, paid: app.getShopFrame().bits - bits, payout: match.payout, drop, sync: app.getSyncCrystals?.() ?? null };
     } finally { runtime?.dispose(); await app.dispose(); }
   };
   const plain = await win(null), bounty = await win(['trader.bounty']);
   assert.deepEqual([plain.won, bounty.won, bounty.thrown], [true, true, true]);
   assert.equal(plain.paid, plain.payout);
-  assert.equal(bounty.paid, bounty.payout + Math.floor(bounty.payout * 20 / 100), 'the bounty card adds its 20 %');
+  const share = Math.floor(bounty.payout * 20 / 100);
+  assert.equal(bounty.paid, bounty.payout + share, 'the bounty card adds its 20 %');
+  assert.deepEqual([bounty.drop.cardBits, bounty.drop.talentBits], [share, 0], 'and the result names the card, not a talent');
+  assert.deepEqual([plain.drop.cardBits, plain.drop.cardCrystals, plain.drop.cardTickets], [0, 0, 0]);
+  const probe = await win(['trader.probe']);
+  assert.deepEqual([probe.drop.cardCrystals, probe.paid], [30, probe.payout]);
+  const screens = source('src/championship/app/vs5Screens.js');
+  for (const line of ['技能卡 +{n} 位元幣', '技能卡 +{n} 結晶', '技能卡 +{n} 轉蛋券']) assert.ok(screens.includes(line), line);
+  assert.match(screens, /gachaDrop\?\.cardBits > 0 \? gachaDrop\.cardBits : 0\)/, 'the held figure counts it');
+});
+
+test('PR 296: a card thrown during the winning blow still counts, once', () => {
+  const cards = createBattleSkillCards({ hand: ['trader.bounty', 'trader.probe'], team: 0, teamOf: slot => (slot < 3 ? 0 : 1) });
+  cards.request('trader.bounty', 200); cards.step(201, []);
+  cards.request('trader.probe', 700);
+  const { bitsPercent, crystals, played } = cards.rewards();
+  assert.deepEqual([bitsPercent, crystals, played], [20, 30, ['trader.bounty', 'trader.probe']]);
+});
+
+test('every translated line sits in the block the game reads, so no language falls back to Chinese', async () => {
+  const { UI_COPY, uiText } = await import('../src/championship/text/uiText.js'), { setLocale } = await import('../src/championship/text/locale.js');
+  try {
+    for (const locale of ['en', 'ja', 'th', 'vi']) {
+      const table = await import(`../src/championship/text/uiText.${locale}.js`), own = table[`UI_COPY_${locale.toUpperCase()}`];
+      assert.deepEqual(Object.keys(own).filter(key => !Object.hasOwn(UI_COPY, key)), [], locale);
+      setLocale(locale);
+      for (const key of ['賞金天賦 +{bits} 位元幣', '技能卡 +{n} 位元幣', '技能卡 +{n} 結晶', '技能卡 +{n} 轉蛋券', '放棄收穫'])
+        assert.notEqual(uiText(key, { bits: 1, n: 1 }), key.replace(/\{bits\}|\{n\}/, '1'), `${locale} ${key}`);
+    }
+  } finally { setLocale('zh-Hant'); }
 });
 
 test('PR 336: what a trip brought home stays owed until the save took it', () => {
   const session = source('src/championship/worldMap/worldMapSession.js');
   const body = session.slice(session.indexOf('  function settleTrip('), session.indexOf('  const fogs = new Map()'));
-  const make = (save, answers) => {
+  const make = (save, answers, open = { left: 0 }) => {
     const asked = [];
-    const run = new Function('onTripEnd', 'showChoiceDialog', 'T', `let settled = false, owed = null, tripId = 'w1.x'; const soak = null, partner = { instanceId: 'p' }, signal = null,
+    const run = new Function('onTripEnd', 'showChoiceDialog', 'T', 'isChoiceDialogOpen', 'setTimeout', `let settled = false, owed = null, tripId = 'w1.x'; const soak = null, partner = { instanceId: 'p' }, signal = { aborted: false },
       battle = { state: { danger: 2 }, summary: () => null }, run = { visited: () => ['hm01'] };
       ${body}
       return { settleTrip, askUntilPaid };`);
-    return { asked, ...run(save, async options => { asked.push(options.title); return answers.shift() ?? null; }, text => text) };
+    return { asked, ...run(save, async options => { asked.push(options); return answers.shift() ?? null; }, text => text, () => open.left-- > 0, next => setImmediate(next)) };
   };
   return (async () => {
     const seen = [], results = [{ ok: false, reason: 'SAVE_FAILED' }, { ok: false, reason: 'SAVE_FAILED' }, { ok: true }];
@@ -95,7 +131,8 @@ test('PR 336: what a trip brought home stays owed until the save took it', () =>
     trip.settleTrip('ABANDONED');
     assert.equal(seen.length, 1, 'the trip has one result');
     assert.equal(await trip.askUntilPaid(), true);
-    assert.deepEqual(trip.asked, ['保存失敗']);
+    assert.deepEqual(trip.asked.map(options => options.title), ['保存失敗']);
+    assert.equal(trip.asked[0].cancelId, 'retry', 'Escape tries again, it does not throw the haul away');
     assert.deepEqual(seen.map(request => [request.result, request.tripId, request.summary.banked.coins]), Array(3).fill(['EXTRACTED', 'w1.x', 90]), 'the same trip each time');
     assert.equal(await trip.askUntilPaid(), true);
     assert.equal(seen.length, 3, 'paid once');
@@ -103,6 +140,12 @@ test('PR 336: what a trip brought home stays owed until the save took it', () =>
     const broken = make(() => { throw new Error('no storage'); }, ['retry', 'leave']);
     broken.settleTrip('EXTRACTED', null);
     assert.equal(await broken.askUntilPaid(), false, 'the player may still leave');
+    const busy = { left: 3 }, refused = [{ ok: false }, { ok: false }, { ok: false }, { ok: true }];
+    const behind = make(() => refused.shift(), [null, 'retry'], busy);
+    behind.settleTrip('EXTRACTED', null);
+    assert.equal(await behind.askUntilPaid(), true, 'a dialog that closed without an answer is asked again');
+    assert.equal(behind.asked.length, 2);
+    assert.ok(busy.left < 0, 'another question on screen is answered first');
     const fine = make(() => undefined, []);
     fine.settleTrip('DEFEATED', null);
     assert.equal(await fine.askUntilPaid(), true);
@@ -132,8 +175,24 @@ test('PR 336: the bodies of a pack that came back do not pile up', () => {
   assert.match(dispose, /for \(const \[id, view\] of views\) retireView\(id, view\);/, 'and none is left when the zone closes');
 });
 
+test('PR 336: a body that comes back into view does not repeat an old attack', () => {
+  const scene = source('src/championship/worldMap/worldZoneScene.js');
+  const body = scene.slice(scene.indexOf('  const views = new Map();'), scene.indexOf('  function poseBody('));
+  const observed = [], art = { bodyOf: () => ({ actor: { reviewedArena: { observe: event => observed.push(event) } }, sprite: { destroy() {} } }) };
+  const viewOf = new Function('art', 'PIXI', 'snapshot', 'ROLE_HEIGHT', 'spentUntil', `${body} return viewOf;`)(art, {}, {}, {}, new Map());
+  const unit = { id: 7, kind: 'MINION', x: 0, y: 0, castId: 4 };
+  assert.equal(viewOf(unit).castSeen, 4);
+});
+
 test('PR 335 and 346: turns and grade looks slow down and stop with the battle', () => {
   const scene = source('src/championship/presentation/vs5/createBattleFieldPixiPresentation.js');
+  const turn = {}; let clock = 0; const step = dt => stepFacingTurn(turn, 1, clock += dt);
+  stepFacingTurn(turn, -1, 0); step(16); step(16);
+  const half = step(16);
+  assert.ok(Math.abs(half) < 1, 'under way');
+  for (let i = 0; i < 20; i++) assert.equal(step(0), half, 'a clock that stands still holds the turn');
+  for (let i = 0; i < 20; i++) step(16);
+  assert.equal(step(16), 1, 'and it finishes afterwards');
   assert.doesNotMatch(scene, /stepFacingTurn\([^\n]*performance/, 'no wall clock');
   assert.match(scene, /if \(!fxLayer\?\.holdFor\?\.\(combatant\.slot\)\) entry\.turnMs = \(entry\.turnMs \?\? 0\) \+ layoutDtMs \* \(director\?\.timeScale\?\.\(\) \?\? 1\);/);
   assert.match(scene, /if \(!fxLayer\?\.hitStopActive\?\.\(\)\) gradeAuraMs \+= dtMs \* \(director\?\.timeScale\?\.\(\) \?\? 1\);/);
@@ -155,6 +214,51 @@ test('PR 171: a full ranch keeps its old royal cage instead of growing past the 
   const roomy = migrateRoyalCagePlacements(list.slice(0, -1), editions);
   assert.equal(roomy.moved.length, 1, 'it moves once there are cells for it');
   assert.ok(new Set(roomy.placements.flatMap(p => productPlacementCells(p))).size <= PRODUCT_RANCH_CELL_CAP);
+});
+
+test('PR 171: a full ranch saved the old way opens, and its royal cage is still the player\'s', async () => {
+  const data = new Map(), storage = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k) };
+  const make = () => createChampionshipStandaloneApp({ playtestPolicy: FRIENDS_PLAYTEST_POLICY, storage, locks: null,
+    cages: read('docs/contracts/championship/raising-home-presentation.v1.json').cages, catalog: read('src/data/championship/catalogs/creature-species.r1.json') });
+  let app = make(), id = null;
+  try {
+    await app.newGame(); app.grantAutomationItem('auto:stellar-zoo', 1, 'TEST'); app.openCageEdit();
+    for (let i = 0; i < 12; i++) app.expandRanchLand();
+    for (const { slotIndex } of app.getCageEditFrame().slots.filter(slot => !slot.moduleId)) {
+      app.selectRoyalCage('auto:stellar-zoo');
+      const before = new Set(app.getCageEditFrame().placements.map(p => p.instanceId));
+      id = app.placeCageAt(slotIndex).placements.find(p => !before.has(p.instanceId))?.instanceId ?? null;
+      if (id) break;
+    }
+    app.confirmCageEdit(); app.leaveScreen(); app.save();
+  } finally { await app.dispose(); }
+  const saved = JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY)), list = saved.cageEdit.placements, royal = list.find(p => p.instanceId === id);
+  const zoo = 'championship:2026:cage:24', ranch = 'championship:2026:cage:25';
+  const used = new Set(list.filter(p => p !== royal).flatMap(p => productPlacementCells(p)));
+  const fit = (moduleId, instanceId) => { for (let row = PRODUCT_RANCH_ROWS - 1; row >= 0; row--) for (let column = 0; column < PRODUCT_RANCH_COLUMNS; column++) {
+    const next = { moduleId, slotIndex: productGridSlot(row, column), instanceId }, cells = productPlacementCells(next);
+    if (cells && !cells.some(cell => used.has(cell)) && used.size + cells.length <= PRODUCT_RANCH_CELL_CAP) { cells.forEach(cell => used.add(cell)); return next; } } return null; };
+  Object.assign(royal, fit(zoo, id));
+  const quantities = saved.shop.cageQuantities ??= {};
+  for (const moduleId of [ranch, ...[0, 1, 2, 3, 4, 5].map(index => `championship:2026:cage:${index}`)]) for (let n = 0; n < 100; n++) {
+    const next = fit(moduleId, `cage:instance:${900 + list.length}`); if (!next) break;
+    list.push(next); const shop = getCageDefinitionByModuleId(moduleId).shopRecordIndex;
+    if (shop !== null) { quantities[shop] = list.filter(p => p.moduleId === moduleId).length; if (!saved.shop.cageOwned.includes(shop)) saved.shop.cageOwned.push(shop); }
+  }
+  saved.shop.cageOwned.sort((a, b) => a - b);
+  assert.ok(used.size >= PRODUCT_RANCH_CELL_CAP - 1, `${used.size} cells`);
+  data.set(CHAMPIONSHIP_MODERN_SAVE_KEY, JSON.stringify(saved));
+  app = make();
+  try {
+    assert.deepEqual(app.canContinue(), { loadable: true, reason: null });
+    await app.continueGame(); app.save();
+    assert.equal(app.savePort.getStatus().phase, 'SAVED');
+    const after = JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY));
+    assert.deepEqual([...royalCopiesByDefinition(after.progression.cyberGacha)], [[37, 1]], 'one royal cage before, one after');
+    assert.equal(after.cageEdit.placements.length, list.length - 1, 'every other cage stayed');
+    app.openCageEdit();
+    assert.equal(app.getCageEditFrame().royalTray?.find(item => item.id === 'auto:stellar-zoo')?.available ?? null, 1, 'it waits in the bag');
+  } finally { await app.dispose(); }
 });
 
 test('PR 484: a punch holds its contact pose, replaces its stand-in, and a whirl rises with the body it lifts', async t => {

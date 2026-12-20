@@ -131,7 +131,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       contactShadow: { x: 0, y: 0, scale: { x: 1, y: 1 }, alpha: 1, visible: true, rotation: 0 },
       threeContactEllipses: [], nativeFramePresenter: { getSnapshot: () => snapshot }
     };
-    view = { unit, node, actor: body?.actor ?? null, castSeen: 0, height: (body ? null : art.sheetHeight?.(unit)) ?? ROLE_HEIGHT[unit.kind] ?? 40, owned: !body, speciesKey: art.pending?.(unit) ? null : art.speciesOf?.(unit) ?? null,
+    view = { unit, node, actor: body?.actor ?? null, castSeen: unit.castId, height: (body ? null : art.sheetHeight?.(unit)) ?? ROLE_HEIGHT[unit.kind] ?? 40, owned: !body, speciesKey: art.pending?.(unit) ? null : art.speciesOf?.(unit) ?? null,
       wild: { wildId: `world:${unit.id}`, worldX: unit.x, worldY: unit.y, worldZ: 0, speciesId: unit.speciesId ?? null,
         instinct: unit.kind === 'ELITE' ? 'ELITE' : unit.kind === 'BOSS' ? 'ANCESTOR' : undefined } };
     views.set(unit.id, view);

@@ -142,11 +142,15 @@ export function createBattleSkillCards({hand = [], playedIds = [], team = 0, tea
         playedIds: Object.freeze([...new Set([...played.keys(), ...queue.map(card => card.id)])])
       });
     },
-    /** The reward cards played this battle, for a won settlement: {bitsPercent, syncPercent, crystals, ticketPercent}. */
+    /**
+     * The reward cards played this battle, for a won settlement: {bitsPercent, syncPercent, crystals, ticketPercent}.
+     * A card thrown during the winning blow never lands, and still counts: the hand showed it as played.
+     */
     rewards() {
-      const sum = kind => [...played.keys()].map(getSkillCard).filter(card => card?.kind === kind).reduce((total, card) => total + card.amount, 0);
+      const thrown = [...new Set([...played.keys(), ...queue.map(card => card.id)])];
+      const sum = kind => thrown.map(getSkillCard).filter(card => card?.kind === kind).reduce((total, card) => total + card.amount, 0);
       return Object.freeze({bitsPercent: sum('BITS'), syncPercent: sum('SYNC_EXP'), crystals: sum('CRYSTALS'), ticketPercent: sum('TICKET'),
-        played: Object.freeze([...played.keys()])});
+        played: Object.freeze(thrown)});
     }
   });
 }
