@@ -409,12 +409,16 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     const min = body.radius+player.radius+6;
     if (range(body,player)<min) Object.assign(player, point(body,bearing(body,player),min));
   }
-  // AUTO reads alternating tells after a short reaction delay. Choose the
+  // After a short reaction delay. Choose the
   // nearest clear point on a walkable spoke. Leave attacks to the relay AI.
+  // AUTO misses every fourth tell: a player who watches does better, but a fair team still gets through.
+  const reads = serial => serial%4!==0;
+  // A move once begun is played to its end, so AUTO starts none while the ground it has read is still live under it.
+  const calm = input => ({ ...input, cast:null, ult:false, fire:false, tactical:false, dash:false });
   function assist(input) {
     const w = state.warning;
     if (w?.reach) return sweeping(w,input);
-    if (!w || w.serial%2===0 || state.left > w.windup-.23) return input;
+    if (!w || !reads(w.serial) || state.left > w.windup-.23) return input;
     if (w.parts?.[0].arc) return crossing(w,input);
     if (w.dry && !autoGoal && bossContains(w,player)) autoGoal = [...w.dry].sort((a,b)=>range(a,player)-range(b,player))[0];
     if (w.parts && autoGoal && bossContains(w,autoGoal)) autoGoal = null;
@@ -427,26 +431,28 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
       }
     }
     if (!autoGoal) return input;
-    if (state.left<.12 && bossContains(w, player) && player.dashCharges) return { ...input, dash:true };
+    const still = bossContains(w,player) ? calm(input) : { ...input, dash:false };
+    if (state.left<.12 && bossContains(w, player) && player.dashCharges) return { ...still, dash:true };
     const d = Math.max(25,range(player,autoGoal));
-    return { ...input, moveX:(autoGoal.x-player.x)/d, moveY:(autoGoal.y-player.y)/d, dash:false };
+    return { ...still, moveX:(autoGoal.x-player.x)/d, moveY:(autoGoal.y-player.y)/d };
   }
   // Nothing but a raised guard or the outer ring answers the big one. AUTO guards when it can and runs when it cannot.
   function sweeping(w, input) {
     if (state.left > w.windup-.23) return input;
-    const calm = { ...input, cast:null, ult:false, fire:false, tactical:false, dash:false };
-    if ((player.guardTimer ?? 0)>0 || (player.barrier ?? 0)>0) return { ...calm, moveX:0, moveY:0 };
-    if ((player.guardCooldown ?? 0) <= Math.max(0,state.left-.3)) return state.left>.75 ? { ...input, dash:false }
-      : { ...calm, moveX:0, moveY:0, guard:state.left<.3 };
+    const rest = calm(input);
+    if ((player.guardTimer ?? 0)>0 || (player.barrier ?? 0)>0) return { ...rest, moveX:0, moveY:0 };
+    if ((player.guardCooldown ?? 0) <= Math.max(0,state.left-.3)) return state.left>2.6 ? { ...input, dash:false }
+      : { ...rest, moveX:0, moveY:0, guard:state.left<.3 };
     // Once on the ring it stays there until the blow has landed.
-    if (courtRatio(player.x,player.y)>(1+w.reach)/2-.01) return { ...calm, moveX:0, moveY:0 };
+    if (courtRatio(player.x,player.y)>(1+w.reach)/2-.01) return { ...rest, moveX:0, moveY:0 };
     const dx = (player.x-x)/rx, dy = (player.y-y)/ry, d = Math.hypot(dx*rx,dy*ry) || 1;
-    return { ...calm, moveX:d>1 ? dx*rx/d : 0, moveY:d>1 ? dy*ry/d : 1, dash:player.dashCharges>0 };
+    return { ...rest, moveX:d>1 ? dx*rx/d : 0, moveY:d>1 ? dy*ry/d : 1, dash:player.dashCharges>0 };
   }
 
   // Ground that was just struck is safe, so leave only what lands on the partner next and what follows at once.
   function crossing(w, input) {
     const due = w.parts.filter(p=>!p.done && bossContains(p,player)).sort((a,b)=>a.at-b.at)[0];
+    if (due) input = calm(input);
     if (!due) {
       const step = point(player,bearing(player,body),48);
       return bossContains(w,step) ? { ...input, moveX:0, moveY:0, dash:false } : input;

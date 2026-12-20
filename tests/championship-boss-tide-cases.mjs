@@ -279,6 +279,8 @@ function run(style,cfg=config,playback=null,cadence=16) {
       if (!duck && w?.dry && !bossContains(w,p)) input={autoAim:true,fire:true};
       if (!duck && steps%cadence===0) input.cast=Math.floor(steps/cadence)%4;
       if (duck && b.left<=.1) input.dash=true;
+      // Moves play to their end (Owner 2026-12-20): who watches begins none under a tell or just before one.
+      if (style==='alert' && (w || b.action==='WALK' && b.left<.5)) input={moveX:input.moveX,moveY:input.moveY,dash:input.dash,guard:input.guard};
       if (duck && w.shape==='ALL') input=b.left>.7 ? {autoAim:true,fire:true} : {guard:b.left<.2};
     }
     tape.record(input); sim.step(input);

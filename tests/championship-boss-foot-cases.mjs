@@ -215,7 +215,9 @@ function run(style,cfg=config,playback=null,cadence=16) {
   let tells=0,hits=0,steps=0; const by={};
   for (;steps<13000 && s.mode!=='ENDED';steps++) {
     const dx=r.x-p.x,dy=r.y-p.y,d=Math.hypot(dx,dy)||1, w=b.warning;
-    const shoot={autoAim:true,fire:true,...(steps%cadence===0 ? {cast:Math.floor(steps/cadence)%4} : {})};
+    // Moves play to their end (Owner 2026-12-20): who watches begins none under a tell or just before one.
+    const held=style==='alert' && (w || b.action==='WALK' && b.left<.5);
+    const shoot=held ? {} : {autoAim:true,fire:true,...(steps%cadence===0 ? {cast:Math.floor(steps/cadence)%4} : {})};
     let input={};
     if (playback) input=playback.nextInput();
     else if (style==='half'||style==='alert') {
