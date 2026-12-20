@@ -1,3 +1,4 @@
+import { spearField, windBreak } from './dataArenaBossSpear.js';
 import { oathField } from './dataArenaBossOath.js';
 import { courtRatio, court } from '../../modes/dataArena/dataArenaBossFight.js';
 import { createPbPixelBrush } from './dataArenaPbPixelBrush.js';
@@ -114,13 +115,14 @@ export function createBossMat(PIXI,ground,library,field,pack,still) {
       circle(x,y,159,true);
     },
     get visible() {return sprite.visible;},
-    begin(state) {
+    begin(state,body,time) {
       const w=state.warning??state.impact;
-      sprite.visible=Boolean((w || state.dry?.length || state.phase>1) && state.action!=='DOWN');
+      sprite.visible=Boolean((field===spearField || w || state.dry?.length || state.phase>1) && state.action!=='DOWN');
       if(!sprite.visible) return;
       pulses=still?1:Math.floor((state.age??0)*7);
       ctx.clearRect(0,0,canvas.width,canvas.height);
-      if(field===oathField) {
+      if(field===spearField) windBreak(stamp,state,body,time,still);
+      if(field===oathField || field===spearField) {
         drawBossFloor(mask,state,field,{reducedMotion:still});
         if(!w) return;
         // Multi-part strike arrays are replaced on every step. Key the

@@ -6,6 +6,7 @@ import { bossArtPacks, bossArtSources } from '../src/championship/presentation/d
 import { preloadPbMoveParts, missingPbMoveParts } from '../src/championship/presentation/dataArena/dataArenaPbPartLibrary.js';
 import { bossContains, bossWarning, court } from '../src/championship/modes/dataArena/dataArenaBossFight.js';
 import { drawBossFloor, bossSound } from '../src/championship/presentation/dataArena/dataArenaBossView.js';
+import { farHit, spearLife, spearfall, spearMoves } from '../src/championship/presentation/dataArena/dataArenaBossSpear.js';
 import { oathShield, shieldFront, whiteout } from '../src/championship/presentation/dataArena/dataArenaBossOath.js';
 import { conquestPose } from '../src/championship/presentation/dataArena/dataArenaBossConquest.js';
 import { createUltimate } from '../src/championship/presentation/dataArena/dataArenaBossUltimate.js';
@@ -29,8 +30,8 @@ test('the loading barrier decodes both Journey sheets before the first move, inc
       requests.push(url.pathname.split('/').at(-1));
     }
   };
-  for(const [i,pack] of ['boss-grove','boss-tide','boss-caldera','boss-oath','boss-grove'].entries()) {
-    const {field}=campaignMechanic(i%4+1,6);
+  for(const [i,pack] of ['boss-grove','boss-tide','boss-caldera','boss-oath','boss-grove','boss-spear','boss-grove'].entries()) {
+    const {field}=campaignMechanic([1,2,3,4,1,5,1][i],6);
     const ids=bossArtSources(field);
     assert.deepEqual(bossArtPacks(field),[pack,'boss-common']);
     assert.ok(missingPbMoveParts(ids).includes(pack));
@@ -200,4 +201,85 @@ test('the knight uses five distinct warning and impact voices, with no roar on t
   assert.equal(hits.size,5);
   assert.deepEqual(played.slice(-2),['shatter','block']);
   assert.ok(!played.includes('roar'));
+});
+
+test('the sand mask matches each warning, each closing band and its contact at all four speeds',()=>{
+  const ink=[];
+  const pen={poly(a){ink.push(a);return pen;},fill(){return pen;}};
+  for(const tier of ['NORMAL','HARD','HELL','APEX']) {
+    const spec=campaignMechanic(5,6,tier);
+    for(const [name,move] of Object.entries(spec.moves)) for(let i=0;i<8;i++) {
+      const a=i*Math.PI/4;
+      const body={x:court.x+202*Math.cos(a),y:court.y-165*Math.sin(a)};
+      const target={x:body.x+585*Math.cos(a),y:body.y+585*Math.sin(a)};
+      const w=bossWarning(move,body,target);
+      w.windup=w.span??move.windup;
+      const sample=(s,areas)=>{
+        ink.length=0;
+        drawBossFloor(pen,s,spec.field);
+        assert.deepEqual(ink.slice(0,areas.length),areas);
+        const painted={areas:ink};
+        for(let y=13.5;y<1536;y+=87) for(let x=31.5;x<2368;x+=93) {
+          const p={x,y};
+          assert.equal(bossContains(painted,p),bossContains({areas},p),name+' '+tier+' at '+x+','+y);
+        }
+      };
+      for(const part of w.parts??[{at:w.windup,areas:w.areas}]) {
+        const areas=w.parts?w.parts.filter(p=>!p.done).flatMap(p=>p.areas):w.areas;
+        for(const clock of [part.at-.22,part.at-.01]) {
+          sample({warning:{...w,areas,clock},left:w.windup-clock},areas);
+        }
+        part.done=true;
+        sample({impact:{...w,areas:part.areas,age:0}},part.areas);
+      }
+    }
+  }
+});
+
+test('spear rain uses single parallel shadows, then an unbroken row of cels on the same landing beat',()=>{
+  const spec=campaignMechanic(5,6), stamps=[],rows=[];
+  const g={mat:{stamp:(...v)=>stamps.push(v)},wall:(...v)=>rows.push(v),stand(){}};
+  const w=bossWarning(spec.moves.volley,court,{x:court.x-277,y:court.y});
+  spearMoves.GAPS.draw(g,null,w,-.5);
+  assert.ok(stamps.length>=w.count);
+  for(const [pack,key,frame,x,y] of stamps) {
+    assert.equal(pack,'boss-spear');
+    assert.equal(key,'omen');
+    assert.ok(bossContains(w,{x,y}));
+  }
+  const all=bossWarning(spec.moves.spearfall,court,court);
+  for(const [time,cel] of [[0,2],[.25,2],[.38,3],[.47,4],[.57,5]]) {
+    rows.length=0;
+    spearfall({...g,part(){}},all,time,1);
+    assert.equal(rows.length,27);
+    assert.ok(rows.every(([,key,i])=>key==='wall' && i===cel));
+  }
+});
+
+test('wind break includes its boundary and the spear loosens only in the final 600 ms',()=>{
+  const s={action:'WARN',move:'dive',face:0,age:1,left:.61};
+  const near={x:court.x+330,y:court.y},far={...near,x:near.x+.1};
+  assert.equal(farHit(s,court,near),false);
+  assert.equal(farHit(s,court,far),true);
+  s.action='REST';
+  assert.equal(farHit(s,court,far),false);
+  const parts=[],g={state:s,part:key=>parts.push(key)};
+  spearLife(g,court,2);
+  assert.ok(parts.includes('boss-spear/stake'));
+  s.left=.60;
+  parts.length=0;
+  spearLife(g,court,2);
+  assert.deepEqual(parts,['boss-spear/lever']);
+});
+
+test('all six attacks announce themselves and make distinct contacts on the existing mixer',()=>{
+  const spec=campaignMechanic(5,6),warn=[],hit=[];
+  const audio={play(){},playWindup:v=>warn.push(v),playMove:v=>hit.push(v)};
+  for(const [move,m] of Object.entries(spec.moves)) {
+    for(const beat of ['WARN','LAND']) bossSound(audio,{move,beat,shape:m.shape,windup:m.windup},spec.field);
+    assert.equal(warn.at(-1).duration,m.windup);
+    assert.equal(hit.at(-1).phase,'hit');
+    assert.equal(hit.at(-1).fieldSweep,m.shape==='ALL');
+  }
+  for(const list of [warn,hit]) assert.equal(new Set(list.map(v=>v.archetype)).size,6);
 });

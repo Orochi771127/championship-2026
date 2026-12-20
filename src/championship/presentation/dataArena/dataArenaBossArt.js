@@ -1,3 +1,4 @@
+import { spearField, spearKit, spearMoves, spearPose, spearLife, farHit } from './dataArenaBossSpear.js';
 import { oathField, oathKit, oathMoves, oathPose, oathShield, iceWeather, shieldFront } from './dataArenaBossOath.js';
 import { conquestPose, conquestEffects, playerWard, tierFlakes } from './dataArenaBossConquest.js';
 import { createBossMat } from './dataArenaBossMat.js';
@@ -45,6 +46,7 @@ const lava = {
   hot:0xffefbe,weak:0x80ffe5
 };
 const fields = {
+  [spearField]:{kit:spearKit,moves:{...spearMoves,ALL:{draw:wholeCourt}}},
   [oathField]:{kit:oathKit,moves:{...oathMoves,ALL:{draw:wholeCourt}}},
   field_zb03_01:{
     kit:lava,
@@ -185,7 +187,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       original=null;
     },
     deploy(view,body,time) {
-      if (reducedMotion || field===oathField) return;
+      if (reducedMotion || field===oathField || field===spearField) return;
       const {sprite,container}=view;
       if (!body.zoneBoss) {
         container.visible=true;
@@ -214,6 +216,10 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       ultimate.observe(event,state);
       if(event.type==='RIVAL_HIT') {
         hit={time,open:state?.action==='REST'};
+        if(field===spearField && player) {
+          hit.far=farHit(state,event,player);
+          hit.angle=Math.atan2(player.y-event.y,player.x-event.x);
+        }
         if(field===oathField && player) {
           hit.front=shieldFront(state,event,player);
           hit.angle=Math.atan2(player.y-event.y,player.x-event.x);
@@ -225,6 +231,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       if (event.type==='PLAYER_HIT' && event.source==='BOSS_AREA' && !event.guarded) contacts++;
     },
     pose(sprite,state,body) {
+      if(field===spearField) return spearPose(sprite,state,reducedMotion);
       if(field===oathField) return oathPose(sprite,state,reducedMotion);
       if(conquestPose(sprite,state,reducedMotion)) return;
       if((state.warning??state.impact)?.shape==='ALL' && state.action!=='REST' && state.action!=='DOWN')
@@ -272,7 +279,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       g.player=partner;
       g.partnerWaist=partnerWaist;
       ultimate.reset(battle);
-      mat?.begin(battle);
+      mat?.begin(battle,body,time);
       g.waist=waist;
       g.body=body;
       library.beginFrame(); floor.clear();
@@ -282,7 +289,11 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       const w=battle.warning??battle.impact, move=row.moves[w?.shape], kit=move?.kit??row.kit;
       relief?.reset();
       const sweep=w?.shape==='ALL' && battle.action!=='DOWN';
-      if(field===oathField) {
+      if(field===spearField) {
+        if(backdrop) backdrop.tint=battle.phase<3 || battle.action==='DOWN' || sweep ? 0xffffff : 0xc8a4b3;
+        if(block && time-block.time>=.28) block=null;
+        spearLife(g,body,time,hit,block);
+      } else if(field===oathField) {
         if(block && time-block.time>=.28) block=null;
         oathShield(g,body,time,opening,hit,block);
         iceWeather(g,battle,time);
@@ -303,16 +314,16 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
         g.warning=w;
         move.draw(g,kit,w,age);
       }
-      if (kit!==oathKit && battle.action==='REST' && !battle.impact) rest(g,kit,body,battle.age);
+      if (kit!==oathKit && kit!==spearKit && battle.action==='REST' && !battle.impact) rest(g,kit,body,battle.age);
       if (foot && time-foot.time>=.29) foot=null;
       if (foot && kit.dust && !reducedMotion) part(kit.dust,(time-foot.time)/.29,foot.x,foot.y,2,.68);
       if (reward && time-reward.time>=.44) reward=null;
       if (reward) rewardGlint(g,kit,player,(time-reward.time)/.44);
       if(hit && time-hit.time>=.29) hit=null;
-      if(kit===oathKit) {
+      if(kit===oathKit || kit===spearKit) {
         if(battle.action!=='DOWN') playerWard(g);
       } else conquestEffects(g,kit,body,time,opening,hit);
-      tierFlakes(g,body,time);
+      if(field!==spearField || !battle.submerged) tierFlakes(g,body,time);
       mat?.flush();
       peak=Math.max(count,peak);
     },
