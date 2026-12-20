@@ -6,7 +6,7 @@ import { createDataArenaSimulation } from '../src/championship/modes/dataArena/d
 import { createRelayReplayRecorder, createRelayReplayPlayer } from '../src/championship/modes/dataArena/dataArenaReplay.js';
 import { RELAY_ROSTER } from '../src/championship/modes/dataArena/dataArenaRelayRoster.js';
 import { relaySpeciesStats } from '../src/championship/modes/dataArena/dataArenaSpeciesStats.js';
-import { bossContains, bossWarning, bossFill, court, courtRatio, bossEntry } from '../src/championship/modes/dataArena/dataArenaBossFight.js';
+import { createBossFight, bossContains, bossWarning, bossFill, court, courtRatio, bossEntry } from '../src/championship/modes/dataArena/dataArenaBossFight.js';
 import { bossSound, drawBossFloor, bossHiddenEdge } from '../src/championship/presentation/dataArena/dataArenaBossView.js';
 import { BOSS_FIELDS } from '../src/championship/modes/dataArena/dataArenaBossData.js';
 import { readFileSync } from 'node:fs';
@@ -340,6 +340,80 @@ test('the clock stays inside each clipped footprint and finishes on LAND, includ
   }
 });
 
+
+// Record actual staggered rings, including the two TRAIL drops born
+// after WARN, before sampling the individual clocks in the renderer.
+function tideTell(tide,move,target,old=[]) {
+  if(move.shape!=='TRAIL') {
+    const w=bossWarning(move,origin,target,old);
+    return {...w,windup:w.span??move.windup};
+  }
+  const body={...origin,hp:tide.hp,maxHp:tide.hp};
+  const player={...target,hp:100,maxHp:100};
+  const fight=createBossFight({...tide,phases:[{strings:[['column']]}]},body,player,
+    {emit(){},damage(){},perfectDodge(){},facing8:()=>0});
+  for(let i=0;i<240 && !fight.state.impact;i++) {
+    if(fight.state.warning) player.x+=.45;
+    fight.step(1/60);
+  }
+  const w=fight.state.warning;
+  assert.equal(w.parts.length,move.count);
+  return w;
+}
+
+test('TIDE draws the damaging polygons and holes throughout each tell and on every LAND',()=>{
+  const tide=campaignMechanic(2,6), art=BOSS_FIELDS[tide.field];
+  const bytes=readFileSync(new URL('../'+art.src,import.meta.url));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),art.sha256);
+  assert.ok(bytes.length<=700000);
+  const voices=new Set(), hits=new Set();
+  for(const move of Object.values(tide.moves)) {
+    const audio={play(){},playWindup:o=>voices.add(o.archetype),playMove:o=>hits.add(o.archetype)};
+    for(const beat of ['WARN','LAND']) bossSound(audio,{...move,beat});
+    for(const target of [{x:1184,y:1440},{x:216,y:431},{x:2190,y:1020}]) {
+      const old=bossWarning(tide.moves.undertow,origin,target).dry;
+      const w=tideTell(tide,move,target,old);
+      const check=(warning,left,hit)=>{
+        const polys=new Set(),holes=[];
+        const pending=[];
+        const pen=new Proxy({}, {get:(_,key)=>(...args)=>{
+          if(key==='poly' && typeof args[0][0]==='object') polys.add(args[0]);
+          if(key==='circle') pending.push(args);
+          if(key==='cut') {
+            assert.equal(pending.length,warning.dry.length);
+            holes.push(...pending);
+          }
+          if(key==='cut'||key==='fill'||key==='stroke') pending.length=0;
+          return pen;
+        }});
+        drawBossFloor(pen,hit?{impact:{...warning,age:0}}:{warning,left});
+        assert.deepEqual([...polys],warning.areas);
+        for(const p of warning.dry??[]) assert.ok(holes.some(([x,y,r])=>x===p.x && y===p.y && r===p.r));
+        for(let x=42;x<2330;x+=37) for(let y=41;y<1490;y+=31) {
+          const drawn=[...polys].some(poly=>winding(poly,x,y)) && !holes.some(([u,v,r])=>Math.hypot(x-u,y-v)<r);
+          assert.equal(drawn,bossContains(warning,{x,y}),move.shape+' '+left+' '+x+','+y);
+        }
+      };
+      for(const t of [0,.15,.3,.5,.84,.99]) {
+        if(w.parts) {
+          w.clock=t*w.span;
+          for(const p of w.parts) p.done=p.at<=w.clock;
+          w.areas=w.parts.filter(p=>!p.done && p.born<=w.clock).flatMap(p=>p.areas);
+        }
+        check(w,(1-t)*w.windup,false);
+      }
+      if(w.parts) for(const [part,p] of w.parts.entries()) check({...w,part,areas:p.areas},0,true);
+      else check(w,0,true);
+    }
+  }
+  assert.equal(voices.size,5);
+  assert.equal(hits.size,5);
+  const dry=[{x:court.x,y:court.y-262,r:tide.moves.undertow.radius}];
+  const edges=bossHiddenEdge({warning:{dry,areas:[]}},court,GATEKEEPER_HEIGHT);
+  assert.ok(edges.length);
+  for(const p of edges.flat()) assert.ok(Math.abs(Math.hypot(p.x-dry[0].x,p.y-dry[0].y)-dry[0].r)<1);
+});
+
 test('actual PB manifests: six standing roots on saver, hand-off at landing, bounded pooling and release', async t=>{
   const original={Image:globalThis.Image,document:globalThis.document,fetch:globalThis.fetch};
   t.after(()=>{for(const [name,value] of Object.entries(original)) {
@@ -426,6 +500,40 @@ test('actual PB manifests: six standing roots on saver, hand-off at landing, bou
     art.dispose();art.dispose();
     assert.deepEqual([textures.size,nodes.size],[0,0]);
   }
+  const tide=campaignMechanic(2,6);
+  const shore=await preloadPbMoveParts(bossArtSources(tide.field));
+  assert.ok(!shore.includes(null));
+  await prepareBossPacks(PIXI,tide.field);
+  for(const [rich,reducedMotion] of [[false,false],[true,false],[true,true]]) {
+    const art=createBossArt({PIXI,field:tide.field,ground:layer,front:layer,objects:layer,rich,reducedMotion});
+    art.warmPages();
+    let ceiling;
+    for(let repeat=0;repeat<10;repeat++) {
+      for(const move of Object.values(tide.moves)) {
+        const w=tideTell(tide,move,player);
+        for(const elapsed of [.1,w.windup*.5,w.windup-.12,...(w.parts??[]).map(p=>p.at),w.windup,w.windup+.15]) {
+          if(w.parts) {
+            w.clock=Math.min(elapsed,w.windup);
+            for(const p of w.parts) p.done=p.at<=w.clock;
+          }
+          const state=elapsed<w.windup?{warning:w,left:w.windup-elapsed,submerged:w.shape==='BREACH'}:
+            {impact:{...w,age:elapsed-w.windup}};
+          art.draw({...state,phase:3},origin,player,elapsed);
+          const d=art.diagnostics();
+          assert.deepEqual(d.misses,[]);
+          assert.ok(d.live>0 && d.live<=d.limit && d.ambient<=22);
+          if(reducedMotion) assert.equal(d.ambient,0);
+          if(w.shape==='TRAIL' && elapsed===w.windup) assert.ok(d.stands>0);
+        }
+      }
+      if(!repeat) ceiling=[textures.size,nodes.size];
+      assert.deepEqual([textures.size,nodes.size],ceiling);
+    }
+    art.draw({action:'DOWN',age:2,phase:3},origin,player,10);
+    assert.equal(art.diagnostics().live,0);
+    art.dispose();art.dispose();
+    assert.deepEqual([textures.size,nodes.size],[0,0]);
+  }
 });
 
 const phones=[[667,375],[844,390],[932,430],[1024,768],[1920,1080]];
@@ -447,7 +555,7 @@ test('a gatekeeper fight stands at the 3v3 distance and no body ever changes siz
         const a=i*Math.PI/8, c=j*Math.PI/6;
         const opponent={x:court.x+row.leash*Math.cos(a),y:court.y+row.leash*Math.sin(a)};
         const target={x:court.x+1128*Math.cos(c),y:court.y+712*Math.sin(c)};
-        for(const move of [null,...Object.values(row.moves)]) {
+        for(const move of [null,...Object.values(row.moves),...Object.values(campaignMechanic(2,6).moves)]) {
           const v=camera.update({bossCourt:true,boxes:controls(w,h,hand),dtMs:16,viewport,target,opponent,
             encounter:{warning:move&&bossWarning(move,opponent,target)}});
           assert.ok(Math.abs(v.zoom-usual)<1e-9,JSON.stringify({w,h,zoom:v.zoom,usual}));

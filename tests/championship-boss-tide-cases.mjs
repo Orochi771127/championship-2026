@@ -71,6 +71,15 @@ test('undertow: the ground always moves, and a patch is always within the slowes
   assert.ok(n>15000);
 });
 
+// The film of 2026-12-20 showed a patch under the attack buttons. The partner stands near the middle of the
+// screen, so the nearest patch is clear of both thumbs unless it lies well below the feet.
+test('undertow: the nearest patch lies beside or above the partner whenever one that close fits there',()=>{
+  let n=0, below=0;
+  for (const {w,target} of tides()) { n++; if (w.dry[0].y-target.y>w.dry[0].r*.4) below++; }
+  console.log(JSON.stringify({waves:n,below}));
+  assert.ok(below/n<.08,below+' of '+n);
+});
+
 test('undertow: old patches go under first, the new ones never get a drop, and the rest is sea',()=>{
   const under=(wet,p)=>wet.flooded.some(f=>far(p,f)<f.r) || !wet.holes.some(h=>far(p,h)<h.r);
   let n=0;

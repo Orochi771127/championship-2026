@@ -79,9 +79,10 @@ function dryGround(move, boss, target, old) {
     return Math.hypot(target.x+dx*t-boss.x,target.y+dy*t-boss.y)>=Math.min(134,range(boss,target)-1);
   };
   const turn = old.length && range(old[0],target)<r*1.6 ? bearing(old[0],target) : away+Math.PI/2;
-  for (let d=r+66; d<=r+330 && !dry.length; d+=22) for (let i=0; i<24; i++) {
+  // Both thumbs sit along the bottom of the screen. At an equal walk, the patch beside or above the partner wins.
+  for (let d=r+66; d<=r+330 && !dry.length; d+=22) for (const low of [r*.4,Infinity]) for (let i=0; i<24 && !dry.length; i++) {
     const p = point(target, turn+(i%2 ? 1 : -1)*Math.ceil(i/2)*TAU/24, d);
-    if (free(p) && clear(p)) { dry.push({...p,r}); break; }
+    if (p.y-target.y<=low && free(p) && clear(p)) dry.push({...p,r});
   }
   for (let n=1; n<move.patches; n++) {
     let best=null, room=-1;

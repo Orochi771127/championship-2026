@@ -1,4 +1,4 @@
-import { bossFill, bossContains } from '../../modes/dataArena/dataArenaBossFight.js';
+import { bossFill, bossContains, bossWet, court } from '../../modes/dataArena/dataArenaBossFight.js';
 import { createPbPixelBrush } from './dataArenaPbPixelBrush.js';
 
 // Trace the actual perimeter. Alternating broken sod and hot root veins
@@ -42,9 +42,106 @@ function fractures(g,w,heat,fade) {
   }
 }
 
+const cream=0xfff6ca, deep=0x052541;
+const waterMoves={
+  UNDERTOW:{ archetype:'DRAG_WAVE',element:'water',moveId:'pb-315',voice:'surge' },
+  CHAIN:{ archetype:'VOLLEY_BARRAGE',element:'thunder',moveId:'pb-298',voice:'shockArc' },
+  TAIL:{ archetype:'UTURN_STRIKE',element:'water',moveId:'pb-010',voice:'dash' },
+  TRAIL:{ archetype:'GROUND_SPIKES',element:'water',moveId:'pb-312',voice:'splash' },
+  BREACH:{ archetype:'METEOR_RAIN',element:'water',moveId:'pb-310',voice:'roar' }
+};
+
+// Dry sand has two separate meanings: the bright, fixed refuge at impact,
+// and a dull rib left on the beach after the tide. Only the former has a rim.
+function sand(g,p,alpha,live,hot=false) {
+  const {x,y,r}=p;
+  if(live) g.circle(x,y,r).fill({color:0xffbc5d,alpha});
+  const ink=createPbPixelBrush(g);
+  for(let i=-3;i<=3;i++) {
+    const h=y+i*r*.24, d=Math.sqrt(r*r-(y-h)**2)*.84;
+    const bend=Math.sin(x*.04+y*.03+i*.65)*.11*r;
+    ink.poly([x-d,h,x-d*.35,h-11+bend,x+d*.23,h-7+bend,x+d,h-4,
+      x+d*.17,h+6+bend,x-d*.4,h+4+bend]).fill({color:i%2?0xffe598:0xce8844,alpha:alpha*.75});
+  }
+  if(live) {
+    g.circle(x,y,r).stroke({color:deep,width:15,alpha});
+    g.circle(x,y,r).stroke({color:cream,width:hot?8:6,alpha});
+  }
+}
+
+// While the holes overlap each other and cross the shore, take the union
+// on each pair of PB rows. Never punch overlapping rings through earcut.
+// The exact landing polygon and circular holes are present from frame one.
+function flood(g,w,t,fade) {
+  const wet=bossWet(w,t);
+  g.poly(wet.areas[0]).fill({color:deep,alpha:(.43+.19*t)*fade});
+  // Pixi 8 can append a repeated cut to the preceding fill too. Group
+  // the islands so each ocean layer triangulates exactly three holes.
+  for(const p of w.dry) g.circle(p.x,p.y,p.r);
+  g.cut();
+  const moving={color:0x00638e,alpha:.61*fade};
+  for(const p of w.old) if(t<.3) sand(g,p,.38*(1-t/.3),false);
+  if(t<1) {
+    const spans=[];
+    for(let y=court.top+3;y<court.bottom;y+=6) {
+      const dx=court.rx*Math.sqrt(1-((y-court.y)/court.ry)**2);
+      let x=court.x-dx;
+      const end=court.x+dx;
+      spans.length=0;
+      for(const p of wet.holes) {
+        const d=p.r*p.r-(p.y-y)**2;
+        if(d>0) spans.push([p.x-Math.sqrt(d),p.x+Math.sqrt(d)]);
+      }
+      spans.sort((a,b)=>a[0]-b[0]);
+      for(const [l,r] of spans) {
+        if(l>x && x<end) g.rect(x,y-3,Math.min(end,l)-x,6);
+        x=Math.max(x,r);
+      }
+      if(x<end) g.rect(x,y-3,end-x,6);
+    }
+    g.fill(moving);
+    for(const p of wet.flooded) g.circle(p.x,p.y,p.r).fill(moving);
+  } else {
+    g.poly(wet.areas[0]).fill(moving);
+    for(const p of wet.holes) g.circle(p.x,p.y,p.r);
+    g.cut();
+  }
+  for(const p of w.dry) sand(g,p,fade,true,t>1-.2/w.windup);
+}
+
+function waterFloor(g,w,left,mark) {
+  const t=Math.max(0,1-left/w.windup);
+  const fade=mark ? Math.max(0,1-w.age/.59) : 1;
+  if(!fade) return;
+  if(w.dry) return flood(g,w,t,fade);
+  const spark=w.shape==='CHAIN';
+  for(const poly of w.areas) g.poly(poly).fill({color:spark?0x28145e:deep,alpha:.63*fade});
+  if(mark) return;
+  const clock=w.clock??0;
+  for(const poly of bossFill(w,t)) {
+    const xy=poly.flatMap(p=>[p.x,p.y]);
+    g.poly(xy).fill({color:spark?0x9d75ff:0x00bdda,alpha:.50+.24*t});
+    if(t<1) g.poly(xy).stroke({color:spark?0xffe54a:0x83f9ff,width:5,alpha:.84});
+  }
+  const rim=(poly,hot)=>{
+    g.poly(poly).stroke({color:deep,width:13});
+    g.poly(poly).stroke({color:hot?cream:spark?0xffdb73:0xb4fff9,width:hot?7:4});
+  };
+  if(w.parts && left>0) {
+    for(const p of w.parts) if(!p.done && p.born<=clock) for(const poly of p.areas) rim(poly,p.at-clock<=.2);
+  } else for(const poly of w.areas) rim(poly,left<=.2);
+}
+
 export function drawBossFloor(g, state) {
   const w=state.warning??state.impact;
-  if (!w || state.action==='DOWN') return;
+  if (state.action==='DOWN') return;
+  if (!w?.dry && state.dry) for(const p of state.dry) sand(g,p,.46,false);
+  if (!w) return;
+  if(waterMoves[w.shape]) {
+    if(state.warning && state.impact?.parts) waterFloor(g,state.impact,0,true);
+    waterFloor(g,w,state.warning?state.left:0,!state.warning && w.age>0);
+    return;
+  }
   const left=state.warning?state.left:0;
   const t=Math.max(0,1-left/w.windup), hot=left<=.2;
   const fade=w.age>0 ? Math.max(0,1-w.age/.61) : 1;
@@ -73,7 +170,12 @@ export function bossHiddenEdge(state, body, height) {
   const out=[];
   if (!state.warning || !body) return out;
   const half=height*.41, inside=p=>Math.abs(p.x-body.x)<half && p.y<body.y && p.y>body.y-height;
-  for (const poly of state.warning.areas) {
+  if(state.submerged) return out;
+  const borders=state.warning.dry?.map(p=>Array.from({length:80},(_,i)=>{
+    const a=i*Math.PI/40;
+    return {x:p.x+p.r*Math.cos(a),y:p.y+p.r*Math.sin(a)};
+  })) ?? state.warning.areas;
+  for (const poly of borders) {
     let a=poly.at(-1);
     for (const b of poly) {
       const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/12)), at=i=>({x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n});
@@ -87,6 +189,7 @@ export function drawBossEdge(g, state, body, height) {
   const edge=bossHiddenEdge(state,body,height);
   if (!edge.length) return;
   for (const [a,b] of edge) g.moveTo(a.x,a.y).lineTo(b.x,b.y);
+  if(waterMoves[state.warning.shape]) return g.stroke({color:cream,width:4,alpha:.96});
   g.stroke({color:state.left<=.2?0xfff6bf:0xffcb64,width:3,alpha:.85});
 }
 
@@ -100,7 +203,35 @@ export function bossPose(playback, state, time) {
   return cue.serial;
 }
 
+// Select authored frames on the same tick as each contact. The tail points
+// at the target when the head is facing the opposite octant.
+export function tideGesture(state,angle) {
+  const w=state.warning??state.impact;
+  if(state.submerged || state.action==='DOWN') return null;
+  if(state.action==='REST') return {pose:state.move==='breach'?'faint':'hurt',phase:.72,angle};
+  if(!w || !waterMoves[w.shape]) return null;
+  const tail=w.shape==='TAIL';
+  const pending=w.parts?.find(p=>!p.done);
+  const left=pending ? pending.at-w.clock : state.left;
+  const age=state.impact?.serial===w.serial ? state.impact.age : Infinity;
+  const facing=tail ? w.aim+Math.PI*Math.min(1,(w.windup-left)/.32) : w.aim;
+  if(age<.28) return {pose:tail||w.shape==='BREACH'?'melee':'ranged',phase:.5+.5*age/.28,angle:tail?w.aim+Math.PI:w.aim};
+  if(!state.warning) return null;
+  return {pose:'charge',phase:Math.min(1,Math.max(0,1-left/.84)),angle:facing};
+}
+
 export function bossSound(audio, event) {
+  const sea=waterMoves[event.shape];
+  if(sea) {
+    const {voice,...sound}=sea;
+    if(event.beat==='STEP') return audio?.play(event.shape==='BREACH'?'surge':'splash');
+    if(event.beat==='WARN') {
+      audio?.play(voice);
+      return audio?.playWindup({...sound,duration:event.windup});
+    }
+    if(event.beat==='LAND') return audio?.playMove({...sound,phase:'hit',step:event.part??0,
+      ultimate:event.shape==='BREACH'});
+  }
   if (event.beat==='STEP') return audio?.play('hit');
   if (event.beat==='REST') return audio?.play('level');
   if (event.beat==='PHASE') return audio?.play('roar');

@@ -1,6 +1,6 @@
 import { createPbPartLibrary } from './dataArenaPbPartLibrary.js';
 import { createPbPixelBrush } from './dataArenaPbPixelBrush.js';
-import { court, rimReach as reach, bossContains } from '../../modes/dataArena/dataArenaBossFight.js';
+import { court, courtRatio, bossWet, rimReach as reach, bossContains } from '../../modes/dataArena/dataArenaBossFight.js';
 
 // Move ids are preload keys for the shared PB library, never attacks given to
 // a fighter. A row may mix kits (e.g. a last boss borrowing earlier attacks).
@@ -22,7 +22,21 @@ const grove = {
   light:'petals/ring-front', back:'petals/ring-back', flake:'petals/flip',
   hot:0xffed94, rim:0xf59f44, weak:0x86ffdd
 };
+const sea = {
+  sources:['pb-312','pb-315','pb-010','pb-298'],
+  pool:'tidal/undertow', foam:'tidal/foam-ring', jet:'tidal/fountain', splash:'tidal/crown',
+  bubble:'tidal/globule',
+  wash:'surf-breaker/wash', lace:'surf-breaker/rail-foam', spray:'estuary/bow-spray',
+  rain:'estuary/rain', blade:'estuary/water-cut', fin:'estuary/tail-scale',
+  spark:'arc-contact/charge-flecks', core:'arc-contact/split-core', arc:'arc-contact/coil-wake',
+  mote:'arc-contact/contact-splinters', hot:0xfff6c7, weak:0xffed7e
+};
 const fields = {
+  field_zb02_01:{
+    kit:sea,
+    moves:{UNDERTOW:{draw:undertow}, CHAIN:{draw:breakers}, TRAIL:{draw:breakers},
+      TAIL:{draw:tail}, BREACH:{draw:breach}}
+  },
   field_zb01_01:{
     kit:grove,
     moves:{
@@ -72,11 +86,11 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
   const limit=rich && !reducedMotion ? 48 : 32;
   let used=0, count=0, peak=0, stands=0, player, disposed=false, reward=null, foot=null, contacts=0;
   let riseTexture, original, ambient=0;
-  const air=(key,x,y,scale,alpha,rotation=0)=>{
+  const air=(key,x,y,scale,alpha,rotation=0,phase=0)=>{
     if (!key || alpha<=.02) return;
     if (!names.has(key)) names.set(key,key.split('/'));
     const [pack,clip]=names.get(key);
-    if (library.draw(pack,clip,0,snap(x),snap(y),{scale,alpha,rotation,layer:'under'})) ambient++;
+    if (library.draw(pack,clip,phase,snap(x),snap(y),{scale,alpha,rotation,layer:'under'})) ambient++;
   };
   function part(key,phase,x,y,scale=2,alpha=1,z=null,rotation=0,show=1) {
     if (count>=limit || alpha<=.015 || show<=0) return;
@@ -110,7 +124,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
   function standingPart(...args) {
     if (part(...args)) stands++;
   }
-  const g={part,stand:standingPart,under,top,rich:limit===48,still:reducedMotion};
+  const g={part,air,stand:standingPart,under,top,rich:limit===48,still:reducedMotion};
   return {
     // Restore before the reviewed controller samples even a held cel. Never
     // modify an atlas frame or give ownership of its source to the crop.
@@ -156,6 +170,17 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
         if (!reducedMotion) sprite.y+=88*t*t;
         return;
       }
+      if(row.kit===sea) {
+        const tex=sprite.texture, box=tex.trim??tex.orig;
+        sprite.y-=(box.y+box.height-sprite.anchor.y*tex.orig.height)*sprite.scale.y;
+        if(!reducedMotion && state.action==='LAND' && state.move==='breach') {
+          sprite.y-=46*Math.sin(Math.PI*clamp(state.age/.32));
+        }
+        if(!reducedMotion && state.action==='REST' && state.move!=='breach') {
+          sprite.rotation+=body.facing*(.22+.026*Math.sin(state.age*5));
+        }
+        return;
+      }
       const cue=state.warning??state.impact, move=row.moves[cue?.shape];
       // AW13's melee has a full advance baked into its cel. The trunk is
       // anchored during casts. Allow arm reach without leaving the shadow.
@@ -187,6 +212,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       library.beginFrame(); floor.clear(); sky.clear();
       player=partner; count=used=stands=ambient=0;
       const w=battle.warning??battle.impact, move=row.moves[w?.shape], kit=move?.kit??row.kit;
+      if (row.kit===sea) shoal(g,kit,battle,body,time,backdrop);
       if (!reducedMotion && row.kit.tag) {
         if (backdrop) {
           const shade=battle.phase===1 ? 0 : battle.phase===2 && battle.action==='PHASE' ? ease(battle.age/.82) : 1;
@@ -201,10 +227,10 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
         move.draw(g,kit,w,age);
       }
       if (battle.action==='REST' && !battle.impact) rest(g,kit,body,battle.age);
-      if (battle.action==='PHASE') phase(g,kit,body,battle.age/.82);
-      if (battle.action==='DOWN') defeat(g,kit,body,battle.age);
+      if (row.kit===grove && battle.action==='PHASE') phase(g,kit,body,battle.age/.82);
+      if (row.kit===grove && battle.action==='DOWN') defeat(g,kit,body,battle.age);
       if (foot && time-foot.time>=.29) foot=null;
-      if (foot && !reducedMotion) part(kit.dust,(time-foot.time)/.29,foot.x,foot.y,2,.68);
+      if (foot && kit.dust && !reducedMotion) part(kit.dust,(time-foot.time)/.29,foot.x,foot.y,2,.68);
       if (reward && time-reward.time>=.44) reward=null;
       if (reward) rewardGlint(g,kit,player,(time-reward.time)/.44);
       peak=Math.max(count,peak);
@@ -528,6 +554,223 @@ function defeat(g,k,b,age) {
   }
   debris(g,[k.flake,...k.blades],b,Math.max(0,age-.32)*.66,g.rich?18:7,206);
 }
+
+// The main refuge stays readable while the running foam closes in. Hide
+// inside arcs when two retreats meet, and don't paint a crest across sand.
+function undertow(g,k,w,age) {
+  const t=clamp(1+age/w.windup), wet=bossWet(w,t);
+  const fade=clamp(1-age/.58);
+  // Trace the exposed boundary of the union. The inner dark shelf,
+  // turquoise lip and torn white foam reach each rim on the LAND beat.
+  for(const [i,p] of wet.holes.entries()) {
+    const n=Math.min(100,Math.ceil(p.r*.31)), swell=Math.max(0,age);
+    let last;
+    for(let j=0;j<=n;j++) {
+      const a=tau*j/n, scallop=Math.sin(13*a+i+5*t)+.6*Math.cos(21*a-3*t);
+      const q=at(p,a,p.r+22+7*scallop+76*ease(swell/.53));
+      if(courtRatio(q.x,q.y)>1 || wet.holes.some(h=>h!==p && Math.hypot(h.x-q.x,h.y-q.y)<h.r+14)) {
+        last=null;
+        continue;
+      }
+      if(last) {
+        const span=(width,color,alpha)=>g.under.moveTo(last.x,last.y).lineTo(q.x,q.y)
+          .stroke({width,color,alpha:alpha*fade});
+        span(19,0x38c4d1,.87);
+        span(scallop>0?10:5,0xe3fff4,.97);
+      }
+      last=q;
+    }
+    const parts=g.rich?9:6;
+    for(let j=0;j<parts;j++) {
+      const a=tau*j/parts+i*2.7, q=at(p,a,p.r+56+swell*126);
+      if(courtRatio(q.x,q.y)>1 || wet.holes.some(h=>h!==p && Math.hypot(h.x-q.x,h.y-q.y)<h.r+40)) continue;
+      g.part(k.wash,(t*2+j*.31+swell)%1,q.x,q.y,1,fade*.93,null,a-Math.PI/2);
+      if(j%2 && age>=0) g.part(k.splash,age*2,q.x,q.y,1,fade,null,a+Math.PI/2);
+    }
+  }
+  if(t<.42) for(const p of w.old) {
+    g.part(k.pool,t*2.3,p.x,p.y,2,.9);
+    g.part(k.splash,t*2.3,p.x,p.y,2,clamp(2-t*5),p.y);
+  }
+}
+
+function bolt(ink,x,y,endX,endY,alpha,thin=false) {
+  const points=[x,y,x+18+(endX-x)*.3,y+(endY-y)*.35,x-15+(endX-x)*.5,y+(endY-y)*.51,
+    x+14+(endX-x)*.7,y+(endY-y)*.69,endX,endY];
+  for(const [width,color] of [[thin?8:27,0x5f36d0],[thin?4:14,0xffc732],[thin?3:6,0xfffee0]])
+    ink.poly(points,false).stroke({color,width,alpha});
+}
+
+// w.clock stops advancing at the final part. Reconstruct the short foam
+// tails of the previous beats from the score, without scheduling timers.
+function breakers(g,k,w,age) {
+  const chain=w.shape==='CHAIN', clock=w.clock+Math.max(0,age);
+  for(let i=0;i<w.parts.length;i++) {
+    const p=w.parts[i], dt=Math.max(0,clock-p.at);
+    if(!p.done || dt>=(chain ? .32:.56)) continue;
+    const t=clamp(dt/(chain ? .32:.56)), fade=1-t*t;
+    g.part(k.foam,t,p.x,p.y,3,fade);
+    if(chain) {
+      if(dt<.15) {
+        const prior=w.parts[i-1]??w;
+        bolt(g.under,prior.x,prior.y,p.x,p.y,fade);
+        for(const d of [-1,1]) bolt(g.under,p.x,p.y,p.x+d*59,p.y-45+d*25,fade,true);
+        g.part(k.core,t,p.x,p.y-7,5,fade,p.y);
+      }
+      g.part(k.spark,t,p.x,p.y-23,3,fade,p.y);
+    } else {
+      g.part(k.splash,t,p.x,p.y,2,fade);
+      g.stand(k.jet,t,p.x,p.y,3,fade,p.y-12,0,g.still?1:clamp((1-t)*2.4));
+      g.part(k.splash,t,p.x,p.y,2,fade,p.y+1);
+      if(!g.still) for(const d of [-1,1]) {
+        g.part(k.spray,t,p.x+d*(48+48*ease(t)),p.y-84*t*(1-t),1,fade,p.y+3,d*1.2);
+      }
+    }
+  }
+  if(age>=0) return;
+  let previous=null;
+  for(const [i,p] of w.parts.entries()) {
+    if(p.born>clock) continue;
+    if(p.done) {previous=p;continue;}
+    const t=clamp((clock-p.born)/(p.at-p.born));
+    if(chain) {
+      const next=i===0 || previous.done;
+      g.part(k.pool,t,p.x,p.y,1,.57);
+      g.part(k.spark,t,p.x,p.y-14,2,next?1:.47);
+      if(next) {
+        const src=previous??w, angle=Math.atan2(p.y-src.y,p.x-src.x);
+        const lead=previous?clamp(1+(clock-p.at)/(p.at-previous.at)):ease(t);
+        const q=at(src,angle,Math.hypot(p.x-src.x,p.y-src.y)*lead);
+        bolt(g.under,src.x,src.y,q.x,q.y,.88,true);
+        g.part(k.arc,t,q.x,q.y,2,1,null,angle);
+        g.part(k.core,t,q.x,q.y,3,1);
+      }
+      previous=p;
+    } else {
+      g.part(k.pool,t,p.x,p.y,2,.63);
+      if(p.at-clock<.31) g.part(k.splash,t,p.x,p.y,2,ease((clock-p.at+.31)/.31));
+      for(let j=0;j<4;j++) {
+        const u=g.still ? .5:(t*2+j*.36)%1;
+        const q=at(p,j*2.4+i,19+j*12);
+        g.part(k.bubble,t,q.x,q.y-u*u*50,1,.95-u*.45);
+      }
+    }
+  }
+}
+
+function tail(g,k,w,age) {
+  const u=clamp((age+.23)/.42), a0=w.aim-w.arc/2;
+  const end=a0+w.arc*(g.still ? .5:u*u*(3-2*u)), fade=clamp(1-age/.48);
+  const n=g.rich?12:9;
+  for(let i=0;i<n;i++) {
+    const a=a0+w.arc*(i+.5)/n, edge=Math.min(w.outer,reach(w,a));
+    if(edge<w.inner) continue;
+    const q=at(w,a,edge-26);
+    g.part(k.lace,(i*.41+age+2)%1,q.x,q.y,3,fade,null,a+Math.PI/2);
+    if(age>=0) {
+      const crest=at(w,a,edge-90+54*ease(age*4));
+      g.part(k.spray,age*2,crest.x,crest.y,2,fade,crest.y,a);
+    }
+  }
+  if(age<-.27 || age>.39) return;
+  const length=Math.min(w.outer,reach(w,end))-33;
+  // A single tapered tail leaves the belly. The water blade follows
+  // the outside edge, never bridging the gap across the safe bore.
+  const tip=at(w,end,length);
+  const sx=g.waist?.waistX??w.x, sy=w.y-22;
+  const spine=[];
+  for(let i=0;i<=12;i++) {
+    const t=i/12, bend=110*Math.sin(t*Math.PI);
+    spine.push({x:sx+(tip.x-sx)*t+Math.sin(end)*bend,y:sy+(tip.y-sy)*t-Math.cos(end)*bend});
+  }
+  for(const [width,color] of [[64,0x10284e],[52,0x0b87aa],[25,0x58deea],[8,0xffedaa]]) {
+    for(let i=1;i<spine.length;i++) {
+      const p=spine[i-1],q=spine[i];
+      g.under.moveTo(p.x,p.y).lineTo(q.x,q.y).stroke({color,width:width*(1-.055*i),alpha:fade});
+    }
+  }
+  for(let i=1;i<11;i+=2) {
+    const p=spine[i];
+    g.part(k.fin,0,p.x,p.y,i<6?2:1,fade,null,end);
+  }
+  for(let i=0;i<5;i++) {
+    const a=end-.22*i;
+    if(a<a0) break;
+    const q=at(w,a,Math.min(w.outer,reach(w,a))-49-8*i);
+    g.part(k.blade,u,q.x,q.y,i?2:3,fade*(1-i*.16),q.y,a+Math.PI/2);
+  }
+}
+
+function breach(g,k,w,age) {
+  const t=clamp(age/.6), fade=1-t*t;
+  if(age<0) {
+    const u=clamp(1+age/w.windup);
+    for(let i=0;i<8;i++) {
+      const a=i*tau/8+(g.still?0:u*u*1.7);
+      const p=at(w,a,w.radius*(.92-.5*u));
+      g.part(k.wash,u,p.x,p.y,2,.86,null,a+1.2);
+    }
+    return;
+  }
+  for(let i=0;i<9;i++) {
+    const a=i*tau/9+.11*Math.cos(i*7), p=at(w,a,(w.radius-42)*(.48+.52*ease(t*3)));
+    const behind=p.y<w.y;
+    g.part(k.splash,t,p.x,p.y,behind?2:1,fade,behind?p.y:null);
+    if(behind && i%2) g.stand(k.jet,t,p.x,p.y,i===7?3:2,fade,p.y,.55*Math.cos(a),clamp(2-2*t));
+    g.part(k.foam,t,p.x,p.y,3,fade,null,a+1.57);
+    if(!g.still) g.part(k.spray,t,p.x,p.y-176*t*(1-t),2,fade,null,a);
+  }
+}
+
+// Follow the swimmer's velocity, including the submerged approach. The
+// actor's shadow is still owned by the scene when its cel is hidden.
+function shoal(g,k,b,body,time,backdrop) {
+  const win=b.action==='DOWN', storm=win?0:b.phase-1;
+  const dark=storm-(storm && b.action==='PHASE' && !g.still ? 1-ease(b.age/.82) : 0);
+  if(backdrop) backdrop.tint=(255-Math.round(47*dark))<<16 | (255-Math.round(30*dark))<<8 | 255;
+  if(storm===2 && !g.still) {
+    for(let i=0;i<16;i++) {
+      const a=i*tau/16, x=court.x+court.rx*Math.cos(a), y=court.y+court.ry*Math.sin(a);
+      g.air(k.wash,x,y,3,.72,a+1.57,g.still?0:(time*.82+i*.17)%1);
+    }
+    const flash=time%5.1;
+    if(flash<.19) bolt(g.under,court.x+336,-212,court.x+260,24,.74*(1-flash/.19));
+  }
+  if(storm && !g.still) for(let i=0;i<(storm===2?6:12);i++) {
+    const fall=(time*1.7+.618*i)%1;
+    g.air(k.rain,body.x-605+(i*693)%1240-71*fall,body.y-420+820*fall,2,.42);
+  }
+  if(win) {
+    const t=clamp(b.age/1.2);
+    for(let i=0;i<7;i++) {
+      const x=body.x+(i-3)*104;
+      g.under.poly([x,body.y+182,x+36,body.y+182,x+278,body.y-586,x+260,body.y-586])
+        .fill({color:0xffecae,alpha:.19*t});
+    }
+    if(t<1) g.part(k.wash,t,body.x,body.y,5,1-t);
+    return;
+  }
+  const swim=b.action==='WALK', cycle=g.still ? .3:(time*1.34)%1;
+  const a=Math.atan2(body.vy,body.vx)+Math.PI;
+  if(swim) for(const d of [-1,1]) {
+    const q=at(body,a+d*.47,102);
+    g.part(k.wash,cycle,q.x,q.y,2,.77,null,a+d*.47);
+  }
+  if(b.submerged) {
+    g.under.ellipse(body.x,body.y,107,46).fill({color:0x082440,alpha:.7});
+    for(let i=0;i<6;i++) {
+      const q=at(body,i*2.4,42+i*8), t=(cycle+.41*i)%1;
+      g.part(k.bubble,t,q.x,q.y-64*t*t,1,1-t*t);
+    }
+  } else {
+    g.part(k.foam,cycle,body.x,body.y,4,.72);
+    if(b.action==='PHASE'||b.action==='ENTER') {
+      const t=clamp(b.age/.82);
+      for(const d of [-1,1]) g.part(k.splash,t,body.x+112*d,body.y,2,1-t*t,body.y+5);
+    }
+  }
+}
+
 function rewardGlint(g,k,p,t) {
   const y=p.y-162-28*ease(t);
   for(const d of [-1,1]) {
