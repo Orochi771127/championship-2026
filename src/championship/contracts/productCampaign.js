@@ -10,7 +10,7 @@
 // Pure: data and rules only. Progress is saved in progression.journey.campaign
 // (productJourney.normalizeJourney keeps the shape).
 
-import { OLD_GROWTH, RISING_TIDE } from "../modes/dataArena/dataArenaBossData.js";
+import { OLD_GROWTH, RISING_TIDE, LAME_FOOT } from "../modes/dataArena/dataArenaBossData.js";
 import roster from "../../data/championship/data-arena-relay-roster.v1.json" with { type: "json" };
 import { deepFreeze } from "./championshipContracts.js";
 
@@ -59,7 +59,8 @@ export const CAMPAIGN_MECHANICS = deepFreeze({
   "1-4": { id: "THORNS", kind: "ENTRY_HAZARD", layers: 1, regrow: 10 },
   "1-5": { id: "VINES", kind: "PATCHES", patch: "VINE_PATCH", radius: 72, regrow: 10, spots: [[0.36, 0.38], [0.5, 0.56], [0.64, 0.74]] },
   "1-6": OLD_GROWTH,
-  "2-6": RISING_TIDE
+  "2-6": RISING_TIDE,
+  "3-6": LAME_FOOT
 });
 
 /** The stage's special rule, or null where a zone has none yet. */

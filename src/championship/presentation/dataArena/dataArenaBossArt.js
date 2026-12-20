@@ -1,3 +1,4 @@
+import { breathAngle } from './dataArenaBossView.js';
 import { createPbPartLibrary } from './dataArenaPbPartLibrary.js';
 import { createPbPixelBrush } from './dataArenaPbPixelBrush.js';
 import { court, courtRatio, bossWet, rimReach as reach, bossContains } from '../../modes/dataArena/dataArenaBossFight.js';
@@ -31,7 +32,20 @@ const sea = {
   spark:'arc-contact/charge-flecks', core:'arc-contact/split-core', arc:'arc-contact/coil-wake',
   mote:'arc-contact/contact-splinters', hot:0xfff6c7, weak:0xffed7e
 };
+const lava = {
+  sources:['pb-020','pb-077','pb-078'],
+  spire:'forge/spire', flame:'forge/flame-wake', plume:'forge/sacred-plume',
+  orb:'forge/cinder-orb', ember:'forge/ember', bomb:'forge/lava-bomb',
+  shards:'granite/shale-spray', ash:'granite/salt-dust', blast:'forge/stone-impact',
+  boulder:'granite/basalt-core', shadow:'rocks/shadow', mote:'forge/dust',
+  hot:0xffefbe,weak:0x80ffe5
+};
 const fields = {
+  field_zb03_01:{
+    kit:lava,
+    moves:{FEET:{draw:stomp},ROLL:{draw:fireWave},FAN:{draw:fireBreath},
+      FALL:{draw:rockfall},CHASE:{draw:crater}}
+  },
   field_zb02_01:{
     kit:sea,
     moves:{UNDERTOW:{draw:undertow}, CHAIN:{draw:breakers}, TRAIL:{draw:breakers},
@@ -92,7 +106,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
     const [pack,clip]=names.get(key);
     if (library.draw(pack,clip,phase,snap(x),snap(y),{scale,alpha,rotation,layer:'under'})) ambient++;
   };
-  function part(key,phase,x,y,scale=2,alpha=1,z=null,rotation=0,show=1) {
+  function part(key,phase,x,y,scale=2,alpha=1,z=null,rotation=0,show=1,tint=0xffffff) {
     if (count>=limit || alpha<=.015 || show<=0) return;
     if (!names.has(key)) names.set(key,key.split('/'));
     const [pack,clip]=names.get(key);
@@ -104,6 +118,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
     if (z==null) return;
     const s=sprites[used];
     s.zIndex=z;
+    s.tint=tint;
     // Reveal upright artwork from the tip down without stretching pixels or
     // changing the PB atlas frames. Only the cropped window belongs to us.
     if (show<1) {
@@ -164,6 +179,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       if (event.type==='PLAYER_HIT' && event.source==='BOSS_AREA' && !event.guarded) contacts++;
     },
     pose(sprite,state,body) {
+      if(row.kit===lava) return lavaPose(sprite,state,reducedMotion,body);
       if (state.action==='DOWN') {
         const t=clamp((state.age-.08)/.88);
         sprite.alpha*=1-t*t;
@@ -213,6 +229,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       library.beginFrame(); floor.clear(); sky.clear();
       player=partner; count=used=stands=ambient=0;
       const w=battle.warning??battle.impact, move=row.moves[w?.shape], kit=move?.kit??row.kit;
+      if (row.kit===lava) caldera(g,kit,battle,body,time,backdrop,foot);
       if (row.kit===sea) shoal(g,kit,battle,body,time,backdrop);
       if (!reducedMotion && row.kit.tag) {
         if (backdrop) {
@@ -835,3 +852,225 @@ function rewardGlint(g,k,p,t) {
   g.top.poly([p.x,y-21,p.x+11,y,p.x,y+20,p.x-11,y]).fill({color:k.hot,alpha:1-t*t});
 }
 
+
+// Footprint and release share a clock, even while a later part is winding up.
+function lavaPose(sprite,b,still,body) {
+  const tex=sprite.texture, box=tex.trim??tex.orig;
+  sprite.y-=(box.y+box.height-sprite.anchor.y*tex.orig.height)*sprite.scale.y;
+  const w=b.warning??b.impact;
+  if(b.action==='DOWN'||still) return;
+  if(b.action==='WALK') {
+    const t=b.age/(b.age+b.left);
+    const step=t<.38?t/.38:(t-.38)/.62;
+    const sway=Math.sin(Math.PI*step);
+    sprite.rotation+=(t<.38?-.055:.135)*sway;
+    sprite.y-=(t<.38?12:5)*sway;
+  } else if(b.action==='REST') {
+    sprite.rotation-=(.19+.025*Math.sin(5*b.age))*body.facing;
+  } else if(w?.shape==='FEET') {
+    const dx=Math.sin(w.parts[0].from);
+    const left=w.parts[0].done;
+    const thud=b.impact?.serial===w.serial?1-ease(b.impact.age/.31):0;
+    const limp=w.parts[1].done;
+    const weight=limp ? .33:left?-.17:.14;
+    sprite.rotation+=dx*(weight+(left ? .16:-.22)*thud);
+    sprite.x+=dx*(limp?29:left?-20:18);
+    if(!limp) sprite.y-=(left?13:24)*ease((left?b.left:w.parts[0].at-w.clock)/.19);
+    else sprite.y+=9*thud;
+  } else if(b.warning && w.shape==='CHASE') {
+    sprite.y-=155*Math.sin(Math.PI*clamp(b.left/.85));
+  }
+}
+
+function caldera(g,k,b,body,time,backdrop,foot) {
+  const down=b.action==='DOWN', clear=down?ease(b.age/.78):0;
+  const level=(b.phase??1)-1-(b.action==='PHASE'?1-ease(b.age/.82):0);
+  const heat=level*(1-clear);
+  if(backdrop) {
+    const night=Math.max(0,heat-1);
+    backdrop.tint=255<<16 | Math.round(255-25*heat)<<8 | Math.round(255-46*heat);
+    if(night) g.under.rect(-1030,-790,4520,612).fill({color:0x090718,alpha:night});
+  }
+  const clock=g.still?0:time;
+  if(heat) {
+    for(let i=0;i<76;i++) {
+      const a=i*tau/76,dx=court.rx*Math.cos(a),dy=court.ry*Math.sin(a);
+      const x=court.x+dx,y=court.y+dy;
+      const flicker=.7+.28*Math.sin(i*7.61+clock*4);
+      g.under.poly([x-dy*.026,y+dx*.013,x+dx*.12,y+dy*.12,x+dy*.026,y-dx*.013,
+        x-dx*.04*flicker,y-dy*.04*flicker]).fill({color:0xff6a16,alpha:heat*.37*flicker});
+      g.under.moveTo(x,y).lineTo(x+dx*.033-6,y+dy*.025).lineTo(x+dx*.092,y+dy*.092)
+        .stroke({color:0xffdd5a,width:5,alpha:heat*.48});
+    }
+  }
+  if(!g.still && !down) {
+    for(let i=0;i<12+heat*20;i++) {
+      const u=(clock*(.29+.1*Math.sin(i))+i*.371)%1;
+      const x=court.left+i*673%2300+14*Math.sin(i+u*9);
+      const y=court.top+i*443%1550-210*u;
+      g.under.rect(x,y,4,8).fill({color:i%2?0xffcf62:0xff7324,alpha:.83*Math.sin(Math.PI*u)});
+    }
+    if(foot && time-foot.time<.27) {
+      const t=(time-foot.time)/.27;
+      g.part(k.ash,t,foot.x+26,foot.y,1,.85*(1-t));
+      g.under.ellipse(foot.x+26,foot.y,18+51*ease(t),9+22*ease(t)).stroke({width:5,color:0xe5e1d2,alpha:.75*(1-t)});
+    }
+  }
+}
+
+function steam(g,k,p,t,scale=1) {
+  if(t>=1) return;
+  g.part(k.ash,t,p.x,p.y-34*ease(t),scale,.46*(1-t));
+  const u=12+16*t;
+  for(let i=-1;i<=1;i++) {
+    const x=p.x+i*u*1.3+6*Math.sin(t*4+i),y=p.y-8-(i?38:60)*ease(t);
+    g.under.ellipse(x,y,u,u*.72).fill({color:0xf5f6ff,alpha:.86*(1-t)**2});
+  }
+  if(!g.still) for(const s of [-1,1]) {
+    const x=p.x+s*(23+27*ease(t)),y=p.y-70*ease(t);
+    g.under.ellipse(x,y,14+12*t,9+9*t).fill({color:0xdeeaf5,alpha:.65*(1-t)});
+  }
+}
+
+function stomp(g,k,w) {
+  const live=w.parts.find(p=>!p.done);
+  if(live) {
+    const centre=live.from+live.arc/2;
+    const p=at(live,centre,131);
+    const t=clamp((live.at-w.clock)/.22);
+    const injured=live!==w.parts[0];
+    const lift=g.still?53:(injured?72:131)*(1-(1-t)**3)*ease((w.clock-live.born)/.38);
+    const x=p.x,y=p.y-lift, flip=live===w.parts[0]?1:-1;
+    // An incandescent echo of the three ivory talons on MA34's move cel.
+    // Draw below the actors so a crossing partner never disappears.
+    const shape=(a,color)=>g.under.poly(a.map((v,i)=>i%2?y+v:x+flip*v)).fill({color});
+    g.part(k.shadow,0,x,p.y,4,.85);
+    g.part(k.plume,1-t,x,y-58,4,.93);
+    shape([-61,-42,-39,-93,33,-80,61,-42,76,3,37,18,-58,14,-78,0],0x260f24);
+    shape([-56,-36,-35,-81,21,-72,57,-38,66,0,-69,0],0x96332b);
+    shape([-56,-36,-32,-75,17,-66,-14,-44,15,-21],0xf7851c);
+    for(let i=-1;i<=1;i++) {
+      const u=i*45,v=24-12*Math.abs(i);
+      shape([u-25,-15,u-7,-39,u+19,-27,u+23,v-6,u-17,v+8],0x361323);
+      shape([u-17,-13,u-5,-31,u+12,-22,u+16,v-11,u-14,v],0xffb135);
+      shape([u-12,-12,u-4,-24,u+8,-17,u+3,v-13,u-14,v],0xfffac9);
+    }
+  }
+  for(const [i,p] of w.parts.entries()) if(p.done) {
+    const age=w.clock-p.at+(w.age??0);
+    if(age>=.53) continue;
+    const t=age/.53, a=p.from+p.arc/2;
+    for(const side of [-1,0,1]) {
+      const pos=at(p,a+side*.48,side?260:142);
+      const scale=side?2:i?5:4;
+      const alpha=1-clamp(t*1.75);
+      if(alpha>0) {
+        g.stand(k.spire,t,pos.x,pos.y,scale,alpha,pos.y,side*.23,1-.84*ease(t),0x738ba6);
+        g.part(k.shards,t,pos.x,pos.y-40,2,alpha*.58,pos.y+1);
+      }
+      steam(g,k,pos,t,2);
+    }
+  }
+}
+
+function fireWave(g,k,w) {
+  const p=w.parts.find(p=>!p.done);
+  if(p) {
+    const t=clamp((w.clock-p.born)/(p.at-p.born));
+    const radius=p.r0+t*(p.r1-p.r0);
+    const n=Math.round(radius/16)+13;
+    const roll=g.still?0:w.clock*9;
+    for(const [width,color] of [[43,0x9b2019],[28,0xff5811],[13,0xffba25],[5,0xfff7ac]]) {
+      g.under.circle(p.x,p.y,radius).stroke({width,color,alpha:.95});
+    }
+    // Each curl has a dark trough, gold crest and a bent white tip.
+    for(let i=0;i<n;i++) {
+      const a=(i+.5)*tau/n+.021*Math.sin(roll);
+      const h=(g.still?48:71+21*Math.cos(i*1.9+roll)+22*Math.sin(a*8-roll))*Math.min(1,2*t);
+      const base=at(w,a,radius);
+      if(courtRatio(base.x,base.y)>1) continue;
+      const u=Math.cos(a),v=Math.sin(a);
+      const curl=(size,color)=>{
+        const pts=[];
+        for(const [across,out,lift] of [[-1,0,0],[-.58,-.68,.54],[.3,-.29,1],[.75,.48,.92],[.27,.17,.62],[1,0,0],[0,-1,-.15]]) {
+          pts.push(base.x+(u*out-v*across)*30*size,base.y+(v*out+u*across)*30*size-lift*h*size);
+        }
+        g.under.poly(pts).fill({color});
+      };
+      curl(1.16,0x96211c);curl(1,0xff5511);curl(.72,0xffbf21);curl(.41,0xffffa9);
+      if(i%5===0) g.part(k.plume,t,base.x,base.y-h*.62,2,.91,null,a);
+    }
+  }
+  const last=w.parts.findLast(p=>p.done);
+  if(last) for(let i=0;i<7;i++) steam(g,k,at(last,i*tau/7+.14*Math.cos(i),last.r1-56+17*Math.sin(i*7)),(w.clock-last.at+(w.age??0))/.48);
+}
+
+function fireBreath(g,k,w) {
+  const angle=breathAngle(w);
+  if(!w.parts.at(-1).done) {
+    const t=clamp((w.clock-w.parts[0].at+.55)/.49);
+    const start=g.waist?.muzzle??at({x:w.x,y:w.y-135},angle,80);
+    const rear=Math.sin(angle)<-.38;
+    const end=at(w,angle,Math.min(w.radius-59,reach(w,angle)-46));
+    const dx=end.x-start.x,dy=end.y-start.y;
+    const heading=Math.atan2(dy,dx);
+    const front=1-(1-t)**2;
+    g.part(k.orb,clamp(w.clock),start.x,start.y,1,.94,rear?null:w.y+1);
+    for(let i=0;i<11 && t>0;i++) {
+      const f=i/10, u=f*front;
+      const sway=13*Math.sin(16*u-21*w.clock)*Math.sin(Math.PI*f);
+      const x=start.x+dx*u-sway*Math.sin(heading), y=start.y+dy*u+sway*Math.cos(heading);
+      const z=rear?null:Math.max(w.y+1,y);
+      const scale=u<.16?1:u<.49?2:3;
+      g.part(k.flame,(w.clock*3+i*.17)%1,x,y,scale,.96,z,heading);
+      if(i%2 && i>1) g.part(k.plume,(w.clock*2+i*.13)%1,x,y-18,scale,.85,z,heading);
+    }
+  }
+  for(const p of w.parts) if(p.done) {
+    const t=(w.clock-p.at+(w.age??0))/.48;
+    for(const d of [215,365,480]) steam(g,k,at(p,p.from+p.arc/2,d),t,1);
+  }
+}
+
+function rockfall(g,k,w,age) {
+  for(const p of w.centres) {
+    if(age<0) {
+      const t=1+age/w.windup;
+      const y=p.y-(g.still?94:31+243*(1-t**4));
+      g.part(k.shadow,t,p.x,p.y,4,.8);
+      const depth=Math.abs(p.x-w.x)<156 && y<w.y-20?w.y-1:p.y;
+      g.stand(k.flame,t,p.x,y-94,4,.91,depth,-Math.PI/2);
+      g.stand(k.plume,t,p.x,y-43,4,.98,depth,-Math.PI/2);
+      g.stand(k.bomb,t,p.x,y,4,1,depth);
+    } else {
+      const t=age/.58;
+      g.stand(k.shards,t,p.x,p.y-78*ease(t),4,1-t,p.y);
+      for(let i=0;i<5;i++) {
+        const a=i*tau/5, pos=at(p,a,23+ease(t)*(54+9*i));
+        g.stand(k.boulder,t,pos.x,pos.y-57*Math.sin(t*Math.PI),1,.87*(1-t),pos.y,a+t,1,0x978a91);
+      }
+      g.part(k.blast,t,p.x,p.y-18,4,1-t);
+      steam(g,k,p,t,3);
+    }
+  }
+}
+
+function crater(g,k,w,age) {
+  if(age<0) {
+    const t=1+age/w.windup;
+    g.part(k.shadow,t,w.x,w.y,5,1);
+    for(let i=0;i<9;i++) {
+      const a=tau*i/9+t*.45, p=at(w,a,80+(1-t)*182);
+      g.part(k.flame,t,p.x,p.y-50,3,.97,null,a+Math.PI);
+    }
+    g.part(k.plume,t,w.x,w.y-30,5,1);
+    return;
+  }
+  const t=age/.62;
+  for(let i=0;i<9;i++) {
+    const a=tau*i/9+.14*Math.cos(i*7),p=at(w,a,107+48*Math.sin(i*5)+157*ease(t));
+    g.stand(k.boulder,t,p.x,p.y-(54+5*i)*Math.sin(Math.PI*t),i%4?1:2,1-t,p.y,a+t);
+    steam(g,k,p,t,2);
+  }
+  g.part(k.blast,t,w.x,w.y,6,1-t);
+}

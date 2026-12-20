@@ -423,6 +423,65 @@ test('TIDE draws the damaging polygons and holes throughout each tell and on eve
   for(const p of edges.flat()) assert.ok(Math.abs(Math.hypot(p.x-dry[0].x,p.y-dry[0].y)-dry[0].r)<1);
 });
 
+
+function lavaFrame(move,body,target,elapsed) {
+  const w=bossWarning(move,body,target);
+  w.windup=w.span??move.windup;
+  const clock=Math.min(elapsed,w.windup);
+  const state={move:move.shape==='CHASE'?'leap':move.shape==='FALL'?'rocks':null,phase:3,left:w.windup-clock};
+  if(w.parts) {
+    w.clock=clock;
+    for(const [part,p] of w.parts.entries()) {
+      p.done=p.at<=clock;
+      if(p.done) state.impact={...w,part,areas:p.areas,age:elapsed-p.at};
+    }
+    w.areas=w.parts.filter(p=>!p.done).flatMap(p=>p.areas);
+  } else if(!state.left) state.impact={...w,age:elapsed-clock};
+  if(state.left) state.warning=w;
+  return state;
+}
+
+test('FOOT paints only the remaining danger at every beat, with no radial seam or spent glow',()=>{
+  const foot=campaignMechanic(3,6), art=BOSS_FIELDS[foot.field];
+  const bytes=readFileSync(new URL('../'+art.src,import.meta.url));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),art.sha256);
+  assert.ok(bytes.length<=700000);
+  const voices=new Set(),hits=new Set();
+  for(const [name,move] of Object.entries(foot.moves)) {
+    for(const beat of ['WARN','LAND']) bossSound({play(){},playWindup:o=>voices.add(o.archetype),playMove:o=>hits.add(o.archetype)},
+      {...move,move:name,beat,part:0});
+    for(const [body,target] of [[origin,{x:1370,y:1034}],[{x:1184,y:520},{x:1211,y:76}],[origin,{x:65,y:740}]]) {
+      const w=bossWarning(move,body,target);
+      const beats=w.parts?.map(p=>p.at)??[move.windup];
+      for(const elapsed of [0,.13,.54,...beats.flatMap(t=>[t-.01,t,t+.12])]) {
+        const state=lavaFrame(move,body,target,elapsed);
+        const paint=tidePaint(state),danger=state.warning??{areas:[]};
+        const hot=paint.filter(c=>c.op==='fill' && (c.color>>16)>(c.color&255));
+        const polys=hot.flatMap(c=>c.path.filter(([op,a])=>op==='poly' && a[0]?.x!=null).map(([,a])=>a));
+        const fill=hot.flatMap(c=>c.path.filter(([op,a])=>op==='poly' && typeof a[0]==='number')
+          .map(([,a])=>Array.from({length:a.length/2},(_,i)=>({x:a[2*i],y:a[2*i+1]}))));
+        if(state.warning) assert.deepEqual(fill,bossFill(danger,Math.max(0,1-state.left/danger.windup)));
+        assert.deepEqual(polys,danger.areas,name+' '+elapsed);
+        if(!state.warning) assert.equal(hot.length,0,'cold on the final beat');
+        for(let x=50;x<2330;x+=53) for(let y=45;y<1490;y+=47) {
+          const drawn=polys.some(poly=>winding(poly,x,y));
+          assert.equal(drawn,bossContains(danger,{x,y}),name+' '+elapsed);
+          if(!drawn) assert.ok(!fill.some(poly=>winding(poly,x,y)),name+' spent fill '+elapsed);
+          if(state.impact && bossContains(state.impact,{x,y})) assert.ok(!drawn);
+        }
+        if(state.warning && name==='wave') {
+          const strokes=paint.filter(c=>c.op==='stroke');
+          assert.ok(strokes.some(c=>c.path.some(([op])=>op==='circle')));
+          assert.ok(!strokes.some(c=>c.path.some(([op,a])=>op==='poly' && a[0]?.x!=null)));
+        }
+        if(state.warning && name==='stomp') assert.ok(bossHiddenEdge(state,body,256).length);
+      }
+    }
+  }
+  assert.equal(voices.size,5);
+  assert.equal(hits.size,5);
+});
+
 // Record the floor pass, independently of the PB sprites and actor overlays.
 function tidePaint(state) {
   const paint=[], path=[];
@@ -589,6 +648,30 @@ test('actual PB manifests: six standing roots on saver, hand-off at landing, bou
     assert.deepEqual([textures.size,nodes.size],[0,0]);
   }
   const tide=campaignMechanic(2,6);
+  const lava=campaignMechanic(3,6);
+  assert.ok(!(await preloadPbMoveParts(bossArtSources(lava.field))).includes(null));
+  for(const reducedMotion of [true,false]) {
+    const art=createBossArt({PIXI,field:lava.field,ground:layer,front:layer,objects:layer,rich:true,reducedMotion});
+    art.warmPages();
+    let ceiling;
+    for(let repeat=0;repeat<4;repeat++) {
+      for(const move of Object.values(lava.moves)) {
+        const w=bossWarning(move,origin,player);
+        for(const t of [.15,.85,...(w.parts??[]).map(p=>p.at),w.span??move.windup]) {
+          art.draw(lavaFrame(move,origin,player,t),origin,player,t);
+          const d=art.diagnostics();
+          assert.deepEqual(d.misses,[]);
+          assert.ok(d.live>0 && d.live<=d.limit && d.ambient<=22,move.shape+' '+t);
+        }
+      }
+      if(!repeat) ceiling=[textures.size,nodes.size];
+      assert.deepEqual([textures.size,nodes.size],ceiling);
+    }
+    art.draw({action:'DOWN',age:2,phase:3},origin,player,10);
+    assert.equal(art.diagnostics().live,0);
+    art.dispose();art.dispose();
+    assert.deepEqual([textures.size,nodes.size],[0,0]);
+  }
   const shore=await preloadPbMoveParts(bossArtSources(tide.field));
   assert.ok(!shore.includes(null));
   await prepareBossPacks(PIXI,tide.field);

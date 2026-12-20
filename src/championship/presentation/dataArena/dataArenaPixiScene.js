@@ -21,7 +21,7 @@ import { DATA_ARENA_TERRAIN, DATA_ARENA_SCAN, DATA_ARENA_BEACON, DATA_ARENA_GRID
 import { mixColor } from "../battleFx/battleFxLayer.js";
 import { bossWarning } from '../../modes/dataArena/dataArenaBossFight.js';
 import { createBossArt } from './dataArenaBossArt.js';
-import { bossPose, drawBossFloor, drawBossEdge, tideGesture } from './dataArenaBossView.js';
+import { bossPose, drawBossFloor, drawBossEdge, tideGesture, lavaGesture, breathAngle } from './dataArenaBossView.js';
 import { createDataArenaCamera, relayPerformanceShot, GATEKEEPER_HEIGHT } from "./dataArenaCamera.js";
 import { createDataArenaTextures } from "./dataArenaTextures.js";
 import { DATA_ARENA_SEQUENCES } from "./dataArenaRoster.js";
@@ -831,7 +831,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
           const boss = body.zoneBoss ? state.relay.boss : null;
           const tide = boss && MAP.battleFieldId==='field_zb02_01';
-          const pose = boss && !tide ? bossPose(reviewedArena,boss,state.time) : null;
+          const lava = boss && MAP.battleFieldId==='field_zb03_01';
+          const pose = boss && !tide && !lava ? bossPose(reviewedArena,boss,state.time) : null;
           // A unit heading selects an octant without crossing playback's
           // 2 px/s walk threshold. Cast, explicit aim and motion still win.
           const other=boss ? state.player : state.rivals[0];
@@ -876,14 +877,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 direction: aimGesture.direction ?? reviewedDirection(Math.cos(stage.angle), Math.sin(stage.angle)) };
             }
           }
-          if(tide) {
-            const gesture=tideGesture(boss,aim);
+          if(tide || lava) {
+            const gesture=tide?tideGesture(boss,aim):lavaGesture(boss,aim??Math.atan2(vy,vx));
             if(gesture) frontGesture={...gesture,actionId:boss.serial,
               direction:reviewedDirection(Math.cos(gesture.angle),Math.sin(gesture.angle))};
           }
           const playbackInput={frontGesture,time:state.time,hp:seq===DATA_ARENA_SEQUENCES.DOWN?0:body.hp,
-            vx,vy,facing,hit:!(tide && frontGesture) && seq===DATA_ARENA_SEQUENCES.HIT,
-            completeMove:state.relayRules==='pb', hitTime:tide && frontGesture ? null : hitTimes.get(body.id),
+            vx,vy,facing,hit:!((tide || lava) && frontGesture) && seq===DATA_ARENA_SEQUENCES.HIT,
+            completeMove:state.relayRules==='pb', hitTime:(tide || lava) && frontGesture ? null : hitTimes.get(body.id),
             sustainActionId:body.lunge?.actionId ?? (event?.type === 'CAST_RELEASE' &&
               state.projectiles.some(p => p.actionId === event.actionId && !p.dead) ? event.actionId : null),
               attack:!boss && seq===DATA_ARENA_SEQUENCES.ATTACK && !pbMoveBody(body.action?.moveId ?? event?.moveId)?.stationaryPose,castId:pose??body.cast?.actionId??null,sourceCastId:body.action?.id??null,angle:body.cast?.angle??null,
@@ -1631,6 +1632,16 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         const c = Math.cos(sprite.rotation), s = Math.sin(sprite.rotation);
         const waistX=container.x+sprite.x+cx*c-cy*s, waistY=container.y+sprite.y+cx*s+cy*c;
         if (!body.zoneBoss) return {waistX,waistY};
+        const breath=state.relay.boss.warning;
+        if(breath?.shape==='FAN') {
+          // Offset the jaw on the current MA34 cel, including the tail
+          // in the width of the side views. The back view casts behind it.
+          const a=Math.round(breathAngle(breath)*4/Math.PI)*Math.PI/4;
+          const dx=Math.cos(a),dy=Math.sin(a);
+          const x=waistX+(Math.abs(dx)>.38 ? Math.sign(dx)*Math.abs(sprite.scale.x)*trim.width*.40 : 0);
+          const y=waistY+trim.height*Math.abs(sprite.scale.y)*(dy>.38 ? .02:dy<-.38?-.29:-.26);
+          return {waistX,waistY,muzzle:{x,y}};
+        }
         // AW13's grip is on the advancing edge of the *current* trimmed cel.
         // Mirror with the gesture, then apply the actual cast lean and scale.
         const dir=state.relay.boss.warning?.aim ?? state.relay.boss.impact?.aim ?? 0;
@@ -5076,13 +5087,20 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       const tree=state.rivals[0],partner=state.player;
       const move=spec.moves[spec.phases[0].strings[0][0]];
       const w={...bossWarning(move,tree,partner),windup:move.windup};
+      if(w.span) w.windup=w.span;
       bossArt.warmPages();
       const sprite=playerView.sprite, prior=sprite.filters;
       try {
         if(whiteSilFilter) sprite.filters=[whiteSilFilter];
         renderer.render({container:stage.app.stage});
       } finally { sprite.filters=prior; }
-      for (const sample of [{warning:w,left:.16},{impact:{...w,age:.14}}]) {
+      const samples=[{warning:w,left:.16},{impact:{...w,age:.14}}];
+      if(w.shape==='FEET') {
+        const first=w.parts[0];
+        samples[0]={warning:{...w,clock:first.at-.16},left:w.span-first.at+.16};
+        samples[1]={impact:{...w,parts:w.parts.map(p=>({...p,done:true})),clock:w.span,part:1,age:.14}};
+      }
+      for (const sample of samples) {
         stagePatchLife.clear();
         drawBossFloor(stagePatchLife,sample);
         bossArt.draw({...sample,phase:1},tree,partner,0,null);
