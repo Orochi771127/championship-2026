@@ -627,8 +627,8 @@ const STROLL_ITEM_LABELS = Object.freeze({feed:'食物',protein:'蛋白質',medi
 function strollFindText(entry) {
   const item = uiText('【{item} ×{n}】', { item: uiText(STROLL_ITEM_LABELS[entry.reward] ?? entry.reward), n: entry.quantity });
   return entry.kind === 'greeting'
-    ? uiText(entry.relation === 'rival' ? '⚡ {a} 和 {b} 互相打了招呼，一起找到了{item}！' : '🎵 {a} 和 {b} 互相打了招呼，一起找到了{item}！', { a: entry.partnerName, b: entry.partnerBName, item })
-    : uiText('✨ {name} 散步時找到了{item}！', { name: entry.partnerName, item });
+    ? uiText('{a} 和 {b} 互相打了招呼，一起找到了{item}！', { a: entry.partnerName, b: entry.partnerBName, item })
+    : uiText('{name} 散步時找到了{item}！', { name: entry.partnerName, item });
 }
 // Owner 2026-11-03: a find waits in the journal until 收下發現, so the toast says where to collect it.
 function strollFindToastText(entry) {

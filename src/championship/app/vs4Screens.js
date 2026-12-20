@@ -1,3 +1,4 @@
+import { withGameIcon } from "../presentation/uiIconArt.js";
 import { formatList } from "../text/locale.js";
 import {supplementArt} from "../presentation/shopGoodsUiArt.js";
 import {SUPPLY_STACK_MAX} from "../contracts/productSupplements.js";
@@ -535,6 +536,7 @@ export function createShopView({ root, source, onGachaOpen = null }) {
     detailDescription.textContent = selectedRow.supplement?uiText(selectedRow.supplement.id+":effect",{value:selectedRow.supplement.value}):shopItemDescription(selectedRow);
     const cageDefinition = selectedRow.category === "CAGES" ? listCageDefinitions().find((entry) => entry.shopRecordIndex === selectedRow.shopRecordIndex) : null;
     detailSynergy.textContent = cageDefinition ? cageSynergyLabel(cageDefinition.moduleId) : "";
+    if (detailSynergy.textContent) withGameIcon(detailSynergy, "link", 16);
     detailSynergy.hidden = !cageDefinition;
     detailMeta.textContent = uiText("{bits} 位元幣 · 持有 {owned}/{max}", { bits: selectedRow.unitPriceBits, owned: selectedRow.owned, max: selectedRow.maxOwned });
     detailFamily.hidden = !selectedFamily;
@@ -1511,8 +1513,8 @@ function expansionPreviewBays(doc = globalThis.document) {
 // Shop cage card (Owner 2026-10-27): footprint badge, series tag and an
 // effect capsule, read from the same catalog the facility editor uses.
 const CAGE_SERIES_LABELS = Object.freeze({
-  sports: '🔗 運動系', gym: '🔗 健身系', infirmary: '🔗 保健系', garden: '🔗 花園系', volcano: '🔗 火山系', beach: '🔗 海灘系',
-  mountain: '🔗 高山系', grassland: '🔗 草原系', forest: '🔗 森林系', desert: '🔗 沙漠系', snowfield: '🔗 冰原系'
+  sports: '運動系', gym: '健身系', infirmary: '保健系', garden: '花園系', volcano: '火山系', beach: '海灘系',
+  mountain: '高山系', grassland: '草原系', forest: '森林系', desert: '沙漠系', snowfield: '冰原系'
 });
 export function cageSeriesLabel(moduleId) {
   const label = CAGE_SERIES_LABELS[ranchEcologyType(moduleId)];
@@ -1527,7 +1529,7 @@ function decorateShopCageCard(item, art, name, moduleId) {
   badge.setAttribute('aria-label', uiText('{n} 格', { n: cells }));
   art.append(badge);
   const series = cageSeriesLabel(moduleId);
-  if (series) name.append(element('span', 'cm-vs2-shop__series', series));
+  if (series) name.append(withGameIcon(element('span', 'cm-vs2-shop__series', series), 'link', 15));
   const effect = cageUiSummary(moduleId);
   if (effect) {
     // Each part stays whole on a narrow card; the separator ends the line before a break.
@@ -1538,14 +1540,14 @@ function decorateShopCageCard(item, art, name, moduleId) {
   }
 }
 
-/** 「🔗 可連通：…」 from the ranch's own ecology pairs (Owner 2026-10-27). */
+/** 「可連通：…」 from the ranch's own ecology pairs (Owner 2026-10-27). */
 export function cageSynergyLabel(moduleId) {
   const definition = getCageDefinitionByModuleId(moduleId);
   if (!definition) return '';
   const partners = ranchSynergyPartners(moduleId);
   if (partners.type === null) return uiText('固定設施，不與其他設施連通');
-  if (partners.sameTypeOnly) return uiText('🔗 同類連通（對齊安全出口）');
-  return uiText('🔗 可連通：{names}', { names: formatList(partners.names.map((name) => uiText(name))) });
+  if (partners.sameTypeOnly) return uiText('同類連通（對齊安全出口）');
+  return uiText('可連通：{names}', { names: formatList(partners.names.map((name) => uiText(name))) });
 }
 
 export function createCageEditView({ root, source, askToLeave = showChoiceDialog, askToBuy = showChoiceDialog, openExpansionPreview = openRanchExpansionPreview }) {
@@ -1786,7 +1788,7 @@ export function createCageEditView({ root, source, askToLeave = showChoiceDialog
         rowLock.setAttribute('aria-label', uiText('CAGE_TEST_BUY_ROW', { row: row + 1, count: remaining, price: cage.land?.price || landExpansionPrice(cage.landCapacity) || 1000 }));
         rowLock.style.left = `${(left + Math.max(...lockedArt.map(cell=>cell.x)) + 48) / 2 - 22}px`;
         rowLock.style.top = `${Math.min(...lockedArt.map(cell=>cell.y)) + 6}px`;
-        const icon = element('span', 'cm-cage-row-lock__icon', '🔒');
+        const icon = withGameIcon(element('span', 'cm-cage-row-lock__icon'), 'lock');
         icon.setAttribute('aria-hidden', 'true');
         rowLock.append(icon);
         rowLock.addEventListener('click', () => { void rowPurchase.open(row); });
@@ -1852,7 +1854,8 @@ export function createCageEditView({ root, source, askToLeave = showChoiceDialog
         setLabel(cell, 'aria-label', 'CAGE_SLOT_RANK_LOCKED', lockedParams);
         setLabel(cell, 'title', 'CAGE_SLOT_RANK_LOCKED', lockedParams);
       }
-      cell.textContent = uiText(slot.moduleId ? '' : slot.unlocked ? '+' : productGrid ? '' : '🔒');
+      cell.textContent = !slot.moduleId && slot.unlocked ? '+' : '';
+      if (!slot.moduleId && !slot.unlocked && !productGrid) cell.dataset.lockIcon = 'true';
       cell.addEventListener("click", () => {
         if (!slot.unlocked || slot.fixed) return;
         if (slot.moduleId) source.intents.removeCagePlacement(slot.instanceId??slot.moduleId);
@@ -1953,7 +1956,7 @@ export function createCageEditView({ root, source, askToLeave = showChoiceDialog
     if (count !== null) node.append(element('span', 'cm-cage-cart__count', `×${count}`));
     if (placed) node.append(element('span', 'cm-cage-cart__count cm-cage-cart__count--placed', '已放置'));
     const label = cageSynergyLabel(moduleId);
-    if (label) node.append(element('span', 'cm-cage-cart__synergy', label));
+    if (label) node.append(withGameIcon(element('span', 'cm-cage-cart__synergy', label), 'link', 15));
   }
   function applyFilter() {
     const cards = [...tray.children, ...facilities.children].filter((node) => node.dataset?.cells !== undefined);

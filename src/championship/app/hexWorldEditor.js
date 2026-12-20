@@ -1,3 +1,4 @@
+import { withGameIcon } from "../presentation/uiIconArt.js";
 // Hex cage world editor board (Owner direction 2026-10-26; one-screen builder 2026-10-27).
 //
 // Edit mode only: every world position in a pan/zoom viewport, the placed cages
@@ -233,6 +234,7 @@ export function createHexWorldBoard({ source, openLandPurchase, doc = globalThis
   // ---------------------------------------------------------------- feedback
   function say(text, kind = 'info') {
     toast.textContent = text;
+    if (kind === 'locked' || kind === 'connected') withGameIcon(toast, kind === 'locked' ? 'lock' : 'sparkle', 18, doc);
     toast.dataset.kind = kind;
     toast.hidden = false;
     if (toastTimer) clearTimeout(toastTimer);
@@ -381,7 +383,7 @@ export function createHexWorldBoard({ source, openLandPurchase, doc = globalThis
       // No land left: the Lid stays on. Moving a placed cage still works.
       if (layers.get(slot.slotIndex) === 'lid') {
         fx(cellNodes.get(slot.slotIndex), 'denied');
-        say(uiText('🔒 可用土地已用完：開放土地或提升階級，就能放更多設施'), 'locked');
+        say(uiText('可用土地已用完：開放土地或提升階級，就能放更多設施'), 'locked');
         return;
       }
       const fit = fitAt(slot.slotIndex);
@@ -460,7 +462,8 @@ export function createHexWorldBoard({ source, openLandPurchase, doc = globalThis
     const p = hexWorldEditorPoint(state.slotIndex);
     const pill = el(doc, 'span', 'cm-hexworld__verdict', uiText(VERDICT_COPY[state.verdict]));
     pill.dataset.verdict = state.verdict;
-    if (state.gain.length) pill.textContent = uiText('✨ 可連通 {n} 條通道', { n: state.gain.length });
+    if (state.gain.length) pill.textContent = uiText('可連通 {n} 條通道', { n: state.gain.length });
+    if (state.gain.length) withGameIcon(pill, "sparkle", 16, doc);
     pill.style.left = `${p.x + HEX_W / 2}px`;
     pill.style.top = `${p.y - 8}px`;
     board.append(pill);
@@ -654,7 +657,7 @@ export function createHexWorldBoard({ source, openLandPurchase, doc = globalThis
     // A new passage after a placement or a move: the shared edge just opened.
     const opened = before && passages ? passages.connections.filter(c => !before.has(c.id)) : [];
     if (opened.length && /PLACED|MOVED/.test(cage.lastVerdict?.reason ?? '')) {
-      say(uiText('✨ 區域連通！'), 'connected');
+      say(uiText('區域連通！'), 'connected');
       fx(toast, 'sparkle');
     }
   }

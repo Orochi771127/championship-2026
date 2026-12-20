@@ -17,6 +17,7 @@ class Node {
     this.disabled = false;
     this.classList = { add: (name) => { this.className += ` ${name}`; } };
   }
+  prepend(...nodes) { this.children.unshift(...nodes); }
   append(...nodes) { this.children.push(...nodes); }
   replaceChildren(...nodes) { this.children = [...nodes]; }
   setAttribute(name, value) { this.attributes[name] = value; }
@@ -82,7 +83,9 @@ test("each tournament is a cup, a name and its prize, and a shut one says why", 
   const { root, calls } = harness(t);
   const rows = byClass(root, "cm-championship-entry");
   assert.equal(rows.length, 2);
-  assert.deepEqual(textOf(root, "cm-championship-cup"), ["🏆", "🏆"]);
+  const cups = byClass(root, "cm-championship-cup");
+  assert.equal(cups.length, 2);
+  assert.ok(cups.every(c => c.children[0]?.src.endsWith("/trophy.webp") && c.children[0].attributes["aria-hidden"] === "true"));
   assert.deepEqual(textOf(root, "cm-championship-entry__name"), ["冠軍大會", "世界大會"]);
   assert.deepEqual(textOf(root, "cm-championship-prize__digits"), ["50,000", "300,000"]);
   assert.equal(rows[0].disabled, false);

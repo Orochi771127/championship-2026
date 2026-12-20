@@ -1213,7 +1213,7 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   font-size: var(--fs-label);
   font-weight: 800;
 }
-:root[data-theme="arcade"] body .cm-championship-entry__reason:not(:empty)::before { content: "\1F512"; font-size: calc(13px * var(--text-scale, 1)); }
+:root[data-theme="arcade"] body .cm-championship-entry__reason:not(:empty)::before { content: ""; display:inline-block; width:1.25em; height:1.25em; vertical-align:middle; margin-inline-end:.2em; background:url("../../../../assets/production/ui/ui-icons-r2/lock.webp") center / contain no-repeat; font-size: calc(13px * var(--text-scale, 1)); }
 
 /* -- Reduced motion: no scan sweep, no deal-in travel. -- */
 :root[data-theme="arcade"][data-motion="reduced"] .cm-vs5-root .cm-vs5-data-arena::after,

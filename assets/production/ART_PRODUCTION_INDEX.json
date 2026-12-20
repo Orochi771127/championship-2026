@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 919,
+    "registeredRuntimeBundles": 920,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -9589,6 +9589,16 @@
     {
       "assetId": "art:ui:ui-icons:r1",
       "manifestPath": "assets/production/ui/ui-icons-r1/manifest.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "LOCAL_PLAYABLE_PILOT",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:ui:ui-icons:r2",
+      "manifestPath": "assets/production/ui/ui-icons-r2/manifest.json",
       "rightsStatus": "ORIGINAL_GENERATED",
       "productionStatus": "LOCAL_PLAYABLE_PILOT",
       "shippingStatus": "NOT_SHIPPING_READY",

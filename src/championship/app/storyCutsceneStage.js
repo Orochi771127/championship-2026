@@ -1,3 +1,4 @@
+import { withGameIcon } from "../presentation/uiIconArt.js";
 // StoryCutsceneStage (Owner 2026-10-28): a one-screen cinematic stage that plays
 // a validated story chapter (futureSystemsPort.js) beat by beat. The opening
 // prologue uses it today; story-mode chapters reuse it unchanged.
@@ -55,7 +56,7 @@ export function createStoryCutsceneStage({ host, chapter, labels = {}, onComplet
   const skip = el("button", "cm-cutscene__skip");
   skip.type = "button";
   skip.dataset.storyAction = "skip";
-  skip.append(el("span", "cm-cutscene__skip-icon", "⏭"), el("span", "", labels.skip ?? "Skip"));
+  skip.append(el("span", "cm-cutscene__skip-icon", "»"), el("span", "", labels.skip ?? "Skip"));
   top.append(kicker, pips, skip);
 
   const panels = el("div", "cm-cutscene__panels");
@@ -91,7 +92,7 @@ export function createStoryCutsceneStage({ host, chapter, labels = {}, onComplet
       if (picture.slot) img.dataset.comicSlot = picture.slot;
       frame.append(img); figure.append(frame);
       return figure;
-    }) : [(() => { const signal = el("div", "cm-cutscene__signal"); signal.append(el("span", "cm-cutscene__signal-ring"), el("span", "cm-cutscene__signal-ring"), el("span", "cm-cutscene__signal-glyph", "✉")); return signal; })()];
+    }) : [(() => { const signal = el("div", "cm-cutscene__signal"); signal.append(el("span", "cm-cutscene__signal-ring"), el("span", "cm-cutscene__signal-ring"), withGameIcon(el("span", "cm-cutscene__signal-glyph"), "envelope", 52)); return signal; })()];
     panels.dataset.count = String(art.length);
     panels.dataset.camera = effect;
     panels.setAttribute("aria-hidden", "true");
