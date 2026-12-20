@@ -27,7 +27,7 @@ export const CONTEXT_LOSS_ASK_AGAIN_MS = 30000;
 export function createContextLossReload({ isLost, inUse, save, ask, reload, doc = globalThis.document,
   uptime = () => globalThis.performance.now(), setTimer = globalThis.setTimeout.bind(globalThis),
   clearTimer = globalThis.clearTimeout.bind(globalThis) }) {
-  let timer = null, question = null, refused = false;
+  let timer = null, question = null, refused = false, lostAt = 0;
   const onVisible = () => wait();
 
   function stop() {
@@ -61,10 +61,10 @@ export function createContextLossReload({ isLost, inUse, save, ask, reload, doc 
   }
   return Object.freeze({
     /** The context is lost. */
-    arm() { refused = false; wait(); },
+    arm() { refused = false; lostAt = uptime(); wait(); },
     /** The context is back. */
     disarm: stop,
-    /** The player pressed something that needs the lost picture: answer now. */
-    look() { stop(); void due(true); }
+    /** The player pressed something that needs the lost picture: answer now, unless the browser still has its few seconds. */
+    look() { if (uptime() - lostAt < CONTEXT_RESTORE_GRACE_MS) return; stop(); void due(true); }
   });
 }

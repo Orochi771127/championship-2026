@@ -1090,9 +1090,10 @@ function stageInUse() {
   return titleScreen?.hidden === true && (pixiStage?.app.canvas.isConnected === true || mountedScreen === CHAMPIONSHIP_SCREENS.BATTLE_SELECT)
     && !(vnRun && mountedScreen === CHAMPIONSHIP_SCREENS.RAISING_HOME);
 }
-/** True while the picture is gone, and the reload or its question comes at once: no mode may open, or take a stake, on a dead stage. */
+/** True while the picture is gone, and the reload or its question follows: no mode may open, or take a stake, on a dead stage. */
 function refusedByLostStage() {
   if (pixiStage?.contextLost !== true) return false;
+  showGameToast(uiText('畫面停住了'));
   contextLossReload.look();
   return true;
 }
@@ -1104,7 +1105,8 @@ function saveBeforeReload() {
   try { saved = safeSaveRoute()?.()?.phase === 'SAVED'; }
   catch (error) { console.warn(`CHAMPIONSHIP_SAVE_BEFORE_RELOAD: ${error.message}`); }
   // An arena match, a world map trip and a chapter run over a screen that can be saved, but they are in no save until they end.
-  return saved && !dataArenaSession && !worldMapSession && !storyRun && !vnRun;
+  // A room waiting for a friend lives on this page only.
+  return saved && !dataArenaSession && !worldMapSession && !storyRun && !vnRun && !cloudService?.state.activeRoom;
 }
 const contextLossReload = createContextLossReload({
   isLost: () => pixiStage?.contextLost === true,
@@ -5251,7 +5253,7 @@ async function enterWorldMap() {
       // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B: the pick screen's 超頻協議 key; the stake is spent as the trip starts.
       overclock: {
         frame: () => app.getOverclockFrame?.('WORLD') ?? null,
-        start: () => { const started = app.startOverclock('WORLD'); if (started.ok) autosave.request(); else showGameToast(journeyText(`reason.${started.reason}`)); return started; },
+        start: () => { if (refusedByLostStage()) return { ok: false, reason: 'BATTLE_NOT_READY' }; const started = app.startOverclock('WORLD'); if (started.ok) autosave.request(); else showGameToast(journeyText(`reason.${started.reason}`)); return started; },
         clear: () => app.clearOverclock?.('WORLD'),
         text: (key, vars) => journeyText(key, vars)
       },
@@ -5363,7 +5365,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       // Online 3v3 by room number (ONLINE_ARENA_3V3_20261217): no account needed; hidden while no server is set.
       online: onlineConfig.arenaServer ? { server: onlineConfig.arenaServer, tamerName: app.getOpeningState?.()?.trainerName ?? '', enterRoom: room === true && !campaign } : null,
       // Sponsor stake contracts (AWAKENING_OVERDRIVE_20261109): the one armed in the battle menu rides the next cup or relay.
-      sponsor: { begin: (power) => { const result = app.beginArenaSponsorContract?.(power) ?? null;
+      sponsor: { begin: (power) => { if (refusedByLostStage()) return null; const result = app.beginArenaSponsorContract?.(power) ?? null;
           showSponsorNotice(result?.ok ? result : null, result?.ok ? null : app.takeSponsorRefusal?.() ?? null); return result; },
         settle: (stats) => { const settled = app.settleArenaSponsorContract?.(stats) ?? null; autosave?.request('data-arena-sponsor'); return settled; } },
       onExit: restoreBattle,

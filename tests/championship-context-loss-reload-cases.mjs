@@ -125,13 +125,17 @@ test('pressing something that needs the lost picture answers at once, also from 
   const f = fixture({ save: () => false, answer: async () => false });
   f.inUse = false;
   f.guard.arm(); f.guard.look(); await settle();
+  assert.deepEqual(f.calls, [], 'the browser still has its few seconds to bring the picture back');
+  assert.equal(f.timers.length, 1);
+  f.uptime += CONTEXT_RESTORE_GRACE_MS;
+  f.guard.look(); await settle();
   assert.deepEqual(f.calls, ['save', 'ask']);
   assert.equal(f.timers.length, 1, 'the earlier timer is gone');
   await f.fire();
   assert.deepEqual(f.calls, ['save', 'ask'], 'and the screen is left alone again');
 
   const well = fixture();
-  well.lost = false; well.guard.look(); await settle();
+  well.guard.arm(); well.lost = false; well.uptime += CONTEXT_RESTORE_GRACE_MS; well.guard.look(); await settle();
   assert.deepEqual(well.calls, []);
 });
 
@@ -140,16 +144,16 @@ const main = fs.readFileSync(new URL('../src/championship/app/main.js', import.m
 const cut = (from, to) => { const at = main.indexOf(from), end = main.indexOf(to, at); assert.ok(at >= 0 && end > at, from); return main.slice(at, end); };
 function appAnswers(state = {}) {
   const env = { titleHidden: true, connected: true, screen: 'RAISING_HOME', mounted: null, phase: 'SAVED', vnRun: null, storyRun: null, dataArenaSession: null, worldMapSession: null,
-    cloudRestorePending: false, lost: true, looks: 0, saves: 0, ...state };
+    cloudRestorePending: false, room: null, lost: true, looks: 0, toasts: 0, saves: 0, ...state };
   const screens = Object.fromEntries([...main.matchAll(/CHAMPIONSHIP_SCREENS\.([A-Z_]+)/g)].map(([, name]) => [name, name]));
   const save = () => { env.saves++; return { phase: env.phase }; };
   const source = `${cut('const HIDE_SAVE_SCREENS = new Set([', '/**')}${cut('function safeSaveRoute() {', 'function autosaveOnHide')}${cut('function stageInUse() {', 'const contextLossReload =')}
     return { inUse: stageInUse, save: saveBeforeReload, refused: refusedByLostStage };`;
   const names = { CHAMPIONSHIP_SCREENS: screens, app: { getScreen: () => env.screen, save, hasRaisingPresentation: () => false }, mountedScreen: env.mounted ?? env.screen,
-    raisingSource: { getFrame: () => ({ lifecycle: {} }), intents: { requestSave: save } }, titleScreen: { hidden: env.titleHidden }, pixiStage: env.noStage ? null : { contextLost: env.lost, app: { canvas: { isConnected: env.connected } } }, contextLossReload: { look() { env.looks++; } },
+    raisingSource: { getFrame: () => ({ lifecycle: {} }), intents: { requestSave: save } }, titleScreen: { hidden: env.titleHidden }, pixiStage: env.noStage ? null : { contextLost: env.lost, app: { canvas: { isConnected: env.connected } } }, contextLossReload: { look() { env.looks++; } }, showGameToast() { env.toasts++; }, uiText: key => key, cloudService: env.room ? { state: { activeRoom: env.room } } : null,
     recordSessionScreenMounted() {}, vnRun: env.vnRun, storyRun: env.storyRun, dataArenaSession: env.dataArenaSession, worldMapSession: env.worldMapSession, cloudRestorePending: env.cloudRestorePending };
   const answers = new Function(...Object.keys(names), source)(...Object.values(names));
-  if (state.enter) return { refused: answers.refused(), looks: env.looks };
+  if (state.enter) { const refused = answers.refused(); assert.equal(env.toasts, env.looks, 'a refused press always says why'); return { refused, looks: env.looks }; }
   return { inUse: answers.inUse(), keepsAll: answers.save(), saves: env.saves };
 }
 
@@ -162,6 +166,7 @@ test('the game reloads unasked only where a save holds everything', () => {
   for (const open of [{ dataArenaSession: {} }, { dataArenaSession: 'OPENING' }, { worldMapSession: {} }])
     assert.deepEqual(appAnswers({ screen: 'BATTLE_SELECT', ...open }), { inUse: true, keepsAll: false, saves: 1 }, 'a 3v3 match, a cup, a Journey stage or a world map trip');
   assert.equal(appAnswers({ storyRun: {} }).keepsAll, false, 'a chapter on the ranch stage');
+  assert.equal(appAnswers({ screen: 'BATTLE_SELECT', connected: false, room: { roomCode: '1234' } }).keepsAll, false, 'a room waiting for a friend');
   assert.deepEqual(appAnswers({ cloudRestorePending: true }), { inUse: true, keepsAll: true, saves: 0 }, 'a cloud copy on its way is not overwritten');
 });
 
@@ -184,6 +189,9 @@ test('the battle menu is never a dead end: it reloads by itself, and no mode ope
   before('async function startZoneStage(', 'app.startOverclock(');
   before('async function fightWaveRunWave(', 'app.prepareWaveBattle(');
   before('async function runStoryBattle(', 'app.openBattle(');
+  // The world map's partner page and the arena's team page may already be open: the stake itself looks once more.
+  assert.match(main, /start: \(\) => \{ if \(refusedByLostStage\(\)\) return \{ ok: false, reason: 'BATTLE_NOT_READY' \}; const started = app\.startOverclock\('WORLD'\);/);
+  assert.match(main, /begin: \(power\) => \{ if \(refusedByLostStage\(\)\) return null; const result = app\.beginArenaSponsorContract/);
 });
 
 test('the question has the right words, and only its reload key is a yes', async () => {
@@ -211,8 +219,10 @@ test('the stage is watched from its first moment, with or without a ranch clock'
   assert.deepEqual(calls, ['CONTEXT_LOST', 'arm', 'disarm', 'CONTEXT_RESTORED']);
 });
 
-test('the keys belong to the question while it is open over a match or a trip', () => {
+test('the keys belong to the question while it is open over a match, a trip or a story', () => {
   const read = file => fs.readFileSync(new URL(`../src/championship/${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   assert.match(read('app/dataArenaScreen.js'), /window\.addEventListener\("keydown", \(event\) => \{\n    if \(isChoiceDialogOpen\(\)\) return;/);
+  for (const file of ['storyVnTheater.js', 'portraitVnOverlay.js'])
+    assert.match(read(`presentation/story/${file}`), /function onKey\(event\) \{\n    if \(root\.hidden[^\n]*\) return;\n    if \(event\.target\?\.closest\?\.\("dialog"\)\) return;/, file);
   assert.match(read('worldMap/worldMapSession.js'), /if \(busy \|\| !hud\.isConnected \|\| isChoiceDialogOpen\(\) \|\| asking\(\)\) return;/);
 });

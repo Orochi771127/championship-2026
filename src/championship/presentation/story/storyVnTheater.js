@@ -97,6 +97,7 @@ export function createStoryVnTheater({ doc = globalThis.document, host = doc.bod
   }
   function onKey(event) {
     if (root.hidden || disposed) return;
+    if (event.target?.closest?.("dialog")) return; // the keys belong to the question over the story
     if (event.key === "Escape") { event.preventDefault(); if (!log.hidden) showLog(false); else onSkip?.(); return; }
     if ((event.key === "Enter" || event.key === " ") && choices.hidden && layer.hidden && !event.target?.closest?.("button")) { event.preventDefault(); advance(); }
   }
