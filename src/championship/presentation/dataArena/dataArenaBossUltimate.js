@@ -1,3 +1,4 @@
+import { whiteout } from './dataArenaBossOath.js';
 import { bossContains, bossFill, court } from '../../modes/dataArena/dataArenaBossFight.js';
 
 
@@ -245,7 +246,8 @@ export function createUltimate() {
     const hole=!tell && block!==null && block.serial===w.serial;
     const tile=g.mat?.stamp;
     const pack=k.packs[0], tide=pack==='boss-tide', lava=pack==='boss-caldera';
-    surface(g,pack,w,age,t);
+    if(pack==='boss-oath') whiteout(g,w,age,t);
+    else surface(g,pack,w,age,t);
     if(tide && tell && t>.16) {
       const lap=unit((t-.18)/.82);
       const a=g.still?0:tau*(lap-.055*Math.sin(lap*tau));
@@ -261,7 +263,7 @@ export function createUltimate() {
       g.part(k.orb,t,g.waist.waistX-16,g.waist.waistY-4,3,1,1890);
     }
     cue=guardCue(g.state,g.player);
-    surge(g,pack,w,age);
+    if(pack!=='boss-oath') surge(g,pack,w,age);
     if(cue!==null || hole) {
       const size=hole?1:Math.min(2,Math.floor(cue*3));
       const f=hole?2+Math.floor(age*10):cue>.73?0:1;

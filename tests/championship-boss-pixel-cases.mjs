@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs';
 import { campaignMechanic } from '../src/championship/contracts/productCampaign.js';
 import { bossArtPacks, bossArtSources } from '../src/championship/presentation/dataArena/dataArenaBossArt.js';
 import { preloadPbMoveParts, missingPbMoveParts } from '../src/championship/presentation/dataArena/dataArenaPbPartLibrary.js';
+import { bossContains, bossWarning, court } from '../src/championship/modes/dataArena/dataArenaBossFight.js';
+import { drawBossFloor, bossSound } from '../src/championship/presentation/dataArena/dataArenaBossView.js';
+import { oathShield, shieldFront, whiteout } from '../src/championship/presentation/dataArena/dataArenaBossOath.js';
 import { conquestPose } from '../src/championship/presentation/dataArena/dataArenaBossConquest.js';
 import { createUltimate } from '../src/championship/presentation/dataArena/dataArenaBossUltimate.js';
 
@@ -26,8 +29,8 @@ test('the loading barrier decodes both Journey sheets before the first move, inc
       requests.push(url.pathname.split('/').at(-1));
     }
   };
-  for(const [i,pack] of ['boss-grove','boss-tide','boss-caldera','boss-grove'].entries()) {
-    const {field}=campaignMechanic(i%3+1,6);
+  for(const [i,pack] of ['boss-grove','boss-tide','boss-caldera','boss-oath','boss-grove'].entries()) {
+    const {field}=campaignMechanic(i%4+1,6);
     const ids=bossArtSources(field);
     assert.deepEqual(bossArtPacks(field),[pack,'boss-common']);
     assert.ok(missingPbMoveParts(ids).includes(pack));
@@ -99,4 +102,102 @@ test('the fallen gatekeeper holds its terminal cel until results even with reduc
     assert.equal(sprite.alpha,1);
     assert.equal(sprite.y,70);
   }
+});
+
+test('the polar tell follows the live polygons through both contacts and the missing shield lane',()=>{
+  const spec=campaignMechanic(4,6);
+  const marks=[];
+  const pen={poly(points){marks.push(points);return pen;},fill(){return pen;}};
+  for(const name of ['slam','rush','wall','bash','whiteout']) for(let i=0;i<8;i++) {
+    const move=spec.moves[name],a=i*Math.PI/4;
+    const body={x:court.x+155*Math.sin(a),y:court.y+180*Math.cos(a)};
+    const target={x:body.x+335*Math.cos(a),y:body.y+335*Math.sin(a)};
+    const w=bossWarning(move,body,target);
+    w.windup=w.span??move.windup;
+    function sample(s,areas) {
+      marks.length=0;
+      drawBossFloor(pen,s,spec.field);
+      assert.deepEqual(marks.slice(0,areas.length),areas);
+      const painted={areas:marks};
+      for(let y=13.5;y<1536;y+=81) for(let x=19.5;x<2368;x+=87) {
+        const p={x,y};
+        assert.equal(bossContains(painted,p),bossContains({areas},p),name+' '+i+' at '+x+','+y);
+      }
+    }
+    for(const clock of [0,.36,move.windup-.04]) {
+      w.clock=clock;
+      sample({warning:w,left:w.windup-clock},w.areas);
+    }
+    if(name==='slam') {
+      const [disc,rays]=w.parts;
+      assert.equal(rays.areas.length,7);
+      for(const [j,p] of w.parts.entries()) {
+        w.clock=p.at;
+        p.done=true;
+        const impact={...w,areas:p.areas,age:0,part:j};
+        sample({impact},p.areas);
+        if(p===disc) {
+          w.areas=rays.areas;
+          for(const time of [disc.at,disc.at+.35,rays.at-.01]) {
+            w.clock=time;
+            sample({warning:w,impact,left:rays.at-time},rays.areas);
+          }
+        }
+      }
+    } else sample({impact:{...w,age:0}},w.areas);
+  }
+});
+
+test('whiteout samples isolated cracks throughout the tell, including the first frame',()=>{
+  const move=campaignMechanic(4,6).moves.whiteout;
+  const warning=bossWarning(move,court,{x:court.x+200,y:court.y});
+  const cracks=new Set();
+  const mat={stamp(pack,key,frame) {
+    if(!key.startsWith('seam')) return;
+    assert.equal(pack,'boss-oath');
+    assert.ok(frame===1 || frame===3, 'solid tile in the whiteout tell');
+    cracks.add(key);
+  }};
+  for(const t of [0,.1,.25,.65,.95]) {
+    cracks.clear();
+    whiteout({mat},warning,(t-1)*move.windup,t);
+    assert.equal(cracks.size,3);
+  }
+});
+
+test('the shield prop, hit feedback and recovery use the locked facing in all eight directions',()=>{
+  const body={x:1000,y:750};
+  for(let i=0;i<8;i++) {
+    const face=i*Math.PI/4,dx=Math.cos(face),dy=Math.sin(face);
+    const s={face,action:'WALK',age:.2,left:.8,move:'slam'};
+    const player={x:body.x+dx*360,y:body.y+dy*360};
+    const parts=[],g={state:s,player,part:(...p)=>parts.push(p)};
+    const draw=()=>{parts.length=0;oathShield(g,body,0,false);return parts.find(([key])=>key.includes('/hand')||key.endsWith('/held'));};
+    const [key,,x,y]=draw();
+    assert.equal(key,'boss-oath/held');
+    assert.ok((x-body.x)*dx+(y-body.y)*dy>90);
+    assert.equal(shieldFront(s,body,player),true);
+    assert.equal(shieldFront(s,body,{x:body.x-dx*360,y:body.y-dy*360}),false);
+    s.action='REST';
+    assert.equal(shieldFront(s,body,player),false);
+    assert.equal(draw()[0],'boss-oath/handPlanted');
+    s.left=.59;
+    assert.equal(draw()[0],'boss-oath/handLoose');
+    s.action='DOWN';s.age=1.1;
+    assert.equal(Math.abs(draw()[7]),Math.PI/2);
+  }
+});
+
+test('the knight uses five distinct warning and impact voices, with no roar on the phase break',()=>{
+  const spec=campaignMechanic(4,6);
+  const warnings=new Set(),hits=new Set(),played=[];
+  const audio={play:key=>played.push(key),playWindup:v=>warnings.add(v.archetype),playMove:v=>hits.add(v.archetype)};
+  for(const [move,m] of Object.entries(spec.moves)) {
+    for(const beat of ['WARN','LAND']) bossSound(audio,{move,beat,shape:m.shape,windup:m.windup},spec.field);
+  }
+  for(const beat of ['PHASE','BLOCK']) bossSound(audio,{beat},spec.field);
+  assert.equal(warnings.size,5);
+  assert.equal(hits.size,5);
+  assert.deepEqual(played.slice(-2),['shatter','block']);
+  assert.ok(!played.includes('roar'));
 });

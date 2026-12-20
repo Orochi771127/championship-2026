@@ -1,3 +1,4 @@
+import { oathField } from './dataArenaBossOath.js';
 import { courtRatio, court } from '../../modes/dataArena/dataArenaBossFight.js';
 import { createPbPixelBrush } from './dataArenaPbPixelBrush.js';
 import { drawBossFloor } from './dataArenaBossView.js';
@@ -119,6 +120,22 @@ export function createBossMat(PIXI,ground,library,field,pack,still) {
       if(!sprite.visible) return;
       pulses=still?1:Math.floor((state.age??0)*7);
       ctx.clearRect(0,0,canvas.width,canvas.height);
+      if(field===oathField) {
+        drawBossFloor(mask,state,field,{reducedMotion:still});
+        if(!w) return;
+        // Multi-part strike arrays are replaced on every step. Key the
+        // stencil on the first live polygon, which changes at each beat.
+        if(footprint!==w.areas[0]) {
+          footprint=w.areas[0];
+          boundary=new Path2D();
+          for(const area of w.areas)
+            stencil.poly(area.flatMap(p=>[p.x,p.y])).fill({color:0xffffff});
+        }
+        ctx.save();
+        ctx.clip(boundary);
+        clipped=true;
+        return;
+      }
       if(w?.shape==='ALL') {
         if(footprint!==w.areas[0]) {
           footprint=w.areas[0];

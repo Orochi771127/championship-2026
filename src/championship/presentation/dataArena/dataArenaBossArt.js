@@ -1,4 +1,5 @@
-import { conquestPose, conquestEffects, tierFlakes } from './dataArenaBossConquest.js';
+import { oathField, oathKit, oathMoves, oathPose, oathShield, iceWeather, shieldFront } from './dataArenaBossOath.js';
+import { conquestPose, conquestEffects, playerWard, tierFlakes } from './dataArenaBossConquest.js';
 import { createBossMat } from './dataArenaBossMat.js';
 import { breathAngle } from './dataArenaBossView.js';
 import { createUltimate, ultimatePose } from './dataArenaBossUltimate.js';
@@ -44,6 +45,7 @@ const lava = {
   hot:0xffefbe,weak:0x80ffe5
 };
 const fields = {
+  [oathField]:{kit:oathKit,moves:{...oathMoves,ALL:{draw:wholeCourt}}},
   field_zb03_01:{
     kit:lava,
     moves:{FEET:{draw:stomp},ROLL:{draw:fireWave},FAN:{draw:fireBreath},
@@ -103,7 +105,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
   for (const id of bossArtSources(field)) library.prepare(id);
   const limit=rich && !reducedMotion ? 48 : 32;
   let used=0, count=0, peak=0, stands=0, player, disposed=false, reward=null, foot=null, contacts=0;
-  let riseTexture, original, ambient=0, hit=null;
+  let riseTexture, original, ambient=0, hit=null, block=null;
   const opacity=a=>a<.36?.25:a<.76?.5:1;
   const air=(key,x,y,scale,alpha,rotation=0,phase=0)=>{
     if (!key || alpha<=.02) return;
@@ -183,7 +185,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       original=null;
     },
     deploy(view,body,time) {
-      if (reducedMotion) return;
+      if (reducedMotion || field===oathField) return;
       const {sprite,container}=view;
       if (!body.zoneBoss) {
         container.visible=true;
@@ -210,12 +212,20 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
     },
     observe(event,time,state) {
       ultimate.observe(event,state);
-      if(event.type==='RIVAL_HIT') hit={time,open:state?.action==='REST'};
+      if(event.type==='RIVAL_HIT') {
+        hit={time,open:state?.action==='REST'};
+        if(field===oathField && player) {
+          hit.front=shieldFront(state,event,player);
+          hit.angle=Math.atan2(player.y-event.y,player.x-event.x);
+        }
+      }
+      if(event.type==='BOSS_BEAT' && event.beat==='BLOCK') block={time,angle:event.angle};
       if (event.type==='PERFECT_DODGE') reward={time};
       if (event.type==='BOSS_BEAT' && event.beat==='STEP') foot={...event,time};
       if (event.type==='PLAYER_HIT' && event.source==='BOSS_AREA' && !event.guarded) contacts++;
     },
     pose(sprite,state,body) {
+      if(field===oathField) return oathPose(sprite,state,reducedMotion);
       if(conquestPose(sprite,state,reducedMotion)) return;
       if((state.warning??state.impact)?.shape==='ALL' && state.action!=='REST' && state.action!=='DOWN')
         return ultimatePose(sprite,state,field,reducedMotion);
@@ -272,7 +282,11 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       const w=battle.warning??battle.impact, move=row.moves[w?.shape], kit=move?.kit??row.kit;
       relief?.reset();
       const sweep=w?.shape==='ALL' && battle.action!=='DOWN';
-      if(sweep) {
+      if(field===oathField) {
+        if(block && time-block.time>=.28) block=null;
+        oathShield(g,body,time,opening,hit,block);
+        iceWeather(g,battle,time);
+      } else if(sweep) {
         if(backdrop) backdrop.tint=0xffffff;
       } else {
         const level=(battle.phase??1)-1;
@@ -289,13 +303,15 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
         g.warning=w;
         move.draw(g,kit,w,age);
       }
-      if (battle.action==='REST' && !battle.impact) rest(g,kit,body,battle.age);
+      if (kit!==oathKit && battle.action==='REST' && !battle.impact) rest(g,kit,body,battle.age);
       if (foot && time-foot.time>=.29) foot=null;
       if (foot && kit.dust && !reducedMotion) part(kit.dust,(time-foot.time)/.29,foot.x,foot.y,2,.68);
       if (reward && time-reward.time>=.44) reward=null;
       if (reward) rewardGlint(g,kit,player,(time-reward.time)/.44);
       if(hit && time-hit.time>=.29) hit=null;
-      conquestEffects(g,kit,body,time,opening,hit);
+      if(kit===oathKit) {
+        if(battle.action!=='DOWN') playerWard(g);
+      } else conquestEffects(g,kit,body,time,opening,hit);
       tierFlakes(g,body,time);
       mat?.flush();
       peak=Math.max(count,peak);

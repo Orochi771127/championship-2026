@@ -35,6 +35,8 @@ import { juicyPresentationEnabled } from "../presentation/juicy/juicyArt.js";
 
 import { RELAY_ROSTER, relayPartner } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { bossArtSources, prepareBossPacks } from '../presentation/dataArena/dataArenaBossArt.js';
+import { oathField, knockTimes, shieldFront } from '../presentation/dataArena/dataArenaBossOath.js';
+import { bossContains } from '../modes/dataArena/dataArenaBossFight.js';
 import { bossSound } from '../presentation/dataArena/dataArenaBossView.js';
 import { RELAY_MAP_IDS } from '../modes/dataArena/dataArenaRelayMaps.js';
 import { databaseHeroPortrait, databaseHeroFace } from '../presentation/databaseHeroPortraits.js';
@@ -1528,8 +1530,37 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       moveId: moveId ?? null
     };
   }
+  // The whole-field move: a gold ring closes on the guard key and reaches it the moment a guard will hold until the blow.
+  // The first one of a fight also says what to do.
+  let sweepTold=false, guardRing=null;
+  function tellSweep() {
+    sweepTold=true;
+    const line=el('div','da-sweep-line',t('relay.bossSweep'));
+    root.append(line);
+    setTimeout(()=>line.remove(),3200);
+  }
+  function guardTiming(state) {
+    const boss=state.relay?.boss, w=boss?.action==='WARN' ? boss.warning : null, p=state.player;
+    const sweep=w?.shape==='ALL' && state.controlMode!=='AUTO';
+    if(sweep && !sweepTold) tellSweep();
+    const key=touchActive ? guardTouchButton : hudRefs.guard;
+    const due=sweep && key && boss.left>0 && boss.left<=1.5 && !(p.guardCooldown>0) && bossContains(w,p);
+    if(!due) { if(guardRing) guardRing.hidden=true; return; }
+    if(!guardRing?.isConnected) { guardRing=el('i','da-guard-ring'); guardRing.hidden=true; root.append(guardRing); }
+    if(guardRing.hidden) {
+      // Beside the key, not in it: the key is cut to its shield shape and would cut the ring too.
+      const box=key.getBoundingClientRect(), own=root.getBoundingClientRect(), size=Math.max(box.width,box.height)+10;
+      Object.assign(guardRing.style,{width:`${size}px`,height:`${size}px`,left:`${box.x+box.width/2-own.x-size/2}px`,top:`${box.y+box.height/2-own.y-size/2}px`});
+      guardRing.hidden=false;
+    }
+    const k=Math.max(0,(boss.left-.45)/1.05);
+    guardRing.classList.toggle('is-now',k===0);
+    guardRing.style.transform=`scale(${(1+1.2*k).toFixed(3)})`;
+    guardRing.style.opacity=String(1-.4*k);
+  }
   const relayFilmed = () => gameMode === "RELAY" && relayTrial;
-  let bossLandingPlayed=false;
+  const oath=bossStage && campaign.mechanic.field===oathField;
+  let bossLandingPlayed=false, knocks=0, shieldFell=false;
   function handleEvents(events) {
     if (qa && events.length) {
       qaRecentEvents.push(...events.map(event => ({ ...event, matchId })));
@@ -1615,7 +1646,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'DECOY_BREAK': audio?.playImpact({ guardBreak: true }); break;
         case 'SUDDEN_DEATH': audio?.play('warn'); banner(t('relay.suddenDeathShort'), 'warn', 2000); break;
         // STAGE_MECHANICS_20261215: the stage's rule is named as the fight opens; a patch or thorn row that grows back is heard.
-        case 'BOSS_BEAT': bossSound(audio,event); break;
+        case 'BOSS_BEAT': bossSound(audio,event,campaign?.mechanic?.field); break;
         case 'STAGE_MECHANIC':
           if (event.phase === 'START' && campaign?.mechanicLabel) {
             if (event.kind === 'PATCHES') audio?.playMove({ archetype: 'GROUND_SPIKES', element: event.id === 'MUD' ? 'earth' : 'nature' });
@@ -1632,7 +1663,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'SUPER_CORE_ACTIVE': audio?.play('level'); tactical(t('arena.SUPER_CORE.active'), { tone: 'good', ms: 2400 }); break;
         case 'RIVAL_KO': audio?.play('kill'); break;
         case 'RELAY_INTRO': {
-          if (bossStage) { bossLandingPlayed=false; audio?.play('slam'); break; }
+          if (bossStage) {
+            bossLandingPlayed=shieldFell=sweepTold=false;
+            knocks=0;
+            if(!oath) audio?.play('slam');
+            break;
+          }
           // 3v3 trial: name the rival's style (流派) for this match.
           // ...and the AI player who brings it (its name from the text dictionary, in the reader's language).
           const rs = sim?.getSnapshot?.()?.relay?.rivalStyle ?? null, style = rs?.id ?? null;
@@ -1739,12 +1775,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "PLAYER_RESPAWN": tactical(t("toast.respawn"), { tone: "good" }); break;
         case "ROUND_INTRO": {
           const final = event.round === event.rounds - 1;
-          audio?.play("warn");
+          if(!oath) audio?.play("warn");
           banner(t(final ? "round.final" : "round.intro", { round: event.round + 1, name: rivalName(event.rivalId) }), final ? "boss" : "phase", DATA_ARENA_TOURNAMENT.introSeconds * 1000 - 300);
           music?.setScene(selectDataArenaMusic(gameMode === "RELAY" ? "TOURNAMENT" : gameMode, campaign?.mechanic), `arena:${matchId}`);
           break;
         }
-        case "ROUND_START": audio?.play("roar"); if (!bossStage) banner(t("round.fight"), "good", 900); break;
+        case "ROUND_START": if(!oath) audio?.play("roar"); if (!bossStage) banner(t("round.fight"), "good", 900); break;
         case "ROUND_WON": audio?.play("capture"); banner(t(event.reason === "TIME" ? "round.wonTime" : "round.won"), "good", 2000); break;
         case "ROUND_LOST": audio?.play("slam"); banner(t(event.reason === "TIME" ? "round.lostTime" : "round.lost"), "boss", 2000); break;
         case "CAST_REFUSED": {
@@ -1799,6 +1835,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "CANCEL": if (event.rule === "BARRIER_BLOCKS_SHOT") { audio?.playImpact({ guarded: true, pan: panOf(event.x) }); toast(t("fct.blocked"), { x: event.x, y: event.y - 40, tone: "good", key: "blocked", gap: 1200 }); } break;
         case "RIVAL_HIT": {
           if(bossStage) {
+            if(oath) {
+              const {player,relay}=sim.getState();
+              if(!shieldFront(relay.boss,event,player)) {
+                audio?.playImpact({amount:38,guarded:false,pan:panOf(event.x)});
+                audio?.play('crack');
+              }
+              break;
+            }
             const exposed=sim.getState().relay.boss.action==='REST';
             if(exposed) audio?.play('crack');
             audio?.playImpact({amount:exposed?38:6,guarded:!exposed,pan:panOf(event.x)});
@@ -2013,6 +2057,15 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (bossStage) {
       measureHill();
       const boss=state.relay?.boss;
+      if(oath && state.tournament?.status==='INTRO' && state.time>=knockTimes[knocks]) {
+        knocks++;
+        audio?.play('block');
+      }
+      if(oath && boss?.action==='DOWN' && !shieldFell && boss.age>=.25) {
+        shieldFell=true;
+        audio?.play('block');
+      }
+      guardTiming(state);
       if(boss?.action==='DOWN' && !bossLandingPlayed && boss.age>=.5) {
         bossLandingPlayed=true;
         audio?.play('slam');

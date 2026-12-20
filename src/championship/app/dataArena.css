@@ -2221,3 +2221,23 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   }
   &[data-input="mouse"] .da-hud__center { left:calc(50% + min(24%, 255px) + 15px); transform:none; }
 }
+
+/* Keep the shared attack key on one composited layer. Changing its
+   shadow on the first reduced-motion press can stall rasterization. */
+@media (prefers-reduced-motion: reduce) {
+  .da-root[data-mode="RELAY"][data-input="touch"] .da-touch__buttons .da-tbtn.da-tbtn--basic {
+    will-change: opacity;
+    &:is(.is-pressed, :active) {
+      transform: none;
+      box-shadow: var(--ax-hl), 0 5px 0 var(--shade), 0 5px 0 3px var(--ax-ink);
+      opacity: .72;
+    }
+  }
+}
+
+/* The gatekeeper's whole-field move: a gold ring closes on the guard key. At the key, guard now. */
+.da-guard-ring { position:absolute; z-index:40; box-sizing:border-box; border-radius:50%; pointer-events:none; border:5px solid #ffd34d; box-shadow:0 0 0 2px var(--ax-ink,#15131c), inset 0 0 0 2px var(--ax-ink,#15131c); will-change:transform,opacity; }
+.da-guard-ring[hidden] { display:none; }
+.da-guard-ring.is-now { border-color:#fff; box-shadow:0 0 0 3px var(--ax-ink,#15131c), 0 0 0 7px #ffd34d, inset 0 0 0 2px var(--ax-ink,#15131c); }
+.da-sweep-line { position:absolute; z-index:40; left:50%; top:calc(max(8px, env(safe-area-inset-top)) + 46px); transform:translateX(-50%); box-sizing:border-box; max-width:calc(100% - 24px); padding:5px 14px 6px; pointer-events:none;
+  border:2px solid var(--ax-ink,#15131c); border-radius:12px; background:#fffdf8; box-shadow:0 4px 0 #b9a98c, 0 4px 0 2px var(--ax-ink,#15131c); color:#1d1a26; font-weight:900; font-size:calc(14px * var(--text-scale-hud, 1)); line-height:1.3; text-align:center; }

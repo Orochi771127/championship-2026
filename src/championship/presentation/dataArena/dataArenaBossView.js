@@ -1,3 +1,4 @@
+import { oathField, oathFloor, oathSound } from './dataArenaBossOath.js';
 import { bossFill, bossWet, court, courtRatio } from '../../modes/dataArena/dataArenaBossFight.js';
 import { ultimateFloor } from './dataArenaBossUltimate.js';
 
@@ -214,6 +215,7 @@ export function breathAngle(w) {
 export function drawBossFloor(g, state, field, {reducedMotion=false}={}) {
   const w=state.warning??state.impact;
   if (state.action==='DOWN') return;
+  if(w && field===oathField) return oathFloor(g,state,w);
   if(w?.shape==='ALL') return ultimateFloor(g,w,state.left,!!state.warning,field,reducedMotion);
   if (!state.warning?.dry && state.dry) {
     for(const [i,p] of state.dry.entries()) sand(g,p,i,.26,false);
@@ -309,7 +311,8 @@ export function tideGesture(state,angle) {
   return {pose:'charge',phase:Math.min(1,Math.max(0,1-left/.84)),angle:facing};
 }
 
-export function bossSound(audio, event) {
+export function bossSound(audio, event, field) {
+  if(field===oathField) return oathSound(audio,event);
   if(event.beat==='KNEEL') { audio?.play('slam'); return audio?.play('perfect'); }
   if(event.beat==='PHASE') { audio?.play('crack'); return audio?.play('roar'); }
   if(event.shape==='ALL' && (event.beat==='WARN'||event.beat==='LAND')) {

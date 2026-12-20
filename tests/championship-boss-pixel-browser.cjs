@@ -71,7 +71,7 @@ module.exports=async function checkBossPixels(zone) {
         const warn=b.warning && !tell && b.left<=.37;
         const land=b.impact?.age===0;
         if(!warn && !land && i%8) continue;
-        render(b,body,partner,i/60,warn?name+' tell':land && !hit?name+' impact':null);
+        render(b,body,partner,i/60,warn?name+' tell':land && (!hit || b.impact.shape==='CRACK')?name+' impact'+(b.impact.shape==='CRACK'?b.impact.part:''):null);
         if(warn) tell=true;
         if(land) hit=true;
       }

@@ -339,7 +339,7 @@ export function isMartialMove(id) { return movePacks[id] === "martial"; }
 const packSources = new Map(), packLoads = new Map();
 // Non-selectable gatekeeper sheets participate in the same eviction and
 // in-flight load set as the team's moves. Never treat arbitrary ids as URLs.
-const encounterPacks = new Set(['boss-grove','boss-tide','boss-caldera','boss-common']);
+const encounterPacks = new Set(['boss-grove','boss-tide','boss-caldera','boss-oath','boss-common']);
 const packNamesOf = id => { const names = encounterPacks.has(id) ? id : movePacks[id]; return names ? [].concat(names) : []; };
 async function fetchPackSource(pack) {
   const root = new URL(ATLAS_DIRECTORY, document.baseURI);

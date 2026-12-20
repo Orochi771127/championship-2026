@@ -19,6 +19,7 @@ import { canvasFonts } from '../../text/zhHans.js';
 import { voltInkRays } from "./dataArenaVoltPixelArt.js";
 import { DATA_ARENA_TERRAIN, DATA_ARENA_SCAN, DATA_ARENA_BEACON, DATA_ARENA_GRID_RULES } from "../../modes/dataArena/dataArenaConfig.js";
 import { mixColor } from "../battleFx/battleFxLayer.js";
+import { oathField, oathGesture, shieldFront } from './dataArenaBossOath.js';
 import { bossWarning } from '../../modes/dataArena/dataArenaBossFight.js';
 import { conquestGesture, fallRate } from './dataArenaBossConquest.js';
 import { createBossArt } from './dataArenaBossArt.js';
@@ -855,7 +856,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           const boss = body.zoneBoss ? state.relay.boss : null;
           const tide = boss && MAP.battleFieldId==='field_zb02_01';
           const lava = boss && MAP.battleFieldId==='field_zb03_01';
-          const pose = boss && !tide && !lava ? bossPose(reviewedArena,boss,state.time) : null;
+          const oath = boss && MAP.battleFieldId===oathField;
+          const pose = boss && !tide && !lava && !oath ? bossPose(reviewedArena,boss,state.time) : null;
           // A unit heading selects an octant without crossing playback's
           // 2 px/s walk threshold. Cast, explicit aim and motion still win.
           const other=boss ? state.player : state.rivals[0];
@@ -900,7 +902,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 direction: aimGesture.direction ?? reviewedDirection(Math.cos(stage.angle), Math.sin(stage.angle)) };
             }
           }
-          const conquest=boss && conquestGesture(boss,MAP.battleFieldId,state.tournament?.status==='INTRO',
+          const conquest=oath ? oathGesture(boss,state.tournament?.status==='INTRO',reducedMotion)
+            : boss && conquestGesture(boss,MAP.battleFieldId,state.tournament?.status==='INTRO',
             state.time,aim??Math.atan2(vy,vx),reducedMotion);
           const sweep=conquest || boss && ultimateGesture(boss,MAP.battleFieldId);
           if(sweep || tide || lava) {
@@ -2080,19 +2083,19 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       makeText, numberLayer, recycle, bossCourt: Boolean(bossArt)
     });
   }
-  function damageNumber(x, y, amount, tint, key = null) {
+  function damageNumber(x, y, amount, tint, key = null, blocked = false) {
     if (!(amount >= 1)) return;
     const rounded = Math.round(amount);
     // 3v3 trial: every hit of one attack on one body counts up a single number (PB style), however far the number
     // has floated or the body has been pushed; it re-pops over the body on each hit.
-    const same = key ? numbers.find((n) => !n.word && n.key === key && n.age < 0.9) : null;
+    const same = key ? numbers.find((n) => !n.word && n.blocked===blocked && n.key === key && n.age < 0.9) : null;
     if (same) {
       same.total += rounded; same.text.text = String(same.total); same.text.style.fill = tint;
       same.age = 0; same.bump = 0.14; same.x = x; same.y = y; same.vx = 0; same.vy = reducedMotion ? -24 : -135;
       return;
     }
     // PB-Rank Rapid Multi-Hit / Stream Damage Merging: merge hits within 48px & 0.62s into one bumped total!
-    const recent = numbers.find((n) => !n.word && n.age < 0.62 && Math.hypot(n.x - x, n.y - y) < 48);
+    const recent = numbers.find((n) => !n.word && n.blocked===blocked && n.age < 0.62 && Math.hypot(n.x - x, n.y - y) < 48);
     if (recent) {
       recent.total = (recent.total ?? (Number(recent.text.text) || 0)) + rounded;
       recent.text.text = String(recent.total);
@@ -2106,7 +2109,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const text = numberPool.pop() ?? makeText(false);
     text.text = String(rounded); text.style.fill = tint; text.visible = true; text.alpha = 1;
     const offset = stackOffset(x, y), side = offset.x > 0 ? 1 : offset.x < 0 ? -1 : (numbers.length % 2 ? 1 : -1);
-    numbers.push({ text, key, total: rounded, bump: 0.12, x: x + offset.x, y: y + offset.y, vx: reducedMotion ? 0 : side * 46, vy: reducedMotion ? -30 : -270, age: 0, life: 0.8, gravity: 720 });
+    numbers.push({ text, key, blocked, total: rounded, bump: 0.12, x: x + offset.x, y: y + offset.y, vx: reducedMotion ? 0 : side * 46, vy: reducedMotion ? -30 : -270, age: 0, life: 0.8, gravity: 720 });
   }
   /** A short word beside a body: a dodge is an icy italic with one trailing afterimage, gone in 450 ms. */
   // 3v3 trial: the screen shakes as much as the move itself does (its reference shake: 89 of 324 moves do not shake
@@ -2155,7 +2158,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       if (n.bump > 0) n.bump = Math.max(0, n.bump - dt);
       n.text.position.set(n.x, n.y);
       const popScale = n.bump > 0 ? 1 + (n.bump / 0.14) * 0.55 : (n.age < 0.1 ? (n.word ? 1.3 - 3 * n.age : 1.7 - 7 * n.age) : 1);
-      n.text.scale.set(n.opening ? 2 : reducedMotion ? 1 : popScale);
+      n.text.scale.set(n.opening ? 2 : n.blocked ? .75 : reducedMotion ? 1 : popScale);
       n.text.alpha = t > 0.7 ? (1 - t) / 0.3 : 1;
       if (n.ghost) { n.ghost.position.set(n.x - n.vx * 0.06, n.y - n.vy * 0.06); n.ghost.scale.copyFrom(n.text.scale); n.ghost.alpha = n.text.alpha * 0.35; }
     }
@@ -3738,7 +3741,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "RIVAL_HIT": {
           const hitAng = Math.atan2(event.y - state.player.y, event.x - state.player.x);
           if (!purePixelFx && !atlasContact && event.cause !== "LASER" && !(kitShots && relayMode)) { burst(event.x, event.y - 30, { count: 5, speed: 220, tint: 0xffd0d0 }); contact(event.x, event.y - 30, 0xffb070); }
-          damageNumber(event.x, event.y - 56, event.amount, event.guarded ? 0xffe08a : 0xffffff, state.relayRules === 'pb' && event.contact?.actionId != null ? `R:${event.contact.actionId}` : null);
+          const blocked = MAP.battleFieldId===oathField && shieldFront(state.relay.boss,event,state.player);
+          damageNumber(event.x, event.y - 56, event.amount, blocked ? 0xadb5bf : event.guarded ? 0xffe08a : 0xffffff,
+            state.relayRules === 'pb' && event.contact?.actionId != null ? `R:${event.contact.actionId}` : null,blocked);
           if(bossArt) break;
           const struckR = struckAt((state.rivals ?? []).find(r => r.id === event.contact?.targetId) ?? (state.rivals ?? []).find(r => Math.hypot(r.x - event.x, r.y - event.y) < 2), event.x, event.y);
           heavyHit(event.amount, struckR.x, struckR.y, { angle: hitAng, guarded: event.guarded, side: "player", moveId: hitSource(event, 'player')?.moveId ?? null, ultimate: hitSource(event, 'player')?.ultimate,
@@ -4756,7 +4761,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     if (state.relay?.boss) {
       stagePatchLife.clear();
       bossEdge.clear();
-      if(state.relay.boss.warning?.shape!=="ALL") drawBossEdge(bossEdge,state.relay.boss,state.rivals[0],GATEKEEPER_HEIGHT);
+      if(MAP.battleFieldId!==oathField && state.relay.boss.warning?.shape!=="ALL") drawBossEdge(bossEdge,state.relay.boss,state.rivals[0],GATEKEEPER_HEIGHT);
       bossArt.draw(state.relay.boss,state.rivals[0],state.player,state.time,rivalViews.get(state.rivals[0].id)?.waistPoint(),
         state.tournament?.status==='INTRO',playerView.waistPoint());
     }

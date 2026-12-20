@@ -9653,6 +9653,16 @@
       "shippingReady": false
     },
     {
+      "assetId": "art:arena:pb-parts:boss-oath",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/boss-oath.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
       "assetId": "art:ui:ui-icons:r1",
       "manifestPath": "assets/production/ui/ui-icons-r1/manifest.json",
       "rightsStatus": "ORIGINAL_GENERATED",

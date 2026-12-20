@@ -114,6 +114,10 @@ export function conquestEffects(g,k,b,time,opening,hit) {
       g.part('boss-common/hit'+(hit.open?2:0),.34+t*.65,x,y,3,1,2040);
     }
   }
+  playerWard(g);
+}
+
+export function playerWard(g) {
   if((g.player.guardTimer>0 || g.player.barrier>0) && !g.ultimate.shielded()) {
     const u=unit(1-(g.player.guardTimer||.3)/.5);
     ward(g,0,u<.12?0:u<.8?1:4);
