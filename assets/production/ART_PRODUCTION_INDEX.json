@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 906,
+    "registeredRuntimeBundles": 908,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -9611,6 +9611,26 @@
       "shippingReady": false,
       "maturity": "STORY_BUST_EXPRESSIONS_ORIGINAL_LOSSY_WEBP",
       "scope": "Story theatre only. Original cast poses and expressions. Local review, no commercial clearance."
+    },
+    {
+      "assetId": "art:ui:ui-icons:r1",
+      "manifestPath": "assets/production/ui/ui-icons-r1/manifest.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "LOCAL_PLAYABLE_PILOT",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
+    },
+    {
+      "assetId": "art:ui:title-plates:r1",
+      "manifestPath": "assets/production/ui/title-plates-r1/manifest.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "LOCAL_PLAYABLE_PILOT",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false
     }
   ]
 }

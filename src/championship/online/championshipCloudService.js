@@ -15,7 +15,7 @@
 
 import { resolveOnlineServiceConfig, ONLINE_OAUTH_PROVIDERS } from "./onlineServiceConfig.js";
 import { createLocalSimulationAdapter, LOCAL_SIMULATION_MODE } from "./localSimulationMode.js";
-import { buildCloudSaveEnvelope, confirmsSync, sha256Hex, summarizeSaveText } from "./cloudSaveEnvelope.js";
+import { cloudSaveText, buildCloudSaveEnvelope, confirmsSync, sha256Hex, summarizeSaveText } from "./cloudSaveEnvelope.js";
 import { chooseAccountSave } from "./accountSaveFollow.js";
 import { loadSupabaseLibrary } from "./supabaseLoader.js";
 import { createSupabaseAdapter, SUPABASE_MODE } from "./supabaseMode.js";
@@ -305,7 +305,7 @@ export function createChampionshipCloudService({
       // A first upload of this save that never arrived is tried again. It is sent without a known revision, so
       // the server takes it only while the account still has no copy; otherwise it answers CONFLICT and the player chooses.
       if (!baseline && !unconfirmedFirstUpload(saveText)) return Object.freeze({ ok: false, reason: "NOT_MATCHED" });
-      if (baseline && await sha256Hex(saveText) === baseline.contentSha256) return Object.freeze({ ok: true, unchanged: true });
+      if (baseline && await sha256Hex(cloudSaveText(saveText)) === baseline.contentSha256) return Object.freeze({ ok: true, unchanged: true });
       try { return await this.backupNow(saveText); }
       catch (error) { emit({ syncState: state.online ? "FAILED" : "OFFLINE" }); return Object.freeze({ ok: false, reason: error?.reason ?? "NETWORK" }); }
     },
@@ -325,7 +325,7 @@ export function createChampionshipCloudService({
       if (!baseline || !state.online) return false;
       const a = await adapter(); await identityFor();
       const cloud = await a.downloadSave();
-      const moved = cloud?.ok === true && cloud.serverRevision !== baseline.serverRevision && cloud.contentSha256 !== baseline.sentSha256 && cloud.contentSha256 !== await sha256Hex(saveText);
+      const moved = cloud?.ok === true && cloud.serverRevision !== baseline.serverRevision && cloud.contentSha256 !== baseline.sentSha256 && cloud.contentSha256 !== await sha256Hex(cloudSaveText(saveText));
       if (moved) noteSuperseded();
       return moved;
     },
@@ -339,7 +339,7 @@ export function createChampionshipCloudService({
       if (found && found.ok !== true && found.reason !== "NO_CLOUD_SAVE") throw Object.assign(new Error(found.message ?? found.reason ?? "NETWORK"), { reason: state.online ? found.reason ?? "NETWORK" : "NETWORK" });
       const cloud = found?.ok === true ? found : null, note = readEntry(CLOUD_BASELINE_ENTRY), saveId = saveText ? saveIdOfText(saveText) : null;
       const baseline = note && saveId && note.userId === (state.identity?.userId ?? null) && note.saveId === saveId ? note : null;
-      const local = saveText ? { sha256: await sha256Hex(saveText), updatedAt: summarizeSaveText(saveText).updatedAt ?? null } : null;
+      const local = saveText ? { sha256: await sha256Hex(cloudSaveText(saveText)), updatedAt: summarizeSaveText(saveText).updatedAt ?? null } : null;
       return Object.freeze({ action: chooseAccountSave({ local, baseline, cloud }), cloud });
     },
     /**

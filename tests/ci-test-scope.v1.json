@@ -585,6 +585,7 @@
     "tests/championship-talent-tree-cases.mjs",
     "tests/championship-tamer-emblems-cases.mjs",
     "tests/championship-tamer-info-cases.mjs",
+    "tests/championship-tamer-titles-cases.mjs",
     "tests/championship-tamer-level-unlocks-cases.mjs",
     "tests/championship-tamer-skill-cards-cases.mjs",
     "tests/championship-tamer-talents-cases.mjs",

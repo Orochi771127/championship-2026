@@ -1,3 +1,6 @@
+import { describeTitle } from "../contracts/tamerTitles.js";
+import { showHant } from "../text/zhHans.js";
+import { uiIconSrc } from "./uiIconArt.js";
 // 📸 Tamer brag card generator (OWNER_APPROVED_ADAPTATION 2026-10-29).
 //
 // Draws a shareable poster of the player's tamer licence on an offscreen 2D
@@ -64,6 +67,7 @@ export function normalizeBragCardData(input = {}, locale = getLocale()) {
     tamerCode: normalizeTamerCode(input.tamerCode),
     roomCode: /^[0-9]{4,6}$/.test(roomCode) ? roomCode : null,
     playUrl: clip(input.playUrl, 64) || null,
+    wornTitle: describeTitle(input.wornTitle, locale),
     frame: Object.hasOwn(BRAG_CARD_FRAMES, String(input.frame)) ? String(input.frame) : null,
     partner: partner ? Object.freeze({
       name: clip(partner.name, 20) || null,
@@ -109,7 +113,8 @@ function label(ctx, value, x, y, { size = 18, weight = 800, color = "#ffffff", a
   fit(ctx, value, maxWidth, size, min, weight, family);
   ctx.textAlign = align; ctx.textBaseline = "alphabetic"; ctx.fillStyle = color;
   if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = 18; }
-  ctx.fillText(value, x, y);
+  if (Number.isFinite(maxWidth)) ctx.fillText(value, x, y, maxWidth);
+  else ctx.fillText(value, x, y);
   ctx.restore();
 }
 /** A small decorative bar pattern from the friend code; ornament only, not a scannable code. */
@@ -213,17 +218,18 @@ function drawTitle(ctx, L, data) {
   ctx.restore();
 }
 
-function drawRibbon(ctx, L, data) {
+function drawRibbon(ctx, L, data, icons) {
   const { x, y, w, h } = L.ribbon, center = L.align === "center";
   ctx.save();
   ctx.beginPath(); ctx.moveTo(x + 14, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w - 14, y + h); ctx.lineTo(x, y + h); ctx.closePath();
   if (data.victory) {
     ctx.fillStyle = linear(ctx, x, y, x + w, y, ["#7a0f2b", "#ff3d6e", "#ffb347", "#7a0f2b"]); ctx.fill();
-    const line = `🏆 VICTORY · ${socialText("cardVictory", {}, data.locale)}${data.victory.matchTitle ? ` · ${data.victory.matchTitle}` : ""}`;
-    label(ctx, line, center ? x + w / 2 : x + 24, y + h * 0.7, { size: 20, color: "#fff7e0", align: center ? "center" : "left", maxWidth: w - 48, glow: "rgba(255, 90, 120, 0.9)" });
+    const line = `VICTORY · ${socialText("cardVictory", {}, data.locale)}${data.victory.matchTitle ? ` · ${data.victory.matchTitle}` : ""}`;
+    if (icons.trophy) ctx.drawImage(icons.trophy.image, x + 18, y + (h - 26) / 2, 26, 26);
+    label(ctx, line, center ? x + w / 2 : x + 48, y + h * 0.7, { size: 20, color: "#fff7e0", align: center ? "center" : "left", maxWidth: w - 96, glow: "rgba(255, 90, 120, 0.9)" });
   } else {
     ctx.fillStyle = "rgba(110, 231, 255, 0.12)"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = alpha(CYAN, 0.6); ctx.stroke();
-    label(ctx, `◆ TAMER LICENSE · ${socialText("cardLicense", {}, data.locale)}`, center ? x + w / 2 : x + 24, y + h * 0.68, { size: 17, weight: 800, color: CYAN, align: center ? "center" : "left", maxWidth: w - 48 });
+    label(ctx, `TAMER LICENSE · ${socialText("cardLicense", {}, data.locale)}`, center ? x + w / 2 : x + 24, y + h * 0.68, { size: 17, weight: 800, color: CYAN, align: center ? "center" : "left", maxWidth: w - 48 });
   }
   ctx.restore();
 }
@@ -279,10 +285,55 @@ function drawHero(ctx, L, data, portrait) {
   ctx.restore();
 }
 
-function drawTamer(ctx, L, data) {
+export const titlePlateSrc = material => "assets/production/ui/title-plates-r1/" + material + ".webp";
+
+// Identical three slices and lettering for the exported PNG and live preview.
+function drawPlate(ctx, title, art, w, locale) {
+  ctx.save();
+  if (art) {
+    ctx.drawImage(art.image, 0, 0, 144, 108, 0, 0, 56, 56);
+    ctx.drawImage(art.image, 144, 0, 432, 108, 56, 0, w - 112, 56);
+    ctx.drawImage(art.image, 576, 0, 144, 108, w - 56, 0, 56, 56);
+  }
+  const name = showHant(title.name, locale), max = w - 90;
+  fit(ctx, name, max, 27, 18);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = "#14141f";
+  // The gold plate is yellow; every other metal has a white field, where plain ink reads better.
+  const gold = title.plate === "gold";
+  if (gold) ctx.strokeText(name, w / 2, 28, max);
+  ctx.fillStyle = gold ? "#fffbe6" : "#14141f";
+  ctx.fillText(name, w / 2, 28, max);
+  ctx.restore();
+}
+
+function drawTamer(ctx, L, data, icons) {
   const T = L.tamer, center = L.align === "center", x = center ? T.x + T.w / 2 : T.x, words = key => socialText(key, {}, data.locale);
   label(ctx, `${words("cardTamer")} · TAMER`, x, T.y + 20, { size: 16, weight: 800, color: CYAN, align: center ? "center" : "left", maxWidth: T.w });
-  label(ctx, data.tamerName, x, T.y + 78, { size: 56, color: "#ffffff", align: center ? "center" : "left", maxWidth: T.w, min: 26, glow: "rgba(110, 231, 255, 0.75)" });
+  const w = data.wornTitle ? Math.round(T.w * 0.62) : 0;
+  if (w) {
+    const left = T.x + T.w - w, top = T.y + 27;
+    const { layer, plate, marginX, marginY } = icons;
+    if (layer) {
+      layer.width = w * 2;
+      layer.height = 112;
+      layer.style.width = w / (L.width + 2 * marginX) * 100 + "%";
+      layer.style.left = (left + marginX) / (L.width + 2 * marginX) * 100 + "%";
+      layer.style.top = (top + marginY) / (L.height + 2 * marginY) * 100 + "%";
+      const pen = layer.getContext("2d");
+      pen.scale(2, 2);
+      drawPlate(pen, data.wornTitle, plate, w, data.locale);
+    } else {
+      ctx.save();
+      ctx.translate(left, top);
+      drawPlate(ctx, data.wornTitle, plate, w, data.locale);
+      ctx.restore();
+    }
+  }
+  label(ctx, data.tamerName, w ? T.x : x, T.y + 78, { size: 56, color: "#ffffff", align: center && !w ? "center" : "left", maxWidth: w ? T.w - w - 10 : T.w, min: 24, glow: "rgba(110, 231, 255, 0.75)" });
   // Rank medal, then the rank and licence beside it.
   const medalX = center ? T.x + T.w / 2 - 150 : T.x + 30, medalY = T.y + 126;
   ctx.save();
@@ -317,18 +368,20 @@ function drawStats(ctx, L, data) {
   });
 }
 
-function drawReferral(ctx, L, data) {
+function drawReferral(ctx, L, data, icons) {
   const R = L.referral, words = key => socialText(key, {}, data.locale), room = Boolean(data.roomCode);
   const codeW = room ? R.w * 0.62 : R.w, roomW = R.w - codeW - 12;
   ctx.save(); chamfer(ctx, R.x, R.y, codeW, R.h, 14);
   ctx.fillStyle = "rgba(30, 18, 4, 0.9)"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = linear(ctx, R.x, R.y, R.x + codeW, R.y, GOLD); ctx.stroke(); ctx.restore();
-  label(ctx, words("cardFriendCode"), R.x + 20, R.y + 24, { size: 15, weight: 800, color: "#ffd76a", maxWidth: codeW - 40 });
+  if (icons.friends) ctx.drawImage(icons.friends.image, R.x + 14, R.y + 5, 22, 22);
+  label(ctx, words("cardFriendCode"), R.x + 40, R.y + 24, { size: 15, weight: 800, color: "#ffd76a", maxWidth: codeW - 60 });
   label(ctx, formatTamerCode(data.tamerCode) ?? "--- --- ---", R.x + 20, R.y + R.h - 13, { size: 32, color: "#fff4c2", maxWidth: codeW - 40, min: 16, family: MONO, glow: "rgba(255, 200, 80, 0.6)" });
   if (room) {
     const x = R.x + codeW + 12;
     ctx.save(); chamfer(ctx, x, R.y, roomW, R.h, 14);
     ctx.fillStyle = "rgba(40, 6, 30, 0.9)"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#ff4fa3"; ctx.stroke(); ctx.restore();
-    label(ctx, words("cardRoomCode"), x + 16, R.y + 24, { size: 15, weight: 800, color: "#ff9bd2", maxWidth: roomW - 32 });
+    if (icons.battle) ctx.drawImage(icons.battle.image, x + 12, R.y + 5, 22, 22);
+    label(ctx, words("cardRoomCode"), x + 38, R.y + 24, { size: 15, weight: 800, color: "#ff9bd2", maxWidth: roomW - 54 });
     label(ctx, data.roomCode, x + 16, R.y + R.h - 13, { size: 32, color: "#ffffff", maxWidth: roomW - 32, min: 16, family: MONO, glow: "rgba(255, 79, 163, 0.7)" });
   }
 }
@@ -347,7 +400,7 @@ function drawPlay(ctx, L, data) {
  * Draws the whole card onto a 2D context already scaled to logical pixels, its origin at the card's own corner.
  * Pure: inputs in, pixels out. `frameArt` is the loaded art of `data.frame`; without it the card keeps its plain line.
  */
-export function drawTamerBragCard(ctx, data, { orientation = "landscape", portrait = null, frameArt = null } = {}) {
+export function drawTamerBragCard(ctx, data, { orientation = "landscape", portrait = null, frameArt = null, icons = {} } = {}) {
   const L = layoutFor(orientation);
   const aura = BRAG_CARD_ATTRIBUTE_COLORS[data.partner?.attributeIndex ?? 0] ?? BRAG_CARD_ATTRIBUTE_COLORS[0];
   const frame = frameArt ? BRAG_CARD_FRAMES[data.frame] ?? null : null;
@@ -361,10 +414,10 @@ export function drawTamerBragCard(ctx, data, { orientation = "landscape", portra
   drawHero(ctx, L, data, portrait);
   if (frame) drawArtFrame(ctx, L, data, frame, frameArt); else drawFrame(ctx, L);
   drawTitle(ctx, L, data);
-  drawRibbon(ctx, L, data);
-  drawTamer(ctx, L, data);
+  drawRibbon(ctx, L, data, icons);
+  drawTamer(ctx, L, data, icons);
   drawStats(ctx, L, data);
-  drawReferral(ctx, L, data);
+  drawReferral(ctx, L, data, icons);
   drawPlay(ctx, L, data);
   return L;
 }
@@ -421,8 +474,9 @@ function isTainted(ctx) {
  * Renders the card on a fresh canvas at BRAG_CARD_SCALE. If the portrait
  * would taint the canvas, the card is drawn again without it.
  */
-export async function renderTamerBragCard(input, { doc = globalThis.document, orientation = "landscape", scale = BRAG_CARD_SCALE, locale = getLocale(),
+export async function renderTamerBragCard(input, { doc = globalThis.document, orientation = "landscape", scale = BRAG_CARD_SCALE, titleLayer = null, locale = getLocale(),
   createCanvas = (w, h) => { const canvas = doc.createElement("canvas"); canvas.width = w; canvas.height = h; return canvas; }, loadImage = src => loadBragCardImage(src, { doc }),
+  loadIcon = key => doc?.defaultView ? loadBragCardImage(uiIconSrc(key), { doc }) : null,
   loadPartnerFrame = (species, load) => loadBragCardPartnerFrame(species, { loadImage: load }) } = {}) {
   const data = normalizeBragCardData(input, locale);
   const size = BRAG_CARD_SIZES[orientation] ?? BRAG_CARD_SIZES.landscape;
@@ -435,7 +489,12 @@ export async function renderTamerBragCard(input, { doc = globalThis.document, or
   if (!ctx) throw new Error("BRAG_CARD_CANVAS_UNAVAILABLE");
   const portrait = data.partner?.portraitSpecies ? await loadPartnerFrame(data.partner.portraitSpecies, loadImage)
     : data.partner?.portraitSrc ? await loadImage(data.partner.portraitSrc) : null;
-  const paint = image => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.setTransform(scale, 0, 0, scale, marginX * scale, marginY * scale); drawTamerBragCard(ctx, data, { orientation, portrait: image, frameArt }); };
+  const icons = { layer: titleLayer, marginX, marginY };
+  if (data.wornTitle) icons.plate = await loadImage(titlePlateSrc(data.wornTitle.plate));
+  await Promise.all(["friends", data.roomCode && "battle", data.victory && "trophy"].filter(Boolean).map(async key => {
+    try { icons[key] = await loadIcon(key); } catch { /* optional decoration */ }
+  }));
+  const paint = image => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.setTransform(scale, 0, 0, scale, marginX * scale, marginY * scale); drawTamerBragCard(ctx, data, { orientation, portrait: image, frameArt, icons }); };
   paint(portrait);
   let portraitDrawn = Boolean(portrait);
   if (portrait && isTainted(ctx)) { paint(null); portraitDrawn = false; }
