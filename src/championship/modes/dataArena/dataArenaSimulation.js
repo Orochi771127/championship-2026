@@ -7027,14 +7027,14 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     const mineDead = player.hp <= 0 && relay.team.every((entry, i) => i === relay.active || entry.hp <= 0);
     const theirsDead = relay.rivals.every(r => r.hp <= 0);
-    const timedOut = t.roundTime >= DATA_ARENA_RELAY.seconds;
+    const timedOut = !bossFight && t.roundTime >= DATA_ARENA_RELAY.seconds; // a gatekeeper has no clock (Owner 2026-12-20)
     if (!mineDead && !theirsDead && !timedOut) return;
     saveRelayPlayer();
     const teamCount = relay.team.length || 3;
     const rivalCount = relay.rivals.length || 3;
     const mine = relay.team.reduce((sum, entry) => sum + Math.max(0, entry.hp) / entry.maxHp, 0) / teamCount;
     const enemy = relay.rivals.reduce((sum, r) => sum + Math.max(0, r.hp) / r.maxHp, 0) / rivalCount;
-    const winner = bossFight && timedOut && !theirsDead ? 'rival' : mineDead && theirsDead ? 'draw' : theirsDead ? 'player' : mineDead ? 'rival' : Math.abs(mine - enemy) < 1e-6 ? 'draw' : mine > enemy ? 'player' : 'rival';
+    const winner = bossFight && theirsDead ? 'player' : mineDead && theirsDead ? 'draw' : theirsDead ? 'player' : mineDead ? 'rival' : Math.abs(mine - enemy) < 1e-6 ? 'draw' : mine > enemy ? 'player' : 'rival';
     if (remote) {
       // Online: whose three are down says so, seat 0 calls time, and the room answers both with one result (endRemote).
       if (!remote.claimed && (mineDead || (timedOut && remote.host))) { remote.claimed = true; remote.claim = mineDead ? { reason: 'KO', winner: 'rival' } : { reason: 'TIME', winner }; }
@@ -7277,7 +7277,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   }
 
   function objective() {
-    if (relayMode) return { id: 'RELAY', timeLeft: Math.max(0, DATA_ARENA_RELAY.seconds - state.tournament.roundTime),
+    if (relayMode) return { id: 'RELAY', timeLeft: bossFight ? null : Math.max(0, DATA_ARENA_RELAY.seconds - state.tournament.roundTime), elapsed: state.tournament.roundTime,
       status: state.tournament.status, progress: state.relay.rivals ? state.relay.rivals.filter(r => r.hp <= 0).length : state.relay.enemyIndex, goal: bossFight ? 1 : DATA_ARENA_RELAY.teamSize ?? 3, done: state.result?.outcome === 'VICTORY' };
     const id = state.phaseId;
     if (survivalMode) {

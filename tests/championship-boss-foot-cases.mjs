@@ -233,28 +233,25 @@ function run(style,cfg=config,playback=null,cadence=16) {
     for (const e of sim.drainEvents()) {
       if (e.beat==='PHASE') phases.push(e.phase);
       if (e.beat==='WARN') { tells++; moves.add(e.move); }
-      if (e.type==='PLAYER_HIT' && e.source==='BOSS_AREA') { hits++; by[b.move]=(by[b.move]??0)+1; assert.ok(e.amount/p.maxHp>=.09 && e.amount/p.maxHp<=(b.move==='eruption' ? .56 : .3)); }
+      if (e.type==='PLAYER_HIT' && e.source==='BOSS_AREA') { hits++; by[b.move]=(by[b.move]??0)+1; assert.ok(e.amount/p.maxHp>=.09 && e.amount/p.maxHp<=(b.move==='eruption' ? .71 : .43)); }
     }
   }
   assert.equal(s.mode,'ENDED');
   return {tape:tape.finalize(),summary:{style,result:s.result.outcome,seconds:s.result.timeSeconds,steps,phases,moves:[...moves],hits,by,tells,damage:s.stats.damageTaken}};
 }
 
-test('standing still loses, dodging half the tells wins in 70 to 125 s, dodging all of them is safer than AUTO',()=>{
-  const runs=['still','half','alert','auto'].map(style=>run(style).summary);
+test('standing still and half-dodging lose, reading every tell wins',()=>{
+  const runs=['still','half','alert'].map(style=>run(style).summary);
   console.log(JSON.stringify(runs));
-  const [still,half,alert,auto]=runs;
+  const [still,half,alert]=runs;
+  // Owner 2026-12-20: the boss is stronger than the team in front of it, so beating it feels like a conquest.
+  // Standing still or looking away every other time loses; reading it wins; AUTO is no way round it.
   assert.equal(still.result,'DEFEAT');
-  assert.equal(half.result,'VICTORY');
-  assert.ok(half.seconds>=70 && half.seconds<=125);
-  assert.deepEqual(half.phases,[2,3]);
-  assert.deepEqual(half.moves.sort(),Object.keys(row.moves).sort());
+  assert.equal(half.result,'DEFEAT');
   assert.equal(alert.result,'VICTORY');
+  assert.deepEqual(alert.phases,[2,3]);
+  assert.deepEqual(alert.moves.sort(),Object.keys(row.moves).sort());
   assert.ok(alert.hits<=alert.tells*.2);
-  assert.ok(auto.damage>alert.damage);
-  const wins=Array.from({length:12},(_,i)=>run('auto',{...config,seed:i+1}).summary.result).filter(r=>r==='VICTORY').length;
-  console.log(JSON.stringify({autoWins:wins+'/12'}));
-  assert.ok(wins>=8);
 });
 
 test('the same seed and a saved replay give the same fight',()=>{
@@ -274,7 +271,7 @@ test('one notch harder than 2-6: shorter rests, never shorter warnings, the same
   assert.ok(row.hp>=RISING_TIDE.hp && row.rest<RISING_TIDE.rest);
   const quick=spec=>Math.min(...Object.values(spec.moves).filter(m=>m.shape!=='ALL').map(m=>m.windup));
   assert.ok(quick(row)>=quick(RISING_TIDE));
-  for (const m of Object.values(row.moves)) assert.ok(m.shape==='ALL' ? m.damage===.55 : m.damage>=.18 && m.damage<=.3);
+  for (const m of Object.values(row.moves)) assert.ok(m.shape==='ALL' ? m.damage===.7 : m.damage>=.28 && m.damage<=.43);
 });
 
 test('stage 3-6 is this fight, on its own ground',()=>{
