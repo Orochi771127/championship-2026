@@ -1,3 +1,5 @@
+import { heldTitles, shownTitle, bossTierHoldings } from "../contracts/tamerTitles.js";
+import { MAIN_LINE_LAST_REWARD } from "../data/storyMainLine.js";
 import {readRaisingGroundSupport} from './raisingGroundSupport.js';
 import {habitatMatch,speciesTaxonomy} from '../contracts/speciesTaxonomy.js';
 import {GACHA_CHIPS,GACHA_METALS,GACHA_GOODS,GACHA_PITY_MAX,GACHA_MACHINES,GACHA_BLOODLINES,getGachaChip,getGachaMetal,getGachaGoods,gachaRarityRank,
@@ -63,6 +65,7 @@ import {normalizeJourney,createJourneyState,TOWER_FLOORS,towerBand,towerOpponent
 import {TACTIC_PRACTICE_CRYSTALS,TACTIC_PRACTICE_CLEAR_CRYSTALS,tacticPracticeBoutCrystals,tacticPracticeCleared,createTacticPracticeSeries,tacticPracticeNextBout,recordTacticPracticeBout} from '../contracts/productTacticPractice.js';
 import {battleStyleOfProfile} from '../contracts/productBattleStyle.js';
 import {CAMPAIGN_ZONES,CAMPAIGN_STAGES,CAMPAIGN_ZONE_CHEST,campaignMechanic,campaignRivals,campaignStars,campaignRewards,recordCampaignStage,sweepCampaignStage,
+  CAMPAIGN_TIERS,bossTierBest,bossTierOpen,bossTierPrize,recordBossTier,gatekeepersDown,
   sweepsLeft,stageOpen,stageIntroduced, starsOf,zoneStars,totalStars} from '../contracts/productCampaign.js';
 import {ranchPositionAfterLayout} from '../raising/ranchLayoutPositions.js';
 import {assertPlayableProductSaveData,PRODUCT_RAISING_LIFECYCLE_RULES,productPartnerG} from '../contracts/productSpeciesData.js';
@@ -467,6 +470,22 @@ export function createChampionshipStandaloneApp({
   // is a PRODUCT_AUTHORED seam (setTamerRank), same shape as creditBits.
   let tamerRankValue = 0;
   let battleBadgesValue = [];
+  let wornTitle = null, wornFrame = null;
+
+  function saveAppearance(nextTitle, nextFrame) {
+    if (!session || tutorialBaseline || battleTransactionActive || battleEconomy.active || huntCommitActive)
+      return { ok: false };
+    const before = [wornTitle, wornFrame];
+    wornTitle = nextTitle;
+    wornFrame = nextFrame;
+    try {
+      if (flushJourneySave()) return { ok: true };
+    } catch {
+      savePort.discardPendingWrite();
+    }
+    [wornTitle, wornFrame] = before;
+    return { ok: false, reason: "SAVE_FAILED" };
+  }
   let nativeTitles=emptyNativeTitleProgress();
   // The tournament in progress, or null. Carried through save so a round
   // boundary is not a place the player can lose a run by closing the tab.
@@ -1713,6 +1732,37 @@ export function createChampionshipStandaloneApp({
   }
   // PL-006 (pre-launch audit 2026-12-08): Journey payouts are written at once instead of
   // waiting for the page to hide, which a closed mobile tab may never send.
+  /** The four strengths of one gatekeeper for the map: open, beaten, why not yet, what the first win pays. */
+  function bossTierRows(campaign,zone){
+    const done=storyFinished(),best=bossTierBest(campaign,zone),all=gatekeepersDown(campaign);
+    return CAMPAIGN_TIERS.map((tier,rank)=>({tier,open:bossTierOpen(campaign,zone,tier,done),
+      beaten:rank===0?starsOf(campaign,zone,CAMPAIGN_STAGES)>0:best>=rank,
+      waits:rank===0||bossTierOpen(campaign,zone,tier,done)?null:!done||!all?'STORY':CAMPAIGN_TIERS[rank-1],
+      prize:rank===0?null:{...bossTierPrize(zone,tier),title:rank===1?`boss-${zone}-6`:null,frame:rank===2?`boss-${zone}-6`:null,glow:rank===3}}));
+  }
+  const storyFinished=()=>gachaState().claimed.includes(MAIN_LINE_LAST_REWARD);
+  /** A harder gatekeeper's end: its prize the first time, a sweep's worth of crystals after that. Never a star. */
+  function settleBossTier(pending,won){
+    const campaign=journeyState().campaign,before=bossTierHoldings(campaign.tiers);
+    const recorded=won?recordBossTier(campaign,pending.zone,pending.tier,{storyDone:storyFinished(),localDay:journeyLocalDay()})
+      :{campaign,first:false,prize:null};
+    journey={...journeyState(),campaign:recorded.campaign};
+    const crystals=addSyncCrystals(recorded.prize?.crystals??0);
+    let tickets=0,diamonds=0;
+    if(recorded.prize?.tickets){
+      const grant=grantGachaTickets(gachaState(),recorded.prize.tickets);
+      if(commitGacha({state:grant.state}))tickets=grant.granted;
+    }
+    if(recorded.prize?.diamonds){
+      const paid=payDiamondRewards([Object.freeze({key:`dia:boss:${pending.zone}:${pending.tier}`,kind:'ZONE',value:pending.zone,amount:recorded.prize.diamonds})]);
+      if(paid.ok)diamonds=paid.granted;
+    }
+    const after=bossTierHoldings(recorded.campaign.tiers),fresh=kind=>Object.freeze(after[kind].filter(key=>!before[kind].includes(key)));
+    flushJourneySave();publishRaising();
+    const stars=starsOf(recorded.campaign,pending.zone,pending.stage);
+    return Object.freeze({zone:pending.zone,stage:pending.stage,tier:pending.tier,won,stars:won?Math.max(1,stars):0,best:stars,firstClear:false,
+      firstTier:recorded.first,crystals,tickets,diamonds,chest:false,overclock:null,titles:fresh('titles'),frames:fresh('frames'),glows:fresh('glows')});
+  }
   /** Apply a Journey change and save it in one write; a failed write puts the journey and crystals back. */
   function commitJourneyChange(apply){
     requireSession();
@@ -2556,7 +2606,7 @@ export function createChampionshipStandaloneApp({
   function liveSaveRequest(nextRevision=revision) {
     return {
       snapshot:requireSession().getRaisingHomeSnapshot(),creature,sessionId,revision:nextRevision,
-      interactionCount,friendsPlaytest,onlineBindReward,saveId,tamerRank:tamerRankValue,battleBadges:battleBadgesValue,nativeTitles,
+      interactionCount,friendsPlaytest,onlineBindReward,saveId,tamerRank:tamerRankValue,battleBadges:battleBadgesValue,wornTitle,wornFrame,nativeTitles,
       championshipRun,freeBattleMenu,battleTactics,trainingTendencies,cyberGacha,burstEvolution,syncLevels,tamerTalents,tamerSupplies,waveRun:waveRun&&!WAVE_RUN_FINAL.includes(waveRun.status)?waveRun:null,worldSurvival,arenaRecord,evolutionPins,firstSteps,journey,nativeMessages,nativeOpening,registeredSpecies:registeredSpeciesValue,
       raising,shop:shop?shop.toSave():null,cageEdit:cageEdit?cageEdit.toSave():null,battleEconomy,
       instanceIdentity,gameplayRng:gameplayRngSnapshot(),huntHistory:projectNativeHuntPersistentSave(huntPersistentState)
@@ -2880,6 +2930,8 @@ export function createChampionshipStandaloneApp({
     interactionCount = saved.progression.interactionCount ?? 0;
     tamerRankValue = normalizeTamerRank(saved.progression.tamerRank);
     battleBadgesValue = [...saved.progression.battleBadges];
+    wornTitle = saved.progression.wornTitle ?? null;
+    wornFrame = saved.progression.wornFrame ?? null;
     nativeTitles=normalizeNativeTitleProgress(saved.progression.nativeTitles)??emptyNativeTitleProgress();
     championshipRun=saved.progression.championshipRun==null?null
       :normalizeNativeChampionshipRun(saved.progression.championshipRun);
@@ -3197,6 +3249,7 @@ export function createChampionshipStandaloneApp({
       interactionCount = 0;
       tamerRankValue = 0;
       battleBadgesValue = [];
+      wornTitle = wornFrame = null;
       nativeTitles=createNativeTitleProgress();
       championshipRun=null;
       nativeMessages=createNativeRaisingMessages();
@@ -4614,6 +4667,7 @@ export function createChampionshipStandaloneApp({
       const changed = next.length !== battleBadgesValue.length
         || next.some((badge, index) => badge !== battleBadgesValue[index]);
       battleBadgesValue = next;
+      if (!heldTitles({ badges: next, tiers: journeyState().campaign.tiers }).includes(wornTitle)) wornTitle = null;
       applyProgression();
       if (changed) savePort.markDirty();
       publishScreens();
@@ -5154,7 +5208,28 @@ export function createChampionshipStandaloneApp({
     },
     /** Whether the player holds the founder box, and the frame its owner's brag card wears (null: the plain card). */
     hasFounderFrame(){return Boolean(cyberGacha?.claimed?.includes(FOUNDER_PACK.key));},
-    getBragCardFrame(){return this.hasFounderFrame()?FOUNDER_PACK.frame:null;},
+    /** Every card frame the player holds: the founder box's and the gatekeepers' (beaten at 地獄). */
+    getHeldFrames(){return Object.freeze([...(this.hasFounderFrame() ? [FOUNDER_PACK.frame] : []), ...bossTierHoldings(journeyState().campaign.tiers).frames]);},
+    getBragCardFrame(){
+      if (wornFrame === "PLAIN") return null;
+      const held = this.getHeldFrames();
+      return held.includes(wornFrame) ? wornFrame : this.hasFounderFrame() ? FOUNDER_PACK.frame : null;
+    },
+    wearFrame(frame) {
+      const held = this.getHeldFrames();
+      if (!held.length || !["PLAIN", ...held].includes(frame)) return { ok: false };
+      // The founder's frame is what its owner wears unless another was picked: an older save keeps wearing it.
+      return saveAppearance(wornTitle, frame === FOUNDER_PACK.frame ? null : frame);
+    },
+    getTamerTitles() {
+      const badges = battleBadgesValue, tiers = journeyState().campaign.tiers;
+      const shown = shownTitle({ worn: wornTitle, badges, tiers });
+      return Object.freeze({ worn: shown?.key ?? null, held: heldTitles({ badges, tiers }), shown });
+    },
+    wearTitle(key) {
+      if (key !== null && !heldTitles({ badges: battleBadgesValue, tiers: journeyState().campaign.tiers }).includes(key)) return { ok: false };
+      return saveAppearance(key, wornFrame);
+    },
     /** The ranch field's machine countdown tags (one per running machine, native Q12). */
     getCageAutomationFrame(){return session?autoCareTags():Object.freeze([]);},
     /** The deployed 3D machines (cleaning robots, feeding towers, the ones folding away), native px. */
@@ -5520,6 +5595,13 @@ export function createChampionshipStandaloneApp({
     getSyncLevel(instanceId){return syncLevelOf(instanceId);},
     /** LINE_FUSION_20261117: the saved grade and its six q values, or null. */
     getPartnerGrade(instanceId){return partnerGradeOf(syncLevels,instanceId);},
+    /** What its body wears: the foil of its grade, and the ring of a gatekeeper beaten at 巔峰 on its own species. */
+    getPartnerAura(instanceId){
+      const grade=partnerGradeOf(syncLevels,instanceId)?.grade??null,glows=bossTierHoldings(journeyState().campaign.tiers).glows;
+      const species=glows.length?cachedRaisingInstances().find(entry=>entry.instanceId===instanceId)?.speciesId:null;
+      const glow=species?glows.find(key=>campaignMechanic(Number(key[0]),CAMPAIGN_STAGES)?.speciesId===species)??null:null;
+      return grade||glow?Object.freeze({grade,glow}):null;
+    },
     /** ARENA_PERSONALITY_20261201: the partner's native personality index (word 018), or null. */
     getPartnerPersonality(instanceId){const p=raisingNativeProfile(instanceId)?.fields?.['018'];return Number.isInteger(p)?p:null;},
     /** PARTNER_STATS_BUDGET_20261201: the partner's training points ({points[6], total, budget, perStat}), or null. */
@@ -5588,7 +5670,8 @@ export function createChampionshipStandaloneApp({
           stars:zoneStars(campaign,zone.zone),chest:campaign.chests.includes(zone.zone),open:stageOpen(campaign,zone.zone,1),
           stages:Array.from({length:CAMPAIGN_STAGES},(_,i)=>{const stage=i+1;
             return {stage,stars:starsOf(campaign,zone.zone,stage),open:stageOpen(campaign,zone.zone,stage),boss:stage===3||stage===6,
-              lead:campaignRivals(zone.zone,stage)[2].speciesId,mechanic:campaignMechanic(zone.zone,stage)?.id??null,rewards:{...campaignRewards(zone.zone,stage)}};})}))});
+              lead:campaignRivals(zone.zone,stage)[2].speciesId,mechanic:campaignMechanic(zone.zone,stage)?.id??null,rewards:{...campaignRewards(zone.zone,stage)},
+              ...(stage===CAMPAIGN_STAGES?{tiers:bossTierRows(campaign,zone.zone)}:{})};})}))});
     },
     /** The Data Arena set-up for one open zone stage; the next arena result settles it. */
     // ---- 結晶工坊 and 超頻協議 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B) ----
@@ -5653,12 +5736,14 @@ export function createChampionshipStandaloneApp({
     getWorldTripPerks(){
       return Object.freeze({tamerSpeed:session&&!tutorialBaseline?talent('tamerSpeedPercent')/100:0,enemyPercent:overclockPercentFor('WORLD')});
     },
-    beginCampaignStage(zone,stage){
+    beginCampaignStage(zone,stage,tier='NORMAL'){
       if(tutorialBaseline)return {ok:false,reason:'INTERACTIVE_TUTORIAL_ISOLATED'};
       if(!stageOpen(journeyState().campaign,zone,stage))return {ok:false,reason:'STAGE_LOCKED'};
+      // BOSS_TIERS_20261220: only a gatekeeper has harder tiers, and only after the story's last chapter.
+      if(tier!=='NORMAL'&&(stage!==CAMPAIGN_STAGES||!bossTierOpen(journeyState().campaign,zone,tier,storyFinished())))return {ok:false,reason:'TIER_LOCKED'};
       const info=CAMPAIGN_ZONES[zone-1];
-      pendingCampaign=Object.freeze({zone,stage});
-      return {ok:true,zone,stage,introduced:stageIntroduced(journeyState().campaign,zone,stage),field:info.field,map:info.map,rivals:campaignRivals(zone,stage),mechanic:campaignMechanic(zone,stage)};
+      pendingCampaign=Object.freeze({zone,stage,tier});
+      return {ok:true,zone,stage,tier,introduced:stageIntroduced(journeyState().campaign,zone,stage),field:info.field,map:info.map,rivals:campaignRivals(zone,stage),mechanic:campaignMechanic(zone,stage,tier)};
     },
     /** A completed (including fast-forwarded) intro is not a win, nor a reward. */
     noteCampaignIntroduction(zone,stage){
@@ -5674,6 +5759,7 @@ export function createChampionshipStandaloneApp({
       // The stage stays armed until another begins: the arena's retry key fights it again.
       const pending=pendingCampaign;
       if(!pending)return null;
+      if(pending.tier&&pending.tier!=='NORMAL')return settleBossTier(pending,outcome==='VICTORY');
       const stars=campaignStars({outcome,timeSeconds,fainted});
       const starsBefore=starsOf(journeyState().campaign,pending.zone,pending.stage);
       const recorded=recordCampaignStage(journeyState().campaign,pending.zone,pending.stage,stars);

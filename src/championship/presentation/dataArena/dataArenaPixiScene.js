@@ -51,7 +51,7 @@ import { GACHA_BLOODLINES } from '../../gacha/cyberGacha.js';
 import { arenaText as t } from '../../text/dataArenaText.js';
 import { createDataArenaOriginalMoveFx } from './dataArenaOriginalMoveFx.js';
 import {createStarBacklights,positionStarLight,paintStarHealth} from '../starBattleLook.js';
-import {createPixiGradeAura,gradeAuraId,gradeAuraLook} from '../gradeAura.js';
+import {createPixiGradeAura,gradeAuraLook} from '../gradeAura.js';
 const ARENA_BURST_SHATTER_SECONDS = 0.4;
 function revealedBurstSpecies(burst, now) {
   if (burst?.phase !== 'BURST' || burst.startedAt == null) return null;
@@ -704,7 +704,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     // Grade aura (Owner 2026-12-01): a faint glow behind the player's own S (gold) or UR (rainbow) partner.
     let auraGrade = null;
     if (role === 'PLAYER') { try { auraGrade = gradeOf(member?.partnerId ?? partnerId) ?? null; } catch { auraGrade = null; } }
-    const gradeAura = gradeAuraId(auraGrade) ? createPixiGradeAura(PIXI, container, {label: 'arena grade look', renderer: gradeRenderer}) : null;
+    const gradeAura = gradeAuraLook(auraGrade) ? createPixiGradeAura(PIXI, container, {label: 'arena grade look', renderer: gradeRenderer}) : null;
     // The ring goes under the body, the foil (an additive copy of the frame) over it.
     if (gradeAura) {
       gradeAuras.add(gradeAura);

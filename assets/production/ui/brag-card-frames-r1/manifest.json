@@ -1,41 +1,279 @@
 {
- "id": "art:ui:brag-card-frames:r1",
- "rightsStatus": "ORIGINAL_GENERATED",
- "provenance": "Generated 2026-12-20 by Codex (gpt-6.3-astra, built-in image tool; skills imagegen, create-game-assets, game-ui-design) from a written brief, at the Owner's direction (2026-12-20: the founder box's card frame, in the game's own style). Inputs: the brief text and this product's own screens as style context only; no ROM frame, research-library file or third-party character was an input. The drawing is 1536 x 1024; the two runtime files are its own corners, centre pieces and rails (the name plate enlarged 1.45 times so it reads on a phone) set to the card's landscape and portrait size, lossless WebP. The plate is empty: the game draws the name on it in the player's language.",
- "scope": "The frame of the shared tamer card for a player who holds the founder box, FOUNDER_ECONOMY_20261220; presentation only, no gameplay or commercial-rights claim",
- "files": [
-  {
-   "path": "assets/production/ui/brag-card-frames-r1/founder-landscape.webp",
-   "key": "founder-landscape",
-   "size": [
-    2520,
-    1534
-   ],
-   "bytes": 267734,
-   "sha256": "3877fc425a2c70a36bdf176c26cef48e0a9659500fddc7c5d013c57028b63bd5",
-   "masterSha256": "7a1ea23e493a30a7085d469314cde5e2e3def4273f05a5ea26da768621ead54e"
-  },
-  {
-   "path": "assets/production/ui/brag-card-frames-r1/founder-portrait.webp",
-   "key": "founder-portrait",
-   "size": [
-    1560,
-    2744
-   ],
-   "bytes": 264552,
-   "sha256": "3a0c3d9247b2c7fd4f7386600a4284ab5c0d051ccfa0c595e7c12bdb250f643d",
-   "masterSha256": "12722efd1171a585d4e995c206088ff6c7ce5fa3cfdf3418f946b2ef548b6cdf"
-  },
-  {
-   "path": "assets/production/ui/brag-card-frames-r1/founder-thumb_240.webp",
-   "key": "founder-thumb",
-   "size": [
-    240,
-    146
-   ],
-   "bytes": 19848,
-   "sha256": "481fc9368739941506ee9fcba70cb2fc746a5d5d6350ef21fdcd17466f63facb",
-   "derivedFrom": "founder-landscape; corners, crown and ribbon kept larger"
-  }
- ]
+  "id": "art:ui:brag-card-frames:r1",
+  "rightsStatus": "ORIGINAL_GENERATED",
+  "provenance": "Generated 2026-12-20 by Codex (gpt-6.3-astra, built-in image tool; skills imagegen, create-game-assets, game-ui-design) from a written brief, at the Owner's direction (2026-12-20: the founder box's card frame, in the game's own style). Inputs: the brief text and this product's own screens as style context only; no ROM frame, research-library file or third-party character was an input. The drawing is 1536 x 1024; the two runtime files are its own corners, centre pieces and rails (the name plate enlarged 1.45 times so it reads on a phone) set to the card's landscape and portrait size, lossless WebP. The plate is empty: the game draws the name on it in the player's language.",
+  "scope": "The frame of the shared tamer card for a player who holds the founder box, FOUNDER_ECONOMY_20261220; presentation only, no gameplay or commercial-rights claim The gatekeepers' set (BOSS_TIERS_20261220) is worn by a player who beat a harder tier.",
+  "files": [
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/founder-landscape.webp",
+      "key": "founder-landscape",
+      "size": [
+        2520,
+        1534
+      ],
+      "bytes": 267734,
+      "sha256": "3877fc425a2c70a36bdf176c26cef48e0a9659500fddc7c5d013c57028b63bd5",
+      "masterSha256": "7a1ea23e493a30a7085d469314cde5e2e3def4273f05a5ea26da768621ead54e"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/founder-portrait.webp",
+      "key": "founder-portrait",
+      "size": [
+        1560,
+        2744
+      ],
+      "bytes": 264552,
+      "sha256": "3a0c3d9247b2c7fd4f7386600a4284ab5c0d051ccfa0c595e7c12bdb250f643d",
+      "masterSha256": "12722efd1171a585d4e995c206088ff6c7ce5fa3cfdf3418f946b2ef548b6cdf"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/founder-thumb_240.webp",
+      "key": "founder-thumb",
+      "size": [
+        240,
+        146
+      ],
+      "bytes": 19848,
+      "sha256": "481fc9368739941506ee9fcba70cb2fc746a5d5d6350ef21fdcd17466f63facb",
+      "derivedFrom": "founder-landscape; corners, crown and ribbon kept larger"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-1-6-landscape.webp",
+      "key": "boss-1-6-landscape",
+      "size": [
+        2520,
+        1534
+      ],
+      "bytes": 171754,
+      "sha256": "1e91f084b9639099be0894cdb0201295948bd50882c9f20538b4ebc1d15dc8f0",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-1-6-portrait.webp",
+      "key": "boss-1-6-portrait",
+      "size": [
+        1560,
+        2744
+      ],
+      "bytes": 171912,
+      "sha256": "283dd818f693efee87ae2b4dec73b72dad0a0da380899ade4eadcc4a28c106be",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-2-6-landscape.webp",
+      "key": "boss-2-6-landscape",
+      "size": [
+        2520,
+        1534
+      ],
+      "bytes": 200068,
+      "sha256": "bfe1c18fdd96d9e0d8fa3811d8a45d636540d7253679872467b45fed350f1b24",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-2-6-portrait.webp",
+      "key": "boss-2-6-portrait",
+      "size": [
+        1560,
+        2744
+      ],
+      "bytes": 200786,
+      "sha256": "b8286ece62abacb93ecaa3673be0c4f6d9e38639b248656fdec1e748b3f4503f",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-3-6-landscape.webp",
+      "key": "boss-3-6-landscape",
+      "size": [
+        2520,
+        1534
+      ],
+      "bytes": 165040,
+      "sha256": "567943d7ecb2cca6182d9fb0b3546ca05ec21ef0130f55c8540dda84f85c8e33",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-3-6-portrait.webp",
+      "key": "boss-3-6-portrait",
+      "size": [
+        1560,
+        2744
+      ],
+      "bytes": 165544,
+      "sha256": "9df6c481228606ec5d69321c8bd465049e9fdbe316cda95eb8acc187f8cad4ea",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-4-6-landscape.webp",
+      "key": "boss-4-6-landscape",
+      "size": [
+        2520,
+        1534
+      ],
+      "bytes": 202702,
+      "sha256": "def295d4886dbfc9654c99b95393e191b60ae014eb59a72392d29a54c3164044",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-4-6-portrait.webp",
+      "key": "boss-4-6-portrait",
+      "size": [
+        1560,
+        2744
+      ],
+      "bytes": 202588,
+      "sha256": "4d3dde12c3b587c8eac8d0437869d6b22454465b074640c6c34e02e51d460c11",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-5-6-landscape.webp",
+      "key": "boss-5-6-landscape",
+      "size": [
+        2520,
+        1534
+      ],
+      "bytes": 216774,
+      "sha256": "2286bcff5ac95866bf3fef4a417a93fa3f7d773bb09b48702260b7c2f1182d84",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-5-6-portrait.webp",
+      "key": "boss-5-6-portrait",
+      "size": [
+        1560,
+        2744
+      ],
+      "bytes": 216972,
+      "sha256": "e144c5be6e3202016916091a7afb06b18f2357ef6fe518085c895617bfd6bc4e",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-6-6-landscape.webp",
+      "key": "boss-6-6-landscape",
+      "size": [
+        2520,
+        1534
+      ],
+      "bytes": 220926,
+      "sha256": "77d154c2aa94901a2ad0e83777a7ae738323f877aabcac1a6c22a7aa1f92c43d",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-6-6-portrait.webp",
+      "key": "boss-6-6-portrait",
+      "size": [
+        1560,
+        2744
+      ],
+      "bytes": 221476,
+      "sha256": "b15b07cdd409a360ff2e1ee67ed19d8fa8202d3ac6c50052ab5578dd42b8ff84",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-all-landscape.webp",
+      "key": "boss-all-landscape",
+      "size": [
+        2520,
+        1534
+      ],
+      "bytes": 247346,
+      "sha256": "1975454a0ba4d96f5d88837a03ee49d54623a6535f41bd1932defed1a0ade5d6",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-all-portrait.webp",
+      "key": "boss-all-portrait",
+      "size": [
+        1560,
+        2744
+      ],
+      "bytes": 247154,
+      "sha256": "d0b3a3c76059b157385a505820a692880b15ac51bdcd756a2c432c39c2c9fd4c",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-1-6-thumb_240.webp",
+      "key": "boss-1-6-thumb",
+      "size": [
+        240,
+        146
+      ],
+      "bytes": 4882,
+      "sha256": "e278795ce517c84dee7881c021e56f7ca5050c1c2a5ede852457eb5c404c5378",
+      "derivedFrom": "boss-1-6-landscape",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-2-6-thumb_240.webp",
+      "key": "boss-2-6-thumb",
+      "size": [
+        240,
+        146
+      ],
+      "bytes": 4934,
+      "sha256": "1c0b356e40821fdbbc67c65ca2b16908163e000f59df821442072d179f3a4462",
+      "derivedFrom": "boss-2-6-landscape",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-3-6-thumb_240.webp",
+      "key": "boss-3-6-thumb",
+      "size": [
+        240,
+        146
+      ],
+      "bytes": 4184,
+      "sha256": "bd7765a5ce56c7004fa8c7ede4d0e9d36d0683b74626bfb80a5dfd2164316932",
+      "derivedFrom": "boss-3-6-landscape",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-4-6-thumb_240.webp",
+      "key": "boss-4-6-thumb",
+      "size": [
+        240,
+        146
+      ],
+      "bytes": 4860,
+      "sha256": "3f1b8df9b76f6c8023f908a8083a31fbe94291c9282d98d21b3ba67ffce9638e",
+      "derivedFrom": "boss-4-6-landscape",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-5-6-thumb_240.webp",
+      "key": "boss-5-6-thumb",
+      "size": [
+        240,
+        146
+      ],
+      "bytes": 4664,
+      "sha256": "1fe570abf63550bf4f5bb7b5922941739f9699c6cd2b3eba9c6f2dc0eb77e18e",
+      "derivedFrom": "boss-5-6-landscape",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-6-6-thumb_240.webp",
+      "key": "boss-6-6-thumb",
+      "size": [
+        240,
+        146
+      ],
+      "bytes": 5804,
+      "sha256": "b1fed9cdd4271f9ba8633894ccfc6434173e494f7ae6e82b3a46ce868c6cf043",
+      "derivedFrom": "boss-6-6-landscape",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/brag-card-frames-r1/boss-all-thumb_240.webp",
+      "key": "boss-all-thumb",
+      "size": [
+        240,
+        146
+      ],
+      "bytes": 5498,
+      "sha256": "973855cf9b5c53961d6598ef265b482688e9663a08da86fe2c3056ee0bb1ed4a",
+      "derivedFrom": "boss-all-landscape",
+      "set": "gatekeepers"
+    }
+  ]
 }

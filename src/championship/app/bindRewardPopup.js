@@ -1,3 +1,4 @@
+import { withUiIcon } from "../presentation/uiIconArt.js";
 // 🎁 First-bind gift popup (OWNER_APPROVED_ADAPTATION 2026-10-29).
 //
 // Shown once the gift is settled: after the save was paid (cloud), or as a
@@ -11,7 +12,7 @@ export function buildBindRewardContent({ doc = globalThis.document, bits = 0, pr
   const el = (tag, className, text) => { const node = doc.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
   const root = el("div", "cm-bind-reward"); root.dataset.simulated = String(Boolean(simulated)); root.dataset.provider = provider ?? "";
   const rays = el("span", "cm-bind-reward__rays"); rays.setAttribute("aria-hidden", "true");
-  const gift = el("span", "cm-bind-reward__gift", "🎁"); gift.setAttribute("aria-hidden", "true");
+  const gift = el("span", "cm-bind-reward__gift"); withUiIcon(gift, "gift", doc, 56); gift.setAttribute("aria-hidden", "true");
   const amount = el("strong", "cm-bind-reward__amount", onlineText("rewardAmount", { bits: Number.isSafeInteger(bits) ? bits.toLocaleString() : onlineText("unknown") }));
   root.append(rays, gift, amount);
   if (provider) root.append(el("p", "cm-bind-reward__via", onlineText("rewardVia", { provider: ONLINE_PROVIDER_NAMES[provider] ?? provider })));

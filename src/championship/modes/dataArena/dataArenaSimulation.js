@@ -5495,7 +5495,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (fixedDamage == null) amount = scaleArenaBurst(rival, amount);
       chargeArenaBurst(rival, amount);
     }
-    if (bossFight) amount *= bossFight.state.multiplier;
+    if (bossFight) amount *= bossFight.taken(player);
     const rivalAb = relayMode ? abilityOf(rival) : null;
     if (relayMode && rivalAb?.id === "STURDY" && !rival.remote && !rival.sturdyUsed && rival.hp > rival.maxHp * 0.5 && rival.hp - amount <= 0) {
       rival.sturdyUsed = true;

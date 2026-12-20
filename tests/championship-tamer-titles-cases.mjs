@@ -1,0 +1,103 @@
+// TAMER_TITLES_20261220. Owner 2026-12-20: titles go on the badges and can be worn beside the player's name (card and
+// tamer page); the little pictures on the card page are the game's own drawings, not system emoji.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { LOCALES } from '../src/championship/text/locale.js';
+import { TITLE_MATCH_COUNT, describeTitle, heldTitles, matchTitleKey, normalizeWornTitle, shownTitle } from '../src/championship/contracts/tamerTitles.js';
+
+const every = Array.from({ length: TITLE_MATCH_COUNT }, (_, id) => id);
+
+test('every title match gives one title, with a name and a plate in every language', () => {
+  for (const locale of LOCALES) {
+    const names = every.map(id => describeTitle(matchTitleKey(id), locale));
+    for (const title of names) {
+      assert.ok(title.name && !/[{}|]/.test(title.name), `${locale} ${title.key}`);
+      assert.ok(['copper', 'silver', 'gold', 'paleBlueSilver', 'crystal'].includes(title.plate));
+    }
+    assert.equal(new Set(names.map(title => title.name)).size, TITLE_MATCH_COUNT, `${locale}: two titles read the same`);
+  }
+});
+
+test('a title is held by winning its match, and only a held title is shown', () => {
+  assert.deepEqual(heldTitles({ badges: [13, 2, 13, 61, -1, 'x'] }), ['match-02', 'match-13']);
+  assert.equal(shownTitle({ worn: 'match-13', badges: [13] }, 'zh-Hant').name, '龍族領主');
+  assert.equal(shownTitle({ worn: 'match-13', badges: [2] }), null);
+  assert.equal(shownTitle({ worn: null, badges: [13] }), null);
+  for (const bad of ['match-61', 'match-1', 'boss-9', '', 5, {}, null]) assert.equal(normalizeWornTitle(bad), null);
+});
+
+test('the card and the tamer page carry no system emoji', () => {
+  const emoji = /[\u{1F000}-\u{1FAFF}\u2600-\u26FF\u2702-\u27B0\u231A-\u23FF\u2B50\u2B55\uFE0F]/u;
+  const strip = source => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  for (const file of ['text/socialText.js', 'text/onlineText.js', 'app/bindRewardPopup.js', 'app/socialLinkDock.js', 'app/bragCardPreview.js',
+    'config/socialLinksConfig.js', 'presentation/tamerBragCardGenerator.js', 'app/tamerInfoScreen.js', 'app/onlineAccountPanel.js', 'app/friendsDrawer.js']) {
+    const line = strip(readFileSync(new URL(`../src/championship/${file}`, import.meta.url), 'utf8')).split('\n').find(text => emoji.test(text));
+    assert.equal(line, undefined, `${file}: ${line?.trim().slice(0, 120)}`);
+  }
+});
+
+import { createChampionshipStandaloneApp } from '../src/championship/app/championshipStandaloneApp.js';
+import { deserializeChampionshipModernSave } from '../src/championship/app/championshipStandaloneSave.js';
+import { buildCloudSaveEnvelope } from '../src/championship/online/cloudSaveEnvelope.js';
+
+const json = path => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
+const key = 'championshipModernSave:v1';
+
+test('local titles survive reload, reject unearned medals and disappear on removal', async () => {
+  const data = new Map();
+  const storage = { getItem: k => data.get(k) ?? null, setItem: (k,v) => data.set(k,v), removeItem: k => data.delete(k) };
+  const boot = () => createChampionshipStandaloneApp({ storage,
+    catalog: json('src/data/championship/catalogs/creature-species.r1.json'),
+    cages: json('docs/contracts/championship/raising-home-presentation.v1.json').cages });
+  const app = boot();
+  await app.newGame();
+  app.save();
+  assert.ok(!Object.hasOwn(JSON.parse(data.get(key)).progression, 'wornTitle'));
+  assert.equal(app.getBragCardFrame(), null);
+  assert.equal(app.wearFrame('FOUNDER_GOLD').ok, false);
+  app.setBattleBadges([13]);
+  assert.equal(app.wearTitle('match-12').ok, false);
+  assert.equal(app.wearTitle('match-13').ok, true);
+  const write = storage.setItem;
+  storage.setItem = () => { throw new Error('quota'); };
+  assert.equal(app.wearTitle(null).ok, false);
+  assert.equal(app.getTamerTitles().worn, 'match-13');
+  storage.setItem = write;
+  const loaded = boot();
+  await loaded.continueGame();
+  assert.equal(loaded.getTamerTitles().shown.key, 'match-13');
+  assert.equal(loaded.wearTitle(null).ok, true);
+  assert.ok(!Object.hasOwn(JSON.parse(data.get(key)).progression, 'wornTitle'));
+
+  const founder = json('qa/championship-full-qa-save.json');
+  founder.progression.cyberGacha.claimed.push('founder:v1');
+  data.set(key, JSON.stringify(founder));
+  const first = boot();
+  await first.continueGame();
+  assert.equal(first.getBragCardFrame(), 'FOUNDER_GOLD');
+  assert.equal(first.wearFrame('PLAIN').ok, true);
+  const second = boot();
+  await second.continueGame();
+  assert.equal(second.getBragCardFrame(), null);
+  assert.equal(second.wearFrame('FOUNDER_GOLD').ok, true);
+  assert.ok(!Object.hasOwn(JSON.parse(data.get(key)).progression, 'wornFrame'));
+});
+
+test('old saves, invalid appearance and cloud backup', async () => {
+  const save = json('qa/championship-full-qa-save.json');
+  const load = () => deserializeChampionshipModernSave(JSON.stringify(save)).progression;
+  assert.equal(load().wornFrame, undefined);
+  save.progression.battleBadges = [2];
+  for (const bad of ['match-03', 'match-99', ['match-02'], { toString: 0 }]) {
+    save.progression.wornTitle = bad;
+    assert.equal(load().wornTitle, undefined);
+  }
+  save.progression.wornTitle = 'match-02';
+  save.progression.wornFrame = 'PLAIN';
+  assert.equal(load().wornFrame, 'PLAIN');
+  const remote = JSON.parse((await buildCloudSaveEnvelope(JSON.stringify(save))).payload);
+  assert.equal(remote.progression.wornFrame, undefined);
+  assert.equal(remote.progression.wornTitle, undefined);
+  assert.deepEqual(remote.progression.battleBadges, [2]);
+});

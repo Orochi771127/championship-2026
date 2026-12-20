@@ -46,8 +46,8 @@ export function bossAtTier(spec, tier = 'NORMAL') {
     if (m.width) m.width *= reach;
     if (m.outer) m.outer *= reach;
     if (m.band) m.band *= reach;
-    if (move.shape === 'TAIL') m.inner /= reach;
-    if (move.shape === 'GAPS') m.wedge = .64*reach;
+    if (move.shape === 'TAIL' || move.shape === 'CLOSE') m.inner /= reach;
+    if (move.shape === 'GAPS') m.wedge = (move.wedge ?? .64)*reach;
     // The safe ring gets thinner but never closes: a partner pressed against the rim stands at .965.
     // Its tell shortens less, so that running for the ring stays a real answer for the slowest partner.
     if (move.shape === 'ALL') { m.reach = 1-(1-move.reach)/reach**3; m.windup = move.windup/tempo**.4; }
@@ -114,5 +114,72 @@ export const LAME_FOOT = {
     { hp: 1, strings: [['stomp'], ['rocks', 'stomp'], ['breath', 'stomp']] },
     { hp: .66, strings: [['wave', 'stomp'], ['breath', 'rocks'], ['stomp', 'stomp']] },
     { hp: .33, strings: [['eruption'], ['leap', 'stomp'], ['wave', 'breath'], ['rocks', 'wave', 'stomp'], ['stomp', 'leap']] }
+  ]
+};
+
+// Stage 4-6. A shield knight whose string never stops: it does what it was taught, to the beat, and looks at
+// nobody. What stands in front of the shield hardly marks it; whoever gets round it does. Strings run two moves
+// together with no gap between them, and only the shield driven into the ice gives an opening.
+export const SHIELD_OATH = {
+  id: 'SHIELD', kind: 'BOSS', field: 'field_zb04_01', music: 'south_pole_siege', speciesId: 'species-153',
+  hp: 2050, maxHpStrike: .055, radius: 103, stride: 168, leash: 248, rest: 1.5, link: .2, ...CONQUEST,
+  shield: { arc: 2.3, front: .35, back: 1.1 },
+  moves: {
+    slam: { shape: 'CRACK', radius: 272, rays: 7, width: 100, gap: .7, windup: 1.3, damage: .34, rest: 2.8 },
+    bash: { shape: 'ARC', radius: 400, arc: 1.75, windup: 1.2, damage: .28 },
+    rush: { shape: 'RUSH', length: 1460, width: 230, stop: 430, windup: 1.15, damage: .32 },
+    wall: { shape: 'WALL', length: 1460, width: 190, count: 7, windup: 1.3, damage: .3 },
+    whiteout: { shape: 'ALL', reach: .87, windup: 3.2, damage: .7, rest: 2.6 }
+  },
+  phases: [
+    { hp: 1, strings: [['slam'], ['bash', 'bash'], ['rush', 'slam']] },
+    { hp: .66, strings: [['bash', 'slam'], ['wall', 'rush'], ['bash', 'bash', 'slam']] },
+    { hp: .33, strings: [['whiteout'], ['rush', 'rush', 'slam'], ['wall', 'bash'], ['bash', 'slam'], ['wall', 'slam']] }
+  ]
+};
+
+// Stage 5-6. A hawk that left before it could be forgotten: it aims at whoever is farthest away and flies off when
+// anybody comes near. So this is the other way round from the four before it. Far off is where the spears fall and
+// where the wind takes the weight out of a blow; under its wings no spear falls, only the beat of them. It comes
+// down of itself only to strike, and then its spear is stuck in the sand.
+export const FAR_SIGHT = {
+  id: 'FARSIGHT', kind: 'BOSS', field: 'field_zb05_01', music: 'mirage_of_the_arena', speciesId: 'species-180',
+  hp: 3100, maxHpStrike: .055, radius: 103, stride: 176, leash: 248, rest: 1.4, link: .3, ...CONQUEST,
+  wind: { range: 330, near: 1.25, far: .45 }, shy: 260,
+  moves: {
+    volley: { shape: 'GAPS', inner: 215, outer: 1700, count: 12, wedge: .3, windup: 1.45, damage: .34 },
+    javelin: { shape: 'LANE', from: 205, length: 2400, width: 250, windup: 1.15, damage: .32 },
+    storm: { shape: 'CLOSE', inner: 230, band: 170, count: 4, gap: .45, windup: 1.15, damage: .3 },
+    downdraft: { shape: 'DISC', radius: 300, windup: 1.1, damage: .3 },
+    dive: { shape: 'DIVE', radius: 180, windup: 1.35, damage: .42, rest: 2.4 },
+    spearfall: { shape: 'ALL', reach: .87, windup: 3.2, damage: .7, rest: 2.6 }
+  },
+  phases: [
+    { hp: 1, strings: [['volley'], ['downdraft', 'dive'], ['javelin', 'dive']] },
+    { hp: .66, strings: [['downdraft', 'volley'], ['storm', 'dive'], ['javelin', 'javelin', 'dive']] },
+    { hp: .33, strings: [['spearfall'], ['dive', 'dive'], ['downdraft', 'storm'], ['volley', 'downdraft', 'dive'], ['javelin', 'volley']] }
+  ]
+};
+
+// Stage 6-6. The sky dragon with the Lord inside it. He has eaten the names of the five before him and fights with
+// what each of them did: the tree's root, the sea that leaves a little dry ground, the lame dragon's two feet, the
+// shield that comes round once more, the spears. Nothing here is new to whoever got this far. What is his own is the
+// dark. Five lamps stand round the court and one is lit at a time; a blow struck out of the dark hardly finds him.
+export const LAST_LAMP = {
+  id: 'LAMP', kind: 'BOSS', field: 'field_zb06_01', music: 'unison_under_fire', speciesId: 'species-222',
+  hp: 2700, maxHpStrike: .055, radius: 103, stride: 168, leash: 248, rest: 1.6, link: .36, ...CONQUEST,
+  lamps: { count: 5, ring: .35, radius: 215, every: 2, lit: 1.35, dark: .35 },
+  moves: {
+    root:   { shape: 'LANE', length: 2400, width: 200, windup: 1.25, damage: .32 },
+    feet:   { shape: 'FEET', radius: 440, lead: .26, gap: .8, windup: 1.15, damage: .34 },
+    shield: { shape: 'FAN', radius: 470, count: 5, arc: Math.PI/2, lead: -.5, gap: .45, windup: 1.1, damage: .32 },
+    tide:   { shape: 'UNDERTOW', radius: 124, patches: 3, windup: 1.85, damage: .36 },
+    spears: { shape: 'GAPS', inner: 215, outer: 1700, count: 12, wedge: .3, windup: 1.45, damage: .34 },
+    goodnight: { shape: 'ALL', reach: .87, windup: 3.2, damage: .7, rest: 2.6 }
+  },
+  phases: [
+    { hp: 1, strings: [['root'], ['feet'], ['shield']] },
+    { hp: .66, strings: [['tide'], ['spears', 'root'], ['feet', 'shield'], ['tide', 'spears']] },
+    { hp: .33, strings: [['goodnight'], ['root', 'feet'], ['shield', 'tide'], ['spears', 'root', 'feet'], ['tide', 'shield']] }
   ]
 };

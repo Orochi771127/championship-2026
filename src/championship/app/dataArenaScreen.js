@@ -3650,9 +3650,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       panel.append(drop);
     }
     if (campaignOutcome) {
-      const stars = el("p", "da-result__stars", "★".repeat(campaignOutcome.stars) + "☆".repeat(3 - campaignOutcome.stars));
-      stars.dataset.stars = String(campaignOutcome.stars);
-      panel.append(stars, ...(campaignOutcome.lines ?? []).map((line) => el("p", "da-result__line da-result__campaign", line)));
+      // A harder gatekeeper gives no stars: its name is stamped instead (BOSS_TIERS_20261220).
+      const tier = campaignOutcome.stars === null;
+      const stars = el("p", tier ? "da-result__tier" : "da-result__stars", tier ? campaignOutcome.stamp ?? "" : "★".repeat(campaignOutcome.stars) + "☆".repeat(3 - campaignOutcome.stars));
+      if (!tier) stars.dataset.stars = String(campaignOutcome.stars);
+      panel.append(...(tier && !campaignOutcome.stamp ? [] : [stars]), ...(campaignOutcome.nodes ?? []), ...(campaignOutcome.lines ?? []).map((line) => el("p", "da-result__line da-result__campaign", line)));
     }
     if (syncPanel) { panel.append(syncPanel.node); signal.addEventListener("abort", () => syncPanel.dispose(), { once: true }); }
     if (sponsorResult?.ok) {

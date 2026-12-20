@@ -1,3 +1,4 @@
+import { normalizeWornTitle, heldTitles, bossTierHoldings } from "../contracts/tamerTitles.js";
 import { normalizeFriendsPlaytestState } from './friendsPlaytestPolicy.js';
 import { normalizeOnlineBindReward } from './onlineBindRewardPolicy.js';
 import { normalizePartnerTendencies } from '../contracts/productPartnerTendency.js';
@@ -69,7 +70,7 @@ const ALLOWED_TOP_LEVEL_KEYS_V4 = Object.freeze([...ALLOWED_TOP_LEVEL_KEYS_V3, "
 const ALLOWED_TOP_LEVEL_KEYS = Object.freeze([...ALLOWED_TOP_LEVEL_KEYS_V4, "huntHistory"]);
 
 const ALLOWED_CREATURE_KEYS = Object.freeze(["creatureId", "speciesId", "displayName", "nativeProfile"]);
-const ALLOWED_PROGRESSION_KEYS = Object.freeze(["interactionCount", "revision", "tamerRank", "battleBadges", "registeredSpecies", "nativeTitles", "nativeMessages", "nativeOpening", "championshipRun", "freeBattleMenu", "battleTactics", "trainingTendencies", "cyberGacha", "burstEvolution", "syncLevels", "journey", "tamerTalents", "tamerSupplies", "waveRun", "worldSurvival", "firstSteps", "arenaRecord", "evolutionPins"]);
+const ALLOWED_PROGRESSION_KEYS = Object.freeze(["interactionCount", "revision", "tamerRank", "battleBadges", "wornTitle", "wornFrame", "registeredSpecies", "nativeTitles", "nativeMessages", "nativeOpening", "championshipRun", "freeBattleMenu", "battleTactics", "trainingTendencies", "cyberGacha", "burstEvolution", "syncLevels", "journey", "tamerTalents", "tamerSupplies", "waveRun", "worldSurvival", "firstSteps", "arenaRecord", "evolutionPins"]);
 // toolTiers / ropeWear: hunt tool families (HUNT_TOOL_TIERS_20261103); a save without them is migrated by the shop.
 const ALLOWED_SHOP_KEYS = Object.freeze(["bits", "visibility", "quantities", "cageOwned", "cageQuantities", "toolTiers", "ropeWear"]);
 // `expansion` exists only beside layoutVersion NATIVE_DECKS_V1 (2026-10-05):
@@ -421,6 +422,7 @@ export function createChampionshipModernSave({
   }
 
   assertAllowedKeys(progression, ALLOWED_PROGRESSION_KEYS, "progression");
+  const wornTitle = typeof progression.wornTitle === "string" ? normalizeWornTitle(progression.wornTitle) : null;
   const battleBadges = Object.hasOwn(progression, "battleBadges") ? progression.battleBadges : [];
   if (!Array.isArray(battleBadges) || battleBadges.length > 62 || new Set(battleBadges).size !== battleBadges.length
     || [...battleBadges].some(n=>!Number.isInteger(n) || n<0 || n>61)) throw saveError("INVALID_BATTLE_BADGES");
@@ -504,6 +506,8 @@ export function createChampionshipModernSave({
       // Only wins observed by this build are carried. Legacy saves did not
       // retain this history; missing badges are not reconstructed from guesses.
       battleBadges: [...battleBadges].sort((a,b)=>a-b),
+      ...(wornTitle && heldTitles({ badges: battleBadges, tiers: progression.journey?.campaign?.tiers }).includes(wornTitle) ? { wornTitle } : {}),
+      ...(progression.wornFrame === "PLAIN" || bossTierHoldings(progression.journey?.campaign?.tiers).frames.includes(progression.wornFrame) ? { wornFrame: progression.wornFrame } : {}),
       interactionCount: Number.isSafeInteger(progression.interactionCount) ? progression.interactionCount : 0,
       revision: Number.isSafeInteger(progression.revision) ? progression.revision : 0,
       tamerRank: Number.isSafeInteger(progression.tamerRank) && progression.tamerRank > 0

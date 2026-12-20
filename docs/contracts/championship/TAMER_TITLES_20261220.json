@@ -1,0 +1,12 @@
+{
+  "id": "TAMER_TITLES_20261220",
+  "classification": "OWNER_APPROVED_ADAPTATION",
+  "supersedes": {
+    "contract": "docs/contracts/championship/ROYAL_CAGE_ON_BASE_MAP_20261220.json",
+    "sourceLock": "src/championship/app/championshipStandaloneSave.js"
+  },
+  "progression": "Optional local appearance. Only earned match keys and explicit PLAIN survive. No key or version change. Omitted from cloud payloads.",
+  "sourceLocks": {
+    "src/championship/app/championshipStandaloneSave.js": "5ce9ed8e67702807f947ee380e8ee30c2cdc6e57162a54240cea72cb78b97c94"
+  }
+}
