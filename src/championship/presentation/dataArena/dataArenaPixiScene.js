@@ -54,7 +54,7 @@ import { GACHA_BLOODLINES } from '../../gacha/cyberGacha.js';
 import { arenaText as t } from '../../text/dataArenaText.js';
 import { createDataArenaOriginalMoveFx } from './dataArenaOriginalMoveFx.js';
 import {createStarBacklights,positionStarLight,paintStarHealth} from '../starBattleLook.js';
-import {createPixiGradeAura,gradeAuraLook} from '../gradeAura.js';
+import {createPixiGradeAura,gradeAuraId,gradeAuraLook} from '../gradeAura.js';
 const ARENA_BURST_SHATTER_SECONDS = 0.4;
 function revealedBurstSpecies(burst, now) {
   if (burst?.phase !== 'BURST' || burst.startedAt == null) return null;
@@ -780,7 +780,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         container.zIndex = y;
         if(light){
           light.visible=!body.burrowed&&body.hp>0;
-          positionStarLight(light,sprite.x,-lift-roleHeight*.48,roleHeight*.88,roleHeight,auraGrade==='UR'||body.grade==='UR',starAge,reducedMotion||!rich);
+          positionStarLight(light,sprite.x,-lift-roleHeight*.48,roleHeight*.88,roleHeight,gradeAuraId(auraGrade)==='UR'||gradeAuraId(body.grade)==='UR',starAge,reducedMotion||!rich);
           starAge+=dtMs/1000;
         }
         if (body.burrowed) {

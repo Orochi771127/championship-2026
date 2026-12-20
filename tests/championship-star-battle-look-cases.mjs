@@ -56,3 +56,16 @@ test("a scene shares one lazy five-star texture across waves and releases its so
   other.dispose();
   assert.deepEqual(independent.texture.releases, [true]);
 });
+test("the UR backlight reads the grade whether it comes as a word or as the aura record with a boss glow",async()=>{
+  const {readFileSync}=await import("node:fs");
+  const {gradeAuraId}=await import("../src/championship/presentation/gradeAura.js");
+  assert.equal(gradeAuraId("UR"),"UR");
+  assert.equal(gradeAuraId({grade:"UR",glow:"boss-1-6"}),"UR");
+  assert.equal(gradeAuraId({grade:null,glow:"boss-1-6"}),null);
+  const read=p=>readFileSync(new URL(p,import.meta.url),"utf8");
+  // Every star light that dims behind a UR partner must read the record, never compare the raw value to the word.
+  for(const p of ["../src/championship/presentation/dataArena/dataArenaPixiScene.js","../src/championship/presentation/vs5/createBattleFieldPixiPresentation.js","../src/championship/presentation/ranchThreeScene.js"]){
+    const src=read(p);
+    assert.doesNotMatch(src,/(auraGrade|body\.grade|combatant\.grade|getGrade\?\.\(id\))\s*===\s*['"]UR['"]/,p);
+  }
+});

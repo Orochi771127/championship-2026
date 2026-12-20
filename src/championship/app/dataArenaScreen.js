@@ -23,7 +23,7 @@ import { createDataArenaRecordStore, DATA_ARENA_TOUCH_LAYOUTS, pbRankForPoints }
 import { createChampionshipDataArenaPort } from "./ChampionshipPersistentSavePort.js";
 import { dataArenaCast, loadDataArenaCharacter } from "../presentation/dataArena/dataArenaRoster.js";
 import { mountDataArenaScene } from "../presentation/dataArena/dataArenaPixiScene.js";
-import { preloadPbMoveParts } from "../presentation/dataArena/dataArenaPbPartLibrary.js";
+import { missingPbMoveParts, preloadPbMoveParts } from "../presentation/dataArena/dataArenaPbPartLibrary.js";
 import { loadDataArenaEnvironment } from "../presentation/dataArena/dataArenaEnvironment.js";
 import { loadDataArenaInteractionArt } from "../presentation/dataArena/dataArenaInteractionArt.js";
 import { createDataArenaAudio, meteorHasImpact, playRelayImpact, relayAudioFrame } from "../presentation/dataArena/dataArenaAudio.js";
@@ -2405,8 +2405,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
     if (moveArt && onHill) {
       // Boss tells are mandatory. Never start this encounter on the versus timeout.
-      const [loaded] = await owner.wait(Promise.all([moveArt, prepareBossPacks(stage.PIXI, campaign.mechanic.field)]));
-      if (loaded.includes(null)) throw new Error('BOSS_ART_UNAVAILABLE');
+      await owner.wait(Promise.all([moveArt, prepareBossPacks(stage.PIXI, campaign.mechanic.field)]));
+      // Only the boss's own blows are mandatory; a partner pack that failed falls back as in any 3v3 match.
+      if (missingPbMoveParts(bossArtSources(campaign.mechanic.field)).length) throw new Error('BOSS_ART_UNAVAILABLE');
     } else if (moveArt) {
       // A dead link must not hold the fight: after MOVE_ART_WAIT_MS it starts, and a late pack joins mid-match as before.
       let capTimer = null;
