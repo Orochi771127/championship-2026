@@ -67,7 +67,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
   function envelope(next,{arrived=false}={}){
     const b=el('button','cm-opening__envelope');b.type='button';b.setAttribute('aria-label',uiText('開啟信件'));
     const beacon=raw('span','cm-opening__envelope-beacon');beacon.setAttribute('aria-hidden','true');
-    beacon.append(raw('span','cm-opening__envelope-ring'),raw('span','cm-opening__envelope-ring'),withGameIcon(raw('span','cm-opening__envelope-glyph'), 'envelope', 62));
+    beacon.append(raw('span','cm-opening__envelope-ring'),raw('span','cm-opening__envelope-ring'),raw('span','cm-opening__envelope-glyph','✉'));
     b.append(beacon,raw('span','cm-opening__envelope-label',onboardingText().mailKicker));
     b.addEventListener('click',next,{once:true});show(b);b.focus({preventScroll:true});if(!arrived)sound.card('mail');
   }
@@ -84,7 +84,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
   function letter(text,next,{egg=false}={}){
     const copy=onboardingText(),n=el('section','cm-opening__letter');n.setAttribute('aria-label',uiText('信件'));n.setAttribute('role','dialog');
     const header=raw('header','cm-opening__letter-head');
-    header.append(withGameIcon(raw('span','cm-opening__letter-icon'), 'envelope', 22),raw('span','cm-opening__letter-kicker',copy.mailKicker),raw('span','cm-opening__letter-from',aiChanStoryText().scene.caller));
+    header.append(raw('span','cm-opening__letter-icon','✉'),raw('span','cm-opening__letter-kicker',copy.mailKicker),raw('span','cm-opening__letter-from',aiChanStoryText().scene.caller));
     n.append(header);
     if(egg)n.append(giftEgg());
     n.append(raw('p','cm-opening__letter-body',fillOnboardingText(openingStoryText(text),{tamer:trainerName})));

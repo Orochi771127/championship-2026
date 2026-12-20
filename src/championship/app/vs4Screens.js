@@ -536,7 +536,8 @@ export function createShopView({ root, source, onGachaOpen = null }) {
     detailDescription.textContent = selectedRow.supplement?uiText(selectedRow.supplement.id+":effect",{value:selectedRow.supplement.value}):shopItemDescription(selectedRow);
     const cageDefinition = selectedRow.category === "CAGES" ? listCageDefinitions().find((entry) => entry.shopRecordIndex === selectedRow.shopRecordIndex) : null;
     detailSynergy.textContent = cageDefinition ? cageSynergyLabel(cageDefinition.moduleId) : "";
-    if (detailSynergy.textContent) withGameIcon(detailSynergy, "link", 16);
+    // A fixed facility says it does not connect: no chain in front of that line.
+    if (detailSynergy.textContent && ranchSynergyPartners(cageDefinition.moduleId).type !== null) withGameIcon(detailSynergy, "link", 16);
     detailSynergy.hidden = !cageDefinition;
     detailMeta.textContent = uiText("{bits} 位元幣 · 持有 {owned}/{max}", { bits: selectedRow.unitPriceBits, owned: selectedRow.owned, max: selectedRow.maxOwned });
     detailFamily.hidden = !selectedFamily;
@@ -1956,7 +1957,7 @@ export function createCageEditView({ root, source, askToLeave = showChoiceDialog
     if (count !== null) node.append(element('span', 'cm-cage-cart__count', `×${count}`));
     if (placed) node.append(element('span', 'cm-cage-cart__count cm-cage-cart__count--placed', '已放置'));
     const label = cageSynergyLabel(moduleId);
-    if (label) node.append(withGameIcon(element('span', 'cm-cage-cart__synergy', label), 'link', 15));
+    if (label) { const synergy = element('span', 'cm-cage-cart__synergy', label); node.append(ranchSynergyPartners(moduleId).type !== null ? withGameIcon(synergy, 'link', 15) : synergy); }
   }
   function applyFilter() {
     const cards = [...tray.children, ...facilities.children].filter((node) => node.dataset?.cells !== undefined);

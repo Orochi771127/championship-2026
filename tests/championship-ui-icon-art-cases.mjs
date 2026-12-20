@@ -29,6 +29,11 @@ test("player copy, notifications, sharing, DOM and CSS contain no colour emoji",
           (path === "presentation/story/storyStagePuppeteer.js" && /label:|const paint =/.test(line))) {
         line = line.replace(/["'](?:💢|🎵|⚡)["']/gu, "");
       }
+      // The opening's envelope, the letter and the prologue cutscene are protected surfaces (AGENTS.md: title zero-diff).
+      // Their glyphs stay until the Owner names them.
+      if ((path === "app/openingPresentation.js" && /cm-opening__(?:envelope-glyph|letter-icon)/.test(line)) || path === "app/storyCutsceneStage.js") {
+        line = line.replace(/[✉⏭]/gu, "");
+      }
       // Keep typography, monochrome checkboxes, arrows, playback triangles and signatures.
       const text = decode(line).replace(/[☑〽〰▶◀←-⇿©®™]/gu, "");
       if (/[\p{Extended_Pictographic}\p{Emoji_Presentation}\uFE0F\u20E3]/u.test(text)) hits.push(path + ":" + (index + 1));
