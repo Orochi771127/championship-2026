@@ -31,6 +31,7 @@
     "tests/championship-data-arena-text-cases.mjs",
     "tests/championship-stage-mechanics-cases.mjs",
     "tests/championship-boss-fight-cases.mjs",
+    "tests/championship-boss-tide-cases.mjs",
     "tests/championship-arena-personality-cases.mjs",
     "tests/championship-arena-profile-cases.mjs",
     "tests/championship-art-a1-map-tech-cases.mjs",

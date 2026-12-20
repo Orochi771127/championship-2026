@@ -5432,6 +5432,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
 
   function damageRival(rival, amount, cause, { sureShock = false, guardBreak = false, actionId = null, fixedDamage = null } = {}) {
     if (rival.hp <= 0 || !rival.active) return false;
+    if (bossFight?.state.submerged) return false; // under the water there is nothing to strike
     if (pbRules) amount *= rivalTakenScale();
     if (pbRules && (rival.tagShield ?? 0) > 0) amount *= 0.55; // the tag shield, as the player's
     if (rival.invulnerable > 0 && cause !== "BURN" && !(sureShock && rival.invulnerable <= rival.dodgeEndsAt - state.time + DT)) return false;

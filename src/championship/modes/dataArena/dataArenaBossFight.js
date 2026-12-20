@@ -46,6 +46,8 @@ function clip(vertices) {
 // Take the middle berth when clear. Search the lower arc on both sides
 // for a free landing pad including clearance for the newcomer's feet.
 export function bossEntry(body,w) {
+  // Under a wave the only fair landing is dry ground, the lowest patch on the court.
+  if (w?.dry?.length) { const {x,y}=[...w.dry].sort((a,b)=>b.y-a.y)[0]; return {x,y}; }
   for(let i=0;i<=24;i++) for(const sign of [-1,1]) {
     const a=i*.045*sign;
     const p={x:x+(rx-64)*Math.sin(a),y:y+court.entry*Math.cos(a)};
@@ -63,10 +65,55 @@ function gapAreas(p, aim, inner, outer) {
   });
 }
 
-export function bossWarning(move, boss, target) {
+// Dry ground left by a wave. The first patch is the nearest one the partner can
+// walk to without rounding the boss; the rest lie across the court. None touches
+// a patch of the wave before, and none is under the partner's feet already.
+const shore = Array.from({length:96},(_,i)=>({x:x+rx*Math.cos(i*TAU/96),y:y+ry*Math.sin(i*TAU/96)}));
+function dryGround(move, boss, target, old) {
+  const r = move.radius, dry = [], away = bearing(boss,target);
+  const free = p => courtRatio(p.x,p.y,r+14)<=1 && range(p,boss)>=r+124 && range(p,target)>=r+64 &&
+    [...old,...dry].every(q=>range(p,q)>=r+q.r+16);
+  const clear = p => {
+    const dx=p.x-target.x, dy=p.y-target.y;
+    const t=Math.max(0,Math.min(1,((boss.x-target.x)*dx+(boss.y-target.y)*dy)/(dx*dx+dy*dy)));
+    return Math.hypot(target.x+dx*t-boss.x,target.y+dy*t-boss.y)>=Math.min(134,range(boss,target)-1);
+  };
+  const turn = old.length && range(old[0],target)<r*1.6 ? bearing(old[0],target) : away+Math.PI/2;
+  for (let d=r+66; d<=r+330 && !dry.length; d+=22) for (let i=0; i<24; i++) {
+    const p = point(target, turn+(i%2 ? 1 : -1)*Math.ceil(i/2)*TAU/24, d);
+    if (free(p) && clear(p)) { dry.push({...p,r}); break; }
+  }
+  for (let n=1; n<move.patches; n++) {
+    let best=null, room=-1;
+    for (const d of [.42,.66]) for (let i=0; i<24; i++) {
+      const p={x:x+rx*d*Math.cos(i*TAU/24),y:y+ry*d*Math.sin(i*TAU/24)};
+      if (!free(p)) continue;
+      const gap=Math.min(...dry.map(q=>range(p,q)),620);
+      if (gap>room+1e-6) { room=gap; best=p; }
+    }
+    if (best) dry.push({...best,r});
+  }
+  return dry;
+}
+
+// How a wave closes: the old patches go under first, then the water draws in
+// round the new ones. Everything inside a hole is still dry at time t.
+export function bossWet(w, t) {
+  const k=Math.max(0,Math.min(1,t));
+  return { areas:w.areas, holes:w.dry.map(p=>({...p,r:p.r+1500*(1-k)**2.4})),
+    flooded:w.old.map(p=>({...p,r:p.r*Math.min(1,k/.3)})).filter(p=>p.r>0) };
+}
+
+// Parts of one attack that land on their own beat.
+const live = w => w.parts.filter(p=>!p.done).flatMap(p=>p.areas);
+function circlePart(p, radius, born, at) {
+  return { x:p.x, y:p.y, born, at, done:false, areas:[clip(arc(p,radius,0,TAU,40).slice(1))].filter(a=>a.length>=3) };
+}
+
+export function bossWarning(move, boss, target, old=[]) {
   const { x, y } = boss, aim = bearing(boss, target);
   const disk = (p) => arc(p, move.radius, 0, TAU, 56).slice(1);
-  let areas, centres;
+  let areas, centres, parts, dry;
   switch (move.shape) {
     case 'LANE': {
       const l = point(boss, aim-Math.PI/2, move.width/2);
@@ -87,11 +134,23 @@ export function bossWarning(move, boss, target) {
       areas = gapAreas(boss, aim, move.inner, move.outer);
       break;
     case 'ARC': areas = [[{x,y}, ...arc(boss, move.radius, aim-move.arc/2, move.arc, 32)]]; break;
-    case 'CHASE': areas = [disk(boss)]; break;
+    case 'CHASE': case 'BREACH': areas = [disk(boss)]; break;
+    case 'TAIL': areas = [[...arc(boss,move.outer,aim-move.arc/2,move.arc,36), ...arc(boss,move.inner,aim+move.arc/2,-move.arc,36)]]; break;
+    case 'CHAIN':
+      parts = Array.from({length:move.count},(_,i)=>circlePart(
+        point(point(boss,aim,move.first+i*move.step),aim+Math.PI/2,i%2 ? move.sway : -move.sway),
+        move.radius,0,move.windup+i*move.gap)).filter(p=>p.areas.length);
+      areas = parts.flatMap(p=>p.areas);
+      break;
+    case 'TRAIL': parts = [circlePart(target,move.radius,0,move.windup)]; areas = parts[0].areas; break;
+    case 'UNDERTOW': areas = [shore]; dry = dryGround(move,boss,target,old); break;
     default: throw new RangeError('Unknown Journey attack '+move.shape);
   }
-  return { x, y, aim, shape:move.shape, radius:move.radius, arc:move.arc, inner:move.inner, outer:move.outer,
-    width:move.width, length:move.length, centres, areas:areas.map(clip).filter(p => p.length>=3) };
+  const w = { x, y, aim, shape:move.shape, radius:move.radius, arc:move.arc, inner:move.inner, outer:move.outer,
+    width:move.width, length:move.length, centres, areas:dry||parts ? areas : areas.map(clip).filter(p => p.length>=3) };
+  if (dry) Object.assign(w,{dry,old:old.map(p=>({...p}))});
+  if (parts) Object.assign(w,{parts,clock:0,span:parts.at(-1).at+(move.shape==='TRAIL' ? (move.count-1)*move.gap : 0)});
+  return w;
 }
 
 // The moving ink is strictly inside the advertised footprint. Grow the
@@ -99,6 +158,19 @@ export function bossWarning(move, boss, target) {
 export function bossFill(w, t) {
   if (t >= 1) return w.areas;
   if (t <= 0) return [];
+  if (w.parts) return w.parts.filter(p=>!p.done && p.born<=w.span*t).flatMap(p=>{
+    const k=Math.min(1,(w.span*t-p.born)/(p.at-p.born));
+    if (!(k>0)) return [];
+    return p.areas.map(poly=>{
+      const cx=poly.reduce((v,q)=>v+q.x,0)/poly.length, cy=poly.reduce((v,q)=>v+q.y,0)/poly.length;
+      return poly.map(q=>({x:cx+(q.x-cx)*k,y:cy+(q.y-cy)*k}));
+    });
+  });
+  if (w.shape === 'UNDERTOW') return [];
+  if (w.shape === 'TAIL') {
+    const r=w.inner+(w.outer-w.inner)*t, a=w.aim-w.arc/2;
+    return [clip([...arc(w,r,a,w.arc,36),...arc(w,w.inner,a+w.arc,-w.arc,36)])].filter(p=>p.length>=3);
+  }
   if (w.shape === 'GAPS') {
     return gapAreas(w,w.aim,w.inner,w.inner+(w.outer-w.inner)*t).map(clip).filter(a=>a.length>=3);
   }
@@ -132,6 +204,7 @@ export function bossFill(w, t) {
 }
 
 export function bossContains(warning, p) {
+  if (warning.dry?.some(q=>range(p,q)<q.r)) return false;
   return warning.areas.some(poly => {
     let inside = false, a = poly.at(-1);
     for (const b of poly) {
@@ -152,21 +225,22 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
   const home = { x:body.x, y:body.y };
   const state = { leash:spec.leash, phase:1, action:'ENTER', left:0, age:0, serial:0, warning:null, impact:null, multiplier:1 };
   let anchor = home;
-  let string = 0, index = 0, stepFrom, stepTo, duration, autoGoal;
+  let string = 0, index = 0, stepFrom, stepTo, duration, autoGoal, dry = [];
   const current = () => spec.phases[state.phase-1].strings[string];
-  const cue = (beat) => emit({ type:'BOSS_BEAT', beat, phase:state.phase, move:state.move,
+  const cue = (beat,part) => emit({ type:'BOSS_BEAT', beat, ...(part==null ? {} : {part}), phase:state.phase, move:state.move,
     shape:spec.moves[state.move]?.shape, windup:spec.moves[state.move]?.windup, x:body.x, y:body.y });
   function enter(action, seconds) {
     state.action = action;
     state.preview = null;
     state.age = 0;
     state.left = duration = seconds;
-    state.multiplier = action === 'REST' ? spec.vulnerability : 1;
+    state.submerged = spec.moves[state.move]?.shape === 'BREACH' && (action === 'WALK' || action === 'WARN');
+    state.multiplier = action === 'REST' ? spec.vulnerability : state.submerged ? 0 : 1;
     body.vx = body.vy = 0;
   }
   function walk() {
     state.move = current()[index];
-    const chase = spec.moves[state.move].shape === 'CHASE';
+    const chase = spec.moves[state.move].shape === 'CHASE' || spec.moves[state.move].shape === 'BREACH';
     enter('WALK', chase ? 1.14 : index ? .36 : 1.14);
     stepFrom = { x:body.x, y:body.y };
     const turn = state.serial%2 ? 1 : -1;
@@ -182,6 +256,29 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
   function fade(dt) {
     state.age += dt;
     if (state.impact && (state.impact.age += dt) >= .66) state.impact = null;
+  }
+  function strike(w, area) {
+    if (w.struck || !bossContains(area,player)) return;
+    w.struck = true;
+    if (player.dashGrace>0) perfectDodge(area.x,area.y);
+    else damage(Math.round(player.maxHp*spec.moves[state.move].damage),area);
+  }
+  // Each part lands where it was drawn. A trail drops its next ring where the partner stands now.
+  function beats(dt) {
+    const w = state.warning, move = spec.moves[state.move];
+    w.clock += dt;
+    while (move.shape==='TRAIL' && w.parts.length<move.count && w.clock+1e-8>=w.parts.length*move.gap) {
+      const born = w.parts.length*move.gap;
+      w.parts.push(circlePart(player,move.radius,born,born+move.windup));
+    }
+    w.parts.forEach((p,i)=>{
+      if (p.done || w.clock+1e-8<p.at) return;
+      p.done = true;
+      state.impact = { ...w, x:p.x, y:p.y, areas:p.areas, part:i, age:0 };
+      cue('LAND',i);
+      strike(w,{ x:p.x, y:p.y, areas:p.areas });
+    });
+    w.areas = live(w);
   }
   function step(dt) {
     if (body.hp<=0) return;
@@ -206,16 +303,17 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     }
     // Show the director the pending footprint from the end of the stride.
     // Aim can still track the player until the actual WARN locks it.
-    if (state.action==='WALK') state.preview=bossWarning(spec.moves[state.move],stepTo,player);
+    if (state.action==='WALK') state.preview=bossWarning(spec.moves[state.move],stepTo,player,dry);
+    if (state.action==='WARN' && state.warning.parts) beats(dt);
     if (state.left > 1e-8 && state.action !== 'ENTER') return;
     if (state.action === 'WARN') {
       const w = state.warning;
-      state.impact = { ...w, age:0 };
+      if (!w.parts) state.impact = { ...w, age:0 };
       state.warning = null;
-      cue('LAND');
-      if (bossContains(w,player)) {
-        if (player.dashGrace>0) perfectDodge(w.x,w.y);
-        else damage(Math.round(player.maxHp*spec.moves[state.move].damage),w);
+      if (w.dry) state.dry = dry = w.dry;
+      if (!w.parts) {
+        cue('LAND');
+        strike(w,w);
       }
       enter('LAND',.32);
       return;
@@ -228,15 +326,17 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     if (state.action === 'WALK') {
       const move = spec.moves[state.move];
       state.serial++;
-      state.warning = { ...bossWarning(move,body,player), windup:move.windup, serial:state.serial };
+      const w = bossWarning(move,body,player,dry);
+      state.warning = { ...w, windup:w.span??move.windup, serial:state.serial };
       face(state.warning.aim);
       autoGoal = null;
-      enter('WARN',move.windup); cue('WARN'); return;
+      enter('WARN',state.warning.windup); cue('WARN'); return;
     }
     if (state.action === 'LAND' && ++index >= current().length) {
+      const rest = spec.moves[state.move].rest ?? spec.rest;
       string = (string+1)%spec.phases[state.phase-1].strings.length;
       index = 0;
-      enter('REST',spec.rest); cue('REST'); return;
+      enter('REST',rest); cue('REST'); return;
     }
     walk();
   }
@@ -251,6 +351,7 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
       player.x=x+(player.x-x)/ratio;
       player.y=y+(player.y-y)/ratio;
     }
+    if (state.submerged) return;
     if (player.hp<=0 || player.state==='DASH' || player.lunge || player.air) return;
     const min = body.radius+player.radius+6;
     if (range(body,player)<min) Object.assign(player, point(body,bearing(body,player),min));
@@ -260,6 +361,8 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
   function assist(input) {
     const w = state.warning;
     if (!w || w.serial%2===0 || state.left > w.windup-.23) return input;
+    if (w.dry && !autoGoal && bossContains(w,player)) autoGoal = [...w.dry].sort((a,b)=>range(a,player)-range(b,player))[0];
+    if (w.parts && autoGoal && bossContains(w,autoGoal)) autoGoal = null;
     if (!autoGoal && bossContains(w,player)) {
       for (let d=63; d<=315 && !autoGoal; d+=21) for (let i=0; i<16; i++) {
         const p = point(player,i*TAU/16,d);

@@ -26,3 +26,24 @@ export const OLD_GROWTH = {
   ]
 };
 
+
+// Stage 2-6. The tree is about stepping out of broken ground; the tide is about
+// where the ground still is. UNDERTOW floods the whole court but a few dry
+// patches, and never the same ones twice running. CHAIN and TRAIL land in
+// parts, one after the other; one warning costs at most one blow.
+export const RISING_TIDE = {
+  id: 'TIDE', kind: 'BOSS', field: 'field_zb02_01', speciesId: 'species-166',
+  hp: 1700, maxHpStrike: .055, radius: 103, stride: 156, leash: 248, rest: 1.75, vulnerability: 1.25,
+  moves: {
+    undertow: { shape: 'UNDERTOW', radius: 122, patches: 3, windup: 1.9, damage: .24 },
+    chain:    { shape: 'CHAIN', radius: 92, count: 8, first: 190, step: 138, sway: 44, gap: .1, windup: 1, damage: .2 },
+    sweep:    { shape: 'TAIL', inner: 222, outer: 600, arc: 3.5, windup: 1.2, damage: .22 },
+    column:   { shape: 'TRAIL', radius: 112, count: 3, gap: .42, windup: .95, damage: .2 },
+    breach:   { shape: 'BREACH', radius: 330, windup: 1.1, damage: .28, rest: 2.5 }
+  },
+  phases: [
+    { hp: 1, strings: [['undertow'], ['chain'], ['sweep', 'column']] },
+    { hp: .66, strings: [['undertow', 'undertow'], ['column', 'sweep'], ['chain', 'undertow']] },
+    { hp: .33, strings: [['breach'], ['undertow', 'undertow', 'undertow'], ['chain', 'sweep', 'column'], ['chain', 'breach']] }
+  ]
+};
