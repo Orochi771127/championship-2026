@@ -20,7 +20,7 @@ export const MEDAL_DETAIL_TEXT = withHans(deepFreeze({
     ageHealth: '出戰拍檔須處於健康且可參賽的成長階段。',
     collection: '奪冠即收錄至頭銜殿堂，累積指定階級的頭銜數即可晉升馴獸師階級。',
     noEquipment: '徽章為純榮譽收藏品，不提供額外攻防加成。',
-    prizeNote: '奪冠獎金於賽後立即結算入帳。',
+    prizeNote: '獎金只在第一次奪冠時發放，賽後立即入帳。之後重打免報名費，也沒有獎金。',
     attributes: { 1: '心輝', 2: '裂隙', 3: '黑鐵' },
     arenas: { 2: '火山', 3: '水域', 4: '冰雪', 5: '沙漠', 8: '競技場' }
   },
@@ -38,7 +38,7 @@ export const MEDAL_DETAIL_TEXT = withHans(deepFreeze({
     ageHealth: 'All entrants must be healthy and at a battle-ready growth stage.',
     collection: 'Every title you win goes into your Hall of Titles. Win enough titles in the required tier to raise your Tamer Rank.',
     noEquipment: 'Medals are just for bragging rights — no stat bonuses.',
-    prizeNote: 'Prize money is paid straight into your wallet after victory.',
+    prizeNote: 'Prize money is paid once, right after your first win. Later replays cost no entry fee and pay no prize.',
     attributes: { 1: 'Lumen', 2: 'Rift', 3: 'Black Iron' },
     arenas: { 2: 'Volcano', 3: 'Water', 4: 'Ice', 5: 'Desert', 8: 'Colosseum' }
   },
@@ -56,7 +56,7 @@ export const MEDAL_DETAIL_TEXT = withHans(deepFreeze({
     ageHealth: '出場するパートナーは健康で、バトル可能な成長段階である必要があります。',
     collection: '優勝するとタイトル殿堂に記録され、指定ランクのタイトルを必要数集めるとテイマーランクが上がります。',
     noEquipment: 'メダルは名誉のコレクション品です。攻撃力や防御力は上がりません。',
-    prizeNote: '優勝賞金は試合後すぐに加算されます。',
+    prizeNote: '賞金は初めて優勝したときだけ、試合後すぐに加算されます。再挑戦は参加費無料で、賞金はありません。',
     attributes: { 1: '心輝', 2: '裂隙', 3: '黒鉄' },
     arenas: { 2: '火山', 3: '水域', 4: '氷雪', 5: '砂漠', 8: 'コロシアム' }
   },
@@ -74,7 +74,7 @@ export const MEDAL_DETAIL_TEXT = withHans(deepFreeze({
     ageHealth: 'คู่หูที่ลงสนามต้องมีสุขภาพแข็งแรงและอยู่ในขั้นเติบโตที่ลงแข่งได้',
     collection: 'คว้าแชมป์แล้วตำแหน่งจะถูกบันทึกลงหอเกียรติยศ สะสมตำแหน่งตามระดับที่กำหนดให้ครบเพื่อเลื่อนแรงก์เทมเมอร์',
     noEquipment: 'เหรียญตราเป็นของสะสมไว้อวด ไม่ได้เพิ่มพลังโจมตีหรือป้องกัน',
-    prizeNote: 'เงินรางวัลแชมป์จะโอนเข้ากระเป๋าทันทีหลังจบการแข่งขัน',
+    prizeNote: 'เงินรางวัลจ่ายเฉพาะครั้งแรกที่ได้แชมป์ และเข้ากระเป๋าทันทีหลังแข่ง การแข่งซ้ำสมัครฟรีและไม่มีเงินรางวัล',
     attributes: { 1: 'ลูเมน', 2: 'รอยแยก', 3: 'เหล็กดำ' },
     arenas: { 2: 'ภูเขาไฟ', 3: 'น้ำ', 4: 'น้ำแข็ง', 5: 'ทะเลทราย', 8: 'โคลอสเซียม' }
   },
@@ -92,7 +92,7 @@ export const MEDAL_DETAIL_TEXT = withHans(deepFreeze({
     ageHealth: 'Bạn đồng hành ra sân cần khỏe mạnh và ở giai đoạn đủ điều kiện thi đấu.',
     collection: 'Vô địch là được ghi vào Đại sảnh Danh hiệu; tích đủ số danh hiệu theo bậc sẽ thăng hạng Tamer.',
     noEquipment: 'Huy chương là vật phẩm sưu tầm danh dự, không trực tiếp cộng chỉ số công thủ.',
-    prizeNote: 'Tiền thưởng vô địch được cộng vào ví ngay sau giải.',
+    prizeNote: 'Tiền thưởng chỉ trả một lần, ngay sau lần vô địch đầu tiên. Đấu lại thì miễn phí tham gia và không có tiền thưởng.',
     attributes: { 1: 'Tâm Huy', 2: 'Khe Nứt', 3: 'Hắc Thiết' },
     arenas: { 2: 'Núi lửa', 3: 'Vùng nước', 4: 'Băng tuyết', 5: 'Sa mạc', 8: 'Đấu trường' }
   }

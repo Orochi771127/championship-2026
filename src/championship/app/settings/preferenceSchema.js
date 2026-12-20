@@ -25,7 +25,6 @@
 // understood, so it is left untouched and the session runs on defaults.
 
 import { musicChoicesForScene } from "../../presentation/sceneMusicCatalog.js";
-import { SYSTEM_BACKGROUND_IDS } from "../../presentation/systemBackgrounds.js";
 import { AI_CHAN_APPEARANCES } from "../../presentation/aiChanGuide.js";
 import { OPENING_STORY_BEAT_IDS } from "../openingStoryScript.js";
 
@@ -50,9 +49,6 @@ const DEFINITIONS = {
   // rebuild's UI). A saved explicit choice is kept as it is; only players who never
   // chose see it first. "arena" (default 2026-10-15) stays selectable.
   theme: { category: "appearance", scope: "account", type: "enum", values: ["arcade", "cyber", "breeze"], default: "arcade" },
-  systemBackgroundMode: { category: "appearance", scope: "account", type: "enum", values: ["default", "custom", "random"], default: "default" },
-  // Empty / unrecognized stored IDs show the original theme, never an arbitrary image.
-  systemBackgroundId: { category: "appearance", scope: "account", type: "enum", values: ["", ...SYSTEM_BACKGROUND_IDS], default: "" },
   textScale: { category: "appearance", scope: "device", type: "enum", values: [100, 115, 130], default: 100 },
   hudDensity: { category: "appearance", scope: "device", type: "enum", values: ["standard", "compact"], default: "standard" },
   // Ai-chan's form (Owner 2026-11-02): chosen in the New Game story, switchable here.

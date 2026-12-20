@@ -184,17 +184,18 @@ test('a failed Hunt field mount takes its ticker callback and listeners back off
 });
 
 test('a lost GPU context that never comes back saves and reloads once instead of freezing', () => {
+  // The timing and the choice are behaviour tests in championship-context-loss-reload-cases.mjs; this is the wiring.
   const main = source('src/championship/app/main.js');
-  assert.match(main, /const CONTEXT_RESTORE_GRACE_MS = 6000;/);
-  const arm = between(main, 'function armContextLossReload() {', '\nasync function ensurePixiStage(');
-  assert.match(arm, /if \(!pixiStage\?\.contextLost\) return;/, 'a restored context cancels the reload');
-  assert.match(arm, /document\.visibilityState !== 'visible'/, 'a hidden page waits for the player');
-  assert.match(arm, /if \(performance\.now\(\) < CONTEXT_LOSS_MIN_UPTIME_MS\) return;/, 'a page just reloaded never reloads itself again');
-  assert.match(main, /const CONTEXT_LOSS_MIN_UPTIME_MS = 60000;/);
-  assert.doesNotMatch(arm, /setItem/, 'no storage write outside the persistent save port');
-  assert.ok(arm.indexOf('autosaveOnHide();') < arm.indexOf('location.reload();'), 'the save is written before the reload');
-  assert.match(main, /pixiStage\.onContextLost\(\(\) => \{[^\n]*armContextLossReload\(\);\}\);/);
-  assert.match(between(main, 'pixiStage.onContextRestored(() => {', '});'), /disarmContextLossReload\(\);/);
+  const wiring = between(main, 'const contextLossReload = createContextLossReload({', '\n});');
+  assert.match(wiring, /isLost: \(\) => pixiStage\?\.contextLost === true/);
+  assert.match(wiring, /reload: \(\) => location\.reload\(\)/);
+  assert.match(wiring, /inUse: stageInUse,\n  save: saveBeforeReload/);
+  assert.doesNotMatch(source('src/championship/app/contextLossReload.js'), /setItem/, 'no storage write outside the persistent save port');
+  // Watched where the one stage is made, so the arena and the world map are covered when they open first.
+  const watch = between(main, 'function watchStageContext(stage) {', '\n}');
+  assert.match(watch, /stage\.onContextLost\(\(\) => \{[^\n]*contextLossReload\.arm\(\); \}\);/);
+  assert.match(between(watch, 'stage.onContextRestored(() => {', '});'), /contextLossReload\.disarm\(\);/);
+  assert.match(between(main, 'async function ensureSharedPixiStage(', '\n}'), /\.then\(watchStageContext, /);
 });
 
 test('the idle ranch HUD writes only what changed (it repainted everything ~17 times a second)', () => {

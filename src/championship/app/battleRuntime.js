@@ -24,9 +24,8 @@ import {
   BATTLE_MATCH_LIST_CAP,
   expandOpponentTeam,
   getMatchRecord,
-  matchEntryFee,
-  matchPayout,
-  resolveMatchList
+  resolveMatchList,
+  titleMatchTerms
 } from "../battle/battleMatchSelection.js";
 import {
   createBattleSession,
@@ -647,8 +646,8 @@ export function createBattleRuntime(options = {}) {
         recordIndex,
         // The title is the record's own field; no name is invented for it.
         title: `MATCH ${String(recordIndex).padStart(2, "0")}`,
-        payout: matchPayout(recordIndex),
-        entryFee: matchEntryFee(recordIndex),
+        // The prize and the fee this player meets: a title already won pays no second prize.
+        ...titleMatchTerms(recordIndex, schedule.wonTitles),
         source: resolved.source,
         record
       });
