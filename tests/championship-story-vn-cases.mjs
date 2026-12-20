@@ -47,17 +47,10 @@ test("three parts of main chapters, side stories, requests and the part-three hu
   assert.doesNotMatch(data, /https?:|localStorage|fetch\(|Math\.random/);
 });
 
-test("every chapter key resolves with intact placeholders while the new text awaits translation", () => {
+test("every chapter key is written in every language, with intact placeholders", () => {
   assert.deepEqual(STORY_VN_LOCALES, ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]);
   const keys = Object.keys(STORY_VN_COPY["zh-Hant"]).sort();
-  for (const locale of STORY_VN_LOCALES) {
-    const actual = Object.keys(STORY_VN_COPY[locale]);
-    assert.ok(actual.every(key => keys.includes(key)));
-    for (const key of keys) if (!actual.includes(key)) {
-      assert.ok(!locale.startsWith("zh") && (key.startsWith("NM_") || ["LOC_LOTUS", "SPEAKER_HUSH", "SPEAKER_CARETAKER", "P3R6_C1"].includes(key)), locale + key);
-      assert.equal(storyVnText(key, locale), storyVnText(key));
-    }
-  }
+  for (const locale of STORY_VN_LOCALES) assert.deepEqual(Object.keys(STORY_VN_COPY[locale]).sort(), keys, locale);
   for (const id of STORY_VN_CHAPTER_IDS) for (const key of storyVnChapterKeys(id)) assert.ok(keys.includes(key), `${id}: ${key}`);
   for (const cast of Object.values(STORY_VN_CAST)) if (cast.tagKey) assert.ok(keys.includes(cast.tagKey), cast.tagKey);
   for (const key of keys) {
