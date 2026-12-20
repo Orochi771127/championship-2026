@@ -14371,7 +14371,43 @@
     "assets/production/story/vn-backgrounds-v3/shoal.09184cc03d9284c1.webp",
     "assets/production/story/vn-backgrounds-v3/snowcourt.e033ade3707983c4.webp",
     "assets/production/story/vn-backgrounds-v3/stool.172d14d046fe028d.webp",
-    "assets/production/story/vn-backgrounds-v3/wood.730c44c0407bf99d.webp"
+    "assets/production/story/vn-backgrounds-v3/wood.730c44c0407bf99d.webp",
+    "assets/production/ui/ui-icons-r2/altar.webp",
+    "assets/production/ui/ui-icons-r2/campfire.webp",
+    "assets/production/ui/ui-icons-r2/dice.webp",
+    "assets/production/ui/ui-icons-r2/envelope.webp",
+    "assets/production/ui/ui-icons-r2/home-cozy.webp",
+    "assets/production/ui/ui-icons-r2/home-neutral.webp",
+    "assets/production/ui/ui-icons-r2/home-poor.webp",
+    "assets/production/ui/ui-icons-r2/lightning.webp",
+    "assets/production/ui/ui-icons-r2/link.webp",
+    "assets/production/ui/ui-icons-r2/lock.webp",
+    "assets/production/ui/ui-icons-r2/mood-calm.webp",
+    "assets/production/ui/ui-icons-r2/mood-energetic.webp",
+    "assets/production/ui/ui-icons-r2/mood-gloomy.webp",
+    "assets/production/ui/ui-icons-r2/mood-happy.webp",
+    "assets/production/ui/ui-icons-r2/mood-hungry.webp",
+    "assets/production/ui/ui-icons-r2/mood-love.webp",
+    "assets/production/ui/ui-icons-r2/mood-sleepy.webp",
+    "assets/production/ui/ui-icons-r2/mood-unwell.webp",
+    "assets/production/ui/ui-icons-r2/pen.webp",
+    "assets/production/ui/ui-icons-r2/rain.webp",
+    "assets/production/ui/ui-icons-r2/rank-bronze.webp",
+    "assets/production/ui/ui-icons-r2/rank-champion.webp",
+    "assets/production/ui/ui-icons-r2/rank-gold.webp",
+    "assets/production/ui/ui-icons-r2/rank-master.webp",
+    "assets/production/ui/ui-icons-r2/rank-platinum.webp",
+    "assets/production/ui/ui-icons-r2/rank-silver.webp",
+    "assets/production/ui/ui-icons-r2/sandstorm.webp",
+    "assets/production/ui/ui-icons-r2/seat-1.webp",
+    "assets/production/ui/ui-icons-r2/seat-2.webp",
+    "assets/production/ui/ui-icons-r2/seat-3.webp",
+    "assets/production/ui/ui-icons-r2/signal.webp",
+    "assets/production/ui/ui-icons-r2/snow.webp",
+    "assets/production/ui/ui-icons-r2/sparkle.webp",
+    "assets/production/ui/ui-icons-r2/star.webp",
+    "assets/production/ui/ui-icons-r2/sun.webp",
+    "assets/production/ui/ui-icons-r2/supplies.webp"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -58391,7 +58427,7 @@
       },
       {
         "path": "src/championship/app/championshipScreen.js",
-        "sha256": "8a7705c007968788a7f5a324391991abbecc0c13b7be69b2cad3b4d641d8dc9a"
+        "sha256": "c3b7a15f63253119521fc7dcff2c2c52e8b48fc4fcc96df8bd4163c7cf3085c9"
       },
       {
         "path": "src/championship/app/championshipScreenStack.js",
@@ -58399,7 +58435,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "62401ca4900f38bcda4c8e35bbbdc0e469ef3b3169844a1ba9962b3f80da9368"
+        "sha256": "197ce86978ecebf077acb8e25fc579cd0cd344a9cd6f52e90100a1468ca0d8bb"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -58455,15 +58491,15 @@
       },
       {
         "path": "src/championship/app/dataArena.css",
-        "sha256": "4a0454bea619a4451648b246c7b3f51712e9743b90fd19c5a0b9094da197acd9"
+        "sha256": "22abdd3f50952878ffe8564ae19f72a5dbe9434beaa99e1a1df33cdbc792bb09"
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "f581fd2e79e3c33141d3261c3f8e75aaadbbbe2fbfdf626877d31b3d945581b1"
+        "sha256": "9d3184cb8090a2802d3f401e45e9de2989d4ecf3771d5c4241437ae93df62013"
       },
       {
         "path": "src/championship/app/partnerListScreen.js",
-        "sha256": "52a6ca1f0ada2fcea469f9717fd1d52a737028711e5f8e424e8f37ac57ccf3f9"
+        "sha256": "861da561af0d56200034c61e30009abdb2b374422f722686d0ac0edc4db26a7c"
       },
       {
         "path": "src/championship/app/downloadSaveBackup.js",
@@ -58495,7 +58531,7 @@
       },
       {
         "path": "src/championship/app/hexWorldEditor.js",
-        "sha256": "243e8c4becab0d285ce95b322e1dfc85e921b9e6ea1a4aa46c57744f6e2e0a3e"
+        "sha256": "efa86350613a3ab4a550c0d153c55166521bb3df1efdc6c34eb4a60909d61f60"
       },
       {
         "path": "src/championship/app/hexWorldPassages.js",
@@ -58539,11 +58575,11 @@
       },
       {
         "path": "src/championship/app/intRh2Styles.css",
-        "sha256": "67a599cb9439fcb4ffea8bb67287c69ab46087d60f34b964389df4911a865ea1"
+        "sha256": "a375fd0e375cdebdd454b119bc0e2e06b2e8c05b3e004797e9c12d88231e5a5e"
       },
       {
         "path": "src/championship/app/journeyScreen.js",
-        "sha256": "0746f03ccebee95be0ba43e6461c57d285c6ddce399588ff78bc2f816e576da7"
+        "sha256": "8fadc988489b97b8603c7b133bd71b705068adf64a8d2f03d4c912afc60238a0"
       },
       {
         "path": "src/championship/app/loadProgress.js",
@@ -58559,11 +58595,11 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "2ce84b9a7214250f5da018671799bcfc4b7ff24dfada9cd3c5266168e61f702a"
+        "sha256": "0d778d3d293f00774bd61ed5218f77e72b92eb7ef7fae6073aafded3c779a68e"
       },
       {
         "path": "src/championship/app/medalCollection.css",
-        "sha256": "13ed304027470a559dc126e4d5e8212cb123b6b4fa19a222250f81655a50c977"
+        "sha256": "793342d443e7580217d46e066aaa803f054ca04ec79763931bf3e894b5691964"
       },
       {
         "path": "src/championship/app/medalCollection.js",
@@ -58599,7 +58635,7 @@
       },
       {
         "path": "src/championship/app/onboarding.css",
-        "sha256": "fca57425eb4db4bb36b5a0f430773684590279d1a603616308c3ac6f60d98833"
+        "sha256": "f77097a06ac75f80238a1c889a8ff9aa0c73edfe14c1c834697cf07ff6d2b1d4"
       },
       {
         "path": "src/championship/app/onlineAccountPanel.js",
@@ -58619,7 +58655,7 @@
       },
       {
         "path": "src/championship/app/openingEggChoices.js",
-        "sha256": "d4dacdec5a9c0f72efd2e846ebf66d831ca9d461d5e1ec90e72b5bf4e288a42f"
+        "sha256": "97ad11110b74b8e8e47834a465e776f01e0e7a1fe9d44be892499a6ce00820b6"
       },
       {
         "path": "src/championship/app/openingFilm.js",
@@ -58627,7 +58663,7 @@
       },
       {
         "path": "src/championship/app/openingPresentation.js",
-        "sha256": "926ab5f8c2e2da58399d2a42a5124d638777582cf14a9bbbf496e3d1d52a5d4e"
+        "sha256": "e63f731978117b15c8b848fd55bf93b5484c1a81f60a9a8a4bfe05cfdcd2b268"
       },
       {
         "path": "src/championship/app/openingSound.js",
@@ -58651,7 +58687,7 @@
       },
       {
         "path": "src/championship/app/partnerEvolutionCompass.js",
-        "sha256": "b7ba7ba850702faa641b85b703e387954f0337884da9dcd609709f259bf658fd"
+        "sha256": "423575e7b837ff20c0629c077d6e2d5683c0c8950ad81096e450202849683478"
       },
       {
         "path": "src/championship/app/phase1ProductCreatures.js",
@@ -58675,7 +58711,7 @@
       },
       {
         "path": "src/championship/app/raisingHomeP1RView.js",
-        "sha256": "4b057ebcf8ef7e6797886bd511ce09eb79abb5579341c30eb73678833ccccb07"
+        "sha256": "771e794bdfe106a4663767a774950d7d9415a7d88625c949c6c67f97843f9c8a"
       },
       {
         "path": "src/championship/app/raisingPresentationSource.js",
@@ -58759,11 +58795,11 @@
       },
       {
         "path": "src/championship/app/storyCutsceneStage.js",
-        "sha256": "47af96f45c4623be8c1832a644833a54da3c2ad1dfd2f1637b0994190ac35897"
+        "sha256": "b1655005b90cd6d1f4151f0bad1fc077c58ab5eeea18196fecaaf2ddb351d606"
       },
       {
         "path": "src/championship/app/styles.css",
-        "sha256": "c1d355e8d05dd4d48288be89c463e40b08ee3cf592062c92aacc7dcd0bbcd545"
+        "sha256": "fd781c693d82514d3df05c94da1e4f3b6aa850aec8e4235a758c326684c4d6cd"
       },
       {
         "path": "src/championship/app/tamerInfoScreen.js",
@@ -58791,7 +58827,7 @@
       },
       {
         "path": "src/championship/app/ui/arcade.css",
-        "sha256": "a7c67f291292cd369f237b85ff172655f383f9f1686fca851124892a47fc69c0"
+        "sha256": "f50dc875f7d624f457396a86b3ca3f9590ae90e5f5ef5002b48d34788fe126b3"
       },
       {
         "path": "src/championship/app/ui/arcadeFx.js",
@@ -58823,19 +58859,19 @@
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRounded-Bold.woff2",
-        "sha256": "eeb1d299d97eed5f48f2ecd2bccc1a976d3294969570f120cbd0454209e6cadf"
+        "sha256": "ddcbe8dae5594bdbb480d5d8c3409491daf1ac6bc25d6402a49c2ff83d6baab6"
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRounded-Heavy.woff2",
-        "sha256": "6bbeb32b6ac900702a2b1cdf6628100bbb4270e158960e9f57bbf4fe4a5bd750"
+        "sha256": "0f2e190d29c50e28bdaabb3309648281b1ff9f216f04a5d3c04320ad5ca44076"
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Bold.woff2",
-        "sha256": "1b9953e297880f7aa911eab1a656bed2f68203f40ccb0a8073ef8655f0418f95"
+        "sha256": "f23c2e9760c8493c4a88849533fc3d5ada987a158be45c71fe06ae85a93cb4f5"
       },
       {
         "path": "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Heavy.woff2",
-        "sha256": "bbb278f4c062ecb3b5141a3ffecb626bcdce26816cb48d7cff5ba95d6c836b2f"
+        "sha256": "bece10d51461c2c785185e1e98a52eb113978ed33cb53e2453f30e6e9ee2de04"
       },
       {
         "path": "src/championship/app/ui/fonts/OFL.txt",
@@ -58851,7 +58887,7 @@
       },
       {
         "path": "src/championship/app/ui/journey.css",
-        "sha256": "7526d4b1a4eba525ab896aa66734fbf99889a614798a5fc9b81be7c60842d1b1"
+        "sha256": "0dff791889b206675391e89d04b0e007c810b789700e2726abd7abd94f25d99a"
       },
       {
         "path": "src/championship/app/ui/juicyShowcase.css",
@@ -58899,7 +58935,7 @@
       },
       {
         "path": "src/championship/app/ui/screenLayout.css",
-        "sha256": "0fa2a0e677e5e023c348fe588933726f086f8094e5b43eb09483256c2ef82906"
+        "sha256": "b997c1744da5c222ab5c932556be42c254d9c2c48a8235b0969a1dd203cfb6ff"
       },
       {
         "path": "src/championship/app/ui/settings.css",
@@ -58939,11 +58975,11 @@
       },
       {
         "path": "src/championship/app/vs2Screens.js",
-        "sha256": "91ea9e76450c6a0b2078856f57491662c8331b378e5135167ec2006a1cb93fc1"
+        "sha256": "eb040e88f274883fb5051581e05d9329f2b5bace7d92863839c38e0773938f77"
       },
       {
         "path": "src/championship/app/vs2Styles.css",
-        "sha256": "195e25cd2e5fb9cdc00e3fb54cc6801cf311224b5896aeb299b261c1e871d461"
+        "sha256": "423eb95fc9334376d2fde7258dc8b083cae2648f84c2931c3206d703c4436182"
       },
       {
         "path": "src/championship/app/vs3Screens.js",
@@ -58951,11 +58987,11 @@
       },
       {
         "path": "src/championship/app/vs4Screens.js",
-        "sha256": "849703845537b244035041ff08dd5e781059c350b6114ca5573a77e31d2bffdd"
+        "sha256": "3f8b4c85b3230398013029269e30c310ab52943bbe1a8557441359134feb9f04"
       },
       {
         "path": "src/championship/app/vs5Screens.js",
-        "sha256": "9426306a6226a8084e20109a789a93ebd9fc6652fa684ba528805ff1242343e8"
+        "sha256": "bdf132f7fbaf1552f0391c0ce9e61f9d6ce86023a692233e699fbedf1189e974"
       },
       {
         "path": "src/championship/app/vs5Styles.css",
@@ -59799,7 +59835,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSave.js",
-        "sha256": "ad3434a5af6130e54ced07437577a195a2ea9a751464b219c9640c3032160aa7"
+        "sha256": "188a08a678667f90cdf2acc4e1a6758c25a04a745c54cd8e2a150184543fd6b1"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
@@ -60211,11 +60247,11 @@
       },
       {
         "path": "src/championship/presentation/juicy/codexShowcaseTheater.js",
-        "sha256": "596dfc58ef3fbdd6cfb4d7b76a37c96d652c8983abdea858524769590d3d9f3a"
+        "sha256": "989db453c3ab26f92220cdb597b9234e08a382ad1bb10584a98545316c5b6fa8"
       },
       {
         "path": "src/championship/presentation/juicy/cyberMorphEvolutionRunner.js",
-        "sha256": "22e6345b4784c48ffe7108c85ea32d3139f2de2ddd907d8ac7b17ff102834201"
+        "sha256": "af346f8d4556e9429eac23c3a101a3c9abe02989f90b7b85c98f28e449d3d707"
       },
       {
         "path": "src/championship/presentation/juicy/juicyArt.js",
@@ -61035,7 +61071,7 @@
       },
       {
         "path": "src/championship/raising/ranchPartnerLife.js",
-        "sha256": "87e0beefff3c543456ed5de859df0ff63c97dab5685f24875367e2e3b1ed3840"
+        "sha256": "aeadf08cbfb1d700696db250fc9e79f72959d6553c90a86a268b812123c40399"
       },
       {
         "path": "src/championship/raising/realtimeAwayTime.js",
@@ -61099,7 +61135,7 @@
       },
       {
         "path": "src/championship/text/cyberDungeonText.js",
-        "sha256": "1c78de2408dcafab110fe5bcea5575d6f6ade63b15afe22a07340e0a26e35020"
+        "sha256": "495522a104356941972bf2e0c5460ca444ca8af87a5075b3bc64d96d883666bd"
       },
       {
         "path": "src/championship/text/dataArenaPb324Text.js",
@@ -61107,11 +61143,11 @@
       },
       {
         "path": "src/championship/text/dataArenaText.js",
-        "sha256": "04d016d906c794215d5a36b114025789ee8dc320ad70e42c94b844bbd42e15d8"
+        "sha256": "05ec05f6a3d8af98b33695c877f4df3b44cbf3ca927e520536838adb1db07181"
       },
       {
         "path": "src/championship/text/dataArenaTextI18n.js",
-        "sha256": "f9671000b3a81aea729e5d1059a4c57d99705e9c50d7790d0b62a440748eec79"
+        "sha256": "265c5ff8edfbddd287a3556407e95e9c6356f61b875ad226685413668ad44ad6"
       },
       {
         "path": "src/championship/text/evolutionPresentationText.js",
@@ -61175,7 +61211,7 @@
       },
       {
         "path": "src/championship/text/openEvolutionText.js",
-        "sha256": "610f9407a14ef3024a284c0888590d69932abf9ab4c862f807549bfb0864e813"
+        "sha256": "e9da01587dd84accbe972caa4ddee46aaabf23db544138d7255e03f576cf4d2f"
       },
       {
         "path": "src/championship/text/openingEggText.js",
@@ -61239,7 +61275,7 @@
       },
       {
         "path": "src/championship/text/tacticRecordText.js",
-        "sha256": "a0616e3370dbbd61ead62e35409e7418543d25f4aa23deed3175de06f6d5fd4b"
+        "sha256": "75f4fc77fe257a0d90db4049797d1fb2e884a24d2200d311b4525d7139ec31c4"
       },
       {
         "path": "src/championship/text/tamerTalentText.js",
@@ -61271,23 +61307,23 @@
       },
       {
         "path": "src/championship/text/uiText.en.js",
-        "sha256": "97ea72c805465c1cfc2343133a3785446d27e80ddceae6e6e6cc1d6ffc6a2b80"
+        "sha256": "38baf51afbac8d55c7b37cc6e7fbe222be203cc4dc06f08e7fe2c86a93ab9ac9"
       },
       {
         "path": "src/championship/text/uiText.ja.js",
-        "sha256": "3023f2a2f3d0dcc14e0e55a27f47c1b69e0a55ae7db7a1d03caf1d5fc355d0ab"
+        "sha256": "38f473970c95541570162b8a1a8036a131d802db62ca18ff7a40be25a556dbea"
       },
       {
         "path": "src/championship/text/uiText.js",
-        "sha256": "70509567ab1544023ec72f7b2ca61684d7d23db925b122e5d215b992b72a3bd5"
+        "sha256": "613c41f1d77ffb7965d82dd7de3ca6330ee527e017f3f7d07b2571986db76e0f"
       },
       {
         "path": "src/championship/text/uiText.th.js",
-        "sha256": "8e0bb024d0272345391387007fe20a41ea46b367343de341ae3ca50ee74a0437"
+        "sha256": "1cbab5cd1964d43dda0b25636b7ace793adb33aec04515b5eaf0b168c50578d5"
       },
       {
         "path": "src/championship/text/uiText.vi.js",
-        "sha256": "79f4f30e698e311b2af0ae8f8749ec7b5d888679adef431a80c9f7bcd829a919"
+        "sha256": "6306832766dc9977a0f58eea4bbea064fd00b6b4bb4bbe7eb571fe05a9c4f07e"
       },
       {
         "path": "src/championship/text/waveRunText.js",
@@ -67099,7 +67135,7 @@
       },
       {
         "path": "src/championship/presentation/uiIconArt.js",
-        "sha256": "7bd1b822d6431d382928dff0afe6a18fcb9f2dcfe56264683f2b9522dfe5f818"
+        "sha256": "b3dd336b97d40d2f6ae068d32bd0f79b6f866d5b70190b807bb05ba6544ecd9e"
       },
       {
         "path": "src/championship/text/tamerTitleText.js",
@@ -68480,6 +68516,150 @@
       {
         "path": "assets/production/story/vn-backgrounds-v3/wood.730c44c0407bf99d.webp",
         "sha256": "730c44c0407bf99d636c6b33bac19015aeead2b745dd92796e012763cd7ca8a3"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/altar.webp",
+        "sha256": "fed41782fcf69244a5a29ffab719b49621f4fc9bb55f9c8362d65b8baf62cdc5"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/campfire.webp",
+        "sha256": "39f27601a59d72a4ad7a181a8c20b217ae677a0afec901b9e64e417b45b86aea"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/dice.webp",
+        "sha256": "9d836aaf4d643ae4dc3d56948721aca1ad6376c8f903a09254c5ddb26b67b05f"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/envelope.webp",
+        "sha256": "f126dcae2ab831f9252d5b6ee7a0d2d7d8e69310143be50bcbffd4ecbef21198"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/home-cozy.webp",
+        "sha256": "1aa407f704560a0114c52ef7760b0b2a049893e42502d876b3304ef635bd2ead"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/home-neutral.webp",
+        "sha256": "f1d2ca55d605452a3485a96037471e1bd95212723c25544070bc71bd5843f3f5"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/home-poor.webp",
+        "sha256": "f3fcce5c831275644ceade51ac88549309c87763060ed94738d264cb121a5f87"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/lightning.webp",
+        "sha256": "5d4047e692ad630d6a0b93f5122fc1027354f75508ac6c65489d7597259e091d"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/link.webp",
+        "sha256": "7cdda588aa09714312432b610e9d3fc8e848d0597fcfc4416366325d4d0d1928"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/lock.webp",
+        "sha256": "853c35adaa3ecf00f3678a3f2a75225ad0df8c4cabcbd21a3f1f68bea2f82c59"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/mood-calm.webp",
+        "sha256": "be8f6eca523f0cab9bd1b82c38e55b6f11fc46f9bc0da93d67faa77f0f6a3cd8"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/mood-energetic.webp",
+        "sha256": "a40e5b7de403fe6b0b47ab06e11f019d2ac380ac55a53ad28da92ac3107d50f8"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/mood-gloomy.webp",
+        "sha256": "611790c0e834ee94bb5eaaf7f0d092bd4846e1bca3cdcd5b5b5097f2f2e32b84"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/mood-happy.webp",
+        "sha256": "bd66e8f4708050bbb59d39d45c8bc9541ada6d20d50fed4b0276bdaa349f3b04"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/mood-hungry.webp",
+        "sha256": "322e3155fb1c30f8a1451f0b8ac58b408262e9fd1a796dce325763a8e7d5afa9"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/mood-love.webp",
+        "sha256": "1d6067e3ee4e8745465fc9d13cb51303021a5026a1267de21b04040b980b941d"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/mood-sleepy.webp",
+        "sha256": "2a7b4d7daa7b2a08d24c8789b130bce01ad8cccac177fee49976ee483e707edc"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/mood-unwell.webp",
+        "sha256": "f85c6131d4d47636360319e4c036c874ef6e4ba611fb19dec7f10d803646fe83"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/pen.webp",
+        "sha256": "e13a19f1dab6cb5ea8c4d064ddc88d403371049e9e6142c0dcbb84a5337d87f8"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/rain.webp",
+        "sha256": "f26fbb1ac3d4583bb19729aa6174d166d2b7f8aa378016cadab5552b68146a1e"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/rank-bronze.webp",
+        "sha256": "df3a0f7be3b27854ae8fc5427452036c8edf63cbe3c7045cd7e660f87519b6c6"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/rank-champion.webp",
+        "sha256": "ea1fec0b7936e3bd10c727024e712197a7c08474d124a1edf6a6fdd0f030efda"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/rank-gold.webp",
+        "sha256": "373fbbbc73fa120d79df28efdf37b32badc8511feaeaff33d50164cb2625f8d3"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/rank-master.webp",
+        "sha256": "dbf0dc27eb216842410859d8cb3863c08e5b633da33c204317124159dbe6e4ed"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/rank-platinum.webp",
+        "sha256": "4473d4420dfa72ac75934423f1a931e47ecc7eac8c85f367849706b77e76729f"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/rank-silver.webp",
+        "sha256": "1bf2f986dd5db1175e9afca78bd9feae7d1c9ec84ef694db55cf999c326b7477"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/sandstorm.webp",
+        "sha256": "674d6c666d1e2da3d974c47b9a8c71f34f0fe5fddb5964ac32f1ac2d0747b1a5"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/seat-1.webp",
+        "sha256": "c3df08ea65612d78edd5b78816bb24cc5591f585616f2f74111ec3547885a53f"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/seat-2.webp",
+        "sha256": "5961e042b17bb1f6b77fb12109e4fe7e5208212cacbe5f583d8610e5d34c143c"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/seat-3.webp",
+        "sha256": "2d6c007d99498a8a5b7dccb3e25bf4682a8896b02a4229e510fc33433608a3e9"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/signal.webp",
+        "sha256": "a3acef1df1972dbc261489d1e304f10208df4bce83b310d6bbeeff7d3018c1a9"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/snow.webp",
+        "sha256": "dfe2df2a4dee418896aa2c33b338399f4d27b05cc6636fdeac61470ab067f393"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/sparkle.webp",
+        "sha256": "fee04a0793624ba4e3cd78ec20884a565eb0c71040886ff9f6072370ac6a139c"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/star.webp",
+        "sha256": "7647b83af4b14e8de36730da02606b8d7f464e91c55d700b8f5397b58bae8d6f"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/sun.webp",
+        "sha256": "80d9bd3c523e84f90cacfb1d842f1d8392222b0602b9df779ee38ad20993ad23"
+      },
+      {
+        "path": "assets/production/ui/ui-icons-r2/supplies.webp",
+        "sha256": "223a1a19fa094671214546675d73c2dc28bb9b4fa2e730bc78bcbb2da52ffbd6"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",
