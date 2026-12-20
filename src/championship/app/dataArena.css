@@ -2166,27 +2166,46 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   }
   & .da-boss:not([hidden]) {
     display: grid; position: absolute; left: 50%; right: auto; top: max(7px, env(safe-area-inset-top));
-    transform: translateX(-50%); width: min(47%, 490px); max-width: none; height: auto;
-    grid-template-columns: auto auto 1fr auto; align-items: center; padding: 4px 9px 7px; gap: 4px 6px;
-    background: rgba(11,28,32,.9); border: 0; border-radius: 10px; box-shadow: none;
+    transform: translateX(-50%); width: min(47%, 490px); max-width: none; height: 44px; box-sizing: border-box;
+    grid-template: 18px 20px / 42px auto 1fr auto; align-content: start; align-items: center; padding: 0; gap: 0 6px;
+    background: none; border: 0; border-radius: 0; box-shadow: none;
     color: var(--ax-white); pointer-events: none;
   }
-  & .da-boss:not([hidden]) .da-boss__shield { grid-column:4; color:var(--ax-yellow); font-weight:900; }
-  & .da-boss:not([hidden]) .da-boss__name { max-width: 24em; }
+  /* Owner 2026-12-20: the strip was a thin dark panel beside chunky keys. Same recipe as the keys now: white disc,
+     ink rim, slab. The face is the gatekeeper's own, as on the bench keys. */
+  & .da-boss__face {
+    grid-area: 1 / 1 / 3 / 2; align-self: start; box-sizing: border-box; width: 42px; height: 40px; border-radius: 50%; overflow: hidden;
+    border: 3px solid var(--ax-ink); background: var(--ax-white); box-shadow: var(--ax-hl), 0 3px 0 var(--ax-white-sh), 0 3px 0 3px var(--ax-ink);
+  }
+  & .da-boss__face > * { display: block; width: 100%; height: 100%; }
+  & .da-boss .da-boss__element {
+    position: absolute; left: 28px; top: 25px; z-index: 2; box-sizing: border-box; width: 20px; height: 20px;
+    border: 2px solid var(--ax-ink); background: var(--ax-white); color: color-mix(in srgb, var(--tax-color) 72%, var(--ax-ink));
+  }
+  & .da-boss:not([hidden]) .da-boss__name {
+    grid-area: 1 / 2 / 2 / 4; max-width: 24em; color: var(--ax-white); font-size: calc(15px * var(--text-scale-hud, 1)); line-height: 18px; font-weight: 800;
+    -webkit-text-stroke: 3px var(--ax-ink); paint-order: stroke fill; text-shadow: none;
+  }
+  & .da-boss:not([hidden]) .da-boss__shield { display: none; }
+  & .da-boss[data-action="REST"]:not([hidden]) .da-boss__shield {
+    display: block; grid-area: 1 / 4; z-index: 3; padding: 0 7px; border: 2px solid var(--ax-ink); border-radius: 8px; rotate: -4deg;
+    background: var(--ax-yellow); color: var(--ax-ink); font-weight: 900; line-height: 17px;
+  }
   & .da-boss:not([hidden]) .da-bar--boss {
-    display:block; position:relative; grid-row:2; grid-column:1 / -1; width:100%; height:10px; border:0; border-radius:5px;
-    background:#481c31; overflow:hidden;
+    display:block; position:relative; grid-area: 2 / 2 / 3 / -1; box-sizing: border-box; width:100%; height:20px; border:3px solid var(--ax-ink); border-radius:10px;
+    background:#514a63; overflow:hidden; box-shadow: 0 3px 0 var(--ax-white-sh), 0 3px 0 3px var(--ax-ink);
   }
   /* Prepare the clipped meter during the existing loading render. Otherwise
      its first HP change promotes all three layers on the contact frame. */
   & .da-boss:not([hidden]) .da-bar--boss :is(.da-bar__fill, .da-bar__ghost) { will-change: transform; }
   & .da-boss:not([hidden]) .da-bar--boss .da-bar__flash { will-change: opacity; }
-  & .da-boss:not([hidden]) .da-bar--boss .da-bar__fill { background:linear-gradient(#ffa661,#ff4258); }
-  & .da-boss[data-phase="2"] .da-bar--boss .da-bar__fill { background:var(--ax-orange); }
-  & .da-boss[data-phase="3"] .da-bar--boss .da-bar__fill { background:var(--ax-red); }
-  & .da-boss[data-action="REST"]:not([hidden]) { background:#094841; }
-  & .da-boss[data-action="PHASE"]:not([hidden]) { background:#823d1d; }
-  & .da-gate-mark { display:block; z-index:3; position:absolute; top:0; bottom:0; width:3px; background:#fff4c5; box-shadow:1px 0 #431327; }
+  /* Two flat tones, like the keys: a light edge over the colour of the phase. */
+  & .da-boss:not([hidden]) .da-bar--boss .da-bar__fill { --hp-face:var(--ax-red); background:linear-gradient(color-mix(in srgb, var(--hp-face) 55%, #fff) 0 34%, var(--hp-face) 34%); }
+  & .da-boss[data-phase="2"]:not([hidden]) .da-bar--boss .da-bar__fill { --hp-face:var(--ax-orange); }
+  & .da-boss[data-phase="3"]:not([hidden]) .da-bar--boss .da-bar__fill { --hp-face:#d81e4e; }
+  & .da-boss[data-action="REST"]:not([hidden]) .da-bar--boss { box-shadow: 0 3px 0 var(--ax-yellow), 0 3px 0 3px var(--ax-ink); }
+  & .da-boss[data-action="PHASE"]:not([hidden]) .da-bar--boss { box-shadow: 0 3px 0 var(--ax-orange), 0 3px 0 3px var(--ax-ink); }
+  & .da-gate-mark { display:block; z-index:3; position:absolute; top:0; bottom:0; width:3px; background:var(--ax-ink); }
   & .da-boss__team, & .da-hud__mechanic, & .da-hud__phase, & .da-hud__objective { display:none; }
   /* Leave the clock's existing grid cell in place on a tall touch display. */
   @media (max-height:520px) {

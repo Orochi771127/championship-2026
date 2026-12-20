@@ -896,6 +896,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
 
     hudRefs.boss.append(hudRefs.bossElement, hudRefs.powerNotice, hudRefs.bossName, ...(overheadVitals && !bossStage ? [] : [bossBar]), hudRefs.bossTeam, hudRefs.bossShield);
     if (bossStage) {
+      const face = el('span','da-boss__face');
+      setActionPortrait(face, campaign.mechanic.speciesId, { still: true, lazy: false, snug: true, crop: 2.1 });
+      hudRefs.boss.prepend(face);
       for (const phase of campaign.mechanic.phases.slice(1)) {
         const mark = el('i','da-gate-mark');
         mark.style.left = (phase.hp*100)+'%';
