@@ -27,7 +27,7 @@ const sea = {
   pool:'tidal/undertow', foam:'tidal/foam-ring', jet:'tidal/fountain', splash:'tidal/crown',
   bubble:'tidal/globule',
   wash:'surf-breaker/wash', lace:'surf-breaker/rail-foam', spray:'estuary/bow-spray',
-  rain:'estuary/rain', blade:'estuary/water-cut', fin:'estuary/tail-scale',
+  rain:'estuary/rain', blade:'estuary/water-cut',
   spark:'arc-contact/charge-flecks', core:'arc-contact/split-core', arc:'arc-contact/coil-wake',
   mote:'arc-contact/contact-splinters', hot:0xfff6c7, weak:0xffed7e
 };
@@ -209,6 +209,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
     },
     draw(battle,body,partner,time,waist,opening=false) {
       g.waist=waist;
+      g.body=body;
       library.beginFrame(); floor.clear(); sky.clear();
       player=partner; count=used=stands=ambient=0;
       const w=battle.warning??battle.impact, move=row.moves[w?.shape], kit=move?.kit??row.kit;
@@ -567,7 +568,8 @@ function undertow(g,k,w,age) {
     let last;
     for(let j=0;j<=n;j++) {
       const a=tau*j/n, scallop=Math.sin(13*a+i+5*t)+.6*Math.cos(21*a-3*t);
-      const q=at(p,a,p.r+22+7*scallop+76*ease(swell/.53));
+      const drawBack=20*ease(t)+62*ease(swell/.53);
+      const q=at(p,a,p.r+12+drawBack+6*scallop+10*Math.sin(4*a+i));
       if(courtRatio(q.x,q.y)>1 || wet.holes.some(h=>h!==p && Math.hypot(h.x-q.x,h.y-q.y)<h.r+14)) {
         last=null;
         continue;
@@ -575,8 +577,10 @@ function undertow(g,k,w,age) {
       if(last) {
         const span=(width,color,alpha)=>g.under.moveTo(last.x,last.y).lineTo(q.x,q.y)
           .stroke({width,color,alpha:alpha*fade});
-        span(19,0x38c4d1,.87);
-        span(scallop>0?10:5,0xe3fff4,.97);
+        span(19,0x189db3,.67);
+        if(scallop>-.85) span(scallop>.3?11:5,0xdafff5,.96);
+        if(scallop>.52) g.under.rect(q.x+17*Math.cos(a),q.y+17*Math.sin(a),7,5)
+          .fill({color:0xf5ffff,alpha:.86*fade});
       }
       last=q;
     }
@@ -590,7 +594,7 @@ function undertow(g,k,w,age) {
   }
   if(t<.42) for(const p of w.old) {
     g.part(k.pool,t*2.3,p.x,p.y,2,.9);
-    g.part(k.splash,t*2.3,p.x,p.y,2,clamp(2-t*5),p.y);
+    g.part(k.splash,t*2.3,p.x,p.y,2,clamp(2-t*5));
   }
 }
 
@@ -607,20 +611,28 @@ function breakers(g,k,w,age) {
   const chain=w.shape==='CHAIN', clock=w.clock+Math.max(0,age);
   for(let i=0;i<w.parts.length;i++) {
     const p=w.parts[i], dt=Math.max(0,clock-p.at);
-    if(!p.done || dt>=(chain ? .32:.56)) continue;
-    const t=clamp(dt/(chain ? .32:.56)), fade=1-t*t;
+    const duration=chain ? .115:.56;
+    if(!p.done || dt>=duration) continue;
+    const t=clamp(dt/duration), fade=chain?(1-t)**2:1-t*t;
     g.part(k.foam,t,p.x,p.y,3,fade);
     if(chain) {
-      if(dt<.15) {
+      if(dt<.085) {
         const prior=w.parts[i-1]??w;
         bolt(g.under,prior.x,prior.y,p.x,p.y,fade);
         for(const d of [-1,1]) bolt(g.under,p.x,p.y,p.x+d*59,p.y-45+d*25,fade,true);
-        g.part(k.core,t,p.x,p.y-7,5,fade,p.y);
+        g.part(k.core,t,p.x,p.y-7,4,fade);
       }
-      g.part(k.spark,t,p.x,p.y-23,3,fade,p.y);
+      g.part(k.spark,t,p.x,p.y-23,3,fade);
     } else {
       g.part(k.splash,t,p.x,p.y,2,fade);
-      g.stand(k.jet,t,p.x,p.y,3,fade,p.y-12,0,g.still?1:clamp((1-t)*2.4));
+      // Fountain pivots are 104–106 texels above the foot. Keep the crown
+      // below the belly in front and sort overlapping spouts behind the body.
+      const dy=p.y-g.body.y, near=Math.abs(p.x-g.body.x)<188;
+      const room=near ? clamp((dy-38)/324) : 1;
+      const behind=near && dy<94;
+      const height=behind ? .44:room;
+      g.stand(k.jet,t,p.x,p.y,3,fade,behind?g.body.y-1:p.y-12,0,
+        Math.min(height,g.still?1:clamp((1-t)*2.4)));
       g.part(k.splash,t,p.x,p.y,2,fade,p.y+1);
       if(!g.still) for(const d of [-1,1]) {
         g.part(k.spray,t,p.x+d*(48+48*ease(t)),p.y-84*t*(1-t),1,fade,p.y+3,d*1.2);
@@ -636,8 +648,20 @@ function breakers(g,k,w,age) {
     if(chain) {
       const next=i===0 || previous.done;
       g.part(k.pool,t,p.x,p.y,1,.57);
-      g.part(k.spark,t,p.x,p.y-14,2,next?1:.47);
+      g.part(k.spark,t,p.x,p.y-14,2,next?1:.22);
       if(next) {
+        // Point one beat ahead, even while the first pool is charging.
+        // A short fork at the far end keeps the direction legible on a crop.
+        const dest=w.parts[i+1];
+        if(dest) {
+          const dir=Math.atan2(dest.y-p.y,dest.x-p.x);
+          const tip=at(p,dir,Math.hypot(dest.x-p.x,dest.y-p.y)*.82);
+          bolt(g.under,p.x,p.y,tip.x,tip.y,1,true);
+          for(const d of [-1,1]) {
+            const branch=at(tip,dir+Math.PI+d*.55,31);
+            g.under.moveTo(branch.x,branch.y).lineTo(tip.x,tip.y).stroke({color:0xffef88,width:6,alpha:1});
+          }
+        }
         const src=previous??w, angle=Math.atan2(p.y-src.y,p.x-src.x);
         const lead=previous?clamp(1+(clock-p.at)/(p.at-previous.at)):ease(t);
         const q=at(src,angle,Math.hypot(p.x-src.x,p.y-src.y)*lead);
@@ -669,35 +693,18 @@ function tail(g,k,w,age) {
     g.part(k.lace,(i*.41+age+2)%1,q.x,q.y,3,fade,null,a+Math.PI/2);
     if(age>=0) {
       const crest=at(w,a,edge-90+54*ease(age*4));
-      g.part(k.spray,age*2,crest.x,crest.y,2,fade,crest.y,a);
+      g.part(k.spray,age*2,crest.x,crest.y,2,fade,null,a);
     }
   }
   if(age<-.27 || age>.39) return;
-  const length=Math.min(w.outer,reach(w,end))-33;
-  // A single tapered tail leaves the belly. The water blade follows
-  // the outside edge, never bridging the gap across the safe bore.
-  const tip=at(w,end,length);
-  const sx=g.waist?.waistX??w.x, sy=w.y-22;
-  const spine=[];
-  for(let i=0;i<=12;i++) {
-    const t=i/12, bend=110*Math.sin(t*Math.PI);
-    spine.push({x:sx+(tip.x-sx)*t+Math.sin(end)*bend,y:sy+(tip.y-sy)*t-Math.cos(end)*bend});
-  }
-  for(const [width,color] of [[64,0x10284e],[52,0x0b87aa],[25,0x58deea],[8,0xffedaa]]) {
-    for(let i=1;i<spine.length;i++) {
-      const p=spine[i-1],q=spine[i];
-      g.under.moveTo(p.x,p.y).lineTo(q.x,q.y).stroke({color,width:width*(1-.055*i),alpha:fade});
-    }
-  }
-  for(let i=1;i<11;i+=2) {
-    const p=spine[i];
-    g.part(k.fin,0,p.x,p.y,i<6?2:1,fade,null,end);
-  }
+  // The reviewed cel already contains the complete tail. Track its sweep
+  // only with broken white water at the outer edge of the sector.
   for(let i=0;i<5;i++) {
     const a=end-.22*i;
     if(a<a0) break;
     const q=at(w,a,Math.min(w.outer,reach(w,a))-49-8*i);
-    g.part(k.blade,u,q.x,q.y,i?2:3,fade*(1-i*.16),q.y,a+Math.PI/2);
+    if(Math.hypot(q.x-w.x,q.y-w.y)>w.inner+45)
+      g.part(k.blade,u,q.x,q.y,i?2:3,fade*(1-i*.16),null,a+Math.PI/2);
   }
 }
 
@@ -713,10 +720,11 @@ function breach(g,k,w,age) {
     return;
   }
   for(let i=0;i<9;i++) {
-    const a=i*tau/9+.11*Math.cos(i*7), p=at(w,a,(w.radius-42)*(.48+.52*ease(t*3)));
+    const a=i*tau/9+.17*Math.cos(i*7);
+    const p=at(w,a,(w.radius-46+25*Math.sin(i*13))*(.56+.44*ease(t*3)));
     const behind=p.y<w.y;
     g.part(k.splash,t,p.x,p.y,behind?2:1,fade,behind?p.y:null);
-    if(behind && i%2) g.stand(k.jet,t,p.x,p.y,i===7?3:2,fade,p.y,.55*Math.cos(a),clamp(2-2*t));
+    if(behind && Math.abs(p.x-w.x)>136) g.stand(k.jet,t,p.x,p.y,2,fade,p.y,.64*Math.cos(a),clamp(2-2*t));
     g.part(k.foam,t,p.x,p.y,3,fade,null,a+1.57);
     if(!g.still) g.part(k.spray,t,p.x,p.y-176*t*(1-t),2,fade,null,a);
   }
@@ -727,18 +735,29 @@ function breach(g,k,w,age) {
 function shoal(g,k,b,body,time,backdrop) {
   const win=b.action==='DOWN', storm=win?0:b.phase-1;
   const dark=storm-(storm && b.action==='PHASE' && !g.still ? 1-ease(b.age/.82) : 0);
-  if(backdrop) backdrop.tint=(255-Math.round(47*dark))<<16 | (255-Math.round(30*dark))<<8 | 255;
+  if(backdrop) {
+    const gleam=!g.still && storm===2 ? 26*(1-clamp(time%5.1/.24))**2:0;
+    backdrop.tint=(255-Math.round(75*dark-gleam))<<16 |
+      (255-Math.round(57*dark-gleam))<<8 | (255-Math.round(28*dark-gleam));
+  }
   if(storm===2 && !g.still) {
-    for(let i=0;i<16;i++) {
-      const a=i*tau/16, x=court.x+court.rx*Math.cos(a), y=court.y+court.ry*Math.sin(a);
+    for(let i=0;i<10;i++) {
+      const a=i*tau/10, x=court.x+court.rx*Math.cos(a), y=court.y+court.ry*Math.sin(a);
       g.air(k.wash,x,y,3,.72,a+1.57,g.still?0:(time*.82+i*.17)%1);
     }
     const flash=time%5.1;
     if(flash<.19) bolt(g.under,court.x+336,-212,court.x+260,24,.74*(1-flash/.19));
   }
-  if(storm && !g.still) for(let i=0;i<(storm===2?6:12);i++) {
+  if(storm && !g.still) for(let i=0;i<(storm===2?12:7);i++) {
     const fall=(time*1.7+.618*i)%1;
-    g.air(k.rain,body.x-605+(i*693)%1240-71*fall,body.y-420+820*fall,2,.42);
+    const x=body.x-634+(i*693)%1420-112*fall, y=body.y-490+860*fall;
+    g.air(k.rain,x,y,storm===2?3:2,storm===2 ? .7:.39);
+    if(storm===2) {
+      for(let j=0;j<3;j++) {
+        const u=x+j*89, v=y+(j*301)%467-144;
+        g.under.moveTo(u,v).lineTo(u-13,v+38).stroke({color:0xa7eaff,width:3,alpha:.39});
+      }
+    }
   }
   if(win) {
     const t=clamp(b.age/1.2);

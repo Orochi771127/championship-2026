@@ -65,6 +65,27 @@ function gapAreas(p, aim, inner, outer) {
   });
 }
 
+// Out to one pool beyond the partner, then round the boss: the whole chain stays near the fight and in view.
+// Past the bend it only swings outwards, so the ground beside the boss stays a way out.
+// Of the two ways round it takes the one with more court, then the upper one, away from both thumbs.
+function chainPath(move, boss, target, aim) {
+  const turn = Math.max(1,Math.min(move.count-1,Math.ceil((range(boss,target)-move.first)/move.step)));
+  const r = move.first+turn*move.step;
+  const ways = [1,-1].map(way=>{
+    const path = [];
+    for (let i=0; i<move.count; i++) {
+      const bend = Math.max(0,i-turn)*move.step/r*way, out = Math.min(i,turn)*move.step+move.first, sway = i===turn ? 0 : i%2 ? move.sway : -move.sway;
+      const p = i<=turn ? point(point(boss,aim,out),aim+Math.PI/2,sway*way) : point(boss,aim+bend,out+Math.max(0,sway));
+      if (courtRatio(p.x,p.y,-move.radius*.5)>1) break;
+      path.push(p);
+    }
+    return path;
+  });
+  const high = path => path.reduce((sum,p)=>sum+p.y,0)/path.length;
+  return ways[0].length!==ways[1].length ? ways[ways[0].length>ways[1].length ? 0 : 1]
+    : ways[high(ways[0])<=high(ways[1]) ? 0 : 1];
+}
+
 // Dry ground left by a wave. The first patch is the nearest one the partner can
 // walk to without rounding the boss; the rest lie across the court. None touches
 // a patch of the wave before, and none is under the partner's feet already.
@@ -138,9 +159,7 @@ export function bossWarning(move, boss, target, old=[]) {
     case 'CHASE': case 'BREACH': areas = [disk(boss)]; break;
     case 'TAIL': areas = [[...arc(boss,move.outer,aim-move.arc/2,move.arc,36), ...arc(boss,move.inner,aim+move.arc/2,-move.arc,36)]]; break;
     case 'CHAIN':
-      parts = Array.from({length:move.count},(_,i)=>circlePart(
-        point(point(boss,aim,move.first+i*move.step),aim+Math.PI/2,i%2 ? move.sway : -move.sway),
-        move.radius,0,move.windup+i*move.gap)).filter(p=>p.areas.length);
+      parts = chainPath(move,boss,target,aim).map((p,i)=>circlePart(p,move.radius,0,move.windup+i*move.gap));
       areas = parts.flatMap(p=>p.areas);
       break;
     case 'TRAIL': parts = [circlePart(target,move.radius,0,move.windup)]; areas = parts[0].areas; break;

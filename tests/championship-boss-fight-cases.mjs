@@ -46,6 +46,15 @@ test('boss CSS has no overrides on 3v3 controls, including the left-handed arc a
   }
 });
 
+test('the gatekeeper HP meter prepares its moving layers before the first hit',()=>{
+  const css=readFileSync(new URL('../src/championship/app/dataArena.css',import.meta.url),'utf8');
+  const gate=css.slice(css.indexOf('.da-root.da-standalone.da-gatekeeper['));
+  for(const [layer,property] of [['fill','transform'],['ghost','transform'],['flash','opacity']]) {
+    assert.ok(gate.split('}').some(block=>block.includes('.da-bar--boss') &&
+      block.includes('.da-bar__'+layer) && block.includes('will-change: '+property)),layer);
+  }
+});
+
 test('1-6 loads one centred gatekeeper on a flat court outside the random map draw',()=>{
   const sim=createDataArenaSimulation(config), s=sim.getState();
   assert.equal(s.controlMode,'MANUAL');
@@ -414,6 +423,83 @@ test('TIDE draws the damaging polygons and holes throughout each tell and on eve
   for(const p of edges.flat()) assert.ok(Math.abs(Math.hypot(p.x-dry[0].x,p.y-dry[0].y)-dry[0].r)<1);
 });
 
+// Record the floor pass, independently of the PB sprites and actor overlays.
+function tidePaint(state) {
+  const paint=[], path=[];
+  const pen=new Proxy({}, {get:(_,op)=>(...args)=>{
+    if(op==='fill'||op==='stroke') paint.push({op,...args[0],path:path.splice(0)});
+    else if(op==='cut') path.length=0;
+    else path.push([op,...args]);
+    return pen;
+  }});
+  drawBossFloor(pen,state);
+  return paint;
+}
+
+test('sandbars keep exact rims, distinct relief and an advancing wash after contact',()=>{
+  const tide=campaignMechanic(2,6);
+  const w=tideTell(tide,tide.moves.undertow,{x:1200,y:1080});
+  const live=tidePaint({warning:w,left:.06});
+  const patterns=new Set();
+  for(const {x,y,r} of w.dry) {
+    assert.ok(live.some(s=>s.op==='stroke' && s.color===0xfff6ca &&
+      s.path.some(([op,u,v,d])=>op==='circle' && x===u && y===v && r===d)));
+    const rows=live.flatMap(s=>s.path.filter(([op,u,v])=>op==='rect' && Math.hypot(u-x,v-y)<r*.84)
+      .map(([,u,v,width])=>[s.color,Math.round(u-x),Math.round(v-y),width]));
+    assert.ok(new Set(rows.map(a=>a[0])).size>=6,'wet shelf, sun, wind and shell detail');
+    patterns.add(JSON.stringify(rows));
+  }
+  assert.equal(patterns.size,3);
+  const extent=age=>{
+    const {x,y,r}=w.dry[0];
+    const sand=tidePaint({impact:{...w,age}}).filter(s=>s.op==='fill' && (s.color>>16)>220 && (s.color&255)<180);
+    return Math.max(0,...sand.flatMap(s=>s.path.filter(([op,u,v])=>op==='rect' && Math.hypot(u-x,v-y)<r)
+      .map(([,u,v])=>Math.hypot(u-x,v-y))));
+  };
+  assert.ok(extent(.05)>extent(.32) && extent(.32)>0);
+  assert.equal(extent(.62),0);
+});
+
+test('sweep and breach have a translucent wake and separate moving foam within the tell',()=>{
+  const tide=campaignMechanic(2,6);
+  for(const move of [tide.moves.sweep,tide.moves.breach]) {
+    const w=tideTell(tide,move,{x:1200,y:1080});
+    const paint=tidePaint({warning:w,left:w.windup*.32});
+    const layers=paint.filter(s=>s.op==='fill');
+    assert.ok(new Set(layers.map(s=>s.color)).size>=5,move.shape);
+    assert.ok(layers.some(s=>s.alpha<.4));
+    assert.ok(layers.some(s=>(s.color>>16)>190 && (s.color&255)>220));
+  }
+});
+
+test('chain emphasises only the next puddle, then drops the spent glow',()=>{
+  const tide=campaignMechanic(2,6);
+  const w=tideTell(tide,tide.moves.chain,{x:1800,y:840});
+  for(const [index,p] of w.parts.entries()) {
+    w.clock=p.at-.08;
+    w.areas=w.parts.slice(index).flatMap(q=>q.areas);
+    const paint=tidePaint({warning:w,left:w.span-w.clock});
+    const rims=paint.filter(s=>s.op==='stroke' && s.color===0xfff6ca);
+    assert.equal(rims.length,1);
+    assert.equal(rims[0].path[0][1],p.areas[0]);
+    p.done=true;
+    assert.equal(tidePaint({impact:{...w,areas:p.areas,part:index,age:.18}}).length,0);
+  }
+});
+
+test('the graded shoal, centre crop and source receipt agree with the loader',()=>{
+  const art=BOSS_FIELDS[campaignMechanic(2,6).field];
+  const frame=new URL('../'+art.src,import.meta.url);
+  const meta=JSON.parse(readFileSync(new URL('canvas.json',frame)));
+  const sha=file=>createHash('sha256').update(readFileSync(file)).digest('hex');
+  assert.deepEqual(meta.canvasWorldPx,[3456,2240]);
+  assert.equal(meta.frame.sha256,art.sha256);
+  assert.equal(meta.frame.bytes,readFileSync(frame).length);
+  assert.equal(meta.centreCropSha256,sha(new URL(frame.href.replace('original-opus-canvas-r1','original-opus-v1'))));
+  assert.equal(meta.sourceBlendSha256,sha(new URL('../'+meta.sourceBlend,import.meta.url)));
+  assert.match(meta.grade.inputSha256,/^[0-9a-f]{64}$/);
+});
+
 test('actual PB manifests: six standing roots on saver, hand-off at landing, bounded pooling and release', async t=>{
   const original={Image:globalThis.Image,document:globalThis.document,fetch:globalThis.fetch};
   t.after(()=>{for(const [name,value] of Object.entries(original)) {
@@ -436,17 +522,19 @@ test('actual PB manifests: six standing roots on saver, hand-off at landing, bou
     get width(){return this.frame.width;}
     destroy(){assert.ok(textures.delete(this));}
   }
+  let probe;
   class Graphics {
     constructor(){nodes.add(this);}
-    rect(){return this;}
+    rect(x,y){probe?.push([x,y]);return this;}
     fill(){return this;}
     clear(){}
     destroy(){assert.ok(nodes.delete(this));}
   }
   class Sprite extends Graphics {
     pivot={set(){}};
+    scaleY=1;
     position={set(){}};
-    scale={set(x,y){assert.ok(Number.isInteger(x)&&Number.isInteger(y));}};
+    scale={set:(x,y)=>{assert.ok(Number.isInteger(x)&&Number.isInteger(y));this.scaleY=y;}};
   }
   const PIXI={Texture,Rectangle,Graphics,Sprite};
   const layer={addChild(){}};
@@ -505,8 +593,20 @@ test('actual PB manifests: six standing roots on saver, hand-off at landing, bou
   assert.ok(!shore.includes(null));
   await prepareBossPacks(PIXI,tide.field);
   for(const [rich,reducedMotion] of [[false,false],[true,false],[true,true]]) {
-    const art=createBossArt({PIXI,field:tide.field,ground:layer,front:layer,objects:layer,rich,reducedMotion});
+    const upright=[];
+    const art=createBossArt({PIXI,field:tide.field,ground:layer,front:layer,objects:{addChild:s=>upright.push(s)},rich,reducedMotion});
     art.warmPages();
+    const w0=tideTell(tide,tide.moves.chain,{x:1700,y:origin.y});
+    w0.clock=.7;
+    probe=[];
+    art.draw({warning:w0,left:w0.span-w0.clock,phase:1},origin,player,1);
+    const [a,b]=w0.parts;
+    assert.ok(probe.some(([x,y])=>Math.hypot(x-(a.x+b.x)/2,y-(a.y+b.y)/2)<24),'lead between puddles before first strike');
+    probe=null;
+    const foot={x:origin.x,y:origin.y+225,done:true,at:1};
+    art.draw({phase:1,impact:{shape:'TRAIL',clock:1,age:.12,parts:[foot]}},origin,player,1);
+    const jet=upright.find(s=>s.visible && s.zIndex===foot.y-12);
+    assert.ok(jet && jet.texture.height*jet.scaleY<=200,'jet clears the dragon');
     let ceiling;
     for(let repeat=0;repeat<10;repeat++) {
       for(const move of Object.values(tide.moves)) {

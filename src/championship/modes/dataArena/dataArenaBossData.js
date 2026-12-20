@@ -4,7 +4,7 @@
 export const BOSS_FIELDS = {
   field_zb02_01: {
     src:'assets/production/battle/original-opus-canvas-r1/fields/field_zb02_01/frame-00.webp',
-    sha256:'d8c76396b32a4279d484fd3236e362364ef37e1205dfb4c85c5b68d8074da8cd',
+    sha256:'dc55dbff6b89cab4b179331fb689cba6321735275252dbbe886f18091776cc16',
     particles:'motes', lamps:[]
   },
   field_zb01_01: {

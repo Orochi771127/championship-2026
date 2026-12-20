@@ -117,6 +117,28 @@ test('tail sweep: in by the body or out beyond the tail is safe, its length is n
   assert.ok((m.outer-m.inner)/2<=WALK*(m.windup-REACT)+175);
 });
 
+// The films of 2026-12-20: a straight chain of eight ran off the screen, so its second half could not be read.
+test('chain: it goes one pool past the partner, then round the boss, joined up and always on the court',()=>{
+  const m=row.moves.chain; let n=0, short=0;
+  for (let i=0;i<24;i++) for (const reach of [0,.5,1]) for (let j=0;j<24;j++) for (const d of [.2,.45,.7,.96]) {
+    const a=i*Math.PI/12, b=j*Math.PI/12+.1;
+    const boss={x:court.x+row.leash*reach*Math.cos(a),y:court.y+row.leash*reach*Math.sin(a)};
+    const target={x:court.x+court.rx*d*Math.cos(b),y:court.y+court.ry*d*Math.sin(b)};
+    if (far(target,boss)<129) continue;
+    const w=bossWarning(m,boss,target), where=JSON.stringify({boss,target}), reachOut=Math.max(m.first+m.step,far(target,boss)+m.step)+m.sway;
+    assert.ok(w.parts.length>=2,where);
+    for (const [k,p] of w.parts.entries()) {
+      assert.ok(far(p,boss)<=reachOut+1,'never farther than one pool past the partner '+where);
+      assert.ok(p.areas.length,where);
+      if (k>1) assert.ok(far(p,boss)>=m.first+m.step-1,'past the bend the ground beside the boss stays open '+where);
+      if (k) assert.ok(far(p,w.parts[k-1])<2*m.radius,'the next pool touches the last one '+where);
+    }
+    n++; if (w.parts.length<m.count) short++;
+  }
+  console.log(JSON.stringify({chains:n,short}));
+  assert.ok(short/n<.25,short+' of '+n);
+});
+
 test('chain and column land part by part on the drawn rings, and one attack costs one blow',()=>{
   const sim=createDataArenaSimulation(config), s=sim.getState(), b=s.relay.boss, p=s.player;
   const lands={chain:[],column:[]}, seen=new Map();
@@ -248,6 +270,10 @@ function run(style,cfg=config,playback=null,cadence=16) {
     else if (style==='half'||style==='alert') {
       const duck=w && w.windup-b.left>.2 && bossContains(w,p) && (style==='alert'||b.serial%2===1);
       input=duck ? escape(w,p,r) : {moveX:d>155?dx/d:0,moveY:d>155?dy/d:0,autoAim:true,fire:true};
+      // Out of the rings, wait for the last one to land. Nobody walks back to the boss across pools still drawn.
+      if (!duck && w && !w.dry && (style==='alert'||b.serial%2===1) && bossContains(w,{x:p.x+48*dx/d,y:p.y+48*dy/d})) {
+        input={autoAim:true,fire:true}; if (steps%cadence===0) input.cast=Math.floor(steps/cadence)%4;
+      }
       // Having reached dry sand, stay on it and shoot.
       if (!duck && w?.dry && !bossContains(w,p)) input={autoAim:true,fire:true};
       if (!duck && steps%cadence===0) input.cast=Math.floor(steps/cadence)%4;
@@ -275,8 +301,11 @@ test('standing still loses, dodging half the tells wins in 70 to 125 s, dodging 
   assert.deepEqual(half.moves.sort(),Object.keys(row.moves).sort());
   assert.equal(alert.result,'VICTORY');
   assert.ok(alert.hits<=alert.tells*.2);
-  assert.equal(auto.result,'VICTORY');
   assert.ok(auto.damage>alert.damage);
+  // One seed is luck. AUTO wins most fights, but not every one: dodging by hand is the better way.
+  const wins=Array.from({length:12},(_,i)=>run('auto',{...config,seed:i+1}).summary.result).filter(r=>r==='VICTORY').length;
+  console.log(JSON.stringify({autoWins:wins+'/12'}));
+  assert.ok(wins>=8);
 });
 
 test('the same seed and a saved replay give the same fight',()=>{

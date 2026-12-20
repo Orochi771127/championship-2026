@@ -24,11 +24,11 @@
   },
   "frame": {
     "src": "frame-00.webp",
-    "sha256": "d8c76396b32a4279d484fd3236e362364ef37e1205dfb4c85c5b68d8074da8cd",
-    "bytes": 484702,
-    "quality": 84
+    "sha256": "dc55dbff6b89cab4b179331fb689cba6321735275252dbbe886f18091776cc16",
+    "bytes": 603218,
+    "quality": 86
   },
-  "centreCropSha256": "77c4d2a68c2da50c1305b44d7cddbca53c16ca60001213f87addbeb7e9d4a8dd",
+  "centreCropSha256": "1133f49d2c63291b2a7098338da2152eb07c019ac9099655cc1cb8f5f546b344",
   "sourceBlend": "assets/production/battle/original-opus-canvas-r1/fields/field_zb02_01/master-canvas.blend",
   "sourceBlendSha256": "9e46206844df916a3174fc553e29c9ad4d6e675c5e3a4e10d47ec8b65618a2e5",
   "producersLfSha256": {
@@ -42,5 +42,20 @@
   },
   "rightsStatus": "PROJECT_ORIGINAL",
   "romDerivedPixels": false,
-  "status": "LOCAL_REVIEW"
+  "status": "LOCAL_REVIEW",
+  "grade": {
+    "input": "field.png",
+    "inputSha256": "ab3f634f2c4fbb46083b25596fefac6ec61ddfd4a51296a2258a7694988beba5",
+    "tool": "Node RGB + ImageMagick WebP",
+    "recipeSha256": "52fb27f5b42042c6101826580761e29f30ff8712bf1ddbfa476550e54d019316",
+    "space": "sRGB 8-bit, per pixel. S(x) = clamp to [0,1]. Round outputs and clamp to [0,255].",
+    "sand": "S((g-62)/72)*S((251-g)/43)*S((r-g+13)/24)*S((r-b+8)/32)",
+    "surf": "S((g-r+7)/38)*S((g-38)/95)*S((242-g)/70)",
+    "rgb": [
+      "r+45*sand-21*surf",
+      "g+18*sand+21*surf",
+      "b-12*sand+15*surf"
+    ],
+    "cropQuality": 92
+  }
 }
