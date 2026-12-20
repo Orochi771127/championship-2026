@@ -17,6 +17,12 @@ export function createStoryCamera({ far, near, size, actors, motion, clock }) {
   }
   const layers = [[near, 1], [far, .54]];
   let current = { dx: 0, dy: 0, zoom: 1 };
+  // A name plate this framing would cut at the screen's edge is put away until it fits again.
+  let aim = current;
+  function trim(actor) {
+    const w = size().w, x = actor.x * w * aim.zoom + aim.dx, half = (actor.tag?.offsetWidth ?? 0) / 2 * aim.zoom;
+    actor.wrap.dataset.tagCut = String(half > 0 && (x - half < 2 || x + half > w - 2));
+  }
   function layout(ms = 0) {
     const view = size();
     const target = small ? framing("over", small.x, view) : framing(shot, focus(), view), start = current;
@@ -28,6 +34,8 @@ export function createStoryCamera({ far, near, size, actors, motion, clock }) {
       target.dy = (1-zoom) * view.groundY - (shot === "low" ? .055*view.h : 0);
       target.zoom = zoom;
     }
+    aim = target;
+    for (const actor of actors.values()) trim(actor);
     return clock.play(motion ? ms : 0, t => {
       const u = t * t * (3 - 2 * t);
       const tween = k => start[k] + (target[k] - start[k]) * u;
@@ -38,7 +46,7 @@ export function createStoryCamera({ far, near, size, actors, motion, clock }) {
     });
   }
   return {
-    layout,
+    layout, trim,
     follow(actor) {
       const next = actor?.ratio < .8 && ["wide","two"].includes(shot) ? actor : null;
       if (next === small) return;

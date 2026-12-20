@@ -492,7 +492,7 @@ export function createStoryVnStage({
   }
   function animateTo(actor, x, ms, instant) {
     const from = actor.wrap.style.transform;
-    actor.x = x; placeActor(actor, x);
+    actor.x = x; placeActor(actor, x); camera.trim(actor);
     if (instant || !motionOk || ms <= 0 || typeof actor.wrap.animate !== "function") return Promise.resolve();
     const dest = actor.wrap.style.transform;
     const run = actor.wrap.animate([{ transform: from }, { transform: dest }], { duration: ms, easing: "ease-in-out", fill: "both" });
@@ -676,6 +676,7 @@ export function createStoryVnStage({
       actor.tag.hidden = !text && state !== "blank";
       if (glitch && !instant && motionOk) { actor.tag.dataset.glitch = "on"; await wait(420); }
       actor.tag.textContent = text ?? "";
+      camera.trim(actor);
       actor.tag.dataset.state = state;
       delete actor.tag.dataset.glitch;
     },

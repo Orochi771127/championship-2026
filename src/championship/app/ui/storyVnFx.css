@@ -145,6 +145,8 @@ button .cm-vn-signal__pair { left: 50%; }
 .cm-vn[data-log="true"] .cm-vn__stage * { animation-play-state: paused; }
 
 .cm-vn[data-staged] .cm-vn-actor[data-outside="true"] { opacity: 0 !important; }
+.cm-vn .cm-vn-actor__tag { transition: opacity .18s ease; }
+.cm-vn .cm-vn-actor[data-tag-cut="true"] .cm-vn-actor__tag { opacity: 0; }
 .cm-vn[data-beat="strike"] .cm-vn-actor__tag,
 .cm-vn[data-beat="nameEat"] .cm-vn-actor__tag,
 .cm-vn[data-beat="nameBack"] .cm-vn-actor__tag { visibility: hidden; }
