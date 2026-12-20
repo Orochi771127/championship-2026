@@ -269,3 +269,14 @@ test("the arena gets the address as it is on this computer, and without its rule
   read.delete("relayLayout");
   assert.deepEqual([...read].sort(), [...ARENA_RULE_SWITCHES].sort());
 });
+
+test("main.js reads the battle and arena switches through the two rules", () => {
+  const main = fs.readFileSync(new URL("../src/championship/app/main.js", import.meta.url), "utf8");
+  assert.match(main, /const LOCAL_BATTLE_PARAMS = loopbackSearchParams\(\);/);
+  const keys = ["battleAi", "battleArt", "battleBurst", "battleCast", "battleFx", "battlePolicy", "battleTaxonomy"];
+  assert.deepEqual([...main.matchAll(/LOCAL_BATTLE_PARAMS\.get\("(\w+)"\)/g)].map((m) => m[1]).sort(), keys);
+  for (const key of [...keys, "arenaSeed"]) assert.equal(main.split(`get("${key}")`).length, 2, key);
+  assert.match(main, /const seedParam = loopbackSearchParams\(\)\.get\("arenaSeed"\) \?\? "";/);
+  assert.equal(main.split("await openDataArena({").length, 2);
+  assert.equal(main.split("href: arenaAddress(),").length, 2);
+});

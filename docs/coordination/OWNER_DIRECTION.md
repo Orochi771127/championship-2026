@@ -1,5 +1,14 @@
 # Championship Owner Direction
 
+<!-- record-id: ADDRESS_SWITCHES_LOCAL_20261220 -->
+## 2026-12-20 — Switches in the address count on this computer only
+
+Owner: 「關掉並更新」, 「接著關掉」, 「一起關掉」, 「都關掉」. A link must not give a player money, rank, hidden modes, weaker rivals or other rules.
+
+- These answer on `localhost`, `127.0.0.1` and `[::1]` only; every public address ignores them: `?qa=unlock`, `?presentation=developer`, `?modes=all`, `?clock=native`, `?arenaAi=`, `?mode=`, `?relay3v3=`, `?relaySide=`, `?moveSystem=`, `?arenaSeed=` and every `?battle…=` switch (`battleAi`, `battleCast`, `battleTaxonomy`, `battleBurst`, `battlePolicy`, `battleFx`, `battleArt`). Earlier records that offer one of them for comparison mean a local page.
+- Still read at a public address, because they change only the picture or are measurements that pay nothing: the layout and map fallbacks (`responsiveLayout`, `gateMode`), the art review keys, `?arenaQa=1` (read only), `?worldSoak=1` and the analytics keys.
+- Saves that already gained from a switch are left alone.
+
 <!-- record-id: FOUNDER_ECONOMY_20261220 -->
 ## 2026-12-20 — Launch prices: smaller coin bags, the two royal cages by pulls only, one prize per title
 

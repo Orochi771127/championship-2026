@@ -10,7 +10,7 @@ const FRIENDS_PLAYTEST_POLICY = resolveFriendsPlaytestPolicy({ hostname: globalT
   search: globalThis.location?.search ?? '', forced: globalThis.__CHAMPIONSHIP_FRIENDS_PLAYTEST__ === true,
   remembered: createChampionshipFriendsSwitchPort({ storage: (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })() }) });
 import {PRODUCT_BATTLE_CODE_MAX_LENGTH} from '../contracts/productBattleTransport.js';
-import {isOriginalRuntimeLocation,isApprovedOriginalPublicLocation,isOriginalLoopbackLocation} from '../presentation/originalRuntimeLocation.js';
+import {isOriginalRuntimeLocation,isApprovedOriginalPublicLocation,isOriginalLoopbackLocation,loopbackSearchParams,arenaAddress} from '../presentation/originalRuntimeLocation.js';
 import {developerPresentation} from './vs2PresentationAuthority.js';
 import { finalHuntArtManifestUrl } from '../presentation/finalHuntArt20261008.js';
 import {publicMapManifestPath,fetchRuntimeMapResponse} from '../presentation/publicMapRequests.js';
@@ -286,22 +286,24 @@ const mountBattleFieldPixiPresentation = async options => (await import('../pres
 // (OWNER_APPROVED_ADAPTATION, IMPROVED_V1) that walks out of the original
 // approach dead band; ?battleAi=original keeps the original rule. The guided
 // tutorial battle builds its own runtime and stays on the original rule.
+// Owner 2026-12-20: every ?battle... switch below answers on this computer only.
+const LOCAL_BATTLE_PARAMS = loopbackSearchParams();
 const BATTLE_AI_POLICY =
-  new URLSearchParams(globalThis.location?.search ?? "").get("battleAi") === "original" ? "ORIGINAL" : "IMPROVED_V1";
+  LOCAL_BATTLE_PARAMS.get("battleAi") === "original" ? "ORIGINAL" : "IMPROVED_V1";
 // Owner 2026-12-16: in menu battles a launched basic attack rides out a light hit instead of vanishing
 // (OWNER_APPROVED_ADAPTATION, COMMITTED_V1, both teams alike); ?battleCast=original keeps the original
 // rule. The tutorial stays original.
 const BATTLE_CAST_POLICY =
-  new URLSearchParams(globalThis.location?.search ?? "").get("battleCast") === "original" ? "ORIGINAL" : "COMMITTED_V1";
+  LOCAL_BATTLE_PARAMS.get("battleCast") === "original" ? "ORIGINAL" : "COMMITTED_V1";
 // Owner 2026-10-29: menu battles apply element matchups and faction resonance (TAXONOMY_V1, both
 // teams alike); ?battleTaxonomy=original keeps the original damage rules. The tutorial stays original.
 const BATTLE_TAXONOMY_POLICY =
-  new URLSearchParams(globalThis.location?.search ?? "").get("battleTaxonomy") === "original" ? "ORIGINAL" : "TAXONOMY_V1";
+  LOCAL_BATTLE_PARAMS.get("battleTaxonomy") === "original" ? "ORIGINAL" : "TAXONOMY_V1";
 // Owner 2026-11-02 (STAGE_REDESIGN_BURST_20261102): menu battles let a 成熟期 burst into its unlocked form and
 // former 覺醒體/究極體 opponents start as their 成熟期 (BURST_V1); ?battleBurst=off keeps the original rules.
 // Link battles stay off: their codes carry no burst plan, and both sides must simulate alike.
 const BATTLE_BURST_POLICY =
-  new URLSearchParams(globalThis.location?.search ?? "").get("battleBurst") === "off" ? "OFF" : "BURST_V1";
+  LOCAL_BATTLE_PARAMS.get("battleBurst") === "off" ? "OFF" : "BURST_V1";
 const loadBattleRuntime = async () => {
   const create = (await import("./battleRuntime.js")).createBattleRuntime;
   // A 覺醒體/究極體 match fixes the form that admitted the partner; otherwise its chosen form.
@@ -393,7 +395,7 @@ const HUNT_ART_PREVIEW_FIELD = new URLSearchParams(globalThis.location?.search ?
 const CAGE_ART_PREVIEW_FIELD = new URLSearchParams(globalThis.location?.search ?? "").get("cageArt");
 // Owner 2026-10-27 diorama review: ?ranchPitch=35|40|45 compares camera pitches.
 const RANCH_VIEW_PITCH = Number(new URLSearchParams(globalThis.location?.search ?? "").get("ranchPitch")) || undefined;
-const BATTLE_ART_PREVIEW_FIELD = new URLSearchParams(globalThis.location?.search ?? "").get("battleArt");
+const BATTLE_ART_PREVIEW_FIELD = LOCAL_BATTLE_PARAMS.get("battleArt");
 const VFX_ART_PREVIEW_SYSTEM = new URLSearchParams(globalThis.location?.search ?? "").get("vfxArt");
 // Owner 2026-10-18: arena hazards (BM04 lagoon, BM05 ice, BM03 lava) are a local
 // review in Free and Practice battles until accepted; other modes stay original.
@@ -434,11 +436,11 @@ function exposeArenaHazardsQa(runtime) {
 // password matches run it too; the link battle keeps the baseline (both ends must agree). ?battlePolicy=baseline
 // returns these two modes to the baseline so the two can be compared.
 const FREE_PRACTICE_PERSONALITY_POLICY =
-  new URLSearchParams(globalThis.location?.search ?? "").get("battlePolicy") === "baseline" ? "BASELINE" : "ORIGINAL";
+  LOCAL_BATTLE_PARAMS.get("battlePolicy") === "baseline" ? "BASELINE" : "ORIGINAL";
 // Owner 2026-10-12: battles use the dynamic presentation (original proportions,
 // following camera, skill-field interaction, callouts) over the unchanged
 // simulation. ?battleFx=classic returns to the earlier fixed full-field view.
-const BATTLE_DYNAMIC_FX = new URLSearchParams(globalThis.location?.search ?? "").get("battleFx") !== "classic";
+const BATTLE_DYNAMIC_FX = LOCAL_BATTLE_PARAMS.get("battleFx") !== "classic";
 // Public responsive layouts; the explicit legacy URL remains a rollback.
 // Keep the existing internal name so every reviewed scene shares one decision.
 const RESPONSIVE_LAYOUT_CANDIDATE = new URLSearchParams(globalThis.location?.search ?? '').get('responsiveLayout') !== 'legacy';
@@ -5304,15 +5306,17 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
   };
   const recordPort = createArenaRecordPort({ device: arenaDevicePort(), getRecord: () => app.getArenaRecord?.() ?? null,
     setRecord: record => app.setArenaRecord?.(record) === true, onSaved: () => autosave?.request('data-arena-record') });
-  // ?arenaQa=1 exposes read-only observation for browser QA; ?arenaSeed=N replays a match seed.
+  // ?arenaQa=1 exposes read-only observation for browser QA; ?arenaSeed=N replays a match seed, on this computer only.
   const arenaParams = new URLSearchParams(location.search);
-  const seedParam = arenaParams.get("arenaSeed") ?? "";
+  const seedParam = loopbackSearchParams().get("arenaSeed") ?? "";
   try {
     const session = await openDataArena({
       ensureStage: (host, signal) => ensureSharedPixiStage(host, signal),
       audioBus: settings.audio, music, recordPort,
       reducedMotion: prefersReducedMotion(),
       resolutionCap: currentQuality().pixiResolutionCap,
+      // The screen reads ?mode=, ?relay3v3= and ?moveSystem= from this address; a public one comes without them.
+      href: arenaAddress(),
       qa: arenaParams.get("arenaQa") === "1",
       seed: /^\d{1,10}$/.test(seedParam) ? Number(seedParam) >>> 0 : null,
       // Only partners raised or lit in the Dex may enter (Owner 2026-11-02).
