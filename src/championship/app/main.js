@@ -11,6 +11,7 @@ const FRIENDS_PLAYTEST_POLICY = resolveFriendsPlaytestPolicy({ hostname: globalT
   remembered: createChampionshipFriendsSwitchPort({ storage: (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })() }) });
 import {PRODUCT_BATTLE_CODE_MAX_LENGTH} from '../contracts/productBattleTransport.js';
 import {isOriginalRuntimeLocation,isApprovedOriginalPublicLocation,isOriginalLoopbackLocation} from '../presentation/originalRuntimeLocation.js';
+import {developerPresentation} from './vs2PresentationAuthority.js';
 import { finalHuntArtManifestUrl } from '../presentation/finalHuntArt20261008.js';
 import {publicMapManifestPath,fetchRuntimeMapResponse} from '../presentation/publicMapRequests.js';
 import {publicMetadataPath,fetchPublicMetadataResponse} from '../presentation/publicMetadata.js';
@@ -1572,7 +1573,7 @@ async function mountRaisingHome() {
                 residentStates = states; residentNotice.update(states); host.dataset.residentAssets = JSON.stringify(states);
                 if (phase === 'ready') show('ready');
               },
-              onActorFrame: new URLSearchParams(location.search).get('presentation') === 'developer' || app.getInteractiveTutorial()?.finished === false
+              onActorFrame: developerPresentation() || app.getInteractiveTutorial()?.finished === false
                 ? positions => { if (active(owner)) host.dataset.residentScreenPositions = JSON.stringify(positions); } : null,
               onFallback(text) { if (active(owner)) console.warn(text); },
               ...(app.getInteractiveTutorial()?.finished === false ? {} : {
@@ -2804,7 +2805,7 @@ async function mountBattleField() {
     .catch(error=>{if(!viewDisposed)console.warn('Battle HUD reference unavailable',error);})
     .finally(()=>hudLoad.stopTimer());
   // QA reads each slot's personality wiring and what it decided here.
-  const showPersonality = new URLSearchParams(location.search).get('presentation') === 'developer';
+  const showPersonality = developerPresentation();
   // The session advances itself; this repaints the DOM beside the scene and
   // moves on to the result once the battle has judged itself.
   // WAVE_RUN_20261118: a wave of a story or challenge run gets the wave chip, the drops and the rest over the field.

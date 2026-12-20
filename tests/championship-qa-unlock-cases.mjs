@@ -3,6 +3,7 @@ import test from "node:test";
 import fs from "node:fs";
 import { applyQaUnlock, qaUnlockPlan, qaUnlockRequested, QA_UNLOCK_PARAMETER, QA_UNLOCK_VALUE }
   from "../src/championship/app/qaUnlock.js";
+import { developerPresentation } from "../src/championship/app/vs2PresentationAuthority.js";
 import { listChampionshipGates } from "../src/championship/gate/gateCatalog.js";
 import { isGateUnlocked } from "../src/championship/gate/gateAdmission.js";
 import { BITS_WALLET_CAP, SHOP_RECORD_COUNT } from "../src/championship/shop/shopCatalog.js";
@@ -200,4 +201,29 @@ test("?arenaAi and ?clock=native are read in one place each, behind the same loo
   assert.ok(main.includes('clockPolicy: isOriginalLoopbackLocation() && new URLSearchParams(location.search).get("clock") === "native" ? "NATIVE" : "REALTIME_V1"'));
   assert.equal((main.match(/get\(["']clock["']\)/g) ?? []).length, 1);
   assert.equal((main.match(/clockPolicy:/g) ?? []).length, 1);
+});
+
+// Owner 2026-12-20: the developer view's cage editor has keys that set the tamer rank, and the save keeps it.
+test("?presentation=developer answers on this computer only, and every screen asks the one check", () => {
+  for (const href of ["http://127.0.0.1:8761/championship.html", "http://localhost:8761/", "http://[::1]:8761/"]) {
+    assert.equal(developerPresentation(new URL("?presentation=developer", href)), true, href);
+    for (const search of ["", "?presentation=player", "?presentation=DEVELOPER", "?developer"])
+      assert.equal(developerPresentation(new URL(search || "?", href)), false, `${href} ${search}`);
+  }
+  for (const href of ["https://cyberpartnergame.com/championship.html", "https://www.cyberpartnergame.com/", "https://test.cyberpartnergame.com/championship.html",
+    "https://orochi771127.github.io/championship-2026/championship.html", "https://localhost.example.com/", "http://192.168.1.20:8761/"])
+    assert.equal(developerPresentation(new URL("?presentation=developer", href)), false, href);
+  for (const location of [undefined, null, {}, { search: "?presentation=developer" }]) assert.equal(developerPresentation(location), false);
+  // No screen reads the parameter itself, and none hands the check an address. The analytics core only uses it to leave a device out.
+  const root = new URL("../src/championship/", import.meta.url), readers = [], calls = [];
+  for (const entry of fs.readdirSync(root, { recursive: true })) {
+    const path = String(entry).replaceAll("\\", "/");
+    if (!path.endsWith(".js") || path.includes("_bundled")) continue;
+    const text = fs.readFileSync(new URL(path, root), "utf8");
+    if (/get\(\s*["'`]presentation["'`]\s*\)/.test(text)) readers.push(path);
+    if (path !== "app/vs2PresentationAuthority.js") for (const call of text.match(/developerPresentation\([^)]*\)/g) ?? []) calls.push(`${path} ${call}`);
+  }
+  assert.deepEqual(readers.sort(), ["app/vs2PresentationAuthority.js", "online/playerAnalyticsCore.js"]);
+  assert.equal(calls.length, 9, calls.join(", "));
+  for (const call of calls) assert.match(call, / developerPresentation\(\)$/);
 });

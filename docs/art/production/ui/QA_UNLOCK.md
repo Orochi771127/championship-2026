@@ -45,6 +45,8 @@ result could write.
 
 - **Loopback only.** Every public address, a missing address and the desktop build
   refuse. A test pins the list.
+- **The same rule since 2026-12-20** for `?arenaAi=`, `?modes=all`, `?clock=native`
+  and `?presentation=developer` (its cage editor can set the tamer rank).
 - **Off unless asked for by name.** `?qa`, `?qa=`, `?qa=1`, `?qa=UNLOCK` and an
   absent query all refuse. A test pins the whole refusal list.
 - **One call site.** A test asserts `applyQaUnlock` is called exactly once in the

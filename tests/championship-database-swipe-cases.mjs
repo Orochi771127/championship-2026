@@ -47,7 +47,7 @@ function makeFixture({locked = false, viewable = false, selected = null, wide = 
     originalDatabaseIcon:()=>null, fixedNameText:text=>text, openingEggChoices:()=>entries.filter(e=>e.kind==='EGG').map(e=>({...e,formalName:`egg-${e.speciesIndex}`,src:'egg.webp'})),
     openingEggText:()=>({}),
     loadAcceptedDatabasePortrait(id,{signal}) { calls.art.push(id); return new Promise((resolve,reject)=>pending.push({id,signal,resolve,reject})); },
-    PRODUCT_GIVEN_NAME_MAX_LENGTH:24, VS2_UI_AUTHORITY:'FIXTURE', VS2_PRESENTATION_MODES:{PLAYER:'PLAYER',DEVELOPER:'DEVELOPER'},
+    PRODUCT_GIVEN_NAME_MAX_LENGTH:24, VS2_UI_AUTHORITY:'FIXTURE', VS2_PRESENTATION_MODES:{PLAYER:'PLAYER',DEVELOPER:'DEVELOPER'}, developerPresentation:()=>false,
     RANCH_EXPANSION_DECK_SLOTS:5, NATIVE_RANCH_LAYOUT:{}, PRODUCT_RANCH_GRID:{}, prefersReducedMotion:()=>true,
     cageUiImage:()=>null, cageUiLidImage:()=>null, shopCageUiImage:()=>null, cageEditorArtCells:()=>[],
     cageUiName:()=>'', shopCageUiName:()=>'', cageUiSummary:()=>'', ranchBoardCell:()=>({}), openRanchExpansionPreview(){},
