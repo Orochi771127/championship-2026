@@ -7,7 +7,7 @@ const {captureOneWild,liveWilds}=require('./championship-browser-opening.cjs');
 const root=path.resolve(process.env.CHAMPIONSHIP_QA_ARTIFACT||'.');
 const out=path.resolve(process.env.CHAMPIONSHIP_QA_OUTPUT||'.tmp/responsive-followup');
 const {PUBLIC_PLAYTEST_BASE, PUBLIC_PLAYTEST_BASE_PATH } = require('./lib/publicPlaytestUrl.cjs');
-const mode=process.env.RESPONSIVE_QA_MODE||'cycles',// ?battleFx=classic answers on loopback hosts only since 2026-12-20; every request is answered from the build.
+const mode=process.env.RESPONSIVE_QA_MODE||'cycles',// ?battleFx=classic answers on loopback hosts only since 2026-12-20, so these runs see local settings, not the public ones; every request is answered from the build.
   classicFx=process.env.RESPONSIVE_QA_CLASSIC_FX==='1',base=classicFx?'http://127.0.0.1/':PUBLIC_PLAYTEST_BASE,basePath=classicFx?'/':PUBLIC_PLAYTEST_BASE_PATH;
 const report={mode,root,generatedAt:new Date().toISOString(),cases:[],operations:[],errors:[],missing:[],freshStorage:true,owner8732Used:false,readOnlyQaHooks:true,physicalDeviceAccepted:false};
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.mp4':'video/mp4','.wav':'audio/wav','.mp3':'audio/mpeg','.ogg':'audio/ogg','.woff2':'font/woff2'};

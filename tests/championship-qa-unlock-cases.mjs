@@ -265,7 +265,9 @@ test("the arena gets the address as it is on this computer, and without its rule
   for (const location of [undefined, null, {}]) assert.equal(arenaAddress(location), undefined);
   // Every address key the arena screen reads is on the list; relayLayout only turns the map of the hidden modes.
   const screen = fs.readFileSync(new URL("../src/championship/app/dataArenaScreen.js", import.meta.url), "utf8");
-  const read = new Set([...screen.matchAll(/URLSearchParams\([^)]*\)\.get\("(\w+)"\)/g)].map((m) => m[1]));
+  const reads = [...screen.matchAll(/new URLSearchParams\([^)]*\)\.get\("(\w+)"\)/g)].map((m) => m[1]);
+  assert.equal(screen.split("new URLSearchParams").length - 1, reads.length, "a reader this pattern does not see");
+  const read = new Set(reads);
   read.delete("relayLayout");
   assert.deepEqual([...read].sort(), [...ARENA_RULE_SWITCHES].sort());
 });
