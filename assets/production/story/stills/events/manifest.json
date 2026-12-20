@@ -391,14 +391,22 @@
         1080,
         1920
       ],
-      "bytes": 2290194,
-      "sha256": "cb7598c1aba512eaf24534ccbb4ba9cca117877767494389bdb14254eebb261b",
-      "source": "perform/out-stills-r2/masters/ming-portrait.png",
-      "sourceSha256": "410a6c32d8d48b70cc0edbe81a9d8158490d449f05378fa7fff04ebc27b028ad",
+      "bytes": 2276150,
+      "sha256": "10d8689d452acbe1f6ab0f429dc5e046755332fe80560b7278806c43e5daaf00",
+      "source": "20261221-story-inserts/out/masters/ming-portrait.png",
+      "sourceSha256": "9a9c136df86bb8fa6425f9772b0b228bb43682dc6410eda9837c111c30df9bac",
       "editInputs": [
         {
           "source": "perform/out-stills/ming-portrait.png",
           "sha256": "9fdef956158f04d0827b109356f8f01dde850ecfeb8ea901079d3a9dba33fc80"
+        },
+        {
+          "source": "perform/out-stills-r2/qa/mask-portrait.png",
+          "sha256": "68e2e0b9c0cb84211f5a3c7282da53392b2a8d0d7fded9145b77ce37c6df204a"
+        },
+        {
+          "source": "perform/out-stills-r2/qa/patch-portrait.png",
+          "sha256": "996f942bca81c0384263dd6703a330c5d91f842a286d467079fa6b93b67a5e1a"
         }
       ]
     },
@@ -430,14 +438,22 @@
         1920,
         1080
       ],
-      "bytes": 2242990,
-      "sha256": "58f198d79d15ec122cb6d4c322dc1743a0eb834270dd824a358f01063201d569",
-      "source": "perform/out-stills-r2/masters/ming-wide.png",
-      "sourceSha256": "0743bef0a210f4d0095592d0a8a37a09e3075bbcea1626f2bba6c69a0c7823e5",
+      "bytes": 2234808,
+      "sha256": "723d5f36b147c3ea0435b46048d6efb600e4225f9488a912ac77f4b494fe4cc0",
+      "source": "20261221-story-inserts/out/masters/ming-wide.png",
+      "sourceSha256": "2e1fc20b4384f7249dd3334ada1b81a6e4b7f10a7c8534034329241ff0ecbfde",
       "editInputs": [
         {
           "source": "perform/out-stills/ming-wide.png",
           "sha256": "d9bee01e04f7f721d85b1fc3f9f05952012218233669684b81d6e771757f58dd"
+        },
+        {
+          "source": "perform/out-stills-r2/qa/mask-wide.png",
+          "sha256": "4b212eff3a40a8d0cbe7c9c33852d492d6af41edcc07bab84eda219b80c9832a"
+        },
+        {
+          "source": "perform/out-stills-r2/qa/patch-wide.png",
+          "sha256": "445c2178dddfba8eb3803cdc4171dbc3005bd325142a7930c76cce46b5fd298a"
         }
       ]
     }

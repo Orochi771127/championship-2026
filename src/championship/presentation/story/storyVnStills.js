@@ -2,6 +2,9 @@
 // Artwork and ink share a coordinate system. The actor stays in CSS pixels.
 import { EVENT_FRAMES } from "../../data/storyVnStills.js";
 
+// These two inscriptions form one character when the plates meet.
+export const MING_SEALS = Object.freeze({ sun: "日", moon: "月" });
+
 const clamp = x => Math.min(1, Math.max(0,x));
 const span = (t,a,b) => clamp((t-a)/(b-a));
 const ease = t => t*t*(3-2*t);
@@ -124,7 +127,7 @@ function buildFrame(doc, panel, id, wide, words) {
     return node;
   }
   if (id==="ming") {
-    write("sun","日"); write("moon","月");
+    write("sun",MING_SEALS.sun); write("moon",MING_SEALS.moon);
   } else if (id==="cover") write("tag",words.partner);
   else if (id==="stranger") write("bandage",words.partner);
   else if (id==="writing") {

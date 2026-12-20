@@ -20,6 +20,7 @@ import { createStoryVnStage, guidePortrait } from "./storyVnStage.js";
 import { createStoryVnField } from "./storyVnField.js";
 import { createStoryVnTheater } from "./storyVnTheater.js";
 import { createStoryInsert } from "./storyVnStills.js";
+import { createStoryPanel } from "./storyVnPanel.js";
 import { createLunchScene } from "./storyVnLunch.js";
 
 const INTERACTIVE = new Set(["choice", "tap", "battle", "explore", "board"]);
@@ -108,6 +109,10 @@ export function createStoryVnDirector({
     }
     if (chapter.mapNumber === 19) { names.set("saku", t("NM_SAKU")); names.set("aichan", t("NM_AI")); }
     const samples = new Set();
+    const panel = theater.stageHost && doc.defaultView && createStoryPanel({
+      doc, host: theater.stageHost, clock: timeline, audio, reduced: reducedMotion, words: params, locale
+    });
+    panel?.prepare(chapter.beats, samples);
     const hasRice = chapter.beats.some(b => b.type === "write" && b.id === "rice");
     if (hasRice) for (const key of ["noise-wipe", "shell-tap", "knock-palm"]) samples.add(key);
     for (const b of chapter.beats) {
@@ -146,7 +151,7 @@ export function createStoryVnDirector({
     };
     function fastForward(on) {
       skipping = Boolean(on);
-      if (skipping) { insert?.close(); lunch?.skip(); stage.finishBeat?.(); audio.stop(); }
+      if (skipping) { panel?.close(); insert?.close(); lunch?.skip(); stage.finishBeat?.(); audio.stop(); }
       theater.setFastForward(skipping);
     }
     // The six painted lamps replace entrances and exits on the hidden stage.
@@ -237,9 +242,11 @@ export function createStoryVnDirector({
         if (beat.mood === "shock") stage.bubble(castKey, "!");
         else if (beat.mood === "angry") stage.bubble(castKey, "anger");
       }
+      if (!skipping) panel?.open(beat.key, narrator ? lastSide ?? side : side);
       await until(theater.say({ name, sub: caption, side, faction: speaker.faction ?? "", narrator,
         text: t(beat.key ?? beat.text), overwrite: beat.overwrite ? t(beat.overwrite) : null,
         voice: beat.voice, blank: !narrator && !name, nameFade: beat.speaker === "partner" ? fadeLevel : 0 }));
+      panel?.close();
       stage.clearPicture?.();
       insert?.afterLine(beat.key);
       // The shield enters anonymously. Subaru calls it by name from below the podium.
@@ -602,7 +609,7 @@ export function createStoryVnDirector({
       if (outcome === "failed") console.warn(`STORY_VN_FAILED: ${error?.message ?? error}`);
       return { outcome, chapterId, choices, battles, log: theater.log() };
     } finally {
-      insert?.close(); lunch?.dispose(); audio.dispose(); field?.dispose(); theater.close(); stage.dispose(); theater.dispose(); timeline.dispose();
+      panel?.dispose(); insert?.close(); lunch?.dispose(); audio.dispose(); field?.dispose(); theater.close(); stage.dispose(); theater.dispose(); timeline.dispose();
       running = null;
     }
   }

@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 908,
+    "registeredRuntimeBundles": 909,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -9624,6 +9624,19 @@
       "shippingReady": false,
       "maturity": "STORY_LUNCH_ORIGINAL_LOSSLESS_WEBP",
       "scope": "Chapter 8 lunch only. Local review, no commercial clearance."
+    },
+    {
+      "assetId": "art:story:panels:v1",
+      "manifestPath": "assets/production/story/panels/manifest.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "assistantReviewed": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "maturity": "STORY_PANEL_ORIGINAL_LOSSLESS_WEBP",
+      "scope": "Twenty line-specific close-ups for local review. No commercial clearance."
     },
     {
       "assetId": "art:story:stills:events:v1",

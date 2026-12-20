@@ -150,6 +150,8 @@ export async function buildLocaleCoverage() {
   const { STORY_RIFT_COPY } = await import('../src/championship/data/storyRiftChapters.js');
   const { STORY_RIFT_MAP_COPY } = await import('../src/championship/data/storyRiftMap.js');
   const { STORY_VN_COPY } = await import('../src/championship/text/storyVnText.js');
+  const { STORY_PANEL_COPY } = await import('../src/championship/presentation/story/storyVnPanel.js');
+  const { MING_SEALS } = await import('../src/championship/presentation/story/storyVnStills.js');
   const { STORY_STAGE_COPY } = await import('../src/championship/text/storyStageText.js');
   const { ONLINE_COPY } = await import('../src/championship/text/onlineText.js');
   const { SOCIAL_COPY } = await import('../src/championship/text/socialText.js');
@@ -161,6 +163,10 @@ export async function buildLocaleCoverage() {
     inspectScopedLocaleCopy('src/championship/data/storyRiftChapters.js', STORY_RIFT_COPY),
     inspectScopedLocaleCopy('src/championship/data/storyRiftMap.js', STORY_RIFT_MAP_COPY),
     inspectScopedLocaleCopy('src/championship/text/storyVnText.js', STORY_VN_COPY),
+    inspectScopedLocaleCopy('src/championship/presentation/story/storyVnPanel.js', STORY_PANEL_COPY),
+    // The two engraved radicals combine into 明 in every language.
+    inspectScopedLocaleCopy('src/championship/presentation/story/storyVnStills.js',
+      Object.fromEntries(["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"].map(locale => [locale, MING_SEALS]))),
     inspectScopedLocaleCopy('src/championship/text/storyStageText.js', STORY_STAGE_COPY),
     inspectScopedLocaleCopy('src/championship/database/databaseIllustrations.js', DATABASE_ILLUSTRATION_COPY),
     inspectScopedLocaleCopy('src/championship/app/webAppInstall.js', WEB_APP_INSTALL_COPY),
