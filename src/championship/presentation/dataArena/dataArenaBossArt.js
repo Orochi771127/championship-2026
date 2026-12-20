@@ -34,9 +34,8 @@ const sea = {
 };
 const lava = {
   sources:['pb-020','pb-077','pb-078'],
-  spire:'forge/spire', flame:'forge/flame-wake', plume:'forge/sacred-plume',
-  orb:'forge/cinder-orb', ember:'forge/ember', bomb:'forge/lava-bomb',
-  shards:'granite/shale-spray', ash:'granite/salt-dust', blast:'forge/stone-impact',
+  flame:'forge/flame-wake', plume:'forge/sacred-plume',
+  orb:'forge/cinder-orb', bomb:'forge/lava-bomb', ash:'granite/salt-dust',
   boulder:'granite/basalt-core', shadow:'rocks/shadow', mote:'forge/dust',
   hot:0xffefbe,weak:0x80ffe5
 };
@@ -139,7 +138,23 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
   function standingPart(...args) {
     if (part(...args)) stands++;
   }
-  const g={part,air,stand:standingPart,under,top,rich:limit===48,still:reducedMotion};
+  // Custom pixel silhouettes share the attack budget and actor depth pass.
+  const relief=row.kit===lava ? createCalderaArt(PIXI,ground,objects) : null;
+  function show(node,x,y,alpha,z=null,height=0) {
+    if(count>=limit || alpha<=.015) return;
+    node.visible=true;
+    node.x=snap(x);
+    node.y=snap(y);
+    node.alpha=clamp(alpha);
+    if(z!=null) {
+      node.zIndex=z;
+      if(z>=player.y && Math.abs(player.x-x)<122 && y>player.y-114 && y-player.y<height+24)
+        node.alpha*=.23;
+      stands++;
+    }
+    count++;
+  }
+  const g={part,air,stand:standingPart,show,relief,under,top,rich:limit===48,still:reducedMotion};
   return {
     // Restore before the reviewed controller samples even a held cel. Never
     // modify an atlas frame or give ownership of its source to the crop.
@@ -229,7 +244,10 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       library.beginFrame(); floor.clear(); sky.clear();
       player=partner; count=used=stands=ambient=0;
       const w=battle.warning??battle.impact, move=row.moves[w?.shape], kit=move?.kit??row.kit;
-      if (row.kit===lava) caldera(g,kit,battle,body,time,backdrop,foot);
+      if (relief) {
+        relief.reset();
+        caldera(g,kit,battle,body,time,backdrop,foot);
+      }
       if (row.kit===sea) shoal(g,kit,battle,body,time,backdrop);
       if (!reducedMotion && row.kit.tag) {
         if (backdrop) {
@@ -260,7 +278,8 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
         if(typeof key==='string' && key.includes('/')) air(key,court.x,court.y,1,1);
       }
     },
-    diagnostics:()=>({live:count,ambient,stands,peak,limit,contacts,misses:library.misses(),draws:library.drawCount()}),
+    diagnostics:()=>({live:count,ambient,stands,peak,limit,contacts,misses:library.misses(),draws:library.drawCount(),
+      ...(relief && {columns:relief.columns})}),
     dispose(){
       if(disposed)return;
       disposed=true;
@@ -268,6 +287,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       riseTexture?.destroy(false);
       original=riseTexture=null;
       for(const tex of cuts) tex?.destroy(false);
+      relief?.dispose();
       library.dispose(); floor.destroy(); sky.destroy();
       sprites.length=cuts.length=count=ambient=0; names.clear();
     }
@@ -853,6 +873,93 @@ function rewardGlint(g,k,p,t) {
 }
 
 
+// These are authored once on the PB grid. Only depth, transforms and opacity
+// change in play. No texture or ticker of their own.
+function createCalderaArt(PIXI,ground,objects) {
+  const pool=[];
+  function make(parent,label,paint) {
+    const node=new PIXI.Graphics();
+    node.label=label;
+    paint(createPbPixelBrush(node));
+    parent.addChild(node);
+    node.visible=false;
+    pool.push(node);
+    return node;
+  }
+  const veins=make(ground,'caldera seams',ink=>{
+    // Disconnected, forked seams. Leave the exact centre unbroken.
+    for(let i=0;i<15;i++) {
+      const angle=i*tau/15+.18*Math.sin(i*8);
+      let prev;
+      for(let j=0;j<=10;j++) {
+        const r=.94-(.57+.26*Math.sin(i*5.4))*j/10;
+        const a=angle+.047*Math.sin(i*17+j*4.1)+.095*Math.cos(i+j*.52);
+        const x=court.x+court.rx*r*Math.cos(a),y=court.y+court.ry*r*Math.sin(a);
+        if(prev && (i+j*3)%11!==0) {
+          const line=(color,width,alpha)=>ink.moveTo(prev.x,prev.y).lineTo(x,y).stroke({color,width,alpha});
+          line(0x370e18,r>.57?10:5,.8*r);
+          line(0xff7628,r>.57?5:3,.47+.52*r);
+          if(r>.55 && j%3!==0) line(0xffe991,3,.8*r);
+          if((j+i)%4===0) {
+            const fork=at({x,y},a+2.12,55*r+22);
+            ink.moveTo(x,y).lineTo(fork.x,fork.y).lineTo(fork.x-39*Math.cos(a),fork.y-34*Math.sin(a))
+              .stroke({color:0xff9a48,width:3,alpha:.7*r});
+          }
+        }
+        prev={x,y};
+      }
+    }
+  });
+  const print=make(ground,'three talons',ink=>{
+    // Splayed toes with deep clefts, narrow instep and a round heel.
+    const sole=[-26,79,-44,62,-47,33,-80,9,-98,-28,-100,-62,-69,-46,-36,-16,
+      -28,-22,-26,-61,0,-106,24,-64,29,-21,37,-17,65,-45,99,-63,96,-26,
+      80,9,47,33,44,60,26,79,0,86];
+    ink.poly(sole).stroke({width:12,color:0xffce57});
+    ink.poly(sole).fill(0x1d1021);
+    ink.poly([-34,43,-10,49,23,41,36,27,29,60,7,76,-19,69]).fill(0x09091a);
+    for(const side of [-1,1]) {
+      ink.poly([side*94,-53,side*67,-35,side*80,-18]).fill(0x09091a);
+    }
+    ink.poly([0,-94,-16,-59,14,-59]).fill(0x09091a);
+  });
+  const slabs=Array.from({length:27},(_,i)=>make(objects,'heaved basalt',ink=>{
+    // Break the slab diagonally, then split the cap and exposed face.
+    const lip=7+(i*19)%38, tilt=3+(i*13)%42, notch=(i*11)%30-20;
+    const face=(color,...points)=>ink.poly(points).fill(color);
+    face(0x211829,-47,0,-42,-38,-52+tilt,-79,lip,-100,54+tilt,-88,49+tilt,-54,44,-27,50,-5,25,3);
+    face(0x423349,-39,-9,-34,-43,-46+tilt,-74,16,-66,14,-39,-3,-12);
+    face(0x705766,-39+tilt,-71,8,-64,-18,-52,-34,-21);
+    face(0x342739,17,-61,48+tilt,-82,40+tilt,-55,37,-37,12,-14,-5,-8);
+    face(0x604d60,21,-54,41+tilt,-72,38,-51,7,-27);
+    face(0xab8580,-47+tilt,-78,lip,-96,48+tilt,-87,15,-62,notch,-69);
+    face(0xe5bd98,-43+tilt,-78,lip,-96,48+tilt,-87,lip,-85,notch,-74);
+    face(0xffedbf,-46+tilt,-79,lip,-99,lip+22,-92,lip,-92);
+    face(0x2b1f32,lip,-97,lip-15,-83,lip-6,-83,notch,-66,lip+4,-85,lip-4,-85);
+    face(0x967777,-43,-4,-25,-22,-9,-25,-28,-13);
+    face(0x160f26,-29,-2,2,-17,15,-9,39,-24,28,0);
+    if(i%3!==1) {
+      face(0x251d30,-57,0,-53,-26,-35,-38,-21,-30,-18,-2);
+      face(0x755867,-51,-25,-35,-36,-24,-30,-36,-21);
+      face(0xce9b89,-51,-25,-35,-36,-29,-33);
+    }
+  }));
+  const chunks=Array.from({length:12},(_,i)=>make(objects,'bomb fragment',ink=>{
+    const r=[32,15,24,38,20,11][i%6], u=i%2?.52:.15;
+    const facet=(color,...pts)=>ink.poly(pts.map(v=>v*r)).fill(color);
+    facet(0x281827,-1,-.38,-u,-1,.61,-.82,1,.22,.36,.89,-.68,.69);
+    facet(0x664453,-.84,-.32,-u,-.87,.63,-.64,.25,.38,-.53,.56);
+    facet(0x996052,-.82,-.34,-u,-.91,.54,-.66,.16,-.14);
+    facet(0xffb351,-.83,-.32,-u,-.93,.62,-.7,-u,-.65);
+    facet(0x412c40,.14,-.09,.61,-.64,.83,.2,.28,.74,-.44,.59);
+    facet(0xffe398,-.83,-.38,-u,-.91,-u,-.71);
+  }));
+  return {veins,print,slabs,chunks,columns:0,
+    reset(){for(const node of pool) node.visible=false;this.columns=0;},
+    dispose(){for(const node of pool) node.destroy();pool.length=slabs.length=chunks.length=this.columns=0;}
+  };
+}
+
 // Footprint and release share a clock, even while a later part is winding up.
 function lavaPose(sprite,b,still,body) {
   const tex=sprite.texture, box=tex.trim??tex.orig;
@@ -868,15 +975,22 @@ function lavaPose(sprite,b,still,body) {
   } else if(b.action==='REST') {
     sprite.rotation-=(.19+.025*Math.sin(5*b.age))*body.facing;
   } else if(w?.shape==='FEET') {
-    const dx=Math.sin(w.parts[0].from);
-    const left=w.parts[0].done;
-    const thud=b.impact?.serial===w.serial?1-ease(b.impact.age/.31):0;
-    const limp=w.parts[1].done;
-    const weight=limp ? .33:left?-.17:.14;
-    sprite.rotation+=dx*(weight+(left ? .16:-.22)*thud);
-    sprite.x+=dx*(limp?29:left?-20:18);
-    if(!limp) sprite.y-=(left?13:24)*ease((left?b.left:w.parts[0].at-w.clock)/.19);
-    else sprite.y+=9*thud;
+    const [right,left]=w.parts, dx=Math.sin(right.from);
+    if(left.done) {
+      const age=b.impact.age;
+      const buckle=ease(age/.12)*(1-ease((age-.22)/.39));
+      sprite.rotation+=dx*(.14+.34*buckle);
+      sprite.x+=dx*(15+43*buckle);
+      sprite.y+=23*buckle;
+    } else {
+      const step=right.done?left:right;
+      const load=ease((w.clock-(right.done?right.at+.1:0))/.42);
+      const lift=load*(1-clamp(1-(step.at-w.clock)/.19)**3);
+      const sway=(right.done?-1:1)*dx*lift;
+      sprite.rotation+=.25*sway;
+      sprite.x+=26*sway;
+      sprite.y-=(right.done?22:34)*lift;
+    }
   } else if(b.warning && w.shape==='CHASE') {
     sprite.y-=155*Math.sin(Math.PI*clamp(b.left/.85));
   }
@@ -888,10 +1002,18 @@ function caldera(g,k,b,body,time,backdrop,foot) {
   const heat=level*(1-clear);
   if(backdrop) {
     const night=Math.max(0,heat-1);
-    backdrop.tint=255<<16 | Math.round(255-25*heat)<<8 | Math.round(255-46*heat);
+    // Pull the rock below the luminance of the first faint warning,
+    // then restore it as the impact settles, without tinting the actors.
+    const shade=b.warning? .62 : b.impact? .62+.38*ease(b.impact.age/.46) : 1;
+    backdrop.tint=Math.round(255*shade)<<16 | Math.round((255-25*heat)*shade)<<8 | Math.round((255-46*heat)*shade);
     if(night) g.under.rect(-1030,-790,4520,612).fill({color:0x090718,alpha:night});
   }
   const clock=g.still?0:time;
+  const seams=g.relief.veins;
+  seams.visible=!b.warning && clear<1;
+  seams.tint=heat<.8?0xb22b29:heat<1.8?0xff8044:0xffffff;
+  const pulse=heat>1.8?.09*Math.sin(clock*2):0;
+  seams.alpha=(.55+.17*heat+pulse)*(1-clear)*(b.impact?clamp((b.impact.age-.34)/.32):1);
   if(heat) {
     for(let i=0;i<76;i++) {
       const a=i*tau/76,dx=court.rx*Math.cos(a),dy=court.ry*Math.sin(a);
@@ -918,58 +1040,89 @@ function caldera(g,k,b,body,time,backdrop,foot) {
   }
 }
 
-function steam(g,k,p,t,scale=1) {
-  if(t>=1) return;
-  g.part(k.ash,t,p.x,p.y-34*ease(t),scale,.46*(1-t));
-  const u=12+16*t;
-  for(let i=-1;i<=1;i++) {
-    const x=p.x+i*u*1.3+6*Math.sin(t*4+i),y=p.y-8-(i?38:60)*ease(t);
-    g.under.ellipse(x,y,u,u*.72).fill({color:0xf5f6ff,alpha:.86*(1-t)**2});
-  }
-  if(!g.still) for(const s of [-1,1]) {
-    const x=p.x+s*(23+27*ease(t)),y=p.y-70*ease(t);
-    g.under.ellipse(x,y,14+12*t,9+9*t).fill({color:0xdeeaf5,alpha:.65*(1-t)});
+function steam(g,p,t) {
+  if(t<0 || t>=1 || g.still) return;
+  // A broken, tapering strand; the top catches the wind first.
+  const seed=p.x*.13+p.y*.21;
+  for(let i=0;i<10;i++) {
+    const u=i/10, v=t+u*.45;
+    const x=p.x+16*Math.sin(7*v+seed)*u+27*v*Math.cos(seed);
+    const y=p.y-(32+17*Math.sin(seed))*ease(t)-u*(36+46*t);
+    const r=4+7*(1-u)+3*Math.cos(seed+i*6.9);
+    g.under.rect(x-r,y,r*2,6+4*Math.sin(i+seed)).fill({color:0xe1e5f6,alpha:.47*(1-u)*(1-t*t)});
   }
 }
 
+// The wave starts on the first frame of contact. The ash stays close
+// to the ground while the pale underside of the lifted crust catches light.
+function shock(g,p,age,radius) {
+  if(age<0 || age>=.3) return;
+  const t=age/.3, r=radius*(g.still?.9:.38+.67*ease(t*1.7));
+  const a=(1-t)**2;
+  if(age<.12) {
+    g.under.ellipse(p.x,p.y,r*.86,r*.47).stroke({color:0xffedbf,width:21,alpha:a});
+    g.under.ellipse(p.x,p.y,r*.72,r*.36).fill({color:0xffffed,alpha:1-ease(age/.12)});
+  }
+  for(let i=0;i<13;i++) {
+    const angle=i*tau/13;
+    const edge=r*(1+.1*Math.sin(i*8));
+    const x=p.x+edge*Math.cos(angle),y=p.y+edge*.59*Math.sin(angle);
+    const w=radius*(.135+.037*Math.cos(i*5))*(1+t);
+    g.under.ellipse(x,y,w,w*.41).fill({color:0xb8acac,alpha:.94*a});
+    g.under.ellipse(x,y-w*.24,w*.85,w*.18).fill({color:0xfff5d3,alpha:a});
+  }
+}
+
+const terraces=[
+  {start:0, count:6, radius:152, height:150},
+  {start:6, count:9, radius:261, height:110},
+  {start:15,count:12,radius:365, height:70}
+];
 function stomp(g,k,w) {
   const live=w.parts.find(p=>!p.done);
   if(live) {
-    const centre=live.from+live.arc/2;
-    const p=at(live,centre,131);
-    const t=clamp((live.at-w.clock)/.22);
-    const injured=live!==w.parts[0];
-    const lift=g.still?53:(injured?72:131)*(1-(1-t)**3)*ease((w.clock-live.born)/.38);
-    const x=p.x,y=p.y-lift, flip=live===w.parts[0]?1:-1;
-    // An incandescent echo of the three ivory talons on MA34's move cel.
-    // Draw below the actors so a crossing partner never disappears.
-    const shape=(a,color)=>g.under.poly(a.map((v,i)=>i%2?y+v:x+flip*v)).fill({color});
-    g.part(k.shadow,0,x,p.y,4,.85);
-    g.part(k.plume,1-t,x,y-58,4,.93);
-    shape([-61,-42,-39,-93,33,-80,61,-42,76,3,37,18,-58,14,-78,0],0x260f24);
-    shape([-56,-36,-35,-81,21,-72,57,-38,66,0,-69,0],0x96332b);
-    shape([-56,-36,-32,-75,17,-66,-14,-44,15,-21],0xf7851c);
-    for(let i=-1;i<=1;i++) {
-      const u=i*45,v=24-12*Math.abs(i);
-      shape([u-25,-15,u-7,-39,u+19,-27,u+23,v-6,u-17,v+8],0x361323);
-      shape([u-17,-13,u-5,-31,u+12,-22,u+16,v-11,u-14,v],0xffb135);
-      shape([u-12,-12,u-4,-24,u+8,-17,u+3,v-13,u-14,v],0xfffac9);
-    }
+    const p=at(live,live.from+live.arc/2,235);
+    const start=live===w.parts[0]?live.born:w.parts[0].at;
+    const t=clamp((w.clock-start)/(live.at-start));
+    const print=g.relief.print;
+    const size=g.still?1:.41+.59*ease(t*.84);
+    print.scale.set(live===w.parts[0]?size:-size,size);
+    print.rotation=Math.cos(live.from+live.arc/2)*.26;
+    g.show(print,p.x,p.y,g.still?.91:.23+.77*t);
   }
   for(const [i,p] of w.parts.entries()) if(p.done) {
-    const age=w.clock-p.at+(w.age??0);
-    if(age>=.53) continue;
-    const t=age/.53, a=p.from+p.arc/2;
-    for(const side of [-1,0,1]) {
-      const pos=at(p,a+side*.48,side?260:142);
-      const scale=side?2:i?5:4;
-      const alpha=1-clamp(t*1.75);
-      if(alpha>0) {
-        g.stand(k.spire,t,pos.x,pos.y,scale,alpha,pos.y,side*.23,1-.84*ease(t),0x738ba6);
-        g.part(k.shards,t,pos.x,pos.y-40,2,alpha*.58,pos.y+1);
+    const age=Math.max(0,w.clock-p.at+(w.age??0));
+    if(age>=.5-1e-8) continue;
+    const sink=clamp((age-.2)/(i?.3:.22));
+    const fade=1-sink*sink;
+    if(!fade) continue;
+    for(const [row,band] of terraces.entries()) {
+      const elapsed=age-row*.06;
+      if(elapsed< -1e-8) break;
+      const rise=g.still?1:(.55+.45*ease(elapsed/.07))*(1-sink**2);
+      for(let j=0;j<band.count;j++) {
+        const a=p.from+(j+.5+.1*Math.sin(j*4.8+row))*p.arc/band.count;
+        const base=at(p,a,band.radius+19*Math.sin(9*j+row));
+        if(courtRatio(base.x,base.y)>1) continue;
+        const h=snap(band.height*(i?1.25:1)*rise*(1+.13*Math.sin(4*j+row)));
+        const slab=g.relief.slabs[band.start+j];
+        const width=1+.17*Math.sin(j*13.98+row*4);
+        slab.scale.set(Math.cos(a)<0?-width:width,h/102);
+        slab.tint=age<.1?0xffffff:row===2?0x9caed0:row?0xbdd0df:0xe4ecff;
+        if(!row && age<.12) {
+          const u=1-(age/.12)**2;
+          const x=base.x,y=base.y;
+          g.under.poly([x-89,y-19,x+13,y-28,x+94,y+6,x+4,y+25,x-68,y+8])
+            .fill({color:0xff7719,alpha:.94*u});
+          g.under.poly([x-71,y-6,x+43,y-19,x+71,y+3,x+10,y+19])
+            .fill({color:0xffec95,alpha:u});
+        }
+        const cover=base.y>=g.body.y && Math.abs(base.x-g.body.x)<(i?194:128) && base.y-g.body.y<h+25;
+        g.show(slab,base.x,base.y,fade*(cover?.23:1),base.y,h);
+        if(slab.visible) g.relief.columns++;
       }
-      steam(g,k,pos,t,2);
     }
+    steam(g,at(p,p.from+p.arc*.61,267),age/.5);
   }
 }
 
@@ -1002,7 +1155,32 @@ function fireWave(g,k,w) {
     }
   }
   const last=w.parts.findLast(p=>p.done);
-  if(last) for(let i=0;i<7;i++) steam(g,k,at(last,i*tau/7+.14*Math.cos(i),last.r1-56+17*Math.sin(i*7)),(w.clock-last.at+(w.age??0))/.48);
+  if(!last) return;
+  const age=Math.max(0,w.clock-last.at+(w.age??0));
+  steam(g,at(last,1.3,last.r1-51),age/.48);
+  steam(g,at(last,3.9,last.r1-31),age/.48);
+  if(age>=.29) return;
+  // The lip rolls past the outer rim, breaking into separate tongues.
+  // Keep the spent band itself cold, including on the last contact.
+  const t=age/.29, turn=g.still?.35:ease(t), alpha=1-t*t;
+  const n=Math.round(last.r1/16)+13;
+  for(let i=0;i<n;i++) {
+    const a=(i+.5)*tau/n+.021*Math.sin(g.still?0:last.at*9);
+    const x=Math.cos(a),y=Math.sin(a);
+    const h=105+31*Math.sin(i*7)+17*Math.cos(i*2.7);
+    const base=at(last,a,last.r1+turn*(47+19*Math.cos(7*i)));
+    if(courtRatio(base.x,base.y)>1) continue;
+    const curl=(scale,color)=>{
+      const pts=[];
+      for(const [u,v] of [[-1,0],[-.79,.45],[-.24,.85],[.78,1],[.38,.72],[.93,.29],[1,0],[0,-.13]]) {
+        const across=u*48*scale*(1-.8*t), out=v*(42+turn*(71+35*Math.sin(i*9)))*scale;
+        pts.push(base.x+x*out-y*across,base.y+y*out+x*across-h*v*scale*(1-turn*.94));
+      }
+      g.under.poly(pts).fill({color,alpha});
+    };
+    curl(1.1,0xa5261b);curl(1,0xff6413);curl(.83,0xffc225);curl(.61,0xfffad1);
+    if(i%4===0) g.part(k.plume,t,base.x,base.y-41*(1-turn),2,alpha,null,a);
+  }
 }
 
 function fireBreath(g,k,w) {
@@ -1027,13 +1205,40 @@ function fireBreath(g,k,w) {
     }
   }
   for(const p of w.parts) if(p.done) {
-    const t=(w.clock-p.at+(w.age??0))/.48;
-    for(const d of [215,365,480]) steam(g,k,at(p,p.from+p.arc/2,d),t,1);
+    const age=Math.max(0,w.clock-p.at+(w.age??0)), a=p.from+p.arc/2;
+    const end=at(p,a,Math.min(p.r1-18,reach(p,a)-33));
+    if(age<.14) {
+      const t=age/.14;
+      for(let side=-2;side<=2;side++) {
+        const dir=a+side*.39,pos=at(end,dir,g.still?36:18+94*ease(t));
+        g.part(k.flame,.23+t*.57,pos.x,pos.y-27,3,1-t*t,null,dir);
+      }
+    }
+    steam(g,at(p,a,346),age/.48);
+  }
+}
+
+function splitBomb(g,p,age) {
+  if(age>=.16) return;
+  const t=age/.16, u=g.still?.34:ease(t);
+  // Tear the last airborne fireball open above the ash. Its white interior
+  // shows between the six faces, then only the tumbling rock remains.
+  for(let i=-3;i<=3;i++) {
+    const side=i/3, x=p.x+side*(21+97*u);
+    const y=p.y-14-41*u*(1-side*side);
+    const height=(94+24*Math.sin(i*5.1)-37*side*side)*(1-.57*t);
+    const tip=side*(46+30*u)+11*Math.cos(i);
+    const flame=(scale,color)=>{
+      const w=32*scale*(1-.75*t), h=height*scale, dx=tip*scale;
+      g.under.poly([x-w,y,x-w+dx*.38,y-h*.55,x+dx*.49,y-h*.47,
+        x+dx,y-h,x+w+dx*.76,y-h*.44,x+w,y+4,x,y+11]).fill({color,alpha:1-t*t});
+    };
+    flame(1.13,0xe14212);flame(1,0xff9517);flame(.79,0xffdf3d);flame(.58,0xffffda);
   }
 }
 
 function rockfall(g,k,w,age) {
-  for(const p of w.centres) {
+  for(const [index,p] of w.centres.entries()) {
     if(age<0) {
       const t=1+age/w.windup;
       const y=p.y-(g.still?94:31+243*(1-t**4));
@@ -1042,15 +1247,24 @@ function rockfall(g,k,w,age) {
       g.stand(k.flame,t,p.x,y-94,4,.91,depth,-Math.PI/2);
       g.stand(k.plume,t,p.x,y-43,4,.98,depth,-Math.PI/2);
       g.stand(k.bomb,t,p.x,y,4,1,depth);
-    } else {
+    } else if(age<.58) {
       const t=age/.58;
-      g.stand(k.shards,t,p.x,p.y-78*ease(t),4,1-t,p.y);
-      for(let i=0;i<5;i++) {
-        const a=i*tau/5, pos=at(p,a,23+ease(t)*(54+9*i));
-        g.stand(k.boulder,t,pos.x,pos.y-57*Math.sin(t*Math.PI),1,.87*(1-t),pos.y,a+t,1,0x978a91);
+      shock(g,p,age,155);
+      splitBomb(g,p,age);
+      for(let i=0;i<6;i++) {
+        const a=(i+.14)*tau/6+index*.43;
+        const r=g.still?79:33+(90+29*Math.cos(i*4))*ease(t);
+        const x=p.x+r*Math.cos(a),y=p.y+r*.64*Math.sin(a);
+        const f=g.still?0:age/(.36+.04*Math.cos(i*7));
+        const flight=f<=1?4*f*(1-f):.19*Math.max(0,1-((f-1.2)/.2)**2);
+        const lift=flight*(87+36*Math.sin(i*5.7));
+        const rock=g.relief.chunks[index*6+i];
+        rock.rotation=a+(i%2?1:-1)*Math.min(f,1.4)*2.8;
+        rock.tint=age<.1?0xffffff:0xc4d3fa;
+        g.under.ellipse(x,y,18,8).fill({color:0x1a1425,alpha:.67*(1-t)});
+        g.show(rock,x,y-lift,1-t**4,y,44);
       }
-      g.part(k.blast,t,p.x,p.y-18,4,1-t);
-      steam(g,k,p,t,3);
+      steam(g,p,t);
     }
   }
 }
@@ -1070,7 +1284,8 @@ function crater(g,k,w,age) {
   for(let i=0;i<9;i++) {
     const a=tau*i/9+.14*Math.cos(i*7),p=at(w,a,107+48*Math.sin(i*5)+157*ease(t));
     g.stand(k.boulder,t,p.x,p.y-(54+5*i)*Math.sin(Math.PI*t),i%4?1:2,1-t,p.y,a+t);
-    steam(g,k,p,t,2);
   }
-  g.part(k.blast,t,w.x,w.y,6,1-t);
+  shock(g,w,age,317);
+  steam(g,at(w,.4,110),t);
+  steam(g,at(w,3.6,171),t);
 }

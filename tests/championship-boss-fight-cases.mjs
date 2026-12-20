@@ -483,7 +483,7 @@ test('FOOT paints only the remaining danger at every beat, with no radial seam o
 });
 
 // Record the floor pass, independently of the PB sprites and actor overlays.
-function tidePaint(state) {
+function tidePaint(state,field) {
   const paint=[], path=[];
   const pen=new Proxy({}, {get:(_,op)=>(...args)=>{
     if(op==='fill'||op==='stroke') paint.push({op,...args[0],path:path.splice(0)});
@@ -491,8 +491,18 @@ function tidePaint(state) {
     else path.push([op,...args]);
     return pen;
   }});
-  drawBossFloor(pen,state);
+  drawBossFloor(pen,state,field);
   return paint;
+}
+
+for(const name of ['rocks','leap']) {
+  test('FOOT: '+name+' stays cold when WALK already names the next stomp',()=>{
+    const lava=campaignMechanic(3,6),move=lava.moves[name];
+    const state=lavaFrame(move,origin,{x:1170,y:930},move.windup+.38);
+    const expected=tidePaint(state);
+    assert.ok(expected.some(p=>p.op==='fill' && p.color===0x27344a));
+    assert.deepEqual(tidePaint({...state,action:'WALK',move:'stomp'},lava.field),expected);
+  });
 }
 
 test('sandbars keep exact rims, distinct relief and an advancing wash after contact',()=>{
@@ -584,6 +594,7 @@ test('actual PB manifests: six standing roots on saver, hand-off at landing, bou
   let probe;
   class Graphics {
     constructor(){nodes.add(this);}
+    scale={set:(x,y)=>{this.scaleX=x;this.scaleY=y;}};
     rect(x,y){probe?.push([x,y]);return this;}
     fill(){return this;}
     clear(){}
@@ -651,8 +662,67 @@ test('actual PB manifests: six standing roots on saver, hand-off at landing, bou
   const lava=campaignMechanic(3,6);
   assert.ok(!(await preloadPbMoveParts(bossArtSources(lava.field))).includes(null));
   for(const reducedMotion of [true,false]) {
-    const art=createBossArt({PIXI,field:lava.field,ground:layer,front:layer,objects:layer,rich:true,reducedMotion});
+    const upright=[];
+    const art=createBossArt({PIXI,field:lava.field,ground:layer,front:layer,objects:{addChild:s=>upright.push(s)},rich:true,reducedMotion});
     art.warmPages();
+    const stomp=lava.moves.stomp;
+    const mode=reducedMotion?'reduced':'normal';
+    await t.test('FOOT '+mode+': stagger, height, depth, occlusion and half-second cutoff',()=>{
+      const columns=()=>upright.filter(s=>s.label==='heaved basalt' && s.visible);
+      const peaks=[];
+      for(const beat of bossWarning(stomp,origin,player).parts) {
+        let fixed;
+        for(const [age,count] of [[0,6],[.05,6],[.06,15],[.1,15],[.12,27],[.2,27],[.33,27],[.5,0],[.51,0]]) {
+          const elapsed=beat.at+age;
+          art.draw(lavaFrame(stomp,origin,player,elapsed),origin,player,elapsed);
+          const active=columns();
+          assert.equal(active.length,count,'stomp at '+beat.at+' + '+age);
+          assert.equal(art.diagnostics().columns,count);
+          assert.ok(art.diagnostics().live<=art.diagnostics().limit);
+          for(const node of active) {
+            assert.ok(Math.abs(node.y-node.zIndex)<=1.5);
+            assert.ok(node.scaleY>0 && node.alpha>0);
+          }
+          if(age===.1) peaks.push(active[0].scaleY);
+          if(reducedMotion && count) assert.equal(active[0].scaleY,fixed??=active[0].scaleY);
+          if(age===.2) {
+            const {x,y}=active[0];
+            art.draw(lavaFrame(stomp,origin,player,elapsed),origin,{x,y:y-3},elapsed);
+            assert.ok(active[0].alpha<=.25);
+          }
+        }
+      }
+      assert.ok(Math.abs(peaks[1]/peaks[0]-1.25)<.02);
+    });
+    await t.test('FOOT '+mode+': the ground print grows only in motion and disappears after the second step',()=>{
+      const print=[...nodes].find(node=>node.label==='three talons');
+      const {span}=bossWarning(stomp,origin,player);
+      const tell=t=>{
+        art.draw(lavaFrame(stomp,origin,player,t),origin,player,t);
+        return [print.visible,print.scaleX,print.alpha];
+      };
+      const early=tell(.17),late=tell(1);
+      assert.ok(early[0] && late[0] && late[1]>.95);
+      if(reducedMotion) assert.deepEqual(early,late);
+      else assert.ok(early[1]<late[1] && early[2]<late[2]);
+      assert.ok(tell(span-.05)[1]<0);
+      assert.equal(tell(span)[0],false);
+    });
+    await t.test('FOOT '+mode+': two bombs split into six fragments each and return to the pool',()=>{
+      const move=lava.moves.rocks;
+      const chunks=age=>{
+        const t=move.windup+age;
+        art.draw(lavaFrame(move,origin,player,t),origin,player,t);
+        return upright.filter(s=>s.label==='bomb fragment' && s.visible).map(s=>[s.x,s.y,s.rotation]);
+      };
+      assert.equal(chunks(-.08).length,0);
+      const start=chunks(0),bounce=chunks(.18);
+      assert.equal(start.length,12);
+      assert.equal(new Set(bounce.map(p=>p.slice(0,2).join())).size,12);
+      if(reducedMotion) assert.deepEqual(bounce,start);
+      else assert.notDeepEqual(bounce,start);
+      assert.equal(chunks(.6).length,0);
+    });
     let ceiling;
     for(let repeat=0;repeat<4;repeat++) {
       for(const move of Object.values(lava.moves)) {

@@ -1417,12 +1417,12 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     look: (moveId) => resolveMoveSpecV2(moveId),
 
     /** Directly play any PB-324 move record's Hero procedural VFX recipe. */
-    playPbMoveVfx({ x, y, angle = 0, element = "FIRE", shapes = [], layers = [], heavy = false, radius = 90 }) {
+    playPbMoveVfx({ x, y, angle = 0, element = "FIRE", shapes = [], layers = [], heavy = false, radius = 90, own = false }) {
       const pk = normalizePalKey(element);
       if (shapes.includes("crescent")) emitCrescentSlash({ x, y, angle, palKey: pk, scale: heavy ? 1.35 : 1.05, count: heavy ? 2 : 1 });
       if (shapes.includes("pxpuff")) emitFluidStream({ x, y, angle, palKey: pk, range: Math.max(200, radius * 2.1), puffs: heavy ? 15 : 10 });
       if (layers.includes("ground-decals")) addDecal({ x, y: y + 10, kind: pk === "earth" ? "crack" : pk === "ice" ? "frost" : "scorch", radius: Math.min(54, radius * 0.45), pal: pk });
-      emitElementBurst({ x, y, palKey: pk, scale: heavy ? 1.3 : 0.95, angle, heavy });
+      emitElementBurst({ x, y, palKey: pk, scale: heavy ? 1.3 : 0.95, angle, heavy, own });
       stats.releases++;
       return true;
     },

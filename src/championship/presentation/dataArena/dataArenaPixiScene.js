@@ -2845,7 +2845,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           // one shared pixel burst here. A guard has its own block response.
           if (event.source==='BOSS_AREA' && purePixelFx && !event.guarded) {
             const shape = state.relay.boss.impact?.shape;
-            elementFx.playPbMoveVfx({ x:struckP.x, y:struckP.y, angle:hitAng, heavy:true,
+            elementFx.playPbMoveVfx({ x:struckP.x, y:struckP.y, angle:hitAng, heavy:true, own:MAP.battleFieldId==='field_zb03_01',
               element:shape==='CHAIN'?'thunder':MAP.battleFieldId==='field_zb02_01'?'water':
                 shape==='ARC'||shape==='FALL'?'wood':'earth' });
           }
@@ -4661,7 +4661,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const stageKind = state.relay?.mechanic?.kind;
     if (state.relay?.boss) {
       stagePatchLife.clear();
-      drawBossFloor(stagePatchLife,state.relay.boss);
+      drawBossFloor(stagePatchLife,state.relay.boss,MAP.battleFieldId);
       bossEdge.clear();
       drawBossEdge(bossEdge,state.relay.boss,state.rivals[0],GATEKEEPER_HEIGHT);
       bossArt.draw(state.relay.boss,state.rivals[0],state.player,state.time,rivalViews.get(state.rivals[0].id)?.waistPoint(),
@@ -5102,7 +5102,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       }
       for (const sample of samples) {
         stagePatchLife.clear();
-        drawBossFloor(stagePatchLife,sample);
+        drawBossFloor(stagePatchLife,sample,MAP.battleFieldId);
         bossArt.draw({...sample,phase:1},tree,partner,0,null);
         renderer.render({container:stage.app.stage});
       }

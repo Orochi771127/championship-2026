@@ -302,7 +302,9 @@ function lavaFloor(g,w,left,active) {
   for(const p of parts) {
     const cold=!active||p.done, lead=!w.parts||p===next;
     for(const area of p.areas) g.poly(area).fill({
-      color:cold?0x27344a:lead?0x9c2421:0x561d2c,alpha:cold ? .57*fade:lead ? .59:.34
+      // The quieter half is still pending. Keep red above blue until LAND.
+      color:cold?0x27344a:lead?0xff801d:w.shape==='FEET'?0x816780:0xcb492c,
+      alpha:cold ? .57*fade:lead ? .71:.63
     });
   }
   if(active) for(const poly of bossFill(w,t)) {
@@ -372,7 +374,7 @@ export function lavaGesture(state,angle) {
   const age=state.impact?.serial===w.serial?state.impact.age:Infinity;
   if(w.shape==='FEET') {
     const aim=w.parts[0].from;
-    if(age<.16) return {pose:next?'melee':'hurt',phase:next ? .28:0,angle:aim};
+    if(age<(next ? .16 : .32)) return {pose:next?'melee':'hurt',phase:next ? .28:0,angle:aim};
     return step(next!==w.parts[0],aim);
   }
   if(w.shape==='FAN') {
@@ -390,14 +392,16 @@ export function breathAngle(w) {
   return first.from+first.arc*(1-cursor);
 }
 
-export function drawBossFloor(g, state) {
+export function drawBossFloor(g, state, field) {
   const w=state.warning??state.impact;
   if (state.action==='DOWN') return;
   if (!state.warning?.dry && state.dry) {
     for(const [i,p] of state.dry.entries()) sand(g,p,i,.26,false);
   }
   if (!w) return;
-  if(volcanic(w.shape,state.move)) return lavaFloor(g,w,state.left,!!state.warning);
+  // During the tail of FALL / CHASE, WALK already names the next move.
+  // Those two shapes also exist in the grove. Keep the original field.
+  if(field==='field_zb03_01'||volcanic(w.shape,state.move)) return lavaFloor(g,w,state.left,!!state.warning);
   if(waterMoves[w.shape]) {
     if(state.warning && state.impact?.parts) waterFloor(g,state.impact,0,true);
     waterFloor(g,w,state.warning?state.left:0,!state.warning && w.age>0);
