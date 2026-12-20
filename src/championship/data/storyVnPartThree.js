@@ -1,6 +1,9 @@
 // Chapters 14–19 and the existing union hall and requests.
 
 export const STORY_VN_PART_THREE_BACKGROUNDS = {
+  oldlane: { src: "assets/production/story/vn-backgrounds-v3/oldlane.a95871d9f92adf21.webp", motion: null, ambient: "leaves", ground: 0.8, focus: 0.53, frameTop: 0.16 },
+  stonegate: { src: "assets/production/story/vn-backgrounds-v3/stonegate.212f315966d570ba.webp", motion: null, ambient: "leaves", ground: 0.8, focus: 0.58, frameTop: 0.2 },
+  ranchnight: { src: "assets/production/story/vn-backgrounds-v3/ranchnight.2fe13e8053302139.webp", motion: null, ambient: "fireflies", ground: 0.8, focus: 0.5, frameTop: 0.1 },
   lobby: { src: "assets/production/story/vn-backgrounds-v3/lobby.2c367b4820a17a00.webp", motion: "assets/production/story/vn-backgrounds-v3/lobby.209770b2be1568ed.mp4", ambient: "dust", ground: 0.8, focus: 0.5, walk: [0.76, 0.95] },
   oldstreet: { src: "assets/production/story/vn-backgrounds-v3/oldstreet.4fda664e2deb7d20.webp", motion: "assets/production/story/vn-backgrounds-v3/oldstreet.11178d526f1574c1.mp4", ambient: "leaves", ground: 0.8, focus: 0.5, walk: [0.76, 0.95] },
   forest: { src: "assets/production/story/vn-backgrounds-v3/forest.00e31d9cef53e5cb.webp", motion: "assets/production/story/vn-backgrounds-v3/forest.ba98a1ca7ff0e8bb.mp4", ambient: "fireflies", ground: 0.8, focus: 0.45, walk: [0.76, 0.95] },
@@ -23,7 +26,7 @@ const nar = key => ({ type: "line", speaker: "narrator", key });
 export const STORY_VN_PART_THREE_CHAPTERS = {
   // ---- the hub: walk the hall, talk to Ai-chan at the counter to take a chapter or a request ----
   "vn3-hub": {
-    part: 3, hub: true, after: "vn2-c6", number: 0, mapNumber: 14,
+    part: 3, hub: true, after: "vn3-c6", number: 0, mapNumber: 19,
     titleKey: "P3H_TITLE", summaryKey: "P3H_SUMMARY", echoKey: "P3H_ECHO",
     beats: [
       { type: "bg", id: "lobby", titleKey: "LOC_LOBBY" },
@@ -40,7 +43,7 @@ export const STORY_VN_PART_THREE_CHAPTERS = {
   "vn3-c1": {
     part: 3, number: 1, mapNumber: 14, titleKey: "NM_CH14_TITLE", summaryKey: "NM_CH14_SUMMARY", echoKey: "NM_CH14_ECHO", recapKey: "NM_CH14_RECAP", teaserKey: "NM_CH14_TEASER", reward: { tickets: 1 },
     beats: [
-      { type: "bg", id: "lobby", cut: "fade" },
+      { type: "bg", id: "stonegate", cut: "fade" },
       { type: "light", to: "dawn", ms: 320 },
       { type: "music", cue: "off" },
       { type: "enter", who: "partner", x: 0.64, from: "right", face: "left" },
@@ -134,7 +137,7 @@ export const STORY_VN_PART_THREE_CHAPTERS = {
   "vn3-c2": {
     part: 3, number: 2, mapNumber: 15, titleKey: "NM_CH15_TITLE", summaryKey: "NM_CH15_SUMMARY", echoKey: "NM_CH15_ECHO", recapKey: "NM_CH15_RECAP", teaserKey: "NM_CH15_TEASER", reward: { tickets: 1 },
     beats: [
-      { type: "bg", id: "oldstreet", cut: "fade" },
+      { type: "bg", id: "oldlane", cut: "fade" },
       { type: "light", to: "dusk", ms: 320 },
       { type: "weather", kind: "leaves", level: 1 },
       { type: "music", cue: "calm" },
@@ -157,7 +160,7 @@ export const STORY_VN_PART_THREE_CHAPTERS = {
       { type: "prop", id: "receiver", do: "hold", from: "ear", to: "hook", by: "player", ms: 330 },
       { type: "line", speaker: "aichan", mood: "shock", voice: "phone", body: "back", key: "NM_CH15_13" },
       { type: "exit", who: "partner", to: "fade" },
-      { type: "explore", field: "oldstreet", titleKey: "LOC_OLDSTREET", goalKey: "P3C2_GOAL", count: ["shop", "clock", "mailbox"], start: [10,88], spots: [{ id: "shop", at: [12,60], kind: "inspect", labelKey: "P3C2_L_SHOP", beats: [{ type: "prop", id: "phone", do: "hold", from: "player", to: "radio", by: "player", ms: 320 }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH15_14_SHOP_01" }, { type: "line", speaker: "aichan", mood: "happy", voice: "small", body: "bounce", key: "NM_CH15_14_SHOP_02" }, { type: "prop", id: "phone", do: "take", from: "radio", to: "player", by: "player", ms: 240 }, { type: "line", speaker: "partner", mood: "calm", body: "lean", key: "NM_CH15_14_SHOP_03" }, { type: "line", speaker: "aichan", mood: "happy", voice: "phone", body: "bounce", key: "NM_CH15_14_SHOP_04" }] }, { id: "clock", at: [48,60], kind: "inspect", labelKey: "P3C2_L_CLOCK", beats: [{ type: "prop", id: "ticket", do: "slide", from: "clock", to: "edge", by: "player", ms: 360 }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH15_14_CLOCK_01" }, { type: "line", speaker: "partner", mood: "think", key: "NM_CH15_14_CLOCK_02" }, { type: "prop", id: "ticket", do: "hold", from: "edge", to: "player", by: "player", ms: 340 }, { type: "line", speaker: "aichan", mood: "happy", voice: "phone", body: "lean", key: "NM_CH15_14_CLOCK_03" }, { type: "prop", id: "phone", do: "hold", from: "player", to: "feet", by: "aichan", ms: 380 }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH15_14_CLOCK_04" }] }, { id: "mailbox", at: [73,60], kind: "inspect", labelKey: "P3C2_L_MAIL", beats: [{ type: "prop", id: "form", do: "take", from: "mailbox", to: "player", by: "player", ms: 390 }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH15_14_MAILBOX_01" }, { type: "prop", id: "form", do: "hold", from: "player", to: "front", by: "player", ms: 310 }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH15_14_MAILBOX_02" }, { type: "line", speaker: "aichan", mood: "think", voice: "small", body: "lean", key: "NM_CH15_14_MAILBOX_03" }, { type: "prop", id: "form", do: "slide", from: "front", to: "corner", by: "player", ms: 360 }, { type: "line", speaker: "partner", mood: "calm", key: "NM_CH15_14_MAILBOX_04" }] }, { id: "hush", at: [88,84], kind: "npc", who: "hushMon", goal: true, after: ["shop", "clock", "mailbox"], end: true, beats: [{ type: "prop", id: "receiver", do: "show", from: "cord", to: "end", by: "hush", ms: 390 }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH15_14_HUSH_01" }] }] },
+      { type: "explore", field: "oldlane", titleKey: "LOC_OLDSTREET", goalKey: "P3C2_GOAL", count: ["shop", "clock", "mailbox"], start: [10,88], spots: [{ id: "shop", at: [12,60], kind: "inspect", labelKey: "P3C2_L_SHOP", beats: [{ type: "prop", id: "phone", do: "hold", from: "player", to: "radio", by: "player", ms: 320 }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH15_14_SHOP_01" }, { type: "line", speaker: "aichan", mood: "happy", voice: "small", body: "bounce", key: "NM_CH15_14_SHOP_02" }, { type: "prop", id: "phone", do: "take", from: "radio", to: "player", by: "player", ms: 240 }, { type: "line", speaker: "partner", mood: "calm", body: "lean", key: "NM_CH15_14_SHOP_03" }, { type: "line", speaker: "aichan", mood: "happy", voice: "phone", body: "bounce", key: "NM_CH15_14_SHOP_04" }] }, { id: "clock", at: [48,60], kind: "inspect", labelKey: "P3C2_L_CLOCK", beats: [{ type: "prop", id: "ticket", do: "slide", from: "clock", to: "edge", by: "player", ms: 360 }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH15_14_CLOCK_01" }, { type: "line", speaker: "partner", mood: "think", key: "NM_CH15_14_CLOCK_02" }, { type: "prop", id: "ticket", do: "hold", from: "edge", to: "player", by: "player", ms: 340 }, { type: "line", speaker: "aichan", mood: "happy", voice: "phone", body: "lean", key: "NM_CH15_14_CLOCK_03" }, { type: "prop", id: "phone", do: "hold", from: "player", to: "feet", by: "aichan", ms: 380 }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH15_14_CLOCK_04" }] }, { id: "mailbox", at: [73,60], kind: "inspect", labelKey: "P3C2_L_MAIL", beats: [{ type: "prop", id: "form", do: "take", from: "mailbox", to: "player", by: "player", ms: 390 }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH15_14_MAILBOX_01" }, { type: "prop", id: "form", do: "hold", from: "player", to: "front", by: "player", ms: 310 }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH15_14_MAILBOX_02" }, { type: "line", speaker: "aichan", mood: "think", voice: "small", body: "lean", key: "NM_CH15_14_MAILBOX_03" }, { type: "prop", id: "form", do: "slide", from: "front", to: "corner", by: "player", ms: 360 }, { type: "line", speaker: "partner", mood: "calm", key: "NM_CH15_14_MAILBOX_04" }] }, { id: "hush", at: [88,84], kind: "npc", who: "hushMon", goal: true, after: ["shop", "clock", "mailbox"], end: true, beats: [{ type: "prop", id: "receiver", do: "show", from: "cord", to: "end", by: "hush", ms: 390 }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH15_14_HUSH_01" }] }] },
       { type: "enter", who: "hushMon", x: 0.68, from: "right", face: "left" },
       { type: "enter", who: "partner", x: 0.28, from: "left", face: "right" },
       { type: "prop", id: "receiver", do: "take", from: "ear", to: "hush", by: "hush", ms: 330 },
@@ -431,7 +434,7 @@ export const STORY_VN_PART_THREE_CHAPTERS = {
       { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH18_53" },
       { type: "act", who: "partner", action: "reach" },
       { type: "line", speaker: "partner", mood: "calm", body: "nod", key: "NM_CH18_54" },
-      { type: "bg", id: "origin", cut: "fade" },
+      { type: "bg", id: "stonegate", cut: "fade" },
       { type: "light", to: "night", ms: 320 },
       { type: "weather", kind: "spiral", level: 1 },
       { type: "music", cue: "tense" },
@@ -499,8 +502,8 @@ export const STORY_VN_PART_THREE_CHAPTERS = {
       { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_CH19_31" },
       { type: "move", who: "saku", x: 0.69, face: "left" },
       { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH19_32" },
-      { type: "bg", id: "habitat", cut: "fade" },
-      { type: "light", to: "night", ms: 320 },
+      { type: "bg", id: "ranchnight", cut: "fade" },
+      { type: "light", to: "day", ms: 320 },
       { type: "music", cue: "calm" },
       { type: "enter", who: "partner", x: 0.33, from: "left", face: "right" },
       { type: "enter", who: "rivalMon", x: 0.69, from: "right", face: "left" },
@@ -558,7 +561,7 @@ export const STORY_VN_PART_THREE_CHAPTERS = {
       { type: "wait", ms: 90, label: "join19" },
       { type: "act", who: "partner", action: "reach" },
       { type: "form" },
-      { type: "still", id: "signed", ms: 360 },
+      { type: "still", id: "signed", ms: 3200 },
       { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH19_75" },
       { type: "prop", id: "pen", do: "slide", from: "form", to: "hook", by: "partner", ms: 480 },
       { type: "line", speaker: "narrator", mood: "calm", key: "NM_CH19_76" },
@@ -592,7 +595,7 @@ export const STORY_VN_PART_THREE_CHAPTERS = {
       { type: "prop", id: "tag", do: "slide", from: "sun", to: "left", by: "aichan", ms: 530 },
       { type: "prop", id: "tag", do: "slide", from: "moon", to: "right", by: "saku", ms: 710 },
       { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_CH19_95" },
-      { type: "still", id: "ming", ms: 360 },
+      { type: "still", id: "ming", ms: 2750 },
       { type: "line", speaker: "saku", mood: "calm", voice: "small", pose: "palm", key: "NM_CH19_97" },
       { type: "wait", ms: 360 },
       { type: "line", speaker: "aichan", mood: "happy", body: "nod", key: "NM_CH19_99" },
@@ -684,13 +687,13 @@ export const STORY_VN_PART_THREE_CHAPTERS = {
   "vn3-r6": {
     part: 3, side: true, request: true, number: 6, after: "vn3-c5", titleKey: "P3R6_TITLE", summaryKey: "P3R6_SUMMARY", echoKey: "P3R6_ECHO", reward: { tickets: 1 },
     beats: [
-      { type: "bg", id: "lotus", titleKey: "LOC_LOTUS" },
+      { type: "bg", id: "isle", titleKey: "LOC_LOTUS" },
       { type: "enter", who: "caretakerMon", x: 0.7, from: "right", face: "left" },
       say("caretaker", "P3R6_C1", "calm"),
-      say("caretaker", "P3R6_C2", "sad"),
-      { type: "explore", field: "lotus", titleKey: "LOC_LOTUS", goalKey: "P3R6_GOAL", count: ["l1", "l2", "l3"], start: [10, 88], spots: [
+      say("caretaker", "P3R6_C2", "calm"),
+      { type: "explore", field: "isle", titleKey: "LOC_LOTUS", goalKey: "P3R6_GOAL", count: ["l1", "l2", "l3"], start: [10, 88], spots: [
         { id: "l1", kind: "inspect", at: [16, 64], labelKey: "P3R6_L", beats: [{ type: "fx", kind: "flash" }, nar("P3R6_F")] },
-        { id: "l2", kind: "inspect", at: [50, 30], labelKey: "P3R6_L", beats: [{ type: "fx", kind: "flash" }, nar("P3R6_F")] },
+        { id: "l2", kind: "inspect", at: [50, 50], labelKey: "P3R6_L", beats: [{ type: "fx", kind: "flash" }, nar("P3R6_F")] },
         { id: "l3", kind: "inspect", at: [74, 64], labelKey: "P3R6_L", beats: [{ type: "fx", kind: "flash" }, nar("P3R6_F")] },
         { id: "jing", kind: "npc", who: "caretakerMon", at: [86, 84], goal: true, requires: ["l1", "l2", "l3"], lockedKey: "P3R6_LOCK", end: true, beats: [say("caretaker", "P3R6_C3", "happy")] }
       ] },

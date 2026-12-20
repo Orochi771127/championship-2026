@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 916,
+    "registeredRuntimeBundles": 919,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -716,7 +716,7 @@
       "runtimeEligible": true,
       "shippingReady": false,
       "maturity": "STORY_LIVING_SCENE_PLATES_HANDPAINTED_ORIGINAL_WEBP_STILLS_H264_PARALLAX_LOOPS",
-      "scope": "Story mode scene plates (half-body story theater) only: stills plus 2.5D parallax loops; no title, WorldCanvas, gameplay or commercial-rights change"
+      "scope": "Story theater and story exploration only. 19 original stills with parallax loops and 13 additional scene stills pending DepthFlow (2026-12-21). No title, WorldCanvas, gameplay or commercial-rights change."
     },
     {
       "assetId": "art:story:vn-expressions:original:v1",
@@ -9688,6 +9688,45 @@
       "humanApproved": false,
       "runtimeEligible": true,
       "shippingReady": false
+    },
+    {
+      "assetId": "art:story:stills:lunch:v1",
+      "manifestPath": "assets/production/story/stills/lunch/manifest.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "assistantReviewed": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "maturity": "STORY_LUNCH_ORIGINAL_LOSSLESS_WEBP",
+      "scope": "Chapter 8 lunch only. Local review, no commercial clearance."
+    },
+    {
+      "assetId": "art:story:panels:v1",
+      "manifestPath": "assets/production/story/panels/manifest.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "assistantReviewed": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "maturity": "STORY_PANEL_ORIGINAL_LOSSLESS_WEBP",
+      "scope": "Twenty line-specific close-ups for local review. No commercial clearance."
+    },
+    {
+      "assetId": "art:story:stills:events:v1",
+      "manifestPath": "assets/production/story/stills/events/manifest.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "assistantReviewed": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "maturity": "STORY_EVENTS_ORIGINAL_LOSSLESS_WEBP",
+      "scope": "Nine story illustrations and their layers only. Local review, no commercial clearance."
     },
     {
       "assetId": "art:arena:pb-parts:boss-night",

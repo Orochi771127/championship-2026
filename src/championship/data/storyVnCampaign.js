@@ -4,7 +4,7 @@
 // it without a new field.
 //
 // Beat schema (presentation/story/storyVnDirector.js reads exactly these):
-//   bg        {id, cut?:'fade'|'cut'|'glitch', titleKey?, keep?}   scene plate; clears actors unless keep
+//   bg        {id, view?, cut?:'fade'|'cut'|'glitch', titleKey?, keep?}   scene plate; clears actors unless keep
 //   enter     {who, x, from?:'left'|'right'|'warp'|'rift', face?:'left'|'right'}
 //   exit      {who, to?:'left'|'right'|'warp'|'rift'}
 //   move      {who, x, face?}          walk along the ground line
@@ -56,6 +56,11 @@ const freezeDeep = value => {
  * loop whose focus plane is the ground band, `ambient` the drifting motes.
  */
 export const STORY_VN_BACKGROUNDS = freezeDeep({
+  pond: { src: "assets/production/story/vn-backgrounds-v3/pond.5cbb6dc8bdd44bf2.webp", motion: null, ambient: "leaves", ground: 0.8, focus: 0.45, frameTop: 0.26 },
+  pier: { src: "assets/production/story/vn-backgrounds-v3/pier.7e0070e1eaac2e90.webp", motion: null, ambient: "dust", ground: 0.8, focus: 0.5, frameTop: 0.28 },
+  cabin: { src: "assets/production/story/vn-backgrounds-v3/cabin.b6c0080d1b707a5e.webp", motion: null, ambient: "dust", ground: 0.8, focus: 0.5, frameTop: 0.15 },
+  isle: { src: "assets/production/story/vn-backgrounds-v3/isle.d6ba01cad7ad3bab.webp", motion: null, ambient: "leaves", ground: 0.8, focus: 0.5, frameTop: 0.27 },
+  podium: { src: "assets/production/story/vn-backgrounds-v3/podium.6e8ac640e756db80.webp", motion: null, ambient: "confetti", ground: 0.8, focus: 0.5, frameTop: 0.28 },
   habitat: { src: "assets/production/story/vn-backgrounds-v3/habitat.ac18c42592126494.webp", motion: "assets/production/story/vn-backgrounds-v3/habitat.5ba46142beab8349.mp4", ambient: "leaves", ground: 0.8, focus: 0.58 },
   plaza: { src: "assets/production/story/vn-backgrounds-v3/plaza.e77fcfd7b6933b7b.webp", motion: "assets/production/story/vn-backgrounds-v3/plaza.f1808d09df1eaf60.mp4", ambient: "confetti", ground: 0.8, focus: 0.6 },
   arena: { src: "assets/production/story/vn-backgrounds-v3/arena.8cfe45f0f0ce8fec.webp", motion: "assets/production/story/vn-backgrounds-v3/arena.678ee4ff309838da.mp4", ambient: "dust", ground: 0.8, focus: 0.55 },
@@ -133,7 +138,7 @@ export const STORY_VN_CHAPTERS = freezeDeep({
   "chapter1-first-rift": {
     part: 1, number: 0, mapNumber: 1, titleKey: "NM_CH01_TITLE", summaryKey: "NM_CH01_SUMMARY", echoKey: "NM_CH01_ECHO", recapKey: "NM_CH01_RECAP", teaserKey: "NM_CH01_TEASER", reward: { tickets: 1 },
     beats: [
-      { type: "bg", id: "habitat", cut: "fade" },
+      { type: "bg", id: "pond", cut: "fade" },
       { type: "light", to: "dawn", ms: 320 },
       { type: "music", cue: "walk" },
       { type: "weather", kind: "leaves", level: 1 },
@@ -254,7 +259,7 @@ export const STORY_VN_CHAPTERS = freezeDeep({
       { type: "cutin", who: "partner", mood: "shock" },
       { type: "act", who: "partner", action: "jump" },
       { type: "line", speaker: "partner", mood: "shock", voice: "shout", body: "lean", key: "NM_CH02_21" },
-      { type: "still", id: "cover", ms: 360 },
+      { type: "still", id: "cover", ms: 1850 },
       { type: "act", who: "partner", action: "hit" },
       { type: "act", who: "partner", action: "down" },
       { type: "prop", id: "tag", do: "drop", from: "air", to: "player", by: "partner", ms: 220 },
@@ -325,7 +330,7 @@ export const STORY_VN_CHAPTERS = freezeDeep({
   "vn1-c2": {
     part: 1, number: 2, mapNumber: 3, titleKey: "NM_CH03_TITLE", summaryKey: "NM_CH03_SUMMARY", echoKey: "NM_CH03_ECHO", recapKey: "NM_CH03_RECAP", teaserKey: "NM_CH03_TEASER", reward: { tickets: 1 },
     beats: [
-      { type: "bg", id: "town", cut: "fade" },
+      { type: "bg", id: "pier", cut: "fade" },
       { type: "light", to: "day", ms: 320 },
       { type: "music", cue: "tense" },
       { type: "weather", kind: "rain", level: 2 },
@@ -403,7 +408,7 @@ export const STORY_VN_CHAPTERS = freezeDeep({
   "vn1-c3": {
     part: 1, number: 3, mapNumber: 4, titleKey: "NM_CH04_TITLE", summaryKey: "NM_CH04_SUMMARY", echoKey: "NM_CH04_ECHO", recapKey: "NM_CH04_RECAP", teaserKey: "NM_CH04_TEASER", reward: { tickets: 1 },
     beats: [
-      { type: "bg", id: "town", cut: "fade" },
+      { type: "bg", id: "pier", cut: "fade" },
       { type: "weather", kind: "none", level: 1 },
       { type: "light", to: "dusk", ms: 320 },
       { type: "music", cue: "calm" },
@@ -446,8 +451,8 @@ export const STORY_VN_CHAPTERS = freezeDeep({
       { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_CH04_28" },
       { type: "act", who: "partner", action: "nod" },
       { type: "line", speaker: "resident", mood: "happy", beat: 260, body: "bounce", key: "NM_CH04_29" },
-      { type: "bg", id: "safezone", cut: "fade" },
-      { type: "light", to: "night", ms: 320 },
+      { type: "bg", id: "cabin", cut: "fade" },
+      { type: "light", to: "day", ms: 320 },
       { type: "enter", who: "partner", x: 0.32, from: "left", face: "right" },
       { type: "enter", who: "rivalMon", x: 0.72, from: "right", face: "left" },
       { type: "act", who: "rivalMon", action: "nod" },
@@ -493,8 +498,8 @@ export const STORY_VN_CHAPTERS = freezeDeep({
   "vn1-c4": {
     part: 1, number: 4, mapNumber: 5, titleKey: "NM_CH05_TITLE", summaryKey: "NM_CH05_SUMMARY", echoKey: "NM_CH05_ECHO", recapKey: "NM_CH05_RECAP", teaserKey: "NM_CH05_TEASER", reward: { tickets: 1 },
     beats: [
-      { type: "bg", id: "vault", cut: "fade" },
-      { type: "light", to: "night", ms: 320 },
+      { type: "bg", id: "isle", cut: "fade" },
+      { type: "light", to: "dusk", ms: 320 },
       { type: "music", cue: "tense" },
       { type: "enter", who: "rivalMon", x: 0.31, from: "left", face: "right" },
       { type: "enter", who: "partner", x: 0.52, from: "right", face: "left" },
@@ -634,7 +639,7 @@ export const STORY_VN_CHAPTERS = freezeDeep({
   "vn1-c6": {
     part: 1, number: 6, mapNumber: 7, titleKey: "NM_CH07_TITLE", summaryKey: "NM_CH07_SUMMARY", echoKey: "NM_CH07_ECHO", recapKey: "NM_CH07_RECAP", teaserKey: "NM_CH07_TEASER", reward: { tickets: 1 },
     beats: [
-      { type: "bg", id: "arena", cut: "fade" },
+      { type: "bg", id: "podium", cut: "fade" },
       { type: "light", to: "dusk", ms: 320 },
       { type: "music", cue: "calm" },
       { type: "enter", who: "lava", x: 0.68, from: "right", face: "left" },
@@ -788,10 +793,11 @@ export const STORY_VN_CHAPTERS = freezeDeep({
       { type: "line", speaker: "narrator", key: "S21_F3" },
       { type: "act", who: "partner", action: "cheer" },
       { type: "line", speaker: "partner", key: "S21_P2", mood: "happy" },
-      { type: "tag", who: ["residentB"], to: "restore" },
       { type: "line", speaker: "residentB", key: "S21_READ", mood: "happy" },
+      { type: "move", who: "partner", x: 0.62, face: "right" },
+      { type: "line", speaker: "partner", key: "S21_P3", mood: "happy" },
+      { type: "tag", who: ["residentB"], to: "restore" },
       { type: "bubble", who: "residentB", glyph: "heart" },
-      { type: "line", speaker: "partner", key: "S21_P3", mood: "calm" },
       { type: "end" }
     ]
   },
@@ -833,7 +839,13 @@ export const STORY_VN_HUB_IDS = Object.freeze(STORY_VN_CHAPTER_IDS.filter(id => 
 export const storyVnChapter = id => STORY_VN_CHAPTERS[id] ?? null;
 /** `story:vn1:c3` for the main line, `story:vn1:s1` for a side story. */
 export const storyVnRewardKey = id => id === "chapter1-first-rift" ? "story:chapter1-first-rift" : `story:vn${STORY_VN_CHAPTERS[id]?.part ?? 1}:${STORY_VN_CHAPTERS[id]?.side ? "s" : "c"}${STORY_VN_CHAPTERS[id]?.number ?? 0}`;
-export const storyVnBackground = id => STORY_VN_BACKGROUNDS[id] ?? null;
+export function storyVnBackground(id, view) {
+  const plate = STORY_VN_BACKGROUNDS[id];
+  if (!view) return plate ?? null;
+  // A seasonal painting shares the camera and ground, never the original video or weather.
+  const painting = plate?.views?.[view];
+  return painting?.src ? { ground: plate.ground, focus: plate.focus, ...painting } : null;
+}
 
 /**
  * Chapter states from the claimed reward keys: 'cleared' once claimed; 'open'
@@ -874,7 +886,7 @@ function checkBeats(problems, id, beats, cast, spot = false) {
     const at = `${id}#${index}`;
     if (!STORY_VN_BEAT_TYPES.includes(beat.type)) problems.push(`${at}: type ${beat.type}`);
     if (spot && !STORY_VN_SPOT_BEAT_TYPES.includes(beat.type)) problems.push(`${at}: ${beat.type} inside a spot`);
-    if (beat.type === "bg" && !STORY_VN_BACKGROUNDS[beat.id]) problems.push(`${at}: background ${beat.id}`);
+    if (beat.type === "bg" && !storyVnBackground(beat.id, beat.view)) problems.push(`${at}: background ${beat.id}`);
     if (["enter", "exit", "move", "act", "bubble"].includes(beat.type) && !cast[beat.who]) problems.push(`${at}: cast ${beat.who}`);
     if (beat.type === "bubble" && !STORY_VN_BUBBLES.includes(beat.glyph)) problems.push(`${at}: bubble ${beat.glyph}`);
     if (beat.type === "fx" && !STORY_VN_FX.includes(beat.kind)) problems.push(`${at}: fx ${beat.kind}`);

@@ -42,8 +42,8 @@ test("zone to chapter: all nineteen chapters, each once, on the zone and between
   for (const row of ZONES.flatMap((zone) => JOURNEY_ZONE_CHAPTERS[zone])) if (row.play.vnChapterId) assert.ok(STORY_VN_CHAPTERS[row.play.vnChapterId], row.id);
   // beside the route: the four side stories next to the chapter they follow, and the union hall
   const beside = ZONES.flatMap((zone) => JOURNEY_ZONE_CHAPTERS[zone].filter((row) => row.kind !== "chapter").map((row) => [zone, row.play.vnChapterId, row.number]));
-  assert.deepEqual(beside, [[2, "vn1-s1", 3], [2, "vn1-s2", 3], [4, "vn2-s1", 8], [4, "vn2-s2", 10], [6, "vn3-hub", 14]]);
-  for (const [, id, number] of beside) assert.equal(STORY_VN_CHAPTERS[STORY_VN_CHAPTERS[id].after].mapNumber, id === "vn3-hub" ? 13 : number, id);
+  assert.deepEqual(beside, [[2, "vn1-s1", 3], [2, "vn1-s2", 3], [4, "vn2-s1", 8], [4, "vn2-s2", 9], [6, "vn3-hub", 19]]);
+  for (const [, id, number] of beside) assert.equal(STORY_VN_CHAPTERS[STORY_VN_CHAPTERS[id].after].mapNumber, number, id);
 });
 
 /** The story half of the map as the screen reads it: the line, and the story's own records for what sits beside it. */

@@ -643,6 +643,500 @@
         "encoding": "H.264 High, CRF 32, yuv420p, faststart, no audio"
       },
       "groundLine": 0.72
+    },
+    {
+      "id": "pier",
+      "nameZh": "海島碼頭",
+      "ambient": "dust",
+      "focus": 0.5,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "model": "built-in (model id unavailable)",
+        "generatedOn": "2026-12-21",
+        "inputs": [
+          "origin",
+          "train",
+          "town"
+        ],
+        "originals": "R:/Projects/Championship2026/codex-requests/20261221-story-places/out/masters",
+        "prompt": "pier.json",
+        "motion": "PENDING_DEPTHFLOW"
+      },
+      "original": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 2594174,
+        "sha256": "848fd79fe2e978ee2710d6b5ec6d0ef2fb71dc4b729818d54bf150c98d665426",
+        "file": "pier.png"
+      },
+      "still": {
+        "path": "assets/production/story/vn-backgrounds-v3/pier.7e0070e1eaac2e90.webp",
+        "bytes": 78502,
+        "sha256": "7e0070e1eaac2e906cb82b6fe2b07d57058fa86dbadda4e89085f8f60d6053cf",
+        "width": 960,
+        "height": 640,
+        "encoding": "WebP lossy q72 method 6"
+      },
+      "clip": null,
+      "groundLine": 0.72
+    },
+    {
+      "id": "cabin",
+      "nameZh": "小船船艙",
+      "ambient": "dust",
+      "focus": 0.5,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "model": "built-in (model id unavailable)",
+        "generatedOn": "2026-12-21",
+        "inputs": [
+          "origin",
+          "train",
+          "town",
+          "pier"
+        ],
+        "originals": "R:/Projects/Championship2026/codex-requests/20261221-story-places/out/masters",
+        "prompt": "cabin.json",
+        "motion": "PENDING_DEPTHFLOW"
+      },
+      "original": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 2849224,
+        "sha256": "08251254fc24299ecf4a32521ba32f106c9b8f1e2a354cc03ee05d838ec4a1bd",
+        "file": "cabin.png"
+      },
+      "still": {
+        "path": "assets/production/story/vn-backgrounds-v3/cabin.b6c0080d1b707a5e.webp",
+        "bytes": 88128,
+        "sha256": "b6c0080d1b707a5e3fe0d4e368c37196225442be6ea6c53e168aeaf966196440",
+        "width": 960,
+        "height": 640,
+        "encoding": "WebP lossy q72 method 6"
+      },
+      "clip": null,
+      "groundLine": 0.72
+    },
+    {
+      "id": "isle",
+      "nameZh": "海島休養區",
+      "ambient": "leaves",
+      "focus": 0.5,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "model": "built-in (model id unavailable)",
+        "generatedOn": "2026-12-21",
+        "inputs": [
+          "origin",
+          "train",
+          "town"
+        ],
+        "originals": "R:/Projects/Championship2026/codex-requests/20261221-story-places/out/masters",
+        "prompt": "isle.json",
+        "motion": "PENDING_DEPTHFLOW"
+      },
+      "original": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 3043135,
+        "sha256": "733b8fd4900096847d567e34351296092bdf15e7e64fe210648054b2d05cd5f3",
+        "file": "isle.png"
+      },
+      "still": {
+        "path": "assets/production/story/vn-backgrounds-v3/isle.d6ba01cad7ad3bab.webp",
+        "bytes": 106698,
+        "sha256": "d6ba01cad7ad3bab1f153d7c8545f743bf8fef06f83e2e4fba1f39042b278054",
+        "width": 960,
+        "height": 640,
+        "encoding": "WebP lossy q72 method 6"
+      },
+      "clip": null,
+      "groundLine": 0.72
+    },
+    {
+      "id": "podium",
+      "nameZh": "裂谷頒獎台",
+      "ambient": "confetti",
+      "focus": 0.5,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "model": "built-in (model id unavailable)",
+        "generatedOn": "2026-12-21",
+        "inputs": [
+          "origin",
+          "train",
+          "town",
+          "arena",
+          "knot"
+        ],
+        "originals": "R:/Projects/Championship2026/codex-requests/20261221-story-places/out/masters",
+        "prompt": "podium.json",
+        "motion": "PENDING_DEPTHFLOW"
+      },
+      "original": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 2596677,
+        "sha256": "bce17ecf1bcc38ad35051b445d204e87050e574401e6ac4bbac3ea65fef8b4e0",
+        "file": "podium.png"
+      },
+      "still": {
+        "path": "assets/production/story/vn-backgrounds-v3/podium.6e8ac640e756db80.webp",
+        "bytes": 78138,
+        "sha256": "6e8ac640e756db8031301d1acb60622f6e94cbc2478020a35f7d1ecd60263a45",
+        "width": 960,
+        "height": 640,
+        "encoding": "WebP lossy q72 method 6"
+      },
+      "clip": null,
+      "groundLine": 0.72
+    },
+    {
+      "id": "icestation",
+      "nameZh": "冰原月台",
+      "ambient": "dust",
+      "focus": 0.51,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "model": "built-in (model id unavailable)",
+        "generatedOn": "2026-12-21",
+        "inputs": [
+          "origin",
+          "train",
+          "town"
+        ],
+        "originals": "R:/Projects/Championship2026/codex-requests/20261221-story-places/out/masters",
+        "prompt": "icestation.json",
+        "motion": "PENDING_DEPTHFLOW"
+      },
+      "original": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 2410124,
+        "sha256": "5f018036e7d83f2879a559e67a8a10cb94f829e4b267b5ba7d80bcfa9d707ab0",
+        "file": "icestation.png"
+      },
+      "still": {
+        "path": "assets/production/story/vn-backgrounds-v3/icestation.4f12cc209589be21.webp",
+        "bytes": 63492,
+        "sha256": "4f12cc209589be212eab6a631c87c1a6236ac026d01bae1056144d35af18f535",
+        "width": 960,
+        "height": 640,
+        "encoding": "WebP lossy q72 method 6"
+      },
+      "clip": null,
+      "groundLine": 0.72
+    },
+    {
+      "id": "brokenroom",
+      "nameZh": "破牆休息室",
+      "ambient": "dust",
+      "focus": 0.49,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "model": "built-in (model id unavailable)",
+        "generatedOn": "2026-12-21",
+        "inputs": [
+          "origin",
+          "train",
+          "town",
+          "locker"
+        ],
+        "originals": "R:/Projects/Championship2026/codex-requests/20261221-story-places/out/masters",
+        "prompt": "brokenroom.json",
+        "motion": "PENDING_DEPTHFLOW"
+      },
+      "original": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 2653490,
+        "sha256": "9ce7eea1301d1e1186905da23ade3e40764d7d1c79f81fb9d1bdfcd0564e24de",
+        "file": "brokenroom.png"
+      },
+      "still": {
+        "path": "assets/production/story/vn-backgrounds-v3/brokenroom.fc292f7f9dbbf4ba.webp",
+        "bytes": 82608,
+        "sha256": "fc292f7f9dbbf4ba352b27a84803b10b53a888dd2c80517d5d3bf9edf4a618c4",
+        "width": 960,
+        "height": 640,
+        "encoding": "WebP lossy q72 method 6"
+      },
+      "clip": null,
+      "groundLine": 0.72
+    },
+    {
+      "id": "infirmary",
+      "nameZh": "醫務室外",
+      "ambient": "dust",
+      "focus": 0.48,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "model": "built-in (model id unavailable)",
+        "generatedOn": "2026-12-21",
+        "inputs": [
+          "origin",
+          "train",
+          "town",
+          "locker"
+        ],
+        "originals": "R:/Projects/Championship2026/codex-requests/20261221-story-places/out/masters",
+        "prompt": "infirmary.json",
+        "motion": "PENDING_DEPTHFLOW"
+      },
+      "original": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 2241209,
+        "sha256": "2a9ec931d11aaaa2cb9a40343d7fbe53c6f50126bd8f8d5c8e30aec7c98d066c",
+        "file": "infirmary.png"
+      },
+      "still": {
+        "path": "assets/production/story/vn-backgrounds-v3/infirmary.5d5381833a019959.webp",
+        "bytes": 53178,
+        "sha256": "5d5381833a01995988e8039be04fc31ee6053ac3bc2f28783b5e70a5744b29ab",
+        "width": 960,
+        "height": 640,
+        "encoding": "WebP lossy q72 method 6"
+      },
+      "clip": null,
+      "groundLine": 0.72
+    },
+    {
+      "id": "topstand",
+      "nameZh": "決賽場最高排",
+      "ambient": "dust",
+      "focus": 0.5,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "model": "built-in (model id unavailable)",
+        "generatedOn": "2026-12-21",
+        "inputs": [
+          "origin",
+          "train",
+          "town",
+          "night",
+          "writing"
+        ],
+        "originals": "R:/Projects/Championship2026/codex-requests/20261221-story-places/out/masters",
+        "prompt": "topstand.json",
+        "motion": "PENDING_DEPTHFLOW"
+      },
+      "original": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 2891431,
+        "sha256": "6fc3e37f5fee7b4909ddb659de34663136352e977142aaa8c55501ec8af709a6",
+        "file": "topstand.png"
+      },
+      "still": {
+        "path": "assets/production/story/vn-backgrounds-v3/topstand.1b4d799a2a705ef0.webp",
+        "bytes": 87746,
+        "sha256": "1b4d799a2a705ef0d599139f73f1977cc556f7d3bad2a798e23a8016b6870a1f",
+        "width": 960,
+        "height": 640,
+        "encoding": "WebP lossy q72 method 6"
+      },
+      "clip": null,
+      "groundLine": 0.72
+    },
+    {
+      "id": "backstage",
+      "nameZh": "決賽場後台",
+      "ambient": "dust",
+      "focus": 0.5,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "model": "built-in (model id unavailable)",
+        "generatedOn": "2026-12-21",
+        "inputs": [
+          "origin",
+          "train",
+          "town",
+          "night",
+          "writing"
+        ],
+        "originals": "R:/Projects/Championship2026/codex-requests/20261221-story-places/out/masters",
+        "prompt": "backstage.json",
+        "motion": "PENDING_DEPTHFLOW"
+      },
+      "original": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 2565799,
+        "sha256": "7b1c787e008f6088944e22e64215aa8ef8fb1a79c0851dcce22513c604edaf86",
+        "file": "backstage.png"
+      },
+      "still": {
+        "path": "assets/production/story/vn-backgrounds-v3/backstage.46d12ad09d494112.webp",
+        "bytes": 78540,
+        "sha256": "46d12ad09d4941121408f97bd940ad73758e88c0d656a3bd4c6ffd6427a12c6e",
+        "width": 960,
+        "height": 640,
+        "encoding": "WebP lossy q72 method 6"
+      },
+      "clip": null,
+      "groundLine": 0.72
+    },
+    {
+      "id": "stonegate",
+      "nameZh": "競技石庭外",
+      "ambient": "leaves",
+      "focus": 0.58,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "model": "built-in (model id unavailable)",
+        "generatedOn": "2026-12-21",
+        "inputs": [
+          "origin",
+          "train",
+          "town"
+        ],
+        "originals": "R:/Projects/Championship2026/codex-requests/20261221-story-places/out/masters",
+        "prompt": "stonegate.json",
+        "motion": "PENDING_DEPTHFLOW"
+      },
+      "original": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 3088778,
+        "sha256": "5d5cc0e80ab70176741e7ab1787ce2576daac7365ba803a8b4134404dc9481b6",
+        "file": "stonegate.png"
+      },
+      "still": {
+        "path": "assets/production/story/vn-backgrounds-v3/stonegate.212f315966d570ba.webp",
+        "bytes": 102092,
+        "sha256": "212f315966d570bad1d7f36ab357f2e8ce6f310c00b80b363c1f45cfe82675c1",
+        "width": 960,
+        "height": 640,
+        "encoding": "WebP lossy q72 method 6"
+      },
+      "clip": null,
+      "groundLine": 0.72
+    },
+    {
+      "id": "ranchnight",
+      "nameZh": "月下牧場",
+      "ambient": "fireflies",
+      "focus": 0.5,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "model": "built-in (model id unavailable)",
+        "generatedOn": "2026-12-21",
+        "inputs": [
+          "origin",
+          "train",
+          "town",
+          "ming",
+          "signed"
+        ],
+        "originals": "R:/Projects/Championship2026/codex-requests/20261221-story-places/out/masters",
+        "prompt": "ranchnight.json",
+        "motion": "PENDING_DEPTHFLOW"
+      },
+      "original": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 3124578,
+        "sha256": "acf1043f467b17c73c547fbe2212677bb82bb4cc72db5cbca36d3ea21cef0a18",
+        "file": "ranchnight.png"
+      },
+      "still": {
+        "path": "assets/production/story/vn-backgrounds-v3/ranchnight.2fe13e8053302139.webp",
+        "bytes": 117946,
+        "sha256": "2fe13e8053302139109abaeb3519b0f79bc449f1f497cb3791e9cb33d6a1bf13",
+        "width": 960,
+        "height": 640,
+        "encoding": "WebP lossy q68 method 6"
+      },
+      "clip": null,
+      "groundLine": 0.72
+    },
+    {
+      "id": "pond",
+      "nameZh": "池邊晨光",
+      "ambient": "leaves",
+      "focus": 0.45,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "model": "built-in (model id unavailable)",
+        "generatedOn": "2026-12-21",
+        "inputs": [
+          "origin",
+          "train",
+          "town",
+          "habitat"
+        ],
+        "originals": "R:/Projects/Championship2026/codex-requests/20261221-story-places/out/masters",
+        "prompt": "pond.json",
+        "motion": "PENDING_DEPTHFLOW"
+      },
+      "original": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 3287473,
+        "sha256": "ede86f2032757c6ef37279dfbf999d772515d64ef5ad187d159d5fdf863dee93",
+        "file": "pond.png"
+      },
+      "still": {
+        "path": "assets/production/story/vn-backgrounds-v3/pond.5cbb6dc8bdd44bf2.webp",
+        "bytes": 116614,
+        "sha256": "5cbb6dc8bdd44bf2d0706ab0cdf828d20500adc4d507dbdc37c68c0e8bc92369",
+        "width": 960,
+        "height": 640,
+        "encoding": "WebP lossy q60 method 6"
+      },
+      "clip": null,
+      "groundLine": 0.72
+    },
+    {
+      "id": "oldlane",
+      "nameZh": "老街暮色",
+      "ambient": "leaves",
+      "focus": 0.53,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "model": "built-in (model id unavailable)",
+        "generatedOn": "2026-12-21",
+        "inputs": [
+          "origin",
+          "train",
+          "town",
+          "oldstreet"
+        ],
+        "originals": "R:/Projects/Championship2026/codex-requests/20261221-story-places/out/masters",
+        "prompt": "oldlane.json",
+        "motion": "PENDING_DEPTHFLOW"
+      },
+      "original": {
+        "format": "PNG",
+        "width": 1536,
+        "height": 1024,
+        "bytes": 2952196,
+        "sha256": "953b983c7fc04365e4d13d500455d476da4c5ca95c6d78fc029ba0dd51c71bee",
+        "file": "oldlane.png"
+      },
+      "still": {
+        "path": "assets/production/story/vn-backgrounds-v3/oldlane.a95871d9f92adf21.webp",
+        "bytes": 118012,
+        "sha256": "a95871d9f92adf213b3fda006c645036db687234674388293cdcd3ed1fa31fd6",
+        "width": 960,
+        "height": 640,
+        "encoding": "WebP lossy q70 method 6"
+      },
+      "clip": null,
+      "groundLine": 0.72
     }
   ]
 }

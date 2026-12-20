@@ -118,14 +118,16 @@ test("the map: every chapter has its own place on its zone, and the game's own r
 test("words: short, in six languages, and every chapter has a title and a line", () => {
   for (const locale of ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]) {
     for (const key of Object.keys(STORY_STAGE_COPY["zh-Hant"])) {
-      if (!key.startsWith("NM_") || locale.startsWith("zh")) assert.ok(STORY_STAGE_COPY[locale][key], locale + key);
+      assert.ok(STORY_STAGE_COPY[locale][key], locale + key);
       assert.ok(storyStageText(key, locale), locale + key);
     }
     // The director's three longer lines are literal, including the seven-character tamer token.
+    // Letters take less room than Chinese characters: each language has the longest line its own brief allowed.
+    const longest = { en: 110, ja: 48, th: 120, vi: 120 }[locale] ?? 28;
     const limits = { NM_ST4_4_BEFORE_10: 29, NM_ST4_5_BEFORE_08: 31, NM_ST5_5_WIN: 30 };
     for (const key of Object.keys(STORY_STAGE_COPY[locale])) {
       const length = [...storyStageText(key, locale, { n: 12, stage: "3-4" })].length;
-      assert.ok(length <= (locale.startsWith("zh") && limits[key] || 28), `${locale} ${key}`);
+      assert.ok(length <= (locale.startsWith("zh") && limits[key] || longest), `${locale} ${key}`);
     }
     for (const row of MAIN_LINE_CHAPTERS) { const words = mainLineChapterText(row, locale); assert.ok(words.title && words.summary, `${locale} ${row.id}`); }
   }

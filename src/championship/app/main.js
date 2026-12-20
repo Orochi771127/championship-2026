@@ -4300,8 +4300,8 @@ async function playVnChapter(chapterId, { source = 'map', from = null } = {}) {
     refreshStatusBar();
   }
 }
-// Part three: the Tamer Union hall (a walkable hub). Ai-chan's counter hands out chapters 14-19 and the
-// side requests; after each one the player is back in the hall until they walk out.
+// The Tamer Union hall (a walkable hub), open once the story has ended and Ai-chan is back at her counter. She
+// hands out the side requests and the chapters to see again; after each one the player is back in the hall until they walk out.
 function unionBoardItems() {
   const t = (key, params) => storyVnText(key, getLocale(), params) ?? key;
   return storyVnStates().filter(state => state.id.startsWith('vn3-') && !state.hub).map(state => {

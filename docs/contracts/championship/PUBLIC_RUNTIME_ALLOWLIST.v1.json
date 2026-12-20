@@ -156904,7 +156904,7 @@
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "a5da6a4408ea3c68df8cf9c2a0afced67634ce5bfe566ea0dca81fb5cdab3b9a"
+      "sha256": "a7fc60695e9d76d2d6a5e834e81d4fcac55afcc7f6aa71f4ab52d082219ad5fd"
     },
     {
       "path": "src/championship/app/partnerListScreen.js",
@@ -157004,7 +157004,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "e7226fb3e6f20efd01f2d01cfc7b088bd3ff4a2dc8fb11915c45fe586fabbed9"
+      "sha256": "2ce84b9a7214250f5da018671799bcfc4b7ff24dfada9cd3c5266168e61f702a"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -157268,19 +157268,19 @@
     },
     {
       "path": "src/championship/app/ui/fonts/CyberPartnerRounded-Bold.woff2",
-      "sha256": "b6993632ae62d3aea5d8fc8ac3de1015d43a40f77411ebe7c40461e6f740d3a5"
+      "sha256": "eeb1d299d97eed5f48f2ecd2bccc1a976d3294969570f120cbd0454209e6cadf"
     },
     {
       "path": "src/championship/app/ui/fonts/CyberPartnerRounded-Heavy.woff2",
-      "sha256": "61d204ff4d541026883d6f8334adc179ddab44b8767c1c726e1d407d99e3f3f2"
+      "sha256": "6bbeb32b6ac900702a2b1cdf6628100bbb4270e158960e9f57bbf4fe4a5bd750"
     },
     {
       "path": "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Bold.woff2",
-      "sha256": "26959e1d054855584c6d49b299922dfd67c80edf453bc176f12e9f5ce84b95f4"
+      "sha256": "1b9953e297880f7aa911eab1a656bed2f68203f40ccb0a8073ef8655f0418f95"
     },
     {
       "path": "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Heavy.woff2",
-      "sha256": "59c3db95fa958fe8eeadaf3e91ff3fb59619ff4518d57a4716c9e575d3f54b0d"
+      "sha256": "bbb278f4c062ecb3b5141a3ffecb626bcdce26816cb48d7cff5ba95d6c836b2f"
     },
     {
       "path": "src/championship/app/ui/fonts/OFL.txt",
@@ -157360,7 +157360,7 @@
     },
     {
       "path": "src/championship/app/ui/storyVn.css",
-      "sha256": "71d35020d7b10fd7ffb4449a3705650ab10f66f0a5c7854a7db10cfa01085be7"
+      "sha256": "0722fa6cbdb36989465913cd161beeb07feeff790c95a853a758a085614908af"
     },
     {
       "path": "src/championship/app/ui/syncGainPanel.js",
@@ -157840,11 +157840,11 @@
     },
     {
       "path": "src/championship/data/storyRiftMap.js",
-      "sha256": "dab02233a70991a22d37605131e4365c39a16554a425f45b8b9a605c47c0aa79"
+      "sha256": "277d5aec3594e6ab65d26dea3b58d1cf3d689f0ba6bc154c4add7312e4b7defc"
     },
     {
       "path": "src/championship/data/storyVnCampaign.js",
-      "sha256": "db3b6b34e16c00f26be035eb3b75c72c2d27c0f61d483d5a1b087e60730dbe0d"
+      "sha256": "e15a4bd14c0c7188f33172b07c324c30749dee875056093de7c6b6615a994206"
     },
     {
       "path": "src/championship/data/storyVnExpressions.js",
@@ -157852,11 +157852,11 @@
     },
     {
       "path": "src/championship/data/storyVnPartThree.js",
-      "sha256": "4a49244124be5742d863d481a1e820222e304b0fe4d5160962d009d5e35976c0"
+      "sha256": "4d458cea5264aac0aee9ed704bce90de5679e684980f1ca76b0ccffc51257ea6"
     },
     {
       "path": "src/championship/data/storyVnPartTwo.js",
-      "sha256": "26ba3580a4b46a42458f1cf800eab6fe5028129a0368ded0ae6bee545d572975"
+      "sha256": "eba0f7a3f211ce0eb0e8060a6d9545baf4a3d9f88c17a7b1b65a8a42643319fb"
     },
     {
       "path": "src/championship/database/databaseBodyStats.js",
@@ -158940,7 +158940,7 @@
     },
     {
       "path": "src/championship/presentation/story/storyVnDirector.js",
-      "sha256": "4a6c24dc20431c2a2ddd04a02e5253467910e94d823fe69e22e2393b8312cfae"
+      "sha256": "21491fb7406cdf6dcb6accbf14a0a10d2633d522b19e2db9bfe46459eebd679c"
     },
     {
       "path": "src/championship/presentation/story/storyVnField.js",
@@ -158948,7 +158948,7 @@
     },
     {
       "path": "src/championship/presentation/story/storyVnStage.js",
-      "sha256": "7e20017729a96a7ce1cf354e01a1f38767216f1be4360ceb256f3fe2816d74bf"
+      "sha256": "ea1a4f31f8f9a47830dcda88299729582315f0ca19ee6db8fe315ec3389ae200"
     },
     {
       "path": "src/championship/presentation/story/storyVnTheater.js",
@@ -159676,7 +159676,7 @@
     },
     {
       "path": "src/championship/text/storyVnText.js",
-      "sha256": "76af4b950221e01b2e3e8e0ffd89ec77f1428a5f681371f64b4a39a0c9e6ebb3"
+      "sha256": "01a91b2efcfae3707524cbcc9e81b4cecf15c2f1ffd18f2afd5b38220ba5edad"
     },
     {
       "path": "src/championship/text/syncLevelText.js",
@@ -164791,7 +164791,7 @@
     },
     {
       "path": "src/championship/data/journeyZoneRoutes.js",
-      "sha256": "dc2121f066caf990704b616f17c3899a53929fd1c1ce3934f17981b1e6838851"
+      "sha256": "5a5eb56a3505efcd466da8278370a455b6b10412234becba944be621bbd7e3a6"
     },
     {
       "path": "assets/production/journey/zone-maps-r1/zone1.webp",
@@ -168989,7 +168989,7 @@
     },
     {
       "path": "assets/production/story/cast/eileen/shock.webp",
-      "sha256": "923c773501156806a9200106f9ca485d6975d7d581965f45e29d191fce4cbd07"
+      "sha256": "84176f1cddfbb35c3aaaf0ac4d3694de87196dd4b7aed089e7dcb85c159bd1ad"
     },
     {
       "path": "assets/production/story/cast/eileen/stop.webp",
@@ -169513,7 +169513,7 @@
     },
     {
       "path": "src/championship/app/ui/storyVnFx.css",
-      "sha256": "d3d18d871e955a8b59576cb06f4fde30c12396125b660ec0ff61b6cbac78cb42"
+      "sha256": "1febbfbefccdc6c52d3f9aafc4b4aa8dd8355c954c2b605c1ea0a5d92e72fe75"
     },
     {
       "path": "src/championship/data/storyMainLine.js",
@@ -169521,19 +169521,19 @@
     },
     {
       "path": "src/championship/data/storyStages.js",
-      "sha256": "42a24dab09a7e8c66ad38dfb76fbc73c383253c1d1e66ae4f8e3f0b703784b3e"
+      "sha256": "08ba29890d5412b630d4f8cfa13aaf2319ebe0934e28c0235f16e87335831628"
     },
     {
       "path": "src/championship/data/storyVnPortraits.js",
-      "sha256": "993e7ae4717508d280ed3d85350a0dcb67052dbe0f6124cf0fa8be609d468a81"
+      "sha256": "01a74fd11c6ed9fdf15e699ec2adeb380b3313140b105e1bd6b56fcef7752f69"
     },
     {
       "path": "src/championship/data/storyVnProps.js",
-      "sha256": "28dadc82a234704e05bb6859e1ce332c5dfb97faff2ca96179d7db933421c746"
+      "sha256": "85e190bc2d375220489a43298a0e9d350fd120214e71766515e1e927082ef61e"
     },
     {
       "path": "src/championship/data/storyVnStageLanguage.js",
-      "sha256": "f19854d0177772bba3332c468edf8e1d389baea354e1f1c6af4e83626b1ca746"
+      "sha256": "52a746d8c23c2af59fa5607c55e1f20d3eee05efa2a20aa4a7c9843f5ad21b84"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaBossData.js",
@@ -169581,7 +169581,7 @@
     },
     {
       "path": "src/championship/presentation/story/storyVnCamera.js",
-      "sha256": "05485d5afdc974b7c879a05d571de33416797804f9f1f3f24d338d93bac4b04c"
+      "sha256": "c9bbf5067af930d4f58c179ee280fb60b129563fe8485f9770f10d2296d8b082"
     },
     {
       "path": "src/championship/presentation/story/storyVnCast.js",
@@ -169605,7 +169605,467 @@
     },
     {
       "path": "src/championship/text/storyStageText.js",
-      "sha256": "dac092eb7a7acfc4a07af1016625fd32da0b08fcbb758218bd44d520fee3c0f4"
+      "sha256": "c0d0233a1ea03df7728c51d911f398e42673bdfd239d10dc1a22a7d7e83230d9"
+    },
+    {
+      "path": "assets/production/story/panels/01_45-action.webp",
+      "sha256": "c6a71a588eb034dc81afe8fdde94d2659f573b92565ce39310c82ca2123bd9f9"
+    },
+    {
+      "path": "assets/production/story/panels/01_45-base.webp",
+      "sha256": "15af89e9823f0927f779ab1ef02ec9b679120a5b75ed688c7ab256eda6b72a6e"
+    },
+    {
+      "path": "assets/production/story/panels/02_11-action.webp",
+      "sha256": "f498c3568dd88130176a383f80738254a8668288eca5dc9ca731f43b6e4c7e41"
+    },
+    {
+      "path": "assets/production/story/panels/02_11-base.webp",
+      "sha256": "54e3f35a16c97f806afcaa896d6a439956ee924ba88827b6ef1ba97f53115030"
+    },
+    {
+      "path": "assets/production/story/panels/02_60-action.webp",
+      "sha256": "9310d4b9edf0eef88d2c833c2fcccf6f12f146e71218e380264ce0dfd64f451f"
+    },
+    {
+      "path": "assets/production/story/panels/02_60-base.webp",
+      "sha256": "9165910c47d8510c185609495d40553b428eeeced304c38c7066aba067553ff6"
+    },
+    {
+      "path": "assets/production/story/panels/04_24-action.webp",
+      "sha256": "8a85c56e43cdafb0d681f8118fff5a09edd8c414dc46fdae6b4bd6d7b0fcd164"
+    },
+    {
+      "path": "assets/production/story/panels/04_24-base.webp",
+      "sha256": "7c022abe89e769daddd0bb56f24c2cc9f701c53acb6726114fa3c5a7156e8cdc"
+    },
+    {
+      "path": "assets/production/story/panels/05_33-action.webp",
+      "sha256": "cc99eb1bafc6f44f460ac435d54334c8b73a940687570e5f9bb83d1df988f03b"
+    },
+    {
+      "path": "assets/production/story/panels/05_33-base.webp",
+      "sha256": "037c184e816cf9dbaddf3635904dfb5845fdb1a01fc8e6649e4d100d744ef747"
+    },
+    {
+      "path": "assets/production/story/panels/06_17-action.webp",
+      "sha256": "cc2b1d8f62baae71c7ce28339e0235cfbddec4c686bed47cf081f16d99c6269d"
+    },
+    {
+      "path": "assets/production/story/panels/06_17-base.webp",
+      "sha256": "3dc18138f05a5054ad9363d8c6d8556bd0790d0e01510230abf7586735fde42e"
+    },
+    {
+      "path": "assets/production/story/panels/07_19-action.webp",
+      "sha256": "38aa3d251c1ff35a159324d2e662ad0c35f5f8e5affa30aa59c93fc82bba72e2"
+    },
+    {
+      "path": "assets/production/story/panels/07_19-base.webp",
+      "sha256": "d5ed08bcf7eec1d9acf7a45428c630cfc236065636a377c617ea4a820f049485"
+    },
+    {
+      "path": "assets/production/story/panels/07_44-action.webp",
+      "sha256": "f9f95d8ef0794151e708bf8f64771fdbb1fa4921fb963168e7d05ef5c12b36a6"
+    },
+    {
+      "path": "assets/production/story/panels/07_44-base.webp",
+      "sha256": "0fe9098651a4bfabcc13235469a6ccd42baa9670702b17d09586a567ae743490"
+    },
+    {
+      "path": "assets/production/story/panels/09_26-action.webp",
+      "sha256": "193bf79e8eb28de2042fc5ba8b8c425a886c52c7e59c71e525beeb8ac82a843c"
+    },
+    {
+      "path": "assets/production/story/panels/09_26-base.webp",
+      "sha256": "0f22af97a8ca7ea15300b614ee31bbe7472a77f678e65f5d4d57820c09ff9648"
+    },
+    {
+      "path": "assets/production/story/panels/10_11-action.webp",
+      "sha256": "12e3eefbe66c0880ba95733aba15ab43421f35726fde06bef46be1cfd9d1cf6a"
+    },
+    {
+      "path": "assets/production/story/panels/10_11-base.webp",
+      "sha256": "5ff14627433e01765b44c9cce4f9327c0023a1387b086fb5e1edf5b8cefd9ec6"
+    },
+    {
+      "path": "assets/production/story/panels/10_41-action.webp",
+      "sha256": "843ed1ce5f94f3d61d0cf351b21b7324219d88954c28f3ef9f7cb31143374093"
+    },
+    {
+      "path": "assets/production/story/panels/10_41-base.webp",
+      "sha256": "7fafd7d65c38e34df3d2e50db0a2703479efa4de289e051caf1a051855e55e5f"
+    },
+    {
+      "path": "assets/production/story/panels/11_10-action.webp",
+      "sha256": "1f1da15e066e285cf101da085ebb6498e5fbbe0b59b5a4400a64084347f8265d"
+    },
+    {
+      "path": "assets/production/story/panels/11_10-base.webp",
+      "sha256": "e6f6e60342e5a409809bb0bf5ff406b32a6e4320d55a3a63e9de5a87d5e6d0f5"
+    },
+    {
+      "path": "assets/production/story/panels/11_48-action.webp",
+      "sha256": "e74e63e8c73f8ef13d2ab309b94e6183e28ae131aafdb03730e40740e279fbe4"
+    },
+    {
+      "path": "assets/production/story/panels/11_48-base.webp",
+      "sha256": "f7bf763778ea5fd82a94e1da6a41e0587f0ad16fd10976eff9104707fac7e81b"
+    },
+    {
+      "path": "assets/production/story/panels/12_27-action.webp",
+      "sha256": "06f211c0eb40bdd55421b6e31ca25ab7a2b459c11c68fc5957f5826b61b70f9b"
+    },
+    {
+      "path": "assets/production/story/panels/12_27-base.webp",
+      "sha256": "210114963b0a746c9ac982330b02fc7f9c2286e1c096198c3ea7d5ceb18593b8"
+    },
+    {
+      "path": "assets/production/story/panels/14_23-action.webp",
+      "sha256": "7e5d5f97546cd69d7e16871427cc3b1ce48162f6377b57efe8fa5146303aeaf5"
+    },
+    {
+      "path": "assets/production/story/panels/14_23-base.webp",
+      "sha256": "a572e7abc730ea6241e41f32ab99db385cf5e876d1a45c2a1dfa57fe44902e95"
+    },
+    {
+      "path": "assets/production/story/panels/15_19-action.webp",
+      "sha256": "19e4ff696044e1d2169cabec7cb5c9649905b4f07cd8326c7be539b38e8af249"
+    },
+    {
+      "path": "assets/production/story/panels/15_19-base.webp",
+      "sha256": "030c6ff4f4b5ed4785a42dc1d07608e782f1be51d88df69fae5d2a184db1f647"
+    },
+    {
+      "path": "assets/production/story/panels/17_05-action.webp",
+      "sha256": "12923f19a0a82121911f05b51f05cae8f9380b41398b932e903734cdebac9573"
+    },
+    {
+      "path": "assets/production/story/panels/17_05-base.webp",
+      "sha256": "9165910c47d8510c185609495d40553b428eeeced304c38c7066aba067553ff6"
+    },
+    {
+      "path": "assets/production/story/panels/18_12-action.webp",
+      "sha256": "6437aa7378efe6c904759e2504cb0655f686169b31b92d3dd37dd53a7a3554f5"
+    },
+    {
+      "path": "assets/production/story/panels/18_12-base.webp",
+      "sha256": "58fca9188e9645587a1fa529d8013bcf6a626bd10411665be0026867cb5e9303"
+    },
+    {
+      "path": "assets/production/story/panels/19_07-action.webp",
+      "sha256": "9703f4c1ee19b4114166ba71680280c43a5175f519c60a93df9ab7f99850e50f"
+    },
+    {
+      "path": "assets/production/story/panels/19_07-base.webp",
+      "sha256": "2e36beb06b778dd6b1834fa004bef2612074746764aaa378b9de6f7241814fdd"
+    },
+    {
+      "path": "assets/production/story/panels/19_63-action.webp",
+      "sha256": "38a285fbaaaf6e6174a22a4e21197b76db188fa5741a4a7ec94d3ac0403de862"
+    },
+    {
+      "path": "assets/production/story/panels/19_63-base.webp",
+      "sha256": "93b73dbef472ef9edaf1855cc127bd68a9a81a7c614f78bec2d91ab180d7547c"
+    },
+    {
+      "path": "assets/production/story/stills/events/candy-portrait.webp",
+      "sha256": "b020b26dfe9a73e67864b4b6f2d14f2285e9a46b6fc031920ea86d00bf9ef984"
+    },
+    {
+      "path": "assets/production/story/stills/events/candy-wide.webp",
+      "sha256": "eba210b9608faadeb88e9bf484de40b241687bfe3f4cd4930a977937578f793c"
+    },
+    {
+      "path": "assets/production/story/stills/events/cover-portrait.webp",
+      "sha256": "449766c95db16a00a65495cffdd961dfaca3757866799131084ca028b2769f0a"
+    },
+    {
+      "path": "assets/production/story/stills/events/cover-wide.webp",
+      "sha256": "e291ec280bd5dfbdcfd92543a0e632c8d383080fc39f3416dbdfd3eb1e94218e"
+    },
+    {
+      "path": "assets/production/story/stills/events/crown-portrait.webp",
+      "sha256": "8732e5f92b38b4bb3a887b6bf753a81346a802947313ddcae17ee3d627891ae0"
+    },
+    {
+      "path": "assets/production/story/stills/events/crown-wide.webp",
+      "sha256": "68b8644c5ace233041cb8826e48ace7ae87c6f52c87186bdddf2acf77687b1d4"
+    },
+    {
+      "path": "assets/production/story/stills/events/knot-portrait.webp",
+      "sha256": "1d5d8f1d8dca706755c08f0574c3cfe9cc89e142577d8abc20f49f30e9bfd688"
+    },
+    {
+      "path": "assets/production/story/stills/events/knot-wide.webp",
+      "sha256": "23467ba30de9c022d66070e02cc6d3839ad4a8c6514a105fea7c0c203f04c920"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/claw.webp",
+      "sha256": "3f5050c22b2d846df168233d154588c31b57a579845210be16cea15b1b59a1e8"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/diadem.webp",
+      "sha256": "cbb9ae78baf5f5b331020604a2cdccba8588bb62de8fe64dd00027a879916225"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/gauze.webp",
+      "sha256": "01a0c40e58bc85097595253668b981dcc639160716eb08422f3da918bc428f1b"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/lights-portrait-entrance.webp",
+      "sha256": "6df6d0af26f7110e44d072f94d16c5c38a1fac7bd64afe60fa563f01c2e0ebd5"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/lights-portrait-far.webp",
+      "sha256": "e95f7caf8d5c1d1da6a957886bcf14ef8382e580ab778afd8c3fcfa5733048e0"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/lights-portrait-foot.webp",
+      "sha256": "247340391764222590944381ac39b1e61326e921efcd8006fc2cad8ac8cd5513"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/lights-portrait-roots.webp",
+      "sha256": "120874a38eec5e38cb2054b6c51a4062ab60e9177be7e6b02eeedd0e16b9c6c7"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/lights-portrait-shield.webp",
+      "sha256": "4c56a375e1c962d1ce83182b66dad81e5b55e147da23c57fcace0d9f299db021"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/lights-portrait-steps.webp",
+      "sha256": "44cd116a6efe31a7f121980c48dfc2efe4237433b55652661518a7263015fc60"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/lights-wide-entrance.webp",
+      "sha256": "6c2426281e836307bd9e6921b1e503e23704caa9c91a9c1d8576086928498f8b"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/lights-wide-far.webp",
+      "sha256": "9741770d084e8d3735f63d287fee8fcb279e53227c6176f33a6711a7337d7192"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/lights-wide-foot.webp",
+      "sha256": "4b7711cae84bc16bbaf90081080f733086b22ab431362c08013949ad8e0c9e10"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/lights-wide-roots.webp",
+      "sha256": "c5b83b0f6dda5cc74b6efc665dbf77b4302f1d630b7e2e6b94c9c7857a7f3c92"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/lights-wide-shield.webp",
+      "sha256": "06126703faad59715f4c75113a958a0677161b8bce448a5172f0fce2955fcf0b"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/lights-wide-steps.webp",
+      "sha256": "b34dadc3cc4a0b02f8205f0ad2730e5323b1944daf44a2c82aac401c2f26541c"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/moon.webp",
+      "sha256": "de02a2f93337e43cc9062221418c9205bf9788efb7bc75538e6219940bc08738"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/pen.webp",
+      "sha256": "1f50a8c22584ea7d080fa5ff9e742ad99b536086493637de32d6e94cd4728417"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/sun.webp",
+      "sha256": "190514b897c6d4432430e6b35a611fb7e7ab6a13ec3c130955baa704cb772a7a"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/sweet.webp",
+      "sha256": "2a35b585c17d29bf63e4731ce3c1513a4dc0a7a1ba745aea7769f6e524641565"
+    },
+    {
+      "path": "assets/production/story/stills/events/layers/tag.webp",
+      "sha256": "88c7f89e43e55efe132c1530f8388fa5aae9fefc5f16e70316aa62df70da9335"
+    },
+    {
+      "path": "assets/production/story/stills/events/lights-portrait.webp",
+      "sha256": "5ae1569ec3722db77846a551f42a8cc1fde7dc7b24ae0988f5fe20544715e5cd"
+    },
+    {
+      "path": "assets/production/story/stills/events/lights-wide.webp",
+      "sha256": "af09fb5488320fe668eed9ec43c66ed9ad729dc00d69e86828c15b279460ff40"
+    },
+    {
+      "path": "assets/production/story/stills/events/ming-portrait.webp",
+      "sha256": "10d8689d452acbe1f6ab0f429dc5e046755332fe80560b7278806c43e5daaf00"
+    },
+    {
+      "path": "assets/production/story/stills/events/ming-wide.webp",
+      "sha256": "723d5f36b147c3ea0435b46048d6efb600e4225f9488a912ac77f4b494fe4cc0"
+    },
+    {
+      "path": "assets/production/story/stills/events/signed-portrait.webp",
+      "sha256": "2b88265a7e252f1e51f2bbe175b62e7e5292f0b703059d260e26c37f9311d0b3"
+    },
+    {
+      "path": "assets/production/story/stills/events/signed-wide.webp",
+      "sha256": "10f78753e733fea8f5d0419e29b5647424cdbf230f8eeaac479dbed0a50e1bf3"
+    },
+    {
+      "path": "assets/production/story/stills/events/stranger-portrait.webp",
+      "sha256": "2113d1836edaa77fa6bb969cf492afdab5d2b0c918e7b238029cfa7ac860da2f"
+    },
+    {
+      "path": "assets/production/story/stills/events/stranger-wide.webp",
+      "sha256": "ba25374fae1e426d2a060e7234e146f8ed533bb157b41b2cbb0517df2853d424"
+    },
+    {
+      "path": "assets/production/story/stills/events/writing-portrait.webp",
+      "sha256": "60c56de499615ad6c135b4ae09b7060e28f57dadd76a46edf751578d865e3986"
+    },
+    {
+      "path": "assets/production/story/stills/events/writing-wide.webp",
+      "sha256": "5e77d3fc367ff948aa77de6d6e821ba5c61573237d4ecd52dcddbf040f5267a8"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/chicken.webp",
+      "sha256": "76cc4e37f3c2813d475712ea51625820892896d924a3f27b55068c3b8a3070bf"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/chopsticks.webp",
+      "sha256": "0f87c0663581e29c771e859a292df78a8b669173d37b8bfe362db39b43a89a48"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/egg.webp",
+      "sha256": "c4c5429c05f46e3a1d2fdfaadb5c9f16d68bf2a204c1dfa5a4bc8a16c5dffd56"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/grain.webp",
+      "sha256": "5da69d4118b70482698f187f903560e6af9b01f611efb858e8b3523b2ef3db12"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/hand.webp",
+      "sha256": "b904266e3f30032bba4a255fd33e463ec3d3c088d1404ee342cde702849ace99"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/ice-station.webp",
+      "sha256": "69022a7d3c1abfb8417add88e720e03302cbab0677b42c8809a0799e7ed478ae"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/laugh-portrait.webp",
+      "sha256": "323c82360d44ea2f7a966009c3a2ebf6da749d7d3202abba68847f2fc609a9b1"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/laugh.webp",
+      "sha256": "4a72eb22e4eafef7d20e715a17cca92152f33958dcfa6e1fd5a24152706010bb"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/lid.webp",
+      "sha256": "dcb2debe5a8eba47c1a891059d0b0002943543b4289c1b144ed8656f1981e804"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/mountains.webp",
+      "sha256": "9aa1e4e4839d348dc9a127d43b8308f7a52c215ea43793819423faae8b0a944a"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/rin.webp",
+      "sha256": "260fff06f3f5408ebd4f849a995d302099acf502aec8a848fe0b2dd984707237"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/sauce.webp",
+      "sha256": "bb3a3a83f9882d27405967626ec8fce69dc7cc149a1ec3f1412abcef969c4a3c"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/shock.webp",
+      "sha256": "59b86fc5a7549439e50bf803af4a5b06beea45aa82a49808f50fae5408f679eb"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/snow-train.webp",
+      "sha256": "225378dca83b8a76ecf60f9365ee466259cc218dee5983b8af19fc8ecde1fc9a"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/steam.webp",
+      "sha256": "aedbd8496367825dfb74b71eb5aa086d7cd35fe8322e48ae161a46786dacd5f8"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/subaru.webp",
+      "sha256": "d054ff31a20de538db14362179a04a36e0af6c755afd80698befff7e6489e97e"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/table.webp",
+      "sha256": "db2e004fd6f44cef0269867b7304cdeb8ba873161915f19df2d5c4db4153fd05"
+    },
+    {
+      "path": "assets/production/story/stills/lunch/tray.webp",
+      "sha256": "4b346971267a28a1de267f7446f0b6d819e69898f13bb7238d3aa4680dcd5e44"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/backstage.46d12ad09d494112.webp",
+      "sha256": "46d12ad09d4941121408f97bd940ad73758e88c0d656a3bd4c6ffd6427a12c6e"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/brokenroom.fc292f7f9dbbf4ba.webp",
+      "sha256": "fc292f7f9dbbf4ba352b27a84803b10b53a888dd2c80517d5d3bf9edf4a618c4"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/cabin.b6c0080d1b707a5e.webp",
+      "sha256": "b6c0080d1b707a5e3fe0d4e368c37196225442be6ea6c53e168aeaf966196440"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/icestation.4f12cc209589be21.webp",
+      "sha256": "4f12cc209589be212eab6a631c87c1a6236ac026d01bae1056144d35af18f535"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/infirmary.5d5381833a019959.webp",
+      "sha256": "5d5381833a01995988e8039be04fc31ee6053ac3bc2f28783b5e70a5744b29ab"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/isle.d6ba01cad7ad3bab.webp",
+      "sha256": "d6ba01cad7ad3bab1f153d7c8545f743bf8fef06f83e2e4fba1f39042b278054"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/oldlane.a95871d9f92adf21.webp",
+      "sha256": "a95871d9f92adf213b3fda006c645036db687234674388293cdcd3ed1fa31fd6"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/pier.7e0070e1eaac2e90.webp",
+      "sha256": "7e0070e1eaac2e906cb82b6fe2b07d57058fa86dbadda4e89085f8f60d6053cf"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/podium.6e8ac640e756db80.webp",
+      "sha256": "6e8ac640e756db8031301d1acb60622f6e94cbc2478020a35f7d1ecd60263a45"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/pond.5cbb6dc8bdd44bf2.webp",
+      "sha256": "5cbb6dc8bdd44bf2d0706ab0cdf828d20500adc4d507dbdc37c68c0e8bc92369"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/ranchnight.2fe13e8053302139.webp",
+      "sha256": "2fe13e8053302139109abaeb3519b0f79bc449f1f497cb3791e9cb33d6a1bf13"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/stonegate.212f315966d570ba.webp",
+      "sha256": "212f315966d570bad1d7f36ab357f2e8ce6f310c00b80b363c1f45cfe82675c1"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/topstand.1b4d799a2a705ef0.webp",
+      "sha256": "1b4d799a2a705ef0d599139f73f1977cc556f7d3bad2a798e23a8016b6870a1f"
+    },
+    {
+      "path": "src/championship/app/ui/storyVnLunch.css",
+      "sha256": "d16767378176a3e57e7df87d56c58ead1a15b2e5f0b7323a099d2f43f6ac5013"
+    },
+    {
+      "path": "src/championship/data/storyVnStills.js",
+      "sha256": "f7947bbd7c151f079ebe4f1dc9183ec00f875fd14410cee10aeb595ae8c32adf"
+    },
+    {
+      "path": "src/championship/presentation/story/storyVnLunch.js",
+      "sha256": "9e32393b646dcfc3cdebaf594d3ee275ac63e2fb9744aa983d2910c9af505459"
+    },
+    {
+      "path": "src/championship/presentation/story/storyVnPanel.js",
+      "sha256": "0838138eceb738a8cef8d534f83011fac53e65384910a7e95504f9c24480b3f2"
+    },
+    {
+      "path": "src/championship/presentation/story/storyVnStills.js",
+      "sha256": "0e4e4391f5bfc3f6ac7c5cdbbb0c2148ff235b18f8720ed4cc9fe95d32bd8f08"
+    },
+    {
+      "path": "src/championship/presentation/story/storyVnWrite.js",
+      "sha256": "f00669ad7b906402d636e27bd73e26be3afa823263d76c8858032f78a7414dcd"
     }
   ],
   "assets": [

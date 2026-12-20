@@ -663,15 +663,23 @@
     },
     {
       "src": "assets/production/story/cast/eileen/shock.webp",
-      "sha256": "923c773501156806a9200106f9ca485d6975d7d581965f45e29d191fce4cbd07",
-      "bytes": 208088,
+      "sha256": "84176f1cddfbb35c3aaaf0ac4d3694de87196dd4b7aed089e7dcb85c159bd1ad",
+      "bytes": 1233024,
       "face": [
-        573,
-        430,
-        345
+        601,
+        409,
+        348
       ],
-      "source": "trainers/poses/eileen/shock.png",
-      "sourceSha256": "ec7b34054e48cdfd70ed0534beb8b8000606fe0e5384175a0345ee2bda54053b"
+      "source": "20261221-story-inserts/out/masters/shock.png",
+      "sourceSha256": "d8f5997c9d5690f4c3c9d42d3f3c3beeb6d57da9a93aeb69715b9673cd0e02e9",
+      "lossless": true,
+      "tool": "image_gen.imagegen",
+      "editInputs": [
+        {
+          "source": "20261221-story-inserts/out/masters/ref/eileen.png",
+          "sha256": "11f9a355bf2562033061fd7351fb3c18085f75efb40f53d3136ffb205c704ad0"
+        }
+      ]
     },
     {
       "src": "assets/production/story/cast/eileen/stop.webp",

@@ -93,13 +93,14 @@ function heroFacesRight(speciesIndex, portrait) {
   return portrait?.face ? portrait.face[0] / portrait.width >= 0.5 : true;
 }
 
-/** Plate placement in a box: cover, the ground line at `groundInBox`, the focus kept centred. */
-export function storyVnPlateLayout({ naturalWidth, naturalHeight, ground = 0.78, focus = 0.5 }, { width, height, groundInBox = STORY_VN_GROUND_IN_BOX }) {
+/** Cover by default. A frameTop protects a landmark above the actors in short, wide windows. */
+export function storyVnPlateLayout({ naturalWidth, naturalHeight, ground = 0.78, focus = 0.5, frameTop }, { width, height, groundInBox = STORY_VN_GROUND_IN_BOX }) {
   if (!naturalWidth || !naturalHeight || !width || !height) return null;
-  const scale = Math.max(width / naturalWidth, height / naturalHeight);
+  const maxScale = frameTop == null ? Infinity : height * groundInBox / ((ground - frameTop) * naturalHeight);
+  const scale = Math.max(Math.min(width / naturalWidth, maxScale), height / naturalHeight);
   const w = naturalWidth * scale, h = naturalHeight * scale;
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-  const left = clamp(width * 0.5 - focus * w, width - w, 0);
+  const left = w < width ? (width - w) / 2 : clamp(width * 0.5 - focus * w, width - w, 0);
   const top = clamp(height * groundInBox - ground * h, height - h, 0);
   return Object.freeze({ scale, width: w, height: h, left, top, groundY: top + ground * h });
 }
@@ -195,8 +196,9 @@ export function createStoryVnStage({
   function box() { return { w: Math.max(240, scene.clientWidth || host.clientWidth || 390), h: Math.max(200, scene.clientHeight || host.clientHeight || 560) }; }
   function placePlate(plate) {
     const { w, h } = box();
-    const layout = plateSpec && storyVnPlateLayout({ naturalWidth: plate.img.naturalWidth, naturalHeight: plate.img.naturalHeight, ground: plateSpec.ground, focus: plateSpec.focus }, { width: w, height: h });
+    const layout = plateSpec && storyVnPlateLayout({ ...plateSpec, naturalWidth: plate.img.naturalWidth, naturalHeight: plate.img.naturalHeight }, { width: w, height: h });
     plateLayout = layout;
+    plate.slot.classList.toggle("cm-vn-scene__plate--wide", Boolean(layout && layout.width < w - 1));
     if (!layout) { plate.slot.removeAttribute("style"); groundY = h * STORY_VN_GROUND_IN_BOX; }
     else {
       Object.assign(plate.slot.style, { width: `${Math.round(layout.width)}px`, height: `${Math.round(layout.height)}px`, transform: `translate(${Math.round(layout.left)}px, ${Math.round(layout.top)}px)` });
@@ -230,8 +232,40 @@ export function createStoryVnStage({
   }
 
   // ---- plates ----
-  async function setPlate(id, { cut = "fade", instant = false } = {}) {
-    const spec = storyVnBackground(id);
+  // One set of flakes travels between the train plate and its two inserts.
+  // Each pane clips its own drift, even during camera moves and rotation.
+  let snow, stopSnow;
+  function clearSnow() {
+    stopSnow?.(); stopSnow = null;
+    snow?.remove(); snow = null;
+  }
+  function windowSnow(slot) {
+    snow = el(doc, "div", "cm-vn-window-snow");
+    slot.append(snow);
+    const flakes = [];
+    for (const count of [3, 9, 6]) {
+      const pane = el(doc, "div", "cm-vn-window-snow__pane");
+      snow.append(pane);
+      for (let i = 0; i < count; i++) {
+        const flake = el(doc, "i", "cm-vn-window-snow__flake");
+        flake.style.left = (i + .5) * 100 / count + "%";
+        pane.append(flake);
+        flakes.push(flake);
+      }
+    }
+    let elapsed = 0;
+    function drift(dt) {
+      elapsed += dt;
+      flakes.forEach((flake, i) => {
+        const t = (elapsed / (1750 + i % 5 * 310) + i * .618) % 1;
+        flake.style.transform = `translate(${12 - 24*t + 3*Math.sin(6*t+i)}%, ${105*t-4}%)`;
+      });
+    }
+    drift(0);
+    if (motionOk) stopSnow = clock.onFrame(drift);
+  }
+  async function setPlate(id, { cut = "fade", instant = false, view } = {}) {
+    const spec = storyVnBackground(id, view);
     const serial = beatSerial;
     if (!spec || disposed) return;
     const next = plates[1 - plateIndex], prev = plates[plateIndex];
@@ -241,9 +275,14 @@ export function createStoryVnStage({
     atmosphere.weather("none"); atmosphere.crowd("gone", true);
     scene.dataset.plate = id;
     scene.dataset.ambient = spec.ambient ?? "none";
+    scene.classList.toggle("cm-vn-scene--still", !spec.motion && Boolean(spec.ambient));
     // Phones upright show a blurred copy of the scene behind the bust band (ui/storyVn.css).
     // Absolute: a relative url() in a custom property would resolve against the stylesheet's folder.
-    host.style?.setProperty?.("--vn-backdrop", `url("${new URL(spec.src, doc.baseURI ?? globalThis.location?.href).href}")`);
+    const backdrop = `url("${new URL(spec.src, doc.baseURI ?? globalThis.location?.href).href}")`;
+    host.style?.setProperty?.("--vn-backdrop", backdrop);
+    host.style?.setProperty?.("--vn-ground", String(spec.ground ?? 0.8));
+    // Keep each side fill paired with its own image throughout the crossfade.
+    next.slot.style.setProperty("--vn-backdrop", backdrop);
     await new Promise(resolve => {
       let done = false; const finish = () => { if (!done) { done = true; resolve(); } };
       releaseImage = finish;
@@ -261,8 +300,16 @@ export function createStoryVnStage({
     releaseImage = null;
     instant ||= serial !== beatSerial;
     placePlate(next); updateGeometry();
+    clearSnow();
+    if (spec.windowSnow) windowSnow(next.slot);
     zoom = storyZoom(sizing.values(), count, geometry);
     next.video.dataset.live = "false";
+    // A skip can reuse the sea slot before the previous clip's delayed cleanup.
+    if (!spec.motion && next.video.hasAttribute("src")) {
+      next.video.pause();
+      next.video.removeAttribute("src");
+      next.video.load();
+    }
     if (playClips && spec.motion && !instant) {
       next.video.src = spec.motion;
       try { next.video.play()?.catch?.(() => {}); } catch { /* autoplay refused: the still stays */ }
@@ -445,7 +492,7 @@ export function createStoryVnStage({
   }
   function animateTo(actor, x, ms, instant) {
     const from = actor.wrap.style.transform;
-    actor.x = x; placeActor(actor, x);
+    actor.x = x; placeActor(actor, x); camera.trim(actor);
     if (instant || !motionOk || ms <= 0 || typeof actor.wrap.animate !== "function") return Promise.resolve();
     const dest = actor.wrap.style.transform;
     const run = actor.wrap.animate([{ transform: from }, { transform: dest }], { duration: ms, easing: "ease-in-out", fill: "both" });
@@ -571,7 +618,28 @@ export function createStoryVnStage({
     element: scene,
     frameCast, setPlate, enter, exit, move, act, clearActors, finishBeat, reveal,
     prepare: portraits.warm, portraitStats: portraits.stats,
+    placeSnow(parent) {
+      if (snow) (parent ?? plates[plateIndex].slot).append(snow);
+    },
     prop: props.play, moon: props.rise, resetForeground() { portraits.reset(); props.clear(); },
+    // Use the actual player's animated actor at its current species scale.
+    seatPartner(seat, freeze = false, face = null) {
+      const actor = actors.get("partner");
+      const wrap = actor?.wrap;
+      if (!wrap) return;
+      const next = wrap.nextSibling, frozen = actor.frozen, previous = wrap.dataset.facing;
+      if (face && face !== previous) {
+        setFacing(actor, face);
+        for (const flip of actor.sprite?.element.getAnimations?.() ?? []) flip.cancel();
+      }
+      if (freeze) actor.frozen = true;
+      seat.append(wrap);
+      return () => {
+        actor.frozen = frozen;
+        if (face && face !== previous) setFacing(actor, previous);
+        if (actors.get("partner") === actor) ground.insertBefore(wrap, next?.parentNode === ground ? next : null);
+      };
+    },
     pause: ms => wait(ms, false),
     hold(on) {
       clock.hold(on);
@@ -608,6 +676,7 @@ export function createStoryVnStage({
       actor.tag.hidden = !text && state !== "blank";
       if (glitch && !instant && motionOk) { actor.tag.dataset.glitch = "on"; await wait(420); }
       actor.tag.textContent = text ?? "";
+      camera.trim(actor);
       actor.tag.dataset.state = state;
       delete actor.tag.dataset.glitch;
     },
@@ -668,9 +737,11 @@ export function createStoryVnStage({
       if (disposed) return; disposed = true;
       resizer?.disconnect();
       loading.abort(); motions.clear(); releaseImage?.();
+      clearSnow();
       clock.dispose(); portraits.reset(); props.dispose(); names.dispose(); blows.dispose(); atmosphere.dispose();
       host.getAnimations?.({ subtree: true }).forEach(a => a.cancel());
       host.style.removeProperty("--vn-backdrop");
+      host.style.removeProperty("--vn-ground");
       for (const img of host.querySelectorAll("img")) { img.onload = img.onerror = null; img.removeAttribute("src"); }
       for (const t of timers) clearTimer(t); timers.clear();
       clearActors();

@@ -12,8 +12,8 @@ const BESIDE = deepFreeze({
   2: [{ id: "side1", at: "side1", kind: "side", number: 3, play: { vnChapterId: "vn1-s1" } },
     { id: "side2", at: "side2", kind: "side", number: 3, play: { vnChapterId: "vn1-s2" } }],
   4: [{ id: "side3", at: "side1", kind: "side", number: 8, play: { vnChapterId: "vn2-s1" } },
-    { id: "side4", at: "side2", kind: "side", number: 10, play: { vnChapterId: "vn2-s2" } }],
-  6: [{ id: "union", at: "side1", kind: "hub", number: 14, play: { vnChapterId: "vn3-hub" } }]
+    { id: "side4", at: "side2", kind: "side", number: 9, play: { vnChapterId: "vn2-s2" } }],
+  6: [{ id: "union", at: "side1", kind: "hub", number: 19, play: { vnChapterId: "vn3-hub" } }]
 });
 
 /** Chapter nodes per zone. `at` is where it sits on the route ("3+" = between stages 3 and 4); `play` is what the theatre plays. */

@@ -51,9 +51,9 @@ export const STORY_RIFT_MAP_NODES = freezeDeep([
   { id: "chapter12", chapterId: null, vnChapterId: "vn2-c5", kind: "chapter", number: 12, x: 70, y: 14.5, seenKey: null, theme: "void" },
   { id: "chapter13", chapterId: null, vnChapterId: "vn2-c6", kind: "chapter", number: 13, x: 30, y: 9.7, seenKey: null, theme: "void" },
   { id: "side3", chapterId: null, vnChapterId: "vn2-s1", kind: "side", branchOf: "chapter8", number: 0, x: 16, y: 38.2, seenKey: null, theme: "sea" },
-  { id: "side4", chapterId: null, vnChapterId: "vn2-s2", kind: "side", branchOf: "chapter10", number: 0, x: 16, y: 23.9, seenKey: null, theme: "track" },
+  { id: "side4", chapterId: null, vnChapterId: "vn2-s2", kind: "side", branchOf: "chapter9", number: 0, x: 84, y: 33.4, seenKey: null, theme: "track" },
   // Part three: the Tamer Union reception hall, a walkable hub whose counter hands out chapters 14-19 and requests.
-  { id: "union", chapterId: null, vnChapterId: "vn3-hub", kind: "chapter", number: 14, x: 70, y: 5.0, seenKey: null, theme: "ranch" }
+  { id: "union", chapterId: null, vnChapterId: "vn3-hub", kind: "chapter", number: 19, x: 70, y: 5.0, seenKey: null, theme: "ranch" }
 ]);
 
 export const STORY_RIFT_MAP_COPY = withHans(freezeDeep({

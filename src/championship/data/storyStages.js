@@ -790,7 +790,7 @@ export const STORY_STAGES = freeze({
   },
   "4-1": {
     before: [
-      { type: "bg", id: "skycity", cut: "fade" },
+      { type: "bg", id: "skycity", view: "ice", cut: "fade" },
       { type: "weather", kind: "snow", level: 2 },
       { type: "enter", who: "subaruMon", x: 0.68, from: "right", face: "left" },
       { type: "enter", who: "partner", x: 0.3, from: "left", face: "right" },
@@ -803,7 +803,7 @@ export const STORY_STAGES = freeze({
       { type: "line", speaker: "partner", mood: "angry", body: "bounce", key: "NM_ST4_1_BEFORE_09" }
     ],
     after: [
-      { type: "bg", id: "skycity", cut: "fade" },
+      { type: "bg", id: "skycity", view: "ice", cut: "fade" },
       { type: "weather", kind: "snow", level: 1 },
       { type: "enter", who: "partner", x: 0.29, from: "left", face: "right" },
       { type: "enter", who: "subaruMon", x: 0.68, from: "right", face: "left" },
@@ -820,7 +820,7 @@ export const STORY_STAGES = freeze({
   },
   "4-2": {
     before: [
-      { type: "bg", id: "skycity", cut: "fade" },
+      { type: "bg", id: "skycity", view: "ice", cut: "fade" },
       { type: "weather", kind: "snow", level: 1 },
       { type: "enter", who: "partner", x: 0.33, from: "left", face: "right" },
       { type: "enter", who: "rivalMon", x: 0.72, from: "right", face: "left" },
@@ -831,7 +831,7 @@ export const STORY_STAGES = freeze({
       { type: "together", beats: [{ type: "act", who: "partner", action: "shake" }, { type: "line", speaker: "rival", mood: "talk", body: "turn", key: "NM_ST4_2_BEFORE_07" }] }
     ],
     after: [
-      { type: "bg", id: "skycity", cut: "fade" },
+      { type: "bg", id: "skycity", view: "ice", cut: "fade" },
       { type: "enter", who: "partner", x: 0.3, from: "left", face: "right" },
       { type: "enter", who: "rivalMon", x: 0.68, from: "right", face: "left" },
       { type: "crowd", mood: "flat" },
@@ -1032,7 +1032,7 @@ export const STORY_STAGES = freeze({
         { type: "prop", id: "sweet", do: "hold", from: "partner", to: "fold", by: "partner", ms: 360 },
         { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_6_DEFEAT_18" },
         { type: "prop", id: "sweet", do: "hand", from: "partner", to: "subaru", by: "partner", ms: 640 },
-        { type: "still", id: "candy", ms: 360 },
+        { type: "still", id: "candy", ms: 2680 },
         { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST4_6_DEFEAT_20" },
         { type: "together", beats: [{ type: "act", who: "subaruMon", action: "attack" }, { type: "line", speaker: "subaru", mood: "calm", voice: "small", key: "NM_ST4_6_DEFEAT_21" }] },
         { type: "prop", id: "sweet", do: "slide", from: "fold", to: "corner", by: "subaru", ms: 380 },
@@ -1228,7 +1228,7 @@ export const STORY_STAGES = freeze({
       { type: "move", who: "hawk", x: 0.53, face: "left" },
       { type: "act", who: "victorMon", action: "hit" },
       { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_5_AFTER_11" },
-      { type: "still", id: "crown", ms: 360 },
+      { type: "still", id: "crown", ms: 2700 },
       { type: "crowd", mood: "gone" },
       { type: "together", beats: [{ type: "prop", id: "crown", do: "drop", from: "high", to: "wrist", by: "hawk", ms: 220 }, { type: "act", who: "victorMon", action: "shake" }] },
       { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_5_AFTER_14" },
@@ -1403,7 +1403,7 @@ export const STORY_STAGES = freeze({
   },
   "6-3": {
     before: [
-      { type: "bg", id: "oldstreet", cut: "fade" },
+      { type: "bg", id: "oldlane", cut: "fade" },
       { type: "light", to: "dusk", ms: 320 },
       { type: "weather", kind: "leaves", level: 1 },
       { type: "enter", who: "partner", x: 0.25, from: "left", face: "right" },
@@ -1422,7 +1422,7 @@ export const STORY_STAGES = freeze({
       { type: "line", speaker: "abyss", mood: "calm", body: "nod", key: "NM_ST6_3_BEFORE_14" }
     ],
     after: [
-      { type: "bg", id: "oldstreet", cut: "fade" },
+      { type: "bg", id: "oldlane", cut: "fade" },
       { type: "light", to: "dusk", ms: 320 },
       { type: "enter", who: "partner", x: 0.25, from: "left", face: "right" },
       { type: "enter", who: "abyssMon", x: 0.75, from: "right", face: "left" },
@@ -1438,7 +1438,7 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "neighborB", x: 0.51, face: "right" },
       { type: "act", who: "neighborA", action: "getup" },
       { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_3_AFTER_10" },
-      { type: "bg", id: "oldstreet", cut: "fade" },
+      { type: "bg", id: "oldlane", cut: "fade" },
       { type: "light", to: "dusk", ms: 320 },
       { type: "enter", who: "partner", x: 0.33, from: "left", face: "right" },
       { type: "enter", who: "abyssMon", x: 0.72, from: "right", face: "left" },
@@ -1641,6 +1641,7 @@ export const STORY_STAGES = freeze({
         { type: "wait", ms: 240 },
         { type: "act", who: "aichan", action: "reach" },
         { type: "light", to: "night", ms: 660 },
+        { type: "still", id: "lights", ms: 380 },
         { type: "prop", id: "lamp", do: "show", from: "dark", to: "entrance", by: "aichan", ms: 470 },
         { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_DEFEAT_19" },
         { type: "music", cue: "hope" },
@@ -1672,7 +1673,6 @@ export const STORY_STAGES = freeze({
         { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_DEFEAT_41" },
         { type: "line", speaker: "hawk", mood: "happy", beat: 300, key: "NM_ST6_6_DEFEAT_42" },
         { type: "crowd", mood: "lights" },
-        { type: "still", id: "lights", ms: 360 },
         { type: "cam", to: "close", who: "partner", ms: 300 },
         { type: "music", cue: "off" },
         { type: "wait", ms: 360 },
