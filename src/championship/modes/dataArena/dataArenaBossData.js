@@ -52,3 +52,23 @@ export const RISING_TIDE = {
     { hp: .33, strings: [['breach'], ['undertow', 'undertow', 'undertow'], ['chain', 'sweep', 'column'], ['chain', 'breach']] }
   ]
 };
+
+// Stage 3-6. An old wound in its left foot: the right one comes down first, the left half a beat late. Ground
+// that was just struck has burnt out and is safe, so every attack is a step over a line and a step back.
+// The heavy left foot leaves it limping, and that is the opening.
+export const LAME_FOOT = {
+  id: 'FOOT', kind: 'BOSS', field: 'field_zb03_01', speciesId: 'species-096',
+  hp: 1800, maxHpStrike: .055, radius: 103, stride: 138, leash: 248, rest: 1.6, vulnerability: 1.25,
+  moves: {
+    stomp:  { shape: 'FEET', radius: 430, lead: .26, gap: .8, windup: 1.05, damage: .23, rest: 2.2 },
+    wave:   { shape: 'ROLL', inner: 112, band: 146, count: 3, gap: .5, windup: 1.2, damage: .2 },
+    breath: { shape: 'FAN', radius: 560, count: 5, arc: .42, gap: .3, windup: 1, damage: .2 },
+    rocks:  { shape: 'FALL', radius: 146, windup: 1.3, damage: .2 },
+    leap:   { shape: 'CHASE', radius: 338, windup: 1.1, damage: .28 }
+  },
+  phases: [
+    { hp: 1, strings: [['stomp'], ['rocks', 'stomp'], ['breath', 'stomp']] },
+    { hp: .66, strings: [['wave', 'stomp'], ['breath', 'rocks'], ['stomp', 'stomp']] },
+    { hp: .33, strings: [['leap', 'stomp'], ['wave', 'breath'], ['rocks', 'wave', 'stomp'], ['stomp', 'leap']] }
+  ]
+};

@@ -132,6 +132,15 @@ function circlePart(p, radius, born, at) {
   return { x:p.x, y:p.y, born, at, done:false, areas:[clip(arc(p,radius,0,TAU,40).slice(1))].filter(a=>a.length>=3) };
 }
 
+// A slice, half disc or ring that lands on its own beat. With `turns` the ground of a landed part is safe.
+function sector(p, r0, r1, from, arcLength, n=48) {
+  const inner = r0>0 ? arc(p,r0,from+arcLength,-arcLength,n) : [{x:p.x,y:p.y}];
+  return [clip([...arc(p,r1,from,arcLength,n),...inner])].filter(a=>a.length>=3);
+}
+function sectorPart(p, r0, r1, from, arcLength, born, at) {
+  return { x:p.x, y:p.y, r0, r1, from, arc:arcLength, born, at, done:false, areas:sector(p,r0,r1,from,arcLength) };
+}
+
 export function bossWarning(move, boss, target, old=[]) {
   const { x, y } = boss, aim = bearing(boss, target);
   const disk = (p) => arc(p, move.radius, 0, TAU, 56).slice(1);
@@ -163,6 +172,20 @@ export function bossWarning(move, boss, target, old=[]) {
       areas = parts.flatMap(p=>p.areas);
       break;
     case 'TRAIL': parts = [circlePart(target,move.radius,0,move.windup)]; areas = parts[0].areas; break;
+    // Its own right foot first, then the lame left. The line lies just past the partner, one step away.
+    case 'FEET':
+      parts = [-move.lead, Math.PI-move.lead].map((from,i)=>sectorPart(boss,0,move.radius,aim+from,Math.PI,i*move.gap,move.windup+i*move.gap));
+      areas = parts.flatMap(p=>p.areas);
+      break;
+    case 'ROLL':
+      parts = Array.from({length:move.count},(_,i)=>sectorPart(boss,move.inner+i*move.band,move.inner+(i+1)*move.band,aim,TAU,i*move.gap,move.windup+i*move.gap))
+        .filter(p=>p.areas.length);
+      areas = parts.flatMap(p=>p.areas);
+      break;
+    case 'FAN':
+      parts = Array.from({length:move.count},(_,i)=>sectorPart(boss,0,move.radius,aim+((move.count-2)/2-i)*move.arc,move.arc,i*move.gap,move.windup+i*move.gap));
+      areas = parts.flatMap(p=>p.areas);
+      break;
     case 'UNDERTOW': areas = [shore]; dry = dryGround(move,boss,target,old); break;
     default: throw new RangeError('Unknown Journey attack '+move.shape);
   }
@@ -181,6 +204,7 @@ export function bossFill(w, t) {
   if (w.parts) return w.parts.filter(p=>!p.done && p.born<=w.span*t).flatMap(p=>{
     const k=Math.min(1,(w.span*t-p.born)/(p.at-p.born));
     if (!(k>0)) return [];
+    if (p.arc) return sector(p,p.r0,p.r0+(p.r1-p.r0)*k,p.from,p.arc);
     return p.areas.map(poly=>{
       const cx=poly.reduce((v,q)=>v+q.x,0)/poly.length, cy=poly.reduce((v,q)=>v+q.y,0)/poly.length;
       return poly.map(q=>({x:cx+(q.x-cx)*k,y:cy+(q.y-cy)*k}));
@@ -381,6 +405,7 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
   function assist(input) {
     const w = state.warning;
     if (!w || w.serial%2===0 || state.left > w.windup-.23) return input;
+    if (w.parts?.[0].arc) return crossing(w,input);
     if (w.dry && !autoGoal && bossContains(w,player)) autoGoal = [...w.dry].sort((a,b)=>range(a,player)-range(b,player))[0];
     if (w.parts && autoGoal && bossContains(w,autoGoal)) autoGoal = null;
     if (!autoGoal && bossContains(w,player)) {
@@ -395,6 +420,22 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     if (state.left<.12 && bossContains(w, player) && player.dashCharges) return { ...input, dash:true };
     const d = Math.max(25,range(player,autoGoal));
     return { ...input, moveX:(autoGoal.x-player.x)/d, moveY:(autoGoal.y-player.y)/d, dash:false };
+  }
+  // Ground that was just struck is safe, so leave only what lands on the partner next and what follows at once.
+  function crossing(w, input) {
+    const due = w.parts.filter(p=>!p.done && bossContains(p,player)).sort((a,b)=>a.at-b.at)[0];
+    if (!due) {
+      const step = point(player,bearing(player,body),48);
+      return bossContains(w,step) ? { ...input, moveX:0, moveY:0, dash:false } : input;
+    }
+    const left = due.at-w.clock, bad = w.parts.filter(p=>!p.done && p.at<due.at+.3);
+    for (let d=12; d<=330; d+=12) for (let i=0; i<24; i++) {
+      const p = point(player,i*TAU/24,d);
+      if (courtRatio(p.x,p.y,26)>1 || range(p,body)<body.radius+27 || bad.some(q=>bossContains(q,p) || bossContains(q,point(p,i*TAU/24,-10)) || bossContains(q,point(p,i*TAU/24,10)))) continue;
+      if (left<.12 && player.dashCharges) return { ...input, moveX:(p.x-player.x)/d, moveY:(p.y-player.y)/d, dash:true };
+      return { ...input, moveX:(p.x-player.x)/d, moveY:(p.y-player.y)/d, dash:false };
+    }
+    return input;
   }
   function end() {
     state.warning = null;
