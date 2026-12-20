@@ -68,6 +68,28 @@ export function drawBossFloor(g, state) {
   }
 }
 
+/** The stretches of a live warning's border that the gatekeeper's body hides. Only these are drawn over it. */
+export function bossHiddenEdge(state, body, height) {
+  const out=[];
+  if (!state.warning || !body) return out;
+  const half=height*.41, inside=p=>Math.abs(p.x-body.x)<half && p.y<body.y && p.y>body.y-height;
+  for (const poly of state.warning.areas) {
+    let a=poly.at(-1);
+    for (const b of poly) {
+      const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/12)), at=i=>({x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n});
+      for (let i=0;i<n;i++) if (inside(at(i)) && inside(at(i+1))) out.push([at(i),at(i+1)]);
+      a=b;
+    }
+  }
+  return out;
+}
+export function drawBossEdge(g, state, body, height) {
+  const edge=bossHiddenEdge(state,body,height);
+  if (!edge.length) return;
+  for (const [a,b] of edge) g.moveTo(a.x,a.y).lineTo(b.x,b.y);
+  g.stroke({color:state.left<=.2?0xfff6bf:0xffcb64,width:3,alpha:.85});
+}
+
 // The reviewed playback owns wind-up and release frames. Its action ids are
 // per actor, so the serial stays stable over hit-stop and repeated renders.
 export function bossPose(playback, state, time) {

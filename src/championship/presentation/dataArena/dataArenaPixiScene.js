@@ -21,7 +21,7 @@ import { DATA_ARENA_TERRAIN, DATA_ARENA_SCAN, DATA_ARENA_BEACON, DATA_ARENA_GRID
 import { mixColor } from "../battleFx/battleFxLayer.js";
 import { bossWarning } from '../../modes/dataArena/dataArenaBossFight.js';
 import { createBossArt } from './dataArenaBossArt.js';
-import { bossPose, drawBossFloor } from './dataArenaBossView.js';
+import { bossPose, drawBossFloor, drawBossEdge } from './dataArenaBossView.js';
 import { createDataArenaCamera, relayPerformanceShot, GATEKEEPER_HEIGHT } from "./dataArenaCamera.js";
 import { createDataArenaTextures } from "./dataArenaTextures.js";
 import { DATA_ARENA_SEQUENCES } from "./dataArenaRoster.js";
@@ -319,6 +319,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   const stagePatchLife = new PIXI.Graphics();
   stagePatchLife.label = 'stage rule ground motion';
   zoneSigils.addChild(stagePatchLife);
+  const bossEdge = MAP.bossCourt ? new PIXI.Graphics() : null;
+  if (bossEdge) { bossEdge.label = 'gatekeeper warning edge'; world.addChildAt(bossEdge, world.getChildIndex(objects) + 1); }
   const bossArt = MAP.bossCourt ? createBossArt({ PIXI, ground:zoneSigils, objects, front:particles,
     field:MAP.battleFieldId, backdrop:groundChunks, rich, reducedMotion }) : null;
   if (bossArt) rollback.push(() => bossArt.dispose());
@@ -1997,7 +1999,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     });
   }
   function damageNumber(x, y, amount, tint, key = null) {
-    if (MAP.bossCourt || !(amount >= 1)) return;
+    if (!(amount >= 1)) return;
     const rounded = Math.round(amount);
     // 3v3 trial: every hit of one attack on one body counts up a single number (PB style), however far the number
     // has floated or the body has been pushed; it re-pops over the body on each hit.
@@ -2040,7 +2042,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     if (target) floatText(target.x, target.y - 74, event.lockOn === 'homing' ? 'Homing' : 'Lock-on', 'warn');
   }
   function floatText(x, y, message, tone = "info", delay = 0) {
-    if (MAP.bossCourt || !message) return;
+    if (!message) return;
     if (numbers.length >= 10) recycle(numbers.shift());
     const dodge = tone === "dodge";
     const text = wordPool.pop() ?? makeText(true);
@@ -4637,6 +4639,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     if (state.relay?.boss) {
       stagePatchLife.clear();
       drawBossFloor(stagePatchLife,state.relay.boss);
+      bossEdge.clear();
+      drawBossEdge(bossEdge,state.relay.boss,state.rivals[0],GATEKEEPER_HEIGHT);
       bossArt.draw(state.relay.boss,state.rivals[0],state.player,state.time,rivalViews.get(state.rivals[0].id)?.waistPoint(),
         state.tournament?.status==='INTRO');
     }

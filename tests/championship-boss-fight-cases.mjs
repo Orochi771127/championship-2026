@@ -7,7 +7,7 @@ import { createRelayReplayRecorder, createRelayReplayPlayer } from '../src/champ
 import { RELAY_ROSTER } from '../src/championship/modes/dataArena/dataArenaRelayRoster.js';
 import { relaySpeciesStats } from '../src/championship/modes/dataArena/dataArenaSpeciesStats.js';
 import { bossContains, bossWarning, bossFill, court, courtRatio, bossEntry } from '../src/championship/modes/dataArena/dataArenaBossFight.js';
-import { bossSound, drawBossFloor } from '../src/championship/presentation/dataArena/dataArenaBossView.js';
+import { bossSound, drawBossFloor, bossHiddenEdge } from '../src/championship/presentation/dataArena/dataArenaBossView.js';
 import { BOSS_FIELDS } from '../src/championship/modes/dataArena/dataArenaBossData.js';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -484,4 +484,15 @@ test('a played fight keeps the field under the view and the gatekeeper in it',()
     console.log('boss in view',w,hand,{feet:+(feet/frames).toFixed(3),most:+(half/frames).toFixed(3),crownAtStart:Math.round(start)});
     assert.ok(feet/frames>.97);
   }
+});
+
+test('the border of a warning behind the gatekeeper is drawn over its body, and only there',()=>{
+  const boss={x:court.x,y:court.y};
+  const w=bossWarning(row.moves.roots,boss,{x:court.x,y:court.y-400});
+  const edge=bossHiddenEdge({warning:w,left:.5},boss,GATEKEEPER_HEIGHT);
+  assert.ok(edge.length>10);
+  for(const p of edge.flat()) assert.ok(Math.abs(p.x-boss.x)<GATEKEEPER_HEIGHT*.41 && p.y<boss.y && p.y>boss.y-GATEKEEPER_HEIGHT);
+  const below=bossWarning(row.moves.roots,boss,{x:court.x,y:court.y+400});
+  assert.equal(bossHiddenEdge({warning:below,left:.5},boss,GATEKEEPER_HEIGHT).length,0);
+  assert.equal(bossHiddenEdge({warning:null},boss,GATEKEEPER_HEIGHT).length,0);
 });
