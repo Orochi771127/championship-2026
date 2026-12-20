@@ -19,6 +19,13 @@ function hooks(body,rel){
   body=body.replace(/\bscene\s*=\s*await mountBattleFieldPixiPresentation\(/,'scene=globalThis.__qaBattleScene=await mountBattleFieldPixiPresentation(');
   body+='\nglobalThis.__qaBattleRuntime=()=>battleRuntime; globalThis.__qaRecoveryDiagnostics=()=>JSON.parse(recoveryDiagnostics.exportText());\n';
  }
+ // The ranch runs in real time until the clock is paused, and it uses the same random numbers as the battle. So the
+ // speed of the machine chose the fight. The battle now starts from the numbers stored in the seed save.
+ if(rel.endsWith('/championshipStandaloneApp.js')){
+  const live='const base=gameplayRngSnapshot();'+(body.includes('\r\n')?'\r\n':'\n')+'      const rng=base?restoreChannelRng(base):';
+  assert.equal(body.split(live).length,2,'the battle RNG hook must find its one place');
+  body=body.replace(live,live.replace('restoreChannelRng(base)','restoreChannelRng(globalThis.__qaBattleRng??base)'));
+ }
  if(rel.endsWith('/createBattleFieldPixiPresentation.js'))body=body.replace('const { app } = stage;','const { app } = stage; globalThis.__qaStage=stage; globalThis.__qaSource=source;').replace('const actors = new Map();','const actors = new Map(); globalThis.__qaActors=actors; globalThis.__qaWorld=world;');
  return body;
 }
@@ -35,6 +42,8 @@ try{
  Object.assign(sixActorSeed.creature,{speciesId:adult.speciesId,displayName:adult.displayName,nativeProfile:structuredClone(adult.nativeProfile)});
  report.teamFixture={kind:'six-admitted-adults-derived-test-seed',baseSha256:hash('qa/championship-full-qa-save.json'),derivedSha256:crypto.createHash('sha256').update(JSON.stringify(sixActorSeed)).digest('hex'),residentInstanceId:sixActorSeed.creature.creatureId,residentSpeciesId:adult.speciesId,sourceSeedUnchanged:true};
  await page.addInitScript(seed=>{localStorage.setItem('championshipModernSave:v1',seed);localStorage.setItem('championshipModernSave:preferences:v1',JSON.stringify({locale:'zh-Hant',theme:'warm',muted:true,reducedMotion:'off'}));},JSON.stringify(sixActorSeed));
+ assert.ok(sixActorSeed.gameplayRng?.seeds?.length,'the seed save carries its own random numbers');
+ await page.addInitScript(rng=>{globalThis.__qaBattleRng=rng;},sixActorSeed.gameplayRng);
  await page.goto(base+'championship.html?'+entryQuery,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>document.querySelector('#cm-login')?.disabled===false);await page.locator('#cm-login').click();await page.locator('#cm-continue').click();await page.waitForFunction(()=>document.querySelector('.int-rh2-field-host')?.dataset.loadState==='ready');
  await page.clock.install();await page.clock.pauseAt(new Date(Date.now()+1000));
  async function step(ms=67){await page.waitForTimeout(40);await page.clock.runFor(ms);}
