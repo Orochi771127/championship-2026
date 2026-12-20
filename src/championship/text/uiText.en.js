@@ -811,7 +811,7 @@ export const PATTERNS_EN = Object.freeze([
 export const TEXT_EN = Object.freeze({
   // A lost GPU context that never comes back (contextLossReload.js).
   "畫面停住了": "The screen has stopped",
-  "重新載入會失去這裡還沒存的進度。先離開這裡，能存的會先存好。": "Reloading loses the progress here that is not saved yet. Leave this screen first and the game saves what it can.",
+  "重新載入會失去還沒存的進度。正在對戰或狩獵的話，先離開，能存的會先存好。": "Reloading loses progress that is not saved yet. In a battle or a hunt, leave it first: the game then saves what it can.",
   "進度已經存好，重新載入就能繼續。": "Your progress is saved. Reload to go on.",
   "重新載入": "Reload",
   "先不要": "Not now",

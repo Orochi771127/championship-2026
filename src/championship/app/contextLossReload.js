@@ -27,35 +27,44 @@ export const CONTEXT_LOSS_ASK_AGAIN_MS = 30000;
 export function createContextLossReload({ isLost, inUse, save, ask, reload, doc = globalThis.document,
   uptime = () => globalThis.performance.now(), setTimer = globalThis.setTimeout.bind(globalThis),
   clearTimer = globalThis.clearTimeout.bind(globalThis) }) {
-  let timer = null, question = null;
-  const onVisible = () => arm();
+  let timer = null, question = null, refused = false;
+  const onVisible = () => wait();
 
-  function disarm() {
+  function stop() {
     if (timer !== null) clearTimer(timer);
     timer = null;
     doc.removeEventListener("visibilitychange", onVisible);
     question?.abort();
     question = null;
   }
-  function arm(delay = CONTEXT_RESTORE_GRACE_MS) {
-    disarm();
+  function wait(delay = CONTEXT_RESTORE_GRACE_MS) {
+    stop();
     timer = setTimer(() => { timer = null; void due(); }, delay);
   }
-  async function due() {
+  async function due(pressed = false) {
     if (!isLost()) return;
     // Hidden: wait until the player looks again, then give the browser its grace once more.
     if (doc.visibilityState !== "visible") { doc.addEventListener("visibilitychange", onVisible, { once: true }); return; }
-    // The shop, a name being typed or a layout being arranged still works: leave it alone and look again.
-    if (!inUse()) { arm(); return; }
+    // The shop, the cage editor or a story's dialogue still works: leave it alone and look again.
+    if (!pressed && !inUse()) { wait(); return; }
     const saved = save();
-    if (saved && uptime() >= CONTEXT_LOSS_MIN_UPTIME_MS) { reload(); return; }
+    if (saved && !refused && uptime() >= CONTEXT_LOSS_MIN_UPTIME_MS) { reload(); return; }
     const mine = question = new AbortController();
     const choice = await ask(mine.signal, saved).catch(() => null);
     if (question !== mine) return; // the context came back, or a newer loss took over
     question = null;
     if (!isLost()) return;
-    if (choice === true) reload();
-    else arm(choice === false ? CONTEXT_LOSS_ASK_AGAIN_MS : CONTEXT_RESTORE_GRACE_MS);
+    if (choice === true) { reload(); return; }
+    // A no to a reload that loses nothing is a no to the reload itself: from then on only a yes reloads.
+    if (choice === false && saved) refused = true;
+    wait(choice === false ? CONTEXT_LOSS_ASK_AGAIN_MS : CONTEXT_RESTORE_GRACE_MS);
   }
-  return Object.freeze({ arm, disarm });
+  return Object.freeze({
+    /** The context is lost. */
+    arm() { refused = false; wait(); },
+    /** The context is back. */
+    disarm: stop,
+    /** The player pressed something that needs the lost picture: answer now. */
+    look() { stop(); void due(true); }
+  });
 }

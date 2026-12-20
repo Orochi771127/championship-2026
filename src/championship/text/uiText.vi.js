@@ -970,7 +970,7 @@ export const PATTERNS_VI = Object.freeze([
 export const TEXT_VI = Object.freeze({
   // A lost GPU context that never comes back (contextLossReload.js).
   "畫面停住了": "Màn hình bị dừng",
-  "重新載入會失去這裡還沒存的進度。先離開這裡，能存的會先存好。": "Tải lại sẽ mất phần tiến trình ở đây chưa lưu. Hãy rời khỏi đây trước, trò chơi sẽ lưu những gì có thể.",
+  "重新載入會失去還沒存的進度。正在對戰或狩獵的話，先離開，能存的會先存好。": "Tải lại sẽ mất phần tiến trình chưa lưu. Nếu đang chiến đấu hoặc đi săn, hãy rời trước, trò chơi sẽ lưu những gì có thể.",
   "進度已經存好，重新載入就能繼續。": "Tiến trình đã được lưu. Tải lại để chơi tiếp.",
   "重新載入": "Tải lại",
   "先不要": "Để sau",

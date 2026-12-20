@@ -110,20 +110,46 @@ test('a screen that does not draw on the stage is left alone, and looked at agai
   assert.deepEqual(f.calls, ['save', 'reload']);
 });
 
-// The game's own two answers, taken from main.js as they are and run on stand-ins.
+test('a no to a reload that loses nothing stands: later only a yes reloads', async () => {
+  const f = fixture({ answer: async () => false });
+  f.uptime = 10_000;
+  f.guard.arm(); await f.fire();
+  f.uptime = CONTEXT_LOSS_MIN_UPTIME_MS * 2;
+  await f.fire(); await f.fire();
+  assert.deepEqual(f.calls, ['save', 'ask', 'save', 'ask', 'save', 'ask'], 'the page is old enough by now, and still asks');
+  f.guard.arm(); await f.fire(); // the picture came back and was lost once more
+  assert.deepEqual(f.calls.slice(-2), ['save', 'reload']);
+});
+
+test('pressing something that needs the lost picture answers at once, also from a screen that is left alone', async () => {
+  const f = fixture({ save: () => false, answer: async () => false });
+  f.inUse = false;
+  f.guard.arm(); f.guard.look(); await settle();
+  assert.deepEqual(f.calls, ['save', 'ask']);
+  assert.equal(f.timers.length, 1, 'the earlier timer is gone');
+  await f.fire();
+  assert.deepEqual(f.calls, ['save', 'ask'], 'and the screen is left alone again');
+
+  const well = fixture();
+  well.lost = false; well.guard.look(); await settle();
+  assert.deepEqual(well.calls, []);
+});
+
+// The game's own answers, taken from main.js as they are and run on stand-ins.
 const main = fs.readFileSync(new URL('../src/championship/app/main.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const cut = (from, to) => { const at = main.indexOf(from), end = main.indexOf(to, at); assert.ok(at >= 0 && end > at, from); return main.slice(at, end); };
 function appAnswers(state = {}) {
   const env = { titleHidden: true, connected: true, screen: 'RAISING_HOME', mounted: null, phase: 'SAVED', vnRun: null, storyRun: null, dataArenaSession: null, worldMapSession: null,
-    cloudRestorePending: false, saves: 0, ...state };
+    cloudRestorePending: false, lost: true, looks: 0, saves: 0, ...state };
   const screens = Object.fromEntries([...main.matchAll(/CHAMPIONSHIP_SCREENS\.([A-Z_]+)/g)].map(([, name]) => [name, name]));
   const save = () => { env.saves++; return { phase: env.phase }; };
   const source = `${cut('const HIDE_SAVE_SCREENS = new Set([', '/**')}${cut('function safeSaveRoute() {', 'function autosaveOnHide')}${cut('function stageInUse() {', 'const contextLossReload =')}
-    return { inUse: stageInUse, save: saveBeforeReload };`;
+    return { inUse: stageInUse, save: saveBeforeReload, refused: refusedByLostStage };`;
   const names = { CHAMPIONSHIP_SCREENS: screens, app: { getScreen: () => env.screen, save, hasRaisingPresentation: () => false }, mountedScreen: env.mounted ?? env.screen,
-    raisingSource: { getFrame: () => ({ lifecycle: {} }), intents: { requestSave: save } }, titleScreen: { hidden: env.titleHidden }, pixiStage: { app: { canvas: { isConnected: env.connected } } },
+    raisingSource: { getFrame: () => ({ lifecycle: {} }), intents: { requestSave: save } }, titleScreen: { hidden: env.titleHidden }, pixiStage: env.noStage ? null : { contextLost: env.lost, app: { canvas: { isConnected: env.connected } } }, contextLossReload: { look() { env.looks++; } },
     recordSessionScreenMounted() {}, vnRun: env.vnRun, storyRun: env.storyRun, dataArenaSession: env.dataArenaSession, worldMapSession: env.worldMapSession, cloudRestorePending: env.cloudRestorePending };
   const answers = new Function(...Object.keys(names), source)(...Object.values(names));
+  if (state.enter) return { refused: answers.refused(), looks: env.looks };
   return { inUse: answers.inUse(), keepsAll: answers.save(), saves: env.saves };
 }
 
@@ -144,4 +170,49 @@ test('the title, screens without the stage and a story in dialogue are not inter
   assert.equal(appAnswers({ screen: 'CAGE_EDIT', connected: false }).inUse, false, 'the cage editor');
   assert.equal(appAnswers({ vnRun: {} }).inUse, false, 'the dialogue covers the ranch');
   assert.equal(appAnswers({ vnRun: {}, screen: 'BATTLE_FIELD' }).inUse, true, 'a battle inside the story');
+});
+
+test('the battle menu is never a dead end: it reloads by itself, and no mode opens on a lost stage', () => {
+  assert.deepEqual(appAnswers({ screen: 'BATTLE_SELECT', connected: false }), { inUse: true, keepsAll: true, saves: 1 }, 'back on the menu after a match');
+  assert.deepEqual(appAnswers({ enter: true }), { refused: true, looks: 1 });
+  assert.deepEqual(appAnswers({ enter: true, lost: false }), { refused: false, looks: 0 });
+  assert.deepEqual(appAnswers({ enter: true, noStage: true }), { refused: false, looks: 0 }, 'the first mode of a page makes the stage');
+  // The check stands before anything is opened or paid.
+  const before = (from, spend) => { const body = cut(from, '\n}'); const at = body.indexOf('refusedByLostStage()'); assert.ok(at > 0 && at < body.indexOf(spend), from); };
+  before('async function enterWorldMap() {', 'worldMapSession = "OPENING"');
+  before('async function enterDataArena(', 'dataArenaSession = "OPENING"');
+  before('async function startZoneStage(', 'app.startOverclock(');
+  before('async function fightWaveRunWave(', 'app.prepareWaveBattle(');
+  before('async function runStoryBattle(', 'app.openBattle(');
+});
+
+test('the question has the right words, and only its reload key is a yes', async () => {
+  const asked = [];
+  const ask = new Function('showChoiceDialog', 'uiText', 'pixiStage', 'stageInUse', 'saveBeforeReload', 'createContextLossReload',
+    `${cut('const contextLossReload = createContextLossReload({', 'async function ensurePixiStage(')} return contextLossReload.ask;`)(
+    async options => { asked.push(options); return options.actions.length === 2 ? next : null; }, key => key, null, null, null, deps => deps);
+  let next = 'reload';
+  const signal = new AbortController().signal;
+  assert.equal(await ask(signal, false), true);
+  next = 'wait'; assert.equal(await ask(signal, true), false);
+  next = null; assert.equal(await ask(signal, true), null, 'another dialog was open');
+  assert.match(asked[0].message, /^重新載入會失去/);
+  assert.match(asked[1].message, /^進度已經存好/);
+  for (const options of asked) { assert.equal(options.cancelId, 'wait'); assert.equal(options.signal, signal); }
+});
+
+test('the stage is watched from its first moment, with or without a ranch clock', () => {
+  const on = {}, calls = [];
+  const watch = clockDriver => new Function('recoveryDiagnostics', 'clockDriver', 'contextLossReload', 'root', `${cut('function watchStageContext(stage) {', '\n}')}\n} return watchStageContext;`)(
+    { record: name => calls.push(name) }, clockDriver, { arm: () => calls.push('arm'), disarm: () => calls.push('disarm') }, { dataset: { fieldFallback: 'x' } });
+  const stage = { onContextLost: fn => { on.lost = fn; }, onContextRestored: fn => { on.restored = fn; } };
+  assert.equal(watch(undefined)(stage), stage);
+  on.lost(); on.restored();
+  assert.deepEqual(calls, ['CONTEXT_LOST', 'arm', 'disarm', 'CONTEXT_RESTORED']);
+});
+
+test('the keys belong to the question while it is open over a match or a trip', () => {
+  const read = file => fs.readFileSync(new URL(`../src/championship/${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  assert.match(read('app/dataArenaScreen.js'), /window\.addEventListener\("keydown", \(event\) => \{\n    if \(isChoiceDialogOpen\(\)\) return;/);
+  assert.match(read('worldMap/worldMapSession.js'), /if \(busy \|\| !hud\.isConnected \|\| isChoiceDialogOpen\(\) \|\| asking\(\)\) return;/);
 });

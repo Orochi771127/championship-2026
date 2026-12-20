@@ -1086,8 +1086,15 @@ async function ensureSharedPixiStage(canvasHost, signal) {
 // A lost GPU context that never comes back (contextLossReload.js): save and reload, or ask when something would be lost.
 function stageInUse() {
   // The title, the shop or the cage editor leaves the canvas out of the page; a story's dialogue covers the ranch.
-  return titleScreen?.hidden === true && pixiStage?.app.canvas.isConnected === true
+  // The battle menu has a canvas of its own, but turns it on the stage's ticker, and everything behind it needs the stage.
+  return titleScreen?.hidden === true && (pixiStage?.app.canvas.isConnected === true || mountedScreen === CHAMPIONSHIP_SCREENS.BATTLE_SELECT)
     && !(vnRun && mountedScreen === CHAMPIONSHIP_SCREENS.RAISING_HOME);
+}
+/** True while the picture is gone, and the reload or its question comes at once: no mode may open, or take a stake, on a dead stage. */
+function refusedByLostStage() {
+  if (pixiStage?.contextLost !== true) return false;
+  contextLossReload.look();
+  return true;
 }
 function saveBeforeReload() {
   // A cloud copy about to replace this save must not be overwritten.
@@ -1106,7 +1113,7 @@ const contextLossReload = createContextLossReload({
   reload: () => location.reload(),
   ask: async (signal, saved) => {
     const choice = await showChoiceDialog({ title: uiText('畫面停住了'),
-      message: uiText(saved ? '進度已經存好，重新載入就能繼續。' : '重新載入會失去這裡還沒存的進度。先離開這裡，能存的會先存好。'),
+      message: uiText(saved ? '進度已經存好，重新載入就能繼續。' : '重新載入會失去還沒存的進度。正在對戰或狩獵的話，先離開，能存的會先存好。'),
       actions: [{ id: 'reload', label: uiText('重新載入'), tone: saved ? 'primary' : 'danger' }, { id: 'wait', label: uiText('先不要'), tone: saved ? 'secondary' : 'primary' }], cancelId: 'wait', signal });
     return choice === null ? null : choice === 'reload';
   }
@@ -2452,6 +2459,7 @@ function returnToJourney(zone) {
 }
 /** A Journey zone stage, fought in the Data Arena relay; leaving the arena reopens the zone. */
 async function startZoneStage(zone, stage, overclock = false) {
+  if (refusedByLostStage()) return { ok: false, reason: '畫面停住了' }; // the Journey page prints an unknown reason as it is
   const begun = app.beginCampaignStage(zone, stage);
   if (!begun.ok) return begun;
   const arenaButton = document.getElementById('cm-data-arena');
@@ -4239,7 +4247,7 @@ async function waitForScreen(target, timeoutMs = 15000) {
 /** A story battle: the free battle against the chapter's presets; resolves {ok, won} once the result screen is left. */
 async function runStoryBattle({ presetIndices, partnerInstanceId = null, signal = null }) {
   if (storyBattle) return { ok: false, reason: 'BATTLE_BUSY' };
-  if (!pixiStage || pixiStage.contextLost || !pixiStage.app.ticker.started) return { ok: false, reason: 'BATTLE_NOT_READY' };
+  if (refusedByLostStage() || !pixiStage?.app.ticker.started) return { ok: false, reason: 'BATTLE_NOT_READY' };
   const previousStage = document.body.dataset.storyStage;
   delete document.body.dataset.storyStage;
   try {
@@ -4287,7 +4295,7 @@ function followStoryBattle() {
 // {ok:false, reason, abandon} when a wave could not be fought (the director offers retry or back).
 let waveDriver = null, battleStandProjector = null, activeWaveController = null;
 async function fightWaveRunWave(choose, { carrySkillCards = null } = {}) {
-  if (!pixiStage || pixiStage.contextLost || !pixiStage.app.ticker.started) return { ok: false, reason: 'BATTLE_NOT_READY' };
+  if (refusedByLostStage() || !pixiStage?.app.ticker.started) return { ok: false, reason: 'BATTLE_NOT_READY' };
   const inPlace = Boolean(activeWaveController && app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_FIELD && mountedScreen === CHAMPIONSHIP_SCREENS.BATTLE_FIELD);
   if (!inPlace) {
     if (app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_FIELD || app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_RESULT) app.exitBattle();
@@ -5200,7 +5208,7 @@ let worldMapSession = null;
 async function enterWorldMap() {
   if (worldMapSession || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT) return;
   // GOAL_CHAIN_20261211: every way in stops here while a new player's goal still holds the world map.
-  if (refusedByGoal('WORLD_MAP')) return;
+  if (refusedByGoal('WORLD_MAP') || refusedByLostStage()) return;
   worldMapSession = "OPENING";
   stopRanchTitlePreload();
   clockDriver?.setActive(false);
@@ -5269,6 +5277,7 @@ function arenaDevicePort() { try { return createChampionshipDataArenaPort({ stor
 async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResult = null, reopen = null, home = null, room = false } = {}) {
   stopRanchTitlePreload();
   if (dataArenaSession || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT || !dataArenaButton?.isConnected) return;
+  if (refusedByLostStage()) return;
   dataArenaButton.disabled = true;
   dataArenaSession = "OPENING";
   clockDriver?.setActive(false);
