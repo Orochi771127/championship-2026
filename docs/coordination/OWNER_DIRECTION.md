@@ -10,6 +10,7 @@ Owner: 「為什麼皇家牧場跟星際動物園會用合成就可以得到啊�
 - The founder box holds 1,000 diamonds, 10 gacha tickets, one feed core, one clean core and its own brag card frame. No royal ranch.
 - The brag card of a tamer who holds the box wears that frame, with 「創始馴獸師」 on its plate. The Owner left the choice between three frames to the implementer; the gold and blue one is used, the other two are kept for later.
 - A title pays its prize once. A title already won can be fought again with no entry fee and no prize.
+- The 18-star zone chest pays 300 diamonds.
 - Contract: `docs/contracts/championship/FOUNDER_ECONOMY_20261220.json`. Payment for the box is not decided and not part of it.
 
 <!-- record-id: OPENING_REPLAY_20261219 -->

@@ -1,6 +1,6 @@
 {
   "id": "FOUNDER_ECONOMY_20261220",
-  "classification": "OWNER_APPROVED_ADAPTATION: launch prices before 2026-12-25; smaller coin bags, the two royal cages from pulls only, the founder box's tickets and its own brag card frame, and one prize per title",
+  "classification": "OWNER_APPROVED_ADAPTATION: launch prices before 2026-12-25; smaller coin bags, the two royal cages from pulls only, a bigger zone star chest, the founder box's tickets and its own brag card frame, and one prize per title",
   "amends": "docs/contracts/championship/DIAMOND_ECONOMY_20261102.json (rules.furnace, rules.founderBox); every rule not named here stands",
   "saveField": {
     "path": "none",
@@ -11,6 +11,7 @@
     "royalCages": "全自動皇家牧場 and 全自動星際動物園 leave the furnace: premium pulls only, at their old odds, with no gift after a number of pulls. The furnace keeps the feed core, the clean core and the royal core",
     "founderBox": "1,000 diamonds, 10 tickets (was 5), one feed core, one clean core and the founder's brag card frame. No royal ranch",
     "founderFrame": "the brag card of a tamer who holds the box wears the frame FOUNDER_GOLD outside the card, with the title 創始馴獸師 on its plate in the card's language. The card's own layout is unchanged. If the frame art cannot load, the plain card is drawn",
+    "zoneChest": "the 18-star zone chest pays 300 diamonds (was 150) and its 2 tickets",
     "titleReplay": "a title pays its prize once. A title already won may be entered again on its own days: no entry fee, no prize. Tickets, Sync EXP and the battle record work as before. A title that was entered and lost costs its fee again and still pays in full on the first win. A replay has no purse, so an armed bounty beacon is not offered, not used and stays armed for a match that pays"
   },
   "notChanged": [
