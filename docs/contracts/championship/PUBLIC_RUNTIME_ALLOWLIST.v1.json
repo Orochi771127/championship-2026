@@ -157844,7 +157844,7 @@
     },
     {
       "path": "src/championship/data/storyVnCampaign.js",
-      "sha256": "e15a4bd14c0c7188f33172b07c324c30749dee875056093de7c6b6615a994206"
+      "sha256": "576f2c71c995e160093622dbfdc6aaf9b6d21f0a0ef26a290953aceb58a1e31e"
     },
     {
       "path": "src/championship/data/storyVnExpressions.js",
@@ -158940,7 +158940,7 @@
     },
     {
       "path": "src/championship/presentation/story/storyVnDirector.js",
-      "sha256": "21491fb7406cdf6dcb6accbf14a0a10d2633d522b19e2db9bfe46459eebd679c"
+      "sha256": "289accbf9f8b3a74d686482331d6cefbc8720149b51250b797cafd7d0264469b"
     },
     {
       "path": "src/championship/presentation/story/storyVnField.js",
@@ -158948,7 +158948,7 @@
     },
     {
       "path": "src/championship/presentation/story/storyVnStage.js",
-      "sha256": "ea1a4f31f8f9a47830dcda88299729582315f0ca19ee6db8fe315ec3389ae200"
+      "sha256": "9abe9f28da879713ee6ac570acea847e590ccbd5c73ff17e69e115f4859ffd79"
     },
     {
       "path": "src/championship/presentation/story/storyVnTheater.js",
@@ -169513,7 +169513,7 @@
     },
     {
       "path": "src/championship/app/ui/storyVnFx.css",
-      "sha256": "1febbfbefccdc6c52d3f9aafc4b4aa8dd8355c954c2b605c1ea0a5d92e72fe75"
+      "sha256": "2caa20b7ab332f4b98605a0fbf1fe4a0373e20601f7883799ef1f5e4b05ed239"
     },
     {
       "path": "src/championship/data/storyMainLine.js",
@@ -169521,7 +169521,7 @@
     },
     {
       "path": "src/championship/data/storyStages.js",
-      "sha256": "08ba29890d5412b630d4f8cfa13aaf2319ebe0934e28c0235f16e87335831628"
+      "sha256": "a17e15157ecbd4bab592bc70afdc9af2b81a0e53022ae7c5df04ffabd50fdc43"
     },
     {
       "path": "src/championship/data/storyVnPortraits.js",
@@ -169597,11 +169597,11 @@
     },
     {
       "path": "src/championship/presentation/story/storyVnObjects.js",
-      "sha256": "4d49060ded98a69a96e1d4f01f97a61a15d3a3dd949f497b9e1aefc45eed5fce"
+      "sha256": "6583cc894de980a8d16a6098b285e3102bc86ab88adad0b3576f25c0bbaebe34"
     },
     {
       "path": "src/championship/presentation/story/storyVnSizing.js",
-      "sha256": "7516e9f4ec9d92005288e215e92141cff1d81cf380642d6d0ad0069adf817d8a"
+      "sha256": "3c16260799d1627b1126be0df613df92f37949f22a4f3643a86a4ebc4151b6a5"
     },
     {
       "path": "src/championship/text/storyStageText.js",
@@ -170066,6 +170066,46 @@
     {
       "path": "src/championship/presentation/story/storyVnWrite.js",
       "sha256": "f00669ad7b906402d636e27bd73e26be3afa823263d76c8858032f78a7414dcd"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/duststop.a3375e718eef4e97.webp",
+      "sha256": "a3375e718eef4e970be75f36c9d0f6d85169beb102ec0248bef3036378324179"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/grove.c6d61fa5ce64a59b.webp",
+      "sha256": "c6d61fa5ce64a59bf587d9a8a07a25193b1b7a27989c77a0bfe1ed95eef0bc35"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/lampcourt.a70a30bbfb8a3c92.webp",
+      "sha256": "a70a30bbfb8a3c922785af3ea908c23c73f5bf8c9313387d4db87deec5bb645c"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/nametree.1592a0a6c09ae10a.webp",
+      "sha256": "1592a0a6c09ae10a7b40c8f8837dbb4c3fea10b57fe91f4b1430d8e677e960f9"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/rift.ab12130205f6daca.webp",
+      "sha256": "ab12130205f6dacac56e14dc9ff44690156449ff47de7f85814e908da1e11ca7"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/sandcourt.0752a6d8465c4920.webp",
+      "sha256": "0752a6d8465c492071cda6ec96ea1f87cb80c80e89c1d22c11b9b5d31a5112e9"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/shoal.09184cc03d9284c1.webp",
+      "sha256": "09184cc03d9284c13aa3091aeac48fbca7d88ad5905ca94caf994c804bc6d5b3"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/snowcourt.e033ade3707983c4.webp",
+      "sha256": "e033ade3707983c42b4a28cb093e66f3ec8bde3bc48ef3281234b4d230d0b36d"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/stool.172d14d046fe028d.webp",
+      "sha256": "172d14d046fe028d6832992b46b56f2975996a0cdd53ae656704e5bb2a5c2b6d"
+    },
+    {
+      "path": "assets/production/story/vn-backgrounds-v3/wood.730c44c0407bf99d.webp",
+      "sha256": "730c44c0407bf99d636c6b33bac19015aeead2b745dd92796e012763cd7ca8a3"
     }
   ],
   "assets": [

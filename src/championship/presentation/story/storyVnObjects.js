@@ -1,7 +1,7 @@
 import { PROP_MARKS, STORY_VN_PROPS } from "../../data/storyVnProps.js";
 const lamps = ["entrance", "roots", "steps", "foot", "shield", "far"];
 
-export function createStoryProps({ host, actors, clock, audio, reduced }) {
+export function createStoryProps({ host, actors, clock, audio, reduced, plate, scenery }) {
   const doc = host.ownerDocument;
   const make = (parent, cls) => {
     const n = doc.createElement("div");
@@ -10,13 +10,13 @@ export function createStoryProps({ host, actors, clock, audio, reduced }) {
   const tray = make(host, "props"), live = new Set();
   const moon = make(host, "moon"); moon.hidden = true;
   function remove(item) { item.node.remove(); live.delete(item); }
-  function clear() { tray.replaceChildren(); live.clear(); moon.hidden = true; }
+  function clear() { for (const item of live) remove(item); tray.replaceChildren(); moon.hidden = true; }
   function position(k) {
     const actor = actors.get(k);
     return actor ? [Math.max(.18,Math.min(.82,actor.x)), .68-.22*(actor.ratio ?? 1)] : PROP_MARKS[k];
   }
-  function draw(node, id) {
-    const { file, size, anchor } = STORY_VN_PROPS[id];
+  function draw(node, id, file) {
+    const { size, anchor } = STORY_VN_PROPS[id];
     node.style.setProperty("--size", String(size));
     node.style.translate = -100*anchor[0]+"% "+ -100*anchor[1]+"%";
     const art = make(node, "object-art"), img = doc.createElement("img");
@@ -42,19 +42,34 @@ export function createStoryProps({ host, actors, clock, audio, reduced }) {
   }
   async function play(b, skip) {
     const { id, from, to, by, ms, do: action } = b;
-    if (!STORY_VN_PROPS[id]?.file || !position(from) || !position(to)) return false;
+    // A prop painted for one location follows that plate's crop, zoom and
+    // parallax. Never substitute it for an unpainted prop in another scene.
+    const local = scenery?.()?.[id];
+    const file = local?.src ?? STORY_VN_PROPS[id]?.file;
+    if (!file) return false;
+    function mark(key) {
+      if (!local) return position(key);
+      if (local.marks[key]) return local.marks[key];
+      const actor = actors.get(key);
+      if (!actor) return null;
+      const bounds = plate().getBoundingClientRect(), foot = actor.wrap.getBoundingClientRect();
+      return [(foot.x - bounds.x) / bounds.width, (foot.y - actor.bodyHeight / 2 - bounds.y) / bounds.height];
+    }
+    const startMark = mark(from), target = mark(to);
+    if (!startMark || !target) return false;
     const lamp = id === "lamp", letter = id === "tag" && ["sun", "moon"].includes(from);
     const old = [...live].find(p => !p.moving && p.id === id && p.at === from && (id !== "mote" || p.by === by));
     if (action === "hide" && !old) return false;
-    const node = old?.node ?? make(tray, "object");
+    const node = old?.node ?? make(local ? plate() : tray, "object");
     if (old) { live.delete(old); node.replaceChildren(); }
     const item = { node, id, by, at: to, moving: true };
     live.add(item);
     node.dataset.prop = id; node.dataset.at = to; node.dataset.moving = "true";
     node.dataset.action = action;
-    const art = draw(node, id);
+    const art = draw(node, id, file);
+    if (local) node.style.width = local.width * 100 + "%";
     const ratio = actors.get(to)?.ratio ?? actors.get(by)?.ratio ?? 1;
-    node.style.scale = String(lamp || letter ? 1 : Math.min(1.12, .63+.37*ratio));
+    node.style.scale = String(local || lamp || letter ? 1 : Math.min(1.12, .63+.37*ratio));
     // Keep both halves of a split, objects being exchanged, and all six lamps.
     const placed = [...live].filter(p => p !== item && !p.moving && p.id !== "lamp");
     const paired = id === "mote" || id === "tag" || id === "receiver" || (id === "bandage" && from !== "tight");
@@ -69,13 +84,12 @@ export function createStoryProps({ host, actors, clock, audio, reduced }) {
       if (!stale) break;
       remove(stale);
     }
-    const start = old?.point ?? position(from);
-    const target = position(to);
+    const start = old?.point ?? startMark;
     let [x,y] = target;
     if (lamp && lamps.includes(to)) { x = .12 + .152 * lamps.indexOf(to); y = .33 - lamps.indexOf(to)*.036; }
     if (id === "mote") x += by === "echoA" ? -.066 : .066;
     if (letter) x = from === "sun" ? .436 : .564;
-    if (!letter && !lamp && [...live].some(p => p.point && Math.abs(p.point[0]-x)<.13 && Math.abs(p.point[1]-y)<.25)) x += x > .5 ? -.2 : .2;
+    if (!local && !letter && !lamp && [...live].some(p => p.point && Math.abs(p.point[0]-x)<.13 && Math.abs(p.point[1]-y)<.25)) x += x > .5 ? -.2 : .2;
     item.point = [x,y];
     const passed = ["hand","give","take"].includes(action);
     const arc = passed ? .28 : action === "toss" ? .4 : action === "roll" ? .07 : 0;
@@ -87,7 +101,10 @@ export function createStoryProps({ host, actors, clock, audio, reduced }) {
       const rock = Math.sin(Math.PI * (t-.78)/.22) * Number(t>.78);
       const px = start[0]+(x-start[0])*u, py = start[1]+(y-start[1])*u - arc*4*v*(1-v) - rock*.045;
       const angle = distance * (action === "roll" ? u*360 : action === "toss" ? u*180 : 12*Math.sin(v*Math.PI)) - 9*rock;
-      node.style.transform = "translate(" + px*100 + "cqw," + py*100 + "cqh)";
+      if (local) {
+        node.style.left = px * 100 + "%";
+        node.style.top = py * 100 + "%";
+      } else node.style.transform = "translate(" + px*100 + "cqw," + py*100 + "cqh)";
       art.style.transform = "rotate(" + angle + "deg) scale(" + (1+rock*.045) + "," + (1-rock*.07) + ")";
       node.style.opacity = String(action === "hide" ? 1-u : old ? 1 : Math.min(1, t*5));
       if (!landed && v === 1) {

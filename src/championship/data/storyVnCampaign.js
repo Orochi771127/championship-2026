@@ -56,6 +56,23 @@ const freezeDeep = value => {
  * loop whose focus plane is the ground band, `ambient` the drifting motes.
  */
 export const STORY_VN_BACKGROUNDS = freezeDeep({
+  grove: { src: "assets/production/story/vn-backgrounds-v3/grove.c6d61fa5ce64a59b.webp", motion: null, ambient: "leaves", ground: 0.8, focus: 0.46, frameTop: 0.19 },
+  nametree: { src: "assets/production/story/vn-backgrounds-v3/nametree.1592a0a6c09ae10a.webp", motion: null, ambient: "leaves", ground: 0.8, focus: 0.5, frameTop: 0.12,
+    props: {
+      tag: { src: "assets/production/story/vn-backgrounds-v3/wood.730c44c0407bf99d.webp", width: .055, marks: { branch: [.48,.26], low: [.48,.39], grass: [.48,.71] } },
+      wood: { src: "assets/production/story/vn-backgrounds-v3/wood.730c44c0407bf99d.webp", width: .068, marks: { grass: [.48,.71], player: [.4,.48], front: [.5,.43], high: [.5,.29], nest: [.51,.56], edge: [.55,.58], back: [.5,.44], roots: [.46,.54] } }
+    }
+  },
+  shoal: { src: "assets/production/story/vn-backgrounds-v3/shoal.09184cc03d9284c1.webp", motion: null, ambient: "dust", ground: 0.8, focus: 0.5, frameTop: 0.22 },
+  rift: { src: "assets/production/story/vn-backgrounds-v3/rift.ab12130205f6daca.webp", motion: null, ambient: "sparks", ground: 0.8, focus: 0.5, frameTop: 0.1 },
+  snowcourt: { src: "assets/production/story/vn-backgrounds-v3/snowcourt.e033ade3707983c4.webp", motion: null, ambient: "dust", ground: 0.8, focus: 0.5, frameTop: 0.03, weather: "snow" },
+  duststop: { src: "assets/production/story/vn-backgrounds-v3/duststop.a3375e718eef4e97.webp", motion: null, ambient: "dust", ground: 0.8, focus: 0.5, frameTop: 0.07 },
+  sandcourt: { src: "assets/production/story/vn-backgrounds-v3/sandcourt.0752a6d8465c4920.webp", motion: null, ambient: "dust", ground: 0.8, focus: 0.5, frameTop: 0.03, weather: "sand" },
+  lampcourt: { src: "assets/production/story/vn-backgrounds-v3/lampcourt.a70a30bbfb8a3c92.webp", motion: null, ambient: "shards", ground: 0.8, focus: 0.49, frameTop: 0.06,
+    props: {
+      stool: { src: "assets/production/story/vn-backgrounds-v3/stool.172d14d046fe028d.webp", width: .078, marks: { edge: [.64,.68], short: [.47,.67], stone: [.47,.67] } }
+    }
+  },
   pond: { src: "assets/production/story/vn-backgrounds-v3/pond.5cbb6dc8bdd44bf2.webp", motion: null, ambient: "leaves", ground: 0.8, focus: 0.45, frameTop: 0.26 },
   pier: { src: "assets/production/story/vn-backgrounds-v3/pier.7e0070e1eaac2e90.webp", motion: null, ambient: "dust", ground: 0.8, focus: 0.5, frameTop: 0.28 },
   cabin: { src: "assets/production/story/vn-backgrounds-v3/cabin.b6c0080d1b707a5e.webp", motion: null, ambient: "dust", ground: 0.8, focus: 0.5, frameTop: 0.15 },
@@ -231,8 +248,8 @@ export const STORY_VN_CHAPTERS = freezeDeep({
   "vn1-c1": {
     part: 1, number: 1, mapNumber: 2, titleKey: "NM_CH02_TITLE", summaryKey: "NM_CH02_SUMMARY", echoKey: "NM_CH02_ECHO", recapKey: "NM_CH02_RECAP", teaserKey: "NM_CH02_TEASER", reward: { tickets: 1 },
     beats: [
-      { type: "bg", id: "forest", cut: "fade" },
-      { type: "light", to: "dusk", ms: 320 },
+      { type: "bg", id: "nametree", cut: "fade" },
+      { type: "light", to: "day", ms: 320 },
       { type: "enter", who: "partner", x: 0.31, from: "left", face: "right" },
       { type: "enter", who: "hushMon", x: 0.76, from: "right", face: "left" },
       { type: "music", cue: "off" },

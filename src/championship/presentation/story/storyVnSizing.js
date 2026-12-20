@@ -44,7 +44,11 @@ export function storyPositions(actors, width, height = width) {
   const inset = width > 1.6*height ? .24 : 0;
   const span = 1-2*inset;
   const row = [...actors].filter(a => a.mark >= 0 && a.mark <= 1).sort((a,b) => a.mark-b.mark);
-  const radius = row.map(a => Math.min(.485*span/row.length, Math.max(16, a.radius || 24)/width));
+  // Reserve the idle silhouette plus breathing room. Share a tight lane
+  // proportionally so a wide partner can use space a small neighbour leaves.
+  const sizes = row.map(a => Math.max(16, a.radius || 24) + 5);
+  const fit = Math.min(1, width * span * .97 / (2 * sizes.reduce((sum, r) => sum + r, 0)));
+  const radius = sizes.map(r => r * fit / width);
   const x = row.map((a,i) => inset+Math.min(span-radius[i],Math.max(radius[i],a.mark*span)));
   for (let i=1; i<row.length; i++) x[i] = Math.max(x[i],x[i-1]+radius[i-1]+radius[i]);
   const n = row.length-1;

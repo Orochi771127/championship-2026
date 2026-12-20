@@ -279,7 +279,7 @@ button .cm-vn-signal__pair { left: 50%; }
   width: max-content; max-width: var(--tag-width, 108px); font-size: clamp(10px, calc(2.9 * var(--cm-vw, 1vw)), 14px);
   padding-inline: 5px; white-space: normal; text-align: center;
 }
-.cm-vn-actor[data-small="true"][data-speaking] .cm-vn-actor__shadow,
+.cm-vn-actor[data-small="true"][data-speaking]:not([data-covered="true"]) .cm-vn-actor__shadow,
 .cm-vn-bust[data-small="true"][data-active="true"]::before {
   visibility: visible; background: radial-gradient(ellipse,#fff9a28c,transparent 70%);
   border: 1px solid #ffefad9c; box-shadow: 0 0 14px #ffe0809c; border-radius: 50%;
