@@ -682,6 +682,36 @@ function breakers(g,k,w,age) {
   }
 }
 
+// Water, not a limb: it leaves the tail as a thin stream, swells past the safe bore, bends back against the
+// swing, runs out to a thin tip and carries foam on its front.
+function whip(g,w,end,speed,alpha,age) {
+  const length=Math.min(w.outer,reach(w,end))-36, n=14, spine=[];
+  const solid=age!=null;
+  for(let i=0;i<=n;i++) {
+    const s=i/n, a=end-.62*speed*s*s+.035*Math.sin(s*8-(age??0)*22), r=30+(length-30)*s, q=at(w,a,r), full=clamp((r-60)/(w.inner-40));
+    const wide=(13+47*full*full*(3-2*full))*(s>.66 ? 1-.9*(s-.66)/.34:1);
+    spine.push({x:q.x,y:q.y-26*(1-s)**2,nx:-Math.sin(a),ny:Math.cos(a),wide});
+  }
+  const band=(from,to,color,strength)=>{
+    const edge=(v,k)=>[v.x+v.nx*v.wide*k,v.y+v.ny*v.wide*k];
+    g.under.poly([...spine.flatMap(v=>edge(v,to)),...[...spine].reverse().flatMap(v=>edge(v,from))],true)
+      .fill({color,alpha:alpha*strength});
+  };
+  if(!solid) { band(-.8,.8,0x55d5e6,1); return spine.at(-1); }
+  band(-1.16,1.16,0x0d4578,.92);
+  band(-1,1,0x168fc4,.96);
+  band(-.12,1,0x3fc6e2,.96);
+  band(.5,1,0x98f1f2,.96);
+  const run=Math.floor(age*26);
+  for(const [side,color,width] of [[-.56,0x57cfe6,6],[.2,0xc9fbf7,6],[1.02,0xf6ffff,11]]) for(let i=1;i<=n;i++) {
+    if((i+run*(side>1?0:1)+Math.round(side*9)+40)%(side>1?5:4)===0) continue;
+    const a=spine[i-1], b=spine[i];
+    g.under.moveTo(a.x+a.nx*a.wide*side,a.y+a.ny*a.wide*side).lineTo(b.x+b.nx*b.wide*side,b.y+b.ny*b.wide*side)
+      .stroke({color,width:b.wide<14 ? 4:width,alpha});
+  }
+  return spine.at(-1);
+}
+
 function tail(g,k,w,age) {
   const u=clamp((age+.23)/.42), a0=w.aim-w.arc/2;
   const end=a0+w.arc*(g.still ? .5:u*u*(3-2*u)), fade=clamp(1-age/.48);
@@ -697,8 +727,12 @@ function tail(g,k,w,age) {
     }
   }
   if(age<-.27 || age>.39) return;
-  // The reviewed cel already contains the complete tail. Track its sweep
-  // only with broken white water at the outer edge of the sector.
+  // The sea follows its own tail round: one heavy whip of water with two thinner ones behind it.
+  const speed=g.still ? .35:4*u*(1-u);
+  if(!g.still) for(const i of [2,1]) if(end-.21*i>a0) whip(g,w,end-.21*i,speed,fade*(.42-.14*i),null);
+  const tip=whip(g,w,end,speed,fade,age);
+  g.part(k.splash,u,tip.x,tip.y,3,fade,null,end);
+  g.part(k.spray,u,tip.x,tip.y,3,fade,null,end+Math.PI/2);
   for(let i=0;i<5;i++) {
     const a=end-.22*i;
     if(a<a0) break;
