@@ -190,3 +190,14 @@ test("full QA grant survives real app settlement, repeated entry and Save/Contin
     assert.equal(data.size, 1);
   } finally { await restored?.dispose(); await app.dispose(); }
 });
+
+// Owner 2026-12-20: easy rivals still pay in full and the original fast clock raises a partner many times faster, so
+// both switches answer on this computer only, like the grant above. main.js cannot be loaded in Node: the text is pinned.
+test("?arenaAi and ?clock=native are read in one place each, behind the same loopback check", () => {
+  const main = fs.readFileSync(new URL("../src/championship/app/main.js", import.meta.url), "utf8");
+  assert.ok(main.includes('aiDifficultyParam: isOriginalLoopbackLocation() ? arenaParams.get("arenaAi") : null,'));
+  assert.equal((main.match(/["']arenaAi["']/g) ?? []).length, 1);
+  assert.ok(main.includes('clockPolicy: isOriginalLoopbackLocation() && new URLSearchParams(location.search).get("clock") === "native" ? "NATIVE" : "REALTIME_V1"'));
+  assert.equal((main.match(/get\(["']clock["']\)/g) ?? []).length, 1);
+  assert.equal((main.match(/clockPolicy:/g) ?? []).length, 1);
+});

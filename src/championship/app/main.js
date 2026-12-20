@@ -5320,7 +5320,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       // ARENA_PERSONALITY_20261201: personalities for auto play; the AI follows the tamer rank (?arenaAi= pins a band for QA).
       personalityOf: (instanceId) => app.getPartnerPersonality?.(instanceId) ?? null,
       tamerRankOf: () => app.getTamerRank?.() ?? 0,
-      aiDifficultyParam: arenaParams.get("arenaAi"),
+      aiDifficultyParam: isOriginalLoopbackLocation() ? arenaParams.get("arenaAi") : null,
       // Arena settlements only mark the save dirty; ask for the write now, so an iOS
       // process kill on the next screen keeps the match (2026-11-16).
       onSyncResult: (match) => {
@@ -5581,7 +5581,7 @@ function boot() {
       cages: RAISING_CAGES,
       // Owner 2026-11-02: the ranch runs on the device's local time (no fast-forward, a night nap 22:00-07:00,
       // up to twelve hours of growth while closed); ?clock=native keeps the original fast clock.
-      clockPolicy: new URLSearchParams(location.search).get("clock") === "native" ? "NATIVE" : "REALTIME_V1"
+      clockPolicy: isOriginalLoopbackLocation() && new URLSearchParams(location.search).get("clock") === "native" ? "NATIVE" : "REALTIME_V1"
     });
     setInterval(syncDayPeriod, 15000);
     document.addEventListener("visibilitychange", syncDayPeriod);
