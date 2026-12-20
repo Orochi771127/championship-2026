@@ -1,3 +1,5 @@
+import { EVENT_FRAMES } from "./storyVnStills.js";
+
 // Objects a scene can put on stage. `file` is the approved picture, painted in the style of the
 // half-body portraits. Until it exists the object stays away and the narration names it.
 const prop = (size, states, anchor = [.5, .5]) => ({ file: null, size, anchor, states: states.split(" ") });
@@ -49,6 +51,6 @@ export const PROP_MARKS = Object.freeze(Object.fromEntries([
 
 export const STORY_VN_STILLS = Object.freeze(Object.fromEntries(
   "cover knot lunch candy writing crown stranger lights signed ming".split(" ").map(id =>
-    [id, { file: id === "lunch" ? "assets/production/story/stills/lunch/laugh.webp" : null,
-      size: id === "lunch" ? [1254, 1254] : [1600, 900], anchor: [.5, .5], states: ["still"] }])
+    [id, { ...EVENT_FRAMES[id], file: id === "lunch" ? "assets/production/story/stills/lunch/laugh.webp" : null,
+      size: id === "lunch" ? [1860, 845] : [1920, 1080], anchor: [.5, .5], states: ["still"] }])
 ));

@@ -657,6 +657,7 @@
     "tests/championship-friends-cases.mjs",
     "tests/championship-story-spine-cases.mjs",
     "tests/championship-story-staging-cases.mjs",
+    "tests/championship-story-stills-cases.mjs",
     "tests/championship-review-findings-cases.mjs",
     "tests/championship-review-gate-cases.mjs"
   ],

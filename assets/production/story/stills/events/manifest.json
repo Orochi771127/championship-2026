@@ -1,0 +1,445 @@
+{
+  "schemaVersion": 1,
+  "rightsStatus": "ORIGINAL_GENERATED",
+  "tool": "image_gen.imagegen",
+  "model": "built-in (model id unavailable)",
+  "source": "20261219-story-nameless / perform/out-stills and perform/out-stills-r2/masters",
+  "prompts": [
+    "perform/out-stills/qa/prompts.json",
+    "perform/out-stills-r2/masters/prompts.json"
+  ],
+  "format": "WebP",
+  "lossless": true,
+  "files": [
+    {
+      "src": "assets/production/story/stills/events/knot-portrait.webp",
+      "size": [
+        1080,
+        1920
+      ],
+      "bytes": 2253268,
+      "sha256": "1d5d8f1d8dca706755c08f0574c3cfe9cc89e142577d8abc20f49f30e9bfd688",
+      "source": "perform/out-stills/knot-portrait.png",
+      "sourceSha256": "24f17b34c82250e31b2359fab75ec1aef0ae1ebed5e04e49c42682661c9b2df7"
+    },
+    {
+      "src": "assets/production/story/stills/events/knot-wide.webp",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 2385300,
+      "sha256": "23467ba30de9c022d66070e02cc6d3839ad4a8c6514a105fea7c0c203f04c920",
+      "source": "perform/out-stills/knot-wide.png",
+      "sourceSha256": "090386f79d1dc1d6a7151d3ce723f1d05eb20b89cc481e4ae7797c28ac6d1c02"
+    },
+    {
+      "src": "assets/production/story/stills/events/candy-portrait.webp",
+      "size": [
+        1080,
+        1920
+      ],
+      "bytes": 2571334,
+      "sha256": "b020b26dfe9a73e67864b4b6f2d14f2285e9a46b6fc031920ea86d00bf9ef984",
+      "source": "perform/out-stills/candy-portrait.png",
+      "sourceSha256": "1220b50ddd35a5e23d8478a3cd587caff12439661298d028e585571ad602af4b"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/sweet.webp",
+      "size": [
+        680,
+        297
+      ],
+      "bytes": 170026,
+      "sha256": "2a35b585c17d29bf63e4731ce3c1513a4dc0a7a1ba745aea7769f6e524641565",
+      "source": "perform/out-stills-r2/masters/layers/sweet.png",
+      "sourceSha256": "1e6e8bf493c63e42c4f59508388bc9825653f52bb9ef1e1692530dabdb34e75b"
+    },
+    {
+      "src": "assets/production/story/stills/events/candy-wide.webp",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 2207972,
+      "sha256": "eba210b9608faadeb88e9bf484de40b241687bfe3f4cd4930a977937578f793c",
+      "source": "perform/out-stills/candy-wide.png",
+      "sourceSha256": "1309489fde6a531d26d0ae8181f1676c906d91ec4374abb3b87a53cab6087d2c"
+    },
+    {
+      "src": "assets/production/story/stills/events/crown-portrait.webp",
+      "size": [
+        1080,
+        1920
+      ],
+      "bytes": 2445356,
+      "sha256": "8732e5f92b38b4bb3a887b6bf753a81346a802947313ddcae17ee3d627891ae0",
+      "source": "perform/out-stills/crown-portrait.png",
+      "sourceSha256": "1745a72cdc0227db13acec45a51ac5cb3fb7c1728ff8eddda33a83a5d4cff63e"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/diadem.webp",
+      "size": [
+        1176,
+        674
+      ],
+      "bytes": 657086,
+      "sha256": "cbb9ae78baf5f5b331020604a2cdccba8588bb62de8fe64dd00027a879916225",
+      "source": "perform/out-stills/layers/diadem.png",
+      "sourceSha256": "0558ff6391d3c3a0164ea1ec36ea889f46826aa25c9de0ae78a145995d441c83"
+    },
+    {
+      "src": "assets/production/story/stills/events/crown-wide.webp",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 2488370,
+      "sha256": "68b8644c5ace233041cb8826e48ace7ae87c6f52c87186bdddf2acf77687b1d4",
+      "source": "perform/out-stills/crown-wide.png",
+      "sourceSha256": "034ca0d0288f396f07656fc0fc99e9926a3d050cd5e61b3bca0d3ae2bee9a9ba"
+    },
+    {
+      "src": "assets/production/story/stills/events/cover-portrait.webp",
+      "size": [
+        1080,
+        1920
+      ],
+      "bytes": 2328642,
+      "sha256": "449766c95db16a00a65495cffdd961dfaca3757866799131084ca028b2769f0a",
+      "source": "perform/out-stills/cover-portrait.png",
+      "sourceSha256": "7001c746c02d3d63dc620928cf6faaf2030a6fc5bbe1a1fa80b2b73c458d377a"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/tag.webp",
+      "size": [
+        1692,
+        588
+      ],
+      "bytes": 1177164,
+      "sha256": "88c7f89e43e55efe132c1530f8388fa5aae9fefc5f16e70316aa62df70da9335",
+      "source": "perform/out-stills/layers/tag.png",
+      "sourceSha256": "7f90a0484de76e07c1824076453726c352d98d3b3bf2b6afdedbab757b0b1c8d"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/claw.webp",
+      "size": [
+        1669,
+        873
+      ],
+      "bytes": 1113214,
+      "sha256": "3f5050c22b2d846df168233d154588c31b57a579845210be16cea15b1b59a1e8",
+      "source": "perform/out-stills/layers/claw.png",
+      "sourceSha256": "a90cd8b71ef8baa001a224bf54c340ae48757cd475f35aa98edbc63f27564040"
+    },
+    {
+      "src": "assets/production/story/stills/events/cover-wide.webp",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 2365024,
+      "sha256": "e291ec280bd5dfbdcfd92543a0e632c8d383080fc39f3416dbdfd3eb1e94218e",
+      "source": "perform/out-stills/cover-wide.png",
+      "sourceSha256": "db49fb381a7af7e24b1fe6057d5239fa6e7bb283017b7f66fc7d6994da1ae231"
+    },
+    {
+      "src": "assets/production/story/stills/events/stranger-portrait.webp",
+      "size": [
+        1080,
+        1920
+      ],
+      "bytes": 1825860,
+      "sha256": "2113d1836edaa77fa6bb969cf492afdab5d2b0c918e7b238029cfa7ac860da2f",
+      "source": "perform/out-stills/stranger-portrait.png",
+      "sourceSha256": "2a57b8283f27b436d5f33464a3a0ef506c9754d1e39d0a1af5b9faad0261a1f8"
+    },
+    {
+      "src": "assets/production/story/stills/events/stranger-wide.webp",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 1824788,
+      "sha256": "ba25374fae1e426d2a060e7234e146f8ed533bb157b41b2cbb0517df2853d424",
+      "source": "perform/out-stills/stranger-wide.png",
+      "sourceSha256": "45180ee8be76a4b8495558d79283d428ed93f9378f72e9ac42bc1b37a8a9f66d"
+    },
+    {
+      "src": "assets/production/story/stills/events/writing-portrait.webp",
+      "size": [
+        1080,
+        1920
+      ],
+      "bytes": 1982526,
+      "sha256": "60c56de499615ad6c135b4ae09b7060e28f57dadd76a46edf751578d865e3986",
+      "source": "perform/out-stills/writing-portrait.png",
+      "sourceSha256": "e7441c315d389662fcd04691245cb978ce367ace93b5e7523e9b658947e81e35"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/gauze.webp",
+      "size": [
+        2124,
+        580
+      ],
+      "bytes": 1450248,
+      "sha256": "01a0c40e58bc85097595253668b981dcc639160716eb08422f3da918bc428f1b",
+      "source": "perform/out-stills/layers/gauze.png",
+      "sourceSha256": "d4e5b049cd784fcb6cba8ecf5abdbbd79e8c6dead4571938fa1efbcff7c4d0da"
+    },
+    {
+      "src": "assets/production/story/stills/events/writing-wide.webp",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 1880240,
+      "sha256": "5e77d3fc367ff948aa77de6d6e821ba5c61573237d4ecd52dcddbf040f5267a8",
+      "source": "perform/out-stills/writing-wide.png",
+      "sourceSha256": "a0b53b55237e8cc1fc881b8b89d77864879e120419e19ff6bb745c27a67d9526"
+    },
+    {
+      "src": "assets/production/story/stills/events/lights-portrait.webp",
+      "size": [
+        1080,
+        1920
+      ],
+      "bytes": 1230660,
+      "sha256": "5ae1569ec3722db77846a551f42a8cc1fde7dc7b24ae0988f5fe20544715e5cd",
+      "source": "perform/out-stills/lights-portrait.png",
+      "sourceSha256": "eecd9f50c51597ef7aefbf6a1dadaa598a33d6797622967039afa652acab0f6a"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/lights-portrait-entrance.webp",
+      "size": [
+        636,
+        279
+      ],
+      "bytes": 239410,
+      "sha256": "6df6d0af26f7110e44d072f94d16c5c38a1fac7bd64afe60fa563f01c2e0ebd5",
+      "source": "perform/out-stills/layers/lights-portrait-entrance.png",
+      "sourceSha256": "58e22dd8da32772e0701b3ec14508db1b6ac69dfa9cee4d47a422f689b18a272"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/lights-portrait-roots.webp",
+      "size": [
+        434,
+        754
+      ],
+      "bytes": 477300,
+      "sha256": "120874a38eec5e38cb2054b6c51a4062ab60e9177be7e6b02eeedd0e16b9c6c7",
+      "source": "perform/out-stills/layers/lights-portrait-roots.png",
+      "sourceSha256": "abec5503d6ca8c7692b9a1415ee46d45e23e3739add87277b1b009afa1ac446f"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/lights-portrait-steps.webp",
+      "size": [
+        544,
+        697
+      ],
+      "bytes": 541776,
+      "sha256": "44cd116a6efe31a7f121980c48dfc2efe4237433b55652661518a7263015fc60",
+      "source": "perform/out-stills/layers/lights-portrait-steps.png",
+      "sourceSha256": "71623c9fca06107756f67fac7a2c2e3586b8d230345d6579d53fe69757a60ee5"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/lights-portrait-foot.webp",
+      "size": [
+        456,
+        705
+      ],
+      "bytes": 454990,
+      "sha256": "247340391764222590944381ac39b1e61326e921efcd8006fc2cad8ac8cd5513",
+      "source": "perform/out-stills/layers/lights-portrait-foot.png",
+      "sourceSha256": "dbf756407b54f46f80dde51f38f4092877d1f7ab180abfe7337d6674ec46c15c"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/lights-portrait-shield.webp",
+      "size": [
+        598,
+        1110
+      ],
+      "bytes": 900720,
+      "sha256": "4c56a375e1c962d1ce83182b66dad81e5b55e147da23c57fcace0d9f299db021",
+      "source": "perform/out-stills/layers/lights-portrait-shield.png",
+      "sourceSha256": "0e21076a1d85299c936a1cdfa768183179b7713acc33965efd2936b703c8103b"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/lights-portrait-far.webp",
+      "size": [
+        669,
+        1120
+      ],
+      "bytes": 1013684,
+      "sha256": "e95f7caf8d5c1d1da6a957886bcf14ef8382e580ab778afd8c3fcfa5733048e0",
+      "source": "perform/out-stills/layers/lights-portrait-far.png",
+      "sourceSha256": "637884c88bb2b7d3fa04651e43191f516dd51bd56b33f7ab9283eff0b7046254"
+    },
+    {
+      "src": "assets/production/story/stills/events/lights-wide.webp",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 1302514,
+      "sha256": "af09fb5488320fe668eed9ec43c66ed9ad729dc00d69e86828c15b279460ff40",
+      "source": "perform/out-stills/lights-wide.png",
+      "sourceSha256": "9c1784c2715aab10a21eee573a23bb3dc2e9b4340665e5c06e32e894cecff1ca"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/lights-wide-entrance.webp",
+      "size": [
+        824,
+        256
+      ],
+      "bytes": 301730,
+      "sha256": "6c2426281e836307bd9e6921b1e503e23704caa9c91a9c1d8576086928498f8b",
+      "source": "perform/out-stills/layers/lights-wide-entrance.png",
+      "sourceSha256": "5f38e2a0672a9ba5f4e801f5d477286985cd05ff459df0ebb0478dd56236aadb"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/lights-wide-roots.webp",
+      "size": [
+        515,
+        992
+      ],
+      "bytes": 725874,
+      "sha256": "c5b83b0f6dda5cc74b6efc665dbf77b4302f1d630b7e2e6b94c9c7857a7f3c92",
+      "source": "perform/out-stills/layers/lights-wide-roots.png",
+      "sourceSha256": "896e407dfec3aa30c815f299cf0e9853325e89d07c876224b8959f37d466c014"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/lights-wide-steps.webp",
+      "size": [
+        600,
+        949
+      ],
+      "bytes": 800220,
+      "sha256": "b34dadc3cc4a0b02f8205f0ad2730e5323b1944daf44a2c82aac401c2f26541c",
+      "source": "perform/out-stills/layers/lights-wide-steps.png",
+      "sourceSha256": "47c7a7424109e9c8347449782c5b3823d6522b6fc44e59313cd9688a08406329"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/lights-wide-foot.webp",
+      "size": [
+        628,
+        947
+      ],
+      "bytes": 812188,
+      "sha256": "4b7711cae84bc16bbaf90081080f733086b22ab431362c08013949ad8e0c9e10",
+      "source": "perform/out-stills/layers/lights-wide-foot.png",
+      "sourceSha256": "640505befac7e72d4df1525bf232d8c644b7f13ea51e966a1f5f7a70d6b612d5"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/lights-wide-shield.webp",
+      "size": [
+        598,
+        966
+      ],
+      "bytes": 781906,
+      "sha256": "06126703faad59715f4c75113a958a0677161b8bce448a5172f0fce2955fcf0b",
+      "source": "perform/out-stills/layers/lights-wide-shield.png",
+      "sourceSha256": "636b252efe8b326c82dda61e0938518b98d19c2280719e8173a9909e1b6df643"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/lights-wide-far.webp",
+      "size": [
+        528,
+        997
+      ],
+      "bytes": 723428,
+      "sha256": "9741770d084e8d3735f63d287fee8fcb279e53227c6176f33a6711a7337d7192",
+      "source": "perform/out-stills/layers/lights-wide-far.png",
+      "sourceSha256": "2608404d923919192609cebab5575154fae928f7a09363e8f72a669ae1b67d21"
+    },
+    {
+      "src": "assets/production/story/stills/events/signed-portrait.webp",
+      "size": [
+        1080,
+        1920
+      ],
+      "bytes": 2064842,
+      "sha256": "2b88265a7e252f1e51f2bbe175b62e7e5292f0b703059d260e26c37f9311d0b3",
+      "source": "perform/out-stills/signed-portrait.png",
+      "sourceSha256": "de7a384106e3f991bb7e30e7f08bc7d67336c62d7c2eef2feef824343ff4e7b3"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/pen.webp",
+      "size": [
+        1143,
+        1149
+      ],
+      "bytes": 235090,
+      "sha256": "1f50a8c22584ea7d080fa5ff9e742ad99b536086493637de32d6e94cd4728417",
+      "source": "perform/out-stills/layers/pen.png",
+      "sourceSha256": "3e08988d2ee068823d74f25a5f49969257d90af6b30134f7d70dead48925eef9"
+    },
+    {
+      "src": "assets/production/story/stills/events/signed-wide.webp",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 2122440,
+      "sha256": "10f78753e733fea8f5d0419e29b5647424cdbf230f8eeaac479dbed0a50e1bf3",
+      "source": "perform/out-stills/signed-wide.png",
+      "sourceSha256": "1a9fd9544fe4f545ef66643977f116dd12e99538220f635b867db8c111a461b5"
+    },
+    {
+      "src": "assets/production/story/stills/events/ming-portrait.webp",
+      "size": [
+        1080,
+        1920
+      ],
+      "bytes": 2290194,
+      "sha256": "cb7598c1aba512eaf24534ccbb4ba9cca117877767494389bdb14254eebb261b",
+      "source": "perform/out-stills-r2/masters/ming-portrait.png",
+      "sourceSha256": "410a6c32d8d48b70cc0edbe81a9d8158490d449f05378fa7fff04ebc27b028ad",
+      "editInputs": [
+        {
+          "source": "perform/out-stills/ming-portrait.png",
+          "sha256": "9fdef956158f04d0827b109356f8f01dde850ecfeb8ea901079d3a9dba33fc80"
+        }
+      ]
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/sun.webp",
+      "size": [
+        404,
+        564
+      ],
+      "bytes": 215814,
+      "sha256": "190514b897c6d4432430e6b35a611fb7e7ab6a13ec3c130955baa704cb772a7a",
+      "source": "perform/out-stills/layers/sun.png",
+      "sourceSha256": "db1c327779f37deec625ebbf776d500b3b1afd574778374870f3c8c5d5206155"
+    },
+    {
+      "src": "assets/production/story/stills/events/layers/moon.webp",
+      "size": [
+        404,
+        564
+      ],
+      "bytes": 218312,
+      "sha256": "de02a2f93337e43cc9062221418c9205bf9788efb7bc75538e6219940bc08738",
+      "source": "perform/out-stills/layers/moon.png",
+      "sourceSha256": "94fedb6dc596847b8ef329cc5ffa7144a7dfbd9520384900754e76bdef6c2046"
+    },
+    {
+      "src": "assets/production/story/stills/events/ming-wide.webp",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 2242990,
+      "sha256": "58f198d79d15ec122cb6d4c322dc1743a0eb834270dd824a358f01063201d569",
+      "source": "perform/out-stills-r2/masters/ming-wide.png",
+      "sourceSha256": "0743bef0a210f4d0095592d0a8a37a09e3075bbcea1626f2bba6c69a0c7823e5",
+      "editInputs": [
+        {
+          "source": "perform/out-stills/ming-wide.png",
+          "sha256": "d9bee01e04f7f721d85b1fc3f9f05952012218233669684b81d6e771757f58dd"
+        }
+      ]
+    }
+  ]
+}

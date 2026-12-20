@@ -148,3 +148,51 @@
 @media (orientation: portrait) and (max-height: 685px) {
   .cm-vn-lunch__controls { top: auto; bottom: calc(14px + var(--vn-safe-b)); }
 }
+
+/* The full-page inserts sit below the theatre's existing controls and log. */
+.cm-vn-still {
+  position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none;
+  container-type: size; background: #000;
+}
+.cm-vn-still__art, .cm-vn-still__seat {
+  position: absolute; width: 100%; height: 100%; inset: 0;
+}
+.cm-vn-still__art > * {
+  position: absolute; max-width: none; background-size: 100% 100%; user-select: none;
+}
+.cm-vn-still__art [data-layer="sweet"] { filter: drop-shadow(0 2px 2px #581d0d88); }
+.cm-vn-still__seat .cm-vn-actor {
+  left: 76%; top: 74%; transform: none !important;
+}
+.cm-vn-still__seat .cm-vn-actor__tag, .cm-vn-still__seat .cm-vn-actor__bubble { visibility: hidden; }
+.cm-vn-still__seat .cm-vn-actor__body { animation: none !important; }
+.cm-vn-still[data-still="cover"] .cm-vn-actor { left: 54%; top: 62%; }
+.cm-vn-still[data-still="cover"] [data-layer="claw"] { z-index: 3; }
+@media (orientation: portrait) {
+  .cm-vn-still__art {
+    width: max(100%, 49cqh); left: 50%; translate: -50% 0;
+  }
+  .cm-vn-still[data-still="cover"] .cm-vn-actor { left: 58%; top: 54%; }
+  .cm-vn-still[data-still="stranger"] .cm-vn-actor { left: 72%; top: 71%; }
+}
+@media (orientation: landscape) {
+  .cm-vn-still__art { height: clamp(100%,56.25cqw,109%); top: 50%; translate: 0 -50%; }
+  .cm-vn:has(.cm-vn-still) .cm-vn__box {
+    height: auto; max-height: var(--vn-box-h); padding: 20px 20px 10px;
+  }
+  .cm-vn:has(.cm-vn-still[data-still="writing"]) .cm-vn__choices { bottom: var(--vn-safe-b); }
+  .cm-vn-lunch[data-shot="F"] .cm-vn-lunch__frame { inset: 0; overflow: hidden; }
+  .cm-vn-lunch__group {
+    width: max(100cqw, 220.12cqh); aspect-ratio: 1860 / 845;
+  }
+  .cm-vn-lunch__group .cm-vn-lunch__tray { top: 86.4%; left: 40%; width: 16.5%; }
+  .cm-vn-lunch__seat { width: 100%; height: 100%; aspect-ratio: auto; }
+  .cm-vn-lunch__seat .cm-vn-actor { top: 93%; left: 18%; }
+  .cm-vn-lunch__group .cm-vn-window-snow { clip-path: polygon(5% 2%,95% 2%,95% 30%,71% 30%,62% 11%,55% 14%,50% 23%,43% 25%,35% 11%,28% 11%,23% 30%,5% 30%); }
+  .cm-vn-lunch__group .cm-vn-window-snow__pane { left: 32%; width: 34%; height: 31%; }
+  .cm-vn-lunch__group .cm-vn-window-snow__pane:first-child { left: 5%; width: 27%; }
+  .cm-vn-lunch__group .cm-vn-window-snow__pane:last-child { display: block; left: 66%; width: 29%; }
+  .cm-vn:has(.cm-vn-lunch[data-shot="F"]:not([hidden])) .cm-vn__box {
+    left: 55%; bottom: var(--vn-safe-b); min-height: 0; height: auto; padding: 21px 16px 12px;
+  }
+}

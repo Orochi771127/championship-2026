@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "rightsStatus": "ORIGINAL_GENERATED",
-  "source": "20261219-story-nameless / perform/out-lunch/masters and perform/out-lunch-r2/masters",
+  "source": "20261219-story-nameless / perform/out-lunch/masters and perform/out-lunch-r2/masters and perform/out-stills-r2/masters",
   "tool": "image_gen.imagegen",
   "model": "built-in (model id unavailable)",
   "format": "WebP",
@@ -66,17 +66,19 @@
     {
       "src": "assets/production/story/stills/lunch/laugh.webp",
       "size": [
-        971,
-        971
+        1860,
+        845
       ],
-      "bytes": 1377436,
-      "sha256": "e953f99ad79a072da45f3c6c9f7144521027cbb99b90339102879fa551cea7c8",
-      "source": "perform/out-lunch-r2/masters/laugh.png",
-      "sourceSha256": "66f11767c97525209da4f6572cfe9da60ddfc8919d29a8f536cdb3dcf0d41be1",
-      "derivedFrom": {
-        "source": "perform/out-lunch-r2/masters/laugh-portrait.png",
-        "crop": "971x971+0+414"
-      }
+      "bytes": 2105754,
+      "sha256": "4a72eb22e4eafef7d20e715a17cca92152f33958dcfa6e1fd5a24152706010bb",
+      "source": "perform/out-stills-r2/masters/laugh.png",
+      "sourceSha256": "81ebc2847d539ec156f6058bcf113a93116dc4fb538c434fe8ae9257cb01eb03",
+      "editInputs": [
+        {
+          "source": "perform/out-lunch-r2/masters/laugh.png",
+          "sha256": "66f11767c97525209da4f6572cfe9da60ddfc8919d29a8f536cdb3dcf0d41be1"
+        }
+      ]
     },
     {
       "src": "assets/production/story/stills/lunch/rin.webp",
@@ -268,6 +270,27 @@
         {
           "source": "perform/out-lunch/masters/laugh.png",
           "sha256": "da27b00fa8535bea2888cb228469382f5c8b7b8812e44655a25bdd99e255e4c5"
+        }
+      ]
+    },
+    {
+      "src": "assets/production/story/stills/lunch/mountains.webp",
+      "size": [
+        1536,
+        1024
+      ],
+      "bytes": 1462960,
+      "sha256": "9aa1e4e4839d348dc9a127d43b8308f7a52c215ea43793819423faae8b0a944a",
+      "source": "perform/out-stills-r2/masters/mountains.png",
+      "sourceSha256": "75d24900d3e201bbc28b678a8471692b7a1371fccbac0df46101efd9ff66482d",
+      "editInputs": [
+        {
+          "source": "perform/out-lunch-r2/masters/snow-train.png",
+          "sha256": "97d4983af1e24371872ad42a5a526a6024131462667620602d59d22ff16b0b33"
+        },
+        {
+          "source": "perform/out-lunch-r2/masters/laugh.png",
+          "sha256": "66f11767c97525209da4f6572cfe9da60ddfc8919d29a8f536cdb3dcf0d41be1"
         }
       ]
     }

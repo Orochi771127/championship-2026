@@ -26,7 +26,8 @@ module.exports = async function lunchFrame(page, key) {
   if (n === 13) check(/\/train\./.test(src) && !snow, "A must show the sea");
   if (n >= 16 && n <= 29) check(table?.width >= width && table?.height >= height, "table must cover the windows");
   if (n >= 31 && n <= 48) {
-    check(src.endsWith("/snow-train.webp") && result.backdrop.includes("snow-train.webp") && !clip, "snowy view lost");
+    const landscape = n < 33 ? "snow-train.webp" : "mountains.webp";
+    check(src.endsWith("/"+landscape) && result.backdrop.includes(landscape) && !clip, "snowy view lost");
     check(snow?.width && snow.height, "window flakes missing");
     const owner = n <= 32 ? "cm-vn-lunch__windows" : n <= 35 ? "cm-vn-lunch__group" : "cm-vn-scene__plate";
     check(result.snowHost === owner, "flakes not on the current window");
@@ -38,12 +39,13 @@ module.exports = async function lunchFrame(page, key) {
       check(Math.abs(result.frame.top - top) < 1 && Math.abs(result.frame.bottom - bottom) < 1, "frame gap");
       check(result.file.endsWith("laugh-portrait.webp"), "portrait art");
       check(photo.top <= top + 1 && photo.bottom >= bottom - 1 && photo.left <= 1 && photo.right >= width - 1, "empty band");
-    } else check(Math.abs(photo.width - photo.height) < 1, "landscape framing changed");
+    } else check(photo.width >= width-1 && photo.height >= height-1 && photo.left <= 1 && photo.top <= 1, "full-bleed landscape");
     // Safe rectangles around Rin, Lava, Subaru and the knight, as fractions of the painted file.
     const faces = portrait ? [[.10,.36,.33,.50],[.30,.44,.47,.54],[.48,.42,.71,.55],[.79,.48,.94,.56]]
-      : [[.11,.17,.32,.40],[.31,.35,.47,.47],[.49,.29,.71,.48],[.8,.38,.94,.50]];
-    const right = portrait ? width : (await page.locator(".cm-vn__box").boundingBox()).x;
-    const visible = (l,t,r,b) => l >= -1 && r <= right+1 && t >= (portrait ? top-1 : 0) && b <= (portrait ? bottom+1 : height);
+      : [[.26,.23,.38,.44],[.40,.33,.49,.50],[.54,.29,.66,.50],[.71,.35,.81,.52]];
+    const right = width;
+    const dialogue = await page.locator(".cm-vn__box").boundingBox();
+    const visible = (l,t,r,b) => l >= -1 && r <= right+1 && t >= (portrait ? top-1 : 0) && b <= (portrait ? bottom+1 : height) && (portrait || !dialogue || r <= dialogue.x || b <= dialogue.y);
     for (const [i,[l,t,r,b]] of faces.entries()) {
       check(visible(photo.x+l*photo.width, photo.y+t*photo.height, photo.x+r*photo.width, photo.y+b*photo.height), "face "+i);
     }

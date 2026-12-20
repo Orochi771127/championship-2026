@@ -198,7 +198,8 @@ export function createLunchScene({ doc, host, clock, audio, reduced, auto, text,
     tray.style.transform = ""; group.append(tray);
     restore = takePartner?.(seat);
     await play(ms, t => {
-      group.style.transform = `translateX(${(1-ease(t))*-72}%) scale(${.95+.05*ease(t)})`;
+      const travel = root.clientWidth > root.clientHeight ? 0 : 1;
+      group.style.transform = `translateX(${(1-ease(t))*-72*travel}%) scale(${1+(.05-.05*ease(t))*(1-2*travel)})`;
     });
     if (skip || reduced || root.hidden) return;
     let elapsed = 0;

@@ -254,7 +254,7 @@ export const STORY_VN_CHAPTERS = freezeDeep({
       { type: "cutin", who: "partner", mood: "shock" },
       { type: "act", who: "partner", action: "jump" },
       { type: "line", speaker: "partner", mood: "shock", voice: "shout", body: "lean", key: "NM_CH02_21" },
-      { type: "still", id: "cover", ms: 360 },
+      { type: "still", id: "cover", ms: 1850 },
       { type: "act", who: "partner", action: "hit" },
       { type: "act", who: "partner", action: "down" },
       { type: "prop", id: "tag", do: "drop", from: "air", to: "player", by: "partner", ms: 220 },
