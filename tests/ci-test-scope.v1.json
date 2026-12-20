@@ -32,6 +32,7 @@
     "tests/championship-stage-mechanics-cases.mjs",
     "tests/championship-boss-fight-cases.mjs",
     "tests/championship-boss-foot-cases.mjs",
+    "tests/championship-boss-pixel-cases.mjs",
     "tests/championship-boss-shield-cases.mjs",
     "tests/championship-boss-spear-cases.mjs",
     "tests/championship-boss-lamp-cases.mjs",

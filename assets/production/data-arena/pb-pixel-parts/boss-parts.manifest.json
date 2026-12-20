@@ -1,0 +1,127 @@
+{
+  "boss-caldera": {
+    "rightsStatus": "ORIGINAL_CREATED",
+    "generator": "image_gen (built-in, model unspecified)",
+    "reference": "boss-grove original 13 frames",
+    "tools": [
+      "generate2dsprite",
+      "pxl-pixel-art"
+    ],
+    "sources": {
+      "vent": "eff31af201b6d7d90d2228e2735283cc68bd991f5acad0bcec59f8f14d1a41b7",
+      "seam": "eff31af201b6d7d90d2228e2735283cc68bd991f5acad0bcec59f8f14d1a41b7",
+      "print": "36cde689f420f8de7fbe2fb7abd37b28d1011f0a5f2891c1b9b477397e2c6ade",
+      "slab": "eff31af201b6d7d90d2228e2735283cc68bd991f5acad0bcec59f8f14d1a41b7",
+      "rim": "eff31af201b6d7d90d2228e2735283cc68bd991f5acad0bcec59f8f14d1a41b7",
+      "plate": "ea596be6461541556ba64358ac15b07d84cfcf5cf4efe48b674927c1cee57a8d"
+    },
+    "r2Sources": {
+      "eruption": "23cf910aa8947ade1324a276d81800e4c084380ce2cbe9c5acfdd2f5f79e797e",
+      "vent": "eff31af201b6d7d90d2228e2735283cc68bd991f5acad0bcec59f8f14d1a41b7",
+      "ground": "6c0cd061eaa8c94763539ef4134bd78b245c9e3dea9f221419f9e9dd1d2db262",
+      "chips": "236a57a8e938ecea39239f64ac01b56d9bb215fd505aa8903ac29a44cf859e73"
+    }
+  },
+  "boss-common": {
+    "rightsStatus": "ORIGINAL_CREATED",
+    "generator": "image_gen (built-in, model unspecified)",
+    "reference": "boss-grove original 13 frames",
+    "tools": [
+      "generate2dsprite",
+      "pxl-pixel-art"
+    ],
+    "sources": {
+      "aegis": "f5caec51640fdec451adfbe7ca811a69b3bd2bce5c0a1acc68af4563ad51c3ef",
+      "roll": "f29df087ee68abb0f8f05505c119d7a4471710c8d43972a9bf99c4560c81d32a",
+      "hit": "ea596be6461541556ba64358ac15b07d84cfcf5cf4efe48b674927c1cee57a8d",
+      "fleck": "ea596be6461541556ba64358ac15b07d84cfcf5cf4efe48b674927c1cee57a8d",
+      "fall": "f29df087ee68abb0f8f05505c119d7a4471710c8d43972a9bf99c4560c81d32a"
+    },
+    "r2Sources": {
+      "ward": "f7799b2422d4eafd6fa56af7cd3f48dcc442abf3a629d1508b8a9829dc72d36a"
+    }
+  },
+  "boss-grove": {
+    "rightsStatus": "ORIGINAL_CREATED",
+    "generator": "image_gen (built-in, model unspecified)",
+    "reference": "boss-grove original 13 frames",
+    "tools": [
+      "generate2dsprite",
+      "pxl-pixel-art"
+    ],
+    "sources": {
+      "briar": "6d176736cfec9c1d1749e47d5945ff4e0e61616c151222037964c5bae2ce5874",
+      "seam": "0c90d772733c078e1f6e0bbfd95074d37e4598e2fae8fdd6d98baf16c3a9376f",
+      "shore": "0c90d772733c078e1f6e0bbfd95074d37e4598e2fae8fdd6d98baf16c3a9376f",
+      "rim": "6d176736cfec9c1d1749e47d5945ff4e0e61616c151222037964c5bae2ce5874",
+      "plate": "ea596be6461541556ba64358ac15b07d84cfcf5cf4efe48b674927c1cee57a8d"
+    },
+    "r2Sources": {
+      "forest": "901d726be0415d7503f97db809ed538d7f14190adcb88e56c3acebd383e22c10",
+      "root": "6d176736cfec9c1d1749e47d5945ff4e0e61616c151222037964c5bae2ce5874",
+      "ground": "6c0cd061eaa8c94763539ef4134bd78b245c9e3dea9f221419f9e9dd1d2db262",
+      "chips": "236a57a8e938ecea39239f64ac01b56d9bb215fd505aa8903ac29a44cf859e73"
+    }
+  },
+  "boss-oath": {
+    "rightsStatus": "ORIGINAL_CREATED",
+    "generator": "image_gen (built-in, model unspecified)",
+    "reference": "PB original boss-grove, tide, common, caldera. Species 153, 180, 222. See sources.json",
+    "tools": [
+      "generate2dsprite",
+      "pxl-pixel-art"
+    ],
+    "sources": {
+      "bloom": "2c9f64fd2ffa15e95a2f7adf92891c3e1a30aad75ac129639e068fea12398b18",
+      "crest": "e2fca444c308e01bddcb38345495d30ee7d538d7b59f71c9573f58887e8b99c0",
+      "floe": "a35a15185a49532272d2e8015974c8d4474f921b0a6e812ad15e3e4b2206a36f",
+      "floor": "21bae8765af62c119b7fd80b786524556514dfb408440a6d837721e3d8e5b414",
+      "gouge": "e3f9ac747609c88ac6a695bce744d8d25761572c6ba63e8ef36c4bedc5d91932",
+      "groove": "bd6141fdc42dec8912c77371658894d0fa7e7981b5c67ec2420c19359ca4ff46",
+      "pillar": "60d5aea603eb8cf31fac0df3d26c658e774e4afd599e34e64af1d6931eaa9f62",
+      "powder": "6e3540e1a1ff668ea3f3d4338185efc2d2c04017941389074b6652302cf4d3bf",
+      "rim": "4243a6fc38fb953390c510ac3fd92ad259d60bcc1297732ea806f33f5c58a46e",
+      "shiver": "1de7f978b179f5be820e3e54a585ef644860ca50282415ee01c2afb02c9bcd91",
+      "slam": "b53e1881abc10d92cb1ca5a61167b2feb2f09e8bc6647db40e60f01752c39726",
+      "snow": "8d4a329e10a54b995337f0ef55c62408b7b00c59a18f4aae63b8f09bf9dc3e2d",
+      "spike": "0f62eca8e466d851336053a2c35b536534c23fb67c9591bebaa5a02423685cf1",
+      "spire": "a0c59b9fe07736d4e3d04f93482e9de8c882d28bd742821cb00f4da92b9d93d3",
+      "sweep": "c2c0c5ec3d5a5de7adec45647b497864ec2b67108a3987d614bdc163028e82db",
+      "wall": "f2e92172e82d6c6527590bf8bfb704b3a9705c376e8bad70e6a22d0cdf8721f9",
+      "wobble": "c1989ffa6b8e63bd0c5f01bbb090228fca6c033195da2686f014303481777f0d"
+    },
+    "r2Sources": {
+      "gouge": "e3f9ac747609c88ac6a695bce744d8d25761572c6ba63e8ef36c4bedc5d91932",
+      "powder": "6e3540e1a1ff668ea3f3d4338185efc2d2c04017941389074b6652302cf4d3bf",
+      "shiver": "1de7f978b179f5be820e3e54a585ef644860ca50282415ee01c2afb02c9bcd91",
+      "wobble": "c1989ffa6b8e63bd0c5f01bbb090228fca6c033195da2686f014303481777f0d"
+    },
+    "heldFrames": "hand* are 1:2 nearest integer decimations of the supplied shield cels. Native PB anchors at half resolution.",
+    "separation": "seam0..2 keep the largest connected fissure of floor0..2 (three dark palette entries). held keeps the connected shield of handSlam 0.",
+    "groups": "wall0..2 interlock heave, palisade and breaker at original density with the middle row mirrored."
+  },
+  "boss-tide": {
+    "rightsStatus": "ORIGINAL_CREATED",
+    "generator": "image_gen (built-in, model unspecified)",
+    "reference": "boss-grove original 13 frames",
+    "tools": [
+      "generate2dsprite",
+      "pxl-pixel-art"
+    ],
+    "sources": {
+      "geyser": "98a3ef50521b75c813ea743b9ac00345f4254ad000e8d977237cdbc881fc2a86",
+      "seam": "f18921fbd5dd9aecbcaaa817b21b16831addf9eba242c6615bafc79705396659",
+      "fin": "03dd2918c8db7d231895f895ac4806825221b958b25089205ca1635327feb271",
+      "bank": "3e8153098759dd3ca66186100ecc302c42516d42cc7e02936d8e91c7d08c5d2c",
+      "rim": "98a3ef50521b75c813ea743b9ac00345f4254ad000e8d977237cdbc881fc2a86",
+      "plate": "ea596be6461541556ba64358ac15b07d84cfcf5cf4efe48b674927c1cee57a8d"
+    },
+    "r2Sources": {
+      "breaker": "06bf9301f8486d53d971cbb5c33f782fbcb12f01d185c4788c7628475e3115f9",
+      "wave": "98a3ef50521b75c813ea743b9ac00345f4254ad000e8d977237cdbc881fc2a86",
+      "ground": "6c0cd061eaa8c94763539ef4134bd78b245c9e3dea9f221419f9e9dd1d2db262",
+      "chips": "236a57a8e938ecea39239f64ac01b56d9bb215fd505aa8903ac29a44cf859e73",
+      "bolt": "f18921fbd5dd9aecbcaaa817b21b16831addf9eba242c6615bafc79705396659"
+    }
+  }
+}
