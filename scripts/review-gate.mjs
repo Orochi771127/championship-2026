@@ -6,8 +6,8 @@
 // Who counts as a reviewer: the automatic one (REVIEW_BOTS), a collaborator other than the pull request's author, or an
 // agent that had not seen the work. That agent has no account of its own, so its result is a comment from the author's
 // account that starts with "Independent review of <commit>: <number> findings".
-// What counts as answered: a thread that is resolved or where the author's side had the last word; for findings written
-// as a comment (the independent review, and some of the automatic ones), a later comment that starts with "Review answers".
+// What counts as answered: a thread that is resolved or where the author had the last word; for findings written as a
+// comment or in the text of a review, a later comment that starts with "Review answers" and is not the reviewer's own.
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
@@ -27,11 +27,12 @@ const plain = text => text.replace(/<[^>]*>|!\[[^\]]*\]\([^)]*\)|https?:\/\/\S+/
 export function reviewState(pull, now = Date.now()) {
   const author = loginOf(pull), comments = pull.comments.nodes, commits = pull.commits.nodes.map(node => node.commit), open = [], reviewed = [], waiting = [];
   const bot = item => REVIEW_BOTS.includes(loginOf(item)), ours = item => loginOf(item) === author || (TRUSTED.has(item.authorAssociation) && !bot(item));
+  const answered = review => comments.some(comment => ours(comment) && loginOf(comment) !== loginOf(review) && ANSWERS.test(comment.body) && Date.parse(comment.createdAt) > Date.parse(review.submittedAt));
   const answeredAfter = at => comments.some((comment, index) => index > at && ours(comment) && ANSWERS.test(comment.body));
 
   for (const thread of pull.reviewThreads.nodes) {
     const said = thread.comments.nodes;
-    if (!said.length || thread.isResolved || (said.length > 1 && ours(said.at(-1)))) continue;
+    if (!said.length || thread.isResolved || (said.length > 1 && loginOf(said.at(-1)) === author)) continue;
     const line = thread.line ?? thread.originalLine;
     open.push({ where: `${thread.path}${line ? `:${line}` : ''}`, text: plain(said[0].body), url: said[0].url });
   }
@@ -61,7 +62,13 @@ export function reviewState(pull, now = Date.now()) {
   const last = new Map();
   for (const review of pull.reviews.nodes) {
     if (loginOf(review) === author || !(bot(review) || ours(review))) continue;
-    if (['APPROVED', 'COMMENTED', 'CHANGES_REQUESTED'].includes(review.state)) reviewed.push({ by: loginOf(review), commit: review.commit?.oid ?? null, clean: false });
+    // The automatic reviewer's text only introduces its threads; a person's may hold the findings themselves.
+    const inThreads = pull.reviewThreads.nodes.some(thread => thread.comments.nodes[0]?.pullRequestReview?.id === review.id);
+    const inText = review.state === 'COMMENTED' && !bot(review) && Boolean(review.body?.trim());
+    if (inText && !answered(review)) open.push({ where: 'review', text: plain(review.body), url: review.url });
+    // A reply in a thread also arrives as a review, with no text and no thread of its own: that is not one.
+    if (['APPROVED', 'CHANGES_REQUESTED'].includes(review.state) || (review.state === 'COMMENTED' && (bot(review) || inText || inThreads)))
+      reviewed.push({ by: loginOf(review), commit: review.commit?.oid ?? null, clean: !inThreads && !inText && review.state !== 'CHANGES_REQUESTED' });
     if (review.state !== 'COMMENTED') last.set(loginOf(review), review);
   }
   for (const review of last.values()) if (review.state === 'CHANGES_REQUESTED') open.push({ where: 'changes requested', text: plain(review.body || `by ${loginOf(review)}`), url: review.url });
@@ -84,9 +91,9 @@ const PAGE = 'pageInfo{hasNextPage}';
 const QUERY = `query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){
   author{login} isDraft createdAt timelineItems(last:1,itemTypes:READY_FOR_REVIEW_EVENT){nodes{... on ReadyForReviewEvent{createdAt}}}
   commits(last:100){nodes{commit{oid messageHeadline parents{totalCount}}}}
-  reviews(first:100){${PAGE} nodes{author{login} authorAssociation state body url commit{oid}}}
+  reviews(first:100){${PAGE} nodes{id author{login} authorAssociation state body url submittedAt commit{oid}}}
   comments(first:100){${PAGE} nodes{author{login} authorAssociation body url createdAt}}
-  reviewThreads(first:100){${PAGE} nodes{isResolved path line originalLine comments(first:50){${PAGE} nodes{author{login} authorAssociation body url}}}}}}}`;
+  reviewThreads(first:100){${PAGE} nodes{isResolved path line originalLine comments(first:50){${PAGE} nodes{author{login} authorAssociation body url pullRequestReview{id}}}}}}}}`;
 
 function main(number) {
   if (!/^\d+$/.test(number ?? '')) { console.error('usage: node scripts/review-gate.mjs <PR number>'); return 2; }

@@ -14,7 +14,7 @@ Rules that decide a finding: `AGENTS.md`. Publishing lists, test registration an
 
 - The automatic reviewer (Codex) posts by itself. It starts within minutes after a pull request opens or a draft is marked ready. A run that failed, hit its usage limit or hangs for an hour is no review.
 - An agent that reviews has no account of its own. Its result is one pull request comment that starts with `Independent review of <commit>: <number> findings`, with the commit that was read.
-- The author answers every point with a fix or a reason: in the thread, or, for findings written as a comment, in a later comment that starts with `Review answers`.
+- The author answers every point with a fix or a reason: in the thread, or, for findings written as a comment or in the text of a review, in a later comment that starts with `Review answers`.
 - Commits that only answer the review need no second round. New work does, and after a review that found nothing every commit is new work.
 
 Then `node scripts/review-gate.mjs <PR number>` must say READY.

@@ -15,8 +15,8 @@ const list = (nodes, hasNextPage = false) => ({ pageInfo: { hasNextPage }, nodes
 const BOT = 'chatgpt-codex-connector', SHA = ['aaaaaaa1'.padEnd(40, '0'), 'bbbbbbb2'.padEnd(40, '0')];
 const AT = Date.parse('2026-12-19T06:00:00Z'), minutes = n => new Date(AT - n * 60000).toISOString();
 const say = (login, body, authorAssociation = login === 'owner' ? 'OWNER' : 'NONE') => ({ author: { login }, authorAssociation, body, url: 'https://example.test', createdAt: minutes(30) });
-const thread = (isResolved, ...logins) => ({ isResolved, path: 'a.js', line: 3, originalLine: 3, comments: list(logins.map(login => say(login, `said by ${login}`))) });
-const review = (login, state = 'COMMENTED', authorAssociation = 'NONE') => ({ ...say(login, 'text', authorAssociation), state, commit: { oid: SHA[0] } });
+const thread = (isResolved, ...logins) => ({ isResolved, path: 'a.js', line: 3, originalLine: 3, comments: list(logins.map(login => ({ ...say(login, `said by ${login}`, login === 'friend' ? 'COLLABORATOR' : undefined), pullRequestReview: { id: `review by ${login}` } }))) });
+const review = (login, state = 'COMMENTED', authorAssociation = 'NONE') => ({ ...say(login, 'text', authorAssociation), id: `review by ${login}`, submittedAt: minutes(40), state, commit: { oid: SHA[0] } });
 // What the automatic reviewer writes, word for word where the gate reads it.
 const botState = (status, has_any_findings = false) => say(BOT, `<!-- codex-pull-request-review-summary -->\n<!-- codex-review-state:v1 {"code_review":{"commit_sha":"${SHA[0]}","has_any_findings":${has_any_findings},"has_unresolved_findings":false,"status":"${status}"},"security_review":{"commit_sha":null,"has_any_findings":null,"has_unresolved_findings":null,"status":null}} -->\n\n<details>`);
 const botFinding = say(BOT, '<!-- codex-code-review-finding:v1 -->\n\n\n### 💡 Codex Review\n\n**P1** Preserve the pose');
@@ -32,6 +32,9 @@ test('a review comment nobody answered holds the merge', () => {
   assert.equal(ready({ threads: [thread(false, BOT, 'owner', BOT)] }), false, 'the reviewer was not satisfied');
   assert.equal(ready({ threads: [thread(false, BOT, 'owner')] }), true);
   assert.equal(ready({ threads: [thread(false, 'owner', 'owner')] }), true, 'an agent has only the owner\'s account, as reviewer and as author');
+  assert.equal(ready({ threads: [thread(false, 'friend', 'friend')] }), false, 'a reviewer who adds a detail has not been answered');
+  assert.equal(ready({ threads: [thread(false, BOT, 'friend')] }), false, 'nor does a second reviewer answer for the author');
+  assert.equal(ready({ threads: [thread(false, 'friend', 'friend', 'owner')] }), true);
   assert.equal(ready({ threads: [thread(true, BOT)] }), true);
   assert.deepEqual(reviewState(pull({ threads: [thread(true, BOT), thread(false, BOT)] })).open.map(item => item.where), ['a.js:3']);
 });
@@ -45,6 +48,16 @@ test('findings written as a comment hold it too, until a later comment answers t
   assert.equal(ready({ comments: [independent(2)] }), false);
   assert.equal(ready({ comments: [independent(2), answer] }), true);
   assert.equal(ready({ comments: [independent(0)] }), true);
+});
+
+test('findings written in the text of a review hold it until they are answered', () => {
+  const friend = (state, body = 'This loses the save') => ({ ...review('friend', state, 'COLLABORATOR'), body }), answer = say('owner', 'Review answers\n\n1. Fixed.');
+  assert.equal(ready({ reviews: [friend('COMMENTED')] }), false);
+  assert.equal(ready({ reviews: [friend('COMMENTED')], comments: [botState('completed'), answer] }), true);
+  assert.equal(ready({ reviews: [friend('COMMENTED')], comments: [botState('completed'), { ...answer, createdAt: minutes(50) }] }), false, 'written before the review');
+  assert.equal(ready({ reviews: [friend('COMMENTED')], comments: [botState('completed'), { ...answer, author: { login: 'friend' }, authorAssociation: 'COLLABORATOR' }] }), false, 'the reviewer answers nobody');
+  assert.equal(ready({ reviews: [friend('APPROVED', 'Looks right')] }), true);
+  assert.equal(ready({ reviews: [friend('COMMENTED', '')], comments: [] }), false, 'a reply in a thread is no review');
 });
 
 test('only a finished review by somebody who may review counts', () => {
@@ -80,7 +93,8 @@ test('new work after a review needs another; answering it and bringing in main d
   assert.deepEqual(reviewState(pull({ commits: SHA }), AT).since, [`${SHA[1].slice(0, 9)} work`]);
   assert.equal(ready({ commits: SHA }), false, 'the review found nothing, so this commit answers nothing');
   assert.equal(ready({ commits: SHA, parents: 2 }), true, 'a merge of main');
-  assert.equal(ready({ commits: SHA, comments: [], reviews: [review(BOT)] }), true, 'the review had findings');
+  assert.equal(ready({ commits: SHA, comments: [], reviews: [review(BOT)], threads: [thread(false, BOT, 'owner')] }), true, 'the review had findings');
+  assert.equal(ready({ commits: SHA, comments: [], reviews: [review('friend', 'APPROVED', 'COLLABORATOR')] }), false, 'an approval without findings');
   assert.equal(ready({ commits: SHA, comments: [botState('completed'), say('owner', `**Independent review of \`${SHA[1].slice(0, 9)}\`: no findings**`)] }), true);
   assert.equal(ready({ commits: SHA.slice(1) }), false, 'the branch was rewritten');
   assert.equal(ready({ comments: [independent(0)], commits: SHA.slice(1) }), false, 'a commit that is not in here');
