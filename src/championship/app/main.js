@@ -213,9 +213,9 @@ import { tamerCompletionPercent } from './tamerInfoScreen.js';
 import { createPreferenceStore } from './settings/preferenceStore.js';
 import { consumeRaisingHintDuration } from './transientHint.js';
 import { createPreferenceEnvironment } from './settings/preferenceEnvironment.js';
+import { createContextLossReload } from './contextLossReload.js';
 import { createQualityController } from './settings/qualityController.js';
 import { createSettingsPanel } from './settings/settingsPanel.js';
-import { createSystemBackgroundController } from '../presentation/systemBackgrounds.js';
 import { createAudioBus } from '../presentation/audioBus.js';
 import { createMusicPresentation } from '../presentation/musicPresentation.js';
 import { resolveSceneMusic } from '../presentation/sceneMusicCatalog.js';
@@ -937,7 +937,6 @@ const battleCeremonies = Object.freeze({
   versus: ({ host, playerLabel, playerNames, opponentLabel, opponentNames, onDone }) => playCeremony({ host, kind: 'versus', cue: 'versus', onDone,
     build: (stage, env) => buildVersus(stage, env, { playerLabel, playerNames, opponentLabel, opponentNames }) })
 });
-const systemBackgrounds = createSystemBackgroundController({ root, store: settings.store });
 const music = createMusicPresentation({bus:settings.audio,cues:ORIGINAL_MUSIC_CUES,
   resolveCue:(id,scene)=>resolveSceneMusic(id,scene,settings.store.get()),
   onState(state){
@@ -1073,33 +1072,26 @@ async function ensureSharedPixiStage(canvasHost, signal) {
   }
   return pixiStage;
 }
-// A lost GPU context the browser never hands back (a GPU process that keeps
-// failing, or WebKit under memory pressure) left the stage hidden and the game
-// frozen with no way out. Give the browser a few seconds to restore it; if it
-// does not while the page is in view, save and reload -- the session checkpoint
-// brings the player back to the same screen. A page younger than a minute never
-// reloads itself, so a context that is lost again right after a reload cannot loop.
-const CONTEXT_RESTORE_GRACE_MS = 6000;
-const CONTEXT_LOSS_MIN_UPTIME_MS = 60000;
-let contextLossReloadTimer = null;
-function disarmContextLossReload() {
-  if (contextLossReloadTimer !== null) clearTimeout(contextLossReloadTimer);
-  contextLossReloadTimer = null;
-  document.removeEventListener('visibilitychange', armContextLossReload);
+// A lost GPU context that never comes back (contextLossReload.js): save and reload, or ask when the save is not possible.
+function saveBeforeReload() {
+  if (app && titleScreen?.hidden) recordSessionScreenMounted(app.getScreen());
+  // The title has nothing to write, and a cloud copy about to replace this save must not be overwritten.
+  if (!app || !titleScreen?.hidden || cloudRestorePending) return true;
+  let saved = false;
+  try { saved = safeSaveRoute()?.()?.phase === 'SAVED'; }
+  catch (error) { console.warn(`CHAMPIONSHIP_SAVE_BEFORE_RELOAD: ${error.message}`); }
+  return saved;
 }
-function armContextLossReload() {
-  disarmContextLossReload();
-  contextLossReloadTimer = setTimeout(() => {
-    contextLossReloadTimer = null;
-    if (!pixiStage?.contextLost) return;
-    // Hidden: wait until the player looks again, then give the browser its grace once more.
-    if (document.visibilityState !== 'visible') { document.addEventListener('visibilitychange', armContextLossReload, { once: true }); return; }
-    if (performance.now() < CONTEXT_LOSS_MIN_UPTIME_MS) return;
-    if (app && titleScreen?.hidden) recordSessionScreenMounted(app.getScreen());
-    autosaveOnHide();
-    location.reload();
-  }, CONTEXT_RESTORE_GRACE_MS);
-}
+const contextLossReload = createContextLossReload({
+  isLost: () => pixiStage?.contextLost === true,
+  save: saveBeforeReload,
+  reload: () => location.reload(),
+  ask: async signal => {
+    const choice = await showChoiceDialog({ title: uiText('畫面停住了'), message: uiText('現在沒辦法存檔，重新載入會失去還沒存的進度。'),
+      actions: [{ id: 'reload', label: uiText('重新載入'), tone: 'danger' }, { id: 'wait', label: uiText('先不要'), tone: 'primary' }], cancelId: 'wait', signal });
+    return choice === null ? null : choice === 'reload';
+  }
+});
 async function ensurePixiStage(canvasHost, signal) {
   await ensureSharedPixiStage(canvasHost, signal);
   if (!clockDriver) {
@@ -1113,9 +1105,9 @@ async function ensurePixiStage(canvasHost, signal) {
       // can precede its awaited mount; discard that interval without catch-up.
       isSceneReady: () => mountedScreen === app.getScreen() && view?.isPlayable !== false
     });
-    pixiStage.onContextLost(() => {recoveryDiagnostics.record('CONTEXT_LOST',{renderer:'PIXI'});clockDriver.reset();armContextLossReload();});
+    pixiStage.onContextLost(() => {recoveryDiagnostics.record('CONTEXT_LOST',{renderer:'PIXI'});clockDriver.reset();contextLossReload.arm();});
     pixiStage.onContextRestored(() => {
-      disarmContextLossReload();
+      contextLossReload.disarm();
       recoveryDiagnostics.record('CONTEXT_RESTORED',{renderer:'PIXI'});
       clockDriver.reset();
       delete root.dataset.fieldFallback;
@@ -3274,7 +3266,6 @@ async function mountCurrentScreen() {
         await huntGate.close();
       }
     }
-    systemBackgrounds.leave();
     view?.dispose?.();
     view = null;
     // The disposed route is no longer mounted, even if navigation returns to
@@ -3431,7 +3422,6 @@ async function mountCurrentScreen() {
     // One attribute every screen carries, whichever view family drew it. The
     // views' own data-screen stays theirs (the status bar also carries one).
     root.dataset.activeScreen = target;
-    if (app.getScreen() === target) systemBackgrounds.enter(target);
     if (target === CHAMPIONSHIP_SCREENS.CAGE_EDIT && app.getScreen() === target) offerModeCards('CAGE_LAYOUT');
     if (returningFromBrowse && target === CHAMPIONSHIP_SCREENS.RAISING_HOME && app.getScreen() === target) {
       document.querySelector('button[data-menu-id="SYSTEM"]')?.focus({preventScroll:true});
@@ -3846,7 +3836,6 @@ async function openSaveDetails() {
 async function returnToTitle(source = 'save-and-quit') {
   recoveryDiagnostics.record('TITLE_RETURN',{source,phase:'start'});
   sessionCheckpoint?.clear();
-  systemBackgrounds.leave();
   console.info('CHAMPIONSHIP_TITLE_RETURN', { source, screen: app.getScreen(), stack: new Error().stack });
   closeStoryMap();
   tutorialPreview?.dispose();tutorialPreview=null;

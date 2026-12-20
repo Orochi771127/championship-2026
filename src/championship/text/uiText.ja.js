@@ -60,21 +60,9 @@ export const UI_COPY_JA = Object.freeze({
   "SCREEN_LOAD_ERROR": "画面を開けませんでした。保存して再読み込みするか、いったんタイトルに戻ってください。",
   "CAGE_SLOT_RANK_LOCKED": "{n}番のマスは未開放です。テイマーランク{rank}で開放されます。",
   // Static system backgrounds; display copy only.
-  "SYSTEM_BACKGROUND_LABEL": "メニューの背景",
-  "SYSTEM_BACKGROUND_HINT": "ショップ・図鑑・ヘルプの背景を好きな画像に変えられます（タイトル・牧場・バトル画面はそのまま）。",
   // Ai-chan guide form setting (2026-11-03), PRODUCT_AUTHORED.
   "GUIDE_APPEARANCE_LABEL": "アイちゃんの見た目",
   "GUIDE_APPEARANCE_HINT": "子猫の姿でも猫耳の女の子でも、どちらも同じアイちゃん。いつでも切り替えられます！",
-  "SYSTEM_BACKGROUND_DEFAULT": "標準",
-  "SYSTEM_BACKGROUND_DEFAULT_HINT": "元の画面背景を使います。",
-  "SYSTEM_BACKGROUND_CUSTOM": "画像を選択",
-  "SYSTEM_BACKGROUND_CUSTOM_HINT": "選択は自動保存されます。ショップ・図鑑・ヘルプで背景を確認できます。",
-  "SYSTEM_BACKGROUND_RANDOM": "ランダム",
-  "SYSTEM_BACKGROUND_RANDOM_HINT": "次にメニュー画面を開くと、1枚が自動で選ばれます。開いている間は変わりません。",
-  "SYSTEM_BACKGROUND_PICK": "画像を選択（すぐに適用）",
-  "SYSTEM_BACKGROUND_RESONANCE": "共鳴ネットワーク",
-  "SYSTEM_BACKGROUND_GROWTH": "成長の記録",
-  "SYSTEM_BACKGROUND_GLORY": "栄光の記録",
 
   // Display-only evolution thresholds. PRODUCT_AUTHORED, 2026-10-14.
   "DEX_CONDITIONS": "条件",
@@ -981,6 +969,11 @@ export const PATTERNS_JA = Object.freeze([
 ]);
 
 export const TEXT_JA = Object.freeze({
+  // A lost GPU context that cannot be saved over (contextLossReload.js).
+  "畫面停住了": "画面が止まりました",
+  "現在沒辦法存檔，重新載入會失去還沒存的進度。": "今はセーブできません。再読み込みすると、まだセーブしていない分は失われます。",
+  "重新載入": "再読み込み",
+  "先不要": "あとで",
   "牧場收納：已用 {used} / 最大 {max} G": "牧場収容：{used} / {max} G",
   "資質 {grade}": "資質 {grade}",
   "HP {hp} · 攻 {atk} · 防 {def} · 智 {wis} · 速 {spd}": "HP {hp} · 攻 {atk} · 防 {def} · 賢 {wis} · 速 {spd}",

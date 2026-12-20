@@ -60,21 +60,9 @@ export const UI_COPY_VI = Object.freeze({
   "SCREEN_LOAD_ERROR": "Không thể tải màn hình. Hãy lưu rồi tải lại trò chơi, hoặc lưu rồi trở về màn hình tiêu đề.",
   "CAGE_SLOT_RANK_LOCKED": "Ô {n} đang khóa. Mở khóa ở hạng Tamer {rank}.",
   // Static system backgrounds; display copy only.
-  "SYSTEM_BACKGROUND_LABEL": "Hình nền menu",
-  "SYSTEM_BACKGROUND_HINT": "Đổi nền riêng cho Cửa hàng, Bách khoa và Trợ giúp (màn hình tiêu đề, trang trại và sân đấu giữ nguyên).",
   // Ai-chan guide form setting (2026-11-03), PRODUCT_AUTHORED.
   "GUIDE_APPEARANCE_LABEL": "Ngoại hình Ai-chan",
   "GUIDE_APPEARANCE_HINT": "Mèo con hay cô nàng tai mèo đều là Ai-chan, đổi lúc nào cũng được!",
-  "SYSTEM_BACKGROUND_DEFAULT": "Mặc định",
-  "SYSTEM_BACKGROUND_DEFAULT_HINT": "Giữ nền giao diện ban đầu.",
-  "SYSTEM_BACKGROUND_CUSTOM": "Chọn ảnh",
-  "SYSTEM_BACKGROUND_CUSTOM_HINT": "Lựa chọn được lưu tự động. Xem nền tại Cửa hàng, Bách khoa hoặc Trợ giúp.",
-  "SYSTEM_BACKGROUND_RANDOM": "Ngẫu nhiên",
-  "SYSTEM_BACKGROUND_RANDOM_HINT": "Chọn một ảnh khi vào trang hệ thống lần tới và giữ nguyên trong trang đó.",
-  "SYSTEM_BACKGROUND_PICK": "Chọn ảnh (áp dụng ngay)",
-  "SYSTEM_BACKGROUND_RESONANCE": "Mạng cộng hưởng",
-  "SYSTEM_BACKGROUND_GROWTH": "Hồ sơ trưởng thành",
-  "SYSTEM_BACKGROUND_GLORY": "Thành quả vinh quang",
 
   // Display-only evolution thresholds. PRODUCT_AUTHORED, 2026-10-14.
   "DEX_CONDITIONS": "Điều kiện",
@@ -981,6 +969,11 @@ export const PATTERNS_VI = Object.freeze([
 ]);
 
 export const TEXT_VI = Object.freeze({
+  // A lost GPU context that cannot be saved over (contextLossReload.js).
+  "畫面停住了": "Màn hình bị dừng",
+  "現在沒辦法存檔，重新載入會失去還沒存的進度。": "Hiện không lưu được. Tải lại sẽ mất phần tiến trình chưa lưu.",
+  "重新載入": "Tải lại",
+  "先不要": "Để sau",
   "牧場收納：已用 {used} / 最大 {max} G": "Sức chứa trại: {used} / {max} G",
   "資質 {grade}": "Tư chất {grade}",
   "HP {hp} · 攻 {atk} · 防 {def} · 智 {wis} · 速 {spd}": "HP {hp} · Công {atk} · Thủ {def} · Trí {wis} · Tốc {spd}",

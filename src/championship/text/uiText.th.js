@@ -60,21 +60,9 @@ export const UI_COPY_TH = Object.freeze({
   "SCREEN_LOAD_ERROR": "เปิดหน้าจอนี้ไม่ได้ชั่วคราว โปรดบันทึกแล้วโหลดเกมใหม่ หรือกลับหน้าหลักก่อน",
   "CAGE_SLOT_RANK_LOCKED": "ช่องที่ {n} ยังล็อกอยู่ ปลดล็อกเมื่อถึงแรงก์เทมเมอร์ {rank}",
   // Static system backgrounds; display copy only.
-  "SYSTEM_BACKGROUND_LABEL": "พื้นหลังหน้าระบบ",
-  "SYSTEM_BACKGROUND_HINT": "เปลี่ยนพื้นหลังของร้านค้า สมุดภาพ และหน้าวิธีเล่นได้ (หน้าหลัก ฟาร์ม และสนามแข่งยังเหมือนเดิม)",
   // Ai-chan guide form setting (2026-11-03), PRODUCT_AUTHORED.
   "GUIDE_APPEARANCE_LABEL": "ลุคของไอจัง",
   "GUIDE_APPEARANCE_HINT": "จะเป็นแมวน้อยหรือสาวหูแมว ก็คือไอจังคนเดียวกัน สลับได้ทุกเมื่อ!",
-  "SYSTEM_BACKGROUND_DEFAULT": "ค่าเริ่มต้น",
-  "SYSTEM_BACKGROUND_DEFAULT_HINT": "ใช้พื้นหลังเดิมของหน้าจอ",
-  "SYSTEM_BACKGROUND_CUSTOM": "เลือกรูปภาพ",
-  "SYSTEM_BACKGROUND_CUSTOM_HINT": "บันทึกตัวเลือกให้อัตโนมัติ ดูพื้นหลังได้ในร้านค้า สมุดภาพ หรือวิธีเล่น",
-  "SYSTEM_BACKGROUND_RANDOM": "สุ่ม",
-  "SYSTEM_BACKGROUND_RANDOM_HINT": "สุ่มหนึ่งภาพเมื่อเข้าสู่หน้าระบบครั้งถัดไป และไม่เปลี่ยนระหว่างอยู่ในหน้านั้น",
-  "SYSTEM_BACKGROUND_PICK": "เลือกรูปภาพ (ใช้ทันที)",
-  "SYSTEM_BACKGROUND_RESONANCE": "เครือข่ายเรโซแนนซ์",
-  "SYSTEM_BACKGROUND_GROWTH": "บันทึกการเติบโต",
-  "SYSTEM_BACKGROUND_GLORY": "ผลแห่งเกียรติยศ",
 
   // Display-only evolution thresholds. PRODUCT_AUTHORED, 2026-10-14.
   "DEX_CONDITIONS": "เงื่อนไข",
@@ -981,6 +969,11 @@ export const PATTERNS_TH = Object.freeze([
 ]);
 
 export const TEXT_TH = Object.freeze({
+  // A lost GPU context that cannot be saved over (contextLossReload.js).
+  "畫面停住了": "หน้าจอหยุดทำงาน",
+  "現在沒辦法存檔，重新載入會失去還沒存的進度。": "ตอนนี้บันทึกไม่ได้ หากโหลดใหม่ ความคืบหน้าที่ยังไม่ได้บันทึกจะหายไป",
+  "重新載入": "โหลดใหม่",
+  "先不要": "ไว้ก่อน",
   "牧場收納：已用 {used} / 最大 {max} G": "ความจุฟาร์ม: {used} / {max} G",
   "資質 {grade}": "ศักยภาพ {grade}",
   "HP {hp} · 攻 {atk} · 防 {def} · 智 {wis} · 速 {spd}": "HP {hp} · โจมตี {atk} · ป้องกัน {def} · ปัญญา {wis} · เร็ว {spd}",
