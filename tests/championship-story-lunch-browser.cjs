@@ -32,7 +32,7 @@ module.exports = async function lunchFrame(page, key) {
     const owner = n <= 32 ? "cm-vn-lunch__windows" : n <= 35 ? "cm-vn-lunch__group" : "cm-vn-scene__plate";
     check(result.snowHost === owner, "flakes not on the current window");
   }
-  if (n >= 55) check(src.endsWith("/ice-station.webp") && !clip && !snow, "arrival view");
+  if (n >= 55) check(/\/icestation\.[a-f0-9]{16}\.webp$/.test(src) && !clip && !snow, "arrival view");
   if (n === 33 || n === 35) {
     const portrait = height > width;
     if (portrait) {

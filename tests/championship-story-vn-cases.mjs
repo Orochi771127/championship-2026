@@ -13,6 +13,7 @@ import {
 } from "../src/championship/data/storyVnCampaign.js";
 import { STORY_VN_COPY, STORY_VN_LOCALES, storyVnText } from "../src/championship/text/storyVnText.js";
 import { STORY_RIFT_MAP_NODES } from "../src/championship/data/storyRiftMap.js";
+import { storyStageScene } from "../src/championship/data/storyStages.js";
 import { storyVnBustLayout, storyVnPlateLayout } from "../src/championship/presentation/story/storyVnStage.js";
 import { storyVnFieldClamp, storyVnFieldDepth, storyVnFieldLayout } from "../src/championship/presentation/story/storyVnField.js";
 import { createStoryVnDirector } from "../src/championship/presentation/story/storyVnDirector.js";
@@ -119,31 +120,60 @@ test("the chart carries chapters 2-7 and the two side stories, each playing its 
 });
 
 // ---- art ----------------------------------------------------------------------
-test("the nineteen living scene plates (still + parallax loop) are on disk, hashed, light, and recorded", () => {
+test("story plates and available parallax loops are on disk, hashed, light, and recorded", () => {
   const manifest = JSON.parse(read("assets/production/story/vn-backgrounds-v3/manifest.json"));
   assert.equal(manifest.rightsStatus, "ORIGINAL_GENERATED");
   assert.match(manifest.generation.inputs, /approved opening art/, "style comes from the game's own art");
   assert.match(manifest.generation.motion, /Depth Anything V2 Small/, "only the commercial-safe depth model");
   const byId = new Map(manifest.assets.map(asset => [asset.id, asset]));
   const ambients = new Set(["leaves", "petals", "confetti", "dust", "fireflies", "data", "shards", "sparks"]);
-  let total = 0;
+  const stillOnly = new Set(["pier", "cabin", "isle", "podium", "icestation", "brokenroom", "infirmary", "topstand", "backstage", "stonegate", "ranchnight", "pond", "oldlane"]);
+  let total = 0, added = 0;
   for (const [id, plate] of Object.entries(STORY_VN_BACKGROUNDS)) {
     const asset = byId.get(id); assert.ok(asset, id);
-    for (const [path, record, limit] of [[plate.src, asset.still, 120_000], [plate.motion, asset.clip, 300_000]]) {
+    const files = [[plate.src, asset.still, 120_000]];
+    if (stillOnly.has(id)) {
+      assert.equal(asset.generation.motion, "PENDING_DEPTHFLOW");
+      assert.equal(plate.motion, null); assert.equal(asset.clip, null);
+      assert.equal(plate.focus, asset.focus); assert.equal(plate.ambient, asset.ambient);
+    } else {
+      assert.match(plate.motion, /\.mp4$/);
+      files.push([plate.motion, asset.clip, 300_000]);
+    }
+    for (const [path, record, limit] of files) {
       assert.equal(path, record.path, id);
       const bytes = fs.readFileSync(new URL(`../${path}`, import.meta.url));
       const sha = crypto.createHash("sha256").update(bytes).digest("hex");
       assert.equal(sha, record.sha256, path); assert.ok(path.includes(sha.slice(0, 16)), path);
-      assert.ok(bytes.length < limit, `${path} stays light`); total += bytes.length;
+      assert.ok(bytes.length < limit, `${path} stays light`);
+      if (stillOnly.has(id)) added += bytes.length;
+      else total += bytes.length;
     }
-    assert.match(plate.motion, /\.mp4$/); assert.ok(ambients.has(plate.ambient), id);
+    assert.ok(ambients.has(plate.ambient), id);
     assert.ok(plate.ground > 0.7 && plate.ground < 0.9, id);
   }
-  assert.equal(Object.keys(STORY_VN_BACKGROUNDS).length, 19);
+  assert.equal(Object.keys(STORY_VN_BACKGROUNDS).length, 32);
+  assert.equal(manifest.assets.length, 32);
+  assert.ok(added < 1_250_000, `new stills stay under 1.25 MB (${added})`);
   assert.ok(total < 5_200_000, `the nineteen scenes stay under 5.2 MB (${total})`);
   const index = JSON.parse(read("assets/production/ART_PRODUCTION_INDEX.json"));
   const record = index.entries.find(entry => entry.manifestPath === "assets/production/story/vn-backgrounds-v3/manifest.json");
   assert.ok(record, "art index record"); assert.equal(record.rightsStatus, "ORIGINAL_GENERATED"); assert.equal(record.runtimeEligible, true);
+});
+
+test("the story visits the right places and the island request uses the same unlit lanterns", () => {
+  const places = {
+    "chapter1-first-rift": ["pond", "plaza"], "vn3-c2": ["oldlane"],
+    "vn1-c2": ["pier"], "vn1-c3": ["pier", "cabin"], "vn1-c4": ["isle"], "vn1-c6": ["podium"],
+    "vn2-c3": ["undercroft", "brokenroom"], "vn2-c4": ["infirmary", "icestation"], "vn2-c5": ["topstand"],
+    "vn2-c6": ["night", "backstage", "topstand"], "vn3-c1": ["stonegate"], "vn3-c5": ["lobby", "stonegate"],
+    "vn3-c6": ["origin", "ranchnight"], "vn3-r6": ["isle"]
+  };
+  for (const [id, expected] of Object.entries(places))
+    assert.deepEqual(STORY_VN_CHAPTERS[id].beats.filter(b => b.type === "bg").map(b => b.id), expected, id);
+  const field = STORY_VN_CHAPTERS["vn3-r6"].beats.find(b => b.type === "explore");
+  assert.equal(field.field, "isle");
+  assert.deepEqual(field.spots.filter(s => s.kind === "inspect").map(s => s.at), [[16, 64], [50, 50], [74, 64]]);
 });
 
 test("drawn expressions: every file is on disk and hashed, frames its head, stays light, and is reached by a line mood", () => {
@@ -185,6 +215,13 @@ test("every speaking cast member and every actor has Database hero art for its b
 });
 
 test("plate layout covers the box, keeps the ground line low, and the bust turns its head toward the middle", () => {
+  for (const [id, spec] of Object.entries(STORY_VN_BACKGROUNDS)) {
+    if (spec.frameTop == null) continue;
+    const box = storyVnPlateLayout({ ...spec, naturalWidth: 960, naturalHeight: 640 }, { width: 844, height: 242 });
+    assert.ok(box.top + spec.frameTop * box.height >= -0.01, id);
+    assert.ok(Math.abs(box.groundY - 242 * .9) < 1, id);
+    assert.ok(Math.abs(box.left * 2 + box.width - 844) < 1, id);
+  }
   const wide = storyVnPlateLayout({ naturalWidth: 1536, naturalHeight: 1024, ground: 0.8, focus: 0.5 }, { width: 1366, height: 640 });
   assert.ok(wide.width >= 1366 && wide.height >= 640 && wide.left <= 0 && wide.top <= 0);
   assert.ok(Math.abs(wide.groundY - 640 * 0.9) < 1 || wide.top === 640 - wide.height, "ground near 90 % unless the plate runs out");
@@ -224,6 +261,25 @@ function fakes({ choose = () => 0, board = () => null } = {}) {
   };
   return { calls, createStage: () => stage, createTheater: () => theater };
 }
+
+test("the moon is first visible in chapter 19, even when the intervening stage mentions it", async () => {
+  for (const id of ["chapter1-first-rift", ...STORY_VN_MAIN_IDS]) {
+    const plates = STORY_VN_CHAPTERS[id].beats.filter(b => b.type === "bg");
+    assert.equal(plates.some(b => b.id === "ranchnight"), id === "vn3-c6", id);
+  }
+  for (const part of ["before", "after"]) {
+    for (const id of ["4-1", "4-2"])
+      assert.equal(storyStageScene(id, part).find(b => b.type === "bg").view, "ice");
+    assert.ok(storyStageScene("6-3", part).every(b => b.type !== "bg" || b.id !== "oldstreet"));
+  }
+  const f = fakes();
+  f.createStage().moon = () => f.calls.push(["moon"]);
+  const director = createStoryVnDirector({ doc: {}, host: {}, ...f, reducedMotion: true });
+  const result = await director.playScene({ stageId: "6-6", part: "after", beats: storyStageScene("6-6", "after") });
+  assert.equal(result.outcome, "completed");
+  assert.ok(f.calls.some(c => c[0] === "say" && c[2].includes("月亮")));
+  assert.ok(!f.calls.some(c => c[0] === "moon"));
+});
 
 test("a chapter plays to its clear card, claims once, and shows the partner signing its own name", async () => {
   const f = fakes(); let claims = 0;

@@ -159,7 +159,7 @@ export function createStoryVnDirector({
     const until = promise => Promise.race([promise, aborted]);
     const pause = ms => until(stage.pause ? stage.pause(ms) : timeline.play(ms));
 
-    let lastSide = null, lastSpeaker = null, showReady = false, moonPending = false, dark = false;
+    let lastSide = null, lastSpeaker = null, showReady = false, dark = false;
     function faceOf(beat) {
       const speaker = speakers[beat.speaker];
       if (!speaker?.cast || dark || (beat.speaker === "lord" && chapter.mapNumber === 16)) return null;
@@ -215,10 +215,6 @@ export function createStoryVnDirector({
         if (theater.element) delete theater.element.dataset.performed;
         stage.clearPicture?.(); insert?.afterLine(beat.key); showReady = false;
         return;
-      }
-      if (moonPending && narrator && !skipping) {
-        moonPending = false;
-        stage.moon?.();
       }
       const castKey = beat.alt && speaker.alt ? speaker.alt : speaker.cast;
       const who = lunch?.visible || insert?.id ? null : faceOf(beat);
@@ -375,7 +371,6 @@ export function createStoryVnDirector({
       const after = !eat ? recovered : partial ? original
         : chars.slice(0, Math.max(0, chars.length - (beat.letters ?? chars.length))).join("");
       theater.hideBox(); stage.setBust("left", null); stage.setBust("right", null);
-      if (beat.textKey === "NM_AI" && scene?.stageId === "6-6") moonPending = true;
       if (eat) {
         const [text, , name] = stageWords(locale);
         theater.remember?.({ name, text });
@@ -484,7 +479,7 @@ export function createStoryVnDirector({
             break;
           case "bg": {
             insert?.close();
-            dark = showReady = moonPending = false; lastSide = lastSpeaker = null;
+            dark = showReady = false; lastSide = lastSpeaker = null;
             field?.hidden(true);
             if (!beat.keep) stage.clearActors();
             theater.hideBox();

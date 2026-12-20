@@ -505,12 +505,12 @@ test("chapter 8 crosses the snow line behind the tray and stays there until the 
   const { STORY_VN_CHAPTERS, storyVnBackground, storyVnBeats } = await import("../src/championship/data/storyVnCampaign.js");
   const beats = [...storyVnBeats(STORY_VN_CHAPTERS["vn2-c1"].beats)];
   const plates = beats.filter(b => b.type === "bg");
-  assert.deepEqual(plates.map(b => [b.id, b.view]), [["train", undefined], ["train", "snow"], ["train", "mountains"], ["skycity", "ice"]]);
+  assert.deepEqual(plates.map(b => [b.id, b.view]), [["train", undefined], ["train", "snow"], ["train", "mountains"], ["icestation", undefined]]);
   const [sea, snow, mountains, ice] = plates.map(b => storyVnBackground(b.id, b.view));
   assert.match(sea.motion, /train\..+mp4$/);
   assert.match(snow.src, /\/lunch\/snow-train\.webp$/);
   assert.ok(mountains.src.endsWith("/mountains.webp") && mountains.windowSnow && !mountains.motion);
-  assert.match(ice.src, /\/lunch\/ice-station\.webp$/);
+  assert.match(ice.src, /\/vn-backgrounds-v3\/icestation\.[a-f0-9]{16}\.webp$/);
   assert.ok(!ice.motion && !snow.motion, "the old loop would paint over the snow");
   assert.equal(plates[1].keep, true, "retain the cast and the live partner");
   const roll = beats.findIndex(b => b.do === "roll" && b.id === "egg");
