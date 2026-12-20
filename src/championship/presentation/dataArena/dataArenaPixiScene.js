@@ -612,6 +612,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     // sits (58% down its trimmed frame, as waistPoint), eased over frames so a swinging limb does not shake it. Moves
     // land here instead of a fixed 30 px, which struck tall bodies at the shins and small ones above the head.
     let torsoLift = null, drawnHeight = null, standingScale = null;
+    // Where on the floor the drawn body stands, from where the rules have it: a move's staging carries the body to its
+    // target, and some attack cells hold a whole step forward inside their canvas. Shadow, ring and health bar go along
+    // (Owner 2026-12-20 「血條也要跟著角色，這樣才不會看起來好像消失」). A shake or a jab does not move them.
+    const stand = { x: 0, y: 0 };
+    let restMiddle = null; // the drawn middle of the body at rest, unmirrored: a long tail is not a step
     if (bundle) {
       const actor = bundle.createActor({ side: "main", animation: DATA_ARENA_SEQUENCES.STAND, reducedMotion: false });
       sprite = actor.sprite; controller = actor.controller;
@@ -1077,6 +1082,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         // the held strike pose at the contact point, then the hop back. Drawn offsets only; the
         // simulation owns the real position (the body is drawn at its contact point until it lets go).
         // The stage outlives the action record, so a held pose and a hop back play to their end.
+        const restY = sprite.y, restHop = actionHop;
         {
           const sa = interrupted ? null : body.action, cueNow = sa?.moveId ? pbActorBody(sa.moveId) : null;
           if (cueNow && stage.id !== sa.id) stage = { id: sa.id, cue: cueNow, angle: sa.angle ?? (facing > 0 ? 0 : Math.PI), startLeft: 0, dashTotal: 1, endAt: null, ax: body.x, ay: body.y, lift: 0, liftStart: 0, liftEnd: 0, offX: 0, alpha: 1 };
@@ -1368,7 +1374,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                     stage.offY = (foe.y - body.y - Math.sin(stage.angle) * 14) * blend;
                     stage.lift = st.hoverTarget.height * blend;
                     sprite.x += stage.offX;
-                    sprite.y += stage.offY - stage.lift;
+                    sprite.y += stage.offY - stage.lift; actionHop += stage.lift;
                   }
                 } else if (st.path) {
                   let px0 = st.path[0]?.ox ?? 0, py0 = st.path[0]?.oy ?? 0, hideNow = false;
@@ -1458,6 +1464,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             }
           }
         }
+        const carriedY = sprite.y - restY + actionHop - restHop;
         // A struck body acting out a staged reaction (tripped onto its side).
         let poseTilt = 0;
         const reaction = targetPoses.get(body.id);
@@ -1510,7 +1517,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         }
         // Some attack cells include a whole forward step inside their transparent canvas.
         // This ram has already travelled in the simulation. Place its visible feet on that spot.
-        if (stage.cue?.plantFeet && (stage.endAt == null || state.time - stage.endAt < 1.25) && !reaction) {
+        const planted = stage.cue?.plantFeet && (stage.endAt == null || state.time - stage.endAt < 1.25) && !reaction;
+        if (planted) {
           const tex = sprite.texture, trim = tex.trim ?? tex.orig;
           const fx = (trim.x + trim.width*0.5 - sprite.anchor.x*tex.orig.width) * sprite.scale.x;
           const fy = (trim.y + trim.height - sprite.anchor.y*tex.orig.height) * sprite.scale.y;
@@ -1518,6 +1526,22 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           sprite.x = -(fx*c - fy*s);
           sprite.y = -(fx*s + fy*c) - lift - knockHop;
           if (stage.cue.plantFeet === "leap") sprite.y -= actionHop;
+        }
+        {
+          const tex = sprite.texture, trim = tex?.trim ?? tex?.orig;
+          const acting = (motion?.actionId ?? motion?.id) != null || body.cast || body.lunge || body.beam || (body.playOut ?? 0) > 0;
+          const side = Math.sign(sprite.scale.x) || 1;
+          const middle = trim ? sprite.x + (trim.x + trim.width * 0.5 - sprite.anchor.x * tex.orig.width) * sprite.scale.x * Math.cos(sprite.rotation) : sprite.x;
+          if (!acting || restMiddle == null) restMiddle = restMiddle == null ? middle * side : restMiddle + (middle * side - restMiddle) * 0.2;
+          const dx = reducedMotion || body.zoneBoss ? 0 : middle - restMiddle * side; // a gatekeeper has its own director
+          // Up and down the field a step inside the cell shows at its feet; sideways, raised feet are a jump.
+          const stepY = trim && acting && Math.abs(Math.sin(stage.angle ?? 0)) > 0.7
+            ? (trim.y + trim.height - sprite.anchor.y * tex.orig.height) * sprite.scale.y : 0;
+          const dy = planted || reducedMotion || body.zoneBoss ? 0 : carriedY + stepY;
+          const far = clamp((Math.hypot(dx, dy) - 12) / 24, 0, 1);
+          stand.x = dx * far; stand.y = dy * far;
+          shadow.position.set(stand.x, stand.y);
+          ringGfx?.position.set(stand.x, stand.y);
         }
         if (axel) {
           const airborne = axel.axelLift ?? 0;
@@ -1622,6 +1646,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         const width = Math.abs((bounds.maxX - bounds.minX) * sprite.scale.x);
         gradeAura.sync(look, sprite, {x: sprite.x, y: 0, width}, {zIndex: 0, alpha: sprite.alpha, texel: 2});
       },
+      stand,
       stageLift: () => stage.lift ?? 0,
       stageOffX: () => stage.offX ?? 0,
       stageOffY: () => stage.offY ?? 0,
@@ -3949,7 +3974,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const right = left + trim.width, bottom = top + trim.height;
     const matrix = s.getGlobalTransform();
     const head = Math.min(matrix.d * top, matrix.d * bottom) + Math.min(matrix.b * left, matrix.b * right) + matrix.ty;
-    const foot = worldToScreen(actor.container.x, actor.container.y);
+    // The bar stays over the drawn body; a cell that steps forward slides it there instead of throwing it.
+    const step = 1 - Math.exp(-seconds * 36), stand = actor.stand ?? { x: 0, y: 0 };
+    if (slot.actor !== actor) { slot.standX = stand.x; slot.standY = stand.y; }
+    slot.standX += (stand.x - slot.standX) * step; slot.standY += (stand.y - slot.standY) * step;
+    const foot = worldToScreen(actor.container.x + slot.standX, actor.container.y + slot.standY);
     const lift = Math.max(0, (foot.y - head) / view.zoom);
     const hp = clamp(body.hp / body.maxHp, 0, 1), tp = clamp(body.energy / DATA_ARENA_RELAY.tpMax, 0, 1);
     if (slot.actor !== actor) {
@@ -3974,7 +4003,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     if (head >= viewport.height || screenBottom <= 0 || screenLeft >= viewport.width || screenRight <= 0) return;
     slot.rect = { id: body.id, x: clamp(Math.round(foot.x - 21), 2, viewport.width - 44),
       y: clamp(Math.round(foot.y - slot.lift * view.zoom - 12), 2, viewport.height - 12),
-      width: 42, height: 9, hp, tp, fiveStar:actor.fiveStar };
+      width: 42, height: 9, hp, tp, fiveStar:actor.fiveStar, bodyX: (screenLeft + screenRight) / 2 };
   }
   function drawVitals(viewport) {
     if (impactFlashTimer > 0 && impactStyle) {
@@ -4820,8 +4849,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     }
     // Rivals' 360-degree Protect Dome & Counter Riposte stance + Stat-stage aura + Entry Hazards
     if (relayMode) {
-      for (const body of [self, ...state.rivals.filter((r) => r.active && r.hp > 0)]) {
-        if (body !== self && body.barrier > 0 && !(elementFx && body.contactShield)) {
+      for (const owner of [self, ...state.rivals.filter((r) => r.active && r.hp > 0)]) {
+        // Marks on a fighter go where its drawn body went, as its ring and health bar do.
+        const { x: aside, y: ahead } = casterView(owner.id)?.stand ?? { x: 0, y: 0 };
+        const body = aside || ahead ? Object.create(owner, { x: { value: owner.x + aside }, y: { value: owner.y + ahead } }) : owner;
+        if (owner !== self && body.barrier > 0 && !(elementFx && body.contactShield)) {
           if (purePixelFx) drawHexDome(body.x, body.y - 24, 42);
           else g.circle(body.x, body.y - 24, 46).fill({ color: 0x7fe9ff, alpha: 0.22 }).stroke({ color: 0xe6fbff, width: 3.5, alpha: 0.92 });
         }
@@ -4835,7 +4867,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
           g.poly(pts).fill({ color: 0xc79bff, alpha: 0.2 }).stroke({ color: 0xffe066, width: 3, alpha: 0.95 });
         }
-        const veil = state.auroraVeilUntil?.[body === self ? 'player' : 'rival'] - state.time;
+        const veil = state.auroraVeilUntil?.[owner === self ? 'player' : 'rival'] - state.time;
         if (veil > 0) {
           const y = body.y - floorOffset(body.x, body.y);
           const colors = [0xe087ff, 0x61dbff, 0x8ef685];
