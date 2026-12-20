@@ -46,10 +46,10 @@ test('PR 296: the calming card lets go of a partner that a status holds still', 
 });
 
 test('PR 296: a won battle pays what the thrown trader card promises', async () => {
-  const win = async (hand, early = true) => {
+  const win = async (hand, { talents = null, tickets = null, random = Math.random } = {}) => {
     const data = new Map(), storage = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k) };
     const app = createChampionshipStandaloneApp({ storage, catalog: read('src/data/championship/catalogs/creature-species.r1.json'),
-      cages: read('docs/contracts/championship/raising-home-presentation.v1.json').cages, rngClock: () => ({ hour: 13, minute: 20, second: 50 }) });
+      cages: read('docs/contracts/championship/raising-home-presentation.v1.json').cages, rngClock: () => ({ hour: 13, minute: 20, second: 50 }), gachaRandom: random });
     let runtime;
     try {
       await app.newGame(); app.save();
@@ -62,7 +62,10 @@ test('PR 296: a won battle pays what the thrown trader card promises', async () 
         if (entry.level !== null) { const k = entry.level.toString(16).padStart(3, '0'); adult.fields[k] = ultimate.fields[k]; }
       }
       save.creature.nativeProfile = adult; save.creature.speciesId = `species-${String(strong).padStart(3, '0')}`;
+      if (talents) save.progression.tamerTalents = { version: 1, level: 50, exp: 0, nodes: talents, keystones: {}, respecs: 0 };
+      if (tickets !== null) save.progression.cyberGacha.tickets = tickets;
       data.set(key, JSON.stringify(save)); await app.continueGame();
+      const held = () => { app.save(); const { progression } = JSON.parse(data.get(key)); return { crystals: progression.syncLevels?.crystals ?? 0, tickets: progression.cyberGacha.tickets }; }, before = held();
       const id = app.getRaisingInstances()[0].instanceId;
       app.openBattle();
       const match = app.getFreeBattleMatches().find(row => row.kind === 'TEAM'), bits = app.getShopFrame().bits;
@@ -71,11 +74,11 @@ test('PR 296: a won battle pays what the thrown trader card promises', async () 
       runtime.chooseFreeBattle({ presetIndices: match.presetIndices, arenaIndex: party.arenaIndex });
       const battle = runtime.startMatch(), entry = app.enterFreeBattle({ playerInstanceIds: [id], rngPreparation: party.rngPreparation });
       let thrown = false;
-      for (let tick = 0; tick < 30000 && !battle.getView().outcome.ended; tick++) { battle.tick(); if (early) thrown ||= hand?.length > 0 && runtime.requestSkillCard(hand[0]).ok; }
+      for (let tick = 0; tick < 30000 && !battle.getView().outcome.ended; tick++) { battle.tick(); thrown ||= hand?.length > 0 && runtime.requestSkillCard(hand[0]).ok; }
       const result = runtime.getSettlementResult();
       assert.equal(app.finishMatch({ ...result, attemptId: entry.attempt.attemptId }).ok, true);
       const drop = app.getLastBattleGachaDrop();
-      return { won: result.verdict === 4, thrown, paid: app.getShopFrame().bits - bits, payout: match.payout, drop, sync: app.getSyncCrystals?.() ?? null };
+      return { won: result.verdict === 4, thrown, paid: app.getShopFrame().bits - bits, payout: match.payout, drop, crystals: held().crystals - before.crystals, tickets: held().tickets - before.tickets };
     } finally { runtime?.dispose(); await app.dispose(); }
   };
   const plain = await win(null), bounty = await win(['trader.bounty']);
@@ -86,7 +89,13 @@ test('PR 296: a won battle pays what the thrown trader card promises', async () 
   assert.deepEqual([bounty.drop.cardBits, bounty.drop.talentBits], [share, 0], 'and the result names the card, not a talent');
   assert.deepEqual([plain.drop.cardBits, plain.drop.cardCrystals, plain.drop.cardTickets], [0, 0, 0]);
   const probe = await win(['trader.probe']);
-  assert.deepEqual([probe.drop.cardCrystals, probe.paid], [30, probe.payout]);
+  assert.deepEqual([probe.drop.cardCrystals, probe.crystals - plain.crystals, probe.paid], [30, 30, probe.payout]);
+  const skilled = { talents: { 'trader.crystal': 3 } }, own = await win(null, skilled), more = await win(['trader.probe'], skilled);
+  assert.deepEqual([more.drop.cardCrystals, more.crystals - own.crystals], [39, 39], 'the line shows what was added, the talent share too');
+  const lucky = await win(['trader.lucky'], { random: () => 0 });
+  assert.deepEqual([lucky.drop.cardTickets, lucky.tickets], [1, lucky.drop.tickets + 1]);
+  const full = await win(['trader.lucky'], { random: () => 0, tickets: 9999 });
+  assert.deepEqual([full.drop.cardTickets, full.tickets], [0, 0], 'a full ticket pouch takes none, and the page says none');
   const screens = source('src/championship/app/vs5Screens.js');
   for (const line of ['技能卡 +{n} 位元幣', '技能卡 +{n} 結晶', '技能卡 +{n} 轉蛋券']) assert.ok(screens.includes(line), line);
   assert.match(screens, /gachaDrop\?\.cardBits > 0 \? gachaDrop\.cardBits : 0\)/, 'the held figure counts it');
@@ -216,7 +225,7 @@ test('PR 171: a full ranch keeps its old royal cage instead of growing past the 
   assert.ok(new Set(roomy.placements.flatMap(p => productPlacementCells(p))).size <= PRODUCT_RANCH_CELL_CAP);
 });
 
-test('PR 171: a full ranch saved the old way opens, and its royal cage is still the player\'s', async () => {
+for (const bought of ['no bought zoo', 'a bought zoo after it', 'a bought zoo before it']) test(`PR 171: a full ranch saved the old way opens, and its royal cage goes to the bag (${bought})`, async () => {
   const data = new Map(), storage = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k) };
   const make = () => createChampionshipStandaloneApp({ playtestPolicy: FRIENDS_PLAYTEST_POLICY, storage, locks: null,
     cages: read('docs/contracts/championship/raising-home-presentation.v1.json').cages, catalog: read('src/data/championship/catalogs/creature-species.r1.json') });
@@ -239,7 +248,11 @@ test('PR 171: a full ranch saved the old way opens, and its royal cage is still 
     const next = { moduleId, slotIndex: productGridSlot(row, column), instanceId }, cells = productPlacementCells(next);
     if (cells && !cells.some(cell => used.has(cell)) && used.size + cells.length <= PRODUCT_RANCH_CELL_CAP) { cells.forEach(cell => used.add(cell)); return next; } } return null; };
   Object.assign(royal, fit(zoo, id));
-  const quantities = saved.shop.cageQuantities ??= {};
+  const quantities = saved.shop.cageQuantities ??= {}, zooShop = getCageDefinitionByModuleId(zoo).shopRecordIndex;
+  if (bought !== 'no bought zoo') {
+    const own = fit(zoo, 'cage:instance:800'); quantities[zooShop] = 1; saved.shop.cageOwned.push(zooShop);
+    if (bought === 'a bought zoo after it') list.push(own); else list.splice(list.indexOf(royal), 0, own);
+  }
   for (const moduleId of [ranch, ...[0, 1, 2, 3, 4, 5].map(index => `championship:2026:cage:${index}`)]) for (let n = 0; n < 100; n++) {
     const next = fit(moduleId, `cage:instance:${900 + list.length}`); if (!next) break;
     list.push(next); const shop = getCageDefinitionByModuleId(moduleId).shopRecordIndex;
@@ -247,6 +260,11 @@ test('PR 171: a full ranch saved the old way opens, and its royal cage is still 
   }
   saved.shop.cageOwned.sort((a, b) => a - b);
   assert.ok(used.size >= PRODUCT_RANCH_CELL_CAP - 1, `${used.size} cells`);
+  const wrong = structuredClone(saved), other = wrong.cageEdit.placements.find(p => p.moduleId === ranch);
+  wrong.progression.cyberGacha.editions[other.instanceId] = wrong.progression.cyberGacha.editions[id];
+  wrong.shop.cageQuantities[getCageDefinitionByModuleId(ranch).shopRecordIndex] -= 1;
+  data.set(CHAMPIONSHIP_MODERN_SAVE_KEY, JSON.stringify(wrong)); app = make();
+  assert.equal(app.canContinue().loadable, false, 'an edition never covers a cage of another kind'); await app.dispose();
   data.set(CHAMPIONSHIP_MODERN_SAVE_KEY, JSON.stringify(saved));
   app = make();
   try {
@@ -255,7 +273,7 @@ test('PR 171: a full ranch saved the old way opens, and its royal cage is still 
     assert.equal(app.savePort.getStatus().phase, 'SAVED');
     const after = JSON.parse(data.get(CHAMPIONSHIP_MODERN_SAVE_KEY));
     assert.deepEqual([...royalCopiesByDefinition(after.progression.cyberGacha)], [[37, 1]], 'one royal cage before, one after');
-    assert.equal(after.cageEdit.placements.length, list.length - 1, 'every other cage stayed');
+    assert.deepEqual(after.cageEdit.placements.map(p => p.instanceId).sort(), list.filter(p => p !== royal).map(p => p.instanceId).sort(), 'every other cage stayed');
     app.openCageEdit();
     assert.equal(app.getCageEditFrame().royalTray?.find(item => item.id === 'auto:stellar-zoo')?.available ?? null, 1, 'it waits in the bag');
   } finally { await app.dispose(); }

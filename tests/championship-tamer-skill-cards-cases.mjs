@@ -128,8 +128,8 @@ test('reward cards change nothing in the fight and are read by the settlement of
   assert.equal(getSkillCard('trader.lucky').amount, 30);
   const app = source('src/championship/app/championshipStandaloneApp.js');
   assert.match(app, /const talentWallet=wallet,cards=syncKind\?skillCards:null,cardBits=cards\?\.bitsPercent>0\?Math\.floor\(purse\*cards\.bitsPercent\/100\):0;/);
-  assert.match(app, /if\(cards\?\.crystals>0\)addSyncCrystals\(cards\.crystals\);/);
-  assert.match(app, /if\(cards\?\.ticketPercent>0&&gachaRandom\(\)\*100<cards\.ticketPercent\)\{const grant=grantGachaTickets\(cyberGacha,1\);cyberGacha=grant\.state;cardTickets=1;\}/);
+  assert.match(app, /const cardCrystals=addSyncCrystals\(cards\?\.crystals\?\?0\);/);
+  assert.match(app, /if\(cards\?\.ticketPercent>0&&gachaRandom\(\)\*100<cards\.ticketPercent\)\{const grant=grantGachaTickets\(cyberGacha,1\);cyberGacha=grant\.state;cardTickets=grant\.granted;\}/);
   assert.match(app, /cardPercent:skillCards\?\.syncPercent\?\?0\}\);/);
   assert.match(app, /const syncBonus=talent\('syncExpPercent',battleTalents\(kind\)\)\+\(won\?Math\.max\(0,cardPercent\|0\):0\);/);
 });
