@@ -1360,6 +1360,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   background: linear-gradient(180deg, #e0f2fe, #7dd3fc); color: #082f49;
 }
 .da-entry--ability { background: #ede9fe; color: #3b0764; }
+.da-result__streak { white-space: nowrap; }
 .da-result__pbrank { font-weight: 900; color: #1e293b; }
 .da-result__promoted { font-weight: 900; color: #b45309; font-size: calc(16px * var(--text-scale-hud, 1)); }
 
@@ -1804,7 +1805,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   .da-root .da-panel--select[data-mode="RELAY"] .da-seat.da-seat--tile:hover { transform: translateY(-2px); }
   .da-root .da-panel--select[data-mode="RELAY"] .da-partner.da-partner--tile:hover { transform: translateY(-2px); }
 }
-.da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile .da-seat__label { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); margin: 0; padding: 1px 10px; white-space: nowrap;
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile .da-seat__label { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); margin: 0; width:max-content; padding: 1px 6px; white-space: nowrap;
   border: 2px solid var(--ink); border-radius: 999px; background: var(--band); font-size: calc(11.5px * var(--text-scale-hud, 1)); font-weight: 900; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile .da-seat__art { width: 76px; height: 64px; margin-top: -2px; border: 0; background: none; overflow: visible; pointer-events: none; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile .da-seat__img { width: 100%; height: 100%; }
@@ -2241,3 +2242,5 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-guard-ring.is-now { border-color:#fff; box-shadow:0 0 0 3px var(--ax-ink,#15131c), 0 0 0 7px #ffd34d, inset 0 0 0 2px var(--ax-ink,#15131c); }
 .da-sweep-line { position:absolute; z-index:40; left:50%; top:calc(max(8px, env(safe-area-inset-top)) + 46px); transform:translateX(-50%); box-sizing:border-box; max-width:calc(100% - 24px); padding:5px 14px 6px; pointer-events:none;
   border:2px solid var(--ax-ink,#15131c); border-radius:12px; background:#fffdf8; box-shadow:0 4px 0 #b9a98c, 0 4px 0 2px var(--ax-ink,#15131c); color:#1d1a26; font-weight:900; font-size:calc(14px * var(--text-scale-hud, 1)); line-height:1.3; text-align:center; }
+
+.da-boss__shield .cm-ui-icon { width:18px; height:18px; margin:0; }

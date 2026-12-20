@@ -1,3 +1,4 @@
+import { withGameIcon, withUiIcon } from "../presentation/uiIconArt.js";
 import {battleTransportText} from '../text/battleTransportText.js';
 import {battleOpeningText} from '../text/battleOpeningText.js';
 import { bindCodePaste } from "./codeClipboard.js";
@@ -483,7 +484,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     const meta=element('span','cm-vs5-member__meta');
     if(look?.stage)meta.append(element('span','cm-vs5-member__stage',look.stage,false));
     if(look?.styleChip)meta.append(look.styleChip);
-    if(look?.mood){const mood=element('span','cm-vs5-member__mood',`${look.mood.emoji} ${look.mood.label}`,false);mood.dataset.tier=look.mood.tier;meta.append(mood);}
+    if(look?.mood){const mood=element('span','cm-vs5-member__mood',look.mood.label,false);withGameIcon(mood,look.mood.icon,18);mood.dataset.tier=look.mood.tier;meta.append(mood);}
     if(look?.badges)meta.append(look.badges);
     if(meta.children.length)text.append(meta);
     face.append(frame,text);
@@ -1039,7 +1040,7 @@ function eventLogBand(labels) {
   band.setAttribute("aria-label", uiText("Match record"));
   const line = element("p", "cm-vs5-log__line", "");
   const detail = element("p", "cm-vs5-log__detail", "");
-  detail.dataset.badge = `⚡ ${uiText("絕招！")}`;
+  detail.dataset.badge = uiText("絕招！");
   band.append(line, detail);
   // The dynamic presentation's running record: the latest move or knockout.
   let feed = "";
@@ -1713,7 +1714,8 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
       if (diagnosis?.items?.length) {
         const diagBox = element("section", "cm-vs5-result__diagnosis");
         diagBox.dataset.won = String(Boolean(diagnosis.won));
-        diagBox.append(element("h2", "cm-vs5-result__diagnosis-title", diagnosis.title, false));
+        const heading = element("h2", "cm-vs5-result__diagnosis-title", diagnosis.title, false);
+        diagBox.append(diagnosis.won ? withUiIcon(heading, "trophy") : withGameIcon(heading, "sparkle"));
         const ul = element("ul", "cm-vs5-result__diagnosis-list");
         for (const item of diagnosis.items) {
           const li = element("li", "cm-vs5-result__diagnosis-item", item.text, false);

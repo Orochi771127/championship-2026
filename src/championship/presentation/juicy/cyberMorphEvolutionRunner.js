@@ -1,3 +1,4 @@
+import { withGameIcon } from "../uiIconArt.js";
 // CyberMorphEvolutionRunner -- the arcade evolution / back-to-egg moment
 // (Owner direction 2026-10-28; rebuilt 2026-10-29, re-timed 2026-12-19,
 // presentation only).
@@ -469,7 +470,7 @@ export function playCyberMorphEvolution({ host, from, to, statsDiff = null, trai
       panel.append(node(doc, "p", "cm-morph__saving", juicyText("evolution.saving")));
     }
     paintBadge();
-    if (lockedNote) panel.append(node(doc, "p", "cm-morph__locked", `🔒 ${lockedNote}`));
+    if (lockedNote) panel.append(withGameIcon(node(doc, "p", "cm-morph__locked", lockedNote), "lock", 18, doc));
   }
   fillPanel(statsDiff);
   const hint = node(doc, "span", "cm-morph__hint", juicyText(mode === "live" ? "hint.speed" : "hint.continue"));

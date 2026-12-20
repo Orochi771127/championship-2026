@@ -353,6 +353,7 @@
 .cm-dungeon__door-side { font-size: calc(11px * var(--text-scale, 1)); font-weight: 800; color: var(--cm-journey-cyan-text); }
 .cm-dungeon__door-kind { font-size: calc(14px * var(--text-scale, 1)); font-weight: 900; }
 .cm-dungeon__door-cta { font-size: calc(11.5px * var(--text-scale, 1)); padding: 2px 8px; border-radius: 999px; background: var(--ax-cyan); color: var(--ax-ink); box-shadow: inset 0 0 0 2px var(--ax-ink); font-weight: 900; }
+.cm-dungeon__event-btn:not([hidden]) { flex-direction: row; align-items: center; }
 .cm-dungeon__events { display: flex; flex-direction: column; gap: 8px; }
 .cm-dungeon__abandon {
   align-self: flex-end; background: transparent; border: 2px solid var(--ax-red);

@@ -1,3 +1,12 @@
+import { taxonomyGlyph } from "../presentation/taxonomyBadgeArt.js";
+import { withGameIcon } from "../presentation/uiIconArt.js";
+
+function eggIcon(slot, key) {
+  if (key.startsWith('element.')) slot.prepend(taxonomyGlyph(key, 18));
+  else withGameIcon(slot, key, 18);
+  return slot;
+}
+
 // DOM-only opening presentation. The application receives the confirmed names
 // once; this view has no Save, gameplay RNG, gameplay state, router or ticker.
 // (The name suggestion keys draw from Math.random: display copy only.)
@@ -58,7 +67,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
   function envelope(next,{arrived=false}={}){
     const b=el('button','cm-opening__envelope');b.type='button';b.setAttribute('aria-label',uiText('開啟信件'));
     const beacon=raw('span','cm-opening__envelope-beacon');beacon.setAttribute('aria-hidden','true');
-    beacon.append(raw('span','cm-opening__envelope-ring'),raw('span','cm-opening__envelope-ring'),raw('span','cm-opening__envelope-glyph','✉'));
+    beacon.append(raw('span','cm-opening__envelope-ring'),raw('span','cm-opening__envelope-ring'),withGameIcon(raw('span','cm-opening__envelope-glyph'), 'envelope', 62));
     b.append(beacon,raw('span','cm-opening__envelope-label',onboardingText().mailKicker));
     b.addEventListener('click',next,{once:true});show(b);b.focus({preventScroll:true});if(!arrived)sound.card('mail');
   }
@@ -75,7 +84,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
   function letter(text,next,{egg=false}={}){
     const copy=onboardingText(),n=el('section','cm-opening__letter');n.setAttribute('aria-label',uiText('信件'));n.setAttribute('role','dialog');
     const header=raw('header','cm-opening__letter-head');
-    header.append(raw('span','cm-opening__letter-icon','✉'),raw('span','cm-opening__letter-kicker',copy.mailKicker),raw('span','cm-opening__letter-from',aiChanStoryText().scene.caller));
+    header.append(withGameIcon(raw('span','cm-opening__letter-icon'), 'envelope', 22),raw('span','cm-opening__letter-kicker',copy.mailKicker),raw('span','cm-opening__letter-from',aiChanStoryText().scene.caller));
     n.append(header);
     if(egg)n.append(giftEgg());
     n.append(raw('p','cm-opening__letter-body',fillOnboardingText(openingStoryText(text),{tamer:trainerName})));
@@ -86,9 +95,9 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
   function nameSlot(kind,input){
     const copy=onboardingText(),slot=raw('div','cm-name-slot'),count=raw('p','cm-name-slot__count');
     count.setAttribute('aria-live','polite');
-    if(kind==='egg')slot.append(raw('span','cm-name-slot__pen','✏️'));
+    if(kind==='egg')slot.append(withGameIcon(raw('span','cm-name-slot__pen'), 'pen', 22));
     const dice=raw('button','cm-name-slot__dice cm-arcade-key');dice.type='button';dice.dataset.randomName=kind;
-    dice.append(raw('span','cm-name-slot__dice-icon','🎲'),raw('span','',kind==='trainer'?copy.randomName:copy.randomPartner));
+    dice.append(withGameIcon(raw('span','cm-name-slot__dice-icon'), 'dice', 22),raw('span','',kind==='trainer'?copy.randomName:copy.randomPartner));
     const sync=()=>{count.textContent=fillOnboardingText(copy.nameCount,{n:input.value.length,max:openingNameMax(getLocale())});slot.dataset.filled=String(input.value.length>0);};
     dice.addEventListener('click',()=>{
       input.value=pick(kind==='trainer'?copy.tamerNames:copy.partnerNames,input.value);input.setCustomValidity('');sync();
@@ -129,7 +138,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
         n.dataset.element=egg.element.key;n.style.setProperty('--egg-aura',egg.element.color);pod.append(eggImage(egg,'cm-pod__egg'));
         const formal=raw('strong','',allowEggChoice?fixedNameText(egg.formalName):copy.giftEgg);
         caption.append(formal);
-        if(allowEggChoice)caption.append(raw('span','cm-pod__element',`${egg.element.icon} ${copy.elements[egg.element.key]}`));
+        if(allowEggChoice)caption.append(eggIcon(raw('span','cm-pod__element',copy.elements[egg.element.key]),egg.element.icon));
       }else pod.append(raw('span','cm-opening__egg'));
       n.append(raw('p','cm-pod__kicker',copy.podKicker),pod,caption,raw('p','cm-cutscene__speaker cm-pod__speaker',aiChanStoryText().name),label,slot,count,b);
     }
@@ -210,7 +219,7 @@ export function createOpeningPresentation({host,onStart,onCancel=()=>{},allowEgg
       input.setAttribute('aria-label',`${fixedNameText(egg.formalName)} · ${words.elements[egg.element.key]}`);
       input.addEventListener('change',()=>{eggSpeciesIndex=egg.speciesIndex;sound.card('tap',{pitchVariance:.06});});
       const pod=raw('span','cm-egg-card__pod');pod.append(eggImage(egg,'cm-egg-card__egg'));
-      const tag=raw('span','cm-egg-card__element');tag.append(raw('span','cm-egg-card__icon',egg.element.icon),raw('span','',words.elements[egg.element.key]));
+      const tag=raw('span','cm-egg-card__element');tag.append(eggIcon(raw('span','cm-egg-card__icon'),egg.element.icon),raw('span','',words.elements[egg.element.key]));
       const badge=raw('span','cm-egg-card__badge',`✓ ${words.locked}`);badge.setAttribute('aria-hidden','true');
       label.append(input,badge,pod,caption,tag);grid.append(label);
     }

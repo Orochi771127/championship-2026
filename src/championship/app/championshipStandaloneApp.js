@@ -967,7 +967,7 @@ export function createChampionshipStandaloneApp({
     }
     const moodScore=partnerMoodScore({fields,growth:actor.growthFields??{},state:actor.state,habitat,dirty,moments,soothePercent:-talent('moodDecayPercent')}); // 安撫
     const mood=partnerMoodForTier(partnerMood({fields,growth:actor.growthFields??{},state:actor.state,statusMusic:actor.statusMusic,habitat}),moodScore.tier);
-    return Object.freeze({mood,emoji:PARTNER_MOODS[mood].emoji,habitat,raceHabitat,hearts:partnerAffectionHearts(fields),
+    return Object.freeze({mood,icon:PARTNER_MOODS[mood].icon,habitat,raceHabitat,hearts:partnerAffectionHearts(fields),
       moodScore:moodScore.score,moodTier:moodScore.tier,moodReasons:moodScore.reasons,
       affection:Math.max(0,Math.min(100,Number(fields['020'])||0)),greeting:partnerLifeState.greetings.some(g=>g.a===id||g.b===id),
       // Owner 2026-11-04: its next form would overfill the cage for this tamer rank.
@@ -3793,7 +3793,7 @@ export function createChampionshipStandaloneApp({
         savePort.markDirty();
       }
       const after=partnerReading(instanceId,actor)??reading;
-      emitPartnerLife({kind:'tap',partnerId:instanceId,mood:after.mood,emoji:after.emoji,habitat:after.habitat,gained});
+      emitPartnerLife({kind:'tap',partnerId:instanceId,mood:after.mood,icon:after.icon,habitat:after.habitat,gained});
       publishRaising();
       return Object.freeze({...after,gained});
     },
@@ -5258,7 +5258,7 @@ export function createChampionshipStandaloneApp({
       if(!session)return null;
       const reading=partnerLife?partnerReading(instanceId):null;
       const tier=reading?PARTNER_MOOD_TIERS.find(t=>t.id===reading.moodTier):null;
-      const mood=reading?{emoji:reading.emoji,tier:reading.moodTier,label:uiText(tier?.label??'心情普通')}:null;
+      const mood=reading?{icon:reading.icon,tier:reading.moodTier,label:uiText(tier?.label??'心情普通')}:null;
       return buildPartnerIdentityCard({
         profile:syncProfileOf(instanceId),
         sync:syncLevelOf(instanceId),
@@ -5637,7 +5637,7 @@ export function createChampionshipStandaloneApp({
     getPartnerMoodBadge(instanceId){
       const reading=partnerLife?partnerReading(instanceId):null;if(!reading)return null;
       const tier=PARTNER_MOOD_TIERS.find(t=>t.id===reading.moodTier);
-      return Object.freeze({emoji:reading.emoji,tier:reading.moodTier,label:uiText(tier?.label??'心情普通')});
+      return Object.freeze({icon:reading.icon,tier:reading.moodTier,label:uiText(tier?.label??'心情普通')});
     },
     /** Data Arena partner power from mood (Owner 2026-11-16); 1 when partner life is off. */
     getMoodArenaPower(instanceId){return moodArenaPower(battleMoodTier(instanceId,{capped:false}));},

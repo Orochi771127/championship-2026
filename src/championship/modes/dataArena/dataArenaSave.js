@@ -15,12 +15,12 @@ import { relayKit, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
 export const DATA_ARENA_RECORD_SCHEMA = DATA_ARENA_VERSION;
 export const DATA_ARENA_TOUCH_LAYOUTS = Object.freeze(["standard", "compact", "wide", "leftHand"]);
 export const DATA_ARENA_RANKS = Object.freeze([
-  Object.freeze({ id: "BRONZE", minRp: 0, aiDifficulty: "easy", badge: "🥉" }),
-  Object.freeze({ id: "SILVER", minRp: 150, aiDifficulty: "normal", badge: "🥈" }),
-  Object.freeze({ id: "GOLD", minRp: 350, aiDifficulty: "normal", badge: "🥇" }),
-  Object.freeze({ id: "PLATINUM", minRp: 650, aiDifficulty: "hard", badge: "💎" }),
-  Object.freeze({ id: "MASTER", minRp: 1050, aiDifficulty: "hard", badge: "👑" }),
-  Object.freeze({ id: "CHAMPION", minRp: 1600, aiDifficulty: "hard", badge: "🏆" })
+  Object.freeze({ id: "BRONZE", minRp: 0, aiDifficulty: "easy", badge: "rank-bronze" }),
+  Object.freeze({ id: "SILVER", minRp: 150, aiDifficulty: "normal", badge: "rank-silver" }),
+  Object.freeze({ id: "GOLD", minRp: 350, aiDifficulty: "normal", badge: "rank-gold" }),
+  Object.freeze({ id: "PLATINUM", minRp: 650, aiDifficulty: "hard", badge: "rank-platinum" }),
+  Object.freeze({ id: "MASTER", minRp: 1050, aiDifficulty: "hard", badge: "rank-master" }),
+  Object.freeze({ id: "CHAMPION", minRp: 1600, aiDifficulty: "hard", badge: "rank-champion" })
 ]);
 export function pbRankForPoints(rp = 0) {
   const pts = Number.isFinite(rp) ? Math.max(0, Math.floor(rp)) : 0;

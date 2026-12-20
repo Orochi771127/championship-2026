@@ -707,6 +707,8 @@ dialog.cm-dialog[data-variant="tutorial-guide"] .cm-dialog__action:active:not(:d
   white-space: nowrap;
 }
 #cm-opening .cm-egg-card__icon { font-size: 12px; }
+/* Keep element marks out of the full-size egg image rule. */
+.cm-opening__egg-option .cm-egg-card__icon :is(img.cm-ui-icon, svg) { width: 16px; height: 16px; vertical-align: middle; }
 #cm-opening .cm-egg-card__badge {
   position: absolute;
   top: -11px;

@@ -1,3 +1,4 @@
+import { withGameIcon } from "../presentation/uiIconArt.js";
 import { placeCareNotice, placeTrainingLabel } from '../presentation/intRh2/ranchPixelIndicators.js';
 import { createTransientHint, consumeRaisingHintDuration } from './transientHint.js';
 import {getLocale} from '../text/locale.js';
@@ -723,7 +724,12 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   let lastRosterKey = null;
   function paintStatusIcon(slot, kind, label) {
     if (slot.dataset.icon !== kind) {
-      slot.replaceChildren(partnerCardIcon(kind));
+      if (slot === moodMeter) slot.replaceChildren(partnerCardIcon(kind));
+      else {
+        slot.replaceChildren();
+        const status = slot === homeIcon ? PARTNER_HABITATS : PARTNER_MOODS;
+        withGameIcon(slot, status[kind].icon, 18);
+      }
       slot.dataset.icon = kind;
     }
     if (slot.title !== label) slot.title = label;
