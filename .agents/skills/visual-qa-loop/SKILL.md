@@ -1,6 +1,6 @@
 ---
 name: visual-qa-loop
-description: Standardized mobile-first (375x812) visual QA closed-loop workflow for Cyber Partner: Tournament. Covers starting the local dev server, locking /browser to 375x812 portrait, capturing key-state screenshots and 0.25x slow-mo action captures as Artifacts, auditing Console errors, layout overflow, 5-beat VFX rhythm, and particle/memory leaks, outputting an objective defect list before fixing, and enforcing a strict maximum of 3 automatic iteration rounds. Use after any VFX, animation, or UI/HUD visual change.
+description: "Mobile-first (375x812) visual QA for Cyber Partner: Tournament. Prefer /browser or use an equivalent controlled browser. Capture screenshots and continuous motion, check Console, overflow, VFX rhythm and leaks, and record defects before fixes. Limit subjective visual changes to three rounds. Use after any VFX, animation, or UI/HUD visual change."
 ---
 
 # Visual QA Loop — 375×812 視覺閉環驗收流程
@@ -9,8 +9,8 @@ description: Standardized mobile-first (375x812) visual QA closed-loop workflow 
 
 ## 硬性紀律
 
-- **未經 `/browser` 實測截圖或錄影，不得宣告視覺任務完成。**
-- **單一任務自動視覺修訂上限為 3 輪（Round 1 → Round 2 → Round 3）**。第 3 輪驗收結束後無論是否仍有次要瑕疵，必須立即停止自動修改，向使用者呈報完整前後對比與待拍板項目。
+- **未經真實瀏覽器渲染並保存截圖或錄影，不得宣告視覺任務完成。** 優先使用 `/browser`，可用能提供同等視口、互動、畫面、Console 與量測證據的受控瀏覽器（如 Playwright）。無瀏覽器時視覺驗收標記「未驗證」。
+- **主觀視覺調整最多 3 輪**，第 3 輪後依 Step 5 處理剩餘缺陷。
 - **先寫客觀缺陷清單，再改程式碼**：每輪修訂前必須以「元件／時間點、實測現象、預期標準、嚴重度」列出缺陷，禁止無根據亂調數值。
 
 ---
@@ -18,23 +18,22 @@ description: Standardized mobile-first (375x812) visual QA closed-loop workflow 
 ## 標準五步驟驗收流程
 
 ### Step 1：啟動本機開發環境
-- 在產品目錄 `R:\Projects\Championship2026\championship-2026` 啟動靜態開發伺服器：
-  - 互動／日常預覽：`npm run serve`（預設監聽 `http://127.0.0.1:8732`）。
-  - 隔離自動化驗收（避免佔用 8732）：設 `CHAMPIONSHIP_PORT=8742`（或空閒埠）執行 `node scripts/serve.mjs`。
+- 從本次隔離工作樹的 Git 根目錄啟動。將 `CHAMPIONSHIP_PORT` 設為空閒埠，再執行 `node scripts/serve.mjs`。禁用預設埠 `8732`（Owner 存檔）。
+- 驗收前確認伺服器根目錄，並比對瀏覽器載入的改動檔案與本工作樹待驗版本，避免測到其他工作樹或舊快取。
 - 目標入口：
   - **VFX 試車場**：`http://127.0.0.1:<port>/vfx-sandbox.html`
   - **正式遊戲頁面**：`http://127.0.0.1:<port>/championship.html`
 
-### Step 2：鎖定 `/browser` 至 `375×812` 手機直屏視口
-- 透過瀏覽器子代理（`/browser`）設定視口為 **`375 × 812`**（直屏手機基準，portrait、觸控優先）。
-- 若驗證文字縮放或極端語系，額外抽測 `data-text-scale="115"` 或長字語系（如英文／泰文）。
+### Step 2：鎖定 `375×812` 手機直屏視口
+- 在受控瀏覽器設定 **`375 × 812`**（直屏手機基準，portrait、觸控優先）。
+- 共用 UI 樣式須涵蓋 `arcade`、`cyber`、`breeze`。檢查 `100% / 115% / 130%` 文字縮放與受影響的顯示語系，補測適用的橫屏及桌面，列明已測與未覆蓋的組合。
 
 ### Step 3：擷取關鍵狀態截圖與動作錄影（保存為 Artifact）
-依改動類型擷取對應視覺證據並存至對話 Artifact 目錄：
+依改動類型擷取證據並存至對話 Artifact 目錄。靜態改動可用截圖。涉及動作、節奏或命中同步時，須留存 `1.0x` 與 `0.25x` 連續錄影或等效連續幀序列，實際檢查幀間運動、命中同步與收招。
 
 - **A. 技能 VFX 驗收（於 `/vfx-sandbox.html`）**
   1. 切換 **實戰草地** 與 **暗色對比** 兩種背景各測一次。
-  2. 切換 **`0.25x` 慢動作** 並觸發目標招式，錄製動作片段或依序擷取 4 個關鍵相位截圖：
+  2. 以兩種速度觸發目標招式，依下列 4 個相位定位。關鍵截圖只供摘要，不可取代連續證據。
      - `T1_anticipation`（前搖蓄力與地面法陣）
      - `T2_release_trail`（釋放與非線性拖尾）
      - `T3_impact_peak`（命中爆點、頓幀閃白與雙層粒子）
@@ -54,21 +53,21 @@ description: Standardized mobile-first (375x812) visual QA closed-loop workflow 
 2. **版面零爆框（UI）**：
    - `document.documentElement.scrollWidth <= window.innerWidth`
    - 目標文字元素無意外裁切（檢查 `scrollWidth > clientWidth` / 垂直遮擋）
-   - 相鄰按鈕／膠囊 BoundingBox 零重疊，可點擊按鈕高度均 `>= 44px`
+   - 相鄰按鈕／膠囊 BoundingBox 零重疊，可點擊控制項的實際觸控區寬、高均 `>= 44px`
    - 檢查「只有可點擊按鈕有粗黑框＋底陰影」，非互動標籤已去框。
 3. **打擊節奏與可讀性（VFX）**：
    - 慢動作下肉眼可清楚分辨五段式節奏，無純直線等速僵硬位移。
    - 在草地背景上核心夠亮不發灰、在暗色背景上無髒邊鋸齒或過曝白塊。
-   - 單招同屏活體粒子未突破品質上限，FPS 維持目標預算。
+   - 單招同屏活體粒子未突破品質上限。記錄裝置、瀏覽器、畫質、場景、角色數、招式、暖機與取樣時間，同條件重測並比較改動前後的 FPS 與幀時間分布，依既有效能門檻判定。桌面模擬不能代替手機實機驗收。
 4. **零記憶體與物件洩漏**：
    - 招式結束冷卻後：`kit.live === 0`、`pieces.live === 0`、`pixelHits.live === 0`、`motes.live === 0`。
-   - 連發壓測後舞台子節點數未無限攀升，若支援 `performance.memory` 則記錄 JS Heap 增量。
+   - 同場景暖機後重複相同批次的觸發、冷卻與卸載。逐批記錄 `live`、舞台節點數、池容量及可取得的記憶體讀數（含 `performance.memory` 支援時的 JS Heap 增量）。`live` 須歸零，節點與池須回到基準或符合既定上限，持續累增列為缺陷。
 
-### Step 5：輸出缺陷清單並執行（至多 3 輪）修訂閉環
+### Step 5：輸出缺陷清單、修訂與重驗
 每輪驗收產出以下精簡表單：
 
 ```markdown
-### Visual QA Round <1|2|3>
+### Visual QA Round <1|2|3> 或 Fix pass <1|2>
 - Viewport: 375x812 | Target: <URL> | Artifacts: <截圖/錄影路徑>
 - Console Errors: 0 | Overflow: PASS/FAIL | Leak Check (live=0): PASS/FAIL
 
@@ -78,6 +77,6 @@ description: Standardized mobile-first (375x812) visual QA closed-loop workflow 
 ```
 
 - **終止條件**：
-  - 若 **P0 = 0 且 P1 = 0** → 通過驗收，產出最終前後對比彙報並結束。
-  - 若尚有 P0/P1 且輪數 `< 3` → 依缺陷清單精準修訂後進入下一輪。
-  - 若已達 **Round 3** → **強制停止自動修改**，呈現 Round 1 → Round 3 前後對比表、Artifact 連結與剩餘問題，交由使用者裁決下一步。
+  - 僅當**所有適用硬性檢查均有證據通過，且 P0 = 0、P1 = 0** 才可判為 PASS。未執行或無法量測須據實標記，不得算作通過。
+  - 未滿 3 輪時，依缺陷清單修訂並重驗。第 3 輪後停止主觀調整，只能在原授權範圍內修復第 3 輪結束前已列入清單、可重現，且由量測判定的缺陷：Console 錯誤、溢位或裁切、重疊、觸控區小於 44px、`live` 未歸零。靠肉眼判斷的項目（節奏、亮度、構圖、去框）不在此列。這類修復全部合計最多 2 次，每次修復後重驗，若無進展、需改變設計決策或超出授權，立即停止並報告。
+  - 彙報各輪前後對比、Artifact 路徑、量測與重驗結果，列出剩餘問題供使用者決策。

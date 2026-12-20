@@ -1,6 +1,6 @@
 ---
 name: game-ui-cyber-pop
-description: De-tabularized Cyber Pop handheld arcade UI/HUD design constitution for Cyber Partner: Tournament. Enforces thick ink borders + 3D hard drop shadows ONLY on clickable controls, borderless non-interactive labels, break-out enlarged character card framing, zero text overflow at 375px narrow portrait width, and strict preservation of existing DOM hooks, event bindings, and #cm-title zero-diff. Use whenever redesigning or polishing in-game HUD, cards, sheets, drawers, shop, codex, roster, or battle overlays.
+description: "De-tabularized Cyber Pop handheld arcade UI/HUD design constitution for Cyber Partner: Tournament. Enforces thick ink borders + 3D hard drop shadows ONLY on clickable controls, borderless non-interactive labels, break-out enlarged character card framing, zero text overflow at 375px narrow portrait width, and strict preservation of existing DOM hooks, event bindings, and #cm-title zero-diff. Use whenever redesigning or polishing in-game HUD, cards, sheets, drawers, shop, codex, roster, or battle overlays."
 ---
 
 # Game UI Cyber Pop — 去表格化潮玩賽博掌機介面憲法
@@ -27,8 +27,8 @@ description: De-tabularized Cyber Pop handheld arcade UI/HUD design constitution
 ### 1. 粗黑框與立體底陰影專屬於「可點擊按鈕」
 - **互動元件白名單**：只有玩家真的能點擊觸發動作的按鈕、頁籤、可點卡片（`<button>`、`.cm-arcade-key`、`.cm-screen-primary` 等）才能使用：
   - 粗墨線邊框：`border: var(--ax-border)`（`2.5px–3px solid var(--ax-ink)`）
-  - 硬質立體底陰影：`box-shadow: var(--ax-hl), 0 4~6px 0 var(--key-shade)`（嚴禁柔和擴散陰影）
-  - 實體按壓物理：`:active:not(:disabled)` 時在 `45ms` 內下壓 `translateY(3px–4px)` 並將底陰影壓縮至 `1px–2px`；`:disabled` 呈灰階壓低態且不彈跳。
+  - 硬質立體底陰影：`box-shadow: var(--ax-hl), 0 var(--ax-depth) 0 var(--key-shade)`（嚴禁柔和擴散陰影）
+  - 實體按壓物理：`:active:not(:disabled)` 時沿用 `tokens.css` 的 `--ax-t-press`，依 `--ax-depth` 與既有控制項調整下壓距離並同步縮短底陰影。`:disabled` 呈灰階壓低態且不彈跳。
 - **禁止偽互動視覺**：不可點擊的裝飾容器、標題列、說明文字區塊**禁止**套用 3D 底陰影或粗黑框，避免玩家誤以為可點擊。
 
 ### 2. 非互動標籤與數值「全面去框」
@@ -46,7 +46,7 @@ description: De-tabularized Cyber Pop handheld arcade UI/HUD design constitution
   - 須與動態 `actionPortrait` 像素本體及 `image-rendering: pixelated` 相容，不裁切到角色頭部或造成相鄰列互相遮擋點擊區域（破框裝飾層設 `pointer-events: none`）。
 
 ### 4. `375px` 窄屏零文字溢位與掌機人體工學
-- **硬基準視口**：所有介面必須以 **`375×812`（iPhone 直屏）** 為首要基準通過檢查，並同時相容 `--text-scale`（`100% / 115% / 130%`）與五語系（繁中、英、日、泰、越）。
+- **硬基準視口**：所有介面必須以 **`375×812`（iPhone 直屏）** 為首要基準，支援 `--text-scale`（`100% / 115% / 130%`）及六種顯示語系。只撰寫繁中、英、日、泰、越五語，簡中由 `zhHans.js` 在執行時從繁中轉換，禁止手寫。
 - **防爆框必備 CSS 守則**：
   - 所有 Grid / Flex 子項必加 `min-width: 0`。
   - 標題與按鈕文字使用 `clamp()` 彈性字級，禁止在窄屏硬寫大固定像素導致換行炸開或撐出水平捲軸。
