@@ -1043,6 +1043,17 @@ function loadPixiModule(){
   return pixiModulePromise??=import("../../../assets/production/public-runtime/vendor-pixi.mjs")
     .catch(error=>{pixiModulePromise=null;throw error;});
 }
+// Watched from the stage's first moment: the arena and the world map can be its first user, before the ranch.
+function watchStageContext(stage) {
+  stage.onContextLost(() => { recoveryDiagnostics.record('CONTEXT_LOST', { renderer: 'PIXI' }); clockDriver?.reset(); contextLossReload.arm(); });
+  stage.onContextRestored(() => {
+    contextLossReload.disarm();
+    recoveryDiagnostics.record('CONTEXT_RESTORED', { renderer: 'PIXI' });
+    clockDriver?.reset();
+    delete root.dataset.fieldFallback;
+  });
+  return stage;
+}
 // The one Application, created on first use. The Data Arena attaches to it
 // from the title without a game session, so no clock driver is made here.
 async function ensureSharedPixiStage(canvasHost, signal) {
@@ -1054,7 +1065,7 @@ async function ensureSharedPixiStage(canvasHost, signal) {
     // antialiasing (fixed for the Application's life: next launch).
     const tier = currentQuality();
     pixiStagePromise ??= createChampionshipPixiStage({ PIXI, canvasHost, resolutionCap: tier.pixiResolutionCap, antialias: tier.pixiAntialias })
-      .catch(error => { pixiStagePromise = null; throw error; });
+      .then(watchStageContext, error => { pixiStagePromise = null; throw error; });
     pixiStage = await pixiStagePromise;
     // "Auto" may step down once if frames stay long on a settled scene.
     settings.quality.attachTicker(pixiStage.app.ticker, { isStable: sceneIsSettled });
@@ -1072,23 +1083,31 @@ async function ensureSharedPixiStage(canvasHost, signal) {
   }
   return pixiStage;
 }
-// A lost GPU context that never comes back (contextLossReload.js): save and reload, or ask when the save is not possible.
+// A lost GPU context that never comes back (contextLossReload.js): save and reload, or ask when something would be lost.
+function stageInUse() {
+  // The title, the shop or the cage editor leaves the canvas out of the page; a story's dialogue covers the ranch.
+  return titleScreen?.hidden === true && pixiStage?.app.canvas.isConnected === true
+    && !(vnRun && mountedScreen === CHAMPIONSHIP_SCREENS.RAISING_HOME);
+}
 function saveBeforeReload() {
-  if (app && titleScreen?.hidden) recordSessionScreenMounted(app.getScreen());
-  // The title has nothing to write, and a cloud copy about to replace this save must not be overwritten.
-  if (!app || !titleScreen?.hidden || cloudRestorePending) return true;
+  // A cloud copy about to replace this save must not be overwritten.
+  if (cloudRestorePending) return true;
+  recordSessionScreenMounted(app.getScreen());
   let saved = false;
   try { saved = safeSaveRoute()?.()?.phase === 'SAVED'; }
   catch (error) { console.warn(`CHAMPIONSHIP_SAVE_BEFORE_RELOAD: ${error.message}`); }
-  return saved;
+  // An arena match, a world map trip and a chapter run over a screen that can be saved, but they are in no save until they end.
+  return saved && !dataArenaSession && !worldMapSession && !storyRun && !vnRun;
 }
 const contextLossReload = createContextLossReload({
   isLost: () => pixiStage?.contextLost === true,
+  inUse: stageInUse,
   save: saveBeforeReload,
   reload: () => location.reload(),
-  ask: async signal => {
-    const choice = await showChoiceDialog({ title: uiText('畫面停住了'), message: uiText('現在沒辦法存檔，重新載入會失去還沒存的進度。'),
-      actions: [{ id: 'reload', label: uiText('重新載入'), tone: 'danger' }, { id: 'wait', label: uiText('先不要'), tone: 'primary' }], cancelId: 'wait', signal });
+  ask: async (signal, saved) => {
+    const choice = await showChoiceDialog({ title: uiText('畫面停住了'),
+      message: uiText(saved ? '進度已經存好，重新載入就能繼續。' : '重新載入會失去這裡還沒存的進度。先離開這裡，能存的會先存好。'),
+      actions: [{ id: 'reload', label: uiText('重新載入'), tone: saved ? 'primary' : 'danger' }, { id: 'wait', label: uiText('先不要'), tone: saved ? 'secondary' : 'primary' }], cancelId: 'wait', signal });
     return choice === null ? null : choice === 'reload';
   }
 });
@@ -1104,13 +1123,6 @@ async function ensurePixiStage(canvasHost, signal) {
       // Browser asset latency is outside the native clock. A screen publication
       // can precede its awaited mount; discard that interval without catch-up.
       isSceneReady: () => mountedScreen === app.getScreen() && view?.isPlayable !== false
-    });
-    pixiStage.onContextLost(() => {recoveryDiagnostics.record('CONTEXT_LOST',{renderer:'PIXI'});clockDriver.reset();contextLossReload.arm();});
-    pixiStage.onContextRestored(() => {
-      contextLossReload.disarm();
-      recoveryDiagnostics.record('CONTEXT_RESTORED',{renderer:'PIXI'});
-      clockDriver.reset();
-      delete root.dataset.fieldFallback;
     });
     document.addEventListener("visibilitychange", () => clockDriver.reset());
   }

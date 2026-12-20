@@ -71,7 +71,6 @@ export const UI_COPY_EN = Object.freeze({
   "MODULE_LOAD_ERROR": "This screen got stuck. The game may have just updated, or your connection dropped. Save, then reload — your ranch is safe!",
   "SCREEN_LOAD_ERROR": "This screen won't open right now. Save and reload, or save and go back to the title.",
   "CAGE_SLOT_RANK_LOCKED": "Slot {n} is locked. Unlocks at tamer rank {rank}.",
-  // Static system backgrounds; display copy only.
   // Ai-chan guide form setting (2026-11-03), PRODUCT_AUTHORED.
   "GUIDE_APPEARANCE_LABEL": "Ai-chan's look",
   "GUIDE_APPEARANCE_HINT": "Kitten or catgirl, it's the same Ai-chan. Switch whenever you like!",
@@ -810,9 +809,10 @@ export const PATTERNS_EN = Object.freeze([
 // zh-Hant source string -> English. Grouped by where the string is shown.
 // "context|source" entries tell apart a word with two meanings.
 export const TEXT_EN = Object.freeze({
-  // A lost GPU context that cannot be saved over (contextLossReload.js).
+  // A lost GPU context that never comes back (contextLossReload.js).
   "畫面停住了": "The screen has stopped",
-  "現在沒辦法存檔，重新載入會失去還沒存的進度。": "The game cannot save right now. Reloading loses any progress that is not saved yet.",
+  "重新載入會失去這裡還沒存的進度。先離開這裡，能存的會先存好。": "Reloading loses the progress here that is not saved yet. Leave this screen first and the game saves what it can.",
+  "進度已經存好，重新載入就能繼續。": "Your progress is saved. Reload to go on.",
   "重新載入": "Reload",
   "先不要": "Not now",
   "牧場收納：已用 {used} / 最大 {max} G": "Ranch storage: {used} / {max} G",

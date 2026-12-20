@@ -59,7 +59,6 @@ export const UI_COPY_TH = Object.freeze({
   "MODULE_LOAD_ERROR": "หน้านี้โหลดไม่ขึ้น อาจเพราะเกมเพิ่งอัปเดตหรือเน็ตสะดุด บันทึกก่อนแล้วโหลดเกมใหม่นะ ความคืบหน้าในฟาร์มไม่หาย!",
   "SCREEN_LOAD_ERROR": "เปิดหน้าจอนี้ไม่ได้ชั่วคราว โปรดบันทึกแล้วโหลดเกมใหม่ หรือกลับหน้าหลักก่อน",
   "CAGE_SLOT_RANK_LOCKED": "ช่องที่ {n} ยังล็อกอยู่ ปลดล็อกเมื่อถึงแรงก์เทมเมอร์ {rank}",
-  // Static system backgrounds; display copy only.
   // Ai-chan guide form setting (2026-11-03), PRODUCT_AUTHORED.
   "GUIDE_APPEARANCE_LABEL": "ลุคของไอจัง",
   "GUIDE_APPEARANCE_HINT": "จะเป็นแมวน้อยหรือสาวหูแมว ก็คือไอจังคนเดียวกัน สลับได้ทุกเมื่อ!",
@@ -969,9 +968,10 @@ export const PATTERNS_TH = Object.freeze([
 ]);
 
 export const TEXT_TH = Object.freeze({
-  // A lost GPU context that cannot be saved over (contextLossReload.js).
+  // A lost GPU context that never comes back (contextLossReload.js).
   "畫面停住了": "หน้าจอหยุดทำงาน",
-  "現在沒辦法存檔，重新載入會失去還沒存的進度。": "ตอนนี้บันทึกไม่ได้ หากโหลดใหม่ ความคืบหน้าที่ยังไม่ได้บันทึกจะหายไป",
+  "重新載入會失去這裡還沒存的進度。先離開這裡，能存的會先存好。": "หากโหลดใหม่ ความคืบหน้าตรงนี้ที่ยังไม่ได้บันทึกจะหายไป ออกจากหน้านี้ก่อน แล้วเกมจะบันทึกส่วนที่บันทึกได้",
+  "進度已經存好，重新載入就能繼續。": "บันทึกความคืบหน้าแล้ว โหลดใหม่เพื่อเล่นต่อ",
   "重新載入": "โหลดใหม่",
   "先不要": "ไว้ก่อน",
   "牧場收納：已用 {used} / 最大 {max} G": "ความจุฟาร์ม: {used} / {max} G",

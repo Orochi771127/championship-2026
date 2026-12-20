@@ -189,10 +189,13 @@ test('a lost GPU context that never comes back saves and reloads once instead of
   const wiring = between(main, 'const contextLossReload = createContextLossReload({', '\n});');
   assert.match(wiring, /isLost: \(\) => pixiStage\?\.contextLost === true/);
   assert.match(wiring, /reload: \(\) => location\.reload\(\)/);
-  assert.match(wiring, /save: saveBeforeReload/);
+  assert.match(wiring, /inUse: stageInUse,\n  save: saveBeforeReload/);
   assert.doesNotMatch(source('src/championship/app/contextLossReload.js'), /setItem/, 'no storage write outside the persistent save port');
-  assert.match(main, /pixiStage\.onContextLost\(\(\) => \{[^\n]*contextLossReload\.arm\(\);\}\);/);
-  assert.match(between(main, 'pixiStage.onContextRestored(() => {', '});'), /contextLossReload\.disarm\(\);/);
+  // Watched where the one stage is made, so the arena and the world map are covered when they open first.
+  const watch = between(main, 'function watchStageContext(stage) {', '\n}');
+  assert.match(watch, /stage\.onContextLost\(\(\) => \{[^\n]*contextLossReload\.arm\(\); \}\);/);
+  assert.match(between(watch, 'stage.onContextRestored(() => {', '});'), /contextLossReload\.disarm\(\);/);
+  assert.match(between(main, 'async function ensureSharedPixiStage(', '\n}'), /\.then\(watchStageContext, /);
 });
 
 test('the idle ranch HUD writes only what changed (it repainted everything ~17 times a second)', () => {

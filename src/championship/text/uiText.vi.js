@@ -59,7 +59,6 @@ export const UI_COPY_VI = Object.freeze({
   "MODULE_LOAD_ERROR": "Màn hình chưa tải được, có thể do game vừa cập nhật hoặc mạng chập chờn. Hãy lưu rồi tải lại, tiến độ trang trại không mất đâu!",
   "SCREEN_LOAD_ERROR": "Không thể tải màn hình. Hãy lưu rồi tải lại trò chơi, hoặc lưu rồi trở về màn hình tiêu đề.",
   "CAGE_SLOT_RANK_LOCKED": "Ô {n} đang khóa. Mở khóa ở hạng Tamer {rank}.",
-  // Static system backgrounds; display copy only.
   // Ai-chan guide form setting (2026-11-03), PRODUCT_AUTHORED.
   "GUIDE_APPEARANCE_LABEL": "Ngoại hình Ai-chan",
   "GUIDE_APPEARANCE_HINT": "Mèo con hay cô nàng tai mèo đều là Ai-chan, đổi lúc nào cũng được!",
@@ -969,9 +968,10 @@ export const PATTERNS_VI = Object.freeze([
 ]);
 
 export const TEXT_VI = Object.freeze({
-  // A lost GPU context that cannot be saved over (contextLossReload.js).
+  // A lost GPU context that never comes back (contextLossReload.js).
   "畫面停住了": "Màn hình bị dừng",
-  "現在沒辦法存檔，重新載入會失去還沒存的進度。": "Hiện không lưu được. Tải lại sẽ mất phần tiến trình chưa lưu.",
+  "重新載入會失去這裡還沒存的進度。先離開這裡，能存的會先存好。": "Tải lại sẽ mất phần tiến trình ở đây chưa lưu. Hãy rời khỏi đây trước, trò chơi sẽ lưu những gì có thể.",
+  "進度已經存好，重新載入就能繼續。": "Tiến trình đã được lưu. Tải lại để chơi tiếp.",
   "重新載入": "Tải lại",
   "先不要": "Để sau",
   "牧場收納：已用 {used} / 最大 {max} G": "Sức chứa trại: {used} / {max} G",
