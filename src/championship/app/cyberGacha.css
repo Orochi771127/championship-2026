@@ -540,6 +540,8 @@
 .cm-gacha__founder-items { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: calc(11.5px * var(--text-scale, 1)); font-weight: 800; color: var(--g-text); }
 .cm-gacha__founder-items li { display: flex; align-items: center; gap: 5px; }
 .cm-gacha__founder-icon { width: 20px; height: 20px; flex: none; object-fit: contain; }
+/* The card under the frame: the brag card's own dark blue, inside the frame's outer edge. */
+.cm-gacha__founder-frame { width: 84px; height: 51px; flex: none; object-fit: contain; background: linear-gradient(150deg, #17305c, #0b1226) center / 90% 73% no-repeat; }
 .cm-gacha__founder[data-state="claimed"] { filter: saturate(.65); }
 .cm-gacha__founder-claim { align-self: stretch; }
 /* Four mode keys (DIAMOND_ECONOMY_20261102): the icon sits over the label so every label stays whole on a phone. */

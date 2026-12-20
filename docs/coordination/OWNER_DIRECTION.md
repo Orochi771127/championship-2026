@@ -1,5 +1,18 @@
 # Championship Owner Direction
 
+<!-- record-id: FOUNDER_ECONOMY_20261220 -->
+## 2026-12-20 — Launch prices: smaller coin bags, the two royal cages by pulls only, one prize per title
+
+Owner: 「為什麼皇家牧場跟星際動物園會用合成就可以得到啊？這個我想要改掉耶」, 「抽獎卷也很好拿，所以不用送啊，就是讓他們去抽」, 「不用調就是那個本來就是比較難拿的」, 「我也希望金錢包的金幣量也調低一點」, 「3分之一」, 「百元禮包，不要送皇家牧場啦」.
+
+- The royal ranch and the stellar zoo leave the furnace. They come out of premium pulls only, at the same odds, and nothing is given after a number of pulls.
+- The four coin bags hold 10,000 / 20,000 / 50,000 / 150,000 Bits. The second is now 「位元幣中錢袋」.
+- The founder box holds 1,000 diamonds, 10 gacha tickets, one feed core, one clean core and its own brag card frame. No royal ranch.
+- The brag card of a tamer who holds the box wears that frame, with 「創始馴獸師」 on its plate. The Owner left the choice between three frames to the implementer; the gold and blue one is used, the other two are kept for later.
+- A title pays its prize once. A title already won can be fought again with no entry fee and no prize.
+- The 18-star zone chest pays 300 diamonds.
+- Contract: `docs/contracts/championship/FOUNDER_ECONOMY_20261220.json`. Payment for the box is not decided and not part of it.
+
 <!-- record-id: OPENING_REPLAY_20261219 -->
 ## 2026-12-19 — The New Game opening: last tournament's replay, a phone call, a world made of photos and wishes
 

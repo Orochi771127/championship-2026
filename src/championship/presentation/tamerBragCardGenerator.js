@@ -24,6 +24,18 @@ export const BRAG_CARD_SIZES = Object.freeze({
   portrait: Object.freeze({ width: 720, height: 1280 })
 });
 export const BRAG_CARD_SCALE = 2;
+// FOUNDER_ECONOMY_20261220: a drawn frame goes around the card, never over it, so the card grows by this margin
+// (logical px, each side). The art's name plate is empty: the title is written on it in the player's language.
+export const BRAG_CARD_FRAMES = Object.freeze({
+  FOUNDER_GOLD: Object.freeze({
+    marginX: 30, marginY: 46, label: "cardFounder",
+    plate: Object.freeze({ fromBottom: 55, width: 118, size: 23 }),
+    art: Object.freeze({
+      landscape: "assets/production/ui/brag-card-frames-r1/founder-landscape.webp",
+      portrait: "assets/production/ui/brag-card-frames-r1/founder-portrait.webp"
+    })
+  })
+});
 // Aura colours per catalog attribute index: none, vaccine, virus, data, free.
 export const BRAG_CARD_ATTRIBUTE_COLORS = Object.freeze(["#cfd8e3", "#4fc3ff", "#ff4fa3", "#5dff9a", "#ffd23f"]);
 const SANS = '"Noto Sans TC", "PingFang TC", "Hiragino Sans", "Microsoft JhengHei", "Noto Sans Thai", "Segoe UI", system-ui, sans-serif';
@@ -52,6 +64,7 @@ export function normalizeBragCardData(input = {}, locale = getLocale()) {
     tamerCode: normalizeTamerCode(input.tamerCode),
     roomCode: /^[0-9]{4,6}$/.test(roomCode) ? roomCode : null,
     playUrl: clip(input.playUrl, 64) || null,
+    frame: Object.hasOwn(BRAG_CARD_FRAMES, String(input.frame)) ? String(input.frame) : null,
     partner: partner ? Object.freeze({
       name: clip(partner.name, 20) || null,
       attributeIndex: int(partner.attributeIndex, 0, 4) ?? 0,
@@ -163,6 +176,18 @@ function drawFrame(ctx, L) {
   // Armour plates on the cut corners.
   ctx.fillStyle = linear(ctx, 0, 0, w, h, GOLD);
   for (const [x, y] of [[inset + 6, inset + 6], [w - inset - 6, inset + 6], [inset + 6, h - inset - 6], [w - inset - 6, h - inset - 6]]) { hexagon(ctx, x, y, 9); ctx.fill(); }
+  ctx.restore();
+}
+
+/** A drawn frame over the whole canvas (the card plus the margin), with the owner's title on its plate. */
+function drawArtFrame(ctx, L, data, spec, art) {
+  const w = L.width + spec.marginX * 2, h = L.height + spec.marginY * 2, title = socialText(spec.label, {}, data.locale);
+  ctx.save(); ctx.translate(-spec.marginX, -spec.marginY);
+  ctx.drawImage(art.image, 0, 0, w, h);
+  fit(ctx, title, spec.plate.width, spec.plate.size, 10);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+  ctx.lineWidth = 4; ctx.strokeStyle = "#0e101a"; ctx.strokeText(title, w / 2, h - spec.plate.fromBottom);
+  ctx.fillStyle = "#fffbe6"; ctx.fillText(title, w / 2, h - spec.plate.fromBottom);
   ctx.restore();
 }
 
@@ -318,13 +343,23 @@ function drawPlay(ctx, L, data) {
   ctx.restore();
 }
 
-/** Draws the whole card onto a 2D context already scaled to logical pixels. Pure: inputs in, pixels out. */
-export function drawTamerBragCard(ctx, data, { orientation = "landscape", portrait = null } = {}) {
+/**
+ * Draws the whole card onto a 2D context already scaled to logical pixels, its origin at the card's own corner.
+ * Pure: inputs in, pixels out. `frameArt` is the loaded art of `data.frame`; without it the card keeps its plain line.
+ */
+export function drawTamerBragCard(ctx, data, { orientation = "landscape", portrait = null, frameArt = null } = {}) {
   const L = layoutFor(orientation);
   const aura = BRAG_CARD_ATTRIBUTE_COLORS[data.partner?.attributeIndex ?? 0] ?? BRAG_CARD_ATTRIBUTE_COLORS[0];
-  drawBackground(ctx, L, aura);
+  const frame = frameArt ? BRAG_CARD_FRAMES[data.frame] ?? null : null;
+  if (frame) {
+    // The same background, carried out to the frame's edge.
+    const { marginX: x, marginY: y } = frame;
+    ctx.save(); ctx.translate(-x, -y);
+    drawBackground(ctx, { width: L.width + x * 2, height: L.height + y * 2, hero: { ...L.hero, cx: L.hero.cx + x, platformY: L.hero.platformY + y } }, aura);
+    ctx.restore();
+  } else drawBackground(ctx, L, aura);
   drawHero(ctx, L, data, portrait);
-  drawFrame(ctx, L);
+  if (frame) drawArtFrame(ctx, L, data, frame, frameArt); else drawFrame(ctx, L);
   drawTitle(ctx, L, data);
   drawRibbon(ctx, L, data);
   drawTamer(ctx, L, data);
@@ -391,16 +426,20 @@ export async function renderTamerBragCard(input, { doc = globalThis.document, or
   loadPartnerFrame = (species, load) => loadBragCardPartnerFrame(species, { loadImage: load }) } = {}) {
   const data = normalizeBragCardData(input, locale);
   const size = BRAG_CARD_SIZES[orientation] ?? BRAG_CARD_SIZES.landscape;
-  const canvas = createCanvas(Math.round(size.width * scale), Math.round(size.height * scale));
+  // The frame first: it sets the canvas size. Art that cannot load leaves the plain card, never an empty margin.
+  const frameSpec = data.frame ? BRAG_CARD_FRAMES[data.frame] : null;
+  const frameArt = frameSpec ? await loadImage(frameSpec.art[orientation] ?? frameSpec.art.landscape) : null;
+  const marginX = frameArt ? frameSpec.marginX : 0, marginY = frameArt ? frameSpec.marginY : 0;
+  const canvas = createCanvas(Math.round((size.width + marginX * 2) * scale), Math.round((size.height + marginY * 2) * scale));
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("BRAG_CARD_CANVAS_UNAVAILABLE");
   const portrait = data.partner?.portraitSpecies ? await loadPartnerFrame(data.partner.portraitSpecies, loadImage)
     : data.partner?.portraitSrc ? await loadImage(data.partner.portraitSrc) : null;
-  const paint = image => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.setTransform(scale, 0, 0, scale, 0, 0); drawTamerBragCard(ctx, data, { orientation, portrait: image }); };
+  const paint = image => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.setTransform(scale, 0, 0, scale, marginX * scale, marginY * scale); drawTamerBragCard(ctx, data, { orientation, portrait: image, frameArt }); };
   paint(portrait);
   let portraitDrawn = Boolean(portrait);
   if (portrait && isTainted(ctx)) { paint(null); portraitDrawn = false; }
-  return Object.freeze({ canvas, data, orientation, width: canvas.width, height: canvas.height, portraitDrawn });
+  return Object.freeze({ canvas, data, orientation, width: canvas.width, height: canvas.height, portraitDrawn, frameDrawn: Boolean(frameArt) });
 }
 
 function dataUrlToBlob(dataUrl, type) {

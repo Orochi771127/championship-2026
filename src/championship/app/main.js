@@ -4846,7 +4846,8 @@ async function bragCardInput({ winner = null, victory = null } = {}) {
     winPercent: nativeBattleWinPercent(record), battles: record?.battles ?? null,
     dexPercent: tamerCompletionPercent(app.getDatabaseFrame?.().registeredCount ?? null, 216), bits: Number.isInteger(shopFrame?.bits) ? shopFrame.bits : null,
     tamerCode, roomCode: onlineService().state.activeRoom?.roomCode ?? null, playUrl: publicPlayUrl().display,
-    partner: winner ?? acePartnerForCard(), victory
+    partner: winner ?? acePartnerForCard(), victory,
+    frame: app.getBragCardFrame?.() ?? null
   };
 }
 async function openTamerBragCard({ trigger = null, winner = null, victory = null } = {}) {

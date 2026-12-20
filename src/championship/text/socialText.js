@@ -20,7 +20,7 @@ export const SOCIAL_COPY = withHans({
     inviteText: "我在《{title}》養拍檔、打錦標賽！加我好友：{code}{room}\n一起來玩 ▶ {url}", inviteRoom: "｜⚔️ 對戰房號：{room}", shareTitle: "{name} 的馴獸師名片",
     cardTamer: "馴獸師", cardRank: "階級", cardLicense: "育成執照", cardWinRate: "勝率", cardBattles: "對戰次數", cardDex: "圖鑑完成度", cardBits: "持有位元幣",
     cardFriendCode: "👥 好友邀請碼", cardRoomCode: "⚔️ 對戰房號", cardPlay: "▶ 立即遊玩", cardAce: "王牌拍檔", cardWinner: "勝利拍檔", cardVictory: "對戰勝利",
-    cardNoPartner: "拍檔培育中", cardTamerFallback: "無名馴獸師", attr0: "無陣營", attr1: "心輝", attr2: "裂隙", attr3: "黑鐵", attr4: "未定"
+    cardNoPartner: "拍檔培育中", cardTamerFallback: "無名馴獸師", cardFounder: "創始馴獸師", attr0: "無陣營", attr1: "心輝", attr2: "裂隙", attr3: "黑鐵", attr4: "未定"
   }),
   en: Object.freeze({
     dockTitle: "🌐 Community Hub", dockHint: "Join the official community: find rivals, swap friend codes, get news first.",
@@ -36,7 +36,7 @@ export const SOCIAL_COPY = withHans({
     inviteText: "I'm raising partners and competing in tournaments in {title}! Add me as a friend: {code}{room}\nCome play ▶ {url}", inviteRoom: " | ⚔️ Battle room: {room}", shareTitle: "{name}'s Tamer Profile",
     cardTamer: "Tamer", cardRank: "Rank", cardLicense: "Tamer License", cardWinRate: "Win rate", cardBattles: "Battles", cardDex: "Database", cardBits: "Bits",
     cardFriendCode: "👥 Friend code", cardRoomCode: "⚔️ Battle room", cardPlay: "▶ Play now", cardAce: "Ace partner", cardWinner: "Winning partner", cardVictory: "Battle won",
-    cardNoPartner: "Partner in training", cardTamerFallback: "Nameless tamer", attr0: "No faction", attr1: "Lumen", attr2: "Rift", attr3: "Black Iron", attr4: "Unaligned"
+    cardNoPartner: "Partner in training", cardTamerFallback: "Nameless tamer", cardFounder: "FOUNDER", attr0: "No faction", attr1: "Lumen", attr2: "Rift", attr3: "Black Iron", attr4: "Unaligned"
   }),
   ja: Object.freeze({
     dockTitle: "🌐 コミュニティリンク集", dockHint: "公式コミュニティに参加：対戦相手探し、フレンドコード交換、最新情報をいち早く。",
@@ -52,7 +52,7 @@ export const SOCIAL_COPY = withHans({
     inviteText: "『{title}』でパートナーを育てて大会に挑戦中！フレンド登録してね：{code}{room}\n一緒に遊ぼう ▶ {url}", inviteRoom: "｜⚔️ 対戦ルームコード：{room}", shareTitle: "{name} のテイマーカード",
     cardTamer: "テイマー", cardRank: "ランク", cardLicense: "育成ライセンス", cardWinRate: "勝率", cardBattles: "対戦数", cardDex: "図鑑完成度", cardBits: "所持ビット",
     cardFriendCode: "👥 フレンドコード", cardRoomCode: "⚔️ 対戦ルームコード", cardPlay: "▶ 今すぐプレイ", cardAce: "エースパートナー", cardWinner: "勝利パートナー", cardVictory: "対戦勝利",
-    cardNoPartner: "パートナー育成中", cardTamerFallback: "名無しのテイマー", attr0: "陣営なし", attr1: "心輝", attr2: "裂隙", attr3: "黒鉄", attr4: "未定"
+    cardNoPartner: "パートナー育成中", cardTamerFallback: "名無しのテイマー", cardFounder: "初代テイマー", attr0: "陣営なし", attr1: "心輝", attr2: "裂隙", attr3: "黒鉄", attr4: "未定"
   }),
   th: Object.freeze({
     dockTitle: "🌐 คอมมูนิตี้ผู้เล่น", dockHint: "เข้าคอมมูนิตี้ของเกม: หาคู่ต่อสู้ แลกรหัสเพื่อน รู้ข่าวก่อนใคร",
@@ -68,7 +68,7 @@ export const SOCIAL_COPY = withHans({
     inviteText: "ฉันกำลังเลี้ยงคู่หูและลงแข่งทัวร์นาเมนต์ใน {title}! เพิ่มเพื่อนกันนะ: {code}{room}\nมาเล่นด้วยกัน ▶ {url}", inviteRoom: " | ⚔️ ห้องต่อสู้: {room}", shareTitle: "นามบัตรเทมเมอร์ของ {name}",
     cardTamer: "เทมเมอร์", cardRank: "แรงก์", cardLicense: "ใบอนุญาตเทมเมอร์", cardWinRate: "อัตราชนะ", cardBattles: "จำนวนการต่อสู้", cardDex: "ความคืบหน้าสมุดภาพ", cardBits: "บิตที่มี",
     cardFriendCode: "👥 รหัสเพื่อน", cardRoomCode: "⚔️ เลขห้องต่อสู้", cardPlay: "▶ เล่นเลย", cardAce: "คู่หูตัวเอซ", cardWinner: "คู่หูผู้ชนะ", cardVictory: "ชนะการต่อสู้",
-    cardNoPartner: "กำลังเลี้ยงคู่หูอยู่", cardTamerFallback: "เทมเมอร์นิรนาม", attr0: "ไม่สังกัดฝ่าย", attr1: "ลูเมน", attr2: "รอยแยก", attr3: "เหล็กดำ", attr4: "ยังไม่กำหนด"
+    cardNoPartner: "กำลังเลี้ยงคู่หูอยู่", cardTamerFallback: "เทมเมอร์นิรนาม", cardFounder: "รุ่นบุกเบิก", attr0: "ไม่สังกัดฝ่าย", attr1: "ลูเมน", attr2: "รอยแยก", attr3: "เหล็กดำ", attr4: "ยังไม่กำหนด"
   }),
   vi: Object.freeze({
     dockTitle: "🌐 Cộng đồng người chơi", dockHint: "Tham gia cộng đồng chính thức: tìm đối thủ, đổi mã bạn bè, xem tin sớm nhất.",
@@ -84,7 +84,7 @@ export const SOCIAL_COPY = withHans({
     inviteText: "Mình đang nuôi bạn đồng hành và tranh giải trong {title}! Kết bạn nhé: {code}{room}\nCùng chơi ▶ {url}", inviteRoom: " | ⚔️ Mã phòng đấu: {room}", shareTitle: "Thẻ Tamer của {name}",
     cardTamer: "Tamer", cardRank: "Hạng", cardLicense: "Giấy phép nuôi", cardWinRate: "Tỉ lệ thắng", cardBattles: "Số trận", cardDex: "Hoàn thành Bách khoa", cardBits: "Bit đang có",
     cardFriendCode: "👥 Mã bạn bè", cardRoomCode: "⚔️ Mã phòng đấu", cardPlay: "▶ Chơi ngay", cardAce: "Bạn đồng hành át chủ bài", cardWinner: "Bạn đồng hành thắng trận", cardVictory: "Thắng trận",
-    cardNoPartner: "Đang nuôi bạn đồng hành", cardTamerFallback: "Tamer vô danh", attr0: "Không phe", attr1: "Tâm Huy", attr2: "Khe Nứt", attr3: "Hắc Thiết", attr4: "Chưa xác định"
+    cardNoPartner: "Đang nuôi bạn đồng hành", cardTamerFallback: "Tamer vô danh", cardFounder: "Tamer Sáng lập", attr0: "Không phe", attr1: "Tâm Huy", attr2: "Khe Nứt", attr3: "Hắc Thiết", attr4: "Chưa xác định"
   })
 });
 

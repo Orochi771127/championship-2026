@@ -129,11 +129,12 @@ export const GACHA_GOODS = deepFreeze([
 
 // Coin prizes go straight into the shop wallet; the ticket prize into this state.
 // GACHA_FULL_EFFECTS_20261109: rarities follow the Owner's sheet.
+// Owner 2026-12-20 (FOUNDER_ECONOMY_20261220): every bag pays one third; no R bag pays a Bits pull (50,000) back.
 export const GACHA_BITS_BAGS = deepFreeze([
-  { id: "bits:pouch", rarity: "R", name: "位元幣小錢袋", bits: 30_000 },
-  { id: "bits:purse", rarity: "R", name: "位元幣回本金袋", bits: 60_000 },
-  { id: "bits:chest", rarity: "SR", name: "位元幣暴富金箱", bits: 150_000 },
-  { id: "bits:vault", rarity: "SSR", name: "皇家位元幣金庫", bits: 500_000 }
+  { id: "bits:pouch", rarity: "R", name: "位元幣小錢袋", bits: 10_000 },
+  { id: "bits:purse", rarity: "R", name: "位元幣中錢袋", bits: 20_000 },
+  { id: "bits:chest", rarity: "SR", name: "位元幣暴富金箱", bits: 50_000 },
+  { id: "bits:vault", rarity: "SSR", name: "皇家位元幣金庫", bits: 150_000 }
 ]);
 export const GACHA_TICKET_PRIZE = deepFreeze({ id: "ticket:gacha", rarity: "SSR", name: "數碼轉蛋券" });
 // The premium machine's ticket jackpot: 2-3 tickets at SSR, 4-5 at UR.

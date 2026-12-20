@@ -7,7 +7,7 @@ import { grantFriendsPlaytestCoins, migrateFriendsPlaytestDiamonds, normalizeFri
 import {recordGachaClaims,automationForgePlan,forgeAutomationItem,deployAutomationCore,tickAutomationRuns,settleRanchAutomation,
   setGachaBondCarry,claimGachaBundle,grantGachaAutomation} from '../gacha/cyberGacha.js';
 import {AUTOMATION_ITEMS,AUTOMATION_RECIPES,AUTOMATION_RULES,getAutomationItem,cageAutomation,royalTotal,autoFeedAffection,royalSleepBonus,
-  coreModules,FOUNDER_PACK_ART} from '../gacha/ranchAutomation.js';
+  coreModules,FOUNDER_FRAME_ART,FOUNDER_PACK_ART} from '../gacha/ranchAutomation.js';
 import {AUTO_CARE_RULES,createCleanerBot,stepCleanerBot,cleanerCuriosity,stepCleanerRider,createFeederTower,stepFeederTower,machineHome} from '../raising/autoCareMachines.js';
 import {LAND_EXPANSION,DIAMOND_REWARDS,FOUNDER_PACK,diamondRewardKey,dueDiamondMilestones,landExpansionTier,landExpansionPrice,landMemoryBonusG,
   founderPackUnlocked} from '../gacha/diamondRewards.js';
@@ -185,7 +185,7 @@ import { createCageEditRuntime } from "../cage/cageEditRuntime.js";
 import { normalizeTamerRank, slotCountForTamerRank, listCageDefinitions } from "../cage/cageCatalog.js";
 import { getCageDefinitionByModuleId, getGachaCageDefinitionByEdition } from "../cage/productCageCatalog.js";
 import { validateRanchLayout } from '../cage/ranchExpansion.js';
-import { getMatchRecord, matchEntryFee, matchPayout, resolveMatchList } from "../battle/battleMatchSelection.js";
+import { getMatchRecord, resolveMatchList, titleMatchTerms } from "../battle/battleMatchSelection.js";
 import { BATTLE_OUTCOME_TEAM_ZERO_AHEAD, BATTLE_OUTCOME_TEAM_ONE_AHEAD } from "../battle/battleOutcome.js";
 import { NATIVE_CHAMPIONSHIP_CATEGORIES, CHAMPIONSHIP_ARENA_INDEX, createNativeChampionshipRun,
   normalizeNativeChampionshipRun, recordNativeChampionshipRound, nativeChampionshipContinues,
@@ -1448,6 +1448,8 @@ export function createChampionshipStandaloneApp({
       scheduleSlotA: snapshot.season,
       scheduleSlotB: snapshot.dayOfSeason,
       progressCounter: tamerRank(),
+      // FOUNDER_ECONOMY_20261220: the list shows a won title as free to enter, with no second prize.
+      ...(battleBadgesValue.length ? { wonTitles: Object.freeze([...battleBadgesValue]) } : {}),
       // WEEKLY_SEASON_20261110: on the real-time clock the open list is the weekly schedule's current slot
       // (time/weeklyTitleSchedule.js); battleRuntime.listMatches takes it instead of the native filter.
       ...(realtime ? { weeklyRecords: selectWeeklyEligibleMatches({ season: snapshot.season, dayOfSeason: snapshot.dayOfSeason,
@@ -2272,7 +2274,7 @@ export function createChampionshipStandaloneApp({
     const claimed=gachaState().claimed.includes(FOUNDER_PACK.key),unlocked=founderPackUnlocked({medals:battleBadgesValue});
     return Object.freeze({key:FOUNDER_PACK.key,art:FOUNDER_PACK_ART,diamonds:FOUNDER_PACK.diamonds,tickets:FOUNDER_PACK.tickets,
       items:Object.freeze(FOUNDER_PACK.items.map(([id,quantity])=>Object.freeze({id,quantity,name:getAutomationItem(id).name,art:getAutomationItem(id).art}))),
-      frame:FOUNDER_PACK.frame,unlock:FOUNDER_PACK.unlock,unlocked,claimed,available:Boolean(friendsPlaytest)&&unlocked&&!claimed});
+      frame:FOUNDER_PACK.frame,frameArt:FOUNDER_FRAME_ART,unlock:FOUNDER_PACK.unlock,unlocked,claimed,available:Boolean(friendsPlaytest)&&unlocked&&!claimed});
   }
   /** The rope colour an emergency bundle refills: the rope in hand, else the best colour ever held. */
   function emergencyRopeFamily(itemId){
@@ -3050,7 +3052,9 @@ export function createChampionshipStandaloneApp({
       let wallet=result.wallet;
       if(result.receipt?.status==="SETTLED"&&result.receipt.won&&!sparBout){
         const purse=Math.max(0,result.wallet-expectedBits);
-        const drop=settleGachaBattleWin(gachaState(),{bits:purse,random:gachaRandom,spendBeacon:Boolean(syncKind),day:journeyLocalDay()});
+        // FOUNDER_ECONOMY_20261220: a title won before has no purse either, so the beacon stays armed for a real match.
+        const titleReplay=syncKind==='TITLE'&&result.receipt.payout===0;
+        const drop=settleGachaBattleWin(gachaState(),{bits:purse,random:gachaRandom,spendBeacon:Boolean(syncKind)&&!titleReplay,day:journeyLocalDay()});
         // 賞金獵人 (the trader's keystone, TAMER_TALENTS_T5_20261118): the beacon's extra Bits are half as large again.
         const hunterBits=drop.bonusBits>0&&hasKeystone(talentState(),'trader.bountyHunter')?Math.floor(drop.bonusBits*KEYSTONE_RULES.bountyHunterPercent/100):0;
         cyberGacha=drop.state;wallet=Math.min(BITS_WALLET_CAP,result.wallet+drop.bonusBits+hunterBits);
@@ -5148,8 +5152,9 @@ export function createChampionshipStandaloneApp({
       publishScreens();
       return Object.freeze({ok:true,itemId,quantity,reason});
     },
-    /** Whether the brag card wears the founder's gold frame. */
+    /** Whether the player holds the founder box, and the frame its owner's brag card wears (null: the plain card). */
     hasFounderFrame(){return Boolean(cyberGacha?.claimed?.includes(FOUNDER_PACK.key));},
+    getBragCardFrame(){return this.hasFounderFrame()?FOUNDER_PACK.frame:null;},
     /** The ranch field's machine countdown tags (one per running machine, native Q12). */
     getCageAutomationFrame(){return session?autoCareTags():Object.freeze([]);},
     /** The deployed 3D machines (cleaning robots, feeding towers, the ones folding away), native px. */
@@ -7010,9 +7015,10 @@ export function createChampionshipStandaloneApp({
       const preparedRng=rngPreparation===null?null:battleRngPreparations.get(rngPreparation);
       if(!duplicateActive && rngPreparation!==null && (!preparedRng||preparedRng.session!==session||preparedRng.base!==JSON.stringify(gameplayRngSnapshot())))
         return {ok:false,reason:'BATTLE_PREPARATION_STALE',message:'遊戲進度已更新，請重新選擇參賽隊伍。'};
+      const terms = titleMatchTerms(recordIndex, battleBadgesValue);
       const result = applyBattleTransaction(beginBattleAttempt(battleEconomy, {
         attemptId, matchIndex: recordIndex, mode, battleType,
-        entryFee: matchEntryFee(recordIndex), payout: matchPayout(recordIndex), expectedRounds: 1
+        entryFee: terms.entryFee, payout: terms.payout, expectedRounds: 1
       }, requireShop().getBits()),[],preparedRng?.rng,[],{begin:attemptId,kind:'TITLE'});
       if (!result.ok || result.duplicate) return result;
       countFirstStep('title'); // GOAL_CHAIN_20261211: the entry is the goal, whatever the result

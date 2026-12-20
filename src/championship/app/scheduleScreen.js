@@ -44,7 +44,7 @@ import {
 import { weeklyTitleGrid } from "../time/weeklyTitleSchedule.js";
 import { WEEKLY_SLOT_NAMES, weeklyDayText, weeklySlotText } from "../text/weeklyScheduleText.js";
 import { WORLD_SEASONS } from "../time/championshipWorldClock.js";
-import { matchEntryFee, matchPayout } from "../battle/battleMatchSelection.js";
+import { titleMatchTerms } from "../battle/battleMatchSelection.js";
 import { developerPresentation } from "./vs2PresentationAuthority.js";
 
 /** Columns the original's table carries that have no traced meaning yet. */
@@ -150,9 +150,10 @@ export function createScheduleView({ root, bits = null, calendar = null, season 
     // battle_menu/titlematch_top_sub_scene.nxr lays pay_1..pay_7 against
     // have_1..have_7 and turns on pay_red when the fee cannot be met, so the
     // fee is never shown without what the player actually holds beside it.
-    const fee = matchEntryFee(selected.recordIndex);
+    // A title already won is free to enter and pays no second prize (FOUNDER_ECONOMY_20261220).
+    const { entryFee: fee, payout, replay } = titleMatchTerms(selected.recordIndex, progress?.won);
     const short = Number.isInteger(bits) && bits < fee;
-    const feeValue = element("dd", null, uiText("{bits} 位元幣", { bits: fee }));
+    const feeValue = element("dd", null, replay ? "已奪冠・免報名費" : uiText("{bits} 位元幣", { bits: fee }));
     if (short) feeValue.dataset.short = "true";
     const rankNeeded = selected.unlockThreshold * 2;
     const rankShort = Number.isInteger(progress?.rank) && selected.unlockThreshold > (progress.rank >>> 1);
@@ -167,7 +168,7 @@ export function createScheduleView({ root, bits = null, calendar = null, season 
       element("dt", null, "持有金額"),
       element("dd", null, Number.isInteger(bits) ? uiText("{bits} 位元幣", { bits }) : "—"),
       element("dt", null, "PRIZE"),
-      element("dd", null, uiText("{bits} 位元幣", { bits: matchPayout(selected.recordIndex) }))
+      element("dd", null, replay ? "無獎金" : uiText("{bits} 位元幣", { bits: payout }))
     );
     if (short) facts.append(element("p", "cm-schedule-short", "持有金額不足以支付報名費。"));
     if (rankShort) facts.append(element("p", "cm-schedule-short", uiText("馴獸師階級達到 {rank} 後才能登錄這場比賽。", { rank: rankNeeded })));
