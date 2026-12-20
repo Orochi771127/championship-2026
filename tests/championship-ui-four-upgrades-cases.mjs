@@ -217,7 +217,7 @@ test("the chart data is pure, every node's copy exists in five locales, and chap
     if (node.chapterId) assert.ok(STORY_RIFT_CHAPTERS[node.chapterId], node.chapterId);
     assert.ok(node.x >= 5 && node.x <= 95 && node.y >= 5 && node.y <= 95, node.id);
   }
-  assert.deepEqual(STORY_RIFT_MAP_NODES.filter(n => n.kind === "chapter").map(n => n.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  assert.deepEqual(STORY_RIFT_MAP_NODES.filter(n => n.kind === "chapter").map(n => n.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19]); // the union hall opens after chapter 19
   assert.equal(storyRiftMapText("NUM_CHAPTER", "en", { n: 2 }), "Chapter 2");
 });
 

@@ -1,3 +1,4 @@
+import { spearField, spearGesture, farHit } from './dataArenaBossSpear.js';
 // Data Arena -- the PixiJS scene on the one Championship stage.
 //
 // Layer contract (docs/reports/data-arena-2026-10-15):
@@ -857,7 +858,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           const tide = boss && MAP.battleFieldId==='field_zb02_01';
           const lava = boss && MAP.battleFieldId==='field_zb03_01';
           const oath = boss && MAP.battleFieldId===oathField;
-          const pose = boss && !tide && !lava && !oath ? bossPose(reviewedArena,boss,state.time) : null;
+          const spear = boss && MAP.battleFieldId===spearField;
+          const pose = boss && !tide && !lava && !oath && !spear ? bossPose(reviewedArena,boss,state.time) : null;
           // A unit heading selects an octant without crossing playback's
           // 2 px/s walk threshold. Cast, explicit aim and motion still win.
           const other=boss ? state.player : state.rivals[0];
@@ -902,7 +904,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                 direction: aimGesture.direction ?? reviewedDirection(Math.cos(stage.angle), Math.sin(stage.angle)) };
             }
           }
-          const conquest=oath ? oathGesture(boss,state.tournament?.status==='INTRO',reducedMotion)
+          const conquest=spear ? spearGesture(boss,state.tournament?.status==='INTRO',state.time,aim??Math.atan2(vy,vx),reducedMotion)
+            : oath ? oathGesture(boss,state.tournament?.status==='INTRO',reducedMotion)
             : boss && conquestGesture(boss,MAP.battleFieldId,state.tournament?.status==='INTRO',
             state.time,aim??Math.atan2(vy,vx),reducedMotion);
           const sweep=conquest || boss && ultimateGesture(boss,MAP.battleFieldId);
@@ -1639,7 +1642,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         if (impactFlashTimer > 0 && impactStyle && rich && !reducedMotion) { if (impactStyle === 'black') syncFlash(true, 1); else sprite.tint = 0x000000; }
         if(body.zoneBoss && body.hp<=0) syncFlash(false,0);
         if(body.zoneBoss && state.relay.boss.submerged) {
-          sprite.visible=false;
+          const b=state.relay.boss;
+          // AW04 crosses the top edge on takeoff and re-entry. Its only
+          // ground mark in between is the shadow at the locked destination.
+          sprite.visible=MAP.battleFieldId===spearField && !reducedMotion && (b.age<.17*b.warning.windup || b.left<.18);
+          if(MAP.battleFieldId===spearField) shadow.visible=false;
           syncFlash(false,0);
         }
         if(edge) edge.sync(state.time,body.hp>0);
@@ -3742,7 +3749,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "RIVAL_HIT": {
           const hitAng = Math.atan2(event.y - state.player.y, event.x - state.player.x);
           if (!purePixelFx && !atlasContact && event.cause !== "LASER" && !(kitShots && relayMode)) { burst(event.x, event.y - 30, { count: 5, speed: 220, tint: 0xffd0d0 }); contact(event.x, event.y - 30, 0xffb070); }
-          const blocked = MAP.battleFieldId===oathField && shieldFront(state.relay.boss,event,state.player);
+          const blocked = MAP.battleFieldId===spearField ? farHit(state.relay.boss,event,state.player)
+            : MAP.battleFieldId===oathField && shieldFront(state.relay.boss,event,state.player);
           damageNumber(event.x, event.y - 56, event.amount, blocked ? 0xadb5bf : event.guarded ? 0xffe08a : 0xffffff,
             state.relayRules === 'pb' && event.contact?.actionId != null ? `R:${event.contact.actionId}` : null,blocked);
           if(bossArt) break;
@@ -4763,7 +4771,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     if (state.relay?.boss) {
       stagePatchLife.clear();
       bossEdge.clear();
-      if(MAP.battleFieldId!==oathField && state.relay.boss.warning?.shape!=="ALL") drawBossEdge(bossEdge,state.relay.boss,state.rivals[0],GATEKEEPER_HEIGHT);
+      if(MAP.battleFieldId!==oathField && MAP.battleFieldId!==spearField && state.relay.boss.warning?.shape!=="ALL") drawBossEdge(bossEdge,state.relay.boss,state.rivals[0],GATEKEEPER_HEIGHT);
       bossArt.draw(state.relay.boss,state.rivals[0],state.player,state.time,rivalViews.get(state.rivals[0].id)?.waistPoint(),
         state.tournament?.status==='INTRO',playerView.waistPoint());
     }

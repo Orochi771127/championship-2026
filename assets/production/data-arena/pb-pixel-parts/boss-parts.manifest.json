@@ -100,6 +100,42 @@
     "separation": "seam0..2 keep the largest connected fissure of floor0..2 (three dark palette entries). held keeps the connected shield of handSlam 0.",
     "groups": "wall0..2 interlock heave, palisade and breaker at original density with the middle row mirrored."
   },
+  "boss-spear": {
+    "rightsStatus": "ORIGINAL_CREATED",
+    "generator": "image_gen (built-in, model unspecified)",
+    "reference": "PB original boss-grove, tide, common, caldera. Species 153, 180, 222. See sources.json",
+    "tools": [
+      "generate2dsprite",
+      "pxl-pixel-art"
+    ],
+    "sources": {
+      "barbs": "14ab9220ad958cfda6eee6f352ab648e983ea87e8627b9f018c62d6b5c23c908",
+      "breaker": "026baf3c30b1109d3926e2e2b8a54a32e5974cf1880470008098a3c2e00baa9b",
+      "crater": "7f6822840737ceb4fc793f5d27632bd9f1991ce68b36628ea085e4601d4adf58",
+      "directions": "ebce4c0b92ce14eb44caa3056a9960860387ea57fa42aece565f565f475b7ed4",
+      "fall": "fc630069fecdf9617832e38e4304d3567d21d12dc9ac08224e6a5e3abd9f1c9e",
+      "feather": "9bbb6c9732ff0eaf2ddf8a6b12b40d095b15eb8329dae9e8c82d228a38cbe693",
+      "floor": "ffa2dbb7122a5c670fbef28fdc9e1b4ff810f75a224726dedec30f924cab1477",
+      "gust": "06fcfed8e457c77bfa6bd7c956d3b8ee21e0b0c18eb1b06adb568cb56533c884",
+      "gustwall": "7885061ec1b8d493870c06e62ffecff2db274da64021bcc66f03bc40973e9522",
+      "omens": "32d1ed003fa3b609f7b75a7c7d6f33f38a44891d207f53b0fc68dfb0e52253ec",
+      "pluck": "c40609b4ae708f1279c052829fbed57c924355a74f47b0b9b7361bbd35d6d6b2",
+      "pressure": "c6036046f04e9572d731c5f600c0a7e976be16f3ac01cf64fa2173d05d6c1472",
+      "shadow": "1f08a1945999333e268fc0ccc16e8710ba5d8408862848fb0b4c3346c52f05fc",
+      "storm": "eabe113dee0312ac57a34810631f29cbf8f5908fb9ddc8b137363c20ff422609",
+      "wings": "77cd939cbcd6ccbe7794d2d62295e753bb48f858b77bbf448bff1a243904d0f3",
+      "boss-common": "64f4fd5d9ae106473e5d4444d219a438e647afe59f2fa535c429b7e66eca75cf"
+    },
+    "r2Sources": {
+      "barbs": "14ab9220ad958cfda6eee6f352ab648e983ea87e8627b9f018c62d6b5c23c908",
+      "omens": "32d1ed003fa3b609f7b75a7c7d6f33f38a44891d207f53b0fc68dfb0e52253ec",
+      "pressure": "c6036046f04e9572d731c5f600c0a7e976be16f3ac01cf64fa2173d05d6c1472",
+      "shadow": "1f08a1945999333e268fc0ccc16e8710ba5d8408862848fb0b4c3346c52f05fc"
+    },
+    "derivatives": "omen: pxl swap of flightSE_0 with ground foreshortening. silhouette, distant: wingShadow colour key. shaft: crop of drop. Remaining appended cels: nearest reductions of source atlas at fixed pixel sizes.",
+    "wall": "Native volley over surge, 30 pixels behind contact. Individual full-sized spear in foreground.",
+    "scour": "Low wind-scoured ridges clipped from volley and squall cel 0, without the spears."
+  },
   "boss-tide": {
     "rightsStatus": "ORIGINAL_CREATED",
     "generator": "image_gen (built-in, model unspecified)",

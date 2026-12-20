@@ -158524,7 +158524,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-      "sha256": "f7d86edf4ce052be216874b46dcff7640748e7d7cbb0e1387de25eac897a6508"
+      "sha256": "75eceb0d425c9db3ad6489e4bb1446e934994b37e3394656765acb320c63efc2"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
@@ -164775,7 +164775,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPbPartLibrary.js",
-      "sha256": "396fa4a6826f0956b0b62925ae89cafdcc1e059407e2f6ee85728955dde65489"
+      "sha256": "66e56021fa64a39b089665076e4b4d44a765059ce1fff6288ad03b5814fab61a"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPbPixelBrush.js",
@@ -169881,7 +169881,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaBossData.js",
-      "sha256": "a77573a2d888e783da9ed5c5dc5e3ae9ab4b814ee3e9b4892099710be15fad0e"
+      "sha256": "d134bf0909975a26f50a8fe09945d448f9607186d818cece35e0c8a038eaab98"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaBossFight.js",
@@ -169889,7 +169889,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaBossArt.js",
-      "sha256": "f7e3832546487585a9fed6d3ed220fb8637ea9672c0c0f70a5b2a5133dbfb62c"
+      "sha256": "a26c44dcc7ec3817285e843c93d28d5deccd9ac6663c91cb9d1ee7d692fc8db9"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaBossConquest.js",
@@ -169897,7 +169897,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaBossMat.js",
-      "sha256": "32a45d71467ea81a2909365a47e9448a81e141b4837a67356d25db52fed289be"
+      "sha256": "a3b9289b374d06331a4a247f25c49cd335d59cd4f7c01f861823b0b1d64b976d"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaBossOath.js",
@@ -169905,11 +169905,11 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaBossUltimate.js",
-      "sha256": "4fa86c5016bf0318920970faa8bdeafdd74b054e0f8d9b237bf625ce768e90e6"
+      "sha256": "feba9fa6789c240c26e0c7a72e8686ef1135a9a20e88e6d61da15c56fec16c59"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaBossView.js",
-      "sha256": "91bdb20dcf163a5ece10452fa47045fb6081ef253caf62103445c70779c0844d"
+      "sha256": "5e049155e2335c9c74c9d0f5e0275c376b2cef3b308535f405243e6806d0c738"
     },
     {
       "path": "src/championship/presentation/story/storyVnLunch.js",
@@ -169926,6 +169926,73 @@
     {
       "path": "src/championship/presentation/story/storyVnWrite.js",
       "sha256": "f00669ad7b906402d636e27bd73e26be3afa823263d76c8858032f78a7414dcd"
+    },
+    {
+      "path": "assets/production/battle/original-opus-canvas-r1/fields/field_zb05_01/frame-00.webp",
+      "sha256": "ea96ebd42bded0e8b284ef71d2771b48cb42c6da8ae5d1b4053b90a8cc2e0c9b"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/boss-spear.json",
+      "sha256": "f15822f943de82552353ebcd029ceca755923d669c125e3959263813a9ea8faf",
+      "jsonFields": [
+        "clips",
+        "closeHit",
+        "column",
+        "cyclone0",
+        "cyclone1",
+        "distant",
+        "dive",
+        "downdraft",
+        "drift",
+        "drop",
+        "dust",
+        "edgeE",
+        "edgeN",
+        "edgeS",
+        "edgeW",
+        "fizzle",
+        "flightE",
+        "flightN",
+        "flightNE",
+        "flightS",
+        "flightSE",
+        "floor0",
+        "floor1",
+        "floor2",
+        "frames",
+        "gust",
+        "lever",
+        "notch",
+        "omen",
+        "pin",
+        "pull",
+        "scatter",
+        "scour",
+        "shaft",
+        "silhouette",
+        "squall",
+        "stake",
+        "stuck",
+        "surge",
+        "volley",
+        "wake",
+        "wall",
+        "wind",
+        "wingShadow",
+        "wingbeat"
+      ]
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/boss-spear.png",
+      "sha256": "beb0500df48d28f765095626981f85af8fad485a8614ebd9abc5ae17ed0d34f9"
+    },
+    {
+      "path": "assets/production/data-arena/pb-pixel-parts/boss-spear.webp",
+      "sha256": "7b387d479b951198d2c7dcc63142151e113762190f4ece737d036128bde92934"
+    },
+    {
+      "path": "src/championship/presentation/dataArena/dataArenaBossSpear.js",
+      "sha256": "109ec91d04bf82aab4ab742549622a95fdc6b5479bbd3e02b4ad89edd528a275"
     }
   ],
   "assets": [

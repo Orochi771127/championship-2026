@@ -116,11 +116,13 @@ test('the save file is the one the newest contract pins, and a save without the 
   // The world map record's contract was superseded by BATTLE_PERSONALITY_20261201 (an explicit plan 1 is kept), and that
   // one by FIRST_STEPS_20261211 (the new-player goal progress), then by ARENA_RECORD_IN_SAVE_20261217 (the 3v3 record and
   // the evolution goals follow the account), then by ROYAL_CAGE_ON_BASE_MAP_20261220 (a full ranch's old royal cage counts
-  // as a royal copy), then TAMER_TITLES_20261220 (optional local appearance).
-  const contract = readJson('docs/contracts/championship/TAMER_TITLES_20261220.json');
+  // as a royal copy), then TAMER_TITLES_20261220 (optional local appearance),
+  // then GATEKEEPER_PRIZES_20261221 (the titles and frames of the harder gatekeepers).
+  const contract = readJson('docs/contracts/championship/GATEKEEPER_PRIZES_20261221.json');
   const sha = createHash('sha256').update(readFileSync(new URL('../src/championship/app/championshipStandaloneSave.js', import.meta.url))).digest('hex');
   assert.equal(contract.sourceLocks['src/championship/app/championshipStandaloneSave.js'], sha);
-  assert.equal(contract.supersedes.contract, 'docs/contracts/championship/ROYAL_CAGE_ON_BASE_MAP_20261220.json');
+  assert.equal(contract.supersedes.contract, 'docs/contracts/championship/TAMER_TITLES_20261220.json');
+  assert.equal(readJson('docs/contracts/championship/TAMER_TITLES_20261220.json').supersedes.contract, 'docs/contracts/championship/ROYAL_CAGE_ON_BASE_MAP_20261220.json');
   assert.equal(readJson('docs/contracts/championship/ROYAL_CAGE_ON_BASE_MAP_20261220.json').supersedes.contract, 'docs/contracts/championship/ARENA_RECORD_IN_SAVE_20261217.json');
   assert.equal(readJson('docs/contracts/championship/ARENA_RECORD_IN_SAVE_20261217.json').supersedes.contract, 'docs/contracts/championship/FIRST_STEPS_20261211.json');
   assert.equal(readJson('docs/contracts/championship/FIRST_STEPS_20261211.json').supersedes.contract, 'docs/contracts/championship/BATTLE_PERSONALITY_20261201.json');
