@@ -107,15 +107,17 @@ export function createArenaTimeline({ margin = 0.02, windowSeconds = 2.5, aheadS
     receive(frame, now, { still = false } = {}) {
       if (!Array.isArray(frame) || !Number.isFinite(frame[0])) return false;
       const sent = frame[0], lag = now - sent;
+      const events = frame.slice(1).filter(event => Array.isArray(event) && typeof event[0] === 'string');
       // Never from an honest device: a time far ahead of ours (it would hold everything behind it), a frame with more
-      // events than a step can make, or a pile that is not being played.
-      if (lag < -aheadSeconds || frame.length - 1 > frameEvents || waiting.length > waitingEvents) return false;
+      // events than a step can make, or a pile that is not being played. AI audit 2026-12-21: the pile is counted with
+      // this frame's events (a full pile used to take one more frame and grow past the cap).
+      if (lag < -aheadSeconds || frame.length - 1 > frameEvents || waiting.length + events.length > waitingEvents) return false;
       if (!still) {
         lags.push({ now, lag });
         while (lags.length > 1 && now - lags[0].now > windowSeconds) lags.shift();
       }
       if (offset === null || lag + margin > offset) offset = lag + margin;
-      for (const event of frame.slice(1)) if (Array.isArray(event) && typeof event[0] === 'string') waiting.push({ sent, event });
+      for (const event of events) waiting.push({ sent, event });
       return true;
     },
     /** The events whose time has come, oldest first. */

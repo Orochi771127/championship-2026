@@ -419,6 +419,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   /** Precision Active Guard (0.5 s brace, -65 % dmg, no knockback; 3.0 s miss CD; blocked in hitstun). */
   function tryStartGuard(body) {
     if (!body || body.hp <= 0 || body.lunge || body.beam || moveLocked(body)) return false;
+    if (pbRules && (body.sleep ?? 0) > 0) return false; // AI audit 2026-12-21: no guard asleep (either side)
     if (body === player && player.state !== "NORMAL") return false;
     if ((body.guardTimer ?? 0) > 0 || (body.guardCooldown ?? 0) > 0 || (body.hitstun ?? 0) > 0) return false;
     interruptAction(body, "GUARD");
@@ -1261,7 +1262,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         if (input.dash && locked) player.dashBuffer = { at: state.time, moveX: input.moveX, moveY: input.moveY };
         if (player.dashBuffer && state.time - player.dashBuffer.at > DATA_ARENA_ENERGY.inputBuffer) player.dashBuffer = null;
         const buffered = !locked ? player.dashBuffer : null;
-        if ((input.dash || buffered) && !locked && player.dashCharges > 0 && player.root <= 0 && player.guardTimer <= 0) {
+        // AI audit 2026-12-21: no dash asleep in 3v3 (sleep already stops walking and moves).
+        if ((input.dash || buffered) && !locked && player.dashCharges > 0 && player.root <= 0 && player.guardTimer <= 0 && !(pbRules && (player.sleep ?? 0) > 0)) {
           player.dashBuffer = null;
           interruptAction(player, "DASH");
           const steering = Math.hypot(input.moveX, input.moveY) > 0.2 || !buffered;
@@ -1808,6 +1810,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function moveLocked(body) {
     return pbRules && Boolean(body && (body.cast || (body.beam && !body.beam.dead) || body.burstShots || (body.followThrough ?? 0) > 0 || (body.playOut ?? 0) > 0));
   }
+  // AI audit 2026-12-21: in 3v3 a fighter that is asleep, rooted (frozen) or staggered cannot side-step; the auto player
+  // and the rival both read this (the rival used to dodge rooted, and both dodged asleep or staggered).
+  const sidestepBlocked = (body) => pbRules && Boolean(body && ((body.sleep ?? 0) > 0 || (body.root ?? 0) > 0 || (body.hitstun ?? 0) > 0));
   const moveScale = (body) => ((body.root > 0 || (body.sleep ?? 0) > 0 || body.beam) ? 0 : 1 - (body.slow ?? 0))
     * ((body.paralyze ?? 0) > 0 ? AILMENT_RULES.paralyzeMoveScale : 1)
     * (moveLocked(body) ? 0 : body.cast ? (body === player ? DATA_ARENA_ENERGY.playerCastMove : DATA_ARENA_ENERGY.rivalCastMove) : 1)
@@ -2005,6 +2010,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // Trial: the power move obeys the same rules as any move - not while another is being performed, not while
     // running home, not in the air, not under hit-stun or a beam (review 2026-11-30: it slipped past them all).
     if (!net && ultimate && pbRules && (caster.beam || moveInPlay(caster) || caster.homeRun || caster.air || (caster.hitstun ?? 0) > 0)) return false;
+    // AI audit 2026-12-21: ...nor asleep or rooted, which an ordinary move already obeys (canCast); the rival's power move
+    // used to start in both.
+    if (!net && ultimate && pbRules && (((caster.sleep ?? 0) > 0 && !move.sleepTalk) || (caster.root > 0 && !(move.selfThaw && caster.frozenByIce)))) return false;
     const angle = Math.atan2(aimY - caster.y, aimX - caster.x);
     const range = move.range ?? move.distance ?? 0;
     const reach = Math.min(range || Infinity, distance(aimX, aimY, caster.x, caster.y));
@@ -4700,6 +4708,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const c = beam.caster;
       if (beam.dead) continue;
       if (c.hp <= 0 || (isRival(c) && !c.active) || state.tournament?.status !== "FIGHT") { endBeam(beam, "CASTER_DOWN"); continue; }
+      // AI audit 2026-12-21: sleep or a launch cuts a held beam short, as it cuts a windup or a lunge (it used to keep
+      // hitting for up to 46 frames from a sleeping caster). An online rival's own device reports its beam's end.
+      if (pbRules && !c.remote && ((c.sleep ?? 0) > 0 || c.air)) { endBeam(beam, "INTERRUPTED"); continue; }
       beam.t += DT;
       if (beam.t >= beam.duration) { endBeam(beam, "DONE"); continue; }
       if (beam.move.beamSweep && !beam.clash) {
@@ -5023,7 +5034,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       let ax = 0, ay = 0;
       const field = def.fireImmune ? fireproofField : walkerField;
       const holdRange = def.shot ? def.shot.range * 0.55 : 0;
-      if (d > holdRange) {
+      // AI audit 2026-12-21: a shooter stops only where it can also shoot. Behind a wall inside its range it used to wait
+      // forever (it may fire only with a clear line); now it keeps walking the flow field round the wall.
+      const holding = d <= holdRange && grid.raycast(enemy.x, enemy.y, (tx - enemy.x) / d, (ty - enemy.y) / d, d) >= d - 1;
+      if (!holding) {
         const sight = d < cell * 2 && grid.raycast(enemy.x, enemy.y, (tx - enemy.x) / d, (ty - enemy.y) / d, d) >= d - 1;
         const dir = sight ? { x: (tx - enemy.x) / d, y: (ty - enemy.y) / d } : field.direction(enemy.x, enemy.y);
         if (dir) { ax = dir.x; ay = dir.y; }
@@ -5573,9 +5587,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       foe: player,
       arenaGoal: orbGoal ?? relayArena?.rivalTarget(rival) ?? null,
       kitReady: kitMoveIds(rival).some((id) => canCast(rival, id)),
-      ultReady: rival.ult >= DATA_ARENA_ENERGY.ultMax,
-      ultMove: DATA_ARENA_MOVES[rival.kit.ultimate],
-      foeUltThreat: player.ult >= DATA_ARENA_ENERGY.ultMax,
+      // AI audit 2026-12-21: the 3v3 plans with TP, as the player's auto does (the old meter gave the opposite cover call).
+      ultReady: relayMode ? rival.energy >= DATA_ARENA_RELAY.ultimateTp && !(rival.cooldowns[rival.kit.ultimate] > 0) : rival.ult >= DATA_ARENA_ENERGY.ultMax,
+      ultMove: relayMode ? moveFor(rival.kit.ultimate, true) : DATA_ARENA_MOVES[rival.kit.ultimate],
+      foeUltThreat: relayMode ? player.energy >= DATA_ARENA_RELAY.ultimateTp : player.ult >= DATA_ARENA_ENERGY.ultMax,
       preferredRange: rival.preferredRange,
       worldWidth,
       worldHeight,
@@ -5600,8 +5615,13 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   }
   function rivalPickMove(rival, d, incomingThreat = false) {
     const diff = rivalDifficulty();
+    // AI audit 2026-12-21: in the trial the rival's power move needs what the player's does (relayPowerReady): not asleep,
+    // rooted, guarding, staggered or exhausted. It used to start one asleep, rooted or behind its guard.
+    const ultId = rival.kit.ultimate;
     const ultimateReady = relayMode
-      ? rival.energy >= DATA_ARENA_RELAY.ultimateTp && !(rival.cooldowns[rival.kit.ultimate] > 0)
+      ? rival.energy >= DATA_ARENA_RELAY.ultimateTp && !(rival.cooldowns[ultId] > 0)
+        && (!pbRules || (rival.energy >= (moveFor(ultId, true)?.energy ?? Infinity) && canCast(rival, ultId)
+          && !((rival.guardTimer ?? 0) > 0) && !((rival.hitstun ?? 0) > 0) && burstOfBody(rival)?.phase !== 'EXHAUSTED'))
       : rival.ult >= DATA_ARENA_ENERGY.ultMax;
     const rivalTaxEl = relayMode ? speciesTaxonomyForId(rival.speciesId)?.element ?? null : null;
     return pickUnifiedMove({
@@ -5638,6 +5658,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (state.reviewPuppetRivals === true) { rival.vx = rival.vy = 0; tickKit(rival, (pbRules ? rivalMirror.energy : rival.tier.energyRegen) * trialSpeciesTp(rival)); if (!rival.lunge) stepKnock(rival); return; }
     const diff = rivalDifficulty();
     tickKit(rival, (pbRules ? rivalMirror.energy : rival.tier.energyRegen) * trialSpeciesTp(rival));
+    // AI audit 2026-12-21: in 3v3 the wait before the next move runs every frame, as the player's auto wait does. It used
+    // to stop while the rival dashed, lunged or held a beam, so the rival attacked less often than the same fighter on auto.
+    if (pbRules) rival.attackDelay -= DT;
     if (rival.recall) { rival.vx = rival.vy = 0; stepKnock(rival); return; }
     rival.ult = Math.min(DATA_ARENA_ENERGY.ultMax, rival.ult + DT * 3.2);
     if (pbRules && stepHomeRun(rival)) return;
@@ -5659,7 +5682,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     let activeThreat = false;
     // A rival in the middle of a dash attack, or still playing a move, does not also sidestep (the player cannot either).
-    if (rival.lunge || moveLocked(rival)) rival.dodge = null;
+    if (rival.lunge || moveLocked(rival) || sidestepBlocked(rival)) rival.dodge = null;
     if (rival.dodge) {
       rival.dodge.wait -= DT;
       if (rival.dodge.wait <= 0) {
@@ -5696,7 +5719,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         activeThreat = true;
         const dodgeProb = pbRules ? Math.min(0.95, speedScaledDodgeChance(rival.speed) * trialSkill(rival) * personaOf(rival).dodge) : pbRankAi ? diff.dodgeChance : rival.tier.dodge;
         if (moveLocked(rival)) { /* still playing its own move: it commits */ }
-        else if (rival.dashCooldown <= 0 && random() < dodgeProb) {
+        else if (!sidestepBlocked(rival) && rival.dashCooldown <= 0 && random() < dodgeProb) {
           rival.dodge = { wait: pbRules ? 0.08 * (1 - trialSkill(rival)) / 0.45 * personaOf(rival).dodgeLag : pbRankAi ? Math.min(0.08, rival.tier.reaction) : rival.tier.reaction, dirX: threat.dirX, dirY: threat.dirY };
         } else if (relayMode && rival.guardCooldown <= 0 && rival.guardTimer <= 0 && (rival.hitstun ?? 0) <= 0 && threat.t < (pbRules ? 0.32 : 0.28) && random() < (pbRules ? TRIAL_GUARD_CHANCE * trialSkill(rival) * personaOf(rival).guard : pbRankAi ? Math.max(0.25, diff.dodgeChance) : 0.45)) {
           tryStartGuard(rival);
@@ -5765,7 +5788,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (length > 1) { ax /= length; ay /= length; }
     const speed = rival.speed * moveScale(rival) * (pbRankAi ? diff.movement : 1) * trialWalk * trialSpeciesWalk(rival)
       * (pbRules ? rivalMirror.speed : 1);
-    const k = Math.min(1, DT * 7);
+    // AI audit 2026-12-21: in 3v3 the rival turns and stops as fast as the player (k 14); at 7 it slid twice as far into a
+    // move's windup and side-stepped late.
+    const k = Math.min(1, DT * (pbRules ? 14 : 7));
     rival.vx += (ax * speed - rival.vx) * k; rival.vy += (ay * speed - rival.vy) * k;
     if (rival.hitstun > 0) rival.vx = rival.vy = 0; // staggered: no walking drift; knockback is separate
     moveBody(rival, rival.vx * DT, rival.vy * DT, movementKind(rival));
@@ -5776,9 +5801,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     if (grid.burningAt(rival.x, rival.y)) damageRival(rival, DATA_ARENA_GRID_RULES.fireDps * DT, "BURN");
     // Attack: PbRank telegraphed casts with velocity-lead aim + difficulty aimError, only with a clear line.
-    rival.attackDelay -= DT;
+    if (!pbRules) rival.attackDelay -= DT;
     if (pbRules && personaOf(rival).counter && foeCommitted(player) && rival.attackDelay > 0.12) rival.attackDelay = 0.12;
     if (rival.cast || rival.attackDelay > 0 || (pbRankAi && (rival.hitstun ?? 0) > 0)) return; // rooted rivals still fight; they just cannot move
+    if (pbRules && (rival.guardTimer ?? 0) > 0) return; // AI audit 2026-12-21: not from behind its guard (the player's auto waits it out too)
     if (personaPressing(rival, d)) return;
     const playerTargetable = player.state !== "DOWNED" && player.state !== "DEFEATED" && player.state !== "FALLING";
     if (!playerTargetable || !hasSight(rival.x, rival.y, player.x, player.y)) return;
@@ -6048,7 +6074,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         playerThreat = true;
         const dodgeProb = Math.min(0.95, speedScaledDodgeChance(stat.speed) * personaOf(player).dodge);
         if (moveLocked(player)) { /* still playing its own move: it commits */ }
-        else if (player.dashCharges > 0 && player.root <= 0 && player.guardTimer <= 0 && random() < dodgeProb) {
+        else if (!sidestepBlocked(player) && player.dashCharges > 0 && player.root <= 0 && player.guardTimer <= 0 && random() < dodgeProb) {
           const len = Math.hypot(threat.dirX, threat.dirY) || 1;
           let px = -threat.dirY / len, py = threat.dirX / len;
           if (blocked(player.x + px * 110, player.y + py * 110, player.radius, movementKind(player))) { px = -px; py = -py; }
@@ -6165,7 +6191,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (pbRules && personaOf(player).counter && foeCommitted(rival) && ai.attackDelay > 0.12) ai.attackDelay = 0.12;
       if (free && state.aiSettings.autoAttack !== false && ai.attackDelay <= 0 && hasSight(player.x, player.y, rival.x, rival.y) && !personaPressing(player, d)) {
         const basicId = RELAY_ACTION_PROFILES[partner.id]?.basic ?? null;
-        const ultimateReady = !relayFieldControls && player.energy >= DATA_ARENA_RELAY.ultimateTp && !(player.cooldowns[player.kit.ultimate] > 0);
+        // AI audit 2026-12-21: auto play casts its own power move as the rival does. The field's power key used to switch
+        // this off (0 power moves in 80 auto matches against the rival's 328); a press still goes first (calledMove).
+        // A zone boss keeps the old auto play (no power move of its own with the field keys on): the bosses were tuned
+        // against it.
+        const ultimateReady = (!bossFight || !relayFieldControls) && relayPowerReady();
         const playerTaxEl = speciesTaxonomyForId(player.speciesId)?.element ?? null;
         const pick = pickUnifiedMove({
           body: player,
@@ -6514,7 +6544,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // Trial (Owner 2026-11-30: 「電腦方就是假裝成另一個玩家」 - the rival is an AI player until online play exists): it is
   // matched at the Sync Level power of the player's three. ARENA_SPEED_RIVAL_20261201 (Owner 2026-12-01): it no longer
   // copies the player's raising; it fights at a raising share of its own (relayRivalRaising, from the tamer rank, the
-  // same in every stat) and at its own species' stage, so a partner raised further really is stronger.
+  // same in every stat) and at its own species' numbers (which carry the stage), so a partner raised further really is
+  // stronger.
   const rivalMirror = (() => {
     if (!pbRules) return null;
     const ids = relayTeamIds(partnerId, relayReserveId, relayThirdId);
@@ -6534,11 +6565,16 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // AI plays (reaction, dodge, aim, pace). Classic rivals stay boss-like (HP x0.55 of their definition, damage x0.62,
     // x1.45 from the second on) - which only balanced because the auto player used to attack 2.5 times as often.
     if (pbRules) {
-      const kind = RELAY_ROSTER.find((p) => p.speciesId === definition.speciesId);
+      // AI audit 2026-12-21: no extra stage factor. The species layer (trialHp, relayHitRatio) already carries each
+      // species' stage, and the player and an online rival take it out of their raising; this one counted it twice
+      // (+5/10/15 % HP and damage from the third growth stage on: a mirror match of stage 4-6 teams went 93 % to the rival).
       const boost = 1 + Math.max(0, Number(rivalBoostPercent) || 0) / 100;
-      const stage = arenaStageBonus(kind?.generationIndex ?? relaySpeciesStats(definition.speciesId).generation ?? 3);
-      rival.hp = rival.maxHp = Math.round(trialHp(definition.speciesId) * boost * stage * rivalMirror.life * rivalMirror.power);
-      rival.damageScale = boost * stage * rivalMirror.power;
+      rival.hp = rival.maxHp = Math.round(trialHp(definition.speciesId) * boost * rivalMirror.life * rivalMirror.power);
+      rival.damageScale = boost * rivalMirror.power;
+      // AI audit 2026-12-21: the same body as the player's fighter (radius 20, not 26). The wider body took about 7 % more
+      // hits in a mirror match: the same team on auto beat itself as the rival 61 % of the time; with the same body 54-59 %.
+      // Drawing does not read this; a zone boss sets its own radius after.
+      rival.radius = DATA_ARENA_PLAYER.radius;
     }
     if (remote) {
       // The same sums as the owner's own team entry: species, raising, partner power. No AI share anywhere.
