@@ -142,6 +142,9 @@ export function pb324CanonicalElement(relayElementOrSpecies = "fire", speciesInd
 // data-arena-relay-body-traits.v1.json (W wings, A arms, L legs, T tail, H horn, K beak; since the visual review of
 // 2026-12-21 also P two pincers, F fangs or jaws, G a built-in cannon, S a carried weapon, N fins). Needs:
 //   W  flies or strikes with its wings;  A  punches, chops or grabs;  L  kicks or bounds;  T  strikes with its tail;
+// Traits come from a visual review of every 3v3 roster sprite, 2026-12-21 (Owner: 「你有沒有辦法視覺審查每一隻的外型構造，然後再配招」);
+// species outside the roster keep their earlier entry. An entry's `lead` is the part a partner is best known by, where the
+// default order P W G S H K F T A C L would pick another part.
 //   H  rams with a horn;  K  pecks;  C  claws (arms or legs);  HK  horn or beak;  P  clamps with two pincers;
 //   F  bites;  G  fires a full barrage or a tech cannon;  S  swings a sword.
 // A move whose name names a body part (翼/羽 wing, 爪 claw, 牙/咬 fang, 握/抱/投 grip or throw) needs that part too.

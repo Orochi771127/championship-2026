@@ -158220,7 +158220,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaPb324Catalog.js",
-      "sha256": "6e6834c5457bd94117a16fe4a0075f4b5a072e2b1162c611d67bffa56392eae6"
+      "sha256": "b0d8a5707e61c0c46d81a593cb06d7b33ddd4172077dfa58ce929282ab31deb3"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaProps.js",
@@ -161118,16 +161118,23 @@
     },
     {
       "path": "src/data/championship/data-arena-relay-body-traits.v1.json",
-      "sha256": "cae418aca91b1696d9ca37981a5efb5298e4f8595a610e98fca4c341383861ca",
+      "sha256": "4fcbf5e707550c24da7c69612f4b88478ed66fc3f4317b2b27c5f1ba70e4d423",
       "jsonFields": [
         "A",
+        "C",
+        "F",
+        "G",
         "H",
         "K",
         "L",
+        "N",
+        "P",
+        "S",
         "T",
         "W",
         "entries",
         "kind",
+        "lead",
         "legend",
         "schemaVersion",
         "speciesIndex",
