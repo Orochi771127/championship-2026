@@ -409,12 +409,50 @@ button .cm-vn-signal__pair { left: 50%; }
   }
   .cm-vn-event[data-side="right"] { left: 82%; }
 }
-.cm-vn-wake {
-  position: absolute; pointer-events: none; width: min(calc(30 * var(--cm-vw, 1vw)), 122px); right: 12px;
-  bottom: -5px; rotate: -22deg; transform-origin: right 65%;
+/* 1-1 only. The tag is 116px square with its writable face right of the knot.
+   The same middle cell is empty on the ground and when handed back. */
+.cm-vn-grove {
+  position: absolute; z-index: 4; left: 0; top: 0; width: 375px;
+  pointer-events: none; transform-origin: 0 0;
 }
-.cm-vn-wake[data-story-act="retreat"] { right: auto; left: 12px; scale: -1 1; transform-origin: center; rotate: -20deg; }
-.cm-vn-wake img { width: 100%; height: 44px; object-fit: cover; object-position: center 64%; }
+.cm-vn-grove > div { position: absolute; width: 120px; height: 120px; }
+.cm-vn-grove img { display: block; width: 100%; height: 100%; max-width: none; }
+.cm-vn-grove [data-layer="tag"] {
+  width: 220px; height: 220px; left: -110px; top: -110px;
+  filter: drop-shadow(0 5px 3px #180d2485);
+}
+.cm-vn-grove__ink {
+  position: absolute; top: 88px; left: 66px; width: 136px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px; font-weight: 900; line-height: 1; color: #29192a;
+  text-shadow: 0 1px #fff6da;
+}
+.cm-vn-grove__ink span { flex: 1; text-align: center; }
+.cm-vn-grove[data-count="5"] .cm-vn-grove__ink { font-size: 22px; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .cm-vn-grove[data-count="5"] .cm-vn-grove__ink { font-size: 26px; }
+}
+.cm-vn-grove__slot { position: relative; height: 100%; }
+.cm-vn-grove b {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-weight: 900; line-height: 1; color: #941d28;
+}
+.cm-vn-grove [data-layer="ring"] {
+  width: 80px; height: 80px; left: -40px; top: -40px;
+  filter: drop-shadow(0 0 2px #d9baff) drop-shadow(0 3px 3px #1c0338ab);
+}
+.cm-vn-grove [data-layer="ring"] img {
+  filter: grayscale(1) brightness(.38) contrast(1.35);
+  mask-image: radial-gradient(circle closest-side, transparent 60%, black 66%);
+}
+.cm-vn-grove [data-layer="ring"] b {
+  font-size: 34px; text-shadow: 0 1px 0 #fff9dc;
+  background: radial-gradient(circle closest-side, #fff4cd 39%, #ffdaaadc 58%, transparent 67%);
+}
+.cm-vn-scene__ground[data-detail="grove"] [data-actor="partner"] { z-index: 3; }
+/* A second speaking portrait would compete with the same live partner. */
+.cm-vn__stage:has(.cm-vn-grove) .cm-vn-bust[data-speaker="partner"] { display: none; }
+.cm-vn-grove, .cm-vn-grove * { transition: none !important; }
 
 .cm-vn-bust .cm-vn-talk-body { position: absolute; inset: 8% 5% 14%; width: 90%; height: 78%; }
 

@@ -12,19 +12,13 @@ export const STORY_STAGES = freeze({
       { type: "bg", id: "grove", cut: "fade" },
       { type: "light", to: "day", ms: 320 },
       { type: "weather", kind: "leaves", level: 1 },
-      { type: "enter", who: "partner", x: 0.32, from: "left", face: "right" },
+      { type: "enter", who: "partner", x: 0.17, from: "left", face: "right" },
       { type: "music", cue: "walk" },
-      { type: "weather", kind: "spiral", level: 1 },
       { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_1_BEFORE_06" },
       { type: "line", speaker: "partner", mood: "serious", body: "nod", key: "NM_ST1_1_BEFORE_07" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_SHADOW" },
-      { type: "together", beats: [{ type: "move", who: "partner", x: 0.74, face: "right" }, { type: "act", who: "partner", action: "run" }] },
+      { type: "line", speaker: "partner", mood: "angry", voice: "shout", key: "NM_ST1_SHADOW" },
       { type: "mime", cue: "MV_ST1_1_BEFORE_09" },
-      { type: "together", beats: [{ type: "act", who: "partner", action: "turn", face: "left" }, { type: "line", speaker: "aichan", mood: "serious", voice: "phone", body: "back", key: "NM_ST1_1_BEFORE_10" }] },
-      { type: "cam", to: "wide", ms: 320 },
-      { type: "wait", ms: 160 },
-      { type: "move", who: "partner", x: 0.29, face: "right" },
-      { type: "mime", cue: "MV_ST1_1_BEFORE_12" }
+      { type: "line", speaker: "aichan", mood: "serious", voice: "phone", body: "back", key: "NM_ST1_1_BEFORE_10" }
     ],
     after: [
       { type: "bg", id: "grove", cut: "fade" },

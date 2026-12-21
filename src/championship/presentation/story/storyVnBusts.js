@@ -6,7 +6,8 @@ export function portraitCache(doc, limit = 6) {
   let peak = 0;
   function drop(src) {
     const img = pool.get(src);
-    img.onerror = null; img.removeAttribute("src"); img.remove(); pool.delete(src);
+    // An emptied address frees the picture; Chromium keeps a detached one whose attribute was only removed.
+    img.onerror = null; img.src = ""; img.remove(); pool.delete(src);
   }
   function get(src, required = true) {
     if (pool.has(src)) {
