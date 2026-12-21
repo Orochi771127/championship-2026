@@ -282,10 +282,14 @@ const itemsById = async (...ids) => {
   return ids.map((id) => HUNT_EQUIPMENT_ITEMS.find((i) => i.itemId === `championship:2026:hunt-item:${id}`));
 };
 // One wild from the native pool on a field, with the real field controls; `draws` logs every native channel read.
-async function wildField(environment, x, y, { slow = 0, speed = Q, items = [], sample = () => 51 } = {}) {
+async function wildField(environment, x, y, { slow = 0, speed = Q, items = [], rows = [], sample = () => 51 } = {}) {
   const { createNativeHuntFieldControls } = await import('../src/championship/hunt/capture/nativeHuntFieldControls.js');
   const pool = JSON.parse(fs.readFileSync('docs/research/HUNT_INDIVIDUAL_POOL_CPU_CHECK_2026-09-06.json', 'utf8')).poolVectors[0];
   const individual = structuredClone(pool.records[0]), draws = [];
+  if (rows.length) {
+    const { HUNT_EQUIPMENT_ITEMS } = await import('../src/championship/hunt/loadout/huntEquipmentCatalog.js');
+    items = [...items, ...HUNT_EQUIPMENT_ITEMS.filter((i) => rows.includes(i.shopRecordIndex))];
+  }
   const record = { speciesIndex: individual.fields['000'], individual, positionQ12: [x * Q, y * Q, 0], facing: 1,
     ai: { state: 1, speedQ12: speed, field054: 1, field1e0: 0, field1d8: 600000 } };
   const controls = createNativeHuntFieldControls({ environment, records: [record], wildIds: ['w'], maxCardG: 32, boosts: { slow },
@@ -464,4 +468,115 @@ test('a real hunt on the rebuilt maps: a tied wild runs into a cave, comes out u
     for (let tries = 0; tries < 3 && !tied; tries++) tied = lasso();
     assert.ok(tied, 'and a new lasso ties it');
   } finally { await app.dispose(); }
+});
+
+// ---------------------------------------------------------------- second AI review (HF-RR1..HF-RR6)
+test('a patrol near the dock band walks on instead of circling one waypoint for the whole hunt (HF-RR1)', async () => {
+  const { nativeHuntInitialSpeed } = await import('../src/championship/hunt/capture/nativeHuntActorInitialization.js');
+  const { nativeHuntSpeciesByIndex } = await import('../src/championship/hunt/capture/nativeHuntSources.js');
+  for (const [id, x, y] of [['field_hm14_01', 1000, 1385], ['field_hm13_01', 1356, 1368]]) {
+    const samples = [0, 0, 0, 19];
+    const f = await wildField(createNativeHuntEnvironment(expansions.environments[id]), x, y, { sample: (ch) => ch === 0 ? 0 : (samples.shift() ?? 1) });
+    f.a.speedQ12 = nativeHuntInitialSpeed(nativeHuntSpeciesByIndex(f.a.speciesIndex), f.a.individual.fields['018']);
+    let plans = 0, t = 0, walked = false;
+    for (; t < 600; t++) {
+      const prior = f.a.huntSteer;
+      f.tick();
+      if (f.a.huntSteer && f.a.huntSteer !== prior) plans++;
+      walked ||= f.a.aiState === 3;
+      if (walked && f.a.aiState !== 3) break;
+    }
+    assert.ok(walked, id + ': it set off');
+    assert.ok(t < 100, `${id}: the walk ends (tick ${t}); it used to run on all hunt`);
+    assert.ok(plans <= 3, `${id}: ${plans} plans, not one a tick`);
+  }
+});
+
+test('a wild that slips into a cave springs no trap behind it, with or without 緩速 (HF-RR2)', async () => {
+  for (const slow of [0, 0.5]) {
+    const f = await wildField(hm01(), 1436, 404, { slow, rows: [6, 48] });
+    assert.equal(f.controls.selectTool('DAMAGE_TRAP'), true);
+    f.controls.pointerDown(1417 * 2, 404 * 2); f.controls.pointerUp(1417 * 2, 404 * 2); f.tick();
+    const trap = () => f.controls.getState().objects.find((o) => o.kind === 'CAPTURE_TRAP');
+    assert.ok(trap(), 'the trap is down');
+    f.a.events.push({ code: 0x23 }); f.tick();
+    f.controls.selectTool('ROPE'); f.controls.pointerDown(1436 * 2, 404 * 2 - 10);
+    let entered = false;
+    for (let t = 0; t < 40 && !entered; t++) {
+      f.controls.pointerMove((f.at()[0] - 60) * 2, (f.at()[1] - 10) * 2); f.tick();
+      entered = !!f.a.passage;
+      if (entered) assert.equal(f.a.moveMode, null, 'no step after the mouth');
+    }
+    assert.ok(entered, `slow ${slow}: the held wild went into the cave`);
+    f.controls.pointerUp(2700, 788);
+    for (let t = 0; t < 300 && f.a.passage; t++) f.tick();
+    assert.equal(f.a.passage ?? null, null, 'it came out');
+    assert.ok(!trap().triggered, `slow ${slow}: the trap it left behind is still set`);
+    assert.equal(f.a.aiState, 1);
+  }
+});
+
+test('on the original 128 grid a meal is chased exactly as before (HF-RR3)', async () => {
+  const { nativeHuntInitialSpeed } = await import('../src/championship/hunt/capture/nativeHuntActorInitialization.js');
+  const { nativeHuntSpeciesByIndex } = await import('../src/championship/hunt/capture/nativeHuntSources.js');
+  // Measured on main 50480faca: the turn at tick 72 and the first bite.
+  for (const [mx, my, turn, bite] of [[484, 140, [468, 116], 126], [480, 124, [468, 116], 118]]) {
+    const f = await wildField(resolveNativeHuntEnvironment('field_hm01_01'), 404, 140, { rows: [34], sample: () => 1 });
+    f.a.satiety = 0; f.a.individual.fields['018'] = 4;
+    f.a.speedQ12 = nativeHuntInitialSpeed(nativeHuntSpeciesByIndex(f.a.speciesIndex), 4);
+    f.controls.selectTool('ENTRAP'); f.controls.pointerDown(mx * 2, my * 2); f.controls.pointerUp(mx * 2, my * 2);
+    let t = 0;
+    for (; t < 300 && f.a.satiety === 0; t++) {
+      f.tick();
+      if (t + 1 === 72) assert.deepEqual([f.a.destinationQ12[0] / Q, f.a.destinationQ12[1] / Q], turn, 'the same turn at tick 72');
+    }
+    assert.equal(t, bite, `meat at ${mx},${my}: the first bite on the same tick`);
+  }
+});
+
+test('in a short pocket a wild runs end to end; in a one-tile pocket it holds still (HF-RR4)', async () => {
+  const env = hm01(), flow = huntEscapeFlow(env);
+  const f = await wildField(env, 988, 644);
+  assert.ok(flow.inPocket(123, 80), 'a five-tile pocket');
+  f.a.events.push({ code: 0x23 });
+  const seen = new Set();
+  for (let t = 0; t < 160; t++) { f.tick(); if (f.a.aiState === 8) seen.add(f.at().map((v) => Math.floor(v / 8)).join(',')); }
+  assert.ok(seen.has('123,80') && seen.has('121,82'), `it reaches both ends (${[...seen].join(' ')})`);
+
+  const g = await wildField(env, 92, 364);
+  assert.ok(flow.inPocket(11, 45), 'a one-tile pocket');
+  g.a.events.push({ code: 0x23 }); g.tick(8);
+  const end = g.a.huntFleeEnd, from = g.at();
+  for (let t = 0; t < 60 && g.a.aiState === 8; t++) g.tick();
+  assert.equal(g.a.huntFleeEnd, end, 'no end to turn at');
+  assert.deepEqual(g.at(), from, 'it holds its tile');
+});
+
+test('when the side the wild would eat from is rock, it eats from a side in plain sight of the meat (HF-RR5)', async () => {
+  const { nativeHuntInitialSpeed } = await import('../src/championship/hunt/capture/nativeHuntActorInitialization.js');
+  const { nativeHuntSpeciesByIndex } = await import('../src/championship/hunt/capture/nativeHuntSources.js');
+  const env = hm01();
+  assert.ok(env.isBlocked(452 >> 3, 132 >> 3) && !env.isBlocked(468 >> 3, 132 >> 3), 'the native approach is rock, the meat is not');
+  const f = await wildField(env, 404, 140, { rows: [34], sample: () => 1 });
+  f.a.satiety = 0; f.a.individual.fields['018'] = 4;
+  f.a.speedQ12 = nativeHuntInitialSpeed(nativeHuntSpeciesByIndex(f.a.speciesIndex), 4);
+  f.controls.selectTool('ENTRAP'); f.controls.pointerDown(468 * 2, 132 * 2); f.controls.pointerUp(468 * 2, 132 * 2);
+  let bite = null;
+  for (let t = 0; t < 400 && bite === null; t++) { f.tick(); if (f.a.satiety > 0) bite = f.at(); }
+  assert.ok(bite, 'it ate');
+  const d = Math.hypot(bite[0] - 468, bite[1] - 132);
+  assert.ok(d > 8 && d < 24, `beside the meat (${d.toFixed(1)} px), not across the rock and not on top of it`);
+  for (let s = 0; s <= 20; s++) {
+    const x = bite[0] + (468 - bite[0]) * s / 20, y = bite[1] + (132 - bite[1]) * s / 20;
+    assert.equal(env.isBlocked(Math.floor(x / 8), Math.floor(y / 8)), false, 'with nothing between');
+  }
+});
+
+test('緩速 leaves a wild that stepped off the map where the step left it (HF-RR6)', async () => {
+  for (const slow of [0, 0.5]) {
+    const f = await wildField(hm01(), 1439, 404, { slow });
+    Object.assign(f.a, { blinded: 1, blindTicks: 40 });
+    f.tick();
+    assert.deepEqual([f.a.actorActive, f.a.wildActive, ...f.at()], [0, 0, -64, -64], `slow ${slow}`);
+  }
 });

@@ -5,7 +5,7 @@ import { nativeHuntActorBounds, nativeHuntEscapePosition } from "./nativeWildSpa
 import { beginNativeHuntEscape, stepNativeHuntPassage, endNativeHuntPassage } from "./nativeHuntCavePassage.js";
 import { nativeHuntDegreeVector, resolveNativeHuntFollow } from "./nativeHuntDirection.js";
 import { stepNativeHuntMovement } from "./nativeHuntMovement.js";
-import { HUNT_ESCAPE_FLOW } from "./huntPathSteering.js";
+import { HUNT_ESCAPE_FLOW, huntFeedingSpotClear } from "./huntPathSteering.js";
 import { stepNativeWildStatus, stepNativeBindingBounce } from "./nativeWildStatus.js";
 import { enterNativeAi10, stepNativeAi10Motion, stepNativeDownClock, stepNativeAi8PullEvents,
   createNativeHandController, stepNativeHandController } from "./nativeCapturePhases.js";
@@ -170,13 +170,20 @@ function decide(a, events, host) {
     }
     if (a.awakeCounter<=Math.trunc(a.maxAwakeCounter/2)) { a.drowsy=0; nativeWildRequest(a,running?3:2); }
     if (!running && a.awakeCounter>=a.maxAwakeCounter) return 4;
-    // A detour waypoint (huntPathSteering) is a step on the way, never the walk's goal: arriving there must not
-    // start a meal through a wall (AI review HF-R2).
-    const detour=!!a.huntSteer&&!(a.destinationQ12[0]===a.huntSteer.finalQ12[0]&&a.destinationQ12[1]===a.huntSteer.finalQ12[1]);
+    // Rebuilt maps: a detour waypoint (huntPathSteering) is a step on the way, never the walk's goal, and a meal
+    // starts only in plain sight of the food: never through a wall (AI review HF-R2, HF-RR5). The original 128 grids
+    // keep the native arrival (HF-RR3).
+    const rebuilt=host.environment.adaptation===HUNT_ESCAPE_FLOW.expansionAdaptation;
+    const detour=rebuilt&&!!a.huntSteer&&!(a.destinationQ12[0]===a.huntSteer.finalQ12[0]&&a.destinationQ12[1]===a.huntSteer.finalQ12[1]);
     const arrived=a.followTarget ? a.followTicks===0 : !detour&&distanceSq(a.positionQ12,a.destinationQ12)<25;
     if (arrived) {
       a.followTarget=0;
-      if (host.canEat?.(a)) return 5;
+      if (host.canEat?.(a)) {
+        const food=a.foodTarget.positionQ12;
+        if (!rebuilt || !food || huntFeedingSpotClear([a.positionQ12[0]/Q12,a.positionQ12[1]/Q12],[food[0]/Q12,food[1]/Q12],host.environment)) return 5;
+        // No spot in sight of this food: give it up until the next hunger check (no extra draw).
+        a.seekingFood=0; a.foodTarget=null; return 1;
+      }
       return !running && !a.foodTarget && a.distracted ? 19 : 1;
     }
   } else if ([4,17,19].includes(a.aiState)) {
@@ -221,10 +228,12 @@ function releaseEscapedWild(a,host) {
   a.bound=0; a.boundIdleTicks=0; a.pull11=0; a.pull13=0; a.restrictedTicks=0; a.movementRestricted=0;
 }
 
-// A full-blend direction cell aimed from the wild at a point in native pixels (null when it stands on it).
+// A full-blend direction cell aimed from the wild at a point in native pixels; standing on it, a still cell (the
+// one-tile pocket: it holds its place instead of reading the stale bytes, AI review HF-RR4).
+const HOLD_CELL=Object.freeze({ targetQ12:[0,0,0], blendQ12:Q12 });
 function escapeDirectionCell(positionQ12, [px, py]) {
   const dx=px*Q12-positionQ12[0], dy=py*Q12-positionQ12[1], length=Math.hypot(dx,dy);
-  if (length<Q12/2) return null;
+  if (length<Q12/2) return HOLD_CELL;
   return Object.freeze({ targetQ12:[Math.round(dx/length*Q12),Math.round(dy/length*Q12),0], blendQ12:Q12 });
 }
 
@@ -260,7 +269,9 @@ export function stepNativeWildActor(a, host) {
     let mode=({2:0,3:1,7:1})[a.aiState];
     if (a.aiState===8) mode=a.pull11?2:3;
     if (a.aiState===11 && a.pull11) mode=2;
-    if (mode!==undefined) {
+    // A wild that has just slipped into a cave passage takes no further step this tick (AI review HF-RR2): before,
+    // it ran one more full step past the mouth and could spring a trap it had already left behind.
+    if (mode!==undefined && !a.passage) {
       // Which movement ran this tick, for the 緩速 chip: it slows only the wild's own walk or run (AI review HF-R3).
       a.moveMode=mode;
       // HUNT_WILD_FLEE_20261221: a bound wild pulling away runs the map's escape route to a cave mouth instead

@@ -20,6 +20,10 @@ const WAYPOINT_ARRIVE_PX = 6;
 const WAYPOINT_REACHED_PX = 3;
 // A search that found no way is not repeated for this many ticks while the start tile and goal stay the same.
 const FAILED_SEARCH_TICKS = 45;
+// The original 128 grids keep the steering they shipped with, including its 4 px waypoint radius (AI review HF-RR3).
+const ORIGINAL_WAYPOINT_ARRIVE_PX = 4;
+// A meal is eaten only this close to the food, with nothing in between (the native approach is 16 px beside it).
+const FEED_REACH_PX = 30;
 
 function isStandable(env, tx, ty) {
   if (!env || tx < 0 || ty < 0 || tx >= env.width || ty >= env.height) return false;
@@ -45,6 +49,36 @@ export function huntLineOfSightClear(aPx, bPx, env) {
     }
   }
   return true;
+}
+
+// Plain line between two points, every 2 px on standable ground (no corner buffer: a meal in a one-tile corridor is fine).
+function plainLineClear(aPx, bPx, env) {
+  const dx = bPx[0] - aPx[0], dy = bPx[1] - aPx[1], steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 2));
+  for (let s = 0; s <= steps; s++) {
+    if (!isStandable(env, Math.floor((aPx[0] + dx * s / steps) / 8), Math.floor((aPx[1] + dy * s / steps) / 8))) return false;
+  }
+  return true;
+}
+
+/** True when a wild at `posPx` may eat the food at `foodPx`: close enough, with no rock between (AI review HF-RR5). */
+export function huntFeedingSpotClear(posPx, foodPx, env) {
+  return Math.hypot(posPx[0] - foodPx[0], posPx[1] - foodPx[1]) <= FEED_REACH_PX && plainLineClear(posPx, foodPx, env);
+}
+
+// The native approach beside the meat is rock (or off the map): a tile centre next to the meat in plain sight of
+// it, beside it as the native approach is (12-24 px away) before one on top of it, then nearest the native
+// approach; null when there is none.
+function feedingSpotNear(env, foodPx, approachPx) {
+  const fx = Math.floor(foodPx[0] / 8), fy = Math.floor(foodPx[1] / 8);
+  let best = null, bestRank = Infinity;
+  for (let ty = fy - 3; ty <= fy + 3; ty++) for (let tx = fx - 3; tx <= fx + 3; tx++) {
+    if (!isStandable(env, tx, ty)) continue;
+    const c = [tx * 8 + 4, ty * 8 + 4], toFood = Math.hypot(c[0] - foodPx[0], c[1] - foodPx[1]);
+    if (toFood > FEED_REACH_PX - 6 || !plainLineClear(c, foodPx, env)) continue;
+    const rank = (toFood < 12 ? 1000 : 0) + Math.hypot(c[0] - approachPx[0], c[1] - approachPx[1]);
+    if (rank < bestRank) { bestRank = rank; best = c; }
+  }
+  return best;
 }
 
 function nearestStandableTile(env, tx, ty, maxRadius = 4) {
@@ -153,6 +187,8 @@ const sameQ12 = (a, b) => Boolean(a && b && a[0] === b[0] && a[1] === b[1]);
 // The original 128 grids keep the live policy they shipped with (`onlyWhenBlocked`: detour only once held up).
 export function prepareHuntPathSteering(actor, env, { onlyWhenBlocked = false } = {}) {
   if (!actor || !env || typeof env.readTerrain !== 'function') return false;
+  // The original 128 grids keep the steering they shipped with, step for step (AI review HF-R4, HF-RR3).
+  if (env.adaptation !== HUNT_ESCAPE_FLOW.expansionAdaptation) return prepareOriginalGridSteering(actor, env, onlyWhenBlocked);
   const eligible = actor.actorActive && actor.wildActive && !actor.hidden && !actor.passage
     && !actor.cardState && !actor.tutorialScripted && !actor.bound && !actor.followTarget
     // A toy or light follower walks at the lure itself, not at its destination (native): no detour to hand it.
@@ -201,10 +237,19 @@ export function prepareHuntPathSteering(actor, env, { onlyWhenBlocked = false } 
     }
   }
 
-  // The original grids wait until the walker is actually held up (food pursuit or a contact stall), so their
-  // unobstructed patrols stay step for step what they were (AI review HF-R4).
-  if (onlyWhenBlocked && env.adaptation !== HUNT_ESCAPE_FLOW.expansionAdaptation
-    && !actor.foodTarget && !actor.seekingFood && (actor.stuckTicks ?? 0) < 4) return false;
+  // A hungry wild walks to a spot in plain sight of the food: when the native approach beside it is rock, the
+  // nearest clear spot next to it instead, never a tile on the far side of the rock (AI review HF-RR5).
+  const food = actor.foodTarget?.positionQ12;
+  if (food) {
+    const foodPx = [food[0] / Q12, food[1] / Q12];
+    if (!huntFeedingSpotClear(destPx, foodPx, env)) {
+      const spot = feedingSpotNear(env, foodPx, destPx);
+      if (spot) {
+        actor.destinationQ12 = [Math.round(spot[0] * Q12), Math.round(spot[1] * Q12), 0];
+        destPx[0] = spot[0]; destPx[1] = spot[1];
+      }
+    }
+  }
 
   // Look once per destination: a straight line that is clear stays the native walk, step for step.
   const destKey = `${actor.destinationQ12[0]},${actor.destinationQ12[1]}`;
@@ -219,6 +264,57 @@ export function prepareHuntPathSteering(actor, env, { onlyWhenBlocked = false } 
     return false;
   }
   return planDetour(actor, posPx, destPx, env, actor.destinationQ12);
+}
+
+// The steering the original 128 grids shipped with (2026-12-21 main), kept verbatim: it detours only once the walker
+// is held up, ends a detour at its last waypoint and leaves a wall stop to the native walk.
+function prepareOriginalGridSteering(actor, env, onlyWhenBlocked) {
+  const eligible = actor.actorActive && actor.wildActive && !actor.hidden && !actor.passage
+    && !actor.cardState && !actor.tutorialScripted && !actor.bound && !actor.followTarget
+    && (actor.aiState === 2 || actor.aiState === 3) && actor.positionQ12 && actor.destinationQ12;
+  if (!eligible) {
+    clearHuntPathSteering(actor);
+    return false;
+  }
+
+  const posPx = [actor.positionQ12[0] / Q12, actor.positionQ12[1] / Q12];
+  const destPx = [actor.destinationQ12[0] / Q12, actor.destinationQ12[1] / Q12];
+
+  const steer = actor.huntSteer;
+  if (steer) {
+    const activeWp = steer.waypoints[steer.index];
+    if (!activeWp || !sameQ12(actor.destinationQ12, activeWp)) {
+      clearHuntPathSteering(actor);
+    } else {
+      const wpPx = [activeWp[0] / Q12, activeWp[1] / Q12];
+      const nextWp = steer.waypoints[steer.index + 1];
+      const nextClear = nextWp && huntLineOfSightClear(posPx, [nextWp[0] / Q12, nextWp[1] / Q12], env);
+      if (Math.hypot(posPx[0] - wpPx[0], posPx[1] - wpPx[1]) <= ORIGINAL_WAYPOINT_ARRIVE_PX || nextClear) {
+        steer.index++;
+        if (steer.index >= steer.waypoints.length) {
+          clearHuntPathSteering(actor);
+          return false;
+        }
+        actor.destinationQ12 = [...steer.waypoints[steer.index]];
+      }
+      return true;
+    }
+  }
+
+  if (onlyWhenBlocked && !actor.foodTarget && !actor.seekingFood && (actor.stuckTicks ?? 0) < 4) {
+    return false;
+  }
+
+  if (Math.hypot(destPx[0] - posPx[0], destPx[1] - posPx[1]) < ORIGINAL_WAYPOINT_ARRIVE_PX) return false;
+  if (huntLineOfSightClear(posPx, destPx, env)) return false;
+
+  const route = planHuntSteerRoute(posPx, destPx, env);
+  if (!route || !route.length) return false;
+
+  const waypoints = route.map(([x, y]) => [Math.round(x * Q12), Math.round(y * Q12), 0]);
+  actor.huntSteer = { finalQ12: [...actor.destinationQ12], waypoints, index: 0 };
+  actor.destinationQ12 = [...waypoints[0]];
+  return true;
 }
 
 // Plan a detour to `finalQ12`; on failure remember the search (CX-G2) and leave the native walk alone.
@@ -248,7 +344,8 @@ export const HUNT_ESCAPE_FLOW = Object.freeze({
   // Only the rebuilt maps carry stale direction bytes; the original 128x128 grids keep their own.
   expansionAdaptation: 'OWNER_APPROVED_HUNT_EXPANSION_REVIEW_20261019',
   straightCost: 10, diagonalCost: 14, wallSideCost: 6, lookaheadTiles: 6,
-  // A wild in a pocket with no way out runs to the pocket's far end and turns this close to it (about two tiles).
+  // A wild in a pocket with no way out runs to the pocket's far end and turns this close to it (about two tiles);
+  // in a pocket shorter than four times that it turns only on the end tile itself (AI review HF-RR4).
   pocketTurnCost: 20
 });
 const INF = 0x3fffffff;
@@ -315,11 +412,15 @@ function pocketRoutes(W, H, free, nearWall, hasExit) {
       const id = pocket[i];
       if (id >= 0 && field[i] < INF && (best[id] < 0 || field[i] > field[best[id]])) best[id] = i;
     }
-    return [...best].filter((i) => i >= 0);
+    return best;
   };
-  const toA = dijkstra(W, H, free, nearWall, farthest(dijkstra(W, H, free, nearWall, seeds)));
-  const toB = dijkstra(W, H, free, nearWall, farthest(toA));
-  return { tiles, toA, toB };
+  const endsA = farthest(dijkstra(W, H, free, nearWall, seeds));
+  const toA = dijkstra(W, H, free, nearWall, [...endsA]);
+  const endsB = farthest(toA);
+  const toB = dijkstra(W, H, free, nearWall, [...endsB]);
+  // Walking cost from one end of each pocket to the other: 0 for a pocket of one tile.
+  const span = Int32Array.from(endsB, (b) => toA[b]);
+  return { tiles, pocket, toA, toB, span };
 }
 
 /**
@@ -370,8 +471,14 @@ export function huntEscapeFlow(env) {
       if (!field && roam && roam.toA[i] < INF) {
         // No cave or edge to reach: run for the far end of the pocket, and back again, so it never stands at a wall
         // waiting to be caught (AI review HF-R5). Which end first: the farther one.
+        const span = roam.span[roam.pocket[i]];
+        // A pocket of one tile: nowhere to run, so it holds its tile (no turning, no stale direction bytes).
+        if (span === 0) return [tx * 8 + 4, ty * 8 + 4];
+        // Turn near the end in a long pocket; in a short one only on the end tile, so it never turns back before
+        // either end (the two turn zones can never overlap: AI review HF-RR4).
+        const turnCost = span >= 4 * HUNT_ESCAPE_FLOW.pocketTurnCost ? HUNT_ESCAPE_FLOW.pocketTurnCost : 0;
         let end = memo?.huntFleeEnd === 0 || memo?.huntFleeEnd === 1 ? memo.huntFleeEnd : (roam.toA[i] >= roam.toB[i] ? 0 : 1);
-        if ((end === 0 ? roam.toA : roam.toB)[i] <= HUNT_ESCAPE_FLOW.pocketTurnCost) end = 1 - end;
+        if ((end === 0 ? roam.toA : roam.toB)[i] <= turnCost) end = 1 - end;
         if (memo) memo.huntFleeEnd = end;
         field = end === 0 ? roam.toA : roam.toB;
       }
