@@ -15,7 +15,7 @@
 // animation of the partner and one of the camera, with the same duration, so
 // there is no frame loop. It owns no game state and writes nothing.
 
-import { createSpriteMotion } from "../juicy/spriteMotionPlayer.js";
+import { createSpriteMotion, showcaseDrawnBounds } from "../juicy/spriteMotionPlayer.js";
 import { juicyPortrait } from "../juicy/juicyArt.js";
 import { STORY_VN_SEQUENCES } from "../../data/storyVnCampaign.js";
 import { loadStoryVnMotion } from "./storyVnStage.js";
@@ -121,7 +121,9 @@ export function createStoryVnField({
       if (disposed) return null;
       const metrics = storyBody(species, motion, ranch);
       const scale = storyFieldScale(motion, metrics, shape, walks);
-      stands(metrics.height * scale * metrics.density);
+      // The highest drawn idle pixel, not the frame height: the field does not ground its sprites, and some sets draw
+      // their idle frames above the feet (species 52 by about 20 atlas px).
+      stands(Math.max(1, -showcaseDrawnBounds(motion, [0]).top) * scale);
       const sprite = createSpriteMotion({ doc, motion, scale, reducedMotion });
       sprite.element.classList.add("cm-vn-field__sprite");
       target.append(sprite.element); sprite.play(STORY_VN_SEQUENCES.idle);

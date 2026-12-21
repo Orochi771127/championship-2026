@@ -351,7 +351,7 @@ test("on a walkable map, every figure takes its stage ratio, and a baby no longe
     assert.ok(walking.px < idle.px);
   }
   // A figure tells its "…"/"!" badge how tall it stands, and a creature whose pages failed keeps its ratio.
-  assert.match(field, /stands\(metrics\.height \* scale \* metrics\.density\);/);
+  assert.match(field, /stands\(Math\.max\(1, -showcaseDrawnBounds\(motion, \[0\]\)\.top\) \* scale\);/);
   assert.match(field, /const tall = storyBody\(species\)\.height \* storyFieldZoom\(shape\);/);
   // A bust or a stalled load reads the band too, and an egg's floor shadow follows its smaller shell.
   assert.ok(Math.abs(storyBody(21).ratio - storySmallRatio(21, 1)) < 1e-9 && storyBody(21).ratio < 0.8);
