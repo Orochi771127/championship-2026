@@ -1,0 +1,37 @@
+{
+  "id": "HUNT_GATE_FEES_20261221",
+  "classification": "OWNER_APPROVED_ADAPTATION: four hunt gate entrance fees lowered before 2026-12-25; the Owner left the price to the economy task",
+  "owner": "2026-12-21: 「狩獵場門票價格你覺得要不要調整你幫我看啊…為什麼都要問我」",
+  "amends": "src/data/championship/catalogs/gate-table.r1.json stays the cartridge's record; the product reads four fees differently in src/championship/gate/gateCatalog.js (GATE_PRODUCT_FEES)",
+  "saveField": {
+    "path": "none",
+    "migration": "none"
+  },
+  "rules": {
+    "fees": {
+      "Mine (礦坑)": [
+        830,
+        500
+      ],
+      "Volcano (火山)": [
+        1350,
+        900
+      ],
+      "Oasis (綠洲)": [
+        2800,
+        1000
+      ],
+      "Ruins (遺跡)": [
+        4000,
+        1200
+      ]
+    },
+    "why": "a hunt lasts 60 seconds and pays almost no Bits (casual play earns about 36 Bits a minute while hunting); on the day each gate opens these four cost 6.6, 13.6, 28.3 and 49.4 minutes of play for one hunt. The new prices cost about 4, 9, 10 and 15 minutes (2026-12-20 audit, casual player)",
+    "unchanged": "the other twelve gates, unlock rules, the fee waiver and how the fee is checked and taken",
+    "evidence": "each gate keeps romEntranceFeeBits; the four carry entranceFeeEvidence OWNER_APPROVED_ADAPTATION, the rest ROM_VERIFIED"
+  },
+  "tests": [
+    "tests/championship-gate-table-cases.mjs",
+    "tests/championship-vs2-runtime-cases.mjs"
+  ]
+}

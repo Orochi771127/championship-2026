@@ -42,6 +42,13 @@ export const GATE_DISPLAY_NAME_EVIDENCE = "ROM_VERIFIED";
 export const GATE_ENTRANCE_FEE_EVIDENCE = "ROM_VERIFIED";
 export const GATE_ENTRANCE_FEE_COMPARE_SITE = "OVL12:0x0210F84C";
 export const GATE_ENTRANCE_FEE_DEDUCT_SITE = "OVL12:0x0210F874";
+/**
+ * HUNT_GATE_FEES_20261221 (the Owner left the price to the economy task: 「狩獵場門票價格你覺得要不要調整你幫我看啊」).
+ * A hunt lasts 60 seconds and pays almost no Bits, so the four dearest gates cost at most about 15 minutes of
+ * play on the day they open. gate-table.r1.json keeps the cartridge's fee; only these four read differently.
+ */
+export const GATE_PRODUCT_FEES = Object.freeze({ Mine: 500, Volcano: 900, Oasis: 1000, Ruins: 1200 });
+export const GATE_PRODUCT_FEE_EVIDENCE = "OWNER_APPROVED_ADAPTATION";
 /** A non-zero player+0xEB8 waives both the check and the deduction. Untraced setter. */
 export const GATE_ENTRANCE_FEE_WAIVER_EVIDENCE = "UNKNOWN_REQUIRES_TRACE";
 export const GATE_AUTHORITY = "CHAMPIONSHIP_2026_PRODUCT";
@@ -102,9 +109,10 @@ export const CHAMPIONSHIP_GATES = deepFreeze(
       originalNameEvidence: GATE_DISPLAY_NAME_EVIDENCE,
       romRecordIndex: romRecord.recordIndex,
       codeString: romRecord.codeString,
-      // ROM_VERIFIED: blocks entry when the player cannot pay, and is deducted.
-      entranceFeeBits: romRecord.entranceFeeBits,
-      entranceFeeEvidence: GATE_ENTRANCE_FEE_EVIDENCE,
+      // ROM_VERIFIED: blocks entry when the player cannot pay, and is deducted. Four gates charge a product price.
+      entranceFeeBits: GATE_PRODUCT_FEES[biomeId] ?? romRecord.entranceFeeBits,
+      entranceFeeEvidence: Object.hasOwn(GATE_PRODUCT_FEES, biomeId) ? GATE_PRODUCT_FEE_EVIDENCE : GATE_ENTRANCE_FEE_EVIDENCE,
+      romEntranceFeeBits: romRecord.entranceFeeBits,
       unlockKind: romRecord.unlockKind,
       unlockParameter: romRecord.unlockParameter,
       unlockEvidence: "ROM_VERIFIED",
