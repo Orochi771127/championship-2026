@@ -4,6 +4,8 @@ import { raisingOriginalBodyOffset, raisingOriginalBodyScale } from "../intRh2/r
 // GR23's ranch idle is 83 packed pixels high. Height is measured over the
 // whole idle loop once, never per pose. Detail art has independent density.
 const unit = 83 / 5.0411215574548915;
+/** A growth-stage body (GR23 idle) in ranch native px: ratio 1 on the stage and in the field. */
+export const STORY_UNIT = unit;
 export const STORY_HEIGHTS = Object.freeze({
   50: 1, 169: 1.38, 92: 1.38, 175: 1, 176: 1.15, 88: 1, 52: 1.07,
   65: 1, 153: 1.15, 99: 1, 157: 1.15, 145: 1.47, 166: 1.47,
@@ -17,12 +19,16 @@ const idleHeight = motion => Math.max(1, ...motion.sequences.get(0).map(f => f.h
 // the middle one at `at`, the spread kept in order but halved (square root), and never past `max`.
 const SMALL_BAND = Object.freeze({ egg: { mid: 0.9, at: 0.48, min: 0.42, max: 0.56 }, baby: { mid: 0.91, at: 0.62, min: 0.5, max: 0.78 } });
 export function storySmallRatio(species, ratio) {
-  const band = species < 8 ? SMALL_BAND.egg : species < 34 ? SMALL_BAND.baby : null;
+  const band = !Number.isInteger(species) || species < 0 ? null : species < 8 ? SMALL_BAND.egg : species < 34 ? SMALL_BAND.baby : null;
   return band ? Math.min(band.max, Math.max(band.min, band.at * Math.sqrt(ratio / band.mid))) : ratio;
 }
 
 export function storyBody(species, motion, ranch = motion) {
-  if (!motion) return { height: unit, ratio: STORY_HEIGHTS[species] ?? 1, density: 1 };
+  if (!motion) {
+    // Busts and a stalled load read this too: a baby keeps its band before its pages arrive.
+    const ratio = storySmallRatio(species, STORY_HEIGHTS[species] ?? 1);
+    return { height: ratio*unit, ratio, density: 1 };
+  }
   if (species < 8) {
     // Do not fit the transparent 96 x 88 egg page to the stage.
     const id = "e00" + species + "_digitama";
@@ -32,9 +38,10 @@ export function storyBody(species, motion, ranch = motion) {
     const base = raisingOriginalBodyOffset(id, sizing);
     const offset = base && { x: base.x * k, y: 1 - (1 - base.y) * k };
     const density = showcaseDensity(motion) / factor;
-    const visible = native * k;
-    return { density, height: visible, ratio: visible/unit, offset, fit: {
-      density: 1, bounds: { left: -7, right: 7, top: -visible, bottom: 0 }
+    const visible = native * k, half = 7 * k;
+    // `half` is the shell's half width on the ground: spacing and the floor shadow follow the smaller egg.
+    return { density, height: visible, ratio: visible/unit, offset, half, fit: {
+      density: 1, bounds: { left: -half, right: half, top: -visible, bottom: 0 }
     }};
   }
   const raw = STORY_HEIGHTS[species] ? STORY_HEIGHTS[species]*unit : idleHeight(ranch)/showcaseDensity(ranch);

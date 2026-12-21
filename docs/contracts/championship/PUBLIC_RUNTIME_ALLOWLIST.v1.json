@@ -158940,15 +158940,15 @@
     },
     {
       "path": "src/championship/presentation/story/storyVnDirector.js",
-      "sha256": "289accbf9f8b3a74d686482331d6cefbc8720149b51250b797cafd7d0264469b"
+      "sha256": "cf3319f0052a370aaa42481321336a17d7bb22599c4da646b10a40d664f42db4"
     },
     {
       "path": "src/championship/presentation/story/storyVnField.js",
-      "sha256": "e3bada19f8d5e781c00d64de84a69dc6f51ccfd4c0c08b3a8845296d628bcf67"
+      "sha256": "0b0c9b9c2d4f113db4f6c4445ac54e78f6ce310ca916b24f8326321c8797a5d7"
     },
     {
       "path": "src/championship/presentation/story/storyVnStage.js",
-      "sha256": "9abe9f28da879713ee6ac570acea847e590ccbd5c73ff17e69e115f4859ffd79"
+      "sha256": "155b21dcc04e23cbfb3f1f15438f571232b2c376b2fd223e5f8453d502a5d57a"
     },
     {
       "path": "src/championship/presentation/story/storyVnTheater.js",
@@ -169601,7 +169601,7 @@
     },
     {
       "path": "src/championship/presentation/story/storyVnSizing.js",
-      "sha256": "541efe9f91b19b42cfad4b1f1d908eb42c9a40c8eb505d3ff1df78affefb725e"
+      "sha256": "6c4803c21d60d3d7be1f44643e2f07aa99dfcb6a6329bfb7dee99570c39ea28f"
     },
     {
       "path": "src/championship/text/storyStageText.js",

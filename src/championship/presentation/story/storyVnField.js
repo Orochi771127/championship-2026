@@ -19,6 +19,7 @@ import { createSpriteMotion, showcaseFitScale } from "../juicy/spriteMotionPlaye
 import { juicyPortrait } from "../juicy/juicyArt.js";
 import { STORY_VN_SEQUENCES } from "../../data/storyVnCampaign.js";
 import { loadStoryVnMotion } from "./storyVnStage.js";
+import { STORY_HEIGHTS, STORY_UNIT, storyBody } from "./storyVnSizing.js";
 
 const SPEED = 0.26; // plate widths per second
 const DEFAULT_WALK = Object.freeze([0.76, 0.95]);
@@ -109,7 +110,16 @@ export function createStoryVnField({
     try { motion = species === null || species === undefined ? null : await loadMotion(species); } catch { motion = null; }
     if (disposed) return null;
     if (motion) {
-      const sprite = createSpriteMotion({ doc, motion, scale: showcaseFitScale(motion, { ...fit, maxNative: 6, minNative: 1.5 }), reducedMotion });
+      // Owner 2026-12-21: each figure used to fill its own box, so a baby stood as tall as a grown partner. One field
+      // zoom puts a growth-stage body at the default box height and every figure at its stage ratio; the box still
+      // caps the largest. Reviewed species are measured on their ranch set, as on the stage (storyVnStage.js).
+      const ranch = motion.reviewed && !Object.hasOwn(STORY_HEIGHTS, species)
+        ? await loadMotion(species, { detail: false }).catch(() => motion) : motion;
+      if (disposed) return null;
+      const metrics = storyBody(species, motion, ranch);
+      const zoom = (layout?.height ?? box().h) * 0.24 / STORY_UNIT;
+      const scale = Math.min(showcaseFitScale(motion, { ...fit, maxNative: 6, minNative: 1.5 }), zoom / metrics.density);
+      const sprite = createSpriteMotion({ doc, motion, scale, reducedMotion });
       sprite.element.classList.add("cm-vn-field__sprite");
       target.append(sprite.element); sprite.play(STORY_VN_SEQUENCES.idle);
       return sprite;

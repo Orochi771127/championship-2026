@@ -311,6 +311,28 @@ test("a stage figure's tag names whose partner it is, as every speaker's plate d
     assert.doesNotMatch(STORY_VN_TEXT[locale].TAG_MECHANIC, /修理|Repairs|ร้านซ่อม|Tiệm/);
   }
 });
+test("on a walkable map, a tamer's partner is labelled as its stage tag, never as the tamer", async () => {
+  const { STORY_VN_CHAPTERS, STORY_VN_CAST, STORY_VN_SPEAKERS } = await import("../src/championship/data/storyVnCampaign.js");
+  const director = readFileSync(new URL("../src/championship/presentation/story/storyVnDirector.js", import.meta.url), "utf8");
+  assert.match(director, /label: spot\.labelKey \? t\(spot\.labelKey\) : !spot\.who \? "" : cast\[spot\.who\]\?\.tagKey \? castTag\(spot\.who\) \?\? castName\(spot\.who\) : castName\(spot\.who\),/);
+  const partnersOfTamers = new Set(Object.values(STORY_VN_SPEAKERS).filter(s => s.tamer).flatMap(s => [s.cast, s.alt]).filter(Boolean));
+  const spots = Object.values(STORY_VN_CHAPTERS).flatMap(ch => (ch.beats ?? []).filter(b => b.type === "explore").flatMap(b => b.spots ?? []));
+  assert.ok(spots.length > 10);
+  const figures = spots.filter(spot => !spot.labelKey && partnersOfTamers.has(spot.who));
+  assert.ok(figures.length >= 4);
+  for (const spot of figures) assert.ok(STORY_VN_CAST[spot.who]?.tagKey, `${spot.id} ${spot.who} needs a tag`);
+});
+test("on a walkable map, every figure takes its stage ratio, and a baby no longer fills its box", () => {
+  const field = readFileSync(new URL("../src/championship/presentation/story/storyVnField.js", import.meta.url), "utf8");
+  assert.match(field, /const metrics = storyBody\(species, motion, ranch\);/);
+  assert.match(field, /const scale = Math\.min\(showcaseFitScale\(motion, \{ \.\.\.fit, maxNative: 6, minNative: 1\.5 \}\), zoom \/ metrics\.density\);/);
+  // A bust or a stalled load reads the band too, and an egg's floor shadow follows its smaller shell.
+  assert.ok(Math.abs(storyBody(21).ratio - storySmallRatio(21, 1)) < 1e-9 && storyBody(21).ratio < 0.8);
+  assert.equal(storyBody(88).ratio, 1);
+  assert.equal(storySmallRatio(undefined, 1), 1);
+  const egg = storyBody(0, { density: 4, sequences: new Map([[0, [{ w: 384, h: 352, ox: -192, oy: -352 }]]]) });
+  assert.ok(egg.half < 7 && egg.fit.bounds.right === egg.half);
+});
 test("seven gestures anticipate and settle, pose overrides mood, the portrait queue releases images", () => {
   const rest = bodyTransform("nod", 0);
   const signatures = STAGE_BODY.map(action => {
