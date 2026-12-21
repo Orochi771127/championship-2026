@@ -6,18 +6,19 @@ import {createMusicPresentation} from '../src/championship/presentation/musicPre
 import {ORIGINAL_MUSIC_CUES,selectOriginalMusic,selectDataArenaMusic} from '../src/championship/presentation/originalMusicCatalog.js';
 import {OLD_GROWTH,RISING_TIDE,LAME_FOOT,SHIELD_OATH,FAR_SIGHT,LAST_LAMP,bossAtTier} from '../src/championship/modes/dataArena/dataArenaBossData.js';
 import {resolveSceneMusic} from '../src/championship/presentation/sceneMusicCatalog.js';
+import {riseMusicFrom,LAMP_RISE} from '../src/championship/modes/dataArena/dataArenaBossFight.js';
 import {normalizePreferences} from '../src/championship/app/settings/preferenceSchema.js';
 
 class Events {visibilityState='visible';listeners=new Map();addEventListener(t,f){this.listeners.set(t,[...(this.listeners.get(t)??[]),f]);}removeEventListener(t,f){this.listeners.set(t,(this.listeners.get(t)??[]).filter(x=>x!==f));}emit(t){for(const f of this.listeners.get(t)??[])f({isTrusted:true});}}
 const param=()=>({value:0,events:[],cancelScheduledValues(){},setValueAtTime(v,t){this.value=v;this.events.push(['set',v,t]);},linearRampToValueAtTime(v,t){this.value=v;this.events.push(['ramp',v,t]);},setTargetAtTime(v){this.value=v;}});
 const node=()=>({gain:param(),connect(){},disconnect(){}});
 const settle=async()=>{for(let n=0;n<5;n++)await Promise.resolve();};
-function fixture(){
+function fixture(prefs={}){
  const doc=new Events(),win=new Events(),media=[],contexts=[];
  class Context {state='running';sampleRate=48000;currentTime=0;destination={};resumes=0;gainNodes=[];constructor(){contexts.push(this);}createGain(){const n=node();this.gainNodes.push(n);return n;}createMediaElementSource(){return node();}resume(){this.resumes++;this.state='running';return Promise.resolve();}close(){return Promise.resolve();}}
  class Media {paused=true;currentTime=0;duration=133;src='';preservesPitch=true;webkitPreservesPitch=true;plays=0;constructor(){media.push(this);}load(){}removeAttribute(){this.src='';}pause(){this.paused=true;}play(){this.plays++;this.paused=false;return Promise.resolve();}}
  const bus=createAudioBus({AudioContextClass:Context,eventTarget:doc,levels:{masterVolume:80,musicVolume:40}});
- const music=createMusicPresentation({bus,cues:ORIGINAL_MUSIC_CUES,doc,win,AudioClass:Media,baseUrl:'https://example.test/',resolveCue:(id,scene)=>resolveSceneMusic(id,scene,{})});
+ const music=createMusicPresentation({bus,cues:ORIGINAL_MUSIC_CUES,doc,win,AudioClass:Media,baseUrl:'https://example.test/',resolveCue:(id,scene)=>resolveSceneMusic(id,scene,prefs)});
  return {bus,music,doc,win,media,contexts,dispose(){music.dispose();bus.dispose();}};
 }
 test('missing, invalid and explicit default raising use Quiet Evening; the tutorial keeps its own cue; explicit player choices persist',()=>{
@@ -116,4 +117,35 @@ test('every measured encoding retains headroom and looping cues have matched pro
   if(cue.loop)looping.push(row.lufs+cue.gainDb);
  }
  assert.ok(Math.max(...looping)-Math.min(...looping)<.75);
+});
+
+test('6-6 from Hard: the upright form creeps in from its start, then its first full hit is set onto the burst; a player choice starts as usual',async()=>{
+ const boss=bossAtTier(LAST_LAMP,'HARD');
+ // Owner 2026-12-21: switch before phase two, and the transformation must carry the track's grandeur.
+ const from=riseMusicFrom(boss);
+ assert.ok(Math.abs(from+(LAMP_RISE.burst-4/60)-16.114)<1e-9 && from>11.9 && from<12.1,String(from));
+ assert.equal(riseMusicFrom(boss,.5),16.114-.5);
+ assert.equal(riseMusicFrom(bossAtTier(OLD_GROWTH,'HARD')),null);
+ for(const scene of ['arena-rage','arena-rise'])assert.equal(resolveSceneMusic('last_breath_of_heaven',scene,{battleMusic:'federation_siege'}),'federation_siege');
+ const f=fixture();
+ f.doc.emit('pointerdown');await settle();
+ f.music.setScene(boss.music,'arena:1');await settle();
+ f.music.setScene(boss.rageMusic,'arena:1','arena-rage');await settle();
+ const creep=f.media.at(-1);creep.onloadedmetadata?.();
+ assert.equal(f.music.inspect().key,'last_breath_of_heaven');assert.equal(creep.currentTime,0);
+ f.music.setScene(boss.rageMusic,'arena:1','arena-rise',from);await settle();
+ // Two players take turns: the hit starts on the other one while the creeping track fades.
+ const rise=f.media.find(m=>m!==creep);rise.onloadedmetadata?.();
+ assert.equal(rise.paused,false);
+ assert.equal(f.music.inspect().key,`last_breath_of_heaven@${from}`);assert.equal(rise.currentTime,from);
+ // Asking again for the same second changes nothing.
+ const plays=rise.plays;f.music.setScene(boss.rageMusic,'arena:1','arena-rise',from);await settle();assert.equal(rise.plays,plays);assert.equal(rise.currentTime,from);
+ f.dispose();
+ // A player's own battle track keeps its own start: the second belongs to the boss's track only.
+ const g=fixture({battleMusic:'federation_siege'});
+ g.doc.emit('pointerdown');await settle();
+ g.music.setScene(boss.rageMusic,'arena:1','arena-rise',from);await settle();
+ g.media.at(-1).onloadedmetadata?.();
+ assert.equal(g.music.inspect().key,'federation_siege');assert.equal(g.media.at(-1).currentTime,0);
+ g.dispose();
 });

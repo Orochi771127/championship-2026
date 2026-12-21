@@ -50,6 +50,12 @@
       "webpSha256": "9e58a162c6340061870b8873876ab2b1dfe75a3ccc219e7b7abcaa3e7e6ad270",
       "webpBytes": 171186
     },
+    "boss-rescue": {
+      "pngSha256": "855ffb62f31826471df7c4c80b7bad4c3d05d41c3857f81d88be133de5d1b30b",
+      "pngBytes": 37690,
+      "webpSha256": "e39b2eb805a8b07790dd1ef4c13cb553b7202a59270b704c0bdd191cfc129dfe",
+      "webpBytes": 13894
+    },
     "boss-spear": {
       "pngSha256": "beb0500df48d28f765095626981f85af8fad485a8614ebd9abc5ae17ed0d34f9",
       "pngBytes": 333743,

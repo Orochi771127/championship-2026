@@ -12,7 +12,7 @@ import { darkHit, lampAudioClock, lampGesture, lampWicks } from '../src/champion
 import { conquestPose } from '../src/championship/presentation/dataArena/dataArenaBossConquest.js';
 import { createUltimate } from '../src/championship/presentation/dataArena/dataArenaBossUltimate.js';
 
-test('the loading barrier decodes both Journey sheets before the first move, including a change of court', async t => {
+test('the loading barrier decodes the Journey sheets before the first move, including a change of court', async t => {
   const before = { Image:globalThis.Image, document:globalThis.document, fetch:globalThis.fetch };
   t.after(async () => {
     await preloadPbMoveParts([]);
@@ -34,10 +34,11 @@ test('the loading barrier decodes both Journey sheets before the first move, inc
   for(const [i,pack] of ['boss-grove','boss-tide','boss-caldera','boss-oath','boss-grove','boss-spear','boss-grove','boss-night','boss-grove'].entries()) {
     const {field}=campaignMechanic([1,2,3,4,1,5,1,6,1][i],6);
     const ids=bossArtSources(field);
-    assert.deepEqual(bossArtPacks(field),[pack,'boss-common']);
+    const expected=pack==='boss-night'?[pack,'boss-common','boss-rescue']:[pack,'boss-common'];
+    assert.deepEqual(bossArtPacks(field),expected);
     assert.ok(missingPbMoveParts(ids).includes(pack));
     const loaded=await preloadPbMoveParts(ids);
-    assert.ok(loaded.includes(pack) && loaded.includes('boss-common'));
+    assert.ok(expected.every(name=>loaded.includes(name)));
     assert.deepEqual(missingPbMoveParts(ids),[]);
     const count=requests.length;
     await preloadPbMoveParts(ids);

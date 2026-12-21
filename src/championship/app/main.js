@@ -2606,15 +2606,18 @@ async function startZoneStage(zone, stage, overclock = false, tier = 'NORMAL') {
       else autosave?.request('campaign-stage');
       if (!settled) return null;
       if (!harder && settled.firstClear && settled.stars > 0 && Number(stage) === 6) saveBeforeReload();
-      const response = run.result({ ...settled, tier: begun.tier });
-      if (harder) return tierResult(settled, storyStageText(response.key, getLocale(), params));
-      const lines = [storyStageText(response.key, getLocale(), params), journeyText('campaign.best', { stars: settled.best })];
-      if (settled.firstClear) lines.push(journeyText('campaign.first', { crystals: settled.crystals.toLocaleString() }));
-      if (settled.tickets) lines.push(journeyText('campaign.tickets', { n: settled.tickets }));
-      if (settled.diamonds) lines.push(journeyText('campaign.chest', { diamonds: settled.diamonds }));
-      const overclock = overclockLine(settled.overclock);
-      if (overclock) lines.push(overclock);
-      return { stars: settled.stars, lines };
+      // Past this line the stage is paid: a card that fails to build must not throw, or the arena settles it again.
+      try {
+        const response = run.result({ ...settled, tier: begun.tier });
+        if (harder) return tierResult(settled, storyStageText(response.key, getLocale(), params));
+        const lines = [storyStageText(response.key, getLocale(), params), journeyText('campaign.best', { stars: settled.best })];
+        if (settled.firstClear) lines.push(journeyText('campaign.first', { crystals: settled.crystals.toLocaleString() }));
+        if (settled.tickets) lines.push(journeyText('campaign.tickets', { n: settled.tickets }));
+        if (settled.diamonds) lines.push(journeyText('campaign.chest', { diamonds: settled.diamonds }));
+        const overclock = overclockLine(settled.overclock);
+        if (overclock) lines.push(overclock);
+        return { stars: settled.stars, lines };
+      } catch (error) { console.warn('Journey result card unavailable', error); return { stars: null, lines: [] }; }
     },
     reopen: { tab: 'ZONES', zone, ...(harder ? { stage, tier: begun.tier } : {}) }
   });
@@ -5605,11 +5608,14 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       onCampaignResult: typeof onCampaignResult === 'function' ? (result) => {
         const out = onCampaignResult(result);
         const won = result?.won === true || (Number(out?.stars) > 0) || (Number(result?.stars) > 0);
-        analyticsBridge?.noteBattleComplete({
-          battleMode: 'journey',
-          outcome: won ? 'win' : 'loss',
-          activeSeconds: Math.round((performance.now() - arenaStartedAt) / 1000)
-        });
+        // The stage is paid by now: analytics never throws back into the arena (it would settle again).
+        try {
+          analyticsBridge?.noteBattleComplete({
+            battleMode: 'journey',
+            outcome: won ? 'win' : 'loss',
+            activeSeconds: Math.round((performance.now() - arenaStartedAt) / 1000)
+          });
+        } catch (error) { console.warn('Journey analytics unavailable', error); }
         return out;
       } : null,
       // Online 3v3 by room number (ONLINE_ARENA_3V3_20261217): no account needed; hidden while no server is set.

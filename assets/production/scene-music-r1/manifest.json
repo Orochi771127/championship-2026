@@ -662,7 +662,7 @@
     "last_breath_of_heaven": {
       "path": "./assets/production/scene-music-r1/battle/last_breath_of_heaven.mp3",
       "loop": true,
-      "gainDb": -9.2,
+      "gainDb": -4.2,
       "trimStart": 0,
       "trimEnd": 18.7646,
       "crossfade": 0.15,
