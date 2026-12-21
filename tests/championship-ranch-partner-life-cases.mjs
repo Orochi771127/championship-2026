@@ -4,6 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import * as life from '../src/championship/raising/ranchPartnerLife.js';
+import {actorInConnectedRanchRegion} from '../src/championship/raising/ranchExplorationWalk.js';
+import {nativeRaisingPeerStopDistanceQ12} from '../src/championship/raising/nativeRaisingMovement.js';
 import {anchorPartnerSignal,placeCareNotice,placeRanchIndicator,placeTrainingLabel,EMOTE_ICONS,drawRanchPixels} from '../src/championship/presentation/intRh2/ranchPixelIndicators.js';
 import {PARTNER_LIFE_RULES,PARTNER_MOOD_TIERS,PARTNER_MOOD_MOMENTS,PARTNER_MOOD_BATTLE,moodBattleProfile,cappedMoodTier,moodArenaPower,partnerMoodScore,partnerMoodTier,partnerMoodForTier,strollFindChance,partnerHabitatFit,partnerMood,partnerAffectionHearts,partnerTypeBits,partnerPeerRelation,
   strollFindWeights,rollStrollFind,strollIntervalFrames,emptyStrollLog,normalizeStrollLog,appendStrollEntry,pendingStrollEntries,claimStrollEntries,greetingGapFrames,strollLogForDay,
@@ -150,9 +153,61 @@ test('a greeting holds an idle partner in place, facing its peer, then the origi
   assert.equal(holdNativeRaisingActorForGreeting(eating,[0,0,0],10),false,'a partner bound for food is left alone');
 });
 
-async function appHarness({partnerLife=true,full=false}={}){
+test('CX-H1: only moving on a stroll advances solo time and meetings still pay', t=>{
+  const rng={next:()=>68},q=4096,id='test:1',before={season:1,dayOfSeason:1,clockMinutes:720};
+  const profile=nativeIndividualProfile(createNativeHuntIndividual({species:nativeHuntSpeciesByIndex(35),rng}));
+  const ground={pixelWidth:672,readTerrain:()=>0,readClearance:()=>4,placements:[{ownerIndex:0,instanceId:'home'}],
+    navigation:{connections:[1],ownerAt:()=>({ownerIndex:0}),connectedOwners:()=>[0,1]}};
+  function resident(slot){
+    const actor=createNativeRaisingActor(profile,slot);
+    initializeNativeRaisingActor(actor,profile,[42*q,36*q,0],1,rng);
+    Object.assign(actor,{state:1,foodSlot:null,cageInstanceId:'home'});
+    return actor;
+  }
+  const actor=resident(0),actors=new Map([[id,actor]]),requests=[];
+  // Run the app's private clock with a fixed product seed and a reward spy, without a live save.
+  const source=fs.readFileSync(new URL('../src/championship/app/championshipStandaloneApp.js',import.meta.url),'utf8');
+  const ctx={...life,actorInConnectedRanchRegion,holdNativeRaisingActorForGreeting,nativeRaisingPeerStopDistanceQ12,nativeHuntSpeciesByIndex,
+    partnerLife:true,raisingActors:actors,raising:{nativeHome:{strollLog:emptyStrollLog()}},raisingGround:ground,
+    tutorialBaseline:false,raisingHand:null,raisingDayTransition:null,screens:{current:()=>1},CHAMPIONSHIP_SCREENS:{RAISING_HOME:1},
+    partnerReading:()=>({habitat:'cozy',mood:'happy'}),talent:()=>0,grantStrollDiscoveryReward:args=>requests.push(args),
+    nativeRaisingActor:key=>actors.get(key),partnerRegion:()=>0,emitPartnerLife:()=>{}};
+  const {tick,state}=Function(...Object.keys(ctx),
+    source.slice(source.indexOf('const partnerLifeState='),source.indexOf('function partnerName('))+'partnerLifeSeed=5;'+
+    source.slice(source.indexOf('function partnerOffHome('),source.indexOf('function storeNativeRaisingPositions('))+
+    'return {tick:stepPartnerLife,state:partnerLifeState};')(...Object.values(ctx));
+  const still=new Set();
+  for(let i=0;i<95728;i++)tick(before,still);
+  t.diagnostic(JSON.stringify({idleRequests:requests.length,frames:state.strollFrames.get(id)??0}));
+  assert.equal(requests.length,0);
+  const move=()=>stepNativeRaisingActor(actor,profile,{ageDelta:0,rng,feeding:{ground,foods:[],signals:new Map(),actors:[actor]}}).strollProgress;
+  const startWalk=()=>Object.assign(actor,{state:2,mode:0,explorationGround:ground,explorationRoute:[[120*q,36*q,0]],destinationQ12:[120*q,36*q,0]});
+  startWalk();
+  ground.readTerrain=()=>1;
+  assert.equal(move(),false,'a blocked step earns nothing');
+  tick(before,still);
+  assert.equal(state.strollFrames.get(id)??0,0,'a stalled route earns nothing');
+  ground.readTerrain=()=>0;
+  startWalk();
+  const progress=move();
+  assert.ok(progress && actor.positionQ12[0]>42*q);
+  tick(before,progress?new Set([id]):still);
+  assert.equal(state.strollFrames.get(id),1);
+  state.nextFindAt.set(id,2);
+  assert.ok(move());
+  tick(before,new Set([id]));
+  assert.deepEqual(requests.map(r=>[r.partnerId,r.quantity]),[[id,1]]);
+  requests.length=0;
+  state.greetingGap=1;
+  actors.set('test:2',resident(1));
+  for(let i=0;i<=PARTNER_LIFE_RULES.greetingFrames;i++)tick(before,still);
+  assert.deepEqual(requests.map(r=>[r.partnerB,r.quantity]),[['test:2',2]]);
+});
+
+async function appHarness({partnerLife=true,full=false,strollLog=null}={}){
   let blocked=false;
   const seed=read('qa/championship-full-qa-save.json');
+  if(strollLog)seed.raising.nativeHome.strollLog=strollLog;
   for(const i of [0,1,2,3])seed.shop.quantities[i]=full?99:46;
   const data=new Map([[CHAMPIONSHIP_MODERN_SAVE_KEY,JSON.stringify(seed)]]);
   const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>{if(blocked)throw Error('QA_QUOTA');data.set(k,String(v));},removeItem:k=>data.delete(k)};
@@ -231,6 +286,36 @@ test('the stroll log keeps a waiting find past its cap and slows greetings to 15
   assert.equal(log.entries.length,PARTNER_LIFE_RULES.logCap);
   assert.equal(pendingStrollEntries(log).length,1,'the unclaimed find survives the cap');
   assert.equal(pendingStrollEntries(claimStrollEntries(log,[pendingStrollEntries(log)[0].id])).length,0);
+});
+
+test('CX-H2: a full pending journal survives save, load and exactly one claim',async t=>{
+  let log=emptyStrollLog();
+  for(let i=0;i<39;i++){
+    const day=1+Math.floor(i/8);
+    log=appendStrollEntry(log,entry({claimed:false,day}),{dayKey:'0:'+day,at:1000+i});
+  }
+  const h=await appHarness({strollLog:log});let app=h.app;
+  try{
+    const grant=()=>app.grantStrollDiscoveryReward({partnerId:h.partner,reward:'feed'});
+    assert.equal(grant().entry.id,40);
+    log=deserializeChampionshipModernSave(h.data.get(CHAMPIONSHIP_MODERN_SAVE_KEY)).raising.nativeHome.strollLog;
+    const attempt=appendStrollEntry(log,entry({claimed:false,day:6}),{dayKey:'0:6',at:1040});
+    const heard=[];app.subscribePartnerLife(e=>heard.push(e));
+    const refused=grant();
+    t.diagnostic(JSON.stringify([attempt.sequence,attempt.entries[0].id,refused.ok,heard.length]));
+    assert.deepEqual(attempt,log);
+    assert.equal(canStrollFind(log,'0:6'),false);
+    assert.equal(canGreet(log,'0:6','test:1','test:2',1040),false);
+    assert.deepEqual([refused.ok,heard.length],[false,0]);
+    await app.dispose();app=h.create();await app.continueGame();
+    assert.deepEqual(pendingStrollEntries(app.getPartnerLifeFrame().log).map(e=>e.id),log.entries.map(e=>e.id));
+    assert.equal(app.collectRanchDiscoveries().gains.feed,40);
+    assert.equal(app.collectRanchDiscoveries().ok,false);
+    assert.equal(grant().entry.id,41);
+    await app.dispose();app=h.create();await app.continueGame();
+    assert.equal(owned(app,0),86);
+    assert.deepEqual(pendingStrollEntries(app.getPartnerLifeFrame().log).map(e=>e.id),[41]);
+  }finally{await app.dispose();}
 });
 
 test('a tap reads the mood and adds one affection per cooldown; harnesses without partner life are untouched',async()=>{

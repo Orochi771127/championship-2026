@@ -164,6 +164,71 @@ test('strategy, focus and a tapped move steer the partner', () => {
   assert.equal(tapped.castSkill(slot), false, 'not while it cools down');
 });
 
+test('CX-F2: guard and recall drop an old target outside the ring and accept it on re-entry', t => {
+  const results = [];
+  for (const recall of [false, true]) {
+    const battle = battleOf({ spawns: { boss: { x: HOME.x + 90, y: HOME.y } }, rules: rulesWith({ boss: { escort: [0, 0] } }) });
+    const { partner, enemies: [boss] } = battle.state;
+    boss.thinkAt = Infinity;
+    battle.setStrategy(recall ? 'ATTACK' : 'GUARD');
+    const decide = () => {
+      partner.thinkAt = 0;
+      partner.cast = null;
+      battle.step(1 / 60);
+      return partner.targetId;
+    };
+    assert.equal(decide(), boss.id);
+    boss.x = HOME.x + 200;
+    if (recall) assert.ok(battle.recall());
+    const out = decide();
+    boss.x = HOME.x + 90;
+    const back = decide();
+    boss.hp = 0;
+    const dead = decide();
+    t.diagnostic(JSON.stringify({ recall, out, back, dead }));
+    results.push(out === 0 && back === boss.id && dead === 0);
+  }
+  assert.deepEqual(results, [true, true]);
+});
+
+function shieldFight(gap, cooling) {
+  const battle = battleOf({ seed: 3, partner: { speciesId: 'species-151' },
+    spawns: { boss: { x: HOME.x + 150, y: HOME.y } }, rules: rulesWith({ boss: { escort: [0, 0] } }) });
+  const { partner, enemies: [boss] } = battle.state;
+  boss.thinkAt = Infinity;
+  partner.x = boss.x - gap; partner.y = boss.y; partner.hp *= 0.35; partner.energy = 50; partner.thinkAt = 0;
+  if (cooling) partner.readyAt[partner.kit.ultimate.id] = 30;
+  battle.focus(boss.id);
+  return { battle, partner, boss };
+}
+
+test('CX-F5: low HP cannot spend the energy reserved for an ultimate', t => {
+  const { battle, partner } = shieldFight(6, false);
+  battle.step(1 / 60);
+  assert.equal(partner.board.saving, true);
+  t.diagnostic(JSON.stringify([partner.cast?.move.id, partner.energy]));
+  assert.equal(partner.cast?.move.slot, 'BASIC');
+  assert.ok(partner.energy >= 50);
+});
+
+test('CL-F1: with the ultimate cooling down the shield casts on self without approaching', t => {
+  const casts = [];
+  for (const gap of [104, 144, 184]) {
+    const { battle, partner, boss } = shieldFight(gap, true);
+    for (let frame = 1; frame <= 150; frame++) {
+      battle.step(1 / 60);
+      if (!partner.cast) continue;
+      assert.equal(partner.cast.move.shape, 'SHIELD');
+      casts.push([frame, Math.round(boss.x - partner.x), partner.cast.targetId === partner.id]);
+      break;
+    }
+    run(battle, 0.45);
+    assert.ok(partner.shield > 0);
+  }
+  t.diagnostic(JSON.stringify(casts));
+  assert.deepEqual(casts, [[1, 104, true], [1, 144, true], [1, 184, true]]);
+});
+
 test('a guarding or balanced partner steps out of an announced hit; an attacking one stays', () => {
   const left = strategy => {
     const battle = battleOf({ spawns: {} });

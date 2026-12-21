@@ -116,6 +116,32 @@ test('a boss\'s area attacks hit a team as they hit the player, and a team headi
   assert.equal(battle.state.status, 'RUNNING');
 });
 
+test('CX-F3: a rival walks out from the exact centre of a circle', t => {
+  const battle = battleOf({ rivals: [team()] }), { lead } = bodiesOf(battle);
+  const { x, y, hp } = lead;
+  const mark = { id: 9000, sourceId: 9001, team: 'W', shape: 'CIRCLE', x, y, radius: 72, hitsAt: 1.05, resolved: false, damage: 34, weight: 2 };
+  battle.state.telegraphs.push(mark);
+  while (!mark.resolved && battle.state.time < 2) battle.step(1 / 60);
+  const travel = Math.hypot(lead.x - x, lead.y - y);
+  t.diagnostic(JSON.stringify({ travel, loss: hp - lead.hp }));
+  assert.ok(mark.resolved && travel > mark.radius + lead.radius);
+  assert.equal(lead.hp, hp);
+});
+
+test('CX-F3: no reachable exit lets the rival try the next action', () => {
+  const terrain = openField();
+  const battle = createZoneBattle({ terrain, zone: zoneOf(), entry: HOME, partner: { speciesId: 'species-035' }, seed: 5, carry: { rivals: [team()] } });
+  const { lead } = bodiesOf(battle);
+  lead.x = lead.y = 808;
+  // A closed wall surrounds open ground. The points beyond it are open too.
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) === 2) terrain.cells[(50 + dy) * 180 + 50 + dx] = 1;
+  }
+  battle.state.telegraphs.push({ team: 'W', shape: 'CIRCLE', x: lead.x - 1, y: lead.y, radius: 72, hitsAt: 1.05 });
+  run(battle, 0.5);
+  assert.equal(lead.imode, 'HOLD');
+});
+
 test('a hurt team drinks, a broken one runs for an exit, and one that wants out uses the extraction point', () => {
   const hurt = battleOf({ rivals: [team()], spawns: {} });
   const a = bodiesOf(hurt);

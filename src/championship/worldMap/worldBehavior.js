@@ -102,7 +102,9 @@ export function choose(options, board, score, { last = null, stick = 0.08, floor
   let best = null, bestScore = floor;
   for (let i = 0; i < options.length; i++) {
     const option = options[i];
-    const value = score(option, board) + (option === last ? stick : 0);
+    const base = score(option, board);
+    if (base <= 0) continue; // A rejected target cannot regain eligibility through stickiness.
+    const value = base + (option === last ? stick : 0);
     if (value > bestScore) { bestScore = value; best = option; }
   }
   return best;

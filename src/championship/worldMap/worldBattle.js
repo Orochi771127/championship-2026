@@ -569,9 +569,21 @@ export function createZoneCore({ terrain, zone, seed = 1, world = null, roster =
     const spec = rules.attacks[id];
     if (!spec || !attackReady(body, id) || !alive(target)) return false;
     const pace = paceOf(body), now = state.time, angle = Math.atan2(target.y - body.y, target.x - body.x);
+    let delay = 0;
     const beats = spec.beats.map(beat => {
-      const hitsAt = now + beat.at * pace;
-      return { spec: beat, hitsAt, showAt: hitsAt - Math.min(beat.at, beat.lead ?? beat.at) * pace, lockAt: beat.lock === undefined ? -Infinity : hitsAt - beat.lock * pace, mark: null, done: false, leapt: false };
+      const lead = Math.min(beat.at, beat.lead ?? beat.at) * pace;
+      const showAt = now + beat.at * pace + delay - lead;
+      // Keep the chain in order. Allow one tick to show the mark and a full stride
+      // clear before impact, even at the shared trip's 20 Hz. Tracking stops at lock.
+      if (body.kind === 'BOSS' && beat.shape === 'CIRCLE' && (id === 'QUAKE' || id === 'LEAP' || id === 'TRIPLE_SLAM')) {
+        const tick = 1 / 20, speed = rules.tamer.speed;
+        const chase = beat.lock === undefined ? 0 : rules.tracking.chase;
+        const distance = beat.radius + rules.tamer.radius + speed * tick;
+        const walkTime = (distance - chase * (beat.lock ?? 0) * pace) / (speed - chase);
+        delay += Math.max(0, walkTime + tick - lead);
+      }
+      const hitsAt = now + beat.at * pace + delay;
+      return { spec: beat, hitsAt, showAt, lockAt: beat.lock === undefined ? -Infinity : hitsAt - beat.lock * pace, mark: null, done: false, leapt: false };
     });
     const strikeEnd = beats[beats.length - 1].hitsAt + 0.4;
     const gapRule = body.kind === 'BOSS' ? rules.boss.attackGap : rules.elite.attackGap;
@@ -1226,7 +1238,10 @@ export function createZoneCore({ terrain, zone, seed = 1, world = null, roster =
       if (body.team !== 'W' || !alive(body)) continue;
       let near = false;
       for (const watcher of tamers) if (alive(watcher) && Math.abs(watcher.x - body.x) < reach && Math.abs(watcher.y - body.y) < reach) { near = true; break; }
-      if (!near) { body.vx = 0; body.vy = 0; if (!body.alert) continue; body.alert = false; body.targetId = 0; continue; }
+      // A fleeing tamer can leave the active area before the boss has walked home.
+      if (!near && !(body.kind === 'BOSS' && Math.hypot(body.x - body.homeX, body.y - body.homeY) > 30)) {
+        body.vx = 0; body.vy = 0; if (!body.alert) continue; body.alert = false; body.targetId = 0; continue;
+      }
       if (body.kind === 'MINION') {
         if (state.time >= body.thinkAt) { body.thinkAt = state.time + rules.minion.think; thinkMinion(body); }
         actMinion(body);
