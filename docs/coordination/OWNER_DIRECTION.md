@@ -1,5 +1,14 @@
 # Championship Owner Direction
 
+<!-- record-id: REWARD_LOOPHOLES_20261221 -->
+## 2026-12-21 — A tournament pays once; every repeatable win ticket shares one daily ten
+
+Owner: 「好，把冠軍賽和轉蛋券的漏洞修掉」, answering 「冠軍賽獎金只發一次，兩種轉蛋券都算進每天的上限」.
+
+- The Championship (50,000 Bits) and the World tournament (300,000 Bits) pay their prize and their 2-4 gacha tickets the first time each is won. A tournament won before can be played again for nothing; its plate says 「已奪冠・無獎金」.
+- A Data Arena cup's 2-4 tickets and the 幸運籤 skill card's ticket count toward the ten win tickets a day. Beacon tickets and once-only prizes stay outside it.
+- Contract: `docs/contracts/championship/REWARD_LOOPHOLES_20261221.json`.
+
 <!-- record-id: ADDRESS_SWITCHES_LOCAL_20261220 -->
 ## 2026-12-20 — Switches in the address count on this computer only
 

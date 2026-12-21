@@ -3,7 +3,7 @@ import { MAIN_LINE_LAST_REWARD } from "../data/storyMainLine.js";
 import {readRaisingGroundSupport} from './raisingGroundSupport.js';
 import {habitatMatch,speciesTaxonomy} from '../contracts/speciesTaxonomy.js';
 import {GACHA_CHIPS,GACHA_METALS,GACHA_GOODS,GACHA_PITY_MAX,GACHA_MACHINES,GACHA_BLOODLINES,getGachaChip,getGachaMetal,getGachaGoods,gachaRarityRank,
-  grantGachaWelcome,grantGachaTickets,GACHA_STACK_CAP,pullCyberGacha,claimGachaPity,autoFillSynthesizer,synthesizeGachaMetal,applyGachaBoost,metalUseEffect,
+  grantGachaWelcome,grantGachaTickets,grantWinTickets,GACHA_STACK_CAP,pullCyberGacha,claimGachaPity,autoFillSynthesizer,synthesizeGachaMetal,applyGachaBoost,metalUseEffect,
   inscribesBloodline,catalystRarityForGeneration,spendGachaItem,fuseGachaShards,shardFusionTarget,GACHA_SHARD_FUSION_COST,settleGachaBattleWin,takeArmedHuntChips,gachaBloodlineOf,claimGachaReward} from '../gacha/cyberGacha.js';
 import { grantFriendsPlaytestCoins, migrateFriendsPlaytestDiamonds, normalizeFriendsPlaytestState, purchaseTestRanchRow, creditTestDiamonds, productDiamondWallet } from './friendsPlaytestPolicy.js';
 import {recordGachaClaims,automationForgePlan,forgeAutomationItem,deployAutomationCore,tickAutomationRuns,settleRanchAutomation,
@@ -494,6 +494,9 @@ export function createChampionshipStandaloneApp({
   // The tournament in progress, or null. Carried through save so a round
   // boundary is not a place the player can lose a run by closing the tab.
   let championshipRun=null;
+  // REWARD_LOOPHOLES_20261221: the Championship (category 0) is won at stage 2 and the World (1) at stage 3;
+  // a category won before owes no prize.
+  function championshipPrizeOwed(category){return (nativeTitles?.championship.stage??0)<category+2;}
   let freeBattleMenu=null;
   // Retain pre-update plans on save round trips; live battles only read training and personality.
   let battleTactics={};
@@ -3136,7 +3139,8 @@ export function createChampionshipStandaloneApp({
         wallet=Math.min(BITS_WALLET_CAP,wallet+cardBits);
         const cardCrystals=addSyncCrystals(cards?.crystals??0);
         let cardTickets=0;
-        if(cards?.ticketPercent>0&&gachaRandom()*100<cards.ticketPercent){const grant=grantGachaTickets(cyberGacha,1);cyberGacha=grant.state;cardTickets=grant.granted;}
+        // REWARD_LOOPHOLES_20261221: the 幸運籤 ticket is a win drop too, so it shares the day's ten.
+        if(cards?.ticketPercent>0&&gachaRandom()*100<cards.ticketPercent){const grant=grantWinTickets(cyberGacha,1,journeyLocalDay());cyberGacha=grant.state;cardTickets=grant.granted;}
         // GACHA_FULL_EFFECTS_20261109: the beacon's extra battles/wins and race/faction points land on every
         // partner who fought, in this same transaction (the rollback restores them with the rest).
         if(drop.battles||drop.exp)for(const entry of individualResults){
@@ -6924,6 +6928,8 @@ export function createChampionshipStandaloneApp({
         category:record.category, id:record.id, rounds:record.rounds, prize:record.prize,
         poolSizes:record.poolSizes, arenaIndex:CHAMPIONSHIP_ARENA_INDEX,
         unlocked:stage>=record.category+1,
+        // REWARD_LOOPHOLES_20261221: stage 2 / 3 is the Championship / World won; its prize was paid then.
+        won:stage>=record.category+2,
         registered:(record.category===0?nativeTitles.championship.entry:nativeTitles.championship.worldEntry)===1,
         active:championshipRun?.category===record.category,
       }));
@@ -6936,7 +6942,8 @@ export function createChampionshipStandaloneApp({
       return Object.freeze({...championshipRun, id:record.id,
         round:championshipRun.cursor, finalRound:nativeChampionshipFinalRound(championshipRun),
         continues:nativeChampionshipContinues(championshipRun),
-        payable:nativeChampionshipPayable(championshipRun)});
+        prizeOwed:championshipPrizeOwed(championshipRun.category),swept:nativeChampionshipPayable(championshipRun),
+        payable:nativeChampionshipPayable(championshipRun)&&championshipPrizeOwed(championshipRun.category)});
     },
 
     /**
@@ -7025,7 +7032,7 @@ export function createChampionshipStandaloneApp({
       championshipRun=recorded.run;
       savePort.markDirty();
       return Object.freeze({ok:true,won:recorded.won,complete:recorded.complete,
-        payable:recorded.payable,run:this.getChampionshipRun()});
+        payable:recorded.payable&&championshipPrizeOwed(championshipRun.category),swept:recorded.payable,run:this.getChampionshipRun()});
     },
 
     /**
@@ -7039,7 +7046,9 @@ export function createChampionshipStandaloneApp({
       if(!championshipRun)return Object.freeze({ok:false,reason:'NO_CHAMPIONSHIP_RUNNING'});
       if(nativeChampionshipContinues(championshipRun))
         return Object.freeze({ok:false,reason:'CHAMPIONSHIP_STILL_RUNNING'});
-      const run=championshipRun,payable=nativeChampionshipPayable(run);
+      // REWARD_LOOPHOLES_20261221 (Owner 2026-12-21): a tournament pays its prize and tickets the first time it is won.
+      // The title result is still resolved; a later sweep moves nothing and pays nothing.
+      const run=championshipRun,swept=nativeChampionshipPayable(run),payable=swept&&championshipPrizeOwed(run.category);
       const before=nativeTitles,beforeRank=tamerRankValue,beforeBadges=battleBadgesValue,beforeMessages=nativeMessages;
       const r=resolveNativeTitleResult({rank:tamerRankValue,category:0,matchIndex:run.category,
         won:battleBadgesValue,...nativeTitles,rounds:run.flags});
@@ -7052,14 +7061,17 @@ export function createChampionshipStandaloneApp({
       // creditBits throws on an invalid amount and otherwise reports the wallet;
       // the descriptor prize is always a valid amount, so a throw here is a bug
       // rather than a refusal, and the title result is rolled back with it.
-      let wallet=null,talentBits=0;
+      let wallet=null,talentBits=0,bitsGained=0;
       if(payable){
         try{
+          // The wallet ceiling cuts a prize that does not fit, as it cuts a title's; the board shows what landed.
+          const startBits=requireShop().getBits();
           wallet=requireShop().creditBits(run.prize,{evidence:'ROM_VERIFIED'}).bits;
           // The trader talent 賞金: +5 % a rank on the tournament prize, as a product credit beside the original one.
           // Its own guard: the title and the original prize stand whether or not this product credit lands.
           const extra=Math.min(Math.floor(run.prize*talent('battleBitsPercent')/100),BITS_WALLET_CAP-wallet);
           if(extra>0)try{wallet=requireShop().creditBits(extra,{evidence:'OWNER_APPROVED_ADAPTATION'}).bits;talentBits=extra;}catch{talentBits=0;}
+          bitsGained=wallet-startBits;
         }
         catch(error){
           nativeTitles=before;tamerRankValue=beforeRank;battleBadgesValue=beforeBadges;nativeMessages=beforeMessages;
@@ -7072,7 +7084,7 @@ export function createChampionshipStandaloneApp({
       let championTickets=0;
       if(payable){const grant=grantGachaTickets(gachaState(),2+Math.floor(gachaRandom()*3));cyberGacha=grant.state;championTickets=grant.granted;}
       savePort.markDirty();
-      return Object.freeze({ok:true,payable,prize:payable?run.prize:0,talentBits,bits:wallet,gachaTickets:championTickets,
+      return Object.freeze({ok:true,payable,swept,prize:payable?run.prize:0,talentBits,bitsGained,bits:wallet,gachaTickets:championTickets,
         flags:Object.freeze([...run.flags]),rank:tamerRank(),
         championship:nativeTitles.championship});
     },

@@ -1420,7 +1420,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         node.replaceChildren(...(element ? [taxonomyGlyph(`element.${element}`, 16)] : []));
         node.style.setProperty('--tax-color', element ? TAXONOMY_COLORS[`element.${element}`] ?? '#cbd5e1' : 'transparent');
       }, rival.speciesId ?? '');
-      put("bossHp", hudRefs.bossFill, bossWidth, Math.round((rival.hp / rival.maxHp) * 200) / 200);
+      put("bossHp", hudRefs.bossFill, bossWidth, bossStage ? rival.hp / rival.maxHp : Math.round((rival.hp / rival.maxHp) * 200) / 200);
       const battle = snap.relay?.boss;
       if (battle) {
         put('bossAction',hudRefs.boss,(node,value)=>{node.dataset.action=value;},battle.action);
@@ -1580,6 +1580,17 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const lamp=bossStage && campaign.mechanic.field===lampField;
   const oath=bossStage && campaign.mechanic.field===oathField;
   let bossLandingPlayed=false, knocks=0, shieldFell=false;
+  // Follow the actual tier's countdown, including the first beat of
+  // multipart attacks. A stalled/paused warning cannot repeat the cue.
+  let releasedWarning = null;
+  function bossRelease() {
+    const boss = sim.getState().relay?.boss, w = boss?.warning;
+    if (!w || releasedWarning === w || (lamp && w.shape === 'ALL')) return;
+    const left = w.parts ? w.parts[0].at - w.clock : boss.left;
+    if (left > .16 || left <= 0) return;
+    releasedWarning = w;
+    audio?.playBossStroke?.({ shape:w.shape, move:boss.move, release:true });
+  }
   function handleEvents(events) {
     if (qa && events.length) {
       qaRecentEvents.push(...events.map(event => ({ ...event, matchId })));
@@ -1727,6 +1738,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "LASER_HIT": audio?.play("hit"); break;
         case "ENEMY_KILLED": audio?.play("kill"); break;
         case "PLAYER_HIT":
+          if (bossStage && event.source==='BOSS_AREA' && !event.guarded && event.amount>0) {
+            const boss = sim.getState().relay.boss;
+            audio?.playBossStroke?.({ shape:boss.impact?.shape, move:boss.move, pan:panOf(event.x) });
+            break;
+          }
           if (gameMode === "RELAY") {
             const moveId = event.contact?.moveId ?? null;
             const spec = moveId ? moveAudioSpec(moveId, "rival") : null;
@@ -1855,22 +1871,24 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "CANCEL": if (event.rule === "BARRIER_BLOCKS_SHOT") { audio?.playImpact({ guarded: true, pan: panOf(event.x) }); toast(t("fct.blocked"), { x: event.x, y: event.y - 40, tone: "good", key: "blocked", gap: 1200 }); } break;
         case "RIVAL_HIT": {
           if(bossStage) {
+            const strike = () => audio?.playBossStroke?.({ move:event.contact?.moveId ?? 'partner', pan:panOf(event.x) });
             if(lamp) {
               const {player,relay}=sim.getState();
-              if(!darkHit(relay.boss,player)) audio?.playImpact({amount:38,pan:panOf(event.x)});
+              if(!darkHit(relay.boss,player)) strike();
               break;
             }
             if(oath) {
               const {player,relay}=sim.getState();
               if(!shieldFront(relay.boss,event,player)) {
-                audio?.playImpact({amount:38,guarded:false,pan:panOf(event.x)});
+                strike();
                 audio?.play('crack');
               }
               break;
             }
             const exposed=sim.getState().relay.boss.action==='REST';
             if(exposed) audio?.play('crack');
-            audio?.playImpact({amount:exposed?38:6,guarded:!exposed,pan:panOf(event.x)});
+            if (exposed) strike();
+            else audio?.playImpact({amount:6,guarded:true,pan:panOf(event.x)});
             break;
           }
           const nowT = sim?.getState?.()?.time ?? 0;
@@ -2075,6 +2093,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (replayProgressFill) replayProgressFill.style.transform = `scaleX(${replayPlayer.getProgress().ratio.toFixed(3)})`;
     } else accumulator = 0;
     const events = sim.drainEvents();
+    if (bossStage) bossRelease();
     if (lamp) lampAudioClock(audio,sim.getState().relay?.boss);
     if (events.length) handleEvents(events);
     const state = sim.getState();
@@ -2432,7 +2451,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     owner.signal.throwIfAborted();
     root.dataset.seed = String(matchSeed);
     root.dataset.mode = gameMode;
-    audio ??= createDataArenaAudio({ bus: audioBus });
+    audio ??= createDataArenaAudio({ bus: audioBus, bossStage });
     mountScene();
     result = null;
     paused = false;
@@ -3976,6 +3995,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
               if (reviewInput) { const { once = false, ...held } = reviewInput; Object.assign(inp, held); if (once) reviewInput = null; }
               // The scene's hit-stop holds the field: step the simulation only when it lets time pass.
               if ((scene.getTimeScale?.() ?? 1) > 0) sim.step(inp);
+              if (bossStage) bossRelease();
               const events = sim.drainEvents(); if (events.length) handleEvents(events);
               if(bossStage && i===0) measureHill();
               scene.render(STEP_MS, false);
