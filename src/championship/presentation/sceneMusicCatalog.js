@@ -38,6 +38,8 @@ const entries = [
   ['the_glacial_bastion', '冰河堡壘', 'The Glacial Bastion', ['battle']],
   ['strike_of_the_spear_hawk', '矛鷹突襲', 'Strike of the Spear Hawk', ['battle']],
   ['beneath_imperial_wings', '帝翼之下', 'Beneath Imperial Wings', ['battle']],
+  ['the_emperors_final_blade', '帝王終刃', "The Emperor's Final Blade", ['battle']],
+  ['last_breath_of_heaven', '天穹最後一息', 'Last Breath of Heaven', ['battle']],
   // Owner 2026-11-02: New Game story and tutorial only; not a ranch or battle choice.
   ['hexagon_cradles', '六角搖籃', 'Hexagon Cradles', ['opening']]
 ];
@@ -64,7 +66,8 @@ export function musicTrackTitle(id, locale = 'zh-Hant') {
 export function resolveSceneMusic(id, scene, preferences = {}) {
   if (!ORIGINAL_MUSIC_CUES[id]?.loop) return id;
   // Arena routes use these same combat IDs directly, so they share the player's choice.
-  const category = scene ?? (musicChoicesForScene('battle').some(track => track.id === id) ? 'battle' : null);
+  // A boss's second-form track ('arena-rage') is a battle track too: the player's battle choice still wins.
+  const category = scene === 'arena-rage' ? 'battle' : scene ?? (musicChoicesForScene('battle').some(track => track.id === id) ? 'battle' : null);
   const preference = preferences[SCENE_MUSIC_PREFERENCES[category]];
   return musicChoicesForScene(category).some(track => track.id === preference)
     ? preference : category === 'raising'

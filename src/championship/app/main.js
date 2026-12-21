@@ -2600,7 +2600,10 @@ async function startZoneStage(zone, stage, overclock = false, tier = 'NORMAL') {
     afterReturn: run.leave,
     onCampaignResult: (result) => {
       const settled = app.settleCampaignStage(result);
-      autosave?.request('campaign-stage');
+      // A gatekeeper won as the page hides (its fall still playing) settles after this page's own hide save:
+      // write it now, a debounced save never runs on an unload.
+      if (document.visibilityState === 'hidden') autosaveOnHide();
+      else autosave?.request('campaign-stage');
       if (!settled) return null;
       if (!harder && settled.firstClear && settled.stars > 0 && Number(stage) === 6) saveBeforeReload();
       const response = run.result({ ...settled, tier: begun.tier });

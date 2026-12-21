@@ -162,6 +162,17 @@ export function bossWarning(move, boss, target, old=[]) {
   const disk = (p) => arc(p, move.radius, 0, TAU, 56).slice(1);
   let areas, centres, parts, dry;
   switch (move.shape) {
+    case 'WINGS':
+      parts = [-1,0].map((side,i)=>sectorPart(boss,0,move.radius,aim+side*Math.PI/2,Math.PI/2,i*move.gap,move.windup+i*move.gap));
+      areas = parts.flatMap(p=>p.areas);
+      break;
+    case 'CANNONS':
+      areas = [-170,170].map(offset=>lane(boss,aim,move.width,move.length,offset));
+      break;
+    case 'SNUFF': {
+      const p = move.lamp ?? target;
+      return { x:p.x, y:p.y, shape:move.shape, aim, radius:move.radius, areas:[clip(disk(p))] };
+    }
     case 'LANE': {
       areas = [lane(boss,aim,move.width,move.length,0,move.from)];
       break;
@@ -287,7 +298,7 @@ export function bossFill(w, t) {
   if (w.shape === 'GAPS') {
     return gapAreas(w,w.aim,w.inner,w.inner+(w.outer-w.inner)*t,w.wedge,w.count).map(clip).filter(a=>a.length>=3);
   }
-  if (w.shape === 'LANE' || w.shape === 'RUSH' || w.shape === 'WALL') return w.areas.map(a=>upTo(a,w,w.aim,t)).filter(a=>a.length>=3);
+  if (w.shape === 'CANNONS' || w.shape === 'LANE' || w.shape === 'RUSH' || w.shape === 'WALL') return w.areas.map(a=>upTo(a,w,w.aim,t)).filter(a=>a.length>=3);
   // The arc and disks remain convex after clipping. A fruit centre may
   // itself be beyond the court, so start at the clipped disk's centroid.
   return w.areas.map(poly=>{
@@ -326,7 +337,98 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
   if (spec.shield) state.face = bearing(body,player);
   // One lamp of five is lit, the next one every other string: a neighbour, the one with him farther off.
   const lampAt = i => ({ index:i, r:spec.lamps.radius, x:x+rx*spec.lamps.ring*Math.cos(Math.PI/2+i*TAU/spec.lamps.count), y:y+ry*spec.lamps.ring*Math.sin(Math.PI/2+i*TAU/spec.lamps.count) });
-  if (spec.lamps) state.lamp = lampAt(0);
+  if (spec.rage) spec={...spec,moves:{...spec.moves,...spec.rage}};
+  const rageMoves = ['wings','cannons','snuff'];
+  const challenge = spec.lamps && state.tier !== 'NORMAL';
+  if (spec.lamps) Object.assign(state,{lamp:lampAt(0), grace:3, sparks:3, lit:true, rage:false});
+  if (challenge && spec.rage) {
+    state.reserve = Math.round(body.maxHp*.30);
+    body.maxHp = body.hp = Math.round(body.maxHp*.90);
+  }
+  const inLight = (p=player) => range(state.lamp,p)<=state.lamp.r;
+  const release = p => state.warning?.shape==='ALL' ? 1 : inLight(p) ? spec.lamps.lit : spec.lamps.dark;
+  const moveSpec = () => state.move==='snuff' ? {...spec.moves.snuff,lamp:state.lamp} : spec.moves[state.move];
+  // A conservative detour round the solid body on the way to the near rim.
+  function walkingTime() {
+    const l=state.lamp, d=range(player,l), r=body.radius+player.radius+8;
+    const along=Math.max(0,Math.min(d-l.r,((body.x-player.x)*(l.x-player.x)+(body.y-player.y)*(l.y-player.y))/(d||1)));
+    const obstructed=range(point(player,bearing(player,l),along),body)<r;
+    return Math.max(3,.3+(d-l.r+(obstructed ? Math.PI*r : 0))/183);
+  }
+  let protectedWalk=false, nextTick=0;
+  function relight() {
+    if (!spec.lamps) return;
+    state.grace=walkingTime();
+    state.sparks=3;
+    state.ash=nextTick=0;
+  }
+  function overlaps(w,l) {
+    return bossContains(w,l) || w.areas.some(poly=>poly.some((p,i)=>{
+      const q=poly[(i+1)%poly.length], d=range(p,q);
+      const t=Math.max(0,Math.min(d,((l.x-p.x)*(q.x-p.x)+(l.y-p.y)*(q.y-p.y))/(d||1)));
+      return range(point(p,bearing(p,q),t),l)<=l.r;
+    }));
+  }
+  function shadows(dt) {
+    if (!spec.lamps) return;
+    const lit=inLight();
+    if (lit!==state.lit && state.warning?.shape!=='ALL') cue(lit?'RETURN':'LEAVE');
+    state.lit=lit;
+    const paused=player.recall || state.action==='REST' || protectedWalk;
+    if (lit || paused) { relight(); return; }
+    if (!challenge) return;
+    const before=state.grace;
+    state.grace=Math.max(0,before-dt);
+    state.sparks=Math.min(3,Math.ceil(state.grace-1e-8));
+    if (before>.50000001 && state.grace<=.50000001) cue('INHALE');
+    if (state.grace>1e-8 || (nextTick-=dt)>1e-8) return;
+    nextTick=1;
+    state.ash=true;
+    const loss=Math.min(player.hp-1,player.maxHp*(state.tier==='HARD'?.01:.015));
+    if (loss>0) { player.hp-=loss; cue('ASH'); }
+  }
+  function previewLamp() {
+    if (state.nextLamp) return;
+    const n=spec.lamps.count, [a,b]=[1,n-1].map(d=>lampAt((state.lamp.index+d)%n));
+    state.nextLamp=Math.abs(range(a,body)-range(b,body))<60 ? (state.serial%2?a:b) : range(a,body)>range(b,body)?a:b;
+    state.wickAge=0;
+    cue('WICK');
+  }
+  function changeLamp() {
+    state.previousLamp=state.lamp;
+    state.lamp=state.nextLamp;
+    state.nextLamp=null;
+    state.changeAge=0;
+    relight();
+    cue('LAMP');
+  }
+  function transform() {
+    if (!state.reserve || state.rage) return false;
+    state.warning=state.impact=state.nextLamp=null;
+    state.endured=false;
+    enter('TRANSFORM',2.8);
+    cue('BREAK');
+    return true;
+  }
+  function transformStep(dt,skip) {
+    const before=state.age;
+    if (skip && before<2.55) { state.skippedRise=true; state.age=2.55; cue('SKIP'); }
+    else state.age+=dt;
+    state.left=Math.max(0,2.8-state.age);
+    state.upright=state.age>=1.15-1e-8;
+    for (const [at,beat] of [[.35,'DRAW'],[1.05,'CLOSE'],[1.25,'UNFOLD'],[2,'DUCK'],[2.1,'STAND'],[2.42,'HIGH'],[2.68,'LOW']]) {
+      if (before>=at-1e-8 || state.age<at-1e-8) continue;
+      if (beat==='STAND') { body.hp=body.maxHp=state.reserve; state.reserve=0; }
+      if (!state.skippedRise || beat==='STAND') cue(beat);
+    }
+    if (state.left>1e-8) return;
+    state.rage=true;
+    protectedWalk=false;
+    relight();
+    string=index=0;
+    walk();
+    cue('READY');
+  }
   const current = () => spec.phases[state.phase-1].strings[string];
   const cue = (beat,part) => emit({ type:'BOSS_BEAT', beat, ...(part==null ? {} : {part}), phase:state.phase, move:state.move,
     shape:spec.moves[state.move]?.shape, windup:spec.moves[state.move]?.windup, x:body.x, y:body.y });
@@ -342,16 +444,11 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     body.vx = body.vy = 0;
   }
   function walk() {
-    state.move = current()[index];
+    state.move = state.rage ? rageMoves[string] : current()[index];
     state.flit = false;
-    if (spec.lamps && !index && ++strings>spec.lamps.every) {
-      strings = 1;
-      const n = spec.lamps.count, [a,b] = [1,n-1].map(d=>lampAt((state.lamp.index+d)%n));
-      state.lamp = Math.abs(range(a,body)-range(b,body))<60 ? (state.serial%2 ? a : b) : range(a,body)>range(b,body) ? a : b;
-      cue('LAMP');
-    }
+    if (spec.lamps && !index && !state.rage) strings++;
     const shape = spec.moves[state.move].shape, chase = shape === 'CHASE' || shape === 'BREACH';
-    enter('WALK', (chase || !index ? 1.14 : spec.link ?? .36)/tempo);
+    enter('WALK', state.rage ? 1 : (chase || !index ? 1.14 : spec.link ?? .36)/tempo);
     stepFrom = { x:body.x, y:body.y };
     const turn = state.serial%2 ? 1 : -1;
     const angle = bearing(body, player) + (chase ? 0 : turn*(range(body,player)<210 ? 1.7 : .43));
@@ -381,7 +478,7 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
   }
   function strike(w, area) {
     const move = spec.moves[state.move], sweep = move.shape==='ALL';
-    if (sweep) state.endured = true; // until it is seen to hurt: behind a guard or out on the rim, the gatekeeper has spent itself for nothing
+    if (sweep || move.shape==='SNUFF') state.endured = true; // until it is seen to hurt: behind a guard or out on the rim, the gatekeeper has spent itself for nothing
     if (w.struck || !bossContains(area,player)) return;
     w.struck = true;
     if (player.dashGrace>0 && !sweep) perfectDodge(area.x,area.y);
@@ -413,6 +510,19 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
       enter('ENTER',0);
       return;
     }
+    if (spec.lamps) {
+      shadows(dt);
+      if (state.previousLamp && (state.changeAge+=dt)>.8) state.previousLamp=null;
+      if (state.nextLamp) {
+        state.wickAge+=dt;
+        if (state.wickAge>=.25-1e-8 && state.wickAge-dt<.25-1e-8) cue('WICK');
+      }
+      if (state.action==='REST' && state.left<=1.000001 && (state.rage ? state.move!=='snuff' : strings>=spec.lamps.every)) previewLamp();
+      if (state.action==='WARN') {
+        const times={wings:[.85,1.65],cannons:[.9],snuff:[1.35],spears:[duration-.36]}[state.move];
+        times?.forEach((at,i)=>{if(state.age>=at-1e-8 && state.age-dt<at-1e-8) cue('RELEASE',i);});
+      }
+    }
     state.left = Math.max(0, state.left-dt);
     if (state.action === 'WALK') {
       const t = 1-state.left/duration;
@@ -434,7 +544,7 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     }
     // Show the director the pending footprint from the end of the stride.
     // Aim can still track the player until the actual WARN locks it.
-    if (state.action==='WALK') state.preview=bossWarning(spec.moves[state.move],stepTo,player,dry);
+    if (state.action==='WALK') state.preview=bossWarning(moveSpec(),stepTo,player,dry);
     if (state.action==='WARN' && state.warning.parts) beats(dt);
     // Aloft, then straight down onto the mark.
     if (state.action==='WARN' && state.warning.shape==='DIVE') {
@@ -451,7 +561,8 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
         cue('LAND');
         strike(w,w);
       }
-      enter('LAND',.32/tempo);
+      if (state.move==='snuff') changeLamp();
+      enter('LAND',state.rage ? .25 : .32/tempo);
       rush = null;
       if (w.shape==='RUSH') {
         let d = spec.moves[state.move].stop;
@@ -460,7 +571,11 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
       }
       return;
     }
-    const next = spec.phases[state.phase];
+    if (state.action==='REST' && spec.lamps) {
+      if (state.nextLamp) { changeLamp(); strings=0; }
+      relight();
+    }
+    const next = !state.rage && spec.phases[state.phase];
     if (next && body.hp <= body.maxHp*next.hp) {
       state.phase++; string = index = 0;
       enter('PHASE',.82); cue('PHASE'); return;
@@ -468,27 +583,35 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     if (state.action === 'WALK') {
       const move = spec.moves[state.move];
       state.serial++;
-      const w = bossWarning(move,body,player,dry);
+      const w = bossWarning(moveSpec(),body,player,dry);
+      if (spec.lamps) {
+        if (state.move==='snuff') previewLamp();
+        protectedWalk ||= ['ALL','UNDERTOW','SNUFF'].includes(w.shape) || inLight() && overlaps(w,state.lamp);
+      }
       state.warning = { ...w, windup:w.span??move.windup, serial:state.serial };
       face(state.warning.aim);
       dive = { x:body.x, y:body.y };
       autoGoal = null;
       enter('WARN',state.warning.windup); cue('WARN'); return;
     }
-    if (state.action === 'LAND' && ++index >= current().length) {
+    if (state.action === 'LAND' && (state.rage || ++index >= current().length)) {
       const rest = state.endured ? spec.kneel.seconds : spec.moves[state.move].rest ?? spec.rest;
-      string = (string+1)%spec.phases[state.phase-1].strings.length;
+      string = (string+1)%(state.rage ? rageMoves.length : spec.phases[state.phase-1].strings.length);
+      protectedWalk=false;
       index = 0;
-      enter('REST',state.endured ? rest : rest/tempo); cue(state.kneel ? 'KNEEL' : 'REST'); state.endured = false; return;
+      enter('REST',state.rage || state.endured ? rest : rest/tempo); cue(state.kneel ? 'KNEEL' : 'REST'); state.endured = false; return;
     }
     walk();
   }
   // What a blow from `from` does to it. A raised shield covers its front, a wind takes the weight out of what comes
   // from afar, the dark hides him from whoever does not stand in the lamplight; all of it is gone while he lies open.
-  function taken(from) {
+  function taken(from, power) {
     const f = spec.shield, g = spec.wind, lamp = state.lamp;
     if (!f && !g && !lamp || state.submerged || state.action==='REST') return state.multiplier;
-    if (lamp) return range(lamp,from)<=lamp.r ? spec.lamps.lit : turned(from,spec.lamps.dark);
+    if (lamp) {
+      const share=power ?? release(from);
+      return share===spec.lamps.dark ? turned(from,share) : share;
+    }
     if (g) return range(body,from)<=g.range ? g.near : turned(from,g.far);
     const turn = Math.abs(Math.atan2(Math.sin(bearing(body,from)-state.face),Math.cos(bearing(body,from)-state.face)));
     if (turn>f.arc/2) return f.back;
@@ -523,6 +646,10 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
   const calm = input => ({ ...input, cast:null, ult:false, fire:false, tactical:false, dash:false });
   function assist(input) {
     const w = state.warning;
+    if (!w && state.lamp && state.action==='WALK' && !inLight()) {
+      const a=bearing(player,state.lamp);
+      return {...input,moveX:Math.cos(a),moveY:Math.sin(a)};
+    }
     if (w?.reach) return sweeping(w,input);
     if (!w || !reads(w.serial) || state.left > w.windup-.23) return input;
     if (w.parts?.[0].arc) return crossing(w,input);
@@ -572,10 +699,10 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     }
     return input;
   }
-  function end() {
-    state.warning = null;
-    enter(body.hp<=0 ? 'DOWN' : 'WIN',0);
+  function end(winner) {
+    state.nextLamp=state.warning=null;
+    enter((winner ? winner==='player' : body.hp<=0) ? 'DOWN' : 'WIN',0);
   }
-  return { state, step, settle, assist, taken, end, fade };
+  return { state, step, settle, assist, taken, end, fade, release, transform, transformStep, relight };
 }
 

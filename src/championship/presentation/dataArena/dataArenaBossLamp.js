@@ -3,7 +3,7 @@ import { court, courtRatio, rimReach, bossFill, bossWet } from '../../modes/data
 
 const pack='boss-night', tau=Math.PI*2, lamps=LAST_LAMP.lamps;
 export const lampField=LAST_LAMP.field;
-export const lampKit={packs:[pack,'boss-common']};
+export const lampKit={packs:[pack,'boss-common'],sources:['pb-075','pb-004','pb-026']};
 const unit=t=>Math.max(0,Math.min(t,1));
 const ease=t=>1-(1-unit(t))**3;
 const cel=i=>(i+.5)/6;
@@ -14,15 +14,26 @@ const sockets=Array.from({length:lamps.count},(_,i)=>rim(tau*(.25+i/lamps.count)
 const snuffAt=i=>.09+i*.182;
 
 export function darkHit(s,p) {
+  // Position only. Actual hit receipts carry the cast-time result, including blackout.
   return s.action!=='REST' && !!s.lamp && Math.hypot(s.lamp.x-p.x,s.lamp.y-p.y)>s.lamp.r;
 }
 
 // Keep the head on the light. The locked attack direction belongs to the tell.
 export function lampGesture(s,b,time,still) {
-  const l=s.lamp??sockets[0], angle=Math.atan2(l.y-b.y,l.x-b.x);
+  const l=s.lamp??sockets[0], angle=s.rage || s.action==='TRANSFORM' ? s.face??Math.PI/2 : Math.atan2(l.y-b.y,l.x-b.x);
   const pose=(pose,phase)=>({pose,phase,angle});
   const t=unit(s.age/(s.age+s.left||1));
-  if(s.action==='DOWN') return s.age<.2?pose('hurt',.8):pose('faint',ease((s.age-.2)/.48));
+  if(s.action==='DOWN') {
+    const u=s.age/.6;
+    if (s.upright) return {pose:u<.35?'hurt':'special',phase:u<.35?.85:.18+.39*ease((u-.35)/.56),angle:Math.cos(angle)<0?Math.PI:0};
+    return u<.35?pose('hurt',.85):pose('melee',.17+.26*ease((u-.35)/.58));
+  }
+  if(s.action==='TRANSFORM') {
+    if(s.age<.35) return pose('hurt',.82);
+    if(s.age<1.25) return pose('charge',unit((s.age-.35)/.81));
+    if(s.age<2.1) return pose('special',.16+.71*ease((s.age-1.25)/.85));
+    return pose('idle',0);
+  }
   if(s.action==='REST') {
     if(s.left<.6) return pose('hurt',s.left/.6);
     return s.kneel?pose('melee',.43):pose('hurt',still?.8:.76+.17*Math.cos(s.age*4));
@@ -33,6 +44,12 @@ export function lampGesture(s,b,time,still) {
     const w=s.warning??s.impact;
     const part=w?.parts?.find(p=>!p.done);
     const left=part?part.at-w.clock:s.warning?s.left:-s.age;
+    if(s.rage) {
+      const poseKey=s.move==='wings'?'melee':s.move==='cannons'?'ranged':'special';
+      const swing=unit(1-left/.3)**3;
+      if (s.move==='wings') return pose(poseKey,(part===w.parts?.[0] ? .14 : .56)+.32*swing);
+      return pose(poseKey,.12+.16*unit(s.age/.8)+.48*swing+.21*unit(-left/.25));
+    }
     const close=s.move==='feet'||s.move==='shield';
     if(s.move==='goodnight') return pose('special',left>.16?.18:.29+.6*ease((.16-left)/.43));
     return pose(close?'melee':'ranged',left>.21?.12:.12+.81*ease((.21-left)/.52));
@@ -46,7 +63,9 @@ export function lampPose(sprite,s,still) {
   if(s.action==='DOWN') sprite.alpha=1;
   if(still) return;
   const t=unit(s.age/(s.age+s.left||1));
-  const lift=s.action==='WALK'?12*Math.sin(Math.PI*t)**2:s.action==='PHASE'?21*Math.sin(Math.PI*t):
+  const lift=s.action==='TRANSFORM'?39*unit((s.age-1.2)/.42)*(1-unit((s.age-1.7)/.4)**3):
+    s.move==='snuff' && s.action==='WARN'?45*ease(s.age/.72)*(1-unit(1-s.left/.35)**3):
+    s.action==='WALK'?12*Math.sin(Math.PI*t)**2:s.action==='PHASE'?21*Math.sin(Math.PI*t):
     s.action==='WARN'?9*ease(s.age/.32)*unit(s.left/.13):s.action==='REST'||s.action==='DOWN'?Math.sin(5*s.age):0;
   sprite.y-=3*Math.round(lift);
 }
@@ -81,7 +100,7 @@ export function lampGround(stamp,s,time,still) {
   }
   if(night && (s.warning || w.age<.24)) return;
   for(const [i,p] of sockets.entries()) {
-    if(!down && i!==(s.lamp?.index??0)) continue;
+    if(down ? s.age/.6>=.83+i*.51 : i!==(s.lamp?.index??0)) continue;
     stamp(pack,'pool',2,p.x,p.y,.5);
     if(!down) continue;
     for(let j=0;j<24;j++) {
@@ -112,7 +131,19 @@ export function lampWicks(stamp,s,time,still,change,view) {
   for(const [i,p] of sockets.entries()) {
     const live=i===(s.lamp?.index??0);
     const off=night?(s.warning?1-s.left/w.windup:1)-snuffAt((i+9-(s.lamp?.index??0))%5):0;
-    const lit=down || (night?off<0||!s.warning&&live&&w.age>.24:live);
+    const dying=(s.age??0)/.6-(.83+i*.51);
+    if(down && dying>.3) continue;
+    if(!down && !night && s.nextLamp?.index===i) {
+      const jump=s.wickAge<.5?Math.sin(Math.PI*(s.wickAge%.25)/.25):0;
+      const x=view?Math.max(view.centerX-view.halfW+30,Math.min(view.centerX+view.halfW-30,p.x)):p.x;
+      const y=view?Math.max(view.centerY-view.halfH+90,Math.min(view.centerY+view.halfH-30,p.y)):p.y;
+      stamp(pack,'wick',jump>.4?5:4,x,y-22-(still?0:jump*38),jump>.4?1:.5);
+    }
+    if(live && !down && !night && s.previousLamp && !still) for(let j=0;j<3;j++) {
+      const k=ease((s.changeAge-.07*j)/.61);
+      stamp(pack,'spark',3+j,p.x*k+s.previousLamp.x*(1-k),p.y*k+s.previousLamp.y*(1-k));
+    }
+    const lit=down ? dying<0 : (night?off<0||!s.warning&&live&&w.age>.24:live);
     if(!night && live && !down) for(let j=0;j<24;j++) {
       const q=at(p,tau*j/24,(s.lamp?.r??lamps.radius)-6);
       stamp(pack,'spark',3+(j+pulse)%3,q.x,q.y,j%2 && w ? .5 : 1);
@@ -124,7 +155,7 @@ export function lampWicks(stamp,s,time,still,change,view) {
     }
     if(night && !lit && off*w.windup>=.32) continue;
     const blink=live&&!night&&!down&&age<.52;
-    const smoke=night?off*w.windup:change.previous===i?age:1;
+    const smoke=down?dying:night?off*w.windup:change.previous===i?age:1;
     const key=lit?blink?'ignite':'flicker':smoke>=0&&smoke<.32?'snuff':'lampOff';
     const f=blink?[5,0,5,1,4,5][Math.floor(age*11)]??5:lit?(i+pulse)%4:key==='snuff'?Math.floor(smoke*12):0;
     stamp(pack,key,f,p.x,p.y-9,night && s.warning ? .5 : lit||key==='snuff'?1:.5);
@@ -148,7 +179,7 @@ function step(g,k,w) {
   for(const [i,p] of w.parts.entries()) {
     const age=w.clock-p.at+(w.age??0);
     if(p!==next && (!p.done || age>.39)) continue;
-    const mid=p.from+p.arc*.5, dir=directions[(Math.round(mid*8/tau)+8)%8];
+    const mid=p.from+p.arc*.5, dir=directions[(Math.round(mid*8/tau)%8+8)%8];
     const a=foot?mid:mid+p.arc*(.5-ease((age+.23)/.42));
     const q=at(p,a,p.r1*.61), f=age<-.35?0:age<0?1:land(age);
     const part=foot?'blackClaw':dir==='E'?'blackSweep':'sweep'+dir;
@@ -187,7 +218,66 @@ function spears(g,k,w,age) {
     }
   }
 }
-export const lampMoves={LANE:{draw:root},FEET:{draw:step},FAN:{draw:step},UNDERTOW:{draw:tide},GAPS:{draw:spears}};
+// Main silhouette first, then debris. Geometry and the tile mask come
+// from the same locked warning, even while the player changes direction.
+function shatter(g,p,t) {
+  if(t<0 || t>=.48) return;
+  const u=t/.48;
+  g.part('boss-common/hit1',u,p.x,p.y,3,1-u*u,p.y+1);
+  for(let i=0;i<6;i++) {
+    const q=at(p,i*tau/6,(g.still?65:16+115*ease(u)));
+    g.part('boss-common/fleck0',u,q.x,q.y-(g.still?0:215*u*(1-u)),i%2?3:-3,1-u*u,p.y+2);
+  }
+}
+function wings(g,k,w) {
+  for(const [i,p] of w.parts.entries()) {
+    const dt=w.clock-p.at+(w.age??0);
+    if(dt<-.31 || dt>=.48) continue;
+    const sign=i?1:-1, u=unit(1+dt/.30)**3;
+    const a=w.aim+sign*Math.PI*(.47-.24*u),contact=at(p,a,231);
+    for(let j=0;j<4;j++) {
+      const q=at(p,a+sign*j*.12,(117+j*63)*(g.still?1:.57+.43*u));
+      g.part('motion-ink/'+(i?'wing-falling':'wing-rising'),u,q.x,q.y-(g.still?0:96*(1-u)),sign*3,1-unit(dt/.27),p.y+1);
+      g.part('motion-ink/wingtip-wake',u,q.x,q.y-57,sign*3,.5*(1-unit(dt/.18)),p.y+2);
+    }
+    if(dt>=0) {
+      g.part(pack+'/blackClaw',cel(land(dt)),contact.x,contact.y,sign*3,1-unit(dt/.44),p.y+3);
+      shatter(g,contact,dt);
+    }
+  }
+}
+function cannons(g,k,w,age) {
+  if(age<-.3 || age>=.48) return;
+  const u=unit(1+age/.3)**3;
+  for(const sign of [-1,1]) {
+    const start=at(w,w.aim+sign*Math.PI/2,170);
+    const end=rimReach(start,w.aim);
+    for(let i=0;i<8;i++) {
+      const q=at(start,w.aim,(i+.5)*end/8);
+      if(!g.still && (i+.5)/8>u) continue;
+      g.part('flight/pressure-ribbon',unit(.55*u+age),q.x,q.y-18,3*sign,1-unit(age/.37),q.y,w.aim);
+    }
+    const p=at(start,w.aim,Math.max(80,Math.min(end,g.contactDepth)));
+    if(age>=0) {
+      g.part(pack+'/blackWave',cel(land(age)),p.x,p.y,3*sign,1-age/.42,p.y);
+      for(let i=0;i<3;i++){
+        const q=at(p,w.aim+sign*(.2+i*.7),143*ease(age/.4));
+        g.part('boss-common/fleck1',age/.48,q.x,q.y,sign*3,1-age/.48,p.y+2);
+      }
+    }
+  }
+}
+function snuff(g,k,w,age) {
+  if(age<0 || age>=.48) return;
+  const u=age/.48;
+  for(let i=0;i<14;i++) {
+    const a=tau*i/14, q=at(w,a,172*(g.still?1:ease(u*1.6)));
+    g.part('normal-ink/sonic-pressure-wave',u,q.x,q.y,3,1-u*u,q.y);
+  }
+  g.part(pack+'/blackWave',cel(land(age)),w.x,w.y,3,1-u,w.y+3);
+  shatter(g,w,age);
+}
+export const lampMoves={WINGS:{draw:wings},CANNONS:{draw:cannons},SNUFF:{draw:snuff},LANE:{draw:root},FEET:{draw:step},FAN:{draw:step},UNDERTOW:{draw:tide},GAPS:{draw:spears}};
 
 export function goodnight(g,w,age,t) {
   const {x,y,rx,ry}=court;
@@ -206,17 +296,43 @@ export function goodnight(g,w,age,t) {
 export function lampLife(g,b,time,hit,block) {
   const s=g.state,down=s.action==='DOWN',rest=s.action==='REST';
   if(down) {
-    for(let i=0;i<3;i++) {
-      const t=unit((s.age-.19*i)/.82);
-      if(t<1) g.part(pack+'/unravel',t,b.x,b.y-149-(g.still?0:244*ease(t)),i%2?-3:3,.5,b.y-1);
-    }
+    const t=ease(s.age/.55);
+    g.part(pack+'/unravel',.36+.35*t,b.x,b.y-96,3,.5,b.y-1);
+    for(const sign of [-1,1]) g.part(pack+'/coil',.18+.57*t,b.x+sign*(g.still?49:71*t),b.y-87,3*sign,.5,b.y+2);
+    if(s.age<.3) g.part(pack+'/litHit',s.age/.3,b.x,b.y-105,3,1,b.y+4);
     return;
   }
   const phase=g.still?0:Math.floor(time*6);
   const side=Math.sign(b.x-(s.lamp?.x??court.x))||1;
-  const x=b.x+side*68,y=(g.waist?.waistY??b.y-131)-29;
+  const x=b.x+side*35,y=(g.waist?.waistY??b.y-131)-5;
   g.part(pack+'/unravel',cel(rest?3:1+phase%2),x,y,3*side,rest?.5:1,b.y-1);
-  if(!rest) g.part(pack+'/coil',cel(phase%3),x,y+36,3*side,.5,b.y+1);
+  const morph=s.action==='TRANSFORM', a=morph?s.age:0;
+  const breath=g.still?0:Math.sin(time*1.83+a*6);
+  const tighten=morph?ease((a-.35)/.76)*(1-ease((a-1.25)/.7)):0;
+  g.part(pack+'/coil',cel(rest?4:phase%3),b.x+side*(27+21*breath)*(1-tighten),y+47+9*breath,3*side,rest?.25:.76,b.y+1,g.still?0:time*.43+tau*tighten,1,0x69468f);
+  if(morph) {
+    if(a>.34 && a<1.64) for(let i=0;i<6;i++) {
+      const p=at(b,i*tau/6+(g.still?0:tighten),245*(1-tighten));
+      g.part(pack+'/mist',tighten,p.x,p.y-111*tighten,i%2?3:-3,.5,b.y+2);
+    }
+    if(a>=1.05 && a<1.72) for(const sign of [-1,1]) {
+      const u=a<1.15?1-ease((a-1.05)/.10):unit((a-1.15)/.57)**2;
+      g.part(pack+'/blackWave',cel(a<1.25?2:land(a-1.25)),b.x+sign*(52+(g.still?0:214*u)),b.y-24,3*sign,1-u,b.y+5);
+    }
+    shatter(g,b,a-2.1);
+    return;
+  }
+  if(s.kneel) g.part(pack+'/warmth',ease(s.age/.48),b.x,b.y,3,.5*unit(s.left/.42));
+  if(s.warning?.shape!=='ALL') {
+    const p=g.player;
+    if (s.ash && !s.lit) for(let i=0;i<3;i++){
+      const u=g.still?.44:(time*1.6+i/3)%1;
+      g.part(pack+'/ash',u,p.x+(i-1)*24,p.y-68*u,3,1-u,p.y+1);
+    }
+    else if(!s.lit && s.tier!=='NORMAL' || time<2.6) {
+      for(let i=0;i<(s.lit?2:s.sparks);i++) g.part(pack+'/spark',cel(3+i),p.x+(i-1)*35,p.y+12-(g.still?0:10*Math.sin(time*9+i)),3,1,2999);
+    }
+  }
   if(s.warning && s.move && voices[s.move]) {
     const t=unit(s.age/s.warning.windup);
     const rise=g.still?1:ease(s.age/.33);
@@ -237,9 +353,22 @@ const voices={
   spears:['claw','VOLLEY_BARRAGE','metal','dash']
 };
 export function lampSound(audio,{beat,move,part,windup}) {
-  if(beat==='LAMP') return audio?.playLamp?.();
-  if(beat==='BLOCK') return audio?.play('block');
-  if(beat==='KNEEL'||beat==='REST'&&move==='goodnight') return audio?.playLamp?.();
+  if(beat==='LAMP') {
+    if(move!=='snuff') { audio?.cue?.('OUT'); audio?.playLamp?.(); }
+    return;
+  }
+  if(beat==='KNEEL') { audio?.cue?.('KNEE'); return audio?.playLamp?.(); }
+  if(beat==='REST') return audio?.cue?.('BREATH');
+  if(beat==='RELEASE') return audio?.cue?.(move==='wings'?'SWISH':move==='cannons'?'FIRE':'DROP');
+  if(beat==='LAND' && move==='shield' && part===4) audio?.cue?.('LOW');
+  if(beat==='WARN' && move==='cannons') return audio?.cue?.('CHARGE');
+  if(beat==='WARN' && move==='snuff') return audio?.cue?.('ARM');
+  if(beat==='LAND' && move==='wings') return audio?.cue?.(part?'RIGHT':'LEFT');
+  if(beat==='LAND' && move==='cannons') return audio?.cue?.('GUST');
+  if(beat==='LAND' && move==='snuff') return audio?.cue?.('STOMP');
+  if(!['BLOCK','WARN','LAND'].includes(beat)) return audio?.cue?.(beat);
+  if(beat==='BLOCK') { audio?.cue?.('CLINK'); return audio?.play('block'); }
+
   if(move==='goodnight') {
     if(beat==='LAND') audio?.play('hit');
     return;
@@ -260,6 +389,7 @@ export function lampSound(audio,{beat,move,part,windup}) {
 
 export function lampAudioClock(audio,s) {
   const w=s?.warning;
+  audio?.setBossWarning?.(w);
   const t=w?.shape==='ALL'?1-s.left/w.windup:null;
   audio?.quiet?.(t===null?null:s.serial,t===null?0:sockets.filter((_,i)=>t>=snuffAt(i)).length);
 }
