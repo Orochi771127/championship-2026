@@ -271,7 +271,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   if (campaign) { gameMode = "RELAY"; relayArenaId = campaign.field; }
   const bossStage = campaign?.mechanic?.kind === 'BOSS';
   const lamp=bossStage && campaign.mechanic.field===lampField;
-  let sawRise=false, skipBeat=false;
+  let sawRise=false, skipBeat=false, padDashWas=false;
   try { sawRise=sessionStorage.getItem('arena:lamp-rise')==='1'; } catch {}
   function bossInterlude() {
     const st=sim?.getState();
@@ -2137,9 +2137,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         const filmBefore = sim.getState().relay?.performance;
         const inp = buildInput();
         if (bossStage && bossInterlude()) {
+          // A pad's dash press skips like a key or a tap (the first transformation still plays whole).
+          if (inp.dash && !padDashWas) skipInterlude();
+          padDashWas=Boolean(inp.dash);
           inp.dash=skipBeat;
           skipBeat=false;
-        }
+        } else padDashWas=Boolean(inp.dash);   // only a fresh press inside the interlude skips it
         replayRecorder?.record(inp);
         netSync?.before();
         sim.step(inp);

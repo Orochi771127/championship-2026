@@ -197,3 +197,15 @@ test('rage release and contact ticks, including the new lamp on impact',()=>{
     ['snuff','RELEASE',81],['snuff','LAND',102],['snuff','LAMP',102]
   ]);
 });
+
+test('a pad dash skips a boss beat as a key or tap does, and the upright track keeps the player\'s battle choice',async()=>{
+  const fs=await import('node:fs');
+  const screen=fs.readFileSync(new URL('../src/championship/app/dataArenaScreen.js',import.meta.url),'utf8');
+  // The interlude used to overwrite the pad's dash, so a pad could skip no intro, transformation or fall.
+  assert.match(screen,/if \(inp\.dash && !padDashWas\) skipInterlude\(\);/);
+  assert.match(screen,/\} else padDashWas=Boolean\(inp\.dash\);/);
+  const {resolveSceneMusic}=await import('../src/championship/presentation/sceneMusicCatalog.js');
+  assert.equal(resolveSceneMusic('last_breath_of_heaven','arena-rage',{}),'last_breath_of_heaven');
+  assert.equal(resolveSceneMusic('last_breath_of_heaven','arena-rage',{battleMusic:'federation_siege'}),'federation_siege');
+  assert.equal(resolveSceneMusic('the_emperors_final_blade',null,{battleMusic:'federation_siege'}),'federation_siege');
+});
