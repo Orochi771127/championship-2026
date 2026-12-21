@@ -2261,10 +2261,23 @@ function offerRankUp(delay = 450) {
     rankUpTimer = 0;
     if (!app?.getPendingRankUp?.()) return;
     // Mid-battle, mid-hunt, on a result or in a story scene: the next screen asks again.
-    if (!RANK_UP_CALM_SCREENS.has(app.getScreen()) || vnRun) return;
-    if (document.querySelector('.cm-ceremony')) { offerRankUp(2800); return; }
+    if (!RANK_UP_CALM_SCREENS.has(app.getScreen())) return;
+    // A layer over a calm screen (the Data Arena and its result, a story chapter, the world map, a dungeon, the hunt
+    // gate and its "caught 0" card, a ranch evolution or day change, another ceremony) keeps the screen calm
+    // underneath, so ask again until it is gone.
+    if (rankUpWaits()) { offerRankUp(1500); return; }
     presentRankUp();
   }, delay);
+}
+function rankUpWaits() {
+  return Boolean(vnRun || storyRun || dataArenaSession || worldMapSession || cyberDungeonRun || huntGate || gateOutcome
+    || app?.hasRaisingPresentation?.() || document.querySelector('.cm-ceremony, .cm-morph'));
+}
+/** A whole-page ceremony belongs to the calm screen it began on: a move to any other screen ends it. */
+function endRankUpOffCalm() {
+  if (!rankUpStage || RANK_UP_CALM_SCREENS.has(app.getScreen())) return;
+  rankUpRun?.dispose(); rankUpRun = null;
+  rankUpStage?.remove(); rankUpStage = null;
 }
 
 /** The Journey overlay over the battle menu (Owner 2026-11-10). */
@@ -3654,6 +3667,7 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
     if (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME && !vnRun) closeStoryMap();
     followStoryBattle();
     syncMusic(); refreshStatusBar(); refreshToolbarMode(); void refreshCalendarViews(); void mountCurrentScreen();
+    endRankUpOffCalm();
     offerRankUp();
   });
   // Care EXP, a journey star and a tower clear change no screen: the app says when one of them raised the rank.
@@ -5453,6 +5467,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
   const arenaBattleMode = campaign ? 'journey' : 'data_arena';
   const restoreBattle = () => {
     dataArenaSession = null;
+    offerRankUp(); // a rise the arena paid (a win's sync EXP, a Journey stage) plays once the arena has gone
     root.hidden = false;
     root.inert = false;
     if (typeof setActionPortraitsSuspended === "function") setActionPortraitsSuspended(root, false);

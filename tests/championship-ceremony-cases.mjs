@@ -302,12 +302,19 @@ test("RANK_UP_CEREMONY_20261216: one ceremony for every rank rise - the result p
   assert.doesNotMatch(journey, /buildCapture|kind: "capture"/, "the Journey has no second rank toast");
   // Every other rise waits for a calm screen: never over a battle, a hunt, a result or a story scene, and after
   // any ceremony the same action started.
-  assert.match(main, /if \(!RANK_UP_CALM_SCREENS\.has\(app\.getScreen\(\)\) \|\| vnRun\) return;/);
-  assert.match(main, /if \(document\.querySelector\('\.cm-ceremony'\)\) \{ offerRankUp\(2800\); return; \}/);
+  assert.match(main, /if \(!RANK_UP_CALM_SCREENS\.has\(app\.getScreen\(\)\)\) return;/);
+  assert.match(main, /if \(rankUpWaits\(\)\) \{ offerRankUp\(1500\); return; \}/);
   const calm = main.match(/const RANK_UP_CALM_SCREENS = new Set\(\[([\s\S]*?)\]\);/)[1];
   for (const busy of ["BATTLE_FIELD", "BATTLE_RESULT", "HUNT_FIELD", "HUNT_RESULT", "CHAMPIONSHIP,"]) assert.ok(!calm.includes(busy), busy);
   for (const screen of ["RAISING_HOME", "BATTLE_SELECT", "PARTNER_LIST"]) assert.ok(calm.includes(screen), screen);
-  assert.match(main, /void mountCurrentScreen\(\);\s+offerRankUp\(\);/);
+  // Layers that leave a calm screen underneath also hold it back: the Data Arena (a Journey stage, each zone's
+  // gatekeeper, a 3v3 result), a story chapter between its battles, the world map, a dungeon, the hunt gate and its
+  // "caught 0" card, a ranch evolution or day change, and any other ceremony or evolution show.
+  const waits = main.match(/function rankUpWaits\(\) \{([\s\S]*?)\n\}/)[1];
+  for (const layer of ["vnRun", "storyRun", "dataArenaSession", "worldMapSession", "cyberDungeonRun", "huntGate", "gateOutcome",
+    "hasRaisingPresentation", ".cm-ceremony", ".cm-morph"]) assert.ok(waits.includes(layer), layer);
+  assert.match(main, /dataArenaSession = null;\s+offerRankUp\(\);/, "a rise the arena paid plays once it has gone");
+  assert.match(main, /void mountCurrentScreen\(\);\s+endRankUpOffCalm\(\);\s+offerRankUp\(\);/, "a whole-page ceremony ends when its calm screen does");
   assert.match(main, /unsubscribeRankUp = app\.subscribeRankUp\?\.\(\(\) => offerRankUp\(\)\) \?\? null;/, "care EXP changes no screen: the app says so");
   assert.match(main, /closeStoryMap\(\);\s+clearRankUp\(\);/, "nothing stays behind on the way to the title");
 });
