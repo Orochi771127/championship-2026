@@ -717,10 +717,48 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     }
     return input;
   }
+  // A fixed-step epilogue. Only the answer and the repeat-view skip are
+  // recorded inputs. No combat time, damage or status ticks during the hold.
+  function lock(slot,timeSeconds,fainted) {
+    body.hp=1;
+    player.hp=Math.max(1,player.hp);
+    state.move=state.warning=state.impact=state.nextLamp=null;
+    enter('LOCK',0);
+    state.rescue={slot,partnerId:player.partnerId,tick:0,knocks:0,release:null,
+      fromX:player.x,fromY:player.y,bossX:body.x,bossY:body.y};
+    emit({type:'BOSS_BEAT',beat:'LOCK',x:body.x,y:body.y,
+      victory:{outcome:'VICTORY',timeSeconds,fainted}});
+  }
+  function rescueStep(answer,skip) {
+    const film=state.rescue;
+    const frame=++film.tick;
+    state.age=frame/60;
+    if(skip) { film.skipped=true; return true; }
+    if(frame===45) cue('SEIZE');
+    if(frame===139) cue('VOICE');
+    if(frame===360 || frame===383) cue('KNOCK');
+    if(frame>=390 && film.release===null) {
+      if(answer) {
+        film.knocks++;
+        film.echo=frame;
+        cue('ANSWER');
+      }
+      if(film.knocks===2 || frame>=714) {
+        film.release=frame;
+        cue('WILL');
+      }
+    }
+    if(film.release===null) return false;
+    const elapsed=frame-film.release;
+    if(elapsed===112) cue('CHARGE');
+    if(elapsed===165) cue('EXPEL');
+    if(elapsed===226) cue('RETURN');
+    return elapsed>=327;
+  }
   function end(winner) {
     state.nextLamp=state.warning=null;
     enter((winner ? winner==='player' : body.hp<=0) ? 'DOWN' : 'WIN',0);
   }
-  return { state, step, settle, assist, taken, end, fade, release, transform, transformStep, relight };
+  return { state, lock, rescueStep, step, settle, assist, taken, end, fade, release, transform, transformStep, relight };
 }
 

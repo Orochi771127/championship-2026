@@ -363,7 +363,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       g.player=partner;
       g.partnerWaist=partnerWaist;
       ultimate.reset(battle);
-      mat?.begin(battle,body,time);
+      if(battle.rescue) mat?.hide(); else mat?.begin(battle,body,time);
       g.waist=waist;
       g.body=body;
       library.beginFrame(); floor.clear();
@@ -375,7 +375,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       const sweep=w?.shape==='ALL' && battle.action!=='DOWN';
       // Reserve these stamps before the optional scenery spends the pool.
       // The contact cel (2/6) and the fragments share the struck body's anchor.
-      if (battle.action==='TRANSFORM') wound=hit=block=null;
+      if (battle.action==='TRANSFORM' || battle.action==='LOCK') wound=hit=block=null;
       if (wound && time-wound.time>=.28) wound=null;
       if (wound) {
         const t=clamp((time-wound.time)/.28), sign=wound.side;
@@ -405,6 +405,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       if(field===lampField) {
         if(backdrop) backdrop.tint=battle.action==='DOWN'||sweep?0xffffff:lampShade(battle);
         lampLife(g,body,time,hit,block);
+        if(battle.rescue) { peak=Math.max(count,peak); return; }
       } else if(field===spearField) {
         if(backdrop) backdrop.tint=battle.phase<3 || battle.action==='DOWN' || sweep ? 0xffffff : 0xc8a4b3;
         if(block && time-block.time>=.28) block=null;

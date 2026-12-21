@@ -4082,7 +4082,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     emit({ type: "PLAYER_DOWN", revivesLeft: player.revives, x: player.x, y: player.y });
   }
   function finishRivalDown(rival) {
-    if (bossFight?.state.reserve) return;
+    if (bossFight?.state.reserve || bossFight?.state.rage) return;
     rival.koCounted = true;
     state.kills++;
     if (relayMode && state.relay) state.relay.defeatedCount = (state.relay.defeatedCount ?? 0) + 1;
@@ -5535,7 +5535,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       rival.invulnerable = Math.max(rival.invulnerable ?? 0, 0.5);
       emit({ type: "ABILITY_PROC", side: "rival", abilityId: "STURDY", x: rival.x, y: rival.y });
     }
-    rival.hp = Math.max(rival.remote ? 1 : 0, rival.hp - amount); // a fall is for its own device to report
+    const locked = bossFight?.state.rage && rival.hp - amount <= 1;
+    if (locked) amount=Math.max(0,rival.hp-1);
+    rival.hp = Math.max(locked || rival.remote ? 1 : 0, rival.hp - amount); // a fall is for its own device to report
     if (relayMode && amount > 0 && cause !== 'BURN' && cause !== 'WATER') rival.lastStruckAt = state.time;
     // A burn or poison tick (cause BURN, every frame) drains HP without a blow: it no longer re-arms the hit flash
     // and shake, which kept a burning rival flashing white for the whole burn. Owner 2026-12-12 「燃燒狀態的只要閃一下
@@ -5552,7 +5554,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     if (cause !== "BURN") {
       state.lastHit = { target: "rival", amount: Math.round(amount), source: cause, guarded, hitstun: !guarded && relayMode, at: state.time };
-      emit({ type: "RIVAL_HIT", amount, cause, guarded, x: rival.x, y: rival.y, ...(lampCasts ? {dark:share===bossSpec.lamps.dark,actionId} : {}) });
+      emit({ type: "RIVAL_HIT", amount, cause, guarded, x: rival.x, y: rival.y, ...(lampCasts ? {dark:locked || share===bossSpec.lamps.dark,actionId} : {}) });
     }
     if (rival.hp <= 0 && !rival.koCounted) {
       finishRivalDown(rival);
@@ -6908,8 +6910,27 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const own = key => relay.team.map((entry, i) => i === relay.active ? player[key] : entry[key]);
     tell(...writeSnapshot(player, { slot: relay.active, hp: own('hp'), energy: own('energy'), burst: burstOfBody(player) }));
   }
+  function clearBossAttacks(rival) {
+    rival.hitFlash=rival.hurtTimer=0;
+    rival.burn=rival.poison=0;
+    rival.pbVenom=null;
+    for (const beam of state.beams) beam.caster.beam=null;
+    for (const list of [state.beams,state.projectiles,state.zones,state.telegraphs,state.shockwaves,state.groundSpikes,state.puddles]) list.length=0;
+    for (const key of ['cast','lunge','action','flurry','backstab','leapSlam','grabSlam','tkSlam','burrow','burstShots','metalBrace']) player[key]=null;
+    kitBuffer=null;
+  }
   function updateRelay() {
     const relay = state.relay, t = state.tournament;
+    if (bossFight?.state.rage && state.rivals[0].hp<=1 && t.status==='FIGHT') {
+      bossFight.lock(relay.active,state.time,relay.fainted??0);
+      clearBossAttacks(state.rivals[0]);
+      player.recall=null;
+      player.hitFlash=player.invulnerable=player.airZ=0;
+      state.laser.firing=false;
+      t.winner='player';
+      state.score+=1500;
+      return;
+    }
     if (player.recall && isCaptured(player)) player.recall = null;
     if (state.rivals[0]?.recall && isCaptured(state.rivals[0])) state.rivals[0].recall = null;
     if (player.recall && state.time + 1e-9 >= player.recall.end) {
@@ -7026,13 +7047,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       bossFight.transform();
       // The combat clock freezes here. The final four-legged hit must not
       // squash the new standing cel when the second health bar opens.
-      rival.hitFlash=rival.hurtTimer=0;
-      rival.burn=rival.poison=0;
-      rival.pbVenom=null;
-      for (const beam of state.beams) beam.caster.beam=null;
-      for (const list of [state.beams,state.projectiles,state.zones,state.telegraphs,state.shockwaves,state.groundSpikes,state.puddles]) list.length=0;
-      for (const key of ['cast','lunge','action','flurry','backstab','leapSlam','grabSlam','tkSlam','burrow','burstShots','metalBrace']) player[key]=null;
-      kitBuffer=null;
+      clearBossAttacks(rival);
       return;
     }
     if (bossFight) bossFight.step(DT);
@@ -7212,6 +7227,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   // ------------------------------------------------------------------ public
   function step(rawInput = NEUTRAL_INPUT) {
     if (state.mode === "ENDED" || state.mode === "LEVEL_UP") return false;
+    if (bossFight?.state.action==='LOCK') {
+      if (bossFight.rescueStep(rawInput.fire,rawInput.dash)) finish('VICTORY');
+      return true;
+    }
     if (bossFight?.state.action==='TRANSFORM') {
       bossFight.transformStep(DT,rawInput.dash);
       return true;

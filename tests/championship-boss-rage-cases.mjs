@@ -1,4 +1,7 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { createChampionshipStandaloneApp } from '../src/championship/app/championshipStandaloneApp.js';
+import { MAIN_LINE_LAST_REWARD } from '../src/championship/data/storyMainLine.js';
 import assert from 'node:assert/strict';
 import { campaignMechanic, campaignRivals } from '../src/championship/contracts/productCampaign.js';
 import { createDataArenaSimulation } from '../src/championship/modes/dataArena/dataArenaSimulation.js';
@@ -231,4 +234,95 @@ test('rage release and contact ticks, including the new lamp on impact',()=>{
     ['cannons','RELEASE',54],['cannons','LAND',72],
     ['snuff','RELEASE',81],['snuff','LAND',102],['snuff','LAMP',102]
   ]);
+});
+
+function upright(tier='HARD') {
+  const run=battle(6,tier,'relay-species-055');
+  run.r.hp=0;
+  run.sim.step({});
+  for(let i=0;i<336;i++) run.sim.step({});
+  assert.equal(run.b.rage,true);
+  run.sim.drainEvents();
+  return run;
+}
+
+test('phase two clamps a real finishing hit at one, freezes combat and stops drain',()=>{
+  for(const tier of ['HARD','HELL','APEX']){
+    const {sim,s,r,p,b}=upright(tier);
+    r.hp=2;
+    Object.assign(p,{x:r.x-160,y:r.y});
+    for(let i=0;i<160 && !b.rescue;i++) sim.step({fire:true,autoAim:true});
+    assert.equal(b.action,'LOCK');
+    assert.equal(r.hp,1);
+    assert.ok(sim.drainEvents().some(e=>e.type==='RIVAL_HIT' && e.dark));
+    const hp=p.hp,clock=s.time;
+    for(let i=0;i<1080;i++) sim.step({fire:true,moveX:1,switchPartner:2});
+    assert.deepEqual([r.hp,p.hp,s.time,s.kills,s.result.outcome],[1,hp,clock,0,'VICTORY']);
+  }
+});
+
+test('the spiral takes the active relay partner even after a voluntary switch',()=>{
+  const {sim,s,r,p,b}=upright();
+  sim.step({switchPartner:2});
+  for(let i=0;i<90 && !s.relay.active;i++) sim.step({});
+  assert.equal(s.relay.active,1);
+  while(s.relay.performance) sim.step({});
+  r.hp=1;
+  sim.step({});
+  assert.equal(b.rescue.slot,1);
+  assert.equal(b.rescue.partnerId,'frost-drake');
+  for(let i=0;i<240;i++) sim.step({switchPartner:3});
+  assert.equal(p.partnerId,b.rescue.partnerId);
+});
+
+test('lock, seizure, dialogue, two taps, expulsion and ending in order, with bounded idle fallback',()=>{
+  for(const answer of [false,true]){
+    const {sim,s,b,r}=upright();
+    r.hp=1;
+    for(let i=0;i<1200;i++) sim.step({fire:i===44 || (answer && (i===410 || i===430))});
+    const beats=sim.drainEvents().map(e=>e.beat??e.type);
+    assert.deepEqual(beats.filter(e=>['LOCK','SEIZE','VOICE','KNOCK','ANSWER','WILL','EXPEL','RESULT'].includes(e)),
+      ['LOCK','SEIZE','VOICE','KNOCK','KNOCK',...(answer?['ANSWER','ANSWER']:[]),'WILL','EXPEL','RESULT']);
+    assert.equal(b.rescue.tick,answer?757:1041);
+    assert.equal(s.result.outcome,'VICTORY');
+  }
+});
+
+test('normal 6-6 goes directly down and never seizes a partner',()=>{
+  const {sim,b,r,s}=battle(6,'NORMAL');
+  assert.equal(r.hp,2700);
+  r.hp=0;sim.step({});
+  assert.equal(b.action,'DOWN');
+  sim.step({dash:true});
+  assert.equal(s.result.outcome,'VICTORY');
+  assert.equal(b.rescue,undefined);
+});
+
+test('reload after lock, before RESULT: hard clearance is already durable and only paid once',async()=>{
+  const data=new Map();
+  const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+  const json=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url),'utf8'));
+  const make=()=>createChampionshipStandaloneApp({storage,now:()=>Date.parse('2026-12-21T04:00:00Z'),
+    catalog:json('src/data/championship/catalogs/creature-species.r1.json'),
+    cages:json('docs/contracts/championship/raising-home-presentation.v1.json').cages});
+  const app=make();
+  await app.newGame();app.save();
+  for(let zone=1;zone<=6;zone++) for(let stage=1;stage<=6;stage++){
+    assert.ok(app.beginCampaignStage(zone,stage).ok);
+    app.settleCampaignStage({outcome:'VICTORY',timeSeconds:60,fainted:0});
+  }
+  app.claimGachaReward(MAIN_LINE_LAST_REWARD,0);
+  assert.ok(app.beginCampaignStage(6,6,'HARD').ok);
+  const {sim,s,r}=upright();
+  r.hp=1;
+  for(let i=0;i<240;i++) sim.step({});
+  assert.equal(s.result,null);
+  const locks=sim.drainEvents().filter(e=>e.beat==='LOCK');
+  assert.equal(locks.length,1);
+  assert.ok(app.settleCampaignStage(locks[0].victory).firstTier);
+  const next=make();
+  await next.continueGame();
+  assert.ok(next.beginCampaignStage(6,6,'HELL').ok);
+  assert.ok(next.beginCampaignStage(6,6,'HARD').ok);
+  assert.equal(next.settleCampaignStage(locks[0].victory).firstTier,false);
 });

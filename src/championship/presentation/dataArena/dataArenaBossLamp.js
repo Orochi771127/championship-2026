@@ -23,6 +23,14 @@ export function lampGesture(s,b,time,still) {
   const l=s.lamp??sockets[0], angle=s.rage || s.action==='TRANSFORM' ? s.face??Math.PI/2 : Math.atan2(l.y-b.y,l.x-b.x);
   const pose=(pose,phase)=>({pose,phase,angle});
   const t=unit(s.age/(s.age+s.left||1));
+  if(s.rescue) {
+    const u=rescueTime(s);
+    const form=(pose,phase)=>({pose,phase,angle:Math.PI});
+    if(u<0) return form('melee',.16+.32*ease((s.age-.68)/.63));
+    if(u<1.6) return form('hurt',.82);
+    if(u<2.75) return form('charge',unit((u-1.6)/1.15));
+    return form('special',.18+.39*ease((u-2.75)/.56));
+  }
   if(s.action==='DOWN') {
     const u=s.age/.6;
     if (s.upright) return {pose:u<.35?'hurt':'special',phase:u<.35?.85:.18+.39*ease((u-.35)/.56),angle:Math.cos(angle)<0?Math.PI:0};
@@ -305,6 +313,14 @@ export function goodnight(g,w,age,t) {
 // The court stays put. Frame all five sockets until the comic covers the cut
 // back to the live camera, including when the last hit came from the rim.
 export function lampFrame(view,viewport,s,still) {
+  if(s.rescue) {
+    const k=still?1:ease((s.age-.38)/.94);
+    const zoom=view.zoom+(Math.min(viewport.width/1220,viewport.height/680)-view.zoom)*k;
+    const centerX=view.centerX+(court.x-view.centerX)*k;
+    const centerY=view.centerY+(court.y-96-view.centerY)*k;
+    const halfW=viewport.width/(2*zoom),halfH=viewport.height/(2*zoom);
+    return {...view,centerX,centerY,zoom,halfW,halfH,x:(halfW-centerX)*zoom,y:(halfH-centerY)*zoom};
+  }
   if(s.skippedRise || s.age>=rise.burst) return view;
   const k=still?1:ease(s.age/.83);
   const zoom=view.zoom+(Math.min(viewport.width/1210,viewport.height/780)-view.zoom)*k;
@@ -323,6 +339,7 @@ export function lampFlash(t) {
 }
 
 export function lampShade(s) {
+  if(s.rescue) return rescueTime(s)>=2.75?0xffffff:0x38314f;
   const base=[0xffffff,0x9c9abb,0x393552][s.phase-1];
   if(s.action!=='TRANSFORM' || s.skippedRise || s.upright) return base;
   const light=ease(s.age/.72)*(1-unit((s.age-rise.drink)/1.38));
@@ -369,8 +386,106 @@ function drink(g,b,s) {
   }
 }
 
+// Presentation coordinates only. The relay bodies and their targeting stay frozen.
+export function rescueTime(s) {
+  return s.rescue.release==null ? -1 : (s.rescue.tick-s.rescue.release)/60;
+}
+export function rescuePose(s,still) {
+  const f=s.rescue,t=s.age,u=rescueTime(s);
+  const k=still?1:ease((t-.38)/.94);
+  const lift=ease((t-1.2)/1.04)*(1-ease((u-3.02)/.9));
+  const struggle=still?0:lift*Math.sin(t*15)*Math.max(0,Math.sin(t*3.6));
+  const recoil=still?0:Math.sin(Math.PI*unit((u-2.75)/.37));
+  return {
+    x:f.fromX+(court.x-236-f.fromX)*k+13*struggle,
+    y:f.fromY+(court.y+54-f.fromY)*k,
+    lift:lift*154+11*struggle,
+    bx:f.bossX+(court.x+154-f.bossX)*k+22*recoil,
+    by:f.bossY+(court.y+52-f.bossY)*k,
+    struggle
+  };
+}
+
+// Draw into the encounter's cleared warning layer. A double winding from
+// the possessed claw, then one intact, receding spiral outside the body.
+export function rescueSpiral(g,s,p,still) {
+  const t=s.age,u=rescueTime(s),spin=still?0:t;
+  const x=p.bx-65,y=p.by-147,tx=p.x,ty=p.y-p.lift-64;
+  const line=(n,point,width,color,alpha=1)=>{
+    for(let i=0;i<=n;i++){
+      const [a,b]=point(i/n);
+      if(!i) g.moveTo(a,b); else g.lineTo(a,b);
+    }
+    g.stroke({width,color,alpha,cap:'round',join:'round'});
+  };
+  if(t>.7 && u<2.96){
+    const reach=ease((t-.7)/.7),pull=ease((u-2.74)/.22);
+    for(const sign of [-1,1]){
+      const cord=i=>{
+        const k=reach*(pull+i*(1-pull)),wave=Math.sin(5*Math.PI*k-spin*6)*sign;
+        return [x+(tx-x)*k,y+(ty-y)*k+Math.sin(Math.PI*k)*(29+wave*21)];
+      };
+      line(52,cord,17,0x130c23);
+      line(52,cord,5,sign>0?0xb262fd:0x753ac6);
+    }
+    const bind=ease((t-1.03)/.44)*(1-pull);
+    if(bind>0) for(let i=0;i<2;i++){
+      const coil=k=>[tx+108*Math.cos(k*tau+spin),ty+21*Math.sin(k*tau+spin)+i*82-36];
+      line(40,coil,14,0x170b2d,bind);line(40,coil,4,0xdf8aff,bind);
+    }
+  }
+  if(u<4.15) {
+    const fly=ease((u-2.75)/1.55),cx=p.bx+80+fly*254,cy=p.by-108-fly*125;
+    const spiral=i=>{
+      const a=i*16-spin*3,rad=(13+82*i)*(.43+.87*fly);
+      return [cx+rad*Math.cos(a),cy+rad*Math.sin(a)];
+    };
+    const fade=1-ease((u-3.47)/.68);
+    line(122,spiral,15+23*fly,0x130923,fade);
+    line(122,spiral,4+6*fly,0x9147cd,fade);
+    if(fly>.25) for(const side of [-1,1]) g.rect(cx+side*22-8,cy-6,16,9).fill({color:0xff568d,alpha:fade});
+  }
+  const f=s.rescue;
+  if(!still) for(const tick of [360,383,f.echo]){
+    const d=(f.tick-tick)/30;
+    if(tick && d>=0 && d<1) g.circle(tx,ty,48+95*ease(d)).stroke({width:8,color:0xffe079,alpha:1-d});
+  }
+  if(u>=2.75) {
+    for(let i=-2;i<=2;i++){
+      const x=court.x+i*223,y=court.y-338+15*i*i;
+      const power=still?.6:1-.57*ease((u-2.75)/1.32);
+      for(let j=1;j<5;j++) g.circle(x,y,22*j).fill({color:0xffb835,alpha:.13*power});
+      g.circle(x,y,14).fill(0xfff8bd);
+    }
+  }
+  if(u>1.64 && u<3.54){
+    const burst=ease((u-2.75)/.54),power=ease((u-1.64)/1.11)*(1-ease((u-3.05)/.49));
+    for(let i=0;i<12;i++){
+      const a=tau*i/12,r=(still?128:92+burst*(i%2?160:320))*power;
+      line(1,k=>[p.bx+Math.cos(a)*(25+k*r),y+Math.sin(a)*(25+k*r)],i%2?5:11,0xffde73,power);
+    }
+    g.circle(p.bx,y,26+burst*210).stroke({width:14,color:0xfff4af,alpha:power});
+  }
+}
 export function lampLife(g,b,time,hit,block) {
   const s=g.state,down=s.action==='DOWN',rest=s.action==='REST';
+  if(s.rescue) {
+    const u=rescueTime(s),p=rescuePose(s,g.still);
+    if(u<2.75) g.part(pack+'/coil',cel(2),p.bx,p.by-110,3,.8,p.by+1,g.still?0:s.age);
+    if(u>1.7 && u<3.35) g.part(pack+'/litHit',unit((u-2.53)/.74),p.bx,p.by-132,3,1,3200);
+    for(let i=-2;i<=2;i++){
+      const x=court.x+i*223,y=court.y-301+15*i*i;
+      const on=u>=2.75;
+      g.part(pack+(on?u<3.19?'/ignite':'/flicker':'/lampOff'),cel(on?g.still?3:Math.floor(s.age*9+i+3)%4:0),x,y,3,on?1:.55,3100);
+      if(on) {
+        const flare=unit((u-2.75)/.92);
+        g.part(pack+'/wick',cel(4),x,y-37,3,1,3101);
+        if(!g.still && flare<1) for(const sign of [-1,1])
+          g.part(pack+'/spark',cel(4),x+sign*64*flare,y-62-81*flare,3,1-flare,3102);
+      }
+    }
+    return;
+  }
   if(down) {
     const t=ease(s.age/.55);
     g.part(pack+'/unravel',.36+.35*t,b.x,b.y-96,3,.5,b.y-1);

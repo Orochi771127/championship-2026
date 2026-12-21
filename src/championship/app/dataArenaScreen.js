@@ -37,7 +37,9 @@ import { juicyPresentationEnabled } from "../presentation/juicy/juicyArt.js";
 
 import { RELAY_ROSTER, relayPartner } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { bossArtSources, prepareBossPacks } from '../presentation/dataArena/dataArenaBossArt.js';
-import { lampField, lampAudioClock } from '../presentation/dataArena/dataArenaBossLamp.js';
+import { storyVnPortrait } from '../data/storyVnPortraits.js';
+import { storyStageText } from '../text/storyStageText.js';
+import { lampField, lampAudioClock, rescueTime } from '../presentation/dataArena/dataArenaBossLamp.js';
 import { oathField, knockTimes, shieldFront } from '../presentation/dataArena/dataArenaBossOath.js';
 import { bossContains, LAMP_RISE } from '../modes/dataArena/dataArenaBossFight.js';
 import { bossSound } from '../presentation/dataArena/dataArenaBossView.js';
@@ -272,13 +274,20 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const bossStage = campaign?.mechanic?.kind === 'BOSS';
   const lamp=bossStage && campaign.mechanic.field===lampField;
   let sawRise=false, skipBeat=false;
+  let sawRescue=false, replies=0, rescuePanel=null, rescueWin=null, endingDirector=null;
+  try { sawRescue=localStorage.getItem('arena:lamp-rescue')==='1'; } catch {}
   try { sawRise=sessionStorage.getItem('arena:lamp-rise')==='1'; } catch {}
   function bossInterlude() {
     const st=sim?.getState();
-    return st?.tournament?.status==='INTRO' || ['DOWN','TRANSFORM'].includes(st?.relay?.boss?.action);
+    return st?.tournament?.status==='INTRO' || ['DOWN','TRANSFORM','LOCK'].includes(st?.relay?.boss?.action);
   }
   function skipInterlude() {
     const action=sim.getState().relay.boss.action;
+    if (action==='LOCK' && !sawRescue) {
+      const film=sim.getState().relay.boss.rescue;
+      if(film.tick>=390 && film.release===null) replies=Math.min(2,replies+1);
+      return;
+    }
     if (action==='TRANSFORM' && !sawRise) return;
     releaseInputs();
     skipBeat=true;
@@ -539,6 +548,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
   window.addEventListener("keydown", (event) => {
     if (isChoiceDialogOpen()) return; // the keys belong to the question over the match
+    if (endingDirector) return;
     if (bossStage && root.dataset.state==='PLAY' && bossInterlude() && event.code!=='Escape' && event.code!=='KeyP') {
       if (!GAME_KEYS.has(event.code) || event.ctrlKey || event.metaKey || event.altKey) return;
       if (!event.repeat) skipInterlude();
@@ -785,7 +795,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // Victory is irrevocable at DOWN. A lost canvas cannot tick the
   // remaining frames. Drain the same RESULT once before the host saves.
   function finishLostVictory() {
-    if (!bossStage || !['PLAY','PAUSE'].includes(root.dataset.state) || sim?.getState().relay?.boss?.action!=='DOWN' || sim.getState().mode==='ENDED') return;
+    if (endingDirector) { endingDirector.stop(); return; }
+    if (!bossStage || !['PLAY','PAUSE'].includes(root.dataset.state) || !['DOWN','LOCK'].includes(sim?.getState().relay?.boss?.action) || sim.getState().mode==='ENDED') return;
     const input={dash:true};
     replayRecorder?.record(input);
     sim.step(input);
@@ -1665,6 +1676,39 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     next.style.transform=reducedMotion?'':`scale(${.75+.32*pop-.07*ease((strike-.14)/.34)})`;
   }
 
+  function drawRescue(boss) {
+    const f=boss.rescue, u=rescueTime(boss);
+    if(!rescuePanel) {
+      const sheet=el('div','da-rescue'), bar=el('div','da-rescue__bar','1 HP');
+      const box=el('div','da-rescue__box'), who=el('strong',''), line=el('span','');
+      box.setAttribute('role','status');
+      box.append(who,line);
+      const lord=el('img','da-rescue__lord');
+      lord.alt='';
+      lord.src=storyVnPortrait('lord','calm',null,undefined,'reach').src;
+      sheet.append(bar,lord,box);
+      overlay.before(sheet);
+      rescuePanel={sheet,bar,box,who,line,lord};
+    }
+    const {bar,box,who,line,lord}=rescuePanel;
+    // The expelled spiral resolves into the same figure seen in the next scene.
+    const reveal=Math.min(1,Math.max(0,(u-3.14)/.37));
+    lord.style.opacity=String(reveal);
+    if(reveal && !reducedMotion) lord.style.transform='translate(-50%,-50%) scale('+(.8+.2*reveal)+')';
+    const key=u>=3.76?'SAFE':u>=2.75?'':u>=1.37?'OUT':u>=0?'FREE':
+      f.tick>=390?'REPLY':f.tick>=335?'TAPS':f.tick>=213?'NAME':f.tick>=139?'LOCK':f.tick<69?'BLOCK':'';
+    const id=key+f.knocks;
+    if(box.dataset.beat===id) return;
+    box.dataset.beat=id;
+    const copy=name=>storyStageText('RESCUE_'+name,getLocale());
+    const voice=key==='LOCK'||key==='NAME'?'LORD':key==='FREE'||key==='OUT'?'DRAGON':'';
+    bar.hidden=u>=2.75;
+    box.hidden=!key;
+    box.dataset.voice=voice;
+    who.textContent=voice?copy(voice):'';
+    line.textContent=key==='REPLY'?storyStageText('NM_ST6_6_DEFEAT_15',getLocale())+'  '+f.knocks+'/2':key?copy(key):'';
+  }
+
   function bossClock(state) {
     const boss=state.relay?.boss;
     if(!boss) return;
@@ -1672,7 +1716,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const down=boss.action==='DOWN', time=boss.age/.60;
     const rising=boss.action==='TRANSFORM';
     if(lamp && campaign.mechanic.rage) drawRisePage(boss);
-    for (const node of [hud,touch,performanceStrip]) node.style.visibility=down||rising?'hidden':'';
+    if(boss.rescue && state.mode!=='ENDED') drawRescue(boss);
+    for (const node of [hud,touch,performanceStrip]) node.style.visibility=down||rising||boss.rescue?'hidden':'';
     if(lamp) {
       field.style.background=down?'black':'';
       const canvas=field.querySelector('canvas');
@@ -1783,6 +1828,16 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'SUDDEN_DEATH': audio?.play('warn'); banner(t('relay.suddenDeathShort'), 'warn', 2000); break;
         // STAGE_MECHANICS_20261215: the stage's rule is named as the fight opens; a patch or thorn row that grows back is heard.
         case 'BOSS_BEAT':
+          if(lamp && event.beat==='LOCK') {
+            releaseInputs();
+            replies=0;
+            // settleBossTier flushes the canonical Journey save synchronously.
+            // Keep its receipt for the card. A replay never earns a second one.
+            if(root.dataset.state==='PLAY' && !spectatorEverUsed && !rescueWin) {
+              try { rescueWin=onCampaignResult?.(event.victory); }
+              catch(error) { console.warn('Journey lock save unavailable',error); }
+            }
+          }
           if (lamp && event.beat==='BREAK') {
             releaseInputs();
             if (campaign.mechanic.rageMusic) music?.setScene(campaign.mechanic.rageMusic,`arena:${matchId}`,'arena-rage');
@@ -2158,7 +2213,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
   }
   function frameBody(ticker) {
-    if (!sim || !scene) return;
+    if (!sim || !scene || endingDirector) return;
     // Review stage (loopback QA): the clock only moves through __dataArenaQA.review.step().
     if (reviewFrozen) return;
     // A pad's Menu button also resumes (the input is not built while paused).
@@ -2182,6 +2237,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         const filmBefore = sim.getState().relay?.performance;
         const inp = buildInput();
         if (bossStage && bossInterlude()) {
+          if(sim.getState().relay.boss.rescue) {
+            inp.fire=replies>0;
+            if(inp.fire) replies--;
+          }
           inp.dash=skipBeat;
           skipBeat=false;
         }
@@ -2330,8 +2389,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const clean = action => { try { action(); } catch (error) { console.error("DATA_ARENA_CLEANUP_FAILED", error); } };
     clean(() => { if (tickerCallback && stage) stage.app.ticker.remove(tickerCallback); });
     tickerCallback = null;
-    risePage?.sheet.remove();
-    risePage=null;
+    if (bossStage) {
+      endingDirector?.stop();
+      rescuePanel?.sheet.remove();
+      rescuePanel=rescueWin=null;
+      replies=0;
+      risePage?.sheet.remove();
+      risePage=null;
+    }
     const resources = [scene, environment, interactionArt];
     scene = null; environment = null; interactionArt = null;
     audio?.quiet?.(null);
@@ -3815,7 +3880,41 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     panel.append(prizes);
   }
 
+  // These tiers are unlocked after the main line. Replay the existing
+  // stage and chapter without a second chapter claim or a second knock.
+  async function playRescueEnding({partnerId:id}) {
+    const lost=()=>signal.aborted || stage?.contextLost || !stage?.app.ticker.started;
+    if(lost()) return;
+    const entry=entryOf('RELAY',id);
+    const owned=progress?.ownedInstances?.find(p=>p.instanceId===entry?.instanceId);
+    const member=cast.partners.find(p=>p.partnerId===id);
+    const params={partner:owned?.displayName || member?.name || '', tamer:progress?.trainerName ?? '',
+      partnerSpecies:Number(member?.speciesId?.slice(8))};
+    const prior=root.style.visibility;
+    root.inert=true;
+    try {
+      const [{createStoryVnDirector},{storyStageScene},{playStoryVnCue}]=await Promise.all([
+        import('../presentation/story/storyVnDirector.js'),import('../data/storyStages.js'),import('../presentation/story/storyVnAudio.js')
+      ]);
+      if(lost()) return;
+      root.style.visibility='hidden';
+      const output=()=>audioBus?.output('sfx');
+      endingDirector=createStoryVnDirector({ticker:stage.app.ticker,locale:getLocale(),reducedMotion,speciesName,
+        output,music,cue:name=>playStoryVnCue(name,output())});
+      const after=await endingDirector.playScene({id:'6-6:after',stageId:'6-6',part:'after',title:campaign.title,
+        beats:storyStageScene('6-6','after')},params);
+      if(after.outcome==='completed' && !lost()) await endingDirector.play('vn3-c6',params);
+    } catch(error) { console.warn('Journey ending unavailable',error); }
+    finally {
+      endingDirector=null;
+      root.inert=false;
+      root.style.visibility=prior;
+      if(!signal.aborted) music?.setScene('victory',`arena-result:${matchId}`);
+    }
+  }
   function showResult(fromReplay = false) {
+    rescuePanel?.sheet.remove();
+    rescuePanel=null;
     if (bossStage) scene?.retireBoss?.();
     if (!fromReplay) {
       result = sim.getState().result;
@@ -3843,7 +3942,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // A replay ends on the card its own fight earned.
     let campaignOutcome = fromReplay ? lastCampaignOutcome : null;
     if (!skipScoring && campaign && typeof onCampaignResult === "function") {
-      try { campaignOutcome = onCampaignResult({ outcome: result.outcome, timeSeconds: result.timeSeconds, fainted: result.relayFainted ?? 0 }); } catch { campaignOutcome = null; }
+      try { campaignOutcome = rescueWin ?? onCampaignResult({ outcome: result.outcome, timeSeconds: result.timeSeconds, fainted: result.relayFainted ?? 0 }); } catch { campaignOutcome = null; }
     }
     lastCampaignOutcome = campaignOutcome;
     if (!skipScoring && !campaign && result.outcome === "VICTORY" && typeof onVictory === "function") {
@@ -3929,6 +4028,15 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
     actions.append(retry, button("da-btn", t(campaign ? "room.team" : "result.change"), () => { spectatorEverUsed = false; void releaseMatch({ keepCast: true, keepEffects: true, keepAudio: true }); showSelect(); }, signal), button("da-btn da-btn--quiet", campaign?.exitLabel?.() ?? t("result.exit"), () => close(), signal));
     panel.append(actions, el("p", "da-fineprint", t(wasSpectator ? "spectator.resultNote" : (saved ? "result.recordNote" : "result.recordOff"))));
+    const rescue=sim.getState().relay?.boss?.rescue;
+    if(rescue && !skipScoring && !rescue.skipped) {
+      sawRescue=true;
+      try { localStorage.setItem('arena:lamp-rescue','1'); } catch {}
+      void playRescueEnding(rescue).finally(()=>{
+        if(!signal.aborted && root.dataset.state==='RESULT') { showOverlay(panel); syncPanel?.play(); }
+      });
+      return;
+    }
     // A short beat so the crowd reaction and the last hit read before the panel.
     setTimeout(() => { if (!signal.aborted && root.dataset.state === "RESULT") { showOverlay(panel); syncPanel?.play(); } }, 900);
   }
