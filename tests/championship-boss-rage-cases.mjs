@@ -88,7 +88,7 @@ test('one transition, fixed clock, no victory at the first zero and one result o
       assert.equal(r.hitFlash,0);
       assert.equal(r.hurtTimer,0);
       const at=s.tournament.roundTime,hp=p.hp;
-      for(let i=0;i<(skip?16:168);i++){
+      for(let i=0;i<(skip?16:336);i++){
         sim.step({fire:true,ult:true,cast:1,dash:i===0&&skip});
         assert.equal(p.hp,hp);assert.equal(s.tournament.roundTime,at);
         assert.ok(r.hp===0 || r.hp===second);
@@ -99,6 +99,41 @@ test('one transition, fixed clock, no victory at the first zero and one result o
       r.hp=0;sim.step({});sim.step({dash:true});
       assert.equal(s.result.outcome,'VICTORY');
     }
+  }
+});
+
+test('rise, five lights, accelerating pulses and panel precede control, even on a late skip',()=>{
+  for(const skipAt of [-1,1,95,180,230,270]){
+    const {sim,s,b,r,p}=battle();
+    r.hp=0;
+    sim.step({});
+    const beats=[], ticks=[];
+    const hp=p.hp, clock=s.tournament.roundTime;
+    for(let i=0;i<=336;i++){
+      if(i) sim.step({fire:true,cast:1,moveX:1,dash:i===skipAt});
+      for(const e of sim.drainEvents()) if(e.type==='BOSS_BEAT'){
+        beats.push(e.beat);
+        if(e.beat==='PULSE') ticks.push(i);
+      }
+      assert.equal(p.hp,hp);
+      assert.equal(s.tournament.roundTime,clock);
+      if(b.rage) break;
+      assert.equal(b.action,'TRANSFORM');
+      assert.ok(!b.warning && !b.impact && !b.move && !p.cast);
+      assert.equal(!!b.upright, i>=251 || (skipAt>0 && i>=skipAt));
+    }
+    assert.ok(b.rage);
+    assert.equal(r.hp,972);
+    assert.equal(beats.filter(k=>k==='STAND').length,1);
+    assert.equal(beats.at(-1),'READY');
+    if(skipAt<0){
+      assert.deepEqual(beats.slice(beats.indexOf('BREAK')),['BREAK','RISE','DRAW','CLOSE','PULSE','PULSE','PULSE','UNFOLD','DUCK','STAND','HIGH','LOW','READY']);
+      assert.deepEqual(ticks,[156,183,203]);
+    } else {
+      assert.deepEqual(beats.slice(beats.indexOf('SKIP')),skipAt<251?['SKIP','STAND','READY']:['SKIP','READY']);
+    }
+    sim.step({moveX:1});
+    assert.ok(s.tournament.roundTime>clock);
   }
 });
 

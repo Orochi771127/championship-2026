@@ -1,5 +1,18 @@
 // The simulation, renderer and accessibility tests all consume the same
 // clipped polygons. Damage tests the ground contact point, never sprite bounds.
+// Seconds on the paused encounter clock. Last Breath of Heaven, downbeat
+// 0.114 + 8 * 0.5 plus four ticks for the measured media start lag.
+export const LAMP_RISE = Object.freeze({
+  push: .32, drink: 1.1, pulses: Object.freeze([2.60, 3.05, 3.37]),
+  panel: 3.6, burst: 251/60, exit: 5.1, end: 5.6
+});
+const riseBeats = [
+  [LAMP_RISE.push,'RISE'], [LAMP_RISE.drink,'DRAW'], [1.77,'CLOSE'],
+  ...LAMP_RISE.pulses.map((at,i)=>[at,'PULSE',i]),
+  [LAMP_RISE.panel,'UNFOLD'], [LAMP_RISE.burst-.1,'DUCK'],
+  [LAMP_RISE.burst,'STAND'], [LAMP_RISE.exit,'HIGH'], [5.37,'LOW']
+];
+
 const TAU = 2 * Math.PI;
 const point = (p, a, d) => ({ x: p.x + Math.cos(a)*d, y: p.y + Math.sin(a)*d });
 const bearing = (p, q) => Math.atan2(q.y-p.y, q.x-p.x);
@@ -406,20 +419,25 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     if (!state.reserve || state.rage) return false;
     state.warning=state.impact=state.nextLamp=null;
     state.endured=false;
-    enter('TRANSFORM',2.8);
+    state.move=null;
+    enter('TRANSFORM',LAMP_RISE.end);
     cue('BREAK');
     return true;
   }
   function transformStep(dt,skip) {
     const before=state.age;
-    if (skip && before<2.55) { state.skippedRise=true; state.age=2.55; cue('SKIP'); }
+    const skipTo=LAMP_RISE.end-.25;
+    if (skip && before<skipTo) { state.skippedRise=true; state.age=skipTo; cue('SKIP'); }
     else state.age+=dt;
-    state.left=Math.max(0,2.8-state.age);
-    state.upright=state.age>=1.15-1e-8;
-    for (const [at,beat] of [[.35,'DRAW'],[1.05,'CLOSE'],[1.25,'UNFOLD'],[2,'DUCK'],[2.1,'STAND'],[2.42,'HIGH'],[2.68,'LOW']]) {
+    state.left=Math.max(0,LAMP_RISE.end-state.age);
+    for (const [at,beat,part] of riseBeats) {
       if (before>=at-1e-8 || state.age<at-1e-8) continue;
-      if (beat==='STAND') { body.hp=body.maxHp=state.reserve; state.reserve=0; }
-      if (!state.skippedRise || beat==='STAND') cue(beat);
+      if (beat==='STAND') {
+        state.upright=true;
+        body.hp=body.maxHp=state.reserve;
+        state.reserve=0;
+      }
+      if (!state.skippedRise || beat==='STAND') cue(beat,part);
     }
     if (state.left>1e-8) return;
     state.rage=true;

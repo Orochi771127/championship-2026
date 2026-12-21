@@ -1,4 +1,4 @@
-import { lampField, lampKit, lampMoves, lampPose, lampLife, darkHit } from './dataArenaBossLamp.js';
+import { lampField, lampKit, lampMoves, lampPose, lampLife, lampShade, darkHit } from './dataArenaBossLamp.js';
 import { spearField, spearKit, spearMoves, spearPose, spearLife, farHit } from './dataArenaBossSpear.js';
 import { oathField, oathKit, oathMoves, oathPose, oathShield, iceWeather, shieldFront } from './dataArenaBossOath.js';
 import { conquestPose, conquestEffects, playerWard, tierFlakes } from './dataArenaBossConquest.js';
@@ -375,6 +375,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       const sweep=w?.shape==='ALL' && battle.action!=='DOWN';
       // Reserve these stamps before the optional scenery spends the pool.
       // The contact cel (2/6) and the fragments share the struck body's anchor.
+      if (battle.action==='TRANSFORM') wound=hit=block=null;
       if (wound && time-wound.time>=.28) wound=null;
       if (wound) {
         const t=clamp((time-wound.time)/.28), sign=wound.side;
@@ -402,7 +403,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
         }
       }
       if(field===lampField) {
-        if(backdrop) backdrop.tint=battle.action==='DOWN'||sweep?0xffffff:[0xffffff,0x9c9abb,0x393552][battle.phase-1];
+        if(backdrop) backdrop.tint=battle.action==='DOWN'||sweep?0xffffff:lampShade(battle);
         lampLife(g,body,time,hit,block);
       } else if(field===spearField) {
         if(backdrop) backdrop.tint=battle.phase<3 || battle.action==='DOWN' || sweep ? 0xffffff : 0xc8a4b3;
@@ -443,9 +444,9 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       if (reward) rewardGlint(g,kit,player,(time-reward.time)/.44);
       if(hit && time-hit.time>=.29) hit=null;
       if(kit===lampKit || kit===oathKit || kit===spearKit) {
-        if(battle.action!=='DOWN') playerWard(g);
+        if(battle.action!=='DOWN' && battle.action!=='TRANSFORM') playerWard(g);
       } else if (battle.action!=='DOWN') conquestEffects(g,kit,body,time,opening,hit);
-      if(field!==spearField || !battle.submerged) tierFlakes(g,body,time);
+      if(battle.action!=='TRANSFORM' && (field!==spearField || !battle.submerged)) tierFlakes(g,body,time);
       mat?.flush(battle,time,view);
       peak=Math.max(count,peak);
     },

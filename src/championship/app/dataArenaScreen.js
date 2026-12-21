@@ -39,7 +39,7 @@ import { RELAY_ROSTER, relayPartner } from '../modes/dataArena/dataArenaRelayRos
 import { bossArtSources, prepareBossPacks } from '../presentation/dataArena/dataArenaBossArt.js';
 import { lampField, lampAudioClock } from '../presentation/dataArena/dataArenaBossLamp.js';
 import { oathField, knockTimes, shieldFront } from '../presentation/dataArena/dataArenaBossOath.js';
-import { bossContains } from '../modes/dataArena/dataArenaBossFight.js';
+import { bossContains, LAMP_RISE } from '../modes/dataArena/dataArenaBossFight.js';
 import { bossSound } from '../presentation/dataArena/dataArenaBossView.js';
 import { RELAY_MAP_IDS } from '../modes/dataArena/dataArenaRelayMaps.js';
 import { databaseHeroPortrait, databaseHeroFace } from '../presentation/databaseHeroPortraits.js';
@@ -279,7 +279,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
   function skipInterlude() {
     const action=sim.getState().relay.boss.action;
-    if (action==='TRANSFORM' && !sawRise && matchId<2) return;
+    if (action==='TRANSFORM' && !sawRise) return;
     releaseInputs();
     skipBeat=true;
   }
@@ -1622,12 +1622,57 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const relayFilmed = () => gameMode === "RELAY" && relayTrial;
   const oath=bossStage && campaign.mechanic.field===oathField;
   let bossLandingPlayed=false, knocks=0, lastWick=0;
+  // An illustrated page on the existing HUD. Load the two approved portraits
+  // only for this encounter. The sim owns every cut, including pause and skip.
+  let risePage;
+  function drawRisePage(boss) {
+    if(!risePage) {
+      const sheet=el('div','da-rise');
+      sheet.setAttribute('aria-hidden','true');
+      const frame=el('div','da-rise__frame');
+      const portrait=(index,part)=>{
+        const art=databaseHeroPortrait(index);
+        const img=el('img','da-rise__'+part);
+        img.alt='';
+        img.draggable=false;
+        img.src=art.src;
+        return img;
+      };
+      const old=portrait(222,'old'), next=portrait(230,'new');
+      const slit=el('div','da-rise__slit');
+      slit.append(portrait(230,'eye'));
+      const burst=el('div','da-rise__burst');
+      frame.append(old,burst,slit,next);
+      sheet.append(frame);
+      overlay.before(sheet);
+      risePage={sheet,frame,old,next,slit,burst};
+    }
+    const {sheet,frame,old,next,slit,burst}=risePage;
+    const t=boss.age;
+    const hide=boss.action!=='TRANSFORM' || !!boss.skippedRise || t<LAMP_RISE.panel;
+    if(sheet.hidden!==hide) sheet.hidden=hide;
+    if(sheet.hidden) return;
+    const ease=u=>1-(1-Math.max(0,Math.min(1,u)))**3;
+    const enter=ease((t-LAMP_RISE.panel)/.2), leave=ease((t-LAMP_RISE.exit)/.24);
+    const strike=t-LAMP_RISE.burst, pop=ease(strike/.14);
+    sheet.style.opacity=String(enter*(1-leave));
+    frame.style.transform=reducedMotion?'':`translateX(${-12*(1-enter)+9*leave}%)`;
+    old.style.transform=reducedMotion?'scaleX(-1)':`translateX(${-12*pop}%) scaleX(-1)`;
+    slit.style.opacity=String(ease((t-LAMP_RISE.panel-.12)/.2));
+    const reveal=reducedMotion?ease(strike/.24):(boss.upright ? 1 : 0);
+    next.style.opacity=String(reveal);
+    burst.style.opacity=String(.48+.52*reveal);
+    next.style.transform=reducedMotion?'':`scale(${.75+.32*pop-.07*ease((strike-.14)/.34)})`;
+  }
+
   function bossClock(state) {
     const boss=state.relay?.boss;
     if(!boss) return;
     if(lamp) lampAudioClock(audio,boss);
     const down=boss.action==='DOWN', time=boss.age/.60;
-    for (const node of [hud,touch,performanceStrip]) node.style.visibility=down?'hidden':'';
+    const rising=boss.action==='TRANSFORM';
+    if(lamp && campaign.mechanic.rage) drawRisePage(boss);
+    for (const node of [hud,touch,performanceStrip]) node.style.visibility=down||rising?'hidden':'';
     if(lamp) {
       field.style.background=down?'black':'';
       const canvas=field.querySelector('canvas');
@@ -2285,6 +2330,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const clean = action => { try { action(); } catch (error) { console.error("DATA_ARENA_CLEANUP_FAILED", error); } };
     clean(() => { if (tickerCallback && stage) stage.app.ticker.remove(tickerCallback); });
     tickerCallback = null;
+    risePage?.sheet.remove();
+    risePage=null;
     const resources = [scene, environment, interactionArt];
     scene = null; environment = null; interactionArt = null;
     audio?.quiet?.(null);
@@ -2548,15 +2595,29 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         updateHud();
         measureHill();
         scene.warmBoss(campaign.mechanic);
+        if(lamp && campaign.mechanic.rage) {
+          // Prime the same composited layers as the reveal, underneath loading.
+          drawRisePage({action:'TRANSFORM',age:LAMP_RISE.burst+.1,upright:true});
+          risePage.sheet.style.opacity='.01';
+          await owner.wait(Promise.allSettled(Array.from(risePage.frame.querySelectorAll('img'),img=>img.decode?.())));
+        }
         // Rasterise a pressed key, the pie mask and digits during loading.
         key.classList.add('is-cooling','is-pressed');
         key.classList.remove('is-ready','is-inrange-ready');
         setCool(key,.92);
         if(meta) meta.textContent='3';
         if(touchActive) moveStick.base.hidden=false;
+        // Sample both sides of the reveal. A single still leaves the first
+        // translucent composition to compile during the music downbeat.
+        const riseSamples=[3.62,3.7,3.83,3.98,4.25,4.36];
         await owner.wait(new Promise(resolve=>{
           let frames=0;
           wait=()=>{
+            if(risePage && frames<riseSamples.length) {
+              const age=riseSamples[frames];
+              drawRisePage({action:'TRANSFORM',age,upright:age>=LAMP_RISE.burst});
+              risePage.sheet.style.opacity='.01';
+            }
             if(++frames===3) { key.classList.remove('is-pressed'); setCool(key,.42); }
             if(frames===6) resolve();
           };
@@ -2564,6 +2625,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         }));
       } finally {
         if(wait) ticker.remove(wait);
+        if(risePage) risePage.sheet.hidden=true;
         key.className=oldClass;
         key.style.setProperty('--cool',oldCool);
         if(meta) meta.textContent=oldText;

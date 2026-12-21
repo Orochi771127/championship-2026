@@ -1,4 +1,4 @@
-import { lampField, lampGesture, darkHit } from './dataArenaBossLamp.js';
+import { lampField, lampGesture, lampFrame, lampFlash, darkHit } from './dataArenaBossLamp.js';
 import { spearField, spearGesture, farHit } from './dataArenaBossSpear.js';
 // Data Arena -- the PixiJS scene on the one Championship stage.
 //
@@ -22,7 +22,7 @@ import { voltInkRays } from "./dataArenaVoltPixelArt.js";
 import { DATA_ARENA_TERRAIN, DATA_ARENA_SCAN, DATA_ARENA_BEACON, DATA_ARENA_GRID_RULES } from "../../modes/dataArena/dataArenaConfig.js";
 import { mixColor } from "../battleFx/battleFxLayer.js";
 import { oathField, oathGesture, shieldFront } from './dataArenaBossOath.js';
-import { bossWarning } from '../../modes/dataArena/dataArenaBossFight.js';
+import { bossWarning, LAMP_RISE } from '../../modes/dataArena/dataArenaBossFight.js';
 import { conquestGesture, fallRate } from './dataArenaBossConquest.js';
 import { createBossArt } from './dataArenaBossArt.js';
 import { bossPose, drawBossEdge, tideGesture, lavaGesture, breathAngle } from './dataArenaBossView.js';
@@ -1664,7 +1664,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         syncFlash((hurtFlash || windupSheen > 0) && !reducedMotion,
           hurtFlash ? clamp(Math.max(flash - 0.09, blinkBright ? 0.065 : 0) * 10, 0.45, 0.92) : windupSheen);
         if (impactFlashTimer > 0 && impactStyle && rich && !reducedMotion) { if (impactStyle === 'black') syncFlash(true, 1); else sprite.tint = 0x000000; }
-        if(body.zoneBoss && body.hp<=0) syncFlash(false,0);
+        if(body.zoneBoss && body.hp<=0) {
+          const pulse=!reducedMotion && state.relay.boss.action==='TRANSFORM' ? lampFlash(state.relay.boss.age) : 0;
+          syncFlash(pulse>0,pulse);
+        }
         if(body.zoneBoss && state.relay.boss.submerged) {
           const b=state.relay.boss;
           // AW04 crosses the top edge on takeoff and re-entry. Its only
@@ -4307,6 +4310,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       aim: state.laser.firing ? { x: state.laser.x1, y: state.laser.y1 } : null, threat,
       opponent: MAP.bossCourt ? state.rivals[0] : state.rivals.find((rival) => rival.active !== false && rival.hp > 0) ?? null, spectator: spectatorCamera, lift: stageCamLift, insets: hudInsets,
       overview: state.gameMode === "RELAY" && state.tournament?.status === "INTRO" });
+    if(state.relay?.boss?.action==='TRANSFORM') view=lampFrame(view,viewport,state.relay.boss,reducedMotion);
     world.scale.set(view.zoom); world.position.set(view.x, view.y);
     for (const { strip,h,v } of outskirts) {
       strip.visible = (!h || (h < 0 ? view.x > 0 : view.x + worldWidth * view.zoom < viewport.width))
@@ -4463,6 +4467,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       if (landscapeRelay && !rival.zoneBoss && rival.active !== false && rival.hp > 0) placeVitals(vitals[1], actorView, rival, viewport, realDt);
       if ((rival.vortexHeld ?? 0) > 0) actorView.sprite.rotation = Math.sin(elapsed * 22) * 0.45;
       actorView.sprite.tint = statusTint(rival, rival.hitFlash > 0 && !(rival.zoneBoss && (reducedMotion || rival.hp<=0)) ? 0xff9a9a : 0xffffff);
+      if(rival.zoneBoss && !reducedMotion && state.relay.boss.action==='TRANSFORM') {
+        const t=state.relay.boss.age;
+        if(t>=LAMP_RISE.pulses[0]-.12 && t<LAMP_RISE.panel) actorView.sprite.tint=0x394671;
+      }
       if (state.gameMode === 'RELAY' && !(rival.zoneBoss && state.relay.boss.submerged) && !(impactFlashTimer > 0 && impactStyle)) drawArenaStatus(`rival:${rival.id}`, rival, actorView, actorView.role ?? 'RIVAL', state.rivals.indexOf(rival) + 1);
       actorView.setHealth(rival.active === false ? 0 : rival.hp / rival.maxHp);
     }
