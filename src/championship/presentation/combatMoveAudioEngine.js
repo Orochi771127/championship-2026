@@ -474,7 +474,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
     }
   }
 
-  let hush = null, releaseMusic = null, clicks = 0;
+  let hush = null, releaseMusic = null, clicks = 0, bossWarning = false;
   function playLamp(distance = 0) {
     return admitVoice("lamp", 0, (g, t) => {
       const level = .82 ** distance;
@@ -511,7 +511,9 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
     }
     lastByKey.set(key, gateClock);
     // Sqrt concurrent-voice auto-ducking (prevents rapid combo loudness spikes!)
-    const duck = 1 / Math.sqrt(1 + 0.35 * active);
+    // Leave room for the warning. Keep a clean single hit and all defensive cues intact.
+    const combo = key === 'cue:combo' || (active > 0 && /^imp:(light|medium|heavy|crit)$/.test(key));
+    const duck = (bossWarning && combo ? 10 ** (-4 / 20) : 1) / Math.sqrt(1 + 0.35 * active);
     const end = buildFn(graph, t, duck);
     const dur = Math.max(0.04, end - t);
     voiceEnds.push(gateClock + dur);
@@ -1033,14 +1035,24 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
     laser.filter.frequency.setTargetAtTime(900 + heatShare * 2600, t, 0.05);
   }
 
-  function suspend() {
-    if (laser && ctx) laser.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.02);
+  function suspend(clearTransient = false) {
+    if (clearTransient === true) {
+      // A skipped encounter must not leave scheduled tails playing over the next beat.
+      // The next cue lazily creates a fresh mix on the same AudioContext.
+      quiet(null);
+      clearVoices();
+    } else if (laser && ctx) laser.gain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.02);
   }
 
   function dispose() {
     if (disposed) return;
     quiet(null);
     disposed = true;
+    clearVoices();
+  }
+
+  function clearVoices() {
+    bossWarning = false;
     voiceEnds.length = 0;
     strokes.clear();
     lastByKey.clear();
@@ -1057,6 +1069,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
     play: playCue,
     playLamp,
     quiet,
+    setBossWarning(active) { bossWarning = Boolean(active); },
     playCue,
     playWindup,
     playMove,

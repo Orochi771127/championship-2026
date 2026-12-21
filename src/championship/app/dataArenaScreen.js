@@ -37,7 +37,7 @@ import { juicyPresentationEnabled } from "../presentation/juicy/juicyArt.js";
 
 import { RELAY_ROSTER, relayPartner } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { bossArtSources, prepareBossPacks } from '../presentation/dataArena/dataArenaBossArt.js';
-import { lampField, lampAudioClock, darkHit } from '../presentation/dataArena/dataArenaBossLamp.js';
+import { lampField, lampAudioClock } from '../presentation/dataArena/dataArenaBossLamp.js';
 import { oathField, knockTimes, shieldFront } from '../presentation/dataArena/dataArenaBossOath.js';
 import { bossContains } from '../modes/dataArena/dataArenaBossFight.js';
 import { bossSound } from '../presentation/dataArena/dataArenaBossView.js';
@@ -80,6 +80,9 @@ import { BATTLE_FX_PALETTES } from "../presentation/battleFx/battleFxPalettes.js
 import { createGamepadInputMapper, GAMEPAD_PROMPTS, RELAY_FOUR_MOVE_GAMEPAD_BINDINGS, RELAY_FOUR_MOVE_PROMPTS } from "./gamepadInputMapper.js";
 
 const STEP_MS = DATA_ARENA_STEP_SECONDS * 1000;
+// 6-6's transformation plays whole the first time it is seen on this page; after that a tap skips it. The save has one
+// writer (ChampionshipPersistentSavePort), so the mark lives here and a reload shows it whole once more.
+const LAMP_SEEN = { rise: false };
 const MOVE_KEYS = Object.freeze({ KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] });
 const GAME_KEYS = new Set([...Object.keys(MOVE_KEYS), "Digit5", "KeyV", "Space", "ShiftLeft", "ShiftRight", "Tab", "KeyQ", "KeyE", "KeyR", "KeyF", "KeyC", "KeyB",
   "KeyG", "KeyT", "KeyJ", "KeyK", "KeyL", "KeyX", "Escape", "KeyP", "Digit1", "Digit2", "Digit3", "Digit4"]);
@@ -270,6 +273,18 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const slotKeyLabel = slot => gameMode === "RELAY" ? SLOT_KEYS[slot].split("·")[1] : SLOT_KEYS[slot];
   if (campaign) { gameMode = "RELAY"; relayArenaId = campaign.field; }
   const bossStage = campaign?.mechanic?.kind === 'BOSS';
+  const lamp=bossStage && campaign.mechanic.field===lampField;
+  let skipBeat=false, padDashWas=false;
+  function bossInterlude() {
+    const st=sim?.getState();
+    return st?.tournament?.status==='INTRO' || ['DOWN','TRANSFORM'].includes(st?.relay?.boss?.action);
+  }
+  function skipInterlude() {
+    const action=sim.getState().relay.boss.action;
+    if (action==='TRANSFORM' && !LAMP_SEEN.rise) return;
+    releaseInputs();
+    skipBeat=true;
+  }
   const campaignTeam = bossStage ? campaign.rivals.filter(r => r.speciesId === campaign.mechanic.speciesId) : campaign?.rivals;
   const campaignCast = campaign ? campaignTeam.map((r) => cast.partners.find((p) => p.speciesId === r.speciesId) ?? null) : null;
   const rivalName = (rivalId) => cast.rivals.find((rival) => rival.rivalId === rivalId)?.name
@@ -526,8 +541,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
   window.addEventListener("keydown", (event) => {
     if (isChoiceDialogOpen()) return; // the keys belong to the question over the match
-    if (bossStage && root.dataset.state==='PLAY' && sim?.getState().tournament?.status==='INTRO') {
-      latch.dash=true; event.preventDefault(); return;
+    if (bossStage && root.dataset.state==='PLAY' && bossInterlude() && event.code!=='Escape' && event.code!=='KeyP') {
+      if (!GAME_KEYS.has(event.code) || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (!event.repeat) skipInterlude();
+      event.preventDefault();
+      return;
     }
     if (padFamily && GAME_KEYS.has(event.code)) setPadFamily(null);
     if (!GAME_KEYS.has(event.code)) return;
@@ -608,12 +626,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     let skipPointer;
     root.addEventListener("pointerdown", event => {
       skipPointer=null;
-      if (root.dataset.state !== 'PLAY' || sim?.getState().tournament?.status !== 'INTRO' ||
-          event.target.closest('.da-overlay, .da-rotate-live')) return;
+      if (root.dataset.state !== 'PLAY' || !bossInterlude() ||
+          event.target.closest('.da-overlay, .da-rotate-live, .da-hud__pause')) return;
       skipPointer=event.pointerId;
       event.preventDefault();
       event.stopPropagation();
-      latch.dash = true;
+      skipInterlude();
     }, { signal, capture:true });
     root.addEventListener("click", event => {
       if (skipPointer==null || event.pointerId!==skipPointer) return;
@@ -766,7 +784,21 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   root.addEventListener("pointerup", endTouch, { signal });
   root.addEventListener("pointercancel", endTouch, { signal });
 
+  // Victory is irrevocable at DOWN. A lost canvas cannot tick the
+  // remaining frames. Drain the same RESULT once before the host saves.
+  function finishLostVictory() {
+    if (!bossStage || !['PLAY','PAUSE'].includes(root.dataset.state) || sim?.getState().relay?.boss?.action!=='DOWN' || sim.getState().mode==='ENDED') return;
+    const input={dash:true};
+    replayRecorder?.record(input);
+    sim.step(input);
+    handleEvents(sim.drainEvents());
+  }
+  if (bossStage) {
+    field.addEventListener('webglcontextlost',finishLostVictory,{capture:true,signal});
+    window.addEventListener('pagehide',finishLostVictory,{signal});
+  }
   document.addEventListener("visibilitychange", () => {
+    if (document.hidden) finishLostVictory();
     if (onlineMatch) { if (document.hidden) { releaseInputs(); audio?.suspend(); } roomLink.away(document.hidden); }
     else if (document.hidden) { releaseInputs(); audio?.suspend(); if (root.dataset.state === "PLAY") togglePause(true); }
     accumulator = 0;
@@ -860,9 +892,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // STAGE_MECHANICS_20261215: the stage's rule stays named on the HUD for the whole fight.
     if (campaign?.mechanic && campaign.mechanicLabel) {
       hudRefs.mechanic = el("div", "da-hud__weather da-hud__mechanic");
-      hudRefs.mechanic.append(el("b", "", campaign.mechanicLabel.name), el("span", "da-hud__mechanic-rule", campaign.mechanicLabel.rule));
+      hudRefs.mechanic.append(el("b", "", campaign.mechanicLabel.name), el("span", "da-hud__mechanic-rule", lamp ? "" : campaign.mechanicLabel.rule));
       hudRefs.mechanic.dataset.mechanic = campaign.mechanic.id;
-      hudRefs.mechanic.title = campaign.mechanicLabel.rule;
+      if(!lamp) hudRefs.mechanic.title = campaign.mechanicLabel.rule;
       center.append(hudRefs.mechanic);
     }
     const right = el("div", "da-hud__right");
@@ -903,6 +935,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
 
     hudRefs.boss.append(hudRefs.bossElement, hudRefs.powerNotice, hudRefs.bossName, ...(overheadVitals && !bossStage ? [] : [bossBar]), hudRefs.bossTeam, hudRefs.bossShield);
     if (bossStage) {
+      if (lamp && campaign.mechanic.rage) {
+        const seal=hudRefs.seal=el('i','da-rage-seal');
+        seal.setAttribute('aria-hidden','true');
+        seal.style.cssText='position:absolute;right:0;top:0;height:100%;width:19%;background:#1d5596;border:2px ridge #8adfff;box-sizing:border-box;pointer-events:none';
+        bossBar.append(seal);
+      }
       const face = el('span','da-boss__face');
       setActionPortrait(face, campaign.mechanic.speciesId, { still: true, lazy: false, snug: true, crop: 2.1 });
       hudRefs.boss.prepend(face);
@@ -1423,6 +1461,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       put("bossHp", hudRefs.bossFill, bossWidth, bossStage ? rival.hp / rival.maxHp : Math.round((rival.hp / rival.maxHp) * 200) / 200);
       const battle = snap.relay?.boss;
       if (battle) {
+        if (hudRefs.seal) {
+          const sealed=battle.reserve>0;
+          hudRefs.seal.hidden=!sealed;
+          hudRefs.seal.style.borderStyle=battle.action==='TRANSFORM'?'dashed':'ridge';
+          hudRefs.bossFill.style.background=sealed?'':'#45c6ff';
+          for (const mark of hudRefs.bossFill.parentNode.querySelectorAll('.da-gate-mark')) mark.hidden=!sealed;
+        }
         put('bossAction',hudRefs.boss,(node,value)=>{node.dataset.action=value;},battle.action);
         put('bossPhase',hudRefs.boss,(node,value)=>{node.dataset.phase=value;},battle.phase);
         put('bossShield',hudRefs.bossShield,bossStatus,battle.action==='REST' ? '×'+battle.multiplier : ['Ⅰ','Ⅱ','Ⅲ'][battle.phase-1]);
@@ -1560,7 +1605,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   function guardTiming(state) {
     const boss=state.relay?.boss, w=boss?.action==='WARN' ? boss.warning : null, p=state.player;
     const sweep=w?.shape==='ALL' && state.controlMode!=='AUTO';
-    if(sweep && !sweepTold) tellSweep();
+    if(sweep && !lamp && !sweepTold) tellSweep();
     const key=touchActive ? guardTouchButton : hudRefs.guard;
     const due=sweep && key && boss.left>0 && boss.left<=1.5 && !(p.guardCooldown>0) && bossContains(w,p);
     if(!due) { if(guardRing) guardRing.hidden=true; return; }
@@ -1577,15 +1622,33 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     guardRing.style.opacity=String(1-.4*k);
   }
   const relayFilmed = () => gameMode === "RELAY" && relayTrial;
-  const lamp=bossStage && campaign.mechanic.field===lampField;
   const oath=bossStage && campaign.mechanic.field===oathField;
-  let bossLandingPlayed=false, knocks=0, shieldFell=false;
+  let bossLandingPlayed=false, knocks=0, lastWick=0;
+  function bossClock(state) {
+    const boss=state.relay?.boss;
+    if(!boss) return;
+    if(lamp) lampAudioClock(audio,boss);
+    const down=boss.action==='DOWN', time=boss.age/.60;
+    for (const node of [hud,touch,performanceStrip]) node.style.visibility=down?'hidden':'';
+    if(lamp) {
+      field.style.background=down?'black':'';
+      const canvas=field.querySelector('canvas');
+      if(canvas) canvas.style.opacity=down?String(Math.max(0,1-(time<2.8?.15*Math.floor(Math.max(0,time-.32)/.51):.6+2*(time-2.8)))):'';
+    }
+    if(!down) return;
+    const id=campaign.mechanic.id;
+    if(!bossLandingPlayed && time>=({DUEL:.54,TIDE:1.12,FOOT:.74,SHIELD:.42,FARSIGHT:1.36,LAMP:.94})[id]) {
+      bossLandingPlayed=true;
+      audio?.cue?.(id);
+    }
+    if(lamp && time>=.83+.51*lastWick && lastWick<5) audio?.playLamp?.(++lastWick);
+  }
   // Follow the actual tier's countdown, including the first beat of
   // multipart attacks. A stalled/paused warning cannot repeat the cue.
   let releasedWarning = null;
   function bossRelease() {
     const boss = sim.getState().relay?.boss, w = boss?.warning;
-    if (!w || releasedWarning === w || (lamp && w.shape === 'ALL')) return;
+    if (!w || releasedWarning === w || (lamp && (boss.rage || w.shape === 'ALL'))) return;
     const left = w.parts ? w.parts[0].at - w.clock : boss.left;
     if (left > .16 || left <= 0) return;
     releasedWarning = w;
@@ -1676,7 +1739,17 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'DECOY_BREAK': audio?.playImpact({ guardBreak: true }); break;
         case 'SUDDEN_DEATH': audio?.play('warn'); banner(t('relay.suddenDeathShort'), 'warn', 2000); break;
         // STAGE_MECHANICS_20261215: the stage's rule is named as the fight opens; a patch or thorn row that grows back is heard.
-        case 'BOSS_BEAT': bossSound(audio,event,campaign?.mechanic?.field); break;
+        case 'BOSS_BEAT':
+          if (lamp && event.beat==='BREAK') {
+            releaseInputs();
+            if (campaign.mechanic.rageMusic) music?.setScene(campaign.mechanic.rageMusic,`arena:${matchId}`,'arena-rage');
+          }
+          if (lamp && event.beat==='READY') {
+            LAMP_SEEN.rise=true;
+            releaseInputs();
+          }
+          bossSound(audio,event,campaign?.mechanic?.field);
+          break;
         case 'STAGE_MECHANIC':
           if (event.phase === 'START' && campaign?.mechanicLabel) {
             if (event.kind === 'PATCHES') audio?.playMove({ archetype: 'GROUND_SPIKES', element: event.id === 'MUD' ? 'earth' : 'nature' });
@@ -1694,7 +1767,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'RIVAL_KO': if(!lamp) audio?.play('kill'); break;
         case 'RELAY_INTRO': {
           if (bossStage) {
-            bossLandingPlayed=shieldFell=sweepTold=false;
+            bossLandingPlayed=skipBeat=sweepTold=false; lastWick=0;
             knocks=0;
             if(lamp) audio?.playLamp?.();
             else if(!oath) audio?.play('slam');
@@ -1733,7 +1806,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'ARENA_PRESSURE': if (sim.grid.map.basaltPilot) break; tactical(t('arena.VENT.pressure'), { tone: 'warn', key: 'arena-pressure' }); break;
         case 'PROP_DESTROYED': if (gameMode === 'RELAY' && !sim.grid.map.basaltPilot) tactical(t('arena.coverBroken'), { tone: 'warn', key: 'cover-broken' }); break;
         case 'RELAY_END':
-          if(bossStage && event.winner==='player') audio?.play('shatter');
+          if(bossStage && event.winner==='player') {
+            audio?.cue?.('ENDING');
+          }
           releaseInputs(); break;
         case "LASER_HIT": audio?.play("hit"); break;
         case "ENEMY_KILLED": audio?.play("kill"); break;
@@ -1873,8 +1948,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           if(bossStage) {
             const strike = () => audio?.playBossStroke?.({ move:event.contact?.moveId ?? 'partner', pan:panOf(event.x) });
             if(lamp) {
-              const {player,relay}=sim.getState();
-              if(!darkHit(relay.boss,player)) strike();
+              if(!event.dark) strike();
               break;
             }
             if(oath) {
@@ -2063,6 +2137,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       while (accumulator >= STEP_MS && steps < maxSteps) {
         const filmBefore = sim.getState().relay?.performance;
         const inp = buildInput();
+        if (bossStage && bossInterlude()) {
+          // A pad's dash press skips like a key or a tap (the first transformation still plays whole).
+          if (inp.dash && !padDashWas) skipInterlude();
+          padDashWas=Boolean(inp.dash);
+          inp.dash=skipBeat;
+          skipBeat=false;
+        } else padDashWas=Boolean(inp.dash);   // only a fresh press inside the interlude skips it
         replayRecorder?.record(inp);
         netSync?.before();
         sim.step(inp);
@@ -2094,7 +2175,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     } else accumulator = 0;
     const events = sim.drainEvents();
     if (bossStage) bossRelease();
-    if (lamp) lampAudioClock(audio,sim.getState().relay?.boss);
+    if (bossStage) bossClock(sim.getState());
     if (events.length) handleEvents(events);
     const state = sim.getState();
     audio?.setLaser(state.laser.firing && root.dataset.state === "PLAY" && !paused, state.laser.heat / sim.stats.heatCapacity);
@@ -2106,16 +2187,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         knocks++;
         audio?.play('block');
       }
-      if(oath && boss?.action==='DOWN' && !shieldFell && boss.age>=.25) {
-        shieldFell=true;
-        audio?.play('block');
-      }
       guardTiming(state);
-      if(boss?.action==='DOWN' && !bossLandingPlayed && boss.age>=.5) {
-        bossLandingPlayed=true;
-        if(lamp) audio?.playLamp?.();
-        else audio?.play('slam');
-      }
     }
     scene.render(dtMs, paused || replayPaused || document.hidden);
     revealFightersUnderHud();
@@ -2154,7 +2226,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const rivalCast = campaignCast ? campaignCast.filter(Boolean) : draftCast ?? cast.rivals.slice(0, 3);
     const rivalForms = netTeam ? netTeam.bursts.flatMap(burst => [burst?.via, burst?.form]).filter(Number.isInteger).map(form => cast.partners.find(m => m.speciesId === `species-${String(form).padStart(3, '0')}`) ?? null) : gameMode === 'RELAY' ? rivalCast.map(r => { const form = burstFormsFor(Number(String(r.speciesId).split('-').at(-1))).find(f => f.tier === 1)?.form;
       return form === undefined ? null : cast.partners.find(m => m.speciesId === `species-${String(form).padStart(3, '0')}`) ?? null; }) : [];
-    const candidates = (gameMode === 'RELAY' ? [...cast.partners.filter(p => relayTeam.includes(p.partnerId)), ...relayTeam.flatMap(relayBurstMembers), ...rivalCast, ...rivalForms] : gameMode === "TOURNAMENT" ? [partner, ...cast.rivals] : [partner, cast.mate, cast.boss]).filter((member) => member?.art);
+    const candidates = (gameMode === 'RELAY' ? [...cast.partners.filter(p => relayTeam.includes(p.partnerId)), ...relayTeam.flatMap(relayBurstMembers), ...rivalCast, ...rivalForms, lamp && campaign.mechanic.rage && cast.partners.find(p=>p.speciesId==='species-230')] : gameMode === "TOURNAMENT" ? [partner, ...cast.rivals] : [partner, cast.mate, cast.boss]).filter((member) => member?.art);
     // A relay partner or burst form can also be a rival. Deduplicate before
     // starting parallel loads so one species always has one owning bundle.
     const wanted = [...new Map(candidates.map(member => [member.speciesId, member])).values()];
@@ -2220,7 +2292,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const resources = [scene, environment, interactionArt];
     scene = null; environment = null; interactionArt = null;
     audio?.quiet?.(null);
-    if (!keepAudio) { resources.push(audio); audio = null; }
+    if (bossStage) {
+      const canvas=field.querySelector('canvas');
+      if(canvas) canvas.style.opacity='';
+      field.style.background='';
+      for(const node of [hud,touch,performanceStrip]) node.style.visibility='';
+    }
+    if (!keepAudio || bossStage) { resources.push(audio); audio = null; }
     if (!keepEffects) { resources.push(effectArt); effectArt = null; }
     if (!keepCast) { resources.push(...bundles.values()); bundles.clear(); bundleScope = null; }
     sim = null; result = null; paused = false; accumulator = 0; qaRecentEvents.length = 0;
@@ -2597,7 +2675,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (campaign?.mechanicLabel) {
       const mechanicLine = el("p", "da-mechanic");
       mechanicLine.dataset.mechanic = campaign.mechanic.id;
-      mechanicLine.append(el("b", "", campaign.mechanicLabel.name), el("span", "", campaign.mechanicLabel.rule));
+      mechanicLine.append(el("b", "", campaign.mechanicLabel.name), el("span", "", lamp ? "" : campaign.mechanicLabel.rule));
       head.append(mechanicLine);
     }
     // Plan A (2026-11-23): Manual Battle is ONE single PB-Rank 3v3 real-time mode; hide legacy mode cartridges unless explicitly requested via ?mode=.
@@ -3521,7 +3599,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     root.dataset.state = "BRIEF";
     const panel = el("div", "da-panel da-panel--brief");
     const duel = !harborLike(gameMode);
-    panel.append(el("h2", "da-title", t("brief.heading")), el("p", "da-goal", bossStage ? campaign.mechanicLabel.rule : t(gameMode === "RELAY" ? "relay.goal" : duel ? "brief.T.goal" : "brief.goal")));
+    panel.append(el("h2", "da-title", t("brief.heading")), el("p", "da-goal", bossStage ? (lamp ? "" : campaign.mechanicLabel.rule) : t(gameMode === "RELAY" ? "relay.goal" : duel ? "brief.T.goal" : "brief.goal")));
     const listing = el("ul", "da-controls");
     const lines = gameMode === 'RELAY' && touchActive ? ['brief.touch.move', 'relay.touch.attack', 'relay.touch.buttons'] : duel
       ? (touchActive ? ["brief.T.touch.move", "brief.T.touch.buttons"] : ["brief.T.kb.move", "brief.T.kb.beam", "brief.T.kb.skills", "brief.T.kb.ult", "brief.T.kb.dash", "brief.T.kb.aim", "brief.kb.pause"])
@@ -3680,6 +3758,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
 
   function showResult(fromReplay = false) {
+    if (bossStage) scene?.retireBoss?.();
     if (!fromReplay) {
       result = sim.getState().result;
       if (replayRecorder) { lastReplay = replayRecorder.finalize(result); replayRecorder = null; }
@@ -3998,7 +4077,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
               if (reviewInput) { const { once = false, ...held } = reviewInput; Object.assign(inp, held); if (once) reviewInput = null; }
               // The scene's hit-stop holds the field: step the simulation only when it lets time pass.
               if ((scene.getTimeScale?.() ?? 1) > 0) sim.step(inp);
-              if (bossStage) bossRelease();
+              if (bossStage) { bossRelease(); bossClock(st); guardTiming(st); }
               const events = sim.drainEvents(); if (events.length) handleEvents(events);
               if(bossStage && i===0) measureHill();
               scene.render(STEP_MS, false);
