@@ -12,6 +12,7 @@ import { arenaPersonality } from "../src/championship/modes/dataArena/dataArenaP
 import { createFlowField } from "../src/championship/modes/dataArena/dataArenaNav.js";
 import { CHAIN_ROUTES, chainLinkTag } from "../src/championship/modes/dataArena/dataArenaChain.js";
 import { arenaDuel } from "./lib/arenaDuel.mjs";
+import { campaignMechanic, campaignRivals } from "../src/championship/contracts/productCampaign.js";
 
 const NEUTRAL = arenaPersonality(0);
 // The rival team is the player's own three with the same four moves (a mirror match).
@@ -220,6 +221,53 @@ test("the rival does not link a chain move from behind its guard", () => {
   };
   assert.ok(linked(false) > 0, "without a guard it links (control)");
   assert.equal(linked(true), 0);
+});
+
+// Review of 6676e42ea: the auto player's own chain link had no guard gate.
+const chainRoute = (body) => Object.keys(CHAIN_ROUTES).find((tag) => body.kit.moves.some((m) => chainLinkTag(tag, m))) ?? null;
+test("the auto player does not link a chain move from behind its guard, nor in the frame it guards", () => {
+  const linked = (guard) => {
+    const sim = mirror(TEAM);
+    const { s, p } = face(sim, 80, { attackDelay: 10 });
+    const route = chainRoute(p);
+    assert.ok(route, "a chain route for the player's kit");
+    p.chain = { count: 1, tag: route, actionId: -1, linkActionId: null, until: s.time + 0.6, targetId: s.rivals[0].id };
+    p.guardTimer = guard ? 0.4 : 0;
+    sim.step({});
+    return sim.drainEvents().filter((e) => e.type === "CAST" && e.team === "player").length;
+  };
+  assert.ok(linked(false) > 0, "without a guard it links (control)");
+  assert.equal(linked(true), 0);
+  let guarded = 0;
+  for (let seed = 1; seed <= 24; seed++) {
+    const sim = mirror(TEAM, { seed });
+    const { s, p, r } = face(sim, 80, { dashCharges: 0, attackDelay: 10 });
+    p.chain = { count: 1, tag: chainRoute(p), actionId: -1, linkActionId: null, until: s.time + 0.6, targetId: r.id };
+    sim.internals.spawnProjectile({ hits: new Set(), owner: "rival", team: "rival", kind: "BOLT", casterId: r.id, x: p.x + 60, y: p.y, vx: -550, vy: 0, ttl: 2, radius: 9, damage: 2 });
+    sim.step({});
+    const events = sim.drainEvents();
+    const guard = events.some((e) => e.type === "GUARD_START" && e.side === "player"), cast = events.some((e) => e.type === "CAST" && e.team === "player");
+    if (guard) guarded++;
+    assert.ok(!(guard && cast), `seed ${seed}: guard and chain link in one frame`);
+  }
+  assert.ok(guarded > 0, "the auto guard did rise in some seeds (control)");
+});
+
+// Review of 6676e42ea: a zone boss keeps the auto pace it was tuned with (the wait rests during the player's dash).
+test("in a zone boss fight the auto wait keeps its old pace through a dash", () => {
+  const team = ["ember-lizard", "frost-drake", "corona-cub"];
+  const sim = createDataArenaSimulation({ seed: 19, mode: "RELAY", relayRules: "pb", moveSystem: "v2", relayArenaId: "field_bm02_01",
+    relayMechanic: campaignMechanic(1, 6), relayRivals: campaignRivals(1, 6), relayFieldControls: true, relayManualBurst: true,
+    partnerId: team[0], relayReserveId: team[1], relayThirdId: team[2], relayPlayerSide: "left", controlMode: "AUTO" });
+  const s = toFight(sim), p = s.player;
+  Object.assign(p, { dashCharges: 1, dashCooldown: 0, cast: null, lunge: null, recovery: 0, hitstun: 0 });
+  p.ai.attackDelay = 0.5;
+  sim.step({ dash: true, moveX: 0, moveY: 1 }); // the press frame still counts: the dash starts after the AI reads
+  assert.equal(p.state, "DASH");
+  const before = p.ai.attackDelay;
+  sim.step({});
+  assert.equal(p.state, "DASH");
+  assert.equal(p.ai.attackDelay, before, "the boss fight wait rests while the player is in its dash");
 });
 
 test("the auto player's wait before its next move runs through its own dash, as the rival's does", () => {

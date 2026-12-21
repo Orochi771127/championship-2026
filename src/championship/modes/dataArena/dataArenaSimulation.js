@@ -6026,8 +6026,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const rival = state.rivals[0];
     if (!relayMode || state.controlMode === "MANUAL" || state.tournament?.status !== "FIGHT") return rawInput;
     // AI audit 2026-12-21: in 3v3 the wait before the next move runs every fight frame, through a dash too, exactly as
-    // the rival's does (updateRival).
-    if (pbRules && player.ai) player.ai.attackDelay -= DT;
+    // the rival's does (updateRival). A zone boss keeps the auto pace its fights were tuned with.
+    if (pbRules && !bossFight && player.ai) player.ai.attackDelay -= DT;
     if (!rival || !rival.active || rival.hp <= 0 || player.state !== "NORMAL" || player.hp <= 0) return rawInput;
     const ai = player.ai;
     const out = { ...rawInput };
@@ -6176,7 +6176,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     out.autoAim = true;
     // Casting: in AUTO mode, execute priority Trainer Callout first, else pick unified move using PbRank contextual scoring.
     // Trial chain: the fighter takes the next move on the route at once (a manual player presses it in the window).
-    if (pbRules && state.controlMode !== "MANUAL" && player.chain && (!map.basaltPilot || hasSight(player.x, player.y, rival.x, rival.y)) && (player.hitstun ?? 0) <= 0) {
+    // No link from behind a guard, nor in the frame it decides to guard (AI audit 2026-12-21, as the rival).
+    if (pbRules && state.controlMode !== "MANUAL" && player.chain && (!map.basaltPilot || hasSight(player.x, player.y, rival.x, rival.y)) && (player.hitstun ?? 0) <= 0
+      && !out.guard && !((player.guardTimer ?? 0) > 0)) {
       const link = chainLinkChoice(player);
       if (link) { out.cast = link.slot; out.aimX = rival.x; out.aimY = rival.y; out.autoAim = false; return out; }
     }
@@ -6194,7 +6196,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           out.fire = true; ai.calledMove = null; return out;
         }
       }
-      if (!pbRules) ai.attackDelay -= DT;
+      if (!pbRules || bossFight) ai.attackDelay -= DT;
       if (pbRules && personaOf(player).counter && foeCommitted(rival) && ai.attackDelay > 0.12) ai.attackDelay = 0.12;
       // AI audit 2026-12-21: not in the frame it decides to guard either (the guard rises in updatePlayer, after this).
       if (free && !(pbRules && out.guard) && state.aiSettings.autoAttack !== false && ai.attackDelay <= 0 && hasSight(player.x, player.y, rival.x, rival.y) && !personaPressing(player, d)) {
