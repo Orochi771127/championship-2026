@@ -281,7 +281,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
   function skipInterlude() {
     const action=sim.getState().relay.boss.action;
-    if (action==='TRANSFORM' && !LAMP_SEEN.rise && matchId<2) return;
+    if (action==='TRANSFORM' && !LAMP_SEEN.rise) return;
     releaseInputs();
     skipBeat=true;
   }
