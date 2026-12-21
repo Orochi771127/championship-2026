@@ -16,6 +16,7 @@ import { STORY_RIFT_CHAPTERS, storyRiftSpeakerName } from "../data/storyRiftChap
 import { STORY_RIFT_MAP_NODES, storyRiftMapText, storyRiftMapStates } from "../data/storyRiftMap.js";
 import { STORY_VN_CAST, STORY_VN_CHAPTERS, STORY_VN_SPEAKERS, storyVnBeats } from "../data/storyVnCampaign.js";
 import { storyVnText } from "../text/storyVnText.js";
+import { journeyText } from "../text/journeyText.js";
 import { AI_CHAN_PORTRAITS, resolveGuideAppearance } from "../presentation/aiChanGuide.js";
 import { storyVnPortrait } from "../data/storyVnPortraits.js";
 import { createActionPortrait } from "../presentation/juicy/actionPortrait.js";
@@ -286,7 +287,7 @@ export function createStoryChapterMap({
     finally { busy = false; }
     if (disposed) return;
     const watched = result?.outcome === "completed" || result?.outcome === "skipped";
-    show({ focus: node.id, justSeen: watched ? node.id : null, notice: result?.outcome === "refused" ? t("MAP_REFUSED") : watched ? t("MAP_JUST_SEEN") : null });
+    show({ focus: node.id, justSeen: watched ? node.id : null, notice: result?.outcome === "refused" ? (result.reason === "NO_PARTNER" ? journeyText("reason.EGG_ONLY", {}, locale) : t("MAP_REFUSED")) : watched ? t("MAP_JUST_SEEN") : null });
   }
 
   function onKey(event) {

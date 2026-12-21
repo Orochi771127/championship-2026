@@ -119,7 +119,7 @@ import { createStoryVnDirector } from '../presentation/story/storyVnDirector.js'
 import { playStoryVnCue } from '../presentation/story/storyVnAudio.js';
 import { storyVnText } from '../text/storyVnText.js';
 import { storyStageText } from '../text/storyStageText.js';
-import { mainLineState, mainLineNeeds, storySceneFade } from '../data/storyMainLine.js';
+import { mainLineState, mainLineNeeds, storyActorOf, storySceneFade } from '../data/storyMainLine.js';
 import { createStoryStageRun, storyStageScene, storyStageSequence } from '../data/storyStages.js';
 import { STORY_VN_CHAPTERS, storyVnBoardRows, storyVnChapterStates, storyVnRewardKey } from '../data/storyVnCampaign.js';
 import { mountAmbience } from './ui/ambienceLayer.js';
@@ -1478,7 +1478,7 @@ async function mountRaisingHome() {
     firstRunHint: true, // UI entry guidance; its first-use preference is not calendar/save state.
     nextHintDuration: () => consumeRaisingHintDuration(settings.store),
     storySeen: () => storyChapterOneSeen(),
-    mountField({ host, recoveryHost, source: fieldSource, onTrainingFrame, onCageBadgeFrame }) {
+    mountField({ host, recoveryHost, source: fieldSource, onTrainingFrame, onCageBadgeFrame, isHatchGoal }) {
       let closed = false, attempt = null, effects = null, scene = null, phase = 'loading';
       let residentStates = [], lastFrame = fieldSource.getFrame();
       const residentNotice = createResidentAssetNotice({onChange(){ if (!closed && phase === 'ready') show('ready'); }});
@@ -1596,7 +1596,7 @@ async function mountRaisingHome() {
               stage, source: fieldSource, fieldArt, characterBundle, signal: owner.signal,
               responsiveLayout: RESPONSIVE_LAYOUT_CANDIDATE,
               getLayoutSample: readRaisingLayoutSample, getClearBand: readRaisingClearBand,
-              getSelectedTool: () => toolbar?.getSelectedTool() ?? null, onTrainingFrame, onCageBadgeFrame,
+              getSelectedTool: () => toolbar?.getSelectedTool() ?? null, onTrainingFrame, onCageBadgeFrame, isHatchGoal,
               onResidentAssetState(states) {
                 if (!active(owner)) return;
                 const failed=states.find(s=>s.state==='error');
@@ -2424,6 +2424,8 @@ function closeJourney() {
 function openStoryFromJourney({ chapterId = null, zone = null, map = false } = {}) {
   // One main line (Owner 2026-12-19): a chapter on the route needs no goal of its own; only the chart still does.
   if ((map || !chapterId) && refusedByGoal('STORY')) return;
+  // FIRST_EGG_20261222: a chapter needs a partner on stage. The Journey stays open and says so itself.
+  if (chapterId && !map && chapterId !== 'vn3-hub' && !mainLineActor()) return { ok: false, reason: 'EGG_ONLY' };
   closeJourney();
   app.leaveScreen();
   let tries = 0;
@@ -2451,7 +2453,7 @@ async function playFromJourney({ chapterId, zone, map }) {
   try {
     result = chapterId === 'vn3-hub' ? await openUnionHub({ source: 'journey' }) : STORY_VN_CHAPTERS[chapterId] ? await playVnChapter(chapterId, { source: 'journey' }) : await playStoryChapter(chapterId, { source: 'journey' });
   } catch (error) { console.warn('Journey chapter unavailable', error); }
-  if (!result || result.outcome === 'refused' || result.outcome === 'busy') requestArcadeFx(document.body, 'denied', storyRiftMapText('MAP_REFUSED', getLocale()));
+  if (!result || (result.outcome === 'refused' && result.reason !== 'NO_PARTNER') || result.outcome === 'busy') requestArcadeFx(document.body, 'denied', storyRiftMapText('MAP_REFUSED', getLocale()));
   back();
 }
 // FIRST_STEPS_20261211: the goal line's key. The first battle opens the Journey on zone 1 with its challenge key
@@ -2559,14 +2561,14 @@ async function startZoneStage(zone, stage, overclock = false, tier = 'NORMAL') {
   const needs = mainLineNeeds(mainLineNow(), `${zone}-${stage}`);
   if (needs) return { ok: false, reason: 'MAIN_LINE_LOCKED', needs };
   if (vnRun || storyRun || dataArenaSession) return;
+  // FIRST_EGG_20261222: while every partner is an egg there is nobody to play it. Nothing is begun, spent or marked.
+  const partner = mainLineActor();
+  if (!partner) return { ok: false, reason: 'EGG_ONLY' };
   const begun = app.beginCampaignStage(zone, stage, tier);
   if (!begun.ok) return begun;
   const arenaButton = document.getElementById('cm-data-arena');
   if (!arenaButton) return { ok: false, reason: 'DATA_ARENA_UNAVAILABLE' };
   const stageId = `${zone}-${stage}`;
-  const residents = app.getRaisingInstances();
-  const selected = app.getSelectedCreatureId();
-  const partner = storyPartner({ residents: residents.map(entry => ({ ...entry, creatureId: entry.instanceId })), selection: { creatureId: selected } });
   const params = { tamer: app.getOpeningState()?.trainerName ?? '', partner: partner?.name ?? '', partnerSpecies: partner?.portrait?.species ?? null };
   const harder = begun.tier !== 'NORMAL';
   const title = journeyText('stage.title', { zone, stage, name: journeyText(`zone.${zone}`) }) + (harder ? `・${journeyText(`tier.${begun.tier}`)}` : '');
@@ -2608,6 +2610,9 @@ async function startZoneStage(zone, stage, overclock = false, tier = 'NORMAL') {
       if (document.visibilityState === 'hidden') autosaveOnHide();
       else autosave?.request('campaign-stage');
       if (!settled) return null;
+      // Every finished fight of the six zones, won or lost (STAGE_RESULT_20261222). Only a player who agreed is recorded.
+      analyticsBridge?.noteStageResult({ stageId, tier: begun.tier, outcome: result?.outcome, activeSeconds: result?.timeSeconds,
+        firstClear: harder ? settled.firstTier === true : settled.firstClear === true });
       if (!harder && settled.firstClear && settled.stars > 0 && Number(stage) === 6) saveBeforeReload();
       // Past this line the stage is paid: a card that fails to build must not throw, or the arena settles it again.
       try {
@@ -4197,6 +4202,11 @@ function installHomeEntries() {
 // ranch is not ready, the tutorial runs or a dialog is open.
 let storyRun = null;
 function speciesIndexOf(speciesId) { const match = /species-([0-9]{3})$/.exec(speciesId ?? ''); return match ? Number(match[1]) : null; }
+// Nobody has hatched, so nobody can act: say where to go, once, and start nothing.
+function refuseForEgg(chapterId) {
+  showGameToast(journeyText('reason.EGG_ONLY'));
+  return Object.freeze({ outcome: 'refused', reason: 'NO_PARTNER', chapterId });
+}
 // Whether the ranch can hand its stage to a chapter right now; null when it can.
 function storyStageRefusal() {
   const tutorial = app.getInteractiveTutorial();
@@ -4219,13 +4229,16 @@ async function storyStageReady(timeoutMs = 4000) {
   }
   return refusal;
 }
-// The selected partner acts; otherwise the first hatched one (eggs are species 0-7 and cannot act).
+// The selected partner acts; otherwise the first hatched one. Nobody while every partner is an egg (storyActorOf).
 function storyPartner(frame) {
-  const resident = frame?.residents.find(r => r.creatureId === frame.selection?.creatureId)
-    ?? frame?.residents.find(r => (speciesIndexOf(r.speciesId) ?? 0) >= 8) ?? frame?.residents[0] ?? null;
+  const resident = storyActorOf(frame?.residents, frame?.selection?.creatureId, r => speciesIndexOf(r.speciesId));
   if (!resident) return null;
   const speciesIndex = speciesIndexOf(resident.speciesId);
   return { resident, name: resident.displayName ? raisingDisplayName(resident) : (speciesIndex !== null ? speciesName(speciesIndex) : ''), portrait: speciesIndex !== null ? { species: speciesIndex } : null };
+}
+/** The same partner read from the save, for a screen that has no ranch behind it (the Journey). */
+function mainLineActor() {
+  return storyPartner({ residents: app.getRaisingInstances().map(entry => ({ ...entry, creatureId: entry.instanceId })), selection: { creatureId: app.getSelectedCreatureId() } });
 }
 async function playStoryChapter(chapterId = STORY_FIRST_CHAPTER_ID, { source = 'menu' } = {}) {
   if (chapterId === STORY_FIRST_CHAPTER_ID) return playVnChapter(chapterId, { source });
@@ -4236,7 +4249,7 @@ async function playStoryChapter(chapterId = STORY_FIRST_CHAPTER_ID, { source = '
   const stageView = view?.storyStage ?? null;
   if (refusal) return Object.freeze({ outcome: 'refused', reason: refusal, chapterId });
   const partner = storyPartner(stageView.getFrame());
-  if (!partner) return Object.freeze({ outcome: 'refused', reason: 'NO_PARTNER', chapterId });
+  if (!partner) return refuseForEgg(chapterId);
   const { resident } = partner;
   const reducedMotion = prefersReducedMotion(), quality = currentQualityTier();
   const overlay = createPortraitVnOverlay({ reducedMotion });
@@ -4399,7 +4412,7 @@ async function playVnChapter(chapterId, { source = 'map', from = null, cast = nu
   if (storyVnStates().find(state => state.id === chapterId)?.state === 'locked') return Object.freeze({ outcome: 'refused', reason: 'CHAPTER_LOCKED', chapterId });
   if (!cast) {
     const partner = storyPartner(view?.storyStage?.getFrame?.() ?? null);
-    if (!partner) return Object.freeze({ outcome: 'refused', reason: 'NO_PARTNER', chapterId });
+    if (!partner) return refuseForEgg(chapterId);
     cast = { tamer: app.getOpeningState()?.trainerName ?? '', partner: partner.name,
       partnerSpecies: speciesIndexOf(partner.resident.speciesId), creatureId: partner.resident.creatureId };
   }
@@ -5676,7 +5689,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       campaign,
       onCampaignResult: typeof onCampaignResult === 'function' ? (result) => {
         const out = onCampaignResult(result);
-        const won = result?.won === true || (Number(out?.stars) > 0) || (Number(result?.stars) > 0);
+        const won = result?.outcome === 'VICTORY'; // a harder gatekeeper gives no stars, so the stars cannot say it
         // The stage is paid by now: analytics never throws back into the arena (it would settle again).
         try {
           analyticsBridge?.noteBattleComplete({

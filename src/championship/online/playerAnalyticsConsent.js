@@ -10,7 +10,7 @@ import { analyticsTaipeiDay } from "./playerAnalyticsCore.js";
 
 export const ANALYTICS_CONSENT_VERSION = 1;
 // Privacy policy version the choice was made under; bumping asks again.
-export const ANALYTICS_POLICY_VERSION = "2026-12-p02";
+export const ANALYTICS_POLICY_VERSION = "2026-12-p03";
 const POLICY_RE = /^\d{4}-\d{2}(?:-[a-z0-9]{1,12})?$/;
 const DECISIONS = new Set(["granted", "denied"]);
 export const ANALYTICS_MILESTONE_KEYS = Object.freeze([

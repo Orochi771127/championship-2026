@@ -12,6 +12,7 @@ import test from "node:test";
 import {
   ANALYTICS_EVENTS,
   PHASE01_REQUIRED_EVENTS,
+  analyticsBattleOutcome,
   classifyAnalyticsTraffic,
   generateAnalyticsUuid,
   isValidAnalyticsUuid,
@@ -285,6 +286,66 @@ test("analytics bridge reliably emits all 18 Phase 01 events, heartbeat, and 30-
   bridge.dispose();
 });
 
+test("every finished main-line fight is recorded, won or lost, and only after the player agreed", () => {
+  const bridgeWith = granted => {
+    const consent = createAnalyticsConsentStore({ port: createChampionshipAnalyticsConsentPort({ storage: memoryStorage() }), now: () => Date.parse("2026-12-22T12:00:00Z") });
+    if (granted) consent.grantAnalytics({ hasExistingSave: false });
+    const debugSink = createAnalyticsDebugSink({ max: 1000 });
+    const none = () => () => {};
+    const bridge = createPlayerAnalyticsBridge({
+      app: { getScreen: () => "DATA_ARENA", getInteractiveTutorial: () => ({ stage: "completed", finished: true }), inspectSave: () => ({ present: true }),
+        subscribeScreen: none, subscribeRaising: none, subscribeMilestones: none, persistenceFacade: () => ({ subscribe: none }) },
+      consent, currentView: () => "DATA_ARENA", traffic: "public_player", configured: true, build: "main-STAGE.js",
+      origin: PUBLIC_PLAYTEST_ORIGIN, pathname: `${PUBLIC_PLAYTEST_BASE_PATH}championship.html`,
+      heartbeatMs: 60_000, sessionTimeoutMs: 1_800_000, sink: debugSink.sink, onFlush: () => {}, now: () => 0, wallNow: () => Date.parse("2026-12-22T12:00:00Z"), doc: fakeDoc(), win: fakeWin()
+    });
+    return { bridge, rows: () => debugSink.events().filter(event => event.name === "stage_result").map(event => event.params) };
+  };
+  const play = bridge => {
+    for (let zone = 1; zone <= 6; zone += 1) for (let stage = 1; stage <= 6; stage += 1) {
+      bridge.noteStageResult({ stageId: `${zone}-${stage}`, outcome: "TIME_UP", activeSeconds: 180.4 });
+      bridge.noteStageResult({ stageId: `${zone}-${stage}`, outcome: "VICTORY", activeSeconds: 61.6, firstClear: true });
+    }
+    bridge.noteStageResult({ stageId: "6-6", tier: "APEX", outcome: "VICTORY", activeSeconds: 200 });
+  };
+  const agreed = bridgeWith(true);
+  play(agreed.bridge);
+  const rows = agreed.rows();
+  assert.equal(rows.length, 73);
+  assert.equal(new Set(rows.map(row => row.stage_id)).size, 36);
+  const lost = rows.find(row => row.stage_id === "1-1" && row.battle_outcome === "lose"), won = rows.find(row => row.stage_id === "1-1" && row.battle_outcome === "win");
+  assert.deepEqual([lost.stage_tier, lost.active_seconds, lost.first_clear], ["NORMAL", 180, false]);
+  assert.deepEqual([won.stage_tier, won.active_seconds, won.first_clear], ["NORMAL", 62, true]);
+  assert.equal(rows.at(-1).stage_tier, "APEX");
+  // A page that has used up its 300 other events still records its fights.
+  for (let i = 0; i < 400; i += 1) agreed.bridge.notePurchaseInterest();
+  assert.ok(agreed.bridge.inspect().dropped > 0, "the page's allowance is spent");
+  agreed.bridge.noteStageResult({ stageId: "4-2", outcome: "DEFEAT", activeSeconds: 90 });
+  assert.equal(agreed.rows().at(-1)?.stage_id, "4-2");
+  agreed.bridge.dispose();
+  const undecided = bridgeWith(false);
+  play(undecided.bridge);
+  assert.equal(undecided.rows().length, 0, "nobody is recorded without agreeing");
+  undecided.bridge.dispose();
+  // main.js records it where the stage is settled, before anything that builds the result card.
+  const main = fs.readFileSync("src/championship/app/main.js", "utf8");
+  assert.match(main, /analyticsBridge\?\.noteStageResult\(\{ stageId, tier: begun\.tier, outcome: result\?\.outcome/);
+});
+
+test("the first battle keeps its outcome whichever word the game uses for a defeat", () => {
+  assert.deepEqual(["win", "VICTORY", "loss", "TIME_UP", "DEFEAT", "draw", "level", "abandon", undefined].map(analyticsBattleOutcome),
+    ["win", "win", "lose", "lose", "lose", "level", "level", "abandon", "lose"]);
+});
+
+test("the database draft accepts exactly the events the game can send", () => {
+  const sql = fs.readFileSync("supabase/migrations/009_stage_result_event.sql", "utf8");
+  const list = sql.slice(sql.indexOf("select p_name in ("), sql.indexOf(");", sql.indexOf("select p_name in (")));
+  const accepted = new Set([...list.matchAll(/'([a-z_]+)'/g)].map(match => match[1]));
+  assert.deepEqual([...accepted].sort(), Object.keys(ANALYTICS_EVENTS).sort());
+  assert.match(sql, /revoke all on function public\.get_playtest_stage_results\(text, text, int\) from public, anon;/);
+  assert.match(sql, /OPS_ADMIN_REQUIRED/);
+});
+
 test("Supabase telemetry transport deduplicates by event_id, retries offline outbox, and wipes on revoke", async () => {
   const storage = memoryStorage();
   const outboxPort = createChampionshipAnalyticsOutboxPort({ storage });
@@ -412,10 +473,10 @@ test("anonymous feedback dialog enforces zero-PII contract and 60s client cooldo
   assert.equal(res2.reason, "COOLDOWN");
 });
 
-test("privacy.html ships all 6 locales, zero scripts, policy version 2026-12-p02 (accounts and cloud saves), and Owner contact", () => {
+test("privacy.html ships all 6 locales, zero scripts, policy version 2026-12-p03 (accounts and cloud saves), and Owner contact", () => {
   const html = fs.readFileSync("privacy.html", "utf8");
   assert.doesNotMatch(html, /<script/i, "privacy.html must remain zero-script");
-  assert.match(html, /2026-12-p02/);
+  assert.match(html, /2026-12-p03/);
   assert.doesNotMatch(html, /draft|noindex/i, "the published page carries no draft marker");
   assert.match(html, /nexuslink1321@gmail\.com/);
   for (const id of ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]) {
@@ -432,7 +493,7 @@ test("malformed, oversized, or stale-policy consent records are refused and GA c
   const port = createChampionshipAnalyticsConsentPort({ storage });
   port.write(JSON.stringify({
     version: 1,
-    policyVersion: "2026-12", // older policy version before 2026-12-p02
+    policyVersion: "2026-12", // older policy version before 2026-12-p03
     analytics: "granted",
     analyticsId: "0123456789abcdef0123456789abcdef"
   }));

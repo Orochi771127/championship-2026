@@ -40,6 +40,7 @@ export function resolveAnalyticsServiceConfig({ file = fileConfig } = {}) {
 
 export const ANALYTICS_LIMITS = Object.freeze({
   perPage: 300,
+  stage_result: 200, // an allowance of its own: a long evening of heartbeats must not push the late stages out
   load_error: 10,
   runtime_error: 10,
   save_success: 20,
@@ -122,6 +123,15 @@ export const ANALYTICS_EGG_ELEMENTS = Object.freeze(["star", "fire", "water", "f
 export const ANALYTICS_BATTLE_MODES = Object.freeze([
   "journey", "free", "practice", "title", "championship", "password", "link", "online", "data_arena", "wave", "tower", "dungeon", "tutorial", "other"
 ]);
+export const ANALYTICS_BATTLE_OUTCOMES = Object.freeze(["win", "lose", "level", "abandon"]);
+export const ANALYTICS_STAGE_TIERS = Object.freeze(["NORMAL", "HARD", "HELL", "APEX"]);
+/** The game says loss, draw, VICTORY or TIME_UP in its own words; the event dictionary has one set. */
+export function analyticsBattleOutcome(value) {
+  const word = String(value ?? "").toLowerCase();
+  if (word === "win" || word === "victory") return "win";
+  if (word === "level" || word === "draw") return "level";
+  return word === "abandon" ? "abandon" : "lose";
+}
 export const ANALYTICS_FEEDBACK_CATEGORIES = Object.freeze(["fun", "ui", "bug", "difficulty", "other"]);
 export const ANALYTICS_PURCHASE_OFFERS = Object.freeze(["ranch_expansion_10", "starter_cosmetic", "cloud_convenience", "diamond_pack_preview"]);
 
@@ -218,7 +228,7 @@ export const ANALYTICS_EVENTS = Object.freeze({
   }),
   first_battle_complete: Object.freeze({
     battle_mode: oneOf(ANALYTICS_BATTLE_MODES),
-    battle_outcome: oneOf(["win", "lose", "level", "abandon"]),
+    battle_outcome: oneOf(ANALYTICS_BATTLE_OUTCOMES),
     active_seconds: int(0, 86400)
   }),
   core_loop_complete: Object.freeze({
@@ -260,6 +270,14 @@ export const ANALYTICS_EVENTS = Object.freeze({
   }),
 
   // ---- Supporting Telemetry & Funnel Events ----
+  // STAGE_RESULT_20261222: one row for every finished fight of the main line's 36 stages.
+  stage_result: Object.freeze({
+    stage_id: shape(/^[1-6]-[1-6]$/, 3),
+    stage_tier: oneOf(ANALYTICS_STAGE_TIERS),
+    battle_outcome: oneOf(ANALYTICS_BATTLE_OUTCOMES),
+    active_seconds: int(0, 86400),
+    first_clear: bool
+  }),
   analytics_consent: Object.freeze({
     marketing_granted: bool,
     consent_surface: oneOf(["entry_prompt", "settings"])

@@ -234,11 +234,17 @@ const server=http.createServer((req,res)=>{
     await waitTap('.da-btn','立即出戰',30000);
     await waitTap('.da-btn','開始挑戰',30000);
     mark('battle-start');
+    // The 3v3 is played sideways and opens in MANUAL: turn the phone as a player does, then hand the fight to the team.
+    const upright=page.viewportSize(),turned=upright.height>upright.width;
+    if(turned)await page.setViewportSize({width:upright.height,height:upright.width});
+    await waitTap('.da-hud__mode[data-control-mode="MANUAL"]',null,60000);
+    await page.waitForFunction(()=>document.querySelector('.da-hud__mode')?.dataset.controlMode==='AUTO',null,{timeout:10000});
     for(const end=Date.now()+240000;;){
       if(Date.now()>end)throw new Error('the first battle did not end: '+await where());
       if(await page.evaluate(()=>(JSON.parse(localStorage.getItem('championshipModernSave:v1')).progression.journey?.campaign?.stars?.['1-1']??0)>0))break;
       await tap('.da-card');await sleep(1500);
     }
+    if(turned)await page.setViewportSize(upright);
     mark('battle-won');await sleep(1500);await shot('08-battle-result');
     // The first clear now hands back to the map through the stage epilogue.
     await waitTap('.da-actions .da-btn--quiet',null,30000);

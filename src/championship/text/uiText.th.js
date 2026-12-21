@@ -312,7 +312,7 @@ export const UI_COPY_TH = Object.freeze({
   "DIAGNOSTIC_FAILED": "ดาวน์โหลดบันทึกไม่ได้ โปรดลองอีกครั้ง",
   "ANALYTICS_TITLE": "การวิเคราะห์การเล่น",
   "ANALYTICS_PROMPT_TITLE": "ช่วยพัฒนาเกมไหม?",
-  "ANALYTICS_PROMPT_BODY": "บันทึกขั้นตอนการเล่นแบบไม่ระบุตัวตน (เช่น จบบทสอน เข้าล่า) ไม่มีชื่อ แชต หรือเซฟ ปิดได้ทุกเมื่อในการตั้งค่า",
+  "ANALYTICS_PROMPT_BODY": "บันทึกขั้นตอนการเล่นแบบไม่ระบุตัวตน (เช่น จบบทสอน ผลแพ้ชนะของด่าน) ไม่มีชื่อ แชต หรือเซฟ ปิดได้ทุกเมื่อในการตั้งค่า",
   "ANALYTICS_ALLOW": "ยินยอม",
   "ANALYTICS_DENY": "ไม่ล่ะ",
   "ANALYTICS_SWITCH": "วิเคราะห์การเล่นแบบไม่ระบุตัวตน",
@@ -538,6 +538,7 @@ export const UI_COPY_TH = Object.freeze({
   // FIRST_STEPS_20261211: the new player's goal line on the ranch.
   "FIRST_STEPS_LABEL": "เป้าหมายมือใหม่",
   "FIRST_STEPS_TAG": "เป้าหมาย",
+  "FIRST_STEPS_HATCH_EGG": "แตะไข่ให้ฟัก",
   "FIRST_STEPS_FIRST_BATTLE": "ผ่านการเดินทาง 1-1",
   "FIRST_STEPS_CATCH_TWO": "จับคู่หู",
   "FIRST_STEPS_GO_LABEL": "ไปยังเป้าหมายนี้",

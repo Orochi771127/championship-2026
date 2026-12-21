@@ -50,7 +50,7 @@ test("normal clock and three distinct touches hatch one persistent individual, t
     const id=app.getRaisingInstances()[0].instanceId;
     const source=createRaisingPresentationSource(app);let frames=0;
     const unsubscribe=source.subscribe(()=>frames++);
-    if(touch)for(let i=0;i<3;i++){assert.equal(app.touchRaisingEgg(id),true);app.advanceNaturalClock({frames:1});}
+    if(touch)for(let i=0;i<3;i++){assert.equal(app.getRaisingActorFrame(id).eggTouches,i);assert.equal(app.touchRaisingEgg(id),true);app.advanceNaturalClock({frames:1});}
     for(let i=0;i<30&&app.getRaisingInstances()[0].speciesId==="species-000";i++)app.advanceNaturalClock({frames:120});
     const before=app.getRaisingInstances()[0];
     assert.equal(before.speciesId,"species-014");assert.equal(before.instanceId,id);

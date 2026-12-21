@@ -122,6 +122,8 @@ export async function mountRaisingFieldPixiPresentation({
   feedbackArt = null,
   signal = null,
   getSelectedTool = () => null,
+  // FIRST_EGG_20261222: whether the goal line is counting taps on the egg right now.
+  isHatchGoal = () => false,
   onTrainingFrame = () => {},
   // AUTO_CARE_3D_20261103: each running machine's countdown tag and recent machine events, in screen px.
   onCageBadgeFrame = () => {},
@@ -650,9 +652,11 @@ export async function mountRaisingFieldPixiPresentation({
         : completed.tool === 'woundMedicine' ? 'bandage' : 'treatment');
     }
     // OVL18 0210C4FC: release before ten native frames selects request 7E.
-    // A cancelled pointer never becomes a tool action.
-    if (!completed.moved && event.type !== "pointercancel" && event.type !== "pointerupoutside" && completed.tool === "hand"
-        && Number.isInteger(nativeFrame) && nativeFrame-completed.nativeFrame < 10
+    // A cancelled pointer never becomes a tool action. FIRST_EGG_20261222: with no tool held a tap on an egg counts too
+    // (a new player has none in hand and could only wait), and a finger that rests longer than ten frames still counts.
+    if (!completed.moved && event.type !== "pointercancel" && event.type !== "pointerupoutside"
+        && (completed.tool === "hand" ? Number.isInteger(nativeFrame) && nativeFrame-completed.nativeFrame < 10
+          : !completed.tool && completed.freePlay)
         && source.intents.touchEgg?.(completed.creatureId,completed.tutorialCheckpoint)) fieldSound('egg-tap');
     if (completed.moved && point && event.type!=="pointercancel" && event.type!=="pointerupoutside") {
       if(isNativeRanchLayout(latestFrame?.ranch?.layoutVersion)) {
@@ -676,6 +680,9 @@ export async function mountRaisingFieldPixiPresentation({
     sync(source.getFrame(), { force: true });
   }
 
+  // The guided session is over, declined or never offered (its record stays in the frame as `finished`).
+  const freePlay = frame => !frame?.tutorial || frame.tutorial.finished === true;
+
   function attachActorInput(entry, creatureId) {
     entry.root.eventMode = "static";
     entry.root.cursor = "grab";
@@ -692,13 +699,16 @@ export async function mountRaisingFieldPixiPresentation({
         pointerPreview={x:event.global.x,y:event.global.y,touch:event.pointerType==='touch',held:true};
         return;
       }
-      source.intents.selectCreature(creatureId);
+      // FIRST_EGG_20261222: while the goal is to hatch the egg, a bare tap is for hatching. Its card would cover the
+      // goal line that counts the taps, so it stays down. Any later egg opens its card as before.
+      if (getSelectedTool() || !freePlay(source.getFrame()) || !isHatchGoal()) source.intents.selectCreature(creatureId);
       drag = {
         creatureId,
         entry,
         tool: getSelectedTool(),
         nativeFrame: source.getActorFrame?.(creatureId)?.nativeFrame,
         tutorialCheckpoint: source.getFrame().tutorial?.checkpoint??null,
+        freePlay: freePlay(source.getFrame()),
         pointerId: event.pointerId,
         originCageId: source.getFrame().residents.find((resident) => resident.creatureId === creatureId)?.cageId ?? null,
         startPoint: { x: event.global.x, y: event.global.y },

@@ -99,6 +99,40 @@ const server=http.createServer((req,res)=>{
     await login(page);
     await playOpening(page,{goals:'keep'});
     await waitHome();
+    // FIRST_EGG_20261222: the tutorial was declined, so the partner is still an egg. The line sends the player to it,
+    // three taps with an empty hand hatch it, and only then does the first battle become the goal.
+    const egg=await waitLine(l=>l.goal==='HATCH_EGG','the egg');
+    assert.deepEqual([egg.text,egg.count,egg.key],['點蛋孵化','0/3','前往']);
+    // With only an egg nobody can take the stage: the Journey refuses 1-1 and every open chapter with one line, stays
+    // open, and writes nothing.
+    const written=async()=>{const p=(await save()).progression;return JSON.stringify([p.journey??null,p.story??null,p.firstSteps]);};
+    const press=async(selector,text)=>{const at=page.locator(selector+':visible',text?{hasText:text}:{}).first();await at.waitFor({timeout:30000});await at.click();};
+    await press('button','出發');await sleep(900);await press('button','對戰');await press('.cm-vs5-prism__hint');await press('.cm-vs5-hub__option','征途');
+    await page.waitForSelector('.cm-journey',{timeout:30000});
+    await page.waitForSelector('.cm-mode-cards__next',{timeout:10000});
+    for(const end=Date.now()+15000;await page.locator('.cm-mode-cards__next').count();){if(Date.now()>end)throw new Error('the cards did not close');await page.locator('.cm-mode-cards__next').first().click({timeout:3000}).catch(()=>{});await sleep(400);}
+    await sleep(700);
+    const before=await written(),refusals=[];
+    const keys=await page.evaluate(()=>[...document.querySelectorAll('.cm-journey [data-journey-action="read-next"],.cm-journey [data-journey-action="chapter"]:not([data-state="locked"]),.cm-journey [data-journey-action="zone"]')].filter(n=>n.offsetParent&&!n.disabled).length);
+    assert.ok(keys>=2,`1-1 and a chapter can be pressed (${keys})`);
+    for(let at=0;at<keys;at+=1){
+      await page.evaluate(at=>{const list=[...document.querySelectorAll('.cm-journey [data-journey-action="read-next"],.cm-journey [data-journey-action="chapter"]:not([data-state="locked"]),.cm-journey [data-journey-action="zone"]')].filter(n=>n.offsetParent&&!n.disabled);const told=document.querySelector('.cm-journey__notice');told.textContent='';told.dataset.shown='false';list[at].scrollIntoView({block:'center'});list[at].click();},at);
+      await sleep(900);
+      refusals.push(await page.evaluate(()=>({journey:(document.querySelector('.cm-journey')?.getClientRects().length??0)>0,told:document.querySelector('.cm-journey__notice[data-shown="true"]')?.textContent??null,story:document.querySelectorAll('.cm-vn').length,arena:document.querySelectorAll('.da-root').length})));
+    }
+    await shot('00-refused');
+    assert.deepEqual(refusals,Array(keys).fill({journey:true,told:'蛋快孵了，先回牧場',story:0,arena:0}));
+    assert.equal(await written(),before,'nothing is begun, spent or marked');
+    facts.refused=keys;
+    await waitTap('.cm-journey__back');await waitTap('.cm-vs5-exit');await waitHome();
+    await waitLine(l=>l.goal==='HATCH_EGG','the egg again');await sleep(800);
+    for(let tap=1;tap<=3;tap+=1){
+      const ring=await page.evaluate(()=>{const n=document.querySelector('.int-rh2-egg-cue');if(!n||n.hidden)return null;const r=n.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};});
+      assert.ok(ring,`the ring stays on the egg before tap ${tap}`);
+      await tapAt(ring.x,ring.y);
+      if(tap===1){await waitLine(l=>l.count==='1/3','the first tap');await shot('00-egg');}
+      await sleep(700);
+    }
     const first=await waitLine(l=>l.goal==='FIRST_BATTLE','the first goal');
     assert.deepEqual([first.state,first.text,first.key],['open','征途 1-1 過關','前往']);
     assert.deepEqual(await page.evaluate(()=>globalThis.__championshipGoalsQa.locks()),

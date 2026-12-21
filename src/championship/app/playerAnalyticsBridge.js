@@ -25,7 +25,8 @@ import {
   classifySaveErrorCode,
   generateAnalyticsUuid,
   sanitizeAnalyticsEvent,
-  sanitizeUserProperties
+  sanitizeUserProperties,
+  analyticsBattleOutcome
 } from "../online/playerAnalyticsCore.js";
 
 const LOAD_AREA = Object.freeze({ raising: "ranch", hunt: "hunt", battle: "battle" });
@@ -93,7 +94,7 @@ export function createPlayerAnalyticsBridge({
   let tutorialStage = null, tutorialLesson = 0, tutorialStart = null, tutorialBattle = "none", tutorialSkippedAny = false;
   let lastEggElement = null;
   let firstBattleSessionId = null;
-  const counts = { load_error: 0, runtime_error: 0, save_success: 0, save_error: 0 };
+  const counts = { load_error: 0, runtime_error: 0, save_success: 0, save_error: 0, stage_result: 0 };
   const loadStarts = new Map(), cleanups = [];
   let heartbeatTimer = null;
 
@@ -118,7 +119,8 @@ export function createPlayerAnalyticsBridge({
     if (!active()) return false;
     ensureFreshSession();
     const limit = counts[name] !== undefined ? ANALYTICS_LIMITS[name] : null;
-    if (sent >= ANALYTICS_LIMITS.perPage || (limit !== null && counts[name] >= limit)) {
+    const own = name === "stage_result";
+    if ((!own && sent >= ANALYTICS_LIMITS.perPage) || (limit !== null && counts[name] >= limit)) {
       dropped += 1;
       return false;
     }
@@ -154,7 +156,7 @@ export function createPlayerAnalyticsBridge({
     });
     const event = Object.freeze({ ...sanitized, user });
     if (typeof sink === "function") { try { sink(event); } catch {} }
-    sent += 1;
+    if (!own) sent += 1;
     if (limit !== null) counts[name] += 1;
     return true;
   }
@@ -418,10 +420,21 @@ export function createPlayerAnalyticsBridge({
     if (consent.claimMilestone("battle_complete")) {
       emit("first_battle_complete", {
         battle_mode: battleMode,
-        battle_outcome: outcome,
+        battle_outcome: analyticsBattleOutcome(outcome),
         active_seconds: Math.max(0, Math.round(Number(activeSeconds) || 0))
       });
     }
+  });
+
+  /** STAGE_RESULT_20261222: every finished main-line fight, not only the first. `guard` keeps a fault here out of the game. */
+  const noteStageResult = guard(({ stageId, tier = "NORMAL", outcome = "lose", activeSeconds = 0, firstClear = false } = {}) => {
+    emit("stage_result", {
+      stage_id: stageId,
+      stage_tier: tier,
+      battle_outcome: analyticsBattleOutcome(outcome),
+      active_seconds: Math.max(0, Math.round(Number(activeSeconds) || 0)),
+      first_clear: firstClear === true
+    });
   });
 
   const noteSaveResult = guard(({ ok = true, reason = "auto", bytes = 0, errorCode = "SAVE_FAILED" } = {}) => {
@@ -498,6 +511,7 @@ export function createPlayerAnalyticsBridge({
     noteContinue,
     noteBattleStart,
     noteBattleComplete,
+    noteStageResult,
     noteSaveResult,
     noteFeedbackSubmitted,
     notePurchaseInterest,

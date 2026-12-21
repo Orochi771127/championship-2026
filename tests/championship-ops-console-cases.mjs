@@ -123,6 +123,21 @@ test("aggregates all 10 KPIs accurately, deduplicates event_id, and excludes exi
   assert.equal(res.version_comparison.length, 2);
 });
 
+test("the 36 main-line stages list their fights, wins, players and median length in play order", () => {
+  const row = (n, player, stage_id, battle_outcome, active_seconds, stage_tier = "NORMAL") => ({ event_id: `st-${n}`, anon_player_id: player, session_id: "s-1", app_version: "v2.0",
+    event_name: "stage_result", event_ts: "2026-12-26T04:00:00Z", taipei_day: "2026-12-26", traffic_class: "public_player", params: { stage_id, stage_tier, battle_outcome, active_seconds, first_clear: false } });
+  const events = [row(1, P1, "2-1", "win", 90), row(2, P1, "1-6", "lose", 180), row(3, P1, "1-6", "win", 100), row(4, P2, "1-6", "lose", 160), row(5, P1, "1-6", "win", 50, "APEX"),
+    row(6, P1, "7-1", "win", 50), row(7, P1, "1-6", "win", 50, "EASY")];
+  const { stage_results } = aggregatePlaytestOpsMetrics({ events, feedbacks: [], nowMs: Date.parse("2026-12-27T04:00:00Z") });
+  assert.deepEqual(stage_results, [
+    { stage_id: "1-6", stage_tier: "NORMAL", fights: 3, wins: 1, players: 2, winners: 1, median_seconds: 160 },
+    { stage_id: "1-6", stage_tier: "APEX", fights: 1, wins: 1, players: 1, winners: 1, median_seconds: 50 },
+    { stage_id: "2-1", stage_tier: "NORMAL", fights: 1, wins: 1, players: 1, winners: 1, median_seconds: 90 }
+  ]);
+  assert.deepEqual(aggregatePlaytestOpsMetrics({ events: [], feedbacks: [] }).stage_results, []);
+  assert.match(fs.readFileSync("ops-console.html", "utf8"), /id="panel-stages"/);
+});
+
 test("Supabase migration 002 defines all telemetry tables/RPCs, revokes anon selects, and ops-console stays out of public build", () => {
   const sql = fs.readFileSync("supabase/migrations/002_playtest_telemetry_ops.sql", "utf8");
   assert.match(sql, /create table if not exists public\.playtest_events/i);
@@ -147,4 +162,13 @@ test("Supabase migration 002 defines all telemetry tables/RPCs, revokes anon sel
   const html = fs.readFileSync("ops-console.html", "utf8");
   assert.match(html, /尚無數據/);
   assert.match(html, /noindex,nofollow/);
+});
+
+test("an empty stage table says why: no data, the missing database part, or the real error", async () => {
+  const { stageTableNotice } = await import("../tools/ops-console/opsConsoleApp.js");
+  assert.equal(stageTableNotice({ ok: true, status: 200 }, []), NO_DATA_LABEL);
+  assert.match(stageTableNotice({ ok: false, status: 404 }, { code: "PGRST202" }), /009_stage_result_event\.sql/);
+  assert.equal(stageTableNotice({ ok: false, status: 403 }, { message: "OPS_ADMIN_REQUIRED" }), "查詢失敗：OPS_ADMIN_REQUIRED");
+  assert.equal(stageTableNotice({ ok: false, status: 401 }, null), "查詢失敗：HTTP 401");
+  assert.equal(stageTableNotice(null, null), "查詢失敗：無法連線");
 });
