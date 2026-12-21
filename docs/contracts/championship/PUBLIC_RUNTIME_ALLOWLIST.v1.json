@@ -138107,6 +138107,10 @@
       "sha256": "91b37cd965d8d5b0cf245a20a4e3ad930a8749936ce14ad1a635d30f053cf114"
     },
     {
+      "path": "assets/production/scene-music-r1/battle/last_breath_of_heaven.mp3",
+      "sha256": "4021fb162b9ff47214384658d1b7c14b4c3a17710129e2cf2c33f1f2bb36aec5"
+    },
+    {
       "path": "assets/production/scene-music-r1/battle/magma_breach.mp3",
       "sha256": "24b6604ad66228ad6794f232dc8098d5ea224fc5cd31647518f83e53c7fa5213"
     },
@@ -138121,6 +138125,10 @@
     {
       "path": "assets/production/scene-music-r1/battle/strike_of_the_spear_hawk.mp3",
       "sha256": "fe43c14f205736c3840a4f894697ff1f615c47d88e04764d0252abec945be31b"
+    },
+    {
+      "path": "assets/production/scene-music-r1/battle/the_emperors_final_blade.mp3",
+      "sha256": "cb80074194754108da01be0214f1a55fd851ab2a6d5233770d14ef58f2ae5e81"
     },
     {
       "path": "assets/production/scene-music-r1/battle/the_glacial_bastion.mp3",
@@ -158772,7 +158780,7 @@
     },
     {
       "path": "src/championship/presentation/originalMusicCatalog.js",
-      "sha256": "b9ee1313ec8e913e0d9e8d7b69eb9fadeb55c2c12e741531e627d9e24a6459a1"
+      "sha256": "56e87df161790e001388dac6570580f4ae973dbe45509ded37c852764bc6e5a2"
     },
     {
       "path": "src/championship/presentation/originalRuntimeLocation.js",
@@ -158932,7 +158940,7 @@
     },
     {
       "path": "src/championship/presentation/sceneMusicCatalog.js",
-      "sha256": "5dedc51b7f44bc47ff821aee68359524b5178dbfa6b7e5ce4c784fb040432279"
+      "sha256": "26d20d2f63a3bbaa858b6f43fd13a8c97e78f91cddf276ec9788dd38da46f1f5"
     },
     {
       "path": "src/championship/presentation/shopGoodsUiArt.js",
@@ -169561,7 +169569,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaBossData.js",
-      "sha256": "6370b8b9fbb386d0bf4ca3f771003cd684c29504b0ba4ceee2fcc13c0f2f1d86"
+      "sha256": "9b6b09a6e6fd61add73d000c3a67eb821665b9b94d0cda3a16f70ff79b37dc28"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaBossFight.js",
