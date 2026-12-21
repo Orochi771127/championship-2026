@@ -96,11 +96,12 @@ export function createBusts({ doc, busts, clock, reduced, actors, ratioOf, expre
     const eye = r == null ? .41 : Math.max(.33,.98-.52*r);
     // LIST-B includes wide, transparent creature canvases. Frame the opaque
     // body down past the mask instead of showing feet in the portrait lane.
-    const z = art.foot ? Math.max(fit, (1.04-eye)*h/Math.max(1,art.foot-y)) : fit;
-    const top = art.name ? h*eye-y*z : Math.max(h*eye-y*z,h*.995-height*z);
+    const curtain = figure.dataset.pose === "curtain";
+    const z = curtain ? Math.min(w / width, h / height) : art.foot ? Math.max(fit, (1.04-eye)*h/Math.max(1,art.foot-y)) : fit;
+    const top = curtain ? h - height*z : art.name ? h*eye-y*z : Math.max(h*eye-y*z,h*.995-height*z);
     figure.dataset.eye = String((top+y*z)/h);
     Object.assign(img.style, { width: width*z+"px", height: height*z+"px",
-      transformOrigin: "50% 0", transform: "translate(" + (w*.5-(flip ? width-x : x)*z) + "px," + top + "px)" + (flip ? " scaleX(-1)" : "") });
+      transformOrigin: "50% 0", transform: "translate(" + (w*.5-(curtain ? width*.5 : flip ? width-x : x)*z) + "px," + top + "px)" + (flip ? " scaleX(-1)" : "") });
   }
   function cover() {
     for (const [key, actor] of actors) {

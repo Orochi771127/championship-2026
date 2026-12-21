@@ -530,8 +530,8 @@ export function createStoryVnStage({
     wrap.style.visibility = "";
     if (disposed || actors.get(key) !== actor) return;
     distribute(); x = actor.x;
-    // A late third entrance can turn an already framed pair into a group.
-    if (actors.size === 3) camera.layout(instant ? 0 : 240);
+    // A late entrance can extend the row beyond the previous crop.
+    if (actors.size >= 2) camera.layout(instant ? 0 : 240);
     if (from === "warp" || from === "rift") {
       placeActor(actor, x);
       wrap.dataset.arrive = from;
@@ -567,6 +567,7 @@ export function createStoryVnStage({
     }
     await Promise.all(moves);
     distribute();
+    if (actors.size >= 2) camera.layout(instant ? 0 : 180);
     if (face) setFacing(actor, face);
     if (actors.get(key) === actor) play(actor, "idle");
   }
@@ -651,6 +652,7 @@ export function createStoryVnStage({
         ? guidePortrait(actors.get("aichan")?.spec.form)
         : actors.get(beat.who)?.spec.portrait;
       const src = Object.hasOwn(stills, beat.id) ? stills[beat.id] : STORY_VN_STILLS[beat.id]?.file;
+      if (beat.type === "cutin" && !portrait?.src) return false;
       return atmosphere.picture({ ...beat, portrait, src });
     },
     clearPicture: atmosphere.clear, pictureReady: atmosphere.pictureReady, newLine: props.newLine,

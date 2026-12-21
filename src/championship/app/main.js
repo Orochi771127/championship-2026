@@ -4213,7 +4213,10 @@ async function playZoneScenes(stageId, title, parts, params) {
     const director = vnRun = createStoryVnDirector(storyTheaterOptions());
     const part = parts[0];
     const scene = { id: stageId + ':' + part, stageId, part, title,
-      beats: parts.flatMap(key => storyStageScene(stageId, key)),
+      // First entry already owns the plate and cast. Keep the boss entrance on
+      // that stage, without adding a second introduction on retries.
+      beats: parts.flatMap(key => storyStageScene(stageId, key)).concat(
+        part === 'before' && parts.length === 1 ? storyStageScene(stageId, 'entrance') ?? [] : []),
       afterIndex: parts.length > 1 ? storyStageScene(stageId, part).length : null,
       afterFade: storySceneFade(stageId, 'after') };
     const result = await director.playScene(scene, { ...params, nameFade: storySceneFade(stageId, part) });

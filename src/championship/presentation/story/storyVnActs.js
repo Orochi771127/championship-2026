@@ -112,7 +112,10 @@ function closeUp({ doc, root, stage, id, image, words, parts }) {
       prop.style.left = Math.min(70,actor.radius*.84)+"px";
       prop.style.bottom = board ? "-5px" : "5px";
       if (hood) {
-        hood.style.left = -Math.min(132,actor.wrap.getBoundingClientRect().left / stage.viewScale()-4)+"px";
+        const room = actor.wrap.getBoundingClientRect().left / stage.viewScale() - actor.radius - 6;
+        const width = Math.max(0, Math.min(66, room - 12));
+        hood.style.width = width+"px";
+        hood.style.left = -(width+actor.radius+15)+"px";
         hood.style.opacity = String(ramp(t,.48,.64));
       }
     },

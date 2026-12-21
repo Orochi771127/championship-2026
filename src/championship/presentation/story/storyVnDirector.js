@@ -100,6 +100,7 @@ export function createStoryVnDirector({
     const names = new Map();
     // An eaten shield stays blank through the next entrance. Recovered tags
     // follow the scene chronology, independent of the player's save/replays.
+    if (chapter.mapNumber > 7 || Number(scene?.stageId?.[0]) > 4 || (scene?.stageId === "4-6" && scene.part === "after")) names.set("subaruMon", t("TAG_SUBARU"));
     if (chapter.mapNumber === 7) names.set("subaruMon", "");
     if (scene?.stageId === "4-6" && scene.part !== "after") names.set("subaruMon", "");
     const returned = { tree: "NM_TREE", sea: "NM_SEA", lava: "NM_LAVA", hawk: "NM_HAWK" };
@@ -245,7 +246,7 @@ export function createStoryVnDirector({
       // A speaker whose name plate is overwritten speaks as "【contestant】".
       const overwritten = castKey && tags.get(castKey) === "contestant";
       const name = narrator ? "" : overwritten ? t("CONTESTANT")
-        : !speaker.tamer && castKey !== "aichan" && castKey !== "subaruMon" && names.has(castKey) ? names.get(castKey) : t(speaker.nameKey);
+        : !speaker.tamer && castKey !== "aichan" && (castKey !== "subaruMon" || names.get(castKey)) && names.has(castKey) ? names.get(castKey) : t(speaker.nameKey);
       const species = castKey && castKey !== "aichan" ? speciesOf(castKey) : null;
       const caption = speaker.tamer && species !== null ? t("VN_PARTNER_OF", { name: speciesName(species) }) : "";
       for (const s of ["left", "right"]) stage.bustMood(s, { active: !narrator && !!who && s === side, mood: beat.mood ?? "calm" });
@@ -336,11 +337,13 @@ export function createStoryVnDirector({
       if (!field) field = createField({ host: stage.fieldHost?.() ?? theater.stageHost, doc, reducedMotion });
       stage.clearActors();
       stage.resetForeground?.(); field.hidden(false);
+      const spotLabel = spot => spot.labelKey ? t(spot.labelKey) : spot.who
+        ? (cast[spot.who]?.overwritten ? castName(spot.who) : castTag(spot.who) || castName(spot.who)) : "";
       await field.open({ id: beat.field, src: plate?.src, walk: plate?.walk ?? beat.walk }, {
         partnerSpecies, start: (beat.start ?? [30, 86]).map(v => v / 100),
         spotList: beat.spots.map(spot => ({
           id: spot.id, kind: spot.kind, at: spot.at, face: spot.face, reach: spot.reach,
-          label: spot.labelKey ? t(spot.labelKey) : spot.who ? castName(spot.who) : "",
+          label: spotLabel(spot),
           species: spot.who && spot.who !== "aichan" ? speciesOf(spot.who) : null,
           image: spot.who === "aichan" ? guidePortrait(guideForm || "cat").src : null, height: spot.who === "aichan" ? 0.3 : spot.height
         }))
@@ -350,7 +353,15 @@ export function createStoryVnDirector({
       const done = new Set();
       const counted = beat.count ?? [];
       const refresh = () => { for (const spot of beat.spots) field.setSpotState(spot.id, spotState(spot, done)); };
-      const goal = () => (beat.goalKey ? t(beat.goalKey, { n: counted.filter(id => done.has(id)).length, total: counted.length }) : null);
+      const goal = () => {
+        const n = counted.filter(id => done.has(id)).length;
+        // Only advance the prompt when the last inspection unlocks a separate destination.
+        if (n > 0 && n === counted.length) {
+          const next = beat.spots.find(s => s.end && s.after?.length && spotState(s, done) === "goal");
+          if (next && spotLabel(next)) return n + "/" + counted.length + "  →  " + spotLabel(next);
+        }
+        return beat.goalKey ? t(beat.goalKey, { n, total: counted.length }) : null;
+      };
       refresh();
       for (;;) {
         guard();
@@ -599,7 +610,7 @@ export function createStoryVnDirector({
     const label = chapter.side ? t("VN_SIDE_LABEL") : t("VN_CHAPTER_NUM", { n: chapter.mapNumber });
     running = { chapterId, theater, stage, life, field: () => field };
     theater.open({
-      label: scene?.title ?? `${label}　${t(chapter.titleKey)}`,
+      label: scene?.title ?? (chapter.hub ? t(chapter.titleKey) : `${label}　${t(chapter.titleKey)}`),
       onAdvance: () => lunch?.advance() || stage.finishBeat?.(),
       onLog: open => stage.hold?.(open),
       onSkip: () => { if (!skipping) fastForward(true); },

@@ -299,7 +299,7 @@ export function createStoryInsert({ doc, host, clock, audio, reduced, words }) {
     root.append(panel);
     root.style.visibility = "hidden";
     host.append(root);
-    const state = active = { id, root, t:0, light:reduced && id==="lights" ? 6 : 0, writing:0, release() {} };
+    const state = active = { id, root, t:0, light:0, writing:0, release() {} };
     function layout() {
       const wide = root.clientWidth > root.clientHeight;
       if (state.wide === wide) return;
@@ -365,7 +365,7 @@ export function createStoryInsert({ doc, host, clock, audio, reduced, words }) {
     audio.sample("shell-tap",{gain:.62,playbackRate:.87+index*.082});
     await clock.play(reduced ? 0 : beat.ms, t=>{
       if (active!==state) return;
-      state.light = reduced ? 6 : index+ease(t); state.draw();
+      state.light = index+ease(t); state.draw();
     });
     return true;
   }

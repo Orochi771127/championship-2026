@@ -235,7 +235,11 @@ export function autograph(doc, parent, name, mud = false) {
   if (!ctx) return () => {};
   ctx.font = 'italic bold 90px "DFKai-SB", serif';
   ctx.textBaseline = "middle";
-  const width = Math.min(360, ctx.measureText(name).width);
+  const long = ctx.measureText(name).width > 1050;
+  const chars = Array.from(name);
+  const split = Math.ceil(chars.length/2);
+  if (long) ctx.font = 'bold 44px "DFKai-SB", serif';
+  const width = long ? 360 : Math.min(360, ctx.measureText(name).width);
   const x = 198 + width/2;
   ink.dataset.end=String((x+4)/480);
   ctx.fillStyle = mud ? "#482112" : "#2f2136";
@@ -246,7 +250,10 @@ export function autograph(doc, parent, name, mud = false) {
     ctx.shadowBlur = 2;
     ctx.fillStyle = "#67341c";
   }
-  ctx.fillText(name, x-width, 65, 360);
+  if (long) {
+    ctx.fillText(chars.slice(0,split).join(""), x-width, 26, 360);
+    ctx.fillText(chars.slice(split).join(""), x-width, 74, 360);
+  } else ctx.fillText(name, x-width, 65, 360);
   flourish.style.left = (x+4)/4.8+"%";
   return (letters, hook) => {
     const edge = letters < 1 ? x-width+(width+3)*letters : x+4+86*hook;
@@ -400,10 +407,8 @@ export function partnerCue({ key, stage, doc, clock, reduced, words }) {
     }
   }
   if (key==="NM_ST2_6_DEFEAT_10") {
-    // Count the boats already on the plate, without adding a second fleet.
-    const point=piece(stageArt.point,54,0,height+38);
-    point.dataset.gesture="point";
-    add(t=>{point.style.translate=(dir*(18+68*Math.min(2,Math.floor(t*3))))+"px 0";});
+    // Look back to the speaker after counting the boats.
+    face(dir);
   }
   if (cue==="duck") {
     for (let i=0;i<5;i++) {
@@ -665,6 +670,7 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
     // Preserve the painted folds' aspect ratio. Only the cuff overlaps.
     const sleeve = layer("folds", "auto", top + "%", "auto", height + "%");
     sleeve.style.right = "91%";
+    if (has("finish")) sleeve.style.width = Math.max(230,w/(2*unit)-176)+"px";
     if (has("forehead")) {
       const fist = layer("fist", "0", "23%", "72%", "60%");
       const spread = layer("spread", "0", "0", "100%", "100%");
@@ -707,6 +713,9 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
     const pos={ x,y,scale,angle:0, height:who.bodyHeight*scale/unit, radius:who.radius*scale/unit };
     placed.set(who,pos);
     who.wrap.dataset.mark="true";
+    if (who.key === "rivalMon" && who.species != null && who.species === actor.species && key.startsWith("NM_CH03_")) {
+      who.wrap.dataset.twin="true";
+    }
     return pos;
   };
   const extra = (id,...params) => mark(actors.get(id),...params);
@@ -767,8 +776,8 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
     page.firstChild.style.top="3%";
     const end=Number(page.firstChild.dataset.end ?? .61);
     const pen=has("write","large","hook","finish");
-    const glove=piece(pen ? stageArt.scribe : stageArt.point,0,0,pen ? 82 : 80);
-    glove.dataset.gesture=pen ? "grip" : "point";
+    const glove=pen ? piece(props.pen.file.hand,0,0,66) : null;
+    if (glove) glove.dataset.gesture="grip";
     const dot=dip||retry?piece(dip?stageArt.dab:stageArt.spark,0,0,dip?21:48):null;
     if (dot) dot.className="cm-vn-glint";
     const pause=retry?sign("sweat"):null;
@@ -793,14 +802,14 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
       hero.x=px-Math.min(a.front*.64,40)+(pen?4:-13);
       hero.y=36+py*.46+(pen?5:0);
       hero.angle=5+6*(retry?press:dip?dab:arch(u));
-      move(glove, px+(pen?4:-34), py-8);
+      if (glove) move(glove,px+16,py-9);
       if (dot) {
         move(dot,px,py-(dip?10:21));
         dot.style.opacity=String(dip?ramp(t,.14,.23)*(1-ramp(t,.74,.91)):press);
       }
       if(mud) hero.x-=92*(1-u);
       if(pause) {
-        move(pause,hero.x,hero.y+a.head);
+        move(pause,hero.x,Math.min((groundY-68)/unit-40,hero.y+a.head));
         pause.style.opacity=String(ramp(t,.71,.91));
       }
     });
@@ -809,13 +818,12 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
       piece(stageArt.barrier,259,0,142);
     }
     if (has("window")) {
-      const window=piece(stageArt.window,268,40,153,true);
-      window.className="cm-vn-porthole";
+
       piece(art("tentacles","lineUp"),261,0,184,true);
       piece(stageArt.desk,267,-20,208).className="cm-vn-counter";
       piece(art("hang","sock"),235,12,58);
-      const point=sign("point");
-      add(t=>move(point,217+80*mid(t),107));
+      const point=pixelSign(piece(null,0,0,30),"point",30);
+      add(t=>move(point,195+80*mid(t),141));
     }
     if (has("bread")) extra("neighborB",274,0,101,138);
     if (has("guard")) {
@@ -890,7 +898,7 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
       if (has("turn")) {
         face(t>.35);
         hero.y=12*u;
-        move(card,-87*u,-15*u,angle,1-.51*u);
+        move(card,(-112+Math.min(68,anchor().front*.69))*u,-29*u,angle,1-.65*u);
       }
       if (has("print","missing")) hero.y=-13*u;
     });
@@ -911,8 +919,7 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
     const pen=has("pen")?piece(props.pen.file.hand,190,30,48):null;
     const cloth=pen?piece(stageArt.cloth,300,-3,117):null;
     if (cloth) cloth.className="cm-vn-gauze";
-    const select=has("finger")?sign("point"):null;
-    const grasp=has("finger")?sign("grip"):null;
+
     const glints=tap?[0,1].map(()=>piece(stageArt.spark,156,-4,22)):[];
     add(t=>{
       const u=mid(t), start=key==="NM_CH02_47"?ramp(t,.18,.65):1;
@@ -927,16 +934,17 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
       hero.y=has("finger")?32+21*beat(t,.1,.68):lift?57*(has("lift")?u:1):tap?46*(1-knock):18*(1-start)+9*up;
       hero.angle=has("forehead")?-24*u:tap?-18*knock:has("bow")?-32*beat(t,.35,.98):-12*start-19*nod+16*up;
       if (key==="NM_CH02_49") hero.angle=-12-14*u;
-      if (select) {
+      if (has("finger")) {
         const choose=ramp(t,.48,.68);
-        const at=17+29*beat(t,.02,.45);
-        move(select,164,at);
-        move(grasp,169,2,0,.82+.22*choose);
-        select.style.opacity=String(1-choose);
-        grasp.style.opacity=String(choose);
-        hero.x=244-28*choose;
+        hero.x=244-(84-Math.min(50,anchor().front*.6))*choose;
+        hero.y=32+21*beat(t,.1,.68)-29*choose;
       }
       move(player,-78*(1-(key==="NM_CH02_47"?ramp(t,0,.32):1))-(has("forehead")?19*ramp(t,.62,.92):0),hero.y*(lift?1:0)+up*9);
+      if (has("chin") && !fold) {
+        const a=anchor();
+        hero.x=156+a.front*.72+(1-start)*63;
+        move(player,-78*(1-start),hero.y+Math.max(4,Math.min(hero.height*.46,a.mouth)));
+      }
       if (fold) {
         const a=anchor();
         hero.x=162+a.front*.54;
@@ -944,8 +952,7 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
         hero.angle=-19;
         // Ground-hugging forms rest low. For taller creatures the chin is
         // above the forelimbs. Keep the palm against the same idle cell.
-        const upright=ramp(actor.metrics?.height ?? 0,14,22)*ramp(a.head,72,104);
-        move(player,cupped?-19:-5,4+upright*(a.head*.55-14)-(cupped?15:0));
+        move(player,cupped?-19:-5,Math.max(6,Math.min(hero.height*.49,a.mouth+7)));
         move(fold,0,-43*u,24*u,1-.82*u); fold.style.opacity=String(1-u); }
       if (sweet) move(sweet,-70*u,18*arch(u)-18*u);
       if (pen) {
@@ -981,7 +988,7 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
       const x=hit?hero.x+Math.min(94,hero.radius+28):206+45*reach;
       const y=hit?-6:8+68*reach;
       move(card,x-170,y);
-      move(claw,x+110-324+103*(1-reach)+119*recoil,y-5);
+      move(claw,x+70-324+103*(1-reach)+(hit?0:119)*recoil,y-5);
       claw.style.transform+=" scaleX(-1)";
       if (hit) {
         actor.frozen=t>=.49&&t<.74;
@@ -1014,11 +1021,11 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
         move(foam,0,34*arch(mid(t)));
       });
     } else if (has("rescue","cast")) {
-      const line=piece(stageArt.rope,243,13,228);
+      const line=piece(stageArt.rope,243,6,228,true);
       line.className="cm-vn-rope";
       const ring=piece(props.rope.file.loop,179,-5,78);
-      const waist=piece(props.rope.file.loop,211,-13,85);
-      waist.style.scale="1 .58";
+      const waist=piece(props.rope.file.loop,211,-11,70);
+      waist.style.scale="1 .32";
       if (has("cast")) piece(art("fly","boat"),311,41,97,true);
       const person=piece(art("carry","rescue"),320,-32,104,true);
       const lip=piece(stageArt.pier,307,-10,143);
@@ -1030,7 +1037,7 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
         const toss=rescue?1:ramp(t,.42,.91);
         hero.x=103-28*haul; hero.angle=-19*haul;
         move(person,-41*haul,34*haul+8*beat(t,.25,.75),-9*haul);
-        move(waist,0,8*arch(toss),-12+28*toss);
+        move(waist,0,5*arch(toss),-6+9*toss);
         move(foam,15*haul,-28*haul);
         move(ring,23-66*(1-toss)*(1-ramp(t,.08,.33))+100*toss-42*haul,54*arch(toss),-15,.85);
         line.style.scale=String(.35+.51*toss-.2*haul)+" 1";
@@ -1049,7 +1056,7 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
     if (has("wave")) actor.wrap.style.zIndex="3";
     if (has("shift")) {
       const row=piece(art("tentacles","lineUp"),157,28,159,true);
-      piece(stageArt.pier,183,53,354).className="cm-vn-counter";
+      piece(stageArt.pier,183,53,354,true).className="cm-vn-counter";
       add(t=>{move(row,64*mid(t),56); hero.x=130+64*mid(t); if(mate)mate.x=43+64*mid(t);});
     } else if (has("sea")) {
       piece(art("reef","wash"),319,-84,132);
@@ -1082,7 +1089,7 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
     shizu.style.transformOrigin="52% 95%";
     const wave=sign("wave",60);
     wave.style.transformOrigin="50% 95%";
-    const rail=piece(stageArt.pier,286,-21,176);
+    const rail=piece(stageArt.pier,286,-10,176);
     rail.className="cm-vn-counter";
     const rim=piece(stageArt.hull,94,-32,188);
     rim.className="cm-vn-counter";
@@ -1113,7 +1120,7 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
       piece(stageArt.patch,244,15,40).className="cm-vn-cross";
     }
     if (has("reach")) {
-      piece(stageArt.window,214,78,139,true).className="cm-vn-porthole";
+
       const row=piece(null,187.5,-12,375);
       row.className="cm-vn-cabin-arms";
       for (let i=0;i<4;i++) {
@@ -1134,9 +1141,10 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
       piece(stageArt.bracket,263,0,182);
     }
     if (has("headphones")) {
-      const phones=piece(stageArt.phones,148,0,Math.min(142,hero.radius*1.92));
+      const diameter=Math.min(142,hero.radius*1.92,hero.height*.94);
+      const phones=piece(stageArt.phones,148,0,diameter,true);
       hero.x=148;
-      add(t=>move(phones,0,Math.max(6,anchor().head-hero.radius*1.66),180*mid(t)));
+      add(t=>move(phones,0,Math.max(4,hero.height-diameter*.8),180*mid(t)));
     }
     if (!has("span","reach","headphones")) {
       face(false);
@@ -1197,7 +1205,7 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
       hero.angle=has("keep")?0:21*arch(u);
       if (pocket) {
         const px=153+108*u, py=17+99*arch(u)-36*u;
-        hero.x=px-63;
+        hero.x=px-63-65*u;
         move(item,px-209,py,-19*u);
         move(grip,px-19,py+41,-15*u);
         grip.style.opacity=String(1-ramp(t,.76,.95));
@@ -1212,7 +1220,7 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
         move(item,-94+100*u,0,145*u);
         grip.style.opacity=String(1-u);
       }
-      if (ink) { ink(1-u,0); foreground.lastChild.style.translate="0 "+(-72*u)+"px"; }
+      if (ink) { hero.x=179-hero.radius*.78; ink(1-u,0); foreground.lastChild.style.translate="0 "+(-72*u)+"px"; }
       if (has("unwrap")) other.style.scale=String(.06+.94*u)+" 1";
       if (knot) { move(knot,-91,0); knot.style.opacity=String(ramp(t,.42,.79)); }
       if (!pocket) other.style.opacity=String(has("keep")?0:has("knot")?1-u:has("empty")?1:u);
@@ -1293,6 +1301,7 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
     if (clip && !reduced && stage.partnerActor()===actor) stage.partnerClip("idle");
     for (const who of placed.keys()) {
       delete who.wrap.dataset.mark;
+      delete who.wrap.dataset.twin;
       who.wrap.style.removeProperty("--detail-position");
     }
     ground.removeEventListener("vn-relayout",resize);

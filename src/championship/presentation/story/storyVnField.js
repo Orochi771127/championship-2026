@@ -95,7 +95,12 @@ export function createStoryVnField({
     cam = camFor(walker.pos[0]);
     placeWorld();
     if (walker.node) placeAt(walker.node, walker.pos);
-    for (const entry of spots.values()) placeAt(entry.node, entry.spot.at.map(v => v / 100));
+    for (const { node, spot } of spots.values()) {
+      placeAt(node, spot.at.map(v => v / 100));
+      if (spec?.id === "lobby" && spot.kind === "npc" && layout) {
+        node.style.setProperty("--npc-h", Math.round(layout.height * (spot.height ?? .24)) + "px");
+      }
+    }
   }
 
   async function body(target, species, { image = null, height = 0.24 } = {}) {

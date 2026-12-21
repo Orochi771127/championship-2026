@@ -34,6 +34,16 @@ export function createStoryCamera({ far, near, size, actors, motion, clock }) {
       target.dy = (1-zoom) * view.groundY - (shot === "low" ? .055*view.h : 0);
       target.zoom = zoom;
     }
+    // Keep both silhouettes inside the crop, including a partner beside a boss.
+    const row = [...actors.values()].filter(a => !a.concealed && a.x >= 0 && a.x <= 1);
+    if (row.length > 1 && target.zoom > 1 && shot !== "close") {
+      const left = Math.min(...row.map(a => a.x * view.w - (a.radius || 0) - 4));
+      const right = Math.max(...row.map(a => a.x * view.w + (a.radius || 0) + 4));
+      const zoom = view.h <= 270 ? 1 : Math.max(1, Math.min(target.zoom, view.w / Math.max(1, right - left)));
+      target.dy += (target.zoom - zoom) * view.groundY;
+      target.dx = Math.max(view.w * (1 - zoom), Math.min(0, -left * zoom, Math.max(view.w - right * zoom, target.dx)));
+      target.zoom = zoom;
+    }
     aim = target;
     for (const actor of actors.values()) trim(actor);
     return clock.play(motion ? ms : 0, t => {
