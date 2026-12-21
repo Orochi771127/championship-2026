@@ -4680,7 +4680,7 @@ function onlineService() {
     onAttention: reason => { if (reason === 'CONFLICT') void showPlayedElsewhere(); else showGameToast(onlineText('reasonSIGNED_OUT'), 6000); } });
   return cloudService;
 }
-// ---- Paid goods (Owner 2026-12-21, choice A): the NT$100 founder box through ECPay (founderPurchase.js) ----
+// ---- Paid goods (Owner 2026-12-21, choice A): the founder box (NT$199) through ECPay (founderPurchase.js) ----
 // ECPay sends the player back with ?purchase=<trade>; it only says "look now and wait a little".
 const PURCHASE_RETURN = (() => {
   try {

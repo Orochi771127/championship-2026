@@ -1,4 +1,4 @@
-// Paid goods (Owner 2026-12-21, choice A): the NT$100 founder box through ECPay.
+// Paid goods (Owner 2026-12-21, choice A): the founder box (NT$199) through ECPay.
 //
 // The page asks (price, contents, the 7-day exception, minors, the seller), saves, and posts
 // the signed form the checkout function returned to ECPay's card page. The goods come only

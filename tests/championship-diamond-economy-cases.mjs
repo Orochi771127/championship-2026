@@ -493,7 +493,7 @@ test('every new string has all four translations and the gachapon stays emoji-fr
 });
 
 test('app: the founder box on sale (Owner 2026-12-21, choice A) holds no diamonds or tickets, is delivered once and closes the free claim', async () => {
-  assert.equal(FOUNDER_PAID_PACK.priceTwd, 100);
+  assert.equal(FOUNDER_PAID_PACK.priceTwd, 199);
   assert.equal(FOUNDER_PAID_PACK.diamonds, undefined, 'no prepaid points in a paid box');
   assert.equal(FOUNDER_PAID_PACK.tickets, undefined);
   assert.deepEqual(FOUNDER_PAID_PACK.items, FOUNDER_PACK.items, 'the same two cores as the free box');
@@ -505,7 +505,7 @@ test('app: the founder box on sale (Owner 2026-12-21, choice A) holds no diamond
     assert.equal(app.getFounderPack().sale, null, 'no sale until main.js opens payments');
     app.setFounderSale({priceTwd: FOUNDER_PAID_PACK.priceTwd, seller: {name: 'n', address: 'a', email: 'e@x'}});
     const view = app.getFounderPack();
-    assert.equal(view.sale.priceTwd, 100);
+    assert.equal(view.sale.priceTwd, 199);
     assert.equal(view.diamonds, 0); assert.equal(view.tickets, 0);
     assert.equal(view.available, true);
     assert.equal(app.claimFounderPack().reason, 'FOUNDER_PACK_ON_SALE', 'the free claim is gone where the box is sold');

@@ -77,7 +77,7 @@ test("checkout refuses strangers, guests and unknown goods, and prices from the 
   assert.equal(JSON.parse((await checkout(store, { bodyText: "{oops" })).body).reason, "PRODUCT_UNKNOWN");
   assert.equal(store.rows.size, 1, "only the good request stored an order");
   const [order] = store.rows.values();
-  assert.deepEqual({ ...order, trade_no: "-" }, { trade_no: "-", user_id: "u1", product_key: "founder:paid-v1", amount: 100, environment: "stage", status: "created" });
+  assert.deepEqual({ ...order, trade_no: "-" }, { trade_no: "-", user_id: "u1", product_key: "founder:paid-v1", amount: 199, environment: "stage", status: "created" });
 });
 
 test("checkout answers a signed stage form that sends the player back to the same site", async () => {
@@ -89,7 +89,7 @@ test("checkout answers a signed stage form that sends the player back to the sam
   assert.equal(body.environment, "stage");
   assert.equal(body.action, "https://payment-stage.ecpay.com.tw/Cashier/AioCheckOut/V5");
   assert.equal(body.fields.MerchantID, "3002607");
-  assert.equal(body.fields.TotalAmount, "100");
+  assert.equal(body.fields.TotalAmount, "199");
   assert.equal(body.fields.ChoosePayment, "Credit");
   assert.equal(body.fields.ReturnURL, "https://abcdefghijklmnopqrst.supabase.co/functions/v1/ecpay-notify");
   assert.equal(body.fields.ClientBackURL, `${SITE}/championship.html?purchase=${body.tradeNo}`);
@@ -155,7 +155,7 @@ test("forged, simulated, failed, short-paid and foreign notices never mark an or
   const foreign = { ...(await open()) };
   store.rows.get(foreign.trade_no).environment = "production";
   assert.equal((await send(await notice(foreign))).status, 404, "a stage deployment never settles a production order");
-  assert.equal((await send(await notice({ trade_no: "CP261221200000ZZZZZZ", amount: 100 }))).status, 404);
+  assert.equal((await send(await notice({ trade_no: "CP261221200000ZZZZZZ", amount: 199 }))).status, 404);
   assert.equal((await send("MerchantTradeNo=bad")).body, "0|TRADE_NO");
   assert.equal((await handleNotify({ method: "GET", bodyText: "" }, { env: ENV, store })).status, 405);
   assert.equal([...store.rows.values()].filter((r) => r.status === "paid").length, 0);
@@ -180,7 +180,7 @@ test("the order table: row security on, players read only their own rows and nev
   assert.match(sql, /on delete set null/, "deleting an account keeps the payment record");
   const config = readFileSync(new URL("../supabase/config.toml", import.meta.url), "utf8");
   assert.match(config, /\[functions\.ecpay-notify\]\s*\nverify_jwt = false/);
-  assert.deepEqual(Object.keys(ECPAY_PRODUCTS), ["founder:paid-v1"]);
+  assert.deepEqual(Object.fromEntries(Object.entries(ECPAY_PRODUCTS).map(([k, v]) => [k, v.amount])), { "founder:paid-v1": 199, "land:full-v1": 599 });
 });
 
 test('client: the shipped config keeps payments closed; they open only with accounts and a named seller (消保法 §18)', async () => {
@@ -241,7 +241,7 @@ test('client: the purchase sheet names price, contents, the 7-day exception, min
   const asked = await purchaseRig({ choice: 'cancel', checkout: STAGE_FORM });
   assert.equal(await asked.purchase.buy(), 'CANCELLED');
   assert.equal(asked.log.checkouts, 0);
-  for (const words of ['NT$100', '名片框', '七日', '18', '賣家名', '某地址', 'shop@example.com']) assert.ok(asked.log.asked.message.includes(words), words);
+  for (const words of ['NT$199', '名片框', '七日', '18', '賣家名', '某地址', 'shop@example.com']) assert.ok(asked.log.asked.message.includes(words), words);
   const unsaved = await purchaseRig({ saved: false, checkout: STAGE_FORM });
   assert.equal(await unsaved.purchase.buy(), 'NOT_SAVED');
   assert.equal(unsaved.log.checkouts, 0, 'nothing leaves the page before the save is written');

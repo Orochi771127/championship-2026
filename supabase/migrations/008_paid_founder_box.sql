@@ -9,7 +9,7 @@
 create table if not exists public.purchase_orders (
   trade_no        text primary key check (trade_no ~ '^CP[0-9]{12}[0-9A-Z]{6}$'),
   user_id         uuid references auth.users (id) on delete set null,
-  product_key     text not null check (product_key in ('founder:paid-v1')),
+  product_key     text not null check (product_key in ('founder:paid-v1', 'land:full-v1')),
   amount          integer not null check (amount between 1 and 100000),
   environment     text not null check (environment in ('stage', 'production')),
   -- created：已開單未付款；paid：綠界通知付款成功且驗證通過；failed：綠界通知失敗；

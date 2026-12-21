@@ -27,7 +27,9 @@ export const ECPAY_STAGE_MERCHANT = Object.freeze({
  * ItemName and TradeDesc avoid the characters ECPay asks merchants not to send.
  */
 export const ECPAY_PRODUCTS = Object.freeze({
-  "founder:paid-v1": Object.freeze({ amount: 100, itemName: "創始馴獸師開拓禮盒 x1", tradeDesc: "網線拍檔創始禮盒" })
+  // Owner 2026-12-21: the founder box NT$199, the full-land pack NT$599 (one each per account).
+  "founder:paid-v1": Object.freeze({ amount: 199, itemName: "創始馴獸師開拓禮盒 x1", tradeDesc: "網線拍檔創始禮盒" }),
+  "land:full-v1": Object.freeze({ amount: 599, itemName: "牧場全開禮包 x1", tradeDesc: "網線拍檔牧場全開禮包" })
 });
 
 /**
