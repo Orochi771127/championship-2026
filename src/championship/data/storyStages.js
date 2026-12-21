@@ -16,11 +16,13 @@ export const STORY_STAGES = freeze({
       { type: "music", cue: "walk" },
       { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_1_BEFORE_06" },
       { type: "line", speaker: "partner", mood: "serious", body: "nod", key: "NM_ST1_1_BEFORE_07" },
-      { type: "together", beats: [{ type: "move", who: "partner", x: 0.74, face: "right" }, { type: "act", who: "partner", action: "run" }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_1_BEFORE_09" }] },
+      { type: "together", beats: [{ type: "move", who: "partner", x: 0.74, face: "right" }, { type: "act", who: "partner", action: "run" }] },
+      { type: "mime", cue: "MV_ST1_1_BEFORE_09" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "turn", face: "left" }, { type: "line", speaker: "aichan", mood: "shock", voice: "phone", body: "back", key: "NM_ST1_1_BEFORE_10" }] },
       { type: "cam", to: "wide", ms: 320 },
       { type: "wait", ms: 160 },
-      { type: "together", beats: [{ type: "move", who: "partner", x: 0.29, face: "right" }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_1_BEFORE_12" }] }
+      { type: "move", who: "partner", x: 0.29, face: "right" },
+      { type: "mime", cue: "MV_ST1_1_BEFORE_12" }
     ],
     after: [
       { type: "bg", id: "grove", cut: "fade" },
@@ -28,7 +30,7 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "partner", x: 0.56, from: "right", face: "left" },
       { type: "act", who: "partner", action: "cheer" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "nod" }, { type: "line", speaker: "aichan", mood: "happy", voice: "phone", body: "bounce", key: "NM_ST1_1_AFTER_05" }] },
-      { type: "together", beats: [{ type: "act", who: "partner", action: "turn", face: "left" }, { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST1_1_AFTER_06" }] },
+      { type: "together", beats: [{ type: "act", who: "partner", action: "turn", face: "left" }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_1_AFTER_06" }] },
       { type: "line", speaker: "partner", mood: "happy", body: "bounce", key: "NM_ST1_1_AFTER_07" }
     ],
     win: { speaker: "partner", mood: "think", body: "lean", key: "NM_ST1_1_WIN" },
@@ -42,26 +44,26 @@ export const STORY_STAGES = freeze({
       { type: "music", cue: "funny" },
       { type: "act", who: "neighborB", action: "sleep" },
       { type: "cam", to: "two", ms: 320 },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_2_BEFORE_06" },
+      { type: "mime", cue: "MV_ST1_2_BEFORE_06" },
       { type: "move", who: "partner", x: 0.48, face: "right" },
       { type: "line", speaker: "partner", mood: "happy", voice: "small", body: "lean", key: "NM_ST1_2_BEFORE_07" },
       { type: "line", speaker: "neighborB", mood: "calm", voice: "small", pose: "bread", key: "NM_ST1_2_BEFORE_08" },
       { type: "wait", ms: 290 },
       { type: "act", who: "partner", action: "reach" },
-      { type: "line", speaker: "partner", mood: "happy", body: "lean", key: "NM_ST1_2_BEFORE_09" }
+      { type: "mime", cue: "MV_ST1_2_BEFORE_09" }
     ],
     after: [
       { type: "bg", id: "grove", cut: "fade" },
       { type: "enter", who: "neighborB", x: 0.65, from: "right", face: "left" },
       { type: "enter", who: "partner", x: 0.4, from: "left", face: "right" },
       { type: "act", who: "neighborB", action: "eat" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_2_AFTER_05" },
+      { type: "mime", cue: "MV_ST1_2_AFTER_05" },
       { type: "together", beats: [{ type: "act", who: "neighborB", action: "nod" }, { type: "line", speaker: "partner", mood: "shock", body: "back", key: "NM_ST1_2_AFTER_06" }] },
       { type: "line", speaker: "neighborB", mood: "happy", pose: "bread", body: "droop", voice: "small", key: "NM_ST1_2_AFTER_07" },
       { type: "act", who: "neighborB", action: "sleep" },
       { type: "wait", ms: 260 },
       { type: "act", who: "partner", action: "turn", face: "left" },
-      { type: "line", speaker: "partner", mood: "think", body: "turn", voice: "small", key: "NM_ST1_2_AFTER_09" }
+      { type: "mime", cue: "MV_ST1_2_AFTER_09" }
     ],
     win: { speaker: "partner", mood: "happy", body: "bounce", key: "NM_ST1_2_WIN" },
     lose: { speaker: "neighborB", mood: "calm", key: "NM_ST1_2_LOSE" }
@@ -85,17 +87,18 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "neighborA", x: 0.72, from: "right", face: "left" },
       { type: "enter", who: "partner", x: 0.36, from: "left", face: "right" },
       { type: "music", cue: "tense" },
-      { type: "together", beats: [{ type: "act", who: "neighborA", action: "eat" }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_3_AFTER_05" }] },
+      { type: "act", who: "neighborA", action: "eat" },
+      { type: "mime", cue: "MV_ST1_3_AFTER_05" },
       { type: "line", speaker: "partner", mood: "think", body: "lean", key: "NM_ST1_3_AFTER_06" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "shake" }, { type: "line", speaker: "neighborA", mood: "happy", body: "bounce", pose: "bite", key: "NM_ST1_3_AFTER_07" }] },
       { type: "cam", to: "wide", ms: 320 },
       { type: "act", who: "neighborA", action: "turn", face: "right" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_3_AFTER_08" },
+      { type: "mime", cue: "MV_ST1_3_AFTER_08" },
       { type: "act", who: "partner", action: "guard" },
       { type: "line", speaker: "partner", mood: "serious", body: "back", key: "NM_ST1_3_AFTER_10" },
       { type: "act", who: "partner", action: "nod" },
       { type: "act", who: "partner", action: "turn", face: "left" },
-      { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST1_3_AFTER_11" },
+      { type: "mime", cue: "MV_ST1_3_AFTER_11" },
       { type: "together", beats: [{ type: "act", who: "neighborA", action: "turn", face: "left" }, { type: "line", speaker: "aichan", mood: "happy", voice: "phone", key: "NM_ST1_3_AFTER_12" }] }
     ],
     win: { speaker: "partner", mood: "serious", body: "lean", voice: "shout", key: "NM_ST1_3_WIN" },
@@ -109,7 +112,7 @@ export const STORY_STAGES = freeze({
       { type: "weather", kind: "leaves", level: 2 },
       { type: "cam", to: "low", who: "registrarMon", ms: 320 },
       { type: "act", who: "registrarMon", action: "shake" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_4_BEFORE_05" },
+      { type: "mime", cue: "MV_ST1_4_BEFORE_05" },
       { type: "together", beats: [{ type: "move", who: "partner", x: 0.44, face: "right" }, { type: "line", speaker: "registrar", mood: "talk", key: "NM_ST1_4_BEFORE_06" }] },
       { type: "line", speaker: "registrar", mood: "shock", voice: "shout", body: "back", key: "NM_ST1_4_BEFORE_07" },
       { type: "act", who: "partner", action: "guard" },
@@ -121,7 +124,7 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "partner", x: 0.3, from: "left", face: "right" },
       { type: "act", who: "registrarMon", action: "jump" },
       { type: "move", who: "partner", x: 0.39, face: "right" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_4_AFTER_05" },
+      { type: "mime", cue: "MV_ST1_4_AFTER_05" },
       { type: "line", speaker: "registrar", mood: "think", body: "lean", key: "NM_ST1_4_AFTER_06" },
       { type: "together", beats: [{ type: "act", who: "registrarMon", action: "turn", face: "right" }, { type: "line", speaker: "partner", mood: "shock", body: "back", key: "NM_ST1_4_AFTER_07" }] },
       { type: "cam", to: "wide", ms: 320 },
@@ -137,10 +140,11 @@ export const STORY_STAGES = freeze({
       { type: "weather", kind: "leaves", level: 2 },
       { type: "enter", who: "partner", x: 0.28, from: "left", face: "right" },
       { type: "cam", to: "wide", ms: 300 },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_5_BEFORE_06" },
+      { type: "mime", cue: "MV_ST1_5_BEFORE_06" },
       { type: "act", who: "partner", action: "guard" },
       { type: "line", speaker: "partner", mood: "angry", body: "lean", key: "NM_ST1_5_BEFORE_07" },
-      { type: "together", beats: [{ type: "act", who: "partner", action: "guard" }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_5_BEFORE_09" }] },
+      { type: "act", who: "partner", action: "guard" },
+      { type: "mime", cue: "MV_ST1_5_BEFORE_09" },
       { type: "line", speaker: "partner", mood: "shock", body: "back", voice: "shout", key: "NM_ST1_5_BEFORE_10" }
     ],
     after: [
@@ -148,7 +152,7 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "partner", x: 0.35, from: "left", face: "right" },
       { type: "light", to: "day", ms: 320 },
       { type: "cam", to: "low", who: "partner", ms: 320 },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_5_AFTER_04" },
+      { type: "mime", cue: "MV_ST1_5_AFTER_04" },
       { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_5_AFTER_05" },
       { type: "act", who: "partner", action: "reach" },
       { type: "line", speaker: "partner", mood: "think", body: "lean", key: "NM_ST1_5_AFTER_06" },
@@ -166,7 +170,7 @@ export const STORY_STAGES = freeze({
       { type: "weather", kind: "leaves", level: 3 },
       { type: "music", cue: "tense" },
       { type: "together", beats: [{ type: "move", who: "partner", x: 0.34, face: "right" }, { type: "line", speaker: "aichan", mood: "shock", voice: "phone", key: "NM_ST1_6_BEFORE_06" }] },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_6_BEFORE_07" },
+      { type: "mime", cue: "MV_ST1_6_BEFORE_07" },
       { type: "act", who: "partner", action: "reach" },
       { type: "line", speaker: "partner", mood: "serious", voice: "shout", key: "NM_ST1_6_BEFORE_08" }
     ],
@@ -180,7 +184,7 @@ export const STORY_STAGES = freeze({
       { type: "act", who: "tree", action: "reach" },
       { type: "wait", ms: 280 },
       { type: "move", who: "tree", x: 0.76, face: "left" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_6_AFTER_07" },
+      { type: "mime", cue: "MV_ST1_6_AFTER_07" },
       { type: "together", beats: [{ type: "move", who: "partner", x: 0.38, face: "right" }, { type: "line", speaker: "tree", mood: "sad", voice: "small", key: "NM_ST1_6_AFTER_08" }] },
       { type: "line", speaker: "partner", mood: "think", body: "turn", key: "NM_ST1_6_AFTER_09" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "reach" }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_6_AFTER_10" }] },
@@ -203,7 +207,7 @@ export const STORY_STAGES = freeze({
         { type: "line", speaker: "tree", mood: "sad", key: "NM_ST1_6_ENTRANCE_04" },
         { type: "act", who: "tree", action: "reach" },
         { type: "strike", by: "tree", on: "partner", move: "slam", strength: 2 },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_6_ENTRANCE_07" },
+        { type: "mime", cue: "MV_ST1_6_ENTRANCE_07" },
         { type: "act", who: "partner", action: "guard" },
         { type: "together", beats: [{ type: "act", who: "tree", action: "reach" }, { type: "line", speaker: "partner", mood: "angry", body: "shake", key: "NM_ST1_6_ENTRANCE_09" }] }
       ],
@@ -217,7 +221,7 @@ export const STORY_STAGES = freeze({
         { type: "music", cue: "off" },
         { type: "act", who: "tree", action: "down" },
         { type: "cam", to: "low", who: "tree", ms: 320 },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_6_DEFEAT_07" },
+        { type: "mime", cue: "MV_ST1_6_DEFEAT_07" },
         { type: "together", beats: [{ type: "act", who: "tree", action: "getup" }, { type: "line", speaker: "partner", mood: "think", key: "NM_ST1_6_DEFEAT_08" }] },
         { type: "line", speaker: "tree", mood: "calm", key: "NM_ST1_6_DEFEAT_09" },
         { type: "move", who: "partner", x: 0.42, face: "right" },
@@ -225,6 +229,7 @@ export const STORY_STAGES = freeze({
         { type: "wait", ms: 360 },
         { type: "act", who: "tree", action: "nod" },
         { type: "line", speaker: "tree", mood: "shock", body: "back", key: "NM_ST1_6_DEFEAT_12" },
+        { type: "line", speaker: "tree", mood: "talk", key: "CL7_NM_ST1_6_DEFEAT_12_1" },
         { type: "cam", to: "close", who: "tree", ms: 300 },
         { type: "wait", ms: 300 },
         { type: "nameBack", who: "tree", textKey: "NM_TREE" },
@@ -232,8 +237,8 @@ export const STORY_STAGES = freeze({
         { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST1_6_DEFEAT_15" },
         { type: "line", speaker: "partner", mood: "shock", body: "back", key: "NM_ST1_6_DEFEAT_16" },
         { type: "together", beats: [{ type: "act", who: "partner", action: "nod" }, { type: "line", speaker: "tree", mood: "happy", key: "NM_ST1_6_DEFEAT_17" }] },
+        { type: "prop", id: "wood", do: "show", from: "ground", to: "roots", by: "tree", ms: 440 },
         { type: "act", who: "tree", action: "reach" },
-        { type: "line", speaker: "tree", mood: "calm", key: "NM_ST1_6_DEFEAT_18" },
         { type: "line", speaker: "tree", mood: "sad", voice: "small", beat: 180, key: "NM_ST1_6_DEFEAT_19" },
         { type: "cam", to: "low", who: "tree", ms: 320 },
         { type: "act", who: "tree", action: "nod" },
@@ -253,7 +258,7 @@ export const STORY_STAGES = freeze({
       { type: "line", speaker: "registrar", mood: "talk", key: "NM_ST2_1_BEFORE_08" },
       { type: "cam", to: "wide", ms: 320 },
       { type: "together", beats: [{ type: "act", who: "partner", action: "jump" }, { type: "act", who: "registrarMon", action: "jump" }] },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST2_1_BEFORE_09" },
+      { type: "mime", cue: "MV_ST2_1_BEFORE_09" },
       { type: "line", speaker: "registrar", mood: "shock", body: "back", key: "NM_ST2_1_BEFORE_10" },
       { type: "act", who: "registrarMon", action: "guard" },
       { type: "move", who: "partner", x: 0.49, face: "right" },
@@ -271,7 +276,7 @@ export const STORY_STAGES = freeze({
       { type: "line", speaker: "partner", mood: "happy", body: "turn", key: "NM_ST2_1_AFTER_07" },
       { type: "together", beats: [{ type: "move", who: "registrarMon", x: 0.65, face: "left" }, { type: "move", who: "partner", x: 0.26, face: "left" }] },
       { type: "cam", to: "shake", strength: 1, ms: 190 },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST2_1_AFTER_08" }
+      { type: "mime", cue: "MV_ST2_1_AFTER_08" }
     ],
     win: { speaker: "registrar", mood: "think", body: "lean", key: "NM_ST2_1_WIN" },
     lose: { speaker: "partner", mood: "angry", body: "lean", key: "NM_ST2_1_LOSE" }
@@ -284,7 +289,8 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "partner", x: 0.32, from: "left", face: "right" },
       { type: "music", cue: "tense" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "guard" }, { type: "line", speaker: "mechanic", mood: "angry", body: "lean", voice: "shout", key: "NM_ST2_2_BEFORE_06" }] },
-      { type: "together", beats: [{ type: "act", who: "mechanicMon", action: "jump" }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST2_2_BEFORE_07" }] },
+      { type: "act", who: "mechanicMon", action: "jump" },
+      { type: "mime", cue: "MV_ST2_2_BEFORE_07" },
       { type: "wait", ms: 200 },
       { type: "line", speaker: "mechanic", mood: "shock", body: "back", key: "NM_ST2_2_BEFORE_08" },
       { type: "together", beats: [{ type: "act", who: "mechanicMon", action: "shake" }, { type: "line", speaker: "partner", mood: "happy", body: "lean", key: "NM_ST2_2_BEFORE_09" }] }
@@ -297,7 +303,7 @@ export const STORY_STAGES = freeze({
       { type: "act", who: "rivalMon", action: "guard" },
       { type: "cam", to: "low", who: "rivalMon", ms: 320 },
       { type: "act", who: "rivalMon", action: "shake" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST2_2_AFTER_06" },
+      { type: "mime", cue: "MV_ST2_2_AFTER_06" },
       { type: "together", beats: [{ type: "move", who: "partner", x: 0.18, face: "right" }, { type: "line", speaker: "rival", mood: "serious", key: "NM_ST2_2_AFTER_07" }] },
       { type: "act", who: "rivalMon", action: "reach" },
       { type: "act", who: "rivalMon", action: "turn", face: "left" },
@@ -320,7 +326,7 @@ export const STORY_STAGES = freeze({
       { type: "together", beats: [{ type: "act", who: "partner", action: "turn", face: "left" }, { type: "line", speaker: "rival", mood: "talk", key: "NM_ST2_3_BEFORE_08" }] },
       { type: "cam", to: "low", who: "rivalMon", ms: 320 },
       { type: "act", who: "rivalMon", action: "reach" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST2_3_BEFORE_09" },
+      { type: "mime", cue: "MV_ST2_3_BEFORE_09" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "nod" }, { type: "act", who: "rivalMon", action: "turn", face: "left" }] },
       { type: "line", speaker: "rivalMon", mood: "shock", body: "back", beat: 170, key: "NM_ST2_3_BEFORE_10" }
     ],
@@ -330,8 +336,12 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "caretakerMon", x: 0.73, from: "right", face: "left" },
       { type: "enter", who: "partner", x: 0.32, from: "left", face: "right" },
       { type: "act", who: "caretakerMon", action: "reach" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST2_3_AFTER_05" },
+      { type: "mime", cue: "MV_ST2_3_AFTER_05" },
       { type: "together", beats: [{ type: "move", who: "partner", x: 0.41, face: "right" }, { type: "line", speaker: "caretaker", mood: "talk", body: "lean", key: "NM_ST2_3_AFTER_06" }] },
+      { type: "enter", who: "hushMon", x: 0.15, from: "left", face: "right" },
+      { type: "act", who: "hushMon", action: "reach" },
+      { type: "act", who: "caretakerMon", action: "reach" },
+      { type: "cam", to: "wide", ms: 320 },
       { type: "line", speaker: "partner", mood: "think", key: "NM_ST2_3_AFTER_07" },
       { type: "together", beats: [{ type: "act", who: "caretakerMon", action: "turn", face: "right" }, { type: "line", speaker: "caretaker", mood: "serious", voice: "small", key: "NM_ST2_3_AFTER_08" }] }
     ],
@@ -344,12 +354,12 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "partner", x: 0.3, from: "left", face: "right" },
       { type: "enter", who: "rivalMon", x: 0.66, from: "right", face: "left" },
       { type: "music", cue: "funny" },
-      { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST2_4_BEFORE_05" },
+      { type: "mime", cue: "MV_ST2_4_BEFORE_05" },
+      { type: "line", speaker: "aichan", mood: "talk", key: "CL8_NM_ST2_4_BEFORE_05_1" },
       { type: "together", beats: [{ type: "move", who: "partner", x: 0.39, face: "right" }, { type: "line", speaker: "rivalMon", mood: "think", body: "lean", key: "NM_ST2_4_BEFORE_06" }] },
       { type: "line", speaker: "rival", mood: "think", body: "turn", key: "NM_ST2_4_BEFORE_07" },
       { type: "cam", to: "wide", ms: 320 },
-      { type: "act", who: "partner", action: "turn", face: "left" },
-      { type: "line", speaker: "rivalMon", mood: "happy", key: "NM_ST2_4_BEFORE_08" }
+      { type: "act", who: "partner", action: "turn", face: "left" }
     ],
     after: [
       { type: "bg", id: "locker", cut: "fade" },
@@ -357,12 +367,11 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "partner", x: 0.25, from: "left", face: "right" },
       { type: "act", who: "rivalMon", action: "turn" },
       { type: "act", who: "partner", action: "guard" },
-      { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST2_4_AFTER_05" },
-      { type: "line", speaker: "rival", mood: "serious", body: "turn", key: "NM_ST2_4_AFTER_06" },
-      { type: "together", beats: [{ type: "act", who: "rivalMon", action: "turn", face: "left" }, { type: "line", speaker: "partner", mood: "happy", key: "NM_ST2_4_AFTER_07" }] },
-      { type: "line", speaker: "rival", mood: "talk", key: "NM_ST2_4_AFTER_08" },
+      { type: "line", speaker: "rivalMon", mood: "talk", key: "NM_ST2_4_AFTER_05" },
+      { type: "act", who: "rivalMon", action: "turn", face: "left" },
+      { type: "mime", cue: "MV_ST2_4_AFTER_07" },
       { type: "act", who: "partner", action: "turn", face: "left" },
-      { type: "line", speaker: "partner", mood: "calm", voice: "small", beat: 200, body: "droop", key: "NM_ST2_4_AFTER_09" }
+      { type: "mime", cue: "MV_ST2_4_AFTER_09" }
     ],
     win: { speaker: "partner", mood: "angry", body: "lean", key: "NM_ST2_4_WIN" },
     lose: { speaker: "rivalMon", mood: "happy", key: "NM_ST2_4_LOSE" }
@@ -376,11 +385,12 @@ export const STORY_STAGES = freeze({
       { type: "music", cue: "calm" },
       { type: "enter", who: "abyssMon", x: 0.86, from: "right", face: "left" },
       { type: "act", who: "abyssMon", action: "reach" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST2_5_BEFORE_08" },
+      { type: "mime", cue: "MV_ST2_5_BEFORE_08" },
       { type: "together", beats: [{ type: "act", who: "hushMon", action: "turn", face: "right" }, { type: "line", speaker: "abyss", mood: "calm", key: "NM_ST2_5_BEFORE_09" }] },
       { type: "act", who: "hushMon", action: "turn" },
       { type: "together", beats: [{ type: "act", who: "resident", action: "turn", face: "right" }, { type: "line", speaker: "hush", mood: "calm", pose: "palm", key: "NM_ST2_5_BEFORE_12" }] },
       { type: "line", speaker: "resident", mood: "think", key: "NM_ST2_5_BEFORE_13" },
+      { type: "prop", id: "ticket", do: "slide", from: "hand", to: "chest", by: "resident", ms: 440 },
       { type: "line", speaker: "hush", mood: "talk", key: "NM_ST2_5_BEFORE_14" },
       { type: "act", who: "resident", action: "reach" },
       { type: "move", who: "partner", x: 0.26, face: "right" },
@@ -395,15 +405,17 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "abyssMon", x: 0.86, from: "right", face: "left" },
       { type: "act", who: "abyssMon", action: "reach" },
       { type: "act", who: "hushMon", action: "guard" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST2_5_AFTER_08" },
+      { type: "mime", cue: "MV_ST2_5_AFTER_08" },
       { type: "move", who: "resident", x: 0.38, face: "left" },
       { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST2_5_AFTER_09" },
       { type: "together", beats: [{ type: "move", who: "abyssMon", x: 0.89, face: "left" }, { type: "line", speaker: "resident", mood: "serious", body: "nod", pose: "knot", key: "NM_ST2_5_AFTER_10" }] },
       { type: "line", speaker: "hush", mood: "calm", key: "NM_ST2_5_AFTER_11" },
+      { type: "line", speaker: "partner", mood: "talk", key: "CL5_NM_ST2_5_AFTER_11_3" },
+      { type: "line", speaker: "hush", mood: "talk", key: "CL5_NM_ST2_5_AFTER_11_4" },
       { type: "weather", kind: "storm", level: 1 },
       { type: "cam", to: "wide", ms: 320 },
       { type: "together", beats: [{ type: "act", who: "resident", action: "guard" }, { type: "act", who: "hushMon", action: "guard" }, { type: "act", who: "partner", action: "guard" }] },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST2_5_AFTER_13" }
+      { type: "line", speaker: "partner", mood: "talk", key: "NM_ST2_5_AFTER_13" }
     ],
     win: { speaker: "resident", mood: "sad", body: "droop", key: "NM_ST2_5_WIN" },
     lose: { speaker: "resident", mood: "think", key: "NM_ST2_5_LOSE" }
@@ -417,11 +429,11 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "partner", x: 0.3, from: "left", face: "right" },
       { type: "enter", who: "rivalMon", x: 0.13, from: "left", face: "right" },
       { type: "together", beats: [{ type: "move", who: "partner", x: 0.45, face: "right" }, { type: "move", who: "rivalMon", x: 0.25, face: "right" }] },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST2_6_BEFORE_07" },
+      { type: "mime", cue: "MV_ST2_6_BEFORE_07" },
       { type: "line", speaker: "rival", mood: "serious", key: "NM_ST2_6_BEFORE_08" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "turn", face: "left" }, { type: "line", speaker: "rivalMon", mood: "happy", key: "NM_ST2_6_BEFORE_09" }] },
       { type: "together", beats: [{ type: "act", who: "rivalMon", action: "guard" }, { type: "act", who: "partner", action: "turn", face: "right" }] },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST2_6_BEFORE_10" },
+      { type: "mime", cue: "MV_ST2_6_BEFORE_10" },
       { type: "line", speaker: "rivalMon", mood: "shock", body: "back", beat: 220, key: "NM_ST2_6_BEFORE_11" }
     ],
     after: [
@@ -431,11 +443,14 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "sea", x: 0.68, from: "right", face: "left" },
       { type: "enter", who: "partner", x: 0.29, from: "left", face: "right" },
       { type: "act", who: "sea", action: "turn", face: "right" },
-      { type: "together", beats: [{ type: "move", who: "sea", x: 0.78, face: "right" }, { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST2_6_AFTER_06" }] },
+      { type: "move", who: "sea", x: 0.78, face: "right" },
+      { type: "mime", cue: "MV_ST2_6_AFTER_06" },
       { type: "line", speaker: "partner", mood: "shock", body: "turn", key: "NM_ST2_6_AFTER_07" },
+      { type: "line", speaker: "mechanic", mood: "talk", key: "CL4_NM_ST2_6_AFTER_07_1" },
       { type: "act", who: "sea", action: "turn", face: "left" },
       { type: "act", who: "partner", action: "reach" },
-      { type: "line", speaker: "sea", mood: "happy", voice: "small", body: "lean", beat: 340, key: "NM_ST2_6_AFTER_08" }
+      { type: "line", speaker: "sea", mood: "happy", voice: "small", body: "lean", beat: 340, key: "NM_ST2_6_AFTER_08" },
+      { type: "line", speaker: "sea", mood: "talk", key: "CL4_NM_ST2_6_AFTER_08_1" }
     ],
     win: { speaker: "rival", mood: "calm", body: "nod", key: "NM_ST2_6_WIN" },
     lose: { speaker: "rival", mood: "serious", key: "NM_ST2_6_LOSE" },
@@ -451,7 +466,7 @@ export const STORY_STAGES = freeze({
         { type: "act", who: "sea", action: "attack" },
         { type: "strike", by: "sea", on: "partner", move: "burst", strength: 2 },
         { type: "together", beats: [{ type: "move", who: "partner", x: 0.27, face: "right" }, { type: "move", who: "rivalMon", x: 0.13, face: "right" }] },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST2_6_ENTRANCE_07" },
+        { type: "mime", cue: "MV_ST2_6_ENTRANCE_07" },
         { type: "together", beats: [{ type: "act", who: "sea", action: "turn", face: "right" }, { type: "line", speaker: "partner", mood: "angry", body: "shake", voice: "shout", key: "NM_ST2_6_ENTRANCE_08" }] }
       ],
       phase: { speaker: "sea", mood: "serious", key: "NM_ST2_6_PHASE" },
@@ -475,8 +490,8 @@ export const STORY_STAGES = freeze({
         { type: "cam", to: "push", who: "sea", ms: 760 },
         { type: "wait", ms: 360 },
         { type: "nameBack", who: "sea", textKey: "NM_SEA" },
+        { type: "prop", id: "form", do: "show", from: "phone", to: "screen", by: "aichan", roster: 2, ms: 360 },
         { type: "music", cue: "hope" },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST2_6_DEFEAT_13" },
         { type: "line", speaker: "partner", mood: "happy", body: "lean", key: "NM_ST2_6_DEFEAT_14" },
         { type: "together", beats: [{ type: "act", who: "partner", action: "shake" }, { type: "line", speaker: "sea", mood: "calm", key: "NM_ST2_6_DEFEAT_15" }] },
         { type: "wait", ms: 300 },
@@ -485,9 +500,9 @@ export const STORY_STAGES = freeze({
         { type: "music", cue: "off" },
         { type: "act", who: "partner", action: "nod" },
         { type: "line", speaker: "sea", mood: "serious", key: "NM_ST2_6_DEFEAT_18" },
+        { type: "act", who: "sea", action: "turn" },
         { type: "cam", to: "low", who: "sea", ms: 320 },
         { type: "act", who: "sea", action: "down" },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST2_6_DEFEAT_19" },
         { type: "line", speaker: "sea", mood: "sad", voice: "small", beat: 320, key: "NM_ST2_6_DEFEAT_20" }
       ]
     }
@@ -501,11 +516,13 @@ export const STORY_STAGES = freeze({
       { type: "music", cue: "walk" },
       { type: "together", beats: [{ type: "act", who: "rivalMon", action: "cheer" }, { type: "line", speaker: "aichan", mood: "happy", voice: "phone", key: "NM_ST3_1_BEFORE_06" }] },
       { type: "act", who: "rivalMon", action: "reach" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST3_1_BEFORE_07" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "nod" }, { type: "line", speaker: "rivalMon", mood: "think", body: "bounce", key: "NM_ST3_1_BEFORE_08" }] },
       { type: "act", who: "partner", action: "reach" },
       { type: "line", speaker: "partner", mood: "happy", body: "lean", key: "NM_ST3_1_BEFORE_09" },
-      { type: "together", beats: [{ type: "move", who: "rivalMon", x: 0.77, face: "left" }, { type: "line", speaker: "rival", mood: "talk", key: "NM_ST3_1_BEFORE_10" }] }
+      { type: "together", beats: [{ type: "move", who: "rivalMon", x: 0.77, face: "left" }, { type: "line", speaker: "rival", mood: "talk", key: "NM_ST3_1_BEFORE_10" }] },
+      { type: "act", who: "partner", action: "jump" },
+      { type: "wait", ms: 400 },
+      { type: "line", speaker: "partner", mood: "talk", key: "CL9_NM_ST3_1_BEFORE_10_2" }
     ],
     after: [
       { type: "bg", id: "arena", cut: "fade" },
@@ -535,12 +552,9 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "partner", x: 0.32, from: "left", face: "right" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "reach" }, { type: "line", speaker: "mechanic", mood: "talk", body: "lean", key: "NM_ST3_2_BEFORE_06" }] },
       { type: "move", who: "partner", x: 0.49, face: "right" },
-      { type: "line", speaker: "partner", mood: "happy", body: "bounce", key: "NM_ST3_2_BEFORE_07" },
-      { type: "line", speaker: "mechanic", mood: "happy", body: "turn", key: "NM_ST3_2_BEFORE_08" },
       { type: "wait", ms: 260 },
       { type: "act", who: "mechanicMon", action: "reach" },
-      { type: "act", who: "partner", action: "cheer" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST3_2_BEFORE_09" }
+      { type: "act", who: "partner", action: "cheer" }
     ],
     after: [
       { type: "bg", id: "vault", cut: "fade" },
@@ -549,10 +563,9 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "partner", x: 0.32, from: "left", face: "right" },
       { type: "music", cue: "tense" },
       { type: "prop", id: "form", do: "show", from: "screen", to: "check", by: "player", ms: 450 },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST3_2_AFTER_06" },
       { type: "act", who: "rivalMon", action: "reach" },
-      { type: "line", speaker: "rivalMon", mood: "shock", body: "back", key: "NM_ST3_2_AFTER_07" },
-      { type: "together", beats: [{ type: "act", who: "partner", action: "reach" }, { type: "line", speaker: "rival", mood: "serious", key: "NM_ST3_2_AFTER_08" }] }
+      { type: "line", speaker: "resident", mood: "talk", key: "NM_ST3_2_AFTER_07" },
+      { type: "together", beats: [{ type: "act", who: "partner", action: "reach" }, { type: "line", speaker: "resident", mood: "talk", key: "NM_ST3_2_AFTER_08" }] }
     ],
     win: { speaker: "mechanic", mood: "serious", body: "nod", key: "NM_ST3_2_WIN" },
     lose: { speaker: "mechanic", mood: "angry", body: "lean", key: "NM_ST3_2_LOSE" }
@@ -565,7 +578,6 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "rivalMon", x: 0.68, from: "right", face: "left" },
       { type: "music", cue: "funny" },
       { type: "prop", id: "ice", do: "show", from: "rival", to: "center", by: "rival", ms: 330 },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST3_3_BEFORE_06" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "reach" }, { type: "line", speaker: "rivalMon", mood: "happy", body: "bounce", pose: "fist", key: "NM_ST3_3_BEFORE_07" }] },
       { type: "line", speaker: "rival", mood: "talk", key: "NM_ST3_3_BEFORE_08" },
       { type: "act", who: "rivalMon", action: "guard" },
@@ -577,7 +589,6 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "rivalMon", x: 0.66, from: "right", face: "left" },
       { type: "cam", to: "low", who: "rivalMon", ms: 320 },
       { type: "prop", id: "ice", do: "hold", from: "center", to: "rival", by: "rival", ms: 280 },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST3_3_AFTER_04" },
       { type: "together", beats: [{ type: "act", who: "rivalMon", action: "reach" }, { type: "line", speaker: "rival", mood: "calm", pose: "scissors", key: "NM_ST3_3_AFTER_05" }] },
       { type: "line", speaker: "partner", mood: "think", body: "lean", key: "NM_ST3_3_AFTER_06" },
       { type: "prop", id: "ice", do: "hand", from: "rival", to: "rivalMon", by: "rival", ms: 370 },
@@ -597,7 +608,6 @@ export const STORY_STAGES = freeze({
       { type: "music", cue: "walk" },
       { type: "crowd", mood: "cheer" },
       { type: "act", who: "resident", action: "jump" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST3_4_BEFORE_06" },
       { type: "act", who: "resident", action: "reach" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "reach" }, { type: "line", speaker: "resident", mood: "think", key: "NM_ST3_4_BEFORE_07" }] },
       { type: "line", speaker: "partner", mood: "happy", body: "lean", key: "NM_ST3_4_BEFORE_08" },
@@ -612,12 +622,10 @@ export const STORY_STAGES = freeze({
       { type: "together", beats: [{ type: "act", who: "partner", action: "cheer" }, { type: "act", who: "rivalMon", action: "cheer" }] },
       { type: "line", speaker: "aichan", mood: "shock", voice: "phone", body: "bounce", key: "NM_ST3_4_AFTER_05" },
       { type: "move", who: "rivalMon", x: 0.56, face: "left" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST3_4_AFTER_06" },
       { type: "line", speaker: "partner", mood: "serious", body: "lean", key: "NM_ST3_4_AFTER_07" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "nod" }, { type: "line", speaker: "rival", mood: "happy", body: "turn", key: "NM_ST3_4_AFTER_08" }] },
       { type: "act", who: "partner", action: "reach" },
-      { type: "act", who: "rivalMon", action: "reach" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST3_4_AFTER_10" }
+      { type: "act", who: "rivalMon", action: "reach" }
     ],
     win: { speaker: "resident", mood: "happy", body: "bounce", voice: "shout", key: "NM_ST3_4_WIN" },
     lose: { speaker: "partner", mood: "angry", body: "shake", key: "NM_ST3_4_LOSE" }
@@ -631,6 +639,7 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "partner", x: 0.24, from: "left", face: "right" },
       { type: "crowd", mood: "cheer" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "guard" }, { type: "act", who: "rivalMon", action: "guard" }] },
+      { type: "prop", id: "trophy", do: "show", from: "high", to: "center", by: "host", ms: 440 },
       { type: "line", speaker: "aichan", mood: "happy", voice: "phone", body: "bounce", key: "NM_ST3_5_BEFORE_07" },
       { type: "line", speaker: "rivalMon", mood: "think", key: "NM_ST3_5_BEFORE_08" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "cheer" }, { type: "line", speaker: "rival", mood: "calm", key: "NM_ST3_5_BEFORE_09" }] },
@@ -648,7 +657,6 @@ export const STORY_STAGES = freeze({
       { type: "act", who: "partner", action: "cheer" },
       { type: "line", speaker: "registrar", mood: "happy", body: "bounce", key: "NM_ST3_5_AFTER_07" },
       { type: "act", who: "registrarMon", action: "reach" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST3_5_AFTER_08" },
       { type: "cam", to: "shake", strength: 3, ms: 220 },
       { type: "weather", kind: "embers", level: 3 },
       { type: "crowd", mood: "gone" },
@@ -662,7 +670,8 @@ export const STORY_STAGES = freeze({
       { type: "act", who: "partner", action: "shake" },
       { type: "line", speaker: "partner", mood: "shock", body: "back", voice: "shout", key: "NM_ST3_5_AFTER_15" },
       { type: "cam", to: "low", who: "lava", ms: 320 },
-      { type: "together", beats: [{ type: "move", who: "partner", x: 0.32, face: "right" }, { type: "line", speaker: "rival", mood: "serious", voice: "far", body: "lean", key: "NM_ST3_5_AFTER_16" }] }
+      { type: "together", beats: [{ type: "move", who: "partner", x: 0.32, face: "right" }, { type: "line", speaker: "rival", mood: "serious", voice: "far", body: "lean", key: "NM_ST3_5_AFTER_16" }] },
+      { type: "act", who: "rivalMon", action: "reach" }
     ],
     win: { speaker: "rival", mood: "serious", body: "nod", key: "NM_ST3_5_WIN" },
     lose: { speaker: "rival", mood: "happy", key: "NM_ST3_5_LOSE" }
@@ -677,7 +686,6 @@ export const STORY_STAGES = freeze({
       { type: "music", cue: "tense" },
       { type: "act", who: "rivalMon", action: "reach" },
       { type: "act", who: "partner", action: "nod" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST3_6_BEFORE_07" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "turn", face: "left" }, { type: "line", speaker: "rivalMon", mood: "think", body: "lean", key: "NM_ST3_6_BEFORE_08" }] },
       { type: "together", beats: [{ type: "act", who: "rivalMon", action: "guard" }, { type: "act", who: "partner", action: "turn", face: "right" }] },
       { type: "line", speaker: "rival", mood: "serious", key: "NM_ST3_6_BEFORE_09" }
@@ -706,7 +714,6 @@ export const STORY_STAGES = freeze({
         { type: "move", who: "lava", x: 0.68, face: "left" },
         { type: "wait", ms: 320 },
         { type: "act", who: "lava", action: "reach" },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST3_6_ENTRANCE_04" },
         { type: "act", who: "lava", action: "attack" },
         { type: "wait", ms: 280 },
         { type: "strike", by: "lava", on: "partner", move: "slam", strength: 3 },
@@ -748,6 +755,7 @@ export const STORY_STAGES = freeze({
         { type: "line", speaker: "rivalMon", mood: "think", key: "NM_ST3_6_DEFEAT_22" },
         { type: "line", speaker: "rival", mood: "calm", beat: 310, key: "NM_ST3_6_DEFEAT_23" },
         { type: "nameBack", who: "lava", textKey: "NM_LAVA" },
+        { type: "prop", id: "form", do: "show", from: "phone", to: "screen", by: "aichan", roster: 3, ms: 360 },
         { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST3_6_DEFEAT_25" },
         { type: "light", to: "dawn", ms: 1200 },
         { type: "music", cue: "hope" },
@@ -766,7 +774,6 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "partner", x: 0.3, from: "left", face: "right" },
       { type: "music", cue: "walk" },
       { type: "act", who: "subaruMon", action: "guard" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_1_BEFORE_06" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "nod" }, { type: "line", speaker: "subaru", mood: "talk", body: "lean", key: "NM_ST4_1_BEFORE_07" }] },
       { type: "act", who: "partner", action: "jump" },
       { type: "prop", id: "lunch", do: "hand", from: "partner", to: "subaru", by: "partner", ms: 300 },
@@ -781,7 +788,6 @@ export const STORY_STAGES = freeze({
       { type: "act", who: "subaruMon", action: "nod" },
       { type: "wait", ms: 320 },
       { type: "crowd", mood: "gone" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_1_AFTER_06" },
       { type: "act", who: "partner", action: "reach" },
       { type: "line", speaker: "partner", mood: "shock", body: "back", key: "NM_ST4_1_AFTER_07" }
     ],
@@ -795,7 +801,6 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "partner", x: 0.33, from: "left", face: "right" },
       { type: "enter", who: "rivalMon", x: 0.72, from: "right", face: "left" },
       { type: "prop", id: "phone", do: "hold", from: "rival", to: "stands", by: "rival", ms: 390 },
-      { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST4_2_BEFORE_05" },
       { type: "move", who: "rivalMon", x: 0.57, face: "left" },
       { type: "line", speaker: "rivalMon", mood: "happy", body: "bounce", key: "NM_ST4_2_BEFORE_06" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "shake" }, { type: "line", speaker: "rival", mood: "talk", body: "turn", key: "NM_ST4_2_BEFORE_07" }] }
@@ -807,7 +812,6 @@ export const STORY_STAGES = freeze({
       { type: "crowd", mood: "flat" },
       { type: "prop", id: "phone", do: "hold", from: "rival", to: "playback", by: "rival", ms: 280 },
       { type: "act", who: "rivalMon", action: "shake" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_2_AFTER_05" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "nod" }, { type: "line", speaker: "rivalMon", mood: "think", body: "lean", key: "NM_ST4_2_AFTER_06" }] }
     ],
     win: { speaker: "rivalMon", mood: "happy", body: "bounce", key: "NM_ST4_2_WIN" },
@@ -824,7 +828,6 @@ export const STORY_STAGES = freeze({
       { type: "together", beats: [{ type: "act", who: "partner", action: "shake" }, { type: "line", speaker: "starKid", mood: "serious", voice: "shout", body: "lean", pose: "cone", key: "NM_ST4_3_BEFORE_07" }] },
       { type: "move", who: "starKid", x: 0.52, face: "left" },
       { type: "act", who: "starKid", action: "reach" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_3_BEFORE_08" },
       { type: "wait", ms: 220 },
       { type: "move", who: "partner", x: 0.2, face: "right" },
       { type: "line", speaker: "partner", mood: "shock", body: "back", voice: "shout", key: "NM_ST4_3_BEFORE_09" }
@@ -854,7 +857,6 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "partner", x: 0.31, from: "left", face: "right" },
       { type: "music", cue: "walk" },
       { type: "prop", id: "sweet", do: "show", from: "pocket", to: "wrapper", by: "subaru", ms: 240 },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_4_BEFORE_06" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "reach" }, { type: "line", speaker: "subaru", mood: "think", body: "lean", key: "NM_ST4_4_BEFORE_07" }] },
       { type: "act", who: "subaruMon", action: "turn" },
       { type: "wait", ms: 220 },
@@ -868,7 +870,6 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "partner", x: 0.3, from: "left", face: "right" },
       { type: "music", cue: "calm" },
       { type: "act", who: "subaruMon", action: "reach" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_4_AFTER_05" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "nod" }, { type: "line", speaker: "subaru", mood: "talk", key: "NM_ST4_4_AFTER_06" }] },
       { type: "line", speaker: "partner", mood: "think", body: "back", key: "NM_ST4_4_AFTER_07" },
       { type: "wait", ms: 270 },
@@ -904,18 +905,17 @@ export const STORY_STAGES = freeze({
       { type: "music", cue: "off" },
       { type: "act", who: "subaruMon", action: "reach" },
       { type: "crowd", mood: "flat" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_5_AFTER_07" },
       { type: "move", who: "partner", x: 0.4, face: "right" },
       { type: "line", speaker: "subaru", mood: "sad", voice: "small", beat: 240, key: "NM_ST4_5_AFTER_08" },
       { type: "wait", ms: 270 },
       { type: "move", who: "subaruMon", x: 0.58, face: "left" },
       { type: "act", who: "subaruMon", action: "guard" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_5_AFTER_09" },
+      { type: "line", speaker: "partner", mood: "talk", key: "CL4_NM_ST4_5_AFTER_09_1" },
       { type: "line", speaker: "subaru", mood: "happy", body: "lean", key: "NM_ST4_5_AFTER_10" },
       { type: "prop", id: "tag", do: "take", from: "partner", to: "player", by: "player", ms: 260 },
       { type: "prop", id: "tag", do: "hand", from: "player", to: "subaru", by: "player", ms: 550 },
       { type: "act", who: "partner", action: "nod" },
-      { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST4_5_AFTER_11" }
+      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_5_AFTER_11" }
     ],
     win: { speaker: "host", mood: "happy", body: "bounce", pose: "stage", key: "NM_ST4_5_WIN" },
     lose: { speaker: "subaru", mood: "happy", key: "NM_ST4_5_LOSE" }
@@ -930,7 +930,6 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "rivalMon", x: 0.12, from: "left", face: "right" },
       { type: "music", cue: "tense" },
       { type: "move", who: "partner", x: 0.42, face: "right" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_6_BEFORE_08" },
       { type: "together", beats: [{ type: "act", who: "rivalMon", action: "guard" }, { type: "line", speaker: "subaru", mood: "shock", body: "back", key: "NM_ST4_6_BEFORE_09" }] },
       { type: "line", speaker: "rival", mood: "serious", key: "NM_ST4_6_BEFORE_10" },
       { type: "move", who: "rivalMon", x: 0.15, face: "right" },
@@ -945,14 +944,12 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "partner", x: 0.33, from: "left", face: "right" },
       { type: "music", cue: "calm" },
       { type: "together", beats: [{ type: "prop", id: "sweet", do: "slide", from: "shield", to: "subaru", by: "subaruMon", ms: 430 }, { type: "act", who: "subaruMon", action: "reach" }] },
-      { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST4_6_AFTER_07" },
       { type: "line", speaker: "subaruMon", mood: "calm", voice: "small", key: "NM_ST4_6_AFTER_08" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "nod" }, { type: "line", speaker: "subaru", mood: "sad", body: "turn", key: "NM_ST4_6_AFTER_09" }] },
       { type: "line", speaker: "subaruMon", mood: "serious", body: "nod", key: "NM_ST4_6_AFTER_10" },
       { type: "cam", to: "push", who: "subaruMon", ms: 760 },
       { type: "act", who: "subaruMon", action: "reach" },
       { type: "wait", ms: 230 },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_6_AFTER_11" },
       { type: "act", who: "subaruMon", action: "idle" }
     ],
     win: { speaker: "rival", mood: "serious", body: "lean", key: "NM_ST4_6_WIN" },
@@ -972,7 +969,6 @@ export const STORY_STAGES = freeze({
         { type: "strike", by: "subaruMon", on: "partner", move: "slam", strength: 2 },
         { type: "cam", to: "wide", ms: 320 },
         { type: "move", who: "partner", x: 0.29, face: "right" },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_6_ENTRANCE_09" },
         { type: "together", beats: [{ type: "act", who: "subaruMon", action: "guard" }, { type: "line", speaker: "partner", mood: "shock", body: "back", key: "NM_ST4_6_ENTRANCE_10" }] }
       ],
       phase: { speaker: "subaru", mood: "sad", body: "back", key: "NM_ST4_6_PHASE" },
@@ -986,27 +982,23 @@ export const STORY_STAGES = freeze({
         { type: "enter", who: "partner", x: 0.27, from: "left", face: "right" },
         { type: "act", who: "subaruMon", action: "down" },
         { type: "prop", id: "tag", do: "hold", from: "subaruMon", to: "blank", by: "player", ms: 440 },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_6_DEFEAT_08" },
         { type: "act", who: "partner", action: "turn", face: "left" },
         { type: "line", speaker: "partner", mood: "serious", body: "lean", voice: "shout", key: "NM_ST4_6_DEFEAT_09" },
         { type: "line", speaker: "subaru", mood: "serious", key: "NM_ST4_6_DEFEAT_10" },
         { type: "wait", ms: 380 },
         { type: "act", who: "subaruMon", action: "getup" },
         { type: "act", who: "partner", action: "turn", face: "right" },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_6_DEFEAT_13" },
         { type: "line", speaker: "subaru", mood: "sad", voice: "small", beat: 320, key: "NM_ST4_6_DEFEAT_14" },
         { type: "cam", to: "close", who: "partner", ms: 300 },
         { type: "act", who: "partner", action: "reach" },
         { type: "prop", id: "sweet", do: "take", from: "pocket", to: "partner", by: "partner", ms: 560 },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_6_DEFEAT_17" },
+        { type: "line", speaker: "partner", mood: "talk", key: "NM_ST4_6_DEFEAT_17" },
         { type: "prop", id: "sweet", do: "hold", from: "partner", to: "fold", by: "partner", ms: 360 },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_6_DEFEAT_18" },
         { type: "prop", id: "sweet", do: "hand", from: "partner", to: "subaru", by: "partner", ms: 640 },
         { type: "still", id: "candy", ms: 2680 },
-        { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST4_6_DEFEAT_20" },
+        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_6_DEFEAT_20" },
         { type: "together", beats: [{ type: "act", who: "subaruMon", action: "attack" }, { type: "line", speaker: "subaru", mood: "calm", voice: "small", key: "NM_ST4_6_DEFEAT_21" }] },
         { type: "prop", id: "sweet", do: "slide", from: "fold", to: "corner", by: "subaru", ms: 380 },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_6_DEFEAT_22" },
         { type: "act", who: "subaruMon", action: "guard" },
         { type: "line", speaker: "subaru", mood: "happy", key: "NM_ST4_6_DEFEAT_23" },
         { type: "together", beats: [{ type: "act", who: "partner", action: "nod" }, { type: "line", speaker: "subaru", mood: "calm", voice: "small", pose: "fold", key: "NM_ST4_6_DEFEAT_24" }] },
@@ -1016,11 +1008,13 @@ export const STORY_STAGES = freeze({
         { type: "cam", to: "low", who: "subaruMon", ms: 300 },
         { type: "wait", ms: 380 },
         { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_6_DEFEAT_29" },
+        { type: "line", speaker: "partner", mood: "talk", key: "CL7_NM_ST4_6_DEFEAT_29_1" },
         { type: "cam", to: "push", who: "subaruMon", ms: 760 },
         { type: "wait", ms: 300 },
         { type: "nameBack", who: "subaruMon", textKey: "TAG_SUBARU" },
+        { type: "prop", id: "form", do: "show", from: "phone", to: "screen", by: "aichan", roster: 4, ms: 360 },
         { type: "music", cue: "hope" },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST4_6_DEFEAT_31" },
+        { type: "line", speaker: "aichan", mood: "talk", key: "CL7_NM_ST4_6_DEFEAT_31_1" },
         { type: "act", who: "partner", action: "reach" },
         { type: "line", speaker: "partner", mood: "think", body: "lean", key: "NM_ST4_6_DEFEAT_32" },
         { type: "together", beats: [{ type: "act", who: "subaruMon", action: "nod" }, { type: "line", speaker: "subaru", mood: "happy", voice: "small", key: "NM_ST4_6_DEFEAT_33" }] },
@@ -1039,11 +1033,9 @@ export const STORY_STAGES = freeze({
       { type: "together", beats: [{ type: "move", who: "partner", x: 0.28, face: "right" }, { type: "line", speaker: "aichan", mood: "happy", voice: "phone", key: "NM_ST5_1_BEFORE_06" }] },
       { type: "cam", to: "wide", ms: 320 },
       { type: "move", who: "partner", x: 0.62, face: "right" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_1_BEFORE_07" },
       { type: "line", speaker: "partner", mood: "think", body: "lean", key: "NM_ST5_1_BEFORE_08" },
       { type: "wait", ms: 300 },
       { type: "move", who: "partner", x: 0.39, face: "left" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_1_BEFORE_10" },
       { type: "act", who: "partner", action: "turn", face: "right" },
       { type: "line", speaker: "partner", mood: "sad", body: "droop", key: "NM_ST5_1_BEFORE_11" }
     ],
@@ -1056,13 +1048,13 @@ export const STORY_STAGES = freeze({
       { type: "act", who: "partner", action: "turn", face: "right" },
       { type: "act", who: "partner", action: "turn", face: "left" },
       { type: "act", who: "partner", action: "turn", face: "right" },
-      { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST5_1_AFTER_04" },
       { type: "act", who: "partner", action: "nod" },
       { type: "line", speaker: "partner", mood: "think", body: "lean", key: "NM_ST5_1_AFTER_05" },
       { type: "prop", id: "phone", do: "show", from: "player", to: "left", by: "player", ms: 280 },
       { type: "line", speaker: "aichan", mood: "serious", voice: "phone", key: "NM_ST5_1_AFTER_06" },
       { type: "move", who: "partner", x: 0.26, face: "left" },
-      { type: "line", speaker: "partner", mood: "calm", body: "nod", key: "NM_ST5_1_AFTER_07" }
+      { type: "line", speaker: "partner", mood: "calm", body: "nod", key: "NM_ST5_1_AFTER_07" },
+      { type: "prop", id: "bandage", do: "slide", from: "hand", to: "left", by: "player", ms: 440 }
     ],
     win: { speaker: "aichan", mood: "happy", key: "NM_ST5_1_WIN" },
     lose: { speaker: "partner", mood: "shock", body: "back", key: "NM_ST5_1_LOSE" }
@@ -1075,13 +1067,11 @@ export const STORY_STAGES = freeze({
       { type: "music", cue: "funny" },
       { type: "enter", who: "partner", x: 0.4, from: "left", face: "right" },
       { type: "act", who: "partner", action: "eat" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_2_BEFORE_06" },
       { type: "line", speaker: "partner", mood: "serious", body: "lean", key: "NM_ST5_2_BEFORE_07" },
-      { type: "act", who: "partner", action: "attack" },
+      { type: "act", who: "partner", action: "jump" },
       { type: "wait", ms: 200 },
       { type: "act", who: "partner", action: "hit" },
-      { type: "act", who: "partner", action: "nod" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_2_BEFORE_09" }
+      { type: "act", who: "partner", action: "nod" }
     ],
     after: [
       { type: "bg", id: "duststop", cut: "fade" },
@@ -1091,7 +1081,6 @@ export const STORY_STAGES = freeze({
       { type: "together", beats: [{ type: "act", who: "partner", action: "turn", face: "left" }, { type: "line", speaker: "aichan", mood: "think", voice: "phone", body: "turn", key: "NM_ST5_2_AFTER_05" }] },
       { type: "line", speaker: "partner", mood: "happy", body: "bounce", key: "NM_ST5_2_AFTER_06" },
       { type: "prop", id: "phone", do: "hold", from: "player", to: "mirror", by: "player", ms: 340 },
-      { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST5_2_AFTER_07" },
       { type: "wait", ms: 260 },
       { type: "act", who: "partner", action: "cheer" },
       { type: "line", speaker: "partner", mood: "shock", body: "bounce", key: "NM_ST5_2_AFTER_09" }
@@ -1108,12 +1097,10 @@ export const STORY_STAGES = freeze({
       { type: "music", cue: "tense" },
       { type: "prop", id: "bandage", do: "drop", from: "partner", to: "wrist", by: "partner", ms: 310 },
       { type: "prop", id: "pen", do: "take", from: "player", to: "partner", by: "partner", ms: 260 },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_3_BEFORE_06" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "turn", face: "left" }, { type: "line", speaker: "aichan", mood: "think", voice: "phone", body: "lean", key: "NM_ST5_3_BEFORE_07" }] },
       { type: "line", speaker: "partner", mood: "serious", voice: "small", body: "turn", key: "NM_ST5_3_BEFORE_09" },
       { type: "prop", id: "pen", do: "hide", from: "partner", to: "cap", by: "partner", ms: 210 },
-      { type: "prop", id: "bandage", do: "roll", from: "wrist", to: "inside", by: "partner", ms: 480 },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_3_BEFORE_10" }
+      { type: "prop", id: "bandage", do: "roll", from: "wrist", to: "inside", by: "partner", ms: 480 }
     ],
     after: [
       { type: "bg", id: "sandcourt", cut: "fade" },
@@ -1141,7 +1128,6 @@ export const STORY_STAGES = freeze({
       { type: "together", beats: [{ type: "move", who: "partner", x: 0.46, face: "right" }, { type: "line", speaker: "hush", mood: "calm", pose: "palm", key: "NM_ST5_4_BEFORE_06" }] },
       { type: "move", who: "hushMon", x: 0.59, face: "left" },
       { type: "act", who: "hushMon", action: "guard" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_4_BEFORE_07" },
       { type: "line", speaker: "partner", mood: "think", body: "turn", key: "NM_ST5_4_BEFORE_08" },
       { type: "wait", ms: 270 },
       { type: "together", beats: [{ type: "act", who: "partner", action: "nod" }, { type: "line", speaker: "hush", mood: "serious", key: "NM_ST5_4_BEFORE_09" }] }
@@ -1153,13 +1139,12 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "hushMon", x: 0.69, from: "right", face: "left" },
       { type: "prop", id: "pen", do: "hand", from: "player", to: "hush", by: "player", ms: 300 },
       { type: "prop", id: "pen", do: "slide", from: "row", to: "struck", by: "hush", ms: 510 },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_4_AFTER_05" },
-      { type: "together", beats: [{ type: "move", who: "partner", x: 0.45, face: "right" }, { type: "line", speaker: "hush", mood: "talk", key: "NM_ST5_4_AFTER_06" }] },
+      { type: "line", speaker: "hush", mood: "talk", key: "NM_ST5_4_AFTER_05" },
+      { type: "together", beats: [{ type: "move", who: "partner", x: 0.45, face: "right" }, { type: "line", speaker: "resident", mood: "talk", key: "NM_ST5_4_AFTER_06" }] },
       { type: "line", speaker: "partner", mood: "serious", body: "lean", key: "NM_ST5_4_AFTER_07" },
       { type: "together", beats: [{ type: "move", who: "partner", x: 0.51, face: "right" }, { type: "line", speaker: "hush", mood: "calm", body: "nod", key: "NM_ST5_4_AFTER_08" }] },
       { type: "prop", id: "pen", do: "hand", from: "hush", to: "player", by: "hush", ms: 360 },
-      { type: "act", who: "partner", action: "nod" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_4_AFTER_09" }
+      { type: "act", who: "partner", action: "nod" }
     ],
     win: { speaker: "hush", mood: "calm", pose: "palm", key: "NM_ST5_4_WIN" },
     lose: { speaker: "hush", mood: "talk", key: "NM_ST5_4_LOSE" }
@@ -1176,7 +1161,7 @@ export const STORY_STAGES = freeze({
       { type: "prop", id: "bandage", do: "hold", from: "wrist", to: "partner", by: "partner", ms: 240 },
       { type: "act", who: "partner", action: "turn", face: "left" },
       { type: "act", who: "partner", action: "nod" },
-      { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST5_5_BEFORE_08" },
+      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_5_BEFORE_08" },
       { type: "line", speaker: "partner", mood: "serious", body: "nod", key: "NM_ST5_5_BEFORE_09" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "shake" }, { type: "line", speaker: "aichan", mood: "happy", voice: "phone", body: "bounce", key: "NM_ST5_5_BEFORE_10" }] },
       { type: "cam", to: "push", who: "partner", ms: 760 },
@@ -1191,21 +1176,20 @@ export const STORY_STAGES = freeze({
       { type: "music", cue: "off" },
       { type: "prop", id: "crown", do: "show", from: "victor", to: "high", by: "victor", ms: 420 },
       { type: "move", who: "partner", x: 0.37, face: "right" },
-      { type: "line", speaker: "victor", mood: "happy", key: "NM_ST5_5_AFTER_07" },
+      { type: "line", speaker: "partner", mood: "talk", key: "NM_ST5_5_AFTER_07" },
+      { type: "line", speaker: "victor", mood: "talk", key: "CL5_NM_ST5_5_AFTER_07_6" },
       { type: "weather", kind: "sand", level: 2 },
       { type: "enter", who: "hawk", x: 0.85, from: "right", face: "left" },
       { type: "act", who: "hawk", action: "guard" },
       { type: "move", who: "hawk", x: 0.53, face: "left" },
       { type: "act", who: "victorMon", action: "hit" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_5_AFTER_11" },
       { type: "still", id: "crown", ms: 2700 },
       { type: "crowd", mood: "gone" },
       { type: "together", beats: [{ type: "prop", id: "crown", do: "drop", from: "high", to: "wrist", by: "hawk", ms: 220 }, { type: "act", who: "victorMon", action: "shake" }] },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_5_AFTER_14" },
+      { type: "mime", cue: "MV_ST5_5_AFTER_14" },
       { type: "together", beats: [{ type: "move", who: "partner", x: 0.29, face: "right" }, { type: "line", speaker: "victor", mood: "shock", body: "back", voice: "shout", key: "NM_ST5_5_AFTER_15" }] },
       { type: "together", beats: [{ type: "act", who: "hawk", action: "turn", face: "right" }, { type: "line", speaker: "host", mood: "shock", voice: "far", body: "lean", key: "NM_ST5_5_AFTER_16" }] },
-      { type: "together", beats: [{ type: "act", who: "hawk", action: "jump" }, { type: "prop", id: "crown", do: "toss", from: "wrist", to: "tower", by: "hawk", ms: 390 }, { type: "act", who: "victorMon", action: "jump" }] },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_5_AFTER_17" }
+      { type: "together", beats: [{ type: "act", who: "hawk", action: "jump" }, { type: "prop", id: "crown", do: "toss", from: "wrist", to: "tower", by: "hawk", ms: 390 }, { type: "act", who: "victorMon", action: "jump" }] }
     ],
     win: { speaker: "host", mood: "happy", body: "bounce", pose: "stage", key: "NM_ST5_5_WIN" },
     lose: { speaker: "partner", mood: "serious", key: "NM_ST5_5_LOSE" }
@@ -1221,7 +1205,6 @@ export const STORY_STAGES = freeze({
       { type: "music", cue: "tense" },
       { type: "move", who: "hostMon", x: 0.23, face: "right" },
       { type: "act", who: "victorMon", action: "shake" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_6_BEFORE_08" },
       { type: "line", speaker: "host", mood: "think", key: "NM_ST5_6_BEFORE_09" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "guard" }, { type: "line", speaker: "victor", mood: "happy", voice: "small", pose: "cuff", body: "lean", key: "NM_ST5_6_BEFORE_10" }] },
       { type: "act", who: "partner", action: "reach" },
@@ -1236,7 +1219,6 @@ export const STORY_STAGES = freeze({
       { type: "music", cue: "off" },
       { type: "prop", id: "crown", do: "drop", from: "wrist", to: "ground", by: "victor", ms: 220 },
       { type: "prop", id: "tag", do: "drop", from: "victor", to: "floor", by: "victor", ms: 320 },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_6_AFTER_07" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "reach" }, { type: "line", speaker: "victor", mood: "talk", voice: "small", body: "lean", key: "NM_ST5_6_AFTER_08" }] },
       { type: "prop", id: "tag", do: "take", from: "floor", to: "player", by: "player", ms: 430 },
       { type: "prop", id: "tag", do: "hold", from: "player", to: "blank", by: "player", ms: 430 },
@@ -1260,7 +1242,6 @@ export const STORY_STAGES = freeze({
         { type: "act", who: "hawk", action: "jump" },
         { type: "move", who: "hawk", x: 0.84, face: "left" },
         { type: "move", who: "victorMon", x: 0.71, face: "left" },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_6_ENTRANCE_07" },
         { type: "strike", by: "hawk", on: "partner", move: "beam", strength: 2 },
         { type: "cam", to: "shake", strength: 2, ms: 180 },
         { type: "act", who: "partner", action: "guard" },
@@ -1277,7 +1258,6 @@ export const STORY_STAGES = freeze({
         { type: "music", cue: "off" },
         { type: "cam", to: "two", ms: 320 },
         { type: "act", who: "hawk", action: "nod" },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_6_DEFEAT_07" },
         { type: "line", speaker: "host", mood: "talk", key: "NM_ST5_6_DEFEAT_08" },
         { type: "together", beats: [{ type: "act", who: "hawk", action: "turn", face: "right" }, { type: "line", speaker: "host", mood: "happy", body: "lean", key: "NM_ST5_6_DEFEAT_09" }] },
         { type: "line", speaker: "hawk", mood: "calm", voice: "small", beat: 280, key: "NM_ST5_6_DEFEAT_10" },
@@ -1287,6 +1267,7 @@ export const STORY_STAGES = freeze({
         { type: "cam", to: "push", who: "hawk", ms: 820 },
         { type: "wait", ms: 340 },
         { type: "nameBack", who: "hawk", textKey: "NM_HAWK" },
+        { type: "prop", id: "form", do: "show", from: "phone", to: "screen", by: "aichan", roster: 5, ms: 360 },
         { type: "light", to: "stage", ms: 700 },
         { type: "music", cue: "hope" },
         { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST5_6_DEFEAT_13" },
@@ -1297,11 +1278,11 @@ export const STORY_STAGES = freeze({
         { type: "cam", to: "two", ms: 380 },
         { type: "prop", id: "mic", do: "drop", from: "host", to: "ground", by: "host", ms: 510 },
         { type: "act", who: "hostMon", action: "down" },
-        { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST5_6_DEFEAT_17" },
         { type: "together", beats: [{ type: "act", who: "hawk", action: "reach" }, { type: "line", speaker: "host", mood: "happy", pose: "bare", voice: "small", key: "NM_ST5_6_DEFEAT_18" }] },
         { type: "line", speaker: "hawk", mood: "calm", key: "NM_ST5_6_DEFEAT_19" },
         { type: "wait", ms: 300 },
         { type: "together", beats: [{ type: "act", who: "hostMon", action: "nod" }, { type: "line", speaker: "hawk", mood: "serious", key: "NM_ST5_6_DEFEAT_21" }] },
+        { type: "cam", to: "push", who: "hawk", ms: 540 },
         { type: "act", who: "hawk", action: "turn", face: "left" },
         { type: "wait", ms: 270 },
         { type: "move", who: "hawk", x: 0.47, face: "left" },
@@ -1317,10 +1298,10 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "rivalMon", x: 0.66, from: "right", face: "left" },
       { type: "music", cue: "walk" },
       { type: "act", who: "partner", action: "turn", face: "left" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_1_BEFORE_06" },
       { type: "line", speaker: "partner", mood: "think", body: "lean", key: "NM_ST6_1_BEFORE_07" },
       { type: "together", beats: [{ type: "move", who: "partner", x: 0.28, face: "left" }, { type: "line", speaker: "rival", mood: "talk", body: "turn", key: "NM_ST6_1_BEFORE_08" }] },
-      { type: "act", who: "rivalMon", action: "nod" },
+      { type: "act", who: "rivalMon", action: "turn", face: "left" },
+      { type: "act", who: "rivalMon", action: "turn", face: "right" },
       { type: "line", speaker: "rivalMon", mood: "happy", body: "lean", key: "NM_ST6_1_BEFORE_09" }
     ],
     after: [
@@ -1328,9 +1309,9 @@ export const STORY_STAGES = freeze({
       { type: "enter", who: "partner", x: 0.53, from: "right", face: "left" },
       { type: "enter", who: "rivalMon", x: 0.32, from: "left", face: "right" },
       { type: "act", who: "partner", action: "run" },
-      { type: "move", who: "partner", x: 0.74, face: "left" },
-      { type: "act", who: "partner", action: "reach" },
-      { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST6_1_AFTER_05" },
+      { type: "move", who: "partner", x: 0.74, face: "right" },
+      { type: "act", who: "partner", action: "jump" },
+      { type: "act", who: "partner", action: "turn", face: "left" },
       { type: "line", speaker: "partner", mood: "calm", body: "nod", key: "NM_ST6_1_AFTER_06" },
       { type: "prop", id: "bandage", do: "hold", from: "player", to: "front", by: "player", ms: 280 },
       { type: "act", who: "partner", action: "nod" },
@@ -1347,13 +1328,12 @@ export const STORY_STAGES = freeze({
       { type: "music", cue: "funny" },
       { type: "enter", who: "rivalMon", x: 0.15, face: "right" },
       { type: "prop", id: "ticket", do: "show", from: "subaru", to: "lot", by: "subaru", ms: 280 },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_2_BEFORE_05" },
+      { type: "line", speaker: "subaru", mood: "talk", key: "NM_ST6_2_BEFORE_05" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "nod" }, { type: "line", speaker: "rivalMon", mood: "think", voice: "far", key: "NM_ST6_2_BEFORE_06" }] },
       { type: "together", beats: [{ type: "act", who: "rivalMon", action: "shake" }, { type: "line", speaker: "subaru", mood: "talk", body: "bounce", key: "NM_ST6_2_BEFORE_07" }] },
       { type: "cam", to: "wide", ms: 300 },
       { type: "act", who: "subaruMon", action: "turn", face: "right" },
-      { type: "act", who: "subaruMon", action: "guard" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_2_BEFORE_09" }
+      { type: "act", who: "subaruMon", action: "guard" }
     ],
     after: [
       { type: "bg", id: "lobby", cut: "fade" },
@@ -1381,12 +1361,10 @@ export const STORY_STAGES = freeze({
       { type: "music", cue: "tense" },
       { type: "act", who: "abyssMon", action: "guard" },
       { type: "act", who: "abyssMon", action: "reach" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_3_BEFORE_08" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "guard" }, { type: "line", speaker: "abyss", mood: "serious", key: "NM_ST6_3_BEFORE_09" }] },
       { type: "together", beats: [{ type: "act", who: "partner", action: "jump" }, { type: "line", speaker: "abyss", mood: "shock", body: "back", key: "NM_ST6_3_BEFORE_10" }] },
       { type: "cam", to: "close", who: "abyssMon", ms: 300 },
       { type: "prop", id: "tag", do: "hold", from: "abyssMon", to: "gap", by: "abyssMon", ms: 420 },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_3_BEFORE_12" },
       { type: "line", speaker: "partner", mood: "think", key: "NM_ST6_3_BEFORE_13" },
       { type: "act", who: "abyssMon", action: "shake" },
       { type: "line", speaker: "abyss", mood: "calm", body: "nod", key: "NM_ST6_3_BEFORE_14" }
@@ -1401,20 +1379,20 @@ export const STORY_STAGES = freeze({
       { type: "act", who: "abyssMon", action: "down" },
       { type: "prop", id: "tag", do: "drop", from: "abyssMon", to: "floor", by: "abyssMon", ms: 410 },
       { type: "act", who: "partner", action: "reach" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_3_AFTER_08" },
       { type: "bg", id: "pier", cut: "cut" },
       { type: "enter", who: "registrarMon", x: 0.73, face: "left" },
       { type: "enter", who: "neighborA", x: 0.32, face: "right" },
       { type: "enter", who: "neighborB", x: 0.51, face: "right" },
       { type: "act", who: "neighborA", action: "getup" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_3_AFTER_10" },
+      { type: "line", speaker: "registrar", mood: "talk", key: "CL4_NM_ST6_3_AFTER_10_1" },
+      { type: "line", speaker: "neighborA", mood: "talk", key: "CL4_NM_ST6_3_AFTER_10_2" },
       { type: "bg", id: "safezone", cut: "fade" },
       { type: "light", to: "dusk", ms: 320 },
       { type: "enter", who: "partner", x: 0.33, from: "left", face: "right" },
       { type: "enter", who: "abyssMon", x: 0.72, from: "right", face: "left" },
       { type: "act", who: "partner", action: "reach" },
       { type: "prop", id: "bandage", do: "hold", from: "partner", to: "flat", by: "partner", ms: 510 },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_3_AFTER_16" },
+      { type: "mime", cue: "MV_ST6_3_AFTER_16" },
       { type: "together", beats: [{ type: "move", who: "abyssMon", x: 0.79, face: "left" }, { type: "line", speaker: "partner", mood: "sad", voice: "small", body: "droop", key: "NM_ST6_3_AFTER_17" }] },
       { type: "line", speaker: "abyss", mood: "serious", key: "NM_ST6_3_AFTER_18" },
       { type: "move", who: "abyssMon", x: 0.86, face: "left" },
@@ -1435,12 +1413,10 @@ export const STORY_STAGES = freeze({
       { type: "together", beats: [{ type: "act", who: "partner", action: "reach" }, { type: "line", speaker: "hush", mood: "talk", key: "NM_ST6_4_BEFORE_07" }] },
       { type: "prop", id: "phone", do: "show", from: "player", to: "center", by: "player", ms: 300 },
       { type: "together", beats: [{ type: "prop", id: "mote", do: "slide", from: "leaf", to: "phone", by: "echoA", ms: 430 }, { type: "prop", id: "mote", do: "slide", from: "leaves", to: "phone", by: "echoB", ms: 510 }] },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_4_BEFORE_08" },
       { type: "line", speaker: "partner", mood: "calm", body: "lean", key: "NM_ST6_4_BEFORE_09" },
       { type: "together", beats: [{ type: "move", who: "hushMon", x: 0.78, face: "left" }, { type: "line", speaker: "aichan", mood: "happy", voice: "shout", body: "bounce", key: "NM_ST6_4_BEFORE_10" }] },
       { type: "together", beats: [{ type: "prop", id: "mote", do: "drop", from: "phone", to: "grass", by: "echoA", ms: 230 }, { type: "prop", id: "mote", do: "drop", from: "phone", to: "grass", by: "echoB", ms: 260 }] },
-      { type: "act", who: "partner", action: "turn", face: "left" },
-      { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST6_4_BEFORE_11" }
+      { type: "act", who: "partner", action: "turn", face: "left" }
     ],
     after: [
       { type: "bg", id: "forest", cut: "fade" },
@@ -1449,9 +1425,8 @@ export const STORY_STAGES = freeze({
       { type: "weather", kind: "leaves", level: 1 },
       { type: "prop", id: "mote", do: "slide", from: "grass", to: "finger", by: "echoA", ms: 560 },
       { type: "act", who: "partner", action: "reach" },
-      { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST6_4_AFTER_05" },
       { type: "line", speaker: "partner", mood: "think", voice: "small", key: "NM_ST6_4_AFTER_06" },
-      { type: "together", beats: [{ type: "act", who: "partner", action: "nod" }, { type: "line", speaker: "aichan", mood: "calm", voice: "small", body: "nod", key: "NM_ST6_4_AFTER_07" }] }
+      { type: "together", beats: [{ type: "act", who: "partner", action: "nod" }, { type: "line", speaker: "resident", mood: "talk", key: "NM_ST6_4_AFTER_07" }] }
     ],
     win: { speaker: "aichan", mood: "think", body: "lean", key: "NM_ST6_4_WIN" },
     lose: { speaker: "hush", mood: "serious", key: "NM_ST6_4_LOSE" }
@@ -1466,14 +1441,12 @@ export const STORY_STAGES = freeze({
       { type: "music", cue: "tense" },
       { type: "prop", id: "lamp", do: "hold", from: "entrance", to: "tilt", by: "aichan", ms: 280 },
       { type: "act", who: "subaruMon", action: "guard" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_5_BEFORE_07" },
       { type: "together", beats: [{ type: "move", who: "partner", x: 0.43, face: "right" }, { type: "line", speaker: "subaru", mood: "happy", body: "lean", key: "NM_ST6_5_BEFORE_08" }] },
       { type: "move", who: "subaruMon", x: 0.57, face: "right" },
       { type: "act", who: "partner", action: "guard" },
       { type: "line", speaker: "subaruMon", mood: "serious", voice: "shout", body: "lean", key: "NM_ST6_5_BEFORE_09" },
       { type: "act", who: "subaruMon", action: "guard" },
       { type: "prop", id: "tag", do: "toss", from: "air", to: "shield", by: "lord", ms: 240 },
-      { type: "line", speaker: "narrator", mood: "calm", show: true, key: "NM_ST6_5_BEFORE_11" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "nod" }, { type: "line", speaker: "subaruMon", mood: "calm", voice: "small", key: "NM_ST6_5_BEFORE_12" }] }
     ],
     after: [
@@ -1486,17 +1459,21 @@ export const STORY_STAGES = freeze({
       { type: "music", cue: "off" },
       { type: "prop", id: "stool", do: "slide", from: "edge", to: "short", by: "aichan", ms: 340 },
       { type: "act", who: "aichan", action: "reach" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_5_AFTER_08" },
       { type: "move", who: "partner", x: 0.47, face: "right" },
       { type: "line", speaker: "partner", mood: "calm", body: "lean", key: "NM_ST6_5_AFTER_09" },
       { type: "together", beats: [{ type: "act", who: "partner", action: "guard" }, { type: "line", speaker: "aichan", mood: "happy", key: "NM_ST6_5_AFTER_10" }] },
+      { type: "act", who: "partner", action: "turn" },
       { type: "cam", to: "low", who: "emperor", ms: 320 },
       { type: "act", who: "emperor", action: "nod" },
       { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_5_AFTER_11" },
+      { type: "line", speaker: "partner", mood: "talk", key: "CL4_NM_ST6_5_AFTER_11_1" },
+      { type: "line", speaker: "lord", mood: "talk", key: "CL8_NM_ST6_5_AFTER_11_1" },
       { type: "cam", to: "wide", ms: 320 },
       { type: "weather", kind: "spiral", level: 3 },
       { type: "act", who: "emperor", action: "special" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_5_AFTER_12" },
+      { type: "still", id: "bound", ms: 1650 },
+      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_5_AFTER_12", illustratedOnly: true },
+      { type: "act", who: "emperor", action: "reach" },
       { type: "together", beats: [{ type: "act", who: "aichan", action: "turn", face: "right" }, { type: "line", speaker: "lord", mood: "calm", pose: "record", key: "NM_ST6_5_AFTER_13" }] }
     ],
     win: { speaker: "partner", mood: "serious", body: "lean", key: "NM_ST6_5_WIN" },
@@ -1514,16 +1491,17 @@ export const STORY_STAGES = freeze({
       { type: "together", beats: [{ type: "act", who: "emperor", action: "nod" }, { type: "line", speaker: "aichan", mood: "serious", body: "lean", key: "NM_ST6_6_BEFORE_08" }] },
       { type: "cam", to: "low", who: "emperor", ms: 320 },
       { type: "move", who: "emperor", x: 0.7, face: "left" },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_BEFORE_09" },
-      { type: "together", beats: [{ type: "act", who: "partner", action: "guard" }, { type: "line", speaker: "lord", mood: "calm", pose: "reach", key: "NM_ST6_6_BEFORE_10" }] },
+      { type: "still", id: "bound", ms: 1650 },
+      { type: "line", speaker: "lord", mood: "calm", key: "NM_ST6_6_BEFORE_10", voice: "far" },
       { type: "act", who: "partner", action: "guard" },
       { type: "prop", id: "stool", do: "drop", from: "partner", to: "stone", by: "partner", ms: 320 },
       { type: "line", speaker: "partner", mood: "calm", body: "nod", key: "NM_ST6_6_BEFORE_12" }
     ],
     after: [
-      { type: "bg", id: "origin", cut: "fade" },
+      { type: "bg", id: "lampcourt", cut: "fade" },
       { type: "weather", kind: "none", level: 1 },
       { type: "light", to: "night", ms: 320 },
+      { type: "enter", who: "emperor", x: 0.88, face: "left" },
       { type: "enter", who: "aichan", x: 0.36, from: "left", face: "right" },
       { type: "enter", who: "lord", x: 0.71, from: "right", face: "left" },
       { type: "music", cue: "calm" },
@@ -1531,30 +1509,36 @@ export const STORY_STAGES = freeze({
       { type: "wait", ms: 300 },
       { type: "move", who: "lord", x: 0.65, face: "left" },
       { type: "together", beats: [{ type: "prop", id: "stool", do: "slide", from: "short", to: "step", by: "lord", ms: 440 }, { type: "act", who: "aichan", action: "reach" }] },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_AFTER_07" },
       { type: "act", who: "aichan", action: "walk" },
       { type: "move", who: "aichan", x: 0.44, face: "right" },
       { type: "cam", to: "two", ms: 320 },
       { type: "line", speaker: "aichan", mood: "serious", key: "NM_ST6_6_AFTER_10" },
+      { type: "prop", id: "receiver", do: "slide", from: "aichan", to: "right", by: "aichan", ms: 440 },
       { type: "music", cue: "off" },
       { type: "act", who: "lord", action: "nod" },
       { type: "line", speaker: "lord", mood: "calm", beat: 360, pose: "stop", key: "NM_ST6_6_AFTER_11" },
+      { type: "prop", id: "receiver", do: "take", from: "right", to: "lord", by: "lord", captionKey: "VN_SHIFT", ms: 420 },
+      { type: "prop", id: "tag", do: "show", from: "chest", to: "center", by: "lord", captionKey: "NM_SAKU", ms: 320 },
+      { type: "prop", id: "tag", do: "hold", from: "center", to: "center", by: "lord", state: "blank", ms: 430 },
       { type: "line", speaker: "aichan", mood: "calm", beat: 300, key: "NM_ST6_6_AFTER_12" },
-      { type: "prop", id: "tag", do: "drop", from: "lord", to: "ground", by: "lord", ms: 680 },
+      { type: "prop", id: "tag", do: "drop", from: "center", to: "ground", by: "lord", ms: 680 },
       { type: "wait", ms: 380 },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_AFTER_13" },
+      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_AFTER_13", illustratedOnly: true },
       { type: "exit", who: "lord", to: "fade" },
       { type: "enter", who: "saku", x: 0.65, face: "left" },
       { type: "cam", to: "push", who: "saku", ms: 760 },
       { type: "wait", ms: 380 },
       { type: "nameBack", who: "saku", textKey: "NM_SAKU" },
+      { type: "prop", id: "form", do: "show", from: "hand", to: "screen", by: "saku", roster: 6, ms: 380 },
       { type: "line", speaker: "saku", mood: "calm", beat: 280, key: "NM_ST6_6_AFTER_17" },
       { type: "wait", ms: 270 },
       { type: "nameBack", who: "aichan", textKey: "NM_AI" },
       { type: "cam", to: "wide", ms: 320 },
       { type: "music", cue: "hope" },
       { type: "together", beats: [{ type: "act", who: "aichan", action: "nod" }, { type: "act", who: "saku", action: "nod" }] },
-      { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_AFTER_19" }
+      { type: "prop", id: "stool", do: "slide", from: "short", to: "level", by: "saku", ms: 440 },
+      { type: "act", who: "emperor", action: "nod" },
+      { type: "wait", ms: 450 }
     ],
     win: { speaker: "partner", mood: "happy", body: "lean", key: "NM_ST6_6_WIN" },
     lose: { speaker: "aichan", mood: "serious", key: "NM_ST6_6_LOSE" },
@@ -1565,22 +1549,20 @@ export const STORY_STAGES = freeze({
         { type: "cam", to: "wide", ms: 300 },
         { type: "act", who: "emperor", action: "reach" },
         { type: "wait", ms: 320 },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_ENTRANCE_03" },
         { type: "strike", by: "emperor", on: "partner", move: "burst", strength: 2 },
         { type: "act", who: "partner", action: "guard" },
-        { type: "line", speaker: "partner", mood: "shock", body: "back", key: "NM_ST6_6_ENTRANCE_06" },
+        { type: "line", speaker: "aichan", mood: "talk", key: "NM_ST6_6_ENTRANCE_06" },
+        { type: "prop", id: "tag", do: "drop", from: "hand", to: "foot", by: "emperor", ms: 440 },
         { type: "together", beats: [{ type: "act", who: "partner", action: "shake" }, { type: "line", speaker: "rival", mood: "serious", voice: "far", body: "lean", key: "NM_ST6_6_ENTRANCE_07" }] },
         { type: "cam", to: "low", who: "emperor", ms: 300 },
         { type: "wait", ms: 280 },
         { type: "strike", by: "emperor", on: "partner", move: "slam", strength: 2 },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_ENTRANCE_11" },
         { type: "act", who: "partner", action: "jump" },
         { type: "wait", ms: 370 },
         { type: "strike", by: "emperor", on: "partner", move: "slash", strength: 2 },
         { type: "together", beats: [{ type: "act", who: "partner", action: "guard" }, { type: "line", speaker: "subaru", mood: "serious", voice: "far", body: "lean", key: "NM_ST6_6_ENTRANCE_14" }] },
         { type: "cam", to: "over", who: "emperor", ms: 300 },
         { type: "move", who: "aichan", x: 0.12, face: "right" },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_ENTRANCE_16" },
         { type: "act", who: "partner", action: "run" },
         { type: "move", who: "partner", x: 0.28, face: "right" },
         { type: "act", who: "partner", action: "guard" },
@@ -1600,14 +1582,18 @@ export const STORY_STAGES = freeze({
         { type: "light", to: "off", ms: 320 },
         { type: "prop", id: "lamp", do: "hide", from: "entrance", to: "dark", by: "lord", ms: 540 },
         { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_DEFEAT_08" },
+        { type: "line", speaker: "partner", mood: "talk", key: "CL7_NM_ST6_6_DEFEAT_08_1" },
         { type: "line", speaker: "lord", mood: "calm", beat: 310, voice: "small", key: "NM_ST6_6_DEFEAT_09" },
-        { type: "act", who: "partner", action: "down" },
+        { type: "prop", id: "tag", do: "take", from: "player", to: "lord", by: "lord", captionKey: "VN_TAMER_TAG", ms: 540 },
         { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_DEFEAT_11" },
         { type: "wait", ms: 380 },
         { type: "wait", ms: 260 },
+        { type: "move", who: "partner", x: 0.35, face: "left" },
         { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_DEFEAT_13" },
         { type: "knock", from: "partner" },
         { type: "knock", from: "player", promptKey: "NM_ST6_6_DEFEAT_15" },
+        { type: "prop", id: "tag", do: "give", from: "lord", to: "player", by: "partner", captionKey: "VN_TAMER_TAG", ms: 340 },
+        { type: "cam", to: "push", who: "partner", ms: 400 },
         { type: "wait", ms: 240 },
         { type: "act", who: "aichan", action: "reach" },
         { type: "light", to: "night", ms: 660 },
@@ -1615,15 +1601,12 @@ export const STORY_STAGES = freeze({
         { type: "prop", id: "lamp", do: "show", from: "dark", to: "entrance", by: "aichan", ms: 470 },
         { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_DEFEAT_19" },
         { type: "music", cue: "hope" },
-        { type: "act", who: "partner", action: "getup" },
         { type: "prop", id: "lamp", do: "show", from: "dark", to: "roots", by: "aichan", ms: 440 },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_DEFEAT_23" },
         { type: "enter", who: "tree", x: 0.58, from: "right", face: "left" },
         { type: "together", beats: [{ type: "act", who: "partner", action: "reach" }, { type: "line", speaker: "tree", mood: "happy", key: "NM_ST6_6_DEFEAT_25" }] },
         { type: "exit", who: "tree", to: "left" },
         { type: "enter", who: "sea", x: 0.66, from: "right", face: "left" },
         { type: "together", beats: [{ type: "prop", id: "lamp", do: "show", from: "dark", to: "steps", by: "aichan", ms: 410 }, { type: "act", who: "sea", action: "reach" }] },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_DEFEAT_28" },
         { type: "together", beats: [{ type: "act", who: "partner", action: "nod" }, { type: "line", speaker: "sea", mood: "serious", voice: "far", key: "NM_ST6_6_DEFEAT_29" }] },
         { type: "exit", who: "sea", to: "left" },
         { type: "enter", who: "lava", x: 0.59, from: "right", face: "left" },
@@ -1634,13 +1617,11 @@ export const STORY_STAGES = freeze({
         { type: "exit", who: "lava", to: "left" },
         { type: "enter", who: "subaruMon", x: 0.51, from: "right", face: "left" },
         { type: "together", beats: [{ type: "prop", id: "lamp", do: "show", from: "dark", to: "shield", by: "aichan", ms: 420 }, { type: "act", who: "subaruMon", action: "guard" }] },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_DEFEAT_36" },
         { type: "together", beats: [{ type: "act", who: "partner", action: "reach" }, { type: "line", speaker: "subaruMon", mood: "serious", pose: "shield", key: "NM_ST6_6_DEFEAT_37" }] },
         { type: "exit", who: "subaruMon", to: "left" },
         { type: "enter", who: "hawk", x: 0.61, from: "right", face: "left" },
         { type: "act", who: "hawk", action: "jump" },
         { type: "together", beats: [{ type: "prop", id: "lamp", do: "show", from: "dark", to: "far", by: "aichan", ms: 510 }, { type: "move", who: "hawk", x: 0.48, face: "left" }] },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_DEFEAT_41" },
         { type: "line", speaker: "hawk", mood: "happy", beat: 300, key: "NM_ST6_6_DEFEAT_42" },
         { type: "crowd", mood: "lights" },
         { type: "cam", to: "close", who: "partner", ms: 300 },
@@ -1653,14 +1634,24 @@ export const STORY_STAGES = freeze({
         { type: "act", who: "partner", action: "reach" },
         { type: "move", who: "partner", x: 0.42, face: "left" },
         { type: "act", who: "partner", action: "nod" },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_DEFEAT_48" },
+        { type: "mime", cue: "MV_ST6_6_DEFEAT_48" },
         { type: "together", beats: [{ type: "act", who: "aichan", action: "reach" }, { type: "line", speaker: "partner", mood: "shock", body: "lean", key: "NM_ST6_6_DEFEAT_49" }] },
         { type: "act", who: "partner", action: "guard" },
         { type: "light", to: "night", ms: 320 },
+        { type: "act", who: "partner", action: "jump" },
         { type: "strike", by: "partner", on: "emperor", move: "burst", strength: 3 },
         { type: "act", who: "emperor", action: "down" },
         { type: "music", cue: "hope" },
-        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_DEFEAT_54" }
+        { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_DEFEAT_54", illustratedOnly: true },
+        { type: "still", id: "release", ms: 2100 },
+        { type: "exit", who: "hawk", to: "left" },
+        { type: "enter", who: "lord", x: 0.59, face: "left" },
+        { type: "act", who: "lord", action: "down" },
+        { type: "act", who: "emperor", action: "getup" },
+        { type: "cam", to: "push", who: "emperor", ms: 320 },
+        { type: "act", who: "emperor", action: "nod" },
+        { type: "still", id: "bow", ms: 2050 },
+        { type: "wait", ms: 360 }
       ]
     }
   }
@@ -1675,10 +1666,33 @@ export function storyStageScene(stageId, part) {
   return stage.boss && Object.hasOwn(stage.boss, name) ? stage.boss[name] : null;
 }
 
-// A retry shares the arena session. Keep the first clear queued until the arena
-// hands back to the map, even if the player has taken a rematch in the meantime.
-export function createStoryStageRun(stageId, play) {
-  let ending = null, finale = null;
+/** In a continuous rescue the four actors are already on the court.
+ * Keep the standalone after scene self-contained for a scene replay. */
+export function storyStageSequence(stageId, parts) {
+  if (stageId !== "6-6" || parts.length !== 2 || parts[0] !== "defeat" || parts[1] !== "after") {
+    return parts.flatMap(part => storyStageScene(stageId, part));
+  }
+  const after = storyStageScene(stageId, "after");
+  const firstActor = after.findIndex(beat => beat.type === "enter");
+  const moves = [{ type: "move", who: "partner", x: 0.14, face: "right" }];
+  let i = firstActor;
+  while (after[i]?.type === "enter") {
+    const { who, x, face } = after[i++];
+    moves.push({ type: "move", who, x, face });
+  }
+  return [
+    ...storyStageScene(stageId, "defeat"),
+    { type: "cam", to: "wide", ms: 380 },
+    ...after.slice(1, firstActor),
+    { type: "together", beats: moves },
+    ...after.slice(i)
+  ];
+}
+
+// Start the first-clear performance synchronously, before the arena exposes its card.
+// The arena may run a rematch before it hands control back to the map.
+export function createStoryStageRun(stageId, play, { chapter = null, hold = start => start() } = {}) {
+  let started = false, pending = null, after = false;
   return {
     async enter(introduced, mark) {
       if (introduced) return true;
@@ -1687,21 +1701,25 @@ export function createStoryStageRun(stageId, play) {
       if (result?.outcome === "completed") mark();
       return true;
     },
-    result({ stars, firstClear }) {
-      if (stars > 0 && firstClear && !ending) {
-        const boss = storyStageScene(stageId, "defeat");
-        const last = stageId === "6-6";
-        ending = boss && !last ? ["defeat", "after"] : ["after"];
-        if (last) finale = play(["defeat"]);
+    result({ stars, firstClear, tier }) {
+      if (stars > 0 && firstClear && !started && (!tier || tier === "NORMAL")) {
+        started = true;
+        after = stageId !== "6-6";
+        if (storyStageScene(stageId, "defeat")) {
+          pending = hold(async () => {
+            const result = await play(stageId === "6-6" ? ["defeat", "after"] : ["defeat"]);
+            if (stageId === "6-6" && result?.outcome === "completed") return chapter?.("vn3-c6");
+            return result;
+          });
+        }
       }
       return storyStageScene(stageId, stars > 0 ? "win" : "lose");
     },
     async leave() {
-      if (!ending) return;
-      const parts = ending;
-      ending = null;
-      if (finale && (await finale)?.outcome === "aborted") return;
-      await play(parts);
+      if (!after) return;
+      after = false;
+      if ((await pending)?.outcome === "aborted") return;
+      await play(["after"]);
     }
   };
 }

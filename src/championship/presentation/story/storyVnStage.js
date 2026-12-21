@@ -657,7 +657,7 @@ export function createStoryVnStage({
     },
     clearPicture: atmosphere.clear, pictureReady: atmosphere.pictureReady, newLine: props.newLine,
     strike: blows.strike, nameEvent: names.name,
-    signal: (from, prompt, answer) => names.signal(from, prompt, actors.get("partner")?.x, answer),
+    signal: (from, prompt, answer, onFirst) => names.signal(from, prompt, actors.get("partner")?.x, answer, onFirst),
     face(key, face) { const actor = actors.get(key); if (actor) setFacing(actor, face); },
     viewScale: camera.viewScale,
     // A line can briefly frame part of the cast on the existing ground.

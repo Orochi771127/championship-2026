@@ -13,14 +13,14 @@ const BESIDE = deepFreeze({
     { id: "side2", at: "side2", kind: "side", number: 3, play: { vnChapterId: "vn1-s2" } }],
   4: [{ id: "side3", at: "side1", kind: "side", number: 8, play: { vnChapterId: "vn2-s1" } },
     { id: "side4", at: "side2", kind: "side", number: 9, play: { vnChapterId: "vn2-s2" } }],
-  6: [{ id: "union", at: "side1", kind: "hub", number: 19, play: { vnChapterId: "vn3-hub" } }]
+  6: [{ id: "union", at: "side1", kind: "hub", number: 0, play: { vnChapterId: "vn3-hub" } }]
 });
 
 /** Chapter nodes per zone. `at` is where it sits on the route ("3+" = between stages 3 and 4); `play` is what the theatre plays. */
 export const JOURNEY_ZONE_CHAPTERS = deepFreeze(Object.fromEntries([1, 2, 3, 4, 5, 6].map((zone) => [zone, [
   ...MAIN_LINE_CHAPTERS.filter((row) => row.zone === zone).map(({ id, number, play, at, after }) => ({ id, at, after, kind: "chapter", number, play: { ...play } })),
   ...(BESIDE[zone] ?? [])
-]])));
+].sort((a, b) => (a.number || 20) - (b.number || 20))])));
 
 /**
  * The route on a portrait map, in percent of the map (x from the left, y from the top), climbing from the lead
@@ -87,7 +87,7 @@ export function journeyZoneRoutePath(zone, orientation = "portrait", through = n
 export function journeyZoneStoryNodes(zone, { vnStates = [], chapter1Seen = false, line = null } = {}) {
   const rows = JOURNEY_ZONE_CHAPTERS[zone] ?? [];
   const stateOf = (id) => vnStates.find((row) => row?.id === id)?.state ?? "locked";
-  return Object.freeze(rows.map((row) => {
+  return Object.freeze(rows.filter(row => row.kind !== "hub" || stateOf(row.play.vnChapterId) === "open").map((row) => {
     const step = row.kind === "chapter" ? mainLineStep(line, row.id) : null;
     const state = step ? (step.done ? "cleared" : step.open ? "open" : "locked")
       : row.play.chapterId ? (chapter1Seen ? "cleared" : "open") : stateOf(row.play.vnChapterId);

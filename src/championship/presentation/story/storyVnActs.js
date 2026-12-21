@@ -1,26 +1,26 @@
 import { contactFiles, partnerCue, PARTNER_CUES, autograph, ramp } from "./storyVnPartner.js";
-import { storyPropFile } from "../../data/storyVnProps.js";
+import { STORY_VN_STILLS, storyPropFile } from "../../data/storyVnProps.js";
 import { STORY_ACT_FRAMES, PLAYER_HOOD } from "../../data/storyVnActFrames.js";
 import { storyFrameArt } from "./storyVnStills.js";
 
 // The dialogue key survives localization, replay, boss transitions and together groups.
 // Close-ups show a moment of contact. The companion on the field is always the live one.
 export const STORY_ACTS = Object.freeze({
-  NM_ST1_1_BEFORE_09: "cross", NM_ST1_1_BEFORE_12: "retreat", NM_ST1_1_AFTER_06: "offer",
-  NM_ST1_2_BEFORE_06: "bread", NM_ST1_2_AFTER_05: "teeth",
-  NM_ST1_3_BEFORE_07: "pickup", NM_ST1_3_AFTER_05: "bite", NM_ST1_3_AFTER_08: "bleach", NM_ST1_3_AFTER_11: "check",
-  NM_ST1_4_BEFORE_05: "trapped", NM_ST1_4_AFTER_05: "returnShoe",
-  NM_ST1_5_BEFORE_06: "bend", NM_ST1_5_BEFORE_09: "volley", NM_ST1_5_AFTER_04: "mud", NM_ST1_5_AFTER_05: "carved",
-  NM_ST1_6_BEFORE_07: "canopy", NM_ST1_6_BEFORE_08: "carry", NM_ST1_6_ENTRANCE_07: "coils",
-  NM_ST1_6_DEFEAT_07: "nest", NM_ST1_6_DEFEAT_15: "reverse", NM_ST1_6_DEFEAT_20: "low",
-  NM_ST1_6_AFTER_07: "lace", NM_ST1_6_AFTER_10: "signed",
-  NM_ST2_1_BEFORE_09: "stand", NM_ST2_1_AFTER_05: "roster", NM_ST2_1_AFTER_08: "slide",
-  NM_ST2_2_BEFORE_07: "pull", NM_ST2_2_AFTER_06: "jam",
-  NM_ST2_3_BEFORE_09: "arrow", NM_ST2_3_AFTER_05: "benches",
-  NM_ST2_4_BEFORE_05: "hang", NM_ST2_4_AFTER_05: "catch",
-  NM_ST2_5_BEFORE_08: "tentacles", NM_ST2_5_AFTER_08: "block", NM_ST2_5_AFTER_09: "knot", NM_ST2_5_AFTER_13: "chairs",
-  NM_ST2_6_BEFORE_07: "reef", NM_ST2_6_BEFORE_10: "fly",
-  NM_ST2_6_DEFEAT_08: "sandal", NM_ST2_6_AFTER_06: "launch"
+  MV_ST1_1_BEFORE_09: "cross", MV_ST1_1_BEFORE_12: "retreat", NM_ST1_1_AFTER_06: "offer",
+  MV_ST1_2_BEFORE_06: "bread", MV_ST1_2_AFTER_05: "teeth",
+  NM_ST1_3_BEFORE_07: "pickup", MV_ST1_3_AFTER_05: "bite", MV_ST1_3_AFTER_08: "bleach", MV_ST1_3_AFTER_11: "check",
+  MV_ST1_4_BEFORE_05: "trapped", MV_ST1_4_AFTER_05: "returnShoe",
+  MV_ST1_5_BEFORE_06: "bend", MV_ST1_5_BEFORE_09: "volley", MV_ST1_5_AFTER_04: "mud", NM_ST1_5_AFTER_05: "carved",
+  MV_ST1_6_BEFORE_07: "canopy", NM_ST1_6_BEFORE_08: "carry", MV_ST1_6_ENTRANCE_07: "coils",
+  MV_ST1_6_DEFEAT_07: "nest", NM_ST1_6_DEFEAT_15: "reverse", NM_ST1_6_DEFEAT_20: "low",
+  MV_ST1_6_AFTER_07: "lace", NM_ST1_6_AFTER_10: "signed",
+  MV_ST2_1_BEFORE_09: "stand", NM_ST2_1_AFTER_05: "roster", MV_ST2_1_AFTER_08: "slide",
+  MV_ST2_2_BEFORE_07: "pull", MV_ST2_2_AFTER_06: "jam",
+  MV_ST2_3_BEFORE_09: "arrow", MV_ST2_3_AFTER_05: "benches",
+  MV_ST2_4_BEFORE_05: "hang", NM_ST2_4_AFTER_05: "catch",
+  MV_ST2_5_BEFORE_08: "tentacles", MV_ST2_5_AFTER_08: "block", NM_ST2_5_AFTER_09: "knot", NM_ST2_5_AFTER_13: "chairs",
+  MV_ST2_6_BEFORE_07: "reef", MV_ST2_6_BEFORE_10: "fly",
+  NM_ST2_6_DEFEAT_08: "sandal", MV_ST2_6_AFTER_06: "launch"
 });
 
 // The last rival in campaignRivals(1, 1). Keep the table dependency out of the VN.
@@ -36,9 +36,10 @@ export function actFiles(key) {
 export function sceneFiles({ beats, mapNumber, stageId }) {
   const files = new Set();
   for (const beat of beats.flatMap(b => b.beats ?? [b])) {
-    if (beat.type === "line") {
-      for (const file of actFiles(beat.key)) files.add(file);
-      for (const file of contactFiles(beat.key)) files.add(file);
+    if (beat.type === "line" || beat.type === "mime") {
+      const key = beat.cue ?? beat.key;
+      for (const file of actFiles(key)) files.add(file);
+      for (const file of contactFiles(key)) files.add(file);
     }
     if (beat.type === "prop") {
       const file = storyPropFile(beat, mapNumber, stageId);
@@ -170,6 +171,13 @@ export function createStoryActs({ host, clock, stage, chapter, reduced, words = 
     return img;
   }
   for (const src of sceneFiles(chapter)) cache.set(src, image(src));
+  // Start the rescue art before the camera cut using this scene's own cache.
+  for (const b of chapter.beats) {
+    if (b.type !== "still") continue;
+    const file = STORY_VN_STILLS[b.id]?.file;
+    if (file?.includes("/story/finale/")) cache.set(file, image(file));
+  }
+  if (chapter.mapNumber === 19) cache.set("ending", image("assets/production/story/finale/counter.webp"));
   let live = null, contact = null, releaseCue;
   function close() {
     releaseCue?.(); releaseCue = null;

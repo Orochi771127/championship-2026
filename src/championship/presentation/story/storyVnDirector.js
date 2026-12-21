@@ -110,7 +110,7 @@ export function createStoryVnDirector({
       if (current > zone || (scene?.stageId === zone + "-6" && scene.part === "after")
           || chapter.mapNumber >= [0, 2, 4, 7, 11, 13][zone]) names.set(who, t(key));
     }
-    if (chapter.mapNumber === 19) { names.set("saku", t("NM_SAKU")); names.set("aichan", t("NM_AI")); }
+    if (chapter.mapNumber === 19 || chapter.hub || chapter.request) { names.set("saku", t("NM_SAKU")); names.set("aichan", t("NM_AI")); }
     const samples = new Set();
     const panel = theater.stageHost && doc.defaultView && createStoryPanel({
       doc, host: theater.stageHost, clock: timeline, audio, reduced: reducedMotion, words: params, locale
@@ -173,7 +173,7 @@ export function createStoryVnDirector({
     let lastSide = null, lastSpeaker = null, showReady = false, dark = false;
     function faceOf(beat) {
       const speaker = speakers[beat.speaker];
-      if (!speaker?.cast || dark || (beat.speaker === "lord" && chapter.mapNumber === 16)) return null;
+      if (beat.nameKey || !speaker?.cast || dark || (beat.speaker === "lord" && (chapter.mapNumber === 16 || scene?.stageId === "6-6" && scene.part === "before"))) return null;
       const key = beat.alt && speaker.alt ? speaker.alt : speaker.cast;
       if (key === "aichan") return { guide: guideForm || "cat" };
       if (key === "partner") return partnerSpecies == null ? null : { species: partnerSpecies };
@@ -212,6 +212,12 @@ export function createStoryVnDirector({
       const narrator = beat.speaker === "narrator";
       if (theater.element) theater.element.dataset.lineKey = beat.key ?? "";
       stage.newLine?.();
+      // The dragon and the lord separate in the art, without a spoken explanation.
+      if (beat.illustratedOnly) {
+        stage.clearPicture?.();
+        showReady = false;
+        return;
+      }
       // The two names meet in silence. Keep the original line in the log.
       if (beat.key === "NM_CH19_97") {
         theater.remember?.({name:"",text:t(beat.key)});
@@ -219,7 +225,7 @@ export function createStoryVnDirector({
         insert?.afterLine(beat.key);
         return;
       }
-      if (insert?.id === "writing" && ["NM_CH12_49","NM_CH12_52","NM_CH12_56"].includes(beat.key)) {
+      if (insert?.id === "writing" && ["NM_CH12_49","NM_CH12_52"].includes(beat.key)) {
         theater.hideBox();
         await until(insert.write(beat.key));
         guard();
@@ -245,7 +251,7 @@ export function createStoryVnDirector({
       const onStage = castKey && stage.has(castKey);
       // A speaker whose name plate is overwritten speaks as "【contestant】".
       const overwritten = castKey && tags.get(castKey) === "contestant";
-      const name = narrator ? "" : overwritten ? t("CONTESTANT")
+      const name = narrator ? "" : beat.nameKey ? t(beat.nameKey) : overwritten ? t("CONTESTANT")
         : !speaker.tamer && castKey !== "aichan" && (castKey !== "subaruMon" || names.get(castKey)) && names.has(castKey) ? names.get(castKey) : t(speaker.nameKey);
       const species = castKey && castKey !== "aichan" ? speciesOf(castKey) : null;
       const caption = speaker.tamer && species !== null ? t("VN_PARTNER_OF", { name: speciesName(species) }) : "";
@@ -260,7 +266,7 @@ export function createStoryVnDirector({
       if (!skipping && !isPartnerContact(beat.key) && beat.key !== "NM_CH02_60") panel?.open(beat.key, narrator ? lastSide ?? side : side);
       await until(theater.say({ name, sub: caption, side, faction: speaker.faction ?? "", narrator,
         text: t(beat.key ?? beat.text), overwrite: beat.overwrite ? t(beat.overwrite) : null,
-        voice: beat.voice, blank: !narrator && !name, nameFade: beat.speaker === "partner" ? fadeLevel : 0 }));
+        voice: beat.voice, blank: !narrator && !name, nameFade: !beat.nameKey && beat.speaker === "partner" ? fadeLevel : 0 }));
       acts?.close();
       panel?.close();
       stage.clearPicture?.();
@@ -274,6 +280,7 @@ export function createStoryVnDirector({
 
     async function battle(beat) {
       fastForward(false);
+      theater.hideBox(); clearFaces();
       await until(theater.battleBanner({ title: t(beat.titleKey), go: t("VN_BATTLE_GO") }));
       guard();
       let result = null;
@@ -305,13 +312,13 @@ export function createStoryVnDirector({
 
     async function tap(beat) {
       fastForward(false);
-      theater.hideBox();
+      theater.hideBox(); clearFaces();
       theater.prompt(t(beat.promptKey, { n: 0, total: beat.targets.length }));
       for (const [index, target] of beat.targets.entries()) {
         guard();
         theater.prompt(t(beat.promptKey, { n: index, total: beat.targets.length }));
         const label = beat.labels?.[index] ? t(beat.labels[index]) : t("VN_TAP");
-        const handle = stage.tapTarget(target, { label, avoidActors: !!beat.labels, signal: life.signal });
+        const handle = stage.tapTarget(target, { label, avoidActors: true, signal: life.signal });
         const hit = await until(handle.done);
         if (!hit) guard();
         if (beat.restore && target.who) { tags.delete(target.who); await stage.setTag(target.who, castTag(target.who), { instant: instant(), state: "restored" }); }
@@ -343,7 +350,7 @@ export function createStoryVnDirector({
         partnerSpecies, start: (beat.start ?? [30, 86]).map(v => v / 100),
         spotList: beat.spots.map(spot => ({
           id: spot.id, kind: spot.kind, at: spot.at, face: spot.face, reach: spot.reach,
-          label: spotLabel(spot),
+          label: spotLabel(spot), litLabel: spot.lamp ? t("P3R6_F") : null,
           species: spot.who && spot.who !== "aichan" ? speciesOf(spot.who) : null,
           image: spot.who === "aichan" ? guidePortrait(guideForm || "cat").src : null, height: spot.who === "aichan" ? 0.3 : spot.height
         }))
@@ -429,7 +436,15 @@ export function createStoryVnDirector({
           return shown;
         }
         if (insert?.id === "lights" && b.id === "lamp" && b.do === "show") return insert.lamp(b);
-        return Boolean(await stage.prop?.({ ...b, chapter: chapter.mapNumber, stageId: chapter.stageId }, skipping));
+        const caption = b.roster != null
+          ? ["NM_TREE", "NM_SEA", "NM_LAVA", "TAG_SUBARU", "NM_HAWK", "NM_SAKU"]
+            .map((key, i) => i < b.roster ? t(key) : "＿").join(" · ")
+          : b.captionKey ? t(b.captionKey) : "";
+        if (caption && !skipping) theater.location(caption);
+        const shown = await stage.prop?.({ ...b, chapter: chapter.mapNumber, stageId: chapter.stageId }, skipping);
+        if (caption && !skipping) await pause(b.roster != null ? 1600 : 1100);
+        if (caption) theater.location(null);
+        return Boolean(shown);
       }
       const present = stage.has(b.who);
       stage.dropBustOf(b.who);
@@ -512,10 +527,12 @@ export function createStoryVnDirector({
             if (!skipping) {
               theater.hideBox(); stage.setBust("left", null); stage.setBust("right", null);
               await until(stage.signal?.(beat.from, beat.promptKey ? t(beat.promptKey) : beat.prompt ? t(beat.prompt) : "",
-                beats[i - 1]?.type === "knock" && beats[i - 1].from === "partner"));
+                beats[i - 1]?.type === "knock" && beats[i - 1].from === "partner",
+                beat.promptKey === "NM_ST6_6_DEFEAT_15" ? () => audio.hush() : null));
             }
             break;
           case "bg": {
+            if (chapterId === "vn3-c6" && beat.id === "lobby") fastForward(false);
             insert?.close();
             dark = showReady = false; lastSide = lastSpeaker = null;
             field?.hidden(true);
@@ -565,6 +582,20 @@ export function createStoryVnDirector({
           }
           case "bubble": if (!skipping) stage.bubble(beat.who, beat.glyph); break;
           case "line": await line(beat); break;
+          // Silent close-ups own their motion and exit just like a spoken line.
+          case "mime": {
+            if (skipping) break;
+            const key = beat.cue;
+            theater.hideBox(); clearFaces(); stage.newLine?.();
+            insert?.hideForContact(isPartnerContact(key));
+            if (key === "MV_CH12_56" && insert?.id === "writing") await until(insert.write(key));
+            acts?.open(key);
+            if (!isPartnerContact(key)) panel?.open(key, lastSide ?? "left");
+            await pause(1200);
+            acts?.close(); panel?.close(); insert?.afterLine(key); stage.clearPicture?.();
+            showReady = false;
+            break;
+          }
           case "choice": {
             if (staged) { stage.speaking(null); stage.setBust("left", null); stage.setBust("right", null); }
             sound("choice");
@@ -607,7 +638,7 @@ export function createStoryVnDirector({
       }
     }
 
-    const label = chapter.side ? t("VN_SIDE_LABEL") : t("VN_CHAPTER_NUM", { n: chapter.mapNumber });
+    const label = chapter.hub ? t("P3H_TITLE") : chapter.side ? t("VN_SIDE_LABEL") : t("VN_CHAPTER_NUM", { n: chapter.mapNumber });
     running = { chapterId, theater, stage, life, field: () => field };
     theater.open({
       label: scene?.title ?? (chapter.hub ? t(chapter.titleKey) : `${label}　${t(chapter.titleKey)}`),
@@ -630,6 +661,10 @@ export function createStoryVnDirector({
       theater.hideBox(); theater.objectives({ items: [] });
       const reward = (typeof claim === "function" ? await claim(chapterId) : null) ?? null;
       const lines = [];
+      if (chapterId === "vn3-c6") {
+        await until(theater.titleCard({ title: t("VN_FIN"), art: "assets/production/story/finale/counter.webp", ms: 1600 }));
+        return { outcome: "completed", chapterId, choices, battles, reward, log: theater.log() };
+      }
       if (reward?.granted) lines.push(`${t(chapter.side ? "VN_SIDE_REWARD" : "VN_REWARD")}　${t("VN_REWARD_TICKETS", { n: reward.granted })}`);
       else if (reward?.claimedBefore) lines.push(t("VN_REWARD_DONE"));
       for (const extra of reward?.lines ?? []) lines.push(extra);

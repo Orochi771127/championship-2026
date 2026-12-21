@@ -1,3 +1,4 @@
+import { STORY_VN_PROPS } from "../../data/storyVnProps.js";
 // Story mode exploration (OWNER_APPROVED_ADAPTATION 2026-11-11): a walkable
 // field on a painted scene plate. The design follows the place model studied
 // in the Moonlight research brief (one composed picture per place, walkability
@@ -85,7 +86,17 @@ export function createStoryVnField({
     node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) scale(${storyVnFieldDepth(pos[1], walkBand()).toFixed(3)})`;
     node.style.zIndex = String(Math.round(pos[1] * 1000));
   };
-  const placeWorld = () => { world.style.transform = `translate(${Math.round(cam)}px, ${Math.round(layout?.top ?? 0)}px)`; };
+  const placeWorld = () => {
+    const { w } = box();
+    for (const { spot, label } of spots.values()) {
+      const x = cam + spot.at[0] / 100 * (layout?.width ?? w);
+      const scale = storyVnFieldDepth(spot.at[1] / 100, walkBand());
+      const half = label.offsetWidth * scale / 2 + 5;
+      label.style.visibility = x < 0 || x > w ? "hidden" : "";
+      label.style.left = Math.round((Math.max(half, Math.min(w - half, x)) - x) / scale) + "px";
+    }
+    world.style.transform = `translate(${Math.round(cam)}px, ${Math.round(layout?.top ?? 0)}px)`;
+  };
 
   function relayout() {
     const { w, h } = box();
@@ -179,7 +190,15 @@ export function createStoryVnField({
     node.setAttribute("aria-label", spot.label ?? spot.id);
     node.append(figure, mark, label);
     node.addEventListener("click", event => { event.stopPropagation(); event.preventDefault(); void activate(spot.id); });
-    return { node, figure };
+    let lamp = null;
+    if (spot.litLabel) {
+      lamp = el(doc, "img", "cm-vn-field__lamp");
+      lamp.alt = "";
+      lamp.src = STORY_VN_PROPS.lamp.file.dark;
+      Object.assign(lamp.style, { position: "absolute", width: "46px", left: "-23px", bottom: "0", pointerEvents: "none" });
+      node.prepend(lamp);
+    }
+    return { node, figure, label, mark, lamp };
   }
   async function activate(id) {
     const entry = spots.get(id);
@@ -233,8 +252,8 @@ export function createStoryVnField({
       root.dataset.open = "true";
     },
     addSpot(spot) {
-      const { node, figure } = spotNode(spot);
-      const entry = { spot, node, sprite: null };
+      const entry = { spot, ...spotNode(spot), sprite: null };
+      const { node, figure } = entry;
       spots.set(spot.id, entry); layer.append(node);
       placeAt(node, spot.at.map(v => v / 100));
       if (spot.kind === "npc") void body(figure, spot.species, { image: spot.image ?? null, height: spot.height ?? 0.24 }).then(sprite => {
@@ -243,7 +262,17 @@ export function createStoryVnField({
       });
     },
     /** open | goal | done | hidden */
-    setSpotState(id, state) { const entry = spots.get(id); if (entry) entry.node.dataset.state = state; },
+    setSpotState(id, state) {
+      const entry = spots.get(id);
+      if (!entry) return;
+      entry.node.dataset.state = state;
+      if (entry.lamp && state === "done") {
+        entry.lamp.src = STORY_VN_PROPS.lamp.file.light;
+        entry.label.hidden = entry.mark.hidden = true;
+        entry.node.disabled = true;
+        entry.node.setAttribute("aria-label", entry.spot.litLabel);
+      }
+    },
     spotState: id => spots.get(id)?.node.dataset.state ?? null,
     /** Start taking taps; `onSpot(id)` fires when the partner reaches a spot. */
     listen(handlers = {}) { onSpot = handlers.onSpot ?? null; onGround = handlers.onGround ?? null; paused = false; root.dataset.state = "idle"; },

@@ -227,14 +227,17 @@ test("a loss remembers the intro across reload, first clear is durable before Le
 test("normal and last boss orders differ, and the last defeat must finish before the epilogue", async () => {
   for (const id of ["1-1","3-6","6-6"]) {
     const order = [];
-    const run = createStoryStageRun(id, async parts => { order.push(...parts); return {outcome:"completed"}; });
+    let showing;
+    const run = createStoryStageRun(id, async parts => { order.push(...parts); return {outcome:"completed"}; }, {
+      hold: start => showing = start(), chapter: chapter => order.push(chapter)
+    });
     await run.enter(false, () => {});
     order.push("battle");
     assert.equal(run.result({stars:1, firstClear:true}), storyStageScene(id, "win"));
-    order.push("win");
+    await showing;
+    order.push("win", "map");
     await run.leave();
-    order.push("map");
-    assert.deepEqual(order, ["before","battle", ...(id === "6-6" ? ["defeat","win"] : id === "3-6" ? ["win","defeat"] : ["win"]), "after","map"]);
+    assert.deepEqual(order, ["before","battle", ...(id === "6-6" ? ["defeat","after","vn3-c6","win","map"] : id === "3-6" ? ["defeat","win","map","after"] : ["win","map","after"])]);
   }
 });
 
@@ -324,8 +327,8 @@ test("prop, camera, group and line vocabulary rejects bad values without accepti
   const check = beat => validateStageBeats([beat],{cast,speakers,moods});
   const prop = {type:"prop",id:"tag",from:"left",to:"right",do:"give",by:"partner",ms:420};
   const line = {type:"line",speaker:"rival",key:"NM_CH04_39",mood:"sad",pose:"span",body:"turn"};
-  assert.equal(Object.keys(STORY_VN_PROPS).length,20);
-  assert.equal(Object.keys(STORY_VN_STILLS).length,10);
+  assert.equal(Object.keys(STORY_VN_PROPS).length, 21);
+  assert.equal(Object.keys(STORY_VN_STILLS).length,13);
   for(const [id,p] of Object.entries(STORY_VN_PROPS)) {
     assert.ok(p.size && p.anchor.length===2 && p.states.length);
     for(const action of PROP_ACTIONS) assert.deepEqual(check({...prop,id,do:action}),[]);
@@ -461,7 +464,7 @@ test("only the chapter 8 rice insert asks for writing, just before its result", 
   const { STORY_VN_CHAPTERS, storyVnBeats } = await import("../src/championship/data/storyVnCampaign.js");
   const { storyVnText } = await import("../src/championship/text/storyVnText.js");
   const beats = STORY_VN_CHAPTERS["vn2-c1"].beats;
-  const write = beats[beats.findIndex(b => b.key === "NM_CH08_22") - 1];
+  const write = beats.find(b => b.type === "write");
   assert.equal(write.type, "write");
   assert.deepEqual(Object.values(STORY_VN_CHAPTERS).flatMap(c => [...storyVnBeats(c.beats)])
     .filter(b => b.type === "write"), [write]);
@@ -474,7 +477,7 @@ test("only the chapter 8 rice insert asks for writing, just before its result", 
     assert.ok(storyVnText("VN_REWRITE", lang));
     assert.ok(storyVnText("VN_WRITE_DONE", lang));
   }
-  assert.doesNotMatch(storyVnText("NM_CH08_22"), /拿筷子/);
+  assert.equal([...storyVnBeats(beats.slice(beats.indexOf(write) + 1))].find(b => b.type === "line").key, "NM_CH08_23");
   assert.match(STORY_VN_STILLS.lunch.file, /\/lunch\/laugh\.webp$/);
 });
 
@@ -647,8 +650,9 @@ test("story props and zone 1–2 narration resolve to registered, bounded WebPs 
     total += bytes.length;
   }
   assert.ok(total < 8000000);
-  assert.equal(Object.keys(STORY_VN_PROPS).length, 20);
-  const states = Object.entries(STORY_VN_PROPS).flatMap(([id, p]) => p.states.map(state => {
+  assert.equal(Object.keys(STORY_VN_PROPS).length, 21);
+  assert.equal(storyPropFile({id:"trophy", state:"cup"}, 19), "assets/production/ui/ui-icons-r1/trophy.webp");
+  const states = Object.entries(STORY_VN_PROPS).filter(([id]) => id !== "trophy").flatMap(([id, p]) => p.states.map(state => {
     const file = storyPropFile({id, state}, 19);
     const info = files.get(file);
     assert.equal(info?.id, id + "." + state);
@@ -687,14 +691,15 @@ test("story props and zone 1–2 narration resolve to registered, bounded WebPs 
       const warm = sceneFiles({ stageId, beats });
       assert.ok(!warm.includes(STORY_VN_PROPS.tag.file.moon));
       for (const beat of beats.flatMap(b => b.beats ?? [b])) {
-        if (beat.type !== "line" || !STORY_ACTS[beat.key]) continue;
-        const paths = actFiles(beat.key);
-        assert.ok(paths.length, beat.key);
+        const key = beat.cue ?? beat.key;
+        if (!STORY_ACTS[key]) continue;
+        const paths = actFiles(key);
+        assert.ok(paths.length, key);
         for (const p of paths) {
-          assert.ok(files.has(p) && warm.includes(p), beat.key + " " + p);
+          assert.ok(files.has(p) && warm.includes(p), key + " " + p);
           used.add(p);
         }
-        shown.push(beat.key + "=" + STORY_ACTS[beat.key]);
+        shown.push(key.replace(/^MV_/, "NM_") + "=" + STORY_ACTS[key]);
       }
     }
     const prefix = "NM_ST" + stageId.replace("-", "_") + "_";
@@ -702,12 +707,12 @@ test("story props and zone 1–2 narration resolve to registered, bounded WebPs 
   }
   // The stage also warms contact props independently of illustrated acts.
   const poses = {
-    phones: ["NM_CH01_06"], open: ["NM_CH01_19", "NM_ST4_6_DEFEAT_20", "NM_CH12_46"],
-    lift: ["NM_CH01_40", "NM_CH01_41"], press: ["NM_CH02_35", "NM_CH19_78"],
-    reach: ["NM_CH02_47", "NM_CH13_48"], longArm: ["NM_CH04_42"],
-    cup: ["49", "58", "60", "62", "63", "65", "66"].map(n => "NM_CH02_" + n),
-    barrier: ["NM_CH03_25"], bracket: ["NM_CH04_54"],
-    spread: ["NM_CH14_28"], fist: ["NM_ST6_6_DEFEAT_48"],
+    phones: ["NM_CH01_06"], open: ["MV_CH01_19", "NM_ST4_6_DEFEAT_20", "MV_CH12_46"],
+    lift: ["MV_CH01_40", "NM_CH01_41"], press: ["NM_CH02_35", "NM_CH19_78"],
+    reach: ["MV_CH02_47", "NM_CH13_48"], longArm: ["MV_CH04_42"],
+    cup: ["NM_CH02_49","MV_CH02_58","NM_CH02_60","NM_CH02_62","NM_CH02_63","NM_CH02_65","NM_CH02_66"],
+    barrier: ["MV_CH03_25"], bracket: ["NM_CH04_54"],
+    spread: ["MV_CH14_28"], fist: ["MV_ST6_6_DEFEAT_48"],
   };
   for (const [pose, keys] of Object.entries(poses)) {
     for (const key of keys) {
@@ -723,14 +728,14 @@ test("story props and zone 1–2 narration resolve to registered, bounded WebPs 
   assert.deepEqual(contactFiles("unrelated"), []);
   const directed = {
     NM_CH01_17: ["earth","groove"], NM_CH01_25: ["earth","groove","point"],
-    NM_CH01_33: ["paper","ink","cord"], NM_CH01_37: ["cells","ink"],
-    NM_CH01_40: ["lift","folds","desk"], NM_CH01_45: ["paper","ink","scribe"],
-    NM_CH01_46: ["paper","ink","scribe"], NM_CH01_51: ["slot","ink"],
+    NM_CH01_33: ["paper","ink","cord"], MV_CH01_37: ["cells","ink"],
+    MV_CH01_40: ["lift","folds","desk"], NM_CH01_45: ["paper","ink","scribe"],
+    MV_CH01_46: ["paper","ink","scribe"], MV_CH01_51: ["slot","ink"],
     NM_ST1_6_AFTER_10: ["board","groove","point","dab"],
     NM_CH02_33: ["ink"], NM_CH02_35: ["press","folds","paper","ink","knee"],
-    NM_CH02_37: ["paper","ink","point","spark"], NM_CH03_38: ["pier","rope"],
-    NM_ST2_6_DEFEAT_10: ["point"], NM_CH04_28: ["pier","wave","hull"],
-    NM_CH04_37: ["patch"], NM_CH04_42: ["longArm","window","pier"],
+    NM_CH02_37: ["paper","ink","point","spark"], MV_CH03_38: ["pier","rope"],
+    NM_ST2_6_DEFEAT_10: ["point"], MV_CH04_28: ["pier","wave","hull"],
+    NM_CH04_37: ["patch"], MV_CH04_42: ["longArm","window","pier"],
   };
   for (const [key, ids] of Object.entries(directed)) {
     assert.deepEqual(contactFiles(key).map(path => files.get(path)?.id), ids.map(id => "stage." + id), key);
@@ -755,34 +760,34 @@ test("story props and zone 1–2 narration resolve to registered, bounded WebPs 
   const source = readFileSync("src/championship/presentation/story/storyVnPartner.js", "utf8");
   assert.doesNotMatch(source, /<svg\b|bezierCurveTo|stageArt\.sleeve|page\.style\.background/iu);
   assert.deepEqual(used, new Set(files.keys()));
-  assert.deepEqual(sceneFiles({beats: storyStageScene("1-2","before")}), actFiles("NM_ST1_2_BEFORE_06"));
+  assert.deepEqual(sceneFiles({beats: storyStageScene("1-2","before")}), actFiles("MV_ST1_2_BEFORE_06"));
 });
 
 test("the player's body stays on stage for all 23 contacts and is never a layer in an event", () => {
   const keys = Object.keys(PARTNER_CUES);
-  assert.equal(keys.filter(key => /^NM_(CH0[1-4]|ST[12]_)/.test(key)).length, 170);
+  assert.equal(keys.filter(key => /^(?:NM|MV)_(CH0[1-4]|ST[12]_)/.test(key)).length, 170);
   assert.deepEqual(keys.filter(isPartnerContact), [
     "NM_CH01_45",
-    "NM_ST1_3_AFTER_11",
+    "MV_ST1_3_AFTER_11",
     "NM_ST1_6_AFTER_10",
-    "NM_CH02_25",
+    "MV_CH02_25",
     "NM_CH02_37",
-    "NM_CH02_47",
+    "MV_CH02_47",
     "NM_CH02_62",
-    "NM_CH04_28",
+    "MV_CH04_28",
     "NM_CH07_65",
     "NM_ST4_6_DEFEAT_20",
-    "NM_CH12_40",
-    "NM_CH12_46",
+    "MV_CH12_40",
+    "MV_CH12_46",
     "NM_CH12_68",
     "NM_CH13_48",
-    "NM_CH14_10",
+    "MV_CH14_10",
     "NM_CH14_23",
-    "NM_CH14_28",
-    "NM_CH14_31",
-    "NM_CH14_59",
-    "NM_ST6_3_AFTER_16",
-    "NM_ST6_6_DEFEAT_48",
+    "MV_CH14_28",
+    "MV_CH14_31",
+    "MV_CH14_59",
+    "MV_ST6_3_AFTER_16",
+    "MV_ST6_6_DEFEAT_48",
     "NM_CH19_75",
     "NM_CH19_78"
   ]);

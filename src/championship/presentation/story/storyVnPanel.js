@@ -9,25 +9,25 @@ const cue = (ms, sound, hit, gain, rate, poses, pivot = [50,50]) =>
 // Stops are [time, x%, y%, degrees, scale]. Keep a little recoil on contact.
 export const PANELS = Object.freeze({
   NM_CH01_45: cue(880, paper, .09,.24,1.72, [[0,0,0],[1,0,0]]),
-  NM_CH02_11: cue(670, paper, .24,.31,.78, [[0,16,24,-14],[.66,-1,-2,2],[1,0,0,0]], [92,96]),
+  MV_CH02_11: cue(670, paper, .24,.31,.78, [[0,16,24,-14],[.66,-1,-2,2],[1,0,0,0]], [92,96]),
   NM_CH02_60: cue(800, metal, .26,.26,1.18, [[0,0,-8,-19],[.42,0,-2,10],[.76,0,-2,-4],[1,0,-2,0]], [50,0]),
-  NM_CH04_24: cue(620, paper, .22,.26,1.44, [[0,-8,8,-4,1.2],[.46,1,-3,3,1.19],[.76,2,3,0,1.21],[1,0,0,-1,1.19]]),
-  NM_CH05_33: cue(770, paper, .16,.25,1.88, [[0,1,25,6],[.46,0,-7,-3],[.69,0,-7,-3],[.91,79,-20,-11],[1,78,-18,-9]]),
-  NM_CH06_17: cue(750, paper, .15,.38,1.25, [[0,0,-92],[.37,0,-35],[.54,0,-37],[.88,0,2],[1,0,0]]),
-  NM_CH07_19: cue(710, paper, .36,.28,.95, [[0,-3,3,6,1.12],[.49,5,-9,-6,1.13],[.73,6,-2,-3,1.15],[1,5,10,2,1.2]]),
-  NM_CH07_44: cue(760, metal, .5,.47,1.65, [[0,0,0],[1,0,0]]),
-  NM_CH09_26: cue(640, paper, .39,.29,1.71, [[0,0,0,-6],[.48,0,-7,1],[.87,0,2,2],[1,0,0,0]]),
+  MV_CH04_24: cue(620, paper, .22,.26,1.44, [[0,-8,8,-4,1.2],[.46,1,-3,3,1.19],[.76,2,3,0,1.21],[1,0,0,-1,1.19]]),
+  MV_CH05_33: cue(770, paper, .16,.25,1.88, [[0,1,25,6],[.46,0,-7,-3],[.69,0,-7,-3],[.91,79,-20,-11],[1,78,-18,-9]]),
+  MV_CH06_17: cue(750, paper, .15,.38,1.25, [[0,0,-92],[.37,0,-35],[.54,0,-37],[.88,0,2],[1,0,0]]),
+  MV_CH07_19: cue(710, paper, .36,.28,.95, [[0,-3,3,6,1.12],[.49,5,-9,-6,1.13],[.73,6,-2,-3,1.15],[1,5,10,2,1.2]]),
+  MV_CH07_44: cue(760, metal, .5,.47,1.65, [[0,0,0],[1,0,0]]),
+  MV_CH09_26: cue(640, paper, .39,.29,1.71, [[0,0,0,-6],[.48,0,-7,1],[.87,0,2,2],[1,0,0,0]]),
   NM_CH10_11: cue(870, paper, .23,.34,1.13, [[0,9,-4],[.28,-4,3],[.49,6,-3],[.72,-3,3],[1,5,-2]]),
-  NM_CH10_41: cue(690, metal, .81,.51,1.16, [[0,-13,-2],[.25,-14,0],[.81,36,-6],[1,34,-4]]),
-  NM_CH11_10: cue(570, paper, .21,.21,2, [[0,0,-23,-16,.33],[.45,0,12,6,.89],[.72,1,8,-3,.87],[1,0,11,0,.86]]),
+  MV_CH10_41: cue(690, metal, .81,.51,1.16, [[0,-13,-2],[.25,-14,0],[.81,36,-6],[1,34,-4]]),
+  MV_CH11_10: cue(570, paper, .21,.21,2, [[0,0,-23,-16,.33],[.45,0,12,6,.89],[.72,1,8,-3,.87],[1,0,11,0,.86]]),
   NM_CH11_48: cue(550, metal, .57,.43,2.3, [[0,19,-14,13],[.45,0,0,0],[.58,0,2,-6],[1,12,-6,4]]),
   NM_CH12_27: cue(690, touch, .73,.27,1.41, [[0,10,57,19],[.66,0,3,-3],[.84,0,7,1],[1,0,5,0]]),
   NM_CH14_23: cue(850, paper, .6,.26,.9, [[0,0,15,1,1.27],[.45,0,-4,-3,1.1],[.76,0,-1,0,1.02],[1,0,1,0,1.04]]),
-  NM_CH15_19: cue(780, "pick-up", .77,.32,1.15, [[0,20,-46,9],[.55,4,-15,2],[.78,0,0,-1],[1,0,-2,0]]),
-  NM_CH17_05: cue(890, "glow", .71,.19,1.96, [[0,14,-43,0,.46],[.36,3,-32,22,.51],[.71,0,10,0,.62],[.87,0,6,-10,.48],[1,0,10,0,.49]]),
-  NM_CH18_12: cue(580, touch, .55,.3,1.95, [[0,21,-21,-10],[.55,0,0,0],[.68,1,-2,-1],[1,25,-16,-7]]),
+  MV_CH15_19: cue(780, "pick-up", .77,.32,1.15, [[0,20,-46,9],[.55,4,-15,2],[.78,0,0,-1],[1,0,-2,0]]),
+  MV_CH17_05: cue(890, "glow", .71,.19,1.96, [[0,14,-43,0,.46],[.36,3,-32,22,.51],[.71,0,10,0,.62],[.87,0,6,-10,.48],[1,0,10,0,.49]]),
+  MV_CH18_12: cue(580, touch, .55,.3,1.95, [[0,21,-21,-10],[.55,0,0,0],[.68,1,-2,-1],[1,25,-16,-7]]),
   NM_CH19_07: cue(720, touch, .7,.22,.74, [[0,44,5,8],[.7,27,21,0],[1,30,18,1]]),
-  NM_CH19_63: cue(800, paper, .51,.39,1.15, [[0,-34,37,-14,1.2],[.56,0,-3,2,1.11],[1,0,0,0,1.06]])
+  MV_CH19_63: cue(800, paper, .51,.39,1.15, [[0,-34,37,-14,1.2],[.56,0,-3,2,1.11],[1,0,0,0,1.06]])
 });
 
 export function panelFiles(key) {
@@ -71,7 +71,8 @@ export function createStoryPanel({ doc, host, clock, audio, reduced, words, loca
   const images = new Map();
   let current = null;
   function prepare(beats, samples) {
-    for (const b of beats) {
+    for (const beat of beats) {
+      const b = beat.type === "mime" ? { type: "line", key: beat.cue } : beat;
       if (b.type === "together") { prepare(b.beats, samples); continue; }
       if (b.type !== "line" || !Object.hasOwn(PANELS,b.key) || images.has(b.key)) continue;
       samples.add(PANELS[b.key].sound);
@@ -166,7 +167,7 @@ function direct({ doc, art, base, action, under, layer, words, key, locale }) {
         end.style.transform = "translateX(" + (2+3*t) + "%)";
       };
     }
-    case "NM_CH05_33": {
+    case "MV_CH05_33": {
       const form = element(doc,under,"__layer");
       under.style.clipPath = "inset(24% 16% 20% 16%)";
       ink(form,"☑ "+transfer,23,25,52,3.9);
@@ -176,7 +177,7 @@ function direct({ doc, art, base, action, under, layer, words, key, locale }) {
       mark.style.transform = "skew(-32deg) rotate(-8deg)";
       return t => { form.style.transform = `translateY(${17-18*clamp(t/.5)}%)`; };
     }
-    case "NM_CH06_17": {
+    case "MV_CH06_17": {
       // Fan three copies of the top leaf. The machine prints the same check
       // at the same offset on each, including the partially covered sheets.
       action.style.clipPath = "inset(13.3% 31.6% 1% 24.5%)";
@@ -190,7 +191,7 @@ function direct({ doc, art, base, action, under, layer, words, key, locale }) {
         sheet.style.transform = `translate(${22-i*13}%,${-6+6*i - (1-clamp((t-.1*i)/.72))*26}%) scale(.94,.87)`;
       });
     }
-    case "NM_CH07_44": {
+    case "MV_CH07_44": {
       const right = action.cloneNode();
       layer.append(right);
       action.style.clipPath = "inset(0 50% 0 0)";
@@ -206,7 +207,7 @@ function direct({ doc, art, base, action, under, layer, words, key, locale }) {
         right.style.transform = `translate(${-37*phase}%,${8*lift}%) rotate(${-15*lift}deg)`;
       };
     }
-    case "NM_CH09_26": {
+    case "MV_CH09_26": {
       const text = ink(layer,terms,29,42,54,Math.min(4.3,(locale === "ja" ? 49 : 81)/Array.from(terms).length));
       const thumb = base.cloneNode();
       thumb.style.clipPath = "polygon(0 71%,13% 59%,22% 56%,25% 60%,21% 68%,15% 75%,0 78%)";
@@ -223,7 +224,7 @@ function direct({ doc, art, base, action, under, layer, words, key, locale }) {
         layer.style.transform = `translate(${x+1}%,${-24+2*Math.cos(t*Math.PI*4)}%) scale(1.1)`;
       };
     }
-    case "NM_CH10_41": {
+    case "MV_CH10_41": {
       // The lower of the two plates slides from under the deposit.
       const top = base.cloneNode();
       top.style.clipPath = "polygon(16.7% 44%,18% 40%,47% 40%,49% 44%,49% 57%,47% 62%,18% 62%,16.7% 57%)";
@@ -274,12 +275,12 @@ function direct({ doc, art, base, action, under, layer, words, key, locale }) {
     case "NM_CH19_07":
       base.style.transformOrigin = "63% 77%";
       return t => { base.style.transform = "scale(" + (1.07+.47*t*(2-t)) + ")"; };
-    case "NM_CH18_12": {
+    case "MV_CH18_12": {
       const mode = ink(under,alarm,30,36,38,5);
       mode.style.color = "white";
       return t => { if (t >= .55 && mode.textContent !== silent) mode.textContent = silent; };
     }
-    case "NM_CH19_63":
+    case "MV_CH19_63":
       name(layer,words.tamer,34,41,14);
       break;
   }

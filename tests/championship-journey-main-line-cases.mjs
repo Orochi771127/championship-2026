@@ -42,8 +42,8 @@ test("zone to chapter: all nineteen chapters, each once, on the zone and between
   for (const row of ZONES.flatMap((zone) => JOURNEY_ZONE_CHAPTERS[zone])) if (row.play.vnChapterId) assert.ok(STORY_VN_CHAPTERS[row.play.vnChapterId], row.id);
   // beside the route: the four side stories next to the chapter they follow, and the union hall
   const beside = ZONES.flatMap((zone) => JOURNEY_ZONE_CHAPTERS[zone].filter((row) => row.kind !== "chapter").map((row) => [zone, row.play.vnChapterId, row.number]));
-  assert.deepEqual(beside, [[2, "vn1-s1", 3], [2, "vn1-s2", 3], [4, "vn2-s1", 8], [4, "vn2-s2", 9], [6, "vn3-hub", 19]]);
-  for (const [, id, number] of beside) assert.equal(STORY_VN_CHAPTERS[STORY_VN_CHAPTERS[id].after].mapNumber, number, id);
+  assert.deepEqual(beside, [[2, "vn1-s1", 3], [2, "vn1-s2", 3], [4, "vn2-s1", 8], [4, "vn2-s2", 9], [6, "vn3-hub", 0]]);
+  for (const [, id, number] of beside) assert.equal(STORY_VN_CHAPTERS[STORY_VN_CHAPTERS[id].after].mapNumber, id === "vn3-hub" ? 19 : number, id);
 });
 
 /** The story half of the map as the screen reads it: the line, and the story's own records for what sits beside it. */
@@ -55,14 +55,14 @@ test("a chapter's state comes from the game's own records: stars, the reward led
   const fresh = journeyZoneStoryNodes(1, told({}, [], false));
   assert.deepEqual(fresh.map((node) => [node.id, node.state, node.unread]), [["chapter1", "open", true], ["chapter2", "locked", false]]);
   assert.deepEqual(fresh[1].needs, { kind: "stage", id: "1-1" }, "a locked chapter says what comes first");
-  // zone 1 won: chapter 2 opens and glows, whether or not chapter 1 was watched
-  for (const seen of [false, true]) assert.equal(journeyZoneStoryNodes(1, told(won(6), [], seen))[1].state, "open");
+  // zone 1 won: the first unread chapter opens
+  for (const seen of [false, true]) assert.equal(journeyZoneStoryNodes(1, told(won(6), [], seen))[1].state, seen ? "open" : "locked");
   assert.equal(journeyZoneFocusChapter(1, told(won(6), [], true)), "vn1-c1", "the chart opens on the first chapter not watched");
   // 2-2 won and chapters 2-3 read: chapter 3 is done, both side stories open, chapter 4 waits for the end of the zone
   const later = told(won(8), ["vn1-c1", "vn1-c2"].map(storyVnRewardKey), true);
-  assert.deepEqual(journeyZoneStoryNodes(2, later).map((node) => [node.id, node.state]), [["chapter3", "cleared"], ["chapter4", "locked"], ["side1", "open"], ["side2", "open"]]);
-  assert.deepEqual(journeyZoneStoryNodes(2, later)[1].needs, { kind: "stage", id: "2-3" });
-  assert.equal(journeyZoneStoryNodes(6, later).find((node) => node.id === "union").state, "locked");
+  assert.deepEqual(journeyZoneStoryNodes(2, later).map((node) => [node.id, node.state]), [["chapter3", "cleared"], ["side1", "open"], ["side2", "open"], ["chapter4", "locked"]]);
+  assert.deepEqual(journeyZoneStoryNodes(2, later)[3].needs, { kind: "stage", id: "2-3" });
+  assert.equal(journeyZoneStoryNodes(6, later).find((node) => node.id === "union"), undefined);
   // the data module holds no rule of the campaign's own
   assert.doesNotMatch(source("src/championship/data/journeyZoneRoutes.js"), /productCampaign|campaign\./);
   assert.doesNotMatch(source("src/championship/data/storyMainLine.js"), /^import /m);

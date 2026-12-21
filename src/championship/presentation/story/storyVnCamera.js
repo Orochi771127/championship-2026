@@ -163,6 +163,7 @@ export function createAtmosphere({ host, scene, near, far, reduced, audio, plate
       const img = layer(insert, "insert-art", "img");
       img.alt = "";
       img.onerror = () => { if (img.parentNode === insert) clear(); };
+      if (src?.includes("/story/finale/")) img.style.objectFit = "contain";
       img.src = path;
       if (portrait?.face) {
         const [x, y, span] = portrait.face;

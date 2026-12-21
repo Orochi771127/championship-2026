@@ -6,6 +6,7 @@ const prop = (size, names) => ({
   file: Object.freeze(Object.fromEntries(Object.entries(names).map(([state, name]) => [state, base + name])))
 });
 export const STORY_VN_PROPS = Object.freeze({
+  trophy: { size: 57, anchor: [.5, .5], states: ["cup"], file: { cup: "assets/production/ui/ui-icons-r1/trophy.webp" } },
   form: prop(82, {
     paper: "form.paper-7317c240c0588c84.webp",
     check: "form.check-b89567a9b0af918c.webp",
@@ -106,7 +107,12 @@ export const STORY_VN_PROPS = Object.freeze({
 
 export function storyPropFile({ id, state, to, from, do: action }, chapter = 0, stageId = "") {
   // Later zones keep their location-specific paintings until their blocking is reviewed.
-  if (/^[3-6]-/.test(stageId)) return null;
+  if (/^[3-6]-/.test(stageId) && id !== "trophy") {
+    const roster = id === "form" && to === "screen" && stageId.endsWith("-6");
+    const bandage = id === "bandage" && ["5-1", "5-3", "5-5", "6-1"].includes(stageId);
+    const rescue = stageId === "6-6" && ["receiver", "stool", "tag"].includes(id);
+    if (!roster && !bandage && !rescue) return null;
+  }
   const item = STORY_VN_PROPS[id];
   if (!Object.hasOwn(STORY_VN_PROPS, id)) return null;
   const target = item.states.includes(to) ? to : null;
@@ -143,8 +149,13 @@ export const PROP_MARKS = Object.freeze(Object.fromEntries([
   [.68,.48,"host victor caretaker"], [.32,.3,"echoA"], [.67,.32,"echoB"]
 ].flatMap(([x,y,names]) => names.split(" ").map(k => [k,[x,y]]))));
 
-export const STORY_VN_STILLS = Object.freeze(Object.fromEntries(
+export const STORY_VN_STILLS = Object.freeze({
+  ...Object.fromEntries("bound release bow".split(" ").map(id => [id, {
+    file: "assets/production/story/finale/" + id + ".webp", size: [508, 1020], anchor: [.5, .5], states: ["still"]
+  }])),
+  ...Object.fromEntries(
   "cover knot lunch candy writing crown stranger lights signed ming".split(" ").map(id =>
     [id, { ...EVENT_FRAMES[id], file: id === "lunch" ? "assets/production/story/stills/lunch/laugh.webp" : null,
       size: id === "lunch" ? [1860, 845] : [1920, 1080], anchor: [.5, .5], states: ["still"] }])
-));
+  )
+});

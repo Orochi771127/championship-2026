@@ -10,7 +10,7 @@ const clamp = x => Math.min(1, Math.max(0,x));
 const span = (t,a,b) => clamp((t-a)/(b-a));
 const ease = t => t*t*(3-2*t);
 const lastLine = {
-  knot: "NM_ST3_6_DEFEAT_15", candy: "NM_ST4_6_DEFEAT_20", crown: "NM_ST5_5_AFTER_14",
+  knot: "NM_ST3_6_DEFEAT_15", candy: "NM_ST4_6_DEFEAT_20", crown: "MV_ST5_5_AFTER_14",
   lights: "NM_ST6_6_DEFEAT_42", writing: "NM_CH12_58", signed: "NM_CH19_78", ming: "NM_CH19_97"
 };
 
@@ -371,7 +371,7 @@ export function createStoryInsert({ doc, host, clock, audio, reduced, words }) {
   }
   function write(key) {
     const state = active;
-    const outside = key==="NM_CH12_56";
+    const outside = key==="MV_CH12_56";
     audio.sample("noise-wipe",{gain:.22,playbackRate:1.52});
     return clock.play(reduced ? 0 : 1420,t=>{
       if (active!==state) return;

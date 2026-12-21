@@ -8,14 +8,14 @@ import { PANELS, panelFiles, STORY_PANEL_COPY } from "../src/championship/presen
 import { MING_SEALS } from "../src/championship/presentation/story/storyVnStills.js";
 import { inspectScopedLocaleCopy } from "../scripts/check-locale-coverage.mjs";
 
-const expected = "01_45 02_11 02_60 04_24 05_33 06_17 07_19 07_44 09_26 10_11 10_41 11_10 11_48 12_27 14_23 15_19 17_05 18_12 19_07 19_63".split(" ").map(id => "NM_CH" + id);
+const expected = ["MV_CH02_11","MV_CH04_24","MV_CH05_33","MV_CH06_17","MV_CH07_19","MV_CH07_44","MV_CH09_26","MV_CH10_41","MV_CH11_10","MV_CH15_19","MV_CH17_05","MV_CH18_12","MV_CH19_63","NM_CH01_45","NM_CH02_60","NM_CH10_11","NM_CH11_48","NM_CH12_27","NM_CH14_23","NM_CH19_07"];
 const read = f => JSON.parse(readFileSync(f, "utf8"));
 test("one panel per selected line, at least three intervening lines, prop images stay separate from panel layers", () => {
   assert.deepEqual(Object.keys(PANELS).sort(), expected);
   const found = [];
   for (const chapter of Object.values(STORY_VN_CHAPTERS)) {
     let prior = -4;
-    const lines = chapter.beats.flatMap(b => b.beats ?? [b]).filter(b => b.type === "line");
+    const lines = chapter.beats.flatMap(b => b.beats ?? [b]).filter(b => ["line","mime"].includes(b.type)).map(b => ({ key: b.cue ?? b.key }));
     lines.forEach(({ key }, i) => {
       if (!PANELS[key]) return;
       assert.ok(i - prior >= 4, key);

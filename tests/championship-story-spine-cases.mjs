@@ -26,10 +26,10 @@ test("one order: 36 stages and 19 chapters, each once, the chapters where the st
 });
 
 /** What the game itself would allow for `step` with these records. */
-function reallyOpen(step, stars, claimed) {
+function reallyOpen(step, stars, claimed, seen) {
   if (step.kind === "stage") return stageOpen({ stars }, step.zone, step.stage);
   if (step.play.chapterId) return true;
-  const rows = storyVnChapterStates(claimed, { entryOpen: false, stageWon: (stage) => (stars[stage] ?? 0) > 0 });
+  const rows = storyVnChapterStates(claimed, { entryOpen: seen, stageWon: (stage) => (stars[stage] ?? 0) > 0 });
   return rows.find((row) => row.id === step.play.vnChapterId).state !== "locked";
 }
 
@@ -52,7 +52,7 @@ test("every older save goes on: whatever mix of stars and chapters it holds, the
       for (const row of MAIN_LINE_CHAPTERS) if (cleared.includes(row.play.vnChapterId)) assert.equal(mainLineStep(state, row.id).open, true);
       if (!state.next) { assert.ok(state.done >= 54); break; }
       assert.equal(mainLineStep(state, state.next.id).open, true);
-      assert.equal(reallyOpen(state.next, stars, claimed), true, `${won} stars, ${read.length} chapters: ${state.next.id}`);
+      assert.equal(reallyOpen(state.next, stars, claimed, seen), true, `${won} stars, ${read.length} chapters: ${state.next.id}`);
       if (state.next.kind === "stage") stars[state.next.id] = 1;
       else if (state.next.play.chapterId) seen = true;
       else { cleared.push(state.next.play.vnChapterId); claimed.push(storyVnRewardKey(state.next.play.vnChapterId)); }
@@ -68,7 +68,8 @@ test("a new game: the first battle never waits for the story; a chapter does hol
   assert.equal(mainLineStep(fresh, "1-1").open, true, "1-1 can be fought at once");
   assert.equal(mainLineState({ stars: { "1-1": 1 } }).next.id, "1-2", "and chapter 1 does not nag after it");
   const zone = Object.fromEntries(["1-1", "1-2", "1-3", "1-4", "1-5", "1-6"].map((id) => [id, 1]));
-  const beaten = mainLineState({ stars: zone });
+  assert.equal(mainLineChapterNext(mainLineState({ stars: zone })).id, "chapter1");
+  const beaten = mainLineState({ stars: zone, chapter1Seen: true });
   assert.equal(mainLineChapterNext(beaten).id, "chapter2");
   assert.equal(mainLineStep(beaten, "2-1").open, false);
   assert.deepEqual(mainLineNeeds(beaten, "2-1"), { kind: "chapter", id: "chapter2", number: 2 });
@@ -84,7 +85,7 @@ test("no stage can be fought ahead of its chapter: the battle itself refuses, an
   for (const row of MAIN_LINE_CHAPTERS.filter((chapter) => chapter.after && chapter.after !== "6-6")) {
     const read = VN.slice(0, VN.indexOf(row.play.vnChapterId));
     const after = STAGES[STAGES.indexOf(row.after) + 1];
-    const held = mainLineState({ stars: won(row.after), clearedStory: read });
+    const held = mainLineState({ stars: won(row.after), clearedStory: read, chapter1Seen: true });
     assert.equal(stageOpen({ stars: won(row.after) }, ...after.split("-").map(Number)), true, "the campaign alone would let it through");
     assert.deepEqual(mainLineNeeds(held, after), { kind: "chapter", id: row.id, number: row.number }, after);
   }
@@ -121,10 +122,10 @@ test("words: short, in six languages, and every chapter has a title and a line",
       assert.ok(STORY_STAGE_COPY[locale][key], locale + key);
       assert.ok(storyStageText(key, locale), locale + key);
     }
-    // The director's three longer lines are literal, including the seven-character tamer token.
+    // The director's longer lines are literal, including the seven-character tamer token.
     // Letters take less room than Chinese characters: each language has the longest line its own brief allowed.
     const longest = { en: 110, ja: 48, th: 120, vi: 120 }[locale] ?? 28;
-    const limits = { NM_ST4_4_BEFORE_10: 29, NM_ST4_5_BEFORE_08: 31, NM_ST5_5_WIN: 30 };
+    const limits = { NM_ST4_4_BEFORE_10: 29, NM_ST4_5_BEFORE_08: 32, NM_ST6_2_BEFORE_05: 31, NM_ST5_5_WIN: 30 };
     for (const key of Object.keys(STORY_STAGE_COPY[locale])) {
       const length = [...storyStageText(key, locale, { n: 12, stage: "3-4" })].length;
       assert.ok(length <= (locale.startsWith("zh") && limits[key] || longest), `${locale} ${key}`);

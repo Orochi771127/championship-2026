@@ -79,7 +79,7 @@ const NAVI_MARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l
 
 export function createStoryChapterMap({
   doc = globalThis.document, host = doc.body, locale = "zh-Hant", reducedMotion = false,
-  nodes = STORY_RIFT_MAP_NODES, isSeen = () => false, vnStateOf = () => "locked", unlockNote = () => null, castPortrait = () => null, partner = { name: "", portrait: null }, guideForm = "cat",
+  nodes: chartNodes = STORY_RIFT_MAP_NODES, isSeen = () => false, vnStateOf = () => "locked", unlockNote = () => null, castPortrait = () => null, partner = { name: "", portrait: null }, guideForm = "cat",
   onPlay = async () => null, onClose = () => {}, closeKey = "MAP_CLOSE"
 } = {}) {
   const t = (key, params) => storyRiftMapText(key, locale, params) ?? key;
@@ -115,7 +115,7 @@ export function createStoryChapterMap({
   const nodeLayer = doc.createElement("div"); nodeLayer.className = "cm-story-map__nodes"; nodeLayer.setAttribute("role", "group"); nodeLayer.setAttribute("aria-label", t("MAP_TITLE"));
   // A scrolling canvas: every coordinate gets a fixed band of height, so labels never pile up on a phone.
   const canvas = doc.createElement("div"); canvas.className = "cm-story-map__canvas";
-  canvas.style.setProperty("--rows", String(nodes.length));
+  let nodes = chartNodes;
   canvas.append(art, nodeLayer);
   chart.append(canvas);
 
@@ -131,7 +131,8 @@ export function createStoryChapterMap({
 
   function numberLabel(node) {
     if (node.kind === "prologue") return t("NUM_PROLOGUE");
-    if (node.kind === "interlude" || vnChapter(node)?.hub) return t("NUM_INTERLUDE");
+    if (vnChapter(node)?.hub) return "";
+    if (node.kind === "interlude") return t("NUM_INTERLUDE");
     if (node.kind === "side") return t("NUM_SIDE");
     if (node.kind === "chapter") return t("NUM_CHAPTER", { n: node.number });
     return t("NUM_UNKNOWN");
@@ -198,14 +199,14 @@ export function createStoryChapterMap({
     const pill = doc.createElement("span"); pill.className = "cm-story-map__pill"; pill.dataset.state = state; pill.textContent = stateLabel(state);
     top.append(num, pill);
     const heading = doc.createElement("h3"); heading.className = "cm-story-map__detail-title"; heading.textContent = titleOf(node);
-    const summary = doc.createElement("p"); summary.className = "cm-story-map__summary"; summary.textContent = summaryOf(node);
+    const summary = doc.createElement("p"); summary.className = "cm-story-map__summary"; summary.textContent = playable ? summaryOf(node) : "";
     const facts = doc.createElement("dl"); facts.className = "cm-story-map__facts";
     const meter = doc.createElement("span"); meter.className = "cm-story-map__meter"; meter.dataset.value = state === "seen" ? "100" : "0";
     const meterFill = doc.createElement("span"); meterFill.className = "cm-story-map__meter-fill"; meter.append(meterFill);
     const meterText = doc.createElement("span"); meterText.className = "cm-story-map__meter-text";
     meterText.textContent = !playableNode(node) ? t("MAP_PROGRESS_SIGNAL") : state === "seen" ? `${t("MAP_PROGRESS_DONE")} · 100%` : `${t("MAP_PROGRESS_NONE")} · 0%`;
     if (!vn?.hub) facts.append(row(t("MAP_LABEL_PROGRESS"), meter, meterText));
-    const members = cast(node), castList = doc.createElement("span"); castList.className = "cm-story-map__cast-list";
+    const members = playable ? cast(node) : [], castList = doc.createElement("span"); castList.className = "cm-story-map__cast-list";
     // Four faces at most, then "+N": a long cast never pushes the start key off the panel.
     if (members.length) {
       castList.append(...members.slice(0, 4).map(castChip));
@@ -217,7 +218,7 @@ export function createStoryChapterMap({
     // A story-theater chapter pays gacha tickets on its first clear; its echo line stands for the sigil.
     sigil.textContent = vn ? vt("VN_REWARD_TICKETS", { n: vn.reward?.tickets ?? 0 }) : t(node.sigilKey);
     const sigilNote = doc.createElement("span"); sigilNote.className = "cm-story-map__sigil-note";
-    sigilNote.textContent = vn ? `「${vt(vn.echoKey)}」` : node.chapterId ? t("MAP_REWARD_NOTE") : "";
+    sigilNote.textContent = !playable ? "" : vn ? `「${vt(vn.echoKey)}」` : node.chapterId ? t("MAP_REWARD_NOTE") : "";
     if (!vn?.hub) facts.append(row(t("MAP_LABEL_REWARD"), sigil, sigilNote));
     if (!playableNode(node) || state === "locked") {
       const unlock = doc.createElement("span");
@@ -250,6 +251,8 @@ export function createStoryChapterMap({
   }
 
   function paint() {
+    nodes = chartNodes.filter(node => node.kind !== "hub" || vnStateOf(node) === "open");
+    canvas.style.setProperty("--rows", String(nodes.length));
     states = storyRiftMapStates(isSeen, nodes, vnStateOf);
     art.innerHTML = chartMarkup(nodes, states);
     buttons.clear();
@@ -322,7 +325,7 @@ export function createStoryChapterMap({
     open({ focus = null, chapterId = null } = {}) {
       if (disposed || busy) return false;
       if (root.hidden) previousFocus = doc.activeElement;
-      const fromChapter = chapterId ? nodes.find(n => n.chapterId === chapterId || n.vnChapterId === chapterId)?.id ?? null : null;
+      const fromChapter = chapterId ? chartNodes.find(n => n.chapterId === chapterId || n.vnChapterId === chapterId)?.id ?? null : null;
       show({ focus: focus ?? fromChapter });
       return true;
     },

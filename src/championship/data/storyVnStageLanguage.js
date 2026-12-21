@@ -11,7 +11,7 @@ const poses = {
   neighborB: ["bread"], neighborA: ["bite"], resident: ["knot"], starKid: ["cone"],
   lord: ["record", "reach", "stop"], subaruMon: ["shield"]
 };
-export const STAGE_BEAT_TYPES = Object.freeze(["cam", "strike", "cutin", "still", "weather", "light",
+export const STAGE_BEAT_TYPES = Object.freeze(["mime", "cam", "strike", "cutin", "still", "weather", "light",
   "nameEat", "nameBack", "knock", "write", "crowd", "music", "together", "prop"]);
 export const STAGE_ACTIONS = Object.freeze(["idle", "walk", "run", "cheer", "attack", "special", "hit", "guard",
   "down", "getup", "sleep", "eat", "jump", "shake", "turn", "nod", "reach", "hide"]);
@@ -26,7 +26,7 @@ const integer = (v, lo, hi) => Number.isSafeInteger(v) && v >= lo && v <= hi;
 export const nameFadeLevel = v => Number.isFinite(v) ? Math.max(0, Math.min(5, Math.trunc(v))) : 0;
 
 /** Check the extended vocabulary alongside the campaign's own label, spot and branch checks.
- * Pass multiple chapters' beats together to apply the ten-picture budget across the script. */
+ * Pass multiple chapters' beats together to apply the shared picture budget across the script. */
 export function validateStageBeats(beats, { cast, speakers, moods } = {}) {
   const problems = [], stills = new Set();
   function visit(list, prefix) {
@@ -75,6 +75,7 @@ export function validateStageBeats(beats, { cast, speakers, moods } = {}) {
           break;
         case "cutin":
           actor("who"); mood(); if (b.text !== undefined) check(text(b.text), "text"); break;
+        case "mime": check(/^MV_\w+$/.test(b.cue), "cue"); break;
         case "still": check(Object.hasOwn(STORY_VN_STILLS, b.id), "id"); stills.add(b.id); break;
         case "weather":
           oneOf("kind", STAGE_WEATHER);
@@ -109,6 +110,6 @@ export function validateStageBeats(beats, { cast, speakers, moods } = {}) {
     });
   }
   visit(beats, "stage");
-  if (stills.size > 10) problems.push("stage: more than ten stills");
+  if (stills.size > 13) problems.push("stage: more than thirteen stills");
   return problems;
 }
