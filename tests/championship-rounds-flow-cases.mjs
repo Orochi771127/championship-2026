@@ -162,6 +162,48 @@ test("the World tournament runs its own five rounds off its own stage", async ()
   assert.equal(settled.championship.stage, 3);
 });
 
+test("a tournament won before pays nothing the second time (REWARD_LOOPHOLES_20261221)", async () => {
+  // The first win of each tournament still pays: the two tests above.
+  const sweep = (app, category, rounds) => {
+    assert.equal(app.beginChampionship(category).ok, true);
+    for (let round = 0; round < rounds; round += 1) app.recordChampionshipRound(WON);
+  };
+  const app = await appAtStage(memoryStorage(), { stage: 2, entry: 1 });
+  assert.deepEqual(app.getChampionshipCategories().map((c) => c.won), [true, false]);
+  const wallet = app.getShopFrame().bits, tickets = app.getCyberGachaFrame().tickets;
+  sweep(app, 0, 3);
+  const run = app.getChampionshipRun();
+  assert.deepEqual([run.prizeOwed, run.swept, run.payable], [false, true, false]);
+  const settled = app.settleChampionship();
+  assert.deepEqual([settled.ok, settled.swept, settled.payable, settled.prize, settled.talentBits, settled.gachaTickets],
+    [true, true, false, 0, 0, 0]);
+  assert.equal(settled.championship.stage, 2);
+  assert.equal(app.getShopFrame().bits, wallet);
+  assert.equal(app.getCyberGachaFrame().tickets, tickets);
+  assert.equal(app.getChampionshipRun(), null);
+
+  // The World tournament, won before, the same way.
+  const world = await appAtStage(memoryStorage(), { stage: 3, entry: 0, worldEntry: 1 });
+  assert.deepEqual(world.getChampionshipCategories().map((c) => c.won), [true, true]);
+  const worldWallet = world.getShopFrame().bits;
+  sweep(world, 1, 5);
+  assert.deepEqual([world.getChampionshipRun().prizeOwed, world.getChampionshipRun().payable], [false, false]);
+  const worldSettled = world.settleChampionship();
+  assert.deepEqual([worldSettled.swept, worldSettled.payable, worldSettled.prize, worldSettled.gachaTickets], [true, false, 0, 0]);
+  assert.equal(world.getShopFrame().bits, worldWallet);
+
+  // Not won yet: owed while the run goes, paid with its tickets at the end.
+  const first = await appAtStage(memoryStorage(), { stage: 1 });
+  assert.deepEqual(first.getChampionshipCategories().map((c) => c.won), [false, false]);
+  const firstTickets = first.getCyberGachaFrame().tickets;
+  sweep(first, 0, 3);
+  assert.deepEqual([first.getChampionshipRun().prizeOwed, first.getChampionshipRun().payable], [true, true]);
+  const paid = first.settleChampionship();
+  assert.ok(paid.gachaTickets >= 2 && paid.gachaTickets <= 4);
+  assert.equal(first.getCyberGachaFrame().tickets, firstTickets + paid.gachaTickets);
+  assert.deepEqual(first.getChampionshipCategories().map((c) => c.won), [true, false]);
+});
+
 test("a round is fought as an ordinary battle attempt, and its verdict writes the flag", async () => {
   const app = await appAtStage(memoryStorage(), { stage: 1 });
   const wallet = app.getShopFrame().bits;
