@@ -100,9 +100,11 @@ test('every area aimed at the tamer can be walked out of from its very middle', 
 
 test('CX-F1: every boss circle aimed at the foe gives a straight walk one spare frame after phase haste', t => {
   const failures = [];
-  for (const id of ['QUAKE', 'LEAP', 'TRIPLE_SLAM']) {
+  const tested = new Set();
+  for (const id of R.bossAttacks) {
     for (const [index, beat] of R.attacks[id].beats.entries()) {
       if (beat.shape !== 'CIRCLE' || (beat.aim ?? 'TARGET') !== 'TARGET') continue; // a circle round the boss is not aimed at the foe
+      tested.add(id);
       for (const hz of [60, 30, 20]) for (const phase of [0, 1, 2]) {
         for (const walk of [false, true]) {
           const { battle, s, boss } = bossFight(id);
@@ -131,6 +133,7 @@ test('CX-F1: every boss circle aimed at the foe gives a straight walk one spare 
       }
     }
   }
+  for (const id of ['QUAKE', 'LEAP', 'TRIPLE_SLAM']) assert.ok(tested.has(id), `${id} is walked`);
   assert.deepEqual(failures, []);
 });
 
