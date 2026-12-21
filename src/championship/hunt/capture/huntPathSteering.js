@@ -153,6 +153,8 @@ export function prepareHuntPathSteering(actor, env, { onlyWhenBlocked = false } 
   if (!actor || !env || typeof env.readTerrain !== 'function') return false;
   const eligible = actor.actorActive && actor.wildActive && !actor.hidden && !actor.passage
     && !actor.cardState && !actor.tutorialScripted && !actor.bound && !actor.followTarget
+    // A toy or light follower walks at the lure itself, not at its destination (native): no detour to hand it.
+    && !actor.followFlag
     && (actor.aiState === 2 || actor.aiState === 3) && actor.positionQ12 && actor.destinationQ12;
   if (!eligible) {
     clearHuntPathSteering(actor);

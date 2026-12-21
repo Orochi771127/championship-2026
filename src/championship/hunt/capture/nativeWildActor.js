@@ -183,10 +183,11 @@ function decide(a, events, host) {
     if (host.environment.caveGroups) {
       // Owner-approved shared cave passages (rebuilt maps only): same draws, same individual.
       const escape=beginNativeHuntEscape(a,host.environment,host.nextChannel);
-      if (escape) { host.stopRope?.(a); if (escape.kind==="NATIVE") { a.positionQ12=escape.positionQ12; return 1; } return -1; }
+      // The rope is released, so the loop is too: a wild out of a cave walks free (AI audit HF-8).
+      if (escape) { host.stopRope?.(a); a.bound=0; a.boundIdleTicks=0; if (escape.kind==="NATIVE") { a.positionQ12=escape.positionQ12; return 1; } return -1; }
     } else {
       const escaped=nativeHuntEscapePosition(a.positionQ12,host.environment,host.nextChannel);
-      if (escaped) { a.positionQ12=escaped; host.stopRope?.(a); return 1; }
+      if (escaped) { a.positionQ12=escaped; host.stopRope?.(a); a.bound=0; a.boundIdleTicks=0; return 1; }
     }
   } else if ([9,10].includes(a.aiState) && a.shake?.ticks===0) {
     if (a.aiState===9) a.shotShakeTicks=0;

@@ -201,26 +201,39 @@ const speciesIndexOf = wild => Number(wild.speciesIndex ?? String(wild.speciesId
 function catchWild(runtime, id) {
   const frame = 1000 * 560190 / 33513982, find = () => runtime.getWildCreatures().find(actor => actor.wildId === id);
   runtime.selectTool('ROPE'); runtime.tick(frame);
-  let target = find();
-  for (let attempt = 0; attempt < 3 && !target?.bound; attempt++) {
-    const x = target.worldX, y = target.worldY - 10;
+  // One lasso throw that follows the partner as it moves; true once it is tied. A cave passage is waited out.
+  const lasso = () => {
+    for (let i = 0; i < 600 && (!find() || find().passage); i++) runtime.tick(frame);
+    runtime.selectTool('ROPE');
     for (let i = 0; i < 16; i++) {
-      const angle = i / 16 * Math.PI * 2, p = [x + 70 * Math.cos(angle), y + 70 * Math.sin(angle)];
+      const t = find(); if (!t) return false;
+      const angle = i / 16 * Math.PI * 2, p = [t.worldX + 70 * Math.cos(angle), t.worldY - 10 + 70 * Math.sin(angle)];
       if (i === 0) runtime.toolPointerDown(...p); else runtime.toolPointerMove(...p);
       runtime.tick(frame);
     }
-    runtime.toolPointerUp(x + 70, y); runtime.tick(frame);
-    for (let i = 0; i < 35; i++) runtime.tick(frame);
-    target = find();
-  }
+    const t = find(); if (t) runtime.toolPointerUp(t.worldX + 70, t.worldY - 10); runtime.tick(frame);
+    for (let i = 0; i < 35 && !find()?.bound; i++) runtime.tick(frame);
+    return !!find()?.bound;
+  };
+  for (let attempt = 0; attempt < 3 && !lasso(); attempt++);
+  let target = find();
   if (!target?.bound) return false;
   runtime.toolPointerDown(target.worldX, target.worldY - 10);
   for (let i = 0; i < 6000; i++) {
     target = find();
-    if (!target || target.currentHp <= 0) break;
+    if (target?.currentHp <= 0) break;
+    if (!target || target.passage) { runtime.tick(frame); continue; }
+    if (!target.bound) {
+      // HUNT_WILD_FLEE_20261221: a tied partner that reaches a cave comes out untied (HF-8); lasso it again.
+      runtime.toolPointerUp(target.worldX, target.worldY); runtime.tick(frame);
+      if (lasso()) { target = find(); runtime.toolPointerDown(target.worldX, target.worldY - 10); }
+      continue;
+    }
     const tool = runtime.getToolState();
     if (!tool.rope) { runtime.selectTool('ROPE'); runtime.toolPointerDown(target.worldX, target.worldY - 10); }
-    runtime.toolPointerMove(target.worldX + (tool.rope?.durability < 30 ? 40 : 180), target.worldY - 20);
+    // The partner may flee to the map edge: hold the finger over ground, so the last pull cannot drag it off the map.
+    const side = runtime.getTerrainAt(target.worldX + 200, target.worldY - 20) === 1 ? -1 : 1;
+    runtime.toolPointerMove(target.worldX + side * (tool.rope?.durability < 30 ? 40 : 180), target.worldY - 20);
     runtime.tick(frame);
   }
   if (!target || target.currentHp > 0) return false;

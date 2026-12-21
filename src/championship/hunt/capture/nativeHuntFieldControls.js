@@ -226,9 +226,10 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
     frame++;
     // Actor requests from the previous tool update precede the next tool tick.
     for(const a of actors){
-      // 緩速 slows a wild's own steps, a bound one pulling away included (HUNT_WILD_FLEE_20261221); never the player's pull.
-      const ownSteps=()=>!a.bound||a.aiState===8&&!a.pull11&&!a.passage;
-      const stun=a.shotShakeTicks,at=slow&&ownSteps()&&a.positionQ12?[...a.positionQ12]:null,before=[...a.positionQ12],was17=a.aiState===17;
+      // 緩速 slows a wild's own steps, a bound one pulling away included (HUNT_WILD_FLEE_20261221); never the player's
+      // pull, a cave passage or a jump. Read after the step, so the first step out of the binding bounce counts (HF-9).
+      const ownSteps=()=>!a.passage&&(!a.bound||a.aiState===8&&!a.pull11);
+      const stun=a.shotShakeTicks,at=slow&&a.positionQ12?[...a.positionQ12]:null,before=[...a.positionQ12],was17=a.aiState===17;
       prepareHuntPathSteering(a,environment,{onlyWhenBlocked:true});
       stepNativeWildActor(a,host);
       if(paralysisPercent&&!was17&&a.aiState===17&&!a.tutorialScripted)a.counter=Math.round(a.counter*(100+paralysisPercent)/100); // 穩手
