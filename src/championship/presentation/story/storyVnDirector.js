@@ -594,7 +594,8 @@ export function createStoryVnDirector({
             if (key === "MV_CH12_56" && insert?.id === "writing") await until(insert.write(key));
             acts?.open(key);
             if (!isPartnerContact(key)) panel?.open(key, lastSide ?? "left");
-            await pause(1200);
+            // A silent beat stays until its motion has played out (a contact close-up runs 1.7 s), never less than 1.2 s.
+            await pause(Math.max(1200, acts?.msOf?.(key) ?? 0));
             acts?.close(); panel?.close(); insert?.afterLine(key); stage.clearPicture?.();
             showReady = false;
             break;

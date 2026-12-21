@@ -106,7 +106,7 @@ test("an interrupted victory keeps 6-6 and leaves chapter 19 open without openin
   assert.equal(states.find(s => s.hub).state, "locked");
   const host = readFileSync(new URL("../src/championship/app/main.js", import.meta.url), "utf8");
   assert.match(host, /settleCampaignStage\(result\);[^]*?saveBeforeReload\(\);\s+const response = run.result/);
-  assert.match(host, /chapterId === 'vn3-c6' && source !== 'victory'[^]*?await playZoneScenes\('6-6', '6-6', \['defeat', 'after'\]/);
+  assert.match(host, /chapterId === 'vn3-c6' && source !== 'victory'[^]*?await playZoneScenes\('6-6', journeyText\('stage\.title', \{ zone: 6, stage: 6, name: journeyText\('zone\.6'\) \}\), \['defeat', 'after'\]/);
   assert.match(host, /chapter.request && source !== 'hub'/);
 });
 

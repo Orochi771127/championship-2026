@@ -982,3 +982,14 @@ test("the tamer answers, the dragon is freed, the sixth name returns and both pe
     b => b.key === "NM_CH19_97",
   ]);
 });
+
+test("a silent beat stays until the partner's close-up has played out", async () => {
+  const { partnerCueMs, DETAIL_SHOT_MS } = await import("../src/championship/presentation/story/storyVnPartner.js");
+  // The two beats the review named: a contact close-up runs DETAIL_SHOT_MS, longer than the old fixed 1.2 s.
+  for (const key of ["MV_CH14_31", "MV_CH01_46"]) assert.equal(partnerCueMs(key), DETAIL_SHOT_MS);
+  assert.ok(DETAIL_SHOT_MS > 1200);
+  const director = readFileSync(new URL("../src/championship/presentation/story/storyVnDirector.js", import.meta.url), "utf8");
+  assert.match(director, /case "mime": \{[\s\S]*?await pause\(Math\.max\(1200, acts\?\.msOf\?\.\(key\) \?\? 0\)\);/);
+  const acts = readFileSync(new URL("../src/championship/presentation/story/storyVnActs.js", import.meta.url), "utf8");
+  assert.match(acts, /msOf: key => reduced \? 0 : Math\.max\(STORY_ACT_FRAMES\[STORY_ACTS\[key\]\]\?\.ms \?\? 0, partnerCueMs\(key\)\)/);
+});

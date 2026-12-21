@@ -1,4 +1,4 @@
-import { contactFiles, partnerCue, PARTNER_CUES, autograph, ramp } from "./storyVnPartner.js";
+import { contactFiles, partnerCue, partnerCueMs, PARTNER_CUES, autograph, ramp } from "./storyVnPartner.js";
 import { STORY_VN_STILLS, storyPropFile } from "../../data/storyVnProps.js";
 import { STORY_ACT_FRAMES, PLAYER_HOOD } from "../../data/storyVnActFrames.js";
 import { storyFrameArt } from "./storyVnStills.js";
@@ -224,6 +224,8 @@ export function createStoryActs({ host, clock, stage, chapter, reduced, words = 
   }
   return {
     has: key => Object.hasOwn(STORY_ACTS, key) || Object.hasOwn(PARTNER_CUES, key), open, close,
+    // The longest motion a beat starts: its act frame or the partner's own close-up. Reduced motion settles at once.
+    msOf: key => reduced ? 0 : Math.max(STORY_ACT_FRAMES[STORY_ACTS[key]]?.ms ?? 0, partnerCueMs(key)),
     dispose() { close(); cache.clear(); }
   };
 }

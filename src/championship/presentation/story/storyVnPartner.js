@@ -322,6 +322,15 @@ const reactions = {
   NM_CH01_13: "anger",
 };
 
+// A contact close-up runs this long; a silent beat waits for it before it closes (storyVnDirector.js "mime").
+export const DETAIL_SHOT_MS = 1700;
+/** How long the partner's own cue for a line plays, in ms (0 when it has none or runs inside a crossing/contact). */
+export function partnerCueMs(key) {
+  const cue = PARTNER_CUES[key];
+  if (!cue || ["crossing", "check", "offer"].includes(cue)) return 0;
+  return shots[key] ?? (cue === "chin" ? "chin" : null) ? DETAIL_SHOT_MS : 0;
+}
+
 export function partnerCue({ key, stage, doc, clock, reduced, words }) {
   const cue = PARTNER_CUES[key], actor = stage.partnerActor?.();
   if (!actor || !cue || ["crossing", "check", "offer"].includes(cue)) return;
@@ -1306,7 +1315,7 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
     layout();
   };
   ground.addEventListener("vn-relayout",resize);
-  clock.play(reduced?0:1700,frame);
+  clock.play(reduced?0:DETAIL_SHOT_MS,frame);
   return () => {
     live=false;
     if (has("lens")) actor.wrap.style.visibility="";
