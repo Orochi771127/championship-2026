@@ -308,6 +308,132 @@
       "measuredTruePeakDbtp": -5.52,
       "playbackGainDb": -5.6,
       "loopNote": "Crossfade the ending at 58 s back to the opening."
+    },
+    {
+      "id": "apex_of_the_tide",
+      "path": "battle/apex_of_the_tide.mp3",
+      "sha256": "4de75d3c0375306338926f670688c0da09675bba809cc0da5e5cb15399e42fe8",
+      "bytes": 2909038,
+      "seconds": 181.76,
+      "sampleRate": 44100,
+      "channels": 2,
+      "source": "Owner-provided MP3 (Downloads, 2026-12-21), assigned to a zone gatekeeper. Re-encoded for the web: -1.5 dB pre-gain against true-peak clipping, MP3 128k CBR 44.1 kHz stereo, tags and art removed; timeline checked sample-identical to the source. Gatekeeper 2-6 (\u96f7\u6d77\u9f8d).",
+      "originalUnchanged": false,
+      "category": "battle",
+      "titles": {
+        "zh": "\u6d6a\u6f6e\u4e4b\u5dd4",
+        "en": "Apex of the Tide"
+      },
+      "titleStatus": "Chinese title is a suggestion pending Owner wording confirmation, not embedded artist metadata",
+      "measuredBpm": 126,
+      "measuredIntegratedLufs": -14.04,
+      "measuredTruePeakDbtp": -0.78,
+      "playbackGainDb": -10.0
+    },
+    {
+      "id": "titan_at_the_summit",
+      "path": "battle/titan_at_the_summit.mp3",
+      "sha256": "c632a6fd220242c8930acff416d19464a7245f22ac0c4a6a99d356beddf87a6a",
+      "bytes": 2897336,
+      "seconds": 181.028571,
+      "sampleRate": 44100,
+      "channels": 2,
+      "source": "Owner-provided MP3 (Downloads, 2026-12-21), assigned to a zone gatekeeper. Re-encoded for the web: -1.5 dB pre-gain against true-peak clipping, MP3 128k CBR 44.1 kHz stereo, tags and art removed; timeline checked sample-identical to the source. Gatekeeper 1-6 (\u5343\u5e74\u6a39).",
+      "originalUnchanged": false,
+      "category": "battle",
+      "titles": {
+        "zh": "\u5cf0\u9802\u6cf0\u5766",
+        "en": "Titan at the Summit"
+      },
+      "titleStatus": "Chinese title is a suggestion pending Owner wording confirmation, not embedded artist metadata",
+      "measuredBpm": 120,
+      "measuredIntegratedLufs": -14.39,
+      "measuredTruePeakDbtp": -1.06,
+      "playbackGainDb": -9.6
+    },
+    {
+      "id": "crown_of_molten_iron",
+      "path": "battle/crown_of_molten_iron.mp3",
+      "sha256": "82e61d7b5699b0dfe2de00574ecb9436904b917dcce9cb5bf1f773074597994d",
+      "bytes": 2878527,
+      "seconds": 179.853061,
+      "sampleRate": 44100,
+      "channels": 2,
+      "source": "Owner-provided MP3 (Downloads, 2026-12-21), assigned to gatekeeper 3-6 (\u7194\u5ca9). Re-encoded for the web: -1.5 dB pre-gain against true-peak clipping, MP3 128k CBR 44.1 kHz stereo, tags and art removed; timeline checked sample-identical to the source.",
+      "originalUnchanged": false,
+      "category": "battle",
+      "titles": {
+        "zh": "\u7194\u9435\u738b\u51a0",
+        "en": "Crown of Molten Iron"
+      },
+      "titleStatus": "Chinese title is a suggestion pending Owner wording confirmation, not embedded artist metadata",
+      "measuredBpm": 127,
+      "measuredIntegratedLufs": -14.13,
+      "measuredTruePeakDbtp": -1.3,
+      "playbackGainDb": -9.9
+    },
+    {
+      "id": "the_glacial_bastion",
+      "path": "battle/the_glacial_bastion.mp3",
+      "sha256": "032fa1bc1778886d2a3d438812674440cfc42d555ec4636a08aad6fffa64e1a8",
+      "bytes": 1634263,
+      "seconds": 102.086531,
+      "sampleRate": 44100,
+      "channels": 2,
+      "source": "Owner-provided MP3 (Downloads, 2026-12-21), assigned to gatekeeper 4-6 (\u76fe). Re-encoded for the web: -2.0 dB pre-gain against true-peak clipping, MP3 128k CBR 44.1 kHz stereo, tags and art removed; timeline checked sample-identical to the source.",
+      "originalUnchanged": false,
+      "category": "battle",
+      "titles": {
+        "zh": "\u51b0\u6cb3\u5821\u58d8",
+        "en": "The Glacial Bastion"
+      },
+      "titleStatus": "Chinese title is a suggestion pending Owner wording confirmation, not embedded artist metadata",
+      "measuredBpm": 128,
+      "measuredIntegratedLufs": -14.6,
+      "measuredTruePeakDbtp": -0.36,
+      "playbackGainDb": -9.4
+    },
+    {
+      "id": "strike_of_the_spear_hawk",
+      "path": "battle/strike_of_the_spear_hawk.mp3",
+      "sha256": "fe43c14f205736c3840a4f894697ff1f615c47d88e04764d0252abec945be31b",
+      "bytes": 2921995,
+      "seconds": 182.569796,
+      "sampleRate": 44100,
+      "channels": 2,
+      "source": "Owner-provided MP3 (Downloads, 2026-12-21), assigned to gatekeeper 5-6 (\u9df9). Re-encoded for the web: -1.5 dB pre-gain against true-peak clipping, MP3 128k CBR 44.1 kHz stereo, tags and art removed; timeline checked sample-identical to the source.",
+      "originalUnchanged": false,
+      "category": "battle",
+      "titles": {
+        "zh": "\u77db\u9df9\u7a81\u8972",
+        "en": "Strike of the Spear Hawk"
+      },
+      "titleStatus": "Chinese title is a suggestion pending Owner wording confirmation, not embedded artist metadata",
+      "measuredBpm": 150,
+      "measuredIntegratedLufs": -14.13,
+      "measuredTruePeakDbtp": -1.27,
+      "playbackGainDb": -9.9
+    },
+    {
+      "id": "beneath_imperial_wings",
+      "path": "battle/beneath_imperial_wings.mp3",
+      "sha256": "ab1de6b44094515fa23099d25ac080e3b8d6a6580f44bbdd072561156fdb6379",
+      "bytes": 2909874,
+      "seconds": 181.812245,
+      "sampleRate": 44100,
+      "channels": 2,
+      "source": "Owner-provided MP3 (Downloads, 2026-12-21), assigned to gatekeeper 6-6 (\u5929\u5e1d\u9f8d). Re-encoded for the web: -1.5 dB pre-gain against true-peak clipping, MP3 128k CBR 44.1 kHz stereo, tags and art removed; timeline checked sample-identical to the source.",
+      "originalUnchanged": false,
+      "category": "battle",
+      "titles": {
+        "zh": "\u5e1d\u7ffc\u4e4b\u4e0b",
+        "en": "Beneath Imperial Wings"
+      },
+      "titleStatus": "Chinese title is a suggestion pending Owner wording confirmation, not embedded artist metadata",
+      "measuredBpm": 120,
+      "measuredIntegratedLufs": -14.57,
+      "measuredTruePeakDbtp": -0.9,
+      "playbackGainDb": -9.4
     }
   ],
   "cues": {
@@ -427,6 +553,60 @@
       "trimStart": 0,
       "trimEnd": 1.24,
       "crossfade": 0.8
+    },
+    "apex_of_the_tide": {
+      "path": "./assets/production/scene-music-r1/battle/apex_of_the_tide.mp3",
+      "loop": true,
+      "gainDb": -10.0,
+      "trimStart": 0,
+      "trimEnd": 14.3471,
+      "crossfade": 0.15,
+      "loopStart": 14.8819
+    },
+    "titan_at_the_summit": {
+      "path": "./assets/production/scene-music-r1/battle/titan_at_the_summit.mp3",
+      "loop": true,
+      "gainDb": -9.6,
+      "trimStart": 0,
+      "trimEnd": 5.2586,
+      "crossfade": 0.15,
+      "loopStart": 15.62
+    },
+    "crown_of_molten_iron": {
+      "path": "./assets/production/scene-music-r1/battle/crown_of_molten_iron.mp3",
+      "loop": true,
+      "gainDb": -9.9,
+      "trimStart": 0,
+      "trimEnd": 5.7408,
+      "crossfade": 0.15,
+      "loopStart": 22.7812
+    },
+    "the_glacial_bastion": {
+      "path": "./assets/production/scene-music-r1/battle/the_glacial_bastion.mp3",
+      "loop": true,
+      "gainDb": -9.4,
+      "trimStart": 0,
+      "trimEnd": 5.7308,
+      "crossfade": 0.15,
+      "loopStart": 21.2058
+    },
+    "strike_of_the_spear_hawk": {
+      "path": "./assets/production/scene-music-r1/battle/strike_of_the_spear_hawk.mp3",
+      "loop": true,
+      "gainDb": -9.9,
+      "trimStart": 0,
+      "trimEnd": 3.8618,
+      "crossfade": 0.15,
+      "loopStart": 12.158
+    },
+    "beneath_imperial_wings": {
+      "path": "./assets/production/scene-music-r1/battle/beneath_imperial_wings.mp3",
+      "loop": true,
+      "gainDb": -9.4,
+      "trimStart": 0,
+      "trimEnd": 6.0482,
+      "crossfade": 0.15,
+      "loopStart": 31.614
     }
   }
 }

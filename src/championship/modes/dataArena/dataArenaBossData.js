@@ -71,7 +71,7 @@ export function bossAtTier(spec, tier = 'NORMAL') {
 }
 
 export const OLD_GROWTH = {
-  id: 'DUEL', kind: 'BOSS', field: 'field_zb01_01', music: 'clash_at_the_emerald_edge', speciesId: 'species-145',
+  id: 'DUEL', kind: 'BOSS', field: 'field_zb01_01', music: 'titan_at_the_summit', speciesId: 'species-145',
   hp: 2100, maxHpStrike: .055, radius: 103, stride: 156, leash: 248, rest: 2, ...CONQUEST,
   moves: {
     roots:  { shape: 'LANE', length: 1460, width: 202, windup: 1.15, damage: .31 },
@@ -94,7 +94,7 @@ export const OLD_GROWTH = {
 // patches, and never the same ones twice running. CHAIN and TRAIL land in
 // parts, one after the other; one warning costs at most one blow.
 export const RISING_TIDE = {
-  id: 'TIDE', kind: 'BOSS', field: 'field_zb02_01', music: 'titan_s_final_strike', speciesId: 'species-166',
+  id: 'TIDE', kind: 'BOSS', field: 'field_zb02_01', music: 'apex_of_the_tide', speciesId: 'species-166',
   hp: 2550, maxHpStrike: .055, radius: 103, stride: 156, leash: 248, rest: 1.75, ...CONQUEST,
   moves: {
     undertow: { shape: 'UNDERTOW', radius: 122, patches: 3, windup: 1.9, damage: .36 },
@@ -115,7 +115,7 @@ export const RISING_TIDE = {
 // that was just struck has burnt out and is safe, so every attack is a step over a line and a step back.
 // The heavy left foot leaves it limping, and that is the opening.
 export const LAME_FOOT = {
-  id: 'FOOT', kind: 'BOSS', field: 'field_zb03_01', music: 'magma_breach', speciesId: 'species-096',
+  id: 'FOOT', kind: 'BOSS', field: 'field_zb03_01', music: 'crown_of_molten_iron', speciesId: 'species-096',
   hp: 2700, maxHpStrike: .055, radius: 103, stride: 138, leash: 248, rest: 1.6, ...CONQUEST,
   moves: {
     stomp:  { shape: 'FEET', radius: 430, lead: .26, gap: .8, windup: 1.05, damage: .34, rest: 2.2 },
@@ -136,7 +136,7 @@ export const LAME_FOOT = {
 // nobody. What stands in front of the shield hardly marks it; whoever gets round it does. Strings run two moves
 // together with no gap between them, and only the shield driven into the ice gives an opening.
 export const SHIELD_OATH = {
-  id: 'SHIELD', kind: 'BOSS', field: 'field_zb04_01', music: 'south_pole_siege', speciesId: 'species-153',
+  id: 'SHIELD', kind: 'BOSS', field: 'field_zb04_01', music: 'the_glacial_bastion', speciesId: 'species-153',
   hp: 2050, maxHpStrike: .055, radius: 103, stride: 168, leash: 248, rest: 1.5, link: .2, ...CONQUEST,
   shield: { arc: 2.3, front: .35, back: 1.1 },
   moves: {
@@ -158,7 +158,7 @@ export const SHIELD_OATH = {
 // where the wind takes the weight out of a blow; under its wings no spear falls, only the beat of them. It comes
 // down of itself only to strike, and then its spear is stuck in the sand.
 export const FAR_SIGHT = {
-  id: 'FARSIGHT', kind: 'BOSS', field: 'field_zb05_01', music: 'mirage_of_the_arena', speciesId: 'species-180',
+  id: 'FARSIGHT', kind: 'BOSS', field: 'field_zb05_01', music: 'strike_of_the_spear_hawk', speciesId: 'species-180',
   hp: 3100, maxHpStrike: .055, radius: 103, stride: 176, leash: 248, rest: 1.4, link: .3, ...CONQUEST,
   wind: { range: 330, near: 1.25, far: .45 }, shy: 260,
   moves: {
@@ -181,7 +181,7 @@ export const FAR_SIGHT = {
 // shield that comes round once more, the spears. Nothing here is new to whoever got this far. What is his own is the
 // dark. Five lamps stand round the court and one is lit at a time; a blow struck out of the dark hardly finds him.
 export const LAST_LAMP = {
-  id: 'LAMP', kind: 'BOSS', field: 'field_zb06_01', music: 'unison_under_fire', speciesId: 'species-222',
+  id: 'LAMP', kind: 'BOSS', field: 'field_zb06_01', music: 'beneath_imperial_wings', speciesId: 'species-222',
   hp: 2700, maxHpStrike: .055, radius: 103, stride: 168, leash: 248, rest: 1.6, link: .36, ...CONQUEST,
   lamps: { count: 5, ring: .35, radius: 215, every: 2, lit: 1.35, dark: .35 },
   moves: {

@@ -325,7 +325,9 @@ export function createStoryVnDirector({
         partnerSpecies, start: (beat.start ?? [30, 86]).map(v => v / 100),
         spotList: beat.spots.map(spot => ({
           id: spot.id, kind: spot.kind, at: spot.at, face: spot.face, reach: spot.reach,
-          label: spot.labelKey ? t(spot.labelKey) : spot.who ? castName(spot.who) : "",
+          // A tagged figure is labelled as on the stage: a tamer's partner reads 「歐蘭的拍檔」, not the tamer (Owner
+          // 2026-12-21). Untagged ones (Ai-chan) keep their speaker name, as the dialogue plate shows it.
+          label: spot.labelKey ? t(spot.labelKey) : !spot.who ? "" : cast[spot.who]?.tagKey ? castTag(spot.who) ?? castName(spot.who) : castName(spot.who),
           species: spot.who && spot.who !== "aichan" ? speciesOf(spot.who) : null,
           image: spot.who === "aichan" ? guidePortrait(guideForm || "cat").src : null, height: spot.who === "aichan" ? 0.3 : spot.height
         }))

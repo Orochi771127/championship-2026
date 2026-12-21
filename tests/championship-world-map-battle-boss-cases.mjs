@@ -98,6 +98,72 @@ test('every area aimed at the tamer can be walked out of from its very middle', 
   assert.ok(R.tracking.chase < speed * 0.5, 'a mark creeps at well under walking speed');
 });
 
+test('CX-F1: every boss circle aimed at the foe gives a straight walk one spare frame after phase haste', t => {
+  const failures = [];
+  const tested = new Set();
+  for (const id of R.bossAttacks) {
+    for (const [index, beat] of R.attacks[id].beats.entries()) {
+      if (beat.shape !== 'CIRCLE' || (beat.aim ?? 'TARGET') !== 'TARGET') continue; // a circle round the boss is not aimed at the foe
+      tested.add(id);
+      for (const hz of [60, 30, 20]) for (const phase of [0, 1, 2]) {
+        for (const walk of [false, true]) {
+          const { battle, s, boss } = bossFight(id);
+          boss.phase = phase;
+          // Wait out earlier beats, then start this one at its actual centre.
+          let mark;
+          for (let i = 0; !mark && i < 300; i++) {
+            battle.step(1 / hz);
+            mark = s.telegraphs.find(m => m.attackId === id && m.beat === index);
+          }
+          assert.ok(mark && !mark.resolved);
+          assert.equal(mark.radius, beat.radius);
+          const player = s.tamer, hp = player.hp, limit = mark.radius + player.radius;
+          player.x = mark.x; player.y = mark.y;
+          let prior;
+          for (let i = 0; !mark.resolved && i < 180; i++) {
+            prior = Math.hypot(player.x - mark.x, player.y - mark.y);
+            battle.step(1 / hz, { x: walk ? -1 : 0, y: 0 });
+          }
+          assert.ok(mark.resolved);
+          if (!walk) { assert.ok(player.hp < hp, 'standing still takes the hit'); continue; }
+          const result = [id, index + 1, hz, phase, +prior.toFixed(2), limit, hp - player.hp];
+          t.diagnostic(JSON.stringify(result));
+          if (prior <= limit || player.hp < hp) failures.push(result);
+        }
+      }
+    }
+  }
+  for (const id of ['QUAKE', 'LEAP', 'TRIPLE_SLAM']) assert.ok(tested.has(id), `${id} is walked`);
+  assert.deepEqual(failures, []);
+});
+
+test('CX-F2: the boss breaks pursuit at the home leash and reacquires on re-entry', t => {
+  const { battle, s, boss } = bossFight('QUAKE');
+  boss.nextAttackAt = Infinity;
+  battle.step(1 / 60);
+  assert.equal(boss.targetId, s.tamer.id);
+  for (let i = 0; i < 600; i++) battle.step(1 / 60, { x: i < 270 ? -1 : 0, y: 0 });
+  assert.ok(boss.homeX - s.tamer.x > R.boss.leash + R.boss.aggro);
+  t.diagnostic(JSON.stringify([boss.targetId, boss.alert, boss.x, boss.homeX]));
+  assert.deepEqual([boss.targetId, boss.alert], [0, false]);
+  assert.ok(Math.abs(boss.x - boss.homeX) <= 30);
+  s.tamer.x = HOME.x;
+  run(battle, 0.3);
+  assert.equal(boss.targetId, s.tamer.id);
+});
+
+test('CX-F2: a boss finishes returning home even when its quarry leaves the active area', t => {
+  const { battle, s, boss } = bossFight('QUAKE');
+  boss.nextAttackAt = Infinity;
+  for (let i = 0; i < 180; i++) battle.step(1 / 60, { x: -1, y: 0 });
+  assert.ok(boss.homeX - boss.x > 30);
+  s.tamer.x = 100;
+  run(battle, 5);
+  t.diagnostic(JSON.stringify({ homeGap: boss.homeX - boss.x }));
+  assert.ok(boss.homeX - boss.x <= 30);
+  assert.equal(boss.targetId, 0);
+});
+
 test('a combo: two slams that follow the foe, a long hold, then the big one round the boss', () => {
   const { battle, boss } = bossFight('TRIPLE_SLAM');
   const marks = [];

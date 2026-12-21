@@ -186,6 +186,32 @@ export const ORIGINAL_MUSIC_CUES = Object.freeze({
     "path": "./assets/production/scene-music-r1/battle/titan_s_final_strike.mp3",
     "loop": true, "gainDb": -11.7, "trimStart": 0.46, "trimEnd": 2.65, "crossfade": 0.8
   },
+  // Owner 2026-12-21: each zone gatekeeper 1-6 to 6-6 has a track of its own (120, 126, 127, 128, 150, 120 BPM). The
+  // intro plays once; the loop runs whole 8-bar phrases on the song's beat grid and crosses on the beat.
+  "apex_of_the_tide": {
+    "path": "./assets/production/scene-music-r1/battle/apex_of_the_tide.mp3",
+    "loop": true, "gainDb": -10.0, "trimStart": 0, "trimEnd": 14.3471, "crossfade": 0.15, "loopStart": 14.8819
+  },
+  "titan_at_the_summit": {
+    "path": "./assets/production/scene-music-r1/battle/titan_at_the_summit.mp3",
+    "loop": true, "gainDb": -9.6, "trimStart": 0, "trimEnd": 5.2586, "crossfade": 0.15, "loopStart": 15.62
+  },
+  "crown_of_molten_iron": {
+    "path": "./assets/production/scene-music-r1/battle/crown_of_molten_iron.mp3",
+    "loop": true, "gainDb": -9.9, "trimStart": 0, "trimEnd": 5.7408, "crossfade": 0.15, "loopStart": 22.7812
+  },
+  "the_glacial_bastion": {
+    "path": "./assets/production/scene-music-r1/battle/the_glacial_bastion.mp3",
+    "loop": true, "gainDb": -9.4, "trimStart": 0, "trimEnd": 5.7308, "crossfade": 0.15, "loopStart": 21.2058
+  },
+  "strike_of_the_spear_hawk": {
+    "path": "./assets/production/scene-music-r1/battle/strike_of_the_spear_hawk.mp3",
+    "loop": true, "gainDb": -9.9, "trimStart": 0, "trimEnd": 3.8618, "crossfade": 0.15, "loopStart": 12.158
+  },
+  "beneath_imperial_wings": {
+    "path": "./assets/production/scene-music-r1/battle/beneath_imperial_wings.mp3",
+    "loop": true, "gainDb": -9.4, "trimStart": 0, "trimEnd": 6.0482, "crossfade": 0.15, "loopStart": 31.614
+  },
   "mirage_of_the_arena": {
     "path": "./assets/production/scene-music-r1/battle/mirage_of_the_arena.mp3",
     "loop": true, "gainDb": -11.6, "trimStart": 0, "trimEnd": 2.16, "crossfade": 0.8

@@ -182,6 +182,7 @@
     "tests/championship-cyber-gacha-cases.mjs",
     "tests/championship-data-arena-area-fire-cases.mjs",
     "tests/championship-data-arena-burst-cases.mjs",
+    "tests/championship-data-arena-ai-parity-cases.mjs",
     "tests/championship-data-arena-cases.mjs",
     "tests/championship-data-arena-entry-cases.mjs",
     "tests/championship-data-arena-final-environment-cases.mjs",
