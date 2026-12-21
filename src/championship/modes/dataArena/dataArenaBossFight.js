@@ -6,6 +6,13 @@ export const LAMP_RISE = Object.freeze({
   push: .32, drink: 1.1, pulses: Object.freeze([2.60, 3.05, 3.37]),
   panel: 3.6, burst: 251/60, exit: 5.1, end: 5.6
 });
+// The upright form's track is set at the break so that its first full hit (rageMusicDrop seconds in) lands on the
+// comic panel's burst; the burst already allows four ticks for the media to start. A skip asks for the hit half a
+// second after the tap.
+const RISE_MUSIC_LAG = 4/60;
+export function riseMusicFrom(spec, before = LAMP_RISE.burst - RISE_MUSIC_LAG) {
+  return Number.isFinite(spec?.rageMusicDrop) ? Math.max(0, spec.rageMusicDrop - before) : null;
+}
 const riseBeats = [
   [LAMP_RISE.push,'RISE'], [LAMP_RISE.drink,'DRAW'], [1.77,'CLOSE'],
   ...LAMP_RISE.pulses.map((at,i)=>[at,'PULSE',i]),

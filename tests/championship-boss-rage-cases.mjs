@@ -253,3 +253,21 @@ test('a partner underground when the first bar empties comes up for phase two',(
   for(let i=0;i<180;i++)sim.step({});
   assert.equal(p.burrow,null);assert.equal(p.burrowed,false);
 });
+
+test('6-6 from Hard: the second track creeps in at 30% of the first bar, its hit lands on the burst, a skip still opens on it', async () => {
+  const { readFileSync } = await import('node:fs');
+  const screen = readFileSync(new URL('../src/championship/app/dataArenaScreen.js', import.meta.url), 'utf8');
+  const audio = readFileSync(new URL('../src/championship/presentation/dataArena/dataArenaAudio.js', import.meta.url), 'utf8');
+  // Owner 2026-12-21: 「快要進第二階段的時候就要開始切歌了」. Only a stage with a second bar (Hard and up) has a reserve.
+  assert.match(screen, /const RAGE_MUSIC_AT = \.3;/);
+  assert.match(screen, /if \(st\.relay\?\.boss\?\.reserve>0 && rival && rival\.hp<=rival\.maxHp\*RAGE_MUSIC_AT\) \{\s*rageCued=true;\s*music\?\.setScene\(campaign\.mechanic\.rageMusic,`arena:\$\{matchId\}`,'arena-rage'\);/);
+  assert.match(screen, /bossLandingPlayed=skipBeat=sweepTold=rageCued=false;/);
+  assert.match(screen, /event\.beat==='BREAK'[\s\S]{0,260}music\?\.setScene\(campaign\.mechanic\.rageMusic,`arena:\$\{matchId\}`,'arena-rise',riseMusicFrom\(campaign\.mechanic\)\)/);
+  assert.match(screen, /event\.beat==='SKIP' && campaign\.mechanic\.rageMusic\) music\?\.setScene\(campaign\.mechanic\.rageMusic,`arena:\$\{matchId\}`,'arena-rise',riseMusicFrom\(campaign\.mechanic,\.5\)\)/);
+  // The dip before the burst is back whole as the hit lands.
+  assert.match(audio, /duckMusic\?\.\(\{seconds:\.1,db:6,recovery:\.06\}\)/);
+  // Normal has no second bar, so the creep never starts there.
+  const { b } = battle(6, 'NORMAL');
+  assert.ok(!(b.reserve > 0));
+  assert.ok(battle(6, 'HARD').b.reserve > 0);
+});

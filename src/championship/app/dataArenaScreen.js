@@ -39,7 +39,7 @@ import { RELAY_ROSTER, relayPartner } from '../modes/dataArena/dataArenaRelayRos
 import { bossArtSources, prepareBossPacks } from '../presentation/dataArena/dataArenaBossArt.js';
 import { lampField, lampAudioClock } from '../presentation/dataArena/dataArenaBossLamp.js';
 import { oathField, knockTimes, shieldFront } from '../presentation/dataArena/dataArenaBossOath.js';
-import { bossContains, LAMP_RISE } from '../modes/dataArena/dataArenaBossFight.js';
+import { bossContains, LAMP_RISE, riseMusicFrom } from '../modes/dataArena/dataArenaBossFight.js';
 import { bossSound } from '../presentation/dataArena/dataArenaBossView.js';
 import { RELAY_MAP_IDS } from '../modes/dataArena/dataArenaRelayMaps.js';
 import { databaseHeroPortrait, databaseHeroFace } from '../presentation/databaseHeroPortraits.js';
@@ -80,6 +80,9 @@ import { BATTLE_FX_PALETTES } from "../presentation/battleFx/battleFxPalettes.js
 import { createGamepadInputMapper, GAMEPAD_PROMPTS, RELAY_FOUR_MOVE_GAMEPAD_BINDINGS, RELAY_FOUR_MOVE_PROMPTS } from "./gamepadInputMapper.js";
 
 const STEP_MS = DATA_ARENA_STEP_SECONDS * 1000;
+// 6-6 from Hard: the upright form's track creeps in once the first bar is down to its last 30% (riseMusicFrom sets it
+// onto the burst at the break).
+const RAGE_MUSIC_AT = .3;
 const MOVE_KEYS = Object.freeze({ KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] });
 const GAME_KEYS = new Set([...Object.keys(MOVE_KEYS), "Digit5", "KeyV", "Space", "ShiftLeft", "ShiftRight", "Tab", "KeyQ", "KeyE", "KeyR", "KeyF", "KeyC", "KeyB",
   "KeyG", "KeyT", "KeyJ", "KeyK", "KeyL", "KeyX", "Escape", "KeyP", "Digit1", "Digit2", "Digit3", "Digit4"]);
@@ -271,7 +274,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   if (campaign) { gameMode = "RELAY"; relayArenaId = campaign.field; }
   const bossStage = campaign?.mechanic?.kind === 'BOSS';
   const lamp=bossStage && campaign.mechanic.field===lampField;
-  let sawRise=false, skipBeat=false, padDashWas=false;
+  let sawRise=false, skipBeat=false, padDashWas=false, rageCued=false;
   try { sawRise=sessionStorage.getItem('arena:lamp-rise')==='1'; } catch {}
   function bossInterlude() {
     const st=sim?.getState();
@@ -1785,8 +1788,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'BOSS_BEAT':
           if (lamp && event.beat==='BREAK') {
             releaseInputs();
-            if (campaign.mechanic.rageMusic) music?.setScene(campaign.mechanic.rageMusic,`arena:${matchId}`,'arena-rage');
+            // Its first full hit lands on the comic panel's burst, wherever the creeping track had got to.
+            if (campaign.mechanic.rageMusic) { rageCued=true; music?.setScene(campaign.mechanic.rageMusic,`arena:${matchId}`,'arena-rise',riseMusicFrom(campaign.mechanic)); }
           }
+          // A skipped transformation still opens on the hit, half a second after the tap.
+          if (lamp && event.beat==='SKIP' && campaign.mechanic.rageMusic) music?.setScene(campaign.mechanic.rageMusic,`arena:${matchId}`,'arena-rise',riseMusicFrom(campaign.mechanic,.5));
           if (lamp && event.beat==='READY') {
             sawRise=true;
             try { sessionStorage.setItem('arena:lamp-rise','1'); } catch {}
@@ -1811,7 +1817,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'RIVAL_KO': if(!lamp) audio?.play('kill'); break;
         case 'RELAY_INTRO': {
           if (bossStage) {
-            bossLandingPlayed=skipBeat=sweepTold=false; lastWick=0;
+            bossLandingPlayed=skipBeat=sweepTold=rageCued=false; lastWick=0;
             knocks=0;
             if(lamp) audio?.playLamp?.();
             else if(!oath) audio?.play('slam');
@@ -2192,6 +2198,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         netSync?.before();
         sim.step(inp);
         netSync?.after();
+        if (lamp && !rageCued && campaign.mechanic.rageMusic) {
+          // Hard and above: the upright form's track creeps in over the last stretch of the first bar.
+          const st=sim.getState(), rival=st.rivals?.[0];
+          if (st.relay?.boss?.reserve>0 && rival && rival.hp<=rival.maxHp*RAGE_MUSIC_AT) {
+            rageCued=true;
+            music?.setScene(campaign.mechanic.rageMusic,`arena:${matchId}`,'arena-rage');
+          }
+        }
         accumulator -= STEP_MS;
         steps++;
         if (filmBefore !== sim.getState().relay?.performance) { accumulator = 0; break; }

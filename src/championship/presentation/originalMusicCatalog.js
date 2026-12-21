@@ -213,13 +213,14 @@ export const ORIGINAL_MUSIC_CUES = Object.freeze({
     "loop": true, "gainDb": -9.4, "trimStart": 0, "trimEnd": 6.0482, "crossfade": 0.15, "loopStart": 31.614
   },
   // Owner 2026-12-21: 6-6 on Hard and above fights to its own track, and its upright second form to another.
+  // The upright form's track plays 3 dB over the -24 LUFS battle level: the last fight is the loudest (Owner: too quiet).
   "the_emperors_final_blade": {
     "path": "./assets/production/scene-music-r1/battle/the_emperors_final_blade.mp3",
     "loop": true, "gainDb": -10.0, "trimStart": 0, "trimEnd": 14.1431, "crossfade": 0.15, "loopStart": 14.52
   },
   "last_breath_of_heaven": {
     "path": "./assets/production/scene-music-r1/battle/last_breath_of_heaven.mp3",
-    "loop": true, "gainDb": -9.2, "trimStart": 0, "trimEnd": 18.7646, "crossfade": 0.15, "loopStart": 34.114
+    "loop": true, "gainDb": -6.2, "trimStart": 0, "trimEnd": 18.7646, "crossfade": 0.15, "loopStart": 34.114
   },
   "mirage_of_the_arena": {
     "path": "./assets/production/scene-music-r1/battle/mirage_of_the_arena.mp3",

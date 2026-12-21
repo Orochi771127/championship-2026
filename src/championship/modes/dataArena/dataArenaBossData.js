@@ -192,7 +192,7 @@ export const FAR_SIGHT = {
 // shield that comes round once more, the spears. Nothing here is new to whoever got this far. What is his own is the
 // dark. Five lamps stand round the court and one is lit at a time; a blow struck out of the dark hardly finds him.
 export const LAST_LAMP = {
-  id: 'LAMP', kind: 'BOSS', field: 'field_zb06_01', music: 'beneath_imperial_wings', hardMusic: 'the_emperors_final_blade', rageMusic: 'last_breath_of_heaven', speciesId: 'species-222',
+  id: 'LAMP', kind: 'BOSS', field: 'field_zb06_01', music: 'beneath_imperial_wings', hardMusic: 'the_emperors_final_blade', rageMusic: 'last_breath_of_heaven', rageMusicDrop: 16.114, speciesId: 'species-222',
   hp: 2700, maxHpStrike: .055, radius: 103, stride: 192, leash: 248, rest: 1.6, link: .36, ...CONQUEST,
   lamps: { count: 5, ring: .35, radius: 215, every: 2, lit: 1.35, dark: .35 },
   moves: {
