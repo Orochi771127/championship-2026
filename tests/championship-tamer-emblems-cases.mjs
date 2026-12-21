@@ -64,9 +64,9 @@ test('R1: the Journey feed is a pour station with the badge, the gauge, the purs
   assert.match(screen, /const badge = tamerLevelBadge\(\{ level: tamer\.level, size: 56 \}\);/);
   assert.match(screen, /const crystal = tamerEmblem\("exp-crystal", \{ size: 22 \}\);/);
   assert.match(screen, /const icon = tamerEmblem\("lock-level", \{ size: 18 \}\);/);
-  assert.match(screen, /unlockToast = playCeremony\(\{ host: stage, kind: "capture", cue: "capture",/);
+  // RANK_UP_CEREMONY_20261216: the rank a pour opens is the host's rank-up ceremony, not a toast of the Journey's own.
+  assert.match(screen, /function announceUnlock\(\) \{ host\.announceRank\?\.\(\); \}/);
   assert.doesNotMatch(screen, /requestAnimationFrame/, 'one ticker: the station uses a short timer');
-  assert.match(screen, /onDone: \(\) => \{ unlockToast = null; stage\.remove\(\); \} \}\);/);
   for (const rule of ['.cm-journey__pour-gauge {', '.cm-journey__pour-fill {', '.cm-journey__pour-purse {', '.cm-journey__pour-unlock {']) assert.ok(css.includes(rule), rule);
   for (const rule of ['.cm-emblem {', '.cm-emblem--flying {', '.cm-tamer-badge__level {', '.cm-fixed-stage {', ':root[data-motion="reduced"] .cm-tamer-badge[data-pop="true"] { animation: none; }']) assert.ok(shared.includes(rule), rule);
   assert.doesNotMatch(css, /font-size: \d+px/);
@@ -90,7 +90,11 @@ test('R1b: locks wear the padlock sticker in the shop, at the gates, in the tale
       const line = uiText('{rank}（Lv.{level}）', {rank: tamerRankName(3), level: 15});
       assert.ok(line.includes(tamerRankName(3)), locale); assert.match(line, /Lv\.15/, locale);
       assert.ok([...line].length <= 16, `${locale}: ${line}`);
-      assert.match(journeyText('feed.opened.chip', {gates: 2, goods: 9}, locale), /2.*9/, locale);
+      // RANK_UP_CEREMONY_20261216: the ceremony's chip and kicker in every language, short.
+      const chip = [uiText('狩獵場 +{count}', {count: 2}), uiText('商品 +{count}', {count: 9})].join('・');
+      assert.match(chip, /2.*9/, locale); assert.ok([...chip].length <= 24, `${locale}: ${chip}`);
+      assert.ok([...uiText('馴獸師升階')].length <= 20, locale);
+      assert.ok(uiText('馴獸師升階：{rank}', {rank: tamerRankName(3)}).includes(tamerRankName(3)), locale);
     }
   } finally { setLocale('zh-Hant'); }
 });
