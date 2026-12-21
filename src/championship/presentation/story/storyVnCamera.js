@@ -18,13 +18,13 @@ export function createStoryCamera({ far, near, size, actors, motion, clock }) {
   const layers = [[near, 1], [far, .54]];
   let current = { dx: 0, dy: 0, zoom: 1 };
   // A name plate this framing would cut at the screen's edge is put away until it fits again.
-  let aim = current;
+  let aim = current, revision = 0;
   function trim(actor) {
     const w = size().w, x = actor.x * w * aim.zoom + aim.dx, half = (actor.tag?.offsetWidth ?? 0) / 2 * aim.zoom;
     actor.wrap.dataset.tagCut = String(half > 0 && (x - half < 2 || x + half > w - 2));
   }
   function layout(ms = 0) {
-    const view = size();
+    const view = size(), serial = ++revision;
     const target = small ? framing("over", small.x, view) : framing(shot, focus(), view), start = current;
     // Keep a group inside the two widescreen portrait lanes. A close-up
     // still follows its authored subject rather than the ensemble.
@@ -34,9 +34,20 @@ export function createStoryCamera({ far, near, size, actors, motion, clock }) {
       target.dy = (1-zoom) * view.groundY - (shot === "low" ? .055*view.h : 0);
       target.zoom = zoom;
     }
+    // Keep both silhouettes inside the crop, including a partner beside a boss.
+    const row = [...actors.values()].filter(a => !a.concealed && a.x >= 0 && a.x <= 1);
+    if (row.length > 1 && target.zoom > 1 && shot !== "close") {
+      const left = Math.min(...row.map(a => a.x * view.w - (a.radius || 0) - 4));
+      const right = Math.max(...row.map(a => a.x * view.w + (a.radius || 0) + 4));
+      const zoom = view.h <= 270 ? 1 : Math.max(1, Math.min(target.zoom, view.w / Math.max(1, right - left)));
+      target.dy += (target.zoom - zoom) * view.groundY;
+      target.dx = Math.max(view.w * (1 - zoom), Math.min(0, -left * zoom, Math.max(view.w - right * zoom, target.dx)));
+      target.zoom = zoom;
+    }
     aim = target;
     for (const actor of actors.values()) trim(actor);
     return clock.play(motion ? ms : 0, t => {
+      if (serial !== revision) return;
       const u = t * t * (3 - 2 * t);
       const tween = k => start[k] + (target[k] - start[k]) * u;
       current = { dx: tween("dx"), dy: tween("dy"), zoom: tween("zoom") };
@@ -46,7 +57,7 @@ export function createStoryCamera({ far, near, size, actors, motion, clock }) {
     });
   }
   return {
-    layout, trim,
+    layout, trim, viewScale: () => current.zoom,
     follow(actor) {
       const next = actor?.ratio < .8 && ["wide","two"].includes(shot) ? actor : null;
       if (next === small) return;
@@ -69,30 +80,7 @@ export function createStoryCamera({ far, near, size, actors, motion, clock }) {
   };
 }
 
-// Illustrated close-up aligned to MA34's 864 x 648 Database portrait.
-// The bandage is a story prop. Never alter the production image or actor.
-const bandage = `<svg viewBox="321 408 396 267" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <defs><linearGradient id="vn-linen" x2="1" y2=".35">
-    <stop stop-color="#81524a"/><stop offset=".32" stop-color="#efc48a"/><stop offset=".7" stop-color="#ffe5b4"/><stop offset="1" stop-color="#ae765c"/>
-  </linearGradient></defs>
-  <image width="864" height="648"/>
-  <g stroke="#6a4037" stroke-width="1.4" stroke-linejoin="round" fill="url(#vn-linen)">
-    <path d="M462 503Q502 522 538 484L549 505Q521 540 477 537L469 530Z"/>
-    <path d="M472 523Q501 538 548 500L559 527Q517 558 478 550L476 542Z"/>
-    <path d="M479 541Q525 548 557 518L572 545L562 544 559 551 550 548Q509 558 482 568L486 559Z"/>
-    <path d="M488 563Q531 526 571 542L574 559 565 556 562 562Q532 551 489 577L492 571Z"/>
-    <path d="M521 542Q494 524 475 538L489 542 480 547Q492 555 521 547L528 545Q571 518 589 532L581 534 590 541Q567 535 528 552Z"/>
-    <path d="M519 547Q548 553 553 588L546 581L544 590L537 581L533 585Q534 566 514 554Z"/>
-    <path d="M508 539L528 537 534 550 521 559 507 551Z"/>
-    <path d="M467 509Q502 532 539 490M474 529Q514 541 548 507M481 548Q520 542 557 525M488 560Q510 548 555 544M533 558L543 580" fill="none" stroke="#8a5236" opacity=".45"/>
-    <path d="M466 506Q506 527 538 487M478 526Q517 539 548 503M483 544Q522 538 555 521M489 566Q515 550 560 547" fill="none" stroke="#fff5cb" opacity=".7" stroke-width=".75" stroke-dasharray="3 1"/>
-  </g>
-  <path d="M479 517L510 519M481 531Q524 531 544 510M491 564L519 547M531 553L547 572M514 541L528 541" fill="none" stroke="#fff0c6" stroke-width="2"/>
-  <path d="M490 520L506 518M485 536L493 534M540 529L551 522M514 546L520 555M500 564L506 558" fill="none" stroke="#a7785c"/>
-  <path d="M495 531L501 538M501 531L495 539M504 530L509 537M509 530L504 537" fill="none" stroke="#ad4936" stroke-width="2"/>
-</svg>`;
-
-export function createAtmosphere({ host, scene, near, far, reduced, audio, plateOf, portraitOf, clock }) {
+export function createAtmosphere({ host, scene, near, far, reduced, audio, plateOf, clock }) {
   const doc = host.ownerDocument;
   function layer(parent, cls, tag = "div") {
     const n = doc.createElement(tag); n.className = "cm-vn-" + cls; parent.append(n); return n;
@@ -165,39 +153,23 @@ export function createAtmosphere({ host, scene, near, far, reduced, audio, plate
   function clear() { insert?.remove(); insert = null; delete host.dataset.insert; }
   function picture({ type, id, mood, text, portrait, ms, src }) {
     clear();
-    if (type === "still" && id !== "knot" && !src && !plateOf(id)) return;
+    if (type === "still" && !src && !plateOf(id)) return;
     host.dataset.insert = type;
     insert = layer(host, "insert");
     insert.dataset.kind = type;
     insert.dataset.mood = mood || "";
-    if (id === "knot" && !src) {
-      insert.innerHTML = bandage;
-      const art = insert.querySelector("image");
-      const svg = insert.firstElementChild;
-      if (host.clientWidth > host.clientHeight) {
-        svg.setAttribute("viewBox", "63 396 620 266");
-        svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
-      } else svg.setAttribute("viewBox", "321 355 396 362");
-      const path = portraitOf(96)?.src, shown = insert;
-      if (!path) { clear(); return; }
-      // The bandage waits for the foot under it; without the foot the stage itself stays in view.
-      svg.style.visibility = "hidden";
-      art.addEventListener("load", () => { svg.style.visibility = ""; }, { once: true });
-      art.addEventListener("error", () => { if (insert === shown) clear(); }, { once: true });
-      art.setAttribute("href", path);
-    } else {
-      const path = portrait?.src ?? src ?? plateOf(id)?.src ?? plateOf(scene.dataset.plate)?.src;
-      if (path) {
-        const img = layer(insert, "insert-art", "img");
-        img.alt = "";
-        img.onerror = () => { if (img.parentNode === insert) clear(); };
-        img.src = path;
-        if (portrait?.face) {
-          const [x, y, span] = portrait.face;
-          const scale = (host.clientHeight > host.clientWidth ? .82 : 1.45) / span;
-          Object.assign(img.style, { width: portrait.width * scale * 100 + "cqh", height: portrait.height * scale * 100 + "cqh",
-            left: "calc(50% - " + x * scale * 100 + "cqh)", top: (50 - y * scale * 100) + "cqh" });
-        }
+    const path = portrait?.src ?? src ?? plateOf(id)?.src ?? plateOf(scene.dataset.plate)?.src;
+    if (path) {
+      const img = layer(insert, "insert-art", "img");
+      img.alt = "";
+      img.onerror = () => { if (img.parentNode === insert) clear(); };
+      if (src?.includes("/story/finale/")) img.style.objectFit = "contain";
+      img.src = path;
+      if (portrait?.face) {
+        const [x, y, span] = portrait.face;
+        const scale = (host.clientHeight > host.clientWidth ? .82 : 1.45) / span;
+        Object.assign(img.style, { width: portrait.width * scale * 100 + "cqh", height: portrait.height * scale * 100 + "cqh",
+          left: "calc(50% - " + x * scale * 100 + "cqh)", top: (50 - y * scale * 100) + "cqh" });
       }
     }
     if (text) layer(insert, "insert-caption", "strong").textContent = text;

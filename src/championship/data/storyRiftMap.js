@@ -18,6 +18,7 @@
 //   titleKey, summaryKey, sigilKey   keys into STORY_RIFT_MAP_COPY
 //   theme       the chart tint around the node: 'sea' | 'ranch' | 'track' | 'oasis' | 'core' | 'void'
 
+import { MAIN_LINE_CHAPTERS } from "./storyMainLine.js";
 import { withHans } from "../text/zhHans.js";
 
 export const STORY_RIFT_MAP_SCHEMA_VERSION = 1;
@@ -29,32 +30,29 @@ const freezeDeep = value => {
   return value;
 };
 
-export const STORY_RIFT_MAP_NODES = freezeDeep([
-  // Rows bottom to top, a fixed band each (the chart scrolls); part one = chapters 2-7, part two = 8-13 (storyVnPartTwo.js).
+const opening = [
   { id: "prologue", chapterId: "prologue", kind: "prologue", number: 0, x: 30, y: 95.0, seenKey: null, seenWith: "opening", theme: "sea",
     titleKey: "NODE_PROLOGUE_TITLE", summaryKey: "NODE_PROLOGUE_SUMMARY", sigilKey: "SIGIL_PROLOGUE" },
   { id: "first-resonance", chapterId: "first-resonance", kind: "interlude", number: 0, x: 70, y: 90.3, seenKey: null, seenWith: "opening", theme: "ranch",
     titleKey: "NODE_RESONANCE_TITLE", summaryKey: "NODE_RESONANCE_SUMMARY", sigilKey: "SIGIL_RESONANCE" },
-  { id: "chapter1", chapterId: "chapter1-first-rift", kind: "chapter", number: 1, x: 30, y: 85.5, seenKey: "storyRiftChapter1Seen", theme: "ranch" },
-  { id: "chapter2", chapterId: null, vnChapterId: "vn1-c1", kind: "chapter", number: 2, x: 70, y: 80.8, seenKey: null, theme: "track" },
-  { id: "chapter3", chapterId: null, vnChapterId: "vn1-c2", kind: "chapter", number: 3, x: 30, y: 76.1, seenKey: null, theme: "track" },
-  { id: "chapter4", chapterId: null, vnChapterId: "vn1-c3", kind: "chapter", number: 4, x: 70, y: 61.8, seenKey: null, theme: "core" },
-  { id: "chapter5", chapterId: null, vnChapterId: "vn1-c4", kind: "chapter", number: 5, x: 30, y: 57.1, seenKey: null, theme: "oasis" },
-  { id: "chapter6", chapterId: null, vnChapterId: "vn1-c5", kind: "chapter", number: 6, x: 70, y: 52.4, seenKey: null, theme: "void" },
-  { id: "chapter7", chapterId: null, vnChapterId: "vn1-c6", kind: "chapter", number: 7, x: 30, y: 47.6, seenKey: null, theme: "void" },
-  { id: "side1", chapterId: null, vnChapterId: "vn1-s1", kind: "side", branchOf: "chapter3", number: 0, x: 16, y: 71.3, seenKey: null, theme: "ranch" },
-  { id: "side2", chapterId: null, vnChapterId: "vn1-s2", kind: "side", branchOf: "chapter3", number: 0, x: 84, y: 66.6, seenKey: null, theme: "ranch" },
-  { id: "chapter8", chapterId: null, vnChapterId: "vn2-c1", kind: "chapter", number: 8, x: 70, y: 42.9, seenKey: null, theme: "sea" },
-  { id: "chapter9", chapterId: null, vnChapterId: "vn2-c2", kind: "chapter", number: 9, x: 30, y: 33.4, seenKey: null, theme: "track" },
-  { id: "chapter10", chapterId: null, vnChapterId: "vn2-c3", kind: "chapter", number: 10, x: 70, y: 28.7, seenKey: null, theme: "core" },
-  { id: "chapter11", chapterId: null, vnChapterId: "vn2-c4", kind: "chapter", number: 11, x: 30, y: 19.2, seenKey: null, theme: "track" },
-  { id: "chapter12", chapterId: null, vnChapterId: "vn2-c5", kind: "chapter", number: 12, x: 70, y: 14.5, seenKey: null, theme: "void" },
-  { id: "chapter13", chapterId: null, vnChapterId: "vn2-c6", kind: "chapter", number: 13, x: 30, y: 9.7, seenKey: null, theme: "void" },
-  { id: "side3", chapterId: null, vnChapterId: "vn2-s1", kind: "side", branchOf: "chapter8", number: 0, x: 16, y: 38.2, seenKey: null, theme: "sea" },
-  { id: "side4", chapterId: null, vnChapterId: "vn2-s2", kind: "side", branchOf: "chapter9", number: 0, x: 84, y: 33.4, seenKey: null, theme: "track" },
-  // Part three: the Tamer Union reception hall, a walkable hub whose counter hands out chapters 14-19 and requests.
-  { id: "union", chapterId: null, vnChapterId: "vn3-hub", kind: "chapter", number: 19, x: 70, y: 5.0, seenKey: null, theme: "ranch" }
-]);
+];
+
+const branches = [
+  { id: "side1", branchOf: "chapter3", vnChapterId: "vn1-s1", theme: "ranch" },
+  { id: "side2", branchOf: "chapter3", vnChapterId: "vn1-s2", theme: "ranch" },
+  { id: "side3", branchOf: "chapter8", vnChapterId: "vn2-s1", theme: "sea" },
+  { id: "side4", branchOf: "chapter9", vnChapterId: "vn2-s2", theme: "track" }
+];
+const lane = [...opening, ...MAIN_LINE_CHAPTERS.flatMap(({ id, number, play, zone }) => [
+  { id, number, kind: "chapter", chapterId: play.chapterId ?? null, vnChapterId: play.vnChapterId ?? null,
+    seenKey: number === 1 ? "storyRiftChapter1Seen" : null, theme: ["ranch", "track", "core", "sea", "oasis", "void"][zone - 1] },
+  ...branches.filter(side => side.branchOf === id).map(side => ({ ...side, kind: "side", number: 0, chapterId: null, seenKey: null }))
+]), { id: "union", chapterId: null, vnChapterId: "vn3-hub", kind: "hub", number: 0, seenKey: null, theme: "ranch" }];
+
+export const STORY_RIFT_MAP_NODES = freezeDeep(lane.map((node, index) => ({
+  ...node, x: node.kind === "side" ? (index % 2 ? 84 : 16) : (index % 2 ? 70 : 30),
+  y: 95 - index * 90 / (lane.length - 1)
+})));
 
 export const STORY_RIFT_MAP_COPY = withHans(freezeDeep({
   "zh-Hant": {
@@ -296,7 +294,7 @@ export function storyRiftMapStates(isSeen = () => false, nodes = STORY_RIFT_MAP_
       const vn = vnStateOf(node);
       if (vn === "cleared") return Object.freeze({ id: node.id, state: "seen" });
       if (vn !== "open") return Object.freeze({ id: node.id, state: "locked" });
-      if (current === null && node.kind !== "side") { current = node.id; return Object.freeze({ id: node.id, state: "current" }); }
+      if (current === null && node.kind === "chapter") { current = node.id; return Object.freeze({ id: node.id, state: "current" }); }
       return Object.freeze({ id: node.id, state: "open" });
     }
     if (!node.chapterId) return Object.freeze({ id: node.id, state: "locked" });

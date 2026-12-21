@@ -1,0 +1,71 @@
+{
+  "assetId": "art:story:finale:v1",
+  "created": "2026-12-21",
+  "generator": "image_gen.imagegen",
+  "model": "tool default (model ID not exposed)",
+  "styleReferences": [
+    {
+      "src": "assets/production/database-display-web-20261029/species-222.display.7544f1b15773af36.webp",
+      "sha256": "7544f1b15773af3622b20c878d6941ef6b80f64403818dd935e6795e8157a58c",
+      "bytes": 193972
+    },
+    {
+      "src": "assets/production/story/cast/lord/calm.webp",
+      "sha256": "ccc5d39b1e775ec6ca4767892cdcb09b8c100d5e0d2b38732215c6b9ef977679",
+      "bytes": 249452
+    },
+    {
+      "src": "assets/production/story/vn-backgrounds-v3/lampcourt.a70a30bbfb8a3c92.webp",
+      "sha256": "a70a30bbfb8a3c922785af3ea908c23c73f5bf8c9313387d4db87deec5bb645c",
+      "bytes": 61594
+    },
+    {
+      "src": "assets/production/story/vn-backgrounds-v3/lobby.2c367b4820a17a00.webp",
+      "sha256": "2c367b4820a17a006aadb5d17a4a067ead9679a5ff29216cdc9fdcc897a122fb",
+      "bytes": 68406
+    }
+  ],
+  "rightsStatus": "ORIGINAL_GENERATED",
+  "shippingStatus": "NOT_SHIPPING_READY",
+  "humanApproved": false,
+  "assistantReviewed": true,
+  "files": [
+    {
+      "id": "bound",
+      "src": "assets/production/story/finale/bound.webp",
+      "sha256": "41272ced797664804a1b91e2cd452bbbe24fac745f7218fa69adf9aee703855b",
+      "bytes": 199166,
+      "width": 508,
+      "height": 1020
+    },
+    {
+      "id": "release",
+      "src": "assets/production/story/finale/release.webp",
+      "sha256": "4a8358867450cba0038ae3bc2859a0c74b9f5047a009819acd925b828b6823fc",
+      "bytes": 226264,
+      "width": 508,
+      "height": 1020
+    },
+    {
+      "id": "bow",
+      "src": "assets/production/story/finale/bow.webp",
+      "sha256": "2faa01fbfb96c669afdd2cf54ac1dc78e11cca4838d83228630f9a5d62723067",
+      "bytes": 214674,
+      "width": 508,
+      "height": 1020
+    },
+    {
+      "id": "counter",
+      "src": "assets/production/story/finale/counter.webp",
+      "sha256": "81c1caee0d5efc669782ad22dc8da23dba914d3406b95209b3dcf2abd6ee230c",
+      "bytes": 192134,
+      "width": 1080,
+      "height": 720
+    }
+  ],
+  "sourceSHA256": [
+    "f86c0e58580a53d267456e83616a287506722d1049078cd32a5f390457036d4c",
+    "ad911103098f5acec2a75d05b5020688f7fe5bdcf5316f8a1a7f378d5d1aa719"
+  ],
+  "use": "Local story review. Chapter 19 uses a localized title on the empty desk. The player partner and Ai use the existing stage cast."
+}

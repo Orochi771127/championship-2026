@@ -16,7 +16,7 @@ export function createNameSignal({ host, clock, reduced, audio, locale }) {
     n.className = cls; n.textContent = text; parent.append(n); return n;
   }
   let cancel = null;
-  async function signal(from, prompt, x, answer) {
+  async function signal(from, prompt, x, answer, onFirst) {
     const player = from === "player";
     const screen = node(host, player ? "button" : "div", "cm-vn-signal");
     screen.dataset.from = from;
@@ -37,7 +37,9 @@ export function createNameSignal({ host, clock, reduced, audio, locale }) {
         function tap(event) {
           event.stopPropagation();
           if (count >= 2) return;
-          pulse(count++, event); audio.sample("shell-tap", { gain: .72 });
+          pulse(count++, event);
+          if (count === 1) onFirst?.();
+          audio.sample("shell-tap", { gain: .72 });
           screen.setAttribute("aria-label", label.textContent + " " + count + "/2");
           if (count === 2) resolve();
         }

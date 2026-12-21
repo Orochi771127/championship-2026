@@ -204,8 +204,8 @@ test("the hunt view keeps every hook the gates use and routes deploys through th
 // ---- task 2: rift observation chart and the dedicated stage ------------------
 test("the chart data is pure, every node's copy exists in five locales, and chapters resolve", () => {
   const text = fs.readFileSync(new URL("../src/championship/data/storyRiftMap.js", import.meta.url), "utf8");
-  // Its one import derives the Simplified copy from the Traditional one.
-  assert.deepEqual(text.match(/^[ \t]*import\s.*$/gm), ['import { withHans } from "../text/zhHans.js";']); assert.doesNotMatch(text, /https?:|localStorage|fetch\(|Math\.random/);
+  // Its two imports share the main line and derive the Simplified copy from the Traditional one.
+  assert.deepEqual(text.match(/^[ \t]*import\s.*$/gm), ['import { MAIN_LINE_CHAPTERS } from "./storyMainLine.js";', 'import { withHans } from "../text/zhHans.js";']); assert.doesNotMatch(text, /https?:|localStorage|fetch\(|Math\.random/);
   assert.deepEqual(STORY_RIFT_MAP_LOCALES, ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]);
   const keys = Object.keys(STORY_RIFT_MAP_COPY["zh-Hant"]).sort();
   for (const locale of STORY_RIFT_MAP_LOCALES) assert.deepEqual(Object.keys(STORY_RIFT_MAP_COPY[locale]).sort(), keys, locale);
@@ -217,7 +217,7 @@ test("the chart data is pure, every node's copy exists in five locales, and chap
     if (node.chapterId) assert.ok(STORY_RIFT_CHAPTERS[node.chapterId], node.chapterId);
     assert.ok(node.x >= 5 && node.x <= 95 && node.y >= 5 && node.y <= 95, node.id);
   }
-  assert.deepEqual(STORY_RIFT_MAP_NODES.filter(n => n.kind === "chapter").map(n => n.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19]); // the union hall opens after chapter 19
+  assert.deepEqual(STORY_RIFT_MAP_NODES.filter(n => n.kind === "chapter").map(n => n.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]); // the union hall opens after chapter 19
   assert.equal(storyRiftMapText("NUM_CHAPTER", "en", { n: 2 }), "Chapter 2");
 });
 
@@ -243,7 +243,7 @@ test("the chart opens on the chapter, shows a locked coordinate, plays a chapter
   assert.equal(map.open({ chapterId: "chapter1-first-rift" }), true);
   const root = map.element; assert.equal(root.hidden, false); assert.equal(root.getAttribute("role"), "dialog");
   const nodes = findAll(root, n => n.className === "cm-story-map__node");
-  assert.equal(nodes.length, STORY_RIFT_MAP_NODES.length);
+  assert.equal(nodes.length, STORY_RIFT_MAP_NODES.length - 1);
   const byId = id => nodes.find(n => n.dataset.nodeId === id);
   assert.equal(byId("chapter1").getAttribute("aria-pressed"), "true"); assert.equal(byId("chapter1").dataset.state, "current");
   const play = () => find(root, n => n.className === "cm-story-map__play");

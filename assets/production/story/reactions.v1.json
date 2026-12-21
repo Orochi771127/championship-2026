@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "assetId": "art:story:reactions:v1",
+  "source": "Original pixel grid drawn for story stage 1f, 2026-12-21. No external inputs.",
+  "rightsStatus": "PROJECT_ORIGINAL",
+  "scope": "Local story review only. No character art or illustration layers.",
+  "humanApproved": false,
+  "shippingReady": false,
+  "files": [
+    {
+      "file": "reactions.png",
+      "bytes": 729,
+      "sha256": "35d911c6c23f37ef2868dcf7d5df636297d9d1be5a9ad3f2b7316defa6329b37",
+      "cell": [
+        20,
+        20
+      ],
+      "sampling": "nearest",
+      "pivot": "bottom-center",
+      "collision": false,
+      "frames": [
+        "alert",
+        "question",
+        "sweat",
+        "heart",
+        "note",
+        "pause",
+        "anger",
+        "point",
+        "grip",
+        "wave"
+      ]
+    }
+  ]
+}

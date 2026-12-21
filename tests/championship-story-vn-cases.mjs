@@ -90,26 +90,28 @@ test("progress rides the once-only reward ledger: chapters open in order, side s
   assert.deepEqual([states(all2)["vn3-hub"], states(all2)["vn3-c1"], states(all2)["vn3-c2"], states(p3)["vn3-c2"]], ["locked", "open", "locked", "open"]);
   const all3 = [...all2, ...["c1", "c2", "c3", "c4", "c5", "c6"].map(c => `story:vn3:${c}`)];
   assert.deepEqual([states(all3.slice(0, -1))["vn3-hub"], states(all3)["vn3-hub"]], ["locked", "open"]);
-  assert.deepEqual([states(p3)["vn3-r1"], states(p3)["vn3-r2"], states(p3)["vn3-r3"]], ["open", "open", "locked"]);
+  assert.deepEqual([states(p3)["vn3-r1"], states(p3)["vn3-r2"], states(p3)["vn3-r3"]], ["locked", "locked", "locked"]);
+  assert.equal(states(all3)["vn3-r3"], "open");
   // With the zones in the line a chapter also waits for the stage won just before it, and says which.
-  const row = (claimed, wins) => storyVnChapterStates(claimed, { entryOpen: false, stageWon: stage => wins.includes(stage) });
-  assert.deepEqual([row([], [])[0].state, row([], [])[0].stage, row([], ["1-6"])[0].state], ["locked", "1-6", "open"]);
-  const c2 = row(["story:vn1:c1"], ["1-6"]).find(s => s.id === "vn1-c2");
+  const firstZone = ["1-1","1-2","1-3","1-4","1-5","1-6"];
+  const row = (claimed, wins) => storyVnChapterStates(claimed, { entryOpen: true, stageWon: stage => wins.includes(stage) });
+  assert.deepEqual([row([], [])[0].state, row([], [])[0].stage, row([], firstZone)[0].state], ["locked", "1-1", "open"]);
+  const c2 = row(["story:vn1:c1"], [...firstZone,"2-1"]).find(s => s.id === "vn1-c2");
   assert.deepEqual([c2.state, c2.lock, c2.stage], ["locked", "stage", "2-2"]);
-  assert.equal(row([], ["1-6", "2-2"]).find(s => s.id === "vn1-c2").lock, "previous");
+  assert.equal(row([], [...firstZone, "2-1", "2-2"]).find(s => s.id === "vn1-c2").lock, "previous");
   assert.ok(!storyVnChapterStates(all3).some(s => s.id === "vn3-hub" && s.state === "cleared"), "a hub is never cleared");
 });
 
 test("the chart carries chapters 2-7 and the two side stories, each playing its story-theater chapter", () => {
   const vnNodes = STORY_RIFT_MAP_NODES.filter(node => node.vnChapterId);
-  // Parts one and two sit on the chart chapter by chapter; part three is one node, its hall.
-  assert.deepEqual(vnNodes.map(node => node.vnChapterId), [...STORY_VN_CHAPTER_IDS.filter(id => id.startsWith("vn1") || id.startsWith("vn2")), "vn3-hub"]);
-  assert.deepEqual(vnNodes.filter(n => n.kind === "chapter").map(n => n.number), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19]);
+  assert.deepEqual(vnNodes.filter(n => n.kind === "chapter").map(n => n.vnChapterId), STORY_VN_MAIN_IDS);
+  assert.deepEqual(vnNodes.filter(n => n.kind === "chapter").map(n => n.number), Array.from({ length: 18 }, (_, i) => i + 2));
+  assert.equal(vnNodes.at(-1).kind, "hub");
   for (const node of vnNodes.filter(n => n.kind === "side")) {
     const branch = STORY_RIFT_MAP_NODES.find(n => n.id === node.branchOf);
     assert.equal(STORY_VN_CHAPTERS[node.vnChapterId].after, branch.vnChapterId, node.id);
   }
-  for (const node of vnNodes) if (!node.side) assert.equal(STORY_VN_CHAPTERS[node.vnChapterId].mapNumber ?? null, node.kind === "side" ? null : node.number);
+  for (const node of vnNodes) if (!node.side) assert.equal(STORY_VN_CHAPTERS[node.vnChapterId].mapNumber ?? null, node.kind === "chapter" ? node.number : null);
 });
 
 // ---- art ----------------------------------------------------------------------
@@ -169,7 +171,7 @@ test("the story visits the right places and the island request uses the same unl
     ["arena", "town/vault", "arena", "arena", "arena", "rift"],
     ["skycity", "skycity", "snowcourt", "locker", "snowcourt", "snowcourt"],
     ["duststop", "duststop", "duststop/sandcourt", "sandcourt", "sandcourt", "sandcourt"],
-    ["stonegate", "lobby", "safezone", "forest", "origin/lampcourt", "lampcourt/origin"]
+    ["stonegate", "lobby", "safezone", "forest", "origin/lampcourt", "lampcourt"]
   ];
   zones.forEach((row, z) => row.forEach((entry, n) => {
     const id = `${z + 1}-${n + 1}`;
@@ -186,7 +188,7 @@ test("the story visits the right places and the island request uses the same unl
     "vn1-c2": ["pier"], "vn1-c3": ["pier", "cabin"], "vn1-c4": ["isle"], "vn1-c6": ["podium"],
     "vn2-c3": ["undercroft", "brokenroom"], "vn2-c4": ["infirmary", "icestation"], "vn2-c5": ["topstand"],
     "vn2-c6": ["night", "backstage", "topstand"], "vn3-c1": ["stonegate"], "vn3-c5": ["lobby", "stonegate"],
-    "vn3-c6": ["origin", "ranchnight"], "vn3-r6": ["isle"]
+    "vn3-c6": ["origin", "ranchnight", "pier", "isle", "ranchnight", "lobby"], "vn3-r6": ["isle"]
   };
   for (const [id, expected] of Object.entries(places))
     assert.deepEqual(STORY_VN_CHAPTERS[id].beats.filter(b => b.type === "bg").map(b => b.id), expected, id);
@@ -296,7 +298,7 @@ test("the moon is first visible in chapter 19, even when the intervening stage m
   const director = createStoryVnDirector({ doc: {}, host: {}, ...f, reducedMotion: true });
   const result = await director.playScene({ stageId: "6-6", part: "after", beats: storyStageScene("6-6", "after") });
   assert.equal(result.outcome, "completed");
-  assert.ok(f.calls.some(c => c[0] === "say" && c[2].includes("月亮")));
+  assert.ok(!f.calls.some(c => c[0] === "say" && c[2].includes("月亮")));
   assert.ok(!f.calls.some(c => c[0] === "moon"));
 });
 
@@ -367,9 +369,9 @@ test("leaving mid-line aborts without a claim; an invalid or busy start is refus
 test("the app wires the theater into the chart, the real battle and the reward ledger", () => {
   const main = read("src/championship/app/main.js");
   assert.match(main, /onPlay: \(next, node\) => node\?\.vnChapterId === 'vn3-hub' \? openUnionHub\(\{ source: 'map' \}\) : node\?\.vnChapterId \? playVnChapter\(node\.vnChapterId/);
-  // Part three's hall: picked chapters play and the player comes back to the hall; the board lists part three only.
+  // Part three's hall: picked chapters play and the player comes back to the hall; the board offers replays and postgame requests.
   assert.match(main, /if \(result\?\.outcome !== 'picked'\) return result;\n\s+await playVnChapter\(result\.pick, \{ source: 'hub' \}\);/);
-  assert.match(main, /storyVnStates\(\)\.filter\(state => state\.id\.startsWith\('vn3-'\) && !state\.hub\)/);
+  assert.match(main, /return storyVnBoardRows\(storyVnStates\(\),/);
   assert.match(main, /app\.prepareStoryBattle\(presetIndices, \[lead\.instanceId\]\)/);
   assert.match(main, /app\.claimGachaReward\?\.\(key, STORY_VN_CHAPTERS\[id\]\?\.reward\?\.tickets \?\? 0\)/);
   assert.match(main, /CHAMPIONSHIP_SCREENS\.RAISING_HOME && !vnRun\) closeStoryMap\(\);\n\s*followStoryBattle\(\);/);
@@ -437,3 +439,28 @@ test("the field lays a plate across the window, clamps walking to the ground ban
   assert.doesNotMatch(field, /requestAnimationFrame|getContext|WebGL|setInterval/, "DOM and Web Animations only");
 });
 
+
+test("the two directors finish the rescue, the desk and the short ending before settlement", async () => {
+  const { createStoryStageRun, storyStageSequence } = await import("../src/championship/data/storyStages.js");
+  const events = [], f = fakes(), stage = f.createStage(), theater = f.createTheater();
+  stage.pause = async () => {};
+  stage.picture = b => { events.push(b.id); return true; };
+  stage.reveal = async key => events.push(key + "-to-saku");
+  theater.titleCard = async b => { if (b.art) events.push(b.title, b.art); };
+  theater.say = async b => { if (b.text === storyVnText("VN_DESK")) events.push("desk"); };
+  const director = () => createStoryVnDirector({ doc: {}, host: {}, ...f, reducedMotion: true,
+    claim: id => { events.push("claim-" + id); } });
+  let pending;
+  const run = createStoryStageRun("6-6", parts => director().playScene({
+    stageId:"6-6", part:"defeat", beats:storyStageSequence("6-6", parts),
+    afterIndex:storyStageScene("6-6","defeat").length, afterFade:0
+  }), { chapter:id => director().play(id), hold: start => pending = start() });
+  run.result({ stars:1, firstClear:true });
+  const result = await pending;
+  assert.equal(result.outcome, "completed");
+  assert.equal(f.calls.filter(x => x[0] === "enter" && x[1] === "lord").length, 1);
+  assert.equal(f.calls.filter(x => x[0] === "enter" && x[1] === "emperor").length, 1);
+  assert.deepEqual(events.filter(x => ["release","bow","lord-to-saku","desk","claim-vn3-c6","完","assets/production/story/finale/counter.webp"].includes(x)),
+    ["release","bow","lord-to-saku","desk","claim-vn3-c6","完","assets/production/story/finale/counter.webp"]);
+  assert.ok(!f.calls.some(c => c[0] === "clear"));
+});

@@ -2,9 +2,7 @@
 // the half-body visual novel. A painted side-view scene plate, the story's
 // partners standing on its ground line and playing their own animation cells
 // (spriteMotionPlayer.js: idle, walk, attack, hit, cheer), floating name tags
-// the overwrite glitch rewrites, emote bubbles, and the two large busts drawn
-// from the Database hero art (head-framed by the 218-partner cut-in
-// calibration, monsterVisualAnchors218.js).
+// the overwrite glitch rewrites, emote bubbles, and dialogue portraits driven by the same motion library.
 //
 // The short strike canvas shares the actor plane. All scene timelines are local.
 import { createStageClock, createStrike } from "./storyVnFx.js";
@@ -16,8 +14,6 @@ import { createNameSignal } from "./storyVnKnock.js";
 import { createStoryCamera, createAtmosphere } from "./storyVnCamera.js";
 import { performGesture, resolveAction, STORY_SEQUENCES } from "./storyVnCast.js";
 import { createSpriteMotion, loadShowcaseMotion, showcaseMotionAvailable, showcaseSpeciesId } from "../juicy/spriteMotionPlayer.js";
-import { juicyPortrait } from "../juicy/juicyArt.js";
-import { monsterVisualAnchor } from "../../data/monsterVisualAnchors218.js";
 import { storyVnBackground } from "../../data/storyVnCampaign.js";
 import { storyVnExpression } from "../../data/storyVnExpressions.js";
 import { AI_CHAN_PORTRAITS, resolveGuideAppearance } from "../aiChanGuide.js";
@@ -86,13 +82,6 @@ export function guidePortrait(form) {
   return Object.freeze({ src: art.src, width: art.width, height: art.height, face: [art.face.cx, art.face.cy, art.face.size] });
 }
 
-/** Whether the hero art's head sits right of centre (the art then faces right). */
-function heroFacesRight(speciesIndex, portrait) {
-  const head = monsterVisualAnchor(speciesIndex)?.cutinHeadFrame;
-  if (head) return head.headFocusX >= 0.5;
-  return portrait?.face ? portrait.face[0] / portrait.width >= 0.5 : true;
-}
-
 /** Cover by default. A frameTop protects a landmark above the actors in short, wide windows. */
 export function storyVnPlateLayout({ naturalWidth, naturalHeight, ground = 0.78, focus = 0.5, frameTop }, { width, height, groundInBox = STORY_VN_GROUND_IN_BOX }) {
   if (!naturalWidth || !naturalHeight || !width || !height) return null;
@@ -107,7 +96,7 @@ export function storyVnPlateLayout({ naturalWidth, naturalHeight, ground = 0.78,
 
 export function createStoryVnStage({
   host, doc = host?.ownerDocument ?? globalThis.document, reducedMotion = false,
-  loadMotion = loadStoryVnMotion, portraitOf = juicyPortrait, expressionOf = storyVnExpression, motionPlates = true,
+  loadMotion = loadStoryVnMotion, expressionOf = storyVnExpression, motionPlates = true,
   timeline = null, audio = {}, locale = "zh-Hant", timeScale = 1, stills = {}
 } = {}) {
   if (!host) throw new TypeError("STORY_VN_STAGE_HOST");
@@ -153,8 +142,8 @@ export function createStoryVnStage({
   const actors = new Map(), sizing = new Map();
   let zoom = 3, count = 1;
   const ratioOf = species => sizing.get(species)?.ratio ?? storyBody(species).ratio;
-  const portraits = createBusts({ doc, busts, clock, reduced: reducedMotion, actors, ratioOf, portraitOf, expressionOf,
-    guidePortrait, facesRight: heroFacesRight, appearance: resolveGuideAppearance, navi: NAVI_SVG });
+  const portraits = createBusts({ doc, busts, clock, reduced: reducedMotion, actors, ratioOf, expressionOf,
+    guidePortrait, appearance: resolveGuideAppearance, navi: NAVI_SVG });
   const props = createStoryProps({ host, clock, actors, audio, reduced: reducedMotion,
     plate: () => plates[plateIndex].slot, scenery: () => plateSpec?.props });
   const setBust = portraits.set;
@@ -176,7 +165,7 @@ export function createStoryVnStage({
   let geometry = { w: 390, h: 560, groundY: 448 };
   const size = () => geometry;
   const camera = createStoryCamera({ clock, far, near, size, actors, motion: motionOk });
-  const atmosphere = createAtmosphere({ clock, host, scene, near, far, reduced: reducedMotion, audio, plateOf: storyVnBackground, portraitOf });
+  const atmosphere = createAtmosphere({ clock, host, scene, near, far, reduced: reducedMotion, audio, plateOf: storyVnBackground });
   const names = createNameSignal({ host, clock, reduced: reducedMotion, audio, locale });
   const blows = createStrike({ canvas, clock, size, actors, play, face: setFacing, audio, reduced: reducedMotion });
   let releaseImage = null, beatSerial = 0;
@@ -230,6 +219,7 @@ export function createStoryVnStage({
       }
     }
     distribute();
+    if (ground.dataset.detail) ground.dispatchEvent(new Event("vn-relayout"));
     placeTap?.();
     for (const side of ["left", "right"]) portraits.layout(side);
   }
@@ -397,7 +387,7 @@ export function createStoryVnStage({
     actor.sprite?.dispose(); actor.sprite = null;
     actor.body.style.scale = "";
     actor.body.style.translate = ""; actor.cells = null;
-    const portrait = actor.spec.portrait ?? (actor.spec.guide ? guidePortrait(actor.spec.form) : portraitOf(actor.species));
+    const portrait = actor.key === "partner" ? null : actor.spec.portrait ?? (actor.spec.guide ? guidePortrait(actor.spec.form) : null);
     const fallback = () => {
       if (disposed || actors.get(actor.key) !== actor) return;
       actor.portrait = null;
@@ -413,19 +403,19 @@ export function createStoryVnStage({
     const img = actor.portrait = el(doc, "img", "cm-vn-actor__portrait");
     img.alt = ""; img.onerror = fallback; img.src = portrait.src; img.decoding = "async"; img.draggable = false;
     img.style.height = actor.bodyHeight + "px";
-    actor.facesRight = Boolean(actor.spec.art) || actor.spec.guide || heroFacesRight(actor.species, portrait);
+    actor.facesRight = Boolean(actor.spec.art) || actor.spec.guide;
     if ((actor.facing > 0) !== actor.facesRight) img.style.transform = "scaleX(-1)";
     actor.body.replaceChildren(img);
     actor.wrap.dataset.art = "portrait";
   }
-  async function buildBody(actor) {
+  async function buildBody(actor, loaded = null) {
     actor.body.replaceChildren();
     actor.sprite?.dispose(); actor.sprite = null;
-    let motion = null;
-    if (actor.species != null) {
+    let motion = loaded?.motion ?? null;
+    if (loaded) actor.metrics = loaded.metrics;
+    if (!loaded && actor.species != null) {
       const pending = request(actor.species);
-      // A tap can settle even a cold network entrance. The same-species
-      // portrait stands in if the atlas manifest misses the loading window.
+      // A cold or missing atlas must not load a different art family.
       motion = await new Promise(resolve => {
         const timer = later(() => resolve(null), 380);
         releaseImage = () => resolve(null);
@@ -458,7 +448,16 @@ export function createStoryVnStage({
       for (const flip of sprite.element.getAnimations?.() ?? []) flip.cancel();
       play(actor, "idle");
       actor.wrap.dataset.art = "motion";
-    } else portraitBody(actor);
+    } else {
+      portraitBody(actor);
+      // A tap can beat a cold first fetch. Only restore the same live actor.
+      if (actor.key === "partner" && actor.species != null) {
+        request(actor.species).then(ready => {
+          if (!ready || disposed || actors.get(actor.key) !== actor || actor.sprite) return;
+          buildBody(actor, ready).then(() => { if (!disposed && actors.get(actor.key) === actor) distribute(); });
+        });
+      }
+    }
     actor.wrap.style.setProperty("--head", Math.round(actor.bodyHeight + 8) + "px");
   }
   function setFacing(actor, face) {
@@ -466,9 +465,8 @@ export function createStoryVnStage({
     actor.facing = face === "right" ? 1 : -1;
     actor.sprite?.setFacing(actor.facing);
     for (const flip of actor.sprite?.element.getAnimations?.() ?? []) {
-      if (flip.playState !== "running") continue;
-      flip.pause();
-      clock.play(240, t => { if (flip.playState !== "idle") flip.currentTime = t*240; });
+      // The sprite already set its final facing. A tween through zero erases the silhouette.
+      flip.cancel();
     }
     if (actor.portrait) actor.portrait.style.transform = (actor.facing > 0) !== actor.facesRight ? "scaleX(-1)" : "";
     actor.wrap.dataset.facing = face;
@@ -532,8 +530,8 @@ export function createStoryVnStage({
     wrap.style.visibility = "";
     if (disposed || actors.get(key) !== actor) return;
     distribute(); x = actor.x;
-    // A late third entrance can turn an already framed pair into a group.
-    if (actors.size === 3) camera.layout(instant ? 0 : 240);
+    // A late entrance can extend the row beyond the previous crop.
+    if (actors.size >= 2) camera.layout(instant ? 0 : 240);
     if (from === "warp" || from === "rift") {
       placeActor(actor, x);
       wrap.dataset.arrive = from;
@@ -569,6 +567,7 @@ export function createStoryVnStage({
     }
     await Promise.all(moves);
     distribute();
+    if (actors.size >= 2) camera.layout(instant ? 0 : 180);
     if (face) setFacing(actor, face);
     if (actors.get(key) === actor) play(actor, "idle");
   }
@@ -638,27 +637,9 @@ export function createStoryVnStage({
       if (snow) (parent ?? plates[plateIndex].slot).append(snow);
     },
     prop: props.play, moon: props.rise, resetForeground() { portraits.reset(); props.clear(); },
-    // Use the actual player's animated actor at its current species scale.
-    seatPartner(seat, freeze = false, face = null) {
-      const actor = actors.get("partner");
-      const wrap = actor?.wrap;
-      if (!wrap) return;
-      const next = wrap.nextSibling, frozen = actor.frozen, previous = wrap.dataset.facing;
-      if (face && face !== previous) {
-        setFacing(actor, face);
-        for (const flip of actor.sprite?.element.getAnimations?.() ?? []) flip.cancel();
-      }
-      if (freeze) actor.frozen = true;
-      seat.append(wrap);
-      return () => {
-        actor.frozen = frozen;
-        if (face && face !== previous) setFacing(actor, previous);
-        if (actors.get("partner") === actor) ground.insertBefore(wrap, next?.parentNode === ground ? next : null);
-      };
-    },
     pause: ms => wait(ms, false),
     hold(on) {
-      clock.hold(on);
+      clock.hold(on); portraits.hold(on);
       // Sprites and held WAAPI tracks sample the same paused clock.
       const video = plates[plateIndex].video;
       if (video.hasAttribute("src")) { if (on) video.pause(); else video.play()?.catch?.(() => {}); }
@@ -666,16 +647,27 @@ export function createStoryVnStage({
     cam(to, who, ms) { return camera.set(to, who, ms); },
     weather: atmosphere.weather, light: atmosphere.light, crowd: atmosphere.crowd,
     picture(beat, species) {
+      if (beat.who === "partner") return false;
       const portrait = beat.type !== "cutin" ? null : beat.who === "aichan"
         ? guidePortrait(actors.get("aichan")?.spec.form)
-        : expressionOf(species, beat.mood) ?? portraitOf(species);
+        : actors.get(beat.who)?.spec.portrait;
       const src = Object.hasOwn(stills, beat.id) ? stills[beat.id] : STORY_VN_STILLS[beat.id]?.file;
+      if (beat.type === "cutin" && !portrait?.src) return false;
       return atmosphere.picture({ ...beat, portrait, src });
     },
     clearPicture: atmosphere.clear, pictureReady: atmosphere.pictureReady, newLine: props.newLine,
     strike: blows.strike, nameEvent: names.name,
-    signal: (from, prompt, answer) => names.signal(from, prompt, actors.get("partner")?.x, answer),
+    signal: (from, prompt, answer, onFirst) => names.signal(from, prompt, actors.get("partner")?.x, answer, onFirst),
     face(key, face) { const actor = actors.get(key); if (actor) setFacing(actor, face); },
+    viewScale: camera.viewScale,
+    // A line can briefly frame part of the cast on the existing ground.
+    // No actor changes parent, logical position or long-term camera target.
+    contactPlane: () => ({ ground, actors, size }),
+    partnerClip(action) {
+      const actor = actors.get("partner");
+      if (actor?.sprite) play(actor, action, { loop: true });
+    },
+    partnerActor: () => actors.get("partner"),
     has: key => actors.has(key),
     keys: () => [...actors.keys()],
     xOf: key => actors.get(key)?.x ?? null,

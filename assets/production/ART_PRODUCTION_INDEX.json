@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 920,
+    "registeredRuntimeBundles": 923,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -9739,6 +9739,19 @@
       "scope": "Nine story illustrations and their layers only. Local review, no commercial clearance."
     },
     {
+      "assetId": "art:story:finale:v1",
+      "manifestPath": "assets/production/story/finale/manifest.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "ORIGINAL_GENERATED_ART_ASSISTANT_REVIEWED",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "assistantReviewed": true,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "maturity": "STORY_FINALE_ORIGINAL_WEBP",
+      "scope": "Three illustrated rescue beats and a counter close-up. Local review only."
+    },
+    {
       "assetId": "art:arena:pb-parts:boss-night",
       "manifestPath": "assets/production/data-arena/pb-pixel-parts/boss-night.json",
       "rightsStatus": "ORIGINAL_CREATED",
@@ -9757,6 +9770,32 @@
       "humanApproved": false,
       "runtimeEligible": true,
       "shippingReady": false
+    },
+    {
+      "assetId": "art:story:props:v1",
+      "manifestPath": "assets/production/story/props/manifest.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "scope": "Story props and zone 1-2 illustrations. Local review only."
+    },
+    {
+      "assetId": "art:story:reactions:v1",
+      "manifestPath": "assets/production/story/reactions.v1.json",
+      "path": "assets/production/story/reactions.png",
+      "rightsStatus": "PROJECT_ORIGINAL",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "source": "Original pixel grid drawn for story stage 1f, 2026-12-21. No external inputs.",
+      "frames": "20x20 nearest, alert question sweat heart note pause anger point grip wave",
+      "sha256": "35d911c6c23f37ef2868dcf7d5df636297d9d1be5a9ad3f2b7316defa6329b37",
+      "bytes": 729
     }
   ]
 }

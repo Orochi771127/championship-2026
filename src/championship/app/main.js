@@ -118,8 +118,8 @@ import { playStoryVnCue } from '../presentation/story/storyVnAudio.js';
 import { storyVnText } from '../text/storyVnText.js';
 import { storyStageText } from '../text/storyStageText.js';
 import { mainLineState, mainLineNeeds, storySceneFade } from '../data/storyMainLine.js';
-import { createStoryStageRun, storyStageScene } from '../data/storyStages.js';
-import { STORY_VN_CHAPTERS, storyVnChapterStates, storyVnRewardKey } from '../data/storyVnCampaign.js';
+import { createStoryStageRun, storyStageScene, storyStageSequence } from '../data/storyStages.js';
+import { STORY_VN_CHAPTERS, storyVnBoardRows, storyVnChapterStates, storyVnRewardKey } from '../data/storyVnCampaign.js';
 import { mountAmbience } from './ui/ambienceLayer.js';
 import {mountInteractiveTutorialPreview,isInteractiveTutorialPreviewLocation,shouldOfferInteractiveTutorial,tutorialGuideLesson} from './interactiveTutorialPreview.js';
 import { assetPrefetcher, createAssetPrefetcher, withPrefetchedTextures } from './assetPrefetch.js';
@@ -1474,7 +1474,7 @@ async function mountRaisingHome() {
     openPatrol: () => { if (app.getScreen() === CHAMPIONSHIP_SCREENS.RAISING_HOME) { app.openBattle(); void openJourney({ tab: 'FEED' }); } },
     firstRunHint: true, // UI entry guidance; its first-use preference is not calendar/save state.
     nextHintDuration: () => consumeRaisingHintDuration(settings.store),
-    storySeen: () => settings.store.get().storyRiftChapter1Seen === true,
+    storySeen: () => storyChapterOneSeen(),
     mountField({ host, recoveryHost, source: fieldSource, onTrainingFrame, onCageBadgeFrame }) {
       let closed = false, attempt = null, effects = null, scene = null, phase = 'loading';
       let residentStates = [], lastFrame = fieldSource.getFrame();
@@ -2326,7 +2326,7 @@ async function openJourney(prefill = null) {
       // GOAL_CHAIN_20261211: what a new player's goal still holds (the story keys, the talent web).
       featureLock: (feature) => heldFeature(feature),
       onTalentsOpen: () => offerModeCards('TALENTS'),
-      story: () => ({ vnStates: storyVnStates(), chapter1Seen: settings.store.get().storyRiftChapter1Seen === true }),
+      story: () => ({ vnStates: storyVnStates(), chapter1Seen: storyChapterOneSeen() }),
       // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208: the tamer hub opens the talent web and switches the builds.
       learnTalent: (id) => app.learnTamerTalent(id),
       respecTalents: () => app.respecTamerTalents(),
@@ -2446,7 +2446,7 @@ async function playFromJourney({ chapterId, zone, map }) {
   }
   let result = null;
   try {
-    result = STORY_VN_CHAPTERS[chapterId] ? await playVnChapter(chapterId, { source: 'journey' }) : await playStoryChapter(chapterId, { source: 'journey' });
+    result = chapterId === 'vn3-hub' ? await openUnionHub({ source: 'journey' }) : STORY_VN_CHAPTERS[chapterId] ? await playVnChapter(chapterId, { source: 'journey' }) : await playStoryChapter(chapterId, { source: 'journey' });
   } catch (error) { console.warn('Journey chapter unavailable', error); }
   if (!result || result.outcome === 'refused' || result.outcome === 'busy') requestArcadeFx(document.body, 'denied', storyRiftMapText('MAP_REFUSED', getLocale()));
   back();
@@ -2567,7 +2567,19 @@ async function startZoneStage(zone, stage, overclock = false, tier = 'NORMAL') {
   const params = { tamer: app.getOpeningState()?.trainerName ?? '', partner: partner?.name ?? '', partnerSpecies: partner?.portrait?.species ?? null };
   const harder = begun.tier !== 'NORMAL';
   const title = journeyText('stage.title', { zone, stage, name: journeyText(`zone.${zone}`) }) + (harder ? `・${journeyText(`tier.${begun.tier}`)}` : '');
-  const run = createStoryStageRun(stageId, parts => playZoneScenes(stageId, title, parts, params));
+  const run = createStoryStageRun(stageId, parts => playZoneScenes(stageId, title, parts, params), {
+    chapter: id => playVnChapter(id, { source: 'victory', cast: params }),
+    hold: async start => {
+      // The arena creates its card synchronously. Keep it out of sight and out of
+      // the focus order through both directors, including the handoff between them.
+      const arena = document.querySelector('.da-root');
+      const visibility = arena?.style.visibility, inert = arena?.inert;
+      if (arena) { arena.inert = true; arena.style.visibility = 'hidden'; }
+      try { return await start(); }
+      catch (error) { console.warn('Story interrupted', error); return { outcome: 'aborted' }; }
+      finally { if (arena) { arena.style.visibility = visibility; arena.inert = inert; } }
+    }
+  });
   if (!await run.enter(begun.introduced, () => {
     if (app.noteCampaignIntroduction(zone, stage)) autosave?.request('campaign-intro');
   })) return;
@@ -2585,7 +2597,7 @@ async function startZoneStage(zone, stage, overclock = false, tier = 'NORMAL') {
     campaign: Object.freeze({ field: begun.field, rivals: begun.rivals, title, mechanic: begun.mechanic ?? null,
       mechanicLabel: begun.mechanic ? Object.freeze({ name: journeyText(`mechanic.${begun.mechanic.id}.name`), rule: journeyText(`mechanic.${begun.mechanic.id}.rule`) }) : null,
       rivalBoost: () => app.getOverclockPercent?.('ZONE') ?? 0 }),
-    beforeReturn: run.leave,
+    afterReturn: run.leave,
     onCampaignResult: (result) => {
       const settled = app.settleCampaignStage(result);
       // A gatekeeper won as the page hides (its fall still playing) settles after this page's own hide save:
@@ -2593,7 +2605,8 @@ async function startZoneStage(zone, stage, overclock = false, tier = 'NORMAL') {
       if (document.visibilityState === 'hidden') autosaveOnHide();
       else autosave?.request('campaign-stage');
       if (!settled) return null;
-      const response = run.result(settled);
+      if (!harder && settled.firstClear && settled.stars > 0 && Number(stage) === 6) saveBeforeReload();
+      const response = run.result({ ...settled, tier: begun.tier });
       if (harder) return tierResult(settled, storyStageText(response.key, getLocale(), params));
       const lines = [storyStageText(response.key, getLocale(), params), journeyText('campaign.best', { stars: settled.best })];
       if (settled.firstClear) lines.push(journeyText('campaign.first', { crystals: settled.crystals.toLocaleString() }));
@@ -4282,7 +4295,7 @@ async function openStoryMap({ chapterId = null, source = 'menu', onClosed = null
   storyMap?.dispose();
   storyMap = createStoryChapterMap({ locale: getLocale(), reducedMotion: prefersReducedMotion(), isSeen: storyNodeSeen,
     vnStateOf: node => storyVnStates().find(state => state.id === node.vnChapterId)?.state ?? 'locked',
-    unlockNote: node => { const row = storyVnStates().find(state => state.id === node.vnChapterId); return row?.lock === 'stage' ? storyStageText('LINE_NEED_STAGE', getLocale(), { stage: row.stage }) : null; },
+    unlockNote: node => { const row = storyVnStates().find(state => state.id === node.vnChapterId); return row?.lock === 'stage' ? storyStageText('LINE_NEED_STAGE', getLocale(), { stage: row.stage }) : row?.previous ? journeyText('chapter.needPrev', { n: row.previous }) : null; },
     castPortrait: species => Number.isSafeInteger(species) ? { species } : null,
     partner: { name: partner?.name ?? '', portrait: partner?.portrait ?? null },
     guideForm: resolveGuideAppearance(settings.store.get().guideAppearance),
@@ -4319,9 +4332,9 @@ function storyTheaterOptions() {
   };
 }
 
-// The 6-6 blackout covers the arena result until the player answers. All other
-// post-win scenes wait for arena teardown so their assets do not share its peak.
+// Zone performances share the chapter theatre and its clock.
 async function playZoneScenes(stageId, title, parts, params) {
+  if (refusedByLostStage()) return { outcome: 'aborted' };
   const layer = document.querySelector('.da-root, .cm-journey');
   const wasInert = layer?.inert;
   if (layer) layer.inert = true;
@@ -4330,7 +4343,10 @@ async function playZoneScenes(stageId, title, parts, params) {
     const director = vnRun = createStoryVnDirector(storyTheaterOptions());
     const part = parts[0];
     const scene = { id: stageId + ':' + part, stageId, part, title,
-      beats: parts.flatMap(key => storyStageScene(stageId, key)),
+      // First entry already owns the plate and cast. Keep the boss entrance on
+      // that stage, without adding a second introduction on retries.
+      beats: storyStageSequence(stageId, parts).concat(
+        part === 'before' && parts.length === 1 ? storyStageScene(stageId, 'entrance') ?? [] : []),
       afterIndex: parts.length > 1 ? storyStageScene(stageId, part).length : null,
       afterFade: storySceneFade(stageId, 'after') };
     const result = await director.playScene(scene, { ...params, nameFade: storySceneFade(stageId, part) });
@@ -4347,10 +4363,15 @@ async function playZoneScenes(stageId, title, parts, params) {
   }
 }
 
+/** Chapter 1 counts as seen on this device's flag or on the save's claim, so a cloud save carries it to any device. */
+function storyChapterOneSeen() {
+  if (settings.store.get().storyRiftChapter1Seen === true) return true;
+  try { return (app?.getGachaClaimedRewards?.() ?? []).includes(storyVnRewardKey(STORY_FIRST_CHAPTER_ID)); } catch { return false; }
+}
 function storyVnStates() {
   let claimed = [];
   try { claimed = app?.getGachaClaimedRewards?.() ?? []; } catch { claimed = []; }
-  const entryOpen = settings.store.get().storyRiftChapter1Seen === true || claimed.some(key => key.startsWith('story:vn1:'));
+  const entryOpen = storyChapterOneSeen();
   // One main line (Owner 2026-12-19): a chapter also waits for the stage won just before it (data/storyMainLine.js).
   let won = new Set();
   try { won = new Set(app.getCampaignFrame().zones.flatMap(zone => zone.stages.filter(stage => stage.stars > 0).map(stage => `${zone.zone}-${stage.stage}`))); } catch { won = new Set(); }
@@ -4361,21 +4382,32 @@ function mainLineNow() {
   const stars = {};
   try { for (const zone of app.getCampaignFrame().zones) for (const stage of zone.stages) stars[`${zone.zone}-${stage.stage}`] = stage.stars; } catch { /* no campaign yet: the line starts at its first step */ }
   return mainLineState({ stars, clearedStory: storyVnStates().filter(state => state.state === 'cleared').map(state => state.id),
-    chapter1Seen: settings.store.get().storyRiftChapter1Seen === true });
+    chapter1Seen: storyChapterOneSeen() });
 }
-async function playVnChapter(chapterId, { source = 'map', from = null } = {}) {
+async function playVnChapter(chapterId, { source = 'map', from = null, cast = null } = {}) {
+  if (refusedByLostStage()) return { outcome: 'aborted', chapterId };
   if (vnRun || storyRun) return Object.freeze({ outcome: 'busy', chapterId });
   const chapter = STORY_VN_CHAPTERS[chapterId];
-  if (!chapter) return Object.freeze({ outcome: 'refused', reason: 'UNKNOWN_CHAPTER', chapterId });
+  if (!chapter || (chapter.request && source !== 'hub')) return Object.freeze({ outcome: 'refused', reason: 'UNKNOWN_CHAPTER', chapterId });
   if (storyVnStates().find(state => state.id === chapterId)?.state === 'locked') return Object.freeze({ outcome: 'refused', reason: 'CHAPTER_LOCKED', chapterId });
-  const partner = storyPartner(view?.storyStage?.getFrame?.() ?? null);
-  if (!partner) return Object.freeze({ outcome: 'refused', reason: 'NO_PARTNER', chapterId });
-  const partnerSpecies = speciesIndexOf(partner.resident.speciesId);
+  if (!cast) {
+    const partner = storyPartner(view?.storyStage?.getFrame?.() ?? null);
+    if (!partner) return Object.freeze({ outcome: 'refused', reason: 'NO_PARTNER', chapterId });
+    cast = { tamer: app.getOpeningState()?.trainerName ?? '', partner: partner.name,
+      partnerSpecies: speciesIndexOf(partner.resident.speciesId), creatureId: partner.resident.creatureId };
+  }
+  // A saved 6-6 star without the last reward means the finale is still available.
+  // Selecting chapter 19 from either map replays the rescue without settling again.
+  if (chapterId === 'vn3-c6' && source !== 'victory' && !from &&
+      !(app.getGachaClaimedRewards?.() ?? []).includes(storyVnRewardKey(chapterId))) {
+    const rescue = await playZoneScenes('6-6', journeyText('stage.title', { zone: 6, stage: 6, name: journeyText('zone.6') }), ['defeat', 'after'], cast);
+    if (rescue.outcome !== 'completed') return rescue;
+  }
   const director = createStoryVnDirector({
     ...storyTheaterOptions(),
     // WAVE_RUN_20261118: every story battle node is a run of waves (about three, the authored foes last).
     runBattle: request => runWaveRun({ mode: 'STORY', encounterId: request.encounterId ?? null, bossPresets: request.presetIndices,
-      partnerInstanceId: partner.resident.creatureId, signal: request.signal }),
+      partnerInstanceId: cast.creatureId, signal: request.signal }),
     // The partner's name fades with the chapter, not with the save (data/storyMainLine.js).
     nameFade: storySceneFade('chapter' + chapter.mapNumber),
     boardItems: unionBoardItems,
@@ -4389,6 +4421,7 @@ async function playVnChapter(chapterId, { source = 'map', from = null } = {}) {
       app.noteStoryRead?.();
       try {
         const reward = app.claimGachaReward?.(key, STORY_VN_CHAPTERS[id]?.reward?.tickets ?? 0);
+        if (id === 'vn3-c6') saveBeforeReload();
         const lines = reward?.diamonds ? [uiText('鑽石 +{n}', { n: reward.diamonds })] : [];
         return { granted: reward?.granted ?? 0, claimedBefore, lines };
       } catch { return { granted: 0, claimedBefore, lines: [] }; }
@@ -4402,9 +4435,9 @@ async function playVnChapter(chapterId, { source = 'map', from = null } = {}) {
   if (typeof setActionPortraitsSuspended === 'function') setActionPortraitsSuspended(root, true);
   if (app) recordSessionScreenMounted(app.getScreen());
   try {
-    const result = await director.play(chapterId, { tamer: app.getOpeningState()?.trainerName ?? '', partner: partner.name, partnerSpecies, from });
+    const result = await director.play(chapterId, { ...cast, from });
     recoveryDiagnostics.record('STORY', { chapterId, source, stage: `vn-${result.outcome}` });
-    if (result.reward?.granted) document.dispatchEvent(new CustomEvent('cm-fx', { detail: { kind: 'purchase', text: uiText('轉蛋券 +{n}', { n: result.reward.granted }) } }));
+    if (source !== 'victory' && result.reward?.granted) document.dispatchEvent(new CustomEvent('cm-fx', { detail: { kind: 'purchase', text: uiText('轉蛋券 +{n}', { n: result.reward.granted }) } }));
     return result;
   } finally {
     vnRun = null;
@@ -4412,7 +4445,7 @@ async function playVnChapter(chapterId, { source = 'map', from = null } = {}) {
     delete root.dataset.storyPlaying;
     delete document.body.dataset.storyStage;
     if (!root.hidden && typeof setActionPortraitsSuspended === 'function') setActionPortraitsSuspended(root, false);
-    clockDriver?.setActive(!root.hidden);
+    if (!dataArenaSession) clockDriver?.setActive(!root.hidden);
     if (app) recordSessionScreenMounted(app.getScreen());
     refreshStatusBar();
   }
@@ -4421,7 +4454,7 @@ async function playVnChapter(chapterId, { source = 'map', from = null } = {}) {
 // hands out the side requests and the chapters to see again; after each one the player is back in the hall until they walk out.
 function unionBoardItems() {
   const t = (key, params) => storyVnText(key, getLocale(), params) ?? key;
-  return storyVnStates().filter(state => state.id.startsWith('vn3-') && !state.hub).map(state => {
+  return storyVnBoardRows(storyVnStates(), storyChapterOneSeen()).map(state => {
     const chapter = STORY_VN_CHAPTERS[state.id], main = !chapter.side;
     return {
       id: state.id, kind: main ? 'main' : 'request', state: state.state,
@@ -5489,7 +5522,7 @@ async function enterWorldMap() {
 
 /** The arena's device key: its screen settings, and whatever an older build kept there. */
 function arenaDevicePort() { try { return createChampionshipDataArenaPort({ storage: window.localStorage }); } catch { return null; } }
-async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResult = null, reopen = null, beforeReturn = null, room = false } = {}) {
+async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResult = null, reopen = null, afterReturn = null, room = false } = {}) {
   stopRanchTitlePreload();
   if (dataArenaSession || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT || !dataArenaButton?.isConnected) return;
   if (refusedByLostStage()) return;
@@ -5512,7 +5545,10 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
     autosave?.request('data-arena');
     syncMusic();
     dataArenaButton.focus({ preventScroll: true });
-    if (reopen) queueMicrotask(() => void openJourney(reopen));
+    if (reopen) queueMicrotask(async () => {
+      await openJourney(reopen);
+      if (journeyView && !vnRun && !dataArenaSession) await afterReturn?.();
+    });
   };
   const recordPort = createArenaRecordPort({ device: arenaDevicePort(), getRecord: () => app.getArenaRecord?.() ?? null,
     setRecord: record => app.setArenaRecord?.(record) === true, onSaved: () => autosave?.request('data-arena-record') });
@@ -5582,7 +5618,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
       sponsor: { begin: (power) => { if (refusedByLostStage()) return null; const result = app.beginArenaSponsorContract?.(power) ?? null;
           showSponsorNotice(result?.ok ? result : null, result?.ok ? null : app.takeSponsorRefusal?.() ?? null); return result; },
         settle: (stats) => { const settled = app.settleArenaSponsorContract?.(stats) ?? null; autosave?.request('data-arena-sponsor'); return settled; } },
-      onExit: beforeReturn ? () => { void beforeReturn().finally(restoreBattle); } : restoreBattle,
+      onExit: restoreBattle,
       // Cyber Gachapon: a manual-battle win settles like an AI win (tickets, and an armed beacon), into the one save.
       onVictory: ({ tournament, partyIds }) => { const won = app?.settleDataArenaWin?.({ tournament, partyIds }); autosave?.request('data-arena-win'); return won; }
     });

@@ -65,19 +65,23 @@ export const mainLineStageBefore = (vnChapterId) => CHAPTER_BY_VN.get(vnChapterI
  *   clearedStory   ids of the story chapters already claimed ('vn1-c1', ...), an array or a Set
  *   chapter1Seen   the rift chapter 1 flag
  * Returns {steps: [{id, kind, done, open}], next: the first step not done (or null), done, total}.
- * Chapter 1 can be watched at any time but never holds a battle back: a new player may go straight into 1-1.
+ * Chapter 1 can be watched at any time and never holds zone 1 back: a new player may go straight into 1-1.
+ * Chapter 2, and everything after it, waits until chapter 1 is seen.
  */
 export function mainLineState({ stars = {}, clearedStory = [], chapter1Seen = false } = {}) {
   const claimed = clearedStory instanceof Set ? clearedStory : new Set(clearedStory ?? []);
+  // A battle can still be the tutorial. Catch up on chapter 1 before reading chapter 2.
+  const intro = chapter1Seen || claimed.has("vn1-c1");
   let clear = true, next = null, done = 0;
   const steps = MAIN_LINE_STEPS.map((step) => {
     const first = step.id === "chapter1";
+    if (step.id === "chapter2" && !intro) clear = false;
     const isDone = step.kind === "stage" ? Number(stars?.[step.id] ?? 0) > 0
       : first ? Boolean(chapter1Seen) : claimed.has(step.play.vnChapterId);
     const row = Object.freeze({ id: step.id, kind: step.kind, done: isDone, open: isDone || clear });
     if (isDone) done += 1;
-    // An unwatched chapter 1 is only "next" while no battle was won yet.
-    else if (next === null && !(first && Number(stars?.["1-1"] ?? 0) > 0)) next = step;
+    // Suggest the intro at the start and again at the end of the tutorial zone.
+    else if (next === null && !(first && (intro || (stars?.["1-1"] > 0 && !stars?.["1-6"])))) next = step;
     if (!isDone && !first) clear = false;
     return row;
   });
@@ -97,7 +101,7 @@ export function mainLineNeeds(state, id) {
   const end = INDEX.get(id);
   for (let i = 0; i < end; i += 1) {
     const step = MAIN_LINE_STEPS[i];
-    if (state.steps[i].done || step.id === "chapter1") continue;
+    if (state.steps[i].done || (step.id === "chapter1" && (end <= INDEX.get("1-6") || mainLineStep(state, "chapter2")?.done || !mainLineStep(state, "1-6")?.done))) continue;
     return Object.freeze(step.kind === "stage" ? { kind: "stage", id: step.id } : { kind: "chapter", id: step.id, number: step.number });
   }
   return null;
