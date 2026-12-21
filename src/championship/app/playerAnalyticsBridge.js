@@ -94,7 +94,7 @@ export function createPlayerAnalyticsBridge({
   let tutorialStage = null, tutorialLesson = 0, tutorialStart = null, tutorialBattle = "none", tutorialSkippedAny = false;
   let lastEggElement = null;
   let firstBattleSessionId = null;
-  const counts = { load_error: 0, runtime_error: 0, save_success: 0, save_error: 0 };
+  const counts = { load_error: 0, runtime_error: 0, save_success: 0, save_error: 0, stage_result: 0 };
   const loadStarts = new Map(), cleanups = [];
   let heartbeatTimer = null;
 
@@ -119,7 +119,8 @@ export function createPlayerAnalyticsBridge({
     if (!active()) return false;
     ensureFreshSession();
     const limit = counts[name] !== undefined ? ANALYTICS_LIMITS[name] : null;
-    if (sent >= ANALYTICS_LIMITS.perPage || (limit !== null && counts[name] >= limit)) {
+    const own = name === "stage_result";
+    if ((!own && sent >= ANALYTICS_LIMITS.perPage) || (limit !== null && counts[name] >= limit)) {
       dropped += 1;
       return false;
     }
@@ -155,7 +156,7 @@ export function createPlayerAnalyticsBridge({
     });
     const event = Object.freeze({ ...sanitized, user });
     if (typeof sink === "function") { try { sink(event); } catch {} }
-    sent += 1;
+    if (!own) sent += 1;
     if (limit !== null) counts[name] += 1;
     return true;
   }

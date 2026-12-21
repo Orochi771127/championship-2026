@@ -122,6 +122,8 @@ export async function mountRaisingFieldPixiPresentation({
   feedbackArt = null,
   signal = null,
   getSelectedTool = () => null,
+  // FIRST_EGG_20261222: whether the goal line is counting taps on the egg right now.
+  isHatchGoal = () => false,
   onTrainingFrame = () => {},
   // AUTO_CARE_3D_20261103: each running machine's countdown tag and recent machine events, in screen px.
   onCageBadgeFrame = () => {},
@@ -680,8 +682,6 @@ export async function mountRaisingFieldPixiPresentation({
 
   // The guided session is over, declined or never offered (its record stays in the frame as `finished`).
   const freePlay = frame => !frame?.tutorial || frame.tutorial.finished === true;
-  const onlyEggs = frame => freePlay(frame) && frame?.residents?.length > 0
-    && frame.residents.every(resident => (source.getActorFrame?.(resident.creatureId)?.speciesIndex ?? 8) < 8);
 
   function attachActorInput(entry, creatureId) {
     entry.root.eventMode = "static";
@@ -699,9 +699,9 @@ export async function mountRaisingFieldPixiPresentation({
         pointerPreview={x:event.global.x,y:event.global.y,touch:event.pointerType==='touch',held:true};
         return;
       }
-      // FIRST_EGG_20261222: while every partner is still an egg, a bare tap is for hatching. Its card would cover the
-      // goal line that counts the taps, so it stays down.
-      if (getSelectedTool() || !onlyEggs(source.getFrame())) source.intents.selectCreature(creatureId);
+      // FIRST_EGG_20261222: while the goal is to hatch the egg, a bare tap is for hatching. Its card would cover the
+      // goal line that counts the taps, so it stays down. Any later egg opens its card as before.
+      if (getSelectedTool() || !freePlay(source.getFrame()) || !isHatchGoal()) source.intents.selectCreature(creatureId);
       drag = {
         creatureId,
         entry,

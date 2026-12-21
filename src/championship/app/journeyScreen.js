@@ -363,6 +363,12 @@ export function createJourneyScreen(host) {
   // 超載認證 (each level one more talent point), a card opens the talent web, three keys switch the talent builds,
   // and the crystal workshop holds its place for the next batch. Lv.50 is never a grey dead page.
   /** A refusal code as a short line (the workshop's and 超頻協議's own codes have their words; others pass through). */
+  /** A chapter opens on the ranch and this page closes, unless it is refused: then the page stays and says why. */
+  function readChapter(key, request) {
+    const refused = host.openStory(request);
+    if (refused?.ok === false && !disposed) { say(reasonText(refused.reason)); requestArcadeFx(key, "denied"); }
+  }
+
   function reasonText(reason) {
     if (!reason) return "";
     const line = t(`reason.${reason}`);
@@ -790,7 +796,7 @@ export function createJourneyScreen(host) {
       const head = el("p", "cm-journey__next-title");
       head.append(glyph("book"), el("span", "cm-journey__next-no", storyStageText("LINE_CHAPTER", getLocale(), { n: nextChapter.number })), el("b", "", words.title));
       const read = button("cm-journey__go cm-arcade-key", storyStageText("LINE_READ", getLocale()), () => {
-        host.openStory({ chapterId: nextChapter.play.vnChapterId ?? nextChapter.play.chapterId, zone: nextChapter.zone });
+        readChapter(read, { chapterId: nextChapter.play.vnChapterId ?? nextChapter.play.chapterId, zone: nextChapter.zone });
       });
       read.dataset.journeyAction = "read-next";
       card.setAttribute("aria-label", storyStageText("LINE_NEXT", getLocale()));
@@ -854,7 +860,7 @@ export function createJourneyScreen(host) {
     for (const chapter of chapters) {
       const key = button("cm-journey__chapter", "", () => {
         if (chapter.state === "locked") { say(chapter.needs?.kind === "stage" ? waitsFor(chapter.needs) : t("chapter.needPrev", { n: journeyChapterNeeds(chapter) })); requestArcadeFx(key, "denied"); return; }
-        host.openStory({ chapterId: chapter.play.vnChapterId ?? chapter.play.chapterId, zone: zone.zone });
+        readChapter(key, { chapterId: chapter.play.vnChapterId ?? chapter.play.chapterId, zone: zone.zone });
       });
       key.dataset.chapter = chapter.id;
       key.dataset.kind = chapter.kind;

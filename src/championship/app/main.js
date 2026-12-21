@@ -1478,7 +1478,7 @@ async function mountRaisingHome() {
     firstRunHint: true, // UI entry guidance; its first-use preference is not calendar/save state.
     nextHintDuration: () => consumeRaisingHintDuration(settings.store),
     storySeen: () => storyChapterOneSeen(),
-    mountField({ host, recoveryHost, source: fieldSource, onTrainingFrame, onCageBadgeFrame }) {
+    mountField({ host, recoveryHost, source: fieldSource, onTrainingFrame, onCageBadgeFrame, isHatchGoal }) {
       let closed = false, attempt = null, effects = null, scene = null, phase = 'loading';
       let residentStates = [], lastFrame = fieldSource.getFrame();
       const residentNotice = createResidentAssetNotice({onChange(){ if (!closed && phase === 'ready') show('ready'); }});
@@ -1596,7 +1596,7 @@ async function mountRaisingHome() {
               stage, source: fieldSource, fieldArt, characterBundle, signal: owner.signal,
               responsiveLayout: RESPONSIVE_LAYOUT_CANDIDATE,
               getLayoutSample: readRaisingLayoutSample, getClearBand: readRaisingClearBand,
-              getSelectedTool: () => toolbar?.getSelectedTool() ?? null, onTrainingFrame, onCageBadgeFrame,
+              getSelectedTool: () => toolbar?.getSelectedTool() ?? null, onTrainingFrame, onCageBadgeFrame, isHatchGoal,
               onResidentAssetState(states) {
                 if (!active(owner)) return;
                 const failed=states.find(s=>s.state==='error');
@@ -2424,6 +2424,8 @@ function closeJourney() {
 function openStoryFromJourney({ chapterId = null, zone = null, map = false } = {}) {
   // One main line (Owner 2026-12-19): a chapter on the route needs no goal of its own; only the chart still does.
   if ((map || !chapterId) && refusedByGoal('STORY')) return;
+  // FIRST_EGG_20261222: a chapter needs a partner on stage. The Journey stays open and says so itself.
+  if (chapterId && !map && chapterId !== 'vn3-hub' && !mainLineActor()) return { ok: false, reason: 'EGG_ONLY' };
   closeJourney();
   app.leaveScreen();
   let tries = 0;
@@ -2560,7 +2562,7 @@ async function startZoneStage(zone, stage, overclock = false, tier = 'NORMAL') {
   if (needs) return { ok: false, reason: 'MAIN_LINE_LOCKED', needs };
   if (vnRun || storyRun || dataArenaSession) return;
   // FIRST_EGG_20261222: while every partner is an egg there is nobody to play it. Nothing is begun, spent or marked.
-  const partner = storyPartner({ residents: app.getRaisingInstances().map(entry => ({ ...entry, creatureId: entry.instanceId })), selection: { creatureId: app.getSelectedCreatureId() } });
+  const partner = mainLineActor();
   if (!partner) return { ok: false, reason: 'EGG_ONLY' };
   const begun = app.beginCampaignStage(zone, stage, tier);
   if (!begun.ok) return begun;
@@ -4233,6 +4235,10 @@ function storyPartner(frame) {
   if (!resident) return null;
   const speciesIndex = speciesIndexOf(resident.speciesId);
   return { resident, name: resident.displayName ? raisingDisplayName(resident) : (speciesIndex !== null ? speciesName(speciesIndex) : ''), portrait: speciesIndex !== null ? { species: speciesIndex } : null };
+}
+/** The same partner read from the save, for a screen that has no ranch behind it (the Journey). */
+function mainLineActor() {
+  return storyPartner({ residents: app.getRaisingInstances().map(entry => ({ ...entry, creatureId: entry.instanceId })), selection: { creatureId: app.getSelectedCreatureId() } });
 }
 async function playStoryChapter(chapterId = STORY_FIRST_CHAPTER_ID, { source = 'menu' } = {}) {
   if (chapterId === STORY_FIRST_CHAPTER_ID) return playVnChapter(chapterId, { source });

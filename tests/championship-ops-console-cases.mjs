@@ -163,3 +163,12 @@ test("Supabase migration 002 defines all telemetry tables/RPCs, revokes anon sel
   assert.match(html, /尚無數據/);
   assert.match(html, /noindex,nofollow/);
 });
+
+test("an empty stage table says why: no data, the missing database part, or the real error", async () => {
+  const { stageTableNotice } = await import("../tools/ops-console/opsConsoleApp.js");
+  assert.equal(stageTableNotice({ ok: true, status: 200 }, []), NO_DATA_LABEL);
+  assert.match(stageTableNotice({ ok: false, status: 404 }, { code: "PGRST202" }), /009_stage_result_event\.sql/);
+  assert.equal(stageTableNotice({ ok: false, status: 403 }, { message: "OPS_ADMIN_REQUIRED" }), "查詢失敗：OPS_ADMIN_REQUIRED");
+  assert.equal(stageTableNotice({ ok: false, status: 401 }, null), "查詢失敗：HTTP 401");
+  assert.equal(stageTableNotice(null, null), "查詢失敗：無法連線");
+});

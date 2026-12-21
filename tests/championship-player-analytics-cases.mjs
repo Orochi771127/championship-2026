@@ -290,7 +290,7 @@ test("every finished main-line fight is recorded, won or lost, and only after th
   const bridgeWith = granted => {
     const consent = createAnalyticsConsentStore({ port: createChampionshipAnalyticsConsentPort({ storage: memoryStorage() }), now: () => Date.parse("2026-12-22T12:00:00Z") });
     if (granted) consent.grantAnalytics({ hasExistingSave: false });
-    const debugSink = createAnalyticsDebugSink();
+    const debugSink = createAnalyticsDebugSink({ max: 1000 });
     const none = () => () => {};
     const bridge = createPlayerAnalyticsBridge({
       app: { getScreen: () => "DATA_ARENA", getInteractiveTutorial: () => ({ stage: "completed", finished: true }), inspectSave: () => ({ present: true }),
@@ -317,6 +317,11 @@ test("every finished main-line fight is recorded, won or lost, and only after th
   assert.deepEqual([lost.stage_tier, lost.active_seconds, lost.first_clear], ["NORMAL", 180, false]);
   assert.deepEqual([won.stage_tier, won.active_seconds, won.first_clear], ["NORMAL", 62, true]);
   assert.equal(rows.at(-1).stage_tier, "APEX");
+  // A page that has used up its 300 other events still records its fights.
+  for (let i = 0; i < 400; i += 1) agreed.bridge.notePurchaseInterest();
+  assert.ok(agreed.bridge.inspect().dropped > 0, "the page's allowance is spent");
+  agreed.bridge.noteStageResult({ stageId: "4-2", outcome: "DEFEAT", activeSeconds: 90 });
+  assert.equal(agreed.rows().at(-1)?.stage_id, "4-2");
   agreed.bridge.dispose();
   const undecided = bridgeWith(false);
   play(undecided.bridge);
@@ -336,7 +341,7 @@ test("the database draft accepts exactly the events the game can send", () => {
   const sql = fs.readFileSync("supabase/migrations/009_stage_result_event.sql", "utf8");
   const list = sql.slice(sql.indexOf("select p_name in ("), sql.indexOf(");", sql.indexOf("select p_name in (")));
   const accepted = new Set([...list.matchAll(/'([a-z_]+)'/g)].map(match => match[1]));
-  assert.deepEqual(Object.keys(ANALYTICS_EVENTS).filter(name => !accepted.has(name)), []);
+  assert.deepEqual([...accepted].sort(), Object.keys(ANALYTICS_EVENTS).sort());
   assert.match(sql, /revoke all on function public\.get_playtest_stage_results\(text, text, int\) from public, anon;/);
   assert.match(sql, /OPS_ADMIN_REQUIRED/);
 });

@@ -82,7 +82,8 @@ test("no dead end: every mark on the map either plays or says which step comes f
   // a tapped chapter plays and brings the player back to the same zone; a locked one says why and stays
   const screen = source("src/championship/app/journeyScreen.js");
   assert.match(screen, /if \(chapter\.state === "locked"\) \{ say\(chapter\.needs\?\.kind === "stage" \? waitsFor\(chapter\.needs\) : t\("chapter\.needPrev", \{ n: journeyChapterNeeds\(chapter\) \}\)\); requestArcadeFx\(key, "denied"\); return; \}/);
-  assert.match(screen, /host\.openStory\(\{ chapterId: chapter\.play\.vnChapterId \?\? chapter\.play\.chapterId, zone: zone\.zone \}\);/);
+  assert.match(screen, /readChapter\(key, \{ chapterId: chapter\.play\.vnChapterId \?\? chapter\.play\.chapterId, zone: zone\.zone \}\);/);
+  assert.match(screen, /const refused = host\.openStory\(request\);\n    if \(refused\?\.ok === false && !disposed\) \{ say\(reasonText\(refused\.reason\)\);/, "with only an egg the page stays and says why");
   assert.match(screen, /chart\.dataset\.journeyAction = "star-map";/);
   const main = source("src/championship/app/main.js");
   assert.match(main, /openStory: \(request\) => openStoryFromJourney\(request\),/);

@@ -366,8 +366,9 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     const id = ranchActors()[0]?.creatureId, box = id ? field.actorScreenRect?.(id) : null;
     return box ? { ...box, x: box.x + fieldHost.offsetLeft, y: box.y + fieldHost.offsetTop } : null;
   };
+  const goalNow = () => typeof getFirstStep === "function" ? eggStepFrame(getFirstStep(), ranchActors()) : null;
   const goalLine = typeof getFirstStep === "function"
-    ? createFirstStepsLine({ doc: root.ownerDocument, getGoal: () => eggStepFrame(getFirstStep(), ranchActors()), eggRect: eggBox,
+    ? createFirstStepsLine({ doc: root.ownerDocument, getGoal: goalNow, eggRect: eggBox,
         onGo: (goal) => { if (goal.go === "EGG") field.focusResident?.(ranchActors()[0]?.creatureId, { reducedMotion: reducedMotion(), center: true }); else openFirstStep?.(goal); },
         onClaim: (goal, element) => claimFirstStep?.(goal, element), takeWelcome: takeGoalWelcome }) : null;
   if (goalLine) fieldFrame.append(goalLine.cue);
@@ -637,7 +638,7 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     lastAutomationSerial=Math.max(lastAutomationSerial,newest);
     return activeNotices.size?Array.from(activeNotices,group=>group.placed):null;
   }
-  const field = await mountField({ host: fieldHost, recoveryHost: root, source: presentation,onTrainingFrame:renderTrainingLabels,onCageBadgeFrame:renderCageBadges });
+  const field = await mountField({ host: fieldHost, recoveryHost: root, source: presentation,onTrainingFrame:renderTrainingLabels,onCageBadgeFrame:renderCageBadges,isHatchGoal:()=>goalNow()?.id==='HATCH_EGG' });
   if (!field || typeof field.render !== "function" || typeof field.dispose !== "function") {
     throw new TypeError("Claude-owned field presenter must expose render(frame) and dispose()");
   }

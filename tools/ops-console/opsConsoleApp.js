@@ -384,14 +384,21 @@ function renderStages(rows, emptyText = NO_DATA_LABEL) {
   clearAndAppend(body, [table]);
 }
 
+/** Why the stage table is empty: nothing yet, the database part is missing, or a real error (login, rights, network). */
+export function stageTableNotice(res, body) {
+  if (res?.ok) return NO_DATA_LABEL;
+  if (res?.status === 404 || body?.code === "PGRST202") return "尚未開啟：資料庫還沒執行 009_stage_result_event.sql";
+  return `查詢失敗：${body?.message || (res ? `HTTP ${res.status}` : "無法連線")}`;
+}
+
 async function fetchSupabaseStages({ trafficClass, appVersion, days }) {
   const res = await fetch(`${authSession.url}/rest/v1/rpc/get_playtest_stage_results`, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: authSession.anonKey, Authorization: `Bearer ${authSession.accessToken}` },
     body: JSON.stringify({ p_traffic_class: trafficClass, p_app_version: appVersion || null, p_days: days })
   }).catch(() => null);
-  const rows = res?.ok ? await res.json().catch(() => null) : null;
-  renderStages(rows, res?.ok ? NO_DATA_LABEL : "尚未開啟：資料庫還沒執行 009_stage_result_event.sql");
+  const body = await res?.json().catch(() => null);
+  renderStages(res?.ok ? body : null, stageTableNotice(res, body));
 }
 
 async function fetchSupabaseDashboard() {

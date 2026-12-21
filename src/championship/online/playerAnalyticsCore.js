@@ -40,6 +40,7 @@ export function resolveAnalyticsServiceConfig({ file = fileConfig } = {}) {
 
 export const ANALYTICS_LIMITS = Object.freeze({
   perPage: 300,
+  stage_result: 200, // an allowance of its own: a long evening of heartbeats must not push the late stages out
   load_error: 10,
   runtime_error: 10,
   save_success: 20,

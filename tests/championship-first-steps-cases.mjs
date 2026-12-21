@@ -189,8 +189,9 @@ test('with no tool in hand a tap on an egg counts, and its card does not cover t
   const field=fs.readFileSync(new URL('../src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js',import.meta.url),'utf8');
   assert.match(field,/completed\.tool === "hand" \? Number\.isInteger\(nativeFrame\) && nativeFrame-completed\.nativeFrame < 10\s*: !completed\.tool && completed\.freePlay\)/);
   assert.match(field,/const freePlay = frame => !frame\?\.tutorial \|\| frame\.tutorial\.finished === true;/,'a declined session leaves a finished record behind');
-  assert.match(field,/if \(getSelectedTool\(\) \|\| !onlyEggs\(source\.getFrame\(\)\)\) source\.intents\.selectCreature\(creatureId\);/);
+  assert.match(field,/if \(getSelectedTool\(\) \|\| !freePlay\(source\.getFrame\(\)\) \|\| !isHatchGoal\(\)\) source\.intents\.selectCreature\(creatureId\);/,'only while the goal is the egg: a later egg opens its card');
   const view=fs.readFileSync(new URL('../src/championship/app/raisingHomeP1RView.js',import.meta.url),'utf8');
-  assert.match(view,/getGoal: \(\) => eggStepFrame\(getFirstStep\(\), ranchActors\(\)\)/);
+  assert.match(view,/const goalNow = \(\) => typeof getFirstStep === "function" \? eggStepFrame\(getFirstStep\(\), ranchActors\(\)\) : null;/);
+  assert.match(view,/getGoal: goalNow,/);assert.match(view,/isHatchGoal:\(\)=>goalNow\(\)\?\.id==='HATCH_EGG'/,'the field asks the same goal the line shows');
   assert.match(view,/goal\.go === "EGG"\) field\.focusResident/,'the key looks at the egg');
 });
