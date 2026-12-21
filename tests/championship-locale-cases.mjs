@@ -379,3 +379,28 @@ test("the Traditional Chinese tables hold no Japanese kana and no Japanese-only 
   }
   assert.ok(seen > 900, `checked ${seen} lines`);
 });
+
+// Owner 2026-12-21: after a 同步之塔 win the 新解鎖 panel listed catalog codes (Rope 3, Shot 2, Analyzer 1,
+// Radar/Search 1, 育成設施 7) in the Chinese game. The panel must name each new shop row from the shop's
+// localized table, and must not list plug-ins, which the shop no longer sells.
+test("the battle result's new-unlock panel names shop rows in the display language and skips plug-ins", async () => {
+  const { readFileSync } = await import("node:fs");
+  const main = readFileSync(new URL("../src/championship/app/main.js", import.meta.url), "utf8");
+  const line = main.split("\n").findIndex((row) => row.includes("unlocks:battleProgressBefore?"));
+  assert.ok(line >= 0, "the result unlock list moved");
+  const block = main.split("\n").slice(line, line + 2).join("\n");
+  assert.match(block, /item\.category!=='PLUGINS'/, "plug-ins must not be listed as new unlocks");
+  assert.match(block, /shopItemName\(item\.shopRecordIndex,/, "unlock names must come from the localized shop table");
+  const shop = JSON.parse(readFileSync(new URL("../src/data/championship/catalogs/shop.r1.json", import.meta.url), "utf8"));
+  const before = getLocale();
+  try {
+    for (const locale of LOCALES) {
+      setLocale(locale);
+      for (const row of shop.records.filter((record) => record.category !== "PLUGINS")) {
+        const name = shopItemName(row.shopRecordIndex);
+        assert.ok(typeof name === "string" && name.length, `${locale}: shop row ${row.shopRecordIndex} has no name`);
+        if (locale !== "en") assert.doesNotMatch(name, /^(Rope|Shot|Wire|Bomb|Mine|Cage|Analyzer|Checker|Radar)\b/, `${locale}: shop row ${row.shopRecordIndex} shows a catalog code`);
+      }
+    }
+  } finally { setLocale(before); }
+});
