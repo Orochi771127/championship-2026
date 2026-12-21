@@ -2636,6 +2636,21 @@ export const TEXT_VI = Object.freeze({
   "大賽報名容量 +{n} G（部分大賽的報名條件，不改變重量）": "Dung lượng đăng ký giải +{n} G (điều kiện của một số giải; trọng lượng không đổi)",
   "放置": "Đặt",
   "耐磨 {n}": "Độ bền {n}",
-  "時鐘 +{n} 秒（{owned}）": "Đồng hồ +{n} giây ({owned})"
+  "時鐘 +{n} 秒（{owned}）": "Đồng hồ +{n} giây ({owned})",
+  "創始禮盒改為購買。": "Hộp Sáng lập giờ là hàng mua.",
+  "已擁有，感謝支持！": "Đã sở hữu. Cảm ơn bạn đã ủng hộ!",
+  "已擁有": "Đã sở hữu",
+  "NT${n} 購買": "Mua NT${n}",
+  "創始禮盒已送達！": "Đã nhận Hộp Sáng lập!",
+  "付款確認中，完成後會自動送達。": "Đang xác nhận thanh toán. Xong sẽ tự gửi đến.",
+  "購買前請先綁定帳號（數碼通行證）。": "Hãy liên kết tài khoản (Thẻ số) trước khi mua.",
+  "NT${n}・信用卡一次付清（綠界科技）": "NT${n} · trả thẻ một lần (ECPay)",
+  "數位內容付款後立即送達，同意後不適用七日解除權。": "Hàng số được gửi ngay; khi đồng ý, quyền hủy trong 7 ngày không áp dụng.",
+  "未滿 18 歲請由家長同意後購買。": "Dưới 18 tuổi: chỉ mua khi có phụ huynh đồng ý.",
+  "同意並付款": "Đồng ý và thanh toán",
+  "先結束進行中的關卡再購買。": "Hãy hoàn thành màn đang chơi trước khi mua.",
+  "付款頁面開不起來，請稍後再試。": "Không mở được trang thanh toán. Hãy thử lại sau.",
+  "刷卡付款・付款後送達": "Trả bằng thẻ · nhận sau khi thanh toán",
+  "內容：{list}": "Gồm: {list}",
+  "賣家：{who}": "Người bán: {who}"
 });
-

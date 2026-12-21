@@ -2410,6 +2410,21 @@ export const TEXT_EN = Object.freeze({
   "大賽報名容量 +{n} G（部分大賽的報名條件，不改變重量）": "Tournament entry capacity +{n} G (needed for some tournaments; your partner's weight doesn't change)",
   "放置": "Place",
   "耐磨 {n}": "Durability {n}",
-  "時鐘 +{n} 秒（{owned}）": "Clock +{n} s ({owned})"
+  "時鐘 +{n} 秒（{owned}）": "Clock +{n} s ({owned})",
+  "創始禮盒改為購買。": "The Founder's Box is now bought, not claimed.",
+  "已擁有，感謝支持！": "Owned. Thank you for your support!",
+  "已擁有": "Owned",
+  "NT${n} 購買": "Buy NT${n}",
+  "創始禮盒已送達！": "Founder's Box delivered!",
+  "付款確認中，完成後會自動送達。": "Confirming payment. It arrives by itself once done.",
+  "購買前請先綁定帳號（數碼通行證）。": "Link an account (Digital Pass) before buying.",
+  "NT${n}・信用卡一次付清（綠界科技）": "NT${n} · one card payment (ECPay)",
+  "數位內容付款後立即送達，同意後不適用七日解除權。": "Digital goods arrive at once; by agreeing, the 7-day cancellation right does not apply.",
+  "未滿 18 歲請由家長同意後購買。": "Under 18: buy only with a parent's consent.",
+  "同意並付款": "Agree and pay",
+  "先結束進行中的關卡再購買。": "Finish the run in progress before buying.",
+  "付款頁面開不起來，請稍後再試。": "The payment page won't open. Try again later.",
+  "刷卡付款・付款後送達": "Card payment · delivered once paid",
+  "內容：{list}": "Contents: {list}",
+  "賣家：{who}": "Seller: {who}"
 });
-

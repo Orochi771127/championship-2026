@@ -103,6 +103,8 @@ import { createLoadProgressView, observeLoadActivity } from './loadProgress.js';
 import { mountPortraitFrame } from './portraitFrame.js';
 import { createHuntLayoutResolver } from './huntLayoutResolver.js';
 import { showChoiceDialog, isChoiceDialogOpen } from './uiDialog.js';
+import { FOUNDER_PAID_PACK } from '../gacha/diamondRewards.js';
+import { PURCHASE_TRADE_NO, createFounderPurchase } from './founderPurchase.js';
 import { openRanchBackpack } from './ranchBackpack.js';
 import { RANCH_JOURNAL_OPEN_EVENT } from './ranchDiscoveryJournal.js';
 // Story theater (Owner 2026-10-28): the rift chapters over the live ranch.
@@ -3681,7 +3683,8 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
   autosave = createAutosaveScheduler({ route: () => (isChoiceDialogOpen() ? null : safeSaveRoute()), onChange: () => refreshStatusBar() });
   // A purchase, a confirmed cage layout or a Database rename asks for a save.
   expeditionSource = createGateHuntPresentationSource(app, { onCommitted: (reason) => autosave?.request(reason),
-    getHuntViewportLayout: () => huntLayout.getLayout(app.getHuntRuntime()) });
+    getHuntViewportLayout: () => huntLayout.getLayout(app.getHuntRuntime()), buyFounderPack: () => buyFounderPack() });
+  startFounderSale();
 
   // One subscription repaints the mounted view; a screen change swaps it.
   unsubscribeExpedition = expeditionSource.subscribe((frame) => {
@@ -4676,6 +4679,45 @@ function onlineService() {
   if (onlineConfig.configured) cloudBackup = createCloudAutoBackup({ service: cloudService, getSaveText: () => cloudRestorePending ? null : localSaveText(),
     onAttention: reason => { if (reason === 'CONFLICT') void showPlayedElsewhere(); else showGameToast(onlineText('reasonSIGNED_OUT'), 6000); } });
   return cloudService;
+}
+// ---- Paid goods (Owner 2026-12-21, choice A): the NT$100 founder box through ECPay (founderPurchase.js) ----
+// ECPay sends the player back with ?purchase=<trade>; it only says "look now and wait a little".
+const PURCHASE_RETURN = (() => {
+  try {
+    const url = new URL(location.href), trade = url.searchParams.get('purchase');
+    if (trade === null) return null;
+    url.searchParams.delete('purchase');
+    history.replaceState(history.state, '', url.href);
+    return PURCHASE_TRADE_NO.test(trade) ? trade : null;
+  } catch { return null; }
+})();
+let founderPurchase = null, purchaseCheckedUser = null, purchaseWatch = null, purchaseReturnPending = PURCHASE_RETURN !== null;
+/** Payments this page may take: production on the official sites, ECPay's stage on this computer only. */
+function openPayments() {
+  const payments = onlineConfig.payments;
+  if (payments?.open !== true) return null;
+  return payments.environment === 'production' || isOriginalLoopbackLocation() ? payments : null;
+}
+function purchases() {
+  founderPurchase ??= createFounderPurchase({ getPayments: openPayments, service: onlineService(), app, product: FOUNDER_PAID_PACK,
+    confirm: showChoiceDialog, toast: showGameToast, save: saveBeforeReload, onDelivered: () => autosave?.request('purchase'),
+    openAccount: () => openSettings(document.querySelector('.cm-toolbar__cell[data-menu-id="SYSTEM"]'), 'data') });
+  return founderPurchase;
+}
+async function buyFounderPack() {
+  if (!openPayments() || refusedByLostStage()) return;
+  await purchases().buy();
+}
+/** Opens the sale on the box and delivers what the account already paid for (on return, and on every sign-in). */
+function startFounderSale() {
+  const payments = openPayments();
+  app?.setFounderSale?.(payments ? { priceTwd: FOUNDER_PAID_PACK.priceTwd, seller: payments.seller } : null);
+  if (!payments) return;
+  if (purchaseReturnPending) { purchaseReturnPending = false; void purchases().collect({ waitForPaid: true }); }
+  purchaseWatch ??= onlineService().subscribe(state => {
+    const user = state.identity?.isAnonymous === false ? state.identity.userId : null;
+    if (user && user !== purchaseCheckedUser) { purchaseCheckedUser = user; void purchases().collect(); }
+  });
 }
 /** Where this save is kept, for the save details; null while accounts are not open. */
 function cloudSaveLine() {

@@ -182,3 +182,103 @@ test("the order table: row security on, players read only their own rows and nev
   assert.match(config, /\[functions\.ecpay-notify\]\s*\nverify_jwt = false/);
   assert.deepEqual(Object.keys(ECPAY_PRODUCTS), ["founder:paid-v1"]);
 });
+
+test('client: the shipped config keeps payments closed; they open only with accounts and a named seller (消保法 §18)', async () => {
+  const { paymentsOf, resolveOnlineServiceConfig } = await import('../src/championship/online/onlineServiceConfig.js');
+  const shipped = resolveOnlineServiceConfig({ runtime: null });
+  assert.equal(shipped.payments.open, false, 'no ECPay account yet');
+  assert.equal(shipped.payments.environment, 'production');
+  const seller = { name: '網線拍檔工作室', address: '臺北市某區某路 1 號', email: 'shop@example.com' };
+  assert.equal(paymentsOf({ enabled: true, seller }, true).open, true);
+  assert.equal(paymentsOf({ enabled: true, seller }, false).open, false, 'accounts off');
+  assert.equal(paymentsOf({ enabled: false, seller }, true).open, false);
+  for (const gap of ['name', 'address', 'email']) assert.equal(paymentsOf({ enabled: true, seller: { ...seller, [gap]: ' ' } }, true).open, false, `no ${gap}`);
+  assert.equal(paymentsOf({ enabled: true, seller: { ...seller, email: 'not-mail' } }, true).open, false);
+  assert.equal(paymentsOf({ enabled: true, environment: 'stage', seller }, true).environment, 'stage');
+  assert.equal(paymentsOf({ enabled: true, environment: 'anything', seller }, true).environment, 'production');
+});
+
+test('client and server agree on the paid box: same product key, the server charges the client price', async () => {
+  const { FOUNDER_PAID_PACK } = await import('../src/championship/gacha/diamondRewards.js');
+  assert.equal(ECPAY_PRODUCTS[FOUNDER_PAID_PACK.product].amount, FOUNDER_PAID_PACK.priceTwd);
+  const main = readFileSync(new URL('../src/championship/app/main.js', import.meta.url), 'utf8');
+  assert.match(main, /environment === 'production' \|\| isOriginalLoopbackLocation\(\)/, 'stage payments open on this computer only');
+  assert.match(main, /save: saveBeforeReload/, 'the save is written before the page leaves for ECPay');
+});
+
+async function purchaseRig({ identity = { isAnonymous: false, simulated: false }, choice = 'buy', saved = true, checkout = null, rows = [] } = {}) {
+  const { createFounderPurchase } = await import('../src/championship/app/founderPurchase.js');
+  const { FOUNDER_PAID_PACK } = await import('../src/championship/gacha/diamondRewards.js');
+  const log = { toasts: [], forms: [], checkouts: 0, account: 0, delivered: [], asked: null, slept: [] };
+  const payments = { environment: 'stage', seller: { name: '賣家名', address: '某地址', email: 'shop@example.com' } };
+  const owned = new Set();
+  const element = tag => ({ tag, children: [], append(...c) { this.children.push(...c); }, submit() { log.forms.push(this); } });
+  const purchase = createFounderPurchase({
+    getPayments: () => payments, product: FOUNDER_PAID_PACK,
+    service: {
+      adapter: async () => ({ currentIdentity: async () => identity }),
+      startCheckout: async product => { log.checkouts += 1; assert.equal(product, 'founder:paid-v1'); return checkout; },
+      paidPurchases: async () => typeof rows === 'function' ? rows() : rows
+    },
+    app: { deliverPurchase: product => { if (owned.has(product)) return { ok: true, delivered: false }; owned.add(product); log.delivered.push(product); return { ok: true, delivered: true }; } },
+    confirm: async dialog => { log.asked = dialog; return choice; },
+    toast: text => log.toasts.push(text), save: () => saved, openAccount: () => { log.account += 1; },
+    doc: { createElement: element, body: { append() {} } }, sleep: async ms => { log.slept.push(ms); }
+  });
+  return { purchase, log };
+}
+const STAGE_FORM = { ok: true, environment: 'stage', tradeNo: 'CP261221120000ABC123', action: 'https://payment-stage.ecpay.com.tw/Cashier/AioCheckOut/V5', fields: { MerchantID: '3002607', CheckMacValue: 'X' } };
+
+test('client: a guest or a signed-out page is sent to bind an account and never reaches the checkout', async () => {
+  for (const identity of [null, { isAnonymous: true }, { isAnonymous: false, simulated: true }]) {
+    const { purchase, log } = await purchaseRig({ identity });
+    assert.equal(await purchase.buy(), 'ACCOUNT_REQUIRED');
+    assert.equal(log.account, 1); assert.equal(log.checkouts, 0); assert.equal(log.forms.length, 0);
+  }
+});
+
+test('client: the purchase sheet names price, contents, the 7-day exception, minors and the seller; no yes, no save, no form', async () => {
+  const asked = await purchaseRig({ choice: 'cancel', checkout: STAGE_FORM });
+  assert.equal(await asked.purchase.buy(), 'CANCELLED');
+  assert.equal(asked.log.checkouts, 0);
+  for (const words of ['NT$100', '名片框', '七日', '18', '賣家名', '某地址', 'shop@example.com']) assert.ok(asked.log.asked.message.includes(words), words);
+  const unsaved = await purchaseRig({ saved: false, checkout: STAGE_FORM });
+  assert.equal(await unsaved.purchase.buy(), 'NOT_SAVED');
+  assert.equal(unsaved.log.checkouts, 0, 'nothing leaves the page before the save is written');
+});
+
+test('client: only a signed form for this environment on ECPay\'s own address is posted', async () => {
+  const ok = await purchaseRig({ checkout: STAGE_FORM });
+  assert.equal(await ok.purchase.buy(), 'LEFT_FOR_ECPAY');
+  assert.equal(ok.log.forms.length, 1);
+  const form = ok.log.forms[0];
+  assert.equal(form.method, 'POST'); assert.equal(form.action, STAGE_FORM.action);
+  assert.deepEqual(form.children.map(c => [c.name, c.value]), [['MerchantID', '3002607'], ['CheckMacValue', 'X']]);
+  for (const bad of [{ ...STAGE_FORM, environment: 'production' }, { ...STAGE_FORM, action: 'https://payment.ecpay.com.tw/Cashier/AioCheckOut/V5' },
+    { ...STAGE_FORM, action: 'https://evil.example/Cashier/AioCheckOut/V5' }, { ...STAGE_FORM, action: 'https://payment-stage.ecpay.com.tw.evil.example/Cashier/AioCheckOut/V5' },
+    { ...STAGE_FORM, action: STAGE_FORM.action + '/../../evil' }, { ...STAGE_FORM, fields: null }, { ...STAGE_FORM, tradeNo: 'x' }, { ok: false, reason: 'PAYMENT_NOT_READY' }, null]) {
+    const rig = await purchaseRig({ checkout: bad });
+    assert.equal(await rig.purchase.buy(), 'CHECKOUT_FAILED', JSON.stringify(bad));
+    assert.equal(rig.log.forms.length, 0);
+  }
+});
+
+test('client: goods come once, only from paid rows of this environment; a return waits for the notice', async () => {
+  const already = await purchaseRig({ checkout: { ok: false, reason: 'ALREADY_OWNED' }, rows: [{ product_key: 'founder:paid-v1', environment: 'stage' }] });
+  assert.equal(await already.purchase.buy(), 'ALREADY_OWNED');
+  assert.deepEqual(already.log.delivered, ['founder:paid-v1'], 'an owner on a new device gets the box');
+  const foreign = await purchaseRig({ rows: [{ product_key: 'founder:paid-v1', environment: 'production' }] });
+  assert.equal((await foreign.purchase.collect()).delivered, false);
+  assert.deepEqual(foreign.log.delivered, [], 'a production row means nothing to a stage page');
+  let looks = 0;
+  const late = await purchaseRig({ rows: () => (++looks >= 3 ? [{ product_key: 'founder:paid-v1', environment: 'stage' }] : []) });
+  assert.equal((await late.purchase.collect({ waitForPaid: true })).delivered, true);
+  assert.deepEqual(late.log.slept, [3000, 8000], 'looked again while the notice was on its way');
+  assert.equal((await late.purchase.collect()).owned, true, 'a second look adds nothing');
+  assert.deepEqual(late.log.delivered, ['founder:paid-v1']);
+  const never = await purchaseRig({ rows: [] });
+  assert.equal((await never.purchase.collect({ waitForPaid: true })).delivered, false);
+  assert.equal(never.log.toasts.length, 1, 'the player is told it is still being confirmed');
+  const offline = await purchaseRig({ rows: () => { throw new Error('offline'); } });
+  assert.equal((await offline.purchase.collect()).delivered, false);
+});

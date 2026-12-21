@@ -190,6 +190,8 @@ export function createLocalSimulationAdapter({
       return () => { set.delete(listener); if (presence.get(matchId) === onPresence) presence.delete(matchId); };
     },
     async deleteMyData() { identity = null; cloud = null; friends.clear(); matches.clear(); return result(true); },
+    async startCheckout() { return result(false, { reason: "CLOUD_NOT_CONFIGURED" }); },
+    async paidPurchases() { return []; },
     dispose() { listeners.clear(); presence.clear(); }
   });
 }

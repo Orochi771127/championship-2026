@@ -53,6 +53,19 @@ export function arenaServerOf(value) {
 }
 
 /**
+ * Paid goods through ECPay (Owner 2026-12-21). Open only with accounts on and a seller the
+ * purchase page can name (消保法 §18: name, address, email). `environment` is the ECPay side
+ * the deployed checkout function runs ("production" unless the config says "stage").
+ */
+export function paymentsOf(value, accountConfigured) {
+  const text = v => typeof v === "string" ? v.trim() : "";
+  const seller = value && typeof value.seller === "object" && value.seller ? value.seller : {};
+  const name = text(seller.name), address = text(seller.address), email = text(seller.email);
+  const open = accountConfigured === true && value?.enabled === true && Boolean(name && address && /^[^\s@]+@[^\s@]+$/.test(email));
+  return Object.freeze({ open, environment: value?.environment === "stage" ? "stage" : "production", seller: Object.freeze({ name, address, email }) });
+}
+
+/**
  * Resolves the effective configuration.
  *
  * Telemetry (`telemetryConfigured` / `telemetryUrl` / `telemetryAnonKey`) is
@@ -100,6 +113,7 @@ export function resolveOnlineServiceConfig({ file = fileConfig, runtime = global
     oauthProviders: Object.freeze(oauthProviders),
     roomCodeLength,
     arenaServer: arenaServerOf(source.arenaServerUrl),
+    payments: paymentsOf(source.payments, accountConfigured),
     source: runtime ? "runtime" : "file"
   });
 }

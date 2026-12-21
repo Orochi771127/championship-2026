@@ -15,7 +15,7 @@ import {GACHA_AUTOMATION_SHARE, GACHA_CHIPS, automationForgePlan, claimGachaBund
   setGachaBondCarry} from '../src/championship/gacha/cyberGacha.js';
 import {AUTOMATION_ITEMS, AUTOMATION_RECIPES, AUTOMATION_RULES, autoFeedAffection, automationEffectLines, cageAutomation,
   royalCopiesByDefinition, royalSleepBonus, royalTotal} from '../src/championship/gacha/ranchAutomation.js';
-import {DIAMOND_REWARDS, FOUNDER_PACK, LAND_EXPANSION, dueDiamondMilestones, founderPackUnlocked, landExpansionTier, landExpansionPrice,
+import {DIAMOND_REWARDS, FOUNDER_PACK, FOUNDER_PAID_PACK, LAND_EXPANSION, dueDiamondMilestones, founderPackUnlocked, landExpansionTier, landExpansionPrice,
   landMemoryBonusG} from '../src/championship/gacha/diamondRewards.js';
 import {PRODUCT_CAGE_CHANNEL_OVERRIDES, getCageTraining, productCageChannels} from '../src/championship/cage/cageEffects.js';
 import {cageUiSummary} from '../src/championship/presentation/cageUiArt.js';
@@ -490,4 +490,53 @@ test('every new string has all four translations and the gachapon stays emoji-fr
     }
   }
   assert.ok(GACHA_CHIPS.length > 0);
+});
+
+test('app: the founder box on sale (Owner 2026-12-21, choice A) holds no diamonds or tickets, is delivered once and closes the free claim', async () => {
+  assert.equal(FOUNDER_PAID_PACK.priceTwd, 100);
+  assert.equal(FOUNDER_PAID_PACK.diamonds, undefined, 'no prepaid points in a paid box');
+  assert.equal(FOUNDER_PAID_PACK.tickets, undefined);
+  assert.deepEqual(FOUNDER_PAID_PACK.items, FOUNDER_PACK.items, 'the same two cores as the free box');
+  const h = harness();
+  const app = h.make();
+  try {
+    await app.newGame();
+    app.setBattleBadges([0]);
+    assert.equal(app.getFounderPack().sale, null, 'no sale until main.js opens payments');
+    app.setFounderSale({priceTwd: FOUNDER_PAID_PACK.priceTwd, seller: {name: 'n', address: 'a', email: 'e@x'}});
+    const view = app.getFounderPack();
+    assert.equal(view.sale.priceTwd, 100);
+    assert.equal(view.diamonds, 0); assert.equal(view.tickets, 0);
+    assert.equal(view.available, true);
+    assert.equal(app.claimFounderPack().reason, 'FOUNDER_PACK_ON_SALE', 'the free claim is gone where the box is sold');
+    assert.equal(app.deliverPurchase('founder:unknown').reason, 'PRODUCT_UNKNOWN');
+    const ticketsBefore = app.getCyberGachaFrame().tickets, diamondsBefore = app.getCageEditFrame().testDiamonds;
+    const first = app.deliverPurchase(FOUNDER_PAID_PACK.product);
+    assert.equal(first.delivered, true);
+    const items = Object.fromEntries(app.getCyberGachaFrame().automation.map(i => [i.id, i.owned]));
+    assert.equal(items['auto:feed-core'], 1); assert.equal(items['auto:clean-core'], 1);
+    assert.equal(app.getCyberGachaFrame().tickets, ticketsBefore, 'no tickets');
+    assert.equal(app.getCageEditFrame().testDiamonds, diamondsBefore, 'no diamonds');
+    assert.ok(h.saved().progression.cyberGacha.claimed.includes(FOUNDER_PAID_PACK.key), 'saved at once');
+    assert.equal(app.hasFounderFrame(), true);
+    assert.equal(app.getBragCardFrame(), 'FOUNDER_GOLD');
+    assert.equal(app.deliverPurchase(FOUNDER_PAID_PACK.product).delivered, false, 'a replay or a second look adds nothing');
+    assert.equal(Object.fromEntries(app.getCyberGachaFrame().automation.map(i => [i.id, i.owned]))['auto:feed-core'], 1);
+    assert.equal(app.getFounderPack().claimed, true); assert.equal(app.getFounderPack().available, false);
+    app.setFounderSale(null);
+    assert.equal(app.claimFounderPack().reason, 'ALREADY_CLAIMED', 'a bought box is never claimed free afterwards');
+  } finally { await app.dispose(); }
+});
+
+test('app: a free founder box already claimed counts as owned when the sale opens', async () => {
+  const h = harness();
+  const app = h.make();
+  try {
+    await app.newGame();
+    app.setBattleBadges([0]);
+    assert.equal(app.claimFounderPack().ok, true);
+    app.setFounderSale({priceTwd: 100, seller: {}});
+    assert.equal(app.getFounderPack().claimed, true);
+    assert.equal(app.getFounderPack().available, false, 'nobody pays for a box they hold');
+  } finally { await app.dispose(); }
 });

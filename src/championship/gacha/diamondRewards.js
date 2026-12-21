@@ -36,6 +36,17 @@ export const FOUNDER_PACK = deepFreeze({
   unlock: "FIRST_TOURNAMENT_MEDAL"
 });
 
+// Owner 2026-12-21 (FOUNDER_PAID_20261221, choice A): the box sold for NT$100 holds no
+// diamonds and no tickets, so it is no prepaid game point. `product` is the server's
+// product key (supabase/functions/_shared/ecpay.mjs), whose price is the one charged.
+export const FOUNDER_PAID_PACK = deepFreeze({
+  key: "founder:paid-v1",
+  product: "founder:paid-v1",
+  priceTwd: 100,
+  items: [["auto:feed-core", 1], ["auto:clean-core", 1]],
+  frame: "FOUNDER_GOLD"
+});
+
 export const diamondRewardKey = Object.freeze({
   story: (chapterId) => `dia:story:${chapterId}`,
   rank: (rank) => `dia:rank:${rank}`,

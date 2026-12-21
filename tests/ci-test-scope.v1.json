@@ -426,6 +426,7 @@
     "tests/championship-p0-p1-tendency-and-identity-cases.mjs",
     "tests/championship-pages-closure-cases.mjs",
     "tests/championship-pages-payload-size-cases.mjs",
+    "tests/championship-paid-ecpay-cases.mjs",
     "tests/championship-partner-grade-cases.mjs",
     "tests/championship-partner-stars-cases.mjs",
     "tests/championship-partner-stats-budget-cases.mjs",
