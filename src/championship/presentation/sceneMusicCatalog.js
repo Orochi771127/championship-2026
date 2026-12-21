@@ -66,7 +66,8 @@ export function musicTrackTitle(id, locale = 'zh-Hant') {
 export function resolveSceneMusic(id, scene, preferences = {}) {
   if (!ORIGINAL_MUSIC_CUES[id]?.loop) return id;
   // Arena routes use these same combat IDs directly, so they share the player's choice.
-  const category = scene ?? (musicChoicesForScene('battle').some(track => track.id === id) ? 'battle' : null);
+  // A boss's second-form track ('arena-rage') is a battle track too: the player's battle choice still wins.
+  const category = scene === 'arena-rage' ? 'battle' : scene ?? (musicChoicesForScene('battle').some(track => track.id === id) ? 'battle' : null);
   const preference = preferences[SCENE_MUSIC_PREFERENCES[category]];
   return musicChoicesForScene(category).some(track => track.id === preference)
     ? preference : category === 'raising'

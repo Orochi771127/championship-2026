@@ -7032,6 +7032,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       for (const beam of state.beams) beam.caster.beam=null;
       for (const list of [state.beams,state.projectiles,state.zones,state.telegraphs,state.shockwaves,state.groundSpikes,state.puddles]) list.length=0;
       for (const key of ['cast','lunge','action','flurry','backstab','leapSlam','grabSlam','tkSlam','burrow','burstShots','metalBrace']) player[key]=null;
+      // A dig cut off here leaves no updater to bring the partner up: surface it, or phase two hides it.
+      player.burrowed=false;
       kitBuffer=null;
       return;
     }

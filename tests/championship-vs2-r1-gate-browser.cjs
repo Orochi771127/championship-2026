@@ -86,11 +86,11 @@ async function runWorldFlow(browser, viewport) {
   assert.equal(await page.locator("canvas[data-renderer='THREE_BOUNDED_GATE_SELECT']").count(), 0,
     `${name}: bounded Gate renderer survived screen disposal`);
   // VS2-R2 replaced the companion party with the recovered loadout structure:
-  // five equipment classes and four plugin positions.
+  // five equipment classes. Plug-in rows left on 2026-12-21: no player can own one.
   assert.equal(await page.locator("[data-equipment-class]").count(), 5,
     `${name}: transition did not reach the Hunt Loadout structure`);
-  assert.equal(await page.locator("[data-plugin-position]").count(), 4,
-    `${name}: the four recovered plugin positions are missing`);
+  assert.equal(await page.locator("[data-plugin-position]").count(), 0,
+    `${name}: plug-in rows came back`);
   await page.screenshot({ path: path.join(SCREENSHOTS, `gate-to-loadout-${name}.png`) });
 
   const keys = await page.evaluate(() => Object.keys(localStorage));

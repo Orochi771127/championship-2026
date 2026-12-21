@@ -163,7 +163,8 @@ function unlockLines(row) {
   const lines = [];
   if (row.gates.length) lines.push(uiText("狩獵場：{names}", { names: formatList(row.gates.map(index => gateName(index))) }));
   if (row.shop.cages.length) lines.push(uiText("商店籠舍：{names}", { names: formatList(row.shop.cages.map(index => shopItemName(index))) }));
-  if (row.shop.tools || row.shop.plugins) lines.push(uiText("狩獵道具 {tools} 項・外掛 {plugins} 項", { tools: row.shop.tools, plugins: row.shop.plugins }));
+  // Plug-ins left the shop for the gachapon (2026-10-29), so a rank never opens one (Owner 2026-12-21).
+  if (row.shop.tools) lines.push(uiText("狩獵道具 {n} 項", { n: row.shop.tools }));
   if (row.titles) lines.push(uiText("頭銜賽 {n} 場", { n: row.titles }));
   if (row.badgeGoods) lines.push(uiText("徽章商品 {n} 項", { n: row.badgeGoods }));
   if (row.cards) lines.push(uiText("技能卡手牌 {n} 張", { n: row.cards }));

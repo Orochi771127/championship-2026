@@ -11,7 +11,7 @@ import { getHuntCatalogItem } from "../loadout/huntEquipmentCatalog.js";
 import {separateGroundFootpoints,canTraverseGroundStep} from '../../field/groundFootpointSeparation.js';
 import { createLassoTracker, lassoContains, LASSO_RULES } from "./ropeLassoGesture.js";
 import { ropeStrokeMissReason } from "./ropeStrokeFeedback.js";
-import { prepareHuntPathSteering, clearHuntPathSteering } from "./huntPathSteering.js";
+import { prepareHuntPathSteering, clearHuntPathSteering, huntEscapeFlow, HUNT_ESCAPE_FLOW } from "./huntPathSteering.js";
 const Q12=4096;
 const FRAME_MS=1000*560190/33513982;
 // OWNER_APPROVED_ADAPTATION 2026-11-03 (hunt four fixes): no partner may freeze.
@@ -132,8 +132,13 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
     }
     // Roaming goals stay above the band the dock covers at the map's bottom edge.
     const limit=((environment?.height??0)-HUNT_FIELD_WATCHDOG.bottomRoamMarginTiles)*8*Q12;
-    if([2,3].includes(a.aiState)&&!a.foodTarget&&!a.seekingFood&&!a.decoyCenter&&!a.followTarget&&limit>0&&a.destinationQ12[1]>limit)
-      a.destinationQ12=[a.destinationQ12[0],limit,0];
+    if([2,3].includes(a.aiState)&&!a.foodTarget&&!a.seekingFood&&!a.decoyCenter&&!a.followTarget&&limit>0){
+      if(a.huntSteer&&environment?.adaptation===HUNT_ESCAPE_FLOW.expansionAdaptation){
+        // Rebuilt maps: the limit moves the walk's goal, never a detour waypoint on the way to it. Rewriting the
+        // waypoint made the walker plan again every tick and circle it for the rest of the hunt (AI review HF-RR1).
+        if(a.huntSteer.finalQ12[1]>limit){const goal=[a.huntSteer.finalQ12[0],limit,0];clearHuntPathSteering(a);a.destinationQ12=goal;}
+      }else if(a.destinationQ12[1]>limit)a.destinationQ12=[a.destinationQ12[0],limit,0];
+    }
   }
   // ULTIMATE on a 幼年期 / 成長期: the rope throws it off and it bolts away.
   const repel=(a,from)=>{
@@ -184,7 +189,10 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
       a.events.push({code:0x23});
     }
   };
+  // HUNT_WILD_FLEE_20261221: built once per hunt (rebuilt maps only); the original grids keep their direction bytes.
+  const escapeFlow=huntEscapeFlow(environment);
   const host={ actors,environment,nextChannel,wildRandom,camera:[0,0],maxCardG,usedG,emit,stopRope,night,
+    escapeTarget:a=>escapeFlow&&!a.tutorialScripted?escapeFlow.nextPointFrom(a.positionQ12[0]/Q12,a.positionQ12[1]/Q12,a):null,
     // OWNER_APPROVED_ADAPTATION, 2026-09-08: initialize scatter's response using
     // ordinary Shot's species value. Seven pellets and the native reaction stay intact.
     scatterResponse:a=>nativeShotSpeciesResponse(a.speciesIndex),
@@ -223,12 +231,22 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
     frame++;
     // Actor requests from the previous tool update precede the next tool tick.
     for(const a of actors){
-      const stun=a.shotShakeTicks,at=slow&&!a.bound&&a.positionQ12?[...a.positionQ12]:null,before=[...a.positionQ12],was17=a.aiState===17;
+      // 緩速 slows a wild's own walk or run, a bound one pulling away included (HUNT_WILD_FLEE_20261221): the movement
+      // the step actually ran, so the first step out of the binding bounce counts (HF-9) and the player's pull, a snap's
+      // recoil, a cave passage, a relocation and a step off the map never do (AI review HF-R3, HF-RR6).
+      const stun=a.shotShakeTicks,at=slow&&a.positionQ12?[...a.positionQ12]:null,before=[...a.positionQ12],was17=a.aiState===17;
+      a.moveMode=null;
       prepareHuntPathSteering(a,environment,{onlyWhenBlocked:true});
       stepNativeWildActor(a,host);
       if(paralysisPercent&&!was17&&a.aiState===17&&!a.tutorialScripted)a.counter=Math.round(a.counter*(100+paralysisPercent)/100); // 穩手
-      if(stunRate>1&&a.shotShakeTicks>stun)a.shotShakeTicks=Math.min(900,stun+Math.round((a.shotShakeTicks-stun)*stunRate));
-      if(at&&a.positionQ12&&!a.bound)for(const i of [0,1])a.positionQ12[i]=at[i]+Math.trunc((a.positionQ12[i]-at[i])*(1-slow));
+      if(stunRate>1&&a.shotShakeTicks>stun){
+        // The hit already copied the stun into the shake clock (AI 9 entry), so the clock takes the same extra
+        // ticks; before, a single hit showed the longer stun and still ended on time (AI audit HF-2).
+        const extra=Math.min(900,stun+Math.round((a.shotShakeTicks-stun)*stunRate))-a.shotShakeTicks;
+        a.shotShakeTicks+=extra;
+        if(extra>0&&a.aiState===9&&a.shake)a.shake={...a.shake,ticks:a.shake.ticks+extra};
+      }
+      if(at&&a.positionQ12&&a.actorActive&&[0,1,3].includes(a.moveMode))for(const i of [0,1])a.positionQ12[i]=at[i]+Math.trunc((a.positionQ12[i]-at[i])*(1-slow));
       watch(a,before);
     }
     // One Q12 position owner, before consumable and rope readers. Proposals

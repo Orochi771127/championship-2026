@@ -113,8 +113,11 @@ test("the gate list preserves ROM identity and the traced initial unlock states"
     assert.equal(gate.displayNameEvidence, "PRODUCT_AUTHORED_TRANSLATION");
     // The entrance fee is compared against Bits at OVL12:0x0210F84C and deducted
     // at 0x0210F874, so it is a real rule, not a number that looks like money.
-    assert.equal(gate.entranceFeeEvidence, "ROM_VERIFIED");
+    // HUNT_GATE_FEES_20261221: four gates charge a product price; the cartridge's fee stays beside it.
+    const product = ["Mine", "Volcano", "Oasis", "Ruins"].includes(gate.biomeId);
+    assert.equal(gate.entranceFeeEvidence, product ? "OWNER_APPROVED_ADAPTATION" : "ROM_VERIFIED");
     assert.ok(Number.isSafeInteger(gate.entranceFeeBits) && gate.entranceFeeBits >= 0);
+    assert.ok(product ? gate.entranceFeeBits < gate.romEntranceFeeBits : gate.entranceFeeBits === gate.romEntranceFeeBits);
     assert.equal(gate.originalFieldMapping, "ROM_VERIFIED");
     assert.match(gate.originalFields.dayFieldId, /^field_hm\d{2}_0[12]$/);
     assert.match(gate.originalFields.nightFieldId, /^field_hm\d{2}_0[12]$/);

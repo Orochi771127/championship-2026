@@ -232,3 +232,24 @@ test('rage release and contact ticks, including the new lamp on impact',()=>{
     ['snuff','RELEASE',81],['snuff','LAND',102],['snuff','LAMP',102]
   ]);
 });
+
+test('a pad dash skips a boss beat as a key or tap does, and the upright track keeps the player\'s battle choice',async()=>{
+  const fs=await import('node:fs');
+  const screen=fs.readFileSync(new URL('../src/championship/app/dataArenaScreen.js',import.meta.url),'utf8');
+  // The interlude used to overwrite the pad's dash, so a pad could skip no intro, transformation or fall.
+  assert.match(screen,/if \(inp\.dash && !padDashWas\) skipInterlude\(\);/);
+  assert.match(screen,/\} else padDashWas=Boolean\(inp\.dash\);/);
+  const {resolveSceneMusic}=await import('../src/championship/presentation/sceneMusicCatalog.js');
+  assert.equal(resolveSceneMusic('last_breath_of_heaven','arena-rage',{}),'last_breath_of_heaven');
+  assert.equal(resolveSceneMusic('last_breath_of_heaven','arena-rage',{battleMusic:'federation_siege'}),'federation_siege');
+  assert.equal(resolveSceneMusic('the_emperors_final_blade',null,{battleMusic:'federation_siege'}),'federation_siege');
+});
+
+test('a partner underground when the first bar empties comes up for phase two',()=>{
+  const {sim,r,p,b}=battle(6,'HARD');
+  p.burrow={phase:'DIVE',t:0,duration:.6,startX:p.x,startY:p.y,destX:p.x+120,destY:p.y,radius:80};p.burrowed=true;
+  r.hp=0;sim.step({});
+  assert.equal(b.action,'TRANSFORM');
+  for(let i=0;i<180;i++)sim.step({});
+  assert.equal(p.burrow,null);assert.equal(p.burrowed,false);
+});
