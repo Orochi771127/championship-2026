@@ -161314,14 +161314,21 @@
       "sha256": "faf39fbe86a0dc8364065c3d4356bc8c0856b13dd4c115c13dc5dc03f2b2cb89",
       "jsonFields": [
         "accountFeaturesEnabled",
+        "address",
         "arenaServerUrl",
         "bindRewardEnabled",
+        "email",
         "emailSignIn",
+        "enabled",
+        "environment",
         "googleSignIn",
+        "name",
         "note",
         "oauthProviders",
+        "payments",
         "roomCodeLength",
         "schemaVersion",
+        "seller",
         "supabaseAnonKey",
         "supabaseUrl"
       ]
