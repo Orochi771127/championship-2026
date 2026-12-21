@@ -65,7 +65,7 @@ import { mountBattleAudioPresentation } from '../presentation/battleAudioPresent
 import { createBattleImpactAudio } from '../presentation/battleFx/battleImpactAudio.js';
 // The battle menu box. Its four faces are ROM_VERIFIED from launcher13.nsbmd;
 // the geometry is original-created, exactly as the Gate world sphere is.
-import { battleMenuLabels, speciesName, raisingDisplayName, starterName, titleEventText, tamerRankName } from "../text/zhHant.js";
+import { battleMenuLabels, speciesName, raisingDisplayName, starterName, titleEventText, tamerRankName, shopItemName } from "../text/zhHant.js";
 import { loadPixiCharacterRuntimeBundle, createPixiAssetScope, onPixiAssetSettled } from "../presentation/pixiCharacterRuntimeBundle.js";
 import { applyQaUnlock, qaUnlockRequested } from "./qaUnlock.js";
 import { listChampionshipGates } from "../gate/gateCatalog.js";
@@ -3332,7 +3332,10 @@ async function mountBattleResult() {
     // a round; the verdict is already recorded when this result mounts.
     exitLabel:tutorial?(await import('../text/interactiveTutorialBattleText.js')).tutorialBattleText().end:chosen?.championship&&app.getChampionshipRun()?.continues?uiText('返回賽事'):undefined,
     statistics:tutorial?null:{battles:record?.battles??null,winPercent:nativeBattleWinPercent(record),titleCount:app.getBattleBadges().length},
-    unlocks:battleProgressBefore?app.getShopFrame().listings.filter(item=>!battleProgressBefore.shopIds.includes(item.shopRecordIndex)).map(item=>({name:uiText(item.displayName)})):[],
+    // Owner 2026-12-21: the 新解鎖 panel showed catalog codes (Rope 3, Radar/Search 1, 育成設施 7) in the Chinese game.
+    // Names come from the shop's own localized table; plug-ins are not sold any more, so they are not listed.
+    unlocks:battleProgressBefore?app.getShopFrame().listings.filter(item=>!battleProgressBefore.shopIds.includes(item.shopRecordIndex)&&item.category!=='PLUGINS')
+      .map(item=>({name:shopItemName(item.shopRecordIndex,uiText(item.displayName))})):[],
     progression,
     // Owner 2026-10-29: 📸 brag card for a won battle, starring the winning partner.
     titles: resultTitles,

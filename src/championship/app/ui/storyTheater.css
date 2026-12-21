@@ -401,7 +401,7 @@ body[data-story-stage="playing"] #cm-root .int-rh2-field-host > :not(canvas, .cm
 .cm-story-map__detail { scroll-padding-bottom: 68px; }
 .cm-story-map__play:disabled { position: static; opacity: 1; }
 @media (orientation: portrait) {
-  .cm-story-map__detail:has(.cm-story-map__play:disabled) { max-height: 54dvh; }
+  .cm-story-map__detail:has(.cm-story-map__play:disabled) { max-height: calc(54 * var(--cm-dvh, 1dvh)); }
 }
 .cm-story-map__play { box-shadow: 0 -6px 8px 2px rgba(22, 14, 52, 0.96); }
 .cm-story-map__play { box-shadow: 0 -14px 18px 6px rgba(22, 14, 52, 0.96); }
