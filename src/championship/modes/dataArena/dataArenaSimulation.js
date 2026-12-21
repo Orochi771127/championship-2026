@@ -4709,8 +4709,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (beam.dead) continue;
       if (c.hp <= 0 || (isRival(c) && !c.active) || state.tournament?.status !== "FIGHT") { endBeam(beam, "CASTER_DOWN"); continue; }
       // AI audit 2026-12-21: sleep or a launch cuts a held beam short, as it cuts a windup or a lunge (it used to keep
-      // hitting for up to 46 frames from a sleeping caster). An online rival's own device reports its beam's end.
-      if (pbRules && !c.remote && ((c.sleep ?? 0) > 0 || c.air)) { endBeam(beam, "INTERRUPTED"); continue; }
+      // hitting for up to 46 frames from a sleeping caster). Online, the caster's own device decides and tells the other
+      // ('x' with bit 2), so both stop the beam.
+      if (pbRules && !c.remote && ((c.sleep ?? 0) > 0 || c.air)) {
+        if (c === player) { tell('x', 'BEAM', 2); tellSoon(); }
+        endBeam(beam, "INTERRUPTED"); continue;
+      }
       beam.t += DT;
       if (beam.t >= beam.duration) { endBeam(beam, "DONE"); continue; }
       if (beam.move.beamSweep && !beam.clash) {
@@ -5667,7 +5671,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (pbRules && rival.air) { rival.vx = rival.vy = 0; rival.dodge = null; rival.dashTimer = 0; return; }
     // Trial chain: inside a link window the rival takes the next move on the route at once (no attack wait).
     // Not while still sliding out of a dodge: a move begun mid-dash would travel with the dash (play-to-end rule).
-    if (pbRules && rival.chain && (rival.dashTimer ?? 0) <= 0 && (!map.basaltPilot || hasSight(rival.x, rival.y, player.x, player.y))) {
+    if (pbRules && rival.chain && (rival.dashTimer ?? 0) <= 0 && !((rival.guardTimer ?? 0) > 0) && (!map.basaltPilot || hasSight(rival.x, rival.y, player.x, player.y))) {
       const link = chainLinkChoice(rival);
       if (link && beginCast(rival, link.id, player.x, player.y)) return;
     }
@@ -6021,6 +6025,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function computePlayerAutoInput(rawInput) {
     const rival = state.rivals[0];
     if (!relayMode || state.controlMode === "MANUAL" || state.tournament?.status !== "FIGHT") return rawInput;
+    // AI audit 2026-12-21: in 3v3 the wait before the next move runs every fight frame, through a dash too, exactly as
+    // the rival's does (updateRival).
+    if (pbRules && player.ai) player.ai.attackDelay -= DT;
     if (!rival || !rival.active || rival.hp <= 0 || player.state !== "NORMAL" || player.hp <= 0) return rawInput;
     const ai = player.ai;
     const out = { ...rawInput };
@@ -6187,15 +6194,16 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           out.fire = true; ai.calledMove = null; return out;
         }
       }
-      ai.attackDelay -= DT;
+      if (!pbRules) ai.attackDelay -= DT;
       if (pbRules && personaOf(player).counter && foeCommitted(rival) && ai.attackDelay > 0.12) ai.attackDelay = 0.12;
-      if (free && state.aiSettings.autoAttack !== false && ai.attackDelay <= 0 && hasSight(player.x, player.y, rival.x, rival.y) && !personaPressing(player, d)) {
+      // AI audit 2026-12-21: not in the frame it decides to guard either (the guard rises in updatePlayer, after this).
+      if (free && !(pbRules && out.guard) && state.aiSettings.autoAttack !== false && ai.attackDelay <= 0 && hasSight(player.x, player.y, rival.x, rival.y) && !personaPressing(player, d)) {
         const basicId = RELAY_ACTION_PROFILES[partner.id]?.basic ?? null;
         // AI audit 2026-12-21: auto play casts its own power move as the rival does. The field's power key used to switch
         // this off (0 power moves in 80 auto matches against the rival's 328); a press still goes first (calledMove).
-        // A zone boss keeps the old auto play (no power move of its own with the field keys on): the bosses were tuned
-        // against it.
-        const ultimateReady = (!bossFight || !relayFieldControls) && relayPowerReady();
+        // A zone boss and the classic rules keep the old auto play (no power move of its own with the field keys on): the
+        // bosses were tuned against it.
+        const ultimateReady = (!relayFieldControls || (pbRules && !bossFight)) && relayPowerReady();
         const playerTaxEl = speciesTaxonomyForId(player.speciesId)?.element ?? null;
         const pick = pickUnifiedMove({
           body: player,
@@ -6811,7 +6819,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
             distance(rival.x, rival.y, player.x, player.y) <= rush.width / 2 + player.radius + ARENA_NET.touchSlack) rush.forceHit = player;
         return;
       }
-      case 'x': if (fighting) interruptAction(rival, String(a).slice(0, 16), Boolean(b), true); return;
+      case 'x':
+        if (!fighting) return;
+        interruptAction(rival, String(a).slice(0, 16), Boolean(b & 1), true);
+        if ((b & 2) && rival.beam && !rival.beam.dead) endBeam(rival.beam, 'INTERRUPTED'); // its beam was cut short there
+        return;
       case 'd': {
         const length = Math.hypot(netNumber(a, -1, 1), netNumber(b, -1, 1));
         if (!fighting || !length) return;

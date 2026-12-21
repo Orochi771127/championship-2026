@@ -10,6 +10,8 @@ import { relayKit } from "../src/championship/modes/dataArena/dataArenaRelay.js"
 import { relayPartner } from "../src/championship/modes/dataArena/dataArenaRelayRoster.js";
 import { arenaPersonality } from "../src/championship/modes/dataArena/dataArenaPersonality.js";
 import { createFlowField } from "../src/championship/modes/dataArena/dataArenaNav.js";
+import { CHAIN_ROUTES, chainLinkTag } from "../src/championship/modes/dataArena/dataArenaChain.js";
+import { arenaDuel } from "./lib/arenaDuel.mjs";
 
 const NEUTRAL = arenaPersonality(0);
 // The rival team is the player's own three with the same four moves (a mirror match).
@@ -176,4 +178,77 @@ test("a mirror match: both sides cast power moves and neither stands idle", () =
     assert.ok(ult.player > 0 && ult.rival > 0, `${side} power moves ${JSON.stringify(ult)}`);
     assert.ok(cast.player > 10 && cast.rival > 10, `${side} moves ${JSON.stringify(cast)}`);
   }
+});
+
+// Review of the first round (independent reviewer, 5 findings): each case below failed on that round.
+test("the classic rules keep auto play off its own power move when the field keys are on", () => {
+  const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", relayRules: "classic", partnerId: TEAM[0], relayReserveId: TEAM[1], relayThirdId: TEAM[2],
+    controlMode: "AUTO", relayFieldControls: true, relayRivalDraft: false, aiDifficulty: "normal", seed: 5 });
+  face(sim, 80, { attackDelay: 10 });
+  for (let f = 0; f < 3; f++) sim.step({});
+  assert.deepEqual(sim.drainEvents().filter((e) => e.type === "ULT_CAST" && e.team === "player").length, 0);
+});
+
+test("auto play does not raise its guard and start its power move in the same frame", () => {
+  let guarded = 0;
+  for (let seed = 1; seed <= 24; seed++) {
+    const sim = mirror(TEAM, { seed });
+    const { p, r } = face(sim, 80, { dashCharges: 0, attackDelay: 10 });
+    p.ai.attackDelay = 0;
+    sim.internals.spawnProjectile({ hits: new Set(), owner: "rival", team: "rival", kind: "BOLT", casterId: r.id, x: p.x + 60, y: p.y, vx: -550, vy: 0, ttl: 2, radius: 9, damage: 2 });
+    sim.step({});
+    const events = sim.drainEvents();
+    const guard = events.some((e) => e.type === "GUARD_START" && e.side === "player"), ult = events.some((e) => e.type === "ULT_CAST" && e.team === "player");
+    if (guard) guarded++;
+    assert.ok(!(guard && ult), `seed ${seed}: guard and power move in one frame`);
+  }
+  assert.ok(guarded > 0, "the auto guard did rise in some seeds (control)");
+});
+
+test("the rival does not link a chain move from behind its guard", () => {
+  const linked = (guard) => {
+    const sim = mirror(TEAM);
+    const { s, p, r } = face(sim, 80, { attackDelay: 10 });
+    p.ai.attackDelay = 10;
+    let route = null;
+    for (const tag of Object.keys(CHAIN_ROUTES)) { const id = r.kit.moves.find((m) => chainLinkTag(tag, m)); if (id) { route = tag; break; } }
+    assert.ok(route, "a chain route for the rival's kit");
+    r.chain = { count: 1, tag: route, actionId: -1, linkActionId: null, until: s.time + 0.6, targetId: p.id };
+    r.guardTimer = guard ? 0.4 : 0;
+    sim.step({});
+    return sim.drainEvents().filter((e) => e.type === "CAST" && e.team === "rival").length;
+  };
+  assert.ok(linked(false) > 0, "without a guard it links (control)");
+  assert.equal(linked(true), 0);
+});
+
+test("the auto player's wait before its next move runs through its own dash, as the rival's does", () => {
+  const sim = mirror(TEAM);
+  const { p, r } = face(sim, 300, { energy: 20, attackDelay: 10 });
+  p.ai.attackDelay = 0.5;
+  sim.step({ dash: true, moveX: 0, moveY: 1 });
+  assert.equal(p.state, "DASH");
+  for (let f = 0; f < 5; f++) sim.step({});
+  assert.ok(p.ai.attackDelay < 0.45, `wait after 6 frames with a dash: ${p.ai.attackDelay}`);
+  assert.ok(r.attackDelay < 10);
+});
+
+test("online: a beam cut short by sleep on its caster's device stops on the other device too", async () => {
+  const duel = await arenaDuel({ seed: 3, control: "MANUAL" });
+  await duel.meet(); await duel.ready();
+  const [a, b] = duel.sides;
+  const fighting = (me) => me.sim?.getState().tournament.status === "FIGHT";
+  for (let i = 0; i < 1200 && !(fighting(a) && fighting(b)); i++) await duel.frame();
+  assert.ok(fighting(a) && fighting(b), "both devices fight");
+  const p = a.sim.getState().player, foe = a.sim.getState().rivals[0];
+  Object.assign(p, { energy: 100, cooldowns: {}, recovery: 0, cast: null, lunge: null });
+  assert.ok(a.sim.internals.beginCast(p, "pb-100", foe.x, foe.y), "beam cast");
+  const there = () => b.sim.getState().rivals[0];
+  for (let i = 0; i < 120 && !(p.beam && there().beam); i++) await duel.frame();
+  assert.ok(p.beam && there().beam, "the beam is out on both devices");
+  b.events.length = 0;
+  p.sleep = 2;
+  for (let i = 0; i < 30; i++) await duel.frame();
+  const ends = b.events.filter((e) => e.type === "BEAM_END" && e.team === "rival").map((e) => e.reason);
+  assert.deepEqual(ends, ["INTERRUPTED"], "the other device ended it as cut short, not at its full length");
 });
