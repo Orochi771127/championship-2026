@@ -19,7 +19,7 @@ import { createSpriteMotion } from "../juicy/spriteMotionPlayer.js";
 import { juicyPortrait } from "../juicy/juicyArt.js";
 import { STORY_VN_SEQUENCES } from "../../data/storyVnCampaign.js";
 import { loadStoryVnMotion } from "./storyVnStage.js";
-import { STORY_HEIGHTS, storyBody, storyFieldScale } from "./storyVnSizing.js";
+import { STORY_HEIGHTS, storyBody, storyFieldScale, storyFieldZoom } from "./storyVnSizing.js";
 
 const SPEED = 0.26; // plate widths per second
 const DEFAULT_WALK = Object.freeze([0.76, 0.95]);
@@ -101,10 +101,13 @@ export function createStoryVnField({
   }
 
   async function body(target, species, { image = null, height = 0.24, walks = false } = {}) {
-    const fit = { width: box().w * 0.3, height: (layout?.height ?? box().h) * height };
+    const shape = { w: box().w, h: layout?.height ?? box().h };
+    const fit = { width: shape.w * 0.3, height: shape.h * height };
+    // The "…"/"!" badge of a figure sits just above its head, however tall the field draws it.
+    const stands = px => target.parentElement?.style.setProperty("--npc-h", `${Math.round(px)}px`);
     if (image) {
       const img = el(doc, "img", "cm-vn-field__image"); img.alt = ""; img.src = image; img.decoding = "async"; img.draggable = false;
-      img.style.height = `${Math.round(fit.height)}px`; target.append(img); return null;
+      img.style.height = `${Math.round(fit.height)}px`; target.append(img); stands(fit.height); return null;
     }
     let motion = null;
     try { motion = species === null || species === undefined ? null : await loadMotion(species); } catch { motion = null; }
@@ -117,7 +120,8 @@ export function createStoryVnField({
         ? await loadMotion(species, { detail: false }).catch(() => motion) : motion;
       if (disposed) return null;
       const metrics = storyBody(species, motion, ranch);
-      const scale = storyFieldScale(motion, metrics, { w: box().w, h: layout?.height ?? box().h }, walks);
+      const scale = storyFieldScale(motion, metrics, shape, walks);
+      stands(metrics.height * scale * metrics.density);
       const sprite = createSpriteMotion({ doc, motion, scale, reducedMotion });
       sprite.element.classList.add("cm-vn-field__sprite");
       target.append(sprite.element); sprite.play(STORY_VN_SEQUENCES.idle);
@@ -126,7 +130,9 @@ export function createStoryVnField({
     const portrait = species === null || species === undefined ? null : portraitOf(species);
     if (portrait?.src) {
       const img = el(doc, "img", "cm-vn-field__image"); img.alt = ""; img.src = portrait.src; img.decoding = "async"; img.draggable = false;
-      img.style.height = `${Math.round(fit.height * 0.85)}px`; target.append(img);
+      // A creature whose pages did not load keeps its stage ratio (and a baby its band) on the same field zoom.
+      const tall = storyBody(species).height * storyFieldZoom(shape);
+      img.style.height = `${Math.round(tall)}px`; target.append(img); stands(tall);
     }
     return null;
   }

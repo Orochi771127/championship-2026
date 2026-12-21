@@ -326,13 +326,16 @@ test("on a walkable map, a tamer's partner is labelled as its stage tag, never a
 test("on a walkable map, every figure takes its stage ratio, and a baby no longer fills its box", async () => {
   const field = readFileSync(new URL("../src/championship/presentation/story/storyVnField.js", import.meta.url), "utf8");
   assert.match(field, /const metrics = storyBody\(species, motion, ranch\);/);
-  assert.match(field, /const scale = storyFieldScale\(motion, metrics, \{ w: box\(\)\.w, h: layout\?\.height \?\? box\(\)\.h \}, walks\);/);
+  assert.match(field, /const shape = \{ w: box\(\)\.w, h: layout\?\.height \?\? box\(\)\.h \};/);
+  assert.match(field, /const scale = storyFieldScale\(motion, metrics, shape, walks\);/);
   assert.match(field, /walker\.sprite = await body\(walker\.body, partnerSpecies, \{ walks: true \}\);/);
   // Measured on the real pages: one zoom for the field, so a baby (the four the review found tallest among them) and an
   // egg stand below the registrar's partner (88) in both shapes of the screen, and grown partners keep their ratio.
-  const localFetch = async url => { const text = readFileSync(decodeURIComponent(new URL(url).pathname.slice(1)), "utf8");
+  // The pages are served from the repo root, on any system (a Linux path has no drive letter to keep).
+  const root = new URL("../", import.meta.url);
+  const localFetch = async url => { const text = readFileSync(new URL("." + decodeURIComponent(new URL(url).pathname), root), "utf8");
     return { ok: true, status: 200, text: async () => text, json: async () => JSON.parse(text) }; };
-  const load = (s, o = {}) => loadStoryVnMotion(s, { href: new URL("../championship.html", import.meta.url).href.replace(/^file:\/\/\//, "http://127.0.0.1/"), fetchImpl: localFetch, ...o });
+  const load = (s, o = {}) => loadStoryVnMotion(s, { href: "http://127.0.0.1:8811/championship.html", fetchImpl: localFetch, ...o });
   const tall = async (s, shape, walks = false) => {
     const motion = await load(s), ranch = motion.reviewed && !Object.hasOwn(STORY_HEIGHTS, s) ? await load(s, { detail: false }).catch(() => motion) : motion;
     const m = storyBody(s, motion, ranch);
@@ -347,6 +350,9 @@ test("on a walkable map, every figure takes its stage ratio, and a baby no longe
     const idle = await tall(220, shape), walking = await tall(220, shape, true);
     assert.ok(walking.px < idle.px);
   }
+  // A figure tells its "…"/"!" badge how tall it stands, and a creature whose pages failed keeps its ratio.
+  assert.match(field, /stands\(metrics\.height \* scale \* metrics\.density\);/);
+  assert.match(field, /const tall = storyBody\(species\)\.height \* storyFieldZoom\(shape\);/);
   // A bust or a stalled load reads the band too, and an egg's floor shadow follows its smaller shell.
   assert.ok(Math.abs(storyBody(21).ratio - storySmallRatio(21, 1)) < 1e-9 && storyBody(21).ratio < 0.8);
   assert.equal(storyBody(88).ratio, 1);
