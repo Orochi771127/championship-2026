@@ -13,7 +13,8 @@ import { huntEscapeFlow, prepareHuntPathSteering, HUNT_ESCAPE_FLOW } from '../sr
 
 const Q = 4096;
 const expansions = JSON.parse(fs.readFileSync('src/data/championship/catalogs/hunt-art-expansions-20261023.json', 'utf8'));
-const liveMaps = Object.keys(expansions.environments).filter((id) => id.endsWith('_01'));
+// Every rebuilt variant (_01 and _02) is played (AI review HF-R6: the sweep used to skip the _02 maps).
+const liveMaps = Object.keys(expansions.environments);
 const controllers = () => ({ obstacle: 0, secondaryBlocked: false, sideEffectsClosed: true });
 const cellToward = (pos, [px, py]) => {
   const dx = px * Q - pos[0], dy = py * Q - pos[1], l = Math.hypot(dx, dy);
@@ -23,12 +24,13 @@ const walker = (px, py) => ({ positionQ12: [px * Q, py * Q, 0], destinationQ12: 
   pull13: 0, followFlag: 0, followTarget: 0, distanceAccumulatorQ12: 0, facing: 1, terrainPose: 7 });
 
 // Run a bound wild (mode 3, nobody pulling) from a tile; 'reach' on an escape cell, 'stuck' after 30 still ticks.
-function runAway(env, flow, tx, ty) {
+function runAway(env, flow, tx, ty, ticks = 2400) {
   let s = walker(tx * 8 + 4, ty * 8 + 4), still = 0;
-  for (let t = 0; t < 2400; t++) {
+  const memo = {};
+  for (let t = 0; t < ticks; t++) {
     const tile = [Math.trunc((s.positionQ12[0] >> 12) / 8), Math.trunc((s.positionQ12[1] >> 12) / 8)];
     if (env.readDirectionCell(...tile).escapeBoundary) return { result: 'reach', tile };
-    const target = flow ? flow.nextPointFrom(s.positionQ12[0] / Q, s.positionQ12[1] / Q) : null;
+    const target = flow ? flow.nextPointFrom(s.positionQ12[0] / Q, s.positionQ12[1] / Q, memo) : null;
     const cell = target ? cellToward(s.positionQ12, target) : null;
     const before = s.positionQ12;
     s = stepNativeHuntMovement(s, 3, { width: env.width, height: env.height, readTerrain: env.readTerrain,
@@ -39,14 +41,21 @@ function runAway(env, flow, tx, ty) {
 }
 
 test('on every live hunt map a bound wild runs to an escape cell instead of into a wall', () => {
-  let oldReach = 0, oldRuns = 0;
+  let oldReach = 0, oldRuns = 0, pockets = 0;
   for (const id of liveMaps) {
     const env = createNativeHuntEnvironment(expansions.environments[id]), flow = huntEscapeFlow(env);
     assert.ok(flow, id + ' has an escape route');
     const caves = new Set((env.caveGroups ?? []).flatMap((g) => g.caves.flatMap((c) => c.anchorTiles.map((t) => t.join(',')))));
     let runs = 0, reached = 0, intoCave = 0;
     for (let ty = 2; ty < env.height; ty += 12) for (let tx = 2; tx < env.width; tx += 12) {
-      if (env.isBlocked(tx, ty) || env.readDirectionCell(tx, ty).escapeBoundary || flow.distanceAt(tx, ty) === null) continue;
+      if (env.isBlocked(tx, ty) || env.readDirectionCell(tx, ty).escapeBoundary) continue;
+      if (flow.distanceAt(tx, ty) === null) {
+        // A pocket with no way out (AI review HF-R5): the wild keeps running its pocket instead of pressing a wall.
+        if (!flow.inPocket(tx, ty)) continue;
+        pockets++;
+        assert.equal(runAway(env, flow, tx, ty, 600).result, 'wander', `${id}: a bound wild in a pocket at ${tx},${ty} keeps moving`);
+        continue;
+      }
       runs++;
       const run = runAway(env, flow, tx, ty);
       assert.notEqual(run.result, 'stuck', `${id}: a bound wild from tile ${tx},${ty} presses into a wall`);
@@ -60,6 +69,7 @@ test('on every live hunt map a bound wild runs to an escape cell instead of into
   }
   // The old direction bytes, for the record: most runs ended against a wall (2026-12-21: 36 % reached).
   assert.ok(oldReach / oldRuns < 0.5, `old bytes reached ${oldReach}/${oldRuns}`);
+  assert.ok(pockets > 50, `pockets were sampled too (${pockets})`);
 });
 
 test('the route aims for a cave where one can be reached, and the original grids keep their own bytes', () => {
@@ -74,10 +84,11 @@ test('the route aims for a cave where one can be reached, and the original grids
   assert.equal(HUNT_ESCAPE_FLOW.expansionAdaptation, expansions.environments.field_hm01_01.adaptation ?? expansions.adaptation);
 });
 
+// A small rebuilt-map field (the original grids keep their late detour, HF-R4).
 function grid(width, height, blocked) {
   const cells = new Uint8Array(width * height);
   for (const [x0, y0, x1, y1] of blocked) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) cells[y * width + x] = 1;
-  const env = { width, height, reads: 0, camera: [0, 0], readAttribute: () => 0, queryControllers: controllers,
+  const env = { adaptation: HUNT_ESCAPE_FLOW.expansionAdaptation, width, height, reads: 0, camera: [0, 0], readAttribute: () => 0, queryControllers: controllers,
     readTerrain(x, y) { env.reads++; return x < 0 || y < 0 || x >= width || y >= height ? 1 : cells[y * width + x]; } };
   return env;
 }
@@ -262,4 +273,195 @@ test('tools answer the cave: a wire across the mouth holds a bound wild out, a s
   for (let t = 0; t < 600 && !ate; t++) { controls.tick(frame); ate = a.aiState === 5; }
   assert.ok(ate, 'it goes to eat');
   assert.ok(Math.hypot(a.positionQ12[0] / Q - (mx * 8 + 4), a.positionQ12[1] / Q - (my * 8 + 4)) > 48, 'away from the cave mouth');
+});
+
+// ---------------------------------------------------------------- AI review of the final diff (HF-R1..HF-R6)
+const FRAME = 1000 * 560190 / 33513982;
+const itemsById = async (...ids) => {
+  const { HUNT_EQUIPMENT_ITEMS } = await import('../src/championship/hunt/loadout/huntEquipmentCatalog.js');
+  return ids.map((id) => HUNT_EQUIPMENT_ITEMS.find((i) => i.itemId === `championship:2026:hunt-item:${id}`));
+};
+// One wild from the native pool on a field, with the real field controls; `draws` logs every native channel read.
+async function wildField(environment, x, y, { slow = 0, speed = Q, items = [], sample = () => 51 } = {}) {
+  const { createNativeHuntFieldControls } = await import('../src/championship/hunt/capture/nativeHuntFieldControls.js');
+  const pool = JSON.parse(fs.readFileSync('docs/research/HUNT_INDIVIDUAL_POOL_CPU_CHECK_2026-09-06.json', 'utf8')).poolVectors[0];
+  const individual = structuredClone(pool.records[0]), draws = [];
+  const record = { speciesIndex: individual.fields['000'], individual, positionQ12: [x * Q, y * Q, 0], facing: 1,
+    ai: { state: 1, speedQ12: speed, field054: 1, field1e0: 0, field1d8: 600000 } };
+  const controls = createNativeHuntFieldControls({ environment, records: [record], wildIds: ['w'], maxCardG: 32, boosts: { slow },
+    rng: { next: (channel) => { draws.push(channel); return sample(channel); } }, consumeItem: () => ({ ok: true, owned: 9 }),
+    loadout: { getSelectedEquipment: () => items.map((i) => ({ ...i, quantity: 10 })) } });
+  const a = controls.actors[0];
+  return { controls, a, draws, at: () => [a.positionQ12[0] / Q, a.positionQ12[1] / Q], tick: (n = 1) => { for (let i = 0; i < n; i++) controls.tick(FRAME); } };
+}
+// The wild tied and the rope taken up; `pull(dx)` holds the finger dx native px from it for one tick.
+async function heldWild(environment, x, y, slow = 0) {
+  const f = await wildField(environment, x, y, { slow, items: await itemsById('rope-iii') });
+  f.a.events.push({ code: 0x23 }); f.tick(8);
+  assert.equal(f.a.aiState, 8); assert.ok(f.a.bound);
+  assert.equal(f.controls.selectTool('ROPE'), true);
+  f.controls.pointerDown(f.at()[0] * 2, (f.at()[1] - 10) * 2);
+  assert.ok(f.controls.getState().rope, 'the rope is in hand');
+  f.pull = (dx, dy = -10) => { f.controls.pointerMove((f.at()[0] + dx) * 2, (f.at()[1] + dy) * 2); f.tick(); };
+  return f;
+}
+const hm01 = () => createNativeHuntEnvironment(expansions.environments.field_hm01_01);
+
+test('the live controller really steers: from HM01 tile 34,14 a tied wild reaches the north cave; on the old bytes it does not (HF-R6)', async () => {
+  const run = async (environment) => {
+    const f = await wildField(environment, 276, 116);
+    f.a.events.push({ code: 0x23 });
+    let t = 0;
+    while (t < 180 && !f.a.passage) { f.tick(); t++; }
+    return { t, from: f.a.passage?.from ?? null, draws: f.draws };
+  };
+  const live = await run(hm01());
+  assert.equal(live.from, 'hm01-cave-north', 'it went into the north cave');
+  assert.ok(live.t < 180, `before the 180-tick watchdog (${live.t})`);
+  assert.deepEqual(live.draws, [0xB3, 0xB3], 'and drew only the native escape pair');
+  const { adaptation, ...oldBytes } = hm01();
+  assert.ok(adaptation);
+  const old = await run(oldBytes);
+  assert.equal(old.from, null, 'the stale direction bytes never get it there');
+});
+
+test('an escape lets go of all the rope held: after a held pull the wild walks at full speed (HF-R1)', async () => {
+  const { nativeHuntGroundSpacingEligible } = await import('../src/championship/hunt/capture/nativeHuntFieldControls.js');
+  const f = await heldWild(hm01(), 284, 68);
+  for (let i = 0; i < 160 && !f.a.passage; i++) f.pull(60);   // a normal pull, held all the way into the cave
+  assert.ok(f.a.passage, 'it got into the north cave');
+  assert.equal(f.controls.getState().rope, null, 'the rope came off at the mouth');
+  f.controls.pointerUp(600, 120); f.tick(142);
+  assert.equal(f.a.passage ?? null, null); assert.equal(f.a.aiState, 1);
+  assert.deepEqual([f.a.bound, f.a.pull11, f.a.pull13], [0, 0, 0], 'nothing of the pull is left');
+  assert.equal(nativeHuntGroundSpacingEligible(f.a), true, 'it keeps its distance from others again');
+  const [x, y] = f.at();
+  Object.assign(f.a, { aiState: 2, destinationQ12: [x * Q, (y + 32) * Q, 0] });
+  f.tick(10);
+  assert.ok(Math.abs(f.at()[1] - y - 10) < 0.5, `ten free steps cover ten pixels, not five (${(f.at()[1] - y).toFixed(1)})`);
+  // HM15 has no cave: it gets away over the map edge, just as untied.
+  const e = await heldWild(createNativeHuntEnvironment(expansions.environments.field_hm15_01), 316, 36);
+  for (let t = 0; t < 130 && e.a.bound; t++) e.pull(60);
+  assert.deepEqual([e.a.bound, e.a.pull13, !!e.controls.getState().rope], [0, 0, false]);
+});
+
+test('緩速 slows only the wild\'s own steps: a snap\'s recoil and the step out of a cave stay whole (HF-R3)', async () => {
+  const ground = { width: 128, height: 128, readTerrain: () => 0, isBlocked: () => false, readDirectionCell: () => ({ targetQ12: [Q, 0, 0], blendQ12: Q }) };
+  const recoil = async (slow) => {
+    const f = await heldWild(ground, 300, 300, slow);
+    f.pull(100, 0); f.pull(200, 0);
+    assert.ok(f.controls.getState().snap, 'the rope snapped');
+    const last = f.at()[0]; f.tick();
+    return f.at()[0] - last;
+  };
+  const plain = await recoil(0);
+  assert.ok(plain > 8, `a snap throws the wild back (${plain} px)`);
+  assert.equal(await recoil(0.5), plain, 'by the same distance under 緩速');
+  const exit = async (slow) => {
+    const f = await wildField(hm01(), 284, 68, { slow });
+    f.a.events.push({ code: 0x23 });
+    for (let t = 0; t < 100 && !f.a.passage; t++) f.tick();
+    assert.ok(f.a.passage);
+    for (let t = 0; t < 400 && f.a.passage; t++) f.tick();
+    return f.at();
+  };
+  assert.deepEqual(await exit(0.5), await exit(0), 'it comes out at the mouth itself under 緩速 too');
+});
+
+test('a detour waypoint is never taken for the meal: the wild eats at the meat, not through a wall (HF-R2)', async () => {
+  const { nativeHuntInitialSpeed } = await import('../src/championship/hunt/capture/nativeHuntActorInitialization.js');
+  const { nativeHuntSpeciesByIndex } = await import('../src/championship/hunt/capture/nativeHuntSources.js');
+  const f = await wildField(hm01(), 404, 140, { items: await itemsById('meat-00'), sample: () => 1 });
+  f.a.satiety = 0; f.a.individual.fields['018'] = 4;
+  f.a.speedQ12 = nativeHuntInitialSpeed(nativeHuntSpeciesByIndex(f.a.speciesIndex), 4);
+  assert.equal(f.controls.selectTool('ENTRAP'), true);
+  f.controls.pointerDown(968, 280); f.controls.pointerUp(968, 280);   // meat at native (484,140), a rock between
+  let detoured = false, bite = null;
+  for (let t = 0; t < 400 && bite === null; t++) {
+    f.tick(); detoured ||= !!f.a.huntSteer;
+    if (f.a.satiety > 0) bite = Math.hypot(f.at()[0] - 484, f.at()[1] - 140);
+  }
+  assert.ok(detoured, 'the way to the meat needed a detour');
+  assert.ok(bite !== null, 'it ate');
+  assert.ok(bite < 20, `at the meat (${bite.toFixed(1)} px away), not from the far side of the rock`);
+});
+
+test('the original 128 grids keep their walk step for step: no early detour there (HF-R4)', async () => {
+  const f = await wildField(resolveNativeHuntEnvironment('field_hm01_01'), 404, 124);
+  Object.assign(f.a, { aiState: 2, destinationQ12: [468 * Q, 124 * Q, 0] });
+  f.tick();
+  assert.deepEqual(f.at(), [405, 124], 'the native first step');
+  assert.equal(f.a.huntSteer ?? null, null, 'no detour planned before it is held up');
+});
+
+test('a wild with no way out keeps running its pocket instead of standing at a wall (HF-R5)', async () => {
+  const env = createNativeHuntEnvironment(expansions.environments.field_hm09_01), flow = huntEscapeFlow(env);
+  assert.ok(flow.pocketTiles > 1000, `the Mine map has pockets no cave or edge can be reached from (${flow.pocketTiles} tiles)`);
+  let start = null;
+  for (let y = 2; y < env.height - 2 && !start; y++) for (let x = 2; x < env.width - 2 && !start; x++) {
+    if (!flow.inPocket(x, y)) continue;
+    let open = true;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) open &&= !env.isBlocked(x + dx, y + dy);
+    if (open) start = [x * 8 + 4, y * 8 + 4];
+  }
+  const f = await wildField(env, ...start);
+  f.a.events.push({ code: 0x23 });
+  let still = 0, longest = 0, travelled = 0;
+  for (let t = 0; t < 400; t++) {
+    const before = f.at();
+    f.tick();
+    const step = Math.hypot(f.at()[0] - before[0], f.at()[1] - before[1]);
+    travelled += step;
+    still = f.a.aiState === 8 && step === 0 ? still + 1 : 0;
+    longest = Math.max(longest, still);
+  }
+  assert.ok(longest < 20, `it never stands still for long (${longest} ticks)`);
+  assert.ok(travelled > 200, `it keeps running (${travelled.toFixed(0)} px)`);
+});
+
+test('a real hunt on the rebuilt maps: a tied wild runs into a cave, comes out untied and can be lassoed again (HF-R6)', async () => {
+  const { createChampionshipStandaloneApp } = await import('../src/championship/app/championshipStandaloneApp.js');
+  const saved = new Map(), storage = { getItem: (k) => saved.get(k) ?? null, setItem: (k, v) => saved.set(k, v), removeItem: (k) => saved.delete(k) };
+  const app = createChampionshipStandaloneApp({ storage, locks: null,
+    catalog: JSON.parse(fs.readFileSync('src/data/championship/catalogs/creature-species.r1.json', 'utf8')),
+    cages: JSON.parse(fs.readFileSync('docs/contracts/championship/raising-home-presentation.v1.json', 'utf8')).cages,
+    rngClock: () => ({ hour: 13, minute: 20, second: 50 }), huntExpansionLoader: async () => expansions });
+  try {
+    await app.newGame(); app.openGate(); app.selectGate(app.getGates().find((g) => g.biomeId === 'Grass').gateId); app.confirmGate();
+    await app.beginHunt();
+    assert.equal(app.getHuntEntryError(), null);
+    const runtime = app.getHuntRuntime();
+    const env = createNativeHuntEnvironment(expansions.environments[runtime.world.artFieldId]), flow = huntEscapeFlow(env);
+    assert.equal(runtime.world.widthTiles, env.width, 'the hunt runs on the rebuilt map');
+    assert.ok(flow && env.caveGroups?.length, 'the rebuilt Grass map, with its caves');
+    runtime.selectTool('ROPE'); runtime.tick(FRAME);
+    const tile = (w) => [Math.floor(w.worldX / 16), Math.floor(w.worldY / 16)];
+    const near = runtime.getWildCreatures().map((w) => ({ w, d: flow.distanceAt(...tile(w)) })).filter((r) => r.d > 0)
+      .sort((p, q) => p.d - q.d)[0];
+    const at = () => runtime.getWildCreatures().find((w) => w.wildId === near.w.wildId);
+    const lasso = () => {
+      runtime.selectTool('ROPE');
+      for (let i = 0; i < 16; i++) {
+        const t = at(); if (!t) return false;
+        const angle = i / 16 * Math.PI * 2, p = [t.worldX + 70 * Math.cos(angle), t.worldY - 10 + 70 * Math.sin(angle)];
+        if (i === 0) runtime.toolPointerDown(...p); else runtime.toolPointerMove(...p);
+        runtime.tick(FRAME);
+      }
+      const t = at(); if (t) runtime.toolPointerUp(t.worldX + 70, t.worldY - 10); runtime.tick(FRAME);
+      for (let i = 0; i < 35 && !at()?.bound; i++) runtime.tick(FRAME);
+      return !!at()?.bound;
+    };
+    let tied = false;
+    for (let tries = 0; tries < 3 && !tied; tries++) tied = lasso();
+    assert.ok(tied, 'the wild nearest a cave is tied');
+    let entered = false;
+    for (let t = 0; t < 1500 && !entered; t++) { runtime.tick(FRAME); entered = !at() || !!at().passage; }
+    assert.ok(entered, 'it ran into a cave');
+    for (let t = 0; t < 600 && (!at() || at().passage); t++) runtime.tick(FRAME);
+    assert.ok(at() && !at().passage, 'it came out again');
+    assert.equal(at().bound, false, 'untied');
+    tied = false;
+    for (let tries = 0; tries < 3 && !tied; tries++) tied = lasso();
+    assert.ok(tied, 'and a new lasso ties it');
+  } finally { await app.dispose(); }
 });

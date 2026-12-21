@@ -187,7 +187,7 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
   // HUNT_WILD_FLEE_20261221: built once per hunt (rebuilt maps only); the original grids keep their direction bytes.
   const escapeFlow=huntEscapeFlow(environment);
   const host={ actors,environment,nextChannel,wildRandom,camera:[0,0],maxCardG,usedG,emit,stopRope,night,
-    escapeTarget:a=>escapeFlow&&!a.tutorialScripted?escapeFlow.nextPointFrom(a.positionQ12[0]/Q12,a.positionQ12[1]/Q12):null,
+    escapeTarget:a=>escapeFlow&&!a.tutorialScripted?escapeFlow.nextPointFrom(a.positionQ12[0]/Q12,a.positionQ12[1]/Q12,a):null,
     // OWNER_APPROVED_ADAPTATION, 2026-09-08: initialize scatter's response using
     // ordinary Shot's species value. Seven pellets and the native reaction stay intact.
     scatterResponse:a=>nativeShotSpeciesResponse(a.speciesIndex),
@@ -226,10 +226,11 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
     frame++;
     // Actor requests from the previous tool update precede the next tool tick.
     for(const a of actors){
-      // 緩速 slows a wild's own steps, a bound one pulling away included (HUNT_WILD_FLEE_20261221); never the player's
-      // pull, a cave passage or a jump. Read after the step, so the first step out of the binding bounce counts (HF-9).
-      const ownSteps=()=>!a.passage&&(!a.bound||a.aiState===8&&!a.pull11);
+      // 緩速 slows a wild's own walk or run, a bound one pulling away included (HUNT_WILD_FLEE_20261221): the movement
+      // the step actually ran, so the first step out of the binding bounce counts (HF-9) and the player's pull, a snap's
+      // recoil, a cave passage and a relocation never do (AI review HF-R3).
       const stun=a.shotShakeTicks,at=slow&&a.positionQ12?[...a.positionQ12]:null,before=[...a.positionQ12],was17=a.aiState===17;
+      a.moveMode=null;
       prepareHuntPathSteering(a,environment,{onlyWhenBlocked:true});
       stepNativeWildActor(a,host);
       if(paralysisPercent&&!was17&&a.aiState===17&&!a.tutorialScripted)a.counter=Math.round(a.counter*(100+paralysisPercent)/100); // 穩手
@@ -240,7 +241,7 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
         a.shotShakeTicks+=extra;
         if(extra>0&&a.aiState===9&&a.shake)a.shake={...a.shake,ticks:a.shake.ticks+extra};
       }
-      if(at&&a.positionQ12&&ownSteps()&&Math.hypot(a.positionQ12[0]-at[0],a.positionQ12[1]-at[1])<16*Q12)for(const i of [0,1])a.positionQ12[i]=at[i]+Math.trunc((a.positionQ12[i]-at[i])*(1-slow));
+      if(at&&a.positionQ12&&[0,1,3].includes(a.moveMode))for(const i of [0,1])a.positionQ12[i]=at[i]+Math.trunc((a.positionQ12[i]-at[i])*(1-slow));
       watch(a,before);
     }
     // One Q12 position owner, before consumable and rope readers. Proposals

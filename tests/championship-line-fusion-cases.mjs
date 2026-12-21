@@ -232,8 +232,9 @@ function catchWild(runtime, id) {
     const tool = runtime.getToolState();
     if (!tool.rope) { runtime.selectTool('ROPE'); runtime.toolPointerDown(target.worldX, target.worldY - 10); }
     // The partner may flee to the map edge: hold the finger over ground, so the last pull cannot drag it off the map.
-    const side = runtime.getTerrainAt(target.worldX + 200, target.worldY - 20) === 1 ? -1 : 1;
-    runtime.toolPointerMove(target.worldX + side * (tool.rope?.durability < 30 ? 40 : 180), target.worldY - 20);
+    const reach = tool.rope?.durability < 30 ? 40 : 180;
+    const side = runtime.getTerrainAt(target.worldX + reach, target.worldY - 20) === 1 ? -1 : 1;
+    runtime.toolPointerMove(target.worldX + side * reach, target.worldY - 20);
     runtime.tick(frame);
   }
   if (!target || target.currentHp > 0) return false;

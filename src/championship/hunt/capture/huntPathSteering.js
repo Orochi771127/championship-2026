@@ -13,8 +13,11 @@ const DIRS8 = Object.freeze([
   [1, 1], [1, -1], [-1, 1], [-1, -1]
 ]);
 const DEFAULT_MAX_RADIUS_TILES = 22;
-// Advance a waypoint before the native arrival test (distance² < 25 whole pixels) can take it for the goal.
+// A destination this close needs no detour.
 const WAYPOINT_ARRIVE_PX = 6;
+// A waypoint counts as reached this close (or one step, if a step is longer). The native arrival test ignores
+// waypoints (nativeWildActor), so the walker turns at the waypoint, not across the corner behind it (AI review HF-R2).
+const WAYPOINT_REACHED_PX = 3;
 // A search that found no way is not repeated for this many ticks while the start tile and goal stay the same.
 const FAILED_SEARCH_TICKS = 45;
 
@@ -145,11 +148,10 @@ const sameQ12 = (a, b) => Boolean(a && b && a[0] === b[0] && a[1] === b[1]);
  * Transparently guides actors around obstacles when their straight path is blocked;
  * leaves unobstructed native walking 100% untouched.
  */
-// HUNT_WILD_FLEE_20261221 (Owner: wilds must find their way, not run into things): a walker whose straight line
-// is blocked detours at once instead of walking into the wall; a clear line stays the native walk. The option
-// `onlyWhenBlocked` is kept for callers; both forms behave the same.
+// HUNT_WILD_FLEE_20261221 (Owner: wilds must find their way, not run into things): on a rebuilt map a walker whose
+// straight line is blocked detours at once instead of walking into the wall; a clear line stays the native walk.
+// The original 128 grids keep the live policy they shipped with (`onlyWhenBlocked`: detour only once held up).
 export function prepareHuntPathSteering(actor, env, { onlyWhenBlocked = false } = {}) {
-  void onlyWhenBlocked;
   if (!actor || !env || typeof env.readTerrain !== 'function') return false;
   const eligible = actor.actorActive && actor.wildActive && !actor.hidden && !actor.passage
     && !actor.cardState && !actor.tutorialScripted && !actor.bound && !actor.followTarget
@@ -180,9 +182,11 @@ export function prepareHuntPathSteering(actor, env, { onlyWhenBlocked = false } 
       clearHuntPathSteering(actor);
     } else {
       const wpPx = [activeWp[0] / Q12, activeWp[1] / Q12];
-      const nextWp = steer.waypoints[steer.index + 1];
-      const nextClear = nextWp && huntLineOfSightClear(posPx, [nextWp[0] / Q12, nextWp[1] / Q12], env);
-      if (Math.hypot(posPx[0] - wpPx[0], posPx[1] - wpPx[1]) <= WAYPOINT_ARRIVE_PX || nextClear) {
+      // Turn early only when the next leg (to the next waypoint, or to the goal after the last) is in plain sight.
+      const nextPoint = steer.waypoints[steer.index + 1] ?? steer.finalQ12;
+      const nextClear = huntLineOfSightClear(posPx, [nextPoint[0] / Q12, nextPoint[1] / Q12], env);
+      const stepPx = (actor.speedQ12 > 0 ? actor.speedQ12 / Q12 : 1) * (actor.aiState === 3 ? 2 : 1);
+      if (Math.hypot(posPx[0] - wpPx[0], posPx[1] - wpPx[1]) <= Math.max(WAYPOINT_REACHED_PX, stepPx) || nextClear) {
         steer.index++;
         if (steer.index >= steer.waypoints.length) {
           // The last leg ends on the goal itself, not on the centre of its tile.
@@ -196,6 +200,11 @@ export function prepareHuntPathSteering(actor, env, { onlyWhenBlocked = false } 
       return true;
     }
   }
+
+  // The original grids wait until the walker is actually held up (food pursuit or a contact stall), so their
+  // unobstructed patrols stay step for step what they were (AI review HF-R4).
+  if (onlyWhenBlocked && env.adaptation !== HUNT_ESCAPE_FLOW.expansionAdaptation
+    && !actor.foodTarget && !actor.seekingFood && (actor.stuckTicks ?? 0) < 4) return false;
 
   // Look once per destination: a straight line that is clear stays the native walk, step for step.
   const destKey = `${actor.destinationQ12[0]},${actor.destinationQ12[1]}`;
@@ -238,7 +247,9 @@ export const HUNT_ESCAPE_FLOW = Object.freeze({
   adaptation: 'HUNT_WILD_FLEE_20261221',
   // Only the rebuilt maps carry stale direction bytes; the original 128x128 grids keep their own.
   expansionAdaptation: 'OWNER_APPROVED_HUNT_EXPANSION_REVIEW_20261019',
-  straightCost: 10, diagonalCost: 14, wallSideCost: 6, lookaheadTiles: 6
+  straightCost: 10, diagonalCost: 14, wallSideCost: 6, lookaheadTiles: 6,
+  // A wild in a pocket with no way out runs to the pocket's far end and turns this close to it (about two tiles).
+  pocketTurnCost: 20
 });
 const INF = 0x3fffffff;
 const STEP_X = Int8Array.from(DIRS8, ([dx]) => dx), STEP_Y = Int8Array.from(DIRS8, ([, dy]) => dy);
@@ -273,6 +284,44 @@ function dijkstra(width, height, free, nearWall, goals) {
   return dist;
 }
 
+// Pockets: ground from which no escape cell can be reached (AI review HF-R5 found 13 of 32 Mine and Ice spawns
+// there). Each pocket gets two far ends by a double sweep (the tile farthest from a seed tile of the pocket, then the
+// tile farthest from that one) and the walking cost to each end. Same moves as the flow field, zero RNG.
+function pocketRoutes(W, H, free, nearWall, hasExit) {
+  const N = W * H, pocket = new Int32Array(N).fill(-1), seeds = [];
+  let tiles = 0;
+  for (let s = 0; s < N; s++) {
+    if (!free[s] || pocket[s] !== -1 || hasExit(s)) continue;
+    const id = seeds.length;
+    seeds.push(s); pocket[s] = id;
+    const stack = [s];
+    while (stack.length) {
+      const i = stack.pop(); tiles++;
+      const x = i % W, y = (i - x) / W;
+      for (let k = 0; k < 8; k++) {
+        const dx = STEP_X[k], dy = STEP_Y[k], nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+        const n = ny * W + nx;
+        if (!free[n] || pocket[n] !== -1) continue;
+        if (dx && dy && (!free[y * W + nx] || !free[ny * W + x])) continue;
+        pocket[n] = id; stack.push(n);
+      }
+    }
+  }
+  if (!seeds.length) return null;
+  const farthest = (field) => {
+    const best = new Int32Array(seeds.length).fill(-1);
+    for (let i = 0; i < N; i++) {
+      const id = pocket[i];
+      if (id >= 0 && field[i] < INF && (best[id] < 0 || field[i] > field[best[id]])) best[id] = i;
+    }
+    return [...best].filter((i) => i >= 0);
+  };
+  const toA = dijkstra(W, H, free, nearWall, farthest(dijkstra(W, H, free, nearWall, seeds)));
+  const toB = dijkstra(W, H, free, nearWall, farthest(toA));
+  return { tiles, toA, toB };
+}
+
 /**
  * The escape flow field of a rebuilt hunt map, or null (an original map, or no escape cell at all).
  * `nextPointFrom(px, py)` is the farthest point down the field the wild can walk to in a straight line
@@ -299,18 +348,33 @@ export function huntEscapeFlow(env) {
   const toCave = caveGoals.length ? dijkstra(W, H, free, nearWall, caveGoals) : null;
   const toEdge = escapeGoals.length ? dijkstra(W, H, free, nearWall, escapeGoals) : null;
   const fieldAt = (i) => (toCave && toCave[i] < INF ? toCave : toEdge && toEdge[i] < INF ? toEdge : null);
+  const roam = pocketRoutes(W, H, free, nearWall, (i) => fieldAt(i) !== null);
   const flow = Object.freeze({
     goalKind: caveGoals.length ? 'CAVE' : 'EDGE',
+    /** Ground tiles from which no escape cell can be reached (pockets the wild roams instead). */
+    pocketTiles: roam ? roam.tiles : 0,
     distanceAt(tx, ty) {
       if (tx < 0 || ty < 0 || tx >= W || ty >= H) return null;
       const field = fieldAt(ty * W + tx);
       return field ? field[ty * W + tx] : null;
     },
-    nextPointFrom(px, py) {
+    inPocket(tx, ty) {
+      return !!roam && tx >= 0 && ty >= 0 && tx < W && ty < H && roam.toA[ty * W + tx] < INF;
+    },
+    // `memo` (the actor) keeps which end of its pocket a wild with no way out is running to.
+    nextPointFrom(px, py, memo = null) {
       const tx = Math.floor(px / 8), ty = Math.floor(py / 8);
       if (tx < 0 || ty < 0 || tx >= W || ty >= H) return null;
       let i = ty * W + tx;
-      const field = fieldAt(i);
+      let field = fieldAt(i);
+      if (!field && roam && roam.toA[i] < INF) {
+        // No cave or edge to reach: run for the far end of the pocket, and back again, so it never stands at a wall
+        // waiting to be caught (AI review HF-R5). Which end first: the farther one.
+        let end = memo?.huntFleeEnd === 0 || memo?.huntFleeEnd === 1 ? memo.huntFleeEnd : (roam.toA[i] >= roam.toB[i] ? 0 : 1);
+        if ((end === 0 ? roam.toA : roam.toB)[i] <= HUNT_ESCAPE_FLOW.pocketTurnCost) end = 1 - end;
+        if (memo) memo.huntFleeEnd = end;
+        field = end === 0 ? roam.toA : roam.toB;
+      }
       if (!field || field[i] === 0) return null;
       // Walk down the field (no corner cutting), then aim at the farthest of those tiles in plain sight.
       const path = [];

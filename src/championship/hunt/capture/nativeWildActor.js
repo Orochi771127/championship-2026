@@ -5,6 +5,7 @@ import { nativeHuntActorBounds, nativeHuntEscapePosition } from "./nativeWildSpa
 import { beginNativeHuntEscape, stepNativeHuntPassage, endNativeHuntPassage } from "./nativeHuntCavePassage.js";
 import { nativeHuntDegreeVector, resolveNativeHuntFollow } from "./nativeHuntDirection.js";
 import { stepNativeHuntMovement } from "./nativeHuntMovement.js";
+import { HUNT_ESCAPE_FLOW } from "./huntPathSteering.js";
 import { stepNativeWildStatus, stepNativeBindingBounce } from "./nativeWildStatus.js";
 import { enterNativeAi10, stepNativeAi10Motion, stepNativeDownClock, stepNativeAi8PullEvents,
   createNativeHandController, stepNativeHandController } from "./nativeCapturePhases.js";
@@ -169,7 +170,10 @@ function decide(a, events, host) {
     }
     if (a.awakeCounter<=Math.trunc(a.maxAwakeCounter/2)) { a.drowsy=0; nativeWildRequest(a,running?3:2); }
     if (!running && a.awakeCounter>=a.maxAwakeCounter) return 4;
-    const arrived=a.followTarget ? a.followTicks===0 : distanceSq(a.positionQ12,a.destinationQ12)<25;
+    // A detour waypoint (huntPathSteering) is a step on the way, never the walk's goal: arriving there must not
+    // start a meal through a wall (AI review HF-R2).
+    const detour=!!a.huntSteer&&!(a.destinationQ12[0]===a.huntSteer.finalQ12[0]&&a.destinationQ12[1]===a.huntSteer.finalQ12[1]);
+    const arrived=a.followTarget ? a.followTicks===0 : !detour&&distanceSq(a.positionQ12,a.destinationQ12)<25;
     if (arrived) {
       a.followTarget=0;
       if (host.canEat?.(a)) return 5;
@@ -183,11 +187,18 @@ function decide(a, events, host) {
     if (host.environment.caveGroups) {
       // Owner-approved shared cave passages (rebuilt maps only): same draws, same individual.
       const escape=beginNativeHuntEscape(a,host.environment,host.nextChannel);
-      // The rope is released, so the loop is too: a wild out of a cave walks free (AI audit HF-8).
-      if (escape) { host.stopRope?.(a); a.bound=0; a.boundIdleTicks=0; if (escape.kind==="NATIVE") { a.positionQ12=escape.positionQ12; return 1; } return -1; }
+      // The rope is released, so the loop is too: a wild out of a cave walks free (AI audit HF-8), and so is
+      // everything the last pull held: a held pull no longer halves its free steps (AI review HF-R1).
+      if (escape) { releaseEscapedWild(a,host); if (escape.kind==="NATIVE") { a.positionQ12=escape.positionQ12; return 1; } return -1; }
     } else {
       const escaped=nativeHuntEscapePosition(a.positionQ12,host.environment,host.nextChannel);
-      if (escaped) { a.positionQ12=escaped; host.stopRope?.(a); a.bound=0; a.boundIdleTicks=0; return 1; }
+      if (escaped) {
+        a.positionQ12=escaped;
+        // A rebuilt map without caves escapes at its edge here; it lets go of the pull state too (AI review HF-R1).
+        if (host.environment.adaptation===HUNT_ESCAPE_FLOW.expansionAdaptation) releaseEscapedWild(a,host);
+        else { host.stopRope?.(a); a.bound=0; a.boundIdleTicks=0; }
+        return 1;
+      }
     }
   } else if ([9,10].includes(a.aiState) && a.shake?.ticks===0) {
     if (a.aiState===9) a.shotShakeTicks=0;
@@ -201,6 +212,13 @@ function decide(a, events, host) {
     a.pull11=has(0x11)?1:0;
   } else if (a.aiState===18 && a.expired===0) return 1;
   return -1;
+}
+
+// Rebuilt maps: an escape (cave or edge) lets go of the rope and of the pull state it set. The original 128 grids
+// keep their native escape untouched.
+function releaseEscapedWild(a,host) {
+  host.stopRope?.(a);
+  a.bound=0; a.boundIdleTicks=0; a.pull11=0; a.pull13=0; a.restrictedTicks=0; a.movementRestricted=0;
 }
 
 // A full-blend direction cell aimed from the wild at a point in native pixels (null when it stands on it).
@@ -243,6 +261,8 @@ export function stepNativeWildActor(a, host) {
     if (a.aiState===8) mode=a.pull11?2:3;
     if (a.aiState===11 && a.pull11) mode=2;
     if (mode!==undefined) {
+      // Which movement ran this tick, for the 緩速 chip: it slows only the wild's own walk or run (AI review HF-R3).
+      a.moveMode=mode;
       // HUNT_WILD_FLEE_20261221: a bound wild pulling away runs the map's escape route to a cave mouth instead
       // of the rebuilt maps' stale direction bytes. The player's pull (mode 2) and the speed stay native.
       const escapeTo=mode===3?host.escapeTarget?.(a):null;
