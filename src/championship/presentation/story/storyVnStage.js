@@ -451,10 +451,14 @@ export function createStoryVnStage({
     } else {
       portraitBody(actor);
       // A tap can beat a cold first fetch. Only restore the same live actor.
-      if (actor.key === "partner" && actor.species != null) {
+      if ((actor.key === "partner" || actor.key === "groveRival") && actor.species != null) {
         request(actor.species).then(ready => {
           if (!ready || disposed || actors.get(actor.key) !== actor || actor.sprite) return;
-          buildBody(actor, ready).then(() => { if (!disposed && actors.get(actor.key) === actor) distribute(); });
+          buildBody(actor, ready).then(() => {
+            if (disposed || actors.get(actor.key) !== actor) return;
+            distribute();
+            if (ground.dataset.detail === "grove") ground.dispatchEvent(new Event("vn-relayout"));
+          });
         });
       }
     }

@@ -49,10 +49,11 @@ export const PARTNER_CUES = Object.freeze({
   NM_CH01_57: "lean",
   MV_CH01_60: "turnBack",
   NM_CH01_61: "invite",
-  NM_ST1_1_BEFORE_07: "ready",
+  NM_ST1_1_BEFORE_06: "watchTag",
+  NM_ST1_1_BEFORE_07: "watchTag",
+  NM_ST1_SHADOW: "watchTag",
   MV_ST1_1_BEFORE_09: "crossing",
-  NM_ST1_1_BEFORE_10: "look",
-  MV_ST1_1_BEFORE_12: "crossing",
+  NM_ST1_1_BEFORE_10: "crossing",
   NM_ST1_1_AFTER_05: "jump",
   NM_ST1_1_AFTER_06: "offer",
   NM_ST1_1_AFTER_07: "proud",
@@ -289,7 +290,6 @@ export const ramp = (t,a,b) => {
 const reactions = {
   NM_CH01_09: "alert",
   NM_CH01_23: "alert",
-  NM_ST1_1_BEFORE_10: "alert",
   NM_ST1_3_BEFORE_10: "alert",
   MV_ST1_5_BEFORE_09: "alert",
   NM_ST1_6_BEFORE_06: "alert",
@@ -327,13 +327,13 @@ export const DETAIL_SHOT_MS = 1700;
 /** How long the partner's own cue for a line plays, in ms (0 when it has none or runs inside a crossing/contact). */
 export function partnerCueMs(key) {
   const cue = PARTNER_CUES[key];
-  if (!cue || ["crossing", "check", "offer"].includes(cue)) return 0;
+  if (!cue || ["watchTag", "crossing", "check", "offer"].includes(cue)) return 0;
   return shots[key] ?? (cue === "chin" ? "chin" : null) ? DETAIL_SHOT_MS : 0;
 }
 
 export function partnerCue({ key, stage, doc, clock, reduced, words }) {
   const cue = PARTNER_CUES[key], actor = stage.partnerActor?.();
-  if (!actor || !cue || ["crossing", "check", "offer"].includes(cue)) return;
+  if (!actor || !cue || ["watchTag", "crossing", "check", "offer"].includes(cue)) return;
   const shot=shots[key] ?? (cue==="chin" ? "chin" : null);
   if (shot && stage.contactPlane) return detailShot({ stage, doc, clock, key, words, reduced },shot);
   const { wrap, body } = actor;

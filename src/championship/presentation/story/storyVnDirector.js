@@ -262,11 +262,19 @@ export function createStoryVnDirector({
         else if (beat.mood === "angry") stage.bubble(castKey, "anger");
       }
       if (acts?.has(beat.key) && narrator) clearFaces();
-      if (!skipping) acts?.open(beat.key);
+      const pluck = beat.key === "NM_ST1_SHADOW";
+      if (!skipping && !pluck) acts?.open(beat.key);
       if (!skipping && !isPartnerContact(beat.key) && beat.key !== "NM_CH02_60") panel?.open(beat.key, narrator ? lastSide ?? side : side);
-      await until(theater.say({ name, sub: caption, side, faction: speaker.faction ?? "", narrator,
+      const spoken = theater.say({ name, sub: caption, side, faction: speaker.faction ?? "", narrator,
         text: t(beat.key ?? beat.text), overwrite: beat.overwrite ? t(beat.overwrite) : null,
-        voice: beat.voice, blank: !narrator && !name, nameFade: !beat.nameKey && beat.speaker === "partner" ? fadeLevel : 0 }));
+        voice: beat.voice, blank: !narrator && !name, nameFade: !beat.nameKey && beat.speaker === "partner" ? fadeLevel : 0 });
+      // say() replaces the live text. Even an instant pluck must follow that write.
+      if (!skipping && pluck) acts?.open(beat.key, () => {
+        const text = t("NM_ST1_1_PLUCK");
+        theater.remember({ name: "", text });
+        theater.element.querySelector(".cm-sr-only[aria-live]")?.append(" " + text);
+      });
+      await until(spoken);
       acts?.close();
       panel?.close();
       stage.clearPicture?.();
@@ -552,7 +560,8 @@ export function createStoryVnDirector({
               peak = Math.max(peak, live.size);
             }
             const species = [...roster].map(speciesOf);
-            if (beats.some(b => b.beats?.some(line => line.key === "NM_ST1_1_AFTER_05"))) {
+            if (beats.some(b => b.key === "NM_ST1_1_BEFORE_06" ||
+                b.beats?.some(line => line.key === "NM_ST1_1_AFTER_05"))) {
               species.push(GROVE_RIVAL);
               peak = Math.max(peak, 2);
             }

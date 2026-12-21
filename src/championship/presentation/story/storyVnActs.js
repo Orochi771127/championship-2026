@@ -1,12 +1,15 @@
+import { storyStageText } from "../../text/storyStageText.js";
 import { contactFiles, partnerCue, partnerCueMs, PARTNER_CUES, autograph, ramp } from "./storyVnPartner.js";
 import { STORY_VN_STILLS, storyPropFile } from "../../data/storyVnProps.js";
 import { STORY_ACT_FRAMES, PLAYER_HOOD } from "../../data/storyVnActFrames.js";
 import { storyFrameArt } from "./storyVnStills.js";
+import { resolveAction } from "./storyVnCast.js";
 
 // The dialogue key survives localization, replay, boss transitions and together groups.
 // Close-ups show a moment of contact. The companion on the field is always the live one.
 export const STORY_ACTS = Object.freeze({
-  MV_ST1_1_BEFORE_09: "cross", MV_ST1_1_BEFORE_12: "retreat", NM_ST1_1_AFTER_06: "offer",
+  NM_ST1_1_BEFORE_06: "showTag", NM_ST1_1_BEFORE_07: "snare", NM_ST1_SHADOW: "pluck",
+  MV_ST1_1_BEFORE_09: "cross", NM_ST1_1_BEFORE_10: "pursuit", NM_ST1_1_AFTER_06: "offer",
   MV_ST1_2_BEFORE_06: "bite", MV_ST1_2_AFTER_05: "bleach",
   NM_ST1_3_BEFORE_07: "pickup", MV_ST1_3_AFTER_05: "pickup", MV_ST1_3_AFTER_08: "bleach", MV_ST1_3_AFTER_11: "check",
   MV_ST1_4_BEFORE_05: "trapped", MV_ST1_4_AFTER_05: "canopy",
@@ -51,7 +54,7 @@ export function sceneFiles({ beats, mapNumber, stageId }) {
 
 // Interpolate consecutive marks independently so a released prop can settle
 // while a second one is still moving. Seeking to 1 never needs earlier draws.
-function pose(node, { rect, marks }, t) {
+function pose(node, { rect, marks }, t, scale = 1) {
   let i = 1;
   while (i < marks.length - 1 && marks[i][0] < t) i++;
   const [a,x,y,r=0,s=1,h=s,o=1,w=1] = marks[i-1];
@@ -60,14 +63,15 @@ function pose(node, { rect, marks }, t) {
   const f = u*u*(3-2*u);
   const mix = (start,end) => start+(end-start)*f;
   node.style.transform = "translate("+mix(x,X)*100/rect[2]+"%,"+mix(y,Y)*100/rect[3]+"%) " +
-    "rotate("+mix(r,R)+"deg) scale("+mix(s,S)+","+mix(h,H)+")";
+    "rotate("+mix(r,R)+"deg) scale("+mix(s,S)*scale+","+mix(h,H)*scale+")";
   node.style.opacity = String(mix(o,O));
   if (w !== 1 || W !== 1) node.style.clipPath = "inset(0 "+(100-100*mix(w,W))+"% 0 0)";
+  return mix(r,R);
 }
 
 function closeUp({ doc, root, stage, id, image, words, parts }) {
   const actor = stage.partnerActor?.();
-  const board = id === "signed", offer = id === "offer";
+  const board = id === "signed";
   stage.cam?.("wide", null, 0);
   const write = board ? autograph(doc,root,words.partner,true) : null;
   let hood, prop;
@@ -84,14 +88,6 @@ function closeUp({ doc, root, stage, id, image, words, parts }) {
   }
   return {
     draw(t) {
-      if (offer) {
-        if (!actor) return;
-        if (actor.wrap.dataset.facing !== "left") stage.face("partner", "left");
-        prop.style.right = actor.radius*.28+"px";
-        prop.style.bottom = "2px";
-        prop.style.transform = "rotate("+(18-22*ramp(t,.2,.65))+"deg) scaleX("+Math.max(.05, Math.abs(2*ramp(t,.2,.75)-1))+")";
-        return;
-      }
       if (!board) {
         root.style.opacity = String(1-ramp(t,.41,.54));
       } else {
@@ -124,29 +120,169 @@ function closeUp({ doc, root, stage, id, image, words, parts }) {
   };
 }
 
-// Both chalk lines run across the grove. The existing move owns x. Carry the
-// feet and shadow together through the depth of this plate, including on skip.
-function crossing({ root, stage, frame, image, animate }) {
-  const partner = stage.element.querySelector('[data-actor="partner"]');
-  const plate = stage.element.querySelector(".cm-vn-scene__plate[data-on=true]");
-  if (!partner || !plate) return;
-  partner.append(root);
-  root.className = "cm-vn-wake";
-  const frames = frame.layers.map(l => {
-    const img = image(l.file);
-    img.dataset.layer = l.id;
-    return img;
+// Some run loops mix different drawing scales even within a single stride. A
+// body keeps its area however low or stretched it runs, so a cell drawn within a
+// tenth of the idle body stays as drawn and only an outlier is brought back, at
+// the foot pivot. The widest stride is reserved for the whole shot. Offsets match
+// the sprite's stepped track.
+export function grovePartnerFit(motion) {
+  const id = resolveAction(motion, "run").id;
+  if (id == null) return null;
+  const idle = motion.sequences.get(0), cells = motion.sequences.get(id);
+  const size = cell => Math.sqrt(cell.w * cell.h);
+  const body = Math.max(...idle.map(size)), height = Math.max(...idle.map(cell => cell.h));
+  const ticks = cells.reduce((sum, cell) => sum + cell.ticks, 0);
+  let elapsed = 0, reach = 0;
+  const stride = cells.map(cell => {
+    const drawn = size(cell) / body, scale = Math.min(1.1, Math.max(.9, drawn)) / drawn;
+    reach = Math.max(reach, scale * Math.max(-cell.ox, cell.ox + cell.w));
+    elapsed += cell.ticks;
+    return { end: elapsed / ticks, scale };
   });
-  root.append(...frames);
-  const depth = plate.getBoundingClientRect().height * .192;
-  stage.face("partner", "right");
-  animate(t => {
-    const u = t*t*(3-2*t);
-    partner.style.translate = "0 " + (-depth * (frame.backwards ? 1-u : u)) + "px";
-    const index = frame.sequence[Math.floor(u*(frame.sequence.length-1))];
-    frames.forEach((img, i) => { img.hidden = index !== i; });
-    pose(frames[index], frame.layers[index], t);
-  });
+  return { stride, heightLimit: 56 * height / reach };
+}
+
+// Keep the inscription, shadow and both live actors in one coordinate system.
+// The removed letter changes parent on the cut, never leaving a copy behind.
+function groveShot({ doc, root, stage, id, frame, image, reduced, onPluck }) {
+  const plane = stage.contactPlane?.();
+  const hero = stage.partnerActor?.();
+  const { ground, actors, size } = plane ?? {};
+  const [tagLayer, ringLayer, ...dust] = frame.layers;
+  const offer = id === "offer", cross = id === "cross", chase = cross || id === "pursuit";
+  const pulled = id === "pluck" || chase;
+  root.className = "cm-vn-grove";
+  function piece(layer) {
+    const el = doc.createElement("div");
+    el.dataset.layer = layer.id;
+    el.append(image(layer.file));
+    root.append(el);
+    return el;
+  }
+  const tag = piece(tagLayer);
+  const ring = ringLayer && piece(ringLayer);
+  const name = storyStageText("NM_ST1_1_TAG", doc.documentElement?.lang);
+  // The Thai vowel and tone marks belong to their consonant.
+  const letters = name.match(/\P{M}\p{M}*/gu);
+  const middle = Math.floor(letters.length / 2);
+  const ink = doc.createElement("div");
+  ink.className = "cm-vn-grove__ink";
+  root.dataset.count = String(letters.length);
+  tag.append(ink);
+  let letter;
+  for (const [i, glyph] of letters.entries()) {
+    const cell = doc.createElement("span");
+    ink.append(cell);
+    if (i !== middle) cell.textContent = glyph;
+    else {
+      cell.className = "cm-vn-grove__slot";
+      if (offer) continue;
+      letter = doc.createElement("b");
+      letter.textContent = glyph;
+      (pulled ? ring : cell).append(letter);
+    }
+  }
+  const wakes = dust.map(piece);
+  let live = true, time = 0, running = false;
+  let motion, fit;
+  const rival = () => actors?.get("groveRival");
+  if (ground) {
+    ground.append(root);
+    ground.dataset.detail = "grove";
+    stage.cam("wide", null, 0);
+    ground.addEventListener("vn-relayout", layout);
+    // The director already brings the same opponent on for the hand-back.
+    if (id === "showTag" && !rival()) {
+      stage.enter("groveRival", { species: GROVE_RIVAL, x: .45, face: "left", instant: true })
+        .then(() => { if (live) layout(); });
+    }
+  }
+  function poseTag(t, grow) {
+    // On short, wide screens use the spare width beside the chase. Enlarge
+    // around the middle letter so the ring still lands on that exact slot.
+    pose(tag, tagLayer, t);
+    if (grow) {
+      const drop = cross ? ramp(t,.24,.53) : chase ? 1 : 0;
+      tag.style.translate = (105 * grow * drop)+"px 0";
+      tag.style.transform += " translateX(24px) scale("+(1 + grow * (.28 + .54 * drop))+") translateX(-24px)";
+    } else tag.style.translate = "";
+    if (!ring) return;
+    const pinch = id === "snare" ? ramp(t,.34,.74) : id === "pluck" ? 1-ramp(t,.27,.56) : 0;
+    const scale = (letters.length === 5 ? 1-.32*pinch : 1) * (1 + .28*grow*pinch);
+    const angle = pose(ring, ringLayer, t, scale);
+    if (pulled) letter.style.rotate = (-angle + (id === "pluck" ? 18*Math.sin(Math.PI*t) : 0))+"deg";
+    else letter.style.rotate = (18*Math.sin(Math.PI*ramp(t,.55,1)))+"deg";
+  }
+  function layout() {
+    if (!ground) return poseTag(time, 0);
+    const { w, groundY } = size();
+    const unit = Math.min(w / 375, Math.max(.28, (groundY - 54) / 282), 1.85);
+    const left = (w - 375 * unit) / 2;
+    root.style.transform = "translateX("+left+"px) scale("+unit+")";
+    function place(actor, x, y, tilt, height, half) {
+      if (!actor) return;
+      const scale = unit * Math.min(height / actor.bodyHeight, half / (actor.radius || half));
+      actor.wrap.dataset.mark = "grove";
+      actor.wrap.style.setProperty("--detail-position", "translate("+(left+x*unit)+"px,"+(-y*unit)+"px) scale("+scale+") rotate("+tilt+"deg)");
+    }
+    const t = time;
+    poseTag(t, w > 375 * unit * 1.8 ? ramp(unit,.98,.58) : 0);
+    const run = cross ? ramp(t,.27,.96) : chase ? 1 : 0;
+    const startle = cross ? ramp(t,.06,.43) : chase ? 1 : 0;
+    const lean = id === "snare" ? ramp(t,.42,.94) : id === "pluck" ? 1-ramp(t,.36,.64) : 0;
+    const x = 65 + 109*run, y = 53*run*run;
+    const stride = Math.sin(Math.PI*run);
+    if (hero?.motion && motion !== hero.motion) {
+      motion = hero.motion;
+      fit = grovePartnerFit(motion);
+      if (running) stage.partnerClip("run");
+    }
+    if (running && fit && hero.sprite) {
+      const progress = hero.cells[0]?.effect.getComputedTiming().progress ?? 0;
+      const cell = fit.stride.find(c => progress < c.end) ?? fit.stride.at(-1);
+      hero.sprite.element.style.scale = String(cell.scale);
+    }
+    place(hero, offer ? 248 : x, offer ? 0 : y + 4*Math.abs(Math.sin(4*Math.PI*run)),
+      offer ? -10*Math.sin(Math.PI*t) : 7*lean+10*stride+4*run,
+      Math.min(99, 104*(hero?.ratio ?? 1), fit?.heightLimit ?? Infinity), 48);
+    place(rival(), offer ? 89 : 170-107*startle, offer ? 0 : 11+78*startle,
+      offer ? 0 : -9*Math.sin(Math.PI*startle), 82, 46);
+    wakes.forEach((node, i) => {
+      node.hidden = run === 0 || i !== Math.floor(6*run)%4;
+      node.style.transform = "translate("+(x-102)+"px,"+(-y-64)+"px)";
+      node.style.opacity = String(.96 - .18*run);
+    });
+  }
+  return {
+    draw(t) {
+      time = t;
+      if (id === "pluck" && t >= .27 && onPluck) {
+        onPluck();
+        onPluck = null;
+      }
+      const sprint = cross && !reduced && t >= .24 && t < .97;
+      if (hero && running !== sprint) {
+        running = sprint;
+        if (!running && hero.sprite) hero.sprite.element.style.scale = "";
+        stage.partnerClip(running ? "run" : "idle");
+      }
+      layout();
+    },
+    release() {
+      live = false;
+      if (running) {
+        if (hero.sprite) hero.sprite.element.style.scale = "";
+        stage.partnerClip("idle");
+      }
+      if (!ground) return;
+      ground.removeEventListener("vn-relayout", layout);
+      delete ground.dataset.detail;
+      for (const actor of [hero,rival()]) if (actor) {
+        delete actor.wrap.dataset.mark;
+        actor.wrap.style.removeProperty("--detail-position");
+      }
+    }
+  };
 }
 
 const subjects = {
@@ -182,7 +318,7 @@ export function createStoryActs({ host, clock, stage, chapter, reduced, words = 
     live?.remove();
     live = null;
   }
-  function open(key) {
+  function open(key, onPluck) {
     close();
     releaseCue = partnerCue({ key, stage, doc, clock, reduced, words });
     const id = STORY_ACTS[key];
@@ -196,8 +332,10 @@ export function createStoryActs({ host, clock, stage, chapter, reduced, words = 
       draw(t);
       if (t === 1) root.dataset.settled = "true";
     });
-    if (frame.backwards !== undefined) {
-      crossing({ root, stage, frame, image, animate });
+    if (frame.grove) {
+      contact = groveShot({ doc, root, stage, id, frame, image, reduced, onPluck });
+      if (!root.parentNode) host.append(root);
+      animate(contact.draw);
       return;
     }
     const right = stage.xOf(subjects[id] ?? "partner") > .5;
@@ -211,7 +349,7 @@ export function createStoryActs({ host, clock, stage, chapter, reduced, words = 
       if (plate) root.append(image(plate.src));
     }
     const parts = art.mount();
-    if (id === "offer" || id === "check" || id === "signed") contact = closeUp({ doc, root, stage, id, image, words, parts });
+    if (id === "check" || id === "signed") contact = closeUp({ doc, root, stage, id, image, words, parts });
     for (const layer of frame.layers) {
       const style = parts[layer.id].style;
       style.transformOrigin = layer.origin;
@@ -226,6 +364,23 @@ export function createStoryActs({ host, clock, stage, chapter, reduced, words = 
     has: key => Object.hasOwn(STORY_ACTS, key) || Object.hasOwn(PARTNER_CUES, key), open, close,
     // The longest motion a beat starts: its act frame or the partner's own close-up. Reduced motion settles at once.
     msOf: key => reduced ? 0 : Math.max(STORY_ACT_FRAMES[STORY_ACTS[key]]?.ms ?? 0, partnerCueMs(key)),
-    dispose() { close(); cache.clear(); }
+    dispose() {
+      close();
+      cache.clear();
+      // The director disposes the stage next. Removing src on a detached probe
+      // can pin it to Chromium's viewport listener. Cancel just this cast's probes
+      // here, leaving the sprites and their shared motion pages to the stage.
+      if (chapter.stageId !== "1-1") return;
+      const actors = stage.contactPlane?.().actors;
+      for (const key of ["partner", "groveRival"]) {
+        const probes = actors?.get(key)?.probes;
+        if (!probes) continue;
+        for (const img of probes.values()) {
+          img.onerror = null;
+          img.src = "";
+        }
+        probes.clear();
+      }
+    }
   };
 }

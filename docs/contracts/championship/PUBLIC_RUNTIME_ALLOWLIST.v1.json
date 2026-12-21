@@ -158968,7 +158968,7 @@
     },
     {
       "path": "src/championship/presentation/story/storyVnDirector.js",
-      "sha256": "b867de5ec482c486db4e54aae5f05a158e4293b3ba8f449b129072dbd4fd2aae"
+      "sha256": "7ed2405735e9545156b9574f2b61df66038331f4e4f6cde823e76fcac67eaef1"
     },
     {
       "path": "src/championship/presentation/story/storyVnField.js",
@@ -158976,7 +158976,7 @@
     },
     {
       "path": "src/championship/presentation/story/storyVnStage.js",
-      "sha256": "ad77e3a660139d05a55fee160121daed6b099d3823f81fa625b956bc8900f537"
+      "sha256": "717ebafc2464aa0840841422aa888845926e3a7fd41fe5785f042cf52df1c20b"
     },
     {
       "path": "src/championship/presentation/story/storyVnTheater.js",
@@ -169555,7 +169555,7 @@
     },
     {
       "path": "src/championship/app/ui/storyVnFx.css",
-      "sha256": "7a6bd9663050d4ee8000f2771cc70f37bbc823b3c0c2516cd594e397bf9be08b"
+      "sha256": "4b5dc20aa81f12d8f6e655975a1ad2e45fc11c384658884c6e3f9f469a64b4d4"
     },
     {
       "path": "src/championship/data/storyMainLine.js",
@@ -169563,7 +169563,7 @@
     },
     {
       "path": "src/championship/data/storyStages.js",
-      "sha256": "61c069a1246c56d267173e129f2d788ed7e47d3ae15113c2c8b9cc5316bdd789"
+      "sha256": "f9eea6aa5b6fbf792331d79c6b81de1424bc604f64da77e6088690a162e8123b"
     },
     {
       "path": "src/championship/data/storyVnPortraits.js",
@@ -169619,7 +169619,7 @@
     },
     {
       "path": "src/championship/presentation/story/storyVnBusts.js",
-      "sha256": "19c2b144161d7cf992fb5c029cf28a8b10f289d49e1f4dbe2120478f174340c7"
+      "sha256": "9dc23ba91b45d12183afa74885f9c3a78d9f1e57ee9a7475c3a32ac0c67979f3"
     },
     {
       "path": "src/championship/presentation/story/storyVnCamera.js",
@@ -169647,7 +169647,7 @@
     },
     {
       "path": "src/championship/text/storyStageText.js",
-      "sha256": "ff6e94b5ddae8fba65a893e297215bce1a7140234eb1ffa57d0883e3a529c995"
+      "sha256": "265df75a413b840dab90ad0f94a46039644b9b2ac395772da5c3d26aecb9ebb5"
     },
     {
       "path": "assets/production/story/panels/01_45-action.webp",
@@ -170303,15 +170303,15 @@
     },
     {
       "path": "src/championship/presentation/story/storyVnActs.js",
-      "sha256": "85ac4d22d76f35ee003fb159337e2e8ba308d9dcc54ae3af88013f98f52d0e65"
+      "sha256": "6fa4baf242acb20aa79c50385144ce0288b3f6f586c623b023358cfaf6f91a81"
     },
     {
       "path": "src/championship/presentation/story/storyVnPartner.js",
-      "sha256": "c1ccdba0d98082059006d570e247a2f363d3198001da8cb9d6b7f492a82f472f"
+      "sha256": "fc1975d7f7590ba74430151b24cba1dce10ab430f37c358d53dd63821f0257aa"
     },
     {
       "path": "src/championship/data/storyVnActFrames.js",
-      "sha256": "7781b0ced1ad66c6a84e1b878f115a4bd1b16a56c6fee74a2d6de988ea36e600"
+      "sha256": "a96fdc696157496201d4d2ff867a36047406c0f34488ee231bb03c3b2e4ca019"
     },
     {
       "path": "src/championship/presentation/story/storyVnGesture.js",

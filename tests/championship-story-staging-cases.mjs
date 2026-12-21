@@ -1,13 +1,13 @@
 import { bodyAnchors, pixelSign } from "../src/championship/presentation/story/storyVnGesture.js";
 import { contactFiles, PARTNER_CUES, isPartnerContact } from "../src/championship/presentation/story/storyVnPartner.js";
 import { createHash } from "node:crypto";
-import { actFiles, createStoryActs, GROVE_RIVAL, sceneFiles, STORY_ACTS } from "../src/championship/presentation/story/storyVnActs.js";
+import { actFiles, createStoryActs, grovePartnerFit, GROVE_RIVAL, sceneFiles, STORY_ACTS } from "../src/championship/presentation/story/storyVnActs.js";
 import { STORY_ACT_FRAMES } from "../src/championship/data/storyVnActFrames.js";
 import { createStoryInsert } from "../src/championship/presentation/story/storyVnStills.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { STORY_HEIGHTS, storyBody, storyPositions, storySmallRatio, storyZoom, storyFieldScale, storyFieldZoom } from "../src/championship/presentation/story/storyVnSizing.js";
-import { loadStoryVnMotion } from "../src/championship/presentation/story/storyVnStage.js";
+import { createStoryVnStage, loadStoryVnMotion } from "../src/championship/presentation/story/storyVnStage.js";
 import { bodyTransform, portraitCache } from "../src/championship/presentation/story/storyVnBusts.js";
 import { STORY_VN_PROPS, STORY_VN_STILLS, storyPropFile } from "../src/championship/data/storyVnProps.js";
 import { STAGE_BODY, PROP_ACTIONS, STAGE_ACTIONS, STAGE_MUSIC, validateStageBeats, nameFadeLevel } from "../src/championship/data/storyVnStageLanguage.js";
@@ -638,7 +638,161 @@ test("the crown insert keeps its half-resolution tether in both orientations", a
   }
 });
 
-test("all 40 zone 1–2 actions animate a layer and settle identically on play, tap and reduced motion", () => {
+test("1-1 frames both contestants before the first line, without adding the rival to 1-2", async () => {
+  const casts = [];
+  const stub = obj => new Proxy(obj, { get: (o,k) => o[k] ?? (() => {}) });
+  const stage = stub({ keys: () => [], frameCast: (ids,peak) => casts.push([ids,peak]) });
+  const theater = stub({ element:{dataset:{}}, log: () => [] });
+  const director = createStoryVnDirector({ doc:{}, host:{}, createStage:()=>stage, createTheater:()=>theater });
+  for (const stageId of ["1-1","1-2"]) {
+    const beats = storyStageScene(stageId,"before");
+    const result = await director.playScene({stageId,beats}, {partnerSpecies:9});
+    assert.equal(result.outcome,"completed");
+  }
+  assert.deepEqual(casts[0],[[9,GROVE_RIVAL],2]);
+  assert.ok(casts[1] && !casts[1][0].includes(GROVE_RIVAL));
+});
+
+test("a tap or timeout leaves the live grove rival eligible for its original pending motion", async () => {
+  const doc = { createElement: () => Object.assign(new EventTarget(), {
+    ownerDocument:doc, dataset:{}, children:[], classList:{add() {},remove() {}},
+    style:{setProperty() {},removeProperty() {}},
+    setAttribute() {}, removeAttribute() {}, remove() {}, querySelectorAll:()=>[],
+    append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; }
+  }) };
+  for (const mode of ["tap","timeout","removed"]) {
+    let tick, resolve, calls = 0;
+    const timeline = createStageClock(doc,1,{add(fn){tick=fn;},remove(){tick=null;}});
+    const pending = new Promise(done => { resolve=done; });
+    const stage = createStoryVnStage({host:doc.createElement(), timeline,
+      loadMotion() { calls++; return pending; }});
+    const framing = stage.frameCast([GROVE_RIVAL],2);
+    stage.finishBeat();
+    await framing;
+    const {ground,actors} = stage.contactPlane();
+    ground.dataset.detail = "grove";
+    let layouts = 0;
+    ground.addEventListener("vn-relayout", () => layouts++);
+    const entrance = stage.enter("groveRival",{species:GROVE_RIVAL,instant:true});
+    if (mode === "timeout") for (let i=0;i<4;i++) tick({deltaMS:100});
+    else stage.finishBeat();
+    await entrance;
+    const actor = actors.get("groveRival");
+    assert.equal(actor.wrap.dataset.art,"standin");
+    if (mode === "removed") stage.clearActors();
+    resolve({ density:1, bounds:{left:-8,right:8,top:-20,bottom:0},
+      sequences:new Map([[0,[{url:"rival.webp",x:0,y:0,ox:-8,oy:-20,w:16,h:20,ticks:5}]]]) });
+    await new Promise(done => setImmediate(done));
+    assert.equal(calls,1);
+    assert.equal(layouts,mode === "removed" ? 0 : 1);
+    assert.equal(actor.wrap.dataset.art,mode === "removed" ? "standin" : "motion");
+    assert.equal(actors.get("groveRival"),mode === "removed" ? undefined : actor);
+    stage.dispose();
+    assert.equal(tick,null);
+  }
+});
+
+test("the grove brings a run cell drawn too large back to the body and leaves a low stride as drawn", () => {
+  const cell = (w,h,ox,ticks = 1) => ({w,h,ox,ticks,url:w+"x"+h});
+  // Real cells: 209 has one stride drawn 2.8 times too large; 44 and 134 only run low and stretched.
+  const partners = {
+    209:{idle:[cell(332,398,-166),cell(358,401,-179.4)], run:[cell(913,1120,-456.9,2),cell(392,387,-196.1,3)], drawn:[false,true]},
+    44:{idle:[cell(84,96,-38.8),cell(113,79,-46.6)], run:[cell(84,96,-38.8),cell(132,47,-53.5)], drawn:[true,false]},
+    134:{idle:[cell(147,119,-55),cell(152,119,-70),cell(151,118,-60),cell(146,116,-68)],
+      run:[cell(169,145,-84),cell(192,82,-91),cell(220,78,-113),cell(153,137,-72)], drawn:[false,true,true,true]}
+  };
+  const size = c => Math.sqrt(c.w*c.h);
+  for (const [species,{idle,run,drawn}] of Object.entries(partners)) {
+    const motion = {sequences:new Map([[0,idle],[3,run]])};
+    const {stride,heightLimit} = grovePartnerFit(motion);
+    const body = Math.max(...idle.map(size)), height = Math.max(...idle.map(c => c.h));
+    const seen = run.map((c,i) => size(c)*stride[i].scale/body);
+    assert.ok(Math.min(...seen) >= .899 && Math.max(...seen) <= 1.101, species+" keeps one body size: "+seen);
+    stride.forEach((s,i) => {
+      if (drawn[i]) assert.ok(Math.abs(s.scale-1) < 1e-9, species+" cell "+i+" stays as drawn");
+      else assert.ok(species === "209" ? s.scale < .45 : Math.abs(s.scale-1) < .2, species+" cell "+i+" "+s.scale);
+    });
+    for (const [i,c] of run.entries()) assert.ok(Math.max(-c.ox,c.ox+c.w)*stride[i].scale*heightLimit/height <= 56.001);
+    assert.equal(stride.at(-1).end,1);
+  }
+  const motion = {sequences:new Map([[0,partners[209].idle],[3,partners[209].run]])};
+  assert.equal(grovePartnerFit(motion).stride[0].end,.4);
+  motion.sequences.delete(3);
+  assert.equal(grovePartnerFit(motion),null);
+});
+
+test("1-1 takes just the middle glyph, leaves its seat empty through the hand-back and clears the shot", () => {
+  const before = storyStageScene("1-1","before");
+  const shots = before.filter(b => b.type === "line" || b.type === "mime").map(b => b.key ?? b.cue);
+  assert.deepEqual(shots.map(key => STORY_ACTS[key]), ["showTag","snare","pluck","cross","pursuit"]);
+  assert.equal(before.filter(b => b.type === "line").length, 4);
+
+  for (const [lang, copy] of Object.entries(STORY_STAGE_COPY)) {
+    const name = copy.NM_ST1_1_TAG.match(/\P{M}\p{M}*/gu);
+    assert.ok([3,5].includes(name.length), lang);
+    const middle = Math.floor(name.length/2);
+    const node = () => ({
+      dataset: {}, style: { setProperty(k,v) { this[k]=v; }, removeProperty(k) { delete this[k]; } },
+      children: [], append(...items) { for (const item of items) { item.parentNode = this; this.children.push(item); } },
+      remove() { this.parentNode.children = this.parentNode.children.filter(item => item !== this); },
+      setAttribute() {}, cloneNode() { return Object.assign(node(), { src:this.src }); }
+    });
+    const host = Object.assign(node(), { ownerDocument:{ documentElement:{lang}, createElement:node } });
+    const ground = node(), listeners = new Set(), clips = [];
+    ground.addEventListener = (_,fn) => listeners.add(fn);
+    ground.removeEventListener = (_,fn) => listeners.delete(fn);
+    const probe = { src:"actor.webp", onerror:() => {} };
+    const actor = { wrap:node(), bodyHeight:72, radius:40, probes:new Map([[probe.src,probe]]) };
+    const actors = new Map([["partner",actor]]);
+    const stage = {
+      element:node(), cam() {}, partnerActor:() => actor, partnerClip:id => clips.push(id),
+      async enter(key,opts) { assert.equal(opts.species,GROVE_RIVAL); actors.set(key,{...actor,wrap:node(),probes:new Map(actor.probes)}); },
+      contactPlane:() => ({ ground, actors, size:() => ({ w:375, groundY:338 }) })
+    };
+    let tick;
+    const clock = createStageClock({},1,{ add(fn) { tick=fn; }, remove() { tick=null; } });
+    const acts = createStoryActs({host,stage,clock,chapter:{stageId:"1-1",beats:before}});
+    for (const key of [...shots,"NM_ST1_1_AFTER_06"]) {
+      let announcements = 0;
+      acts.open(key, () => announcements++);
+      const id = STORY_ACTS[key];
+      if (id === "pluck") {
+        assert.ok(copy.NM_ST1_1_PLUCK.trim());
+        for (let i=0;i<3;i++) tick({deltaMS:100});
+        assert.equal(announcements,0);
+        tick({deltaMS:100});
+        assert.equal(announcements,1);
+      }
+      if (id === "cross") for (let i=0;i<6;i++) tick({deltaMS:100});
+      clock.finish();
+      assert.equal(announcements,id === "pluck" ? 1 : 0);
+      assert.equal(ground.children.length,1);
+      const [tag,ring] = ground.children[0].children;
+      const slots = tag.children[1].children;
+      const intact = id === "showTag" || id === "snare";
+      assert.equal(slots.length,name.length);
+      assert.deepEqual(slots.map(el => el.textContent ?? el.children[0]?.textContent ?? ""),
+        name.map((letter,i) => i === middle && !intact ? "" : letter), lang+" "+id);
+      assert.equal(ring?.children[1]?.textContent, intact || id === "offer" ? undefined : name[middle]);
+      assert.equal(actor.wrap.dataset.mark,"grove");
+      acts.close();
+      assert.equal(ground.children.length,0);
+      assert.equal(listeners.size,0);
+      assert.equal(actor.wrap.dataset.mark,undefined);
+      assert.equal(actor.wrap.style["--detail-position"],undefined);
+      assert.equal(ground.dataset.detail,undefined);
+    }
+    assert.deepEqual(clips,["run","idle"]);
+    assert.equal(actor.probes.size,1);
+    acts.dispose();
+    assert.deepEqual(probe,{src:"",onerror:null});
+    for (const who of actors.values()) assert.equal(who.probes.size,0);
+    clock.dispose();
+  }
+});
+
+test("all 43 zone 1–2 actions animate a layer and settle identically on play, tap and reduced motion", () => {
   function play(key, mode) {
     let root, tick;
     const node = () => ({
@@ -674,7 +828,7 @@ test("all 40 zone 1–2 actions animate a layer and settle identically on play, 
     clock.dispose();
     return final;
   }
-  assert.equal(Object.keys(STORY_ACTS).length, 40);
+  assert.equal(Object.keys(STORY_ACTS).length, 43);
   for (const [key, id] of Object.entries(STORY_ACTS)) {
     const { ms, layers } = STORY_ACT_FRAMES[id];
     assert.ok(ms >= 500 && ms <= 1400 && layers.length, key);
@@ -742,7 +896,7 @@ test("story props and zone 1–2 narration resolve to registered, bounded WebPs 
 
   // Independent acceptance list from NARRATION, including the partial column.
   const rows = {
-    "1-1": "BEFORE_09=cross BEFORE_12=retreat AFTER_06=offer",
+    "1-1": "BEFORE_06=showTag BEFORE_07=snare NM_ST1_SHADOW=pluck BEFORE_09=cross BEFORE_10=pursuit AFTER_06=offer",
     "1-2": "BEFORE_06=bite AFTER_05=bleach",
     "1-3": "BEFORE_07=pickup AFTER_05=pickup AFTER_08=bleach AFTER_11=check",
     "1-4": "BEFORE_05=trapped AFTER_05=canopy",
@@ -776,7 +930,7 @@ test("story props and zone 1–2 narration resolve to registered, bounded WebPs 
       }
     }
     const prefix = "NM_ST" + stageId.replace("-", "_") + "_";
-    assert.deepEqual(shown, expected.split(" ").map(row => prefix + row), stageId);
+    assert.deepEqual(shown, expected.split(" ").map(row => row.startsWith('NM_') ? row : prefix + row), stageId);
   }
   // The stage also warms contact props independently of illustrated acts.
   const poses = {
@@ -846,7 +1000,7 @@ test("story props and zone 1–2 narration resolve to registered, bounded WebPs 
 
 test("the player's body stays on stage for all 23 contacts and is never a layer in an event", () => {
   const keys = Object.keys(PARTNER_CUES);
-  assert.equal(keys.filter(key => /^(?:NM|MV)_(CH0[1-4]|ST[12]_)/.test(key)).length, 170);
+  assert.equal(keys.filter(key => /^(?:NM|MV)_(CH0[1-4]|ST[12]_)/.test(key)).length, 171);
   assert.deepEqual(keys.filter(isPartnerContact), [
     "NM_CH01_45",
     "MV_ST1_3_AFTER_11",

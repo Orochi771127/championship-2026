@@ -92,12 +92,20 @@ function layer(id, rect, marks, origin = "50% 50%", art = id) {
 function scene(base, ms, ...layers) {
   return { base: files[base], size: [200, 200], ms, layers };
 }
-function run(backwards) {
-  return { backwards, ms: 1270, size: [200, 200],
-    layers: [1,2,3,4].map(i => layer("wake"+i, [0,0,200,200],
-      [[0,0,0],[1,0,backwards ? 20 : -20]])),
-    sequence: [0,1,2,3,0,1,2,3,2] };
+// The grove uses the actors' ground line as y=0 in a 375-wide shot.
+// Each track starts exactly where the previous beat can be left on tap.
+function tagShot(ms, tag, ring, chase = false) {
+  const layers = [layer("tag", [0,0,220,220], tag, "50% 50%", "blank")];
+  if (ring) layers.push(layer("ring", [0,0,80,80], ring, "50% 50%", "spiral"));
+  if (chase) for (let i=1; i<=4; i++) layers.push(layer("wake"+i, [0,0,120,120], [[0,0,0],[1,0,0]]));
+  return { grove: true, ms, layers };
 }
+const raised = [186,-162];
+const snared = [210,-162,0,.76];
+const loose = [177,-161,-5];
+const stolen = [316,-221,0,1.10];
+const dropped = [294,-54,6,.65];
+const escape = [326,-165,0,1.02];
 function leaves() {
   return layer("branch", [118,150,95,84], [[0,0,4,-12],[1,0,0,6]], "100% 90%");
 }
@@ -129,10 +137,15 @@ const brokenDeck = layer("split", [0,105,200,124],
   [[.49,0,12,0,1,.6,0],[.62,0,-1],[1,0,0]], "50% 60%");
 
 export const STORY_ACT_FRAMES = Object.freeze({
-  cross: run(false),
-  retreat: run(true),
-  offer: scene(null,1280, leaves(),
-    layer("grip",[38,4,124,137],[[0,9,-7,-11],[.32,0,0,6],[.48,0,0,0,.04,1],[.74,0,0,0],[1,0,0]],"50% 0%","blank")),
+  showTag: tagShot(850, [[0,172,-54,12,.35],[.74,186,-169,-3],[1,...raised]]),
+  snare: tagShot(1080, [[0,...raised],[1,...raised]],
+    [[0,303,-222,-270,.32,.32,0],[.35,255,-200,-114,1.18],[.75,210,-162,-23,.78],[1,...snared]]),
+  pluck: tagShot(1290, [[0,...raised],[.38,...raised],[.53,175,-151,-7],[.79,...loose],[1,...loose]],
+    [[0,...snared],[.18,210,-162,75,.70],[.27,210,-162,95,.71],[.61,244,-220,236,1.06],[.96,316,-221,360,1.10],[1,316,-221,360,1.10]]),
+  cross: tagShot(1380, [[0,...loose],[.24,237,-150,8,.88],[.53,294,-47,11,.65],[.66,294,-62,2,.65],[.79,...dropped],[1,...dropped]],
+    [[0,...stolen],[.43,316,-190,156,1.08],[.92,326,-165,360,1.02],[1,326,-165,360,1.02]], true),
+  pursuit: tagShot(780, [[0,...dropped],[1,...dropped]], [[0,...escape],[.5,326,-173,50,1.05],[1,326,-173,88,1.05]]),
+  offer: tagShot(1280, [[0,235,-78,9,.46],[.44,188,-158,0,1],[.67,188,-158,0,1],[1,119,-138,-6,.84]]),
   pickup: scene("pickup",1150,
     layer("lift",[7,63,196,161],[[0,17,105,25],[.6,2,0,-2],[1,0,0,-6]])),
   bite: scene("bite",1320,
