@@ -12,20 +12,33 @@ export const STORY_HEIGHTS = Object.freeze({
 const sizing = { evidence: "COMPLETED_ORIGINAL_DENSITY4_LOCAL_PLAY" };
 const idleHeight = motion => Math.max(1, ...motion.sequences.get(0).map(f => f.h));
 
+// Owner 2026-12-21: a 幼生體 stood as tall as a grown partner. Eggs and babies (species 0-33) keep their own old pages,
+// which put them at 0.56-1.47 of a 成長體 (GR23). On the stage they are drawn into one small band below it instead:
+// the middle one at `at`, the spread kept in order but halved (square root), and never past `max`.
+const SMALL_BAND = Object.freeze({ egg: { mid: 0.9, at: 0.48, min: 0.42, max: 0.56 }, baby: { mid: 0.91, at: 0.62, min: 0.5, max: 0.78 } });
+export function storySmallRatio(species, ratio) {
+  const band = species < 8 ? SMALL_BAND.egg : species < 34 ? SMALL_BAND.baby : null;
+  return band ? Math.min(band.max, Math.max(band.min, band.at * Math.sqrt(ratio / band.mid))) : ratio;
+}
+
 export function storyBody(species, motion, ranch = motion) {
   if (!motion) return { height: unit, ratio: STORY_HEIGHTS[species] ?? 1, density: 1 };
   if (species < 8) {
     // Do not fit the transparent 96 x 88 egg page to the stage.
     const id = "e00" + species + "_digitama";
-    const factor = raisingOriginalBodyScale(id, sizing);
-    const offset = raisingOriginalBodyOffset(id, sizing);
+    const native = [45.75,65.5,47.5,52.75,55.5,55,59.25,68.25][species]*raisingOriginalBodyScale(id, sizing);
+    const k = storySmallRatio(species, native/unit) * unit / native;
+    const factor = raisingOriginalBodyScale(id, sizing) * k;
+    const base = raisingOriginalBodyOffset(id, sizing);
+    const offset = base && { x: base.x * k, y: 1 - (1 - base.y) * k };
     const density = showcaseDensity(motion) / factor;
-    const visible = [45.75,65.5,47.5,52.75,55.5,55,59.25,68.25][species]*factor;
+    const visible = native * k;
     return { density, height: visible, ratio: visible/unit, offset, fit: {
       density: 1, bounds: { left: -7, right: 7, top: -visible, bottom: 0 }
     }};
   }
-  const height = STORY_HEIGHTS[species] ? STORY_HEIGHTS[species]*unit : idleHeight(ranch)/showcaseDensity(ranch);
+  const raw = STORY_HEIGHTS[species] ? STORY_HEIGHTS[species]*unit : idleHeight(ranch)/showcaseDensity(ranch);
+  const height = storySmallRatio(species, raw/unit) * unit;
   const density = idleHeight(motion)/height;
   return { height, ratio: height/unit, density, fit: { ...motion, density } };
 }

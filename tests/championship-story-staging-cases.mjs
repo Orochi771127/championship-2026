@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { storyBody, storyPositions, storyZoom } from "../src/championship/presentation/story/storyVnSizing.js";
+import { storyBody, storyPositions, storySmallRatio, storyZoom } from "../src/championship/presentation/story/storyVnSizing.js";
 import { bodyTransform, portraitCache } from "../src/championship/presentation/story/storyVnBusts.js";
 import { STORY_VN_PROPS, STORY_VN_STILLS } from "../src/championship/data/storyVnProps.js";
 import { STAGE_BODY, PROP_ACTIONS, STAGE_ACTIONS, STAGE_MUSIC, validateStageBeats, nameFadeLevel } from "../src/championship/data/storyVnStageLanguage.js";
@@ -278,11 +278,11 @@ test("the whole cast shares native pixels, including the ranch baby and a late b
   const bodies = row.map(x=>fixture(...x));
   const zoom = storyZoom(bodies,5,{w:390,h:355});
   const pixels = row.map((r,i) => r[2]*zoom/bodies[i].density);
-  assert.deepEqual(pixels.map(n => Math.round(100*n/pixels[1])), [62,100,133,147,135]);
-  assert.equal(pixels[0], 41*zoom/4);
+  // The 幼生體 (14) stands in the small band under a 成長體 (50), not at its old page's 62 % (Owner 2026-12-21).
+  assert.deepEqual(pixels.map(n => Math.round(100*n/pixels[1])), [51,100,133,147,135]);
   const egg = fixture(0,384,352,4);
-  assert.equal(egg.height,45.75*14/49);
-  assert.ok(egg.height < bodies[1].height);
+  assert.ok(Math.abs(egg.ratio - 0.48*Math.sqrt(45.75*14/49/(83/5.0411215574548915)/0.9)) < 1e-9);
+  assert.ok(egg.height < bodies[0].height && bodies[0].height < bodies[1].height);
   for (const entry of Object.values(cast)) assert.ok(!("scale" in entry));
   const group = bodies.map((b,i)=>({mark:.3+i*.09,radius:row[i][1]*zoom/b.density/2}));
   const placed = storyPositions(group,390);
@@ -291,6 +291,24 @@ test("the whole cast shares native pixels, including the ranch baby and a late b
     const prev = group[i-1];
     assert.ok(left >= (prev ? placed.get(prev)*390+prev.radius : 0)-.001);
     assert.ok(placed.get(a)*390+a.radius <= 390.001);
+  }
+});
+test("eggs and babies stay under a grown partner, in their own order, and nothing else is resized", () => {
+  // Old pages put babies at 0.56-1.47 of a 成長體 and eggs at 0.76-1.04 (measured 2026-12-21).
+  const babies = [0.56, 0.79, 0.91, 1.47].map(r => storySmallRatio(20, r));
+  assert.deepEqual(babies.map(r => +r.toFixed(2)), [0.5, 0.58, 0.62, 0.78]);
+  assert.ok(babies.every((r, i) => i === 0 || r > babies[i - 1]));
+  const eggs = [0.76, 1.04].map(r => storySmallRatio(3, r));
+  assert.ok(eggs.every(r => r < babies[0] + 0.07 && r >= 0.42));
+  for (const species of [34, 50, 88, 222]) assert.equal(storySmallRatio(species, 1.05), 1.05);
+});
+test("a stage figure's tag names whose partner it is, as every speaker's plate does", async () => {
+  const { STORY_VN_COPY: STORY_VN_TEXT } = await import("../src/championship/text/storyVnText.js");
+  assert.equal(STORY_VN_TEXT["zh-Hant"].TAG_REGISTRAR, "歐蘭的拍檔");
+  assert.equal(STORY_VN_TEXT["zh-Hant"].TAG_MECHANIC, "巴德的拍檔");
+  for (const locale of Object.keys(STORY_VN_TEXT)) {
+    assert.doesNotMatch(STORY_VN_TEXT[locale].TAG_REGISTRAR, /登記員|Registrar|受付係|เจ้าหน้าที่|Nhân viên/);
+    assert.doesNotMatch(STORY_VN_TEXT[locale].TAG_MECHANIC, /修理|Repairs|ร้านซ่อม|Tiệm/);
   }
 });
 test("seven gestures anticipate and settle, pose overrides mood, the portrait queue releases images", () => {
