@@ -364,8 +364,11 @@ function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ran
       return {profile:changed?normalizeNativeIndividualProfile(next):profile,changed,hatched:false,foodChanged};
     }
   }
+  // RANCH_REACHABLE_20261221 (Owner 2026-12-21, RM-1): on the product ranch, only stations the partner can walk to.
+  const canReach=ranchAvoidance&&ground?.navigation?.reachable
+    ?target=>ground.navigation.reachable(actor.positionQ12.slice(0,2).map(v=>v/4096),target.slice(0,2).map(v=>v/4096)):null;
   if(notice?.search&&(actor.state===1||actor.state===2)&&actor.foodSlot===null) {
-    const found=findNativeRaisingFood(next,actor.positionQ12,foods,actor.cageDefinitionIndex,species.field1c,actor.cageInstanceId,{requireStation:ranchAvoidance});
+    const found=findNativeRaisingFood(next,actor.positionQ12,foods,actor.cageDefinitionIndex,species.field1c,actor.cageInstanceId,{requireStation:ranchAvoidance,canReach});
     if(found&&found.station>=0) {
       found.food.occupants[found.station]=actor.poolSlot;
       actor.foodSlot=found.food.slot;actor.station=found.station;aimAtFood(actor,ground,found.target);
@@ -405,7 +408,7 @@ function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ran
           actor.biteLatched=false;request(actor,14);
         } else {
           detachFood(actor,foods);
-          const found=findNativeRaisingFood(next,actor.positionQ12,foods,actor.cageDefinitionIndex,species.field1c,actor.cageInstanceId,{requireStation:ranchAvoidance});
+          const found=findNativeRaisingFood(next,actor.positionQ12,foods,actor.cageDefinitionIndex,species.field1c,actor.cageInstanceId,{requireStation:ranchAvoidance,canReach});
           if(found&&found.station>=0){found.food.occupants[found.station]=actor.poolSlot;actor.foodSlot=found.food.slot;actor.station=found.station;aimAtFood(actor,ground,found.target);
             actor.state=2;request(actor,actor.slow?12:2);}
           else enterIdle(actor,rng);

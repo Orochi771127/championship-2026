@@ -617,7 +617,8 @@ test("trial species numbers: a burst keeps the species it burst from (the approv
   const sim = createDataArenaSimulation({ mode: "RELAY", partnerId: "relay-species-087", relayReserveId: "relay-species-096", relayArenaId: "field_bm02_01", seed: 5,
     relayBurstPlans: { "relay-species-087": { form, tier: 1 } }, relayRules: "pb" });
   let burst = false;
-  for (let i = 0; i < 60 * 150 && !burst; i++) { sim.step({}); burst = sim.drainEvents().some((e) => e.type === "BURST" && e.side === "player"); }
+  // Hands-off fight; since partners fight as their shown element (2026-12-21) this one fills its gauge at 156 s.
+  for (let i = 0; i < 60 * 240 && !burst; i++) { sim.step({}); burst = sim.drainEvents().some((e) => e.type === "BURST" && e.side === "player"); }
   assert.ok(burst, "the partner bursts");
   const P = sim.getState().player;
   assert.equal(P.speciesId, `species-${String(form).padStart(3, "0")}`, "drawn and typed as the form");

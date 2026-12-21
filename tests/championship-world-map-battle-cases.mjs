@@ -5,7 +5,7 @@ import fs from 'node:fs';
 
 import { createZoneBattle, insideWorldMark } from '../src/championship/worldMap/worldBattle.js';
 import { WORLD_BATTLE_RULES, worldEnemyScale, worldXpToNext } from '../src/championship/worldMap/worldBattleRules.js';
-import { resolveWorldPartner, worldRosterEntry } from '../src/championship/worldMap/worldBattleMoves.js';
+import { resolveWorldPartner, worldMove, worldRosterEntry } from '../src/championship/worldMap/worldBattleMoves.js';
 import { WORLD_ZONE_BIOME, worldZoneRoster } from '../src/championship/worldMap/worldBattleRoster.js';
 import { createWorldNav } from '../src/championship/worldMap/worldBattleNav.js';
 import { createWorldZoneTerrain } from '../src/championship/worldMap/worldZoneTerrain.js';
@@ -191,8 +191,14 @@ test('CX-F2: guard and recall drop an old target outside the ring and accept it 
   assert.deepEqual(results, [true, true]);
 });
 
+// No roster partner carries a shield since the 3v3 kits follow the card element and the body (2026-12-21: 蛙塞皇 holds a
+// sceptre, so 王盾架勢 left its kit). The shield rules stay, so a partner with a loadout that carries one is staged here.
+const SHIELD_LOADOUT = (() => {
+  const base = resolveWorldPartner({ speciesId: 'species-151' });
+  return Object.freeze({ ...base, moves: Object.freeze([...base.moves.slice(0, -1), worldMove('pb-155')]) });
+})();
 function shieldFight(gap, cooling) {
-  const battle = battleOf({ seed: 3, partner: { speciesId: 'species-151' },
+  const battle = battleOf({ seed: 3, partner: { speciesId: 'species-151', loadout: SHIELD_LOADOUT },
     spawns: { boss: { x: HOME.x + 150, y: HOME.y } }, rules: rulesWith({ boss: { escort: [0, 0] } }) });
   const { partner, enemies: [boss] } = battle.state;
   boss.thinkAt = Infinity;

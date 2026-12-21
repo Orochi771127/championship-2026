@@ -2,6 +2,7 @@
 // The existing creature binding and the canonical save remain authoritative.
 import { DATA_ARENA_PARTNERS, DATA_ARENA_MOVES, DATA_ARENA_KITS } from './dataArenaConfig.js';
 import { RELAY_ROSTER, relayPartner } from './dataArenaRelayRoster.js';
+import { speciesElement } from '../../contracts/speciesTaxonomy.js';
 import { RELAY_POOL_MOVE_ELEMENT, relayOwnMove, relayOwnMoveInfo, relayOwnUltimateStandIn, relaySpeciesKit } from './dataArenaRelayKits.js';
 import { RELAY_PALETTE_ELEMENT } from './dataArenaRelayElements.js';
 import { pb324Move, pb324PartnerKit, pb324ToRelayMove } from './dataArenaPb324Catalog.js';
@@ -86,12 +87,13 @@ const extraMoves = Object.freeze({
   thornRush: { type:'LUNGE', energy:22, cooldown:6, windup:.55, distance:300, speed:950, width:56, damage:28 }
 });
 // Wave 8-B: Every RELAY partner exclusively equips the new 324 PB-Rank moves across 10 Canonical Elements.
-const RELAY_SPECIES_KITS = Object.freeze(Object.fromEntries(RELAY_ROSTER.map(p => [p.id, relaySpeciesKit(p.speciesIndex, p.element)])));
+// Owner 2026-12-21: the kit is the element the partner's card shows (p.element10), never a guess from its old move colours.
+const RELAY_SPECIES_KITS = Object.freeze(Object.fromEntries(RELAY_ROSTER.map(p => [p.id, relaySpeciesKit(p.speciesIndex, p.element10)])));
 // The three tournament pilots carry their own original moves too (species 34, 64, 61).
 const PILOT_PB324_KITS = Object.freeze({
-  'ember-lizard': relaySpeciesKit(34, 'fire'),
-  'corona-cub': relaySpeciesKit(64, 'light'),
-  'frost-drake': relaySpeciesKit(61, 'frost')
+  'ember-lizard': relaySpeciesKit(34, speciesElement(34, 'fire')),
+  'corona-cub': relaySpeciesKit(64, speciesElement(64, 'light')),
+  'frost-drake': relaySpeciesKit(61, speciesElement(61, 'frost'))
 });
 export const RELAY_LOADOUTS = Object.freeze({
   ...Object.fromEntries(RELAY_ROSTER.map(p => [p.id, RELAY_SPECIES_KITS[p.id].pool])),

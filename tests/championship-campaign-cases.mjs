@@ -11,6 +11,7 @@ import { createDataArenaSimulation } from '../src/championship/modes/dataArena/d
 import { DATA_ARENA_UPGRADES } from '../src/championship/modes/dataArena/dataArenaUpgrades.js';
 import { RELAY_ROSTER } from '../src/championship/modes/dataArena/dataArenaRelayRoster.js';
 import { PB324_BY_ID, pb324CanonicalElement } from '../src/championship/modes/dataArena/dataArenaPb324Catalog.js';
+import { relaySpeciesKit, relaySecondMoves, relayCoverageMoves } from '../src/championship/modes/dataArena/dataArenaRelayKits.js';
 import { campaignMechanic } from '../src/championship/contracts/productCampaign.js';
 
 test('six zones on six existing relay fields, each with its brief bosses', () => {
@@ -132,7 +133,9 @@ test('without a zone stage the relay keeps its own rivals and never pauses for b
 
 // AI audit 2026-12-21 (Owner, stage 1-1: wood rivals kept using thunder moves): a main-line rival fights with the PB
 // moves of its own element. The kit family only sets its pace; it used to pick the moves as well.
-test('every main-line rival fights with the PB moves of its own element', () => {
+// Owner 2026-12-21: moves follow the card element, never the map; a learnset adds its body signature, a second element
+// from the species' own moves and coverage, but two of the first three and the ultimate stay its own element.
+test('every main-line rival fights with the PB moves of its own element, plus what its learnset allows', () => {
   const elementOf = new Map(RELAY_ROSTER.map(p => [p.speciesId, p.element]));
   const wrong = [], seen = new Set();
   let kits = 0;
@@ -148,9 +151,14 @@ test('every main-line rival fights with the PB moves of its own element', () => 
       assert.equal(body.speciesId, rivals[order].speciesId);
       const own = pb324CanonicalElement(elementOf.get(body.speciesId), Number(body.speciesId.slice(-3)));
       kits++;
-      for (const id of [...body.kit.moves, body.kit.ultimate]) {
+      const index = Number(body.speciesId.slice(-3)), learned = relaySpeciesKit(index, own);
+      const allowed = [learned.signature, learned.secondPart, ...relaySecondMoves(index, own), ...relayCoverageMoves(index, own)];
+      const off = id => PB324_BY_ID[id]?.element !== own;
+      if (body.kit.moves.slice(0, 3).filter(off).length > 1) wrong.push(`${zone.zone}-${stage} ${body.speciesId} ${own}: two borrowed moves`);
+      if (off(body.kit.ultimate)) wrong.push(`${zone.zone}-${stage} ${body.speciesId} ${own}: ultimate ${body.kit.ultimate}`);
+      for (const id of body.kit.moves) {
         seen.add(id);
-        if (PB324_BY_ID[id]?.element !== own) wrong.push(`${zone.zone}-${stage} ${body.speciesId} ${own}: ${id} ${PB324_BY_ID[id]?.element}`);
+        if (off(id) && !allowed.includes(id)) wrong.push(`${zone.zone}-${stage} ${body.speciesId} ${own}: ${id} ${PB324_BY_ID[id]?.element}`);
       }
     }
   }

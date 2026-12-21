@@ -14,18 +14,24 @@ export function nativeFoodStation(food,index) {
   if(!Number.isInteger(index)||index<0||index>3)throw new TypeError("INVALID_NATIVE_FOOD_STATION");
   return [food.positionQ12[0]+offsets[index][0]*4096,food.positionQ12[1]+offsets[index][1]*4096,0];
 }
-export function selectNativeFoodStation(food,positionQ12) {
+export function selectNativeFoodStation(food,positionQ12,usable=null) {
   const x=positionQ12[0]>>12,y=positionQ12[1]>>12,fx=food.positionQ12[0]>>12,fy=food.positionQ12[1]>>12;
   const allowed=new Set([...(x<fx?[0,3]:[1,2]),...(y<fy?[0,1]:[2,3])]);
-  let best=-1,distance=0;
-  for(let i=0;i<4;i++) {
-    if(food.occupants[i]!==null||!allowed.has(i))continue;
-    const dx=fx+offsets[i][0]-x,dy=fy+offsets[i][1]-y,d=dx*dx+dy*dy;
-    if(distance===0||d<distance){distance=d;best=i;}
-  }
-  return best;
+  const pick=sideOnly=>{
+    let best=-1,distance=0;
+    for(let i=0;i<4;i++) {
+      if(food.occupants[i]!==null||(sideOnly&&!allowed.has(i))||(usable&&!usable(i)))continue;
+      const dx=fx+offsets[i][0]-x,dy=fy+offsets[i][1]-y,d=dx*dx+dy*dy;
+      if(distance===0||d<distance){distance=d;best=i;}
+    }
+    return best;
+  };
+  const best=pick(true);
+  // RANCH_REACHABLE_20261221 (RM-1): when both near-side stations are on a wall or on floor the partner cannot
+  // walk to, a free far-side station it can reach is used instead. Without usable() this is the original rule.
+  return best>=0||!usable?best:pick(false);
 }
-export function findNativeRaisingFood(profile,positionQ12,foods,cageDefinitionIndex,satietyMaximum,cageInstanceId=null,{requireStation=false}={}) {
+export function findNativeRaisingFood(profile,positionQ12,foods,cageDefinitionIndex,satietyMaximum,cageInstanceId=null,{requireStation=false,canReach=null}={}) {
   if(profile.fields["138"]===1 || (profile.fields["008"]|0)>=satietyMaximum)return null;
   let selected=null,distance=0,station;
   for(const food of foods) {
@@ -34,7 +40,9 @@ export function findNativeRaisingFood(profile,positionQ12,foods,cageDefinitionIn
     if(distance===0||d<distance){
       // Only the product ranch skips a full candidate during the same search.
       if(requireStation){
-        const free=selectNativeFoodStation(food,positionQ12);
+        // RANCH_REACHABLE_20261221 (RM-1): a food with no station the partner can reach is passed over, so the
+        // partner tries the next food instead of walking into a wall again and again.
+        const free=selectNativeFoodStation(food,positionQ12,canReach?i=>canReach(nativeFoodStation(food,i)):null);
         if(free<0)continue;
         station=free;
       }
