@@ -171,6 +171,7 @@ import {
   CHAMPIONSHIP_SESSION_CHECKPOINT_TTL_MS,
   createChampionshipPreferencePort,
   createChampionshipFriendsSwitchPort,
+  createChampionshipPurchaseNotesPort,
   createChampionshipSessionCheckpointPort,
   createChampionshipGuestIdentityPort,
   createChampionshipOnlineSessionPort,
@@ -4692,6 +4693,10 @@ const PURCHASE_RETURN = (() => {
   } catch { return null; }
 })();
 let founderPurchase = null, purchaseCheckedUser = null, purchaseWatch = null, purchaseReturnPending = PURCHASE_RETURN !== null;
+/** The wait across a reload and the refund notices already shown: device notes, written by the one storage writer. */
+const purchaseNotes = createChampionshipPurchaseNotesPort({
+  storage: (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })(),
+  sessionStorage: (() => { try { return globalThis.sessionStorage ?? null; } catch { return null; } })() });
 /** The sites the checkout function accepts (DEFAULT_ALLOWED_ORIGINS): the official site and its test copy. */
 const PAYMENT_HOSTS = new Set(['cyberpartnergame.com', 'test.cyberpartnergame.com']);
 /** Payments this page may take: production on those two sites only, ECPay's stage on this computer only. */
@@ -4705,7 +4710,7 @@ function purchases() {
   founderPurchase ??= createFounderPurchase({ getPayments: openPayments, service: onlineService(), app, product: FOUNDER_PAID_PACK,
     goods: key => (key === FOUNDER_PAID_PACK.product ? founderGoods(FOUNDER_PAID_PACK)
       : key === LAND_FULL_PACK.product ? landGoods(LAND_FULL_PACK, app.getLandPack?.()) : null),
-    confirm: showChoiceDialog, toast: showGameToast, save: saveBeforeReload,
+    confirm: showChoiceDialog, toast: showGameToast, save: saveBeforeReload, notes: purchaseNotes,
     // The goods arrive with the shop's own level-up burst and sound on their card (the page body off the shop).
     onDelivered: products => {
       autosave?.request('purchase');
@@ -4725,7 +4730,7 @@ async function buyLandPack() {
 }
 /** A wait for a paid order that a reload or a long battle cut short (kept two hours), picked up again quietly. */
 function resumePurchaseWait() {
-  const trade = openPayments() ? pendingPurchaseTrade() : null;
+  const trade = openPayments() ? pendingPurchaseTrade(purchaseNotes) : null;
   if (trade) void purchases().collect({ waitForPaid: true, tradeNo: trade, quiet: true });
 }
 /** Opens the sale on the box and delivers what the account already paid for (on return, and on every sign-in). */

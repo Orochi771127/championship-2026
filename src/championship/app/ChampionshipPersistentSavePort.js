@@ -125,6 +125,28 @@ export function createChampionshipFriendsSwitchPort({ storage } = {}) {
   });
 }
 
+// Paid goods (Owner 2026-12-21): two device notes, never progress and never inside the save. The order a return
+// from ECPay is still waiting for (sessionStorage, read back for two hours by founderPurchase.js) and the orders
+// whose refund notice was already shown (localStorage). Goods come only from the account's paid rows, so losing
+// either note costs at most a repeated notice or a wait that resumes at the next sign-in.
+export const CHAMPIONSHIP_PURCHASE_PENDING_KEY = "championshipModernSave:purchasePending:v1";
+export const CHAMPIONSHIP_PURCHASE_NOTICED_KEY = "championshipModernSave:purchaseNoticed:v1";
+export function createChampionshipPurchaseNotesPort({ storage = null, sessionStorage = null } = {}) {
+  const guard = (target) => (target && typeof target.getItem === "function" && typeof target.setItem === "function" ? guardChampionshipStorage(target) : null);
+  const local = guard(storage), session = guard(sessionStorage);
+  const pendingKey = assertAllowedChampionshipStorageKey(CHAMPIONSHIP_PURCHASE_PENDING_KEY);
+  const noticedKey = assertAllowedChampionshipStorageKey(CHAMPIONSHIP_PURCHASE_NOTICED_KEY);
+  const read = (target, key) => { try { return JSON.parse(target?.getItem(key) ?? "null"); } catch { return null; } };
+  return Object.freeze({
+    readPending() { return read(session, pendingKey); },
+    writePending(value) {
+      try { if (value) session?.setItem(pendingKey, JSON.stringify(value)); else session?.removeItem(pendingKey); return true; } catch { return false; }
+    },
+    readNoticed() { const list = read(local, noticedKey); return Array.isArray(list) ? list.filter((trade) => typeof trade === "string") : []; },
+    writeNoticed(list) { try { local?.setItem(noticedKey, JSON.stringify(list.slice(-50))); return true; } catch { return false; } }
+  });
+}
+
 // Data Arena (OWNER_APPROVED_ADAPTATION 2026-10-15): the mode's own records
 // (schema dataArena.v1). Arena results are records only and feed nothing in the
 // Championship economy. Since 2026-12-17 this key holds the device's part (screen

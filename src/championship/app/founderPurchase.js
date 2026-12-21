@@ -40,19 +40,16 @@ export function landGoods(product, pack) {
   });
 }
 
-/** A return from ECPay that is still waiting, kept across a reload for two hours (sessionStorage). */
-const PENDING_KEY = 'championship.purchase.pending.v1';
+/** A return from ECPay still waiting is picked up again after a reload for two hours. */
 const PENDING_MS = 2 * 60 * 60 * 1000;
-/** Orders whose refund notice was already shown on this device (localStorage), so it is shown once. */
-const NOTICED_KEY = 'championship.purchase.noticed.v1';
-const storageOf = name => { try { return globalThis[name] ?? null; } catch { return null; } };
 
-/** The order a return from ECPay left waiting before a reload, or null. */
-export function pendingPurchaseTrade(session = storageOf('sessionStorage'), now = Date.now()) {
-  try {
-    const kept = JSON.parse(session?.getItem(PENDING_KEY) ?? 'null');
-    return PURCHASE_TRADE_NO.test(kept?.trade ?? '') && now - kept.at < PENDING_MS ? kept.trade : null;
-  } catch { return null; }
+/**
+ * The order a return from ECPay left waiting before a reload, or null. `notes` is the purchase notes port
+ * (createChampionshipPurchaseNotesPort): the device notes live in the one storage writer, never here.
+ */
+export function pendingPurchaseTrade(notes, now = Date.now()) {
+  const kept = notes?.readPending?.() ?? null;
+  return PURCHASE_TRADE_NO.test(kept?.trade ?? '') && now - kept.at < PENDING_MS ? kept.trade : null;
 }
 
 /**
@@ -63,20 +60,18 @@ export function pendingPurchaseTrade(session = storageOf('sessionStorage'), now 
  */
 export function createFounderPurchase({ getPayments, service, app, product = null, goods = key => (product && key === product.product ? founderGoods(product) : null),
   confirm, toast, save, openAccount, onDelivered = () => {}, doc = globalThis.document, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),
-  session = storageOf('sessionStorage'), local = storageOf('localStorage'), now = () => Date.now() }) {
+  notes = null, now = () => Date.now() }) {
   let looking = false, waiting = false;
-  const noticed = (() => { try { return new Set(JSON.parse(local?.getItem(NOTICED_KEY) ?? '[]')); } catch { return new Set(); } })();
+  const noticed = new Set(notes?.readNoticed?.() ?? []);
 
-  /** A refund notice, once per order on this device. */
+  /** A refund notice, once per order on this device (private mode without storage: once per page). */
   function noticeOnce(trade, text) {
     if (!trade || noticed.has(trade)) return;
     noticed.add(trade);
-    try { local?.setItem(NOTICED_KEY, JSON.stringify([...noticed].slice(-50))); } catch { /* private mode: shown again next load */ }
+    notes?.writeNoticed?.([...noticed]);
     toast(text, 8000);
   }
-  function keepPending(trade) {
-    try { if (trade) session?.setItem(PENDING_KEY, JSON.stringify({ trade, at: now() })); else session?.removeItem(PENDING_KEY); } catch { /* no session storage */ }
-  }
+  function keepPending(trade) { notes?.writePending?.(trade ? { trade, at: now() } : null); }
 
   /**
    * One look at this environment's paid rows, delivering what this save lacks, plus the status of `tradeNo` while it

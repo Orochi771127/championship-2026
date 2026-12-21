@@ -207,6 +207,7 @@ test('client and server agree on the paid box: same product key, the server char
 });
 
 async function purchaseRig({ identity = { isAnonymous: false, simulated: false }, choice = 'buy', saved = true, checkout = null, rows = [], goods = undefined, deliver = null, orders = {}, local = webStore(), session = webStore(), clock = () => 1e12 } = {}) {
+  const { createChampionshipPurchaseNotesPort } = await import('../src/championship/app/ChampionshipPersistentSavePort.js');
   const { createFounderPurchase } = await import('../src/championship/app/founderPurchase.js');
   const { FOUNDER_PAID_PACK } = await import('../src/championship/gacha/diamondRewards.js');
   const log = { toasts: [], forms: [], checkouts: 0, account: 0, delivered: [], asked: null, slept: [], products: [], arrived: [] };
@@ -225,7 +226,7 @@ async function purchaseRig({ identity = { isAnonymous: false, simulated: false }
     confirm: async dialog => { log.asked = dialog; return choice; },
     toast: text => log.toasts.push(text), save: () => saved, openAccount: () => { log.account += 1; }, onDelivered: list => log.arrived.push(list),
     doc: { createElement: element, body: { append() {} } }, sleep: async ms => { log.slept.push(ms); },
-    local, session, now: clock
+    notes: createChampionshipPurchaseNotesPort({ storage: local, sessionStorage: session }), now: clock
   });
   return { purchase, log, local, session };
 }
@@ -411,17 +412,20 @@ test('client: a wait survives a reload for two hours, ends when the order arrive
   const session = webStore(), trade = 'CP261221200000WAIT01';
   let paid = false, looks = 0;
   const rig = await purchaseRig({ session, rows: () => { looks += 1; return paid ? [{ trade_no: trade, product_key: 'founder:paid-v1', environment: 'stage' }] : []; } });
+  const { createChampionshipPurchaseNotesPort } = await import('../src/championship/app/ChampionshipPersistentSavePort.js');
+  const notes = createChampionshipPurchaseNotesPort({ sessionStorage: session });
   const first = rig.purchase.collect({ waitForPaid: true, tradeNo: trade });
-  assert.equal(pendingPurchaseTrade(session, 1e12), trade, 'kept while waiting');
-  assert.equal(pendingPurchaseTrade(session, 1e12 + 2 * 60 * 60 * 1000 + 1), null, 'forgotten after two hours');
+  assert.equal(pendingPurchaseTrade(notes, 1e12), trade, 'kept while waiting (read back by the next page through the port)');
+  assert.match(session.getItem('championshipModernSave:purchasePending:v1'), /CP261221200000WAIT01/, 'in the product namespace');
+  assert.equal(pendingPurchaseTrade(notes, 1e12 + 2 * 60 * 60 * 1000 + 1), null, 'forgotten after two hours');
   assert.equal((await rig.purchase.collect({ waitForPaid: true, tradeNo: trade, quiet: true })).skipped, true, 'a second wait does not start');
   await first;
   assert.equal(looks, 24, 'unpaid: four quick looks and twenty a minute apart');
-  assert.equal(pendingPurchaseTrade(session, 1e12), trade, 'still unpaid: a reload picks the wait up again');
+  assert.equal(pendingPurchaseTrade(notes, 1e12), trade, 'still unpaid: a reload picks the wait up again');
   paid = true;
   const quiet = await rig.purchase.collect({ waitForPaid: true, tradeNo: trade, quiet: true });
   assert.equal(quiet.delivered, true);
-  assert.equal(pendingPurchaseTrade(session, 1e12), null, 'arrived: nothing left to wait for');
+  assert.equal(pendingPurchaseTrade(notes, 1e12), null, 'arrived: nothing left to wait for');
   assert.equal(rig.log.toasts.filter(text => text.includes('付款確認中')).length, 1, 'the quiet resume does not repeat the line');
 });
 
