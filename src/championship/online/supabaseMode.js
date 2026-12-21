@@ -217,6 +217,12 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
       if (error) throw Object.assign(new Error(error.message), { reason: "NETWORK" });
       return Array.isArray(data) ? data : [];
     },
+    /** One of this account's orders by trade number (owner-only, the granted columns), or null: tells a late notice from a failed or duplicate payment. */
+    async purchaseOrder(tradeNo) {
+      const { data, error } = await client.from("purchase_orders").select("trade_no,product_key,environment,status").eq("trade_no", tradeNo).maybeSingle();
+      if (error) throw Object.assign(new Error(error.message), { reason: "NETWORK" });
+      return data ?? null;
+    },
     dispose() { try { client.removeAllChannels?.(); } catch { /* fine */ } }
   });
 }

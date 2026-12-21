@@ -40,19 +40,49 @@ export function landGoods(product, pack) {
   });
 }
 
+/** A return from ECPay that is still waiting, kept across a reload for two hours (sessionStorage). */
+const PENDING_KEY = 'championship.purchase.pending.v1';
+const PENDING_MS = 2 * 60 * 60 * 1000;
+/** Orders whose refund notice was already shown on this device (localStorage), so it is shown once. */
+const NOTICED_KEY = 'championship.purchase.noticed.v1';
+const storageOf = name => { try { return globalThis[name] ?? null; } catch { return null; } };
+
+/** The order a return from ECPay left waiting before a reload, or null. */
+export function pendingPurchaseTrade(session = storageOf('sessionStorage'), now = Date.now()) {
+  try {
+    const kept = JSON.parse(session?.getItem(PENDING_KEY) ?? 'null');
+    return PURCHASE_TRADE_NO.test(kept?.trade ?? '') && now - kept.at < PENDING_MS ? kept.trade : null;
+  } catch { return null; }
+}
+
 /**
  * `getPayments()` answers the open payments config ({ environment, seller }) or null; `service` is the
- * cloud service (adapter, startCheckout, paidPurchases); `goods(productKey)` describes a product
+ * cloud service (adapter, startCheckout, paidPurchases, purchaseOrder); `goods(productKey)` describes a product
  * ({ product, priceTwd, available, title, contents, delivered }) or answers null. `product`
  * (FOUNDER_PAID_PACK) alone is the founder box only.
  */
 export function createFounderPurchase({ getPayments, service, app, product = null, goods = key => (product && key === product.product ? founderGoods(product) : null),
-  confirm, toast, save, openAccount, onDelivered = () => {}, doc = globalThis.document, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) }) {
-  let looking = false;
-  const warned = new Set();
+  confirm, toast, save, openAccount, onDelivered = () => {}, doc = globalThis.document, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),
+  session = storageOf('sessionStorage'), local = storageOf('localStorage'), now = () => Date.now() }) {
+  let looking = false, waiting = false;
+  const noticed = (() => { try { return new Set(JSON.parse(local?.getItem(NOTICED_KEY) ?? '[]')); } catch { return new Set(); } })();
 
-  /** One look at this environment's paid rows, delivering what this save lacks; null when offline or another look runs. */
-  async function look(payments) {
+  /** A refund notice, once per order on this device. */
+  function noticeOnce(trade, text) {
+    if (!trade || noticed.has(trade)) return;
+    noticed.add(trade);
+    try { local?.setItem(NOTICED_KEY, JSON.stringify([...noticed].slice(-50))); } catch { /* private mode: shown again next load */ }
+    toast(text, 8000);
+  }
+  function keepPending(trade) {
+    try { if (trade) session?.setItem(PENDING_KEY, JSON.stringify({ trade, at: now() })); else session?.removeItem(PENDING_KEY); } catch { /* no session storage */ }
+  }
+
+  /**
+   * One look at this environment's paid rows, delivering what this save lacks, plus the status of `tradeNo` while it
+   * is not among them (failed, duplicate, or not yet answered); null when offline or another look runs.
+   */
+  async function look(payments, tradeNo) {
     if (looking) return null;
     looking = true;
     try {
@@ -66,11 +96,14 @@ export function createFounderPurchase({ getPayments, service, app, product = nul
       }
       // Paid for land that was already full by then: nothing is used up; support refunds it.
       for (const { row, out } of results) {
-        if (out?.reason !== 'LAND_ALREADY_FULL' || warned.has(row.trade_no)) continue;
-        warned.add(row.trade_no);
-        toast(uiText('牧場土地已經全開，這筆付款請聯絡客服退款。'), 8000);
+        if (out?.reason === 'LAND_ALREADY_FULL') noticeOnce(row.trade_no, uiText('牧場土地已經全開，這筆付款請聯絡客服退款。'));
       }
-      return { rows, delivered, retry: results.some(({ out }) => out?.ok === false && RETRY_LATER.has(out.reason)) };
+      const mine = Boolean(tradeNo && rows.some(row => row.trade_no === tradeNo));
+      let status = null;
+      if (tradeNo && !mine && service.purchaseOrder) {
+        try { status = (await service.purchaseOrder(tradeNo))?.status ?? null; } catch { status = null; }
+      }
+      return { rows, delivered, mine, status, retry: results.some(({ out }) => out?.ok === false && RETRY_LATER.has(out.reason)) };
     } catch { return null; }
     finally { looking = false; }
   }
@@ -78,26 +111,44 @@ export function createFounderPurchase({ getPayments, service, app, product = nul
   /**
    * Delivers what the account already paid for. With `waitForPaid` (back from ECPay) it keeps looking until the
    * order `tradeNo` is paid: quick looks first, then one a minute while ECPay retries a late notice. A look that
-   * fails or a delivery refused for now (mid-battle, ranch loading) never ends the looking.
+   * fails or a delivery refused for now (mid-battle, ranch loading) never ends the looking; a failed or duplicate
+   * order ends it with a notice. The wait survives a reload (`pendingPurchaseTrade`); `quiet` resumes it without
+   * telling the player again.
    */
-  async function collect({ waitForPaid = false, tradeNo = null } = {}) {
+  async function collect({ waitForPaid = false, tradeNo = null, quiet = false } = {}) {
     const payments = getPayments();
     if (!payments) return Object.freeze({ delivered: false, skipped: true });
+    if (waitForPaid && waiting) return Object.freeze({ delivered: false, skipped: true });
+    if (waitForPaid) { waiting = true; if (tradeNo) keepPending(tradeNo); }
+    try { return await keepLooking(payments, waitForPaid, tradeNo, quiet); }
+    finally { if (waitForPaid) waiting = false; }
+  }
+
+  async function keepLooking(payments, waitForPaid, tradeNo, quiet) {
     const quick = waitForPaid ? PURCHASE_RETURN_WAITS : [0];
     const waits = [...quick, ...PURCHASE_LATE_WAITS];
     const done = [];
+    const finish = extra => Object.freeze({ delivered: done.length > 0, products: Object.freeze(done), ...extra });
+    let told = quiet;
     for (let i = 0; i < waits.length; i += 1) {
-      if (waitForPaid && i === quick.length) toast(uiText('付款確認中，完成後會自動送達。'), 6000);
       if (waits[i]) await sleep(waits[i]);
-      const seen = await look(payments);
+      const seen = await look(payments, tradeNo);
       if (seen) done.push(...seen.delivered);
-      const arrived = !seen ? false : tradeNo ? seen.rows.some(row => row.trade_no === tradeNo) : waitForPaid ? seen.rows.length > 0 : true;
+      if (seen && tradeNo && !seen.mine && (seen.status === 'failed' || seen.status === 'duplicate')) {
+        keepPending(null);
+        noticeOnce(tradeNo, seen.status === 'failed' ? uiText('這筆付款沒有成功，可以再買一次。') : uiText('這筆是重複付款，請聯絡客服退款。'));
+        return finish({ status: seen.status });
+      }
+      const arrived = !seen ? false : tradeNo ? seen.mine : waitForPaid ? seen.rows.length > 0 : true;
       if (arrived && !seen.retry) {
-        return Object.freeze({ delivered: done.length > 0, products: Object.freeze(done), ...(done.length ? {} : { owned: seen.rows.length > 0 }) });
+        if (tradeNo) keepPending(null);
+        return finish(done.length ? {} : { owned: seen.rows.length > 0 });
       }
       if (!waitForPaid && !seen?.retry) break;
+      // Told once, after the quick looks, and only while the order just paid is still unseen.
+      if (waitForPaid && !told && i >= quick.length - 1 && !arrived) { told = true; toast(uiText('付款確認中，完成後會自動送達。'), 6000); }
     }
-    return Object.freeze({ delivered: done.length > 0, products: Object.freeze(done) });
+    return finish({});
   }
 
   /** The buy key: a bound account only; nothing leaves the page without the player's yes and a written save. */

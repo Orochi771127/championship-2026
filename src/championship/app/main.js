@@ -104,7 +104,7 @@ import { mountPortraitFrame } from './portraitFrame.js';
 import { createHuntLayoutResolver } from './huntLayoutResolver.js';
 import { showChoiceDialog, isChoiceDialogOpen } from './uiDialog.js';
 import { FOUNDER_PAID_PACK, LAND_FULL_PACK } from '../gacha/diamondRewards.js';
-import { PURCHASE_TRADE_NO, createFounderPurchase, founderGoods, landGoods } from './founderPurchase.js';
+import { PURCHASE_TRADE_NO, createFounderPurchase, founderGoods, landGoods, pendingPurchaseTrade } from './founderPurchase.js';
 import { openRanchBackpack } from './ranchBackpack.js';
 import { RANCH_JOURNAL_OPEN_EVENT } from './ranchDiscoveryJournal.js';
 // Story theater (Owner 2026-10-28): the rift chapters over the live ranch.
@@ -4723,12 +4723,19 @@ async function buyLandPack() {
   if (!openPayments() || refusedByLostStage()) return;
   await purchases().buy(LAND_FULL_PACK.product);
 }
+/** A wait for a paid order that a reload or a long battle cut short (kept two hours), picked up again quietly. */
+function resumePurchaseWait() {
+  const trade = openPayments() ? pendingPurchaseTrade() : null;
+  if (trade) void purchases().collect({ waitForPaid: true, tradeNo: trade, quiet: true });
+}
 /** Opens the sale on the box and delivers what the account already paid for (on return, and on every sign-in). */
 function startFounderSale() {
   const payments = openPayments();
   app?.setFounderSale?.(payments ? { priceTwd: FOUNDER_PAID_PACK.priceTwd, seller: payments.seller } : null);
   if (!payments) return;
   if (purchaseReturnPending) { purchaseReturnPending = false; void purchases().collect({ waitForPaid: true, tradeNo: PURCHASE_RETURN }); }
+  else resumePurchaseWait();
+  if (!purchaseWatch) document.addEventListener('visibilitychange', () => { if (!document.hidden) resumePurchaseWait(); });
   purchaseWatch ??= onlineService().subscribe(state => {
     const user = state.identity?.isAnonymous === false ? state.identity.userId : null;
     if (user && user !== purchaseCheckedUser) { purchaseCheckedUser = user; void purchases().collect(); }

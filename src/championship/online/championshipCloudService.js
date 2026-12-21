@@ -390,6 +390,8 @@ export function createChampionshipCloudService({
     async startCheckout(product) { const a = await adapter(); return a.startCheckout(product); },
     /** Paid orders of the account signed in now ([] for none or a guest). Throws { reason } when offline. */
     async paidPurchases() { const a = await adapter(); return a.paidPurchases(); },
+    /** One of this account's orders by trade number ({ trade_no, product_key, environment, status }) or null. */
+    async purchaseOrder(tradeNo) { const a = await adapter(); return a.purchaseOrder?.(tradeNo) ?? null; },
 
     /** Adapters for the existing future-systems ports (futureSystemsPort.js). */
     cloudAdapter() {

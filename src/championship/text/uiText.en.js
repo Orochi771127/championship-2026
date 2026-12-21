@@ -2434,5 +2434,7 @@ export const TEXT_EN = Object.freeze({
   "牧場土地已經全開。": "Your ranch land is already fully open.",
   "已全開": "Fully open",
   "牧場全開！土地 100 格。": "Ranch fully open! 100 hexes of land.",
-  "牧場土地已經全開，這筆付款請聯絡客服退款。": "Your ranch land is already full, so this payment could not be used. Please contact support for a refund."
+  "牧場土地已經全開，這筆付款請聯絡客服退款。": "Your ranch land is already full, so this payment could not be used. Please contact support for a refund.",
+  "這筆付款沒有成功，可以再買一次。": "This payment did not go through. You can buy again.",
+  "這筆是重複付款，請聯絡客服退款。": "This was a duplicate payment. Please contact support for a refund."
 });

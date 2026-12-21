@@ -2378,8 +2378,6 @@ export function createChampionshipStandaloneApp({
     if(!land)return gachaRefusal('RANCH_NOT_READY');
     const rows=(frame.productGrid?.landRows??[]).map(entry=>entry.row);
     if(!rows.length)return gachaRefusal('LAND_ALREADY_FULL');
-    // The ranch is rebuilt below: never under a running hunt (the purchase looks again a minute later).
-    if(huntRuntime)return gachaRefusal('BUSY');
     const granted=grantTestRanchRows(friendsPlaytest,rows);
     if(!granted.ok)return gachaRefusal(granted.reason);
     const candidate=createCageEditRuntime({snapshot:editor.toSave(),publicTestGrid:true,initialTamerRank:tamerRank()});
@@ -5300,10 +5298,14 @@ export function createChampionshipStandaloneApp({
     /** A paid order's goods, once: the ledger key keeps a replay or a second device from adding the cores again. */
     deliverPurchase(product){
       requireSession();
-      // The same guards as every other save path: a delivery waits out a tutorial step, a battle or a hunt commit.
-      if(tutorialBaseline||battleTransactionActive||huntCommitActive||battleEconomy.active)return gachaRefusal('BUSY');
+      const key=product===LAND_FULL_PACK.product?LAND_FULL_PACK.key:product===FOUNDER_PAID_PACK.product?FOUNDER_PAID_PACK.key:null;
+      if(!key)return gachaRefusal('PRODUCT_UNKNOWN');
+      // Already in this save: nothing to wait for, whatever screen is open.
+      if(gachaState().claimed?.includes(key))return Object.freeze({ok:true,delivered:false,product});
+      // The guards every save path uses: a delivery waits out a tutorial step, a battle, a hunt until its catch is home,
+      // a day change, an evolution or an open letter (the purchase looks again a minute later).
+      if(tutorialBaseline||battleTransactionActive||huntCommitActive||battleEconomy.active||huntRuntime||this.hasRaisingPresentation())return gachaRefusal('BUSY');
       if(product===LAND_FULL_PACK.product){const out=deliverLandPack();if(out.delivered)publishScreens();return out;}
-      if(product!==FOUNDER_PAID_PACK.product)return gachaRefusal('PRODUCT_UNKNOWN');
       const bundle=claimGachaBundle(gachaState(),{key:FOUNDER_PAID_PACK.key,items:FOUNDER_PAID_PACK.items,tickets:0});
       if(!bundle.ok)return Object.freeze({ok:true,delivered:false,product});
       if(!commitGacha({state:bundle.state}))return gachaRefusal('SAVE_FAILED');

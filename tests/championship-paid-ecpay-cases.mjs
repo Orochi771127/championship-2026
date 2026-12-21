@@ -206,7 +206,7 @@ test('client and server agree on the paid box: same product key, the server char
   assert.match(main, /save: saveBeforeReload/, 'the save is written before the page leaves for ECPay');
 });
 
-async function purchaseRig({ identity = { isAnonymous: false, simulated: false }, choice = 'buy', saved = true, checkout = null, rows = [], goods = undefined, deliver = null } = {}) {
+async function purchaseRig({ identity = { isAnonymous: false, simulated: false }, choice = 'buy', saved = true, checkout = null, rows = [], goods = undefined, deliver = null, orders = {}, local = webStore(), session = webStore(), clock = () => 1e12 } = {}) {
   const { createFounderPurchase } = await import('../src/championship/app/founderPurchase.js');
   const { FOUNDER_PAID_PACK } = await import('../src/championship/gacha/diamondRewards.js');
   const log = { toasts: [], forms: [], checkouts: 0, account: 0, delivered: [], asked: null, slept: [], products: [], arrived: [] };
@@ -218,14 +218,20 @@ async function purchaseRig({ identity = { isAnonymous: false, simulated: false }
     service: {
       adapter: async () => ({ currentIdentity: async () => identity }),
       startCheckout: async product => { log.checkouts += 1; log.products.push(product); return checkout; },
-      paidPurchases: async () => typeof rows === 'function' ? rows() : rows
+      paidPurchases: async () => typeof rows === 'function' ? rows() : rows,
+      purchaseOrder: async trade => (orders[trade] ? { trade_no: trade, status: orders[trade] } : null)
     },
     app: { deliverPurchase: product => { const forced = deliver?.(product); if (forced) return forced; if (owned.has(product)) return { ok: true, delivered: false }; owned.add(product); log.delivered.push(product); return { ok: true, delivered: true }; } },
     confirm: async dialog => { log.asked = dialog; return choice; },
     toast: text => log.toasts.push(text), save: () => saved, openAccount: () => { log.account += 1; }, onDelivered: list => log.arrived.push(list),
-    doc: { createElement: element, body: { append() {} } }, sleep: async ms => { log.slept.push(ms); }
+    doc: { createElement: element, body: { append() {} } }, sleep: async ms => { log.slept.push(ms); },
+    local, session, now: clock
   });
-  return { purchase, log };
+  return { purchase, log, local, session };
+}
+function webStore() {
+  const map = new Map();
+  return { getItem: key => (map.has(key) ? map.get(key) : null), setItem: (key, value) => map.set(key, String(value)), removeItem: key => map.delete(key) };
 }
 const STAGE_FORM = { ok: true, environment: 'stage', tradeNo: 'CP261221120000ABC123', amount: 199, action: 'https://payment-stage.ecpay.com.tw/Cashier/AioCheckOut/V5', fields: { MerchantID: '3002607', CheckMacValue: 'X' } };
 
@@ -366,4 +372,69 @@ test('client: production payments open only on the two sites the checkout accept
   assert.match(main, /collect\(\{ waitForPaid: true, tradeNo: PURCHASE_RETURN \}\)/);
   assert.match(readFileSync(new URL('../supabase/functions/_shared/purchaseHandlers.mjs', import.meta.url), 'utf8'),
     /DEFAULT_ALLOWED_ORIGINS = "https:\/\/cyberpartnergame\.com,https:\/\/test\.cyberpartnergame\.com"/);
+});
+
+test('client: a refund notice shows once per order on this device, across page loads (second review of PR 584)', async () => {
+  const local = webStore();
+  const row = { trade_no: 'CP261221200000FULL02', product_key: 'land:full-v1', environment: 'stage' };
+  for (let load = 0; load < 3; load += 1) {
+    const rig = await purchaseRig({ rows: [row], local, deliver: () => ({ ok: false, reason: 'LAND_ALREADY_FULL' }) });
+    await rig.purchase.collect();
+    assert.equal(rig.log.toasts.filter(text => text.includes('退款')).length, load === 0 ? 1 : 0, `page load ${load + 1}`);
+  }
+});
+
+test('client: a failed or duplicate order ends the waiting with its own notice, never the "on its way" line', async () => {
+  for (const [status, words] of [['failed', '沒有成功'], ['duplicate', '重複付款']]) {
+    const trade = 'CP261221200000DEAD01';
+    const rig = await purchaseRig({ rows: [], orders: { [trade]: status } });
+    const out = await rig.purchase.collect({ waitForPaid: true, tradeNo: trade });
+    assert.equal(out.status, status);
+    assert.deepEqual(rig.log.slept, [], 'stops on the first look');
+    assert.equal(rig.log.toasts.filter(text => text.includes(words)).length, 1);
+    assert.equal(rig.log.toasts.some(text => text.includes('付款確認中')), false);
+  }
+});
+
+test('client: the order arrived but delivery waits out a battle: no "on its way" line, delivered later', async () => {
+  const trade = 'CP261221200000BUSY02';
+  let tries = 0;
+  const rig = await purchaseRig({ rows: [{ trade_no: trade, product_key: 'founder:paid-v1', environment: 'stage' }],
+    deliver: () => (++tries < 7 ? { ok: false, reason: 'BUSY' } : null) });
+  const out = await rig.purchase.collect({ waitForPaid: true, tradeNo: trade });
+  assert.equal(out.delivered, true);
+  assert.equal(rig.log.toasts.some(text => text.includes('付款確認中')), false);
+});
+
+test('client: a wait survives a reload for two hours, ends when the order arrives, and runs once at a time', async () => {
+  const { pendingPurchaseTrade } = await import('../src/championship/app/founderPurchase.js');
+  const session = webStore(), trade = 'CP261221200000WAIT01';
+  let paid = false, looks = 0;
+  const rig = await purchaseRig({ session, rows: () => { looks += 1; return paid ? [{ trade_no: trade, product_key: 'founder:paid-v1', environment: 'stage' }] : []; } });
+  const first = rig.purchase.collect({ waitForPaid: true, tradeNo: trade });
+  assert.equal(pendingPurchaseTrade(session, 1e12), trade, 'kept while waiting');
+  assert.equal(pendingPurchaseTrade(session, 1e12 + 2 * 60 * 60 * 1000 + 1), null, 'forgotten after two hours');
+  assert.equal((await rig.purchase.collect({ waitForPaid: true, tradeNo: trade, quiet: true })).skipped, true, 'a second wait does not start');
+  await first;
+  assert.equal(looks, 24, 'unpaid: four quick looks and twenty a minute apart');
+  assert.equal(pendingPurchaseTrade(session, 1e12), trade, 'still unpaid: a reload picks the wait up again');
+  paid = true;
+  const quiet = await rig.purchase.collect({ waitForPaid: true, tradeNo: trade, quiet: true });
+  assert.equal(quiet.delivered, true);
+  assert.equal(pendingPurchaseTrade(session, 1e12), null, 'arrived: nothing left to wait for');
+  assert.equal(rig.log.toasts.filter(text => text.includes('付款確認中')).length, 1, 'the quiet resume does not repeat the line');
+});
+
+test('app: delivery checks the save first, then the guards every save path uses; main.js resumes a cut-short wait', () => {
+  const app = readFileSync(new URL('../src/championship/app/championshipStandaloneApp.js', import.meta.url), 'utf8');
+  const body = app.slice(app.indexOf('    deliverPurchase(product){'), app.indexOf('    /** Automation items into the bag'));
+  const ledger = body.indexOf('gachaState().claimed?.includes(key)'), busy = body.indexOf("gachaRefusal('BUSY')");
+  assert.ok(ledger > 0 && busy > ledger, 'an order already delivered never answers BUSY');
+  assert.match(body, /tutorialBaseline\|\|battleTransactionActive\|\|huntCommitActive\|\|battleEconomy\.active\|\|huntRuntime\|\|this\.hasRaisingPresentation\(\)/);
+  const main = readFileSync(new URL('../src/championship/app/main.js', import.meta.url), 'utf8');
+  assert.match(main, /else resumePurchaseWait\(\);/);
+  assert.match(main, /visibilitychange', \(\) => \{ if \(!document\.hidden\) resumePurchaseWait\(\); \}/);
+  assert.match(main, /collect\(\{ waitForPaid: true, tradeNo: trade, quiet: true \}\)/);
+  const supabase = readFileSync(new URL('../src/championship/online/supabaseMode.js', import.meta.url), 'utf8');
+  assert.match(supabase, /select\("trade_no,product_key,environment,status"\)\.eq\("trade_no", tradeNo\)\.maybeSingle\(\)/, 'only columns the migration grants');
 });
