@@ -1,4 +1,4 @@
-import { lampField, lampGesture, darkHit } from './dataArenaBossLamp.js';
+import { lampField, lampGesture, lampFrame, lampFlash, rescuePose, darkHit } from './dataArenaBossLamp.js';
 import { spearField, spearGesture, farHit } from './dataArenaBossSpear.js';
 // Data Arena -- the PixiJS scene on the one Championship stage.
 //
@@ -22,7 +22,7 @@ import { voltInkRays } from "./dataArenaVoltPixelArt.js";
 import { DATA_ARENA_TERRAIN, DATA_ARENA_SCAN, DATA_ARENA_BEACON, DATA_ARENA_GRID_RULES } from "../../modes/dataArena/dataArenaConfig.js";
 import { mixColor } from "../battleFx/battleFxLayer.js";
 import { oathField, oathGesture, shieldFront } from './dataArenaBossOath.js';
-import { bossWarning } from '../../modes/dataArena/dataArenaBossFight.js';
+import { bossWarning, LAMP_RISE } from '../../modes/dataArena/dataArenaBossFight.js';
 import { conquestGesture, fallRate } from './dataArenaBossConquest.js';
 import { createBossArt } from './dataArenaBossArt.js';
 import { bossPose, drawBossEdge, tideGesture, lavaGesture, breathAngle } from './dataArenaBossView.js';
@@ -1664,7 +1664,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         syncFlash((hurtFlash || windupSheen > 0) && !reducedMotion,
           hurtFlash ? clamp(Math.max(flash - 0.09, blinkBright ? 0.065 : 0) * 10, 0.45, 0.92) : windupSheen);
         if (impactFlashTimer > 0 && impactStyle && rich && !reducedMotion) { if (impactStyle === 'black') syncFlash(true, 1); else sprite.tint = 0x000000; }
-        if(body.zoneBoss && body.hp<=0) syncFlash(false,0);
+        if(body.zoneBoss && body.hp<=0) {
+          const pulse=!reducedMotion && state.relay.boss.action==='TRANSFORM' ? lampFlash(state.relay.boss.age) : 0;
+          syncFlash(pulse>0,pulse);
+        }
         if(body.zoneBoss && state.relay.boss.submerged) {
           const b=state.relay.boss;
           // AW04 crosses the top edge on takeoff and re-entry. Its only
@@ -3450,6 +3453,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
           break;
         case "BOSS_BEAT":
+          if(event.beat==='LOCK' || event.beat==='EXPEL') bossContact(true);
           if(event.beat==='KNEEL') {
             if (MAP.battleFieldId!==lampField) floatText(event.x+252,event.y-112,t('relay.bossKneel'),'crit');
             if(!reducedMotion) camera.addTrauma(.32);
@@ -3778,6 +3782,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
           afterimage(event.fromX, event.fromY, event.x - event.fromX); burst(event.x, event.y - 20, { count: 10, speed: 200, tint: 0xd8f6ff, texture: textures.shard }); break;
         case "RIVAL_HIT": {
+          if(state.relay?.boss?.rescue) break;
           const hitAng = Math.atan2(event.y - state.player.y, event.x - state.player.x);
           if (!purePixelFx && !atlasContact && event.cause !== "LASER" && !(kitShots && relayMode)) { burst(event.x, event.y - 30, { count: 5, speed: 220, tint: 0xffd0d0 }); contact(event.x, event.y - 30, 0xffb070); }
           const blocked = MAP.battleFieldId===lampField ? event.dark ?? darkHit(state.relay.boss,state.player)
@@ -4307,6 +4312,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       aim: state.laser.firing ? { x: state.laser.x1, y: state.laser.y1 } : null, threat,
       opponent: MAP.bossCourt ? state.rivals[0] : state.rivals.find((rival) => rival.active !== false && rival.hp > 0) ?? null, spectator: spectatorCamera, lift: stageCamLift, insets: hudInsets,
       overview: state.gameMode === "RELAY" && state.tournament?.status === "INTRO" });
+    const rescue=state.relay?.boss?.rescue ? rescuePose(state.relay.boss,reducedMotion) : null;
+    if(rescue || state.relay?.boss?.action==='TRANSFORM') view=lampFrame(view,viewport,state.relay.boss,reducedMotion);
     world.scale.set(view.zoom); world.position.set(view.x, view.y);
     for (const { strip,h,v } of outskirts) {
       strip.visible = (!h || (h < 0 ? view.x > 0 : view.x + worldWidth * view.zoom < viewport.width))
@@ -4380,7 +4387,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     // Actors. A relay ends on a short KO pause, not the victory pose: the side
     // still standing celebrates through it.
     const relayWinner = state.gameMode === 'RELAY' && state.tournament?.status === 'KO' ? state.tournament.winner : null;
-    const playerSeq = player.state === "DOWNED" || player.state === "DEFEATED" ? DATA_ARENA_SEQUENCES.DOWN
+    const playerSeq = rescue ? (rescue.lift>5 ? DATA_ARENA_SEQUENCES.HIT : DATA_ARENA_SEQUENCES.STAND)
+      : player.state === "DOWNED" || player.state === "DEFEATED" ? DATA_ARENA_SEQUENCES.DOWN
       : bossArt && state.relay.boss.action==='DOWN' ? DATA_ARENA_SEQUENCES.STAND
       : player.hitFlash > 0 ? DATA_ARENA_SEQUENCES.HIT
       : state.mode === "VICTORY_POSE" || state.result?.outcome === "VICTORY" || relayWinner === 'player' ? DATA_ARENA_SEQUENCES.WIN
@@ -4389,11 +4397,22 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     // No shield blink while a film holds the clock: it would freeze half-faded over the whole close-up.
     const blink = !reducedMotion && player.invulnerable > 0 && player.state !== "DASH" && !film?.cues.some(c => c.side === "player") && Math.floor(elapsed * 14) % 2 === 0;
     const sink = player.state === "FALLING" ? clamp(player.stateTime / 0.7, 0, 1) : 0;
-    playerView.update(film?.cues.some(c => c.side === "player") ? performanceMs : dtMs, { x: player.x, y: riding ? mate.y - 2 : player.y, facing: player.facing, flash: player.hitFlash,
-      alpha: blink ? 0.35 : 1, lift: riding ? 44 : (player.airZ ?? 0), seq: playerSeq, sink });
-    relayDeployment(playerView, player);
+    playerView.update(film?.cues.some(c => c.side === "player") ? performanceMs : dtMs, { x: rescue?.x ?? player.x, y: rescue?.y ?? (riding ? mate.y - 2 : player.y), facing: rescue ? 1 : player.facing, flash: player.hitFlash,
+      alpha: blink ? 0.35 : 1, lift: rescue?.lift ?? (riding ? 44 : (player.airZ ?? 0)), seq: playerSeq, sink });
+    if(rescue) {
+      // Frame the smallest partners at the same readable height as the rest.
+      const sprite=playerView.sprite, tex=sprite.texture, box=tex.trim??tex.orig;
+      const k=reducedMotion?1:clamp((state.relay.boss.age-.55)/.7,0,1);
+      const scale=1+(clamp(122/Math.max(1,box.height*sprite.scale.y),.65,6)-1)*k;
+      sprite.scale.x*=scale;
+      sprite.scale.y*=scale;
+      sprite.rotation=.18*rescue.struggle;
+      sprite.x=-k*(box.x+box.width*.5-sprite.anchor.x*tex.orig.width)*sprite.scale.x;
+      sprite.y=-rescue.lift-k*(box.y+box.height-sprite.anchor.y*tex.orig.height)*sprite.scale.y;
+    }
+    else relayDeployment(playerView, player);
     if (landscapeRelay) {
-      placeVitals(vitals[0], playerView, player, viewport, realDt);
+      placeVitals(vitals[0], playerView, rescue ? null : player, viewport, realDt);
       vitals[1].rect = null;
     }
     if ((player.vortexHeld ?? 0) > 0) playerView.sprite.rotation = Math.sin(elapsed * 22) * 0.45;
@@ -4412,7 +4431,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       // Dash pips under the player.
       const max = sim.stats.dashCharges;
       for (let i = 0; i < max; i++) g.circle((i - (max - 1) / 2) * 12, 18, 4).fill({ color: i < player.dashCharges ? 0x7fe9ff : 0x334455 });
-      g.visible = !riding && player.state !== "FALLING";
+      g.visible = !rescue && !riding && player.state !== "FALLING";
     }
     const mateSeq = mate.state === "DOWNED" ? DATA_ARENA_SEQUENCES.DOWN : mate.hitFlash > 0 ? DATA_ARENA_SEQUENCES.HIT
       : mate.surgeAim ? DATA_ARENA_SEQUENCES.ATTACK : Math.hypot(mate.vx, mate.vy) > 30 ? DATA_ARENA_SEQUENCES.WALK : DATA_ARENA_SEQUENCES.STAND;
@@ -4456,13 +4475,17 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         : rival.zoneBoss && (state.relay.boss.action==='LAND' || state.relay.boss.warning && state.relay.boss.left<.44) ? DATA_ARENA_SEQUENCES.ATTACK
         : rival.cast || rival.lunge || rival.recovery > 0 ? DATA_ARENA_SEQUENCES.ATTACK : Math.hypot(rival.vx, rival.vy) > 30 || rival.dashTimer > 0 ? DATA_ARENA_SEQUENCES.WALK : DATA_ARENA_SEQUENCES.STAND;
       if (rival.zoneBoss) bossArt.restore(actorView.sprite);
-      actorView.update(film?.cues.some(c => c.side === "rival") ? performanceMs : dtMs, { x: rival.x, y: rival.y, facing: rival.facing, flash: rival.zoneBoss && rival.hp<=0 ? 0 : rival.hitFlash, alpha: rival.invulnerable > 0 && !film?.cues.some(c => c.side === "rival") ? 0.55 : 1, lift: rival.airZ ?? 0, seq });
+      actorView.update(film?.cues.some(c => c.side === "rival") ? performanceMs : dtMs, { x: rescue?.bx ?? rival.x, y: rescue?.by ?? rival.y, facing: rescue ? -1 : rival.facing, flash: rival.zoneBoss && rival.hp<=0 ? 0 : rival.hitFlash, alpha: rival.invulnerable > 0 && !film?.cues.some(c => c.side === "rival") ? 0.55 : 1, lift: rival.airZ ?? 0, seq });
       relayDeployment(actorView, rival);
-      if (rival.zoneBoss && rival.hp>0 && state.player.hp>0 && Math.abs(state.player.x-rival.x)<GATEKEEPER_HEIGHT*.41 &&
+      if (!rescue && rival.zoneBoss && rival.hp>0 && state.player.hp>0 && Math.abs(state.player.x-rival.x)<GATEKEEPER_HEIGHT*.41 &&
           state.player.y<rival.y && state.player.y>rival.y-GATEKEEPER_HEIGHT) actorView.container.alpha=.64;
       if (landscapeRelay && !rival.zoneBoss && rival.active !== false && rival.hp > 0) placeVitals(vitals[1], actorView, rival, viewport, realDt);
       if ((rival.vortexHeld ?? 0) > 0) actorView.sprite.rotation = Math.sin(elapsed * 22) * 0.45;
       actorView.sprite.tint = statusTint(rival, rival.hitFlash > 0 && !(rival.zoneBoss && (reducedMotion || rival.hp<=0)) ? 0xff9a9a : 0xffffff);
+      if(rival.zoneBoss && !reducedMotion && state.relay.boss.action==='TRANSFORM') {
+        const t=state.relay.boss.age;
+        if(t>=LAMP_RISE.pulses[0]-.12 && t<LAMP_RISE.panel) actorView.sprite.tint=0x394671;
+      }
       if (state.gameMode === 'RELAY' && !(rival.zoneBoss && state.relay.boss.submerged) && !(impactFlashTimer > 0 && impactStyle)) drawArenaStatus(`rival:${rival.id}`, rival, actorView, actorView.role ?? 'RIVAL', state.rivals.indexOf(rival) + 1);
       actorView.setHealth(rival.active === false ? 0 : rival.hp / rival.maxHp);
     }
@@ -5184,6 +5207,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   }
 
   function updateIndicators(viewport) {
+    if (state.relay?.boss?.rescue) {
+      for (const arrow of arrows) arrow.visible = false;
+      return;
+    }
     let n = 0;
     const margin = 34;
     const minX = margin, maxX = Math.max(minX + 10, viewport.width - margin);

@@ -131,8 +131,10 @@ export function createDataArenaAudio({ bus, bossStage = false } = {}) {
   function cue(name,level=1) {
     if (name==='SKIP' || name==='BREAK') stop();
     if (name==='SKIP') engine.suspend(true);
-    if (name==='DUCK') duck=output.duckMusic?.({seconds:.1,db:6,recovery:.45});
-    if (name==='ENDING') release=output.holdMusicLow?.();
+    // A breath before the burst: the music dips for a tenth of a second and is back whole as its first full hit lands.
+    if (name==='DUCK') duck=output.duckMusic?.({seconds:.1,db:6,recovery:.06});
+    if (name==='VOICE' || name==='ENDING' || name==='HOLD') release??=output.holdMusicLow?.();
+    if (name==='EXPEL') { release?.(); release=null; }
     for (const [key,playbackRate,gain,fadeBy,delay=0] of BOSS_FOLEY[name]??[]) {
       const handle=playGameSfxSample('arena',key,output,{gain:gain*level,playbackRate,delay,fadeBy,pitchVariance:0,onStop:()=>voices.delete(handle)});
       if(handle) voices.add(handle);
@@ -151,13 +153,24 @@ export function createDataArenaAudio({ bus, bossStage = false } = {}) {
 
 // CC0 samples from gameSfxSampleBank. Rate, gain, cut, optional tail offset.
 export const BOSS_FOLEY={
+  LOCK:[['METAL',.68,.47,.47],['guard_break',1.12,.48,.28]],
+  SEIZE:[['WIND',.58,.58,.76],['beam_charge',.68,.34,.94]],
+  KNOCK:[['WOOD',1.04,.48,.122]], ANSWER:[['WOOD',1.36,.52,.13],['METAL',1.62,.11,.17]],
+  WILL:[['EARTH',.64,.38,.56]],
+  // The burst and the expel land on the music's first full hit: their foley sits about 4 dB lower so the hit carries them.
+  EXPEL:[['guard_break',.85,.32,.42],['heavy_slam',.74,.34,.65],['WIND',1.27,.26,.62,.08],['METAL',1.44,.16,.46,.15]],
   TAP:[['WOOD',1.65,.135,.069]], CLINK:[['WOOD',1.28,.13,.077]],
   WICK:[['METAL',1.6,.095,.068],['WOOD',1.53,.17,.078]], LEAVE:[['WOOD',1.5,.33,.14]], RETURN:[['FIRE',1.55,.44,.17]],
   INHALE:[['WIND',.91,.53,.43]], ASH:[['EARTH',.77,.61,.24],['WOOD',1.12,.24,.11]],
   OUT:[['dash',1.18,.26,.15]], BREAK:[['guard_break',.78,.74,.36]],
-  DRAW:[['WIND',.68,.63,.69]], CLOSE:[['WATER',.74,.59,.34]],
+  RISE:[['EARTH',.65,.32,.43],['WOOD',.72,.27,.21,.27]],
+  DRAW:[['WIND',.66,.46,.91],['beam_charge',.86,.29,1.14]],
+  CLOSE:[['WATER',.86,.36,.53],['WIND',1.24,.22,.43]],
+  PULSE0:[['METAL',.87,.27,.16],['WOOD',1.08,.43,.11]],
+  PULSE1:[['METAL',1.15,.29,.14],['WOOD',1.36,.46,.1]],
+  PULSE2:[['METAL',1.49,.32,.13],['WOOD',1.7,.49,.09]],
   UNFOLD:[['dash',.67,.63,.44],['WIND',1.15,.43,.48]],
-  STAND:[['heavy_slam',.78,.8,.48],['EARTH',.82,.4,.31]],
+  STAND:[['heavy_slam',.78,.38,.58],['guard_break',1.12,.21,.35],['WIND',.83,.24,.66,.08]],
   HIGH:[['METAL',1.3,.105,.15],['WOOD',1.55,.28,.13]], LOW:[['METAL',.9,.09,.18],['WOOD',1.08,.29,.15]],
   ARM:[['METAL',.64,.14,.27],['WOOD',.75,.38,.21]], CHARGE:[['beam_charge',.75,.61,.89]],
   SWISH:[['dash',1.22,.51,.27]], DROP:[['WIND',.76,.57,.34]],

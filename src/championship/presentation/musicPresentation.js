@@ -133,7 +133,8 @@ export function createMusicPresentation({ bus, cues, baseUrl = globalThis.locati
     if (!cue.loop && playedResults.has(desired.attemptId)) return;
     const ready = current?.key === desired.key && prepared?.key === desired.key ? prepared : null;
     // A loop pass resumes after a once-only intro when the cue names a loopStart.
-    const head = cue.loop && current?.key === desired.key ? cue.loopStart ?? cue.trimStart ?? 0 : cue.trimStart ?? 0;
+    // A request may name its own first second (a boss's track set so its first full hit lands on a beat of the fight).
+    const head = cue.loop && current?.key === desired.key ? cue.loopStart ?? cue.trimStart ?? 0 : desired.from ?? cue.trimStart ?? 0;
     retireOther(ready);
     const slot = availableSlot();
     if (!slot) { error = 'MUSIC_OUTPUT_UNAVAILABLE'; emit(); return; }
@@ -186,7 +187,7 @@ export function createMusicPresentation({ bus, cues, baseUrl = globalThis.locati
       if (!cue.loop) playedResults.add(desired.attemptId);
       // A loop pass uses the cue's own seam crossfade; a scene change keeps the
       // standard transition even when the incoming cue loops on a short seam.
-      const seconds = !old ? .2 : requested?.scene==='arena-rage' && old.key!==key ? 2.8 : old.key === key ? Math.min(cue.crossfade || .35, .8) : cue.crossfade ? .8 : .35;
+      const seconds = !old ? .2 : requested?.scene==='arena-rage' && old.key!==key ? 2.8 : requested?.scene==='arena-rise' && old.key!==key ? .5 : old.key === key ? Math.min(cue.crossfade || .35, .8) : cue.crossfade ? .8 : .35;
       gain(slot, 10 ** (cue.gainDb / 20), seconds);
       if (old) {
         gain(old, 0, seconds);
@@ -261,7 +262,9 @@ export function createMusicPresentation({ bus, cues, baseUrl = globalThis.locati
     // A stale preference never invents a URL or replaces intentional silence.
     const id = chosen != null && cues[chosen] ? chosen : sourceId;
     const attemptId = requested?.attemptId ?? null;
-    const next = id == null ? null : { id, attemptId, key: cues[id].loop ? id : `${id}:${attemptId}` };
+    // A start second belongs to the requested track only: a player's own battle choice starts as usual.
+    const from = id != null && id === requested?.id && Number.isFinite(requested?.from) ? requested.from : null;
+    const next = id == null ? null : { id, attemptId, from, key: (cues[id].loop ? id : `${id}:${attemptId}`) + (from == null ? '' : `@${from}`) };
     if (next && !cues[id].loop && attemptId == null) return false;
     if (next?.key === desired?.key) return false;
     serial++; retireOther(); desired = next; error = null;
@@ -269,12 +272,12 @@ export function createMusicPresentation({ bus, cues, baseUrl = globalThis.locati
     reconcile(); emit(); return true;
   }
   return Object.freeze({
-    setScene(id, attemptId = null, scene = null) {
+    setScene(id, attemptId = null, scene = null, from = null) {
       if (id != null && !cues[id]) throw new RangeError(`UNKNOWN_MUSIC_CUE_${id}`);
       // Preserve the source cue even when two screens currently resolve to the same track.
       if (id != null && !cues[id].loop && attemptId == null) return;
-      const metadataChanged = requested?.id !== id || requested?.attemptId !== attemptId || requested?.scene !== scene;
-      requested = { id, attemptId, scene };
+      const metadataChanged = requested?.id !== id || requested?.attemptId !== attemptId || requested?.scene !== scene || requested?.from !== from;
+      requested = { id, attemptId, scene, from };
       if (!projectRequested() && metadataChanged) emit();
     },
     preferencesChanged() { if (!projectRequested()) reconcile(); }, inspect: state,

@@ -3277,7 +3277,7 @@ export function createChampionshipStandaloneApp({
         tactic: effectiveBattleTactic(instanceId)
       }))
         .filter((entry) => /^species-\d{3}$/.test(entry.speciesId ?? "")).map((entry) => Object.freeze(entry));
-      return Object.freeze({ registeredSpecies: Object.freeze([...registeredSpeciesValue]), ownedSpecies: Object.freeze([...new Set(held.map((entry) => entry.speciesId))]),
+      return Object.freeze({ trainerName:nativeOpening?.trainerName ?? '', registeredSpecies: Object.freeze([...registeredSpeciesValue]), ownedSpecies: Object.freeze([...new Set(held.map((entry) => entry.speciesId))]),
         ownedInstances: Object.freeze(held) });
     },
 

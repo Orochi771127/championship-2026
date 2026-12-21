@@ -1,5 +1,29 @@
 // The simulation, renderer and accessibility tests all consume the same
 // clipped polygons. Damage tests the ground contact point, never sprite bounds.
+// Seconds on the paused encounter clock. Last Breath of Heaven, downbeat
+// 0.114 + 8 * 0.5 plus four ticks for the measured media start lag.
+export const LAMP_RISE = Object.freeze({
+  push: .32, drink: 1.1, pulses: Object.freeze([2.60, 3.05, 3.37]),
+  panel: 3.6, burst: 251/60, exit: 5.1, end: 5.6
+});
+// The upright form's track is set at the break so that its first full hit (rageMusicDrop seconds in) lands on the
+// comic panel's burst; the burst already allows four ticks for the media to start. A skip asks for the hit half a
+// second after the tap.
+const RISE_MUSIC_LAG = 4/60;
+export function riseMusicFrom(spec, before = LAMP_RISE.burst - RISE_MUSIC_LAG) {
+  return Number.isFinite(spec?.rageMusicDrop) ? Math.max(0, spec.rageMusicDrop - before) : null;
+}
+// In the true ending the music is held low from the Lord's first word and lets go as he is forced out (EXPEL, 53
+// ticks after CHARGE). Set at CHARGE, the track's hit lands on EXPEL.
+const RESCUE_CHARGE = 112, RESCUE_EXPEL = 165;
+export const EXPEL_MUSIC_LEAD = (RESCUE_EXPEL - RESCUE_CHARGE)/60 - RISE_MUSIC_LAG;
+const riseBeats = [
+  [LAMP_RISE.push,'RISE'], [LAMP_RISE.drink,'DRAW'], [1.77,'CLOSE'],
+  ...LAMP_RISE.pulses.map((at,i)=>[at,'PULSE',i]),
+  [LAMP_RISE.panel,'UNFOLD'], [LAMP_RISE.burst-.1,'DUCK'],
+  [LAMP_RISE.burst,'STAND'], [LAMP_RISE.exit,'HIGH'], [5.37,'LOW']
+];
+
 const TAU = 2 * Math.PI;
 const point = (p, a, d) => ({ x: p.x + Math.cos(a)*d, y: p.y + Math.sin(a)*d });
 const bearing = (p, q) => Math.atan2(q.y-p.y, q.x-p.x);
@@ -406,20 +430,26 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     if (!state.reserve || state.rage) return false;
     state.warning=state.impact=state.nextLamp=null;
     state.endured=false;
-    enter('TRANSFORM',2.8);
+    state.move=null;
+    enter('TRANSFORM',LAMP_RISE.end);
     cue('BREAK');
     return true;
   }
   function transformStep(dt,skip) {
     const before=state.age;
-    if (skip && before<2.55) { state.skippedRise=true; state.age=2.55; cue('SKIP'); }
+    const skipTo=LAMP_RISE.end-.25;
+    // A skip after the burst says so: its music hit has already landed and must not be asked for twice.
+    if (skip && before<skipTo) { state.skippedRise=true; state.age=skipTo; cue('SKIP',before>=LAMP_RISE.burst ? 'late' : null); }
     else state.age+=dt;
-    state.left=Math.max(0,2.8-state.age);
-    state.upright=state.age>=1.15-1e-8;
-    for (const [at,beat] of [[.35,'DRAW'],[1.05,'CLOSE'],[1.25,'UNFOLD'],[2,'DUCK'],[2.1,'STAND'],[2.42,'HIGH'],[2.68,'LOW']]) {
+    state.left=Math.max(0,LAMP_RISE.end-state.age);
+    for (const [at,beat,part] of riseBeats) {
       if (before>=at-1e-8 || state.age<at-1e-8) continue;
-      if (beat==='STAND') { body.hp=body.maxHp=state.reserve; state.reserve=0; }
-      if (!state.skippedRise || beat==='STAND') cue(beat);
+      if (beat==='STAND') {
+        state.upright=true;
+        body.hp=body.maxHp=state.reserve;
+        state.reserve=0;
+      }
+      if (!state.skippedRise || beat==='STAND') cue(beat,part);
     }
     if (state.left>1e-8) return;
     state.rage=true;
@@ -699,10 +729,48 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     }
     return input;
   }
+  // A fixed-step epilogue. Only the answer and the repeat-view skip are
+  // recorded inputs. No combat time, damage or status ticks during the hold.
+  function lock(slot,timeSeconds,fainted) {
+    body.hp=1;
+    player.hp=Math.max(1,player.hp);
+    state.move=state.warning=state.impact=state.nextLamp=null;
+    enter('LOCK',0);
+    state.rescue={slot,partnerId:player.partnerId,tick:0,knocks:0,release:null,
+      fromX:player.x,fromY:player.y,bossX:body.x,bossY:body.y};
+    emit({type:'BOSS_BEAT',beat:'LOCK',x:body.x,y:body.y,
+      victory:{outcome:'VICTORY',timeSeconds,fainted}});
+  }
+  function rescueStep(answer,skip) {
+    const film=state.rescue;
+    const frame=++film.tick;
+    state.age=frame/60;
+    if(skip) { film.skipped=true; return true; }
+    if(frame===45) cue('SEIZE');
+    if(frame===139) cue('VOICE');
+    if(frame===360 || frame===383) cue('KNOCK');
+    if(frame>=390 && film.release===null) {
+      if(answer) {
+        film.knocks++;
+        film.echo=frame;
+        cue('ANSWER');
+      }
+      if(film.knocks===2 || frame>=714) {
+        film.release=frame;
+        cue('WILL');
+      }
+    }
+    if(film.release===null) return false;
+    const elapsed=frame-film.release;
+    if(elapsed===RESCUE_CHARGE) cue('CHARGE');
+    if(elapsed===RESCUE_EXPEL) cue('EXPEL');
+    if(elapsed===226) cue('RETURN');
+    return elapsed>=327;
+  }
   function end(winner) {
     state.nextLamp=state.warning=null;
     enter((winner ? winner==='player' : body.hp<=0) ? 'DOWN' : 'WIN',0);
   }
-  return { state, step, settle, assist, taken, end, fade, release, transform, transformStep, relight };
+  return { state, lock, rescueStep, step, settle, assist, taken, end, fade, release, transform, transformStep, relight };
 }
 

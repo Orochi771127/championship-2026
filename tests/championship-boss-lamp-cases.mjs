@@ -7,6 +7,7 @@ import { campaignMechanic, campaignRivals } from '../src/championship/contracts/
 import { createDataArenaSimulation } from '../src/championship/modes/dataArena/dataArenaSimulation.js';
 import { bossContains, bossWarning, bossFill, court, courtRatio, bossEntry, createBossFight } from '../src/championship/modes/dataArena/dataArenaBossFight.js';
 import { BOSS_FIELDS, BOSS_TIERS, OLD_GROWTH, RISING_TIDE, LAME_FOOT, SHIELD_OATH, FAR_SIGHT, LAST_LAMP, bossAtTier } from '../src/championship/modes/dataArena/dataArenaBossData.js';
+import { lampLife } from '../src/championship/presentation/dataArena/dataArenaBossLamp.js';
 import { playBoss } from './support/bossPlayer.mjs';
 
 const row = LAST_LAMP, TAU = Math.PI*2;
@@ -166,4 +167,40 @@ test('stage 6-6 is this fight, on its own ground',()=>{
   assert.equal(campaignMechanic(6,6),LAST_LAMP);
   assert.ok(BOSS_FIELDS[LAST_LAMP.field],'the ground is painted');
   assert.notEqual(LAST_LAMP.field,FAR_SIGHT.field);
+});
+
+// Exercise the presentation at simulation tick boundaries, including the
+// no-answer path. Supplying only part() also catches a return to vector ink.
+test('6-6 rescue releases on EXPEL, recoils and vanishes in the encounter pool', () => {
+  const draw = (tick, still = false, release = 480) => {
+    const rescue = { tick, release:tick < release ? null : release, echo:479,
+      fromX:court.x, fromY:court.y, bossX:court.x, bossY:court.y };
+    const state = { rescue, age:tick/60 };
+    const parts = [];
+    lampLife({ state, still, part:(key, phase, x, y) => parts.push({key, phase, x, y}) });
+    assert.ok(parts.length < 32, 'leave room for the tier edge');
+    return parts;
+  };
+  const lord = parts => parts.find(p => p.key === 'boss-rescue/lord');
+  const bound = draw(360).map(p => p.key);
+  for (const clip of ['cord', 'bindFront', 'bindBack', 'knock'])
+    assert.ok(bound.includes('boss-rescue/'+clip));
+  for (const release of [480, 714]) {
+    const frames = new Set();
+    for (let elapsed = 0; elapsed <= 327; elapsed++) {
+      const parts = draw(release + elapsed, false, release);
+      const body = lord(parts);
+      assert.equal(!!body, elapsed >= 165 && elapsed < 237);
+      if (body) frames.add(Math.floor(body.phase * 6));
+      if (elapsed >= 271) assert.ok(parts.every(p => !p.key.startsWith('boss-rescue/')));
+    }
+    assert.deepEqual([...frames], [0,1,2,3,4,5]);
+  }
+  assert.ok(lord(draw(663)).x - lord(draw(645)).x > 250);
+  assert.ok(lord(draw(665)).x > lord(draw(685)).x);
+  assert.ok(draw(723).some(p => p.key === 'boss-rescue/void'));
+  assert.deepEqual(draw(360,true), draw(383,true));
+  assert.deepEqual(draw(645,true), draw(708,true));
+  assert.ok(lord(draw(645,true)));
+  assert.ok(!lord(draw(730,true)));
 });

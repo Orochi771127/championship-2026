@@ -22,6 +22,48 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-field canvas { display: block; width: 100%; height: 100%; }
 .da-root[data-state="PLAY"] .da-field { cursor: crosshair; }
 
+/* The two full illustrations break the ink border. No running CSS timeline. */
+.da-rise {
+  position:absolute; inset:0; z-index:4; pointer-events:none; overflow:hidden;
+  background:rgba(3,4,19,.93);
+}
+.da-rise:not([hidden]) { display:grid; place-items:center; }
+.da-rise__frame {
+  position:relative; width:min(calc(95 * var(--cm-vw, 1vw)),calc(202 * var(--cm-vh, 1vh))); aspect-ratio:2.65;
+  border:4px solid #fff3ce; box-shadow:0 0 0 5px #060716,0 0 0 7px #ffc560;
+  background:
+    radial-gradient(circle,#250e42a6 1px,transparent 1.5px) 0 0 / 5px 5px,
+    repeating-linear-gradient(164deg,#ffecaf 0 1px,transparent 2px 17px),
+    linear-gradient(148deg,#fff6d7,#ffbb4b 38%,#7f273c 70%);
+}
+.da-rise__frame img { position:absolute; max-width:none; max-height:none; width:auto; image-rendering:auto; }
+.da-rise__old {
+  height:92%; left:5%; bottom:5%;
+  filter:grayscale(1) brightness(.52) contrast(1.35);
+}
+.da-rise__burst {
+  position:absolute; inset:0; clip-path:polygon(46% 0,100% 0,100% 100%,36% 100%);
+  background:
+    radial-gradient(ellipse at 69% 48%,#ffffff 0%,#a6ffff 12%,transparent 52%),
+    repeating-linear-gradient(169deg,#041438 0 2px,transparent 3px 9px,#9afaff 10px 11px,transparent 12px 23px),
+    repeating-linear-gradient(172deg,#062660 0 4px,#107cd9 5px 18px,#162e95 19px 24px);
+}
+.da-rise__slit {
+  position:absolute; inset:0; overflow:hidden; background:#070820;
+  clip-path:polygon(39% 0,55% 0,43% 100%,27% 100%);
+}
+.da-rise__slit::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(108deg,transparent 35%,#ffcc5b 35% 35.5%,transparent 35.5% 47%,#fff4d4 47% 48%,transparent 48%);
+}
+.da-rise__eye { height:320%; left:-30%; top:-29%; }
+.da-rise__new {
+  height:125%; top:-13%; left:45%; transform-origin:55% 44%;
+}
+.da-rise, .da-rise__frame, .da-rise__old, .da-rise__slit, .da-rise__burst, .da-rise__new {
+  will-change:transform,opacity;
+}
+
 /* ---- HUD -------------------------------------------------------------- */
 .da-hud { position: absolute; inset: 0; pointer-events: none; }
 .da-root:not([data-state="PLAY"]):not([data-state="PAUSE"]):not([data-state="LEVEL"]):not([data-state="RESULT"]) .da-hud { display: none; }
@@ -2244,3 +2286,15 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   border:2px solid var(--ax-ink,#15131c); border-radius:12px; background:#fffdf8; box-shadow:0 4px 0 #b9a98c, 0 4px 0 2px var(--ax-ink,#15131c); color:#1d1a26; font-weight:900; font-size:calc(14px * var(--text-scale-hud, 1)); line-height:1.3; text-align:center; }
 
 .da-boss__shield .cm-ui-icon { width:18px; height:18px; margin:0; }
+
+/* The last lamp. A small stationary health sliver leaves the fighters visible. */
+.da-rescue { position:absolute; inset:0; z-index:42; pointer-events:none; color:white; font-weight:900; }
+.da-root[data-state="PAUSE"] .da-rescue { visibility:hidden; }
+.da-rescue__bar, .da-rescue__box { position:absolute; left:50%; transform:translateX(-50%); text-align:center; background:#16122af5; border:2px solid #ffda78; border-radius:12px; box-shadow:0 3px 0 #0c091a; }
+.da-rescue__bar { top:max(7px,env(safe-area-inset-top)); padding:6px 10px; line-height:0; }
+.da-rescue__bar::before { content:""; display:inline-block; width:min(calc(28 * var(--cm-vw, 1vw)),210px); height:8px; background:linear-gradient(90deg,#ff675a 4px,#473652 4px); vertical-align:middle; border-radius:3px; }
+.da-rescue__box { bottom:max(4%,env(safe-area-inset-bottom)); max-width:86%; width:max-content; padding:7px 22px; font-size:clamp(16px,calc(4.7 * var(--cm-vh, 1vh)),23px); line-height:1.3; }
+.da-rescue__box strong { display:block; color:#ffdb79; font-size:.8em; }
+.da-rescue__box[data-voice="LORD"] { border-color:#c789ff; }
+.da-rescue__box[data-voice="LORD"] strong { color:#e2acff; }
+.da-rescue__box[data-beat^="REPLY"] { color:#251a36; background:#ffdc75; border-color:white; }

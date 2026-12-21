@@ -1,9 +1,9 @@
 import { LAST_LAMP } from '../../modes/dataArena/dataArenaBossData.js';
-import { court, courtRatio, rimReach, bossFill, bossWet } from '../../modes/dataArena/dataArenaBossFight.js';
+import { LAMP_RISE as rise, court, courtRatio, rimReach, bossFill, bossWet } from '../../modes/dataArena/dataArenaBossFight.js';
 
 const pack='boss-night', tau=Math.PI*2, lamps=LAST_LAMP.lamps;
 export const lampField=LAST_LAMP.field;
-export const lampKit={packs:[pack,'boss-common'],sources:['pb-075','pb-004','pb-026']};
+export const lampKit={packs:[pack,'boss-common','boss-rescue'],sources:['pb-075','pb-004','pb-026']};
 const unit=t=>Math.max(0,Math.min(t,1));
 const ease=t=>1-(1-unit(t))**3;
 const cel=i=>(i+.5)/6;
@@ -23,16 +23,26 @@ export function lampGesture(s,b,time,still) {
   const l=s.lamp??sockets[0], angle=s.rage || s.action==='TRANSFORM' ? s.face??Math.PI/2 : Math.atan2(l.y-b.y,l.x-b.x);
   const pose=(pose,phase)=>({pose,phase,angle});
   const t=unit(s.age/(s.age+s.left||1));
+  if(s.rescue) {
+    const u=rescueTime(s);
+    const form=(pose,phase)=>({pose,phase,angle:Math.PI});
+    if(still) return u<0?form('melee',.48):u<2.75?form('charge',.72):form('special',.57);
+    if(u<0) return form('melee',.16+.32*ease((s.age-.68)/.63));
+    if(u<1.6) return form('hurt',.82);
+    if(u<2.37) return form('charge',unit((u-1.6)/.77));
+    if(u<2.75) return form('melee',.48-.38*ease((u-2.37)/.34));
+    return form('special',.18+.39*ease((u-2.75)/.56));
+  }
   if(s.action==='DOWN') {
     const u=s.age/.6;
     if (s.upright) return {pose:u<.35?'hurt':'special',phase:u<.35?.85:.18+.39*ease((u-.35)/.56),angle:Math.cos(angle)<0?Math.PI:0};
     return u<.35?pose('hurt',.85):pose('melee',.17+.26*ease((u-.35)/.58));
   }
   if(s.action==='TRANSFORM') {
-    if(s.age<.35) return pose('hurt',.82);
-    if(s.age<1.25) return pose('charge',unit((s.age-.35)/.81));
-    if(s.age<2.1) return pose('special',.16+.71*ease((s.age-1.25)/.85));
-    return pose('idle',0);
+    if(s.age<rise.push) return pose('hurt',.82);
+    if(s.age<rise.drink) return pose('melee',.43-.32*ease((s.age-rise.push)/.78));
+    if(!s.upright) return pose('charge',unit((s.age-rise.drink)/1.47));
+    return pose('special',.2+.65*ease((s.age-rise.burst)/1.28));
   }
   if(s.action==='REST') {
     if(s.left<.6) return pose('hurt',s.left/.6);
@@ -58,12 +68,25 @@ export function lampGesture(s,b,time,still) {
 }
 
 export function lampPose(sprite,s,still) {
+  // Keep the feet planted as the chest loads, braces and finally straightens.
+  if(s.action==='TRANSFORM' && !still && !s.upright) {
+    const t=s.age, push=unit((t-rise.push)/(rise.drink-rise.push));
+    const load=ease(t/.18)*(1-push*push*(3-2*push));
+    sprite.scale.y*=1-.46*load+.06*Math.sin(Math.PI*unit((t-.9)/.28));
+    sprite.scale.x*=1+.09*load;
+  }
+  if(s.rescue && !still) {
+    // Plant the feet and draw the claw in before the shoulder snaps back.
+    const u=rescueTime(s);
+    const brace=ease((u-2.34)/.37)*(1-ease((u-2.71)/.10));
+    sprite.scale.y*=1-.15*brace;
+  }
   const tex=sprite.texture,box=tex.trim??tex.orig;
   sprite.y-=(box.y+box.height-sprite.anchor.y*tex.orig.height)*sprite.scale.y;
   if(s.action==='DOWN') sprite.alpha=1;
   if(still) return;
   const t=unit(s.age/(s.age+s.left||1));
-  const lift=s.action==='TRANSFORM'?39*unit((s.age-1.2)/.42)*(1-unit((s.age-1.7)/.4)**3):
+  const lift=s.action==='TRANSFORM'?0:
     s.move==='snuff' && s.action==='WARN'?45*ease(s.age/.72)*(1-unit(1-s.left/.35)**3):
     s.action==='WALK'?12*Math.sin(Math.PI*t)**2:s.action==='PHASE'?21*Math.sin(Math.PI*t):
     s.action==='WARN'?9*ease(s.age/.32)*unit(s.left/.13):s.action==='REST'||s.action==='DOWN'?Math.sin(5*s.age):0;
@@ -92,6 +115,7 @@ export function lampFloor(g,s,w) {
 // Draw on the existing ground surface before the live attack clip. Keep
 // the light at the rule radius even on the first flicker of a change.
 export function lampGround(stamp,s,time,still) {
+  if(s.action==='TRANSFORM') return;
   const w=s.warning??s.impact, down=s.action==='DOWN', night=w?.shape==='ALL'&&!down;
   const clock=still?0:time, pulse=Math.floor(clock*8);
   if(!down && !night && s.phase>1) for(let i=0;i<25;i++) {
@@ -113,6 +137,7 @@ export function lampGround(stamp,s,time,still) {
 // The rim can extend beyond the fixed camera. Carry just the lights to the
 // frame edge in those directions. Never punch a safe hole into the court.
 export function lampWicks(stamp,s,time,still,change,view) {
+  if(s.action==='TRANSFORM') return;
   const w=s.warning??s.impact, down=s.action==='DOWN', night=w?.shape==='ALL'&&!down;
   const pulse=still?0:Math.floor(time*8),age=Math.max(0,time-change.time);
   if(night) {
@@ -293,8 +318,191 @@ export function goodnight(g,w,age,t) {
   }
 }
 
+// The court stays put. Frame all five sockets until the comic covers the cut
+// back to the live camera, including when the last hit came from the rim.
+export function lampFrame(view,viewport,s,still) {
+  if(s.rescue) {
+    const k=still?1:ease((s.age-.38)/.94);
+    const zoom=view.zoom+(Math.min(viewport.width/1220,viewport.height/680)-view.zoom)*k;
+    const centerX=view.centerX+(court.x-view.centerX)*k;
+    const centerY=view.centerY+(court.y-96-view.centerY)*k;
+    const halfW=viewport.width/(2*zoom),halfH=viewport.height/(2*zoom);
+    return {...view,centerX,centerY,zoom,halfW,halfH,x:(halfW-centerX)*zoom,y:(halfH-centerY)*zoom};
+  }
+  if(s.skippedRise || s.age>=rise.burst) return view;
+  const k=still?1:ease(s.age/.83);
+  const zoom=view.zoom+(Math.min(viewport.width/1210,viewport.height/780)-view.zoom)*k;
+  const centerX=view.centerX+(court.x-view.centerX)*k;
+  const centerY=view.centerY+(court.y-54-view.centerY)*k;
+  const halfW=viewport.width/(2*zoom),halfH=viewport.height/(2*zoom);
+  return {...view,centerX,centerY,zoom,halfW,halfH,x:(halfW-centerX)*zoom,y:(halfH-centerY)*zoom};
+}
+
+export function lampFlash(t) {
+  for(const at of rise.pulses) {
+    const u=(t-at)/.18;
+    if(u>=0 && u<1) return .99*Math.sin(Math.PI*u)**.65;
+  }
+  return 0;
+}
+
+export function lampShade(s) {
+  if(s.rescue) return rescueTime(s)>=2.75?0xffffff:0x38314f;
+  const base=[0xffffff,0x9c9abb,0x393552][s.phase-1];
+  if(s.action!=='TRANSFORM' || s.skippedRise || s.upright) return base;
+  const light=ease(s.age/.72)*(1-unit((s.age-rise.drink)/1.38));
+  const dim=unit((s.age-rise.drink)/1.38);
+  let tint=0;
+  for(const shift of [0,8,16]){
+    const from=base>>shift&255;
+    tint|=Math.round(from*(1-light-dim)+255*light+(shift===0?50:14)*dim)<<shift;
+  }
+  return tint;
+}
+
+function drink(g,b,s) {
+  const t=s.age;
+  if(s.upright) {
+    shatter(g,b,t-rise.exit);
+    return;
+  }
+  const cx=b.x,cy=b.y-122;
+  for(const [i,p] of sockets.entries()){
+    const dt=t-rise.drink-.125*i;
+    const f=g.still?2:(i+Math.floor(t*8))%4;
+    const key=dt<0?'flicker':dt<.29?'snuff':'lampOff';
+    // These foreground wicks remain legible even behind a wing.
+    g.part(pack+'/'+key,key==='lampOff'?0:cel(key==='snuff'?Math.floor(dt*13):f),p.x,p.y-9,3,key==='lampOff'?.5:1,3002);
+    if(dt<0 || dt>1) continue;
+    for(let j=0;j<4;j++) {
+      const u=(dt-.085*j)/.72;
+      if(u<0 || u>1) continue;
+      const k=g.still?.2+j*.18:u*(.55+.45*u);
+      const bow=4*k*(1-k);
+      const x=p.x+(cx-p.x)*k+bow*(i===0?-138:i%2?68:-68);
+      const y=p.y-53+(cy-p.y+53)*k-bow*(i===2||i===3?36:116);
+      g.part(pack+(j?'/spark':'/wick'),cel(j?6-j:5),x,y,3,j>2?.5:1,3003);
+    }
+  }
+  const pull=unit((t-rise.drink)/1.5);
+  if(pull>0) {
+    for(const sign of [-1,1]) {
+      const u=g.still?.65:pull;
+      g.part(pack+'/coil',cel(1+Math.floor(3*u)),cx+sign*(158-115*u),cy,3*sign,pull,b.y-2,sign*u*2,1,0xffb44b);
+    }
+    if(pull<1) g.part(pack+'/litHit',cel(1+Math.floor(3*pull)),cx,cy,3,.55*pull,3004);
+  }
+}
+
+// Presentation coordinates only. The relay bodies and their targeting stay frozen.
+export function rescueTime(s) {
+  return s.rescue.release==null ? -1 : (s.rescue.tick-s.rescue.release)/60;
+}
+export function rescuePose(s,still) {
+  const f=s.rescue,t=s.age,u=rescueTime(s);
+  const k=still?1:ease((t-.38)/.94);
+  const lift=still?(t>=1.4 && u<2.75?1:0):ease((t-1.2)/1.04)*(1-ease((u-3.02)/.9));
+  const struggle=still?0:lift*Math.sin(t*15)*Math.max(0,Math.sin(t*3.6));
+  const drive=still?0:-33*ease((u-2.34)/.34)+67*ease((u-2.71)/.12)-34*ease((u-2.83)/.33);
+  return {
+    x:f.fromX+(court.x-236-f.fromX)*k+13*struggle,
+    y:f.fromY+(court.y+54-f.fromY)*k,
+    lift:lift*154+11*struggle,
+    bx:f.bossX+(court.x+154-f.bossX)*k+drive,
+    by:f.bossY+(court.y+52-f.bossY)*k,
+    struggle
+  };
+}
+
+// All rescue cels use the encounter pool, native 3x scale and the same
+// release clock as EXPEL. No warning graphics or separate portrait layer.
+const rescuePack='boss-rescue/';
+function seize(g,s,p,u) {
+  const t=s.age, f=s.rescue, tx=p.x, ty=p.y-p.lift-64;
+  const x=p.bx-135, y=p.by-103;
+  if(t<.75) return;
+  // Short overlapping links follow the hand and the lifted body without
+  // stretching or rotating a single texture. Pull them back on the break.
+  const reach=g.still?1:ease((t-.75)/.56)*(1-ease((u-2.75)/.16));
+  const links=Math.min(13,Math.ceil(Math.hypot(tx-x,ty-y)*reach/32));
+  for(let i=0;i<links;i++){
+    const k=reach*(i+.5)/links;
+    const bend=g.still?0:Math.sin(Math.PI*k)*(16+8*Math.sin(6*k-t*5));
+    const phase=g.still?.5:((i+Math.floor(t*6))%3+.5)/3;
+    g.part(rescuePack+'cord',phase,x+(tx-x)*k,y+(ty-y)*k+bend,-3,1,3001);
+  }
+  for(let i=0;i<2;i++){
+    const age=t-1.19-i*.16;
+    if(age<0) continue;
+    const phase=g.still?.5:unit(age/.36)*(1-unit((u-2.75)/.13));
+    const cy=ty+(i?33:-38)+(g.still?0:17*(1-ease(age/.33))+4*Math.sin(t*6+i));
+    g.part(rescuePack+'bindBack',phase,tx,cy,3,reach);
+    g.part(rescuePack+'bindFront',phase,tx,cy,3,reach,3002);
+  }
+  if(g.still) return;
+  for(const tick of [360,383,f.echo]){
+    const age=(f.tick-tick)/60;
+    if(tick && age>=0 && age<.36)
+      g.part(rescuePack+'knock',age/.36,tx,ty,3,1,3003);
+  }
+}
+
+function expel(g,p,age) {
+  if(age<0 || age>=1.76) return;
+  if(g.still) {
+    if(age<1.24) g.part(rescuePack+'lord',cel(3),court.x+448,p.by-146,3,1,3201);
+    return;
+  }
+  // Start inside the chest on the hit, clear the wing in the first
+  // quarter second, recoil, then let the mantle fold into the vortex.
+  const throwOut=ease(age/.33), recoil=ease((age-.33)/.24);
+  const x=court.x+220+282*throwOut-44*recoil;
+  const y=p.by-127-66*throwOut+53*recoil;
+  if(age<1.2) {
+    const frame=age<.083?0:age<.20?1:age<.40?2:age<.82?3:age<1.02?4:5;
+    g.part(rescuePack+'lord',cel(frame),x,y,3,1,3201);
+  } else {
+    const drift=ease((age-1.2)/.56);
+    g.part(rescuePack+'void',unit((age-1.2)/.56),x+61*drift,y-35*drift,3,1-drift**4,3201);
+  }
+  if(age<.36) {
+    g.part(pack+'/unravel',.52+age*.86,p.bx+106,p.by-126,3,.5);
+    g.part(pack+'/litHit',.38+age*1.85,p.bx+109,p.by-130,3,1,3200);
+  }
+}
+
+function rescueLights(g,s) {
+  const u=rescueTime(s),p=rescuePose(s,g.still),on=u>=2.75;
+  if(!on || (!g.still && u<2.91)) seize(g,s,p,u);
+  if(!on) {
+    g.part(rescuePack+'void',0,p.bx+76,p.by-112,3,1,3005);
+    if(!g.still && u>1.64) {
+      const charge=unit((u-1.64)/1.11);
+      g.part(pack+'/spark',cel(charge<.66?0:1),p.bx-135,p.by-103,3,1,3006);
+      g.part(pack+'/coil',cel(3-Math.floor(charge*3)),p.bx+76,p.by-112,3,.5,3007);
+    }
+  } else expel(g,p,u-2.75);
+
+  for(let i=-2;i<=2;i++){
+    const x=court.x+i*223,y=court.y-301+15*i*i;
+    const light=g.still?3:Math.floor(s.age*9+i+3)%4;
+    const igniting=on && !g.still && u<3.19;
+    g.part(pack+(on?igniting?'/ignite':'/flicker':'/lampOff'),igniting?unit((u-2.75)/.44):cel(on?light:0),x,y,3,on?1:.55,3100);
+    if(on) {
+      g.part(pack+'/wick',cel(4),x,y-37,3,1,3101);
+      // Let the binding links retract before spending ten slots on sparks.
+      if(!g.still && u>=2.85 && u<3.67) {
+        const flare=ease((u-2.85)/.82);
+        for(const sign of [-1,1])
+          g.part(pack+'/spark',cel(4),x+sign*64*flare,y-62-81*flare,3,1-flare,3102);
+      }
+    }
+  }
+}
+
 export function lampLife(g,b,time,hit,block) {
   const s=g.state,down=s.action==='DOWN',rest=s.action==='REST';
+  if(s.rescue) return rescueLights(g,s);
   if(down) {
     const t=ease(s.age/.55);
     g.part(pack+'/unravel',.36+.35*t,b.x,b.y-96,3,.5,b.y-1);
@@ -302,26 +510,13 @@ export function lampLife(g,b,time,hit,block) {
     if(s.age<.3) g.part(pack+'/litHit',s.age/.3,b.x,b.y-105,3,1,b.y+4);
     return;
   }
+  if(s.action==='TRANSFORM') return drink(g,b,s);
   const phase=g.still?0:Math.floor(time*6);
   const side=Math.sign(b.x-(s.lamp?.x??court.x))||1;
   const x=b.x+side*35,y=(g.waist?.waistY??b.y-131)-5;
   g.part(pack+'/unravel',cel(rest?3:1+phase%2),x,y,3*side,rest?.5:1,b.y-1);
-  const morph=s.action==='TRANSFORM', a=morph?s.age:0;
-  const breath=g.still?0:Math.sin(time*1.83+a*6);
-  const tighten=morph?ease((a-.35)/.76)*(1-ease((a-1.25)/.7)):0;
-  g.part(pack+'/coil',cel(rest?4:phase%3),b.x+side*(27+21*breath)*(1-tighten),y+47+9*breath,3*side,rest?.25:.76,b.y+1,g.still?0:time*.43+tau*tighten,1,0x69468f);
-  if(morph) {
-    if(a>.34 && a<1.64) for(let i=0;i<6;i++) {
-      const p=at(b,i*tau/6+(g.still?0:tighten),245*(1-tighten));
-      g.part(pack+'/mist',tighten,p.x,p.y-111*tighten,i%2?3:-3,.5,b.y+2);
-    }
-    if(a>=1.05 && a<1.72) for(const sign of [-1,1]) {
-      const u=a<1.15?1-ease((a-1.05)/.10):unit((a-1.15)/.57)**2;
-      g.part(pack+'/blackWave',cel(a<1.25?2:land(a-1.25)),b.x+sign*(52+(g.still?0:214*u)),b.y-24,3*sign,1-u,b.y+5);
-    }
-    shatter(g,b,a-2.1);
-    return;
-  }
+  const breath=g.still?0:Math.sin(time*1.83);
+  g.part(pack+'/coil',cel(rest?4:phase%3),b.x+side*(27+21*breath),y+47+9*breath,3*side,rest?.25:.76,b.y+1,g.still?0:time*.43,1,0x69468f);
   if(s.kneel) g.part(pack+'/warmth',ease(s.age/.48),b.x,b.y,3,.5*unit(s.left/.42));
   if(s.warning?.shape!=='ALL') {
     const p=g.player;
@@ -353,6 +548,7 @@ const voices={
   spears:['claw','VOLLEY_BARRAGE','metal','dash']
 };
 export function lampSound(audio,{beat,move,part,windup}) {
+  if(beat==='PULSE') return audio?.cue?.('PULSE'+part);
   if(beat==='LAMP') {
     if(move!=='snuff') { audio?.cue?.('OUT'); audio?.playLamp?.(); }
     return;

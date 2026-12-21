@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 923,
+    "registeredRuntimeBundles": 924,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -9760,6 +9760,17 @@
       "humanApproved": false,
       "runtimeEligible": true,
       "shippingReady": false
+    },
+    {
+      "assetId": "art:arena:pb-parts:boss-rescue",
+      "manifestPath": "assets/production/data-arena/pb-pixel-parts/boss-rescue.json",
+      "rightsStatus": "ORIGINAL_CREATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "scope": "6-6 rescue only. Original image_gen sheets (model unspecified), indexed with generate2dsprite and pxl. Inputs: story/cast/lord/calm.webp, reach.webp and pb-pixel-parts/boss-night.webp."
     },
     {
       "assetId": "art:arena:field:field_zb06_01",
