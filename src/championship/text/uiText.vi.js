@@ -1788,6 +1788,8 @@ export const TEXT_VI = Object.freeze({
   "已奪冠・免報名費": "Đã thắng · miễn phí",
   "這場沒有獎金，信標會留著。": "Trận này không có tiền thưởng. Đèn hiệu được giữ lại.",
   "無獎金": "Không có tiền thưởng",
+  "已奪冠・無獎金": "Đã thắng · không thưởng",
+  "已奪冠過，這次沒有獎金。": "Bạn đã vô địch rồi nên lần này không có tiền thưởng.",
   "獎金 {bits} 位元幣": "Tiền thưởng {bits} Bit",
   "獎金 {none}": "Tiền thưởng {none}",
   "進行中": "Đang tiến hành",

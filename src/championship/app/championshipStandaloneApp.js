@@ -3,7 +3,7 @@ import { MAIN_LINE_LAST_REWARD } from "../data/storyMainLine.js";
 import {readRaisingGroundSupport} from './raisingGroundSupport.js';
 import {habitatMatch,speciesTaxonomy} from '../contracts/speciesTaxonomy.js';
 import {GACHA_CHIPS,GACHA_METALS,GACHA_GOODS,GACHA_PITY_MAX,GACHA_MACHINES,GACHA_BLOODLINES,getGachaChip,getGachaMetal,getGachaGoods,gachaRarityRank,
-  grantGachaWelcome,grantGachaTickets,GACHA_STACK_CAP,pullCyberGacha,claimGachaPity,autoFillSynthesizer,synthesizeGachaMetal,applyGachaBoost,metalUseEffect,
+  grantGachaWelcome,grantGachaTickets,grantWinTickets,GACHA_STACK_CAP,pullCyberGacha,claimGachaPity,autoFillSynthesizer,synthesizeGachaMetal,applyGachaBoost,metalUseEffect,
   inscribesBloodline,catalystRarityForGeneration,spendGachaItem,fuseGachaShards,shardFusionTarget,GACHA_SHARD_FUSION_COST,settleGachaBattleWin,takeArmedHuntChips,gachaBloodlineOf,claimGachaReward} from '../gacha/cyberGacha.js';
 import { grantFriendsPlaytestCoins, migrateFriendsPlaytestDiamonds, normalizeFriendsPlaytestState, purchaseTestRanchRow, creditTestDiamonds, productDiamondWallet } from './friendsPlaytestPolicy.js';
 import {recordGachaClaims,automationForgePlan,forgeAutomationItem,deployAutomationCore,tickAutomationRuns,settleRanchAutomation,
@@ -75,7 +75,7 @@ import {removeCollectedDiscoveries,RANCH_DISCOVERY_REWARDS} from '../raising/ran
 import {actorInConnectedRanchRegion} from '../raising/ranchExplorationWalk.js';
 import {PARTNER_LIFE_RULES,PARTNER_MOODS,PARTNER_MOOD_TIERS,STROLL_REWARDS,PARTNER_MOOD_MOMENT_MS,partnerMoodScore,partnerMoodForTier,moodBattleProfile,cappedMoodTier,moodArenaPower,partnerHabitatFit,partnerMood,partnerAffectionHearts,partnerTypeBits,partnerPeerRelation,
   strollFindChance,rollStrollFind,strollIntervalFrames,strollDayKey,appendStrollEntry,canStrollFind,canGreet,canTapAffection,recordTap,strollLogName,strollPairKey,renameStrollLogPartners,
-  pendingStrollEntries,claimStrollEntries,greetingGapFrames} from '../raising/ranchPartnerLife.js';
+  pendingStrollEntries,claimStrollEntries,greetingGapFrames,strollRoomLeft} from '../raising/ranchPartnerLife.js';
 import {localizeSpeciesCodes,raisingDisplayName,speciesNameForId,tamerRankName} from '../text/zhHant.js';
 import {holdNativeRaisingActorForGreeting} from '../raising/nativeRaisingActor.js';
 import {nativeRaisingPeerStopDistanceQ12} from '../raising/nativeRaisingMovement.js';
@@ -494,6 +494,9 @@ export function createChampionshipStandaloneApp({
   // The tournament in progress, or null. Carried through save so a round
   // boundary is not a place the player can lose a run by closing the tab.
   let championshipRun=null;
+  // REWARD_LOOPHOLES_20261221: the Championship (category 0) is won at stage 2 and the World (1) at stage 3;
+  // a category won before owes no prize.
+  function championshipPrizeOwed(category){return (nativeTitles?.championship.stage??0)<category+2;}
   let freeBattleMenu=null;
   // Retain pre-update plans on save round trips; live battles only read training and personality.
   let battleTactics={};
@@ -1025,6 +1028,8 @@ export function createChampionshipStandaloneApp({
     const strollLog=appendStrollEntry(raising.nativeHome.strollLog,{kind:partnerB?'greeting':'find',reward,quantity:room,partnerId,
       partnerName:partnerName(partnerId),cage:Number.isInteger(cage)?cage:null,season:calendar.season,day:calendar.day,minute:calendar.minute,
       ...(partnerB?{partnerB,partnerBName:partnerName(partnerB),relation}:{}),claimed:false},{dayKey,at});
+    // Never announce the previous find or save a new revision when all slots are pending.
+    if(strollLog===raising.nativeHome.strollLog)return {ok:false,reason:'JOURNAL_FULL'};
     const nextRaising=Object.freeze({...raising,nativeHome:normalizeNativeRaisingHome({...raising.nativeHome,strollLog})});
     const status=savePort.save({...liveSaveRequest(revision+1),raising:nextRaising});
     if(status.phase!=='SAVED'){savePort.discardPendingWrite();return {ok:false,reason:'SAVE_FAILED'};}
@@ -1051,7 +1056,7 @@ export function createChampionshipStandaloneApp({
     const species=nativeHuntSpeciesByIndex(actor.speciesIndex);
     return {speciesIndex:actor.speciesIndex,typeBits:partnerTypeBits(actor.speciesIndex),attribute:species?.attribute};
   }
-  function stepPartnerLife(before){
+  function stepPartnerLife(before,strollers){
     if(!partnerLife||tutorialBaseline||!raisingGround||!raising?.nativeHome||raisingHand||raisingDayTransition
       ||screens.current()!==CHAMPIONSHIP_SCREENS.RAISING_HOME)return;
     const calendar={season:before.season,day:before.dayOfSeason,minute:before.clockMinutes},dayKey=strollDayKey(calendar),at=Date.now();
@@ -1079,7 +1084,9 @@ export function createChampionshipStandaloneApp({
       const dx=(a.positionQ12[0]-b.positionQ12[0])/4096,dy=(a.positionQ12[1]-b.positionQ12[1])/4096;
       if(dx*dx+dy*dy>radius*radius||partnerRegion(a)!==partnerRegion(b))continue;
       const key=strollPairKey(idA,idB),seen=partnerLifeState.pairsSeen.get(key);
-      if((seen!==undefined&&at-seen<PARTNER_LIFE_RULES.pairCooldownMs)||!canGreet(raising.nativeHome.strollLog,dayKey,idA,idB,at))continue;
+      // A greeting in progress holds its journal place until it is paid (review 2026-12-21).
+      if((seen!==undefined&&at-seen<PARTNER_LIFE_RULES.pairCooldownMs)||!canGreet(raising.nativeHome.strollLog,dayKey,idA,idB,at)
+        ||strollRoomLeft(raising.nativeHome.strollLog)<=partnerLifeState.greetings.length)continue;
       partnerLifeState.pairsSeen.set(key,at);
       if(!holdNativeRaisingActorForGreeting(a,b.positionQ12,PARTNER_LIFE_RULES.greetingFrames))continue;
       if(!holdNativeRaisingActorForGreeting(b,a.positionQ12,PARTNER_LIFE_RULES.greetingFrames)){a.greetingHold=0;continue;}
@@ -1091,13 +1098,13 @@ export function createChampionshipStandaloneApp({
     }
     // Solo strolls: each partner keeps its own interval of walking time.
     for(const [id,actor] of free){
-      if(!(actor.state===1||actor.state===2)||actor.greetingHold>0)continue;
+      if(!strollers.has(id)||actor.greetingHold>0)continue;
       let next=partnerLifeState.nextFindAt.get(id);
       if(next===undefined){next=strollIntervalFrames(partnerLifeRandom());partnerLifeState.nextFindAt.set(id,next);}
       const walked=(partnerLifeState.strollFrames.get(id)??0)+1;
       if(walked<next){partnerLifeState.strollFrames.set(id,walked);continue;}
       partnerLifeState.strollFrames.set(id,0);partnerLifeState.nextFindAt.set(id,strollIntervalFrames(partnerLifeRandom()));
-      if(!canStrollFind(raising.nativeHome.strollLog,dayKey))continue;
+      if(!canStrollFind(raising.nativeHome.strollLog,dayKey)||strollRoomLeft(raising.nativeHome.strollLog)<=partnerLifeState.greetings.length)continue;
       const reading=partnerReading(id,actor);
       if(!reading||partnerLifeRandom()>=strollFindChance(reading.habitat,reading.mood,{raceHabitat:Boolean(reading.raceHabitat)}))continue;
       const find=rollStrollFind(partnerLifeRandom(),actor.cageDefinitionIndex);
@@ -1250,8 +1257,10 @@ export function createChampionshipStandaloneApp({
       // search per read: cubic in the partner count). This frame's reads come from one map; a partner's own entry
       // is dropped after its step so later partners see its new profile, exactly as the direct reads did.
       const frameProfiles=new Map(),profileOf=key=>{if(!frameProfiles.has(key))frameProfiles.set(key,raisingNativeProfile(key));return frameProfiles.get(key);};
-      const cageMates=new Map();
-      for(const entry of [...raisingActors].sort((a,b)=>a[1].poolSlot-b[1].poolSlot)){if(entry[1].detached)continue;
+      // One slot-ordered list of live references for activity, exploration and lane yielding.
+      const frameActors=[...raisingActors].sort((a,b)=>a[1].poolSlot-b[1].poolSlot);
+      const peers=frameActors.map(([,actor])=>actor),cageMates=new Map(),strollers=new Set();
+      for(const entry of frameActors){if(entry[1].detached)continue;
         const home=entry[1].cageInstanceId??entry[1].cageDefinitionIndex;if(!cageMates.has(home))cageMates.set(home,[]);cageMates.get(home).push(entry);}
       for(const id of ids.sort((a,b)=>raisingPoolSlots[a]-raisingPoolSlots[b])) {
         const actor=nativeRaisingActor(id);
@@ -1270,7 +1279,7 @@ export function createChampionshipStandaloneApp({
           }
         }
         const result=stepNativeRaisingActor(actor,raisingNativeProfile(id),{ageDelta,rng:{next:nextGameplayRandom},
-          feeding:raisingGround?{ground:raisingGround,foods:raisingFoods,signals,actors:raisingActors.values(),ranchAvoidance:productLand}:null,
+          feeding:raisingGround?{ground:raisingGround,foods:raisingFoods,signals,actors:peers,ranchAvoidance:productLand}:null,
           // The playtest lifts the rank's evolution ceiling and cage capacity (Owner 2026-11-04).
           lifecycle:raisingGround?{rank:playtestPolicy?.enabled===true?9:Math.min(9,tamerRank()),minute:before.clockMinutes+minutes,season:before.season,
             training:realtime?REALTIME_TRAINING_POLICY:null,trainingBonus:royalTrainingBonus(actor),capacityBonusG:landBonusG,
@@ -1290,6 +1299,7 @@ export function createChampionshipStandaloneApp({
             residents:residents.map(([other])=>other===id?raisingNativeProfile(other):profileOf(other)),wasteCount:raisingWaste.filter(w=>w.present&&(w.cageInstanceId??w.cageDefinitionIndex)===(actor.cageInstanceId??actor.cageDefinitionIndex)).length,
             rottenFoodCount:raisingFoods.filter(f=>f.present&&(f.cageInstanceId??f.cageDefinitionIndex)===(actor.cageInstanceId??actor.cageDefinitionIndex)&&f.freshness<=0).length,
             ...raisingDirtySignals.get(actor.cageInstanceId??actor.cageDefinitionIndex),spawnWaste:(species,position)=>spawnRaisingWaste(actor.cageDefinitionIndex,species,position,actor.cageInstanceId)}:null});
+        if(result.strollProgress)strollers.add(id);
         if(result.changed) {writeRaisingNativeProfile(id,result.profile);changed=true;}
         // Owner 2026-11-03: a partner fresh out of its egg stays up a while before any night nap.
         if(result.hatched)realtimeWake.set(id,realNowMs()+REALTIME_WAKE_SECONDS*1000);
@@ -1309,7 +1319,7 @@ export function createChampionshipStandaloneApp({
       if(stepAutoCare(1/60))changed=true;
       raisingDirtySignals.clear();
       if(++automationPatrolFrames>=60){automationPatrolFrames=0;if(sweepAllAutomatedCages())changed=true;}
-      stepPartnerLife(before);
+      stepPartnerLife(before,strollers);
     }
     if(raisingGround)storeNativeRaisingHome();
     if(changed)publishRaising();
@@ -2177,6 +2187,8 @@ export function createChampionshipStandaloneApp({
       const waste=raisingWaste.filter(w=>w.present).map(w=>({key:wasteKey(w),x:w.positionQ12[0]/4096,y:w.positionQ12[1]/4096,waste:w}));
       const claimed=new Set(),partners=actors.map(([id,a])=>({id,x:a.positionQ12[0]/4096,y:a.positionQ12[1]/4096,
         generation:nativeHuntSpeciesByIndex(a.speciesIndex)?.generation??9,busy:a.state===4||a.state===6||Boolean(a.evolution)||a.autoCareRide===true||raisingHand?.id===id}));
+      // Reserve existing jobs first, even if an idle machine is earlier in the frame.
+      for(const bot of autoCare.cleaners.values())if(bot.component>=0&&bot.target&&(bot.mode==='SEEK'||bot.mode==='SWEEP'))claimed.add(bot.target.key);
       for(const bot of autoCare.cleaners.values()){
         for(const event of stepCleanerBot(bot,dt,{ground:raisingGround,waste,claimed})){
           if(event.kind==='LOCK')pushAutomationEvent({kind:'LOCK',cageInstanceId:bot.instanceId,positionQ12:[bot.x*4096,bot.y*4096,0]});
@@ -3127,7 +3139,8 @@ export function createChampionshipStandaloneApp({
         wallet=Math.min(BITS_WALLET_CAP,wallet+cardBits);
         const cardCrystals=addSyncCrystals(cards?.crystals??0);
         let cardTickets=0;
-        if(cards?.ticketPercent>0&&gachaRandom()*100<cards.ticketPercent){const grant=grantGachaTickets(cyberGacha,1);cyberGacha=grant.state;cardTickets=grant.granted;}
+        // REWARD_LOOPHOLES_20261221: the 幸運籤 ticket is a win drop too, so it shares the day's ten.
+        if(cards?.ticketPercent>0&&gachaRandom()*100<cards.ticketPercent){const grant=grantWinTickets(cyberGacha,1,journeyLocalDay());cyberGacha=grant.state;cardTickets=grant.granted;}
         // GACHA_FULL_EFFECTS_20261109: the beacon's extra battles/wins and race/faction points land on every
         // partner who fought, in this same transaction (the rollback restores them with the rest).
         if(drop.battles||drop.exp)for(const entry of individualResults){
@@ -6915,6 +6928,8 @@ export function createChampionshipStandaloneApp({
         category:record.category, id:record.id, rounds:record.rounds, prize:record.prize,
         poolSizes:record.poolSizes, arenaIndex:CHAMPIONSHIP_ARENA_INDEX,
         unlocked:stage>=record.category+1,
+        // REWARD_LOOPHOLES_20261221: stage 2 / 3 is the Championship / World won; its prize was paid then.
+        won:stage>=record.category+2,
         registered:(record.category===0?nativeTitles.championship.entry:nativeTitles.championship.worldEntry)===1,
         active:championshipRun?.category===record.category,
       }));
@@ -6927,7 +6942,8 @@ export function createChampionshipStandaloneApp({
       return Object.freeze({...championshipRun, id:record.id,
         round:championshipRun.cursor, finalRound:nativeChampionshipFinalRound(championshipRun),
         continues:nativeChampionshipContinues(championshipRun),
-        payable:nativeChampionshipPayable(championshipRun)});
+        prizeOwed:championshipPrizeOwed(championshipRun.category),swept:nativeChampionshipPayable(championshipRun),
+        payable:nativeChampionshipPayable(championshipRun)&&championshipPrizeOwed(championshipRun.category)});
     },
 
     /**
@@ -7016,7 +7032,7 @@ export function createChampionshipStandaloneApp({
       championshipRun=recorded.run;
       savePort.markDirty();
       return Object.freeze({ok:true,won:recorded.won,complete:recorded.complete,
-        payable:recorded.payable,run:this.getChampionshipRun()});
+        payable:recorded.payable&&championshipPrizeOwed(championshipRun.category),swept:recorded.payable,run:this.getChampionshipRun()});
     },
 
     /**
@@ -7030,7 +7046,9 @@ export function createChampionshipStandaloneApp({
       if(!championshipRun)return Object.freeze({ok:false,reason:'NO_CHAMPIONSHIP_RUNNING'});
       if(nativeChampionshipContinues(championshipRun))
         return Object.freeze({ok:false,reason:'CHAMPIONSHIP_STILL_RUNNING'});
-      const run=championshipRun,payable=nativeChampionshipPayable(run);
+      // REWARD_LOOPHOLES_20261221 (Owner 2026-12-21): a tournament pays its prize and tickets the first time it is won.
+      // The title result is still resolved; a later sweep moves nothing and pays nothing.
+      const run=championshipRun,swept=nativeChampionshipPayable(run),payable=swept&&championshipPrizeOwed(run.category);
       const before=nativeTitles,beforeRank=tamerRankValue,beforeBadges=battleBadgesValue,beforeMessages=nativeMessages;
       const r=resolveNativeTitleResult({rank:tamerRankValue,category:0,matchIndex:run.category,
         won:battleBadgesValue,...nativeTitles,rounds:run.flags});
@@ -7043,14 +7061,17 @@ export function createChampionshipStandaloneApp({
       // creditBits throws on an invalid amount and otherwise reports the wallet;
       // the descriptor prize is always a valid amount, so a throw here is a bug
       // rather than a refusal, and the title result is rolled back with it.
-      let wallet=null,talentBits=0;
+      let wallet=null,talentBits=0,bitsGained=0;
       if(payable){
         try{
+          // The wallet ceiling cuts a prize that does not fit, as it cuts a title's; the board shows what landed.
+          const startBits=requireShop().getBits();
           wallet=requireShop().creditBits(run.prize,{evidence:'ROM_VERIFIED'}).bits;
           // The trader talent 賞金: +5 % a rank on the tournament prize, as a product credit beside the original one.
           // Its own guard: the title and the original prize stand whether or not this product credit lands.
           const extra=Math.min(Math.floor(run.prize*talent('battleBitsPercent')/100),BITS_WALLET_CAP-wallet);
           if(extra>0)try{wallet=requireShop().creditBits(extra,{evidence:'OWNER_APPROVED_ADAPTATION'}).bits;talentBits=extra;}catch{talentBits=0;}
+          bitsGained=wallet-startBits;
         }
         catch(error){
           nativeTitles=before;tamerRankValue=beforeRank;battleBadgesValue=beforeBadges;nativeMessages=beforeMessages;
@@ -7063,7 +7084,7 @@ export function createChampionshipStandaloneApp({
       let championTickets=0;
       if(payable){const grant=grantGachaTickets(gachaState(),2+Math.floor(gachaRandom()*3));cyberGacha=grant.state;championTickets=grant.granted;}
       savePort.markDirty();
-      return Object.freeze({ok:true,payable,prize:payable?run.prize:0,talentBits,bits:wallet,gachaTickets:championTickets,
+      return Object.freeze({ok:true,payable,swept,prize:payable?run.prize:0,talentBits,bitsGained,bits:wallet,gachaTickets:championTickets,
         flags:Object.freeze([...run.flags]),rank:tamerRank(),
         championship:nativeTitles.championship});
     },

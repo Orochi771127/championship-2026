@@ -224,6 +224,21 @@ export function createWorldTeams(ctx, rules = WORLD_TEAM_RULES) {
   }
   function stepOut(b) {
     const self = b.self, mark = b.mark, dx = self.x - mark.x, dy = self.y - mark.y, far = Math.hypot(dx, dy) || 1;
+    if (mark.shape === 'CIRCLE') {
+      // At the centre start due east. Try adjacent exits in a fixed order, accounting
+      // for the body's radius along the walk and the two pixels it stops short.
+      const angle = dx || dy ? Math.atan2(dy, dx) : 0, to = mark.radius + self.radius + 16;
+      for (const turn of [0, 1, -1, 2, -2, 3, -3, 4]) {
+        const aim = angle + turn * Math.PI / 4;
+        const spot = terrain.nearestOpen(mark.x + Math.cos(aim) * to, mark.y + Math.sin(aim) * to, self.radius, 3);
+        if (!spot || Math.hypot(spot.x - mark.x, spot.y - mark.y) <= mark.radius + self.radius + 2) continue;
+        const end = terrain.slide(self.x, self.y, spot.x - self.x, spot.y - self.y, self.radius);
+        if (Math.hypot(end.x - spot.x, end.y - spot.y) > 0.01) continue;
+        setIntent(self, 'TO', spot.x, spot.y, 1.3, 2, false);
+        return BT_SUCCESS;
+      }
+      return BT_FAILURE;
+    }
     let x, y;
     if (mark.shape === 'LINE' || mark.shape === 'CONE') {
       const nx = -Math.sin(mark.angle), ny = Math.cos(mark.angle), side = dx * nx + dy * ny >= 0 ? 1 : -1, push = (mark.halfWidth || mark.radius * mark.spread) + 30;

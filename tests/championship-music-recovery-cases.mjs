@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {createAudioBus} from '../src/championship/presentation/audioBus.js';
 import {createMusicPresentation} from '../src/championship/presentation/musicPresentation.js';
 import {ORIGINAL_MUSIC_CUES,selectOriginalMusic,selectDataArenaMusic} from '../src/championship/presentation/originalMusicCatalog.js';
-import {OLD_GROWTH,RISING_TIDE,LAME_FOOT} from '../src/championship/modes/dataArena/dataArenaBossData.js';
+import {OLD_GROWTH,RISING_TIDE,LAME_FOOT,SHIELD_OATH,FAR_SIGHT,LAST_LAMP} from '../src/championship/modes/dataArena/dataArenaBossData.js';
 import {resolveSceneMusic} from '../src/championship/presentation/sceneMusicCatalog.js';
 import {normalizePreferences} from '../src/championship/app/settings/preferenceSchema.js';
 
@@ -44,16 +44,29 @@ test('all ordinary battle types use actual field identity and preserve result st
  assert.equal(selectOriginalMusic({screen:'BATTLE_FIELD',chosen:{championship:true,arenaIndex:4,cursor:2,totalRounds:3}}).id,'battle_final');
  assert.equal(selectOriginalMusic({screen:'BATTLE_RESULT',outcome:{ended:true,winningTeam:0},attemptId:1}).id,'victory');
 });
-test('every Journey gatekeeper fights to its own looping track, the one its kind of field has (Owner 2026-12-20)',()=>{
- const fields={field_zb01_01:1,field_zb02_01:3,field_zb03_01:2},heard=new Set();
- for(const boss of [OLD_GROWTH,RISING_TIDE,LAME_FOOT]){
+test('every Journey gatekeeper fights to its own looping track (Owner 2026-12-20), the one the Owner gave it (2026-12-21)',()=>{
+ // Owner 2026-12-21: 1-6 to 6-6 each got a track of their own.
+ const own=[[OLD_GROWTH,'titan_at_the_summit'],[RISING_TIDE,'apex_of_the_tide'],[LAME_FOOT,'crown_of_molten_iron'],
+  [SHIELD_OATH,'the_glacial_bastion'],[FAR_SIGHT,'strike_of_the_spear_hawk'],[LAST_LAMP,'beneath_imperial_wings']],heard=new Set();
+ for(const [boss,expected] of own){
   const id=selectDataArenaMusic('TOURNAMENT',boss);
-  assert.equal(id,boss.music,boss.id);assert.ok(ORIGINAL_MUSIC_CUES[id].loop,boss.id);
+  assert.equal(boss.music,expected,boss.id);assert.equal(id,boss.music,boss.id);assert.ok(ORIGINAL_MUSIC_CUES[id].loop,boss.id);
   assert.ok(!heard.has(id),`${boss.id} repeats ${id}`);heard.add(id);
-  if(fields[boss.field])assert.equal(id,selectOriginalMusic({screen:'BATTLE_FIELD',chosen:{arenaIndex:fields[boss.field]}}).id);
  }
  assert.ok(!heard.has('federation_siege'),'3v3 keeps its own track');
  assert.equal(selectDataArenaMusic('TOURNAMENT',{music:'no_such_cue'}),'federation_siege');
+});
+test('a gatekeeper loop runs whole 8-bar phrases, crosses on the beat and never reaches the fade-out',()=>{
+ const grid={titan_at_the_summit:[120,.12],apex_of_the_tide:[126,.12],crown_of_molten_iron:[127,.104],the_glacial_bastion:[128,.112],strike_of_the_spear_hawk:[150,.158],beneath_imperial_wings:[120,.114]};
+ const manifest=JSON.parse(fs.readFileSync(new URL('../assets/production/scene-music-r1/manifest.json',import.meta.url)));
+ for(const [id,[bpm,start]] of Object.entries(grid)){
+  const cue=ORIGINAL_MUSIC_CUES[id],file=manifest.files.find(f=>f.id===id),beat=60/bpm;
+  assert.equal(file.measuredBpm,bpm,id);
+  const end=file.seconds-cue.trimEnd-cue.crossfade,bars=(end-cue.loopStart)/(4*beat);
+  assert.ok(Math.abs(bars-Math.round(bars))<.002&&Math.round(bars)%8===0,`${id}: ${bars} bars, not whole 8-bar phrases`);
+  for(const t of [cue.loopStart,end]){const b=(t-start)/beat;assert.ok(Math.abs(b-Math.round(b))<.01,`${id}: ${t} off the beat`);}
+  assert.ok(cue.loopStart>8&&cue.loopStart<35,`${id}: the intro plays once`);assert.ok(cue.crossfade<=.2,id);
+ }
 });
 test('repeated background/page cache returns keep rate, pitch, gains, context and one source stable',async()=>{
  const f=fixture();f.music.setScene('moon',null,'raising');f.doc.emit('pointerdown');await settle();

@@ -129,7 +129,8 @@ test('reward cards change nothing in the fight and are read by the settlement of
   const app = source('src/championship/app/championshipStandaloneApp.js');
   assert.match(app, /const talentWallet=wallet,cards=syncKind\?skillCards:null,cardBits=cards\?\.bitsPercent>0\?Math\.floor\(purse\*cards\.bitsPercent\/100\):0;/);
   assert.match(app, /const cardCrystals=addSyncCrystals\(cards\?\.crystals\?\?0\);/);
-  assert.match(app, /if\(cards\?\.ticketPercent>0&&gachaRandom\(\)\*100<cards\.ticketPercent\)\{const grant=grantGachaTickets\(cyberGacha,1\);cyberGacha=grant\.state;cardTickets=grant\.granted;\}/);
+  // REWARD_LOOPHOLES_20261221: the 幸運籤 ticket shares the day's ten win tickets.
+  assert.match(app, /if\(cards\?\.ticketPercent>0&&gachaRandom\(\)\*100<cards\.ticketPercent\)\{const grant=grantWinTickets\(cyberGacha,1,journeyLocalDay\(\)\);cyberGacha=grant\.state;cardTickets=grant\.granted;\}/);
   assert.match(app, /cardPercent:skillCards\?\.syncPercent\?\?0\}\);/);
   assert.match(app, /const syncBonus=talent\('syncExpPercent',battleTalents\(kind\)\)\+\(won\?Math\.max\(0,cardPercent\|0\):0\);/);
 });

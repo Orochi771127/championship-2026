@@ -354,7 +354,7 @@ export function createStoryVnStage({
     actor.bodyHeight = height * zoom;
     actor.ratio = ratio;
     const idle = actor.motion.sequences.get(0);
-    actor.radius = offset ? 7*zoom : Math.max(...idle.map(f => Math.max(-f.ox, f.ox+f.w))) * zoom / density;
+    actor.radius = offset ? (actor.metrics.half ?? 7)*zoom : Math.max(...idle.map(f => Math.max(-f.ox, f.ox+f.w))) * zoom / density;
     actor.wrap.style.setProperty("--footprint", Math.max(20, actor.radius*1.6) + "px");
     actor.wrap.style.setProperty("--tag-width", Math.min(106, geometry.w/count-4) + "px");
     actor.wrap.dataset.small = String(ratio < .8);
