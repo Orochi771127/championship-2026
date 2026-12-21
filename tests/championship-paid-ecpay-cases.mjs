@@ -1,0 +1,184 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+import {
+  ECPAY_PRODUCTS, ECPAY_STAGE_MERCHANT, buildCheckout, checkMacValue, ecpayMerchant, ecpayUrlEncode,
+  isMerchantTradeNo, merchantTradeDate, newMerchantTradeNo, readNotification, verifyCheckMacValue
+} from "../supabase/functions/_shared/ecpay.mjs";
+import { handleCheckout, handleNotify } from "../supabase/functions/_shared/purchaseHandlers.mjs";
+
+// PAID_FOUNDER_BOX_20261221: ECPay AIO for the paid founder box.
+
+test("CheckMacValue equals ECPay's own worked example (developers.ecpay.com.tw/?p=2902)", async () => {
+  const params = {
+    TradeDesc: "促銷方案", PaymentType: "aio", MerchantTradeDate: "2023/03/12 15:30:23",
+    MerchantTradeNo: "ecpay20230312153023", MerchantID: "3002607", ReturnURL: "https://www.ecpay.com.tw/receive.php",
+    ItemName: "Apple iphone 15", TotalAmount: "30000", ChoosePayment: "ALL", EncryptType: "1"
+  };
+  assert.equal(await checkMacValue(params, ECPAY_STAGE_MERCHANT), "6C51C9E6888DE861FD62FB1DD17029FC742634498FD813DC43D4243B5685B840");
+  // CheckMacValue itself never enters the hash, and a lower-case answer still verifies.
+  const signed = { ...params, CheckMacValue: "6c51c9e6888de861fd62fb1dd17029fc742634498fd813dc43d4243b5685b840" };
+  assert.equal(await verifyCheckMacValue(signed, ECPAY_STAGE_MERCHANT), true);
+  assert.equal(await verifyCheckMacValue({ ...signed, TotalAmount: "1" }, ECPAY_STAGE_MERCHANT), false);
+  assert.equal(await verifyCheckMacValue({ ...params }, ECPAY_STAGE_MERCHANT), false);
+});
+
+test("ECPay's URL encoding keeps - _ . ! * ( ) plain and writes spaces as +", () => {
+  assert.equal(ecpayUrlEncode("a b-_.!*()~'/:"), "a+b-_.!*()%7E%27%2F%3A");
+});
+
+test("trade numbers are 20 characters in Taiwan time; dates use ECPay's shape", () => {
+  const no = newMerchantTradeNo(new Date("2026-12-21T16:30:05Z"), () => new Uint8Array([0, 1, 2, 35, 36, 71]));
+  assert.equal(no, "CP261222003005012Z0Z");
+  assert.equal(no.length, 20);
+  assert.equal(isMerchantTradeNo(no), true);
+  assert.equal(isMerchantTradeNo("CP261222003005012z0z"), false);
+  assert.equal(merchantTradeDate(new Date("2026-12-21T16:30:05Z")), "2026/12/22 00:30:05");
+});
+
+// ---- the two endpoints against a store in memory -------------------------------------------------
+
+function memoryStore({ users = {} } = {}) {
+  const rows = new Map();
+  return {
+    rows,
+    async userFromToken(token) { return users[token] ?? null; },
+    async paidOrder(userId, product, environment) {
+      return [...rows.values()].find((r) => r.user_id === userId && r.product_key === product && r.environment === environment && r.status === "paid") ?? null;
+    },
+    async insertOrder(row) { assert.ok(!rows.has(row.trade_no)); rows.set(row.trade_no, { ...row }); return true; },
+    async order(tradeNo) { const r = rows.get(tradeNo); return r ? { ...r } : null; },
+    async markPaid(tradeNo, fields) {
+      const r = rows.get(tradeNo);
+      if (!r || !["created", "failed"].includes(r.status)) return "ALREADY";
+      const owned = [...rows.values()].some((o) => o !== r && o.user_id === r.user_id && o.product_key === r.product_key && o.environment === r.environment && o.status === "paid");
+      Object.assign(r, fields, { status: owned ? "duplicate" : "paid" });
+      return owned ? "DUPLICATE" : "PAID";
+    },
+    async markFailed(tradeNo, fields) { const r = rows.get(tradeNo); if (r?.status === "created") Object.assign(r, fields, { status: "failed" }); return true; }
+  };
+}
+
+const SITE = "https://cyberpartnergame.com";
+const ENV = { SUPABASE_URL: "https://abcdefghijklmnopqrst.supabase.co" };
+const USERS = { good: { id: "u1", isAnonymous: false }, guest: { id: "u2", isAnonymous: true } };
+const checkout = (store, over = {}, env = ENV) => handleCheckout({ method: "POST", origin: SITE, authorization: "Bearer good",
+  bodyText: JSON.stringify({ product: "founder:paid-v1" }), ...over }, { env, store, now: new Date("2026-12-21T12:00:00Z") });
+
+test("checkout refuses strangers, guests and unknown goods, and prices from the server", async () => {
+  const store = memoryStore({ users: USERS });
+  assert.equal((await checkout(store, { method: "OPTIONS" })).status, 204);
+  assert.equal((await checkout(store, { origin: "https://evil.example" })).status, 403);
+  assert.equal((await checkout(store, { authorization: "" })).status, 401);
+  assert.equal(JSON.parse((await checkout(store, { authorization: "Bearer guest" })).body).reason, "ACCOUNT_REQUIRED");
+  assert.equal(JSON.parse((await checkout(store, { bodyText: JSON.stringify({ product: "founder:paid-v1", amount: 1 }) })).body).ok, true, "a price from the browser is ignored");
+  assert.equal(JSON.parse((await checkout(store, { bodyText: JSON.stringify({ product: "diamonds:9999" }) })).body).reason, "PRODUCT_UNKNOWN");
+  assert.equal(JSON.parse((await checkout(store, { bodyText: "{oops" })).body).reason, "PRODUCT_UNKNOWN");
+  assert.equal(store.rows.size, 1, "only the good request stored an order");
+  const [order] = store.rows.values();
+  assert.deepEqual({ ...order, trade_no: "-" }, { trade_no: "-", user_id: "u1", product_key: "founder:paid-v1", amount: 100, environment: "stage", status: "created" });
+});
+
+test("checkout answers a signed stage form that sends the player back to the same site", async () => {
+  const store = memoryStore({ users: USERS });
+  const out = await checkout(store);
+  assert.equal(out.status, 200);
+  assert.equal(out.headers["access-control-allow-origin"], SITE);
+  const body = JSON.parse(out.body);
+  assert.equal(body.environment, "stage");
+  assert.equal(body.action, "https://payment-stage.ecpay.com.tw/Cashier/AioCheckOut/V5");
+  assert.equal(body.fields.MerchantID, "3002607");
+  assert.equal(body.fields.TotalAmount, "100");
+  assert.equal(body.fields.ChoosePayment, "Credit");
+  assert.equal(body.fields.ReturnURL, "https://abcdefghijklmnopqrst.supabase.co/functions/v1/ecpay-notify");
+  assert.equal(body.fields.ClientBackURL, `${SITE}/championship.html?purchase=${body.tradeNo}`);
+  assert.equal(await verifyCheckMacValue(body.fields, ECPAY_STAGE_MERCHANT), true);
+  // The test site and a QA origin listed by the deployment are also allowed.
+  assert.equal((await checkout(store, { origin: "https://test.cyberpartnergame.com" })).status, 200);
+  assert.equal((await checkout(store, { origin: "http://127.0.0.1:8968" })).status, 403);
+  assert.equal((await checkout(store, { origin: "http://127.0.0.1:8968" }, { ...ENV, ALLOWED_ORIGINS: "http://127.0.0.1:8968" })).status, 200);
+});
+
+test("production refuses to sell without all three merchant secrets", async () => {
+  const store = memoryStore({ users: USERS });
+  const prod = { ...ENV, ECPAY_MODE: "production" };
+  assert.equal(JSON.parse((await checkout(store, {}, prod)).body).reason, "PAYMENT_NOT_READY");
+  assert.equal(ecpayMerchant("production", { ECPAY_MERCHANT_ID: "1234567", ECPAY_HASH_KEY: "k" }), null);
+  const out = JSON.parse((await checkout(store, {}, { ...prod, ECPAY_MERCHANT_ID: "1234567", ECPAY_HASH_KEY: "key", ECPAY_HASH_IV: "iv" })).body);
+  assert.equal(out.action, "https://payment.ecpay.com.tw/Cashier/AioCheckOut/V5");
+  assert.equal(out.environment, "production");
+  assert.equal(await verifyCheckMacValue(out.fields, { hashKey: "key", hashIv: "iv" }), true);
+});
+
+async function notice(order, over = {}, keys = ECPAY_STAGE_MERCHANT) {
+  const params = { MerchantID: "3002607", MerchantTradeNo: order.trade_no, RtnCode: "1", RtnMsg: "交易成功", TradeNo: "2612211200001234",
+    TradeAmt: String(order.amount), PaymentDate: "2026/12/21 20:01:02", PaymentType: "Credit_CreditCard", SimulatePaid: "0", ...over };
+  params.CheckMacValue = await checkMacValue(params, keys);
+  return new URLSearchParams(params).toString();
+}
+
+test("a notice with a valid CheckMacValue marks the order paid once; replays change nothing", async () => {
+  const store = memoryStore({ users: USERS });
+  const { tradeNo } = JSON.parse((await checkout(store)).body);
+  const order = store.rows.get(tradeNo);
+  const body = await notice(order);
+  const first = await handleNotify({ method: "POST", bodyText: body }, { env: ENV, store });
+  assert.deepEqual([first.status, first.body], [200, "1|OK"]);
+  assert.equal(store.rows.get(tradeNo).status, "paid");
+  assert.equal(store.rows.get(tradeNo).ecpay_trade_no, "2612211200001234");
+  assert.deepEqual([(await handleNotify({ method: "POST", bodyText: body }, { env: ENV, store })).body], ["1|OK"]);
+  // Owning it now, the same account cannot open a second order.
+  assert.equal(JSON.parse((await checkout(store)).body).reason, "ALREADY_OWNED");
+});
+
+test("forged, simulated, failed, short-paid and foreign notices never mark an order paid", async () => {
+  const store = memoryStore({ users: USERS });
+  const open = async () => store.rows.get(JSON.parse((await checkout(store)).body).tradeNo);
+  const send = async (bodyText) => handleNotify({ method: "POST", bodyText }, { env: ENV, store });
+
+  const a = await open();
+  const forged = (await notice(a)).replace(/CheckMacValue=[0-9A-F]+/, "CheckMacValue=" + "0".repeat(64));
+  assert.equal((await send(forged)).status, 400);
+  assert.equal((await send(await notice(a, {}, { hashKey: "wrong", hashIv: "wrong" }))).body, "0|CHECK_MAC_INVALID");
+  assert.equal((await send(await notice(a, { MerchantID: "9999999" }))).body, "0|MERCHANT_MISMATCH");
+  assert.equal((await send(await notice(a, { SimulatePaid: "1" }))).body, "1|OK");
+  assert.equal(a.status, "created", "a back-office simulation is acknowledged but never pays");
+
+  const b = await open();
+  assert.equal((await send(await notice(b, { RtnCode: "10100248", RtnMsg: "拒絕交易" }))).body, "1|OK");
+  assert.equal(b.status, "failed");
+  const c = await open();
+  assert.equal((await send(await notice(c, { TradeAmt: "1" }))).body, "1|OK");
+  assert.equal(c.status, "failed", "a smaller amount than the order is not a payment");
+
+  const foreign = { ...(await open()) };
+  store.rows.get(foreign.trade_no).environment = "production";
+  assert.equal((await send(await notice(foreign))).status, 404, "a stage deployment never settles a production order");
+  assert.equal((await send(await notice({ trade_no: "CP261221200000ZZZZZZ", amount: 100 }))).status, 404);
+  assert.equal((await send("MerchantTradeNo=bad")).body, "0|TRADE_NO");
+  assert.equal((await handleNotify({ method: "GET", bodyText: "" }, { env: ENV, store })).status, 405);
+  assert.equal([...store.rows.values()].filter((r) => r.status === "paid").length, 0);
+});
+
+test("a second paid order for an owned product is kept as duplicate for a refund", async () => {
+  const store = memoryStore({ users: USERS });
+  const first = store.rows.get(JSON.parse((await checkout(store)).body).tradeNo);
+  const second = store.rows.get(JSON.parse((await checkout(store)).body).tradeNo);
+  await handleNotify({ method: "POST", bodyText: await notice(first) }, { env: ENV, store });
+  await handleNotify({ method: "POST", bodyText: await notice(second) }, { env: ENV, store });
+  assert.deepEqual([first.status, second.status], ["paid", "duplicate"]);
+});
+
+test("the order table: row security on, players read only their own rows and never write", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/008_paid_founder_box.sql", import.meta.url), "utf8");
+  assert.match(sql, /alter table public\.purchase_orders enable row level security;/);
+  assert.match(sql, /for select to authenticated using \(\(select auth\.uid\(\)\) = user_id\)/);
+  assert.match(sql, /revoke all on public\.purchase_orders from public, anon, authenticated;/);
+  assert.doesNotMatch(sql, /grant (insert|update|delete|all)[^;]*to authenticated/i);
+  assert.match(sql, /where status = 'paid'/, "one paid copy per account and environment");
+  assert.match(sql, /on delete set null/, "deleting an account keeps the payment record");
+  const config = readFileSync(new URL("../supabase/config.toml", import.meta.url), "utf8");
+  assert.match(config, /\[functions\.ecpay-notify\]\s*\nverify_jwt = false/);
+  assert.deepEqual(Object.keys(ECPAY_PRODUCTS), ["founder:paid-v1"]);
+});
