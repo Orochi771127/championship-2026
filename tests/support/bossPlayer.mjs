@@ -26,6 +26,8 @@ export function playBoss({ zone, tier='NORMAL', seed=1, power=1, react=.25, read
     partnerPower:Object.fromEntries(team.map(id => [id,power])) });
   const s = sim.getState(), r = s.rivals[0], p = s.player, b = s.relay.boss;
   let serial = -1, read = false, hits = 0, by = {}, tells = 0, bars = 0, kneels = 0, steps = 0;
+  // What each of the player's moves took off him, from the light and from the dark, while he was not lying open.
+  const acts = new Map(), blows = {};
   for (; steps<60*600 && s.mode!=='ENDED'; steps++) {
     const w = b.warning, dx = r.x-p.x, dy = r.y-p.y, d = Math.hypot(dx,dy)||1;
     if (w && b.serial !== serial) { serial = b.serial; read = random() < reads; }
@@ -60,8 +62,12 @@ export function playBoss({ zone, tier='NORMAL', seed=1, power=1, react=.25, read
     for (const e of sim.drainEvents()) {
       if (e.beat==='WARN') tells++;
       if (e.beat==='KNEEL') kneels++;
+      if ((e.type==='CAST' || e.type==='ULT_CAST') && e.casterId===p.id) acts.set(e.actionId,e.moveId);
+      if (e.type==='RIVAL_HIT' && e.dark!=null && b.action!=='REST' && acts.has(e.actionId) && e.cause!=='BURN') {
+        const o = blows[acts.get(e.actionId)] ??= { lit:[], dark:[] }; (e.dark ? o.dark : o.lit).push(e.amount);
+      }
       if (e.type==='PLAYER_HIT') { if (e.source==='BOSS_AREA') { hits++; by[b.move] = (by[b.move] ?? 0)+1; } bars += e.amount/p.maxHp; }
     }
   }
-  return { won:s.result?.outcome==='VICTORY', seconds:steps/60, hits, by, tells, bars, kneels, left:Math.max(0,r.hp/r.maxHp) };
+  return { won:s.result?.outcome==='VICTORY', seconds:steps/60, hits, by, tells, bars, kneels, left:Math.max(0,r.hp/r.maxHp), blows };
 }

@@ -140,13 +140,18 @@ test('a replacement lands clear of every attack, at every tier',()=>{
   }
 });
 
-test('whoever keeps to the light wins it faster and with less lost',()=>{
-  const many=o=>[1,2,3,4,5,6].map(seed=>playBoss({zone:6,seed,react:.2,reads:.95,...o}));
-  const sum=list=>({won:list.filter(r=>r.won).length,seconds:list.reduce((a,r)=>a+r.seconds,0)/list.length,bars:list.reduce((a,r)=>a+r.bars,0)/list.length});
-  const light=sum(many({lamp:true})), dark=sum(many({}));
-  console.log(JSON.stringify({light,dark}));
-  assert.ok(light.won>=5);
-  assert.ok(light.seconds<dark.seconds*.88 && light.bars<dark.bars);
+// The lamp rule per blow, in real fights with the real kits. A bot's total time cannot show it: it rested through more than
+// half the boss's HP, where the lamp does nothing, and moves queued before a dodge pinned it (2026-12-22, 8 cast-clock
+// offsets: the old "faster and with less lost" passed at 1 of 8 on the old kits too).
+test('a blow from the light weighs about four from the dark, in a real fight with the real kits',()=>{
+  const runs=[1,2,3].map(seed=>playBoss({zone:6,seed,react:.2,reads:.95,lamp:true}));
+  assert.ok(runs.every(r=>r.won));
+  const by={}, med=x=>[...x].sort((a,b)=>a-b)[x.length>>1];
+  for (const r of runs) for (const [id,o] of Object.entries(r.blows)) { const a=by[id]??={lit:[],dark:[]}; a.lit.push(...o.lit); a.dark.push(...o.dark); }
+  const both=Object.entries(by).filter(([,o])=>o.lit.length>=4&&o.dark.length>=4);
+  console.log(JSON.stringify(Object.fromEntries(both.map(([id,o])=>[id,[med(o.lit).toFixed(1),med(o.dark).toFixed(1),o.lit.length,o.dark.length]]))));
+  assert.ok(both.length>=2);
+  for (const [id,o] of both) assert.ok(med(o.lit)>2.5*med(o.dark),id);
 });
 
 test('the hardest of the six',()=>{
