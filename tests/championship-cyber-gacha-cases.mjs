@@ -609,7 +609,7 @@ test('Arena passive II uses a real scroll, survives reload, copies without movin
   } finally {storage.setItem=write; await (reload ?? app).dispose();}
 });
 
-test('a win drops its 60 % ticket at most ten times a local day; beacons and titles are not counted (ENDGAME_BALANCE_20261208)', async () => {
+test('a win drops its 60 % ticket at most ten times a local day (ENDGAME_BALANCE_20261208)', async () => {
   const {GACHA_WIN_TICKET_DAILY} = await import('../src/championship/gacha/cyberGacha.js');
   assert.equal(GACHA_WIN_TICKET_DAILY, 10);
   const always = () => 0; // every roll under 60 %
@@ -618,7 +618,8 @@ test('a win drops its 60 % ticket at most ten times a local day; beacons and tit
   assert.equal(state.tickets, 10);
   assert.deepEqual(state.winDrops, {day: '2026-12-08', count: 10});
   const capped = settleGachaBattleWin(state, {random: always, day: '2026-12-08', tournamentChampion: true});
-  assert.equal(capped.tickets, 2, 'a title still pays its 2-4');
+  assert.equal(capped.tickets, 0, 'a cup on a full day pays nothing (REWARD_LOOPHOLES_20261221)');
+  assert.deepEqual(capped.state.winDrops, {day: '2026-12-08', count: 10});
   const nextDay = settleGachaBattleWin(state, {random: always, day: '2026-12-09'});
   assert.deepEqual([nextDay.tickets, nextDay.state.winDrops], [1, {day: '2026-12-09', count: 1}]);
   // No day (older callers) means no ceiling; a fresh state keeps its shape until a ticket drops.
@@ -626,4 +627,51 @@ test('a win drops its 60 % ticket at most ten times a local day; beacons and tit
   assert.equal('winDrops' in normalizeCyberGacha(null), false);
   assert.equal(normalizeCyberGacha({...normalizeCyberGacha(null), winDrops: {day: 'x', count: 3}}).winDrops, undefined);
   assert.equal(normalizeCyberGacha({...normalizeCyberGacha(null), winDrops: {day: '2026-12-08', count: 99}}).winDrops.count, 10);
+});
+
+test('a cup and the 幸運籤 ticket share the same daily ten (REWARD_LOOPHOLES_20261221)', async () => {
+  const {grantWinTickets} = await import('../src/championship/gacha/cyberGacha.js');
+  const day = '2026-12-21';
+  const always = () => 0; // a win ticket every time, and the lowest cup (2)
+  const winsOn = (count) => {
+    let state = normalizeCyberGacha(null);
+    for (let n = 0; n < count; n++) state = settleGachaBattleWin(state, {random: always, day}).state;
+    return state;
+  };
+  // Room for all of it: 1 + 2, and the day counts 3 more.
+  const roomy = settleGachaBattleWin(winsOn(7), {random: always, day, tournamentChampion: true});
+  assert.deepEqual([roomy.tickets, roomy.state.tickets, roomy.state.winDrops.count], [3, 10, 10]);
+  // Two left: the win ticket and one of the cup's.
+  const tight = settleGachaBattleWin(winsOn(8), {random: always, day, tournamentChampion: true});
+  assert.deepEqual([tight.tickets, tight.state.winDrops.count], [2, 10]);
+  // A high cup roll (4) with three left pays the three.
+  const high = settleGachaBattleWin(winsOn(7), {random: (() => {const r = [0, 0.99]; return () => r.shift();})(), day, tournamentChampion: true});
+  assert.deepEqual([high.tickets, high.state.winDrops.count], [3, 10]);
+  // No day: no ceiling, as for the plain win ticket.
+  assert.equal(settleGachaBattleWin(winsOn(10), {random: always, tournamentChampion: true}).tickets, 3);
+  // The cup roll is drawn whether or not it pays, so the sequence after it does not move.
+  const calls = (state) => {let n = 0; settleGachaBattleWin(state, {random: () => (n++, 0), day, tournamentChampion: true}); return n;};
+  assert.equal(calls(winsOn(10)), calls(winsOn(0)));
+
+  // The 幸運籤 card's ticket: counted, and refused once the ten are out.
+  const nine = winsOn(9);
+  const lucky = grantWinTickets(nine, 1, day);
+  assert.deepEqual([lucky.granted, lucky.state.tickets, lucky.state.winDrops.count], [1, 10, 10]);
+  const full = grantWinTickets(lucky.state, 1, day);
+  assert.deepEqual([full.granted, full.state.tickets, full.state.winDrops.count], [0, 10, 10]);
+  const nextDay = grantWinTickets(lucky.state, 1, '2026-12-22');
+  assert.deepEqual([nextDay.granted, nextDay.state.winDrops], [1, {day: '2026-12-22', count: 1}]);
+  const free = grantWinTickets(lucky.state, 1, null);
+  assert.deepEqual([free.granted, free.state.winDrops], [1, {day, count: 10}]);
+  assert.throws(() => grantWinTickets(nine, -1, day), /INVALID_TICKET_GRANT/);
+  // A ticket the wallet cannot hold is not dropped: it is not shown and does not use up the day.
+  const nearFull = {...normalizeCyberGacha(null), tickets: 9998};
+  const oneRoom = settleGachaBattleWin(nearFull, {random: always, day, tournamentChampion: true});
+  assert.deepEqual([oneRoom.tickets, oneRoom.state.tickets, oneRoom.state.winDrops.count], [1, 9999, 1]);
+  const atCap = settleGachaBattleWin(oneRoom.state, {random: always, day, tournamentChampion: true});
+  assert.deepEqual([atCap.tickets, atCap.state.tickets, atCap.state.winDrops.count], [0, 9999, 1]);
+  const luckyAtCap = grantWinTickets(atCap.state, 1, day);
+  assert.deepEqual([luckyAtCap.granted, luckyAtCap.state.winDrops.count], [0, 1]);
+  // Nothing counted, nothing written: a fresh state keeps its shape.
+  assert.equal('winDrops' in grantWinTickets(normalizeCyberGacha(null), 0, day).state, false);
 });

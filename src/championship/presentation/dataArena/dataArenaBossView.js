@@ -230,14 +230,15 @@ export function drawBossFloor(g, state, field, {reducedMotion=false}={}) {
   if(field==='field_zb03_01'||volcanic(w.shape,state.move)) return lavaFloor(g,w,state.left,!!state.warning);
   if(waterMoves[w.shape]) {
     if(state.warning && state.impact?.parts) waterFloor(g,state.impact,0,true);
-    waterFloor(g,w,state.warning?state.left:0,!state.warning && w.age>0);
+    waterFloor(g,w,state.warning?state.left:0,!state.warning);
     return;
   }
   const left=state.warning?state.left:0;
   const t=Math.max(0,1-left/w.windup), hot=left<=.2;
   const fade=w.age>0 ? Math.max(0,1-w.age/.61) : 1;
   if(!fade) return;
-  const mark=w.age>0;
+  // A held landing stays at age zero. Retire the tell on that very frame.
+  const mark=!state.warning;
   for(const points of w.areas) {
     g.poly(points).fill({color:mark?0x301623:0xba1725,alpha:mark ? .53*fade : .65});
   }

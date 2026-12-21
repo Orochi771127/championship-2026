@@ -146,7 +146,8 @@ function countContexts() {
         await page.locator(".cm-showcase__note:not([hidden])").waitFor({ timeout: 6000 });
         locked = await page.evaluate(() => ({ note: document.querySelector(".cm-showcase__note").textContent,
           colourArt: document.querySelectorAll(".cm-showcase__stage img").length }));
-        assert.match(locked.note, /🔒/);
+        assert.ok(locked.note.trim());
+        assert.equal(await page.locator('.cm-showcase__note img[aria-hidden="true"][src$="/lock.webp"]').count(), 1);
         assert.equal(locked.colourArt, 0, "an encrypted preview shows no colour art");
         await page.screenshot({ path: path.join(output, "encrypted.png") });
         await page.locator(".cm-showcase__close").click();

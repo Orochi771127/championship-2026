@@ -147,6 +147,30 @@ test('a dropping in the cluster: lock on, drive there at 2.0 units/s, sweep 0.4 
   assert.equal(bot.mode, 'STROLL', 'back to its stroll');
 });
 
+test('CX-H5: two cleaners lock and sweep one dropping only once', t => {
+  const ground = syntheticGround(), bots = [0, 1].map(i => createCleanerBot({ id: 'clean:' + i, instanceId: 'c' + i, home: [40 + i * 130, 80], ground }));
+  const waste = [{ key: 'A', x: 48, y: 80 }], events = [];
+  for (let frame = 0; frame < 80; frame++) {
+    const claimed = new Set();
+    for (const bot of bots) for (const e of stepCleanerBot(bot, 1 / 60, { ground, waste, claimed })) {
+      events.push([frame, e.kind, e.key]);
+      if (e.kind === 'SWEPT') waste.length = 0;
+    }
+  }
+  t.diagnostic(JSON.stringify(events));
+  assert.deepEqual(events.map(e => e.slice(1)), [['LOCK', 'A'], ['SWEPT', 'A']]);
+});
+
+test('CX-H5: removing a dropping cancels the sweep', () => {
+  const ground = syntheticGround(), bot = createCleanerBot({ id: 'clean:0', instanceId: 'c0', home: [40, 80], ground });
+  const waste = [{ key: 'A', x: 48, y: 80 }];
+  for (let i = 0; i < 10; i++) stepCleanerBot(bot, 1 / 60, { ground, waste });
+  assert.equal(bot.mode, 'SWEEP');
+  assert.deepEqual(stepCleanerBot(bot, 1 / 60, { ground, waste: [] }), []);
+  assert.equal(bot.target, null);
+  assert.equal(bot.mode, 'STROLL');
+});
+
 test('routes stay on the floor of one cluster', () => {
   const ground = syntheticGround();
   const route = planMachineRoute(ground, [40, 80], [250, 120], 0);

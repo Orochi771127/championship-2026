@@ -209,8 +209,13 @@ export function stepCleanerBot(bot, dt, { ground, waste = [], claimed = new Set(
   bot.alert = Math.max(0, bot.alert - dt);
   bot.brush += dt * (bot.mode === "SWEEP" ? 30 : bot.mode === "SEEK" ? 16 : 9);
   bot.speed = 0;
+  // A removed target or stopped machine releases its job even mid-sweep.
+  if (bot.target && (bot.component < 0 || !waste.some(w => w.key === bot.target.key))) {
+    bot.mode = "STROLL"; bot.target = null; bot.route = []; bot.sweep = 0;
+  }
   if (bot.component < 0) return events;
   if (bot.mode === "SWEEP") {
+    claimed.add(bot.target.key); // The frame's waste list still contains the final sweep.
     bot.sweep += dt;
     bot.heading = wrapAngle(bot.heading + dt * 14);
     if (bot.sweep >= AUTO_CARE_RULES.sweepSeconds) {
@@ -221,9 +226,6 @@ export function stepCleanerBot(bot, dt, { ground, waste = [], claimed = new Set(
     return events;
   }
   const live = waste.filter((w) => !claimed.has(w.key)).map((w) => ({ ...w, spot: sweepSpot(ground, bot.component, w.x, w.y) })).filter((w) => w.spot);
-  if (bot.mode === "SEEK" && !waste.some((w) => w.key === bot.target?.key)) {
-    bot.mode = "STROLL"; bot.target = null; bot.route = [];
-  }
   if (bot.mode !== "SEEK" && live.length && !bot.rider) {
     const nearest = live.reduce((a, b) => Math.hypot(a.x - bot.x, a.y - bot.y) <= Math.hypot(b.x - bot.x, b.y - bot.y) ? a : b);
     const route = planMachineRoute(ground, [bot.x, bot.y], nearest.spot, bot.component);

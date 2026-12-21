@@ -23,7 +23,7 @@ export const TACTIC_RECORD_COPY = withHans(deepFreeze({
     'practice.won': '勝', 'practice.lost': '敗', 'practice.reward': '每場 +{crystals}・贏第 3 場再 +{clear}',
     'practice.again': '再來一輪', 'practice.log': '下載試玩紀錄', 'practice.next': '下一場（{n}/3）',
     'practice.boutLine': '{plan}｜出手 {total}・招式 {skill}・{seconds}s',
-    'practice.memory': '📝 {line}', 'practice.memory.skillWin': '第一次{plan}，招式 ×{skill} 拿下{foe}',
+    'practice.memory': '{line}', 'practice.memory.skillWin': '第一次{plan}，招式 ×{skill} 拿下{foe}',
     'practice.memory.fastWin': '{plan}，{seconds} 秒打倒{foe}', 'practice.memory.comeback': '{plan}，剩 {pct}% HP 撐贏{foe}'
   },
   en: {
@@ -42,7 +42,7 @@ export const TACTIC_RECORD_COPY = withHans(deepFreeze({
     'practice.won': 'Win', 'practice.lost': 'Loss', 'practice.reward': '+{crystals} per bout · +{clear} for winning bout 3',
     'practice.again': 'Again', 'practice.log': 'Download playtest log', 'practice.next': 'Next ({n}/3)',
     'practice.boutLine': '{plan} | Attacks {total} · Skills {skill} · {seconds}s',
-    'practice.memory': '📝 {line}', 'practice.memory.skillWin': 'First time with {plan}: beat {foe} · Skills used ×{skill}',
+    'practice.memory': '{line}', 'practice.memory.skillWin': 'First time with {plan}: beat {foe} · Skills used ×{skill}',
     'practice.memory.fastWin': '{plan}: beat {foe} in {seconds}s', 'practice.memory.comeback': '{plan}: beat {foe} with {pct}% HP left'
   },
   ja: {
@@ -61,7 +61,7 @@ export const TACTIC_RECORD_COPY = withHans(deepFreeze({
     'practice.won': '勝', 'practice.lost': '負', 'practice.reward': '1戦ごと +{crystals}・第3戦勝利で +{clear}',
     'practice.again': 'もう1セット', 'practice.log': 'プレイ記録をダウンロード', 'practice.next': '次へ（{n}/3）',
     'practice.boutLine': '{plan}｜行動 {total}・技 {skill}・{seconds}s',
-    'practice.memory': '📝 {line}', 'practice.memory.skillWin': '初めての{plan}、技 ×{skill} で{foe}に勝利',
+    'practice.memory': '{line}', 'practice.memory.skillWin': '初めての{plan}、技 ×{skill} で{foe}に勝利',
     'practice.memory.fastWin': '{plan}、{seconds} 秒で{foe}を撃破', 'practice.memory.comeback': '{plan}、HP {pct}% で{foe}に粘り勝ち'
   },
   th: {
@@ -80,7 +80,7 @@ export const TACTIC_RECORD_COPY = withHans(deepFreeze({
     'practice.won': 'ชนะ', 'practice.lost': 'แพ้', 'practice.reward': '+{crystals} ต่อแมตช์ · ชนะแมตช์ 3 รับเพิ่ม +{clear}',
     'practice.again': 'อีกรอบ', 'practice.log': 'ดาวน์โหลดบันทึกทดสอบ', 'practice.next': 'ถัดไป ({n}/3)',
     'practice.boutLine': '{plan} | โจมตี {total} · ท่า {skill} · {seconds} วิ',
-    'practice.memory': '📝 {line}', 'practice.memory.skillWin': '{plan} ครั้งแรก ใช้ท่า ×{skill} ชนะ{foe}',
+    'practice.memory': '{line}', 'practice.memory.skillWin': '{plan} ครั้งแรก ใช้ท่า ×{skill} ชนะ{foe}',
     'practice.memory.fastWin': '{plan} ล้ม{foe}ใน {seconds} วิ', 'practice.memory.comeback': '{plan} เหลือ HP {pct}% ชนะ{foe}'
   },
   vi: {
@@ -99,7 +99,7 @@ export const TACTIC_RECORD_COPY = withHans(deepFreeze({
     'practice.won': 'Thắng', 'practice.lost': 'Thua', 'practice.reward': '+{crystals} mỗi trận · thắng trận 3 thêm +{clear}',
     'practice.again': 'Lượt nữa', 'practice.log': 'Tải nhật ký chơi thử', 'practice.next': 'Tiếp ({n}/3)',
     'practice.boutLine': '{plan} | Ra đòn {total} · Chiêu {skill} · {seconds}s',
-    'practice.memory': '📝 {line}', 'practice.memory.skillWin': 'Lần đầu {plan}: {skill} chiêu, hạ {foe}',
+    'practice.memory': '{line}', 'practice.memory.skillWin': 'Lần đầu {plan}: {skill} chiêu, hạ {foe}',
     'practice.memory.fastWin': '{plan}: hạ {foe} trong {seconds}s', 'practice.memory.comeback': '{plan}: thắng {foe} với {pct}% HP'
   }
 }));

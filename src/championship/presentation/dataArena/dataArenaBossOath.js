@@ -121,7 +121,7 @@ function crack(g,k,w,age) {
 function bash(g,k,w,age) {
   for(let i=0;i<10;i++) {
     const a=w.aim+w.arc*((i+.5)/10-.5);
-    const u=age-i*.014;
+    const u=age+.13-i*.009;
     const p=point(w,a,w.radius*(age<0?.93:.42+.56*out(u/.17)));
     if(age<0) g.mat?.stamp(pack,'arc0',age>-.2?2:1,p.x,p.y+33,1,Math.cos(a)<0);
     else if(u>=0 && u<.49) g.stand(pack+'/arc'+(p.y<w.y?0:1),cel(frame((u+.08)/.57)),p.x,p.y,Math.cos(a)<0?-3:3,1,p.y);
@@ -136,7 +136,7 @@ function rush(g,k,w,age) {
   const f=age<.27?2:Math.min(5,3+Math.floor((age-.27)*9));
   g.stand(pack+'/plow',cel(f),p.x,p.y+56,Math.cos(w.aim)<0?-3:3,1,p.y+12);
   for(let i=0;i<9;i++) {
-    const u=age-i*.031;
+    const u=age+.08-i*.009;
     if(u<0 || u>.35) continue;
     const q=point(w,w.aim,end*(i+1)/10);
     g.mat?.stamp(pack,'arc0',frame(u/.35),q.x,q.y+48,1,i%2===0);
@@ -157,7 +157,10 @@ function wall(g,k,w,age) {
     const lane=Math.round(side/w.width)*w.width;
     const base={x:w.x-dy*lane,y:w.y+dx*lane};
     const t=age<0?unit(1+age/w.windup):1;
-    const distance=age<0?35+out(t)*70:105+(end-105)*out(age/.42);
+    // The advancing shields cross the strike plane on the damaging beat.
+    const plane=Math.min(end,Math.max(105,g.contactDepth));
+    const distance=age<0 ? 35+out(t)*70+(plane-105)*unit(1+age/.24)**3
+      : plane+(end-plane)*out(age/.32);
     const p=point(base,w.aim,distance);
     const f=age<0?(t<.28?1:2):age<.3?2:Math.min(5,3+Math.floor((age-.3)*9));
     for(let d=100;d<end;d+=188) {

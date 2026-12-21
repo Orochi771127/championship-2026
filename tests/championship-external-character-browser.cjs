@@ -245,7 +245,7 @@ async function checkArena(page,label,checks){
    await run.page.goto(base+'championship.html',{waitUntil:'domcontentloaded'});await login(run.page);
    assert.equal(await run.page.locator('#cm-continue').isEnabled(),false);
    await playOpening(run.page,{trainerName:'Asset QA',eggName:'Bridge QA',onEggChoice:async page=>{
-    const images=page.locator('.cm-opening__egg-option img');assert.equal(await images.count(),8);
+    const images=page.locator('.cm-opening__egg-option img.cm-egg-card__egg');assert.equal(await images.count(),8);
     const decoded=await images.evaluateAll(async nodes=>Promise.all(nodes.map(async image=>{
      await image.decode();return {src:image.src,width:image.naturalWidth,height:image.naturalHeight};
     })));

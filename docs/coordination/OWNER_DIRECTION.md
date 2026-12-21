@@ -1,5 +1,23 @@
 # Championship Owner Direction
 
+<!-- record-id: HUNT_GATE_FEES_20261221 -->
+## 2026-12-21 — Four hunt gates cost less to enter
+
+Owner: 「狩獵場門票價格你覺得要不要調整你幫我看啊…為什麼都要問我」. The price is the economy task's call.
+
+- 礦坑 500 (was 830), 火山 900 (was 1,350), 綠洲 1,000 (was 2,800), 遺跡 1,200 (was 4,000) Bits. The other twelve gates keep the cartridge's fee.
+- Reason: a hunt is 60 seconds and pays almost no Bits; on the day these gates open, one hunt now costs at most about 15 minutes of play instead of up to 49.
+- `gate-table.r1.json` keeps the cartridge's fees. Contract: `docs/contracts/championship/HUNT_GATE_FEES_20261221.json`.
+
+<!-- record-id: REWARD_LOOPHOLES_20261221 -->
+## 2026-12-21 — A tournament pays once; every repeatable win ticket shares one daily ten
+
+Owner: 「好，把冠軍賽和轉蛋券的漏洞修掉」, answering 「冠軍賽獎金只發一次，兩種轉蛋券都算進每天的上限」.
+
+- The Championship (50,000 Bits) and the World tournament (300,000 Bits) pay their prize and their 2-4 gacha tickets the first time each is won. A tournament won before can be played again for nothing; its plate says 「已奪冠・無獎金」.
+- A Data Arena cup's 2-4 tickets and the 幸運籤 skill card's ticket count toward the ten win tickets a day. Beacon tickets and once-only prizes stay outside it.
+- Contract: `docs/contracts/championship/REWARD_LOOPHOLES_20261221.json`.
+
 <!-- record-id: ADDRESS_SWITCHES_LOCAL_20261220 -->
 ## 2026-12-20 — Switches in the address count on this computer only
 
@@ -122,6 +140,20 @@ What was checked, mode by mode:
 | Screen shake, quality, touch layout, language, volume | device keys | stay on the device on purpose |
 
 `OWNER_APPROVED_ADAPTATION`: `progression.arenaRecord` and `progression.evolutionPins`, both optional. A rank an older build kept on a device moves into that device's save with the next change; a new game, or an account's save taken over, starts without it. Contract: `docs/contracts/championship/ARENA_RECORD_IN_SAVE_20261217.json`. Code: `contracts/productArenaRecord.js`, `app/arenaRecordPort.js`. Tests: `championship-arena-record-save-cases.mjs`, `championship-cloud-modes-browser.cjs` (two devices, one account, inside 3v3 and inside a world map trip).
+
+<!-- record-id: RANK_UP_CEREMONY_20261216 -->
+## 2026-12-16 — Rank-up ceremony wherever the rank rises
+
+After `TAMER_RANK_UNIFIED_20261216` the one tamer rank rises by level as well as by titles, so it can rise anywhere tamer EXP is paid (a battle won or lost, a hunt, a fusion, care on the ranch, a journey star, a tower clear), but only the Journey's pour announced it (a small toast). Claude asked whether to add a ceremony for the other places; Owner: 「好，補上」.
+
+`OWNER_DECISION` (build handed to Claude):
+
+- **One ceremony, the same everywhere** (`rank-up`, a "moment" like the title medal): a gold star flares, the tamer's level badge lands on it, the plate reads 馴獸師升階 and the new rank's name, a ten-rung ladder lights the rung just reached, and a chip counts what the rank opens (「狩獵場 +2・商品 +15」). Its own cue (`rankup`: four steps up, the top note held); the music steps back as it does for a medal. A tap ends it; it ends by itself after 2.6 s (1.6 s on saver, a short fade under reduced motion).
+- **The art is the game's own:** the tamer emblem set's level badge and star (`assets/production/ui/tamer-emblems-r1`), the ceremony layer's rays, ring, sparks and plate. No new picture.
+- **Where it plays:** on the battle result's 升階 page (which now names the ranks, 「紅階 → 白階」, instead of 「階級 2 → 3」); in the Journey when a pour opens a rank (replacing the toast); for every other rise, on the next calm screen (ranch, battle menu, gate select, tamer card, shop, partner list, medals, Dex, schedule), never over a battle, a hunt, a result or a story scene, and after any ceremony the same action started (a star, an evolution).
+- **Shown once.** The app compares the rank with the rank last shown (`getPendingRankUp` / `markRankShown`), so no payer has to report a rise and none can be missed or played twice. It is not saved: a load starts from the rank it finds. Two rungs in one rise (a title win over a low level) light both rungs and add up what they open.
+
+Checked on 2026-12-16 at 375×812 with a Lv.14 save one EXP short of Lv.15: food placed on the ranch, a Journey pour and a won free battle each played it once (白階, Lv.15 in the badge, rungs 0–3 lit, 「狩獵場 +2・商品 +15」), nothing replayed on the next screens, 0 console errors; landscape 844×390 and 667×375, 320×568, reduced motion, English and Thai words all sit inside the plate.
 
 <!-- record-id: TAMER_RANK_UNIFIED_20261216 -->
 ## 2026-12-16 — One tamer rank for the whole game

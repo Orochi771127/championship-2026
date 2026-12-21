@@ -544,7 +544,7 @@ test("encrypted keeps the new form a silhouette; back-to-egg shows the inheritan
   assert.ok(root.querySelector(".cm-morph__sil-body--cipher"), "no real outline without art");
   assert.equal(root.querySelectorAll("img").filter(image => image.getAttribute("src") === "b.webp").length, 0);
   assert.doesNotMatch(root.text, /焚天炎砲/, "the locked special stays hidden");
-  assert.match(root.text, /🔒/);
+  assert.ok(root.text.includes(juicyText("locked.route")));
   locked.dispose();
   const egg = playCyberMorphEvolution({ host, doc, ...timers, revert: true, mode: "live",
     from: { name: "岩甲穿獸", portrait: { src: "b.webp" } }, to: { name: "星絮蛋", portrait: null } });

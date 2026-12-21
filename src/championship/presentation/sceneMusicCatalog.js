@@ -32,6 +32,12 @@ const entries = [
   ['inferno_overdrive', '地獄超速', 'Inferno Overdrive', ['battle']],
   ['clash_at_the_emerald_edge', '翠緣交鋒', 'Clash at the Emerald Edge', ['battle']],
   ['magma_breach', '熔岩突破', 'Magma Breach', ['battle']],
+  ['apex_of_the_tide', '浪潮之巔', 'Apex of the Tide', ['battle']],
+  ['titan_at_the_summit', '峰頂泰坦', 'Titan at the Summit', ['battle']],
+  ['crown_of_molten_iron', '熔鐵王冠', 'Crown of Molten Iron', ['battle']],
+  ['the_glacial_bastion', '冰河堡壘', 'The Glacial Bastion', ['battle']],
+  ['strike_of_the_spear_hawk', '矛鷹突襲', 'Strike of the Spear Hawk', ['battle']],
+  ['beneath_imperial_wings', '帝翼之下', 'Beneath Imperial Wings', ['battle']],
   // Owner 2026-11-02: New Game story and tutorial only; not a ranch or battle choice.
   ['hexagon_cradles', '六角搖籃', 'Hexagon Cradles', ['opening']]
 ];

@@ -268,16 +268,21 @@ test("the last rope of a colour snaps into the next colour; with none left the r
   assert.equal(runtime.selectTool("ROPE"), true);
   const small = runtime.getWildCreatures().find(w => nativeHuntToolSpecies(w.speciesIndex).generation <= 3);
   const at = () => runtime.getWildCreatures().find(w => w.wildId === small.wildId);
+  // HUNT_WILD_FLEE_20261221: a snapped partner runs for a cave and may come out standing on the far mouth, where a
+  // lasso sends it straight back in untied (the player's answer is a wire or meat at the mouth). This case counts
+  // ropes, so it snaps the moment the lasso ties on, and waits out a cave passage before it throws.
   const snapOnce = () => {
-    for (let i = 0; i < 30; i++) runtime.tick(FRAME);
+    for (let i = 0; i < 30 || at()?.passage || !at(); i++) { if (i > 600) return null; runtime.tick(FRAME); }
     for (let i = 0; i <= 16; i++) {
-      const p = at(), angle = (i / 16) * Math.PI * 2, x = p.worldX + 70 * Math.cos(angle), y = p.worldY - 10 + 70 * Math.sin(angle);
+      const p = at(); if (!p) return null;
+      const angle = (i / 16) * Math.PI * 2, x = p.worldX + 70 * Math.cos(angle), y = p.worldY - 10 + 70 * Math.sin(angle);
       if (i === 0) runtime.toolPointerDown(x, y); else runtime.toolPointerMove(x, y);
       runtime.tick(FRAME);
     }
-    let p = at(); runtime.toolPointerUp(p.worldX + 70, p.worldY - 10);
-    for (let i = 0; i < 40; i++) runtime.tick(FRAME);
-    if (!at().bound) return null;
+    let p = at(); if (!p) return null;
+    runtime.toolPointerUp(p.worldX + 70, p.worldY - 10);
+    for (let i = 0; i < 40 && !at()?.bound; i++) runtime.tick(FRAME);
+    if (!at()?.bound || at().passage) return null;
     p = at(); runtime.toolPointerDown(p.worldX, p.worldY - 10); runtime.tick(FRAME);
     runtime.toolPointerMove(p.worldX + 500, p.worldY); runtime.tick(FRAME); runtime.tick(FRAME);
     const notice = runtime.getToolState().notice;

@@ -1,3 +1,4 @@
+import { withGameIcon, withUiIcon } from "../presentation/uiIconArt.js";
 import {battleTransportText} from '../text/battleTransportText.js';
 import {battleOpeningText} from '../text/battleOpeningText.js';
 import { bindCodePaste } from "./codeClipboard.js";
@@ -483,7 +484,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     const meta=element('span','cm-vs5-member__meta');
     if(look?.stage)meta.append(element('span','cm-vs5-member__stage',look.stage,false));
     if(look?.styleChip)meta.append(look.styleChip);
-    if(look?.mood){const mood=element('span','cm-vs5-member__mood',`${look.mood.emoji} ${look.mood.label}`,false);mood.dataset.tier=look.mood.tier;meta.append(mood);}
+    if(look?.mood){const mood=element('span','cm-vs5-member__mood',look.mood.label,false);withGameIcon(mood,look.mood.icon,18);mood.dataset.tier=look.mood.tier;meta.append(mood);}
     if(look?.badges)meta.append(look.badges);
     if(meta.children.length)text.append(meta);
     face.append(frame,text);
@@ -1039,7 +1040,7 @@ function eventLogBand(labels) {
   band.setAttribute("aria-label", uiText("Match record"));
   const line = element("p", "cm-vs5-log__line", "");
   const detail = element("p", "cm-vs5-log__detail", "");
-  detail.dataset.badge = `⚡ ${uiText("絕招！")}`;
+  detail.dataset.badge = uiText("絕招！");
   band.append(line, detail);
   // The dynamic presentation's running record: the latest move or knockout.
   let feed = "";
@@ -1713,7 +1714,8 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
       if (diagnosis?.items?.length) {
         const diagBox = element("section", "cm-vs5-result__diagnosis");
         diagBox.dataset.won = String(Boolean(diagnosis.won));
-        diagBox.append(element("h2", "cm-vs5-result__diagnosis-title", diagnosis.title, false));
+        const heading = element("h2", "cm-vs5-result__diagnosis-title", diagnosis.title, false);
+        diagBox.append(diagnosis.won ? withUiIcon(heading, "trophy") : withGameIcon(heading, "sparkle"));
         const ul = element("ul", "cm-vs5-result__diagnosis-list");
         for (const item of diagnosis.items) {
           const li = element("li", "cm-vs5-result__diagnosis-item", item.text, false);
@@ -1829,8 +1831,9 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
   }
   if(credited&&receipt.won&&Number.isInteger(progression?.rankBefore)&&Number.isInteger(progression?.rankAfter)&&progression.rankAfter>progression.rankBefore){
     panels.push({id:'RANK',scene:'result_sub_rankup_scene',build(){
-      const frag=document.createDocumentFragment();frag.append(element('span','cm-vs5-kicker','馴獸師升階'),
-        element('h1','cm-vs5-title',uiText('階級 {before} → {after}',{before:progression.rankBefore,after:progression.rankAfter})));return frag;
+      // RANK_UP_CEREMONY_20261216: the one rank by name (紅階 → 白階); the ceremony plays over this page (presentRank).
+      const frag=document.createDocumentFragment();frag.append(element('span','cm-vs5-kicker',uiText('馴獸師升階'),false),
+        element('h1','cm-vs5-title',`${progression.rankBeforeName??progression.rankBefore} → ${progression.rankAfterName??progression.rankAfter}`,false));return frag;
     }});
   }
   if(credited&&receipt.won&&progression?.earnedTitles?.length){
@@ -1907,9 +1910,19 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
       onDone: () => { medalCeremony = null; } }) ?? null;
   }
 
+  // RANK_UP_CEREMONY_20261216: the first time the 升階 page is reached, the rank-up ceremony plays over it.
+  // The rank is already saved; main.js owns the ceremony and marks the rise as shown.
+  let rankPresented = false, rankCeremony = null;
+  function presentRank() {
+    if (rankPresented) return;
+    rankPresented = true;
+    rankCeremony = ceremonies?.rankUp?.({ host: root }) ?? null;
+  }
+
   function paint() {
     body.replaceChildren(panels[index].build());
     if (panels[index].id === 'TITLE') presentMedal();
+    if (panels[index].id === 'RANK') presentRank();
     section.dataset.panel = panels[index].id;
     section.dataset.originalScene = panels[index].scene;
     const last = index === panels.length - 1;
@@ -1985,6 +1998,6 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
         outOfScope: Object.freeze(["result_sub_net_scene"])
       });
     },
-    dispose() { if(disposed)return;disposed=true;entrance?.dispose?.(); entrance = null;medalCeremony?.dispose();medalCeremony=null;hudArt=null;syncPanel?.dispose?.(); }
+    dispose() { if(disposed)return;disposed=true;entrance?.dispose?.(); entrance = null;medalCeremony?.dispose();medalCeremony=null;rankCeremony?.dispose();rankCeremony=null;hudArt=null;syncPanel?.dispose?.(); }
   });
 }

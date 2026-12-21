@@ -232,7 +232,7 @@ function drawField(graphic, rect, frame, view, renderedSlots) {
  */
 export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt = null, characterRoster = null, effectArt = null, autoAdvance = true,
   onView = null, dynamicFx = false, fx = null, localTeam = 0, responsiveLayout = false,
-  reducedMotion = prefersReducedMotion(), juicy = false, safeInsets = null, impactAudio = null, getPlaybackSpeed = null }) {
+  reducedMotion = prefersReducedMotion(), juicy = false, safeInsets = null, impactAudio = null, getPlaybackSpeed = null, onFault = null }) {
   assertDependencies(stage, source);
   responsiveLayout = responsiveLayout && dynamicFx;
   if (fieldArt !== null && (!fieldArt.displayObject || typeof fieldArt.update !== "function"
@@ -370,6 +370,9 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
   let disposed = false;
   let disposal = null;
   let frames = 0;
+  // Ticker callbacks that reached the battle (a hidden page and a disposed scene do not count). Read by the
+  // stall row (Owner 2026-12-21) beside `frames`, the battle frames actually stepped.
+  let advances = 0;
   let pendingFrames = 0;
   let resumeWithoutDelta = false;
   let lastTickerOpeningCue = null;
@@ -816,6 +819,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
   function advance(ticker) {
     if (disposed) return;
     if(globalThis.document?.hidden){pendingFrames=0;resumeWithoutDelta=true;return;}
+    advances += 1;
     if(resumeWithoutDelta){resumeWithoutDelta=false;pendingFrames=0;redraw();return;}
     let current=source.getView();
     const openingCue=current.opening?.cue ?? null;
@@ -855,7 +859,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     // original hit pause, when the battle frame itself holds still.
     pendingDtMs += Math.min(100, Math.max(0, ticker?.deltaMS ?? nativeFrameMs));
     lastTickerOpeningCue=view.opening?.cue ?? null;
-    try { redraw(view); } catch (err) { console.warn('BATTLE_REDRAW_FAULT', err); }
+    try { redraw(view); } catch (err) { console.warn('BATTLE_REDRAW_FAULT', err); try { onFault?.('REDRAW', err); } catch { /* never stops the ticker */ } }
   }
 
   let unobserveResize=()=>{};
@@ -887,6 +891,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
   presentation = Object.freeze({
     /** Exposed so a test can drive the scene without a ticker. */
     redraw:()=>redraw(),
+    /** Two counters for the stall row: ticker callbacks that reached the battle, and battle frames stepped. */
+    stallProbe:()=>({advances,ticks:frames}),
     advance,
     getFocusPlacement:()=>focusPlacement ? Object.freeze({...focusPlacement}) : null,
     getFieldPlacement:()=>fieldPlacement ? Object.freeze({...fieldPlacement,artRect:{...fieldPlacement.artRect}}) : null,

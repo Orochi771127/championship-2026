@@ -344,12 +344,15 @@ export function createStoryVnDirector({
       if (!field) field = createField({ host: stage.fieldHost?.() ?? theater.stageHost, doc, reducedMotion });
       stage.clearActors();
       stage.resetForeground?.(); field.hidden(false);
+      // castTag covers the tag key, a name the scene has given and the contestant tag; an overwritten name shows as is.
       const spotLabel = spot => spot.labelKey ? t(spot.labelKey) : spot.who
         ? (cast[spot.who]?.overwritten ? castName(spot.who) : castTag(spot.who) || castName(spot.who)) : "";
       await field.open({ id: beat.field, src: plate?.src, walk: plate?.walk ?? beat.walk }, {
         partnerSpecies, start: (beat.start ?? [30, 86]).map(v => v / 100),
         spotList: beat.spots.map(spot => ({
           id: spot.id, kind: spot.kind, at: spot.at, face: spot.face, reach: spot.reach,
+          // A tagged figure is labelled as on the stage: a tamer's partner reads 「歐蘭的拍檔」, not the tamer (Owner
+          // 2026-12-21). Untagged ones (Ai-chan) keep their speaker name, as the dialogue plate shows it.
           label: spotLabel(spot), litLabel: spot.lamp ? t("P3R6_F") : null,
           species: spot.who && spot.who !== "aichan" ? speciesOf(spot.who) : null,
           image: spot.who === "aichan" ? guidePortrait(guideForm || "cat").src : null, height: spot.who === "aichan" ? 0.3 : spot.height

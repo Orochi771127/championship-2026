@@ -25,16 +25,24 @@ export function selectNativeFoodStation(food,positionQ12) {
   }
   return best;
 }
-export function findNativeRaisingFood(profile,positionQ12,foods,cageDefinitionIndex,satietyMaximum,cageInstanceId=null) {
+export function findNativeRaisingFood(profile,positionQ12,foods,cageDefinitionIndex,satietyMaximum,cageInstanceId=null,{requireStation=false}={}) {
   if(profile.fields["138"]===1 || (profile.fields["008"]|0)>=satietyMaximum)return null;
-  let selected=null,distance=0;
+  let selected=null,distance=0,station;
   for(const food of foods) {
     if(!food.present||(cageInstanceId?(food.cageInstanceId!==cageInstanceId):food.cageDefinitionIndex!==cageDefinitionIndex))continue;
     const dx=(food.positionQ12[0]>>12)-(positionQ12[0]>>12),dy=(food.positionQ12[1]>>12)-(positionQ12[1]>>12),d=dx*dx+dy*dy;
-    if(distance===0||d<distance){distance=d;selected=food;}
+    if(distance===0||d<distance){
+      // Only the product ranch skips a full candidate during the same search.
+      if(requireStation){
+        const free=selectNativeFoodStation(food,positionQ12);
+        if(free<0)continue;
+        station=free;
+      }
+      distance=d;selected=food;
+    }
   }
   if(!selected)return null;
-  const station=selectNativeFoodStation(selected,positionQ12);
+  station??=selectNativeFoodStation(selected,positionQ12);
   return {food:selected,station,target:station<0?null:nativeFoodStation(selected,station)};
 }
 export function createNativeRaisingFood({slot,cageDefinitionIndex,cageInstanceId=null,positionQ12,protein=false,kind=protein?1:0,remaining=kind===2?32:16,freshness=1440,restored=false,heightQ12=65536}) {

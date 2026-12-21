@@ -3,7 +3,8 @@
 // and every image is an existing registered asset handed in by the caller.
 import { createActionPortrait, ACTION_PORTRAIT_SEQUENCES } from "../juicy/actionPortrait.js";
 import { appendCeremonySparks, ceremonyNode } from "./ceremonyRunner.js";
-import { starPips } from "../starEmblemArt.js";
+import { starPips, starEmblemSrc } from "../starEmblemArt.js";
+import { tamerEmblem, tamerLevelBadge } from "../tamerEmblemArt.js";
 
 const sparkCount = (env, full) => (env.motion === "full" ? full : 0);
 
@@ -45,6 +46,48 @@ export function buildCapture(stage, env, { kicker, name, chip }) {
   if (chip) card.append(ceremonyNode(doc, "span", "cm-cer-card-chip", chip));
   root.append(burst, card);
   stage.append(root);
+}
+
+/**
+ * 馴獸師升階 (RANK_UP_CEREMONY_20261216): the tamer's badge lands on gold rays and a star burst, the plate names
+ * the new rank, the ladder under it lights the rung just reached, and a chip counts what the rank opens.
+ * `rank` is the rung reached, `from` the rung left, `rungs` the ladder's length; `level` (when known) is written
+ * in the badge as the Journey writes it. The badge and the star are the tamer emblem set's own stickers; an image
+ * that cannot load removes itself and the disc under it stays.
+ */
+export function buildRankUp(stage, env, { kicker, title, chip, hint, rank = 0, from = 0, rungs = 10, level = null }) {
+  const doc = stage.ownerDocument;
+  const root = ceremonyNode(doc, "div", "cm-cer-rank");
+  const badgeStage = ceremonyNode(doc, "div", "cm-cer-rank__stage");
+  badgeStage.append(ceremonyNode(doc, "span", "cm-cer-rays"));
+  rings(doc, badgeStage, 2);
+  appendCeremonySparks(doc, badgeStage, sparkCount(env, 16));
+  const burst = doc.createElement("img");
+  burst.className = "cm-cer-rank__burst";
+  burst.alt = "";
+  burst.decoding = "async";
+  burst.draggable = false;
+  burst.setAttribute("aria-hidden", "true");
+  burst.addEventListener?.("error", () => burst.remove(), { once: true });
+  burst.src = starEmblemSrc("burst");
+  const badge = ceremonyNode(doc, "span", "cm-cer-rank__badge");
+  const art = Number.isSafeInteger(level) && level > 0 ? tamerLevelBadge({ level, size: 112, doc }) : tamerEmblem("tamer-level-badge", { size: 112, doc });
+  if (art) badge.append(art);
+  badgeStage.append(burst, badge);
+  const card = plate(doc, { kicker, title });
+  const ladder = ceremonyNode(doc, "span", "cm-cer-rank__ladder");
+  ladder.setAttribute("aria-hidden", "true");
+  for (let rung = 0; rung < rungs; rung++) {
+    const pip = ceremonyNode(doc, "i", "cm-cer-rank__rung");
+    pip.dataset.on = String(rung <= rank);
+    if (rung > from && rung <= rank) { pip.dataset.fresh = "true"; pip.style.setProperty("--i", String(rung - from - 1)); }
+    ladder.append(pip);
+  }
+  card.append(ladder);
+  if (chip) card.append(ceremonyNode(doc, "span", "cm-cer-card-chip", chip));
+  root.append(badgeStage, card);
+  stage.append(root);
+  if (hint) stage.append(ceremonyNode(doc, "span", "cm-cer-hint", hint));
 }
 
 /** 徽章獲得: the medal spins in on gold rays; the plate names the title. */

@@ -765,10 +765,34 @@ export const GACHA_WIN_TICKET_CHANCE = 0.6;
  * ENDGAME_BALANCE_20261208 (Owner 2026-12-08: 「把那些數值…調整一下平衡度」): the 60 % win ticket drops at most ten
  * times a local day. The 11-09 pace model priced a match at about 3 minutes; a free battle now ends in seconds and a
  * cleared tower floor can be fought again, so without a ceiling tickets came faster than the model meant.
- * Beacon and title tickets are not counted.
+ * REWARD_LOOPHOLES_20261221 (Owner 2026-12-21: 「把冠軍賽和轉蛋券的漏洞修掉」): a cup's 2-4 tickets and the 幸運籤
+ * card's ticket share the same ten. Beacon tickets and once-only prizes (a title, the Championship) are not counted.
  */
 export const GACHA_WIN_TICKET_DAILY = 10;
 const WIN_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The day's win drops so far and the room left; no day (older callers, tools) has no daily ceiling. A ticket the
+ * wallet cannot hold is not dropped, so it neither shows on the result nor uses up the day.
+ */
+function winDropRoom(state, day) {
+  const today = typeof day === "string" && WIN_DAY.test(day) ? day : null;
+  const dropped = today && state.winDrops?.day === today ? state.winDrops.count : 0;
+  const daily = today ? Math.max(0, GACHA_WIN_TICKET_DAILY - dropped) : Infinity;
+  return { today, dropped, left: Math.min(daily, Math.max(0, GACHA_TICKET_CAP - state.tickets)) };
+}
+
+/** Tickets a win adds beside its own drop (the 幸運籤 card), inside the same daily ten. */
+export function grantWinTickets(state, amount, day = null) {
+  const current = normalizeCyberGacha(state);
+  if (!Number.isSafeInteger(amount) || amount < 0) throw gachaError("INVALID_TICKET_GRANT");
+  const { today, dropped, left } = winDropRoom(current, day);
+  const counted = Math.min(amount, left);
+  const next = plain(current);
+  next.tickets = Math.min(GACHA_TICKET_CAP, next.tickets + counted);
+  if (counted && today) next.winDrops = { day: today, count: dropped + counted };
+  return { state: normalizeCyberGacha(next), granted: next.tickets - current.tickets };
+}
 
 /**
  * Win settlement: one ticket 60% of the time; an armed beacon multiplies the purse, adds
@@ -784,16 +808,16 @@ export function settleGachaBattleWin(state, { bits = 0, tournamentChampion = fal
   // a tournament title 2-4 more (was 3-10); a beacon's tickets come on top.
   // The roll is drawn either way, so a capped day leaves the rest of the sequence as it was.
   const rolled = random() < GACHA_WIN_TICKET_CHANCE;
-  const today = typeof day === "string" && WIN_DAY.test(day) ? day : null;
-  const droppedToday = today && current.winDrops?.day === today ? current.winDrops.count : 0;
-  const winTicket = rolled && (!today || droppedToday < GACHA_WIN_TICKET_DAILY) ? 1 : 0;
-  let tickets = winTicket + (beacon?.effect.extraTickets ?? 0);
-  if (tournamentChampion) tickets += 2 + Math.floor(random() * 3);
+  const { today, dropped: droppedToday, left } = winDropRoom(current, day);
+  const winTicket = rolled && left > 0 ? 1 : 0;
+  // A cup's 2-4 come out of what the day has left (REWARD_LOOPHOLES_20261221); the roll is drawn either way.
+  const cupTickets = tournamentChampion ? Math.min(2 + Math.floor(random() * 3), left - winTicket) : 0;
+  const tickets = winTicket + cupTickets + (beacon?.effect.extraTickets ?? 0);
   const shardPool = GACHA_METALS.filter((metal) => metal.id.endsWith("-shard"));
   const metals = Array.from({ length: beacon?.effect.shards ?? 0 }, () => pick(shardPool, random).id);
   const next = plain(current);
   next.tickets = Math.min(GACHA_TICKET_CAP, next.tickets + tickets);
-  if (winTicket && today) next.winDrops = { day: today, count: droppedToday + 1 };
+  if (winTicket + cupTickets && today) next.winDrops = { day: today, count: droppedToday + winTicket + cupTickets };
   for (const id of metals) addPrize(next, { kind: "METAL", id, quantity: 1 });
   if (spendBeacon) delete next.armed.bounty;
   // The caller writes these onto every partner who fought: extra battles and wins, race and faction points.

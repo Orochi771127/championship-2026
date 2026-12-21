@@ -155,11 +155,12 @@ import { createRanchPartnerPointer } from './ui/ranchPartnerPointer.js';
 import { MODE_CARD_IDS } from '../contracts/productFirstSteps.js';
 import { createHuntGateCurtain } from './ui/huntGateCurtain.js';
 import { installTitleParade } from './titleParade.js';
-import { buildMedal, buildVersus } from '../presentation/ceremony/ceremonyScenes.js';
+import { buildMedal, buildVersus, buildRankUp } from '../presentation/ceremony/ceremonyScenes.js';
+import { RANK_UNLOCKS } from './rankUnlocks.js';
 import { createHighlightAudio } from '../presentation/highlight/highlightAudio.js';
 import { downloadSaveBackup, downloadRuntimeDiagnostics } from './downloadSaveBackup.js';
 import { createStorageDurability, saveSizeLevel } from './storageDurability.js';
-import { createRuntimeRecoveryDiagnostics, observeBattleFirstRender } from './runtimeRecoveryDiagnostics.js';
+import { createBattleStallWatch, createRuntimeRecoveryDiagnostics, diagnosticsCardShownOn, observeBattleFirstRender } from './runtimeRecoveryDiagnostics.js';
 import { createAutosaveScheduler } from './autosaveScheduler.js';
 // Settings round (2026-09-29): player preferences, applied to the page, the
 // one Pixi stage, the audio graph and the highlight template.
@@ -627,8 +628,8 @@ const STROLL_ITEM_LABELS = Object.freeze({feed:'食物',protein:'蛋白質',medi
 function strollFindText(entry) {
   const item = uiText('【{item} ×{n}】', { item: uiText(STROLL_ITEM_LABELS[entry.reward] ?? entry.reward), n: entry.quantity });
   return entry.kind === 'greeting'
-    ? uiText(entry.relation === 'rival' ? '⚡ {a} 和 {b} 互相打了招呼，一起找到了{item}！' : '🎵 {a} 和 {b} 互相打了招呼，一起找到了{item}！', { a: entry.partnerName, b: entry.partnerBName, item })
-    : uiText('✨ {name} 散步時找到了{item}！', { name: entry.partnerName, item });
+    ? uiText('{a} 和 {b} 互相打了招呼，一起找到了{item}！', { a: entry.partnerName, b: entry.partnerBName, item })
+    : uiText('{name} 散步時找到了{item}！', { name: entry.partnerName, item });
 }
 // Owner 2026-11-03: a find waits in the journal until 收下發現, so the toast says where to collect it.
 function strollFindToastText(entry) {
@@ -943,6 +944,8 @@ const battleCeremonies = Object.freeze({
       fallback.replaceWith(image);
     } });
   },
+  // RANK_UP_CEREMONY_20261216: the result's 升階 page presents the rank the match just raised.
+  rankUp: ({ host }) => presentRankUp({ host }),
   versus: ({ host, playerLabel, playerNames, opponentLabel, opponentNames, onDone }) => playCeremony({ host, kind: 'versus', cue: 'versus', onDone,
     build: (stage, env) => buildVersus(stage, env, { playerLabel, playerNames, opponentLabel, opponentNames }) })
 });
@@ -1009,6 +1012,8 @@ function openSettings(from = null, category = null) {
     exportBackup: () => downloadSaveBackup(() => app?.persistenceFacade().exportRecovery()),
     importBackup: importLocalBackupText,
     exportDiagnostics: () => downloadRuntimeDiagnostics(() => recoveryDiagnostics.exportText()),
+    // Owner 2026-12-21: 「正式服我覺得要把這個拿掉」. Still recorded; shown on a public host only after the reveal gesture.
+    diagnosticsHidden: !diagnosticsCardShownOn(globalThis.location?.hostname),
     confirm: showChoiceDialog
   });
   settingsPanel.open({ from, category });
@@ -2206,6 +2211,77 @@ async function mountBattleSelect() {
   return view;
 }
 
+// RANK_UP_CEREMONY_20261216 (Owner 2026-12-16 「好，補上」): the one tamer rank rises by level as well as by titles,
+// so it can rise anywhere tamer EXP is paid. One ceremony presents it: the battle result plays it on its 升階
+// page, the Journey when a pour opens the rank, and every other rise (a lost match, a hunt, a fusion, care) is
+// presented on the next calm screen. The app only says which rise has not been shown; nothing here changes it.
+const RANK_UP_CALM_SCREENS = new Set([CHAMPIONSHIP_SCREENS.RAISING_HOME, CHAMPIONSHIP_SCREENS.BATTLE_SELECT, CHAMPIONSHIP_SCREENS.GATE_SELECT,
+  CHAMPIONSHIP_SCREENS.TAMER_INFO, CHAMPIONSHIP_SCREENS.SHOP, CHAMPIONSHIP_SCREENS.PARTNER_LIST, CHAMPIONSHIP_SCREENS.MEDALS,
+  CHAMPIONSHIP_SCREENS.DATABASE, CHAMPIONSHIP_SCREENS.SCHEDULE]);
+let rankUpRun = null, rankUpStage = null, rankUpTimer = 0, unsubscribeRankUp = null;
+/** What the rungs from `before` (exclusive) to `after` open, as one short chip; empty when they open nothing countable. */
+function rankUpChip(before, after) {
+  let gates = 0, goods = 0;
+  for (let rank = before + 1; rank <= after; rank++) {
+    const opened = RANK_UNLOCKS[rank];
+    if (!opened) continue;
+    gates += opened.gates.length;
+    goods += opened.shop.cages.length + opened.shop.tools + opened.shop.plugins;
+  }
+  return [gates ? uiText('狩獵場 +{count}', { count: gates }) : '', goods ? uiText('商品 +{count}', { count: goods }) : ''].filter(Boolean).join('・');
+}
+/** Play the rank-up ceremony for the rise not yet shown, over `host` or over the whole page. Null when there is none. */
+function presentRankUp({ host = null } = {}) {
+  const pending = app?.getPendingRankUp?.() ?? null;
+  if (!pending || rankUpRun) return null;
+  app.markRankShown();
+  const name = tamerRankName(pending.after) ?? '';
+  if (!name) return null;
+  const stage = host ? null : document.createElement('div');
+  if (stage) { stage.className = 'cm-fixed-stage'; document.body.append(stage); rankUpStage = stage; }
+  // onDone may run before playCeremony returns (a scene that cannot be built), so the run is kept only while it lives.
+  let over = false;
+  const run = playCeremony({ host: host ?? stage, kind: 'rank-up', cue: 'rankup', label: uiText('馴獸師升階：{rank}', { rank: name }),
+    build: (ceremonyStage, env) => buildRankUp(ceremonyStage, env, { kicker: uiText('馴獸師升階'), title: name,
+      chip: rankUpChip(pending.before, pending.after), hint: uiText('輕觸繼續'),
+      rank: pending.after, from: pending.before, rungs: RANK_UNLOCKS.length, level: pending.level }),
+    onDone: () => { over = true; rankUpRun = null; if (stage) { stage.remove(); if (rankUpStage === stage) rankUpStage = null; } } });
+  rankUpRun = over ? null : run;
+  return run;
+}
+/** Leaving for the title: nothing of the ceremony stays behind. */
+function clearRankUp() {
+  unsubscribeRankUp?.(); unsubscribeRankUp = null;
+  clearTimeout(rankUpTimer); rankUpTimer = 0;
+  rankUpRun?.dispose(); rankUpRun = null;
+  rankUpStage?.remove(); rankUpStage = null;
+}
+/** Ask for the ceremony on a calm screen. It waits a beat so a ceremony the same action starts (a star, an evolution) goes first. */
+function offerRankUp(delay = 450) {
+  if (rankUpTimer || !app?.getPendingRankUp?.()) return;
+  rankUpTimer = setTimeout(() => {
+    rankUpTimer = 0;
+    if (!app?.getPendingRankUp?.()) return;
+    // Mid-battle, mid-hunt, on a result or in a story scene: the next screen asks again.
+    if (!RANK_UP_CALM_SCREENS.has(app.getScreen())) return;
+    // A layer over a calm screen (the Data Arena and its result, a story chapter, the world map, a dungeon, the hunt
+    // gate and its "caught 0" card, a ranch evolution or day change, another ceremony) keeps the screen calm
+    // underneath, so ask again until it is gone.
+    if (rankUpWaits()) { offerRankUp(1500); return; }
+    presentRankUp();
+  }, delay);
+}
+function rankUpWaits() {
+  return Boolean(vnRun || storyRun || dataArenaSession || worldMapSession || cyberDungeonRun || huntGate || gateOutcome
+    || app?.hasRaisingPresentation?.() || document.querySelector('.cm-ceremony, .cm-morph'));
+}
+/** A whole-page ceremony belongs to the calm screen it began on: a move to any other screen ends it. */
+function endRankUpOffCalm() {
+  if (!rankUpStage || RANK_UP_CALM_SCREENS.has(app.getScreen())) return;
+  rankUpRun?.dispose(); rankUpRun = null;
+  rankUpStage?.remove(); rankUpStage = null;
+}
+
 /** The Journey overlay over the battle menu (Owner 2026-11-10). */
 async function openJourney(prefill = null) {
   if (journeyView || app.getScreen() !== CHAMPIONSHIP_SCREENS.BATTLE_SELECT) return;
@@ -2232,6 +2308,8 @@ async function openJourney(prefill = null) {
       // ROADMAP_R1_20261118: the crystals feed the tamer, not a partner.
       tamer: () => app.getTamerTalentFrame?.() ?? null,
       feedTamer: (amount) => app.feedTamerCrystals(amount),
+      // RANK_UP_CEREMONY_20261216: a pour that opens a rank plays the same ceremony every other rise plays.
+      announceRank: () => { presentRankUp(); },
       challenge: (floor, ids, overclock) => startTowerFloor(floor, ids, overclock),
       campaign: () => app.getCampaignFrame(),
       sweep: (zone, stage) => app.sweepCampaignStage(zone, stage),
@@ -2647,6 +2725,21 @@ async function mountBattleField() {
       for (const fn of [...sourceListeners]) fn();
     }
   };
+  // Owner 2026-12-21 (Free Battle froze mid-fight, no row in the export): faults this screen used to keep to
+  // the console leave a BATTLE_FAULT row, three per kind; the stall row below carries the running count.
+  let battleFaultCount = 0;
+  const battleFaultRows = new Map();
+  const noteBattleFault = (fault, error = null, reason = null) => {
+    battleFaultCount += 1;
+    const rows = battleFaultRows.get(fault) ?? 0;
+    if (rows >= 3) return;
+    battleFaultRows.set(fault, rows + 1);
+    try { recoveryDiagnostics.record('BATTLE_FAULT', { fault, ...(error instanceof Error ? { error } : {}), ...(typeof reason === 'string' ? { reason } : {}) }); }
+    catch { /* a diagnostics row never stops a battle */ }
+  };
+  const reportObserverFault = fn => observed => {
+    try { return fn(observed); } catch (error) { noteBattleFault('OBSERVER', error); throw error; }
+  };
   startBattleSummaryTally(activeAttemptId);
   activeRuntime.prepareOpening();
   let hudArt=null,viewDisposed=false,loadWaveSprites=null,resetSceneWave=null;
@@ -2689,6 +2782,7 @@ async function mountBattleField() {
       const juicy = BATTLE_DYNAMIC_FX && juicyPresentationEnabled(document);
       let cutIn = null;
       let stopFirstRender=()=>{};
+      let stallTimer = null;
       const audioLoading = new AbortController();
       const released = new Map();
       const release = resource => {
@@ -2784,7 +2878,7 @@ async function mountBattleField() {
           scene = await mountBattleFieldPixiPresentation({ stage, source, fieldArt, characterRoster: liveRoster, effectArt,onView:frame=>view.render(frame),
             dynamicFx:BATTLE_DYNAMIC_FX, responsiveLayout:RESPONSIVE_BATTLE_CANDIDATE, fx:fxLookups, localTeam:activeRuntime.localTeamIndex(), juicy, safeInsets,
             impactAudio: typeof impactAudio !== 'undefined' ? impactAudio : null,
-            getPlaybackSpeed: typeof battlePlaybackSpeed !== 'undefined' ? () => battlePlaybackSpeed : null });
+            getPlaybackSpeed: typeof battlePlaybackSpeed !== 'undefined' ? () => battlePlaybackSpeed : null, onFault: noteBattleFault });
           resetSceneWave = () => { if (!disposed) scene?.resetWaveState?.(); };
           if (disposed) {
             await Promise.all([release(vfxOverlay),release(scene)]);
@@ -2801,6 +2895,14 @@ async function mountBattleField() {
           onReady?.();
           activeRuntime.markOpeningReady();
           recoveryDiagnostics.record('LOAD',{area:'battle',stage:'loading-card',phase:'done'});
+          // Owner 2026-12-21: a battle that stops on screen leaves a BATTLE_STALL row. Read-only, once a second;
+          // the tutorial holds its clock for the player on purpose, so it is not watched.
+          if (!tutorial) {
+            const stallWatch = createBattleStallWatch({ readView: () => source.getView(), readProbe: () => scene?.stallProbe?.() ?? null,
+              record: recoveryDiagnostics.record, faults: () => battleFaultCount,
+              resultPending: () => !waveSettled && app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_FIELD });
+            stallTimer = globalThis.setInterval?.(stallWatch.sample, 1000) ?? null;
+          }
           // Start bounded, optional audio only after core visual readiness. The
           // adapter discards old sound events and owns cancellation of its work.
           recoveryDiagnostics.record('LOAD',{area:'battle',stage:'audio',phase:'start'});
@@ -2809,6 +2911,7 @@ async function mountBattleField() {
             .catch(error=>{if(!disposed)console.warn('Battle audio unavailable',error);});
         } catch (error) {
           stopFirstRender();
+          if (stallTimer !== null) globalThis.clearInterval?.(stallTimer); stallTimer = null;
           audioLoading.abort();
           releaseLoadingArt();
           cutIn?.dispose(); cutIn = null;
@@ -2830,6 +2933,7 @@ async function mountBattleField() {
           if(disposed)return;
           disposed = true;
           stopFirstRender();
+          if (stallTimer !== null) globalThis.clearInterval?.(stallTimer); stallTimer = null;
           characters.abort();
           audioLoading.abort();
           releaseLoadingArt();
@@ -2879,7 +2983,7 @@ async function mountBattleField() {
   const handListeners = new Set();
   function bindRuntimeObserver(runtime, attemptId) {
     stopObserveRuntime?.();
-    stopObserveRuntime = runtime.observe((observed) => {
+    stopObserveRuntime = runtime.observe(reportObserverFault((observed) => {
       if (viewDisposed || battleRuntime !== runtime || battleAttemptId !== attemptId) return;
       for (const listener of [...handListeners]) { try { listener(); } catch { /* hand listener */ } }
       if (waveSettled) return;
@@ -2888,7 +2992,7 @@ async function mountBattleField() {
         recordSessionScreenMounted(CHAMPIONSHIP_SCREENS.BATTLE_FIELD);
       }
       // A paint fault must never keep a finished battle from its result: settlement below still runs.
-      try { view.render(observed); } catch (error) { console.warn('BATTLE_VIEW_RENDER_FAULT', error); }
+      try { view.render(observed); } catch (error) { console.warn('BATTLE_VIEW_RENDER_FAULT', error); noteBattleFault('VIEW', error); }
       if (showPersonality) root.dataset.battlePersonality = battlePersonalityReadout(runtime);
       noteBattleSummaryNames(attemptId, observed.combatants);
       if (observed.outcome.ended && battleSummaryTally?.attemptId === attemptId && !battleSummaryTally.final)
@@ -2900,7 +3004,7 @@ async function mountBattleField() {
         // The runtime swallows an observer's throw, so a settlement fault is reported here instead of
         // leaving the field silent; 離開對戰 still leaves the battle.
         try { settledMatch = app.finishMatch({ ...runtime.getSettlementResult(), attemptId }); }
-        catch (error) { console.error('BATTLE_SETTLE_FAULT', error); }
+        catch (error) { console.error('BATTLE_SETTLE_FAULT', error); noteBattleFault('SETTLE', error); }
         if (settledMatch?.ok && typeof analyticsBridge !== 'undefined') {
           const localTeam = runtime.localTeamIndex?.() ?? 0;
           const winnerCode = observed.outcome?.code ?? null;
@@ -2914,14 +3018,14 @@ async function mountBattleField() {
             activeSeconds: Math.round(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - nativeBattleStartedAt) / 1000)
           });
         }
-        if (settledMatch && !settledMatch.ok) console.warn('BATTLE_SETTLE_REFUSED', settledMatch.reason ?? null);
+        if (settledMatch && !settledMatch.ok) { console.warn('BATTLE_SETTLE_REFUSED', settledMatch.reason ?? null); noteBattleFault('SETTLE_REFUSED', null, settledMatch.reason ?? null); }
         // A wave stays on its field: the drops fall where the foes stood (the run itself is already saved).
         if (waveField && settledMatch?.ok && app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_FIELD) { waveSettled = true; waveField.settled(observed); }
         // The settlement (prize, rank, titles) is committed in the session; the
         // result screen is a safe place to write it.
         autosave?.request('settlement');
       }
-    });
+    }));
   }
   bindRuntimeObserver(activeRuntime, activeAttemptId);
   // The tamer's skill-card hand (ROADMAP_R4_20261118): over the field, gone with the battle screen.
@@ -3066,6 +3170,7 @@ async function mountBattleResult() {
   let hudArt=null,disposed=false,resultCharacters=null;
   const receipt = tutorial?null:app.getBattleReceipt();
   const progression = battleProgressBefore?{rankBefore:battleProgressBefore.rank,rankAfter:app.getTamerRank(),
+    rankBeforeName:tamerRankName(battleProgressBefore.rank)??null,rankAfterName:tamerRankName(app.getTamerRank())??null,
     earnedTitles:app.getBattleBadges().filter(id=>!battleProgressBefore.badges.includes(id)).map(id=>({id,name:titleEventText(id,'name',uiText('頭銜 {id}',{id}))}))}:null;
   // Only this attempt's own settled receipt can earn the highlight.
   const tier = classifyBattleResultFeedback({ receipt, attemptId: battleAttemptId, progression });
@@ -3603,7 +3708,12 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
     if (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME && !vnRun) closeStoryMap();
     followStoryBattle();
     syncMusic(); refreshStatusBar(); refreshToolbarMode(); void refreshCalendarViews(); void mountCurrentScreen();
+    endRankUpOffCalm();
+    offerRankUp();
   });
+  // Care EXP, a journey star and a tower clear change no screen: the app says when one of them raised the rank.
+  unsubscribeRankUp?.(); unsubscribeRankUp = app.subscribeRankUp?.(() => offerRankUp()) ?? null;
+  offerRankUp(); // the first read takes the loaded rank as the one already shown
   let calendarSession=null,stopCalendarSession=null;
   const bindCalendarSession=()=>{
     const next=app.getSession();
@@ -3911,6 +4021,7 @@ async function returnToTitle(source = 'save-and-quit') {
   sessionCheckpoint?.clear();
   console.info('CHAMPIONSHIP_TITLE_RETURN', { source, screen: app.getScreen(), stack: new Error().stack });
   closeStoryMap();
+  clearRankUp();
   tutorialPreview?.dispose();tutorialPreview=null;
   unsubscribeTutorialTools?.();unsubscribeTutorialTools=null;toolbar?.setTutorialTool(null);
   clockDriver?.setActive(false);
@@ -5412,6 +5523,7 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
   const arenaBattleMode = campaign ? 'journey' : 'data_arena';
   const restoreBattle = () => {
     dataArenaSession = null;
+    offerRankUp(); // a rise the arena paid (a win's sync EXP, a Journey stage) plays once the arena has gone
     root.hidden = false;
     root.inert = false;
     if (typeof setActionPortraitsSuspended === "function") setActionPortraitsSuspended(root, false);

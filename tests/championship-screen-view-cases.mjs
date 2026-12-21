@@ -17,6 +17,7 @@ class Node {
     this.disabled = false;
     this.classList = { add: (name) => { this.className += ` ${name}`; } };
   }
+  prepend(...nodes) { this.children.unshift(...nodes); }
   append(...nodes) { this.children.push(...nodes); }
   replaceChildren(...nodes) { this.children = [...nodes]; }
   setAttribute(name, value) { this.attributes[name] = value; }
@@ -82,7 +83,9 @@ test("each tournament is a cup, a name and its prize, and a shut one says why", 
   const { root, calls } = harness(t);
   const rows = byClass(root, "cm-championship-entry");
   assert.equal(rows.length, 2);
-  assert.deepEqual(textOf(root, "cm-championship-cup"), ["🏆", "🏆"]);
+  const cups = byClass(root, "cm-championship-cup");
+  assert.equal(cups.length, 2);
+  assert.ok(cups.every(c => c.children[0]?.src.endsWith("/trophy.webp") && c.children[0].attributes["aria-hidden"] === "true"));
   assert.deepEqual(textOf(root, "cm-championship-entry__name"), ["冠軍大會", "世界大會"]);
   assert.deepEqual(textOf(root, "cm-championship-prize__digits"), ["50,000", "300,000"]);
   assert.equal(rows[0].disabled, false);
@@ -138,6 +141,37 @@ test("a run that ended early shows the loss and offers no prize", (t) => {
   assert.match(byClass(root, "cm-championship-action--primary")[0].textContent, /結束賽事/);
   assert.deepEqual(byClass(root, "cm-championship-round").map((n) => n.dataset.state),
     ["WON", "LOST", "PENDING"]);
+});
+
+test("a tournament won before says it pays nothing, on its plate, its run and its end (REWARD_LOOPHOLES_20261221)", (t) => {
+  const won = CATEGORIES.map((c) => ({ ...c, unlocked: true, won: c.category === 0 }));
+  const board = harness(t, { categories: won });
+  assert.deepEqual(byClass(board.root, "cm-championship-entry").map((n) => n.dataset.won), ["true", "false"]);
+  assert.deepEqual(textOf(board.root, "cm-championship-prize__digits"), ["300,000"]);
+  assert.ok(textOf(board.root, "cm-championship-entry__rounds").includes("已奪冠・無獎金"));
+
+  const going = { category: 0, id: "CHAMPIONSHIP", totalRounds: 3, prize: 50000, cursor: 1, flags: [1],
+    round: 1, finalRound: false, continues: true, prizeOwed: false, swept: false, payable: false };
+  const running = harness(t, { run: going });
+  assert.ok(textOf(running.root, "cm-championship-opponent").includes("已奪冠・無獎金"));
+
+  const swept = { ...going, cursor: 3, flags: [1, 1, 1], round: 3, finalRound: true, continues: false, swept: true };
+  const ended = harness(t, { run: swept });
+  const [settle] = byClass(ended.root, "cm-championship-action--primary");
+  assert.match(settle.textContent, /結束賽事/);
+  // The harness's settle answers with a prize; these boards answer as the app does after a sweep with none.
+  const answers = [{ ok: true, payable: false, swept: true, prize: 0 }, { ok: true, payable: false, swept: false, prize: 0 }];
+  // A first win cut by the wallet ceiling reports the Bits that landed.
+  answers.push({ ok: true, payable: true, swept: true, prize: 50000, talentBits: 0, bitsGained: 10000 });
+  for (const [answer, line] of [[answers[0], "已奪冠過，這次沒有獎金。"], [answers[1], "本次沒有獎金。"], [answers[2], "獲得 10,000 位元幣。"]]) {
+    const root = useDocument(t);
+    createChampionshipView({ root, source: { getCategories: () => [], getRun: () => swept, intents: { settle: () => answer } } });
+    byClass(root, "cm-championship-action--primary")[0].click();
+    assert.equal(byClass(root, "cm-championship-notice")[0].textContent, line);
+  }
+  // A tournament not won yet shows its prize and no such line.
+  const owed = harness(t, { run: { ...going, prizeOwed: true } });
+  assert.equal(textOf(owed.root, "cm-championship-opponent").includes("已奪冠・無獎金"), false);
 });
 
 test("the board leaves on its own back control", (t) => {

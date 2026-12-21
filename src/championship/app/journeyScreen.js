@@ -1,3 +1,4 @@
+import { withGameIcon, withUiIcon } from "../presentation/uiIconArt.js";
 // Journey (征途) screen -- OWNER_APPROVED_ADAPTATION 2026-11-10.
 //
 // One prism face holds the product's progression instead of new menu modes:
@@ -31,14 +32,11 @@ import { factionResonance, speciesTaxonomyForId } from "../contracts/speciesTaxo
 import { createActionPortrait } from "../presentation/juicy/actionPortrait.js";
 import { tamerEmblem, tamerLevelBadge, flyEmblems } from "../presentation/tamerEmblemArt.js";
 import { talentIcon } from "../presentation/talentIconArt.js";
-import { playCeremony } from "../presentation/ceremony/ceremonyRunner.js";
-import { buildCapture } from "../presentation/ceremony/ceremonyScenes.js";
 import { requestArcadeFx } from "./ui/arcadeFx.js";
 import { markFirstStepLock, refuseFirstStepLock } from "./ui/firstStepLocks.js";
 import { supplementArt } from "../presentation/shopGoodsUiArt.js";
 import { findEvolutionGateCrossings } from "./battleResultDiagnosis.js";
 import { tamerRankName } from "../text/zhHant.js";
-import { RANK_UNLOCKS } from "./rankUnlocks.js";
 
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -144,6 +142,9 @@ export function createJourneyScreen(host) {
   // Batch B: which run the player armed the 超頻協議 for (spent only when the run starts), the supply offer's
   // chosen item and the last purchase (its effect plays on the freshly painted card).
   const overclockArmed = { TOWER: false, ZONE: false };
+  // JOURNEY_MAP_FOLLOW_20261221 (Owner 2026-12-21: 「把地圖自動捲到選中的那隻王」): a stage or a strength picked on
+  // the map brings that stage and its card into view together, the stage first when both do not fit.
+  let followPick = false;
   let workshopChoice = null, lastWorkshopBuy = null;
   // CORE_LOOP_ENTRIES_20261130: the dungeon, the challenge waves and the practice series are off the row; a run of
   // theirs that is still open keeps its tab until it is finished.
@@ -264,9 +265,11 @@ export function createJourneyScreen(host) {
 
   const MOOD_TP_DELTA = Object.freeze({ superb: "+10% TP", good: "+5% TP", low: "-5% TP", awful: "-10% TP" });
   function moodBadge(mood) {
-    if (!mood?.emoji) return null;
+    if (!mood?.icon) return null;
     const delta = MOOD_TP_DELTA[mood.tier];
-    const tag = el("span", "cm-journey__member-mood", delta ? `${mood.emoji} ${delta}` : mood.emoji);
+    const tag = el("span", "cm-journey__member-mood", delta ?? "");
+    withGameIcon(tag, mood.icon, 18);
+    tag.setAttribute("aria-label", [mood.label, delta].filter(Boolean).join(" "));
     tag.dataset.tier = mood.tier ?? "normal";
     tag.title = mood.label ?? "";
     return tag;
@@ -507,7 +510,7 @@ export function createJourneyScreen(host) {
           talents.card.append(el("b", "cm-journey__od-plus", `+${pourNow.levels}`));
         }
         const opened = tamer.unlock?.rank ?? null;
-        if (opened !== null && pourNow.unlockRank !== null && opened > pourNow.unlockRank) announceUnlock(opened);
+        if (opened !== null && pourNow.unlockRank !== null && opened > pourNow.unlockRank) announceUnlock();
       }
     } else panel.append(el("p", "cm-journey__hint", t("feed.hint")));
     body.replaceChildren(panel);
@@ -716,20 +719,8 @@ export function createJourneyScreen(host) {
 
   // After the station is painted: a short timer, not a frame callback (the app has one ticker and this is not it).
   const requestFrame = (run) => globalThis.setTimeout(run, 34);
-  /** A rank the tamer's level just opened at the shop and the gates: a toast over the page, never a blocker. */
-  let unlockToast = null;
-  function announceUnlock(rank) {
-    const opened = RANK_UNLOCKS[rank];
-    if (!opened) return;
-    unlockToast?.dispose();
-    const stage = el("div", "cm-fixed-stage");
-    root.append(stage);
-    const goods = opened.shop.cages.length + opened.shop.tools + opened.shop.plugins;
-    unlockToast = playCeremony({ host: stage, kind: "capture", cue: "capture", label: t("feed.opened", { rank: tamerRankName(rank) ?? "" }),
-      build: (ceremonyStage, env) => buildCapture(ceremonyStage, env, { kicker: t("feed.opened.kicker"), name: tamerRankName(rank) ?? "",
-        chip: t("feed.opened.chip", { gates: opened.gates.length, goods }) }),
-      onDone: () => { unlockToast = null; stage.remove(); } });
-  }
+  /** A rank the pour just opened: the host plays the one rank-up ceremony (RANK_UP_CEREMONY_20261216). */
+  function announceUnlock() { host.announceRank?.(); }
 
   function stars(n) { return "★".repeat(n) + "☆".repeat(3 - n); }
 
@@ -840,7 +831,7 @@ export function createJourneyScreen(host) {
     for (const st of zone.stages) {
       const node = button("cm-journey__stage", "", () => {
         if (!st.open && st.needs) { say(waitsFor(st.needs)); requestArcadeFx(node, "denied"); return; }
-        selectedStage = st.stage; paint();
+        selectedStage = st.stage; followPick = true; paint();
       });
       node.dataset.stage = `${zone.zone}-${st.stage}`;
       node.dataset.stars = String(st.stars);
@@ -921,7 +912,7 @@ export function createJourneyScreen(host) {
       for (const row of tiers) {
         const key = button("cm-journey__tier cm-arcade-key", tierName(row.tier), () => {
           if (!row.open) { say(row.waits === "STORY" ? t("tier.waitsStory") : t("tier.waitsPrev", { tier: tierName(row.waits) })); requestArcadeFx(key, "denied"); return; }
-          selectedTier = row.tier; paint();
+          selectedTier = row.tier; followPick = true; paint();
         });
         key.dataset.tier = row.tier;
         key.dataset.state = row.open ? row.beaten ? "beaten" : "open" : "locked";
@@ -964,6 +955,8 @@ export function createJourneyScreen(host) {
     field.append(map, detail);
     panel.append(field);
     body.replaceChildren(panel);
+    // (A short timer, not a frame callback: this screen keeps to the one ticker.)
+    if (followPick) { followPick = false; setTimeout(() => { if (!disposed) followPicked(); }, 0); }
     if (coach === "challenge" && st.open && st.stars === 0) {
       // On a phone the key sits under the map: bring it up once, and keep it marked until the stage is won.
       go.dataset.coach = "true";
@@ -1051,7 +1044,7 @@ export function createJourneyScreen(host) {
     const memories = p.variant === "A" ? [] : (series?.results ?? []).filter((r) => r.memory);
     for (const r of memories) {
       const foe = pt(p.foeKey(r.kind)), planName = pt(`plan.${r.tactic}`);
-      panel.append(el("p", "cm-journey__memory", pt("practice.memory", { line: pt(`practice.memory.${r.memory.kind}`, { ...r.memory, plan: planName, foe }) })));
+      panel.append(withGameIcon(el("p", "cm-journey__memory", pt("practice.memory", { line: pt(`practice.memory.${r.memory.kind}`, { ...r.memory, plan: planName, foe }) })), "pen"));
     }
     panel.append(el("p", "cm-journey__hint", pt("practice.reward", { crystals: current?.crystals ?? 150, clear: current?.clearCrystals ?? 150 })));
     const actions = el("div", "cm-journey__pod-actions");
@@ -1131,7 +1124,7 @@ export function createJourneyScreen(host) {
       const heading = el("strong", "cm-journey__wave-debrief-title", uiText("WAVE_DEBRIEF_TITLE"));
       headRow.append(heading);
       if (finished.waves > 0 && finished.waves >= (w.best?.() ?? 0)) {
-        headRow.append(el("span", "cm-journey__wave-debrief-best", uiText("WAVE_DEBRIEF_NEW_BEST")));
+        headRow.append(withUiIcon(el("span", "cm-journey__wave-debrief-best", uiText("WAVE_DEBRIEF_NEW_BEST")), "trophy"));
       }
       const dismiss = button("cm-journey__wave-debrief-close", "✕", () => {
         dismissedWaveRunId = finished.runId;
@@ -1292,10 +1285,19 @@ export function createJourneyScreen(host) {
       return;
     }
 
+    function roomLabel(tag, className, kind) {
+      const label = el(tag, className, cyberDungeonText(`room.kind.${kind}`));
+      if (kind === "COMBAT") return withUiIcon(label, "battle");
+      return withGameIcon(label, { ELITE: "campfire", CAMPFIRE: "campfire", ALTAR: "altar", SIGNAL: "signal", BOSS: "rank-master" }[kind], 24);
+    }
     // Active / Finished Run Stepper (1..5)
     const stepper = el("div", "cm-dungeon__stepper");
     for (let i = 0; i < run.totalRooms; i++) {
-      const pip = el("span", "cm-dungeon__step", i === run.totalRooms - 1 ? "👑" : String(i + 1));
+      const pip = el("span", "cm-dungeon__step", i === run.totalRooms - 1 ? "" : String(i + 1));
+      if (i === run.totalRooms - 1) {
+        withGameIcon(pip, "rank-master", 18);
+        pip.setAttribute("aria-label", cyberDungeonText("room.kind.BOSS"));
+      }
       pip.dataset.state = i < run.roomIndex ? "done" : i === run.roomIndex ? "current" : "locked";
       stepper.append(pip);
     }
@@ -1343,7 +1345,9 @@ export function createJourneyScreen(host) {
     if (run.status === "CLEARED" || run.status === "DEFEATED") {
       stage.dataset.outcome = run.status;
       stage.append(
-        el("h3", "cm-dungeon__outcome", cyberDungeonText(run.status === "CLEARED" ? "result.cleared" : "result.defeated")),
+        run.status === "CLEARED"
+          ? withUiIcon(el("h3", "cm-dungeon__outcome", cyberDungeonText("result.cleared")), "trophy")
+          : withGameIcon(el("h3", "cm-dungeon__outcome", cyberDungeonText("result.defeated")), "sparkle"),
         el("p", "cm-dungeon__summary", cyberDungeonText("result.summary", {
           cleared: run.clearedRooms, total: run.totalRooms, crystals: run.totalCrystals, bits: run.totalBits
         }))
@@ -1386,7 +1390,7 @@ export function createJourneyScreen(host) {
         const sideLabel = run.doors.length > 1 ? cyberDungeonText(index === 0 ? "door.left" : "door.right") : cyberDungeonText("room.kind.BOSS");
         card.append(
           el("span", "cm-dungeon__door-side", sideLabel),
-          el("b", "cm-dungeon__door-kind", cyberDungeonText(`room.kind.${door.kind}`)),
+          roomLabel("b", "cm-dungeon__door-kind", door.kind),
           el("span", "cm-dungeon__door-cta", cyberDungeonText("door.enter"))
         );
         doors.append(card);
@@ -1394,7 +1398,7 @@ export function createJourneyScreen(host) {
       stage.append(doors);
     } else if (run.status === "EVENT" && run.activeRoom) {
       const room = run.activeRoom;
-      stage.append(el("h3", "cm-dungeon__stage-title", cyberDungeonText(`room.kind.${room.kind}`)));
+      stage.append(roomLabel("h3", "cm-dungeon__stage-title", room.kind));
       const opts = el("div", "cm-dungeon__events");
       if (room.kind === "CAMPFIRE") {
         stage.append(el("p", "cm-dungeon__event-desc", cyberDungeonText("event.campfire.desc")));
@@ -1424,12 +1428,14 @@ export function createJourneyScreen(host) {
           })
         );
       }
+      const icons = room.kind === "CAMPFIRE" ? ["campfire", "lightning"] : ["supplies", "signal"];
+      Array.from(opts.children).forEach((option, i) => withGameIcon(option, room.kind === "ALTAR" ? "altar" : icons[i], 22));
       stage.append(opts);
     } else if (run.activeRoom) {
       const room = run.activeRoom;
       const isBoss = room.kind === "BOSS";
       stage.append(
-        el("h3", "cm-dungeon__stage-title", cyberDungeonText(`room.kind.${room.kind}`)),
+        roomLabel("h3", "cm-dungeon__stage-title", room.kind),
         el("p", "cm-dungeon__foes", cyberDungeonText("room.foes", { count: room.presets?.length ?? 1, tier: room.tier ?? 1 }))
       );
 
@@ -1456,6 +1462,27 @@ export function createJourneyScreen(host) {
     }
     panel.append(stage);
     body.replaceChildren(panel);
+  }
+
+  /** Scroll the picked stage (its stars and crown too) and its card into view; nothing moves when both already show. */
+  function followPicked() {
+    const node = body.querySelector('.cm-journey__map .cm-journey__stage[aria-pressed="true"]'), card = body.querySelector(".cm-journey__detail");
+    // Upright, the Journey's own page scrolls; a short landscape screen scrolls the tab body on its own.
+    let view = node?.parentElement ?? null;
+    while (view && view !== root && !(/^(auto|scroll)$/.test(getComputedStyle(view).overflowY) && view.scrollHeight > view.clientHeight + 1)) view = view.parentElement;
+    if (!node || !card || !view || view === root) return;
+    // The tab bar sticks to the top of the page it scrolls with and would cover a stage scrolled up to that edge.
+    const bar = view.contains(tabs) && getComputedStyle(tabs).position === "sticky" ? tabs.getBoundingClientRect().height + 6 : 0;
+    const box = view.getBoundingClientRect(), frame = { top: box.top + bar, bottom: box.bottom, height: box.height - bar };
+    // The stars and crown stand above the stage and its number plate hangs below; beside a wide map the card can end
+    // above the stage. When both do not fit the stage comes first, and the card's start key stays in reach (journey.css).
+    const stage = node.getBoundingClientRect(), sheet = card.getBoundingClientRect();
+    const top = Math.min(stage.top - 20, sheet.top - 8), bottom = Math.max(stage.bottom + 14, sheet.bottom + 8);
+    const delta = bottom - top <= frame.height ? (top < frame.top ? top - frame.top : Math.max(0, bottom - frame.bottom)) : stage.top - 20 - frame.top;
+    if (Math.abs(delta) < 2) return;
+    const motion = document.documentElement.dataset.motion;
+    const reduced = motion === "reduced" || (motion !== "full" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    view.scrollTo({ top: view.scrollTop + delta, behavior: reduced ? "auto" : "smooth" });
   }
 
   function paint() {

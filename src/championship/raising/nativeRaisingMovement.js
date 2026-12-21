@@ -181,6 +181,8 @@ export function stepNativeRaisingMovement(input,environment,{ranchPeers=null}={}
   }
   let ranchYield=null,ranchSteered=0;
   if(ranchPeers){
+    // A yield lookup must leave every neighbour visible for clearance and stall checks.
+    if(!Array.isArray(ranchPeers))ranchPeers=[...ranchPeers];
     ranchYield=ranchYieldStep(input,environment,ranchPeers,delta);
     // Frames since other partners last bent this walk off its own line (sidestep, give way).
     ranchSteered=ranchYield.delta[0]!==delta[0]||ranchYield.delta[1]!==delta[1]?RANCH_STEERED_FRAMES:Math.max(0,(input.ranchSteered|0)-1);

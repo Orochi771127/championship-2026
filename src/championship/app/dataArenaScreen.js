@@ -1,3 +1,5 @@
+import { battleGlyph } from "./battleGlyphs.js";
+import { withGameIcon, withUiIcon } from "../presentation/uiIconArt.js";
 // Data Arena -- the DOM screen, input and lifecycle (OWNER_APPROVED_ADAPTATION 2026-10-15).
 //
 // Opened from the title menu without a Championship session; it never touches
@@ -1037,6 +1039,17 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     apply(node, value);
   }
   const width = (node, share) => { node.style.transform = `scaleX(${Math.max(0, Math.min(1, share)).toFixed(3)})`; };
+  function bossStatus(node, value) {
+    node.removeAttribute('aria-label');
+    node.textContent = '';
+    if (value === 'frozen') {
+      node.setAttribute('aria-label', t('status.FREEZE'));
+      withGameIcon(node, 'snow', 18);
+    } else if (value === 'shield') {
+      node.setAttribute('aria-label', t('objective.GUARDIAN.shield'));
+      node.append(battleGlyph('skill_guard', 'cm-ui-icon'));
+    } else node.textContent = value;
+  }
   const text = (node, value) => { node.textContent = value; };
   // The rival bar drops at once, its ghost follows late, and a hit flashes it white.
   const bossWidth = (node, share) => {
@@ -1096,7 +1109,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         put('weatherPill', hudRefs.weather, (node, val) => {
           node.hidden = !val;
           node.dataset.weather = w?.kind ?? '';
-          if (val) node.textContent = val;
+          node.textContent = val;
+          if (val) withGameIcon(node, { SUN: 'sun', RAIN: 'rain', SAND: 'sandstorm', HAIL: 'snow' }[w.kind], 18);
         }, wStr);
       }
       if (hudRefs.hitTelemetry) {
@@ -1195,13 +1209,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         if (!hudRefs.teamRows[index]) return;
         // Burst evolution: the form's name while burst; the gauge or a mark in the tag's own state slot.
         const name = member.burst?.phase === 'BURST' ? speciesName(member.burst.form) : cast.partners.find(p => p.partnerId === member.partnerId)?.name ?? '';
-        const state = member.burst ? member.burst.phase === 'CHARGING' ? `⚡${member.burst.gauge}%` : member.burst.phase === 'READY' ? t('relay.burst.ready')
+        const state = member.burst ? member.burst.phase === 'CHARGING' ? `${member.burst.gauge}%` : member.burst.phase === 'READY' ? t('relay.burst.ready')
           : member.burst.phase === 'BURST' ? t('relay.burst.mark') : '' : '';
         const share = Math.round(Math.max(0, member.hp) / member.maxHp * 20) / 20;
         put(`team${index}`, hudRefs.teamRows[index], (node, value) => {
           const [active, hp, label, shown, phase] = value.split('|');
           node.classList.toggle('is-active', active === '1'); node.classList.toggle('is-down', Number(hp) <= 0);
           node.children[1].textContent = label; node.children[2].style.setProperty('--hp', hp); node.children[3].textContent = shown;
+          if (phase === 'CHARGING') withGameIcon(node.children[3], 'lightning', 14);
           node.dataset.burst = phase; node.title = label;
         }, `${index === snap.relay.active ? 1 : 0}|${share}|${name}|${state}|${member.burst?.phase ?? ''}`);
       });
@@ -1405,18 +1420,18 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         node.replaceChildren(...(element ? [taxonomyGlyph(`element.${element}`, 16)] : []));
         node.style.setProperty('--tax-color', element ? TAXONOMY_COLORS[`element.${element}`] ?? '#cbd5e1' : 'transparent');
       }, rival.speciesId ?? '');
-      put("bossHp", hudRefs.bossFill, bossWidth, Math.round((rival.hp / rival.maxHp) * 200) / 200);
+      put("bossHp", hudRefs.bossFill, bossWidth, bossStage ? rival.hp / rival.maxHp : Math.round((rival.hp / rival.maxHp) * 200) / 200);
       const battle = snap.relay?.boss;
       if (battle) {
         put('bossAction',hudRefs.boss,(node,value)=>{node.dataset.action=value;},battle.action);
         put('bossPhase',hudRefs.boss,(node,value)=>{node.dataset.phase=value;},battle.phase);
-        put('bossShield',hudRefs.bossShield,text,battle.action==='REST' ? '×'+battle.multiplier : ['Ⅰ','Ⅱ','Ⅲ'][battle.phase-1]);
-      } else put("bossShield", hudRefs.bossShield, text, rival.rooted ? "❄" : rival.slowed ? "≋" : rival.casting ? "!" : "");
+        put('bossShield',hudRefs.bossShield,bossStatus,battle.action==='REST' ? '×'+battle.multiplier : ['Ⅰ','Ⅱ','Ⅲ'][battle.phase-1]);
+      } else put("bossShield", hudRefs.bossShield, bossStatus, rival.rooted ? "frozen" : rival.slowed ? "≋" : rival.casting ? "!" : "");
     } else {
       put("bossShown", hudRefs.boss, (node, v) => { node.hidden = !v; }, Boolean(boss && boss.state !== "DOWN"));
       if (boss) {
         put("bossHp", hudRefs.bossFill, bossWidth, Math.round((boss.hp / boss.maxHp) * 200) / 200);
-        put("bossShield", hudRefs.bossShield, text, boss.shielded ? "🛡" : boss.enraged ? "!!" : "");
+        put("bossShield", hudRefs.bossShield, bossStatus, boss.shielded ? "shield" : boss.enraged ? "!!" : "");
       }
     }
     put("lowHp", hudRefs.vignette, (node, v) => node.classList.toggle("is-low", v), p.hp / p.maxHp < 0.3 && p.state !== "DOWNED");
@@ -1565,6 +1580,17 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const lamp=bossStage && campaign.mechanic.field===lampField;
   const oath=bossStage && campaign.mechanic.field===oathField;
   let bossLandingPlayed=false, knocks=0, shieldFell=false;
+  // Follow the actual tier's countdown, including the first beat of
+  // multipart attacks. A stalled/paused warning cannot repeat the cue.
+  let releasedWarning = null;
+  function bossRelease() {
+    const boss = sim.getState().relay?.boss, w = boss?.warning;
+    if (!w || releasedWarning === w || (lamp && w.shape === 'ALL')) return;
+    const left = w.parts ? w.parts[0].at - w.clock : boss.left;
+    if (left > .16 || left <= 0) return;
+    releasedWarning = w;
+    audio?.playBossStroke?.({ shape:w.shape, move:boss.move, release:true });
+  }
   function handleEvents(events) {
     if (qa && events.length) {
       qaRecentEvents.push(...events.map(event => ({ ...event, matchId })));
@@ -1712,6 +1738,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "LASER_HIT": audio?.play("hit"); break;
         case "ENEMY_KILLED": audio?.play("kill"); break;
         case "PLAYER_HIT":
+          if (bossStage && event.source==='BOSS_AREA' && !event.guarded && event.amount>0) {
+            const boss = sim.getState().relay.boss;
+            audio?.playBossStroke?.({ shape:boss.impact?.shape, move:boss.move, pan:panOf(event.x) });
+            break;
+          }
           if (gameMode === "RELAY") {
             const moveId = event.contact?.moveId ?? null;
             const spec = moveId ? moveAudioSpec(moveId, "rival") : null;
@@ -1840,22 +1871,24 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "CANCEL": if (event.rule === "BARRIER_BLOCKS_SHOT") { audio?.playImpact({ guarded: true, pan: panOf(event.x) }); toast(t("fct.blocked"), { x: event.x, y: event.y - 40, tone: "good", key: "blocked", gap: 1200 }); } break;
         case "RIVAL_HIT": {
           if(bossStage) {
+            const strike = () => audio?.playBossStroke?.({ move:event.contact?.moveId ?? 'partner', pan:panOf(event.x) });
             if(lamp) {
               const {player,relay}=sim.getState();
-              if(!darkHit(relay.boss,player)) audio?.playImpact({amount:38,pan:panOf(event.x)});
+              if(!darkHit(relay.boss,player)) strike();
               break;
             }
             if(oath) {
               const {player,relay}=sim.getState();
               if(!shieldFront(relay.boss,event,player)) {
-                audio?.playImpact({amount:38,guarded:false,pan:panOf(event.x)});
+                strike();
                 audio?.play('crack');
               }
               break;
             }
             const exposed=sim.getState().relay.boss.action==='REST';
             if(exposed) audio?.play('crack');
-            audio?.playImpact({amount:exposed?38:6,guarded:!exposed,pan:panOf(event.x)});
+            if (exposed) strike();
+            else audio?.playImpact({amount:6,guarded:true,pan:panOf(event.x)});
             break;
           }
           const nowT = sim?.getState?.()?.time ?? 0;
@@ -2060,6 +2093,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (replayProgressFill) replayProgressFill.style.transform = `scaleX(${replayPlayer.getProgress().ratio.toFixed(3)})`;
     } else accumulator = 0;
     const events = sim.drainEvents();
+    if (bossStage) bossRelease();
     if (lamp) lampAudioClock(audio,sim.getState().relay?.boss);
     if (events.length) handleEvents(events);
     const state = sim.getState();
@@ -2417,7 +2451,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     owner.signal.throwIfAborted();
     root.dataset.seed = String(matchSeed);
     root.dataset.mode = gameMode;
-    audio ??= createDataArenaAudio({ bus: audioBus });
+    audio ??= createDataArenaAudio({ bus: audioBus, bossStage });
     mountScene();
     result = null;
     paused = false;
@@ -2555,7 +2589,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const eyebrow = el("p", "da-eyebrow");
     const rankRec = records.get().rank ?? { rp: 0, streak: 0 };
     const rankInfo = pbRankForPoints(rankRec.rp);
-    const rankBadge = el("span", "da-rank-pill", `${t("rank.pill", { badge: rankInfo.badge, tier: t(`rank.${rankInfo.id}`), rp: rankInfo.rp })}${rankRec.streak >= 2 ? ` · ${t("rank.streak", { streak: rankRec.streak })}` : ""}`);
+    const rankBadge = el("span", "da-rank-pill", `${t("rank.pill", { tier: t(`rank.${rankInfo.id}`), rp: rankInfo.rp })}${rankRec.streak >= 2 ? ` · ${t("rank.streak", { streak: rankRec.streak })}` : ""}`);
+    withGameIcon(rankBadge, rankInfo.badge);
     rankBadge.dataset.rankTier = rankInfo.id;
     head.append(eyebrow, el("h2", "da-title", campaign ? campaign.title : t("mode.title")), rankBadge);
     // STAGE_MECHANICS_20261215: the stage's one special rule is on the team screen before the fight is.
@@ -2997,6 +3032,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       tile.setAttribute("aria-pressed", String(fillSeat === index));
       tile.setAttribute("aria-label", id ? formatPair(t(`seat.${seat}`), partnerName(id)) : t(`seat.${seat}`));
       const label = el("span", "da-seat__label", t(`seat.badge.${seat}`));
+      if (gameMode === "RELAY") withGameIcon(label, `seat-${index + 1}`, 16);
       if (!id) { tile.classList.add("is-empty"); tile.append(label, el("span", "da-seat__plus", "+")); return tile; }
       const art = el("span", "da-seat__art");
       art.append(portrait(id, "da-seat__img", { still: false, snug: true }));
@@ -3704,13 +3740,17 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (newBest) score.appendChild(el("span", "da-badge", t("result.newBest")));
     if (!campaignOutcome) panel.append(score, el("p", "da-note", t("result.best", { score: best.toLocaleString() })));
     if (rankUpdate) {
-      const deltaTxt = `${rankUpdate.rpDelta >= 0 ? "+" : ""}${rankUpdate.rpDelta} RP`;
+      const deltaTxt = `${rankUpdate.rpDelta >= 0 ? "+" : ""}${rankUpdate.rpDelta}\u00a0RP`;
       const rLine = el("p", "da-result__line da-result__pbrank",
-        `${t("rank.delta", { badge: rankUpdate.after.badge, tier: t(`rank.${rankUpdate.after.id}`), rp: rankUpdate.after.rp, delta: deltaTxt })}${rankUpdate.streak >= 2 ? ` · ${t("rank.streak", { streak: rankUpdate.streak })}` : ""}`);
+        t("rank.delta", { tier: t(`rank.${rankUpdate.after.id}`), rp: rankUpdate.after.rp, delta: deltaTxt }));
+      if (rankUpdate.streak >= 2) {
+        rLine.append(el("span", "da-result__streak", ` · ${t("rank.streak", { streak: rankUpdate.streak })}`));
+      }
+      withGameIcon(rLine, rankUpdate.after.badge, 24);
       rLine.dataset.rankTier = rankUpdate.after.id;
       panel.append(rLine);
       if (rankUpdate.promoted) {
-        panel.append(el("p", "da-result__line da-result__promoted", t("rank.promoted", { tier: t(`rank.${rankUpdate.after.id}`) })));
+        panel.append(withUiIcon(el("p", "da-result__line da-result__promoted", t("rank.promoted", { tier: t(`rank.${rankUpdate.after.id}`) })), "trophy"));
       }
     }
     if (cup) {
@@ -3958,6 +3998,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
               if (reviewInput) { const { once = false, ...held } = reviewInput; Object.assign(inp, held); if (once) reviewInput = null; }
               // The scene's hit-stop holds the field: step the simulation only when it lets time pass.
               if ((scene.getTimeScale?.() ?? 1) > 0) sim.step(inp);
+              if (bossStage) bossRelease();
               const events = sim.drainEvents(); if (events.length) handleEvents(events);
               if(bossStage && i===0) measureHill();
               scene.render(STEP_MS, false);

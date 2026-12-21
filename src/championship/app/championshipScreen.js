@@ -1,3 +1,4 @@
+import { withUiIcon } from "../presentation/uiIconArt.js";
 // The tournaments board.
 //
 // The original reaches these the same way: ui/conference_list_item.nxr is a row
@@ -100,12 +101,14 @@ export function createChampionshipView({ root, source }) {
       // sprite the cup is, the scene does not say -- it carries layout only, so
       // this mark is a stand-in. See
       // docs/research/CONFERENCE_LIST_ITEM_CUP_BINDING_2026-09-11.json.
-      row.append(element("span", "cm-championship-cup", "🏆"));
+      row.append(withUiIcon(element("span", "cm-championship-cup"), "trophy", document, 56));
       const copy = element("span", "cm-championship-entry__copy");
       copy.append(element("span", "cm-championship-entry__name", categoryName(category.id)));
       copy.append(element("span", "cm-championship-entry__rounds",
         uiText("{count} 輪", { count: category.rounds })));
-      copy.append(prizeRow(category.prize));
+      // REWARD_LOOPHOLES_20261221: a tournament won before pays nothing again, so its plate says so instead of a prize.
+      row.dataset.won = String(category.won === true);
+      copy.append(category.won ? element("span", "cm-championship-entry__rounds", uiText("已奪冠・無獎金")) : prizeRow(category.prize));
       row.append(copy);
       const reason = lockReason(category);
       if (reason) {
@@ -127,6 +130,7 @@ export function createChampionshipView({ root, source }) {
     panel.append(element("span", "cm-championship-kicker", categoryName(run.id)));
     panel.append(element("h2", "cm-championship-run__title",
       run.continues ? roundName(run) : uiText("賽事結束")));
+    if (run.prizeOwed === false) panel.append(element("p", "cm-championship-opponent", uiText("已奪冠・無獎金")));
 
     // One mark per round, as schedule_item spends one check per fixture.
     const marks = element("ol", "cm-championship-rounds");
@@ -195,7 +199,8 @@ export function createChampionshipView({ root, source }) {
       settle.addEventListener("click", () => {
         const settled = intents.settle?.();
         say(settled?.ok
-          ? settled.payable ? uiText("獲得 {bits} 位元幣。", { bits: settled.prize + (settled.talentBits ?? 0) }) : uiText("本次沒有獎金。")
+          ? settled.payable ? uiText("獲得 {bits} 位元幣。", { bits: settled.bitsGained ?? settled.prize + (settled.talentBits ?? 0) })
+            : settled.swept ? uiText("已奪冠過，這次沒有獎金。") : uiText("本次沒有獎金。")
           : uiText("無法結算這場賽事。"));
         render();
       });

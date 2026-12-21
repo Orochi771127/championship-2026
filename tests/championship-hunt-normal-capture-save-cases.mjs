@@ -15,33 +15,43 @@ app.getHuntLoadout().selectEquipment('ROPE','championship:2026:hunt-item:rope-i'
 const runtime=app.getHuntRuntime(),frame=1000*560190/33513982;
 runtime.selectTool('ROPE');runtime.tick(frame);
 let target=runtime.getWildCreatures().sort((a,b)=>a.maxHp-b.maxHp)[0];
-const id=target.wildId;
-for(let attempt=0;attempt<3;attempt++){
- target=runtime.getWildCreatures().find(a=>a.wildId===id);
- const x=target.worldX,y=target.worldY-10;
+const id=target.wildId,at=()=>runtime.getWildCreatures().find(a=>a.wildId===id);
+// One lasso throw around the individual, following it as it moves; true once it is tied. A cave passage is waited out.
+const lasso=()=>{
+ for(let i=0;i<600&&(!at()||at().passage);i++)runtime.tick(frame);
+ runtime.selectTool('ROPE');
  for(let i=0;i<16;i++){
-  const angle=i/16*Math.PI*2,p=[x+70*Math.cos(angle),y+70*Math.sin(angle)];
+  const t=at();if(!t)return false;
+  const angle=i/16*Math.PI*2,p=[t.worldX+70*Math.cos(angle),t.worldY-10+70*Math.sin(angle)];
   if(i===0)runtime.toolPointerDown(...p);else runtime.toolPointerMove(...p);
   runtime.tick(frame);
  }
- runtime.toolPointerUp(x+70,y);runtime.tick(frame);
- for(let i=0;i<35;i++)runtime.tick(frame);
- target=runtime.getWildCreatures().find(a=>a.wildId===id);
- if(target?.bound)break;
-}
-target=runtime.getWildCreatures().find(a=>a.wildId===id);
+ const t=at();if(t)runtime.toolPointerUp(t.worldX+70,t.worldY-10);runtime.tick(frame);
+ for(let i=0;i<35&&!at()?.bound;i++)runtime.tick(frame);
+ return !!at()?.bound;
+};
+for(let attempt=0;attempt<3&&!lasso();attempt++);
+target=at();
 assert.equal(target?.bound,true);if(target?.bound){
  runtime.toolPointerDown(target.worldX,target.worldY-10);
  // The original starter constructor consumes gameplay RNG before Hunt now.
  // Follow this individual's actual stamina instead of assuming the old
  // unconstructed starter's encounter will fall within 1,000 native frames.
  for(let i=0;i<6000;i++){
-  target=runtime.getWildCreatures().find(a=>a.wildId===id);
-  if(!target||target.currentHp<=0)break;
+  target=at();
+  if(target?.currentHp<=0)break;
+  if(!target||target.passage){runtime.tick(frame);continue;}
+  if(!target.bound){
+   // HUNT_WILD_FLEE_20261221: a tied wild that reaches a cave comes out untied (HF-8). Throw the lasso again,
+   // the way a player has to, then take hold of the rope.
+   runtime.toolPointerUp(target.worldX,target.worldY);runtime.tick(frame);
+   if(lasso()){target=at();runtime.toolPointerDown(target.worldX,target.worldY-10);}
+   continue;
+  }
   const tool=runtime.getToolState();
   if(!tool.rope) {
-   // A wild can reach its native escape point. Re-select and attach to the
-   // still-bound actor using the same pointer route a player uses.
+   // The rope can snap or be let go. Re-select and attach to the still-bound
+   // actor using the same pointer route a player uses.
    runtime.selectTool('ROPE');runtime.toolPointerDown(target.worldX,target.worldY-10);
   }
   runtime.toolPointerMove(target.worldX+(tool.rope?.durability<30?40:180),target.worldY-20);

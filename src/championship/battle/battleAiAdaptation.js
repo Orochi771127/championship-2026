@@ -103,6 +103,8 @@ export function stepBattleAiApproach(c, h, memo) {
 // random number and changes no stat, timer, cooldown, resource or target.
 export const BATTLE_AI_POSE_ABORTS = 8;
 const HELD_ATTACK_POSE = new Set([8, 9, 10, 11]);
+/** True while a fighter still carries an attack notification that aborts launch states 14 / 15. */
+export function battleAiHoldsAttackPose(c) { return HELD_ATTACK_POSE.has(c?.field17C); }
 
 /** Called on every frame of launch states 14 / 15, before the original handler. */
 export function stepBattleAiLaunchPose(c, h, memo) {

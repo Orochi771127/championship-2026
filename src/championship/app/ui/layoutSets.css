@@ -610,7 +610,9 @@ body:not([data-desktop-raising]) .int-rh2-root:has(.int-rh2-companion[data-open=
   .cm-journey .cm-journey__pod-top { grid-column: 1; }
   .cm-journey .cm-journey__gauge { grid-column: 1; }
   .cm-journey .cm-journey__pod-held { grid-column: 1; }
-  .cm-journey .cm-journey__pod-actions { grid-column: 2; grid-row: 1 / span 3; }
+  /* The patrol pod's own keys only: a stage card keeps its start key under its text (Owner 2026-12-21, a side column
+     covered the strength keys). */
+  .cm-journey .cm-journey__pod > .cm-journey__pod-actions { grid-column: 2; grid-row: 1 / span 3; }
 }
 
 /* ========================================================================================= *

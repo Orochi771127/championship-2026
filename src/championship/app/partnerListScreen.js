@@ -1,3 +1,4 @@
+import { withGameIcon } from "../presentation/uiIconArt.js";
 import { uiText } from "../text/uiText.js";
 import { TRAINING_BATTLE_STATS, TRAINING_BATTLE_STEP_POINTS, TRAINING_BUDGET } from "../contracts/productPartnerStats.js";
 import { battleMoveName } from '../text/battleMoveNames.js';
@@ -439,7 +440,7 @@ function appendOpenEvolutionAura(wrap, aura) {
   const signalText = aura.hasUnknown
     ? openEvolutionText("aura.unknownBadge", { count: aura.unknownCount })
     : openEvolutionText("aura.allKnown");
-  head.append(element("span", "cm-evolution-aura__signal", signalText, false));
+  head.append(withGameIcon(element("span", "cm-evolution-aura__signal", signalText, false), aura.hasUnknown ? "sparkle" : null, 16));
   const raceLabel = aura.dominantRace
     ? openEvolutionText("aura.raceValue", { race: taxonomyText(`race.${aura.dominantRace}`), points: aura.dominantRacePoints })
     : openEvolutionText("aura.raceNone");

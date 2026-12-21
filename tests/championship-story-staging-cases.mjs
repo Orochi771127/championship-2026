@@ -6,7 +6,8 @@ import { STORY_ACT_FRAMES } from "../src/championship/data/storyVnActFrames.js";
 import { createStoryInsert } from "../src/championship/presentation/story/storyVnStills.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { storyBody, storyPositions, storyZoom } from "../src/championship/presentation/story/storyVnSizing.js";
+import { STORY_HEIGHTS, storyBody, storyPositions, storySmallRatio, storyZoom, storyFieldScale, storyFieldZoom } from "../src/championship/presentation/story/storyVnSizing.js";
+import { loadStoryVnMotion } from "../src/championship/presentation/story/storyVnStage.js";
 import { bodyTransform, portraitCache } from "../src/championship/presentation/story/storyVnBusts.js";
 import { STORY_VN_PROPS, STORY_VN_STILLS, storyPropFile } from "../src/championship/data/storyVnProps.js";
 import { STAGE_BODY, PROP_ACTIONS, STAGE_ACTIONS, STAGE_MUSIC, validateStageBeats, nameFadeLevel } from "../src/championship/data/storyVnStageLanguage.js";
@@ -287,11 +288,11 @@ test("the whole cast shares native pixels, including the ranch baby and a late b
   const bodies = row.map(x=>fixture(...x));
   const zoom = storyZoom(bodies,5,{w:390,h:355});
   const pixels = row.map((r,i) => r[2]*zoom/bodies[i].density);
-  assert.deepEqual(pixels.map(n => Math.round(100*n/pixels[1])), [62,100,133,147,135]);
-  assert.equal(pixels[0], 41*zoom/4);
+  // The 幼生體 (14) stands in the small band under a 成長體 (50), not at its old page's 62 % (Owner 2026-12-21).
+  assert.deepEqual(pixels.map(n => Math.round(100*n/pixels[1])), [51,100,133,147,135]);
   const egg = fixture(0,384,352,4);
-  assert.equal(egg.height,45.75*14/49);
-  assert.ok(egg.height < bodies[1].height);
+  assert.ok(Math.abs(egg.ratio - 0.48*Math.sqrt(45.75*14/49/(83/5.0411215574548915)/0.9)) < 1e-9);
+  assert.ok(egg.height < bodies[0].height && bodies[0].height < bodies[1].height);
   for (const entry of Object.values(cast)) assert.ok(!("scale" in entry));
   const group = bodies.map((b,i)=>({mark:.3+i*.09,radius:row[i][1]*zoom/b.density/2}));
   const placed = storyPositions(group,390);
@@ -301,6 +302,78 @@ test("the whole cast shares native pixels, including the ranch baby and a late b
     assert.ok(left >= (prev ? placed.get(prev)*390+prev.radius : 0)-.001);
     assert.ok(placed.get(a)*390+a.radius <= 390.001);
   }
+});
+test("eggs and babies stay under a grown partner, in their own order, and nothing else is resized", () => {
+  // Old pages put babies at 0.56-1.47 of a 成長體 and eggs at 0.76-1.04 (measured 2026-12-21).
+  const babies = [0.56, 0.79, 0.91, 1.47].map(r => storySmallRatio(20, r));
+  assert.deepEqual(babies.map(r => +r.toFixed(2)), [0.5, 0.58, 0.62, 0.78]);
+  assert.ok(babies.every((r, i) => i === 0 || r > babies[i - 1]));
+  const eggs = [0.76, 1.04].map(r => storySmallRatio(3, r));
+  assert.ok(eggs.every(r => r < babies[0] + 0.07 && r >= 0.42));
+  for (const species of [34, 50, 88, 222]) assert.equal(storySmallRatio(species, 1.05), 1.05);
+});
+test("a stage figure's tag names whose partner it is, as every speaker's plate does", async () => {
+  const { STORY_VN_COPY: STORY_VN_TEXT } = await import("../src/championship/text/storyVnText.js");
+  assert.equal(STORY_VN_TEXT["zh-Hant"].TAG_REGISTRAR, "歐蘭的拍檔");
+  assert.equal(STORY_VN_TEXT["zh-Hant"].TAG_MECHANIC, "巴德的拍檔");
+  for (const locale of Object.keys(STORY_VN_TEXT)) {
+    assert.doesNotMatch(STORY_VN_TEXT[locale].TAG_REGISTRAR, /登記員|Registrar|受付係|เจ้าหน้าที่|Nhân viên/);
+    assert.doesNotMatch(STORY_VN_TEXT[locale].TAG_MECHANIC, /修理|Repairs|ร้านซ่อม|Tiệm/);
+  }
+});
+test("on a walkable map, a tamer's partner is labelled as its stage tag, never as the tamer", async () => {
+  const { STORY_VN_CHAPTERS, STORY_VN_CAST, STORY_VN_SPEAKERS } = await import("../src/championship/data/storyVnCampaign.js");
+  const director = readFileSync(new URL("../src/championship/presentation/story/storyVnDirector.js", import.meta.url), "utf8");
+  // castTag reads the tag key first (a tamer's partner: 「歐蘭的拍檔」), then a name the scene gave or the contestant tag.
+  assert.match(director, /label: spotLabel\(spot\),/);
+  assert.match(director, /cast\[spot\.who\]\?\.overwritten \? castName\(spot\.who\) : castTag\(spot\.who\) \|\| castName\(spot\.who\)/);
+  assert.match(director, /const tagKey = cast\[key\]\?\.tagKey;\s*return tagKey \? t\(tagKey\) : null;/);
+  const partnersOfTamers = new Set(Object.values(STORY_VN_SPEAKERS).filter(s => s.tamer).flatMap(s => [s.cast, s.alt]).filter(Boolean));
+  const spots = Object.values(STORY_VN_CHAPTERS).flatMap(ch => (ch.beats ?? []).filter(b => b.type === "explore").flatMap(b => b.spots ?? []));
+  assert.ok(spots.length > 10);
+  const figures = spots.filter(spot => !spot.labelKey && partnersOfTamers.has(spot.who));
+  assert.ok(figures.length >= 4);
+  for (const spot of figures) assert.ok(STORY_VN_CAST[spot.who]?.tagKey, `${spot.id} ${spot.who} needs a tag`);
+});
+test("on a walkable map, every figure takes its stage ratio, and a baby no longer fills its box", async () => {
+  const field = readFileSync(new URL("../src/championship/presentation/story/storyVnField.js", import.meta.url), "utf8");
+  assert.match(field, /const metrics = storyBody\(species, motion, ranch\);/);
+  assert.match(field, /const shape = \{ w: box\(\)\.w, h: layout\?\.height \?\? box\(\)\.h \};/);
+  assert.match(field, /const scale = storyFieldScale\(motion, metrics, shape, walks\);/);
+  assert.match(field, /walker\.sprite = await body\(walker\.body, partnerSpecies, \{ walks: true \}\);/);
+  // Measured on the real pages: one zoom for the field, so a baby (the four the review found tallest among them) and an
+  // egg stand below the registrar's partner (88) in both shapes of the screen, and grown partners keep their ratio.
+  // The pages are served from the repo root, on any system (a Linux path has no drive letter to keep).
+  const root = new URL("../", import.meta.url);
+  const localFetch = async url => { const text = readFileSync(new URL("." + decodeURIComponent(new URL(url).pathname), root), "utf8");
+    return { ok: true, status: 200, text: async () => text, json: async () => JSON.parse(text) }; };
+  const load = (s, o = {}) => loadStoryVnMotion(s, { href: "http://127.0.0.1:8811/championship.html", fetchImpl: localFetch, ...o });
+  const tall = async (s, shape, walks = false) => {
+    const motion = await load(s), ranch = motion.reviewed && !Object.hasOwn(STORY_HEIGHTS, s) ? await load(s, { detail: false }).catch(() => motion) : motion;
+    const m = storyBody(s, motion, ranch);
+    return { px: m.height * storyFieldScale(motion, m, shape, walks) * m.density, ratio: m.ratio };
+  };
+  for (const shape of [{ w: 390, h: 844 }, { w: 844, h: 563 }]) {
+    assert.ok(storyFieldZoom(shape) >= 7, JSON.stringify(shape));
+    const ref = (await tall(88, shape)).px;
+    for (const s of [1, 5, 11, 19, 27, 32]) assert.ok((await tall(s, shape)).px < 0.8 * ref, `${s} in ${shape.w}x${shape.h}`);
+    for (const s of [52, 145, 166, 222]) { const t = await tall(s, shape); assert.ok(Math.abs(t.px / ref - t.ratio) < 0.01, `${s} keeps its ratio`); }
+    // A walker whose walk frames are three times its idle is sized for walking, so it never swells while it moves.
+    const idle = await tall(220, shape), walking = await tall(220, shape, true);
+    assert.ok(walking.px < idle.px);
+  }
+  // A figure tells its "…"/"!" badge how tall it stands, and a creature whose pages failed keeps its ratio as a ground
+  // marker, never a catalogue picture.
+  assert.match(field, /target\.append\(el\(doc, "i", "cm-vn-standin"\)\); stands\(tall\);/);
+  assert.doesNotMatch(field, /juicyPortrait|portraitOf/);
+  assert.match(field, /stands\(Math\.max\(1, -showcaseDrawnBounds\(motion, \[0\]\)\.top\) \* scale\);/);
+  assert.match(field, /const tall = storyBody\(species\)\.height \* storyFieldZoom\(shape\);/);
+  // A bust or a stalled load reads the band too, and an egg's floor shadow follows its smaller shell.
+  assert.ok(Math.abs(storyBody(21).ratio - storySmallRatio(21, 1)) < 1e-9 && storyBody(21).ratio < 0.8);
+  assert.equal(storyBody(88).ratio, 1);
+  assert.equal(storySmallRatio(undefined, 1), 1);
+  const egg = storyBody(0, { density: 4, sequences: new Map([[0, [{ w: 384, h: 352, ox: -192, oy: -352 }]]]) });
+  assert.ok(egg.half < 7 && egg.fit.bounds.right === egg.half);
 });
 test("seven gestures anticipate and settle, pose overrides mood, the portrait queue releases images", () => {
   const rest = bodyTransform("nod", 0);

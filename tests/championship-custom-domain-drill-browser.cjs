@@ -397,7 +397,7 @@ async function runEggSelectionDrill(browser) {
       trainerName: '新網域玩家',
       eggName: '蛋蛋',
       onEggChoice: async p => {
-        const imgs = p.locator('.cm-opening__egg-option img');
+        const imgs = p.locator('.cm-opening__egg-option img.cm-egg-card__egg'); // element marks beside each egg are UI icons, not character art
         assert.equal(await imgs.count(), 8, '8 opening eggs must appear');
         const decoded = await imgs.evaluateAll(async nodes => Promise.all(nodes.map(async img => {
           await img.decode();

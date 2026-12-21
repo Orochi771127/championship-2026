@@ -14,19 +14,19 @@ const deepFreeze=o=>{for(const v of Object.values(o))if(v&&typeof v==='object')d
 
 /** Emote and label per mood; the order is the priority of the reading. */
 export const PARTNER_MOODS=deepFreeze({
-  unwell:{emoji:'💢',label:'環境不適'},
-  hungry:{emoji:'🍖',label:'肚子餓了'},
-  sleepy:{emoji:'💤',label:'疲勞想睡'},
-  happy:{emoji:'🎵',label:'心情愉悅'},
-  love:{emoji:'❤️',label:'親密撒嬌'},
-  energetic:{emoji:'✨',label:'精神百倍'},
-  calm:{emoji:'🙂',label:'心情平穩'},
-  gloomy:{emoji:'😞',label:'心情低落'}
+  unwell:{icon:'mood-unwell',label:'環境不適'},
+  hungry:{icon:'mood-hungry',label:'肚子餓了'},
+  sleepy:{icon:'mood-sleepy',label:'疲勞想睡'},
+  happy:{icon:'mood-happy',label:'心情愉悅'},
+  love:{icon:'mood-love',label:'親密撒嬌'},
+  energetic:{icon:'mood-energetic',label:'精神百倍'},
+  calm:{icon:'mood-calm',label:'心情平穩'},
+  gloomy:{icon:'mood-gloomy',label:'心情低落'}
 });
 export const PARTNER_HABITATS=deepFreeze({
-  cozy:{emoji:'🏡',label:'適居愉悅'},
-  neutral:{emoji:'🏠',label:'普通'},
-  poor:{emoji:'🥀',label:'不太適應'}
+  cozy:{icon:'home-cozy',label:'適居愉悅'},
+  neutral:{icon:'home-neutral',label:'普通'},
+  poor:{icon:'home-poor',label:'不太適應'}
 });
 
 /** Shop records behind the four Training tools (RAISING_TOOL_SHOP_RECORDS: 傷藥 is record 2, 藥品 record 3). */
@@ -295,15 +295,20 @@ export function strollLogForDay(log,dayKey){
 
 export function strollPairKey(a,b){return a<b?`${a}|${b}`:`${b}|${a}`;}
 
-/** Append one find or greeting; the oldest entries fall off past the cap. */
+// Only collected history can give up its place to another reward.
+/** How many more rewards the journal can take: free rows plus collected ones that may give way. */
+export function strollRoomLeft(log){
+  return log?PARTNER_LIFE_RULES.logCap-log.entries.filter(e=>e.claimed===false).length:PARTNER_LIFE_RULES.logCap;
+}
+function strollRoom(log){return strollRoomLeft(log)>0;}
+
+/** A full pending journal stays unchanged until the player collects. */
 export function appendStrollEntry(log,entry,{dayKey,at}){
+  if(!strollRoom(log))return log;
   const state=strollLogForDay(log,dayKey),id=state.sequence+1;
-  // Past the cap the oldest collected entries fall off first, so an unclaimed find is never lost.
-  let entries=[...state.entries,{...entry,id,at}];
-  while(entries.length>PARTNER_LIFE_RULES.logCap){
-    const drop=entries.findIndex(e=>e.claimed!==false);
-    entries.splice(drop<0?0:drop,1);
-  }
+  const entries=[...state.entries];
+  if(entries.length===PARTNER_LIFE_RULES.logCap)entries.splice(entries.findIndex(e=>e.claimed!==false),1);
+  entries.push({...entry,id,at});
   const day={...state.day,[entry.kind==='greeting'?'greetings':'finds']:state.day[entry.kind==='greeting'?'greetings':'finds']+1};
   const pairs=entry.kind==='greeting'?Object.fromEntries([...Object.entries(state.pairs),[strollPairKey(entry.partnerId,entry.partnerB),at]].slice(-64)):state.pairs;
   return normalizeStrollLog({...state,sequence:id,entries,day,pairs});
@@ -322,8 +327,9 @@ export function greetingGapFrames(random){
   return low+Math.floor(Math.max(0,Math.min(.999999,random))*(high-low+1));
 }
 
-export function canStrollFind(log,dayKey){return strollLogForDay(log,dayKey).day.finds<PARTNER_LIFE_RULES.dailyFinds;}
+export function canStrollFind(log,dayKey){return strollRoom(log)&&strollLogForDay(log,dayKey).day.finds<PARTNER_LIFE_RULES.dailyFinds;}
 export function canGreet(log,dayKey,a,b,at){
+  if(!strollRoom(log))return false;
   const state=strollLogForDay(log,dayKey),last=state.pairs[strollPairKey(a,b)];
   return state.day.greetings<PARTNER_LIFE_RULES.dailyGreetings&&(last===undefined||at-last>=PARTNER_LIFE_RULES.pairCooldownMs);
 }

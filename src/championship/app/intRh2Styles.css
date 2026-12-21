@@ -109,7 +109,7 @@ body[data-desktop-raising] .int-rh2-companion[data-open="false"] {
   pointer-events: none;
   animation: none;
 }
-.int-rh2-hint::before { content: "☝ "; }
+.int-rh2-hint::before { content: ""; display:inline-block; width:1.25em; height:1.25em; vertical-align:middle; margin-inline-end:.2em; background:url("../../../assets/production/ui/ui-icons-r1/hold.webp") center / contain no-repeat; }
 .int-rh2-root[data-selection="selected"] .int-rh2-hint { display: none; }
 
 /* ---- New player's goal line (FIRST_STEPS_20261211): one goal under the status bar ----
