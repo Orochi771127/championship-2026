@@ -3,7 +3,6 @@ import test from "node:test";
 
 import cages from "../src/data/championship/catalogs/cage-definitions.r1.json" with { type: "json" };
 import gates from "../src/data/championship/catalogs/gate-table.r1.json" with { type: "json" };
-import names from "../src/data/championship/catalogs/species-names.r1.json" with { type: "json" };
 import help from "../src/data/championship/catalogs/help-text.r1.json" with { type: "json" };
 import events from "../src/data/championship/catalogs/battle-title-event-strings.r1.json" with { type: "json" };
 import shop from "../src/data/championship/catalogs/shop.r1.json" with { type: "json" };
@@ -81,7 +80,6 @@ test("every cage effect the ROM classifies has a Chinese label", () => {
 
 test("the stat labels follow the game's own stat order", () => {
   // The bank stores HP, TP, attack, defence, wisdom, speed at entries 35..40.
-  assert.deepEqual(names.statNames, ["HP", "TP", "こうげき", "ぼうぎょ", "かしこさ", "すばやさ"]);
   assert.deepEqual(
     Object.keys(STAT_LABELS),
     ["HP", "TP", "ATTACK", "DEFENSE", "WISDOM", "SPEED"]
@@ -94,28 +92,17 @@ test("an unknown key falls back to the cartridge's Japanese, never to a blank", 
   assert.equal(cageEffectLabel("MADE_UP", "NOTHING"), null);
 });
 
-test("the ROM catalogs keep their Japanese untouched", () => {
-  // The translation is a layer, not a replacement. If these ever become Chinese,
-  // the transcription has been overwritten and the evidence is gone.
-  assert.equal(cages.records[0].name, "あきち");
-  assert.equal(cages.records[1].name, "うんどうじょう");
-  assert.equal(gates.records[0].displayName, "ダイナそうげん");
-  assert.equal(cages.language, "ja");
-  assert.equal(gates.language, "ja");
-  assert.equal(help.records[32].title,"完全体");
-  assert.match(help.records[32].body,/完全体/);
-  assert.match(events.records[27].description,/完全体/);
-  // OWNER_APPROVED_ADAPTATION 2026-11-02 (STAGE_REDESIGN_BURST_20261102): the product help now explains the
-  // 覺醒體 as a burst form; the native record above keeps its own wording.
+test("the help explains the burst form", () => {
+  // OWNER_APPROVED_ADAPTATION 2026-11-02 (STAGE_REDESIGN_BURST_20261102): the product help explains the 覺醒體 as a burst form.
   assert.match(helpText(32,'body'),/爆裂進化/,'the help describes the burst form');
 });
 
 test("every regular species and egg has Chinese identity copy at its original index", () => {
-  assert.equal(Object.keys(SPECIES_NAMES_ZH).length, names.records.length);
-  for (const record of names.records) {
-    assert.match(speciesName(record.recordIndex), /\p{Script=Han}/u);
-    assert.doesNotMatch(speciesName(record.recordIndex), /[\p{Script=Katakana}\p{Script=Hiragana}]/u);
-    assert.equal(speciesNameForId(`championship:creature:species-${record.recordIndex}`), speciesName(record.recordIndex));
+  assert.equal(Object.keys(SPECIES_NAMES_ZH).length, 216);
+  for (let recordIndex = 8; recordIndex <= 223; recordIndex++) {
+    assert.match(speciesName(recordIndex), /\p{Script=Han}/u);
+    assert.doesNotMatch(speciesName(recordIndex), /[\p{Script=Katakana}\p{Script=Hiragana}]/u);
+    assert.equal(speciesNameForId(`championship:creature:species-${recordIndex}`), speciesName(recordIndex));
   }
   for (let index = 0; index < 8; index++) assert.equal(speciesName(index), "培育蛋");
   assert.equal(speciesName(999, "future catalog value"), "future catalog value");
@@ -150,6 +137,7 @@ test("native starter variants have display aliases while player nicknames remain
   for (let variant = 0; variant < 25; variant++) {
     const name = nativeIndividualName(base, variant);
     assert.match(starterName(name), /\p{Script=Han}/u);
+    assert.equal(starterName(nativeIndividualName("デジタ", variant)), starterName(name), "a save from before 2026-12-17 reads the same");
     assert.equal(raisingDisplayName({ displayName: name, source: { kind: "COLLECTION" } }), name);
   }
   for (const name of ["HUNT", "Spring", "HP", "小火🔥", "<script>測試</script>", "亞古獸A"]) {

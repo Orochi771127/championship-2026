@@ -1,3 +1,5 @@
+import { profileTitle } from "./tamerTitlesPage.js";
+import { formatList } from "../text/locale.js";
 import { uiText, TAMER_FIELD_LABELS } from "../text/uiText.js";
 import { formatTamerCode } from '../contracts/tamerCode.js';
 import {generationName,tamerRankName,gateName,shopItemName} from '../text/zhHant.js';
@@ -65,6 +67,7 @@ import {onboardingText} from '../text/onboardingText.js';
 // names remain in data-field-id for comparison with the source scene.
 
 import { deepFreeze } from "../contracts/championshipContracts.js";
+import { developerPresentation } from "./vs2PresentationAuthority.js";
 
 export const TAMER_INFO_FIELD_EVIDENCE = "ROM_VERIFIED";
 export const TAMER_INFO_SCENES = deepFreeze([
@@ -158,8 +161,8 @@ function rankUnlockPanel(current) {
 /** One rank's openings as short localized lines; rank 0 reads as what is open from the start. */
 function unlockLines(row) {
   const lines = [];
-  if (row.gates.length) lines.push(uiText("狩獵場：{names}", { names: row.gates.map(index => gateName(index)).join("、") }));
-  if (row.shop.cages.length) lines.push(uiText("商店籠舍：{names}", { names: row.shop.cages.map(index => shopItemName(index)).join("、") }));
+  if (row.gates.length) lines.push(uiText("狩獵場：{names}", { names: formatList(row.gates.map(index => gateName(index))) }));
+  if (row.shop.cages.length) lines.push(uiText("商店籠舍：{names}", { names: formatList(row.shop.cages.map(index => shopItemName(index))) }));
   if (row.shop.tools || row.shop.plugins) lines.push(uiText("狩獵道具 {tools} 項・外掛 {plugins} 項", { tools: row.shop.tools, plugins: row.shop.plugins }));
   if (row.titles) lines.push(uiText("頭銜賽 {n} 場", { n: row.titles }));
   if (row.badgeGoods) lines.push(uiText("徽章商品 {n} 項", { n: row.badgeGoods }));
@@ -201,7 +204,7 @@ export function tamerCompletionPercent(count,total){
  * @param {number|null} [options.tamerRank]   PlayerData +0x0AE8
  * @param {() => void} [options.onExit]
  */
-export function createTamerInfoView({ root, walletBits = null, tamerRank = null, trainerName=null,
+export function createTamerInfoView({ root, walletBits = null, tamerRank = null, trainerName=null, titles=null,
   titleCount=null,registeredCount=null,battleRecord=null,tamerCard=null,renderOnline=null,onExit,landCells=null,ranchCapacity=null } = {}) {
   if (!root) throw new TypeError("Tamer Info requires a root element");
 
@@ -290,12 +293,13 @@ export function createTamerInfoView({ root, walletBits = null, tamerRank = null,
     group.dataset.group = TAMER_FIELD_GROUPS[field.id] ?? "stats";
     if (["title", "guid"].includes(field.id) && Number.isFinite(Number(value))) group.style.setProperty("--fill", String(Math.max(0, Math.min(1, Number(value) / 100))));
     group.append(label, cell);
+    if (titles && field.id === "name") group.append(profileTitle(titles));
     table.append(group);
   }
 
   const note = element("p", "cm-tamer-note",
     uiText("共 {total} 個欄位，其中 {unsourced} 個欄位的資料來源尚待確認，以橫線表示，並非零。", { total: TAMER_INFO_FIELDS.length, unsourced: TAMER_INFO_FIELDS.length - sourced }));
-  note.hidden = new URLSearchParams(globalThis.location?.search??'').get('presentation') !== 'developer';
+  note.hidden = !developerPresentation();
 
   // Every screen leaves from the same sticky footer, named for where it goes.
   const footer = element("footer", "cm-screen-footer");

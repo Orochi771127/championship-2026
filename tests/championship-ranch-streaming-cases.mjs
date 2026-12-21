@@ -5,15 +5,16 @@ import * as PIXI from '../node_modules/pixi.js/dist/pixi.mjs';
 import {loadPixiCharacterRuntimeBundle,createPixiAssetScope} from '../src/championship/presentation/pixiCharacterRuntimeBundle.js';
 import {completedCharacterBundleLocation,loadCompletedOriginalCharacters} from '../src/championship/presentation/completedOriginalCharacters.js';
 import {LICENSED_CHARACTER_ASSET_ID,LICENSED_CHARACTER_MANIFEST} from '../src/championship/presentation/licensedCharacterRoster.js';
+import {PUBLIC_PLAYTEST_BASE, PUBLIC_PLAYTEST_BASE_PATH } from './lib/publicPlaytestUrl.mjs';
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const focus=new Set(['e000_digitama','m503_warglaymon','m509_shinegraymon','m518_blackwargreymon','m529_metalgarurumon_va','m541_dukemon']);
 const packed={characters:read('src/data/championship/ranch-render-selection.v1.json').characters.filter(c=>focus.has(c.entityId))};
 const selection=read('src/data/championship/accepted-original-character-selection.r1.json');
-const base='https://orochi771127.github.io/championship-2026/';
+const base=PUBLIC_PLAYTEST_BASE;
 const manifestUrl=base+'assets/production/internal-faithful-baseline/characters-v1/manifest.json';
 // The registration needed by this loader, not a copied production/private index.
 const publicIndex={entries:[{assetId:LICENSED_CHARACTER_ASSET_ID,manifestPath:LICENSED_CHARACTER_MANIFEST,runtimeEligible:true,publicReleasePermitted:false}]};
-const fromUrl=url=>new URL(url).pathname.slice('/championship-2026/'.length);
+const fromUrl=url=>new URL(url).pathname.slice(PUBLIC_PLAYTEST_BASE_PATH.length);
 function fixtures({failImage=null,delayImage=null}={}){
  const cache=new Map(),calls=[],sources=[],unloaded=[];let failed=0,active=0,peak=0;
  const assets={async load(value){const url=typeof value==='string'?value:value.src;calls.push(url);if(cache.has(url))return cache.get(url);const name=fromUrl(url);

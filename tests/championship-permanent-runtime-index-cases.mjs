@@ -5,12 +5,13 @@ import {loadRegisteredBattleEffectArt} from '../src/championship/presentation/ba
 import {loadRegisteredRaisingFeedbackArt} from '../src/championship/presentation/raisingFeedbackArt.js';
 import {loadRegisteredHuntFeedbackArt} from '../src/championship/presentation/huntFeedbackArt.js';
 import {loadOriginalSharedVfxReview} from '../src/championship/presentation/originalSharedVfxReview.js';
+import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 const root=process.cwd(),read=file=>JSON.parse(fs.readFileSync(file,'utf8')),sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const input=read('docs/contracts/championship/WEB_BUILD_INPUTS.v1.json');
 const index=read('assets/production/ART_PRODUCTION_INDEX.json');
 const projection=projectPublicRenderSources({root,input,index});
 const byRole=new Map(projection.descriptors.map(value=>[value.role,value]));
-const baseUrl='https://orochi771127.github.io/championship-2026/';
+const baseUrl=PUBLIC_PLAYTEST_BASE;
 function transport(calls){return async url=>{
  const request=String(url);calls.push(request);assert.equal(request.includes('ART_PRODUCTION_INDEX'),false);
  const selected=projection.descriptors.find(row=>new URL(row.path,baseUrl).href===request);assert.ok(selected,request);
@@ -35,7 +36,7 @@ test('v2 permanently excludes authoring index and policy from public file select
 test('all five render descriptions re-export byte-for-byte without production, source or rights metadata',()=>{
  // The shared web atlas ships its lossless webp beside the png (Owner 2026-11-02). The hunt placed-tool banks that
  // were animated again bring more frames than the bank they replace (HUNT_PLACED_ANIMATION_V2_20261214).
- assert.equal(projection.descriptors.length,5);assert.equal(projection.media.size,564);
+ assert.equal(projection.descriptors.length,5);assert.equal(projection.media.size,563);
  const prohibited=/"(?:localOnly|reviewOnly|runtimeEligible|publicReleasePermitted|shippingReady|humanApproved|rightsStatus|provenance|romSha256|sourceBankSha256|sourceHashes|sourceSha256|sourceRgbaSha256|pcmSha256)"|libfile_|Sentinel_/;
  for(const row of projection.descriptors){assert.ok(fs.readFileSync(row.path).equals(row.bytes));assert.equal(sha(row.bytes),row.sha256);assert.doesNotMatch(row.bytes.toString(),prohibited);}
 });
@@ -63,18 +64,49 @@ test('all five runtime loaders fetch only the selected public descriptor and enf
  assert.equal(calls.length,5);assert.ok(calls.every(url=>url.includes('/public-runtime/')&&!url.includes('/internal-')));
 });
 
-test('battle effect loader retains all 1231 native cells and exact frame/origin/blank bindings without loading an authority index',async()=>{
- const data=byRole.get('battle-effects').value,calls=[],PIXI=pixi(new Map([[data.image.src,data.image]]));
+test('a browser that still holds the last version of a description asks the server once more, and only once',async()=>{
+ const row=byRole.get('battle-effects'),asked=[];
+ const held=async(url,options)=>{asked.push(options.cache);return {ok:true,status:200,text:async()=>options.cache==='reload'?row.bytes.toString('utf8'):'{"image":"last version"}'};};
+ assert.deepEqual(await loadPublicRenderDescriptor('battle-effects',{baseUrl,fetchImpl:held}),row.value);
+ assert.deepEqual(asked,[undefined,'reload']);
+ asked.length=0;
+ await assert.rejects(loadPublicRenderDescriptor('battle-effects',{baseUrl,fetchImpl:async(url,options)=>{asked.push(options.cache);return {ok:true,text:async()=>'{}'};}}),/PUBLIC_RENDER_HASH/);
+ assert.deepEqual(asked,[undefined,'reload']);
+});
+
+test('battle effects publish numbers only: 1231 cells keep their size, origin and blank flag, and no picture is named or loaded',async()=>{
+ const data=byRole.get('battle-effects').value,calls=[],PIXI=pixi(new Map());PIXI.Texture.EMPTY={empty:true};
+ const source=read('assets/production/internal-faithful-baseline/battle-effects-v1/manifest.json');
+ const native=new Map(source.cells.map(row=>[`${row.bankId}:${row.cell}`,row]));
+ assert.equal(data.cells.length,1231);assert.equal(data.image,undefined);assert.doesNotMatch(JSON.stringify(data),/assets\/|\.png/);
  const art=await loadRegisteredBattleEffectArt({PIXI,baseUrl,fetchImpl:transport(calls)});
- assert.equal(data.cells.length,1231);
- for(const row of data.cells){const result=art.getCell(row.bankId,row.cell);assert.deepEqual(result.origin,row.origin);assert.equal(result.blank,row.blank);assert.deepEqual(result.texture.frame.values,row.frame);}
- await art.dispose();assert.deepEqual(PIXI.unloads,[data.image.src]);assert.equal(calls.length,1);
+ for(const row of data.cells){
+  const result=art.getCell(row.bankId,row.cell),from=native.get(`${row.bankId}:${row.cell}`);
+  assert.deepEqual(result.origin,from.origin);assert.equal(result.blank,from.blank);assert.deepEqual(result.frame,[0,0,from.frame[2],from.frame[3]]);
+ }
+ await art.dispose();assert.deepEqual(PIXI.loads,[]);assert.equal(calls.length,1);
+});
+
+test('the reference battle atlas is on no publication list and every one of its visible cells has the game\'s own drawing',async()=>{
+ const reference='assets/production/internal-faithful-baseline/battle-effects-v1/';
+ assert.ok(!input.files.some(file=>file.startsWith(reference)));
+ assert.ok(!input.publicPlaytest.files.some(row=>row.path.startsWith(reference)));
+ assert.ok(!read('docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json').files.some(row=>row.path.startsWith(reference)));
+ const {remadeCellLook}=await import('../src/championship/presentation/vfx/remadeEffectCells.js');
+ const missing=byRole.get('battle-effects').value.cells.filter(row=>!row.blank&&!remadeCellLook(row.bankId,row.cell,row)).map(row=>`${row.bankId}:${row.cell}`);
+ const drawn=new Set(byRole.get('shared-vfx').value.cells.map(row=>`${row.bankId}:${row.cell}`));
+ assert.deepEqual(missing.filter(key=>!drawn.has(key)),[]);
 });
 
 test('raising feedback retains the same 48 selected reaction/treatment/star cells',async()=>{
  const data=byRole.get('raising-feedback').value,calls=[],PIXI=pixi(new Map(data.cells.map(row=>[row.src,row])));
  const art=await loadRegisteredRaisingFeedbackArt({PIXI,baseUrl,fetchImpl:transport(calls)});
  assert.equal(PIXI.loads.length,48);assert.equal(art.getCell(144).src,data.cells.find(row=>row.cell===144).src);assert.equal(art.getCell(100),null);
+ // RANCH_REACTIONS_20261217: every picture is this game's own, at four times the native size, never the reference bank.
+ const own=read('assets/production/items/ranch-reactions-r1/manifest.json'),lists=JSON.stringify([input.publicPlaytest.files,read('docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json').files]);
+ assert.deepEqual(data.cells.map(({cell,src,origin})=>({cell,src,origin})),own.cells.map(({cell,src,origin})=>({cell,src,origin})));
+ for(const row of data.cells){assert.equal(art.getCell(row.cell).pixelsPerNativePixel,4);assert.match(row.src,/^assets\/production\/items\/ranch-reactions-r1\/cell-\d{3}\.webp$/);}
+ assert.doesNotMatch(lists,/raising-feedback-v1\/cell-/);
  await art.dispose();assert.equal(PIXI.unloads.length,48);assert.equal(calls.length,1);
 });
 

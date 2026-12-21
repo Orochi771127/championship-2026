@@ -7,25 +7,31 @@
 // One Pixi application and its ticker, borrowed through ensureStage. Nothing is saved here.
 
 import { buildTripWorld, START_MAP } from './worldLayoutPlanner.js';
-import { worldTamerAvatar } from './worldTamerArt.js';
+import { worldTamerAvatar, WORLD_TAMER_DEFAULT } from './worldTamerArt.js';
+import { createWorldRandom } from './worldRandom.js';
+import { rollWorldEntrants } from './worldEntrants.js';
+import { openWorldLobby, openWorldMatching, worldLobbySeats, worldLobbyTimes } from './worldLobby.js';
+import { joinWorldTrip, worldServerFromPage } from './worldOnline.js';
 import { mountWorldTamerPick } from './worldTamerPick.js';
 import { openWorldPortal, crossWorldGate, closeWorldTrip } from './worldGateFx.js';
 import { createWorldGlobe } from './worldGlobe.js';
-import { createWorldRun } from './worldRun.js';
-import { createWorldZoneTerrain, WORLD_TILE, WORLD_ZONE_SIZE } from './worldZoneTerrain.js';
+import { createWorldRun, worldStartSpot } from './worldRun.js';
+import { createWorldZoneTerrain, WORLD_ZONE_SIZE } from './worldZoneTerrain.js';
 import { createWorldFog } from './worldFog.js';
 import { mountZoneScene } from './worldZoneScene.js';
 import { createZoneBattle as fieldBattle } from './worldBattle.js';
 import { createWorldBattleFx } from './worldBattleFx.js';
 import { dataArenaArtRecord, loadDataArenaCharacter } from '../presentation/dataArena/dataArenaRoster.js';
 import { preloadPbMoveParts } from '../presentation/dataArena/dataArenaPbPartLibrary.js';
-import { worldKitMoveIds } from './worldBattleMoves.js';
+import { resolveWorldPartner, worldKitMoveIds } from './worldBattleMoves.js';
 import { uiText as T } from '../text/uiText.js';
+import { isChoiceDialogOpen, showChoiceDialog } from '../app/uiDialog.js';
 import { RELAY_ROSTER } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { setActionPortrait, clearActionPortrait } from '../presentation/juicy/actionPortrait.js';
 import { mountWorldHud } from './worldHud.js';
 import { mountWorldBoonPick } from './worldBoonPick.js';
 import { mountWorldEventHud } from './worldEventHud.js';
+import { loadWorldCoinTexture, setCoinText, worldCoinMarkup } from './worldCoinMark.js';
 import { createFodderSkins, fodderFacing, fodderRow, loadFodderSheet, fodderAttackPose } from './worldFodderArt.js';
 
 // Who may come along: a species that fights in the 3v3 (stage 3 and up; never an egg or a baby).
@@ -62,7 +68,12 @@ function placeholderTamer(PIXI) {
  * (default down / left / right / up).
  */
 async function loadTamerSheet(PIXI, avatar) {
-  const image = new Image(); image.src = avatar.url; await image.decode();
+  const image = new Image();
+  try {
+    const base = globalThis.document?.baseURI ?? globalThis.location?.href;
+    if (base && new URL(avatar.url, base).origin !== new URL(base).origin) image.crossOrigin = 'anonymous';
+  } catch { /* ignore */ }
+  image.src = avatar.url; await image.decode();
   const { cellWidth: w, cellHeight: h, originX = 0, originY = 0 } = avatar;
   const frames = { owned: [] };
   (avatar.rows ?? ['D', 'L', 'R', 'U']).forEach((direction, row) => {
@@ -94,9 +105,13 @@ const ensureStyles = (() => {
  * tamerChoice: { current(): 0..15 | null, choose(index) -> { ok } } (WORLD_TAMER_LOOK_20261207): which of the 16
  *   Townspeople walkers the player walks as. Never chosen: the picker opens before the partner pick. Null: no picker.
  * createZoneBattle: batch 2's battle factory; the placeholder until then.
+ * playerName() / locale (WORLD_SIXTEEN_20261218): the player's own tamer name for their seat on the way in, and the
+ *   language most of the other entrants' names are in.
+ * server (WORLD_ONLINE_20261218, INTERNAL TEST): the trip server's address. Only the local QA page has one
+ *   (?worldServer=, worldOnline.js); with it the trip is shared with whoever else joins and the server runs it.
  */
 export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], profileOf = () => null, powerOf = () => 1, burstOf = () => null,
-  tamerAvatar = null, tamerChoice = null, createZoneBattle = fieldBattle, battleFx = createWorldBattleFx, tripLoadout = () => null, overclock = null, onTripEnd = () => {}, zoneName = id => id, seed = null, onExit = () => {}, parent = document.body, soak = false }) {
+  tamerAvatar = null, tamerChoice = null, createZoneBattle = fieldBattle, battleFx = createWorldBattleFx, tripLoadout = () => null, overclock = null, onTripEnd = () => {}, zoneName = id => id, seed = null, onExit = () => {}, parent = document.body, soak = false, playerName = () => '', locale = 'zh-Hant', server = worldServerFromPage() }) {
   await ensureStyles();
   const lifetime = new AbortController(), { signal } = lifetime;
   const root = document.createElement('section');
@@ -109,8 +124,9 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       <div class="wm-corner">
         <button type="button" class="wm-minimap-key" data-action="overview" aria-label="${T('大地圖總覽')}"><canvas class="wm-minimap" width="180" height="180"></canvas></button>
         <span class="wm-zone-name" data-zone></span>
-        <span class="wm-coins">◆ <span data-coins>0</span></span>
-        <span class="wm-banked" hidden>${T('已存入')} ◆ <span data-banked>0</span></span>
+        <span class="wm-left" hidden aria-label="${T('場上人數')}"><i class="wm-left__mark" aria-hidden="true"></i><b data-left></b>/<span data-seats></span></span>
+        <span class="wm-coins">${worldCoinMarkup()}<span data-coins>0</span></span>
+        <span class="wm-banked" hidden>${T('已存入')} ${worldCoinMarkup()}<span data-banked>0</span></span>
       </div>
       <div class="wm-actions">
         <button type="button" class="cm-arcade-key wm-btn wm-btn--burst" data-action="burst" hidden><span>${T('爆裂')}</span></button>
@@ -139,6 +155,15 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       <div class="wm-overview__legend"><i class="wm-key wm-key--here"></i>${T('這裡')} <i class="wm-key wm-key--boss"></i>${T('王')} <i class="wm-key wm-key--exit"></i>${T('撤離點')}</div>
       <button type="button" class="cm-arcade-key wm-btn" data-action="close-overview">${T('返回')}</button>
     </div>
+    <div class="wm-leave" hidden role="alertdialog" aria-label="${T('離開')}">
+      <div class="wm-leave__card">
+        <b data-leave-carry></b>
+        <div class="wm-leave__keys">
+          <button type="button" class="cm-arcade-key wm-btn wm-btn--quiet" data-action="stay">${T('取消')}</button>
+          <button type="button" class="cm-arcade-key wm-btn wm-btn--danger" data-action="leave-now"></button>
+        </div>
+      </div>
+    </div>
     <div class="wm-curtain" aria-hidden="true"><b></b></div>
     <div class="wm-end" hidden><b></b><button type="button" class="cm-arcade-key wm-btn wm-btn--danger" data-action="leave">${T('返回')}</button></div>
     <div class="wm-loading" hidden>${T('載入中…')}</div>`;
@@ -154,8 +179,10 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   const boonPick = mountWorldBoonPick({ host: hud, badge: pick('.wm-level'), battle: () => battle, signal,
     reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
   let stage = null, closed = false, scene = null, battle = null, run = null, terrain = null, partner = null, zoneLife = null, globe = null;
+  // WORLD_ONLINE_20261218: the line to the trip server when the trip is shared (null: the one-person trip).
+  let link = null;
   // Batches 2-3: what the trip takes along ({ bring, hand } from the save), and its one settlement.
-  let loadout = {}, tripId = null, settled = false;
+  let loadout = {}, tripId = null, settled = false, owed = null;
   // Batch B: talent and 超頻協議 perks for every zone of the trip (loadout's bring and hand go to the first zone only).
   let perks = null;
   // The trip's result goes to the game once: an extraction, a tamer knocked out, or walking away (what is carried is lost).
@@ -164,11 +191,47 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     if (soak) return;
     if (settled || !battle || !run) return;
     settled = true;
-    try { onTripEnd({ result, summary: summary ?? battle.summary?.() ?? null, visited: run.visited(), danger: battle.state.danger, instanceId: partner?.instanceId ?? null, tripId }); }
-    catch (error) { console.error('WORLD_MAP_SETTLE_FAILED', error); }
+    owed = { result, summary: summary ?? battle.summary?.() ?? null, visited: run.visited(), danger: battle.state.danger, instanceId: partner?.instanceId ?? null, tripId };
+    payTrip();
+  }
+  // What the trip brought home is owed until it is saved. Paying twice is safe: the game knows the trip by its id.
+  function payTrip() {
+    if (!owed) return true;
+    try { if (onTripEnd(owed)?.ok === false) return false; }
+    catch (error) { console.error('WORLD_MAP_SETTLE_FAILED', error); return false; }
+    owed = null;
+    return true;
+  }
+  // Only the player's own 放棄收穫 gives the haul up. Escape tries again, and a question that is already open is answered first.
+  const dialogFree = () => new Promise(done => { const look = () => (signal.aborted || !isChoiceDialogOpen() ? done() : setTimeout(look, 200)); look(); });
+  async function askUntilPaid() {
+    while (!payTrip()) {
+      await dialogFree();
+      if (signal.aborted) return false;
+      const choice = await showChoiceDialog({ title: T('保存失敗'),
+        message: T('這次沒有寫入本機存檔。可以再試一次；若仍失敗，請確認瀏覽器沒有封鎖網站資料或處於私密瀏覽。'),
+        actions: [{ id: 'leave', label: T('放棄收穫'), tone: 'danger' }, { id: 'retry', label: T('再試一次'), tone: 'primary' }], cancelId: 'retry', signal });
+      if (choice === 'leave' || signal.aborted) return false;
+    }
+    return true;
   }
   const fogs = new Map(), terrains = new Map(), bundles = new Map();
-  let tamer = null, expansions = null, busy = false, tamerFacing = 'D';
+  let tamer = null, expansions = null, busy = false, tripEntrants = null;
+  // WORLD_SIXTEEN_20261218: every entrant walks as their own one of the 16 walkers and faces their own way
+  // (one shared facing made every tamer in a zone turn with whoever moved last).
+  const tamerFacings = new Map(), lookSheets = new Map();
+  function lookSheet(look) {
+    if (!Number.isInteger(look)) return null;
+    if (!lookSheets.has(look)) {
+      lookSheets.set(look, null);
+      loadTamerSheet(PIXI, worldTamerAvatar(look)).then(sheet => {
+        if (signal.aborted) { for (const texture of sheet.owned) texture.destroy(true); return; }
+        lookSheets.set(look, sheet);
+      }).catch(error => console.warn('[world map] entrant sheet', error));
+    }
+    return lookSheets.get(look);
+  }
+  const coinArt = loadWorldCoinTexture(PIXI);   // the game's coin picture, for the field (null when it cannot load)
   // Waits run on the application's one ticker: `frames` frames, or until `ms` have passed.
   const ticks = (frames, ms = 0) => new Promise(resolve => {
     if (!stage) { resolve(); return; }
@@ -180,6 +243,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   async function close() {
     if (closed) return; closed = true;
     settleTrip('ABANDONED');
+    link?.close();
+    if (link) delete globalThis.__worldOnlineQA;
     lifetime.abort();
     if (stage) stage.app.ticker.remove(tick);
     removeInput();
@@ -188,6 +253,9 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     globe?.dispose(); globe = null;
     for (const speciesId of [...bundles.keys()]) releaseBundle(speciesId);
     for (const texture of tamer?.owned ?? []) texture.destroy(true);
+    for (const sheet of lookSheets.values()) for (const texture of sheet?.owned ?? []) texture.destroy(true);
+    lookSheets.clear();
+    (await coinArt)?.destroy(true);
     for (const sheet of fodderSheets.values()) for (const texture of sheet.owned) texture.destroy(true);
     fodderSheets.clear();
     for (const [slot] of portraitSlots) clearActionPortrait(slot);
@@ -265,16 +333,20 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     signal.addEventListener('abort', stop, { once: true });
     return { life, end() { signal.removeEventListener('abort', stop); life.abort(); } };
   }
-  async function bundleFor(speciesId) {
-    if (bundles.has(speciesId)) return bundles.get(speciesId);
+  // One load per species at a time: an entrant walking in asks for its partner's art while another load may be running.
+  const bundleLoads = new Map();
+  function bundleFor(speciesId) {
+    if (bundles.has(speciesId)) return Promise.resolve(bundles.get(speciesId));
+    if (bundleLoads.has(speciesId)) return bundleLoads.get(speciesId);
     const art = dataArenaArtRecord(speciesId);
-    if (!art) return null;
+    if (!art) return Promise.resolve(null);
     const owner = linkedLife();
-    try {
-      const bundle = await loadDataArenaCharacter({ art, PIXI, signal: owner.life.signal });
+    const load = loadDataArenaCharacter({ art, PIXI, signal: owner.life.signal }).then(bundle => {
       bundles.set(speciesId, bundle); bundleLives.set(speciesId, owner);
       return bundle;
-    } catch (error) { owner.end(); throw error; }
+    }, error => { owner.end(); throw error; }).finally(() => bundleLoads.delete(speciesId));
+    bundleLoads.set(speciesId, load);
+    return load;
   }
   function releaseBundle(speciesId) {
     try { bundles.get(speciesId)?.dispose?.(); } catch (error) { console.warn('WORLD_MAP_BUNDLE_RELEASE', error); }
@@ -315,6 +387,9 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   const art = {
     speciesOf,
     ready: unit => bundles.has(speciesOf(unit)),
+    // A body that should wear its own species' art and does not have it yet (an entrant who walks in mid-zone):
+    // the scene rebuilds it once the art is in (WORLD_SIXTEEN_20261218).
+    pending: unit => unit.kind !== 'TAMER' && unit.kind !== 'RIVAL_TAMER' && !fodderSheets.has(fodderOf(unit)) && !bundles.has(speciesOf(unit)),
     bodyOf(unit) {
       if (unit.kind === 'TAMER' || unit.kind === 'RIVAL_TAMER' || fodderSheets.has(fodderOf(unit))) return null;
       const bundle = bundles.get(speciesOf(unit)) ?? bundles.get(FALLBACK_SPECIES.MINION);
@@ -322,6 +397,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       const actor = bundle.createActor({ side: 'main', animation: 0, reducedMotion: false });
       return { actor, sprite: actor.sprite };
     },
+    /** A body that left the zone for good. */
+    forget(id) { fodderFacings.delete(id); tamerFacings.delete(id); },
     sheetHeight: unit => (fodderOf(unit) ? 30 : null),
     sheetPose: (unit, time) => (fodderOf(unit) ? fodderAttackPose(unit, time) : null),
     sheetTexture(unit, time) {
@@ -331,9 +408,15 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
         fodderFacings.set(unit.id, facing);
         return sheet[facing][fodderRow(unit, time)];
       }
+      // An entrant's partner whose art is still loading shows nothing for that moment: the player's own walker
+      // standing in for it read as a copy of the player (WORLD_SIXTEEN_20261218).
+      if (unit.kind === 'RIVAL_PARTNER') return PIXI.Texture.EMPTY;
+      // Another entrant wears their own walker once it has loaded (the player's stands in for that moment).
+      const walker = (unit.kind === 'RIVAL_TAMER' ? lookSheet(unit.look) : null) ?? tamer;
       const moving = Math.hypot(unit.vx ?? 0, unit.vy ?? 0) > 4;
-      if (moving) tamerFacing = Math.abs(unit.vx) > Math.abs(unit.vy) ? (unit.vx > 0 ? 'R' : 'L') : (unit.vy > 0 ? 'D' : 'U');
-      return tamer[tamerFacing][moving ? [0, 1, 2, 1][Math.floor(time * 8) % 4] : 1];
+      let facing = tamerFacings.get(unit.id) ?? 'D';
+      if (moving) { facing = Math.abs(unit.vx) > Math.abs(unit.vy) ? (unit.vx > 0 ? 'R' : 'L') : (unit.vy > 0 ? 'D' : 'U'); tamerFacings.set(unit.id, facing); }
+      return walker[facing][moving ? [0, 1, 2, 1][Math.floor(time * 8) % 4] : 1];
     }
   };
 
@@ -343,20 +426,9 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     return terrains.get(zone.mapId);
   };
   const fogOf = zone => { if (!fogs.has(zone.mapId)) fogs.set(zone.mapId, createWorldFog()); return fogs.get(zone.mapId); };
-  // A roomy spot near the middle of the start zone, away from every pack.
-  function startPoint(zone) {
-    const ground = terrainOf(zone), packs = zone.spawns?.packs ?? [];
-    let best = null, score = -Infinity;
-    for (let ty = 30; ty < 150; ty += 6) for (let tx = 30; tx < 150; tx += 6) {
-      const x = tx * WORLD_TILE + 8, y = ty * WORLD_TILE + 8;
-      if (!ground.fits(x, y, 24)) continue;
-      const fromPacks = Math.min(400, ...packs.map(pack => Math.hypot(pack.x - x, pack.y - y)));
-      const value = fromPacks - Math.hypot(x - WORLD_ZONE_SIZE / 2, y - WORLD_ZONE_SIZE / 2) * 0.3;
-      if (value > score) { score = value; best = { x, y }; }
-    }
-    return best ?? ground.nearestOpen(WORLD_ZONE_SIZE / 2, WORLD_ZONE_SIZE / 2, 6, 60) ?? { x: WORLD_ZONE_SIZE / 2, y: WORLD_ZONE_SIZE / 2 };
-  }
-  async function enterZone(zone, entry, carry) {
+  // A roomy spot near the middle of the start zone, away from every pack (worldRun.js).
+  const startPoint = zone => worldStartSpot(zone, terrainOf(zone));
+  async function enterZone(zone, entry, carry, given = null) {
     fieldHud.reset(); boonPick.reset(); eventHud.reset();
     zoneMapId = zone.mapId; fodderFacings.clear();
     scene?.dispose(); scene = null;
@@ -367,13 +439,14 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     await ticks(1);
     terrain = terrainOf(zone);
     // `world`: batch 2's AI teams travel between zones and its danger warning points at the nearest way out.
-    battle = createZoneBattle({ terrain, zone, entry, carry, partner, world: run.world, seed: (run.world.seed ^ (run.crossings * 0x9E37)) >>> 0, boonChoice: 'PAUSE', perks, ...(carry ? null : loadout) });
+    // A shared trip's fight is the server's (worldOnline.js); the one-person trip makes its own.
+    battle = given ?? createZoneBattle({ terrain, zone, entry, carry, partner, world: run.world, seed: (run.world.seed ^ (run.crossings * 0x9E37)) >>> 0, boonChoice: 'PAUSE', perks, entrants: carry ? null : tripEntrants, ...(carry ? null : loadout) });
     const moveArt = preloadMoveArt();
     await preloadBodies();
     await moveArt;
     signal.throwIfAborted();
     releaseUnusedBundles();
-    scene = await mountZoneScene({ PIXI, stage, zone, terrain, battle, fog: fogOf(zone), art, zoneName, fx: battleFx, onCollect: collected, signal: zoneLife.life.signal });
+    scene = await mountZoneScene({ PIXI, stage, zone, terrain, battle, fog: fogOf(zone), art, zoneName, fx: battleFx, coinTexture: await coinArt, onCollect: collected, signal: zoneLife.life.signal });
     pick('[data-zone]').textContent = zoneName(zone.mapId);
   }
   async function curtainOver(text, work) {
@@ -388,23 +461,28 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   }
 
   async function begin(entry) {
+    if (server) return beginOnline(entry);
     busy = true;
     pick('.wm-pick').hidden = true;
-    // The hunt's way in (Owner 2026-12-01): its loading dashboard under the 傳送門連線 portal, charged by
+    // A new world every trip (Owner 2026-11-30); ?worldSeed=N replays one.
+    const tripSeed = Number.isSafeInteger(seed) ? seed : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
+    // WORLD_SIXTEEN_20261218: the trip's 16 seats fill first (worldLobby.js) while the world is built behind the board;
+    // then the hunt's way in (Owner 2026-12-01): its loading dashboard under the 傳送門連線 portal, charged by
     // the loading, split open onto the first zone (worldGateFx.js).
-    const portal = openWorldPortal({ host: root, zoneName: zoneName(START_MAP) });
+    const tripRandom = createWorldRandom(tripSeed), lobbyRandom = tripRandom.fork('lobby');
+    const ownLook = tamerChoice?.current?.() ?? WORLD_TAMER_DEFAULT, ownName = String(playerName?.() ?? '').trim();
+    tripEntrants = rollWorldEntrants(tripRandom.fork('entrants'), { locale, taken: { name: ownName, look: ownLook } });
+    let portal = null;
+    let lobby = openWorldLobby({ host: root, player: { name: ownName || T('你'), look: ownLook }, entrants: tripEntrants,
+      times: worldLobbyTimes(lobbyRandom, tripEntrants.length), seats: worldLobbySeats(lobbyRandom, tripEntrants.length),
+      quick: soak || (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false) });
     try {
       partner = { instanceId: entry.instanceId, speciesId: dataArenaArtRecord(entry.speciesId) ? entry.speciesId : FALLBACK_SPECIES.PARTNER,
         profile: entry.instanceId ? profileOf(entry.instanceId) : null, name: entry.name,
         power: entry.instanceId ? powerOf(entry.instanceId) : 1, burst: entry.instanceId ? burstOf(entry.instanceId) : null };
       stage = await ensureStage(stageHost, signal);
-      portal.progress(0.25);
       expansions = await loadExpansions();
-      portal.progress(0.45);
       tamer = await loadTamerSheet(PIXI, chosenTamer()).catch(error => { console.warn('[world map] tamer sheet', error); return placeholderTamer(PIXI); });
-      portal.progress(0.55);
-      // A new world every trip (Owner 2026-11-30); ?worldSeed=N replays one.
-      const tripSeed = Number.isSafeInteger(seed) ? seed : (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
       const world = buildTripWorld(expansions, { seed: tripSeed });
       if (overclock && !soak) { if (!overclockArmed || !overclock.start().ok) overclock.clear(); overclockArmed = false; }
       loadout = tripLoadout(partner) ?? {}; tripId = `w${tripSeed}.${Date.now().toString(36)}`; settled = false;
@@ -415,6 +493,10 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       try { globe = createWorldGlobe({ host: root, world, ticker: stage.app.ticker, zoneName }); }
       catch (error) { console.warn('WORLD_MAP_GLOBE_UNAVAILABLE', error); globe = null; }
       fodderSkins.clear();
+      await lobby.done;
+      signal.throwIfAborted();
+      lobby.dispose(); lobby = null;
+      portal = openWorldPortal({ host: root, zoneName: zoneName(START_MAP) });
       portal.progress(0.65);
       await enterZone(run.zone, run.entry, null);
       stage.app.ticker.add(tick);
@@ -422,7 +504,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       bindInput();
       void portal.open();
     } catch (error) {
-      portal.dispose();
+      lobby?.dispose(); portal?.dispose();
       if (signal.aborted) return;
       console.error('WORLD_MAP_OPEN_FAILED', error);
       pick('.wm-end b').textContent = T('載入失敗，請再試一次。');
@@ -430,12 +512,83 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     } finally { busy = false; }
   }
 
+  // ---- A shared trip (WORLD_ONLINE_20261218, internal test) -----------------------------------------
+  // The wait says only "matching" and how long; the trip's sixteen seats show when it starts. The server runs the
+  // trip: everybody starts even (no supplies, cards, talents or 超頻協議 on a shared trip yet) and it moves the tamer
+  // between zones. What is taken home is paid as the one-person trip pays it.
+  async function beginOnline(entry) {
+    busy = true;
+    pick('.wm-pick').hidden = true;
+    const ownLook = tamerChoice?.current?.() ?? WORLD_TAMER_DEFAULT, ownName = String(playerName?.() ?? '').trim() || T('你');
+    const quick = soak || (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+    let matching = openWorldMatching({ host: root, player: { name: ownName, look: ownLook }, quick }), portal = null;
+    try {
+      partner = { instanceId: entry.instanceId, speciesId: dataArenaArtRecord(entry.speciesId) ? entry.speciesId : FALLBACK_SPECIES.PARTNER,
+        profile: null, name: entry.name, power: 1, burst: null };
+      link = joinWorldTrip({ server, hello: { name: ownName, look: ownLook, partner: { speciesId: partner.speciesId }, locale },
+        kitOf: speciesId => { try { return resolveWorldPartner({ speciesId }); } catch { return null; } } });
+      void link.waiting.then(({ fillBy }) => matching?.waitUntil(fillBy));
+      stage = await ensureStage(stageHost, signal);
+      expansions = await loadExpansions();
+      tamer = await loadTamerSheet(PIXI, chosenTamer()).catch(error => { console.warn('[world map] tamer sheet', error); return placeholderTamer(PIXI); });
+      const start = await link.started;
+      signal.throwIfAborted();
+      const world = buildTripWorld(expansions, { seed: start.world });
+      loadout = {}; perks = null; tripId = `o${start.world}.${Date.now().toString(36)}`; settled = false;
+      run = createWorldRun(world, { startAt: startPoint, startMap: start.mapId });
+      try { globe = createWorldGlobe({ host: root, world, ticker: stage.app.ticker, zoneName }); }
+      catch (error) { console.warn('WORLD_MAP_GLOBE_UNAVAILABLE', error); globe = null; }
+      fodderSkins.clear();
+      await matching.fill(start.board, start.seat);
+      signal.throwIfAborted();
+      matching.dispose(); matching = null;
+      portal = openWorldPortal({ host: root, zoneName: zoneName(run.zone.mapId) });
+      portal.progress(0.65);
+      await enterZone(run.zone, run.entry, null, link.battle);
+      stage.app.ticker.add(tick);
+      hud.hidden = false;
+      bindInput();
+      void portal.open();
+      // QA (the local page only, like the switch itself): what the shared trip's screen holds, read-only.
+      globalThis.__worldOnlineQA = Object.freeze({ get state() { return battle?.state ?? null; }, get zone() { return run?.zone ?? null; }, get busy() { return busy; }, get seat() { return link?.seat ?? null; } });
+    } catch (error) {
+      matching?.dispose(); portal?.dispose();
+      link?.close(); link = null;
+      if (signal.aborted) return;
+      console.error('WORLD_MAP_ONLINE_FAILED', error);
+      pick('.wm-end b').textContent = T('載入失敗，請再試一次。');
+      pick('.wm-end').hidden = false;
+    } finally { busy = false; }
+  }
+  /** The server moved the tamer to `mapId`: the field pulls back into the globe and comes down on the next zone. */
+  async function hopOnline(mapId) {
+    busy = true;
+    battle.step(0, { x: 0, y: 0 });   // the stick lets go: the tamer stands while the next zone loads
+    const from = run.zone.mapId, exit = run.zone.exits.find(way => way.toMap === mapId);
+    const work = async () => {
+      if (exit) run.cross(exit);
+      else run = createWorldRun(run.world, { startAt: startPoint, startMap: mapId });
+      await enterZone(run.zone, run.entry, null, link.battle);
+    };
+    try {
+      if (globe) {
+        globe.update({ at: from, been: run.visited(), marks: run.visited() });
+        await globe.hop({ from, to: mapId, work, reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
+      } else await crossWorldGate(`→ ${zoneName(mapId)}`, work);
+    } finally { busy = false; }
+  }
+
   // ---- Input --------------------------------------------------------------------------------
   const keys = new Set(), stick = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
   const stickView = pick('.wm-stick');
+  // Nothing pressed behind the overview or the leave question may spend a supply or throw a card. The keys and the field
+  // ask here; the HUD's own buttons go inert (see the click handler below), so Tab cannot reach them either.
+  const asking = () => !pick('.wm-overview').hidden || !pick('.wm-leave').hidden;
   const onKey = event => {
-    if (busy || !hud.isConnected || !pick('.wm-overview').hidden) return;
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    // A key let go counts at any time: released behind a card, it must not keep the tamer walking afterwards.
+    if (event.type === 'keyup') { keys.delete(key); return; }
+    if (busy || !hud.isConnected || isChoiceDialogOpen() || asking()) return;
     // The partner fights on its own in this mode (Owner 2026-12-01: the player controls only the tamer). E: burst evolution.
     if (event.type === 'keydown' && !event.repeat && key === 'e') { battle?.burst?.(); return; }
     // 1 2 3 pick a boon while the choice is open (they use supplies otherwise).
@@ -449,10 +602,10 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     if (event.type === 'keydown' && !event.repeat && battle && fieldHud.key(key)) return;
     if (!['w', 'a', 's', 'd', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(key)) return;
     event.preventDefault();
-    if (event.type === 'keydown') keys.add(key); else keys.delete(key);
+    keys.add(key);
   };
   const onPointerDown = event => {
-    if (busy || event.target.closest('button, .wm-overview, .wm-end')) return;
+    if (busy || asking() || event.target.closest('button, .wm-overview, .wm-end')) return;
     if (boonPick.open) return;
     // A lifted card goes where the field is tapped.
     if (fieldHud.tapField(event)) return;
@@ -498,9 +651,16 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     const action = event.target.closest('[data-action]')?.dataset.action;
     if (!action) return;
     // Walking away mid-trip ends it like the hunt does: behind the gate, on a result (what is carried is lost).
+    // One press on ✕ used to do that at once (2026-12-18 play test: 59, 18 and 18 ◆ gone on a mis-tap), so the
+    // trip stops on a card that names what is carried and the leaving key says what it costs.
     if (action === 'leave') {
-      if (battle?.state.status === 'RUNNING' && !busy && !soak) { settleTrip('ABANDONED'); endTrip('ABANDONED', battle.summary?.() ?? null); }
+      if (battle?.state.status === 'RUNNING' && !busy && !soak) askLeave();
       else if (!ending) void close();
+    }
+    else if (action === 'stay') pick('.wm-leave').hidden = true;
+    else if (action === 'leave-now') {
+      pick('.wm-leave').hidden = true;
+      if (battle?.state.status === 'RUNNING' && !busy && !soak) { battle.quit?.(); settleTrip('ABANDONED'); endTrip('ABANDONED', battle.summary?.() ?? null); }
     }
     else if (action === 'burst') battle?.burst?.();
     else if (action === 'bank') battle?.bank?.();
@@ -514,7 +674,17 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
       pick('.wm-overview').hidden = false;
     }
     else if (action === 'close-overview') { pick('.wm-overview').hidden = true; pick('.wm-overview').classList.remove('wm-overview--globe'); globe?.hide(); }
+    hud.inert = asking();
   }, { signal });
+
+  function askLeave() {
+    const carried = Math.max(0, Math.floor(battle.state.coins ?? 0)), panel = pick('.wm-leave');
+    setCoinText(pick('[data-leave-carry]'), T('帶在身上 ◆{n}', { n: carried }));
+    setCoinText(pick('[data-action="leave-now"]'), carried > 0 ? `${T('離開')}・${T('失去 ◆{n}', { n: carried })}` : T('離開'));
+    panel.hidden = false;
+    cueKey(panel, 'denied');
+    pick('[data-action="stay"]').focus({ preventScroll: true });
+  }
 
   // ---- Overview map (Owner's reference: a grid of areas, each with its name) -------------------
   function drawOverview() {
@@ -612,13 +782,15 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   function endTrip(result, summary) {
     if (ending) return;
     ending = true; busy = true;
-    void closeWorldTrip({ result, summary, leave: () => close() }).catch(error => { console.error('WORLD_MAP_END_FAILED', error); void close(); });
+    // The plate says what came home, so it waits for the save; a player who gives up on it leaves without the plate.
+    void askUntilPaid().then(paid => (paid ? closeWorldTrip({ result, summary, leave: () => close() }) : close())).catch(error => { console.error('WORLD_MAP_END_FAILED', error); void close(); });
   }
-  let impactReadyAt = 0;
+  let impactReadyAt = 0, artCheckAt = 0;
   function tick(ticker) {
     if (closed || busy || !battle || !scene) return;
     const dt = Math.min(ticker.deltaMS, 100) / 1000, state = battle.state;
-    if (!pick('.wm-overview').hidden) return;  // the overview pauses the trip
+    if (link && asking()) battle.step(dt, { x: 0, y: 0 });  // a shared trip goes on behind them: the tamer stands there
+    if (!pick('.wm-overview').hidden || !pick('.wm-leave').hidden) return;  // the overview and the leave question pause the trip
     battle.step(dt, inputVector());
     const events = battle.takeEvents();
     for (const event of events) {
@@ -638,6 +810,8 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
         if (event.type === 'BURST_START') cueKey(hud, 'world-burst');
         void preloadBodies();
       }
+      // An entrant who walks in brings a partner this zone has not loaded yet.
+      else if (event.type === 'RIVAL_ENTER') void preloadBodies().catch(error => console.warn('[world map] entrant art', error));
       else if (event.type === 'DODGE') dodgeTotal = Math.max(0.1, event.readyAt - state.time);
       else if (event.type === 'DODGE_BLOCKED') { const key = pick('[data-action="dodge"]'); shakeKey(key); cueKey(key, 'denied'); }
     }
@@ -646,9 +820,24 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     fieldHud.frame(state, events, dt);
     boonPick.frame(state);
     eventHud.frame(state, events);
-    if (state.status === 'RUNNING') {
+    if (link) {
+      // A shared trip: the server moves the tamer between zones; the screen follows (and loads who walks in).
+      if (state.status === 'RUNNING' && state.mapId && state.mapId !== zoneMapId) {
+        void hopOnline(state.mapId).catch(error => { if (!signal.aborted) console.error('WORLD_MAP_CROSS_FAILED', error); });
+        return;
+      }
+      if (performance.now() > artCheckAt) {
+        artCheckAt = performance.now() + 500;
+        if (state.enemies.some(unit => art.pending(unit) && !bundleLoads.has(speciesOf(unit)))) void preloadBodies().catch(error => console.warn('[world map] entrant art', error));
+      }
+    } else if (state.status === 'RUNNING') {
       const step = run.check(state.tamer.x, state.tamer.y);
-      if (step) void crossTo(step).catch(error => { if (!signal.aborted) console.error('WORLD_MAP_CROSS_FAILED', error); });
+      if (step) {
+        void crossTo(step).catch(error => { if (!signal.aborted) console.error('WORLD_MAP_CROSS_FAILED', error); });
+        // The crossing lets go of this zone's scene at once when its transition starts on this frame; the HUD
+        // and the minimap below belong to the next zone's first frame (2026-12-18: `drawMinimap` of null, 2 in 6).
+        return;
+      }
     }
     hudClock -= dt;
     if (hudClock > 0) return;
@@ -671,7 +860,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     }
     const out = state.extraction, panel = pick('.wm-extract');
     panel.hidden = !out?.open;
-    if (out?.open) pick('[data-extract-text]').textContent = T('帶在身上 ◆{n}', { n: state.coins });
+    if (out?.open) setCoinText(pick('[data-extract-text]'), T('帶在身上 ◆{n}', { n: state.coins }));
     pick('[data-banked]').textContent = state.banked?.coins ?? 0;
     pick('.wm-banked').hidden = !(state.banked?.coins > 0);
     scene.drawMinimap(pick('.wm-minimap').getContext('2d'));

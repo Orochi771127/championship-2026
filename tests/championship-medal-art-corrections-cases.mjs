@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {inflateSync} from 'node:zlib';
 import {originalMedalArt} from '../src/championship/presentation/completedOriginalUi20261007.js';
 import {medalCollection} from '../src/championship/app/medalCollection.js';
+import {PUBLIC_PLAYTEST_BASE} from './lib/publicPlaytestUrl.mjs';
 
 const root=new URL('../',import.meta.url);
 const read=path=>readFileSync(new URL(path,root));
@@ -12,7 +13,7 @@ const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const source=JSON.parse(read('assets/production/original-ui-intake-20261007/manifest.json'));
 const corrections=JSON.parse(read('assets/production/medal-name-corrections-20261014/manifest.json'));
 const local='http://127.0.0.1:8766/championship.html';
-const approved='https://orochi771127.github.io/championship-2026/';
+const approved=PUBLIC_PLAYTEST_BASE;
 const changed=[3,7,8,10,11,13,14,15,16,22,25,29,31,32,35,36,37,38,42,43,44,45,47,49,52,54,55,56,57,58,59];
 const original=id=>source.medals.find(m=>m.titleId===id);
 

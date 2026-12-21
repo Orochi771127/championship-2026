@@ -1,5 +1,128 @@
 # Championship Owner Direction
 
+<!-- record-id: ADDRESS_SWITCHES_LOCAL_20261220 -->
+## 2026-12-20 — Switches in the address count on this computer only
+
+Owner: 「關掉並更新」, 「接著關掉」, 「一起關掉」, 「都關掉」. A link must not give a player money, rank, hidden modes, weaker rivals or other rules.
+
+- These answer on `localhost`, `127.0.0.1` and `[::1]` only; every public address ignores them: `?qa=unlock`, `?presentation=developer`, `?modes=all`, `?clock=native`, `?arenaAi=`, `?mode=`, `?relay3v3=`, `?relaySide=`, `?moveSystem=`, `?arenaSeed=` and every `?battle…=` switch (`battleAi`, `battleCast`, `battleTaxonomy`, `battleBurst`, `battlePolicy`, `battleFx`, `battleArt`). Earlier records that offer one of them for comparison mean a local page.
+- Other keys are still read at a public address, because none of them gives a reward. Examples: display fallbacks (`responsiveLayout`, `gateMode`, `moveVfx`, `tacticRecord`, `juicy`), art review keys, `?worldMap=0` (hides the world map entry), `?playtest=1` (a download of the player's own record), `?arenaQa=1` (read only), `?worldSoak=1` (a measurement trip: the tamer cannot fall, and it pays nothing) and the analytics keys.
+- `?ranchExpansion=prototype` is also still read. Its free expansion button cannot appear with today's ranch, and the ranch refuses the gift. Close it before any change to that ranch layout.
+- Saves that already gained from a switch are left alone.
+
+<!-- record-id: FOUNDER_ECONOMY_20261220 -->
+## 2026-12-20 — Launch prices: smaller coin bags, the two royal cages by pulls only, one prize per title
+
+Owner: 「為什麼皇家牧場跟星際動物園會用合成就可以得到啊？這個我想要改掉耶」, 「抽獎卷也很好拿，所以不用送啊，就是讓他們去抽」, 「不用調就是那個本來就是比較難拿的」, 「我也希望金錢包的金幣量也調低一點」, 「3分之一」, 「百元禮包，不要送皇家牧場啦」.
+
+- The royal ranch and the stellar zoo leave the furnace. They come out of premium pulls only, at the same odds, and nothing is given after a number of pulls.
+- The four coin bags hold 10,000 / 20,000 / 50,000 / 150,000 Bits. The second is now 「位元幣中錢袋」.
+- The founder box holds 1,000 diamonds, 10 gacha tickets, one feed core, one clean core and its own brag card frame. No royal ranch.
+- The brag card of a tamer who holds the box wears that frame, with 「創始馴獸師」 on its plate. The Owner left the choice between three frames to the implementer; the gold and blue one is used, the other two are kept for later.
+- A title pays its prize once. A title already won can be fought again with no entry fee and no prize.
+- The 18-star zone chest pays 300 diamonds.
+- Contract: `docs/contracts/championship/FOUNDER_ECONOMY_20261220.json`. Payment for the box is not decided and not part of it.
+
+<!-- record-id: OPENING_REPLAY_20261219 -->
+## 2026-12-19 — The New Game opening: last tournament's replay, a phone call, a world made of photos and wishes
+
+Owner: 「聲音跟劇情好像沒有搭配得上，然後貓咪他是透過手機來跟你聯絡，所以不知道為什麼會有門」, 「一開始看到的那些圖還有角色都不是現在這個玩家固定搭配的夥伴…真正屬於你的搭檔是後面給的那一顆蛋」, 「直接說啊，那是他們的暗號就好了，就是那個對話有點不像自然語言」, 「大家在網路上留著這些照片跟許下的心願就慢慢匯聚成這個…世界的地方，世界而不是長成拍檔」.
+
+- Canon: photos and wishes people left online gather into a **world**. Partners live in that world; they do not grow out of photos.
+- The creatures in the first pages are another tamer's, in the replay of the last tournament. The player's partner is the egg given later, and its two taps become their own signal.
+- Ai-chan reaches the player by phone. There is no door anywhere, and every sound belongs to what the page shows.
+- 「啊！那是他們的暗號！」 is the Owner's line. Dialogue is spoken language, two short lines a page.
+- Made with Codex (gpt-6.3-astra): layered match pictures, the world, nine photos, three wishes (`match-replay-r1-20261219`), the effects layer `app/openingStoryFx.js`, fourteen sounds (`original-opening-sfx-r1`, CC0 recordings plus in-house synthesis) and a native-reader pass over English, Japanese, Thai and Vietnamese.
+- `app/openingStoryScenes.js` draws the pages, `app/openingSound.js` says which page plays which sound. Reduced motion ends every page on its finished picture. Mute and the sfx volume apply; a missing sound or picture never holds a page.
+
+<!-- record-id: DEX_ONE_VIEW_KEY_20261219 -->
+## 2026-12-19 — The Dex picture has one small key: illustration or ranch look
+
+Owner: 「圖鑑的高清立繪跟時機動作可以改成一個按鈕嗎？一般都是保持高清立繪」, 「叫牧場模樣好了，切回只有牧場模樣的待機動作不用其他的動作，然後再按一下就換回高清立繪然後保持一個按鈕的大小，不用分成兩半的感覺」, 「現在的按鈕就是太長，然後又太大顆了…一般小按鈕就好」.
+
+- The detail opens on the illustration. 「牧場模樣」 swaps it for the partner's idle seen from above; the same key then reads 「高清立繪」 and swaps back.
+- Idle only: the turn key and the walk, attack and cheer keys of 2026-10-28 are gone from the Dex. The motion data stays, the battle and story screens use it.
+- The key is a small pill in the picture's lower right corner, the same size for both names, with a 44 px touch target round it.
+- Names in the other languages are our translation: Ranch look / HD art, 牧場での姿 / イラスト, ลุคในฟาร์ม / ภาพ HD, Ở trang trại / Ảnh HD.
+
+<!-- record-id: STAGE_NAMES_20261218 -->
+## 2026-12-18 — The four growth stages get new names, in every language
+
+Owner: 「幼年期I能不能全遊戲改成初生體，幼年期II改成幼生體，成長期改成 成長體，成熟期改成成熟體，你先盤點…要全部不要漏掉的來改動，包含其他語言的」. It replaces the old stage names wherever the game shows them: Dex, partner list, shop, hunt radar and analyzers, 3v3 arena, title matches, journey, cyber dungeon, capsule bag, help, evolution show.
+
+| Generation | 繁中 | 日本語 | English | ไทย | Tiếng Việt |
+|---|---|---|---|---|---|
+| 1 (was 幼年期Ⅰ) | 初生體 | 初生体 | Hatchling | ร่างแรกเกิด | Sơ sinh |
+| 2 (was 幼年期Ⅱ) | 幼生體 | 幼生体 | Youngling | ร่างเยาว์วัย | Ấu thể |
+| 3 (was 成長期) | 成長體 | 成長体 | Junior (kept) | ร่างเติบโต | Thiếu niên (kept) |
+| 4 (was 成熟期) | 成熟體 | 成熟体 | Prime (kept) | ร่างโตเต็มที่ | Trưởng thành (kept) |
+
+- The Owner chose the Traditional Chinese names; the other languages are our translation of them. Simplified Chinese follows by itself.
+- Text that meant both young stages now names both (「初生體與幼生體」); the radar and the battle texts, where one name must do, say 幼生體.
+- A partner with no race yet showed 「種族：幼生」, which now reads like a stage: it says 「未定」, as the faction beside it does.
+- Names only: no rule, number or save field changed. Records, reports and code comments from before this date keep the old words.
+- `tests/championship-stage-names-cases.mjs` fails when an old name comes back in any shown text.
+
+<!-- record-id: RANCH_AWAY_TIME_20261218 -->
+## 2026-12-18 — Partners' time goes on while the player is away
+
+Owner, with a phone screenshot of every partner asleep at 16:13: 「為什麼下午4:13這些夥伴還會再睡覺嗎？」, then 「玩家的夥伴的時間。在玩家沒有上線的時候也可以照常計算嗎？」. The Owner approved the proposal below with 「嗯 好做完後自我審查沒問題就合併更新到正式站cyberpartnergame.com」. OWNER_APPROVED_ADAPTATION; it replaces the rule of 2026-11-02 that only growth counts offline, and only up to twelve hours.
+
+Cause: the ranch runs only on its own screen. A partner asleep when the game closed kept its full tiredness and started the same sleep over on every opening.
+
+| Time away from the ranch (game closed, background, hunt, battle, other screens) | Rule |
+|---|---|
+| Growth | counts in full to the end of the stage; the evolution waits for the player |
+| Sleep | runs out and comes back on the ranch's own clock and the 22:00-07:00 nap |
+| HP, TP, stress | the slow HP recovery counts; infirmaries and the hot spring keep treating |
+| Hunger | counts, but stops at the hungry bubble (satiety 2) |
+| Food left out | unchanged: at most twelve hours |
+| Sickness, collapse, death, droppings, training, affection, journal rewards | never |
+
+Code: `raising/realtimeAwayTime.js` (the rules) and `catchUpRanch` in the app. The time is the device's own; a server clock for signed-in players is a separate step that needs its own yes.
+
+Same day, same approval: the ranch dock stays hidden until the ranch is mounted (its unstyled square keys used to flash on opening), and the brag card says CYBER PARTNER: TOURNAMENT instead of the project's working name.
+
+<!-- record-id: STORY_STOP_BLEED_20261218 -->
+## 2026-12-18 — Story mode: Ai-chan opens the story map, continuity holes closed
+
+Second batch of the same 12-18 diagnosis (record `OPENING_REWRITE_20261218` below). Story mode is delegated (ask only about plot); nothing here changes where the plot goes.
+
+- **The story map's first three cells.** The prologue cell replayed the old world-origin lore and the first-resonance cell had NAVI order a player who may be fifty hours in to feed the partner. The prologue now replays the opening's call (「外面有人嗎？」 … 叩、叩 … 「有。」); Ai-chan, in the form the player chose, speaks NAVI's lines in all three cells and teaches the two-tap signal instead of the feeding order. Card titles and summaries follow.
+- **Part one to part two.** Part one ends before the promised local final against Rin, yet part two called the player 「地方冠軍」. Now the final was called off after the evacuation, Rin is 「先記著」, and everyone who held the evacuation line was invited to the regional cup.
+- **Subaru's partner has a name: 小金平** (en/vi Konpei, ja こんぺい, th คนเป), after the star candy it steals. The scoreboard now eats that name in the quarter-final, and Subaru calls it back by it.
+- **Choices are heard.** Chapter 11's thanks no longer credits only 「喊停」, whichever option was picked. Chapter 5's two answers to Hush each get the partner's own line before they meet.
+- **Smaller:** the part-two side story no longer says the train doors are not open yet; 「贏球」 → 「贏」; the AIN_9 teaser asks instead of telling what is in the pipes.
+
+Left for the scene batch: part three's fifth request (the gears) still comes after the purge deadline.
+
+<!-- record-id: OPENING_REWRITE_20261218 -->
+## 2026-12-18 — The New Game opening follows one distress call
+
+Owner, after playing a new game from the start: 「故事寫得好爛…一點都不吸引人也沒故事性」. A read-only diagnosis by three agents (Codex reading as a first-time player and scoring each part, Antigravity, Claude) agreed that the first fifteen minutes are the weakest part: the world's origin is explained four times, the three-faction page scored 2/10, and the first moment with feeling (the distress call, the partner reaching out) is buried a page later. Owner, asked whether the protected prologue and letters may be rewritten: 「可以重寫開場」.
+
+Scope of that permission: the New Game story pages (`text/aiChanStoryText.js`), the welcome and gift letters (`text/openingStoryText.js`) and the egg-chooser hint. The 80-second `background.mp4`, Ai-chan's portraits, the title, the menu and the title film are not part of it and are unchanged.
+
+As built: the eight sections keep their video beats in order. 「外面有人嗎？」 drifts down the net, becomes a light that grows ears and waits; the Noise makes things forget their names; the phone knocks, the player answers, Ai-chan (the receptionist) opens the door and slips 「歡迎回來」 before correcting herself (paid off in part three); the partner taps the player's palm twice; the four-yearly tournament is the way to keep its name. The letters carry the knock: the entry form arrives, the gift box knocks, the egg is knocking its shell. The factions are left to part one. Five locales; zh-Hans derived.
+
+Not in this record: the story-mode fixes (old NAVI rift nodes, continuity holes) and the part-one scene pass are separate batches. Parts four and five stay held.
+
+<!-- record-id: ARENA_RECORD_IN_SAVE_20261217 -->
+## 2026-12-17 — The 3v3 record and the evolution goals follow the account
+
+Owner: 「幫我把整個連線都做好喔，你都有自我審查過了嗎？包含 3v3 data arena 跟大地圖模式？」, after 「綁定之後不管從哪個裝置登錄他都會切到同一個遊戲進度」 (2026-12-16).
+
+What was checked, mode by mode:
+
+| Mode | Where its progress was | Result |
+|---|---|---|
+| World map | in the save (`progression.worldSurvival`) | already followed the account; a trip in progress is never saved, on any device |
+| 3v3 Data Arena | its own device key (`championshipModernSave:dataArena:v1`) | rank points, wins, chosen moves and team stayed behind on the old device: moved into the save |
+| Evolution goal of a partner | its own device key, outside the storage guard | moved into the save |
+| Screen shake, quality, touch layout, language, volume | device keys | stay on the device on purpose |
+
+`OWNER_APPROVED_ADAPTATION`: `progression.arenaRecord` and `progression.evolutionPins`, both optional. A rank an older build kept on a device moves into that device's save with the next change; a new game, or an account's save taken over, starts without it. Contract: `docs/contracts/championship/ARENA_RECORD_IN_SAVE_20261217.json`. Code: `contracts/productArenaRecord.js`, `app/arenaRecordPort.js`. Tests: `championship-arena-record-save-cases.mjs`, `championship-cloud-modes-browser.cjs` (two devices, one account, inside 3v3 and inside a world map trip).
+
 <!-- record-id: RANK_UP_CEREMONY_20261216 -->
 ## 2026-12-16 — Rank-up ceremony wherever the rank rises
 
@@ -333,7 +456,7 @@ Owner: 「個性影響對戰中Ai的行為跟判斷如何？」; on the proposal
 `OWNER_APPROVED_ADAPTATION`, trial (PB) 3v3 rules (`src/championship/modes/dataArena/dataArenaPersonality.js`):
 
 - **Personality = how the AI plays, never its numbers.** The player's partner uses its own word 018 in auto play (manual play is untouched; a trainer call-out still goes first); each rival rolls one from the match seed (stable on a replay) and the screen names it when it steps in (「熱血：貼身猛攻」). 坦率 standard; 任性 only its two favourite moves; 急躁 acts at once, closes to 180 px, never hides; 悠閒 slow, keeps 55 % TP, stands off; 熱血 closes to 120 px and walks in before attacking, all in below 40 % HP; 冷靜 dodges and guards most, answers the foe's own move at once; 大膽 presses to 150 px, rarely dodges or guards; 膽小 keeps 320 px, dodges a lot, runs to 460 px below 35 % HP. No damage, speed, TP or RNG knob exists.
-- **No difficulty chips.** The AI follows the tamer rank: ranks 0–2 easy, 3–6 normal, 7–9 hard bands, the rival's skill 0.55 + 0.05 a rank. `?arenaAi=easy|normal|hard` pins a band for QA.
+- **No difficulty chips.** The AI follows the tamer rank: ranks 0–2 easy, 3–6 normal, 7–9 hard bands, the rival's skill 0.55 + 0.05 a rank. `?arenaAi=easy|normal|hard` pins a band for QA (since 2026-12-20 on this computer only).
 - **Resistances in the 3v3.** Each of the five resistances takes up to 10 % off a hit of its two elements (`TAXONOMY_RESISTANCE_AXES`); the rival at its own raising share in all five.
 - Measured with `node scripts/qa/arena-personality-measure.mjs` (same seeds, rivals neutral or mirrored): 熱血 and 大膽 spend about twice 坦率's time within 200 px; 膽小 hurt stands furthest; 任性 casts least and uses the fewest moves; 冷靜 makes the most perfect dodges; 大膽 and 悠閒 dash least.
 
@@ -448,7 +571,7 @@ Batch 1, CORE_LOOP_ENTRIES_20261130:
 
 - The cyber dungeon, the challenge waves and the practice series leave the Journey row; the dungeon pillar leaves the battle menu; the partner card's practice shortcut goes with it.
 - Their rules, saves and tests are unchanged. A challenge run, its unread debrief or a practice series that is still open keeps its tab until the player finishes it, so nothing is settled for the player.
-- `?modes=all` shows every entry again.
+- `?modes=all` shows every entry again (since 2026-12-20 on this computer only; a public address ignores it).
 - The story still uses the wave controller for its battle nodes. The feed tab stays until the crystals have another place.
 
 Code: `src/championship/contracts/productJourney.js` (`RETIRED_JOURNEY_TABS`, `retiredJourneyTabs`, `journeyTabShown`), `src/championship/app/journeyScreen.js`, `src/championship/app/main.js`, `src/championship/app/vs5Screens.js`; test `tests/championship-core-loop-entries-cases.mjs`.
@@ -1571,8 +1694,8 @@ OWNER_APPROVED_ADAPTATION. ROM growth, hatch and evolution functions and tables 
 - Unlock conditions are the former evolution conditions; former lifetime-only routes use the standard ones (tier 1: race counter ≥ 30 and 8 battles; tier 2: race counter ≥ 60, 16 battles, win 50%). SSR metals unlock a tier-1 form, UR metals a tier-2 form; three shards of one family fuse into the next rarity.
 - Opponents that were 覺醒體/究極體 start as the 成熟期 that bursts into the same form; the five title fixtures restricted to 覺醒體/究極體 accept a 成熟期 with that tier unlocked. Hunts no longer spawn 覺醒體 (each entry becomes a 成熟期 that bursts into it); capturable species absent from every map are placed by element, race and gate fee.
 - Saves: a partner that is already 覺醒體/究極體 returns to its 成熟期 ancestor with that form unlocked.
-- Real time (same day): natural growth to 成熟期 takes about 1.5 days, offline included up to 12 hours; offline never causes sickness, hunger or death.
-- Real-time clock (REALTIME_V1, `src/championship/time/realtimeClock.js`; Owner 2026-11-02 「時間要改成跟現實世界一樣」「取消快轉」): the ranch clock is the device's local time and the calendar keeps eight days a season (about eight real days). No 22:00 day end; 22:00-07:00 is a night nap in which a touch, feeding or treatment wakes a partner for ten minutes, and the End Day entry becomes 「讓拍檔休息」. Age runs at 0.5 / 0.8 / 0.533 / 0.1 native units a second for egg / 幼年期 I / 幼年期 II / 成長期 (about 2 min / 30 min / 3 h / 32 h), 0.05 from 成熟期 for care pacing. A hunt keeps its own 480-hunt-minute countdown. Up to 12 hours count while closed, as age only and never past the end of a stage, so an evolution waits for the player. The field is lit for morning / day / dusk / night. `?clock=native` keeps the fast clock; tests and harnesses default to NATIVE.
+- Real time (same day): natural growth to 成熟期 takes about 1.5 days, offline included up to 12 hours; offline never causes sickness, hunger or death. (The offline part is replaced by `RANCH_AWAY_TIME_20261218`.)
+- Real-time clock (REALTIME_V1, `src/championship/time/realtimeClock.js`; Owner 2026-11-02 「時間要改成跟現實世界一樣」「取消快轉」): the ranch clock is the device's local time and the calendar keeps eight days a season (about eight real days). No 22:00 day end; 22:00-07:00 is a night nap in which a touch, feeding or treatment wakes a partner for ten minutes, and the End Day entry becomes 「讓拍檔休息」. Age runs at 0.5 / 0.8 / 0.533 / 0.1 native units a second for egg / 幼年期 I / 幼年期 II / 成長期 (about 2 min / 30 min / 3 h / 32 h), 0.05 from 成熟期 for care pacing. A hunt keeps its own 480-hunt-minute countdown. Up to 12 hours count while closed, as age only and never past the end of a stage, so an evolution waits for the player. The field is lit for morning / day / dusk / night. `?clock=native` keeps the fast clock (since 2026-12-20 on this computer only); tests and harnesses default to NATIVE.
 - Awakening raising (Owner 2026-11-02, approving the awakening plan with his decisions: 「不要剝奪玩家養成更高階的型態的樂趣」; then 「後台自己有這些資料，但是玩家他們要能夠理解的」): burst forms are raised on the ranch and learned in a first-awakening ceremony there (tap the crest that glows from 80 % and flashes at 100 %; hex shell, then the learned card; a tier-2 form plays through its tier-1 form), registered in the encyclopedia and shown on the ranch for ten minutes; a learned look can be kept on the ranch at any time. No tamer rank gate. Progress = the form's own conditions plus item energy: shards +8/+15/+25 %, SSR metals +50 % (tier 1) / +30 % (tier 2), items at most 60 %; a UR metal fills the form and lifts its rebirth gate. Rebirth keeps learned forms; core-transcendence stars (bond ≥ 80 and one SSR/UR metal each, at most five) count as rebirths; the account remembers learned forms and halves their point and battle thresholds. Battle: the player's partner waits for the player's call when its gauge is full (six seconds at most, at once below 30 % HP); damage taken below 30 % HP fills the gauge ×1.5, bond adds up to 20 %; opponents warn from 80 %; bloodline colours and perks (艾瑪 gauge +20 %, 貝塔 no weakness, 時晶 +4 s, 時鋼 heal 15 %, 時輪 quicker cooldowns/actions, 星核 multiplier +0.1). Real-time ranch training: entering cages trains at most once per five minutes, staying trains every five minutes, a battle or hunt adds one (a minute after the last at the earliest); each point family's best cage gives +10. Players read one progress bar and one or two plain hints per form (where to train, battles left, stars needed), never the raw conditions. The relay uses each ranch partner's own learned form and bloodline.
 - Gacha metal health fixes (Owner 2026-11-02 「修」 after an item health check): the bag's metal note follows the awakening rules (on a 成熟期 「催化進化」 adds awakening energy: shards +8/15/25 %, SSR metals +50 %, tier 2 +30 %, items stop at 60 %, a UR fills it and waives the rebirth gate) instead of the old SSR/UR unlock wording; near the 60 % cap a metal's button and receipt show what it really adds; the metal card names the bloodline it inscribes with its perk (超新星金屬 → 「星核：爆裂威力更強」).
 - Art-only originals in the Dex (Owner 2026-11-03 「A」: show their data; then 「把角色美術，跟雷霆戰狼（覺醒體）的覺醒體拿掉，然後也是幫他們重新分配命名，就是雷霆戰狼系列的」): the six without motion art (B215, AW52, AW53, UL40, UL41, UL42) show their planned faction/race/element, height and weight, moves (five-language names in product-species-originals) and planned evolution/awakening links, marked 「動作圖製作中，暫未開放取得」; they are still not obtainable, raised or fought, and no previews play. The separate 「角色美術」 filter is gone; they sit in their own stages. The thunder wolf line is renamed B215 閃電崽, GR41 迅雷貓狼, MA69 雷霆戰狼, AW53 雷刃狼王, UL40 天雷霸狼.

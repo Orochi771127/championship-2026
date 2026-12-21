@@ -226,13 +226,7 @@
     },
     {
       "path": "assets/production/scene-music-r1/manifest.json",
-      "sha256": "a04981ffb43b9c8c849538e546a0bdd9d4acbd68b9c359ba7cbad33a9e3a6d06",
-      "role": null,
-      "type": "AUTHORING_ONLY"
-    },
-    {
-      "path": "assets/production/system-backgrounds-r1/manifest.json",
-      "sha256": "18dcdae5a93dc3a5a1976676927ce6ed9e91c85737dadbcffdd62802923d824a",
+      "sha256": "c1e7b75b6867d58a186a6fb8d0057950960007ce26d8e87de362b1a9e5843bf0",
       "role": null,
       "type": "AUTHORING_ONLY"
     },

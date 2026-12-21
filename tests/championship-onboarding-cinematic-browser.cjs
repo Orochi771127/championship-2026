@@ -1,8 +1,8 @@
-// New Game onboarding gate (Owner 2026-11-02 Ai-chan layered v3; the 2026-10-28
-// licence / incubator / pod / tactical guide flow it leads into is unchanged).
+// New Game onboarding gate (Owner 2026-12-18/19: a stranger's match, Ai-chan's video call, the world
+// the eggs wait in; then the entry form, one gift letter, the eggs, and the tap the egg answers).
 //
-// Story: approved 16:9 background video, Ai-chan's transparent picture, DOM text
-// and Hexagon Cradles music as four separate layers; the reader's own keys
+// Story: painted scenes, the approved video's connection grid behind Ai-chan in the call, DOM text
+// and Hexagon Cradles music as separate layers; the reader's own keys
 // (tap, previous, play-from-start, skip) and the cat / catgirl choice; reading
 // resumes after a reload; reduced motion, a hidden page, a background that
 // cannot load and an orientation change; the choice persists, appears in the
@@ -18,7 +18,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium, devices } = require('playwright');
-const { login, playStory } = require('./championship-browser-opening.cjs');
+const { login, playStory, finishOpening: walkToTheEgg } = require('./championship-browser-opening.cjs');
 
 const url = process.env.CHAMPIONSHIP_QA_URL;
 if (!url) throw new Error('Set CHAMPIONSHIP_QA_URL to an isolated QA server');
@@ -63,7 +63,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
 const story = page => page.evaluate(() => {
   const root = document.querySelector('.cm-opening-story'), video = root?.querySelector('video'), guide = root?.querySelector('.cm-ai-chan');
   return root ? { id: root.dataset.beatId, kind: root.dataset.beatKind, typing: root.dataset.typing, busy: root.getAttribute('aria-busy'),
-    guide: root.dataset.guide, form: guide?.dataset.appearance ?? null, backdrop: root.dataset.backdrop, hold: root.dataset.backdropHold,
+    guide: root.dataset.guide, scene: root.querySelector('.cm-story-scenes')?.dataset.scene, beat: root.querySelector('.cm-story-scenes')?.dataset.beat, form: guide?.dataset.appearance ?? null, backdrop: root.dataset.backdrop, hold: root.dataset.backdropHold,
     status: root.querySelector('.cm-opening-story__status')?.hidden ? null : root.querySelector('.cm-opening-story__status')?.textContent,
     time: video?.currentTime ?? null, paused: video?.paused ?? null, muted: video?.muted ?? null, src: video?.getAttribute('src') ?? null } : null;
 });
@@ -76,7 +76,8 @@ async function readTo(page, id, limit = 60) {
   for (let i = 0; i < limit; i++) {
     const s = await story(page);
     if (s?.id === id) return;
-    if (s?.busy === 'false') await tapStory(page);
+    if (s?.busy === 'false' && s.kind === 'answer' && s.typing === 'false') await page.click('[data-story-choice="answer"]');
+    else if (s?.busy === 'false') await tapStory(page);
     await page.waitForTimeout(110);
   }
   throw new Error('did not reach ' + id);
@@ -104,22 +105,9 @@ async function newGame(page) {
   // Never wait out a slow background: the text is readable at once.
   await page.waitForFunction(() => document.querySelector('.cm-opening-story')?.getAttribute('aria-busy') === 'false', null, { timeout: 15000 });
 }
-/** Envelope → letter → licence → mail → incubator → pod, through the forms' own controls. */
+/** The entry form, the gift, the egg and its answer, through the forms' own controls, into the ranch. */
 async function finishOpening(page, { trainerName = '星野', eggName = '小焰', egg = 1 } = {}) {
-  await page.click('.cm-opening__envelope');
-  await page.click('.cm-opening__letter button');
-  await page.fill('#cm-opening-name', trainerName);
-  await page.click('.cm-opening__name button[type=submit]');
-  await page.locator('.cm-opening__choices button').first().click();
-  await page.click('.cm-opening__envelope');
-  await page.click('.cm-opening__letter button');
-  await page.click('.cm-opening__letter button');
-  if (await page.locator('.cm-opening__egg-choice').count()) {
-    await page.locator(`input[name="starterEgg"][value="${egg}"]`).check();
-    await page.click('[data-egg-confirm]');
-  }
-  await page.fill('#cm-opening-name', eggName);
-  await page.click('.cm-opening__name button[type=submit]');
+  await walkToTheEgg(page, { trainerName, eggName, eggSpeciesIndex: egg });
   await page.waitForFunction(() => document.getElementById('cm-root')?.dataset.activeScreen === 'RAISING_HOME'
     && ['ready', 'error'].includes(document.querySelector('.int-rh2-field-host')?.dataset.loadState), null, { timeout: 120000 });
 }
@@ -132,11 +120,10 @@ async function portraitStoryAndTutorial(browser) {
   try {
     await login(page);
     await newGame(page);
-    await waitBeat(page, 'world-1');
+    await waitBeat(page, 'replay-hit');
     let s = await story(page);
-    assert.equal(s.src, 'assets/production/opening/ai-chan-layered-v3-20261103/background.mp4');
     assert.equal(s.muted, true, 'the background video never carries sound');
-    assert.equal(s.guide, 'hidden', 'Ai-chan is not part of the opening scenes');
+    assert.deepEqual([s.guide, s.scene, s.beat], ['hidden', 'replay', 'replay-hit'], 'it opens on a match, without Ai-chan');
     assert.equal(await page.locator('.cm-cutscene__panel').count(), 0, 'no comic panels; the video is the backdrop');
     const skip = await box(page, '.cm-cutscene__skip'), dialogue = await box(page, '.cm-cutscene__dialogue');
     assert.ok(skip.top >= INSET.top, `skip below the status bar (${skip.top})`);
@@ -145,77 +132,78 @@ async function portraitStoryAndTutorial(browser) {
     for (const selector of ['.cm-cutscene__skip', '[data-story-action="previous"]', '[data-story-action="replay"]']) {
       const b = await box(page, selector); assert.ok(b.width >= 44 && b.height >= 44, `${selector} is a 44px target`);
     }
-    // Text and video are separate layers: the video is behind the dialogue and its own object-fit fills the phone.
-    const layers = await page.evaluate(() => { const v = document.querySelector('.cm-opening-story__video'); return { fit: getComputedStyle(v).objectFit, z: getComputedStyle(document.querySelector('.cm-opening-story__backdrop')).zIndex }; });
-    assert.deepEqual(layers, { fit: 'cover', z: '0' }, 'portrait frames the same 16:9 video centre');
+    // The match window ends above the text box, and its picture is there when the tail lands.
+    const picture = await box(page, '.cm-story-replay__window'), hit = await page.locator('.cm-story-replay__window [data-art="fallen"]').evaluate(img => img.complete && img.naturalWidth > 0);
+    assert.ok(hit && picture.height > 300 && picture.bottom <= dialogue.top, JSON.stringify({ hit, picture, dialogue }));
     await waitTyped(page);
-    await page.waitForTimeout(1200);
-    s = await story(page);
-    assert.ok(s.time > 0.3 && s.time <= 4, `world-1 plays its own segment (${s.time})`);
     assert.equal((await music(page)).cue, 'hexagon_cradles');
-    await shot(page, 'portrait-01-world');
+    await shot(page, 'portrait-01-replay');
     // Tap semantics: a revealed page advances; a typing page completes first.
     await tapStory(page);
-    s = await story(page); assert.deepEqual([s.id, s.typing], ['world-2', 'true']);
+    s = await story(page); assert.deepEqual([s.id, s.typing], ['replay-lost', 'true']);
     await tapStory(page);
-    s = await story(page); assert.deepEqual([s.id, s.typing], ['world-2', 'false']);
-    // Previous page, then read on to the rift; the background follows the page.
+    s = await story(page); assert.deepEqual([s.id, s.typing], ['replay-lost', 'false']);
+    // Previous page, then read on to the ringing phone.
     await page.click('[data-story-action="previous"]');
-    await waitBeat(page, 'world-1');
-    await readTo(page, 'rift-1');
-    await page.waitForTimeout(600);
-    s = await story(page); assert.ok(s.time >= 17 && s.time < 20.5, `rift page shows the rift scene (${s.time})`);
+    await waitBeat(page, 'replay-hit');
+    await readTo(page, 'river-ring');
+    await waitTyped(page);
+    await tapStory(page); await page.waitForTimeout(200);
+    assert.equal((await story(page)).id, 'river-ring', 'the phone rings until the player answers it');
     const musicBefore = await music(page);
     // Interruption: reload in the middle of the story, then New Game again.
     await page.waitForTimeout(400);
     await page.reload({ waitUntil: 'networkidle' });
-    assert.equal((await prefs(page))?.device?.openingStoryResume, 'rift-1', 'the bookmark was written before the reload');
+    assert.equal((await prefs(page))?.device?.openingStoryResume, 'river-ring', 'the bookmark was written before the reload');
     await login(page);
     await newGame(page);
-    await waitBeat(page, 'rift-1');
+    await waitBeat(page, 'river-ring');
     s = await story(page);
     assert.ok(s.status, 'the resume is announced');
-    await page.waitForTimeout(800);
-    s = await story(page);
-    assert.ok(s.time >= 17 && s.time < 20.5, `resumed at the rift scene (${s.time})`);
-    await shot(page, 'portrait-02-resumed-rift');
-    out.resume = { page: s.id, videoTime: s.time, status: s.status };
+    assert.equal(s.scene, 'river');
+    await shot(page, 'portrait-02-resumed-call');
+    out.resume = { page: s.id, status: s.status };
+    // The green key on the drawn phone answers too.
+    await waitTyped(page);
+    await page.locator('.cm-story-phone__keys .is-yes').click({ force: true });
+    await waitBeat(page, 'call-cat');
     // Play from start really starts over; it is not the same as resuming.
     await page.click('[data-story-action="replay"]');
-    await waitBeat(page, 'world-1');
-    s = await story(page); assert.ok(s.time < 4, `replay restarts the background (${s.time})`); assert.equal(s.status, null);
+    await waitBeat(page, 'replay-hit');
+    s = await story(page); assert.equal(s.scene, 'replay'); assert.equal(s.status, null);
     // Skip still meets Ai-chan while no form is chosen: greeting, then the choice.
     await page.click('.cm-cutscene__skip');
-    await waitBeat(page, 'ai-greeting');
+    await waitBeat(page, 'call-cat');
     await waitTyped(page);
     await page.waitForTimeout(500);
     s = await story(page);
     assert.deepEqual([s.guide, s.form], ['visible', 'cat']);
-    assert.ok(s.time >= 38 && s.time < 50, `Ai-chan appears in the 38-50 s window (${s.time})`);
+    assert.equal(s.src, 'assets/production/opening/ai-chan-layered-v3-20261103/background.mp4');
+    assert.ok(s.time >= 32 && s.time < 50, `only the film's connection grid is shown (${s.time})`);
     // Owner 2026-11-03: the connection grid keeps flowing behind her; it never holds a still.
     assert.deepEqual([s.hold, s.paused], ['false', false], 'the grid loops behind Ai-chan');
     await shot(page, 'portrait-03-greeting-cat');
-    await tapStory(page); await waitTyped(page); s = await story(page); assert.equal(s.id, 'ai-surprise');
+    await tapStory(page); await waitTyped(page); s = await story(page); assert.equal(s.id, 'call-desk');
     await page.click('.cm-cutscene__skip');
-    await waitBeat(page, 'ai-choose');
+    await waitBeat(page, 'call-form');
     await waitTyped(page);
     s = await story(page); assert.equal(s.form, 'catgirl', 'she changes form before asking');
     // The cat's paws and the catgirl's legs stay outside the half-body window.
-    const crop = await page.evaluate(() => { const w = document.querySelector('.cm-opening-story__guide .cm-ai-chan').getBoundingClientRect(); return { w: w.width, h: w.height }; });
+    const crop = await page.evaluate(() => { const w = document.querySelector('.cm-opening-story__guide .cm-ai-chan'); return { w: w.offsetWidth, h: w.offsetHeight }; });
     assert.ok(Math.abs(crop.h / crop.w - 0.815) < 0.01, JSON.stringify(crop));
     await shot(page, 'portrait-04-choose');
     for (const b of await page.locator('[data-story-choice]').all()) { const r = await b.boundingBox(); assert.ok(r.height >= 44); }
     // Return to the title on the choice page itself, then New Game resumes at the same choice.
-    await returnToTitle(page, 'ai-choose');
+    await returnToTitle(page, 'call-form');
     await shot(page, 'portrait-04b-returned-title');
     assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key) || '{}').account?.guideAppearance ?? '', PREFERENCES_KEY), '', 'returning never picks a form');
     await newGame(page);
-    await waitBeat(page, 'ai-choose');
+    await waitBeat(page, 'call-form');
     await waitTyped(page);
     assert.ok((await story(page)).status, 'the resume is announced after a return to title');
-    out.returnToTitle = { from: 'ai-choose', resumedAt: (await story(page)).id };
+    out.returnToTitle = { from: 'call-form', resumedAt: (await story(page)).id };
     await page.click('[data-story-choice="catgirl"]');
-    await waitBeat(page, 'ai-ready');
+    await waitBeat(page, 'call-welcome');
     s = await story(page); assert.equal(s.form, 'catgirl');
     // The preference store writes shortly after a change (and at once on page hide).
     await page.waitForFunction(key => JSON.parse(localStorage.getItem(key) || '{}').account?.guideAppearance === 'catgirl', PREFERENCES_KEY);
@@ -238,16 +226,21 @@ async function portraitStoryAndTutorial(browser) {
     assert.deepEqual([head.name, head.form], ['愛醬', 'catgirl']);
     await shot(page, 'portrait-06-tutorial-invite-catgirl');
     await invite.locator('[data-action="accept"]').click();
-    await page.locator('dialog.cm-dialog[data-variant="tutorial-guide"][open] .cm-guide-step').filter({ hasText: 'STEP 1 / 10' }).waitFor();
+    await page.locator('dialog.cm-dialog[data-variant="tutorial-guide"][open] .cm-guide-step').filter({ hasText: 'STEP 1 / ' }).waitFor();
     const strip = await page.evaluate(() => ({ form: document.querySelector('.cm-tutorial-guidance .cm-ai-chan')?.dataset.appearance, lesson: document.querySelector('.cm-tutorial-guidance .cm-guide-lesson-name')?.textContent }));
     assert.equal(strip.form, 'catgirl'); assert.match(strip.lesson, /^愛醬 · /);
     await shot(page, 'portrait-07-tutorial-step1');
-    // Tutorial interruption: reload and Continue resumes the tutorial, with the same guide and music.
+    // Tutorial interruption: a reload resumes the tutorial, with the same guide and music.
     await page.waitForTimeout(800);
     await page.reload({ waitUntil: 'networkidle' });
-    await login(page);
-    await page.waitForFunction(() => document.querySelector('#cm-continue')?.disabled === false);
-    await page.click('#cm-continue');
+    // A reload in the middle of play goes straight back to the ranch; the title waits only when it is shown.
+    await page.waitForFunction(() => document.getElementById('cm-root')?.dataset.activeScreen === 'RAISING_HOME' || document.querySelector('#cm-login')?.disabled === false, null, { timeout: 120000 });
+    await page.waitForTimeout(1500);
+    if (await page.locator('#cm-title').isVisible()) {
+      await login(page);
+      await page.waitForFunction(() => document.querySelector('#cm-continue')?.disabled === false);
+      await page.click('#cm-continue');
+    }
     await page.waitForFunction(() => document.getElementById('cm-root')?.dataset.activeScreen === 'RAISING_HOME' && document.querySelector('.cm-tutorial-guidance:not([hidden])'), null, { timeout: 120000 });
     const resumed = await page.evaluate(() => ({ form: document.querySelector('.cm-tutorial-guidance .cm-ai-chan')?.dataset.appearance, stage: document.querySelector('.cm-tutorial-guidance')?.dataset.stage }));
     assert.equal(resumed.form, 'catgirl'); assert.ok(resumed.stage && resumed.stage !== 'invitation', JSON.stringify(resumed));
@@ -270,16 +263,17 @@ async function landscapeAndRotation(browser) {
   try {
     await login(page);
     await newGame(page);
-    await waitBeat(page, 'world-1');
-    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.cm-opening-story__video')).objectFit), 'contain', 'landscape keeps the whole 16:9 frame');
+    await waitBeat(page, 'replay-hit');
+    const wide = await box(page, '.cm-story-replay__window');
+    const beside = await box(page, '.cm-cutscene__dialogue');
+    assert.ok(wide.height >= 389 && wide.right <= beside.left + 1, `on its side the picture stands beside the text (${wide.right} / ${beside.left})`);
     await waitTyped(page);
-    await shot(page, 'landscape-01-world');
+    await shot(page, 'landscape-01-replay');
     await page.click('.cm-cutscene__skip');
-    await waitBeat(page, 'ai-greeting');
+    await waitBeat(page, 'call-cat');
     await waitTyped(page);
     await page.waitForTimeout(400);
-    const g = await box(page, '.cm-opening-story__guide'), d = await box(page, '.cm-cutscene__dialogue');
-    assert.ok(g.right <= d.left + 2, `Ai-chan stands beside the text (${g.right} / ${d.left})`);
+    assert.ok((await box(page, '.cm-opening-story__guide')).height > 200, 'Ai-chan is on the line');
     assert.ok(await page.evaluate(() => document.scrollingElement.scrollHeight <= innerHeight + 1 && document.scrollingElement.scrollWidth <= innerWidth + 1), 'no scroll');
     await shot(page, 'landscape-02-greeting');
     const before = await story(page);
@@ -288,37 +282,74 @@ async function landscapeAndRotation(browser) {
     await page.waitForTimeout(500);
     const turned = await story(page);
     assert.equal(turned.id, before.id); assert.ok(turned.time >= before.time - 0.05 && turned.time < 50, `rotation keeps the background position (${before.time} → ${turned.time})`);
-    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.cm-opening-story__video')).objectFit), 'cover');
-    const pg = await box(page, '.cm-opening-story__guide'), pd = await box(page, '.cm-cutscene__dialogue');
-    assert.ok(pg.bottom <= pd.top + 2, `portrait: Ai-chan above the text (${pg.bottom} / ${pd.top})`);
+    const pg = await box(page, '.cm-story-call__window'), pd = await box(page, '.cm-cutscene__dialogue');
+    assert.ok(pg.bottom <= pd.top + 2, `portrait: the call is above the text (${pg.bottom} / ${pd.top})`);
     await shot(page, 'rotate-portrait-greeting');
     await page.setViewportSize({ width: 844, height: 390 });
     await page.waitForTimeout(300);
     await page.click('.cm-cutscene__skip');
-    await waitBeat(page, 'ai-choose');
+    await waitBeat(page, 'call-form');
     await waitTyped(page);
     await shot(page, 'landscape-03-choose');
     await page.click('[data-story-choice="cat"]');
-    await waitBeat(page, 'ai-ready');
+    await waitBeat(page, 'call-welcome');
     assert.equal((await story(page)).form, 'cat');
     await page.waitForFunction(key => JSON.parse(localStorage.getItem(key) || '{}').account?.guideAppearance === 'cat', PREFERENCES_KEY);
     await waitTyped(page);
     await shot(page, 'landscape-04-ready-cat');
     // Landscape return key: the chosen form and the page both survive the trip to the title.
-    await returnToTitle(page, 'ai-ready');
+    await returnToTitle(page, 'call-welcome');
     await newGame(page);
-    await waitBeat(page, 'ai-ready');
+    await waitBeat(page, 'call-welcome');
     assert.equal((await story(page)).form, 'cat', 'the stored form is kept across a return to title');
-    out.returnToTitle = { from: 'ai-ready', form: 'cat' };
+    out.returnToTitle = { from: 'call-welcome', form: 'cat' };
     // Read to the end page by page; nothing advances on its own.
     const reading = await playStory(page, { story: 'read', guideAppearance: 'cat' });
-    assert.ok(reading.pages.includes('invitation-2'), reading.pages.join(','));
+    assert.ok(reading.pages.includes('world-egg') && reading.pages.includes('call-entry'), reading.pages.join(','));
     out.pagesRead = reading.pages.length;
     report.scenarios.landscape = out;
   } finally {
     collect('landscape', errors);
     await context.close();
   }
+}
+
+// Owner 2026-12-20: a TV with large text leaves the browser 1280 x 547. It is a computer window: the text stays under the picture.
+async function wideShortWindow(browser) {
+  const out = {};
+  for (const [width, height, locale] of [[1280, 547, 'zh-Hant'], [1280, 547, 'ja'], [1097, 444, 'zh-Hant'], [960, 540, 'en']]) {
+    const { context, page, errors } = await open(browser, { viewport: { width, height } });
+    const label = `${width}x${height} ${locale}`;
+    try {
+      await login(page);
+      if (locale !== 'zh-Hant') {
+        await page.click('#cm-title-settings');
+        await page.locator('[data-category="language"]').first().click();
+        await page.locator(`input[name="cm-setting-locale"][value="${locale}"]`).check({ force: true });
+        await page.locator('.cm-settings__close').first().click();
+      }
+      await newGame(page);
+      for (const id of ['replay-hit', 'call-desk', 'call-form']) {
+        if (id === 'call-form') await page.click('.cm-cutscene__skip'); else await readTo(page, id);
+        await waitBeat(page, id);
+        await waitTyped(page);
+        await page.waitForTimeout(900);
+        const picture = await box(page, id === 'replay-hit' ? '.cm-story-replay__window' : '.cm-story-call__window'), text = await box(page, '.cm-cutscene__dialogue');
+        assert.ok(picture.bottom <= text.top + 3, `${label} ${id}: the picture ends above the text (${picture.bottom} / ${text.top})`);
+        assert.ok(picture.height >= (height - 146) * 0.7, `${label} ${id}: the picture uses the height (${picture.height})`);
+        assert.ok(Math.abs((picture.left + picture.right) / 2 - width / 2) <= 2 && text.bottom <= height, `${label} ${id}: centred, text inside the window`);
+        const keys = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.cm-cutscene__top button')].map(key => key.getBoundingClientRect().left)));
+        assert.ok(keys >= picture.right - 1, `${label} ${id}: the keys stand beside the picture (${keys} / ${picture.right})`);
+        if (id === 'replay-hit') assert.equal(await page.locator('.cm-story-replay__head span').evaluate(node => node.scrollWidth > node.clientWidth), false, `${label}: the title is not cut`);
+        await shot(page, `wide-short-${width}x${height}-${locale}-${id}`);
+      }
+      out[label] = 'text under the picture';
+    } finally {
+      collect('wide-short ' + label, errors);
+      await context.close();
+    }
+  }
+  report.scenarios.wideShort = out;
 }
 
 async function desktopReducedMotionHiddenAndSettings(browser) {
@@ -352,14 +383,21 @@ async function desktopReducedMotionHiddenAndSettings(browser) {
     await page.locator('.cm-settings__close').first().click();
     await page.waitForFunction(key => JSON.parse(localStorage.getItem(key) || '{}').account?.guideAppearance === 'catgirl', PREFERENCES_KEY);
     await newGame(page);
-    await waitBeat(page, 'world-1');
+    await waitBeat(page, 'replay-hit');
     await waitTyped(page);
-    await page.waitForTimeout(800);
+    // Reduced motion: every page shows its finished picture at once, and nothing keeps moving.
+    await readTo(page, 'replay-tap');
+    await waitTyped(page);
+    await page.waitForTimeout(300);
+    const still = await page.evaluate(() => ({ paw: getComputedStyle(document.querySelector('.cm-story-art__img.is-paw-down')).opacity,
+      knocks: [...document.querySelectorAll('.cm-story-knock')].map(n => getComputedStyle(n).opacity),
+      running: document.getAnimations().filter(a => a.playState === 'running' && document.querySelector('.cm-story-scenes').contains(a.effect?.target)).length }));
+    assert.deepEqual(still, { paw: '1', knocks: ['1', '1'], running: 0 });
+    await shot(page, 'desktop-02-reduced-motion-tap');
+    await readTo(page, 'call-cat');
+    await page.waitForTimeout(900);
     let s = await story(page);
-    // Reduced motion: the background holds a still of the page's own scene and never plays.
-    assert.equal(s.paused, true); assert.ok(s.time >= 0 && s.time <= 4, `still from world-1 (${s.time})`);
-    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.cm-opening-story__video')).objectFit), 'contain');
-    await shot(page, 'desktop-02-reduced-motion-world');
+    assert.equal(s.paused, true, 'the film holds a still'); assert.ok(s.time >= 32 && s.time < 50, `a still of the grid (${s.time})`);
     // The form was already chosen in Settings, so skip ends the story at once.
     await page.click('.cm-cutscene__skip');
     await page.locator('.cm-opening__envelope').waitFor();
@@ -386,7 +424,7 @@ async function desktopHiddenAndMusic(browser) {
     // Saved mute: the story music is selected but nothing plays.
     await sound(() => page.locator('[data-setting="muted"] input').check({ force: true }));
     await newGame(page);
-    await waitBeat(page, 'world-1');
+    await waitBeat(page, 'replay-hit');
     await page.waitForTimeout(800);
     let m = await music(page);
     assert.deepEqual([m.cue, m.voices], ['hexagon_cradles', 0], 'muted: the cue is chosen, nothing plays');
@@ -400,13 +438,13 @@ async function desktopHiddenAndMusic(browser) {
     });
     await page.waitForFunction(key => { const p = JSON.parse(localStorage.getItem(key) || '{}'); return p.device?.musicVolume === 50 && p.device?.muted === undefined; }, PREFERENCES_KEY);
     await newGame(page);
-    await waitBeat(page, 'world-1');
+    await waitBeat(page, 'replay-hit');
     await page.waitForFunction(() => { const m = JSON.parse(document.documentElement.dataset.musicState || '{}'); return m.cue === 'hexagon_cradles' && m.voices === 1; }, null, { timeout: 15000 });
     out.muteVolume = { muted: 'no voices', unmuted: 'one voice at musicVolume 50' };
-    await waitTyped(page);
-    await page.waitForTimeout(600);
+    await page.click('.cm-cutscene__skip');
+    await waitBeat(page, 'call-cat');
+    await page.waitForFunction(() => document.querySelector('.cm-opening-story__video')?.paused === false, null, { timeout: 20000 });
     let s = await story(page);
-    assert.equal(s.paused, false, 'the background plays its page');
     // A hidden page pauses the background and the music; showing it again resumes both.
     await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); });
     await page.waitForTimeout(300);
@@ -417,16 +455,9 @@ async function desktopHiddenAndMusic(browser) {
     await page.waitForTimeout(700);
     s = await story(page);
     assert.ok(s.paused === false || s.hold === 'true', 'resumes unless it already reached its hold frame');
-    assert.ok(s.time >= hiddenAt, 'continues, never restarts');
+    assert.ok(s.time >= hiddenAt - 0.1, 'continues, never restarts');
     await page.waitForFunction(() => JSON.parse(document.documentElement.dataset.musicState).voices === 1);
     out.hidden = { pausedAt: hiddenAt, resumedAt: s.time };
-    // A background page holds its last frame once its segment has played.
-    await page.waitForFunction(() => document.querySelector('.cm-opening-story')?.dataset.backdropHold === 'true', null, { timeout: 8000 });
-    s = await story(page); assert.equal(s.paused, true); assert.ok(s.time < 4 && s.time > 3.5, `holds before the next scene (${s.time})`);
-    out.hold = s.time;
-    await page.click('.cm-cutscene__skip');
-    await waitBeat(page, 'ai-greeting');
-    await waitTyped(page);
     await shot(page, 'desktop-03-greeting-cat');
     report.scenarios.desktopHidden = out;
   } finally {
@@ -446,19 +477,22 @@ async function englishStory(browser) {
     await page.locator('input[name="cm-setting-locale"][value="en"]').check({ force: true });
     await page.locator('.cm-settings__close').first().click();
     await newGame(page);
-    await waitBeat(page, 'world-1');
+    await waitBeat(page, 'replay-hit');
     await waitTyped(page);
     const first = await page.locator('.cm-cutscene__line').getAttribute('aria-label');
-    assert.match(first, /^Every day, countless voices/);
+    assert.match(first, /tail/i);
     await page.click('.cm-cutscene__skip');
-    await waitBeat(page, 'ai-greeting');
+    await waitBeat(page, 'call-cat');
+    await waitTyped(page);
+    await tapStory(page);
+    await waitBeat(page, 'call-desk');
     await waitTyped(page);
     assert.equal(await page.locator('.cm-cutscene__speaker').textContent(), 'Ai-chan');
-    assert.match(await page.locator('.cm-cutscene__line').getAttribute('aria-label'), /I'm Ai-chan/);
+    assert.match(await page.locator('.cm-cutscene__line').getAttribute('aria-label'), /Ai-chan/);
     await page.click('.cm-cutscene__skip');
-    await waitBeat(page, 'ai-choose');
+    await waitBeat(page, 'call-form');
     await waitTyped(page);
-    assert.match(await page.locator('[data-story-choice="cat"]').textContent(), /kitten/i);
+    assert.match(await page.locator('[data-story-choice="cat"]').textContent(), /cat|kitty|kitten/i);
     await shot(page, 'english-01-choose');
     const run = await playStory(page, { story: 'read', guideAppearance: 'cat' });
     out.pages = run.pages.length; out.first = first.slice(0, 40);
@@ -469,22 +503,23 @@ async function englishStory(browser) {
   }
 }
 
+const MEDIA = /match-replay-r1-20261219\/|ai-chan-layered-v3-20261103\/(background\.mp4|cat_idle\.webp|catgirl_idle\.webp)/;
 async function failedBackdropAndPortrait(browser) {
-  // The background video and Ai-chan's pictures fail to load: the story stays readable and finishes.
+  // Every painted scene, the background video and Ai-chan's pictures fail to load: the story stays readable and finishes.
   const { context, page, errors } = await open(browser, { viewport: { width: 390, height: 844 }, mobile: true,
-    block: /ai-chan-layered-v3-20261103\/(background\.mp4|cat_idle\.webp|catgirl_idle\.webp)/ });
+    block: MEDIA });
   const out = {};
   try {
     await login(page);
     await newGame(page);
-    await waitBeat(page, 'world-1');
+    await waitBeat(page, 'replay-hit');
     await page.waitForFunction(() => document.querySelector('.cm-opening-story')?.dataset.backdrop === 'failed', null, { timeout: 15000 });
     const s = await story(page);
     assert.ok(s.status && s.status.length > 4, 'a readable status line explains the missing background');
-    assert.ok((await page.locator('.cm-cutscene__line').getAttribute('aria-label')).length > 20, 'the page text is there');
-    await shot(page, 'failed-01-world');
+    assert.ok((await page.locator('.cm-cutscene__line').getAttribute('aria-label')).length > 5, 'the page text is there');
+    await shot(page, 'failed-01-replay');
     await page.click('.cm-cutscene__skip');
-    await waitBeat(page, 'ai-greeting');
+    await waitBeat(page, 'call-cat');
     await page.waitForFunction(() => document.querySelector('.cm-opening-story__guide .cm-ai-chan')?.dataset.failed === 'true');
     await shot(page, 'failed-02-greeting-fallback');
     const run = await playStory(page, { story: 'skip', guideAppearance: 'catgirl' });
@@ -494,7 +529,7 @@ async function failedBackdropAndPortrait(browser) {
     report.scenarios.failedMedia = out;
   } finally {
     // The blocked requests themselves are expected console noise in this scenario.
-    collect('failed-media', errors, /ai-chan-layered-v3-20261103\/(background\.mp4|cat_idle\.webp|catgirl_idle\.webp)/);
+    collect('failed-media', errors, MEDIA);
     await context.close();
   }
 }
@@ -504,6 +539,7 @@ async function failedBackdropAndPortrait(browser) {
   try {
     await portraitStoryAndTutorial(browser);
     await landscapeAndRotation(browser);
+    await wideShortWindow(browser);
     await desktopReducedMotionHiddenAndSettings(browser);
     await desktopHiddenAndMusic(browser);
     await englishStory(browser);

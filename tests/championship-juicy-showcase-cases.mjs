@@ -6,12 +6,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 import { JUICY_SHOWCASE_TEXT, juicyText } from "../src/championship/text/juicyShowcaseText.js";
-import { CYBER_MORPH_GLYPHS, CYBER_MORPH_LANES, CYBER_MORPH_LOOKS, CYBER_MORPH_SWAPS, CYBER_MORPH_TIMING, CYBER_MORPH_WORDS, cyberMorphSilhouetteSpans,
-  cyberMorphStrobe, playCyberMorphEvolution } from "../src/championship/presentation/juicy/cyberMorphEvolutionRunner.js";
+import { CYBER_MORPH_GLYPHS, CYBER_MORPH_LANES, CYBER_MORPH_LANE_LIGHT, CYBER_MORPH_LOOKS, CYBER_MORPH_POLARITY, CYBER_MORPH_SOUND, CYBER_MORPH_SWAPS, CYBER_MORPH_TIMING,
+  CYBER_MORPH_WORDS, cyberMorphGrowth, cyberMorphSilhouetteSpans, cyberMorphStrobe, cyberMorphTrack, playCyberMorphEvolution } from "../src/championship/presentation/juicy/cyberMorphEvolutionRunner.js";
 import { SKILL_CUT_IN_QUEUE, SKILL_CUT_IN_TIMING, createSkillCutInLayer, skillCutInFaceFrame } from "../src/championship/presentation/juicy/skillCutIn.js";
 import { createCodexShowcase, showcaseMoveLook } from "../src/championship/presentation/juicy/codexShowcaseTheater.js";
 import { juicyMoveTitle, juicyPaletteCss, juicyPortrait, juicyPresentationEnabled, juicySignatureMove } from "../src/championship/presentation/juicy/juicyArt.js";
-import { SHOWCASE_ACTIONS, createSpriteMotion, loadShowcaseMotion, loadShowcaseMotionShared, showcaseFitScale, showcaseMotionAvailable, showcaseReleaseFrame } from "../src/championship/presentation/juicy/spriteMotionPlayer.js";
+import { SHOWCASE_ACTIONS, createSpriteMotion, loadShowcaseMotion, loadShowcaseMotionShared, showcaseDrawnBounds, showcaseFitScale, showcaseMotionAvailable, showcaseReleaseFrame, showcaseSharedNative } from "../src/championship/presentation/juicy/spriteMotionPlayer.js";
+import { CEREMONY_CUES } from "../src/championship/presentation/ceremony/ceremonyAudio.js";
 import { BATTLE_FX_JUICY, createBattleFxLayer } from "../src/championship/presentation/battleFx/battleFxLayer.js";
 import { BATTLE_FX_PALETTES as RECIPE_PALETTES, battleFxMoveTier as recipeTier } from "../src/championship/presentation/battleFx/battleFxRecipes.js";
 import { BATTLE_FX_PALETTES, battleFxMoveTier } from "../src/championship/presentation/battleFx/battleFxPalettes.js";
@@ -91,7 +92,7 @@ test("showcase copy is complete in all five locales and fills placeholders", () 
     assert.deepEqual(Object.keys(JUICY_SHOWCASE_TEXT[locale]).sort(), [...keys].sort(), `${locale} has every key`);
     for (const key of keys) assert.ok(JUICY_SHOWCASE_TEXT[locale][key].trim().length > 0, `${locale}:${key}`);
   }
-  assert.equal(juicyText("evolution.plate", { name: "岩甲穿獸", stage: "成長期" }, "zh-Hant"), "岩甲穿獸 · 成長期");
+  assert.equal(juicyText("evolution.plate", { name: "岩甲穿獸", stage: "成長體" }, "zh-Hant"), "岩甲穿獸 · 成長體");
   assert.equal(juicyText("preview.power", { value: 400 }, "en"), "Power 400");
 });
 
@@ -124,6 +125,227 @@ test("the evolution runs 3.2-3.8 s: a colour idle, an ever-faster white/black st
   assert.equal(look(cyberMorphStrobe("to", { encrypted: true }), CYBER_MORPH_TIMING.length).look, "white", "an encrypted form never shows its colours");
   assert.match(CYBER_MORPH_LOOKS.white, /^brightness\(0\) invert\(1\)/);
   assert.match(CYBER_MORPH_LOOKS.black, /^brightness\(0\) invert\(0\.04\).*rgb\(95, 243, 255\)/, "deep black with a cyan rim");
+});
+
+test("the strobe never flashes more than three times in a second, and soft flashes keep it steady", () => {
+  const changes = CYBER_MORPH_POLARITY.map(([at]) => at).concat(CYBER_MORPH_TIMING.colour);
+  assert.ok(CYBER_MORPH_POLARITY.every(([, look], i) => i === 0 || look !== CYBER_MORPH_POLARITY[i - 1][1]), "white and black alternate");
+  // A flash is one lightening and one darkening: three flashes are six changes.
+  for (const start of changes) assert.ok(changes.filter(at => at > start && at <= start + 1000).length <= 6, `${start} ms`);
+  // The picture itself: the brightness of whichever form shows, changed only by the polarity clock.
+  const shown = ms => ["from", "to"].map(which => cyberMorphStrobe(which).filter(step => step.at <= ms).at(-1)).find(step => step.opacity === 1);
+  let flips = 0;
+  for (let ms = 1001; ms < CYBER_MORPH_TIMING.stage2; ms++) if (shown(ms).look !== shown(ms - 1).look) flips++;
+  assert.equal(flips, CYBER_MORPH_POLARITY.length - 1, "swapping the forms never changes the brightness by itself");
+  assert.equal(CYBER_MORPH_POLARITY.at(-1)[1], "white", "the hold before the burst is white");
+  for (const which of ["from", "to"]) {
+    assert.deepEqual([...new Set(cyberMorphStrobe(which, { steady: true }).filter(step => step.at >= 1000 && step.at < 2600).map(step => step.look))], ["white"]);
+  }
+});
+
+test("every beat keeps its own time: easing sits on keyframes, never on the animation (it would warp the clock)", () => {
+  const frames = cyberMorphTrack([[900, { opacity: 0 }, "ease-in"], [1800, { opacity: 1 }]], 3600);
+  assert.deepEqual(frames.map(frame => [frame.offset, frame.easing, frame.opacity]), [[0, "linear", 0], [0.25, "ease-in", 0], [0.5, "linear", 1], [1, "linear", 1]],
+    "a late part holds its first beat from the start and its last to the end");
+  const doc = fakeDocument(), host = doc.createElement("div"), seen = [];
+  FakeNode.prototype.animate = function (keyframes, options) {
+    const animation = { keyframes, options, target: this, currentTime: 0, finished: new Promise(() => {}), finish() {}, cancel() {}, pause() {}, play() {}, updatePlaybackRate() {} };
+    seen.push(animation);
+    return animation;
+  };
+  try {
+    const run = playCyberMorphEvolution({ host, doc, mode: "live", loadMotion: () => null,
+      from: { name: "甲", portrait: { src: "a.png" } }, to: { name: "乙", portrait: { src: "b.png" } } });
+    const whole = seen.filter(one => one.options.duration === CYBER_MORPH_TIMING.length && one.keyframes.length > 2);
+    assert.ok(whole.length >= 12, "the stage's parts run on the whole clock");
+    for (const one of whole) assert.ok([undefined, "linear"].includes(one.options.easing), `${one.target.className} has a linear clock`);
+    const peak = (name, read) => {
+      const { keyframes } = whole.find(one => one.target.className.split(" ").includes(name) && read(one.keyframes[0]) !== undefined);
+      return Math.round(keyframes.reduce((best, frame) => (read(frame) > read(best) ? frame : best)).offset * CYBER_MORPH_TIMING.length);
+    };
+    // One peak: the rings, the flash and the rays all open within 150 ms of the burst.
+    for (const at of [peak("cm-morph__ring3d--main", frame => (frame.scale === undefined ? undefined : Number(frame.scale))),
+      peak("cm-morph__flash", frame => frame.opacity), peak("cm-morph__rays", frame => frame.opacity)]) {
+      assert.ok(at >= CYBER_MORPH_TIMING.stage2 && at <= CYBER_MORPH_TIMING.stage2 + 150, `${at} ms`);
+    }
+    run.dispose();
+  } finally { delete FakeNode.prototype.animate; }
+});
+
+test("the burst is heard when it is seen, on the sample and on the synthesized cue alike", () => {
+  const chord = Math.min(...CEREMONY_CUES.morph.filter(voice => voice[4] > 1).map(voice => voice[0]));
+  assert.ok(Math.abs(CYBER_MORPH_SOUND.morph + chord * 1000 - CYBER_MORPH_TIMING.stage2) <= 20);
+  assert.equal(CYBER_MORPH_SOUND.revert, CYBER_MORPH_TIMING.stage2);
+  assert.ok(CYBER_MORPH_SOUND.charge < CYBER_MORPH_SOUND.morph);
+});
+
+test("both forms share one native zoom, whatever their artwork's density; the silhouette grows from one size to the other", () => {
+  const body = (density, native) => ({ density, bounds: { left: -50 * density, right: 50 * density, top: -80 * density, bottom: 0 },
+    sequences: new Map([[0, [{ ox: -native / 2 * density, oy: -native * density, w: native * density, h: native * density }]]]) });
+  const small = body(4, 16), big = body(6.8, 20);
+  assert.deepEqual({ ...showcaseDrawnBounds(small, [0]) }, { left: -32, top: -64, right: 32, bottom: 0 }, "only the sequences that play count, not the attack");
+  const native = showcaseSharedNative([small, big], { width: 300, height: 180, maxNative: 12, sequences: [0] });
+  assert.equal(native, 9, "the taller one decides for both");
+  const drawn = motion => -showcaseDrawnBounds(motion, [0]).top * native / motion.density;
+  assert.equal(Math.round(drawn(big) / drawn(small) * 100), 125, "20 native px beside 16");
+  assert.deepEqual([cyberMorphGrowth(1000, 2), cyberMorphGrowth(CYBER_MORPH_TIMING.hold, 2)], [1, 2]);
+  assert.ok(cyberMorphGrowth(1700, 2) > cyberMorphGrowth(1400, 2) && cyberMorphGrowth(1700, 0.5) < 1);
+});
+
+test("the stage never moves under the partner: a live run keeps the plate's and the panel's room from the first frame", () => {
+  const css = fs.readFileSync("src/championship/app/ui/juicyShowcase.css", "utf8");
+  assert.match(css, /\.cm-morph\[data-mode="live"\] \{ grid-template-rows: minmax\(calc\(76px \* var\(--text-scale, 1\)\), auto\) minmax\(0, 1fr\) minmax\(calc\(180px \* var\(--text-scale, 1\)\), auto\) auto; \}/);
+  for (const part of ["aura", "flash", "shock", "rays"]) assert.match(css, new RegExp(`\\.cm-morph__${part} \\{[^}]*top: var\\(--mid-top\\)`), `${part} opens from the body's middle`);
+  assert.ok(Object.values(CYBER_MORPH_LANE_LIGHT).every(([bright, rest]) => bright < 0.7 && rest < bright / 2), "the words stay behind the partner and rest behind the result");
+});
+
+// A small Web Animations double on one virtual clock, for what only timing shows.
+function fakeAnimations() {
+  const all = [];
+  let now = 0;
+  class FakeAnimation {
+    constructor(target, keyframes, options) {
+      Object.assign(this, { target, keyframes, options, at: 0, rate: 1, playState: "running", end: (options.delay ?? 0) + options.duration * (options.iterations ?? 1) });
+      this.finished = new Promise((resolve, reject) => { this.resolve = resolve; this.reject = reject; });
+      this.finished.catch(() => {});
+    }
+    get currentTime() { return this.playState === "idle" ? null : this.at; }
+    set currentTime(value) { this.at = value; }
+    get startTime() { return this.playState === "running" ? now - this.at : null; }
+    set startTime(value) { this.at = now - value; this.playState = "running"; }
+    updatePlaybackRate(rate) { this.rate = rate; }
+    pause() { this.playState = "paused"; }
+    play() { this.playState = "running"; }
+    finish() { if (this.end === Infinity) throw new Error("INFINITE"); this.at = this.end; this.playState = "finished"; this.resolve(); }
+    cancel() { this.playState = "idle"; this.reject(new Error("CANCELLED")); }
+  }
+  FakeNode.prototype.animate = function (keyframes, options) { const one = new FakeAnimation(this, keyframes, options); all.push(one); return one; };
+  const rest = async () => { for (let i = 0; i < 12; i++) await null; };
+  return {
+    all, rest,
+    async advance(ms) {
+      for (let left = ms; left > 0; left -= 10) {
+        now += 10;
+        for (const one of [...all]) if (one.playState === "running" && (one.at += 10 * one.rate) >= one.end) one.finish();
+        await rest();
+      }
+    },
+    remove() { delete FakeNode.prototype.animate; }
+  };
+}
+
+test("the show waits for its actors: nothing plays to an empty stage, and every part then starts together", async () => {
+  const clock = fakeAnimations();
+  try {
+    const doc = fakeDocument(), host = doc.createElement("div"), loads = {};
+    const start = (from = 22, to = 54) => playCyberMorphEvolution({ host, doc, mode: "live", loadMotion: ref => new Promise(resolve => { loads[ref] = resolve; }),
+      from: { name: "甲", portrait: { src: "a.png" }, speciesIndex: from }, to: { name: "乙", portrait: { src: "b.png" }, speciesIndex: to } });
+    const ring = run => clock.all.findLast(one => one.target === run.element.querySelector(".cm-morph__ring3d--main") && one.playState !== "idle");
+    let run = start();
+    loads[22](fakeMotion());
+    await clock.advance(300);
+    assert.deepEqual([run.getState().held, run.getState().art.from, ring(run).at], [true, "none", 0], "one actor is not enough; the rings hold at their first beat");
+    loads[54](fakeMotion());
+    await clock.rest();
+    assert.deepEqual([run.getState().held, run.getState().art], [false, { from: "sprite", to: "sprite" }]);
+    await clock.advance(500);
+    const strobe = clock.all.find(one => one.target === run.element.querySelector(".cm-morph__art--to") && one.options.duration === CYBER_MORPH_TIMING.length);
+    assert.deepEqual([ring(run).at, strobe.at], [500, 500], "the ring and the body keep one clock");
+    run.dispose();
+
+    // A tap while it waits is remembered, so no empty result is ever settled.
+    run = start();
+    run.element.dispatch("pointerdown");
+    assert.equal(run.element.dataset.state, "playing");
+    await clock.advance(600);
+    assert.deepEqual([run.element.dataset.state, run.getState().art], ["settled", { from: "portrait", to: "portrait" }], "after 600 ms the portraits stand in");
+    run.dispose();
+
+    // Later than that, a body only changes as a silhouette.
+    run = start();
+    await clock.advance(800);
+    loads[54](fakeMotion());
+    await clock.rest();
+    assert.equal(run.getState().art.to, "portrait", "not while the old form is in plain view");
+    await clock.advance(820);
+    assert.equal(run.getState().art.to, "sprite", "from the first white on");
+    await clock.advance(1600);
+    loads[22](fakeMotion());
+    await clock.rest();
+    assert.equal(run.getState().art.from, "portrait", "and never once the result is in view");
+    run.dispose();
+    run = start();
+    await clock.advance(600 + CYBER_MORPH_TIMING.landed);
+    loads[54](fakeMotion());
+    await clock.rest();
+    assert.equal(run.getState().art.to, "portrait", "what landed stays");
+    run.dispose();
+    assert.equal(clock.all.filter(one => one.playState === "running" || one.playState === "paused").length, 0, "no animation outlives its run");
+  } finally { clock.remove(); }
+});
+
+test("the result keeps its reading time: not spent in a hidden tab, not cut short by a held key", async () => {
+  const clock = fakeAnimations();
+  try {
+    const doc = fakeDocument(), host = doc.createElement("div");
+    const see = hidden => { doc.hidden = hidden; for (const fn of [...(doc.listeners.get("visibilitychange") ?? [])]) fn(); };
+    const key = repeat => { for (const fn of [...(doc.listeners.get("keydown") ?? [])]) fn({ key: "Enter", repeat, preventDefault() {}, stopPropagation() {} }); };
+    const run = playCyberMorphEvolution({ host, doc, loadMotion: () => null, setTimer: () => 0, clearTimer: () => {},
+      from: { name: "甲", portrait: { src: "a.png" } }, to: { name: "乙", portrait: { src: "b.png" } } });
+    const state = () => run.element.dataset.state;
+    await clock.advance(1500);
+    see(true);
+    assert.equal(state(), "settled");
+    await clock.advance(5000);
+    assert.equal(state(), "settled", "still there on return");
+    see(false);
+    await clock.advance(CYBER_MORPH_TIMING.holdMs - 100);
+    key(true);
+    assert.equal(state(), "settled", "a held key is not a second tap");
+    key(false);
+    assert.equal(state(), "leaving");
+    run.dispose();
+  } finally { clock.remove(); }
+});
+
+test("a missing idle sheet is a failed load (the portrait stands in); a missing cheer only skips the cheer", async () => {
+  const motionOf = (idle, cheer) => {
+    const motion = fakeMotion(), [first] = motion.sequences.get(0);
+    return { ...motion, sequences: new Map([[0, [{ ...first, url: idle }]], [33, [{ ...first, url: cheer }, { ...first, url: cheer }]]]) };
+  };
+  const clock = fakeAnimations();
+  const play = async motion => {
+    const doc = fakeDocument(), make = doc.createElement;
+    doc.createElement = tag => {
+      const made = make(tag);
+      if (tag === "img") { made.naturalWidth = 0; made.decode = () => (String(made.src).includes("gone") ? Promise.reject(new Error("404")) : Promise.resolve()); }
+      return made;
+    };
+    const run = playCyberMorphEvolution({ host: doc.createElement("div"), doc, setTimer: () => 0, clearTimer: () => {}, loadMotion: () => Promise.resolve(motion),
+      from: { name: "甲", portrait: { src: "a.png" }, speciesIndex: 22 }, to: { name: "乙", portrait: { src: "b.png" }, speciesIndex: 54 } });
+    await clock.rest();
+    run.settle();
+    const out = [run.getState().art.to, run.element.querySelector(".cm-morph__form--to").querySelector(".cm-sprite__body")?.style.backgroundImage];
+    run.dispose();
+    return out;
+  };
+  try {
+    assert.equal((await play(motionOf("gone.png", "cheer.png")))[0], "portrait");
+    assert.match((await play(motionOf("idle.png", "cheer.png")))[1], /cheer\.png/, "it cheers once it has landed");
+    const [kind, sheet] = await play(motionOf("idle.png", "gone.png"));
+    assert.equal(kind, "sprite");
+    assert.match(sheet, /idle\.png/);
+  } finally { clock.remove(); }
+});
+
+test("an image that fails to load leaves a generic body, never an empty stage", () => {
+  const doc = fakeDocument(), timers = fakeTimers(), host = doc.createElement("div");
+  const run = playCyberMorphEvolution({ host, doc, ...timers, from: { name: "甲", portrait: { src: "gone.png" } }, to: { name: "乙", portrait: { src: "b.png" } }, loadMotion: () => null });
+  const root = host.querySelector(".cm-morph");
+  root.querySelectorAll("img")[0].dispatch("error");
+  assert.equal(run.getState().art.from, "cipher");
+  assert.equal(root.querySelectorAll(".cm-morph__art").length, 2);
+  run.dispose();
 });
 
 test("the backdrop streams multilingual evolution words and the Owner's evolution glyphs, never hex", () => {
@@ -193,7 +415,8 @@ test("the partners are their real idle motion, one cell each, standing on the pl
   for (const sprite of root.querySelectorAll(".cm-sprite")) {
     assert.ok(sprite.className.includes("cm-sprite--footed"), "the feet stand on the plinth (--foot)");
     const body = sprite.querySelector(".cm-sprite__body");
-    const scale = showcaseFitScale(fakeMotion(), { width: 86, height: 74, maxNative: 8, minNative: 2 });
+    const native = showcaseSharedNative([fakeMotion(), fakeMotion()], { width: 76, height: 48, maxNative: 12, minNative: 2, sequences: [0, 33] });
+    const scale = native / fakeMotion().density;
     assert.equal(body.style.width, `${Math.round(20 * scale * 100) / 100}px`, "the body is one packed cell wide");
   }
   run.settle();
@@ -211,13 +434,13 @@ test("preview: tap settles, a second tap leaves, the node and its art are releas
   const doc = fakeDocument(), timers = fakeTimers(), host = doc.createElement("div");
   let done = 0;
   const run = playCyberMorphEvolution({ host, doc, ...timers, mode: "preview",
-    from: { name: "鎧焰蜥", portrait: { src: "a.webp" } }, to: { name: "地炎暴牙", stageLabel: "成熟期", portrait: { src: "b.webp" } },
+    from: { name: "鎧焰蜥", portrait: { src: "a.webp" } }, to: { name: "地炎暴牙", stageLabel: "成熟體", portrait: { src: "b.webp" } },
     traits: ["龍屬性值 至少 20"], special: { name: "焚天炎砲" }, onDone: () => done++ });
   const root = host.querySelector(".cm-morph");
   assert.ok(root, "one overlay on the host");
   assert.equal(root.dataset.mode, "preview");
   assert.match(root.querySelector(".cm-morph__plate").text, /進化完成！/);
-  assert.match(root.querySelector(".cm-morph__plate").text, /【地炎暴牙 · 成熟期】/);
+  assert.match(root.querySelector(".cm-morph__plate").text, /【地炎暴牙 · 成熟體】/);
   assert.match(root.querySelector(".cm-morph__panel").text, /龍屬性值 至少 20/);
   assert.match(root.querySelector(".cm-morph__panel").text, /焚天炎砲/);
   root.dispatch("pointerdown");
@@ -236,7 +459,7 @@ test("live: a tap asks the native clock to hurry; the real stat change rolls in 
   const doc = fakeDocument(), timers = fakeTimers(), host = doc.createElement("div");
   const speeds = [];
   const run = playCyberMorphEvolution({ host, doc, ...timers, mode: "live", onSpeed: rate => speeds.push(rate),
-    from: { name: "鎧焰蜥", portrait: { src: "a.webp" } }, to: { name: "岩甲穿獸", stageLabel: "成長期", portrait: { src: "b.webp" } } });
+    from: { name: "鎧焰蜥", portrait: { src: "a.webp" } }, to: { name: "岩甲穿獸", stageLabel: "成長體", portrait: { src: "b.webp" } } });
   const root = host.querySelector(".cm-morph");
   assert.match(root.querySelector(".cm-morph__panel").text, new RegExp(juicyText("evolution.saving")));
   root.dispatch("pointerdown");
@@ -262,9 +485,12 @@ test("live: an empty or missing stat report still lets the overlay go; late deta
   const run = playCyberMorphEvolution({ host, doc, ...timers, mode: "live",
     from: { name: "鎧焰蜥", portrait: null }, to: { name: "岩甲穿獸", portrait: null } });
   const root = host.querySelector(".cm-morph");
-  assert.equal(run.setDetails({ stageLabel: "成長期", special: { name: "滾岩重擊" } }), true);
-  assert.match(root.querySelector(".cm-morph__plate-title").textContent, /岩甲穿獸 · 成長期/);
+  assert.equal(run.setDetails({ stageLabel: "成長體", special: { name: "滾岩重擊" } }), true);
+  assert.match(root.querySelector(".cm-morph__plate-title").textContent, /岩甲穿獸 · 成長體/);
   assert.match(root.querySelector(".cm-morph__panel").text, /滾岩重擊/);
+  assert.equal(run.setDetails({ special: { name: "地裂衝" } }), true);
+  assert.equal(root.querySelectorAll(".cm-morph__badge").length, 1, "a later special replaces the badge alone");
+  run.setDetails({ special: { name: "滾岩重擊" } });
   root.dispatch("pointerdown");
   assert.equal(run.setStats(null), true, "an empty report settles the wait");
   assert.doesNotMatch(root.querySelector(".cm-morph__panel").text, new RegExp(juicyText("evolution.saving")));
@@ -274,8 +500,14 @@ test("live: an empty or missing stat report still lets the overlay go; late deta
   run.dispose();
   // Without any report the safety clock releases it after the timeline.
   const quiet = playCyberMorphEvolution({ host, doc, ...timers, mode: "live", from: { name: "a", portrait: null }, to: { name: "b", portrait: null } });
+  assert.equal(quiet.settle(), true);
+  assert.equal(quiet.element.querySelector(".cm-morph__hint").textContent, juicyText("hint.speed"), "not yet to be continued: the write is still out");
   timers.runAll();
-  assert.equal(quiet.getState().statsArrived, true);
+  assert.equal(quiet.getState().released, true);
+  assert.equal(quiet.element.querySelector(".cm-morph__hint").textContent, juicyText("hint.continue"));
+  // A report that comes after that is real all the same.
+  assert.equal(quiet.setStats([{ label: "HP", before: 30, after: 44 }]), true);
+  assert.equal(quiet.element.querySelectorAll(".cm-morph__num").length, 1);
   quiet.dispose();
   assert.equal(CYBER_MORPH_TIMING.statsTimeoutMs, 6000);
 });
@@ -312,7 +544,7 @@ test("encrypted keeps the new form a silhouette; back-to-egg shows the inheritan
   assert.ok(root.querySelector(".cm-morph__sil-body--cipher"), "no real outline without art");
   assert.equal(root.querySelectorAll("img").filter(image => image.getAttribute("src") === "b.webp").length, 0);
   assert.doesNotMatch(root.text, /焚天炎砲/, "the locked special stays hidden");
-  assert.match(root.text, /🔒/);
+  assert.ok(root.text.includes(juicyText("locked.route")));
   locked.dispose();
   const egg = playCyberMorphEvolution({ host, doc, ...timers, revert: true, mode: "live",
     from: { name: "岩甲穿獸", portrait: { src: "b.webp" } }, to: { name: "星絮蛋", portrait: null } });
@@ -320,6 +552,12 @@ test("encrypted keeps the new form a silhouette; back-to-egg shows the inheritan
   assert.equal(root.dataset.kind, "revert");
   assert.match(root.querySelector(".cm-morph__panel").text, new RegExp(juicyText("evolution.inherit")));
   assert.ok(root.querySelector(".cm-morph__egg"), "a drawn egg when no egg art exists");
+  // The rebirth, too, is written by the native clock: the overlay waits for it.
+  root.dispatch("pointerdown"); root.dispatch("pointerdown");
+  assert.equal(root.dataset.state, "settled", "no write yet: it stays");
+  assert.equal(egg.setStats(null), true);
+  root.dispatch("pointerdown");
+  assert.equal(root.dataset.state, "leaving");
   egg.dispose();
 });
 
@@ -616,11 +854,20 @@ test("the motion player shows one packed cell at a time and stands it on its foo
   assert.match(css, /\.cm-showcase__body \{[^}]*--foot-y: 1%/, "the preview caster's feet sit on its pad's centre");
 });
 
-test("the motion toggle carries drawn icons, never emoji", () => {
+test("the Dex picture has one small key: the illustration or the idle from above, no other action (DEX_ONE_VIEW_KEY_20261219)", () => {
   const source = fs.readFileSync("src/championship/presentation/juicy/codexShowcaseTheater.js", "utf8");
+  const css = fs.readFileSync("src/championship/app/ui/juicyShowcase.css", "utf8");
   assert.doesNotMatch(source, /🏃|🖼️|💥/u);
-  for (const locale of Object.keys(JUICY_SHOWCASE_TEXT)) {
-    assert.doesNotMatch(JUICY_SHOWCASE_TEXT[locale]["view.motion"], /\p{Extended_Pictographic}|[.,]/u);
+  for (const gone of ["cm-showcase-toggle__option", "cm-showcase-motion__controls", "cm-showcase-motion__turn", "cm-showcase-motion__action"]) {
+    assert.ok(!source.includes(gone) && !css.includes(gone), gone);
+  }
+  assert.match(source, /sprite\.play\(IDLE_SEQUENCE\)/);
+  assert.equal(SHOWCASE_ACTIONS.find(action => action.id === "stand").sequence, 0, "the idle the viewer plays");
+  assert.match(css, /\.cm-showcase-toggle \{[^}]*min-width: 44px;[^}]*min-height: 44px;/, "a small key with a full touch target");
+  assert.match(css, /\.cm-showcase-toggle__name \{ grid-area: 1 \/ 1;/, "both names share one cell, so the key keeps its size");
+  assert.deepEqual([JUICY_SHOWCASE_TEXT["zh-Hant"]["view.motion"], JUICY_SHOWCASE_TEXT["zh-Hant"]["view.portrait"]], ["牧場模樣", "高清立繪"]);
+  for (const locale of Object.keys(JUICY_SHOWCASE_TEXT)) for (const key of ["view.motion", "view.portrait"]) {
+    assert.doesNotMatch(JUICY_SHOWCASE_TEXT[locale][key], /\p{Extended_Pictographic}|[.,]/u);
   }
 });
 

@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import {auditPagesModuleClosure} from './pages-module-closure.mjs';
 import {isPrivateRepositoryPath,isShippingArtEntry} from './public-art-boundary.mjs';
 import {PUBLIC_RUNTIME_INDEX_PATH} from './public-runtime-boundary.mjs';
+import {isConfiguredPublicSitePolicy} from './public-site-policy.mjs';
 
 export const BUILD_INPUT_PATH='docs/contracts/championship/WEB_BUILD_INPUTS.v1.json';
 export const ART_INDEX_PATH='assets/production/ART_PRODUCTION_INDEX.json';
@@ -13,7 +14,7 @@ export const SOURCE_PAYLOAD=/\.(?:nds|srl|nxr|ncer|ncgr|nclr|nanr|nscr|nbs|nbsr|
 export const sha256=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 export function permittedCopyPath(file){
   return safeInputPath(file) && !SOURCE_PAYLOAD.test(file)
-    && (file==='championship.html'||file==='manifest.webmanifest'||file==='full-qa-save.html'||file==='alternate-form-qa.html'||file==='qa/championship-full-qa-save.json'
+    && (file==='championship.html'||file==='manifest.webmanifest'||file==='privacy.html'||file==='favicon.ico'||file==='full-qa-save.html'||file==='alternate-form-qa.html'||file==='qa/championship-full-qa-save.json'
       ||['qa/alternate-form-save.json','qa/alternate-form-product-catalog.json','qa/alternate-form-asset-catalog.json'].includes(file)
       ||file.startsWith('src/championship/')||file.startsWith('src/data/championship/')
       ||file.startsWith('assets/production/')||/^docs\/contracts\/championship\/[^/]+\.json$/.test(file)
@@ -73,7 +74,7 @@ export function auditWebBuild(root,{asOf=new Date().toISOString().slice(0,10)}={
     const source=fs.readFileSync(path.join(root,file),'utf8');
     const matches=file.endsWith('.css')?[...source.matchAll(/url\(\s*["']?([^\s"')]+)["']?\s*\)/g)]:[...source.matchAll(/(?:src|href)=["']([^"']+)["']/g)];
     for(const [,url] of matches){
-      if(/^(?:data:|https?:|#)/.test(url))continue;
+      if(/^(?:data:|https?:|mailto:|#)/.test(url))continue;
       const target=path.posix.normalize(path.posix.join(path.posix.dirname(file),url.split(/[?#]/)[0]));
       if(!available.has(target))technicalIssues.push({kind:'EXCLUDED_STATIC_RESOURCE',file,target});
     }
@@ -104,7 +105,7 @@ export function auditOwnerPlaytest(root,audit){
   try{policy=JSON.parse(fs.readFileSync(checkedInput(root,PLAYTEST_PATH),'utf8'));}
   catch{return {ok:false,issues:[{kind:'PUBLIC_PLAYTEST_POLICY_MISSING'}]};}
   if(policy.status!=='OWNER_AUTHORIZED_PUBLIC_PLAYTEST'||approval?.policyId!==policy.id
-    ||policy.origin!=='https://orochi771127.github.io'||policy.basePath!=='/championship-2026/'
+    ||!isConfiguredPublicSitePolicy(root,policy)
     ||policy.rightsDocumentVerified!==false||policy.commercialReleaseAccepted!==false
     ||!Array.isArray(approval?.files)||!(audit.input.schemaVersion===2&&audit.input.authoring?.policyPath===PLAYTEST_PATH)&&!audit.input.files.includes(PLAYTEST_PATH)){
     return {ok:false,issues:[{kind:'PUBLIC_PLAYTEST_NOT_AUTHORIZED'}]};

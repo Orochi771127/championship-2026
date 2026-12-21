@@ -52,7 +52,7 @@
         root.dataset.flash = pick(p.flashIntensity, ["standard", "soft"], "standard");
         root.dataset.highlight = pick(p.highlightMode, ["full", "compact"], "full");
         root.dataset.quality = quality;
-        root.lang = pick(p.locale, ["zh-Hant", "en", "ja", "th", "vi"], "zh-Hant");
+        root.lang = pick(p.locale, ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"], "zh-Hant");
         var color = document.querySelector('meta[name="theme-color"]');
         if (color) color.setAttribute("content", { arcade: "#2b1d4a", cyber: "#10233a", breeze: "#1d66c9" }[choice]);
         var scheme = document.querySelector('meta[name="color-scheme"]');
@@ -61,36 +61,35 @@
     </script>
     <!-- 2026-09-29 redesign: design tokens first, then one sheet per game area.
          The earlier reskin layers were folded into these and removed. -->
-    <link rel="stylesheet" href="./src/championship/app/ui/tokens.css?v=prelaunch-b2-20261208">
-    <link rel="stylesheet" href="./src/championship/app/styles.css?v=rank-unify-20261216">
+    <link rel="stylesheet" href="./src/championship/app/ui/tokens.css?v=zh-hans-font-20261217">
+    <link rel="stylesheet" href="./src/championship/app/styles.css?v=site-fixes-20261218">
     <link rel="stylesheet" href="./src/championship/app/interactiveTutorial.css?v=prelaunch-b2-20261208">
     <link rel="stylesheet" href="./src/championship/app/intRh2Styles.css?v=onboarding-b1-20261211">
-    <link rel="stylesheet" href="./src/championship/app/vs2Styles.css?v=prelaunch-b2-20261208">
-    <link rel="stylesheet" href="./src/championship/app/medalCollection.css?v=prelaunch-b2-20261208">
-    <link rel="stylesheet" href="./src/championship/app/vs5Styles.css?v=prelaunch-b2-20261208">
-    <link rel="stylesheet" href="./src/championship/app/opening.css?v=opening-naming-20261018">
-    <link rel="stylesheet" href="./src/championship/app/onboarding.css?v=accounts-20261216">
+    <link rel="stylesheet" href="./src/championship/app/vs2Styles.css?v=playtest-fixes-20261218">
+    <link rel="stylesheet" href="./src/championship/app/medalCollection.css?v=tamer-titles-20261221">
+    <link rel="stylesheet" href="./src/championship/app/vs5Styles.css?v=touch-20261218">
+    <link rel="stylesheet" href="./src/championship/app/opening.css?v=opening-replay-20261219">
+    <link rel="stylesheet" href="./src/championship/app/onboarding.css?v=opening-wide-20261220">
     <link rel="stylesheet" href="./src/championship/app/ui/highlight.css?v=settings-1">
     <link rel="stylesheet" href="./src/championship/app/ui/ceremony.css?v=rank-up-20261216">
-    <link rel="stylesheet" href="./src/championship/app/ui/juicyShowcase.css?v=prelaunch-b2-20261208">
-    <link rel="stylesheet" href="./src/championship/app/ui/settings.css?v=prelaunch-b2-20261208">
-    <link rel="stylesheet" href="./src/championship/app/ui/systemBackgrounds.css?v=system-backgrounds-r1">
+    <link rel="stylesheet" href="./src/championship/app/ui/juicyShowcase.css?v=evolution-show-20261219">
+    <link rel="stylesheet" href="./src/championship/app/ui/settings.css?v=zh-hans-20261217">
     <link rel="stylesheet" href="./src/championship/app/mobileTouch.css?v=touch-20261011-r2">
     <!-- Arcade theme (2026-10-26, default): the arcade rebuild's UI on this game. Scoped to
          :root[data-theme="arcade"]; loads last so it wins over the base sheets. -->
-    <link rel="stylesheet" href="./src/championship/app/ui/screenLayout.css?v=rank-unify-20261216">
+    <link rel="stylesheet" href="./src/championship/app/ui/screenLayout.css?v=dex-one-key-20261219">
     <link rel="stylesheet" href="./src/championship/app/ui/arcadeMotion.css?v=prelaunch-b2-20261208">
     <!-- Story theater (2026-10-28): rift chapters over the ranch, portrait dialogue box. -->
     <link rel="stylesheet" href="./src/championship/app/ui/storyTheater.css?v=prelaunch-b2-20261208">
-    <link rel="stylesheet" href="./src/championship/app/ui/storyVn.css?v=prelaunch-b2-20261208">
+    <link rel="stylesheet" href="./src/championship/app/ui/storyVn.css?v=zh-hans-20261217">
     <!-- Online panels (2026-10-28): account & cloud sync, friends, PvP lobbies. -->
-    <link rel="stylesheet" href="./src/championship/app/ui/online.css?v=accounts-20261216">
+    <link rel="stylesheet" href="./src/championship/app/ui/online.css?v=site-fixes-20261218">
     <!-- Social (2026-10-29): community dock, passport keys, first-bind gift, save chooser, brag card. -->
     <link rel="stylesheet" href="./src/championship/app/ui/social.css?v=accounts-20261216">
-    <link rel="stylesheet" href="./src/championship/app/cyberGacha.css?v=icon-style-20261214">
+    <link rel="stylesheet" href="./src/championship/app/cyberGacha.css?v=founder-economy-20261220">
     <link rel="stylesheet" href="./src/championship/app/ui/taxonomy.css?v=prelaunch-b2-20261208">
-    <link rel="stylesheet" href="./src/championship/app/ui/arcade.css?v=prelaunch-b1-20261208">
-    <link rel="stylesheet" href="./src/championship/app/ui/layoutSets.css?v=prelaunch-b2-20261208">
+    <link rel="stylesheet" href="./src/championship/app/ui/arcade.css?v=ranch-dock-20261218">
+    <link rel="stylesheet" href="./src/championship/app/ui/layoutSets.css?v=site-fixes-20261218">
     <script type="importmap">
       { "imports": { "three": "./node_modules/three/build/three.module.js" } }
     </script>
@@ -103,6 +102,7 @@
     <link rel="modulepreload" href="./src/championship/app/friendsPlaytestPolicy.js">
     <link rel="modulepreload" href="./src/championship/contracts/productBattleTransport.js">
     <link rel="modulepreload" href="./src/championship/presentation/originalRuntimeLocation.js">
+    <link rel="modulepreload" href="./src/championship/app/vs2PresentationAuthority.js">
     <link rel="modulepreload" href="./src/championship/presentation/finalHuntArt20261008.js">
     <link rel="modulepreload" href="./src/championship/presentation/publicMapRequests.js">
     <link rel="modulepreload" href="./src/championship/presentation/publicMetadata.js">
@@ -129,7 +129,6 @@
     <link rel="modulepreload" href="./src/championship/battle/nativeTitleProgression.js">
     <link rel="modulepreload" href="./src/championship/presentation/battleAudioPresentation.js">
     <link rel="modulepreload" href="./src/championship/presentation/battleFx/battleImpactAudio.js">
-    <link rel="modulepreload" href="./src/championship/app/partnerEvolutionCompass.js">
     <link rel="modulepreload" href="./src/championship/text/zhHant.js">
     <link rel="modulepreload" href="./src/championship/presentation/pixiCharacterRuntimeBundle.js">
     <link rel="modulepreload" href="./src/championship/app/qaUnlock.js">
@@ -151,6 +150,7 @@
     <link rel="modulepreload" href="./src/championship/app/badgeUnlockText.js">
     <link rel="modulepreload" href="./src/championship/app/tamerInfoScreen.js">
     <link rel="modulepreload" href="./src/championship/app/openingPresentation.js">
+    <link rel="modulepreload" href="./src/championship/app/openingEggChoices.js">
     <link rel="modulepreload" href="./src/championship/app/openingFilm.js">
     <link rel="modulepreload" href="./src/championship/app/phase1ProductCreatures.js">
     <link rel="modulepreload" href="./src/championship/app/championshipToolbar.js">
@@ -207,8 +207,16 @@
     <link rel="modulepreload" href="./src/championship/app/runtimeRecoveryDiagnostics.js">
     <link rel="modulepreload" href="./src/championship/app/autosaveScheduler.js">
     <link rel="modulepreload" href="./src/championship/app/ChampionshipPersistentSavePort.js">
+    <link rel="modulepreload" href="./src/championship/app/arenaRecordPort.js">
     <link rel="modulepreload" href="./src/championship/online/championshipCloudService.js">
+    <link rel="modulepreload" href="./src/championship/online/cloudAutoBackup.js">
     <link rel="modulepreload" href="./src/championship/online/onlineServiceConfig.js">
+    <link rel="modulepreload" href="./src/championship/online/playerAnalyticsCore.js">
+    <link rel="modulepreload" href="./src/championship/online/playerAnalyticsConsent.js">
+    <link rel="modulepreload" href="./src/championship/online/playerAnalyticsTransport.js">
+    <link rel="modulepreload" href="./src/championship/app/playerAnalyticsBridge.js">
+    <link rel="modulepreload" href="./src/championship/app/playerAnalyticsConsentUi.js">
+    <link rel="modulepreload" href="./src/championship/app/playtestFeedbackDialog.js">
     <link rel="modulepreload" href="./src/championship/app/onlineAccountPanel.js">
     <link rel="modulepreload" href="./src/championship/app/friendsDrawer.js">
     <link rel="modulepreload" href="./src/championship/app/onlineBattleLobby.js">
@@ -217,6 +225,7 @@
     <link rel="modulepreload" href="./src/championship/app/bindRewardPopup.js">
     <link rel="modulepreload" href="./src/championship/app/bragCardPreview.js">
     <link rel="modulepreload" href="./src/championship/online/cloudSaveEnvelope.js">
+    <link rel="modulepreload" href="./src/championship/app/saveConflictArbiter.js">
     <link rel="modulepreload" href="./src/championship/text/onlineText.js">
     <link rel="modulepreload" href="./src/championship/text/socialText.js">
     <link rel="modulepreload" href="./src/championship/shop/shopCatalog.js">
@@ -226,7 +235,6 @@
     <link rel="modulepreload" href="./src/championship/app/settings/preferenceEnvironment.js">
     <link rel="modulepreload" href="./src/championship/app/settings/qualityController.js">
     <link rel="modulepreload" href="./src/championship/app/settings/settingsPanel.js">
-    <link rel="modulepreload" href="./src/championship/presentation/systemBackgrounds.js">
     <link rel="modulepreload" href="./src/championship/presentation/audioBus.js">
     <link rel="modulepreload" href="./src/championship/presentation/musicPresentation.js">
     <link rel="modulepreload" href="./src/championship/presentation/sceneMusicCatalog.js">
@@ -256,6 +264,7 @@
     <link rel="modulepreload" href="./src/data/championship/public-playtest-runtime.v1.json" as="json">
     <link rel="modulepreload" href="./src/championship/presentation/publicRuntimeAssets.js">
     <link rel="modulepreload" href="./src/championship/presentation/vs2/huntFoliageDither.js">
+    <link rel="modulepreload" href="./src/championship/text/zhHans.js">
     <link rel="modulepreload" href="./src/championship/app/raisingGroundSupport.js">
     <link rel="modulepreload" href="./src/championship/gacha/ranchAutomation.js">
     <link rel="modulepreload" href="./src/championship/raising/autoCareMachines.js">
@@ -278,6 +287,7 @@
     <link rel="modulepreload" href="./src/championship/contracts/productCrystalWorkshop.js">
     <link rel="modulepreload" href="./src/championship/contracts/productTamerSkillCards.js">
     <link rel="modulepreload" href="./src/championship/contracts/productWaveRun.js">
+    <link rel="modulepreload" href="./src/championship/contracts/productArenaRecord.js">
     <link rel="modulepreload" href="./src/championship/contracts/productWorldSurvival.js">
     <link rel="modulepreload" href="./src/championship/contracts/productSupplements.js">
     <link rel="modulepreload" href="./src/championship/contracts/productTacticPractice.js">
@@ -316,9 +326,11 @@
     <link rel="modulepreload" href="./src/championship/app/interactiveTutorialRaisingSteps.js">
     <link rel="modulepreload" href="./src/championship/app/nativeTutorialProgression.js">
     <link rel="modulepreload" href="./src/championship/text/tutorialMessages.zhHant.js">
+    <link rel="modulepreload" href="./src/championship/app/partnerEvolutionCompass.js">
     <link rel="modulepreload" href="./src/championship/raising/productOpenEvolution.js">
     <link rel="modulepreload" href="./src/championship/raising/nativeRaisingTreatment.js">
     <link rel="modulepreload" href="./src/championship/raising/nativeRaisingHand.js">
+    <link rel="modulepreload" href="./src/championship/raising/realtimeAwayTime.js">
     <link rel="modulepreload" href="./src/championship/time/monthlyCalendar.js">
     <link rel="modulepreload" href="./src/championship/time/weeklyTitleSchedule.js">
     <link rel="modulepreload" href="./src/championship/raising/nativeRaisingCare.js">
@@ -371,9 +383,9 @@
     <link rel="modulepreload" href="./src/championship/presentation/battleFx/battleStatusAilmentFx.js">
     <link rel="modulepreload" href="./src/championship/presentation/combatMoveAudioEngine.js">
     <link rel="modulepreload" href="./src/championship/modes/dataArena/dataArenaMoveCatalogV2.js">
-    <link rel="modulepreload" href="./src/championship/database/databaseEvolutionConditions.js">
     <link rel="modulepreload" href="./src/championship/text/growthStageTerms.js">
     <link rel="modulepreload" href="./src/championship/text/catalogs.zhHant.js">
+    <link rel="modulepreload" href="./src/championship/text/speciesNames.js">
     <link rel="modulepreload" href="./src/championship/text/gameText.en.js">
     <link rel="modulepreload" href="./src/championship/text/gameText.ja.js">
     <link rel="modulepreload" href="./src/championship/text/gameText.th.js">
@@ -409,11 +421,15 @@
     <link rel="modulepreload" href="./src/championship/presentation/medals/medalPresentationProfiles.js">
     <link rel="modulepreload" href="./src/championship/app/medalDetails.js">
     <link rel="modulepreload" href="./src/championship/app/rankUnlocks.js">
+    <link rel="modulepreload" href="./src/championship/contracts/tamerCode.js">
     <link rel="modulepreload" href="./src/championship/text/onboardingText.js">
     <link rel="modulepreload" href="./src/championship/app/openingStoryPresentation.js">
-    <link rel="modulepreload" href="./src/championship/app/openingEggChoices.js">
+    <link rel="modulepreload" href="./src/championship/app/openingStoryFx.js">
+    <link rel="modulepreload" href="./src/championship/app/openingStoryScript.js">
+    <link rel="modulepreload" href="./src/championship/app/openingSound.js">
     <link rel="modulepreload" href="./src/championship/text/openingEggText.js">
     <link rel="modulepreload" href="./src/championship/text/openingStoryText.js">
+    <link rel="modulepreload" href="./src/championship/text/aiChanStoryText.js">
     <link rel="modulepreload" href="./src/championship/text/openingFilmText.js">
     <link rel="modulepreload" href="./src/championship/app/ui/menuEntryGlyphs.js">
     <link rel="modulepreload" href="./src/championship/presentation/originalCageVisualBindings.js">
@@ -433,7 +449,6 @@
     <link rel="modulepreload" href="./src/championship/data/storyVnPartTwo.js">
     <link rel="modulepreload" href="./src/championship/data/storyVnPartThree.js">
     <link rel="modulepreload" href="./src/championship/text/interactiveTutorialPreviewText.js">
-    <link rel="modulepreload" href="./src/championship/text/aiChanStoryText.js">
     <link rel="modulepreload" href="./src/data/championship/catalogs/free-battle.r1.json" as="json">
     <link rel="modulepreload" href="./src/championship/text/juicyShowcaseText.js">
     <link rel="modulepreload" href="./src/championship/presentation/databaseHeroPortraits.js">
@@ -444,10 +459,11 @@
     <link rel="modulepreload" href="./src/championship/presentation/reviewedSelection.js">
     <link rel="modulepreload" href="./src/championship/app/championshipStorageGuard.js">
     <link rel="modulepreload" href="./src/championship/online/localSimulationMode.js">
+    <link rel="modulepreload" href="./src/championship/online/accountSaveFollow.js">
     <link rel="modulepreload" href="./src/championship/online/supabaseLoader.js">
     <link rel="modulepreload" href="./src/championship/online/supabaseMode.js">
     <link rel="modulepreload" href="./src/data/championship/online-service.v1.json" as="json">
-    <link rel="modulepreload" href="./src/championship/app/saveConflictArbiter.js">
+    <link rel="modulepreload" href="./src/data/championship/analytics-service.v1.json" as="json">
     <link rel="modulepreload" href="./src/championship/online/pvpRoomSession.js">
     <link rel="modulepreload" href="./src/championship/config/socialLinksConfig.js">
     <link rel="modulepreload" href="./src/championship/presentation/tamerBragCardGenerator.js">
@@ -464,6 +480,7 @@
     <link rel="modulepreload" href="./src/data/championship/database-illustrations.r1.json" as="json">
     <link rel="modulepreload" href="./src/championship/battle/battleCreatureBuild.js">
     <link rel="modulepreload" href="./assets/production/PUBLIC_RUNTIME_INDEX.json" as="json">
+    <link rel="modulepreload" href="./src/championship/text/zhHans.terms.js">
     <link rel="modulepreload" href="./src/data/championship/battleCharacterProfiles.js">
     <link rel="modulepreload" href="./src/championship/raising/nativeRaisingFeedback.js">
     <link rel="modulepreload" href="./src/championship/raising/nativeRaisingRecoveryStars.js">
@@ -506,6 +523,7 @@
     <link rel="modulepreload" href="./src/championship/text/tutorialMessages.ja.js">
     <link rel="modulepreload" href="./src/championship/text/tutorialMessages.th.js">
     <link rel="modulepreload" href="./src/championship/text/tutorialMessages.vi.js">
+    <link rel="modulepreload" href="./src/championship/database/databaseEvolutionConditions.js">
     <link rel="modulepreload" href="./src/data/championship/catalogs/raising-ground.r1.json" as="json">
     <link rel="modulepreload" href="./src/championship/raising/raisingGroundReview.js">
     <link rel="modulepreload" href="./src/data/championship/catalogs/ranch-sports-ground.r1.json" as="json">
@@ -545,7 +563,8 @@
     <link rel="modulepreload" href="./src/data/championship/battlePartyConditions.json" as="json">
     <link rel="modulepreload" href="./src/championship/text/medalDetailText.js">
     <link rel="modulepreload" href="./src/championship/app/storyCutsceneStage.js">
-    <link rel="modulepreload" href="./src/championship/app/openingStoryScript.js">
+    <link rel="modulepreload" href="./src/championship/app/openingStoryScenes.js">
+    <link rel="modulepreload" href="./src/championship/text/dataArenaTextI18n.js">
     <link rel="modulepreload" href="./src/championship/app/cyberGachaPhysics.js">
     <link rel="modulepreload" href="./src/championship/data/storyVnExpressions.js">
     <link rel="modulepreload" href="./src/data/championship/database-hero-portraits.public.v1.json" as="json">
@@ -591,6 +610,7 @@
         <div class="cm-title__light" aria-hidden="true"></div>
         <div class="cm-title__logo">
           <img class="cm-title__logo-art" data-title-locale="zh-Hant" data-title-src="./assets/production/title-morning-r1/logo-zh-Hant.webp" data-title-optimized-src="./assets/production/title-morning-r1/delivery/logo-zh-Hant-large.webp" data-title-compact-src="./assets/production/title-morning-r1/delivery/logo-zh-Hant-compact.webp" width="1774" height="887" alt="" aria-hidden="true" fetchpriority="low">
+          <img class="cm-title__logo-art" data-title-locale="zh-Hans" data-title-src="./assets/production/title-zh-hans-r1/logo-zh-Hans.webp" data-title-optimized-src="./assets/production/title-zh-hans-r1/delivery/logo-zh-Hans-large.webp" data-title-compact-src="./assets/production/title-zh-hans-r1/delivery/logo-zh-Hans-compact.webp" width="1774" height="887" alt="" aria-hidden="true" fetchpriority="low">
           <img class="cm-title__logo-art" data-title-locale="en" data-title-src="./assets/production/title-multilingual-r1/logo-en.png" width="1774" height="887" alt="" aria-hidden="true" fetchpriority="low">
           <img class="cm-title__logo-art" data-title-locale="ja" data-title-src="./assets/production/title-multilingual-r1/logo-ja.png" width="1774" height="887" alt="" aria-hidden="true" fetchpriority="low">
           <img class="cm-title__logo-art" data-title-locale="th" data-title-src="./assets/production/title-multilingual-r1/logo-th.png" width="1774" height="887" alt="" aria-hidden="true" fetchpriority="low">
@@ -635,6 +655,7 @@
       (function () {
         const copy = {
           "zh-Hant": ["進入遊戲", "正在啟動遊戲…", "啟動時間較長。可以繼續等待，或重新載入；存檔不會被清除。", "遊戲未能啟動。請重新載入；存檔不會被清除。", "重新載入"],
+          "zh-Hans": ["进入游戏", "正在启动游戏…", "启动时间较长。可以继续等待，或重新加载；存档不会被清除。", "游戏未能启动。请重新加载；存档不会被清除。", "重新加载"],
           en: ["Enter game", "Starting the game…", "Starting is taking longer. You can wait or reload; your save will be kept.", "The game could not start. Please reload; your save will be kept.", "Reload"],
           ja: ["ゲームに入る", "ゲームを起動中…", "起動に時間がかかっています。待つか再読み込みしてください。セーブデータは保持されます。", "起動できませんでした。再読み込みしてください。セーブデータは保持されます。", "再読み込み"],
           th: ["เข้าสู่เกม", "กำลังเริ่มเกม…", "ใช้เวลาเริ่มเกมนานกว่าปกติ คุณรอหรือโหลดใหม่ได้ ข้อมูลที่บันทึกไว้จะยังอยู่", "เริ่มเกมไม่ได้ โปรดโหลดใหม่ ข้อมูลที่บันทึกไว้จะยังอยู่", "โหลดใหม่"],
@@ -652,6 +673,15 @@
           message.textContent = words[slow ? 2 : 3]; retry.hidden = false;
         }
         function runtimeError() { failed(false); }
+        // The game's files did not arrive (a dropped connection, seen with HTTP/3 on 2026-12-16). Load once more
+        // without asking; a load that is already a reload, or a browser that cannot tell, shows the panel.
+        function filesFailed() {
+          if (ready) return;
+          let retried = true;
+          try { const entry = performance.getEntriesByType("navigation")[0]; retried = !entry || entry.type === "reload"; } catch (error) { retried = true; }
+          if (retried) { failed(false); return; }
+          clearTimeout(timer); window.location.reload();
+        }
         retry.addEventListener("click", () => { retry.disabled = true; window.location.reload(); });
         window.addEventListener("championship:ready", () => {
           ready = true; clearTimeout(timer); panel.hidden = true;
@@ -672,7 +702,7 @@
         const gameModule = document.createElement("script");
         gameModule.type = "module";
         gameModule.src = "./src/championship/app/main.js?v=settings-2";
-        gameModule.addEventListener("error", runtimeError, { once: true });
+        gameModule.addEventListener("error", filesFailed, { once: true });
         document.body.appendChild(gameModule);
       })();
     </script>

@@ -10,7 +10,7 @@ import { SOCIAL_LINKS, SOCIAL_LINK_IDS, refuseSocialLinkReason, resolveSocialLin
 import { createSocialLinkDock } from "../src/championship/app/socialLinkDock.js";
 import { SOCIAL_COPY, socialText } from "../src/championship/text/socialText.js";
 import { ONLINE_COPY } from "../src/championship/text/onlineText.js";
-import { BRAG_CARD_SIZES, BRAG_CARD_SCALE, normalizeBragCardData, drawTamerBragCard, renderTamerBragCard, exportTamerBragCard } from "../src/championship/presentation/tamerBragCardGenerator.js";
+import { BRAG_CARD_FRAMES, BRAG_CARD_SIZES, BRAG_CARD_SCALE, normalizeBragCardData, drawTamerBragCard, renderTamerBragCard, exportTamerBragCard } from "../src/championship/presentation/tamerBragCardGenerator.js";
 import { publicPlayUrl, bragInviteText, bragCardFileName, buildBragPreviewContent } from "../src/championship/app/bragCardPreview.js";
 import { describeSaveSides, chooseSaveSide, buildSaveConflictCards } from "../src/championship/app/saveConflictArbiter.js";
 import { buildBindRewardContent } from "../src/championship/app/bindRewardPopup.js";
@@ -19,6 +19,7 @@ import { createLocalSimulationAdapter, cleanTransferCode } from "../src/champion
 import { createSupabaseAdapter, oauthReturnUrl } from "../src/championship/online/supabaseMode.js";
 import { createChampionshipCloudService } from "../src/championship/online/championshipCloudService.js";
 import { resolveOnlineServiceConfig } from "../src/championship/online/onlineServiceConfig.js";
+import { PUBLIC_PLAYTEST_BASE, PUBLIC_PLAYTEST_DISPLAY } from "./lib/publicPlaytestUrl.mjs";
 import { createPvpRoomSession } from "../src/championship/online/pvpRoomSession.js";
 import { summarizeSaveText } from "../src/championship/online/cloudSaveEnvelope.js";
 import { bindProviderFlow, createOnlineAccountPanel } from "../src/championship/app/onlineAccountPanel.js";
@@ -120,7 +121,7 @@ function fakeCanvas({ taint = false, dataUrl = "data:image/png;base64,iVBORw0KGg
     toBlob(callback) { callback(new Blob([Buffer.from(dataUrl.split(",")[1], "base64")], { type: "image/png" })); } };
 }
 const CARD = { tamerName: "阿光", rankName: "大師", licenseName: "究極體", winPercent: 80, battles: 500, dexPercent: 100, bits: 9999999, tamerCode: "317204958",
-  roomCode: "2913", playUrl: "orochi771127.github.io/championship-2026", partner: { name: "戰鬥暴龍獸", attributeIndex: 1, portraitSrc: "assets/production/x.webp" } };
+  roomCode: "2913", playUrl: PUBLIC_PLAYTEST_DISPLAY, partner: { name: "戰鬥暴龍獸", attributeIndex: 1, portraitSrc: "assets/production/x.webp" } };
 
 test("brag card data is bounded: unknown figures stay blank, codes are checked, the title is the approved one", () => {
   const data = normalizeBragCardData({ ...CARD, winPercent: 140, battles: -3, bits: 12345678901, tamerCode: "nope", roomCode: "12", partner: { attributeIndex: 9 } }, "zh-Hant");
@@ -137,7 +138,7 @@ test("both layouts draw the title, tamer, record, friend code, room code and gam
     const layout = drawTamerBragCard(ctx, normalizeBragCardData(CARD, "zh-Hant"), { orientation, portrait: { image: { id: "portrait" }, width: 864, height: 790 } });
     assert.deepEqual([layout.width, layout.height], [BRAG_CARD_SIZES[orientation].width, BRAG_CARD_SIZES[orientation].height]);
     const all = ctx.texts.join("\n");
-    for (const expected of ["網線拍檔：錦標賽", "阿光", "317 204 958", "2913", "80%", "500", "100%", "9,999,999", "orochi771127.github.io/championship-2026", "戰鬥暴龍獸"]) assert.ok(all.includes(expected), `${orientation}: ${expected}`);
+    for (const expected of ["網線拍檔：錦標賽", "阿光", "317 204 958", "2913", "80%", "500", "100%", "9,999,999", PUBLIC_PLAYTEST_DISPLAY, "戰鬥暴龍獸"]) assert.ok(all.includes(expected), `${orientation}: ${expected}`);
     assert.ok(ctx.calls.some(call => Array.isArray(call) && call[0] === "drawImage" && call[1] === "portrait"), `${orientation}: the partner art is drawn`);
     assert.equal(ctx.calls.filter(c => c === "save").length, ctx.calls.filter(c => c === "restore").length, `${orientation}: balanced save/restore`);
   }
@@ -145,6 +146,17 @@ test("both layouts draw the title, tamer, record, friend code, room code and gam
   const crest = recordingContext();
   drawTamerBragCard(crest, normalizeBragCardData({ ...CARD, partner: { name: "戰鬥暴龍獸", attributeIndex: 2 } }), {});
   assert.ok(crest.texts.includes("戰")); assert.ok(!crest.calls.some(call => Array.isArray(call) && call[0] === "drawImage"));
+});
+
+// Owner 2026-12-18: the card still said "C H A M P I O N S H I P   2 0 2 6" under the title.
+test("the card carries the approved English name once in every language, never the project's working name", () => {
+  for (const locale of ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]) for (const orientation of ["landscape", "portrait"]) {
+    const ctx = recordingContext();
+    drawTamerBragCard(ctx, normalizeBragCardData(CARD, locale), { orientation });
+    const closed = ctx.texts.map(line => line.replace(/\s/g, "").toUpperCase());
+    assert.equal(closed.filter(line => line.includes("CYBERPARTNER")).length, 1 + closed.filter(line => line.includes("CYBERPARTNERGAME.COM")).length, `${locale} ${orientation}`);
+    assert.ok(!closed.some(line => line.includes("CHAMPIONSHIP2026")), `${locale} ${orientation}`);
+  }
 });
 
 test("rendering at 2x exports a non-empty PNG, and a tainted canvas is redrawn without the portrait instead of throwing", async () => {
@@ -164,13 +176,37 @@ test("rendering at 2x exports a non-empty PNG, and a tainted canvas is redrawn w
   assert.equal(missing.portraitDrawn, false);
 });
 
+test("FOUNDER_ECONOMY_20261220: the founder frame goes around the card with the title on its plate; without the box, or without its art, the card is the plain one", async () => {
+  const doc = fakeDocument(), spec = BRAG_CARD_FRAMES.FOUNDER_GOLD;
+  assert.equal(normalizeBragCardData(CARD).frame, null); assert.equal(normalizeBragCardData({ ...CARD, frame: "constructor" }).frame, null);
+  const render = (input, orientation, locale, art = true) => { const loaded = [];
+    return renderTamerBragCard(input, { doc, orientation, locale, createCanvas: (w, h) => Object.assign(fakeCanvas(), { width: w, height: h }),
+      loadImage: async src => { loaded.push(src); return src.includes("brag-card-frames") ? (art ? { image: { id: "frame" }, width: 2520, height: 1534 } : null) : { image: { id: "portrait" }, width: 864, height: 790 }; } }).then(card => ({ card, loaded })); };
+  const drawn = card => card.canvas.context.calls.filter(c => Array.isArray(c) && c[0] === "drawImage").map(c => c[1]);
+  for (const orientation of ["landscape", "portrait"]) for (const locale of ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]) {
+    const { card, loaded } = await render({ ...CARD, frame: "FOUNDER_GOLD" }, orientation, locale), size = BRAG_CARD_SIZES[orientation];
+    assert.deepEqual([card.width, card.height], [(size.width + spec.marginX * 2) * BRAG_CARD_SCALE, (size.height + spec.marginY * 2) * BRAG_CARD_SCALE]);
+    assert.equal(card.frameDrawn, true); assert.ok(loaded.includes(spec.art[orientation]));
+    assert.deepEqual(drawn(card), ["portrait", "frame"], "the frame lies over the partner's light");
+    assert.equal(card.canvas.context.texts.filter(line => line === socialText("cardFounder", {}, locale)).length, 1, `${orientation} ${locale}`);
+    assert.ok(card.canvas.context.calls.some(c => c[0] === "setTransform" && c[5] === spec.marginX * BRAG_CARD_SCALE && c[6] === spec.marginY * BRAG_CARD_SCALE), "the card itself keeps its layout");
+    // The art on disk is the canvas, pixel for pixel.
+    const bytes = fs.readFileSync(spec.art[orientation]); assert.equal(bytes.toString("latin1", 12, 16), "VP8L");
+    const bits = bytes.readUInt32LE(21); assert.deepEqual([(bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1], [card.width, card.height]);
+  }
+  for (const { card } of [await render(CARD, "landscape", "zh-Hant"), await render({ ...CARD, frame: "FOUNDER_GOLD" }, "landscape", "zh-Hant", false)]) {
+    assert.deepEqual([card.width, card.height, card.frameDrawn], [1200 * BRAG_CARD_SCALE, 675 * BRAG_CARD_SCALE, false]);
+    assert.deepEqual(drawn(card), ["portrait"]); assert.ok(!card.canvas.context.texts.includes(socialText("cardFounder", {}, "zh-Hant")));
+  }
+});
+
 test("the preview shows the PNG as a long-press-savable image and shares the file, downloads it and copies the invite", async () => {
   const doc = fakeDocument(), shared = [], copied = [];
   const blob = new Blob([new Uint8Array([137, 80, 78, 71])], { type: "image/png" });
   const card = { dataUrl: "data:image/png;base64,iVBORw0KGgo=", blob, width: 2400, height: 1350 };
   const data = normalizeBragCardData(CARD, "zh-Hant");
   const invite = bragInviteText({ code: data.tamerCode, room: data.roomCode, locale: "zh-Hant" });
-  assert.match(invite, /317 204 958/); assert.match(invite, /2913/); assert.match(invite, /orochi771127\.github\.io\/championship-2026\//);
+  assert.match(invite, /317 204 958/); assert.match(invite, /2913/); assert.ok(invite.includes(PUBLIC_PLAYTEST_BASE)); assert.ok(!invite.includes("orochi771127.github.io"));
   const nav = { canShare: ({ files }) => files?.length === 1, share: async payload => { shared.push(payload); } };
   const view = buildBragPreviewContent({ doc, card, data, inviteText: invite, fileName: bragCardFileName({ tamerCode: data.tamerCode, now: new Date("2026-10-29T00:00:00Z") }), nav, clipboard: { writeText: async text => { copied.push(text); } },
     urlApi: { createObjectURL: () => "blob:card", revokeObjectURL() {} } });
@@ -188,7 +224,9 @@ test("the preview shows the PNG as a long-press-savable image and shares the fil
   assert.equal(plain.element.querySelector(".cm-brag-preview__status").dataset.tone, "error");
   await plain.keys.copy.click();
   assert.equal(plain.element.querySelector(".cm-brag-preview__invite").hidden, false, "without a clipboard the invite is shown for a manual copy");
-  assert.equal(publicPlayUrl().display, "orochi771127.github.io/championship-2026");
+  assert.equal(publicPlayUrl().display, PUBLIC_PLAYTEST_DISPLAY);
+  assert.equal(publicPlayUrl().href, PUBLIC_PLAYTEST_BASE);
+  assert.equal(publicPlayUrl().display, "cyberpartnergame.com");
 });
 
 // ------------------------------------------------------------------ save chooser
@@ -316,14 +354,15 @@ function fakeLibrary(log) {
     removeChannel() {}, realtime: { async setAuth() {} } }; } };
 }
 
-test("the cloud adapter links Google / Facebook / Discord through linkIdentity, claims the gift by RPC and tracks room Presence", async () => {
+test("the cloud adapter links every offered login through linkIdentity, claims the gift by RPC and tracks room Presence", async () => {
   const log = [];
   const win = { location: { origin: "https://example.test", pathname: "/championship-2026/" }, addEventListener() {}, removeEventListener() {} };
   assert.equal(oauthReturnUrl(win, "discord"), "https://example.test/championship-2026/?cm_link=discord");
   const adapter = createSupabaseAdapter({ library: fakeLibrary(log), url: "u", anonKey: "k", win, setIntervalFn: () => 0, clearIntervalFn() {} });
   await adapter.ensureIdentity({});
-  for (const provider of ["google", "facebook", "discord"]) assert.equal((await adapter.bindProvider(provider)).redirect, true);
-  assert.deepEqual(log.filter(e => e[0] === "link").map(e => [e[1], e[2]]), ["google", "facebook", "discord"].map(p => [p, `https://example.test/championship-2026/?cm_link=${p}`]));
+  const offered = ["google", "facebook", "line", "discord"];
+  for (const provider of offered) assert.equal((await adapter.bindProvider(provider)).redirect, true);
+  assert.deepEqual(log.filter(e => e[0] === "link").map(e => [e[1], e[2]]), offered.map(p => [p === "line" ? "custom:line" : p, `https://example.test/championship-2026/?cm_link=${p}`]));
   assert.equal((await adapter.bindProvider("myspace")).reason, "PROVIDER_UNSUPPORTED");
   assert.equal((await adapter.signInWithProvider("discord")).redirect, true); assert.ok(log.some(e => e[0] === "oauth" && e[1] === "discord"));
   const claim = await adapter.claimBindReward("f".repeat(64));
@@ -374,14 +413,14 @@ test("opening the System menu never issues a guest pass: the strip only reads a 
   assert.match(main, /const issuedTamerCode = \(\) => \{ try \{ return typeof createChampionshipGuestIdentityPort\(\{ storage: window\.localStorage \}\)\.read\(\)\.text === 'string' \? localTamerCode\(\) : null;/);
 });
 
-test("the passport panel shows the three provider keys and puts the in-app routes first in a Home Screen app", async () => {
+test("the passport panel shows the provider keys and puts the in-app routes first in a Home Screen app", async () => {
   const doc = fakeDocument();
   const service = createChampionshipCloudService({ config: resolveOnlineServiceConfig({ file: {}, runtime: null }), win: noWin, nav: { onLine: true } });
   const panel = createOnlineAccountPanel({ service, doc, standalone: true });
   const host = doc.createElement("div"); panel.mount(host);
   await service.getIdentitySummary(); panel.refresh();
   const keys = panel.element.querySelectorAll(".cm-passport__provider").map(key => key.dataset.provider);
-  assert.deepEqual(keys, ["google", "facebook", "discord"]);
+  assert.deepEqual(keys, ["google", "facebook", "line", "discord"]);
   const order = panel.element.children.map(child => child.className.split(" ").find(name => name.startsWith("cm-passport__")) ?? child.className.split(" ")[0]);
   assert.ok(order.indexOf("cm-passport__standalone") < order.indexOf("cm-passport__providers"), "standalone: 6-character code and email come before OAuth");
   assert.equal(panel.element.querySelector(".cm-passport__standalone").hidden, false);

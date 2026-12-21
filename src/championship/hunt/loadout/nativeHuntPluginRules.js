@@ -36,7 +36,7 @@ export function productHuntRadarMatches(speciesIndex,mask){
 
 // Product localization of text-bank 1BB..1D8. The field identities and selectors
 // are original; words are the presentation layer's Traditional Chinese copy.
-const generations=['培育蛋','幼年期 I','幼年期 II','成長期','成熟期',AWAKENED_FORM_NAMES['zh-Hant'],AWAKENED_SECOND_TIER_NAMES['zh-Hant']];
+const generations=['培育蛋','初生體','幼生體','成長體','成熟體',AWAKENED_FORM_NAMES['zh-Hant'],AWAKENED_SECOND_TIER_NAMES['zh-Hant']];
 const families=['—','獸族','機巧族','森羅族','羽翼族','龍族','海淵族','星靈族','幽冥族'];
 const factions={LUMEN:'心輝',IRON:'黑鐵',RIFT:'裂隙'};
 const personalities=['坦率','任性','急躁','悠閒','熱血','冷靜','大膽','膽小','???'];

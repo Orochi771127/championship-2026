@@ -8,8 +8,8 @@
 // every random draw goes through the injected `random()` in [0, 1).
 //
 // Owner 2026-11-02: every chip's effect is spelled out from its own numbers,
-// loaded cartridges and beacons can be taken back out, the machines also pay
-// coin bags and tickets, and an R chip from the premium machine brings a supply.
+// loaded cartridges and beacons can be taken back out, and the machines also pay
+// coin bags and tickets. Owner 2026-12-19: a prize never brings a bonus supply.
 
 import { deepFreeze } from "../contracts/championshipContracts.js";
 import {
@@ -128,12 +128,13 @@ export const GACHA_GOODS = deepFreeze([
 ]);
 
 // Coin prizes go straight into the shop wallet; the ticket prize into this state.
-// GACHA_FULL_EFFECTS_20261109: rarities follow the Owner's sheet, and the vault also brings protein x5.
+// GACHA_FULL_EFFECTS_20261109: rarities follow the Owner's sheet.
+// Owner 2026-12-20 (FOUNDER_ECONOMY_20261220): every bag pays one third; no R bag pays a Bits pull (50,000) back.
 export const GACHA_BITS_BAGS = deepFreeze([
-  { id: "bits:pouch", rarity: "R", name: "位元幣小錢袋", bits: 30_000 },
-  { id: "bits:purse", rarity: "R", name: "位元幣回本金袋", bits: 60_000 },
-  { id: "bits:chest", rarity: "SR", name: "位元幣暴富金箱", bits: 150_000 },
-  { id: "bits:vault", rarity: "SSR", name: "皇家位元幣金庫", bits: 500_000, bonus: ["goods:protein", 5] }
+  { id: "bits:pouch", rarity: "R", name: "位元幣小錢袋", bits: 10_000 },
+  { id: "bits:purse", rarity: "R", name: "位元幣中錢袋", bits: 20_000 },
+  { id: "bits:chest", rarity: "SR", name: "位元幣暴富金箱", bits: 50_000 },
+  { id: "bits:vault", rarity: "SSR", name: "皇家位元幣金庫", bits: 150_000 }
 ]);
 export const GACHA_TICKET_PRIZE = deepFreeze({ id: "ticket:gacha", rarity: "SSR", name: "數碼轉蛋券" });
 // The premium machine's ticket jackpot: 2-3 tickets at SSR, 4-5 at UR.
@@ -404,13 +405,7 @@ function premiumJackpot(rarity, random) {
 }
 
 function bitsBagPrize(bag) {
-  const prize = { kind: "BITS", id: bag.id, rarity: bag.rarity, quantity: 1, bits: bag.bits };
-  if (bag.bonus) prize.bonus = goodsPrize(bag.bonus[0], bag.bonus[1]);
-  return prize;
-}
-
-function goodsPrize(id, quantity) {
-  return { kind: "GOODS", id, rarity: "R", quantity, shopRecordIndex: getGachaGoods(id).shopRecordIndex };
+  return { kind: "BITS", id: bag.id, rarity: bag.rarity, quantity: 1, bits: bag.bits };
 }
 
 function premiumPrize(rarity, random) {
@@ -466,14 +461,6 @@ function bitsPrize(random) {
   return bitsBagPrize(getGachaBitsBag(slot));
 }
 
-// An R chip from the premium machine never comes alone: feed x5 or protein x1
-// rides with it, alternating by pull position (no extra random draw).
-const PREMIUM_R_BONUS = Object.freeze([["goods:feed", 5], ["goods:protein", 1]]);
-function premiumBonus(index) {
-  const [id, quantity] = PREMIUM_R_BONUS[index % PREMIUM_R_BONUS.length];
-  return goodsPrize(id, quantity);
-}
-
 /** Ten-pull guarantee: an SR-or-better metal or an Ω chip. */
 const isHighlight = (prize) => (prize.kind === "METAL" && RANK[prize.rarity] >= RANK.SR)
   || (prize.kind === "CHIP" && getGachaChip(prize.id)?.omega === true);
@@ -527,8 +514,8 @@ export function engraveGachaScroll(state, { scrollId, profile, slot = null, inst
 /**
  * One pull of `count` (1 or 10) on a machine. Tickets are spent before
  * diamonds. Returns the next state, the charge and the prizes; goods prizes
- * (and a prize's `bonus` goods) name shop rows the caller delivers into the
- * Shop's own quantities, and BITS prizes carry the coins the caller credits.
+ * name shop rows the caller delivers into the Shop's own quantities, and
+ * BITS prizes carry the coins the caller credits.
  */
 export function pullCyberGacha(state, { machine, count: pulls, diamonds = null, bits = 0, random }) {
   const current = normalizeCyberGacha(state);
@@ -549,7 +536,6 @@ export function pullCyberGacha(state, { machine, count: pulls, diamonds = null, 
   const prizes = [];
   for (let i = 0; i < pulls; i += 1) {
     const prize = machine === "PREMIUM" ? premiumPrize(rollRarity(PREMIUM_RATES, random), random) : bitsPrize(random);
-    if (machine === "PREMIUM" && prize.kind === "CHIP" && prize.rarity === "R") prize.bonus = premiumBonus(i);
     prizes.push(prize);
   }
   if (machine === "PREMIUM" && pulls === 10 && !prizes.some(isHighlight)) prizes[9] = { ...guaranteedPrize(random), guaranteed: true };
@@ -788,10 +774,11 @@ const WIN_DAY = /^\d{4}-\d{2}-\d{2}$/;
  * Win settlement: one ticket 60% of the time; an armed beacon multiplies the purse, adds
  * tickets (the Ω beacon also a random metal shard) and is used up.
  */
-export function settleGachaBattleWin(state, { bits = 0, tournamentChampion = false, random, day = null }) {
+export function settleGachaBattleWin(state, { bits = 0, tournamentChampion = false, random, day = null, spendBeacon = true }) {
   const current = normalizeCyberGacha(state);
   if (typeof random !== "function") throw gachaError("RANDOM_REQUIRED");
-  const beacon = current.armed.bounty ? getGachaChip(current.armed.bounty) : null;
+  // FRIENDS_20261219: a password or link battle has no purse to multiply, so a beacon armed for a real match stays armed.
+  const beacon = spendBeacon && current.armed.bounty ? getGachaChip(current.armed.bounty) : null;
   const bonusBits = beacon && Number.isSafeInteger(bits) && bits > 0 ? Math.round(bits * (beacon.effect.bitsRate - 1)) : 0;
   // GACHA_FULL_EFFECTS_20261109 (Owner 2026-11-09 balance): a win drops one ticket 60% of the time (was 1-3),
   // a tournament title 2-4 more (was 3-10); a beacon's tickets come on top.
@@ -808,7 +795,7 @@ export function settleGachaBattleWin(state, { bits = 0, tournamentChampion = fal
   next.tickets = Math.min(GACHA_TICKET_CAP, next.tickets + tickets);
   if (winTicket && today) next.winDrops = { day: today, count: droppedToday + 1 };
   for (const id of metals) addPrize(next, { kind: "METAL", id, quantity: 1 });
-  delete next.armed.bounty;
+  if (spendBeacon) delete next.armed.bounty;
   // The caller writes these onto every partner who fought: extra battles and wins, race and faction points.
   return deepFreeze({ state: normalizeCyberGacha(next), tickets, bonusBits, beacon: beacon?.id ?? null, metals,
     battles: beacon?.effect.battles ?? 0, exp: beacon?.effect.exp ?? 0 });

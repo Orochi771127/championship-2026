@@ -19,7 +19,7 @@ import { TOOLBAR_MENU_GROUPS, TOOLBAR_PRODUCT_ENTRIES } from "../src/championshi
 
 // ---- data ------------------------------------------------------------------
 test("every chapter validates, ends, and every key exists in all five locales", () => {
-  assert.deepEqual(STORY_RIFT_CHAPTER_IDS, ["prologue", "first-resonance", "chapter1-first-rift"]);
+  assert.deepEqual(STORY_RIFT_CHAPTER_IDS, ["prologue", "first-resonance"]);
   for (const id of STORY_RIFT_CHAPTER_IDS) {
     const chapter = storyRiftChapter(id);
     assert.deepEqual(validateStoryRiftChapter(chapter), [], id);
@@ -33,31 +33,29 @@ test("every chapter validates, ends, and every key exists in all five locales", 
   assert.deepEqual(validateStoryRiftChapter(null), ["NO_BEATS"]);
 });
 
-test("the script carries the required opening phrases, the comment echoes and the tutorial feed cue", () => {
+test("the map's first cells recall the opening, and Ai-chan speaks in place of NAVI", () => {
   const zh = STORY_RIFT_COPY["zh-Hant"];
-  assert.match(zh.PRO_T3_NOISE, /每四年舉辦一次的拍檔錦標賽/);
-  assert.match(zh.PRO_T4_INVITE, /取得參賽資格/);
-  assert.equal(zh.C1_ECHO_1, "只要贏過別人就好了吧…");
-  assert.equal(zh.C1_ECHO_2, "為什麼沒有人看見我…");
-  assert.match(zh.FR_NAVI_FEED, /【餵食】/);
-  assert.match(zh.FR_NAVI_WELCOME, /飼育籠/);
+  // Owner 2026-12-18/19: the prologue recalls the stranger's match, the signal and the player's own egg; no lore, no feeding order.
+  assert.match(zh.PRO_T1_SEA, /重播/);
+  assert.match(zh.PRO_T2_WORLD, /他們的暗號/);
+  assert.match(zh.PRO_T4_INVITE, /蛋.*回敲兩下/);
+  assert.doesNotMatch(zh.FR_NAVI_FEED, /【餵食】/);
+  assert.match(zh.FR_NAVI_BEFORE, /敲了兩下/);
+  assert.equal(STORY_RIFT_SPEAKERS.aichan.nameKey, "SPEAKER_AICHAN");
+  for (const id of STORY_RIFT_CHAPTER_IDS) assert.ok(!storyRiftChapter(id).beats.some(beat => beat.speaker === "navi"), id);
   for (const text of Object.values(zh)) assert.ok(text.length <= 60, text);
   // The partner's and the tamer's names are filled, never translated.
   assert.equal(storyRiftText("FR_PARTNER_HELLO", "en", { tamer: "Kai" }), "Kai! Kai! You came!");
   assert.equal(storyRiftSpeakerName("partner", "vi", { partner: "Mochi" }), "Mochi");
   assert.equal(storyRiftText("NOPE"), null);
   assert.equal(STORY_RIFT_SPEAKERS.navi.nameKey, "SPEAKER_NAVI");
-  // Chapter 1 has one branch whose two paths rejoin.
-  const c1 = storyRiftChapter("chapter1-first-rift");
-  const choice = c1.beats.find(beat => beat.type === "choice");
-  assert.equal(choice.options.length, 2);
-  assert.ok(c1.beats.some(beat => beat.type === "jump" && beat.next === "rejoin"));
-  assert.ok(c1.beats.some(beat => beat.type === "rift" && beat.state === "open") && c1.beats.some(beat => beat.type === "emote" && beat.glyph === "!"));
+  assert.equal(storyRiftChapter("chapter1-first-rift"), null, "now played in the VN theatre");
 });
 
-test("the data module is pure: no imports, no URLs, nothing but frozen data and lookups", () => {
+test("the data module is pure: no URLs, nothing but frozen data and lookups", () => {
   const text = fs.readFileSync("src/championship/data/storyRiftChapters.js", "utf8");
-  assert.doesNotMatch(text, /^\s*import\s/m);
+  // Its one import derives the Simplified copy from the Traditional one.
+  assert.deepEqual(text.match(/^[ \t]*import\s.*$/gm), ['import { withHans } from "../text/zhHans.js";']);
   assert.doesNotMatch(text, /https?:|localStorage|fetch\(|Math\.random/);
 });
 
@@ -94,40 +92,42 @@ function fakeStage() {
 }
 const fakeDoc = { hidden: false, addEventListener() {}, removeEventListener() {} };
 
-test("chapter 1 plays every beat in order, takes the reach branch and rejoins", async () => {
-  const timers = fakeTimers(), overlay = fakeOverlay({ pick: 0 }), stage = fakeStage();
-  const director = createHybridStoryDirector({ stage, overlay, doc: fakeDoc, locale: "zh-Hant", reducedMotion: true, setTimer: timers.setTimer, clearTimer: timers.clearTimer });
-  const run = director.play("chapter1-first-rift", { tamer: "小光", partner: "星絮", partnerPortrait: { src: "x.webp" } });
-  assert.equal(director.isPlaying, true);
-  for (let i = 0; i < 40 && director.isPlaying; i++) { await timers.tick(1000); overlay.advance(); await timers.tick(0); }
+// Keep the hybrid branch and cleanup checks independent of retired chapter copy.
+const sample = { titleKey: "TITLE_PROLOGUE", beats: [
+  { type: "choice", key: "PRO_T1_SEA", options: [{ key: "PRO_T2_WORLD", next: "left" }, { key: "PRO_T3_NOISE", next: "right" }] },
+  { type: "line", label: "left", speaker: "echo", motion: "silhouette", key: "PRO_T2_WORLD" },
+  { type: "jump", next: "join" },
+  { type: "line", label: "right", speaker: "partner", motion: "nod", key: "FR_PARTNER_HELLO" },
+  { type: "line", label: "join", speaker: "partner", motion: "nod", key: "FR_NAVI_FEED" },
+  { type: "end" }
+] };
+test("the hybrid player still supports a choice and rejoin for opening replays", async () => {
+  const timers = fakeTimers(), overlay = fakeOverlay(), stage = fakeStage();
+  const director = createHybridStoryDirector({ chapters: { sample }, stage, overlay, doc: fakeDoc, reducedMotion: true, setTimer: timers.setTimer, clearTimer: timers.clearTimer });
+  const run = director.play("sample", { partnerPortrait: { src: "x.webp" } });
+  for (let i = 0; i < 8 && director.isPlaying; i++) { await timers.tick(1000); overlay.advance(); await timers.tick(0); }
   const result = await run;
   assert.equal(result.outcome, "completed");
-  assert.deepEqual(result.choices, [{ key: "C1_CHOICE_PROMPT", picked: "C1_OPT_REACH" }]);
-  const said = overlay.calls.filter(c => c[0] === "say").map(c => c[2]);
-  assert.ok(said.includes(storyRiftText("C1_REACH_NAVI", "zh-Hant", { tamer: "小光" })) && !said.some(t => t === storyRiftText("C1_GUARD_NAVI", "zh-Hant")));
-  assert.equal(result.lines, 11);
-  assert.deepEqual(stage.calls[0], ["begin"]); assert.deepEqual(stage.calls.at(-1), ["end"]);
-  assert.ok(stage.calls.some(c => c[0] === "rift" && c[1] === "open") && stage.calls.some(c => c[0] === "emote" && c[1] === "!") && stage.calls.some(c => c[0] === "actor" && c[1] === "attack"));
+  assert.equal(result.lines, 2);
+  assert.deepEqual(result.choices, [{ key: "PRO_T1_SEA", picked: "PRO_T2_WORLD" }]);
   assert.equal(overlay.calls.find(c => c[0] === "say" && c[1] === "partner")[4], "image");
   assert.equal(overlay.calls.find(c => c[0] === "say" && c[1] === "echo")[4], "silhouette");
-  assert.equal(overlay.opened.title, "第一章：初遇裂縫");
   assert.deepEqual(overlay.calls.at(-1), ["close"]);
   assert.equal(timers.pending, 0);
-  assert.equal(director.isPlaying, false);
 });
 
-test("the guard branch is taken from the second option; skip ends the run cleanly; a second play is refused while one runs", async () => {
+test("the other branch is taken from the second option; skip ends the run cleanly; a second play is refused while one runs", async () => {
   const timers = fakeTimers(), overlay = fakeOverlay({ pick: 1 }), stage = fakeStage();
-  const director = createHybridStoryDirector({ stage, overlay, doc: fakeDoc, reducedMotion: true, setTimer: timers.setTimer, clearTimer: timers.clearTimer });
-  const run = director.play("chapter1-first-rift", {});
+  const director = createHybridStoryDirector({ chapters: { sample }, stage, overlay, doc: fakeDoc, reducedMotion: true, setTimer: timers.setTimer, clearTimer: timers.clearTimer });
+  const run = director.play("sample", {});
   assert.deepEqual(await director.play("prologue"), { outcome: "refused", reason: "ALREADY_PLAYING", chapterId: "prologue" });
-  for (let i = 0; i < 6; i++) { await timers.tick(1000); overlay.advance(); await timers.tick(0); }
+  for (let i = 0; i < 6; i++) await timers.tick(0);
   assert.equal(director.isPlaying, true);
   overlay.opened.onSkip();
   const result = await run;
   assert.equal(result.outcome, "skipped");
   assert.ok(overlay.calls.some(c => c[0] === "choose"));
-  assert.ok(overlay.calls.some(c => c[0] === "say" && c[2] === storyRiftText("C1_GUARD_PARTNER", "zh-Hant", { partner: "" })));
+  assert.ok(overlay.calls.some(c => c[0] === "say" && c[2] === storyRiftText("FR_PARTNER_HELLO", "zh-Hant", { partner: "" })));
   assert.deepEqual(stage.calls.at(-1), ["end"]);
   assert.equal(timers.pending, 0);
   // Refusals: unknown chapter, disposed director.

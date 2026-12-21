@@ -176,7 +176,7 @@ const bestRarity = (prizes) => prizes.reduce((top, prize) => (RARITY_ORDER[prize
 const ENHANCE_STATS = Object.freeze([["maxHp", "最大 HP"], ["attack", "攻擊"], ["defense", "防禦"], ["wisdom", "智力"], ["speed", "速度"], ["maxTp", "最大 TP"]]);
 const FOUR_STATS = Object.freeze(["attack", "defense", "wisdom", "speed"]);
 /**
- * The bag's note for one metal row of the gacha frame: what 「進化銘刻」 and 「催化進化」 do. On a 成熟期 a
+ * The bag's note for one metal row of the gacha frame: what 「進化銘刻」 and 「催化進化」 do. On a 成熟體 a
  * metal feeds the awakening (Owner 2026-11-02 awakening raising); `item.awaken` carries its numbers.
  */
 export function gachaMetalNote(item) {
@@ -187,13 +187,13 @@ export function gachaMetalNote(item) {
     : RARITY_ORDER[item.rarity] >= 2 ? uiText("注入：下一次進化最缺的經驗 +{n}，並銘刻金屬血統「{perk}」與腳底流光。", { n: item.gapExp, perk })
       : uiText("注入：下一次進化最缺的經驗 +{n}。", { n: item.gapExp });
   // GACHA_FULL_EFFECTS_20261109: a shard waives at most two unmet conditions of the route picked, a whole metal any.
-  const stage = item.rarity === "R" ? "幼年期" : "成長期以前";
+  const stage = item.rarity === "R" ? "初生體與幼生體" : "成長體以前";
   const early = uiText(item.id?.endsWith("-shard") ? "催化：{stage}選一條差 1～2 項條件的路線，當場突破進化。" : "催化：{stage}無視不足條件，強制進化。",
     { stage: uiText(stage) });
-  const mature = awaken.fill ? uiText("成熟期：覺醒能量一次充滿，並免除轉生條件。")
+  const mature = awaken.fill ? uiText("成熟體：覺醒能量一次充滿，並免除轉生條件。")
     : awaken.tier2 && awaken.tier2 !== awaken.tier1
-      ? uiText("成熟期：注入覺醒能量 +{n}%（二段 +{m}%），道具最多補到 {cap}%。", { n: awaken.tier1, m: awaken.tier2, cap: awaken.cap })
-      : uiText("成熟期：注入覺醒能量 +{n}%，道具最多補到 {cap}%。", { n: awaken.tier1, cap: awaken.cap });
+      ? uiText("成熟體：注入覺醒能量 +{n}%（二段 +{m}%），道具最多補到 {cap}%。", { n: awaken.tier1, m: awaken.tier2, cap: awaken.cap })
+      : uiText("成熟體：注入覺醒能量 +{n}%，道具最多補到 {cap}%。", { n: awaken.tier1, cap: awaken.cap });
   const fuse = item.fusesInto ? [uiText("集滿 {count} 個可熔合成「{metal}」。", { count: item.fusionCost, metal: uiText(item.fusesInto.name) })] : [];
   return [enhance, early, mature, ...fuse].join("");
 }
@@ -573,16 +573,6 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
         : prize.kind === "METAL" ? uiText("進化金屬") : prize.kind === "CHIP" ? uiText("晶片") : ""));
     card.append(art, element("span", "cm-gacha__card-rarity", prize.rarity), info);
     if (prize.guaranteed) card.append(element("span", "cm-gacha__card-guarantee", uiText("保底")));
-    // The supply riding with a premium R chip: its own picture and count in the art's corner.
-    if (prize.bonus) {
-      const bonus = element("span", "cm-gacha__card-bonus");
-      const label = uiText("附贈 {item} ×{n}", { item: uiText(prize.bonus.name), n: prize.bonus.quantity });
-      bonus.setAttribute("title", label);
-      bonus.setAttribute("aria-label", label);
-      if (prize.bonus.art) bonus.append(image(prize.bonus.art, "cm-gacha__card-bonus-icon"));
-      bonus.append(element("span", "", `+${prize.bonus.quantity}`));
-      art.append(bonus);
-    }
     return card;
   }
 
@@ -916,7 +906,7 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     const box = element("div", "cm-gacha__routes");
     if (!partner) return box;
     if (!partner.routes?.length) {
-      box.append(element("p", "cm-gacha__use-note", uiText(partner.generation === 4 ? "成熟期：催化進化會注入覺醒能量。" : "這隻拍檔目前沒有可以催化的進化路線。")));
+      box.append(element("p", "cm-gacha__use-note", uiText(partner.generation === 4 ? "成熟體：催化進化會注入覺醒能量。" : "這隻拍檔目前沒有可以催化的進化路線。")));
       return box;
     }
     box.append(element("strong", "cm-gacha__routes-title", uiText("進化候選路線")));
@@ -1005,7 +995,7 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
   /** Directed forging: each recipe, what it takes, and its key. */
   function paintForge(frame) {
     forge.replaceChildren(element("h3", "cm-gacha__pool-title", uiText("定向合成（保底）")),
-      element("p", "cm-gacha__plate cm-gacha__note", uiText("抽不到也不怕：R／SR 晶片＋金屬碎片可指定合成全自動飼育道具（不使用星核碎片）。")));
+      element("p", "cm-gacha__plate cm-gacha__note", uiText("R／SR 晶片＋金屬碎片可合成下面三種（不使用星核碎片）。皇家牧場和星際動物園只能抽。")));
     const list = element("div", "cm-gacha__forge-list");
     for (const item of frame.automation ?? []) {
       if (!item.recipe) continue;
@@ -1054,7 +1044,7 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     const head = element("h3", "cm-gacha__pool-title");
     head.append(gachaCurrencyImage("diamond", "cm-gacha__price-icon"), element("span", "", uiText("鑽石獎勵")));
     rewardsCard.append(head, element("p", "cm-gacha__plate cm-gacha__note",
-      uiText("故事章節首通、錦標賽階級晉升、圖鑑登錄滿 10／25／50／100 隻，各領一次 200～500 鑽石。")));
+      uiText("階級晉升、圖鑑登錄滿 10／25／50／100 隻：各 200～500 鑽石。故事章節首通：10 鑽石。")));
     const list = element("ul", "cm-gacha__reward-list");
     const LABEL = { STORY: "故事章節首通", RANK: "階級 {n} 晉升", DEX: "圖鑑登錄 {n} 隻" };
     for (const entry of pending) {
@@ -1083,7 +1073,7 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     title.append(gachaIcon("crown", "cm-gacha__founder-crown"), element("span", "", uiText("創始馴獸師開拓禮盒")));
     const contents = element("ul", "cm-gacha__founder-items");
     const diamonds = element("li", "");
-    diamonds.append(gachaCurrencyImage("diamond", "cm-gacha__price-icon"), element("span", "", uiText("鑽石 ×{n}（可直接擴充 10 格土地）", { n: fmt(founder.diamonds) })));
+    diamonds.append(gachaCurrencyImage("diamond", "cm-gacha__price-icon"), element("span", "", uiText("鑽石 ×{n}", { n: fmt(founder.diamonds) })));
     contents.append(diamonds);
     for (const entry of founder.items) {
       const row = element("li", "");
@@ -1092,11 +1082,12 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     }
     const tickets = element("li", "");
     tickets.append(gachaTicketImage("cm-gacha__price-icon cm-gacha__price-icon--ticket"), element("span", "", uiText("數碼轉蛋券 ×{n}", { n: founder.tickets })));
+    // The box's own art: the frame the brag card wears from then on (FOUNDER_ECONOMY_20261220).
     const frameLine = element("li", "");
-    frameLine.append(gachaIcon("crown", "cm-gacha__founder-icon"), element("span", "", uiText("創始冠軍炫耀名片金框")));
+    frameLine.append(image(founder.frameArt, "cm-gacha__founder-frame"), element("span", "", uiText("創始專屬名片框")));
     contents.append(tickets, frameLine);
     const state = element("p", "cm-gacha__plate cm-gacha__note", uiText(founder.claimed ? "已領取，感謝支持！"
-      : founder.unlocked ? "測試版：達成錦標賽頭銜，可免費領取 1 次。" : "測試版：贏得第一枚錦標賽獎牌後可免費領取 1 次（未來保留金流接口）。"));
+      : founder.unlocked ? "測試版：達成錦標賽頭銜，可免費領取 1 次。" : "測試版：贏得第一枚錦標賽獎牌後，可免費領取 1 次。"));
     const take = key("cm-gacha__action cm-gacha__action--primary cm-gacha__founder-claim", uiText(founder.claimed ? "已領取" : "免費領取"), gachaIcon("gift", "cm-gacha-key__icon"));
     take.disabled = !founder.available;
     take.addEventListener("click", () => { returnFocus = take; again = null; void run({ call: () => intents.claimFounderPack() }); });

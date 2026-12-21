@@ -11,13 +11,13 @@
 export const SOCIAL_LINKS_SCHEMA_VERSION = 1;
 export const SOCIAL_LINK_IDS = Object.freeze(["discord", "facebook", "x", "bahamut"]);
 
-// Brand colours from the Owner brief; glyphs are plain text, not brand art.
+// Brand colours from the Owner brief; glyphs are generic stickers, not brand art.
 export const SOCIAL_LINKS = Object.freeze([
   // Owner: e.g. an invite link on discord.gg
-  Object.freeze({ id: "discord", url: "", color: "#5865F2", ink: "#ffffff", glyph: "🎮" }),
-  Object.freeze({ id: "facebook", url: "", color: "#1877F2", ink: "#ffffff", glyph: "📘" }),
-  Object.freeze({ id: "x", url: "", color: "#14171A", ink: "#ffffff", glyph: "🐦" }),
-  Object.freeze({ id: "bahamut", url: "", color: "#00B4D8", ink: "#05212b", glyph: "🔥" })
+  Object.freeze({ id: "discord", url: "", color: "#5865F2", ink: "#ffffff", glyph: "chat" }),
+  Object.freeze({ id: "facebook", url: "", color: "#1877F2", ink: "#ffffff", glyph: "community" }),
+  Object.freeze({ id: "x", url: "", color: "#14171A", ink: "#ffffff", glyph: "announce" }),
+  Object.freeze({ id: "bahamut", url: "", color: "#00B4D8", ink: "#05212b", glyph: "forum" })
 ]);
 
 // The hosts each channel may point at. Host names only: the runtime firewall

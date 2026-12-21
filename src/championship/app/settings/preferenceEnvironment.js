@@ -10,7 +10,7 @@
 //   data-motion       full | reduced            (resolved: "system" follows the OS)
 //   data-flash        standard | soft
 //   data-highlight    full | compact
-//   lang              zh-Hant | en
+//   lang              zh-Hant | zh-Hans | en | ja | th | vi
 // data-quality belongs to the quality controller (it can depend on the device).
 // The boot script in championship.html applies the same mapping before the
 // first paint, so a saved theme never flashes the default one first.

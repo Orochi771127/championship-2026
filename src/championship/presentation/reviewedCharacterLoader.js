@@ -164,7 +164,21 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
         }
       }
     }
-    return Object.freeze({...bundle,reviewedAnimation:document,createActor(options={}){
+    // Upload only the shared pages touched by the requested actions. No
+    // sampling, animation state changes or ownership transfer to the scene.
+    function warmArenaClips(renderer,actions) {
+      if(usage!=='arena' || disposed || !renderer.texture?.initSource) return;
+      const pages=new Set();
+      for(const clip of document.clips) {
+        if(clip.mode!=='arena' || !actions.includes(clip.action)) continue;
+        for(const frame of clip.frames) {
+          const source=textures.get(frame.assetId)?.source;
+          if(source) pages.add(source);
+        }
+      }
+      for(const source of pages) renderer.texture.initSource(source);
+    }
+    return Object.freeze({...bundle,reviewedAnimation:document,warmArenaClips,createActor(options={}){
       if(disposed)throw Error('REVIEWED_ANIMATION_DISPOSED');
       // A legacy entity can back more than one original species. The selected
       // artwork belongs to its canonical identity, never every entity alias.

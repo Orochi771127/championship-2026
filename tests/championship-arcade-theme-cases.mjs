@@ -5,6 +5,7 @@ import test from "node:test";
 import { createChampionshipToolbar, TOOLBAR_MODES, TOOLBAR_QUICK_ENTRIES, TOOLBAR_MENUS } from "../src/championship/app/championshipToolbar.js";
 import { ArcadeSound, ARCADE_CUES, pressCue, installArcadeFx, createArcadeJuice } from "../src/championship/app/ui/arcadeFx.js";
 import { DEFAULT_PREFERENCES, resolveTheme } from "../src/championship/app/settings/preferenceSchema.js";
+import { PUBLIC_PLAYTEST_HTML } from './lib/publicPlaytestUrl.mjs';
 
 function fakeDocument() {
   const doc = {
@@ -234,7 +235,7 @@ test("the title parade and loading walker only walk partners drawn with the chib
   const { pickLoadingWalkerSpecies } = await import("../src/championship/app/ui/loadingWalker.js");
   const { publicCharacterConfigs } = await import("../src/championship/presentation/publicCharacterCatalog.js");
   const { reviewedCharacterSelection } = await import("../src/championship/presentation/reviewedSelection.js");
-  const href = "https://orochi771127.github.io/championship-2026/championship.html";
+  const href = PUBLIC_PLAYTEST_HTML;
   const all = publicCharacterConfigs();
   const drawable = paradeDrawableConfigs(all, href);
   assert.ok(drawable.length >= 199, `the chibi pool stays wide (${drawable.length})`);

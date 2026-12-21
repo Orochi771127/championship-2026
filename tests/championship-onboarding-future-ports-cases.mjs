@@ -13,19 +13,21 @@ import {TUTORIAL_BATTLE_STEPS} from '../src/championship/app/interactiveTutorial
 import {openingPrologueChapter} from '../src/championship/app/openingStoryPresentation.js';
 import {OPENING_STORY_BEATS} from '../src/championship/app/openingStoryScript.js';
 import {OPENING_EGG_CHOICES,OPENING_EGG_ELEMENTS,openingEggChoices} from '../src/championship/app/openingEggChoices.js';
+import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 
 const memoryStore=()=>{let text=null;return {writes:0,read(){return {text,error:null};},write(next){this.writes++;text=next;return {ok:true,error:null};}};};
 const chapter=(beats,extra={})=>({schemaVersion:1,chapterId:'chapter-1',beats,...extra});
 
-test('the New Game prologue (Ai-chan v3, Owner 2026-11-02) is a valid story chapter the reader paces',()=>{
+test('the New Game prologue is a valid story chapter the reader paces',()=>{
   const prologue=openingPrologueChapter();
   assert.equal(prologue.chapterId,'prologue-opening');assert.equal(prologue.unlockCondition.kind,'newGame');
-  // One page per approved paragraph (16) plus Ai-chan's four lines and her form choice.
-  assert.equal(prologue.beats.length,21);assert.deepEqual(prologue.beats.map(beat=>beat.id),OPENING_STORY_BEATS.map(beat=>beat.id));
-  // The background is a separate video layer: no comic panels, and no page advances on its own.
+  // A stranger's match (5), the river (2), Ai-chan's call (5), the world (3), the entry form.
+  assert.equal(prologue.beats.length,16);assert.deepEqual(prologue.beats.map(beat=>beat.id),OPENING_STORY_BEATS.map(beat=>beat.id));
+  // The pictures are a separate layer: no comic panels, and no page advances on its own.
   assert.ok(prologue.beats.every(beat=>beat.illustration.length===0&&beat.autoAdvanceMs===null));
   const choices=prologue.beats.filter(beat=>beat.choices.length);
-  assert.equal(choices.length,1);assert.deepEqual(choices[0].choices.map(choice=>choice.id).sort(),['cat','catgirl']);
+  // Two pages wait for a key: answering the phone and choosing Ai-chan's form.
+  assert.deepEqual(choices.map(beat=>[beat.id,beat.choices.map(choice=>choice.id).sort()]),[['river-ring',['answer']],['call-form',['cat','catgirl']]]);
   assert.deepEqual(validateStoryChapter(prologue),prologue);
 });
 
@@ -92,7 +94,7 @@ test('tamer card codes are readable, stable per guest and tamer, and friends nee
 });
 
 test('onboarding copy is complete in all five languages, and every suggested name passes the opening name rule',()=>{
-  assert.deepEqual([...ONBOARDING_TEXT_LOCALES].sort(),['en','ja','th','vi','zh-Hant']);
+  assert.deepEqual([...ONBOARDING_TEXT_LOCALES].sort(),['en','ja','th','vi','zh-Hans','zh-Hant']);
   const keys=Object.keys(onboardingText('zh-Hant')).sort();
   for(const locale of ONBOARDING_TEXT_LOCALES){
     const copy=onboardingText(locale);
@@ -120,6 +122,6 @@ test('every tutorial stage maps to a lesson, in play order, for the STEP counter
 
 test('each starter egg carries its element tag on local and public selections',()=>{
   assert.deepEqual(OPENING_EGG_CHOICES.map(egg=>egg.element.key),['star','fire','water','forest','thunder','moon','crystal','holy']);
-  assert.deepEqual(openingEggChoices('https://orochi771127.github.io/championship-2026/').map(egg=>egg.element.key),OPENING_EGG_CHOICES.map(egg=>egg.element.key));
+  assert.deepEqual(openingEggChoices(PUBLIC_PLAYTEST_BASE).map(egg=>egg.element.key),OPENING_EGG_CHOICES.map(egg=>egg.element.key));
   assert.ok(OPENING_EGG_ELEMENTS.every(element=>/^#[0-9a-f]{6}$/.test(element.color)));
 });

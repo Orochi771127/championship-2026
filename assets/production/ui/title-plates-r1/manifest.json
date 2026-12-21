@@ -1,0 +1,140 @@
+{
+  "id": "art:ui:title-plates:r1",
+  "rightsStatus": "ORIGINAL_GENERATED",
+  "provenance": "Original drawings generated with built-in imagegen on 2026-12-20 from the Owner brief with product UI style sampling. No third-party logos or reference-game assets. Separated, sized and encoded as lossless WebP.",
+  "scope": "TAMER_TITLES_20261220 local presentation only The gatekeepers' set (BOSS_TIERS_20261220) is worn by a player who beat a harder tier.",
+  "files": [
+    {
+      "path": "assets/production/ui/title-plates-r1/gold.webp",
+      "key": "gold",
+      "size": [
+        720,
+        108
+      ],
+      "bytes": 46548,
+      "sha256": "66cb2a928fd82f14fa13fe18527c9aa576f8e0377cc2c6afb3aafbc4297d3e97",
+      "masterSha256": "3aeab5e3b35d8ab0048d9df70161ba1be3a3faa8df3b2eaa407b29cb9ff2f6c7"
+    },
+    {
+      "path": "assets/production/ui/title-plates-r1/copper.webp",
+      "key": "copper",
+      "size": [
+        720,
+        108
+      ],
+      "bytes": 50178,
+      "sha256": "1bc2110e3d1b5f65dd2e3d01dd8b913472126ddf69f10e32e91dd5ef160cf129",
+      "masterSha256": "a057d2ec08d04065f6ad909050197905b3760c9dcfc76315ba17160afbd051a9"
+    },
+    {
+      "path": "assets/production/ui/title-plates-r1/silver.webp",
+      "key": "silver",
+      "size": [
+        720,
+        108
+      ],
+      "bytes": 49810,
+      "sha256": "8452efbf3a4d9b7ebd696d7bc01dcef915d4a4ea9d213f76cf694bfaa7055481",
+      "masterSha256": "a057d2ec08d04065f6ad909050197905b3760c9dcfc76315ba17160afbd051a9"
+    },
+    {
+      "path": "assets/production/ui/title-plates-r1/paleBlueSilver.webp",
+      "key": "paleBlueSilver",
+      "size": [
+        720,
+        108
+      ],
+      "bytes": 47950,
+      "sha256": "d6ddee3c32f74cb8b68d511739975d3283781e961fa5687f572629fe117e0687",
+      "masterSha256": "a057d2ec08d04065f6ad909050197905b3760c9dcfc76315ba17160afbd051a9"
+    },
+    {
+      "path": "assets/production/ui/title-plates-r1/crystal.webp",
+      "key": "crystal",
+      "size": [
+        720,
+        108
+      ],
+      "bytes": 50076,
+      "sha256": "18c31ad157836bda614c8af7aa3be8232639940bab1397147193cd460d44b2ca",
+      "masterSha256": "a057d2ec08d04065f6ad909050197905b3760c9dcfc76315ba17160afbd051a9"
+    },
+    {
+      "path": "assets/production/ui/title-plates-r1/boss-1-6.webp",
+      "key": "boss-1-6",
+      "size": [
+        720,
+        108
+      ],
+      "bytes": 55650,
+      "sha256": "a12c8a52eaa3c9ecd95d49d42a1bedf95b3d8bbb24f92ebe2480b7e4a9faa054",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/title-plates-r1/boss-2-6.webp",
+      "key": "boss-2-6",
+      "size": [
+        720,
+        108
+      ],
+      "bytes": 68602,
+      "sha256": "a621cd2f58ec514215bd15761b84cc252d50e94421b1abcb98eb7b34ef8f91a9",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/title-plates-r1/boss-3-6.webp",
+      "key": "boss-3-6",
+      "size": [
+        720,
+        108
+      ],
+      "bytes": 55400,
+      "sha256": "d05064cf6661fa5fdbbcbac84df16cc4045a5f9d10b10461243ac6c35ccdc97d",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/title-plates-r1/boss-4-6.webp",
+      "key": "boss-4-6",
+      "size": [
+        720,
+        108
+      ],
+      "bytes": 63818,
+      "sha256": "d3f17b5a087858a3372c6c4abf3e5f8a42d6d9335d45048f4bcb8a1609b2a4d8",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/title-plates-r1/boss-5-6.webp",
+      "key": "boss-5-6",
+      "size": [
+        720,
+        108
+      ],
+      "bytes": 63886,
+      "sha256": "25c8b11d8a6cd3a72fccd8a47bcb3325f017067f5a724361207f10839fd77770",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/title-plates-r1/boss-6-6.webp",
+      "key": "boss-6-6",
+      "size": [
+        720,
+        108
+      ],
+      "bytes": 66366,
+      "sha256": "1d04bc92351cdc864e565aa29f9fda343bae8fd0763e19dea325da092cea0416",
+      "set": "gatekeepers"
+    },
+    {
+      "path": "assets/production/ui/title-plates-r1/boss-all.webp",
+      "key": "boss-all",
+      "size": [
+        720,
+        108
+      ],
+      "bytes": 71868,
+      "sha256": "99aea3a8d788cd02cb7977a74e2ed90a451a384afbd9f16cadd3504a49855383",
+      "set": "gatekeepers"
+    }
+  ]
+}

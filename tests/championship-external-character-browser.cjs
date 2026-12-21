@@ -8,9 +8,9 @@ const {createHash}=require('node:crypto');
 const {chromium}=require('playwright');
 const {login,playOpening}=require('./championship-browser-opening.cjs');
 const {waitForRaisingControl}=require('./browser-qa-output.cjs');
+const {PUBLIC_PLAYTEST_BASE:base}=require('./lib/publicPlaytestUrl.cjs');
 const root=path.resolve(process.env.CHAMPIONSHIP_QA_ARTIFACT||'dist/character-bridge-external');
 const output=path.resolve(process.env.CHAMPIONSHIP_QA_OUTPUT_ROOT||'.tmp/external-character-browser');
-const base='https://orochi771127.github.io/championship-2026/';
 const contract=JSON.parse(fs.readFileSync('docs/contracts/championship/EXTERNAL_CHARACTER_ASSETS.v1.json','utf8'));
 const manifestBytes=fs.readFileSync(contract.manifestPath),manifest=JSON.parse(manifestBytes);
 const assetBase=contract.assetBaseUrl,selected=new Map(manifest.files.map(row=>[assetBase+row.path,row]));
@@ -125,9 +125,8 @@ async function checkDex(page,label,checks){
   const row=page.locator(`.cm-vs2-database__row[data-species-index="${species}"]`);
   await row.scrollIntoViewIfNeeded();await row.click();
   await page.locator('.cm-dex-hero[data-art="ready"]').waitFor();
-  await page.locator('.cm-showcase-toggle__option[data-view="motion"]').click();
+  await page.locator('.cm-showcase-toggle').click();
   const body=page.locator('.cm-showcase-motion .cm-sprite__body');await body.waitFor();
-  await page.locator('.cm-showcase-motion__action[data-action="walk"]').click();
   await page.waitForFunction(()=>{
    const body=document.querySelector('.cm-showcase-motion .cm-sprite__body');
    return body&&Number(body.dataset.cells)>1&&body.getAnimations().some(animation=>animation.playState==='running');
@@ -138,9 +137,8 @@ async function checkDex(page,label,checks){
    const s=getComputedStyle(node);return [s.backgroundImage,s.backgroundPosition,s.transform].join('|')!==before;
   },before,{timeout:12000});
   assert.equal(await page.locator('.cm-showcase-motion[data-error]').count(),0);
-  for(const action of ['attack','cheer'])await page.locator(`.cm-showcase-motion__action[data-action="${action}"]`).click();
   await page.locator('.cm-showcase-motion__sprite').scrollIntoViewIfNeeded();
-  await shot(page,`${label}-dex-${species}`);checks.push(`Dex ${species}: live motion pages, native frames advance, attack/cheer controls`);
+  await shot(page,`${label}-dex-${species}`);checks.push(`Dex ${species}: live motion pages, native frames advance`);
   await page.locator('.cm-vs2-footer button').first().click();
  }
  await page.locator('.cm-vs2-footer button').first().click();await ranchReady(page);
@@ -247,7 +245,7 @@ async function checkArena(page,label,checks){
    await run.page.goto(base+'championship.html',{waitUntil:'domcontentloaded'});await login(run.page);
    assert.equal(await run.page.locator('#cm-continue').isEnabled(),false);
    await playOpening(run.page,{trainerName:'Asset QA',eggName:'Bridge QA',onEggChoice:async page=>{
-    const images=page.locator('.cm-opening__egg-option img');assert.equal(await images.count(),8);
+    const images=page.locator('.cm-opening__egg-option img.cm-egg-card__egg');assert.equal(await images.count(),8);
     const decoded=await images.evaluateAll(async nodes=>Promise.all(nodes.map(async image=>{
      await image.decode();return {src:image.src,width:image.naturalWidth,height:image.naturalHeight};
     })));

@@ -16,17 +16,18 @@
 // preference store; save and account facts are read from the save port.
 
 import { uiText, retranslate, setText, setLabel } from "../../text/uiText.js";
+import { hantLang } from "../../text/zhHans.js";
 import {
   PREFERENCE_CATEGORIES,
   PREFERENCE_DEFINITIONS,
   preferenceIdsIn
 } from "./preferenceSchema.js";
 import { musicChoicesForScene, musicTrackTitle } from "../../presentation/sceneMusicCatalog.js";
-import { SYSTEM_BACKGROUNDS } from "../../presentation/systemBackgrounds.js";
 import { AI_CHAN_APPEARANCES, createAiChanPortrait, resolveGuideAppearance } from "../../presentation/aiChanGuide.js";
 import { aiChanStoryText } from "../../text/aiChanStoryText.js";
 import { QUALITY_TIERS } from "../../presentation/presentationPreferences.js";
 import { readTitleViewportDiagnostics } from '../portraitFrame.js';
+import { readSaveBackupText } from '../downloadSaveBackup.js';
 
 const CATEGORY_TITLES = Object.freeze({
   appearance: "外觀與顯示", quality: "畫面品質", sound: "聲音",
@@ -37,11 +38,6 @@ const THEME_CHOICES = Object.freeze([
   { value: "arcade", name: "街機拍檔", desc: "粗黑框實體按鈕、網點紫底與鮮豔色塊的街機風格（預設）。" },
   { value: "cyber", name: "電子生命", desc: "深色的網路空間：液晶薄荷面板、霓虹按鍵，適合夜間與長時間遊玩。" },
   { value: "breeze", name: "晴空清新", desc: "晴朗的藍天與海水：白色面板、海軍藍線條，適合白天與戶外。" }
-]);
-const SYSTEM_BACKGROUND_CHOICES = Object.freeze([
-  { value: "default", name: "SYSTEM_BACKGROUND_DEFAULT", desc: "SYSTEM_BACKGROUND_DEFAULT_HINT" },
-  { value: "custom", name: "SYSTEM_BACKGROUND_CUSTOM", desc: "SYSTEM_BACKGROUND_CUSTOM_HINT" },
-  { value: "random", name: "SYSTEM_BACKGROUND_RANDOM", desc: "SYSTEM_BACKGROUND_RANDOM_HINT" }
 ]);
 const TEXT_SCALE_CHOICES = Object.freeze([
   { value: 100, name: "標準", desc: "100%" },
@@ -58,12 +54,14 @@ const QUALITY_CHOICES = Object.freeze([
   { value: "balanced", name: "平衡", desc: "目前的標準畫質。" },
   { value: "high", name: "高品質", desc: "較高解析度與較多高光碎片，耗電較多。" }
 ]);
+// literal: a language is listed under its own name, whatever language is on.
 const LOCALE_CHOICES = Object.freeze([
-  { value: "zh-Hant", name: "繁體中文", desc: "", lang: "zh-Hant" },
-  { value: "en", name: "English", desc: "", lang: "en" },
-  { value: "ja", name: "日本語", desc: "", lang: "ja" },
-  { value: "th", name: "ไทย", desc: "", lang: "th" },
-  { value: "vi", name: "Tiếng Việt", desc: "", lang: "vi" }
+  { value: "zh-Hant", name: "繁體中文", desc: "", lang: "zh-Hant", literal: true },
+  { value: "zh-Hans", name: "简体中文", desc: "", lang: "zh-Hans", literal: true },
+  { value: "en", name: "English", desc: "", lang: "en", literal: true },
+  { value: "ja", name: "日本語", desc: "", lang: "ja", literal: true },
+  { value: "th", name: "ไทย", desc: "", lang: "th", literal: true },
+  { value: "vi", name: "Tiếng Việt", desc: "", lang: "vi", literal: true }
 ]);
 const MOTION_CHOICES = Object.freeze([
   { value: "system", name: "跟隨系統", desc: "依裝置的「減少動態效果」設定。" },
@@ -105,7 +103,10 @@ export function createSettingsPanel({
   quality = null,
   getSaveStatus = () => null,
   exportBackup = null,
+  importBackup = null,
   exportDiagnostics = null,
+  renderAnalytics = null,
+  openFeedback = null,
   // Owner 2026-10-28: the account & cloud sync panel renders into the 帳號 block.
   renderAccount = null,
   confirm,
@@ -166,7 +167,7 @@ export function createSettingsPanel({
     return set;
   }
 
-  function radioGroup(id, labelKey, choices, { hint = null, render = null, onChoose = null, current = store.get()[id] } = {}) {
+  function radioGroup(id, labelKey, choices, { hint = null, render = null, current = store.get()[id] } = {}) {
     const set = fieldset(id, labelKey, hint);
     const options = node("div", "cm-setting__options");
     options.dataset.count = String(choices.length);
@@ -179,9 +180,7 @@ export function createSettingsPanel({
       input.checked = choice.value === current;
       input.className = "cm-choice__input";
       input.addEventListener("change", () => {
-        if (!input.checked) return;
-        if (onChoose) onChoose(choice.value);
-        else store.set(id, choice.value);
+        if (input.checked) store.set(id, choice.value);
       });
       const body = node("span", "cm-choice__body");
       if (render) body.append(render(choice));
@@ -199,21 +198,7 @@ export function createSettingsPanel({
 
   function musicChoices(scene) {
     return [{ value: "default", name: "MUSIC_SCENE_DEFAULT", desc: "MUSIC_SCENE_DEFAULT_HINT" },
-      ...musicChoicesForScene(scene).map(track => ({ value: track.id, name: musicTrackTitle(track.id, store.get().locale), literal: true, lang: store.get().locale.startsWith("zh") ? "zh-Hant" : "en" }))];
-  }
-
-  function systemBackgroundPreview(choice) {
-    const image = doc.createElement("img");
-    image.className = "cm-system-background-preview";
-    image.alt = "";
-    image.setAttribute("aria-hidden", "true");
-    image.width = image.height = 192;
-    image.loading = "lazy";
-    image.decoding = "async";
-    image.draggable = false;
-    image.addEventListener("error", () => { image.hidden = true; }, { once: true });
-    image.src = choice.thumbnail;
-    return image;
+      ...musicChoicesForScene(scene).map(track => ({ value: track.id, name: musicTrackTitle(track.id, store.get().locale), literal: true, lang: store.get().locale.startsWith("zh") ? hantLang(store.get().locale) : "en" }))];
   }
 
   function themePreview(choice) {
@@ -313,15 +298,6 @@ export function createSettingsPanel({
         hint: "只改變介面顏色，不會改變角色與場景的原圖。", render: themePreview
       }));
       const resolved = environment?.resolved?.() ?? {};
-      section.append(radioGroup("systemBackgroundMode", "SYSTEM_BACKGROUND_LABEL", SYSTEM_BACKGROUND_CHOICES, {
-        hint: "SYSTEM_BACKGROUND_HINT"
-      }));
-      section.append(radioGroup("systemBackgroundId", "SYSTEM_BACKGROUND_PICK", SYSTEM_BACKGROUNDS.map(asset => ({
-        value: asset.id, name: asset.name, thumbnail: asset.thumbnail
-      })), {
-        render: systemBackgroundPreview,
-        onChoose(id) { store.set("systemBackgroundId", id); store.set("systemBackgroundMode", "custom"); }
-      }));
       const text = radioGroup("textScale", "文字大小", TEXT_SCALE_CHOICES);
       text.append(note("這是文字大小的預覽：生命值 128／技力 64。"));
       section.append(text);
@@ -381,7 +357,7 @@ export function createSettingsPanel({
     language(section) {
       section.append(radioGroup("locale", "顯示語言", LOCALE_CHOICES, { hint: "切換後立即生效，不會重新開始或改變目前進度。" }));
       section.append(note("英文翻譯尚未經母語編輯審校。"));
-      section.append(note("拍檔物種名稱與初始夥伴的自動名稱在英文正式名稱核定前，沿用已核定的繁體中文名稱；你取的名字不會被翻譯。"));
+      section.append(note("拍檔名稱會跟著顯示語言改變；你自己取的名字不會被翻譯。"));
     },
     access(section) {
       const resolved = environment?.resolved?.() ?? {};
@@ -416,6 +392,28 @@ export function createSettingsPanel({
         });
         saveBlock.append(note('BACKUP_HINT'), backup, result);
       }
+      if (typeof importBackup === 'function') {
+        const importBtn = node('button', 'cm-settings__action', 'BACKUP_IMPORT');
+        importBtn.type = 'button'; importBtn.dataset.action = 'import-backup';
+        const fileInput = doc.createElement('input');
+        fileInput.type = 'file'; fileInput.accept = '.json,application/json';
+        fileInput.hidden = true; fileInput.dataset.action = 'import-backup-input';
+        fileInput.setAttribute('aria-hidden', 'true'); fileInput.tabIndex = -1;
+        const importResult = node('p', 'cm-settings__text'); importResult.setAttribute('role', 'status'); importResult.hidden = true;
+        importBtn.addEventListener('click', () => { fileInput.value = ''; fileInput.click(); });
+        fileInput.addEventListener('change', async () => {
+          const picked = fileInput.files?.[0] ?? null;
+          fileInput.value = '';
+          if (!picked) return;
+          const read = await readSaveBackupText(picked);
+          if (!read.ok) { setText(importResult, read.key); importResult.hidden = false; return; }
+          let outcome;
+          try { outcome = await importBackup(read.text); } catch { outcome = null; }
+          if (outcome?.cancelled) return;
+          setText(importResult, outcome?.key ?? 'BACKUP_IMPORT_FAILED'); importResult.hidden = false;
+        });
+        saveBlock.append(note('BACKUP_IMPORT_HINT'), importBtn, fileInput, importResult);
+      }
       if(typeof exportDiagnostics==='function') {
         const diagnostics=block('DIAGNOSTIC_TITLE');
         const download=node('button','cm-settings__action','DIAGNOSTIC_DOWNLOAD');
@@ -436,9 +434,17 @@ export function createSettingsPanel({
         });
         viewport.append(summary,values);diagnostics.append(viewport);
       }
+      if (typeof renderAnalytics === "function") renderAnalytics(block("ANALYTICS_TITLE"));
+      if (typeof openFeedback === "function") {
+        const fbBlock = block("PLAYTEST_FEEDBACK_TITLE");
+        const fbBtn = node("button", "cm-settings__action", "PLAYTEST_FEEDBACK_OPEN");
+        fbBtn.type = "button"; fbBtn.dataset.action = "playtest-feedback";
+        fbBtn.addEventListener("click", () => { void openFeedback({ stageContext: "settings" }); });
+        fbBlock.append(note("PLAYTEST_FEEDBACK_HINT"), fbBtn);
+      }
       const account = block("帳號");
       if (typeof renderAccount === "function") renderAccount(account);
-      else account.append(node("p", "cm-settings__text", "尚未提供帳號登入與雲端同步，這台裝置的資料不會上傳。"));
+      else account.append(node("p", "cm-settings__text", "尚未提供帳號登入與雲端同步，存檔只保存在這台裝置。"));
       account.append(node("p", "cm-settings__text", "標示為「帳號偏好」的設定將來可隨帳號同步；目前與「此裝置」設定一樣只保存在本機。"));
       const prefs = block("偏好設定");
       const status = store.status();
@@ -562,6 +568,9 @@ export function createSettingsPanel({
     view = "detail";
     dialog.dataset.view = view;
     renderAll();
+    // A category opens at its first choice: renderContent keeps the scroll for a redraw of the same page, which
+    // left the next page half-way down (2026-12-18 play test: 畫面品質 opened past 自動, 聲音 past 全部靜音).
+    content.scrollTop = 0;
     if (focus) content.querySelector("#cm-settings-section-title")?.focus({ preventScroll: false });
   }
 

@@ -31,7 +31,7 @@ test('rank 0/2/4/6/9 main locks show the exact authoritative threshold and never
   assert.equal(cells.length,20);assert.equal(cage.unlockedCount,TAMER_RANK_SLOT_TABLE[rank]);
   for(const cell of cells){const slot=Number(cell.dataset.slotIndex);const locked=slot>=TAMER_RANK_SLOT_TABLE[rank];
    assert.equal(cell.disabled,locked||cage.slots[slot].fixed);
-   if(locked){const required=TAMER_RANK_SLOT_TABLE.findIndex(count=>slot<count);assert.equal(cell.textContent,'🔒');assert.equal(cell.dataset.requiredRank,String(required));
+   if(locked){const required=TAMER_RANK_SLOT_TABLE.findIndex(count=>slot<count);assert.equal(cell.dataset.lockIcon,'true');assert.equal(cell.dataset.requiredRank,String(required));
     assert.equal(cell.attributes.title,uiText('CAGE_SLOT_RANK_LOCKED',{n:slot+1,rank:required}));assert.equal(cell.attributes['aria-label'],cell.attributes.title);cell.click();}
    else assert.equal(cell.dataset.requiredRank,undefined);
    assert.notEqual(cell.textContent,'×');
@@ -39,17 +39,17 @@ test('rank 0/2/4/6/9 main locks show the exact authoritative threshold and never
   assert.deepEqual(actions,[]);
  }
 });
-test('all five locales expose complete translated tooltip and accessible label with slot/rank values',()=>{
+test('every locale exposes complete translated tooltip and accessible label with slot/rank values',()=>{
  const labels=[];
  for(const locale of LOCALES){setLocale(locale);const {cells}=render(0);const cell=cells[14];const label=cell.attributes['aria-label'];
   assert.equal(label,uiText('CAGE_SLOT_RANK_LOCKED',{n:15,rank:2}));assert.equal(label,cell.attributes.title);
   assert.match(label,/15/);assert.match(label,/2/);assert.doesNotMatch(label,/CAGE_SLOT_RANK_LOCKED|\{(?:n|rank)\}/);labels.push(label);
  }
- assert.equal(new Set(labels).size,5);setLocale('zh-Hant');
+ assert.equal(new Set(labels).size,LOCALES.length);setLocale('zh-Hant');
 });
 test('remembered title and aria labels retranslate without changing lock state or rank',()=>{
  setLocale('zh-Hant');const {cells}=render(0);setLocale('en');retranslate({querySelectorAll:()=>cells});
- assert.equal(cells[14].attributes.title,'Slot 15 is locked. Unlocks at tamer rank 2.');assert.equal(cells[14].disabled,true);assert.equal(cells[14].textContent,'🔒');setLocale('zh-Hant');
+ assert.equal(cells[14].attributes.title,'Slot 15 is locked. Unlocks at tamer rank 2.');assert.equal(cells[14].disabled,true);assert.equal(cells[14].dataset.lockIcon,'true');setLocale('zh-Hant');
 });
 test('no grant, old ten-cell annex and full QA twenty-cell annex retain their boundaries at every tested rank',()=>{
  for(const rank of [0,2,4,6,9])for(const decks of [0,1,2]){

@@ -1,6 +1,6 @@
 ---
 name: juicy-monster-ui
-description: In-game HUD rules for Cyber Partner: Tournament (arcade theme) — ranch/build dock, partner inspector, hunt visor, battle HUD, shop/codex, evolution surge. Use when laying out, animating or sounding any in-game HUD. Never applies to the title, logo, main menu or opening.
+description: "In-game HUD rules for Cyber Partner: Tournament (arcade theme) — ranch/build dock, partner inspector, hunt visor, battle HUD, shop/codex, evolution surge. Use when laying out, animating or sounding any in-game HUD. Never applies to the title, logo, main menu or opening."
 ---
 
 # Juicy monster UI — in-game HUD only
@@ -40,7 +40,8 @@ selectors, keys or sounds here; verify with the title zero-diff check below.
 
 ## Button physics
 
-- Press: `translateY(2px)` and the drop shadow shrinks; release springs back
+- Use `--ax-t-press` and `--ax-depth` from `tokens.css`. Match the control's
+  travel to its depth, shrink the shadow on press and spring back on release
   (≤ 140 ms). Disabled buttons do not move and play `denied`.
 - Every display override is guarded with `:not([hidden])`.
 - Respect reduced motion (`prefers-reduced-motion` and the in-game setting):
@@ -76,7 +77,7 @@ in place of game art. Battle rules and AI are unchanged.
 | Special cut-in strip + skill capsule (DOM) | `presentation/juicy/skillCutIn.js` |
 | Impact quartet (Pixi, `juicy` option) | `presentation/battleFx/battleFxLayer.js` |
 | Dex motion viewer + preview sandbox | `presentation/juicy/codexShowcaseTheater.js`, `spriteMotionPlayer.js` |
-| Copy (five locales) / styles | `text/juicyShowcaseText.js`, `app/ui/juicyShowcase.css` |
+| Copy (five authored locales, six displayed) / styles | `text/juicyShowcaseText.js`, `app/ui/juicyShowcase.css`. Simplified Chinese is derived from Traditional at runtime. Never hand-write it. |
 
 - Every theme except `classic` gets these pieces (`juicyPresentationEnabled`);
   `classic` keeps the original sequence, callout and dim.
@@ -90,8 +91,9 @@ in place of game art. Battle rules and AI are unchanged.
   the real before/after from the `EVOLVED` message, never a guess.
 - **Cut-ins never block.** `pointer-events: none`, 650 ms, the battle keeps
   stepping. A special's title moves from the Pixi callout to the strip.
-- **Hit-stop is drawing only.** 60 ms on heavy hits: the two fighters hold their
-  drawn frame and the dressing freezes while `source.tick()` continues.
+- **Hit-stop is drawing only.** `battleFxLayer.js` uses `choreo.hitStopMs` first,
+  then `BATTLE_FX_JUICY.hitStopByTier` (light 0, medium 45, heavy 65, ultimate 95 ms).
+  The fighters and effects hold their frames while `source.tick()` continues.
 - **Dex previews are labelled simulations** (`模擬展演`), the one exception to
   "real events only": they read catalogs, never call an intent and never write
   the save. A partner that is not REGISTERED, or a route without a completion
@@ -115,11 +117,13 @@ and picking agree at every pitch; keep it green.
   a sideways cartridge dock above the footer. No page scroll at any size.
 - Land is a count, not fixed cells: sockets glow next to the land, the Lid
   covers empty cells only when no land is left.
-- Passages, closed borders and safe exits come from the ranch's own ground
+- Passages and safe exits come from the ranch's own ground
   (`hexWorldPassages.js` → `composeProductRanchGround` / `ranchSafeExits`).
-  The 3D ranch dissolves border art only on real passages and lays a
-  threshold there (`ranchPlinth.js`). Never draw a passage the walk rule
-  did not open.
+  Follow [hd2d-cage-world](../hd2d-cage-world/SKILL.md) (Owner 2026-11-02).
+  Same-series, same-height edges lose their border even where crossing is
+  closed. No painted strip or threshold. Only beaches use `createRanchWaterSeam`.
+  The editor shows bridges, and partners cross, only where the walk rule opens
+  a passage.
 - Never animate `transform` forever on a button gates click (Playwright waits
   for a stable box); pulse with `filter` or `box-shadow`.
 
@@ -128,4 +132,11 @@ and picking agree at every pitch; keep it green.
 - Title zero-diff: compare title / menu / opening computed styles against live
   main in desktop, portrait and landscape (all three must report 0 diff).
 - Hex checks: build, merge, walk and save a layout; 100-cell performance.
+  `tests/championship-cage100-browser.cjs` checks unlocking 100 cells, repeat
+  purchases, placement, save/reload, moving and withdrawing copies, and mobile
+  editor overflow. `tests/championship-cage100-performance-browser.cjs` measures
+  performance (`tests/README.md` says how to prepare and run it).
+- For sound changes, trigger real actions and listen live or review a recording
+  with audio. Note the scene and timestamps, check playback counts, mute and
+  volume, and verify cleanup on exit.
 - `npm run test:ci`; browser gates on the isolated QA port, never 8732.

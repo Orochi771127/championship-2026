@@ -23,6 +23,9 @@
 .cm-online__status { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--c-surface-2); font-size: calc(13px * var(--text-scale, 1)); font-weight: 800; line-height: 1.45; word-break: break-word; }
 .cm-online__status[data-tone="ok"] { background: var(--c-success-soft); color: var(--c-success); }
 .cm-online__status[data-tone="error"] { background: var(--c-danger-soft); color: var(--c-danger-text); }
+/* A .cm-online card stays dark in every theme, so its failed line keeps light words: the theme's dark red
+ * (#a3192a in arcade) was hard to read on it (2026-12-18 official-site test N01). */
+:root .cm-online .cm-online__status[data-tone="error"] { background: rgba(255, 92, 92, 0.22); color: #ffc9c6; }
 .cm-online__status[hidden], .cm-online__form[hidden], .cm-online__roomcode[hidden], .cm-online__tag[hidden], .cm-online__note[hidden] { display: none; }
 .cm-online__actions, .cm-online__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 :root body .cm-online__button.cm-online__button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 3px solid var(--ax-ink, #1c1c26); background: var(--c-surface-2); color: var(--c-text-1); font-weight: 900; font-size: calc(14px * var(--text-scale, 1)); cursor: pointer;
@@ -42,6 +45,7 @@
 .cm-online__form--inline > .cm-online__input { min-width: 0; width: 100%; }
 :root body .cm-online__input.cm-online__input { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--c-line-3); background: var(--c-ground); color: var(--c-text-1); font-size: calc(16px * var(--text-scale, 1)); font-weight: 700; }
 .cm-online__input::placeholder { color: var(--c-text-3); }
+.cm-online__input--code::placeholder { font-family: var(--font-ui, system-ui, sans-serif); letter-spacing: 0; }
 :root body .cm-online__input.cm-online__input--code { width: 7.5em; font-family: ui-monospace, monospace; letter-spacing: 0.2em; text-align: center; }
 .cm-online__roomcode { margin: 0; padding: 10px 14px; border-radius: 12px; background: rgba(5, 7, 6, 0.8); border: 2px dashed var(--c-gold); color: var(--c-gold-strong); font-family: ui-monospace, monospace; font-size: calc(24px * var(--text-scale, 1)); font-weight: 900; letter-spacing: 0.3em; text-align: center; }
 .cm-online__tag { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1.5px solid var(--c-line-3); color: var(--c-text-3); font-size: calc(11px * var(--text-scale, 1)); font-weight: 800; vertical-align: middle; }
@@ -50,8 +54,9 @@
 .cm-online__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .cm-online__friend { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--c-line-2); background: var(--c-surface-1); }
 .cm-online__friend-main { min-width: 0; display: grid; gap: 2px; }
-.cm-online__friend-name { margin: 0; font-weight: 900; font-size: calc(15px * var(--text-scale, 1)); }
+.cm-online__friend-name { margin: 0; font-weight: 900; font-size: calc(15px * var(--text-scale, 1)); overflow-wrap: anywhere; }
 .cm-online__friend-meta, .cm-online__friend-seen { margin: 0; font-size: calc(12px * var(--text-scale, 1)); color: var(--c-text-3); overflow-wrap: anywhere; }
+.cm-online__friend-note { margin: 0; font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; color: var(--c-text-2); }
 .cm-online__friend-side { display: flex; flex-direction: column; gap: 6px; flex: none; }
 .cm-online__card:where(:not([hidden])) { display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--c-accent-line); background: var(--c-accent-soft); }
 /* UX_POLISH_20261208: the lobby opens with one short status line (passport + connection mode) and a one-line hint,
@@ -77,8 +82,36 @@
 :root body .cm-online-drawer .cm-online__button.cm-online__button--ghost { background: var(--c-surface-1); border-color: var(--c-line-3); color: var(--c-text-1); }
 .cm-online-drawer :is(.cm-online__hint, .cm-online__label, .cm-online__empty, .cm-online__pending) { color: var(--c-text-3); }
 .cm-online-drawer__panel:where(:not([hidden])) { display: grid; gap: 10px; }
+/* FRIENDS_20261219: choosing partners fills the drawer; the second press of 移除 is the red one. */
+.cm-online-drawer__pick[hidden], .cm-online-drawer__panel > [hidden], dialog .cm-online-drawer__panel > .cm-dialog__actions[hidden] { display: none; }
+.cm-online-drawer__pick { box-shadow: none; border-width: 2px; }
+:root body .cm-online-drawer__pick .cm-online__label { color: #eaf5f2; font-weight: 900; }
+.cm-online-drawer__pick .cm-online__row > .cm-online__button { flex: 1 1 0; }
+:root body .cm-online-drawer .cm-online__button[data-online-action="remove"][data-armed="true"] { background: var(--c-danger-soft); border-color: var(--c-danger); color: var(--c-danger-text); }
+/* A waiting friend request: the number on the menu key and on the 好友 entry. */
+.cm-toolbar__notice:where(:not([hidden])) { position: absolute; top: -6px; right: -4px; z-index: 2; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; display: grid; place-items: center; border-radius: 999px;
+  border: 2px solid var(--ax-ink, #1c1c26); background: #e0243a; color: #fff; font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; pointer-events: none; }
+.cm-toolbar__entry:has(> .cm-toolbar__notice) { position: relative; }
 /* Settings page placement */
 .cm-settings__block .cm-online { box-shadow: none; border-width: 2px; }
 /* Tamer Info placement */
 .cm-tamer-shell .cm-online--card { margin-top: 8px; }
 .cm-tamer-online { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; }
+
+/* 連線對戰 (Owner 2026-12-17): one door, two cards. 自走棋對戰 and 3v3 競技場, each a picture, a name and one line. */
+.cm-online__ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+:root body .cm-online .cm-online__way.cm-online__way { display: grid; justify-items: center; align-content: start; gap: 8px; min-height: 132px; padding: 8px 8px 10px; border-radius: 14px;
+  border: 3px solid var(--ax-ink, #1c1c26); background: linear-gradient(160deg, #24354a 0%, #152231 100%); color: #eaf5f2; text-align: center; cursor: pointer;
+  box-shadow: 0 5px 0 var(--ax-ink, #1c1c26), inset 0 0 0 2px rgba(126, 227, 255, 0.35); transition: transform 120ms ease, box-shadow 120ms ease; }
+:root body .cm-online .cm-online__way[data-online-way="arena"] { background: linear-gradient(160deg, #3a2752 0%, #1d1530 100%); box-shadow: 0 5px 0 var(--ax-ink, #1c1c26), inset 0 0 0 2px rgba(255, 111, 156, 0.4); }
+:root body .cm-online .cm-online__way:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ax-ink, #1c1c26), inset 0 0 0 2px rgba(126, 227, 255, 0.35); }
+:root body .cm-online .cm-online__way:focus-visible { outline: 3px solid #ffca45; outline-offset: 2px; }
+.cm-online__way-art { display: block; width: 100%; max-width: 168px; height: auto; aspect-ratio: 4 / 3; object-fit: contain; pointer-events: none; -webkit-user-drag: none;
+  filter: drop-shadow(0 3px 0 rgba(8, 10, 18, 0.45)); animation: cm-way-bob 2.6s var(--ease-loop, cubic-bezier(0.45, 0, 0.55, 1)) infinite; }
+.cm-online__way[data-online-way="arena"] .cm-online__way-art { animation-delay: -1.3s; }
+.cm-online__way-words { display: grid; gap: 3px; min-width: 0; }
+.cm-online__way-title { font-size: calc(16px * var(--text-scale, 1)); font-weight: 900; line-height: 1.2; }
+.cm-online__way-sub { font-size: calc(12px * var(--text-scale, 1)); line-height: 1.35; color: #c4d6d1; text-wrap: balance; overflow-wrap: anywhere; }
+@keyframes cm-way-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+:root[data-motion="reduced"] .cm-online__way-art { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .cm-online__way-art { animation: none !important; } }

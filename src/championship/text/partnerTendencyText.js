@@ -1,8 +1,9 @@
 // Five-locale copy for reversible per-individual ranch battle tendency (P1, 2026-11-21).
 import { deepFreeze } from '../contracts/championshipContracts.js';
 import { getLocale } from './locale.js';
+import {withHans} from './zhHans.js';
 
-export const PARTNER_TENDENCY_COPY = deepFreeze({
+export const PARTNER_TENDENCY_COPY = withHans(deepFreeze({
   'zh-Hant': {
     title: '戰鬥傾向練習',
     current: '目前：{label}',
@@ -21,74 +22,74 @@ export const PARTNER_TENDENCY_COPY = deepFreeze({
     'arena.pickIndividual': '同種多隻・選擇出戰個體'
   },
   en: {
-    title: 'Battle tendency drill',
+    title: 'Battle habit training',
     current: 'Current: {label}',
     sourceDrill: 'Ranch drill',
-    sourceCage: 'Cage habit',
-    none: 'Default',
+    sourceCage: 'Facility habit',
+    none: 'Balanced (default)',
     'kind.ENDURANCE': 'Endurance drill',
     'kind.SKILL': 'Skill drill',
     'tag.ENDURANCE': 'Endurance',
     'tag.SKILL': 'Skill',
     clear: 'Reset',
-    'desc.ENDURANCE': 'Favors basic attacks and conserves TP for multi-bout runs; trade-off: slower early pressure and fewer quick KOs.',
-    'desc.SKILL': 'Casts eligible skills earlier to seize tempo; trade-off: spends TP faster, risking dry TP in later bouts.',
-    'desc.NONE': 'No training preset set; uses default policy (never alters stats, nature or moves).',
+    'desc.ENDURANCE': 'Favors basic attacks and saves TP for back-to-back battles. Trade-off: less early pressure and fewer quick KOs.',
+    'desc.SKILL': 'Uses skills early to take control. Trade-off: burns TP faster, so it may run low in later battles.',
+    'desc.NONE': 'No tendency set yet. Your partner fights in the default balanced style. (Doesn\'t change stats, personality or moves.)',
     sparCta: 'Test this partner in Sparring',
-    'arena.pickIndividual': 'Same species · Pick individual'
+    'arena.pickIndividual': 'Same species · Choose which one'
   },
   ja: {
-    title: 'バトル傾向トレーニング',
+    title: 'バトル傾向の練習',
     current: '現在：{label}',
     sourceDrill: '牧場練習',
-    sourceCage: 'ケージ習慣',
-    none: '標準',
+    sourceCage: '施設での習慣',
+    none: '標準（バランス）',
     'kind.ENDURANCE': '持久練習',
     'kind.SKILL': '技練習',
-    'tag.ENDURANCE': '持久',
+    'tag.ENDURANCE': '持久重視',
     'tag.SKILL': '技重視',
     clear: '解除',
-    'desc.ENDURANCE': '通常攻撃寄りでTPを温存し連戦向き。代償：序盤の圧力が弱く速攻撃破を逃しやすい。',
-    'desc.SKILL': '条件を満たした技を早めに発動。代償：TP消費が速く、後の連戦に響きやすい。',
+    'desc.ENDURANCE': '通常攻撃寄りでTPを温存、連戦向き。弱点：序盤の圧力が弱く、速攻で倒すチャンスを逃しやすい。',
+    'desc.SKILL': '条件を満たした技を早めに使って主導権を握る。弱点：TP消費が早く、後の連戦に響きやすい。',
     'desc.NONE': '傾向未設定（標準方針を使用。能力・性格・技は変わりません）。',
-    sparCta: 'この個体でスパー検証',
-    'arena.pickIndividual': '同種複数・出撃個体を選択'
+    sparCta: 'この子で練習試合をしてみる',
+    'arena.pickIndividual': '同じ種類が複数います。出撃する1体を選んでください'
   },
   th: {
-    title: 'ฝึกแนวโน้มการต่อสู้',
+    title: 'ฝึกสไตล์การต่อสู้',
     current: 'ปัจจุบัน: {label}',
     sourceDrill: 'ฝึกในฟาร์ม',
-    sourceCage: 'นิสัยจากกรง',
-    none: 'ค่าเริ่มต้น',
+    sourceCage: 'นิสัยจากสิ่งปลูกสร้าง',
+    none: 'สมดุล (ค่าเริ่มต้น)',
     'kind.ENDURANCE': 'ฝึกความอึด',
     'kind.SKILL': 'ฝึกใช้ท่า',
     'tag.ENDURANCE': 'อึด',
-    'tag.SKILL': 'สายท่า',
+    'tag.SKILL': 'ใช้ท่า',
     clear: 'ล้างค่า',
-    'desc.ENDURANCE': 'เน้นตีปกติและประหยัด TP เหมาะกับสู้ต่อเนื่อง ข้อเสีย: กดดันช่วงต้นช้ากว่า',
-    'desc.SKILL': 'ออกท่าที่มีเงื่อนไขครบเร็วขึ้น ข้อเสีย: ใช้ TP หมดไว อาจกระทบแมตช์ถัดไป',
-    'desc.NONE': 'ยังไม่ได้ตั้งแนวโน้ม ใช้แผนเริ่มต้น (ไม่เปลี่ยนค่าพลัง นิสัย หรือท่า)',
-    sparCta: 'พาตัวนี้ไปซ้อมทดสอบ',
+    'desc.ENDURANCE': 'เน้นโจมตีปกติและประหยัด TP เหมาะกับการสู้หลายแมตช์ติดกัน ข้อเสีย: ช่วงต้นกดดันคู่ต่อสู้ได้น้อย อาจพลาดโอกาสน็อกเร็ว',
+    'desc.SKILL': 'รีบออกท่าทันทีที่เงื่อนไขครบเพื่อชิงจังหวะ ข้อเสีย: ใช้ TP หมดไว อาจกระทบแมตช์ถัดไป',
+    'desc.NONE': 'ยังไม่ได้ตั้งสไตล์การสู้ จะใช้แผนสมดุลเริ่มต้น (ไม่เปลี่ยนค่าพลัง นิสัย หรือท่า)',
+    sparCta: 'ลองส่งตัวนี้ลงซ้อม',
     'arena.pickIndividual': 'สายพันธุ์เดียวกัน · เลือกตัวลงสู้'
   },
   vi: {
     title: 'Luyện xu hướng chiến đấu',
     current: 'Hiện tại: {label}',
     sourceDrill: 'Tập tại trang trại',
-    sourceCage: 'Thói quen chuồng',
-    none: 'Mặc định',
-    'kind.ENDURANCE': 'Luyện bền bỉ',
+    sourceCage: 'Thói quen theo công trình',
+    none: 'Cân bằng mặc định',
+    'kind.ENDURANCE': 'Luyện sức bền',
     'kind.SKILL': 'Luyện tung chiêu',
     'tag.ENDURANCE': 'Bền bỉ',
     'tag.SKILL': 'Tung chiêu',
     clear: 'Xóa',
-    'desc.ENDURANCE': 'Ưu tiên đánh thường và giữ TP cho chuỗi trận; đánh đổi: áp lực đầu trận yếu hơn.',
-    'desc.SKILL': 'Tung kỹ năng đủ điều kiện sớm hơn; đánh đổi: tốn TP nhanh, dễ hụt ở trận sau.',
-    'desc.NONE': 'Chưa đặt xu hướng; dùng mặc định (không đổi chỉ số, tính cách hay chiêu).',
-    sparCta: 'Đưa cá thể này đi đấu tập',
-    'arena.pickIndividual': 'Cùng loài · Chọn cá thể ra trận'
+    'desc.ENDURANCE': 'Ưu tiên đánh thường và giữ TP cho chuỗi trận; đánh đổi: áp lực đầu trận yếu, dễ lỡ dịp hạ nhanh.',
+    'desc.SKILL': 'Tung kỹ năng sớm khi đủ điều kiện để giành nhịp; đánh đổi: tốn TP nhanh, dễ hụt ở trận sau.',
+    'desc.NONE': 'Chưa đặt xu hướng; ra trận dùng lối cân bằng mặc định (không đổi chỉ số, tính cách hay chiêu).',
+    sparCta: 'Đưa bạn này đi đấu tập thử',
+    'arena.pickIndividual': 'Cùng loài · Chọn bạn ra trận'
   }
-});
+}));
 
 export function partnerTendencyText(key, values = {}, locale = getLocale()) {
   const lang = Object.hasOwn(PARTNER_TENDENCY_COPY, locale) ? locale : 'zh-Hant';

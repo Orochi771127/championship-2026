@@ -1,0 +1,18 @@
+// World map trip server (WORLD_ONLINE_20261218): sixteen people on one shared trip. INTERNAL TEST ONLY: no published
+// page points at it (the game's worldServerUrl is empty on main), and only the local QA page may call it.
+// Deploy from this folder:  CLOUDFLARE_ACCOUNT_ID=<the Owner's account> wrangler deploy
+// Workers Free: SQLite-backed Durable Objects; a 30-minute trip keeps one object awake (about 225 GB-s of the 13,000 a
+// day), so about fifty trips a day; past that it answers errors, never a bill.
+{
+  "name": "cyber-partner-world",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": { "bindings": [
+    { "name": "TRIPS", "class_name": "WorldTrip" },
+    { "name": "LOBBY", "class_name": "WorldLobby" }
+  ] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["WorldTrip", "WorldLobby"] }],
+  "vars": { "ALLOWED_ORIGINS": "http://127.0.0.1:8791,http://localhost:8791" }
+}

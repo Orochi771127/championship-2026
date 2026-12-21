@@ -14,11 +14,34 @@ export function isOriginalLoopbackLocation(value=globalThis.location){
  const url=locationUrl(value),protocol=url?.protocol??value?.protocol,hostname=url?.hostname??value?.hostname;
  return (protocol===undefined||['http:','https:'].includes(protocol))&&['localhost','127.0.0.1','[::1]','::1'].includes(hostname);
 }
+/** The query of the address on this computer; an empty one at every public or missing address (Owner 2026-12-20). */
+export function loopbackSearchParams(value=globalThis.location){
+ return new URLSearchParams(isOriginalLoopbackLocation(value)?locationUrl(value)?.search??value?.search??'':'');
+}
+/** What the 3v3 arena reads from its address: hidden modes, the earlier rules with weaker rivals, our side, the old moves. */
+export const ARENA_RULE_SWITCHES=Object.freeze(['mode','relay3v3','relaySide','moveSystem']);
+/** The address handed to the arena. A public one loses those switches and its hash, which the arena would also read. */
+export function arenaAddress(value=globalThis.location){
+ const url=locationUrl(value);
+ if(!url||isOriginalLoopbackLocation(value))return url?.href;
+ for(const key of ARENA_RULE_SWITCHES)url.searchParams.delete(key);
+ url.hash='';
+ return url.href;
+}
+function approvedPublicLocations(){
+ const list=[{origin:policy.origin,basePath:policy.basePath}];
+ if(Array.isArray(policy.legacyOrigins)){
+  for(const row of policy.legacyOrigins){
+   if(row?.origin&&typeof row.basePath==='string')list.push(row);
+  }
+ }
+ return list;
+}
 export function isApprovedOriginalPublicLocation(value=globalThis.location){
  const url=locationUrl(value),selection=policy.acceptedOriginalRuntime;
  return Boolean(url&&!url.username&&!url.password&&policy.status==='OWNER_AUTHORIZED_PUBLIC_PLAYTEST'
   &&selection?.status==='OWNER_AUTHORIZED_PUBLIC_PLAYTEST'&&selection.selectionId===ACCEPTED_ORIGINAL_SELECTION_ID
-  &&url.origin===policy.origin&&url.pathname.startsWith(policy.basePath));
+  &&approvedPublicLocations().some(loc=>url.origin===loc.origin&&url.pathname.startsWith(loc.basePath)));
 }
 export function isDesktopOfflineLocation(value=globalThis.location){
  const url=locationUrl(value),protocol=url?.protocol??value?.protocol,hostname=url?.hostname??value?.hostname;

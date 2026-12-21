@@ -9,11 +9,35 @@
 // This system owns coins and the bank/leave/lose flow; the item piles live in
 // worldItems.js and follow the same three steps.
 
+import { worldEntrantsLeft, worldSeatCount } from './worldEntrants.js';
+
 export const WORLD_EXTRACTION_RULES = Object.freeze({
   radius: 44,           // world px round the point
   seconds: 3,           // standing still inside, unhurt, to open it
   calm: 1.2             // seconds without being hit before the count starts again
 });
+
+/**
+ * Which way is out of a zone: here (point: the zone's extraction point, or null), or the neighbouring zone on
+ * the shortest road to a zone that has one. world: buildTripWorld() or null.
+ */
+export function worldExtractionHint(zone, world, point) {
+  if (point) return { here: true, mapId: zone.mapId, x: point.x, y: point.y, steps: 0 };
+  if (!world) return null;
+  const byMap = new Map(world.zones.map(entry => [entry.mapId, entry]));
+  const seen = new Map([[zone.mapId, null]]), queue = [zone.mapId];
+  for (let head = 0; head < queue.length; head++) {
+    const at = byMap.get(queue[head]);
+    if (at.spawns?.extraction && at.mapId !== zone.mapId) {
+      let step = at.mapId, steps = 1;
+      while (seen.get(step) !== zone.mapId) { step = seen.get(step); steps++; }
+      const exit = zone.exits.find(candidate => candidate.toMap === step);
+      return { here: false, mapId: at.mapId, via: step, side: exit?.side ?? null, steps };
+    }
+    for (const exit of at.exits) if (!seen.has(exit.toMap)) { seen.set(exit.toMap, at.mapId); queue.push(exit.toMap); }
+  }
+  return null;
+}
 
 export function createWorldExtraction(ctx, rules = WORLD_EXTRACTION_RULES) {
   const { state, zone, carry, world, emit, alive } = ctx;
@@ -26,23 +50,7 @@ export function createWorldExtraction(ctx, rules = WORLD_EXTRACTION_RULES) {
   state.carried = carried; state.banked = banked; state.coins = carried.coins;
 
   // Which way is out: here, or the neighbouring zone on the shortest road to a zone that has a point.
-  function hint() {
-    if (state.extraction) return { here: true, mapId: zone.mapId, x: state.extraction.x, y: state.extraction.y, steps: 0 };
-    if (!world) return null;
-    const byMap = new Map(world.zones.map(entry => [entry.mapId, entry]));
-    const seen = new Map([[zone.mapId, null]]), queue = [zone.mapId];
-    for (let head = 0; head < queue.length; head++) {
-      const at = byMap.get(queue[head]);
-      if (at.spawns?.extraction && at.mapId !== zone.mapId) {
-        let step = at.mapId, steps = 1;
-        while (seen.get(step) !== zone.mapId) { step = seen.get(step); steps++; }
-        const exit = zone.exits.find(candidate => candidate.toMap === step);
-        return { here: false, mapId: at.mapId, via: step, side: exit?.side ?? null, steps };
-      }
-      for (const exit of at.exits) if (!seen.has(exit.toMap)) { seen.set(exit.toMap, at.mapId); queue.push(exit.toMap); }
-    }
-    return null;
-  }
+  const hint = () => worldExtractionHint(zone, world, state.extraction);
 
   function summary() {
     const items = ctx.systems?.items;
@@ -52,7 +60,9 @@ export function createWorldExtraction(ctx, rules = WORLD_EXTRACTION_RULES) {
       banked: { coins: banked.coins, items: items ? items.pile('banked') : {} },
       carried: { coins: carried.coins, items: items ? items.pile('found') : {} },
       // Supplements of the player's own that the trip used up.
-      spent: items ? items.pile('spent') : {}
+      spent: items ? items.pile('spent') : {},
+      // WORLD_SIXTEEN_20261218: the trip's seats (how many people, how many played by the game) and who is still on it.
+      entrants: { ...worldSeatCount(state.rivals), left: worldEntrantsLeft(state.rivals, state.status !== 'DEFEATED' && state.status !== 'EXTRACTED') }
     };
   }
 

@@ -77,17 +77,17 @@ export const CEREMONY_CUES = Object.freeze({
     [0, "square", 130.81, 98, 0.32, 0.12],
     [0.18, "sawtooth", N.G5, N.D6, 0.26, 0.1]
   ]),
-  // Arcade evolution (2026-10-28): a rising arpeggio that quickens with the
-  // silhouette swaps (0.6 s .. 1.5 s), then the shell breaks on a bright chord.
+  // Arcade evolution (2026-10-28; retimed 2026-12-19): four quickening notes, then the shell breaks on
+  // a bright chord at 0.74 s -- the beat of the recorded sample, so either one lands on the burst
+  // (cyberMorphEvolutionRunner.js CYBER_MORPH_SOUND starts the cue that much earlier).
   morph: Object.freeze([
-    [0.6, "triangle", N.C5, null, 0.26, 0.2],
-    [0.9, "triangle", N.E5, null, 0.22, 0.2],
-    [1.13, "triangle", N.G5, null, 0.18, 0.2],
-    [1.31, "triangle", N.C6, null, 0.16, 0.22],
-    [1.46, "triangle", N.E6, null, 0.14, 0.22],
-    [1.6, "noise", 2400, 9000, 0.4, 0.14],
-    [1.6, "sine", N.C6, null, 1.1, 0.2],
-    [1.6, "triangle", N.G6, null, 1.1, 0.14]
+    [0.2, "triangle", N.C5, null, 0.2, 0.2],
+    [0.35, "triangle", N.E5, null, 0.18, 0.2],
+    [0.5, "triangle", N.G5, null, 0.16, 0.2],
+    [0.6, "triangle", N.C6, null, 0.14, 0.22],
+    [0.74, "noise", 2400, 9000, 0.4, 0.14],
+    [0.74, "sine", N.C6, null, 1.1, 0.2],
+    [0.74, "triangle", N.G6, null, 1.1, 0.14]
   ]),
   // Back to an egg: soft falling bells over a shimmer.
   revert: Object.freeze([

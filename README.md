@@ -22,19 +22,20 @@ A portrait-first browser game about raising creature companions, exploring hunti
 
 上述功能已接入公開試玩版，仍持續修復與驗收。通訊碼隊伍交換屬於既有測試流程；房號即時多人 PvP、帳號綁定與跨裝置雲端存檔尚不列為已完成服務。擴充區的預覽不代表已開放付費購買。公開網站以成功部署的版本為準，工作區中的新素材不代表已上線。
 
-## 五語遊戲名稱
+## 六語遊戲名稱
 
 遊戲名稱依已核准的 [品牌詞條](src/championship/text/brandTerms.js) 統一，使用以下短標：
 
 | 介面語言 | 遊戲名稱 |
 |---|---|
 | 繁體中文 | 網線拍檔：錦標賽 |
+| 简体中文 | 网线拍档：锦标赛 |
 | English | Cyber Partner: Tournament |
 | 日本語 | サイバーパートナー：トーナメント |
 | ไทย | ไซเบอร์พาร์ตเนอร์: ทัวร์นาเมนต์ |
 | Tiếng Việt | Cyber Partner: Giải đấu |
 
-五語支援指介面語言；部分角色名稱仍保留繁體中文，翻譯與母語校對持續改善。倉庫名稱及網址保留 `championship-2026`，作為既有工程識別與連結；它不是目前對外使用的遊戲標題。
+六語支援指介面語言。簡體中文由繁體原文自動轉換，大陸用語寫在 [詞表](src/championship/text/zhHans.terms.js)，新增文案不需另寫簡體；部分角色名稱仍保留繁體中文，翻譯與母語校對持續改善。倉庫名稱及網址保留 `championship-2026`，作為既有工程識別與連結；它不是目前對外使用的遊戲標題。
 
 ## 本機安裝與啟動
 
@@ -57,8 +58,12 @@ npm run serve
 npm test
 npm run test:ci
 npm run validate:preload
-npm run build:playtest
-npm run validate:playtest
+# 可部署至 GitHub Pages 的正式試玩版（抽離角色圖集，控制於 1 GB 上限內，與 github-pages.yml 一致）：
+npm run build:playtest -- --external-characters
+npm run validate:playtest -- --external-characters
+# 若需於本機測試全角色內嵌版（超過 1 GB、不可直接部署）：
+# npm run build:playtest
+# npm run validate:playtest -- --local-test
 ```
 
 GitHub Pages 工作流程會在 `main` 更新後執行 CI、建立公開試玩版、核對核准檔案與 SHA-256，再發布網站。公開版使用明確檔案清單；檔案進入清單不代表第三方權利、商業發布或實體裝置驗收已完成。

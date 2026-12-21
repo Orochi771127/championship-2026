@@ -1,3 +1,4 @@
+import { formatList } from "../text/locale.js";
 import { uiText } from "../text/uiText.js";
 import { shopGoodsPresentation, shopItemIcon, huntToolIcon } from '../presentation/shopGoodsUiArt.js';
 import { getHuntCatalogItem } from '../hunt/loadout/huntEquipmentCatalog.js';
@@ -5,7 +6,7 @@ import { playCeremony, ceremonyEnvironment, CEREMONY_TIMING } from '../presentat
 import { mountLoadingWalker } from './ui/loadingWalker.js';
 import { mountAmbience, ambienceTheme } from './ui/ambienceLayer.js';
 import { buildGateEntry, buildCapture } from '../presentation/ceremony/ceremonyScenes.js';
-import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES } from './vs2PresentationAuthority.js';
+import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES, developerPresentation } from './vs2PresentationAuthority.js';
 import { mountHuntTacticalDock, huntDockDeployable, HUNT_DOCK_TOOL_TAGS } from './huntTacticalDock.js';
 export { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES } from './vs2PresentationAuthority.js';
 // VS2-P -- Championship Modern P1R presentation for Gate Select, Hunt Loadout
@@ -70,13 +71,7 @@ function renderHuntTool(button, tool, { label = uiText(tool.label), count = '', 
 }
 
 function presentationMode() {
-  try {
-    return new URLSearchParams(globalThis.location?.search ?? "").get("presentation") === "developer"
-      ? VS2_PRESENTATION_MODES.DEVELOPER
-      : VS2_PRESENTATION_MODES.PLAYER;
-  } catch {
-    return VS2_PRESENTATION_MODES.PLAYER;
-  }
+  return developerPresentation() ? VS2_PRESENTATION_MODES.DEVELOPER : VS2_PRESENTATION_MODES.PLAYER;
 }
 
 function developerOnly(mode, text) {
@@ -372,7 +367,7 @@ export async function createGateSelectView({ root, source, mountWorld }) {
         button.append(
           aperture,
           element("span", "cm-vs2-gate__ordinal", String(gate.ordinal).padStart(2, "0")),
-          element("span", "cm-vs2-gate__name", gate.displayName),
+          element("span", "cm-vs2-gate__name", uiText(gate.displayName)),
           element("span", "cm-vs2-gate__fee")
         );
         button.addEventListener("click", () => source.intents.selectGate(gate.gateId));
@@ -410,14 +405,14 @@ export async function createGateSelectView({ root, source, mountWorld }) {
         previewImage.hidden = !thumbnail;
         if (thumbnail) {
           if (previewImage.getAttribute('src') !== thumbnail.src) previewImage.src = thumbnail.src;
-          previewImage.alt = uiText("{gate}・日間場地預覽", { gate: gate.displayName });
+          previewImage.alt = uiText("{gate}・日間場地預覽", { gate: uiText(gate.displayName) });
         } else previewImage.removeAttribute('src');
         const habitat = gate.habitat;
         if (habitat?.sampleSpecies?.length) {
           previewHabitat.hidden = false;
           previewHabitat.replaceChildren();
           const labelText = habitat.fusionMatches.length > 0
-            ? uiText("GATE_FUSION_TARGETS", { partners: habitat.partnerTargets.slice(0, 3).join("、") })
+            ? uiText("GATE_FUSION_TARGETS", { partners: formatList(habitat.partnerTargets.slice(0, 3)) })
             : uiText("GATE_WILD_HABITAT", { count: habitat.totalSpecies });
           const heading = element("span", "cm-vs2-preview__habitat-label", labelText);
           heading.dataset.fusion = String(habitat.fusionMatches.length > 0);
@@ -426,7 +421,7 @@ export async function createGateSelectView({ root, source, mountWorld }) {
             const chip = element("span", "cm-vs2-preview__chip", sp.displayName);
             if (sp.isFusionMatch) {
               chip.dataset.fusion = "true";
-              chip.title = uiText("GATE_FUSION_TARGETS", { partners: sp.forPartners.join("、") });
+              chip.title = uiText("GATE_FUSION_TARGETS", { partners: formatList(sp.forPartners) });
             }
             chips.append(chip);
           }
@@ -762,7 +757,7 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
   const hudSignal = element("span", "cm-vs2-hud__signal");
   hudSignal.setAttribute("aria-hidden", "true");
   const hudCopy = element("div", "cm-vs2-hud__copy");
-  const gateName = element("strong", "cm-vs2-hud__gate", block.hud.gateName ?? "");
+  const gateName = element("strong", "cm-vs2-hud__gate", uiText(block.hud.gateName ?? ""));
   const companion = element("span", "cm-vs2-hud__companion", block.hud.companionName ?? "");
   // The cartridges this hunt started with ride the gate row, the partner the
   // rare lure called rides the clock row, so the HUD keeps its two lines.
@@ -835,7 +830,7 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
   // Owner 2026-10-27: the loading screen is a compact dashboard -- where, how
   // long, a partner walking the bar -- not a stack of panels.
   const loadingTitle = element('p', 'cm-vs2-field__loading-title');
-  const loadingGate = element('strong', 'cm-vs2-field__loading-gate', block.hud.gateName ?? '');
+  const loadingGate = element('strong', 'cm-vs2-field__loading-gate', uiText(block.hud.gateName ?? ''));
   const loadingLimit = element('span', 'cm-vs2-field__loading-limit');
   loadingTitle.append(loadingGate, loadingLimit);
   const walkLane = element('span', 'cm-vs2-field__walk-lane');
@@ -957,12 +952,12 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
   // Spare ropes (OWNER_APPROVED_ADAPTATION 2026-10-28): a broken rope overheats
   // for this hunt, so a second owned rope can be swapped in on the spot. The
   // arcade dock wears it as the rope slot's corner tag.
-  const ROPE_ROLE_MARK = { SWIFT: '🔵', TOUGH: '🟢', CLONE: '🟡', ULTIMATE: '🔴' };
   const ropeSwap = actionButton('⇄');
   ropeSwap.classList.add('cm-hunt-rope-swap');
   ropeSwap.hidden = true;
   ropeSwap.setAttribute('aria-label', uiText('切換繩索'));
   const swapRole = element('span', 'cm-hunt-rope-swap__role'), swapName = element('span', 'cm-hunt-rope-swap__name'), swapMark = element('span', 'cm-hunt-rope-swap__mark', '⇄');
+  swapRole.setAttribute('aria-hidden', 'true');
   ropeSwap.replaceChildren(swapRole, swapName, swapMark);
   ropeSwap.addEventListener('click', () => { replay(ropeSwap, 'pop'); source.intents.cycleHuntRope?.(); });
   if (block.toolState) tools.append(ropeSwap);
@@ -1077,6 +1072,10 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
   // without it (the local development server) gets the bytes received so far
   // and a bar that only says "moving"; neither invents a number.
   let spokenStep = null;
+  // Every byte is here but the field is still being built (models, textures): say so instead of
+  // a percentage that stopped, and do not blame the network (seen 2026-12-16: 8.6 / 8.6 MB, 90%).
+  let downloaded = false;
+  const slowNote = () => uiText(downloaded ? '下載好了，場地佈置中；也可以先返回牧場。' : '網路較慢，仍在下載中；也可以先返回牧場。');
   const sizeText = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
   function showProgress(progress) {
     watchdog.activity();
@@ -1094,8 +1093,10 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
       loadingBytes.textContent = `${sizeText(progress.loaded)} / ${sizeText(progress.total)}`;
       walker?.setProgress(percent / 100);
       portalCharge(percent / 100);
-      step = `p${Math.floor(percent / 10)}`;
-      text = uiText('正在下載狩獵場 {percent}%', { percent: Math.floor(percent / 10) * 10 });
+      const done = progress.loaded >= progress.total;
+      step = done ? 'placing' : `p${Math.floor(percent / 10)}`;
+      text = done ? uiText('下載完成，正在佈置狩獵場…') : uiText('正在下載狩獵場 {percent}%', { percent: Math.floor(percent / 10) * 10 });
+      if (done !== downloaded) { downloaded = done; if (!loadingNote.hidden) loadingNote.textContent = slowNote(); }
     } else {
       loadingBar.dataset.indeterminate = 'true';
       loadingFill.style.removeProperty('width');
@@ -1115,7 +1116,7 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
   } catch { resources = null; }
   const slowNotice = setTimeout(() => {
     if (fieldHost.getAttribute('aria-busy') !== 'true' || load.signal.aborted) return;
-    loadingNote.textContent = uiText('網路較慢，仍在下載中；也可以先返回牧場。');
+    loadingNote.textContent = slowNote();
     loadingNote.hidden = false;
   }, slowNoticeMs);
   try {
@@ -1240,8 +1241,8 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
       const ropeTool=next.toolState.tools.find(t=>t.id==='ROPE');
       ropeSwap.hidden=!(ropeTool?.spares>0);
       ropeSwap.disabled=field.isPlayable===false||!ropeTool;
-      if(ropeTool){const mark=ROPE_ROLE_MARK[ropeTool.role]??'',name=ropeTool.ropeLabel??'';
-        swapRole.textContent=mark?`${mark} `:'';swapName.textContent=name?`${name} `:'';ropeSwap.dataset.ropeRole=ropeTool.role??'';}
+      if(ropeTool){const name=ropeTool.ropeLabel??'';
+        swapName.textContent=name?`${name} `:'';ropeSwap.dataset.ropeRole=ropeTool.role??'';}
       const selectedTool=next.toolState.tools.find(t=>t.id===next.toolState.activeTool);
       // Rope primed: the field's corners frame a scope. A target that can be
       // collected makes the hand key pulse (the hand is what collects).

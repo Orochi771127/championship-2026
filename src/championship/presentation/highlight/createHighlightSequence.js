@@ -17,6 +17,7 @@
 // on the anchor -- the characters -- rather than on the plate, so the light
 // falls where the winners stand and the plate lands above them.
 
+import { uiText } from "../../text/uiText.js";
 import { HIGHLIGHT_PHASES, countUpValue, phaseAt, phaseStartMs, resolveHighlightTiming } from "./highlightTimeline.js";
 
 const FRAME_SAMPLE_CAP = 900;
@@ -70,7 +71,7 @@ export function createHighlightSequence({
     stairs.append(mark);
   }
   const hint = node("p", "cm-highlight__hint");
-  hint.textContent = skipLabel;
+  hint.textContent = uiText(skipLabel);
   layer.append(node("div", "cm-highlight__scrim"), node("div", "cm-highlight__beam"), stairs, node("div", "cm-highlight__ring"));
   front.append(node("div", "cm-highlight__flash"), hint);
   host.append(layer, front);

@@ -13,18 +13,21 @@
 // The revision counts only for the same account, the same save (flags.saveId)
 // and a save that did not go backwards; anything else is the player's choice.
 
-import { resolveOnlineServiceConfig } from "./onlineServiceConfig.js";
+import { resolveOnlineServiceConfig, ONLINE_OAUTH_PROVIDERS } from "./onlineServiceConfig.js";
 import { createLocalSimulationAdapter, LOCAL_SIMULATION_MODE } from "./localSimulationMode.js";
-import { buildCloudSaveEnvelope, confirmsSync, sha256Hex } from "./cloudSaveEnvelope.js";
+import { buildCloudSaveEnvelope, confirmsSync, sha256Hex, summarizeSaveText } from "./cloudSaveEnvelope.js";
+import { chooseAccountSave } from "./accountSaveFollow.js";
 import { loadSupabaseLibrary } from "./supabaseLoader.js";
 import { createSupabaseAdapter, SUPABASE_MODE } from "./supabaseMode.js";
 import { onlineText } from "../text/onlineText.js";
 
 // Entries of the online session map: the account this device uses, the cloud revision its save descends from,
-// and a first-bind claim this device has not paid yet.
+// a first-bind claim this device has not paid yet, and a link this device started (the provider it left for).
 export const CLOUD_ACCOUNT_ENTRY = "championship-cloud-account";
 export const CLOUD_BASELINE_ENTRY = "championship-cloud-baseline";
 export const BIND_REWARD_PENDING_ENTRY = "championship-bind-reward-pending";
+export const LINK_ATTEMPT_ENTRY = "championship-link-attempt";
+const LINK_ATTEMPT_MS = 15 * 60 * 1000;
 const BIND_REWARD_FINAL_REFUSALS = new Set(["BIND_REWARD_ALREADY_CLAIMED", "ACCOUNT_NOT_LINKED", "SAVE_REF_REQUIRED"]);
 
 export const CLOUD_SYNC_STATES = Object.freeze(["LOCAL_ONLY", "SYNCING", "SYNCED", "OFFLINE", "FAILED", "CHOICE"]);
@@ -32,6 +35,17 @@ export const CLOUD_SYNC_STATES = Object.freeze(["LOCAL_ONLY", "SYNCING", "SYNCED
 /** The save's own fixed id (flags.saveId), or null. */
 export function saveIdOfText(text) {
   try { const id = JSON.parse(text)?.flags?.saveId; return typeof id === "string" && id ? id : null; } catch { return null; }
+}
+
+/** Why a provider sent the player back without a session, as one of the reasons the online text knows. */
+export function authReturnReason({ errorCode = "", description = "" } = {}) {
+  const said = `${errorCode} ${description}`;
+  if (errorCode === "access_denied" && !/email/i.test(description)) return "CANCELLED";
+  // The login belongs to another tamer: its own identity, or an email another account already holds.
+  if (/identity.?already.?exists|email.?exists|email.?address.?already|already.?registered/i.test(said)) return "IDENTITY_ALREADY_EXISTS";
+  // The provider gave no email (LINE without the email permission, a Facebook account made with a phone number).
+  if (/email/i.test(said)) return "PROVIDER_EMAIL_MISSING";
+  return "NETWORK";
 }
 
 export function createChampionshipCloudService({
@@ -89,8 +103,10 @@ export function createChampionshipCloudService({
   function adoptIdentity(identity, extra = {}) {
     if (!identity || identity.simulated === true || !config.configured) { emit({ identity, ...extra }); return; }
     const before = state.account, same = before?.userId === identity.userId;
-    const account = Object.freeze({ version: 1, userId: identity.userId, tamerCode: identity.tamerCode ?? (same ? before.tamerCode : null), linked: identity.isAnonymous === false });
-    if (!same || before.tamerCode !== account.tamerCode || before.linked !== account.linked) writeEntry(CLOUD_ACCOUNT_ENTRY, account);
+    // The logins of a linked account are kept, so a device whose session ended can still say which account it was.
+    const providers = Object.freeze(identity.isAnonymous === false ? ONLINE_OAUTH_PROVIDERS.filter(id => identity.providers?.includes(id)) : []);
+    const account = Object.freeze({ version: 1, userId: identity.userId, tamerCode: identity.tamerCode ?? (same ? before.tamerCode : null), linked: identity.isAnonymous === false, providers });
+    if (!same || before.tamerCode !== account.tamerCode || before.linked !== account.linked || String(before.providers ?? "") !== String(providers)) writeEntry(CLOUD_ACCOUNT_ENTRY, account);
     const baseline = readEntry(CLOUD_BASELINE_ENTRY), lastSync = baseline?.userId === account.userId && baseline.serverRevision > 0
       ? Object.freeze({ serverRevision: baseline.serverRevision, contentSha256: baseline.contentSha256, at: baseline.at, simulated: false }) : null;
     emit({ identity, account, ...(same && state.lastSync ? {} : { lastSync }), ...extra });
@@ -115,10 +131,24 @@ export function createChampionshipCloudService({
     const baseline = state.account?.linked === true ? readEntry(CLOUD_BASELINE_ENTRY) : null, saveId = baseline ? saveIdOfText(saveText) : null;
     return baseline?.serverRevision > 0 && baseline.userId === state.account.userId && saveId && baseline.saveId === saveId ? baseline : null;
   }
-  const identityArgs = () => ({ allowGuest: state.account?.linked !== true, preferredCode: hooks.preferredCode?.() ?? null, tamerName: hooks.tamerName?.() ?? "", rankTitle: hooks.rankTitle?.() ?? "", acePartner: hooks.acePartner?.() ?? null });
+  /** True when this account was sent this very save and no answer ever confirmed it. */
+  function unconfirmedFirstUpload(saveText) {
+    const note = state.account?.linked === true ? readEntry(CLOUD_BASELINE_ENTRY) : null, saveId = note ? saveIdOfText(saveText) : null;
+    return Boolean(note && !(note.serverRevision > 0) && note.sentSha256 && note.userId === state.account.userId && saveId && note.saveId === saveId);
+  }
+  /** Another device went on with this account: play stored here after this moment is the old page idling, not progress. */
+  function noteSuperseded() {
+    const baseline = readEntry(CLOUD_BASELINE_ENTRY);
+    if (baseline && !baseline.supersededAt) writeEntry(CLOUD_BASELINE_ENTRY, { ...baseline, supersededAt: new Date().toISOString() });
+  }
+  // FRIENDS_20261219: a page with no game open (no tamer name yet) says nothing about rank or ace, so the card the
+  // server holds keeps them; it used to be written back as the lowest rank on every cold start.
+  const cardArgs = () => { const tamerName = hooks.tamerName?.() ?? ""; return { tamerName, rankTitle: tamerName ? hooks.rankTitle?.() ?? "" : "", acePartner: tamerName ? hooks.acePartner?.() ?? null : null }; };
+  let sentCard = null;
   async function ensureIdentity() {
-    const a = await adapter();
-    const identity = await a.ensureIdentity(identityArgs());
+    const a = await adapter(), card = cardArgs();
+    const identity = await a.ensureIdentity({ allowGuest: state.account?.linked !== true, preferredCode: hooks.preferredCode?.() ?? null, ...card });
+    sentCard = JSON.stringify(card);
     adoptIdentity(identity, { mode: a.mode });
     return identity;
   }
@@ -130,6 +160,11 @@ export function createChampionshipCloudService({
   async function identityFor() {
     await adapter();
     return state.identity ?? ensureIdentity();
+  }
+  /** The identity with today's card on the server: the name, rank or ace a friend reads is sent again once it changed. */
+  async function cardIdentity() {
+    const identity = await identityFor(), card = cardArgs();
+    return card.tamerName && JSON.stringify(card) !== sentCard ? ensureIdentity() : identity;
   }
 
   // One upload at a time: two with the same baseline would make the second look like another device.
@@ -153,6 +188,7 @@ export function createChampionshipCloudService({
     if (result?.ok === false && result.reason === "CONFLICT") {
       // Identical content on both sides is not a conflict: adopt the cloud revision as the baseline.
       if (result.contentSha256 === envelope.contentSha256) { adoptSync(result, about); return Object.freeze({ ok: true, serverRevision: result.serverRevision, contentSha256: result.contentSha256, updatedAt: result.updatedAt }); }
+      noteSuperseded();
       emit({ syncState: "CHOICE", conflict: result }); return result;
     }
     if (!confirmsSync(result, envelope)) { emit({ syncState: state.online ? "FAILED" : "OFFLINE" }); return Object.freeze({ ok: false, reason: result?.reason ?? "SYNC_UNCONFIRMED", message: result?.message ?? null }); }
@@ -170,7 +206,7 @@ export function createChampionshipCloudService({
         const identity = await identityFor();
         return Object.freeze({ mode: state.mode, online: state.online, configured: config.configured, tamerCode: identity?.tamerCode ?? null, isAnonymous: identity?.isAnonymous !== false,
           email: identity?.email ?? null, providers: identity?.providers ?? [], simulated: identity?.simulated === true, syncState: state.syncState, lastSync: state.lastSync,
-          bindRewardClaimed: identity?.bindRewardClaimed === true });
+          bindRewardClaimed: identity?.bindRewardClaimed === true, hasDefenseTeam: identity?.hasDefenseTeam === true });
       } catch (error) {
         return Object.freeze({ mode: state.mode, online: state.online, configured: config.configured, tamerCode: state.account?.tamerCode ?? null, isAnonymous: state.account?.linked !== true, email: null, providers: [], simulated: !config.configured, syncState: state.syncState, lastSync: state.lastSync, error: error?.reason ?? error?.message ?? String(error) });
       }
@@ -186,7 +222,10 @@ export function createChampionshipCloudService({
      */
     async bindProvider(provider) {
       const a = await adapter(); await identityFor();
+      // The page leaves for the provider: only a return that follows this press may go on to sign in (takeLinkAttempt).
+      if (a.mode === SUPABASE_MODE) writeEntry(LINK_ATTEMPT_ENTRY, { provider, at: Date.now() });
       const out = await a.bindProvider(provider);
+      if (a.mode === SUPABASE_MODE && out?.ok !== true) writeEntry(LINK_ATTEMPT_ENTRY, null);
       if (out?.ok && out.identity) adoptIdentity(out.identity);
       return out;
     },
@@ -233,6 +272,23 @@ export function createChampionshipCloudService({
     async signInWithEmailOtp(email) { const a = await adapter(); return a.signInWithEmailOtp(email); },
     async verifyLoginOtp(email, token) { const a = await adapter(); const out = await a.verifyLoginOtp(email, token); if (out?.ok && out.identity) adoptIdentity(out.identity, { conflict: null, syncState: "LOCAL_ONLY" }); return out; },
     async signOut() { const a = await adapter(); const out = await a.signOut(); if (out?.ok !== false) forgetAccount(); return out; },
+    /** True once, when this device itself left to link that provider a moment ago. A link that only arrived says nothing. */
+    takeLinkAttempt(provider) {
+      const note = readEntry(LINK_ATTEMPT_ENTRY); writeEntry(LINK_ATTEMPT_ENTRY, null);
+      return Boolean(note && provider && note.provider === provider && Number.isFinite(note.at) && Date.now() - note.at >= 0 && Date.now() - note.at < LINK_ATTEMPT_MS);
+    },
+    /**
+     * The player signed in to another account than the one this device used and wants the old one back: this
+     * session ends, and the device remembers the old account again, so its next sign-in is asked for as before.
+     */
+    async returnToAccount(account) {
+      const a = await adapter(); const out = await a.signOut();
+      if (out?.ok === false) return out;
+      if (account?.userId) writeEntry(CLOUD_ACCOUNT_ENTRY, { userId: account.userId, tamerCode: account.tamerCode ?? null, linked: account.linked === true, providers: [...(account.providers ?? [])] });
+      else writeEntry(CLOUD_ACCOUNT_ENTRY, null);
+      emit({ identity: null, account: readEntry(CLOUD_ACCOUNT_ENTRY), syncState: "LOCAL_ONLY", lastSync: null, conflict: null });
+      return Object.freeze({ ok: true });
+    },
 
     /** Uploads the serialized save; a revision mismatch becomes a CHOICE, never an overwrite. */
     backupNow(saveText, { force = false } = {}) { return queued(() => uploadSave(saveText, { force })); },
@@ -246,10 +302,20 @@ export function createChampionshipCloudService({
       if (!state.online) return Object.freeze({ ok: false, reason: "NETWORK" });
       if (state.syncState === "CHOICE") return Object.freeze({ ok: false, reason: "CHOICE_OPEN" });
       const baseline = matchedBaseline(saveText);
-      if (!baseline) return Object.freeze({ ok: false, reason: "NOT_MATCHED" });
-      if (await sha256Hex(saveText) === baseline.contentSha256) return Object.freeze({ ok: true, unchanged: true });
+      // A first upload of this save that never arrived is tried again. It is sent without a known revision, so
+      // the server takes it only while the account still has no copy; otherwise it answers CONFLICT and the player chooses.
+      if (!baseline && !unconfirmedFirstUpload(saveText)) return Object.freeze({ ok: false, reason: "NOT_MATCHED" });
+      if (baseline && await sha256Hex(saveText) === baseline.contentSha256) return Object.freeze({ ok: true, unchanged: true });
       try { return await this.backupNow(saveText); }
       catch (error) { emit({ syncState: state.online ? "FAILED" : "OFFLINE" }); return Object.freeze({ ok: false, reason: error?.reason ?? "NETWORK" }); }
+    },
+    /**
+     * The player put the choice off, or the account's copy cannot be opened here: automatic backups stand
+     * still for this page (they answer CHOICE_OPEN) and the account page shows the choice.
+     */
+    holdForChoice(cloud) {
+      if (!cloud || state.account?.linked !== true) return;
+      emit({ syncState: "CHOICE", conflict: Object.freeze({ ok: false, reason: "CONFLICT", serverRevision: cloud.serverRevision ?? null, contentSha256: cloud.contentSha256 ?? null, updatedAt: cloud.updatedAt ?? null }) });
     },
     /** When the cloud last took a copy of this save ({ at, serverRevision }), or null when it never did. */
     lastBackupOf(saveText) { const found = matchedBaseline(saveText); return found ? Object.freeze({ at: found.at, serverRevision: found.serverRevision }) : null; },
@@ -259,7 +325,22 @@ export function createChampionshipCloudService({
       if (!baseline || !state.online) return false;
       const a = await adapter(); await identityFor();
       const cloud = await a.downloadSave();
-      return cloud?.ok === true && cloud.serverRevision !== baseline.serverRevision && cloud.contentSha256 !== baseline.sentSha256 && cloud.contentSha256 !== await sha256Hex(saveText);
+      const moved = cloud?.ok === true && cloud.serverRevision !== baseline.serverRevision && cloud.contentSha256 !== baseline.sentSha256 && cloud.contentSha256 !== await sha256Hex(saveText);
+      if (moved) noteSuperseded();
+      return moved;
+    },
+    /**
+     * Opening the game with a linked account (Owner 2026-12-16): which progress goes on (see accountSaveFollow).
+     * Answers { action, cloud }; nothing is written here. An unreachable cloud throws, it never looks like "no copy".
+     */
+    async compareWithCloud(saveText) {
+      const a = await adapter(); await identityFor();
+      const found = await a.downloadSave();
+      if (found && found.ok !== true && found.reason !== "NO_CLOUD_SAVE") throw Object.assign(new Error(found.message ?? found.reason ?? "NETWORK"), { reason: state.online ? found.reason ?? "NETWORK" : "NETWORK" });
+      const cloud = found?.ok === true ? found : null, note = readEntry(CLOUD_BASELINE_ENTRY), saveId = saveText ? saveIdOfText(saveText) : null;
+      const baseline = note && saveId && note.userId === (state.identity?.userId ?? null) && note.saveId === saveId ? note : null;
+      const local = saveText ? { sha256: await sha256Hex(saveText), updatedAt: summarizeSaveText(saveText).updatedAt ?? null } : null;
+      return Object.freeze({ action: chooseAccountSave({ local, baseline, cloud }), cloud });
     },
     /**
      * The cloud copy for the side-by-side chooser, without adopting it: the sync
@@ -285,11 +366,22 @@ export function createChampionshipCloudService({
     async redeemTransferCode(code) { const a = await adapter(); await identityFor(); return a.redeemTransferCode(code); },
 
     async findTamer(code) { const a = await adapter(); return a.findTamer(code); },
-    async listFriends() { const a = await adapter(); await identityFor(); return a.listFriends(); },
-    async addFriend(code) { const a = await adapter(); await identityFor(); return a.sendFriendRequest(code); },
+    async listFriends() { const a = await adapter(); await cardIdentity(); return a.listFriends(); },
+    /** Requests waiting for this player's answer; null on a device with no online identity yet, where asking would create a guest account. */
+    async pendingFriendRequests() {
+      if (!config.configured || !state.account?.userId) return null;
+      const a = await adapter();
+      if (!state.identity && !await a.currentIdentity()) return null;
+      return (await this.listFriends()).filter(f => f?.status === "pending" && f.direction === "incoming");
+    },
+    async addFriend(code) { const a = await adapter(); await cardIdentity(); return a.sendFriendRequest(code); },
     async respondFriendRequest(id, accept) { const a = await adapter(); return a.respondFriendRequest(id, accept); },
     async removeFriend(id) { const a = await adapter(); return a.removeFriend(id); },
-    async setDefenseTeam(team) { const a = await adapter(); await identityFor(); return a.setDefenseTeam(team); },
+    async setDefenseTeam(team) {
+      const a = await adapter(); await cardIdentity(); const out = await a.setDefenseTeam(team);
+      if (out?.ok !== false && state.identity) emit({ identity: Object.freeze({ ...state.identity, hasDefenseTeam: true }) });
+      return out;
+    },
     async getFriendDefenseTeam(userId) { const a = await adapter(); return a.getFriendDefenseTeam(userId); },
     async ladderOpponents(limit = 3) { const a = await adapter(); await identityFor(); return a.pickLadderOpponents(limit); },
     async roomAdapter() { const a = await adapter(); await identityFor(); return a; },
@@ -298,7 +390,7 @@ export function createChampionshipCloudService({
     /** Adapters for the existing future-systems ports (futureSystemsPort.js). */
     cloudAdapter() {
       return Object.freeze({
-        bindAccount: async ({ provider }) => ["google", "facebook", "discord"].includes(provider) ? this.bindProvider(provider) : Object.freeze({ ok: false, reason: "USE_EMAIL_OTP_FLOW", provider }),
+        bindAccount: async ({ provider }) => ONLINE_OAUTH_PROVIDERS.includes(provider) ? this.bindProvider(provider) : Object.freeze({ ok: false, reason: "USE_EMAIL_OTP_FLOW", provider }),
         mergeGuestSave: async ({ save }) => this.backupNow(typeof save === "string" ? save : JSON.stringify(save))
       });
     },

@@ -10,11 +10,13 @@
 import fileConfig from "../../data/championship/online-service.v1.json" with { type: "json" };
 
 export const ONLINE_CONFIG_SCHEMA_VERSION = 1;
-export const ONLINE_OAUTH_PROVIDERS = Object.freeze(["google", "facebook", "discord"]);
+// Owner 2026-12-17: LINE joins; Apple waits until the game earns its yearly fee. Each shows only once it is listed in the config's oauthProviders.
+export const ONLINE_OAUTH_PROVIDERS = Object.freeze(["google", "facebook", "line", "discord"]);
 export const ONLINE_RUNTIME_CONFIG_KEY = "__CHAMPIONSHIP_SUPABASE_CONFIG__";
 // The runtime firewall forbids remote-URL literals in src/; the host pattern is
 // assembled from parts so the rule stays intact and only one shape can pass.
 const SUPABASE_HOST = new RegExp("^https:" + "//" + "[a-z0-9]{20}\\.supabase\\.co$", "i");
+const ARENA_SERVER = new RegExp("^https:" + "//" + "[a-z0-9-]+(\\.[a-z0-9-]+)*\\.cyberpartnergame\\.com$");
 const JWT = /^eyJ[A-Za-z0-9_-]+\.([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+$/;
 
 function jwtRole(key) {
@@ -44,12 +46,22 @@ export function refuseOnlineUrlReason(url) {
   return SUPABASE_HOST.test(url.trim().replace(/\/+$/, "")) ? null : "URL_NOT_SUPABASE";
 }
 
+/** The 3v3 room server's address when it is one of ours, else "" (the room key then stays hidden). Needs no account. */
+export function arenaServerOf(value) {
+  const url = typeof value === "string" ? value.trim().replace(/\/+$/, "") : "";
+  return ARENA_SERVER.test(url) ? url : "";
+}
+
 /**
- * Resolves the effective configuration. `configured` is true only when the URL
- * and a browser-safe key are present AND `accountFeaturesEnabled` is true;
- * otherwise `reason` says why and the service stays in local simulation. The
- * switch has the same name and meaning as in the playtest telemetry work, so
- * filling the project's public values alone never opens accounts.
+ * Resolves the effective configuration.
+ *
+ * Telemetry (`telemetryConfigured` / `telemetryUrl` / `telemetryAnonKey`) is
+ * decoupled from account/social/cloud-save/PvP features (`configured` / `url` /
+ * `anonKey`). `configured` is true only when the URL and a browser-safe key
+ * are present AND `accountFeaturesEnabled` is true (default false); otherwise
+ * `reason` says why and account/cloud/friends/PvP stay closed, so filling the
+ * project's public values for anonymous playtest telemetry & feedback never
+ * activates account, friends, cloud-save, bind-reward or PvP requests.
  *
  * `emailSignIn` needs an own mail sender in Supabase Auth (the built-in one
  * only mails the project's team); `bindRewardEnabled` pays the first-bind gift.
@@ -60,13 +72,15 @@ export function resolveOnlineServiceConfig({ file = fileConfig, runtime = global
   const anonKey = typeof source.supabaseAnonKey === "string" ? source.supabaseAnonKey.trim() : "";
   const urlReason = refuseOnlineUrlReason(url);
   const keyReason = refuseOnlineKeyReason(anonKey);
+  const credentialsValid = urlReason === null && keyReason === null;
+  const accountFeaturesEnabled = source.accountFeaturesEnabled === true;
+  const accountConfigured = credentialsValid && accountFeaturesEnabled;
   const roomCodeLength = Number.isInteger(source.roomCodeLength) ? Math.min(6, Math.max(4, source.roomCodeLength)) : 4;
   // Owner 2026-10-29: the OAuth providers switched on in Supabase Auth (googleSignIn is the older Google-only flag).
-  const accountFeaturesEnabled = source.accountFeaturesEnabled === true;
-  const credentialsValid = urlReason === null && keyReason === null;
-  const accountConfigured = credentialsValid && accountFeaturesEnabled;
-  const oauthProviders = !accountFeaturesEnabled ? [] : [...new Set([...(source.googleSignIn === true ? ["google"] : []), ...(Array.isArray(source.oauthProviders) ? source.oauthProviders : [])])]
-    .filter(provider => ONLINE_OAUTH_PROVIDERS.includes(provider));
+  const oauthProviders = accountFeaturesEnabled
+    ? [...new Set([...(source.googleSignIn === true ? ["google"] : []), ...(Array.isArray(source.oauthProviders) ? source.oauthProviders : [])])]
+      .filter(provider => ONLINE_OAUTH_PROVIDERS.includes(provider))
+    : [];
   return Object.freeze({
     schemaVersion: ONLINE_CONFIG_SCHEMA_VERSION,
     accountFeaturesEnabled,
@@ -74,6 +88,10 @@ export function resolveOnlineServiceConfig({ file = fileConfig, runtime = global
     reason: urlReason ?? keyReason ?? (accountFeaturesEnabled ? null : "ACCOUNT_FEATURES_DISABLED"),
     url: accountConfigured ? url : "",
     anonKey: accountConfigured ? anonKey : "",
+    telemetryConfigured: credentialsValid,
+    telemetryReason: urlReason ?? keyReason ?? null,
+    telemetryUrl: credentialsValid ? url : "",
+    telemetryAnonKey: credentialsValid ? anonKey : "",
     emailSignIn: accountConfigured && source.emailSignIn === true,
     bindReward: accountConfigured && source.bindRewardEnabled === true,
     // QA only (page config, never the shipped file): play the account screens against the local simulation.
@@ -81,6 +99,7 @@ export function resolveOnlineServiceConfig({ file = fileConfig, runtime = global
     googleSignIn: oauthProviders.includes("google"),
     oauthProviders: Object.freeze(oauthProviders),
     roomCodeLength,
+    arenaServer: arenaServerOf(source.arenaServerUrl),
     source: runtime ? "runtime" : "file"
   });
 }

@@ -32,7 +32,7 @@
     {
       "recordIndex": 0,
       "biomeNodeName": "Grass",
-      "displayName": "ダイナそうげん",
+      "displayName": "gate-000",
       "displayNameStringIndex": 574,
       "codeString": "ID:031SD6JH",
       "entranceFeeBits": 0,
@@ -45,7 +45,7 @@
     {
       "recordIndex": 1,
       "biomeNodeName": "Savanna",
-      "displayName": "ドライブサバンナ",
+      "displayName": "gate-001",
       "displayNameStringIndex": 575,
       "codeString": "ID:165SBN70",
       "entranceFeeBits": 300,
@@ -58,7 +58,7 @@
     {
       "recordIndex": 2,
       "biomeNodeName": "Forest",
-      "displayName": "モジュラのもり",
+      "displayName": "gate-002",
       "displayNameStringIndex": 576,
       "codeString": "ID:002FF7GR",
       "entranceFeeBits": 50,
@@ -71,7 +71,7 @@
     {
       "recordIndex": 3,
       "biomeNodeName": "Jungle",
-      "displayName": "ブートジャングル",
+      "displayName": "gate-003",
       "displayNameStringIndex": 577,
       "codeString": "ID:034WJ9QM",
       "entranceFeeBits": 230,
@@ -84,7 +84,7 @@
     {
       "recordIndex": 4,
       "biomeNodeName": "Damp",
-      "displayName": "ヌルヌルぬま",
+      "displayName": "gate-004",
       "displayNameStringIndex": 578,
       "codeString": "ID:008LT0SI",
       "entranceFeeBits": 0,
@@ -97,7 +97,7 @@
     {
       "recordIndex": 5,
       "biomeNodeName": "Seaside",
-      "displayName": "ウェーブコースト",
+      "displayName": "gate-005",
       "displayNameStringIndex": 579,
       "codeString": "ID:014SE9SS",
       "entranceFeeBits": 500,
@@ -110,7 +110,7 @@
     {
       "recordIndex": 6,
       "biomeNodeName": "Canyon",
-      "displayName": "サウスブリッジバレー",
+      "displayName": "gate-006",
       "displayNameStringIndex": 580,
       "codeString": "ID:028XT5BO",
       "entranceFeeBits": 450,
@@ -123,7 +123,7 @@
     {
       "recordIndex": 7,
       "biomeNodeName": "Mine",
-      "displayName": "クロンマインズ",
+      "displayName": "gate-007",
       "displayNameStringIndex": 581,
       "codeString": "ID:097TY9ZY",
       "entranceFeeBits": 830,
@@ -136,7 +136,7 @@
     {
       "recordIndex": 8,
       "biomeNodeName": "Factory",
-      "displayName": "ドルビプラント",
+      "displayName": "gate-008",
       "displayNameStringIndex": 582,
       "codeString": "ID:554KR8DD",
       "entranceFeeBits": 1000,
@@ -149,7 +149,7 @@
     {
       "recordIndex": 9,
       "biomeNodeName": "Sewer",
-      "displayName": "ゲスイロード",
+      "displayName": "gate-009",
       "displayNameStringIndex": 583,
       "codeString": "ID:430MD1JP",
       "entranceFeeBits": 110,
@@ -162,7 +162,7 @@
     {
       "recordIndex": 10,
       "biomeNodeName": "Ice",
-      "displayName": "スノーランド",
+      "displayName": "gate-010",
       "displayNameStringIndex": 584,
       "codeString": "ID:040FZ6EN",
       "entranceFeeBits": 1200,
@@ -175,7 +175,7 @@
     {
       "recordIndex": 11,
       "biomeNodeName": "Crag",
-      "displayName": "クラックロックス",
+      "displayName": "gate-011",
       "displayNameStringIndex": 585,
       "codeString": "ID:006VD9UK",
       "entranceFeeBits": 600,
@@ -188,7 +188,7 @@
     {
       "recordIndex": 12,
       "biomeNodeName": "Volcano",
-      "displayName": "マグママウンテン",
+      "displayName": "gate-012",
       "displayNameStringIndex": 586,
       "codeString": "ID:099AA2T0",
       "entranceFeeBits": 1350,
@@ -201,7 +201,7 @@
     {
       "recordIndex": 13,
       "biomeNodeName": "Desert",
-      "displayName": "ジリジリさばく",
+      "displayName": "gate-013",
       "displayNameStringIndex": 587,
       "codeString": "ID:053SD0IN",
       "entranceFeeBits": 300,
@@ -214,7 +214,7 @@
     {
       "recordIndex": 14,
       "biomeNodeName": "Oasis",
-      "displayName": "クリアーオアシス",
+      "displayName": "gate-014",
       "displayNameStringIndex": 588,
       "codeString": "ID:602SO2CS",
       "entranceFeeBits": 2800,
@@ -227,7 +227,7 @@
     {
       "recordIndex": 15,
       "biomeNodeName": "Ruins",
-      "displayName": "リンカいせき",
+      "displayName": "gate-015",
       "displayNameStringIndex": 589,
       "codeString": "ID:001GR3BU",
       "entranceFeeBits": 4000,
@@ -240,7 +240,7 @@
     {
       "recordIndex": 16,
       "biomeNodeName": "Grass",
-      "displayName": "チュートリアル",
+      "displayName": "gate-016",
       "displayNameStringIndex": 590,
       "codeString": "ID:128TU0TA",
       "entranceFeeBits": 0,

@@ -8,12 +8,13 @@ import crypto from 'node:crypto';
 import {fetchRuntimeMapResponse,publicMapManifestPath} from '../src/championship/presentation/publicMapRequests.js';
 import {huntGateThumbnail} from '../src/championship/presentation/huntMobileReadouts.js';
 import {listChampionshipGates} from '../src/championship/gate/gateCatalog.js';
+import { PUBLIC_PLAYTEST_HTML } from './lib/publicPlaytestUrl.mjs';
 const read = p => JSON.parse(fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8'));
 const sha = p => crypto.createHash('sha256').update(fs.readFileSync(new URL('../' + p, import.meta.url))).digest('hex');
 const allow = read('docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json');
 const inputs = read('docs/contracts/championship/WEB_BUILD_INPUTS.v1.json');
 const listed = new Map(allow.files.map(f => [f.path, f]));
-const PUBLIC = new URL('https://orochi771127.github.io/championship-2026/championship.html');
+const PUBLIC = new URL(PUBLIC_PLAYTEST_HTML);
 
 test('the public hunt and battle roles carry the polished sets', () => {
   assert.equal(read('assets/production/public-runtime/cage-ui.map.v1.json').assetId, 'art:cage:ui-three:20261102');

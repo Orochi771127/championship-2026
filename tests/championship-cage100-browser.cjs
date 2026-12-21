@@ -1,12 +1,13 @@
 // Isolated normal public-game flow. Never opens a persistent/private browser profile.
 const {chromium}=require('playwright');
-const {playStory}=require('./championship-browser-opening.cjs'); // the one shared New Game story driver
+const {playStory,finishOpening}=require('./championship-browser-opening.cjs'); // the one shared New Game story driver
 const {serveBuild,resolveAsset}=require('./alternate-form-browser-support.cjs');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
 const root=path.resolve(__dirname,'..'),artifact=path.join(root,'dist/github-playtest');
 const live=process.env.CAGE100_TARGET==='live';
 const output=path.join(root,'.tmp/browser-qa/cage100',...(live?['live']:[]));fs.mkdirSync(output,{recursive:true});
-const saveKey='championshipModernSave:v1',publicBase='https://orochi771127.github.io/championship-2026/';
+const saveKey='championshipModernSave:v1',publicBase=PUBLIC_PLAYTEST_BASE;
 const report={scope:'normal UI in fresh isolated browser context; no injected save or private app state',target:live?'actual public GitHub Pages':'local public artifact',errors:[],assertions:[],started:new Date().toISOString()};
 const write=()=>fs.writeFileSync(path.join(output,'normal-flow.json'),JSON.stringify(report,null,2));
 (async()=>{
@@ -33,12 +34,7 @@ const write=()=>fs.writeFileSync(path.join(output,'normal-flow.json'),JSON.strin
   await page.goto(publicBase+'championship.html',{waitUntil:'domcontentloaded'});await login();assert.equal(await page.locator('#cm-continue').isEnabled(),false);await page.locator('#cm-new-game').click();
   const story=page.locator('.cm-opening-story'),deadline=Date.now()+120000;
   await playStory(page);
-  await page.locator('.cm-opening__envelope').click();await page.locator('.cm-opening__letter button').click();
-  await page.locator('#cm-opening-name').fill('百格驗收');await page.locator('.cm-opening__name button[type="submit"]').click();
-  await page.locator('.cm-opening__choices button').first().click();
-  await page.locator('.cm-opening__envelope').click();await page.locator('.cm-opening__letter button').click();await page.locator('.cm-opening__letter button').click();
-  if(await page.locator('[data-egg-confirm]').isVisible())await page.locator('[data-egg-confirm]').click();
-  await page.locator('#cm-opening-name').fill('驗收夥伴');await page.locator('.cm-opening__name button[type="submit"]').click();
+  await finishOpening(page,{trainerName:'百格驗收',eggName:'驗收夥伴'});
   await home();const decline=page.locator('dialog[open] [data-action="decline"]');await decline.waitFor({state:'visible',timeout:15000});await decline.click();await decline.waitFor({state:'hidden'});
   // GOAL_CHAIN_20261211: this gate edits cages on a fresh game, so it retires the new player's goal chain (loopback seam).
   await page.waitForFunction(()=>{const qa=globalThis.__championshipGoalsQa;return !qa||qa.retire()===true;},null,{timeout:15000});

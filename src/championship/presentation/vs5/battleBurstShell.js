@@ -308,8 +308,9 @@ export function createBattleBurstShell({PIXI, layer, backLayer = layer, reducedM
         const rx = groundRadius(k) * swell, spin = reducedMotion ? 0 : (k % 2 ? 1 : -1) * u * 0.035 + k;
         drawHalo(g, back, x, feet, rx, rx * 0.3, spin, colors, 0.85 * landed, weight * (1 - k * 0.08));
         // Sparks kick out round the hoop as it lands (six frames), in front of or behind the fighter by side.
-        const kick = reducedMotion ? 0 : u - ringLand(k);
-        if (kick >= 0 && kick < 6) {
+        // Reduced motion has no landing, so no sparks: a frozen first spark frame would stay lit for the whole chain.
+        const kick = u - ringLand(k);
+        if (!reducedMotion && kick >= 0 && kick < 6) {
           const t = kick / 6;
           for (let i = 0; i < 8; i++) {
             const a = i * TAU / 8 + k * 0.4, sg = Math.sin(a) < 0 ? back : g, ca = Math.cos(a), sa = Math.sin(a);

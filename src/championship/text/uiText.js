@@ -1,7 +1,9 @@
 // Display-only PRODUCT_AUTHORED copy. Never translate identifiers or saved input.
 import { formatNumber, getLocale, pluralCategory } from "./locale.js";
 import { growthStageUiAlias } from "./growthStageTerms.js";
-import { PATTERNS_EN, TEXT_EN, UI_COPY_EN, UNTRANSLATED_PROPER_NOUNS } from "./uiText.en.js";
+import { isFixedNameZh, translatedNameFromZh } from "./speciesNames.js";
+import { HANS_LOCALE, keepAsTyped, toHans, withoutKeepMarks } from "./zhHans.js";
+import { PATTERNS_EN, TEXT_EN, UI_COPY_EN } from "./uiText.en.js";
 import { PATTERNS_JA, TEXT_JA, UI_COPY_JA } from "./uiText.ja.js";
 import { PATTERNS_TH, TEXT_TH, UI_COPY_TH } from "./uiText.th.js";
 import { PATTERNS_VI, TEXT_VI, UI_COPY_VI } from "./uiText.vi.js";
@@ -17,13 +19,13 @@ export const UI_COPY = Object.freeze({
   "星等已變更或已達五星": "星等已變更或已達五星",
   "{n} / 5 星": "{n} / 5 星",
   "RANCH_JOURNAL_TITLE": "探索手帳",
-  "STORY_BADGE": "📖 裂縫觀測",
+  "STORY_BADGE": "裂縫觀測",
   "STORY_BADGE_LABEL": "開啟故事章節：裂縫觀測",
   "STORY_MENU": "故事章節",
   "STORY_MENU_HINT": "裂縫觀測與雜訊劇情",
   "STORY_AUTO": "自動",
-  "STORY_SKIP": "⏭ 跳過劇情",
-  "STORY_LOG": "📜 觀測紀錄",
+  "STORY_SKIP": "跳過劇情",
+  "STORY_LOG": "觀測紀錄",
   "FRIENDS_MENU": "好友與名片",
   "FRIENDS_MENU_HINT": "馴獸師代碼、好友申請與友誼切磋",
   "ACCOUNT_MENU": "帳號與雲端",
@@ -62,22 +64,9 @@ export const UI_COPY = Object.freeze({
   "MODULE_LOAD_ERROR": "畫面載入卡住了，可能是剛更新版本或網路閃斷。請先保存再重新整理，你的牧場進度不會遺失！",
   "SCREEN_LOAD_ERROR": "畫面暫時打不開。請保存後重新載入，或先退回標題畫面。",
   "CAGE_SLOT_RANK_LOCKED": "第 {n} 格尚未開墾，馴獸師階級達 {rank} 即可解鎖！",
-  // Static system backgrounds; display copy only.
-  "SYSTEM_BACKGROUND_LABEL": "選單佈景主題",
-  "SYSTEM_BACKGROUND_HINT": "可替商店、圖鑑與說明介面換上專屬背景（標題、牧場與賽場維持原貌）。",
   // Ai-chan guide form setting (2026-11-03), PRODUCT_AUTHORED.
   "GUIDE_APPEARANCE_LABEL": "愛醬外觀",
   "GUIDE_APPEARANCE_HINT": "不管是小貓還是貓娘都是同一位愛醬，隨時都能切換陪你逛牧場！",
-  "SYSTEM_BACKGROUND_DEFAULT": "預設",
-  "SYSTEM_BACKGROUND_DEFAULT_HINT": "保留原本的介面背景。",
-  "SYSTEM_BACKGROUND_CUSTOM": "自選",
-  "SYSTEM_BACKGROUND_CUSTOM_HINT": "選擇會自動保存；請到商店、圖鑑或說明查看背景。",
-  "SYSTEM_BACKGROUND_RANDOM": "隨機",
-  "SYSTEM_BACKGROUND_RANDOM_HINT": "下次進入系統頁時選一張，停留期間不更換。",
-  "SYSTEM_BACKGROUND_PICK": "自選圖片（點選即套用）",
-  "SYSTEM_BACKGROUND_RESONANCE": "共鳴網路",
-  "SYSTEM_BACKGROUND_GROWTH": "成長紀錄",
-  "SYSTEM_BACKGROUND_GLORY": "榮耀結果",
 
   // Display-only evolution thresholds. PRODUCT_AUTHORED, 2026-10-14.
   "DEX_CONDITIONS": "進化條件",
@@ -115,7 +104,7 @@ export const UI_COPY = Object.freeze({
   "DEX_CONDITION_THUNDER_RESISTANCE": "耐雷",
   "DEX_CONDITION_BATTLE_COUNT": "戰鬥次數",
   "DEX_CONDITION_EVOLUTION_WIN_PERCENT": "進化判定勝率",
-  "DEX_CONDITION_REBIRTH_COUNT": "退化次數",
+  "DEX_CONDITION_REBIRTH_COUNT": "轉生次數",
   "DEX_CONDITION_CARE_MISTAKE_VALUE": "育成妨礙",
   "DEX_EVOLUTION": "進化候選",
   "DEX_ROUTE_RECORDED": "已有完成紀錄",
@@ -123,13 +112,13 @@ export const UI_COPY = Object.freeze({
   "DEX_ROUTE_UNKNOWN": "紀錄未能確認",
   "DEX_NO_ROUTES": "此物種沒有候選路線。",
   "DEX_BURST": "覺醒（爆裂進化）",
-  "DEX_BURST_NOTE": "成熟期在戰鬥中爆裂進化成以下覺醒體，戰鬥結束後變回成熟期。",
+  "DEX_BURST_NOTE": "成熟體在戰鬥中爆裂進化成以下覺醒體，戰鬥結束後變回成熟體。",
   "DEX_PLANNED": "神秘進化路線",
   "DEX_PLANNED_EVOLVE": "進化",
   "DEX_PLANNED_AWAKEN": "一段覺醒",
   "DEX_PLANNED_AWAKEN_2": "二段覺醒",
   "DEX_PLANNED_NOTE": "尚未現身的神秘形態，敬請期待後續開放！",
-  "DEX_BURST_FROM": "戰鬥限定覺醒形態！由以下成熟期拍檔於實戰中引爆爆裂進化。",
+  "DEX_BURST_FROM": "戰鬥限定覺醒形態！由以下成熟體拍檔於實戰中引爆爆裂進化。",
   "DEX_BURST_TIER_1": "一段覺醒",
   "DEX_BURST_TIER_2": "二段覺醒",
   "DEX_BURST_METAL": "在牧場養到 100%，點頭上的徽記就能學會；碎片和金屬可以注入能量，UR 金屬一次充滿。",
@@ -141,12 +130,12 @@ export const UI_COPY = Object.freeze({
   "AWAKENING_READY_TOAST": "{name} 可以覺醒了！點牠頭上的徽記",
   "NIGHT_DISTURBED_TOAST": "{name} 被吵醒了，有點不開心（育成妨礙）",
   "AWAKENING_LEARNED_TITLE": "學會爆裂進化！",
-  "COCOON_KEY": "⚡ 共鳴擊發",
+  "COCOON_KEY": "共鳴擊發",
   "COCOON_KEY_HINT": "連點 {taps} 次破繭！",
-  "OVERDRIVE_ON": "⚡ 臨界超載特訓：開啟中",
-  "OVERDRIVE_OFF": "⚡ 啟動臨界超載特訓",
+  "OVERDRIVE_ON": "臨界超載特訓：開啟中",
+  "OVERDRIVE_OFF": "啟動臨界超載特訓",
   "OVERDRIVE_HEAT": "心核過熱度",
-  "OVERDRIVE_HEAT_VALUE": "🔥 心核過熱 {heat}%",
+  "OVERDRIVE_HEAT_VALUE": "心核過熱 {heat}%",
   "OVERDRIVE_ABOUT": "每次籠舍訓練花 {cost} 位元幣，族點數 ×{low}～{high}，偶爾心核頓悟（四維一起成長）。",
   "OVERDRIVE_FATIGUED": "心核逆流後疲勞中，{seconds} 秒後才能再超載。",
   "OVERDRIVE_DANGER": "過熱超過 {limit}%！再超載會心核逆流，先到保健室或醫院旁降溫。",
@@ -158,7 +147,7 @@ export const UI_COPY = Object.freeze({
   "OVERDRIVE_TOAST_BACKLASH": "{name} 心核逆流！這次訓練沒有加點，休息一下吧。",
   "OVERDRIVE_TOAST_NO_BITS": "位元幣不足，{name} 改為一般訓練。",
   "BATTLE_OVER_LIMIT_HINT": "長按：臨界超載",
-  "BATTLE_OVER_LIMIT_LEFT": "🚨 臨界超載 {name} 剩 {seconds} 秒",
+  "BATTLE_OVER_LIMIT_LEFT": "臨界超載 {name} 剩 {seconds} 秒",
   "BATTLE_EXHAUSTED": "心核力竭 {seconds} 秒",
   "SPONSOR_TITLE": "贊助商對賭契約（選用）",
   "SPONSOR_REFUSED_NOT_ENOUGH_BITS": "位元幣不足押注，契約保留到下一場",
@@ -188,8 +177,8 @@ export const UI_COPY = Object.freeze({
   "SPONSOR_GAIN_METAL": "獲得 {item} ×1",
   "SPONSOR_GAIN_POINTS": "{name} 覺醒族點數 +{points}",
   "SPONSOR_GAIN_PERCENT": "{name} 的「{form}」覺醒進度 +{percent}%",
-  "WILD_INSTINCT_ELITE": "⚡ 歷戰菁英",
-  "WILD_INSTINCT_ANCESTOR": "👑 先祖覺醒",
+  "WILD_INSTINCT_ELITE": "歷戰菁英",
+  "WILD_INSTINCT_ANCESTOR": "先祖覺醒",
   "WILD_INSTINCT_ELITE_NOTE": "天生帶有 +15 本族覺醒點數與較高四維。",
   "PARTNER_GRADE": "資質",
   "FUSE": "融合",
@@ -222,23 +211,23 @@ export const UI_COPY = Object.freeze({
   "FUSION_READY_COUNT": "融合（{count}）",
   "HUNT_TAG_FUSABLE": "同線可融合",
   "HUNT_TAG_NEW_ROLE": "新入隊戰力",
-  "DIAG_TITLE": "💡 下場翻盤線索",
-  "DIAG_WIN_TITLE": "🏆 賽場亮點",
-  "DIAG_TP_DRY": "🔋 {name} 打到後段沒力出招（空轉 {sec} 秒）— 改用「普通攻擊」省 TP 或帶張回氣支援卡試試！",
-  "DIAG_EARLY_KO": "💥 {name} 開局第 {sec} 秒就被集火倒下 — 改配「支援優先」、護盾／治療卡，或融合升星扛前排！",
-  "DIAG_NO_RESONANCE": "🤝 隊伍還沒湊出陣營共鳴 — 換 2 位同陣營或三陣營各 1 位就能點燃整隊光環！",
-  "DIAG_STAR_CAPPED": "⭐ {name} 已經頂到 ★{star} 上限（Lv.{cap}）囉 — 找同系拍檔融合升星就能再破關！",
-  "DIAG_CLOSE_FIGHT": "🔥 只差一點點！已經轟掉對手 {pct}% 血量，微調戰術或抓準支援卡時機就能翻盤！",
-  "DIAG_WIN_RESONANCE": "✨ 陣營共鳴點燃全隊氣勢，彼此掩護默契滿分！",
-  "DIAG_WIN_MVP": "🔥 {name} 火力全開，獨力轟出 {dmg} 傷害扛起全場！",
-  "DIAG_WIN_CARDS": "🃏 關鍵時刻打出的 {n} 張支援卡漂亮扭轉戰局！",
-  "DIAG_WIN_CLUTCH": "⚡ 千鈞一髮！隊伍頂著殘血咬牙逆轉，贏得超驚險！",
-  "DIAG_WIN_DOMINANT": "👑 全員氣勢如虹，幾乎無傷漂亮完勝這場對決！",
-  "DIAG_EVO_GATE_CROSSED": "🌟 {name} 突破 Lv.{level} 進化門檻了！回牧場看看牠的新變化吧！",
+  "DIAG_TITLE": "下場翻盤線索",
+  "DIAG_WIN_TITLE": "賽場亮點",
+  "DIAG_TP_DRY": "{name} 打到後段沒力出招（空轉 {sec} 秒）— 改用「普通攻擊」省 TP 或帶張回氣支援卡試試！",
+  "DIAG_EARLY_KO": "{name} 開局第 {sec} 秒就被集火倒下 — 改配「支援優先」、護盾／治療卡，或融合升星扛前排！",
+  "DIAG_NO_RESONANCE": "隊伍還沒湊出陣營共鳴 — 換 2 位同陣營或三陣營各 1 位就能點燃整隊光環！",
+  "DIAG_STAR_CAPPED": "{name} 已經頂到 ★{star} 上限（Lv.{cap}）囉 — 找同系拍檔融合升星就能再破關！",
+  "DIAG_CLOSE_FIGHT": "只差一點點！已經轟掉對手 {pct}% 血量，微調戰術或抓準支援卡時機就能翻盤！",
+  "DIAG_WIN_RESONANCE": "陣營共鳴點燃全隊氣勢，彼此掩護默契滿分！",
+  "DIAG_WIN_MVP": "{name} 火力全開，獨力轟出 {dmg} 傷害扛起全場！",
+  "DIAG_WIN_CARDS": "關鍵時刻打出的 {n} 張支援卡漂亮扭轉戰局！",
+  "DIAG_WIN_CLUTCH": "千鈞一髮！隊伍頂著殘血咬牙逆轉，贏得超驚險！",
+  "DIAG_WIN_DOMINANT": "全員氣勢如虹，幾乎無傷漂亮完勝這場對決！",
+  "DIAG_EVO_GATE_CROSSED": "{name} 突破 Lv.{level} 進化門檻了！回牧場看看牠的新變化吧！",
   "CHALLENGE_RULE_SAFE": "落敗保留已拾取戰利品・可隨時帶回",
   "CHALLENGE_THREAT_LINE": "第 1 波：敵 ×1・第 3 波起 3 敵・第 4 波起逐波強化",
   "CHALLENGE_TEAM_RESONANCE": "陣營共鳴：{label}",
-  "CHALLENGE_NO_RESONANCE": "未觸發陣營共鳴（3 同陣營或 3 不同陣營啟動）",
+  "CHALLENGE_NO_RESONANCE": "未觸發陣營共鳴（同陣營 2 隻，或三陣營各 1 隻）",
   "TAMER_UPGRADE_SHORT": "強化馴獸師",
   "DATA_ARENA_SIDE_TAG": "手動接力支線",
   "JOURNEY_NO_TEAM_HINT": "目前還沒有可出戰的拍檔（培育蛋孵化後即可出戰，或先去狩獵捉第一隻拍檔）。",
@@ -323,9 +312,41 @@ export const UI_COPY = Object.freeze({
   "DEX_EGG_INDEX": "培育蛋孵化名錄（不計入常規圖鑑完成度）。",
   "DIAGNOSTIC_TITLE": "系統診斷",
   "DIAGNOSTIC_DOWNLOAD": "匯出診斷紀錄",
-  "DIAGNOSTIC_HINT": "僅記錄最近 32 筆技術日誌以供排錯，絕不含玩家個資或存檔內容，也不會自動上傳。",
+  "DIAGNOSTIC_HINT": "僅記錄最近 32 筆技術日誌以供排錯，不含玩家個資或存檔，也不會上傳。你同意的遊玩分析另見「資料分析」。",
   "DIAGNOSTIC_READY": "診斷檔已匯出，請於瀏覽器下載清單查看。",
   "DIAGNOSTIC_FAILED": "診斷檔匯出失敗，請再試一次。",
+  "ANALYTICS_TITLE": "資料分析",
+  "ANALYTICS_PROMPT_TITLE": "幫忙改善遊戲？",
+  "ANALYTICS_PROMPT_BODY": "匿名記錄遊玩步驟（例：完成教學、進入狩獵），不含名字、聊天與存檔。可隨時在設定關閉。",
+  "ANALYTICS_ALLOW": "同意",
+  "ANALYTICS_DENY": "不要",
+  "ANALYTICS_SWITCH": "匿名遊玩分析",
+  "ANALYTICS_HINT": "只記錄遊玩步驟與載入錯誤，不含名字、聊天與存檔。",
+  "ANALYTICS_ID": "分析 ID：{id}…",
+  "ANALYTICS_RESET_ID": "重設分析 ID",
+  "ANALYTICS_RESET_DONE": "已換成新的分析 ID。",
+  "ANALYTICS_ON_DONE": "已開啟，謝謝。",
+  "ANALYTICS_OFF_DONE": "已關閉，分析 ID 已刪除。",
+  "ANALYTICS_NOT_SAVED": "這台裝置無法保存選擇，只在本次有效。",
+  "ANALYTICS_POLICY": "隱私權政策",
+  "PLAYTEST_FEEDBACK_TITLE": "試玩回饋",
+  "PLAYTEST_FEEDBACK_OPEN": "填寫匿名試玩回饋",
+  "PLAYTEST_FEEDBACK_HINT": "不需帳號與個資，約 30 秒就能回報體感、UI 或問題。",
+  "PLAYTEST_FEEDBACK_LEAD": "這份回饋會匿名送交開發團隊，協助調整公開試玩體驗。",
+  "PLAYTEST_FEEDBACK_PRIVACY": "請勿在備註填寫真實姓名、Email、電話或任何個人資料。",
+  "PLAYTEST_FEEDBACK_RATING_LABEL": "目前遊玩體驗評分",
+  "PLAYTEST_FEEDBACK_CAT_LABEL": "回饋主題",
+  "PLAYTEST_FEEDBACK_CAT_FUN": "玩法樂趣",
+  "PLAYTEST_FEEDBACK_CAT_UI": "介面與操作",
+  "PLAYTEST_FEEDBACK_CAT_BUG": "錯誤回報",
+  "PLAYTEST_FEEDBACK_CAT_DIFFICULTY": "節奏與難度",
+  "PLAYTEST_FEEDBACK_CAT_OTHER": "其他建議",
+  "PLAYTEST_FEEDBACK_NOTE_LABEL": "補充說明（選填，最多 300 字）",
+  "PLAYTEST_FEEDBACK_NOTE_PLACEHOLDER": "可寫下最喜歡的部分或卡住的畫面…",
+  "PLAYTEST_FEEDBACK_SUBMIT": "送出回饋",
+  "PLAYTEST_FEEDBACK_THANKS": "已收到你的匿名回饋，謝謝參與試玩！",
+  "PLAYTEST_FEEDBACK_FAILED": "回饋暫時無法送出，請稍後再試。",
+  "PLAYTEST_FEEDBACK_COOLDOWN": "剛剛已送出過回饋，請稍候 1 分鐘再填寫。",
   "HUD_CURRENCIES": "持有資產",
   "HUD_PREVIEW": "搶先看",
   "HUD_DIAMOND_TITLE": "鑽石補給站",
@@ -372,6 +393,8 @@ export const UI_COPY = Object.freeze({
   "EXPANSION_POINT_MORE": "更遠處的封印地塊將於未來版本陸續解禁！",
   "EXPANSION_STATUS_TITLE": "開墾進度：尚未開放",
   "EXPANSION_STATUS_NOTE": "南側擴建區即將開放，敬請期待！你目前的牧場配置完全不受影響。",
+  "EXPANSION_INTEREST_CTA": "開放時通知我（表態興趣，不扣款）",
+  "EXPANSION_INTEREST_DONE": "已記錄匿名興趣（無真實付費或扣款）。謝謝！",
   "EXPANSION_UNAVAILABLE": "尚未開放",
   "EXPANSION_CLOSE": "關閉",
   "EXPANSION_VIEW": "查看擴充",
@@ -405,6 +428,16 @@ export const UI_COPY = Object.freeze({
   "BACKUP_PENDING_READY": "最新進度已通過校驗並開始下載，原存檔未受影響。",
   "BACKUP_STORED_READY": "牧場存檔備份已通過校驗並開始下載！",
   "BACKUP_FAILED": "暫時無法下載備份檔，請確認已有存檔後再試一次。",
+  "BACKUP_IMPORT": "匯入本機備份檔（JSON）",
+  "BACKUP_IMPORT_HINT": "選擇先前匯出的 .json 存檔備份來還原進度；系統會先驗證檔案格式與大小，確認後才覆寫目前存檔。",
+  "BACKUP_IMPORT_CONFIRM_TITLE": "確定匯入此備份存檔？",
+  "BACKUP_IMPORT_CONFIRM_BODY": "這份備份檔已通過格式校驗。套用後會覆寫這台裝置目前的進度並重新載入遊戲（原存檔會保留一份復原備份）。",
+  "BACKUP_IMPORT_CONFIRM_OK": "套用備份並重載",
+  "BACKUP_IMPORT_SUCCESS": "備份檔已匯入並通過校驗，正在重新載入遊戲…",
+  "BACKUP_IMPORT_INVALID": "這不是有效的牧場存檔備份檔，原存檔未受任何影響。",
+  "BACKUP_IMPORT_TOO_LARGE": "檔案超過 64 KB 存檔上限，已取消匯入，原存檔未受影響。",
+  "BACKUP_IMPORT_READ_FAILED": "無法讀取選擇的檔案，請再試一次。",
+  "BACKUP_IMPORT_FAILED": "無法寫入還原後的存檔，原存檔未受影響。",
   "SAVE_LAST_SUCCESS": "上次保存時間：{time}",
   "SAVE_NO_SUCCESS": "本次遊玩尚未手動保存。",
   "SAVE_PENDING": "正在寫入牧場紀錄…",
@@ -436,7 +469,7 @@ export const UI_COPY = Object.freeze({
   "GATE_WILD_HABITAT": "棲息野生（共 {count} 種）",
   "GATE_WILD_MORE": "+{count} 種",
   "WAVE_DEBRIEF_TITLE": "本趟挑戰結算",
-  "WAVE_DEBRIEF_NEW_BEST": "🏆 最佳紀錄",
+  "WAVE_DEBRIEF_NEW_BEST": "最佳紀錄",
   "WAVE_DEBRIEF_BITS": "+{bits} 位元幣",
   "WAVE_DEBRIEF_ITEMS": "道具 ×{count}",
   "WAVE_DEBRIEF_SYNC_EXP": "隊伍獲得同步經驗 +{exp}",
@@ -474,8 +507,8 @@ export const UI_COPY = Object.freeze({
   "PARTNER_MILESTONE_DEEP_BOND": "摯友羈絆",
   "PARTNER_MILESTONE_VETERAN": "常勝主力",
   "PARTNER_MILESTONE_REBIRTH": "轉生傳承",
-  "EVOLUTION_COMPASS_PIN": "📌 追蹤",
-  "EVOLUTION_COMPASS_PINNED": "📌 追蹤中",
+  "EVOLUTION_COMPASS_PIN": "追蹤",
+  "EVOLUTION_COMPASS_PINNED": "追蹤中",
   "EVOLUTION_PIN_UNKNOWN": "未發現分支",
   "EVOLUTION_PIN_CHIP_SYNC": "{target} · 差同步 Lv.{need}",
   "EVOLUTION_PIN_CHIP_READY": "{target} · 條件達標！",
@@ -734,7 +767,39 @@ const PARTNER_LABELS_ZH = Object.freeze({
   "金幣": "位元幣",
   "依原作順序列出 {topics} 個說明主題與 {headings} 個分類標題。分類與主題的從屬關係尚待確認。": "共收錄 {topics} 條冒險指南與 {headings} 大分類，點選即可查閱。",
   "共 {total} 個欄位，其中 {unsourced} 個欄位的資料來源尚待確認，以橫線表示，並非零。": "馴獸師檔案共 {total} 項戰績紀錄（尚無紀錄的項目將以橫線顯示，共 {unsourced} 項）。",
-  "點選主題閱讀說明。分類與主題依原作順序排列。": "點選任一主題，快速查閱培育、狩獵與對戰攻略。"
+  "點選主題閱讀說明。分類與主題依原作順序排列。": "點選任一主題，快速查閱培育、狩獵與對戰攻略。",
+  // PARTNER_WORD_20261215: the game says 拍檔. Exact authored strings shown through uiText(); keys stay for the
+  // other languages, and a player's nickname is never rewritten (aliases resolve before parameters are filled).
+  "夥伴名單與能力值": "拍檔名單與能力值",
+  "已登錄的夥伴": "已登錄的拍檔",
+  "前往傳送門捕捉夥伴": "前往傳送門捕捉拍檔",
+  "夥伴散步找到的東西": "拍檔散步找到的東西",
+  "夥伴與牧場": "拍檔與牧場",
+  "狩獵時最多可收納 {g} G 的夥伴。牧場土地每擴充一階，再多 8 G。": "狩獵時最多可收納 {g} G 的拍檔。牧場土地每擴充一階，再多 8 G。",
+  "上次儲存的牧場配置無法讀取，已改回初始牧場。所有籠舍都收回倉庫，夥伴都在等候室，其他進度完整保留。": "上次儲存的牧場配置無法讀取，已改回初始牧場。所有籠舍都收回倉庫，拍檔都在等候室，其他進度完整保留。",
+  "上次儲存的牧場配置有 {n} 個籠舍無法放置，已收回倉庫；夥伴移到等候室，其他進度完整保留。": "上次儲存的牧場配置有 {n} 個籠舍無法放置，已收回倉庫；拍檔移到等候室，其他進度完整保留。",
+  "初始夥伴的名字在開場時決定，無法更改。": "初始拍檔的名字在開場時決定，無法更改。",
+  "點選夥伴查看狀態・左右滑動查看牧場": "點選拍檔查看狀態・左右滑動查看牧場",
+  "選取的夥伴": "選取的拍檔",
+  "這個籠舍的夥伴總量超過目前馴獸師階級的容量。把一些夥伴移到別的籠舍，或提升階級後就能進化。": "這個籠舍的拍檔總量超過目前馴獸師階級的容量。把一些拍檔移到別的籠舍，或提升階級後就能進化。",
+  "上一隻夥伴": "上一隻拍檔",
+  "下一隻夥伴": "下一隻拍檔",
+  "夥伴名單": "拍檔名單",
+  "這隻夥伴的詳細資料暫時無法顯示。": "這隻拍檔的詳細資料暫時無法顯示。",
+  "夥伴消失了。": "拍檔消失了。",
+  "拍檔物種名稱與初始夥伴的自動名稱在英文正式名稱核定前，沿用已核定的繁體中文名稱；你取的名字不會被翻譯。": "拍檔物種名稱與初始拍檔的自動名稱在英文正式名稱核定前，沿用已核定的繁體中文名稱；你取的名字不會被翻譯。",
+  "這次沒有夥伴": "這次沒有拍檔",
+  "克隆繩：清醒的夥伴容易掙斷，先用陷阱、睡眠彈或肉餌": "克隆繩：清醒的拍檔容易掙斷，先用陷阱、睡眠彈或肉餌",
+  "選擇要放生的夥伴": "選擇要放生的拍檔",
+  "目前沒有可接受素材的牧場夥伴": "目前沒有可接受素材的牧場拍檔",
+  "這裡是夥伴的家。請先把夥伴移到其他設施，再收回這個設施。": "這裡是拍檔的家。請先把拍檔移到其他設施，再收回這個設施。",
+  "這隻夥伴的個體資料尚未完整。": "這隻拍檔的個體資料尚未完整。",
+  "這隻夥伴還太幼小，暫時無法參賽。": "這隻拍檔還太幼小，暫時無法參賽。",
+  "這隻夥伴目前的身體狀況無法參賽。": "這隻拍檔目前的身體狀況無法參賽。",
+  "這隻夥伴不符合本場比賽的參賽條件。": "這隻拍檔不符合本場比賽的參賽條件。",
+  "密碼中沒有可參戰的夥伴。": "密碼中沒有可參戰的拍檔。",
+  "密碼中含有目前不能參戰的夥伴。": "密碼中含有目前不能參戰的拍檔。",
+  "這隻夥伴還不能密碼化。": "這隻拍檔還不能密碼化。"
 });
 
 export function uiText(value, params) {
@@ -746,6 +811,7 @@ export function uiText(value, params) {
   if (loc === "ja") return localizedText(value, params, UI_COPY_JA, TEXT_JA, PATTERNS_JA);
   if (loc === "th") return localizedText(value, params, UI_COPY_TH, TEXT_TH, PATTERNS_TH);
   if (loc === "vi") return localizedText(value, params, UI_COPY_VI, TEXT_VI, PATTERNS_VI);
+  if (loc === HANS_LOCALE) return simplifiedText(value, params);
   if (Object.hasOwn(PARTNER_LABELS_ZH, value)) return fillTemplate(PARTNER_LABELS_ZH[value], params);
   if (Object.hasOwn(UI_COPY, value)) return fillTemplate(UI_COPY[value], params);
   for (const [pattern, format] of PATTERNS) {
@@ -753,6 +819,30 @@ export function uiText(value, params) {
     if (match) return format(...match.slice(1));
   }
   return fillTemplate(value, params);
+}
+
+/**
+ * The zh-Hant wording in Simplified Chinese. The template is converted before
+ * its placeholders are filled, and a string the game did not write itself is
+ * left alone: a screen that hands a partner's nickname to the text layer gets
+ * it back as the player typed it.
+ */
+function simplifiedText(value, params) {
+  const source = withoutKeepMarks(value);
+  if (Object.hasOwn(PARTNER_LABELS_ZH, source)) return fillTemplate(toHans(PARTNER_LABELS_ZH[source]), params);
+  if (Object.hasOwn(UI_COPY, source)) return fillTemplate(toHans(UI_COPY[source]), params);
+  for (const [pattern, format] of PATTERNS) {
+    const match = source.match(pattern);
+    if (match) return toHans(format(...match.slice(1).map((part) => (part && HAN.test(part) ? keepAsTyped(part) : part))));
+  }
+  return fillTemplate(isAuthored(source, params) ? toHans(source) : source, params);
+}
+
+/** A string from the game's own copy. TEXT_EN holds every line the source shows (check-locale-coverage). */
+function isAuthored(value, params) {
+  if (Object.hasOwn(TEXT_EN, value) || isFixedNameZh(value) || (params && value.includes("{"))) return true;
+  if (HAN.test(value) && value !== toHans(value)) missing.add(value);
+  return false;
 }
 
 function localizedText(value, params, uiCopyTable, textTable, patternsTable) {
@@ -770,7 +860,7 @@ function localizedText(value, params, uiCopyTable, textTable, patternsTable) {
     const match = value.match(pattern);
     if (match) return format(...match.slice(1));
   }
-  return fillTemplate(value, params);
+  return translatedNameFromZh(value, getLocale()) ?? fillTemplate(value, params);
 }
 
 const HAN = /[㐀-鿿豈-﫿]/;
@@ -790,7 +880,9 @@ function englishText(value, params) {
     const match = value.match(pattern);
     if (match) return format(...match.slice(1));
   }
-  if (HAN.test(value) && !UNTRANSLATED_PROPER_NOUNS.has(value)) missing.add(value);
+  const name = translatedNameFromZh(value, "en");
+  if (name) return name;
+  if (HAN.test(value)) missing.add(value);
   return fillTemplate(value, params);
 }
 
@@ -937,7 +1029,9 @@ const TAMER_FIELD_LABELS_ZH = Object.freeze({
   name: '名稱', rank: '階級', money: '持有金額', time: '遊玩時間', license: '育成執照', have: '收納容量', cage: '設施格數'
 });
 
-export const TAMER_FIELD_LABELS = new Proxy(TAMER_FIELD_LABELS_ZH, {
+// Over a copy: a proxy must answer a frozen target's own values, so over the frozen table every language
+// but zh-Hant threw here and the tamer page did not open.
+export const TAMER_FIELD_LABELS = new Proxy({ ...TAMER_FIELD_LABELS_ZH }, {
   get(target, prop) {
     if (typeof prop !== "string") return target[prop];
     const zh = target[prop];

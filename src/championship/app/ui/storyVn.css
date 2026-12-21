@@ -1,3 +1,6 @@
+@import "./storyVnFx.css";
+@import "./storyVnLunch.css";
+
 /* Story mode: half-body visual novel (OWNER_APPROVED_ADAPTATION 2026-11-11).
  * presentation/story/storyVnStage.js + storyVnTheater.js. A painted scene
  * plate, partners standing on its ground line, large Database-art busts and a
@@ -91,7 +94,7 @@
 .cm-vn-actor__tag[hidden] { display: none; }
 .cm-vn-actor[data-faction="lumen"] .cm-vn-actor__tag { border-color: #6fe3a5; }
 .cm-vn-actor[data-faction="iron"] .cm-vn-actor__tag { border-color: #63b8ff; background: rgba(18, 22, 32, 0.92); }
-.cm-vn-actor[data-faction="lotus"] .cm-vn-actor__tag { border-color: #cdb8ff; background: rgba(40, 18, 64, 0.9); }
+.cm-vn-actor[data-faction="rift"] .cm-vn-actor__tag { border-color: #cdb8ff; background: rgba(40, 18, 64, 0.9); }
 .cm-vn-actor__tag[data-state="overwritten"] { color: #b9ffcf; border-color: #ff2a6d; background: rgba(30, 6, 20, 0.92); font-family: ui-monospace, monospace; }
 .cm-vn-actor__tag[data-state="restored"] { animation: cm-vn-pop 380ms var(--vn-ease); }
 .cm-vn-actor__tag[data-glitch="on"] { animation: cm-vn-glitch 140ms steps(2) infinite; }
@@ -188,8 +191,8 @@
 /* ---- chrome ---- */
 .cm-vn__top { position: absolute; z-index: 6; left: var(--vn-safe-x); right: var(--vn-safe-x); top: max(10px, env(safe-area-inset-top)); display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; pointer-events: none; }
 .cm-vn__chapter { margin: 0; padding: 5px 14px; border-radius: 999px; font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; letter-spacing: 0.04em; background: rgba(8, 25, 27, 0.78); border: 1px solid var(--vn-gold-dim); max-width: calc(50 * var(--cm-vw, 1vw)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cm-vn__controls { display: flex; gap: 6px; pointer-events: auto; }
-.cm-vn__key { min-height: 34px; padding: 4px 12px; border-radius: 8px; font: inherit; font-size: calc(13px * var(--text-scale, 1)); font-weight: 800; color: var(--vn-ink); background: rgba(8, 25, 27, 0.82); border: 1.5px solid var(--vn-gold-dim); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.cm-vn__controls { display: flex; flex-shrink: 0; gap: 6px; pointer-events: auto; }
+.cm-vn__key { min-width: 44px; min-height: 44px; justify-content: center; padding: 4px 12px; border-radius: 8px; font: inherit; font-size: calc(13px * var(--text-scale, 1)); font-weight: 800; color: var(--vn-ink); background: rgba(8, 25, 27, 0.82); border: 1.5px solid var(--vn-gold-dim); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .cm-vn__key[aria-pressed="true"] { background: rgba(214, 191, 134, 0.28); border-color: var(--vn-gold); }
 .cm-vn__key:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .cm-vn__kbd { font: 700 calc(10px * var(--text-scale, 1)) ui-monospace, monospace; padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, 0.85); color: #10292b; }
@@ -229,7 +232,7 @@
 .cm-vn__sub[hidden] { display: none; }
 .cm-vn__box[data-faction="iron"] .cm-vn__plate { border-color: #63b8ff; }
 .cm-vn__box[data-faction="lumen"] .cm-vn__plate { border-color: #6fe3a5; }
-.cm-vn__box[data-faction="lotus"] .cm-vn__plate { border-color: #cdb8ff; }
+.cm-vn__box[data-faction="rift"] .cm-vn__plate { border-color: #cdb8ff; }
 .cm-vn__line { margin: 0; font-size: clamp(15px, calc(2.2 * var(--cm-vw, 1vw)), 21px); line-height: 1.62; letter-spacing: 0.02em; overflow-y: auto; max-height: 100%; white-space: pre-wrap; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
 .cm-vn__box[data-narrator="true"] .cm-vn__line { font-style: normal; color: #e6e1cf; }
 .cm-vn__box[data-glitch="on"] .cm-vn__line { animation: cm-vn-glitch 120ms steps(2) infinite; color: #b9ffcf; }
@@ -263,6 +266,7 @@
 .cm-vn-form__label { min-width: 5.5em; font-weight: 800; color: #6b5a33; }
 .cm-vn-form__value { font-weight: 900; font-size: calc(17px * var(--text-scale, 1)); }
 .cm-vn-form__value--pen { color: #1f4fae; font-family: "Kaiti TC", "BiauKai", "Klee One", cursive; min-height: 1.3em; }
+:root:lang(zh-Hans) .cm-vn-form__value--pen { font-family: "Kaiti SC", "KaiTi", "STKaiti", "Klee One", cursive; }
 .cm-vn-form__hint { margin: 10px 0 0; font-size: calc(13px * var(--text-scale, 1)); color: #6b5a33; }
 .cm-vn-form__hint[hidden] { display: none; }
 .cm-vn-form__stamp { position: absolute; right: 22px; bottom: 16px; padding: 6px 12px; border: 3px solid #c8333a; color: #c8333a; font-weight: 900; border-radius: 6px; rotate: -12deg; animation: cm-vn-stamp 360ms var(--vn-ease) both; }
@@ -310,8 +314,8 @@
   .cm-vn__line { font-size: calc(15px * var(--text-scale, 1)); line-height: 1.55; }
   .cm-vn__prompt { bottom: auto; top: calc(var(--vn-scene-h) - 46px); }
   .cm-vn__choices { bottom: calc(var(--vn-box-h) + var(--vn-safe-b) + 12px); }
-  .cm-vn__chapter { max-width: calc(40 * var(--cm-vw, 1vw)); }
-  .cm-vn__key { padding: 4px 9px; font-size: calc(12px * var(--text-scale, 1)); }
+  .cm-vn__chapter { min-width: 0; padding-inline: 6px; max-width: calc(40 * var(--cm-vw, 1vw)); }
+  .cm-vn__key { padding: 4px 7px; font-size: calc(12px * var(--text-scale, 1)); }
   .cm-vn__key--skip .cm-vn__kbd { display: none; }
   .cm-vn__objectives { top: calc(var(--vn-scene-h) - 8px); right: var(--vn-safe-x); min-width: 0; max-width: calc(52 * var(--cm-vw, 1vw)); z-index: 4; }
 }

@@ -11,6 +11,7 @@ import {DATA_ARENA_UPGRADES, previewDataArenaUpgrade, upgradeValue} from '../src
 import {createBattleFxCamera} from '../src/championship/presentation/battleFx/battleFxCamera.js';
 import {DATA_ARENA_TEXT} from '../src/championship/text/dataArenaText.js';
 import {assertPublicBytes} from '../scripts/lib/public-runtime-boundary.mjs';
+import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 
 test('title fills standalone viewport, follows browser chrome/keyboard, and respects zoom', () => {
   const win={innerHeight:852,navigator:{standalone:true},visualViewport:{height:818,scale:1,offsetTop:0}};
@@ -128,7 +129,7 @@ test('dense hits cannot stack camera shake, heavy hit overrides medium, calm mod
 });
 test('manifest stays under its deployed subpath and installed contexts suppress the guide', () => {
   const manifest=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
-  for(const base of ['https://example.test/','https://orochi771127.github.io/championship-2026/']) {
+  for(const base of ['https://example.test/',PUBLIC_PLAYTEST_BASE]) {
     for(const path of [manifest.start_url,manifest.scope,manifest.id,...manifest.icons.map(x=>x.src)]) {
       assert.ok(new URL(path,base).href.startsWith(base));
     }

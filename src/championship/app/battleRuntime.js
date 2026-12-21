@@ -24,9 +24,8 @@ import {
   BATTLE_MATCH_LIST_CAP,
   expandOpponentTeam,
   getMatchRecord,
-  matchEntryFee,
-  matchPayout,
-  resolveMatchList
+  resolveMatchList,
+  titleMatchTerms
 } from "../battle/battleMatchSelection.js";
 import {
   createBattleSession,
@@ -239,6 +238,9 @@ export function createBattleRuntime(options = {}) {
   const scriptStates = new WeakMap();
   let nextActionId = 0, nextContactId = 0;
   const confirmedContacts = [];
+  // Who dealt what, counted where the hit lands. Two devices that run the same battle count the same numbers;
+  // a count rebuilt from redraws does not, because several frames can fall into one redraw.
+  const damageRecord = { damage: new Map(), knockouts: new Map(), lastHitter: new Map(), down: new Set() };
   const neutralReleases = [];
   let nativeActors=null,effectActors=null;
   const nativeLaunches=new Set(), nativeHistory=[];
@@ -462,6 +464,10 @@ export function createBattleRuntime(options = {}) {
         actor:parameters,sourcePoint:effectActors.position(parameters),hpAfter:defender.currentHp,result:result.code});
         if(contacts.history.length>128)contacts.history.shift();}
       let contactId=null;
+      if (hpBefore > defender.currentHp) {
+        damageRecord.damage.set(slot, (damageRecord.damage.get(slot) ?? 0) + hpBefore - defender.currentHp);
+        damageRecord.lastHitter.set(targetSlot, slot);
+      }
       if (hpBefore > defender.currentHp && contactOwner) {
         contactId=++nextContactId;
         confirmedContacts.push({ id: contactId, frame: session.frame, actionId: origin.actionId,
@@ -618,6 +624,15 @@ export function createBattleRuntime(options = {}) {
         verdict: liveSession.verdict, battleType, flags: [], cursor: 0
       });
     }
+    // A knock-out goes to whoever hit that partner last, whatever finished it (a hit, a burn, the field).
+    for (const [index, combatant] of liveSession.slots.entries()) {
+      if (!combatant || !damageRecord.lastHitter.has(index)) continue;
+      if (combatant.currentHp > 0) { damageRecord.down.delete(index); continue; }
+      if (damageRecord.down.has(index)) continue;
+      damageRecord.down.add(index);
+      const by = damageRecord.lastHitter.get(index);
+      damageRecord.knockouts.set(by, (damageRecord.knockouts.get(by) ?? 0) + 1);
+    }
     return result;
   }
 
@@ -631,8 +646,8 @@ export function createBattleRuntime(options = {}) {
         recordIndex,
         // The title is the record's own field; no name is invented for it.
         title: `MATCH ${String(recordIndex).padStart(2, "0")}`,
-        payout: matchPayout(recordIndex),
-        entryFee: matchEntryFee(recordIndex),
+        // The prize and the fee this player meets: a title already won pays no second prize.
+        ...titleMatchTerms(recordIndex, schedule.wonTitles),
         source: resolved.source,
         record
       });
@@ -903,7 +918,8 @@ export function createBattleRuntime(options = {}) {
         commander:options.commander?{...options.commander,team:localTeamIndex}:null});
       signatureMoves=session.slots.map(c=>c?signatureMoveOf(c.speciesId):null);
       taxonomy.applyStart(session.slots);
-      skillCards=createBattleSkillCards({hand:Array.isArray(options.skillCards)?options.skillCards:[],team:localTeamIndex,teamOf:battleTeamOfSlot});
+      skillCards=createBattleSkillCards({hand:Array.isArray(options.skillCards)?options.skillCards:[],team:localTeamIndex,teamOf:battleTeamOfSlot,
+        clearStatus:slot=>hitRuntime.clearStatus(slot)});
       if(Array.isArray(options.skillCardsPlayed)&&options.skillCardsPlayed.length)skillCards.restorePlayed(options.skillCardsPlayed);
       nativeActors=createBattleNativeActors({slots:session.slots,creatures:roster,stands:normalBattleStands(session.slots)});
       soundEvents.attach(nativeActors.memory);
@@ -1001,6 +1017,8 @@ export function createBattleRuntime(options = {}) {
       return localPresentationOutcome(source.getView().outcome);
     },
     localTeamIndex(){return localTeamIndex;},
+    /** Damage dealt and knock-outs per slot, counted by the battle rules (the same on every device that runs this battle). */
+    getDamageRecord(){return {damage:new Map(damageRecord.damage),knockouts:new Map(damageRecord.knockouts)};},
     /** What each local partner actually did this match, from its launched moves and SP (presentation record only). */
     getTacticRecord(){
       if(!session||!source||!tacticTap)return null;
@@ -1032,6 +1050,7 @@ export function createBattleRuntime(options = {}) {
       soundEvents.clear();
       effectActors?.clear();effectActors=null;
       contacts.projectileCalls=0;contacts.projectileHits=0;contacts.meleeCalls=0;contacts.history.length=0;confirmedContacts.length=0;neutralReleases.length=0;
+      damageRecord.damage.clear();damageRecord.knockouts.clear();damageRecord.lastHitter.clear();damageRecord.down.clear();
       specialPrelude = null;
       completedRound = null;
     }

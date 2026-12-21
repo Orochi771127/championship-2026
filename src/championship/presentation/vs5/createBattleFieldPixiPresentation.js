@@ -72,7 +72,7 @@ import {createBattleHitFeel} from '../battleFx/battleHitFeel.js';
 import {createBattleBurstShell} from './battleBurstShell.js';
 import {GACHA_BLOODLINES} from '../../gacha/cyberGacha.js';
 import {createStarBacklights,positionStarLight} from '../starBattleLook.js';
-import {createPixiGradeAura,gradeAuraLook} from '../gradeAura.js';
+import {createPixiGradeAura,gradeAuraId,gradeAuraLook} from '../gradeAura.js';
 
 const PALETTE = Object.freeze({
   letterbox: 0x072f5e,
@@ -284,7 +284,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
   if (fieldArt?.foregroundObject) world.addChildAt(fieldArt.foregroundObject, world.getChildIndex(fxFront));
   // UNIQUE_PIXEL_MOVE_VFX_20261108: cells only the reference atlas has come back
   // remade in the kit's pixel style, played by the native pool where and when the old ones were.
-  const shownArt = dynamicFx && effectArt ? createRemadeEffectArt({PIXI:stage.PIXI, base:effectArt}) : effectArt;
+  // Every look needs it: the loaded cells are geometry only (REFERENCE_ATLAS_UNPUBLISHED_20261217).
+  const shownArt = effectArt ? createRemadeEffectArt({PIXI:stage.PIXI, base:effectArt}) : effectArt;
   // Hit feel (UNIQUE_PIXEL_MOVE_VFX_20261108): short screen-sized filters on the camera for heavy hits, criticals and signature releases.
   const hitFeel = dynamicFx ? createBattleHitFeel({PIXI:stage.PIXI, target:world, screen:() => lastViewport, quality:currentQualityTier(), reducedMotion}) : null;
   const fxLayer = dynamicFx ? createBattleFxLayer({PIXI:stage.PIXI, worldBack:fxBack, worldFront:fxFront, screen:fxScreen, hitFeel,
@@ -342,7 +343,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
   const slotInfos = new Map();
   let pendingDtMs = 0;
   let layoutDtMs = 0;
-  // Grade aura clock (S gold / UR rainbow breathe and turn on it).
+  // Grade aura clock (S gold / UR rainbow breathe and turn on it): slower in slow motion, stopped in a hit-stop.
   let gradeAuraMs = 0;
   const motionEvents = [];
   let lastStandProjection = null;
@@ -472,7 +473,8 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       // every battler facing away from its opponent (Owner report 2026-10-05).
       const mirror = -combatant.stand.facing;
       // Turning round eases through edge-on in the dynamic presentation (grounding/facingTurn.js).
-      const turn = fxLayer ? stepFacingTurn(entry.turn ??= {}, mirror, globalThis.performance?.now?.() ?? 0, {instant: reducedMotion}) : mirror;
+      if (!fxLayer?.holdFor?.(combatant.slot)) entry.turnMs = (entry.turnMs ?? 0) + layoutDtMs * (director?.timeScale?.() ?? 1);
+      const turn = fxLayer ? stepFacingTurn(entry.turn ??= {}, mirror, entry.turnMs ?? 0, {instant: reducedMotion}) : mirror;
       let center = trim.x + trim.width / 2 - texture.orig.width * sprite.anchor.x;
       let bottom = trim.y + trim.height - texture.orig.height * sprite.anchor.y;
       if (motion?.geometry) {
@@ -599,7 +601,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
           if(!entry.starLight) entry.starLight=starLights.add(actorLayer,actorLayer.getChildIndex(sprite));
           if(!entry.starLight.visible || entry.starEntered==null) entry.starEntered=gradeAuraMs;
           entry.starLight.visible=true;entry.starLight.zIndex=sprite.zIndex-.02;
-          positionStarLight(entry.starLight,x,y-lift-bodyHeight*.52,bodyWidth,bodyHeight,combatant.grade==='UR',
+          positionStarLight(entry.starLight,x,y-lift-bodyHeight*.52,bodyWidth,bodyHeight,gradeAuraId(combatant.grade)==='UR',
             (gradeAuraMs-entry.starEntered)/1000,reducedMotion||currentQualityTier()==='saver');
         } else if(entry.starLight) entry.starLight.visible=false;
         const auraLook = !combatant.down && sprite.visible ? gradeAuraLook(combatant.grade, gradeAuraMs, {reducedMotion}) : null;
@@ -718,7 +720,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     const dtMs = pendingDtMs;
     pendingDtMs = 0;
     layoutDtMs = dtMs;
-    gradeAuraMs += dtMs;
+    if (!fxLayer?.hitStopActive?.()) gradeAuraMs += dtMs * (director?.timeScale?.() ?? 1);
 
     letterbox.clear();
     graphic.clear();

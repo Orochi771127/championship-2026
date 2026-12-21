@@ -85,6 +85,7 @@ export function createPortraitVnOverlay({ doc = globalThis.document, host = doc.
   function advance() { if (!log.hidden) { showLog(false); return; } if (!pending) return; if (pending.phase === "typing") { settle(); return; } const done = pending; pending = null; stopTimers(); done.resolve(); }
   function onKey(event) {
     if (root.hidden) return;
+    if (event.target?.closest?.("dialog")) return; // the keys belong to the question over the story
     if (event.key === "Escape") { event.preventDefault(); if (!log.hidden) showLog(false); else onSkip?.(); return; }
     if (event.key === "Enter" || event.key === " ") { if (!choices.hidden) return; event.preventDefault(); advance(); }
   }

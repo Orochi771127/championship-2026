@@ -18,14 +18,23 @@ const FOIL_FRAGMENT=`varying vec2 vUv; uniform sampler2D uMap; uniform vec4 uFra
     gl_FragColor=vec4(add.rgb,1.0);
   }`;
 const RING_VERTEX='varying vec2 vRingUv; void main(){vRingUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
-const RING_FRAGMENT=`varying vec2 vRingUv; uniform vec3 uColor;
+const RING_FRAGMENT=`varying vec2 vRingUv; uniform vec3 uColor; uniform vec3 uMark; uniform float uMarks; uniform float uTurn;
   void main(){
     vec2 p=(vRingUv-0.5)*2.0;float r=length(p);if(r>1.0)discard;
     float e=max(fwidth(r),0.001);
     float line=1.0-smoothstep(0.07-e,0.07+e,abs(r-0.86));
     float soft=(1.0-smoothstep(0.0,0.2,abs(r-0.86)))*0.25;
     float a=max(line*0.85,soft);
-    gl_FragColor=vec4(uColor*a,a);
+    vec3 light=uColor*a;
+    // A gatekeeper's ring: the marks ride on an inner line and turn slowly.
+    if(uMarks>0.5){
+      float inner=(1.0-smoothstep(0.02-e,0.02+e,abs(r-0.66)))*0.5;
+      float seg=6.2831853/uMarks,ang=mod(atan(p.y,p.x)-uTurn,seg)-seg*0.5;
+      vec2 q=vec2(ang*0.66,r-0.66);float d=abs(q.x)+abs(q.y);
+      float m=max(inner,(1.0-smoothstep(0.09-e,0.09+e,d))*0.9);
+      light=mix(light,uMark*m,m);a=max(a,m);
+    }
+    gl_FragColor=vec4(light,a);
   }`;
 export const RANCH_GRADE_AURA=Object.freeze({front:.02,ringLift:.012,renderOrder:3});
 
@@ -41,7 +50,7 @@ export function createRanchGradeAuras(scene,{getGrade=()=>null,reducedMotion=()=
     const foil=new THREE.Mesh(spriteMesh.geometry,foilMaterial);
     foil.frustumCulled=false;foil.renderOrder=RANCH_GRADE_AURA.renderOrder;foil.name='ranch-grade-foil';
     const ringMaterial=new THREE.ShaderMaterial({transparent:true,depthTest:true,depthWrite:false,blending:THREE.AdditiveBlending,
-      side:THREE.DoubleSide,toneMapped:false,uniforms:{uColor:{value:new THREE.Color()}},vertexShader:RING_VERTEX,fragmentShader:RING_FRAGMENT});
+      side:THREE.DoubleSide,toneMapped:false,uniforms:{uColor:{value:new THREE.Color()},uMark:{value:new THREE.Color()},uMarks:{value:0},uTurn:{value:0}},vertexShader:RING_VERTEX,fragmentShader:RING_FRAGMENT});
     const ring=new THREE.Mesh(ringGeometry,ringMaterial);
     ring.frustumCulled=false;ring.renderOrder=2;ring.name='ranch-grade-ring';
     scene.add(foil,ring);
@@ -66,21 +75,22 @@ export function createRanchGradeAuras(scene,{getGrade=()=>null,reducedMotion=()=
     const img=map.image,w=img?.width||256,h=img?.height||256;
     // One art pixel is several source pixels in the chibi atlas; sample about two for the outline.
     u.uTexel.value.set(2/w,2/h);u.uTime.value=look.time;u.uKind.value=look.kind;
-    item.foil.visible=true;
+    item.foil.visible=look.kind>0;
     const placement=ranchSelectionRingPlacement(entry,bounds,pixelScale,syncView);
     if(placement){
       const radius=placement.radius*1.05/RANCH_SELECTION_RING.radiusScale;
       item.ring.position.set(placement.center.x,placement.center.y-RANCH_SELECTION_RING.lift+RANCH_GRADE_AURA.ringLift,placement.center.z);
-      item.ring.scale.set(radius,1,radius);item.ringMaterial.uniforms.uColor.value.setHex(look.ring);item.ring.visible=true;
+      item.ring.scale.set(radius,1,radius);const r=item.ringMaterial.uniforms;r.uColor.value.setHex(look.ring);
+      r.uMarks.value=look.crest?.marks??0;if(look.crest){r.uMark.value.setHex(look.crest.mark);r.uTurn.value=look.crest.turn;}item.ring.visible=true;
     }
-    item.seen=true;item.grade=look.grade;
+    item.seen=true;item.grade=look.grade;item.glow=look.crest?.key??null;
     return look;
   }
   function animate(deltaMS,{still=false}={}){if(!still)time+=Math.min(50,Math.max(0,deltaMS))/1000;}
   function drop(key,item){scene.remove(item.foil,item.ring);item.foilMaterial.dispose();item.ringMaterial.dispose();items.delete(key);}
   function prune(){for(const [key,item] of items)if(!item.seen)drop(key,item);}
   function dispose(){for(const [key,item] of [...items])drop(key,item);ringGeometry.dispose();}
-  function diagnostics(){return [...items].filter(([,item])=>item.seen).map(([key,item])=>({key,grade:item.grade,foil:item.foil.visible,ring:item.ring.visible}));}
+  function diagnostics(){return [...items].filter(([,item])=>item.seen).map(([key,item])=>({key,grade:item.grade,glow:item.glow,foil:item.foil.visible,ring:item.ring.visible}));}
   const count=()=>{let n=0;for(const item of items.values())if(item.seen)n++;return n;};
   return {reset,sync,animate,prune,dispose,diagnostics,count};
 }

@@ -1,3 +1,4 @@
+import { withUiIcon } from "../presentation/uiIconArt.js";
 // 🪪 數碼通行證: account & cloud sync (OWNER_APPROVED_ADAPTATION 2026-10-28,
 // passport and provider binding 2026-10-29).
 //
@@ -18,12 +19,18 @@ import { summarizeSaveText, sha256Hex } from "../online/cloudSaveEnvelope.js";
 import { chooseSaveSide as chooseSaveSideDialog } from "./saveConflictArbiter.js";
 
 const SYNC_KEY = Object.freeze({ LOCAL_ONLY: "syncLocalOnly", SYNCING: "syncSyncing", SYNCED: "syncSynced", OFFLINE: "syncOffline", FAILED: "syncFailed", CHOICE: "syncChoice" });
-// The three provider keys. Glyphs are plain text, not brand artwork.
+// The provider keys, Owner 2026-12-17 with LINE. Letters are plain text; LINE's speech bubble is drawn in ui/social.css.
 export const PASSPORT_PROVIDERS = Object.freeze([
   Object.freeze({ id: "google", glyph: "G" }),
   Object.freeze({ id: "facebook", glyph: "f" }),
+  Object.freeze({ id: "line", glyph: "" }),
   Object.freeze({ id: "discord", glyph: "" })
 ]);
+function providerGlyph(doc, provider) {
+  const glyph = doc.createElement("span"); glyph.className = "cm-passport__provider-glyph"; glyph.textContent = provider.glyph; glyph.setAttribute("aria-hidden", "true");
+  if (provider.id === "discord") glyph.append(menuExtraGlyph(doc, "gamepad"));
+  return glyph;
+}
 const providerName = provider => ONLINE_PROVIDER_NAMES[provider] ?? provider;
 
 /**
@@ -60,24 +67,25 @@ function makeHelpers(doc) {
   const button = (key, extra = "", text = onlineText(key)) => { const b = el("button", `cm-online__button ${extra}`.trim(), text); b.type = "button"; b.dataset.onlineAction = key; return b; };
   const providerKey = (provider, extra = "") => {
     const key = el("button", `cm-passport__provider cm-arcade-key ${extra}`.trim()); key.type = "button"; key.dataset.provider = provider.id; key.dataset.onlineAction = `bind-${provider.id}`;
-    const glyph = el("span", "cm-passport__provider-glyph", provider.glyph); glyph.setAttribute("aria-hidden", "true");
-    if (provider.id === "discord") glyph.append(menuExtraGlyph(doc, "gamepad"));
-    key.append(glyph, el("span", "cm-passport__provider-label"));
+    key.append(providerGlyph(doc, provider), el("span", "cm-passport__provider-label"));
     return key;
   };
   return { el, button, providerKey };
 }
 
-function paintProviderKeys(keys, identity, { simulated, oauthProviders, compact = false }) {
+/** The logins of the account this device waits for, when its session ended; empty when any login may be pressed. */
+const awaitedProviders = (identity, account) => (identity == null || identity.error === "SIGNED_OUT") && account?.linked === true && Array.isArray(account.providers) ? account.providers : [];
+function paintProviderKeys(keys, identity, { simulated, oauthProviders, compact = false, awaited = [] }) {
   for (const key of keys) {
     const provider = key.dataset.provider, linked = Boolean(identity?.providers?.includes(provider));
     const full = onlineText(linked ? "providerLinkedKey" : "bindProviderKey", { provider: providerName(provider) });
     // With a cloud, a login that is not switched on has no key at all.
-    key.hidden = !simulated && !linked && !oauthProviders.includes(provider);
+    // A device whose session ended shows the logins of its own account only: another one would be another account.
+    key.hidden = (!simulated && !linked && !oauthProviders.includes(provider)) || (awaited.length > 0 && !awaited.includes(provider));
     key.dataset.linked = String(linked); key.setAttribute("aria-pressed", String(linked));
     key.dataset.state = linked ? "linked" : simulated || oauthProviders.includes(provider) ? "ready" : "off";
     // The menu strip is narrow: the provider's name on the key, the full sentence for assistive tech.
-    key.querySelector(".cm-passport__provider-label").textContent = compact ? `${linked ? "✓ " : ""}${providerName(provider)}` : full;
+    key.querySelector(".cm-passport__provider-label").textContent = compact ? `${providerName(provider)}` : full;
     key.setAttribute("aria-label", full);
   }
 }
@@ -92,6 +100,7 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
   // The licence card: pass kind, linked providers, tamer code, mode and sync.
   const head = el("header", "cm-online__head cm-passport__card");
   const title = el("p", "cm-passport__title", onlineText("passportTitle"));
+  withUiIcon(title, "license", doc);
   const badge = el("p", "cm-online__badge"); const linkedLine = el("p", "cm-passport__linked"); linkedLine.hidden = true;
   const idLine = el("p", "cm-online__id");
   const idValue = el("strong", "cm-online__code"); const copy = button("copy", "cm-online__button--ghost");
@@ -99,7 +108,7 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
   const mode = el("p", "cm-online__mode"); const sync = el("p", "cm-online__sync");
   head.append(title, badge, linkedLine, idLine, mode, sync);
   const localNote = el("p", "cm-online__note", onlineText("localNote")); localNote.hidden = true;
-  // Google / Facebook / Discord.
+  // One key per provider that is switched on.
   const providerRow = el("div", "cm-passport__providers");
   const providerKeys = PASSPORT_PROVIDERS.map(provider => { const key = providerKey(provider); providerRow.append(key); return key; });
   // iPhone Home Screen app: OAuth leaves for Safari, so the in-app routes come first.
@@ -137,13 +146,13 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
     // Before any online action the card shows the device's own tamer code (futureSystemsPort), the code a cloud profile adopts.
     const code = identity?.tamerCode ?? state.account?.tamerCode ?? fallbackCode?.() ?? null;
     idValue.textContent = formatTamerCode(code) ?? onlineText("unknown"); root.dataset.tamerCode = code ?? "";
-    mode.textContent = !state.configured ? onlineText("modeLocal") : !state.online ? onlineText("modeOffline") : state.mode === "SUPABASE" ? onlineText("modeCloud") : onlineText("modeLoading");
+    mode.textContent = !state.configured ? onlineText("modeLocal") : !state.online ? onlineText("modeOffline") : state.mode === "SUPABASE" && identity ? onlineText("modeCloud") : onlineText("modeLoading");
     mode.dataset.mode = state.mode; root.dataset.mode = state.mode; root.dataset.configured = String(state.configured);
-    mode.hidden = !available || (state.configured && state.online && state.mode !== "SUPABASE" && !state.account);
+    mode.hidden = !available || (state.configured && state.online && !identity && !state.account);
     sync.hidden = !available; localNote.hidden = state.configured;
     sync.textContent = onlineText(SYNC_KEY[state.syncState] ?? "syncLocalOnly"); sync.dataset.state = state.syncState;
     sync.title = state.lastSync ? onlineText("lastBackup", { at: formatDateTime(state.lastSync.at), rev: state.lastSync.serverRevision }) : onlineText("neverBackedUp");
-    paintProviderKeys(providerKeys, identity, { simulated, oauthProviders: providersOn });
+    paintProviderKeys(providerKeys, identity, { simulated, oauthProviders: providersOn, awaited: awaitedProviders(identity, service.state.account) });
     bindEmail.hidden = !guest || !(simulated || emailSignIn); signIn.hidden = !(simulated || emailSignIn); signOut.hidden = guest || simulated;
     for (const b of root.querySelectorAll("button")) if (b !== copy) b.disabled = busy;
   }
@@ -241,7 +250,11 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
     if (!out?.ok) { say(onlineText("restoreFailed", { reason: onlineReasonText(out?.reason) }), "error"); return; }
     const remote = summarizeSaveText(out.payload ?? "");
     const choice = await choose({ local: localSummary(), remote: remote.valid ? remote : out.summary ?? null, remoteMeta: { updatedAt: out.updatedAt }, remoteKind: "incoming" });
-    if (choice === "remote") await useRemote(out.payload, out); else say(onlineText("arbiterKeptLater"));
+    if (choice !== "remote") { say(onlineText("arbiterKeptLater")); return; }
+    // The server only hands the save over (004): this account's cloud copy changes now, because the player chose it.
+    const sent = await service.backupNow(out.payload, { force: true });
+    if (!sent?.ok) { say(onlineText("backupFailed", { reason: onlineReasonText(sent?.reason) }), "error"); return; }
+    await useRemote(out.payload, null);
   }) }));
   signOut.addEventListener("click", () => run(null, async () => { await service.signOut(); }));
 
@@ -269,6 +282,31 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
 }
 
 /**
+ * The title's sign-in keys: one row under the game keys, every login the same size (Owner 2026-12-17).
+ * The word Google wears its own colours, letter by letter, so every key also has one plain name.
+ */
+export function createTitleSignInKeys({ providers = [], onProvider, doc = globalThis.document } = {}) {
+  const shown = PASSPORT_PROVIDERS.filter(provider => providers.includes(provider.id));
+  if (!shown.length) return null;
+  const element = doc.createElement("div"); element.id = "cm-title-account"; element.className = "cm-title__accounts";
+  const keys = shown.map(provider => {
+    const key = doc.createElement("button"); key.type = "button"; key.className = "cm-title__account"; key.dataset.provider = provider.id;
+    key.addEventListener("click", () => onProvider?.(provider.id)); element.append(key); return key;
+  });
+  function paint() {
+    shown.forEach((provider, index) => {
+      const name = providerName(provider.id), key = keys[index], label = doc.createElement("span");
+      key.setAttribute("aria-label", onlineText("titleSignIn", { provider: name }));
+      if (provider.id === "google") { label.className = "cm-title__google"; for (const letter of name) { const part = doc.createElement("span"); part.textContent = letter; label.append(part); } }
+      else label.textContent = name;
+      key.replaceChildren(providerGlyph(doc, provider), label);
+    });
+  }
+  paint();
+  return Object.freeze({ element, paint, setDisabled(value) { for (const key of keys) key.disabled = value; }, setHidden(value) { element.hidden = value; } });
+}
+
+/**
  * The ranch System menu's compact passport: pass kind, code and the three
  * provider keys; "more" opens the full panel.
  */
@@ -289,7 +327,7 @@ export function createPassportStrip({ service, doc = globalThis.document, onProv
     const identity = state.identity, guest = identity ? identity.isAnonymous !== false : state.account?.linked !== true;
     badge.textContent = guest ? onlineText("guestPass") : onlineText("linkedAccount"); badge.dataset.kind = guest ? "guest" : "linked";
     code.textContent = formatTamerCode(identity?.tamerCode ?? state.account?.tamerCode ?? fallbackCode?.() ?? null) ?? onlineText("unknown"); root.dataset.passport = guest ? "guest" : "linked";
-    paintProviderKeys(keys, identity, { simulated: !state.configured, oauthProviders, compact: true });
+    paintProviderKeys(keys, identity, { simulated: !state.configured, oauthProviders, compact: true, awaited: awaitedProviders(identity, state.account) });
   };
   for (const key of keys) key.addEventListener("click", () => { onProvider?.(key.dataset.provider, key); });
   more.addEventListener("click", () => { onMore?.(more); });

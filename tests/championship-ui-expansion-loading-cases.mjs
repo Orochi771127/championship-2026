@@ -240,4 +240,14 @@ test("the expansion sheet says what it adds, keeps 16, and cannot be bought", as
   assert.match(UI_COPY.EXPANSION_POINT_CAPACITY, /16/);
   assert.match(UI_COPY_EN.EXPANSION_POINT_CAPACITY, /16/);
   assert.match(UI_COPY.EXPANSION_STATUS_TITLE, /尚未開放/);
+
+  // Phase 01: optional non-transactional purchase_interest CTA stays inside status without altering dialog actions
+  const interestEvents = [];
+  const bodyWithInterest = ranchExpansionPreviewContent(doc, { onPurchaseInterest: info => interestEvents.push(info) });
+  const btn = bodyWithInterest.querySelectorAll("BUTTON").find(node => node.dataset.action === "purchase-interest");
+  assert.ok(btn, "purchase-interest button renders when callback is provided");
+  assert.equal(bodyWithInterest.querySelectorAll("LI").length, 4);
+  btn.dispatch("click");
+  assert.equal(btn.disabled, true);
+  assert.deepEqual(interestEvents, [{ offerId: "ranch_expansion_10", priceTierHint: "undecided" }]);
 });

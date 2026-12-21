@@ -57,6 +57,11 @@ export function configureCeremonyAudio(getOutput) {
   audioOutput = typeof getOutput === "function" ? getOutput : () => null;
 }
 
+/** The configured bus output, for another piece that plays its own sounds (the opening, app/openingSound.js). */
+export function ceremonyAudioOutput() {
+  try { return audioOutput(); } catch { return null; }
+}
+
 /** One cue on the configured bus for pieces that run outside playCeremony. */
 export function playCeremonySound(cue, doc = globalThis.document) {
   if (!cue || doc?.hidden || prefersReducedMotion(doc)) return null;

@@ -43,6 +43,7 @@ function countContexts() {
     await page.locator("#cm-continue").click();
     await page.locator('[data-screen="RAISING_HOME"]').waitFor();
     assert.notEqual(await page.evaluate(() => document.documentElement.dataset.theme), "classic", "the showcase belongs to the arcade themes");
+    await page.locator('.cm-toolbar [data-menu-id="SYSTEM"]').click();
     await page.locator('[data-entry-id="database"]').click();
     await page.locator('[data-screen="DATABASE"]').waitFor();
     await page.waitForFunction(() => document.querySelectorAll(".cm-vs2-database__row").length > 0);
@@ -60,28 +61,36 @@ function countContexts() {
     const storage = () => page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)])));
     const storageBefore = await storage();
 
-    // Motion viewer: real atlas frames, a turn and every action.
-    await page.locator(".cm-showcase-toggle__option[data-view=motion]").click();
-    await page.locator(".cm-showcase-motion__controls:not([hidden])").waitFor({ timeout: 30000 });
-    const facing = await page.locator(".cm-sprite").getAttribute("data-facing");
-    await page.locator(".cm-showcase-motion__turn").click();
-    assert.notEqual(await page.locator(".cm-sprite").getAttribute("data-facing"), facing, "turn flips the facing");
-    for (const action of ["walk", "attack", "cheer", "stand"]) {
-      await page.locator(`.cm-showcase-motion__action[data-action=${action}]`).click();
-      assert.equal(await page.locator(`.cm-showcase-motion__action[data-action=${action}]`).getAttribute("aria-pressed"), "true");
-    }
+    // One small key (DEX_ONE_VIEW_KEY_20261219): the illustration <-> the idle seen from above, at one size, with no other control.
+    const key = page.locator(".cm-showcase-toggle");
+    const keyState = () => page.evaluate(() => { const el = document.querySelector(".cm-showcase-toggle"), hit = el.getBoundingClientRect(),
+      pill = el.querySelector(".cm-showcase-toggle__pill").getBoundingClientRect();
+      return { view: document.querySelector(".cm-dex-hero").dataset.view, name: el.innerText.trim(), pill: [pill.width, pill.height], hit: [hit.width, hit.height],
+        hero: document.querySelector(".cm-dex-hero").getBoundingClientRect().width }; });
+    const portraitKey = await keyState();
+    assert.equal(await page.locator(".cm-dex-hero button").count(), 1, "one key on the picture");
+    assert.equal(portraitKey.view, "portrait", "the illustration shows first");
+    assert.ok(portraitKey.pill[0] < portraitKey.hero * 0.65 && portraitKey.pill[1] <= 32, `a small key (${portraitKey.pill})`);
+    assert.ok(Math.min(...portraitKey.hit) >= 44, "with a full touch target");
+    await key.click();
+    await page.locator(".cm-showcase-motion .cm-sprite__body").waitFor({ timeout: 30000 });
+    const motionKey = await keyState();
+    assert.equal(motionKey.view, "motion");
+    assert.notEqual(motionKey.name, portraitKey.name, "the key names the picture a press brings");
+    assert.deepEqual(motionKey.pill, portraitKey.pill, "the key keeps its size");
+    assert.equal(await page.locator(".cm-showcase-motion button, .cm-showcase-motion__controls").count(), 0, "idle only");
     // One packed cell on the pad -- never the page strip ("four in a row"), never floating (2026-10-29).
     const cell = await page.evaluate(() => {
       const sprite = document.querySelector(".cm-showcase-motion .cm-sprite"), body = sprite.querySelector(".cm-sprite__body");
       const pad = document.querySelector(".cm-showcase-motion__pad").getBoundingClientRect(), box = body.getBoundingClientRect();
       const s = sprite.getBoundingClientRect(), below = parseFloat(sprite.style.getPropertyValue("--cm-sprite-below")) || 0;
       return { sprites: document.querySelectorAll(".cm-showcase-motion .cm-sprite").length, cellW: box.width, spriteW: s.width,
-        footY: s.bottom - below, padY: pad.top + pad.height / 2, label: document.querySelector(".cm-showcase-toggle__option[data-view=motion]").textContent };
+        footY: s.bottom - below, padY: pad.top + pad.height / 2, label: document.querySelector(".cm-showcase-toggle").textContent };
     });
     assert.equal(cell.sprites, 1, "one partner in the viewer");
     assert.ok(cell.cellW <= cell.spriteW + 1, "the body shows one packed cell, inside the drawn bounds");
     assert.ok(Math.abs(cell.footY - cell.padY) <= 3, `the feet stand on the pad's centre (${cell.footY} vs ${cell.padY})`);
-    assert.doesNotMatch(cell.label, /\p{Extended_Pictographic}|[.,]/u, "the motion toggle has no emoji or stray punctuation");
+    assert.doesNotMatch(cell.label, /\p{Extended_Pictographic}|[.,]/u, "the key has no emoji or stray punctuation");
     await page.screenshot({ path: path.join(output, "motion.png") });
 
     // Evolution: the shared runner in preview mode; tap settles, tap leaves.
@@ -103,15 +112,14 @@ function countContexts() {
     await page.locator(".cm-showcase__close").click();
 
     for (let round = 0; round < rounds; round++) {
-      await page.locator(".cm-showcase-toggle__option[data-view=portrait]").click();
-      await page.locator(".cm-showcase-toggle__option[data-view=motion]").click();
-      await page.locator(".cm-showcase-motion__turn").click();
-      await page.locator(".cm-showcase-motion__action[data-action=attack]").click();
+      await key.click();
+      await key.click();
       await evolution.click();
       await page.waitForTimeout(400 + (round % 4) * 250);
       await page.locator(".cm-showcase__close").click();
     }
-    await page.locator(".cm-showcase-toggle__option[data-view=portrait]").click();
+    await key.click();
+    assert.equal((await keyState()).view, "portrait");
     const settled = await page.evaluate(() => ({
       gl: globalThis.__showcaseGl.created,
       sandboxes: document.querySelectorAll(".cm-showcase").length,
@@ -138,7 +146,8 @@ function countContexts() {
         await page.locator(".cm-showcase__note:not([hidden])").waitFor({ timeout: 6000 });
         locked = await page.evaluate(() => ({ note: document.querySelector(".cm-showcase__note").textContent,
           colourArt: document.querySelectorAll(".cm-showcase__stage img").length }));
-        assert.match(locked.note, /🔒/);
+        assert.ok(locked.note.trim());
+        assert.equal(await page.locator('.cm-showcase__note img[aria-hidden="true"][src$="/lock.webp"]').count(), 1);
         assert.equal(locked.colourArt, 0, "an encrypted preview shows no colour art");
         await page.screenshot({ path: path.join(output, "encrypted.png") });
         await page.locator(".cm-showcase__close").click();

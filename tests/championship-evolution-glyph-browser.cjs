@@ -4,7 +4,8 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {playOpening}=require('./championship-browser-opening.cjs');
-const base='https://orochi771127.github.io/championship-2026/';
+const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
+const base=PUBLIC_PLAYTEST_BASE;
 const root=path.resolve(process.env.CHAMPIONSHIP_QA_ARTIFACT||'dist/github-playtest');
 const output=path.resolve(process.env.CHAMPIONSHIP_QA_OUTPUT||'.tmp/evolution-glyphs-20261013/browser');
 const key='championshipModernSave:v1';

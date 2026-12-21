@@ -8,7 +8,7 @@ import { appendOriginalCaptureFrame } from '../presentation/originalCaptureFrame
 // requests the existing app's result-to-Home save transaction.
 
 import { PRODUCT_GIVEN_NAME_MAX_LENGTH } from "./championshipRaisingProduction.js";
-import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES } from "./vs2PresentationAuthority.js";
+import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES, developerPresentation } from "./vs2PresentationAuthority.js";
 import { playReveal } from "../presentation/ceremony/ceremonyRunner.js";
 import { createActionPortrait } from "../presentation/juicy/actionPortrait.js";
 import { syncVitalPercent } from "../contracts/productSyncLevel.js";
@@ -24,13 +24,7 @@ function element(tag, className, text) {
 }
 
 function presentationMode() {
-  try {
-    return new URLSearchParams(globalThis.location?.search ?? "").get("presentation") === "developer"
-      ? VS2_PRESENTATION_MODES.DEVELOPER
-      : VS2_PRESENTATION_MODES.PLAYER;
-  } catch {
-    return VS2_PRESENTATION_MODES.PLAYER;
-  }
+  return developerPresentation() ? VS2_PRESENTATION_MODES.DEVELOPER : VS2_PRESENTATION_MODES.PLAYER;
 }
 
 /**

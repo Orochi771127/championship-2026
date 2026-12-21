@@ -19,7 +19,7 @@
       "statusCode": 0,
       "names": [
         "電弧針",
-        "Arc needle"
+        "Arc Needle"
       ]
     },
     {
@@ -35,7 +35,7 @@
       "statusCode": 0,
       "names": [
         "雷芒扇",
-        "Arc fan"
+        "Arc Fan"
       ]
     },
     {
@@ -51,7 +51,7 @@
       "statusCode": 0,
       "names": [
         "靜電場",
-        "Static field"
+        "Static Field"
       ]
     },
     {
@@ -67,7 +67,7 @@
       "statusCode": 0,
       "names": [
         "雷網穿刺",
-        "Arc storm"
+        "Volt Net Pierce"
       ]
     },
     {
@@ -179,7 +179,7 @@
       "statusCode": 0,
       "names": [
         "曦冕審判",
-        "Dawn Lances"
+        "Judgment of the Dawn"
       ]
     },
     {
@@ -323,7 +323,7 @@
       "statusCode": 0,
       "names": [
         "森域震波",
-        "Grove pulse"
+        "Grove Pulse"
       ]
     },
     {
@@ -387,7 +387,7 @@
       "statusCode": 0,
       "names": [
         "崩環重擊",
-        "Impact nova"
+        "Impact Nova"
       ]
     },
     {
@@ -403,7 +403,7 @@
       "statusCode": 0,
       "names": [
         "重壓彈",
-        "Impact shot"
+        "Impact Shot"
       ]
     },
     {
@@ -435,7 +435,7 @@
       "statusCode": 0,
       "names": [
         "葉刃扇",
-        "Leaf fan"
+        "Leaf Fan"
       ]
     },
     {
@@ -451,7 +451,7 @@
       "statusCode": 0,
       "names": [
         "夜幕震波",
-        "Night pulse"
+        "Night Pulse"
       ]
     },
     {
@@ -531,7 +531,7 @@
       "statusCode": 0,
       "names": [
         "芽核彈",
-        "Seed bolt"
+        "Seed Bolt"
       ]
     },
     {
@@ -547,7 +547,7 @@
       "statusCode": 0,
       "names": [
         "影核彈",
-        "Shade bolt"
+        "Shade Bolt"
       ]
     },
     {
@@ -563,7 +563,7 @@
       "statusCode": 0,
       "names": [
         "幽影領域",
-        "Shade field"
+        "Shade Field"
       ]
     },
     {
@@ -579,7 +579,7 @@
       "statusCode": 0,
       "names": [
         "暗影滑步",
-        "Shade step"
+        "Shade Step"
       ]
     },
     {
@@ -739,7 +739,7 @@
       "statusCode": 0,
       "names": [
         "潮浪",
-        "Breaker"
+        "Tidal Wave"
       ]
     },
     {
@@ -755,7 +755,7 @@
       "statusCode": 0,
       "names": [
         "藤根束縛",
-        "Vine snare"
+        "Vine Snare"
       ]
     },
     {

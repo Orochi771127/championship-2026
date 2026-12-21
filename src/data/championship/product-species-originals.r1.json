@@ -56,8 +56,8 @@
           "nameByLocale": {
             "zh-Hant": "星塵衝撞",
             "en": "Stardust Ram",
-            "ja": "スターダストラム",
-            "th": "ชนละอองดาว",
+            "ja": "スターダストタックル",
+            "th": "ละอองดาวพุ่งชน",
             "vi": "Húc Bụi Sao"
           }
         }
@@ -132,8 +132,8 @@
           "nameByLocale": {
             "zh-Hant": "星岩衝撞",
             "en": "Starstone Ram",
-            "ja": "スターストーンラム",
-            "th": "ชนหินดารา",
+            "ja": "スターストーンタックル",
+            "th": "หินดาราพุ่งชน",
             "vi": "Húc Đá Sao"
           }
         },
@@ -169,7 +169,7 @@
             "zh-Hant": "重力碎牆",
             "en": "Gravity Breaker",
             "ja": "グラビティブレイカー",
-            "th": "ทลายกำแพงแรงโน้มถ่วง",
+            "th": "แรงโน้มถ่วงทลายกำแพง",
             "vi": "Phá Tường Trọng Lực"
           }
         }
@@ -308,7 +308,7 @@
           "nameByLocale": {
             "zh-Hant": "金甲拳",
             "en": "Gilded Fist",
-            "ja": "金甲拳",
+            "ja": "黄金ナックル",
             "th": "หมัดเกราะทอง",
             "vi": "Quyền Giáp Vàng"
           }
@@ -328,7 +328,7 @@
             "en": "Gravity Wave",
             "ja": "グラビティウェーブ",
             "th": "คลื่นกระแทกแรงโน้มถ่วง",
-            "vi": "Sóng Xung Trọng Lực"
+            "vi": "Sóng Xung Kích Trọng Lực"
           }
         },
         {
@@ -452,8 +452,8 @@
           "nameByLocale": {
             "zh-Hant": "觸手輕撫",
             "en": "Tendril Touch",
-            "ja": "テンドリルタッチ",
-            "th": "สัมผัสหนวด",
+            "ja": "テンタクルタッチ",
+            "th": "หนวดลูบไล้",
             "vi": "Xúc Tu Vuốt Nhẹ"
           }
         },
@@ -489,7 +489,7 @@
             "zh-Hant": "星雲淨化",
             "en": "Nebula Cleanse",
             "ja": "ネビュラクレンズ",
-            "th": "ชำระเนบิวลา",
+            "th": "เนบิวลาชำระล้าง",
             "vi": "Thanh Tẩy Tinh Vân"
           }
         }
@@ -885,7 +885,7 @@
             "zh-Hant": "星豆彈跳",
             "en": "Star Bean Bounce",
             "ja": "スタービーンバウンド",
-            "th": "กระโดดถั่วดารา",
+            "th": "ถั่วดาราเด้งดึ๋ง",
             "vi": "Đậu Sao Bật Nhảy"
           }
         },
@@ -1028,7 +1028,7 @@
           "nameByLocale": {
             "zh-Hant": "劈啪電團",
             "en": "Crackle Orb",
-            "ja": "パチパチ電球",
+            "ja": "パチパチ電気玉",
             "th": "ลูกไฟฟ้าแปลบปลาบ",
             "vi": "Cầu Điện Lách Tách"
           }
@@ -1141,7 +1141,7 @@
             "zh-Hant": "蓄電突進",
             "en": "Charged Rush",
             "ja": "チャージラッシュ",
-            "th": "พุ่งชาร์จไฟ",
+            "th": "ชาร์จไฟพุ่งชน",
             "vi": "Lao Tích Điện"
           }
         }
@@ -1215,7 +1215,7 @@
           "donorMoveRecord": 173,
           "nameByLocale": {
             "zh-Hant": "雷牙咬",
-            "en": "Thunder Fang",
+            "en": "Volt Bite",
             "ja": "サンダーファング",
             "th": "เขี้ยวสายฟ้า",
             "vi": "Nanh Sấm"
@@ -1236,7 +1236,7 @@
             "en": "Bolt Assault",
             "ja": "ボルトアサルト",
             "th": "จู่โจมความเร็วสายฟ้า",
-            "vi": "Đột Kích Tốc Sấm"
+            "vi": "Đột Kích Tia Chớp"
           }
         },
         {
@@ -1253,7 +1253,7 @@
             "zh-Hant": "狼群雷陣",
             "en": "Pack Storm",
             "ja": "パックストーム",
-            "th": "ค่ายสายฟ้าฝูงหมาป่า",
+            "th": "ค่ายกลสายฟ้าฝูงหมาป่า",
             "vi": "Lôi Trận Bầy Sói"
           }
         }
@@ -1362,7 +1362,7 @@
             "en": "Bolt Blade Fist",
             "ja": "雷刃拳",
             "th": "หมัดใบมีดสายฟ้า",
-            "vi": "Quyền Lôi Nhận"
+            "vi": "Cú Đấm Lưỡi Sét"
           }
         },
         {
@@ -1395,10 +1395,10 @@
           "donorMoveRecord": null,
           "nameByLocale": {
             "zh-Hant": "萬伏雷刃",
-            "en": "Megavolt Edge",
+            "en": "10,000-Volt Blade",
             "ja": "メガボルトエッジ",
             "th": "ใบมีดสายฟ้าหมื่นโวลต์",
-            "vi": "Lôi Nhận Vạn Vôn"
+            "vi": "Lưỡi Sét Vạn Vôn"
           }
         }
       ],
@@ -1472,9 +1472,9 @@
           "nameByLocale": {
             "zh-Hant": "霸狼撲",
             "en": "Overlord Pounce",
-            "ja": "覇狼撲",
-            "th": "ตะครุบราชาหมาป่า",
-            "vi": "Bá Lang Vồ"
+            "ja": "覇狼の猛襲",
+            "th": "ราชาหมาป่าตะครุบ",
+            "vi": "Cú Vồ Sói Vương"
           }
         },
         {
@@ -1489,7 +1489,7 @@
           "donorMoveRecord": null,
           "nameByLocale": {
             "zh-Hant": "神雷風暴",
-            "en": "Divine Storm",
+            "en": "Divine Thunderstorm",
             "ja": "神雷ストーム",
             "th": "พายุสายฟ้าเทพ",
             "vi": "Bão Thần Lôi"
@@ -1509,8 +1509,8 @@
             "zh-Hant": "雷光翼斬",
             "en": "Lightwing Slash",
             "ja": "雷光翼斬",
-            "th": "ฟันปีกสายฟ้า",
-            "vi": "Lôi Quang Dực Trảm"
+            "th": "ปีกสายฟ้าฟาดฟัน",
+            "vi": "Cánh Sét Chém"
           }
         },
         {
@@ -1527,8 +1527,8 @@
             "zh-Hant": "天雷審判",
             "en": "Heaven's Verdict",
             "ja": "天雷審判",
-            "th": "พิพากษาสายฟ้าสวรรค์",
-            "vi": "Thiên Lôi Thẩm Phán"
+            "th": "สายฟ้าสวรรค์พิพากษา",
+            "vi": "Thiên Lôi Phán Quyết"
           }
         }
       ],
@@ -1569,7 +1569,7 @@
           "nameByLocale": {
             "zh-Hant": "機甲龍顎",
             "en": "Mecha Jaw",
-            "ja": "機甲竜顎",
+            "ja": "メカドラゴンバイト",
             "th": "กรามมังกรจักรกล",
             "vi": "Hàm Rồng Cơ Giáp"
           }
@@ -1589,7 +1589,7 @@
             "en": "Twin Railguns",
             "ja": "ツインレールガン",
             "th": "ปืนเรลคู่บนหลัง",
-            "vi": "Song Pháo Ray Lưng"
+            "vi": "Song Pháo Điện Từ"
           }
         },
         {
@@ -1604,10 +1604,10 @@
           "donorMoveRecord": null,
           "nameByLocale": {
             "zh-Hant": "分節尾刃",
-            "en": "Segment Tail Blade",
-            "ja": "分節尾刃",
+            "en": "Segmented Tail Blade",
+            "ja": "セグメントテイル",
             "th": "ใบมีดหางข้อต่อ",
-            "vi": "Đuôi Lưỡi Phân Đốt"
+            "vi": "Đuôi Kiếm Đốt Nối"
           }
         }
       ],
@@ -1648,7 +1648,7 @@
           "nameByLocale": {
             "zh-Hant": "兩指龍爪",
             "en": "Twin-Claw Rake",
-            "ja": "二指竜爪",
+            "ja": "ツインドラゴンクロー",
             "th": "กรงเล็บมังกรสองนิ้ว",
             "vi": "Long Trảo Song Chỉ"
           }
@@ -1668,7 +1668,7 @@
             "en": "Arm Railgun",
             "ja": "右腕レールガン",
             "th": "ปืนเรลแขนขวา",
-            "vi": "Pháo Ray Tay Phải"
+            "vi": "Pháo Điện Từ Tay Phải"
           }
         },
         {
@@ -1686,7 +1686,7 @@
             "en": "Railgun Barrage",
             "ja": "ツインレール斉射",
             "th": "ระดมยิงปืนเรลคู่",
-            "vi": "Song Pháo Ray Tề Xạ"
+            "vi": "Song Pháo Điện Từ Bắn Đồng Loạt"
           }
         },
         {
@@ -1702,9 +1702,9 @@
           "nameByLocale": {
             "zh-Hant": "胸甲琥珀光",
             "en": "Amber Core Ray",
-            "ja": "胸甲琥珀光",
+            "ja": "アンバーブラスト",
             "th": "แสงอำพันเกราะอก",
-            "vi": "Hổ Phách Quang Giáp Ngực"
+            "vi": "Tia Hổ Phách Giáp Ngực"
           }
         }
       ],

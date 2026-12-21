@@ -1577,7 +1577,7 @@ test("phase 15 / Combat Wave 4: STREAM_BEAM mouth/hand energy conduit in PixelFX
 
   // 2) Dramatic KO slow-mo finisher & time-scale integration
   assert.ok(sceneSrc.includes("koSlowMo = Math.max(koSlowMo, isFinalKo ? 0.44 : 0.22)"), "RIVAL_KO triggers dramatic slow-motion finisher");
-  assert.ok(sceneSrc.includes("return hitStop > 0 && relayMode && !reducedMotion ? 0 : koSlowMo > 0 ? koSlowMoScale : 1; }"), "scene exposes getTimeScale(): whole-field hit-stop, then ticker slow-mo");
+  assert.ok(sceneSrc.includes("return hitStop > 0 && relayMode && !reducedMotion ? 0 : koSlowMo > 0 ? koSlowMoScale : 1;"), "scene exposes getTimeScale(): whole-field hit-stop, then ticker slow-mo");
   assert.ok(screenSrc.includes("const timeScale = scene.getTimeScale?.() ?? 1;"), "dataArenaScreen applies scene timeScale during PLAY");
 
   // 3) Live-QA CSS fixes: narrow portrait wide preset + landscape leftHand specificity override
@@ -1724,6 +1724,8 @@ test("phase 18 / Combat Wave 8: All 324 PB-Rank moves across 10 Canonical Elemen
     PB324_ELEMENTS, PB324_ELEMENT_META, PB324_MOVES, PB324_BY_ID, PB324_BY_ELEMENT,
     isPb324MoveId, pb324Move, pb324ToRelayMove, pb324MoveName, pb324MoveDesc
   } = await import("../src/championship/modes/dataArena/dataArenaPb324Catalog.js");
+  const { PB324_MOVE_NAMES_I18N, PB324_DESC_I18N } = await import("../src/championship/text/dataArenaPb324Text.js");
+  for (const locale of ["en", "ja", "th", "vi"]) assert.equal(new Set(Object.values(PB324_MOVE_NAMES_I18N[locale])).size, PB324_MOVES.length, `${locale} move names are unique`);
   const { RELAY_LOADOUTS, relayKit, relayMove, relayMoveElement, relayEffectStyle } = await import("../src/championship/modes/dataArena/dataArenaRelay.js");
   const { RELAY_ROSTER } = await import("../src/championship/modes/dataArena/dataArenaRelayRoster.js");
 
@@ -1787,7 +1789,8 @@ test("phase 18 / Combat Wave 8: All 324 PB-Rank moves across 10 Canonical Elemen
     assert.ok(spec.pb324 === m, `${m.id} attaches pb324 metadata`);
     assert.ok(relayMoveElement(m.id), `${m.id} resolves relayMoveElement`);
     assert.ok(relayEffectStyle(m.id)?.tint !== undefined, `${m.id} resolves relayEffectStyle`);
-    assert.ok(pb324MoveName(m.id, "zh-Hant") === m.nameZh && pb324MoveName(m.id, "en") === m.nameEn);
+    assert.ok(pb324MoveName(m.id, "zh-Hant") === m.nameZh && ["en", "ja", "th", "vi"].every((locale) => PB324_MOVE_NAMES_I18N[locale][m.id] === pb324MoveName(m.id, locale)));
+    for (const locale of ["en", "ja", "th", "vi"]) assert.ok(PB324_DESC_I18N[m.descZh]?.[locale] && pb324MoveDesc(m.id, locale).endsWith(PB324_DESC_I18N[m.descZh][locale]), `${m.id} ${locale} says what the Chinese line says`);
     assert.ok(pb324MoveDesc(m.id, "zh-Hant").includes(`[${PB324_ELEMENT_META[m.element].zh}]`));
     assert.ok(pb324ToRelayMove(m.id));
     assert.ok(pb324Move(m.id));

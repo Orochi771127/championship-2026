@@ -2,11 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {validateBattleEffectArt} from '../../tools/authoring/legacy-render/battleEffectArt.mjs';
-import {validateRaisingFeedbackArt} from '../../tools/authoring/legacy-render/raisingFeedbackArt.mjs';
+import {validateRaisingFeedbackArt,originalRanchReactionCells} from '../../tools/authoring/legacy-render/raisingFeedbackArt.mjs';
 import {validateHuntFeedbackArt,originalHuntMeatCells,originalHuntPlacedCells,originalHuntPlacedSequences} from '../../tools/authoring/legacy-render/huntFeedbackArt.mjs';
 import {validateBattleAudio} from '../../tools/authoring/legacy-render/battleAudioPresentation.mjs';
 import {validateOriginalSharedVfx} from '../../tools/authoring/legacy-render/originalSharedVfxReview.mjs';
 import {PUBLIC_RENDER_KINDS,publicRenderId,validatePublicRenderDescriptor} from '../../src/championship/presentation/publicRenderDescriptors.js';
+import {isConfiguredPublicSitePolicy} from './public-site-policy.mjs';
 
 export const PUBLIC_RENDER_RECIPE='docs/contracts/championship/PUBLIC_RENDER_SOURCES.v1.json';
 export const PUBLIC_RENDER_FIELDS=['schemaVersion','kind','assetId','image','cells','banks','sounds','timing','blend','pixelsPerNativePixel','localizedText','schema','bankId','sequences','selection','source','sets','zh-Hant','ja','en','family','itemIndex','id','playbackMode','loopStartFrame','frames','cell','ticks','durationTicks','totalTicks','src','sha256','width','height','scaleMode','origin','frame','blank','rgbaSha256','rasterWidth','rasterHeight','displayScale','art','soundId','channels','sampleRate','sampleFrames','loop'];
@@ -23,7 +24,7 @@ export function projectPublicRenderSources({root,input,index}){
  const read=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
  const recipe=read(PUBLIC_RENDER_RECIPE),policy=read('src/data/championship/public-playtest.r1.json');
  if(recipe.schemaVersion!==1||recipe.policyId!==policy.id||policy.status!=='OWNER_AUTHORIZED_PUBLIC_PLAYTEST'
-  ||policy.origin!=='https://orochi771127.github.io'||policy.basePath!=='/championship-2026/')throw Error('PUBLIC_RENDER_SOURCE_POLICY');
+  ||!isConfiguredPublicSitePolicy(root,policy))throw Error('PUBLIC_RENDER_SOURCE_POLICY');
  const approved=new Map(input.publicPlaytest.files.map(row=>[row.path,row.sha256]));
  const sources=new Map();
  for(const item of recipe.sources){
@@ -47,9 +48,12 @@ export function projectPublicRenderSources({root,input,index}){
   }else validators[role](source,index);
   const value={schemaVersion:1,kind:PUBLIC_RENDER_KINDS[role],assetId:publicRenderId(role)};
   if(role==='battle-effects'){
-   value.image=image(source.image);value.cells=source.cells.map(cell);mediaImage(value.image);
+   // Numbers only (REFERENCE_ATLAS_UNPUBLISHED_20261217): every cell is drawn by the game's own art, so the
+   // reference picture is neither named nor published. A cell keeps its size and origin, not its place in the atlas.
+   value.cells=source.cells.map(row=>{const own=cell(row);return {...own,frame:[0,0,own.frame[2],own.frame[3]]};});
   }else if(role==='raising-feedback'){
-   value.cells=source.cells.filter(row=>row.cell<=36||row.cell>=144&&row.cell<=154).map(cell);
+   // The reference bank is only the authoring record; every picture is this game's own.
+   value.cells=originalRanchReactionCells(sources.get('ranch-reactions'),index).map(cell);
    value.cells.forEach(mediaImage);
   }else if(role==='hunt-feedback'){
    value.banks=source.banks.map(bank=>{

@@ -33,10 +33,27 @@
 .wm-minimap { display: block; width: clamp(100px, calc(13 * var(--cm-vw, 1vw)), 164px); height: clamp(100px, calc(13 * var(--cm-vw, 1vw)), 164px); image-rendering: pixelated; }
 .wm-zone-name { padding: 3px 10px; border: 2px solid var(--ax-ink); border-radius: 999px; background: var(--ax-paper); color: var(--ax-ink);
   font-size: clamp(12px, calc(1.4 * var(--cm-vw, 1vw)), 14px); box-shadow: 0 3px 0 var(--ax-ink); white-space: nowrap; }
+/* The world map's money is Bits: wherever an amount stands, the game's own coin picture stands before it
+   (worldCoinMark.js). Doubled class: the keys, wares and cards here size every picture they hold. */
+img.wm-bit.wm-bit { display: inline-block; width: 1.2em; height: 1.2em; margin: 0 0.15em 0 0; vertical-align: -0.24em; object-fit: contain; pointer-events: none; }
+.cm-hunt-gate__count img.wm-bit.wm-bit { width: 0.8em; height: 0.8em; margin-right: 0.08em; vertical-align: -0.06em; }
 .wm-coins--pop { animation: wm-coin-pop 260ms var(--ax-spring); }
 @keyframes wm-coin-pop { 0% { transform: scale(1); } 35% { transform: scale(1.28) rotate(-4deg); } 100% { transform: scale(1); } }
 .wm-coins { padding: 3px 10px; border: 2px solid var(--ax-ink); border-radius: 999px; background: var(--ax-ink); color: var(--ax-yellow);
   font-size: clamp(12px, calc(1.4 * var(--cm-vw, 1vw)), 14px); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Who is left on the trip (WORLD_SIXTEEN_20261218): two heads and "12/16"; a drop bumps it red for a moment. */
+.wm-left { display: inline-flex; align-items: center; gap: 1px; padding: 3px 10px; border: 2px solid var(--ax-ink); border-radius: 999px; background: var(--ax-paper); color: var(--ax-ink);
+  font-size: clamp(12px, calc(1.4 * var(--cm-vw, 1vw)), 14px); font-variant-numeric: tabular-nums; box-shadow: 0 3px 0 var(--ax-ink); white-space: nowrap; }
+.wm-left[hidden] { display: none; }
+.wm-left b { font-weight: inherit; }
+.wm-left__mark { position: relative; display: inline-block; width: 1.25em; height: 1em; margin-right: 0.3em; }
+.wm-left__mark::before, .wm-left__mark::after { content: ""; position: absolute; bottom: 0; width: 0.62em; height: 0.44em; border-radius: 0.34em 0.34em 0.08em 0.08em; background: currentColor;
+  box-shadow: 0 -0.5em 0 -0.09em currentColor; }
+.wm-left__mark::before { left: 0; opacity: .55; }
+.wm-left__mark::after { right: 0; }
+.wm-left--drop { animation: wm-left-drop 420ms var(--ax-spring); }
+@keyframes wm-left-drop { 0% { transform: scale(1); } 30% { transform: scale(1.26) rotate(3deg); background: var(--ax-red); color: #fff; } 100% { transform: scale(1); } }
 
 /* ---- Command dock: arcade keys (structure from .cm-arcade-key in ui/arcade.css) ------------- */
 .wm-root .wm-btn { pointer-events: auto; padding: 0 16px; font-family: var(--font-ui); font-size: clamp(14px, calc(1.5 * var(--cm-vw, 1vw)), 16px); }
@@ -58,6 +75,14 @@
 .wm-extract__keys { display: flex; gap: 12px; }
 .wm-root .wm-btn--bank.cm-arcade-key { --key-face: var(--ax-green); --key-shade: var(--ax-green-sh); padding: 0 22px; }
 .wm-end--home b { background: var(--ax-green); }
+/* ✕ mid-trip: the trip waits on a card that says what is carried; the red key says what leaving costs. */
+.wm-leave:not([hidden]) { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; padding: 16px; pointer-events: auto;
+  background: rgba(20, 20, 31, .62) var(--ax-dots-light); }
+.wm-leave__card:where(:not([hidden])) { display: grid; gap: 14px; justify-items: center; padding: 16px 18px; border: var(--ax-border); border-radius: var(--r-card);
+  background: var(--ax-paper); color: var(--ax-ink); box-shadow: var(--ax-hl), 0 6px 0 var(--ax-ink); animation: ax-pop 380ms var(--ax-spring) both; }
+.wm-leave__card b { font-size: calc(18px * var(--text-scale-hud, 1)); }
+.wm-leave__keys { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.wm-root .wm-leave__keys .wm-btn.cm-arcade-key { min-height: 48px; white-space: nowrap; }
 /* Dodge: the big key under the right thumb, a sweep while it cools. Recall: a smaller key, a ring while it runs. */
 .wm-root .wm-btn--dodge.cm-arcade-key, .wm-root .wm-btn--recall.cm-arcade-key { position: relative; padding: 0; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 0; line-height: 1; }
 .wm-root .wm-btn--dodge.cm-arcade-key { --key-face: var(--ax-cyan); --key-shade: var(--ax-cyan-sh); width: clamp(84px, calc(8 * var(--cm-vw, 1vw)), 100px); height: clamp(84px, calc(8 * var(--cm-vw, 1vw)), 100px); font-size: clamp(14px, calc(1.5 * var(--cm-vw, 1vw)), 16px); }
@@ -95,7 +120,7 @@
    minimap instead of under it, where the burst key covered them on a 390px-tall screen. */
 @media (orientation: landscape) and (max-height: 500px) {
   .wm-corner:not([hidden]) { display: grid; grid-template-columns: auto auto; align-items: start; justify-items: end; column-gap: 8px; row-gap: 6px; }
-  .wm-corner > .wm-minimap-key { grid-column: 2; grid-row: 1 / span 3; }
+  .wm-corner > .wm-minimap-key { grid-column: 2; grid-row: 1 / span 4; }
   .wm-corner > :not(.wm-minimap-key) { grid-column: 1; }
   .wm-actions { gap: 10px; }
 }
@@ -343,11 +368,41 @@
 .wm-soak th, .wm-soak td { padding: 3px 4px; border-bottom: 1px solid rgba(20, 20, 31, .2); text-align: right; }
 .wm-soak .wm-btn { margin-top: 10px; width: 48px; }
 
+/* ---- The way in: 16 seats fill (WORLD_SIXTEEN_20261218, worldLobby.js) --------------------------------- */
+.wm-lobby { position: absolute; inset: 0; z-index: 6; display: grid; align-content: center; justify-items: center; gap: 16px; pointer-events: auto;
+  padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  background: var(--ax-stage); color: #fff; font-family: var(--font-ui); animation: wm-lobby-in 200ms ease-out both; }
+@keyframes wm-lobby-in { from { opacity: 0; } to { opacity: 1; } }
+.wm-lobby__head { display: flex; align-items: center; gap: 12px; }
+.wm-lobby__title { font-size: calc(24px * var(--text-scale-hud, 1)); font-weight: inherit; text-shadow: 0 3px 0 var(--ax-ink); }
+.wm-lobby__count { padding: 3px 14px; border: var(--ax-border); border-radius: 999px; background: var(--ax-paper); color: var(--ax-ink); font-size: calc(20px * var(--text-scale-hud, 1));
+  font-variant-numeric: tabular-nums; box-shadow: var(--ax-hl), 0 4px 0 var(--ax-ink); transition: background 160ms ease-out; }
+.wm-lobby__count b { font-weight: inherit; }
+.wm-lobby[data-full="true"] .wm-lobby__count { background: var(--ax-yellow); animation: wm-lobby-full 420ms var(--ax-spring); }
+@keyframes wm-lobby-full { 0% { transform: scale(1); } 40% { transform: scale(1.3) rotate(-3deg); } 100% { transform: scale(1); } }
+.wm-lobby__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; width: min(100%, 420px); }
+.wm-lobby__seat { display: grid; justify-items: center; gap: 4px; min-width: 0; }
+.wm-lobby__face { display: block; width: clamp(48px, calc(15 * var(--cm-vw, 1vw)), 64px); aspect-ratio: 1; border: 3px dashed rgba(255, 255, 255, .32); border-radius: 50%;
+  background-color: rgba(255, 255, 255, .06); background-repeat: no-repeat; background-size: 400% 400%; image-rendering: pixelated; animation: wm-lobby-wait 1100ms var(--ease-loop) infinite; }
+@keyframes wm-lobby-wait { 0%, 100% { opacity: .45; } 50% { opacity: .9; } }
+.wm-lobby__name { display: block; max-width: 100%; height: 1.25em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(12px * var(--text-scale-hud, 1)); line-height: 1.25; color: #fff;
+  text-shadow: 0 2px 0 var(--ax-ink); }
+.wm-lobby__seat[data-taken="true"] .wm-lobby__face { border: var(--ax-border); background-color: var(--ax-paper); box-shadow: var(--ax-hl), 0 4px 0 var(--ax-ink); opacity: 1; animation: ax-pop 340ms var(--ax-spring) both; }
+.wm-lobby__seat[data-own="true"] .wm-lobby__face { background-color: var(--ax-yellow); }
+.wm-lobby__seat[data-own="true"] .wm-lobby__name { color: var(--ax-yellow); }
+/* Phones held sideways: two rows of eight, so the board fits a 390px-tall screen. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .wm-lobby { gap: 10px; }
+  .wm-lobby__grid { grid-template-columns: repeat(8, minmax(0, 1fr)); width: min(100%, 720px); }
+  .wm-lobby__face { width: clamp(44px, calc(6.4 * var(--cm-vw, 1vw)), 58px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .wm-lobby, .wm-lobby__face, .wm-lobby__seat[data-taken="true"] .wm-lobby__face, .wm-lobby[data-full="true"] .wm-lobby__count { animation: none; }
   .wm-curtain::before, .wm-curtain::after, .wm-danger s { transition: none; }
-  .wm-coins--pop { animation: none; }
+  .wm-coins--pop, .wm-left--drop { animation: none; }
   .wm-root .wm-btn--burst[data-phase="READY"], .wm-extract { animation: none; }
-  .wm-warn, .wm-overview__map, .wm-end b { animation: none; }
+  .wm-warn, .wm-overview__map, .wm-end b, .wm-leave__card { animation: none; }
   .wm-pick__card, .wm-minimap-key, .wm-tamer, .wm-tamer-chip { transition: none; }
   .wm-level s, .wm-card { transition: none; }
   .wm-level--up b, .wm-feed__line, .wm-root .wm-item--urgent, .wm-root .wm-item--used, .wm-root .wm-item--new, .wm-root .wm-shake, .wm-items.wm-shake, .wm-card[data-state="READY"] { animation: none; }

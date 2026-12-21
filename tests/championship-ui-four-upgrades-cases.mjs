@@ -86,8 +86,8 @@ test("a journal line never shows an internal code, even from a log that was neve
 test("the stroll name generator prefers the nickname, then the catalog name, never the code", () => {
   const app = fs.readFileSync(new URL("../src/championship/app/championshipStandaloneApp.js", import.meta.url), "utf8");
   const partnerName = app.slice(app.indexOf("function partnerName(id)"), app.indexOf("function partnerReading("));
-  assert.match(partnerName, /localizeSpeciesCodes\(entry\?\.displayName/);
-  assert.match(partnerName, /speciesNameForId\(entry\.speciesId\)/);
+  // raisingDisplayName: the nickname, else the species name in the display language.
+  assert.match(partnerName, /localizeSpeciesCodes\(raisingDisplayName\(entry\)\)/);
   assert.doesNotMatch(partnerName, /speciesDisplayName/);
   assert.match(app, /raising = repairStrollLogNames\(candidate\.production\);/);
 });
@@ -204,18 +204,20 @@ test("the hunt view keeps every hook the gates use and routes deploys through th
 // ---- task 2: rift observation chart and the dedicated stage ------------------
 test("the chart data is pure, every node's copy exists in five locales, and chapters resolve", () => {
   const text = fs.readFileSync(new URL("../src/championship/data/storyRiftMap.js", import.meta.url), "utf8");
-  assert.doesNotMatch(text, /^\s*import\s/m); assert.doesNotMatch(text, /https?:|localStorage|fetch\(|Math\.random/);
-  assert.deepEqual(STORY_RIFT_MAP_LOCALES, ["zh-Hant", "en", "ja", "th", "vi"]);
+  // Its one import derives the Simplified copy from the Traditional one.
+  assert.deepEqual(text.match(/^[ \t]*import\s.*$/gm), ['import { withHans } from "../text/zhHans.js";']); assert.doesNotMatch(text, /https?:|localStorage|fetch\(|Math\.random/);
+  assert.deepEqual(STORY_RIFT_MAP_LOCALES, ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]);
   const keys = Object.keys(STORY_RIFT_MAP_COPY["zh-Hant"]).sort();
   for (const locale of STORY_RIFT_MAP_LOCALES) assert.deepEqual(Object.keys(STORY_RIFT_MAP_COPY[locale]).sort(), keys, locale);
   for (const node of STORY_RIFT_MAP_NODES) {
     // Story-theater nodes (2026-11-11) read their titles from the story-theater copy.
+    if (node.chapterId === "chapter1-first-rift") { assert.ok(STORY_VN_CHAPTERS[node.chapterId]); continue; }
     if (node.vnChapterId) assert.ok(STORY_VN_CHAPTERS[node.vnChapterId], node.vnChapterId);
     else for (const key of [node.titleKey, node.summaryKey, node.sigilKey]) assert.ok(keys.includes(key), `${node.id}: ${key}`);
     if (node.chapterId) assert.ok(STORY_RIFT_CHAPTERS[node.chapterId], node.chapterId);
     assert.ok(node.x >= 5 && node.x <= 95 && node.y >= 5 && node.y <= 95, node.id);
   }
-  assert.deepEqual(STORY_RIFT_MAP_NODES.filter(n => n.kind === "chapter").map(n => n.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  assert.deepEqual(STORY_RIFT_MAP_NODES.filter(n => n.kind === "chapter").map(n => n.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19]); // the union hall opens after chapter 19
   assert.equal(storyRiftMapText("NUM_CHAPTER", "en", { n: 2 }), "Chapter 2");
 });
 
@@ -247,9 +249,9 @@ test("the chart opens on the chapter, shows a locked coordinate, plays a chapter
   const play = () => find(root, n => n.className === "cm-story-map__play");
   assert.equal(play().disabled, false);
   const castNames = findAll(root, n => n.className === "cm-story-map__cast-name").map(n => n.textContent);
-  assert.deepEqual(castNames, ["雜訊殘響", "亞古獸", "大會導覽 NAVI"]);
+  assert.deepEqual(castNames, ["愛醬", "亞古獸", "鄰居・毛毛", "登記員・歐蘭"]);
   click(byId("chapter2"));
-  assert.equal(play().disabled, true); assert.equal(textOf(find(root, n => n.className === "cm-story-map__detail-title")), "牠把自己的名字寫了上去");
+  assert.equal(play().disabled, true); assert.equal(textOf(find(root, n => n.className === "cm-story-map__detail-title")), "少了一筆");
   click(byId("chapter1"));
   click(play()); assert.equal(root.hidden, true, "the chart steps aside while the chapter plays");
   await new Promise(resolve => setTimeout(resolve, 0));
@@ -294,15 +296,17 @@ test("the observation log lists what was said, pauses advancing while open, and 
 });
 
 // ---- task 4: menu glyphs ------------------------------------------------------
-test("every System menu card and session key has a drawn glyph; the markup is original vector art with no URL", () => {
-  assert.deepEqual([...MENU_BADGE_GLYPH_IDS].sort(), ["backpack", "database", "journal", "medals", "story"]);
+test("every System menu card and session key has a drawn glyph; only the title sticker uses a local WebP", () => {
+  assert.deepEqual([...MENU_BADGE_GLYPH_IDS].sort(), ["backpack", "database", "journal", "medals", "story", "titles"]);
   const session = TOOLBAR_MENU_GROUPS.SYSTEM.find(group => group.id === "session").entries;
   assert.deepEqual([...MENU_PREFIX_GLYPH_IDS].sort(), [...session].sort());
   const doc = docDouble();
   for (const id of [...MENU_BADGE_GLYPH_IDS, ...MENU_PREFIX_GLYPH_IDS]) {
     const glyph = menuEntryGlyph(doc, id);
     assert.equal(glyph.getAttribute("data-placement"), MENU_BADGE_GLYPH_IDS.includes(id) ? "badge" : "prefix");
-    assert.match(glyph.innerHTML, /^<svg viewBox=/); assert.doesNotMatch(glyph.innerHTML, /https?:|xmlns|<image|href=/);
+    if (id === "titles") assert.equal(glyph.innerHTML, '<img width="32" height="32" alt="" src="assets/production/ui/ui-icons-r1/titles.webp">');
+    else assert.match(glyph.innerHTML, /^<svg viewBox=/);
+    assert.doesNotMatch(glyph.innerHTML, /https?:|xmlns|<image|href=/);
   }
   for (const id of ["hunt", "battle", "shop"]) assert.equal(menuEntryGlyph(doc, id).getAttribute("data-placement"), "destination");
   const css = fs.readFileSync(new URL("../src/championship/app/ui/arcade.css", import.meta.url), "utf8");

@@ -13,6 +13,7 @@ const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
 const { chromium, devices } = require("playwright");
 const opening = require("./championship-browser-opening.cjs");
+const { PUBLIC_PLAYTEST_DISPLAY } = require("./lib/publicPlaytestUrl.cjs");
 const WT = path.resolve(__dirname, "..");
 const URL = process.env.CHAMPIONSHIP_QA_URL;
 if (!URL) throw new Error("Set CHAMPIONSHIP_QA_URL to an isolated QA server");
@@ -86,7 +87,7 @@ async function namedQaSave() {
       dock: [...document.querySelectorAll(".cm-toolbar__community .cm-social-key")].map(k => `${k.dataset.socialId}:${k.dataset.state}:${k.tagName}`),
       overflow: document.documentElement.scrollWidth > innerWidth
     }));
-    note("menu passport strip + dock", info.providers.join() === "google,facebook,discord" && info.dock.length === 4 && !info.overflow, JSON.stringify(info));
+    note("menu passport strip + dock", info.providers.join() === "google,facebook,line,discord" && info.dock.length === 4 && !info.overflow, JSON.stringify(info));
     await shot(page, "01a-menu-passport-dock.png");
     // Bind Google in the local simulation: consent rehearsal, then the gift preview.
     await page.locator('.cm-passport-strip .cm-passport__provider[data-provider="google"]').click();
@@ -157,7 +158,7 @@ async function namedQaSave() {
     await sleep(300);
     const copyState = await page.evaluate(() => ({ status: document.querySelector('dialog[data-variant="brag"] .cm-brag-preview__status')?.textContent, manual: !document.querySelector(".cm-brag-preview__invite")?.hidden,
       invite: document.querySelector(".cm-brag-preview__invite")?.value }));
-    note("copy invite text", /\d{3} \d{3} \d{3}/.test(copyState.invite ?? "") && /orochi771127\.github\.io\/championship-2026/.test(copyState.invite ?? ""), JSON.stringify(copyState));
+    note("copy invite text", /\d{3} \d{3} \d{3}/.test(copyState.invite ?? "") && (copyState.invite ?? "").includes(PUBLIC_PLAYTEST_DISPLAY), JSON.stringify(copyState));
     await dialogAction(page, "done");
   } catch (error) { note("brag card", false, error.message); await shot(page, "fail-03-brag.png"); }
 

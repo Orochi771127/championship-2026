@@ -1,3 +1,4 @@
+import { withGameIcon } from "../presentation/uiIconArt.js";
 import { uiText } from "../text/uiText.js";
 import { TRAINING_BATTLE_STATS, TRAINING_BATTLE_STEP_POINTS, TRAINING_BUDGET } from "../contracts/productPartnerStats.js";
 import { battleMoveName } from '../text/battleMoveNames.js';
@@ -24,6 +25,7 @@ import {talentIcon} from '../presentation/talentIconArt.js';
 import {partnerCardIcon} from './ui/partnerCardIcon.js';
 import {battleGlyph,STYLE_GLYPHS} from './battleGlyphs.js';
 import { syncVitalPercent, syncBreakthroughsAt } from "../contracts/productSyncLevel.js";
+import { developerPresentation } from "./vs2PresentationAuthority.js";
 // The Digimon roster -- the original's ui/digimon_list_* scenes.
 //
 // STRUCTURE COMES FROM THE ROM SCENES, NOT FROM TASTE
@@ -78,7 +80,7 @@ const TRACED_DETAIL_ROWS = Object.freeze([
   { id: "sp2", label: "特殊技能Ⅱ", read: (entry) => specialSkillName(entry.stats?.source130) },
   { id: "num_battle", label: "戰鬥次數", read: (entry) => entry.stats?.battleCount ?? null },
   { id: "win_rate", label: "勝率", read: (entry) => entry.stats?.winPercent == null ? null : `${entry.stats.winPercent.toFixed(1)} %` },
-  { id: "digitama", label: "退化次數", read: (entry) => entry.stats?.rebirthCount ?? null },
+  { id: "digitama", label: "轉生次數", read: (entry) => entry.stats?.rebirthCount ?? null },
   { id: "gen", label: "GEN.", read: (entry) => generationName(entry.identity?.generationIndex) },
   { id: "mind", label: "性格", read: (entry) => entry.identity?.generationIndex===0?'？？？':personalityName(entry.stats?.personalityIndex) },
   // Owner 2026-10-29: the raw attribute index and family give way to the three-axis taxonomy
@@ -144,7 +146,7 @@ export function awakeningHints(form, { formName = speciesName, cageLabel = (defi
   const open = (form.rows ?? []).filter((row) => !row.met);
   const points = open.filter((row) => Array.isArray(row.cages) && row.cages.length)
     .sort((a, b) => a.current / a.value - b.current / b.value)[0];
-  if (points) hints.push({ key: "AWAKENING_HINT_CAGES", values: { cages: points.cages.slice(0, 2).map((cage) => cageLabel(cage.definition)).join("、") } });
+  if (points) hints.push({ key: "AWAKENING_HINT_CAGES", values: { cages: formatList(points.cages.slice(0, 2).map((cage) => cageLabel(cage.definition))) } });
   const battles = open.find((row) => row.id === "BATTLE_COUNT");
   if (battles) hints.push({ key: "AWAKENING_HINT_BATTLES", values: { count: battles.value - battles.current } });
   if (open.some((row) => row.id === "EVOLUTION_WIN_PERCENT")) hints.push({ key: "AWAKENING_HINT_WINS", values: {} });
@@ -175,7 +177,7 @@ export function overdriveBlock(overdrive, onToggle, enabled = true) {
   return block;
 }
 
-// The awakening path on a 成熟期's card: each form with one progress bar, a plain state and at most two hints;
+// The awakening path on a 成熟體's card: each form with one progress bar, a plain state and at most two hints;
 // energy items, the core-transcendence star, the battle form and the ranch look are one tap each.
 function appendAwakening(detail, entry, onAwakening) {
   const view = entry.awakening;
@@ -249,7 +251,7 @@ function appendAwakening(detail, entry, onAwakening) {
   }
   // Overdrive training (AWAKENING_OVERDRIVE_20261109): one switch, the core heat and where it cools.
   if (view.overdrive?.available && view.forms.some((form) => !form.learned)) cell.append(overdriveBlock(view.overdrive, (on) => act("overdrive", on), Boolean(onAwakening)));
-  // The ranch look: the usual 成熟期 or any learned form, switched at any time.
+  // The ranch look: the usual 成熟體 or any learned form, switched at any time.
   const learned = view.forms.filter((form) => form.learned).flatMap((form) => [form.form, ...(form.alternatesUnlocked ?? [])]);
   if (learned.length) {
     const looks = element("div", "cm-awakening__looks");
@@ -438,7 +440,7 @@ function appendOpenEvolutionAura(wrap, aura) {
   const signalText = aura.hasUnknown
     ? openEvolutionText("aura.unknownBadge", { count: aura.unknownCount })
     : openEvolutionText("aura.allKnown");
-  head.append(element("span", "cm-evolution-aura__signal", signalText, false));
+  head.append(withGameIcon(element("span", "cm-evolution-aura__signal", signalText, false), aura.hasUnknown ? "sparkle" : null, 16));
   const raceLabel = aura.dominantRace
     ? openEvolutionText("aura.raceValue", { race: taxonomyText(`race.${aura.dominantRace}`), points: aura.dominantRacePoints })
     : openEvolutionText("aura.raceNone");
@@ -626,7 +628,7 @@ export function appendCreatureDetail(detail, entry, { onBurstForm = null, onAwak
     group.append(term, cell);
     detail.append(group);
   }
-  // OWNER_APPROVED_ADAPTATION 2026-11-02: a 成熟期 partner's awakening path (or, without it, its burst forms).
+  // OWNER_APPROVED_ADAPTATION 2026-11-02: a 成熟體 partner's awakening path (or, without it, its burst forms).
   if (entry.awakening?.forms?.length) appendAwakening(detail, entry, onAwakening);
   else if (Array.isArray(entry.burst) && entry.burst.length) {
     const group = element("div", "cm-partner-stat cm-partner-burst");
@@ -777,7 +779,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     const note = element("p", "cm-partner-untraced",
       `${UNTRACED_DETAIL_ROWS.length} further rows the original shows are not traced yet.`);
     note.dataset.untraced = UNTRACED_DETAIL_ROWS.join(",");
-    note.hidden = new URLSearchParams(globalThis.location?.search??'').get('presentation') !== 'developer';
+    note.hidden = !developerPresentation();
     detail.append(note);
     foldPartnerDetail(detail, { open: detailMore, onToggle: (open) => { detailMore = open; } });
   }
@@ -834,7 +836,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     controls.append(button);
   }
   controls.prepend(nameEdit);
-  // OWNER_APPROVED_ADAPTATION 2026-11-02: 成熟期 no longer ages out, so rebirth is the player's choice.
+  // OWNER_APPROVED_ADAPTATION 2026-11-02: 成熟體 no longer ages out, so rebirth is the player's choice.
   const rebirth = element("button", "cm-partner-control", "轉生");
   rebirth.type = "button";
   rebirth.dataset.control = "rebirth_button";
@@ -913,7 +915,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   const REBIRTH_REFUSALS = Object.freeze({
     PARTNER_NOT_IN_RANCH: "這隻拍檔不在牧場裡，請先讓牠住進籠舍再轉生。",
     EVOLUTION_RUNNING: "牧場裡正在進化，請稍後再試。",
-    NOT_FINAL_STAGE: "只有成熟期的拍檔可以轉生。"
+    NOT_FINAL_STAGE: "只有成熟體的拍檔可以轉生。"
   });
   // The fusion panel: tick up to five same-line partners, read what the base gains, confirm once.
   const fusionPanel = element("div", "cm-partner-rename cm-partner-fusion");
@@ -945,8 +947,8 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   let fusionPicked = [], fusionExtracting = false;
   let starCeremony = null, starUpGained = 0;
   /** The supplements an extraction gives, counted: "活力飲 ×2、同步錠 ×1". */
-  const extractList = (ids) => [...(ids ?? []).reduce((counts, id) => counts.set(id, (counts.get(id) ?? 0) + 1), new Map())]
-    .map(([id, n]) => `${uiText(id)} ×${n}`).join("、");
+  const extractList = (ids) => formatList([...(ids ?? []).reduce((counts, id) => counts.set(id, (counts.get(id) ?? 0) + 1), new Map())]
+    .map(([id, n]) => `${uiText(id)} ×${n}`));
   const number = (value) => Number(value).toLocaleString("en-US");
   function closeFusion() { fusionPanel.hidden = true; fusionPicked = []; fusionExtracting = false; }
   function renderFusion() {
@@ -1031,7 +1033,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     const mature = entry?.identity?.generationIndex === 4;
     rebirth.disabled = !(onRebirth && mature);
     rebirth.dataset.state = onRebirth ? "READY" : "NOT_IMPLEMENTED";
-    rebirth.title = onRebirth && !mature ? uiText("只有成熟期的拍檔可以轉生。") : "";
+    rebirth.title = onRebirth && !mature ? uiText("只有成熟體的拍檔可以轉生。") : "";
     const fodders = entry && fusion ? fusion.candidates?.(entry.instanceId)?.fodders ?? [] : [];
     const usableCount = fodders.filter((fodder) => !fodder.refusal).length;
     const sync = entry && fusion?.sync ? fusion.sync(entry.instanceId) : null;

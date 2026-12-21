@@ -1,3 +1,4 @@
+import { withUiIcon } from "../presentation/uiIconArt.js";
 // One confirmation dialog for every screen.
 //
 // Owner 2026-09-28 asked for consistent confirmations, and two defects had one
@@ -26,7 +27,7 @@ let openDialog = null;
  * @param {string} [options.focusId] defaults to cancelId, else the first action
  * @returns {Promise<string|null>}
  */
-export function showChoiceDialog({ title, message = "", actions, cancelId = null, focusId = null, signal = null, content = null, variant = null,
+export function showChoiceDialog({ title, titleIcon = null, message = "", actions, cancelId = null, focusId = null, signal = null, content = null, variant = null,
   doc = globalThis.document } = {}) {
   if (!Array.isArray(actions) || actions.length === 0) throw new TypeError("A dialog needs at least one action");
   if (openDialog || signal?.aborted) return Promise.resolve(null);
@@ -40,7 +41,7 @@ export function showChoiceDialog({ title, message = "", actions, cancelId = null
   heading.className = "cm-dialog__title";
   heading.id = "cm-dialog-title";
   heading.textContent = title;
-  panel.append(heading);
+  panel.append(withUiIcon(heading, titleIcon, doc));
   if (message) {
     const body = doc.createElement("p");
     body.className = "cm-dialog__message";

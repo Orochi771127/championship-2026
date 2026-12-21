@@ -14,6 +14,7 @@ import threeUi from '../assets/production/public-runtime/cage-ui-three.v1.json' 
 import uiMap from '../assets/production/public-runtime/cage-ui.map.v1.json' with {type:'json'};
 import {createCageEditRuntime} from '../src/championship/cage/cageEditRuntime.js';
 import {listCageDefinitions} from '../src/championship/cage/cageCatalog.js';
+import {PUBLIC_PLAYTEST_BASE,PUBLIC_PLAYTEST_HTML,PUBLIC_LEGACY_ORIGINS} from './lib/publicPlaytestUrl.mjs';
 const local='http://127.0.0.1:8732/championship.html';
 
 test('all Shop images join native identities; cage order is not Shop order',()=>{
@@ -22,7 +23,7 @@ test('all Shop images join native identities; cage order is not Shop order',()=>
     assert.equal(c.category,r.category); assert.equal(c.itemIndex,r.itemIndex);
     assert.equal(c.subcategory,r.subcategory);
     if(r.category==='CAGES') assert.equal(c.sourceCell,r.itemIndex);
-    else {const publicArt=shopGoodsPresentation(r.shopRecordIndex,'https://orochi771127.github.io/championship-2026/'); assert.equal(publicArt.src,shopGoodsPresentation(r.shopRecordIndex,local).src); assert.equal(assembledShopArt(r.shopRecordIndex,'https://orochi771127.github.io/championship-2026/').src,c.src);}
+    else {const publicArt=shopGoodsPresentation(r.shopRecordIndex,PUBLIC_PLAYTEST_BASE); assert.equal(publicArt.src,shopGoodsPresentation(r.shopRecordIndex,local).src); assert.equal(assembledShopArt(r.shopRecordIndex,PUBLIC_PLAYTEST_BASE).src,c.src);}
   }
   assert.equal(assembledShopArt(112,local).sourceCell,15);
   assert.equal(assembledShopArt(16,local).sourceCell,12);
@@ -40,9 +41,9 @@ test('complete cells retain PNG dimensions and exact selected source bytes',()=>
 });
 test('complete cells draw on loopback and the Owner playtest URL only; invalid registration and paths fail closed',()=>{
   // Owner 2026-09-15: the approved Pages destination shows the assembled cells.
-  for(const url of ['https://orochi771127.github.io/championship-2026/','https://orochi771127.github.io/championship-2026/championship.html'])
+  for(const url of [PUBLIC_PLAYTEST_BASE,PUBLIC_PLAYTEST_HTML,...PUBLIC_LEGACY_ORIGINS.flatMap(l=>[l.base,l.html])])
     assert.equal(assembledShopArt(112,url).sourceCell,15);
-  for(const url of ['https://example.com/','file:///tmp/test',undefined,'http://orochi771127.github.io/championship-2026/',
+  for(const url of ['https://example.com/','file:///tmp/test',undefined,'http://cyberpartnergame.com/','https://cyberpartnergame.com.evil.example/','http://orochi771127.github.io/championship-2026/',
     'https://orochi771127.github.io/other-project/','https://orochi771127.github.io.evil.example/championship-2026/'])
     assert.equal(assembledShopArt(112,url),null);
   for(const alter of [m=>m.localOnly=false,m=>m.cells[0].src+='?x',m=>m.cells[0].origin=[NaN,0],m=>m.goods.pop()]) {

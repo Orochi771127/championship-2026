@@ -412,7 +412,7 @@ test('the bag explains each metal by the current rules: awakening energy on a �
   assert.match(gachaMetalNote(item('metal:emma')), /\+30%（二段 \+20%），道具最多補到 40%/);
   assert.match(gachaMetalNote(item('metal:supernova-shard')), /星核.*\+15%，道具最多補到 40%/);
   const shard = gachaMetalNote(item('metal:emma-shard'));
-  assert.match(shard, /幼年期選一條差 1～2 項條件的路線.*成熟期：注入覺醒能量 \+5%/, 'GACHA_FULL_EFFECTS_20261109: a shard waives up to two');
+  assert.match(shard, /初生體與幼生體選一條差 1～2 項條件的路線.*成熟體：注入覺醒能量 \+5%/, 'GACHA_FULL_EFFECTS_20261109: a shard waives up to two');
   assert.doesNotMatch(shard, /銘刻/, 'an R shard inscribes no bloodline');
   assert.equal(awakeningEnergySummary({kind: 'AWAKEN_ENERGY', amount: 2, percent: 60}), '覺醒能量 +2%（目前 60%）');
   assert.match(awakeningEnergySummary({kind: 'AWAKEN_ENERGY', amount: 100, fill: true, ready: true}), /到牧場點拍檔/);

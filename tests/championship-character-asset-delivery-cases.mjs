@@ -7,11 +7,14 @@ import {spawnSync} from 'node:child_process';
 import * as esbuild from 'esbuild';
 import {createCharacterAssetResolver,characterAssetSrc,characterAssetUrl,validateCharacterAssetDelivery} from '../src/championship/presentation/characterAssetDelivery.js';
 import {compileBrowserBundle} from '../scripts/lib/browser-bundle.mjs';
+import {projectPublicPlaytestRuntime} from '../scripts/project-public-ui-runtime.mjs';
+import {PUBLIC_PLAYTEST_BASE,PUBLIC_ASSET_ORIGIN,PUBLIC_LEGACY_ORIGINS} from './lib/publicPlaytestUrl.mjs';
 
 const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const version='63776034296faa32f3498f94396c0e825403a340';
-const assetBaseUrl=`https://orochi771127.github.io/cyber-partner-runtime-assets/v/${version}/`;
-const game='https://orochi771127.github.io/championship-2026/index.html?screen=ranch';
+const assetBaseUrl=`${PUBLIC_ASSET_ORIGIN}/cyber-partner-runtime-assets/v/${version}/`;
+const game=`${PUBLIC_PLAYTEST_BASE}index.html?screen=ranch`;
+const legacyGame=PUBLIC_LEGACY_ORIGINS[0]?`${PUBLIC_LEGACY_ORIGINS[0].base}index.html?screen=ranch`:null;
 const delivery={schemaVersion:1,assetPrefix:'assets/production/characters/',assetBaseUrl};
 const file='assets/production/characters/accepted-20261010/example/runtime.render.json';
 
@@ -21,18 +24,34 @@ test('source imports and ordinary builds retain full local URLs with no activati
  assert.equal(createCharacterAssetResolver(null)(file,game),file);
 });
 
-test('pinned delivery maps the approved game path and preserves relative atlas URLs',()=>{
+test('projectPublicPlaytestRuntime preserves assetOrigin and legacyOrigins for custom-domain external character delivery',()=>{
+ const policy=JSON.parse(fs.readFileSync(path.join(repo,'src/data/championship/public-playtest.r1.json'),'utf8'));
+ const projected=projectPublicPlaytestRuntime(policy);
+ const shipped=JSON.parse(fs.readFileSync(path.join(repo,'src/data/championship/public-playtest-runtime.v1.json'),'utf8'));
+ assert.deepEqual(projected,shipped);
+ assert.equal(projected.origin,'https://cyberpartnergame.com');
+ assert.equal(projected.basePath,'/');
+ assert.equal(projected.assetOrigin,'https://orochi771127.github.io');
+ assert.deepEqual(projected.legacyOrigins,[{origin:'https://orochi771127.github.io',basePath:'/championship-2026/'}]);
+ assert.doesNotThrow(()=>validateCharacterAssetDelivery(delivery));
+});
+
+test('pinned delivery maps both primary and transition legacy game paths and preserves relative atlas URLs',()=>{
  const resolve=createCharacterAssetResolver(delivery),runtime=resolve(file,game);
  assert.equal(runtime,assetBaseUrl+file);
  assert.equal(resolve(new URL(file,game).href,game),runtime);
  assert.equal(resolve(runtime,game),runtime);
+ if(legacyGame){
+  assert.equal(resolve(file,legacyGame),runtime);
+  assert.equal(resolve(new URL(file,legacyGame).href,legacyGame),runtime);
+ }
  assert.equal(new URL('main-0123456789abcdef.json',runtime).href,assetBaseUrl+file.replace('runtime.render.json','main-0123456789abcdef.json'));
  assert.equal(new URL('web-atlas-v2/'+'a'.repeat(64)+'.webp',runtime).href,assetBaseUrl+file.replace('runtime.render.json','web-atlas-v2/'+'a'.repeat(64)+'.webp'));
 });
 
 test('local handoff QA, foreign pages, portraits and unrelated assets keep their existing transport',()=>{
  const resolve=createCharacterAssetResolver(delivery);
- for(const page of ['http://127.0.0.1:8761/?animHandoff=1','http://localhost:8762/championship-2026/','https://example.com/championship-2026/','https://orochi771127.github.io/championship-20260/'])
+ for(const page of ['http://127.0.0.1:8761/?animHandoff=1','http://localhost:8762/championship-2026/','https://example.com/championship-2026/','http://cyberpartnergame.com/','https://cyberpartnergame.com.evil.example/','https://orochi771127.github.io/championship-20260/'])
   assert.equal(resolve(file,page),file);
  for(const value of ['assets/production/internal-character-review/private.png','assets/production/database-display-web-20261029/portrait.webp','src/data/championship/animation-handoff.qa-20261101.json','https://example.com/'+file])
   assert.equal(resolve(value,game),value);
@@ -50,11 +69,12 @@ test('delivery refuses mutable destinations and character path normalization tri
 test('only the explicitly configured browser bundle receives the delivery constant',async t=>{
  const base=path.join(repo,'.tmp');fs.mkdirSync(base,{recursive:true});const root=fs.mkdtempSync(path.join(base,'asset-delivery-bundle-'));
  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
- const helper='src/championship/presentation/characterAssetDelivery.js',entry='src/championship/app/main.js';
- for(const file of [helper,entry])fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});
+ const helper='src/championship/presentation/characterAssetDelivery.js',entry='src/championship/app/main.js',siteConfig='src/data/championship/public-playtest-runtime.v1.json';
+ for(const file of [helper,entry,siteConfig])fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});
  fs.copyFileSync(path.join(repo,helper),path.join(root,helper));
+ fs.copyFileSync(path.join(repo,siteConfig),path.join(root,siteConfig));
  fs.writeFileSync(path.join(root,entry),`import {characterAssetUrl} from '../presentation/characterAssetDelivery.js'; export const url=characterAssetUrl(${JSON.stringify(file)},${JSON.stringify(game)});`);
- const input={files:[entry,helper],importMap:{},browserBundle:{version:1,entry,outputDirectory:'src/championship/app/_bundled',toolVersion:esbuild.version}};
+ const input={files:[entry,helper,siteConfig],importMap:{},browserBundle:{version:1,entry,outputDirectory:'src/championship/app/_bundled',toolVersion:esbuild.version}};
  for(const [config,expected]of [[null,new URL(file,game).href],[delivery,assetBaseUrl+file]]){
   const bundle=compileBrowserBundle(root,{...input,characterAssetDelivery:config});
   const output=bundle.files.find(row=>row.path===bundle.metadata.entry);
@@ -69,7 +89,8 @@ test('every public character loading boundary uses the pinned transport without 
  const script=String.raw`
   import assert from 'node:assert/strict';import fs from 'node:fs';
   globalThis.__CM_CHARACTER_DELIVERY__=JSON.parse(process.env.TEST_CHARACTER_DELIVERY);
-  const base='https://orochi771127.github.io/championship-2026/',external=globalThis.__CM_CHARACTER_DELIVERY__.assetBaseUrl;
+  const {PUBLIC_PLAYTEST_BASE:base}=await import('./tests/lib/publicPlaytestUrl.mjs');
+  const external=globalThis.__CM_CHARACTER_DELIVERY__.assetBaseUrl;
   const calls=[],fail=async value=>{calls.push(String(value));return new Response('',{status:404});};
   const {publicCharacterConfigs}=await import('./src/championship/presentation/publicCharacterCatalog.js');
   const config=publicCharacterConfigs()[0],expected=external+config.runtimePath;

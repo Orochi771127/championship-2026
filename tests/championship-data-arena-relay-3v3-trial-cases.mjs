@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 import { computeMoveReach } from "../src/championship/modes/dataArena/dataArenaUnifiedAI.js";
-import { pb324ToRelayMove } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
+import { PB324_MOVES, pb324ToRelayMove, pbMovePlayOut } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
+import { pbActorBody } from "../src/championship/presentation/dataArena/dataArenaPbMoveScripts.js";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
 import { relaySpeciesStats, relayHitRatio, RELAY_STAT_MEDIANS } from "../src/championship/modes/dataArena/dataArenaSpeciesStats.js";
 import { RELAY_ROSTER, relayPartner } from "../src/championship/modes/dataArena/dataArenaRelayRoster.js";
@@ -413,6 +414,12 @@ test("speed: species walk at their own pace; raising (trial) speeds the walk onl
   const a = fight({ partnerId: "corona-cub" }), b = fight({ partnerId: "corona-cub", relaySpeedScale: { "corona-cub": 1.08 } });
   assert.equal(a.sim.moveInfo("pb-169").windup, b.sim.moveInfo("pb-169").windup);
   assert.equal(a.sim.moveInfo("pb-169").cooldown, b.sim.moveInfo("pb-169").cooldown);
+});
+
+test("trial controls: a 3v3 and a boss stage open in MANUAL, and one press of the mode key gives AUTO", () => {
+  const screen = fs.readFileSync(new URL("../src/championship/app/dataArenaScreen.js", import.meta.url), "utf8");
+  assert.match(screen, /let controlModePref = "MANUAL";/);
+  assert.match(screen, /current === "COMMANDER" \? "MANUAL" : "AUTO";/, "from MANUAL the next press is AUTO");
 });
 
 test("trial controls: a mode switch drops stale calls; a press on the switch frame still goes; no drift after AUTO", () => {
@@ -1155,17 +1162,18 @@ test("a move plays to its end before its caster acts: no walk, dash or guard mid
   const x0 = ctx.P.x, y0 = ctx.P.y, locked = [];
   let f = 0, released = null, freed = null, dashed = null;
   for (; f < 200 && dashed == null; f++) {
-    const busy = Boolean(ctx.P.cast || ctx.P.beam || ctx.P.burstShots || ctx.P.followThrough > 0);
+    const acting = Math.max(ctx.P.followThrough ?? 0, ctx.P.playOut ?? 0);
+    const busy = Boolean(ctx.P.cast || ctx.P.beam || ctx.P.burstShots || acting > 0);
     if (busy) locked.push(f);
     // walk the whole time; tap dash on every 6th frame while busy and once just before the play-out ends
-    const late = busy && !ctx.P.cast && ctx.P.followThrough > 0 && ctx.P.followThrough <= 0.1;
+    const late = busy && !ctx.P.cast && !ctx.P.lunge && acting > 0 && acting <= 0.1;
     ctx.sim.step({ moveX: 1, moveY: 0.5, dash: busy && (f % 6 === 0 || late) });
     for (const e of ctx.sim.drainEvents()) {
       if (e.type === "CAST_RELEASE" && released == null) released = f;
       if (e.type === "CAST_INTERRUPTED") assert.fail(`the move was cut short (${e.reason})`);
       if (e.type === "DASH") dashed = f;
     }
-    if (freed == null && released != null && !ctx.P.cast && !ctx.P.burstShots && !(ctx.P.followThrough > 0)) freed = f;
+    if (freed == null && released != null && !ctx.P.cast && !ctx.P.burstShots && !(Math.max(ctx.P.followThrough ?? 0, ctx.P.playOut ?? 0) > 0)) freed = f;
     if (dashed == null && busy) assert.ok(Math.hypot(ctx.P.x - x0, ctx.P.y - y0) < 1.5, `no walking while the move plays (frame ${f})`);
   }
   assert.ok(released != null, "the move releases");
@@ -1181,6 +1189,87 @@ test("a move plays to its end before its caster acts: no walk, dash or guard mid
   for (let k = 0; k < 5; k++) ctx.sim.step({});
   assert.ok(!ctx.sim.drainEvents().some(e => e.type === "DASH"), "a stale buffered dash does not fire");
   assert.equal(ctx.P.dashBuffer, null);
+});
+
+// Owner 2026-12-20 「在他放完招式前應該是不能移動才對啊」: the body is drawn at its target until the strike pose has been
+// held and it has hopped back. The rules know how long that takes, so nobody walks out from under its own drawing.
+const drawnAfter = (id) => { const cue = pbActorBody(id); return (cue?.strike?.hold ?? 0) + (cue?.after?.time ?? 0); };
+
+test("every PB move: the rules hold the caster exactly as long as its body is drawn acting (Owner 2026-12-20)", () => {
+  for (const { id } of PB324_MOVES)
+    assert.ok(Math.abs(pbMovePlayOut(id) - drawnAfter(id)) < 0.006, `${id}: rules ${pbMovePlayOut(id)} s, drawn ${drawnAfter(id)} s`);
+  assert.equal(pbMovePlayOut("no-such-move"), 0);
+});
+
+test("a close-range move tapped while the last one still plays out waits for the feet, it is not dropped", () => {
+  for (const long of ["pb-113", "pb-155", "pb-273"]) {
+    const ctx = fight({ controlMode: "COMMANDER" }); stage(ctx, 420);
+    const cast = playerCasts(ctx, long), { P, R } = ctx;
+    P.kit = { ...P.kit, moves: [long, "pb-029", ...P.kit.moves.slice(2)] };
+    let tapped = false, went = false;
+    for (let f = 0; f < 600 && !went; f++) {
+      const idle = f > 2 && !P.cast && !P.lunge && !P.beam && !P.burstShots && !(P.recovery > 0);
+      const tap = !tapped && idle;
+      if (tap) { assert.ok(P.playOut > 0.2, `${long}: its body is still drawn acting`); tapped = true; P.energy = 100; P.cooldowns = {}; R.x = P.x + 280; R.y = P.y; }
+      ctx.sim.step(tap ? { cast: 1, autoAim: true } : cast(f));
+      went = ctx.sim.drainEvents().some((e) => e.type === "CAST" && e.casterId === P.id && e.moveId === "pb-029");
+    }
+    assert.ok(tapped && went, `${long}: the tapped move goes once the feet are free`);
+  }
+});
+
+test("a rival called back in the middle of its move comes in free to move", () => {
+  const ctx = fight(); stage(ctx, 300);
+  const { relay } = ctx.st;
+  Object.assign(relay.rivals[1], { playOut: 1.7, followThrough: 0.4 });
+  relay.rivalSwitchCooldown = 0;
+  ctx.R.recall = { slot: 1, end: 0 };
+  ctx.st.reviewPuppetRivals = false;
+  for (let f = 0; f < 30 && relay.enemyIndex !== 1; f++) ctx.sim.step({});
+  assert.equal(relay.enemyIndex, 1, "the bench rival is in");
+  assert.ok(!(relay.rivals[1].playOut > 0) && !(relay.rivals[1].followThrough > 0));
+});
+
+test("every PB move: a pushed stick does not walk the caster before its move is fully played out (Owner 2026-12-20)", () => {
+  const path = (moveId, push) => {
+    const ctx = fight(); stage(ctx, 230);
+    const cast = playerCasts(ctx, moveId), spots = [], P = ctx.P;
+    let drawnTo = null, free = null, hurt = false;
+    for (let f = 0; f < 420 && (free == null || f < free + 24); f++) {
+      ctx.sim.step({ ...cast(f), ...(f > 0 && push ? { moveX: -0.8, moveY: 0.6 } : {}) });
+      spots.push([P.x, P.y]);
+      hurt ||= P.hitstun > 0 || P.hp <= 0;
+      // The drawing's own clock: the pose starts when the move has left the body and its rush is over.
+      if (drawnTo == null && P.action?.moveId === moveId && P.action.releasedAt != null && !P.lunge) drawnTo = f + Math.floor(drawnAfter(moveId) * 60);
+      // Some moves hold on for longer by their own rule: a volley, a beam, roots, a burrow, the run home.
+      if (free == null && drawnTo != null && f >= drawnTo && !P.burstShots && !P.beam && !(P.root > 0) && !P.burrow && !P.homeRun) free = f;
+    }
+    return { spots, drawnTo, free, hurt };
+  };
+  const slid = [], stuck = []; let played = 0;
+  for (const { id } of PB324_MOVES) {
+    const still = path(id, false), pushed = path(id, true);
+    if (still.drawnTo == null || still.hurt || pushed.hurt) continue;
+    played++;
+    const gap = (f) => Math.hypot(pushed.spots[f][0] - still.spots[f][0], pushed.spots[f][1] - still.spots[f][1]);
+    const last = Math.min(still.drawnTo, pushed.drawnTo) - 2;
+    for (let f = 0; f <= last; f++) if (gap(f) > 1.5) { slid.push(`${id} frame ${f} of ${last}`); break; }
+    if (gap(Math.min(still.spots.length, pushed.spots.length) - 1) < 8) stuck.push(id);
+  }
+  assert.ok(played > 300, `nearly every move was played (${played} of ${PB324_MOVES.length})`);
+  assert.deepEqual(slid, [], "no caster walks while its body is still drawn acting");
+  assert.deepEqual(stuck, [], "and every caster walks again right after");
+});
+
+test("a blow that staggers the caster ends its move there and then (Owner 2026-12-20)", () => {
+  const ctx = fight(); stage(ctx, 230);
+  const moveId = PB324_MOVES.map(m => m.id).filter(id => pb324ToRelayMove(id).type === "BOLT").sort((a, b) => drawnAfter(b) - drawnAfter(a))[0];
+  const cast = playerCasts(ctx, moveId);
+  for (let f = 0; f < 200 && !(ctx.P.playOut > 0.5); f++) ctx.sim.step(cast(f));
+  assert.ok(ctx.P.playOut > 0.5, "the move is being played out");
+  ctx.P.hitstun = 0.1;
+  for (let f = 0; f < 8; f++) ctx.sim.step({});
+  assert.equal(ctx.P.playOut, 0);
 });
 
 test("a burn topped up while it burns is not announced again (Owner 2026-12-12)", () => {

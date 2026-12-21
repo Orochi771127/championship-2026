@@ -38,6 +38,7 @@ import { MODE_CARD_SETS } from "./ui/modeCardSets.js";
 // sit in their own PRODUCT_AUTHORED block above the list, each a key that plays
 // the mode's three picture cards again. The host decides whether the block is there.
 
+import { developerPresentation } from "./vs2PresentationAuthority.js";
 import helpCatalog from "../../data/championship/catalogs/help-text.r1.json" with { type: "json" };
 
 export const HELP_ENTRY_COUNT = helpCatalog.recordCount;
@@ -73,7 +74,7 @@ export function createHelpView({ root, entryIndex = null, onReplayModeCards = nu
 
   const records = helpCatalog.records;
   const topics = records.filter((record) => record.kind === "topic");
-  const developer = new URLSearchParams(globalThis.location?.search ?? "").get("presentation") === "developer";
+  const developer = developerPresentation();
 
   let selected =
     records.find((record) => record.entryIndex === entryIndex && record.kind === "topic")

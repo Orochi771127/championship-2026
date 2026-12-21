@@ -197,7 +197,7 @@
 .cm-vs5-prism__turn {
   position: absolute; top: 44%; z-index: 1;
   display: grid; place-items: center;
-  width: 40px; height: 40px; padding: 0;
+  width: 44px; height: 44px; padding: 0;   /* 44: a full touch target (play test 2026-12-18, F01) */
   border: 2px solid color-mix(in srgb, var(--prism-accent, var(--c-accent)) 55%, transparent);
   border-radius: 50%;
   background: color-mix(in srgb, var(--c-surface-1) 70%, transparent);
@@ -207,9 +207,9 @@
   transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
 .cm-vs5-prism__turn::before { content: ""; width: 10px; height: 10px; border: solid currentColor; border-width: 0 3px 3px 0; }
-.cm-vs5-prism__turn--previous { left: -6px; }
+.cm-vs5-prism__turn--previous { left: -8px; }
 .cm-vs5-prism__turn--previous::before { rotate: 135deg; margin-left: 4px; }
-.cm-vs5-prism__turn--next { right: -6px; }
+.cm-vs5-prism__turn--next { right: -8px; }
 .cm-vs5-prism__turn--next::before { rotate: -45deg; margin-right: 4px; }
 .cm-vs5-prism__turn:active { translate: 0 calc(-50% + 2px); }
 .cm-vs5-prism__turn:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
@@ -227,7 +227,9 @@
   animation: cm-vs5-prism-call 1.8s ease-out infinite;
 }
 .cm-vs5-prism__hint[hidden] { display: none; }
-.cm-vs5-prism__hint { border: 0; cursor: pointer; touch-action: manipulation; }
+.cm-vs5-prism__hint { border: 0; cursor: pointer; touch-action: manipulation; position: relative; }
+/* The pill is 28px tall; it is pressed 8px above and below too (play test 2026-12-18, F01). */
+.cm-vs5-prism__hint::after { content: ""; position: absolute; inset: -10px -2px; }
 .cm-vs5-prism__hint:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(20, 20, 31, 0.5); }
 @keyframes cm-vs5-prism-call {
   0%, 35% { box-shadow: var(--prism-hint-drop, 0 3px 0 rgba(20, 20, 31, 0.5)), 0 0 0 0 color-mix(in srgb, var(--prism-accent, var(--c-accent)) 60%, transparent); }
@@ -1050,6 +1052,7 @@ body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs
 .cm-vs5-sponsors { display: grid; gap: 6px; margin-top: 8px; padding: 8px; border-radius: 12px; border: 1px solid rgba(255, 211, 77, .35);
   background: linear-gradient(160deg, rgba(30, 27, 18, .82), rgba(15, 23, 42, .82)); }
 .cm-vs5-sponsors[hidden] { display: none; }
+[data-battle-mode="ROOM"] .cm-vs5-sponsors { display: none; }
 .cm-vs5-sponsors[data-armed="true"] { border-color: #ffd34d; box-shadow: 0 0 12px rgba(255, 211, 77, .35); }
 .cm-vs5-sponsors__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
 .cm-vs5-sponsors__label { font-size: calc(12px * var(--text-scale, 1)); font-weight: 800; letter-spacing: .06em; color: #ffd34d; }

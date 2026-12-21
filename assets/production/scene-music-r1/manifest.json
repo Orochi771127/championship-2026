@@ -1,7 +1,7 @@
 {
   "id": "CHAMPIONSHIP_SCENE_MUSIC_R1_20261016",
-  "scope": "Nine previously delivered scene MP3s retained unchanged, plus Owner-supplied Podium Geometry for CAGE_EDIT field/facility setup. Nine-track historical ledger remains a separate closed cohort. Owner-supplied Clash at the Concrete Edge (2026-11-02) is the battle_normal cue and replaces the retired 32-second normal-field cue. Owner-supplied Hexagon Cradles (2026-11-02) is the New Game story and interactive tutorial cue (onboarding only; not a ranch or battle choice).",
-  "processing": "Measured runtime gain only, approximately -24 LUFS and <= -3 dBTP; no speed/pitch changes, no low-pass or transcoding. 0.8 second loop crossfade. Listening pending.",
+  "scope": "Nine previously delivered scene MP3s retained unchanged, plus Owner-supplied Podium Geometry for CAGE_EDIT field/facility setup. Nine-track historical ledger remains a separate closed cohort. Owner-supplied Clash at the Concrete Edge (2026-11-02) is the battle_normal cue and replaces the retired 32-second normal-field cue. Owner-supplied Hexagon Cradles (2026-11-02) is the New Game story and interactive tutorial cue (onboarding only; not a ranch or battle choice). Owner-supplied Perimeter Breach follows the mounted world map. Ascent to Majesty follows the championship board.",
+  "processing": "See each file for its source and encoding. Runtime gain targets about -24 LUFS before player volume. Original tempo and pitch. See cues for individual handovers.",
   "acceptance": "Podium: technical decode/measurement only; browser and human listening pending. No BPM or 8-56 second loop assumed. Prior nine retain their recorded verification.",
   "files": [
     {
@@ -260,6 +260,54 @@
       "measuredTruePeakDbtp": -5.49,
       "playbackGainDb": -5.5,
       "loopNote": "Not a seamless musical loop: the 0.8 s standard crossfade restarts it inside its own fade-out. Listening and device acceptance pending."
+    },
+    {
+      "id": "perimeter_breach",
+      "path": "exploration/perimeter_breach.mp3",
+      "sha256": "902289e9467ebac5d84bdb00d1bb718a75dc3384719775fc129ee0a8bfcb2278",
+      "bytes": 2633141,
+      "seconds": 164.5,
+      "sampleRate": 44100,
+      "channels": 2,
+      "source": "Owner-generated and supplied Perimeter_Breach.mp3 for local game integration, 2026-12-19",
+      "sourceSha256": "27d3ce13ec8678fb3fd14b07062c55257af5b56af11a6a4cbe92e290e564f132",
+      "sourceBytes": 4062227,
+      "originalUnchanged": false,
+      "webEncoding": "MP3 128 kbps CBR, 44.1 kHz stereo. FFmpeg libmp3lame, metadata removed. Filter atrim=end=164.5,volume=-5dB,afade=t=out:st=163.250:d=1.25",
+      "category": "exploration",
+      "titles": {
+        "zh": "\u7a81\u7834\u9632\u7dda",
+        "en": "Perimeter Breach"
+      },
+      "titleStatus": "Suggested Chinese game title",
+      "measuredIntegratedLufs": -18.43,
+      "measuredTruePeakDbtp": -4.88,
+      "playbackGainDb": -6.2,
+      "loopNote": "Intro once. Crossfade at 162.525 s to 9.29 s before the bass attack."
+    },
+    {
+      "id": "ascent_to_majesty",
+      "path": "system/ascent_to_majesty.mp3",
+      "sha256": "0bb9663ada309a6e51d2cc3ca3b85b10339952a13ae6f5d4a73c594303572d89",
+      "bytes": 961723,
+      "seconds": 60.04,
+      "sampleRate": 44100,
+      "channels": 2,
+      "source": "Owner-generated and supplied Ascent_to_Majesty.mp3 for local game integration, 2026-12-19",
+      "sourceSha256": "1d678f996c8c13c08e0e1187698e151af00643b40408781fe0a72a3a129ffccb",
+      "sourceBytes": 1512076,
+      "originalUnchanged": false,
+      "webEncoding": "MP3 128 kbps CBR, 44.1 kHz stereo. FFmpeg libmp3lame, metadata removed. Filter atrim=end=60.04,volume=-6dB,afade=t=out:st=59.840:d=0.2",
+      "category": "system",
+      "titles": {
+        "zh": "\u767b\u4e0a\u5dd4\u5cf0",
+        "en": "Ascent to Majesty"
+      },
+      "titleStatus": "Suggested Chinese game title",
+      "measuredIntegratedLufs": -18.47,
+      "measuredTruePeakDbtp": -5.52,
+      "playbackGainDb": -5.6,
+      "loopNote": "Crossfade the ending at 58 s back to the opening."
     }
   ],
   "cues": {
@@ -361,6 +409,23 @@
       "gainDb": -5.5,
       "trimStart": 0,
       "trimEnd": 1.2,
+      "crossfade": 0.8
+    },
+    "perimeter_breach": {
+      "path": "./assets/production/scene-music-r1/exploration/perimeter_breach.mp3",
+      "loop": true,
+      "gainDb": -6.2,
+      "trimStart": 0,
+      "trimEnd": 1.735,
+      "crossfade": 0.24,
+      "loopStart": 9.29
+    },
+    "ascent_to_majesty": {
+      "path": "./assets/production/scene-music-r1/system/ascent_to_majesty.mp3",
+      "loop": true,
+      "gainDb": -5.6,
+      "trimStart": 0,
+      "trimEnd": 1.24,
       "crossfade": 0.8
     }
   }

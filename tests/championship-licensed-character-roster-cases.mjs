@@ -7,6 +7,7 @@ import test from "node:test";
 import { LICENSED_CHARACTER_MANIFEST, loadLicensedCharacterRoster } from "../src/championship/presentation/licensedCharacterRoster.js";
 import { loadPixiCharacterRuntimeBundle } from "../src/championship/presentation/pixiCharacterRuntimeBundle.js";
 import { NATIVE_HUNT_CHARACTER_FRAME_CONTRACT, applyNativeCharacterCellGeometry } from "../src/championship/presentation/nativeHuntCharacterAction.js";
+import {PUBLIC_PLAYTEST_HTML, PUBLIC_PLAYTEST_BASE_PATH } from './lib/publicPlaytestUrl.mjs';
 
 const manifest = JSON.parse(fs.readFileSync(LICENSED_CHARACTER_MANIFEST, "utf8"));
 const productionIndex = JSON.parse(fs.readFileSync("assets/production/ART_PRODUCTION_INDEX.json", "utf8"));
@@ -210,12 +211,12 @@ test('a failed queue job does not poison explicit retry or block other species',
 test('completed-original cancellation reaches baseline validation and never falls back to another atlas', async () => {
   const { loadCompletedOriginalCharacters } = await import('../src/championship/presentation/completedOriginalCharacters.js');
   const controller = new AbortController(), validating = defer(), loaded = [], released = [];
-  const href = 'https://orochi771127.github.io/championship-2026/championship.html';
+  const href = PUBLIC_PLAYTEST_HTML;
   const originalFetch = globalThis.fetch;
   class Spritesheet { constructor({ data }) { this.textures = Object.fromEntries(Object.keys(data.frames).map(k => [k, { source: {} }])); } async parse() {} destroy() {} }
   const PIXI = { Sprite: class {}, Spritesheet, Assets: {
     async load(value) { const url = typeof value === 'string' ? value : value.src; loaded.push(url);
-      const local = new URL(url).pathname.slice('/championship-2026/'.length);
+      const local = new URL(url).pathname.slice(PUBLIC_PLAYTEST_BASE_PATH.length);
       return url.endsWith('.json') ? JSON.parse(fs.readFileSync(local, 'utf8')) : { source: {} };
     }, async unload(url) { released.push(url); }
   }};

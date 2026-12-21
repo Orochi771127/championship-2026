@@ -34,6 +34,7 @@ export function createAudioBus({
   let previewVoice = null;
   let previews = 0;
   let musicDuck = null, duckSerial = 0;
+  const quietScenes = new Set();
   const ducks = new Map();
 
   const masterLevel = () => (levels.muted ? 0 : Math.max(0, Math.min(1, levels.masterVolume / 100)));
@@ -111,12 +112,23 @@ export function createAudioBus({
     const until = Math.max(now, ...ducks.values());
     if (typeof param.cancelAndHoldAtTime === 'function') param.cancelAndHoldAtTime(now);
     else { param.cancelScheduledValues(now); param.setValueAtTime(param.value, now); }
-    if (until > now) {
+    if (quietScenes.size) {
+      param.linearRampToValueAtTime(.014, now + .075);
+    } else if (until > now) {
       const level = 10 ** (-4 / 20);
       param.linearRampToValueAtTime(level, now + .025);
       param.setValueAtTime(level, Math.max(now + .025, until));
       param.linearRampToValueAtTime(1, Math.max(now + .025, until) + .3);
     } else param.linearRampToValueAtTime(1, now + .2);
+  }
+  // A held envelope follows a pausable encounter rather than wall time.
+  // Releasing the last owner resumes any outstanding short voice duck.
+  function holdMusicLow() {
+    if (!musicDuck) return null;
+    const id = ++duckSerial;
+    quietScenes.add(id);
+    scheduleDucking();
+    return () => { if (quietScenes.delete(id)) scheduleDucking(); };
   }
   function duckMusic({ seconds = 1 } = {}) {
     // A separate envelope never edits or restores the player's volume values.
@@ -135,7 +147,7 @@ export function createAudioBus({
      */
     output(name = "sfx") {
       const destination = category(name);
-      return destination ? Object.freeze({ context, destination, category: name, duckMusic }) : null;
+      return destination ? Object.freeze({ context, destination, category: name, duckMusic, holdMusicLow }) : null;
     },
     setLevels(next = {}) {
       levels = { ...levels, ...next };
@@ -199,7 +211,7 @@ export function createAudioBus({
       }
       unlockInstalled = false;
       categories.clear();
-      ducks.clear(); musicDuck = null;
+      ducks.clear(); quietScenes.clear(); musicDuck = null;
       if (context) void context.close().catch(() => {});
       context = null;
       peakGuard?.disconnect();

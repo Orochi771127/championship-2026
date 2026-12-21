@@ -288,7 +288,7 @@ export function mountGateSelectThreePresentation({ host, gates, onSelect }) {
     button.className = "cm-vs2-gate3d__node-hit";
     button.dataset.gateId = gate.gateId;
     button.dataset.biomeId = gate.biomeId;
-    button.setAttribute("aria-label", uiText(`Select ${gate.displayName} biome destination`));
+    button.setAttribute("aria-label", uiText(`Select ${uiText(gate.displayName)} biome destination`));
     const indexLabel = document.createElement("span");
     indexLabel.className = "cm-vs2-gate3d__node-index";
     indexLabel.textContent = String(gate.ordinal).padStart(2, "0");

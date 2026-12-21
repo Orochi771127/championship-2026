@@ -35,7 +35,8 @@ test("medicine matches 140 CPU cases and draws the per-slot RNG only for the aff
 });
 test("new-game individual matches the complete original constructor plus 0206178C starter writes",()=>{
   const result=createNativeRaisingStarter(restoreChannelRng(oracle.starterRng));
-  assert.deepEqual(result,nativeIndividualProfile(oracle.starter));
+  // The automatic name is built on the product's own base name; every number is the original's.
+  assert.deepEqual({...result,name:null},{...nativeIndividualProfile(oracle.starter),name:null});
 });
 test("one animation frame cannot consume repeatedly; frame zero rearms the next bite",()=>{
   const profile=nativeIndividualProfile(oracle.bites[24].before);

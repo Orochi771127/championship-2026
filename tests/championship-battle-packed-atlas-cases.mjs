@@ -6,9 +6,10 @@ import {completedCharacterBundleLocation,validateCompletedOriginalRuntime,loadCo
 import * as PIXI from '../node_modules/pixi.js/dist/pixi.mjs';
 import {createPixiAssetScope} from '../src/championship/presentation/pixiCharacterRuntimeBundle.js';
 import {applyBattlePagePolicy,readBattlePagePolicy,nativeBattleContract} from '../scripts/lib/public-battle-page-policy.mjs';
+import {PUBLIC_PLAYTEST_BASE, PUBLIC_PLAYTEST_BASE_PATH } from './lib/publicPlaytestUrl.mjs';
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8')),hash=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 const pack=read('assets/production/characters/battle-packed-20261013/manifest.json'),accepted=read('src/data/championship/accepted-original-character-selection.r1.json');
-const base='https://orochi771127.github.io/championship-2026/',index=read('assets/production/ART_PRODUCTION_INDEX.json');
+const base=PUBLIC_PLAYTEST_BASE,index=read('assets/production/ART_PRODUCTION_INDEX.json');
 
 test('public shared pages retain six native motion/geometry contracts and reversible independent bindings',()=>{
  const catalog=read('src/data/championship/public-character-catalog.v1.json'),policy=readBattlePagePolicy(process.cwd()),before=JSON.stringify(catalog);
@@ -67,10 +68,10 @@ test('all 370 frame contracts and every native sequence/geometry survive the los
 });
 
 test('existing Pixi loader dedupes the 11 real-size sources, keeps native sequence anchors/bounds and releases every source',async t=>{
- const fetch=globalThis.fetch;globalThis.fetch=async url=>({ok:true,json:async()=>read(new URL(url).pathname.slice('/championship-2026/'.length))});t.after(()=>{globalThis.fetch=fetch;});
+ const fetch=globalThis.fetch;globalThis.fetch=async url=>({ok:true,json:async()=>read(new URL(url).pathname.slice(PUBLIC_PLAYTEST_BASE_PATH.length))});t.after(()=>{globalThis.fetch=fetch;});
  const calls=[],sources=[],cache=new Map();
  const assets={async load(value){const url=typeof value==='string'?value:value.src;if(cache.has(url))return cache.get(url);calls.push(url);
-   const p=new URL(url).pathname.slice('/championship-2026/'.length);let result;
+   const p=new URL(url).pathname.slice(PUBLIC_PLAYTEST_BASE_PATH.length);let result;
    if(p.endsWith('.json'))result=read(p);else{const meta=read(p.replace(/\.webp$/,'.json')).meta.size;const source=new PIXI.TextureSource({width:meta.w,height:meta.h});sources.push(source);result=new PIXI.Texture({source});}
    cache.set(url,result);return result;
  },async unload(url){const value=cache.get(url);if(value instanceof PIXI.Texture)value.destroy(true);cache.delete(url);}};

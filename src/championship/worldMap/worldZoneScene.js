@@ -22,6 +22,10 @@ import { createWindupPoses, poseQuad, markDashes } from './worldWindupPose.js';
 
 const PHONE_VIEW_WIDTH = 512;              // world px across on a phone: the hunt's own distance
 const DESKTOP_VIEW_WIDTH = 48 * WORLD_TILE; // desktop sees 48 tiles across, not the hunt's ~89
+const SOUTH_EDGE_UNDER_HAND = 0.14;      // upright phone: share of the view that may show past the south edge (the card hand covers it)
+// Screen px the view may show past the north edge, under the top HUD (danger meter, level, minimap). Upright keeps
+// room for a notch above that HUD (about the south edge's share); screen px, so it holds at every zoom.
+const NORTH_EDGE_UNDER_HUD_PX = Object.freeze({ UPRIGHT: 112, WIDE: 64 });
 const ROLE_HEIGHT = Object.freeze({ PARTNER: 46, RIVAL_PARTNER: 46, MINION: 34, ELITE: 46, BOSS: 96, TAMER: 40, RIVAL_TAMER: 40 });
 const OWN = new Set(['TAMER', 'PARTNER']);
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -41,7 +45,8 @@ function exitBand(exit) {
 }
 
 /**
- * art: { bodyOf(unit) -> {actor, sprite} | null, sheetTexture(unit, time) -> texture | null, sheetHeight?(unit) }.
+ * art: { bodyOf(unit) -> {actor, sprite} | null, sheetTexture(unit, time) -> texture | null, sheetHeight?(unit),
+ *   ready?(unit), pending?(unit): its own species' art is loaded / is still owed (the body is rebuilt once it is in) }.
  *   A unit with no body is drawn from a plain sheet at 2 world px per art px (the tamer, fodder minions).
  * zoneName(mapId) -> text shown on exits. fog: this zone's createWorldFog() for the trip.
  */
@@ -50,7 +55,7 @@ function exitBand(exit) {
  * The context gives { PIXI, world, ground, front, liftAt, heightAt, camera, battle, freeze, shake }:
  * `ground` draws under the fog with the telegraphs, `front` over the bodies' bars; both are in world px.
  */
-export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, art, zoneName = id => id, fx = null, onCollect = () => {}, signal }) {
+export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, art, zoneName = id => id, fx = null, coinTexture = null, onCollect = () => {}, signal }) {
   const app = stage.app, fieldId = zone.fieldId;
   const request = huntThreeProductionRequest(globalThis.location, fieldId);
   if (!request) throw new Error('WORLD_ZONE_MAP_NOT_ALLOWED_HERE');
@@ -99,12 +104,22 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   // everything else through this mode's batched layer.
   const snapshot = Object.freeze({ authority: 'HUNT_CHARACTER_PRESENTATION.v1', geometry: Object.freeze({ blank: false }), sequenceId: 0 });
   const views = new Map();
+  // A pack that comes back has new bodies: the old ones go, with their sprite (its texture belongs to the art).
+  function retireView(id, view) {
+    if (!view.node.characterSprite.destroyed) view.node.characterSprite.destroy();
+    views.delete(id); spentUntil.delete(id);
+  }
+  function retireGone(state) {
+    if (views.size <= state.enemies.length + 2) return;
+    const here = new Set([state.tamer.id, state.partner.id]);
+    for (const unit of state.enemies) here.add(unit.id);
+    for (const [id, view] of views) if (!here.has(id)) { retireView(id, view); art.forget?.(id); }
+  }
   function viewOf(unit) {
     let view = views.get(unit.id);
     // Burst evolution swaps the partner's species: rebuild its body once the new art is loaded.
     if (view && view.speciesKey !== (art.speciesOf?.(unit) ?? null) && art.ready?.(unit)) {
-      if (view.owned && !view.node.characterSprite.destroyed) view.node.characterSprite.destroy();
-      views.delete(unit.id); view = null;
+      retireView(unit.id, view); view = null;
     }
     if (view) return view;
     const body = art.bodyOf(unit);
@@ -116,7 +131,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       contactShadow: { x: 0, y: 0, scale: { x: 1, y: 1 }, alpha: 1, visible: true, rotation: 0 },
       threeContactEllipses: [], nativeFramePresenter: { getSnapshot: () => snapshot }
     };
-    view = { unit, node, actor: body?.actor ?? null, castSeen: 0, height: (body ? null : art.sheetHeight?.(unit)) ?? ROLE_HEIGHT[unit.kind] ?? 40, owned: !body, speciesKey: art.speciesOf?.(unit) ?? null,
+    view = { unit, node, actor: body?.actor ?? null, castSeen: unit.castId, height: (body ? null : art.sheetHeight?.(unit)) ?? ROLE_HEIGHT[unit.kind] ?? 40, owned: !body, speciesKey: art.pending?.(unit) ? null : art.speciesOf?.(unit) ?? null,
       wild: { wildId: `world:${unit.id}`, worldX: unit.x, worldY: unit.y, worldZ: 0, speciesId: unit.speciesId ?? null,
         instinct: unit.kind === 'ELITE' ? 'ELITE' : unit.kind === 'BOSS' ? 'ANCESTOR' : undefined } };
     views.set(unit.id, view);
@@ -224,7 +239,13 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
     // Upright phone: the card hand and supplies fill the bottom, so the tamer sits a little above centre.
     const upright = width < 700 && height > width, biasX = 0, biasY = upright ? spanY * 0.1 : 0;
     camera.cx = clamp(tamer.x + camera.aheadX + biasX, spanX / 2, WORLD_ZONE_SIZE - spanX / 2);
-    camera.cy = clamp(tamer.y - liftAt(tamer.x, tamer.y) + camera.aheadY + biasY, spanY / 2, WORLD_ZONE_SIZE - spanY / 2);
+    // ...and at the zone's south edge the view may run a little past the map, under that hand: clamped to the
+    // map alone, a tamer who had just come in from the south stood behind the cards (2026-12-18 play test).
+    const under = upright ? spanY * SOUTH_EDGE_UNDER_HAND : 0;
+    // The same at the north edge, under the top HUD: clamped to the map alone, a tamer who had just come in from
+    // the north stood behind the danger meter (2026-12-18 official-site test F11).
+    const over = (upright ? NORTH_EDGE_UNDER_HUD_PX.UPRIGHT : NORTH_EDGE_UNDER_HUD_PX.WIDE) / camera.scale;
+    camera.cy = clamp(tamer.y - liftAt(tamer.x, tamer.y) + camera.aheadY + biasY, spanY / 2 - over, WORLD_ZONE_SIZE - spanY / 2 + under);
     camera.left = camera.cx - spanX / 2; camera.top = camera.cy - spanY / 2;
     // Shake (drawing only): a decaying offset on the world layer; the map, the battle and the HUD stay still.
     shakeLeft = Math.max(0, shakeLeft - dt);
@@ -257,10 +278,18 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   const shake = (px, seconds = 0.25) => { if (!(px > 0)) return; shakePower = Math.max(amountNow(), Math.min(px, 14)); shakeTotal = shakeLeft = seconds; };
   const amountNow = () => shakeLeft > 0 ? shakePower * (shakeLeft / shakeTotal) : 0;
   let effects = null;
-  function floatText(x, y, text, color) {
-    if (texts.length >= 24) texts.shift().node.destroy();
-    const node = new PIXI.Text({ text, style: textStyle(13, color) });
-    node.anchor.set(0.5, 1); node.position.set(x, y); floaters.addChild(node);
+  function floatText(x, y, text, color, coin = false) {
+    if (texts.length >= 24) texts.shift().node.destroy({ children: true });
+    const label = new PIXI.Text({ text, style: textStyle(13, color) });
+    let node = label;
+    if (coin && coinTexture) {
+      // Money that floats up wears the game's coin: the picture, then the amount, centred as one.
+      const mark = new PIXI.Sprite(coinTexture), size = 13, gap = 2, left = -(size + gap + label.width) / 2;
+      mark.anchor.set(0, 1); mark.width = mark.height = size; mark.position.set(left, 0);
+      label.anchor.set(0, 1); label.position.set(left + size + gap, 0);
+      node = new PIXI.Container(); node.addChild(mark, label);
+    } else label.anchor.set(0.5, 1);
+    node.position.set(x, y); floaters.addChild(node);
     texts.push({ node, at: battle.state.time, y });
   }
   function drawMarks(time) {
@@ -357,9 +386,29 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       if (age < 0.25) marks.circle(ring.x, ring.y, ring.radius * 0.8).fill({ color: ring.color, alpha: 0.35 * (1 - age * 4) });
     }
   }
+  // WORLD_SIXTEEN_20261218: another entrant's name over their head, as any player's is; it turns red while they are after you.
+  const nameTags = new Map(), hostileTamers = new Set();
+  function drawNames(state) {
+    hostileTamers.clear();
+    for (const team of battle.rivals?.() ?? []) if (team.hostile) hostileTamers.add(team.tamerId);
+    for (const tag of nameTags.values()) tag.seen = false;
+    for (const unit of state.enemies) {
+      if (unit.kind !== 'RIVAL_TAMER' || !unit.teamName || unit.hp <= 0 || !fog.visibleAt(unit.x, unit.y)) continue;
+      let tag = nameTags.get(unit.id);
+      if (!tag) {
+        tag = { text: new PIXI.Text({ text: unit.teamName, style: textStyle(11, 0xffffff) }), seen: true };
+        tag.text.anchor.set(0.5, 1); labels.addChild(tag.text); nameTags.set(unit.id, tag);
+      }
+      tag.seen = true;
+      tag.text.tint = hostileTamers.has(unit.id) ? 0xff9a8a : 0xffffff;
+      tag.text.position.set(unit.x, unit.y - liftAt(unit.x, unit.y) - (views.get(unit.id)?.height ?? 40) - 11);
+    }
+    for (const [id, tag] of nameTags) if (!tag.seen) { tag.text.destroy(); nameTags.delete(id); }
+  }
   function drawBars() {
     const state = battle.state;
     bars.clear();
+    drawNames(state);
     for (const unit of [state.tamer, state.partner, ...state.enemies]) {
       if (unit.hp <= 0 || (!OWN.has(unit.kind) && (!unit.alert || !fog.visibleAt(unit.x, unit.y)))) continue;
       const view = views.get(unit.id), width = unit.kind === 'BOSS' ? 70 : 26, x = unit.x - width / 2, y = unit.y - liftAt(unit.x, unit.y) - (view?.height ?? 40) - 7;
@@ -415,7 +464,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
     terrainAt: (x, y) => terrain.valueAt(x, y), selectedWildId: null };
 
   // Chests, coins and drops move (worldLootFx.js); the fog hides the ones out of sight.
-  const loot = createWorldLootFx({ PIXI, renderer: app.renderer, layer: lootLayer, battle, liftAt, reducedMotion,
+  const loot = createWorldLootFx({ PIXI, renderer: app.renderer, layer: lootLayer, battle, liftAt, reducedMotion, coinTexture,
     visible: (x, y) => fog.visibleAt(x, y), seen: (x, y) => fog.stateAt(x, y) !== FOG_UNSEEN, onCollect });
   if (typeof fx === 'function') effects = fx({ PIXI, world, ground: fxGround, front: fxFront, liftAt, heightAt, camera, battle, freeze, shake,
     seen: (x, y) => fog.stateAt(x, y) !== FOG_UNSEEN });
@@ -433,13 +482,13 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
         else if (event.type === 'NEAR_MISS') floatText(...at(event.x, event.y, 52), T('好險！'), 0x9fffd0);
         else if (event.type === 'HIT') floatText(...at(event.x, event.y, 30), `${event.amount}`, OWN.has(event.kind) ? 0xff8a7a : 0xffffff);
         else if (event.type === 'SKILL') rings.push({ x: event.x, y: event.y - liftAt(event.x, event.y), radius: event.radius, color: 0x7fe9ff, at: state.time, life: 0.45 });
-        else if (event.type === 'LOOT' || event.type === 'CHEST_OPEN') floatText(...at(event.x, event.y, 44), `◆+${event.coins}`, 0xffe066);
+        else if (event.type === 'LOOT' || event.type === 'CHEST_OPEN') floatText(...at(event.x, event.y, 44), `${coinTexture ? '' : '◆'}+${event.coins}`, 0xffe066, true);
         else if (event.type === 'BOSS_ENRAGE') rings.push({ x: event.x, y: event.y - liftAt(event.x, event.y), radius: 120, color: 0xc58bff, at: state.time, life: 0.7 });
       }
       for (let i = rings.length - 1; i >= 0; i--) if (state.time - rings[i].at >= rings[i].life) rings.splice(i, 1);
       for (let i = texts.length - 1; i >= 0; i--) {
         const text = texts[i], age = (state.time - text.at) / 0.8;
-        if (age >= 1) { text.node.destroy(); texts.splice(i, 1); } else { text.node.y = text.y - age * 22; text.node.alpha = 1 - age * age; }
+        if (age >= 1) { text.node.destroy({ children: true }); texts.splice(i, 1); } else { text.node.y = text.y - age * 22; text.node.alpha = 1 - age * age; }
       }
       fogClock -= dt;
       const watchers = [state.tamer, state.partner].filter(unit => unit.hp > 0);
@@ -451,6 +500,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       view.viewRect = { left: camera.left, top: camera.top, right: camera.left + span.spanX, bottom: camera.top + span.spanY };
       view.visibleMapRect = view.viewRect;
       view.wildCreatures.length = 0; wildNodes.clear();
+      retireGone(state);
       for (const unit of [state.tamer, state.partner, ...state.enemies]) {
         if (unit.hp <= 0 && !OWN.has(unit.kind) && state.time > unit.hitUntil + 0.6) continue;
         const body = viewOf(unit);
@@ -528,10 +578,9 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       try { effects?.dispose?.(); } catch (error) { console.warn('WORLD_ZONE_FX_DISPOSE', error); }
       loot.dispose();
       map.dispose();
-      for (const text of texts) text.node.destroy();
+      for (const text of texts) text.node.destroy({ children: true });
       world.destroy({ children: true }); fogTexture.destroy(true);
-      for (const view of views.values()) if (view.owned && !view.node.characterSprite.destroyed) view.node.characterSprite.destroy();
-      views.clear();
+      for (const [id, view] of views) retireView(id, view);
     }
   });
 }

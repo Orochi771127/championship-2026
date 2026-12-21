@@ -6,7 +6,8 @@ import threeFallbackManifest from '../../../assets/production/public-runtime/hun
 // Daytime field thumbnails are previews, never the original field_image_icon.
 import { validateRuntimeMapArtBundle } from './runtimeMapArtBundle.js';
 import {nativeHuntAnalyzedFields,nativeHuntRadarMask,productHuntRadarMatches} from '../hunt/loadout/nativeHuntPluginRules.js';
-import {SPECIES_NAMES_ZH} from '../text/catalogs.zhHant.js';
+import {uiText} from '../text/uiText.js';
+import {speciesName} from '../text/zhHant.js';
 
 const threeFallbackArt = validateRuntimeMapArtBundle(threeFallbackManifest);
 const acceptedArt = validateRuntimeMapArtBundle(acceptedManifest);
@@ -32,7 +33,7 @@ export function huntTargetReadout(runtime, capabilities) {
     hpEvidence: hpAllowed ? target.hpEvidence : 'PLUGIN_GATED',
     generation: '???', family: '???', alignment: '???', personality: '???', capacity: '???',
     ...nativeHuntAnalyzedFields(target,capabilities?.analyzerFields),
-    name:capabilities?.analyzerFields?.length?SPECIES_NAMES_ZH[target.speciesIndex]??'野生夥伴':'???'
+    name:capabilities?.analyzerFields?.length?speciesName(target.speciesIndex,uiText('野生夥伴')):'???'
   };
 }
 

@@ -1,4 +1,6 @@
 import { getLocale } from './locale.js';
+import { showHant } from './zhHans.js';
+import { withSpeciesNames } from './zhHant.js';
 import { DEFAULT_NAME_EN, EXTRA_EN, RANDOM_EN, SEASONS_EN, SENDERS_EN, SEQUENTIAL_EN } from './raisingMessages.en.js';
 import { DEFAULT_NAME as DEFAULT_NAME_JA, EXTRA as EXTRA_JA, RANDOM as RANDOM_JA, SEASONS as SEASONS_JA, SENDERS as SENDERS_JA, SEQUENTIAL as SEQUENTIAL_JA } from './raisingMessages.ja.js';
 import { DEFAULT_NAME as DEFAULT_NAME_TH, EXTRA as EXTRA_TH, RANDOM as RANDOM_TH, SEASONS as SEASONS_TH, SENDERS as SENDERS_TH, SEQUENTIAL as SEQUENTIAL_TH } from './raisingMessages.th.js';
@@ -19,7 +21,7 @@ const sequential=[
   '剛打完硬仗血量見底？把拍檔挪進保健室歇會兒，HP 跟 TP 都會慢慢回來。',
   '買裝備買得再爽，錢包裡也別忘了留一筆伙食費給拍檔買肉吃！',
   '缺位元幣就去打自由對戰賺外快，不過挑太兇的對手小心反被教訓喔。',
-  '幼年期怎麼練最關鍵！現在拉高的素質，會直接決定日後往哪條路線進化。',
+  '幼生體階段怎麼練最關鍵！現在拉高的素質，會直接決定日後往哪條路線進化。',
   '實戰場數也是進化門檻之一，多帶拍檔上擂台磨練，說不定會撞出意外路線！',
   '拍檔頭上冒出煩悶符號，多半是壓力堆太高了，摸摸牠或換個寬敞設施吧。',
   '進化不只是長大變帥，整個戰鬥定位跟能力曲線都會大洗牌！',
@@ -100,11 +102,11 @@ export function raisingMessageText(id, name) {
     : id >= 76 && id <= 91 ? (table ? table.seasons[id - 76] : seasons[id - 76])
     : id >= 186 && id <= 195 ? (table ? table.random[id - 186] : random[id - 186])
     : (table ? table.extra[id] : extra[id]);
-  const defaultPartner = table?.defaultName ?? '拍檔';
-  return (value ?? (id >= 13 && id <= 75 ? sequential[id - 13] : id >= 76 && id <= 91 ? seasons[id - 76] : id >= 186 && id <= 195 ? random[id - 186] : extra[id]))?.replace('{name}', name ?? defaultPartner) || null;
+  const defaultPartner = table?.defaultName ?? showHant('拍檔');
+  return withSpeciesNames(showHant(value ?? (id >= 13 && id <= 75 ? sequential[id - 13] : id >= 76 && id <= 91 ? seasons[id - 76] : id >= 186 && id <= 195 ? random[id - 186] : extra[id])))?.replace('{name}', name ?? defaultPartner) || null;
 }
 export const RAISING_MESSAGE_SENDERS = Object.freeze(['中央競技場', '大會會長', '大會會長', '資深馴獸師', '商店店長', '浩司', '惠子', '熱衷研究的馴獸師', '對戰王', '富有的大姊姊', '拍檔收藏家', '媽媽', '通知']);
 export function raisingMessageSender(index) {
   const loc = getLocale();
-  return (RAISING_TABLES[loc]?.senders[index]) ?? RAISING_MESSAGE_SENDERS[index] ?? '';
+  return (RAISING_TABLES[loc]?.senders[index]) ?? showHant(RAISING_MESSAGE_SENDERS[index]) ?? '';
 }

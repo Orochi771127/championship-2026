@@ -126,8 +126,9 @@ export function createChampionshipFriendsSwitchPort({ storage } = {}) {
 }
 
 // Data Arena (OWNER_APPROVED_ADAPTATION 2026-10-15): the mode's own records
-// (schema dataArena.v1), beside the save and never inside it. Arena results
-// are records only and feed nothing in the Championship economy.
+// (schema dataArena.v1). Arena results are records only and feed nothing in the
+// Championship economy. Since 2026-12-17 this key holds the device's part (screen
+// settings); the player's part is in the save (app/arenaRecordPort.js).
 export const CHAMPIONSHIP_DATA_ARENA_KEY = "championshipModernSave:dataArena:v1";
 export function createChampionshipDataArenaPort({ storage } = {}) {
   if (!storage || typeof storage.getItem !== "function" || typeof storage.setItem !== "function") {
@@ -205,6 +206,72 @@ export function createChampionshipOnlineSessionPort({ storage } = {}) {
     setItem(name, value) { const entries = readMap(); entries[String(name)] = String(value); writeMap(entries); },
     removeItem(name) { const entries = readMap(); delete entries[String(name)]; writeMap(entries); },
     clear() { writeMap({}); }
+  });
+}
+
+// Player analytics consent (Owner 2026-12-10 & Phase 01 2026-12-15): device-level
+// opt-in record, separate from the game save so New Game never wipes consent.
+export const CHAMPIONSHIP_ANALYTICS_CONSENT_KEY = "championshipModernSave:analytics:v1";
+export const CHAMPIONSHIP_ANALYTICS_CONSENT_MAX_BYTES = 4096;
+export function createChampionshipAnalyticsConsentPort({ storage } = {}) {
+  if (!storage || typeof storage.getItem !== "function" || typeof storage.setItem !== "function") {
+    throw new TypeError("Championship analytics consent port requires a Storage-like object");
+  }
+  const key = assertAllowedChampionshipStorageKey(CHAMPIONSHIP_ANALYTICS_CONSENT_KEY);
+  const guarded = guardChampionshipStorage(storage);
+  return Object.freeze({
+    storageKey: key,
+    read() {
+      try { return Object.freeze({ text: guarded.getItem(key), error: null }); }
+      catch (error) { return Object.freeze({ text: null, error: `STORAGE_UNAVAILABLE: ${error.message}` }); }
+    },
+    write(text) {
+      if (typeof text !== "string" || new TextEncoder().encode(text).length > CHAMPIONSHIP_ANALYTICS_CONSENT_MAX_BYTES) {
+        return Object.freeze({ ok: false, error: "ANALYTICS_CONSENT_BYTE_LIMIT" });
+      }
+      try { guarded.setItem(key, text); return Object.freeze({ ok: true, error: null }); }
+      catch (error) { return Object.freeze({ ok: false, error: error?.message ?? String(error) }); }
+    },
+    remove() {
+      try {
+        if (typeof storage.removeItem === "function") guarded.removeItem(key);
+        else guarded.setItem(key, "");
+        return Object.freeze({ ok: true, error: null });
+      } catch (error) { return Object.freeze({ ok: false, error: error?.message ?? String(error) }); }
+    }
+  });
+}
+
+// Phase 01 anonymous telemetry outbox: bounded retry queue for offline/transient
+// failures, kept outside the canonical game save and cleared on consent revoke.
+export const CHAMPIONSHIP_ANALYTICS_OUTBOX_KEY = "championshipModernSave:analyticsOutbox:v1";
+export const CHAMPIONSHIP_ANALYTICS_OUTBOX_MAX_BYTES = 16384;
+export function createChampionshipAnalyticsOutboxPort({ storage } = {}) {
+  if (!storage || typeof storage.getItem !== "function" || typeof storage.setItem !== "function") {
+    throw new TypeError("Championship analytics outbox port requires a Storage-like object");
+  }
+  const key = assertAllowedChampionshipStorageKey(CHAMPIONSHIP_ANALYTICS_OUTBOX_KEY);
+  const guarded = guardChampionshipStorage(storage);
+  return Object.freeze({
+    storageKey: key,
+    read() {
+      try { return Object.freeze({ text: guarded.getItem(key), error: null }); }
+      catch (error) { return Object.freeze({ text: null, error: `STORAGE_UNAVAILABLE: ${error.message}` }); }
+    },
+    write(text) {
+      if (typeof text !== "string" || new TextEncoder().encode(text).length > CHAMPIONSHIP_ANALYTICS_OUTBOX_MAX_BYTES) {
+        return Object.freeze({ ok: false, error: "ANALYTICS_OUTBOX_BYTE_LIMIT" });
+      }
+      try { guarded.setItem(key, text); return Object.freeze({ ok: true, error: null }); }
+      catch (error) { return Object.freeze({ ok: false, error: error?.message ?? String(error) }); }
+    },
+    remove() {
+      try {
+        if (typeof storage.removeItem === "function") guarded.removeItem(key);
+        else guarded.setItem(key, "");
+        return Object.freeze({ ok: true, error: null });
+      } catch (error) { return Object.freeze({ ok: false, error: error?.message ?? String(error) }); }
+    }
   });
 }
 
@@ -362,12 +429,16 @@ export function createChampionshipPersistentSavePort({
         ...(request.waveRun!=null?{waveRun:request.waveRun}:{}),
         ...(request.worldSurvival!=null?{worldSurvival:request.worldSurvival}:{}),
         ...(request.firstSteps!=null?{firstSteps:request.firstSteps}:{}),
+        ...(request.arenaRecord!=null?{arenaRecord:request.arenaRecord}:{}),
+        ...(request.evolutionPins!=null?{evolutionPins:request.evolutionPins}:{}),
         ...(request.nativeTitles!==undefined?{nativeTitles:request.nativeTitles}:{}),
         ...(request.championshipRun!==undefined?{championshipRun:request.championshipRun}:{}),
         ...(request.nativeMessages!==undefined?{nativeMessages:request.nativeMessages}:{}),
         ...(request.nativeOpening!=null?{nativeOpening:request.nativeOpening}:{}),
         registeredSpecies: request.registeredSpecies ?? [],
         battleBadges: request.battleBadges ?? [],
+        ...(request.wornTitle ? { wornTitle: request.wornTitle } : {}),
+        ...(request.wornFrame ? { wornFrame: request.wornFrame } : {}),
         interactionCount: request.interactionCount,
         revision: request.revision,
         tamerRank: request.tamerRank ?? 0
@@ -574,6 +645,12 @@ export function createChampionshipPersistentSavePort({
       try { save = deserializeChampionshipModernSave(text); } catch (error) { return Object.freeze({ ok: false, reason: `SAVE_TEXT_INVALID: ${error.message}` }); }
       try {
         assertCurrent();
+        if (!lastGoodText) {
+          const existing = guarded.getItem(key);
+          if (typeof existing === "string" && existing.length > 0) {
+            try { deserializeChampionshipModernSave(existing); lastGoodText = existing; } catch { /* corrupt existing save is not kept as backup */ }
+          }
+        }
         rotateBackup(text);
         guarded.setItem(key, text);
         baseline = text; lastGoodText = text; pendingText = null; lastRequest = null;

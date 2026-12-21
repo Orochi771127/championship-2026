@@ -1,3 +1,4 @@
+import { normalizeWornTitle, heldTitles, bossTierHoldings } from "../contracts/tamerTitles.js";
 import { normalizeFriendsPlaytestState } from './friendsPlaytestPolicy.js';
 import { normalizeOnlineBindReward } from './onlineBindRewardPolicy.js';
 import { normalizePartnerTendencies } from '../contracts/productPartnerTendency.js';
@@ -36,11 +37,12 @@ import { normalizeTamerTalents } from '../contracts/productTamerTalents.js';
 import { normalizeTamerSupplies } from '../contracts/productSupplements.js';
 import {normalizeWaveRun} from '../contracts/productWaveRun.js';
 import {normalizeWorldSurvival} from '../contracts/productWorldSurvival.js';
+import {normalizeArenaRecord,normalizeEvolutionPins} from '../contracts/productArenaRecord.js';
 import {normalizeFirstSteps} from '../contracts/productFirstSteps.js';
 import { normalizeJourney } from '../contracts/productJourney.js';
 import { RANCH_DECKS_LAYOUT, normalizeRanchExpansion } from "../cage/ranchExpansion.js";
 
-import { getCageDefinitionByModuleId } from "../cage/productCageCatalog.js";
+import { getCageDefinitionByModuleId, getGachaCageDefinitionByEdition } from "../cage/productCageCatalog.js";
 import { PRODUCT_RANCH_GRID, PRODUCT_RANCH_LAYOUTS, LEGACY_PRODUCT_RANCH_GRID, normalizeProductRanchAccess, migrateProductRanch, validateProductRanch } from '../cage/productRanchGrid.js';
 
 export const CHAMPIONSHIP_MODERN_SAVE_KEY = "championshipModernSave:v1";
@@ -68,7 +70,7 @@ const ALLOWED_TOP_LEVEL_KEYS_V4 = Object.freeze([...ALLOWED_TOP_LEVEL_KEYS_V3, "
 const ALLOWED_TOP_LEVEL_KEYS = Object.freeze([...ALLOWED_TOP_LEVEL_KEYS_V4, "huntHistory"]);
 
 const ALLOWED_CREATURE_KEYS = Object.freeze(["creatureId", "speciesId", "displayName", "nativeProfile"]);
-const ALLOWED_PROGRESSION_KEYS = Object.freeze(["interactionCount", "revision", "tamerRank", "battleBadges", "registeredSpecies", "nativeTitles", "nativeMessages", "nativeOpening", "championshipRun", "freeBattleMenu", "battleTactics", "trainingTendencies", "cyberGacha", "burstEvolution", "syncLevels", "journey", "tamerTalents", "tamerSupplies", "waveRun", "worldSurvival", "firstSteps"]);
+const ALLOWED_PROGRESSION_KEYS = Object.freeze(["interactionCount", "revision", "tamerRank", "battleBadges", "wornTitle", "wornFrame", "registeredSpecies", "nativeTitles", "nativeMessages", "nativeOpening", "championshipRun", "freeBattleMenu", "battleTactics", "trainingTendencies", "cyberGacha", "burstEvolution", "syncLevels", "journey", "tamerTalents", "tamerSupplies", "waveRun", "worldSurvival", "firstSteps", "arenaRecord", "evolutionPins"]);
 // toolTiers / ropeWear: hunt tool families (HUNT_TOOL_TIERS_20261103); a save without them is migrated by the shop.
 const ALLOWED_SHOP_KEYS = Object.freeze(["bits", "visibility", "quantities", "cageOwned", "cageQuantities", "toolTiers", "ropeWear"]);
 // `expansion` exists only beside layoutVersion NATIVE_DECKS_V1 (2026-10-05):
@@ -420,6 +422,7 @@ export function createChampionshipModernSave({
   }
 
   assertAllowedKeys(progression, ALLOWED_PROGRESSION_KEYS, "progression");
+  const wornTitle = typeof progression.wornTitle === "string" ? normalizeWornTitle(progression.wornTitle) : null;
   const battleBadges = Object.hasOwn(progression, "battleBadges") ? progression.battleBadges : [];
   if (!Array.isArray(battleBadges) || battleBadges.length > 62 || new Set(battleBadges).size !== battleBadges.length
     || [...battleBadges].some(n=>!Number.isInteger(n) || n<0 || n>61)) throw saveError("INVALID_BATTLE_BADGES");
@@ -484,6 +487,9 @@ export function createChampionshipModernSave({
       // WAVE_RUN_20261118: a story or challenge run between waves (a finished run is never saved).
       ...(progression.waveRun!==undefined&&normalizeWaveRun(progression.waveRun)?{waveRun:normalizeWaveRun(progression.waveRun)}:{}),
       ...(progression.worldSurvival!==undefined&&normalizeWorldSurvival(progression.worldSurvival)?{worldSurvival:normalizeWorldSurvival(progression.worldSurvival)}:{}),
+      // 2026-12-17: the 3v3 rank, moves and team, and each partner's evolution goal, follow the account with the save.
+      ...(normalizeArenaRecord(progression.arenaRecord)?{arenaRecord:normalizeArenaRecord(progression.arenaRecord)}:{}),
+      ...(normalizeEvolutionPins(progression.evolutionPins)?{evolutionPins:normalizeEvolutionPins(progression.evolutionPins)}:{}),
       // FIRST_STEPS_20261211: only a new game carries the goal line; a save without it has every goal behind it.
       ...(progression.firstSteps!==undefined&&normalizeFirstSteps(progression.firstSteps)?{firstSteps:normalizeFirstSteps(progression.firstSteps)}:{}),
       ...(progression.nativeTitles!==undefined?{nativeTitles:normalizeNativeTitleProgress(progression.nativeTitles)}:{}),
@@ -500,6 +506,8 @@ export function createChampionshipModernSave({
       // Only wins observed by this build are carried. Legacy saves did not
       // retain this history; missing badges are not reconstructed from guesses.
       battleBadges: [...battleBadges].sort((a,b)=>a-b),
+      ...(wornTitle && heldTitles({ badges: battleBadges, tiers: progression.journey?.campaign?.tiers }).includes(wornTitle) ? { wornTitle } : {}),
+      ...(progression.wornFrame === "PLAIN" || bossTierHoldings(progression.journey?.campaign?.tiers).frames.includes(progression.wornFrame) ? { wornFrame: progression.wornFrame } : {}),
       interactionCount: Number.isSafeInteger(progression.interactionCount) ? progression.interactionCount : 0,
       revision: Number.isSafeInteger(progression.revision) ? progression.revision : 0,
       tamerRank: Number.isSafeInteger(progression.tamerRank) && progression.tamerRank > 0
@@ -523,13 +531,16 @@ export function createChampionshipModernSave({
     // DIAMOND_ECONOMY_20261102: a gachapon royal cage (bag or placed) is one more copy of its base cage.
     const royal=royalCopiesByDefinition(save.progression.cyberGacha);
     for(const placement of save.cageEdit.placements){
-      const definition=getCageDefinitionByModuleId(placement.moduleId);
-      if(definition.alwaysOwned)continue;
-      const count=(placedCounts.get(placement.moduleId)??0)+1;
+      const placed=getCageDefinitionByModuleId(placement.moduleId);
+      if(placed.alwaysOwned)continue;
+      // A full ranch leaves a royal cage on its base map (royalCageMigration.js): it is still one of the royal copies.
+      const royalMap=getGachaCageDefinitionByEdition(save.progression.cyberGacha?.editions?.[placement.instanceId]);
+      const definition=royalMap?.ruleDefinitionIndex===placed.cageDefinitionIndex?royalMap:placed;
+      const count=(placedCounts.get(definition.moduleId)??0)+1;
       const stock=(save.shop?.cageQuantities?.[definition.shopRecordIndex]??(save.shop?.cageOwned.includes(definition.shopRecordIndex)?1:0))
         +(royal.get(definition.cageDefinitionIndex)??0);
       if(count>stock)throw saveError('CAGE_INSTANCE_STOCK_MISMATCH');
-      placedCounts.set(placement.moduleId,count);
+      placedCounts.set(definition.moduleId,count);
     }
   }
   restoreFixedRanchContents(save, cageEdit);

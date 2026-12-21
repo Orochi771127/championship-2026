@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>網線拍檔：錦標賽 — Phase 01 營運控制台（Owner 專用）</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --panel: #131c31;
+      --panel-2: #192540;
+      --line: #28385c;
+      --text: #eef4ff;
+      --muted: #9eb0d0;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #fb7185;
+      font-family: "Noto Sans TC", "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; }
+    .ops-shell { max-width: 1220px; margin: 0 auto; padding: 24px 16px 56px; display: grid; gap: 18px; }
+    .ops-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+    .ops-header h1 { margin: 0; font-size: 1.45rem; }
+    .ops-header p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .ops-badge { display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent); font-size: 0.84rem; font-weight: 600; }
+    .ops-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; }
+    .ops-card h2 { margin: 0; font-size: 1.05rem; color: #dbeafe; }
+    .ops-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .ops-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
+    .ops-kpi { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .ops-kpi__label { font-size: 0.8rem; color: var(--muted); }
+    .ops-kpi__value { margin-top: 4px; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .ops-kpi__sub { margin-top: 4px; font-size: 0.78rem; color: var(--muted); }
+    .ops-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; align-items: end; }
+    .ops-field { display: grid; gap: 4px; font-size: 0.82rem; color: var(--muted); }
+    .ops-field input, .ops-field select { width: 100%; min-height: 38px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; }
+    .ops-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .ops-btn { min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+    .ops-btn--primary { border-color: var(--accent); background: var(--accent); color: #082032; }
+    .ops-status { margin: 0; font-size: 0.88rem; color: var(--muted); }
+    .ops-status[data-tone="ok"] { color: var(--ok); }
+    .ops-status[data-tone="error"] { color: var(--err); }
+    .ops-empty { margin: 0; padding: 14px; text-align: center; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: 0.92rem; }
+    .ops-bar-row { display: grid; gap: 4px; }
+    .ops-bar-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; }
+    .ops-bar-track { height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; }
+    .ops-bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #34d399); border-radius: 999px; }
+    .ops-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .ops-table th, .ops-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    .ops-table th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .ops-num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ops-code { font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; }
+    .ops-note-cell { max-width: 340px; overflow-wrap: anywhere; }
+    .ops-scroll { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <main class="ops-shell">
+    <header class="ops-header">
+      <div>
+        <h1>《網線拍檔：錦標賽》Phase 01 營運控制台</h1>
+        <p>Owner 專用內部唯讀檢視（不包含於公開試玩發布包）。無真實資料時一律顯示「尚無數據」，禁止產生虛假數字。</p>
+      </div>
+      <span id="ops-source-badge" class="ops-badge">初始化中…</span>
+    </header>
+
+    <section class="ops-card" aria-label="資料來源與篩選">
+      <h2>資料來源連線與條件篩選</h2>
+      <form id="sb-login-form" class="ops-form">
+        <label class="ops-field">Supabase Project URL
+          <input id="sb-url" type="url" placeholder="https://xxxxxxxxxxxxxxxxxxxx.supabase.co" autocomplete="off">
+        </label>
+        <label class="ops-field">Publishable / Anon Key
+          <input id="sb-key" type="password" placeholder="sb_publishable_… 或 anon JWT" autocomplete="off">
+        </label>
+        <label class="ops-field">Owner Admin Email
+          <input id="sb-email" type="email" placeholder="owner@example.com" autocomplete="username">
+        </label>
+        <label class="ops-field">密碼（僅存於記憶體）
+          <input id="sb-password" type="password" autocomplete="current-password">
+        </label>
+        <div class="ops-actions">
+          <button type="submit" class="ops-btn ops-btn--primary">登入 Supabase 讀取即時數據</button>
+        </div>
+      </form>
+
+      <div class="ops-form">
+        <label class="ops-field">流量分類 (traffic_class)
+          <select id="filter-traffic">
+            <option value="public_player" selected>公開玩家 (public_player)</option>
+            <option value="friends_playtest">親友試玩 (friends_playtest)</option>
+            <option value="internal">內部測試 (internal)</option>
+            <option value="all">全部流量 (all)</option>
+          </select>
+        </label>
+        <label class="ops-field">版本比較篩選 (app_version)
+          <select id="filter-version">
+            <option value="">全部版本</option>
+          </select>
+        </label>
+        <label class="ops-field">觀察視窗（台北時間日曆日）
+          <select id="filter-days">
+            <option value="7">近 7 天</option>
+            <option value="14">近 14 天</option>
+            <option value="30" selected>近 30 天</option>
+            <option value="90">近 90 天</option>
+          </select>
+        </label>
+        <label class="ops-field">離線匯入真實 JSON（?analyticsDebug=1 或資料庫匯出）
+          <input id="json-file-input" type="file" accept=".json,application/json">
+        </label>
+        <div class="ops-actions">
+          <button id="btn-refresh" type="button" class="ops-btn">重新整理</button>
+          <button id="btn-clear" type="button" class="ops-btn">登出／清空</button>
+        </div>
+      </div>
+      <p id="ops-status" class="ops-status" role="status">請連線 Supabase（需先執行 002_playtest_telemetry_ops.sql 並加入 playtest_ops_admins）或匯入真實 JSON 檔。</p>
+    </section>
+
+    <!-- 1. 新增玩家及活躍玩家 & 2. 首場遊玩時間中位數 -->
+    <section class="ops-card" aria-label="玩家總覽與首場遊玩時間">
+      <h2>1. 新增玩家及活躍玩家 ／ 2. 首場遊玩時間中位數</h2>
+      <div class="ops-kpis">
+        <div class="ops-kpi"><div class="ops-kpi__label">新增玩家（不含舊存檔）</div><div id="kpi-new-players" class="ops-kpi__value">尚無數據</div></div>
+        <div class="ops-kpi"><div class="ops-kpi__label">期間活躍玩家</div><div id="kpi-active-players" class="ops-kpi__value">尚無數據</div></div>
+        <div class="ops-kpi"><div class="ops-kpi__label">今日 DAU（台北日）</div><div id="kpi-dau" class="ops-kpi__value">尚無數據</div></div>
+        <div class="ops-kpi"><div class="ops-kpi__label">近 7 日 WAU</div><div id="kpi-wau" class="ops-kpi__value">尚無數據</div></div>
+        <div class="ops-kpi"><div class="ops-kpi__label">工作階段數</div><div id="kpi-sessions" class="ops-kpi__value">尚無數據</div></div>
+        <div class="ops-kpi"><div class="ops-kpi__label">匿名事件總數</div><div id="kpi-events" class="ops-kpi__value">尚無數據</div></div>
+        <div class="ops-kpi" style="grid-column: span 2;">
+          <div class="ops-kpi__label">首場遊玩時間中位數（含 60 秒心跳與 30 分鐘逾時估算）</div>
+          <div id="kpi-first-session-median" class="ops-kpi__value">尚無數據</div>
+          <div id="kpi-first-session-sample" class="ops-kpi__sub">尚無數據</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 新手教學、4. 首次捕捉／進化／戰鬥、5. 核心循環完成率 -->
+    <section class="ops-card" aria-label="首場核心體驗漏斗">
+      <h2>3. 新手教學完成率 ／ 4. 首次捕捉・進化・戰鬥完成率 ／ 5. 核心循環完成率</h2>
+      <div class="ops-kpis">
+        <div class="ops-kpi"><div class="ops-kpi__label">新手教學完成率</div><div id="kpi-tutorial-rate" class="ops-kpi__value">尚無數據</div></div>
+        <div class="ops-kpi"><div class="ops-kpi__label">首次捕捉完成率</div><div id="kpi-capture-rate" class="ops-kpi__value">尚無數據</div></div>
+        <div class="ops-kpi"><div class="ops-kpi__label">首次進化完成率</div><div id="kpi-evolution-rate" class="ops-kpi__value">尚無數據</div></div>
+        <div class="ops-kpi"><div class="ops-kpi__label">首次對戰完成率</div><div id="kpi-battle-rate" class="ops-kpi__value">尚無數據</div></div>
+        <div class="ops-kpi"><div class="ops-kpi__label">核心循環完成率</div><div id="kpi-core-loop-rate" class="ops-kpi__value">尚無數據</div></div>
+      </div>
+      <div id="panel-funnel-bars"></div>
+    </section>
+
+    <!-- 6. D1 / D7 同批玩家留存 & 7. 各遊戲模式使用率 -->
+    <div class="ops-grid-2">
+      <section class="ops-card" aria-label="D1 D7 同批玩家留存率">
+        <h2>6. D1、D7 同批玩家留存率（排除既有舊存檔）</h2>
+        <div class="ops-kpis">
+          <div class="ops-kpi"><div class="ops-kpi__label">成熟批次 D1 留存率</div><div id="kpi-d1-retention" class="ops-kpi__value">尚無數據</div></div>
+          <div class="ops-kpi"><div class="ops-kpi__label">成熟批次 D7 留存率</div><div id="kpi-d7-retention" class="ops-kpi__value">尚無數據</div></div>
+        </div>
+        <div id="panel-cohorts" class="ops-scroll"></div>
+      </section>
+
+      <section class="ops-card" aria-label="各遊戲模式使用率">
+        <h2>7. 各遊戲模式使用率</h2>
+        <div id="panel-modes" class="ops-scroll"></div>
+      </section>
+    </div>
+
+    <!-- 8. 崩潰與存檔錯誤率 -->
+    <section class="ops-card" aria-label="崩潰與存檔錯誤率">
+      <h2>8. 崩潰與存檔錯誤率</h2>
+      <div class="ops-kpis">
+        <div class="ops-kpi"><div class="ops-kpi__label">工作階段錯誤／崩潰率</div><div id="kpi-crash-rate" class="ops-kpi__value">尚無數據</div></div>
+        <div class="ops-kpi"><div class="ops-kpi__label">存檔寫入錯誤率</div><div id="kpi-save-error-rate" class="ops-kpi__value">尚無數據</div></div>
+      </div>
+      <div id="panel-errors" class="ops-scroll"></div>
+    </section>
+
+    <!-- 9. 付費意願及玩家回饋 -->
+    <section class="ops-card" aria-label="付費意願及玩家回饋">
+      <h2>9. 付費意願（無真實扣款）及匿名玩家回饋</h2>
+      <div id="panel-monetization" class="ops-scroll"></div>
+      <div class="ops-kpis">
+        <div class="ops-kpi"><div class="ops-kpi__label">匿名回饋總筆數</div><div id="kpi-feedback-count" class="ops-kpi__value">尚無數據</div></div>
+        <div class="ops-kpi"><div class="ops-kpi__label">平均體驗評分</div><div id="kpi-feedback-avg" class="ops-kpi__value">尚無數據</div></div>
+      </div>
+      <div id="panel-feedback" class="ops-scroll"></div>
+    </section>
+
+    <!-- 10. 各版本數據比較 -->
+    <section class="ops-card" aria-label="各版本數據比較">
+      <h2>10. 各版本數據比較</h2>
+      <div id="panel-versions" class="ops-scroll"></div>
+    </section>
+  </main>
+  <script type="module" src="./tools/ops-console/opsConsoleApp.js"></script>
+</body>
+</html>

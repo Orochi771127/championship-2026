@@ -28,7 +28,7 @@ const RANCH_GROUPS = Object.freeze({
 // either one on screen means the player can reach them (a 2026-12-07 audit found 62 false UNREACHABLE).
 const QUICK = ['hunt', 'battle', 'shop', 'database'].map(id => ({ selector: `.cm-toolbar__quick-entry[data-quick-id="${id}"], .cm-toolbar__quick-toggle[aria-expanded="false"]` }));
 const MENUS = ['MANAGEMENT', 'SYSTEM'].map(id => ({ selector: `button.cm-toolbar__cell[data-menu-id="${id}"]` }));
-const EXIT_TEXT = /^(?:[<‹←＜]\s*)?(?:返回|關閉|離開|完成|確定|好|取消|×|✕|✖|╳|X)/;
+const EXIT_TEXT = /^(?:[<‹←＜]\s*)?(?:返回|關閉|关闭|離開|离开|完成|確定|确定|好|取消|×|✕|✖|╳|X)/;
 
 function ranchSpec(extra = {}) {
   return {
@@ -197,7 +197,7 @@ async function slice1(run, { repo }) {
     await run.check('opening-story', { primary: [] });
     // Since 2026-11-03 the story stops at Ai-chan's cat / catgirl choice: read page by page,
     // measure the choice, answer it with its own key.
-    let choiceChecked = false;
+    let choiceChecked = false, callChecked = false;
     for (let i = 0; i < 160 && !(await page.locator('.cm-opening__envelope').count()); i += 1) {
       const beat = await page.evaluate(() => {
         const root = document.querySelector('.cm-opening-story');
@@ -210,6 +210,12 @@ async function slice1(run, { repo }) {
             primary: ['[data-story-choice]'] });
         }
         await page.click('[data-story-choice="cat"]').catch(() => {});
+      } else if (beat?.kind === 'answer' && beat.typing === 'false') {
+        if (!callChecked) {
+          callChecked = true;
+          await run.check('opening-story-call', { mustSee: [{ selector: '[data-story-choice="answer"]' }, { selector: '.cm-cutscene__skip' }], primary: ['[data-story-choice]'] });
+        }
+        await page.click('[data-story-choice="answer"]').catch(() => {});
       } else if (beat?.busy === 'true') await page.locator('[data-story-action="text"]').click().catch(() => {});
       else {
         const size = page.viewportSize();
@@ -219,9 +225,6 @@ async function slice1(run, { repo }) {
     }
     await run.check('opening-envelope', { mustSee: [{ selector: '.cm-opening__envelope' }] });
     await run.tap('.cm-opening__envelope', { state: 'opening-envelope', what: '信封' });
-    await page.locator('.cm-opening__letter button').waitFor();
-    await run.check('opening-letter', { mustSee: [{ selector: '.cm-opening__letter button' }], primary: ['.cm-opening__letter button'] });
-    await run.tap('.cm-opening__letter button', { state: 'opening-letter', what: '信件按鈕' });
     await page.locator('#cm-opening-name').waitFor();
     await run.check('opening-tamer-name', { mustSee: [{ selector: '#cm-opening-name' }, { selector: '.cm-opening__name button[type=submit]' }], primary: ['.cm-opening__name button[type=submit]'] });
     await page.fill('#cm-opening-name', '健檢');
@@ -232,14 +235,18 @@ async function slice1(run, { repo }) {
     await run.tap('.cm-opening__envelope', { state: 'opening-gift', what: '禮物信封' });
     await page.locator('.cm-opening__letter button').waitFor();
     await run.check('opening-gift-letter', { mustSee: [{ selector: '.cm-opening__letter button' }], primary: ['.cm-opening__letter button'] });
-    await run.tap('.cm-opening__letter button', { state: 'opening-gift-letter', what: '下一封' });
-    await page.waitForTimeout(300);
-    await run.tap('.cm-opening__letter button', { state: 'opening-gift-letter-2', what: '收下禮物' });
+    await run.tap('.cm-opening__letter button', { state: 'opening-gift-letter', what: '收下禮物' });
     if (await page.locator('.cm-opening__egg-choice').waitFor({ state: 'visible', timeout: 8000 }).then(() => true, () => false)) {
       await run.check('opening-egg-choice', { mustSee: [{ selector: '[data-egg-confirm]' }], primary: ['[data-egg-confirm]'] });
       await page.locator('input[name="starterEgg"][value="0"]').check();
       await run.tap('[data-egg-confirm]', { state: 'opening-egg-choice', what: '確認蛋' });
     }
+    await page.locator('[data-egg-tap]').waitFor();
+    await run.check('opening-egg-answer', { mustSee: [{ selector: '[data-egg-tap]' }], primary: ['[data-egg-tap]'] });
+    await run.tap('[data-egg-tap]', { state: 'opening-egg-answer', what: '敲蛋殼' });
+    await page.locator('[data-egg-name]').waitFor({ state: 'visible' });
+    await run.check('opening-egg-answered', { mustSee: [{ selector: '[data-egg-name]' }], primary: ['[data-egg-name]'] });
+    await run.tap('[data-egg-name]', { state: 'opening-egg-answered', what: '幫牠取名字' });
     await page.locator('#cm-opening-name').waitFor();
     await run.check('opening-egg-name', { mustSee: [{ selector: '#cm-opening-name' }, { selector: '.cm-opening__name button[type=submit]' }], primary: ['.cm-opening__name button[type=submit]'] });
     await page.fill('#cm-opening-name', '小蛋');
@@ -531,7 +538,7 @@ function dexDetailSpec(extra = {}) {
   return {
     groups: { status: STATUS, footer: '.cm-vs2-footer', ...(extra.groups ?? {}) },
     allowOverlap: [['footer', 'status']],
-    primary: ['.cm-vs2-database__close', '.cm-showcase-toggle__option', '.cm-showcase-motion__turn', '.cm-showcase-motion__action',
+    primary: ['.cm-vs2-database__close', '.cm-showcase-toggle',
       '.cm-showcase-cta', '.cm-element-chart-button', '.cm-dex-conditions__toggle'],
     mustSee: [{ selector: '.cm-vs2-database__close', role: 'exit' }, ...(extra.mustSee ?? [])],
     lists: [{ container: '.cm-vs2-database__sheet', item: '.cm-dex-routes__target, .cm-showcase-cta, .cm-dex-conditions__toggle', covers: ['.cm-vs2-footer'] }],
@@ -571,11 +578,10 @@ async function slice3(run, { repo }) {
   await run.step('dex-detail', async () => {
     await run.tap('.cm-vs2-database__row[data-state="REGISTERED"]', { state: 'dex-detail', what: '已登錄夥伴' });
     await page.locator('.cm-vs2-database__close').waitFor({ state: 'visible', timeout: 10000 });
-    await run.check('dex-detail', dexDetailSpec({ mustSee: [{ selector: '.cm-showcase-toggle__option' }] }));
-    await run.tap('.cm-showcase-toggle__option[data-view="motion"]', { state: 'dex-motion', what: '實機動作' });
-    await page.locator('.cm-showcase-motion__action').first().waitFor({ state: 'visible', timeout: 10000 });
-    await run.check('dex-motion', dexDetailSpec({ mustSee: ['stand', 'walk', 'attack', 'cheer'].map(a => ({ selector: `.cm-showcase-motion__action[data-action="${a}"]` })).concat({ selector: '.cm-showcase-motion__turn' }) }));
-    await run.tap('.cm-showcase-motion__action[data-action="attack"]', { state: 'dex-motion', what: '攻擊動作' });
+    await run.check('dex-detail', dexDetailSpec({ mustSee: [{ selector: '.cm-showcase-toggle' }] }));
+    await run.tap('.cm-showcase-toggle', { state: 'dex-motion', what: '牧場模樣' });
+    await page.locator('.cm-showcase-motion .cm-sprite__body').waitFor({ state: 'visible', timeout: 10000 });
+    await run.check('dex-motion', dexDetailSpec({ mustSee: [{ selector: '.cm-showcase-toggle' }] }));
   });
   // Each overlay opened from the detail must layer above it and close back onto it.
   // A top-layer dialog (the element chart) covers the status pills on purpose; the showcase

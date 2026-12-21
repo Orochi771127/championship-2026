@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import {PUBLIC_PLAYTEST_HTML} from './lib/publicPlaytestUrl.mjs';
 
 import {
   BATTLE_FX_FORMS, BATTLE_FX_PALETTES, battleFxMoveBanks, battleFxMoveTier, describeBattleFxMove
@@ -354,7 +355,7 @@ test('the approved public playtest URL plays the selected remade shared effects 
   assert.deepEqual([manifest.image.src, manifest.webp.src, ...Object.values(manifest.localizedText.sets).map(set => set.image.src)].sort(),
     selection.files.filter(file => !file.endsWith('.json')).sort());
   assert.ok(!inputs.files.includes('assets/production/vfx/original-shared-review-210-seamfix-r1/effects.png'), 'the superseded 210 atlas is no longer published');
-  const publicUrl = 'https://orochi771127.github.io/championship-2026/championship.html';
+  const publicUrl = PUBLIC_PLAYTEST_HTML;
   assert.equal(originalSharedVfxPublicSelected(publicUrl), true);
   assert.equal(originalSharedVfxReviewRequested(publicUrl + '?vfxOriginal=shared-v1'), true);
   assert.equal(originalSharedVfxReviewRequested(publicUrl), false, 'the app opts in; ?vfxOriginal=off stays off');
@@ -690,6 +691,46 @@ test('normal battle only replaces matching, visible fists and rays, with fallbac
       pair[1].point = [20*4096,140*4096,0];
       sweep([]);
       assert.notEqual(player.diagnostics().actors[1].y,start,'the second ray can still sweep after its contact');
+      advance();
+    }
+    // BEAM_ONE_RAY_20261217: a straight ray flies from two probes but is one flame on screen. It stops at the body
+    // it hits, stays through the blow and goes out once that body is thrown clear (Owner: 「好像兩個區塊」).
+    {
+      const at = (x,y) => [x*4096,y*4096,0];
+      const far = new Map([...bodies,[3,{x:20,top:20,width:30,height:40}]]);
+      const ray = (tip,extra=[]) => [{...actor(41,170,0x0c01,{contactProbe:true}),point:at(118,60)},
+        {...actor(42,170,0x0c02,{contactProbe:true}),point:tip}, actor(43,170,0x0c04), ...extra];
+      const go = (actors,events=[],held=false,who=far) =>
+        player.update({nativeLifecycle:{effectActors:actors}},{x:0,y:0},1,50,events,who,held);
+      const beams = () => [...live].filter(a=>a.label==='auto-move/170/beam');
+      go(ray(at(60,60)));
+      assert.equal(beams().length,1,'the mouth probe adds no second flame');
+      assert.ok([41,42,43].every(id=>player.ownsActor(id)),'the mouth parts of a drawn ray stay hidden');
+      go(ray(at(30,60)),[contact(60,170,42)]);
+      const tip = {...beams()[0]};
+      go(ray(at(-80,60)));
+      assert.deepEqual([beams()[0].x,beams()[0].sx,beams()[0].rotation],[tip.x,tip.sx,tip.rotation],'the ray does not run on past the body it hit');
+      const thrown = new Map([...far,[3,{x:20,top:-80,width:30,height:40,down:true}]]);
+      for(let i=0;i<3;i++) go(ray(at(-120,60)),[],false,thrown);
+      assert.equal(beams().length,1,'the ray stays for the blow');
+      for(let i=0;i<20;i++) go(ray(at(-120,60)),[],true,thrown);
+      assert.equal(beams().length,1,'hit-stop holds it');
+      for(let i=0;i<8;i++) go(ray(at(-140,60)),[],false,thrown);
+      assert.equal(beams().length,0,'then it goes out, with no second flame left behind');
+      assert.ok([41,42,43].every(id=>player.ownsActor(id)));
+      // The mouth probe can be the one that hits. The same ray answers for it, with no loose piece at the target.
+      const near = new Map([...bodies,[3,{x:118,top:30,width:40,height:60}]]);
+      const close = [{...actor(51,170,0x0c01,{contactProbe:true,actionId:8}),point:at(100,60)},
+        {...actor(52,170,0x0c02,{contactProbe:true,actionId:8}),point:at(90,60)}];
+      const struck = contact(61,170,51); struck.contact.actionId = 8;
+      go(close,[struck],false,near);
+      assert.equal(beams().length,1,'a point-blank hit still shows one ray');
+      go(close,[],false,near);
+      assert.equal(beams().length,1);
+      advance();
+      // A lone mouth probe is still drawn.
+      go([{...actor(44,170,0x0c01,{contactProbe:true,actionId:9}),point:at(60,60)}]);
+      assert.equal(beams().length,1);
       advance();
     }
     launch(controls);

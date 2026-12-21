@@ -1,7 +1,8 @@
 // Fresh profiles, formal artifact at mocked approved URL; no player profile/server.
 const fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
 const {chromium,devices}=require('playwright');
-const root=path.resolve('dist/github-playtest'),base='https://orochi771127.github.io/championship-2026/';
+const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
+const root=path.resolve('dist/github-playtest'),base=PUBLIC_PLAYTEST_BASE;
 const out=path.resolve('.tmp/opening-title-buffer-20261013/browser');fs.mkdirSync(out,{recursive:true});
 const key='championshipModernSave:v1',seed=fs.readFileSync('qa/championship-full-qa-save.json','utf8');
 const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.mp4':'video/mp4','.ogg':'audio/ogg','.mp3':'audio/mpeg','.woff2':'font/woff2'};

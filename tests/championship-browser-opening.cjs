@@ -14,14 +14,13 @@
 // The optional NS33 TITLE film precedes LOGIN and has its own Skip intro
 // action. The story described below is the separate New Game onboarding.
 // LOGIN reveals New Game / Continue. New Game then plays the story (since
-// 2026-11-03 the Ai-chan story: a background video, Ai-chan's picture and
-// paged text, with her cat / catgirl choice), the envelope, the welcome letter,
-// the tamer name and its confirmation, the two gift letters, the local
-// eight-egg chooser, and finally the egg's name. Public builds keep their
-// existing single-egg opening.
+// 2026-12-19 a stranger's match, Ai-chan's video call with its answer key and
+// her cat / catgirl choice, and the world the eggs wait in), the envelope, the
+// tamer name and its confirmation, the gift letter, the eight-egg chooser, the
+// tap on the egg that it answers, and finally the egg's name.
 // The gates perform it the way a player does, with the story's own keys:
 // the skip key (which still stops at Ai-chan's form choice until one is
-// made) or tapping page by page, and the choice through its own button. They
+// made) or tapping page by page, and the call and the choice through their own buttons. They
 // never write storage or call the story module to get past it: that sequence
 // IS the accepted boot path.
 //
@@ -127,10 +126,41 @@ async function playStory(page, { story = "skip", guideAppearance = "cat", timeou
       if (state.typing === "false") { await page.click(`[data-story-choice="${guideAppearance}"]`); choice = guideAppearance; }
       else await tap();
     } else if (story === "skip") await page.click(".cm-cutscene__skip").catch(() => {});
+    else if (state.kind === "answer" && state.typing === "false") await page.click('[data-story-choice="answer"]').catch(() => {});
     else await tap();
     await page.waitForTimeout(120);
   }
   throw new Error(`the New Game story did not finish in ${timeout} ms (pages ${pages.join(",")})`);
+}
+
+/**
+ * From the envelope after the story to the egg's name: the entry form and its confirmation, the gift letter,
+ * an egg, the tap it answers, its name. `onEggChoice` may look at the chooser first; returning false stops there.
+ */
+async function finishOpening(page, { trainerName = "測試", eggName = "小蛋", eggSpeciesIndex = 0, onEggChoice = null } = {}) {
+  await page.click(".cm-opening__envelope");
+  await page.fill("#cm-opening-name", trainerName);
+  await page.click(".cm-opening__name button[type=submit]");
+  // 是 / 否 on the tamer name; the first choice accepts it.
+  await page.locator(".cm-opening__choices button").first().click();
+  await page.click(".cm-opening__envelope");
+  await page.click(".cm-opening__letter button");
+  if (await page.locator(".cm-opening__egg-choice").count()) {
+    if (onEggChoice && await onEggChoice(page) === false) return { cancelled: true };
+    await page.locator(`input[name="starterEgg"][value="${eggSpeciesIndex}"]`).check();
+    await page.click("[data-egg-confirm]");
+  }
+  await tapEgg(page);
+  await page.fill("#cm-opening-name", eggName);
+  await page.click(".cm-opening__name button[type=submit]");
+  return { cancelled: false };
+}
+
+/** Tap the egg once; it pushes back twice and then the naming key appears. */
+async function tapEgg(page) {
+  await page.click("[data-egg-tap]");
+  await page.click("[data-egg-name]");
+  await page.locator("#cm-opening-name").waitFor();
 }
 
 /**
@@ -150,22 +180,7 @@ async function playOpening(page, { trainerName = "測試", eggName = "小蛋", e
   const replace = page.locator('dialog.cm-dialog [data-action="new"]');
   if (await replace.isVisible().catch(() => false)) await replace.click();
   const storyRun = await playStory(page, { story, guideAppearance });
-  await page.click(".cm-opening__envelope");
-  await page.click(".cm-opening__letter button");
-  await page.fill("#cm-opening-name", trainerName);
-  await page.click(".cm-opening__name button[type=submit]");
-  // 是 / 否 on the tamer name; the first choice accepts it.
-  await page.locator(".cm-opening__choices button").first().click();
-  await page.click(".cm-opening__envelope");
-  await page.click(".cm-opening__letter button");
-  await page.click(".cm-opening__letter button");
-  if(await page.locator('.cm-opening__egg-choice').count()){
-    if(onEggChoice&&await onEggChoice(page)===false)return {cancelled:true};
-    await page.locator(`input[name="starterEgg"][value="${eggSpeciesIndex}"]`).check();
-    await page.click('[data-egg-confirm]');
-  }
-  await page.fill("#cm-opening-name", eggName);
-  await page.click(".cm-opening__name button[type=submit]");
+  if ((await finishOpening(page, { trainerName, eggName, eggSpeciesIndex, onEggChoice })).cancelled) return { cancelled: true };
   const tutorialDeclined = tutorial === "decline" ? await declineTutorial(page, { goals }) : false;
   return { trainerName, eggName, tutorialDeclined, story: storyRun };
 }
@@ -479,7 +494,7 @@ async function leaveHuntField(page, { attempts = 30 } = {}) {
 }
 
 module.exports = {
-  login, playStory, playOpening, declineTutorial, retireGoalChain, startGame, openFreshGame, openHunt, revealQuickEntries, selectEnterableGate,
+  login, playStory, finishOpening, tapEgg, playOpening, declineTutorial, retireGoalChain, startGame, openFreshGame, openHunt, revealQuickEntries, selectEnterableGate,
   liveWilds, selectHuntTool, captureOneWild, leaveHuntField,
   RAISING_HOME, GATE_CONFIRM, WILD_POSITIONS
 };

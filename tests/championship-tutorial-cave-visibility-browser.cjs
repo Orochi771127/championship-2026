@@ -3,6 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {chromium}=require('playwright');
 const root=path.resolve(process.env.CHAMPIONSHIP_QA_ARTIFACT||'.'),before=process.argv.includes('--record-before');
 const output=require('./browser-qa-output.cjs')('tutorial-cave-visibility');fs.mkdirSync(output,{recursive:true});
+const { PUBLIC_PLAYTEST_BASE } = require('./lib/publicPlaytestUrl.cjs');
 const key='championshipModernSave:v1';
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg','.wav':'audio/wav'};
 (async()=>{
@@ -13,7 +14,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript'
  seed.progression.nativeOpening={version:2,trainerName:'QA',tutorialStep:null,checkpoint:{version:1,stage:'hunt-escape-explain',message:0}};
  const missing=[],errors=[],checks=[];
  const browser=await chromium.launch({channel:'chrome',headless:true}),context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true}),page=await context.newPage();page.setDefaultTimeout(30000);page.on('pageerror',e=>errors.push(e.message));
- const base='https://orochi771127.github.io/championship-2026/';
+ const base=PUBLIC_PLAYTEST_BASE;
  await context.route('**/*',async route=>{
   if(!route.request().url().startsWith(base)){await route.abort();return;}
   const relative=decodeURIComponent(new URL(route.request().url()).pathname.slice(new URL(base).pathname.length));const file=path.resolve(root,relative||'index.html');

@@ -1,3 +1,4 @@
+import { titleText } from "../text/tamerTitleText.js";
 import { createTransientHint, TOOL_HINT_MS } from './transientHint.js';
 import {isOriginalUiIntakeLocal,originalToolbarArt} from "../presentation/completedOriginalUi20261007.js";
 import {isOriginalRuntimeLocation} from "../presentation/originalRuntimeLocation.js";
@@ -103,6 +104,7 @@ export const TOOLBAR_PRODUCT_ENTRIES = Object.freeze({
     Object.freeze({ id: "friends", label: "FRIENDS_MENU", action: "OPEN_FRIENDS", hint: "FRIENDS_MENU_HINT", evidence: "OWNER_APPROVED_ADAPTATION_20261028" }),
     Object.freeze({ id: "account", label: "ACCOUNT_MENU", action: "OPEN_ACCOUNT", hint: "ACCOUNT_MENU_HINT", evidence: "OWNER_APPROVED_ADAPTATION_20261028" }),
     Object.freeze({ id:"medals", label:"徽章收藏", screen:"MEDALS", hint:"61 場頭銜賽的勝利紀錄", originalRuntimeOnly:true, evidence:"OWNER_APPROVED_ADAPTATION_20261007" }),
+    Object.freeze({ id:"titles", label:"titles", action:"OPEN_TITLES", hint:"hint", evidence:"OWNER_APPROVED_ADAPTATION_20261220" }),
     Object.freeze({ id: "settings", label: "Settings", action: "OPEN_SETTINGS", hint: "主題、畫質、聲音與語言", evidence: "PRODUCT_AUTHORED" })
   ])
 });
@@ -132,7 +134,7 @@ export const TOOLBAR_MENU_GROUPS = Object.freeze({
   // hides the dock, still finds them here.
   SYSTEM: Object.freeze([
     Object.freeze({ id: "go", title: "出發", entries: Object.freeze(["hunt", "battle", "shop"]), prominent: true }),
-    Object.freeze({ id: "items", title: "背包與收藏", entries: Object.freeze(["backpack", "journal", "story", "medals", "database"]) }),
+    Object.freeze({ id: "items", title: "背包與收藏", entries: Object.freeze(["backpack", "journal", "story", "medals", "titles", "database"]) }),
     Object.freeze({ id: "session", title: "系統", entries: Object.freeze(["friends", "account", "help", "settings", "saveQuit"]), separate: true })
   ])
 });
@@ -213,6 +215,7 @@ export function createChampionshipToolbar({ responsiveLayout = false, root, onMe
   function entryButton(entry, className = "cm-toolbar__entry") {
     // The app may restate an entry for its mode (real time: End Day lets the partners rest).
     entry = relabelEntry?.(entry) ?? entry;
+    if (entry.id === "titles") entry = { ...entry, label: titleText("titles"), hint: titleText("hint") };
     // Two lines: the original entry name, then what it is for, so Hunt,
     // Battle and Shop can be found without knowing the menus by heart.
     const button = element("button", className);
@@ -230,6 +233,7 @@ export function createChampionshipToolbar({ responsiveLayout = false, root, onMe
     // Dock keys carry their own id, so a query for a menu entry finds only the menu's.
     if (className === "cm-toolbar__entry") button.dataset.entryId = entry.id;
     else button.dataset.quickId = entry.id;
+    paintNotice(button, notices.get(entry.id));
     const reachable = Boolean(entry.screen || entry.action);
     button.disabled = !reachable || (tutorialTool!==null&&!(tutorialTool==="SYSTEM"&&entry.id===tutorialMenuEntry));
     const tutorialCheckpoint=getTutorialCheckpoint();
@@ -255,6 +259,28 @@ export function createChampionshipToolbar({ responsiveLayout = false, root, onMe
       onMenuEntry(entry,{checkpoint:tutorialCheckpoint});
     });
     return button;
+  }
+
+  // FRIENDS_20261219: something waits behind a menu entry (a friend request). The number sits on the entry and
+  // on the menu key that holds it, because the drawer itself is closed most of the time.
+  const notices = new Map();
+  const menuEntryIds = menu => [...menu.entries, ...(TOOLBAR_PRODUCT_ENTRIES[menu.id] ?? [])].map(entry => entry.id);
+  function paintNotice(button, count) {
+    const old = [...button.children].find(node => node.dataset?.notice === "true") ?? null;
+    if (!(count > 0)) { old?.remove(); return; }
+    const mark = old ?? element("span", "cm-toolbar__notice"); mark.dataset.notice = "true"; mark.textContent = count > 9 ? "9+" : String(count);
+    if (!old) button.append(mark);
+  }
+  function setEntryNotice(entryId, count) {
+    const next = Number.isInteger(count) && count > 0 ? count : 0;
+    if ((notices.get(entryId) ?? 0) === next) return;
+    if (next) notices.set(entryId, next); else notices.delete(entryId);
+    for (const menu of TOOLBAR_MENUS) {
+      const cell = rail.querySelector(`[data-menu-id="${menu.id}"]`);
+      if (cell) paintNotice(cell, menuEntryIds(menu).reduce((sum, id) => sum + (notices.get(id) ?? 0), 0));
+    }
+    const shown = menuPanel.hidden ? null : menuPanel.querySelector(`[data-entry-id="${entryId}"]`);
+    if (shown) paintNotice(shown, next);
   }
 
   function openMenu(menu) {
@@ -561,6 +587,8 @@ export function createChampionshipToolbar({ responsiveLayout = false, root, onMe
 
     /** GOAL_CHAIN_20261211: a goal was claimed; the dock keys read their padlocks again. */
     refreshEntryLocks() { closeMenu(); paintQuick(); },
+    /** A number on a menu entry and on the menu key that holds it; 0 takes it off. */
+    setEntryNotice,
     /** The key a destination is reached by right now: its dock key, or the menu cell that lists it. */
     getEntryAnchor(entryId) {
       if (disposed || bar.hidden) return null;

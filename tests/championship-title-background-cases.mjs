@@ -172,8 +172,8 @@ test('a retry tap during initial music buffering queues one attempt until resume
  h.sync(false);h.sync(false);assert.equal(h.calls.length,2);assert.equal(h.timers.size,1);h.sync.dispose();assert.equal(h.timers.size,0);
 });
 
-test('five-language visibility only requests the Chinese logo for Chinese, including film warmup',async()=>{
- for(const locale of ['zh-Hant','en','ja','th','vi']){
+test('visibility only requests the Traditional logo for Traditional Chinese, including film warmup',async()=>{
+ for(const locale of ['zh-Hant','zh-Hans','en','ja','th','vi']){
   const logo=titleImage('logo');logo.dataset.titleLocale='zh-Hant';
   const h=harness([logo,titleImage('blaze'),titleImage('cloud')],locale);h.sync(true);
   const count=locale==='zh-Hant'?4:3;
@@ -217,8 +217,8 @@ test('attached logo decode must finish before ready; timeout or language change 
  assert.equal(logo.dataset.titleImageState,'idle');assert.equal(h.revoked.length,1);h.sync.dispose();
 });
 
-function localizedLogos(){return ['zh-Hant','en','ja','th','vi'].map(locale=>{const image=titleImage(`logo-${locale}`);image.dataset.titleLocale=locale;const listeners=new Map();image.listeners=listeners;image.addEventListener=(key,fn)=>listeners.set(key,fn);image.removeEventListener=(key,fn)=>{if(listeners.get(key)===fn)listeners.delete(key);};return image;});}
-for(const locale of ['zh-Hant','en','ja','th','vi'])test(`multilingual ${locale} warmup fetches only active logo and skip reuses it`,async()=>{
+function localizedLogos(){return ['zh-Hant','en','ja','th','vi','zh-Hans'].map(locale=>{const image=titleImage(`logo-${locale}`);image.dataset.titleLocale=locale;const listeners=new Map();image.listeners=listeners;image.addEventListener=(key,fn)=>listeners.set(key,fn);image.removeEventListener=(key,fn)=>{if(listeners.get(key)===fn)listeners.delete(key);};return image;});}
+for(const locale of ['zh-Hant','zh-Hans','en','ja','th','vi'])test(`multilingual ${locale} warmup fetches only active logo and skip reuses it`,async()=>{
  const logos=localizedLogos(),h=harness([...logos,titleImage('blaze'),titleImage('cloud')],locale);h.sync(true);
  for(let i=0;i<4;i++){assert.equal(h.sync.warmNext(),true);await complete(h,i);}
  assert.equal(h.sync.warmNext(),false);h.sync(false);

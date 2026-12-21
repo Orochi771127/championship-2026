@@ -405,13 +405,7 @@
 .cm-gacha-icon__skill[data-category="BUFF"] { background: #ff8a3d; }
 .cm-gacha-icon__skill[data-category="RESIST"] { background: #4f8bff; }
 .cm-gacha-icon__skill[data-category="REVIVE"] { background: #ffd23f; }
-.cm-gacha__card-bonus:where(:not([hidden])) { position: absolute; right: 3px; bottom: 3px; z-index: 2; display: inline-flex; align-items: center; gap: 1px;
-  padding: 1px 4px 1px 2px; border: 2px solid var(--g-ink); border-radius: 999px; background: var(--ax-green); color: var(--g-ink);
-  font-size: calc(10px * var(--text-scale, 1)); font-weight: 900; line-height: 1; box-shadow: 0 2px 0 var(--g-ink); }
-.cm-gacha__card-bonus-icon { width: 18px; height: 18px; object-fit: contain; }
-.cm-gacha__cards[data-count="1"] .cm-gacha__card-bonus { font-size: calc(14px * var(--text-scale, 1)); }
-.cm-gacha__cards[data-count="1"] .cm-gacha__card-bonus-icon { width: 28px; height: 28px; }
-/* Give the reward, its tier and the extra supply separate space on ten-pulls.
+/* Give the reward, its tier and the guarantee separate space on ten-pulls.
    Keep both five-column portrait rows and the one-row landscape layout. */
 .cm-gacha__cards[data-count="10"] .cm-gacha__card:not([hidden]) {
   aspect-ratio: auto;
@@ -442,11 +436,6 @@
   inset: auto;
   width: calc(100% - 8px);
   aspect-ratio: 1;
-}
-.cm-gacha__cards[data-count="10"] .cm-gacha__card-bonus:not([hidden]) {
-  position: relative;
-  inset: auto;
-  max-width: calc(100% - 6px);
 }
 .cm-gacha__cards .cm-gacha-icon--card {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -551,6 +540,8 @@
 .cm-gacha__founder-items { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: calc(11.5px * var(--text-scale, 1)); font-weight: 800; color: var(--g-text); }
 .cm-gacha__founder-items li { display: flex; align-items: center; gap: 5px; }
 .cm-gacha__founder-icon { width: 20px; height: 20px; flex: none; object-fit: contain; }
+/* The card under the frame: the brag card's own dark blue, inside the frame's outer edge. */
+.cm-gacha__founder-frame { width: 84px; height: 51px; flex: none; object-fit: contain; background: linear-gradient(150deg, #17305c, #0b1226) center / 90% 73% no-repeat; }
 .cm-gacha__founder[data-state="claimed"] { filter: saturate(.65); }
 .cm-gacha__founder-claim { align-self: stretch; }
 /* Four mode keys (DIAMOND_ECONOMY_20261102): the icon sits over the label so every label stays whole on a phone. */

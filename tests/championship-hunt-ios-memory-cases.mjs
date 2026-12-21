@@ -171,7 +171,8 @@ test('iPhone Web App and Mobile Safari battle memory & auto-resume guards stay w
   assert.match(main, /const PIXI = createPixiAssetScope\(stage\.PIXI, globalThis\.location\.href/);
 
   const battleEffectArt = source('src/championship/presentation/battleEffectArt.js');
-  assert.match(battleEffectArt, /bitmap\.close\(\)/);
+  // REFERENCE_ATLAS_UNPUBLISHED_20261217: it holds numbers only, so there is no bitmap left to release.
+  assert.doesNotMatch(battleEffectArt, /Assets\.load|ImageBitmap|\.png/);
 
   const dataArena = source('src/championship/app/dataArenaScreen.js');
   assert.match(dataArena, /const scopedMatchPIXI = typeof createPixiAssetScope === "function" \? createPixiAssetScope\(stage\.PIXI, href, \{ signal: owner\.signal \}\) : stage\.PIXI/);

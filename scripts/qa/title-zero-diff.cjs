@@ -103,21 +103,23 @@ async function walk(browser, origin, viewport) {
     // the gates do (tests/championship-browser-opening.cjs), choice included.
     await opening.playStory(page, { story: 'skip', guideAppearance: 'cat' });
     await page.click('.cm-opening__envelope');
-    await take('letter');
-    await page.click('.cm-opening__letter button');
     await page.locator('#cm-opening-name').waitFor();
     await take('licence');
     await page.fill('#cm-opening-name', '測試');
     await page.click('.cm-opening__name button[type=submit]');
     await page.locator('.cm-opening__choices button').first().click();
     await page.click('.cm-opening__envelope');
-    await page.click('.cm-opening__letter button');
+    await page.locator('.cm-opening__letter button').waitFor();
+    await take('letter');
     await page.click('.cm-opening__letter button');
     if (await page.locator('.cm-opening__egg-choice').count()) {
       await take('eggs');
       await page.locator('input[name="starterEgg"][value="0"]').check();
       await page.click('[data-egg-confirm]');
     }
+    await page.locator('[data-egg-tap]').waitFor();
+    await take('egg-answer');
+    await opening.tapEgg(page);
     await page.locator('#cm-opening-name').waitFor();
     await take('egg-name');
   } finally {

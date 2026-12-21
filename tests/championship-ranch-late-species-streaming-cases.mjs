@@ -10,9 +10,10 @@ import * as PIXI from '../node_modules/pixi.js/dist/pixi.mjs';
 import catalog from '../src/data/championship/public-character-catalog.v1.json' with {type:'json'};
 import {loadPublicCharacterRoster} from '../src/championship/presentation/publicCharacterRoster.js';
 import {createPixiAssetScope} from '../src/championship/presentation/pixiCharacterRuntimeBundle.js';
+import {PUBLIC_PLAYTEST_BASE, PUBLIC_PLAYTEST_BASE_PATH } from './lib/publicPlaytestUrl.mjs';
 
-const base='https://orochi771127.github.io/championship-2026/';
-const file=url=>new URL(url).pathname.slice('/championship-2026/'.length),read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
+const base=PUBLIC_PLAYTEST_BASE;
+const file=url=>new URL(url).pathname.slice(PUBLIC_PLAYTEST_BASE_PATH.length),read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 // Same loader seams as championship-public-character-roster-cases.mjs: bytes from
 // this checkout, TextureSources sized from the atlas metadata the loader verified.
 function fixture({beforeImage=null}={}){

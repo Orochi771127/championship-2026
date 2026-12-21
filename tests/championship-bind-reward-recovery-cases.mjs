@@ -195,6 +195,7 @@ test("main.js asks once per page after the session opens, and settles when the s
   assert.match(source, /const saveId = app\.ensureSaveReference\?\.\(\);\n    const out = await onlineService\(\)\.claimBindReward\(\{ saveRef: saveId \? await sha256Hex\(saveId\) : null \}\);/);
   assert.ok(!/getSaveReference/.test(source), "claims never name an id that is not stored");
   assert.equal(source.match(/if \(paid\?\.ok \|\| paid\?\.reason === 'BIND_REWARD_ALREADY_CLAIMED'\) onlineService\(\)\.settleBindReward\(\);/g)?.length, 2, "both payers settle");
-  assert.match(source, /if \(returned\) void handleOnlineAuthReturn\(returned\); else void recoverBindReward\(\)\.then\(checkCloudMovedOn\);/);
-  assert.match(source, /else if \(identity && identity\.isAnonymous === false\) await recoverBindReward\(\);/);
+  // The sign-in is finished before the save opens (one account, one progress); the gift still waits for the open save.
+  assert.match(source, /function takeOnlineAuthReturn\(\) \{ const provider = bindRewardDue; bindRewardDue = null; void \(provider \? runBindReward\(provider\) : recoverBindReward\(\)\); \}/);
+  assert.match(source, /if \(!identity\.bindRewardClaimed && onlineConfig\.bindReward\) bindRewardDue = /);
 });

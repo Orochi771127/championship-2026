@@ -9,6 +9,7 @@ import {PRODUCT_HATCH_POOL} from '../src/championship/contracts/productGrowthRul
 import {OPENING_EGG_CHOICES,openingEggChoices} from '../src/championship/app/openingEggChoices.js';
 import {COMPLETED_ORIGINAL_CHARACTERS} from '../src/championship/presentation/completedOriginalCharacterCatalog.js';
 import {openingEggText} from '../src/championship/text/openingEggText.js';import {LOCALES,setLocale} from '../src/championship/text/locale.js';
+import { PUBLIC_PLAYTEST_BASE } from './lib/publicPlaytestUrl.mjs';
 const KEY='championshipModernSave:v1',read=p=>JSON.parse(fs.readFileSync(p));
 const catalog=read('src/data/championship/catalogs/creature-species.r1.json'),cages=read('docs/contracts/championship/raising-home-presentation.v1.json').cages;
 function fixture(t,storage){const data=new Map();storage??={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};const app=createChampionshipStandaloneApp({storage,locks:null,catalog,cages,rngClock:()=>({hour:1,minute:2,second:3})});t.after(()=>app.dispose());return {app,storage};}
@@ -17,8 +18,8 @@ function progress(s){s=structuredClone(s);delete s.updatedAt;delete s.progressio
 test('eight exact existing original egg identities and portraits, with five complete UI locales',()=>{
  assert.deepEqual(OPENING_EGG_CHOICES.map(e=>e.speciesIndex),[0,1,2,3,4,5,6,7]);
   assert.deepEqual(OPENING_EGG_CHOICES.map(e=>e.formalName),['星絮蛋','焰脈蛋','潮環蛋','森芽蛋','雷紋蛋','月霧蛋','晶棘蛋','聖耀蛋']);
-  assert.deepEqual(openingEggChoices('https://orochi771127.github.io/championship-2026/').map(e=>e.formalName),OPENING_EGG_CHOICES.map(e=>e.formalName));
- const publicEggs=openingEggChoices('https://orochi771127.github.io/championship-2026/');assert.deepEqual(publicEggs.map(({speciesIndex,entityId,width,height})=>({speciesIndex,entityId,width,height})),OPENING_EGG_CHOICES.map(({speciesIndex,entityId,width,height})=>({speciesIndex,entityId,width,height})));
+  assert.deepEqual(openingEggChoices(PUBLIC_PLAYTEST_BASE).map(e=>e.formalName),OPENING_EGG_CHOICES.map(e=>e.formalName));
+ const publicEggs=openingEggChoices(PUBLIC_PLAYTEST_BASE);assert.deepEqual(publicEggs.map(({speciesIndex,entityId,width,height})=>({speciesIndex,entityId,width,height})),OPENING_EGG_CHOICES.map(({speciesIndex,entityId,width,height})=>({speciesIndex,entityId,width,height})));
  for(const e of publicEggs){assert.ok(e.src.startsWith('assets/production/characters/accepted-20261010/'));const c=COMPLETED_ORIGINAL_CHARACTERS.find(c=>c.entityId===e.entityId);assert.equal(c.speciesId,`species-${String(e.speciesIndex).padStart(3,'0')}`);assert.equal(createHash('sha256').update(fs.readFileSync(e.src)).digest('hex'),e.sha256);}
  try{for(const l of LOCALES){setLocale(l);for(const k of ['title','hint','egg','confirm','back','cancel'])assert.ok(openingEggText()[k]);}}finally{setLocale('zh-Hant');}
 });

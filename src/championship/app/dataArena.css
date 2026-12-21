@@ -81,6 +81,9 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 rgba(255, 0, 40, 0); transition: box-shadow 0.15s; }
 .da-vignette.is-low { box-shadow: inset 0 0 90px rgba(255, 30, 60, 0.45); }
 .da-vignette.is-hit { box-shadow: inset 0 0 120px rgba(255, 30, 60, 0.7); }
+.da-gatekeeper .da-vignette { transition: none; }
+.da-gatekeeper .da-vignette:is(.is-low,.is-final30) { box-shadow: inset 0 0 9px rgba(255, 50, 35, 0.4); }
+.da-gatekeeper .da-vignette.is-hit { box-shadow: inset 0 0 0 3px #ff334f, inset 0 0 14px #ed173aab; }
 
 /* ---- kit (energy, skills, ultimate) ------------------------------------------ */
 .da-gauges { display: grid; gap: 4px; }
@@ -245,6 +248,13 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-result__rank { font-size: calc(20px * var(--text-scale-hud, 1)); font-weight: 800; letter-spacing: 0.02em; }
 .da-badge { padding: 2px 10px; border-radius: 999px; background: var(--da-gold); color: #241800; font-weight: 900; font-size: calc(13px * var(--text-scale-hud, 1)); }
 .da-panel--result { text-align: center; }
+/* A phone on its side: the result's lines scroll inside the panel and its keys were below the fold, with nothing to
+   say so (2026-12-18 play test). The keys stay at the panel's foot; the lines scroll behind them. */
+@media (max-height: 520px) {
+  .da-panel--result .da-actions { position: sticky; bottom: -22px; z-index: 2; margin: 12px -22px 0; padding: 10px 22px 12px;
+    background: var(--da-panel); box-shadow: 0 -8px 10px -8px rgba(0, 0, 0, .3); }
+  .da-overlay[data-palette="arcade"] .da-panel--result .da-actions { background: #fff8e7; }
+}
 .da-result--victory .da-title { color: var(--da-gold); }
 .da-result--defeat .da-title, .da-result--timeout .da-title { color: #ff9aac; }
 
@@ -954,6 +964,14 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-banner { word-break: keep-all; }
 /* Journey zone stage result (Owner 2026-11-10): the stars it earned. */
 .da-result__stars { margin: 4px 0; color: #ffd23f; font-size: calc(30px * var(--text-scale-hud, 1)); letter-spacing: 6px; text-align: center; text-shadow: 0 2px 0 #3a2400, 0 0 12px rgba(255, 210, 63, 0.6); }
+.da-result__tier { justify-self: center; width: max-content; margin: 4px auto; padding: 4px 18px; border-radius: 10px; background: #ffd23f; color: #14141f; box-shadow: 0 0 0 3px #14141f, 0 5px 0 #14141f; font-size: calc(22px * var(--text-scale-hud, 1)); font-weight: 900; letter-spacing: 4px; transform: rotate(-3deg); animation: cm-wear-stamp 300ms ease-out; }
+/* The call and the strength it was won at share one row: a phone on its side has no room for two. */
+.da-result__call { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 0 0 6px; }
+.da-result__call .da-title, .da-result__call .da-result__tier { margin: 0; }
+.da-result__prizes { display: flex; flex-wrap: wrap; gap: 6px 8px; justify-content: center; margin: 8px 0; }
+.da-result__prize { padding: 3px 12px; border: 2px solid #14141f; border-radius: 999px; background: #fff; color: #14141f; font-size: calc(14px * var(--text-scale-hud, 1)); font-weight: 800; }
+.da-result__prize:last-child { background: none; border-color: transparent; padding-inline: 4px; }
+@media (prefers-reduced-motion: reduce) { .da-result__tier { animation: none; } }
 .da-result__campaign { color: #b9fbff; text-align: center; }
 .da-modes[hidden], .da-maps[hidden] { display: none; }
 
@@ -1095,6 +1113,9 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-hud__weather[hidden] { display: none; }
 /* STAGE_MECHANICS_20261215: a Journey stage's one special rule -- HUD name pill and the team screen line. */
 .da-hud__mechanic { border-color: rgba(134, 239, 172, .85); color: #dcfce7; }
+.da-hud__mechanic-rule { display: none; margin-left: 7px; font-weight: 700; color: #fff; white-space: nowrap; }
+.da-hud__mechanic.is-open { padding: 4px 12px; }
+.da-hud__mechanic.is-open .da-hud__mechanic-rule { display: inline; }
 .da-hud__mechanic[data-mechanic="DUEL"] { border-color: rgba(248, 113, 113, .9); color: #fee2e2; }
 .da-hud__mechanic[data-mechanic="MUD"] { border-color: rgba(217, 164, 108, .9); color: #fde8cf; }
 .da-mechanic { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 2px 0 6px; padding: 5px 10px; border-radius: 10px;
@@ -1339,6 +1360,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   background: linear-gradient(180deg, #e0f2fe, #7dd3fc); color: #082f49;
 }
 .da-entry--ability { background: #ede9fe; color: #3b0764; }
+.da-result__streak { white-space: nowrap; }
 .da-result__pbrank { font-weight: 900; color: #1e293b; }
 .da-result__promoted { font-weight: 900; color: #b45309; font-size: calc(16px * var(--text-scale-hud, 1)); }
 
@@ -1783,7 +1805,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   .da-root .da-panel--select[data-mode="RELAY"] .da-seat.da-seat--tile:hover { transform: translateY(-2px); }
   .da-root .da-panel--select[data-mode="RELAY"] .da-partner.da-partner--tile:hover { transform: translateY(-2px); }
 }
-.da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile .da-seat__label { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); margin: 0; padding: 1px 10px; white-space: nowrap;
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile .da-seat__label { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); margin: 0; width:max-content; padding: 1px 6px; white-space: nowrap;
   border: 2px solid var(--ink); border-radius: 999px; background: var(--band); font-size: calc(11.5px * var(--text-scale-hud, 1)); font-weight: 900; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile .da-seat__art { width: 76px; height: 64px; margin-top: -2px; border: 0; background: none; overflow: visible; pointer-events: none; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile .da-seat__img { width: 100%; height: 100%; }
@@ -2074,8 +2096,151 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-root .da-panel--select .da-chip-btn { min-height: 40px; }
 /* A move name over two lines splits evenly (龍焰極／光束), never one character alone on the second line. */
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .da-chips__slots > .da-skill > .da-skill__name { text-wrap: balance; }
+/* Other languages (2026-12-17): a name breaks between words, not inside one, and may take one more line. */
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .da-chips__slots > .da-skill > .da-skill__name:is(:lang(en), :lang(th), :lang(vi), :lang(ja)) { word-break: normal; overflow-wrap: anywhere; hyphens: auto; -webkit-line-clamp: 3; line-clamp: 3; }
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile .da-seat__name:is(:lang(en), :lang(th), :lang(vi), :lang(ja)) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow-wrap: anywhere; font-size: calc(12px * var(--text-scale-hud, 1)); line-height: 1.2; text-wrap: balance; }
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit__head:is(:lang(en), :lang(th), :lang(vi)) { flex-wrap: nowrap; }
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit__head:is(:lang(en), :lang(th), :lang(vi)) .da-seat-kit__name { font-size: calc(15px * var(--text-scale-hud, 1)); line-height: 1.15; min-width: 0; }
+.da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile .da-partner__name:is(:lang(en), :lang(th), :lang(vi), :lang(ja)) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; text-align: center; }
+/* A wide screen has room for the whole name in the corner strips ("Rồng…" alone names nobody). */
+@media (min-width: 900px) and (min-height: 521px) {
+  .da-root[data-mode="RELAY"][data-input="mouse"] .da-hud__vitals:is(:lang(en), :lang(th), :lang(vi), :lang(ja)) { max-width: 440px; }
+  .da-root[data-mode="RELAY"] .da-mini__name:is(:lang(en), :lang(th), :lang(vi), :lang(ja)) { max-width: 11em; }
+  .da-root[data-mode="RELAY"] .da-boss__name:is(:lang(en), :lang(th), :lang(vi), :lang(ja)) { max-width: 13em; }
+}
 /* Keep the head crop clear. The seat uses the strip above the face.
    When both tags are present, the bonus follows the partner marks. */
 .da-root .da-panel--select[data-mode="RELAY"] .da-seat--tile > .da-boost { top: auto; bottom: -9px; right: -4px; z-index: 1; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile.has-head > .da-boost { top: 2px; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-partner--tile.has-head[aria-checked="true"] > .da-boost { position: static; }
+
+/* Simplified Chinese: the font lists above name Traditional faces; take the page's own (ui/tokens.css). */
+:root:lang(zh-Hans) :is(.da-root, .da-panel--select),
+:root:lang(zh-Hans) .da-overlay[data-palette="arcade"] .da-panel:not(.da-panel--select) { font-family: var(--font-ui); }
+
+/* Online 3v3 by room number (ONLINE_ARENA_3V3_20261217) */
+.da-panel--room { width:min(640px, 100%); text-align:center; }
+.da-panel--room:where(:not([hidden])) { display:grid; grid-template-columns:minmax(0, 1fr); gap:12px; }
+.da-panel--room :is(.da-title, .da-note) { margin:0; }
+.da-panel--room .da-actions { margin-top:2px; }
+.da-panel--room .da-btn { min-height:48px; }
+.da-room__copy { min-width:72px; padding-inline:14px; }
+.da-room__outside:where(:not([hidden])) { display:grid; grid-template-columns:minmax(0, 1fr); gap:10px; justify-items:center; }
+.da-room__outside > .da-btn { width:min(320px, 100%); font-size:calc(19px * var(--text-scale-hud, 1)); }
+.da-room__or { margin:0; font-weight:700; opacity:.85; }
+.da-room__typed { display:flex; gap:8px; width:min(320px, 100%); }
+.da-room__typed .da-btn { flex:0 0 auto; }
+.da-room__input { flex:1 1 0; min-width:0; min-height:48px; padding:0 10px; border:3px solid var(--ax-ink, #14141f); border-radius:14px; background:#fffdf6; color:#14141f;
+  font-family:inherit; font-size:calc(24px * var(--text-scale-hud, 1)); font-weight:900; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:.14em; text-align:center; }
+.da-room__input::placeholder { color:#14141f; opacity:.28; }
+.da-room__input:focus-visible { outline:3px solid var(--ax-yellow, #ffd23f); outline-offset:2px; }
+.da-room__inside:where(:not([hidden])) { display:grid; grid-template-columns:minmax(0, 1fr); gap:12px; }
+.da-room__coderow { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 12px; }
+.da-room__label { font-weight:800; }
+.da-room__code { font-size:calc(40px * var(--text-scale-hud, 1)); line-height:1; font-weight:900; letter-spacing:.1em; font-variant-numeric:tabular-nums; color:var(--ax-ink, #14141f); user-select:text; -webkit-user-select:text; }
+.da-room__versus { display:grid; grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr); gap:8px; align-items:stretch; }
+.da-room__vs { align-self:center; font-size:calc(20px * var(--text-scale-hud, 1)); font-weight:900; font-style:italic; }
+.da-room__card:where(:not([hidden])) { display:grid; grid-template-columns:minmax(0, 1fr); gap:6px; align-content:start; justify-items:center; }
+.da-room__card { padding:10px 6px; border:3px solid var(--ax-ink, #14141f); border-radius:14px; background:#fffdf6; color:#14141f; }
+.da-room__card[data-ready="true"] { background:#c9f7d4; }
+.da-room__name { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:900; }
+.da-room__faces { display:flex; justify-content:center; gap:4px; width:100%; min-height:52px; }
+.da-room__face { position:relative; flex:0 1 64px; min-width:0; aspect-ratio:1; display:grid; place-items:end center; overflow:hidden; border-radius:10px; background:rgba(20, 20, 31, .08); }
+.da-room__face .da-partner__art { width:100%; height:100%; object-fit:contain; }
+.da-room__face[data-down="1"] { filter:grayscale(1) brightness(.6); opacity:.6; }
+.da-room__mark { font-weight:800; font-size:calc(14px * var(--text-scale-hud, 1)); }
+.da-room__status { margin:0; font-weight:800; }
+.da-room__status[data-tone="warn"] { color:#b3261e; }
+.da-panel--online .da-room__versus { margin:10px 0; }
+.da-online-wait:where(:not([hidden])) { position:absolute; z-index:4; left:50%; top:calc(50% - 24px); transform:translateX(-50%); margin:0; padding:10px 18px; border:3px solid var(--ax-ink, #14141f); border-radius:14px;
+  background:rgba(20, 20, 31, .88); color:#fff; font-weight:900; font-size:calc(18px * var(--text-scale-hud, 1)); white-space:nowrap; pointer-events:none; font-variant-numeric:tabular-nums; }
+@media (orientation:landscape) and (max-height:480px) {
+  .da-panel--room { gap:8px; }
+  .da-panel--room > .da-note { display:none; }
+  .da-room__code { font-size:calc(30px * var(--text-scale-hud, 1)); }
+  .da-room__face { flex-basis:48px; } .da-room__faces { min-height:40px; } .da-room__card { padding:6px; gap:3px; }
+}
+/* 連線對戰 → 3v3 競技場 (Owner 2026-12-17): on an upright phone three keys can share the row; then each keeps its name whole
+   (a break only at a space), in a size that fits six characters on a 375 screen. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .da-panel--select .da-actions:has(> .da-btn:nth-child(3)) .da-btn { padding-inline: 4px; font-size: calc(14px * var(--text-scale-hud, 1)); line-height: 1.2; word-break: keep-all; overflow-wrap: anywhere; }
+}
+
+/* Journey solo gate. The actual relay clock, controls and held films stay mounted. */
+.da-root.da-standalone.da-gatekeeper[data-mode="RELAY"][data-input][data-state] {
+  /* Owner 2026-12-19: the buttons stay exactly where every other 3v3 has them. Never move them here. */
+  & .da-banner[data-tone="warn"]:not([hidden]) {
+    top: auto; bottom: max(6px, env(safe-area-inset-bottom)); animation: none;
+    transform: translateX(-50%); font-size: clamp(14px, calc(4 * var(--cm-vh, 1vh)), 19px); max-width: 48%;
+  }
+  & .da-boss:not([hidden]) {
+    display: grid; position: absolute; left: 50%; right: auto; top: max(7px, env(safe-area-inset-top));
+    transform: translateX(-50%); width: min(47%, 490px); max-width: none; height: 44px; box-sizing: border-box;
+    grid-template: 18px 20px / 42px auto 1fr auto; align-content: start; align-items: center; padding: 0; gap: 0 6px;
+    background: none; border: 0; border-radius: 0; box-shadow: none;
+    color: var(--ax-white); pointer-events: none;
+  }
+  /* Owner 2026-12-20: the strip was a thin dark panel beside chunky keys. Same recipe as the keys now: white disc,
+     ink rim, slab. The face is the gatekeeper's own, as on the bench keys. */
+  & .da-boss__face {
+    grid-area: 1 / 1 / 3 / 2; align-self: start; box-sizing: border-box; width: 42px; height: 40px; border-radius: 50%; overflow: hidden;
+    border: 3px solid var(--ax-ink); background: var(--ax-white); box-shadow: var(--ax-hl), 0 3px 0 var(--ax-white-sh), 0 3px 0 3px var(--ax-ink);
+  }
+  & .da-boss__face > * { display: block; width: 100%; height: 100%; }
+  & .da-boss .da-boss__element {
+    position: absolute; left: 28px; top: 25px; z-index: 2; box-sizing: border-box; width: 20px; height: 20px;
+    border: 2px solid var(--ax-ink); background: var(--ax-white); color: color-mix(in srgb, var(--tax-color) 72%, var(--ax-ink));
+  }
+  & .da-boss:not([hidden]) .da-boss__name {
+    grid-area: 1 / 2 / 2 / 4; max-width: 24em; color: var(--ax-white); font-size: calc(15px * var(--text-scale-hud, 1)); line-height: 18px; font-weight: 800;
+    -webkit-text-stroke: 3px var(--ax-ink); paint-order: stroke fill; text-shadow: none;
+  }
+  & .da-boss:not([hidden]) .da-boss__shield { display: none; }
+  & .da-boss[data-action="REST"]:not([hidden]) .da-boss__shield {
+    display: block; grid-area: 1 / 4; z-index: 3; padding: 0 7px; border: 2px solid var(--ax-ink); border-radius: 8px; rotate: -4deg;
+    background: var(--ax-yellow); color: var(--ax-ink); font-weight: 900; line-height: 17px;
+  }
+  & .da-boss:not([hidden]) .da-bar--boss {
+    display:block; position:relative; grid-area: 2 / 2 / 3 / -1; box-sizing: border-box; width:100%; height:20px; border:3px solid var(--ax-ink); border-radius:10px;
+    background:#514a63; overflow:hidden; box-shadow: 0 3px 0 var(--ax-white-sh), 0 3px 0 3px var(--ax-ink);
+  }
+  /* Prepare the clipped meter during the existing loading render. Otherwise
+     its first HP change promotes all three layers on the contact frame. */
+  & .da-boss:not([hidden]) .da-bar--boss :is(.da-bar__fill, .da-bar__ghost) { will-change: transform; }
+  & .da-boss:not([hidden]) .da-bar--boss .da-bar__flash { will-change: opacity; }
+  /* Two flat tones, like the keys: a light edge over the colour of the phase. */
+  & .da-boss:not([hidden]) .da-bar--boss .da-bar__fill { --hp-face:var(--ax-red); background:linear-gradient(color-mix(in srgb, var(--hp-face) 55%, #fff) 0 34%, var(--hp-face) 34%); }
+  & .da-boss[data-phase="2"]:not([hidden]) .da-bar--boss .da-bar__fill { --hp-face:var(--ax-orange); }
+  & .da-boss[data-phase="3"]:not([hidden]) .da-bar--boss .da-bar__fill { --hp-face:#d81e4e; }
+  & .da-boss[data-action="REST"]:not([hidden]) .da-bar--boss { box-shadow: 0 3px 0 var(--ax-yellow), 0 3px 0 3px var(--ax-ink); }
+  & .da-boss[data-action="PHASE"]:not([hidden]) .da-bar--boss { box-shadow: 0 3px 0 var(--ax-orange), 0 3px 0 3px var(--ax-ink); }
+  & .da-gate-mark { display:block; z-index:3; position:absolute; top:0; bottom:0; width:3px; background:var(--ax-ink); }
+  & .da-boss__team, & .da-hud__mechanic, & .da-hud__phase, & .da-hud__objective { display:none; }
+  /* Leave the clock's existing grid cell in place on a tall touch display. */
+  @media (max-height:520px) {
+    & .da-hud__center { top:0; left:calc(50% + min(24%, 255px) + 15px); transform:none; }
+  }
+  &[data-input="mouse"] .da-hud__center { left:calc(50% + min(24%, 255px) + 15px); transform:none; }
+}
+
+/* Keep the shared attack key on one composited layer. Changing its
+   shadow on the first reduced-motion press can stall rasterization. */
+@media (prefers-reduced-motion: reduce) {
+  .da-root[data-mode="RELAY"][data-input="touch"] .da-touch__buttons .da-tbtn.da-tbtn--basic {
+    will-change: opacity;
+    &:is(.is-pressed, :active) {
+      transform: none;
+      box-shadow: var(--ax-hl), 0 5px 0 var(--shade), 0 5px 0 3px var(--ax-ink);
+      opacity: .72;
+    }
+  }
+}
+
+/* The gatekeeper's whole-field move: a gold ring closes on the guard key. At the key, guard now. */
+.da-guard-ring { position:absolute; z-index:40; box-sizing:border-box; border-radius:50%; pointer-events:none; border:5px solid #ffd34d; box-shadow:0 0 0 2px var(--ax-ink,#15131c), inset 0 0 0 2px var(--ax-ink,#15131c); will-change:transform,opacity; }
+.da-guard-ring[hidden] { display:none; }
+.da-guard-ring.is-now { border-color:#fff; box-shadow:0 0 0 3px var(--ax-ink,#15131c), 0 0 0 7px #ffd34d, inset 0 0 0 2px var(--ax-ink,#15131c); }
+.da-sweep-line { position:absolute; z-index:40; left:50%; top:calc(max(8px, env(safe-area-inset-top)) + 46px); transform:translateX(-50%); box-sizing:border-box; max-width:calc(100% - 24px); padding:5px 14px 6px; pointer-events:none;
+  border:2px solid var(--ax-ink,#15131c); border-radius:12px; background:#fffdf8; box-shadow:0 4px 0 #b9a98c, 0 4px 0 2px var(--ax-ink,#15131c); color:#1d1a26; font-weight:900; font-size:calc(14px * var(--text-scale-hud, 1)); line-height:1.3; text-align:center; }
+
+.da-boss__shield .cm-ui-icon { width:18px; height:18px; margin:0; }

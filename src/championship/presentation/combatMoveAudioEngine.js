@@ -474,7 +474,28 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
     }
   }
 
+  let hush = null, releaseMusic = null, clicks = 0;
+  function playLamp(distance = 0) {
+    return admitVoice("lamp", 0, (g, t) => {
+      const level = .82 ** distance;
+      const click = CUES.block(g, t, level, 0);
+      if (distance) return click;
+      return Math.max(click, tone(g, { type: "sine", f0: 392, f1: 523, at: t + .023,
+        a: .018, h: .04, r: .32, peak: .047, pan: 0 }));
+    });
+  }
+  function quiet(serial, count = 0) {
+    if (disposed) return;
+    if (hush !== serial) {
+      releaseMusic?.();
+      releaseMusic = serial === null ? null : resolveOutput()?.holdMusicLow?.();
+      hush = serial;
+      clicks = 0;
+    }
+    while (clicks < count) playLamp(++clicks);
+  }
   function admitVoice(key, minGap, buildFn) {
+    if (hush !== null && key !== "lamp") return false;
     const graph = ensureGraph();
     if (!graph) return false;
     const t = graph.context.currentTime;
@@ -499,11 +520,27 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
   }
 
   /** Phase 1: Move anticipation windup sound (crisp charge hum before release). */
-  function playWindup({ archetype = "HOMING_ORB", element = null, moveId = null, duration = 0.2, pan = 0 } = {}) {
+  function playWindup({ archetype = "HOMING_ORB", element = null, moveId = null, duration = 0.2, pan = 0, pitch = 1, fieldSweep = false } = {}) {
     const canon = canonicalAudioElement(element, moveId);
-    const rate = movePitchRate(moveId);
+    const rate = movePitchRate(moveId) * pitch;
     const dur = Math.max(0.08, Math.min(0.45, duration));
     const ok = admitVoice(`wu:${archetype}:${canon}`, MIN_GAP.windup, (graph, t, duck) => {
+      if (fieldSweep) {
+        // Only this fight's SFX mix ducks. Music has its own output.
+        const gain=graph.mix.gain;
+        gain.cancelScheduledValues(t);
+        gain.setValueAtTime(.92,t);
+        gain.linearRampToValueAtTime(.001,t+.015);
+        gain.setValueAtTime(.001,t+.105);
+        gain.linearRampToValueAtTime(.92,t+.14);
+        subPunch(graph,{at:t+.14,f0:108,f1:37,duration:.52,peak:.33*duck,click:.04,pan});
+        const pitch=element==='thunder'?1.6:element==='fire'?1.2:1;
+        for(const beat of [.29,.51,.67,.79,.87,.93,.97]) {
+          const at=t+duration*beat;
+          tone(graph,{at,type:'triangle',f0:135*pitch,f1:(170+beat*230)*pitch,a:.012,h:.018,r:.11,peak:(.05+.08*beat)*duck,pan});
+        }
+        return noise(graph,{bank:'brown',at:t+.16,a:duration-.29,h:.035,r:.09,peak:.33*duck,type:'bandpass',f0:93,f1:610*pitch,q:1.2,pan});
+      }
       const isMelee = ["FLURRY_COMBO", "MULTI_DASH", "GUARD_BREAK_SLAM", "LEAP_SLAM", "GRAB_SLAM", "UTURN_STRIKE"].includes(archetype);
       if (isMelee) {
         return Math.max(
@@ -534,9 +571,9 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
   }
 
   /** Phase 2: Move release / cast sound across all 20 V2 archetypes, 6 wall materials & 10 elements. */
-  function playMove({ archetype = "HOMING_ORB", element = null, moveId = null, phase = "release", material = null, ultimate = false, step = 0, pan = 0 } = {}) {
+  function playMove({ archetype = "HOMING_ORB", element = null, moveId = null, phase = "release", material = null, ultimate = false, step = 0, pan = 0, pitch = 1, fieldSweep = false } = {}) {
     const canon = canonicalAudioElement(element, moveId);
-    const rate = movePitchRate(moveId) * (1 + Math.min(5, step) * 0.06);
+    const rate = movePitchRate(moveId) * pitch * (1 + Math.min(5, step) * 0.06);
     const gap = archetype === "GROUND_SPIKES" || archetype === "FLURRY_COMBO" ? 0.045 : 0.075;
     const key = `mv:${archetype}:${phase}:${material ?? canon}`;
     const ok = admitVoice(key, gap, (graph, t, duck) => {
@@ -613,6 +650,8 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
           break;
         case "GROUND_SPIKES":
           end = Math.max(
+            fieldSweep ? subPunch(graph,{at:t,f0:185,f1:28,duration:.54,peak:.38*s,click:.18*s,pan}) : t,
+            fieldSweep ? noise(graph,{bank:"brown",at:t+.024,a:.008,h:.12,r:.55,peak:.36*s,type:"lowpass",f0:1900,f1:164,pan}) : t,
             subPunch(graph, { at: t, f0: 160 * rate, f1: 48 * rate, duration: 0.11, peak: 0.19 * s, click: 0.13 * s, pan }),
             noise(graph, { bank: "crackle", at: t, a: 0.002, h: 0.02, r: 0.12, peak: 0.16 * s, type: "bandpass", f0: 1450 * rate, f1: 520, q: 1.8, pan }),
             elementAccent(graph, t, canon, 0.7 * s, rate, pan, moveId)
@@ -973,6 +1012,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
 
   function dispose() {
     if (disposed) return;
+    quiet(null);
     disposed = true;
     voiceEnds.length = 0;
     lastByKey.clear();
@@ -987,6 +1027,8 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
   return Object.freeze({
     available: initialAvailable,
     play: playCue,
+    playLamp,
+    quiet,
     playCue,
     playWindup,
     playMove,

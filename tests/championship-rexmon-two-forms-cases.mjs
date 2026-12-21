@@ -16,7 +16,7 @@ import {acceptedDatabasePortraitConfig,acceptedDatabaseIllustrationPreview} from
 import {createChampionshipStandaloneApp} from '../src/championship/app/championshipStandaloneApp.js';
 import {makeView} from './helpers/dex-conditions-ui-fixture.mjs';
 import {setLocale} from '../src/championship/text/locale.js';
-import {speciesName} from '../src/championship/text/zhHant.js';
+import {fixedNameText,speciesName} from '../src/championship/text/zhHant.js';
 
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -88,7 +88,7 @@ test('the Dex detail masks both forms in normal view and loads each selected mai
       const hero=f.root.querySelector('.cm-dex-hero__image'),art=databaseHeroPortrait(id);
       assert.equal(hero.src,art.src);hero.naturalWidth=art.width;hero.naturalHeight=art.height;hero.onload();
       assert.equal(f.root.querySelector('.cm-dex-hero').dataset.art,'ready');
-      assert.ok(f.root.querySelector('.cm-vs2-database__detail-title').textContent.includes(name));
+      assert.ok(f.root.querySelector('.cm-vs2-database__detail-title').textContent.includes(fixedNameText(name)));
       assert.ok(f.root.querySelector('.cm-dex-data'),'planned data shown under fullView');
       assert.equal(f.root.querySelector('.cm-dex-move-card__icon'),null,'planned moves 630..636 never render hijacked Data Arena icons');
       assert.equal(Boolean(f.root.querySelector('[data-showcase]')),false,'no previews without motion art');

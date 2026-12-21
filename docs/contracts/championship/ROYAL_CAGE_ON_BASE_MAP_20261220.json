@@ -1,0 +1,16 @@
+{
+  "id": "ROYAL_CAGE_ON_BASE_MAP_20261220",
+  "classification": "BUG_FIX of ROYAL_NEW_MAPS_20261103: a full ranch saved on 2026-11-02 with a royal cage on its base map was refused when the save was read. No save field, format or game rule changes.",
+  "supersedes": {
+    "contract": "docs/contracts/championship/ARENA_RECORD_IN_SAVE_20261217.json",
+    "sourceLock": "src/championship/app/championshipStandaloneSave.js"
+  },
+  "stockCheck": {
+    "rule": "A royal cage still on its base map counts as one of the player's royal copies, not as a bought copy of the base cage. Every other cage is counted as before.",
+    "load": "The ranch loader then returns a royal cage that has no cells for its own map to the bag. The player keeps it and places it again when cells are free.",
+    "migration": "none: the save key, schemaVersion and fields are unchanged."
+  },
+  "sourceLocks": {
+    "src/championship/app/championshipStandaloneSave.js": "ff6af2563a4c44b5ab6fac64f35cbf1d5402b89d440fdd490bdc4ca34bc1d3a7"
+  }
+}

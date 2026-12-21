@@ -1,0 +1,404 @@
+{
+ "id": "art:ui:ui-icons:r2",
+ "rightsStatus": "ORIGINAL_GENERATED",
+ "provenance": "Original imagegen drawings from the Owner brief, 2026-12-20. Transparent lossless WebP from the life, rank and world sheets, supplied unchanged.",
+ "scope": "UI_ICONS_ROUND_TWO_20261221 local presentation only",
+ "files": [
+  {
+   "path": "assets/production/ui/ui-icons-r2/mood-unwell.webp",
+   "key": "mood-unwell",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 8690,
+   "sha256": "f85c6131d4d47636360319e4c036c874ef6e4ba611fb19dec7f10d803646fe83",
+   "masterSha256": "7def1b53489153a906a9748c49dee6f2f1d5ae514449ec03285704db6cb1c766"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/mood-hungry.webp",
+   "key": "mood-hungry",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 7942,
+   "sha256": "322e3155fb1c30f8a1451f0b8ac58b408262e9fd1a796dce325763a8e7d5afa9",
+   "masterSha256": "7def1b53489153a906a9748c49dee6f2f1d5ae514449ec03285704db6cb1c766"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/mood-sleepy.webp",
+   "key": "mood-sleepy",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 6864,
+   "sha256": "2a7b4d7daa7b2a08d24c8789b130bce01ad8cccac177fee49976ee483e707edc",
+   "masterSha256": "7def1b53489153a906a9748c49dee6f2f1d5ae514449ec03285704db6cb1c766"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/mood-happy.webp",
+   "key": "mood-happy",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 5930,
+   "sha256": "bd66e8f4708050bbb59d39d45c8bc9541ada6d20d50fed4b0276bdaa349f3b04",
+   "masterSha256": "7def1b53489153a906a9748c49dee6f2f1d5ae514449ec03285704db6cb1c766"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/mood-love.webp",
+   "key": "mood-love",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 6450,
+   "sha256": "1d6067e3ee4e8745465fc9d13cb51303021a5026a1267de21b04040b980b941d",
+   "masterSha256": "7def1b53489153a906a9748c49dee6f2f1d5ae514449ec03285704db6cb1c766"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/mood-energetic.webp",
+   "key": "mood-energetic",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 7900,
+   "sha256": "a40e5b7de403fe6b0b47ab06e11f019d2ac380ac55a53ad28da92ac3107d50f8",
+   "masterSha256": "7def1b53489153a906a9748c49dee6f2f1d5ae514449ec03285704db6cb1c766"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/mood-calm.webp",
+   "key": "mood-calm",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 9020,
+   "sha256": "be8f6eca523f0cab9bd1b82c38e55b6f11fc46f9bc0da93d67faa77f0f6a3cd8",
+   "masterSha256": "7def1b53489153a906a9748c49dee6f2f1d5ae514449ec03285704db6cb1c766"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/mood-gloomy.webp",
+   "key": "mood-gloomy",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 9002,
+   "sha256": "611790c0e834ee94bb5eaaf7f0d092bd4846e1bca3cdcd5b5b5097f2f2e32b84",
+   "masterSha256": "7def1b53489153a906a9748c49dee6f2f1d5ae514449ec03285704db6cb1c766"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/home-cozy.webp",
+   "key": "home-cozy",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 8482,
+   "sha256": "1aa407f704560a0114c52ef7760b0b2a049893e42502d876b3304ef635bd2ead",
+   "masterSha256": "7def1b53489153a906a9748c49dee6f2f1d5ae514449ec03285704db6cb1c766"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/home-neutral.webp",
+   "key": "home-neutral",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 8948,
+   "sha256": "f1d2ca55d605452a3485a96037471e1bd95212723c25544070bc71bd5843f3f5",
+   "masterSha256": "7def1b53489153a906a9748c49dee6f2f1d5ae514449ec03285704db6cb1c766"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/home-poor.webp",
+   "key": "home-poor",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 8956,
+   "sha256": "f3fcce5c831275644ceade51ac88549309c87763060ed94738d264cb121a5f87",
+   "masterSha256": "7def1b53489153a906a9748c49dee6f2f1d5ae514449ec03285704db6cb1c766"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/campfire.webp",
+   "key": "campfire",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 8994,
+   "sha256": "39f27601a59d72a4ad7a181a8c20b217ae677a0afec901b9e64e417b45b86aea",
+   "masterSha256": "7def1b53489153a906a9748c49dee6f2f1d5ae514449ec03285704db6cb1c766"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/seat-1.webp",
+   "key": "seat-1",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 8702,
+   "sha256": "c3df08ea65612d78edd5b78816bb24cc5591f585616f2f74111ec3547885a53f",
+   "masterSha256": "3b70880ed7c26db4d956a1d76a36f5f5c30f9edd056a55c1e74b6d7d9c8616cc"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/seat-2.webp",
+   "key": "seat-2",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 8006,
+   "sha256": "5961e042b17bb1f6b77fb12109e4fe7e5208212cacbe5f583d8610e5d34c143c",
+   "masterSha256": "3b70880ed7c26db4d956a1d76a36f5f5c30f9edd056a55c1e74b6d7d9c8616cc"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/seat-3.webp",
+   "key": "seat-3",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 8832,
+   "sha256": "2d6c007d99498a8a5b7dccb3e25bf4682a8896b02a4229e510fc33433608a3e9",
+   "masterSha256": "3b70880ed7c26db4d956a1d76a36f5f5c30f9edd056a55c1e74b6d7d9c8616cc"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/rank-bronze.webp",
+   "key": "rank-bronze",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 8596,
+   "sha256": "df3a0f7be3b27854ae8fc5427452036c8edf63cbe3c7045cd7e660f87519b6c6",
+   "masterSha256": "3b70880ed7c26db4d956a1d76a36f5f5c30f9edd056a55c1e74b6d7d9c8616cc"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/rank-silver.webp",
+   "key": "rank-silver",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 8034,
+   "sha256": "1bf2f986dd5db1175e9afca78bd9feae7d1c9ec84ef694db55cf999c326b7477",
+   "masterSha256": "3b70880ed7c26db4d956a1d76a36f5f5c30f9edd056a55c1e74b6d7d9c8616cc"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/rank-gold.webp",
+   "key": "rank-gold",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 10150,
+   "sha256": "373fbbbc73fa120d79df28efdf37b32badc8511feaeaff33d50164cb2625f8d3",
+   "masterSha256": "3b70880ed7c26db4d956a1d76a36f5f5c30f9edd056a55c1e74b6d7d9c8616cc"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/rank-platinum.webp",
+   "key": "rank-platinum",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 6394,
+   "sha256": "4473d4420dfa72ac75934423f1a931e47ecc7eac8c85f367849706b77e76729f",
+   "masterSha256": "3b70880ed7c26db4d956a1d76a36f5f5c30f9edd056a55c1e74b6d7d9c8616cc"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/rank-master.webp",
+   "key": "rank-master",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 11016,
+   "sha256": "dbf0dc27eb216842410859d8cb3863c08e5b633da33c204317124159dbe6e4ed",
+   "masterSha256": "3b70880ed7c26db4d956a1d76a36f5f5c30f9edd056a55c1e74b6d7d9c8616cc"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/rank-champion.webp",
+   "key": "rank-champion",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 9620,
+   "sha256": "ea1fec0b7936e3bd10c727024e712197a7c08474d124a1edf6a6fdd0f030efda",
+   "masterSha256": "3b70880ed7c26db4d956a1d76a36f5f5c30f9edd056a55c1e74b6d7d9c8616cc"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/lightning.webp",
+   "key": "lightning",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 6166,
+   "sha256": "5d4047e692ad630d6a0b93f5122fc1027354f75508ac6c65489d7597259e091d",
+   "masterSha256": "3b70880ed7c26db4d956a1d76a36f5f5c30f9edd056a55c1e74b6d7d9c8616cc"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/star.webp",
+   "key": "star",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 7518,
+   "sha256": "7647b83af4b14e8de36730da02606b8d7f464e91c55d700b8f5397b58bae8d6f",
+   "masterSha256": "3b70880ed7c26db4d956a1d76a36f5f5c30f9edd056a55c1e74b6d7d9c8616cc"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/sparkle.webp",
+   "key": "sparkle",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 6290,
+   "sha256": "fee04a0793624ba4e3cd78ec20884a565eb0c71040886ff9f6072370ac6a139c",
+   "masterSha256": "3b70880ed7c26db4d956a1d76a36f5f5c30f9edd056a55c1e74b6d7d9c8616cc"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/sun.webp",
+   "key": "sun",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 8302,
+   "sha256": "80d9bd3c523e84f90cacfb1d842f1d8392222b0602b9df779ee38ad20993ad23",
+   "masterSha256": "d8209ab794bb79e9f3bc0b58948f62c47141bba4f08956e486664629687b9307"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/rain.webp",
+   "key": "rain",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 7846,
+   "sha256": "f26fbb1ac3d4583bb19729aa6174d166d2b7f8aa378016cadab5552b68146a1e",
+   "masterSha256": "d8209ab794bb79e9f3bc0b58948f62c47141bba4f08956e486664629687b9307"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/sandstorm.webp",
+   "key": "sandstorm",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 10256,
+   "sha256": "674d6c666d1e2da3d974c47b9a8c71f34f0fe5fddb5964ac32f1ac2d0747b1a5",
+   "masterSha256": "d8209ab794bb79e9f3bc0b58948f62c47141bba4f08956e486664629687b9307"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/snow.webp",
+   "key": "snow",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 10796,
+   "sha256": "dfe2df2a4dee418896aa2c33b338399f4d27b05cc6636fdeac61470ab067f393",
+   "masterSha256": "d8209ab794bb79e9f3bc0b58948f62c47141bba4f08956e486664629687b9307"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/lock.webp",
+   "key": "lock",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 8028,
+   "sha256": "853c35adaa3ecf00f3678a3f2a75225ad0df8c4cabcbd21a3f1f68bea2f82c59",
+   "masterSha256": "d8209ab794bb79e9f3bc0b58948f62c47141bba4f08956e486664629687b9307"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/link.webp",
+   "key": "link",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 7960,
+   "sha256": "7cdda588aa09714312432b610e9d3fc8e848d0597fcfc4416366325d4d0d1928",
+   "masterSha256": "d8209ab794bb79e9f3bc0b58948f62c47141bba4f08956e486664629687b9307"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/altar.webp",
+   "key": "altar",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 8058,
+   "sha256": "fed41782fcf69244a5a29ffab719b49621f4fc9bb55f9c8362d65b8baf62cdc5",
+   "masterSha256": "d8209ab794bb79e9f3bc0b58948f62c47141bba4f08956e486664629687b9307"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/signal.webp",
+   "key": "signal",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 8486,
+   "sha256": "a3acef1df1972dbc261489d1e304f10208df4bce83b310d6bbeeff7d3018c1a9",
+   "masterSha256": "d8209ab794bb79e9f3bc0b58948f62c47141bba4f08956e486664629687b9307"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/supplies.webp",
+   "key": "supplies",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 9098,
+   "sha256": "223a1a19fa094671214546675d73c2dc28bb9b4fa2e730bc78bcbb2da52ffbd6",
+   "masterSha256": "d8209ab794bb79e9f3bc0b58948f62c47141bba4f08956e486664629687b9307"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/dice.webp",
+   "key": "dice",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 8930,
+   "sha256": "9d836aaf4d643ae4dc3d56948721aca1ad6376c8f903a09254c5ddb26b67b05f",
+   "masterSha256": "d8209ab794bb79e9f3bc0b58948f62c47141bba4f08956e486664629687b9307"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/pen.webp",
+   "key": "pen",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 6854,
+   "sha256": "e13a19f1dab6cb5ea8c4d064ddc88d403371049e9e6142c0dcbb84a5337d87f8",
+   "masterSha256": "d8209ab794bb79e9f3bc0b58948f62c47141bba4f08956e486664629687b9307"
+  },
+  {
+   "path": "assets/production/ui/ui-icons-r2/envelope.webp",
+   "key": "envelope",
+   "size": [
+    96,
+    96
+   ],
+   "bytes": 7548,
+   "sha256": "f126dcae2ab831f9252d5b6ee7a0d2d7d8e69310143be50bcbffd4ecbef21198",
+   "masterSha256": "d8209ab794bb79e9f3bc0b58948f62c47141bba4f08956e486664629687b9307"
+  }
+ ]
+}

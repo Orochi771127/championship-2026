@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "TITLE_LOGO_ZH_HANS_20261217",
+  "locale": "zh-Hans",
+  "scope": "The title logo with Simplified Chinese lettering, drawn after title-morning-r1/logo-zh-Hant.webp. No other title art.",
+  "rightsStatus": "ORIGINAL_GENERATED",
+  "pillow": "12.2.0",
+  "files": [
+    {
+      "path": "assets/production/title-zh-hans-r1/logo-zh-Hans.webp",
+      "bytes": 1260620,
+      "width": 1774,
+      "height": 887,
+      "sha256": "4bbd4b2d2fd91cbfb01efb5105532caa51bcf828d3313b82fbdac4d1cc131139"
+    },
+    {
+      "path": "assets/production/title-zh-hans-r1/delivery/logo-zh-Hans-compact.webp",
+      "bytes": 76580,
+      "width": 720,
+      "height": 360,
+      "sha256": "a1d201b84a7bf166a0899c8f6114f85c915817595bd75b4215b312f44b884524"
+    },
+    {
+      "path": "assets/production/title-zh-hans-r1/delivery/logo-zh-Hans-large.webp",
+      "bytes": 140238,
+      "width": 1100,
+      "height": 550,
+      "sha256": "ca0bc7ea9db88fa51412035c35d0fbec3c3c832cc4fb5b0c357b4c201a97c330"
+    }
+  ]
+}

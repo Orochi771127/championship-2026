@@ -1,3 +1,4 @@
+import { withGameIcon, withUiIcon } from "../presentation/uiIconArt.js";
 import {battleTransportText} from '../text/battleTransportText.js';
 import {battleOpeningText} from '../text/battleOpeningText.js';
 import { bindCodePaste } from "./codeClipboard.js";
@@ -5,6 +6,7 @@ import { titleEventText, raisingDisplayName, speciesName } from "../text/zhHant.
 import { uiText, retranslate } from "../text/uiText.js";
 import {tutorialBattleText} from '../text/interactiveTutorialBattleText.js';
 import { arenaText } from '../text/dataArenaText.js';
+import { onlineText } from '../text/onlineText.js';
 import { battleStyleText } from '../text/battleStyleText.js';
 import { battleGlyph, STATUS_GLYPHS } from './battleGlyphs.js';
 // VS5-P — Championship Modern presentation for the Battle menu, the match and
@@ -74,6 +76,9 @@ export const VS5_VERDICT_LABELS = Object.freeze({
 function formatBits(value) {
   return uiText("{n}", { n: value });
 }
+
+// 連線對戰's two keys (Owner 2026-12-17): Codex's pictures, assets/production/ui/online-ways-r1 (art:ui:online-ways:r1).
+const ONLINE_WAY_ART_BASE = 'assets/production/ui/online-ways-r1/';
 
 function element(tag, className, text, localize = true) {
   const node = document.createElement(tag);
@@ -402,6 +407,9 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     if(id==='WORLD_MAP'){onOpenWorldMap?.();return;}
     if(id==='PRACTICE_BATTLE'&&getPracticeSelection){modeRequest++;await choosePractice();return;}
     if(id==='PASSWORD_BATTLE'&&getPasswordSelection){modeRequest++;await choosePassword();return;}
+    // Owner 2026-12-17: one door for playing a friend; behind it the auto battle and the 3v3 arena.
+    if(id==='LINK_BATTLE'&&onlineWays()){modeRequest++;chooseOnline();return;}
+    if(id==='LINK_BATTLE'&&onlineLobby?.roomOnly){modeRequest++;chooseRoom();return;}
     if(id==='LINK_BATTLE'&&getLinkSelection){modeRequest++;await chooseLink();return;}
     if(!['TITLE_MATCH','FREE_BATTLE'].includes(id)||!getModeMatches)return;
     const request=++modeRequest;
@@ -421,7 +429,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     section.append(stage);
     const mounted = mountCube({
       host: stage,
-      available: new Set([...(onOpenJourney?['JOURNEY']:[]),...(onOpenWorldMap?['WORLD_MAP']:[]),'TITLE_MATCH',...(onOpenChampionship?['CHAMPIONSHIP']:[]),...(getModeMatches?['FREE_BATTLE']:[]),...(getLinkSelection?['LINK_BATTLE']:[]),...(getPasswordSelection?['PASSWORD_BATTLE']:[]),...(getPracticeSelection?['PRACTICE_BATTLE']:[])]),
+      available: new Set([...(onOpenJourney?['JOURNEY']:[]),...(onOpenWorldMap?['WORLD_MAP']:[]),'TITLE_MATCH',...(onOpenChampionship?['CHAMPIONSHIP']:[]),...(getModeMatches?['FREE_BATTLE']:[]),...(getLinkSelection?['LINK_BATTLE']:[]),...(getPasswordSelection&&!onlineLobby?.roomOnly?['PASSWORD_BATTLE']:[]),...(getPracticeSelection?['PRACTICE_BATTLE']:[])]),
       onSelect:id=>{void selectMode(id);}
     });
     if (mounted && typeof mounted.then === "function") {
@@ -476,7 +484,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     const meta=element('span','cm-vs5-member__meta');
     if(look?.stage)meta.append(element('span','cm-vs5-member__stage',look.stage,false));
     if(look?.styleChip)meta.append(look.styleChip);
-    if(look?.mood){const mood=element('span','cm-vs5-member__mood',`${look.mood.emoji} ${look.mood.label}`,false);mood.dataset.tier=look.mood.tier;meta.append(mood);}
+    if(look?.mood){const mood=element('span','cm-vs5-member__mood',look.mood.label,false);withGameIcon(mood,look.mood.icon,18);mood.dataset.tier=look.mood.tier;meta.append(mood);}
     if(look?.badges)meta.append(look.badges);
     if(meta.children.length)text.append(meta);
     face.append(frame,text);
@@ -553,7 +561,9 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
       catch(error){if(!cubeDisposed)showRefusal({ok:false,message:'對戰準備失敗，請再試一次。'},match);}
       finally{entering=false;if(!cubeDisposed){confirm.disabled=selectedIds.length===0;back.disabled=false;}}});
     const back=actionButton('返回賽事選擇');back.addEventListener('click',()=>{if(entering)return;partyRequest++;selectedMatch=null;selectedIds=[];partyPanel.hidden=true;list.hidden=false;entryNotice.hidden=true;for(const node of matchOnlyNodes)node.hidden=false;setMenuFooter();});
-    if(beaconRow){beaconRow.paint();partyPanel.append(beaconRow.element);}
+    // A title already won has no purse to multiply: the beacon is not offered and stays armed (FOUNDER_ECONOMY_20261220).
+    if(beaconRow&&!match.replay){beaconRow.paint();partyPanel.append(beaconRow.element);}
+    else if(beaconRow&&(gachaBeacons.read()??[]).some(slot=>slot.armed))partyPanel.append(element('p','cm-vs5-entry-notice','這場沒有獎金，信標會留著。'));
     setPanelFooter(back,confirm);
   }
 
@@ -687,7 +697,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     refresh();if(maker)partyPanel.append(maker);setPanelFooter(back,confirm);
     // Room-code connection (Owner 2026-10-28): the room carries the existing link
     // invite / reply codes and starts the same deterministic LINK_BATTLE.
-    if(onlineLobby?.room){
+    if(onlineLobby?.room&&!onlineLobby.roomOnly){
       const manualBox=element('details','cm-vs5-manual-exchange');
       if(prefill?.codes)manualBox.open=true;
       manualBox.append(element('summary','cm-vs5-manual-exchange__summary','PVP_ADVANCED_MANUAL'),...Array.from(partyPanel.childNodes));
@@ -705,6 +715,52 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
       inputs[0].value=prefill.codes[0]??'';inputs[1].value=prefill.codes[1]??'';passwordRevision++;refresh();
       if(prefill.autoStart&&!confirm.disabled){prefill=null;confirm.click();}
     }
+  }
+
+  /** Both ways of playing a friend exist here: the room lobby of the auto battle and the arena's room server. */
+  const onlineWays=()=>Boolean(onlineLobby?.arena&&typeof onOpenDataArena==='function'&&(onlineLobby.roomOnly||getLinkSelection));
+  /** 連線對戰 (Owner 2026-12-17): two cards, 自走棋對戰 and 3v3 競技場; each goes on to its own room number. */
+  function chooseOnline(){
+    ++partyRequest;selectedMode='LINK_BATTLE';section.dataset.battleMode='ROOM';
+    list.hidden=true;partyPanel.hidden=false;dropLobby();partyPanel.replaceChildren();entryNotice.hidden=true;
+    for(const node of matchOnlyNodes)node.hidden=true;
+    const back=actionButton('返回賽事選擇');back.addEventListener('click',()=>{if(!entering)void selectMode('TITLE_MATCH');});
+    setPanelFooter(back);
+    const panel=element('section','cm-online cm-online--link');panel.dataset.onlinePanel='link';
+    const ways=element('div','cm-online__ways');
+    const way=(kind,onClick)=>{
+      const key=element('button','cm-online__way cm-arcade-key');key.type='button';key.dataset.onlineWay=kind;
+      const art=element('img','cm-online__way-art');Object.assign(art,{src:`${ONLINE_WAY_ART_BASE}${kind}.webp`,alt:'',decoding:'async',width:512,height:384,draggable:false});
+      const words=element('span','cm-online__way-words');
+      words.append(element('span','cm-online__way-title',onlineText(kind==='auto'?'linkAuto':'linkArena'),false),element('span','cm-online__way-sub',onlineText(kind==='auto'?'linkAutoSub':'linkArenaSub'),false));
+      key.append(art,words);
+      key.addEventListener('click',()=>{if(entering||cubeDisposed)return;key.dispatchEvent?.(new CustomEvent('cm-fx',{bubbles:true,detail:{kind:'open'}}));onClick(key);});
+      ways.append(key);return key;
+    };
+    way('auto',()=>{if(onlineLobby.roomOnly)chooseRoom();else void chooseLink();});
+    // The arena's door keeps its padlock here too, and a goal that holds the arena answers the press itself.
+    const arenaWay=way('arena',key=>{void onOpenDataArena(key,{room:true});});
+    markModeLock?.(arenaWay,'ARENA');
+    panel.append(element('h3','cm-online__title',onlineText('linkTitle'),false),element('p','cm-online__hint',onlineText('linkHint'),false),ways);
+    partyPanel.append(panel);
+    queueMicrotask(()=>{if(panel.isConnected)ways.firstElementChild?.focus({preventScroll:true});});
+  }
+
+  /** Playing a friend (Owner 2026-12-16): open a room or type its number. No codes to copy, nothing else on the page. */
+  function chooseRoom(){
+    const request=++partyRequest;selectedMode='LINK_BATTLE';section.dataset.battleMode='ROOM';
+    list.hidden=true;partyPanel.hidden=false;dropLobby();partyPanel.replaceChildren();entryNotice.hidden=true;
+    for(const node of matchOnlyNodes)node.hidden=true;
+    const viaDoor=onlineWays();
+    const back=viaDoor?actionButton(onlineText('linkBack')):actionButton('返回賽事選擇');back.addEventListener('click',()=>{if(entering)return;if(viaDoor)chooseOnline();else void selectMode('TITLE_MATCH');});
+    setPanelFooter(back);
+    lobbyMount=onlineLobby.room(partyPanel,{start:async prepared=>{
+      if(entering||!prepared?.ok||cubeDisposed||request!==partyRequest)return;
+      entering=true;back.disabled=true;entryNotice.hidden=true;
+      try{showRefusal(await onEnter(-1,prepared,'LINK_BATTLE'),{});}
+      catch{if(!cubeDisposed)showRefusal({ok:false,message:onlineText('roomLoadFailed')},{});}
+      finally{entering=false;if(!cubeDisposed)back.disabled=false;}
+    }});
   }
 
   async function chooseLink(){
@@ -870,10 +926,13 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
         crest.append(art);
       }
       button.append(crest);
-      button.append(element("span", "cm-vs5-match__fee",
-        uiText("報名費 {bits} 位元幣", { bits: Number.isSafeInteger(match.entryFee) ? match.entryFee : "—" })));
+      // A title already won: free to enter, no second prize (FOUNDER_ECONOMY_20261220).
+      if (match.replay) item.dataset.replay = "true";
+      button.append(element("span", "cm-vs5-match__fee", match.replay ? uiText("已奪冠・免報名費")
+        : uiText("報名費 {bits} 位元幣", { bits: Number.isSafeInteger(match.entryFee) ? match.entryFee : "—" })));
       button.append(element("span", "cm-vs5-match__payout",
-        match.payout > 0 ? uiText("獎金 {bits} 位元幣", { bits: match.payout }) : uiText("獎金 {none}", { none: menuCopy.noPayout })));
+        match.payout > 0 ? uiText("獎金 {bits} 位元幣", { bits: match.payout })
+          : match.replay ? menuCopy.noPayout : uiText("獎金 {none}", { none: menuCopy.noPayout })));
       button.addEventListener("click", async () => {
         if(getPartySelection){await chooseParty(match);return;}
         const result = await onEnter(match.recordIndex,undefined,selectedMode);
@@ -981,7 +1040,7 @@ function eventLogBand(labels) {
   band.setAttribute("aria-label", uiText("Match record"));
   const line = element("p", "cm-vs5-log__line", "");
   const detail = element("p", "cm-vs5-log__detail", "");
-  detail.dataset.badge = `⚡ ${uiText("絕招！")}`;
+  detail.dataset.badge = uiText("絕招！");
   band.append(line, detail);
   // The dynamic presentation's running record: the latest move or knockout.
   let feed = "";
@@ -1595,7 +1654,7 @@ function resultSummary(summary, winningTeam) {
   return box;
 }
 
-export function createBattleResultView({ root, outcome, receipt = null, matchTitle = null, progression=null, statistics=null, unlocks=[], gachaDrop=null, syncPanel=null, followUp=null, hudArt=null, onExit, exitLabel="返回牧場", feedback = null, highlight = null, tutorial=false, responsiveLayout=false, ceremonies=null, brag=null, summary=null, sponsor=null, tacticRecord=null, diagnosis=null, loopActions=null, pvpMeta=null }) {
+export function createBattleResultView({ root, outcome, receipt = null, matchTitle = null, matchNotes = [], progression=null, statistics=null, unlocks=[], gachaDrop=null, syncPanel=null, followUp=null, hudArt=null, onExit, exitLabel="返回牧場", feedback = null, highlight = null, tutorial=false, responsiveLayout=false, ceremonies=null, titles=null, brag=null, summary=null, sponsor=null, tacticRecord=null, diagnosis=null, loopActions=null, pvpMeta=null }) {
   if (!outcome || typeof outcome !== "object") throw new TypeError("The Battle result requires an outcome");
   let disposed=false;
 
@@ -1655,7 +1714,8 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
       if (diagnosis?.items?.length) {
         const diagBox = element("section", "cm-vs5-result__diagnosis");
         diagBox.dataset.won = String(Boolean(diagnosis.won));
-        diagBox.append(element("h2", "cm-vs5-result__diagnosis-title", diagnosis.title, false));
+        const heading = element("h2", "cm-vs5-result__diagnosis-title", diagnosis.title, false);
+        diagBox.append(diagnosis.won ? withUiIcon(heading, "trophy") : withGameIcon(heading, "sparkle"));
         const ul = element("ul", "cm-vs5-result__diagnosis-list");
         for (const item of diagnosis.items) {
           const li = element("li", "cm-vs5-result__diagnosis-item", item.text, false);
@@ -1691,9 +1751,10 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
         frag.append(element("p", "cm-vs5-result__detail", "獎金尚未入帳。"));
         return frag;
       }
-      // The receipt's wallet is the original purse only; the beacon's and the 賞金 talent's shares of this match
+      // The receipt's wallet is the original purse only; the beacon's, the 賞金 talent's and the skill cards' shares of this match
       // reached the wallet too (each already inside the wallet cap), so the figure shown is what the player holds.
-      const held = receipt.walletAfter + (gachaDrop?.bonusBits > 0 ? gachaDrop.bonusBits : 0) + (gachaDrop?.talentBits > 0 ? gachaDrop.talentBits : 0);
+      const held = receipt.walletAfter + (gachaDrop?.bonusBits > 0 ? gachaDrop.bonusBits : 0) + (gachaDrop?.talentBits > 0 ? gachaDrop.talentBits : 0)
+        + (gachaDrop?.cardBits > 0 ? gachaDrop.cardBits : 0);
       frag.append(element("p", "cm-vs5-result__detail", uiText("持有 {bits} 位元幣", { bits: held })));
       if (receipt.clamped) {
         frag.append(element("p", "cm-vs5-result__detail",
@@ -1702,6 +1763,7 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
         frag.append(element("p", "cm-vs5-result__detail", "本場沒有獲得獎金。"));
       }
       if (matchTitle) frag.append(element("p", "cm-vs5-result__detail", matchTitle));
+      for (const note of matchNotes ?? []) frag.append(element("p", "cm-vs5-result__detail cm-vs5-result__note", note, false));
       // Cyber Gachapon drop (OWNER_APPROVED_ADAPTATION 2026-10-29): only this match's own win.
       if (gachaDrop?.tickets > 0) {
         const drop = element("p", "cm-vs5-result__detail cm-vs5-result__gacha",
@@ -1726,6 +1788,9 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
         bounty.dataset.talentBits = String(gachaDrop.talentBits);
         frag.append(bounty);
       }
+      // What the trader's skill cards thrown in this match paid (ROADMAP_R4_20261118).
+      for (const [count, text] of [[gachaDrop?.cardBits, "技能卡 +{n} 位元幣"], [gachaDrop?.cardCrystals, "技能卡 +{n} 結晶"], [gachaDrop?.cardTickets, "技能卡 +{n} 轉蛋券"]])
+        if (count > 0) frag.append(element("p", "cm-vs5-result__detail cm-vs5-result__gacha", uiText(text, { n: count })));
       return frag;
     }
   });
@@ -1773,10 +1838,11 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
   }
   if(credited&&receipt.won&&progression?.earnedTitles?.length){
     panels.push({id:'TITLE',scene:'result_sub_titleget',build(){
-      const frag=document.createDocumentFragment();frag.append(element('span','cm-vs5-kicker','取得頭銜'));
+      const frag=document.createDocumentFragment();if (!titles) frag.append(element('span','cm-vs5-kicker','取得頭銜'));
       for(const title of progression.earnedTitles){
         const medal=hudArt?.getMedal?.(title.id);
         if(medal){const img=element('img','cm-vs5-result__medal');img.src=medal.src;img.alt='';img.width=medal.width*2;img.height=medal.height*2;frag.append(img);}
+        if (titles) frag.append(titles.award(title.id));
         frag.append(element('h1','cm-vs5-title',title.name));
       }return frag;
     }});
@@ -1884,6 +1950,7 @@ export function createBattleResultView({ root, outcome, receipt = null, matchTit
     share.type = "button"; share.className = "cm-brag-cta cm-brag-cta--result cm-arcade-key"; share.dataset.onlineAction = "brag-card";
     // Owner 2026-11-09: a short key in the result's action row; the full sentence is its accessible name.
     share.textContent = brag.shortLabel ?? brag.label ?? "";
+    brag.decorate?.(share);
     if (brag.shortLabel && brag.label) share.setAttribute("aria-label", brag.label);
     share.addEventListener("click", () => { brag.onOpen(share); });
     section.insertBefore(share, advance);

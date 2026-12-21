@@ -13,6 +13,7 @@ import {
 } from "../src/championship/data/storyVnCampaign.js";
 import { STORY_VN_COPY, STORY_VN_LOCALES, storyVnText } from "../src/championship/text/storyVnText.js";
 import { STORY_RIFT_MAP_NODES } from "../src/championship/data/storyRiftMap.js";
+import { storyStageScene } from "../src/championship/data/storyStages.js";
 import { storyVnBustLayout, storyVnPlateLayout } from "../src/championship/presentation/story/storyVnStage.js";
 import { storyVnFieldClamp, storyVnFieldDepth, storyVnFieldLayout } from "../src/championship/presentation/story/storyVnField.js";
 import { createStoryVnDirector } from "../src/championship/presentation/story/storyVnDirector.js";
@@ -32,44 +33,38 @@ test("three parts of main chapters, side stories, requests and the part-three hu
     if (STORY_VN_CHAPTERS[id].hub) assert.equal(STORY_VN_CHAPTERS[id].reward, undefined, `${id}: a hub pays nothing`);
     else assert.equal(STORY_VN_CHAPTERS[id].reward.tickets, 1, `${id}: one ticket per chapter (Owner 2026-11-11)`);
   }
-  // Part three is walked: every chapter and request but the sparring one explores a field.
-  for (const id of [...p3, "vn3-r1", "vn3-r2", "vn3-r3", "vn3-r5", "vn3-r6", "vn3-hub"]) assert.ok(STORY_VN_CHAPTERS[id].beats.some(beat => beat.type === "explore"), id);
+  // The old street, vault and forest remain walkable alongside requests and the hub.
+  for (const id of [...p3.slice(1, 4), "vn3-r1", "vn3-r2", "vn3-r3", "vn3-r5", "vn3-r6", "vn3-hub"]) assert.ok(STORY_VN_CHAPTERS[id].beats.some(beat => beat.type === "explore"), id);
   // A spot never stages actors over the field, and every field has a way out.
   assert.deepEqual(validateStoryVnChapter("x", { beats: [{ type: "explore", field: "lobby", spots: [{ id: "a", kind: "inspect", at: [10, 10], beats: [{ type: "enter", who: "partner" }] }] }, { type: "end" }] }),
     ["x#0.a#0: enter inside a spot", "x#0: no way out"]);
-  // Every main chapter but the last pair has at least one real battle in the arc; the first, fifth and sixth fight.
-  const battles = STORY_VN_MAIN_IDS.filter(id => STORY_VN_CHAPTERS[id].beats.some(beat => beat.type === "battle"));
-  assert.deepEqual(battles, ["vn1-c1", "vn1-c5", "vn1-c6", "vn2-c1", "vn2-c2", "vn2-c3", "vn2-c4", "vn2-c5", "vn2-c6", "vn3-c6"]);
-  const battleBeats = beats => beats.flatMap(beat => [beat, ...(beat.spots ?? []).flatMap(spot => battleBeats(spot.beats ?? []))]).filter(beat => beat.type === "battle");
-  const presets = STORY_VN_MAIN_IDS.flatMap(id => battleBeats(STORY_VN_CHAPTERS[id].beats).flatMap(beat => beat.presets));
-  assert.deepEqual(presets, [491, 515, 542, 530, 563, 551, 530, 568, 574, 515, 563, 542]);
-  // Every story battle is a native free-battle preset whose partner the story shows.
-  for (const [key, cast] of Object.entries(STORY_VN_CAST)) if (cast.preset) assert.ok(presets.includes(cast.preset) || key === "rivalMon", key);
+  const battleBeats = beats => beats.flatMap(beat => [beat, ...(beat.spots ?? []).flatMap(s => battleBeats(s.beats ?? []))]).filter(b => b.type === "battle");
+  assert.deepEqual(STORY_VN_CHAPTER_IDS.filter(id => battleBeats(STORY_VN_CHAPTERS[id].beats).length), ["vn2-s2", "vn3-r4"]);
   const data = read("src/championship/data/storyVnCampaign.js");
-  assert.deepEqual(data.match(/^import .*$/gm), ['import { STORY_VN_PART_TWO_BACKGROUNDS, STORY_VN_PART_TWO_CAST, STORY_VN_PART_TWO_CHAPTERS, STORY_VN_PART_TWO_SPEAKERS } from "./storyVnPartTwo.js";',
-    'import { STORY_VN_PART_THREE_BACKGROUNDS, STORY_VN_PART_THREE_CAST, STORY_VN_PART_THREE_CHAPTERS, STORY_VN_PART_THREE_SPEAKERS } from "./storyVnPartThree.js";'], "pure data, the later parts only");
+  assert.deepEqual([...data.matchAll(/from "\.\/(.*)\.js"/g)].map(m => m[1]).sort(),
+    ["storyMainLine", "storyVnPartThree", "storyVnPartTwo", "storyVnStageLanguage"]);
   assert.equal(read("src/championship/data/storyVnPartThree.js").match(/^import /m), null, "part three is pure data");
   assert.doesNotMatch(data, /https?:|localStorage|fetch\(|Math\.random/);
 });
 
-test("every key a chapter reads exists in all five locales, with the tamer and partner placeholders intact", () => {
-  assert.deepEqual(STORY_VN_LOCALES, ["zh-Hant", "en", "ja", "th", "vi"]);
+test("every chapter key is written in every language, with intact placeholders", () => {
+  assert.deepEqual(STORY_VN_LOCALES, ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]);
   const keys = Object.keys(STORY_VN_COPY["zh-Hant"]).sort();
   for (const locale of STORY_VN_LOCALES) assert.deepEqual(Object.keys(STORY_VN_COPY[locale]).sort(), keys, locale);
   for (const id of STORY_VN_CHAPTER_IDS) for (const key of storyVnChapterKeys(id)) assert.ok(keys.includes(key), `${id}: ${key}`);
   for (const cast of Object.values(STORY_VN_CAST)) if (cast.tagKey) assert.ok(keys.includes(cast.tagKey), cast.tagKey);
   for (const key of keys) {
     const holes = value => (value.match(/\{(tamer|partner)\}/g) ?? []).sort().join();
-    for (const locale of STORY_VN_LOCALES) assert.equal(holes(STORY_VN_COPY[locale][key]), holes(STORY_VN_COPY["zh-Hant"][key]), `${locale}:${key}`);
+    for (const locale of STORY_VN_LOCALES) assert.equal(holes(storyVnText(key, locale)), holes(STORY_VN_COPY["zh-Hant"][key]), `${locale}:${key}`);
   }
-  assert.equal(storyVnText("V1_NAVI_INVITE", "en", { tamer: "Ann" }).startsWith("Ann,"), true);
-  assert.equal(storyVnText("VN_REWARD_TICKETS", "ja", { n: 6 }), "ガチャチケット ×6");
+  assert.equal(storyVnText("SPEAKER_PARTNER", "en", { partner: "Ann" }), "Ann");
+  assert.equal(storyVnText("VN_REWARD_TICKETS", "ja", { n: 6 }), "サイバーガチャチケット ×6");
   const coverage = read("scripts/check-locale-coverage.mjs");
   assert.match(coverage, /inspectScopedLocaleCopy\('src\/championship\/text\/storyVnText\.js', STORY_VN_COPY\)/);
 });
 
 test("progress rides the once-only reward ledger: chapters open in order, side stories after chapter two", () => {
-  assert.deepEqual(STORY_VN_CHAPTER_IDS.map(storyVnRewardKey), ["story:vn1:c1", "story:vn1:c2", "story:vn1:c3", "story:vn1:c4", "story:vn1:c5", "story:vn1:c6", "story:vn1:s1", "story:vn1:s2",
+  assert.deepEqual(STORY_VN_CHAPTER_IDS.map(storyVnRewardKey), ["story:chapter1-first-rift", "story:vn1:c1", "story:vn1:c2", "story:vn1:c3", "story:vn1:c4", "story:vn1:c5", "story:vn1:c6", "story:vn1:s1", "story:vn1:s2",
     "story:vn2:c1", "story:vn2:c2", "story:vn2:c3", "story:vn2:c4", "story:vn2:c5", "story:vn2:c6", "story:vn2:s1", "story:vn2:s2",
     "story:vn3:c0", "story:vn3:c1", "story:vn3:c2", "story:vn3:c3", "story:vn3:c4", "story:vn3:c5", "story:vn3:c6",
     "story:vn3:s1", "story:vn3:s2", "story:vn3:s3", "story:vn3:s4", "story:vn3:s5", "story:vn3:s6"]);
@@ -87,24 +82,29 @@ test("progress rides the once-only reward ledger: chapters open in order, side s
   assert.equal(states([...all1, "story:vn2:c1"])["vn2-s1"], "open");
   // A side story never gates the main line.
   assert.equal(states(["story:vn1:c1", "story:vn1:c2", "story:vn1:c3"])["vn1-c4"], "open");
-  // Part three: the hub opens after chapter 13; each chapter after 14 also needs 1, 2, 3, 4, 5 cleared requests.
+  // Part three: its chapters follow each other and no longer count side requests (Owner 2026-12-19, one main line:
+  // the zones' stages stand between the chapters instead). The hall opens after the last one: until then Ai-chan is
+  // away from her counter, and no moon may be seen.
   const all2 = [...all1, ...["c1", "c2", "c3", "c4", "c5", "c6"].map(c => `story:vn2:${c}`)];
-  assert.equal(states(all2.slice(0, -1))["vn3-hub"], "locked");
   const p3 = [...all2, "story:vn3:c1"];
-  const row = storyVnChapterStates(p3).find(s => s.id === "vn3-c2");
-  assert.deepEqual([states(all2)["vn3-hub"], states(all2)["vn3-c1"], row.state, row.lock, row.need, row.have], ["open", "open", "locked", "requests", 1, 0]);
+  assert.deepEqual([states(all2)["vn3-hub"], states(all2)["vn3-c1"], states(all2)["vn3-c2"], states(p3)["vn3-c2"]], ["locked", "open", "locked", "open"]);
+  const all3 = [...all2, ...["c1", "c2", "c3", "c4", "c5", "c6"].map(c => `story:vn3:${c}`)];
+  assert.deepEqual([states(all3.slice(0, -1))["vn3-hub"], states(all3)["vn3-hub"]], ["locked", "open"]);
   assert.deepEqual([states(p3)["vn3-r1"], states(p3)["vn3-r2"], states(p3)["vn3-r3"]], ["open", "open", "locked"]);
-  assert.equal(states([...p3, "story:vn3:s2"])["vn3-c2"], "open");
-  assert.equal(states([...p3, "story:vn3:s2", "story:vn3:c2"])["vn3-c3"], "locked", "chapter 16 needs two requests");
-  assert.equal(states([...p3, "story:vn3:s1", "story:vn3:s2", "story:vn3:c2"])["vn3-c3"], "open");
-  assert.ok(!storyVnChapterStates(all2).some(s => s.id === "vn3-hub" && s.state === "cleared"), "a hub is never cleared");
+  // With the zones in the line a chapter also waits for the stage won just before it, and says which.
+  const row = (claimed, wins) => storyVnChapterStates(claimed, { entryOpen: false, stageWon: stage => wins.includes(stage) });
+  assert.deepEqual([row([], [])[0].state, row([], [])[0].stage, row([], ["1-6"])[0].state], ["locked", "1-6", "open"]);
+  const c2 = row(["story:vn1:c1"], ["1-6"]).find(s => s.id === "vn1-c2");
+  assert.deepEqual([c2.state, c2.lock, c2.stage], ["locked", "stage", "2-2"]);
+  assert.equal(row([], ["1-6", "2-2"]).find(s => s.id === "vn1-c2").lock, "previous");
+  assert.ok(!storyVnChapterStates(all3).some(s => s.id === "vn3-hub" && s.state === "cleared"), "a hub is never cleared");
 });
 
 test("the chart carries chapters 2-7 and the two side stories, each playing its story-theater chapter", () => {
   const vnNodes = STORY_RIFT_MAP_NODES.filter(node => node.vnChapterId);
   // Parts one and two sit on the chart chapter by chapter; part three is one node, its hall.
-  assert.deepEqual(vnNodes.map(node => node.vnChapterId), [...STORY_VN_CHAPTER_IDS.filter(id => !id.startsWith("vn3")), "vn3-hub"]);
-  assert.deepEqual(vnNodes.filter(n => n.kind === "chapter").map(n => n.number), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  assert.deepEqual(vnNodes.map(node => node.vnChapterId), [...STORY_VN_CHAPTER_IDS.filter(id => id.startsWith("vn1") || id.startsWith("vn2")), "vn3-hub"]);
+  assert.deepEqual(vnNodes.filter(n => n.kind === "chapter").map(n => n.number), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19]);
   for (const node of vnNodes.filter(n => n.kind === "side")) {
     const branch = STORY_RIFT_MAP_NODES.find(n => n.id === node.branchOf);
     assert.equal(STORY_VN_CHAPTERS[node.vnChapterId].after, branch.vnChapterId, node.id);
@@ -113,31 +113,86 @@ test("the chart carries chapters 2-7 and the two side stories, each playing its 
 });
 
 // ---- art ----------------------------------------------------------------------
-test("the nineteen living scene plates (still + parallax loop) are on disk, hashed, light, and recorded", () => {
+test("story plates and available parallax loops are on disk, hashed, light, and recorded", () => {
   const manifest = JSON.parse(read("assets/production/story/vn-backgrounds-v3/manifest.json"));
   assert.equal(manifest.rightsStatus, "ORIGINAL_GENERATED");
   assert.match(manifest.generation.inputs, /approved opening art/, "style comes from the game's own art");
   assert.match(manifest.generation.motion, /Depth Anything V2 Small/, "only the commercial-safe depth model");
   const byId = new Map(manifest.assets.map(asset => [asset.id, asset]));
   const ambients = new Set(["leaves", "petals", "confetti", "dust", "fireflies", "data", "shards", "sparks"]);
-  let total = 0;
+  const stillOnly = new Set(["pier", "cabin", "isle", "podium", "icestation", "brokenroom", "infirmary", "topstand", "backstage", "stonegate", "ranchnight", "pond", "oldlane"]);
+  const stagePlates = new Set(["grove", "nametree", "shoal", "rift", "snowcourt", "duststop", "sandcourt", "lampcourt"]);
+  let total = 0, added = 0, stageBytes = 0;
   for (const [id, plate] of Object.entries(STORY_VN_BACKGROUNDS)) {
     const asset = byId.get(id); assert.ok(asset, id);
-    for (const [path, record, limit] of [[plate.src, asset.still, 120_000], [plate.motion, asset.clip, 300_000]]) {
+    const files = [[plate.src, asset.still, 120_000]];
+    if (stillOnly.has(id) || stagePlates.has(id)) {
+      assert.equal(asset.generation.motion, "PENDING_DEPTHFLOW");
+      assert.equal(plate.motion, null); assert.equal(asset.clip, null);
+      assert.equal(plate.focus, asset.focus); assert.equal(plate.ambient, asset.ambient);
+      const props = Object.values(plate.props ?? {});
+      const layers = asset.layers ?? [];
+      assert.deepEqual(new Set(props.map(p => p.src)), new Set(layers.map(a => a.still.path)), id);
+      for (const layer of layers) files.push([layer.still.path, layer.still, 12_000]);
+    } else {
+      assert.match(plate.motion, /\.mp4$/);
+      files.push([plate.motion, asset.clip, 300_000]);
+    }
+    for (const [path, record, limit] of files) {
       assert.equal(path, record.path, id);
       const bytes = fs.readFileSync(new URL(`../${path}`, import.meta.url));
       const sha = crypto.createHash("sha256").update(bytes).digest("hex");
       assert.equal(sha, record.sha256, path); assert.ok(path.includes(sha.slice(0, 16)), path);
-      assert.ok(bytes.length < limit, `${path} stays light`); total += bytes.length;
+      assert.ok(bytes.length < limit, `${path} stays light`);
+      if (stagePlates.has(id)) stageBytes += bytes.length;
+      else if (stillOnly.has(id)) added += bytes.length;
+      else total += bytes.length;
     }
-    assert.match(plate.motion, /\.mp4$/); assert.ok(ambients.has(plate.ambient), id);
+    assert.ok(ambients.has(plate.ambient), id);
     assert.ok(plate.ground > 0.7 && plate.ground < 0.9, id);
   }
-  assert.equal(Object.keys(STORY_VN_BACKGROUNDS).length, 19);
+  assert.equal(Object.keys(STORY_VN_BACKGROUNDS).length, 40);
+  assert.equal(manifest.assets.length, 40);
+  assert.ok(stageBytes < 800_000, `stage stills and props stay under 800 kB (${stageBytes})`);
+  assert.ok(added < 1_250_000, `new stills stay under 1.25 MB (${added})`);
   assert.ok(total < 5_200_000, `the nineteen scenes stay under 5.2 MB (${total})`);
   const index = JSON.parse(read("assets/production/ART_PRODUCTION_INDEX.json"));
+  assert.equal(index.summary.registeredRuntimeBundles, index.entries.length);
   const record = index.entries.find(entry => entry.manifestPath === "assets/production/story/vn-backgrounds-v3/manifest.json");
   assert.ok(record, "art index record"); assert.equal(record.rightsStatus, "ORIGINAL_GENERATED"); assert.equal(record.runtimeEligible, true);
+});
+
+test("the story visits the right places and the island request uses the same unlit lanterns", () => {
+  const zones = [
+    ["grove", "grove", "grove", "grove", "nametree", "nametree"],
+    ["pier", "pier", "pier/locker", "locker", "locker", "shoal"],
+    ["arena", "town/vault", "arena", "arena", "arena", "rift"],
+    ["skycity", "skycity", "snowcourt", "locker", "snowcourt", "snowcourt"],
+    ["duststop", "duststop", "duststop/sandcourt", "sandcourt", "sandcourt", "sandcourt"],
+    ["stonegate", "lobby", "safezone", "forest", "origin/lampcourt", "lampcourt/origin"]
+  ];
+  zones.forEach((row, z) => row.forEach((entry, n) => {
+    const id = `${z + 1}-${n + 1}`;
+    const [before, after = before] = entry.split("/");
+    for (const part of n === 5 ? ["before", "defeat", "after"] : ["before", "after"]) {
+      const actual = storyStageScene(id, part).filter(b => b.type === "bg").map(b => b.id);
+      const expected = id === "6-3" && part === "after" ? ["safezone", "pier", "safezone"] : [part === "after" ? after : before];
+      assert.deepEqual(actual, expected, id + " " + part);
+    }
+  }));
+  const places = {
+    "vn1-c1": ["nametree"],
+    "chapter1-first-rift": ["pond", "plaza"], "vn3-c2": ["oldlane"],
+    "vn1-c2": ["pier"], "vn1-c3": ["pier", "cabin"], "vn1-c4": ["isle"], "vn1-c6": ["podium"],
+    "vn2-c3": ["undercroft", "brokenroom"], "vn2-c4": ["infirmary", "icestation"], "vn2-c5": ["topstand"],
+    "vn2-c6": ["night", "backstage", "topstand"], "vn3-c1": ["stonegate"], "vn3-c5": ["lobby", "stonegate"],
+    "vn3-c6": ["origin", "ranchnight"], "vn3-r6": ["isle"]
+  };
+  for (const [id, expected] of Object.entries(places))
+    assert.deepEqual(STORY_VN_CHAPTERS[id].beats.filter(b => b.type === "bg").map(b => b.id), expected, id);
+  const field = STORY_VN_CHAPTERS["vn3-r6"].beats.find(b => b.type === "explore");
+  assert.equal(field.field, "isle");
+  assert.deepEqual(field.spots.filter(s => s.kind === "inspect").map(s => s.at), [[16, 64], [50, 50], [74, 64]]);
 });
 
 test("drawn expressions: every file is on disk and hashed, frames its head, stays light, and is reached by a line mood", () => {
@@ -179,6 +234,13 @@ test("every speaking cast member and every actor has Database hero art for its b
 });
 
 test("plate layout covers the box, keeps the ground line low, and the bust turns its head toward the middle", () => {
+  for (const [id, spec] of Object.entries(STORY_VN_BACKGROUNDS)) {
+    if (spec.frameTop == null) continue;
+    const box = storyVnPlateLayout({ ...spec, naturalWidth: 960, naturalHeight: 640 }, { width: 844, height: 242 });
+    assert.ok(box.top + spec.frameTop * box.height >= -0.01, id);
+    assert.ok(Math.abs(box.groundY - 242 * .9) < 1, id);
+    assert.ok(Math.abs(box.left * 2 + box.width - 844) < 1, id);
+  }
   const wide = storyVnPlateLayout({ naturalWidth: 1536, naturalHeight: 1024, ground: 0.8, focus: 0.5 }, { width: 1366, height: 640 });
   assert.ok(wide.width >= 1366 && wide.height >= 640 && wide.left <= 0 && wide.top <= 0);
   assert.ok(Math.abs(wide.groundY - 640 * 0.9) < 1 || wide.top === 640 - wide.height, "ground near 90 % unless the plate runs out");
@@ -200,10 +262,12 @@ test("plate layout covers the box, keeps the ground line low, and the bust turns
 
 // ---- director -------------------------------------------------------------------
 function fakes({ choose = () => 0, board = () => null } = {}) {
-  const calls = [];
+  const calls = [], actors = new Set();
   const stage = {
-    setPlate: async id => calls.push(["plate", id]), enter: async key => calls.push(["enter", key]), exit: async key => calls.push(["exit", key]),
-    move: async () => {}, act: async () => {}, clearActors: () => {}, has: () => true, keys: () => [], bubble: () => {}, setTag: async (key, text) => calls.push(["tag", key, text]),
+    setPlate: async id => calls.push(["plate", id]),
+    enter: async key => { actors.add(key); calls.push(["enter", key]); },
+    exit: async key => { actors.delete(key); calls.push(["exit", key]); },
+    move: async () => {}, act: async () => {}, clearActors: () => actors.clear(), has: key => actors.has(key), keys: () => [...actors], bubble: () => {}, setTag: async (key, text) => calls.push(["tag", key, text]),
     speaking: () => {}, setBust: (side, who) => calls.push(["bust", side, who?.species ?? (who?.guide ? "aichan" : who?.navi ? "navi" : null)]), bustMood: () => {}, bustKey: () => null, dropBustOf: () => {},
     fx: kind => calls.push(["fx", kind]), tapTarget: () => ({ done: Promise.resolve(true) }), dispose: () => calls.push(["stage-dispose"])
   };
@@ -217,60 +281,71 @@ function fakes({ choose = () => 0, board = () => null } = {}) {
   return { calls, createStage: () => stage, createTheater: () => theater };
 }
 
+test("the moon is first visible in chapter 19, even when the intervening stage mentions it", async () => {
+  for (const id of ["chapter1-first-rift", ...STORY_VN_MAIN_IDS]) {
+    const plates = STORY_VN_CHAPTERS[id].beats.filter(b => b.type === "bg");
+    assert.equal(plates.some(b => b.id === "ranchnight"), id === "vn3-c6", id);
+  }
+  for (const part of ["before", "after"]) {
+    for (const id of ["4-1", "4-2"])
+      assert.equal(storyStageScene(id, part).find(b => b.type === "bg").view, "ice");
+    assert.ok(storyStageScene("6-3", part).every(b => b.type !== "bg" || b.id !== "oldstreet"));
+  }
+  const f = fakes();
+  f.createStage().moon = () => f.calls.push(["moon"]);
+  const director = createStoryVnDirector({ doc: {}, host: {}, ...f, reducedMotion: true });
+  const result = await director.playScene({ stageId: "6-6", part: "after", beats: storyStageScene("6-6", "after") });
+  assert.equal(result.outcome, "completed");
+  assert.ok(f.calls.some(c => c[0] === "say" && c[2].includes("月亮")));
+  assert.ok(!f.calls.some(c => c[0] === "moon"));
+});
+
 test("a chapter plays to its clear card, claims once, and shows the partner signing its own name", async () => {
   const f = fakes(); let claims = 0;
-  const director = createStoryVnDirector({ doc: {}, host: {}, ...f, speciesName: () => "發條龍",
-    runBattle: async ({ presetIndices }) => ({ ok: true, won: presetIndices[0] === 491 }), claim: async () => { claims++; return { granted: 6 }; } });
-  const result = await director.play("vn1-c1", { tamer: "阿凱", partner: "小紅", partnerSpecies: 21 });
+  const director = createStoryVnDirector({ doc: {}, host: {}, ...f, reducedMotion: true,
+    claim: async () => { claims++; return { granted: 1 }; } });
+  const result = await director.play("chapter1-first-rift", { tamer: "阿凱", partner: "小紅", partnerSpecies: 21 });
   assert.equal(result.outcome, "completed"); assert.equal(claims, 1);
-  assert.deepEqual(result.battles, [{ presets: [491], played: true, won: true }]);
+  assert.deepEqual(result.battles, []);
   assert.ok(f.calls.some(c => c[0] === "form" && c[1] === "小紅"));
-  assert.ok(f.calls.some(c => c[0] === "say" && c[2] === storyVnText("C1_RIN_WIN")), "win branch line");
-  assert.ok(!f.calls.some(c => c[0] === "say" && c[2] === storyVnText("C1_P_LOSE")), "lose branch skipped");
-  assert.ok(f.calls.some(c => c[0] === "say" && c[1] === "黑鐵駭客・凜"));
-  assert.ok(f.calls.some(c => c[0] === "bust" && c[1] === "right" && c[2] === 21), "the partner speaks from the right");
-  assert.deepEqual(f.calls.find(c => c[0] === "clear")[1], ["首通獎勵　網線轉蛋券 ×6", "與小紅的羈絆 ♥ +1"]);
-  // Ai-chan hosts: a recap after the first scene, the bond moment and a teaser before the clear card.
-  const said = f.calls.filter(c => c[0] === "say");
-  assert.equal(said[0][1], "愛醬"); assert.ok(said[0][2].startsWith("上回"));
-  assert.equal(result.bond, "BOND_OPT_PAT");
-  assert.ok(said.some(c => c[2] === storyVnText("BOND_REACT_PAT", "zh-Hant", { tamer: "阿凱" })), "the partner answers the bond moment");
-  assert.ok(said.at(-1)[1] === "愛醬" && said.at(-1)[2].startsWith("下回預告"));
-  assert.ok(f.calls.some(c => c[0] === "bust" && c[1] === "left" && c[2] === "aichan"), "Ai-chan speaks from the left");
+  assert.ok(f.calls.some(c => c[0] === "say" && c[2].includes("小紅")));
+  assert.ok(f.calls.some(c => c[0] === "bust" && c[1] === "right" && c[2] === 21));
+  assert.ok(f.calls.some(c => c[0] === "bust" && c[1] === "left" && c[2] === "aichan"));
+  assert.equal(f.calls.find(c => c[0] === "clear")[1].at(-1), "首通獎勵　網線轉蛋券 ×1");
   assert.ok(f.calls.some(c => c[0] === "stage-dispose") && f.calls.some(c => c[0] === "theater-dispose"));
 });
 
 test("a lost battle takes the lose branch; a battle that cannot start is retried or left, never a win", async () => {
   const lost = fakes();
-  await createStoryVnDirector({ doc: {}, host: {}, ...lost, runBattle: async () => ({ ok: true, won: false }) }).play("vn1-c1", { partner: "小紅", partnerSpecies: 21 });
-  assert.ok(lost.calls.some(c => c[0] === "say" && c[2] === storyVnText("C1_P_LOSE")));
+  await createStoryVnDirector({ doc: {}, host: {}, ...lost, runBattle: async () => ({ ok: true, won: false }) }).play("vn3-r4", { partner: "小紅", partnerSpecies: 21 });
+  assert.ok(lost.calls.some(c => c[0] === "say" && c[2] === storyVnText("P3R4_R_LOSE")));
   // WAVE_RUN_20261118: a technical failure asks retry / back; a retry that wins takes the win branch.
   let asked = 0; const retried = fakes({ choose: options => { if (options.join() === "重試,返回") asked++; return 0; } });
   let tries = 0; const requests = [];
   const again = await createStoryVnDirector({ doc: {}, host: {}, ...retried, claim: async () => ({ granted: 6 }),
-    runBattle: async request => { requests.push(request.encounterId); return ++tries === 1 ? { ok: false, reason: "BATTLE_NOT_READY" } : { ok: true, won: true }; } }).play("vn1-c1", { partner: "小紅", partnerSpecies: 21 });
+    runBattle: async request => { requests.push(request.encounterId); return ++tries === 1 ? { ok: false, reason: "BATTLE_NOT_READY" } : { ok: true, won: true }; } }).play("vn3-r4", { partner: "小紅", partnerSpecies: 21 });
   assert.equal(again.outcome, "completed");
-  assert.deepEqual(requests, ["vn1-c1:491", "vn1-c1:491"], "the retry asks for the same encounter");
+  assert.deepEqual(requests, ["vn3-r4:491", "vn3-r4:491"], "the retry asks for the same encounter");
   assert.equal(asked, 1, "retry / back was asked once");
   assert.deepEqual(again.battles, [{ presets: [491], played: true, won: true }]);
   // Back: the chapter ends with no clear and no first-clear claim, and the win line is never said.
   const refused = fakes({ choose: options => options.join() === "重試,返回" ? 1 : 0 }); let claims = 0, abandoned = 0;
   const result = await createStoryVnDirector({ doc: {}, host: {}, ...refused, claim: async () => { claims++; return { granted: 6 }; },
-    runBattle: async () => ({ ok: false, reason: "TEAM_REQUIRED", abandon: () => { abandoned++; } }) }).play("vn1-c1", { partner: "小紅", partnerSpecies: 21 });
+    runBattle: async () => ({ ok: false, reason: "TEAM_REQUIRED", abandon: () => { abandoned++; } }) }).play("vn3-r4", { partner: "小紅", partnerSpecies: 21 });
   assert.equal(result.outcome, "aborted");
   assert.equal(claims, 0);
   assert.equal(abandoned, 1, "the host closes the run");
   assert.deepEqual(result.battles, [{ presets: [491], played: false, won: null }]);
-  assert.ok(!refused.calls.some(c => c[0] === "say" && c[2] === storyVnText("C1_RIN_WIN")), "never the win branch");
+  assert.ok(!refused.calls.some(c => c[0] === "say" && c[2] === storyVnText("P3R4_R_WIN")), "never the win branch");
 });
 
-test("overwritten name plates speak as 【參賽者】 until restored, and choices take their branch", async () => {
-  const f = fakes({ choose: () => 1 });
-  const result = await createStoryVnDirector({ doc: {}, host: {}, ...f }).play("vn1-c2", { partner: "小紅", partnerSpecies: 21 });
-  assert.deepEqual(result.choices, [{ key: "C2_CHOICE", option: "C2_OPT_IRON" }]);
-  assert.ok(f.calls.some(c => c[0] === "say" && c[1] === "【參賽者】" && c[2].startsWith("【參賽者】，請")));
-  assert.ok(f.calls.some(c => c[0] === "say" && c[2] === storyVnText("C2_RIN_PICK")));
-  assert.ok(!f.calls.some(c => c[0] === "say" && c[2] === storyVnText("C2_EI_PICK")));
+test("the two registration responses join before the form", async () => {
+  for (const choice of [0, 1]) {
+    const f = fakes({ choose: () => choice });
+    const result = await createStoryVnDirector({ doc: {}, host: {}, reducedMotion: true, ...f }).play("chapter1-first-rift", { partner: "小紅", partnerSpecies: 21 });
+    assert.deepEqual(result.choices, [{ key: "NM_C1", option: "NM_C1_" + (choice + 1) }]);
+    assert.equal(f.calls.filter(c => c[0] === "form").length, 1);
+  }
 });
 
 test("leaving mid-line aborts without a claim; an invalid or busy start is refused", async () => {
@@ -303,7 +378,7 @@ test("the app wires the theater into the chart, the real battle and the reward l
   assert.match(app, /prepared\.freeMatch=Object\.freeze\(\{id:'story',kind:'STORY',presetIndices:\[\.\.\.presetIndices\],slots:3,entryFee:0,payout:0\}\)/);
   assert.match(app, /getGachaClaimedRewards\(\)\{requireSession\(\);return Object\.freeze\(\[\.\.\.gachaState\(\)\.claimed\]\);\}/);
   const html = read("championship.html");
-  assert.match(html, /href="\.\/src\/championship\/app\/ui\/storyVn\.css\?v=prelaunch-b2-20261208"/);
+  assert.match(html, /href="\.\/src\/championship\/app\/ui\/storyVn\.css\?v=zh-hans-20261217"/);
   for (const file of ["storyVnStage.js", "storyVnTheater.js", "storyVnDirector.js"]) {
     const source = read(`src/championship/presentation/story/${file}`).replace(/^\s*\/\/.*$/gm, "");
     assert.doesNotMatch(source, /requestAnimationFrame|getContext\(|new PIXI|THREE\./, `${file} stays DOM-only`);
@@ -323,20 +398,15 @@ function fakeField(visits, calls) {
 }
 
 test("exploration: spots play their beats, a locked spot only answers, and the field closes at its last spot", async () => {
-  const f = fakes(), cues = [];
-  const director = createStoryVnDirector({ doc: {}, host: {}, ...f, createField: fakeField(["board", "subaru", "rin", "orlan", "board"], f.calls), cue: name => cues.push(name),
-    recordBond: () => 15, claim: async () => ({ granted: 1 }) });
-  const result = await director.play("vn3-c1", { tamer: "阿凱", partner: "小紅", partnerSpecies: 21 });
+  const f = fakes();
+  const director = createStoryVnDirector({ doc: {}, host: {}, ...f, reducedMotion: true,
+    createField: fakeField(["f3", "f1", "f2", "f3"], f.calls), claim: async () => ({ granted: 1 }) });
+  const result = await director.play("vn3-c3", { tamer: "阿凱", partner: "小紅", partnerSpecies: 21 });
   assert.equal(result.outcome, "completed");
-  assert.deepEqual(f.calls.find(c => c[0] === "field"), ["field", "lobby", ["subaru", "rin", "orlan", "board"]]);
-  const said = f.calls.filter(c => c[0] === "say").map(c => c[2]);
-  const at = text => said.indexOf(text);
-  assert.ok(at(storyVnText("P3C1_LOCK")) >= 0 && at(storyVnText("P3C1_LOCK")) < at(storyVnText("P3C1_S1")), "the board answers before the greetings are done");
-  assert.ok(f.calls.some(c => c[0] === "card" && c[1] === "沒有寄件人的委託"), "the board's note opens at the end");
-  assert.ok(f.calls.some(c => c[0] === "spot" && c[1] === "board" && c[2] === "goal"), "the board lights up once everyone was greeted");
-  assert.ok(said.indexOf(storyVnText("P3C1_N3")) > said.indexOf(storyVnText("P3C1_A5")), "the chapter goes on after the field");
-  assert.deepEqual(f.calls.find(c => c[0] === "clear")[1].slice(-2), ["與小紅的羈絆 ♥ +1", "累計羈絆 ♥ 15"]);
-  assert.ok(["talk", "discover", "choice", "bond", "clear"].every(cue => cues.includes(cue)), cues.join());
+  assert.deepEqual(f.calls.find(c => c[0] === "field"), ["field", "vault", ["f1", "f2", "f3"]]);
+  const lock = f.calls.findIndex(c => c[0] === "say" && c[2] === storyVnText("P3C3_LOCK"));
+  const opened = f.calls.findIndex(c => c[0] === "spot" && c[1] === "f3" && c[2] === "goal");
+  assert.ok(lock >= 0 && lock < opened);
   assert.ok(f.calls.some(c => c[0] === "field-dispose"));
 });
 

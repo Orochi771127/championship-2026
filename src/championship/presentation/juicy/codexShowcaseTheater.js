@@ -1,8 +1,9 @@
+import { withGameIcon, withUiIcon } from "../uiIconArt.js";
 // CodexShowcaseTheater -- the Dex detail's holo viewer and preview sandbox
 // (Owner direction 2026-10-28).
 //
-//  * Portrait <-> in-game motion toggle on the hero frame, with turn and
-//    action (idle / walk / attack / cheer) controls.
+//  * One small key on the hero frame: the illustration <-> the partner's idle
+//    seen from above, as on the ranch (Owner 2026-12-19: idle only).
 //  * "Preview special": the species' signature move against a training dummy:
 //    wind-up squash, 35 % spotlight and the cut-in strip, the move's own
 //    effect (its theme's vines, missiles, lightning... with the battle's real
@@ -38,7 +39,7 @@ import { moveVfxChoreography } from "../vfx/moveVfxChoreography.js";
 import { autoMoveBindings } from "../battleFx/autoMoveBindings.js";
 import { productArenaMoveRecord } from "../../contracts/productArenaMoves.js";
 import { SHOWCASE_CARRIER_STYLES, SHOWCASE_STREAM_STYLES, playShowcaseStyle, showcaseStyleIsMelee } from "./showcaseMoveVfx.js";
-import { SHOWCASE_ACTIONS, SHOWCASE_ATTACK_SEQUENCE, createSpriteMotion, loadShowcaseMotionShared, showcaseFitScale,
+import { SHOWCASE_ATTACK_SEQUENCE, createSpriteMotion, loadShowcaseMotionShared, showcaseFitScale,
   showcaseMotionAvailable } from "./spriteMotionPlayer.js";
 
 const moveRecords = new Map([...(movesCatalog.records ?? []), ...listProductOriginalMoveRecords()].map(record => [record.recordIndex, record]));
@@ -83,6 +84,8 @@ export const SHOWCASE_CELL_WAIT_MS = 2500;
 export const SHOWCASE_SPECIAL_TIMING = Object.freeze({ windup: 240, squash: 140, cutIn: 390, travel: 700, contact: 1000, hitStop: 60, end: 1950 });
 
 const node = juicyNode;
+/** The native idle (the "stand" entry of SHOWCASE_ACTIONS). */
+const IDLE_SEQUENCE = 0;
 const button = (doc, className, text, label = null) => {
   const element = node(doc, "button", className, text);
   element.type = "button";
@@ -108,67 +111,48 @@ export function createCodexShowcase({ doc = globalThis.document, overlayHost = d
   let opens = 0, specials = 0, evolutions = 0;
 
   // ------------------------------------------------------------ hero viewer
-  /** Add the portrait/motion toggle to a Dex hero frame. Returns false when no motion exists here. */
+  /**
+   * Add the one view key to a Dex hero frame. The illustration shows first; the key swaps it for the
+   * partner's idle seen from above, as on the ranch, and back (DEX_ONE_VIEW_KEY_20261219).
+   * Returns false when no motion exists here.
+   */
   function attachHero(holder, { speciesId }) {
     if (disposed || !holder || !showcaseMotionAvailable(speciesId)) return false;
     holder.dataset.view = "portrait";
     holder.classList.add("cm-dex-hero--showcase");
-    const toggle = node(doc, "div", "cm-showcase-toggle");
-    toggle.setAttribute("role", "group");
-    toggle.setAttribute("aria-label", juicyText("view.label"));
-    // Drawn CSS icons, never emoji: a colour-emoji fallback font rendered the
-    // runner as stray punctuation on some phones (Owner 2026-10-29).
-    const portraitButton = button(doc, "cm-showcase-toggle__option", juicyText("view.portrait"));
-    const motionButton = button(doc, "cm-showcase-toggle__option", juicyText("view.motion"));
-    portraitButton.dataset.view = "portrait";
-    motionButton.dataset.view = "motion";
-    toggle.append(portraitButton, motionButton);
+    // data-view is the picture a press brings. Both names sit in one grid cell, so the key
+    // keeps its size whichever one it shows; the other is hidden from sight and from readers.
+    // The drawn pill is small; the button round it keeps a full touch target.
+    const toggle = button(doc, "cm-showcase-toggle");
+    const pill = node(doc, "span", "cm-showcase-toggle__pill");
+    const names = ["motion", "portrait"].map(target => {
+      const name = node(doc, "span", "cm-showcase-toggle__name", juicyText(`view.${target}`));
+      name.dataset.view = target;
+      pill.append(name);
+      return name;
+    });
+    toggle.append(pill);
     const panel = node(doc, "div", "cm-showcase-motion");
     panel.hidden = true;
     const pad = node(doc, "i", "cm-showcase-motion__pad");
     const spriteHost = node(doc, "div", "cm-showcase-motion__sprite");
     const status = node(doc, "p", "cm-showcase-motion__status", juicyText("motion.loading"));
-    // The controls sit in their own full-width bar under the frame, so every
-    // key keeps a full touch target however narrow the hero column is.
-    const controls = node(doc, "div", "cm-showcase-motion__controls");
-    const turn = button(doc, "cm-showcase-motion__turn", `↻ ${juicyText("turn")}`);
-    const actions = node(doc, "div", "cm-showcase-motion__actions");
-    actions.setAttribute("role", "group");
-    actions.setAttribute("aria-label", juicyText("action"));
-    const actionButtons = SHOWCASE_ACTIONS.map(action => {
-      const element = button(doc, "cm-showcase-motion__action", juicyText(`action.${action.id}`));
-      element.dataset.action = action.id;
-      element.setAttribute("aria-pressed", String(action.id === "stand"));
-      actions.append(element);
-      return element;
-    });
-    controls.append(turn, actions);
-    controls.hidden = true;
     panel.append(pad, spriteHost, status);
     holder.append(toggle, panel);
-    holder.after(controls);
 
     const abort = new AbortController();
     let sprite = null, loading = null, view = "portrait";
     const reduced = () => ceremonyEnvironment(doc).reduced;
     function paintToggle() {
       holder.dataset.view = view;
-      portraitButton.setAttribute("aria-pressed", String(view === "portrait"));
-      motionButton.setAttribute("aria-pressed", String(view === "motion"));
+      toggle.dataset.view = view === "motion" ? "portrait" : "motion";
+      for (const name of names) name.dataset.shown = String(name.dataset.view === toggle.dataset.view);
       panel.hidden = view !== "motion";
-      controls.hidden = view !== "motion" || !sprite;
       if (view === "motion") sprite?.resume(); else sprite?.pause();
-    }
-    function select(action) {
-      const chosen = SHOWCASE_ACTIONS.find(entry => entry.id === action) ?? SHOWCASE_ACTIONS[0];
-      for (const element of actionButtons) element.setAttribute("aria-pressed", String(element.dataset.action === chosen.id));
-      sprite?.play(chosen.sequence);
-      panel.dataset.action = chosen.id;
     }
     function ensureSprite() {
       if (sprite || loading) return;
-      // UL03 holds the same pose throughout Main 33. Only its Dex cheer borrows its victory animation.
-      loading = loadShowcaseMotionShared(speciesId, { fetchImpl, victoryCheer: speciesId === "species-230" }).then(motion => {
+      loading = loadShowcaseMotionShared(speciesId, { fetchImpl }).then(motion => {
         if (abort.signal.aborted || disposed) return;
         const box = spriteHost.getBoundingClientRect?.() ?? { width: 0, height: 0 };
         const ink = speciesId === "species-014", shark = speciesId === "species-235";
@@ -192,23 +176,19 @@ export function createCodexShowcase({ doc = globalThis.document, overlayHost = d
         spriteHost.append(sprite.element);
         sprite.setFacing(1);
         status.hidden = true;
-        controls.hidden = view !== "motion";
-        select("stand");
-        turn.setAttribute("aria-label", `${juicyText("turn")} · ${juicyText("motion.facing.right")}`);
+        sprite.play(IDLE_SEQUENCE);
+        if (view !== "motion") sprite.pause();
       }).catch(error => {
         if (abort.signal.aborted) return;
         status.textContent = juicyText("motion.unavailable");
         panel.dataset.error = String(error?.message ?? error);
       });
     }
-    portraitButton.addEventListener("click", () => { view = "portrait"; paintToggle(); });
-    motionButton.addEventListener("click", () => { view = "motion"; paintToggle(); ensureSprite(); });
-    turn.addEventListener("click", () => {
-      if (!sprite) return;
-      const facing = sprite.setFacing(-sprite.getFacing());
-      turn.setAttribute("aria-label", `${juicyText("turn")} · ${juicyText(facing > 0 ? "motion.facing.right" : "motion.facing.left")}`);
+    toggle.addEventListener("click", () => {
+      view = view === "motion" ? "portrait" : "motion";
+      paintToggle();
+      if (view === "motion") ensureSprite();
     });
-    for (const element of actionButtons) element.addEventListener("click", () => select(element.dataset.action));
     paintToggle();
     const entry = {
       dispose() {
@@ -217,7 +197,6 @@ export function createCodexShowcase({ doc = globalThis.document, overlayHost = d
         sprite = null;
         toggle.remove();
         panel.remove();
-        controls.remove();
         holder.classList.remove("cm-dex-hero--showcase");
         delete holder.dataset.view;
       },
@@ -329,7 +308,7 @@ export function createCodexShowcase({ doc = globalThis.document, overlayHost = d
   function finishRun() {
     if (!theater) return;
     theater.replay.hidden = false;
-    if (theater.payload?.lockedNote) { theater.note.textContent = `🔒 ${theater.payload.lockedNote}`; theater.note.hidden = false; }
+    if (theater.payload?.lockedNote) { theater.note.textContent = theater.payload.lockedNote; withGameIcon(theater.note, "lock", 18, doc); theater.note.hidden = false; }
   }
 
   // ---------------------------------------------------- evolution preview
@@ -701,7 +680,8 @@ export function createCodexShowcase({ doc = globalThis.document, overlayHost = d
   /** "Preview special" for a species; null when it has no signature move. */
   function specialButton({ speciesIndex, speciesId, name, move, encrypted = false, silhouette = false }) {
     if (disposed || !move) return null;
-    const element = button(doc, "cm-showcase-cta cm-showcase-cta--special", `🎬 ${juicyText("preview.special")}`);
+    const element = button(doc, "cm-showcase-cta cm-showcase-cta--special", juicyText("preview.special"));
+    withUiIcon(element, "battle", doc, 20);
     element.dataset.showcase = "special";
     element.dataset.encrypted = String(Boolean(encrypted));
     ensureBankCells();
@@ -718,7 +698,8 @@ export function createCodexShowcase({ doc = globalThis.document, overlayHost = d
   /** "Preview evolution" for one route of the shown species. */
   function evolutionButton({ from, to, encrypted = false, traits = null, special = null }) {
     if (disposed) return null;
-    const element = button(doc, "cm-showcase-cta cm-showcase-cta--evolution", `✨ ${juicyText("preview.evolution")}`);
+    const element = button(doc, "cm-showcase-cta cm-showcase-cta--evolution", juicyText("preview.evolution"));
+    withGameIcon(element, "sparkle", 20, doc);
     element.dataset.showcase = "evolution";
     element.dataset.encrypted = String(Boolean(encrypted));
     element.addEventListener("click", () => {

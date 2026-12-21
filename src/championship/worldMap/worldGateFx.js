@@ -16,6 +16,7 @@ import { buildGateEntry } from '../presentation/ceremony/ceremonyScenes.js';
 import { createHuntGateCurtain } from '../app/ui/huntGateCurtain.js';
 import { mountLoadingWalker } from '../app/ui/loadingWalker.js';
 import { uiText as T } from '../text/uiText.js';
+import { setCoinText } from './worldCoinMark.js';
 
 const BREACH_MS = 900;   // the breach in screenLayout.css
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -110,7 +111,7 @@ export async function closeWorldTrip({ result, summary, leave }) {
   const label = result === 'EXTRACTED' ? T('撤離成功') : result === 'DEFEATED' ? T('馴獸師倒下') : T('離開大地圖');
   try {
     await gate.close({ label });
-    await gate.showResult(worldResultCard(result, summary));
+    await gate.showResult({ ...worldResultCard(result, summary), paint: setCoinText });
     await leave();
   } finally { await gate.open(); gate.dispose(); }
 }

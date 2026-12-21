@@ -6,8 +6,9 @@
 // checks each against the English tables, so a new string without English is
 // found by a command instead of by a player. Catalog text (help, shop, title
 // events, raising mail, tutorial) is checked record by record against its own
-// English file. Proper nouns without an approved English name are listed
-// separately: they are shown in their approved zh-Hant form on purpose.
+// English file. zh-Hans has no tables: it is derived from zh-Hant (text/zhHans.js)
+// and checked by tests/championship-simplified-chinese-cases.mjs. Partner and
+// first-egg names are counted separately: text/speciesNames.js translates them.
 //
 //   node scripts/check-locale-coverage.mjs            prints a summary, exits 1 on gaps
 //   node scripts/check-locale-coverage.mjs --json F   also writes the report to F
@@ -44,10 +45,9 @@ export function scanLiterals(dir = SOURCE) {
 }
 
 /** String literals with Han characters, with their line, skipping comments. */
-function literalsOf(file) {
-  const src = fs.readFileSync(file, "utf8");
+function literalsOf(file, src = fs.readFileSync(file, "utf8"), firstLine = 1) {
   const out = [];
-  let i = 0, line = 1;
+  let i = 0, line = firstLine;
   while (i < src.length) {
     const c = src[i];
     if (c === "\n") { line += 1; i += 1; continue; }
@@ -62,7 +62,10 @@ function literalsOf(file) {
         if (quote === "`" && src[i] === "$" && src[i + 1] === "{") {
           interpolated = true;
           let depth = 1; i += 2;
+          const from = i, fromLine = line;
           while (i < src.length && depth > 0) { if (src[i] === "{") depth += 1; else if (src[i] === "}") depth -= 1; if (src[i] === "\n") line += 1; i += 1; }
+          // Text inside the expression, such as `${uiText("…")}`, is display text too.
+          out.push(...literalsOf(file, src.slice(from, i - 1), fromLine));
           raw += "${}";
           continue;
         }
@@ -83,7 +86,7 @@ function literalsOf(file) {
 // A narrowly registered component dictionary is checked as a table, not as
 // Chinese/Japanese source text to feed into uiText. Only its exact exported
 // values are recognized; a new stray display literal in that file still fails.
-export function inspectScopedLocaleCopy(file, tables, locales = ["zh-Hant", "en", "ja", "th", "vi"]) {
+export function inspectScopedLocaleCopy(file, tables, locales = ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]) {
   const keys = [...new Set(Object.values(tables).flatMap(table => Object.keys(table ?? {})))];
   const values = new Set(Object.values(tables).flatMap(table => Object.values(table ?? {})).filter(value => typeof value === "string"));
   const gaps = [];
@@ -98,8 +101,8 @@ export function inspectScopedLocaleCopy(file, tables, locales = ["zh-Hant", "en"
 // other supported UI language. Register only the exact catalog title values,
 // not the whole file; missing titles and unrelated new literals still fail.
 export function inspectSceneMusicLocaleCopy(tracks) {
-  const tables = Object.fromEntries(["zh-Hant", "en", "ja", "th", "vi"].map(locale => [
-    locale, Object.fromEntries(tracks.map(track => [track.id, track.titles?.[locale === "zh-Hant" ? "zh" : "en"]]))
+  const tables = Object.fromEntries(["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"].map(locale => [
+    locale, Object.fromEntries(tracks.map(track => [track.id, track.titles?.[locale.startsWith("zh") ? "zh" : "en"]]))
   ]));
   return inspectScopedLocaleCopy("src/championship/presentation/sceneMusicCatalog.js", tables);
 }
@@ -134,8 +137,9 @@ export async function buildLocaleCoverage() {
   const gameVi = await import("../src/championship/text/gameText.vi.js");
 
   const { DATABASE_STORY_COPY, DATABASE_ORIGINAL_PROFILES } = await import("../src/championship/database/databaseStories.js");
-  const profileCopy = Object.fromEntries(["zh-Hant", "en", "ja", "th", "vi"].map(locale=>[
-    locale,Object.fromEntries(DATABASE_ORIGINAL_PROFILES.entries.map(entry=>[entry.speciesId,entry.textByLocale[locale]]))
+  const { localeEntry } = await import("../src/championship/text/zhHans.js");
+  const profileCopy = Object.fromEntries(["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"].map(locale=>[
+    locale,Object.fromEntries(DATABASE_ORIGINAL_PROFILES.entries.map(entry=>[entry.speciesId,localeEntry(entry.textByLocale, locale)]))
   ]));
   const { MEDAL_PRESENTATION_COPY } = await import("../src/championship/presentation/medals/medalPresentationText.js");
   const { BATTLE_TRANSPORT_COPY } = await import("../src/championship/text/battleTransportText.js");
@@ -146,16 +150,31 @@ export async function buildLocaleCoverage() {
   const { STORY_RIFT_COPY } = await import('../src/championship/data/storyRiftChapters.js');
   const { STORY_RIFT_MAP_COPY } = await import('../src/championship/data/storyRiftMap.js');
   const { STORY_VN_COPY } = await import('../src/championship/text/storyVnText.js');
+  const { STORY_PANEL_COPY } = await import('../src/championship/presentation/story/storyVnPanel.js');
+  const { MING_SEALS } = await import('../src/championship/presentation/story/storyVnStills.js');
+  const { STORY_STAGE_COPY } = await import('../src/championship/text/storyStageText.js');
   const { ONLINE_COPY } = await import('../src/championship/text/onlineText.js');
   const { SOCIAL_COPY } = await import('../src/championship/text/socialText.js');
   const { TAXONOMY_COPY } = await import('../src/championship/text/taxonomyText.js');
+  const { WORN_TITLE_NAMES, BOSS_TITLE_NAMES } = await import("../src/championship/contracts/tamerTitles.js");
+  const { TITLE_COPY } = await import("../src/championship/text/tamerTitleText.js");
+  const { withHans } = await import("../src/championship/text/zhHans.js");
+  const columns = rows => withHans(Object.fromEntries(["zh-Hant", "en", "ja", "th", "vi"].map((locale, i) =>
+    [locale, Object.fromEntries(Object.entries(rows).map(([key, names]) => [key, names[i]]))])));
   const scopedCopy = [
+    inspectScopedLocaleCopy("src/championship/contracts/tamerTitles.js", columns({ ...WORN_TITLE_NAMES, ...BOSS_TITLE_NAMES })),
+    inspectScopedLocaleCopy("src/championship/text/tamerTitleText.js", columns(TITLE_COPY)),
     inspectScopedLocaleCopy('src/championship/text/onlineText.js', ONLINE_COPY),
     inspectScopedLocaleCopy('src/championship/text/socialText.js', SOCIAL_COPY),
     inspectScopedLocaleCopy('src/championship/text/taxonomyText.js', TAXONOMY_COPY),
     inspectScopedLocaleCopy('src/championship/data/storyRiftChapters.js', STORY_RIFT_COPY),
     inspectScopedLocaleCopy('src/championship/data/storyRiftMap.js', STORY_RIFT_MAP_COPY),
     inspectScopedLocaleCopy('src/championship/text/storyVnText.js', STORY_VN_COPY),
+    inspectScopedLocaleCopy('src/championship/presentation/story/storyVnPanel.js', STORY_PANEL_COPY),
+    // The two engraved radicals combine into 明 in every language.
+    inspectScopedLocaleCopy('src/championship/presentation/story/storyVnStills.js',
+      Object.fromEntries(["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"].map(locale => [locale, MING_SEALS]))),
+    inspectScopedLocaleCopy('src/championship/text/storyStageText.js', STORY_STAGE_COPY),
     inspectScopedLocaleCopy('src/championship/database/databaseIllustrations.js', DATABASE_ILLUSTRATION_COPY),
     inspectScopedLocaleCopy('src/championship/app/webAppInstall.js', WEB_APP_INSTALL_COPY),
     inspectSceneMusicLocaleCopy(SCENE_MUSIC_TRACKS),
@@ -169,6 +188,8 @@ export async function buildLocaleCoverage() {
   const interpolatedZh = literals.filter((entry) => entry.interpolated);
   const plain = literals.filter((entry) => !entry.interpolated);
   const distinct = new Set(plain.map((entry) => entry.text));
+  const { isFixedNameZh } = await import("../src/championship/text/speciesNames.js");
+  const fixedNames = new Set([...distinct].filter(isFixedNameZh));
 
   const localesConfig = {
     "zh-Hant": {
@@ -200,7 +221,7 @@ export async function buildLocaleCoverage() {
     "en": {
       uiCopy: uiEn.UI_COPY_EN,
       text: uiEn.TEXT_EN,
-      properNouns: uiEn.UNTRANSLATED_PROPER_NOUNS,
+      properNouns: fixedNames,
       catalogs: {
         shopNames: catalogsEn.SHOP_NAMES_EN,
         shopDescriptions: catalogsEn.SHOP_DESCRIPTIONS_EN,
@@ -226,7 +247,7 @@ export async function buildLocaleCoverage() {
     "ja": {
       uiCopy: uiJa.UI_COPY_JA,
       text: uiJa.TEXT_JA,
-      properNouns: uiJa.UNTRANSLATED_PROPER_NOUNS_JA,
+      properNouns: fixedNames,
       catalogs: {
         shopNames: catalogsJa.SHOP_NAMES_JA,
         shopDescriptions: catalogsJa.SHOP_DESCRIPTIONS_JA,
@@ -252,7 +273,7 @@ export async function buildLocaleCoverage() {
     "th": {
       uiCopy: uiTh.UI_COPY_TH,
       text: uiTh.TEXT_TH,
-      properNouns: uiTh.UNTRANSLATED_PROPER_NOUNS_TH,
+      properNouns: fixedNames,
       catalogs: {
         shopNames: catalogsTh.SHOP_NAMES_TH,
         shopDescriptions: catalogsTh.SHOP_DESCRIPTIONS_TH,
@@ -278,7 +299,7 @@ export async function buildLocaleCoverage() {
     "vi": {
       uiCopy: uiVi.UI_COPY_VI,
       text: uiVi.TEXT_VI,
-      properNouns: uiVi.UNTRANSLATED_PROPER_NOUNS_VI,
+      properNouns: fixedNames,
       catalogs: {
         shopNames: catalogsVi.SHOP_NAMES_VI,
         shopDescriptions: catalogsVi.SHOP_DESCRIPTIONS_VI,
@@ -373,6 +394,7 @@ export async function buildLocaleCoverage() {
     totalCatalogGaps.push(...gaps);
   }
 
+  totalCatalogGaps.push(...scopedCopy.flatMap((table) => table.gaps.filter((gap) => gap.startsWith("zh-Hans:"))));
   const enSummary = byLocale["en"];
   const counts = {
     displayLiterals: plain.length,

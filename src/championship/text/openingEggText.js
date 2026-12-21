@@ -1,9 +1,15 @@
 import {getLocale} from './locale.js';
-const COPY={
- 'zh-Hant':{title:'選擇你的起始蛋',hint:'選一顆蛋，再替牠取名字。',egg:'蛋 {n}',confirm:'選這顆蛋',back:'返回選蛋',cancel:'取消新遊戲'},
- en:{nameNote:'Formal egg names are shown in Traditional Chinese.',title:'Choose your first egg',hint:'Choose an egg, then give it a name.',egg:'Egg {n}',confirm:'Choose this egg',back:'Back to eggs',cancel:'Cancel new game'},
- ja:{nameNote:'タマゴの正式名は繁体字中国語で表示しています。',title:'最初のタマゴを選ぼう',hint:'タマゴを1つ選んで、名前を付けましょう。',egg:'タマゴ {n}',confirm:'このタマゴにする',back:'タマゴ選びに戻る',cancel:'ニューゲームを取り消す'},
- th:{nameNote:'ชื่อทางการของไข่แสดงเป็นภาษาจีนตัวเต็ม',title:'เลือกไข่ใบแรกของคุณ',hint:'เลือกไข่หนึ่งใบ แล้วตั้งชื่อให้คู่หู',egg:'ไข่ {n}',confirm:'เลือกไข่ใบนี้',back:'กลับไปเลือกไข่',cancel:'ยกเลิกเกมใหม่'},
- vi:{nameNote:'Tên chính thức của trứng được giữ bằng tiếng Trung phồn thể.',title:'Chọn quả trứng đầu tiên',hint:'Chọn một quả trứng rồi đặt tên cho bạn đồng hành.',egg:'Trứng {n}',confirm:'Chọn trứng này',back:'Quay lại chọn trứng',cancel:'Hủy trò chơi mới'}
-};
+import {withHans} from './zhHans.js';
+const COPY=withHans({
+ 'zh-Hant':{title:'挑一顆蛋吧',hint:'你的拍檔就在裡面。',egg:'蛋 {n}',confirm:'就這顆',back:'返回選蛋',cancel:'取消新遊戲',
+  tap:'敲一下蛋殼看看',answer:'我才敲一下，\n牠敲了兩下耶！',toName:'幫牠取名字',partnerBox:'拍檔',partnerNote:'留給牠自己簽'},
+ en:{title:'Pick an egg',hint:'Your partner is inside.',egg:'Egg {n}',confirm:'This one!',back:'Back to eggs',cancel:'Cancel new game',
+  tap:'Give the shell a tap',answer:'I only tapped once,\nand it tapped back twice!',toName:'Give it a name',partnerBox:'Partner',partnerNote:'Leave it for them to sign'},
+ ja:{title:'タマゴを1つ選ぼう',hint:'パートナーは、この中にいるよ。',egg:'タマゴ {n}',confirm:'この子にする',back:'タマゴ選びに戻る',cancel:'ニューゲームを取り消す',
+  tap:'殻を一回たたいてみて',answer:'一回たたいただけで、\n二回も返ってきた！',toName:'名前をつける',partnerBox:'パートナー',partnerNote:'本人がサインするよ'},
+ th:{title:'เลือกไข่สักใบสิ',hint:'คู่หูของคุณอยู่ข้างในนี้แหละ',egg:'ไข่ {n}',confirm:'เอาใบนี้แหละ',back:'กลับไปเลือกไข่',cancel:'ยกเลิกเกมใหม่',
+  tap:'ลองเคาะเปลือกไข่สักครั้งสิ',answer:'ฉันเคาะแค่ครั้งเดียวเอง\nมันเคาะกลับมาตั้งสองครั้ง!',toName:'ตั้งชื่อให้มัน',partnerBox:'คู่หู',partnerNote:'เว้นไว้ให้เจ้าตัวเซ็นเอง'},
+ vi:{title:'Chọn một quả trứng đi',hint:'Bạn đồng hành của bạn ở trong đó.',egg:'Trứng {n}',confirm:'Quả này nhé!',back:'Quay lại chọn trứng',cancel:'Hủy trò chơi mới',
+  tap:'Gõ thử vào vỏ trứng một cái xem',answer:'Mình gõ có một cái,\nnó gõ lại tận hai cái!',toName:'Đặt tên cho nó',partnerBox:'Bạn đồng hành',partnerNote:'Để trống cho nó tự ký'}
+});
 export function openingEggText(){return COPY[getLocale()]??COPY['zh-Hant'];}

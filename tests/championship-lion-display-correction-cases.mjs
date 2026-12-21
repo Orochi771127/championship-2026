@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import {DATABASE_DISPLAY_CATALOG,getDatabaseDisplayEntry,databaseDisplayRows} from '../src/championship/database/databaseDisplayCatalog.js';
 import {DATABASE_ORIGINAL_PROFILES,databaseStory,databaseVerifiedData} from '../src/championship/database/databaseStories.js';
 import {projectDatabase} from '../src/championship/database/databaseRuntime.js';
-import {speciesName} from '../src/championship/text/zhHant.js';
+import {fixedNameText,speciesName} from '../src/championship/text/zhHant.js';
 import {setLocale} from '../src/championship/text/locale.js';
 import {BATTLE_MOVE_NAMES} from '../src/championship/text/battleMoveNames.js';
 import {acceptedDatabasePortraitConfig} from '../src/championship/presentation/acceptedDatabasePortraits.js';
@@ -33,7 +33,7 @@ test('MA50 and MA62 resolve to the approved stable identities, with unique sorte
   try {for(const locale of locales){setLocale(locale);
     for(const [id,speciesId,code,name] of expected){
       const active=getDatabaseDisplayEntry(id),archived=native.entries.find(e=>e.speciesIndex===id);
-      assert.equal(active.speciesId,speciesId);assert.equal(active.displayCode,code);assert.equal(speciesName(id),name);
+      assert.equal(active.speciesId,speciesId);assert.equal(active.displayCode,code);assert.equal(speciesName(id),fixedNameText(name));
       for(const key of ['entryKey','speciesIndex','speciesId','numberingStageIndex','legacyBookOrdinal'])assert.equal(active[key],archived[key]);
       assert.equal(DATABASE_ORIGINAL_PROFILES.entries.find(e=>e.speciesIndex===id).displayCode,code);
       assert.equal(databaseDisplayRows(book,4).find(e=>e.displayCode===code).speciesId,speciesId);
@@ -85,7 +85,7 @@ test('normal Database component selects corrected codes, navigates both routes a
     const f=makeView({locale,selectedSpeciesIndex:source,registeredSpecies:pathIds,evolutionBranches:savedOffsets,collection:[]});
     try {
       const buttons=f.root.querySelectorAll('.cm-dex-routes__target');
-      const button=Array.from(buttons).find(b=>b.getAttribute('aria-label')?.startsWith(code+' · '+name+' · '));
+      const button=Array.from(buttons).find(b=>b.getAttribute('aria-label')?.startsWith(code+' · '+(setLocale(locale),fixedNameText(name))+' · '));
       assert.ok(button);button.click();assert.equal(f.frame().database.selected.speciesIndex,target);
       assert.equal(f.root.querySelector('.cm-dex-profile__text').textContent,databaseStory(target,locale));
       assert.match(f.root.querySelector('.cm-dex-routes__source').textContent,new RegExp(code));
@@ -102,10 +102,11 @@ test('native data stays pinned, separately authorized savev7 is reviewed, the or
   // maps' save migration (both 2026-11-03), then the Sync Level record (2026-11-09), then Journey (2026-11-10),
   // then the tamer talents record (2026-11-17), then the save's own fixed id (system sweep 2026-11-08, landed
   // 2026-11-17), then the supplement bag (2026-11-18), then the wave run (2026-11-18), then the partner tendency (2026-11-21), then the world map survival
-  // record (2026-11-30), then the explicit battle plan 1 (2026-12-01), then the new-player goal progress (2026-12-11)
-  // supersede this one source pin only.
-  const followup=JSON.parse(fs.readFileSync("docs/contracts/championship/FIRST_STEPS_20261211.json","utf8"));
-  assert.equal(followup.supersedes.contract,"docs/contracts/championship/BATTLE_PERSONALITY_20261201.json");
+  // record (2026-11-30), then the explicit battle plan 1 (2026-12-01), then the new-player goal progress (2026-12-11),
+  // then the 3v3 record and evolution goals (2026-12-17), then the stock check of a royal cage still on its base map
+  // (2026-12-20), then the titles, then the prizes of the harder gatekeepers (2026-12-21) supersede this one source pin only.
+  const followup=JSON.parse(fs.readFileSync("docs/contracts/championship/GATEKEEPER_PRIZES_20261221.json","utf8"));
+  assert.equal(followup.supersedes.contract,"docs/contracts/championship/TAMER_TITLES_20261220.json");
   assert.deepEqual(Object.keys(followup.sourceLocks),["src/championship/app/championshipStandaloneSave.js"]);
   // Owner-authorized MA05 replacement preserves the deployed AW40/GR01 trial and all other221 selections;
   // all unrelated native/gameplay pins remain exact. This pins the entire reviewed new file.
@@ -138,7 +139,8 @@ test('212 unrelated profiles retain exact content with the approved 077/078 copy
   const exclude=new Set([273,274,285,286,287,288]);
   // The playable originals' names (Owner 2026-11-03) are merged in from their own contract by four added lines.
   // UNIFIED_MOVES_20261118: the Data Arena moves' names are looked up by lines that name productArenaMoveNames / ARENA_MOVE_NAMES.
-  const merged=/productOriginalMoveNames|Playable original characters' moves|product-species-originals\.r1\.json|productArenaMoveNames|ARENA_MOVE_NAMES/;
+  // zh-Hans (2026-12-17) is two added lines that name showHant.
+  const merged=/showHant|productOriginalMoveNames|Playable original characters' moves|product-species-originals\.r1\.json|productArenaMoveNames|ARENA_MOVE_NAMES/;
   const unrelated=text=>text.split(/\r?\n/).filter(line=>!exclude.has(Number(/^\s*(\d+):/.exec(line)?.[1]))&&!merged.test(line)).join('\n');
   assert.equal(hash(unrelated(currentText)),baseline.unaffectedMoveNamesSha256);
   for(const id of exclude)assert.equal(BATTLE_MOVE_NAMES[id].length,5);

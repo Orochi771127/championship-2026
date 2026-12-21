@@ -1417,7 +1417,7 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
 /* Status is carried by a mark as well as a colour. */
 .cm-schedule-fixture[data-won="true"]::before { content: "✓"; color: var(--c-success); font-size: calc(12px * var(--text-scale, 1)); }
 .cm-schedule-fixture[data-locked="true"] { color: var(--c-text-disabled); background: transparent; }
-.cm-schedule-fixture[data-locked="true"]::before { content: "🔒"; font-size: calc(10px * var(--text-scale, 1)); filter: grayscale(1); opacity: 0.7; }
+.cm-schedule-fixture[data-locked="true"]::before { content: ""; display:inline-block; width:1.25em; height:1.25em; vertical-align:middle; margin-inline-end:.2em; background:url("../../../assets/production/ui/ui-icons-r2/lock.webp") center / contain no-repeat; font-size: calc(10px * var(--text-scale, 1)); filter: grayscale(1); opacity: 0.7; }
 .cm-schedule-fixture[data-eligible-today="true"] { border-color: var(--c-accent-line); }
 .cm-schedule-fixture[data-eligible-today="true"]::after { content: var(--label-eligible); margin-left: auto; padding: 1px 5px; border-radius: 4px; background: var(--c-accent-soft); color: var(--c-accent-strong); font-size: calc(10px * var(--text-scale, 1)); }
 .cm-schedule-fixture[aria-pressed="true"] { border-color: var(--c-accent); background: var(--c-accent-soft); box-shadow: var(--glow-accent); }
@@ -1837,6 +1837,23 @@ dialog.cm-dialog[data-variant="expansion"] .cm-dialog__panel { max-height: calc(
 .cm-expansion-sheet__status { padding: var(--sp-3); border: 1px solid color-mix(in srgb, var(--c-warning) 40%, transparent); border-radius: var(--r-control); background: var(--c-warning-soft); }
 .cm-expansion-sheet__status strong:where(:not([hidden])) { display: block; color: var(--c-warning); font-size: var(--fs-body-sm); line-height: var(--lh-body-sm); }
 .cm-expansion-sheet__status p { margin: var(--sp-1) 0 0; color: var(--c-text-2); font-size: var(--fs-label); line-height: var(--lh-label); }
+.cm-expansion-sheet__interest { margin-top: var(--sp-2); width: 100%; justify-self: stretch; }
+.cm-expansion-sheet__interest-note { color: var(--c-text-1); font-weight: var(--fw-strong); }
+
+/* Phase 01 Playtest: analytics policy link & anonymous feedback dialog. */
+.cm-dialog__policy { margin: 0; font-size: var(--fs-label); line-height: var(--lh-label); }
+.cm-dialog__policy-link,
+.cm-settings__link { color: var(--c-accent); text-decoration: underline; font-weight: var(--fw-strong); }
+.cm-feedback-form:where(:not([hidden])) { display: grid; gap: var(--sp-2); }
+.cm-feedback-form__privacy { margin: 0; padding: var(--sp-2); border-radius: var(--r-control); background: var(--c-warning-soft); color: var(--c-text-1); font-size: var(--fs-label); line-height: var(--lh-label); }
+.cm-feedback-form__label:where(:not([hidden])) { display: grid; gap: var(--sp-1); margin: 0; color: var(--c-text-1); font-size: var(--fs-label); font-weight: var(--fw-strong); line-height: var(--lh-label); }
+.cm-feedback-form__stars:where(:not([hidden])) { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-1); }
+.cm-feedback-form__star { min-height: var(--target); border: 1px solid var(--c-line-2); border-radius: var(--r-control); background: var(--c-surface-2); color: var(--c-text-2); font-weight: var(--fw-heavy); cursor: pointer; }
+.cm-feedback-form__star[data-active="true"] { border-color: var(--c-accent-line); background: var(--c-accent); color: var(--c-text-on-accent); }
+.cm-feedback-form__cats:where(:not([hidden])) { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.cm-feedback-form__cat { min-height: var(--target); padding: 0 var(--sp-3); border: 1px solid var(--c-line-2); border-radius: var(--r-control); background: var(--c-surface-2); color: var(--c-text-1); font-size: var(--fs-label); font-weight: var(--fw-strong); cursor: pointer; }
+.cm-feedback-form__cat[aria-pressed="true"] { border-color: var(--c-accent-line); background: var(--c-accent); color: var(--c-text-on-accent); }
+.cm-feedback-form__note { width: 100%; min-height: 76px; padding: var(--sp-2); border: 1px solid var(--c-line-2); border-radius: var(--r-control); background: var(--c-surface-1); color: var(--c-text-1); font: inherit; font-size: var(--fs-body-sm); line-height: var(--lh-body-sm); resize: vertical; }
 
 /* The title-match chip is small to look at; its hit area is not (44 px tall). */
 .cm-status-bar__matches { position: relative; }
@@ -1973,7 +1990,11 @@ body[data-day-period="NIGHT"] .int-rh2-field-host::after { background-color: rgb
 /* ---- Tamer skill-card hand (ROADMAP_R4_20261118): three cards fanned in the hand, drag up to throw ---- */
 .cm-skill-hand { position: absolute; left: 0; right: 0; bottom: 0; height: 0; z-index: 40; pointer-events: none; }
 .cm-skill-hand[hidden] { display: none; }
-.cm-skill-card { --fan: 0; --drag: 0px; --wait: 1; position: absolute; left: calc(42% - 32px + var(--fan) * 44px); bottom: calc(-28px + env(safe-area-inset-bottom, 0px));
+/* The hand peeks from the bottom edge, but its names must stay on screen: at -28px only the top 4px of a name showed
+   on a phone held upright (2026-12-18 play test). -12px is the world map hand's own peek, less two for the larger tilt.
+   54px between cards: at 44 each card covered the last word of the name on the card to its left (「令」 of 指令;
+   official-site test 2026-12-18 F05). With the 9° tilt a 4-character name needs about 52. */
+.cm-skill-card { --fan: 0; --drag: 0px; --wait: 1; position: absolute; left: calc(42% - 32px + var(--fan) * 54px); bottom: calc(-12px + env(safe-area-inset-bottom, 0px));
   width: 64px; height: 92px; padding: 0; border: 3px solid #0e101a; border-radius: 12px; background: linear-gradient(180deg, #fffaf0, #f1e6c9); color: #0e101a; font: inherit;
   box-shadow: 0 5px 0 #0e101a; transform-origin: 50% 120%; transform: translateY(var(--drag)) rotate(calc(var(--fan) * 9deg)); pointer-events: auto; cursor: grab;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;

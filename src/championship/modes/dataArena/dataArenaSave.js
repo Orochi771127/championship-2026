@@ -1,11 +1,10 @@
-// Data Arena -- the mode's own local records, isolated from the game save.
+// Data Arena -- the mode's own local records, isolated from the game's economy.
 //
-// Schema `dataArena.v1` under its own storage key, written only through the
-// product's one persistent writer (ChampionshipPersistentSavePort's
-// createChampionshipDataArenaPort). It never reads, writes, migrates or clears
-// the Championship save or the preference key, and nothing it stores feeds the
-// Championship economy: arena results are records (best score, wins), not
-// currency or items, so replaying the arena cannot farm progress.
+// Schema `dataArena.v1`, read and written as text through the port the host hands
+// in. In the game that port keeps the player's part in the save, so it follows the
+// account, and the screen settings on the device (app/arenaRecordPort.js). Nothing
+// stored here feeds the Championship economy: arena results are records (best score,
+// wins), not currency or items, so replaying the arena cannot farm progress.
 
 import { DATA_ARENA_PARTNERS, DATA_ARENA_VERSION } from "./dataArenaConfig.js";
 
@@ -16,12 +15,12 @@ import { relayKit, RELAY_TRIAL_KIT_SIZE } from './dataArenaRelay.js';
 export const DATA_ARENA_RECORD_SCHEMA = DATA_ARENA_VERSION;
 export const DATA_ARENA_TOUCH_LAYOUTS = Object.freeze(["standard", "compact", "wide", "leftHand"]);
 export const DATA_ARENA_RANKS = Object.freeze([
-  Object.freeze({ id: "BRONZE", minRp: 0, aiDifficulty: "easy", badge: "🥉" }),
-  Object.freeze({ id: "SILVER", minRp: 150, aiDifficulty: "normal", badge: "🥈" }),
-  Object.freeze({ id: "GOLD", minRp: 350, aiDifficulty: "normal", badge: "🥇" }),
-  Object.freeze({ id: "PLATINUM", minRp: 650, aiDifficulty: "hard", badge: "💎" }),
-  Object.freeze({ id: "MASTER", minRp: 1050, aiDifficulty: "hard", badge: "👑" }),
-  Object.freeze({ id: "CHAMPION", minRp: 1600, aiDifficulty: "hard", badge: "🏆" })
+  Object.freeze({ id: "BRONZE", minRp: 0, aiDifficulty: "easy", badge: "rank-bronze" }),
+  Object.freeze({ id: "SILVER", minRp: 150, aiDifficulty: "normal", badge: "rank-silver" }),
+  Object.freeze({ id: "GOLD", minRp: 350, aiDifficulty: "normal", badge: "rank-gold" }),
+  Object.freeze({ id: "PLATINUM", minRp: 650, aiDifficulty: "hard", badge: "rank-platinum" }),
+  Object.freeze({ id: "MASTER", minRp: 1050, aiDifficulty: "hard", badge: "rank-master" }),
+  Object.freeze({ id: "CHAMPION", minRp: 1600, aiDifficulty: "hard", badge: "rank-champion" })
 ]);
 export function pbRankForPoints(rp = 0) {
   const pts = Number.isFinite(rp) ? Math.max(0, Math.floor(rp)) : 0;
@@ -137,7 +136,7 @@ export function createDataArenaRecordStore({ port = null } = {}) {
       return write();
     },
     setRelayTeam(reserveId,arenaId,thirdId=null) { records.relayReserveId=PARTNER_IDS.has(reserveId)?reserveId:null;records.relayThirdId=PARTNER_IDS.has(thirdId)?thirdId:records.relayThirdId;records.relayArenaId=RELAY_MAP_IDS.includes(arenaId)?arenaId:RELAY_MAP_IDS[0];return write(); },
-    setRelayLoadout(id, moves) { if (!PARTNER_IDS.has(id)) return false; records.relayLoadouts[id] = relayKit(id,moves,RELAY_TRIAL_KIT_SIZE).moves; return write(); },
+    setRelayLoadout(id, moves) { if (!PARTNER_IDS.has(id)) return false; delete records.relayLoadouts[id]; /* newest last: the save keeps the latest */ records.relayLoadouts[id] = relayKit(id,moves,RELAY_TRIAL_KIT_SIZE).moves; return write(); },
     markBriefingSeen() { if (!records.briefingSeen) { records.briefingSeen = true; return write(); } return true; },
     setLastPartner(id) { if (PARTNER_IDS.has(id)) { records.lastPartnerId = id; return write(); } return false; },
     setLastMode(mode) { if (MODES.includes(mode)) { records.lastMode = mode; return write(); } return false; },

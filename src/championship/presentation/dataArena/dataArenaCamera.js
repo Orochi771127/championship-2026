@@ -56,6 +56,7 @@ export function dataArenaBaseZoom(viewportWidth, viewportHeight) {
 }
 
 export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion = false, shake = true, cover = false, artBounds = null, relayWide = false, landscapeRelay = false } = {}) {
+  const hill=hillDirector(worldWidth,worldHeight,reducedMotion);
   let x = worldWidth / 2, y = worldHeight / 2, zoom = null, trauma = 0, time = 0;
   let heldEvolution = null, evolutionTail = null, areaScale = 1;
   let fitWidth = 0, fitHeight = 0, relayFit = Infinity;
@@ -76,7 +77,13 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
       boostTimer = Math.max(boostTimer, boostDuration);
     },
     snap(targetX, targetY) { x = targetX; y = targetY; },
-    update({ dtMs, viewport, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null, overview = false, performanceFocus = null, areaFrame = null, visibleHeadY = Infinity }) {
+    update({ dtMs, viewport, bossCourt = false, elapsed = 0, boxes = null, encounter = null, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null, overview = false, performanceFocus = null, areaFrame = null, visibleHeadY = Infinity }) {
+      if (bossCourt) {
+        const dt=Math.min(.1,dtMs/1000);
+        time+=dt;
+        trauma=Math.max(0,trauma-dt*3.6);
+        return hill({viewport,dtMs,target,opponent,encounter,overview,elapsed,boxes,trauma,time});
+      }
       const frameHud = !landscapeRelay && insets && (relayWide || !spectator);
       const hudTop = frameHud ? clamp(insets.top ?? 0, 0, viewport.height * 0.4) : 0;
       const hudBottom = frameHud ? clamp(insets.bottom ?? 0, 0, viewport.height * 0.5) : 0;
@@ -292,4 +299,56 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         centerX: x, centerY: y, halfW, halfH, trauma });
     }
   });
+}
+
+// A gatekeeper's hill is wider than a 3v3 field, so this camera travels over it. It stands at
+// the 3v3 distance and never moves nearer or farther: a body keeps one size for the whole fight.
+const FIELD_3V3 = Object.freeze({ width: 52 * 32, height: 34 * 32 });
+/** Standing height of a gatekeeper in world px; a partner stands about 50-60 px tall. */
+export const GATEKEEPER_HEIGHT = 256;
+
+function hillDirector(worldWidth, worldHeight, reducedMotion) {
+  let ox, oy, previous;
+  return ({ viewport, dtMs, target, opponent, encounter, overview, elapsed, boxes, trauma, time }) => {
+    const { width: w, height: h } = viewport, unit = Math.min(w / 844, h / 390);
+    const zoom = Math.max(w / FIELD_3V3.width, h / FIELD_3V3.height);
+    const dt = Math.min(.1, dtMs / 1000), boss = opponent ?? target;
+    const reset = !previous || previous.w !== w || previous.h !== h || Math.hypot(previous.x - target.x, previous.y - target.y) > 240;
+    previous = { w, h, x: target.x, y: target.y };
+    // The part of the screen no button covers.
+    const margin = 6 * unit;
+    let l = margin, r = w - margin, t = margin, floor = h - margin;
+    for (const box of boxes ?? []) {
+      if (box.bar) t = Math.max(t, box.bottom + margin);
+      else if (box.deck) floor = Math.min(floor, box.top - margin);
+      else if ((box.left + box.right) / 2 < w / 2) l = Math.max(l, box.right + margin);
+      else r = Math.min(r, box.left - margin);
+    }
+    // Where the world's origin may stand so that a body, crown to feet, is in the free part.
+    const hold = (body, half, tall) => [l + (half - body.x) * zoom, r - (half + body.x) * zoom,
+      t + (tall - body.y) * zoom, floor - (14 + body.y) * zoom];
+    const inside = (value, lo, hi) => lo > hi ? (lo + hi) / 2 : clamp(value, lo, hi);
+    // Both bodies in the middle. When the hill is too wide for both, the partner stays.
+    const guard = hold(boss, 96, GATEKEEPER_HEIGHT), own = hold(target, 64, 96 + Math.max(0, target.airZ ?? 0));
+    let gx = (l + r) / 2 - (target.x + boss.x) / 2 * zoom, gy = (t + floor) / 2 - (target.y + boss.y - GATEKEEPER_HEIGHT * .5) / 2 * zoom;
+    gx = inside(inside(gx, guard[0], guard[1]), own[0], own[1]);
+    gy = inside(inside(gy, guard[2], guard[3]), own[2], own[3]);
+    // The first look is the gatekeeper's, then the shot travels down to the partner.
+    const opening = overview && !reducedMotion ? 1 - smoothStep((elapsed - .35) / 1.35) : 0;
+    if (opening > 0) {
+      gx += ((l + r) / 2 - boss.x * zoom - gx) * opening;
+      gy += ((t + floor) / 2 - (boss.y - GATEKEEPER_HEIGHT * .5) * zoom - gy) * opening;
+    }
+    if (reset || overview) { ox = gx; oy = gy; }
+    else {
+      // Stand still under a blow so its edge can be read; follow only a partner who leaves the shot.
+      const k = encounter?.warning || encounter?.impact ? 0 : battleFxApproach(dtMs, 310);
+      ox = inside(ox + (gx - ox) * k, own[0], own[1]);
+      oy = inside(oy + (gy - oy) * k, own[2], own[3]);
+    }
+    const kick = trauma * trauma * 6 * unit;
+    const x = ox + Math.sin(time * 104) * kick, y = oy + Math.cos(time * 129) * kick;
+    return { zoom, x, y, unit, safe: { l, r, t, floor }, centerX: (w / 2 - x) / zoom, centerY: (h / 2 - y) / zoom,
+      halfW: w / (2 * zoom), halfH: h / (2 * zoom), trauma };
+  };
 }

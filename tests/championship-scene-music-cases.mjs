@@ -1,3 +1,4 @@
+import {toHans} from '../src/championship/text/zhHans.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,8 +24,9 @@ class Events {
 const param=()=>({value:0,cancelScheduledValues(){},setValueAtTime(v){this.value=v;},linearRampToValueAtTime(v){this.value=v;},setTargetAtTime(v){this.value=v;}});
 const node=()=>({gain:param(),connect(){},disconnect(){}});
 const settle=async()=>{await Promise.resolve();await Promise.resolve();};
-function fixture({muted=false,delayed=false,ogg=true,levels={}}={}){
+function fixture({muted=false,delayed=false,ogg=true,levels={},root=null,observer=null}={}){
   const doc=new Events(),win=new Events(),media=[],pending=[],timers=new Map();let contexts=0,timerId=0,delayPlay=delayed,contextRef;const preferences={...DEFAULT_PREFERENCES};
+  doc.getElementById=id=>id==='cm-root'?root:null;win.MutationObserver=observer;
   class Context {state='running';currentTime=0;destination={};constructor(){contexts++;contextRef=this;}createGain(){return node();}createMediaElementSource(){return node();}resume(){return Promise.resolve();}close(){this.state='closed';return Promise.resolve();}}
   class Media {paused=true;currentTime=0;duration=32;src='';plays=0;constructor(){media.push(this);}canPlayType(){return ogg?'probably':'';}load(){}removeAttribute(){this.src='';}pause(){this.paused=true;}play(){this.plays++;if(delayPlay)return new Promise(resolve=>pending.push(()=>{if(this.src)this.paused=false;resolve();}));this.paused=false;return Promise.resolve();}}
   const bus=createAudioBus({AudioContextClass:Context,eventTarget:doc,levels:{muted,...levels}});
@@ -45,11 +47,11 @@ test('complete catalog has one categorized Chinese/English record per actual cue
  assert.deepEqual(musicChoicesForScene('result'),[]);
 });
 test('all Chinese locales show Chinese and en/ja/th/vi show only English for every track',()=>{
- for(const t of SCENE_MUSIC_TRACKS){for(const locale of ['zh-Hant','zh-TW','zh-Hans'])assert.equal(musicTrackTitle(t.id,locale),t.titles.zh);for(const locale of ['en','ja','th','vi'])assert.equal(musicTrackTitle(t.id,locale),t.titles.en);}assert.equal(musicTrackTitle('missing','en'),'');
+ for(const t of SCENE_MUSIC_TRACKS){for(const locale of ['zh-Hant','zh-TW'])assert.equal(musicTrackTitle(t.id,locale),t.titles.zh);assert.equal(musicTrackTitle(t.id,'zh-Hans'),toHans(t.titles.zh));for(const locale of ['en','ja','th','vi'])assert.equal(musicTrackTitle(t.id,locale),t.titles.en);}assert.equal(musicTrackTitle('missing','en'),'');
 });
-test('canonical title registration covers all 27 bilingual records, not stray literals or other files',()=>{
+test('canonical title registration covers all bilingual records, not stray literals or other files',()=>{
  const file='src/championship/presentation/sceneMusicCatalog.js',checked=inspectSceneMusicLocaleCopy(SCENE_MUSIC_TRACKS);
- assert.equal(checked.keys.length,27);assert.deepEqual(checked.gaps,[]);
+ assert.equal(checked.keys.length,SCENE_MUSIC_TRACKS.length);assert.deepEqual(checked.gaps,[]);
  for(const track of SCENE_MUSIC_TRACKS)for(const locale of ['zh-Hant','en','ja','th','vi']){
   const title=musicTrackTitle(track.id,locale);
   assert.equal(title,track.titles[locale==='zh-Hant'?'zh':'en']);
@@ -63,13 +65,13 @@ test('every missing or blank Chinese/English music title remains a canonical loc
  for(const track of SCENE_MUSIC_TRACKS)for(const language of ['zh','en'])for(const value of [undefined,' ',42]){
   const broken=structuredClone(SCENE_MUSIC_TRACKS),titles=broken.find(entry=>entry.id===track.id).titles;
   if(value===undefined)delete titles[language];else titles[language]=value;
-  const expected=(language==='zh'?['zh-Hant']:['en','ja','th','vi']).map(locale=>`${locale}:SCOPED_COPY[${file}:${track.id}]`);
+  const expected=(language==='zh'?['zh-Hant','zh-Hans']:['en','ja','th','vi']).map(locale=>`${locale}:SCOPED_COPY[${file}:${track.id}]`);
   assert.deepEqual(inspectSceneMusicLocaleCopy(broken).gaps,expected);
  }
 });
 test('global locale gate registers all scene titles with zero missing titles or raw display literals',async()=>{
  const report=await buildLocaleCoverage(),file='src/championship/presentation/sceneMusicCatalog.js';
- assert.deepEqual(report.scopedCopy.find(row=>row.file===file),{file,keyCount:27,gaps:[]});
+ assert.deepEqual(report.scopedCopy.find(row=>row.file===file),{file,keyCount:SCENE_MUSIC_TRACKS.length,gaps:[]});
  assert.equal(report.counts.missing,0,JSON.stringify(report.missing));
  assert.equal(report.counts.uiCopyMissing,0);assert.equal(report.counts.catalogGaps,0);
 });
@@ -130,7 +132,7 @@ test('settings use native radio groups and literal localized titles without rela
 });
 test('new original MP3 bytes and scene assignments match the verified import manifest',()=>{
  const manifest=JSON.parse(fs.readFileSync(new URL('../assets/production/scene-music-r1/manifest.json',import.meta.url)));
- assert.equal(manifest.files.length,12);assert.equal(SCENE_MUSIC_TRACKS.length,27);
+ assert.equal(manifest.files.length,14);assert.equal(SCENE_MUSIC_TRACKS.length,29);
  for(const file of manifest.files){
   const data=fs.readFileSync(new URL(`../assets/production/scene-music-r1/${file.path}`,import.meta.url));
   assert.equal(data.length,file.bytes);assert.equal(createHash('sha256').update(data).digest('hex'),file.sha256);
@@ -145,6 +147,37 @@ for(const [scene,id]of [['raising','a_quiet_evening_training'],['battle','unison
  assert.equal(f.music.inspect().playing,id);assert.ok(f.media[0].src.endsWith(`/${scene}/${id}.mp3`));assert.equal(f.media[0].volume,1);
  f.media[0].currentTime=59.3;f.media[0].duration=60;f.media[0].ontimeupdate();await settle();f.finishFades();assert.equal(f.music.inspect().playing,id);assert.equal(f.music.inspect().voices,1);assert.equal(f.music.inspect().starts,2);
  f.choose(scene+'Music','default');await settle();f.finishFades();assert.equal(f.music.inspect().playing,scene==='raising'?'a_quiet_evening_training':source);f.dispose();
+});
+test('map music follows successful mount over battle select and retires on return',async()=>{
+ let map=null,change,disconnected=false;
+ const root={hidden:false,dataset:{activeScreen:'BATTLE_SELECT'},ownerDocument:{querySelector:s=>s==='.wm-root'?map:null}};
+ class Observer {
+  constructor(fn){change=fn;}
+  observe(target,options){assert.equal(target,root);assert.deepEqual(options,{attributes:true,attributeFilter:['hidden']});}
+  disconnect(){disconnected=true;}
+ }
+ const f=fixture({root,observer:Observer});
+ const menu=selectOriginalMusic({screen:'BATTLE_SELECT'}).id;
+ f.music.setScene(menu);root.hidden=true;change();
+ assert.equal(f.music.inspect().cue,'sweetest_level_up','another overlay keeps its own route');
+ map={};change();assert.equal(f.music.inspect().cue,'perimeter_breach');assert.equal(f.media.length,0);
+ f.doc.emit('pointerdown');await settle();
+ const starts=f.music.inspect().starts;
+ f.choose('battleMusic','battle_final');f.music.setScene(menu);await settle();
+ assert.equal(f.music.inspect().playing,'perimeter_breach');assert.equal(f.music.inspect().starts,starts);
+ root.hidden=false;map=null;change();await settle();f.finishFades();
+ assert.equal(f.music.inspect().playing,menu);assert.equal(f.music.inspect().voices,1);
+ f.dispose();assert.ok(disconnected);
+});
+test('championship board and world use dedicated loops outside battle and ranch choices',()=>{
+ for(const [screen,id] of [['WORLD_MAP','perimeter_breach'],['CHAMPIONSHIP','ascent_to_majesty']]){
+  assert.equal(selectOriginalMusic({screen}).id,id);
+  assert.equal(resolveSceneMusic(id,null,{battleMusic:'battle_final',raisingMusic:'moon'}),id);
+  assert.equal(selectOriginalMusic({screen,tutorial:true}).id,'hexagon_cradles');
+  for(const scene of ['battle','raising'])assert.ok(!musicChoicesForScene(scene).some(track=>track.id===id));
+ }
+ for(const screen of ['SCHEDULE','MEDALS'])assert.equal(selectOriginalMusic({screen}).id,'core');
+ assert.equal(selectOriginalMusic({screen:'BATTLE_FIELD',chosen:{championship:true,cursor:1,totalRounds:2}}).id,'battle_final');
 });
 test('failed selected stream is released and a subsequent valid selection recovers without overlap',async()=>{
  const f=fixture();f.choose('raisingMusic','a_quiet_evening_training');f.music.setScene('moon',null,'raising');f.doc.emit('pointerdown');await settle();const a=f.media[0];a.error={code:2};a.onerror();assert.equal(f.music.inspect().voices,0);assert.equal(a.src,'');assert.equal(a.oncanplaythrough,null);f.choose('raisingMusic','moon');await settle();f.finishFades();assert.equal(f.music.inspect().playing,'moon');assert.equal(f.music.inspect().voices,1);assert.equal(f.music.inspect().error,null);f.dispose();
