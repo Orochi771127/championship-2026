@@ -142,6 +142,9 @@ export function createJourneyScreen(host) {
   // Batch B: which run the player armed the 超頻協議 for (spent only when the run starts), the supply offer's
   // chosen item and the last purchase (its effect plays on the freshly painted card).
   const overclockArmed = { TOWER: false, ZONE: false };
+  // JOURNEY_MAP_FOLLOW_20261221 (Owner 2026-12-21: 「把地圖自動捲到選中的那隻王」): a stage or a strength picked on
+  // the map brings that stage and its card into view together, the stage first when both do not fit.
+  let followPick = false;
   let workshopChoice = null, lastWorkshopBuy = null;
   // CORE_LOOP_ENTRIES_20261130: the dungeon, the challenge waves and the practice series are off the row; a run of
   // theirs that is still open keeps its tab until it is finished.
@@ -828,7 +831,7 @@ export function createJourneyScreen(host) {
     for (const st of zone.stages) {
       const node = button("cm-journey__stage", "", () => {
         if (!st.open && st.needs) { say(waitsFor(st.needs)); requestArcadeFx(node, "denied"); return; }
-        selectedStage = st.stage; paint();
+        selectedStage = st.stage; followPick = true; paint();
       });
       node.dataset.stage = `${zone.zone}-${st.stage}`;
       node.dataset.stars = String(st.stars);
@@ -909,7 +912,7 @@ export function createJourneyScreen(host) {
       for (const row of tiers) {
         const key = button("cm-journey__tier cm-arcade-key", tierName(row.tier), () => {
           if (!row.open) { say(row.waits === "STORY" ? t("tier.waitsStory") : t("tier.waitsPrev", { tier: tierName(row.waits) })); requestArcadeFx(key, "denied"); return; }
-          selectedTier = row.tier; paint();
+          selectedTier = row.tier; followPick = true; paint();
         });
         key.dataset.tier = row.tier;
         key.dataset.state = row.open ? row.beaten ? "beaten" : "open" : "locked";
@@ -952,6 +955,8 @@ export function createJourneyScreen(host) {
     field.append(map, detail);
     panel.append(field);
     body.replaceChildren(panel);
+    // (A short timer, not a frame callback: this screen keeps to the one ticker.)
+    if (followPick) { followPick = false; setTimeout(() => { if (!disposed) followPicked(); }, 0); }
     if (coach === "challenge" && st.open && st.stars === 0) {
       // On a phone the key sits under the map: bring it up once, and keep it marked until the stage is won.
       go.dataset.coach = "true";
@@ -1457,6 +1462,27 @@ export function createJourneyScreen(host) {
     }
     panel.append(stage);
     body.replaceChildren(panel);
+  }
+
+  /** Scroll the picked stage (its stars and crown too) and its card into view; nothing moves when both already show. */
+  function followPicked() {
+    const node = body.querySelector('.cm-journey__map .cm-journey__stage[aria-pressed="true"]'), card = body.querySelector(".cm-journey__detail");
+    // Upright, the Journey's own page scrolls; a short landscape screen scrolls the tab body on its own.
+    let view = node?.parentElement ?? null;
+    while (view && view !== root && !(/^(auto|scroll)$/.test(getComputedStyle(view).overflowY) && view.scrollHeight > view.clientHeight + 1)) view = view.parentElement;
+    if (!node || !card || !view || view === root) return;
+    // The tab bar sticks to the top of the page it scrolls with and would cover a stage scrolled up to that edge.
+    const bar = view.contains(tabs) && getComputedStyle(tabs).position === "sticky" ? tabs.getBoundingClientRect().height + 6 : 0;
+    const box = view.getBoundingClientRect(), frame = { top: box.top + bar, bottom: box.bottom, height: box.height - bar };
+    // The stars and crown stand above the stage and its number plate hangs below; beside a wide map the card can end
+    // above the stage. When both do not fit the stage comes first, and the card's start key stays in reach (journey.css).
+    const stage = node.getBoundingClientRect(), sheet = card.getBoundingClientRect();
+    const top = Math.min(stage.top - 20, sheet.top - 8), bottom = Math.max(stage.bottom + 14, sheet.bottom + 8);
+    const delta = bottom - top <= frame.height ? (top < frame.top ? top - frame.top : Math.max(0, bottom - frame.bottom)) : stage.top - 20 - frame.top;
+    if (Math.abs(delta) < 2) return;
+    const motion = document.documentElement.dataset.motion;
+    const reduced = motion === "reduced" || (motion !== "full" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    view.scrollTo({ top: view.scrollTop + delta, behavior: reduced ? "auto" : "smooth" });
   }
 
   function paint() {
