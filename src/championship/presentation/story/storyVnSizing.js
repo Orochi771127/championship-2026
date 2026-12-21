@@ -1,4 +1,4 @@
-import { showcaseSharedNative, showcaseDensity } from "../juicy/spriteMotionPlayer.js";
+import { showcaseSharedNative, showcaseDensity, showcaseDrawnBounds } from "../juicy/spriteMotionPlayer.js";
 import { raisingOriginalBodyOffset, raisingOriginalBodyScale } from "../intRh2/raisingNativeSizing.js";
 
 // GR23's ranch idle is 83 packed pixels high. Height is measured over the
@@ -56,6 +56,19 @@ export function storyZoom(bodies, count, { w, h }) {
   const row = [...bodies].map(body => body.fit).filter(Boolean);
   const width = Math.min(185, (w>1.6*h ? w*.52 : w) * Math.min(.33, .97/Math.max(1,count)));
   return showcaseSharedNative(row, { width, height: Math.min(170,h*.42), minNative: .5, maxNative: 5 });
+}
+
+// The walkable field draws every figure with ONE zoom, so a 幼生體 stands below a grown partner there too. A growth-stage
+// body (ratio 1) gets the shorter side of the old box (0.3 of the field's width, 0.24 of its height), snapped to half
+// native pixels. Only a figure whose idle frames would pass 0.6 of the width or 0.4 of the height is shrunk on its own.
+// Walk frames count only for the walker: some detail sets draw them 2-3 times the idle size, and nobody else plays them.
+export function storyFieldZoom({ w, h }) {
+  return Math.max(.5, Math.floor(Math.min(h*.24, w*.3) / unit * 2) / 2);
+}
+export function storyFieldScale(motion, metrics, { w, h }, walks = false) {
+  const drawn = showcaseDrawnBounds(motion, walks ? [0, 2] : [0]);
+  const across = 2*Math.max(-drawn.left, drawn.right, 1), up = Math.max(-drawn.top, 1);
+  return Math.min(storyFieldZoom({ w, h }) / metrics.density, w*.6/across, h*.4/up);
 }
 
 // Distribute any missing space equally around close pairs, respecting the

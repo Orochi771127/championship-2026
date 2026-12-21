@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { storyBody, storyPositions, storySmallRatio, storyZoom } from "../src/championship/presentation/story/storyVnSizing.js";
+import { STORY_HEIGHTS, storyBody, storyPositions, storySmallRatio, storyZoom, storyFieldScale, storyFieldZoom } from "../src/championship/presentation/story/storyVnSizing.js";
+import { loadStoryVnMotion } from "../src/championship/presentation/story/storyVnStage.js";
 import { bodyTransform, portraitCache } from "../src/championship/presentation/story/storyVnBusts.js";
 import { STORY_VN_PROPS, STORY_VN_STILLS } from "../src/championship/data/storyVnProps.js";
 import { STAGE_BODY, PROP_ACTIONS, STAGE_ACTIONS, STAGE_MUSIC, validateStageBeats, nameFadeLevel } from "../src/championship/data/storyVnStageLanguage.js";
@@ -322,10 +323,30 @@ test("on a walkable map, a tamer's partner is labelled as its stage tag, never a
   assert.ok(figures.length >= 4);
   for (const spot of figures) assert.ok(STORY_VN_CAST[spot.who]?.tagKey, `${spot.id} ${spot.who} needs a tag`);
 });
-test("on a walkable map, every figure takes its stage ratio, and a baby no longer fills its box", () => {
+test("on a walkable map, every figure takes its stage ratio, and a baby no longer fills its box", async () => {
   const field = readFileSync(new URL("../src/championship/presentation/story/storyVnField.js", import.meta.url), "utf8");
   assert.match(field, /const metrics = storyBody\(species, motion, ranch\);/);
-  assert.match(field, /const scale = Math\.min\(showcaseFitScale\(motion, \{ \.\.\.fit, maxNative: 6, minNative: 1\.5 \}\), zoom \/ metrics\.density\);/);
+  assert.match(field, /const scale = storyFieldScale\(motion, metrics, \{ w: box\(\)\.w, h: layout\?\.height \?\? box\(\)\.h \}, walks\);/);
+  assert.match(field, /walker\.sprite = await body\(walker\.body, partnerSpecies, \{ walks: true \}\);/);
+  // Measured on the real pages: one zoom for the field, so a baby (the four the review found tallest among them) and an
+  // egg stand below the registrar's partner (88) in both shapes of the screen, and grown partners keep their ratio.
+  const localFetch = async url => { const text = readFileSync(decodeURIComponent(new URL(url).pathname.slice(1)), "utf8");
+    return { ok: true, status: 200, text: async () => text, json: async () => JSON.parse(text) }; };
+  const load = (s, o = {}) => loadStoryVnMotion(s, { href: new URL("../championship.html", import.meta.url).href.replace(/^file:\/\/\//, "http://127.0.0.1/"), fetchImpl: localFetch, ...o });
+  const tall = async (s, shape, walks = false) => {
+    const motion = await load(s), ranch = motion.reviewed && !Object.hasOwn(STORY_HEIGHTS, s) ? await load(s, { detail: false }).catch(() => motion) : motion;
+    const m = storyBody(s, motion, ranch);
+    return { px: m.height * storyFieldScale(motion, m, shape, walks) * m.density, ratio: m.ratio };
+  };
+  for (const shape of [{ w: 390, h: 844 }, { w: 844, h: 563 }]) {
+    assert.ok(storyFieldZoom(shape) >= 7, JSON.stringify(shape));
+    const ref = (await tall(88, shape)).px;
+    for (const s of [1, 5, 11, 19, 27, 32]) assert.ok((await tall(s, shape)).px < 0.8 * ref, `${s} in ${shape.w}x${shape.h}`);
+    for (const s of [52, 145, 166, 222]) { const t = await tall(s, shape); assert.ok(Math.abs(t.px / ref - t.ratio) < 0.01, `${s} keeps its ratio`); }
+    // A walker whose walk frames are three times its idle is sized for walking, so it never swells while it moves.
+    const idle = await tall(220, shape), walking = await tall(220, shape, true);
+    assert.ok(walking.px < idle.px);
+  }
   // A bust or a stalled load reads the band too, and an egg's floor shadow follows its smaller shell.
   assert.ok(Math.abs(storyBody(21).ratio - storySmallRatio(21, 1)) < 1e-9 && storyBody(21).ratio < 0.8);
   assert.equal(storyBody(88).ratio, 1);

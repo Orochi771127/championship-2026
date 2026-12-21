@@ -158944,7 +158944,7 @@
     },
     {
       "path": "src/championship/presentation/story/storyVnField.js",
-      "sha256": "0b0c9b9c2d4f113db4f6c4445ac54e78f6ce310ca916b24f8326321c8797a5d7"
+      "sha256": "70b6cba5b48175b2fd244697ef83daf9814513514bcb8784980863f4d7a3ff78"
     },
     {
       "path": "src/championship/presentation/story/storyVnStage.js",
@@ -169601,7 +169601,7 @@
     },
     {
       "path": "src/championship/presentation/story/storyVnSizing.js",
-      "sha256": "6c4803c21d60d3d7be1f44643e2f07aa99dfcb6a6329bfb7dee99570c39ea28f"
+      "sha256": "28aea44a40e0b5678482b48ab04e64240b535bae4bcb15fea9eab5618106db8c"
     },
     {
       "path": "src/championship/text/storyStageText.js",

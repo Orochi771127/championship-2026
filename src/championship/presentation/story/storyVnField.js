@@ -15,11 +15,11 @@
 // animation of the partner and one of the camera, with the same duration, so
 // there is no frame loop. It owns no game state and writes nothing.
 
-import { createSpriteMotion, showcaseFitScale } from "../juicy/spriteMotionPlayer.js";
+import { createSpriteMotion } from "../juicy/spriteMotionPlayer.js";
 import { juicyPortrait } from "../juicy/juicyArt.js";
 import { STORY_VN_SEQUENCES } from "../../data/storyVnCampaign.js";
 import { loadStoryVnMotion } from "./storyVnStage.js";
-import { STORY_HEIGHTS, STORY_UNIT, storyBody } from "./storyVnSizing.js";
+import { STORY_HEIGHTS, storyBody, storyFieldScale } from "./storyVnSizing.js";
 
 const SPEED = 0.26; // plate widths per second
 const DEFAULT_WALK = Object.freeze([0.76, 0.95]);
@@ -100,7 +100,7 @@ export function createStoryVnField({
     for (const entry of spots.values()) placeAt(entry.node, entry.spot.at.map(v => v / 100));
   }
 
-  async function body(target, species, { image = null, height = 0.24 } = {}) {
+  async function body(target, species, { image = null, height = 0.24, walks = false } = {}) {
     const fit = { width: box().w * 0.3, height: (layout?.height ?? box().h) * height };
     if (image) {
       const img = el(doc, "img", "cm-vn-field__image"); img.alt = ""; img.src = image; img.decoding = "async"; img.draggable = false;
@@ -111,14 +111,13 @@ export function createStoryVnField({
     if (disposed) return null;
     if (motion) {
       // Owner 2026-12-21: each figure used to fill its own box, so a baby stood as tall as a grown partner. One field
-      // zoom puts a growth-stage body at the default box height and every figure at its stage ratio; the box still
-      // caps the largest. Reviewed species are measured on their ranch set, as on the stage (storyVnStage.js).
+      // zoom (storyFieldScale) draws every figure at its stage ratio. Reviewed species are measured on their ranch set,
+      // as on the stage (storyVnStage.js).
       const ranch = motion.reviewed && !Object.hasOwn(STORY_HEIGHTS, species)
         ? await loadMotion(species, { detail: false }).catch(() => motion) : motion;
       if (disposed) return null;
       const metrics = storyBody(species, motion, ranch);
-      const zoom = (layout?.height ?? box().h) * 0.24 / STORY_UNIT;
-      const scale = Math.min(showcaseFitScale(motion, { ...fit, maxNative: 6, minNative: 1.5 }), zoom / metrics.density);
+      const scale = storyFieldScale(motion, metrics, { w: box().w, h: layout?.height ?? box().h }, walks);
       const sprite = createSpriteMotion({ doc, motion, scale, reducedMotion });
       sprite.element.classList.add("cm-vn-field__sprite");
       target.append(sprite.element); sprite.play(STORY_VN_SEQUENCES.idle);
@@ -235,7 +234,7 @@ export function createStoryVnField({
       layer.append(walker.node);
       walker.pos = storyVnFieldClamp(start, walkBand());
       relayout();
-      walker.sprite = await body(walker.body, partnerSpecies);
+      walker.sprite = await body(walker.body, partnerSpecies, { walks: true });
       face(walker.facing);
       for (const spot of spotList) this.addSpot(spot);
       relayout();
