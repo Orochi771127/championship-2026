@@ -31,7 +31,8 @@ test("P1R consumes only the published presentation seam", () => {
   assert.doesNotMatch(view, /int-rh2-care-button/, "no generic CARE control");
   assert.match(view, /presentation\.intents\.requestSave/);
   // DIAMOND_ECONOMY_20261102: the field also hands the view its automation badges (presentation only).
-  assert.match(view, /mountField\(\{ host: fieldHost, recoveryHost: root, source: presentation,onTrainingFrame:renderTrainingLabels,onCageBadgeFrame:renderCageBadges \}\)/);
+  // FIRST_EGG_20261222: and it may ask whether the goal line is counting taps on the egg (read only).
+  assert.match(view, /mountField\(\{ host: fieldHost, recoveryHost: root, source: presentation,onTrainingFrame:renderTrainingLabels,onCageBadgeFrame:renderCageBadges,isHatchGoal:\(\)=>goalNow\(\)\?\.id==='HATCH_EGG' \}\)/);
   assert.doesNotMatch(view, /championshipStandaloneApp|championshipRaisingProduction|savePort|createChampionshipR2Session/);
   assert.doesNotMatch(view, /new Application|requestAnimationFrame|new Ticker|THREE/);
 });
