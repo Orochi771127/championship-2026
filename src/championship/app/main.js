@@ -2888,7 +2888,7 @@ async function mountBattleField() {
             const stallWatch = createBattleStallWatch({ readView: () => source.getView(), readProbe: () => scene?.stallProbe?.() ?? null,
               record: recoveryDiagnostics.record, faults: () => battleFaultCount,
               resultPending: () => !waveSettled && app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_FIELD });
-            stallTimer = setInterval(stallWatch.sample, 1000);
+            stallTimer = globalThis.setInterval?.(stallWatch.sample, 1000) ?? null;
           }
           // Start bounded, optional audio only after core visual readiness. The
           // adapter discards old sound events and owns cancellation of its work.
@@ -2898,7 +2898,7 @@ async function mountBattleField() {
             .catch(error=>{if(!disposed)console.warn('Battle audio unavailable',error);});
         } catch (error) {
           stopFirstRender();
-          clearInterval(stallTimer); stallTimer = null;
+          if (stallTimer !== null) globalThis.clearInterval?.(stallTimer); stallTimer = null;
           audioLoading.abort();
           releaseLoadingArt();
           cutIn?.dispose(); cutIn = null;
@@ -2920,7 +2920,7 @@ async function mountBattleField() {
           if(disposed)return;
           disposed = true;
           stopFirstRender();
-          clearInterval(stallTimer); stallTimer = null;
+          if (stallTimer !== null) globalThis.clearInterval?.(stallTimer); stallTimer = null;
           characters.abort();
           audioLoading.abort();
           releaseLoadingArt();

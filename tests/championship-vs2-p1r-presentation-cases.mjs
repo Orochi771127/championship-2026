@@ -41,9 +41,10 @@ test("the Hunt Loadout screen is built on the recovered original structure", () 
   assert.match(screens, /ORIGINAL_STRUCTURE_ROM_VERIFIED/);
   assert.doesNotMatch(screens, /PRODUCT_AUTHORED_PROTOTYPE_DEVELOPER_ONLY/);
 
-  // Five recovered classes and four plugin positions drive the screen.
+  // Five recovered classes drive the screen. The plugin positions have no rows since 2026-12-21:
+  // no player can own a plugin (the shop tab became the gachapon on 2026-10-29).
   assert.match(screens, /availableEquipment/);
-  assert.match(screens, /selectedPlugins/);
+  assert.doesNotMatch(screens, /selectedPlugins|data-plugin-position|pluginPosition/);
   assert.doesNotMatch(screens, /selectCompanion/);
 });
 
