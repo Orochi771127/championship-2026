@@ -157,6 +157,7 @@ export function relaySecondElement(speciesIndex, cardElement) {
   const heaviest = Math.max(0, ...weight.values());
   return [...weight.keys()].filter(element => element !== cardElement && weight.get(element) * 2 >= heaviest)
     .filter(element => relayMayBorrow(cardElement, element))   // a flower fairy never throws fire, a sea dragon never breathes it
+    .filter(element => !(element === 'POISON' && cardElement === 'MOON'))   // poison moves are moon moves: nothing to add
     .sort((a, b) => { const x = rank(a), y = rank(b); return y[0] - x[0] || y[1] - x[1] || y[2] - x[2]; })[0] ?? null;
 }
 /** The second-element moves a partner carries (attacks or hazard zones its body can do), best first; [] for none. */

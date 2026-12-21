@@ -231,6 +231,8 @@ test('moves follow the body the sprite shows (visual review, Owner 2026-12-21: �
   assert.equal(PB324_BODY_NEEDS['pb-239'], 'S'); assert.equal(PB324_BODY_NEEDS['pb-041'], 'P');
   assert.equal(pb324FitsBody(108, 'pb-205'), false, '軟泥怪 has no fangs to bite with');
   // Borrowed moves never clash with the card element: no fire punch for a plant, no water for fire, light and dark apart.
+  // Poison moves are moon moves: a moon card gets no poison second element, so no move twice (review of PR 575).
+  for (const index of [108, 111]) { const kit = relaySpeciesKit(index, 'MOON'); assert.equal(new Set(kit.moves).size, kit.moves.length, `${index} as moon`); }
   assert.equal(relayMayBorrow('WOOD', 'FIRE'), false); assert.equal(relayMayBorrow('SUN', 'MOON'), false);
   for (const p of RELAY_ROSTER) { const second = relaySecondElement(p.speciesIndex, p.element10); if (second) assert.ok(relayMayBorrow(p.element10, second), `${p.id} second element ${second}`); }
   for (const p of RELAY_ROSTER) {
