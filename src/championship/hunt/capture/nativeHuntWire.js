@@ -6,6 +6,19 @@ const mul=(a,b)=>Number(BigInt.asIntN(32,(BigInt(a)*BigInt(b)+2048n)>>12n));
 const sub=(a,b)=>a.map((n,i)=>(n-b[i])|0);
 const box=w=>[Math.min(w.start[0],w.end[0]),Math.min(w.start[1],w.end[1]),Math.max(w.start[0],w.end[0]),Math.max(w.start[1],w.end[1])];
 
+// HUNT_LEVEL_WIRE_20261221 (Owner: 「好，那就修那個電纜」). The original contact test below asks whether the
+// wire crosses the partner's level foot line. A wire drawn level, or less than a pixel off level, runs
+// parallel to that line and never crosses it, so a partner walked straight through. This step test
+// adds the case it misses: the partner's own step from where it stands to where it would go crosses
+// the wire (landing on the wire counts). Exact Q12 integers; no native channel is read.
+function stepCrossesWire(w,from,to){
+  const [ax,ay]=w.start,ex=w.end[0]-ax,ey=w.end[1]-ay;
+  const side=q=>Math.sign(ex*(q[1]-ay)-ey*(q[0]-ax)),before=side(from);
+  if(before===0||side(to)===before)return false;
+  const fx=to[0]-from[0],fy=to[1]-from[1],across=q=>Math.sign(fx*(q[1]-from[1])-fy*(q[0]-from[0]));
+  return across(w.start)*across(w.end)<=0;
+}
+
 // 02122DC0. Intersections return whole-pixel coordinates after the native
 // Q12 divide/multiply, including the original collinear endpoint branch.
 export function nativeWireIntersection(a,b,c,d){
@@ -103,14 +116,17 @@ export function createNativeHuntWire(host,{consume,request}){
         const index=w.item.nativeItemIndex,parameters=nativeWireParameters(index,a.speciesIndex,a);
         if(parameters.kind==='BIND'){width>>=1;height>>=1;}
         const [lx,ly,hx,hy]=box(w),[x,y]=p;
-        if(x+(width>>1)<=lx||x-(width>>1)>=hx||y<=ly||y-height>=hy)continue;
-        if(!battleNativeSegmentContact(px(w.start),px(w.end),[(x-(width>>1))>>12,y>>12],[(x+(width>>1))>>12,y>>12]))continue;
+        const foot=!(x+(width>>1)<=lx||x-(width>>1)>=hx||y<=ly||y-height>=hy)
+          &&battleNativeSegmentContact(px(w.start),px(w.end),[(x-(width>>1))>>12,y>>12],[(x+(width>>1))>>12,y>>12]);
+        const stepped=!foot&&stepCrossesWire(w,a.positionQ12,p);
+        if(!foot&&!stepped)continue;
         // Presentation only (HUNT_WIRE_VFX_20261111): where and how recently a partner met this wire.
         w.hitTicks=14;w.hitPoint=[x/2048,y/2048];
         if(parameters.kind==='BLOCK'){
           // ARM9 02066AA8 = (B-A) cross ((P-A) cross (B-A)),
           // returned reversed by 02123794. Preserve the Q12 cross stages.
-          const ab=sub(w.end,w.start),ap=sub(p,w.start);
+          // A step that crossed is pushed back to the side it came from, not on past the wire.
+          const ab=sub(w.end,w.start),ap=sub(stepped?a.positionQ12:p,w.start);
           const cross=(u,v)=>[mul(u[1],v[2])-mul(u[2],v[1]),mul(u[2],v[0])-mul(u[0],v[2]),mul(u[0],v[1])-mul(u[1],v[0])];
           const normal=cross(ab,cross(ab,ap));
           const outward=normal.some(Boolean)?nativeNormalizeQ12(normal).map(n=>-n):normal;

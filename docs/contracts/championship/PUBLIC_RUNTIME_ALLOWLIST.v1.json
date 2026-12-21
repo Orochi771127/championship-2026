@@ -138107,10 +138107,6 @@
       "sha256": "91b37cd965d8d5b0cf245a20a4e3ad930a8749936ce14ad1a635d30f053cf114"
     },
     {
-      "path": "assets/production/scene-music-r1/battle/last_breath_of_heaven.mp3",
-      "sha256": "4021fb162b9ff47214384658d1b7c14b4c3a17710129e2cf2c33f1f2bb36aec5"
-    },
-    {
       "path": "assets/production/scene-music-r1/battle/magma_breach.mp3",
       "sha256": "24b6604ad66228ad6794f232dc8098d5ea224fc5cd31647518f83e53c7fa5213"
     },
@@ -138125,10 +138121,6 @@
     {
       "path": "assets/production/scene-music-r1/battle/strike_of_the_spear_hawk.mp3",
       "sha256": "fe43c14f205736c3840a4f894697ff1f615c47d88e04764d0252abec945be31b"
-    },
-    {
-      "path": "assets/production/scene-music-r1/battle/the_emperors_final_blade.mp3",
-      "sha256": "cb80074194754108da01be0214f1a55fd851ab2a6d5233770d14ef58f2ae5e81"
     },
     {
       "path": "assets/production/scene-music-r1/battle/the_glacial_bastion.mp3",
@@ -157036,7 +157028,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "60229bfeb20bc19fb08db2ffe369e3a371dbd393aa0a40a3e6ad77c14eb6b045"
+      "sha256": "ba7851314351986f9ec7bd845d54ce951ece91d1b9552acad2bb5a01d4fe4cf1"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -158092,7 +158084,7 @@
     },
     {
       "path": "src/championship/hunt/capture/nativeHuntWire.js",
-      "sha256": "c4860a227cd2596da25044aff77938af92f129a6965972da6ac8ce1d5250eea5"
+      "sha256": "3684b6366abaf0aab2d5744e3019a1da5775f3e67de1bb194fc0907649b6e5de"
     },
     {
       "path": "src/championship/hunt/capture/nativeRopeStroke.js",
@@ -170282,6 +170274,14 @@
     {
       "path": "assets/production/ui/ui-icons-r2/supplies.webp",
       "sha256": "223a1a19fa094671214546675d73c2dc28bb9b4fa2e730bc78bcbb2da52ffbd6"
+    },
+    {
+      "path": "assets/production/scene-music-r1/battle/last_breath_of_heaven.mp3",
+      "sha256": "4021fb162b9ff47214384658d1b7c14b4c3a17710129e2cf2c33f1f2bb36aec5"
+    },
+    {
+      "path": "assets/production/scene-music-r1/battle/the_emperors_final_blade.mp3",
+      "sha256": "cb80074194754108da01be0214f1a55fd851ab2a6d5233770d14ef58f2ae5e81"
     }
   ],
   "assets": [

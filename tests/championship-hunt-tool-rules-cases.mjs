@@ -63,3 +63,35 @@ test("rope cap transitions preserve the original update lag and return transitio
     assert.equal(result.event, row.events[0] ?? null);
   }
 });
+
+// HUNT_LEVEL_WIRE_20261221 (Owner: 「好，那就修那個電纜」). The original contact asks whether the wire crosses a
+// partner's level foot line, so a level wire never touched anybody. A step that crosses the wire now does.
+test("a level wire stops a partner stepping across it from either side and pushes it back", async () => {
+  const { createNativeHuntWire } = await import("../src/championship/hunt/capture/nativeHuntWire.js");
+  const Q = 4096;
+  const level = (y0, y1) => {
+    const wire = createNativeHuntWire({ environment: { readTerrain: () => 0 }, actors: [], emit() {}, stopRope() {} }, { consume: () => true, request() {} });
+    wire.begin({ quantity: 1, nativeItemIndex: 0 });
+    wire.tick({ kind: "WIRE", q12: [100 * Q, y0 * Q, 0] });
+    wire.tick({ kind: "WIRE", q12: [160 * Q, y1 * Q, 0], released: true });
+    wire.tick(null);
+    assert.equal(wire.getObjects()[0].state, 5, "the wire is up");
+    return wire;
+  };
+  const step = (wire, [x0, y0], [x1, y1]) => {
+    const actor = { bounds: { rect: [-10, -20, 10, 0] }, speciesIndex: 0, positionQ12: [x0 * Q, y0 * Q, 0], currentHp: 10, maxHp: 10, aiState: 2 };
+    return wire.collide(actor, [x1 * Q, y1 * Q, 0]);
+  };
+  for (const [y0, y1] of [[100, 100], [99.5, 100]]) {
+    const wire = level(y0, y1);
+    const up = step(wire, [130, 104], [130, 97]);
+    assert.equal(up.obstacle, 1, `walking up through a wire from (100,${y0}) to (160,${y1})`);
+    assert.ok(up.destinationQ12[1] > 104 * Q, "it is sent back down, the way it came");
+    const down = step(wire, [130, 96], [130, 102]);
+    assert.equal(down.obstacle, 1, "walking down through it");
+    assert.ok(down.destinationQ12[1] < 96 * Q, "it is sent back up");
+    assert.equal(step(wire, [130, 104], [130, (y0 + y1) / 2]).obstacle, 1, "landing on the wire counts");
+    assert.equal(step(wire, [130, 110], [130, 105]).obstacle, 0, "a step that does not reach the wire passes");
+    assert.equal(step(wire, [170, 104], [170, 97]).obstacle, 0, "so does one past the wire's end");
+  }
+});
