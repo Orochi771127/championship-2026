@@ -339,6 +339,8 @@ function relayLearnsetKit(speciesIndex, kit, taken = null) {
   if (secondPart && kitMoves.length > 3) moves.push(secondPart);
   for (const id of [...kitMoves, ...learn]) if (moves.length < kitMoves.length && !moves.includes(id)) moves.push(id);
   const extra = [...(signatureOwn || !signature ? [] : [signature]), ...(secondPart ? [secondPart] : []), ...second, ...cover];
+  // The other Guardian Boost user is a burst-only form without this move in its starting kit.
+  if (index === 77 && element === 'SUN') extra.push('pb-211');
   return Object.freeze({ element, second: relaySecondElement(index, element), cover: Object.freeze(cover), signature, secondPart,
     moves: Object.freeze(moves.filter(Boolean)), ultimate: kit.ultimate,
     pool: Object.freeze([...new Set([...learn, ...extra])]), own: 0 });

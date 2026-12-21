@@ -393,7 +393,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   /** Push a body (knockback velocity, decays); see stepKnock for walls and water. */
   function launch(body, dirX, dirY, speed) {
     if (!speed || body.remote || (body === player && player.state !== "NORMAL")) return;
-    if (body.metalBrace || (body.contactShield && body.barrier > 0)) return;
+    if (body.metalBrace || ((body.contactShield || body.domeMoveId) && body.barrier > 0)) return;
     if ((body.guardTimer ?? 0) > 0) return; // active Guard braces against knockback
     if (pbRules && body.guardHold && state.time < body.guardHold.until) return; // ...and keeps bracing for the attack it caught
     body.kbx = (body.kbx ?? 0) + dirX * speed; body.kby = (body.kby ?? 0) + dirY * speed;
@@ -1401,6 +1401,14 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (source?.actionId != null && casterId != null) confirmMoveContact(start, oldHp, target, source, casterId, x, y, angle ?? 0);
     return applied;
   }
+  function blockDomeHit(target, guardBreak) {
+    if (!relayMode || !target.domeMoveId || !(target.barrier > 0) || guardBreak) return false;
+    if (target === player) state.stats.barrierBlocks++;
+    emit({ type: 'GUARD_BLOCK', side: target === player ? 'player' : 'rival', moveId: target.domeMoveId,
+      amount: 0, dome: true, x: target.x, y: target.y, casterId: target.id });
+    return true;
+  }
+
   /** Apply damage from a kit attack to whatever body it struck. */
   function strike(target, amount, cause, onHit, x = target.x, y = target.y, element = null, attackElement = null, isBasic = false, { guardBreak = false, moveId = null, move = null, actionId = null } = {}) {
     const absoluteCold = pbRules && PB_MOVE_TUNING[moveId]?.absoluteCold;
@@ -1409,6 +1417,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       return false;
     }
     if (relayMode && target.magnetRiseUntil > state.time && PB_GROUND_MOVE_IDS.includes(moveId)) return false;
+    // Resolve personal shields before elemental reactions can consume a status on a blocked hit.
+    if (blockDomeHit(target, guardBreak)) return false;
     if (relayMode && target.barrier > 0 && target.contactShield && amount > 0) {
       const shield = target.contactShield;
       const attacker = chainFoeOf(target);
@@ -2549,6 +2559,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         return;
       }
       if (archetype === "PROTECT_COUNTER") {
+        caster.domeMoveId = null;
         caster.barrier = move.duration ?? 1.2;
         caster.barrierAngle = angle; caster.barrierArc = move.arc ?? 2.2; caster.barrierRadius = move.radius ?? 64;
         caster.counterTimer = Math.max(caster.counterTimer ?? 0, 0.85);
@@ -2818,7 +2829,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       case "BARRIER":
         caster.barrier = move.duration; caster.barrierAngle = angle; caster.barrierArc = move.arc; caster.barrierRadius = move.radius;
         caster.contactShield = move.contactShield ? { moveId, blocked: new Set() } : null;
-        if (relayMode && !move.contactShield) spawnShieldWall(caster, angle, moveId, arenaElement);
+        caster.domeMoveId = move.domeOnly ? moveId : null;
+        if (relayMode && !move.contactShield && !move.domeOnly) spawnShieldWall(caster, angle, moveId, arenaElement);
         emit({ type: "BARRIER_UP", actionId, casterId: caster.id, moveId, x: caster.x, y: caster.y, angle });
         break;
       case "BLINK": blink(caster, move, angle, moveId, actionId); break;
@@ -4169,6 +4181,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     }
     if (caster.barrier > 0) caster.barrier = Math.max(0, caster.barrier - DT);
     if (caster.contactShield && caster.barrier <= 0) caster.contactShield = null;
+    if (caster.domeMoveId && caster.barrier <= 0) caster.domeMoveId = null;
     if (caster.metalBrace) tickMetalBrace(caster);
     tickGuard(caster);
     tickTacticalStates(caster);
@@ -4596,16 +4609,23 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     for (let k = before; k < events.length; k++) events[k].t = state.time;
   }
 
-  function barrierBlocks(projectile) {
-    const d = distance(projectile.x, projectile.y, player.x, player.y);
-    if (d > (player.barrierRadius ?? 64) + projectile.radius) return false;
-    const angle = Math.atan2(projectile.y - player.y, projectile.x - player.x);
-    return Math.abs(wrapAngle(angle - player.barrierAngle)) <= (player.barrierArc ?? 2) / 2;
+  function barrierBlocks(projectile, target) {
+    if (!(target.barrier > 0)) return false;
+    const d = distance(projectile.x, projectile.y, target.x, target.y);
+    if (d > (target.barrierRadius ?? 64) + projectile.radius) return false;
+    if (target.domeMoveId) return blockDomeHit(target, projectile.guardBreak);
+    const angle = Math.atan2(projectile.y - target.y, projectile.x - target.x);
+    return Math.abs(wrapAngle(angle - target.barrierAngle)) <= (target.barrierArc ?? 2) / 2;
   }
 
   function updatePlayerShot(projectile) {
     for (const target of targetsFor("player")) {
       if (projectile.lostRecallTarget || projectile.hits.has(target.id)) continue;
+      if (target.domeMoveId && barrierBlocks(projectile, target)) {
+        projectile.dead = true;
+        emit({ type: "CANCEL", rule: "BARRIER_BLOCKS_SHOT", x: projectile.x, y: projectile.y });
+        return;
+      }
       if (distance(target.x, target.y, projectile.x, projectile.y) > (target.radius ?? 20) + projectile.radius) continue;
       projectile.hits.add(target.id);
       const beforeContact = events.length, oldHp = target.hp;
@@ -4931,9 +4951,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         }
         if (projectile.owner === "player") { updatePlayerShot(projectile); continue; }
         if (projectile.lostRecallTarget) continue;
-        if (projectile.owner !== "mate" && player.barrier > 0 && barrierBlocks(projectile)) {
+        if (projectile.owner !== "mate" && barrierBlocks(projectile, player)) {
           projectile.dead = true;
-          state.stats.barrierBlocks++;
+          if (!player.domeMoveId) state.stats.barrierBlocks++;
           emit({ type: "CANCEL", rule: "BARRIER_BLOCKS_SHOT", x: projectile.x, y: projectile.y });
           break;
         }
