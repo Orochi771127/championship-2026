@@ -31,7 +31,8 @@ export const CAMPAIGN_ZONES = deepFreeze([
 const species = (index) => `species-${String(index).padStart(3, "0")}`;
 const elementOf = new Map(roster.entries.map((row) => [row.speciesIndex, row.element]));
 const generationOf = new Map(roster.entries.map((row) => [row.speciesIndex, row.generationIndex]));
-// The three rival kits the relay AI drives, by element family.
+// The three rival kits the relay AI drives, by element family. The kit sets a rival's pace only: its moves come
+// from its own element (AI audit 2026-12-21; wood rivals used to fight with thunder moves).
 const kitFor = (index) => ["water", "frost"].includes(elementOf.get(index)) ? "tide" : elementOf.get(index) === "fire" ? "flame" : "storm";
 
 /** Each zone's guard pool: 成長期 / 成熟期 roster species of its elements, roster order. */
@@ -84,7 +85,7 @@ export function campaignRivals(zone, stage) {
     // One HP base for every kit, so a stage further in is never easier because of its element.
     const base = 820;
     return {
-      id: `${kit}:${z}-${s}-${order}`, speciesId: species(index), kit,
+      id: `${kit}:${z}-${s}-${order}`, speciesId: species(index), kit, element: elementOf.get(index),
       hp: Math.round(base * scale * (boss ? 1.35 : order === 2 ? 1.12 : 1)),
       speed: kit === "storm" ? 195 : kit === "flame" ? 205 : 225, radius: (generationOf.get(index) ?? 4) >= 5 ? 30 : 26,
       preferredRange: kit === "storm" ? 330 : kit === "flame" ? 420 : 380, canSwim: elementOf.get(index) === "water", champion: boss
