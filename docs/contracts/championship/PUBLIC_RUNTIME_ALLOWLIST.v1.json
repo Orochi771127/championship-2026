@@ -156868,7 +156868,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "0b86e9b4dc0b8192e19e07afb985e9c2a73577824abb7946fbb6af2419e3d19e"
+      "sha256": "9076f7584fd1ea0752d2dfb2973614f8f5ae377108ebd3b7758d1f837783729c"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -156912,7 +156912,7 @@
     },
     {
       "path": "src/championship/app/cyberGachaIcons.js",
-      "sha256": "6e654ac0c0bd849661fb72dda3fe606bc3cdd1d49ae26492593c76f7ccfc8477"
+      "sha256": "d866cd788fdb9e58bbaa7ee4085ad7de7d38e3f0c1638be72a15fb5568cd934d"
     },
     {
       "path": "src/championship/app/cyberGachaPhysics.js",
@@ -156920,7 +156920,7 @@
     },
     {
       "path": "src/championship/app/cyberGachaView.js",
-      "sha256": "84384ebdff3c8e5cb7f9e6790a5ce0b9205b86adaf8da076a161d89380a91310"
+      "sha256": "d4974645d74874b308c1d14d199264dcfe3c65ef4faa281435e9bf0985cac556"
     },
     {
       "path": "src/championship/app/dataArena.css",
@@ -156929,6 +156929,10 @@
     {
       "path": "src/championship/app/dataArenaScreen.js",
       "sha256": "a1ed98319eb0de1038da6df6b782fa1f074826c81a987abe5be3cf787613b24e"
+    },
+    {
+      "path": "src/championship/app/founderPurchase.js",
+      "sha256": "bac6efa64267f86022dec70fdcbb31e718b920aa9383c32396f3ec8026ee71c1"
     },
     {
       "path": "src/championship/app/partnerListScreen.js",
@@ -156948,7 +156952,7 @@
     },
     {
       "path": "src/championship/app/friendsPlaytestPolicy.js",
-      "sha256": "2e39ba112a5f120ba701546c6768f509186aff27a8d16b902b845142420ed8eb"
+      "sha256": "8646adc2a0780672a12004ebfcf77f28f98cc09f11c8fc7e1fbc9616dd982e32"
     },
     {
       "path": "src/championship/app/futureSystemsPort.js",
@@ -156956,7 +156960,7 @@
     },
     {
       "path": "src/championship/app/gateHuntPresentationSource.js",
-      "sha256": "3873362bebd87dc65da536bb7889b3175bfbf7089053b5f83399b3f636520288"
+      "sha256": "42d07e5b08c984710fde9d5a25ec4ac5dfdbc87e95ac293f936861ae6f6026d1"
     },
     {
       "path": "src/championship/app/helpScreen.js",
@@ -156964,7 +156968,7 @@
     },
     {
       "path": "src/championship/app/hexWorldEditor.js",
-      "sha256": "efa86350613a3ab4a550c0d153c55166521bb3df1efdc6c34eb4a60909d61f60"
+      "sha256": "d2622076b3d8d0f9cae0ee804b3565e808ba8632c319f026e6f3251043d39bc6"
     },
     {
       "path": "src/championship/app/hexWorldPassages.js",
@@ -157028,7 +157032,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "17508780f75a6d184a8748d6bb229097bc4f97e5078a2cb3d69f59dc1846c302"
+      "sha256": "bbad930c0a536cb8e6db349e5ce6077d728f9ca778dc91ed19dd6c77f9fb1aca"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -157952,7 +157956,7 @@
     },
     {
       "path": "src/championship/gacha/diamondRewards.js",
-      "sha256": "f2745f6352e25c665c39d9135a3f2ef0d4eec06c1aa97531331df272f086b658"
+      "sha256": "fd8b5a8b81cb1b69996e82f7582354be5c9154e6a774632f99bd0a10054524d2"
     },
     {
       "path": "src/championship/gacha/gachaItemExecutor.js",
@@ -157960,7 +157964,7 @@
     },
     {
       "path": "src/championship/gacha/ranchAutomation.js",
-      "sha256": "cde01997a020e53b60c56f8c003ef53269429f330e58f28264a7f39fa774eda4"
+      "sha256": "a14e535d8079cf6ff8549dcb56abaf22adadef4d027f425bd6862584f48e28da"
     },
     {
       "path": "src/championship/gacha/skillScrolls.js",
@@ -158292,7 +158296,7 @@
     },
     {
       "path": "src/championship/online/championshipCloudService.js",
-      "sha256": "c5e70ff28b8aa2a1b1a2b0883bd01622568f179f501f8969ae1e02be15e0ab54"
+      "sha256": "0642b34a533312b7ac3870da7ff0e1819be8571204498360d30a8a07eaccd902"
     },
     {
       "path": "src/championship/online/accountSaveFollow.js",
@@ -158312,11 +158316,11 @@
     },
     {
       "path": "src/championship/online/localSimulationMode.js",
-      "sha256": "0eee6f47f73c1e44b2e5d4913c5d39dfc0940321f407d51b5eed71f3b792bfcf"
+      "sha256": "2263437e2e51ec0d75d32079530ff17b2881b3380580928805bb4167b1a85b6e"
     },
     {
       "path": "src/championship/online/onlineServiceConfig.js",
-      "sha256": "61edea600e9e25d0847bc11221ee8ebdac126a6ff8fe6218c129afc1f12cc1af"
+      "sha256": "1c895b4daa0b3b7abb801494173c2505e9ed19b6ecd2a49570cd351ee1676cf1"
     },
     {
       "path": "src/championship/online/arenaMatchSync.js",
@@ -158336,7 +158340,7 @@
     },
     {
       "path": "src/championship/online/supabaseMode.js",
-      "sha256": "243dbabff595da17d1d5713d0d5bc0e82ddf94cbd35916dfdb481e562da4151f"
+      "sha256": "863dd1b6f68e4397ab7b8679896930cc9cf3b90de50f1a0bdbad9e798f47702a"
     },
     {
       "path": "src/championship/presentation/acceptedDatabasePortraits.js",
@@ -159740,11 +159744,11 @@
     },
     {
       "path": "src/championship/text/uiText.en.js",
-      "sha256": "eebb21055976e39698958c02e8ab6a5fc3126db15e036e58cba5d2775be483b4"
+      "sha256": "0d6222cd60e9f30e3faca84b082752fa10936d89db4f452233f157163f484b55"
     },
     {
       "path": "src/championship/text/uiText.ja.js",
-      "sha256": "a2a34d93c06c8b53e9f200ecc5c00df213cbacec4962ba429a2b3d9cce4ec2ce"
+      "sha256": "0fd8100e5d396e8a882a2d47701e8f795c71aba4458628ac3687e3af2194cbec"
     },
     {
       "path": "src/championship/text/uiText.js",
@@ -159752,11 +159756,11 @@
     },
     {
       "path": "src/championship/text/uiText.th.js",
-      "sha256": "2d5e75ceb8bd2070b67f1c3f36afd7b85459cb81368b08f36dfc2d0afb5320a3"
+      "sha256": "9cd0d0c10c93c704795f2c33d7ee1ccf9fed999bcf071d124788fe10013c3c68"
     },
     {
       "path": "src/championship/text/uiText.vi.js",
-      "sha256": "3ef2db9b43a7586f7500fdcfbe7d4d4c7ce92058d32ae4e755b25672fa1dedb6"
+      "sha256": "5e3a10d81dc87e08e5897f13246ea7b8f481ddf2acfd49c7c370e0ce5bd53948"
     },
     {
       "path": "src/championship/text/waveRunText.js",
@@ -161307,7 +161311,7 @@
     },
     {
       "path": "src/data/championship/online-service.v1.json",
-      "sha256": "abe3a493d1b3c47da0434f776e47236a455bd9b69aef4bb6b57721bb4f74fef6",
+      "sha256": "faf39fbe86a0dc8364065c3d4356bc8c0856b13dd4c115c13dc5dc03f2b2cb89",
       "jsonFields": [
         "accountFeaturesEnabled",
         "arenaServerUrl",
@@ -171045,6 +171049,10 @@
     {
       "path": "assets/production/story/reactions.png",
       "sha256": "35d911c6c23f37ef2868dcf7d5df636297d9d1be5a9ad3f2b7316defa6329b37"
+    },
+    {
+      "path": "assets/production/items/ranch-automation-r1/land_pack_160.webp",
+      "sha256": "f92cf6a54ea22ae99aad68b3956a1a2b4d466dd264bdd1c873da6bf97b9fcc18"
     }
   ],
   "assets": [
