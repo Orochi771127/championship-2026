@@ -157,7 +157,8 @@ export const BOSS_FOLEY={
   SEIZE:[['WIND',.58,.58,.76],['beam_charge',.68,.34,.94]],
   KNOCK:[['WOOD',1.04,.48,.122]], ANSWER:[['WOOD',1.36,.52,.13],['METAL',1.62,.11,.17]],
   WILL:[['EARTH',.64,.38,.56]],
-  EXPEL:[['guard_break',.85,.53,.42],['heavy_slam',.74,.57,.65],['WIND',1.27,.44,.62,.08],['METAL',1.44,.26,.46,.15]],
+  // The burst and the expel land on the music's first full hit: their foley sits about 4 dB lower so the hit carries them.
+  EXPEL:[['guard_break',.85,.32,.42],['heavy_slam',.74,.34,.65],['WIND',1.27,.26,.62,.08],['METAL',1.44,.16,.46,.15]],
   TAP:[['WOOD',1.65,.135,.069]], CLINK:[['WOOD',1.28,.13,.077]],
   WICK:[['METAL',1.6,.095,.068],['WOOD',1.53,.17,.078]], LEAVE:[['WOOD',1.5,.33,.14]], RETURN:[['FIRE',1.55,.44,.17]],
   INHALE:[['WIND',.91,.53,.43]], ASH:[['EARTH',.77,.61,.24],['WOOD',1.12,.24,.11]],
@@ -169,7 +170,7 @@ export const BOSS_FOLEY={
   PULSE1:[['METAL',1.15,.29,.14],['WOOD',1.36,.46,.1]],
   PULSE2:[['METAL',1.49,.32,.13],['WOOD',1.7,.49,.09]],
   UNFOLD:[['dash',.67,.63,.44],['WIND',1.15,.43,.48]],
-  STAND:[['heavy_slam',.78,.64,.58],['guard_break',1.12,.35,.35],['WIND',.83,.4,.66,.08]],
+  STAND:[['heavy_slam',.78,.38,.58],['guard_break',1.12,.21,.35],['WIND',.83,.24,.66,.08]],
   HIGH:[['METAL',1.3,.105,.15],['WOOD',1.55,.28,.13]], LOW:[['METAL',.9,.09,.18],['WOOD',1.08,.29,.15]],
   ARM:[['METAL',.64,.14,.27],['WOOD',.75,.38,.21]], CHARGE:[['beam_charge',.75,.61,.89]],
   SWISH:[['dash',1.22,.51,.27]], DROP:[['WIND',.76,.57,.34]],

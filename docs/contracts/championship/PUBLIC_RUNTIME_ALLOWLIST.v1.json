@@ -158492,7 +158492,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaAudio.js",
-      "sha256": "fae2e2305aa708f59871f6e63e14ee41deffc0e04ebfee01ca861025f843ef06"
+      "sha256": "a8f5ec6ac773b369c1ab3494a2b356b02b65e94f958e5ae882b36299f0a0ef57"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaCamera.js",
@@ -158772,7 +158772,7 @@
     },
     {
       "path": "src/championship/presentation/originalMusicCatalog.js",
-      "sha256": "0293c954e457334fc3b8c8c695acad6c151cf4ed28d00eed30e2020dd66236c0"
+      "sha256": "8bb3010df4f83461c3e92a935eb194ddaa6fc0efb7084c5f52c4c46bdc0166ef"
     },
     {
       "path": "src/championship/presentation/originalRuntimeLocation.js",
