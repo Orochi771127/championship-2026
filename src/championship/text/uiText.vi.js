@@ -1845,7 +1845,7 @@ export const TEXT_VI = Object.freeze({
   "返回地球": "Về quả địa cầu",
   "{gate}・日間場地預覽": "{gate} · Xem trước bãi săn ban ngày",
   "狩獵設定": "Chuẩn bị đi săn",
-  "選擇攜帶的工具與外掛。": "Chọn các công cụ và plug-in bạn mang theo.",
+  "選擇攜帶的工具。": "Chọn các công cụ bạn mang theo.",
   "目的地": "Điểm đến",
   "返回選場": "Quay lại chọn bãi săn",
   "開始狩獵": "Bắt đầu săn bắt",

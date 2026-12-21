@@ -9,7 +9,7 @@ import {actionInterrupted} from './battleTurnStates.js';
 import {getBattleCatalogRecord} from './battleCatalogs.js';
 import {buildMoveBucketsForCombatant} from './battleMoveBuckets.js';
 import {negativeStatusActionGate} from './battleStatus.js';
-import {BATTLE_AI_ADAPTATION_V1,battleAiOpeningSkillTicks,choosePartnerRoleAction,choosePartnerRoleTarget,stepBattleAiApproach,stepBattleAiLaunchPose} from './battleAiAdaptation.js';
+import {BATTLE_AI_ADAPTATION_V1,battleAiHoldsAttackPose,battleAiOpeningSkillTicks,choosePartnerRoleAction,choosePartnerRoleTarget,stepBattleAiApproach,stepBattleAiLaunchPose} from './battleAiAdaptation.js';
 import {battleAngleIndex} from './battleNativeMath.js';
 import {BATTLE_SPECIES_MOVEMENT} from '../../data/championship/battleCharacterProfiles.js';
 
@@ -177,7 +177,10 @@ export function createBattleNormalRuntime({session,actors,creatures,initialize,a
       if(c.state===3)stepNormalBattlePosition(c,h);
       else if([4,5].includes(c.state)){
         stepNormalBattleApproach(c,h);
-        aiMemo[slot].poseAborts=0;
+        // Only a real walk ends a run of pose aborts (2026-12-21). A fighter already within launch reach goes
+        // from 4 / 5 straight into 14 / 15 with no new notification; zeroing the count on that pass kept two
+        // 呼嚕喵 in Free Battle standing still for the rest of the clock (Owner: 「打到一半他又卡住了又不動」).
+        if(!battleAiHoldsAttackPose(c))aiMemo[slot].poseAborts=0;
         if(session.aiPolicy===BATTLE_AI_ADAPTATION_V1&&[4,5].includes(c.state)){
           const action=stepBattleAiApproach(c,{...h,frame:session.clock,
             walkSpeed:()=>BATTLE_SPECIES_MOVEMENT[c.speciesId]?.walkQ12??0,

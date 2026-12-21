@@ -138,7 +138,8 @@ async function walk(browser, viewport, { capture }) {
   const classRows = page.locator("[data-equipment-class]");
   const pluginRows = page.locator("[data-plugin-position]");
   assert.equal(await classRows.count(), 5, `${name(viewport)}: five recovered equipment classes`);
-  assert.equal(await pluginRows.count(), 4, `${name(viewport)}: four recovered plugin positions`);
+  // No player can own a plug-in since the shop tab became the gachapon, so the setup shows no plug-in rows (2026-12-21).
+  assert.equal(await pluginRows.count(), 0, `${name(viewport)}: plug-in rows came back`);
   assert.equal(await page.locator(".cm-vs2-member").count(), 0, `${name(viewport)}: the companion picker survived`);
 
   // Equipping and clearing both work, and neither gates entry.

@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import gateTable from "../src/data/championship/catalogs/gate-table.r1.json" with { type: "json" };
-import { listChampionshipGates } from "../src/championship/gate/gateCatalog.js";
+import { listChampionshipGates, GATE_PRODUCT_FEES } from "../src/championship/gate/gateCatalog.js";
+import { evaluateGateFee, gateAdmission } from "../src/championship/gate/gateAdmission.js";
 
 /** The fee column as the cartridge stores it, record 0..16. */
 const ROM_FEES = [0, 300, 50, 230, 0, 500, 450, 830, 1000, 110, 1200, 600, 1350, 300, 2800, 4000, 0];
@@ -43,7 +44,7 @@ test("the fee is a rule, and the catalog records where that was proven", () => {
   assert.match(gateTable.entranceFee.waiverNote, /not traced/);
 });
 
-test("every product gate carries the fee and name its ROM record holds", () => {
+test("every product gate keeps the fee and name its ROM record holds, four beside a product price", () => {
   const byBiome = new Map(
     gateTable.records
       .filter((r) => r.recordIndex !== gateTable.tutorialRecordIndex)
@@ -54,7 +55,9 @@ test("every product gate carries the fee and name its ROM record holds", () => {
   for (const gate of gates) {
     const record = byBiome.get(gate.biomeId);
     assert.ok(record, `no ROM record for ${gate.biomeId}`);
-    assert.equal(gate.entranceFeeBits, record.entranceFeeBits);
+    // HUNT_GATE_FEES_20261221: four gates charge a product price (test below); the ROM fee stays on the gate.
+    assert.equal(gate.romEntranceFeeBits, record.entranceFeeBits);
+    assert.equal(gate.entranceFeeBits, GATE_PRODUCT_FEES[gate.biomeId] ?? record.entranceFeeBits);
     // displayName is the product's Chinese copy; the cartridge's own string is
     // kept beside it as originalName so the transcription is never lost.
     assert.equal(gate.originalName, record.displayName);
@@ -71,4 +74,19 @@ test("the signed neighbour is transcribed but not called money", () => {
     assert.ok(!("entranceFeeAlt" in record));
   }
   assert.ok(gateTable.records.some((record) => record.field1A > 0));
+});
+
+test("four dear gates charge a product price; the table keeps the ROM fee (HUNT_GATE_FEES_20261221)", () => {
+  assert.deepEqual({ ...GATE_PRODUCT_FEES }, { Mine: 500, Volcano: 900, Oasis: 1000, Ruins: 1200 });
+  const byBiome = new Map(listChampionshipGates().map((gate) => [gate.biomeId, gate]));
+  const fees = Object.fromEntries([...byBiome].map(([biome, gate]) => [biome, [gate.entranceFeeBits, gate.romEntranceFeeBits]]));
+  assert.deepEqual(fees, {
+    Canyon: [450, 450], Crag: [600, 600], Damp: [0, 0], Desert: [300, 300], Factory: [1000, 1000], Forest: [50, 50],
+    Grass: [0, 0], Ice: [1200, 1200], Jungle: [230, 230], Mine: [500, 830], Oasis: [1000, 2800], Ruins: [1200, 4000],
+    Savanna: [300, 300], Seaside: [500, 500], Sewer: [110, 110], Volcano: [900, 1350]
+  });
+  // What the player pays is the product price: 1,200 Bits enter the Ruins, 1,199 do not.
+  const ruins = byBiome.get("Ruins");
+  assert.deepEqual([gateAdmission(ruins, 1200).chargeBits, gateAdmission(ruins, 1200).afterBits], [1200, 0]);
+  assert.equal(evaluateGateFee(ruins.entranceFeeBits, 1199).canEnter, false);
 });

@@ -1693,7 +1693,7 @@ export const TEXT_EN = Object.freeze({
   "返回地球": "Back to the globe",
   "{gate}・日間場地預覽": "{gate}, daytime preview",
   "狩獵設定": "Hunt setup",
-  "選擇攜帶的工具與外掛。": "Choose the gear and plug-ins to take.",
+  "選擇攜帶的工具。": "Choose the gear to take.",
   "目的地": "Destination",
   "返回選場": "Back to Hunting Grounds",
   "開始狩獵": "Start hunt",

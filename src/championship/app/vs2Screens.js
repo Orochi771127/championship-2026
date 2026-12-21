@@ -510,8 +510,10 @@ export async function createGateSelectView({ root, source, mountWorld }) {
  * Hunt Loadout.
  *
  * Rebuilt for VS2-R2 onto the recovered original structure: five equipment
- * classes and four plugin positions over a Shop-owned inventory. The companion
- * picker this replaces was a prototype and is no longer on the Player Mode path.
+ * classes over a Shop-owned inventory. The four plugin positions stay in the
+ * loadout runtime but have no rows here since 2026-12-21: no player can own a
+ * plugin. The companion picker this replaces was a prototype and is no longer
+ * on the Player Mode path.
  *
  * This is a NEUTRAL RUNTIME SHELL using the existing screen chrome. DOM screen UI
  * is Codex's lane; a P1R loadout family replaces this without a runtime change,
@@ -524,7 +526,7 @@ export function createHuntLoadoutView({ root, source }) {
     frame: initial,
     kicker: "HUNT",
     title: "狩獵設定",
-    subtitle: "選擇攜帶的工具與外掛。",
+    subtitle: "選擇攜帶的工具。",
     signal: "01"
   });
   root.dataset.loadoutAuthority = "ORIGINAL_STRUCTURE_ROM_VERIFIED";
@@ -538,9 +540,8 @@ export function createHuntLoadoutView({ root, source }) {
   const equipmentList = element("div", "cm-vs2-loadout");
   equipmentList.setAttribute("role", "group");
   equipmentList.setAttribute("aria-label", uiText("Equipment classes"));
-  const pluginList = element("div", "cm-vs2-loadout");
-  pluginList.setAttribute("role", "group");
-  pluginList.setAttribute("aria-label", uiText("Plugin positions"));
+  // No plug-in rows (Owner 2026-12-21: 「這個外掛可不可以拿掉啊？」). The shop's plug-in tab became the
+  // gachapon on 2026-10-29 and no save starts with a plug-in, so the four rows could only read 尚未持有.
 
   // Cyber Gachapon cartridges (Owner 2026-11-02): tap one to load it for this
   // hunt, tap it again to put it back in the bag. Hidden while none are held.
@@ -556,7 +557,7 @@ export function createHuntLoadoutView({ root, source }) {
   const entryStatus = element("p", "cm-vs2-status");
   entryStatus.setAttribute("role", "status");
   entryStatus.hidden = true;
-  body.append(gatePlate, equipmentList, pluginList, cartridgeList, entryStatus);
+  body.append(gatePlate, equipmentList, cartridgeList, entryStatus);
   const evidence = developerOnly(mode, "Five equipment classes and four plugin positions are ROM_VERIFIED. Native item and plugin effects use the existing Hunt runtime. The empty-loadout confirmation rule remains PRODUCT_AUTHORED; individual icon parity is incomplete.");
   if (evidence) body.append(evidence);
 
@@ -567,7 +568,6 @@ export function createHuntLoadoutView({ root, source }) {
   begin.addEventListener("click", () => { void source.intents.beginHunt(); });
 
   const classRows = new Map();
-  const pluginRows = new Map();
   const cartridgeButtons = new Map();
 
   function renderCartridges(slots = []) {
@@ -652,45 +652,6 @@ export function createHuntLoadoutView({ root, source }) {
     }
   }
 
-  function renderPlugins(block) {
-    for (const position of block.selectedPlugins) {
-      let row = pluginRows.get(position.position);
-      if (!row) {
-        row = element("div", "cm-vs2-loadout__row");
-        row.dataset.pluginPosition = String(position.position);
-        const label = element("span", "cm-vs2-loadout__label", uiText("外掛 {n}", { n: position.position + 1 }));
-        const options = element("div", "cm-vs2-loadout__options");
-        row.append(label, options);
-        pluginRows.set(position.position, { row, options, buttons: new Map() });
-        pluginList.append(row);
-        row = pluginRows.get(position.position);
-      }
-      if (block.availablePlugins.length === 0) {
-        row.options.replaceChildren(element("span", "cm-vs2-loadout__empty", "尚未持有"));
-        continue;
-      }
-      for (const plugin of block.availablePlugins) {
-        let button = row.buttons.get(plugin.itemId);
-        if (!button) {
-          button = element("button", "cm-vs2-loadout__option");
-          button.type = "button";
-          button.dataset.itemId = plugin.itemId;
-          appendEquipmentIcon(button, plugin.itemId);
-          button.append(element("span", "cm-vs2-loadout__name", plugin.displayName));
-          button.addEventListener("click", () => {
-            const current = source.getFrame().huntLoadout.selectedPlugins[position.position];
-            source.intents.fitPlugin(position.position, current?.itemId === plugin.itemId ? null : plugin.itemId);
-          });
-          row.buttons.set(plugin.itemId, button);
-          row.options.append(button);
-        }
-        const isFitted = position.itemId === plugin.itemId;
-        button.dataset.selected = String(isFitted);
-        button.setAttribute("aria-pressed", String(isFitted));
-      }
-    }
-  }
-
   function render(frame) {
     const block = frame.huntLoadout;
     if (!block) return;
@@ -701,7 +662,6 @@ export function createHuntLoadoutView({ root, source }) {
       const selected = block.selectedEquipment.find((slot) => slot.equipmentClass === entry.equipmentClass);
       renderClass(entry, selected);
     }
-    renderPlugins(block);
     renderCartridges(block.gachaCartridges ?? []);
     begin.disabled = !block.canBegin;
     const admissionMessage = gateAdmissionMessage(block.admission);
@@ -717,7 +677,6 @@ export function createHuntLoadoutView({ root, source }) {
     render,
     dispose() {
       classRows.clear();
-      pluginRows.clear();
       cartridgeButtons.clear();
       root.replaceChildren();
       root.className = "";

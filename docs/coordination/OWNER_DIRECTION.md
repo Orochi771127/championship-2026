@@ -1,5 +1,14 @@
 # Championship Owner Direction
 
+<!-- record-id: HUNT_GATE_FEES_20261221 -->
+## 2026-12-21 — Four hunt gates cost less to enter
+
+Owner: 「狩獵場門票價格你覺得要不要調整你幫我看啊…為什麼都要問我」. The price is the economy task's call.
+
+- 礦坑 500 (was 830), 火山 900 (was 1,350), 綠洲 1,000 (was 2,800), 遺跡 1,200 (was 4,000) Bits. The other twelve gates keep the cartridge's fee.
+- Reason: a hunt is 60 seconds and pays almost no Bits; on the day these gates open, one hunt now costs at most about 15 minutes of play instead of up to 49.
+- `gate-table.r1.json` keeps the cartridge's fees. Contract: `docs/contracts/championship/HUNT_GATE_FEES_20261221.json`.
+
 <!-- record-id: REWARD_LOOPHOLES_20261221 -->
 ## 2026-12-21 — A tournament pays once; every repeatable win ticket shares one daily ten
 

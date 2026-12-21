@@ -17,16 +17,16 @@ const cages=JSON.parse(fs.readFileSync('docs/contracts/championship/raising-home
 const FRAME=1000*560190/33513982;
 const ROPE=HUNT_EQUIPMENT_ITEMS.find(i=>i.equipmentClass==='ROPE');
 
-async function huntWithRope(){
+async function huntWithRope(rope=ROPE){
   const saved=new Map(),storage={getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v),removeItem:k=>saved.delete(k)};
   // These cases script one lassoed partner; HUNT_SPAWN_SPREAD_20261110 groups same-species partners close enough
   // for one loop to bind two, so the fixture keeps the native entry positions.
   const app=createChampionshipStandaloneApp({storage,catalog,cages,rngClock:()=>({hour:13,minute:20,second:50}),
-    huntStartingInventory:[{itemId:ROPE.itemId,quantity:1},{itemId:HUNT_MEMORY_CARDS[0].itemId,quantity:1}],huntSpawnSpread:false,
+    huntStartingInventory:[{itemId:rope.itemId,quantity:1},{itemId:HUNT_MEMORY_CARDS[0].itemId,quantity:1}],huntSpawnSpread:false,
     // ...and the native head count (HUNT_HERDS_20261117), so the scripted partner is the one these cases were written on.
     huntHerds:false});
   await app.newGame();app.openGate();app.selectGate(app.getGates().find(g=>g.biomeId==='Grass').gateId);app.confirmGate();
-  app.selectHuntEquipment('ROPE',ROPE.itemId);await app.beginHunt();
+  app.selectHuntEquipment('ROPE',rope.itemId);await app.beginHunt();
   const runtime=app.getHuntRuntime();assert.equal(runtime.selectTool('ROPE'),true);
   return {app,runtime};
 }
@@ -39,8 +39,8 @@ function lasso(runtime,target){
   for(let i=1;i<=40;i++){const a=i/36*Math.PI*2;runtime.toolPointerMove(cx+Math.cos(a)*r,cy+Math.sin(a)*r);tick(runtime);}
   runtime.toolPointerUp(cx+r,cy);tick(runtime,30);
 }
-async function boundPartner(){
-  const hunt=await huntWithRope();
+async function boundPartner(rope=ROPE){
+  const hunt=await huntWithRope(rope);
   for(const candidate of hunt.runtime.getWildCreatures()){
     const now=wild(hunt.runtime,candidate.wildId);if(!now)continue;
     lasso(hunt.runtime,now);
@@ -61,7 +61,9 @@ test('the hunt screen builds no ??? target card and no tap-to-inspect capsule',(
 
 test('the original pull: a press away from the bound partner does not pull; a touch on it pulls it down for the hand',async()=>{
   // HUNT_ROPE_ORIGINAL_20261111 (Owner): replaces the 2026-11-03 press-anywhere pull.
-  const {app,runtime,wildId:first}=await boundPartner();
+  // The sturdiest basic rope (1020 wear): this case is about where a pull starts and that pulls wear a partner
+  // down, not about a rope snapping (since HUNT_WILD_FLEE_20261221 a partner that snaps free runs for a cave).
+  const {app,runtime,wildId:first}=await boundPartner(HUNT_EQUIPMENT_ITEMS.find(i=>i.itemId==='championship:2026:hunt-item:rope-iii'));
   let wildId=first;
   try{
     let start=wild(runtime,wildId);assert.equal(start.bound,true);
@@ -69,7 +71,7 @@ test('the original pull: a press away from the bound partner does not pull; a to
     runtime.toolPointerDown(fx,fy);
     assert.notEqual(runtime.getToolState().rope?.wildId,wildId,'a press 300 px away takes no hold');
     runtime.toolPointerUp(fx,fy);tick(runtime,2);
-    let pulls=0;
+    let pulls=0,last=null;
     while(wild(runtime,wildId)?.currentHp>0&&pulls<20){
       const now=wild(runtime,wildId);if(!now)break;
       if(!now.bound){lasso(runtime,now);continue;}
@@ -79,9 +81,16 @@ test('the original pull: a press away from the bound partner does not pull; a to
       const held=runtime.getToolState().rope?.wildId;
       assert.ok(held&&wild(runtime,held)?.bound,'a touch on a bound partner takes hold of it');
       if(held!==wildId){wildId=held;start=wild(runtime,wildId);}
-      // 120 world px = 60 native px from its rope anchor: the original's 40-80 px pull band.
-      for(let i=0;i<60&&runtime.getToolState().rope;i++){const q=wild(runtime,wildId);runtime.toolPointerMove(q.worldX+120,q.worldY-10);tick(runtime);}
-      const q=wild(runtime,wildId);runtime.toolPointerUp(q.worldX+120,q.worldY-10);tick(runtime,20);pulls++;
+      // 120 world px = 60 native px from its rope anchor: the original's 40-80 px pull band, which wears it down
+      // but does not move it. Since HUNT_WILD_FLEE_20261221 a bound partner really runs for a cave, so the finger
+      // holds still against the way it ran, and when it is on the run, pulls hard (>= 80 native px), which drags it
+      // back: a player's tug of war.
+      const at=wild(runtime,wildId),drift=last?[at.worldX-last[0],at.worldY-last[1]]:[0,0],run=Math.hypot(...drift);
+      const away=run>4?[-drift[0]/run,-drift[1]/run]:[1,0],reach=run>4?180:120;
+      const hold=[at.worldX+away[0]*reach,at.worldY-10+away[1]*reach];
+      for(let i=0;i<60&&runtime.getToolState().rope&&wild(runtime,wildId);i++){runtime.toolPointerMove(...hold);tick(runtime);}
+      runtime.toolPointerUp(...hold);tick(runtime,20);pulls++;
+      const after=wild(runtime,wildId);if(after)last=[after.worldX,after.worldY];
     }
     for(let i=0;i<600&&wild(runtime,wildId)?.state!=='HAND_READY';i++)tick(runtime);
     const end=wild(runtime,wildId);
