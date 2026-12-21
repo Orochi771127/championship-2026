@@ -358,14 +358,15 @@ function ROSTER_LEARNSETS() {
   }
   // Every move of an element stays learnable by somebody: a move no learnset reached (support moves sit at the end of
   // the turn) joins the pool of a partner of that element whose body can do it, turned by move.
-  const reached = new Set([...built.values()].flatMap(kit => kit.pool));
+  // Reached counts per element: a borrowed copy on another element's partner leaves the move's own element without it.
+  const reached = new Set([...built.values()].flatMap(kit => kit.pool.map(id => `${kit.element}|${id}`)));
   for (const move of COVER_SKILLS.concat(PB324_MOVES.filter(m => !m.ultimate && !(m.power > 0)))) {
-    if (reached.has(move.id)) continue;
+    if (reached.has(`${move.element}|${move.id}`)) continue;
     const keys = [...built.keys()].filter(key => built.get(key).element === move.element && pb324FitsBody(Number(key.split('|')[0]), move.id));
     if (!keys.length) continue;
     const key = keys[spin(Number(move.id.slice(3)), 11, keys.length)], kit = built.get(key);
     built.set(key, Object.freeze({ ...kit, pool: Object.freeze([...kit.pool, move.id]) }));
-    reached.add(move.id);
+    reached.add(`${move.element}|${move.id}`);
   }
   return (rosterLearnsets = built);
 }
