@@ -3765,7 +3765,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           damageNumber(event.x, event.y - 56, event.amount, blocked ? 0xadb5bf : event.guarded ? 0xffe08a : 0xffffff,
             state.relayRules === 'pb' && event.contact?.actionId != null ? `R:${event.contact.actionId}` : null,blocked);
           if (bossArt) {
-            if (!blocked && !event.guarded && event.amount > 0 && event.contact) bossContact(false);
+            // Review of PR 573: one hold per blow, so the quick strikes of a beam, combo or pulse keep moving; and a chip
+            // on a boss in mid-move (it plays the guarded clink outside the lamp and oath fields) gets a light shake only.
+            const armored = MAP.battleFieldId !== lampField && MAP.battleFieldId !== oathField && state.relay?.boss?.action !== 'REST';
+            if (!blocked && !event.guarded && event.amount > 0 && event.contact) {
+              if (armored || event.contact.final === false) { if (!reducedMotion) camera.addTrauma(.12); }
+              else bossContact(false);
+            }
             break;
           }
           const struckR = struckAt((state.rivals ?? []).find(r => r.id === event.contact?.targetId) ?? (state.rivals ?? []).find(r => Math.hypot(r.x - event.x, r.y - event.y) < 2), event.x, event.y);
