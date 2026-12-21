@@ -386,6 +386,12 @@ export function createChampionshipCloudService({
     async ladderOpponents(limit = 3) { const a = await adapter(); await identityFor(); return a.pickLadderOpponents(limit); },
     async roomAdapter() { const a = await adapter(); await identityFor(); return a; },
     async deleteMyData() { const a = await adapter(); const out = await a.deleteMyData(); if (out?.ok !== false) forgetAccount(); return out; },
+    /** Paid goods: the card form for one product, or { ok:false, reason }. Never signs a guest in. */
+    async startCheckout(product) { const a = await adapter(); return a.startCheckout(product); },
+    /** Paid orders of the account signed in now ([] for none or a guest). Throws { reason } when offline. */
+    async paidPurchases() { const a = await adapter(); return a.paidPurchases(); },
+    /** One of this account's orders by trade number ({ trade_no, product_key, environment, status }) or null. */
+    async purchaseOrder(tradeNo) { const a = await adapter(); return a.purchaseOrder?.(tradeNo) ?? null; },
 
     /** Adapters for the existing future-systems ports (futureSystemsPort.js). */
     cloudAdapter() {

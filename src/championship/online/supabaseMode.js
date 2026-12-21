@@ -201,6 +201,28 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
       };
     },
     async deleteMyData() { return rpc("delete_my_online_data"); },
+    /** Paid goods (Owner 2026-12-21): the ECPay card form for one product; the server sets the price. */
+    async startCheckout(product) {
+      try {
+        const { data, error } = await client.functions.invoke("ecpay-checkout", { body: { product } });
+        if (!error) return data;
+        let reason = "NETWORK";
+        try { reason = (await error.context?.json?.())?.reason ?? reason; } catch { /* not JSON */ }
+        return Object.freeze({ ok: false, reason });
+      } catch (error) { return failure(error); }
+    },
+    /** This account's paid orders (the owner-only rows of purchase_orders). */
+    async paidPurchases() {
+      const { data, error } = await client.from("purchase_orders").select("trade_no,product_key,amount,environment,status,paid_at").eq("status", "paid");
+      if (error) throw Object.assign(new Error(error.message), { reason: "NETWORK" });
+      return Array.isArray(data) ? data : [];
+    },
+    /** One of this account's orders by trade number (owner-only, the granted columns), or null: tells a late notice from a failed or duplicate payment. */
+    async purchaseOrder(tradeNo) {
+      const { data, error } = await client.from("purchase_orders").select("trade_no,product_key,environment,status").eq("trade_no", tradeNo).maybeSingle();
+      if (error) throw Object.assign(new Error(error.message), { reason: "NETWORK" });
+      return data ?? null;
+    },
     dispose() { try { client.removeAllChannels?.(); } catch { /* fine */ } }
   });
 }

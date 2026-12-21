@@ -19,6 +19,7 @@ import { deepFreeze } from "../contracts/championshipContracts.js";
 
 const ART = "assets/production/items/ranch-automation-r1/";
 export const FOUNDER_PACK_ART = `${ART}founder_pack_160.webp`;
+export const LAND_PACK_ART = `${ART}land_pack_160.webp`;
 export const FOUNDER_FRAME_ART = "assets/production/ui/brag-card-frames-r1/founder-thumb_240.webp";
 
 export const AUTOMATION_MODULES = Object.freeze({ CLEAN: "AUTO_CLEAN", FEED: "AUTO_FEED" });

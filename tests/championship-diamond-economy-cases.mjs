@@ -15,7 +15,7 @@ import {GACHA_AUTOMATION_SHARE, GACHA_CHIPS, automationForgePlan, claimGachaBund
   setGachaBondCarry} from '../src/championship/gacha/cyberGacha.js';
 import {AUTOMATION_ITEMS, AUTOMATION_RECIPES, AUTOMATION_RULES, autoFeedAffection, automationEffectLines, cageAutomation,
   royalCopiesByDefinition, royalSleepBonus, royalTotal} from '../src/championship/gacha/ranchAutomation.js';
-import {DIAMOND_REWARDS, FOUNDER_PACK, LAND_EXPANSION, dueDiamondMilestones, founderPackUnlocked, landExpansionTier, landExpansionPrice,
+import {DIAMOND_REWARDS, FOUNDER_PACK, FOUNDER_PAID_PACK, LAND_EXPANSION, LAND_FULL_PACK, dueDiamondMilestones, founderPackUnlocked, landExpansionTier, landExpansionPrice,
   landMemoryBonusG} from '../src/championship/gacha/diamondRewards.js';
 import {PRODUCT_CAGE_CHANNEL_OVERRIDES, getCageTraining, productCageChannels} from '../src/championship/cage/cageEffects.js';
 import {cageUiSummary} from '../src/championship/presentation/cageUiArt.js';
@@ -490,4 +490,112 @@ test('every new string has all four translations and the gachapon stays emoji-fr
     }
   }
   assert.ok(GACHA_CHIPS.length > 0);
+});
+
+test('app: the founder box on sale (Owner 2026-12-21, choice A) holds no diamonds or tickets, is delivered once and closes the free claim', async () => {
+  assert.equal(FOUNDER_PAID_PACK.priceTwd, 199);
+  assert.equal(FOUNDER_PAID_PACK.diamonds, undefined, 'no prepaid points in a paid box');
+  assert.equal(FOUNDER_PAID_PACK.tickets, undefined);
+  assert.deepEqual(FOUNDER_PAID_PACK.items, FOUNDER_PACK.items, 'the same two cores as the free box');
+  const h = harness();
+  const app = h.make();
+  try {
+    await app.newGame();
+    app.setBattleBadges([0]);
+    assert.equal(app.getFounderPack().sale, null, 'no sale until main.js opens payments');
+    app.setFounderSale({priceTwd: FOUNDER_PAID_PACK.priceTwd, seller: {name: 'n', address: 'a', email: 'e@x'}});
+    const view = app.getFounderPack();
+    assert.equal(view.sale.priceTwd, 199);
+    assert.equal(view.diamonds, 0); assert.equal(view.tickets, 0);
+    assert.equal(view.available, true);
+    assert.equal(app.claimFounderPack().reason, 'FOUNDER_PACK_ON_SALE', 'the free claim is gone where the box is sold');
+    assert.equal(app.deliverPurchase('founder:unknown').reason, 'PRODUCT_UNKNOWN');
+    const ticketsBefore = app.getCyberGachaFrame().tickets, diamondsBefore = app.getCageEditFrame().testDiamonds;
+    const first = app.deliverPurchase(FOUNDER_PAID_PACK.product);
+    assert.equal(first.delivered, true);
+    const items = Object.fromEntries(app.getCyberGachaFrame().automation.map(i => [i.id, i.owned]));
+    assert.equal(items['auto:feed-core'], 1); assert.equal(items['auto:clean-core'], 1);
+    assert.equal(app.getCyberGachaFrame().tickets, ticketsBefore, 'no tickets');
+    assert.equal(app.getCageEditFrame().testDiamonds, diamondsBefore, 'no diamonds');
+    assert.ok(h.saved().progression.cyberGacha.claimed.includes(FOUNDER_PAID_PACK.key), 'saved at once');
+    assert.equal(app.hasFounderFrame(), true);
+    assert.equal(app.getBragCardFrame(), 'FOUNDER_GOLD');
+    assert.equal(app.deliverPurchase(FOUNDER_PAID_PACK.product).delivered, false, 'a replay or a second look adds nothing');
+    assert.equal(Object.fromEntries(app.getCyberGachaFrame().automation.map(i => [i.id, i.owned]))['auto:feed-core'], 1);
+    assert.equal(app.getFounderPack().claimed, true); assert.equal(app.getFounderPack().available, false);
+    app.setFounderSale(null);
+    assert.equal(app.claimFounderPack().reason, 'ALREADY_CLAIMED', 'a bought box is never claimed free afterwards');
+  } finally { await app.dispose(); }
+});
+
+test('app: a free founder box already claimed counts as owned when the sale opens', async () => {
+  const h = harness();
+  const app = h.make();
+  try {
+    await app.newGame();
+    app.setBattleBadges([0]);
+    assert.equal(app.claimFounderPack().ok, true);
+    app.setFounderSale({priceTwd: 100, seller: {}});
+    assert.equal(app.getFounderPack().claimed, true);
+    assert.equal(app.getFounderPack().available, false, 'nobody pays for a box they hold');
+  } finally { await app.dispose(); }
+});
+
+test('app: the full-land pack (Owner 2026-12-21, NT$599) opens every closed land step at once, costs no diamonds, arrives once', async () => {
+  assert.equal(LAND_FULL_PACK.priceTwd, 599);
+  const h = harness();
+  let app = h.make();
+  try {
+    await app.newGame();
+    assert.equal(app.getLandPack(), null, 'no card where payments are closed');
+    app.setFounderSale({priceTwd: FOUNDER_PAID_PACK.priceTwd, seller: {}});
+    const view = app.getLandPack();
+    assert.deepEqual([view.before, view.after, view.memoryG, view.available, view.owned, view.full], [20, 100, 64, true, false, false]);
+    assert.equal(view.priceTwd, 599, 'the card names its own price, not the founder box\'s');
+    assert.equal(app.getCyberGachaFrame().landPack.key, LAND_FULL_PACK.key, 'the shop frame carries the card');
+    const diamonds = app.getCageEditFrame().testDiamonds;
+    const out = app.deliverPurchase(LAND_FULL_PACK.product);
+    assert.deepEqual([out.ok, out.delivered, out.before, out.after], [true, true, 20, 100]);
+    const frame = app.getCageEditFrame();
+    assert.equal(frame.land.capacity, 100); assert.equal(frame.land.max, true); assert.equal(frame.land.memoryBonusG, 64);
+    assert.equal(frame.testDiamonds, diamonds, 'no diamonds taken');
+    assert.deepEqual([frame.landExpansion.paid, frame.landExpansion.before, frame.landExpansion.after], [true, 20, 100], 'the board plays the wave');
+    const saved = h.saved();
+    assert.ok(saved.progression.cyberGacha.claimed.includes(LAND_FULL_PACK.key), 'saved at once');
+    assert.equal(saved.cageEdit.gridAccess.testUnlockedRows.length, 8);
+    assert.equal(saved.flags.friendsPlaytest.purchases.length, 8);
+    assert.equal(saved.flags.friendsPlaytest.diamonds, diamonds);
+    assert.equal(app.deliverPurchase(LAND_FULL_PACK.product).delivered, false, 'a replay or a second device adds nothing');
+    assert.deepEqual([app.getLandPack().owned, app.getLandPack().available], [true, false]);
+    await app.dispose();
+    app = h.make();
+    await app.continueGame();
+    assert.equal(app.getCageEditFrame().land.capacity, 100, 'reload keeps the land');
+  } finally { await app.dispose(); }
+});
+
+test('app: the full-land pack counts land already bought, and a ranch at 100 cells cannot buy it', async () => {
+  const h = harness();
+  const app = h.make();
+  try {
+    await app.newGame();
+    app.openCageEdit();
+    assert.equal(app.expandRanchLand().ok, true); assert.equal(app.expandRanchLand().ok, true);
+    app.setFounderSale({priceTwd: 199, seller: {}});
+    assert.deepEqual([app.getLandPack().before, app.getLandPack().memoryG], [40, 48], 'the sheet shows the land now');
+    const diamonds = app.getCageEditFrame().testDiamonds;
+    assert.equal(app.deliverPurchase(LAND_FULL_PACK.product).after, 100);
+    assert.equal(app.getCageEditFrame().testDiamonds, diamonds);
+    const h2 = harness();
+    const full = h2.make();
+    await full.newGame();
+    full.openCageEdit();
+    for (let i = 0; i < 8; i += 1) full.expandRanchLand();
+    full.setFounderSale({priceTwd: 199, seller: {}});
+    assert.deepEqual([full.getLandPack().full, full.getLandPack().available], [true, false]);
+    const late = full.deliverPurchase(LAND_FULL_PACK.product);
+    assert.deepEqual([late.ok, late.reason], [false, 'LAND_ALREADY_FULL'], 'an order that arrives after the land filled up opens nothing');
+    assert.equal(h2.saved().progression.cyberGacha.claimed.includes(LAND_FULL_PACK.key), false, 'and uses nothing up');
+    await full.dispose();
+  } finally { await app.dispose(); }
 });

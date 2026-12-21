@@ -5,13 +5,13 @@ import {habitatMatch,speciesTaxonomy} from '../contracts/speciesTaxonomy.js';
 import {GACHA_CHIPS,GACHA_METALS,GACHA_GOODS,GACHA_PITY_MAX,GACHA_MACHINES,GACHA_BLOODLINES,getGachaChip,getGachaMetal,getGachaGoods,gachaRarityRank,
   grantGachaWelcome,grantGachaTickets,grantWinTickets,GACHA_STACK_CAP,pullCyberGacha,claimGachaPity,autoFillSynthesizer,synthesizeGachaMetal,applyGachaBoost,metalUseEffect,
   inscribesBloodline,catalystRarityForGeneration,spendGachaItem,fuseGachaShards,shardFusionTarget,GACHA_SHARD_FUSION_COST,settleGachaBattleWin,takeArmedHuntChips,gachaBloodlineOf,claimGachaReward} from '../gacha/cyberGacha.js';
-import { grantFriendsPlaytestCoins, migrateFriendsPlaytestDiamonds, normalizeFriendsPlaytestState, purchaseTestRanchRow, creditTestDiamonds, productDiamondWallet } from './friendsPlaytestPolicy.js';
+import { grantFriendsPlaytestCoins, migrateFriendsPlaytestDiamonds, normalizeFriendsPlaytestState, purchaseTestRanchRow, grantTestRanchRows, creditTestDiamonds, productDiamondWallet } from './friendsPlaytestPolicy.js';
 import {recordGachaClaims,automationForgePlan,forgeAutomationItem,deployAutomationCore,tickAutomationRuns,settleRanchAutomation,
   setGachaBondCarry,claimGachaBundle,grantGachaAutomation} from '../gacha/cyberGacha.js';
 import {AUTOMATION_ITEMS,AUTOMATION_RECIPES,AUTOMATION_RULES,getAutomationItem,cageAutomation,royalTotal,autoFeedAffection,royalSleepBonus,
-  coreModules,FOUNDER_FRAME_ART,FOUNDER_PACK_ART} from '../gacha/ranchAutomation.js';
+  coreModules,FOUNDER_FRAME_ART,FOUNDER_PACK_ART,LAND_PACK_ART} from '../gacha/ranchAutomation.js';
 import {AUTO_CARE_RULES,createCleanerBot,stepCleanerBot,cleanerCuriosity,stepCleanerRider,createFeederTower,stepFeederTower,machineHome} from '../raising/autoCareMachines.js';
-import {LAND_EXPANSION,DIAMOND_REWARDS,FOUNDER_PACK,diamondRewardKey,dueDiamondMilestones,landExpansionTier,landExpansionPrice,landMemoryBonusG,
+import {LAND_EXPANSION,DIAMOND_REWARDS,FOUNDER_PACK,FOUNDER_PAID_PACK,LAND_FULL_PACK,diamondRewardKey,dueDiamondMilestones,landExpansionTier,landExpansionPrice,landMemoryBonusG,
   founderPackUnlocked} from '../gacha/diamondRewards.js';
 import { planOnlineBindReward } from './onlineBindRewardPolicy.js';
 import {GACHA_PERSONALITY_CHOICES,GACHA_TICKET_PRIZE,getGachaBitsBag,disarmGachaItem,useGachaChipNow,huntMinutesToSeconds} from '../gacha/cyberGacha.js';
@@ -552,6 +552,8 @@ export function createChampionshipStandaloneApp({
   // each machine's seconds left), the robots leaving after their hour, and the run clock's carry.
   let autoCare={ground:null,cleaners:new Map(),feeders:new Map(),retiring:[],runCarry:0,saveCarry:0,wasteKeys:new WeakMap(),wasteSerial:0};
   let lastDiamondRewards=Object.freeze([]);
+  // Owner 2026-12-21: the founder box on sale where payments are open (main.js sets it); null = the free playtest claim.
+  let founderSale=null;
   let lastLandExpansion=null;
   // OWNER_APPROVED_ADAPTATION 2026-11-02: burst evolution unlocks per partner (STAGE_REDESIGN_BURST_20261102).
   let burstEvolution=null;
@@ -2341,11 +2343,56 @@ export function createChampionshipStandaloneApp({
     lastDiamondRewards=Object.freeze(fresh.map(entry=>Object.freeze({...entry,serial:++automationSerial})));
     return Object.freeze({ok:true,granted:credit.granted,diamonds:friendsPlaytest.diamonds,rewards:lastDiamondRewards});
   }
+  /** Either founder box in the ledger: the free playtest claim or the one bought. */
+  function founderOwned(){const claimed=gachaState().claimed;return claimed.includes(FOUNDER_PACK.key)||claimed.includes(FOUNDER_PAID_PACK.key);}
   function founderPackView(){
-    const claimed=gachaState().claimed.includes(FOUNDER_PACK.key),unlocked=founderPackUnlocked({medals:battleBadgesValue});
-    return Object.freeze({key:FOUNDER_PACK.key,art:FOUNDER_PACK_ART,diamonds:FOUNDER_PACK.diamonds,tickets:FOUNDER_PACK.tickets,
-      items:Object.freeze(FOUNDER_PACK.items.map(([id,quantity])=>Object.freeze({id,quantity,name:getAutomationItem(id).name,art:getAutomationItem(id).art}))),
-      frame:FOUNDER_PACK.frame,frameArt:FOUNDER_FRAME_ART,unlock:FOUNDER_PACK.unlock,unlocked,claimed,available:Boolean(friendsPlaytest)&&unlocked&&!claimed});
+    const claimed=founderOwned(),itemsOf=list=>Object.freeze(list.map(([id,quantity])=>Object.freeze({id,quantity,name:getAutomationItem(id).name,art:getAutomationItem(id).art})));
+    // Where payments are open the box is bought (no diamonds, no tickets) and the free claim is gone.
+    if(founderSale)return Object.freeze({key:FOUNDER_PAID_PACK.key,art:FOUNDER_PACK_ART,diamonds:0,tickets:0,items:itemsOf(FOUNDER_PAID_PACK.items),
+      frame:FOUNDER_PAID_PACK.frame,frameArt:FOUNDER_FRAME_ART,sale:founderSale,unlocked:true,claimed,available:!claimed});
+    const unlocked=founderPackUnlocked({medals:battleBadgesValue});
+    return Object.freeze({key:FOUNDER_PACK.key,art:FOUNDER_PACK_ART,diamonds:FOUNDER_PACK.diamonds,tickets:FOUNDER_PACK.tickets,items:itemsOf(FOUNDER_PACK.items),
+      frame:FOUNDER_PACK.frame,frameArt:FOUNDER_FRAME_ART,sale:null,unlock:FOUNDER_PACK.unlock,unlocked,claimed,available:Boolean(friendsPlaytest)&&unlocked&&!claimed});
+  }
+  /**
+   * The full-land pack (Owner 2026-12-21, NT$599): sold only where payments are open. It shows the land now and
+   * what it becomes; a ranch already at 100 cells, or one that bought it, cannot buy it.
+   */
+  function landPackView(){
+    if(!founderSale)return null;
+    const land=cageEdit?landView(cageEdit.getFrame(...cageEditArgs())):null;
+    const owned=gachaState().claimed.includes(LAND_FULL_PACK.key),full=Boolean(land?.max);
+    const steps=land?Math.max(0,land.tiers-land.tier):0;
+    return Object.freeze({key:LAND_FULL_PACK.key,art:LAND_PACK_ART,sale:founderSale,priceTwd:LAND_FULL_PACK.priceTwd,before:land?.capacity??null,after:land?.cap??null,
+      memoryG:steps*LAND_EXPANSION.memoryGPerTier,owned,full,available:Boolean(land&&friendsPlaytest)&&!owned&&!full});
+  }
+  /**
+   * Opens every land row still closed, at no diamond cost, in the same save as the ledger key. Land that is already
+   * full (filled with diamonds on another device before the order arrived) uses nothing up: support refunds it.
+   */
+  function deliverLandPack(){
+    const bundle=claimGachaBundle(gachaState(),{key:LAND_FULL_PACK.key});
+    if(!bundle.ok)return Object.freeze({ok:true,delivered:false,product:LAND_FULL_PACK.product});
+    if(!cageEdit||!friendsPlaytest)return gachaRefusal('RANCH_NOT_READY');
+    const editor=requireCageEdit(),frame=editor.getFrame(...cageEditArgs()),land=landView(frame);
+    if(!land)return gachaRefusal('RANCH_NOT_READY');
+    const rows=(frame.productGrid?.landRows??[]).map(entry=>entry.row);
+    if(!rows.length)return gachaRefusal('LAND_ALREADY_FULL');
+    const granted=grantTestRanchRows(friendsPlaytest,rows);
+    if(!granted.ok)return gachaRefusal(granted.reason);
+    const candidate=createCageEditRuntime({snapshot:editor.toSave(),publicTestGrid:true,initialTamerRank:tamerRank()});
+    for(const row of granted.added)candidate.applyTestRowPurchase(row,...cageEditArgs(),0);
+    storeNativeRaisingPositions();storeNativeRaisingHome();
+    const status=savePort.save({...liveSaveRequest(revision+1),cyberGacha:bundle.state,friendsPlaytest:granted.state,cageEdit:candidate.toSave()});
+    if(status.phase!=='SAVED'){savePort.discardPendingWrite();return gachaRefusal('SAVE_FAILED');}
+    cyberGacha=bundle.state;friendsPlaytest=granted.state;
+    for(const row of granted.added)editor.applyTestRowPurchase(row,...cageEditArgs(),0);
+    revision+=1;
+    const after=landView(editor.getFrame(...cageEditArgs()))?.capacity??land.capacity;
+    // The gold hex wave plays the next time the land board opens (hexWorldEditor reads landExpansion).
+    if(after>land.capacity)lastLandExpansion=Object.freeze({serial:++automationSerial,before:land.capacity,after,row:granted.added.at(-1)??null,tier:landExpansionTier(after),paid:true});
+    raisingActors.clear();initializeNativeRaisingHome();
+    return Object.freeze({ok:true,delivered:true,product:LAND_FULL_PACK.product,before:land.capacity,after});
   }
   /** The rope colour an emergency bundle refills: the rope in hand, else the best colour ever held. */
   function emergencyRopeFamily(itemId){
@@ -5190,7 +5237,7 @@ export function createChampionshipStandaloneApp({
             recipe:recipe?Object.freeze({chips:recipe.chips,shards:recipe.shards,ready:plan.ok,reason:plan.ok?null:plan.reason}):null});
         }),
         cages:automationCageList(state),
-        diamondRewards:pendingDiamondMilestones(),lastDiamondRewards,founder:founderPackView()});
+        diamondRewards:pendingDiamondMilestones(),lastDiamondRewards,founder:founderPackView(),landPack:landPackView()});
     },
 
     /** Forge one automation item from its fixed recipe (the furnace's pity path). */
@@ -5227,9 +5274,12 @@ export function createChampionshipStandaloneApp({
     getDiamondRewards(){return Object.freeze({pending:pendingDiamondMilestones(),last:lastDiamondRewards});},
     /** The founder box (fixed contents, no randomness): free once in the playtest after a first tournament medal. */
     getFounderPack(){return session?founderPackView():null;},
+    /** The full-land pack's card: null where payments are closed. */
+    getLandPack(){return session?landPackView():null;},
     claimFounderPack(){
       requireSession();
       const view=founderPackView();
+      if(view.sale)return gachaRefusal('FOUNDER_PACK_ON_SALE');
       if(!friendsPlaytest)return gachaRefusal('NO_DIAMOND_WALLET');
       if(view.claimed)return gachaRefusal('ALREADY_CLAIMED');
       if(!view.unlocked)return gachaRefusal('FOUNDER_PACK_LOCKED');
@@ -5239,6 +5289,28 @@ export function createChampionshipStandaloneApp({
       if(!commitGacha({state:bundle.state,friends:credit.state}))return gachaRefusal('SAVE_FAILED');
       return gachaReceipt({ok:true,kind:'FOUNDER',diamonds:credit.granted,tickets:FOUNDER_PACK.tickets,
         prizes:FOUNDER_PACK.items.map(([id,quantity])=>gachaPrizeView({kind:'AUTOMATION',id,rarity:getAutomationItem(id).rarity,quantity}))});
+    },
+    /** main.js opens the sale only where payments are open ({ priceTwd, seller }); null keeps the playtest's free claim. */
+    setFounderSale(sale){
+      founderSale=sale&&Number.isSafeInteger(sale.priceTwd)&&sale.priceTwd>0?Object.freeze({priceTwd:sale.priceTwd,seller:Object.freeze({...(sale.seller??{})})}):null;
+      if(session)publishScreens();
+    },
+    /** A paid order's goods, once: the ledger key keeps a replay or a second device from adding the cores again. */
+    deliverPurchase(product){
+      requireSession();
+      const key=product===LAND_FULL_PACK.product?LAND_FULL_PACK.key:product===FOUNDER_PAID_PACK.product?FOUNDER_PAID_PACK.key:null;
+      if(!key)return gachaRefusal('PRODUCT_UNKNOWN');
+      // Already in this save: nothing to wait for, whatever screen is open.
+      if(gachaState().claimed?.includes(key))return Object.freeze({ok:true,delivered:false,product});
+      // The guards every save path uses: a delivery waits out a tutorial step, a battle, a hunt until its catch is home,
+      // a day change, an evolution or an open letter (the purchase looks again a minute later).
+      if(tutorialBaseline||battleTransactionActive||huntCommitActive||battleEconomy.active||huntRuntime||this.hasRaisingPresentation())return gachaRefusal('BUSY');
+      if(product===LAND_FULL_PACK.product){const out=deliverLandPack();if(out.delivered)publishScreens();return out;}
+      const bundle=claimGachaBundle(gachaState(),{key:FOUNDER_PAID_PACK.key,items:FOUNDER_PAID_PACK.items,tickets:0});
+      if(!bundle.ok)return Object.freeze({ok:true,delivered:false,product});
+      if(!commitGacha({state:bundle.state}))return gachaRefusal('SAVE_FAILED');
+      publishScreens();
+      return Object.freeze({ok:true,delivered:true,product});
     },
     /** Automation items into the bag (loopback QA and future grants), saved at once. */
     grantAutomationItem(itemId,quantity=1,reason='REWARD'){
@@ -5250,7 +5322,7 @@ export function createChampionshipStandaloneApp({
       return Object.freeze({ok:true,itemId,quantity,reason});
     },
     /** Whether the player holds the founder box, and the frame its owner's brag card wears (null: the plain card). */
-    hasFounderFrame(){return Boolean(cyberGacha?.claimed?.includes(FOUNDER_PACK.key));},
+    hasFounderFrame(){return Boolean(cyberGacha?.claimed?.includes(FOUNDER_PACK.key)||cyberGacha?.claimed?.includes(FOUNDER_PAID_PACK.key));},
     /** Every card frame the player holds: the founder box's and the gatekeepers' (beaten at 地獄). */
     getHeldFrames(){return Object.freeze([...(this.hasFounderFrame() ? [FOUNDER_PACK.frame] : []), ...bossTierHoldings(journeyState().campaign.tiers).frames]);},
     getBragCardFrame(){

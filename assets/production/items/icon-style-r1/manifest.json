@@ -15,7 +15,8 @@
     "briefs/b06-hunt-tools.md",
     "briefs/b06-hunt-tools-redo.md",
     "briefs/b07-hunt-placed-frames.md",
-    "briefs/b08-hunt-placed-animation-v2.md"
+    "briefs/b08-hunt-placed-animation-v2.md",
+    "briefs/b09-land-pack.md"
   ],
   "files": [
     {
@@ -5827,6 +5828,16 @@
       ],
       "sha256": "2d44c21f722ce2e38dcc5016c272495c2952890bf50eca88f5e6969c3b201cb8",
       "masterSha256": "f76f21db01cb59a94e0aa5d551456a0bde2dec7795af440cd85250883e149299"
+    },
+    {
+      "path": "assets/production/items/ranch-automation-r1/land_pack_160.webp",
+      "use": "牧場全開禮包 (Codex gpt-6.3-astra 2026-12-21, brief b09 design B hexagon field gift, Owner's pick 2026-12-22; 54 px pixel pass like the founder box)",
+      "size": [
+        160,
+        160
+      ],
+      "sha256": "676db57845d4a565e027770a898034373746c96c8318efe7c6504278161499ec",
+      "masterSha256": "f018d15c563f7bdb02dedecd0fb77c564262becdfe3d984f0e7e053c3df13b14"
     },
     {
       "path": "assets/production/items/ranch-automation-r1/royal_ranch_160.webp",

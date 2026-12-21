@@ -98,6 +98,9 @@ export function hexFootprintIcon(doc, moduleId, size = 30) {
   return holder;
 }
 
+// The last land expansion a board has shown (serials count up within one page; the wave plays once).
+let shownLandExpansion = 0;
+
 export function createHexWorldBoard({ source, openLandPurchase, doc = globalThis.document }) {
   const root = el(doc, 'section', 'cm-hexworld');
   root.setAttribute('aria-label', uiText('牧場世界配置'));
@@ -681,10 +684,16 @@ export function createHexWorldBoard({ source, openLandPurchase, doc = globalThis
       if (!fitted) fitted = fitTo(occupiedSlots());
       apply();
       const landNow = Math.min(cage.productGrid?.cellCap ?? 100, cage.landCapacity ?? 100);
+      const expansion = cage.landExpansion ?? null;
       if (paintedLand !== null && landNow > paintedLand) {
         root.dataset.landWave = String(playLandWave(landNow - paintedLand).length);
         fx(counter, 'sparkle');
+      } else if (paintedLand === null && expansion?.paid && expansion.serial > shownLandExpansion && landNow >= expansion.after) {
+        // The full-land pack arrives in the shop: its wave plays the first time the board opens after it.
+        root.dataset.landWave = String(playLandWave(expansion.after - expansion.before).length);
+        fx(counter, 'sparkle');
       }
+      if (expansion && expansion.serial > shownLandExpansion) shownLandExpansion = expansion.serial;
       paintedLand = landNow;
     },
     refit() { fitted = fitTo(occupiedSlots()); },

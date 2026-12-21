@@ -1,0 +1,9 @@
+# Supabase CLI settings for the hosted project's Edge Functions (PAID_FOUNDER_BOX_20261221).
+project_id = "championship-2026"
+
+[functions.ecpay-checkout]
+verify_jwt = true
+
+# ECPay posts the payment result without a Supabase token; the function checks CheckMacValue itself.
+[functions.ecpay-notify]
+verify_jwt = false

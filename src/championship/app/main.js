@@ -103,6 +103,8 @@ import { createLoadProgressView, observeLoadActivity } from './loadProgress.js';
 import { mountPortraitFrame } from './portraitFrame.js';
 import { createHuntLayoutResolver } from './huntLayoutResolver.js';
 import { showChoiceDialog, isChoiceDialogOpen } from './uiDialog.js';
+import { FOUNDER_PAID_PACK, LAND_FULL_PACK } from '../gacha/diamondRewards.js';
+import { PURCHASE_TRADE_NO, createFounderPurchase, founderGoods, landGoods, pendingPurchaseTrade } from './founderPurchase.js';
 import { openRanchBackpack } from './ranchBackpack.js';
 import { RANCH_JOURNAL_OPEN_EVENT } from './ranchDiscoveryJournal.js';
 // Story theater (Owner 2026-10-28): the rift chapters over the live ranch.
@@ -169,6 +171,7 @@ import {
   CHAMPIONSHIP_SESSION_CHECKPOINT_TTL_MS,
   createChampionshipPreferencePort,
   createChampionshipFriendsSwitchPort,
+  createChampionshipPurchaseNotesPort,
   createChampionshipSessionCheckpointPort,
   createChampionshipGuestIdentityPort,
   createChampionshipOnlineSessionPort,
@@ -3684,7 +3687,8 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
   autosave = createAutosaveScheduler({ route: () => (isChoiceDialogOpen() ? null : safeSaveRoute()), onChange: () => refreshStatusBar() });
   // A purchase, a confirmed cage layout or a Database rename asks for a save.
   expeditionSource = createGateHuntPresentationSource(app, { onCommitted: (reason) => autosave?.request(reason),
-    getHuntViewportLayout: () => huntLayout.getLayout(app.getHuntRuntime()) });
+    getHuntViewportLayout: () => huntLayout.getLayout(app.getHuntRuntime()), buyFounderPack: () => buyFounderPack(), buyLandPack: () => buyLandPack() });
+  startFounderSale();
 
   // One subscription repaints the mounted view; a screen change swaps it.
   unsubscribeExpedition = expeditionSource.subscribe((frame) => {
@@ -4679,6 +4683,71 @@ function onlineService() {
   if (onlineConfig.configured) cloudBackup = createCloudAutoBackup({ service: cloudService, getSaveText: () => cloudRestorePending ? null : localSaveText(),
     onAttention: reason => { if (reason === 'CONFLICT') void showPlayedElsewhere(); else showGameToast(onlineText('reasonSIGNED_OUT'), 6000); } });
   return cloudService;
+}
+// ---- Paid goods (Owner 2026-12-21): the founder box (NT$199) and the full-land pack (NT$599) through ECPay (founderPurchase.js) ----
+// ECPay sends the player back with ?purchase=<trade>; it only says "look now and wait a little".
+const PURCHASE_RETURN = (() => {
+  try {
+    const url = new URL(location.href), trade = url.searchParams.get('purchase');
+    if (trade === null) return null;
+    url.searchParams.delete('purchase');
+    history.replaceState(history.state, '', url.href);
+    return PURCHASE_TRADE_NO.test(trade) ? trade : null;
+  } catch { return null; }
+})();
+let founderPurchase = null, purchaseCheckedUser = null, purchaseWatch = null, purchaseReturnPending = PURCHASE_RETURN !== null;
+/** The wait across a reload and the refund notices already shown: device notes, written by the one storage writer. */
+const purchaseNotes = createChampionshipPurchaseNotesPort({
+  storage: (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })(),
+  sessionStorage: (() => { try { return globalThis.sessionStorage ?? null; } catch { return null; } })() });
+/** The sites the checkout function accepts (DEFAULT_ALLOWED_ORIGINS): the official site and its test copy. */
+const PAYMENT_HOSTS = new Set(['cyberpartnergame.com', 'test.cyberpartnergame.com']);
+/** Payments this page may take: production on those two sites only, ECPay's stage on this computer only. */
+function openPayments() {
+  const payments = onlineConfig.payments;
+  if (payments?.open !== true) return null;
+  if (payments.environment === 'production') return PAYMENT_HOSTS.has(location.hostname) ? payments : null;
+  return isOriginalLoopbackLocation() ? payments : null;
+}
+function purchases() {
+  founderPurchase ??= createFounderPurchase({ getPayments: openPayments, service: onlineService(), app, product: FOUNDER_PAID_PACK,
+    goods: key => (key === FOUNDER_PAID_PACK.product ? founderGoods(FOUNDER_PAID_PACK)
+      : key === LAND_FULL_PACK.product ? landGoods(LAND_FULL_PACK, app.getLandPack?.()) : null),
+    confirm: showChoiceDialog, toast: showGameToast, save: saveBeforeReload, notes: purchaseNotes,
+    // The goods arrive with the shop's own level-up burst and sound on their card (the page body off the shop).
+    onDelivered: products => {
+      autosave?.request('purchase');
+      const card = products?.includes(LAND_FULL_PACK.product) ? '.cm-gacha__land-pack' : '.cm-gacha__founder:not(.cm-gacha__land-pack)';
+      requestArcadeFx(document.querySelector(`${card}:not([hidden])`) ?? document.body, 'levelup');
+    },
+    openAccount: () => openSettings(document.querySelector('.cm-toolbar__cell[data-menu-id="SYSTEM"]'), 'data') });
+  return founderPurchase;
+}
+async function buyFounderPack() {
+  if (!openPayments() || refusedByLostStage()) return;
+  await purchases().buy(FOUNDER_PAID_PACK.product);
+}
+async function buyLandPack() {
+  if (!openPayments() || refusedByLostStage()) return;
+  await purchases().buy(LAND_FULL_PACK.product);
+}
+/** A wait for a paid order that a reload or a long battle cut short (kept two hours), picked up again quietly. */
+function resumePurchaseWait() {
+  const trade = openPayments() ? pendingPurchaseTrade(purchaseNotes) : null;
+  if (trade) void purchases().collect({ waitForPaid: true, tradeNo: trade, quiet: true });
+}
+/** Opens the sale on the box and delivers what the account already paid for (on return, and on every sign-in). */
+function startFounderSale() {
+  const payments = openPayments();
+  app?.setFounderSale?.(payments ? { priceTwd: FOUNDER_PAID_PACK.priceTwd, seller: payments.seller } : null);
+  if (!payments) return;
+  if (purchaseReturnPending) { purchaseReturnPending = false; void purchases().collect({ waitForPaid: true, tradeNo: PURCHASE_RETURN }); }
+  else resumePurchaseWait();
+  if (!purchaseWatch) document.addEventListener('visibilitychange', () => { if (!document.hidden) resumePurchaseWait(); });
+  purchaseWatch ??= onlineService().subscribe(state => {
+    const user = state.identity?.isAnonymous === false ? state.identity.userId : null;
+    if (user && user !== purchaseCheckedUser) { purchaseCheckedUser = user; void purchases().collect(); }
+  });
 }
 /** Where this save is kept, for the save details; null while accounts are not open. */
 function cloudSaveLine() {
