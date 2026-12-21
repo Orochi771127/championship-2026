@@ -238,6 +238,16 @@ export function connectRanchGround(ground) {
       const path=search8(start,new Set([goal]),ground,allowedCell);
       return path&&path.length>1?pullSightWaypoints(startPosition,path.slice(1).map(i=>point(i,width)),width,height,allowedCell):null;
     },
+    // RANCH_REACHABLE_20261221 (Owner 2026-12-21, RM-1): can a partner standing at start walk to goal at all?
+    // route() answers null both for "the straight line is clear" and "there is no way", so food stations are
+    // checked here first. An unknown start (off the map or on a wall cell) keeps the old behaviour: true.
+    reachable(startPosition,goalPosition){
+      const start=cellAt(startPosition),goal=cellAt(goalPosition);
+      if(start<0||component[start]<0)return true;
+      if(goal<0||component[goal]!==component[start])return false;
+      const permitted=new Set(connectedOwners(owners[start]>=0?owners[start]:corridorOwner[start]));
+      return permitted.has(owners[goal]>=0?owners[goal]:corridorOwner[goal]);
+    },
     ownerAt:p=>{const i=cellAt(p);return i<0?null:byOwner.get(owners[i]>=0?owners[i]:corridorOwner[i])??null;}
   });
   return {...ground,navigation};
