@@ -157028,7 +157028,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "b1c886d5c3a5ddedd2e29cf22e4c1278071f7ead992b55612f7e01aa78cb615f"
+      "sha256": "a564b4c6729a434a7256e2454fc6fb058173004bf189d3a906fbecb8d0171caa"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -158964,7 +158964,7 @@
     },
     {
       "path": "src/championship/presentation/story/storyVnDirector.js",
-      "sha256": "7f07dab9a9b8bd4314c1a026dc6c0846f2329c1d69db50ce0b53a81caeddfc5a"
+      "sha256": "2defe845c46b56f37e4216d056d4fcfc65e7bb5861d3274c45e150d29c930faf"
     },
     {
       "path": "src/championship/presentation/story/storyVnField.js",
@@ -169537,11 +169537,11 @@
     },
     {
       "path": "src/championship/app/ui/storyVnFx.css",
-      "sha256": "96c80bcc73ec91d68c904340b8676af6cff76a7a689bc9c5ee1011bae0a82082"
+      "sha256": "7a6bd9663050d4ee8000f2771cc70f37bbc823b3c0c2516cd594e397bf9be08b"
     },
     {
       "path": "src/championship/data/storyMainLine.js",
-      "sha256": "2a87f4ad912973c4aa0efc50dc0efcd608921ece75f1986ddb9433a0c2ff0f3c"
+      "sha256": "48c7e3e6dd36119b6772423f3f7210076e422b633c31a2501fb831bfa0884075"
     },
     {
       "path": "src/championship/data/storyStages.js",

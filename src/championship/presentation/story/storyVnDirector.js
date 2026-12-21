@@ -345,7 +345,7 @@ export function createStoryVnDirector({
       stage.clearActors();
       stage.resetForeground?.(); field.hidden(false);
       // castTag covers the tag key, a name the scene has given and the contestant tag; an overwritten name shows as is.
-      const spotLabel = spot => spot.labelKey ? t(spot.labelKey) : spot.who
+      const spotLabel = spot => spot.labelKey ? t(spot.labelKey) : spot.who === "aichan" ? castName("aichan") : spot.who
         ? (cast[spot.who]?.overwritten ? castName(spot.who) : castTag(spot.who) || castName(spot.who)) : "";
       await field.open({ id: beat.field, src: plate?.src, walk: plate?.walk ?? beat.walk }, {
         partnerSpecies, start: (beat.start ?? [30, 86]).map(v => v / 100),

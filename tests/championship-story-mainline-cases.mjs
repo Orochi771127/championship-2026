@@ -177,3 +177,15 @@ test("registration and the title earned in the qualifiers use the same champions
   for (const key of ["FORM_TITLE", "NM_CH04_55", "NM_CH07_41"]) assert.match(STORY_VN_COPY["zh-Hant"][key], /預賽/);
   assert.match(STORY_STAGE_COPY["zh-Hant"].NM_ST3_5_AFTER_07, /預賽冠軍/);
 });
+
+test("chapter 1 seen on one device opens chapter 2 on every device that loads the same save", () => {
+  const main = readFileSync(new URL("../src/championship/app/main.js", import.meta.url), "utf8");
+  const helper = main.match(/function storyChapterOneSeen\(\) \{[\s\S]*?\n\}/)?.[0] ?? "";
+  assert.match(helper, /storyRiftChapter1Seen === true/);
+  assert.match(helper, /getGachaClaimedRewards[\s\S]*includes\(storyVnRewardKey\(STORY_FIRST_CHAPTER_ID\)\)/);
+  assert.equal(main.match(/settings\.store\.get\(\)\.storyRiftChapter1Seen === true/g)?.length, 1, "every reader goes through the helper");
+  // A save that holds the claim but not this device's flag: the helper says seen, so chapter 2 opens.
+  const fresh = mainLineState({ stars: { "1-1": 3, "1-2": 3, "1-3": 3, "1-4": 3, "1-5": 3, "1-6": 3 }, chapter1Seen: true });
+  assert.equal(fresh.steps.find(step => step.id === "chapter2").open, true);
+  assert.equal(storyVnRewardKey("chapter1-first-rift"), "story:chapter1-first-rift");
+});

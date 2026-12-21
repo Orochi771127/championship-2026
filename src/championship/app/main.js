@@ -1474,7 +1474,7 @@ async function mountRaisingHome() {
     openPatrol: () => { if (app.getScreen() === CHAMPIONSHIP_SCREENS.RAISING_HOME) { app.openBattle(); void openJourney({ tab: 'FEED' }); } },
     firstRunHint: true, // UI entry guidance; its first-use preference is not calendar/save state.
     nextHintDuration: () => consumeRaisingHintDuration(settings.store),
-    storySeen: () => settings.store.get().storyRiftChapter1Seen === true,
+    storySeen: () => storyChapterOneSeen(),
     mountField({ host, recoveryHost, source: fieldSource, onTrainingFrame, onCageBadgeFrame }) {
       let closed = false, attempt = null, effects = null, scene = null, phase = 'loading';
       let residentStates = [], lastFrame = fieldSource.getFrame();
@@ -2326,7 +2326,7 @@ async function openJourney(prefill = null) {
       // GOAL_CHAIN_20261211: what a new player's goal still holds (the story keys, the talent web).
       featureLock: (feature) => heldFeature(feature),
       onTalentsOpen: () => offerModeCards('TALENTS'),
-      story: () => ({ vnStates: storyVnStates(), chapter1Seen: settings.store.get().storyRiftChapter1Seen === true }),
+      story: () => ({ vnStates: storyVnStates(), chapter1Seen: storyChapterOneSeen() }),
       // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208: the tamer hub opens the talent web and switches the builds.
       learnTalent: (id) => app.learnTamerTalent(id),
       respecTalents: () => app.respecTamerTalents(),
@@ -4360,10 +4360,15 @@ async function playZoneScenes(stageId, title, parts, params) {
   }
 }
 
+/** Chapter 1 counts as seen on this device's flag or on the save's claim, so a cloud save carries it to any device. */
+function storyChapterOneSeen() {
+  if (settings.store.get().storyRiftChapter1Seen === true) return true;
+  try { return (app?.getGachaClaimedRewards?.() ?? []).includes(storyVnRewardKey(STORY_FIRST_CHAPTER_ID)); } catch { return false; }
+}
 function storyVnStates() {
   let claimed = [];
   try { claimed = app?.getGachaClaimedRewards?.() ?? []; } catch { claimed = []; }
-  const entryOpen = settings.store.get().storyRiftChapter1Seen === true;
+  const entryOpen = storyChapterOneSeen();
   // One main line (Owner 2026-12-19): a chapter also waits for the stage won just before it (data/storyMainLine.js).
   let won = new Set();
   try { won = new Set(app.getCampaignFrame().zones.flatMap(zone => zone.stages.filter(stage => stage.stars > 0).map(stage => `${zone.zone}-${stage.stage}`))); } catch { won = new Set(); }
@@ -4374,7 +4379,7 @@ function mainLineNow() {
   const stars = {};
   try { for (const zone of app.getCampaignFrame().zones) for (const stage of zone.stages) stars[`${zone.zone}-${stage.stage}`] = stage.stars; } catch { /* no campaign yet: the line starts at its first step */ }
   return mainLineState({ stars, clearedStory: storyVnStates().filter(state => state.state === 'cleared').map(state => state.id),
-    chapter1Seen: settings.store.get().storyRiftChapter1Seen === true });
+    chapter1Seen: storyChapterOneSeen() });
 }
 async function playVnChapter(chapterId, { source = 'map', from = null, cast = null } = {}) {
   if (refusedByLostStage()) return { outcome: 'aborted', chapterId };
@@ -4392,7 +4397,7 @@ async function playVnChapter(chapterId, { source = 'map', from = null, cast = nu
   // Selecting chapter 19 from either map replays the rescue without settling again.
   if (chapterId === 'vn3-c6' && source !== 'victory' && !from &&
       !(app.getGachaClaimedRewards?.() ?? []).includes(storyVnRewardKey(chapterId))) {
-    const rescue = await playZoneScenes('6-6', '6-6', ['defeat', 'after'], cast);
+    const rescue = await playZoneScenes('6-6', journeyText('stage.title', { zone: 6, stage: 6, name: journeyText('zone.6') }), ['defeat', 'after'], cast);
     if (rescue.outcome !== 'completed') return rescue;
   }
   const director = createStoryVnDirector({
@@ -4446,7 +4451,7 @@ async function playVnChapter(chapterId, { source = 'map', from = null, cast = nu
 // hands out the side requests and the chapters to see again; after each one the player is back in the hall until they walk out.
 function unionBoardItems() {
   const t = (key, params) => storyVnText(key, getLocale(), params) ?? key;
-  return storyVnBoardRows(storyVnStates(), settings.store.get().storyRiftChapter1Seen === true).map(state => {
+  return storyVnBoardRows(storyVnStates(), storyChapterOneSeen()).map(state => {
     const chapter = STORY_VN_CHAPTERS[state.id], main = !chapter.side;
     return {
       id: state.id, kind: main ? 'main' : 'request', state: state.state,

@@ -254,17 +254,17 @@ button .cm-vn-signal__pair { left: 50%; }
 }
 /* Clear the speaker's eyes without moving the cast or the dialogue target. */
 @media (orientation: portrait) {
-  .cm-vn-event[data-story-act="signed"] { max-width: min(84%, 34vh); }
+  .cm-vn-event[data-story-act="signed"] { max-width: min(84%, calc(34 * var(--cm-vh, 1vh))); }
   .cm-vn__stage:has(.cm-vn-bust:not([hidden])) .cm-vn-props {
-    bottom: calc(var(--vn-box-h) + var(--vn-safe-b) + min(24vh, 250px));
-    height: min(12vh, 104px);
+    bottom: calc(var(--vn-box-h) + var(--vn-safe-b) + min(calc(24 * var(--cm-vh, 1vh)), 250px));
+    height: min(calc(12 * var(--cm-vh, 1vh)), 104px);
   }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .cm-vn[data-staged] .cm-vn-field {
-    max-width: calc((100dvh - var(--vn-box-h) - var(--vn-safe-b) - 9px) * 1.5);
+    max-width: calc((calc(100 * var(--cm-dvh, 1dvh)) - var(--vn-box-h) - var(--vn-safe-b) - 9px) * 1.5);
     margin-inline: auto;
-    box-shadow: 0 0 0 100vmax #070b14;
+    box-shadow: 0 0 0 calc(100 * var(--cm-vmax, 1vmax)) #070b14;
   }
   .cm-vn[data-staged] .cm-vn-field__label { padding-inline: 3px; }
   .cm-vn[data-staged] .cm-vn__choices:not([hidden]) {

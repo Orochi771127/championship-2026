@@ -65,7 +65,8 @@ export const mainLineStageBefore = (vnChapterId) => CHAPTER_BY_VN.get(vnChapterI
  *   clearedStory   ids of the story chapters already claimed ('vn1-c1', ...), an array or a Set
  *   chapter1Seen   the rift chapter 1 flag
  * Returns {steps: [{id, kind, done, open}], next: the first step not done (or null), done, total}.
- * Chapter 1 can be watched at any time but never holds a battle back: a new player may go straight into 1-1.
+ * Chapter 1 can be watched at any time and never holds zone 1 back: a new player may go straight into 1-1.
+ * Chapter 2, and everything after it, waits until chapter 1 is seen.
  */
 export function mainLineState({ stars = {}, clearedStory = [], chapter1Seen = false } = {}) {
   const claimed = clearedStory instanceof Set ? clearedStory : new Set(clearedStory ?? []);
