@@ -109,7 +109,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
   for (const id of bossArtSources(field)) library.prepare(id);
   const limit=rich && !reducedMotion ? 48 : 32;
   let used=0, count=0, peak=0, stands=0, player, disposed=false, reward=null, foot=null, contacts=0;
-  let riseTexture, original, ambient=0, hit=null, block=null;
+  let riseTexture, original, ambient=0, hit=null, block=null, wound=null;
   const opacity=a=>a<.36?.25:a<.76?.5:1;
   const air=(key,x,y,scale,alpha,rotation=0,phase=0)=>{
     if (!key || alpha<=.02) return;
@@ -234,7 +234,10 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       if(event.type==='BOSS_BEAT' && event.beat==='BLOCK') block={time,angle:event.angle};
       if (event.type==='PERFECT_DODGE') reward={time};
       if (event.type==='BOSS_BEAT' && event.beat==='STEP') foot={...event,time};
-      if (event.type==='PLAYER_HIT' && event.source==='BOSS_AREA' && !event.guarded) contacts++;
+      if (event.type==='PLAYER_HIT' && event.source==='BOSS_AREA' && !event.guarded && event.amount>0) {
+        contacts++;
+        wound={time, side:event.x<event.fromX?-1:1, shape:state?.impact?.shape, heavy:state?.impact?.shape==='ALL'};
+      }
     },
     pose(sprite,state,body) {
       if(field===lampField) return lampPose(sprite,state,reducedMotion);
@@ -296,6 +299,34 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       const w=battle.warning??battle.impact, move=row.moves[w?.shape], kit=move?.kit??row.kit;
       relief?.reset();
       const sweep=w?.shape==='ALL' && battle.action!=='DOWN';
+      // Reserve these stamps before the optional scenery spends the pool.
+      // The contact cel (2/6) and the fragments share the struck body's anchor.
+      if (wound && time-wound.time>=.28) wound=null;
+      if (wound) {
+        const t=clamp((time-wound.time)/.28), sign=wound.side;
+        const x=wound.x??=partnerWaist?.waistX??partner.x;
+        const y=wound.y??=partnerWaist?.waistY??partner.y-30;
+        const phase=.36+.64*t;
+        // The outer ranks of a wave may roll on for several more frames.
+        // Put its first crest under the feet actually struck, behind the body.
+        if (!reducedMotion && t<.86) {
+          const crest=row.kit===lava ? 'boss-caldera/vent0'
+            : row.kit===sea ? 'boss-tide/geyser0'
+            : row.kit===oathKit && wound.heavy ? 'boss-oath/pillar0'
+            : row.kit===spearKit && wound.shape==='DISC' ? 'boss-spear/wingbeat'
+            : null;
+          if (crest) {
+            const foot=wound.foot??=partner.y;
+            part(crest,.39+.6*t,x+sign*ease(t)*45,foot+22,sign*3,1-t,foot-1);
+          }
+        }
+        part(reducedMotion?'boss-common/hit0':'boss-common/hit1',phase,x,y,sign*3,1-t,3100);
+        if(!reducedMotion) {
+          const dx=sign*((wound.heavy?65:46)+68*ease(t));
+          part('boss-common/fleck0',phase,x+dx,y-12-132*t*(1-t),sign*3,1-t*t,3101);
+          part('boss-common/fleck0',phase,x-dx*.8,y+9+46*t*t,-sign*3,1-t*t,3101);
+        }
+      }
       if(field===lampField) {
         if(backdrop) backdrop.tint=battle.action==='DOWN'||sweep?0xffffff:[0xffffff,0x9c9abb,0x393552][battle.phase-1];
         lampLife(g,body,time,hit,block);
@@ -321,6 +352,12 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       }
       if (w && battle.action!=='DOWN') {
         const age=battle.warning ? -battle.left : w.age;
+        // Distance along the locked tell, never a change of aim or hit area.
+        // Keep the landing plane still once the victim starts recoiling.
+        if (age<=0 || g.castSerial!==w.serial) {
+          g.castSerial=w.serial;
+          g.contactDepth=(partner.x-w.x)*Math.cos(w.aim)+(partner.y-w.y)*Math.sin(w.aim);
+        }
         g.warning=w;
         move.draw(g,kit,w,age);
       }
@@ -359,7 +396,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       disposed=true;
       if (backdrop) backdrop.tint=0xffffff;
       riseTexture?.destroy(false);
-      original=riseTexture=null;
+      original=riseTexture=wound=hit=block=null;
       for(const tex of cuts) tex?.destroy(false);
       ultimate.dispose();
       mat?.dispose();
@@ -705,8 +742,11 @@ function whip(g,w,end,speed,alpha,age) {
 }
 
 function tail(g,k,w,age) {
-  const u=clamp((age+.23)/.42), a0=w.aim-w.arc/2;
-  const end=a0+w.arc*(g.still ? .5:u*u*(3-2*u)), fade=clamp(1-age/.48);
+  // The drawn whip trails its leading angle by .62*u² at radius u.
+  const reachRatio=clamp((g.contactDepth-30)/Math.max(1,Math.min(w.outer,reach(w,w.aim))-66));
+  const u=clamp((age+.21)/.42), a0=w.aim-w.arc/2;
+  const bend=g.still?0:.62*reachRatio**2*4*u*(1-u);
+  const end=a0+w.arc*(g.still ? .5:u*u*(3-2*u))+bend, fade=clamp(1-age/.48);
   const n=g.rich?12:9;
   for(let i=0;i<n;i++) {
     const a=a0+w.arc*(i+.5)/n, edge=Math.min(w.outer,reach(w,a));
@@ -915,13 +955,13 @@ function fireWave(g,k,w) {
 function fireBreath(g,k,w) {
   const angle=breathAngle(w);
   if(!w.parts.at(-1).done) {
-    const t=clamp((w.clock-w.parts[0].at+.55)/.49);
+    const t=clamp((w.clock-w.parts[0].at+.32)/.32);
     const start=g.waist?.muzzle??at({x:w.x,y:w.y-135},angle,80);
     const rear=Math.sin(angle)<-.38;
     const end=at(w,angle,Math.min(w.radius-59,reach(w,angle)-46));
     const dx=end.x-start.x,dy=end.y-start.y;
     const heading=Math.atan2(dy,dx);
-    const front=1-(1-t)**2;
+    const front=t**3;
     g.part(k.orb,clamp(w.clock),start.x,start.y,1,.94,rear?null:w.y+1);
     for(let i=0;i<11 && t>0;i++) {
       const f=i/10, u=f*front;

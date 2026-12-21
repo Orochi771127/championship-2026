@@ -141,14 +141,16 @@ function javelin(g,k,w,age) {
   const octant=(Math.round(a*8/tau)+8)%8;
   const from=FAR_SIGHT.moves.javelin.from;
   const t=unit(1+age/.33);
-  const reach=from+(end-from)*t*t;
+  // Do not send the spear through the target during the warning.
+  const plane=Math.max(from,Math.min(end,g.contactDepth));
+  const reach=age<0 ? from+(plane-from)*t*t : plane+(end-plane)*ease(age/.21);
   for(let i=0,r=from+44;r<end;r+=108,i++) {
     const p=at(w,a,r);
     g.mat?.stamp(pack,'scour',i%6,p.x,p.y+12,age<0 && r<reach?1:.5,i%2===0);
   }
   const p=at(w,a,reach);
-  if(age<0) {
-    g.part(pack+'/flight'+direction[octant],cel(t<.2?0:t<.63?1:2),p.x,p.y-90*(1-t*t),sign,1,3001);
+  if(age<.21) {
+    g.part(pack+'/flight'+direction[octant],cel(t<.2?0:t<.63?1:2),p.x,p.y-32-90*(1-t*t),sign,1,3001);
     return;
   }
   g.stand(pack+'/drop',cel(age<.11?2:age<.52?3:4),p.x,p.y,3,1,p.y);

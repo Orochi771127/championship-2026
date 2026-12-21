@@ -2472,6 +2472,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       });
     }
   };
+  // Use the existing scene clock. Only confirmed, unguarded contacts stop
+  // the court. The release, ground beats and dodges never own a second hold.
+  function bossContact(heavy) {
+    if (reducedMotion) return;
+    hitStop = Math.max(hitStop, heavy ? .065 : .049);
+    camera.addTrauma(heavy ? .79 : .69);
+  }
   const lastSingleImpact = new Map();
   const heavyHit = (amount, wx = null, wy = null, { angle = 0, guarded = false, side = null, critical = false, moveId = null, ultimate = false, hitIndex = null, final = null, gold = null, actionId = null, matchId = null } = {}) => {
     if (reducedMotion || !(amount >= 1)) return;
@@ -2907,6 +2914,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           break;
         }
         case "PLAYER_HIT": {
+          if (bossArt && event.source === 'BOSS_AREA' && !event.guarded) {
+            if (event.amount > 0) {
+              damageNumber(event.x, event.y - 126, event.amount, 0xffb0a8);
+              bossContact(state.relay.boss.impact?.shape === 'ALL');
+            }
+            break;
+          }
           const foe = (state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0];
           const hitAng = foe ? Math.atan2(event.y - foe.y, event.x - foe.x) : 0;
           // 3v3 trial: being hit shakes as much as the move that hit (the heavy-hit tier below adds its own beat).
@@ -2916,14 +2930,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           damageNumber(event.x, event.y - 56, event.amount, event.guarded ? 0xffe08a : 0xffb0a8, trialKey);
           // 3v3 trial: hits on the player read their place in a multi-hit attack too (one freeze per attack, as on rivals).
           const struckP = struckAt(state.player, event.x, event.y);
-          // No released PB action is attached to an area hit. Use exactly
-          // one shared pixel burst here. A guard has its own block response.
-          if (event.source==='BOSS_AREA' && purePixelFx && !event.guarded) {
-            const shape = state.relay.boss.impact?.shape;
-            elementFx.playPbMoveVfx({ x:struckP.x, y:struckP.y, angle:hitAng, heavy:true, own:MAP.battleFieldId==='field_zb03_01',
-              element:shape==='CHAIN'?'thunder':MAP.battleFieldId==='field_zb02_01'?'water':
-                shape==='ARC'||shape==='FALL'?'wood':'earth' });
-          }
           heavyHit(event.amount, struckP.x, struckP.y, { angle: hitAng, guarded: event.guarded, side: "rival", moveId: hitSource(event, 'rival')?.moveId ?? null, ultimate: hitSource(event, 'rival')?.ultimate,
             ...(state.relayRules === 'pb' ? { matchId: event.matchId, actionId: event.contact?.actionId, gold: event.contact?.gold, hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null } : {}) });
           break;
@@ -3428,7 +3434,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             if(!reducedMotion) camera.addTrauma(.32);
           }
           if (event.beat==='PHASE' && !reducedMotion) camera.addTrauma(.48);
-          if (event.shape==='ALL' && event.beat==='LAND' && !reducedMotion) camera.addTrauma(.58);
+          if (event.shape==='ALL' && event.beat==='LAND' && !reducedMotion &&
+              !events.some(e=>e.type==='PLAYER_HIT' && e.source==='BOSS_AREA' && !e.guarded)) camera.addTrauma(.58);
           break;
         case "STAGE_MECHANIC": {
           if (event.phase !== "LAY" && event.phase !== "REGROW") break;
@@ -3502,8 +3509,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         case "PLAYER_DOWN":
           if(state.relay?.boss?.tier==='APEX') {
             if(!reducedMotion) {
-              hitStop=.12;
-              camera.addTrauma(.47);
+              // The lethal area strike already started the contact hold.
+              if (!hitStop) bossContact(true);
               burst(event.x,event.y-45,{count:20,speed:470,tint:0xbfefff,texture:textures.shard,
                 gravity:790,angle:-Math.PI/2,spread:3.7,scale:3.5,spin:8,life:.48});
             }
@@ -3757,7 +3764,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             : MAP.battleFieldId===oathField && shieldFront(state.relay.boss,event,state.player);
           damageNumber(event.x, event.y - 56, event.amount, blocked ? 0xadb5bf : event.guarded ? 0xffe08a : 0xffffff,
             state.relayRules === 'pb' && event.contact?.actionId != null ? `R:${event.contact.actionId}` : null,blocked);
-          if(bossArt) break;
+          if (bossArt) {
+            if (!blocked && !event.guarded && event.amount > 0 && event.contact) bossContact(false);
+            break;
+          }
           const struckR = struckAt((state.rivals ?? []).find(r => r.id === event.contact?.targetId) ?? (state.rivals ?? []).find(r => Math.hypot(r.x - event.x, r.y - event.y) < 2), event.x, event.y);
           heavyHit(event.amount, struckR.x, struckR.y, { angle: hitAng, guarded: event.guarded, side: "player", moveId: hitSource(event, 'player')?.moveId ?? null, ultimate: hitSource(event, 'player')?.ultimate,
             matchId: event.matchId, actionId: event.contact?.actionId, gold: event.contact?.gold, hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null });
@@ -4192,6 +4202,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const observedFrameMs=dtMs;
     const film = state.relay?.performance;
     const performanceMs = ambientPaused ? 0 : dtMs;
+    // Camera trauma decays on the display clock even as the contact cel holds.
+    if (bossArt && hitStop > 0 && state.relay.boss.action !== 'DOWN') dtMs=0;
     // A send-in film holds the fight but its own light column (and any smoke already in the air) keeps playing.
     const swapOnly = Boolean(film?.cues.length) && film.cues.every(c => c.kind === 'SWAP');
     const fxDt = Math.min(0.1, (film ? (swapOnly ? performanceMs : 0) : ambientPaused ? 0 : dtMs) / 1000);

@@ -788,6 +788,43 @@ test('actual PB manifests: six standing roots on saver, hand-off at landing, bou
     art.dispose();art.dispose();
     assert.deepEqual([textures.size,nodes.size],[0,0]);
   }
+  await t.test('the first damaging frame reserves a drawn core and two fragments, then retires them',async()=>{
+    for (const zone of [1,2,3,4,5,6]) {
+      const {field}=campaignMechanic(zone,6);
+      await preloadPbMoveParts(bossArtSources(field));
+      await prepareBossPacks(PIXI,field);
+      const art=createBossArt({PIXI,field,ground:layer,front:layer,objects:layer,rich:false,reducedMotion:false});
+      const stamps=()=>[...nodes].filter(s=>s.visible && (s.zIndex===3100 || s.zIndex===3101));
+      for (const tier of ['NORMAL','APEX']) {
+        const spec=campaignMechanic(zone,6,tier);
+        for (const name of Object.keys(spec.moves)) {
+          const body={...origin,hp:spec.hp,maxHp:spec.hp};
+          const partner={x:body.x+298,y:body.y+181,hp:50};
+          const fight=createBossFight({...spec,phases:[{strings:[[name]]}]},body,partner,
+            {emit(){},damage(){},perfectDodge(){},facing8:()=>0});
+          let frame=0;
+          while (!fight.state.impact && frame++<400) fight.step(1/60);
+          const b=fight.state,now=frame/60;
+          assert.equal(b.impact.age,0);
+          const e={type:'PLAYER_HIT',source:'BOSS_AREA',amount:18,fromX:body.x,...partner};
+          art.observe({...e,guarded:true},now,b);
+          art.draw(b,body,partner,now);
+          assert.equal(stamps().length,0);
+          art.observe(e,now,b);
+          for (let hold=0;hold<4;hold++) {
+            art.draw(b,body,partner,now);
+            assert.deepEqual(stamps().map(s=>s.zIndex).sort(),[3100,3101,3101],name+' '+tier);
+            assert.ok(art.diagnostics().live<=32);
+            assert.deepEqual(art.diagnostics().misses,[]);
+          }
+          art.draw(b,body,partner,now+.31);
+          assert.equal(stamps().length,0);
+        }
+      }
+      art.dispose();
+      assert.deepEqual([textures.size,nodes.size],[0,0]);
+    }
+  });
   await t.test('each tier plays the real PB parts and clears ALL, guard and relief by 900 ms',async()=>{
     for(const zone of [1,2,3]) {
       const {field}=campaignMechanic(zone,6);

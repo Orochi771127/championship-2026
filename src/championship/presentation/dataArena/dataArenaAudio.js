@@ -102,7 +102,7 @@ export function meteorHasImpact(burst, contact) {
     contact?.instanceId === burst.instanceId && contact.actionId === burst.actionId;
 }
 
-export function createDataArenaAudio({ bus } = {}) {
+export function createDataArenaAudio({ bus, bossStage = false } = {}) {
   const output = bus?.output?.("sfx") ?? null;
   if (!output) return NOOP_AUDIO;
   return createCombatMoveAudioEngine({
@@ -111,6 +111,8 @@ export function createDataArenaAudio({ bus } = {}) {
     // Each leaf also triggers the charge layer, seven times in about half a second.
     beamReleaseGain: id => id === "pb-223" ? 0.16 : id === "pb-102" ? 0.35 : id === "pb-119" ? 0.50 : 1,
     // Fists and feet share the metal palette. Trim stacked clangs without softening Sacred Sword.
-    metalAccentGain: id => Object.hasOwn(METAL_ACCENT, id) ? METAL_ACCENT[id] : (isMartialMove(id) && id !== "pb-239" ? 0.24 : 1)
+    // The gatekeeper's unnamed metal strikes also carry a dedicated impact.
+    // Trim the ringing sample, leaving partner move IDs and 3v3 untouched.
+    metalAccentGain: id => bossStage && id == null ? .12 : Object.hasOwn(METAL_ACCENT, id) ? METAL_ACCENT[id] : (isMartialMove(id) && id !== "pb-239" ? 0.24 : 1)
   });
 }
