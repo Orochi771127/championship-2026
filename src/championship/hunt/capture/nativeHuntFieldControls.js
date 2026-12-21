@@ -232,7 +232,13 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
       prepareHuntPathSteering(a,environment,{onlyWhenBlocked:true});
       stepNativeWildActor(a,host);
       if(paralysisPercent&&!was17&&a.aiState===17&&!a.tutorialScripted)a.counter=Math.round(a.counter*(100+paralysisPercent)/100); // 穩手
-      if(stunRate>1&&a.shotShakeTicks>stun)a.shotShakeTicks=Math.min(900,stun+Math.round((a.shotShakeTicks-stun)*stunRate));
+      if(stunRate>1&&a.shotShakeTicks>stun){
+        // The hit already copied the stun into the shake clock (AI 9 entry), so the clock takes the same extra
+        // ticks; before, a single hit showed the longer stun and still ended on time (AI audit HF-2).
+        const extra=Math.min(900,stun+Math.round((a.shotShakeTicks-stun)*stunRate))-a.shotShakeTicks;
+        a.shotShakeTicks+=extra;
+        if(extra>0&&a.aiState===9&&a.shake)a.shake={...a.shake,ticks:a.shake.ticks+extra};
+      }
       if(at&&a.positionQ12&&ownSteps()&&Math.hypot(a.positionQ12[0]-at[0],a.positionQ12[1]-at[1])<16*Q12)for(const i of [0,1])a.positionQ12[i]=at[i]+Math.trunc((a.positionQ12[i]-at[i])*(1-slow));
       watch(a,before);
     }

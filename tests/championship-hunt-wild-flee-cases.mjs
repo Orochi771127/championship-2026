@@ -155,3 +155,28 @@ test('緩速 slows a bound wild pulling away, and the route takes no native rand
   const source = fs.readFileSync('src/championship/hunt/capture/huntPathSteering.js', 'utf8');
   assert.ok(!/random|rng|nextChannel/i.test(source.replace(/\/\/.*$/gm, '')), 'the steering module reads no random source');
 });
+
+test('the stun chip really lengthens a single hit, not only the number shown (HF-2)', async () => {
+  const { createNativeHuntFieldControls } = await import('../src/championship/hunt/capture/nativeHuntFieldControls.js');
+  const { nativeShotSpeciesResponse } = await import('../src/championship/hunt/capture/nativeHuntToolRules.js');
+  const pool = JSON.parse(fs.readFileSync('docs/research/HUNT_INDIVIDUAL_POOL_CPU_CHECK_2026-09-06.json', 'utf8'));
+  const frame = 1000 * 560190 / 33513982;
+  const stunned = (boosts) => {
+    const individual = structuredClone(pool.poolVectors[0].records[0]);
+    const record = { speciesIndex: individual.fields['000'], individual, positionQ12: [400 * Q, 400 * Q, 0], facing: 1,
+      ai: { state: 1, speedQ12: 4096, field054: 1, field1e0: 0, field1d8: 600000 } };
+    const controls = createNativeHuntFieldControls({ records: [record], wildIds: ['w'], boosts,
+      environment: { width: 128, height: 128, readTerrain: () => 0, readDirectionCell: () => ({ blendQ12: 205, unknownDirection: 0, escapeBoundary: false }) },
+      rng: { next: () => 51 }, consumeItem: () => true, maxCardG: 32, loadout: { getSelectedEquipment: () => [] } });
+    const [a] = controls.actors;
+    a.events.push({ code: 0x2e, strength: 2, statusSelector: 0, response: nativeShotSpeciesResponse(a.speciesIndex) });
+    let ticks = 0;
+    controls.tick(frame);
+    assert.equal(a.aiState, 9, 'the hit stuns');
+    while (a.aiState === 9 && ticks < 2000) { ticks++; controls.tick(frame); }
+    return { ticks, shown: a.shotShakeTicks };
+  };
+  const plain = stunned(null), chip = stunned({ stunRate: 2 });
+  assert.ok(plain.ticks >= 50, `a plain hit stuns (${plain.ticks} ticks)`);
+  assert.ok(Math.abs(chip.ticks - 2 * plain.ticks) <= 2, `the chip doubles the real stun (${chip.ticks} vs ${plain.ticks})`);
+});
