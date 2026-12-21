@@ -278,7 +278,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   if (campaign) { gameMode = "RELAY"; relayArenaId = campaign.field; }
   const bossStage = campaign?.mechanic?.kind === 'BOSS';
   const lamp=bossStage && campaign.mechanic.field===lampField;
-  let skipBeat=false, padDashWas=false, rageCued=false;
+  let skipBeat=false, padDashWas=false, rageCued=false, voiceHeld=false, lockSettled=false;
   let replies=0, rescuePanel=null, rescueWin=null, endingDirector=null;
   function bossInterlude() {
     const st=sim?.getState();
@@ -286,10 +286,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
   function skipInterlude() {
     const action=sim.getState().relay.boss.action;
-    if (action==='LOCK' && !LAMP_SEEN.rescue) {
+    if (action==='LOCK') {
+      // While the prompt asks for two taps, a tap answers it, on a repeat view too; before it, a repeat view skips.
       const film=sim.getState().relay.boss.rescue;
-      if(film.tick>=390 && film.release===null) replies=Math.min(2,replies+1);
-      return;
+      if(film.tick>=390 && film.release===null) { replies=Math.min(2,replies+1); return; }
+      if(!LAMP_SEEN.rescue) return;
     }
     if (action==='TRANSFORM' && !LAMP_SEEN.rise) return;
     releaseInputs();
@@ -797,8 +798,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
 
   // Victory is irrevocable at DOWN. A lost canvas cannot tick the
   // remaining frames. Drain the same RESULT once before the host saves.
-  function finishLostVictory() {
-    if (endingDirector) { endingDirector.stop(); return; }
+  function finishLostVictory(why) {
+    // A hidden page (another app, a locked phone) only stops the clock: the ending and a lock whose win is already
+    // saved wait for the player. Leaving the page or losing the picture still finishes the fight.
+    const hidden=why==='hidden';
+    if (endingDirector) { if (!hidden) endingDirector.stop(); return; }
+    if (hidden && rescueWin && sim?.getState().relay?.boss?.action==='LOCK') return;
     if (!bossStage || !['PLAY','PAUSE'].includes(root.dataset.state) || !['DOWN','LOCK'].includes(sim?.getState().relay?.boss?.action) || sim.getState().mode==='ENDED') return;
     const input={dash:true};
     replayRecorder?.record(input);
@@ -810,7 +815,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     window.addEventListener('pagehide',finishLostVictory,{signal});
   }
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) finishLostVictory();
+    if (document.hidden) finishLostVictory('hidden');
     if (onlineMatch) { if (document.hidden) { releaseInputs(); audio?.suspend(); } roomLink.away(document.hidden); }
     else if (document.hidden) { releaseInputs(); audio?.suspend(); if (root.dataset.state === "PLAY") togglePause(true); }
     accumulator = 0;
@@ -1831,8 +1836,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             replies=0;
             // settleBossTier flushes the canonical Journey save synchronously.
             // Keep its receipt for the card. A replay never earns a second one.
-            if(root.dataset.state==='PLAY' && !spectatorEverUsed && !rescueWin) {
-              try { rescueWin=onCampaignResult?.(event.victory); }
+            if(['PLAY','PAUSE'].includes(root.dataset.state) && !spectatorEverUsed && !lockSettled) {
+              // Settled once: the card is built inside a catch (main.js), so only a failed settle is tried again at the result.
+              try { rescueWin=onCampaignResult?.(event.victory); lockSettled=true; }
               catch(error) { console.warn('Journey lock save unavailable',error); }
             }
           }
@@ -1844,7 +1850,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           // The true ending: the held music comes back on the same hit as the Lord is forced out.
           if (lamp && event.beat==='CHARGE' && campaign.mechanic.rageMusic) music?.setScene(campaign.mechanic.rageMusic,`arena:${matchId}`,'arena-rise',riseMusicFrom(campaign.mechanic,EXPEL_MUSIC_LEAD));
           // A skipped transformation still opens on the hit, half a second after the tap.
-          if (lamp && event.beat==='SKIP' && campaign.mechanic.rageMusic) music?.setScene(campaign.mechanic.rageMusic,`arena:${matchId}`,'arena-rise',riseMusicFrom(campaign.mechanic,.5));
+          if (lamp && event.beat==='SKIP' && event.part!=='late' && campaign.mechanic.rageMusic) music?.setScene(campaign.mechanic.rageMusic,`arena:${matchId}`,'arena-rise',riseMusicFrom(campaign.mechanic,.5));
+          // The Lord's lines hold the music low until he is forced out; a pause lets go of the hold, so it is kept here.
+          if (lamp && event.beat==='VOICE') voiceHeld=true;
+          if (lamp && event.beat==='EXPEL') voiceHeld=false;
           if (lamp && event.beat==='READY') {
             LAMP_SEEN.rise=true;
             releaseInputs();
@@ -1868,7 +1877,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'RIVAL_KO': if(!lamp) audio?.play('kill'); break;
         case 'RELAY_INTRO': {
           if (bossStage) {
-            bossLandingPlayed=skipBeat=sweepTold=rageCued=false; lastWick=0;
+            bossLandingPlayed=skipBeat=sweepTold=rageCued=voiceHeld=lockSettled=false; lastWick=0;
             knocks=0;
             if(lamp) audio?.playLamp?.();
             else if(!oath) audio?.play('slam');
@@ -2406,6 +2415,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       endingDirector?.stop();
       rescuePanel?.sheet.remove();
       rescuePanel=rescueWin=null;
+      voiceHeld=lockSettled=false;
       replies=0;
       risePage?.sheet.remove();
       risePage=null;
@@ -3816,6 +3826,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       paused = true; root.dataset.state = "PAUSE"; releaseInputs(); audio?.suspend(); showPause();
     } else if (!next && root.dataset.state === "PAUSE") {
       paused = false; hideOverlay(); root.dataset.state = sim?.getState().mode === "LEVEL_UP" ? "LEVEL" : "PLAY"; accumulator = 0;
+      if (voiceHeld) audio?.cue?.('HOLD');
       if (root.dataset.state === "LEVEL") showLevelUp(sim.getState().offer);
     }
   }
@@ -3898,6 +3909,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   async function playRescueEnding({partnerId:id}) {
     const lost=()=>signal.aborted || stage?.contextLost || !stage?.app.ticker.started;
     if(lost()) return;
+    LAMP_SEEN.rescue=true;
     const entry=entryOf('RELAY',id);
     const owned=progress?.ownedInstances?.find(p=>p.instanceId===entry?.instanceId);
     const member=cast.partners.find(p=>p.partnerId===id);
@@ -3955,7 +3967,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // A replay ends on the card its own fight earned.
     let campaignOutcome = fromReplay ? lastCampaignOutcome : null;
     if (!skipScoring && campaign && typeof onCampaignResult === "function") {
-      try { campaignOutcome = rescueWin ?? onCampaignResult({ outcome: result.outcome, timeSeconds: result.timeSeconds, fainted: result.relayFainted ?? 0 }); } catch { campaignOutcome = null; }
+      try { campaignOutcome = rescueWin ?? (lockSettled ? null : onCampaignResult({ outcome: result.outcome, timeSeconds: result.timeSeconds, fainted: result.relayFainted ?? 0 })); } catch { campaignOutcome = null; }
     }
     lastCampaignOutcome = campaignOutcome;
     if (!skipScoring && !campaign && result.outcome === "VICTORY" && typeof onVictory === "function") {
@@ -3977,7 +3989,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       staked = null;
     }
     const best = records.get().modes[result.mode]?.bestScore ?? records.get().bestScore;
-    music?.setScene(result.outcome === "VICTORY" ? "victory" : "defeat", `arena-result:${matchId}`);
+    const rescue=sim.getState().relay?.boss?.rescue, rescueAhead=!!rescue && !skipScoring && !rescue.skipped;
+    // After the true ending the victory jingle plays once, when the ending is over (playRescueEnding).
+    if (!rescueAhead) music?.setScene(result.outcome === "VICTORY" ? "victory" : "defeat", `arena-result:${matchId}`);
     const panel = el("div", `da-panel da-panel--result da-result--${result.outcome.toLowerCase()}`);
     const cup = result.tournament;
     panel.append(el("h2", "da-title", wasSpectator ? `${t("spectator.resultTitle")} · ${t(`result.${result.outcome}`)}` : (cup ? (result.outcome === "VICTORY" ? t("result.champion") : t("result.out", { round: cup.reachedRound })) : t(`result.${result.outcome}`))));
@@ -4041,9 +4055,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     }
     actions.append(retry, button("da-btn", t(campaign ? "room.team" : "result.change"), () => { spectatorEverUsed = false; void releaseMatch({ keepCast: true, keepEffects: true, keepAudio: true }); showSelect(); }, signal), button("da-btn da-btn--quiet", campaign?.exitLabel?.() ?? t("result.exit"), () => close(), signal));
     panel.append(actions, el("p", "da-fineprint", t(wasSpectator ? "spectator.resultNote" : (saved ? "result.recordNote" : "result.recordOff"))));
-    const rescue=sim.getState().relay?.boss?.rescue;
-    if(rescue && !skipScoring && !rescue.skipped) {
-      LAMP_SEEN.rescue=true;
+    if(rescueAhead) {
       void playRescueEnding(rescue).finally(()=>{
         if(!signal.aborted && root.dataset.state==='RESULT') { showOverlay(panel); syncPanel?.play(); }
       });

@@ -133,7 +133,7 @@ export function createDataArenaAudio({ bus, bossStage = false } = {}) {
     if (name==='SKIP') engine.suspend(true);
     // A breath before the burst: the music dips for a tenth of a second and is back whole as its first full hit lands.
     if (name==='DUCK') duck=output.duckMusic?.({seconds:.1,db:6,recovery:.06});
-    if (name==='VOICE' || name==='ENDING') release??=output.holdMusicLow?.();
+    if (name==='VOICE' || name==='ENDING' || name==='HOLD') release??=output.holdMusicLow?.();
     if (name==='EXPEL') { release?.(); release=null; }
     for (const [key,playbackRate,gain,fadeBy,delay=0] of BOSS_FOLEY[name]??[]) {
       const handle=playGameSfxSample('arena',key,output,{gain:gain*level,playbackRate,delay,fadeBy,pitchVariance:0,onStop:()=>voices.delete(handle)});

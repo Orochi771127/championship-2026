@@ -156924,11 +156924,11 @@
     },
     {
       "path": "src/championship/app/dataArena.css",
-      "sha256": "a3a139c7e6b1ffc5117f63080c274fdab6c34228756d3e40c7d8d928279025b8"
+      "sha256": "58ba8a2700f4b7b4bc514d742d318eb70dfdf54942161283ded6eca6b8538ebe"
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "793f2ce652e943f8d9ab4576e5471ea402d36f61b39415ebeec1ced345341627"
+      "sha256": "8f2c2c9d736a689d4cf3a39691b16eb8e68f7e93b7efaf4aa4d1c6a28c484151"
     },
     {
       "path": "src/championship/app/partnerListScreen.js",
@@ -157028,7 +157028,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "17508780f75a6d184a8748d6bb229097bc4f97e5078a2cb3d69f59dc1846c302"
+      "sha256": "c97dc8957cf72f12b937bc8f374a77b34e3603952cab60d47e07b718a58f046f"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -158492,7 +158492,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaAudio.js",
-      "sha256": "a8f5ec6ac773b369c1ab3494a2b356b02b65e94f958e5ae882b36299f0a0ef57"
+      "sha256": "74dcaf5b49eb510aadbb16c94bfa96b755b5f00d7c4222ae97bc4e7b5fb70bc4"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaCamera.js",
@@ -169565,7 +169565,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaBossFight.js",
-      "sha256": "82716bcebe7527a86aee7cb01f6627b6bdeb9deabc2f7c128289e35cb9742d71"
+      "sha256": "a840ebbdf2b878c0f3e3072453afd80dc05557514d8898c0b5c27685d49f1e0f"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaBossArt.js",
@@ -171059,7 +171059,7 @@
     },
     {
       "path": "assets/production/data-arena/pb-pixel-parts/boss-rescue.webp",
-      "sha256": "d870ae2d2de7d0ffeebe4aa797f104b5c211e090eb29000a5df528525489b50b"
+      "sha256": "e39b2eb805a8b07790dd1ef4c13cb553b7202a59270b704c0bdd191cfc129dfe"
     }
   ],
   "assets": [

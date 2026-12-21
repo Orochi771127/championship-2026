@@ -111,12 +111,14 @@ test('rise, five lights, accelerating pulses and panel precede control, even on 
     r.hp=0;
     sim.step({});
     const beats=[], ticks=[];
+    let skipPart;
     const hp=p.hp, clock=s.tournament.roundTime;
     for(let i=0;i<=336;i++){
       if(i) sim.step({fire:true,cast:1,moveX:1,dash:i===skipAt});
       for(const e of sim.drainEvents()) if(e.type==='BOSS_BEAT'){
         beats.push(e.beat);
         if(e.beat==='PULSE') ticks.push(i);
+        if(e.beat==='SKIP') skipPart=e.part;
       }
       assert.equal(p.hp,hp);
       assert.equal(s.tournament.roundTime,clock);
@@ -134,6 +136,8 @@ test('rise, five lights, accelerating pulses and panel precede control, even on 
       assert.deepEqual(ticks,[156,183,203]);
     } else {
       assert.deepEqual(beats.slice(beats.indexOf('SKIP')),skipAt<251?['SKIP','STAND','READY']:['SKIP','READY']);
+      // A skip after the burst must not ask the music for its hit a second time.
+      assert.equal(skipPart,skipAt<251?undefined:'late');
     }
     sim.step({moveX:1});
     assert.ok(s.tournament.roundTime>clock);
@@ -267,9 +271,18 @@ test('6-6 from Hard: the second track creeps in at 30% of the first bar, its hit
   // Owner 2026-12-21: 「快要進第二階段的時候就要開始切歌了」. Only a stage with a second bar (Hard and up) has a reserve.
   assert.match(screen, /const RAGE_MUSIC_AT = \.3;/);
   assert.match(screen, /if \(st\.relay\?\.boss\?\.reserve>0 && rival && rival\.hp<=rival\.maxHp\*RAGE_MUSIC_AT\) \{\s*rageCued=true;\s*music\?\.setScene\(campaign\.mechanic\.rageMusic,`arena:\$\{matchId\}`,'arena-rage'\);/);
-  assert.match(screen, /bossLandingPlayed=skipBeat=sweepTold=rageCued=false;/);
+  assert.match(screen, /bossLandingPlayed=skipBeat=sweepTold=rageCued=voiceHeld=lockSettled=false;/);
   assert.match(screen, /event\.beat==='BREAK'[\s\S]{0,260}music\?\.setScene\(campaign\.mechanic\.rageMusic,`arena:\$\{matchId\}`,'arena-rise',riseMusicFrom\(campaign\.mechanic\)\)/);
-  assert.match(screen, /event\.beat==='SKIP' && campaign\.mechanic\.rageMusic\) music\?\.setScene\(campaign\.mechanic\.rageMusic,`arena:\$\{matchId\}`,'arena-rise',riseMusicFrom\(campaign\.mechanic,\.5\)\)/);
+  assert.match(screen, /event\.beat==='SKIP' && event\.part!=='late' && campaign\.mechanic\.rageMusic\) music\?\.setScene\(campaign\.mechanic\.rageMusic,`arena:\$\{matchId\}`,'arena-rise',riseMusicFrom\(campaign\.mechanic,\.5\)\)/);
+  // Review of PR 583: a hidden page lets the ending and a saved lock wait; a tap under the reply prompt answers it on a
+  // repeat view too; a pause keeps the Lord's hold on the music; the victory jingle waits for the ending; one settle.
+  assert.match(screen, /if \(endingDirector\) \{ if \(!hidden\) endingDirector\.stop\(\); return; \}/);
+  assert.match(screen, /if \(hidden && rescueWin && sim\?\.getState\(\)\.relay\?\.boss\?\.action==='LOCK'\) return;/);
+  assert.match(screen, /if\(film\.tick>=390 && film\.release===null\) \{ replies=Math\.min\(2,replies\+1\); return; \}\s*if\(!LAMP_SEEN\.rescue\) return;/);
+  assert.match(screen, /if \(voiceHeld\) audio\?\.cue\?\.\('HOLD'\);/);
+  assert.match(audio, /name==='HOLD'\) release\?\?=output\.holdMusicLow\?\.\(\);/);
+  assert.match(screen, /if \(!rescueAhead\) music\?\.setScene\(result\.outcome === "VICTORY"/);
+  assert.match(screen, /rescueWin \?\? \(lockSettled \? null : onCampaignResult\(/);
   // The true ending brings the held music back on the same hit as the Lord is forced out.
   assert.match(screen, /event\.beat==='CHARGE' && campaign\.mechanic\.rageMusic\) music\?\.setScene\(campaign\.mechanic\.rageMusic,`arena:\$\{matchId\}`,'arena-rise',riseMusicFrom\(campaign\.mechanic,EXPEL_MUSIC_LEAD\)\)/);
   assert.match(audio, /if \(name==='EXPEL'\) \{ release\?\.\(\); release=null; \}/);

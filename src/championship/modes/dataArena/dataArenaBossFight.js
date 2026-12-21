@@ -438,7 +438,8 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
   function transformStep(dt,skip) {
     const before=state.age;
     const skipTo=LAMP_RISE.end-.25;
-    if (skip && before<skipTo) { state.skippedRise=true; state.age=skipTo; cue('SKIP'); }
+    // A skip after the burst says so: its music hit has already landed and must not be asked for twice.
+    if (skip && before<skipTo) { state.skippedRise=true; state.age=skipTo; cue('SKIP',before>=LAMP_RISE.burst ? 'late' : null); }
     else state.age+=dt;
     state.left=Math.max(0,LAMP_RISE.end-state.age);
     for (const [at,beat,part] of riseBeats) {
