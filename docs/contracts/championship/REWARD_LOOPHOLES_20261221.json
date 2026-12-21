@@ -11,7 +11,9 @@
     "tournamentOnce": "the Championship (category 0, 50,000 Bits) and the World tournament (category 1, 300,000 Bits) pay their prize, the trader talent's share of it and the 2-4 gacha tickets the first time each is won. A later clean sweep resolves the title result as before, which moves nothing, and pays nothing. Entry, rounds, opponents and the stage gates are unchanged",
     "cupTickets": "a Data Arena cup's 2-4 tickets come out of the same ten a local day as the 60 % win ticket; on a day with fewer left, the cup pays what is left. The roll is still drawn, so the random sequence after it is unchanged",
     "luckyCard": "the 幸運籤 card (trader.lucky, 30 %) ticket counts toward the same ten. The roll is still drawn",
-    "notCounted": "beacon tickets and once-only prizes (a title, a tournament, story, journal and zone chests) stay outside the ceiling"
+    "notCounted": "beacon tickets and once-only prizes (a title, a tournament, story, journal and zone chests) stay outside the ceiling",
+    "walletCeiling": "a first win that does not fit under the Bits wallet ceiling (9,999,999) is cut, as a title's prize is, and the board reports the Bits that landed (settleChampionship.bitsGained). recordChampionshipRound reports payable on the same rule as settlement, beside swept",
+    "ticketCeiling": "a win ticket the wallet cannot hold (9,999) is not dropped: it is not reported and does not use up the day"
   },
   "screens": {
     "championshipBoard": "a tournament won before shows 「已奪冠・無獎金」 instead of its prize, on its plate and on the run panel; a sweep with no prize ends with 「已奪冠過，這次沒有獎金。」"

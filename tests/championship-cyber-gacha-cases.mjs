@@ -664,6 +664,14 @@ test('a cup and the 幸運籤 ticket share the same daily ten (REWARD_LOOPHOLES_
   const free = grantWinTickets(lucky.state, 1, null);
   assert.deepEqual([free.granted, free.state.winDrops], [1, {day, count: 10}]);
   assert.throws(() => grantWinTickets(nine, -1, day), /INVALID_TICKET_GRANT/);
+  // A ticket the wallet cannot hold is not dropped: it is not shown and does not use up the day.
+  const nearFull = {...normalizeCyberGacha(null), tickets: 9998};
+  const oneRoom = settleGachaBattleWin(nearFull, {random: always, day, tournamentChampion: true});
+  assert.deepEqual([oneRoom.tickets, oneRoom.state.tickets, oneRoom.state.winDrops.count], [1, 9999, 1]);
+  const atCap = settleGachaBattleWin(oneRoom.state, {random: always, day, tournamentChampion: true});
+  assert.deepEqual([atCap.tickets, atCap.state.tickets, atCap.state.winDrops.count], [0, 9999, 1]);
+  const luckyAtCap = grantWinTickets(atCap.state, 1, day);
+  assert.deepEqual([luckyAtCap.granted, luckyAtCap.state.winDrops.count], [0, 1]);
   // Nothing counted, nothing written: a fresh state keeps its shape.
   assert.equal('winDrops' in grantWinTickets(normalizeCyberGacha(null), 0, day).state, false);
 });

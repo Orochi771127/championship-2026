@@ -771,11 +771,15 @@ export const GACHA_WIN_TICKET_CHANCE = 0.6;
 export const GACHA_WIN_TICKET_DAILY = 10;
 const WIN_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/** The day's win drops so far and the room left; no day (older callers, tools) has no ceiling. */
+/**
+ * The day's win drops so far and the room left; no day (older callers, tools) has no daily ceiling. A ticket the
+ * wallet cannot hold is not dropped, so it neither shows on the result nor uses up the day.
+ */
 function winDropRoom(state, day) {
   const today = typeof day === "string" && WIN_DAY.test(day) ? day : null;
   const dropped = today && state.winDrops?.day === today ? state.winDrops.count : 0;
-  return { today, dropped, left: today ? Math.max(0, GACHA_WIN_TICKET_DAILY - dropped) : Infinity };
+  const daily = today ? Math.max(0, GACHA_WIN_TICKET_DAILY - dropped) : Infinity;
+  return { today, dropped, left: Math.min(daily, Math.max(0, GACHA_TICKET_CAP - state.tickets)) };
 }
 
 /** Tickets a win adds beside its own drop (the 幸運籤 card), inside the same daily ten. */

@@ -7032,7 +7032,7 @@ export function createChampionshipStandaloneApp({
       championshipRun=recorded.run;
       savePort.markDirty();
       return Object.freeze({ok:true,won:recorded.won,complete:recorded.complete,
-        payable:recorded.payable,run:this.getChampionshipRun()});
+        payable:recorded.payable&&championshipPrizeOwed(championshipRun.category),swept:recorded.payable,run:this.getChampionshipRun()});
     },
 
     /**
@@ -7061,14 +7061,17 @@ export function createChampionshipStandaloneApp({
       // creditBits throws on an invalid amount and otherwise reports the wallet;
       // the descriptor prize is always a valid amount, so a throw here is a bug
       // rather than a refusal, and the title result is rolled back with it.
-      let wallet=null,talentBits=0;
+      let wallet=null,talentBits=0,bitsGained=0;
       if(payable){
         try{
+          // The wallet ceiling cuts a prize that does not fit, as it cuts a title's; the board shows what landed.
+          const startBits=requireShop().getBits();
           wallet=requireShop().creditBits(run.prize,{evidence:'ROM_VERIFIED'}).bits;
           // The trader talent 賞金: +5 % a rank on the tournament prize, as a product credit beside the original one.
           // Its own guard: the title and the original prize stand whether or not this product credit lands.
           const extra=Math.min(Math.floor(run.prize*talent('battleBitsPercent')/100),BITS_WALLET_CAP-wallet);
           if(extra>0)try{wallet=requireShop().creditBits(extra,{evidence:'OWNER_APPROVED_ADAPTATION'}).bits;talentBits=extra;}catch{talentBits=0;}
+          bitsGained=wallet-startBits;
         }
         catch(error){
           nativeTitles=before;tamerRankValue=beforeRank;battleBadgesValue=beforeBadges;nativeMessages=beforeMessages;
@@ -7081,7 +7084,7 @@ export function createChampionshipStandaloneApp({
       let championTickets=0;
       if(payable){const grant=grantGachaTickets(gachaState(),2+Math.floor(gachaRandom()*3));cyberGacha=grant.state;championTickets=grant.granted;}
       savePort.markDirty();
-      return Object.freeze({ok:true,payable,swept,prize:payable?run.prize:0,talentBits,bits:wallet,gachaTickets:championTickets,
+      return Object.freeze({ok:true,payable,swept,prize:payable?run.prize:0,talentBits,bitsGained,bits:wallet,gachaTickets:championTickets,
         flags:Object.freeze([...run.flags]),rank:tamerRank(),
         championship:nativeTitles.championship});
     },

@@ -166,12 +166,15 @@ test("a tournament won before pays nothing the second time (REWARD_LOOPHOLES_202
   // The first win of each tournament still pays: the two tests above.
   const sweep = (app, category, rounds) => {
     assert.equal(app.beginChampionship(category).ok, true);
-    for (let round = 0; round < rounds; round += 1) app.recordChampionshipRound(WON);
+    let last = null;
+    for (let round = 0; round < rounds; round += 1) last = app.recordChampionshipRound(WON);
+    return last;
   };
   const app = await appAtStage(memoryStorage(), { stage: 2, entry: 1 });
   assert.deepEqual(app.getChampionshipCategories().map((c) => c.won), [true, false]);
   const wallet = app.getShopFrame().bits, tickets = app.getCyberGachaFrame().tickets;
-  sweep(app, 0, 3);
+  const lastRound = sweep(app, 0, 3);
+  assert.deepEqual([lastRound.complete, lastRound.swept, lastRound.payable], [true, true, false]);
   const run = app.getChampionshipRun();
   assert.deepEqual([run.prizeOwed, run.swept, run.payable], [false, true, false]);
   const settled = app.settleChampionship();
@@ -196,12 +199,19 @@ test("a tournament won before pays nothing the second time (REWARD_LOOPHOLES_202
   const first = await appAtStage(memoryStorage(), { stage: 1 });
   assert.deepEqual(first.getChampionshipCategories().map((c) => c.won), [false, false]);
   const firstTickets = first.getCyberGachaFrame().tickets;
-  sweep(first, 0, 3);
-  assert.deepEqual([first.getChampionshipRun().prizeOwed, first.getChampionshipRun().payable], [true, true]);
+  assert.deepEqual([sweep(first, 0, 3).swept, first.getChampionshipRun().prizeOwed, first.getChampionshipRun().payable], [true, true, true]);
   const paid = first.settleChampionship();
+  assert.equal(paid.bitsGained, 50000);
   assert.ok(paid.gachaTickets >= 2 && paid.gachaTickets <= 4);
   assert.equal(first.getCyberGachaFrame().tickets, firstTickets + paid.gachaTickets);
   assert.deepEqual(first.getChampionshipCategories().map((c) => c.won), [true, false]);
+
+  // A first win near the wallet ceiling is cut, as a title's prize is, and reports the Bits that landed.
+  const full = await appAtStage(memoryStorage(), { stage: 1 });
+  full.creditBits(9_999_999 - full.getShopFrame().bits - 10_000);
+  sweep(full, 0, 3);
+  const cut = full.settleChampionship();
+  assert.deepEqual([cut.payable, cut.prize, cut.bitsGained, full.getShopFrame().bits], [true, 50000, 10_000, 9_999_999]);
 });
 
 test("a round is fought as an ordinary battle attempt, and its verdict writes the flag", async () => {

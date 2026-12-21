@@ -161,7 +161,9 @@ test("a tournament won before says it pays nothing, on its plate, its run and it
   assert.match(settle.textContent, /結束賽事/);
   // The harness's settle answers with a prize; these boards answer as the app does after a sweep with none.
   const answers = [{ ok: true, payable: false, swept: true, prize: 0 }, { ok: true, payable: false, swept: false, prize: 0 }];
-  for (const [answer, line] of [[answers[0], "已奪冠過，這次沒有獎金。"], [answers[1], "本次沒有獎金。"]]) {
+  // A first win cut by the wallet ceiling reports the Bits that landed.
+  answers.push({ ok: true, payable: true, swept: true, prize: 50000, talentBits: 0, bitsGained: 10000 });
+  for (const [answer, line] of [[answers[0], "已奪冠過，這次沒有獎金。"], [answers[1], "本次沒有獎金。"], [answers[2], "獲得 10,000 位元幣。"]]) {
     const root = useDocument(t);
     createChampionshipView({ root, source: { getCategories: () => [], getRun: () => swept, intents: { settle: () => answer } } });
     byClass(root, "cm-championship-action--primary")[0].click();
