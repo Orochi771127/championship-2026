@@ -12,7 +12,7 @@ export function eggFlight(t, start) {
     y: mix(start.y, 650, t) - 305 * 4*t*(1-t) };
 }
 
-export function createLunchScene({ doc, host, clock, audio, reduced, auto, text, takePartner, placeSnow }) {
+export function createLunchScene({ doc, host, clock, audio, reduced, auto, text, placeSnow }) {
   const root = doc.createElement("div");
   root.className = "cm-vn-lunch";
   root.hidden = true;
@@ -40,7 +40,6 @@ export function createLunchScene({ doc, host, clock, audio, reduced, auto, text,
   portrait.media = "(orientation: portrait)";
   portrait.srcset = folder + "laugh-portrait.webp";
   cel(picture, "laugh");
-  const seat = add(frame, "seat");
   const close = add(frame, "close");
   const rin = cel(close, "rin"), shock = cel(close, "shock");
   const tray = add(frame, "tray");
@@ -65,12 +64,12 @@ export function createLunchScene({ doc, host, clock, audio, reduced, auto, text,
     const button = add(controls, "button", "button");
     button.type = "button"; button.dataset.vnAction = action; button.textContent = text(key);
   }
-  for (const item of [controls,sticks,hand,thumb,shock,sauce,lip,seat]) item.hidden = true;
+  for (const item of [controls,sticks,hand,thumb,shock,sauce,lip]) item.hidden = true;
   tray.hidden = group.hidden = close.hidden = subaru.hidden = table.hidden = true;
   host.append(root);
   const pad = createRicePad({ canvas, sticks, grain, controls, clock, auto, reduced,
     sound: () => audio.sample("noise-wipe", { gain: .36, playbackRate: 1.6 }) });
-  let restore, writing = false, skip = false, off, disposed = false;
+  let writing = false, skip = false, off, disposed = false;
   const stopTap = e => { if (writing) e.stopPropagation(); };
   root.addEventListener("click", stopTap);
   const play = (ms, draw) => clock.play(skip || reduced ? 0 : ms, draw);
@@ -95,7 +94,7 @@ export function createLunchScene({ doc, host, clock, audio, reduced, auto, text,
   }
   function zoom(t) { tray.style.setProperty("--zoom", t); }
   function hide() {
-    restore?.(); restore = null; steamOff();
+    steamOff();
     placeSnow?.(null);
     root.hidden = true;
   }
@@ -193,10 +192,9 @@ export function createLunchScene({ doc, host, clock, audio, reduced, auto, text,
   }
   async function still(fast, ms) {
     skip = fast; shot("F");
-    close.hidden = true; group.hidden = seat.hidden = false;
+    close.hidden = true; group.hidden = false;
     placeSnow?.(group);
     tray.style.transform = ""; group.append(tray);
-    restore = takePartner?.(seat);
     await play(ms, t => {
       const travel = root.clientWidth > root.clientHeight ? 0 : 1;
       group.style.transform = `translateX(${(1-ease(t))*-72*travel}%) scale(${1+(.05-.05*ease(t))*(1-2*travel)})`;

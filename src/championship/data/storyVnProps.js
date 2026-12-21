@@ -1,30 +1,124 @@
 import { EVENT_FRAMES } from "./storyVnStills.js";
 
-// Objects a scene can put on stage. `file` is the approved picture, painted in the style of the
-// half-body portraits. Until it exists the object stays away and the narration names it.
-const prop = (size, states, anchor = [.5, .5]) => ({ file: null, size, anchor, states: states.split(" ") });
-export const STORY_VN_PROPS = Object.freeze({
-  form: prop(82, "paper check photo cat"),
-  pen: prop(69, "cap hand line"),
-  tag: prop(58, "blank mark back sun moon"),
-  wood: prop(79, "front back mud"),
-  bandage: prop(83, "knot split loose signature"),
-  sweet: prop(59, "star corner wrapper"),
-  lunch: prop(98, "closed rice shield"),
-  egg: prop(40, "whole rivalSleeve"),
-  ticket: prop(72, "stub gold stack"),
-  phone: prop(61, "call playback screen"),
-  receiver: prop(76, "hand cord hook"),
-  lamp: prop(43, "dark light"),
-  stool: prop(68, "tilt level step"),
-  mote: prop(32, "light shoulder"),
-  apple: prop(58, "sticker hand"),
-  crown: prop(89, "wrist wing broken"),
-  mic: prop(67, "hand floor"),
-  rope: prop(86, "loop taut"),
-  sock: prop(54, "wet toss"),
-  ice: prop(58, "whole melt")
+const base = "assets/production/story/props/";
+const prop = (size, names) => ({
+  size, anchor: [.5, .5], states: Object.keys(names),
+  file: Object.freeze(Object.fromEntries(Object.entries(names).map(([state, name]) => [state, base + name])))
 });
+export const STORY_VN_PROPS = Object.freeze({
+  form: prop(82, {
+    paper: "form.paper-7317c240c0588c84.webp",
+    check: "form.check-b89567a9b0af918c.webp",
+    photo: "form.photo-a2972059517b27bd.webp",
+    cat: "form.cat-cf79f27e75789199.webp"
+  }),
+  pen: prop(69, {
+    cap: "pen.cap-9c5666783b992ee0.webp",
+    hand: "pen.hand-57f2a7a435d8ea2d.webp",
+    line: "pen.line-9ca5072c4910b8cd.webp"
+  }),
+  tag: prop(58, {
+    blank: "tag.blank-f9116e3614bcf39c.webp",
+    mark: "tag.mark-d4fd3a8fdf25eb9d.webp",
+    back: "tag.back-4e53fae12ee69b9a.webp",
+    sun: "tag.sun-855b992099ae5777.webp",
+    moon: "tag.moon-418049e7ca5b2582.webp"
+  }),
+  wood: prop(79, {
+    front: "wood.front-5c30beff7ec79ba7.webp",
+    back: "wood.back-c162824016c3250d.webp",
+    mud: "wood.mud-ad9410e1d30acc9f.webp"
+  }),
+  bandage: prop(83, {
+    knot: "bandage.knot-4565d1862c82bea9.webp",
+    split: "bandage.split-ee4afdb5ca5d92ec.webp",
+    loose: "bandage.loose-9533656870a2ad3e.webp",
+    signature: "bandage.signature-a524c1a43bae0e9d.webp"
+  }),
+  sweet: prop(59, {
+    star: "sweet.star-44cae39e05d75fb8.webp",
+    corner: "sweet.corner-5a3c2724191bed5e.webp",
+    wrapper: "sweet.wrapper-7a9956c27e2a0a36.webp"
+  }),
+  lunch: prop(98, {
+    closed: "lunch.closed-88cc84f9be07fc7e.webp",
+    rice: "lunch.rice-51fdb12b71a9423a.webp",
+    shield: "lunch.shield-dcc108b533113897.webp"
+  }),
+  egg: prop(40, {
+    whole: "egg.whole-29e510da9ba96c58.webp",
+    rivalSleeve: "egg.rivalSleeve-03d341949e110290.webp"
+  }),
+  ticket: prop(72, {
+    stub: "ticket.stub-824b59a86d3a3ccc.webp",
+    gold: "ticket.gold-9807900c28a38988.webp",
+    stack: "ticket.stack-bed4f66c2806760b.webp"
+  }),
+  phone: prop(61, {
+    call: "phone.call-d570a33e8680387c.webp",
+    playback: "phone.playback-b0f04f3a11c27f70.webp",
+    screen: "phone.screen-4f6a480acf0849ad.webp"
+  }),
+  receiver: prop(76, {
+    hand: "receiver.hand-69691ae5ae22ff77.webp",
+    cord: "receiver.cord-239d3c4f24fda48e.webp",
+    hook: "receiver.hook-13c83f78fcc94881.webp"
+  }),
+  lamp: prop(43, {
+    dark: "lamp.dark-d8acd4aec39c4344.webp",
+    light: "lamp.light-80fe127889ec2126.webp"
+  }),
+  stool: prop(68, {
+    tilt: "stool.tilt-9c4717c6f38160a3.webp",
+    level: "stool.level-214ff7b20e527dd0.webp",
+    step: "stool.step-e37ab6d622a873a5.webp"
+  }),
+  mote: prop(32, {
+    light: "mote.light-d77b0bc3b5f940e7.webp",
+    shoulder: "mote.shoulder-c759cfdd7ca3ceda.webp"
+  }),
+  apple: prop(58, {
+    sticker: "apple.sticker-356cb26d0e5a7c03.webp",
+    hand: "apple.hand-98f8f7bcb29c2f06.webp"
+  }),
+  crown: prop(89, {
+    wrist: "crown.wrist-fac3330062ba17da.webp",
+    wing: "crown.wing-327354113ecb712e.webp",
+    broken: "crown.broken-e591a0e0176609c7.webp"
+  }),
+  mic: prop(67, {
+    hand: "mic.hand-2a0a3542eaf15947.webp",
+    floor: "mic.floor-8221f63936e8f944.webp"
+  }),
+  rope: prop(86, {
+    loop: "rope.loop-dab7f9c2218a0fca.webp",
+    taut: "rope.taut-34cb7941d01bbb58.webp"
+  }),
+  sock: prop(54, {
+    wet: "sock.wet-a21ec1e0f6dfc59a.webp",
+    toss: "sock.toss-96703c5e54c36422.webp"
+  }),
+  ice: prop(58, {
+    whole: "ice.whole-b4aa1cd5a21731c4.webp",
+    melt: "ice.melt-2efb5a9c3213edac.webp"
+  })
+});
+
+export function storyPropFile({ id, state, to, from, do: action }, chapter = 0, stageId = "") {
+  // Later zones keep their location-specific paintings until their blocking is reviewed.
+  if (/^[3-6]-/.test(stageId)) return null;
+  const item = STORY_VN_PROPS[id];
+  if (!Object.hasOwn(STORY_VN_PROPS, id)) return null;
+  const target = item.states.includes(to) ? to : null;
+  const source = item.states.includes(from) ? from : null;
+  const contextual = id === "lamp" ? (action === "hide" ? "dark" : "light")
+    : id === "sock" && action === "toss" ? "toss"
+    : id === "pen" && to === "form" ? "line"
+    : id === "rope" && action === "slide" ? "taut" : null;
+  const key = state ?? contextual ?? target ?? source ?? item.states[0];
+  if (key === "moon" && !(chapter >= 19)) return null;
+  return Object.hasOwn(item.file, key) ? item.file[key] : null;
+}
 
 // Blocking marks in the foreground plane. Fine details share a mark when
 // they refer to the same place (e.g. thumb, fingers). Actor IDs use live x.

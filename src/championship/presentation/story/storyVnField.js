@@ -16,7 +16,6 @@
 // there is no frame loop. It owns no game state and writes nothing.
 
 import { createSpriteMotion, showcaseFitScale } from "../juicy/spriteMotionPlayer.js";
-import { juicyPortrait } from "../juicy/juicyArt.js";
 import { STORY_VN_SEQUENCES } from "../../data/storyVnCampaign.js";
 import { loadStoryVnMotion } from "./storyVnStage.js";
 
@@ -58,7 +57,7 @@ export function storyVnFieldDepth(y, walk = DEFAULT_WALK) {
 
 export function createStoryVnField({
   host, doc = host?.ownerDocument ?? globalThis.document, reducedMotion = false,
-  loadMotion = loadStoryVnMotion, portraitOf = juicyPortrait, now = () => globalThis.performance?.now?.() ?? Date.now()
+  loadMotion = loadStoryVnMotion, now = () => globalThis.performance?.now?.() ?? Date.now()
 } = {}) {
   if (!host) throw new TypeError("STORY_VN_FIELD_HOST");
   const root = el(doc, "div", "cm-vn-field");
@@ -114,11 +113,8 @@ export function createStoryVnField({
       target.append(sprite.element); sprite.play(STORY_VN_SEQUENCES.idle);
       return sprite;
     }
-    const portrait = species === null || species === undefined ? null : portraitOf(species);
-    if (portrait?.src) {
-      const img = el(doc, "img", "cm-vn-field__image"); img.alt = ""; img.src = portrait.src; img.decoding = "async"; img.draggable = false;
-      img.style.height = `${Math.round(fit.height * 0.85)}px`; target.append(img);
-    }
+    // A missing atlas leaves a ground marker, never a catalogue image.
+    if (species != null) target.append(el(doc, "i", "cm-vn-standin"));
     return null;
   }
 

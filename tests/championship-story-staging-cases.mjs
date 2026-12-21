@@ -1,8 +1,14 @@
+import { bodyAnchors, pixelSign } from "../src/championship/presentation/story/storyVnGesture.js";
+import { contactFiles, PARTNER_CUES, isPartnerContact } from "../src/championship/presentation/story/storyVnPartner.js";
+import { createHash } from "node:crypto";
+import { actFiles, createStoryActs, GROVE_RIVAL, sceneFiles, STORY_ACTS } from "../src/championship/presentation/story/storyVnActs.js";
+import { STORY_ACT_FRAMES } from "../src/championship/data/storyVnActFrames.js";
+import { createStoryInsert } from "../src/championship/presentation/story/storyVnStills.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { storyBody, storyPositions, storyZoom } from "../src/championship/presentation/story/storyVnSizing.js";
 import { bodyTransform, portraitCache } from "../src/championship/presentation/story/storyVnBusts.js";
-import { STORY_VN_PROPS, STORY_VN_STILLS } from "../src/championship/data/storyVnProps.js";
+import { STORY_VN_PROPS, STORY_VN_STILLS, storyPropFile } from "../src/championship/data/storyVnProps.js";
 import { STAGE_BODY, PROP_ACTIONS, STAGE_ACTIONS, STAGE_MUSIC, validateStageBeats, nameFadeLevel } from "../src/championship/data/storyVnStageLanguage.js";
 import { STORY_VN_PROOF_SCENE as proof } from "./fixtures/story-vn-proof-scene.mjs";
 import { readdirSync, readFileSync } from "node:fs";
@@ -12,7 +18,7 @@ import { STORY_STAGES, storyStageScene, createStoryStageRun } from "../src/champ
 import { storyVnPortrait } from "../src/championship/data/storyVnPortraits.js";
 import { STORY_STAGE_COPY } from "../src/championship/text/storyStageText.js";
 import { STORY_VN_COPY } from "../src/championship/text/storyVnText.js";
-import { stageIntroduced, normalizeCampaign, recordCampaignStage } from "../src/championship/contracts/productCampaign.js";
+import { campaignRivals, stageIntroduced, normalizeCampaign, recordCampaignStage } from "../src/championship/contracts/productCampaign.js";
 import { validateStoryVnChapter, STORY_VN_CHAPTERS, STORY_VN_CAST as cast, STORY_VN_SPEAKERS as speakers, STORY_VN_MOODS as moods } from "../src/championship/data/storyVnCampaign.js";
 import { ORIGINAL_MUSIC_CUES } from "../src/championship/presentation/originalMusicCatalog.js";
 import { createStoryVnDirector, storyVnSide } from "../src/championship/presentation/story/storyVnDirector.js";
@@ -443,10 +449,11 @@ test("a half-body picture comes in from the side its speaker stands on, and two 
   assert.equal(side("shizuMon", [], { speaker: "shizu", last: "shizu", lastSide: "right" }), "right");
 });
 
-test("an object without an approved picture stays off the stage", () => {
+test("each object has a WebP picture for every declared state", () => {
   for (const [id, item] of Object.entries(STORY_VN_PROPS)) {
     assert.ok(!("svg" in item), id);
-    assert.ok(item.file === null || /\.webp$/.test(item.file), id);
+    assert.deepEqual(Object.keys(item.file), item.states, id);
+    for (const file of Object.values(item.file)) assert.match(file, /\.webp$/, id);
   }
 });
 
@@ -526,4 +533,307 @@ test("chapter 8 crosses the snow line behind the tray and stays there until the 
   for (const [id, chapter] of Object.entries(STORY_VN_CHAPTERS)) {
     if (id !== "vn2-c1") assert.ok(![...storyVnBeats(chapter.beats)].some(b => b.type === "bg" && b.view), id);
   }
+});
+
+test("the crown insert keeps its half-resolution tether in both orientations", async () => {
+  for (const wide of [false, true]) {
+    const canvases = [];
+    const doc = {
+      baseURI: "https://example.invalid/",
+      defaultView: { ResizeObserver: class { observe() {} disconnect() {} } },
+      createElement(tag) {
+        const node = {
+          style: {}, dataset: {}, clientWidth: wide ? 844 : 375, clientHeight: wide ? 390 : 812,
+          append() {}, remove() {}, setAttribute() {}, replaceChildren() {}, async decode() {},
+          querySelectorAll: selector => selector === "canvas" ? canvases : [],
+          getContext: () => ({ setTransform() {}, clearRect() {}, scale() {}, beginPath() {},
+            moveTo() {}, lineTo() {}, stroke() {} })
+        };
+        if (tag === "canvas") canvases.push(node);
+        return node;
+      }
+    };
+    const clock = { after() {}, cancel() {}, play(ms, draw) { draw(1); } };
+    const insert = createStoryInsert({ doc, host: doc.createElement("div"), clock, audio: { sample() {} } });
+    assert.ok(await insert.open({ id: "crown", ms: 800 }));
+    assert.deepEqual(canvases.map(c => [c.width, c.height]), [wide ? [960,540] : [540,960]]);
+    insert.close();
+    assert.equal(canvases[0].width, 0);
+  }
+});
+
+test("all 40 zone 1–2 actions animate a layer and settle identically on play, tap and reduced motion", () => {
+  function play(key, mode) {
+    let root, tick;
+    const node = () => ({
+      style: {}, dataset: {}, children: [], remove() {}, setAttribute() {},
+      append(...items) { this.children.push(...items); },
+      cloneNode() { return Object.assign(node(), { src: this.src }); }
+    });
+    const host = { ownerDocument: { createElement: node }, append(el) { root = el; } };
+    const plate = { src: "test.webp", getBoundingClientRect: () => ({ height: 300 }) };
+    const actor = { ...host, style: {} };
+    const stage = { face() {}, xOf: () => .3,
+      element: { querySelector: selector => selector.includes("data-actor") ? actor : plate } };
+    const clock = createStageClock({}, 1, { add(fn) { tick = fn; }, remove() { tick = null; } });
+    const acts = createStoryActs({ host, stage, clock, partnerSpecies: 21,
+      chapter: { beats: [{ type: "line", key }] }, reduced: mode === "reduced" });
+    acts.open(key);
+    const snapshot = () => root.children.filter(img => img.dataset.layer && !img.hidden)
+      .map(img => [img.dataset.layer, img.src, { ...img.style }]);
+    const initial = snapshot();
+    if (mode === "tap") {
+      tick({ deltaMS: 80 });
+      assert.equal(clock.finish(), true);
+    }
+    if (mode === "play") {
+      for (let i = 0; i < 15 && tick; i++) tick({ deltaMS: 100 });
+    }
+    assert.equal(clock.busy, false, key);
+    assert.equal(root.dataset.settled, "true", key);
+    const final = snapshot();
+    assert.ok(final.some(([, , style]) => style.opacity !== "0"), key);
+    if (mode === "play") assert.notDeepEqual(initial, final, key);
+    acts.dispose();
+    clock.dispose();
+    return final;
+  }
+  assert.equal(Object.keys(STORY_ACTS).length, 40);
+  for (const [key, id] of Object.entries(STORY_ACTS)) {
+    const { ms, layers } = STORY_ACT_FRAMES[id];
+    assert.ok(ms >= 500 && ms <= 1400 && layers.length, key);
+    assert.equal(new Set(layers.map(l => l.id)).size, layers.length, key);
+    for (const { file, marks } of layers) {
+      const bytes = readFileSync(file);
+      assert.equal(bytes.toString("ascii", 12, 16), "VP8X", file);
+      assert.ok(bytes[20] & 0x10, file);
+      assert.ok(marks.every(([at], i) => at >= 0 && at <= 1 && (!i || at > marks[i-1][0])), key);
+    }
+    const end = play(key, "play");
+    assert.deepEqual(play(key, "tap"), end, key);
+    assert.deepEqual(play(key, "reduced"), end, key);
+  }
+  const omelets = new Set([
+    "eb688e3a640165736dac8d7a04b2a814c5620eea348489280e98495df6a715b9",
+    "5c512da4b9a7bb9a2ad5f938bc72ac38d9ded38f112751ee02edeefc37ba77a6"
+  ]);
+  for (const file of Object.values(STORY_VN_PROPS.egg.file)) {
+    assert.ok(!omelets.has(createHash("sha256").update(readFileSync(file)).digest("hex")), file);
+  }
+});
+
+test("story props and zone 1–2 narration resolve to registered, bounded WebPs on the relevant line", () => {
+  const root = "assets/production/story/props/";
+  const index = JSON.parse(readFileSync("assets/production/ART_PRODUCTION_INDEX.json", "utf8"));
+  assert.equal(index.entries.length, index.summary.registeredRuntimeBundles);
+  assert.equal(index.entries.filter(e => e.manifestPath === root + "manifest.json" && e.runtimeEligible).length, 1);
+  const manifest = JSON.parse(readFileSync(root + "manifest.json", "utf8"));
+  assert.equal(manifest.masterSha256Base64.length, manifest.files.length);
+  for (const [i, entry] of manifest.files.entries()) {
+    assert.match(manifest.sourceSha256[entry.source], /^[a-f0-9]{64}$/);
+    assert.equal(Buffer.from(manifest.masterSha256Base64[i], "base64").length, 32);
+  }
+  const files = new Map(manifest.files.map(f => [root + f.file, f]));
+  assert.equal(files.size, manifest.files.length);
+  let total = 0;
+  for (const [path, f] of files) {
+    const bytes = readFileSync(path);
+    assert.equal(bytes.toString("ascii", 8, 12), "WEBP", path);
+    const sha = createHash("sha256").update(bytes).digest("hex");
+    assert.equal(f.sha256, sha, path);
+    assert.ok(path.endsWith("-" + sha.slice(0, 16) + ".webp"), path);
+    assert.equal(bytes.length, f.bytes);
+    assert.ok(bytes.length <= 400000, path);
+    total += bytes.length;
+  }
+  assert.ok(total < 8000000);
+  assert.equal(Object.keys(STORY_VN_PROPS).length, 20);
+  const states = Object.entries(STORY_VN_PROPS).flatMap(([id, p]) => p.states.map(state => {
+    const file = storyPropFile({id, state}, 19);
+    const info = files.get(file);
+    assert.equal(info?.id, id + "." + state);
+    assert.equal(info.size, 2 * p.size);
+    assert.ok(info.bytes <= 40000);
+    return file;
+  }));
+  assert.equal(new Set(states).size, 56);
+  assert.equal(storyPropFile({ id: "tag", state: "moon" }, 18), null);
+  assert.equal(storyPropFile({ id: "tag", from: "moon", to: "right" }), null);
+  assert.equal(storyPropFile({ id: "tag", to: "moon" }, 19), STORY_VN_PROPS.tag.file.moon);
+  assert.equal(storyPropFile({ id: "tag", state: "unpainted" }), null);
+  assert.equal(campaignRivals(1,1).at(-1).speciesId, "species-" + GROVE_RIVAL);
+
+  // Independent acceptance list from NARRATION, including the partial column.
+  const rows = {
+    "1-1": "BEFORE_09=cross BEFORE_12=retreat AFTER_06=offer",
+    "1-2": "BEFORE_06=bread AFTER_05=teeth",
+    "1-3": "BEFORE_07=pickup AFTER_05=bite AFTER_08=bleach AFTER_11=check",
+    "1-4": "BEFORE_05=trapped AFTER_05=returnShoe",
+    "1-5": "BEFORE_06=bend BEFORE_09=volley AFTER_04=mud AFTER_05=carved",
+    "1-6": "BEFORE_07=canopy BEFORE_08=carry ENTRANCE_07=coils DEFEAT_07=nest DEFEAT_15=reverse DEFEAT_20=low AFTER_07=lace AFTER_10=signed",
+    "2-1": "BEFORE_09=stand AFTER_05=roster AFTER_08=slide",
+    "2-2": "BEFORE_07=pull AFTER_06=jam",
+    "2-3": "BEFORE_09=arrow AFTER_05=benches",
+    "2-4": "BEFORE_05=hang AFTER_05=catch",
+    "2-5": "BEFORE_08=tentacles AFTER_08=block AFTER_09=knot AFTER_13=chairs",
+    "2-6": "BEFORE_07=reef BEFORE_10=fly DEFEAT_08=sandal AFTER_06=launch"
+  };
+  const used = new Set(states);
+  for (const [stageId, expected] of Object.entries(rows)) {
+    const shown = [];
+    for (const part of ["before", "entrance", "defeat", "after"]) {
+      const beats = storyStageScene(stageId, part);
+      if (!beats) continue;
+      const warm = sceneFiles({ stageId, beats });
+      assert.ok(!warm.includes(STORY_VN_PROPS.tag.file.moon));
+      for (const beat of beats.flatMap(b => b.beats ?? [b])) {
+        if (beat.type !== "line" || !STORY_ACTS[beat.key]) continue;
+        const paths = actFiles(beat.key);
+        assert.ok(paths.length, beat.key);
+        for (const p of paths) {
+          assert.ok(files.has(p) && warm.includes(p), beat.key + " " + p);
+          used.add(p);
+        }
+        shown.push(beat.key + "=" + STORY_ACTS[beat.key]);
+      }
+    }
+    const prefix = "NM_ST" + stageId.replace("-", "_") + "_";
+    assert.deepEqual(shown, expected.split(" ").map(row => prefix + row), stageId);
+  }
+  // The stage also warms contact props independently of illustrated acts.
+  const poses = {
+    phones: ["NM_CH01_06"], open: ["NM_CH01_19", "NM_ST4_6_DEFEAT_20", "NM_CH12_46"],
+    lift: ["NM_CH01_40", "NM_CH01_41"], press: ["NM_CH02_35", "NM_CH19_78"],
+    reach: ["NM_CH02_47", "NM_CH13_48"], longArm: ["NM_CH04_42"],
+    cup: ["49", "58", "60", "62", "63", "65", "66"].map(n => "NM_CH02_" + n),
+    barrier: ["NM_CH03_25"], bracket: ["NM_CH04_54"],
+    spread: ["NM_CH14_28"], fist: ["NM_ST6_6_DEFEAT_48"],
+  };
+  for (const [pose, keys] of Object.entries(poses)) {
+    for (const key of keys) {
+      assert.ok(PARTNER_CUES[key], key);
+      const paths = contactFiles(key);
+      const ids = paths.map(path => files.get(path)?.id);
+      assert.equal(ids[0], "stage." + pose, key);
+      if (!["longArm", "phones", "barrier", "bracket"].includes(pose)) assert.equal(ids[1], "stage.folds", key);
+      if (pose === "fist") assert.ok(ids.includes("stage.spread"));
+      assert.deepEqual(sceneFiles({ beats: [{ type: "line", key }] }), paths, key);
+    }
+  }
+  assert.deepEqual(contactFiles("unrelated"), []);
+  const directed = {
+    NM_CH01_17: ["earth","groove"], NM_CH01_25: ["earth","groove","point"],
+    NM_CH01_33: ["paper","ink","cord"], NM_CH01_37: ["cells","ink"],
+    NM_CH01_40: ["lift","folds","desk"], NM_CH01_45: ["paper","ink","scribe"],
+    NM_CH01_46: ["paper","ink","scribe"], NM_CH01_51: ["slot","ink"],
+    NM_ST1_6_AFTER_10: ["board","groove","point","dab"],
+    NM_CH02_33: ["ink"], NM_CH02_35: ["press","folds","paper","ink","knee"],
+    NM_CH02_37: ["paper","ink","point","spark"], NM_CH03_38: ["pier","rope"],
+    NM_ST2_6_DEFEAT_10: ["point"], NM_CH04_28: ["pier","wave","hull"],
+    NM_CH04_37: ["patch"], NM_CH04_42: ["longArm","window","pier"],
+  };
+  for (const [key, ids] of Object.entries(directed)) {
+    assert.deepEqual(contactFiles(key).map(path => files.get(path)?.id), ids.map(id => "stage." + id), key);
+  }
+  for (const key of Object.keys(PARTNER_CUES)) {
+    const warm = sceneFiles({ beats: [{ type: "line", key }] });
+    for (const path of contactFiles(key)) {
+      assert.ok(files.has(path) && warm.includes(path), key);
+      used.add(path);
+    }
+  }
+  const css = readFileSync("src/championship/app/ui/storyVnFx.css", "utf8");
+  for (const id of ["stage.shade", "stage.light"]) {
+    const path = root + manifest.files.find(f => f.id === id).file;
+    assert.ok(css.includes(path));
+    used.add(path);
+  }
+  // Retain the old swatch as provenance, never as a stretched runtime cuff.
+  const swatch = root + "stage.sleeve-9a3faccd7e6306f0.webp";
+  assert.ok(!used.has(swatch));
+  files.delete(swatch);
+  const source = readFileSync("src/championship/presentation/story/storyVnPartner.js", "utf8");
+  assert.doesNotMatch(source, /<svg\b|bezierCurveTo|stageArt\.sleeve|page\.style\.background/iu);
+  assert.deepEqual(used, new Set(files.keys()));
+  assert.deepEqual(sceneFiles({beats: storyStageScene("1-2","before")}), actFiles("NM_ST1_2_BEFORE_06"));
+});
+
+test("the player's body stays on stage for all 23 contacts and is never a layer in an event", () => {
+  const keys = Object.keys(PARTNER_CUES);
+  assert.equal(keys.filter(key => /^NM_(CH0[1-4]|ST[12]_)/.test(key)).length, 170);
+  assert.deepEqual(keys.filter(isPartnerContact), [
+    "NM_CH01_45",
+    "NM_ST1_3_AFTER_11",
+    "NM_ST1_6_AFTER_10",
+    "NM_CH02_25",
+    "NM_CH02_37",
+    "NM_CH02_47",
+    "NM_CH02_62",
+    "NM_CH04_28",
+    "NM_CH07_65",
+    "NM_ST4_6_DEFEAT_20",
+    "NM_CH12_40",
+    "NM_CH12_46",
+    "NM_CH12_68",
+    "NM_CH13_48",
+    "NM_CH14_10",
+    "NM_CH14_23",
+    "NM_CH14_28",
+    "NM_CH14_31",
+    "NM_CH14_59",
+    "NM_ST6_3_AFTER_16",
+    "NM_ST6_6_DEFEAT_48",
+    "NM_CH19_75",
+    "NM_CH19_78"
+  ]);
+  for (const key of Object.keys(STORY_ACTS)) {
+    assert.ok(PARTNER_CUES[key], key);
+    for (const path of actFiles(key)) {
+      assert.doesNotMatch(path, /\/(study|glance|duck|stamp|print|show)-/);
+    }
+  }
+  for (const module of ["Acts", "Stage", "Busts", "Camera", "Field", "Stills", "Lunch", "Partner", "Gesture"]) {
+    const source = readFileSync("src/championship/presentation/story/storyVn" + module + ".js", "utf8");
+    assert.doesNotMatch(source, /juicyPortrait|databaseHeroPortrait|newArtPortrait|seatPartner|takePartner|PARTNER_TAG_FRAME|poseLayer/);
+  }
+});
+
+test("story hand and reaction signs occupy distinct pixel cells within the zone art budget", () => {
+  const index = JSON.parse(readFileSync("assets/production/ART_PRODUCTION_INDEX.json", "utf8"));
+  const strip = index.entries.find(entry => entry.assetId === "art:story:reactions:v1");
+  assert.ok(strip.runtimeEligible && !strip.shippingReady && !strip.humanApproved);
+  const manifest = readFileSync(strip.manifestPath);
+  const metadata = JSON.parse(manifest);
+  assert.equal(metadata.files[0].sha256, strip.sha256);
+  assert.equal(metadata.assetId, strip.assetId);
+  const data = readFileSync(strip.path);
+  assert.equal(createHash("sha256").update(data).digest("hex"), strip.sha256);
+  assert.equal(data.length, strip.bytes);
+  assert.equal(data.readUInt32BE(16), 200);
+  assert.equal(data.readUInt32BE(20), 20);
+  const props = "assets/production/story/props";
+  const bytes = readdirSync(props).reduce((sum, file) => sum + readFileSync(join(props, file)).length, data.length + manifest.length);
+  assert.ok(bytes <= 9000000, bytes);
+  const icons = ["alert","question","sweat","heart","note","pause","anger","point","grip","wave"];
+  assert.deepEqual(metadata.files[0].frames, icons);
+  for (const [i, id] of icons.entries()) {
+    const node = pixelSign({ style:{}, dataset:{} }, id, 40);
+    assert.ok(node.style.background.includes(strip.path));
+    assert.ok(node.style.background.includes(" " + (-40*i) + "px 0 / 400px 40px"));
+    assert.equal(node.style.imageRendering, "pixelated");
+  }
+});
+
+test("story prop placement uses the facing edge and foot pivot of the idle crop", () => {
+  const actor = { metrics:{ height:12, density:2 }, motion:{
+    sequences:new Map([[0, [{ox:-6,oy:-20,w:14,h:20}]]])
+  }};
+  const pose = {height:96,radius:39};
+  assert.equal(bodyAnchors(actor,pose).front,24);
+  actor.motion.facesRight=true;
+  const anchors=bodyAnchors(actor,pose);
+  assert.equal(anchors.front,32);
+  assert.equal(anchors.head,80);
+  assert.ok(anchors.mouth > 0 && anchors.mouth < anchors.head);
+  assert.equal(bodyAnchors({},pose).front,39);
 });

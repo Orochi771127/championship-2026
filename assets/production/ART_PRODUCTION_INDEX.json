@@ -11,7 +11,7 @@
     "researchPack": "NOT_RUNTIME_READABLE"
   },
   "summary": {
-    "registeredRuntimeBundles": 919,
+    "registeredRuntimeBundles": 921,
     "shippingReadyBundles": 0
   },
   "entries": [
@@ -9747,6 +9747,32 @@
       "humanApproved": false,
       "runtimeEligible": true,
       "shippingReady": false
+    },
+    {
+      "assetId": "art:story:props:v1",
+      "manifestPath": "assets/production/story/props/manifest.json",
+      "rightsStatus": "ORIGINAL_GENERATED",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "scope": "Story props and zone 1-2 illustrations. Local review only."
+    },
+    {
+      "assetId": "art:story:reactions:v1",
+      "manifestPath": "assets/production/story/reactions.v1.json",
+      "path": "assets/production/story/reactions.png",
+      "rightsStatus": "PROJECT_ORIGINAL",
+      "productionStatus": "IMPLEMENTED_OWNER_VISUAL_REVIEW_PENDING",
+      "shippingStatus": "NOT_SHIPPING_READY",
+      "humanApproved": false,
+      "runtimeEligible": true,
+      "shippingReady": false,
+      "source": "Original pixel grid drawn for story stage 1f, 2026-12-21. No external inputs.",
+      "frames": "20x20 nearest, alert question sweat heart note pause anger point grip wave",
+      "sha256": "35d911c6c23f37ef2868dcf7d5df636297d9d1be5a9ad3f2b7316defa6329b37",
+      "bytes": 729
     }
   ]
 }

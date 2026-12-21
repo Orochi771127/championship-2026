@@ -10,7 +10,7 @@ import { inspectScopedLocaleCopy } from "../scripts/check-locale-coverage.mjs";
 
 const expected = "01_45 02_11 02_60 04_24 05_33 06_17 07_19 07_44 09_26 10_11 10_41 11_10 11_48 12_27 14_23 15_19 17_05 18_12 19_07 19_63".split(" ").map(id => "NM_CH" + id);
 const read = f => JSON.parse(readFileSync(f, "utf8"));
-test("one panel per selected line, at least three intervening lines, unpainted beats stay silent", () => {
+test("one panel per selected line, at least three intervening lines, prop images stay separate from panel layers", () => {
   assert.deepEqual(Object.keys(PANELS).sort(), expected);
   const found = [];
   for (const chapter of Object.values(STORY_VN_CHAPTERS)) {
@@ -25,7 +25,7 @@ test("one panel per selected line, at least three intervening lines, unpainted b
   }
   assert.deepEqual(found.sort(), expected);
   assert.deepEqual(panelFiles("NM_CH01_46"), []);
-  assert.ok(Object.values(STORY_VN_PROPS).every(p => p.file === null));
+  assert.ok(Object.values(STORY_VN_PROPS).every(p => Object.values(p.file).every(file => !file.includes("/panels/"))));
 });
 test("the art index covers two lossless layers per panel, with a cutout, timing and audio", () => {
   const path = "assets/production/story/panels/manifest.json";

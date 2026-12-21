@@ -1,5 +1,6 @@
+import { autograph } from "./storyVnPartner.js";
 // Full-page story inserts. The director owns sequencing, pauses, sound and exits.
-// Artwork and ink share a coordinate system. The actor stays in CSS pixels.
+// Artwork and ink share a coordinate system.
 import { EVENT_FRAMES } from "../../data/storyVnStills.js";
 
 // These two inscriptions form one character when the plates meet.
@@ -54,10 +55,10 @@ function lettering(canvas, rect, value, seal) {
   };
 }
 
-function buildFrame(doc, panel, id, wide, words) {
-  const frame = EVENT_FRAMES[id][wide ? "wide" : "portrait"];
-  const { size, text, layers } = frame;
-  const parts = {}, ink = {}, waits = [];
+// Full-page inserts and inline narration share art-space placement. Inline
+// scenes supply their own preloaded images and can use the live stage plate.
+export function storyFrameArt(doc, panel, { size, base, layers }, preload) {
+  const parts = {}, waits = [];
   function element(tag,rect) {
     const el = doc.createElement(tag);
     panel.append(el);
@@ -65,14 +66,30 @@ function buildFrame(doc, panel, id, wide, words) {
     return el;
   }
   function picture(name,file,rect) {
-    const img = element("img",rect);
+    const img = preload ? preload(file) : doc.createElement("img");
+    panel.append(img);
+    place(img,rect,size);
     img.alt = ""; img.draggable = false; img.dataset.layer = name;
-    img.src = file;
-    waits.push(img.decode());
+    if (!preload) {
+      img.src = file;
+      waits.push(img.decode());
+    }
     return img;
   }
   const whole = [0,0,...size];
-  picture("base",frame.base,whole);
+  if (base) picture("base",base,whole);
+  function mount() {
+    for (const {id,rect,file} of layers) parts[id] = picture(id,file,rect);
+    return parts;
+  }
+  return { parts, waits, element, picture, whole, mount };
+}
+
+function buildFrame(doc, panel, id, wide, words) {
+  const frame = EVENT_FRAMES[id][wide ? "wide" : "portrait"];
+  const { size, text, layers } = frame;
+  const ink = {};
+  const { parts, waits, element, picture, whole, mount } = storyFrameArt(doc,panel,frame);
   // Movable regions are clipped from the same decoded painting. A soft margin
   // at the joint lets the rest of the image stay locked to the camera.
   function region(name,x,y,w,h,px=x,py=y) {
@@ -100,7 +117,7 @@ function buildFrame(doc, panel, id, wide, words) {
     patch.style.clipPath = wide ? "inset(33% 34.7% 63% 63.1%)" : "inset(43.7% 11.5% 53.7% 84.5%)";
     patch.style.translate = wide ? "0 4.9%" : "0 2.5%";
   }
-  for (const {id:name,rect,file} of layers) parts[name] = picture(name,file,rect);
+  mount();
   // The crown is one hoop that closes twice: round the wrist, then round the hawk's leg.
   if (id==="crown") parts.shackle = picture("shackle",layers[0].file,layers[0].rect);
   function write(key,value,rect=text[key]) {
@@ -128,7 +145,12 @@ function buildFrame(doc, panel, id, wide, words) {
   }
   if (id==="ming") {
     write("sun",MING_SEALS.sun); write("moon",MING_SEALS.moon);
-  } else if (id==="cover") write("tag",words.partner);
+   } else if (id==="cover") {
+    const tag = parts.autograph = element("div",text.tag);
+    const sign = autograph(doc,tag,words.partner);
+    Object.assign(tag.firstChild.style,{left:"0",top:"0",width:"100%",height:"100%"});
+    sign(1,1);
+  }
   else if (id==="stranger") write("bandage",words.partner);
   else if (id==="writing") {
     write("insideLeft",words.tamer);
@@ -161,7 +183,7 @@ function tether(canvas,[ax,ay],[bx,by],pull,t) {
   }
 }
 
-function pose(panel,seat,art,state) {
+function pose(panel,art,state) {
   const {id,t,light,writing} = state;
   const {parts:p,ink,frame} = art;
   const wide = frame.size[0]===1920;
@@ -205,10 +227,13 @@ function pose(panel,seat,art,state) {
       break;
     }
     case "cover": {
-      const run = 1-(1-span(t,0,.46))**3, claw = ease(span(t,.29,.71));
-      seat.style.transform = "translate("+(110*(1-run))+"%,"+(-5*4*run*(1-run))+"%)";
+      // Move the plate into the pinch and hold it there for the last beat.
+      const claw = ease(span(t,.18,.58));
+      const reach = ease(span(t,.28,.58));
+      p.tag.style.translate = (-reach*(wide?73:46))+"% 0";
+      p.autograph.style.translate = (-reach*(wide?312*.73/203:301*.46/190)*100)+"% 0";
       p.claw.style.transform = "translate("+(-27*(1-claw))+"%,"+(-204*(1-claw))+"%) rotate("+(-26*(1-claw))+"deg)";
-      ink.tag(1);
+
       break;
     }
     case "stranger":
@@ -254,30 +279,27 @@ function pose(panel,seat,art,state) {
   }
 }
 
-export function createStoryInsert({ doc, host, clock, audio, reduced, takePartner, words }) {
+export function createStoryInsert({ doc, host, clock, audio, reduced, words }) {
   let active = null;
   function close() {
     if (!active) return;
-    const { root, restore, observer, release } = active;
+    const { root, observer, release } = active;
     active = null;
     observer?.disconnect();
-    restore?.();
     release();
     root.remove();
   }
   async function open(beat) {
     close();
     const { id, ms } = beat;
-    const root = doc.createElement("div"), panel = doc.createElement("div"), seat = doc.createElement("div");
+    const root = doc.createElement("div"), panel = doc.createElement("div");
     root.className = "cm-vn-still"; root.dataset.still = id;
     root.setAttribute("aria-hidden","true");
     panel.className = "cm-vn-still__art";
-    seat.className = "cm-vn-still__seat";
-    root.append(panel,seat);
+    root.append(panel);
     root.style.visibility = "hidden";
     host.append(root);
     const state = active = { id, root, t:0, light:reduced && id==="lights" ? 6 : 0, writing:0, release() {} };
-    if (id==="cover" || id==="stranger") state.restore = takePartner(seat,reduced || id==="stranger","left");
     function layout() {
       const wide = root.clientWidth > root.clientHeight;
       if (state.wide === wide) return;
@@ -295,7 +317,7 @@ export function createStoryInsert({ doc, host, clock, audio, reduced, takePartne
         for (const canvas of panel.querySelectorAll("canvas")) canvas.width = canvas.height = 0;
         panel.replaceChildren();
       };
-      state.draw = () => pose(panel,seat,art,state);
+      state.draw = () => pose(panel,art,state);
       state.draw();
       state.loaded = Promise.race([art.ready.then(()=>true,()=>false),timeout]).then(ok=>{
         clock.cancel(alarm);
@@ -361,6 +383,7 @@ export function createStoryInsert({ doc, host, clock, audio, reduced, takePartne
     get id() { return active?.id; },
     supports: id=>Object.hasOwn(EVENT_FRAMES,id),
     open, lamp, write, close,
+    hideForContact(hidden) { if (active) active.root.hidden = hidden; },
     afterLine(key) { if (active && lastLine[active.id]===key) close(); }
   };
 }
