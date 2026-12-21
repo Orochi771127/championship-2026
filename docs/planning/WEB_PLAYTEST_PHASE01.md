@@ -201,6 +201,8 @@
 
 *(補充事件：`mode_enter`、`mode_exit`、`session_heartbeat` 同步納入核心事件表，用以支撐營運控制台「各遊戲模式使用率」與「不依賴 `session_end` 之可靠遊玩時間估計」。)*
 
+*(2026-12-22 補充 `stage_result`：主線 36 關每打完一場送 1 筆，勝敗都送、只限已同意的玩家；參數 `stage_id`、`stage_tier`、`battle_outcome`、`active_seconds`、`first_clear`。營運控制台第 11 格讀 `get_playtest_stage_results`；資料庫要先由 Owner 執行 `009_stage_result_event.sql` 才會入庫，在那之前這類事件會逐筆略過，其他事件照常入庫。)*
+
 ### 5.3 防偽造、防重複留存與工作階段時間估計策略
 
 1. **事件去重（Idempotent Dedup）**：

@@ -99,6 +99,17 @@ const server=http.createServer((req,res)=>{
     await login(page);
     await playOpening(page,{goals:'keep'});
     await waitHome();
+    // FIRST_EGG_20261222: the tutorial was declined, so the partner is still an egg. The line sends the player to it,
+    // three taps with an empty hand hatch it, and only then does the first battle become the goal.
+    const egg=await waitLine(l=>l.goal==='HATCH_EGG','the egg');
+    assert.deepEqual([egg.text,egg.count,egg.key],['點蛋孵化','0/3','前往']);
+    for(let tap=1;tap<=3;tap+=1){
+      const ring=await page.evaluate(()=>{const n=document.querySelector('.int-rh2-egg-cue');if(!n||n.hidden)return null;const r=n.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};});
+      assert.ok(ring,`the ring stays on the egg before tap ${tap}`);
+      await tapAt(ring.x,ring.y);
+      if(tap===1){await waitLine(l=>l.count==='1/3','the first tap');await shot('00-egg');}
+      await sleep(700);
+    }
     const first=await waitLine(l=>l.goal==='FIRST_BATTLE','the first goal');
     assert.deepEqual([first.state,first.text,first.key],['open','征途 1-1 過關','前往']);
     assert.deepEqual(await page.evaluate(()=>globalThis.__championshipGoalsQa.locks()),

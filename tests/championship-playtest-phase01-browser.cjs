@@ -1,7 +1,7 @@
 // Phase 01 Web Playtest Browser Verification Gate (2026-12-15).
 //
 // Verifies end-to-end in real headless Chromium (mobile portrait 375x812):
-//   1. privacy.html loads with 0 scripts, 0 errors, policy 2026-12-p02, 6 locales.
+//   1. privacy.html loads with 0 scripts, 0 errors, policy 2026-12-p03, 6 locales.
 //   2. ops-console.html opens with 0 errors and shows "尚無數據" across all 10 panels (zero fake data).
 //   3. championship.html?analyticsDebug=1 prompts opt-in consent on ENTER_GAME with privacy policy link.
 //   4. Settings -> 資料與帳號 exposes local JSON backup import (rejects invalid JSON safely),
@@ -86,7 +86,7 @@ const server = http.createServer((req, res) => {
     }));
     assert.equal(privacyCheck.scripts, 0, "privacy.html must contain zero scripts");
     assert.deepEqual(privacyCheck.locales, ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]);
-    assert.match(privacyCheck.text, /2026-12-p02/);
+    assert.match(privacyCheck.text, /2026-12-p03/);
     assert.match(privacyCheck.text, /nexuslink1321@gmail\.com/);
 
     // 2. Verify ops-console.html strict empty state ("尚無數據")

@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 import { JOURNEY_TABS, JOURNEY_HOME_TAB, RETIRED_JOURNEY_TABS, retiredJourneyTabs, journeyTabShown } from "../src/championship/contracts/productJourney.js";
 import { JOURNEY_ZONE_CHAPTERS, JOURNEY_ZONE_ROUTE_POINTS, journeyZoneRoutePoint, journeyZoneRoutePath, journeyZoneStoryNodes,
   journeyZoneFocusChapter, journeyChapterNeeds, journeyZoneMapSrc } from "../src/championship/data/journeyZoneRoutes.js";
-import { MAIN_LINE_STEPS, mainLineState, mainLineStep } from "../src/championship/data/storyMainLine.js";
+import { MAIN_LINE_STEPS, mainLineState, mainLineStep, storyActorOf } from "../src/championship/data/storyMainLine.js";
 import { STORY_VN_CHAPTERS, STORY_VN_MAIN_IDS, storyVnChapterStates, storyVnRewardKey } from "../src/championship/data/storyVnCampaign.js";
 import { journeyText } from "../src/championship/text/journeyText.js";
 
@@ -182,4 +182,17 @@ test("a stage or a strength picked on the map brings that stage and its card int
   // a prize frame keeps its room before the picture arrives, so nothing moves after the scroll and no late jump follows
   assert.match(source("src/championship/app/tamerTitlesPage.js"), /decoding: "async", width: 240, height: 146 \}\);/);
   assert.doesNotMatch(screen, /followPicked\(true\)/);
+});
+
+test("an egg never plays the partner in a scene: the selected one if hatched, else the first hatched, else nobody", () => {
+  const speciesOf = (entry) => entry.species;
+  for (let egg = 0; egg < 8; egg += 1) assert.equal(storyActorOf([{ creatureId: "a", species: egg }], "a", speciesOf), null, `egg ${egg}`);
+  const egg = { creatureId: "egg", species: 3 }, one = { creatureId: "one", species: 14 }, two = { creatureId: "two", species: 60 };
+  assert.equal(storyActorOf([egg, one, two], "two", speciesOf), two);
+  assert.equal(storyActorOf([egg, one, two], "egg", speciesOf), one);
+  assert.equal(storyActorOf([egg, one], null, speciesOf), one);
+  assert.equal(storyActorOf([], null, speciesOf), null);
+  assert.equal(storyActorOf([{ creatureId: "x", species: undefined }], "x", speciesOf), null, "an unread species is not an actor");
+  assert.deepEqual(LOCALES.map((locale) => journeyText("reason.EGG_ONLY", {}, locale)),
+    ["蛋快孵了，先回牧場", "Hatch your egg at the ranch first", "もうすぐ孵化！先に牧場へ", "ไข่ใกล้ฟักแล้ว กลับไปที่ฟาร์มก่อน", "Trứng sắp nở, về trang trại trước nhé"]);
 });

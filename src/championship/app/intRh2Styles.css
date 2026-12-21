@@ -205,6 +205,46 @@ body[data-desktop-raising] .int-rh2-companion[data-open="false"] {
 :root[data-motion="reduced"] :is(.int-rh2-goal__say, .int-rh2-goal[data-beat="met"] .int-rh2-goal__go) { animation: none; }
 @media (prefers-reduced-motion: reduce) { :root:not([data-motion]) :is(.int-rh2-goal__say, .int-rh2-goal[data-beat="met"] .int-rh2-goal__go) { animation: none; } }
 
+/* FIRST_EGG_20261222: the ring and the arrow on an egg that waits to be tapped (ui/firstStepsLine.js sets the box).
+   It never takes input: the tap lands on the egg. Every tap that counts makes the ring jump once. */
+.int-rh2-egg-cue {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+.int-rh2-egg-cue[hidden] { display: none; }
+.int-rh2-egg-cue__ring {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  border: 3px solid var(--c-gold);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--c-accent-line), inset 0 0 0 2px var(--c-accent-line);
+  animation: int-rh2-egg-ring 1100ms var(--ease-loop) infinite alternate;
+}
+.int-rh2-egg-cue__arrow {
+  position: absolute;
+  left: 50%;
+  bottom: 64px;
+  width: 28px;
+  height: 32px;
+  margin-left: -14px;
+  background: var(--c-gold);
+  clip-path: polygon(30% 0, 70% 0, 70% 50%, 100% 50%, 50% 100%, 0 50%, 30% 50%);
+  animation: int-rh2-egg-arrow 700ms var(--ease-loop) infinite alternate;
+}
+.int-rh2-egg-cue[data-beat="a"] .int-rh2-egg-cue__ring { animation: int-rh2-egg-tap-a 360ms cubic-bezier(0.2, 1.5, 0.4, 1), int-rh2-egg-ring 1100ms var(--ease-loop) 360ms infinite alternate; }
+.int-rh2-egg-cue[data-beat="b"] .int-rh2-egg-cue__ring { animation: int-rh2-egg-tap-b 360ms cubic-bezier(0.2, 1.5, 0.4, 1), int-rh2-egg-ring 1100ms var(--ease-loop) 360ms infinite alternate; }
+@keyframes int-rh2-egg-ring { from { transform: scale(1); } to { transform: scale(1.1); } }
+@keyframes int-rh2-egg-arrow { from { transform: translateY(-6px); } to { transform: translateY(4px); } }
+@keyframes int-rh2-egg-tap-a { 0% { transform: scale(1.5); } 60% { transform: scale(0.88); } 100% { transform: scale(1); } }
+@keyframes int-rh2-egg-tap-b { 0% { transform: scale(1.5); } 60% { transform: scale(0.88); } 100% { transform: scale(1); } }
+:root[data-motion="reduced"] .int-rh2-egg-cue > i { animation: none; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion]) .int-rh2-egg-cue > i { animation: none; } }
+
 /* ---- Ranch return glance pill: one dismissible action above the toolbar --- */
 .int-rh2-glance {
   position: absolute;

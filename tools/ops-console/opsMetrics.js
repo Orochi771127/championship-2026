@@ -5,6 +5,7 @@
 // Strict anti-fabrication rule: empty inputs produce 0 counts, null rates/medians,
 // and empty arrays — the UI renders NO_DATA_LABEL ("尚無數據") for every empty panel.
 
+const STAGE_TIERS = ["NORMAL", "HARD", "HELL", "APEX"];
 export const NO_DATA_LABEL = "尚無數據";
 
 const TAIPEI_OFFSET_MS = 8 * 3600 * 1000;
@@ -299,6 +300,22 @@ export function aggregatePlaytestOpsMetrics({
     .sort((a, b) => b.hits - a.hits)
     .slice(0, 12);
 
+  // STAGE_RESULT_20261222: how the 36 main-line stages go, in play order (the live source is get_playtest_stage_results, 009).
+  const stageMap = new Map();
+  for (const ev of scopedEvents) {
+    const stage_id = ev.params?.stage_id, stage_tier = ev.params?.stage_tier, sec = Number(ev.params?.active_seconds);
+    if (ev.event_name !== "stage_result" || !/^[1-6]-[1-6]$/.test(stage_id ?? "") || !STAGE_TIERS.includes(stage_tier)) continue;
+    const key = `${stage_id}|${STAGE_TIERS.indexOf(stage_tier)}`;
+    let rec = stageMap.get(key);
+    if (!rec) { rec = { key, stage_id, stage_tier, fights: 0, wins: 0, players: new Set(), winners: new Set(), seconds: [] }; stageMap.set(key, rec); }
+    rec.fights += 1;
+    rec.players.add(ev.anon_player_id);
+    if (ev.params.battle_outcome === "win") { rec.wins += 1; rec.winners.add(ev.anon_player_id); }
+    if (Number.isFinite(sec) && sec >= 0) rec.seconds.push(sec);
+  }
+  const stage_results = [...stageMap.values()].sort((a, b) => a.key.localeCompare(b.key)).map(r => ({ stage_id: r.stage_id, stage_tier: r.stage_tier,
+    fights: r.fights, wins: r.wins, players: r.players.size, winners: r.winners.size, median_seconds: percentileCont(r.seconds, 0.5) }));
+
   // Purchase interest.
   const offerMap = new Map();
   for (const ev of scopedEvents) {
@@ -394,6 +411,7 @@ export function aggregatePlaytestOpsMetrics({
       top_errors
     },
     monetization_interest,
+    stage_results,
     feedback: {
       total_count: fbTotal,
       avg_rating: fbAvg,

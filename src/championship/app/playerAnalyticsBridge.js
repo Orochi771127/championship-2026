@@ -25,7 +25,8 @@ import {
   classifySaveErrorCode,
   generateAnalyticsUuid,
   sanitizeAnalyticsEvent,
-  sanitizeUserProperties
+  sanitizeUserProperties,
+  analyticsBattleOutcome
 } from "../online/playerAnalyticsCore.js";
 
 const LOAD_AREA = Object.freeze({ raising: "ranch", hunt: "hunt", battle: "battle" });
@@ -418,10 +419,21 @@ export function createPlayerAnalyticsBridge({
     if (consent.claimMilestone("battle_complete")) {
       emit("first_battle_complete", {
         battle_mode: battleMode,
-        battle_outcome: outcome,
+        battle_outcome: analyticsBattleOutcome(outcome),
         active_seconds: Math.max(0, Math.round(Number(activeSeconds) || 0))
       });
     }
+  });
+
+  /** STAGE_RESULT_20261222: every finished main-line fight, not only the first. `guard` keeps a fault here out of the game. */
+  const noteStageResult = guard(({ stageId, tier = "NORMAL", outcome = "lose", activeSeconds = 0, firstClear = false } = {}) => {
+    emit("stage_result", {
+      stage_id: stageId,
+      stage_tier: tier,
+      battle_outcome: analyticsBattleOutcome(outcome),
+      active_seconds: Math.max(0, Math.round(Number(activeSeconds) || 0)),
+      first_clear: firstClear === true
+    });
   });
 
   const noteSaveResult = guard(({ ok = true, reason = "auto", bytes = 0, errorCode = "SAVE_FAILED" } = {}) => {
@@ -498,6 +510,7 @@ export function createPlayerAnalyticsBridge({
     noteContinue,
     noteBattleStart,
     noteBattleComplete,
+    noteStageResult,
     noteSaveResult,
     noteFeedbackSubmitted,
     notePurchaseInterest,

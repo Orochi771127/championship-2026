@@ -125,6 +125,23 @@ export function firstStepFrame(state, facts = null) {
     count: done, target: goal.target, met: done >= goal.target, bits: goal.bits, unlocks: goal.unlocks });
 }
 
+/** What an egg needs: three taps (nativeRaisingActor.js hatches it on the third; the new game's own egg also hatches by itself). */
+export const EGG_TAPS = 3;
+
+/**
+ * FIRST_EGG_20261222: while every partner on the ranch is still an egg there is nobody to fight, train or act in the
+ * story, so the line asks for the egg first. Read from the live ranch only: nothing is saved, `index` stays where it
+ * is and there is nothing to claim. `actors` are the ranch's live actors ({speciesIndex, eggTouches, eggPhase}).
+ * The same frame comes back when somebody has hatched, when a goal waits to be claimed, or when the ranch is unread.
+ */
+export function eggStepFrame(frame, actors = []) {
+  if (!frame || frame.met || !Array.isArray(actors) || actors.length === 0) return frame;
+  if (actors.some((actor) => !Number.isInteger(actor?.speciesIndex) || actor.speciesIndex >= 8)) return frame;
+  const taps = Math.max(...actors.map((actor) => (actor.eggPhase === 1 ? EGG_TAPS : count(actor.eggTouches))));
+  return Object.freeze({ ...frame, id: "HATCH_EGG", go: "EGG", count: Math.min(taps, EGG_TAPS), target: EGG_TAPS,
+    met: false, bits: 0, unlocks: Object.freeze([]) });
+}
+
 /**
  * Claim the goal in play. Returns {state, goal} with the line moved on, or null when there is nothing to
  * claim (no line, or the goal is not met yet). The caller pays `goal.bits` in the same save.

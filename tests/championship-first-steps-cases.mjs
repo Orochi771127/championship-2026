@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {createFirstSteps,normalizeFirstSteps,recordFirstStep,claimFirstStep,firstStepFrame,firstStepLock,firstStepLocks,FIRST_STEP_GOALS,FIRST_STEP_FEATURES} from '../src/championship/contracts/productFirstSteps.js';
+import {createFirstSteps,normalizeFirstSteps,recordFirstStep,claimFirstStep,firstStepFrame,eggStepFrame,EGG_TAPS,firstStepLock,firstStepLocks,FIRST_STEP_GOALS,FIRST_STEP_FEATURES} from '../src/championship/contracts/productFirstSteps.js';
 import {createChampionshipStandaloneApp} from '../src/championship/app/championshipStandaloneApp.js';
 
 const KEY='championshipModernSave:v1';
@@ -164,4 +164,33 @@ test('the guided session hands over what was done exactly once',async t=>{
     {hatched:true,fed:false,trained:false,caught:false,completed:false,caughtSpeciesId:null});
   assert.equal(notice.ownSpeciesId,app.getCreature().speciesId);
   assert.equal(app.consumeTutorialGraduation(),null,'read once');
+});
+
+// FIRST_EGG_20261222: a player who skips the guided session starts with an egg and nothing in hand.
+test('while every partner is an egg the line asks for the egg: all eight eggs, derived and never saved',()=>{
+  const state=createFirstSteps(),open=firstStepFrame(state,null);
+  for(let speciesIndex=0;speciesIndex<8;speciesIndex+=1)for(let eggTouches=0;eggTouches<=2;eggTouches+=1){
+    const frame=eggStepFrame(open,[{speciesIndex,eggTouches,eggPhase:0}]);
+    assert.deepEqual({id:frame.id,go:frame.go,count:frame.count,target:frame.target,met:frame.met,bits:frame.bits,index:frame.index},
+      {id:'HATCH_EGG',go:'EGG',count:eggTouches,target:EGG_TAPS,met:false,bits:0,index:0},`egg ${speciesIndex}, ${eggTouches} taps`);
+  }
+  assert.equal(eggStepFrame(open,[{speciesIndex:3,eggTouches:0,eggPhase:1}]).count,EGG_TAPS,'hatching by itself reads as done');
+  assert.deepEqual(state,createFirstSteps(),'the saved line is untouched');
+  // Hatched, or somebody else has: the ordinary goal. A ranch that is not read yet changes nothing either.
+  assert.equal(eggStepFrame(open,[{speciesIndex:14}]),open);
+  assert.equal(eggStepFrame(open,[{speciesIndex:2,eggTouches:0},{speciesIndex:40}]),open);
+  assert.equal(eggStepFrame(open,[]),open);assert.equal(eggStepFrame(open,[{creatureId:'x'}]),open);
+  assert.equal(eggStepFrame(null,[{speciesIndex:0}]),null);
+  const met=firstStepFrame(state,{campaignStars:{'1-1':3}});
+  assert.equal(eggStepFrame(met,[{speciesIndex:0,eggTouches:0}]),met,'a reward that waits is never hidden by an egg');
+});
+
+test('with no tool in hand a tap on an egg counts, and its card does not cover the count',()=>{
+  const field=fs.readFileSync(new URL('../src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js',import.meta.url),'utf8');
+  assert.match(field,/completed\.tool === "hand" \? Number\.isInteger\(nativeFrame\) && nativeFrame-completed\.nativeFrame < 10\s*: !completed\.tool && completed\.freePlay\)/);
+  assert.match(field,/const freePlay = frame => !frame\?\.tutorial \|\| frame\.tutorial\.finished === true;/,'a declined session leaves a finished record behind');
+  assert.match(field,/if \(getSelectedTool\(\) \|\| !onlyEggs\(source\.getFrame\(\)\)\) source\.intents\.selectCreature\(creatureId\);/);
+  const view=fs.readFileSync(new URL('../src/championship/app/raisingHomeP1RView.js',import.meta.url),'utf8');
+  assert.match(view,/getGoal: \(\) => eggStepFrame\(getFirstStep\(\), ranchActors\(\)\)/);
+  assert.match(view,/goal\.go === "EGG"\) field\.focusResident/,'the key looks at the egg');
 });

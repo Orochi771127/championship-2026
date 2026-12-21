@@ -105,6 +105,7 @@ function syncVersionOptions(versions = [], selected = "") {
 
 function renderDashboard(data) {
   lastDashboard = data;
+  renderStages(data?.stage_results);
   const hasEvents = Boolean(data && Number(data.overview?.total_events) > 0);
   const hasFeedback = Boolean(data && Number(data.feedback?.total_count) > 0);
 
@@ -364,6 +365,35 @@ function renderDashboard(data) {
   }
 }
 
+// Panel 11: the 36 main-line stages. A stage few players get past is one to look at.
+const TIER_LABELS = { NORMAL: "普通", HARD: "困難", HELL: "地獄", APEX: "頂點" };
+function renderStages(rows, emptyText = NO_DATA_LABEL) {
+  const body = $("panel-stages");
+  if (!Array.isArray(rows) || rows.length === 0) { clearAndAppend(body, [emptyBlock(emptyText)]); return; }
+  const table = el("table", "ops-table"), thead = document.createElement("thead"), tbody = document.createElement("tbody"), hr = document.createElement("tr");
+  for (const h of ["關卡", "難度", "場數", "勝率", "玩家數", "過關玩家", "單場中位時長"]) hr.append(el("th", "", h));
+  thead.append(hr);
+  for (const row of rows) {
+    const tr = document.createElement("tr");
+    tr.append(el("td", "", row.stage_id), el("td", "", TIER_LABELS[row.stage_tier] ?? row.stage_tier), el("td", "ops-num", String(row.fights)),
+      el("td", "ops-num", formatRate(Number(row.wins) || 0, Number(row.fights) || 0)), el("td", "ops-num", String(row.players)),
+      el("td", "ops-num", formatRate(Number(row.winners) || 0, Number(row.players) || 0)), el("td", "ops-num", formatDurationSeconds(row.median_seconds)));
+    tbody.append(tr);
+  }
+  table.append(thead, tbody);
+  clearAndAppend(body, [table]);
+}
+
+async function fetchSupabaseStages({ trafficClass, appVersion, days }) {
+  const res = await fetch(`${authSession.url}/rest/v1/rpc/get_playtest_stage_results`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: authSession.anonKey, Authorization: `Bearer ${authSession.accessToken}` },
+    body: JSON.stringify({ p_traffic_class: trafficClass, p_app_version: appVersion || null, p_days: days })
+  }).catch(() => null);
+  const rows = res?.ok ? await res.json().catch(() => null) : null;
+  renderStages(rows, res?.ok ? NO_DATA_LABEL : "尚未開啟：資料庫還沒執行 009_stage_result_event.sql");
+}
+
 async function fetchSupabaseDashboard() {
   if (!authSession) return;
   const { trafficClass, appVersion, days } = getFilters();
@@ -390,6 +420,7 @@ async function fetchSupabaseDashboard() {
     }
     renderDashboard(body);
     setStatus("已載入 Supabase 即時營運指標。", "ok");
+    await fetchSupabaseStages({ trafficClass, appVersion, days });
   } catch (error) {
     setStatus(`連線錯誤：${error?.message ?? "無法連線"}`, "error");
   }

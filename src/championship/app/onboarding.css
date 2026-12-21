@@ -537,15 +537,17 @@ dialog.cm-dialog[data-variant="tutorial-guide"] .cm-dialog__action:active:not(:d
     linear-gradient(180deg, #13203f 0%, #0a1024 100%);
 }
 #cm-opening .cm-license::before {
-  /* Anti-forgery guilloché: concentric rings behind the fields. */
+  /* Anti-forgery guilloché: concentric rings behind the fields. Cut at the card's edge: hanging 70px below it, they
+     made the card scroll, and a filled-in name pushed the title out of sight. */
   content: "";
   position: absolute;
-  right: -60px;
-  bottom: -70px;
-  width: 240px;
-  height: 240px;
-  border-radius: 50%;
-  background: repeating-radial-gradient(circle, rgba(62, 232, 255, 0.0) 0 8px, rgba(62, 232, 255, 0.11) 8px 9px);
+  right: 0;
+  bottom: 0;
+  width: 180px;
+  height: 170px;
+  background: repeating-radial-gradient(circle at 120px 120px, rgba(62, 232, 255, 0.0) 0 8px, rgba(62, 232, 255, 0.11) 8px 9px);
+  -webkit-mask: radial-gradient(circle at 120px 120px, #000 119.5px, transparent 120px);
+  mask: radial-gradient(circle at 120px 120px, #000 119.5px, transparent 120px);
   pointer-events: none;
 }
 #cm-opening .cm-license__top { position: relative; display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
@@ -1464,6 +1466,26 @@ dialog.cm-dialog[data-variant="tutorial-guide"][open] { animation: ob-holo-in 42
 #cm-opening .cm-pod.is-typing .cm-pod__stage { height: 64px; }
 #cm-opening .cm-pod.is-typing .cm-pod__egg { height: 48px; }
 #cm-opening .cm-opening__name.is-typing .cm-onboard-cta { margin-top: 10px; }
+
+/* FIRST_TEN_MINUTES_20261222: beside the photo a phone left the name 57px, so its hint and the name itself were cut.
+   On a phone the random key is its die alone (the word stays for screen readers), and the licence prints the partner and
+   the number beside the photo, with the name across the whole card under them. */
+@media (max-width: 480px), (max-height: 500px) and (orientation: landscape) {
+  #cm-opening .cm-name-slot__dice { justify-content: center; width: 48px; min-width: 48px; padding: 0; }
+  #cm-opening .cm-name-slot__dice > span:not(.cm-name-slot__dice-icon) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  #cm-opening .cm-name-slot input:not(:lang(zh)) { font-size: calc(19px * var(--text-scale, 1)); letter-spacing: 0.02em; }
+  #cm-opening .cm-license:not(.is-typing) .cm-license__fields { display: contents; }
+  #cm-opening .cm-license:not(.is-typing) .cm-license__body { row-gap: 0; }
+  #cm-opening .cm-license:not(.is-typing) .cm-license__photo { grid-row: 1 / span 2; }
+  #cm-opening .cm-license:not(.is-typing) .cm-license__partner { grid-row: 1; margin-top: 0; }
+  #cm-opening .cm-license:not(.is-typing) .cm-license__number { grid-row: 2; }
+  #cm-opening .cm-license:not(.is-typing) .cm-license__body > :is(.cm-license__fields) > :is(label, .cm-name-slot, .cm-name-slot__count) { grid-column: 1 / -1; }
+  #cm-opening .cm-license:not(.is-typing) .cm-opening__name-label { grid-row: 3; margin-top: 14px; }
+  #cm-opening .cm-license:not(.is-typing) .cm-name-slot { grid-row: 4; }
+  #cm-opening .cm-license:not(.is-typing) .cm-name-slot__count { grid-row: 5; }
+}
 
 /* A short computer window: the pod is smaller, so the egg's name and its keys fit without scrolling. */
 @media (orientation: landscape) and (min-height: 500.02px) and (max-height: 620px) {

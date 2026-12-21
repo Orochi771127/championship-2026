@@ -312,7 +312,7 @@ export const UI_COPY_JA = Object.freeze({
   "DIAGNOSTIC_FAILED": "診断ファイルを書き出せませんでした。もう一度お試しください。",
   "ANALYTICS_TITLE": "プレイ分析",
   "ANALYTICS_PROMPT_TITLE": "ゲーム改善に協力しますか？",
-  "ANALYTICS_PROMPT_BODY": "匿名でプレイの流れ（例：チュートリアル完了、ハント開始）を記録します。名前・チャット・セーブは含みません。設定からいつでもオフにできます。",
+  "ANALYTICS_PROMPT_BODY": "匿名でプレイの流れ（例：チュートリアル完了、ステージの勝敗）を記録します。名前・チャット・セーブは含みません。設定からいつでもオフにできます。",
   "ANALYTICS_ALLOW": "協力する",
   "ANALYTICS_DENY": "しない",
   "ANALYTICS_SWITCH": "匿名プレイ分析",
@@ -538,6 +538,7 @@ export const UI_COPY_JA = Object.freeze({
   // FIRST_STEPS_20261211: the new player's goal line on the ranch.
   "FIRST_STEPS_LABEL": "はじめの目標",
   "FIRST_STEPS_TAG": "目標",
+  "FIRST_STEPS_HATCH_EGG": "タマゴをタップ",
   "FIRST_STEPS_FIRST_BATTLE": "遠征 1-1 をクリア",
   "FIRST_STEPS_CATCH_TWO": "仲間を捕まえる",
   "FIRST_STEPS_GO_LABEL": "この目標へ進む",

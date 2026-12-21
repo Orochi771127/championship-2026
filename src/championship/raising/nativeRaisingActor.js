@@ -51,7 +51,7 @@ export function createNativeRaisingActor(profile, poolSlot) {
 
 export function projectNativeRaisingActor(actor) {
   return Object.freeze({...actor.animator.getSnapshot(),contract:NATIVE_HUNT_CHARACTER_FRAME_CONTRACT,
-    flipBits:actor.flipBits??0,speciesIndex:actor.speciesIndex,nativeFrame:actor.nativeFrame,eggPhase:actor.eggPhase,
+    flipBits:actor.flipBits??0,speciesIndex:actor.speciesIndex,nativeFrame:actor.nativeFrame,eggPhase:actor.eggPhase,eggTouches:actor.eggTouches??0,
     positionQ12:actor.positionQ12?Object.freeze([...actor.positionQ12]):null,cageDefinitionIndex:actor.cageDefinitionIndex??null,cageInstanceId:actor.cageInstanceId??null,
     actorAuthority:actor.tutorialSpecial?'TUTORIAL_SPECIAL_19_STATE':'NORMAL_RAISING',
     state:actor.state??(actor.speciesIndex<8?26:1),foodSlot:actor.foodSlot??null,

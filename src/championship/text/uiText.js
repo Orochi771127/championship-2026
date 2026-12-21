@@ -317,7 +317,7 @@ export const UI_COPY = Object.freeze({
   "DIAGNOSTIC_FAILED": "診斷檔匯出失敗，請再試一次。",
   "ANALYTICS_TITLE": "資料分析",
   "ANALYTICS_PROMPT_TITLE": "幫忙改善遊戲？",
-  "ANALYTICS_PROMPT_BODY": "匿名記錄遊玩步驟（例：完成教學、進入狩獵），不含名字、聊天與存檔。可隨時在設定關閉。",
+  "ANALYTICS_PROMPT_BODY": "匿名記錄遊玩步驟（例：完成教學、關卡勝敗），不含名字、聊天與存檔。可隨時在設定關閉。",
   "ANALYTICS_ALLOW": "同意",
   "ANALYTICS_DENY": "不要",
   "ANALYTICS_SWITCH": "匿名遊玩分析",
@@ -543,6 +543,7 @@ export const UI_COPY = Object.freeze({
   // FIRST_STEPS_20261211: the new player's goal line on the ranch.
   "FIRST_STEPS_LABEL": "新手目標",
   "FIRST_STEPS_TAG": "目標",
+  "FIRST_STEPS_HATCH_EGG": "點蛋孵化",
   "FIRST_STEPS_FIRST_BATTLE": "征途 1-1 過關",
   "FIRST_STEPS_CATCH_TWO": "抓到拍檔",
   "FIRST_STEPS_GO_LABEL": "前往這個目標",

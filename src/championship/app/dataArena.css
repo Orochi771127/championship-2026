@@ -2043,6 +2043,31 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 
 /* Symbols belong to the match controls, with the existing localized names on their accessible labels. */
 .da-control-glyph { display: none; }
+
+/* FIRST_CARD_20261222: the 3v3 card. Six pictures of the real controls, one word each, a key cap on a keyboard. */
+.da-brief {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); gap: 14px 8px;
+  max-width: 660px; margin: 14px auto 18px; padding: 0; list-style: none;
+}
+.da-brief__item { display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; text-align: center; }
+.da-brief__key {
+  --ring: #b5f7ff; --base: #03101c;
+  display: grid; place-items: center; box-sizing: border-box; width: 56px; height: 56px; border: 3px solid var(--ring); border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #1d3b56, #0a1a2c 70%); box-shadow: 0 4px 0 var(--base), 0 0 0 2px #14141f; color: #fff;
+}
+.da-root.da-standalone[data-mode="RELAY"] .da-brief__key .da-control-glyph { display: block; width: 28px; height: 28px; margin: 0; color: inherit; }
+.da-brief__item[data-control="skill"] .da-brief__key { --ring: #ffb347; --base: #5a2a0c; }
+.da-brief__item[data-control="power"] .da-brief__key { --ring: #d9a6ff; --base: #3a1460; }
+.da-brief__item[data-control="dash"] .da-brief__key { --ring: #7fd8ff; --base: #0d3956; }
+.da-brief__item[data-control="swap"] .da-brief__key { --ring: #a3d9ff; --base: #123049; border-radius: 16px; }
+.da-brief__name { font-size: calc(15px * var(--text-scale-hud, 1)); font-weight: 900; line-height: 1.2; color: var(--ink, #14141f); }
+.da-brief__kbd {
+  padding: 2px 8px; border: 2px solid #14141f; border-radius: 6px; background: #fff; box-shadow: 0 2px 0 #14141f; color: #14141f;
+  font: inherit; font-size: calc(12px * var(--text-scale-hud, 1)); font-weight: 900; line-height: 1.2; white-space: nowrap;
+}
+.da-panel--brief:has(.da-brief) { text-align: center; }
+.da-panel--brief .da-brief ~ .da-btn:not([hidden]) { display: block; min-width: min(260px, 100%); margin: 0 auto 4px; }
+
 .da-root.da-standalone[data-mode="RELAY"] {
   & .da-control-glyph { display: block; pointer-events: none; width: 27px; height: 27px;
     fill: currentColor; color: #202338; margin: auto; flex: none; }

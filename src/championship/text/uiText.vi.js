@@ -312,7 +312,7 @@ export const UI_COPY_VI = Object.freeze({
   "DIAGNOSTIC_FAILED": "Không thể xuất tệp chẩn đoán. Hãy thử lại.",
   "ANALYTICS_TITLE": "Phân tích lượt chơi",
   "ANALYTICS_PROMPT_TITLE": "Giúp cải thiện trò chơi?",
-  "ANALYTICS_PROMPT_BODY": "Ghi ẩn danh các bước chơi (vd: xong hướng dẫn, vào săn). Không có tên, trò chuyện hay bản lưu. Tắt bất cứ lúc nào trong Cài đặt.",
+  "ANALYTICS_PROMPT_BODY": "Ghi ẩn danh các bước chơi (vd: xong hướng dẫn, thắng thua ở màn). Không có tên, trò chuyện hay bản lưu. Tắt bất cứ lúc nào trong Cài đặt.",
   "ANALYTICS_ALLOW": "Đồng ý",
   "ANALYTICS_DENY": "Không",
   "ANALYTICS_SWITCH": "Phân tích lượt chơi ẩn danh",
@@ -538,6 +538,7 @@ export const UI_COPY_VI = Object.freeze({
   // FIRST_STEPS_20261211: the new player's goal line on the ranch.
   "FIRST_STEPS_LABEL": "Mục tiêu tân thủ",
   "FIRST_STEPS_TAG": "Mục tiêu",
+  "FIRST_STEPS_HATCH_EGG": "Chạm vào trứng",
   "FIRST_STEPS_FIRST_BATTLE": "Qua Hành trình 1-1",
   "FIRST_STEPS_CATCH_TWO": "Bắt bạn đồng hành",
   "FIRST_STEPS_GO_LABEL": "Đến mục tiêu này",

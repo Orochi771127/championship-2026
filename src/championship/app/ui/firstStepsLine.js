@@ -12,6 +12,10 @@
 //   - a goal that turned met since the line was last on screen pops with the "level up" effect;
 //   - the guided session's hand-over (`takeWelcome()`) hangs one line of Ai-chan's under the goal for a few
 //     seconds, or until the player taps the goal.
+//
+// FIRST_EGG_20261222: while every partner is still an egg the goal is the egg (HATCH_EGG). A ring and an arrow then sit
+// on the egg itself (`cue`, laid over the field by the caller; `eggRect()` is where it is on screen, or null), and each
+// tap that counts makes the ring jump. The key brings the egg to the middle of the view.
 import { setLabel, setText, uiText } from "../../text/uiText.js";
 import { createAiChanPortrait, getGuideAppearance, onGuideAppearanceChange } from "../../presentation/aiChanGuide.js";
 import { requestArcadeFx } from "./arcadeFx.js";
@@ -23,7 +27,7 @@ let lastShown = null;
 
 const goalText = (id) => `FIRST_STEPS_${id}`;
 
-export function createFirstStepsLine({ doc = globalThis.document, getGoal, onGo, onClaim = null, takeWelcome = null } = {}) {
+export function createFirstStepsLine({ doc = globalThis.document, getGoal, onGo, onClaim = null, takeWelcome = null, eggRect = null } = {}) {
   const view = doc.defaultView ?? globalThis;
   const el = (tag, className) => { const node = doc.createElement(tag); node.className = className; return node; };
   const root = el("div", "int-rh2-goal");
@@ -46,6 +50,27 @@ export function createFirstStepsLine({ doc = globalThis.document, getGoal, onGo,
   say.hidden = true;
   say.setAttribute("role", "status");
   root.append(go, say);
+  const cue = el("span", "int-rh2-egg-cue");
+  cue.hidden = true;
+  cue.setAttribute("aria-hidden", "true");
+  cue.append(el("i", "int-rh2-egg-cue__ring"), el("i", "int-rh2-egg-cue__arrow"));
+  let cueTaps = 0;
+  /** Keep the ring on the egg. Called with every paint and on the ranch's slow beat, so a swiped view carries it along. */
+  function follow() {
+    const box = !disposed && shown?.id === "HATCH_EGG" && typeof eggRect === "function" ? eggRect() : null;
+    if (!box) { if (!cue.hidden) cue.hidden = true; cueTaps = 0; return; }
+    cue.style.left = `${Math.round(box.x)}px`;
+    cue.style.top = `${Math.round(box.y)}px`;
+    cue.style.width = `${Math.round(box.width)}px`;
+    cue.style.height = `${Math.round(box.height)}px`;
+    if (cue.hidden) cue.hidden = false;
+    if (shown.count > cueTaps) jump();
+    cueTaps = shown.count;
+  }
+  /** One jump of the ring: a tap that counted, or the goal's key pressed with the egg already in view. */
+  function jump() {
+    cue.dataset.beat = cue.dataset.beat === "a" ? "b" : "a";
+  }
 
   let disposed = false, shown = null, readAt = -Infinity, read = null, sayTimer = null, metTimer = null, shownKey = null;
   const stopAppearance = onGuideAppearanceChange((next) => face.setAppearance(next));
@@ -57,7 +82,10 @@ export function createFirstStepsLine({ doc = globalThis.document, getGoal, onGo,
       onClaim?.(shown, root);
       // Whatever the claim did, the next paint reads the frame again instead of waiting out the interval.
       readAt = -Infinity;
-    } else onGo?.(shown);
+    } else {
+      if (shown.id === "HATCH_EGG") jump();
+      onGo?.(shown);
+    }
   });
 
   function paint(blocked) {
@@ -68,6 +96,7 @@ export function createFirstStepsLine({ doc = globalThis.document, getGoal, onGo,
     if (!goal) {
       shown = null;
       if (!root.hidden) { root.hidden = true; hideSay(); }
+      follow();
       return;
     }
     shown = goal;
@@ -95,6 +124,7 @@ export function createFirstStepsLine({ doc = globalThis.document, getGoal, onGo,
       requestArcadeFx(root, "levelup", uiText("FIRST_STEPS_MET"));
     }
     lastShown = { id: goal.id, met };
+    follow();
     // Ai-chan's hand-over line, once, the first time the line is on screen after the guided session.
     const welcome = say.hidden && sayTimer === null && typeof takeWelcome === "function" ? takeWelcome() : null;
     if (welcome) {
@@ -106,7 +136,9 @@ export function createFirstStepsLine({ doc = globalThis.document, getGoal, onGo,
 
   return Object.freeze({
     element: root,
+    cue,
     paint,
+    follow,
     /** Read the frame on the next paint (a claim, or a goal the caller knows just moved). */
     refresh() { readAt = -Infinity; },
     dispose() {
@@ -115,6 +147,7 @@ export function createFirstStepsLine({ doc = globalThis.document, getGoal, onGo,
       view.clearTimeout(metTimer);
       stopAppearance?.();
       root.remove();
+      cue.remove();
     }
   });
 }

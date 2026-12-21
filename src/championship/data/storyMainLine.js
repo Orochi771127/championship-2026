@@ -107,6 +107,15 @@ export function mainLineNeeds(state, id) {
   return null;
 }
 
+/**
+ * FIRST_EGG_20261222: who plays the player's partner in a story scene. The selected partner if it has hatched, else the
+ * first hatched one, else null: an egg (species 0-7) never acts, walks or speaks. `speciesOf(entry)` is its species index.
+ */
+export function storyActorOf(residents, selectedId, speciesOf) {
+  const hatched = (residents ?? []).filter((entry) => Number(speciesOf(entry) ?? -1) >= 8);
+  return hatched.find((entry) => entry.creatureId === selectedId) ?? hatched[0] ?? null;
+}
+
 /** The chapter that waits between two stages, if the next step is one: the map's main key reads it instead of fighting. */
 export function mainLineChapterNext(state) {
   return state?.next?.kind === "chapter" ? state.next : null;

@@ -179,18 +179,21 @@ const RELAY_CONTROL_PATHS = {
   stick: 'M12 1l3 4H9zm11 11l-4 3V9zM12 23l-3-4h6zM1 12l4-3v6zm11-5a5 5 0 1 1 0 10 5 5 0 0 1 0-10z',
   skill: 'M12 2l9 10-9 10-9-10zm0 6l-4 4 4 4 4-4z'
 };
+/** One of the contours above as a picture of its own. */
+function controlGlyph(kind) {
+  const template = document.createElement('template');
+  template.innerHTML = '<svg class="da-control-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd"></path></svg>';
+  const icon = template.content.firstElementChild;
+  icon.firstChild.setAttribute('d', RELAY_CONTROL_PATHS[kind]);
+  return icon;
+}
 function relayControlGlyph(node, kind, label, readout = '') {
   node.setAttribute('aria-label', label);
   node.title ||= label;
   // Older controls update their label via textContent. Keep their live feedback and paint the symbol above it.
   for (const child of [...node.childNodes]) if (child.nodeType === 3) child.remove();
   let icon = node.querySelector('.da-control-glyph');
-  if (!icon) {
-    const template = document.createElement('template');
-    template.innerHTML = '<svg class="da-control-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd"></path></svg>';
-    icon = template.content.firstElementChild;
-    node.appendChild(icon);
-  }
+  if (!icon) node.appendChild(icon = controlGlyph(kind));
   icon.firstChild.setAttribute('d', RELAY_CONTROL_PATHS[kind]);
   node.dataset.glyph = kind;
   if (readout) {
@@ -3738,20 +3741,40 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     showOverlay(panel);
   }
 
+  // FIRST_CARD_20261222: the 3v3 card is six pictures with a word each. Every picture is the contour of the real
+  // control, with the key that plays it on a keyboard. The burst key is taught when its gauge fills (relay.burst.readyCall).
+  const BRIEF_CONTROLS = [
+    ["stick", "relay.brief.move", "WASD"], ["attack", "relay.brief.attack", "LMB"], ["skill", "relay.brief.skills", "RMB Q E"],
+    ["power", "relay.touch.ult", "R"], ["dash", "relay.brief.dash", "Space"], ["swap", "relay.touch.switch", "X C"]
+  ];
+  function briefPictures() {
+    const list = el("ul", "da-brief");
+    list.dataset.input = touchActive ? "touch" : "mouse";
+    for (const [kind, label, keys] of BRIEF_CONTROLS) {
+      const item = el("li", "da-brief__item"), key = el("span", "da-brief__key");
+      item.dataset.control = kind;
+      key.appendChild(controlGlyph(kind));
+      item.append(key, el("span", "da-brief__name", t(label)));
+      if (!touchActive) item.appendChild(el("kbd", "da-brief__kbd", keys));
+      list.appendChild(item);
+    }
+    return list;
+  }
+
   function showBriefing() {
     root.dataset.state = "BRIEF";
     const panel = el("div", "da-panel da-panel--brief");
     const duel = !harborLike(gameMode);
     panel.append(el("h2", "da-title", t("brief.heading")), el("p", "da-goal", bossStage ? (lamp ? "" : campaign.mechanicLabel.rule) : t(gameMode === "RELAY" ? "relay.goal" : duel ? "brief.T.goal" : "brief.goal")));
     const listing = el("ul", "da-controls");
-    const lines = gameMode === 'RELAY' && touchActive ? ['brief.touch.move', 'relay.touch.attack', 'relay.touch.buttons'] : duel
+    const lines = duel
       ? (touchActive ? ["brief.T.touch.move", "brief.T.touch.buttons"] : ["brief.T.kb.move", "brief.T.kb.beam", "brief.T.kb.skills", "brief.T.kb.ult", "brief.T.kb.dash", "brief.T.kb.aim", "brief.kb.pause"])
       : (touchActive ? ["brief.touch.move", "brief.touch.aim", "brief.touch.buttons"] : ["brief.kb.move", "brief.kb.aim", "brief.kb.dash", "brief.kb.surge", "brief.kb.ride", "brief.kb.pause"]);
-    for (const key of lines) listing.appendChild(el("li", "", t(gameMode === 'RELAY' && key === 'brief.T.kb.beam' ? 'relay.attack' : gameMode === 'RELAY' && key === 'brief.T.kb.ult' ? 'relay.ult' : key)));
-    if (gameMode === 'RELAY') listing.appendChild(el('li', '', t(touchActive ? 'relay.touch.controls' : 'relay.controls')));
+    for (const key of lines) listing.appendChild(el("li", "", t(key)));
     const go = button("da-btn da-btn--primary", t("brief.go"), () => { records.markBriefingSeen(); void startMatch(); }, signal);
     go.dataset.autofocus = "1";
-    panel.append(listing, el("p", "da-tips", bossStage ? campaignCast[0]?.name : t(gameMode === "RELAY" ? "relay.materials" : duel ? "brief.T.tips" : "brief.tips")), go);
+    if (gameMode === "RELAY") panel.append(briefPictures(), ...(bossStage ? [el("p", "da-tips", campaignCast[0]?.name)] : []), go);
+    else panel.append(listing, el("p", "da-tips", t(duel ? "brief.T.tips" : "brief.tips")), go);
     showOverlay(panel);
   }
 

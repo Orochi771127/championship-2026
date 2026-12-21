@@ -88,7 +88,7 @@ export const JOURNEY_COPY = withHans(deepFreeze({
     'overclock.paidBits': '超頻成功！+{crystals} 結晶・+{bits} 位元幣', 'overclock.lost': '超頻失敗・押金沒收',
     'reason.OVERCLOCK_LOCKED': 'Lv.50 開放', 'reason.OVERCLOCK_EASY': '只限最前線', 'reason.OVERCLOCK_DAILY': '今日已用完', 'reason.OVERCLOCK_UNKNOWN': '無法超頻', 'reason.CRYSTALS_SHORT': '結晶不足',
     'reason.WORKSHOP_LOCKED': 'Lv.50 開放', 'reason.WORKSHOP_UNKNOWN': '沒有這項商品', 'reason.WORKSHOP_SOLD_OUT': '本週已售完', 'reason.WORKSHOP_STACK_FULL': '持有已滿',
-    'reason.WORKSHOP_NOT_AVAILABLE': '現在無法兌換', 'reason.SAVE_FAILED': '存檔失敗，沒有變更',
+    'reason.WORKSHOP_NOT_AVAILABLE': '現在無法兌換', 'reason.SAVE_FAILED': '存檔失敗，沒有變更', 'reason.EGG_ONLY': '蛋快孵了，先回牧場',
     'result.clear': '第 {floor} 層攻略成功', 'result.fail': '第 {floor} 層挑戰失敗', 'result.next': '乘勝追擊：第 {floor} 層', 'result.retry': '再次挑戰第 {floor} 層'
   },
   en: {
@@ -173,7 +173,7 @@ export const JOURNEY_COPY = withHans(deepFreeze({
     'overclock.paidBits': 'Overclock success! +{crystals} crystals · +{bits} Bits', 'overclock.lost': 'Overclock failed · Deposit lost',
     'reason.OVERCLOCK_LOCKED': 'Opens at Lv.50', 'reason.OVERCLOCK_EASY': 'Latest stage only', 'reason.OVERCLOCK_DAILY': 'Daily limit reached', 'reason.OVERCLOCK_UNKNOWN': 'Cannot overclock', 'reason.CRYSTALS_SHORT': 'Not enough crystals',
     'reason.WORKSHOP_LOCKED': 'Opens at Lv.50', 'reason.WORKSHOP_UNKNOWN': 'No such offer', 'reason.WORKSHOP_SOLD_OUT': 'Sold out this week', 'reason.WORKSHOP_STACK_FULL': 'You can\'t hold any more',
-    'reason.WORKSHOP_NOT_AVAILABLE': 'Not available now', 'reason.SAVE_FAILED': 'Save failed. Nothing changed',
+    'reason.WORKSHOP_NOT_AVAILABLE': 'Not available now', 'reason.SAVE_FAILED': 'Save failed. Nothing changed', 'reason.EGG_ONLY': 'Hatch your egg at the ranch first',
     'result.clear': 'Floor {floor} cleared', 'result.fail': 'Floor {floor} not cleared', 'result.next': 'Press on: floor {floor}', 'result.retry': 'Retry floor {floor}'
   },
   ja: {
@@ -258,7 +258,7 @@ export const JOURNEY_COPY = withHans(deepFreeze({
     'overclock.paidBits': 'オーバークロック成功！結晶 +{crystals}・ビット +{bits}', 'overclock.lost': 'オーバークロック失敗・賭け金没収',
     'reason.OVERCLOCK_LOCKED': 'Lv.50 で解放', 'reason.OVERCLOCK_EASY': '最前線のみ', 'reason.OVERCLOCK_DAILY': '本日分は使用済み', 'reason.OVERCLOCK_UNKNOWN': 'オーバークロック不可', 'reason.CRYSTALS_SHORT': '結晶が足りません',
     'reason.WORKSHOP_LOCKED': 'Lv.50 で解放', 'reason.WORKSHOP_UNKNOWN': 'そのアイテムはありません', 'reason.WORKSHOP_SOLD_OUT': '今週は売り切れ', 'reason.WORKSHOP_STACK_FULL': '所持数が上限です',
-    'reason.WORKSHOP_NOT_AVAILABLE': '今は交換できません', 'reason.SAVE_FAILED': '保存失敗、変更なし',
+    'reason.WORKSHOP_NOT_AVAILABLE': '今は交換できません', 'reason.SAVE_FAILED': '保存失敗、変更なし', 'reason.EGG_ONLY': 'もうすぐ孵化！先に牧場へ',
     'result.clear': '{floor} 階攻略成功', 'result.fail': '{floor} 階の挑戦失敗', 'result.next': '勢いのまま：{floor} 階へ', 'result.retry': '{floor} 階に再挑戦'
   },
   th: {
@@ -343,7 +343,7 @@ export const JOURNEY_COPY = withHans(deepFreeze({
     'overclock.paidBits': 'โอเวอร์คล็อกสำเร็จ! +{crystals} คริสตัล · +{bits} บิต', 'overclock.lost': 'โอเวอร์คล็อกล้มเหลว · เสียเงินเดิมพัน',
     'reason.OVERCLOCK_LOCKED': 'เปิดที่ Lv.50', 'reason.OVERCLOCK_EASY': 'เฉพาะแนวหน้า', 'reason.OVERCLOCK_DAILY': 'วันนี้ใช้ครบแล้ว', 'reason.OVERCLOCK_UNKNOWN': 'โอเวอร์คล็อกไม่ได้', 'reason.CRYSTALS_SHORT': 'คริสตัล EXP ไม่พอ',
     'reason.WORKSHOP_LOCKED': 'เปิดที่ Lv.50', 'reason.WORKSHOP_UNKNOWN': 'ไม่มีสินค้านี้', 'reason.WORKSHOP_SOLD_OUT': 'สัปดาห์นี้หมดแล้ว', 'reason.WORKSHOP_STACK_FULL': 'ถือครบจำนวนสูงสุดแล้ว',
-    'reason.WORKSHOP_NOT_AVAILABLE': 'แลกตอนนี้ไม่ได้', 'reason.SAVE_FAILED': 'บันทึกล้มเหลว ไม่มีการเปลี่ยนแปลง',
+    'reason.WORKSHOP_NOT_AVAILABLE': 'แลกตอนนี้ไม่ได้', 'reason.SAVE_FAILED': 'บันทึกล้มเหลว ไม่มีการเปลี่ยนแปลง', 'reason.EGG_ONLY': 'ไข่ใกล้ฟักแล้ว กลับไปที่ฟาร์มก่อน',
     'result.clear': 'ผ่านชั้นที่ {floor}', 'result.fail': 'ชั้นที่ {floor} ไม่ผ่าน', 'result.next': 'บุกต่อ: ชั้น {floor}', 'result.retry': 'ท้าทายชั้นที่ {floor} อีกครั้ง'
   },
   vi: {
@@ -428,7 +428,7 @@ export const JOURNEY_COPY = withHans(deepFreeze({
     'overclock.paidBits': 'Ép xung thành công! +{crystals} tinh thể · +{bits} Bit', 'overclock.lost': 'Ép xung thất bại · mất tiền cọc',
     'reason.OVERCLOCK_LOCKED': 'Mở ở Lv.50', 'reason.OVERCLOCK_EASY': 'Chỉ dùng ở màn xa nhất', 'reason.OVERCLOCK_DAILY': 'Hôm nay đã hết lượt', 'reason.OVERCLOCK_UNKNOWN': 'Không thể ép xung', 'reason.CRYSTALS_SHORT': 'Không đủ tinh thể EXP',
     'reason.WORKSHOP_LOCKED': 'Mở ở Lv.50', 'reason.WORKSHOP_UNKNOWN': 'Không có món này', 'reason.WORKSHOP_SOLD_OUT': 'Tuần này đã hết', 'reason.WORKSHOP_STACK_FULL': 'Đã đạt giới hạn sở hữu',
-    'reason.WORKSHOP_NOT_AVAILABLE': 'Hiện không đổi được', 'reason.SAVE_FAILED': 'Lưu thất bại, chưa đổi gì',
+    'reason.WORKSHOP_NOT_AVAILABLE': 'Hiện không đổi được', 'reason.SAVE_FAILED': 'Lưu thất bại, chưa đổi gì', 'reason.EGG_ONLY': 'Trứng sắp nở, về trang trại trước nhé',
     'result.clear': 'Đã qua tầng {floor}', 'result.fail': 'Chưa qua tầng {floor}', 'result.next': 'Thừa thắng xông lên: tầng {floor}', 'result.retry': 'Thử lại tầng {floor}'
   }
 }));

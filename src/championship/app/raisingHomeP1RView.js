@@ -20,6 +20,7 @@ import { taxonomyGlyph, TAXONOMY_COLORS } from '../presentation/taxonomyBadgeArt
 import { menuEntryGlyph } from './ui/menuEntryGlyphs.js';
 import { partnerCardIcon } from './ui/partnerCardIcon.js';
 import { createFirstStepsLine } from './ui/firstStepsLine.js';
+import { eggStepFrame } from '../contracts/productFirstSteps.js';
 import { starEmblem, starLevelGauge } from '../presentation/starEmblemArt.js';
 import { tamerEmblem } from '../presentation/tamerEmblemArt.js';
 import { taxonomyText } from '../text/taxonomyText.js';
@@ -359,9 +360,17 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
   });
 
   // FIRST_STEPS_20261211: the new player's goal line, under the status bar (ui/firstStepsLine.js).
+  // FIRST_EGG_20261222: while every partner is an egg, the goal is the egg and its key looks at it.
+  const ranchActors = () => (presentation.getFrame()?.residents ?? []).map((resident) => ({ creatureId: resident.creatureId, ...presentation.getActorFrame?.(resident.creatureId) }));
+  const eggBox = () => {
+    const id = ranchActors()[0]?.creatureId, box = id ? field.actorScreenRect?.(id) : null;
+    return box ? { ...box, x: box.x + fieldHost.offsetLeft, y: box.y + fieldHost.offsetTop } : null;
+  };
   const goalLine = typeof getFirstStep === "function"
-    ? createFirstStepsLine({ doc: root.ownerDocument, getGoal: getFirstStep, onGo: (goal) => openFirstStep?.(goal),
+    ? createFirstStepsLine({ doc: root.ownerDocument, getGoal: () => eggStepFrame(getFirstStep(), ranchActors()), eggRect: eggBox,
+        onGo: (goal) => { if (goal.go === "EGG") field.focusResident?.(ranchActors()[0]?.creatureId, { reducedMotion: reducedMotion(), center: true }); else openFirstStep?.(goal); },
         onClaim: (goal, element) => claimFirstStep?.(goal, element), takeWelcome: takeGoalWelcome }) : null;
+  if (goalLine) fieldFrame.append(goalLine.cue);
   // RANCH_PARTNER_POINTER_20261212: while no partner is in view, a key on the edge it walked past brings it back.
   // (`mountPartnerPointer` is ui/ranchPartnerPointer.js, handed in by the page like the goal line's ports.)
   const partnerPointer = typeof mountPartnerPointer !== "function" ? null : mountPartnerPointer({ doc: root.ownerDocument ?? document, portraits: actionPortraits,
@@ -900,6 +909,8 @@ export async function createRaisingHomeP1RView({ root, source, mountField, hudAr
     const chapter = Boolean(root.ownerDocument?.body?.hasAttribute?.("data-story-stage"));
     partnerPointer?.paint({ blocked: busy || chapter, residents: frame?.residents ?? [], rectOf: pointerRect, view: pointerView,
       now: root.ownerDocument?.defaultView?.performance?.now?.() ?? Date.now() });
+    // FIRST_EGG_20261222: the taps on an egg are counted on the key's beat too, not up to a second late.
+    if (goalLine?.element.dataset.goal === "HATCH_EGG") { goalLine.refresh(); goalLine.paint(busy); }
   };
   // The ranch publishes a frame when its state changes (about once a second at rest), but the player's own swipe
   // moves the view between frames. The key keeps a slow beat of its own, so it leaves as soon as a partner is seen.
