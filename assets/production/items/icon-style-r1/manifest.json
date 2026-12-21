@@ -5831,13 +5831,13 @@
     },
     {
       "path": "assets/production/items/ranch-automation-r1/land_pack_160.webp",
-      "use": "牧場全開禮包 (Codex gpt-6.3-astra 2026-12-21, brief b09; 54 px pixel pass like the founder box)",
+      "use": "牧場全開禮包 (Codex gpt-6.3-astra 2026-12-21, brief b09 design B hexagon field gift, Owner's pick 2026-12-22; 54 px pixel pass like the founder box)",
       "size": [
         160,
         160
       ],
-      "sha256": "f92cf6a54ea22ae99aad68b3956a1a2b4d466dd264bdd1c873da6bf97b9fcc18",
-      "masterSha256": "0f8e2ea6377aea37770584a75200a47bb96f8546fefdcf1c28cf3b2bee3124da"
+      "sha256": "676db57845d4a565e027770a898034373746c96c8318efe7c6504278161499ec",
+      "masterSha256": "f018d15c563f7bdb02dedecd0fb77c564262becdfe3d984f0e7e053c3df13b14"
     },
     {
       "path": "assets/production/items/ranch-automation-r1/royal_ranch_160.webp",
