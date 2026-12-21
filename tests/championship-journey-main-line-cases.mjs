@@ -147,3 +147,26 @@ test("the map's words are short and in five languages", () => {
     }
   }
 });
+
+// JOURNEY_MAP_FOLLOW_20261221 (Owner 2026-12-21: 「把地圖自動捲到選中的那隻王」)
+test("a stage or a strength picked on the map brings that stage and its card into view", () => {
+  const screen = source("src/championship/app/journeyScreen.js");
+  // only a pick follows: other repaints (a sweep, the patrol pod, a return) leave the page where it is
+  assert.match(screen, /selectedStage = st\.stage; followPick = true; paint\(\);/);
+  assert.match(screen, /selectedTier = row\.tier; followPick = true; paint\(\);/);
+  assert.equal(screen.match(/followPick = true/g).length, 2);
+  assert.match(screen, /if \(followPick\) \{ followPick = false; setTimeout\(\(\) => \{ if \(!disposed\) followPicked\(\); \}, 0\); \}/);
+  // the picked stage with its stars and crown, then its card; the stage first when both do not fit
+  assert.match(screen, /'\.cm-journey__map \.cm-journey__stage\[aria-pressed="true"\]'/);
+  assert.match(screen, /const top = node\.getBoundingClientRect\(\)\.top - 20, bottom = card\.getBoundingClientRect\(\)\.bottom \+ 8;/);
+  // the sticky tab bar covers the top of the page it scrolls with: the room starts under it
+  assert.match(screen, /const bar = view\.contains\(tabs\) && getComputedStyle\(tabs\)\.position === "sticky" \? tabs\.getBoundingClientRect\(\)\.height \+ 6 : 0;/);
+  assert.match(screen, /frame = \{ top: box\.top \+ bar, bottom: box\.bottom, height: box\.height - bar \};/);
+  assert.match(screen, /const delta = bottom - top <= frame\.height \? \(top < frame\.top \? top - frame\.top : Math\.max\(0, bottom - frame\.bottom\)\) : top - frame\.top;/);
+  // whichever box scrolls: the page on a phone, the tab body on a short landscape screen
+  assert.match(screen, /getComputedStyle\(view\)\.overflowY\) && view\.scrollHeight > view\.clientHeight \+ 1/);
+  assert.match(screen, /behavior: reduced \? "auto" : "smooth"/);
+  // a prize frame that loads afterwards makes the card taller: one more look once it has come in, and only one
+  assert.match(screen, /const loading = settled \? \[\] : \[\.\.\.\(card\?\.querySelectorAll\("img"\) \?\? \[\]\)\]\.filter\(\(image\) => !image\.complete\);/);
+  assert.match(screen, /\.then\(\(\) => \{ if \(!disposed && card\.isConnected\) followPicked\(true\); \}\);/);
+});
