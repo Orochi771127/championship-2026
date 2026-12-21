@@ -282,6 +282,27 @@ test('the improved AI lets go of the seed-1 pose stall; the original policy is n
   assert.ok(improved.releases > 0, 'the improved policy released a pose');
 });
 
+test('a fighter already within reach still lets go when every re-selection passes the approach state (Free Battle mirror)', () => {
+  // Owner 2026-12-21: 「打到一半他又卡住了又不動」, 呼嚕喵 against Free Battle preset 458's 呼嚕喵. Within launch reach
+  // states 4 / 5 pass straight into 15 with no new notification; the count of aborts was zeroed on that pass, so it
+  // never reached BATTLE_AI_POSE_ABORTS and both stood from frame 289 to the time limit at 316 / 316 HP.
+  for (const arenaIndex of [0, 1]) {
+    const nativeProfile = structuredClone(nativeIndividualProfile(createNativeHuntIndividual({species: nativeHuntSpeciesByIndex(25), rng: {next: () => 4}})));
+    const runtime = createBattleRuntime({mode: 2, battleType: 0, seed: 7919 + arenaIndex, aiPolicy: 'IMPROVED_V1', castPolicy: 'COMMITTED_V1',
+      taxonomyPolicy: 'TAXONOMY_V1', burstPolicy: 'BURST_V1', burstManual: true, personalityPolicy: 'ORIGINAL',
+      playerIndividuals: [{instanceId: 'A', nativeProfile, tactic: 1}]});
+    runtime.chooseFreeBattle({presetIndices: [458], arenaIndex});
+    const source = runtime.startMatch();
+    for (let t = 0; t < 7400 && !source.getView().outcome.ended; t++) source.tick();
+    const view = source.getView();
+    assert.equal(view.outcome.reason, 'TEAM_DOWN', `arena ${arenaIndex} is fought to a knockout`);
+    assert.ok(view.clock.frames < 3600, `arena ${arenaIndex} ended at ${view.clock.frames}`);
+    assert.ok(view.nativeLifecycle.normalFlow.history.some(e => e.type === 'AI_ADAPTATION' && e.action === 'POSE_RELEASED')
+      || view.clock.frames < 1200, 'the held pose was let go');
+    runtime.dispose();
+  }
+});
+
 // ---------------------------------------------------------------- 6. the result podium
 const cell = src => ({src, width: 4, height: 4, origin: [2, 4]});
 const texture = () => ({source: {}, orig: {width: 4, height: 4}});

@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createRuntimeRecoveryDiagnostics,DIAGNOSTIC_LIMIT,observeBattleFirstRender} from '../src/championship/app/runtimeRecoveryDiagnostics.js';
+import {BATTLE_STALL_LIMIT,createBattleStallWatch,createRuntimeRecoveryDiagnostics,diagnosticsCardShownOn,DIAGNOSTIC_LIMIT,observeBattleFirstRender} from '../src/championship/app/runtimeRecoveryDiagnostics.js';
+import {revealOnRepeatedTaps} from '../src/championship/app/settings/settingsPanel.js';
+import {createBattleRuntime} from '../src/championship/app/battleRuntime.js';
+import {FREE_BATTLE_ARENAS} from '../src/championship/battle/nativeFreeBattle.js';
+import {createNativeHuntIndividual} from '../src/championship/hunt/capture/nativeHuntIndividual.js';
+import {nativeHuntSpeciesByIndex} from '../src/championship/hunt/capture/nativeHuntSources.js';
+import {nativeIndividualProfile} from '../src/championship/raising/nativeIndividualProfile.js';
 import {CHAMPIONSHIP_DIAGNOSTICS_KEY,createChampionshipDiagnosticPort} from '../src/championship/app/ChampionshipPersistentSavePort.js';
 import {downloadRuntimeDiagnostics} from '../src/championship/app/downloadSaveBackup.js';
 import {setLocale} from '../src/championship/text/locale.js';
@@ -178,4 +184,108 @@ test('resume targets and the Hunt map kind are closed sets; anything else is dro
   assert.deepEqual(events.map(e=>[e.type,e.target,e.map]),[['AUTO_RESUME','DATA_ARENA',undefined],['AUTO_RESUME',undefined,undefined],
     ['LOAD',undefined,'FLAT'],['LOAD',undefined,undefined]]);
   assert.doesNotMatch(h.journal.exportText(),/secret|species-037/);h.journal.dispose();
+});
+
+// Owner 2026-12-21 (Free Battle, both sides alive): 「打到一半他又卡住了又不動」, and the export had no row to say why.
+const fighter=(hp,tp,extra={})=>({present:true,hp:{current:hp},resource:{current:tp},status:{code:0},cooldown:0,state:1,engaged:false,down:false,
+  speciesId:'species-025',displayName:'PRIVATE_NAME',...extra});
+function stallFixture({view,probe={advances:0,ticks:0},hidden=false,pending=true}={}) {
+  const rows=[];let ms=0;const state={view,probe,hidden,pending};
+  const watch=createBattleStallWatch({readView:()=>state.view,readProbe:()=>state.probe,record:(type,data)=>rows.push({type,...data}),
+    now:()=>ms,isHidden:()=>state.hidden,resultPending:()=>state.pending,faults:()=>2});
+  return {watch,rows,state,step(seconds=1){for(let i=0;i<seconds;i++){ms+=1000;watch.sample();}}};
+}
+const runningView=(clock,hp=[300,300])=>({clock:{frames:clock},animationFrame:clock,outcome:{ended:false},opening:{armed:true,phase:'ACTIVE'},
+  specialPrelude:null,nativeLifecycle:{timing:{pause:0,slowdown:0}},combatants:[fighter(hp[0],14),null,null,fighter(hp[1],14),null,null]});
+
+test('a stopped battle clock leaves one numbers-only row that says whether the ticker, the steps or the battle held',()=>{
+  const h=stallFixture({view:runningView(3200)});
+  h.watch.sample();h.state.probe={advances:480,ticks:0};h.step(BATTLE_STALL_LIMIT.clockStillMs/1000);
+  assert.equal(h.rows.length,1);const row=h.rows[0];
+  assert.equal(row.type,'BATTLE_STALL');assert.equal(row.reason,'CLOCK_STOPPED');assert.equal(row.clock,3200);
+  assert.equal(row.advances,480,'the ticker kept calling the scene');assert.equal(row.ticks,0,'but no battle frame was stepped');
+  assert.equal(row.stillMs,8000);assert.equal(row.faults,2);assert.equal(row.slots.length,6);assert.deepEqual(row.slots[1],[0,0,0,0,0,0,0]);
+  assert.deepEqual(row.slots[0].slice(3,5),[300,14]);
+  h.step(30);assert.equal(h.rows.length,1,'one row per check and battle');
+  // Through the journal: only the closed fields survive.
+  const j=fixture();j.journal.record('BATTLE_STALL',{...row,displayName:'PRIVATE_NAME',slots:[...row.slots,[9,9,9,9,9,9,9,9]],note:'PRIVATE_NOTE'});
+  const kept=j.events().at(-1);
+  assert.deepEqual(Object.keys(kept).sort(),['advances','build','clock','document','elapsedMs','engaged','faults','frameDelta','opening','pause','prelude',
+    'reason','screen','slots','slowdown','stillMs','ticks','type'].sort());
+  assert.equal(kept.slots.length,6);assert.ok(kept.slots.every(r=>r.length===7));
+  assert.doesNotMatch(j.journal.exportText(),/PRIVATE/);j.journal.dispose();
+});
+
+test('a hidden page, a running clock and a battle that reaches its result never write a stall row',()=>{
+  const hidden=stallFixture({view:runningView(100),hidden:true});hidden.step(20);assert.equal(hidden.rows.length,0);
+  // The first visible sample starts the window, so eight still seconds need nine samples.
+  hidden.state.hidden=false;hidden.step(8);assert.equal(hidden.rows.length,0,'the window starts again when the page is shown');
+  hidden.step(1);assert.equal(hidden.rows.length,1);
+  const running=stallFixture({view:runningView(0)});
+  for(let s=1;s<=40;s++){running.state.view=runningView(s*120,[300-s,300-s]);running.step();}
+  assert.equal(running.rows.length,0);
+  const ended=stallFixture({view:{...runningView(4000),outcome:{ended:true}},pending:false});ended.step(60);assert.equal(ended.rows.length,0);
+});
+
+test('a quiet battle and an ended battle that never reaches its result are reported, at most three rows in all',()=>{
+  const quiet=stallFixture({view:runningView(0)});quiet.watch.sample();
+  for(let s=1;s<=10;s++){quiet.state.view=runningView(s*120);quiet.step();}
+  assert.deepEqual(quiet.rows.map(r=>r.reason),['NO_PROGRESS'],'no HP, TP or status change for 1200 battle frames');
+  quiet.state.view={...runningView(1200),outcome:{ended:true}};quiet.step(BATTLE_STALL_LIMIT.endedStillMs/1000+1);
+  assert.deepEqual(quiet.rows.map(r=>r.reason),['NO_PROGRESS','ENDED_NO_RESULT']);
+  const broken=createBattleStallWatch({readView:()=>{throw new Error('PRIVATE_VIEW');},readProbe:()=>{throw new Error('x');},record:()=>{throw new Error('y');}});
+  assert.doesNotThrow(()=>broken.sample());
+  const capped=stallFixture({view:runningView(5)});capped.watch.sample();capped.step(9);
+  capped.state.view={...runningView(5),outcome:{ended:true}};capped.step(16);
+  assert.ok(capped.rows.length<=BATTLE_STALL_LIMIT.rows);
+});
+
+const mirrorPartner=()=>({instanceId:'A',tactic:1,nativeProfile:structuredClone(nativeIndividualProfile(createNativeHuntIndividual({
+  species:nativeHuntSpeciesByIndex(25),rng:{next:()=>4}})))});
+test('a real Free Battle runs to its end with no stall row, and holding it writes CLOCK_STOPPED with no stepped frame',()=>{
+  // Live Free Battle options (main.js): the Owner's mirror, a 呼嚕喵 against preset 458's 呼嚕喵, at 2x speed with one
+  // watch sample per second. Before the pose-count fix two of these arenas stood still from frame 289 to the time limit.
+  for(const arenaIndex of FREE_BATTLE_ARENAS.slice(0,3)){
+    const rt=createBattleRuntime({mode:2,battleType:0,seed:7919+arenaIndex,aiPolicy:'IMPROVED_V1',castPolicy:'COMMITTED_V1',taxonomyPolicy:'TAXONOMY_V1',
+      burstPolicy:'BURST_V1',burstManual:true,personalityPolicy:'ORIGINAL',playerIndividuals:[mirrorPartner()]});
+    rt.chooseFreeBattle({presetIndices:[458],arenaIndex});
+    const source=rt.startMatch();let ms=0,ticks=0;const rows=[];
+    const watch=createBattleStallWatch({readView:()=>source.getView(),readProbe:()=>({advances:ticks,ticks}),record:(type,data)=>rows.push(data),
+      now:()=>ms,isHidden:()=>false,resultPending:()=>false});
+    for(let t=0;t<7200*2&&!source.getView().outcome.ended;t++){source.tick();ticks++;if(ticks%120===0){ms+=1000;watch.sample();}}
+    assert.equal(source.getView().outcome.reason,'TEAM_DOWN','the mirror is fought to a knockout, not run out on the clock');
+    assert.deepEqual(rows,[],'arena '+arenaIndex);rt.dispose?.();
+  }
+  const rt=createBattleRuntime({mode:2,battleType:0,seed:11,aiPolicy:'IMPROVED_V1',castPolicy:'COMMITTED_V1',personalityPolicy:'ORIGINAL',playerIndividuals:[mirrorPartner()]});
+  rt.chooseFreeBattle({presetIndices:[458],arenaIndex:0});
+  const source=rt.startMatch();for(let t=0;t<600;t++)source.tick();
+  assert.equal(source.getView().outcome.ended,false);
+  let ms=0;const rows=[];
+  const watch=createBattleStallWatch({readView:()=>source.getView(),readProbe:()=>({advances:Math.floor(ms/16),ticks:600}),record:(type,data)=>rows.push(data),
+    now:()=>ms,isHidden:()=>false});
+  for(let s=0;s<=8;s++){watch.sample();ms+=1000;}
+  assert.equal(rows.length,1);assert.equal(rows[0].reason,'CLOCK_STOPPED');assert.equal(rows[0].ticks,0);assert.equal(rows[0].frameDelta,0);
+  assert.ok(rows[0].advances>0);assert.equal(rows[0].slots.filter(r=>r[0]&1).length,2);rt.dispose?.();
+});
+
+test('BATTLE_FAULT keeps a closed fault kind and a refusal code, never the message',()=>{
+  const h=fixture();
+  h.journal.record('BATTLE_FAULT',{fault:'REDRAW',error:new TypeError('PRIVATE_MESSAGE?name=PRIVATE_QUERY')});h.advance();
+  h.journal.record('BATTLE_FAULT',{fault:'SETTLE_REFUSED',reason:'BATTLE_PARTY_RESULT_MISMATCH'});h.advance();
+  h.journal.record('BATTLE_FAULT',{fault:'PRIVATE_KIND',reason:'private reason'});
+  const rows=h.events().filter(e=>e.type==='BATTLE_FAULT');
+  assert.deepEqual(rows.map(e=>[e.fault,e.reason,e.errorName]),[['REDRAW',undefined,'TypeError'],['SETTLE_REFUSED','BATTLE_PARTY_RESULT_MISMATCH',undefined],
+    [undefined,undefined,undefined]]);
+  assert.doesNotMatch(h.journal.exportText(),/PRIVATE|private/);h.journal.dispose();
+});
+
+test('the 系統診斷 card shows on this computer and the test site; a public host needs five quick taps on 存檔',()=>{
+  for(const host of ['localhost','127.0.0.1','[::1]','test.cyberpartnergame.com'])assert.equal(diagnosticsCardShownOn(host),true,host);
+  for(const host of ['cyberpartnergame.com','www.cyberpartnergame.com','orochi771127.github.io','',undefined])assert.equal(diagnosticsCardShownOn(host),false,String(host));
+  let t=0;const trigger=new EventTarget(),card={hidden:true,style:{display:'none'}};
+  const stop=revealOnRepeatedTaps(trigger,card,{now:()=>t});
+  for(let i=0;i<4;i++){trigger.dispatchEvent(new Event('click'));t+=900;}
+  t+=3000;trigger.dispatchEvent(new Event('click'));assert.equal(card.hidden,true,'slow taps start again');
+  for(let i=0;i<4;i++){t+=300;trigger.dispatchEvent(new Event('click'));}
+  assert.equal(card.hidden,false);assert.equal(card.style.display,'');stop();
 });
