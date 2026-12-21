@@ -2,9 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { separateGroundFootpoints } from '../src/championship/field/groundFootpointSeparation.js';
 import { nativeRaisingActorRadiusQ12, separateNativeRaisingGroundActors } from '../src/championship/raising/nativeGroundSpacing.js';
+import { selectNativeIdleActivity } from '../src/championship/raising/nativeRaisingActivity.js';
+import { stepNativeRaisingMovement, nativeRaisingMovementArrived } from '../src/championship/raising/nativeRaisingMovement.js';
 import {
   actorInConnectedRanchRegion,
   beginRanchExplorationWalk,
+  ranchEnvironmentPreference,
   scoreRanchExplorationTarget
 } from '../src/championship/raising/ranchExplorationWalk.js';
 import { composeProductRanchGround } from '../src/championship/raising/nativeRaisingRanchRing.js';
@@ -109,4 +112,46 @@ test('crowd-aware exploration spreads strollers evenly across connected same-eco
   const crowdedRoom = scoreRanchExplorationTarget({ definitionIndex: 1, preference: 0, occupancy: 3 });
   const emptyRoom = scoreRanchExplorationTarget({ definitionIndex: 1, preference: 0, occupancy: 0 });
   assert.ok(emptyRoom > crowdedRoom);
+});
+
+test('CX-H3: the activity picker and stroll see the same four neighbours', t => {
+  const def = defs.findIndex((_, i) => ranchEnvironmentPreference(35, i) >= 0);
+  const ground = { navigation: { connectedOwners: () => [0, 1, 2], ownerAt: ([x]) => ({ ownerIndex: x < 70 ? 0 : 1 }),
+    plan: (_, to) => [[to * 120, 36]] }, placements: [0, 1, 2].map(ownerIndex => ({ ownerIndex, definitionIndex: def })) };
+  const visits = [];
+  for (let slot = 0; slot < 10; slot++) {
+    const self = { speciesIndex: 35, cageDefinitionIndex: def, poolSlot: slot, state: 1, positionQ12: pt(20, 36), idleCounter: 1, idleElapsed: 0, slow: true };
+    const actors = new Map([[slot, self]]);
+    for (let i = 0; i < 4; i++) actors.set(11 + i, { ...self, cageDefinitionIndex: 42, poolSlot: 11 + i, positionQ12: pt(100 + i * 10, 36) });
+    selectNativeIdleActivity(self, { fields: {} }, { actors: actors.values(), ground, rng: { next: () => 68 }, request: () => {} });
+    visits.push(self.explorationTarget);
+  }
+  t.diagnostic(visits.join(''));
+  assert.deepEqual(visits, Array(10).fill(2));
+});
+
+test('CX-H7: yielding in a narrow lane keeps the third resident in view', t => {
+  const ground = { pixelWidth: 1024, readClearance: () => 4,
+    readTerrain: (x, y) => x < 0 || x >= 22 || y < 0 || y >= 10 || (x >= 6 && x <= 15 && y !== 4) ? 1 : 0 };
+  const actor = (poolSlot, x, goal) => ({ poolSlot, state: 2, mode: 0, ticks: 100, threshold: 0, angleQ12: 0, desiredAngleQ12: 0,
+    positionQ12: pt(x, 36), destinationQ12: pt(goal, 36), flipBits: 1 });
+  function scenario(reverse, iterator) {
+    const still = { ...actor(0, 100, 100), state: 1 };
+    const peers = [still, actor(1, 70, 148), actor(2, 81, 28)];
+    const actors = new Map(peers.map(a => [a.poolSlot, a]));
+    if (reverse) peers.reverse();
+    let closest = Infinity, recoveries = 0;
+    for (let i = 0; i < 240; i++) for (const a of peers) {
+      if (a.state !== 2) continue;
+      Object.assign(a, stepNativeRaisingMovement(a, ground, { ranchPeers: iterator ? actors.values() : [...actors.values()] }));
+      if (a.mode !== 0) { recoveries++; a.state = 1; }
+      else if (nativeRaisingMovementArrived(a)) a.state = 1;
+      closest = Math.min(closest, Math.hypot(a.positionQ12[0] / Q - 100, a.positionQ12[1] / Q - 36));
+    }
+    return [Number(closest.toFixed(2)), recoveries];
+  }
+  const actual = [false, true].map(reverse => scenario(reverse, true));
+  t.diagnostic(JSON.stringify(actual));
+  assert.deepEqual(actual, [false, true].map(reverse => scenario(reverse, false)));
+  assert.ok(actual[0][0] >= 9 && !actual[0][1]);
 });

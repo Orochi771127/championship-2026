@@ -326,7 +326,7 @@ function aimAtFood(actor,ground,target){
   if(route?.length>1){actor.foodRoute=route.slice(0,-1).map(([x,y])=>[Math.round(x*4096),Math.round(y*4096),0]);actor.destinationQ12=[...actor.foodRoute[0]];}
 }
 function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ranchAvoidance=false,fullGrowth=false}) {
-  let next=profile,changed=false,foodChanged=false;
+  let next=profile,changed=false,foodChanged=false,strollProgress=false;
   const modify=()=>{if(next===profile||Object.isFrozen(next.fields))next=structuredClone(next);changed=true;return next.fields;};
   let f=profile.fields;
   const species=nativeHuntSpeciesByIndex(actor.speciesIndex);
@@ -365,7 +365,7 @@ function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ran
     }
   }
   if(notice?.search&&(actor.state===1||actor.state===2)&&actor.foodSlot===null) {
-    const found=findNativeRaisingFood(next,actor.positionQ12,foods,actor.cageDefinitionIndex,species.field1c,actor.cageInstanceId);
+    const found=findNativeRaisingFood(next,actor.positionQ12,foods,actor.cageDefinitionIndex,species.field1c,actor.cageInstanceId,{requireStation:ranchAvoidance});
     if(found&&found.station>=0) {
       found.food.occupants[found.station]=actor.poolSlot;
       actor.foodSlot=found.food.slot;actor.station=found.station;aimAtFood(actor,ground,found.target);
@@ -374,8 +374,14 @@ function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ran
   }
   if([2,3,16].includes(actor.state)) {
     if(actor.state===3&&(f['00c']|0)>=Math.trunc((f['178']|0)/10)*9){actor.state=2;request(actor,actor.slow?12:2);}
+    const start=actor.positionQ12,route=actor.explorationRoute,remaining=route?.length??0;
     const movement=stepNativeRaisingMovement({...actor,fast:f["01c"]>=90?1:0,hasFood:actor.foodSlot!==null},ground,{ranchPeers:ranchAvoidance&&!actor.detached?actors:null});Object.assign(actor,movement);
-    if(!advanceRanchExplorationWalk(actor,ground)&&nativeRaisingMovementArrived(actor)){
+    // Only a real step along a valid outing counts, including the last step. Ignore
+    // cancelled routes, food trips, and later displacement by conveyors or crowd spacing.
+    const visiting=actor.explorationVisit,walking=advanceRanchExplorationWalk(actor,ground);
+    const moved=start[0]!==actor.positionQ12[0]||start[1]!==actor.positionQ12[1];
+    strollProgress=remaining>0&&!visiting&&moved&&(walking||route.length<remaining);
+    if(!walking&&nativeRaisingMovementArrived(actor)){
       const routedFood=actor.foodSlot!==null&&actor.foodRoute?.length&&actor.mode===0?foods.find(f=>f.slot===actor.foodSlot):null;
       if(routedFood?.present){actor.foodRoute.shift();
         actor.destinationQ12=actor.foodRoute.length?[...actor.foodRoute[0]]:nativeFoodStation(routedFood,actor.station);}
@@ -399,7 +405,7 @@ function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ran
           actor.biteLatched=false;request(actor,14);
         } else {
           detachFood(actor,foods);
-          const found=findNativeRaisingFood(next,actor.positionQ12,foods,actor.cageDefinitionIndex,species.field1c,actor.cageInstanceId);
+          const found=findNativeRaisingFood(next,actor.positionQ12,foods,actor.cageDefinitionIndex,species.field1c,actor.cageInstanceId,{requireStation:ranchAvoidance});
           if(found&&found.station>=0){found.food.occupants[found.station]=actor.poolSlot;actor.foodSlot=found.food.slot;actor.station=found.station;aimAtFood(actor,ground,found.target);
             actor.state=2;request(actor,actor.slow?12:2);}
           else enterIdle(actor,rng);
@@ -425,7 +431,7 @@ function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ran
     const delta=selectNativeIdleActivity(actor,next,{ground,actors,rng,request});
     if(delta){f=modify();f['01c']=Math.max(0,Math.min(100,f['01c']+delta));}
   }
-  return {profile:changed?normalizeNativeIndividualProfile(next):profile,changed,hatched:false,foodChanged};
+  return {profile:changed?normalizeNativeIndividualProfile(next):profile,changed,hatched:false,foodChanged,strollProgress};
 }
 
 export function wakeNativeRaisingActor(actor,profile,foods,rng) {

@@ -295,15 +295,20 @@ export function strollLogForDay(log,dayKey){
 
 export function strollPairKey(a,b){return a<b?`${a}|${b}`:`${b}|${a}`;}
 
-/** Append one find or greeting; the oldest entries fall off past the cap. */
+// Only collected history can give up its place to another reward.
+/** How many more rewards the journal can take: free rows plus collected ones that may give way. */
+export function strollRoomLeft(log){
+  return log?PARTNER_LIFE_RULES.logCap-log.entries.filter(e=>e.claimed===false).length:PARTNER_LIFE_RULES.logCap;
+}
+function strollRoom(log){return strollRoomLeft(log)>0;}
+
+/** A full pending journal stays unchanged until the player collects. */
 export function appendStrollEntry(log,entry,{dayKey,at}){
+  if(!strollRoom(log))return log;
   const state=strollLogForDay(log,dayKey),id=state.sequence+1;
-  // Past the cap the oldest collected entries fall off first, so an unclaimed find is never lost.
-  let entries=[...state.entries,{...entry,id,at}];
-  while(entries.length>PARTNER_LIFE_RULES.logCap){
-    const drop=entries.findIndex(e=>e.claimed!==false);
-    entries.splice(drop<0?0:drop,1);
-  }
+  const entries=[...state.entries];
+  if(entries.length===PARTNER_LIFE_RULES.logCap)entries.splice(entries.findIndex(e=>e.claimed!==false),1);
+  entries.push({...entry,id,at});
   const day={...state.day,[entry.kind==='greeting'?'greetings':'finds']:state.day[entry.kind==='greeting'?'greetings':'finds']+1};
   const pairs=entry.kind==='greeting'?Object.fromEntries([...Object.entries(state.pairs),[strollPairKey(entry.partnerId,entry.partnerB),at]].slice(-64)):state.pairs;
   return normalizeStrollLog({...state,sequence:id,entries,day,pairs});
@@ -322,8 +327,9 @@ export function greetingGapFrames(random){
   return low+Math.floor(Math.max(0,Math.min(.999999,random))*(high-low+1));
 }
 
-export function canStrollFind(log,dayKey){return strollLogForDay(log,dayKey).day.finds<PARTNER_LIFE_RULES.dailyFinds;}
+export function canStrollFind(log,dayKey){return strollRoom(log)&&strollLogForDay(log,dayKey).day.finds<PARTNER_LIFE_RULES.dailyFinds;}
 export function canGreet(log,dayKey,a,b,at){
+  if(!strollRoom(log))return false;
   const state=strollLogForDay(log,dayKey),last=state.pairs[strollPairKey(a,b)];
   return state.day.greetings<PARTNER_LIFE_RULES.dailyGreetings&&(last===undefined||at-last>=PARTNER_LIFE_RULES.pairCooldownMs);
 }
