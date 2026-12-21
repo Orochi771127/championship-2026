@@ -1,4 +1,4 @@
-import { PROP_MARKS, STORY_VN_PROPS } from "../../data/storyVnProps.js";
+import { PROP_MARKS, STORY_VN_PROPS, storyPropFile } from "../../data/storyVnProps.js";
 const lamps = ["entrance", "roots", "steps", "foot", "shield", "far"];
 
 export function createStoryProps({ host, actors, clock, audio, reduced, plate, scenery }) {
@@ -45,7 +45,7 @@ export function createStoryProps({ host, actors, clock, audio, reduced, plate, s
     // A prop painted for one location follows that plate's crop, zoom and
     // parallax. Never substitute it for an unpainted prop in another scene.
     const local = scenery?.()?.[id];
-    const file = local?.src ?? STORY_VN_PROPS[id]?.file;
+    const file = local?.src ?? storyPropFile(b, b.chapter, b.stageId);
     if (!file) return false;
     function mark(key) {
       if (!local) return position(key);

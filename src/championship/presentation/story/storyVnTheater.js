@@ -163,10 +163,18 @@ export function createStoryVnTheater({ doc = globalThis.document, host = doc.bod
     setFastForward(value) { fastForward = Boolean(value); root.dataset.fast = String(fastForward); if (fastForward && pending) { settle(); advance(); } },
     setHidden(value) { root.dataset.away = value ? "true" : "false"; root.hidden = Boolean(value); },
     /** A centred title card: kicker / title / sub. Resolves after a beat or a tap. */
-    async titleCard({ kicker = "", title = "", sub = "", ms = 2200 } = {}) {
+    async titleCard({ kicker = "", title = "", sub = "", ms = 2200, art = null } = {}) {
       const card = el(doc, "div", "cm-vn-title");
       card.append(el(doc, "p", "cm-vn-title__kicker", kicker), el(doc, "h2", "cm-vn-title__title", title), el(doc, "p", "cm-vn-title__sub", sub));
-      layer.replaceChildren(card); layer.hidden = false; layer.dataset.kind = "title";
+      layer.replaceChildren(card); layer.hidden = false; layer.dataset.kind = art ? "ending" : "title";
+      if (art) {
+        const image = el(doc, "img", "cm-vn-ending");
+        image.src = art;
+        image.alt = "";
+        Object.assign(image.style, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", filter: "brightness(.55)" });
+        card.style.position = "relative";
+        layer.prepend(image);
+      }
       await new Promise(resolve => {
         const finish = () => { cancel(t); layer.removeEventListener("click", finish); resolve(); };
         const t = later(finish, fastForward ? 300 : ms); layer.addEventListener("click", finish);

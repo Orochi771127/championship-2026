@@ -1,3 +1,4 @@
+import { createActionPortrait } from "../juicy/actionPortrait.js";
 // One decoded image per URL. Only current faces and the next few cues are
 // pinned. Detached pages relinquish src even when a decode is still pending.
 export function portraitCache(doc, limit = 6) {
@@ -57,7 +58,7 @@ export function bodyTransform(kind, t, sign = 1) {
   return "translate(" + sign*lerp(0) + "px," + lerp(1) + "px) rotate(" + sign*lerp(2) + "deg) scale(" + lerp(3) + "," + lerp(4) + ")";
 }
 
-export function createBusts({ doc, busts, clock, reduced, actors, ratioOf, portraitOf, expressionOf, guidePortrait, facesRight, appearance, navi }) {
+export function createBusts({ doc, busts, clock, reduced, actors, ratioOf, expressionOf, guidePortrait, appearance, navi }) {
   const pool = portraitCache(doc, 4); // reserve two of six slots for the standing guide and bear
   const sides = ["left", "right"], state = {};
   let time = 0, peak = 0;
@@ -73,8 +74,7 @@ export function createBusts({ doc, busts, clock, reduced, actors, ratioOf, portr
       const base = guidePortrait(guide);
       return { ...(expressionOf("aichan-" + appearance(guide), mood === "calm" ? "talk" : mood) ?? base), base, right: true };
     }
-    const base = portraitOf(species);
-    return { ...(expressionOf(species, mood) ?? base), base, right: facesRight(species, base) };
+    return { species };
   }
   let frameSize = null;
   function layout(side, resize = true) {
@@ -96,11 +96,12 @@ export function createBusts({ doc, busts, clock, reduced, actors, ratioOf, portr
     const eye = r == null ? .41 : Math.max(.33,.98-.52*r);
     // LIST-B includes wide, transparent creature canvases. Frame the opaque
     // body down past the mask instead of showing feet in the portrait lane.
-    const z = art.foot ? Math.max(fit, (1.04-eye)*h/Math.max(1,art.foot-y)) : fit;
-    const top = art.name ? h*eye-y*z : Math.max(h*eye-y*z,h*.995-height*z);
+    const curtain = figure.dataset.pose === "curtain";
+    const z = curtain ? Math.min(w / width, h / height) : art.foot ? Math.max(fit, (1.04-eye)*h/Math.max(1,art.foot-y)) : fit;
+    const top = curtain ? h - height*z : art.name ? h*eye-y*z : Math.max(h*eye-y*z,h*.995-height*z);
     figure.dataset.eye = String((top+y*z)/h);
     Object.assign(img.style, { width: width*z+"px", height: height*z+"px",
-      transformOrigin: "50% 0", transform: "translate(" + (w*.5-(flip ? width-x : x)*z) + "px," + top + "px)" + (flip ? " scaleX(-1)" : "") });
+      transformOrigin: "50% 0", transform: "translate(" + (w*.5-(curtain ? width*.5 : flip ? width-x : x)*z) + "px," + top + "px)" + (flip ? " scaleX(-1)" : "") });
   }
   function cover() {
     for (const [key, actor] of actors) {
@@ -110,6 +111,7 @@ export function createBusts({ doc, busts, clock, reduced, actors, ratioOf, portr
   }
   function hide(side) {
     const figure = busts[side];
+    state[side]?.motion?.dispose();
     figure.hidden = true; figure.style.transform = ""; delete figure.dataset.key;
     figure.replaceChildren(); state[side] = null; cover();
   }
@@ -117,7 +119,27 @@ export function createBusts({ doc, busts, clock, reduced, actors, ratioOf, portr
     if (!who) return hide(side);
     const figure = busts[side], old = state[side];
     const art = who.navi ? null : describe(who, mood);
+    if (art?.species != null) {
+      if (state[side === "left" ? "right" : "left"]?.key === key) hide(side === "left" ? "right" : "left");
+      hide(side);
+      const motion = createActionPortrait({
+        doc, species: art.species, facing: side === "left" ? 1 : -1, reducedMotion: reduced,
+        lazy: false, snug: true, detail: true, className: "cm-vn-talk-body"
+      });
+      const frame = doc.createElement("div");
+      frame.className = "cm-vn-bust__frame";
+      frame.append(motion.element);
+      figure.replaceChildren(frame);
+      Object.assign(figure.dataset, { key: "species-" + art.species + ":" + key,
+        speaker: speaker ?? key, kind: "motion", expression: mood, pose: pose ?? "", body: body ?? "", small: "false" });
+      figure.hidden = false;
+      state[side] = { key, frame, motion };
+      motion.ready.then(ok => { if (!ok && state[side]?.motion === motion) hide(side); });
+      cover();
+      return;
+    }
     if (!who.navi && !art.src) return hide(side);
+    old?.motion?.dispose();
     const other = side === "left" ? "right" : "left";
     if (state[other]?.key === key || (art && state[other]?.art?.src === art.src)) hide(other);
     const id = art?.name ?? (who.guide ? "aichan-" + appearance(who.guide) : who.navi ? "navi" : "species-" + who.species);
@@ -182,12 +204,14 @@ export function createBusts({ doc, busts, clock, reduced, actors, ratioOf, portr
   function mood(side, { active, mood }) {
     const slot = state[side];
     if (!slot) return;
+    if (slot.motion && !active) return hide(side);
     slot.active = active;
     busts[side].dataset.active = String(active);
     busts[side].dataset.mood = active ? mood : "calm";
     if (!active) slot.frame.style.scale = "";
   }
   return { set, layout, mood, stats,
+    hold(on) { for (const side of sides) on ? state[side]?.motion?.pause() : state[side]?.motion?.resume(); },
     warm(list) { pool.warm(list.map(({ who, mood }) => describe(who, mood).src).filter(Boolean)); stats(); },
     reset() { sides.forEach(hide); pool.clear(); }
   };

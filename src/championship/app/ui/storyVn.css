@@ -360,6 +360,7 @@
 .cm-vn-field__spot[data-state="done"] .cm-vn-field__mark { opacity: 0.35; filter: grayscale(1); }
 .cm-vn-field__label { position: absolute; left: 0; top: 6px; translate: -50% 0; white-space: nowrap; padding: 2px 8px; border-radius: 999px; font: 800 calc(11px * var(--text-scale, 1))/1.4 system-ui, sans-serif;
   color: #f6efdc; background: rgba(10, 18, 28, 0.72); pointer-events: none; }
+.cm-vn-field__spot .cm-vn-field__label { pointer-events: auto; }
 .cm-vn-field__label:empty { display: none; }
 .cm-vn-field__spot[data-state="done"] .cm-vn-field__label { opacity: 0.6; }
 .cm-vn-field__target { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; pointer-events: none; }

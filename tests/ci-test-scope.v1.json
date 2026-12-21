@@ -671,6 +671,7 @@
     "tests/championship-official-site-fixes-20261218-cases.mjs",
     "tests/championship-friends-cases.mjs",
     "tests/championship-story-spine-cases.mjs",
+    "tests/championship-story-mainline-cases.mjs",
     "tests/championship-story-staging-cases.mjs",
     "tests/championship-story-panels-cases.mjs",
     "tests/championship-story-stills-cases.mjs",
