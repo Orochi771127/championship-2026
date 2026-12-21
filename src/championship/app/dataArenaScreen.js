@@ -3244,11 +3244,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           const choiceArch = moveSystemPref === "v2" ? [el("span", "da-skill__arch", t(`v2.arch.${resolveMoveSpecV2(moveId, move).v2Archetype}`))] : [];
           headLine.append(...elTag, ...arenaMoveIcon(moveId), el("strong", "da-skill__name", moveName(moveId)), ...choiceArch);
           const footLine = el("div", "da-skill__foot");
-          const pv = button("da-skill__preview", t("relay.preview"), (ev) => {
-            ev.stopPropagation();
-            togglePreview(pv, moveId);
-          }, signal);
-          footLine.append(cost(move), pv);
+          // Owner 2026-12-21: the ▶ 預覽 button is off (「這個預覽要關掉」); tapping a card picks the move.
+          footLine.append(cost(move));
           choice.append(headLine, el("span", "da-skill__effect", moveEffect(moveId)), footLine,
             ...(at >= 0 && at !== slot ? [el("span", "da-skill__key", kitKey(touchActive, at))] : []));
           choices.appendChild(choice);

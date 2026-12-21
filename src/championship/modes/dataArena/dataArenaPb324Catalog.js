@@ -11,6 +11,7 @@ import { TAXONOMY_COPY } from "../../text/taxonomyText.js";
 import { isChinese } from "../../text/locale.js";
 import { showHant } from "../../text/zhHans.js";
 import bodyTraits from "../../../data/championship/data-arena-relay-body-traits.v1.json" with { type: "json" };
+import { speciesTaxonomy } from "../../contracts/speciesTaxonomy.js";
 
 export const PB324_ELEMENTS = Object.freeze([
   "METAL", "WOOD", "EARTH", "WATER", "FIRE",
@@ -127,35 +128,55 @@ export function pb324Move(id) {
 
 export function pb324CanonicalElement(relayElementOrSpecies = "fire", speciesIndex = 0) {
   const key = String(relayElementOrSpecies ?? "fire").toLowerCase();
-  if (key === "storm") return (speciesIndex % 2 === 0) ? "THUNDER" : "WIND";
+  // A storm-group partner is wind or thunder by its own element; the index split stays only for species outside the table.
+  if (key === "storm") {
+    const own = speciesTaxonomy(Number(speciesIndex))?.element;
+    return own === "WIND" || own === "THUNDER" ? own : (speciesIndex % 2 === 0) ? "THUNDER" : "WIND";
+  }
   if (PB324_ELEMENT_META[key.toUpperCase()]) return key.toUpperCase();
   return RELAY_TO_CANONICAL_10[key] ?? "FIRE";
 }
 
 // MOVE_BODY_FIT_20261208 (Owner 2026-12-08 「依照角色外型來配招，例如說有翅膀的才可以飛天」): a move that needs a
 // body part is only dealt to a partner whose sprite has it. Traits per species live in
-// data-arena-relay-body-traits.v1.json (W wings, A arms, L legs, T tail, H horn, K beak). Needs:
-//   W  flies or strikes with its wings;  A  punches, chops, grabs or swings a blade;  L  kicks or bounds;
-//   T  strikes with its tail;  H  rams with a horn;  K  pecks;  C  claws (arms or legs);  HK  horn or beak.
-// A move whose name names a body part (翼/羽 wing, 爪 claw, 握/抱/投 grip or throw) needs that part too.
+// data-arena-relay-body-traits.v1.json (W wings, A arms, L legs, T tail, H horn, K beak; since the visual review of
+// 2026-12-21 also P two pincers, F fangs or jaws, G a built-in cannon, S a carried weapon, N fins). Needs:
+//   W  flies or strikes with its wings;  A  punches, chops or grabs;  L  kicks or bounds;  T  strikes with its tail;
+// Traits come from a visual review of every 3v3 roster sprite, 2026-12-21 (Owner: 「你有沒有辦法視覺審查每一隻的外型構造，然後再配招」);
+// species outside the roster keep their earlier entry. An entry's `lead` is the part a partner is best known by, where the
+// default order P W G S H K F T A C L would pick another part.
+//   H  rams with a horn;  K  pecks;  C  claws (arms or legs);  HK  horn or beak;  P  clamps with two pincers;
+//   F  bites;  G  fires a full barrage or a tech cannon;  S  swings a sword.
+// A move whose name names a body part (翼/羽 wing, 爪 claw, 牙/咬 fang, 握/抱/投 grip or throw) needs that part too.
 export const PB324_BODY_NEEDS = Object.freeze({
   'pb-007': 'W', 'pb-028': 'W', 'pb-052': 'W', 'pb-075': 'W', 'pb-105': 'W', 'pb-106': 'W', 'pb-237': 'W',
   'pb-253': 'W', 'pb-256': 'W', 'pb-277': 'W', 'pb-319': 'W', 'pb-181': 'W',
-  'pb-013': 'A', 'pb-029': 'A', 'pb-032': 'A', 'pb-037': 'A', 'pb-041': 'A', 'pb-042': 'A', 'pb-046': 'A',
+  'pb-013': 'A', 'pb-029': 'A', 'pb-032': 'A', 'pb-037': 'A', 'pb-041': 'P', 'pb-042': 'A', 'pb-046': 'A',
   'pb-056': 'A', 'pb-069': 'A', 'pb-074': 'A', 'pb-076': 'A', 'pb-095': 'A', 'pb-107': 'A', 'pb-109': 'A',
   'pb-111': 'A', 'pb-126': 'A', 'pb-145': 'A', 'pb-154': 'A', 'pb-170': 'A', 'pb-178': 'A', 'pb-203': 'A',
-  'pb-233': 'A', 'pb-239': 'A', 'pb-243': 'A', 'pb-247': 'A', 'pb-257': 'A', 'pb-283': 'A', 'pb-294': 'A',
+  'pb-233': 'A', 'pb-239': 'S', 'pb-243': 'A', 'pb-247': 'A', 'pb-257': 'A', 'pb-283': 'A', 'pb-294': 'A',
   'pb-298': 'A', 'pb-147': 'A', 'pb-191': 'A', 'pb-220': 'A',
   'pb-043': 'C', 'pb-045': 'C', 'pb-048': 'C', 'pb-054': 'C', 'pb-062': 'C', 'pb-073': 'C', 'pb-117': 'C',
-  'pb-176': 'C', 'pb-192': 'C', 'pb-246': 'C', 'pb-260': 'C', 'pb-322': 'C', 'pb-144': 'C', 'pb-202': 'C',
+  'pb-176': 'C', 'pb-192': 'C', 'pb-246': 'C', 'pb-260': 'C', 'pb-322': 'C', 'pb-144': 'F', 'pb-202': 'C',
   'pb-021': 'L', 'pb-027': 'L', 'pb-057': 'L', 'pb-135': 'L', 'pb-167': 'L', 'pb-301': 'L', 'pb-305': 'L',
-  'pb-012': 'T', 'pb-153': 'T', 'pb-136': 'H', 'pb-174': 'H', 'pb-116': 'HK', 'pb-072': 'K'
+  'pb-012': 'T', 'pb-153': 'T', 'pb-136': 'H', 'pb-174': 'H', 'pb-116': 'K', 'pb-072': 'K',
+  'pb-019': 'F', 'pb-044': 'F', 'pb-094': 'F', 'pb-205': 'F', 'pb-213': 'F', 'pb-297': 'F',
+  'pb-293': 'G', 'pb-325': 'G', 'pb-326': 'G'
 });
 
 /** A species' body traits ("WALTH..."), or null when the species has no entry (then every move fits). */
 const BODY_TRAITS = new Map(bodyTraits.entries.map((row) => [row.speciesIndex, row.traits]));
+const BODY_LEAD = new Map(bodyTraits.entries.filter((row) => row.lead).map((row) => [row.speciesIndex, row.lead]));
 export function pb324BodyTraits(speciesIndex) {
   return BODY_TRAITS.get(Number(speciesIndex)) ?? null;
+}
+/** The part a species is best known by when the visual review named one (else null): A fists, C claws, T tail, ... */
+export function pb324BodyLead(speciesIndex) {
+  return BODY_LEAD.get(Number(speciesIndex)) ?? null;
+}
+/** Every species whose sprite has a part, e.g. 'P' for the two-pincer partners. */
+export function pb324SpeciesWithTrait(trait) {
+  return [...BODY_TRAITS].filter(([, traits]) => traits.includes(trait)).map(([speciesIndex]) => speciesIndex);
 }
 
 /** Whether a species' body can perform a move. */

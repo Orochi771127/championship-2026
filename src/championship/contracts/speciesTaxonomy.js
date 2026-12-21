@@ -42,6 +42,22 @@ export function speciesTaxonomyForId(speciesId) {
   return match ? speciesTaxonomy(Number(match[1])) : null;
 }
 
+// Owner 2026-12-21 (「每一隻角色是依照他們所分配到的招式去選擇，而不是為了地圖去變化他的招式」): a partner fights with
+// the moves of the element its card shows, in every mode. The arena still speaks its nine move groups (storm holds
+// wind and thunder), so this maps each of the ten elements onto its group.
+export const TAXONOMY_ELEMENT_GROUP = Object.freeze({
+  METAL: 'physical', WOOD: 'nature', EARTH: 'earth', WATER: 'water', FIRE: 'fire',
+  SUN: 'light', ICE: 'frost', WIND: 'storm', THUNDER: 'storm', MOON: 'shadow'
+});
+const GROUP_ELEMENT = Object.freeze({physical: 'METAL', nature: 'WOOD', earth: 'EARTH', water: 'WATER', fire: 'FIRE', light: 'SUN', frost: 'ICE', storm: 'THUNDER', shadow: 'MOON'});
+/** The species' own element (one of the ten); a species outside the table keeps the group it was given. */
+export function speciesElement(speciesIndex, fallbackGroup = 'fire') {
+  const own = speciesTaxonomy(Number(speciesIndex))?.element;
+  return own && TAXONOMY_ELEMENT_GROUP[own] ? own : GROUP_ELEMENT[fallbackGroup] ?? 'FIRE';
+}
+/** The arena move group of the species' own element. */
+export const speciesElementGroup = (speciesIndex, fallbackGroup) => TAXONOMY_ELEMENT_GROUP[speciesElement(speciesIndex, fallbackGroup)];
+
 export function elementRing(element) { return Object.keys(TAXONOMY_RINGS).find(ring => TAXONOMY_RINGS[ring].includes(element)) ?? null; }
 /** The element this one beats, and the element that beats it (same ring only). */
 export function elementMatchup(element) {

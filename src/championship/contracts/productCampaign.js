@@ -12,6 +12,7 @@
 
 import { OLD_GROWTH, RISING_TIDE, LAME_FOOT, SHIELD_OATH, FAR_SIGHT, LAST_LAMP, bossAtTier } from "../modes/dataArena/dataArenaBossData.js";
 import roster from "../../data/championship/data-arena-relay-roster.v1.json" with { type: "json" };
+import { speciesElement, speciesElementGroup } from "./speciesTaxonomy.js";
 import { deepFreeze } from "./championshipContracts.js";
 
 export const CAMPAIGN_STAGES = 6;
@@ -29,7 +30,10 @@ export const CAMPAIGN_ZONES = deepFreeze([
 ]);
 
 const species = (index) => `species-${String(index).padStart(3, "0")}`;
-const elementOf = new Map(roster.entries.map((row) => [row.speciesIndex, row.element]));
+// Owner 2026-12-21: a rival fights as the element its card shows (ten-element table), wherever the stage is; the zone
+// only decides which species come out. elementOf is the arena move group, ownElement the element itself.
+const elementOf = { get: (index) => speciesElementGroup(index, roster.entries.find((row) => row.speciesIndex === index)?.element) };
+const ownElement = (index) => speciesElement(index, roster.entries.find((row) => row.speciesIndex === index)?.element);
 const generationOf = new Map(roster.entries.map((row) => [row.speciesIndex, row.generationIndex]));
 // The three rival kits the relay AI drives, by element family. The kit sets a rival's pace only: its moves come
 // from its own element (AI audit 2026-12-21; wood rivals used to fight with thunder moves).
@@ -37,7 +41,7 @@ const kitFor = (index) => ["water", "frost"].includes(elementOf.get(index)) ? "t
 
 /** Each zone's guard pool: 成長期 / 成熟期 roster species of its elements, roster order. */
 const GUARD_POOLS = deepFreeze(CAMPAIGN_ZONES.map((zone) => {
-  const pool = roster.entries.filter((row) => zone.elements.includes(row.element) && row.generationIndex <= 4
+  const pool = roster.entries.filter((row) => zone.elements.includes(elementOf.get(row.speciesIndex)) && row.generationIndex <= 4
     && row.speciesIndex !== zone.midBoss && row.speciesIndex !== zone.boss).map((row) => row.speciesIndex);
   return pool.length >= 2 ? pool : roster.entries.filter((row) => row.generationIndex <= 4).map((row) => row.speciesIndex);
 }));
@@ -77,15 +81,21 @@ export const campaignMechanic = (zone, stage, tier) => {
 export function campaignRivals(zone, stage) {
   const z = clampZone(zone), s = clampStage(stage), info = CAMPAIGN_ZONES[z - 1], pool = GUARD_POOLS[z - 1];
   const depth = stageDepth(z, s), scale = 0.75 + 0.06 * depth;
-  const lead = s === 6 ? info.boss : s === 3 ? info.midBoss : pool[(s * 5 + 3) % pool.length];
-  const guards = [pool[(s * 3) % pool.length], pool[(s * 3 + 1) % pool.length]];
+  // Three different species a stage: a pick already taken steps on to the next one in the pool.
+  const pick = (start, taken) => {
+    for (let step = 0; step < pool.length; step++) if (!taken.includes(pool[(start + step) % pool.length])) return pool[(start + step) % pool.length];
+    return pool[start % pool.length];
+  };
+  const first = pick(s * 3, [info.midBoss, info.boss]);
+  const guards = [first, pick(s * 3 + 1, [first, info.midBoss, info.boss])];
+  const lead = s === 6 ? info.boss : s === 3 ? info.midBoss : pick(s * 5 + 3, guards);
   return deepFreeze([...guards, lead].map((index, order) => {
     const boss = order === 2 && (s === 3 || s === 6);
     const kit = kitFor(index);
     // One HP base for every kit, so a stage further in is never easier because of its element.
     const base = 820;
     return {
-      id: `${kit}:${z}-${s}-${order}`, speciesId: species(index), kit, element: elementOf.get(index),
+      id: `${kit}:${z}-${s}-${order}`, speciesId: species(index), kit, element: ownElement(index),
       hp: Math.round(base * scale * (boss ? 1.35 : order === 2 ? 1.12 : 1)),
       speed: kit === "storm" ? 195 : kit === "flame" ? 205 : 225, radius: (generationOf.get(index) ?? 4) >= 5 ? 30 : 26,
       preferredRange: kit === "storm" ? 330 : kit === "flame" ? 420 : 380, canSwim: elementOf.get(index) === "water", champion: boss
