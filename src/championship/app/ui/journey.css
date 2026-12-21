@@ -39,15 +39,20 @@
 .cm-journey__pod-held { color: var(--c-text-3); font-size: calc(12px * var(--text-scale, 1)); }
 .cm-journey__pod-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 /* JOURNEY_MAP_FOLLOW_20261221: a picked gatekeeper is scrolled up into view; when its card then runs past the bottom
-   edge, the start key stays in reach there. The bar fills the scroller's own bottom padding (--under) so nothing shows
-   beneath it, and the card clips what it adds when the bar sits in place. */
-.cm-journey__field .cm-journey__detail { overflow: clip; }
-.cm-journey__field .cm-journey__detail > .cm-journey__pod-actions { --under: max(20px, var(--safe-bottom, 0px));
+   edge, the start key stays in reach there. The bar's box ends on the card's own bottom edge (--pad-b, the card's bottom
+   padding), so it only sticks once that edge has gone, and then it reaches past the scroller's bottom padding (--under)
+   to the visible edge, so nothing shows beneath it. Keys reached by keyboard stop above it (scroll-padding-bottom). */
+.cm-journey__field .cm-journey__detail > .cm-journey__pod-actions { --under: max(20px, var(--safe-bottom, 0px)); --pad-b: 12px;
   position: sticky; bottom: calc(-1 * var(--under)); z-index: 1;
-  margin-block: -8px calc(-6px - var(--under)); padding-block: 8px calc(6px + var(--under));
-  background: linear-gradient(transparent, var(--ax-paper-2) 8px); }
+  margin-block: -6px calc(-1 * var(--pad-b)); padding-block: 6px var(--pad-b);
+  background: linear-gradient(transparent, var(--ax-paper-2) 6px); }
+.cm-journey__scroll:has(.cm-journey__field) { scroll-padding-bottom: 84px; }
+@media (max-width: 699px) and (min-height: 521px) {
+  .cm-journey__field .cm-journey__detail > .cm-journey__pod-actions { --pad-b: 9px; }
+}
 @media (orientation: landscape) and (max-height: 520px) {
   .cm-journey__field .cm-journey__detail > .cm-journey__pod-actions { --under: 12px; }
+  .cm-journey__body:has(.cm-journey__field) { scroll-padding-bottom: 84px; }
 }
 
 /* Keys */

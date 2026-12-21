@@ -166,8 +166,10 @@ test("a stage or a strength picked on the map brings that stage and its card int
   assert.match(screen, /const delta = bottom - top <= frame\.height \? \(top < frame\.top \? top - frame\.top : Math\.max\(0, bottom - frame\.bottom\)\) : stage\.top - 20 - frame\.top;/);
   // the stage first leaves the card running past the bottom edge: its start key stays in reach there
   const css = source("src/championship/app/ui/journey.css");
-  assert.match(css, /\.cm-journey__field \.cm-journey__detail > \.cm-journey__pod-actions \{ --under: max\(20px, var\(--safe-bottom, 0px\)\);\n  position: sticky; bottom: calc\(-1 \* var\(--under\)\);/);
-  assert.match(css, /\.cm-journey__field \.cm-journey__detail \{ overflow: clip; \}/);
+  assert.match(css, /\.cm-journey__field \.cm-journey__detail > \.cm-journey__pod-actions \{ --under: max\(20px, var\(--safe-bottom, 0px\)\); --pad-b: 12px;\n  position: sticky; bottom: calc\(-1 \* var\(--under\)\);/);
+  // the bar ends on the card's own bottom edge, so it never lifts while the whole card shows
+  assert.match(css, /margin-block: -6px calc\(-1 \* var\(--pad-b\)\); padding-block: 6px var\(--pad-b\);/);
+  assert.match(css, /\.cm-journey__scroll:has\(\.cm-journey__field\) \{ scroll-padding-bottom: 84px; \}/);
   // the wide layout's side column is for the patrol pod's keys, never a stage card's (it covered the strength keys)
   const sets = source("src/championship/app/ui/layoutSets.css");
   assert.match(sets, /\.cm-journey \.cm-journey__pod > \.cm-journey__pod-actions \{ grid-column: 2; grid-row: 1 \/ span 3; \}/);
