@@ -84,6 +84,9 @@ const STEP_MS = DATA_ARENA_STEP_SECONDS * 1000;
 // 6-6 from Hard: the upright form's track creeps in once the first bar is down to its last 30% (riseMusicFrom sets it
 // onto the burst at the break).
 const RAGE_MUSIC_AT = .3;
+// 6-6's transformation and true ending play whole the first time they are seen on this page; after that a tap skips
+// them. The save has one writer (ChampionshipPersistentSavePort), so the marks live here and a reload shows them whole once more.
+const LAMP_SEEN = { rise: false, rescue: false };
 const MOVE_KEYS = Object.freeze({ KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] });
 const GAME_KEYS = new Set([...Object.keys(MOVE_KEYS), "Digit5", "KeyV", "Space", "ShiftLeft", "ShiftRight", "Tab", "KeyQ", "KeyE", "KeyR", "KeyF", "KeyC", "KeyB",
   "KeyG", "KeyT", "KeyJ", "KeyK", "KeyL", "KeyX", "Escape", "KeyP", "Digit1", "Digit2", "Digit3", "Digit4"]);
@@ -275,22 +278,20 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   if (campaign) { gameMode = "RELAY"; relayArenaId = campaign.field; }
   const bossStage = campaign?.mechanic?.kind === 'BOSS';
   const lamp=bossStage && campaign.mechanic.field===lampField;
-  let sawRise=false, skipBeat=false, padDashWas=false, rageCued=false;
-  let sawRescue=false, replies=0, rescuePanel=null, rescueWin=null, endingDirector=null;
-  try { sawRescue=localStorage.getItem('arena:lamp-rescue')==='1'; } catch {}
-  try { sawRise=sessionStorage.getItem('arena:lamp-rise')==='1'; } catch {}
+  let skipBeat=false, padDashWas=false, rageCued=false;
+  let replies=0, rescuePanel=null, rescueWin=null, endingDirector=null;
   function bossInterlude() {
     const st=sim?.getState();
     return st?.tournament?.status==='INTRO' || ['DOWN','TRANSFORM','LOCK'].includes(st?.relay?.boss?.action);
   }
   function skipInterlude() {
     const action=sim.getState().relay.boss.action;
-    if (action==='LOCK' && !sawRescue) {
+    if (action==='LOCK' && !LAMP_SEEN.rescue) {
       const film=sim.getState().relay.boss.rescue;
       if(film.tick>=390 && film.release===null) replies=Math.min(2,replies+1);
       return;
     }
-    if (action==='TRANSFORM' && !sawRise) return;
+    if (action==='TRANSFORM' && !LAMP_SEEN.rise) return;
     releaseInputs();
     skipBeat=true;
   }
@@ -1681,7 +1682,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   function drawRescue(boss) {
     const f=boss.rescue, u=rescueTime(boss);
     if(!rescuePanel) {
-      const sheet=el('div','da-rescue'), bar=el('div','da-rescue__bar','1 HP');
+      const sheet=el('div','da-rescue'), bar=el('div','da-rescue__bar');
       const box=el('div','da-rescue__box'), who=el('strong',''), line=el('span','');
       box.setAttribute('role','status');
       box.append(who,line);
@@ -1690,8 +1691,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       rescuePanel={sheet,bar,box,who,line};
     }
     const {bar,box,who,line}=rescuePanel;
+    // Show, don't label (Owner 2026-12-21): the bar's sliver says the boss holds, the bounced hit and its sound say it is
+    // blocked, the pulses and knocks on the partner say it is knocking. Only speech, the reply prompt and the close get a box.
     const key=u>=3.76?'SAFE':u>=2.75?'':u>=1.37?'OUT':u>=0?'FREE':
-      f.tick>=390?'REPLY':f.tick>=335?'TAPS':f.tick>=213?'NAME':f.tick>=139?'LOCK':f.tick<69?'BLOCK':'';
+      f.tick>=390?'REPLY':f.tick>=335?'':f.tick>=213?'NAME':f.tick>=139?'LOCK':'';
     const id=key+f.knocks;
     if(box.dataset.beat===id) return;
     box.dataset.beat=id;
@@ -1843,8 +1846,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           // A skipped transformation still opens on the hit, half a second after the tap.
           if (lamp && event.beat==='SKIP' && campaign.mechanic.rageMusic) music?.setScene(campaign.mechanic.rageMusic,`arena:${matchId}`,'arena-rise',riseMusicFrom(campaign.mechanic,.5));
           if (lamp && event.beat==='READY') {
-            sawRise=true;
-            try { sessionStorage.setItem('arena:lamp-rise','1'); } catch {}
+            LAMP_SEEN.rise=true;
             releaseInputs();
           }
           bossSound(audio,event,campaign?.mechanic?.field);
@@ -4041,8 +4043,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     panel.append(actions, el("p", "da-fineprint", t(wasSpectator ? "spectator.resultNote" : (saved ? "result.recordNote" : "result.recordOff"))));
     const rescue=sim.getState().relay?.boss?.rescue;
     if(rescue && !skipScoring && !rescue.skipped) {
-      sawRescue=true;
-      try { localStorage.setItem('arena:lamp-rescue','1'); } catch {}
+      LAMP_SEEN.rescue=true;
       void playRescueEnding(rescue).finally(()=>{
         if(!signal.aborted && root.dataset.state==='RESULT') { showOverlay(panel); syncPanel?.play(); }
       });

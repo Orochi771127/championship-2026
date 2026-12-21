@@ -242,6 +242,9 @@ test('a pad dash skips a boss beat as a key or tap does, and the upright track k
   // The interlude used to overwrite the pad's dash, so a pad could skip no intro, transformation or fall.
   assert.match(screen,/if \(inp\.dash && !padDashWas\) skipInterlude\(\);/);
   assert.match(screen,/\} else padDashWas=Boolean\(inp\.dash\);/);
+  // Only a transformation already seen on this page can be skipped, on the first match or after any retry.
+  assert.match(screen,/if \(action==='TRANSFORM' && !LAMP_SEEN\.rise\) return;/);
+  assert.doesNotMatch(screen,/matchId<2/);
   const {resolveSceneMusic}=await import('../src/championship/presentation/sceneMusicCatalog.js');
   assert.equal(resolveSceneMusic('last_breath_of_heaven','arena-rage',{}),'last_breath_of_heaven');
   assert.equal(resolveSceneMusic('last_breath_of_heaven','arena-rage',{battleMusic:'federation_siege'}),'federation_siege');

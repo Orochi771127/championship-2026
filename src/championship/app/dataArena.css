@@ -29,7 +29,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 }
 .da-rise:not([hidden]) { display:grid; place-items:center; }
 .da-rise__frame {
-  position:relative; width:min(95vw,202vh); aspect-ratio:2.65;
+  position:relative; width:min(calc(95 * var(--cm-vw, 1vw)),calc(202 * var(--cm-vh, 1vh))); aspect-ratio:2.65;
   border:4px solid #fff3ce; box-shadow:0 0 0 5px #060716,0 0 0 7px #ffc560;
   background:
     radial-gradient(circle,#250e42a6 1px,transparent 1.5px) 0 0 / 5px 5px,
@@ -2290,9 +2290,9 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 /* The last lamp. A small stationary health sliver leaves the fighters visible. */
 .da-rescue { position:absolute; inset:0; z-index:42; pointer-events:none; color:white; font-weight:900; }
 .da-rescue__bar, .da-rescue__box { position:absolute; left:50%; transform:translateX(-50%); text-align:center; background:#16122af5; border:2px solid #ffda78; border-radius:12px; box-shadow:0 3px 0 #0c091a; }
-.da-rescue__bar { top:max(7px,env(safe-area-inset-top)); padding:2px 10px; font-size:14px; color:#ffdb79; }
-.da-rescue__bar::before { content:""; display:inline-block; width:min(28vw,210px); height:8px; background:linear-gradient(90deg,#ff675a 4px,#473652 4px); margin-right:9px; border-radius:3px; }
-.da-rescue__box { bottom:max(4%,env(safe-area-inset-bottom)); max-width:86%; width:max-content; padding:7px 22px; font-size:clamp(16px,4.7vh,23px); line-height:1.3; }
+.da-rescue__bar { top:max(7px,env(safe-area-inset-top)); padding:6px 10px; line-height:0; }
+.da-rescue__bar::before { content:""; display:inline-block; width:min(calc(28 * var(--cm-vw, 1vw)),210px); height:8px; background:linear-gradient(90deg,#ff675a 4px,#473652 4px); vertical-align:middle; border-radius:3px; }
+.da-rescue__box { bottom:max(4%,env(safe-area-inset-bottom)); max-width:86%; width:max-content; padding:7px 22px; font-size:clamp(16px,calc(4.7 * var(--cm-vh, 1vh)),23px); line-height:1.3; }
 .da-rescue__box strong { display:block; color:#ffdb79; font-size:.8em; }
 .da-rescue__box[data-voice="LORD"] { border-color:#c789ff; }
 .da-rescue__box[data-voice="LORD"] strong { color:#e2acff; }

@@ -242,15 +242,15 @@ test('tools answer the cave: a wire across the mouth holds a bound wild out, a s
       consumeItem: () => ({ ok: true, owned: 2 }), maxCardG: 32, loadout: { getSelectedEquipment: () => tool ? [{ ...tool, quantity: 3 }] : [] } });
     return { controls, a: controls.actors[0] };
   };
-  const boundRun = (tool) => {
+  const boundRun = (tool, tilt = 1) => {
     const { controls, a } = field([mx, my + 4], tool);
     if (tool) {
-      // A wire drawn across the opening, a pixel off level, as a finger draws it.
+      // A wire drawn across the opening, by default a pixel off level, as a finger draws it.
       const y = (my + 1) * 8 + 2;
       assert.equal(controls.selectTool('WIRE'), true);
-      controls.pointerDown((cx - 26) * 2, (y - 1) * 2); controls.tick(frame);
-      controls.pointerMove((cx + 26) * 2, (y + 1) * 2); controls.tick(frame);
-      controls.pointerUp((cx + 26) * 2, (y + 1) * 2); controls.tick(frame); controls.tick(frame);
+      controls.pointerDown((cx - 26) * 2, (y - tilt) * 2); controls.tick(frame);
+      controls.pointerMove((cx + 26) * 2, (y + tilt) * 2); controls.tick(frame);
+      controls.pointerUp((cx + 26) * 2, (y + tilt) * 2); controls.tick(frame); controls.tick(frame);
       assert.ok(controls.getState().objects.some((o) => o.kind === 'WIRE' && o.state === 5), 'the wire is up');
     }
     a.events.push({ code: 0x23 });
@@ -263,6 +263,12 @@ test('tools answer the cave: a wire across the mouth holds a bound wild out, a s
   const shocked = boundRun(item('wire-04'));
   assert.equal(shocked.inCave, null, 'so does a shock wire');
   assert.ok(shocked.lost > 0 && shocked.seen.has(17), 'which hurts and paralyses it');
+  // HUNT_LEVEL_WIRE_20261221 (Owner: 「好，那就修那個電纜」): a wire drawn level, or half a pixel off, used to let it walk through.
+  for (const tilt of [0, 0.5]) {
+    assert.equal(boundRun(item('wire-i'), tilt).inCave, null, `a level blocking wire (tilt ${tilt}) keeps it out too`);
+    const level = boundRun(item('wire-04'), tilt);
+    assert.ok(level.inCave === null && level.lost > 0 && level.seen.has(17), `a level shock wire (tilt ${tilt}) stuns it too`);
+  }
 
   // A hungry wild standing at the mouth walks off to eat.
   const { controls, a } = field([mx, my], item('meat-01'), 1);
