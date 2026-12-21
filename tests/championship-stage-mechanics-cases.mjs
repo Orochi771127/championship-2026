@@ -217,7 +217,8 @@ test('the rule reaches the player: stage card, team screen and the HUD', () => {
   assert.match(main, /journeyText\(`mechanic\.\$\{begun\.mechanic\.id\}\.rule`\)/);
   assert.match(screen, /relayMechanic: campaign\?\.mechanic \?\? null/);
   // The whole rule stands under the clock while the fight opens (it was cut short in the landscape tactical line).
-  assert.match(screen, /el\("span", "da-hud__mechanic-rule", campaign\.mechanicLabel\.rule\)/);
+  // 6-6 keeps only the rule's name on the HUD: its lamps and the dark's drain show the rule (lastboss rage, 2026-12-21).
+  assert.match(screen, /el\("span", "da-hud__mechanic-rule", lamp \? "" : campaign\.mechanicLabel\.rule\)/);
   assert.match(screen, /put\('mechanicOpen', hudRefs\.mechanic/);
   assert.match(screen, /el\("p", "da-mechanic"\)/);
   assert.match(screen, /da-hud__weather da-hud__mechanic/);
