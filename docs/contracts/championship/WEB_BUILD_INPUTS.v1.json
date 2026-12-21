@@ -59335,7 +59335,7 @@
       },
       {
         "path": "src/championship/contracts/productCampaign.js",
-        "sha256": "6745c1aa2ebd69c5feee8d9211a0c33108e314d8838e29b7dc44a1c15fe98ff6"
+        "sha256": "6e12d7eed9f73cb857942787009d208c45df7a37e6debc4a8db4473675bf4cf1"
       },
       {
         "path": "src/championship/contracts/productCrystalWorkshop.js",
@@ -59839,7 +59839,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-        "sha256": "25fd6603edc02467cde95795429a4e69f537df434ee32bd99fcf2141396afc5e"
+        "sha256": "6f5fe3bbcf9a5495f93caf1d183d220eeb514771653697829f46ff9e1df6d3b8"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSurvival.js",

@@ -5435,12 +5435,15 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const tierRule = DATA_ARENA_TOURNAMENT.tiers[tier] ?? DATA_ARENA_TOURNAMENT.tiers[0];
     // Wave 8.1: In RELAY mode, rivals ALSO fight exclusively with PB-324 10-element kits (zero legacy vortex/inferno/shardStorm!).
     const rivalSpeciesIdx = Number(String(definition.speciesId ?? "").split("-").at(-1)) || (tier + 1);
-    const rivalEl10 = definition.kit === "tide" ? "WATER" : definition.kit === "flame" ? "FIRE" : definition.kit === "storm" ? "THUNDER" : (rosterElement.get(definition.speciesId) ?? "FIRE");
+    // A rival that names its own element (a main-line stage) fights with that element's moves; the old tournament
+    // and harbour rivals keep the element of their kit family (AI audit 2026-12-21).
+    const ownElement = typeof definition.element === "string" ? definition.element : null;
+    const rivalEl10 = ownElement ?? (definition.kit === "tide" ? "WATER" : definition.kit === "flame" ? "FIRE" : definition.kit === "storm" ? "THUNDER" : (rosterElement.get(definition.speciesId) ?? "FIRE"));
     // ORIGINAL_MOVES_ARENA_20261126: a rival fights with its own original moves first, as the player's partners do.
     const rivalPbKit = relayMode ? relaySpeciesKit(rivalSpeciesIdx, rivalEl10) : null;
     // The harbour tide rival keeps its fixed pool kit, ultimate included.
     const draftedKit = relayMode && definition.kit === "draft" && Array.isArray(definition.moves) ? relayKit(definition.id, definition.moves, kitSize) : null;
-    const rivalKitObj = draftedKit ? draftedKit : relayMode && definition.kit === "tide"
+    const rivalKitObj = draftedKit ? draftedKit : relayMode && definition.kit === "tide" && !ownElement
       ? { moves: ["pb-311", "pb-285", "pb-316"], ultimate: pb324PartnerKit(rivalSpeciesIdx, rivalEl10).ultimate }
       : rivalPbKit ? { moves: rivalPbKit.moves.slice(0, kitSize), ultimate: rivalPbKit.ultimate } : DATA_ARENA_KITS[definition.kit];
     return { id: nextId++, rival: true, canSwim:definition.canSwim===true, definitionId: definition.id, speciesId: definition.speciesId, team: "rival", kit: rivalKitObj,

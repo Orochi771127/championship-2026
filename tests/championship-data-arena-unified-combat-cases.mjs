@@ -2132,14 +2132,25 @@ test("RELAY AI can select a ready lunge ultimate within its actual travel distan
   }
 });
 
-test("the third rival on Journey 1-1 can launch and release PB-308 in normal auto play", async () => {
+// The third rival of a Journey stage whose lead carries a lunge ultimate (until 2026-12-21 this was 1-1 with PB-308,
+// a thunder move its wood rival should never have had; main-line rivals now fight with their own element's moves).
+test("the third rival of a Journey stage can launch and release its lunge ultimate in normal auto play", async () => {
   const { campaignRivals, campaignMechanic, CAMPAIGN_ZONES } = await import("../src/championship/contracts/productCampaign.js");
+  const { relaySpeciesKit } = await import("../src/championship/modes/dataArena/dataArenaRelayKits.js");
+  const { PB324_BY_ID } = await import("../src/championship/modes/dataArena/dataArenaPb324Catalog.js");
+  let stage = null;
+  for (const zone of CAMPAIGN_ZONES) for (let s = 1; s <= 6 && !stage; s++) {
+    if (campaignMechanic(zone.zone, s)?.kind === "BOSS") continue;
+    const lead = campaignRivals(zone.zone, s)[2], ult = relaySpeciesKit(Number(lead.speciesId.slice(-3)), lead.element).ultimate;
+    if (PB324_BY_ID[ult]?.type === "LUNGE") stage = { zone, s, ult };
+  }
+  assert.ok(stage, "a Journey lead with a lunge ultimate");
   const sim = createDataArenaSimulation({
     seed: 3, mode: "RELAY", relayRules: "pb", moveSystem: "v2", controlMode: "AUTO", aiDifficulty: "normal",
     partnerId: "ember-lizard", relayReserveId: "relay-species-079", relayThirdId: "relay-species-087",
     portrait: true, relayPlayerSide: "right", relayFilms: true, relayManualBurst: true,
-    relayArenaId: CAMPAIGN_ZONES[0].field, relayRivals: campaignRivals(1, 1),
-    relayMechanic: campaignMechanic(1, 1), relayBuffPicks: true
+    relayArenaId: stage.zone.field, relayRivals: campaignRivals(stage.zone.zone, stage.s),
+    relayMechanic: campaignMechanic(stage.zone.zone, stage.s), relayBuffPicks: true
   });
   let launch;
   for (let tick = 0; tick < 6000 && sim.getState().mode !== "ENDED"; tick++) {
@@ -2147,7 +2158,7 @@ test("the third rival on Journey 1-1 can launch and release PB-308 in normal aut
     if (offer) sim.choose(offer[0]);
     sim.step({});
     for (const event of sim.drainEvents()) {
-      if (event.team !== "rival" || event.moveId !== "pb-308") continue;
+      if (event.team !== "rival" || event.moveId !== stage.ult) continue;
       if (event.type === "ULT_CAST") launch = event;
       if (event.type === "CAST_RELEASE") {
         assert.ok(launch && launch.actionId === event.actionId && launch.casterId === event.casterId);
@@ -2156,5 +2167,5 @@ test("the third rival on Journey 1-1 can launch and release PB-308 in normal aut
       }
     }
   }
-  assert.fail("No rival PB-308 release in Journey 1-1");
+  assert.fail(`No rival ${stage.ult} release in Journey ${stage.zone.zone}-${stage.s}`);
 });

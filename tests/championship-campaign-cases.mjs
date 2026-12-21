@@ -9,6 +9,9 @@ import { DATA_ARENA_KITS } from '../src/championship/modes/dataArena/dataArenaCo
 import { journeyProgress, normalizeJourney } from '../src/championship/contracts/productJourney.js';
 import { createDataArenaSimulation } from '../src/championship/modes/dataArena/dataArenaSimulation.js';
 import { DATA_ARENA_UPGRADES } from '../src/championship/modes/dataArena/dataArenaUpgrades.js';
+import { RELAY_ROSTER } from '../src/championship/modes/dataArena/dataArenaRelayRoster.js';
+import { PB324_BY_ID, pb324CanonicalElement } from '../src/championship/modes/dataArena/dataArenaPb324Catalog.js';
+import { campaignMechanic } from '../src/championship/contracts/productCampaign.js';
 
 test('six zones on six existing relay fields, each with its brief bosses', () => {
   assert.equal(CAMPAIGN_ZONES.length, 6);
@@ -125,4 +128,33 @@ test('without a zone stage the relay keeps its own rivals and never pauses for b
   for (let i = 0; i < 90; i++) sim.step({});
   assert.equal(state.mode, 'PLAY');
   assert.equal(state.relay.enemyIndex, 1);
+});
+
+// AI audit 2026-12-21 (Owner, stage 1-1: wood rivals kept using thunder moves): a main-line rival fights with the PB
+// moves of its own element. The kit family only sets its pace; it used to pick the moves as well.
+test('every main-line rival fights with the PB moves of its own element', () => {
+  const elementOf = new Map(RELAY_ROSTER.map(p => [p.speciesId, p.element]));
+  const wrong = [], seen = new Set();
+  let kits = 0;
+  for (const zone of CAMPAIGN_ZONES) for (let stage = 1; stage <= CAMPAIGN_STAGES; stage++) {
+    const rivals = campaignRivals(zone.zone, stage);
+    // A zone boss lead fights with its own boss attacks, so only the two guards are read there.
+    const orders = campaignMechanic(zone.zone, stage)?.kind === 'BOSS' ? [0, 1] : [0, 1, 2];
+    const sim = createDataArenaSimulation({ mode: 'RELAY', relayRules: 'pb', moveSystem: 'v2', partnerId: 'corona-cub', seed: 7,
+      relayArenaId: zone.field, relayRivals: rivals, relayRivalDraft: false });
+    const bodies = sim.getState().relay.rivals;
+    for (const order of orders) {
+      const body = bodies[order];
+      assert.equal(body.speciesId, rivals[order].speciesId);
+      const own = pb324CanonicalElement(elementOf.get(body.speciesId), Number(body.speciesId.slice(-3)));
+      kits++;
+      for (const id of body.kit.moves) {
+        seen.add(id);
+        if (PB324_BY_ID[id]?.element !== own) wrong.push(`${zone.zone}-${stage} ${body.speciesId} ${own}: ${id} ${PB324_BY_ID[id]?.element}`);
+      }
+    }
+  }
+  assert.ok(kits >= 72, `${kits} rivals read`);
+  assert.deepEqual(wrong, []);
+  assert.ok(seen.size > 60, 'water and frost rivals no longer share one fixed three-move kit');
 });
