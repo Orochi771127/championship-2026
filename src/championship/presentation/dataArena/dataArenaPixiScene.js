@@ -1,4 +1,4 @@
-import { lampField, lampGesture, lampFrame, lampFlash, darkHit } from './dataArenaBossLamp.js';
+import { lampField, lampGesture, lampFrame, lampFlash, rescuePose, rescueSpiral, darkHit } from './dataArenaBossLamp.js';
 import { spearField, spearGesture, farHit } from './dataArenaBossSpear.js';
 // Data Arena -- the PixiJS scene on the one Championship stage.
 //
@@ -3453,6 +3453,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
           break;
         case "BOSS_BEAT":
+          if(event.beat==='LOCK' || event.beat==='EXPEL') bossContact(true);
           if(event.beat==='KNEEL') {
             if (MAP.battleFieldId!==lampField) floatText(event.x+252,event.y-112,t('relay.bossKneel'),'crit');
             if(!reducedMotion) camera.addTrauma(.32);
@@ -3781,6 +3782,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
           afterimage(event.fromX, event.fromY, event.x - event.fromX); burst(event.x, event.y - 20, { count: 10, speed: 200, tint: 0xd8f6ff, texture: textures.shard }); break;
         case "RIVAL_HIT": {
+          if(state.relay?.boss?.rescue) break;
           const hitAng = Math.atan2(event.y - state.player.y, event.x - state.player.x);
           if (!purePixelFx && !atlasContact && event.cause !== "LASER" && !(kitShots && relayMode)) { burst(event.x, event.y - 30, { count: 5, speed: 220, tint: 0xffd0d0 }); contact(event.x, event.y - 30, 0xffb070); }
           const blocked = MAP.battleFieldId===lampField ? event.dark ?? darkHit(state.relay.boss,state.player)
@@ -4310,7 +4312,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       aim: state.laser.firing ? { x: state.laser.x1, y: state.laser.y1 } : null, threat,
       opponent: MAP.bossCourt ? state.rivals[0] : state.rivals.find((rival) => rival.active !== false && rival.hp > 0) ?? null, spectator: spectatorCamera, lift: stageCamLift, insets: hudInsets,
       overview: state.gameMode === "RELAY" && state.tournament?.status === "INTRO" });
-    if(state.relay?.boss?.action==='TRANSFORM') view=lampFrame(view,viewport,state.relay.boss,reducedMotion);
+    const rescue=state.relay?.boss?.rescue ? rescuePose(state.relay.boss,reducedMotion) : null;
+    if(rescue || state.relay?.boss?.action==='TRANSFORM') view=lampFrame(view,viewport,state.relay.boss,reducedMotion);
     world.scale.set(view.zoom); world.position.set(view.x, view.y);
     for (const { strip,h,v } of outskirts) {
       strip.visible = (!h || (h < 0 ? view.x > 0 : view.x + worldWidth * view.zoom < viewport.width))
@@ -4384,7 +4387,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     // Actors. A relay ends on a short KO pause, not the victory pose: the side
     // still standing celebrates through it.
     const relayWinner = state.gameMode === 'RELAY' && state.tournament?.status === 'KO' ? state.tournament.winner : null;
-    const playerSeq = player.state === "DOWNED" || player.state === "DEFEATED" ? DATA_ARENA_SEQUENCES.DOWN
+    const playerSeq = rescue ? (rescue.lift>5 ? DATA_ARENA_SEQUENCES.HIT : DATA_ARENA_SEQUENCES.STAND)
+      : player.state === "DOWNED" || player.state === "DEFEATED" ? DATA_ARENA_SEQUENCES.DOWN
       : bossArt && state.relay.boss.action==='DOWN' ? DATA_ARENA_SEQUENCES.STAND
       : player.hitFlash > 0 ? DATA_ARENA_SEQUENCES.HIT
       : state.mode === "VICTORY_POSE" || state.result?.outcome === "VICTORY" || relayWinner === 'player' ? DATA_ARENA_SEQUENCES.WIN
@@ -4393,11 +4397,22 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     // No shield blink while a film holds the clock: it would freeze half-faded over the whole close-up.
     const blink = !reducedMotion && player.invulnerable > 0 && player.state !== "DASH" && !film?.cues.some(c => c.side === "player") && Math.floor(elapsed * 14) % 2 === 0;
     const sink = player.state === "FALLING" ? clamp(player.stateTime / 0.7, 0, 1) : 0;
-    playerView.update(film?.cues.some(c => c.side === "player") ? performanceMs : dtMs, { x: player.x, y: riding ? mate.y - 2 : player.y, facing: player.facing, flash: player.hitFlash,
-      alpha: blink ? 0.35 : 1, lift: riding ? 44 : (player.airZ ?? 0), seq: playerSeq, sink });
-    relayDeployment(playerView, player);
+    playerView.update(film?.cues.some(c => c.side === "player") ? performanceMs : dtMs, { x: rescue?.x ?? player.x, y: rescue?.y ?? (riding ? mate.y - 2 : player.y), facing: rescue ? 1 : player.facing, flash: player.hitFlash,
+      alpha: blink ? 0.35 : 1, lift: rescue?.lift ?? (riding ? 44 : (player.airZ ?? 0)), seq: playerSeq, sink });
+    if(rescue) {
+      // Frame the smallest partners at the same readable height as the rest.
+      const sprite=playerView.sprite, tex=sprite.texture, box=tex.trim??tex.orig;
+      const k=clamp((state.relay.boss.age-.55)/.7,0,1);
+      const scale=1+(clamp(122/Math.max(1,box.height*sprite.scale.y),.65,6)-1)*k;
+      sprite.scale.x*=scale;
+      sprite.scale.y*=scale;
+      sprite.rotation=.18*rescue.struggle;
+      sprite.x=-k*(box.x+box.width*.5-sprite.anchor.x*tex.orig.width)*sprite.scale.x;
+      sprite.y=-rescue.lift-k*(box.y+box.height-sprite.anchor.y*tex.orig.height)*sprite.scale.y;
+    }
+    else relayDeployment(playerView, player);
     if (landscapeRelay) {
-      placeVitals(vitals[0], playerView, player, viewport, realDt);
+      placeVitals(vitals[0], playerView, rescue ? null : player, viewport, realDt);
       vitals[1].rect = null;
     }
     if ((player.vortexHeld ?? 0) > 0) playerView.sprite.rotation = Math.sin(elapsed * 22) * 0.45;
@@ -4460,9 +4475,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         : rival.zoneBoss && (state.relay.boss.action==='LAND' || state.relay.boss.warning && state.relay.boss.left<.44) ? DATA_ARENA_SEQUENCES.ATTACK
         : rival.cast || rival.lunge || rival.recovery > 0 ? DATA_ARENA_SEQUENCES.ATTACK : Math.hypot(rival.vx, rival.vy) > 30 || rival.dashTimer > 0 ? DATA_ARENA_SEQUENCES.WALK : DATA_ARENA_SEQUENCES.STAND;
       if (rival.zoneBoss) bossArt.restore(actorView.sprite);
-      actorView.update(film?.cues.some(c => c.side === "rival") ? performanceMs : dtMs, { x: rival.x, y: rival.y, facing: rival.facing, flash: rival.zoneBoss && rival.hp<=0 ? 0 : rival.hitFlash, alpha: rival.invulnerable > 0 && !film?.cues.some(c => c.side === "rival") ? 0.55 : 1, lift: rival.airZ ?? 0, seq });
+      actorView.update(film?.cues.some(c => c.side === "rival") ? performanceMs : dtMs, { x: rescue?.bx ?? rival.x, y: rescue?.by ?? rival.y, facing: rescue ? -1 : rival.facing, flash: rival.zoneBoss && rival.hp<=0 ? 0 : rival.hitFlash, alpha: rival.invulnerable > 0 && !film?.cues.some(c => c.side === "rival") ? 0.55 : 1, lift: rival.airZ ?? 0, seq });
       relayDeployment(actorView, rival);
-      if (rival.zoneBoss && rival.hp>0 && state.player.hp>0 && Math.abs(state.player.x-rival.x)<GATEKEEPER_HEIGHT*.41 &&
+      if (!rescue && rival.zoneBoss && rival.hp>0 && state.player.hp>0 && Math.abs(state.player.x-rival.x)<GATEKEEPER_HEIGHT*.41 &&
           state.player.y<rival.y && state.player.y>rival.y-GATEKEEPER_HEIGHT) actorView.container.alpha=.64;
       if (landscapeRelay && !rival.zoneBoss && rival.active !== false && rival.hp > 0) placeVitals(vitals[1], actorView, rival, viewport, realDt);
       if ((rival.vortexHeld ?? 0) > 0) actorView.sprite.rotation = Math.sin(elapsed * 22) * 0.45;
@@ -4607,7 +4622,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     }
     for (const id of atlasLunges.keys()) if (!liveLunges.has(id)) atlasLunges.delete(id);
     drawTempPillars();
-    drawMarks();
+    drawMarks(rescue);
     drawStorm();
     atlas.endFrame(dt * 1000);
     updateParticles(fxDt);
@@ -4818,12 +4833,13 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     storm.circle(circle.cx, circle.cy, radius).stroke({ width: 6, color: 0xd27bff, alpha: 0.9 });
     storm.circle(circle.cx, circle.cy, radius + 10).stroke({ width: 14, color: 0x9b3fe0, alpha: 0.25 });
   }
-  function drawMarks() {
+  function drawMarks(rescue) {
     const stageKind = state.relay?.mechanic?.kind;
     if (state.relay?.boss) {
       stagePatchLife.clear();
       bossEdge.clear();
       if(state.mode==="ENDED") { bossArt.retire(); return; }
+      if(rescue) rescueSpiral(bossEdge,state.relay.boss,rescue,reducedMotion);
       if(MAP.battleFieldId!==lampField && MAP.battleFieldId!==oathField && MAP.battleFieldId!==spearField && state.relay.boss.warning?.shape!=="ALL") drawBossEdge(bossEdge,state.relay.boss,state.rivals[0],GATEKEEPER_HEIGHT);
       bossArt.draw(state.relay.boss,state.rivals[0],state.player,state.time,shownRivals.get(String(state.rivals[0].id))?.waistPoint(),
         state.tournament?.status==='INTRO',playerView.waistPoint(),view);

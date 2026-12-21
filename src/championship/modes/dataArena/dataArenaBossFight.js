@@ -13,6 +13,10 @@ const RISE_MUSIC_LAG = 4/60;
 export function riseMusicFrom(spec, before = LAMP_RISE.burst - RISE_MUSIC_LAG) {
   return Number.isFinite(spec?.rageMusicDrop) ? Math.max(0, spec.rageMusicDrop - before) : null;
 }
+// In the true ending the music is held low from the Lord's first word and lets go as he is forced out (EXPEL, 53
+// ticks after CHARGE). Set at CHARGE, the track's hit lands on EXPEL.
+const RESCUE_CHARGE = 112, RESCUE_EXPEL = 165;
+export const EXPEL_MUSIC_LEAD = (RESCUE_EXPEL - RESCUE_CHARGE)/60 - RISE_MUSIC_LAG;
 const riseBeats = [
   [LAMP_RISE.push,'RISE'], [LAMP_RISE.drink,'DRAW'], [1.77,'CLOSE'],
   ...LAMP_RISE.pulses.map((at,i)=>[at,'PULSE',i]),
@@ -724,10 +728,48 @@ export function createBossFight(spec, body, player, { emit, damage, perfectDodge
     }
     return input;
   }
+  // A fixed-step epilogue. Only the answer and the repeat-view skip are
+  // recorded inputs. No combat time, damage or status ticks during the hold.
+  function lock(slot,timeSeconds,fainted) {
+    body.hp=1;
+    player.hp=Math.max(1,player.hp);
+    state.move=state.warning=state.impact=state.nextLamp=null;
+    enter('LOCK',0);
+    state.rescue={slot,partnerId:player.partnerId,tick:0,knocks:0,release:null,
+      fromX:player.x,fromY:player.y,bossX:body.x,bossY:body.y};
+    emit({type:'BOSS_BEAT',beat:'LOCK',x:body.x,y:body.y,
+      victory:{outcome:'VICTORY',timeSeconds,fainted}});
+  }
+  function rescueStep(answer,skip) {
+    const film=state.rescue;
+    const frame=++film.tick;
+    state.age=frame/60;
+    if(skip) { film.skipped=true; return true; }
+    if(frame===45) cue('SEIZE');
+    if(frame===139) cue('VOICE');
+    if(frame===360 || frame===383) cue('KNOCK');
+    if(frame>=390 && film.release===null) {
+      if(answer) {
+        film.knocks++;
+        film.echo=frame;
+        cue('ANSWER');
+      }
+      if(film.knocks===2 || frame>=714) {
+        film.release=frame;
+        cue('WILL');
+      }
+    }
+    if(film.release===null) return false;
+    const elapsed=frame-film.release;
+    if(elapsed===RESCUE_CHARGE) cue('CHARGE');
+    if(elapsed===RESCUE_EXPEL) cue('EXPEL');
+    if(elapsed===226) cue('RETURN');
+    return elapsed>=327;
+  }
   function end(winner) {
     state.nextLamp=state.warning=null;
     enter((winner ? winner==='player' : body.hp<=0) ? 'DOWN' : 'WIN',0);
   }
-  return { state, step, settle, assist, taken, end, fade, release, transform, transformStep, relight };
+  return { state, lock, rescueStep, step, settle, assist, taken, end, fade, release, transform, transformStep, relight };
 }
 

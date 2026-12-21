@@ -133,7 +133,8 @@ export function createDataArenaAudio({ bus, bossStage = false } = {}) {
     if (name==='SKIP') engine.suspend(true);
     // A breath before the burst: the music dips for a tenth of a second and is back whole as its first full hit lands.
     if (name==='DUCK') duck=output.duckMusic?.({seconds:.1,db:6,recovery:.06});
-    if (name==='ENDING') release=output.holdMusicLow?.();
+    if (name==='VOICE' || name==='ENDING') release??=output.holdMusicLow?.();
+    if (name==='EXPEL') { release?.(); release=null; }
     for (const [key,playbackRate,gain,fadeBy,delay=0] of BOSS_FOLEY[name]??[]) {
       const handle=playGameSfxSample('arena',key,output,{gain:gain*level,playbackRate,delay,fadeBy,pitchVariance:0,onStop:()=>voices.delete(handle)});
       if(handle) voices.add(handle);
@@ -152,6 +153,11 @@ export function createDataArenaAudio({ bus, bossStage = false } = {}) {
 
 // CC0 samples from gameSfxSampleBank. Rate, gain, cut, optional tail offset.
 export const BOSS_FOLEY={
+  LOCK:[['METAL',.68,.47,.47],['guard_break',1.12,.48,.28]],
+  SEIZE:[['WIND',.58,.58,.76],['beam_charge',.68,.34,.94]],
+  KNOCK:[['WOOD',1.04,.48,.122]], ANSWER:[['WOOD',1.36,.52,.13],['METAL',1.62,.11,.17]],
+  WILL:[['EARTH',.64,.38,.56]],
+  EXPEL:[['guard_break',.85,.53,.42],['heavy_slam',.74,.57,.65],['WIND',1.27,.44,.62,.08],['METAL',1.44,.26,.46,.15]],
   TAP:[['WOOD',1.65,.135,.069]], CLINK:[['WOOD',1.28,.13,.077]],
   WICK:[['METAL',1.6,.095,.068],['WOOD',1.53,.17,.078]], LEAVE:[['WOOD',1.5,.33,.14]], RETURN:[['FIRE',1.55,.44,.17]],
   INHALE:[['WIND',.91,.53,.43]], ASH:[['EARTH',.77,.61,.24],['WOOD',1.12,.24,.11]],
