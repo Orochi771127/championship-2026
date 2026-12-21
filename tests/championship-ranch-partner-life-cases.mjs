@@ -237,7 +237,7 @@ test('a tap reads the mood and adds one affection per cooldown; harnesses withou
   const h=await appHarness();const a=h.app;
   try{
     const first=a.touchRaisingPartner(h.partner),second=a.touchRaisingPartner(h.partner);
-    assert.ok(first&&first.mood&&first.emoji);
+    assert.ok(first&&first.mood&&first.icon === 'mood-' + first.mood);
     assert.equal(first.gained,first.affection>=100&&first.gained===0?0:1);
     assert.equal(second.gained,0,'cooldown');
     assert.ok(a.getPartnerReading(h.partner).hearts>=0);

@@ -1,3 +1,4 @@
+import { withGameIcon, withUiIcon } from "../uiIconArt.js";
 // CodexShowcaseTheater -- the Dex detail's holo viewer and preview sandbox
 // (Owner direction 2026-10-28).
 //
@@ -307,7 +308,7 @@ export function createCodexShowcase({ doc = globalThis.document, overlayHost = d
   function finishRun() {
     if (!theater) return;
     theater.replay.hidden = false;
-    if (theater.payload?.lockedNote) { theater.note.textContent = `🔒 ${theater.payload.lockedNote}`; theater.note.hidden = false; }
+    if (theater.payload?.lockedNote) { theater.note.textContent = theater.payload.lockedNote; withGameIcon(theater.note, "lock", 18, doc); theater.note.hidden = false; }
   }
 
   // ---------------------------------------------------- evolution preview
@@ -679,7 +680,8 @@ export function createCodexShowcase({ doc = globalThis.document, overlayHost = d
   /** "Preview special" for a species; null when it has no signature move. */
   function specialButton({ speciesIndex, speciesId, name, move, encrypted = false, silhouette = false }) {
     if (disposed || !move) return null;
-    const element = button(doc, "cm-showcase-cta cm-showcase-cta--special", `🎬 ${juicyText("preview.special")}`);
+    const element = button(doc, "cm-showcase-cta cm-showcase-cta--special", juicyText("preview.special"));
+    withUiIcon(element, "battle", doc, 20);
     element.dataset.showcase = "special";
     element.dataset.encrypted = String(Boolean(encrypted));
     ensureBankCells();
@@ -696,7 +698,8 @@ export function createCodexShowcase({ doc = globalThis.document, overlayHost = d
   /** "Preview evolution" for one route of the shown species. */
   function evolutionButton({ from, to, encrypted = false, traits = null, special = null }) {
     if (disposed) return null;
-    const element = button(doc, "cm-showcase-cta cm-showcase-cta--evolution", `✨ ${juicyText("preview.evolution")}`);
+    const element = button(doc, "cm-showcase-cta cm-showcase-cta--evolution", juicyText("preview.evolution"));
+    withGameIcon(element, "sparkle", 20, doc);
     element.dataset.showcase = "evolution";
     element.dataset.encrypted = String(Boolean(encrypted));
     element.addEventListener("click", () => {

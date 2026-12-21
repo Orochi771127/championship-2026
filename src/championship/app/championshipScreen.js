@@ -1,3 +1,4 @@
+import { withUiIcon } from "../presentation/uiIconArt.js";
 // The tournaments board.
 //
 // The original reaches these the same way: ui/conference_list_item.nxr is a row
@@ -100,7 +101,7 @@ export function createChampionshipView({ root, source }) {
       // sprite the cup is, the scene does not say -- it carries layout only, so
       // this mark is a stand-in. See
       // docs/research/CONFERENCE_LIST_ITEM_CUP_BINDING_2026-09-11.json.
-      row.append(element("span", "cm-championship-cup", "🏆"));
+      row.append(withUiIcon(element("span", "cm-championship-cup"), "trophy", document, 56));
       const copy = element("span", "cm-championship-entry__copy");
       copy.append(element("span", "cm-championship-entry__name", categoryName(category.id)));
       copy.append(element("span", "cm-championship-entry__rounds",

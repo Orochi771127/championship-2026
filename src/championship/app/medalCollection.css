@@ -95,6 +95,7 @@ dialog.cm-dialog[data-variant="titles"] .cm-dialog__panel:where(:not([hidden])) 
 .cm-medals .cm-vs2-header:has([data-open-titles]) .cm-collection-icon { display:none; }
 .cm-ui-icon { display:inline-block; vertical-align:middle; flex:none; pointer-events:none; object-fit:contain; margin-inline-end:.25em; }
 .cm-social-key .cm-ui-icon { margin:0; }
+:is(.cm-name-slot__pen, .cm-name-slot__dice-icon, .cm-egg-card__icon, .cm-championship-cup, .cm-dungeon__step, .int-rh2-companion__mood, .da-rank-pill) .cm-ui-icon { margin-inline-end:0; }
 .cm-wear-profile .cm-wear-plate.is-empty { color:var(--c-text-1); }
 .cm-wear-key.cm-arcade-key:focus-visible { outline:3px solid #ff4285; outline-offset:1px; }
 /* The arcade hover glint extends beyond the key. Use the plate's own sweep instead. */

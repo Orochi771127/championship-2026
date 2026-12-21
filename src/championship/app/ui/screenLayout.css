@@ -1237,6 +1237,10 @@
   border-radius: 999px; background: rgba(20, 20, 31, 0.9); color: #fff; font-weight: 900; font-size: calc(13px * var(--text-scale, 1));
   transform: translateX(-50%); pointer-events: none; white-space: nowrap;
 }
+.cm-hexworld__toast[data-kind="locked"] {
+  box-sizing: border-box; width: max-content; max-width: calc(100% - 16px);
+  white-space: normal; overflow-wrap: anywhere; text-align: center; border-radius: 14px;
+}
 .cm-hexworld__toast[hidden] { display: none; }
 .cm-hexworld__toast[data-kind="connected"] { background: #0e8f74; animation: cm-hex-toast 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 @keyframes cm-hex-toast { 0% { transform: translate(-50%, -8px) scale(0.6); opacity: 0; } 20% { transform: translate(-50%, 0) scale(1.1); opacity: 1; } 35%, 100% { transform: translate(-50%, 0) scale(1); } }
@@ -1290,7 +1294,7 @@
   position: absolute; z-index: 5; padding: 1px 6px; border-radius: 6px; background: rgba(20, 20, 31, 0.82);
   color: #fff; font-size: calc(9px * var(--text-scale, 1)); font-weight: 800; white-space: nowrap; transform: translate(-50%, 0); pointer-events: none;
 }
-.cm-hexworld__badge[data-fixed="true"]::before { content: "\1F512  "; }
+.cm-hexworld__badge[data-fixed="true"]::before { content: ""; display:inline-block; width:1.25em; height:1.25em; vertical-align:middle; margin-inline-end:.2em; background:url("../../../../assets/production/ui/ui-icons-r2/lock.webp") center / contain no-repeat; }
 .cm-hexworld__board[data-zoom="far"] .cm-hexworld__badge { display: none; }
 
 /* Filters and the cartridge dock. */
@@ -2743,15 +2747,7 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   font-weight: 900;
   box-shadow: 0 3px 0 var(--ax-ink);
 }
-.cm-vs5-vsboard__arena::before { content: "\2694\FE0F "; }
-.cm-vs5-vsboard__arena:is([data-arena="BATTLE_VOLCANO"], [data-arena="BATTLE_HELL"])::before { content: "\1F30B "; }
-.cm-vs5-vsboard__arena:is([data-arena="BATTLE_SOUTHPOLE"])::before { content: "\2744\FE0F "; }
-.cm-vs5-vsboard__arena:is([data-arena="BATTLE_ISLAND"])::before { content: "\1F3DD\FE0F "; }
-.cm-vs5-vsboard__arena:is([data-arena="BATTLE_DESERT"])::before { content: "\1F3DC\FE0F "; }
-.cm-vs5-vsboard__arena:is([data-arena="BATTLE_STADIUM"], [data-arena="BATTLE_DOMESTADIUM"])::before { content: "\1F3DF\FE0F "; }
-.cm-vs5-vsboard__arena:is([data-arena="BATTLE_COLOSSEUM"])::before { content: "\1F3DB\FE0F "; }
-.cm-vs5-vsboard__arena:is([data-arena="BATTLE_GRASS"])::before { content: "\1F33F "; }
-.cm-vs5-vsboard__arena:is([data-arena="BATTLE_CYBERSPACE"])::before { content: "\1F4A0 "; }
+.cm-vs5-vsboard__arena::before { content: ""; display:inline-block; width:1.25em; height:1.25em; vertical-align:middle; margin-inline-end:.2em; background:url("../../../../assets/production/ui/ui-icons-r1/battle.webp") center / contain no-repeat; }
 :root[data-theme="arcade"] .cm-vs5-vsboard__team {
   padding: 1px 8px;
   border: 2px solid var(--ax-ink);
@@ -3058,7 +3054,7 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   animation: cm-podium-title 620ms var(--ax-spring) both;
 }
 :root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell[data-verdict="TEAM_ZERO_AHEAD"][data-panel="RESULT"] .cm-vs5-result__body .cm-vs5-title::before {
-  content: "\1F3C6 ";
+  content: ""; display:inline-block; width:1.25em; height:1.25em; vertical-align:middle; margin-inline-end:.2em; background:url("../../../../assets/production/ui/ui-icons-r1/trophy.webp") center / contain no-repeat;
   -webkit-text-stroke: 0;
 }
 @keyframes cm-podium-title {

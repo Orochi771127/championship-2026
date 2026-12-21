@@ -210,7 +210,7 @@ export function buildPartnerIdentityCard({ profile, sync = null, tactic = 0, gra
     careKey: careMistakes === 0 ? "PARTNER_CARE_PHRASE_CLEAN" : "PARTNER_CARE_PHRASE_LIVELY",
     storyKey,
     milestones: milestones.slice(0, 3),
-    mood: mood ? { emoji: mood.emoji, tier: mood.tier, label: mood.label } : null,
+    mood: mood ? { icon: mood.icon, tier: mood.tier, label: mood.label } : null,
     tactic: Number.isInteger(tactic) && tactic >= 0 && tactic <= 2 ? tactic : 0,
     grade: typeof grade === "string" ? grade : grade?.grade ?? null,
     star: sync?.star ?? 1,

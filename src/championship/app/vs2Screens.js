@@ -952,12 +952,12 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
   // Spare ropes (OWNER_APPROVED_ADAPTATION 2026-10-28): a broken rope overheats
   // for this hunt, so a second owned rope can be swapped in on the spot. The
   // arcade dock wears it as the rope slot's corner tag.
-  const ROPE_ROLE_MARK = { SWIFT: '🔵', TOUGH: '🟢', CLONE: '🟡', ULTIMATE: '🔴' };
   const ropeSwap = actionButton('⇄');
   ropeSwap.classList.add('cm-hunt-rope-swap');
   ropeSwap.hidden = true;
   ropeSwap.setAttribute('aria-label', uiText('切換繩索'));
   const swapRole = element('span', 'cm-hunt-rope-swap__role'), swapName = element('span', 'cm-hunt-rope-swap__name'), swapMark = element('span', 'cm-hunt-rope-swap__mark', '⇄');
+  swapRole.setAttribute('aria-hidden', 'true');
   ropeSwap.replaceChildren(swapRole, swapName, swapMark);
   ropeSwap.addEventListener('click', () => { replay(ropeSwap, 'pop'); source.intents.cycleHuntRope?.(); });
   if (block.toolState) tools.append(ropeSwap);
@@ -1241,8 +1241,8 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
       const ropeTool=next.toolState.tools.find(t=>t.id==='ROPE');
       ropeSwap.hidden=!(ropeTool?.spares>0);
       ropeSwap.disabled=field.isPlayable===false||!ropeTool;
-      if(ropeTool){const mark=ROPE_ROLE_MARK[ropeTool.role]??'',name=ropeTool.ropeLabel??'';
-        swapRole.textContent=mark?`${mark} `:'';swapName.textContent=name?`${name} `:'';ropeSwap.dataset.ropeRole=ropeTool.role??'';}
+      if(ropeTool){const name=ropeTool.ropeLabel??'';
+        swapName.textContent=name?`${name} `:'';ropeSwap.dataset.ropeRole=ropeTool.role??'';}
       const selectedTool=next.toolState.tools.find(t=>t.id===next.toolState.activeTool);
       // Rope primed: the field's corners frame a scope. A target that can be
       // collected makes the hand key pulse (the hand is what collects).

@@ -14,19 +14,19 @@ const deepFreeze=o=>{for(const v of Object.values(o))if(v&&typeof v==='object')d
 
 /** Emote and label per mood; the order is the priority of the reading. */
 export const PARTNER_MOODS=deepFreeze({
-  unwell:{emoji:'💢',label:'環境不適'},
-  hungry:{emoji:'🍖',label:'肚子餓了'},
-  sleepy:{emoji:'💤',label:'疲勞想睡'},
-  happy:{emoji:'🎵',label:'心情愉悅'},
-  love:{emoji:'❤️',label:'親密撒嬌'},
-  energetic:{emoji:'✨',label:'精神百倍'},
-  calm:{emoji:'🙂',label:'心情平穩'},
-  gloomy:{emoji:'😞',label:'心情低落'}
+  unwell:{icon:'mood-unwell',label:'環境不適'},
+  hungry:{icon:'mood-hungry',label:'肚子餓了'},
+  sleepy:{icon:'mood-sleepy',label:'疲勞想睡'},
+  happy:{icon:'mood-happy',label:'心情愉悅'},
+  love:{icon:'mood-love',label:'親密撒嬌'},
+  energetic:{icon:'mood-energetic',label:'精神百倍'},
+  calm:{icon:'mood-calm',label:'心情平穩'},
+  gloomy:{icon:'mood-gloomy',label:'心情低落'}
 });
 export const PARTNER_HABITATS=deepFreeze({
-  cozy:{emoji:'🏡',label:'適居愉悅'},
-  neutral:{emoji:'🏠',label:'普通'},
-  poor:{emoji:'🥀',label:'不太適應'}
+  cozy:{icon:'home-cozy',label:'適居愉悅'},
+  neutral:{icon:'home-neutral',label:'普通'},
+  poor:{icon:'home-poor',label:'不太適應'}
 });
 
 /** Shop records behind the four Training tools (RAISING_TOOL_SHOP_RECORDS: 傷藥 is record 2, 藥品 record 3). */

@@ -1,3 +1,4 @@
+import { withGameIcon, withUiIcon } from "../presentation/uiIconArt.js";
 // Journey (征途) screen -- OWNER_APPROVED_ADAPTATION 2026-11-10.
 //
 // One prism face holds the product's progression instead of new menu modes:
@@ -264,9 +265,11 @@ export function createJourneyScreen(host) {
 
   const MOOD_TP_DELTA = Object.freeze({ superb: "+10% TP", good: "+5% TP", low: "-5% TP", awful: "-10% TP" });
   function moodBadge(mood) {
-    if (!mood?.emoji) return null;
+    if (!mood?.icon) return null;
     const delta = MOOD_TP_DELTA[mood.tier];
-    const tag = el("span", "cm-journey__member-mood", delta ? `${mood.emoji} ${delta}` : mood.emoji);
+    const tag = el("span", "cm-journey__member-mood", delta ?? "");
+    withGameIcon(tag, mood.icon, 18);
+    tag.setAttribute("aria-label", [mood.label, delta].filter(Boolean).join(" "));
     tag.dataset.tier = mood.tier ?? "normal";
     tag.title = mood.label ?? "";
     return tag;
@@ -1051,7 +1054,7 @@ export function createJourneyScreen(host) {
     const memories = p.variant === "A" ? [] : (series?.results ?? []).filter((r) => r.memory);
     for (const r of memories) {
       const foe = pt(p.foeKey(r.kind)), planName = pt(`plan.${r.tactic}`);
-      panel.append(el("p", "cm-journey__memory", pt("practice.memory", { line: pt(`practice.memory.${r.memory.kind}`, { ...r.memory, plan: planName, foe }) })));
+      panel.append(withGameIcon(el("p", "cm-journey__memory", pt("practice.memory", { line: pt(`practice.memory.${r.memory.kind}`, { ...r.memory, plan: planName, foe }) })), "pen"));
     }
     panel.append(el("p", "cm-journey__hint", pt("practice.reward", { crystals: current?.crystals ?? 150, clear: current?.clearCrystals ?? 150 })));
     const actions = el("div", "cm-journey__pod-actions");
@@ -1131,7 +1134,7 @@ export function createJourneyScreen(host) {
       const heading = el("strong", "cm-journey__wave-debrief-title", uiText("WAVE_DEBRIEF_TITLE"));
       headRow.append(heading);
       if (finished.waves > 0 && finished.waves >= (w.best?.() ?? 0)) {
-        headRow.append(el("span", "cm-journey__wave-debrief-best", uiText("WAVE_DEBRIEF_NEW_BEST")));
+        headRow.append(withUiIcon(el("span", "cm-journey__wave-debrief-best", uiText("WAVE_DEBRIEF_NEW_BEST")), "trophy"));
       }
       const dismiss = button("cm-journey__wave-debrief-close", "✕", () => {
         dismissedWaveRunId = finished.runId;
@@ -1292,10 +1295,19 @@ export function createJourneyScreen(host) {
       return;
     }
 
+    function roomLabel(tag, className, kind) {
+      const label = el(tag, className, cyberDungeonText(`room.kind.${kind}`));
+      if (kind === "COMBAT") return withUiIcon(label, "battle");
+      return withGameIcon(label, { ELITE: "campfire", CAMPFIRE: "campfire", ALTAR: "altar", SIGNAL: "signal", BOSS: "rank-master" }[kind], 24);
+    }
     // Active / Finished Run Stepper (1..5)
     const stepper = el("div", "cm-dungeon__stepper");
     for (let i = 0; i < run.totalRooms; i++) {
-      const pip = el("span", "cm-dungeon__step", i === run.totalRooms - 1 ? "👑" : String(i + 1));
+      const pip = el("span", "cm-dungeon__step", i === run.totalRooms - 1 ? "" : String(i + 1));
+      if (i === run.totalRooms - 1) {
+        withGameIcon(pip, "rank-master", 18);
+        pip.setAttribute("aria-label", cyberDungeonText("room.kind.BOSS"));
+      }
       pip.dataset.state = i < run.roomIndex ? "done" : i === run.roomIndex ? "current" : "locked";
       stepper.append(pip);
     }
@@ -1343,7 +1355,9 @@ export function createJourneyScreen(host) {
     if (run.status === "CLEARED" || run.status === "DEFEATED") {
       stage.dataset.outcome = run.status;
       stage.append(
-        el("h3", "cm-dungeon__outcome", cyberDungeonText(run.status === "CLEARED" ? "result.cleared" : "result.defeated")),
+        run.status === "CLEARED"
+          ? withUiIcon(el("h3", "cm-dungeon__outcome", cyberDungeonText("result.cleared")), "trophy")
+          : withGameIcon(el("h3", "cm-dungeon__outcome", cyberDungeonText("result.defeated")), "sparkle"),
         el("p", "cm-dungeon__summary", cyberDungeonText("result.summary", {
           cleared: run.clearedRooms, total: run.totalRooms, crystals: run.totalCrystals, bits: run.totalBits
         }))
@@ -1386,7 +1400,7 @@ export function createJourneyScreen(host) {
         const sideLabel = run.doors.length > 1 ? cyberDungeonText(index === 0 ? "door.left" : "door.right") : cyberDungeonText("room.kind.BOSS");
         card.append(
           el("span", "cm-dungeon__door-side", sideLabel),
-          el("b", "cm-dungeon__door-kind", cyberDungeonText(`room.kind.${door.kind}`)),
+          roomLabel("b", "cm-dungeon__door-kind", door.kind),
           el("span", "cm-dungeon__door-cta", cyberDungeonText("door.enter"))
         );
         doors.append(card);
@@ -1394,7 +1408,7 @@ export function createJourneyScreen(host) {
       stage.append(doors);
     } else if (run.status === "EVENT" && run.activeRoom) {
       const room = run.activeRoom;
-      stage.append(el("h3", "cm-dungeon__stage-title", cyberDungeonText(`room.kind.${room.kind}`)));
+      stage.append(roomLabel("h3", "cm-dungeon__stage-title", room.kind));
       const opts = el("div", "cm-dungeon__events");
       if (room.kind === "CAMPFIRE") {
         stage.append(el("p", "cm-dungeon__event-desc", cyberDungeonText("event.campfire.desc")));
@@ -1424,12 +1438,14 @@ export function createJourneyScreen(host) {
           })
         );
       }
+      const icons = room.kind === "CAMPFIRE" ? ["campfire", "lightning"] : ["supplies", "signal"];
+      Array.from(opts.children).forEach((option, i) => withGameIcon(option, room.kind === "ALTAR" ? "altar" : icons[i], 22));
       stage.append(opts);
     } else if (run.activeRoom) {
       const room = run.activeRoom;
       const isBoss = room.kind === "BOSS";
       stage.append(
-        el("h3", "cm-dungeon__stage-title", cyberDungeonText(`room.kind.${room.kind}`)),
+        roomLabel("h3", "cm-dungeon__stage-title", room.kind),
         el("p", "cm-dungeon__foes", cyberDungeonText("room.foes", { count: room.presets?.length ?? 1, tier: room.tier ?? 1 }))
       );
 
