@@ -152,6 +152,18 @@ export function composeProductRanchGround(frame) {
   }));
 }
 
+function productSpawnPieces(ground,ownerIndex){
+  const nav=ground.navigation,component=nav?.component,owners=ground.owners;
+  if(!component||!owners||typeof nav.connectedOwners!=='function')return null;
+  const joined=new Set(nav.connectedOwners(ownerIndex)),room=new Map(),mine=new Set();
+  for(let i=0;i<component.length;i++){
+    const c=component[i];if(c<0||!joined.has(owners[i])||ground.clearance[i]<=1)continue;
+    room.set(c,(room.get(c)??0)+1);if(owners[i]===ownerIndex)mine.add(c);
+  }
+  let best=-1,size=-1;
+  for(const c of [...mine].sort((a,b)=>a-b))if(room.get(c)>size){size=room.get(c);best=c;}
+  return best<0?null:{component,best};
+}
 function productRaisingSpawnPosition(ground,definition,rng) {
   const p=ground.placement(definition), field=reviewGroundField(p?.definitionIndex) ?? fields[p?.definitionIndex];
   if(!p||!field||typeof rng?.next!=='function')throw new TypeError('NATIVE_RAISING_SPAWN_CONTEXT_REQUIRED');
@@ -160,6 +172,14 @@ function productRaisingSpawnPosition(ground,definition,rng) {
     if(ground.readClearance(x,y)>1 && ground.readTerrain(x,y)!==1 && ground.cageAt(x*8,y*8)?.ownerIndex===p.ownerIndex)candidates.push([x,y]);
   }
   if(!candidates.length)throw new Error('PRODUCT_RANCH_NO_SPAWN_GROUND');
+  // RANCH_REACHABLE_20261221 (Owner 2026-12-21, RM-2): a cage's floor can be split into pieces by its own
+  // rocks and walls. A new partner starts on the piece with the most room across this cage and the cages joined
+  // to it (so it can walk to them too), not in a closed pocket. Still one draw; a one-piece floor is unchanged.
+  const pieces=productSpawnPieces(ground,p.ownerIndex);
+  if(pieces){
+    const chosen=pieces.best,kept=candidates.filter(([cx,cy])=>pieces.component[cy*ground.width+cx]===chosen);
+    if(kept.length&&kept.length<candidates.length)candidates.splice(0,candidates.length,...kept);
+  }
   const [x,y]=candidates[Math.min(candidates.length-1,Math.max(0,Math.trunc(candidates.length*rng.next(1)/102)))];
   return [(x*8+4)*4096,(y*8+4)*4096,0];
 }

@@ -511,6 +511,7 @@
     "tests/championship-ranch-peer-yield-cases.mjs",
     "tests/championship-ranch-passage-materials-cases.mjs",
     "tests/championship-ranch-qa-regression-cases.mjs",
+    "tests/championship-ranch-reachable-cases.mjs",
     "tests/championship-ranch-reviewed-clock-cases.mjs",
     "tests/championship-ranch-row-dialog-cases.mjs",
     "tests/championship-ranch-selection-ring-cases.mjs",
