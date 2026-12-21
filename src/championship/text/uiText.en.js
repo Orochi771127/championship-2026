@@ -1632,6 +1632,8 @@ export const TEXT_EN = Object.freeze({
   "已奪冠・免報名費": "Title won · free entry",
   "這場沒有獎金，信標會留著。": "No prize in this match. Your beacon is kept.",
   "無獎金": "No prize money",
+  "已奪冠・無獎金": "Won before · no prize",
+  "已奪冠過，這次沒有獎金。": "You've won this before, so no prize this time.",
   "獎金 {bits} 位元幣": "Prize {bits} Bits",
   "獎金 {none}": "Prize: {none}",
 

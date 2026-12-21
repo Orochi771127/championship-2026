@@ -1,0 +1,31 @@
+{
+  "id": "REWARD_LOOPHOLES_20261221",
+  "classification": "OWNER_APPROVED_ADAPTATION: three repeatable rewards closed before 2026-12-25; a tournament pays once, and every repeatable win ticket shares one daily ceiling",
+  "amends": "docs/contracts/championship/FOUNDER_ECONOMY_20261220.json (one prize per title, extended to the two tournaments) and the ENDGAME_BALANCE_20261208 daily ticket ceiling; every rule not named here stands",
+  "owner": "2026-12-21: 「好，把冠軍賽和轉蛋券的漏洞修掉」, answering the proposal 「冠軍賽獎金只發一次，兩種轉蛋券都算進每天的上限」",
+  "saveField": {
+    "path": "none",
+    "migration": "none: no new key, no changed shape. A won tournament is read from progression.nativeTitles.championship.stage (2 = Championship won, 3 = World won), and the day's count from progression.cyberGacha.winDrops, both already in the save"
+  },
+  "rules": {
+    "tournamentOnce": "the Championship (category 0, 50,000 Bits) and the World tournament (category 1, 300,000 Bits) pay their prize, the trader talent's share of it and the 2-4 gacha tickets the first time each is won. A later clean sweep resolves the title result as before, which moves nothing, and pays nothing. Entry, rounds, opponents and the stage gates are unchanged",
+    "cupTickets": "a Data Arena cup's 2-4 tickets come out of the same ten a local day as the 60 % win ticket; on a day with fewer left, the cup pays what is left. The roll is still drawn, so the random sequence after it is unchanged",
+    "luckyCard": "the 幸運籤 card (trader.lucky, 30 %) ticket counts toward the same ten. The roll is still drawn",
+    "notCounted": "beacon tickets and once-only prizes (a title, a tournament, story, journal and zone chests) stay outside the ceiling",
+    "walletCeiling": "a first win that does not fit under the Bits wallet ceiling (9,999,999) is cut, as a title's prize is, and the board reports the Bits that landed (settleChampionship.bitsGained). recordChampionshipRound reports payable on the same rule as settlement, beside swept",
+    "ticketCeiling": "a win ticket the wallet cannot hold (9,999) is not dropped: it is not reported and does not use up the day"
+  },
+  "screens": {
+    "championshipBoard": "a tournament won before shows 「已奪冠・無獎金」 instead of its prize, on its plate and on the run panel; a sweep with no prize ends with 「已奪冠過，這次沒有獎金。」"
+  },
+  "code": [
+    "src/championship/app/championshipStandaloneApp.js (championshipPrizeOwed, settleChampionship, getChampionshipRun, getChampionshipCategories, the skill-card ticket)",
+    "src/championship/gacha/cyberGacha.js (winDropRoom, grantWinTickets, settleGachaBattleWin)",
+    "src/championship/app/championshipScreen.js"
+  ],
+  "tests": [
+    "tests/championship-rounds-flow-cases.mjs",
+    "tests/championship-cyber-gacha-cases.mjs",
+    "tests/championship-tamer-skill-cards-cases.mjs"
+  ]
+}
