@@ -148,7 +148,7 @@ test('every main-line rival fights with the PB moves of its own element', () => 
       assert.equal(body.speciesId, rivals[order].speciesId);
       const own = pb324CanonicalElement(elementOf.get(body.speciesId), Number(body.speciesId.slice(-3)));
       kits++;
-      for (const id of body.kit.moves) {
+      for (const id of [...body.kit.moves, body.kit.ultimate]) {
         seen.add(id);
         if (PB324_BY_ID[id]?.element !== own) wrong.push(`${zone.zone}-${stage} ${body.speciesId} ${own}: ${id} ${PB324_BY_ID[id]?.element}`);
       }

@@ -2159,6 +2159,7 @@ test("the third rival of a Journey stage can launch and release its lunge ultima
     sim.step({});
     for (const event of sim.drainEvents()) {
       if (event.team !== "rival" || event.moveId !== stage.ult) continue;
+      assert.equal(event.casterId, sim.getState().relay.rivals[2].id, "the third rival casts it");
       if (event.type === "ULT_CAST") launch = event;
       if (event.type === "CAST_RELEASE") {
         assert.ok(launch && launch.actionId === event.actionId && launch.casterId === event.casterId);
