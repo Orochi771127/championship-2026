@@ -202,6 +202,20 @@ test('CX-H1: only moving on a stroll advances solo time and meetings still pay',
   actors.set('test:2',resident(1));
   for(let i=0;i<=PARTNER_LIFE_RULES.greetingFrames;i++)tick(before,still);
   assert.deepEqual(requests.map(r=>[r.partnerB,r.quantity]),[['test:2',2]]);
+  // Review 2026-12-21: a greeting in progress keeps its journal place. One place left and a greeting
+  // holding it: a solo find waits (the fill is from another day, so the daily cap is not what stops it).
+  requests.length=0;
+  let full=life.emptyStrollLog();
+  for(let i=0;i<PARTNER_LIFE_RULES.logCap-1;i++)full=life.appendStrollEntry(full,entry({claimed:false}),{dayKey:'0:9',at:1000+i});
+  assert.equal(life.pendingStrollEntries(full).length,PARTNER_LIFE_RULES.logCap-1);
+  ctx.raising.nativeHome.strollLog=full;
+  actor.greetingHold=0; // the partner stepped this frame (the stroller set says so); the pair held is another one
+  state.greetings.push({a:'test:2',b:'test:3',relation:'friendly',frames:1e6});
+  for(let i=0;i<40;i++){state.nextFindAt.set(id,1);tick(before,new Set([id]));}
+  assert.deepEqual(requests,[],'no solo find takes the greeting\'s place');
+  state.greetings.length=0;
+  for(let i=0;i<40&&!requests.length;i++){state.nextFindAt.set(id,1);tick(before,new Set([id]));}
+  assert.equal(requests.length,1,'with no greeting waiting, the last place goes to a find (control)');
 });
 
 async function appHarness({partnerLife=true,full=false,strollLog=null}={}){

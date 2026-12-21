@@ -98,11 +98,11 @@ test('every area aimed at the tamer can be walked out of from its very middle', 
   assert.ok(R.tracking.chase < speed * 0.5, 'a mark creeps at well under walking speed');
 });
 
-test('CX-F1: every boss slam gives a straight walk one spare frame after phase haste', t => {
+test('CX-F1: every boss circle aimed at the foe gives a straight walk one spare frame after phase haste', t => {
   const failures = [];
   for (const id of ['QUAKE', 'LEAP', 'TRIPLE_SLAM']) {
     for (const [index, beat] of R.attacks[id].beats.entries()) {
-      if (beat.shape !== 'CIRCLE') continue;
+      if (beat.shape !== 'CIRCLE' || (beat.aim ?? 'TARGET') !== 'TARGET') continue; // a circle round the boss is not aimed at the foe
       for (const hz of [60, 30, 20]) for (const phase of [0, 1, 2]) {
         for (const walk of [false, true]) {
           const { battle, s, boss } = bossFight(id);

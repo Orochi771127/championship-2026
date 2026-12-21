@@ -575,7 +575,9 @@ export function createZoneCore({ terrain, zone, seed = 1, world = null, roster =
       const showAt = now + beat.at * pace + delay - lead;
       // Keep the chain in order. Allow one tick to show the mark and a full stride
       // clear before impact, even at the shared trip's 20 Hz. Tracking stops at lock.
-      if (body.kind === 'BOSS' && beat.shape === 'CIRCLE' && (id === 'QUAKE' || id === 'LEAP' || id === 'TRIPLE_SLAM')) {
+      // Only circles aimed at the foe: one round the boss itself (aim SELF) is answered by
+      // standing off or the dodge, as designed.
+      if (body.kind === 'BOSS' && beat.shape === 'CIRCLE' && (beat.aim ?? 'TARGET') === 'TARGET') {
         const tick = 1 / 20, speed = rules.tamer.speed;
         const chase = beat.lock === undefined ? 0 : rules.tracking.chase;
         const distance = beat.radius + rules.tamer.radius + speed * tick;

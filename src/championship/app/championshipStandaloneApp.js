@@ -75,7 +75,7 @@ import {removeCollectedDiscoveries,RANCH_DISCOVERY_REWARDS} from '../raising/ran
 import {actorInConnectedRanchRegion} from '../raising/ranchExplorationWalk.js';
 import {PARTNER_LIFE_RULES,PARTNER_MOODS,PARTNER_MOOD_TIERS,STROLL_REWARDS,PARTNER_MOOD_MOMENT_MS,partnerMoodScore,partnerMoodForTier,moodBattleProfile,cappedMoodTier,moodArenaPower,partnerHabitatFit,partnerMood,partnerAffectionHearts,partnerTypeBits,partnerPeerRelation,
   strollFindChance,rollStrollFind,strollIntervalFrames,strollDayKey,appendStrollEntry,canStrollFind,canGreet,canTapAffection,recordTap,strollLogName,strollPairKey,renameStrollLogPartners,
-  pendingStrollEntries,claimStrollEntries,greetingGapFrames} from '../raising/ranchPartnerLife.js';
+  pendingStrollEntries,claimStrollEntries,greetingGapFrames,strollRoomLeft} from '../raising/ranchPartnerLife.js';
 import {localizeSpeciesCodes,raisingDisplayName,speciesNameForId,tamerRankName} from '../text/zhHant.js';
 import {holdNativeRaisingActorForGreeting} from '../raising/nativeRaisingActor.js';
 import {nativeRaisingPeerStopDistanceQ12} from '../raising/nativeRaisingMovement.js';
@@ -1081,7 +1081,9 @@ export function createChampionshipStandaloneApp({
       const dx=(a.positionQ12[0]-b.positionQ12[0])/4096,dy=(a.positionQ12[1]-b.positionQ12[1])/4096;
       if(dx*dx+dy*dy>radius*radius||partnerRegion(a)!==partnerRegion(b))continue;
       const key=strollPairKey(idA,idB),seen=partnerLifeState.pairsSeen.get(key);
-      if((seen!==undefined&&at-seen<PARTNER_LIFE_RULES.pairCooldownMs)||!canGreet(raising.nativeHome.strollLog,dayKey,idA,idB,at))continue;
+      // A greeting in progress holds its journal place until it is paid (review 2026-12-21).
+      if((seen!==undefined&&at-seen<PARTNER_LIFE_RULES.pairCooldownMs)||!canGreet(raising.nativeHome.strollLog,dayKey,idA,idB,at)
+        ||strollRoomLeft(raising.nativeHome.strollLog)<=partnerLifeState.greetings.length)continue;
       partnerLifeState.pairsSeen.set(key,at);
       if(!holdNativeRaisingActorForGreeting(a,b.positionQ12,PARTNER_LIFE_RULES.greetingFrames))continue;
       if(!holdNativeRaisingActorForGreeting(b,a.positionQ12,PARTNER_LIFE_RULES.greetingFrames)){a.greetingHold=0;continue;}
@@ -1099,7 +1101,7 @@ export function createChampionshipStandaloneApp({
       const walked=(partnerLifeState.strollFrames.get(id)??0)+1;
       if(walked<next){partnerLifeState.strollFrames.set(id,walked);continue;}
       partnerLifeState.strollFrames.set(id,0);partnerLifeState.nextFindAt.set(id,strollIntervalFrames(partnerLifeRandom()));
-      if(!canStrollFind(raising.nativeHome.strollLog,dayKey))continue;
+      if(!canStrollFind(raising.nativeHome.strollLog,dayKey)||strollRoomLeft(raising.nativeHome.strollLog)<=partnerLifeState.greetings.length)continue;
       const reading=partnerReading(id,actor);
       if(!reading||partnerLifeRandom()>=strollFindChance(reading.habitat,reading.mood,{raceHabitat:Boolean(reading.raceHabitat)}))continue;
       const find=rollStrollFind(partnerLifeRandom(),actor.cageDefinitionIndex);

@@ -296,9 +296,11 @@ export function strollLogForDay(log,dayKey){
 export function strollPairKey(a,b){return a<b?`${a}|${b}`:`${b}|${a}`;}
 
 // Only collected history can give up its place to another reward.
-function strollRoom(log){
-  return !log||log.entries.length<PARTNER_LIFE_RULES.logCap||log.entries.some(e=>e.claimed!==false);
+/** How many more rewards the journal can take: free rows plus collected ones that may give way. */
+export function strollRoomLeft(log){
+  return log?PARTNER_LIFE_RULES.logCap-log.entries.filter(e=>e.claimed===false).length:PARTNER_LIFE_RULES.logCap;
 }
+function strollRoom(log){return strollRoomLeft(log)>0;}
 
 /** A full pending journal stays unchanged until the player collects. */
 export function appendStrollEntry(log,entry,{dayKey,at}){
