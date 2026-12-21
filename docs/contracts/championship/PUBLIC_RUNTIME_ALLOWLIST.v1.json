@@ -138079,12 +138079,24 @@
       "sha256": "9c588c2d5fa3e24d59cfdde1dad29a1b88154dccfa7e6c1abb33ad3ac67ab5e2"
     },
     {
+      "path": "assets/production/scene-music-r1/battle/apex_of_the_tide.mp3",
+      "sha256": "4de75d3c0375306338926f670688c0da09675bba809cc0da5e5cb15399e42fe8"
+    },
+    {
+      "path": "assets/production/scene-music-r1/battle/beneath_imperial_wings.mp3",
+      "sha256": "ab1de6b44094515fa23099d25ac080e3b8d6a6580f44bbdd072561156fdb6379"
+    },
+    {
       "path": "assets/production/scene-music-r1/battle/clash_at_the_concrete_edge.mp3",
       "sha256": "10661091627767447e4c68551d2fec73fbe6ed3f52bdf7aeed63ee16bf06fe81"
     },
     {
       "path": "assets/production/scene-music-r1/battle/clash_at_the_emerald_edge.mp3",
       "sha256": "0a7ab6f95b92a0a6a147586da04785838006c864ba8a05aa7815b99b0fa9fe92"
+    },
+    {
+      "path": "assets/production/scene-music-r1/battle/crown_of_molten_iron.mp3",
+      "sha256": "82e61d7b5699b0dfe2de00574ecb9436904b917dcce9cb5bf1f773074597994d"
     },
     {
       "path": "assets/production/scene-music-r1/battle/federation_siege.mp3",
@@ -138105,6 +138117,18 @@
     {
       "path": "assets/production/scene-music-r1/battle/south_pole_siege.mp3",
       "sha256": "24e38a30b231a52b2c4d8a9536dcce4016e6ce7f62edf3971417b5f80ae6415f"
+    },
+    {
+      "path": "assets/production/scene-music-r1/battle/strike_of_the_spear_hawk.mp3",
+      "sha256": "fe43c14f205736c3840a4f894697ff1f615c47d88e04764d0252abec945be31b"
+    },
+    {
+      "path": "assets/production/scene-music-r1/battle/the_glacial_bastion.mp3",
+      "sha256": "032fa1bc1778886d2a3d438812674440cfc42d555ec4636a08aad6fffa64e1a8"
+    },
+    {
+      "path": "assets/production/scene-music-r1/battle/titan_at_the_summit.mp3",
+      "sha256": "c632a6fd220242c8930acff416d19464a7245f22ac0c4a6a99d356beddf87a6a"
     },
     {
       "path": "assets/production/scene-music-r1/battle/titan_s_final_strike.mp3",
@@ -157268,19 +157292,19 @@
     },
     {
       "path": "src/championship/app/ui/fonts/CyberPartnerRounded-Bold.woff2",
-      "sha256": "ddcbe8dae5594bdbb480d5d8c3409491daf1ac6bc25d6402a49c2ff83d6baab6"
+      "sha256": "3438370ff95ef50ca8cdbcc3ec377e817b6c33cd84019a724ae3d63e9b690f4b"
     },
     {
       "path": "src/championship/app/ui/fonts/CyberPartnerRounded-Heavy.woff2",
-      "sha256": "0f2e190d29c50e28bdaabb3309648281b1ff9f216f04a5d3c04320ad5ca44076"
+      "sha256": "29607b0c104b696f4ff62293ae10e0b378a6343c6c2944f8cde2a4f4bde2ca4e"
     },
     {
       "path": "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Bold.woff2",
-      "sha256": "f23c2e9760c8493c4a88849533fc3d5ada987a158be45c71fe06ae85a93cb4f5"
+      "sha256": "e458a70400913d25e6eb8610df9dcf7702e2a9db3ac14e3aa228410184e81c0a"
     },
     {
       "path": "src/championship/app/ui/fonts/CyberPartnerRoundedSC-Heavy.woff2",
-      "sha256": "bece10d51461c2c785185e1e98a52eb113978ed33cb53e2453f30e6e9ee2de04"
+      "sha256": "7dee2ce1bf9d5c7141eba89834890b58fe59fe5d7883ce3229834e8a4782f6a2"
     },
     {
       "path": "src/championship/app/ui/fonts/OFL.txt",
@@ -158748,7 +158772,7 @@
     },
     {
       "path": "src/championship/presentation/originalMusicCatalog.js",
-      "sha256": "cb1fe06ce2394e449a0be413928be3a86c487ef5f6d13132b391d5fc0937381f"
+      "sha256": "b9ee1313ec8e913e0d9e8d7b69eb9fadeb55c2c12e741531e627d9e24a6459a1"
     },
     {
       "path": "src/championship/presentation/originalRuntimeLocation.js",
@@ -158908,7 +158932,7 @@
     },
     {
       "path": "src/championship/presentation/sceneMusicCatalog.js",
-      "sha256": "659a43f00e35c9369afc8455f4edf73e6d2534dba064795e61d0324d7fbe1018"
+      "sha256": "5dedc51b7f44bc47ff821aee68359524b5178dbfa6b7e5ce4c784fb040432279"
     },
     {
       "path": "src/championship/presentation/shopGoodsUiArt.js",
@@ -169537,7 +169561,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaBossData.js",
-      "sha256": "a42846454ea21a8f9634a64ab474bc58347b87b5dc1409cdea3869bdfbad37f7"
+      "sha256": "1edb878d1b3be1ba6b853dcf57589d36ede38ed5ca36ffb421c5ab4355428b76"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaBossFight.js",
