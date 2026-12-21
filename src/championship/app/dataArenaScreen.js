@@ -80,6 +80,9 @@ import { BATTLE_FX_PALETTES } from "../presentation/battleFx/battleFxPalettes.js
 import { createGamepadInputMapper, GAMEPAD_PROMPTS, RELAY_FOUR_MOVE_GAMEPAD_BINDINGS, RELAY_FOUR_MOVE_PROMPTS } from "./gamepadInputMapper.js";
 
 const STEP_MS = DATA_ARENA_STEP_SECONDS * 1000;
+// 6-6's transformation plays whole the first time it is seen on this page; after that a tap skips it. The save has one
+// writer (ChampionshipPersistentSavePort), so the mark lives here and a reload shows it whole once more.
+const LAMP_SEEN = { rise: false };
 const MOVE_KEYS = Object.freeze({ KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] });
 const GAME_KEYS = new Set([...Object.keys(MOVE_KEYS), "Digit5", "KeyV", "Space", "ShiftLeft", "ShiftRight", "Tab", "KeyQ", "KeyE", "KeyR", "KeyF", "KeyC", "KeyB",
   "KeyG", "KeyT", "KeyJ", "KeyK", "KeyL", "KeyX", "Escape", "KeyP", "Digit1", "Digit2", "Digit3", "Digit4"]);
@@ -271,15 +274,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   if (campaign) { gameMode = "RELAY"; relayArenaId = campaign.field; }
   const bossStage = campaign?.mechanic?.kind === 'BOSS';
   const lamp=bossStage && campaign.mechanic.field===lampField;
-  let sawRise=false, skipBeat=false, padDashWas=false;
-  try { sawRise=sessionStorage.getItem('arena:lamp-rise')==='1'; } catch {}
+  let skipBeat=false, padDashWas=false;
   function bossInterlude() {
     const st=sim?.getState();
     return st?.tournament?.status==='INTRO' || ['DOWN','TRANSFORM'].includes(st?.relay?.boss?.action);
   }
   function skipInterlude() {
     const action=sim.getState().relay.boss.action;
-    if (action==='TRANSFORM' && !sawRise && matchId<2) return;
+    if (action==='TRANSFORM' && !LAMP_SEEN.rise && matchId<2) return;
     releaseInputs();
     skipBeat=true;
   }
@@ -1743,8 +1745,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             if (campaign.mechanic.rageMusic) music?.setScene(campaign.mechanic.rageMusic,`arena:${matchId}`,'arena-rage');
           }
           if (lamp && event.beat==='READY') {
-            sawRise=true;
-            try { sessionStorage.setItem('arena:lamp-rise','1'); } catch {}
+            LAMP_SEEN.rise=true;
             releaseInputs();
           }
           bossSound(audio,event,campaign?.mechanic?.field);
