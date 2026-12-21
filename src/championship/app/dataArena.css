@@ -2297,4 +2297,3 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-rescue__box[data-voice="LORD"] { border-color:#c789ff; }
 .da-rescue__box[data-voice="LORD"] strong { color:#e2acff; }
 .da-rescue__box[data-beat^="REPLY"] { color:#251a36; background:#ffdc75; border-color:white; }
-.da-rescue__lord { position:absolute; opacity:0; left:calc(50% + min(39vw,70vh)); top:42%; height:min(25vw,43vh); transform:translate(-50%,-50%); filter:drop-shadow(0 0 6px #d397ff); }

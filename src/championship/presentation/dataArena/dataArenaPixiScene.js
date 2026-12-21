@@ -1,4 +1,4 @@
-import { lampField, lampGesture, lampFrame, lampFlash, rescuePose, rescueSpiral, darkHit } from './dataArenaBossLamp.js';
+import { lampField, lampGesture, lampFrame, lampFlash, rescuePose, darkHit } from './dataArenaBossLamp.js';
 import { spearField, spearGesture, farHit } from './dataArenaBossSpear.js';
 // Data Arena -- the PixiJS scene on the one Championship stage.
 //
@@ -4402,7 +4402,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     if(rescue) {
       // Frame the smallest partners at the same readable height as the rest.
       const sprite=playerView.sprite, tex=sprite.texture, box=tex.trim??tex.orig;
-      const k=clamp((state.relay.boss.age-.55)/.7,0,1);
+      const k=reducedMotion?1:clamp((state.relay.boss.age-.55)/.7,0,1);
       const scale=1+(clamp(122/Math.max(1,box.height*sprite.scale.y),.65,6)-1)*k;
       sprite.scale.x*=scale;
       sprite.scale.y*=scale;
@@ -4431,7 +4431,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       // Dash pips under the player.
       const max = sim.stats.dashCharges;
       for (let i = 0; i < max; i++) g.circle((i - (max - 1) / 2) * 12, 18, 4).fill({ color: i < player.dashCharges ? 0x7fe9ff : 0x334455 });
-      g.visible = !riding && player.state !== "FALLING";
+      g.visible = !rescue && !riding && player.state !== "FALLING";
     }
     const mateSeq = mate.state === "DOWNED" ? DATA_ARENA_SEQUENCES.DOWN : mate.hitFlash > 0 ? DATA_ARENA_SEQUENCES.HIT
       : mate.surgeAim ? DATA_ARENA_SEQUENCES.ATTACK : Math.hypot(mate.vx, mate.vy) > 30 ? DATA_ARENA_SEQUENCES.WALK : DATA_ARENA_SEQUENCES.STAND;
@@ -4622,7 +4622,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     }
     for (const id of atlasLunges.keys()) if (!liveLunges.has(id)) atlasLunges.delete(id);
     drawTempPillars();
-    drawMarks(rescue);
+    drawMarks();
     drawStorm();
     atlas.endFrame(dt * 1000);
     updateParticles(fxDt);
@@ -4833,13 +4833,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     storm.circle(circle.cx, circle.cy, radius).stroke({ width: 6, color: 0xd27bff, alpha: 0.9 });
     storm.circle(circle.cx, circle.cy, radius + 10).stroke({ width: 14, color: 0x9b3fe0, alpha: 0.25 });
   }
-  function drawMarks(rescue) {
+  function drawMarks() {
     const stageKind = state.relay?.mechanic?.kind;
     if (state.relay?.boss) {
       stagePatchLife.clear();
       bossEdge.clear();
       if(state.mode==="ENDED") { bossArt.retire(); return; }
-      if(rescue) rescueSpiral(bossEdge,state.relay.boss,rescue,reducedMotion);
       if(MAP.battleFieldId!==lampField && MAP.battleFieldId!==oathField && MAP.battleFieldId!==spearField && state.relay.boss.warning?.shape!=="ALL") drawBossEdge(bossEdge,state.relay.boss,state.rivals[0],GATEKEEPER_HEIGHT);
       bossArt.draw(state.relay.boss,state.rivals[0],state.player,state.time,shownRivals.get(String(state.rivals[0].id))?.waistPoint(),
         state.tournament?.status==='INTRO',playerView.waistPoint(),view);
@@ -5208,6 +5207,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   }
 
   function updateIndicators(viewport) {
+    if (state.relay?.boss?.rescue) {
+      for (const arrow of arrows) arrow.visible = false;
+      return;
+    }
     let n = 0;
     const margin = 34;
     const minX = margin, maxX = Math.max(minX + 10, viewport.width - margin);

@@ -14081,6 +14081,9 @@
     "assets/production/data-arena/pb-pixel-parts/boss-oath.json",
     "assets/production/data-arena/pb-pixel-parts/boss-oath.png",
     "assets/production/data-arena/pb-pixel-parts/boss-oath.webp",
+    "assets/production/data-arena/pb-pixel-parts/boss-rescue.json",
+    "assets/production/data-arena/pb-pixel-parts/boss-rescue.png",
+    "assets/production/data-arena/pb-pixel-parts/boss-rescue.webp",
     "assets/production/data-arena/pb-pixel-parts/boss-spear.json",
     "assets/production/data-arena/pb-pixel-parts/boss-spear.png",
     "assets/production/data-arena/pb-pixel-parts/boss-spear.webp",
@@ -58531,11 +58534,11 @@
       },
       {
         "path": "src/championship/app/dataArena.css",
-        "sha256": "25d8b15c9082af98b4c9c9dc7f4a90b7c01dc58c4f912099a550807377ede4c2"
+        "sha256": "d5ac3ae0e61a2dfded0afcde4458cb4cdbeaf8caa4871aca61f3c65344356e49"
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "06c82c3a28ed9202fa8d3e5b5bee43b8a2f6efc42b1b18cf265bff5bdd77e748"
+        "sha256": "0667dcb640a34e06ad6a1156ce7f37a7d8d36805cabecae3858eba9ab48dabe4"
       },
       {
         "path": "src/championship/app/partnerListScreen.js",
@@ -60155,7 +60158,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-        "sha256": "4659479daa8fe478291cd19ed059510a3f97f6f0acf589cc571dae68d783bbbf"
+        "sha256": "d2d7008cb6eabfe5188dcfe11f9813187d86712eb2ea1aeab1fcea6081d67080"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
@@ -64151,7 +64154,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbPartLibrary.js",
-        "sha256": "4254eaafb4531e4b7f4d7927417c4d9ff03cc2ffab616da250fa1c933a1cd7dc"
+        "sha256": "55278665c7b1324523888abc156de73418f228bf2106b73d2d8b4c5c90aa3911"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbPixelBrush.js",
@@ -67362,6 +67365,18 @@
         "sha256": "9e58a162c6340061870b8873876ab2b1dfe75a3ccc219e7b7abcaa3e7e6ad270"
       },
       {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-rescue.json",
+        "sha256": "d12d4444ddf7225285f6ea38dd87ad90cce39f34db73904390fd781457497750"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-rescue.png",
+        "sha256": "855ffb62f31826471df7c4c80b7bad4c3d05d41c3857f81d88be133de5d1b30b"
+      },
+      {
+        "path": "assets/production/data-arena/pb-pixel-parts/boss-rescue.webp",
+        "sha256": "d870ae2d2de7d0ffeebe4aa797f104b5c211e090eb29000a5df528525489b50b"
+      },
+      {
         "path": "assets/production/data-arena/pb-pixel-parts/boss-spear.json",
         "sha256": "f15822f943de82552353ebcd029ceca755923d669c125e3959263813a9ea8faf"
       },
@@ -68003,7 +68018,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaBossLamp.js",
-        "sha256": "d29ee1e8c23ef910e52e8691ed41485af8a2ddb4315d2c887c87a2100412a366"
+        "sha256": "6dcacc1c6daf442765f4d7340762ca786bf14abe6b1820949ed0e0a9dc6ed9bb"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaBossMat.js",

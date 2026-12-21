@@ -3,7 +3,7 @@ import { LAMP_RISE as rise, court, courtRatio, rimReach, bossFill, bossWet } fro
 
 const pack='boss-night', tau=Math.PI*2, lamps=LAST_LAMP.lamps;
 export const lampField=LAST_LAMP.field;
-export const lampKit={packs:[pack,'boss-common'],sources:['pb-075','pb-004','pb-026']};
+export const lampKit={packs:[pack,'boss-common','boss-rescue'],sources:['pb-075','pb-004','pb-026']};
 const unit=t=>Math.max(0,Math.min(t,1));
 const ease=t=>1-(1-unit(t))**3;
 const cel=i=>(i+.5)/6;
@@ -26,9 +26,11 @@ export function lampGesture(s,b,time,still) {
   if(s.rescue) {
     const u=rescueTime(s);
     const form=(pose,phase)=>({pose,phase,angle:Math.PI});
+    if(still) return u<0?form('melee',.48):u<2.75?form('charge',.72):form('special',.57);
     if(u<0) return form('melee',.16+.32*ease((s.age-.68)/.63));
     if(u<1.6) return form('hurt',.82);
-    if(u<2.75) return form('charge',unit((u-1.6)/1.15));
+    if(u<2.37) return form('charge',unit((u-1.6)/.77));
+    if(u<2.75) return form('melee',.48-.38*ease((u-2.37)/.34));
     return form('special',.18+.39*ease((u-2.75)/.56));
   }
   if(s.action==='DOWN') {
@@ -72,6 +74,12 @@ export function lampPose(sprite,s,still) {
     const load=ease(t/.18)*(1-push*push*(3-2*push));
     sprite.scale.y*=1-.46*load+.06*Math.sin(Math.PI*unit((t-.9)/.28));
     sprite.scale.x*=1+.09*load;
+  }
+  if(s.rescue && !still) {
+    // Plant the feet and draw the claw in before the shoulder snaps back.
+    const u=rescueTime(s);
+    const brace=ease((u-2.34)/.37)*(1-ease((u-2.71)/.10));
+    sprite.scale.y*=1-.15*brace;
   }
   const tex=sprite.texture,box=tex.trim??tex.orig;
   sprite.y-=(box.y+box.height-sprite.anchor.y*tex.orig.height)*sprite.scale.y;
@@ -393,99 +401,108 @@ export function rescueTime(s) {
 export function rescuePose(s,still) {
   const f=s.rescue,t=s.age,u=rescueTime(s);
   const k=still?1:ease((t-.38)/.94);
-  const lift=ease((t-1.2)/1.04)*(1-ease((u-3.02)/.9));
+  const lift=still?(t>=1.4 && u<2.75?1:0):ease((t-1.2)/1.04)*(1-ease((u-3.02)/.9));
   const struggle=still?0:lift*Math.sin(t*15)*Math.max(0,Math.sin(t*3.6));
-  const recoil=still?0:Math.sin(Math.PI*unit((u-2.75)/.37));
+  const drive=still?0:-33*ease((u-2.34)/.34)+67*ease((u-2.71)/.12)-34*ease((u-2.83)/.33);
   return {
     x:f.fromX+(court.x-236-f.fromX)*k+13*struggle,
     y:f.fromY+(court.y+54-f.fromY)*k,
     lift:lift*154+11*struggle,
-    bx:f.bossX+(court.x+154-f.bossX)*k+22*recoil,
+    bx:f.bossX+(court.x+154-f.bossX)*k+drive,
     by:f.bossY+(court.y+52-f.bossY)*k,
     struggle
   };
 }
 
-// Draw into the encounter's cleared warning layer. A double winding from
-// the possessed claw, then one intact, receding spiral outside the body.
-export function rescueSpiral(g,s,p,still) {
-  const t=s.age,u=rescueTime(s),spin=still?0:t;
-  const x=p.bx-65,y=p.by-147,tx=p.x,ty=p.y-p.lift-64;
-  const line=(n,point,width,color,alpha=1)=>{
-    for(let i=0;i<=n;i++){
-      const [a,b]=point(i/n);
-      if(!i) g.moveTo(a,b); else g.lineTo(a,b);
-    }
-    g.stroke({width,color,alpha,cap:'round',join:'round'});
-  };
-  if(t>.7 && u<2.96){
-    const reach=ease((t-.7)/.7),pull=ease((u-2.74)/.22);
-    for(const sign of [-1,1]){
-      const cord=i=>{
-        const k=reach*(pull+i*(1-pull)),wave=Math.sin(5*Math.PI*k-spin*6)*sign;
-        return [x+(tx-x)*k,y+(ty-y)*k+Math.sin(Math.PI*k)*(29+wave*21)];
-      };
-      line(52,cord,17,0x130c23);
-      line(52,cord,5,sign>0?0xb262fd:0x753ac6);
-    }
-    const bind=ease((t-1.03)/.44)*(1-pull);
-    if(bind>0) for(let i=0;i<2;i++){
-      const coil=k=>[tx+108*Math.cos(k*tau+spin),ty+21*Math.sin(k*tau+spin)+i*82-36];
-      line(40,coil,14,0x170b2d,bind);line(40,coil,4,0xdf8aff,bind);
-    }
+// All rescue cels use the encounter pool, native 3x scale and the same
+// release clock as EXPEL. No warning graphics or separate portrait layer.
+const rescuePack='boss-rescue/';
+function seize(g,s,p,u) {
+  const t=s.age, f=s.rescue, tx=p.x, ty=p.y-p.lift-64;
+  const x=p.bx-135, y=p.by-103;
+  if(t<.75) return;
+  // Short overlapping links follow the hand and the lifted body without
+  // stretching or rotating a single texture. Pull them back on the break.
+  const reach=g.still?1:ease((t-.75)/.56)*(1-ease((u-2.75)/.16));
+  const links=Math.min(13,Math.ceil(Math.hypot(tx-x,ty-y)*reach/32));
+  for(let i=0;i<links;i++){
+    const k=reach*(i+.5)/links;
+    const bend=g.still?0:Math.sin(Math.PI*k)*(16+8*Math.sin(6*k-t*5));
+    const phase=g.still?.5:((i+Math.floor(t*6))%3+.5)/3;
+    g.part(rescuePack+'cord',phase,x+(tx-x)*k,y+(ty-y)*k+bend,-3,1,3001);
   }
-  if(u<4.15) {
-    const fly=ease((u-2.75)/1.55),cx=p.bx+80+fly*254,cy=p.by-108-fly*125;
-    const spiral=i=>{
-      const a=i*16-spin*3,rad=(13+82*i)*(.43+.87*fly);
-      return [cx+rad*Math.cos(a),cy+rad*Math.sin(a)];
-    };
-    const fade=1-ease((u-3.47)/.68);
-    line(122,spiral,15+23*fly,0x130923,fade);
-    line(122,spiral,4+6*fly,0x9147cd,fade);
-    if(fly>.25) for(const side of [-1,1]) g.rect(cx+side*22-8,cy-6,16,9).fill({color:0xff568d,alpha:fade});
+  for(let i=0;i<2;i++){
+    const age=t-1.19-i*.16;
+    if(age<0) continue;
+    const phase=g.still?.5:unit(age/.36)*(1-unit((u-2.75)/.13));
+    const cy=ty+(i?33:-38)+(g.still?0:17*(1-ease(age/.33))+4*Math.sin(t*6+i));
+    g.part(rescuePack+'bindBack',phase,tx,cy,3,reach);
+    g.part(rescuePack+'bindFront',phase,tx,cy,3,reach,3002);
   }
-  const f=s.rescue;
-  if(!still) for(const tick of [360,383,f.echo]){
-    const d=(f.tick-tick)/30;
-    if(tick && d>=0 && d<1) g.circle(tx,ty,48+95*ease(d)).stroke({width:8,color:0xffe079,alpha:1-d});
-  }
-  if(u>=2.75) {
-    for(let i=-2;i<=2;i++){
-      const x=court.x+i*223,y=court.y-338+15*i*i;
-      const power=still?.6:1-.57*ease((u-2.75)/1.32);
-      for(let j=1;j<5;j++) g.circle(x,y,22*j).fill({color:0xffb835,alpha:.13*power});
-      g.circle(x,y,14).fill(0xfff8bd);
-    }
-  }
-  if(u>1.64 && u<3.54){
-    const burst=ease((u-2.75)/.54),power=ease((u-1.64)/1.11)*(1-ease((u-3.05)/.49));
-    for(let i=0;i<12;i++){
-      const a=tau*i/12,r=(still?128:92+burst*(i%2?160:320))*power;
-      line(1,k=>[p.bx+Math.cos(a)*(25+k*r),y+Math.sin(a)*(25+k*r)],i%2?5:11,0xffde73,power);
-    }
-    g.circle(p.bx,y,26+burst*210).stroke({width:14,color:0xfff4af,alpha:power});
+  if(g.still) return;
+  for(const tick of [360,383,f.echo]){
+    const age=(f.tick-tick)/60;
+    if(tick && age>=0 && age<.36)
+      g.part(rescuePack+'knock',age/.36,tx,ty,3,1,3003);
   }
 }
-export function lampLife(g,b,time,hit,block) {
-  const s=g.state,down=s.action==='DOWN',rest=s.action==='REST';
-  if(s.rescue) {
-    const u=rescueTime(s),p=rescuePose(s,g.still);
-    if(u<2.75) g.part(pack+'/coil',cel(2),p.bx,p.by-110,3,.8,p.by+1,g.still?0:s.age);
-    if(u>1.7 && u<3.35) g.part(pack+'/litHit',unit((u-2.53)/.74),p.bx,p.by-132,3,1,3200);
-    for(let i=-2;i<=2;i++){
-      const x=court.x+i*223,y=court.y-301+15*i*i;
-      const on=u>=2.75;
-      g.part(pack+(on?u<3.19?'/ignite':'/flicker':'/lampOff'),cel(on?g.still?3:Math.floor(s.age*9+i+3)%4:0),x,y,3,on?1:.55,3100);
-      if(on) {
-        const flare=unit((u-2.75)/.92);
-        g.part(pack+'/wick',cel(4),x,y-37,3,1,3101);
-        if(!g.still && flare<1) for(const sign of [-1,1])
+
+function expel(g,p,age) {
+  if(age<0 || age>=1.76) return;
+  if(g.still) {
+    if(age<1.24) g.part(rescuePack+'lord',cel(3),court.x+448,p.by-146,3,1,3201);
+    return;
+  }
+  // Start inside the chest on the hit, clear the wing in the first
+  // quarter second, recoil, then let the mantle fold into the vortex.
+  const throwOut=ease(age/.33), recoil=ease((age-.33)/.24);
+  const x=court.x+220+282*throwOut-44*recoil;
+  const y=p.by-127-66*throwOut+53*recoil;
+  if(age<1.2) {
+    const frame=age<.083?0:age<.20?1:age<.40?2:age<.82?3:age<1.02?4:5;
+    g.part(rescuePack+'lord',cel(frame),x,y,3,1,3201);
+  } else {
+    const drift=ease((age-1.2)/.56);
+    g.part(rescuePack+'void',unit((age-1.2)/.56),x+61*drift,y-35*drift,3,1-drift**4,3201);
+  }
+  if(age<.36) {
+    g.part(pack+'/unravel',.52+age*.86,p.bx+106,p.by-126,3,.5);
+    g.part(pack+'/litHit',.38+age*1.85,p.bx+109,p.by-130,3,1,3200);
+  }
+}
+
+function rescueLights(g,s) {
+  const u=rescueTime(s),p=rescuePose(s,g.still),on=u>=2.75;
+  if(!on || (!g.still && u<2.91)) seize(g,s,p,u);
+  if(!on) {
+    g.part(rescuePack+'void',0,p.bx+76,p.by-112,3,1,3005);
+    if(!g.still && u>1.64) {
+      const charge=unit((u-1.64)/1.11);
+      g.part(pack+'/spark',cel(charge<.66?0:1),p.bx-135,p.by-103,3,1,3006);
+      g.part(pack+'/coil',cel(3-Math.floor(charge*3)),p.bx+76,p.by-112,3,.5,3007);
+    }
+  } else expel(g,p,u-2.75);
+
+  for(let i=-2;i<=2;i++){
+    const x=court.x+i*223,y=court.y-301+15*i*i;
+    const light=g.still?3:Math.floor(s.age*9+i+3)%4;
+    const igniting=on && !g.still && u<3.19;
+    g.part(pack+(on?igniting?'/ignite':'/flicker':'/lampOff'),igniting?unit((u-2.75)/.44):cel(on?light:0),x,y,3,on?1:.55,3100);
+    if(on) {
+      g.part(pack+'/wick',cel(4),x,y-37,3,1,3101);
+      // Let the binding links retract before spending ten slots on sparks.
+      if(!g.still && u>=2.85 && u<3.67) {
+        const flare=ease((u-2.85)/.82);
+        for(const sign of [-1,1])
           g.part(pack+'/spark',cel(4),x+sign*64*flare,y-62-81*flare,3,1-flare,3102);
       }
     }
-    return;
   }
+}
+
+export function lampLife(g,b,time,hit,block) {
+  const s=g.state,down=s.action==='DOWN',rest=s.action==='REST';
+  if(s.rescue) return rescueLights(g,s);
   if(down) {
     const t=ease(s.age/.55);
     g.part(pack+'/unravel',.36+.35*t,b.x,b.y-96,3,.5,b.y-1);

@@ -37,7 +37,6 @@ import { juicyPresentationEnabled } from "../presentation/juicy/juicyArt.js";
 
 import { RELAY_ROSTER, relayPartner } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { bossArtSources, prepareBossPacks } from '../presentation/dataArena/dataArenaBossArt.js';
-import { storyVnPortrait } from '../data/storyVnPortraits.js';
 import { storyStageText } from '../text/storyStageText.js';
 import { lampField, lampAudioClock, rescueTime } from '../presentation/dataArena/dataArenaBossLamp.js';
 import { oathField, knockTimes, shieldFront } from '../presentation/dataArena/dataArenaBossOath.js';
@@ -1686,18 +1685,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const box=el('div','da-rescue__box'), who=el('strong',''), line=el('span','');
       box.setAttribute('role','status');
       box.append(who,line);
-      const lord=el('img','da-rescue__lord');
-      lord.alt='';
-      lord.src=storyVnPortrait('lord','calm',null,undefined,'reach').src;
-      sheet.append(bar,lord,box);
+      sheet.append(bar,box);
       overlay.before(sheet);
-      rescuePanel={sheet,bar,box,who,line,lord};
+      rescuePanel={sheet,bar,box,who,line};
     }
-    const {bar,box,who,line,lord}=rescuePanel;
-    // The expelled spiral resolves into the same figure seen in the next scene.
-    const reveal=Math.min(1,Math.max(0,(u-3.14)/.37));
-    lord.style.opacity=String(reveal);
-    if(reveal && !reducedMotion) lord.style.transform='translate(-50%,-50%) scale('+(.8+.2*reveal)+')';
+    const {bar,box,who,line}=rescuePanel;
     const key=u>=3.76?'SAFE':u>=2.75?'':u>=1.37?'OUT':u>=0?'FREE':
       f.tick>=390?'REPLY':f.tick>=335?'TAPS':f.tick>=213?'NAME':f.tick>=139?'LOCK':f.tick<69?'BLOCK':'';
     const id=key+f.knocks;
