@@ -128,6 +128,7 @@ export function createWorldBrains(ctx) {
   }
   function comeBack(b) {
     const owner = b.team.tamer;
+    b.target = null; b.self.targetId = 0; // No pursuit while returning to the leash.
     setIntent(b.self, 'TO', owner.x, owner.y, 1.15, 24, true);
     return BT_SUCCESS;
   }
@@ -161,9 +162,9 @@ export function createWorldBrains(ctx) {
   function scoreMove(move, b) {
     const self = b.self, target = b.target;
     if (!moveReady(self, move)) return 0;
-    if (move.shape === 'SHIELD') return self.hp < self.maxHp * 0.5 ? 0.9 : 0;
     // While it saves for the ultimate it spends nothing on ordinary moves: basic attacks only (they refill it).
     if (b.saving && move.slot === 'MOVE') return 0;
+    if (move.shape === 'SHIELD') return self.hp < self.maxHp * 0.5 ? 0.9 : 0;
     const hits = Math.max(1, catchCount(self, move, target, b.foes));
     let slot = 1;
     if (move.slot === 'BASIC') slot = 0.5;
@@ -194,9 +195,10 @@ export function createWorldBrains(ctx) {
     if (kit.ultimate) options.push(kit.ultimate);
     const best = choose(options, b, scoreMove, { last: null, floor: 0.01 });
     b.move = best ?? kit.basic;
-    return best !== null && gap(b.self, b.target) <= reachOf(best, b.target);
+    // A shield has no enemy range check: its target is the caster, as for an ordered shield.
+    return best !== null && (best.shape === 'SHIELD' || gap(b.self, b.target) <= reachOf(best, b.target));
   }
-  const castPicked = b => (startMove(b.self, b.move, b.target) ? BT_SUCCESS : BT_FAILURE);
+  const castPicked = b => (startMove(b.self, b.move, b.move.shape === 'SHIELD' ? b.self : b.target) ? BT_SUCCESS : BT_FAILURE);
   function approach(b) {
     const self = b.self, target = b.target, want = Math.max(12, reachOf(b.move, target) * 0.85);
     // It does not walk into a hit that is about to land; it waits at the edge.

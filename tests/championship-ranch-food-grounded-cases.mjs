@@ -5,6 +5,29 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {createNativeRaisingFood,findNativeRaisingFood} from '../src/championship/raising/nativeRaisingFood.js';
+import {createNativeRaisingActor,initializeNativeRaisingActor,stepNativeRaisingActor} from '../src/championship/raising/nativeRaisingActor.js';
+import {nativeIndividualProfile} from '../src/championship/raising/nativeIndividualProfile.js';
+import {createNativeHuntIndividual} from '../src/championship/hunt/capture/nativeHuntIndividual.js';
+import {nativeHuntSpeciesByIndex} from '../src/championship/hunt/capture/nativeHuntSources.js';
+
+test('CX-H6: one product search skips full food while native keeps nearest first',t=>{
+  const rng={next:()=>68},at=x=>[x*4096,50*4096,0];
+  const profile=structuredClone(nativeIndividualProfile(createNativeHuntIndividual({species:nativeHuntSpeciesByIndex(35),rng})));
+  profile.fields['008']=0;
+  const foods=[60,88].map((x,slot)=>createNativeRaisingFood({slot,cageDefinitionIndex:1,positionQ12:at(x),restored:true}));
+  foods[0].occupants=[1,2,3,4];
+  const native=findNativeRaisingFood(profile,at(42),foods,1,50);
+  assert.deepEqual([native.food.slot,native.station],[0,-1]);
+  const actor=createNativeRaisingActor(profile,0);
+  initializeNativeRaisingActor(actor,profile,at(42),1,rng);
+  actor.state=1;
+  const ground={pixelWidth:672,readTerrain:()=>0,readClearance:()=>4};
+  stepNativeRaisingActor(actor,profile,{ageDelta:0,rng,feeding:{ground,foods,actors:[actor],signals:new Map([[1,{search:true}]]),ranchAvoidance:true}});
+  t.diagnostic(JSON.stringify([actor.foodSlot,actor.station,foods[1].occupants[0]]));
+  assert.deepEqual([actor.foodSlot,actor.station,foods[1].occupants[0]],[1,0,0]);
+  assert.deepEqual(foods[0].occupants,[1,2,3,4]);
+});
 
 const read=path=>readFileSync(new URL(`../${path}`,import.meta.url));
 const json=path=>JSON.parse(read(path).toString('utf8'));

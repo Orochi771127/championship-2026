@@ -147,3 +147,39 @@ test("the map's words are short and in five languages", () => {
     }
   }
 });
+
+// JOURNEY_MAP_FOLLOW_20261221 (Owner 2026-12-21: 「把地圖自動捲到選中的那隻王」)
+test("a stage or a strength picked on the map brings that stage and its card into view", () => {
+  const screen = source("src/championship/app/journeyScreen.js");
+  // only a pick follows: other repaints (a sweep, the patrol pod, a return) leave the page where it is
+  assert.match(screen, /selectedStage = st\.stage; followPick = true; paint\(\);/);
+  assert.match(screen, /selectedTier = row\.tier; followPick = true; paint\(\);/);
+  assert.equal(screen.match(/followPick = true/g).length, 2);
+  assert.match(screen, /if \(followPick\) \{ followPick = false; setTimeout\(\(\) => \{ if \(!disposed\) followPicked\(\); \}, 0\); \}/);
+  // the picked stage with its stars and crown, then its card; the stage first when both do not fit
+  assert.match(screen, /'\.cm-journey__map \.cm-journey__stage\[aria-pressed="true"\]'/);
+  // beside a wide map the card can end above the stage, whose number plate hangs below it
+  assert.match(screen, /const top = Math\.min\(stage\.top - 20, sheet\.top - 8\), bottom = Math\.max\(stage\.bottom \+ 14, sheet\.bottom \+ 8\);/);
+  // the sticky tab bar covers the top of the page it scrolls with: the room starts under it
+  assert.match(screen, /const bar = view\.contains\(tabs\) && getComputedStyle\(tabs\)\.position === "sticky" \? tabs\.getBoundingClientRect\(\)\.height \+ 6 : 0;/);
+  assert.match(screen, /frame = \{ top: box\.top \+ bar, bottom: box\.bottom, height: box\.height - bar \};/);
+  assert.match(screen, /const delta = bottom - top <= frame\.height \? \(top < frame\.top \? top - frame\.top : Math\.max\(0, bottom - frame\.bottom\)\) : stage\.top - 20 - frame\.top;/);
+  // the stage first leaves the card running past the bottom edge: its start key stays in reach there
+  const css = source("src/championship/app/ui/journey.css");
+  assert.match(css, /\.cm-journey__field \.cm-journey__detail > \.cm-journey__pod-actions \{ --under: max\(20px, var\(--safe-bottom, 0px\)\); --pad-b: 12px;\n  position: sticky; bottom: calc\(-1 \* var\(--under\)\);/);
+  // the bar ends on the card's own bottom edge, so it never lifts while the whole card shows
+  assert.match(css, /margin-block: -6px calc\(-1 \* var\(--pad-b\)\); padding-block: 6px var\(--pad-b\);/);
+  assert.match(css, /\.cm-journey__scroll:has\(\.cm-journey__field\) \{ scroll-padding-bottom: 84px; \}/);
+  // the wide layout's side column is for the patrol pod's keys, never a stage card's (it covered the strength keys)
+  const sets = source("src/championship/app/ui/layoutSets.css");
+  assert.match(sets, /\.cm-journey \.cm-journey__pod > \.cm-journey__pod-actions \{ grid-column: 2; grid-row: 1 \/ span 3; \}/);
+  assert.doesNotMatch(sets, /\.cm-journey \.cm-journey__pod-actions \{ grid-column/);
+  // whichever box scrolls: the page on a phone, the tab body on a short landscape screen
+  assert.match(screen, /getComputedStyle\(view\)\.overflowY\) && view\.scrollHeight > view\.clientHeight \+ 1/);
+  // the player's own motion setting comes before the system's
+  assert.match(screen, /const reduced = motion === "reduced" \|\| \(motion !== "full" && matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches\);/);
+  assert.match(screen, /behavior: reduced \? "auto" : "smooth"/);
+  // a prize frame keeps its room before the picture arrives, so nothing moves after the scroll and no late jump follows
+  assert.match(source("src/championship/app/tamerTitlesPage.js"), /decoding: "async", width: 240, height: 146 \}\);/);
+  assert.doesNotMatch(screen, /followPicked\(true\)/);
+});
