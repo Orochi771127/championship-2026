@@ -86,6 +86,23 @@ function choiceName(choices, value) {
 }
 
 /**
+ * Owner 2026-12-21: 「正式服我覺得要把這個拿掉」. On a public host the 系統診斷 card stays hidden; five taps on
+ * the 存檔 heading within three seconds show it for this visit, so the Owner can still export a log.
+ * @returns {() => void} removes the listener
+ */
+export function revealOnRepeatedTaps(trigger, target, { taps = 5, windowMs = 3000, now = () => Date.now() } = {}) {
+  let times = [];
+  const onTap = () => {
+    const t = now();
+    times = [...times.filter(x => t - x < windowMs), t];
+    // .cm-settings__block sets display:grid, which beats the hidden attribute: the inline style is what hides it.
+    if (times.length >= taps) { target.hidden = false; if (target.style) target.style.display = ''; times = []; }
+  };
+  trigger?.addEventListener?.('click', onTap);
+  return () => trigger?.removeEventListener?.('click', onTap);
+}
+
+/**
  * @param {object} options
  * @param {Document} [options.doc]
  * @param {ReturnType<import('./preferenceStore.js').createPreferenceStore>} options.store
@@ -93,6 +110,7 @@ function choiceName(choices, value) {
  * @param {{ preview: () => boolean, state: () => string } | null} [options.audio]
  * @param {{ describe: () => object, subscribe?: Function } | null} [options.quality]
  * @param {() => object|null} [options.getSaveStatus]
+ * @param {boolean} [options.diagnosticsHidden] hide 系統診斷 until revealOnRepeatedTaps (public hosts)
  * @param {(options: object) => Promise<string|null>} options.confirm
  */
 export function createSettingsPanel({
@@ -105,6 +123,7 @@ export function createSettingsPanel({
   exportBackup = null,
   importBackup = null,
   exportDiagnostics = null,
+  diagnosticsHidden = false,
   renderAnalytics = null,
   openFeedback = null,
   // Owner 2026-10-28: the account & cloud sync panel renders into the 帳號 block.
@@ -433,6 +452,7 @@ export function createSettingsPanel({
           if(viewport.open)values.textContent=JSON.stringify(readTitleViewportDiagnostics(win,doc),null,2);
         });
         viewport.append(summary,values);diagnostics.append(viewport);
+        if(diagnosticsHidden){diagnostics.hidden=true;diagnostics.style.display='none';revealOnRepeatedTaps(saveBlock.firstElementChild??saveBlock,diagnostics);}
       }
       if (typeof renderAnalytics === "function") renderAnalytics(block("ANALYTICS_TITLE"));
       if (typeof openFeedback === "function") {

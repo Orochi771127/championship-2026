@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {createAudioBus} from '../src/championship/presentation/audioBus.js';
 import {createMusicPresentation} from '../src/championship/presentation/musicPresentation.js';
 import {ORIGINAL_MUSIC_CUES,selectOriginalMusic,selectDataArenaMusic} from '../src/championship/presentation/originalMusicCatalog.js';
-import {OLD_GROWTH,RISING_TIDE,LAME_FOOT,SHIELD_OATH,FAR_SIGHT,LAST_LAMP} from '../src/championship/modes/dataArena/dataArenaBossData.js';
+import {OLD_GROWTH,RISING_TIDE,LAME_FOOT,SHIELD_OATH,FAR_SIGHT,LAST_LAMP,bossAtTier} from '../src/championship/modes/dataArena/dataArenaBossData.js';
 import {resolveSceneMusic} from '../src/championship/presentation/sceneMusicCatalog.js';
 import {normalizePreferences} from '../src/championship/app/settings/preferenceSchema.js';
 
@@ -54,10 +54,18 @@ test('every Journey gatekeeper fights to its own looping track (Owner 2026-12-20
   assert.ok(!heard.has(id),`${boss.id} repeats ${id}`);heard.add(id);
  }
  assert.ok(!heard.has('federation_siege'),'3v3 keeps its own track');
+ // Owner 2026-12-21: from Hard up, 6-6 fights to The Emperor's Final Blade and its upright form to Last Breath of Heaven.
+ assert.equal(LAST_LAMP.rageMusic,'last_breath_of_heaven');
+ for(const tier of ['HARD','HELL','APEX']){
+  const lamp=bossAtTier(LAST_LAMP,tier);
+  assert.equal(selectDataArenaMusic('TOURNAMENT',lamp),'the_emperors_final_blade',tier);assert.equal(lamp.rageMusic,'last_breath_of_heaven',tier);
+ }
+ assert.equal(selectDataArenaMusic('TOURNAMENT',bossAtTier(LAST_LAMP,'NORMAL')),'beneath_imperial_wings');
+ for(const id of ['the_emperors_final_blade','last_breath_of_heaven']){assert.ok(ORIGINAL_MUSIC_CUES[id].loop,id);assert.ok(!heard.has(id),id);}
  assert.equal(selectDataArenaMusic('TOURNAMENT',{music:'no_such_cue'}),'federation_siege');
 });
 test('a gatekeeper loop runs whole 8-bar phrases, crosses on the beat and never reaches the fade-out',()=>{
- const grid={titan_at_the_summit:[120,.12],apex_of_the_tide:[126,.12],crown_of_molten_iron:[127,.104],the_glacial_bastion:[128,.112],strike_of_the_spear_hawk:[150,.158],beneath_imperial_wings:[120,.114]};
+ const grid={titan_at_the_summit:[120,.12],apex_of_the_tide:[126,.12],crown_of_molten_iron:[127,.104],the_glacial_bastion:[128,.112],strike_of_the_spear_hawk:[150,.158],beneath_imperial_wings:[120,.114],the_emperors_final_blade:[150,.12],last_breath_of_heaven:[120,.114]};
  const manifest=JSON.parse(fs.readFileSync(new URL('../assets/production/scene-music-r1/manifest.json',import.meta.url)));
  for(const [id,[bpm,start]] of Object.entries(grid)){
   const cue=ORIGINAL_MUSIC_CUES[id],file=manifest.files.find(f=>f.id===id),beat=60/bpm;

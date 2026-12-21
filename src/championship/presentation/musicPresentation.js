@@ -186,7 +186,7 @@ export function createMusicPresentation({ bus, cues, baseUrl = globalThis.locati
       if (!cue.loop) playedResults.add(desired.attemptId);
       // A loop pass uses the cue's own seam crossfade; a scene change keeps the
       // standard transition even when the incoming cue loops on a short seam.
-      const seconds = !old ? .2 : old.key === key ? Math.min(cue.crossfade || .35, .8) : cue.crossfade ? .8 : .35;
+      const seconds = !old ? .2 : requested?.scene==='arena-rage' && old.key!==key ? 2.8 : old.key === key ? Math.min(cue.crossfade || .35, .8) : cue.crossfade ? .8 : .35;
       gain(slot, 10 ** (cue.gainDb / 20), seconds);
       if (old) {
         gain(old, 0, seconds);

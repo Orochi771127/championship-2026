@@ -108,17 +108,18 @@ export function createAudioBus({
   function scheduleDucking() {
     if (!musicDuck || context?.state === 'closed') return;
     const now = context.currentTime, param = musicDuck.gain;
-    for (const [id, until] of ducks) if (until <= now) ducks.delete(id);
-    const until = Math.max(now, ...ducks.values());
+    for (const [id, entry] of ducks) if (entry.until <= now) ducks.delete(id);
+    const active=[...ducks.values()];
+    const until = Math.max(now, ...active.map(d=>d.until));
     if (typeof param.cancelAndHoldAtTime === 'function') param.cancelAndHoldAtTime(now);
     else { param.cancelScheduledValues(now); param.setValueAtTime(param.value, now); }
     if (quietScenes.size) {
       param.linearRampToValueAtTime(.014, now + .075);
     } else if (until > now) {
-      const level = 10 ** (-4 / 20);
+      const level = 10 ** (-Math.max(...active.map(d=>d.db)) / 20);
       param.linearRampToValueAtTime(level, now + .025);
       param.setValueAtTime(level, Math.max(now + .025, until));
-      param.linearRampToValueAtTime(1, Math.max(now + .025, until) + .3);
+      param.linearRampToValueAtTime(1, Math.max(now + .025, until) + Math.max(...active.map(d=>d.recovery)));
     } else param.linearRampToValueAtTime(1, now + .2);
   }
   // A held envelope follows a pausable encounter rather than wall time.
@@ -130,11 +131,11 @@ export function createAudioBus({
     scheduleDucking();
     return () => { if (quietScenes.delete(id)) scheduleDucking(); };
   }
-  function duckMusic({ seconds = 1 } = {}) {
+  function duckMusic({ seconds = 1, db = 4, recovery = .3 } = {}) {
     // A separate envelope never edits or restores the player's volume values.
     if (!musicDuck || levels.muted || categoryLevel('sfx') === 0 || categoryLevel('music') === 0 || masterLevel() === 0) return null;
     const id = ++duckSerial;
-    ducks.set(id, context.currentTime + Math.max(.1, Math.min(3, Number(seconds) || 1)));
+    ducks.set(id, {until:context.currentTime + Math.max(.1, Math.min(3, Number(seconds) || 1)),db,recovery});
     scheduleDucking();
     let released = false;
     return () => { if (!released) { released = true; ducks.delete(id); scheduleDucking(); } };

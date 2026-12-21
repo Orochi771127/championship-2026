@@ -901,7 +901,7 @@ export function createJourneyScreen(host) {
     if (st.mechanic) {
       const mechanic = el("p", "cm-journey__mechanic");
       mechanic.dataset.mechanic = st.mechanic;
-      mechanic.append(glyph(st.mechanic), el("b", "", t(`mechanic.${st.mechanic}.name`)), el("span", "", t(`mechanic.${st.mechanic}.rule`)));
+      mechanic.append(glyph(st.mechanic), el("b", "", t(`mechanic.${st.mechanic}.name`)), el("span", "", st.mechanic==="LAMP" ? "" : t(`mechanic.${st.mechanic}.rule`)));
       mechanic.setAttribute("aria-label", `${t("mechanic.label")}: ${t(`mechanic.${st.mechanic}.name`)}`);
       detail.append(title, mechanic, rewards);
     } else detail.append(title, rewards);

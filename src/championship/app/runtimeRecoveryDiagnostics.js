@@ -2,7 +2,12 @@ import {createChampionshipDiagnosticPort} from './ChampionshipPersistentSavePort
 
 export const DIAGNOSTIC_LIMIT = Object.freeze({entries:32,bytes:8192});
 const TYPES=new Set(['BOOT','PAGE_SHOW','PAGE_HIDE','VISIBILITY','SCREEN','LOAD','LOAD_FAILED','ASSET_FAILED',
-  'TITLE_RETURN','DOCUMENT_RELOAD','CONTEXT_LOST','CONTEXT_RESTORED','ERROR','REJECTION','CONTINUE_FAILED','RANCH_REPAIRED','AUTO_RESUME','CLOUD_RESTORE','BACKUP_IMPORT']);
+  'TITLE_RETURN','DOCUMENT_RELOAD','CONTEXT_LOST','CONTEXT_RESTORED','ERROR','REJECTION','CONTINUE_FAILED','RANCH_REPAIRED','AUTO_RESUME','CLOUD_RESTORE','BACKUP_IMPORT',
+  // Owner 2026-12-21 (iPhone, Free Battle): 「打到一半他又卡住了又不動」 with no ERROR row. A battle whose clock stops, and
+  // every fault the battle screen used to keep to the console, now leave a row.
+  'BATTLE_STALL','BATTLE_FAULT']);
+const FAULTS=new Set(['REDRAW','VIEW','OBSERVER','SETTLE','SETTLE_REFUSED']);
+const STALLS=new Set(['CLOCK_STOPPED','NO_PROGRESS','ENDED_NO_RESULT']);
 const SCREENS=new Set(['TITLE','RAISING_HOME','HUNT_FIELD','HUNT_RESULT','HUNT_LOADOUT','GATE_SELECT','BATTLE_SELECT',
   'BATTLE_FIELD','BATTLE_RESULT','CHAMPIONSHIP','SHOP','DATABASE','MEDALS','CAGE_EDIT','PARTNER_LIST','SCHEDULE','HELP','TAMER_INFO']);
 const STAGES=new Set(['engine','facilities','partners','scene','arena','fighters','effects','overlay','loading','ready','error','cancelled',
@@ -38,6 +43,13 @@ function sanitize(row) {
   // Where the home-screen app resumed to after an unannounced reload, and how the Hunt map was drawn.
   if(SCREENS.has(row.target)||row.target==='DATA_ARENA')out.target=row.target;
   if(['THREE','FLAT'].includes(row.map))out.map=row.map;
+  if(FAULTS.has(row.fault))out.fault=row.fault;
+  // A refused settlement names its reason code; a stall names which check fired.
+  if(typeof row.reason==='string'&&(STALLS.has(row.reason)||(row.type==='BATTLE_FAULT'&&/^[A-Z][A-Z0-9_]{2,47}$/.test(row.reason))))out.reason=row.reason;
+  // A stalled battle: numbers only (frames, counts), never names or saved values.
+  for(const key of ['clock','stillMs','frameDelta','advances','ticks','pause','slowdown','engaged','faults'])if(Number.isFinite(row[key]))out[key]=boundedInt(row[key]);
+  for(const key of ['prelude','opening'])if(typeof row[key]==='boolean')out[key]=row[key];
+  if(Array.isArray(row.slots))out.slots=row.slots.slice(0,6).filter(Array.isArray).map(entry=>entry.slice(0,7).map(n=>Number.isFinite(n)?boundedInt(n):0));
   if(typeof row.module==='string'&&/^src\/championship\/[a-zA-Z0-9_/-]+\.js:\d+:\d+$/.test(row.module))out.module=row.module.slice(0,200);
   if(typeof row.asset==='string'&&/^assets\/production\/[a-zA-Z0-9_/-]+(?:\/[a-zA-Z0-9_.-]+)*\.(png|webp|json|svg|glb)$/.test(row.asset)
     &&!row.asset.split('/').some(p=>p==='..'||p==='.')&&row.asset.length<=200)out.asset=row.asset;
@@ -61,6 +73,71 @@ function evict(events) {
     &&!(e.area==='battle'&&['overlay','scene','ready','loading-card','first-render','audio','gpu-warmup','first-vfx-render'].includes(e.stage)));
   if(index<0)index=events.findIndex((e,i)=>i<events.length-1&&e.type==='SCREEN'&&lastScreen.get(e.document)!==i);
   events.splice(index<0?0:index,1);
+}
+
+// Owner 2026-12-21: 「正式服我覺得要把這個拿掉」. The 系統診斷 card is for this computer and the test site;
+// a public host keeps recording but shows the card only after the reveal gesture (settingsPanel.js).
+const DIAGNOSTIC_CARD_HOSTS=new Set(['localhost','127.0.0.1','[::1]','::1','test.cyberpartnergame.com']);
+export function diagnosticsCardShownOn(hostname){return DIAGNOSTIC_CARD_HOSTS.has(String(hostname??''));}
+
+// Owner 2026-12-21 (Free Battle, both sides alive, 「打到一半他又卡住了又不動」): the export had no ERROR row
+// and could not say whether the battle or only its picture had stopped. Sampled about once a second while a
+// battle is on screen, this writes at most one row per check and three per battle. It only reads the published
+// view and the scene's own counters: it never steps, pauses or changes the battle.
+//  CLOCK_STOPPED   the battle clock has not moved for clockStillMs on a visible page
+//  NO_PROGRESS     the clock ran quietFrames with no HP, TP, status or knock-down change on any fighter
+//  ENDED_NO_RESULT the battle ended but the field is still up endedStillMs later
+// advances = scene ticker callbacks and ticks = battle frames stepped in that window (0 advances: the ticker
+// itself stopped; advances but no ticks: the scene ran without stepping; ticks but no clock: the battle held).
+export const BATTLE_STALL_LIMIT=Object.freeze({clockStillMs:8000,quietFrames:1200,endedStillMs:15000,rows:3});
+const finiteOr0=n=>Number.isFinite(Number(n))?Number(n):0;
+function stallSlots(view){
+  const flow=view?.nativeLifecycle?.normalFlow?.slots??[],reactions=view?.nativeLifecycle?.reactions?.combatants??[];
+  return (Array.isArray(view?.combatants)?view.combatants:[]).slice(0,6).map((c,i)=>c?.present
+    ?[1|(c.down?2:0)|(c.engaged?4:0)|(reactions[i]?.suspended?8:0),finiteOr0(flow[i]?.state??c.state),finiteOr0(reactions[i]?.notification),
+      finiteOr0(c.hp?.current),finiteOr0(c.resource?.current),finiteOr0(c.cooldown),finiteOr0(c.status?.code)]
+    :[0,0,0,0,0,0,0]);
+}
+const progressOf=view=>(Array.isArray(view?.combatants)?view.combatants:[]).map(c=>c?.present
+  ?[c.hp?.current,c.resource?.current,c.status?.code,c.down?1:0].join(','):'-').join('|');
+export function createBattleStallWatch({readView,readProbe=()=>null,record,now=()=>globalThis.performance.now(),
+  isHidden=()=>globalThis.document?.hidden===true,resultPending=()=>true,faults=()=>0,limit=BATTLE_STALL_LIMIT}={}) {
+  const said=new Set();let clockBase=null,quietBase=null,endedAt=null;
+  const probe=()=>{try{const p=readProbe();return {advances:finiteOr0(p?.advances),ticks:finiteOr0(p?.ticks)};}catch{return {advances:0,ticks:0};}};
+  function write(reason,view,stillMs,base){
+    if(said.has(reason)||said.size>=limit.rows)return;
+    said.add(reason);
+    const p=probe();let count=0;try{count=finiteOr0(faults());}catch{}
+    try{record('BATTLE_STALL',{reason,clock:finiteOr0(view.clock?.frames),stillMs,
+      frameDelta:base?finiteOr0(view.animationFrame)-base.frame:0,advances:base?p.advances-base.advances:0,ticks:base?p.ticks-base.ticks:0,
+      pause:finiteOr0(view.nativeLifecycle?.timing?.pause),slowdown:finiteOr0(view.nativeLifecycle?.timing?.slowdown),
+      engaged:(view.combatants??[]).filter(c=>c?.present&&c.engaged).length,prelude:Boolean(view.specialPrelude),
+      opening:Boolean(view.opening?.armed&&view.opening.phase!=='ACTIVE'),faults:count,slots:stallSlots(view)});}catch{}
+  }
+  function sample(){
+    if(said.size>=limit.rows)return;
+    // A hidden page does not play; the window starts again when it is shown.
+    let hidden=false;try{hidden=isHidden();}catch{}
+    if(hidden){clockBase=null;quietBase=null;endedAt=null;return;}
+    let view=null;try{view=readView();}catch{}
+    if(!view)return;
+    const t=now(),clock=finiteOr0(view.clock?.frames),frame=finiteOr0(view.animationFrame);
+    if(view.outcome?.ended){
+      clockBase=null;quietBase=null;
+      let pending=false;try{pending=resultPending();}catch{}
+      if(!pending){endedAt=null;return;}
+      endedAt??=t;
+      if(t-endedAt>=limit.endedStillMs)write('ENDED_NO_RESULT',view,t-endedAt,null);
+      return;
+    }
+    endedAt=null;
+    if(!clockBase||clockBase.clock!==clock)clockBase={clock,at:t,frame,...probe()};
+    else if(t-clockBase.at>=limit.clockStillMs)write('CLOCK_STOPPED',view,t-clockBase.at,clockBase);
+    const progress=progressOf(view);
+    if(!quietBase||quietBase.progress!==progress)quietBase={progress,clock,at:t,frame,...probe()};
+    else if(clock-quietBase.clock>=limit.quietFrames)write('NO_PROGRESS',view,t-quietBase.at,quietBase);
+  }
+  return Object.freeze({sample,reported:()=>[...said]});
 }
 
 // Observe one existing renderer call, without rendering, ticking or waiting.

@@ -234,7 +234,7 @@ export function oathShield(g,b,time,opening,hit,block) {
   const angle=dir*tau/8,dx=Math.cos(angle),dy=Math.sin(angle);
   const sign=dx<-.1?-3:3;
   const down=s.action==='DOWN',rest=s.action==='REST';
-  if(down && s.age>1.3) return;
+  if(down && s.age>2.05) return;
   const w=s.warning??s.impact;
   let x=b.x+dx*156, y=b.y+dy*142, z=dy<-.1?b.y-1:b.y+2;
   let clip='held', phase=0, rotation=0;

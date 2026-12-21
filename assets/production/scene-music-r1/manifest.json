@@ -434,6 +434,48 @@
       "measuredIntegratedLufs": -14.57,
       "measuredTruePeakDbtp": -0.9,
       "playbackGainDb": -9.4
+    },
+    {
+      "id": "the_emperors_final_blade",
+      "path": "battle/the_emperors_final_blade.mp3",
+      "sha256": "cb80074194754108da01be0214f1a55fd851ab2a6d5233770d14ef58f2ae5e81",
+      "bytes": 2919487,
+      "seconds": 182.413061,
+      "sampleRate": 44100,
+      "channels": 2,
+      "source": "Owner-provided MP3 (Downloads, 2026-12-21), assigned to gatekeeper 6-6 (\u5929\u5e1d\u9f8d) on Hard and above. Re-encoded for the web: -1.5 dB pre-gain against true-peak clipping, MP3 128k CBR 44.1 kHz stereo, tags and art removed; timeline checked sample-identical to the source.",
+      "originalUnchanged": false,
+      "category": "battle",
+      "titles": {
+        "zh": "\u5e1d\u738b\u7d42\u5203",
+        "en": "The Emperor's Final Blade"
+      },
+      "titleStatus": "Chinese title is a suggestion pending Owner wording confirmation, not embedded artist metadata",
+      "measuredBpm": 150,
+      "measuredIntegratedLufs": -13.98,
+      "measuredTruePeakDbtp": -1.27,
+      "playbackGainDb": -10.0
+    },
+    {
+      "id": "last_breath_of_heaven",
+      "path": "battle/last_breath_of_heaven.mp3",
+      "sha256": "4021fb162b9ff47214384658d1b7c14b4c3a17710129e2cf2c33f1f2bb36aec5",
+      "bytes": 2897336,
+      "seconds": 181.028571,
+      "sampleRate": 44100,
+      "channels": 2,
+      "source": "Owner-provided MP3 (Downloads, 2026-12-21), assigned to gatekeeper 6-6's upright second form (\u5929\u7a79\u5e1d\u9f8d), Hard and above. Re-encoded for the web: -1.6 dB pre-gain against true-peak clipping, MP3 128k CBR 44.1 kHz stereo, tags and art removed; timeline checked sample-identical to the source.",
+      "originalUnchanged": false,
+      "category": "battle",
+      "titles": {
+        "zh": "\u5929\u7a79\u6700\u5f8c\u4e00\u606f",
+        "en": "Last Breath of Heaven"
+      },
+      "titleStatus": "Chinese title is a suggestion pending Owner wording confirmation, not embedded artist metadata",
+      "measuredBpm": 120,
+      "measuredIntegratedLufs": -14.8,
+      "measuredTruePeakDbtp": -0.9,
+      "playbackGainDb": -9.2
     }
   ],
   "cues": {
@@ -607,6 +649,24 @@
       "trimEnd": 6.0482,
       "crossfade": 0.15,
       "loopStart": 31.614
+    },
+    "the_emperors_final_blade": {
+      "path": "./assets/production/scene-music-r1/battle/the_emperors_final_blade.mp3",
+      "loop": true,
+      "gainDb": -10.0,
+      "trimStart": 0,
+      "trimEnd": 14.1431,
+      "crossfade": 0.15,
+      "loopStart": 14.52
+    },
+    "last_breath_of_heaven": {
+      "path": "./assets/production/scene-music-r1/battle/last_breath_of_heaven.mp3",
+      "loop": true,
+      "gainDb": -9.2,
+      "trimStart": 0,
+      "trimEnd": 18.7646,
+      "crossfade": 0.15,
+      "loopStart": 34.114
     }
   }
 }

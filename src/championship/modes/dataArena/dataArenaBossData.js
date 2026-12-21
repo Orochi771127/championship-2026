@@ -67,7 +67,18 @@ export function bossAtTier(spec, tier = 'NORMAL') {
     // Its tell shortens less, so that running for the ring stays a real answer for the slowest partner.
     if (move.shape === 'ALL') { m.reach = 1-(1-move.reach)/reach**3; m.windup = move.windup/tempo**.4; }
   }
-  return { ...spec, hp:Math.round(spec.hp*rule.hp), tier, tempo, lethal:rule.lethal === true, moves };
+  // These are wall-clock tells, shared by the three challenge tiers.
+  const rage = {};
+  if (spec.lamps) {
+    const hard = tier === 'HARD';
+    Object.assign(rage, {
+      wings: { shape:'WINGS', radius:390, windup:1.15, gap:.8, damage:hard ? .32 : .36, rest:1.5 },
+      cannons: { shape:'CANNONS', length:2800, width:180, windup:1.2, damage:hard ? .35 : .40, rest:1.6 },
+      snuff: { shape:'SNUFF', radius:215, windup:1.7, damage:hard ? .38 : .43, rest:1.8 }
+    });
+  }
+  // Owner 2026-12-21: from Hard up, 6-6 fights to its own track (its upright form to `rageMusic`).
+  return { ...spec, ...(spec.lamps ? {rage} : {}), ...(spec.hardMusic ? {music:spec.hardMusic} : {}), hp:Math.round(spec.hp*rule.hp), tier, tempo, lethal:rule.lethal === true, moves };
 }
 
 export const OLD_GROWTH = {
@@ -181,8 +192,8 @@ export const FAR_SIGHT = {
 // shield that comes round once more, the spears. Nothing here is new to whoever got this far. What is his own is the
 // dark. Five lamps stand round the court and one is lit at a time; a blow struck out of the dark hardly finds him.
 export const LAST_LAMP = {
-  id: 'LAMP', kind: 'BOSS', field: 'field_zb06_01', music: 'beneath_imperial_wings', speciesId: 'species-222',
-  hp: 2700, maxHpStrike: .055, radius: 103, stride: 168, leash: 248, rest: 1.6, link: .36, ...CONQUEST,
+  id: 'LAMP', kind: 'BOSS', field: 'field_zb06_01', music: 'beneath_imperial_wings', hardMusic: 'the_emperors_final_blade', rageMusic: 'last_breath_of_heaven', speciesId: 'species-222',
+  hp: 2700, maxHpStrike: .055, radius: 103, stride: 192, leash: 248, rest: 1.6, link: .36, ...CONQUEST,
   lamps: { count: 5, ring: .35, radius: 215, every: 2, lit: 1.35, dark: .35 },
   moves: {
     root:   { shape: 'LANE', length: 2400, width: 200, windup: 1.25, damage: .32 },
