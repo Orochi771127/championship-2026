@@ -12,9 +12,10 @@ test('every roster partner has body traits drawn from its sprite', () => {
   for (const row of rosterFile.entries) {
     const traits = pb324BodyTraits(row.speciesIndex);
     assert.equal(typeof traits, 'string', `species ${row.speciesIndex} has traits`);
-    assert.match(traits, /^[WALTHK]*$/, `species ${row.speciesIndex} traits use the legend`);
+    assert.match(traits, /^[WHKPGSATLFN]*$/, `species ${row.speciesIndex} traits use the legend`);
   }
-  assert.deepEqual(Object.keys(traitsFile.legend).sort(), ['A', 'H', 'K', 'L', 'T', 'W']);
+  // Visual review 2026-12-21 added pincers, fangs, fins, built-in cannons and carried weapons (C is a lead part only).
+  assert.deepEqual(Object.keys(traitsFile.legend).sort(), ['A', 'C', 'F', 'G', 'H', 'K', 'L', 'N', 'P', 'S', 'T', 'W']);
   assert.equal(traitsFile.entries.length, rosterFile.entries.length);
 });
 
@@ -54,17 +55,23 @@ test('3v3 offers only PB moves, each with its own plain name', () => {
 });
 
 
-test('ice and fire salvos can be equipped by their element without replacing existing defaults', () => {
-  for (const [id, pilot, element] of [['pb-325','frost-drake','ICE'], ['pb-326','ember-lizard','FIRE']]) {
+// A salvo is a missile barrage (Owner 2026-10-28: 「就像不可能草系會發飛彈」): since the 2026-12-21 visual review only
+// a body with a built-in cannon (G) fires one, by its element, and it never replaces a default.
+test('ice and fire salvos need a cannon on the body and are carried by element without replacing defaults', () => {
+  for (const [id, element] of [['pb-325', 'ICE'], ['pb-326', 'FIRE']]) {
     assert.equal(pb324Move(id).element, element);
-    assert.ok(RELAY_LOADOUTS[pilot].includes(id));
-    assert.equal(relayKit(pilot, [id]).moves[0], id);
+    assert.equal(PB324_BODY_NEEDS[id], 'G');
     for (const row of rosterFile.entries) {
-      const kit = pb324PartnerKit(row.speciesIndex, row.element);
-      assert.equal(kit.pool.includes(id), kit.element === element);
+      const kit = pb324PartnerKit(row.speciesIndex, row.element), cannon = pb324BodyTraits(row.speciesIndex).includes('G');
+      assert.equal(kit.pool.includes(id), kit.element === element && cannon, `species ${row.speciesIndex} and ${id}`);
       assert.ok(!kit.moves.includes(id) && kit.ultimate !== id);
+      const pid = `relay-species-${String(row.speciesIndex).padStart(3, '0')}`;
+      if (!cannon) assert.ok(!(RELAY_LOADOUTS[pid] ?? []).includes(id), `${pid} has no cannon for ${id}`);
     }
   }
+  // 冰砲狼 wears cannons on its back: it can equip the ice salvo.
+  assert.ok(RELAY_LOADOUTS['relay-species-212'].includes('pb-325'));
+  assert.equal(relayKit('relay-species-212', ['pb-325']).moves[0], 'pb-325');
 });
 
 

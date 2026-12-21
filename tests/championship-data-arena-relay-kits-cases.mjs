@@ -14,6 +14,10 @@ import { RELAY_EFFECT_TEXTURES } from '../src/championship/presentation/dataAren
 import themes from '../src/data/championship/move-vfx-themes.r1.json' with { type: 'json' };
 import { ORIGINAL_FORM_STYLE, RELAY_ELEMENT_KITS, RELAY_POOL_MOVE_ELEMENT, RELAY_STYLE_RULES, relayOwnMoveInfo, relayOwnMoves } from '../src/championship/modes/dataArena/dataArenaRelayKits.js';
 import { isPb324MoveId, pb324Move, pb324CanonicalElement } from '../src/championship/modes/dataArena/dataArenaPb324Catalog.js';
+import { speciesTaxonomy } from '../src/championship/contracts/speciesTaxonomy.js';
+import { relaySecondElement, relaySecondMoves, RELAY_SECOND_MOVES, PB324_POISON_MOVES, relayCoverageMoves, relayCounterElement, RELAY_COVERAGE_MOVES, relaySpeciesKit, relayBodyParts, RELAY_PINCER_SPECIES, relayMayBorrow } from '../src/championship/modes/dataArena/dataArenaRelayKits.js';
+import { pb324FitsBody, pb324BodyTraits, pb324BodyLead, PB324_BODY_NEEDS } from '../src/championship/modes/dataArena/dataArenaPb324Catalog.js';
+import bodyTraits from '../src/data/championship/data-arena-relay-body-traits.v1.json' with { type: 'json' };
 import { DATA_ARENA_PARTNERS } from '../src/championship/modes/dataArena/dataArenaConfig.js';
 import { createDataArenaSimulation } from '../src/championship/modes/dataArena/dataArenaSimulation.js';
 
@@ -22,6 +26,13 @@ const tournamentSpecies = new Set(DATA_ARENA_PARTNERS.map(p => p.speciesId));
 const rosterPartners = RELAY_ROSTER.filter(p => !tournamentSpecies.has(p.speciesId));
 const kitRow = new Map(kits.species.map(row => [row[0], row]));
 const owner = new Map(moves.records.map(m => [m.recordIndex, m.speciesId]));
+
+// The moves of another element a partner may hold: its signature and second-part body moves, its second element, its coverage.
+function foreignAllowed(partner) {
+  const shown = partner.element10 ?? speciesTaxonomy(partner.speciesIndex)?.element;
+  const kit = relaySpeciesKit(partner.speciesIndex, shown);
+  return [kit.signature, kit.secondPart, ...relaySecondMoves(partner.speciesIndex, shown), ...relayCoverageMoves(partner.speciesIndex, shown)].filter(Boolean);
+}
 
 test('generated roster, move themes and kits are current', () => {
   const result = spawnSync(process.execPath, ['scripts/build-data-arena-relay-kits.mjs', '--check'], { encoding: 'utf8' });
@@ -49,15 +60,20 @@ test('each roster partner 3v3 kit comes from its own element PB-324 pool, no ori
     const expectedEl = pb324CanonicalElement(partner.element, partner.speciesIndex);
     assert.deepEqual(options.slice(0, own.skills.length), own.skills, `${partner.id} lists its own moves first`);
     // MOVE_BODY_FIT_20261208: moves the body cannot do leave the pool; 10 still fills four slots with choice.
-    assert.ok(options.length >= 10, `${partner.id} has a full skill pool (${options.length})`);
+    // The ice pool is the smallest (14 moves); a tail-only ice partner (161) keeps 9, still a choice for every slot.
+    assert.ok(options.length >= 9, `${partner.id} has a full skill pool (${options.length})`);
     for (const id of options.slice(own.skills.length)) {
       assert.ok(isPb324MoveId(id), `${partner.id} move ${id} is PB-324`);
+      // A move of another element is only ever its signature, its second-part move, a second-element or a coverage move.
+      if (foreignAllowed(partner).includes(id)) continue;
       assert.equal(pb324Move(id).element, expectedEl, `${partner.id} (${expectedEl}) never receives off-element move ${id}`);
     }
     const kit = relayKit(partner.id);
     assert.equal(kit.moves.length, 3, `${partner.id} equips 3 skills`);
     assert.deepEqual(kit.moves.slice(0, Math.min(3, own.skills.length)), own.skills.slice(0, 3), `${partner.id} equips its own moves first`);
-    for (const id of kit.moves.filter(id => !relayOwnMoveInfo(id))) assert.equal(pb324Move(id).element, expectedEl);
+    // Equipped three: two of its card element at least; the one other may be its signature, second element or coverage.
+    const offCard = kit.moves.filter(id => !relayOwnMoveInfo(id) && pb324Move(id).element !== expectedEl);
+    assert.ok(offCard.length <= 1 && offCard.every(id => foreignAllowed(partner).includes(id)), `${partner.id} equips one move of another element at most`);
     if (own.ultimate) assert.equal(kit.ultimate, own.ultimate, `${partner.id} keeps its own ultimate`);
     else { assert.ok(isPb324MoveId(kit.ultimate)); assert.equal(pb324Move(kit.ultimate).element, expectedEl); }
     const ult = relayMove(kit.ultimate, true);
@@ -73,13 +89,42 @@ test('plant partners never fire ordnance and no pool lends a missile to another 
   for (const [element, pool] of Object.entries(RELAY_ELEMENT_KITS)) if (element !== 'physical') assert.ok(!pool.moves.includes('impactShot'), element);
 });
 
-test('element follows the partner\'s own coloured moves; Tournament partners keep their kits', () => {
-  const element = index => RELAY_ROSTER.find(p => p.speciesIndex === index).element;
-  // 花刺皇后 thorns, 曦炎巨鳥 flame, 地嘯暴龍 earth, 綻光花風妖精 flower cannons, 菌冠菇獸 spores.
-  assert.equal(element(106), 'nature'); assert.equal(element(110), 'fire'); assert.equal(element(181), 'earth');
-  assert.equal(element(175), 'nature'); assert.equal(element(60), 'nature');
-  assert.equal(element(34), 'fire'); assert.equal(element(61), 'frost'); assert.equal(element(64), 'light');
-  assert.ok(RELAY_LOADOUTS['frost-drake'].length >= 10 && RELAY_LOADOUTS['frost-drake'].every(id => pb324Move(id)?.element === 'ICE'));
+test('a partner fights as the element its card shows (Owner 2026-12-21); Tournament partners keep their kits', () => {
+  // 「每一隻角色是依照他們所分配到的招式去選擇，而不是為了地圖去變化他的招式」: 軟泥怪 (108) shows earth and casts earth,
+  // though its own spore moves once read it as nature. moveColor keeps that old reading for the auto-battle themes.
+  const partner = index => RELAY_ROSTER.find(p => p.speciesIndex === index);
+  const group = { METAL: 'physical', WOOD: 'nature', EARTH: 'earth', WATER: 'water', FIRE: 'fire', SUN: 'light', ICE: 'frost', WIND: 'storm', THUNDER: 'storm', MOON: 'shadow' };
+  for (const p of RELAY_ROSTER) {
+    const shown = speciesTaxonomy(p.speciesIndex)?.element;
+    if (!shown) continue;
+    assert.equal(p.element10, shown, `${p.id} fights as ${shown}`);
+    assert.equal(p.element, group[shown], `${p.id} arena group follows ${shown}`);
+    // 「其他的角色依此類推」: besides its card element, a partner may carry up to four moves of the one other element its
+    // own original moves show (poison moves are filed under moon); nothing else.
+    const extra = foreignAllowed(p);
+    const foreign = RELAY_LOADOUTS[p.id].filter(id => pb324Move(id)?.element !== shown);
+    assert.ok(foreign.length <= RELAY_SECOND_MOVES + RELAY_COVERAGE_MOVES + 2 && foreign.every(id => extra.includes(id)),
+      `${p.id} pool is ${shown} plus its body moves, second element and coverage`);
+    // Coverage (「參考寶可夢」): never its own element, never poison unless poison is its second element.
+    const cover = relayCoverageMoves(p.speciesIndex, shown);
+    assert.ok(cover.length >= 1 && cover.length <= RELAY_COVERAGE_MOVES, `${p.id} carries coverage`);
+    assert.ok(cover.every(id => pb324Move(id).element !== shown && (relaySecondElement(p.speciesIndex, shown) === 'POISON' || !PB324_POISON_MOVES.includes(id))), `${p.id} coverage is another element`);
+  }
+  assert.equal(partner(108).element10, 'EARTH'); assert.equal(partner(108).moveColor, 'nature');
+  // The mud monsters look like they spit poison, and their own original moves are poison: they carry the poison moves.
+  // Fire learns earth against water, as fire types learn ground moves: the counter of a card element beats its threat.
+  assert.equal(relayCounterElement('FIRE'), 'EARTH'); assert.equal(relayCounterElement('ICE'), 'MOON');
+  // 雙夾重擊 goes to the partners with two pincers, and to nobody else (Owner: 「看有那種兩隻夾子的就可以給他用」).
+  assert.deepEqual([...RELAY_PINCER_SPECIES].sort((a, b) => a - b), [80, 89, 137, 141, 191]);
+  for (const p of RELAY_ROSTER) {
+    assert.equal(RELAY_LOADOUTS[p.id].includes('pb-041'), RELAY_PINCER_SPECIES.includes(p.speciesIndex), `${p.id} pincer move`);
+    if (RELAY_PINCER_SPECIES.includes(p.speciesIndex)) assert.ok(relayKit(p.id).moves.includes('pb-041'), `${p.id} equips 雙夾重擊`);
+  }
+  for (const index of [98, 108, 120, 129]) {
+    assert.equal(relaySecondElement(index, 'EARTH'), 'POISON', `${index} second element`);
+    assert.ok(RELAY_LOADOUTS[partner(index).id].some(id => PB324_POISON_MOVES.includes(id)), `${index} carries a poison move`);
+  }
+  assert.ok(RELAY_LOADOUTS['frost-drake'].length >= 10 && RELAY_LOADOUTS['frost-drake'].filter(id => pb324Move(id)?.element !== 'ICE').every(id => foreignAllowed({ speciesIndex: 61, element10: 'ICE' }).includes(id)));
 });
 
 test('own moves take their mechanic from the style and side effects from the colour, never from stage', () => {
@@ -148,6 +193,51 @@ test('staged moves keep their tuned rules through calibration and every body cue
     if (tune.comboHits) {
       assert.ok(Math.abs(tune.comboHits.reduce((sum, hit) => sum + hit.share, 0) - 1) < 1e-9, `${id} strikes share the whole blow`);
       assert.ok(tune.comboHits.slice(1).every((hit) => hit.dt > 0), `${id} later strikes come on a beat`);
+    }
+  }
+});
+
+test('moves follow the body the sprite shows (visual review, Owner 2026-12-21: 「視覺審查每一隻的外型構造，然後再配招」)', () => {
+  // Every roster partner was looked at; its parts are on file and nothing it holds needs a part it lacks.
+  const onFile = new Set(bodyTraits.entries.map(row => row.speciesIndex));
+  const family = m => PB324_BODY_NEEDS[m.id] ?? (!m.ultimate && /砲|全彈/.test(m.nameZh ?? '') ? 'G' : /斬|劍/.test(m.nameZh ?? '') ? 'S' : null);
+  const byElement = new Map();
+  for (const p of RELAY_ROSTER) {
+    assert.ok(onFile.has(p.speciesIndex), `${p.id} has reviewed body traits`);
+    for (const id of RELAY_LOADOUTS[p.id]) assert.ok(pb324FitsBody(p.speciesIndex, id), `${p.id} can do ${id}`);
+    const kit = relaySpeciesKit(p.speciesIndex, p.element10);
+    const parts = relayBodyParts(p.speciesIndex);
+    // A partner with a body part has a signature made with one of its parts, and equips it.
+    if (parts.length && kit.signature) {
+      const f = family(pb324Move(kit.signature));
+      assert.ok(parts.includes(f) || (f === 'HK' && /[HK]/.test(pb324BodyTraits(p.speciesIndex))), `${p.id} signature uses its body (${f})`);
+      assert.ok(kit.moves.slice(0, 3).includes(kit.signature), `${p.id} equips its signature`);
+    }
+    // The part the review named first leads, whenever a move for it exists in any element.
+    const lead = pb324BodyLead(p.speciesIndex);
+    const sigFamily = kit.signature ? family(pb324Move(kit.signature)) : null;
+    if (lead && kit.signature) assert.ok(sigFamily === lead || (sigFamily === 'HK' && 'HK'.includes(lead)), `${p.id} signature uses its lead part ${lead}`);
+    // A partner with wings, a cannon, a weapon, a horn or a beak shows one of them (its own element's first, so 女武神
+    // swings her sword of light before she borrows a wind wing move); fists, tails and the like come after.
+    if (['P', 'W', 'G', 'S', 'H', 'K'].includes(parts[0])) assert.ok(['P', 'W', 'G', 'S', 'H', 'K', 'HK'].includes(sigFamily), `${p.id} shows a telling part`);
+    // No two partners of one element start with the same three (「不要每一隻的招式都完全一樣」).
+    const key = kit.moves.slice(0, 3).slice().sort().join();
+    const seen = byElement.get(p.element10) ?? new Map();
+    assert.ok(!seen.has(key), `${p.id} starts like ${seen.get(key)}`);
+    byElement.set(p.element10, seen.set(key, p.id));
+  }
+  // Fangs bite, only bodies with jaws: the bite moves need F; the sword slash needs a weapon; pincers need P.
+  for (const id of ['pb-019', 'pb-044', 'pb-094', 'pb-144', 'pb-205', 'pb-213', 'pb-297']) assert.equal(PB324_BODY_NEEDS[id], 'F', id);
+  assert.equal(PB324_BODY_NEEDS['pb-239'], 'S'); assert.equal(PB324_BODY_NEEDS['pb-041'], 'P');
+  assert.equal(pb324FitsBody(108, 'pb-205'), false, '軟泥怪 has no fangs to bite with');
+  // Borrowed moves never clash with the card element: no fire punch for a plant, no water for fire, light and dark apart.
+  assert.equal(relayMayBorrow('WOOD', 'FIRE'), false); assert.equal(relayMayBorrow('SUN', 'MOON'), false);
+  for (const p of RELAY_ROSTER) { const second = relaySecondElement(p.speciesIndex, p.element10); if (second) assert.ok(relayMayBorrow(p.element10, second), `${p.id} second element ${second}`); }
+  for (const p of RELAY_ROSTER) {
+    const kit = relaySpeciesKit(p.speciesIndex, p.element10);
+    for (const id of [kit.signature, kit.secondPart, ...kit.cover].filter(Boolean)) {
+      const element = pb324Move(id).element;
+      if (element !== p.element10) assert.ok(relayMayBorrow(p.element10, element), `${p.id} may not borrow ${id} (${element})`);
     }
   }
 });
