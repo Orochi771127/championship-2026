@@ -15,10 +15,11 @@
 // animation of the partner and one of the camera, with the same duration, so
 // there is no frame loop. It owns no game state and writes nothing.
 
-import { createSpriteMotion, showcaseFitScale } from "../juicy/spriteMotionPlayer.js";
+import { createSpriteMotion, showcaseDrawnBounds } from "../juicy/spriteMotionPlayer.js";
 import { juicyPortrait } from "../juicy/juicyArt.js";
 import { STORY_VN_SEQUENCES } from "../../data/storyVnCampaign.js";
 import { loadStoryVnMotion } from "./storyVnStage.js";
+import { STORY_HEIGHTS, storyBody, storyFieldScale, storyFieldZoom } from "./storyVnSizing.js";
 
 const SPEED = 0.26; // plate widths per second
 const DEFAULT_WALK = Object.freeze([0.76, 0.95]);
@@ -99,17 +100,31 @@ export function createStoryVnField({
     for (const entry of spots.values()) placeAt(entry.node, entry.spot.at.map(v => v / 100));
   }
 
-  async function body(target, species, { image = null, height = 0.24 } = {}) {
-    const fit = { width: box().w * 0.3, height: (layout?.height ?? box().h) * height };
+  async function body(target, species, { image = null, height = 0.24, walks = false } = {}) {
+    const shape = { w: box().w, h: layout?.height ?? box().h };
+    const fit = { width: shape.w * 0.3, height: shape.h * height };
+    // The "…"/"!" badge of a figure sits just above its head, however tall the field draws it.
+    const stands = px => target.parentElement?.style.setProperty("--npc-h", `${Math.round(px)}px`);
     if (image) {
       const img = el(doc, "img", "cm-vn-field__image"); img.alt = ""; img.src = image; img.decoding = "async"; img.draggable = false;
-      img.style.height = `${Math.round(fit.height)}px`; target.append(img); return null;
+      img.style.height = `${Math.round(fit.height)}px`; target.append(img); stands(fit.height); return null;
     }
     let motion = null;
     try { motion = species === null || species === undefined ? null : await loadMotion(species); } catch { motion = null; }
     if (disposed) return null;
     if (motion) {
-      const sprite = createSpriteMotion({ doc, motion, scale: showcaseFitScale(motion, { ...fit, maxNative: 6, minNative: 1.5 }), reducedMotion });
+      // Owner 2026-12-21: each figure used to fill its own box, so a baby stood as tall as a grown partner. One field
+      // zoom (storyFieldScale) draws every figure at its stage ratio. Reviewed species are measured on their ranch set,
+      // as on the stage (storyVnStage.js).
+      const ranch = motion.reviewed && !Object.hasOwn(STORY_HEIGHTS, species)
+        ? await loadMotion(species, { detail: false }).catch(() => motion) : motion;
+      if (disposed) return null;
+      const metrics = storyBody(species, motion, ranch);
+      const scale = storyFieldScale(motion, metrics, shape, walks);
+      // The highest drawn idle pixel, not the frame height: the field does not ground its sprites, and some sets draw
+      // their idle frames above the feet (species 52 by about 20 atlas px).
+      stands(Math.max(1, -showcaseDrawnBounds(motion, [0]).top) * scale);
+      const sprite = createSpriteMotion({ doc, motion, scale, reducedMotion });
       sprite.element.classList.add("cm-vn-field__sprite");
       target.append(sprite.element); sprite.play(STORY_VN_SEQUENCES.idle);
       return sprite;
@@ -117,7 +132,9 @@ export function createStoryVnField({
     const portrait = species === null || species === undefined ? null : portraitOf(species);
     if (portrait?.src) {
       const img = el(doc, "img", "cm-vn-field__image"); img.alt = ""; img.src = portrait.src; img.decoding = "async"; img.draggable = false;
-      img.style.height = `${Math.round(fit.height * 0.85)}px`; target.append(img);
+      // A creature whose pages did not load keeps its stage ratio (and a baby its band) on the same field zoom.
+      const tall = storyBody(species).height * storyFieldZoom(shape);
+      img.style.height = `${Math.round(tall)}px`; target.append(img); stands(tall);
     }
     return null;
   }
@@ -225,7 +242,7 @@ export function createStoryVnField({
       layer.append(walker.node);
       walker.pos = storyVnFieldClamp(start, walkBand());
       relayout();
-      walker.sprite = await body(walker.body, partnerSpecies);
+      walker.sprite = await body(walker.body, partnerSpecies, { walks: true });
       face(walker.facing);
       for (const spot of spotList) this.addSpot(spot);
       relayout();
