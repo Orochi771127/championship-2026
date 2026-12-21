@@ -106,6 +106,12 @@ const ICONS = Object.freeze({
     ["path", { d: "M12 6.6v14", fill: "none", stroke: "#ffd23f", "stroke-width": 2.4 }],
     ["path", { d: "M12 6.4C10.4 3 7 3.2 7.4 5.2c.3 1.4 2.6 1.4 4.6 1.2zM12 6.4c1.6-3.4 5-3.2 4.6-1.2-.3 1.4-2.6 1.4-4.6 1.2z", fill: "#ffd23f", "stroke-width": 1.3 }]
   ],
+  // Owner 2026-12-21: the full-land pack's land line (a hexagon of ranch land opening in gold).
+  land: [
+    ["path", { d: "M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4z", fill: "#3ddc84" }],
+    ["path", { d: "M4 13.4 12 18l8-4.6v3.2L12 21.2 4 16.6z", fill: "#a5642c", "stroke-width": 1.4 }],
+    ["path", { d: "M12 6.4 15.4 8.4v3.8L12 14.2 8.6 12.2V8.4z", fill: "#ffd23f", "stroke-width": 1.3 }]
+  ],
   // Chip families: A-class growth chips, B-class hunt cartridges, C-class bounty beacons.
   growth: [
     ["path", { d: "M9 3.4v2.6M12 3.4v2.6M15 3.4v2.6M9 18v2.6M12 18v2.6M15 18v2.6M3.4 9H6M3.4 12H6M3.4 15H6M18 9h2.6M18 12h2.6M18 15h2.6", fill: "none", "stroke-width": 1.5 }],

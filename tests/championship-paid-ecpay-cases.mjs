@@ -206,23 +206,23 @@ test('client and server agree on the paid box: same product key, the server char
   assert.match(main, /save: saveBeforeReload/, 'the save is written before the page leaves for ECPay');
 });
 
-async function purchaseRig({ identity = { isAnonymous: false, simulated: false }, choice = 'buy', saved = true, checkout = null, rows = [] } = {}) {
+async function purchaseRig({ identity = { isAnonymous: false, simulated: false }, choice = 'buy', saved = true, checkout = null, rows = [], goods = undefined } = {}) {
   const { createFounderPurchase } = await import('../src/championship/app/founderPurchase.js');
   const { FOUNDER_PAID_PACK } = await import('../src/championship/gacha/diamondRewards.js');
-  const log = { toasts: [], forms: [], checkouts: 0, account: 0, delivered: [], asked: null, slept: [] };
+  const log = { toasts: [], forms: [], checkouts: 0, account: 0, delivered: [], asked: null, slept: [], products: [], arrived: [] };
   const payments = { environment: 'stage', seller: { name: '賣家名', address: '某地址', email: 'shop@example.com' } };
   const owned = new Set();
   const element = tag => ({ tag, children: [], append(...c) { this.children.push(...c); }, submit() { log.forms.push(this); } });
   const purchase = createFounderPurchase({
-    getPayments: () => payments, product: FOUNDER_PAID_PACK,
+    getPayments: () => payments, product: FOUNDER_PAID_PACK, ...(goods ? { goods } : {}),
     service: {
       adapter: async () => ({ currentIdentity: async () => identity }),
-      startCheckout: async product => { log.checkouts += 1; assert.equal(product, 'founder:paid-v1'); return checkout; },
+      startCheckout: async product => { log.checkouts += 1; log.products.push(product); return checkout; },
       paidPurchases: async () => typeof rows === 'function' ? rows() : rows
     },
     app: { deliverPurchase: product => { if (owned.has(product)) return { ok: true, delivered: false }; owned.add(product); log.delivered.push(product); return { ok: true, delivered: true }; } },
     confirm: async dialog => { log.asked = dialog; return choice; },
-    toast: text => log.toasts.push(text), save: () => saved, openAccount: () => { log.account += 1; },
+    toast: text => log.toasts.push(text), save: () => saved, openAccount: () => { log.account += 1; }, onDelivered: list => log.arrived.push(list),
     doc: { createElement: element, body: { append() {} } }, sleep: async ms => { log.slept.push(ms); }
   });
   return { purchase, log };
@@ -281,4 +281,43 @@ test('client: goods come once, only from paid rows of this environment; a return
   assert.equal(never.log.toasts.length, 1, 'the player is told it is still being confirmed');
   const offline = await purchaseRig({ rows: () => { throw new Error('offline'); } });
   assert.equal((await offline.purchase.collect()).delivered, false);
+});
+
+test('client: the full-land pack (Owner 2026-12-21, NT$599) has its own sheet, refuses a full ranch, and arrives with the founder box', async () => {
+  const { founderGoods, landGoods } = await import('../src/championship/app/founderPurchase.js');
+  const { FOUNDER_PAID_PACK, LAND_FULL_PACK } = await import('../src/championship/gacha/diamondRewards.js');
+  assert.equal(LAND_FULL_PACK.priceTwd, 599);
+  assert.equal(ECPAY_PRODUCTS[LAND_FULL_PACK.product].amount, LAND_FULL_PACK.priceTwd, 'the client and the server name one price');
+  let pack = { before: 40, after: 100, memoryG: 48, available: true };
+  const goods = key => (key === FOUNDER_PAID_PACK.product ? founderGoods(FOUNDER_PAID_PACK) : key === LAND_FULL_PACK.product ? landGoods(LAND_FULL_PACK, pack) : null);
+  const asked = await purchaseRig({ choice: 'cancel', goods });
+  assert.equal(await asked.purchase.buy(LAND_FULL_PACK.product), 'CANCELLED');
+  assert.equal(asked.log.asked.title, '牧場全開禮包');
+  for (const words of ['NT$599', '40 → 100', '+48G', '七日', '18', '賣家名']) assert.ok(asked.log.asked.message.includes(words), words);
+  const bought = await purchaseRig({ goods, checkout: STAGE_FORM });
+  assert.equal(await bought.purchase.buy(LAND_FULL_PACK.product), 'LEFT_FOR_ECPAY');
+  assert.deepEqual(bought.log.products, ['land:full-v1'], 'the checkout is asked for the land pack');
+  assert.equal(await bought.purchase.buy('land:other'), 'UNKNOWN_PRODUCT');
+  pack = { before: 100, after: 100, memoryG: 0, available: false };
+  const full = await purchaseRig({ goods, checkout: STAGE_FORM });
+  assert.equal(await full.purchase.buy(LAND_FULL_PACK.product), 'NOT_AVAILABLE');
+  assert.equal(full.log.asked, null, 'no sheet for land already open');
+  assert.equal(full.log.checkouts, 0);
+  const both = await purchaseRig({ goods, rows: [{ product_key: 'founder:paid-v1', environment: 'stage' }, { product_key: 'land:full-v1', environment: 'stage' }] });
+  assert.equal((await both.purchase.collect()).delivered, true);
+  assert.deepEqual(both.log.delivered, ['founder:paid-v1', 'land:full-v1']);
+  assert.deepEqual(both.log.arrived, [['founder:paid-v1', 'land:full-v1']], 'the page learns which goods arrived (for their card\'s effect)');
+  assert.ok(both.log.toasts[0].includes('創始禮盒已送達') && both.log.toasts[0].includes('牧場全開'), both.log.toasts[0]);
+});
+
+test('client: the shop card and the land board carry the land pack (card, buy key, the wave on the first open after it)', () => {
+  const view = readFileSync(new URL('../src/championship/app/cyberGachaView.js', import.meta.url), 'utf8');
+  assert.match(view, /function paintLandPack\(pack\)/);
+  assert.match(view, /uiText\("NT\$\{n\} 購買", \{ n: pack\.priceTwd \}\)/, 'the land card names its own price');
+  assert.match(view, /intents\.buyLandPack\?\.\(\)/, 'buying leaves for the card page, never a gacha action');
+  const board = readFileSync(new URL('../src/championship/app/hexWorldEditor.js', import.meta.url), 'utf8');
+  assert.match(board, /expansion\?\.paid && expansion\.serial > shownLandExpansion/);
+  const main = readFileSync(new URL('../src/championship/app/main.js', import.meta.url), 'utf8');
+  assert.match(main, /buyLandPack: \(\) => buyLandPack\(\)/);
+  assert.match(main, /requestArcadeFx\([^\n]*'levelup'\)/, 'the goods arrive with a burst and a sound');
 });

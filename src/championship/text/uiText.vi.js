@@ -2652,5 +2652,12 @@ export const TEXT_VI = Object.freeze({
   "付款頁面開不起來，請稍後再試。": "Không mở được trang thanh toán. Hãy thử lại sau.",
   "刷卡付款・付款後送達": "Trả bằng thẻ · nhận sau khi thanh toán",
   "內容：{list}": "Gồm: {list}",
-  "賣家：{who}": "Người bán: {who}"
+  "賣家：{who}": "Người bán: {who}",
+  "牧場全開禮包": "Gói mở toàn bộ đất trại",
+  "牧場土地開到 100 格": "Mở đất trại đến 100 ô",
+  "牧場土地 {before} → {after} 格": "Đất trại {before} → {after} ô",
+  "記憶卡容量 +{g}G": "Thẻ nhớ +{g} G",
+  "牧場土地已經全開。": "Đất trại đã mở hết.",
+  "已全開": "Đã mở hết",
+  "牧場全開！土地 100 格。": "Trại mở hết! 100 ô đất."
 });

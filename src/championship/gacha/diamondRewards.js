@@ -47,6 +47,15 @@ export const FOUNDER_PAID_PACK = deepFreeze({
   frame: "FOUNDER_GOLD"
 });
 
+// Owner 2026-12-21: the full-land pack (NT$599) opens every land step still closed (up to 100
+// cells) in one go, so the hunt memory card grows with them (+8 G a step). Once per account;
+// diamonds still open land one step at a time.
+export const LAND_FULL_PACK = deepFreeze({
+  key: "land:full-v1",
+  product: "land:full-v1",
+  priceTwd: 599
+});
+
 export const diamondRewardKey = Object.freeze({
   story: (chapterId) => `dia:story:${chapterId}`,
   rank: (rank) => `dia:rank:${rank}`,

@@ -120,7 +120,7 @@ function assertApplication(app) {
  *   cage layout, a Database rename -- so the app can autosave. Presentation
  *   wiring only: the source still writes nothing itself.
  */
-export function createGateHuntPresentationSource(app, { onCommitted = null, getHuntViewportLayout = null, buyFounderPack = null } = {}) {
+export function createGateHuntPresentationSource(app, { onCommitted = null, getHuntViewportLayout = null, buyFounderPack = null, buyLandPack = null } = {}) {
   assertApplication(app);
   const huntViewportBinding = createHuntViewportBinding(getHuntViewportLayout);
   const committed = (reason) => { try { onCommitted?.(reason); } catch { /* an observer must not break the intent */ } };
@@ -593,6 +593,7 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
     },
     /** The founder box on sale: the page asks, saves and leaves for the card form (main.js). */
     buyFounderPack() { return buyFounderPack?.() ?? null; },
+    buyLandPack() { return buyLandPack?.() ?? null; },
     selectGate(gateId) {
       if (app.getSelectedGateId() === gateId) return currentFrame;
       app.selectGate(gateId,tutorial()?.checkpoint);

@@ -103,8 +103,8 @@ import { createLoadProgressView, observeLoadActivity } from './loadProgress.js';
 import { mountPortraitFrame } from './portraitFrame.js';
 import { createHuntLayoutResolver } from './huntLayoutResolver.js';
 import { showChoiceDialog, isChoiceDialogOpen } from './uiDialog.js';
-import { FOUNDER_PAID_PACK } from '../gacha/diamondRewards.js';
-import { PURCHASE_TRADE_NO, createFounderPurchase } from './founderPurchase.js';
+import { FOUNDER_PAID_PACK, LAND_FULL_PACK } from '../gacha/diamondRewards.js';
+import { PURCHASE_TRADE_NO, createFounderPurchase, founderGoods, landGoods } from './founderPurchase.js';
 import { openRanchBackpack } from './ranchBackpack.js';
 import { RANCH_JOURNAL_OPEN_EVENT } from './ranchDiscoveryJournal.js';
 // Story theater (Owner 2026-10-28): the rift chapters over the live ranch.
@@ -3683,7 +3683,7 @@ async function openGameplay({ beforeFirstMount = null } = {}) {
   autosave = createAutosaveScheduler({ route: () => (isChoiceDialogOpen() ? null : safeSaveRoute()), onChange: () => refreshStatusBar() });
   // A purchase, a confirmed cage layout or a Database rename asks for a save.
   expeditionSource = createGateHuntPresentationSource(app, { onCommitted: (reason) => autosave?.request(reason),
-    getHuntViewportLayout: () => huntLayout.getLayout(app.getHuntRuntime()), buyFounderPack: () => buyFounderPack() });
+    getHuntViewportLayout: () => huntLayout.getLayout(app.getHuntRuntime()), buyFounderPack: () => buyFounderPack(), buyLandPack: () => buyLandPack() });
   startFounderSale();
 
   // One subscription repaints the mounted view; a screen change swaps it.
@@ -4680,7 +4680,7 @@ function onlineService() {
     onAttention: reason => { if (reason === 'CONFLICT') void showPlayedElsewhere(); else showGameToast(onlineText('reasonSIGNED_OUT'), 6000); } });
   return cloudService;
 }
-// ---- Paid goods (Owner 2026-12-21, choice A): the founder box (NT$199) through ECPay (founderPurchase.js) ----
+// ---- Paid goods (Owner 2026-12-21): the founder box (NT$199) and the full-land pack (NT$599) through ECPay (founderPurchase.js) ----
 // ECPay sends the player back with ?purchase=<trade>; it only says "look now and wait a little".
 const PURCHASE_RETURN = (() => {
   try {
@@ -4700,13 +4700,25 @@ function openPayments() {
 }
 function purchases() {
   founderPurchase ??= createFounderPurchase({ getPayments: openPayments, service: onlineService(), app, product: FOUNDER_PAID_PACK,
-    confirm: showChoiceDialog, toast: showGameToast, save: saveBeforeReload, onDelivered: () => autosave?.request('purchase'),
+    goods: key => (key === FOUNDER_PAID_PACK.product ? founderGoods(FOUNDER_PAID_PACK)
+      : key === LAND_FULL_PACK.product ? landGoods(LAND_FULL_PACK, app.getLandPack?.()) : null),
+    confirm: showChoiceDialog, toast: showGameToast, save: saveBeforeReload,
+    // The goods arrive with the shop's own level-up burst and sound on their card (the page body off the shop).
+    onDelivered: products => {
+      autosave?.request('purchase');
+      const card = products?.includes(LAND_FULL_PACK.product) ? '.cm-gacha__land-pack' : '.cm-gacha__founder:not(.cm-gacha__land-pack)';
+      requestArcadeFx(document.querySelector(`${card}:not([hidden])`) ?? document.body, 'levelup');
+    },
     openAccount: () => openSettings(document.querySelector('.cm-toolbar__cell[data-menu-id="SYSTEM"]'), 'data') });
   return founderPurchase;
 }
 async function buyFounderPack() {
   if (!openPayments() || refusedByLostStage()) return;
-  await purchases().buy();
+  await purchases().buy(FOUNDER_PAID_PACK.product);
+}
+async function buyLandPack() {
+  if (!openPayments() || refusedByLostStage()) return;
+  await purchases().buy(LAND_FULL_PACK.product);
 }
 /** Opens the sale on the box and delivers what the account already paid for (on return, and on every sign-in). */
 function startFounderSale() {

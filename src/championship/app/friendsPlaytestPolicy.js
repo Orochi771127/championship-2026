@@ -83,6 +83,15 @@ export function purchaseTestRanchRow(wallet, row, price = 1000) {
   return {ok:true,state:normalizeFriendsPlaytestState({...state,diamonds:state.diamonds-price,purchases:[...state.purchases,row]}),receipt:Object.freeze({row,amount:price,currency:'TEST_DIAMONDS',idempotencyKey:`friends-playtest:ranch-row:${row}`,testOnly:true})};
 }
 
+// The full-land pack (paid outside the game): every row given is opened at no diamond cost.
+export function grantTestRanchRows(wallet, rows) {
+  const state = normalizeFriendsPlaytestState(wallet);
+  if (!state) return {ok:false,reason:'NO_DIAMOND_WALLET',state};
+  if (!Array.isArray(rows) || rows.some(row => !Number.isInteger(row) || row < 2 || row >= 10)) return {ok:false,reason:'INVALID_TEST_ROW',state};
+  const added = rows.filter((row, i) => !state.purchases.includes(row) && rows.indexOf(row) === i);
+  return {ok:true,added,state:normalizeFriendsPlaytestState({...state,purchases:[...state.purchases,...added]})};
+}
+
 // Existing saves retain their wallet. Version2 records normalization only;
 // the larger 2026-10-19 grant is exclusively applied by the new-save path.
 export function migrateFriendsPlaytestDiamonds(value, policy = FRIENDS_PLAYTEST_POLICY) {

@@ -20,6 +20,8 @@ import { GACHA_TICKET_ART, gachaCurrencyImage, gachaIcon, gachaKindIconName, gac
 import { GACHA_CAPSULE_RADIUS, crankTurn, settleCapsules, simulateTumble } from "./cyberGachaPhysics.js";
 import { GACHA_PERSONALITY_CHOICES, GACHA_AUTOMATION_SHARE, gachaChipEffectLines, gachaChipTiming, gachaMetalEffectLines } from "../gacha/cyberGacha.js";
 import { automationEffectLines, automationTiming, coreRunSeconds, formatRunClock } from "../gacha/ranchAutomation.js";
+// The hunt memory card's own shop icon (32 G), for the full-land pack's memory line.
+const MEMORY_CARD_ART = "assets/production/items/hunt-tools-r1/tool-50_160.webp";
 import { cageName, personalityName, raisingDisplayName, speciesName, speciesNameForId, specialSkillName } from "../text/zhHant.js";
 import { SKILL_SCROLL_SLOTS, getPassiveSkillII, scrollCanHold, skillScrollCategory } from "../gacha/skillScrolls.js";
 
@@ -440,7 +442,10 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
   const boxPane = element("div", "cm-gacha__pane cm-gacha__pane--box");
   const rewardsCard = element("section", "cm-gacha__rewards");
   const founderCard = element("section", "cm-gacha__founder");
-  boxPane.append(rewardsCard, founderCard);
+  // Owner 2026-12-21: the full-land pack, beside the founder box where payments are open.
+  const landCard = element("section", "cm-gacha__founder cm-gacha__land-pack");
+  landCard.hidden = true;
+  boxPane.append(rewardsCard, founderCard, landCard);
   let bagSelection = null;
   let partnerSelection = null;
   let personalitySelection = null;
@@ -1064,6 +1069,7 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     });
     rewardsCard.append(list, claim);
 
+    paintLandPack(frame.landPack ?? null);
     const founder = frame.founder;
     founderCard.hidden = !founder;
     if (!founder) return;
@@ -1109,6 +1115,36 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     });
     copy.append(title, element("span", "cm-gacha__founder-tag", uiText("固定內容・零隨機")), contents, state, take);
     founderCard.replaceChildren(art, copy);
+  }
+
+  /** The full-land pack: the land now and after, the memory card it adds, one buy key (never a gacha action). */
+  function paintLandPack(pack) {
+    landCard.hidden = !pack;
+    if (!pack) return;
+    landCard.dataset.state = pack.owned ? "claimed" : pack.full ? "full" : "ready";
+    const art = image(pack.art, "cm-gacha__founder-art", uiText("牧場全開禮包"));
+    const copy = element("div", "cm-gacha__founder-copy");
+    const title = element("h3", "cm-gacha__founder-title");
+    title.append(gachaIcon("land", "cm-gacha__founder-crown"), element("span", "", uiText("牧場全開禮包")));
+    const contents = element("ul", "cm-gacha__founder-items");
+    const landLine = element("li", "");
+    landLine.append(gachaIcon("land", "cm-gacha__founder-icon"), element("span", "",
+      pack.before === null ? uiText("牧場土地開到 100 格") : uiText("牧場土地 {before} → {after} 格", { before: pack.before, after: pack.after })));
+    contents.append(landLine);
+    if (pack.memoryG > 0) {
+      const memoryLine = element("li", "");
+      memoryLine.append(image(MEMORY_CARD_ART, "cm-gacha__founder-icon"), element("span", "", uiText("記憶卡容量 +{g}G", { g: pack.memoryG })));
+      contents.append(memoryLine);
+    }
+    const state = element("p", "cm-gacha__plate cm-gacha__note",
+      uiText(pack.owned ? "已擁有，感謝支持！" : pack.full ? "牧場土地已經全開。" : "刷卡付款・付款後送達"));
+    const label = pack.owned ? uiText("已擁有") : pack.full ? uiText("已全開") : uiText("NT${n} 購買", { n: pack.priceTwd });
+    const take = key("cm-gacha__action cm-gacha__action--primary cm-gacha__founder-claim", label, gachaIcon("land", "cm-gacha-key__icon"));
+    take.disabled = !pack.available;
+    take.dataset.sale = "open";
+    take.addEventListener("click", () => { returnFocus = take; again = null; void intents.buyLandPack?.(); });
+    copy.append(title, element("span", "cm-gacha__founder-tag", uiText("固定內容・零隨機")), contents, state, take);
+    landCard.replaceChildren(art, copy);
   }
 
   function paintBag(frame) {

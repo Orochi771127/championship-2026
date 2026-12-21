@@ -2426,5 +2426,12 @@ export const TEXT_EN = Object.freeze({
   "付款頁面開不起來，請稍後再試。": "The payment page won't open. Try again later.",
   "刷卡付款・付款後送達": "Card payment · delivered once paid",
   "內容：{list}": "Contents: {list}",
-  "賣家：{who}": "Seller: {who}"
+  "賣家：{who}": "Seller: {who}",
+  "牧場全開禮包": "Full Ranch Land Pack",
+  "牧場土地開到 100 格": "Ranch land opened to 100 hexes",
+  "牧場土地 {before} → {after} 格": "Ranch land {before} → {after} hexes",
+  "記憶卡容量 +{g}G": "Memory card +{g} G",
+  "牧場土地已經全開。": "Your ranch land is already fully open.",
+  "已全開": "Fully open",
+  "牧場全開！土地 100 格。": "Ranch fully open! 100 hexes of land."
 });
