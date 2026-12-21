@@ -774,6 +774,33 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
     return ok;
   }
 
+  // The field's LAND voice describes the surface, even on a miss.
+  // This dry attack and short, falling noise tail belong to the body.
+  const strokes = new Map();
+  function playBossStroke({ shape, move, release = false, pan = 0 }) {
+    const take = strokes.get(move) ?? 0;
+    const rate = [1, .93, 1.07][take];
+    const deep = shape === 'ALL' || shape === 'FEET' || shape === 'CHASE' || shape === 'BREACH';
+    const wet = shape === 'UNDERTOW' || shape === 'TRAIL' || shape === 'TAIL' || shape === 'BREACH';
+    const edge = wet ? 1760 : deep ? 1250 : 2280;
+    const played = admitVoice(release ? 'boss:release' : 'boss:'+move, .014, (graph, t, duck) => {
+      if (release) return noise(graph, { at:t, a:.085, h:.008, r:.057, peak:.21*duck,
+        f0:480, f1:edge*rate, q:.74, rate, pan });
+      // The two look-ahead compressors together cost most of a 60 Hz frame.
+      // Route just the short, gain-limited transient to the same SFX bus
+      // before the master's zero-lookahead peak guard. Keep the tail wet.
+      const direct = { context:graph.context, mix:resolveOutput().destination };
+      const strength = (deep ? 1.1 : 1) * duck;
+      subPunch(direct, { at:t, f0:192*rate, f1:54, duration:.09, peak:.17*strength, click:.15*strength, pan });
+      noise(direct, { at:t, a:.001, h:.012, r:.087, peak:.42*strength,
+        f0:edge*rate, f1:620, q:.68, rate, pan });
+      return noise(graph, { at:t+.012, a:.008, h:.017, r:deep ? .255 : wet ? .21 : .15, peak:.23*strength,
+        f0:wet?3200:1330, f1:390, q:.58, rate, pan });
+    });
+    if (played && !release) strokes.set(move, (take+1)%3);
+    return played;
+  }
+
   /** Phase 3: Arcade fighting-game 3-layer impact punch (light / medium / heavy / crit / super / resist / guard / parry / break / clash). */
   function playImpact({
     amount = 16, tier = null, archetype = null, effectiveness = "neutral", guarded = false, parry = false,
@@ -1015,6 +1042,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
     quiet(null);
     disposed = true;
     voiceEnds.length = 0;
+    strokes.clear();
     lastByKey.clear();
     try { laser?.a.stop(); laser?.b.stop(); } catch { /* already stopped */ }
     laser = null;
@@ -1032,6 +1060,7 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
     playCue,
     playWindup,
     playMove,
+    playBossStroke,
     playImpact,
     playDropPick,
     setLaser,

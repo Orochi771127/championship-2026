@@ -6,6 +6,7 @@ import { createBossMat } from './dataArenaBossMat.js';
 import { breathAngle } from './dataArenaBossView.js';
 import { createUltimate, ultimatePose } from './dataArenaBossUltimate.js';
 import { createPbPartLibrary } from './dataArenaPbPartLibrary.js';
+import { createPbPixelBrush } from './dataArenaPbPixelBrush.js';
 import { court, courtRatio, bossWet, rimReach as reach, bossContains } from '../../modes/dataArena/dataArenaBossFight.js';
 
 // Move ids are preload keys for the shared PB library, never attacks given to
@@ -109,7 +110,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
   for (const id of bossArtSources(field)) library.prepare(id);
   const limit=rich && !reducedMotion ? 48 : 32;
   let used=0, count=0, peak=0, stands=0, player, disposed=false, reward=null, foot=null, contacts=0;
-  let riseTexture, original, ambient=0, hit=null, block=null;
+  let riseTexture, original, ambient=0, hit=null, block=null, wound=null;
   const opacity=a=>a<.36?.25:a<.76?.5:1;
   const air=(key,x,y,scale,alpha,rotation=0,phase=0)=>{
     if (!key || alpha<=.02) return;
@@ -180,7 +181,8 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
     count++;
     stands++;
   }
-  const g={mat,part,air,wall,stand:standingPart,show,relief,under,ultimate,rich:limit===48,still:reducedMotion};
+  // ink: the pixel brush the 3-6 basalt and rockfall are cut with (Owner 2026-12-21, see createCalderaArt).
+  const g={mat,part,air,wall,stand:standingPart,show,relief,under,ink:createPbPixelBrush(floor),ultimate,rich:limit===48,still:reducedMotion};
   return {
     // Restore before the reviewed controller samples even a held cel. Never
     // modify an atlas frame or give ownership of its source to the crop.
@@ -234,7 +236,10 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       if(event.type==='BOSS_BEAT' && event.beat==='BLOCK') block={time,angle:event.angle};
       if (event.type==='PERFECT_DODGE') reward={time};
       if (event.type==='BOSS_BEAT' && event.beat==='STEP') foot={...event,time};
-      if (event.type==='PLAYER_HIT' && event.source==='BOSS_AREA' && !event.guarded) contacts++;
+      if (event.type==='PLAYER_HIT' && event.source==='BOSS_AREA' && !event.guarded && event.amount>0) {
+        contacts++;
+        wound={time, side:event.x<event.fromX?-1:1, shape:state?.impact?.shape, heavy:state?.impact?.shape==='ALL'};
+      }
     },
     pose(sprite,state,body) {
       if(field===lampField) return lampPose(sprite,state,reducedMotion);
@@ -296,6 +301,34 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       const w=battle.warning??battle.impact, move=row.moves[w?.shape], kit=move?.kit??row.kit;
       relief?.reset();
       const sweep=w?.shape==='ALL' && battle.action!=='DOWN';
+      // Reserve these stamps before the optional scenery spends the pool.
+      // The contact cel (2/6) and the fragments share the struck body's anchor.
+      if (wound && time-wound.time>=.28) wound=null;
+      if (wound) {
+        const t=clamp((time-wound.time)/.28), sign=wound.side;
+        const x=wound.x??=partnerWaist?.waistX??partner.x;
+        const y=wound.y??=partnerWaist?.waistY??partner.y-30;
+        const phase=.36+.64*t;
+        // The outer ranks of a wave may roll on for several more frames.
+        // Put its first crest under the feet actually struck, behind the body.
+        if (!reducedMotion && t<.86) {
+          const crest=row.kit===lava ? 'boss-caldera/vent0'
+            : row.kit===sea ? 'boss-tide/geyser0'
+            : row.kit===oathKit && wound.heavy ? 'boss-oath/pillar0'
+            : row.kit===spearKit && wound.shape==='DISC' ? 'boss-spear/wingbeat'
+            : null;
+          if (crest) {
+            const foot=wound.foot??=partner.y;
+            part(crest,.39+.6*t,x+sign*ease(t)*45,foot+22,sign*3,1-t,foot-1);
+          }
+        }
+        part(reducedMotion?'boss-common/hit0':'boss-common/hit1',phase,x,y,sign*3,1-t,3100);
+        if(!reducedMotion) {
+          const dx=sign*((wound.heavy?65:46)+68*ease(t));
+          part('boss-common/fleck0',phase,x+dx,y-12-132*t*(1-t),sign*3,1-t*t,3101);
+          part('boss-common/fleck0',phase,x-dx*.8,y+9+46*t*t,-sign*3,1-t*t,3101);
+        }
+      }
       if(field===lampField) {
         if(backdrop) backdrop.tint=battle.action==='DOWN'||sweep?0xffffff:[0xffffff,0x9c9abb,0x393552][battle.phase-1];
         lampLife(g,body,time,hit,block);
@@ -321,6 +354,12 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       }
       if (w && battle.action!=='DOWN') {
         const age=battle.warning ? -battle.left : w.age;
+        // Distance along the locked tell, never a change of aim or hit area.
+        // Keep the landing plane still once the victim starts recoiling.
+        if (age<=0 || g.castSerial!==w.serial) {
+          g.castSerial=w.serial;
+          g.contactDepth=(partner.x-w.x)*Math.cos(w.aim)+(partner.y-w.y)*Math.sin(w.aim);
+        }
         g.warning=w;
         move.draw(g,kit,w,age);
       }
@@ -359,7 +398,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       disposed=true;
       if (backdrop) backdrop.tint=0xffffff;
       riseTexture?.destroy(false);
-      original=riseTexture=null;
+      original=riseTexture=wound=hit=block=null;
       for(const tex of cuts) tex?.destroy(false);
       ultimate.dispose();
       mat?.dispose();
@@ -705,8 +744,11 @@ function whip(g,w,end,speed,alpha,age) {
 }
 
 function tail(g,k,w,age) {
-  const u=clamp((age+.23)/.42), a0=w.aim-w.arc/2;
-  const end=a0+w.arc*(g.still ? .5:u*u*(3-2*u)), fade=clamp(1-age/.48);
+  // The drawn whip trails its leading angle by .62*u² at radius u.
+  const reachRatio=clamp((g.contactDepth-30)/Math.max(1,Math.min(w.outer,reach(w,w.aim))-66));
+  const u=clamp((age+.21)/.42), a0=w.aim-w.arc/2;
+  const bend=g.still?0:.62*reachRatio**2*4*u*(1-u);
+  const end=a0+w.arc*(g.still ? .5:u*u*(3-2*u))+bend, fade=clamp(1-age/.48);
   const n=g.rich?12:9;
   for(let i=0;i<n;i++) {
     const a=a0+w.arc*(i+.5)/n, edge=Math.min(w.outer,reach(w,a));
@@ -784,11 +826,54 @@ function createCalderaArt(PIXI,ground,objects,library) {
     slots.push(sprite);
     return sprite;
   }
+  // Owner 2026-12-21 (「3-6的王本來踏地然後會有那個石頭跑出來…我本來很喜歡那個石頭耶」, 「恢復當時那版」, the new
+  // eruption parts 「看起來很雜亂」): the heaved basalt and the rockfall fragments are the faceted stone of the
+  // second round (ddf6961ac) again, cut on the pixel brush. Only these two are painted here; the footprint stays a part.
+  function make(parent,label,paint) {
+    const node=new PIXI.Graphics();
+    node.label=label;
+    paint(createPbPixelBrush(node));
+    parent.addChild(node);
+    node.visible=false;
+    slots.push(node);
+    return node;
+  }
+  const slabs=Array.from({length:27},(_,i)=>make(objects,'heaved basalt',ink=>{
+    // Break the slab diagonally, then split the cap and exposed face.
+    const lip=7+(i*19)%38, tilt=3+(i*13)%42, notch=(i*11)%30-20;
+    const face=(color,...points)=>ink.poly(points).fill(color);
+    face(0x211829,-47,0,-42,-38,-52+tilt,-79,lip,-100,54+tilt,-88,49+tilt,-54,44,-27,50,-5,25,3);
+    face(0x423349,-39,-9,-34,-43,-46+tilt,-74,16,-66,14,-39,-3,-12);
+    face(0x705766,-39+tilt,-71,8,-64,-18,-52,-34,-21);
+    face(0x342739,17,-61,48+tilt,-82,40+tilt,-55,37,-37,12,-14,-5,-8);
+    face(0x604d60,21,-54,41+tilt,-72,38,-51,7,-27);
+    face(0xab8580,-47+tilt,-78,lip,-96,48+tilt,-87,15,-62,notch,-69);
+    face(0xe5bd98,-43+tilt,-78,lip,-96,48+tilt,-87,lip,-85,notch,-74);
+    face(0xffedbf,-46+tilt,-79,lip,-99,lip+22,-92,lip,-92);
+    face(0x2b1f32,lip,-97,lip-15,-83,lip-6,-83,notch,-66,lip+4,-85,lip-4,-85);
+    face(0x967777,-43,-4,-25,-22,-9,-25,-28,-13);
+    face(0x160f26,-29,-2,2,-17,15,-9,39,-24,28,0);
+    if(i%3!==1) {
+      face(0x251d30,-57,0,-53,-26,-35,-38,-21,-30,-18,-2);
+      face(0x755867,-51,-25,-35,-36,-24,-30,-36,-21);
+      face(0xce9b89,-51,-25,-35,-36,-29,-33);
+    }
+  }));
+  const chunks=Array.from({length:12},(_,i)=>make(objects,'bomb fragment',ink=>{
+    const r=[32,15,24,38,20,11][i%6], u=i%2?.52:.15;
+    const facet=(color,...pts)=>ink.poly(pts.map(v=>v*r)).fill(color);
+    facet(0x281827,-1,-.38,-u,-1,.61,-.82,1,.22,.36,.89,-.68,.69);
+    facet(0x664453,-.84,-.32,-u,-.87,.63,-.64,.25,.38,-.53,.56);
+    facet(0x996052,-.82,-.34,-u,-.91,.54,-.66,.16,-.14);
+    facet(0xffb351,-.83,-.32,-u,-.93,.62,-.7,-u,-.65);
+    facet(0x412c40,.14,-.09,.61,-.64,.83,.2,.28,.74,-.44,.59);
+    facet(0xffe398,-.83,-.38,-u,-.91,-u,-.71);
+  }));
   return {
     columns:0,
     print:slot(ground,'three talons'),
-    slabs:Array.from({length:27},()=>slot(objects,'heaved basalt')),
-    chunks:Array.from({length:12},()=>slot(objects,'bomb fragment')),
+    slabs,
+    chunks,
     pose(s,key,f,sign=1) {
       const cel=library.frame('boss-caldera',key,f/6);
       if(!cel) return;
@@ -799,7 +884,7 @@ function createCalderaArt(PIXI,ground,objects,library) {
       s.scaleY=s.texture.height;
     },
     reset(){for(const node of slots) node.visible=false;this.columns=0;},
-    dispose(){for(const node of slots) node.destroy();slots.length=0;}
+    dispose(){for(const node of slots) node.destroy();slots.length=slabs.length=chunks.length=0;}
   };
 }
 
@@ -883,8 +968,17 @@ function stomp(g,k,w) {
         if(courtRatio(base.x,base.y)>1) continue;
         const h=snap(band.height*(i?1.25:1)*rise*(1+.13*Math.sin(4*j+row)));
         const slab=g.relief.slabs[band.start+j];
-        const f=g.still?2:elapsed<.04?1:age<.23?2:age<.32?3:age<.4?4:5;
-        g.relief.pose(slab,'slab'+(row*2+i),f,Math.cos(a)<0?-1:1);
+        const width=1+.17*Math.sin(j*13.98+row*4);
+        slab.scale.set(Math.cos(a)<0?-width:width,h/102);
+        slab.tint=age<.1?0xffffff:row===2?0x9caed0:row?0xbdd0df:0xe4ecff;
+        if(!row && age<.12) {
+          const u=1-(age/.12)**2;
+          const x=base.x,y=base.y;
+          g.ink.poly([x-89,y-19,x+13,y-28,x+94,y+6,x+4,y+25,x-68,y+8])
+            .fill({color:0xff7719,alpha:.94*u});
+          g.ink.poly([x-71,y-6,x+43,y-19,x+71,y+3,x+10,y+19])
+            .fill({color:0xffec95,alpha:u});
+        }
         const cover=base.y>=g.body.y && Math.abs(base.x-g.body.x)<(i?194:128) && base.y-g.body.y<h+25;
         g.show(slab,base.x,base.y,fade*(cover?.23:1),base.y,h);
         if(slab.visible) g.relief.columns++;
@@ -915,13 +1009,13 @@ function fireWave(g,k,w) {
 function fireBreath(g,k,w) {
   const angle=breathAngle(w);
   if(!w.parts.at(-1).done) {
-    const t=clamp((w.clock-w.parts[0].at+.55)/.49);
+    const t=clamp((w.clock-w.parts[0].at+.32)/.32);
     const start=g.waist?.muzzle??at({x:w.x,y:w.y-135},angle,80);
     const rear=Math.sin(angle)<-.38;
     const end=at(w,angle,Math.min(w.radius-59,reach(w,angle)-46));
     const dx=end.x-start.x,dy=end.y-start.y;
     const heading=Math.atan2(dy,dx);
-    const front=1-(1-t)**2;
+    const front=t**3;
     g.part(k.orb,clamp(w.clock),start.x,start.y,1,.94,rear?null:w.y+1);
     for(let i=0;i<11 && t>0;i++) {
       const f=i/10, u=f*front;
@@ -947,6 +1041,44 @@ function fireBreath(g,k,w) {
   }
 }
 
+// Second-round rockfall (ddf6961ac), restored with the basalt (Owner 2026-12-21). The wave starts on the first frame
+// of contact; the ash stays close to the ground while the pale underside of the lifted crust catches light.
+function rockShock(g,p,age,radius) {
+  if(age<0 || age>=.3) return;
+  const t=age/.3, r=radius*(g.still?.9:.38+.67*ease(t*1.7));
+  const a=(1-t)**2;
+  if(age<.12) {
+    g.ink.ellipse(p.x,p.y,r*.86,r*.47).stroke({color:0xffedbf,width:21,alpha:a});
+    g.ink.ellipse(p.x,p.y,r*.72,r*.36).fill({color:0xffffed,alpha:1-ease(age/.12)});
+  }
+  for(let i=0;i<13;i++) {
+    const angle=i*tau/13;
+    const edge=r*(1+.1*Math.sin(i*8));
+    const x=p.x+edge*Math.cos(angle),y=p.y+edge*.59*Math.sin(angle);
+    const w=radius*(.135+.037*Math.cos(i*5))*(1+t);
+    g.ink.ellipse(x,y,w,w*.41).fill({color:0xb8acac,alpha:.94*a});
+    g.ink.ellipse(x,y-w*.24,w*.85,w*.18).fill({color:0xfff5d3,alpha:a});
+  }
+}
+function splitBomb(g,p,age) {
+  if(age>=.16) return;
+  const t=age/.16, u=g.still?.34:ease(t);
+  // Tear the last airborne fireball open above the ash. Its white interior
+  // shows between the six faces, then only the tumbling rock remains.
+  for(let i=-3;i<=3;i++) {
+    const side=i/3, x=p.x+side*(21+97*u);
+    const y=p.y-14-41*u*(1-side*side);
+    const height=(94+24*Math.sin(i*5.1)-37*side*side)*(1-.57*t);
+    const tip=side*(46+30*u)+11*Math.cos(i);
+    const flame=(scale,color)=>{
+      const w=32*scale*(1-.75*t), h=height*scale, dx=tip*scale;
+      g.ink.poly([x-w,y,x-w+dx*.38,y-h*.55,x+dx*.49,y-h*.47,
+        x+dx,y-h,x+w+dx*.76,y-h*.44,x+w,y+4,x,y+11]).fill({color,alpha:1-t*t});
+    };
+    flame(1.13,0xe14212);flame(1,0xff9517);flame(.79,0xffdf3d);flame(.58,0xffffda);
+  }
+}
+
 function rockfall(g,k,w,age) {
   for(const [index,p] of w.centres.entries()) {
     if(age<0) {
@@ -959,8 +1091,8 @@ function rockfall(g,k,w,age) {
       g.stand(k.bomb,t,p.x,y,4,1,depth);
     } else if(age<.58) {
       const t=age/.58;
-      shock(g,p,age,155);
-      g.part('boss-caldera/vent1',.34+t*.66,p.x,p.y,3,1,p.y);
+      rockShock(g,p,age,155);
+      splitBomb(g,p,age);
       for(let i=0;i<6;i++) {
         const a=(i+.14)*tau/6+index*.43;
         const r=g.still?79:33+(90+29*Math.cos(i*4))*ease(t);
@@ -969,7 +1101,9 @@ function rockfall(g,k,w,age) {
         const flight=f<=1?4*f*(1-f):.19*Math.max(0,1-((f-1.2)/.2)**2);
         const lift=flight*(87+36*Math.sin(i*5.7));
         const rock=g.relief.chunks[index*6+i];
-        g.relief.pose(rock,'plate0',g.still?0:Math.min(5,Math.floor(t*6)),i%2?1:-1);
+        rock.rotation=a+(i%2?1:-1)*Math.min(f,1.4)*2.8;
+        rock.tint=age<.1?0xffffff:0xc4d3fa;
+        g.ink.ellipse(x,y,18,8).fill({color:0x1a1425,alpha:.67*(1-t)});
         g.show(rock,x,y-lift,1-t**4,y,44);
       }
       steam(g,p,t);
