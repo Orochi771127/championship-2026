@@ -2659,5 +2659,6 @@ export const TEXT_VI = Object.freeze({
   "記憶卡容量 +{g}G": "Thẻ nhớ +{g} G",
   "牧場土地已經全開。": "Đất trại đã mở hết.",
   "已全開": "Đã mở hết",
-  "牧場全開！土地 100 格。": "Trại mở hết! 100 ô đất."
+  "牧場全開！土地 100 格。": "Trại mở hết! 100 ô đất.",
+  "牧場土地已經全開，這筆付款請聯絡客服退款。": "Đất trại đã mở hết nên khoản thanh toán này chưa được dùng. Hãy liên hệ hỗ trợ để được hoàn tiền."
 });

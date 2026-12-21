@@ -4692,11 +4692,14 @@ const PURCHASE_RETURN = (() => {
   } catch { return null; }
 })();
 let founderPurchase = null, purchaseCheckedUser = null, purchaseWatch = null, purchaseReturnPending = PURCHASE_RETURN !== null;
-/** Payments this page may take: production on the official sites, ECPay's stage on this computer only. */
+/** The sites the checkout function accepts (DEFAULT_ALLOWED_ORIGINS): the official site and its test copy. */
+const PAYMENT_HOSTS = new Set(['cyberpartnergame.com', 'test.cyberpartnergame.com']);
+/** Payments this page may take: production on those two sites only, ECPay's stage on this computer only. */
 function openPayments() {
   const payments = onlineConfig.payments;
   if (payments?.open !== true) return null;
-  return payments.environment === 'production' || isOriginalLoopbackLocation() ? payments : null;
+  if (payments.environment === 'production') return PAYMENT_HOSTS.has(location.hostname) ? payments : null;
+  return isOriginalLoopbackLocation() ? payments : null;
 }
 function purchases() {
   founderPurchase ??= createFounderPurchase({ getPayments: openPayments, service: onlineService(), app, product: FOUNDER_PAID_PACK,
@@ -4725,7 +4728,7 @@ function startFounderSale() {
   const payments = openPayments();
   app?.setFounderSale?.(payments ? { priceTwd: FOUNDER_PAID_PACK.priceTwd, seller: payments.seller } : null);
   if (!payments) return;
-  if (purchaseReturnPending) { purchaseReturnPending = false; void purchases().collect({ waitForPaid: true }); }
+  if (purchaseReturnPending) { purchaseReturnPending = false; void purchases().collect({ waitForPaid: true, tradeNo: PURCHASE_RETURN }); }
   purchaseWatch ??= onlineService().subscribe(state => {
     const user = state.identity?.isAnonymous === false ? state.identity.userId : null;
     if (user && user !== purchaseCheckedUser) { purchaseCheckedUser = user; void purchases().collect(); }

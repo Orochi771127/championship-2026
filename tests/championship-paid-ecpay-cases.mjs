@@ -202,11 +202,11 @@ test('client and server agree on the paid box: same product key, the server char
   const { FOUNDER_PAID_PACK } = await import('../src/championship/gacha/diamondRewards.js');
   assert.equal(ECPAY_PRODUCTS[FOUNDER_PAID_PACK.product].amount, FOUNDER_PAID_PACK.priceTwd);
   const main = readFileSync(new URL('../src/championship/app/main.js', import.meta.url), 'utf8');
-  assert.match(main, /environment === 'production' \|\| isOriginalLoopbackLocation\(\)/, 'stage payments open on this computer only');
+  assert.match(main, /if \(payments\.environment === 'production'\) return PAYMENT_HOSTS\.has\(location\.hostname\) \? payments : null;\n  return isOriginalLoopbackLocation\(\) \? payments : null;/, 'production on the two sites, stage on this computer only');
   assert.match(main, /save: saveBeforeReload/, 'the save is written before the page leaves for ECPay');
 });
 
-async function purchaseRig({ identity = { isAnonymous: false, simulated: false }, choice = 'buy', saved = true, checkout = null, rows = [], goods = undefined } = {}) {
+async function purchaseRig({ identity = { isAnonymous: false, simulated: false }, choice = 'buy', saved = true, checkout = null, rows = [], goods = undefined, deliver = null } = {}) {
   const { createFounderPurchase } = await import('../src/championship/app/founderPurchase.js');
   const { FOUNDER_PAID_PACK } = await import('../src/championship/gacha/diamondRewards.js');
   const log = { toasts: [], forms: [], checkouts: 0, account: 0, delivered: [], asked: null, slept: [], products: [], arrived: [] };
@@ -220,14 +220,14 @@ async function purchaseRig({ identity = { isAnonymous: false, simulated: false }
       startCheckout: async product => { log.checkouts += 1; log.products.push(product); return checkout; },
       paidPurchases: async () => typeof rows === 'function' ? rows() : rows
     },
-    app: { deliverPurchase: product => { if (owned.has(product)) return { ok: true, delivered: false }; owned.add(product); log.delivered.push(product); return { ok: true, delivered: true }; } },
+    app: { deliverPurchase: product => { const forced = deliver?.(product); if (forced) return forced; if (owned.has(product)) return { ok: true, delivered: false }; owned.add(product); log.delivered.push(product); return { ok: true, delivered: true }; } },
     confirm: async dialog => { log.asked = dialog; return choice; },
     toast: text => log.toasts.push(text), save: () => saved, openAccount: () => { log.account += 1; }, onDelivered: list => log.arrived.push(list),
     doc: { createElement: element, body: { append() {} } }, sleep: async ms => { log.slept.push(ms); }
   });
   return { purchase, log };
 }
-const STAGE_FORM = { ok: true, environment: 'stage', tradeNo: 'CP261221120000ABC123', action: 'https://payment-stage.ecpay.com.tw/Cashier/AioCheckOut/V5', fields: { MerchantID: '3002607', CheckMacValue: 'X' } };
+const STAGE_FORM = { ok: true, environment: 'stage', tradeNo: 'CP261221120000ABC123', amount: 199, action: 'https://payment-stage.ecpay.com.tw/Cashier/AioCheckOut/V5', fields: { MerchantID: '3002607', CheckMacValue: 'X' } };
 
 test('client: a guest or a signed-out page is sent to bind an account and never reaches the checkout', async () => {
   for (const identity of [null, { isAnonymous: true }, { isAnonymous: false, simulated: true }]) {
@@ -294,7 +294,7 @@ test('client: the full-land pack (Owner 2026-12-21, NT$599) has its own sheet, r
   assert.equal(await asked.purchase.buy(LAND_FULL_PACK.product), 'CANCELLED');
   assert.equal(asked.log.asked.title, '牧場全開禮包');
   for (const words of ['NT$599', '40 → 100', '+48G', '七日', '18', '賣家名']) assert.ok(asked.log.asked.message.includes(words), words);
-  const bought = await purchaseRig({ goods, checkout: STAGE_FORM });
+  const bought = await purchaseRig({ goods, checkout: { ...STAGE_FORM, amount: 599 } });
   assert.equal(await bought.purchase.buy(LAND_FULL_PACK.product), 'LEFT_FOR_ECPAY');
   assert.deepEqual(bought.log.products, ['land:full-v1'], 'the checkout is asked for the land pack');
   assert.equal(await bought.purchase.buy('land:other'), 'UNKNOWN_PRODUCT');
@@ -320,4 +320,50 @@ test('client: the shop card and the land board carry the land pack (card, buy ke
   const main = readFileSync(new URL('../src/championship/app/main.js', import.meta.url), 'utf8');
   assert.match(main, /buyLandPack: \(\) => buyLandPack\(\)/);
   assert.match(main, /requestArcadeFx\([^\n]*'levelup'\)/, 'the goods arrive with a burst and a sound');
+});
+
+test('client: back from ECPay it waits for the order just paid, past an old paid row, a failed look and the quick looks (review of PR 584)', async () => {
+  const { PURCHASE_LATE_WAITS } = await import('../src/championship/app/founderPurchase.js');
+  let looks = 0;
+  const old = { trade_no: 'CP261221100000OLD001', product_key: 'founder:paid-v1', environment: 'stage' };
+  const fresh = { trade_no: 'CP261221200000NEW001', product_key: 'land:full-v1', environment: 'stage' };
+  const rig = await purchaseRig({ rows: () => { looks += 1; if (looks === 2) throw new Error('offline'); return looks >= 6 ? [old, fresh] : [old]; } });
+  rig.purchase.collect().catch(() => {});
+  await new Promise(resolve => setTimeout(resolve, 0));
+  looks = 0; rig.log.delivered.length = 0; rig.log.toasts.length = 0; rig.log.slept.length = 0;
+  const out = await rig.purchase.collect({ waitForPaid: true, tradeNo: fresh.trade_no });
+  assert.equal(looks, 6, 'an old paid row does not end the looking, nor does one failed look');
+  assert.deepEqual(rig.log.delivered, ['land:full-v1']);
+  assert.equal(out.delivered, true);
+  assert.deepEqual(rig.log.slept, [3000, 8000, 20000, 60000, 60000]);
+  assert.equal(rig.log.toasts.filter(text => text.includes('付款確認中')).length, 1, 'told once, after the quick looks');
+  assert.equal(PURCHASE_LATE_WAITS.length * PURCHASE_LATE_WAITS[0], 20 * 60000, 'one look a minute for twenty minutes');
+});
+
+test('client: a delivery refused for now is looked at again; land already full uses nothing up and asks for a refund once', async () => {
+  let tries = 0;
+  const busy = await purchaseRig({ rows: [{ trade_no: 'CP261221200000BUSY01', product_key: 'founder:paid-v1', environment: 'stage' }],
+    deliver: () => (++tries < 3 ? { ok: false, reason: 'BUSY' } : null) });
+  const out = await busy.purchase.collect();
+  assert.equal(out.delivered, true, 'mid-battle on sign-in: delivered a minute later');
+  assert.deepEqual(busy.log.slept, [60000, 60000]);
+  const full = await purchaseRig({ rows: [{ trade_no: 'CP261221200000FULL01', product_key: 'land:full-v1', environment: 'stage' }],
+    deliver: () => ({ ok: false, reason: 'LAND_ALREADY_FULL' }) });
+  await full.purchase.collect(); await full.purchase.collect();
+  assert.equal(full.log.toasts.filter(text => text.includes('退款')).length, 1);
+  assert.deepEqual(full.log.slept, [], 'not retried: nothing will change it');
+});
+
+test('client: a checkout whose amount is not the sheet\'s price never reaches ECPay (review of PR 584)', async () => {
+  const rig = await purchaseRig({ checkout: { ...STAGE_FORM, amount: 100 } });
+  assert.equal(await rig.purchase.buy(), 'CHECKOUT_FAILED');
+  assert.equal(rig.log.forms.length, 0);
+});
+
+test('client: production payments open only on the two sites the checkout accepts', () => {
+  const main = readFileSync(new URL('../src/championship/app/main.js', import.meta.url), 'utf8');
+  assert.match(main, /PAYMENT_HOSTS = new Set\(\['cyberpartnergame\.com', 'test\.cyberpartnergame\.com'\]\)/);
+  assert.match(main, /collect\(\{ waitForPaid: true, tradeNo: PURCHASE_RETURN \}\)/);
+  assert.match(readFileSync(new URL('../supabase/functions/_shared/purchaseHandlers.mjs', import.meta.url), 'utf8'),
+    /DEFAULT_ALLOWED_ORIGINS = "https:\/\/cyberpartnergame\.com,https:\/\/test\.cyberpartnergame\.com"/);
 });

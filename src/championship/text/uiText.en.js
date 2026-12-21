@@ -2433,5 +2433,6 @@ export const TEXT_EN = Object.freeze({
   "記憶卡容量 +{g}G": "Memory card +{g} G",
   "牧場土地已經全開。": "Your ranch land is already fully open.",
   "已全開": "Fully open",
-  "牧場全開！土地 100 格。": "Ranch fully open! 100 hexes of land."
+  "牧場全開！土地 100 格。": "Ranch fully open! 100 hexes of land.",
+  "牧場土地已經全開，這筆付款請聯絡客服退款。": "Your ranch land is already full, so this payment could not be used. Please contact support for a refund."
 });

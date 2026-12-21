@@ -2366,7 +2366,10 @@ export function createChampionshipStandaloneApp({
     return Object.freeze({key:LAND_FULL_PACK.key,art:LAND_PACK_ART,sale:founderSale,priceTwd:LAND_FULL_PACK.priceTwd,before:land?.capacity??null,after:land?.cap??null,
       memoryG:steps*LAND_EXPANSION.memoryGPerTier,owned,full,available:Boolean(land&&friendsPlaytest)&&!owned&&!full});
   }
-  /** Opens every land row still closed, at no diamond cost, in the same save as the ledger key. */
+  /**
+   * Opens every land row still closed, at no diamond cost, in the same save as the ledger key. Land that is already
+   * full (filled with diamonds on another device before the order arrived) uses nothing up: support refunds it.
+   */
   function deliverLandPack(){
     const bundle=claimGachaBundle(gachaState(),{key:LAND_FULL_PACK.key});
     if(!bundle.ok)return Object.freeze({ok:true,delivered:false,product:LAND_FULL_PACK.product});
@@ -2374,6 +2377,9 @@ export function createChampionshipStandaloneApp({
     const editor=requireCageEdit(),frame=editor.getFrame(...cageEditArgs()),land=landView(frame);
     if(!land)return gachaRefusal('RANCH_NOT_READY');
     const rows=(frame.productGrid?.landRows??[]).map(entry=>entry.row);
+    if(!rows.length)return gachaRefusal('LAND_ALREADY_FULL');
+    // The ranch is rebuilt below: never under a running hunt (the purchase looks again a minute later).
+    if(huntRuntime)return gachaRefusal('BUSY');
     const granted=grantTestRanchRows(friendsPlaytest,rows);
     if(!granted.ok)return gachaRefusal(granted.reason);
     const candidate=createCageEditRuntime({snapshot:editor.toSave(),publicTestGrid:true,initialTamerRank:tamerRank()});
@@ -5294,6 +5300,8 @@ export function createChampionshipStandaloneApp({
     /** A paid order's goods, once: the ledger key keeps a replay or a second device from adding the cores again. */
     deliverPurchase(product){
       requireSession();
+      // The same guards as every other save path: a delivery waits out a tutorial step, a battle or a hunt commit.
+      if(tutorialBaseline||battleTransactionActive||huntCommitActive||battleEconomy.active)return gachaRefusal('BUSY');
       if(product===LAND_FULL_PACK.product){const out=deliverLandPack();if(out.delivered)publishScreens();return out;}
       if(product!==FOUNDER_PAID_PACK.product)return gachaRefusal('PRODUCT_UNKNOWN');
       const bundle=claimGachaBundle(gachaState(),{key:FOUNDER_PAID_PACK.key,items:FOUNDER_PAID_PACK.items,tickets:0});

@@ -593,6 +593,9 @@ test('app: the full-land pack counts land already bought, and a ranch at 100 cel
     for (let i = 0; i < 8; i += 1) full.expandRanchLand();
     full.setFounderSale({priceTwd: 199, seller: {}});
     assert.deepEqual([full.getLandPack().full, full.getLandPack().available], [true, false]);
+    const late = full.deliverPurchase(LAND_FULL_PACK.product);
+    assert.deepEqual([late.ok, late.reason], [false, 'LAND_ALREADY_FULL'], 'an order that arrives after the land filled up opens nothing');
+    assert.equal(h2.saved().progression.cyberGacha.claimed.includes(LAND_FULL_PACK.key), false, 'and uses nothing up');
     await full.dispose();
   } finally { await app.dispose(); }
 });

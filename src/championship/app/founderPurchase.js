@@ -10,6 +10,10 @@ import { getAutomationItem } from '../gacha/ranchAutomation.js';
 export const PURCHASE_TRADE_NO = /^CP\d{12}[0-9A-Z]{6}$/;
 /** Waits before each look after a return from ECPay: the server notice can land a few seconds later. */
 export const PURCHASE_RETURN_WAITS = Object.freeze([0, 3000, 8000, 20000]);
+/** Then one look a minute for 20 minutes: ECPay sends an unanswered notice again a few minutes later. */
+export const PURCHASE_LATE_WAITS = Object.freeze(Array(20).fill(60000));
+/** Delivery refusals worth another look later (mid-battle or tutorial, the ranch not loaded, a save that failed). */
+const RETRY_LATER = new Set(['BUSY', 'SAVE_FAILED', 'RANCH_NOT_READY']);
 
 /** The card form's address for the environment the page takes payments in (assembled: no remote-URL literal). */
 export function ecpayCheckoutPattern(environment) {
@@ -44,30 +48,56 @@ export function landGoods(product, pack) {
  */
 export function createFounderPurchase({ getPayments, service, app, product = null, goods = key => (product && key === product.product ? founderGoods(product) : null),
   confirm, toast, save, openAccount, onDelivered = () => {}, doc = globalThis.document, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) }) {
-  let running = false;
+  let looking = false;
+  const warned = new Set();
 
-  /** Delivers what the account already paid for; with `waitForPaid` it looks again while the notice is on its way. */
-  async function collect({ waitForPaid = false } = {}) {
-    const payments = getPayments();
-    if (!payments || running) return Object.freeze({ delivered: false, skipped: true });
-    running = true;
+  /** One look at this environment's paid rows, delivering what this save lacks; null when offline or another look runs. */
+  async function look(payments) {
+    if (looking) return null;
+    looking = true;
     try {
-      for (const wait of waitForPaid ? PURCHASE_RETURN_WAITS : [0]) {
-        if (wait) await sleep(wait);
-        const rows = (await service.paidPurchases()).filter(row => row?.environment === payments.environment);
-        const delivered = rows.filter(row => app.deliverPurchase(row.product_key)?.delivered).map(row => row.product_key);
-        if (delivered.length) {
-          onDelivered(delivered);
-          const said = delivered.map(key => goods(key)?.delivered).filter(Boolean).join(' ');
-          if (said) toast(said, 5000);
-          return Object.freeze({ delivered: true, products: Object.freeze(delivered) });
-        }
-        if (rows.length) return Object.freeze({ delivered: false, owned: true });
+      const rows = (await service.paidPurchases()).filter(row => row?.environment === payments.environment);
+      const results = rows.map(row => ({ row, out: app.deliverPurchase(row.product_key) }));
+      const delivered = results.filter(({ out }) => out?.delivered).map(({ row }) => row.product_key);
+      if (delivered.length) {
+        onDelivered(delivered);
+        const said = delivered.map(key => goods(key)?.delivered).filter(Boolean).join(' ');
+        if (said) toast(said, 5000);
       }
-    } catch { /* offline: the next sign-in or return looks again */ }
-    finally { running = false; }
-    if (waitForPaid) toast(uiText('付款確認中，完成後會自動送達。'), 6000);
-    return Object.freeze({ delivered: false });
+      // Paid for land that was already full by then: nothing is used up; support refunds it.
+      for (const { row, out } of results) {
+        if (out?.reason !== 'LAND_ALREADY_FULL' || warned.has(row.trade_no)) continue;
+        warned.add(row.trade_no);
+        toast(uiText('牧場土地已經全開，這筆付款請聯絡客服退款。'), 8000);
+      }
+      return { rows, delivered, retry: results.some(({ out }) => out?.ok === false && RETRY_LATER.has(out.reason)) };
+    } catch { return null; }
+    finally { looking = false; }
+  }
+
+  /**
+   * Delivers what the account already paid for. With `waitForPaid` (back from ECPay) it keeps looking until the
+   * order `tradeNo` is paid: quick looks first, then one a minute while ECPay retries a late notice. A look that
+   * fails or a delivery refused for now (mid-battle, ranch loading) never ends the looking.
+   */
+  async function collect({ waitForPaid = false, tradeNo = null } = {}) {
+    const payments = getPayments();
+    if (!payments) return Object.freeze({ delivered: false, skipped: true });
+    const quick = waitForPaid ? PURCHASE_RETURN_WAITS : [0];
+    const waits = [...quick, ...PURCHASE_LATE_WAITS];
+    const done = [];
+    for (let i = 0; i < waits.length; i += 1) {
+      if (waitForPaid && i === quick.length) toast(uiText('付款確認中，完成後會自動送達。'), 6000);
+      if (waits[i]) await sleep(waits[i]);
+      const seen = await look(payments);
+      if (seen) done.push(...seen.delivered);
+      const arrived = !seen ? false : tradeNo ? seen.rows.some(row => row.trade_no === tradeNo) : waitForPaid ? seen.rows.length > 0 : true;
+      if (arrived && !seen.retry) {
+        return Object.freeze({ delivered: done.length > 0, products: Object.freeze(done), ...(done.length ? {} : { owned: seen.rows.length > 0 }) });
+      }
+      if (!waitForPaid && !seen?.retry) break;
+    }
+    return Object.freeze({ delivered: done.length > 0, products: Object.freeze(done) });
   }
 
   /** The buy key: a bound account only; nothing leaves the page without the player's yes and a written save. */
@@ -100,7 +130,8 @@ export function createFounderPurchase({ getPayments, service, app, product = nul
     let out = null;
     try { out = await service.startCheckout(item.product); } catch { out = null; }
     if (out?.reason === 'ALREADY_OWNED') { await collect(); return 'ALREADY_OWNED'; }
-    if (out?.ok !== true || out.environment !== payments.environment || !ecpayCheckoutPattern(payments.environment).test(out.action ?? '')
+    // The sheet's price is the one charged: a site and a server deployed apart never disagree past this line.
+    if (out?.ok !== true || out.environment !== payments.environment || out.amount !== item.priceTwd || !ecpayCheckoutPattern(payments.environment).test(out.action ?? '')
       || !out.fields || typeof out.fields !== 'object' || !PURCHASE_TRADE_NO.test(out.tradeNo ?? '')) {
       toast(uiText('付款頁面開不起來，請稍後再試。'), 6000);
       return 'CHECKOUT_FAILED';
