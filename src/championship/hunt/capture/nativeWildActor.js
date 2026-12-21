@@ -202,6 +202,13 @@ function decide(a, events, host) {
   return -1;
 }
 
+// A full-blend direction cell aimed from the wild at a point in native pixels (null when it stands on it).
+function escapeDirectionCell(positionQ12, [px, py]) {
+  const dx=px*Q12-positionQ12[0], dy=py*Q12-positionQ12[1], length=Math.hypot(dx,dy);
+  if (length<Q12/2) return null;
+  return Object.freeze({ targetQ12:[Math.round(dx/length*Q12),Math.round(dy/length*Q12),0], blendQ12:Q12 });
+}
+
 export function stepNativeWildActor(a, host) {
   if (a.passage && (!a.actorActive || a.cardState)) endNativeHuntPassage(a,host.environment);
   if (!a.actorActive || a.cardState && a.cardState!=="HAND_ANIMATION") return;
@@ -235,7 +242,12 @@ export function stepNativeWildActor(a, host) {
     if (a.aiState===8) mode=a.pull11?2:3;
     if (a.aiState===11 && a.pull11) mode=2;
     if (mode!==undefined) {
+      // HUNT_WILD_FLEE_20261221: a bound wild pulling away runs the map's escape route to a cave mouth instead
+      // of the rebuilt maps' stale direction bytes. The player's pull (mode 2) and the speed stay native.
+      const escapeTo=mode===3?host.escapeTarget?.(a):null;
+      const escapeCell=escapeTo?escapeDirectionCell(a.positionQ12,escapeTo):null;
       const movement=stepNativeHuntMovement(a,mode,{ ...host.environment,camera:host.camera,
+        ...(escapeCell?{readDirectionCell:()=>escapeCell}:{}),
         resolveFollow:(s,m)=>resolveNativeHuntFollow(s,m,{light:host.light,target:host.actors.find(o=>o.wildId===s.followTarget)}),
         queryControllers:position=>host.queryControllers(a,position) });
       Object.assign(a,movement.state);

@@ -79,9 +79,12 @@ test('the original pull: a press away from the bound partner does not pull; a to
       const held=runtime.getToolState().rope?.wildId;
       assert.ok(held&&wild(runtime,held)?.bound,'a touch on a bound partner takes hold of it');
       if(held!==wildId){wildId=held;start=wild(runtime,wildId);}
-      // 120 world px = 60 native px from its rope anchor: the original's 40-80 px pull band.
-      for(let i=0;i<60&&runtime.getToolState().rope;i++){const q=wild(runtime,wildId);runtime.toolPointerMove(q.worldX+120,q.worldY-10);tick(runtime);}
-      const q=wild(runtime,wildId);runtime.toolPointerUp(q.worldX+120,q.worldY-10);tick(runtime,20);pulls++;
+      // 120 world px = 60 native px from its rope anchor: the original's 40-80 px pull band. The finger holds
+      // that spot, as a player does: since HUNT_WILD_FLEE_20261221 a bound partner really runs for a cave, and
+      // a finger that follows it never pulls it back.
+      const hold=[wild(runtime,wildId).worldX+120,wild(runtime,wildId).worldY-10];
+      for(let i=0;i<60&&runtime.getToolState().rope&&wild(runtime,wildId);i++){runtime.toolPointerMove(...hold);tick(runtime);}
+      runtime.toolPointerUp(...hold);tick(runtime,20);pulls++;
     }
     for(let i=0;i<600&&wild(runtime,wildId)?.state!=='HAND_READY';i++)tick(runtime);
     const end=wild(runtime,wildId);

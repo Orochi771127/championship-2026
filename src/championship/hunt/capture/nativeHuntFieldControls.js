@@ -11,7 +11,7 @@ import { getHuntCatalogItem } from "../loadout/huntEquipmentCatalog.js";
 import {separateGroundFootpoints,canTraverseGroundStep} from '../../field/groundFootpointSeparation.js';
 import { createLassoTracker, lassoContains, LASSO_RULES } from "./ropeLassoGesture.js";
 import { ropeStrokeMissReason } from "./ropeStrokeFeedback.js";
-import { prepareHuntPathSteering, clearHuntPathSteering } from "./huntPathSteering.js";
+import { prepareHuntPathSteering, clearHuntPathSteering, huntEscapeFlow } from "./huntPathSteering.js";
 const Q12=4096;
 const FRAME_MS=1000*560190/33513982;
 // OWNER_APPROVED_ADAPTATION 2026-11-03 (hunt four fixes): no partner may freeze.
@@ -184,7 +184,10 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
       a.events.push({code:0x23});
     }
   };
+  // HUNT_WILD_FLEE_20261221: built once per hunt (rebuilt maps only); the original grids keep their direction bytes.
+  const escapeFlow=huntEscapeFlow(environment);
   const host={ actors,environment,nextChannel,wildRandom,camera:[0,0],maxCardG,usedG,emit,stopRope,night,
+    escapeTarget:a=>escapeFlow&&!a.tutorialScripted?escapeFlow.nextPointFrom(a.positionQ12[0]/Q12,a.positionQ12[1]/Q12):null,
     // OWNER_APPROVED_ADAPTATION, 2026-09-08: initialize scatter's response using
     // ordinary Shot's species value. Seven pellets and the native reaction stay intact.
     scatterResponse:a=>nativeShotSpeciesResponse(a.speciesIndex),
@@ -223,12 +226,14 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
     frame++;
     // Actor requests from the previous tool update precede the next tool tick.
     for(const a of actors){
-      const stun=a.shotShakeTicks,at=slow&&!a.bound&&a.positionQ12?[...a.positionQ12]:null,before=[...a.positionQ12],was17=a.aiState===17;
+      // 緩速 slows a wild's own steps, a bound one pulling away included (HUNT_WILD_FLEE_20261221); never the player's pull.
+      const ownSteps=()=>!a.bound||a.aiState===8&&!a.pull11&&!a.passage;
+      const stun=a.shotShakeTicks,at=slow&&ownSteps()&&a.positionQ12?[...a.positionQ12]:null,before=[...a.positionQ12],was17=a.aiState===17;
       prepareHuntPathSteering(a,environment,{onlyWhenBlocked:true});
       stepNativeWildActor(a,host);
       if(paralysisPercent&&!was17&&a.aiState===17&&!a.tutorialScripted)a.counter=Math.round(a.counter*(100+paralysisPercent)/100); // 穩手
       if(stunRate>1&&a.shotShakeTicks>stun)a.shotShakeTicks=Math.min(900,stun+Math.round((a.shotShakeTicks-stun)*stunRate));
-      if(at&&a.positionQ12&&!a.bound)for(const i of [0,1])a.positionQ12[i]=at[i]+Math.trunc((a.positionQ12[i]-at[i])*(1-slow));
+      if(at&&a.positionQ12&&ownSteps()&&Math.hypot(a.positionQ12[0]-at[0],a.positionQ12[1]-at[1])<16*Q12)for(const i of [0,1])a.positionQ12[i]=at[i]+Math.trunc((a.positionQ12[i]-at[i])*(1-slow));
       watch(a,before);
     }
     // One Q12 position owner, before consumable and rope readers. Proposals
