@@ -7,20 +7,20 @@ import { storyFrameArt } from "./storyVnStills.js";
 // Close-ups show a moment of contact. The companion on the field is always the live one.
 export const STORY_ACTS = Object.freeze({
   MV_ST1_1_BEFORE_09: "cross", MV_ST1_1_BEFORE_12: "retreat", NM_ST1_1_AFTER_06: "offer",
-  MV_ST1_2_BEFORE_06: "bread", MV_ST1_2_AFTER_05: "teeth",
-  NM_ST1_3_BEFORE_07: "pickup", MV_ST1_3_AFTER_05: "bite", MV_ST1_3_AFTER_08: "bleach", MV_ST1_3_AFTER_11: "check",
-  MV_ST1_4_BEFORE_05: "trapped", MV_ST1_4_AFTER_05: "returnShoe",
+  MV_ST1_2_BEFORE_06: "bite", MV_ST1_2_AFTER_05: "bleach",
+  NM_ST1_3_BEFORE_07: "pickup", MV_ST1_3_AFTER_05: "pickup", MV_ST1_3_AFTER_08: "bleach", MV_ST1_3_AFTER_11: "check",
+  MV_ST1_4_BEFORE_05: "trapped", MV_ST1_4_AFTER_05: "canopy",
   MV_ST1_5_BEFORE_06: "bend", MV_ST1_5_BEFORE_09: "volley", MV_ST1_5_AFTER_04: "mud", NM_ST1_5_AFTER_05: "carved",
   MV_ST1_6_BEFORE_07: "canopy", NM_ST1_6_BEFORE_08: "carry", MV_ST1_6_ENTRANCE_07: "coils",
   MV_ST1_6_DEFEAT_07: "nest", NM_ST1_6_DEFEAT_15: "reverse", NM_ST1_6_DEFEAT_20: "low",
-  MV_ST1_6_AFTER_07: "lace", NM_ST1_6_AFTER_10: "signed",
+  MV_ST1_6_AFTER_07: "low", NM_ST1_6_AFTER_10: "signed",
   MV_ST2_1_BEFORE_09: "stand", NM_ST2_1_AFTER_05: "roster", MV_ST2_1_AFTER_08: "slide",
   MV_ST2_2_BEFORE_07: "pull", MV_ST2_2_AFTER_06: "jam",
   MV_ST2_3_BEFORE_09: "arrow", MV_ST2_3_AFTER_05: "benches",
   MV_ST2_4_BEFORE_05: "hang", NM_ST2_4_AFTER_05: "catch",
   MV_ST2_5_BEFORE_08: "tentacles", MV_ST2_5_AFTER_08: "block", NM_ST2_5_AFTER_09: "knot", NM_ST2_5_AFTER_13: "chairs",
   MV_ST2_6_BEFORE_07: "reef", MV_ST2_6_BEFORE_10: "fly",
-  NM_ST2_6_DEFEAT_08: "sandal", MV_ST2_6_AFTER_06: "launch"
+  NM_ST2_6_DEFEAT_08: "searchSea", MV_ST2_6_AFTER_06: "launch"
 });
 
 // The last rival in campaignRivals(1, 1). Keep the table dependency out of the VN.
@@ -69,13 +69,12 @@ function closeUp({ doc, root, stage, id, image, words, parts }) {
   const actor = stage.partnerActor?.();
   const board = id === "signed", offer = id === "offer";
   stage.cam?.("wide", null, 0);
-  const write = autograph(doc,root,words.partner,board);
+  const write = board ? autograph(doc,root,words.partner,true) : null;
   let hood, prop;
   if (actor && !(board && stage.contactPlane)) {
     prop = doc.createElement("div");
     prop.className = "cm-vn-token"; prop.style.width = "47px";
     prop.append(image(board ? parts.tablet.src : parts.grip.src));
-    if (!board) autograph(doc,prop,words.partner)(1,1);
     actor.wrap.append(prop);
     if (id === "check") {
       hood = image(PLAYER_HOOD);
@@ -86,7 +85,6 @@ function closeUp({ doc, root, stage, id, image, words, parts }) {
   return {
     draw(t) {
       if (offer) {
-        write(ramp(t,.49,.72),ramp(t,.72,.85));
         if (!actor) return;
         if (actor.wrap.dataset.facing !== "left") stage.face("partner", "left");
         prop.style.right = actor.radius*.28+"px";
@@ -96,7 +94,6 @@ function closeUp({ doc, root, stage, id, image, words, parts }) {
       }
       if (!board) {
         root.style.opacity = String(1-ramp(t,.41,.54));
-        write(1,1);
       } else {
         root.style.opacity = String(ramp(t,.48,.58));
         write(ramp(t,.56,.83),ramp(t,.83,.98));
@@ -153,10 +150,10 @@ function crossing({ root, stage, frame, image, animate }) {
 }
 
 const subjects = {
-  bread: "neighborB", teeth: "neighborB", bite: "neighborA", pickup: "neighborA", bleach: "neighborA",
-  trapped: "registrarMon", returnShoe: "registrarMon", roster: "registrarMon", pull: "mechanicMon",
+  bite: "neighborA", pickup: "neighborA", bleach: "neighborA",
+  trapped: "registrarMon", roster: "registrarMon", pull: "mechanicMon",
   jam: "rivalMon", arrow: "rivalMon", catch: "rivalMon", benches: "caretakerMon",
-  knot: "resident", tentacles: "abyssMon", block: "hushMon", launch: "sea", sandal: "sea", reverse: "tree"
+  knot: "resident", tentacles: "abyssMon", block: "hushMon", launch: "sea", searchSea: "sea", reverse: "tree"
 };
 
 // These pictures share the theatre clock with the text. Tapping to finish

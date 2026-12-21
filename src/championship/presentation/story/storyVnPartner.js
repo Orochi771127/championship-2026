@@ -387,7 +387,7 @@ export function partnerCue({ key, stage, doc, clock, reduced, words }) {
     });
   }
   if (key==="NM_ST1_4_AFTER_07") {
-    const tag=field(layer("check","grip"),56);
+    const tag=field(props.tag.file.blank,56);
     add(t=>{ tag.style.translate="0 "+(-10*wave(t))+"px"; });
   }
   if (key==="NM_ST1_6_BEFORE_06") field(layer("carry","rescue"),89);
@@ -400,13 +400,13 @@ export function partnerCue({ key, stage, doc, clock, reduced, words }) {
   if (key==="NM_ST2_4_BEFORE_06") {
     const dragon=stage.contactPlane?.().actors.get("rivalMon");
     if (dragon) {
-      const sock=piece(layer("hang","sock"),42,0,dragon.bodyHeight*.74);
-      sock.style.position="absolute";
-      sock.style.left="-33px";
-      sock.style.rotate="-19deg";
-      dragon.wrap.append(sock);
-      add(t=>{sock.style.rotate=(-19+20*wave(t))+"deg";});
-      attached.push(sock);
+      const tag=piece(props.tag.file.blank,42,0,dragon.bodyHeight*.74);
+      tag.style.position="absolute";
+      tag.style.left="-33px";
+      tag.style.rotate="-19deg";
+      dragon.wrap.append(tag);
+      add(t=>{tag.style.rotate=(-19+20*wave(t))+"deg";});
+      attached.push(tag);
     }
   }
   if (key==="NM_ST2_6_AFTER_07" || key==="NM_CH04_25") {
@@ -416,12 +416,6 @@ export function partnerCue({ key, stage, doc, clock, reduced, words }) {
   if (key==="NM_ST1_4_AFTER_08" || key==="NM_ST1_6_DEFEAT_08") {
     const branch=piece(layer("bend","bough"),178,dir*78,height+23);
     add(t=>{branch.style.translate=(-dir*35*t)+"px 0";});
-  }
-  if (key==="MV_ST1_2_AFTER_09") {
-    for(const side of [-1,1]) {
-      const bread=piece(layer("teeth","loaf"),86,dir*42+side*6,-31);
-      bread.style.clipPath=side<0?"inset(0 50% 0 0)":"inset(0 0 0 50%)";
-    }
   }
   if (key==="NM_ST2_6_DEFEAT_10") {
     // Look back to the speaker after counting the boats.
@@ -512,20 +506,20 @@ export function partnerCue({ key, stage, doc, clock, reduced, words }) {
 // Blocking in a 375-unit window on the stage. Each line owns its sightlines,
 // including the space for the last stroke and the return gesture.
 const shots = {
-  MV_ST1_2_BEFORE_09: "share",
+  MV_ST1_2_BEFORE_09: "showMark",
   MV_ST1_6_DEFEAT_07: "rest",
   NM_ST1_6_AFTER_09: "late",
   NM_CH03_48: "ropeReply",
   NM_ST1_6_AFTER_10:"dip", NM_CH01_06:"headphones", MV_CH01_19:"tap", NM_CH01_22:"race", NM_CH01_25:"mud",
   NM_CH01_33:"short", MV_CH01_35:"gap", MV_CH01_37:"pin", NM_CH01_38:"cell",
   MV_CH01_40:"lift", NM_CH01_41:"steady", NM_CH01_45:"write", MV_CH01_46:"hook",
-  NM_CH01_48:"protect", MV_CH01_51:"print", NM_CH01_52:"inverted", MV_CH01_55:"turn",
+  NM_CH01_48:"protect", MV_CH01_51:"print", NM_CH01_52:"printed", MV_CH01_55:"turn",
   NM_ST1_3_AFTER_10:"offerTag", NM_ST1_5_BEFORE_07:"guardTag",
   NM_ST1_6_DEFEAT_17:"wood", NM_ST1_6_AFTER_08:"tree", NM_CH02_08:"askTree",
   NM_CH02_12:"hush", MV_CH02_18:"float", MV_CH02_25:"claw", NM_CH02_33:"missing",
   NM_CH02_35:"show", NM_CH02_36:"point", NM_CH02_37:"retry", NM_CH02_41:"again",
   MV_CH02_45:"hide", NM_CH02_46:"peek", NM_ST2_1_AFTER_07:"missing",
-  MV_CH03_25:"time", MV_ST2_4_AFTER_07:"window", NM_ST1_2_BEFORE_07:"bread",
+  MV_CH03_25:"time", MV_ST2_4_AFTER_07:"window", NM_ST1_2_BEFORE_07:"compareTags",
   NM_ST1_3_BEFORE_10:"guard", MV_CH03_28:"flip", NM_CH03_31:"loops", NM_CH03_33:"grab", NM_CH03_34:"step",
   MV_CH03_38:"cast", NM_CH03_43:"rescue", MV_ST2_6_ENTRANCE_07:"wave",
   NM_ST2_6_ENTRANCE_08:"wave", MV_CH04_14:"shift", NM_CH04_16:"sea",
@@ -602,8 +596,8 @@ const materials = {
   short: ["paper","ink","cord"], gap: ["paper","ink","cord"],
   pin: ["cells","ink"], cell: ["cells","ink"], lift: ["desk"], steady: ["desk"],
   write: ["paper","ink","scribe"], hook: ["paper","ink","scribe"],
-  protect: ["paper","ink"], print: ["slot","ink"], inverted: ["ink"], turn: ["ink"],
-  missing: ["ink"], offerTag: ["ink"], guardTag: ["ink"], float: ["ink"], claw: ["ink"],
+  protect: ["paper","ink"], print: ["slot","ink"], printed: ["ink"], turn: ["ink"],
+  missing: ["ink"], guardTag: ["ink"], float: ["ink"], claw: ["ink"],
   show: ["paper","ink","knee"], point: ["paper","ink","spark"],
   retry: ["paper","ink","point","spark"], again: ["paper","ink"],
   hide: ["paper","ink"], peek: ["paper","ink"], lens: ["ink"],
@@ -622,6 +616,8 @@ function groundWriting(key) {
 }
 
 export function contactFiles(key) {
+  if (shots[key] === "showMark" || shots[key] === "offerTag") return [props.tag.file.mark];
+  if (key === "NM_ST1_4_AFTER_07" || key === "NM_ST2_4_BEFORE_06") return [props.tag.file.blank];
   if (groundWriting(key)) return [stageArt.earth, stageArt.groove];
   if (key === "NM_ST2_6_DEFEAT_10") return [stageArt.point];
   const shot = shots[key] ?? (PARTNER_CUES[key] === "chin" ? "chin" : null);
@@ -629,7 +625,9 @@ export function contactFiles(key) {
   const names = pose ? [pose, "folds"] : [];
   if (key === "NM_CH02_62") names.push("paper", "ink");
   names.push(...(materials[shot] ?? []));
-  return names.map(name => stageArt[name]);
+  const files = names.map(name => stageArt[name]);
+  if (["print","printed","turn","missing","guardTag","float","claw","lens","window"].includes(shot)) files.push(props.tag.file.blank);
+  return files;
 }
 
 function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
@@ -707,7 +705,7 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
   function badge(x,y,width,name=words.partner) {
     const card=piece(null,x,y,width);
     const img=doc.createElement("img");
-    img.alt=""; img.src=art("check","grip"); card.append(img);
+    img.alt=""; img.src=props.tag.file.blank; card.append(img);
     card.className="cm-vn-badge";
     const write=autograph(doc,card,name);
     write(1,1);
@@ -757,12 +755,12 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
     for (const cell of actor.cells ?? []) cell.currentTime=0;
   }
   const anchor=()=>bodyAnchors(actor,hero);
-  if (has("share","rest","late","ropeReply")) {
+  if (has("showMark","rest","late","ropeReply")) {
     shrink(.83);
-    if (has("share")) {
-      extra("neighborB",278,0,116,135);
-      const bread=piece(art("teeth","loaf"),209,-8,92);
-      add(t=>{const u=mid(t); hero.x=77+25*u; hero.angle=10*u; move(bread,17-51*u,0);});
+    if (has("showMark")) {
+      extra("neighborA",278,0,116,135);
+      const tag=piece(props.tag.file.mark,209,-8,92);
+      add(t=>{const u=mid(t); hero.x=77+25*u; hero.angle=10*u; move(tag,17-51*u,0);});
     } else if (has("ropeReply")) {
       extra("rivalMon",268,0,125,130);
       add(t=>{hero.y=18*beat(t,.13,.61);});
@@ -830,7 +828,7 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
         pause.style.opacity=String(ramp(t,.71,.91));
       }
     });
-  } else if (has("time","window","bread","guard")) {
+  } else if (has("time","window","compareTags","guard")) {
     if (has("time")) {
       piece(stageArt.barrier,259,0,142);
     }
@@ -838,11 +836,11 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
 
       piece(art("tentacles","lineUp"),261,0,184,true);
       piece(stageArt.desk,267,-20,208).className="cm-vn-counter";
-      piece(art("hang","sock"),235,12,58);
+      piece(props.tag.file.blank,235,12,58);
       const point=pixelSign(piece(null,0,0,30),"point",30);
       add(t=>move(point,195+80*mid(t),141));
     }
-    if (has("bread")) extra("neighborB",274,0,101,138);
+    if (has("compareTags")) extra("neighborA",274,0,101,138);
     if (has("guard")) {
       extra("neighborA",264,0,137,144);
       const roots=piece(art("trapped","roots"),284,-30,177,true);
@@ -899,16 +897,16 @@ function detailShot({ stage, doc, clock, key, words, reduced }, shot) {
         trace.style.opacity=String(press);
       }
     });
-  } else if (has("print","inverted","turn","missing","offerTag","guardTag")) {
-    const {card,write}=badge(261,-6,155);
+  } else if (has("print","printed","turn","missing","offerTag","guardTag")) {
+    const {card,write}=has("offerTag") ? {card:piece(props.tag.file.mark,261,-6,155)} : badge(261,-6,155);
     if (has("print")) piece(stageArt.slot,260,164,181,true).className="cm-vn-slot";
     add(t=>{
       const u=mid(t);
       if (has("missing")) write(1,key==="NM_ST2_1_AFTER_07"?0:1-ramp(t,.08,.48));
-      const angle=has("turn")?180*(1-u):has("print","inverted")?180:0;
+      const angle=has("turn")?12*(1-u):0;
       const dx=has("offerTag")?-38+48*ramp(t,.08,.39):has("guardTag")?-33*u:0;
       move(card,dx,has("print")?58*(1-u):has("turn")?28*u:0,angle);
-      if (has("inverted")) face(t<.57);
+      if (has("printed")) face(t<.57);
       if (has("missing") && key==="NM_ST2_1_AFTER_07") face(t<.74);
       hero.angle=has("turn")?-10*u:has("print","missing")?24*u:14*u;
       hero.x=has("guardTag")?96-15*u:has("turn")?149:90;

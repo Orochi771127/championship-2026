@@ -670,17 +670,17 @@ test("story props and zone 1–2 narration resolve to registered, bounded WebPs 
   // Independent acceptance list from NARRATION, including the partial column.
   const rows = {
     "1-1": "BEFORE_09=cross BEFORE_12=retreat AFTER_06=offer",
-    "1-2": "BEFORE_06=bread AFTER_05=teeth",
-    "1-3": "BEFORE_07=pickup AFTER_05=bite AFTER_08=bleach AFTER_11=check",
-    "1-4": "BEFORE_05=trapped AFTER_05=returnShoe",
+    "1-2": "BEFORE_06=bite AFTER_05=bleach",
+    "1-3": "BEFORE_07=pickup AFTER_05=pickup AFTER_08=bleach AFTER_11=check",
+    "1-4": "BEFORE_05=trapped AFTER_05=canopy",
     "1-5": "BEFORE_06=bend BEFORE_09=volley AFTER_04=mud AFTER_05=carved",
-    "1-6": "BEFORE_07=canopy BEFORE_08=carry ENTRANCE_07=coils DEFEAT_07=nest DEFEAT_15=reverse DEFEAT_20=low AFTER_07=lace AFTER_10=signed",
+    "1-6": "BEFORE_07=canopy BEFORE_08=carry ENTRANCE_07=coils DEFEAT_07=nest DEFEAT_15=reverse DEFEAT_20=low AFTER_07=low AFTER_10=signed",
     "2-1": "BEFORE_09=stand AFTER_05=roster AFTER_08=slide",
     "2-2": "BEFORE_07=pull AFTER_06=jam",
     "2-3": "BEFORE_09=arrow AFTER_05=benches",
     "2-4": "BEFORE_05=hang AFTER_05=catch",
     "2-5": "BEFORE_08=tentacles AFTER_08=block AFTER_09=knot AFTER_13=chairs",
-    "2-6": "BEFORE_07=reef BEFORE_10=fly DEFEAT_08=sandal AFTER_06=launch"
+    "2-6": "BEFORE_07=reef BEFORE_10=fly DEFEAT_08=searchSea AFTER_06=launch"
   };
   const used = new Set(states);
   for (const [stageId, expected] of Object.entries(rows)) {
@@ -738,7 +738,9 @@ test("story props and zone 1–2 narration resolve to registered, bounded WebPs 
     NM_CH04_37: ["patch"], MV_CH04_42: ["longArm","window","pier"],
   };
   for (const [key, ids] of Object.entries(directed)) {
-    assert.deepEqual(contactFiles(key).map(path => files.get(path)?.id), ids.map(id => "stage." + id), key);
+    const expected = ids.map(id => "stage." + id);
+    if (["MV_CH01_51", "NM_CH02_33"].includes(key)) expected.push("tag.blank");
+    assert.deepEqual(contactFiles(key).map(path => files.get(path)?.id), expected, key);
   }
   for (const key of Object.keys(PARTNER_CUES)) {
     const warm = sceneFiles({ beats: [{ type: "line", key }] });
@@ -759,8 +761,14 @@ test("story props and zone 1–2 narration resolve to registered, bounded WebPs 
   files.delete(swatch);
   const source = readFileSync("src/championship/presentation/story/storyVnPartner.js", "utf8");
   assert.doesNotMatch(source, /<svg\b|bezierCurveTo|stageArt\.sleeve|page\.style\.background/iu);
+  // Retired close-ups stay in the source receipt. Their unique layers must never play.
+  for (const id of ["nap", "teeth", "loaf", "returnShoe", "boot", "tendril", "lace", "laceHook", "strand", "sock", "slipper"]) {
+    const path = root + manifest.files.find(f => f.id === id).file;
+    assert.ok(!used.has(path), path);
+    assert.ok(files.delete(path), path);
+  }
   assert.deepEqual(used, new Set(files.keys()));
-  assert.deepEqual(sceneFiles({beats: storyStageScene("1-2","before")}), actFiles("MV_ST1_2_BEFORE_06"));
+  assert.deepEqual(sceneFiles({beats: storyStageScene("1-2","before")}), [...actFiles("MV_ST1_2_BEFORE_06"), STORY_VN_PROPS.tag.file.mark]);
 });
 
 test("the player's body stays on stage for all 23 contacts and is never a layer in an event", () => {
@@ -841,4 +849,63 @@ test("story prop placement uses the facing edge and foot pivot of the idle crop"
   assert.equal(anchors.head,80);
   assert.ok(anchors.mouth > 0 && anchors.mouth < anchors.head);
   assert.equal(bodyAnchors({},pose).front,39);
+});
+
+test("the neighbor marks a tag before the spiral takes its name, and only that tag has teeth marks", () => {
+  const flat = beats => beats.flatMap(b => b.beats ?? [b]);
+  const first = flat(STORY_VN_CHAPTERS["chapter1-first-rift"].beats);
+  const arrival = first.findIndex(b => b.type === "enter" && b.who === "neighborA");
+  assert.ok(arrival >= 0 && arrival < first.findIndex(b => b.speaker === "neighborA"));
+  const taps = first.findIndex(b => b.key === "NM_CH01_TAPS");
+  assert.ok(taps >= 0);
+  assert.deepEqual(first.slice(taps + 1, taps + 3).map(b => [b.type, b.from]),
+    [["knock", "partner"], ["knock", "player"]]);
+  assert.ok(STORY_STAGES["1-1"].before.some(b => b.key === "NM_ST1_SHADOW"));
+  const blank = STORY_VN_PROPS.tag.file.blank, marked = STORY_VN_PROPS.tag.file.mark;
+  for (const key of ["MV_CH01_51", "NM_CH01_52", "MV_CH01_55", "NM_ST1_1_AFTER_06"]) {
+    const files = sceneFiles({ beats: [{ type: "line", key }] });
+    assert.ok(files.includes(blank) && !files.includes(marked), key);
+    assert.ok(!files.some(path => /\/(grip|bitten|lift)-/.test(path)), key);
+  }
+  const marks = flat(STORY_STAGES["1-2"].before).filter(b => ["line", "mime"].includes(b.type)).map(b => b.key ?? b.cue);
+  assert.deepEqual(marks, ["NM_ST1_2_BEFORE_07", "MV_ST1_2_BEFORE_06", "NM_ST1_2_BEFORE_08", "MV_ST1_2_BEFORE_09"]);
+  assert.deepEqual(contactFiles(marks.at(-1)), [marked]);
+  assert.deepEqual(contactFiles("NM_ST1_3_AFTER_10"), [marked]);
+  assert.equal(STORY_ACTS[marks[1]], "bite");
+  assert.equal(STORY_ACTS[STORY_STAGES["1-2"].after.find(b => b.type === "mime").cue], "bleach");
+  assert.equal(STORY_ACTS.NM_ST1_3_BEFORE_07, "pickup");
+});
+
+test("the tamer answers, the dragon is freed, the sixth name returns and both pen choices rejoin before signing", () => {
+  const final = STORY_STAGES["6-6"];
+  const rescue = [...final.boss.defeat, ...final.after];
+  const order = (beats, expected) => {
+    let at = -1;
+    for (const check of expected) {
+      const next = beats.findIndex(check);
+      assert.ok(next > at, String(check));
+      at = next;
+    }
+  };
+  order(rescue, [
+    b => b.type === "knock" && b.from === "partner",
+    b => b.type === "knock" && b.from === "player",
+    b => b.key === "NM_ST6_GIVE",
+    b => b.type === "nameBack",
+    b => b.type === "still" && b.id === "release",
+    b => b.type === "still" && b.id === "bow",
+    b => b.key === "NM_ST6_FREE",
+    b => b.roster === 6,
+    b => b.key === "NM_ST6_SIX",
+  ]);
+  const ending = STORY_VN_CHAPTERS["vn3-c6"].beats;
+  order(ending, [
+    b => b.key === "NM_C19",
+    b => b.label === "join19",
+    b => b.key === "NM_CH19_BOTH",
+    b => b.id === "pen" && b.do === "hand" && b.to === "partner",
+    b => b.type === "form",
+    b => b.key === "NM_CH19_78",
+    b => b.key === "NM_CH19_97",
+  ]);
 });
