@@ -1465,23 +1465,23 @@ export function createJourneyScreen(host) {
   }
 
   /** Scroll the picked stage (its stars and crown too) and its card into view; nothing moves when both already show. */
-  function followPicked(settled = false) {
+  function followPicked() {
     const node = body.querySelector('.cm-journey__map .cm-journey__stage[aria-pressed="true"]'), card = body.querySelector(".cm-journey__detail");
-    // A prize frame still loading makes the card taller afterwards: look again once it has come in.
-    const loading = settled ? [] : [...(card?.querySelectorAll("img") ?? [])].filter((image) => !image.complete);
-    if (loading.length) Promise.all(loading.map((image) => new Promise((done) => { image.addEventListener("load", done, { once: true }); image.addEventListener("error", done, { once: true }); })))
-      .then(() => { if (!disposed && card.isConnected) followPicked(true); });
-    // A phone scrolls the whole page; a short landscape screen scrolls the tab body on its own.
+    // Upright, the Journey's own page scrolls; a short landscape screen scrolls the tab body on its own.
     let view = node?.parentElement ?? null;
     while (view && view !== root && !(/^(auto|scroll)$/.test(getComputedStyle(view).overflowY) && view.scrollHeight > view.clientHeight + 1)) view = view.parentElement;
     if (!node || !card || !view || view === root) return;
     // The tab bar sticks to the top of the page it scrolls with and would cover a stage scrolled up to that edge.
     const bar = view.contains(tabs) && getComputedStyle(tabs).position === "sticky" ? tabs.getBoundingClientRect().height + 6 : 0;
     const box = view.getBoundingClientRect(), frame = { top: box.top + bar, bottom: box.bottom, height: box.height - bar };
-    const top = node.getBoundingClientRect().top - 20, bottom = card.getBoundingClientRect().bottom + 8;
-    const delta = bottom - top <= frame.height ? (top < frame.top ? top - frame.top : Math.max(0, bottom - frame.bottom)) : top - frame.top;
+    // The stars and crown stand above the stage and its number plate hangs below; beside a wide map the card can end
+    // above the stage. When both do not fit the stage comes first, and the card's start key stays in reach (journey.css).
+    const stage = node.getBoundingClientRect(), sheet = card.getBoundingClientRect();
+    const top = Math.min(stage.top - 20, sheet.top - 8), bottom = Math.max(stage.bottom + 14, sheet.bottom + 8);
+    const delta = bottom - top <= frame.height ? (top < frame.top ? top - frame.top : Math.max(0, bottom - frame.bottom)) : stage.top - 20 - frame.top;
     if (Math.abs(delta) < 2) return;
-    const reduced = document.documentElement.dataset.motion === "reduced" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motion = document.documentElement.dataset.motion;
+    const reduced = motion === "reduced" || (motion !== "full" && matchMedia("(prefers-reduced-motion: reduce)").matches);
     view.scrollTo({ top: view.scrollTop + delta, behavior: reduced ? "auto" : "smooth" });
   }
 

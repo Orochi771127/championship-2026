@@ -156988,7 +156988,7 @@
     },
     {
       "path": "src/championship/app/journeyScreen.js",
-      "sha256": "3f4a7238421797ed0fcc48680bb10685efa57451571823b4652384838d8981ab"
+      "sha256": "2a4251b9dbfa94dfe75a43b238d37fb7e7c37d9b451356f661a60926a3b24a38"
     },
     {
       "path": "src/championship/app/loadProgress.js",
@@ -157296,7 +157296,7 @@
     },
     {
       "path": "src/championship/app/ui/journey.css",
-      "sha256": "0dff791889b206675391e89d04b0e007c810b789700e2726abd7abd94f25d99a"
+      "sha256": "61e8ef89f3843933267aba6860a630640873656f38ba6c71f836763871c8d7c1"
     },
     {
       "path": "src/championship/app/ui/juicyShowcase.css",
@@ -157304,7 +157304,7 @@
     },
     {
       "path": "src/championship/app/ui/layoutSets.css",
-      "sha256": "72397628054d1cfe51cd0ff1be8acb543416d0d2eb5fe9b7c92ce68f08404444"
+      "sha256": "bc2fa268cb91d70435415e5c7c965504fecf3b7e78042b260c410b703cb645e9"
     },
     {
       "path": "src/championship/app/ui/loadingWalker.js",
@@ -168462,7 +168462,7 @@
     },
     {
       "path": "src/championship/app/tamerTitlesPage.js",
-      "sha256": "bcd0a2c0892e56cff9e16c7caa87539aaa1e563085b138ac15cafda3f3712168"
+      "sha256": "061f767893dc51cb2764a3c8818553b462621409aefb8c65061f3b48724dc1f9"
     },
     {
       "path": "src/championship/contracts/tamerTitles.js",

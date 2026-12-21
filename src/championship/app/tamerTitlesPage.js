@@ -59,7 +59,8 @@ export function profileTitle(titles) {
 export function frameThumb(key) {
   const el = node("span", "cm-wear-frame");
   const image = document.createElement("img");
-  Object.assign(image, { src: bragFrameThumb(key), alt: "", decoding: "async" });
+  // Every frame thumb is 240x146: the space is kept before the picture arrives, so a card does not grow under the player.
+  Object.assign(image, { src: bragFrameThumb(key), alt: "", decoding: "async", width: 240, height: 146 });
   el.append(image);
   return el;
 }
