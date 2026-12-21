@@ -5,6 +5,7 @@
 // noise banks + true 2-operator FM synthesis + Sqrt concurrent-voice auto-ducking).
 // Zero external audio files; routes through settings.audio's shared "sfx" category.
 
+import { playGameSfxSample, primeGameSfxGroup } from '../gameSfxSampleBank.js';
 import { createCombatMoveAudioEngine } from "../combatMoveAudioEngine.js";
 import { isMartialMove } from "./dataArenaPbPartLibrary.js";
 
@@ -105,7 +106,7 @@ export function meteorHasImpact(burst, contact) {
 export function createDataArenaAudio({ bus, bossStage = false } = {}) {
   const output = bus?.output?.("sfx") ?? null;
   if (!output) return NOOP_AUDIO;
-  return createCombatMoveAudioEngine({
+  const engine = createCombatMoveAudioEngine({
     getOutput: () => output,
     sampleEnvelope,
     // Each leaf also triggers the charge layer, seven times in about half a second.
@@ -115,4 +116,61 @@ export function createDataArenaAudio({ bus, bossStage = false } = {}) {
     // Trim the ringing sample, leaving partner move IDs and 3v3 untouched.
     metalAccentGain: id => bossStage && id == null ? .12 : Object.hasOwn(METAL_ACCENT, id) ? METAL_ACCENT[id] : (isMartialMove(id) && id !== "pb-239" ? 0.24 : 1)
   });
+  if (!bossStage) return engine;
+  // Preload alongside the existing combat mix. No delayed callbacks own a beat.
+  void primeGameSfxGroup('arena',output);
+  const voices=new Set();
+  let release, duck;
+  function stop() {
+    for(const handle of voices) handle.stop();
+    voices.clear();
+    release?.(); release=null;
+    duck?.(); duck=null;
+    engine.quiet(null);
+  }
+  function cue(name,level=1) {
+    if (name==='SKIP' || name==='BREAK') stop();
+    if (name==='SKIP') engine.suspend(true);
+    if (name==='DUCK') duck=output.duckMusic?.({seconds:.1,db:6,recovery:.45});
+    if (name==='ENDING') release=output.holdMusicLow?.();
+    for (const [key,playbackRate,gain,fadeBy,delay=0] of BOSS_FOLEY[name]??[]) {
+      const handle=playGameSfxSample('arena',key,output,{gain:gain*level,playbackRate,delay,fadeBy,pitchVariance:0,onStop:()=>voices.delete(handle)});
+      if(handle) voices.add(handle);
+    }
+  }
+  return Object.freeze({...engine, cue,
+    playLamp(distance=0) {
+      cue('TAP',.82**distance);
+      return engine.playLamp(distance);
+    },
+    suspend(){ stop(); engine.suspend(true); },
+    dispose(){ stop(); engine.dispose(); },
+    getDiagnostics(){return {...engine.getDiagnostics(),foley:voices.size};}
+  });
 }
+
+// CC0 samples from gameSfxSampleBank. Rate, gain, cut, optional tail offset.
+export const BOSS_FOLEY={
+  TAP:[['WOOD',1.65,.135,.069]], CLINK:[['WOOD',1.28,.13,.077]],
+  WICK:[['METAL',1.6,.095,.068],['WOOD',1.53,.17,.078]], LEAVE:[['WOOD',1.5,.33,.14]], RETURN:[['FIRE',1.55,.44,.17]],
+  INHALE:[['WIND',.91,.53,.43]], ASH:[['EARTH',.77,.61,.24],['WOOD',1.12,.24,.11]],
+  OUT:[['dash',1.18,.26,.15]], BREAK:[['guard_break',.78,.74,.36]],
+  DRAW:[['WIND',.68,.63,.69]], CLOSE:[['WATER',.74,.59,.34]],
+  UNFOLD:[['dash',.67,.63,.44],['WIND',1.15,.43,.48]],
+  STAND:[['heavy_slam',.78,.8,.48],['EARTH',.82,.4,.31]],
+  HIGH:[['METAL',1.3,.105,.15],['WOOD',1.55,.28,.13]], LOW:[['METAL',.9,.09,.18],['WOOD',1.08,.29,.15]],
+  ARM:[['METAL',.64,.14,.27],['WOOD',.75,.38,.21]], CHARGE:[['beam_charge',.75,.61,.89]],
+  SWISH:[['dash',1.22,.51,.27]], DROP:[['WIND',.76,.57,.34]],
+  LEFT:[['WIND',1.22,.62,.33],['WOOD',1.14,.54,.21]],
+  RIGHT:[['WIND',.8,.67,.41],['WOOD',.79,.66,.26]],
+  FIRE:[['WIND',1.5,.65,.28],['dash',.91,.46,.29]],
+  GUST:[['WIND',.68,.73,.48],['heavy_slam',1.32,.52,.26]],
+  STOMP:[['heavy_slam',.65,.88,.56],['guard_break',.85,.44,.31],['FIRE',1.45,.36,.21,.08]],
+  KNEE:[['heavy_slam',.85,.62,.37]], BREATH:[['WIND',.66,.38,.39]],
+  DUEL:[['WOOD',.66,.75,.68],['EARTH',.82,.48,.55]],
+  TIDE:[['WATER',.64,.78,.86],['WIND',.85,.38,.46]],
+  FOOT:[['EARTH',.62,.8,.62],['FIRE',.75,.52,.52]],
+  SHIELD:[['METAL',.61,.18,.45],['ICE',.93,.49,.36],['WOOD',.68,.51,.3]],
+  FARSIGHT:[['WIND',.67,.75,.71],['WOOD',1.05,.52,.34]],
+  LAMP:[['heavy_slam',.66,.82,.62],['WIND',.75,.5,.49]]
+};

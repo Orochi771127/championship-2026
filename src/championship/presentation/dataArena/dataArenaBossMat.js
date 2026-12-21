@@ -136,7 +136,8 @@ export function createBossMat(PIXI,ground,library,field,pack,still) {
         lampGround(stamp,state,time,still);
       }
       if(field===oathField || field===spearField || field===lampField) {
-        drawBossFloor(mask,state,field,{reducedMotion:still});
+        const rage=field===lampField && state.rage;
+        if (!rage) drawBossFloor(mask,state,field,{reducedMotion:still});
         if(!w || state.action==='DOWN') return;
         // Multi-part strike arrays are replaced on every step. Key the
         // stencil on the first live polygon, which changes at each beat.
@@ -148,6 +149,29 @@ export function createBossMat(PIXI,ground,library,field,pack,still) {
         }
         ctx.save();
         ctx.clip(boundary);
+        if(rage) {
+          // Reuse only the collision stencil. The planks and teeth are
+          // native pixels copied from the night sheet, including the rim.
+          const f=state.warning ? (state.left<.3?1:0) : Math.min(5,2+Math.floor(w.age*9));
+          for(let y=96;y<1728;y+=192) for(let x=96;x<2496;x+=192)
+            stamp(pack,'floor'+((x+y)/192%3),f,x,y,1);
+          if(w.shape==='WINGS' && state.warning) {
+            const lead=w.parts.find(p=>!p.done);
+            if(lead) {
+              const angle=lead.from+lead.arc*.5;
+              for(let j=-1;j<=1;j++){
+                const a=angle+j*.42;
+                stamp(pack,'slab0',lead.at-w.clock<.3?2:1,w.x+245*Math.cos(a),w.y+245*Math.sin(a)+53);
+              }
+            }
+          }
+          for(const poly of w.areas) for(let i=0;i<poly.length;i++) {
+            const a=poly[i], b=poly[(i+1)%poly.length], dx=b.x-a.x,dy=b.y-a.y;
+            const key=Math.abs(dx)>Math.abs(dy)?dx>0?'edgeN':'edgeS':dy>0?'edgeE':'edgeW';
+            const n=Math.ceil(Math.hypot(dx,dy)/156);
+            for(let j=0;j<n;j++) stamp(pack,key,f,a.x+dx*(j+.5)/n,a.y+dy*(j+.5)/n);
+          }
+        }
         if(field===lampField && w.dry) {
           const wet=new Path2D();
           wet.rect(0,0,canvas.width,canvas.height);
@@ -174,6 +198,7 @@ export function createBossMat(PIXI,ground,library,field,pack,still) {
       }
       drawBossFloor(mask,state,field,{reducedMotion:still});
     },
+    hide() { sprite.visible=false; },
     flush(state,time,view) {
       if(clipped) {
         ctx.restore();

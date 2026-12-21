@@ -72,6 +72,49 @@ const fields = {
     }
   }
 };
+// Each sequence ends on its own ground. The clocks here are playback
+// seconds, converted once from the simulation's slowed victory clock.
+function farewell(g,k,b,t) {
+  if (t<.3) g.part('boss-common/hit2',.34+.66*t/.3,b.x,b.y-105,3,1,b.y+3);
+  if (k===grove) {
+    for (let i=0;i<6;i++) {
+      const u=clamp((t-.38-i*.14)/.78), dx=(i%2?-1:1)*(96+48*(i>>1));
+      if (u<1) g.part(k.spike,1-u,b.x+dx,b.y+26,3,1,b.y+1,0,1-u*u);
+    }
+    for (let i=0;i<16;i++) {
+      const u=(t-.15-i*.054)/1.12;
+      if (u<=0 || u>=1) continue;
+      const dx=151*Math.sin(i*3.62)+(g.still?0:55*Math.sin(7*u+i));
+      g.part(k.blades[i%4],u,b.x+dx,b.y+40-(g.still?0:270*(1-u**1.4)),i%2?3:-3,1-u**5,b.y+4);
+    }
+  } else if (k===sea) {
+    for (let i=0;i<5;i++) {
+      const u=(t-.28-i*.37)/1.3;
+      if (u<0 || u>=1) continue;
+      g.part(k.pool,u,b.x,b.y+26,3,1-u*u);
+      for (const side of [-1,1]) {
+        const x=b.x+side*(g.still?88:186*ease(u));
+        g.part(k.wash,u,x,b.y+67,3*side,1-u**3,b.y+4);
+        g.part(k.spray,u,x,b.y+30-65*Math.sin(Math.PI*u),3*side,1-u,b.y+5);
+      }
+    }
+  } else if (k===lava) {
+    for (let i=0;i<15;i++) {
+      const side=i%2?1:-1,u=(t-(i<6?.74:1.32)-i*.035)/1.36;
+      if (u<=0 || u>=1) continue;
+      const x=b.x+(i<6?91:-48)+side*(g.still?81:(54+i*12)*ease(u));
+      g.part(i%3?k.mote:k.ash,u,x,b.y+50-(g.still?0:160*u*u),side*3,1-u*u,b.y+4);
+    }
+  } else if (k===oathKit) {
+    const u=clamp((t-.42)/2.65);
+    if (u>0) for(let i=0;i<7;i++) g.part('boss-oath/seam'+i%3,u,b.x-170+i*61,b.y+54,3,1-u*u);
+  } else if (k===spearKit) {
+    for (let i=0;i<10;i++) {
+      const u=(t-1.34-i*.061)/1.41,side=i%2?1:-1;
+      if (u>=0 && u<1) g.part('boss-spear/'+(i<4?'dust':'drift'),u,b.x+side*(g.still?120:(118+27*i)*ease(u)),b.y-42*Math.sin(u*Math.PI),3*side,1-u*u,b.y+3);
+    }
+  }
+}
 function wholeCourt(g,k,w,age) { g.ultimate.draw(g,k,w,age); }
 export function bossArtSources(field) {
   const row=fields[field];
@@ -107,7 +150,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
   ground.addChild(floor);
   const under=floor;
   for (const id of bossArtSources(field)) library.prepare(id);
-  const limit=rich && !reducedMotion ? 48 : 32;
+  const limit=field!==lampField && rich && !reducedMotion ? 48 : 32;
   let used=0, count=0, peak=0, stands=0, player, disposed=false, reward=null, foot=null, contacts=0;
   let riseTexture, original, ambient=0, hit=null, block=null, wound=null;
   const opacity=a=>a<.36?.25:a<.76?.5:1;
@@ -122,7 +165,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
     // Existing PB parts keep their native texels. Only the authored axial
     // passes (e.g. falling fire) turn. Off-axis travel follows the stamps.
     scale=scale<0?-3:3;
-    rotation=Math.abs(rotation)===Math.PI/2 || key.startsWith('boss-common/ward') && rotation===Math.PI ? rotation : 0;
+    rotation=key==='boss-night/coil' || key==='flight/pressure-ribbon' || Math.abs(rotation)===Math.PI/2 || key.startsWith('boss-common/ward') && rotation===Math.PI ? rotation : 0;
     if (!names.has(key)) names.set(key,key.split('/'));
     const [pack,clip]=names.get(key);
     const ok=library.draw(pack,clip,clamp(phase),snap(x),snap(y),{
@@ -219,7 +262,8 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       if(event.type==='RIVAL_HIT') {
         hit={time,open:state?.action==='REST'};
         if(field===lampField && player) {
-          hit.dark=darkHit(state,player);
+          hit.dark=event.dark ?? darkHit(state,player);
+          if (!hit.dark) block=null;
           hit.angle=Math.atan2(player.y-event.y,player.x-event.x);
         }
         if(field===spearField && player) {
@@ -240,6 +284,34 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       }
     },
     pose(sprite,state,body) {
+      if (state.action==='DOWN') {
+        const t=state.age/.6;
+        const texture=sprite.texture, box=texture.trim??texture.orig;
+        sprite.y-=(box.y+box.height-sprite.anchor.y*texture.orig.height)*sprite.scale.y;
+        sprite.alpha=1;
+        if (state.upright) {
+          // UL03's palm is at the forward edge of the extended special
+          // cel. Pitch the whole body about the planted foot until it rests.
+          const side=Math.cos(state.face??0)<0?-1:1;
+          const bend=reducedMotion?Number(t>=.94):clamp((t-.38)/.56)**2;
+          const reach=box.width*Math.abs(sprite.scale.x)*.43;
+          sprite.rotation=side*Math.atan2(100,reach)*bend;
+          sprite.y+=bend*12;
+          return;
+        }
+        if (row.kit===sea) {
+          const sink=clamp((t-.72)/1.92);
+          sprite.y+=Math.round((reducedMotion?0:138*sink*sink)/3)*3;
+          sprite.alpha=1-ease((sink-.39)/.61);
+        } else if (row.kit===lava) {
+          sprite.x+=reducedMotion?0:Math.round(11*ease((t-.36)/.43)-4*ease((t-.88)/.3))*3;
+          sprite.y+=33*ease((t-.45)/.3)+27*ease((t-1.12)/.23);
+        } else if (field===spearField) {
+          if (!reducedMotion) sprite.y-=105*Math.sin(Math.PI*clamp((t-.26)/1.1));
+        } else if (field===oathField) oathPose(sprite,state,reducedMotion);
+        else sprite.y+=24*ease((t-.39)/.48);
+        return;
+      }
       if(field===lampField) return lampPose(sprite,state,reducedMotion);
       if(field===spearField) return spearPose(sprite,state,reducedMotion);
       if(field===oathField) return oathPose(sprite,state,reducedMotion);
@@ -361,6 +433,7 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
         g.warning=w;
         move.draw(g,kit,w,age);
       }
+      if (battle.action==='DOWN' && kit!==lampKit) farewell(g,kit,body,battle.age/.6);
       if (kit!==lampKit && kit!==oathKit && kit!==spearKit && battle.action==='REST' && !battle.impact) rest(g,kit,body,battle.age);
       if (foot && time-foot.time>=.29) foot=null;
       if (foot && kit.dust && !reducedMotion) part(kit.dust,(time-foot.time)/.29,foot.x,foot.y,2,.68);
@@ -369,10 +442,18 @@ export function createBossArt({PIXI,ground,objects,front,field,backdrop,rich,red
       if(hit && time-hit.time>=.29) hit=null;
       if(kit===lampKit || kit===oathKit || kit===spearKit) {
         if(battle.action!=='DOWN') playerWard(g);
-      } else conquestEffects(g,kit,body,time,opening,hit);
+      } else if (battle.action!=='DOWN') conquestEffects(g,kit,body,time,opening,hit);
       if(field!==spearField || !battle.submerged) tierFlakes(g,body,time);
       mat?.flush(battle,time,view);
       peak=Math.max(count,peak);
+    },
+    retire() {
+      library.beginFrame();
+      floor.clear();
+      mat?.hide();
+      relief?.reset();
+      hit=block=wound=reward=foot=null;
+      count=ambient=stands=used=0;
     },
     warmPages() {
       library.beginFrame();

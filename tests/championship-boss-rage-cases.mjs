@@ -1,0 +1,199 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { campaignMechanic, campaignRivals } from '../src/championship/contracts/productCampaign.js';
+import { createDataArenaSimulation } from '../src/championship/modes/dataArena/dataArenaSimulation.js';
+import { RELAY_ROSTER } from '../src/championship/modes/dataArena/dataArenaRelayRoster.js';
+import { createBossFight, bossContains, bossWarning, court, courtRatio } from '../src/championship/modes/dataArena/dataArenaBossFight.js';
+import { playBoss } from './support/bossPlayer.mjs';
+
+function battle(zone=6,tier='HARD',partnerId='ember-lizard') {
+  const sim=createDataArenaSimulation({seed:1,mode:'RELAY',relayRules:'pb',moveSystem:'v2',relayArenaId:'field_bm01_01',
+    relayMechanic:campaignMechanic(zone,6,tier),relayRivals:campaignRivals(zone,6),relayFieldControls:true,relayManualBurst:true,
+    relayPlayerSide:'left',partnerId,relayReserveId:'frost-drake',relayThirdId:'corona-cub'});
+  sim.step({dash:true});
+  const s=sim.getState();
+  return {sim,s,b:s.relay.boss,p:s.player,r:s.rivals[0]};
+}
+function fixture(tier='HARD') {
+  const spec=campaignMechanic(6,6,tier), events=[];
+  const body={x:court.x,y:court.y,maxHp:spec.hp,hp:spec.hp,radius:103};
+  const p={x:court.x-825,y:court.y,hp:200,maxHp:200,radius:26};
+  const f=createBossFight(spec,body,p,{emit:e=>events.push(e),damage:()=>false,perfectDodge(){},facing8:()=>0});
+  const b=f.state;
+  f.step(1/60);
+  f.relight();
+  b.left=100;
+  const tick=n=>{for(let i=0;i<n;i++)f.step(1/60);};
+  return {f,p,b,tick,events,body,spec};
+}
+
+test('the grace period starts on leaving, not at the next whole second, cannot KO, returns without healing',()=>{
+  for(const [tier,loss] of [['NORMAL',0],['HARD',2],['HELL',3],['APEX',3]]) {
+    const {p,b,tick}=fixture(tier);
+    p.x=b.lamp.x;p.y=b.lamp.y; tick(1);
+    p.x+=230; tick(179);assert.equal(p.hp,200);
+    tick(1);assert.equal(p.hp,200-loss);
+    tick(120);assert.equal(p.hp,200-3*loss);
+    p.x-=230;tick(2);assert.equal(b.sparks,3);assert.equal(p.hp,200-3*loss);
+    p.x+=230;p.hp=1.2;tick(300);assert.equal(p.hp,loss?1:1.2);
+    assert.equal(p.hitstun,undefined);
+  }
+});
+
+test('locked cast share survives a change of position, open and kneeling override',()=>{
+  const {f,p,b,tick}=fixture();
+  const light=f.release(b.lamp),dark=f.release(p);
+  assert.equal(f.taken(p,light),1.35);
+  assert.equal(f.taken(b.lamp,dark),.35);
+  b.warning={shape:'ALL'};
+  assert.equal(f.release(p),1);
+  assert.equal(f.release(b.lamp),1);
+  b.action='REST'; b.multiplier=1.8;
+  assert.equal(f.taken(p,dark),1.8);
+  b.kneel=true;b.multiplier=2.4;
+  assert.equal(f.taken(p,light),2.4);
+  tick(280);assert.equal(p.hp,200);
+});
+
+test('recall, entry, changes of lamp, forced exits, tide, goodnight, kneel and rest',()=>{
+  const {p,b,tick,body,events}=fixture();
+  p.recall={};tick(250);assert.equal(p.hp,200);
+  p.recall=null;
+  b.left=1/60;
+  body.hp=body.maxHp*.65;
+  const seen=new Set();
+  for(let i=0;i<4500;i++) {
+    if(i===1700) body.hp=body.maxHp*.31;
+    if(b.action==='WALK') {p.x=b.lamp.x;p.y=b.lamp.y;}
+    if(b.action==='WARN') {p.x=court.x-880;p.y=court.y;seen.add(b.move);}
+    tick(1);
+    if(b.action==='REST' && b.age>.1) {
+      seen.add(b.kneel?'kneel':'rest');assert.equal(b.sparks,3);
+    }
+    if(b.changeAge===0){seen.add('switch');assert.ok(b.grace>=3);}
+    if(['tide','goodnight'].includes(b.move)&&b.action==='WARN') assert.equal(b.sparks,3);
+  }
+  for(const key of ['switch','tide','goodnight','rest','kneel']) assert.ok(seen.has(key),key);
+  assert.ok(events.some(e=>e.beat==='WICK'));
+});
+
+test('one transition, fixed clock, no victory at the first zero and one result on retry or skip',()=>{
+  for(const [tier,first,second] of [['HARD',2916,972],['HELL',3402,1134],['APEX',3888,1296]]) {
+    for(const skip of [true,false]){
+      const {sim,s,r,p,b}=battle(6,tier);
+      assert.equal(r.hp,first);
+      r.hitFlash=.12;r.hurtTimer=.23;
+      r.hp=0;sim.step({});
+      assert.equal(b.action,'TRANSFORM');
+      assert.equal(r.hitFlash,0);
+      assert.equal(r.hurtTimer,0);
+      const at=s.tournament.roundTime,hp=p.hp;
+      for(let i=0;i<(skip?16:168);i++){
+        sim.step({fire:true,ult:true,cast:1,dash:i===0&&skip});
+        assert.equal(p.hp,hp);assert.equal(s.tournament.roundTime,at);
+        assert.ok(r.hp===0 || r.hp===second);
+      }
+      assert.equal(b.rage,true);assert.equal(b.left,1);assert.equal(r.hp,second);
+      assert.equal(r.radius,103);assert.equal(s.kills,0);
+      assert.equal(sim.drainEvents().filter(e=>e.type==='RESULT').length,0);
+      r.hp=0;sim.step({});sim.step({dash:true});
+      assert.equal(s.result.outcome,'VICTORY');
+    }
+  }
+});
+
+test('each guardian plays DOWN again, a skip or a full finish resolves exactly once',()=>{
+  for(let zone=1;zone<=6;zone++) for(let i=0;i<10;i++){
+    const {r,b,s,sim}=battle(zone,'NORMAL');
+    if(zone===6)assert.equal(r.hp,2700);
+    r.hp=0;sim.step({});assert.equal(b.action,'DOWN');
+    assert.equal(b.warning,null);
+    for(let j=0;j<130;j++)sim.step({dash:i%2===1});
+    assert.equal(s.result.outcome,'VICTORY');
+    assert.equal(sim.drainEvents().filter(e=>e.type==='RESULT').length,1);
+  }
+});
+
+test('183 px/s, 300 ms response from every wick, clear body and court on every step',()=>{
+  const moves=campaignMechanic(6,6,'HARD').rage;
+  for(let i=0;i<5;i++)for(let j=0;j<24;j++){
+    const a=i*Math.PI*2/5+Math.PI/2;
+    const p={x:court.x+court.rx*.35*Math.cos(a),y:court.y+court.ry*.35*Math.sin(a)};
+    const boss={x:court.x+248*Math.cos(j*Math.PI/12),y:court.y+248*Math.sin(j*Math.PI/12)};
+    if(Math.hypot(p.x-boss.x,p.y-boss.y)<135) continue;
+    for(const move of Object.values(moves)){
+      const w=bossWarning({...move,lamp:p},boss,p);
+      const free=(q,area)=>courtRatio(q.x,q.y,26)<1 && Math.hypot(q.x-boss.x,q.y-boss.y)>=135 && !bossContains(area,q);
+      let start=p,clock=.3;
+      for(const part of w.parts??[{...w,at:move.windup}]){
+        let goal=free(start,part)?start:null;
+        for(let k=0;k<48&&!goal;k++)for(let d=8;d<=183*(part.at-clock);d+=8){
+          const q={x:start.x+d*Math.cos(k*Math.PI/24),y:start.y+d*Math.sin(k*Math.PI/24)};
+          if(courtRatio(q.x,q.y,26)>=1||Math.hypot(q.x-boss.x,q.y-boss.y)<135)break;
+          if(free(q,part)){goal=q;break;}
+        }
+        assert.ok(goal,move.shape+' '+i+' '+j);
+        start=goal;clock=part.at;
+      }
+    }
+  }
+});
+
+test('all three moon partners can clear hard',()=>{
+  const team=[55,132,204].map(n=>RELAY_ROSTER.find(p=>p.speciesIndex===n).id);
+  const result=playBoss({zone:6,team,tier:'HARD',power:1.5,react:.2,reads:1,lamp:true,guards:true});
+  console.log(team,result);
+  assert.ok(result.won);
+});
+
+test('both actual shots of a lit spread retain the release share in flight',()=>{
+  const {p,b,sim}=battle(6,'HARD','relay-species-055');
+  p.x=b.lamp.x;p.y=b.lamp.y;
+  let release;
+  const impacts=[];
+  for(let i=0;i<40;i++){
+    sim.step({autoAim:true,fire:i===0});
+    for(const e of sim.drainEvents()){
+      if(e.type==='CAST_RELEASE') {release=e;p.x-=380;}
+      if(e.type==='RIVAL_HIT'){
+        assert.ok(Math.hypot(p.x-b.lamp.x,p.y-b.lamp.y)>215);
+        assert.ok(e.t>release.t);
+        assert.equal(e.actionId,release.actionId);
+        assert.equal(e.dark,false);
+        impacts.push(e.amount);
+      }
+    }
+  }
+  assert.equal(release.moveType,'SPREAD');
+  assert.equal(impacts.length,2);
+  assert.equal(impacts[0],impacts[1]);
+});
+
+test('losing the last partner at first zero cannot win or refill the team',()=>{
+  const {sim,s,p,r}=battle();
+  for (const mate of s.relay.team) mate.hp=0;
+  p.hp=r.hp=0;
+  for(let i=0;i<240;i++)sim.step({});
+  assert.equal(s.result.outcome,'DEFEAT');
+  assert.ok(!sim.drainEvents().some(e=>e.beat==='BREAK'));
+});
+
+test('rage release and contact ticks, including the new lamp on impact',()=>{
+  const {sim,r}=battle();
+  r.hp=0;
+  const stamps={},ticks=[];
+  for(let i=0;i<1200;i++){
+    sim.step({});
+    for(const {beat,move} of sim.drainEvents()){
+      if(!['wings','cannons','snuff'].includes(move))continue;
+      if(beat==='WARN')stamps[move]=i;
+      if(['LAND','RELEASE'].includes(beat)||move==='snuff'&&beat==='LAMP')ticks.push([move,beat,i-stamps[move]]);
+    }
+    if(ticks.length>=9)break;
+  }
+  assert.deepEqual(ticks,[
+    ['wings','RELEASE',51],['wings','LAND',69],['wings','RELEASE',99],['wings','LAND',117],
+    ['cannons','RELEASE',54],['cannons','LAND',72],
+    ['snuff','RELEASE',81],['snuff','LAND',102],['snuff','LAMP',102]
+  ]);
+});
