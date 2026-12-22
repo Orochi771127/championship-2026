@@ -5,7 +5,7 @@ import {loadSupportMetadata,validateSupportGeometry,eligibleSupportOwner,encodeP
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 let checks=0;function check(v){assert.ok(v);checks++;}
 const metadata=await loadSupportMetadata(fs.readFileSync(new URL('../assets/production/cage/three-20261021/physical-ground-tops.r2.json',import.meta.url),'utf8'));
-check(metadata.size===7);check([...metadata.values()].reduce((n,f)=>n+f.primitives[0].triangles.length,0)===84);check(Math.max(...[...metadata.values()].map(f=>f.primitives[0].triangles.length))<=SUPPORT_MAX_TRIANGLES);
+check(metadata.size===6);check([...metadata.values()].reduce((n,f)=>n+f.primitives[0].triangles.length,0)===60);check(Math.max(...[...metadata.values()].map(f=>f.primitives[0].triangles.length))<=SUPPORT_MAX_TRIANGLES);
 await assert.rejects(loadSupportMetadata('{}'),/HASH_MISMATCH/);checks++;
 const instance={p:{ownerIndex:7,fieldId:'field_cm02_01'},shift:0,supportMesh:{}};
 const good={ownerIndex:7,fieldId:'field_cm02_01',shift:0,groundComponent:'NOMINAL_GROUND'};
@@ -31,4 +31,4 @@ assert.throws(()=>encodeProjectedTriangle([[0,0],[1,1],[2,2]],0),/DEGENERATE/);c
  const root=node('Scene',false,[ground,node('field_cm09_01-cc0-props',false,[propA,propB])]);
  check(supportCandidateMeshes(root).length===1&&supportCandidateMeshes(root)[0]===ground);check(isCosmeticPropsMesh(propB)&&!isCosmeticPropsMesh(ground));
  check(supportCandidateMeshes(node('Scene',false,[ground,node('field_cm09_01-extra',true)])).length===2);}
-console.log(JSON.stringify({status:'PASS',checks,fields:7,physicalTops:84,maxPerField:24,scope:'pure validation and denial, not GPU visibility'}));
+console.log(JSON.stringify({status:'PASS',checks,fields:6,physicalTops:60,maxPerField:18,scope:'pure validation and denial, not GPU visibility'}));

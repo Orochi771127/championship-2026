@@ -7,6 +7,7 @@
 // skinned mesh per material, all its gas as one mesh and all its fibres as one, so a hall full of machines costs a
 // phone four draws, not forty.
 import * as THREE from '../../../node_modules/three/build/three.module.js';
+import { createRanchCagePool, inRanchCagePool, readRanchCagePool } from './ranchCagePool.js';
 
 const TURN = Math.PI * 2;
 /** Native pixels a tick on the factory belt (ranch-conveyor.r1.json) in metres a second: goods and riders keep step. */
@@ -27,6 +28,10 @@ export function ranchStamp(phase) {
 export const ranchNoise = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 
 const AXES = Object.freeze({ x: [1, 0, 0], y: [0, 0, -1], z: [0, 1, 0] });   // the model's own axes, as the game file turns them
+/** Bamboo full of water: 0 lies on its stone, 1 is tipped. Seconds from the moment it goes over; the knock comes at .42. */
+export const ranchTip = s => s < 0 || s > .74 ? 0 : s < .2 ? (s / .2) ** 2 : s < .3 ? 1 : s < .42 ? 1 - ((s - .3) / .12) ** 2 : .1 * Math.sin((s - .42) / .32 * Math.PI);
+/** The theatre's lamp hangs a little aside and comes over the table when somebody lies there. */
+const swingLamp = (part, t, out, power, kick) => { out.ay = 1; out.angle = (.2 + .05 * Math.sin(t * .5)) * (1 - part.load) + .1 * kick * Math.sin(kick * Math.PI * 3); };
 /**
  * One pose of one part: `out` = {x, y, z, ax, ay, az, angle, scale, show}. `t` seconds of this cage's life, `power` 0 to 1
  * how hard a partner drives the place just now, `kick` 1 to 0 after a partner or a finger set something off.
@@ -51,7 +56,8 @@ export const RANCH_CAGE_MOTIONS = Object.freeze({
     out.x = at - (part.start || 0); out.scale = ease(clamp(((part.run || 1) - at) / .3)) || .001;
   },
   // Gauges are never quite still, and climb when the place is worked hard. A valve turns when somebody touches the plant.
-  needle(part, t, out, power, kick) { [out.ax, out.ay, out.az] = AXES[part.axis] ?? AXES.y; out.angle = .10 * Math.sin(t * 2.3 + part.order * 2) + .05 * Math.sin(t * 7.1 + part.order) + .7 * Math.max(power, ease(kick)); },
+  // The scale's own is nearly still while nobody stands on it, and trembles on the weight of whoever does.
+  needle(part, t, out, power, kick) { [out.ax, out.ay, out.az] = AXES[part.axis] ?? AXES.y; const calm = part.weigh ? .15 + .5 * part.load : 1; out.angle = calm * (.10 * Math.sin(t * 2.3 + part.order * 2) + .05 * Math.sin(t * 7.1 + part.order)) + (part.weigh ? Math.max(1.5 * part.load, .8 * ease(kick)) : .7 * Math.max(power, ease(kick))); },
   valve(part, t, out, power, kick) { [out.ax, out.ay, out.az] = AXES[part.axis] ?? AXES.y; out.angle = kick > 0 ? TURN * .5 * ease(1 - kick) : 0; },
   float(part, t, out) { const w = t * 1.3 + part.order * 1.7; out.x = .02 * Math.sin(w * .6); out.y = .016 * Math.sin(w); out.ay = 1; out.angle = .1 * Math.sin(w * .5); },
   // The mark lies just over its plate: it lifts and widens, for under the plate nobody would see it.
@@ -62,7 +68,18 @@ export const RANCH_CAGE_MOTIONS = Object.freeze({
   // A flag turns about its pole in the wind; a flame is never the same height twice.
   flag(part, t, out) { const w = t * 1.9 + part.order * 1.3; out.ay = 1; out.angle = .17 * Math.sin(w) + .06 * Math.sin(w * 2.7); },
   flame(part, t, out, power, kick) { out.ay = 1; out.angle = .5 * Math.sin(t * 1.3); out.scale = 1 + .07 * Math.sin(t * 11) + .05 * Math.sin(t * 17.3) + .3 * ease(kick); },
-  beacon(part, t, out) { out.ay = 1; out.angle = t * 3; out.show = true; }
+  beacon(part, t, out) { out.ay = 1; out.angle = t * 3; out.show = true; },
+  // Care rooms and the hot spring. `part.load` goes from 0 to 1 while a partner uses this thing, or the one it stands `near`.
+  bed(part, t, out, power, kick) { out.y = -.034 * Math.max(part.load * (1 + .14 * Math.sin(t * 2.1)), ease(kick)); },
+  pad(part, t, out, power, kick) { const up = Math.max(part.load, ease(kick)); out.y = .003 * (1 + Math.sin(t * 2)) + .06 * up * (.6 + .4 * Math.sin(t * 4.4)); out.scale = 1 + .012 * Math.sin(t * 2) + .16 * ease(kick); },
+  scan(part, t, out) { out.z = .5 * part.load * (1 - Math.cos(t * 2.1)); out.scale = 1 + .012 * Math.sin(t * 2.4) * (1 - part.load); },
+  lamp: swingLamp, lamplight: swingLamp,
+  lantern(part, t, out) { const w = t * 1.35 + part.order * 1.1; out.ax = 1; out.az = .5; out.angle = .085 * Math.sin(w) + .03 * Math.sin(w * 2.3); },
+  noren(part, t, out) { const w = t * 1.5 + part.order * .85; out.ax = 1; out.angle = .085 * Math.sin(w) + .04 * Math.sin(w * 2.1); },
+  parasol(part, t, out, power, kick) { out.ax = Math.cos(t * .31); out.az = Math.sin(t * .31); out.angle = .032 + .014 * Math.sin(t * 1.1) + .05 * kick * Math.sin(kick * Math.PI * 3); },
+  // Fills for some seconds, tips over the basin, falls back and knocks on its stone. A partner or a finger makes it tip at once.
+  tipper(part, t, out, power, kick) { [out.ax, out.ay, out.az] = AXES.y; out.angle = -.4 * Math.max(ranchTip(t % 7.4 - 6.2), kick > 0 ? ranchTip((1 - kick) * 1.25) : 0); },
+  fall() {}                                                                     // its water runs in ranchCagePool.js
 });
 export const isRanchCageMotion = kind => Object.hasOwn(RANCH_CAGE_MOTIONS, kind);
 
@@ -251,18 +268,19 @@ export function createRanchCageAmbient({ right, up, toward, simple = false } = {
 
   /** Take over the parts of a placed cage that this module moves. `parts`: rows of ranchCageProps.js. */
   function attach(object, placement, parts) {
-    let flows = [], rows = [];
+    let flows = [], rows = [], pool = null;
     object.traverse(o => {
       if (Array.isArray(o.userData?.cageFlows)) flows = readRanchCageFlows(o.userData.cageFlows);
       if (Array.isArray(o.userData?.cageVapour)) rows = readRanchCageVapour(o.userData.cageVapour);
+      if (Array.isArray(o.userData?.pool)) pool = readRanchCagePool(o.userData);
     });
     const moving = parts.filter(p => isRanchCageMotion(p.motion));
     if (!moving.length && !flows.length && !rows.length) return null;
     moving.forEach((part, order) => {
       const extras = part.node.userData;
-      Object.assign(part, { order, rate: extras.rate, axis: extras.axis ?? 'z', pitch: extras.pitch, start: extras.start, run: extras.run, sweep: extras.sweep, level: extras.level, bank: extras.bank, full: extras.full });
+      Object.assign(part, { order, rate: extras.rate, axis: extras.axis ?? 'z', pitch: extras.pitch, start: extras.start, run: extras.run, sweep: extras.sweep, level: extras.level, bank: extras.bank, full: extras.full, load: 0, kick: 0, weigh: extras.use === true, near: moving.find(p => p.id === extras.near) ?? part });
     });
-    const cage = { object, placement, parts: moving, time: ranchNoise(cages.length + 1) * 40, run: 0, power: 0, busy: false, kick: 0, only: null, meshes: mergeRanchCageParts(object, moving), flow: null, vapour: null, moved: null };   // null: not posed yet, neither moving nor at rest
+    const cage = { object, placement, parts: moving, time: ranchNoise(cages.length + 1) * 40, run: 0, power: 0, busy: false, kick: 0, meshes: mergeRanchCageParts(object, moving), flow: null, vapour: null, pool, water: null, moved: null };   // null: not posed yet, neither moving nor at rest
     for (const mesh of cage.meshes) { own(mesh.geometry); own(mesh.material); }
     if (flows.length) {
       flow ??= own(flowMaterial());
@@ -276,6 +294,10 @@ export function createRanchCageAmbient({ right, up, toward, simple = false } = {
       cage.vapour.onBeforeRender = () => { vapour.uniforms.uTime.value = cage.time; vapour.uniforms.uLight.value = light; vapour.uniformsNeedUpdate = true; };
       object.add(cage.vapour);
     }
+    if (pool) {
+      cage.water = createRanchCagePool(pool, { simple }); cage.water.owned.forEach(own);
+      cage.water.mesh.onBeforeRender = () => cage.water.set(cage.time, light); object.add(cage.water.mesh);
+    }
     for (const mesh of [cage.flow, cage.vapour]) if (mesh) mesh.castShadow = mesh.receiveShadow = false;
     cages.push(cage);
     return cage;
@@ -284,7 +306,7 @@ export function createRanchCageAmbient({ right, up, toward, simple = false } = {
   function pose(cage, part) {
     Object.assign(POSE, { x: 0, y: 0, z: 0, ax: 0, ay: 0, az: 0, angle: 0, scale: 1, show: true });
     // What answers one partner (the hologram it looks at) leaves the rest of the hall alone.
-    RANCH_CAGE_MOTIONS[part.motion](part, cage.time, POSE, cage.power, !cage.only || cage.only === part ? cage.kick : 0);
+    RANCH_CAGE_MOTIONS[part.motion](part, cage.time, POSE, cage.power, Math.max(cage.kick, part.kick));
     const { node } = part;
     node.position.copy(part.home).add(step.set(POSE.x, POSE.y, POSE.z).applyQuaternion(part.base));
     node.quaternion.copy(part.base);
@@ -295,7 +317,11 @@ export function createRanchCageAmbient({ right, up, toward, simple = false } = {
   return {
     attach,
     /** A partner or a finger set something off in this cage: the hologram turns, the press stamps, bulbs flash. */
-    kick(cage, only = null) { if (cage) { cage.kick = 1; cage.only = only; } },
+    kick(cage, only = null) {
+      if (!cage) return;
+      if (!only) { cage.kick = 1; return; }
+      only.kick = 1; if (only.motion === 'lamp') for (const part of cage.parts) if (part.motion === 'lamplight') part.kick = 1;
+    },
     update({ seconds = 0, still = false, covered = false, glow = 0 } = {}) {
       if (disposed || covered) return;
       light = 1 - .5 * glow;
@@ -303,25 +329,27 @@ export function createRanchCageAmbient({ right, up, toward, simple = false } = {
         if (!cage.object.visible) continue;
         if (still) {
           // Reduced motion: everything stands as it was built, gas and light are held where they are.
-          if (cage.moved !== false) for (const part of cage.parts) { part.node.position.copy(part.home); part.node.quaternion.copy(part.base); part.node.scale.setScalar(part.motion === 'cell' && part.level >= (part.full ?? 5) ? .0001 : 1); }
+          if (cage.moved !== false) for (const part of cage.parts) { part.node.position.copy(part.home); part.node.quaternion.copy(part.base); part.node.scale.setScalar(part.motion === 'cell' && part.level >= (part.full ?? 5) ? .0001 : 1); part.load = part.kick = 0; }
           cage.moved = false; continue;
         }
         const dt = Math.min(.1, Math.max(0, seconds));
         cage.power += ((cage.busy ? 1 : 0) - cage.power) * (1 - Math.exp(-dt * (cage.busy ? 1.1 : .55)));
         cage.kick = Math.max(0, cage.kick - dt * .8);
         cage.time += dt; cage.run += dt * FLOW_SPEED * (1 + 1.1 * cage.power);
-        for (const part of cage.parts) pose(cage, part);
+        for (const part of cage.parts) { part.kick = Math.max(0, part.kick - dt * .8); part.load += ((part.near.busy ? 1 : 0) - part.load) * (1 - Math.exp(-dt * 3.4)); pose(cage, part); }
         cage.moved = true;
       }
     },
+    /** Does this point of the ranch lie in the pool of a cage? */
+    poolAt: ({ x, z }) => cages.some(c => c.pool && inRanchCagePool(c.pool, x - c.object.position.x, z - c.object.position.z)),
     /** Light and gas are no solids: hidden while the sun's shade is drawn. */
-    shadeless: () => cages.flatMap(c => [c.flow, c.vapour]).filter(m => m?.visible),
+    shadeless: () => cages.flatMap(c => [c.flow, c.vapour, c.water?.mesh]).filter(m => m?.visible),
     diagnostics: () => ({ cages: cages.length, parts: cages.reduce((n, c) => n + c.parts.length, 0), power: Math.max(0, ...cages.map(c => c.power)) }),
     dispose() {
       if (disposed) return; disposed = true;
       for (const cage of cages) {
         for (const mesh of cage.meshes) { mesh.skeleton.dispose(); mesh.removeFromParent(); }
-        cage.flow?.removeFromParent(); cage.vapour?.removeFromParent();
+        cage.flow?.removeFromParent(); cage.vapour?.removeFromParent(); cage.water?.mesh.removeFromParent();
       }
       for (const item of owned) item.dispose();
       owned.clear(); cages.length = 0;

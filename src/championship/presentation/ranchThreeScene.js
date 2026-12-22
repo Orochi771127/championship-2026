@@ -25,6 +25,7 @@ import { loadCageGroundMaps, installCageGroundMap, cageGroundWaterEdges } from '
 import { getCageDefinitionByModuleId } from '../cage/productCageCatalog.js';
 import { createRanchAutoCareProps } from './ranchAutoCareProps.js';
 import { createRanchCageProps } from './ranchCageProps.js';
+import { RANCH_POOL_TINT } from './ranchCagePool.js';
 import { stepSceneryReveal, createRanchEquipmentCutaway, createRanchGroundContact, cageGroundGrid, sampleCageGround, ranchGroundKind, ranchWaterlinePx, RANCH_GROUND_CONTACT } from './ranchGroundContact.js';
 import { cageHd2dThemes } from './cageHd2dEnhancer.js';
 import { createSunShade, easeShade, SUN_SHADE } from './grounding/sunShade.js';
@@ -43,7 +44,7 @@ const INDUSTRIAL_FIELDS = new Set();
  * by the existing presenter. No requestAnimationFrame or new game authority.
  */
 export async function createRanchThreeScene({ stage, placements, field, signal,connections=null,cagePlacements=[],supportAudit=null,getBloodline=null,getGrade=null,getStar=null }) {
-  const supportFieldIds=new Set(['field_cm09_01','field_cm19_01','field_cm21_01','field_cm35_01','field_cm39_01','field_cm18_01','field_cm34_01']);
+  const supportFieldIds=new Set(['field_cm09_01','field_cm21_01','field_cm35_01','field_cm39_01','field_cm18_01','field_cm34_01']);
   if(!supportAudit&&placements.some(p=>supportFieldIds.has(p.fieldId))){
     const supportResponse=await fetch('assets/production/cage/three-20261021/physical-ground-tops.r2.json',{signal});
     if(!supportResponse.ok)throw Error('RANCH_SUPPORT_METADATA_HTTP');
@@ -587,19 +588,6 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
 
         // Dynamic Suite: Particles and Machinery
         if(currentQualityTier()!=='saver'){
-          if(p.fieldId==='field_cm19_01'){
-            const vents=[[9.2,-2.47],[13.03,-4.96],[15.55,-8.38]];
-            const ps=createParticleSystem({count:6,color:0xcbd9d3,size:0.62,opacity:0.12,
-              initParticle:i=>({x:vents[i%3][0],y:0.12+(i%2)*0.28,z:vents[i%3][1]}),
-              updateParticle:(pt,dt,t,i)=>{const v=vents[i%3],phase=(t*0.16+i*0.37)%1;pt.x=v[0]+Math.sin(t*0.35+i)*0.12;pt.z=v[1]+Math.cos(t*0.3+i)*0.08;pt.y=0.10+phase*0.65;}
-            });
-            ps.mat.blending=THREE.NormalBlending;
-            ps.mat.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-              float radius=length(gl_PointCoord-vec2(0.5))*2.0;
-              diffuseColor.a*=1.0-smoothstep(0.15,1.0,radius);`);};
-            ps.mat.customProgramCacheKey=()=> 'cm19-soft-mist-r1';
-            object.add(ps.points);dynamicParticles.push(ps);
-          }
           if(WATER_FIELDS.has(p.fieldId)){
             const ps=createParticleSystem({
               count:24,color:0xc0e8ff,size:0.14,opacity:0.75,
@@ -1014,7 +1002,8 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     }
     const definitionIndex=root.threeGroundAdmission?.definitionIndex??null;
     const {sample,beach}=Number.isInteger(definitionIndex)?groundUnder(world,definitionIndex):{sample:null,beach:false};
-    const kind=ranchGroundKind({themes:cageHd2dThemes(definitionIndex),sample,beach});
+    const pool=cageProps.poolAt(world),kind=pool?'water':ranchGroundKind({themes:cageHd2dThemes(definitionIndex),sample,beach});
+    if(water&&pool!==(item.inPool??false)){const tint=item.lightState.uRanchWaterTint.value;item.seaTint??=tint.clone();item.inPool=pool;if(pool)tint.set(...RANCH_POOL_TINT);else tint.copy(item.seaTint);}
     // Off the ground: a native hop (visualLift) or the tap hop (hopLift), in native px.
     const airborne=(entry.visualLift??0)+(entry.hopLift??0)>0.75;
     const ellipse=entry.groundShadowEllipses?.[0],bodyHeight=box.height/pixelScale;

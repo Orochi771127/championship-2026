@@ -13,6 +13,7 @@ stand on (the ring) is measured from its own top, and its edge is closed: the st
 
     blender -b --factory-startup --python scripts/update-ranch-three-ground.py -- field_cm22_01 field_cm06_01 field_cm23_01 field_cm15_01
     blender -b --factory-startup --python scripts/update-ranch-three-ground.py -- field_cm30_01 field_cm02_01 field_cm03_01 field_cm27_01
+    blender -b --factory-startup --python scripts/update-ranch-three-ground.py -- field_cm16_01 field_cm31_01 field_cm17_01 field_cm19_01
 """
 import json, math, sys
 from pathlib import Path
@@ -26,7 +27,7 @@ S52 = math.sin(math.radians(52))
 LOW, HIGH, SHARE = 0.12, 0.45, 1 / 8
 EDGE, TALL, HIDDEN = 5, 0.90, 4                        # outline distance in pixels; furniture height that blocks; of nine looks at a partner, how many blocked are too many
 CAMERA = Vector((0, -math.cos(math.radians(40)), math.sin(math.radians(40))))
-PASSING = ('cargo', 'arc')                             # goods on a belt and lightning are no walls
+PASSING = ('cargo', 'arc', 'float')                    # goods on a belt, lightning and what drifts on the water are no walls
 STAGE = {'field_cm27_01'}                             # walk-surfaces.json holds its deck and stairs
 NARROW = {'field_cm27_01': (2, 14)}                    # EDGE in the rows above the second number: the way behind the ring is a tight one
 CATALOGS = ROOT / 'src/data/championship/catalogs'
@@ -151,15 +152,27 @@ def planned(field, w, h):
                 if q in left:
                     left.remove(q); todo.append(q)
         best = max(best, piece, key=len)
-    return [[1, 0 if (i % w, i // w) in best else 1, 0] if (i % w, i // w) in ground else [0, -1, 0] for i in range(w * h)]
+    # A tile that lies in the water keeps the ground's own word for it (2).
+    pool = next((list(o['pool']) for o in bpy.data.objects if 'pool' in o.keys()), None)
+    def wet(x, y):
+        turn = Matrix.Rotation(math.radians(45), 4, 'Z') @ at(x * 8 + 4, y * 8 + 4); q, odd = (turn.x, -turn.y), False
+        ring = list(zip(pool[::2], pool[1::2]))
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            if (a[1] > q[1]) != (b[1] > q[1]) and q[0] < a[0] + (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]):
+                odd = not odd
+        return odd
+    kind = lambda x, y: 1 if (x, y) not in best else 2 if pool and wet(x, y) else 0
+    return [[1, kind(i % w, i // w), 0] if (i % w, i // w) in ground else [0, -1, 0] for i in range(w * h)]
 
 
 text = TABLE.read_text(encoding='utf-8')
 table = json.loads(text)
 original = json.loads((CATALOGS / 'raising-ground.r1.json').read_text(encoding='utf-8'))
 manifest = {'field_cm04_01': 3, 'field_cm05_01': 4, 'field_cm34_01': 30, 'field_cm22_01': 21, 'field_cm06_01': 5, 'field_cm23_01': 22, 'field_cm15_01': 14,
-            'field_cm30_01': 27, 'field_cm02_01': 1, 'field_cm03_01': 2, 'field_cm27_01': 26}
-ANEW = {'field_cm22_01', 'field_cm06_01', 'field_cm23_01', 'field_cm15_01', 'field_cm30_01', 'field_cm02_01', 'field_cm03_01', 'field_cm27_01'}
+            'field_cm30_01': 27, 'field_cm02_01': 1, 'field_cm03_01': 2, 'field_cm27_01': 26,
+            'field_cm16_01': 15, 'field_cm31_01': 28, 'field_cm17_01': 16, 'field_cm19_01': 18}
+ANEW = {'field_cm22_01', 'field_cm06_01', 'field_cm23_01', 'field_cm15_01', 'field_cm30_01', 'field_cm02_01', 'field_cm03_01', 'field_cm27_01',
+        'field_cm16_01', 'field_cm31_01', 'field_cm17_01', 'field_cm19_01'}
 for field in FIELDS:
     definition = manifest[field]
     f = next(x for x in original['fields'] if x['definitionIndex'] == definition)

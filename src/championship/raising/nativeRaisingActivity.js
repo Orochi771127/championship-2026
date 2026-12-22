@@ -27,7 +27,8 @@ export function nativeRaisingWanderTarget(actor,rng) {
   const [sin,cos]=nativeRaisingHeadings[angle],vector=nativeNormalizeQ12([cos,sin,0]);
   return [actor.positionQ12[0]+vector[0]*distance,actor.positionQ12[1]+vector[1]*distance,0];
 }
-const tile=p=>p.slice(0,2).map(n=>Math.trunc((n>>12)/8)||0);
+// Floor, not trunc: just above the ranch's first row a hop must meet the edge, not read the row below it (2026-12-23).
+const tile=p=>p.slice(0,2).map(n=>Math.floor((n>>12)/8));
 const angleTo=(a,b)=>Math.trunc(battleAngleIndex(b[1]-a[1],b[0]-a[0])*360/65535)*4096;
 const nativeSequence=(actor,id)=>actor.slow&&[0,2,3].includes(id)?id===0?1:12:id;
 export function beginNativeActivityReaction(actor,id,ground,request) {
