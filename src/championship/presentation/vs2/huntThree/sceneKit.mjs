@@ -1,0 +1,60 @@
+// A remade hunt map: parts placed by the thousand, a painted ground and, where the map needs it, its own land.
+// The files are described in the manifest's `kit` block; maps without one load exactly as before.
+import { validateIdentity } from './externalMapAssets.mjs';
+import { abortable } from './lifecycle.mjs';
+import { createHuntPartLayer, mapSpaceMatrix, PART_PX, readPlacements } from './partInstances.mjs';
+import { createHuntGroundMaterial, GROUND_LIMIT } from './groundBlend.mjs';
+import { createHuntWind } from './wind.mjs';
+
+export const MASK_WIDTH = 720, MASK_HEIGHT = 1440;
+
+export function validateSceneKit(kit) {
+  if (kit?.schema !== 'HUNT_SCENE_KIT.v1' || !Array.isArray(kit.ground) || kit.ground.length < 1 || kit.ground.length > GROUND_LIMIT) throw new Error('HUNT_KIT_SCHEMA');
+  for (const asset of [kit.parts, kit.placements, kit.mask, ...kit.ground]) validateIdentity(asset);
+  return kit;
+}
+
+/** root: the loaded land (map space, 32 px per unit); parse/bytes: the caller's verified loaders; textures: owned by the caller. */
+export async function loadSceneKit({ THREE, manifest, map, fieldId, root, parse, bytes, signal, disposer, textures, toSun }) {
+  const kit = validateSceneKit(manifest.kit), bitmaps = new Map();
+  const picture = async (asset, options) => {
+    const blob = new Blob([await bytes(asset)], { type: 'image/webp' });
+    const bitmap = await abortable(createImageBitmap(blob, { imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), signal, b => b.close());
+    const texture = Object.assign(new THREE.Texture(bitmap), { flipY: false, ...options });
+    texture.needsUpdate = true; textures.push(texture); bitmaps.set(texture, bitmap);
+    return texture;
+  };
+  let parts = null, wind = null, layer = null;
+  try {
+    parts = await parse(kit.parts);
+    const placements = readPlacements(JSON.parse(new TextDecoder().decode(await bytes(kit.placements))), { map: manifest.map, kinds: new Set(parts.scene.children.map(node => node.name)) });
+    const mask = await picture(kit.mask, { colorSpace: THREE.NoColorSpace, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    if (mask.image.width !== MASK_WIDTH || mask.image.height !== MASK_HEIGHT) throw new Error('HUNT_KIT_MASK_SIZE');
+    const ground = [];
+    for (const asset of kit.ground) ground.push(await picture(asset, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 4 }));
+    // The land and the parts share one space; the group's matrix takes both into the scene.
+    const toScene = mapSpaceMatrix(THREE, map);
+    root.matrixAutoUpdate = false; root.matrix.copy(toScene); root.updateMatrixWorld(true);
+    const surface = createHuntGroundMaterial({ THREE, textures: ground, mask, map, toMap: toScene.clone().invert() }), replaced = new Set();
+    root.traverse((mesh) => {
+      if (!mesh.isMesh) return;
+      mesh.receiveShadow = true; mesh.castShadow = mesh.material?.name !== 'ground' && !mesh.material?.name?.startsWith('liquid-');
+      if (mesh.material?.name === 'ground') { replaced.add(mesh.material); mesh.material = surface; }
+    });
+    if (!replaced.size) throw new Error('HUNT_KIT_GROUND_MISSING');
+    for (const material of replaced) material.dispose();
+    wind = createHuntWind({ THREE, fieldId, scale: PART_PX / map.k });
+    layer = createHuntPartLayer({ THREE, partsScene: parts.scene, placements, map, wind, toSun });
+    root.add(layer.group);
+    return {
+      wind,
+      /** Before the draw: true when other parts stand in the view than before. */
+      update({ now, rect }) { wind.update({ now }); return layer.update(rect); },
+      showAll: layer.showAll,
+      /** The decoded pictures go once the GPU holds them. uploaded(texture): it does. */
+      releaseDecodedFrames(uploaded) { for (const [texture, bitmap] of bitmaps) if (uploaded(texture)) { bitmap.close(); bitmaps.delete(texture); } },
+      dispose() { layer.dispose(); wind.dispose(); disposer.gltf(parts); },
+      diagnostics: () => ({ parts: layer.diagnostics(), wind: wind.diagnostics(), ground: ground.length })
+    };
+  } catch (error) { layer?.dispose(); wind?.dispose(); disposer.gltf(parts); throw error; }
+}
