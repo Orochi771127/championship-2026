@@ -275,6 +275,13 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
     sendRanchBall(ball, ranchBallFlight(use.kind, moment, { home: ball.home, net: net?.home, plate, ...ballSpace(ball.node), direction, radius: ball.radius, count: use.hits }));
     return true;
   }
+  /** A ball whose blow never came (nobody was looking, or the player was called away) goes home: rolling in sight, at once out of sight. */
+  function fetchBall(cage, ball, uses, covered) {
+    if (!ball.moved || ball.legs.length || ball.node.position.distanceToSquared(ball.home) < 1e-8) return;
+    if (uses.some(use => use.instanceId === cage.placement.instanceId && use.prop === ball.id && use.phase === 'USE' && use.cue > use.hits)) return;
+    if (covered || !cage.object.visible) restRanchBall(ball);
+    else { ball.net = null; sendRanchBall(ball, [{ to: ball.home, seconds: .6, hop: .2, ease: 'even', mark: null, size: 1 }]); }
+  }
   /** A part trembles; the bell also parts the curtains of its hall. */
   function shake(cage, part, share = 1) {
     if (part.motion === 'curtain') { part.push = CURTAIN_SECONDS; return; }
@@ -541,7 +548,7 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
         const cage = cages.find(c => c.placement.instanceId === use.instanceId), part = cage?.parts.get(use.at ?? use.prop), playing = cage?.balls.has(use.prop);
         if (part && use.on) part.busy = true;
         const before = seen.get(use.id), key = `${use.instanceId}/${use.prop}`;
-        if (playing && use.phase === 'USE' && before?.key === key && use.cue > before.cue && !still && !covered) send(cage, use, 'cue');
+        if (playing && use.phase === 'USE' && before?.key === key && use.cue > before.cue && cage.object.visible && !still && !covered) send(cage, use, 'cue');
         // The first look at a use only sets the count: opening the ranch never replays a blow.
         if (use.phase === 'USE' && before?.key === key && use.hits > before.hits && !covered) {
           if (cage?.object.visible && !still) {
@@ -555,7 +562,7 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
       }
       for (const id of seen.keys()) if (!present.has(id)) seen.delete(id);
       for (const cage of cages) {
-        for (const ball of cage.balls.values()) { if (still) restRanchBall(ball); else if (stepRanchBall(ball, seconds) && ball.net) shake(cage, ball.net); }
+        for (const ball of cage.balls.values()) { if (still) { restRanchBall(ball); continue; } if (stepRanchBall(ball, seconds) && ball.net) shake(cage, ball.net); fetchBall(cage, ball, uses, covered); }
         for (const part of cage.parts.values()) movePart(part, seconds, still);
       }
       // Whoever runs in the wheel makes the current: the cells fill, the light in the floor runs faster.

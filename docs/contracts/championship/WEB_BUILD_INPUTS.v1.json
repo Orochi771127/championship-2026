@@ -60755,7 +60755,7 @@
       },
       {
         "path": "src/championship/presentation/ranchCageProps.js",
-        "sha256": "9795a6cf6ddec908dd1a97a26153edec98c026719b4f3b997b23409255e95b15"
+        "sha256": "05635ea132e68f2d0ac1b176a732916bc259596bde18306006b12c217f2e1430"
       },
       {
         "path": "src/championship/presentation/ranchCastShadows.js",
@@ -61383,7 +61383,7 @@
       },
       {
         "path": "src/championship/raising/ranchCagePropUse.js",
-        "sha256": "ef060887064e75dcef13ed0b5a621af37c605cf8204f6ef3f7acf8cff2a2b8d2"
+        "sha256": "cf8cc769e853ef5bab97e9c8f0fe4553dd9b6ef8345fc883dc6e8ceeb4d68eba"
       },
       {
         "path": "src/championship/raising/ranchConveyor.js",

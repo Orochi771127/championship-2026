@@ -113,6 +113,7 @@ test('every sport works: the partner keeps to open floor, is drawn along its way
     assert.ok(used && left, `${prop.id} was used and left`);
     if (routine.route) assert.deepEqual([...touched].sort(), [...new Set(prop.legs.map(l => l.at).filter(Boolean))].sort(), `${prop.id} sets off every part on its way`);
     else assert.ok(hits >= (routine.repeats ?? 1), `${prop.id}: ${hits} beats`);
+    if (prop.kind === 'LEAP') assert.equal(hits, prop.legs.filter(l => l.hop || l.at).length, `${prop.id}: every jump is heard`);
     if (prop.kind === 'LEAP') assert.ok(high >= 9, `${prop.id} leaves the ground`);
     for (const key of ['0bc', '0c0', '0c4', '018', '178']) assert.equal(world.partners[0].profile.fields[key], before[key], `${prop.id} changes no stat ${key}`);
   }
@@ -166,6 +167,27 @@ test('a ball flies its way, touches the net once, and lies where it lay', () => 
   // Reduced motion in the middle of a flight: straight back to its place.
   sendRanchBall(shot.ball, ranchBallFlight('SHOOT', 'cue', {home, side, far, net: new THREE.Vector3(2, 1.6, 6)})); stepRanchBall(shot.ball, .1);
   assert.ok(shot.node.position.distanceTo(home) > .1); restRanchBall(shot.ball); assert.ok(shot.node.position.distanceTo(home) < 1e-6);
+});
+
+test('a ball never stays in the air: not off screen, not when its player is called away, not under a cover', () => {
+  const toward = new THREE.Vector3(1, Math.SQRT2 * Math.tan(40 * Math.PI / 180), 1).normalize(), right = new THREE.Vector3(1, 0, -1).normalize(), up = toward.clone().cross(right);
+  for (const mode of ['played', 'off screen', 'hidden after the wind-up', 'called away', 'covered at the blow']) {
+    const props = createRanchCageProps(new THREE.Scene(), {right, up, toward, simple: true}), object = new THREE.Group();
+    const part = (kind, x, y, z) => { const node = new THREE.Mesh(new THREE.SphereGeometry(.16), new THREE.MeshStandardMaterial()); node.userData = {cageProp: kind, propId: 'hoop'}; node.position.set(x, y, z); object.add(node); return node; };
+    const ball = part('ball', 5, .16, 6), home = ball.position.clone(); part('net', 2, 1.6, 6);
+    object.updateWorldMatrix(true, true); props.attach(object, {instanceId: 'cage:court'});
+    const use = more => [{id: 'a', instanceId: 'cage:court', prop: 'hoop', kind: 'SHOOT', phase: 'USE', face: 0, hits: 0, cue: 0, on: true, ...more}];
+    const run = (uses, frames, more = {}) => { for (let i = 0; i < frames; i++) props.update({uses, seconds: 1 / 60, ...more}); };
+    run(use(), 5); if (mode === 'off screen') object.visible = false;
+    run(use({cue: 1}), 25);
+    if (mode === 'off screen') assert.ok(ball.position.distanceTo(home) < 1e-6, 'nobody sees the wind-up');
+    else assert.ok(ball.position.distanceTo(home) > .5, `${mode}: the ball waits in the hand`);
+    if (mode === 'hidden after the wind-up') object.visible = false;
+    if (mode !== 'called away') run(use({cue: 1, hits: 1}), 2, {covered: mode === 'covered at the blow'});
+    run(mode === 'called away' ? [] : use({cue: 1, hits: 1}), 60 * 5);
+    assert.ok(ball.position.distanceTo(home) < 1e-6, `${mode}: the ball lies ${ball.position.distanceTo(home).toFixed(2)} m from its place`);
+    props.dispose();
+  }
 });
 
 test('a tap: ball, net, bar, hurdle, rope, bell, curtain and speed bag all answer and come to rest', () => {

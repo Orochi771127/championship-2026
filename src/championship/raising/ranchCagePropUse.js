@@ -88,9 +88,9 @@ export const RANCH_CAGE_PROP_ROUTINE = Object.freeze({
   BUTTON: Object.freeze({ sequence: 7, repeats: 1, pause: 14, maxFrames: 260, strike: true, effort: true, sound: 'press' }),
   VALVE: Object.freeze({ sequence: 7, repeats: 2, pause: 18, maxFrames: 360, strike: true, effort: true, sound: 'valve' }),
   // Balls need their time to fly, bounce and roll back before the next one (ranchCageBalls.js).
-  SHOOT: Object.freeze({ sequence: 7, repeats: 3, pause: 156, maxFrames: 900, strike: true, still: true, effort: true, sound: 'ball-throw' }),
-  KICK: Object.freeze({ sequence: 7, repeats: 3, pause: 118, maxFrames: 760, strike: true, effort: true, sound: 'ball-kick' }),
-  BAT: Object.freeze({ sequence: 7, repeats: 4, pause: 84, maxFrames: 800, strike: true, still: true, effort: true, sound: 'bat-hit' }),
+  SHOOT: Object.freeze({ sequence: 7, repeats: 3, first: 20, pause: 156, last: 130, maxFrames: 900, strike: true, still: true, effort: true, sound: 'ball-throw' }),
+  KICK: Object.freeze({ sequence: 7, repeats: 3, first: 20, pause: 118, last: 90, maxFrames: 760, strike: true, effort: true, sound: 'ball-kick' }),
+  BAT: Object.freeze({ sequence: 7, repeats: 4, first: 20, pause: 84, last: 70, maxFrames: 800, strike: true, still: true, effort: true, sound: 'bat-hit' }),
   SPEED: Object.freeze({ sequence: 7, repeats: 5, pause: 2, maxFrames: 460, strike: true, effort: true, sound: 'bag-tap' }),
   BELL: Object.freeze({ sequence: 7, repeats: 1, pause: 14, maxFrames: 260, strike: true, effort: true, sound: 'bell' }),
   LAP: Object.freeze({ sequence: 3, route: true, step: 24, effort: true, sound: 'run-step' }),
@@ -251,7 +251,7 @@ export function stepRanchCagePropUse(actor, request, ground = null) {
   const snapshot = actor.animator.getSnapshot(), length = use.length ??= sequenceTicks(actor);
   if (!use.struck && (use.ticks >= length * STRIKE_SHARE || !snapshot.active)) { use.struck = true; use.hits++; }
   if (snapshot.active && use.ticks < length) return false;
-  use.playing = false; use.repeat++; use.wait = use.repeat >= routine.repeats ? routine.pause * 2 : routine.pause;
+  use.playing = false; use.repeat++; use.wait = use.repeat >= routine.repeats ? routine.last ?? routine.pause * 2 : routine.pause;
   request(actor, 0);
   return false;
 }
@@ -265,7 +265,8 @@ function stepRoute(actor, use, routine, ground) {
   if (ground?.readTerrain && ground.readTerrain(Math.floor(x / 8), Math.floor(y / 8)) !== 1) actor.positionQ12 = [Math.round(x * Q12), Math.round(y * Q12), 0];
   use.away = [x - actor.positionQ12[0] / Q12, y - actor.positionQ12[1] / Q12, lift];
   if (routine.step && use.elapsed % routine.step === 0) { use.at = null; use.hits++; }
-  if (way.at && !use.told && share >= (way.end || !way.hop ? 1 : .5)) { use.told = true; use.at = way.at; use.hits++; }
+  // Every jump is heard; an empty name means it touches nothing.
+  if ((way.at || way.hop) && !use.told && share >= (way.end || !way.hop ? 1 : .5)) { use.told = true; use.at = way.at ?? ''; use.hits++; }
   if (share >= 1) { use.last = [way.x, way.y, way.lift]; use.leg++; use.stride = 0; use.told = false; }
   return use.leg >= use.legs.length;
 }
