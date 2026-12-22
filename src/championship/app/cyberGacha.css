@@ -499,8 +499,7 @@
   font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; line-height: 14px; text-align: center; }
 .cm-gacha__pool, .cm-gacha__forge, .cm-gacha__rewards { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 0; padding: 8px;
   border: 3px solid var(--g-ink); border-radius: 14px; background: var(--g-slate-2); box-shadow: 0 4px 0 var(--g-ink); }
-.cm-gacha__pool-title { display: flex; align-items: center; gap: 6px; margin: 0; font-size: calc(13.5px * var(--text-scale, 1)); font-weight: 900; color: var(--g-yellow);
-  text-shadow: var(--g-outline); }
+.cm-gacha__pool-title { display: flex; align-items: center; gap: 6px; margin: 0; font-size: calc(13.5px * var(--text-scale, 1)); font-weight: 900; color: var(--g-text); }
 .cm-gacha__pool-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .cm-gacha__pool-card:where(:not([hidden])) { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 6px; padding: 6px;
   border: 2.5px solid var(--g-ink); border-radius: 12px; background: var(--g-slate); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .1), 0 3px 0 var(--g-ink); }

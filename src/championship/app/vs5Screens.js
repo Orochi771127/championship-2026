@@ -2,7 +2,7 @@ import { withGameIcon, withUiIcon } from "../presentation/uiIconArt.js";
 import {battleTransportText} from '../text/battleTransportText.js';
 import {battleOpeningText} from '../text/battleOpeningText.js';
 import { bindCodePaste } from "./codeClipboard.js";
-import { titleEventText, raisingDisplayName, speciesName } from "../text/zhHant.js";
+import { battleFaceLabel, titleEventText, raisingDisplayName, speciesName } from "../text/zhHant.js";
 import { uiText, retranslate } from "../text/uiText.js";
 import {tutorialBattleText} from '../text/interactiveTutorialBattleText.js';
 import { arenaText } from '../text/dataArenaText.js';
@@ -359,7 +359,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
         if (!entering) {
           // GOAL_CHAIN_20261211: while a goal holds the tournaments this pillar shows the title matches.
           if (typeof onOpenChampionship === 'function' && !getModeLock?.('CHAMPIONSHIP')) onOpenChampionship();
-          else void selectMode('TITLE_MATCH');
+          else void selectMode('TITLE_MATCH',{show:true});
         }
       }, true)
     );
@@ -400,7 +400,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
   // Sponsor stake contracts (AWAKENING_OVERDRIVE_20261109): at most one rides the next AI title match, free battle or
   // tournament round. `read()` gives {contracts, stakes, armed, bits}; `arm(id, stake)` (null id disarms).
   if (sponsorContracts) header.append(createSponsorContractStrip(sponsorContracts, () => entering));
-  async function selectMode(id){
+  async function selectMode(id,{show=false}={}){
     if(cubeDisposed||entering)return;
     if(id==='CHAMPIONSHIP'){onOpenChampionship?.();return;}
     if(id==='JOURNEY'){onOpenJourney?.();return;}
@@ -423,6 +423,9 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     for(const node of matchOnlyNodes)node.hidden=false;
     setMenuFooter();
     renderMatches(next);
+    // PLAY_FINDINGS_20261222: on an upright phone the machine fills the screen, so the list a pick opened started
+    // below the fold. The Back keys do not move the page: the player still sees the machine to pick again.
+    if(show&&list.getBoundingClientRect?.().top>(globalThis.innerHeight??0)*0.4)list.scrollIntoView?.({block:'start'});
   }
   if (typeof mountCube === "function") {
     const stage = element("div", "cm-vs5-cube");
@@ -430,7 +433,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     const mounted = mountCube({
       host: stage,
       available: new Set([...(onOpenJourney?['JOURNEY']:[]),...(onOpenWorldMap?['WORLD_MAP']:[]),'TITLE_MATCH',...(onOpenChampionship?['CHAMPIONSHIP']:[]),...(getModeMatches?['FREE_BATTLE']:[]),...(getLinkSelection?['LINK_BATTLE']:[]),...(getPasswordSelection&&!onlineLobby?.roomOnly?['PASSWORD_BATTLE']:[]),...(getPracticeSelection?['PRACTICE_BATTLE']:[])]),
-      onSelect:id=>{void selectMode(id);}
+      onSelect:id=>{void selectMode(id,{show:true});}
     });
     if (mounted && typeof mounted.then === "function") {
       mounted.then((presentation) => {
@@ -901,6 +904,8 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     matches = nextMatches;
     list.replaceChildren();
     entryNotice.hidden = true;
+    // PLAY_FINDINGS_20261222: the machine above keeps its group's name, so the list says which mode it belongs to.
+    list.append(element("li", "cm-vs5-matches__title", battleFaceLabel(selectedMode), false));
     if (matches.length === 0) {
       list.append(element("li", "cm-vs5-matches__empty", menuCopy.noMatch));
     }
