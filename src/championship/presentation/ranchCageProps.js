@@ -203,7 +203,7 @@ const STRUCK = new Set(['bag', 'speed', 'spin', 'sway', 'drum', 'lever', 'button
 /** Parts that tremble and settle by themselves: how fast, how long, and which way each gives is in `quiver` below. */
 const QUIVER = Object.freeze({ net: [17, 1.5], bar: [34, 1.6], tip: [15, 1.5], rope: [26, 1.9], bell: [44, 1.1] }), CURTAIN_SECONDS = 3.4;
 /** Of the parts that live by themselves, those a partner can also go to. */
-const WATCHED = new Set(['holo', 'charge', 'bed', 'pad', 'tipper']), QUIET = new Set(['bed', 'needle']), GLINT = Object.freeze({ charge: 0xfff2a8, pad: 0xa8ffe0, tipper: 0xd9f6ff }), SPARK = Object.freeze({ lever: 0xfff0a0, button: 0xffc9a0, valve: 0xe6f2ff });
+const WATCHED = new Set(['holo', 'charge', 'bed', 'pad', 'tipper', 'lamp', 'parasol']), QUIET = new Set(['bed', 'needle', 'lamp', 'parasol']), GLINT = Object.freeze({ charge: 0xfff2a8, pad: 0xa8ffe0, tipper: 0xd9f6ff }), SPARK = Object.freeze({ lever: 0xfff0a0, button: 0xffc9a0, valve: 0xe6f2ff });
 function createPart(node) {
   const motion = node.userData.cageProp;
   return { node, motion, id: node.userData.propId ?? motion, home: node.position.clone(), base: node.quaternion.clone(), pitch: node.userData.pitch ?? 0,

@@ -181,6 +181,47 @@ test('a cage with a pool: water is drawn, a point knows whether it is wet, reduc
   props.dispose(); assert.equal(water(), null); assert.equal(props.poolAt({x: x + 10, z: z - 4}), false);
 });
 
+test('on the top row of the ranch nobody hops off the map', () => {
+  // The hot spring lies there; a hop just above the first row once read the row below it and left the floor for good.
+  const world = ranch(18, 8); assert.ok(world.origin[1] < 0);
+  for (let frame = 0; frame < 20000; frame++) {
+    world.step();
+    for (const a of world.actors) assert.equal(wall(world.ground, [a.positionQ12[0] / Q, a.positionQ12[1] / Q]), false, `frame ${frame}: a partner stands on closed ground`);
+  }
+});
+
+test('two parts that answer one after the other do not disturb each other, and lamp and parasol answer a tap', () => {
+  const toward = new THREE.Vector3(1, Math.SQRT2 * Math.tan(40 * Math.PI / 180), 1).normalize(), right = new THREE.Vector3(1, 0, -1).normalize(), up = toward.clone().cross(right);
+  const hall = (...rows) => {
+    const props = createRanchCageProps(new THREE.Scene(), {right, up, toward, simple: true}), object = new THREE.Group();
+    const nodes = rows.map(([kind, id, x]) => { const node = new THREE.Mesh(new THREE.BoxGeometry(.6, .6, .6), new THREE.MeshStandardMaterial()); node.userData = {cageProp: kind, propId: id}; node.position.set(x, 1, 0); object.add(node); return node; });
+    object.updateWorldMatrix(true, true); props.attach(object, {instanceId: 'cage:hall'}); props.update({uses: [], seconds: .05});
+    return {props, nodes, step: () => props.update({uses: [], seconds: 1 / 60}), tap: x => props.tap({x: x - toward.x / toward.y, z: -toward.z / toward.y})};
+  };
+  const pads = hall(['pad', 'pad-1', 0], ['pad', 'pad-2', 6]); assert.equal(pads.tap(0)?.prop, 'pad-1');
+  for (let i = 0; i < 20; i++) pads.step();
+  let last = pads.nodes[0].scale.x; assert.equal(pads.tap(6)?.prop, 'pad-2');
+  for (let i = 0; i < 90; i++) { pads.step(); assert.ok(Math.abs(pads.nodes[0].scale.x - last) < .02, `pad 1 snaps by ${Math.abs(pads.nodes[0].scale.x - last)}`); last = pads.nodes[0].scale.x; }
+  pads.props.dispose();
+  for (const kind of ['lamp', 'parasol']) {
+    const calm = hall([kind, 'it', 0]), tapped = hall([kind, 'it', 0]); assert.equal(tapped.tap(0)?.prop, 'it'); let most = 0;
+    for (let i = 0; i < 90; i++) { calm.step(); tapped.step(); most = Math.max(most, calm.nodes[0].quaternion.angleTo(tapped.nodes[0].quaternion)); }
+    assert.ok(most > .02, `${kind} does not answer`); assert.ok(calm.nodes[0].quaternion.angleTo(tapped.nodes[0].quaternion) < 1e-3, `${kind} calms down`);
+    calm.props.dispose(); tapped.props.dispose();
+  }
+});
+
+test('the bamboo is heard when it falls on its stone', () => {
+  const world = ranch(18, 1), [{actor}] = world.partners, prop = RANCH_CAGE_PROPS[18].find(p => p.id === 'tipper');
+  assert.ok(startRanchCagePropUse(actor, prop, {ground: world.ground, actors: world.actors, request}));
+  let cue = 0, hits = 0, since = 0; const waits = [];
+  for (let frame = 0; frame < 60 * 40 && waits.length < 2; frame++) {
+    world.step(); const use = projectNativeRaisingActor(actor).propUse; since++;
+    if (use?.cue > cue) { cue = use.cue; since = 0; } if (use?.hits > hits) { hits = use.hits; waits.push(since / 60); }
+  }
+  assert.equal(waits.length, 2); for (const wait of waits) assert.ok(Math.abs(wait - .42) < .04, `heard after ${wait} s`);
+});
+
 test('a tap on bed, scale, pad and bamboo moves it, and reduced motion keeps it still', () => {
   const toward = new THREE.Vector3(1, Math.SQRT2 * Math.tan(40 * Math.PI / 180), 1).normalize(), right = new THREE.Vector3(1, 0, -1).normalize(), up = toward.clone().cross(right), k = 1 / toward.y;
   for (const [kind, more] of [['bed', {}], ['needle', {use: true, axis: 'y'}], ['pad', {}], ['tipper', {}]]) for (const still of [false, true]) {

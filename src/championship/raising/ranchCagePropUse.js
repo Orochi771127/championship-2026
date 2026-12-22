@@ -119,7 +119,8 @@ export const RANCH_CAGE_PROP_ROUTINE = Object.freeze({
   HEAL: Object.freeze({ sequence: 30, repeats: 2, first: 60, pause: 70, maxFrames: 480, sound: 'heal' }),
   WEIGH: Object.freeze({ sequence: 28, repeats: 1, first: 110, pause: 50, maxFrames: 400, sound: 'weigh' }),
   BATHE: Object.freeze({ sequence: 28, repeats: 3, first: 80, pause: 120, maxFrames: 780, sound: 'bathe' }),
-  LISTEN: Object.freeze({ sequence: 28, repeats: 2, first: 60, pause: 130, maxFrames: 580, sound: 'knock' })
+  // `hit`: the bamboo falls back on its stone (ranchTip, .42 s after the cue).
+  LISTEN: Object.freeze({ sequence: 28, hit: 25, repeats: 2, first: 60, pause: 130, maxFrames: 580, sound: 'knock' })
 });
 const STEP_OFF_FRAMES = 24, ROUTE_FRAMES = 900;
 
@@ -271,7 +272,7 @@ export function stepRanchCagePropUse(actor, request, ground = null) {
   use.ticks++;
   // The blow lands a little after the wind-up, on the attack drawing.
   const snapshot = actor.animator.getSnapshot(), length = use.length ??= sequenceTicks(actor);
-  if (!use.struck && (use.ticks >= length * STRIKE_SHARE || !snapshot.active)) { use.struck = true; use.hits++; }
+  if (!use.struck && (use.ticks >= (routine.hit ?? length * STRIKE_SHARE) || !snapshot.active)) { use.struck = true; use.hits++; }
   if (snapshot.active && use.ticks < length) return false;
   use.playing = false; use.repeat++; use.wait = use.repeat >= routine.repeats ? routine.last ?? routine.pause * 2 : routine.pause;
   request(actor, 0);

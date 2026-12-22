@@ -31,7 +31,7 @@ const AXES = Object.freeze({ x: [1, 0, 0], y: [0, 0, -1], z: [0, 1, 0] });   // 
 /** Bamboo full of water: 0 lies on its stone, 1 is tipped. Seconds from the moment it goes over; the knock comes at .42. */
 export const ranchTip = s => s < 0 || s > .74 ? 0 : s < .2 ? (s / .2) ** 2 : s < .3 ? 1 : s < .42 ? 1 - ((s - .3) / .12) ** 2 : .1 * Math.sin((s - .42) / .32 * Math.PI);
 /** The theatre's lamp hangs a little aside and comes over the table when somebody lies there. */
-const swingLamp = (part, t, out) => { out.ay = 1; out.angle = (.2 + .05 * Math.sin(t * .5)) * (1 - part.load); };
+const swingLamp = (part, t, out, power, kick) => { out.ay = 1; out.angle = (.2 + .05 * Math.sin(t * .5)) * (1 - part.load) + .1 * kick * Math.sin(kick * Math.PI * 3); };
 /**
  * One pose of one part: `out` = {x, y, z, ax, ay, az, angle, scale, show}. `t` seconds of this cage's life, `power` 0 to 1
  * how hard a partner drives the place just now, `kick` 1 to 0 after a partner or a finger set something off.
@@ -76,7 +76,7 @@ export const RANCH_CAGE_MOTIONS = Object.freeze({
   lamp: swingLamp, lamplight: swingLamp,
   lantern(part, t, out) { const w = t * 1.35 + part.order * 1.1; out.ax = 1; out.az = .5; out.angle = .085 * Math.sin(w) + .03 * Math.sin(w * 2.3); },
   noren(part, t, out) { const w = t * 1.5 + part.order * .85; out.ax = 1; out.angle = .085 * Math.sin(w) + .04 * Math.sin(w * 2.1); },
-  parasol(part, t, out) { out.ax = Math.cos(t * .31); out.az = Math.sin(t * .31); out.angle = .032 + .014 * Math.sin(t * 1.1); },
+  parasol(part, t, out, power, kick) { out.ax = Math.cos(t * .31); out.az = Math.sin(t * .31); out.angle = .032 + .014 * Math.sin(t * 1.1) + .05 * kick * Math.sin(kick * Math.PI * 3); },
   // Fills for some seconds, tips over the basin, falls back and knocks on its stone. A partner or a finger makes it tip at once.
   tipper(part, t, out, power, kick) { [out.ax, out.ay, out.az] = AXES.y; out.angle = -.4 * Math.max(ranchTip(t % 7.4 - 6.2), kick > 0 ? ranchTip((1 - kick) * 1.25) : 0); },
   fall() {}                                                                     // its water runs in ranchCagePool.js
@@ -278,9 +278,9 @@ export function createRanchCageAmbient({ right, up, toward, simple = false } = {
     if (!moving.length && !flows.length && !rows.length) return null;
     moving.forEach((part, order) => {
       const extras = part.node.userData;
-      Object.assign(part, { order, rate: extras.rate, axis: extras.axis ?? 'z', pitch: extras.pitch, start: extras.start, run: extras.run, sweep: extras.sweep, level: extras.level, bank: extras.bank, full: extras.full, load: 0, weigh: extras.use === true, near: moving.find(p => p.id === extras.near) ?? part });
+      Object.assign(part, { order, rate: extras.rate, axis: extras.axis ?? 'z', pitch: extras.pitch, start: extras.start, run: extras.run, sweep: extras.sweep, level: extras.level, bank: extras.bank, full: extras.full, load: 0, kick: 0, weigh: extras.use === true, near: moving.find(p => p.id === extras.near) ?? part });
     });
-    const cage = { object, placement, parts: moving, time: ranchNoise(cages.length + 1) * 40, run: 0, power: 0, busy: false, kick: 0, only: null, meshes: mergeRanchCageParts(object, moving), flow: null, vapour: null, pool, water: null, moved: null };   // null: not posed yet, neither moving nor at rest
+    const cage = { object, placement, parts: moving, time: ranchNoise(cages.length + 1) * 40, run: 0, power: 0, busy: false, kick: 0, meshes: mergeRanchCageParts(object, moving), flow: null, vapour: null, pool, water: null, moved: null };   // null: not posed yet, neither moving nor at rest
     for (const mesh of cage.meshes) { own(mesh.geometry); own(mesh.material); }
     if (flows.length) {
       flow ??= own(flowMaterial());
@@ -306,7 +306,7 @@ export function createRanchCageAmbient({ right, up, toward, simple = false } = {
   function pose(cage, part) {
     Object.assign(POSE, { x: 0, y: 0, z: 0, ax: 0, ay: 0, az: 0, angle: 0, scale: 1, show: true });
     // What answers one partner (the hologram it looks at) leaves the rest of the hall alone.
-    RANCH_CAGE_MOTIONS[part.motion](part, cage.time, POSE, cage.power, !cage.only || cage.only === part ? cage.kick : 0);
+    RANCH_CAGE_MOTIONS[part.motion](part, cage.time, POSE, cage.power, Math.max(cage.kick, part.kick));
     const { node } = part;
     node.position.copy(part.home).add(step.set(POSE.x, POSE.y, POSE.z).applyQuaternion(part.base));
     node.quaternion.copy(part.base);
@@ -317,7 +317,11 @@ export function createRanchCageAmbient({ right, up, toward, simple = false } = {
   return {
     attach,
     /** A partner or a finger set something off in this cage: the hologram turns, the press stamps, bulbs flash. */
-    kick(cage, only = null) { if (cage) { cage.kick = 1; cage.only = only; } },
+    kick(cage, only = null) {
+      if (!cage) return;
+      if (!only) { cage.kick = 1; return; }
+      only.kick = 1; if (only.motion === 'lamp') for (const part of cage.parts) if (part.motion === 'lamplight') part.kick = 1;
+    },
     update({ seconds = 0, still = false, covered = false, glow = 0 } = {}) {
       if (disposed || covered) return;
       light = 1 - .5 * glow;
@@ -325,14 +329,14 @@ export function createRanchCageAmbient({ right, up, toward, simple = false } = {
         if (!cage.object.visible) continue;
         if (still) {
           // Reduced motion: everything stands as it was built, gas and light are held where they are.
-          if (cage.moved !== false) for (const part of cage.parts) { part.node.position.copy(part.home); part.node.quaternion.copy(part.base); part.node.scale.setScalar(part.motion === 'cell' && part.level >= (part.full ?? 5) ? .0001 : 1); part.load = 0; }
+          if (cage.moved !== false) for (const part of cage.parts) { part.node.position.copy(part.home); part.node.quaternion.copy(part.base); part.node.scale.setScalar(part.motion === 'cell' && part.level >= (part.full ?? 5) ? .0001 : 1); part.load = part.kick = 0; }
           cage.moved = false; continue;
         }
         const dt = Math.min(.1, Math.max(0, seconds));
         cage.power += ((cage.busy ? 1 : 0) - cage.power) * (1 - Math.exp(-dt * (cage.busy ? 1.1 : .55)));
         cage.kick = Math.max(0, cage.kick - dt * .8);
         cage.time += dt; cage.run += dt * FLOW_SPEED * (1 + 1.1 * cage.power);
-        for (const part of cage.parts) { part.load += ((part.near.busy ? 1 : 0) - part.load) * (1 - Math.exp(-dt * 3.4)); pose(cage, part); }
+        for (const part of cage.parts) { part.kick = Math.max(0, part.kick - dt * .8); part.load += ((part.near.busy ? 1 : 0) - part.load) * (1 - Math.exp(-dt * 3.4)); pose(cage, part); }
         cage.moved = true;
       }
     },
