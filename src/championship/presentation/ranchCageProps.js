@@ -12,7 +12,7 @@ import * as THREE from '../../../node_modules/three/build/three.module.js';
 import { createRanchCageAmbient, isRanchCageMotion } from './ranchCageAmbient.js';
 import { createRanchBall, ranchBallFlight, restRanchBall, sendRanchBall, stepRanchBall } from './ranchCageBalls.js';
 import { RANCH_OUTDOOR_PLACES, isRanchEdgeJoined } from './ranchCageOutdoor.js';
-import { RANCH_CAGE_EDGE_THINGS } from '../raising/ranchCagePropUse.js';
+import { RANCH_CAGE_EDGE_THINGS, RANCH_CAGE_PROPS } from '../raising/ranchCagePropUse.js';
 import { getCageDefinitionByModuleId } from '../cage/productCageCatalog.js';
 
 export const RANCH_BAG_SWING = Object.freeze({ omega: 4.3, damping: .12, impulse: 1.2, limit: .245, hold: .055, squash: .09 });
@@ -206,7 +206,7 @@ const STRUCK = new Set(['bag', 'speed', 'spin', 'sway', 'drum', 'lever', 'button
 /** Parts that tremble and settle by themselves: how fast, how long, and which way each gives is in `quiver` below. */
 const QUIVER = Object.freeze({ net: [17, 1.5], bar: [34, 1.6], tip: [15, 1.5], rope: [26, 1.9], bell: [44, 1.1] }), CURTAIN_SECONDS = 3.4;
 /** Of the parts that live by themselves, those a partner can also go to. */
-const WATCHED = new Set(['holo', 'charge', 'bed', 'pad', 'tipper', 'lamp', 'parasol', 'door', 'flutter', 'hop', 'shuttle', 'play']), QUIET = new Set(['bed', 'needle', 'lamp', 'parasol']), GLINT = Object.freeze({ charge: 0xfff2a8, pad: 0xa8ffe0, tipper: 0xd9f6ff }), SPARK = Object.freeze({ lever: 0xfff0a0, button: 0xffc9a0, valve: 0xe6f2ff });
+const WATCHED = new Set(['holo', 'charge', 'bed', 'pad', 'tipper', 'lamp', 'parasol', 'door', 'flutter', 'hop', 'shuttle', 'play']), QUIET = new Set(['bed', 'needle', 'lamp', 'parasol']), GLINT = Object.freeze({ bubble: 0xffa83d, roll: 0xe6c487, charge: 0xfff2a8, pad: 0xa8ffe0, tipper: 0xd9f6ff }), SPARK = Object.freeze({ lever: 0xfff0a0, button: 0xffc9a0, valve: 0xe6f2ff });
 function createPart(node) {
   const motion = node.userData.cageProp;
   return { node, motion, id: node.userData.propId ?? motion, home: node.position.clone(), base: node.quaternion.clone(), pitch: node.userData.pitch ?? 0,
@@ -235,12 +235,14 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
       if (Array.isArray(o.userData?.cageWater)) water = o.userData.cageWater;
       if (o.userData?.cageSpots) spots = cagePropSpots(o.userData.cageSpots);
     });
-    const edgeThings = RANCH_CAGE_EDGE_THINGS[getCageDefinitionByModuleId(placement.moduleId)?.cageDefinitionIndex] ?? {};
+    const map = getCageDefinitionByModuleId(placement.moduleId)?.cageDefinitionIndex, edgeThings = RANCH_CAGE_EDGE_THINGS[map] ?? {}, visited = new Set((RANCH_CAGE_PROPS[map] ?? []).map(p => p.id));
     for (const [id, spot] of Object.entries(RANCH_OUTDOOR_PLACES[placement.fieldId] ?? {})) if (!edgeThings[id] || !isRanchEdgeJoined(object, edgeThings[id])) spots.set(id, { id, ...spot });
+    // The dispenser stands still; a finger finds it by its water.
+    if (water && visited.has('dispenser') && !spots.has('dispenser')) spots.set('dispenser', { id: 'dispenser', x: water[0], y: water[1], z: water[2], w: .7, h: 1.2, color: [.62, .88, 1] });
     const life = ambient.attach(object, placement, alive);
     for (const mesh of life?.meshes ?? []) if (glowMaterials.has(mesh.userData.copyOf)) glowMaterials.add(mesh.material);
     if (!parts.size && !balls.size && !lights.length && !life && !spots.size) return;
-    const cage = { object, placement, water, parts, balls, spots, life, watched: new Map(alive.filter(p => WATCHED.has(p.motion) || p.node.userData.use).map(p => [p.id, p])), lamp: null };
+    const cage = { object, placement, water, parts, balls, spots, life, watched: new Map(alive.filter(p => WATCHED.has(p.motion) || p.node.userData.use || (visited.has(p.id) && !spots.has(p.id))).map(p => [p.id, p])), lamp: null };
     if (lights.length) {
       if (!lampMaterial) {
         const map = softTexture(); owned.add(map);

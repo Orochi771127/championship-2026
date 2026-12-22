@@ -26,7 +26,7 @@ Owner 看過全部新模型圖、請人修正過，並在 2026-12-23 確認。�
 | 小高山 | `field_cm37_01.glb` | `d8a7fea912a4ad521495a5a54c0766d1636b032244497ed3e6070c32ade8b885` | 426,324 |
 | 小海灘 | `field_cm39_01.glb` | `745242f6432632d70abfe8e2fb88a99d8ffc67486047184b1acdd77b1585217a` | 373,904 |
 | 洞窟 | `field_cm40_01.glb` | `c2dad5d2cceb05a0a8774c0b0a51896dcb29dac5b08ccffbe7f747f767cd3e33` | 456,328 |
-| 皇家牧場（轉蛋） | `field_royal_ranch_01.glb` | `9309a1af7ac47fb06871fff285f2f23a46ab4420227f3fc9e0dcdc549c79eac9` | 1,455,380 |
+| 皇家牧場（轉蛋） | `field_royal_ranch_01.glb` | `5b34abfb87864aadb6195ffd32dbc34951f22dfb077b4c765a4be7bd5ff7e7b4` | 1,455,368 |
 | 星際動物園（轉蛋） | `field_stellar_zoo_01.glb` | `c64e563cb056468fabeaaf0b604874f4abdbaf8a9bd3890dad438ae808f18cf9` | 1,022,068 |
 
 - 在 Blender 5.2 建模、烘焙、輸出。沒有外部素材，也沒有取用 ROM 或研究素材。母檔（`.blend`）和產生模型的程式存在專案外的 `BLENDER_MASTERS`。

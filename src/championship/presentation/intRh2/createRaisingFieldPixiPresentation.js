@@ -32,7 +32,7 @@ import { uiText } from '../../text/uiText.js';
 import {bindRaisingZoomInput} from './raisingZoomInput.js';
 import {createBattleBurstShell,BATTLE_BURST_SHELL_CLOSED_FRAME} from '../vs5/battleBurstShell.js';
 import { getCageDefinitionByModuleId } from '../../cage/productCageCatalog.js';
-import {RANCH_CAGE_PROP_ROUTINE,RANCH_CAGE_PROPS} from '../../raising/ranchCagePropUse.js';
+import {RANCH_CAGE_PROP_ROUTINE,ranchCagePropTapSound} from '../../raising/ranchCagePropUse.js';
 import {COCOON_RULES} from '../../contracts/productAwakeningOverdrive.js';
 import {BATTLE_BURST_WRAP_FRAMES,BATTLE_BURST_CHAIN_FRAMES} from '../../battle/battleBurst.js';
 import {zoomRaisingCamera} from './raisingFieldViewport.js';
@@ -607,10 +607,7 @@ export async function mountRaisingFieldPixiPresentation({
   function tapCageProp(point) {
     const native = raisingScreenToNative(point, fieldArt?.field, view, cameraX), hit = native && fieldArt?.threeScene?.tapCageProp?.(native);
     if (!hit) return;
-    // A place without a moving part of its own, or one that plays its keys, sounds like what is done there: a bath, a sand bath, a drink.
-    const place = RANCH_CAGE_PROPS[getCageDefinitionByModuleId(hit.moduleId)?.cageDefinitionIndex]?.find(p => p.id === hit.prop);
-    const there = hit.motion === 'spot' || hit.motion === 'play' ? RANCH_CAGE_PROP_ROUTINE[place?.kind]?.sound ?? 'look' : 'bag-tap';
-    fieldSound({ 'run-wheel': 'wheel-step', 'pump-handle': 'valve' }[hit.prop] ?? { door: 'look', flutter: 'look', hop: 'look', shuttle: 'valve', drum: 'drum-tap', holo: 'look', charge: 'charge', button: 'press', lever: 'switch', valve: 'valve', ball: 'ball-tap', bell: 'bell', rope: 'rope', net: 'hop', curtain: 'hop', bar: 'bat-hit', tip: 'bat-hit', bed: 'bed', needle: 'weigh', pad: 'heal', tipper: 'knock', lamp: 'look', parasol: 'bed' }[hit.motion] ?? there); source.intents.callToCageProp?.(hit.instanceId, hit.prop);
+    fieldSound(ranchCagePropTapSound(getCageDefinitionByModuleId(hit.moduleId)?.cageDefinitionIndex, hit.prop, hit.motion)); source.intents.callToCageProp?.(hit.instanceId, hit.prop);
   }
 
   function finishDrag(event) {

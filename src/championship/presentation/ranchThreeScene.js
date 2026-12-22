@@ -162,7 +162,8 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     groundHeight:(x,y)=>{try{return groundHeight(x,y);}catch{return 0;}}});
   // CAGE_PROPS_20261222: the bag that swings, the lamps that come on at dusk.
   const outdoor=new Set(),outdoorWater=[];
-  const cageProps=createRanchCageProps(scene,{right,up,toward:direction,simple:currentQualityTier()==='saver'||softwareRenderer});
+  const simpleEffects=currentQualityTier()==='saver'||softwareRenderer;
+  const cageProps=createRanchCageProps(scene,{right,up,toward:direction,simple:simpleEffects});
   const instanceIdOf=p=>cagePlacements.find(c=>c.moduleId===p.moduleId&&c.slotIndex===p.slotIndex)?.instanceId??null;
 
   function createParticleSystem({count,color,size,opacity,initParticle,updateParticle}){
@@ -236,10 +237,10 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
       if(isRanchOutdoorModel(gltf.scene)){
         outdoor.add(id);swayRanchLeaves(gltf.scene,hd2dTime);outdoorWater.push(dressRanchWater(gltf.scene));
         const falls=RANCH_OUTDOOR_FALLS[id],grid=ranchOutdoorGround(gltf.scene,96,RANCH_OUTDOOR_PLACES[id],falls);if(grid)groundGridsByField.set(id,[{grid,beach:falls?.sea===true}]);
-        if(falls?.sea)outdoorWater.push(dressRanchSea(gltf.scene,falls));
+        if(falls?.sea)outdoorWater.push(dressRanchSea(gltf.scene,{...falls,simple:simpleEffects}));
         if(falls){
           const edges=ranchFallEdges(gltf.scene,grid,sampleCageGround,falls);waterEdges.set(id,edges.map(edge=>({kind:falls.kind,edge})));
-          if(falls.kind==='lava')outdoorWater.push(dressRanchLava(gltf.scene,grid,edges));
+          if(falls.kind==='lava')outdoorWater.push(dressRanchLava(gltf.scene,grid,edges,{simple:simpleEffects}));
         }
       }
     }

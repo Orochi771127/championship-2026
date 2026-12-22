@@ -94,7 +94,7 @@ void main() {
   top = mix(top, vec3(0.28, 0.62, 0.85), ice); low = mix(low, vec3(0.1, 0.38, 0.7), ice); pixel = mix(pixel, vec3(0.8, 0.97, 1.0), ice);
   top = mix(top, vec3(0.78, 0.52, 0.2), sand); low = mix(low, vec3(0.6, 0.38, 0.14), sand);
   crest = mix(crest, vec3(0.95, 0.75, 0.4), sand); pixel = mix(pixel, vec3(0.95, 0.7, 0.3), sand);
-  vec3 colour = mix(mix(top, low, smoothstep(0.0, uCliff, y)), crest, max(lines * mix(0.55, 0.4, lava), smoothstep(0.06, 0.0, y)));
+  vec3 colour = mix(mix(top, low, smoothstep(0.0, uCliff, y)), crest, max(lines * mix(0.55, 0.4, lava), 1.0 - smoothstep(0.0, 0.06, y)));
   float alpha = mix(0.92, 0.97, lava) * vFall.z;
   // Sand never pours as a sheet: a few thin streams, one in about two 1.4 m cells,
   // that widen a little and break into grains as they fall.

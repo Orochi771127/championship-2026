@@ -60,14 +60,14 @@ export const RANCH_CAGE_MOTIONS = Object.freeze({
   // The scale's own is nearly still while nobody stands on it, and trembles on the weight of whoever does.
   needle(part, t, out, power, kick) { [out.ax, out.ay, out.az] = AXES[part.axis] ?? AXES.y; const calm = part.weigh ? .15 + .5 * part.load : 1; out.angle = calm * (.10 * Math.sin(t * 2.3 + part.order * 2) + .05 * Math.sin(t * 7.1 + part.order)) + (part.weigh ? Math.max(1.5 * part.load, .8 * ease(kick)) : .7 * Math.max(power, ease(kick))); },
   valve(part, t, out, power, kick) { [out.ax, out.ay, out.az] = AXES[part.axis] ?? AXES.y; out.angle = kick > 0 ? TURN * .5 * ease(1 - kick) : 0; },
-  float(part, t, out) { const w = t * 1.3 + part.order * 1.7; out.x = .02 * Math.sin(w * .6); out.y = .016 * Math.sin(w); out.ay = 1; out.angle = .1 * Math.sin(w * .5); },
+  float(part, t, out, power, kick) { const w = t * 1.3 + part.order * 1.7; out.x = .02 * Math.sin(w * .6); out.y = .016 * Math.sin(w) + .09 * kick * Math.sin(kick * TURN); out.ay = 1; out.angle = .1 * Math.sin(w * .5); },
   // The mark lies just over its plate: it lifts and widens, for under the plate nobody would see it.
   charge(part, t, out, power, kick) { const give = Math.sin(kick * Math.PI); out.y = .004 * (1 + Math.sin(t * 6)) * power + .02 * give; out.scale = 1 + .07 * give; },
   bulb(part, t, out, power, kick) { out.show = true; out.scale = 1 + .06 * Math.max(power, kick) * (.6 + .4 * Math.sin(t * 9 + part.order)); },
   // The bank fills while somebody runs, cell by cell, and drains back to its usual level.
   cell(part, t, out, power) { out.show = part.level < (part.full ?? 5) + (5 - (part.full ?? 5)) * power || (power > .02 && part.level < 1 + ((t * 5 + part.bank) % 5)); },
   // A flag turns about its pole in the wind; a flame is never the same height twice.
-  flag(part, t, out) { const w = t * 1.9 + part.order * 1.3; out.ay = 1; out.angle = .17 * Math.sin(w) + .06 * Math.sin(w * 2.7); },
+  flag(part, t, out, power, kick) { const w = t * 1.9 + part.order * 1.3; out.ay = 1; out.angle = .17 * Math.sin(w) + .06 * Math.sin(w * 2.7) + .3 * kick * Math.sin(kick * 18); },
   flame(part, t, out, power, kick) { out.ay = 1; out.angle = .5 * Math.sin(t * 1.3); out.scale = 1 + .07 * Math.sin(t * 11) + .05 * Math.sin(t * 17.3) + .3 * ease(kick); },
   beacon(part, t, out) { out.ay = 1; out.angle = t * 3; out.show = true; },
   // Care rooms and the hot spring. `part.load` goes from 0 to 1 while a partner uses this thing, or the one it stands `near`.
@@ -207,7 +207,7 @@ const vapourMaterial = ({ right, up, toward }) => new THREE.ShaderMaterial({
       if(vLife.z>.5){
         vec2 q=vUv*1.7+vec2(vLife.y*37.0,vLife.y*11.0-vLife.x*1.5);
         float n=soft(q)*.65+soft(q*2.3)*.35;
-        a=smoothstep(1.0,.1,d+(n-.42)*.95)*(.55+.6*n);tint=mix(tint,vec3(1.0),.22*n);
+        a=(1.0-smoothstep(.1,1.0,d+(n-.42)*.95))*(.55+.6*n);tint=mix(tint,vec3(1.0),.22*n);
       }else{
         // A bubble: a bright rim, a clear middle, one highlight.
         a=(1.0-smoothstep(.82,1.0,d))*(.35+.65*smoothstep(.35,.85,d));a=max(a,1.0-smoothstep(.12,.3,length(vUv-vec2(-.35,.35))));
@@ -330,8 +330,9 @@ export function createRanchCageAmbient({ right, up, toward, simple = false } = {
       for (const cage of cages) {
         if (!cage.object.visible) continue;
         if (still) {
-          // Reduced motion: everything stands as it was built, gas and light are held where they are.
-          if (cage.moved !== false) for (const part of cage.parts) { part.node.position.copy(part.home); part.node.quaternion.copy(part.base); part.node.scale.setScalar(part.motion === 'cell' && part.level >= (part.full ?? 5) ? .0001 : 1); part.load = part.kick = 0; }
+          // Reduced motion: everything stands as it was built, gas and light are held where they are. What only comes with a
+          // drive (`hidden`: the rocket's fire and smoke) stays away.
+          if (cage.moved !== false) for (const part of cage.parts) { part.node.position.copy(part.home); part.node.quaternion.copy(part.base); part.node.scale.setScalar(part.extras.hidden || (part.motion === 'cell' && part.level >= (part.full ?? 5)) ? .0001 : 1); part.load = part.kick = 0; }
           cage.moved = false; continue;
         }
         const dt = Math.min(.1, Math.max(0, seconds));

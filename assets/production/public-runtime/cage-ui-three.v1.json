@@ -597,7 +597,7 @@
     },
     {
       "fieldId": "field_royal_ranch_01",
-      "modelSha256": "9309a1af7ac47fb06871fff285f2f23a46ab4420227f3fc9e0dcdc549c79eac9",
+      "modelSha256": "5b34abfb87864aadb6195ffd32dbc34951f22dfb077b4c765a4be7bd5ff7e7b4",
       "frame": {
         "src": "assets/production/cage/ui-three-20261102/frames/field_royal_ranch_01.webp",
         "width": 960,

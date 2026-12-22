@@ -13,10 +13,11 @@ import {createNativeHuntIndividual} from '../src/championship/hunt/capture/nativ
 import {nativeHuntSpeciesByIndex} from '../src/championship/hunt/capture/nativeHuntSources.js';
 import {createClockChannelRng} from '../src/championship/battle/battleRngChannel.js';
 import {separateNativeRaisingGroundActors} from '../src/championship/raising/nativeGroundSpacing.js';
-import {RANCH_CAGE_EDGE_THINGS, RANCH_CAGE_PROPS, RANCH_CAGE_PROP_ROUTINE, ranchCagePropUseOf, startRanchCagePropUse} from '../src/championship/raising/ranchCagePropUse.js';
+import {RANCH_CAGE_EDGE_THINGS, RANCH_CAGE_PROPS, RANCH_CAGE_PROP_ROUTINE, ranchCagePropAt, ranchCagePropTapSound, ranchCagePropUseOf, startRanchCagePropUse} from '../src/championship/raising/ranchCagePropUse.js';
 import {RANCH_OUTDOOR_PLACES, openRanchCageEdges} from '../src/championship/presentation/ranchCageOutdoor.js';
 import {isRanchCageMotion} from '../src/championship/presentation/ranchCageAmbient.js';
 import {createRanchCageProps} from '../src/championship/presentation/ranchCageProps.js';
+import {getCageVisualBinding} from '../src/championship/presentation/originalCageVisualBindings.js';
 import {ranchNativeToWorld} from '../src/championship/presentation/ranchThreeCoordinates.js';
 import {ranchAllowsPassage, ranchMergesAppearance} from '../src/championship/cage/ranchEcology.js';
 import * as THREE from '../node_modules/three/build/three.module.js';
@@ -121,7 +122,7 @@ test('a tapped place says which cage it is in, and that names the sound of what 
     props.attach(new THREE.Group(), {instanceId: 'cage:here', moduleId, fieldId});
     const hit = props.tap({x: place.x - toward.x * place.y / toward.y, z: place.z - toward.z * place.y / toward.y}, {still: true});
     assert.deepEqual([hit?.prop, hit?.moduleId, hit?.motion], [id, moduleId, 'spot'], fieldId);
-    assert.equal(RANCH_CAGE_PROP_ROUTINE[RANCH_CAGE_PROPS[definition].find(p => p.id === id).kind].sound, sound); props.dispose();
+    assert.equal(ranchCagePropTapSound(definition, id, hit.motion), sound); props.dispose();
   }
 });
 
@@ -136,6 +137,8 @@ test('a thing at an edge that joined a neighbour is gone from the picture, takes
       const [x0, z0, x1, z1] = rows.slice(n.extras.cageEdge * 4, n.extras.cageEdge * 4 + 4), at = [(x0 - z0 + x1 - z1) * Math.SQRT1_2 * 8, (x0 + z0 + x1 + z1) * Math.SQRT1_2 * 8 * Math.sin(52 * Math.PI / 180)];
       assert.ok(things[n.extras.propId] && Math.hypot(at[0] - things[n.extras.propId][0], at[1] - things[n.extras.propId][1]) < 1, `${fieldId} ${n.extras.propId}`);
     }
+    // A piece of something larger never goes alone: the coach keeps its wheels.
+    for (const n of nodes) if (Number.isInteger(n.extras?.cageEdge)) { const whole = ranchCagePropAt(definition, n.extras.propId); assert.ok(!whole || things[whole.id], `${fieldId} ${n.extras.propId} goes, ${whole?.id} stays`); }
     if (!Object.keys(things).length) continue;
     const moduleId = all[definition].moduleId, home = {moduleId, slotIndex: PRODUCT_RANCH_COLUMNS * 9 + 9, instanceId: 'cage:outdoor'}, left = new Set(Object.keys(things)); assert.ok(productFitPlacement([waiting], moduleId, home.slotIndex)?.ok, fieldId);
     const send = (ground, id) => { const prop = props.find(p => p.id === id), origin = ground.origin('cage:outdoor'), s = prop.stations[0], actor = {poolSlot: 0, speciesIndex: 120, cageInstanceId: 'cage:outdoor', positionQ12: [Math.round((origin[0] + s.x) * Q), Math.round((origin[1] + s.y) * Q), 0]}; return startRanchCagePropUse(actor, prop, {ground, actors: [actor], request}); };
@@ -162,4 +165,53 @@ test('a thing at an edge that joined a neighbour is gone from the picture, takes
   }
   // No cage that joins with them has a shape that reaches these edges: they are always there.
   assert.deepEqual(never, ['field_cm21_01 snowman', 'field_cm21_01 igloo', 'field_cm21_01 floe-5', 'field_cm26_01 sunflowers']);
+});
+
+// Alone in its cage, one thing of the model with everything the model says about it.
+const VIEW = (() => { const toward = new THREE.Vector3(1, Math.SQRT2 * Math.tan(40 * Math.PI / 180), 1).normalize(), right = new THREE.Vector3(1, 0, -1).normalize(); return {toward, right, up: toward.clone().cross(right)}; })();
+const DEFINITIONS = [...listCageDefinitions(), ...listGachaCageDefinitions()], fieldOf = definition => getCageVisualBinding(definition)?.fieldId;
+function alone(definition, ...nodes) {
+  const object = new THREE.Group();
+  for (const n of nodes) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(.3, .3, .3), new THREE.MeshStandardMaterial()); mesh.position.set(...n.translation ?? [0, 0, 0]); mesh.position.y = Math.max(.2, mesh.position.y);
+    mesh.userData = {...n.extras}; delete mesh.userData.cageLights; object.add(mesh);
+  }
+  const cage = createRanchCageProps(new THREE.Scene(), {...VIEW, simple: true}); cage.attach(object, {instanceId: 'cage:here', moduleId: DEFINITIONS[definition].moduleId, fieldId: null});
+  const tap = at => cage.tap({x: at.x - VIEW.toward.x * at.y / VIEW.toward.y, z: at.z - VIEW.toward.z * at.y / VIEW.toward.y}, {still: true});
+  return {cage, object, tap, at: object.children[0]?.position};
+}
+
+test('everything a partner visits takes a tap, and every part that takes one calls somebody or is there to look at', () => {
+  // They live by themselves; a finger on them gets an answer, and no partner comes.
+  const DECORATION = /^(butterfly-\d|sweeper|jelly-\d|rover)$/; let tapped = 0;
+  for (let definition = 0; definition < DEFINITIONS.length; definition++) {
+    const fieldId = fieldOf(definition); if (!fieldId || !fs.existsSync(new URL(`assets/production/cage/three-20261021/${fieldId}.glb`, R))) continue;
+    const nodes = model(fieldId).nodes, reached = new Set(Object.keys(RANCH_OUTDOOR_PLACES[fieldId] ?? {}));
+    for (const n of nodes) { for (const id of Object.keys(n.extras?.cageSpots ?? {})) reached.add(id); if (n.extras?.cageWater) reached.add('dispenser'); }
+    for (const n of nodes) if (n.extras?.cageProp) {
+      const {cage, tap, at} = alone(definition, n), hit = tap(at), id = n.extras.propId ?? n.extras.cageProp; cage.dispose();
+      if (!hit) continue; tapped++; reached.add(hit.prop);
+      assert.ok(ranchCagePropAt(definition, hit.prop) || DECORATION.test(hit.prop), `${fieldId} ${id} takes a tap and calls nobody`);
+    }
+    for (const id of reached) assert.ok(ranchCagePropAt(definition, id) || DECORATION.test(id) || !RANCH_OUTDOOR_PLACES[fieldId]?.[id], `${fieldId} ${id} is a place without a use`);
+    // A run, a bridge or a slide is a way, no thing.
+    for (const prop of RANCH_CAGE_PROPS[definition] ?? []) assert.ok(reached.has(prop.id) || prop.also?.some(id => reached.has(id)) || (prop.legs && !['ring'].includes(prop.id)), `${fieldId} ${prop.id} is visited and takes no tap`);
+  }
+  assert.ok(tapped > 150, String(tapped));
+});
+
+test('a finger sounds like the thing it touches', () => {
+  for (const [definition, id, motion, sound] of [[25, 'hay-0', 'net', 'straw-hit'], [24, 'hay-2', 'net', 'straw-hit'], [11, 'bloom', 'net', 'look'], [32, 'stone-3', 'tip', 'hop'], [4, 'treadmill-1', 'belt', 'belt-step'], [4, 'bike-0', 'wheel', 'bike-turn'],
+    [27, 'hoop', 'net', 'hop'], [1, 'goal-2', 'net', 'hop'], [4, 'bag', 'bag', 'bag-tap'], [21, 'run-wheel', 'wheel', 'wheel-step'], [14, 'button', 'button', 'press'], [23, 'cushion', 'button', 'bed'], [36, 'coach-wheels-1', 'play', 'look'], [37, 'ring-0', 'play', 'look']])
+    assert.equal(ranchCagePropTapSound(definition, id, motion), sound, `${definition} ${id}`);
+});
+
+test('reduced motion: what only comes with a drive stays away', () => {
+  const nodes = model('field_stellar_zoo_01').nodes.filter(n => /^rocket/.test(n.extras?.propId ?? '')), {cage, object} = alone(37, ...nodes), size = () => Object.fromEntries(object.children.filter(o => o.userData.propId).map(o => [o.userData.propId, o.scale.x]));
+  for (const steps of [1, 3]) {
+    for (let i = 1; i < steps; i++) cage.update({seconds: .1});
+    cage.update({seconds: .1, still: true}); const now = size(); assert.equal(now.rocket, 1);
+    for (const n of nodes) assert.ok(n.extras.hidden ? now[n.extras.propId] < .001 : now[n.extras.propId] === 1, n.extras.propId);
+  }
+  assert.ok(nodes.filter(n => n.extras.hidden).length >= 9); cage.dispose();
 });

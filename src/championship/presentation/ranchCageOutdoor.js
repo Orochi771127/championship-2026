@@ -28,7 +28,7 @@ export const RANCH_OUTDOOR_MOTIONS = Object.freeze({
     const u = clamp((t - clock.from) / 4.5); out.ay = 1; out.angle = .025 * Math.sin(t * .8 + part.order) + (e.open ?? .6) * ease(clamp(u * 6)) * ease(clamp((1 - u) * 5));
   },
   // A tumbleweed: blown over the ground and back, rolling as far as it goes. `reach`: how far, `radius`: its own.
-  roll(part, t, out) { const w = t * .23 + part.order, x = (part.extras?.reach ?? 2) * ease(.5 + .5 * Math.sin(w)), r = part.extras?.radius ?? .16; out.x = -x; out.y = .05 * Math.abs(Math.sin(x * 4)); out.az = 1; out.angle = x / r; },
+  roll(part, t, out, power, kick) { const w = t * .23 + part.order, x = (part.extras?.reach ?? 2) * ease(.5 + .5 * Math.sin(w)), r = part.extras?.radius ?? .16; out.x = -x; out.y = .05 * Math.abs(Math.sin(x * 4)) + .32 * Math.abs(Math.sin(kick * TURN)) * kick; out.az = 1; out.angle = x / r; },
   // A cart on rails: waits, runs `reach` along its own x (or `along`), waits, comes back; at once when somebody pushes it.
   shuttle(part, t, out, power, kick) { const k = (t / 14 + part.order * .3) % 1, go = ease(clamp((k - .30) / .18)) - ease(clamp((k - .78) / .18)); out[part.extras?.along ?? 'x'] = (part.extras?.reach ?? .7) * Math.max(go, ease(Math.sin(kick * Math.PI))); },
   // A crow: looks about, hops twice, flutters up when somebody comes near.
@@ -37,8 +37,8 @@ export const RANCH_OUTDOOR_MOTIONS = Object.freeze({
   ember(part, t, out) { const k = (t / (2.3 + .4 * (part.order % 3)) + noise(part.order + 3)) % 1; out.y = .75 * k * (1.4 - .4 * k) - .15; out.x = .10 * Math.sin(k * 6 + part.order); out.ay = 1; out.angle = k * 1.5; out.scale = Math.max(.001, Math.min(1, k * 6, (1 - k) * 2.2)); },
   // A will-o'-the-wisp: wanders, never the same height twice.
   wander(part, t, out) { const w = t * .42 + part.order * 2; out.x = .5 * Math.sin(w) + .12 * Math.sin(w * 3.3); out.z = .4 * Math.sin(w * 1.3 + 1); out.y = .12 * Math.sin(w * 2.1); out.ay = 1; out.angle = .5 * Math.sin(t * 2); out.scale = 1 + .08 * Math.sin(t * 9) + .05 * Math.sin(t * 14.3); },
-  // A bubble in the lava: swells, bursts, is away for a while. The model shows it full.
-  bubble(part, t, out) { const k = (t / (2.6 + .5 * (part.order % 4)) + noise(part.order)) % 1; out.show = k < .62; const g = clamp(k / .56); out.scale = Math.max(.02, ease(g)) * (k > .56 ? 1 + (k - .56) * 5 : 1); out.sy = k > .56 ? Math.max(.05, 1 - (k - .56) * 16) : 1; },
+  // A bubble in the lava: swells, bursts, is away for a while; for somebody who looks it swells once more. The model shows it full.
+  bubble(part, t, out, power, kick) { if (kick > 0) { const u = 1 - kick; out.show = u < .8; out.scale = 1 + .35 * ease(clamp(u / .7)); out.sy = u > .7 ? Math.max(.05, 1 - (u - .7) * 10) : 1; return; } const k = (t / (2.6 + .5 * (part.order % 4)) + noise(part.order)) % 1; out.show = k < .62; const g = clamp(k / .56); out.scale = Math.max(.02, ease(g)) * (k > .56 ? 1 + (k - .56) * 5 : 1); out.sy = k > .56 ? Math.max(.05, 1 - (k - .56) * 16) : 1; },
   // Clouds: hardly moving, never still.
   cloud(part, t, out) { const w = t * .16 + part.order * 1.9; out.x = .22 * Math.sin(w); out.y = .03 * Math.sin(w * 1.7); out.scale = 1 + .03 * Math.sin(w * 1.2 + 1); },
   // Hanging things, ropes, strings of flags, parasols: a small swing about `axis`.
@@ -73,6 +73,8 @@ const WATER = [.62, .88, 1], STRAW = [.95, .80, .40], SAND = [.90, .77, .53], PE
 /** A flower bed: `bare` (half width and depth in native pixels) is soil under flowers, no grass comes up round the feet there. */
 const bed = (x, y, rx, ry) => Object.freeze({ ...place(x, y, .15, rx / 14, .5, PETAL), bare: Object.freeze([rx, ry]) });
 export const RANCH_OUTDOOR_PLACES = Object.freeze({
+  // The waiting room's cushions lie still on its floor: a finger on one calls a partner to it.
+  field_cm28_01: Object.freeze({ 'cushion-0': place(44, 50, .05, .9, .3, STRAW), 'cushion-1': place(156, 48, .05, .9, .3, STRAW), 'cushion-2': place(76, 150, .05, .9, .3, STRAW), 'cushion-3': place(216, 148, .05, .9, .3, STRAW) }),
   field_cm01_01: Object.freeze({ hopscotch: place(26, 57, .1, 1.2, .3, CHALK, true), pipes: place(58, 80, .5, 1.3, .9, STONE), shade: place(42, 27, .3, .9, .6, LEAF) }),
   field_cm07_01: Object.freeze({ 'lava-bath': place(108, 88, .05, 1.2, .3, EMBER, true), 'lava-spring': place(100, 44, .3, 1, .9, EMBER, true) }),
   field_cm08_01: Object.freeze({ nest: place(79, 150, .1, 1.6, .4, STRAW, true), 'white-stone': place(103, 160, .2, .9, .4, STONE) }),
@@ -84,7 +86,7 @@ export const RANCH_OUTDOOR_PLACES = Object.freeze({
   field_cm14_01: Object.freeze({ graves: place(35, 40, .4, 1, .8, STONE), 'wisp-0': place(27, 90.5, .62, .4, .5, WISP), 'wisp-2': place(107, 19, .6, .4, .5, WISP) }),
   field_cm24_01: Object.freeze({ statue: place(48, 46, 1, 1.2, 1.4, STRAW) }),
   field_royal_ranch_01: Object.freeze({ bed: place(46, 36, .5, 1.6, .9, STRAW), lion: place(77.5, 80, .6, .8, .9, STRAW) }),
-  field_stellar_zoo_01: Object.freeze({ pad: place(178, 176.5, .3, 1.1, .9, [.78, .6, 1]) }),
+  field_stellar_zoo_01: Object.freeze({ pad: place(178, 176.5, .3, 1.1, .9, [.78, .6, 1]), galaxy: place(91.5, 146, .05, 2.4, .3, [.78, .6, 1]) }),
   field_cm18_01: Object.freeze({ bench: place(96, 17, .4, 1, .7, PETAL), 'bed-0': bed(96, 51.5, 29, 23), 'bed-1': bed(48, 141, 30.5, 23.5), barrow: place(134.5, 64, .4, .7, .6, PETAL) }),
   field_cm20_01: Object.freeze({ arch: place(148, 14, .8, 1.2, 1.3, SAND), bones: place(231, 144, .3, .7, .6, STONE) }),
   field_cm21_01: Object.freeze({ lake: place(210, 62, .05, 1, .3, SNOW, true), snow: place(84, 132, .05, 1.4, .3, SNOW, true), snowman: place(184, 131, .4, .5, .8, SNOW, true), igloo: place(230, 83.6, .3, .7, .7, STRAW) }),
@@ -154,27 +156,31 @@ export const RANCH_OUTDOOR_FALLS = Object.freeze({
 export const isRanchSeaColour = (r, g, b) => b - r > 34 && r < 178;
 const FALLS = Object.freeze({ water: isRanchSeaColour, icewater: isRanchSeaColour, lava: (r, g, b) => r > 165 && r - b > 85 && g < r * .82, sand: (r, g, b) => r > 150 && r - b > 34 && g > b });
 
-/** A painted sea that moves: the picture bends with the swell, lines of light run over it, foam washes up the beach and back. */
-export function dressRanchSea(object, { from = 0 } = {}) {
+/** A painted sea that moves: the picture bends with the swell, lines of light run over it, foam washes up the beach and back. `simple` (weak devices): the swell alone, two looks at the picture instead of four. */
+export function dressRanchSea(object, { from = 0, simple = false } = {}) {
   const time = { value: 0 }, line = { value: from ? from / DEPTH * Math.SQRT2 : -1e4 }, floor = ranchFloorMesh(object), uv = floor && ranchFloorPlacement(floor.geometry); if (!uv) return { set() {}, dispose() {} };
   const m = floor.material = floor.material.clone(), turn = { value: new THREE.Matrix3().set(uv[0], uv[1], 0, uv[3], uv[4], 0, 0, 0, 1) };
   m.onBeforeCompile = shader => {
     shader.uniforms.uSeaTime = time; shader.uniforms.uSeaUv = turn; shader.uniforms.uSeaFrom = line;
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSea;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSea = vec3( ( modelMatrix * vec4( position, 1.0 ) ).xz, position.x + position.z );');
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSea;\nuniform float uSeaTime;\nuniform float uSeaFrom;\nuniform mat3 uSeaUv;').replace('#include <map_fragment>', `
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSea;\nuniform float uSeaTime;\nuniform float uSeaFrom;\nuniform mat3 uSeaUv;').replace('#include <map_fragment>', simple ? `
+      vec4 seaNear = texture2D( map, vMapUv, 2.0 ); vec2 sw = vSea.xy;
+      float sea = step( uSeaFrom, vSea.z ) * smoothstep( 0.05, 0.22, seaNear.b - seaNear.r ) * ( 1.0 - smoothstep( 0.36, 0.56, seaNear.r ) );
+      vec2 swell = vec2( sin( sw.y * 2.1 + uSeaTime * 1.1 ), sin( sw.x * 1.9 - uSeaTime * 0.9 ) ) * 1.4;
+      diffuseColor *= texture2D( map, vMapUv + ( uSeaUv * vec3( swell * 0.055 * sea, 0.0 ) ).xy );` : `
       vec4 seaTexel = texture2D( map, vMapUv ), seaNear = texture2D( map, vMapUv, 2.0 ), seaWide = texture2D( map, vMapUv, 4.0 );
-      float below = step( uSeaFrom, vSea.z ), sea = below * smoothstep( 0.05, 0.22, seaNear.b - seaNear.r ) * smoothstep( 0.56, 0.36, seaNear.r ), st = uSeaTime; vec2 sw = vSea.xy;
+      float below = step( uSeaFrom, vSea.z ), sea = below * smoothstep( 0.05, 0.22, seaNear.b - seaNear.r ) * ( 1.0 - smoothstep( 0.36, 0.56, seaNear.r ) ), st = uSeaTime; vec2 sw = vSea.xy;
       vec2 swell = vec2( sin( sw.y * 2.1 + st * 1.1 ) + 0.6 * sin( sw.x * 3.3 - sw.y * 1.7 + st * 1.7 ), sin( sw.x * 1.9 - st * 0.9 ) + 0.6 * sin( sw.y * 3.7 + sw.x * 1.3 - st * 1.5 ) );
       seaTexel = mix( seaTexel, texture2D( map, vMapUv + ( uSeaUv * vec3( swell * 0.055 * sea, 0.0 ) ).xy ), sea );
       vec2 sq = sw * 1.35 + 0.55 * vec2( sin( sw.y * 1.7 + st * 0.7 ), cos( sw.x * 1.5 - st * 0.6 ) );
       float net = sin( sq.x + st * 0.5 ) + sin( sq.y * 1.2 - st * 0.4 ) + sin( ( sq.x + sq.y ) * 0.8 + st * 0.3 );
-      seaTexel.rgb += sea * vec3( 0.55, 0.95, 1.0 ) * ( 0.16 * smoothstep( 0.16, 0.0, abs( net ) ) + 0.05 * smoothstep( 1.2, 2.6, net ) );
+      seaTexel.rgb += sea * vec3( 0.55, 0.95, 1.0 ) * ( 0.16 * ( 1.0 - smoothstep( 0.0, 0.16, abs( net ) ) ) + 0.05 * smoothstep( 1.2, 2.6, net ) );
       float shore = smoothstep( -0.12, 0.42, seaWide.b - seaWide.r ), wash = 0.5 + 0.5 * sin( st * 0.85 + 0.5 * sin( sw.x * 0.9 ) + 0.5 * cos( sw.y * 1.1 ) );
-      float foam = smoothstep( 0.10, 0.02, abs( shore - 0.28 - 0.50 * wash ) ) * ( 1.0 - 0.7 * wash ) * step( 0.02, shore ) * step( shore, 0.98 ) * below * smoothstep( 0.62, 0.40, seaWide.r );
+      float foam = ( 1.0 - smoothstep( 0.02, 0.10, abs( shore - 0.28 - 0.50 * wash ) ) ) * ( 1.0 - 0.7 * wash ) * step( 0.02, shore ) * step( shore, 0.98 ) * below * ( 1.0 - smoothstep( 0.40, 0.62, seaWide.r ) );
       seaTexel.rgb = mix( seaTexel.rgb, vec3( 0.90, 0.97, 0.98 ), 0.75 * foam );
       diffuseColor *= seaTexel;`);
   };
-  m.customProgramCacheKey = () => 'ranch-sea';
+  m.customProgramCacheKey = () => simple ? 'ranch-sea-simple' : 'ranch-sea';
   return { set(seconds) { time.value = seconds; }, dispose() { m.dispose(); } };
 }
 
@@ -225,21 +231,21 @@ export function ranchLavaFlow(grid, edges) {
   return { data: out, size: n, scale: [du, dv] };
 }
 
-/** Painted lava that runs: the crusts drift down its course (ranchLavaFlow), the veins glow and breathe, by night as well. */
-export function dressRanchLava(object, grid, edges) {
+/** Painted lava that runs: the crusts drift down its course (ranchLavaFlow), the veins glow and breathe, by night as well. `simple` (weak devices): one look at the picture less, it runs all the same. */
+export function dressRanchLava(object, grid, edges, { simple = false } = {}) {
   const floor = ranchFloorMesh(object); if (!floor || !grid) return { set() {}, dispose() {} };
   const flow = ranchLavaFlow(grid, edges), way = new THREE.DataTexture(flow.data, flow.size, flow.size), time = { value: 0 }, m = floor.material = floor.material.clone(); way.magFilter = way.minFilter = THREE.LinearFilter; way.needsUpdate = true;
   m.onBeforeCompile = shader => {
     shader.uniforms.uLavaTime = time; shader.uniforms.uLavaWay = { value: way }; shader.uniforms.uLavaScale = { value: new THREE.Vector2(...flow.scale) };
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLavaTime;\nuniform sampler2D uLavaWay;\nuniform vec2 uLavaScale;').replace('#include <map_fragment>', `
       vec3 lavaWay = texture2D( uLavaWay, vMapUv ).xyz; float lavaOn = smoothstep( 0.35, 0.80, lavaWay.z ), lavaStep = fract( uLavaTime * 0.26 ), lavaNext = fract( lavaStep + 0.5 );
-      vec2 lavaRun = ( lavaWay.xy * 2.0 - 1.004 ) * uLavaScale * lavaOn; vec4 lavaTexel = texture2D( map, vMapUv );
-      vec4 lavaMoved = mix( texture2D( map, vMapUv - lavaRun * ( lavaStep - 0.5 ) * 0.95 ), texture2D( map, vMapUv - lavaRun * ( lavaNext - 0.5 ) * 0.95 ), abs( 1.0 - 2.0 * lavaStep ) );
-      lavaTexel = mix( lavaTexel, lavaMoved, lavaOn );
+      vec2 lavaRun = ( lavaWay.xy * 2.0 - 1.004 ) * uLavaScale * lavaOn; vec4 lavaTexel =
+        mix( texture2D( map, vMapUv - lavaRun * ( lavaStep - 0.5 ) * 0.95 ), texture2D( map, vMapUv - lavaRun * ( lavaNext - 0.5 ) * 0.95 ), abs( 1.0 - 2.0 * lavaStep ) );
+      ${simple ? '' : 'lavaTexel = mix( texture2D( map, vMapUv ), lavaTexel, lavaOn );'}
       float lavaHeat = lavaOn * smoothstep( 0.22, 0.75, lavaTexel.r - lavaTexel.b ) * ( 0.86 + 0.14 * sin( uLavaTime * 1.7 + ( vMapUv.x + vMapUv.y ) * 34.0 ) );
       diffuseColor *= lavaTexel;`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lavaTexel.rgb * lavaHeat * 0.42;');
   };
-  m.customProgramCacheKey = () => 'ranch-lava';
+  m.customProgramCacheKey = () => simple ? 'ranch-lava-simple' : 'ranch-lava';
   return { set(seconds) { time.value = seconds; }, dispose() { m.dispose(); way.dispose(); } };
 }
 

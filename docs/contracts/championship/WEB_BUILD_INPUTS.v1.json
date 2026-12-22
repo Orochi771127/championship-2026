@@ -15426,7 +15426,7 @@
       },
       {
         "path": "assets/production/cage/three-20261021/field_royal_ranch_01.glb",
-        "sha256": "9309a1af7ac47fb06871fff285f2f23a46ab4420227f3fc9e0dcdc549c79eac9"
+        "sha256": "5b34abfb87864aadb6195ffd32dbc34951f22dfb077b4c765a4be7bd5ff7e7b4"
       },
       {
         "path": "assets/production/cage/three-20261021/field_stellar_zoo_01.glb",
@@ -15434,7 +15434,7 @@
       },
       {
         "path": "assets/production/cage/three-20261021/manifest.json",
-        "sha256": "d58d399d4f8f42e9653b6ded836b208b2b934ce0014672506087846060ee60ca"
+        "sha256": "6c212733370aeb17052f0589b1d69bb7709e02286ec0dfd2c03e1dec4954dd56"
       },
       {
         "path": "assets/production/cage/three-20261021/physical-ground-tops.r2.json",
@@ -48866,7 +48866,7 @@
       },
       {
         "path": "assets/production/public-runtime/cage-ui-three.v1.json",
-        "sha256": "4b1f113f3ca1231bd7ce794d5f10b85b9c1a8616a5af3afa0b8eac8ae3ef6861"
+        "sha256": "bd2185dfaf77be30d7f5d33f270cd8fac04581ce928525a5a2a7082cc5b09473"
       },
       {
         "path": "assets/production/public-runtime/cage-ui.map.v1.json",
@@ -60526,7 +60526,7 @@
       },
       {
         "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-        "sha256": "1ad9752e2991b5e4285e3f84f04a8a6fceebcf9162a2baf07b636fdbfb81cfb5"
+        "sha256": "6f6963752917cb25d82e8239d113a57fd0a8f1054d6428ba5b5589b5ccab0247"
       },
       {
         "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
@@ -60746,7 +60746,7 @@
       },
       {
         "path": "src/championship/presentation/ranchCageAmbient.js",
-        "sha256": "c01e1dde5b1068c33e4606bba5dec44f14738da05d34c4ed7558e77c36480b8a"
+        "sha256": "53f8aa7f8889d733618529303a59fe2de947462dd108d81a5225f13b92aaf175"
       },
       {
         "path": "src/championship/presentation/ranchCageBalls.js",
@@ -60754,7 +60754,7 @@
       },
       {
         "path": "src/championship/presentation/ranchCageOutdoor.js",
-        "sha256": "85ff8eb74141b7203448d80fa04ac34d8c1a5b10adbf5b352a99e92053886f99"
+        "sha256": "9fa591d9e02d589d23eaaf01628d25cc66b9bb7fb076e8d8acb39b85041f2d16"
       },
       {
         "path": "src/championship/presentation/ranchCagePool.js",
@@ -60762,7 +60762,7 @@
       },
       {
         "path": "src/championship/presentation/ranchCageProps.js",
-        "sha256": "553ce87db1efd1831f2cf99dccdadd17cbba9d88dd307670e1f22b568b3dbaed"
+        "sha256": "845e08d032bf592928f0008ee81bf84b74564b5061669a682cdfdcedecf2a374"
       },
       {
         "path": "src/championship/presentation/ranchCastShadows.js",
@@ -60810,11 +60810,11 @@
       },
       {
         "path": "src/championship/presentation/ranchThreeScene.js",
-        "sha256": "0c6f524daee815d57f631b7a46bad40fab6e9748e81ab892c896bb01b73c47bf"
+        "sha256": "1e0f94d07b8df9f9c79656bf70821554e081a7b952375d7244f43be40050c3d1"
       },
       {
         "path": "src/championship/presentation/ranchWaterfalls.js",
-        "sha256": "dc822d0f915612b47d9ab29c85459c4e5a2e20250eac135a0569fe6febba912f"
+        "sha256": "8fc862e5ad7ccfd535a33e637a16d0470ddbbcfaeedd5663f185e8c456384886"
       },
       {
         "path": "src/championship/presentation/reviewedCharacterAnimation.js",
@@ -61390,7 +61390,7 @@
       },
       {
         "path": "src/championship/raising/ranchCagePropUse.js",
-        "sha256": "55094d954a48375a575ee9279b46f358c4cd646b0331ce098bbc2bd4443413b8"
+        "sha256": "a8e4b7fa3e6dce7963c5e51d65b92329321eff43392c3289c1d6199a80f3006b"
       },
       {
         "path": "src/championship/raising/ranchConveyor.js",
