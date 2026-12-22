@@ -1,4 +1,5 @@
 import { SHARED_INK_PACK } from "./dataArenaPbSharedInk.js";
+import { READABLE_PACKS } from "./dataArenaPbReadableInk.js";
 // The packed frames retain the source sheets' pivots, including transparent trim offsets.
 const ATLAS_DIRECTORY = "assets/production/data-arena/pb-pixel-parts/";
 const ATLAS_IMAGE_TYPES = [".webp", ".png"];
@@ -343,7 +344,7 @@ export const STAGE_FIELD_PACK = "stage-field";
 // in-flight load set as the team's moves. Never treat arbitrary ids as URLs.
 const encounterPacks = new Set(['boss-grove','boss-tide','boss-caldera','boss-oath','boss-spear','boss-night','boss-common','boss-rescue']);
 // Every move also draws with the shared parts (dust, chips, rings, impact stars), after its own packs.
-const packNamesOf = id => encounterPacks.has(id) ? [id] : movePacks[id] ? [].concat(movePacks[id], SHARED_INK_PACK) : [];
+const packNamesOf = id => encounterPacks.has(id) ? [id] : movePacks[id] ? [].concat(movePacks[id], READABLE_PACKS[id] ?? [], SHARED_INK_PACK) : [];
 async function fetchPackSource(pack) {
   const root = new URL(ATLAS_DIRECTORY, document.baseURI);
   const response = await fetch(new URL(pack + ".json", root));
@@ -452,6 +453,7 @@ export function createPbPartLibrary(PIXI, ground, front, weather = null) {
   }
   return {
     prepare, preparePack, draw, ready, frame,
+    readableReady: id => Boolean(READABLE_PACKS[id]) && ready(id) && READABLE_PACKS[id].every(name => packs.has(name)),
     sheet: name => packs.get(name)?.sheet,
     steelReady: id => Array.isArray(movePacks[id]) && movePacks[id][0] === "alloy-mill" && ready(id),
     dragonReady: id => movePacks[id] === "dragon-sigil" && ready(id),

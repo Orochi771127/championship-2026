@@ -3544,9 +3544,64 @@
       "sha256": "917112d44639f161faec0f04d3ad53bc92beaff8a7e952995979ec2e153140c9"
     },
     {
+      "id": "art:arena:pb-parts:kit-aura",
+      "src": "assets/production/data-arena/pb-pixel-parts/kit-aura.json",
+      "sha256": "2a5e7f0442e2079cb799ec9b66ab3106f09c5f79404e4457b487da26aec0cfc8"
+    },
+    {
+      "id": "art:arena:pb-parts:kit-beam",
+      "src": "assets/production/data-arena/pb-pixel-parts/kit-beam.json",
+      "sha256": "3d795853f159c95a9802b71625e8ac603e0676a01efa482922836805b818acec"
+    },
+    {
+      "id": "art:arena:pb-parts:kit-bolt",
+      "src": "assets/production/data-arena/pb-pixel-parts/kit-bolt.json",
+      "sha256": "efdd553bd09c776850ed250c7917e675b52652bc26445581d8d860603365e0d0"
+    },
+    {
+      "id": "art:arena:pb-parts:kit-claw",
+      "src": "assets/production/data-arena/pb-pixel-parts/kit-claw.json",
+      "sha256": "a4cb31d4a8c0931dd3a332f2940dc73869283d662cbd2168f8bb72934f81ca76"
+    },
+    {
+      "id": "art:arena:pb-parts:kit-eye",
+      "src": "assets/production/data-arena/pb-pixel-parts/kit-eye.json",
+      "sha256": "eca901683d2622a57b8a0cb26a79f055adf76cf68b38ee38cf4e82e6f1c76ba3"
+    },
+    {
+      "id": "art:arena:pb-parts:kit-fist",
+      "src": "assets/production/data-arena/pb-pixel-parts/kit-fist.json",
+      "sha256": "11d713b9be00bfe4331848328cdf4610793ed2e1b7b3e84db726e58cba5cc44d"
+    },
+    {
+      "id": "art:arena:pb-parts:kit-frost",
+      "src": "assets/production/data-arena/pb-pixel-parts/kit-frost.json",
+      "sha256": "5491382c4fbba9e3730558ca9eff877270eaa5286970139b1efc2ef1a4134d57"
+    },
+    {
+      "id": "art:arena:pb-parts:kit-hand",
+      "src": "assets/production/data-arena/pb-pixel-parts/kit-hand.json",
+      "sha256": "3cef51ccdd9f4f0ba261e8c594358ff51eed5822fdd93b9114e5cb17f16d2ee8"
+    },
+    {
+      "id": "art:arena:pb-parts:kit-jaws",
+      "src": "assets/production/data-arena/pb-pixel-parts/kit-jaws.json",
+      "sha256": "b2cb1e09e9703bf6adae1c532e3cf356042530cdf4ce4db2af6b016bb5143c95"
+    },
+    {
+      "id": "art:arena:pb-parts:kit-vine",
+      "src": "assets/production/data-arena/pb-pixel-parts/kit-vine.json",
+      "sha256": "e3284f5f8d8229b198de12160e13004c613da4de8a92d1281dd5d43bbbd53c42"
+    },
+    {
       "id": "art:arena:pb-parts:motion-ink",
       "src": "assets/production/data-arena/pb-pixel-parts/motion-ink.json",
       "sha256": "600d84b1045048568df8f813bd5cecbf83e8f833be4ea568dbe7c2913d3f0a30"
+    },
+    {
+      "id": "art:arena:pb-parts:normal-ink",
+      "src": "assets/production/data-arena/pb-pixel-parts/normal-ink.json",
+      "sha256": "eb61e7cd04e80015b3fc7bdb901b538e011d4944e1a7ca2f2344018c591a16c3"
     },
     {
       "id": "art:arena:pb-parts:petals",

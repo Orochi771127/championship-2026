@@ -752,14 +752,24 @@ export function createNormalEffects(live) {
     },
     'pb-280': {
       cast:charge('bubble',.6,lilac),
-      bloom({caster,foe}) {
+      bloom({caster,foe,standing}) {
         const a=caster?.(), b=foe?.();
         if (!a) return;
         const angle=b?Math.atan2(b.y-a.y,b.x-a.x):0;
-        const x=a.x+56*Math.cos(angle), y=(a.footY??a.y+22)+56*Math.sin(angle);
-        // This is the cast's visual decoy; Relay does not spawn a shield entity.
+        let x=a.x+56*Math.cos(angle), y=(a.footY??a.y+22)+56*Math.sin(angle), broken=0;
+        // It takes the blows until it breaks (`standing`), so it stays that long and keeps between its owner and the foe.
         live(3.65,(slot,t,dt,g)=>{
-          const rise=clamp(slot.age/.21), fade=clamp((1-t)*8);
+          if (standing && !broken) {
+            slot.keep=standing();
+            if (slot.keep) slot.life=slot.age+3; else if (slot.age>.3) { broken=slot.age; slot.life=broken+.45; }
+            const own=caster?.(), other=foe?.();
+            if (own) {
+              const to=other?Math.atan2(other.y-own.y,other.x-own.x):angle, pull=Math.min(1,dt*7);
+              x+=(own.x+48*Math.cos(to)-x)*pull; y+=((own.footY??own.y+22)+30*Math.sin(to)-y)*pull;
+            }
+          }
+          if (broken) { put(g,'burst',(slot.age-broken)/.45,x,y-22,1.5,0,1,'top',0xb7ffa0); return; }
+          const rise=clamp(slot.age/.21), fade=standing?1:clamp((1-t)*8);
           put(g,'egg-shadow',.4,x,y,.94,0,.7*fade,'under');
           put(g,'decoy',.22,x,y-22*rise,1.28,0,fade,'top',rise<.45?0x715642:0xb7ffa0);
         });

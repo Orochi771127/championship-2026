@@ -1413,7 +1413,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         const [c, ready, energy, casting, eff, rng, hs] = v.split("|");
         // Trial: a called move shows it is waiting to go; a target behind cover reads as blocked, not out of range.
         node.classList.toggle("is-queued", hs === "QUEUED");
-        node.classList.toggle("is-blocked", hs === "SIGHT");
+        node.classList.toggle("is-blocked", hs === "SIGHT" || hs === "SPENT");
         setCool(node, c);
         node.classList.toggle("is-cooling", Number(c) > 0);
         node.classList.toggle("is-noenergy", energy === "0");
@@ -1427,9 +1427,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           effEl.textContent = eff === "SUPER" ? t("relay.eff.SUPER") : eff === "RESIST" ? t("relay.eff.RESIST") : "";
         }
         const rangeEl = node.querySelector(".da-slot__range");
-        if (rangeEl) rangeEl.textContent = hs === "QUEUED" ? t("relay.state.QUEUED") : hs === "SIGHT" ? t("relay.state.SIGHT")
+        if (rangeEl) rangeEl.textContent = hs === "QUEUED" ? t("relay.state.QUEUED") : hs === "SIGHT" ? t("relay.state.SIGHT") : hs === "SPENT" ? t("btn.spent")
           : gameMode === "RELAY" && rng === "0" ? t("relay.eff.OOR") : "";
-        if (effEl && rangeEl && (rng === "0" || hs === "QUEUED" || hs === "SIGHT")) effEl.textContent = ""; // one clean bottom badge (OOR beats matchup to prevent crowding)
+        if (effEl && rangeEl && (rng === "0" || hs === "QUEUED" || hs === "SIGHT" || hs === "SPENT")) effEl.textContent = ""; // one clean bottom badge (OOR beats matchup to prevent crowding)
       };
       if (hudRefs.slots[slot]) put(`slot${slot}`, hudRefs.slots[slot], apply, value);
       if (touchActive && skillButtons[slot]) put(`tslot${slot}`, skillButtons[slot], apply, value);
@@ -1768,6 +1768,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'GUARD_BROKEN': audio?.playImpact({ guardBreak: true }); break;
         case 'STAT_BUFF': audio?.playMove({ archetype: 'SELF_BUFF', element: 'light' }); break;
         case 'TACTICAL_HEAL': audio?.playMove({ archetype: 'RECOVERY_SUPPORT', element: 'nature' }); break;
+        case 'SUPPORT_HEAL': if (event.amount > 0) audio?.playMove({ archetype: 'RECOVERY_SUPPORT', element: 'nature' }); break;
         case 'TACTICAL_REFUSED':
           audio?.play('refused');
           buttonFlag('tactical', t(event.reason === 'ENERGY' ? 'btn.noTp' : event.reason === 'SPENT' ? 'btn.spent' : 'btn.cooling'), { shake: true });
@@ -2012,6 +2013,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           const slot = Number.isInteger(event.slot) ? event.slot : "ult";
           if (event.reason === "ENERGY") { buttonFlag(slot, t("btn.noTp"), { shake: true }); flashTp(); }
           else if (event.reason === "COOLDOWN") buttonFlag(slot, t("btn.cooling"), { shake: true });
+          else if (event.reason === "SPENT") buttonFlag(slot, t("btn.spent"), { shake: true });
+          else if (event.reason === "NO_EFFECT") buttonFlag(slot, t("fct.noEffect"), { shake: true });
           else if (event.reason === "ULT_NOT_READY") { buttonFlag("ult", t(gameMode === "RELAY" ? "btn.noTp" : "btn.charging"), { shake: true }); if (gameMode === "RELAY") flashTp(); }
           break;
         }

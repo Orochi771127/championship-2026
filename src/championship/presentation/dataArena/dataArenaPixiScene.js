@@ -2509,6 +2509,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   // `style` ('white' | 'black') is a staged move's full-screen ink frame: one solid frame, no strobe, no cooldown.
   let impactStyle = null, impactAngle = 0, impactSide = null, impactMoveId = null;
   const hazardArt = {player: null, rival: null};
+  const decoyArt = {player: -9, rival: -9}; // when a move last drew its own decoy there; without that picture the plain one is shown
+  const decoyDrawn = side => elapsed - decoyArt[side] < 0.25;
   const hazardVisualDelayUntil = { player: 0, rival: 0 };
   const triggerImpactFrame = (wx, wy, sec = 0.085, style = null, meta = null) => {
     if (reducedMotion || !rich || impactGfx.renderable === false || pbMoveBody(meta?.moveId)?.localImpact) return;
@@ -3091,6 +3093,22 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             elementFx.hit({moveId:event.moveId,x,y:y-27,groundY:y});
           }
           break;
+        // PB_SUPPORT_EFFECTS_20261222: a move without damage says what it did (its picture is the STAT_BUFF one).
+        case "SUPPORT_HEAL":
+          if (event.amount > 0) floatText(event.x, event.y - 72, `+${event.amount}`, "good");
+          break;
+        case "SUPPORT_FAILED":
+          floatText(event.x, event.y - 82, t(event.immune ? "fct.immune" : "fct.noEffect"), "miss");
+          break;
+        case "LOCK_ON":
+          floatText(event.x, event.y - 82, t(event.holding ? "fct.lockHeld" : "fct.marked"), "statDown");
+          break;
+        case "HP_SHARED":
+          if (event.change) floatText(event.x, event.y - 82, `${event.change > 0 ? "+" : ""}${event.change}`, event.change > 0 ? "good" : "statDown");
+          break;
+        case "WISH_LEFT":
+          floatText(event.x, event.y - 82, t("fct.wishLeft"), "good");
+          break;
         case "SPECTRAL_CONFUSED":
           if (purePixelFx) {
             elementFx.ghostEvent("vortex",event.moveId,{...event,radius:44,durationSec:.66});
@@ -3122,7 +3140,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           if (['pb-110','pb-166','pb-195','pb-198','pb-254','pb-280'].includes(event.moveId)) {
             const rival = (state.rivals ?? []).find(r => r.active && r.hp > 0);
             const playerCast = event.side === 'player';
-            elementFx?.normalEvent?.('bloom', { ...event, angle: (playerCast ? state.player : rival)?.facing < 0 ? Math.PI : 0, caster: bodyCenter(playerCast ? state.player : rival), foe: bodyCenter(playerCast ? rival : state.player) });
+            elementFx?.normalEvent?.('bloom', { ...event, angle: (playerCast ? state.player : rival)?.facing < 0 ? Math.PI : 0, standing: event.moveId === 'pb-280' ? () => { decoyArt[event.side] = elapsed; return ((playerCast ? state.player : (state.rivals ?? []).find(r => r.active))?.decoy?.hp ?? 0) > 0; } : null,
+              caster: bodyCenter(playerCast ? state.player : rival), foe: bodyCenter(playerCast ? rival : state.player) });
           } else elementFx?.normalEvent?.('bloom', event);
           if (!pbMoveBody(event.moveId) && !(purePixelFx && event.moveId === "pb-047")) {
             if (purePixelFx) elementFx.buff?.({ x: event.x, y: event.y - 16, paletteKey: "light", piece: "buff-atk" });
@@ -3434,21 +3453,26 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           floatText(event.x, event.y - 70, t("fct.hazardClear"), "dodge");
           break;
         case "DECOY_SPAWN":
-          ring(event.x, event.y - 14, 58, 0x6ff7ff, 0.36);
-          burst(event.x, event.y - 18, { count: 12, speed: 180, tint: 0x6ff7ff, life: 0.36 });
+          decoyArt[event.side] = purePixelFx && event.moveId ? elapsed : -9;
+          if (!decoyDrawn(event.side)) {
+            ring(event.x, event.y - 14, 58, 0x6ff7ff, 0.36);
+            burst(event.x, event.y - 18, { count: 12, speed: 180, tint: 0x6ff7ff, life: 0.36 });
+          }
           floatText(event.x, event.y - 68, t("fct.decoy"), "dodge");
           break;
         case "DECOY_HIT":
           burst(event.x, event.y - 20, { count: 8, speed: 220, tint: 0x6ff7ff, life: 0.28 });
           break;
         case "DECOY_BREAK":
-          ring(event.x, event.y - 18, 66, 0x7fe9ff, 0.35);
-          burst(event.x, event.y - 20, { count: 16, speed: 280, tint: 0x7fe9ff, texture: textures.shard, gravity: 340, life: 0.45 });
+          if (!decoyDrawn(event.side)) {
+            ring(event.x, event.y - 18, 66, 0x7fe9ff, 0.35);
+            burst(event.x, event.y - 20, { count: 16, speed: 280, tint: 0x7fe9ff, texture: textures.shard, gravity: 340, life: 0.45 });
+          }
           floatText(event.x, event.y - 70, t("fct.decoyBreak"), "crit");
           break;
         case "WEATHER_START": {
           const wTint = event.kind === "SUN" ? 0xffe066 : event.kind === "RAIN" ? 0x6fd8ff : event.kind === "HAIL" ? 0xd8f6ff : 0xe0b56b;
-          if(!field?.ready() && event.moveId!=='pb-125')ring(event.x, event.y, 150, wTint, 0.55);
+          if(!field?.ready() && !['pb-125','pb-221','pb-240'].includes(event.moveId))ring(event.x, event.y, 150, wTint, 0.55);
           floatText(event.x, event.y - 82, t(`weather.${event.kind}`), "dodge");
           break;
         }
@@ -5175,8 +5199,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         if (body.decoy && body.decoy.hp > 0) {
           const dx = body.x + (body.facing >= 0 ? 34 : -34), dy = body.y - 20;
           const hpShare = clamp(body.decoy.hp / Math.max(1, body.decoy.maxHp), 0, 1);
-          g.ellipse(dx, dy + 22, 18, 7).fill({ color: 0x38bdf8, alpha: 0.3 });
-          g.circle(dx, dy, 18).fill({ color: 0x6ff7ff, alpha: 0.26 }).stroke({ color: 0xe0f2fe, width: 2.5, alpha: 0.92 });
+          const drawn = decoyDrawn(body === state.player ? "player" : "rival");
+          if (!drawn) g.ellipse(dx, dy + 22, 18, 7).fill({ color: 0x38bdf8, alpha: 0.3 });
+          if (!drawn) g.circle(dx, dy, 18).fill({ color: 0x6ff7ff, alpha: 0.26 }).stroke({ color: 0xe0f2fe, width: 2.5, alpha: 0.92 });
           g.roundRect(dx - 16, dy - 28, 32, 5, 2).fill({ color: 0x0f172a, alpha: 0.8 });
           g.roundRect(dx - 15, dy - 27, 30 * hpShare, 3, 1.5).fill({ color: 0x38bdf8, alpha: 0.95 });
         }

@@ -158,6 +158,66 @@
       "webpSha256": "b5b84fe86d15c879e9c57ed79d7fe4dd8265f3f3037b529229f207fc11356bd9",
       "webpBytes": 7664
     },
+    "kit-aura": {
+      "pngSha256": "4d9735c9f8e76b81d06e860b11f439a1b50f9f1a63969d2df714d3fd7cd10aeb",
+      "pngBytes": 123194,
+      "webpSha256": "60fefa4cee7c64719b3f55028f6618ba384321b3613569ec02341e1ba79158a8",
+      "webpBytes": 54958
+    },
+    "kit-beam": {
+      "pngSha256": "ca4ee1d2a964f14d33c16b464baf473b8a4abecf6c5d9234d6f25a604020883c",
+      "pngBytes": 80638,
+      "webpSha256": "bc8dedf182bcdcdc170c1bceccff179eff118c77953172190ae65c49f13acd48",
+      "webpBytes": 36696
+    },
+    "kit-bolt": {
+      "pngSha256": "540cf05ebaa5298d69a1d0f19897be9c196c442a1a06b3d6c827d08ac0a09f01",
+      "pngBytes": 124294,
+      "webpSha256": "4250c0618ca0db38710091b9f2313fb88c48a85a44cd3500bda57500e77c51f3",
+      "webpBytes": 55924
+    },
+    "kit-claw": {
+      "pngSha256": "a3170a0059ad14ebe94c07bbc9e6b60daff5a65b194f4b50a653651990445376",
+      "pngBytes": 43338,
+      "webpSha256": "d5eeccc501013159a12ffaa655b3bce246042c0668927b68799f9c35803e4df9",
+      "webpBytes": 17832
+    },
+    "kit-eye": {
+      "pngSha256": "c90a81c3ba5304d2ccb679d24894ca00bba4593168a8e6f5f5aa5e08d13dc1c1",
+      "pngBytes": 90448,
+      "webpSha256": "57d05027c40f6c42c433604e7dc663bfb43df3cbdad34793988d791540897974",
+      "webpBytes": 34434
+    },
+    "kit-fist": {
+      "pngSha256": "2473dc454be8d0feabf086c085ee1d0a8e12f6a0b8da427aec29286de98b5140",
+      "pngBytes": 54386,
+      "webpSha256": "0e43640033a84d12593d3cd2b3f5e57570f39e0ef44a360af184cecbbb19d5ce",
+      "webpBytes": 22038
+    },
+    "kit-frost": {
+      "pngSha256": "70ad1d43d73941445a6cf23c6678314dcae08363dc5023db12c7f86b98e6436e",
+      "pngBytes": 150788,
+      "webpSha256": "839503f20d8a3b6b32bbab27d75dd8cec686a954ae5c740314a55f75b7ea7d0f",
+      "webpBytes": 62702
+    },
+    "kit-hand": {
+      "pngSha256": "a7fdfed103984dc88869f176a67032c2964865f5407e52c9932dfac4f0f3a95e",
+      "pngBytes": 91976,
+      "webpSha256": "475244a480881a06ca04847f9a0cbe6a04ac9f64d4af7c13ab3bccc3ed0d35f9",
+      "webpBytes": 41406
+    },
+    "kit-jaws": {
+      "pngSha256": "bee77bb37227c345f37fad0c8519317addabe81f2783a9a8a2a1152f103e072e",
+      "pngBytes": 69441,
+      "webpSha256": "c7e394313aff1c221d296c02cc13cc490c22fab15928b34618eddaa1bfd53ed8",
+      "webpBytes": 29998
+    },
+    "kit-vine": {
+      "pngSha256": "8871fdca5181d262b2206ea57eecd6dc1b5f33cf6adebf24dc80032a114406d3",
+      "pngBytes": 195056,
+      "webpSha256": "f97341a8c598b473537ac388084a1404499d88d2314baf256e330fd3c4d3eaa6",
+      "webpBytes": 63180
+    },
     "martial": {
       "pngSha256": "07072f7f61627318cb49024fe0d2001734cdf220956e7552cc261727c1c40d74",
       "pngBytes": 100671,
@@ -177,10 +237,10 @@
       "webpBytes": 8112
     },
     "normal-ink": {
-      "pngSha256": "db45c630001660aa242d684c9fb5f665b459636fb9e80c4fce39082c467333f8",
-      "pngBytes": 85861,
-      "webpSha256": "f4d15f6e4de2b68dc0b28113a47823bded9f09c2958d5392fb170dea9b682c02",
-      "webpBytes": 36982
+      "pngSha256": "76f4bb10b6c17c22c05791794dd0fd9e61b140283ddbfad74f0e04f54fb0050a",
+      "pngBytes": 85453,
+      "webpSha256": "6b3a19894d2d70f39f99cf4d1105c9b427345720da4aa3adbd78943e82732762",
+      "webpBytes": 37654
     },
     "petals": {
       "pngSha256": "9442a66890ad2b2c561d1cbd56ef9969b81534ac3297da0c135b192b4f1bdd41",

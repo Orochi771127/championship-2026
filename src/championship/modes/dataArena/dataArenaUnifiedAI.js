@@ -107,6 +107,7 @@ export function suddenDeathMultiplier(roundTime, totalSeconds) {
 export function computeMoveReach(move) {
   if (!move) return 0;
   if (move.soundCone || move.windCone) return move.range;
+  if (move.support?.range) return move.support.range;
   if (move.type === "LUNGE") return (move.distance ?? 240) + 40;
   if (move.type === "NOVA") return (move.radius ?? 140) + 18;
   if (move.type === "BARRIER") return (move.radius ?? 76) + 220;
@@ -340,6 +341,7 @@ export function pickUnifiedMove({
   isStab = null,
   moveArchetype = null,
   incomingThreat = false,
+  supportWorth = null,
   choiceNoise = 0.35,
   random
 }) {
@@ -362,6 +364,11 @@ export function pickUnifiedMove({
     if (!move) return null;
     const arch = typeof moveArchetype === "function" ? moveArchetype(id, move) : null;
     const reach = computeMoveReach(move);
+    if (move.support && typeof supportWorth === "function") {
+      // A move without damage is worth what it would do right now (0: not now).
+      const worth = move.support.range && dist > move.support.range ? 0 : supportWorth(body, foe, move);
+      return worth > 0 ? { id, score: worth * (1 - 0.5 * choiceNoise + random() * choiceNoise), ultimate: false, move, arch } : null;
+    }
     const isSelfMove = move.type === "BARRIER" || arch === "SELF_BUFF" || arch === "RECOVERY_SUPPORT" || arch === "PROTECT_COUNTER";
     if (!isSelfMove && move.type !== "BLINK" && dist > reach + 12) return null;
     let score = Math.max(12, move.damage ?? 22) * (move.count ? Math.min(2.2, 0.55 * move.count) : 1);
@@ -386,6 +393,8 @@ export function pickUnifiedMove({
       score = ((body.atkStage ?? 0) < 2 && (body.buffsUsed ?? 0) < 2 && !incomingThreat) ? 48 : 0;
     } else if (move.type === "BLINK") {
       score = dist > 130 && dist <= reach + 80 ? 38 : 0;
+    } else if (move.onHit?.sleep) {
+      score = (foe?.sleep ?? 0) > 0 || (foe?.ccImmune ?? 0) > 0 || foe?.zoneBoss ? score * 0.5 : Math.max(score, 60);
     } else if (move.onHit && !foeHasStatus) {
       score += 14;
     }
@@ -429,7 +438,7 @@ export function evaluateMoveMatchups({
     const move = moveFor(id, ultimate);
     if (!move) return null;
     const reach = computeMoveReach(move);
-    const selfCast = move.type === "BARRIER" || move.type === "BLINK";
+    const selfCast = move.type === "BARRIER" || move.type === "BLINK" || Boolean(move.support && !move.support.range);
     const inRange = selfCast ? true : (foeAlive && dist <= reach);
     const atkEl = relayMode && foeAlive ? attackElementOf(body, id) : null;
     const mult = !selfCast && atkEl && foeAlive ? taxonomyMultiplier(atkEl, foe) : 1;

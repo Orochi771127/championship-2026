@@ -1323,8 +1323,8 @@ test("every PB move: a pushed stick does not walk the caster before its move is 
       hurt ||= P.hitstun > 0 || P.hp <= 0;
       // The drawing's own clock: the pose starts when the move has left the body and its rush is over.
       if (drawnTo == null && P.action?.moveId === moveId && P.action.releasedAt != null && !P.lunge) drawnTo = f + Math.floor(drawnAfter(moveId) * 60);
-      // Some moves hold on for longer by their own rule: a volley, a beam, roots, a burrow, the run home.
-      if (free == null && drawnTo != null && f >= drawnTo && !P.burstShots && !P.beam && !(P.root > 0) && !P.burrow && !P.homeRun) free = f;
+      // Some moves hold on for longer by their own rule: a volley, a beam, roots, a burrow, the run home, its own sleep.
+      if (free == null && drawnTo != null && f >= drawnTo && !P.burstShots && !P.beam && !(P.root > 0) && !P.regen && !(P.sleep > 0) && !P.burrow && !P.homeRun) free = f;
     }
     return { spots, drawnTo, free, hurt };
   };
