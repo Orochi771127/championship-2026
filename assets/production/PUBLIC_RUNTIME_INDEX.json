@@ -24,7 +24,7 @@
     {
       "id": "art:public:map:cage-ui:v1",
       "src": "assets/production/public-runtime/cage-ui.map.v1.json",
-      "sha256": "b03df44fdfa77acd50516f3ef23b05df116e523a020d905d5430cb1fb3af2b8d"
+      "sha256": "04d3b0d726775284adca860f1233e87391236ba129d7154529067eddaaabd6e1"
     },
     {
       "id": "art:public:map:hunt-accepted:v1",

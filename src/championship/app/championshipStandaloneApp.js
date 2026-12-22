@@ -142,10 +142,11 @@ import {tutorialLine, tutorialPrompt} from '../text/tutorialMessages.zhHant.js';
 import { uiText } from '../text/uiText.js';
 import { buildPartnerEvolutionCompass, buildPartnerIdentityCard } from './partnerEvolutionCompass.js';
 import { formatEvolutionCausalLine } from '../raising/productOpenEvolution.js';
+import {callPartnerToCageProp,ranchCagePropUseOf} from '../raising/ranchCagePropUse.js';
 import {nativeTreatmentAdmission} from '../raising/nativeRaisingTreatment.js';
 import {treatNativeRaisingActor,notifyNativeRaisingResidentAdded,beginNativeRaisingCarry,releaseNativeRaisingCarry,cancelNativeRaisingCarry,beginNativeRaisingStroke,releaseNativeRaisingStroke,touchNativeRaisingActor} from '../raising/nativeRaisingActor.js';
 import {classifyNativeRaisingHand,stepNativeRaisingStrokeInput,nativeRaisingHandAdmission} from '../raising/nativeRaisingHand.js';
-import {createNativeRaisingActor,initializeNativeRaisingActor,interruptNativeRaisingFeeding,removeNativeRaisingFoodTarget,projectNativeRaisingActor,stepNativeRaisingActor,stepNativeRaisingAgeClock,touchNativeRaisingEgg,wakeNativeRaisingActor,startNativeRaisingMorning,stepNativeRaisingEvolution,enterNativeRaisingCage,beginNativeRaisingNap,nativeRaisingActorCanRest,settleNativeRaisingActorRest} from "../raising/nativeRaisingActor.js";
+import {createNativeRaisingActor,initializeNativeRaisingActor,interruptNativeRaisingFeeding,removeNativeRaisingFoodTarget,projectNativeRaisingActor,stepNativeRaisingActor,stepNativeRaisingAgeClock,touchNativeRaisingEgg,wakeNativeRaisingActor,startNativeRaisingMorning,requestNativeRaisingSequence,stepNativeRaisingEvolution,enterNativeRaisingCage,beginNativeRaisingNap,nativeRaisingActorCanRest,settleNativeRaisingActorRest} from "../raising/nativeRaisingActor.js";
 import {CLOCK_POLICIES,CLOCK_POLICY_NATIVE,CLOCK_POLICY_REALTIME,REALTIME_FOOD_UNITS_PER_SECOND,REALTIME_WAKE_SECONDS,REALTIME_DISTURBANCE,isNightNap,realtimeAwaySeconds,
   realtimeAgeRate,realtimeClockAdvance,realtimeDayPeriod,realtimeHungerScale,takeAgeUnits,REALTIME_RECOVERY_CAGES,REALTIME_RECOVERY_TICKS_PER_SECOND,
   realtimeRecoveryEffect,realtimeRecoveryTp,realtimeFoodAwayAmount} from '../time/realtimeClock.js';
@@ -2189,7 +2190,7 @@ export function createChampionshipStandaloneApp({
     if(autoCare.cleaners.size){
       const waste=raisingWaste.filter(w=>w.present).map(w=>({key:wasteKey(w),x:w.positionQ12[0]/4096,y:w.positionQ12[1]/4096,waste:w}));
       const claimed=new Set(),partners=actors.map(([id,a])=>({id,x:a.positionQ12[0]/4096,y:a.positionQ12[1]/4096,
-        generation:nativeHuntSpeciesByIndex(a.speciesIndex)?.generation??9,busy:a.state===4||a.state===6||Boolean(a.evolution)||a.autoCareRide===true||raisingHand?.id===id}));
+        generation:nativeHuntSpeciesByIndex(a.speciesIndex)?.generation??9,busy:a.state===4||a.state===6||Boolean(a.evolution)||a.autoCareRide===true||raisingHand?.id===id||ranchCagePropUseOf(a)!==null}));
       // Reserve existing jobs first, even if an idle machine is earlier in the frame.
       for(const bot of autoCare.cleaners.values())if(bot.component>=0&&bot.target&&(bot.mode==='SEEK'||bot.mode==='SWEEP'))claimed.add(bot.target.key);
       for(const bot of autoCare.cleaners.values()){
@@ -3845,6 +3846,11 @@ export function createChampionshipStandaloneApp({
     subscribePartnerLife(listener){
       if(typeof listener!=='function')throw new TypeError('A partner life observer must be a function');
       partnerLifeListeners.add(listener);return ()=>partnerLifeListeners.delete(listener);
+    },
+    /** CAGE_PROPS_20261222: the player tapped a cage's furniture; the nearest free partner of that cage goes to use it. */
+    callRaisingPartnerToProp(instanceId,prop){
+      if(!productLand||!session||!raisingGround||tutorialBaseline||screens.current()!==CHAMPIONSHIP_SCREENS.RAISING_HOME)return false;
+      return callPartnerToCageProp(instanceId,prop,{ground:raisingGround,actors:raisingActors.values(),request:requestNativeRaisingSequence})!==null;
     },
     /** A tap on a partner: its mood emote, and +1 affection (field 020) at most once per cooldown. */
     touchRaisingPartner(instanceId){

@@ -13,6 +13,7 @@ import {createNativeHuntIndividual} from '../src/championship/hunt/capture/nativ
 import {nativeHuntSpeciesByIndex} from '../src/championship/hunt/capture/nativeHuntSources.js';
 import {createClockChannelRng} from '../src/championship/battle/battleRngChannel.js';
 import {separateNativeRaisingGroundActors} from '../src/championship/raising/nativeGroundSpacing.js';
+import {nativeRaisingHandAdmission} from '../src/championship/raising/nativeRaisingHand.js';
 import {RANCH_CAGE_PROPS, RANCH_CAGE_PROP_ROUTINE, ranchCagePropUseOf, startRanchCagePropUse, callPartnerToCageProp} from '../src/championship/raising/ranchCagePropUse.js';
 import {isCosmeticPropsMesh} from '../src/championship/presentation/ranchPhysicalSupport.js';
 import {stepBagSwing, createBagSwing, hitBagSwing, nudgeBagSwing, cagePropLights, ranchCageGlow, RANCH_BAG_SWING} from '../src/championship/presentation/ranchCageProps.js';
@@ -152,6 +153,22 @@ test('a stroke ends the use at once and frees the place; a greeting does not bre
   assert.equal(ranchCagePropUseOf(a.actor), null);
   assert.equal(projectNativeRaisingActor(a.actor).propUse, null);
   assert.ok(startRanchCagePropUse(b.actor, RANCH_CAGE_PROPS[30][0], {ground, actors: world.actors, request}));
+});
+
+test('a partner can be petted in the middle of a use, but not in the middle of an activity of its own', () => {
+  const world = ranch('cage:gym', 1), [{actor, profile}] = world.partners;
+  assert.ok(startRanchCagePropUse(actor, RANCH_CAGE_PROPS[30][0], {ground, actors: world.actors, request: (a, id) => { a.sequenceId = id; }}));
+  for (let frame = 0; frame < 60 * 15 && ranchCagePropUseOf(actor)?.phase !== 'USE'; frame++) world.step();
+  assert.equal(actor.state, 9);
+  assert.equal(nativeRaisingHandAdmission(actor, 0x7f), true);
+  assert.equal(nativeRaisingHandAdmission({...actor, propUse: null}, 0x7f), false, 'other activities keep the original table');
+  assert.ok(beginNativeRaisingStroke(actor, profile, {foods: [], rng: {next: () => 0}}));
+  assert.equal(actor.state, 8); assert.equal(ranchCagePropUseOf(actor), null);
+});
+
+test('the care robots do not pick up a partner that is using furniture', () => {
+  const app = fs.readFileSync(new URL('src/championship/app/championshipStandaloneApp.js', R), 'utf8');
+  assert.match(app, /busy:[^}]*ranchCagePropUseOf\(a\)!==null\}/);
 });
 
 test('a tap on the bag calls the nearest free partner of that cage, one at a time', () => {
