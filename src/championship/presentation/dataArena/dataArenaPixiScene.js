@@ -42,7 +42,7 @@ import { createStageFieldArt, drawStagePatches, drawStageThorns, stageGroundKey 
 import { renderVolumetricShieldWall3D } from './dataArenaVolumetricTerrain3D.js';
 import { bakedPieceLook, paintBakedPieceFrames, loadMoveVfxPieceSprites } from '../vfx/moveVfxSetPieces.js';
 import { reviewedDirection } from '../reviewedCharacterAnimation.js';
-import { pbActorBody, pbMoveBody } from './dataArenaPbMoveScripts.js';
+import { pbActorBody, pbMoveBody, pbStandingAim } from './dataArenaPbMoveScripts.js';
 import { reviewedReleasePoint, releaseOffset, reviewedIdleBreath, reviewedWinHop, reviewedMoveRate } from './dataArenaReviewedMotion.js';
 import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayKit, relaySequence, relayEffectStyle, relayAnimPlan,
   RELAY_BURST_WRAP_SECONDS, RELAY_BURST_CHAIN_SECONDS, relayBurstRevealSeconds, relayBurstPerformanceSeconds,
@@ -882,6 +882,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             Math.atan2(other.y-body.y,other.x-body.x)) : null);
           const vx=aim!=null?Math.cos(aim):body.vx??0,vy=aim!=null?Math.sin(aim):body.vy??0;
           const gestureAction = body.action;
+          const turn = boss || aim!=null ? null : pbStandingAim(gestureAction,vx,vy);
           const clapInterval = gestureAction && pbMoveBody(gestureAction.moveId)?.clapInterval;
           let frontGesture = null;
           if (clapInterval && !interrupted) {
@@ -951,7 +952,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           // Hold the original hurt and kneeling cels before handing off to
           // the terminal faint clip. This is a playback input only.
           const playbackInput={frontGesture,time:state.time,hp:ending || boss?.action==='TRANSFORM'?1:seq===DATA_ARENA_SEQUENCES.DOWN?0:body.hp,
-            vx,vy,facing,hit:!((sweep || tide || lava) && frontGesture) && seq===DATA_ARENA_SEQUENCES.HIT,
+            vx:turn?.x??vx,vy:turn?.y??vy,facing,hit:!((sweep || tide || lava) && frontGesture) && seq===DATA_ARENA_SEQUENCES.HIT,
             completeMove:state.relayRules==='pb', hitTime:(sweep || tide || lava) && frontGesture ? null : hitTimes.get(body.id),
             sustainActionId:body.lunge?.actionId ?? (event?.type === 'CAST_RELEASE' &&
               state.projectiles.some(p => p.actionId === event.actionId && !p.dead) ? event.actionId : null),

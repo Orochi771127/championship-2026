@@ -8,6 +8,8 @@ import { createPbSharedInk, SHARED_INK_PACK } from "../src/championship/presenta
 import { createPbPixelBrush } from "../src/championship/presentation/dataArena/dataArenaPbPixelBrush.js";
 import { createPbPartLibrary } from "../src/championship/presentation/dataArena/dataArenaPbPartLibrary.js";
 import { createNormalEffects } from "../src/championship/presentation/dataArena/dataArenaPbCombatInk.js";
+import { pbActorBody, pbStandingAim } from "../src/championship/presentation/dataArena/dataArenaPbMoveScripts.js";
+import { reviewedDirection } from "../src/championship/presentation/reviewedCharacterAnimation.js";
 import { briar, rootRing } from "../src/championship/presentation/dataArena/dataArenaPbOrganicParts.js";
 import { PB324_MOVES } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
 
@@ -127,4 +129,17 @@ test("Sing still goes out ahead of the singer when nobody is left standing oppos
     assert.ok(drawn.length >= 3, "the notes are drawn");
     assert.ok(drawn.every((call) => angle ? call[3] < 400 : call[3] > 400), "and fly the way the singer faces");
   }
+});
+
+// A move that plays no attack clip gave its fighter no heading: walking left and casting right showed the back.
+test("a move acted out on the spot turns its fighter to where it is aimed", () => {
+  const onTheSpot = PB324_MOVES.filter((move) => pbActorBody(move.id)?.stationaryPose);
+  assert.ok(onTheSpot.length >= 25, `${onTheSpot.length} moves`);
+  for (const { id } of onTheSpot) for (const [angle, side] of [[0, "R"], [Math.PI, "L"], [Math.PI / 2, "D"], [-Math.PI / 4, "UR"]]) {
+    const turn = pbStandingAim({ moveId: id, angle });
+    assert.equal(reviewedDirection(turn.x, turn.y, "L"), side, id);
+  }
+  assert.equal(pbStandingAim({ moveId: "pb-304", angle: 0 }, 180, 0), null, "a body in motion keeps the way it moves");
+  assert.equal(pbStandingAim({ moveId: "pb-284", angle: 0 }), null, "an attack clip brings its own heading");
+  assert.equal(pbStandingAim(null), null);
 });

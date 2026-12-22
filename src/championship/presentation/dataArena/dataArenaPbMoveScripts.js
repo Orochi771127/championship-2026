@@ -541,6 +541,9 @@ const dragonEnergyBody = Object.freeze({
 });
 export const pbActorBody = id => id === 'pb-065' ? dragonEnergyBody : pbMoveBody(id);
 export const pbMoveBody = moveId => PB_MOVE_BODY[moveId] ?? pbTemplateBodyCue(PB_DECLARATIVE_MOVES[moveId]) ?? null;
+/** A move without an attack clip gives its fighter no heading: standing, it would cast with the back to the target. */
+export const pbStandingAim = (action, vx = 0, vy = 0) => Number.isFinite(action?.angle) && Math.hypot(vx, vy) < 1 && pbActorBody(action.moveId)?.stationaryPose
+  ? { x: Math.cos(action.angle), y: Math.sin(action.angle) } : null;
 
 /**
  * Effect handlers per script key. `api` is the pixel layer's own toolbox:
