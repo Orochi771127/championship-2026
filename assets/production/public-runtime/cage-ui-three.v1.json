@@ -53,34 +53,34 @@
     },
     {
       "fieldId": "field_cm04_01",
-      "modelSha256": "236fc6ba2ddce7499d42cfcd05bdc7e261f9958dc982fc09a36a04ffdeb4872d",
+      "modelSha256": "3d3a7db2d9c604be448ef084060eda748e90b396d506dd2171b2bb62fa2e117a",
       "frame": {
         "src": "assets/production/cage/ui-three-20261102/frames/field_cm04_01.webp",
         "width": 1152,
         "height": 448,
-        "sha256": "19c30f42a06891cc45b1b2bd0ee8b90d19955ca890dcb7fc5c5ec7904aa936f7"
+        "sha256": "4725e0663f48d7dc95c4e8d506786b8f1d468744f77f6eae9b3b8db72eb6870e"
       },
       "thumbnail": {
         "src": "assets/production/cage/ui-three-20261102/thumbnails/field_cm04_01.webp",
         "width": 256,
         "height": 192,
-        "sha256": "c29516415821bcb88ab9ab5d55929522dccd9f5faac08f6246b15ec7590a573e"
+        "sha256": "671a373bf4d377e6477bdeae394ef4a18ca83f55aac5aa598e5dd76acd083283"
       }
     },
     {
       "fieldId": "field_cm05_01",
-      "modelSha256": "e08cfdffbf684a38db03a2c39d1fe15481e4d248eb784ba19d68d5fc1580ca52",
+      "modelSha256": "00887b592c7e3129f60965a5c30df359d56826da2b45f9768eccebba72c5c322",
       "frame": {
         "src": "assets/production/cage/ui-three-20261102/frames/field_cm05_01.webp",
         "width": 960,
         "height": 800,
-        "sha256": "0e78e74adaa4157be693809f13ff5ad93108d7f69c65d8d2222dfe794411ff51"
+        "sha256": "48a32fc3e4c2af0641366ebeacf68c6785d34f2439d87b217c658c26a20a8d94"
       },
       "thumbnail": {
         "src": "assets/production/cage/ui-three-20261102/thumbnails/field_cm05_01.webp",
         "width": 256,
         "height": 192,
-        "sha256": "fb66ab3ded5ea23855553c88c806d5dabf81b5943a3bf911cc0452492c9535e4"
+        "sha256": "83aae6b95f4d09df6a97648cdd2f86e46e1e1853bd178914b7d0e523278b528d"
       }
     },
     {
