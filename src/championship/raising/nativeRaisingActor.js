@@ -351,7 +351,7 @@ function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ran
     else {f["170"]+=ageDelta;if(f["170"]>=120){f["170"]=0;f["008"]--;}}
   }
   if(actor.state===9) {
-    if(ranchCagePropUseOf(actor)?stepRanchCagePropUse(actor,request):actor.activity?stepNativeActivityReaction(actor,ground,request):--actor.reactionTicks<=0)enterIdle(actor,rng);
+    if(ranchCagePropUseOf(actor)?stepRanchCagePropUse(actor,request,ground):actor.activity?stepNativeActivityReaction(actor,ground,request):--actor.reactionTicks<=0)enterIdle(actor,rng);
     return {profile:changed?normalizeNativeIndividualProfile(next):profile,changed,hatched:false,foodChanged};
   }
   if(actor.state===13||actor.state===15){

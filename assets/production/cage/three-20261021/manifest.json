@@ -14,14 +14,14 @@
     {
       "fieldId": "field_cm02_01",
       "url": "assets/production/cage/three-20261021/field_cm02_01.glb",
-      "sha256": "80efcd18ff4d9e2ee94fa64843b7e14ba5abd2705e64339be531762356684307",
-      "bytes": 900856
+      "sha256": "74c9b6b306f01a0dd8d2d99c19d6e66d993aed7c3cd0dc475456734bc2b91aa4",
+      "bytes": 945912
     },
     {
       "fieldId": "field_cm03_01",
       "url": "assets/production/cage/three-20261021/field_cm03_01.glb",
-      "sha256": "83d1238cf160275cf7b8dde55663e3fe4ae3efe368daef1812e9c1139f9a5a0e",
-      "bytes": 876160
+      "sha256": "b9dc458a55b8fc6a04e89a44ed534213425a1d50f3015877b9ceb2be79f550dc",
+      "bytes": 1011056
     },
     {
       "fieldId": "field_cm04_01",
@@ -98,14 +98,14 @@
     {
       "fieldId": "field_cm16_01",
       "url": "assets/production/cage/three-20261021/field_cm16_01.glb",
-      "sha256": "b54224246a2e46780e3cb35f170ba97e34b815d40190f68faa273768e3160c08",
-      "bytes": 423012
+      "sha256": "dc66aa2e12227d3f3f1f5afa7e487094b24704f16d17d8896e3ec70ca1cd99b7",
+      "bytes": 423228
     },
     {
       "fieldId": "field_cm17_01",
       "url": "assets/production/cage/three-20261021/field_cm17_01.glb",
-      "sha256": "883540e7762003bc5eb75c0cda0cd1039b01de8a167daab2b7236643f8a6761f",
-      "bytes": 500752
+      "sha256": "7eabed631ae3e048a5fa4534a8d8833e0bcd405e91219c967b8fa1bf47e7a994",
+      "bytes": 493632
     },
     {
       "fieldId": "field_cm18_01",
@@ -116,8 +116,8 @@
     {
       "fieldId": "field_cm19_01",
       "url": "assets/production/cage/three-20261021/field_cm19_01.glb",
-      "sha256": "fce2a53c26c72e23d404562e3a601fae59ee0460d21f867a4dbc2d2ddd227bed",
-      "bytes": 1107468
+      "sha256": "73cd65007d596d4e92d6183fafa20b3f25dc9686b5e906299eda5d71035b10c2",
+      "bytes": 934456
     },
     {
       "fieldId": "field_cm20_01",
@@ -164,8 +164,8 @@
     {
       "fieldId": "field_cm27_01",
       "url": "assets/production/cage/three-20261021/field_cm27_01.glb",
-      "sha256": "9c14c6961aa094b3489d01080fa39346cf130fa998676ea7c24fd7eb2dc27ab0",
-      "bytes": 689132
+      "sha256": "569f2a27853c6dd4cbdfe9999f13ba83175b2aa5c77b1afb57c9d846626809f2",
+      "bytes": 554392
     },
     {
       "fieldId": "field_cm28_01",
@@ -182,14 +182,14 @@
     {
       "fieldId": "field_cm30_01",
       "url": "assets/production/cage/three-20261021/field_cm30_01.glb",
-      "sha256": "26bd8fd042e09f2cdd6e34b10e7b2ae1029244786bb82ef9bb8add6bab64f640",
-      "bytes": 834996
+      "sha256": "6a085284b4c5a5c7d1fac8e0f0e6abb4585faa074fd057c06c68c9adb6d283d4",
+      "bytes": 674440
     },
     {
       "fieldId": "field_cm31_01",
       "url": "assets/production/cage/three-20261021/field_cm31_01.glb",
-      "sha256": "abd911311d71d650dc4bc43db59c20ca787391c5e8694f6ba708d92fe4bb2d9b",
-      "bytes": 521176
+      "sha256": "d338ff95c6038f59180a7efbdc69facd505368b7316764b00a8a2844563e022b",
+      "bytes": 556356
     },
     {
       "fieldId": "field_cm32_01",

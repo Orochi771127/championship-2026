@@ -1,4 +1,6 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {ranchSurfaceHeight} from '../src/championship/presentation/ranchThreeCoordinates.js';
 import assert from 'node:assert/strict';
 import {createRanchRaisingGround,ranchRaisingSpawnPosition,findRanchRaisingOpenTile} from '../src/championship/raising/nativeRaisingRanchRing.js';
 import {productGridCell,productFieldTileOrigin,PRODUCT_RANCH_GRID,productPlacementCells,validateProductRanch,
@@ -110,7 +112,13 @@ test('the arena ring top is open ground reached from the floor only by its two s
  let p=null;for(let slotIndex=0;slotIndex<PRODUCT_RANCH_SLOT_COUNT&&!p;slotIndex++)if(validateProductRanch([waiting,{moduleId:d.moduleId,slotIndex}]))p={moduleId:d.moduleId,slotIndex};
  const g=createRanchRaisingGround(frame([waiting,p])),[ox,oy]=g.origin(26).map(v=>v/8);
  const open=(x,y)=>g.readTerrain(ox+x,oy+y)!==1&&g.cageAt((ox+x)*8,(oy+y)*8)?.ownerIndex===1;
- for(const [x,y] of [[12,14],[8,13],[16,13],[12,11],[12,17]])assert.ok(open(x,y),`ring top ${x},${y}`);
- for(const [x,y] of [[6,15],[17,15]])assert.ok(open(x,y),`stair ${x},${y}`);
+ for(const [x,y] of [[12,14],[8,13],[15,13],[12,11],[12,17]])assert.ok(open(x,y),`ring top ${x},${y}`);
  assert.ok(!open(5,14)&&!open(18,14),'rope barrier at the side corners');
+ // The rule itself: with the stair tiles gone, no way leads from the deck to the floor of the hall.
+ const walk=JSON.parse(readFileSync(new URL('../assets/production/cage/three-20261021/walk-surfaces.json',import.meta.url),'utf8')).field_cm27_01;
+ const stairs=[];for(let y=0;y<25;y++)for(let x=0;x<24;x++)if(open(x,y)){let n=0;for(let i=0;i<8;i++)for(let j=0;j<8;j++){const z=ranchSurfaceHeight(x*8+i+.5,y*8+j+.5,walk);if(z>.02&&z<.3)n++;}if(n>=21)stairs.push(`${x},${y}`);}
+ for(const side of [x=>x<12,x=>x>=12])assert.ok(stairs.some(s=>side(+s.split(',')[0])),'a stair on each side');
+ const reach=shut=>{const seen=new Set(['12,14']),todo=[[12,14]];while(todo.length){const [x,y]=todo.pop();for(const [a,b] of [[x+1,y],[x-1,y],[x,y+1],[x,y-1]]){const k=`${a},${b}`;if(!seen.has(k)&&!shut.includes(k)&&open(a,b)){seen.add(k);todo.push([a,b]);}}}return seen;};
+ const floor=[[3,18],[20,18],[12,7]].map(p=>p.join());
+ for(const p of floor){assert.ok(reach([]).has(p),`floor ${p} is reached from the deck`);assert.ok(!reach(stairs).has(p),`only by the stairs: ${p}`);}
 });

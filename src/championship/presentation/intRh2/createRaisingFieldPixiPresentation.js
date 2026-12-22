@@ -606,7 +606,7 @@ export async function mountRaisingFieldPixiPresentation({
   function tapCageProp(point) {
     const native = raisingScreenToNative(point, fieldArt?.field, view, cameraX), hit = native && fieldArt?.threeScene?.tapCageProp?.(native);
     if (!hit) return;
-    fieldSound(hit.prop === 'run-wheel' ? 'wheel-step' : { drum: 'drum-tap', holo: 'look', spot: 'look', charge: 'charge', button: 'press', lever: 'switch', valve: 'valve' }[hit.motion] ?? 'bag-tap'); source.intents.callToCageProp?.(hit.instanceId, hit.prop);
+    fieldSound(hit.prop === 'run-wheel' ? 'wheel-step' : hit.prop.startsWith('bath') ? 'bathe' : { drum: 'drum-tap', holo: 'look', spot: 'look', charge: 'charge', button: 'press', lever: 'switch', valve: 'valve', ball: 'ball-tap', bell: 'bell', rope: 'rope', net: 'hop', curtain: 'hop', bar: 'bat-hit', tip: 'bat-hit', bed: 'bed', needle: 'weigh', pad: 'heal', tipper: 'knock', lamp: 'look', parasol: 'bed' }[hit.motion] ?? 'bag-tap'); source.intents.callToCageProp?.(hit.instanceId, hit.prop);
   }
 
   function finishDrag(event) {
@@ -1425,7 +1425,8 @@ export async function mountRaisingFieldPixiPresentation({
         }
         entry.propHits = use ? use.hits : null;
         // Up on the belt, into the saddle and down again: the drawing glides there, the partner stays on its spot.
-        const mount = use?.mount, glide = reducedMotion || prefersReducedMotion() ? 1 : 1 - Math.exp(-Math.min(100, ticker.deltaMS) / 75);
+        // On a run or a jump the routine itself says where, frame by frame.
+        const mount = use?.mount, glide = use?.exact || reducedMotion || prefersReducedMotion() ? 1 : 1 - Math.exp(-Math.min(100, ticker.deltaMS) / 75);
         if (mount?.some(v => v !== 0) || entry.propMount) {
           entry.propMount ??= [0, 0, 0];
           entry.propMount.forEach((v, i) => { entry.propMount[i] = v + ((mount?.[i] ?? 0) - v) * glide; });
