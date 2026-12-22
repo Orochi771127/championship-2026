@@ -106,7 +106,7 @@ export function callPartnerToCageProp(instanceId, propId, { ground, actors, requ
   const prop = RANCH_CAGE_PROPS[placement?.fieldDefinitionIndex ?? placement?.definitionIndex]?.find(p => p.id === propId);
   if (!origin || !prop) return null;
   const far = a => Math.hypot(a.positionQ12[0] / Q12 - origin[0] - prop.stations[0].x, a.positionQ12[1] / Q12 - origin[1] - prop.stations[0].y);
-  const all = [...actors], here = all.filter(a => a.speciesIndex >= 8 && !a.detached && a.positionQ12 && (a.cageInstanceId ?? a.cageDefinitionIndex) === (placement.instanceId ?? placement.definitionIndex)
+  const all = [...actors], here = all.filter(a => a.speciesIndex >= 8 && !a.detached && !a.autoCareRide && a.positionQ12 && (a.cageInstanceId ?? a.cageDefinitionIndex) === (placement.instanceId ?? placement.definitionIndex)
     && !a.explorationVisit && !(RANCH_CAGE_PROP_ROUTINE[prop.kind].effort && a.slow)).sort((a, b) => far(a) - far(b) || a.poolSlot - b.poolSlot);
   for (const actor of here) if ((actor.state === 1 || (actor.state === 2 && actor.mode === 0 && actor.foodSlot === null && !ranchCagePropUseOf(actor))) && !(actor.greetingHold > 0)
     && startRanchCagePropUse(actor, prop, { ground, actors: all, request })) { actor.propCall = null; return actor.poolSlot; }
@@ -129,7 +129,8 @@ export function beginRanchCagePropUse(actor, context) {
   const { ground } = context;
   // Eggs (species 0 to 7) stay where they are, and a training that is due comes first. The waiting room never trains:
   // a training due there waits for another cage and must not keep the partner off the cushions.
-  if (actor.speciesIndex < 8 || (actor.trainingPending && actor.cageDefinitionIndex !== WAITING_ROOM) || !ground?.navigation?.route
+  // One that rides a cleaning robot goes where the robot goes.
+  if (actor.speciesIndex < 8 || actor.autoCareRide || (actor.trainingPending && actor.cageDefinitionIndex !== WAITING_ROOM) || !ground?.navigation?.route
     || (!actor.propCall && (actor.propGap > 0 || actor.idleElapsed + 1 < actor.idleCounter))) return false;
   const placement = cageOf(actor, ground), props = RANCH_CAGE_PROPS[placement?.fieldDefinitionIndex ?? placement?.definitionIndex];
   if (actor.propCall) {

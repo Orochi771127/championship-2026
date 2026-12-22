@@ -148,6 +148,16 @@ test('a tap while everyone is busy is remembered: the nearest partner goes when 
   assert.equal(sleeper.propCall, null);
 });
 
+test('a partner that rides a cleaning robot is left on it, by a tap and by its own choice', () => {
+  const world = ranch(4, 1), [actor] = world.actors, context = {ground: world.ground, actors: world.actors, request};
+  actor.autoCareRide = true;
+  assert.equal(callPartnerToCageProp('cage:gym', 'bag', context), null);
+  for (let i = 0; i < 60 * 30; i++) { world.step(); assert.equal(ranchCagePropUseOf(actor), null); }
+  actor.autoCareRide = false;
+  let used = false; for (let i = 0; i < 60 * 30 && !used; i++) { world.step(); used = ranchCagePropUseOf(actor) !== null; }
+  assert.ok(used, 'back on its feet it goes');
+});
+
 test('the rival sways inside its limit and calms down; the dummy whirls and ends as it was built', () => {
   const sway = createBagSwing(); let peak = 0;
   hitBagSwing(sway, 1, RANCH_RIVAL_SWAY);
