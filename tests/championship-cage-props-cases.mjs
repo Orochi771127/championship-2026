@@ -220,6 +220,11 @@ test('whoever rests on furniture lies on top of it: its surface is the floor of 
   const cushions = RANCH_CAGE_PROPS[35].filter(p => p.id.startsWith('cushion-'));
   assert.equal(cushions.length, 4);
   for (const {id, stations} of cushions) for (const s of stations) assert.ok(s.mount[2] / lift > .103, `${id} seats its partner on top`);
+  // So does a heap of straw. The towel and the log have nothing under the partner's feet: there it stays on the ground.
+  for (const [cage, props] of Object.entries(RANCH_CAGE_PROPS)) for (const p of props) for (const s of p.stations) {
+    if (/^straw-\d$/.test(p.id) && p.kind === 'REST') assert.ok(s.mount?.[2] > 0, `${cage}/${p.id} is lain on`);
+    if (p.id === 'towel' || p.id === 'log') assert.ok(!s.mount?.[2], `${cage}/${p.id} stays on the ground`);
+  }
   // Everything a partner lies on carries a height; a bath is drawn lower instead.
   for (const [cage, props] of Object.entries(RANCH_CAGE_PROPS)) for (const p of props) if (p.kind === 'LIE' || p.kind === 'SCAN')
     for (const s of p.stations) assert.ok(s.mount?.[2] > 0, `${cage}/${p.id} has a surface to lie on`);

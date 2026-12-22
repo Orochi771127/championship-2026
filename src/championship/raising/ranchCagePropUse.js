@@ -63,12 +63,12 @@ export const RANCH_CAGE_PROPS = Object.freeze({
   // The laboratory.
   5: Object.freeze([prop('hologram', 'LOOK', spot(100, 126, 1), spot(142, 126, 0)), prop('tank-3', 'LOOK', spot(236, 42, 0)), prop('tank-4', 'LOOK', spot(38, 132, 0)), prop('tank-1', 'LOOK', spot(156, 44, 1)), prop('tank-5', 'LOOK', spot(60, 124, 0)), prop('tank-2', 'LOOK', spot(187, 44, 1))]),
   // The beach: a towel under the parasol, the sand castle, surfboards, the surf, a float, the lighthouse, shade under a palm.
-  8: Object.freeze([prop('towel', 'REST', spot(108, 180, 1, [0, 0, 1.4])), prop('surf', 'SPLASH', spot(132, 140, 1), spot(172, 156, 0)), prop('castle', 'LOOK', spot(164, 172, 1)), prop('boards', 'LOOK', spot(68, 156, 0)),
+  8: Object.freeze([prop('towel', 'REST', spot(108, 180, 1)), prop('surf', 'SPLASH', spot(132, 140, 1), spot(172, 156, 0)), prop('castle', 'LOOK', spot(164, 172, 1)), prop('boards', 'LOOK', spot(68, 156, 0)),
     prop('palm-shade', 'REST', spot(84, 132, 0)), prop('beach-ball', 'LOOK', spot(188, 124, 1)), prop('lighthouse', 'LOOK', spot(236, 44, 1))]),
   // The high mountain: across the rope bridge and back, the hut with the light on, the open sky, a rest on the green ledge.
   9: Object.freeze([sport('bridge', 'LAP', spot(92, 148, 1), [leg(204, 148, RUN), leg(204, 156, .8), leg(92, 156, RUN), leg(92, 148, .8)]), prop('hut', 'LOOK', spot(252, 68, 1)), prop('ledge', 'REST', spot(44, 68, 1)), prop('view', 'LOOK', spot(148, 164, 0))]),
   // The forest: the owl in the hollow oak, the mossy log, mushrooms, the path between the firs.
-  10: Object.freeze([prop('owl-oak', 'LOOK', spot(68, 140, 0), spot(44, 148, 1)), prop('log', 'REST', spot(116, 164, 0, [0, 0, 1])), prop('mushrooms', 'LOOK', spot(28, 164, 0)), prop('fir-path', 'LOOK', spot(196, 44, 1))]),
+  10: Object.freeze([prop('owl-oak', 'LOOK', spot(68, 140, 0), spot(44, 148, 1)), prop('log', 'REST', spot(116, 164, 0)), prop('mushrooms', 'LOOK', spot(28, 164, 0)), prop('fir-path', 'LOOK', spot(196, 44, 1))]),
   // The jungle: the giant flower, puddles to drink from, creepers on the rock.
   11: Object.freeze([prop('bloom', 'LOOK', spot(32, 68, 0)), prop('puddle-0', 'DRINK', spot(84, 60, 1)), prop('vines', 'LOOK', spot(156, 76, 1)), prop('puddle-1', 'DRINK', spot(172, 140, 1)), prop('butterfly-1', 'LOOK', spot(124, 44, 1)), prop('puddle-2', 'DRINK', spot(44, 36, 1))]),
   // The temple of the sun: the two winged statues, the great gate, a rest before the stairs.
