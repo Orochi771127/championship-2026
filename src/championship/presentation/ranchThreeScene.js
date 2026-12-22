@@ -927,8 +927,11 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     // Explicit override is a fixture/review hook, not a guessed model maxY.
     const supportHeight=root.threeVerifiedSupportHeight??groundHeight;
     uniforms.uRanchFloor.value=supportHeight+.015;
+    // On a cushion or a bed its surface is the floor: what the partner lets hang lies on it, not under it.
+    const seat=Math.max(0,root.threeSeatLift??0)/view.screenLift;
+    if(seat>0)uniforms.uRanchFloor.value+=seat;
     uniforms.uRanchViewProjection.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
-    item.envelopeNativeExtent=Math.max(0,(supportHeight+.015-y_bottom)*view.screenLift);
+    item.envelopeNativeExtent=Math.max(0,(supportHeight+seat+.015-y_bottom)*view.screenLift);
     // Real-presenter path never accepts an externally supplied diagnostic token.
     root.threeSupportOwner=supportOwnerResolver?.resolve(root.threeGroundAdmission,(foot.x-bounds.x)/pixelScale)??null;
     syncPhysicalSupport(item,root,box);

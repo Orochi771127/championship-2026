@@ -16,6 +16,7 @@ import {separateNativeRaisingGroundActors} from '../src/championship/raising/nat
 import {nativeRaisingHandAdmission} from '../src/championship/raising/nativeRaisingHand.js';
 import {RANCH_CAGE_PROPS, RANCH_CAGE_PROP_ROUTINE, ranchCagePropUseOf, startRanchCagePropUse, callPartnerToCageProp} from '../src/championship/raising/ranchCagePropUse.js';
 import {isCosmeticPropsMesh} from '../src/championship/presentation/ranchPhysicalSupport.js';
+import {ranchViewProjection} from '../src/championship/presentation/ranchThreeCoordinates.js';
 import {stepBagSwing, createBagSwing, hitBagSwing, nudgeBagSwing, cagePropLights, ranchCageGlow, RANCH_BAG_SWING} from '../src/championship/presentation/ranchCageProps.js';
 
 const Q = 4096, R = new URL('../', import.meta.url);
@@ -211,4 +212,25 @@ test('both rebuilt cages carry their props apart from the ground, their lamps, a
     assert.equal(g.nodes.some(n => n.extras?.cageProp === 'bag'), bag);
     assert.ok(g.nodes.some(n => n.extras?.cageProp === 'glow'));
   }
+});
+
+test('whoever rests on furniture lies on top of it: its surface is the floor of the drawing, so its front cannot cover the partner', () => {
+  const lift = ranchViewProjection().screenLift;
+  // The waiting room's cushions are 0.103 high at the seam (Owner 2026-12-23: the partner was hidden by the cushion it sat on).
+  const cushions = RANCH_CAGE_PROPS[35].filter(p => p.id.startsWith('cushion-'));
+  assert.equal(cushions.length, 4);
+  for (const {id, stations} of cushions) for (const s of stations) assert.ok(s.mount[2] / lift > .103, `${id} seats its partner on top`);
+  // So does a heap of straw. The towel and the log have nothing under the partner's feet: there it stays on the ground.
+  for (const [cage, props] of Object.entries(RANCH_CAGE_PROPS)) for (const p of props) for (const s of p.stations) {
+    if (/^straw-\d$/.test(p.id) && p.kind === 'REST') assert.ok(s.mount?.[2] > 0, `${cage}/${p.id} is lain on`);
+    if (p.id === 'towel' || p.id === 'log') assert.ok(!s.mount?.[2], `${cage}/${p.id} stays on the ground`);
+  }
+  // Everything a partner lies on carries a height; a bath is drawn lower instead.
+  for (const [cage, props] of Object.entries(RANCH_CAGE_PROPS)) for (const p of props) if (p.kind === 'LIE' || p.kind === 'SCAN')
+    for (const s of p.stations) assert.ok(s.mount?.[2] > 0, `${cage}/${p.id} has a surface to lie on`);
+  const scene = fs.readFileSync(new URL('../src/championship/presentation/ranchThreeScene.js', import.meta.url), 'utf8');
+  const view = fs.readFileSync(new URL('../src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js', import.meta.url), 'utf8');
+  assert.match(scene, /const seat=Math\.max\(0,root\.threeSeatLift\?\?0\)\/view\.screenLift;\s+if\(seat>0\)uniforms\.uRanchFloor\.value\+=seat;/);
+  assert.match(view, /entry\.propSeat = RANCH_CAGE_PROP_ROUTINE\[use\.kind\]\.rest === true;/);
+  assert.match(view, /entry\.root\.threeSeatLift=away&&entry\.propSeat\?away\[2\]:0;/);
 });
