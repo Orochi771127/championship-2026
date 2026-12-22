@@ -771,8 +771,8 @@ export const PB_MOVE_TUNING = Object.freeze({
   'pb-082': Object.freeze({ singleDash: true, windup: 0.26, speed: 940, distance: 580, standOff: 1.90, strikeDelay: 0.16, noLaunch: true, lungeKnock: 0, reboundSpeed: 0 }),
   // Spit Up: three swallows in the windup, one fast orb.
   'pb-272': Object.freeze({ type: 'BOLT', speed: 760, windup: 0.7, knockback: 120, noHoming: true, pierce: 0, radius: 26 }),
-  // Protect / Substitute / Double Team / Sing: staged on the caster only; Double Team raises speed (evasion), the rest change no stat here.
-  'pb-211': Object.freeze({ type: 'NOVA', windup: 0.05, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  // Protect covers the caster for the held pose, without a wall or Royal Shield's contact penalty.
+  'pb-211': Object.freeze({ type: 'BARRIER', windup: 0.05, duration: 1.2, radius: 42, arc: Math.PI * 2, domeOnly: true }),
   'pb-280': Object.freeze({ type: 'NOVA', windup: 0.15, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
   'pb-058': Object.freeze({ type: 'NOVA', windup: 0.08, selfBuff: Object.freeze({ atk: 0, spd: 1 }) }),
   'pb-254': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),

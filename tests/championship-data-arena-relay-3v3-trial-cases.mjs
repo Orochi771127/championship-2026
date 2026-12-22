@@ -51,6 +51,87 @@ function playerCasts(ctx, moveId) {
   return (f) => (f === 0 ? { cast: 0, aimX: ctx.R.x, aimY: ctx.R.y } : {});
 }
 
+test("Protect blocks during the dome on either side, without a counter, wall or stat charge", () => {
+  for (const side of ["player", "rival"]) {
+    for (const delay of [6, 85]) {
+      const ctx = fight();
+      stage(ctx, 150);
+      ctx.st.reviewPuppetRivals = true;
+      const [defender, attacker] = side === "player" ? [ctx.P, ctx.R] : [ctx.R, ctx.P];
+      const { hp, buffsUsed } = defender;
+      const attack = attacker.atkStage;
+      const props = ctx.sim.grid.props.length;
+      assert.ok(ctx.sim.internals.beginCast(defender, "pb-211", attacker.x, attacker.y));
+      const opening = run(ctx, delay);
+      assert.equal(opening.count("BARRIER_UP"), 1);
+      assert.equal(opening.count("STAT_BUFF"), 0);
+      assert.equal(defender.buffsUsed, buffsUsed);
+      assert.equal(ctx.sim.grid.props.length, props);
+      assert.equal(defender.barrier > 0, delay === 6);
+      assert.ok(ctx.sim.internals.beginCast(attacker, "pb-128", defender.x, defender.y));
+      const { events } = run(ctx, 110);
+      const blocked = events.some(e => e.type === "GUARD_BLOCK" && e.side === side && e.moveId === "pb-211");
+      assert.equal(blocked, delay === 6);
+      assert.equal(defender.hp === hp, blocked);
+      assert.equal(attacker.atkStage, attack);
+      assert.equal(defender.barrier, 0);
+      assert.equal(defender.domeMoveId, null);
+    }
+  }
+});
+
+test("Guardian Boost can be equipped from the base roster and covers only the 1.2 s dome", () => {
+  const id = "relay-species-077";
+  const ctx = fight({ partnerId: id, relayLoadouts: { [id]: ["pb-211"] } });
+  stage(ctx, 180);
+  ctx.st.reviewPuppetRivals = true;
+  assert.equal(ctx.P.kit.moves[0], "pb-211");
+  const opening = run(ctx, 1, () => ({ cast: 0 }));
+  assert.equal(opening.count("BARRIER_UP"), 0);
+  assert.equal(ctx.P.barrier, 0);
+  for (let frame = 0; frame < 6 && !ctx.P.barrier; frame++) run(ctx, 1);
+  assert.equal(ctx.P.barrier, 1.2);
+  assert.equal(ctx.sim.internals.hurtPlayer(42, "MELEE", ctx.P.x, ctx.P.y), false);
+  run(ctx, 71);
+  assert.ok(ctx.P.barrier > 0);
+  assert.equal(ctx.sim.internals.hurtPlayer(42, "MELEE", ctx.P.x, ctx.P.y), false);
+  run(ctx, 1);
+  assert.equal(ctx.P.barrier, 0);
+  assert.equal(ctx.sim.internals.hurtPlayer(42, "MELEE", ctx.P.x, ctx.P.y), true);
+  assert.ok(ctx.P.cooldowns["pb-211"] > 0);
+});
+
+test("Guardian Boost intercepts rear shots at the dome edge for both teams", () => {
+  for (const side of ["player", "rival"]) {
+    const ctx = fight();
+    stage(ctx, 180);
+    ctx.st.reviewPuppetRivals = true;
+    const [defender, attacker] = side === "player" ? [ctx.P, ctx.R] : [ctx.R, ctx.P];
+    const hp = defender.hp;
+    assert.ok(ctx.sim.internals.beginCast(defender, "pb-211", 2 * defender.x - attacker.x, defender.y));
+    run(ctx, 6);
+    assert.ok(ctx.sim.internals.beginCast(attacker, "pb-310", defender.x, defender.y));
+    const { events } = run(ctx, 65);
+    assert.equal(defender.hp, hp);
+    assert.ok(events.some(e => e.type === "GUARD_BLOCK" && e.side === side && e.moveId === "pb-211"));
+    assert.ok(events.some(e => e.type === "CANCEL" && e.rule === "BARRIER_BLOCKS_SHOT"));
+  }
+});
+
+test("Guardian Boost intercepts a beam but guard breakers still shatter the dome", () => {
+  const ctx = fight();
+  stage(ctx, 150);
+  run(ctx, 5, playerCasts(ctx, "pb-211"));
+  rivalCasts(ctx, "pb-100");
+  const beam = run(ctx, 60);
+  assert.ok(beam.count("GUARD_BLOCK") > 1);
+  assert.equal(beam.playerTook, 0);
+  assert.equal(ctx.P.burn, 0);
+  assert.ok(ctx.sim.internals.hurtPlayer(42, "MELEE", ctx.P.x, ctx.P.y, { guardBreak: true }));
+  assert.equal(ctx.P.barrier, 0);
+  assert.ok(ctx.sim.drainEvents().some(e => e.type === "GUARD_BROKEN"));
+});
+
 test("staged steel reactions: the shield blocks contact on either team; the brace returns only actual HP lost", () => {
   for (const moveId of ["pb-155", "pb-175"]) {
     for (const defenderSide of ["player", "rival"]) {
