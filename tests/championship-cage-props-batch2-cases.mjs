@@ -171,9 +171,9 @@ test('a partner at the furniture takes its medicine, and the use ends', () => {
   assert.ok(startRanchCagePropUse(actor, bag, {ground: world.ground, actors: world.actors, request}));
   for (let i = 0; i < 60 * 30 && ranchCagePropUseOf(actor)?.phase !== 'USE'; i++) world.step();
   assert.equal(actor.state, 9);
-  const profile = structuredClone(partner.profile); profile.fields['134'] = 1;
+  const profile = structuredClone(partner.profile); profile.fields['134'] = 1; request(actor, 2);
   const result = treatNativeRaisingActor(actor, profile, 0, {foods: [], ground: world.ground, rng: {next: () => 0}});
-  assert.equal(result.applied, true); assert.equal(actor.state, 20); assert.equal(ranchCagePropUseOf(actor), null);
+  assert.equal(result.applied, true); assert.equal(actor.state, 20); assert.equal(actor.sequenceId, 0, 'it stands still for it'); assert.equal(ranchCagePropUseOf(actor), null);
   // Any other reaction still ignores it, as the original does.
   Object.assign(actor, {state: 9, activity: null, propUse: null});
   assert.equal(treatNativeRaisingActor(actor, profile, 0, {foods: [], ground: world.ground, rng: {next: () => 0}}).applied, false);

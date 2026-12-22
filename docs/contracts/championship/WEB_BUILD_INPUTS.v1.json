@@ -61205,7 +61205,7 @@
       },
       {
         "path": "src/championship/raising/nativeRaisingActor.js",
-        "sha256": "b007228fda506e44627568b802bec7d47164a9e2759936741824ca84b824265c"
+        "sha256": "8c1eb73d8b6e395df75e482e9e243547cc5fdcb338ed0ed4aa2e511738dc4896"
       },
       {
         "path": "src/championship/raising/nativeRaisingCalendar.js",

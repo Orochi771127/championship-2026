@@ -173,7 +173,7 @@ export function treatNativeRaisingActor(actor,profile,kind,{foods,ground,rng,mod
   // A partner busy at its cage's furniture (CAGE_PROPS_20261222) takes its medicine like an idle one, and the use ends.
   const atProp=ranchCagePropUseOf(actor)!==null;
   if(!atProp&&![1,2,3,4,5,16,17,18,19].includes(actor.state))return {profile,applied:false,success:null};
-  if(atProp){actor.propUse=null;actor.activity=null;}
+  if(atProp){actor.propUse=null;actor.activity=null;request(actor,actor.slow?1:0);}
   const previous=atProp?1:actor.state,species=nativeHuntSpeciesByIndex(actor.speciesIndex);
   const result=applyNativeMedicine(profile,{kind,generation:species.generation,poolSlot:actor.poolSlot,mode,rng});
   // The medicine writer runs before the previous state's exit callback.
