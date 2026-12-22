@@ -203,6 +203,7 @@ def landmarks(field, recipe, parts, placed, sights):
 
 def scatter(field, recipe, parts):
     rng, placed, out, tall = field.rng, Placed(field.sin), {}, []
+    way = trails(field, recipe, np.random.default_rng(recipe['seed'] + 3000)) if recipe.get('paths') else None      # nothing grows on a worn way
 
     def put(kind, x, y, size, turn=None, tint=None, h=0):
         out.setdefault(kind, []).append([int(round(x)), int(round(y)), h, int(turn if turn is not None else rng.integers(-127, 128)), int(round(size * 100)), int(np.clip(tint if tint is not None else rng.normal(128, recipe.get('tint', 34)), 20, 236))])
@@ -228,6 +229,8 @@ def scatter(field, recipe, parts):
                 continue
             x, y = round(x), round(y); kind = rule['kinds'][int(np.searchsorted(share, rng.random()))]; e = parts[kind]; size = round(rng.uniform(*rule['size'])) / 100; tx, ty = int(x // TILE), int(y // TILE)
             low = e['layer'] in ('low', 'flat')
+            if way is not None and rule['where'] == 'open' and field.at(way, x, y) > rule.get('way', .12):
+                continue
             if field.keep[ty, tx] or field.at(field.keep_far, x, y) < e['crown'] * size * (1.6 if not low else .8):
                 continue
             if rule['where'] == 'open' and (not low or not field.open[ty, tx]) or rule['where'] == 'closed' and field.open[ty, tx] or field.grid[ty, tx] > 1:
@@ -272,22 +275,23 @@ def paint(field, recipe, tall):
     """The mask: shares of ground 2 to 5, the shade under crowns, the distance to a shore."""
     rng, F = field.rng, N * FINE; names = recipe['ground']; w = {n: np.zeros((F, F)) for n in names}
     broad, fine = noise(rng, 11, F, 3), noise(rng, 2.2, F, 2); signed = field.inside - field.outside     # tiles: + in the wood, - in the open
+    smooth = lambda v, tiles: ndimage.gaussian_filter(v, tiles * FINE) if tiles else v                  # rounds the steps of the tile grid
     ramp = lambda v, a, b: np.clip((v - a) / (b - a), 0, 1)
     for layer in recipe['paint']:
         n, kind = layer['ground'], layer['by']
         if kind == 'closed':                                            # under the wood and a little way out of it
-            v = ramp(signed + (broad - .5) * layer.get('wander', 3) + (fine - .5) * layer.get('ragged', 1.2), -layer.get('out', 1), layer.get('full', 1.2))
+            v = ramp(smooth(signed, layer.get('round', 0)) + (broad - .5) * layer.get('wander', 3) + (fine - .5) * layer.get('ragged', 1.2), -layer.get('out', 1), layer.get('full', 1.2))
         elif kind == 'patches':
             soft = layer.get('soft', .025); v = ramp(noise(rng, layer['size'], F, 3) + (fine - .5) * .22, 1 - layer['share'] - soft, 1 - layer['share'] + soft)
         elif kind == 'trail':
-            lo, hi = layer.get('fade', [.40, .62]); t = trails(field, recipe, rng, layer.get('soft', 3.0)); v = ramp(t + ((fine - .5) * layer.get('ragged', .5) + (broad - .5) * .25) * np.minimum(1, t * 3), lo, hi)
+            lo, hi = layer.get('fade', [.40, .62]); t = trails(field, recipe, np.random.default_rng(recipe['seed'] + 3000), layer.get('soft', 3.0)); v = ramp(t + ((fine - .5) * layer.get('ragged', .5) + (broad - .5) * .25) * np.minimum(1, t * 3), lo, hi)
             if 'broken' in layer:                                       # worn through here and there, grown over in between
                 v = v * (1 - layer['broken'] * (1 - ramp(noise(rng, layer.get('piece', 7), F, 3), .30, .58)))
         elif kind == 'caves':
             v = np.zeros((F, F))
             for x, y, my in field.caves:
                 yy, xx = np.mgrid[0:F, 0:F] / FINE; along = np.maximum(np.maximum(y + 1 - yy, yy - my - 2), 0); v = np.maximum(v, 1 - np.hypot((xx - x - 1) / 2.1, along / 3.5))
-            v = ramp(v + (fine - .5) * .5, .2, .32)
+            v = ramp(v + (fine - .5) * .5 * np.minimum(1, v * 4), .2, .32)
         else:
             raise SystemExit(f'unknown paint rule {kind}')
         v = v * layer.get('most', 1)

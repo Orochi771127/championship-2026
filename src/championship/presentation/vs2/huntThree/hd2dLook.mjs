@@ -27,7 +27,7 @@ export const HD2D_LOOKS = Object.freeze({
   // Lime and yellow-green grounds read better calmer than the default boost.
   hm01: look({ haze: 0xe8f6d0, saturation: 0.96 }),
   hm02: look({ ground: 0x6a5a34, haze: 0xffe2a8, saturation: 0.88 }),
-  hm03: look({ ground: 0x3d5a2c, haze: 0xd8f0c8, hazeAmount: 0.04, ...FINE }, FINE),
+  hm03: look({ key: [0xfff0d4, 2.55], sky: 0xdcebff, ground: 0x6a8a48, hemi: 1.25, haze: 0xe6f8d0, hazeAmount: 0.03, ...FINE }, FINE),
   hm04: look({ ground: 0x2f4a24, fill: [0x70c0a0, 0.45], haze: 0xc8f0d0, hazeAmount: 0.09 }),
   hm05: look({ ground: 0x3a4a30, haze: 0xc0d8c8, hazeAmount: 0.1, saturation: 0.9 }, { haze: 0x2c4a50 }),
   hm06: look({ sky: 0xc0e4ff, ground: 0x6a6a50, haze: 0xe0f4ff }),
