@@ -111,7 +111,7 @@ def build(F):
         x = (k - 1.0) * 0.575; B.tube([(x - 0.158, 0, 1.46), (x - 0.08, 0, 1.54), (x + 0.08, 0, 1.54), (x + 0.158, 0, 1.46)], 0.020, M['copper'], 7)
     last = B.frame @ Vector((1.5 * 0.575 + 0.13, 0, 1.47)); light(166, 27, 2.2, '#c4ff9a', 0.7, 0.8, 0.6)
     # Pylon at the far right; its line runs down to the bank.
-    B.at(186, 46); hh = 2.75; b0, b1 = 0.27, 0.065; c4 = lambda z: b0 + (b1 - b0) * z / hh
+    B.at(182.5, 47); hh = 2.75; b0, b1 = 0.27, 0.065; c4 = lambda z: b0 + (b1 - b0) * z / hh
     for q in (-1, 1):
         for s in (-1, 1):
             B.tube([(q * b0, s * b0, 0), (q * b1, s * b1, hh)], 0.024, M['lat'], 6); B.box(q * b0, s * b0, 0, (0.13, 0.13, 0.05), M['hull_d'], bev=0.012)

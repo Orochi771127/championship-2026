@@ -244,10 +244,11 @@ def curb(F, loop, w, h, mat, length=0.5, gap=0.012, z=0.0):
 
 # ---- wire, nets, tapering branches -----------------------------------------------------------------------
 def taper(pts, rs, mat, seg=8, **kw):
-    b = kit.B; pts = [Vector(p) for p in pts]; t, rings = bmesh.new(), []
+    b = kit.B; pts = [Vector(p) for p in pts]; t, rings, s = bmesh.new(), [], None
     for i, p in enumerate(pts):
         d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
-        s = d.cross(Vector((0, 0, 1)))
+        # Carry the first ring's direction along: worked out anew for each ring it flips on an upright trunk and wrings it.
+        s = (s - d * s.dot(d)) if s else d.cross(Vector((0, 0, 1)))
         if s.length < 1e-3:
             s = d.cross(Vector((0, 1, 0)))
         s.normalize(); u = s.cross(d).normalized()

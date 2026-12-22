@@ -15293,7 +15293,7 @@
       },
       {
         "path": "assets/production/cage/three-20261021/field_cm06_01.glb",
-        "sha256": "2513aec1ff5e1ea99b9d20f63a530ba4672aa2ba4535974d893cf97ac9e846ea"
+        "sha256": "907af5468ed5cd77a940092fc510efaf01ceee4b6c712bdd638e6426a6954ea1"
       },
       {
         "path": "assets/production/cage/three-20261021/field_cm07_01.glb",
@@ -15357,7 +15357,7 @@
       },
       {
         "path": "assets/production/cage/three-20261021/field_cm22_01.glb",
-        "sha256": "8acad129d3cac107a5873971e7c7ebfe466e24a027fd71c99c90dadf74468c6c"
+        "sha256": "0b0cdd8c6edf83f3303bca0f01af70de4894a459cbc2a81a4d57ae592262b8a1"
       },
       {
         "path": "assets/production/cage/three-20261021/field_cm23_01.glb",
@@ -15433,7 +15433,7 @@
       },
       {
         "path": "assets/production/cage/three-20261021/manifest.json",
-        "sha256": "48955cd7c096dd98a18765f44428bf62710a3d8df45a1b8634e36d93ae5038ea"
+        "sha256": "5e19d426f019795f40f8e18e5c69a6a83cf924525e99e2e325146d9bb3fb73fc"
       },
       {
         "path": "assets/production/cage/three-20261021/physical-ground-tops.r2.json",
@@ -15465,7 +15465,7 @@
       },
       {
         "path": "assets/production/cage/ui-three-20261102/frames/field_cm06_01.webp",
-        "sha256": "8e35bdabd66ddbbf7c4fe558e62df2eddda47c0fdc70466c403d0e522aacb9b1"
+        "sha256": "b9930a82320f51b6c6ed59be773419bde916fcf66c5ea0024b4826466a21ff9f"
       },
       {
         "path": "assets/production/cage/ui-three-20261102/frames/field_cm07_01.webp",
@@ -15529,7 +15529,7 @@
       },
       {
         "path": "assets/production/cage/ui-three-20261102/frames/field_cm22_01.webp",
-        "sha256": "f9149ba4d3a3a85f69cfb009e0cf4e96e4e9cb914f612f3ab5fa32c01383e962"
+        "sha256": "7d0d56557f12821f190405421a1704f067cccc28060fb1841b0028e5aa78c861"
       },
       {
         "path": "assets/production/cage/ui-three-20261102/frames/field_cm23_01.webp",
@@ -15621,7 +15621,7 @@
       },
       {
         "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm06_01.webp",
-        "sha256": "027d83fff2412f6576b1860abe54f7b7823752d72b38a67dafd846140fb3401c"
+        "sha256": "bbc5f1b3d80fe9a18ae36093939103d7c0acc77bb579ffbb25148fc64e329d0b"
       },
       {
         "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm07_01.webp",
@@ -15685,7 +15685,7 @@
       },
       {
         "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm22_01.webp",
-        "sha256": "d2f0f9e5c1558583296d047fc914eb50d7abd7c303ebaa03f009e604f321867c"
+        "sha256": "f30a22ea976805b42c16ac1645c0e12302e7730b17e46c9c9842d0df78cfbefd"
       },
       {
         "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm23_01.webp",
@@ -48793,7 +48793,7 @@
       },
       {
         "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-        "sha256": "6f8511beb9b96367dbbe699d4ff2ecc0b71637957c47baf7af640889ff0ee1ee"
+        "sha256": "ae55dd5c7658d343c3d8c33c7292267bc138f9e3e250b20a6330d84b2bb3ee71"
       },
       {
         "path": "assets/production/partner-supplements-r1/gale.png",
@@ -48865,11 +48865,11 @@
       },
       {
         "path": "assets/production/public-runtime/cage-ui-three.v1.json",
-        "sha256": "e45aaea18ad2b8e87851d988ba4606b7447d5453a9f961b2c75d87f35078fa2f"
+        "sha256": "dda6982d5b9197e56647e68344c2ff634bc8072473f54a277e0b6298f8dbbdce"
       },
       {
         "path": "assets/production/public-runtime/cage-ui.map.v1.json",
-        "sha256": "4c74ea56913843c1f8fac448f879d1907f1b9525c97a6beb9dcab66d2ca20827"
+        "sha256": "bc5be9bebd0643798b7636eef2e77b6ccd9861136f70b5380991431950f7c35c"
       },
       {
         "path": "assets/production/public-runtime/evolution-glyphs.v1.json",
@@ -61837,7 +61837,7 @@
       },
       {
         "path": "src/data/championship/catalogs/ranch-three-ground.r1.json",
-        "sha256": "aca74aaf71bda44e84d1d87e784cbfa33912749f57f6d93b398c9171fb558975"
+        "sha256": "382916c922cb4842ba3489fa36adc16db2bbb53d0b8527ba149eac971e6c2382"
       },
       {
         "path": "src/data/championship/catalogs/rng-channels.r1.json",
