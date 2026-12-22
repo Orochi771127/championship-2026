@@ -1117,7 +1117,9 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
       castShadows.sync(id,{enabled:castEnabled,spriteItem,entry,map:spriteItem?.mesh?.material?.map,
         uvArray:spriteItem?.lastUvs,rawUvs:spriteItem?.lastRawUvs,rightVec:right,sun});
       const fieldIndex=entry.root.threeGroundAdmission?.definitionIndex;
-      if(hasTallEquipment(fieldIndex))equipmentCutaway.include(spriteItem,camera,width,height);
+      // A partner on a machine belongs with it: nothing of the machine is cut away in front of it.
+      if(entry.root.threeOnMachine);
+      else if(hasTallEquipment(fieldIndex))equipmentCutaway.include(spriteItem,camera,width,height);
       // A passage has no single field admission. Raised fragments still
       // belong to their original scenery mesh on either side of the seam.
       else if(sceneryInScene&&(fieldIndex==null||hasTallScenery(fieldIndex))&&spriteItem?.seen&&spriteItem.foot){

@@ -1,8 +1,8 @@
-// Partners use the furniture of the cage they live in (Owner 2026-12-22, CAGE_PROPS_20261222): they hit the small
-// gym's punching bag, rest on the waiting room's cushions and drink at its water dispenser.
+// Partners use the furniture of the cage they live in (Owner 2026-12-22, CAGE_PROPS_20261222): they hit bags,
+// practice dummies and the dojo's drum, run on treadmills, pedal bikes, rest on cushions and drink at a dispenser.
 //
 // Product ranch only (ground.navigation). A use is one more thing an idle partner may do: it starts where the
-// partner would have picked its next activity, walks on the ranch navigation and ends in idle. It draws no random
+// partner would have picked its next activity (a tap also calls one out of an ordinary walk), walks on the ranch navigation and ends in idle. It draws no random
 // number, changes no stat, training, mood or save, and any other command (carry, stroke, tap, food, sleep) simply
 // replaces it: `ranchCagePropUseOf` answers null as soon as the partner is doing something else.
 import { BATTLE_CHARACTER_PROFILES, BATTLE_SPECIES_ENTITIES } from '../../data/championship/battleCharacterProfiles.js';
@@ -10,27 +10,51 @@ import { battleSequenceTicks } from '../presentation/characterAnimationTimeline.
 
 const Q12 = 4096, NEAR_Q12 = 6 * Q12, STRIKE_SHARE = .36, SETTLE_FRAMES = 12, LUNGE = 8;
 
-// Stations are native pixels inside the cage's own map; `face` 1 looks right, 0 looks left.
-const BAG = Object.freeze({ id: 'bag', kind: 'BAG', stations: Object.freeze([
-  Object.freeze({ x: 36, y: 42, face: 1 }), Object.freeze({ x: 69, y: 42, face: 0 })]) });
-const cushion = (id, x, y, face) => Object.freeze({ id, kind: 'REST', stations: Object.freeze([Object.freeze({ x, y, face })]) });
-const DISPENSER = Object.freeze({ id: 'dispenser', kind: 'DRINK', stations: Object.freeze([Object.freeze({ x: 84, y: 30, face: 0 })]) });
+// Stations are native pixels inside the cage's own map, on walkable floor; `face` 1 looks right, 0 looks left. `mount`
+// [x, y, lift] is where the partner is DRAWN while it uses the thing (up on a belt, in a saddle): the partner itself
+// stays on its station, so no walk data and no meeting of two partners changes.
+const spot = (x, y, face, mount = null) => Object.freeze({ x, y, face, mount: mount && Object.freeze(mount) });
+const prop = (id, kind, ...stations) => Object.freeze({ id, kind, stations: Object.freeze(stations) });
+const treadmill = (n, x) => prop(`treadmill-${n}`, 'RUN', spot(x, 51, 1, [-2, -10, 2]));
+const bike = (n, x, y) => prop(`bike-${n}`, 'BIKE', spot(x, y + 8.5, 1, [-3, -8, 5]));
 
-/** Furniture by the map a cage shows (its field definition). The cushions keep clear of the logo on the floor. */
+/** Furniture by the map a cage shows (its field definition). The waiting room's cushions keep clear of the logo on the floor. */
 export const RANCH_CAGE_PROPS = Object.freeze({
-  30: Object.freeze([BAG]),
-  35: Object.freeze([cushion('cushion-0', 44, 50, 1), DISPENSER, cushion('cushion-3', 216, 148, 0),
-    cushion('cushion-1', 156, 48, 0), cushion('cushion-2', 76, 150, 1)])
+  // The dojo.
+  3: Object.freeze([prop('drum', 'DRUM', spot(262, 66, 1)),
+    prop('dummy', 'DUMMY', spot(76, 30, 1, [4, 0, 0]), spot(116, 30, 0, [-4, 0, 0])),
+    prop('rival', 'RIVAL', spot(172, 30, 1, [4, 0, 0]), spot(212, 30, 0, [-4, 0, 0]))]),
+  // The gym.
+  4: Object.freeze([prop('bag', 'BAG', spot(156, 50, 1, [0, -5, 0]), spot(189, 50, 0, [0, -5, 0])), treadmill(1, 95), bike(0, 120, 92.5),
+    prop('dispenser', 'DRINK', spot(222, 50, 1)), prop('bag-2', 'BAG', spot(198, 86, 1)), bike(3, 148, 116.5), treadmill(2, 124),
+    bike(1, 168, 92.5), treadmill(0, 66), bike(2, 100, 116.5)]),
+  // The small gym.
+  30: Object.freeze([prop('bag', 'BAG', spot(36, 42, 1), spot(69, 42, 0))]),
+  // The waiting room.
+  35: Object.freeze([prop('cushion-0', 'REST', spot(44, 50, 1)), prop('dispenser', 'DRINK', spot(84, 30, 0)), prop('cushion-3', 'REST', spot(216, 148, 0)),
+    prop('cushion-1', 'REST', spot(156, 48, 0)), prop('cushion-2', 'REST', spot(76, 150, 1))])
 });
 /** Frames a partner lives its ordinary life between two uses (40 to 60 seconds); the first comes sooner. */
 export const RANCH_CAGE_PROP_GAP = Object.freeze({ first: 480, stagger: 420, base: 2400, spread: 150 });
 const WAITING_ROOM = 35;
+/** Frames a partner that is just busy with something small remembers the player's tap. */
+export const RANCH_CAGE_PROP_CALL_FRAMES = 480;
+/** `strike`: blows on the attack drawing. `beat`: keeps going, one count every so many frames. `effort`: not for a tired or sick partner. */
 export const RANCH_CAGE_PROP_ROUTINE = Object.freeze({
-  BAG: Object.freeze({ sequence: 7, repeats: 3, pause: 10, maxFrames: 420 }),
-  DRINK: Object.freeze({ sequence: 14, repeats: 2, pause: 12, maxFrames: 260 }),
+  BAG: Object.freeze({ sequence: 7, repeats: 3, pause: 10, maxFrames: 420, strike: true, effort: true, sound: 'bag-hit' }),
+  DUMMY: Object.freeze({ sequence: 7, repeats: 3, pause: 14, maxFrames: 440, strike: true, effort: true, sound: 'dummy-hit' }),
+  RIVAL: Object.freeze({ sequence: 7, repeats: 3, pause: 12, maxFrames: 430, strike: true, effort: true, sound: 'straw-hit' }),
+  DRUM: Object.freeze({ sequence: 7, repeats: 4, pause: 4, maxFrames: 480, strike: true, effort: true, sound: 'drum-hit' }),
+  RUN: Object.freeze({ sequence: 2, beat: 28, maxFrames: 420, effort: true, sound: 'belt-step' }),
+  BIKE: Object.freeze({ sequence: 2, beat: 44, maxFrames: 420, effort: true, sound: 'bike-turn' }),
+  DRINK: Object.freeze({ sequence: 14, repeats: 2, pause: 12, maxFrames: 260, sound: 'drink' }),
   REST: Object.freeze({ sequence: 13, repeats: 1, pause: 0, maxFrames: 330 })
 });
+const STEP_OFF_FRAMES = 24;
 
+// A training that is due comes first. The waiting room never trains: a training due there waits for another cage and
+// must not keep the partner off the cushions.
+const trainingFirst = actor => Boolean(actor.trainingPending) && actor.cageDefinitionIndex !== WAITING_ROOM;
 const px = p => [p[0] / Q12, p[1] / Q12];
 const cageOf = (actor, ground) => ground.placement?.(actor.cageInstanceId ?? actor.cageDefinitionIndex) ?? null;
 
@@ -68,7 +92,7 @@ export function startRanchCagePropUse(actor, prop, { ground, actors, request }) 
       && Math.hypot(o.positionQ12[0] / Q12 - station.at[0], o.positionQ12[1] / Q12 - station.at[1]) < 9)) continue;
     const goal = [Math.round(station.at[0] * Q12), Math.round(station.at[1] * Q12), 0];
     const way = (nav.route(from, station.at) ?? []).slice(0, -1).map(([x, y]) => [Math.round(x * Q12), Math.round(y * Q12), 0]);
-    actor.propUse = { cage: placement.ownerIndex, prop: prop.id, kind: prop.kind, face: station.face, phase: 'WALK', route: [...way, goal], goal, hits: 0, activity: null };
+    actor.propUse = { cage: placement.ownerIndex, prop: prop.id, kind: prop.kind, face: station.face, mount: station.mount, phase: 'WALK', route: [...way, goal], goal, hits: 0, activity: null };
     actor.state = 2; actor.mode = 0; actor.destinationState = 1; actor.destinationQ12 = [...actor.propUse.route[0]];
     request(actor, actor.slow ? 12 : 2);
     return true;
@@ -76,17 +100,29 @@ export function startRanchCagePropUse(actor, prop, { ground, actors, request }) 
   return false;
 }
 
-/** The nearest free partner of a cage goes to one of its props (the player tapped it). The partner's slot, or null. */
+/**
+ * The nearest free partner of a cage goes to one of its props (the player tapped it). When all are in the middle of a
+ * yawn or a stretch, the nearest of them goes as soon as it is done. The partner's slot, or null.
+ */
 export function callPartnerToCageProp(instanceId, propId, { ground, actors, request }) {
   const placement = ground?.placement?.(instanceId), origin = placement ? ground.origin(instanceId) : null;
   const prop = RANCH_CAGE_PROPS[placement?.fieldDefinitionIndex ?? placement?.definitionIndex]?.find(p => p.id === propId);
   if (!origin || !prop) return null;
   const far = a => Math.hypot(a.positionQ12[0] / Q12 - origin[0] - prop.stations[0].x, a.positionQ12[1] / Q12 - origin[1] - prop.stations[0].y);
-  const free = [...actors].filter(a => a.speciesIndex >= 8 && !a.detached && a.positionQ12 && (a.cageInstanceId ?? a.cageDefinitionIndex) === (placement.instanceId ?? placement.definitionIndex)
-    && (a.state === 1 || (a.state === 2 && a.mode === 0 && a.foodSlot === null && !ranchCagePropUseOf(a))) && !a.explorationVisit && !(a.greetingHold > 0)
-    && !(prop.kind === 'BAG' && a.slow)).sort((a, b) => far(a) - far(b) || a.poolSlot - b.poolSlot);
-  for (const actor of free) if (startRanchCagePropUse(actor, prop, { ground, actors: [...actors], request })) return actor.poolSlot;
-  return null;
+  const all = [...actors], here = all.filter(a => a.speciesIndex >= 8 && !a.detached && !a.autoCareRide && a.positionQ12 && (a.cageInstanceId ?? a.cageDefinitionIndex) === (placement.instanceId ?? placement.definitionIndex)
+    && !a.explorationVisit && !trainingFirst(a) && !(RANCH_CAGE_PROP_ROUTINE[prop.kind].effort && a.slow)).sort((a, b) => far(a) - far(b) || a.poolSlot - b.poolSlot);
+  for (const actor of here) if ((actor.state === 1 || (actor.state === 2 && actor.mode === 0 && actor.foodSlot === null && !ranchCagePropUseOf(actor))) && !(actor.greetingHold > 0)
+    && startRanchCagePropUse(actor, prop, { ground, actors: all, request })) { actor.propCall = null; return actor.poolSlot; }
+  if (claimed(null, all, placement.ownerIndex, prop)) return null;
+  const next = here.find(a => a.state === 9 && a.propCall?.prop === propId) ?? here.find(a => a.state === 9 && !ranchCagePropUseOf(a));
+  if (!next) return null;
+  next.propCall = { cage: placement.ownerIndex, prop: propId, frames: RANCH_CAGE_PROP_CALL_FRAMES };
+  return next.poolSlot;
+}
+
+/** Every frame, whatever the partner does: a remembered tap lapses in time, or at once when something bigger than a yawn (sleep, training, a hand) comes between. */
+export function passRanchCagePropCall(actor) {
+  if (actor.propCall && ((actor.state !== 9 && actor.state !== 1) || --actor.propCall.frames <= 0)) actor.propCall = null;
 }
 
 /** One frame of ordinary life. */
@@ -98,18 +134,22 @@ export function passRanchCagePropGap(actor) {
 export function beginRanchCagePropUse(actor, context) {
   if (actor.propUse) actor.propUse = null;
   const { ground } = context;
-  // Eggs (species 0 to 7) stay where they are, and a training that is due comes first. The waiting room never trains:
-  // a training due there waits for another cage and must not keep the partner off the cushions.
-  if (actor.speciesIndex < 8 || (actor.trainingPending && actor.cageDefinitionIndex !== WAITING_ROOM) || !ground?.navigation?.route
-    || actor.propGap > 0 || actor.idleElapsed + 1 < actor.idleCounter) return false;
+  // Eggs (species 0 to 7) stay where they are. One that rides a cleaning robot goes where the robot goes.
+  if (actor.speciesIndex < 8 || actor.autoCareRide || trainingFirst(actor) || !ground?.navigation?.route
+    || (!actor.propCall && (actor.propGap > 0 || actor.idleElapsed + 1 < actor.idleCounter))) return false;
   const placement = cageOf(actor, ground), props = RANCH_CAGE_PROPS[placement?.fieldDefinitionIndex ?? placement?.definitionIndex];
+  if (actor.propCall) {
+    const { cage, prop: called } = actor.propCall, prop = props?.find(p => p.id === called);
+    actor.propCall = null;
+    return Boolean(prop) && placement.ownerIndex === cage && !(RANCH_CAGE_PROP_ROUTINE[prop.kind].effort && actor.slow) && startRanchCagePropUse(actor, prop, context);
+  }
   if (!props) return false;
   const turn = actor.propOrdinal = (actor.propOrdinal ?? 0) + 1, first = turn + actor.poolSlot;
   actor.propGap = RANCH_CAGE_PROP_GAP.base + (turn * 3 + actor.poolSlot * 5) % 9 * RANCH_CAGE_PROP_GAP.spread;
   for (let i = 0; i < props.length; i++) {
     const prop = props[(first + i) % props.length];
     // A sick or worn-out partner rests or drinks; it does not train.
-    if (prop.kind === 'BAG' && actor.slow) continue;
+    if (RANCH_CAGE_PROP_ROUTINE[prop.kind].effort && actor.slow) continue;
     if (startRanchCagePropUse(actor, prop, context)) return true;
   }
   return false;
@@ -122,7 +162,7 @@ export function arriveAtRanchCageProp(actor) {
   use.route.shift();
   if (use.route.length) { actor.destinationQ12 = [...use.route[0]]; return true; }
   if (Math.hypot(actor.positionQ12[0] - use.goal[0], actor.positionQ12[1] - use.goal[1]) > NEAR_Q12) { actor.propUse = null; return false; }
-  Object.assign(use, { phase: 'USE', elapsed: 0, repeat: 0, wait: 0, ticks: 0, struck: false, playing: false, from: [...actor.positionQ12] });
+  Object.assign(use, { phase: 'USE', elapsed: 0, repeat: 0, wait: 0, ticks: 0, struck: false, playing: false, mounted: false, from: [...actor.positionQ12] });
   use.activity = actor.activity = { propUse: use.prop };
   actor.state = 9; actor.feedback = null; actor.activityReaction = -1;
   return true;
@@ -137,10 +177,16 @@ export function stepRanchCagePropUse(actor, request) {
     const share = use.elapsed / SETTLE_FRAMES;
     actor.positionQ12 = [0, 1].map(i => Math.round(use.from[i] + (use.goal[i] - use.from[i]) * share)).concat(0);
     if (use.elapsed < SETTLE_FRAMES) return false;
-    actor.flipBits = use.face; use.wait = use.kind === 'BAG' ? routine.pause : 1;
-    request(actor, use.kind === 'REST' ? routine.sequence : 0);
+    actor.flipBits = use.face; use.mounted = true; use.wait = routine.strike ? routine.pause : 1;
+    request(actor, use.kind === 'REST' || routine.beat ? routine.sequence : 0);
   }
   if (use.kind === 'REST') return false;
+  if (routine.beat) {
+    // Keeps going until it steps off, a moment before the end.
+    if (use.elapsed === routine.maxFrames - STEP_OFF_FRAMES) { use.mounted = false; request(actor, 0); }
+    else if (use.mounted && (use.elapsed - SETTLE_FRAMES) % routine.beat === 0 && use.elapsed > SETTLE_FRAMES) use.hits++;
+    return false;
+  }
   if (!use.playing) {
     if (--use.wait > 0) return false;
     if (use.repeat >= routine.repeats) return true;
@@ -159,17 +205,19 @@ export function stepRanchCagePropUse(actor, request) {
 const sequenceTicks = actor => battleSequenceTicks(BATTLE_CHARACTER_PROFILES[BATTLE_SPECIES_ENTITIES[actor.speciesIndex]]
   ?.sequences.find(sequence => sequence.id === actor.sequenceId))?.ticks ?? 52;
 
-/** How far a partner leans into its blow (native pixels towards the bag): a small step back, in, and home. Drawing only. */
+/** How far a partner leans into its blow (native pixels towards the thing it hits): a small step back, in, and home. Drawing only. */
 function leanOf(use) {
-  if (use.kind !== 'BAG' || use.phase !== 'USE' || !use.playing) return 0;
+  if (!RANCH_CAGE_PROP_ROUTINE[use.kind].strike || use.phase !== 'USE' || !use.playing) return 0;
   const t = use.ticks / (use.length || 52), hit = STRIKE_SHARE;
   const reach = t < hit * .7 ? -.25 * Math.sin(t / (hit * .7) * Math.PI / 2) : t < hit ? -.25 + 1.25 * (t - hit * .7) / (hit * .3)
     : t < hit + .2 ? 1 : Math.max(0, 1 - (t - hit - .2) / .3);
   return Math.round(reach * LUNGE * 8) / 8 * (use.face ? 1 : -1);
 }
 
-/** What the ranch draws: which prop, which side, and how many blows have landed. */
+const GROUND = Object.freeze([0, 0, 0]);
+/** What the ranch draws: which prop, which side, how many blows (or beats) so far, and where the partner is drawn. */
 export function projectRanchCagePropUse(actor) {
   const use = ranchCagePropUseOf(actor);
-  return use ? Object.freeze({ cage: use.cage, prop: use.prop, kind: use.kind, phase: use.phase, face: use.face, hits: use.hits, lean: leanOf(use) }) : null;
+  return use ? Object.freeze({ cage: use.cage, prop: use.prop, kind: use.kind, phase: use.phase, face: use.face, hits: use.hits, lean: leanOf(use),
+    on: use.phase === 'USE' && use.mounted === true, mount: use.phase === 'USE' && use.mounted && use.mount || GROUND }) : null;
 }

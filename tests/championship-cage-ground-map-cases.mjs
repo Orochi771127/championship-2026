@@ -47,7 +47,7 @@ test('fragment hook mixes by coverage and keeps the material tint, with no branc
   assert.doesNotMatch(CAGE_GROUND_FRAGMENT,/\bif\s*\(/);
 });
 
-test('bundle: 31 cages carry a valid ground map; landforms and swatch-only floors keep the atlas',()=>{
+test('bundle: 29 cages carry a valid ground map; landforms and swatch-only floors keep the atlas',()=>{
   const manifest=JSON.parse(fs.readFileSync(B+'manifest.json','utf8'));
   const carrying=[],names=new Set();
   for(const f of manifest.fields){
@@ -67,8 +67,8 @@ test('bundle: 31 cages carry a valid ground map; landforms and swatch-only floor
       assert.ok(m.pbrMetallicRoughness.metallicRoughnessTexture,'coverage mask channel');
     }
   }
-  assert.equal(carrying.length,31);
-  for(const id of ['field_cm07_01','field_cm20_01','field_cm21_01','field_cm28_01','field_cm34_01','field_cm35_01'])assert.ok(!carrying.includes(id),id);
+  assert.equal(carrying.length,29);
+  for(const id of ['field_cm04_01','field_cm05_01','field_cm07_01','field_cm20_01','field_cm21_01','field_cm28_01','field_cm34_01','field_cm35_01'])assert.ok(!carrying.includes(id),id);
 });
 
 // Owner 2026-11-02: the beaches' 10/06 showcase sea rides in the ground map's alpha.
@@ -130,9 +130,8 @@ test('bundle: 海灘 and 小海灘 carry the showcase water and its edge spans; 
   assert.deepEqual(wet.sort(),['field_cm09_01','field_cm39_01']);
 });
 
-test('only the large gym GLB uses the softer checker, retaining the existing prop mask and sampler count',()=>{
+test('no cage recolours its floor in the shader: both gyms are modelled and baked since CAGE_PROPS_20261222',()=>{
   const manifest=JSON.parse(fs.readFileSync(B+'manifest.json','utf8'));
-  const gyms=[];
   for(const {fieldId,url} of manifest.fields){
     for(const {name,extras} of glbJson(fs.readFileSync(R+url)).materials){
       const m=material(name,extras?.cageGroundMap);
@@ -141,14 +140,8 @@ test('only the large gym GLB uses the softer checker, retaining the existing pro
       assert.equal(installCageGroundMap(root([m]),new Map([[name,entry]])),1);
       const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <map_fragment>'};
       m.onBeforeCompile(shader);
-      if(/gym-rubber/.test(m.customProgramCacheKey())){
-        gyms.push(fieldId);
-        assert.match(shader.fragmentShader,/cageGroundColor\.r/);
-        assert.match(shader.fragmentShader,/mix\( diffuseColor\.rgb, .*cageGroundCover \)/);
-        assert.equal(shader.fragmentShader.match(/texture2D/g).length,2);
-      }else assert.ok(shader.fragmentShader.includes(CAGE_GROUND_FRAGMENT),fieldId);
+      assert.ok(shader.fragmentShader.includes(CAGE_GROUND_FRAGMENT),fieldId);
+      assert.equal(shader.fragmentShader.match(/texture2D/g).length,2,fieldId);
     }
   }
-  // The small gym's floor is modelled and baked since CAGE_PROPS_20261222.
-  assert.deepEqual(gyms.sort(),['field_cm05_01']);
 });

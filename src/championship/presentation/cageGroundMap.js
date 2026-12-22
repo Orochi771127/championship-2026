@@ -79,22 +79,12 @@ const VERTEX_HEAD = 'varying vec2 vCageGroundXZ;\n';
 const FRAGMENT_HEAD = 'uniform sampler2D uCageGroundMap;\nuniform vec4 uCageGroundBounds;\nvarying vec2 vCageGroundXZ;\n';
 export const CAGE_GROUND_VERTEX = '#include <begin_vertex>\n\tvCageGroundXZ = position.xz;';
 // Sampled unconditionally: no texture fetch inside divergent control flow.
-const groundFragment = (color) => `#include <map_fragment>
+export const CAGE_GROUND_FRAGMENT = `#include <map_fragment>
 #ifdef USE_METALNESSMAP
 	float cageGroundCover = texture2D( metalnessMap, vMetalnessMapUv ).r;
 	vec3 cageGroundColor = texture2D( uCageGroundMap, ( vCageGroundXZ - uCageGroundBounds.xy ) * uCageGroundBounds.zw ).rgb;
-	diffuseColor.rgb = mix( diffuseColor.rgb, diffuse * ${color}, cageGroundCover );
+	diffuseColor.rgb = mix( diffuseColor.rgb, diffuse * cageGroundColor, cageGroundCover );
 #endif`;
-
-export const CAGE_GROUND_FRAGMENT = groundFragment('cageGroundColor');
-
-// Both gyms share rubber tiles. Keep the authored seams, soften the hot red squares and
-// lift the black squares so the equipment reads. The existing mask excludes props and mats.
-// In linear RGB the red channel distinguishes warm and dark tiles, including their edges.
-const GYM_GROUND_FRAGMENT = groundFragment(
-  'mix( vec3( 0.086, 0.115, 0.148 ), vec3( 0.38, 0.127, 0.078 ), min( 1.0, cageGroundColor.r * 1.68 ) )'
-);
-const GYM_MATERIALS = new Set(['field_cm05_01-runtime-static-baked']);
 
 // The 10/06 showcase sea (cs-sea material): colour ramp 0.08,0.5,0.6 -> 0.015,0.14,0.42
 // over h 0.5..0.95; wave bands along the master's X at 44 rad per unit, distorted by
@@ -196,9 +186,8 @@ export function installCageGroundMap(root, maps, { time = null, pixel = null, sp
       const entry = material && maps.get(material.name);
       if (!entry || !cageGroundMapSpec(material) || material.userData.cageGroundHooked || !material.metalnessMap) continue;
       const water = entry.water ?? null;
-      const gym = !water && GYM_MATERIALS.has(material.name);
-      const variantKey = water ? `|${WATER_KEY}${sparkle ? '+sparkle' : ''}` : gym ? '|gym-rubber-v1' : '';
-      const fragment = water ? CAGE_GROUND_WATER_FRAGMENT : gym ? GYM_GROUND_FRAGMENT : CAGE_GROUND_FRAGMENT;
+      const variantKey = water ? `|${WATER_KEY}${sparkle ? '+sparkle' : ''}` : '';
+      const fragment = water ? CAGE_GROUND_WATER_FRAGMENT : CAGE_GROUND_FRAGMENT;
       material.userData.cageGroundHooked = CACHE_KEY + variantKey;
       const [x0, z0, x1, z1] = entry.bounds;
       const uniforms = { uCageGroundMap: { value: entry.texture }, uCageGroundBounds: { value: { x: x0, y: z0, z: 1 / (x1 - x0), w: 1 / (z1 - z0) } } };

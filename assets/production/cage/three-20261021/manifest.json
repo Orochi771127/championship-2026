@@ -26,14 +26,14 @@
     {
       "fieldId": "field_cm04_01",
       "url": "assets/production/cage/three-20261021/field_cm04_01.glb",
-      "sha256": "236fc6ba2ddce7499d42cfcd05bdc7e261f9958dc982fc09a36a04ffdeb4872d",
-      "bytes": 345148
+      "sha256": "3d3a7db2d9c604be448ef084060eda748e90b396d506dd2171b2bb62fa2e117a",
+      "bytes": 484948
     },
     {
       "fieldId": "field_cm05_01",
       "url": "assets/production/cage/three-20261021/field_cm05_01.glb",
-      "sha256": "e08cfdffbf684a38db03a2c39d1fe15481e4d248eb784ba19d68d5fc1580ca52",
-      "bytes": 646800
+      "sha256": "00887b592c7e3129f60965a5c30df359d56826da2b45f9768eccebba72c5c322",
+      "bytes": 772652
     },
     {
       "fieldId": "field_cm06_01",

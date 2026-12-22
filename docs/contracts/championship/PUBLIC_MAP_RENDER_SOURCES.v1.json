@@ -7,7 +7,7 @@
     {
       "role": "cage-ui",
       "path": "assets/production/cage/ui-three-20261102/manifest.json",
-      "sha256": "f8c563db887ca171a0c9c792f6708b8468955bd81db9bd03fb1afaa253b52741"
+      "sha256": "351686c2dbfc5ecafb9ddb436a60d6f36bc0f57467f9ae3b8d3fa3f2d29fe17a"
     },
     {
       "role": "hunt-accepted",
@@ -676,11 +676,11 @@
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm04_01.webp",
-      "sha256": "19c30f42a06891cc45b1b2bd0ee8b90d19955ca890dcb7fc5c5ec7904aa936f7"
+      "sha256": "4725e0663f48d7dc95c4e8d506786b8f1d468744f77f6eae9b3b8db72eb6870e"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm05_01.webp",
-      "sha256": "0e78e74adaa4157be693809f13ff5ad93108d7f69c65d8d2222dfe794411ff51"
+      "sha256": "48a32fc3e4c2af0641366ebeacf68c6785d34f2439d87b217c658c26a20a8d94"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm06_01.webp",

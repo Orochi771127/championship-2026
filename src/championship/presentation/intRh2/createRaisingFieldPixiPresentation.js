@@ -602,11 +602,11 @@ export async function mountRaisingFieldPixiPresentation({
 
   fieldSound('ranch-prime');
 
-  /** A tap on the gym's bag pushes it, and a free partner of that cage comes to train on it (CAGE_PROPS_20261222). */
+  /** A tap on a cage's furniture pushes it, and a free partner of that cage comes to use it (CAGE_PROPS_20261222). */
   function tapCageProp(point) {
     const native = raisingScreenToNative(point, fieldArt?.field, view, cameraX), hit = native && fieldArt?.threeScene?.tapCageProp?.(native);
     if (!hit) return;
-    fieldSound('bag-tap'); source.intents.callToCageProp?.(hit.instanceId, hit.prop);
+    fieldSound(hit.motion === 'drum' ? 'drum-tap' : 'bag-tap'); source.intents.callToCageProp?.(hit.instanceId, hit.prop);
   }
 
   function finishDrag(event) {
@@ -1038,7 +1038,7 @@ export async function mountRaisingFieldPixiPresentation({
       const facing = resident.facing === "left" ? -1 : 1;
       if (geometry) {
         entry.sprite.scale.set(geometry.spriteScale*raisingTurn(entry,flipX),geometry.spriteScale);
-        entry.visualLift=entry.nativeFramePresenter?(actorFrame?.positionQ12?.[2]??0)/4096:0;
+        entry.visualLift=entry.nativeFramePresenter?(actorFrame?.positionQ12?.[2]??0)/4096+(entry.propMount?.[2]??0):0;
         entry.sprite.x=geometry.offset.x;entry.sprite.y=geometry.offset.y-entry.visualLift;
         decorateActor(entry,geometry);
       }
@@ -1419,11 +1419,18 @@ export async function mountRaisingFieldPixiPresentation({
           // Only a blow the player can see is heard: not off the screen, not behind the story or its map.
           const at = entry.root.position, inView = at.x > 0 && at.x < app.screen.width && at.y > 0 && at.y < app.screen.height;
           if (!covered && inView && entry.propHits != null && use.hits > entry.propHits
-            && !globalThis.document?.querySelector?.('.cm-vn:not([hidden]), .cm-story-map:not([hidden])')) fieldSound(use.kind === 'BAG' ? 'bag-hit' : 'drink');
+            && !globalThis.document?.querySelector?.('.cm-vn:not([hidden]), .cm-story-map:not([hidden])')) fieldSound(RANCH_CAGE_PROP_ROUTINE[use.kind].sound);
           // The act is drawn from its first frame: its sheet streams in while the partner still walks there.
           if (entry.propHits == null) void entry.nativeFramePresenter?.ensureFrame?.({ sequenceId: RANCH_CAGE_PROP_ROUTINE[use.kind].sequence })?.catch?.(() => {});
         }
         entry.propHits = use ? use.hits : null;
+        // Up on the belt, into the saddle and down again: the drawing glides there, the partner stays on its spot.
+        const mount = use?.mount, glide = reducedMotion || prefersReducedMotion() ? 1 : 1 - Math.exp(-Math.min(100, ticker.deltaMS) / 75);
+        if (mount?.some(v => v !== 0) || entry.propMount) {
+          entry.propMount ??= [0, 0, 0];
+          entry.propMount.forEach((v, i) => { entry.propMount[i] = v + ((mount?.[i] ?? 0) - v) * glide; });
+          if (!mount?.some(v => v !== 0) && entry.propMount.every(v => Math.abs(v) < .05)) entry.propMount = null;
+        }
       }
       drawNativeFeedback(entry,native,covered,'feedback');
       // On failure the condition persists. Its bubble can cover the entire
@@ -1441,11 +1448,14 @@ export async function mountRaisingFieldPixiPresentation({
       }
       if(native?.positionQ12&&fieldArt?.field?.presentationMode==='NATIVE_RANCH'&&(drag?.creatureId!==creatureId||drag?.carried||drag?.nativeHand)) {
         // A blow at the bag is drawn a step closer; the partner itself stays on its spot.
-        const standing=native.propUse?.lean?[native.positionQ12[0]+native.propUse.lean*4096,native.positionQ12[1],native.positionQ12[2]??0]:native.positionQ12;
+        const away=entry.propMount,lean=reducedMotion||prefersReducedMotion()?0:native.propUse?.lean??0;
+        const standing=lean||away?[native.positionQ12[0]+(lean+(away?.[0]??0))*4096,native.positionQ12[1]+(away?.[1]??0)*4096,native.positionQ12[2]??0]:native.positionQ12;
         const point=raisingNativeToScreen(standing,fieldArt.field,view,cameraX);
         // A folded ring orders by screen row, so the second band draws in front.
         entry.root.position.set(point.x,point.y);entry.root.zIndex=native.state===6?100000:fieldArt?.field?.fold?Math.round(point.y):Math.round(native.positionQ12[1]/4096);
-        alignThreeGround(entry.root,point,standing);
+        // Up on a machine it is drawn over a wall tile; floor and light stay those of the spot it stands on.
+        alignThreeGround(entry.root,point,native.positionQ12);
+        entry.root.threeOnMachine=Boolean(away);
         entry.shadow?.scale.set(native.state===6?3277/4096:1);
       }
       if (entry.nativeFramePresenter) {
@@ -1455,7 +1465,7 @@ export async function mountRaisingFieldPixiPresentation({
         if (frame && `championship:creature:species-${String(frame.speciesIndex).padStart(3,"0")}`===entry.speciesId&&residentFrameReady(entry,frame))
           {const visualFrame=entry.nativeFramePresenter.apply(frame);if(entry.sprite){
             if(entry.nativeScale!==null)applyNativeCharacterCellGeometry(entry.sprite,visualFrame);
-            entry.visualLift=(frame.positionQ12?.[2]??0)/4096;
+            entry.visualLift=(frame.positionQ12?.[2]??0)/4096+(entry.propMount?.[2]??0);
             const flip=ranchTravelFlip(entry.travel??={},frame)&&!visualFrame?.facingLocked;
             const geometry=entry.nativeScale!==null?actorGeometry(entry,visualFrame?.geometry,flip):null;
             if(geometry){entry.sprite.scale.set(geometry.spriteScale);entry.baseSpriteScale=geometry.spriteScale;entry.sprite.x=geometry.offset.x;decorateActor(entry,geometry);}
