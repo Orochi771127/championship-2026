@@ -3,6 +3,8 @@ import {ownDracoLifecycle} from './dracoLifecycle.mjs';
 import {abortable} from './lifecycle.mjs';
 import {actorWorldBounds} from './actorBounds.mjs';
 import {projectionForManifest} from './projection.mjs';
+import {loadSceneKit} from './sceneKit.mjs';
+import {addRootedWindWeights,createHuntWind} from './wind.mjs';
 
 export function configureAuthoredLighting({manifest,scene,ambient,sun,night=false}){
   ambient.color.set(0xdce9ff);ambient.groundColor.set(0x574f3e);ambient.intensity=night?.45:.8;
@@ -24,7 +26,7 @@ export async function loadAuthoredMapAssets({THREE,GLTFLoader,DRACOLoader,dracoD
   const decoder=ownDracoLifecycle(new DRACOLoader().setDecoderPath(dracoDecoderPath).setWorkerLimit(1),THREE.REVISION).loader;
   const loader=new GLTFLoader(manager).setDRACOLoader(decoder);
   const abortDecoder=()=>decoder.dispose();signal?.addEventListener('abort',abortDecoder,{once:true});
-  let gltf=null,prototypes=null;const textures=[];
+  let gltf=null,prototypes=null,kit=null,treeWind=null;const textures=[];
   try{
     const parse=async asset=>abortable(loader.parseAsync(await verifiedExternalBytes(asset,baseUrl,signal),''),signal,disposer.gltf);
     gltf=await parse(manifest.glb);
@@ -35,6 +37,8 @@ export async function loadAuthoredMapAssets({THREE,GLTFLoader,DRACOLoader,dracoD
     if(manifest.treePrototypes){
       prototypes=await parse(manifest.treePrototypes);
       const placements=JSON.parse(new TextDecoder().decode(await verifiedExternalBytes(manifest.treeInstances,baseUrl,signal)));
+      // The crowns sway a little, rooted at the trunk; their shade stays as it was drawn (wind.mjs).
+      treeWind=createHuntWind({THREE,fieldId});const swaying=new Set();
       if(placements.coordinateSpace!=='glTF_Y_UP'||placements.instances.length!==manifest.instanceCount)throw Error('HUNT_AUTHORED_INSTANCE_CONTRACT');
       for(const prototype of placements.prototypes){
         const root=prototypes.scene.getObjectByName(prototype.nodeName);
@@ -45,7 +49,7 @@ export async function loadAuthoredMapAssets({THREE,GLTFLoader,DRACOLoader,dracoD
         root.traverse(mesh=>{
           if(!mesh.isMesh||!records.length)return;
           // Clone ownership so unloading prototypes cannot dispose live batches.
-          const geometry=mesh.geometry.clone();
+          const geometry=mesh.geometry.clone();addRootedWindWeights(THREE,geometry);if(!swaying.has(mesh.material)){swaying.add(mesh.material);treeWind.attach(mesh.material);}
           const batch=new THREE.InstancedMesh(geometry,mesh.material,records.length);
           const relative=new THREE.Matrix4().multiplyMatrices(inverse,mesh.matrixWorld);
           records.forEach((row,index)=>{
@@ -84,20 +88,18 @@ export async function loadAuthoredMapAssets({THREE,GLTFLoader,DRACOLoader,dracoD
       }
       return {verifiedSourceId:`GROUND_PLANE_FALLBACK ${manifest.groundHeights.sha256}`,groundHeight:0};
     };
-    let selectPhase=()=>{};
+    // The lava is drawn by liquidFlow.mjs since 2026-12-23: its two stills are not uploaded any more.
     if(manifest.lavaPhase){
-      const bytes=await verifiedExternalBytes(manifest.lavaPhase.texture,baseUrl,signal);
-      const bitmap=await abortable(createImageBitmap(new Blob([bytes],{type:'image/webp'}),{imageOrientation:'none'}),signal,b=>b.close());
       const materials=new Set();gltf.scene.traverse(mesh=>{for(const m of [].concat(mesh.material??[]))if(m.name===manifest.lavaPhase.material)materials.add(m);});
       if(!materials.size)throw Error('HUNT_LAVA_MATERIAL_MISSING');
-      const replacement=original=>{const texture=original.clone();texture.source=new THREE.Source(bitmap);texture.needsUpdate=true;textures.push(original,texture);return texture;};
-      const originals=[...materials].map(material=>({material,map:material.map,emissiveMap:material.emissiveMap,nextMap:replacement(material.map),nextEmissive:replacement(material.emissiveMap)}));
-      selectPhase=phase=>{for(const row of originals){row.material.map=phase===1?row.nextMap:row.map;row.material.emissiveMap=phase===1?row.nextEmissive:row.emissiveMap;}};
+      for(const m of materials){for(const t of new Set([m.map,m.emissiveMap]))if(t)disposer.texture(t);m.map=m.emissiveMap=null;}
     }
     gltf.scene.traverse(mesh=>{if(mesh.isMesh){mesh.castShadow=true;mesh.receiveShadow=true;}});
+    // A remade map (2026-12-23): its parts, their places and the painted ground come as a kit; the GLB is only the land.
+    if(manifest.kit)kit=await loadSceneKit({THREE,manifest,map:projectionForManifest(manifest),fieldId,root:gltf.scene,parse,bytes:asset=>verifiedExternalBytes(asset,baseUrl,signal),signal,disposer,textures});
     signal?.throwIfAborted();
-    return {gltf,resolveSupport,field:{clearColor:manifest.clearColor},textures,materialOwners:[],selectPhase,stats:{assetVersion:manifest.assetVersion}};
-  }catch(error){disposer.gltf(gltf);disposer.gltf(prototypes);textures.forEach(disposer.texture);throw error;}
+    return {gltf,resolveSupport,field:{clearColor:manifest.clearColor},textures,materialOwners:[],selectPhase:()=>{},treeWind,kit,releaseDecodedFrames:kit?.releaseDecodedFrames,stats:{assetVersion:manifest.assetVersion}};
+  }catch(error){kit?.dispose();treeWind?.dispose();disposer.gltf(gltf);disposer.gltf(prototypes);textures.forEach(disposer.texture);throw error;}
   finally{signal?.removeEventListener('abort',abortDecoder);decoder.dispose();}
 }
 

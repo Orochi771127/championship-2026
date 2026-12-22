@@ -146,8 +146,10 @@ export async function loadExternalMapAssets({THREE,GLTFLoader,DRACOLoader,dracoD
       stats.gpuTextureBytes+=bitmap.width*bitmap.height*(!colour&&compactMasks?1:4);
       return texture;
     };
-    const colours=[],masks=[],maskByFile=new Map();
-    for(const frame of field.frames){
+    // A map with a lake shows its first picture only: the lake itself flows now (liquidFlow.mjs), so the second
+    // painted phase would be 33 MB on the GPU for a few pixels of shore.
+    const flowing=manifest.glb.meshes.some(m=>m.category==='water'),colours=[],masks=[],maskByFile=new Map();
+    for(const frame of flowing?field.frames.slice(0,1):field.frames){
       colours.push(await decode(frame,true));
       if(!maskByFile.has(frame.mask.file))maskByFile.set(frame.mask.file,await decode(frame.mask,false));
       masks.push(maskByFile.get(frame.mask.file));
@@ -170,7 +172,8 @@ export async function loadExternalMapAssets({THREE,GLTFLoader,DRACOLoader,dracoD
       }
       stats.maskFormat='RGBA8';return maskTextures;
     };
-    const materialOwners=[ground,foreground];
+    const water=flowing?new THREE.MeshBasicMaterial({map:colours[0]}):null;if(water)water.name=`${manifest.map}-water`;
+    const materialOwners=water?[ground,foreground,water]:[ground,foreground];
     try{
       let count=0;
       gltf.scene.traverse(mesh=>{
@@ -179,7 +182,7 @@ export async function loadExternalMapAssets({THREE,GLTFLoader,DRACOLoader,dracoD
         const record=manifest.glb.meshes.find(m=>m.node===mesh.name&&m.category===category);
         if(!record)throw new Error('HUNT_THREE_MESH_CONTRACT');
         for(const old of [].concat(mesh.material??[]))disposer.once(old);
-        mesh.material=category.startsWith('foreground')?foreground:ground;mesh.frustumCulled=true;
+        mesh.material=category.startsWith('foreground')?foreground:category==='water'?water:ground;mesh.frustumCulled=true;
       });
       if(count!==manifest.glb.meshes.length)throw new Error('HUNT_THREE_MESH_CONTRACT');
     }catch(error){for(const m of materialOwners)disposer.once(m);throw error;}
@@ -196,7 +199,7 @@ export async function loadExternalMapAssets({THREE,GLTFLoader,DRACOLoader,dracoD
       return decoded.size;
     };
     return {gltf,textures,materialOwners,field,stats,resolveSupport,releaseDecodedFrames,maskTextures,useRgbaMasks,
-      selectPhase(index){if(!Number.isInteger(index)||!colours[index])throw new Error('HUNT_THREE_NATIVE_PHASE_OUT_OF_RANGE');ground.map=colours[index];foreground.map=colours[index];foreground.alphaMap=masks[index];}};
+      selectPhase(phase){if(!Number.isInteger(phase)||!field.frames[phase])throw new Error('HUNT_THREE_NATIVE_PHASE_OUT_OF_RANGE');const index=Math.min(phase,colours.length-1);ground.map=colours[index];foreground.map=colours[index];foreground.alphaMap=masks[index];}};
   }catch(error){disposer.gltf(gltf);for(const t of textures)disposer.texture(t);throw error;}
   finally{draco?.dispose();}
 }
