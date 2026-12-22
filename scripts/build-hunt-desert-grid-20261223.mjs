@@ -45,7 +45,7 @@ for (const id of ['field_hm16_01', 'field_hm16_02']) {
   for (const [i, c] of inCave) { if (solid(i % N, Math.floor(i / N))) throw Error(`HM16_CAVE_CLOSED ${i % N},${Math.floor(i / N)}`); next[i] = c; }
   const palette = [], index = new Map(), ids = next.map(c => { const k = key(c); if (!index.has(k)) { index.set(k, palette.length); palette.push(c); } return index.get(k); });
   const { width, height, wrap, base, adaptation } = data;
-  catalog.environments[id] = { width, height, wrap, base, terrainRuns: runs(want.flat()), directionRuns: runs(ids), directionPalette: palette, caveGroups: plan.caveGroups, adaptation };
+  catalog.environments[id] = { width, height, wrap, base, terrainRuns: runs(want.flat()), directionRuns: runs(ids), directionPalette: palette, caveGroups: plan.caveGroups, fleeToEdges: true, adaptation };
   const env = createNativeHuntEnvironment(catalog.environments[id]);
   // Every open cell can be reached, and every cave from it.
   const seen = new Uint8Array(N * N), queue = [want.flat().indexOf(0)]; seen[queue[0]] = 1;

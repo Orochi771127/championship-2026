@@ -21,7 +21,7 @@ test('the catalog holds the planned cells and caves by day and by night, and the
 
 test('the mouths lie apart: no two within 40 tiles, and every open cell has a way to one', () => {
   for (const [i, a] of caves.entries()) for (const b of caves.slice(i + 1)) assert.ok(Math.hypot(a.mouthTile[0] - b.mouthTile[0], a.mouthTile[1] - b.mouthTile[1]) >= 40, `${a.id} ${b.id}`);
-  const env = createNativeHuntEnvironment(expansions.environments.field_hm16_01), flow = huntEscapeFlow(env); assert.equal(flow.goalKind, 'CAVE');
+  const env = createNativeHuntEnvironment(expansions.environments.field_hm16_01), flow = huntEscapeFlow(env); assert.equal(flow.goalKind, 'CAVE_AND_EDGE');
   for (let y = 0; y < 180; y++) for (let x = 0; x < 180; x++) if (!env.isBlocked(x, y)) assert.ok(Number.isFinite(flow.distanceAt(x, y)), `${x},${y}`);
   for (const c of caves) for (let y = c.anchorTiles[0][1]; y <= c.mouthTile[1]; y++) for (const [x] of c.anchorTiles) assert.equal(env.isBlocked(x, y), false, `${c.id}: the way in at ${x},${y}`);
 });

@@ -7,6 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { createNativeHuntEnvironment, resolveNativeHuntEnvironment } from '../src/championship/hunt/capture/nativeHuntSceneSources.js';
 import { stepNativeHuntMovement } from '../src/championship/hunt/capture/nativeHuntMovement.js';
 import { huntEscapeFlow, prepareHuntPathSteering, HUNT_ESCAPE_FLOW } from '../src/championship/hunt/capture/huntPathSteering.js';
@@ -65,7 +66,9 @@ test('on every live hunt map a bound wild runs to an escape cell instead of into
     assert.ok(runs > 20, id + ' has sample tiles');
     assert.equal(reached, runs, `${id}: every bound wild reaches an escape cell`);
     // Where the map has caves the route ends in one; a few runs cross the map's edge band first.
-    if (caves.size) assert.ok(intoCave / reached >= 0.6, `${id}: ${intoCave}/${reached} runs end in a cave mouth`);
+    if (caves.size && !env.fleeToEdges) assert.ok(intoCave / reached >= 0.6, `${id}: ${intoCave}/${reached} runs end in a cave mouth`);
+    // Where its edges count as well, some leave each way.
+    if (env.fleeToEdges) assert.ok(intoCave / reached > 0.2 && intoCave / reached < 0.8, `${id}: ${intoCave}/${reached} by a cave, the rest by the edge`);
   }
   // The old direction bytes, for the record: most runs ended against a wall (2026-12-21: 36 % reached).
   assert.ok(oldReach / oldRuns < 0.5, `old bytes reached ${oldReach}/${oldRuns}`);
@@ -82,6 +85,59 @@ test('the route aims for a cave where one can be reached, and the original grids
   assert.equal(huntEscapeFlow(resolveNativeHuntEnvironment('field_hm01_01')), null, 'an original 128x128 grid is not rerouted');
   assert.equal(huntEscapeFlow(env), flow, 'built once per map');
   assert.equal(HUNT_ESCAPE_FLOW.expansionAdaptation, expansions.environments.field_hm01_01.adaptation ?? expansions.adaptation);
+});
+
+// HUNT_FLEE_TO_EDGES_20261223 (Owner: hunting must not get easier than on the live site). The desert's five caves are
+// new; its wilds always left by the edge too, and still do.
+test('the desert alone counts caves and edge exits alike; every other map flees exactly as before', () => {
+  const flagged = liveMaps.filter((id) => expansions.environments[id].fleeToEdges !== undefined);
+  assert.deepEqual(flagged, ['field_hm16_01', 'field_hm16_02']);
+  // The way out from every tile of the 15 other maps, as the live site had it on 2026-12-22 (day and night field).
+  const LIVE = {
+  hm01: ['797a3d37a9426dab', '797a3d37a9426dab'], hm02: ['4ed4bf5434927439', '4ed4bf5434927439'], hm03: ['8c42f6031844771e', '8c42f6031844771e'],
+  hm04: ['255db25bf20d9e01', '255db25bf20d9e01'], hm05: ['ce4a2e2b4888dfd9', 'ce4a2e2b4888dfd9'], hm06: ['013e019a2ad5623a', 'fa17c90c9a4e9aec'],
+  hm08: ['f4cdbaafa861cf58', 'f4cdbaafa861cf58'], hm09: ['68ba5e9b2fa77a35'], hm10: ['9bfa571fcbde7043'],
+  hm11: ['97fee25e2b9b3a40'], hm13: ['39af37fc4258202b', '39af37fc4258202b'], hm14: ['22b610c6ad0440c6', '22b610c6ad0440c6'],
+  hm15: ['f148c98ff7b5a8a5', 'f148c98ff7b5a8a5'], hm17: ['1debb7c1730c2a55', '1debb7c1730c2a55'], hm18: ['8bb007d47f3eb662', '8bb007d47f3eb662']
+  };
+  for (const id of liveMaps.filter((key) => !flagged.includes(key))) {
+    const env = createNativeHuntEnvironment(expansions.environments[id]), flow = huntEscapeFlow(env), ways = new Int32Array(env.width * env.height);
+    assert.equal('fleeToEdges' in env, false, id);
+    for (let y = 0; y < env.height; y++) for (let x = 0; x < env.width; x++) ways[y * env.width + x] = flow.distanceAt(x, y) ?? (flow.inPocket(x, y) ? -2 : -1);
+    assert.equal(createHash('sha256').update(ways).digest('hex').slice(0, 16), LIVE[id.slice(6, 10)][Number(id.slice(-1)) - 1], `${id}: the ways out changed`);
+  }
+  for (const id of flagged) {
+    const data = expansions.environments[id], flow = huntEscapeFlow(createNativeHuntEnvironment(data)), cavesOnly = huntEscapeFlow(createNativeHuntEnvironment({ ...data, fleeToEdges: false }));
+    const edgesOnly = huntEscapeFlow(createNativeHuntEnvironment({ ...data, fleeToEdges: undefined, caveGroups: undefined }));
+    assert.deepEqual([flow.goalKind, cavesOnly.goalKind, edgesOnly.goalKind], ['CAVE_AND_EDGE', 'CAVE', 'EDGE']);
+    for (let y = 0; y < data.height; y++) for (let x = 0; x < data.width; x++) if (flow.distanceAt(x, y) !== null)
+      assert.equal(flow.distanceAt(x, y), Math.min(cavesOnly.distanceAt(x, y), edgesOnly.distanceAt(x, y)), `${id} ${x},${y}: the nearer of the two`);
+  }
+});
+
+test('in the desert a tied wild beside the edge leaves by the edge and is untied: it turns up at another edge, or walks out of a cave', async () => {
+  const data = expansions.environments.field_hm16_01, env = createNativeHuntEnvironment(data), flow = huntEscapeFlow(env), caves = env.caveGroups.flatMap((g) => g.caves);
+  const cavesOnly = huntEscapeFlow(createNativeHuntEnvironment({ ...data, fleeToEdges: false }));
+  let start = null;
+  for (let y = 4; y < env.height && !start; y++) for (let x = 4; x < env.width && !start; x++)
+    if (!env.isBlocked(x, y) && !env.readDirectionCell(x, y).escapeBoundary && flow.distanceAt(x, y) > 60 && flow.distanceAt(x, y) < 120 && cavesOnly.distanceAt(x, y) > 400) start = [x * 8 + 4, y * 8 + 4];
+  assert.ok(start, 'a tile near an edge exit and far from every cave');
+  const north = caves[0].anchorTiles[0];
+  for (const [end, sample] of [['another edge', () => 51], ['a cave', (() => { let n = 0; return () => north[n++ % 2]; })()]]) {
+    const f = await wildField(env, ...start, { sample });
+    f.a.events.push({ code: 0x23 });
+    let last = f.at(), ticks = 0;
+    for (; ticks < 180 && !f.a.passage && (ticks < 2 || f.a.bound); ticks++) { last = f.at(); f.tick(); }
+    assert.ok(ticks > 5 && ticks < 180, `${end}: away before the 180-tick watchdog (${ticks})`);
+    const [tx, ty] = last.map((v) => Math.floor(v / 8));
+    assert.ok(Math.min(tx, ty, env.width - 1 - tx, env.height - 1 - ty) <= 3, `${end}: it left at the edge (${tx},${ty})`);
+    assert.deepEqual([f.a.bound, f.a.pull11, f.a.pull13, f.draws], [0, 0, 0, [0xB3, 0xB3]], `${end}: untied, by the native draws alone`);
+    if (end === 'a cave') { assert.deepEqual([f.a.passage?.from, f.a.passage?.to], [null, caves[0].id]); f.tick(142); assert.equal(f.a.passage ?? null, null); }
+    else assert.equal(f.a.passage ?? null, null);
+    const here = f.at().map((v) => v / 8), mouth = caves[0].mouthTile;
+    if (end === 'a cave') assert.ok(Math.hypot(here[0] - mouth[0], here[1] - mouth[1]) < 4, `it walks out of the cave (${here})`);
+    else assert.ok(Math.hypot(here[0] - tx, here[1] - ty) > 20, `it is somewhere else (${here})`);
+  }
 });
 
 // A small rebuilt-map field (the original grids keep their late detour, HF-R4).

@@ -52,6 +52,8 @@ export function createNativeHuntEnvironment(data) {
   return Object.freeze({ width:data.width, height:data.height, wrap:false, readTerrain,
     ...(expanded ? { adaptation:NATIVE_HUNT_EXPANSION_ADAPTATION } : {}),
     ...(expanded && data.caveGroups ? { caveGroups:validateCaveGroups(data.caveGroups, data.width, data.height) } : {}),
+    // The desert: caves and edge exits both count as ways out (huntPathSteering.js, HUNT_FLEE_TO_EDGES_20261223).
+    ...(expanded && data.fleeToEdges === true ? { fleeToEdges:true } : {}),
     isBlocked:(x,y) => readTerrain(x,y) === 1,
     readDirectionCell(x,y) {
       validate(x,y);

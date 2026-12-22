@@ -339,6 +339,9 @@ function planDetour(actor, posPx, destPx, env, finalQ12) {
 // Here one flow field per map holds the walking cost from every tile to the nearest cave mouth (its two
 // anchor tiles, the native escape cells of a cave); a tile no cave can be reached from falls back to the
 // nearest other escape cell (the map edge band). Integer costs, zero RNG, built once per map.
+// HUNT_FLEE_TO_EDGES_20261223: a map with `fleeToEdges` counts its caves and its edge exits alike, whichever is nearer
+// (the desert got caves of its own in 2026-12; without this its wilds near the start would run past the edge they
+// always left by, and be easier to catch). A wild off the edge comes out of a cave like any other (nativeHuntCavePassage).
 export const HUNT_ESCAPE_FLOW = Object.freeze({
   adaptation: 'HUNT_WILD_FLEE_20261221',
   // Only the rebuilt maps carry stale direction bytes; the original 128x128 grids keep their own.
@@ -446,12 +449,13 @@ export function huntEscapeFlow(env) {
     if (free[y * W + x]) caveGoals.push(y * W + x);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (free[y * W + x] && env.readDirectionCell(x, y)?.escapeBoundary) escapeGoals.push(y * W + x);
   if (!caveGoals.length && !escapeGoals.length) { flowCache.set(env, null); return null; }
-  const toCave = caveGoals.length ? dijkstra(W, H, free, nearWall, caveGoals) : null;
-  const toEdge = escapeGoals.length ? dijkstra(W, H, free, nearWall, escapeGoals) : null;
+  const everyExit = env.fleeToEdges === true && caveGoals.length > 0;
+  const toCave = caveGoals.length ? dijkstra(W, H, free, nearWall, everyExit ? [...caveGoals, ...escapeGoals] : caveGoals) : null;
+  const toEdge = escapeGoals.length && !everyExit ? dijkstra(W, H, free, nearWall, escapeGoals) : null;
   const fieldAt = (i) => (toCave && toCave[i] < INF ? toCave : toEdge && toEdge[i] < INF ? toEdge : null);
   const roam = pocketRoutes(W, H, free, nearWall, (i) => fieldAt(i) !== null);
   const flow = Object.freeze({
-    goalKind: caveGoals.length ? 'CAVE' : 'EDGE',
+    goalKind: everyExit ? 'CAVE_AND_EDGE' : caveGoals.length ? 'CAVE' : 'EDGE',
     /** Ground tiles from which no escape cell can be reached (pockets the wild roams instead). */
     pocketTiles: roam ? roam.tiles : 0,
     distanceAt(tx, ty) {
