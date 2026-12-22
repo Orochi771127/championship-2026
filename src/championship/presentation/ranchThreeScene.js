@@ -8,10 +8,10 @@ import {starLightCanvas} from './starBattleLook.js';
 import {createRanchGradeAuras} from './ranchGradeAura.js';
 import {createCm07Ambient} from './cm07Ambient.js';
 import {loadSupportMetadata,validateSupportGeometry,supportCandidateMeshes,eligibleSupportOwner,encodeProjectedTriangle,projectedTriangleTouchesBox,SUPPORT_MAX_TRIANGLES} from './ranchPhysicalSupport.js';
-import {CONTACT_HEIGHT_FIELDS,transformContactTriangles,contactHeightAtPoint,loadLogicalBridges,logicalContactHeightAtPoint,projectedContactIntersections,canonicalContactNativeCoordinate} from './ranchContactHeight.js';
+import {CONTACT_HEIGHT_FIELDS,transformContactTriangles,contactHeightAtPoint,logicalContactHeightAtPoint,projectedContactIntersections,canonicalContactNativeCoordinate} from './ranchContactHeight.js';
 import {createRanchSupportOwnerResolver} from './ranchSupportOwner.js';
 import {createRanchPlinth} from './ranchPlinth.js';
-import {ranchCageFalls,createRanchWaterSeam} from './ranchWaterfalls.js';
+import {createRanchWaterSeam} from './ranchWaterfalls.js';
 import * as THREE from '../../../node_modules/three/build/three.module.js';
 import {disposeThreeRenderer} from './threeRendererRelease.js';
 import { GLTFLoader } from '../../../node_modules/three/examples/jsm/loaders/GLTFLoader.js';
@@ -26,6 +26,7 @@ import { getCageDefinitionByModuleId } from '../cage/productCageCatalog.js';
 import { createRanchAutoCareProps } from './ranchAutoCareProps.js';
 import { createRanchCageProps } from './ranchCageProps.js';
 import { RANCH_POOL_TINT } from './ranchCagePool.js';
+import { RANCH_OUTDOOR_PLACES, RANCH_OUTDOOR_FALLS, dressRanchLava, dressRanchSea, ranchFallEdges, dressRanchWater, isRanchOutdoorModel, openRanchCageEdges, ranchOutdoorGround, swayRanchLeaves } from './ranchCageOutdoor.js';
 import { stepSceneryReveal, createRanchEquipmentCutaway, createRanchGroundContact, cageGroundGrid, sampleCageGround, ranchGroundKind, ranchWaterlinePx, RANCH_GROUND_CONTACT } from './ranchGroundContact.js';
 import { cageHd2dThemes } from './cageHd2dEnhancer.js';
 import { createSunShade, easeShade, SUN_SHADE } from './grounding/sunShade.js';
@@ -44,19 +45,14 @@ const INDUSTRIAL_FIELDS = new Set();
  * by the existing presenter. No requestAnimationFrame or new game authority.
  */
 export async function createRanchThreeScene({ stage, placements, field, signal,connections=null,cagePlacements=[],supportAudit=null,getBloodline=null,getGrade=null,getStar=null }) {
-  const supportFieldIds=new Set(['field_cm09_01','field_cm21_01','field_cm35_01','field_cm39_01','field_cm18_01','field_cm34_01']);
+  const supportFieldIds=new Set(['field_cm34_01']);
   if(!supportAudit&&placements.some(p=>supportFieldIds.has(p.fieldId))){
     const supportResponse=await fetch('assets/production/cage/three-20261021/physical-ground-tops.r2.json',{signal});
     if(!supportResponse.ok)throw Error('RANCH_SUPPORT_METADATA_HTTP');
     supportAudit={metadataText:await supportResponse.text()};
   }
   const supportFields=supportAudit?await loadSupportMetadata(supportAudit.metadataText):new Map();
-  let logicalBridges=[];
-  if(placements.some(p=>p.fieldId==='field_cm18_01')){
-    let logicalText=supportAudit?.logicalBridgeText;
-    if(logicalText==null){const response=await fetch('assets/production/cage/three-20261021/logical-stair-bridges.r1.json',{signal});if(!response.ok)throw Error('RANCH_LOGICAL_BRIDGES_HTTP');logicalText=await response.text();}
-    logicalBridges=await loadLogicalBridges(logicalText,supportFields);
-  }
+  const logicalBridges=[];   // stairs between two raised sheets: the old garden had them, no map has any since its remake (2026-12-23)
   const verifiedSupport=new Map(),supportPlacements=[];
   let supportOwnerResolver=null;
   const response = await fetch(MANIFEST, { signal });
@@ -165,6 +161,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
   const autoCareProps=createRanchAutoCareProps(scene,{load:url=>loader.loadAsync(url),castShadow:renderer.shadowMap.enabled,
     groundHeight:(x,y)=>{try{return groundHeight(x,y);}catch{return 0;}}});
   // CAGE_PROPS_20261222: the bag that swings, the lamps that come on at dusk.
+  const outdoor=new Set(),outdoorWater=[];
   const cageProps=createRanchCageProps(scene,{right,up,toward:direction,simple:currentQualityTier()==='saver'||softwareRenderer});
   const instanceIdOf=p=>cagePlacements.find(c=>c.moduleId===p.moduleId&&c.slotIndex===p.slotIndex)?.instanceId??null;
 
@@ -211,8 +208,9 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
       // A coarse CPU copy of each ground map: what a partner stands on (colour, coast).
       groundGridsByField.set(id,[...ownGroundMaps.values()].map(entry=>({grid:cageGroundGrid(entry.texture.image,entry.bounds),beach:Boolean(entry.water)})).filter(g=>g.grid));
       // Beach water from its ground map; lava, icy water and sand measured on this exact GLB.
-      waterEdges.set(id,[...cageGroundWaterEdges(ownGroundMaps).map(edge=>({kind:'water',edge})),...ranchCageFalls(id,hash)]);
-      if(supportFields.has(id)){
+      waterEdges.set(id,[...cageGroundWaterEdges(ownGroundMaps).map(edge=>({kind:'water',edge}))]);
+      // A remade outdoor cage has one flat floor: the raised ground measured on its first model is not its own.
+      if(supportFields.has(id)&&!isRanchOutdoorModel(gltf.scene)){
         const meshes=supportCandidateMeshes(gltf.scene);
         verifiedSupport.set(id,await validateSupportGeometry(supportFields.get(id),hash,meshes));
       }
@@ -234,6 +232,16 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
       gltf.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
         for(const m of [].concat(o.material)){m.transparent=false;m.alphaTest=.12;m.depthWrite=true;}
       }});
+      // The remade outdoor cages bring their own wind, water and edges; none of the older hooks by field touches them.
+      if(isRanchOutdoorModel(gltf.scene)){
+        outdoor.add(id);swayRanchLeaves(gltf.scene,hd2dTime);outdoorWater.push(dressRanchWater(gltf.scene));
+        const falls=RANCH_OUTDOOR_FALLS[id],grid=ranchOutdoorGround(gltf.scene,96,RANCH_OUTDOOR_PLACES[id],falls);if(grid)groundGridsByField.set(id,[{grid,beach:falls?.sea===true}]);
+        if(falls?.sea)outdoorWater.push(dressRanchSea(gltf.scene,falls));
+        if(falls){
+          const edges=ranchFallEdges(gltf.scene,grid,sampleCageGround,falls);waterEdges.set(id,edges.map(edge=>({kind:falls.kind,edge})));
+          if(falls.kind==='lava')outdoorWater.push(dressRanchLava(gltf.scene,grid,edges));
+        }
+      }
     }
     // The hex cage world does not wrap: one copy of each cage (wrapWidthPx null).
     const unit=field.nativePixelWorldScale, wrap=field.wrapWidthPx?field.wrapWidthPx/unit:null;
@@ -281,7 +289,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
         // Keyed by the cage's definition: a map's rectangle can reach into a neighbour.
         if(groundGridsByField.get(p.fieldId)?.length)placedGroundGrids.push({grids:groundGridsByField.get(p.fieldId),offset:object.position,
           definitionIndex:getCageDefinitionByModuleId(p.moduleId)?.cageDefinitionIndex??null});
-        hd2dPlaced.push({object,moduleId:p.moduleId});
+        if(!outdoor.has(p.fieldId))hd2dPlaced.push({object,moduleId:p.moduleId});
 
         // Direction A: Hexagonal checkerboard layering for unplaced slots (field_cm29_01)
         const isLid=p.structuralRole==='LID'||p.fieldId==='field_cm29_01';
@@ -307,6 +315,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
             a:{x:e.a.x-unwrapped.x,z:e.a.z-unwrapped.z},
             b:{x:e.b.x-unwrapped.x,z:e.b.z-unwrapped.z}
           }));
+          if(outdoor.has(p.fieldId))openRanchCageEdges(object,localEdges);
           object.updateMatrixWorld(true);
           object.traverse(o=>{
             if(!o.isMesh||!o.geometry||!o.name)return;
@@ -324,7 +333,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
           });
           // Owner 2026-11-02: two beaches meet water to water. Each covers its own side
           // of the open edge at floor height (see createRanchWaterSeam).
-          if((waterEdges.get(p.fieldId)??[]).some(w=>w.kind==='water')){
+          if(!outdoor.has(p.fieldId)&&(waterEdges.get(p.fieldId)??[]).some(w=>w.kind==='water')){
             const seam=createRanchWaterSeam(object,myEdges.map((e,i)=>{
               const c=e.inside[e.left===p.ownerIndex?0:1];
               return {edge:localEdges[i],inside:{x:c.x-unwrapped.x,z:c.z-unwrapped.z}};
@@ -339,7 +348,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
         const lMaxY=bBox.max.y-object.position.y;
 
         // Dynamic Suite: Shaders
-        object.traverse(o=>{
+        if(!outdoor.has(p.fieldId))object.traverse(o=>{
           if(o.isMesh&&o.material){
             for(const m of [].concat(o.material)){
               // Volcano (field_cm07_01): Internal fluid lava churning & heat pulsing
@@ -587,7 +596,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
         });
 
         // Dynamic Suite: Particles and Machinery
-        if(currentQualityTier()!=='saver'){
+        if(currentQualityTier()!=='saver'&&!outdoor.has(p.fieldId)){
           if(WATER_FIELDS.has(p.fieldId)){
             const ps=createParticleSystem({
               count:24,color:0xc0e8ff,size:0.14,opacity:0.75,
@@ -667,28 +676,6 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
             beacon.position.set(chimX,chimY+0.12,chimZ);
             object.add(beacon);dynamicBeacons.push(beacon);
           }
-          // Owner 2026-11-03: the gachapon royal maps move beyond their GLB loop -- spray off the
-          // royal fountain's top jet, and starlight rising out of the stellar nebula pool.
-          if(p.fieldId==='field_royal_ranch_01'){
-            const c=ranchNativeToWorld(120,100);
-            const spray=pt=>{const a=Math.random()*Math.PI*2,s=0.18+Math.random()*0.22;
-              pt.x=c.x;pt.y=1.92;pt.z=c.z;pt.vx=Math.cos(a)*s;pt.vz=Math.sin(a)*s;pt.vy=0.35+Math.random()*0.35;};
-            const ps=createParticleSystem({count:24,color:0xe2f6ff,size:0.08,opacity:0.85,
-              initParticle:i=>{const pt={};spray(pt);pt.y-=(i/24)*0.5;return pt;},
-              updateParticle:(pt,dt)=>{pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.z+=pt.vz*dt;pt.vy-=2.2*dt;if(pt.y<1.42)spray(pt);}
-            });
-            object.add(ps.points);dynamicParticles.push(ps);
-          }
-          if(p.fieldId==='field_stellar_zoo_01'){
-            const c=ranchNativeToWorld(120,100);
-            const rise=pt=>{const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*1.25;
-              pt.x=c.x+Math.cos(a)*r;pt.z=c.z+Math.sin(a)*r;pt.y=0.14;pt.life=1.6+Math.random()*1.4;};
-            const ps=createParticleSystem({count:26,color:0xcdb4ff,size:0.1,opacity:0.8,
-              initParticle:i=>{const pt={seed:i*1.7};rise(pt);pt.y+=(i/26)*1.2;return pt;},
-              updateParticle:(pt,dt,t)=>{pt.y+=0.42*dt;pt.x+=Math.sin(t*1.3+pt.seed)*0.06*dt;pt.life-=dt;if(pt.life<=0||pt.y>1.8)rise(pt);}
-            });
-            object.add(ps.points);dynamicParticles.push(ps);
-          }
         }
 
         const clips=models.get(p.fieldId).animations;
@@ -696,8 +683,8 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
         if(mixer)for(const clip of clips)mixer.clipAction(clip).play();
         let supportMesh=null;
         if(verifiedSupport.has(p.fieldId)){const meshes=supportCandidateMeshes(object);if(meshes.length!==1)throw Error('SUPPORT_INSTANCE_MESH_COUNT');supportMesh=meshes[0];}
-        instances.push({object,p,shift,mixer,supportMesh,supportTriangles:verifiedSupport.get(p.fieldId),contactSheets:supportFields.get(p.fieldId)?.supportSheets??null});
-        cageProps.attach(object,{instanceId:instanceIdOf(p)});
+        instances.push({object,p,shift,mixer,supportMesh,supportTriangles:verifiedSupport.get(p.fieldId),contactSheets:outdoor.has(p.fieldId)?null:supportFields.get(p.fieldId)?.supportSheets??null});
+        cageProps.attach(object,{instanceId:instanceIdOf(p),fieldId:p.fieldId,moduleId:p.moduleId});
       }
     }
       cm07Ambient=createCm07Ambient(instances.filter(i=>i.p.fieldId==='field_cm07_01').map(i=>i.object));
@@ -1003,7 +990,6 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     const definitionIndex=root.threeGroundAdmission?.definitionIndex??null;
     const {sample,beach}=Number.isInteger(definitionIndex)?groundUnder(world,definitionIndex):{sample:null,beach:false};
     const pool=cageProps.poolAt(world),kind=pool?'water':ranchGroundKind({themes:cageHd2dThemes(definitionIndex),sample,beach});
-    if(water&&pool!==(item.inPool??false)){const tint=item.lightState.uRanchWaterTint.value;item.seaTint??=tint.clone();item.inPool=pool;if(pool)tint.set(...RANCH_POOL_TINT);else tint.copy(item.seaTint);}
     // Off the ground: a native hop (visualLift) or the tap hop (hopLift), in native px.
     const airborne=(entry.visualLift??0)+(entry.hopLift??0)>0.75;
     const ellipse=entry.groundShadowEllipses?.[0],bodyHeight=box.height/pixelScale;
@@ -1012,6 +998,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
       grass:kind==='grass'?sample:null,now:sceneClock*1000,still:prefersReducedMotion()});
     if(!water)return;
     if(!wet){water.set(0,0);return;}
+    item.lightState.uRanchWaterTint.value.set(...(pool?RANCH_POOL_TINT:wet.tint));item.lightState.uRanchWaterHem.value.set(...wet.hem);
     // The quad's bottom can lie below the feet (frame padding): measure the line from the feet.
     const below=Math.max(0,box.y+box.height-screenY);
     water.set((below+ranchWaterlinePx(bodyHeight)*pixelScale)/box.height,RANCH_GROUND_CONTACT.foamPx*pixelScale/box.height);
@@ -1052,6 +1039,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     // HD-2D motion holds still while covered (overlay, letter) and under reduced motion.
     if(!covered&&!prefersReducedMotion())hd2dClock+=deltaSec;
     hd2dTime.value=prefersReducedMotion()?0:hd2dClock;plinth?.animate?.(hd2dTime.value);
+    for(const water of outdoorWater)water.set(hd2dTime.value);
     cm07Ambient?.update({elapsedSeconds:sceneClock,visible:!covered,reducedMotion:prefersReducedMotion()});
     if(!prefersReducedMotion()){
       for(const m of lavaMaterials){
@@ -1143,6 +1131,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
   function dispose(){
     if(disposed)return;qualityObserver?.disconnect();globalThis.removeEventListener?.('cm-ui-zoom',markPixelRatioStale);disposed=true;groundShadows.dispose();selectionRing.dispose();groundTouch.dispose();sunShade?.dispose();bloodlineRings.dispose();gradeAuras.dispose();for(const [id] of starLights)ranchStarLight(id,null);starTexture?.dispose();castShadows.dispose();autoCareProps.dispose();plinth?.dispose();plinth=null;supportOwnerResolver?.dispose();supportOwnerResolver=null;
     cm07Ambient?.dispose();cm07Ambient=null;cageProps.dispose();
+    for(const water of outdoorWater.splice(0))water.dispose();
     lavaMaterials.clear();dynamicShaders.clear();smokeNodes.length=0;
     for(const material of authoredDepthMaterials)material.dispose();authoredDepthMaterials.clear();
     for(const ps of dynamicParticles)ps.dispose();dynamicParticles.length=0;
@@ -1174,7 +1163,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
   function updateContactTriangles(instance){
     const mesh=instance.supportMesh;mesh.updateWorldMatrix(true,false);
     const matrix=Array.from(mesh.matrixWorld.elements),key=matrix.join(',');
-    if(instance.contactMatrixKey!==key){instance.contactTriangles=transformContactTriangles(instance.supportTriangles,matrix);instance.logicalContactTriangles=instance.p.fieldId==='field_cm18_01'?transformContactTriangles(logicalBridges,matrix):[];instance.contactMatrixKey=key;}
+    if(instance.contactMatrixKey!==key){instance.contactTriangles=transformContactTriangles(instance.supportTriangles,matrix);instance.logicalContactTriangles=transformContactTriangles(logicalBridges,matrix);instance.contactMatrixKey=key;}
   }
   function contactHeight(x,y,admission){
     if(disposed)return {height:null,status:'DENIED_DISPOSED_CONTACT_SCENE',owner:null};

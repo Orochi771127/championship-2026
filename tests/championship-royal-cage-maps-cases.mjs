@@ -70,11 +70,12 @@ test('walk data, GLBs and UI pictures are installed with their hashes; each map 
     assert.equal(createHash('sha256').update(bytes).digest('hex'), spec.sha256);
     const json = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8'));
     assert.ok(json.extensionsUsed.includes('KHR_draco_mesh_compression'));
-    assert.ok(json.animations.length > 0, 'motion is in the GLB');
-    const names = json.nodes.map(n => n.name);
-    assert.ok(names.filter(n => /-rim-joint-e\d+$/.test(n)).length >= 12, 'one rim node per outer edge');
-    assert.ok(json.materials.every(m => !m.alphaMode || m.alphaMode === 'OPAQUE'), 'opaque materials');
-    assert.ok(bytes.length < 700000, 'web budget');
+    // Remade 2026-12-23: the motion is a named part of its own (ranchCageOutdoor.js), and the model says where its outer edges run.
+    const extras = json.nodes.map(n => n.extras ?? {});
+    assert.ok(extras.filter(e => e.propId && e.cageProp).length >= 15, 'moving parts are in the GLB');
+    assert.ok((extras.find(e => e.cageEdges)?.cageEdges.length ?? 0) >= 12 * 4, 'twelve or more outer edges');
+    assert.ok(json.materials.every(m => (m.alphaMode ?? 'OPAQUE') !== 'BLEND' || /glass|soft|glow|smoke|clouds|water|canal|spout|window/.test(m.name)), 'solid materials except glass, water, clouds and smoke');
+    assert.ok(bytes.length < 1500000, 'web budget');
     const ui = uiThree.fields.find(f => f.fieldId === fieldId);
     assert.equal(ui.modelSha256, spec.sha256, 'the UI pictures were rendered from this GLB');
   }

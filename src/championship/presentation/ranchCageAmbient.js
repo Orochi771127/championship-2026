@@ -8,6 +8,7 @@
 // phone four draws, not forty.
 import * as THREE from '../../../node_modules/three/build/three.module.js';
 import { createRanchCagePool, inRanchCagePool, readRanchCagePool } from './ranchCagePool.js';
+import { RANCH_OUTDOOR_MOTIONS } from './ranchCageOutdoor.js';
 
 const TURN = Math.PI * 2;
 /** Native pixels a tick on the factory belt (ranch-conveyor.r1.json) in metres a second: goods and riders keep step. */
@@ -79,11 +80,12 @@ export const RANCH_CAGE_MOTIONS = Object.freeze({
   parasol(part, t, out, power, kick) { out.ax = Math.cos(t * .31); out.az = Math.sin(t * .31); out.angle = .032 + .014 * Math.sin(t * 1.1) + .05 * kick * Math.sin(kick * Math.PI * 3); },
   // Fills for some seconds, tips over the basin, falls back and knocks on its stone. A partner or a finger makes it tip at once.
   tipper(part, t, out, power, kick) { [out.ax, out.ay, out.az] = AXES.y; out.angle = -.4 * Math.max(ranchTip(t % 7.4 - 6.2), kick > 0 ? ranchTip((1 - kick) * 1.25) : 0); },
-  fall() {}                                                                     // its water runs in ranchCagePool.js
+  fall() {},                                                                    // its water runs in ranchCagePool.js
+  ...RANCH_OUTDOOR_MOTIONS
 });
 export const isRanchCageMotion = kind => Object.hasOwn(RANCH_CAGE_MOTIONS, kind);
 
-const POSE = { x: 0, y: 0, z: 0, ax: 0, ay: 0, az: 0, angle: 0, scale: 1, show: true };
+const POSE = { x: 0, y: 0, z: 0, ax: 0, ay: 0, az: 0, angle: 0, scale: 1, sx: 1, sy: 1, sz: 1, show: true };
 
 /** `cageFlows`: count, width, phase, gap, r, g, b, then the points x, z of one fibre; and the next. */
 export function readRanchCageFlows(flat) {
@@ -224,7 +226,7 @@ export function mergeRanchCageParts(object, parts) {
   const groups = new Map(), merged = [], copies = new Map();
   for (const part of parts) {
     const mesh = part.node, cast = SHADED.has(part.motion), key = `${mesh.material?.uuid}|${cast}`;
-    if (!mesh.isMesh || Array.isArray(mesh.material)) continue;
+    if (!mesh.isMesh || !mesh.visible || Array.isArray(mesh.material)) continue;   // hidden: it made way at a joined edge
     if (!groups.has(key)) groups.set(key, { material: mesh.material, cast, meshes: [] });
     groups.get(key).meshes.push(mesh);
   }
@@ -278,7 +280,7 @@ export function createRanchCageAmbient({ right, up, toward, simple = false } = {
     if (!moving.length && !flows.length && !rows.length) return null;
     moving.forEach((part, order) => {
       const extras = part.node.userData;
-      Object.assign(part, { order, rate: extras.rate, axis: extras.axis ?? 'z', pitch: extras.pitch, start: extras.start, run: extras.run, sweep: extras.sweep, level: extras.level, bank: extras.bank, full: extras.full, load: 0, kick: 0, weigh: extras.use === true, near: moving.find(p => p.id === extras.near) ?? part });
+      Object.assign(part, { extras, order, rate: extras.rate, axis: extras.axis ?? 'z', pitch: extras.pitch, start: extras.start, run: extras.run, sweep: extras.sweep, level: extras.level, bank: extras.bank, full: extras.full, load: 0, kick: 0, weigh: extras.use === true, near: moving.find(p => p.id === extras.near) ?? part });
     });
     const cage = { object, placement, parts: moving, time: ranchNoise(cages.length + 1) * 40, run: 0, power: 0, busy: false, kick: 0, meshes: mergeRanchCageParts(object, moving), flow: null, vapour: null, pool, water: null, moved: null };   // null: not posed yet, neither moving nor at rest
     for (const mesh of cage.meshes) { own(mesh.geometry); own(mesh.material); }
@@ -304,14 +306,14 @@ export function createRanchCageAmbient({ right, up, toward, simple = false } = {
   }
 
   function pose(cage, part) {
-    Object.assign(POSE, { x: 0, y: 0, z: 0, ax: 0, ay: 0, az: 0, angle: 0, scale: 1, show: true });
+    Object.assign(POSE, { x: 0, y: 0, z: 0, ax: 0, ay: 0, az: 0, angle: 0, scale: 1, sx: 1, sy: 1, sz: 1, show: true });
     // What answers one partner (the hologram it looks at) leaves the rest of the hall alone.
-    RANCH_CAGE_MOTIONS[part.motion](part, cage.time, POSE, cage.power, Math.max(cage.kick, part.kick));
+    RANCH_CAGE_MOTIONS[part.motion](part, cage.time, POSE, cage.power, Math.max(cage.kick, part.kick), part.kick > 0);
     const { node } = part;
     node.position.copy(part.home).add(step.set(POSE.x, POSE.y, POSE.z).applyQuaternion(part.base));
     node.quaternion.copy(part.base);
     if (POSE.angle) node.quaternion.multiply(spin.setFromAxisAngle(axis.set(POSE.ax, POSE.ay, POSE.az), POSE.angle));
-    node.scale.setScalar(POSE.show ? POSE.scale : .0001);
+    if (POSE.show) node.scale.set(POSE.scale * POSE.sx, POSE.scale * POSE.sy, POSE.scale * POSE.sz); else node.scale.setScalar(.0001);
   }
 
   return {

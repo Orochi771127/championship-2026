@@ -34,6 +34,10 @@ const curtained = (thing, curtain) => Object.freeze({ ...also(thing, curtain), a
 
 /** Furniture by the map a cage shows (its field definition). The waiting room's cushions keep clear of the logo on the floor. */
 export const RANCH_CAGE_PROPS = Object.freeze({
+  // The empty lot: the tyre under the tree, the chalk squares there and back, the pipes, the shade.
+  0: Object.freeze([prop('tyre-swing', 'BAG', spot(44, 28, 1, [0, -4, 0]), spot(71, 28, 0, [0, -4, 0])),
+    sport('hopscotch', 'LEAP', spot(24, 75, 1), [[25, 66.5], [31.5, 58.5], [26, 50.5], [20, 43], [33, 42], [26, 50.5], [18.5, 59.5], [25, 66.5], [24, 75]].map(([x, y], i) => leg(x, y, .55, { hop: i === 8 ? 3 : 6, at: 'hopscotch', end: true }))),
+    prop('pipes', 'LOOK', spot(36, 84, 1)), prop('shade', 'REST', spot(40, 36, 1))]),
   // The sports ground.
   1: Object.freeze([also(prop('goal', 'KICK', spot(81, 72, 1), spot(111, 72, 0)), 'goal-2'), oval(1, 96, 70.5, 81.9, 39.4, 118), prop('pitch', 'BAT', spot(60, 166, 1)),
     prop('dispenser', 'DRINK', spot(124, 28, 1)), oval(2, 96, 70.5, 73.5, 32.7, 118)]),
@@ -43,6 +47,11 @@ export const RANCH_CAGE_PROPS = Object.freeze({
     sport('hurdle-0', 'LEAP', spot(181, 156, 0), [leg(181, 147, 1.1), leg(181, 133, .8, { hop: 9, at: 'hurdle-2' }), leg(181, 118, .8, { hop: 9, at: 'hurdle-1' }), leg(181, 102, .8, { hop: 9, at: 'hurdle-0' }), leg(181, 95, 1.1)], ['hurdle-1', 'hurdle-2']),
     sport('long-jump', 'LEAP', spot(122, 80, 1), [leg(196, 80, 1.45), leg(222, 80, .95, { hop: 12 }), leg(222, 92, .5)]),
     course(2, [[151, 167], [208, 168], [218, 164], [224, 158], [227, 152], [228, 120], [232, 111], [239, 103], [266, 89], [271, 82], [273, 75], [271, 67], [266, 61], [258, 57], [248, 55], [35, 55], [25, 58], [19, 64], [16, 71], [16, 79], [19, 86], [27, 92], [49, 103], [56, 111], [60, 120], [61, 153], [64, 159], [71, 165], [81, 168]])]),
+  // The volcano: a bath in the warm lava, the spring it falls from, the bubbles.
+  6: Object.freeze([prop('lava-bath', 'REST', spot(108, 84, 1), spot(124, 156, 1)), prop('lava-spring', 'LOOK', spot(92, 60, 1)), prop('bubble-8', 'LOOK', spot(68, 108, 1)), prop('bubble-2', 'LOOK', spot(116, 156, 1))]),
+  // The meadow: the grass nest, the white stone in the sun, and butterflies to watch.
+  7: Object.freeze([prop('nest', 'REST', spot(79, 150, 1)), prop('butterfly-2', 'LOOK', spot(72, 76, 1)), prop('white-stone', 'REST', spot(103, 170, 1, [0, -10, 1.6])), prop('butterfly-0', 'LOOK', spot(84, 134, 0)),
+    prop('butterfly-1', 'LOOK', spot(178, 173, 1))]),
   // The dojo.
   3: Object.freeze([prop('drum', 'DRUM', spot(262, 66, 1)),
     prop('dummy', 'DUMMY', spot(76, 30, 1, [4, 0, 0]), spot(116, 30, 0, [-4, 0, 0])),
@@ -53,6 +62,26 @@ export const RANCH_CAGE_PROPS = Object.freeze({
     bike(1, 168, 92.5), treadmill(0, 66), bike(2, 100, 116.5)]),
   // The laboratory.
   5: Object.freeze([prop('hologram', 'LOOK', spot(100, 126, 1), spot(142, 126, 0)), prop('tank-3', 'LOOK', spot(236, 42, 0)), prop('tank-4', 'LOOK', spot(38, 132, 0)), prop('tank-1', 'LOOK', spot(156, 44, 1)), prop('tank-5', 'LOOK', spot(60, 124, 0)), prop('tank-2', 'LOOK', spot(187, 44, 1))]),
+  // The beach: a towel under the parasol, the sand castle, surfboards, the surf, a float, the lighthouse, shade under a palm.
+  8: Object.freeze([prop('towel', 'REST', spot(108, 180, 1)), prop('surf', 'SPLASH', spot(132, 140, 1), spot(172, 156, 0)), prop('castle', 'LOOK', spot(164, 172, 1)), prop('boards', 'LOOK', spot(68, 156, 0)),
+    prop('palm-shade', 'REST', spot(84, 132, 0)), prop('beach-ball', 'LOOK', spot(188, 124, 1)), prop('lighthouse', 'LOOK', spot(236, 44, 1))]),
+  // The high mountain: across the rope bridge and back, the hut with the light on, the open sky, a rest on the green ledge.
+  9: Object.freeze([sport('bridge', 'LAP', spot(92, 148, 1), [leg(204, 148, RUN), leg(204, 156, .8), leg(92, 156, RUN), leg(92, 148, .8)]), prop('hut', 'LOOK', spot(252, 68, 1)), prop('ledge', 'REST', spot(44, 68, 1)), prop('view', 'LOOK', spot(148, 164, 0))]),
+  // The forest: the owl in the hollow oak, the mossy log, mushrooms, the path between the firs.
+  10: Object.freeze([prop('owl-oak', 'LOOK', spot(68, 140, 0), spot(44, 148, 1)), prop('log', 'REST', spot(116, 164, 0)), prop('mushrooms', 'LOOK', spot(28, 164, 0)), prop('fir-path', 'LOOK', spot(196, 44, 1))]),
+  // The jungle: the giant flower, puddles to drink from, creepers on the rock.
+  11: Object.freeze([prop('bloom', 'LOOK', spot(32, 68, 0)), prop('puddle-0', 'DRINK', spot(84, 60, 1)), prop('vines', 'LOOK', spot(156, 76, 1)), prop('puddle-1', 'DRINK', spot(172, 140, 1)), prop('butterfly-1', 'LOOK', spot(124, 44, 1)), prop('puddle-2', 'DRINK', spot(44, 36, 1))]),
+  // The temple of the sun: the two winged statues, the great gate, a rest before the stairs.
+  12: Object.freeze([prop('statue-l', 'LOOK', spot(76, 132, 0)), prop('altar', 'LOOK', spot(84, 76, 1)), prop('steps', 'REST', spot(96, 100, 1)), prop('statue-r', 'LOOK', spot(116, 132, 1))]),
+  // The graveyard: the iron gate opens, the crow flies up, wisps, a nap by the old stones.
+  13: Object.freeze([also(prop('gate-l', 'LOOK', spot(180, 172, 1)), 'gate-r'), prop('crow', 'LOOK', spot(140, 84, 0)), prop('wisp-0', 'LOOK', spot(44, 84, 0)), prop('graves', 'REST', spot(28, 44, 1)), prop('wisp-2', 'LOOK', spot(116, 36, 0))]),
+  // The royal ranch: the rose swing, the ball, the trampoline, the coach, the canopy bed, dinner under a golden cover, the gate, the lion.
+  36: Object.freeze([prop('swing', 'BAG', spot(36, 68, 0)), prop('ball', 'LOOK', spot(28, 84, 1)),
+    sport('bounce', 'LEAP', spot(196, 164, 1), [leg(219.5, 163, .9, { hop: 14, lift: 4, at: 'bounce', end: true }), leg(219.5, 163, .8, { hop: 16, lift: 4, at: 'bounce', end: true }), leg(219.5, 163, .8, { hop: 16, lift: 4, at: 'bounce', end: true }), leg(196, 164, .9, { hop: 5 })]),
+    prop('coach', 'LOOK', spot(196, 124, 1)), prop('bed', 'LIE', spot(60, 44, 0, [-14, -8, 7.5])), prop('cover-0', 'DRINK', spot(172, 56, 1)), prop('gate-0', 'LOOK', spot(140, 164, 1)), prop('lion', 'LOOK', spot(84, 84, 0))]),
+  // The stellar zoo: the saucer, the lift of light, the moon ball, two sleeping pods, the food machine, the rocket, the sign of light, the galaxy underfoot, the telescope.
+  37: Object.freeze([prop('saucer', 'LOOK', spot(148, 100, 1)), prop('pod-1-lid', 'LIE', spot(36, 84, 0, [-10, -14, 4])), prop('ball', 'LOOK', spot(92, 100, 1)), prop('capsules', 'DRINK', spot(124, 52, 1)), prop('rocket', 'LOOK', spot(180, 60, 0)), prop('pad', 'REST', spot(164, 164, 1, [14, 12.5, 1])),
+    prop('hologram', 'LOOK', spot(76, 52, 1)), prop('pod-0-lid', 'LIE', spot(36, 60, 0, [-25, 2, 4])), prop('galaxy', 'LOOK', spot(92, 124, 1)), prop('telescope', 'LOOK', spot(204, 132, 1))]),
   // The factory.
   14: Object.freeze([prop('button', 'BUTTON', spot(186, 178, 0), spot(162, 168, 1)), prop('boiler-valve', 'VALVE', spot(196, 116, 1))]),
   // The small infirmary.
@@ -63,10 +92,34 @@ export const RANCH_CAGE_PROPS = Object.freeze({
   // The hot spring: a bath is drawn lower than its bather stands, so the water closes round it.
   18: Object.freeze([prop('bath-1', 'BATHE', spot(148, 57, 1, [0, 0, -4])), prop('cushion-1', 'LIE', spot(309, 76, 1, [10, -5, 2.4])), prop('bath-2', 'BATHE', spot(208, 64, 0, [0, 0, -4])), prop('tipper', 'LISTEN', spot(294, 77, 1)),
     prop('bath-3', 'BATHE', spot(267, 49, 0, [0, 0, -4])), prop('cushion-3', 'LIE', spot(365, 76, 0, [-10, -5, 2.4])), prop('parasol', 'REST', spot(346, 34, 0)), prop('cushion-2', 'LIE', spot(340, 84, 0, [-3, -11, 2.4]))]),
+  // The hall of the bear: sit on the cushion, strike the bowl and the wooden fish, look up at the keeper.
+  23: Object.freeze([prop('cushion', 'BUTTON', spot(48, 84, 1, [0, 0, 1.4])), prop('singing-bowl', 'BELL', spot(68, 84, 1)), prop('wooden-fish', 'BELL', spot(28, 84, 0)), prop('statue', 'LOOK', spot(44, 68, 1))]),
+  // The desert: baths in the soft sand, shade under the arch, old bones, the tumbleweed.
+  19: Object.freeze([prop('sand-1', 'DUST', spot(140, 52, 1)), prop('arch', 'REST', spot(148, 28, 1)), prop('sand-3', 'DUST', spot(40, 84, 0)), prop('bones', 'LOOK', spot(212, 148, 1)), prop('sand-0', 'DUST', spot(84, 44, 1)), prop('tumbleweed', 'LOOK', spot(204, 172, 1)), prop('sand-2', 'DUST', spot(176, 132, 0))]),
+  // The ice field: slide over the frozen lake, roll in the snow, the snowman, the igloo, a floe on the water.
+  20: Object.freeze([sport('lake', 'SLIDE', spot(84, 76, 1), [leg(124, 84, 1.8), leg(164, 80, 1.5), leg(192, 70, 1.1), leg(208, 64, .6, { at: 'lake', end: true }), leg(200, 68, .5), leg(172, 82, 1.3), leg(140, 88, 1), leg(124, 88, .5)]), prop('snow', 'DUST', spot(92, 140, 1), spot(60, 148, 0)),
+    prop('snowman', 'LOOK', spot(172, 132, 1)), prop('igloo', 'REST', spot(212, 84, 1)), prop('floe-5', 'LOOK', spot(108, 164, 0))]),
+  // The garden: the bench under the roses, the flower beds, the barrow, a butterfly.
+  17: Object.freeze([prop('bench', 'REST', spot(96, 28, 1, [0, -13, 6])), prop('bed-0', 'LOOK', spot(76, 68, 1)), prop('barrow', 'LOOK', spot(122, 68, 1)), prop('bed-1', 'LOOK', spot(76, 164, 0)), prop('butterfly-2', 'LOOK', spot(123, 44, 0))]),
   // The power plant.
   21: Object.freeze([prop('run-wheel', 'WHEEL', spot(142, 58, 1, [0, -16, 1.5])), prop('charge-pad', 'CHARGE', spot(96, 141, 1, [0, 0, 1.4])), prop('switch', 'SWITCH', spot(73, 130, 0))]),
   // The gas room.
   22: Object.freeze([prop('vat-1', 'LOOK', spot(68, 66, 1)), prop('valve-3', 'VALVE', spot(66, 150, 0)), prop('vat-2', 'LOOK', spot(28, 60, 0))]),
+  // The zoo: the pond, the tyre swing, the waterfall, fruit in the trough, hay and straw.
+  24: Object.freeze([prop('pond', 'DRINK', spot(28, 60, 1), spot(108, 60, 0)), prop('tyre', 'BAG', spot(36, 36, 0, [-3, -7, 0])), prop('straw-1', 'REST', spot(148, 76, 1)), prop('falls', 'LOOK', spot(140, 60, 1)), prop('hay-1', 'RIVAL', spot(124, 84, 1)),
+    prop('feed', 'DRINK', spot(164, 44, 1)), prop('straw-0', 'REST', spot(44, 36, 1)), prop('hay-0', 'RIVAL', spot(52, 84, 0))]),
+  // The small mountain: over the stepping stones, the flag on the summit, the signpost, a rest above the clouds.
+  32: Object.freeze([sport('stones', 'LEAP', spot(60, 92, 0), [['stone-2', 62, 86], ['stone-3', 32, 78], ['stone-0', 41, 62], ['stone-1', 70, 48], ['stone-4', 74, 72]].map(([at, x, y]) => leg(x, y, .72, { hop: 8, at, end: true })).concat(leg(68, 84, .7, { hop: 4 }))), prop('flag', 'LOOK', spot(68, 44, 1)), prop('clouds', 'REST', spot(28, 44, 0)), prop('signpost', 'LOOK', spot(36, 84, 0))]),
+  // The small beach: the lagoon, the chest, the message in a bottle, shade under the palm.
+  33: Object.freeze([prop('lagoon', 'SPLASH', spot(36, 52, 1), spot(52, 84, 0)), prop('chest', 'LOOK', spot(76, 52, 1)), prop('bottle', 'LOOK', spot(44, 68, 0)), prop('palm-shade', 'REST', spot(68, 84, 1))]),
+  // The small volcano: a bath in the lava, the smoking vent, a bubble.
+  31: Object.freeze([prop('lava-bath', 'REST', spot(68, 52, 1)), prop('vent', 'LOOK', spot(44, 28, 0)), prop('bubble-1', 'LOOK', spot(60, 60, 1))]),
+  // The cave: the ore cart in its tunnel, the glowing puddle, the crystals, bats.
+  34: Object.freeze([prop('cart', 'LOOK', spot(52, 36, 1)), prop('puddle', 'DRINK', spot(44, 60, 0)), prop('crystal-blue', 'LOOK', spot(36, 76, 0)), prop('crystal-purple', 'LOOK', spot(76, 76, 1)), prop('bat-1', 'LOOK', spot(68, 52, 1))]),
+  // The farm: pump and drink, sleep in the straw, bathe in the sand, charge at the haystacks, see who is in the barn.
+  25: Object.freeze([prop('pump-handle', 'PUMP', spot(94, 50, 1)), prop('straw-0', 'REST', spot(129, 80, 1)), prop('trough', 'DRINK', spot(122, 76, 1, [0, -8, 0])), prop('bath-0', 'DUST', spot(84, 98, 1)), prop('hay-0', 'RIVAL', spot(203, 84, 1)),
+    prop('barn-door-l', 'LOOK', spot(174, 76, 1)), prop('straw-1', 'REST', spot(59, 119, 1)), prop('bath-2', 'DUST', spot(150, 117, 0)), prop('sunflowers', 'LOOK', spot(76, 60, 0)), prop('hay-1', 'RIVAL', spot(50, 180, 1)),
+    prop('straw-2', 'REST', spot(115, 150, 0)), prop('bath-1', 'DUST', spot(40, 139, 1))]),
   // The boxing ring.
   26: Object.freeze([prop('speed-r-3', 'SPEED', spot(86, 54, 0, [0, -4, 0])), prop('bell', 'BELL', spot(70, 172, 1)),
     sport('ring', 'ROPES', spot(96, 116, 1), [leg(115, 101, 1.3, { at: 'rope-1', end: true }), leg(77, 130, 1.3, { at: 'rope-3', end: true }), leg(77, 101, 1.3, { at: 'rope-2', end: true }), leg(115, 130, 1.3, { at: 'rope-0', end: true }), leg(96, 116, 1)], ['rope-0', 'rope-1', 'rope-2', 'rope-3']),
@@ -76,11 +129,37 @@ export const RANCH_CAGE_PROPS = Object.freeze({
   // The infirmary.
   28: Object.freeze([curtained(prop('bed-1', 'LIE', spot(60, 38, 1, [11, -11, 5.7])), 'curtain-1'), prop('basket-2', 'LIE', spot(156, 84, 1, [12, 4, 1.8])), prop('scale', 'WEIGH', spot(14, 53, 1, [0, 0, 1])),
     curtained(prop('bed-2', 'LIE', spot(132, 38, 0, [-11, -11, 5.7])), 'curtain-2'), prop('basket-1', 'LIE', spot(36, 84, 0, [-13, 3, 1.8]))]),
+  // The small garden: the flower wheel, the bird house, a butterfly.
+  29: Object.freeze([prop('butterfly-0', 'LOOK', spot(77, 36, 0)), prop('bed', 'LOOK', spot(28, 68, 1), spot(68, 68, 0)), prop('birdhouse', 'LOOK', spot(56, 28, 0))]),
   // The small gym.
   30: Object.freeze([prop('bag', 'BAG', spot(36, 42, 1), spot(69, 42, 0))]),
   // The waiting room.
   35: Object.freeze([prop('cushion-0', 'REST', spot(44, 50, 1)), prop('dispenser', 'DRINK', spot(84, 30, 0)), prop('cushion-3', 'REST', spot(216, 148, 0)),
     prop('cushion-1', 'REST', spot(156, 48, 0)), prop('cushion-2', 'REST', spot(76, 150, 1))])
+});
+/**
+ * What stands at the outer edge of an outdoor cage goes when that edge joins a neighbour, so that the two maps open into each
+ * other (openRanchCageEdges). By map and thing: the middle of that edge in the cage's own pixels. Nobody walks to a thing
+ * that is gone, and a tap does not find it.
+ */
+export const RANCH_CAGE_EDGE_THINGS = Object.freeze({
+  7: Object.freeze({ 'butterfly-2': [96, 56] }),
+  8: Object.freeze({ towel: [120, 188], castle: [168, 188], boards: [48, 144] }),
+  10: Object.freeze({ log: [120, 188], mushrooms: [0, 144] }),
+  11: Object.freeze({ vines: [192, 56] }),
+  13: Object.freeze({ 'gate-l': [168, 188], crow: [120, 100] }),
+  17: Object.freeze({ barrow: [144, 56] }),
+  19: Object.freeze({ arch: [168, 12], bones: [240, 144], tumbleweed: [216, 188] }),
+  20: Object.freeze({ snowman: [192, 144], igloo: [216, 100], 'floe-5': [120, 188] }),
+  24: Object.freeze({ feed: [192, 56] }),
+  25: Object.freeze({ sunflowers: [48, 56] }),
+  29: Object.freeze({ birdhouse: [72, 12] }),
+  31: Object.freeze({ vent: [24, 12] }),
+  32: Object.freeze({ flag: [72, 12], signpost: [24, 100] }),
+  33: Object.freeze({ chest: [96, 56], 'palm-shade': [96, 56] }),
+  34: Object.freeze({ 'crystal-purple': [96, 56], 'bat-1': [96, 56] }),
+  36: Object.freeze({ 'gate-0': [120, 188] }),
+  37: Object.freeze({ hologram: [72, 12] })
 });
 /** Frames a partner lives its ordinary life between two uses (40 to 60 seconds); the first comes sooner. */
 export const RANCH_CAGE_PROP_GAP = Object.freeze({ first: 480, stagger: 420, base: 2400, spread: 150 });
@@ -100,6 +179,10 @@ export const RANCH_CAGE_PROP_ROUTINE = Object.freeze({
   WHEEL: Object.freeze({ sequence: 3, beat: 24, maxFrames: 480, effort: true, sound: 'wheel-step' }),
   SWITCH: Object.freeze({ sequence: 7, repeats: 1, pause: 14, maxFrames: 260, strike: true, effort: true, sound: 'switch' }),
   BUTTON: Object.freeze({ sequence: 7, repeats: 1, pause: 14, maxFrames: 260, strike: true, effort: true, sound: 'press' }),
+  PUMP: Object.freeze({ sequence: 7, repeats: 3, pause: 22, maxFrames: 420, strike: true, effort: true, sound: 'valve' }),
+  // Rolls in the sand, happy.
+  DUST: Object.freeze({ sequence: 30, repeats: 3, first: 20, pause: 16, maxFrames: 460, sound: 'straw-hit' }),
+  SPLASH: Object.freeze({ sequence: 30, repeats: 3, first: 20, pause: 26, maxFrames: 480, sound: 'drink' }),
   VALVE: Object.freeze({ sequence: 7, repeats: 2, pause: 18, maxFrames: 360, strike: true, effort: true, sound: 'valve' }),
   // Balls need their time to fly, bounce and roll back before the next one (ranchCageBalls.js).
   SHOOT: Object.freeze({ sequence: 7, repeats: 3, first: 20, pause: 156, last: 130, maxFrames: 900, strike: true, still: true, effort: true, sound: 'ball-throw' }),
@@ -109,6 +192,7 @@ export const RANCH_CAGE_PROP_ROUTINE = Object.freeze({
   BELL: Object.freeze({ sequence: 7, repeats: 1, pause: 14, maxFrames: 260, strike: true, effort: true, sound: 'bell' }),
   LAP: Object.freeze({ sequence: 3, route: true, step: 24, effort: true, sound: 'run-step' }),
   LEAP: Object.freeze({ sequence: 3, route: true, effort: true, sound: 'hop' }),
+  SLIDE: Object.freeze({ sequence: 28, route: true, step: 40, effort: true, sound: 'slide' }),
   ROPES: Object.freeze({ sequence: 3, route: true, effort: true, sound: 'rope' }),
   // Looks first, then likes what it sees.
   LOOK: Object.freeze({ sequence: 28, repeats: 2, first: 70, pause: 60, maxFrames: 460, sound: 'look' }),
@@ -147,11 +231,20 @@ function claimed(actor, actors, cage, prop) {
   return false;
 }
 
+/** Has the edge at which this thing stands joined a neighbour? The same edges open in the picture (ranchThreeScene.js `joined`). */
+function atJoinedEdge(prop, placement, origin, nav) {
+  const at = RANCH_CAGE_EDGE_THINGS[placement.fieldDefinitionIndex ?? placement.definitionIndex]?.[prop.id];
+  if (!at || !nav.boundaries) return false;
+  const x = origin[0] + at[0], y = origin[1] + at[1];
+  return nav.boundaries.some(({ id, left, right, merged, a, b }) => (left === placement.ownerIndex || right === placement.ownerIndex)
+    && Math.hypot((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - y) < 3 && (merged || nav.connections.some(c => c.id === id)));
+}
+
 /** Send a partner to one piece of furniture, by its nearest free side. False when it cannot get there. */
 export function startRanchCagePropUse(actor, prop, { ground, actors, request }) {
   const nav = ground?.navigation, placement = nav?.route ? cageOf(actor, ground) : null;
   const origin = placement ? ground.origin(placement.instanceId ?? placement.definitionIndex) : null;
-  if (!origin || !actor.positionQ12 || claimed(actor, actors, placement.ownerIndex, prop)) return false;
+  if (!origin || !actor.positionQ12 || claimed(actor, actors, placement.ownerIndex, prop) || atJoinedEdge(prop, placement, origin, nav)) return false;
   const from = px(actor.positionQ12);
   // A partner out for a stroll does not walk home for a rest.
   if (nav.ownerAt?.(from)?.ownerIndex !== placement.ownerIndex) return false;
@@ -180,7 +273,7 @@ export function startRanchCagePropUse(actor, prop, { ground, actors, request }) 
 export function callPartnerToCageProp(instanceId, propId, { ground, actors, request }) {
   const placement = ground?.placement?.(instanceId), origin = placement ? ground.origin(instanceId) : null;
   const prop = RANCH_CAGE_PROPS[placement?.fieldDefinitionIndex ?? placement?.definitionIndex]?.find(p => p.id === propId || p.also?.includes(propId));
-  if (!origin || !prop) return null;
+  if (!origin || !prop || atJoinedEdge(prop, placement, origin, ground.navigation ?? {})) return null;
   propId = prop.id;
   const far = a => Math.hypot(a.positionQ12[0] / Q12 - origin[0] - prop.stations[0].x, a.positionQ12[1] / Q12 - origin[1] - prop.stations[0].y);
   const all = [...actors], here = all.filter(a => a.speciesIndex >= 8 && !a.detached && !a.autoCareRide && a.positionQ12 && (a.cageInstanceId ?? a.cageDefinitionIndex) === (placement.instanceId ?? placement.definitionIndex)

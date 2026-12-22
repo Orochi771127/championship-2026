@@ -64,19 +64,8 @@ test('the ranch ambience is the data sea: sideways glints that twinkle, a teal g
   assert.match(css, /\.cm-ambience\[data-theme="datasea"\]::after \{ background: [^}]*rgba\(40, 205, 230, 0\.34\)/);
 });
 
-test('lava, icy water and sand pour only from the exact GLB they were measured on', async () => {
-  const { ranchCageFalls, RANCH_CAGE_FALLS, RANCH_FALL_KINDS } = await import('../src/championship/presentation/ranchWaterfalls.js');
-  const manifest = JSON.parse(fs.readFileSync(new URL('../assets/production/cage/three-20261021/manifest.json', import.meta.url), 'utf8'));
-  const kinds = {};
-  for (const [fieldId, entry] of Object.entries(RANCH_CAGE_FALLS)) {
-    const row = manifest.fields.find((f) => f.fieldId === fieldId);
-    assert.equal(entry.sha256, row.sha256, `${fieldId} falls were measured on another GLB`);
-    const falls = ranchCageFalls(fieldId, row.sha256);
-    assert.ok(falls.length > 0 && falls.every((f) => f.edge.length === 4 && f.edge.every(Number.isFinite)));
-    kinds[fieldId] = falls[0].kind;
-    assert.deepEqual(ranchCageFalls(fieldId, '0'.repeat(64)), []);
-  }
-  assert.deepEqual(kinds, { field_cm07_01: 'lava', field_cm35_01: 'lava', field_cm21_01: 'icewater', field_cm20_01: 'sand' });
+test('lava, icy water and sand keep apart from water', async () => {
+  const { RANCH_FALL_KINDS } = await import('../src/championship/presentation/ranchWaterfalls.js');
   assert.deepEqual(Object.keys(RANCH_FALL_KINDS), ['water', 'lava', 'icewater', 'sand']);
   // Spans keep their kind; falls of different kinds never merge into one.
   const spans = ranchWaterfallSpans([edge], [{ a: { x: 0, z: 0 }, b: { x: 2, z: 0 }, kind: 'lava' }, { a: { x: 2, z: 0 }, b: { x: 4, z: 0 }, kind: 'sand' }]);

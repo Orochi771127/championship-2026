@@ -1,7 +1,7 @@
+import * as OLD from './fixtures/ranch-v4/old-garden.mjs';
 import assert from'node:assert/strict';import fs from'node:fs';
-import{loadSupportMetadata}from'../src/championship/presentation/ranchPhysicalSupport.js';
 import{loadLogicalBridges,transformContactTriangles,contactHeightAtPoint,logicalContactHeightAtPoint}from'../src/championship/presentation/ranchContactHeight.js';
-const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8'),fields=await loadSupportMetadata(read('../assets/production/cage/three-20261021/physical-ground-tops.r2.json')),text=read('../assets/production/cage/three-20261021/logical-stair-bridges.r1.json'),bridges=await loadLogicalBridges(text,fields),tops=fields.get('field_cm18_01').primitives[0].triangles;
+const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8'),fields=OLD.supportFields,text=OLD.bridgeText,bridges=await loadLogicalBridges(text,fields),tops=fields.get('field_cm18_01').primitives[0].triangles;
 const receipt=JSON.parse(read('./fixtures/ranch-v4/continuity.json')),I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],s=Math.sin(52*Math.PI/180),world=([x,y])=>[(x+y/s)/(16*Math.SQRT2),(-x+y/s)/(16*Math.SQRT2)];let checks=0;
 const query=(ts,bs,x,z)=>contactHeightAtPoint(ts,x,z)??logicalContactHeightAtPoint(bs,x,z);
 assert.equal(bridges.length,8);checks++;

@@ -47,13 +47,14 @@ test('fragment hook mixes by coverage and keeps the material tint, with no branc
   assert.doesNotMatch(CAGE_GROUND_FRAGMENT,/\bif\s*\(/);
 });
 
-test('bundle: 17 cages carry a valid ground map; landforms and swatch-only floors keep the atlas',()=>{
+test('bundle: ground maps are valid where a cage still has one; the rebuilt cages have their floor in one picture and carry none',()=>{
   const manifest=JSON.parse(fs.readFileSync(B+'manifest.json','utf8'));
-  const carrying=[],names=new Set();
+  const carrying=[],rebuilt=[],names=new Set();
   for(const f of manifest.fields){
     const g=glbJson(fs.readFileSync(B+f.fieldId+'.glb'));
     // The runtime keys loaded maps by material name across every placed cage.
     for(const m of g.materials??[]){assert.ok(!names.has(m.name),m.name);names.add(m.name);}
+    if(g.nodes[0].name===f.fieldId+'-runtime-static')rebuilt.push(f.fieldId);
     const declared=(g.materials??[]).filter(m=>m.extras?.cageGroundMap);
     if(!declared.length)continue;
     carrying.push(f.fieldId);
@@ -67,8 +68,8 @@ test('bundle: 17 cages carry a valid ground map; landforms and swatch-only floor
       assert.ok(m.pbrMetallicRoughness.metallicRoughnessTexture,'coverage mask channel');
     }
   }
-  assert.equal(carrying.length,17);
-  for(const id of ['field_cm02_01','field_cm03_01','field_cm04_01','field_cm05_01','field_cm06_01','field_cm07_01','field_cm15_01','field_cm16_01','field_cm17_01','field_cm19_01','field_cm20_01','field_cm21_01','field_cm22_01','field_cm23_01','field_cm27_01','field_cm28_01','field_cm30_01','field_cm31_01','field_cm34_01','field_cm35_01'])assert.ok(!carrying.includes(id),id);
+  assert.ok(rebuilt.length>=28,`${rebuilt.length} rebuilt cages`);
+  for(const id of rebuilt)assert.ok(!carrying.includes(id),id);
 });
 
 // Owner 2026-11-02: the beaches' 10/06 showcase sea rides in the ground map's alpha.
@@ -113,7 +114,7 @@ test('water fragment fetches the map and reads the camera pixel size, with no br
   assert.doesNotMatch(CAGE_GROUND_WATER_FRAGMENT,/\bif\s*\(/);
 });
 
-test('bundle: 海灘 and 小海灘 carry the showcase water and its edge spans; no other cage does',()=>{
+test('bundle: no cage carries the old showcase water; the seas of the rebuilt beaches move in ranchCageOutdoor.js',()=>{
   const manifest=JSON.parse(fs.readFileSync(B+'manifest.json','utf8'));
   const wet=[];
   for(const f of manifest.fields){
@@ -127,7 +128,7 @@ test('bundle: 海灘 and 小海灘 carry the showcase water and its edge spans; 
       assert.ok(cageGroundMapSpec({userData:{cageGroundMap:m.extras.cageGroundMap}})?.water,f.fieldId);
     }
   }
-  assert.deepEqual(wet.sort(),['field_cm09_01','field_cm39_01']);
+  assert.deepEqual(wet,[]);
 });
 
 test('no cage recolours its floor in the shader: both gyms are modelled and baked since CAGE_PROPS_20261222',()=>{

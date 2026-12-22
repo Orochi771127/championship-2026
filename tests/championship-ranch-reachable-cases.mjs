@@ -27,9 +27,9 @@ function ground(...cages){
 const pieceAt=(g,p)=>g.navigation.component[Math.floor(p[1]/8)*g.width+Math.floor(p[0]/8)];
 
 test('RM-1: a partner never walks at food it cannot reach, and still eats food it can', () => {
-  // Alpine cage 9 joined to a second cage 9: its floor is in pieces. The partner stands on one piece and
-  // the food lies on another; two of its four stations are on a wall.
-  const g=ground([9,anchor],[9,302]),pos=[1084,1100],rng={next:()=>40};
+  // Two alpine cages that do not touch: the partner stands on one floor and its food lies on the other. (Until the remake
+  // of 2026-12-23 the alpine cage's own floor was in pieces and showed the fault by itself; it is one piece now.)
+  const g=ground([9,anchor],[9,productGridSlot(18,11)]),pos=[1084,1100],rng={next:()=>40};
   const individual=createNativeHuntIndividual({species:nativeHuntSpeciesByIndex(8),rng});
   Object.assign(individual.fields,{'008':0,'00c':0,'014':9,'01c':0});
   const profile=nativeIndividualProfile(individual);
@@ -46,9 +46,11 @@ test('RM-1: a partner never walks at food it cannot reach, and still eats food i
     }
     return {wallHits,ate,food};
   };
-  const across=[1284,1100];
-  assert.notEqual(pieceAt(g,across),pieceAt(g,pos),'fixture: the far food is on another floor piece');
-  const far=run(across);
+  const across=[];
+  for(let y=0;y<g.height;y++)for(let x=0;x<g.width;x++)if(g.owners[y*g.width+x]===2&&g.readClearance(x,y)>1)across.push([x*8+4,y*8+4]);
+  across.sort((a,b)=>Math.hypot(a[0]-pos[0],a[1]-pos[1])-Math.hypot(b[0]-pos[0],b[1]-pos[1])).splice(1);
+  assert.notEqual(pieceAt(g,across[0]),pieceAt(g,pos),'fixture: the far food is on another floor piece');
+  const far=run(across[0]);
   assert.equal(far.wallHits,0,'the partner walked into a wall towards food it cannot reach');
   assert.equal(far.ate,null);
   assert.deepEqual(far.food.occupants,[null,null,null,null],'an unreachable food keeps no reservation');

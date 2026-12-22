@@ -41,10 +41,10 @@ function registrationNoticeInvariant(save){
 // End test-only ordinary overlay helpers.
 // BEGIN FRIENDS PUBLIC THREE / MENU / ROUTE CONTRACTS (test-only)
 const FRIENDS_THREE_RESOURCES=Object.freeze([
- {"path":"assets/production/cage/three-20261021/manifest.json","bytes":9008,"sha256":"f78e0c737a36d68742d77000374bc0029adc13d6bb2df45956bb784d51277234"},
+ {"path":"assets/production/cage/three-20261021/manifest.json","bytes":9007,"sha256":"d58d399d4f8f42e9653b6ded836b208b2b934ce0014672506087846060ee60ca"},
  {"fieldId":"field_cm02_01","path":"assets/production/cage/three-20261021/field_cm02_01.glb","bytes":945912,"sha256":"74c9b6b306f01a0dd8d2d99c19d6e66d993aed7c3cd0dc475456734bc2b91aa4"},
- {"fieldId":"field_cm18_01","path":"assets/production/cage/three-20261021/field_cm18_01.glb","bytes":1853276,"sha256":"6657497289f9f10ac376f5d31d2ff50b0cb1629da65f64c49bade3788cbc6e41"},
- {"fieldId":"field_cm39_01","path":"assets/production/cage/three-20261021/field_cm39_01.glb","bytes":281140,"sha256":"075d4d932b1fd5b7f5c6e4467fe636a3e4905eb08d715b717892a2003718b6f2"}
+ {"fieldId":"field_cm18_01","path":"assets/production/cage/three-20261021/field_cm18_01.glb","bytes":797296,"sha256":"e5c78a6fb42d8075a4437094328bf8cf956d9ec72aa7540647971625a80153a2"},
+ {"fieldId":"field_cm39_01","path":"assets/production/cage/three-20261021/field_cm39_01.glb","bytes":373904,"sha256":"745242f6432632d70abfe8e2fb88a99d8ffc67486047184b1acdd77b1585217a"}
 ]);
 async function friendsDrainReadbacks(reads){
  let count=-1;while(count!==reads.length){count=reads.length;await Promise.all(reads);}
