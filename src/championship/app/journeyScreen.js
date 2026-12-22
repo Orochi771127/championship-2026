@@ -110,6 +110,17 @@ function placeOnMap(node, point) {
 }
 
 /**
+ * How far the tower's page scrolls (TOWER_KEY_IN_REACH_20261222). `room` is what shows above the challenge key. A tapped
+ * floor ("PICK") brings up the first row of its team, never past the top of its card; opening the tab ("OPEN") only
+ * keeps the chosen floor clear of the key. 0 = everything already shows.
+ */
+export function towerFollowDelta(why, room, { floor, card, team }, gap = 6) {
+  if (why === "PICK" && team.bottom + gap > room.bottom) return Math.max(0, Math.min(team.bottom + gap - room.bottom, card.top - gap - room.top));
+  if (floor.bottom + gap > room.bottom) return floor.bottom + gap - room.bottom;
+  return Math.min(0, floor.top - gap - room.top);
+}
+
+/**
  * @param {object} host
  * @param {HTMLElement} host.parent           where the overlay mounts
  * @param {() => object} host.frame           app.getJourneyFrame()
@@ -145,6 +156,9 @@ export function createJourneyScreen(host) {
   // JOURNEY_MAP_FOLLOW_20261221 (Owner 2026-12-21: 「把地圖自動捲到選中的那隻王」): a stage or a strength picked on
   // the map brings that stage and its card into view together, the stage first when both do not fit.
   let followPick = false;
+  // TOWER_KEY_IN_REACH_20261222: on a short landscape screen the team and the challenge key lay 500px under the floors.
+  // "OPEN" brings the chosen floor clear of the key, "PICK" (a floor was tapped) brings its team up too.
+  let followFloor = null;
   let workshopChoice = null, lastWorkshopBuy = null;
   // CORE_LOOP_ENTRIES_20261130: the dungeon, the challenge waves and the practice series are off the row; a run of
   // theirs that is still open keeps its tab until it is finished.
@@ -235,7 +249,7 @@ export function createJourneyScreen(host) {
     if (host.dungeon) entries.push(["DUNGEON", cyberDungeonText("tab")]);
     if (host.practice) entries.push(["PRACTICE", host.practice.text("practice.tab")]);
     tabs.replaceChildren(...entries.filter(([id]) => tabShown(id)).map(([id, label]) => {
-      const key = button("cm-journey__tab", label, () => { tab = id; paint(); });
+      const key = button("cm-journey__tab", label, () => { tab = id; if (id === "TOWER") followFloor = "OPEN"; paint(); });
       key.setAttribute("role", "tab");
       key.setAttribute("aria-selected", String(tab === id));
       key.dataset.tab = id;
@@ -245,7 +259,7 @@ export function createJourneyScreen(host) {
 
   function floorRow(floor, frame) {
     const info = host.floor(floor);
-    const row = button("cm-journey__floor", "", () => { selectedFloor = floor; paint(); });
+    const row = button("cm-journey__floor", "", () => { selectedFloor = floor; followFloor = "PICK"; paint(); });
     row.dataset.floor = String(floor);
     row.dataset.state = info.cleared ? "cleared" : info.open ? "open" : "locked";
     row.setAttribute("aria-pressed", String(floor === selectedFloor));
@@ -348,10 +362,14 @@ export function createJourneyScreen(host) {
     go.disabled = busy || team.length === 0 || !info.open;
     const overclock = info.open ? overclockChip("TOWER", selectedFloor) : null;
 
-    if (eligible.length === 0) detail.append(emptyTeamCard(), go);
-    else detail.append(roster, teamResonanceBanner(team), ...(overclock ? [overclock] : []), go);
-    panel.append(detail);
+    if (eligible.length === 0) detail.append(emptyTeamCard());
+    else detail.append(roster, teamResonanceBanner(team), ...(overclock ? [overclock] : []));
+    // The key is the panel's own last row, not the card's: it can then stay at the bottom edge while the floors show.
+    const keyBar = el("div", "cm-journey__tower-key");
+    keyBar.append(go);
+    panel.append(detail, keyBar);
     body.replaceChildren(panel);
+    if (followFloor) { const why = followFloor; followFloor = null; setTimeout(() => { if (!disposed && tab === "TOWER") followTower(why); }, 0); }
   }
 
   // ROADMAP_R1_20261118 (Owner 2026-11-18): the crystals raise the tamer. Shown as a pour station, not a line
@@ -1473,18 +1491,43 @@ export function createJourneyScreen(host) {
   /** Scroll the picked stage (its stars and crown too) and its card into view; nothing moves when both already show. */
   function followPicked() {
     const node = body.querySelector('.cm-journey__map .cm-journey__stage[aria-pressed="true"]'), card = body.querySelector(".cm-journey__detail");
-    // Upright, the Journey's own page scrolls; a short landscape screen scrolls the tab body on its own.
-    let view = node?.parentElement ?? null;
-    while (view && view !== root && !(/^(auto|scroll)$/.test(getComputedStyle(view).overflowY) && view.scrollHeight > view.clientHeight + 1)) view = view.parentElement;
-    if (!node || !card || !view || view === root) return;
-    // The tab bar sticks to the top of the page it scrolls with and would cover a stage scrolled up to that edge.
-    const bar = view.contains(tabs) && getComputedStyle(tabs).position === "sticky" ? tabs.getBoundingClientRect().height + 6 : 0;
-    const box = view.getBoundingClientRect(), frame = { top: box.top + bar, bottom: box.bottom, height: box.height - bar };
+    const view = scrollerOf(node);
+    if (!node || !card || !view) return;
+    const frame = frameOf(view);
     // The stars and crown stand above the stage and its number plate hangs below; beside a wide map the card can end
     // above the stage. When both do not fit the stage comes first, and the card's start key stays in reach (journey.css).
     const stage = node.getBoundingClientRect(), sheet = card.getBoundingClientRect();
     const top = Math.min(stage.top - 20, sheet.top - 8), bottom = Math.max(stage.bottom + 14, sheet.bottom + 8);
     const delta = bottom - top <= frame.height ? (top < frame.top ? top - frame.top : Math.max(0, bottom - frame.bottom)) : stage.top - 20 - frame.top;
+    glide(view, delta);
+  }
+
+  /** The tower's chosen floor stays clear of the challenge key; a tapped floor also brings up the first row of its team. */
+  function followTower(why) {
+    const row = body.querySelector('.cm-journey__floor[aria-pressed="true"]'), card = body.querySelector(".cm-journey__detail");
+    const view = scrollerOf(row), key = body.querySelector(".cm-journey__tower-key");
+    if (!row || !card || !key || !view) return;
+    const frame = frameOf(view), first = card.querySelector(".cm-journey__member") ?? card;
+    glide(view, towerFollowDelta(why, { top: frame.top, bottom: frame.bottom - key.getBoundingClientRect().height },
+      { floor: row.getBoundingClientRect(), card: card.getBoundingClientRect(), team: first.getBoundingClientRect() }));
+  }
+
+  /** What scrolls around a node: upright the Journey's own page, on a short landscape screen the tab body on its own. */
+  function scrollerOf(node) {
+    let view = node?.parentElement ?? null;
+    while (view && view !== root && !(/^(auto|scroll)$/.test(getComputedStyle(view).overflowY) && view.scrollHeight > view.clientHeight + 1)) view = view.parentElement;
+    return view === root ? null : view;
+  }
+
+  /** The part of a scroller that shows: the tab bar sticks to the top of the page it scrolls with and covers that edge. */
+  function frameOf(view) {
+    const bar = view.contains(tabs) && getComputedStyle(tabs).position === "sticky" ? tabs.getBoundingClientRect().height + 6 : 0;
+    const box = view.getBoundingClientRect();
+    const frame = { top: box.top + bar, bottom: box.bottom, height: box.height - bar };
+    return frame;
+  }
+
+  function glide(view, delta) {
     if (Math.abs(delta) < 2) return;
     const motion = document.documentElement.dataset.motion;
     const reduced = motion === "reduced" || (motion !== "full" && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -1525,6 +1568,7 @@ export function createJourneyScreen(host) {
     team = (host.prefill?.team ?? frame.team).filter((id) => usable.has(id)).slice(0, 3);
     if (team.length === 0) team = [...usable].slice(0, 3);
     if (Number.isInteger(host.prefill?.floor)) selectedFloor = host.prefill.floor;
+    followFloor = "OPEN";
     paint();
     if (host.prefill?.autoStart && team.length) void start(selectedFloor ?? frame.next);
   })();

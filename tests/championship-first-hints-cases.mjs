@@ -171,10 +171,10 @@ async function hunting(t,edit,carry){
   return game;
 }
 
-test('a bait on a hunt: the first 肉餌 carried lights the lure key',async t=>{
+test('a bait on a hunt: the first 普通肉餌 carried lights the lure key',async t=>{
   const plain=await hunting(t,null,[]);
   assert.equal(plain.app.getFirstHint(),null,'a hunt with rope alone owes nothing');
-  const {app,storage}=await hunting(t,null,[['ENTRAP',/^肉餌$/]]);
+  const {app,storage}=await hunting(t,null,[['ENTRAP',/^普通肉餌$/]]);
   const hint=app.getFirstHint();
   assert.deepEqual([hint.id,hint.where,hint.light],['HUNT_BAIT','HUNT',{huntTool:'ENTRAP'}]);
   assert.equal(app.markFirstHintShown('HUNT_BAIT'),true);
@@ -182,11 +182,11 @@ test('a bait on a hunt: the first 肉餌 carried lights the lure key',async t=>{
   app.exitHunt();app.save();assert.deepEqual(saved(storage).progression.firstSteps.hints,['HUNT_BAIT']);
 });
 
-test('a sleep shot on a hunt: the first 睡眠射擊 carried lights the shot key, an ordinary shot does not',async t=>{
+test('a sleep shot on a hunt: the first 睡眠步槍 carried lights the shot key, an ordinary shot does not',async t=>{
   const stock=save=>{save.shop.toolTiers['shot-sleep']=0;save.shop.quantities[20]=5;};
-  const ordinary=await hunting(t,stock,[['SHOT',/^普通射擊/]]);
+  const ordinary=await hunting(t,stock,[['SHOT',/^手槍/]]);
   assert.equal(ordinary.app.getFirstHint(),null);
-  const {app,storage}=await hunting(t,stock,[['SHOT',/^睡眠射擊/],['ENTRAP',/^肉餌$/]]);
+  const {app,storage}=await hunting(t,stock,[['SHOT',/^睡眠步槍/],['ENTRAP',/^普通肉餌$/]]);
   assert.equal(app.getFirstHint().id,'HUNT_BAIT','one at a time, in list order');
   app.markFirstHintShown('HUNT_BAIT');
   const hint=app.getFirstHint();

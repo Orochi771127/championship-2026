@@ -68,7 +68,17 @@
 .cm-journey__tab[aria-selected="true"] { background: var(--ax-paper); color: var(--ax-ink); box-shadow: inset 0 0 0 2px var(--ax-ink), 0 2px 0 var(--ax-ink); }
 
 /* Tower */
-.cm-journey__tower { display: grid; gap: 10px; }
+/* TOWER_KEY_IN_REACH_20261222: the challenge key is the panel's last row and stays at the visible bottom edge while the
+   floors and the team are read. A column, not a grid: a sticky grid item may only move inside its own row. Its box runs
+   to the paper sheet's edges (the sheet's 12px padding), and --under is the scroller's own bottom padding. */
+.cm-journey__tower { display: flex; flex-direction: column; gap: 10px; }
+.cm-journey__tower-key { --under: max(20px, var(--safe-bottom, 0px)); display: grid; position: sticky; bottom: calc(-1 * var(--under)); z-index: 1;
+  margin: -4px -12px -12px; padding: 6px 12px 12px; border-radius: 0 0 14px 14px; background: linear-gradient(transparent, var(--ax-paper) 6px); }
+.cm-journey__scroll:has(.cm-journey__tower) { scroll-padding-bottom: 84px; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .cm-journey__tower-key { --under: 12px; }
+  .cm-journey__body:has(.cm-journey__tower) { scroll-padding-bottom: 84px; }
+}
 .cm-journey__best { margin: 0; color: var(--c-gold-strong); font-size: calc(13px * var(--text-scale, 1)); font-weight: 800; text-align: center; }
 .cm-journey__floors { position: relative; display: grid; gap: 6px; padding: 8px 10px 10px; border-radius: 14px; background: var(--ax-paper-2); }
 .cm-journey__floors::before { content: ""; position: absolute; inset: 0 auto 0 50%; width: 2px; translate: -1px 0; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ax-cyan-sh) 55%, transparent), transparent); pointer-events: none; }
