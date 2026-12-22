@@ -8,7 +8,7 @@ import { PART_PX } from './partInstances.mjs';
 
 export const GROUND_LIMIT = 5;
 export const GROUND_TILE_UNITS = 20;                    // one 1024 picture covers 20 units = 40 tiles
-export const GROUND_STYLE = Object.freeze({ edge: 0.5, sharp: 0.1, vary: 0.12, shade: 0.52 });
+export const GROUND_STYLE = Object.freeze({ edge: 0.5, sharp: 0.2, vary: 0.12, shade: 0.42 });
 
 const VERTEX_ANCHOR = '#include <begin_vertex>';
 const FRAGMENT_ANCHOR = '#include <map_fragment>';

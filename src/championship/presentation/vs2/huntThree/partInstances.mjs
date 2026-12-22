@@ -5,7 +5,7 @@
 // rebuilt when the view has moved a step, never per frame. Positions are the map's own world
 // pixels, the same as the walk grid, so nothing here can move a tile.
 export const PLACEMENT_FIELDS = 6;                    // x, y, h, turn, size, tint
-export const PLACEMENT_LIMIT = 20_000;
+export const PLACEMENT_LIMIT = 24_000;
 export const PART_TURN_DEGREES = 35;                  // the camera is fixed: a part never shows its back
 export const PART_VIEW_STEP = 48;                     // world px the view may move before the list is rebuilt
 export const PART_PX = 32;                            // world px per unit of a part (the ranch cages' unit)
