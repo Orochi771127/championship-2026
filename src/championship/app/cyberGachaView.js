@@ -1067,7 +1067,8 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
       if (result?.ok && result.granted) fx(claim, "purchase", uiText("鑽石 +{n}", { n: fmt(result.granted) }));
       else fx(claim, "denied");
     });
-    rewardsCard.append(list, claim);
+    // PLAY_FINDINGS_20261222: the key stands above the rows; under thirteen of them it was off a phone's screen.
+    rewardsCard.append(claim, list);
 
     paintLandPack(frame.landPack ?? null);
     const founder = frame.founder;

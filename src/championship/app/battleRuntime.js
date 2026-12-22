@@ -952,12 +952,18 @@ export function createBattleRuntime(options = {}) {
           if(tally&&ok)tally.launched+=1;
           else if(tally){const reason=scriptStateFor(action).guard?.reason??'NO_ACTOR';tally.refused+=1;tally.refusedBy[reason]=(tally.refusedBy[reason]??0)+1;}
           return ok;}});
+      // The player's own side only (a link opponent's ids mean nothing here); a practice match is the player's on both sides.
+      const givenNames=roster.map((entry,slot)=>{const id=entry?.instanceId;
+        if(!id||mode!==5&&battleTeamOfSlot(slot)!==localTeamIndex)return null;
+        try{return options.getPartnerName?.(id)??null;}catch{return null;}});
       source = createBattlePresentationSource({ session, step: stepMatch, getOpening:opening.snapshot, arenaIndex, getSpecialPrelude,
         ...(typeof options.getBloodline === 'function' ? {getBloodline:options.getBloodline} : {}),
         getStar: options.getStar,
         ...(typeof options.getGrade === 'function' ? {getGrade:options.getGrade} : {}),
         getBurst:slot=>burst.snapshot(slot,session.frame),
         getInstanceId:slot=>roster[slot]?.instanceId??null,
+        // A burst form is called by its own name for as long as the partner is that form.
+        getGivenName:slot=>session.slots[slot]?.speciesId===builtForm[slot]?.speciesId?givenNames[slot]??null:null,
         getArenaHazards:()=>arenaHazards?.snapshot()??null,
         getNativeActor:slot=>nativeActors.project(slot),getImpactEffects:()=>impactEffects.snapshot({
           exclusiveOwner:session.slots.find(c=>c?.field94)?.field94??0}),getNativeLifecycle:()=>({

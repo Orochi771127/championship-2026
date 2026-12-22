@@ -65,7 +65,7 @@ import { mountBattleAudioPresentation } from '../presentation/battleAudioPresent
 import { createBattleImpactAudio } from '../presentation/battleFx/battleImpactAudio.js';
 // The battle menu box. Its four faces are ROM_VERIFIED from launcher13.nsbmd;
 // the geometry is original-created, exactly as the Gate world sphere is.
-import { battleMenuLabels, speciesName, raisingDisplayName, starterName, titleEventText, tamerRankName, shopItemName } from "../text/zhHant.js";
+import { battleMenuLabels, speciesName, speciesNameForId, raisingDisplayName, starterName, titleEventText, tamerRankName, shopItemName } from "../text/zhHant.js";
 import { loadPixiCharacterRuntimeBundle, createPixiAssetScope, onPixiAssetSettled } from "../presentation/pixiCharacterRuntimeBundle.js";
 import { applyQaUnlock, qaUnlockRequested } from "./qaUnlock.js";
 import { listChampionshipGates } from "../gate/gateCatalog.js";
@@ -324,6 +324,10 @@ const loadBattleRuntime = async () => {
     // Grade aura (Owner 2026-12-01): S gold, UR rainbow behind the owned partner's body.
     getStar: id => app?.getPartnerStar?.(id),
     getGrade: id => app?.getPartnerAura?.(id) ?? null,
+    getPartnerName: id => {
+      const entry = app?.getRaisingInstances?.().find(e => e.instanceId === id), name = entry?.displayName ? raisingDisplayName(entry) : null;
+      return name && name !== speciesNameForId(entry.speciesId) ? name : null;
+    },
     burstPolicy: options.mode === 3 ? "OFF" : BATTLE_BURST_POLICY,
     // Awakening raising (2026-11-02): the player calls a partner's burst; Owner 2026-11-08: only on the press.
     burstManual: true,
@@ -3652,8 +3656,13 @@ function settleHuntGate(gate, outcome) {
     else if (outcome?.graduation) {
       const index = juicySpeciesIndex(outcome.graduation.caughtSpeciesId);
       await gate.showResult({ kicker: uiText('狩獵結算'), count: 1, countLabel: uiText('捕獲 {count} 隻', { count: 1 }),
-        notes: [index === null ? null : uiText('FIRST_STEPS_CAUGHT', { name: speciesName(index) })], button: uiText('返回牧場') });
+        notes: [index === null ? null : uiText('FIRST_STEPS_CAUGHT', { name: speciesName(index) })], button: uiText('返回牧場'),
+        portrait: index === null ? null : speciesBody({ species: index, width: 132, height: 112, className: 'cm-hunt-gate__body', lazy: false }) });
     }
+    // PLAY_FINDINGS_20261222: the ranch was mounted behind the closed gate, and its partner strolled off while the
+    // player read the result: look at the partner again before the gate opens, or it opens on bare ground.
+    const ranch = view?.storyStage, partner = ranch?.getFrame?.()?.residents?.[0]?.creatureId;
+    if (partner) ranch.field?.focusResident?.(partner, { reducedMotion: true, center: true });
     await gate.open();
     if (huntGate === gate) huntGate = null;
     if (outcome?.graduation) graduationCardUp = false;
