@@ -55,9 +55,25 @@ export function drawFireJet(graphics, from, to, age, part = null) {
   }
 }
 
-export function drawWaterJet(graphics, sx, sy, ex, ey, age, baseWidth, endWidth, ribbed, extending) {
+// The drawn stream laid along the jet in short lengths, so its pixels keep their size however far it reaches.
+export function drawStream(part, sx, sy, ex, ey, age, baseWidth, endWidth, alpha = 1) {
   const dx = ex - sx, dy = ey - sy, length = Math.hypot(dx, dy);
-  if (length < 2) return;
+  if (!part || length < 2) return length < 2;
+  let drawn = false;
+  for (let d = 0; d < length - 1;) {
+    const scale = Math.max(0.35, (baseWidth + (endWidth - baseWidth) * (d / length)) / 8.5), left = length - d;
+    const fit = Math.min(1, left / (90 * scale));
+    drawn = !!part("estuary", "pressure-stream", (age * 4) % 1, sx + dx * d / length, sy + dy * d / length,
+      { rotation: Math.atan2(dy, dx), scaleX: scale * fit, scaleY: scale, alpha }) || drawn;
+    if (!drawn) return false;
+    d += 90 * scale * 0.72;
+  }
+  return drawn;
+}
+
+export function drawWaterJet(graphics, sx, sy, ex, ey, age, baseWidth, endWidth, ribbed, extending, part = null) {
+  const dx = ex - sx, dy = ey - sy, length = Math.hypot(dx, dy);
+  if (length < 2 || drawStream(part, sx, sy, ex, ey, age, baseWidth, endWidth)) return;
   const paint = jetBrush(graphics, sx, sy, dx, dy, length);
   const width = q => {
     const collar = ribbed ? 1 + .14 * Math.cos(q * Math.PI * 9 - age * 20) : 1;

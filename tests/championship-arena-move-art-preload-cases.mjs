@@ -51,13 +51,13 @@ test("packs loaded ahead of the match are ready in the scene's library on the sa
   try {
     const { createPbPartLibrary, preloadPbMoveParts, missingPbMoveParts } = await import("../src/championship/presentation/dataArena/dataArenaPbPartLibrary.js");
     const PIXI = { Texture: { from: (image) => ({ image, source: {}, destroy() {} }) }, Rectangle: class {}, Sprite: class {} };
-    // pb-021 draws from one pack, pb-015 from two.
-    assert.deepEqual(missingPbMoveParts(["pb-021", "pb-015"]).sort(), ["alloy-mill", "forge", "motion-ink"]);
+    // pb-021 draws from one pack, pb-015 from two, and every move from the shared parts.
+    assert.deepEqual(missingPbMoveParts(["pb-021", "pb-015"]).sort(), ["alloy-mill", "forge", "motion-ink", "shared-ink"]);
     failNext = 1; // the host answers one burst request with an error: the pack is asked for once more
     const loaded = await preloadPbMoveParts(["pb-021", "pb-015", "relayRam"]);
-    assert.deepEqual([...loaded].sort(), ["alloy-mill", "forge", "motion-ink"]);
+    assert.deepEqual([...loaded].sort(), ["alloy-mill", "forge", "motion-ink", "shared-ink"]);
     assert.deepEqual(missingPbMoveParts(["pb-021", "pb-015"]), []);
-    assert.equal(requests.filter((url) => url.endsWith(".webp")).length, 3, "one image per pack, the web copy");
+    assert.equal(requests.filter((url) => url.endsWith(".webp")).length, 4, "one image per pack, the web copy");
     assert.equal(requests.filter((url) => url.endsWith(".png")).length, 0, "the PNG master is only the fallback");
 
     const library = createPbPartLibrary(PIXI, null, null);

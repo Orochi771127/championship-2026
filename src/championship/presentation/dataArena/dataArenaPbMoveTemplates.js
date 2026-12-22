@@ -52,11 +52,12 @@ export const PB_TEMPLATE_PALETTES = Object.freeze({
 });
 
 export function createPixelBrushKit(api = {}) {
-  const { spawnP, addHero, addDecal, rand = Math.random } = api;
+  // `sharedInk` draws the shared pixel parts (dataArenaPbSharedInk.js); each brush keeps its own geometry for a page without them.
+  const { spawnP, addHero, addDecal, rand = Math.random, sharedInk = null } = api;
 
   /** Pixel-stepped filled disc (2px scanline steps, crisp nearest-neighbor silhouette). */
   function pxDisc(g, cx, cy, radius, color, alpha = 1) {
-    if (!g || alpha <= 0.02 || radius < 1.5) return;
+    if (!g || alpha <= 0.02 || radius < 1.5 || sharedInk?.oval(g, false, cx, cy, radius, radius, color, alpha)) return;
     const r = Math.min(48, radius);
     const step = r >= 18 ? 4 : 2;
     const sx = snap2(cx), sy = snap2(cy);
@@ -73,7 +74,7 @@ export function createPixelBrushKit(api = {}) {
 
   /** 3-tone pixel-snapped cloud puff (dark underside -> mid body -> sunlit top highlight). */
   function pxPuff(g, cx, cy, radius, baseHex = 0x8e7e6c, alpha = 0.92) {
-    if (!g || alpha <= 0.02 || radius < 2) return;
+    if (!g || alpha <= 0.02 || radius < 2 || sharedInk?.puff(g, cx, cy, radius, baseHex, alpha)) return;
     const r = Math.min(38, radius);
     const dark = mixHex(baseHex, 0.56, 0);
     const hi = mixHex(baseHex, 1, 0.42);
@@ -84,7 +85,7 @@ export function createPixelBrushKit(api = {}) {
 
   /** Stepped pixel-art ground shock ring (filled flat-elliptical pixel band, zero skinny wireframes). */
   function pxRing(g, cx, cy, radius, mainHex = 0xff9824, coreHex = 0xfff6d4, alpha = 0.92, thickness = 6) {
-    if (!g || alpha <= 0.02 || radius < 4) return;
+    if (!g || alpha <= 0.02 || radius < 4 || sharedInk?.ring(g, cx, cy, radius, mainHex, alpha)) return;
     const segs = radius > 56 ? 20 : 14;
     const band = Math.max(3, thickness);
     const darkHex = mixHex(mainHex, 0.52, 0);
@@ -110,6 +111,7 @@ export function createPixelBrushKit(api = {}) {
   /** Stepped pixel starburst (spiky outer rays + hot white pixel core). */
   function pxBurst(g, cx, cy, radius, rays = 10, mainHex = 0xffb830, coreHex = 0xffffff, alpha = 0.96, seed = 0) {
     if (!g || alpha <= 0.02 || radius < 4) return;
+    if (sharedInk?.burst(g, cx, cy, radius, mainHex, alpha, seed)) { sharedInk.burst(g, cx, cy, radius * 0.42, coreHex, alpha, seed + 1); return; }
     const pts = [];
     for (let i = 0; i < rays * 2; i++) {
       const a = seed + (i / (rays * 2)) * TAU;
@@ -147,7 +149,7 @@ export function createPixelBrushKit(api = {}) {
 
   /** Stepped pixel crater cracks radiating on the ground plane. */
   function pxCrater(g, cx, cy, radius, darkHex = 0x30261e, rimHex = 0x8e7a64, alpha = 0.88, seed = 1) {
-    if (!g || alpha <= 0.02 || radius < 6) return;
+    if (!g || alpha <= 0.02 || radius < 6 || sharedInk?.crater(g, cx, cy, radius, rimHex, alpha)) return;
     const spokes = 7, spokesPts = [];
     for (let i = 0; i < spokes; i++) {
       const a = seed + (i / spokes) * TAU + Math.sin(i * 4.7) * 0.25;
@@ -324,6 +326,7 @@ export function pbTemplateBodyCue(spec) {
 }
 
 export function createPbTemplateEngine(api, px) {
+  const sharedInk = api.sharedInk ?? null;
   const { spawnP, addHero, addDecal, rand = Math.random } = api;
   const brush = px ?? createPixelBrushKit(api);
   const live = (life, draw, extra = {}) => addHero({ kind: "PB_SCRIPT", life, draw, ...extra });
@@ -474,6 +477,7 @@ export function createPbTemplateEngine(api, px) {
 
   // A crystal's lit face, shadow face and ridge share their tip even as it drops or grows.
   function iceShard(g, x, y, w, h, lean, alpha) {
+    if (sharedInk?.shard(g, x, y, h, lean, alpha)) return;
     g.poly([x-w,y-h*0.20,x+lean,y-h,x+2,y,x-w,y-h*0.20]).fill({ color: 0x78c7fb, alpha });
     g.poly([x+2,y,x+lean,y-h,x+w,y-h*0.27]).fill({ color: 0x3778bd, alpha });
     g.moveTo(x-w,y-h*0.20).lineTo(x+lean,y-h).lineTo(x+2,y)
@@ -488,6 +492,7 @@ export function createPbTemplateEngine(api, px) {
       .stroke({color:0xf1fcff,width:2,alpha});
   }
   function iceDart(g,x,y,angle,length,width,alpha) {
+    if (sharedInk?.dart(g, x, y, angle, length, alpha)) return;
     const dx=Math.cos(angle),dy=Math.sin(angle);
     const tail=[x-dx*length,y-dy*length], tip=[x+dx*length,y+dy*length];
     const left=[x-dy*width,y+dx*width],right=[x+dy*width,y-dx*width];

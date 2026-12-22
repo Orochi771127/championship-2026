@@ -28,6 +28,7 @@
     "tests/championship-boot-retry-cases.mjs",
     "tests/championship-arena-move-art-preload-cases.mjs",
     "tests/championship-pb-moves-any-mode-cases.mjs",
+    "tests/championship-pb-moves-pixel-share-cases.mjs",
     "tests/championship-simplified-chinese-cases.mjs",
     "tests/championship-data-arena-text-cases.mjs",
     "tests/championship-stage-mechanics-cases.mjs",

@@ -1,6 +1,6 @@
 import { createForgeFire, stamp } from './dataArenaPbForge.js';
 import { ink, bindTarget } from './dataArenaPbCombatInk.js';
-import { blossomFall, groundRoots, jawParts, petalColumn, powderPlume, rockScatter } from './dataArenaPbOrganicParts.js';
+import { blossomFall, briar, groundRoots, jawParts, petalColumn, powderPlume, rockScatter, rootRing, rootRun } from './dataArenaPbOrganicParts.js';
 // Data Arena -- move-by-move presentation scripts (PB_MOVE_BY_MOVE_20261127).
 //
 // Owner 2026-11-27: every pool move is staged like its reference move, one move at a
@@ -21,7 +21,7 @@ import { createPixelBrushKit, pbTemplateBodyCue, PB_DECLARATIVE_MOVES } from "./
 
 import { createPbFoliageScripts } from './dataArenaPbFoliage.js';
 import { createPbElectricContactScripts } from './dataArenaPbElectricContact.js';
-import { drawFireJet, drawWaterJet } from './dataArenaPixelJets.js';
+import { drawFireJet, drawStream, drawWaterJet } from './dataArenaPixelJets.js';
 
 const FIRE = Object.freeze({ white: 0xfff6d8, hot: 0xffe05c, main: 0xff8a1c, deep: 0xd8360f, dark: 0x7a2412, ash: 0x4a3a34 });
 const SCORCH_STOPS = Object.freeze([[0, [58, 40, 34], 0.78], [0.7, [58, 40, 34], 0.6], [1, [58, 40, 34], 0]]);
@@ -264,19 +264,19 @@ export const PB_MOVE_BODY = Object.freeze({
   'pb-134': { key: 'highHorsepower', pose: { windup: 'charge', release: 'melee', holdKey: 0.45 }, windup: { crouch: 0.28, lean: -0.26 }, dash: { lean: 0.20, bob: { count: 6, height: 18 } }, strike: { lean: 0.72, low: 0.30, hold: 0.30 }, target: { lift: { height: 78, up: 0.18, hang: 0.08, down: 0.24 } }, impactFrame: true, impactStyle: 'black' },
   // ---- normal (batch 7A)
   // Tackle: stands, low straight charge with a sky-blue cone wake, white-blue starburst, bounces back up and away.
-  'pb-289': { key: 'tackle', dash: { low: 0.12, lean: 0.42 }, strike: { lean: 0.2, hold: 0.15 }, after: { hop: 24, time: 0.22 } },
+  'pb-289': { key: 'tackle', stationaryPose: true, pose: { windup: 'move', release: 'melee' }, dash: { reach: 56, low: 0.17, lean: 0.42 }, strike: { offX: 46, lean: 0.28, hold: 0.17 }, after: { hop: 31, time: 0.20 } },
   // Quick Attack: blinks onto the target along a white line, then pops round it (right, upper left) for three quick hits.
   'pb-218': { key: 'quickAttack', dash: { hide: true }, combo: { popupSpots: [{ ox: 58, oy: -74 }, { ox: 46, oy: -62 }] }, strike: { hold: 0.2 }, after: { hop: 30, time: 0.4 } },
   // Headbutt: hops up a body high, floats across, curls head first and dives onto the target, bounces up and lands beside it.
   'pb-128': { key: 'headbutt', windup: { crouch: 0.1, hop: 60 }, dash: { lean: 0.3, bob: { count: 3, height: 12 }, flip: 1 }, strike: { lean: 0.85, low: 0.08, hold: 0.55 }, impactFrame: true, impactStyle: 'white' },
   // Take Down: low reckless charge with a cream bat-shaped wake and scratches along the ground, rebounds off the target.
-  'pb-291': { key: 'takeDown', dash: { low: 0.12, lean: 0.5 }, strike: { lean: 0.22, hold: 0.2 }, after: { hop: 64, time: 0.3 }, impactFrame: true, impactStyle: 'black' },
+  'pb-291': { key: 'takeDown', stationaryPose: true, pose: { windup: 'move', release: 'melee' }, dash: { reach: 58, low: 0.17, lean: 0.52 }, strike: { offX: 47, lean: 0.25, hold: 0.2 }, after: { hop: 64, time: 0.3 }, impactFrame: true, impactStyle: 'black' },
   // Double-Edge: glows white inside 3 concentric rings, straight-line charge, huge feathered white blast, recoils back.
   'pb-059': { key: 'doubleEdge', pose: { windup: 'charge', release: 'melee', holdKey: 0.45 }, windup: { crouch: 0.20, tint: 0xffffff }, dash: { tint: 0xffffff, low: 0.08, lean: 0.44, afterimage: 0xeaf4ff }, strike: { tint: 0xffffff, hold: 0.28 }, after: { hop: 42, time: 0.24 }, impactFrame: true, impactStyle: 'white' },
   // Body Slam: squats, stretches up, leaps a high arc turning belly down with tracking ground shadow, flattens onto target + black HS.
   'pb-024': { key: 'bodySlam', pose: { windup: 'charge', release: 'melee', holdKey: 0.55 }, windup: { squash: 0.44, crouch: 0.14 }, dash: { arc: 165, bellyFlop: true, lean: 1.15 }, strike: { squash: 0.48, low: 0.34, hold: 0.55 }, target: { lift: { height: 75, up: 0.18, hang: 0.30, down: 0.25 } }, impactFrame: true, impactStyle: 'black' },
   // Slam: a purple-white flash, a long low leap from far away, smashes flat onto the target, a grey rock-wave ring.
-  'pb-259': { key: 'slam', windup: { tint: 0xc890ff, crouch: 0.16 }, dash: { lean: 0.4, bob: { count: 5, height: 24 } }, strike: { squash: 0.46, low: 0.32, hold: 0.6 }, target: { lift: { height: 58, up: 0.18, hang: 0.32, down: 0.24 } }, impactFrame: true, impactStyle: 'black' },
+  'pb-259': { key: 'slam', pose: { windup: 'charge', release: 'melee' }, windup: { tint: 0xc890ff, back: 9, squash: 0.36 }, dash: { arc: 39, lean: 0.76 }, strike: { squash: 0.48, relax: 0.26, lean: 0.32, hold: 0.6 }, target: { lift: { height: 58, up: 0.18, hang: 0.32, down: 0.24 } }, impactFrame: true, impactStyle: 'black' },
   // Horn Attack: head down, short low charge, presses the target, then flicks the horn up and tosses it.
   'pb-136': { key: 'hornAttack', windup: { crouch: 0.22, lean: -0.24 }, dash: { low: 0.22, lean: 0.6 }, strike: { lean: -0.4, low: 0.1, hold: 0.5 }, target: { lift: { height: 74, up: 0.22, hang: 0.26, down: 0.26 } } },
   // ---- normal (batch 7B)
@@ -299,7 +299,7 @@ export const PB_MOVE_BODY = Object.freeze({
   // Skull Bash: turns into a spinning shell disc that grows, shoots up and dives onto the target in an arc.
   'pb-255': { key: 'skullBash', windup: { tint: 0xf0b070 }, dash: { hide: true, arc: 150 }, strike: { hold: 0.25 }, target: { topple: 0.3 } },
   // Strength: lunges low and grabs, hoists the target overhead and spins with it, then slams it into the ground.
-  'pb-279': { key: 'strength', windup: { hop: 18, lean: -0.42 }, dash: { low: 0.2, lean: 0.4 }, combo: { lift: { height: 0, up: 0.3, hang: 0.5, down: 0.12, turns: 2, spinDelay: 0.3 } }, strike: { lean: 0.3, low: 0.2, hold: 0.4 }, target: { lift: { height: 66, up: 0.24, hang: 0.56, down: 0.12, shiftX: 60, orbit: { radius: 6, turns: 2, delay: 0.3 } } } },
+  'pb-279': { key: 'strength', pose: { windup: 'charge', release: 'melee' }, windup: { hop: 17, preloadSquash: 0.32, lean: -0.38 }, dash: { lean: 0.22 }, combo: { carryPose: true, lift: { height: 6, up: 0.3, hang: 0.5, down: 0.12, turns: 2, spinDelay: 0.3 } }, strike: { lean: 0.3, low: 0.2, hold: 0.4 }, target: { lift: { grip: true, height: 46, up: 0.24, hang: 0.56, down: 0.12, orbit: { radius: 9, turns: 2, delay: 0.3 } } } },
   // ---- normal (batch 7C)
   // Cut: crouched blade behind -> 1-frame flip -> uninterrupted pass-through -> delayed diagonal crescent slash -> turn back to face foe.
   'pb-048': { key: 'cut', pose: { windup: 'charge', release: 'melee', holdKey: 0.40 }, windup: { crouch: 0.22, lean: -0.28 }, dash: { low: 0.14, lean: 0.42 }, ready: { low: 0.16, lean: 0.36 }, strike: { lean: 0.34, low: 0.16, hold: 0.38 }, after: { turnBack: true, time: 0.16 }, target: { topple: 0.18 } },
@@ -326,11 +326,11 @@ export const PB_MOVE_BODY = Object.freeze({
     strike: { lean: 0.34, hold: 0.66, sway: { every: 0.15, tilt: 0.14, shift: 3 }, beat: { every: 0.15, amount: 0.16 } },
     impactFrame: true, impactStyle: 'white', hideShotShadow: true },
   // Swift: a white glow, then five spinning yellow stars in a wavy line.
-  'pb-286': { key: 'swift', windup: { hop: 4 }, strike: { lean: -0.08, hold: 0.6 }, hideShotShadow: true },
+  'pb-286': { key: 'swift', stationaryPose: true, pose: { windup: 'charge', release: 'ranged' }, windup: { crouch: 0.16 }, strike: { lean: 0.14, hold: 0.6, beat: { every: 0.18, amount: 0.20 } }, hideShotShadow: true },
   // Tri Attack: fire, ice and lightning orbs spread into a spinning triangle that bursts on the target in all three.
-  'pb-304': { key: 'triAttack', windup: { lean: -0.08 }, strike: { lean: -0.16, hold: 0.5 }, impactFrame: true, impactStyle: 'black', hideShotShadow: true },
+  'pb-304': { key: 'triAttack', stationaryPose: true, pose: { windup: 'charge', release: 'ranged' }, windup: { back: 7, lean: -0.12 }, strike: { lean: -0.24, hold: 0.5 }, impactFrame: true, impactStyle: 'black', hideShotShadow: true },
   // Sonic Boom: a cream fan of air flares behind, a white crescent shock flies out, a crescent pillar of light on the target.
-  'pb-267': { key: 'sonicBoom', strike: { lean: 0.22, hold: 0.3 }, target: { topple: 0.6 }, hideShotShadow: true },
+  'pb-267': { key: 'sonicBoom', stationaryPose: true, aimGesture: { pose: 'ranged', reach: 0.08, holdUntil: 0.19, end: 0.42 }, windup: { yawCycles: 1, back: 6 }, strike: { lean: 0.18, hold: 0.3 }, target: { topple: 0.6 }, hideShotShadow: true },
   // Razor Wind: wrapped in spinning wind rings, swings three times, three crescent wind blades fly.
   'pb-224': { key: 'razorWind', pose: { windup:'charge', release:'melee' },
     windup: { lean:0.28, back:7, crouch:0.15 },
@@ -345,7 +345,7 @@ export const PB_MOVE_BODY = Object.freeze({
   'pb-196': { key: 'payDay', strike: { lean: 0.4, low: 0.2, hold: 0.12 }, hideShotShadow: true },
   // ---- normal (batch 7E, self moves)
   // Swords Dance: a ring of crystal blades spins flat round the feet, stands up like a crown, a pink pillar of light comes down.
-  'pb-287': { key: 'swordsDance', windup: { lean: -0.06 }, strike: { tint: 0xffb8d8, hold: 0.5 } },
+  'pb-287': { key: 'swordsDance', pose: { windup: 'charge', release: 'special' }, windup: { yawCycles: 1, preloadSquash: 0.22 }, strike: { lean: -0.16, tint: 0xffb8d8, hold: 0.5 } },
   // Belly Drum: 6 snappy rhythmic squash/stretch drum beats with faceted orange-red ground aura, rising belly flames, and parenthesis shockwaves.
   'pb-018': { key: 'bellyDrum', pose: { windup: 'charge', release: 'special', holdKey: 0.96 }, windup: { hop: 6 }, strike: { hold: 1.05, beat: { every: 0.175, amount: 0.28 } } },
   // Focus Energy: square dim aura around caster, blue sparks, dashed blue aim line to live foe + rotating crosshair reticle on foe, blue flash + 3 white g.under rings.
@@ -359,16 +359,16 @@ export const PB_MOVE_BODY = Object.freeze({
     strike: { tint: 0xfff0d0, lean: -0.24, hold: 1.18,
       rise: {height:8, at:0, up:0.26, hang:0.66, down:0.26} } },
   // Slack Off: flops flat on its belly, pink rings ripple out from under it, then gets up.
-  'pb-258': { key: 'slackOff', strike: { squash: 0.5, low: 0.4, hold: 1.3 } },
+  'pb-258': { key: 'slackOff', stationaryPose: true, strike: { squash: 0.53, relax: 0.30, hold: 1.3, beat: { every: 0.61, amount: 0.17 } } },
   // Shell Smash: an orange ring, the shell bursts into flying grey and red shards, the body glows orange-red.
-  'pb-250': { key: 'shellSmash', windup: { crouch: 0.12 }, strike: { tint: 0xff7a4a, hold: 0.6 } },
+  'pb-250': { key: 'shellSmash', pose: { windup: 'charge', release: 'special', holdKey: 0.56 }, windup: { squash: 0.42 }, strike: { lean: -0.17, tint: 0xff7a4a, hold: 0.6, beat: { every: 0.6, amount: 0.22 } } },
   // Wish: gold panels at both sides, a gold star rises and hangs overhead, then falls back down in a column of light.
-  'pb-320': { key: 'wish', windup: { hop: 4 }, strike: { hold: 0.5 } },
+  'pb-320': { key: 'wish', stationaryPose: true, aimGesture: { pose: 'move', direction: 'D', phase: 0, reach: 0.08, holdUntil: 0.47, end: 0.66 }, windup: { lean: -0.14 }, strike: { low: 0.12, hold: 0.5 } },
   // ---- normal (batch 7F)
   // Explosion: body bleaches pale blue-white and trembles, hot orange-white orb engulfs torso, whiteout flash, growing cartoon cloud + blue-grey shockwave + shards.
   'pb-085': { key: 'explosion', pose: { windup: 'charge', release: 'special', holdKey: 0.58 }, windup: { tint: 0xd8ecff, shake: 2.0 }, strike: { hold: 0.58 } },
   // Self-Destruct: a long writhing charge as the scene darkens and white streaks are sucked in, the body whitens from the core, a fire blast and a burnt crater.
-  'pb-244': { key: 'selfDestruct', windup: { pump: { count: 4, amount: 0.22 }, shake: 1.4 }, strike: { hold: 0.6 }, dim: 0.7 },
+  'pb-244': { key: 'selfDestruct', pose: { windup: 'charge', release: 'special' }, windup: { yawCycles: 2, sheen: 1, squash: 0.27, pump: { count: 3, amount: 0.36 }, shake: 2.8 }, strike: { low: 0.32, hold: 0.6 }, dim: 0.7 },
   // Endeavor: crouched late orange glint, earthy clod-kicking sprint, clear rear-back, flat horizontal slam cleanly left of foe buried in jagged earth mound + black HS.
   'pb-082': { key: 'endeavor', pose: { windup: 'charge', release: 'melee', holdKey: 0.55 }, windup: { crouch: 0.24, hop: 8 }, dash: { low: 0.15, lean: 0.52 }, ready: { lean: -0.46, hop: 10 }, strike: { lean: 0.86, low: 0.34, hold: 0.42 }, after: { hop: 14, time: 0.18 }, target: { squash: 0.48 }, impactFrame: true, impactStyle: 'black' },
   // Spit Up: three swallowing pulses grow a cream blob, spat out as a white-blue orb, the recoil slides the body back.
@@ -376,11 +376,11 @@ export const PB_MOVE_BODY = Object.freeze({
   // Protect: a pale blue bell-shaped shield snaps over the body in one frame and holds.
   'pb-211': { key: 'protect', strike: { hold: 1.2 } },
   // Substitute: hands pushed forward, a pale green doll forms beside the body from a shadow and stays there.
-  'pb-280': { key: 'substitute', windup: { tint: 0x2a3040 }, strike: { lean: 0.2, hold: 1.4 } },
+  'pb-280': { key: 'substitute', stationaryPose: true, aimGesture: { pose: 'ranged', reach: 0.17, holdUntil: 1.28, end: 1.5 }, windup: { crouch: 0.15 }, strike: { lean: 0.16, hold: 1.4 } },
   // Double Team: brief dark silhouette flash, white ground orbit ring on g.under, 7 well-spaced figures whirl cleanly and snap back into one.
   'pb-058': { key: 'doubleTeam', pose: { windup: 'charge', release: 'special', holdKey: 0.92 }, windup: { tint: 0x262d3d, crouch: 0.08 }, strike: { hold: 0.94, clones: { count: 6, radius: 94, spin: 5.4 } } },
   // Sing: sways in place while pink and blue notes drift toward the foe, white rings pulse at the feet.
-  'pb-254': { key: 'sing', windup: { lean: -0.06 }, strike: { hold: 1.4 } },
+  'pb-254': { key: 'sing', stationaryPose: true, aimGesture: { pose: 'move', direction: 'D', phase: 0, reach: 0.10, holdUntil: 1.28, end: 1.5 }, windup: { lean: -0.12 }, strike: { hold: 1.4, sway: { every: 0.56, tilt: 0.15, shift: 3 } } },
   // ---- normal (batch 7G, status moves aimed at the foe)
   // Follow Me: a spotlight from above, a white glove wags a finger then beckons, a row of yellow arrows points from the foe to the user.
   'pb-110': { key: 'followMe', stationaryPose: true,
@@ -411,7 +411,7 @@ export const PB_MOVE_BODY = Object.freeze({
   // Supersonic: the body glows teal and pours out a horn-shaped train of teal ")" sound arcs that grow toward the foe.
   'pb-284': { key: 'supersonic', strike: { tint: 0x40e8d8, hold: 0.9 } },
   // Yawn: a lavender puff at the mouth, four growing crescent waves each carrying a purple Z roll over the foe.
-  'pb-323': { key: 'yawn', windup: { lean: -0.12 }, strike: { lean: -0.08, hold: 0.9 }, hideShotShadow: true },
+  'pb-323': { key: 'yawn', stationaryPose: true, pose: { windup: 'charge', release: 'ranged' }, windup: { back: 8, lean: -0.26, pump: { count: 1, amount: 0.28 } }, strike: { lean: 0.22, hold: 0.9 }, hideShotShadow: true },
   // ---- Grass Batch G1 (pb-033, pb-074, pb-083, pb-115, pb-120, pb-122, pb-150) ----
   'pb-033': { key: 'bulletSeed', pose: { windup: 'cast', release: 'cast' }, windup: { lean: 0.08 }, strike: { hold: 0.78, beat: { every: 0.14, amount: 0.11 } }, hideShotShadow: true },
   'pb-074': { key: 'drumBeating', pose: { windup: 'charge', release: 'cast' }, windup: { crouch: 0.14 }, strike: { hold: 0.72, beat: { every: 0.18, amount: 0.10 } }, impactFrame: true, impactStyle: 'black', hideShotShadow: true },
@@ -549,11 +549,12 @@ export const pbMoveBody = moveId => PB_MOVE_BODY[moveId] ?? pbTemplateBodyCue(PB
  */
 export function createPbMoveScripts(api) {
   const { spawnP, addHero, addDecal, rand } = api;
-  const px = api.px ?? createPixelBrushKit(api);
+  const px = api.px ?? createPixelBrushKit(api), sharedInk = api.sharedInk ?? null;
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const TAU = Math.PI * 2;
   const live = (life, draw, extra = {}) => addHero({ kind: 'PB_SCRIPT', life, draw, ...extra });
   const waterOrb = (g, x, y, r, alpha = 1) => {
-    if (!g || alpha <= 0.02 || r < 3) return;
+    if (!g || alpha <= 0.02 || r < 3 || sharedInk?.orb(g.top, x, y, r + 1, 0x4fb4f6, alpha)) return;
     px.disc(g.top, x, y, r + 2.5, 0x0b3a84, alpha * 0.94);
     px.disc(g.top, x, y, r, 0x2488ee, alpha * 0.88);
     px.disc(g.top, x - r * 0.2, y - r * 0.22, r * 0.62, 0x76d6ff, alpha * 0.9);
@@ -561,7 +562,7 @@ export function createPbMoveScripts(api) {
   };
   // Organic flaring 3D circular anime water splash crown: wide joined splash skirt + curving tapered arched water plumes & foam beads!
   const waterCrown = (g, x, fy, w, h, columns = 8, alpha = 1) => {
-    if (!g || alpha <= 0.02 || h < 8) return;
+    if (!g || alpha <= 0.02 || h < 8 || sharedInk?.crown(g.top, x, fy + 4, w, h, alpha)) return;
     const rx = w * 0.44, ry = w * 0.17;
     px.ring(g.under ?? g.top, x, fy + 2, rx * 1.15, 0x0b3a84, 0xc8f4ff, 0.9 * alpha, 5);
     // Low continuous splashing water collar joining the plumes around the base!
@@ -606,6 +607,7 @@ export function createPbMoveScripts(api) {
   const waterPuddle = (g, x, fy, rx, ry, alpha = 1, seed = 1) => {
     if (!g || alpha <= 0.02 || rx < 6) return;
     const floor = g.under ?? g.top;
+    if (sharedInk?.pool(floor, x, fy, rx * 1.25, 0x4aa8ee, alpha, seed)) return;
     const lobes = [
       [0, 0, 1.0, 1.0],
       [-0.58, -0.14, 0.64, 0.68],
@@ -646,22 +648,22 @@ export function createPbMoveScripts(api) {
   const ember = (x, y, vx, vy, size = 4, life = 0.32) => spawnP({ shape: 'px', x, y, vx, vy, size, size1: 1.5, pal: 'fire', add: true, life, drag: 0.9 });
   // A drawn ground ring: a flat ellipse outline under a body (the reference draws these as plain ellipses).
   const groundRing = (g, x, y, r, color, alpha, width = 3) => {
-    if (!g || alpha <= 0.02 || r < 2) return;
+    if (!g || alpha <= 0.02 || r < 2 || sharedInk?.ring(g, x, y, r, color, alpha)) return;
     g.ellipse(x, y, r, r * 0.42).stroke({ color, width, alpha });
   };
   // A jagged flame spike standing on the ground at (x, baseY).
   const flameSpike = (g, x, baseY, height, half, color, alpha, lean = 0) => {
-    if (!g || alpha <= 0.02 || height < 3) return;
+    if (!g || alpha <= 0.02 || height < 3 || sharedInk?.flame(g, x, baseY, height, color, alpha, lean)) return;
     g.poly([x - half, baseY, x - half * 0.55 + lean * 0.3, baseY - height * 0.45, x - half * 0.9 + lean * 0.6, baseY - height * 0.62,
       x + lean, baseY - height, x + half * 0.7 + lean * 0.6, baseY - height * 0.58, x + half * 0.4 + lean * 0.3, baseY - height * 0.4, x + half, baseY])
       .fill({ color, alpha });
   };
 
   // A four-point star, the "dizzy" stars over a struck head, pebbles left on the ground.
-  const star4 = (g, x, y, r, color, alpha) => { if (g && alpha > 0.02) g.poly([x, y - r, x + r * 0.28, y - r * 0.28, x + r, y, x + r * 0.28, y + r * 0.28, x, y + r, x - r * 0.28, y + r * 0.28, x - r, y, x - r * 0.28, y - r * 0.28]).fill({ color, alpha }); };
+  const star4 = (g, x, y, r, color, alpha) => { if (g && alpha > 0.02 && !sharedInk?.star(g, x, y, r, color, alpha)) g.poly([x, y - r, x + r * 0.28, y - r * 0.28, x + r, y, x + r * 0.28, y + r * 0.28, x, y + r, x - r * 0.28, y + r * 0.28, x - r, y, x - r * 0.28, y - r * 0.28]).fill({ color, alpha }); };
   // A solid flat ring band on the ground (one filled shape, no tiles).
   const bandRing = (g, x, y, r, thick, color, alpha, ry = 0.42) => {
-    if (!g || alpha <= 0.02 || r < 4) return;
+    if (!g || alpha <= 0.02 || r < 4 || (ry > 0.3 && ry < 0.56 && sharedInk?.ring(g, x, y, r, color, alpha))) return;
     const pts = [], n = 36, ri = Math.max(1, r - thick);
     for (let i = 0; i <= n; i++) { const a = (i / n) * TAU; pts.push(x + Math.cos(a) * r, y + Math.sin(a) * r * ry); }
     for (let i = n; i >= 0; i--) { const a = (i / n) * TAU; pts.push(x + Math.cos(a) * ri, y + Math.sin(a) * ri * ry); }
@@ -726,14 +728,14 @@ export function createPbMoveScripts(api) {
   };
   // A crescent slash: a curved blade of one colour, `tall` px high, bulging toward +dir.
   const crescent = (g, x, y, tall, dir, color, alpha, thick = 15) => {
-    if (!g || alpha <= 0.02) return;
+    if (!g || alpha <= 0.02 || sharedInk?.crescent(g, x, y, tall, dir, color, alpha)) return;
     const pts = [], inner = [];
     for (let i = 0; i <= 9; i++) { const a = (i / 9 - 0.5) * 2.4, r = tall * 0.5; pts.push(x + dir * Math.cos(a) * r * 0.78, y + Math.sin(a) * r); inner.unshift(x + dir * (Math.cos(a) * r * 0.78 - thick * Math.cos(a * 1.3)), y + Math.sin(a) * r); }
     g.poly([...pts, ...inner]).fill({ color, alpha });
   };
   // A jagged many-pointed burst.
   const spiky = (g, x, y, r, points, color, alpha, seed = 0) => {
-    if (!g || alpha <= 0.02) return;
+    if (!g || alpha <= 0.02 || sharedInk?.burst(g, x, y, r, color, alpha, seed)) return;
     const pts = [];
     for (let i = 0; i < points * 2; i++) { const a = (i / (points * 2)) * TAU + seed, rr = i % 2 ? r * (0.42 + 0.12 * Math.sin(seed * 3 + i)) : r * (0.85 + 0.2 * Math.sin(seed * 5 + i * 1.7)); pts.push(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.92); }
     g.poly(pts).fill({ color, alpha });
@@ -5249,7 +5251,7 @@ export function createPbMoveScripts(api) {
     // ------------------------------------------------------------------ Stone Edge (v2 api.px)
     stoneEdge: {
       stoneSpire(g, x, baseY, w, h, lean = 0, alpha = 1) {
-        if (!g || alpha <= 0.02 || h < 5) return;
+        if (!g || alpha <= 0.02 || h < 5 || sharedInk?.spire(g.top, x, baseY, w, h, lean, alpha)) return;
         const hw = w * 0.5;
         const tipX = x + lean, tipY = baseY - h;
         const pts = [x - hw, baseY, x - hw * 0.72 + lean * 0.35, baseY - h * 0.56, tipX, tipY, x + hw * 0.68 + lean * 0.42, baseY - h * 0.5, x + hw, baseY];
@@ -9489,7 +9491,9 @@ export function createPbMoveScripts(api) {
             const sx = at.x + dir * 18, sy = fy;
             this._st.start = { x: sx, y: sy };
             const stubL = 18 + 44 * p;
-            for (let r = 0; r < 3; r++) {
+            const early = rootRun(g, 'runner-s', p * 0.12, 0, sx + dir * 10, sy + 2, { flip: dir });
+            if (early && p > 0.5) rootRun(g, 'runner-s', (p - 0.5) * 0.2, 0, sx + dir * 38, sy + 3, { flip: -dir });
+            for (let r = 0; !early && r < 3; r++) {
               const pts = [];
               for (let i = 0; i <= 5; i++) {
                 const u = i / 5;
@@ -9515,7 +9519,14 @@ export function createPbMoveScripts(api) {
           // Rear root tips dramatically UPWARD diagonally just before slamming down (ref 2753ms)!
           const rear = distToFoe < 98 ? Math.min(1, (98 - distToFoe) / 56) : 0;
           const drawL = rear > 0.25 ? g.top : (g.under ?? g.top);
-          for (let r = 0; r < 3; r++) {
+          // The root runs under the soil and lifts it stretch by stretch; its head breaks out in front of the target.
+          const dash = 38, speed = Math.max(120, L / Math.max(0.05, h.age));
+          let drawn = false;
+          for (let d = 14, i = 0; d <= L; d += dash, i++) {
+            drawn = rootRun(g, 'runner', (L - d) / speed, 0, st.x + c * d, st.y + s2 * d + (i % 2) * 3, { flip: i % 2 ? -1 : 1, scale: 1.25 }) || drawn;
+          }
+          if (drawn && rear > 0) briar(g, 'briar-m', rear, 0, hd.x, hd.y + s2 * L + 3, { flip: dir });
+          for (let r = 0; !drawn && r < 3; r++) {
             const pts = [];
             for (let i = 0; i <= 12; i++) {
               const u = i / 12, d = L * u;
@@ -9541,6 +9552,16 @@ export function createPbMoveScripts(api) {
           const baseL = g.under ?? g.top;
           const back = h.age < 0.28 ? 0 : Math.min(1, (h.age - 0.28) / 0.18);
           const ex = x + (st.x - x) * back, ey = fy + (st.y - fy) * back;
+          const L = Math.hypot(x - st.x, fy - st.y), clumped = briar(g, 'briar-m', 1, back, x - 16, fy - 3, { layer: 'under' });
+          if (clumped) {
+            briar(g, 'briar-m', 1, back, x + 19, fy - 2, { layer: 'under', flip: -1 });
+            briar(g, 'briar-s', h.age / 0.1, back, x - 3, fy + 12, { layer: 'top' });
+            // Behind the blow the run sinks back from its head to its root.
+            if (back < 1) for (let d = 14, i = 0; d <= L - 20; d += 38, i++) {
+              rootRun(g, 'runner', 1, clamp01((back * 1.3 - (1 - d / L)) * 3), st.x + (x - st.x) * d / L, st.y + (fy - st.y) * d / L + (i % 2) * 3, { flip: i % 2 ? -1 : 1, scale: 1.25 });
+            }
+            return;
+          }
           this.drawRootStrand(baseL, [[st.x, st.y], [ex, ey]], 7.0, 1, 1);
           if (back < 0.15) {
             const ca = 1 - back / 0.15;
@@ -9564,6 +9585,7 @@ export function createPbMoveScripts(api) {
           for (let i = 0; i < 8; i++) {
             const u = (i + 0.5) / 8;
             const cx = st.x + (x - st.x) * u, cy = st.y + (fy - st.y) * u;
+            if (rootRun(g, 'runner-s', 1, 1, cx, cy + (i % 2) * 3, { flip: i % 2 ? -1 : 1, alpha: f })) continue;
             baseL.ellipse(cx, cy, 10.5, 5.2).fill({ color: 0x2c241e, alpha: 0.90 * f });
             baseL.rect(Math.round(cx - 7), Math.round(cy - 6), 5, 4).fill({ color: 0x5a4a3c, alpha: 0.92 * f });
             baseL.rect(Math.round(cx + 2), Math.round(cy - 5), 5, 4).fill({ color: 0x6e5c4a, alpha: 0.92 * f });
@@ -9745,6 +9767,7 @@ export function createPbMoveScripts(api) {
             const cnt = Math.floor(t * 10);
             for (let i = 0; i < cnt; i++) {
               const u = (i + 0.5) / 10;
+              if (rootRun(g, 'runner-s', (t * 10 - i) * 0.05, 0, at.x + (ex - at.x) * u, fy + (ey - fy) * u + (i % 2) * 4, { flip: i % 2 ? -1 : 1, scale: 0.8 })) continue;
               baseL.rect(Math.round(at.x + (ex - at.x) * u - 3), Math.round(fy + (ey - fy) * u - 2), 6, 4).fill({ color: 0x362e32, alpha: 0.88 });
             }
           }
@@ -9763,18 +9786,32 @@ export function createPbMoveScripts(api) {
           // Ground pebble conduction line on g.under!
           for (let i = 0; i < 10; i++) {
             const u = (i + 0.5) / 10;
+            if (rootRun(g, 'runner-s', 1, clamp01((h.age - 0.5) * 2 - (1 - u) * 0.6), sx + (ex - sx) * u, sy + (ey - sy) * u + (i % 2) * 4, { flip: i % 2 ? -1 : 1, scale: 0.8, alpha: fade })) continue;
             baseL.rect(Math.round(sx + (ex - sx) * u - 3), Math.round(sy + (ey - sy) * u - 2), 6, 4).fill({ color: 0x362e32, alpha: 0.82 * fade });
           }
           const fin = this._final;
           const retract = fin == null ? 0 : Math.max(0, Math.min(1, (h.age - fin - 0.36) / 0.24));
+          // Each clump breaks out where it hits and snaps in the wind-down; the last blow throws the giant one up in the middle.
+          let clumps = 0;
+          for (const r of [...this._roots].sort((a, b) => a.y - b.y)) {
+            const a = h.age - r.born, giant = r.mid && fin != null;
+            if (a < 0) continue;
+            const sway = a < 0.24 ? Math.sin((a / 0.24) * Math.PI) * 0.1 * r.bend : 0;
+            const drawn = giant
+              ? [-1, 1, 0].every(side => briar(g, 'briar-l', (h.age - fin) / 0.12, retract, r.x + side * 46, r.y + (side ? 1 : 6), { flip: side || r.bend, alpha: fade, scale: side ? 1.35 : 2 }))
+              : briar(g, 'briar-l', a / 0.13, retract, r.x, r.y + 3, { flip: r.bend, rotation: sway, scale: r.h > 120 ? 1.5 : 1.35, alpha: fade });
+            if (!drawn) break;
+            clumps++;
+            if (a < 0.22) px.puff(baseL, r.x, r.y - 4, 18 + 8 * (a / 0.22), 0x9a8a72, 0.7 * (1 - a / 0.22));
+          }
           // Dark toothed ground craters cleanly on g.under!
-          for (const r of this._roots) {
+          if (!clumps) for (const r of this._roots) {
             const cf = retract < 1 ? 1 : Math.max(0.32, 1 - (h.age - fin - 0.60) / 1.4) * fade;
             baseL.poly([r.x - 28, r.y, r.x - 16, r.y - 8, r.x - 6, r.y - 2, r.x + 4, r.y - 9, r.x + 16, r.y - 2, r.x + 28, r.y, r.x + 14, r.y + 9, r.x - 14, r.y + 9])
               .fill({ color: 0x1e1818, alpha: 0.92 * cf });
           }
           // Thorny brown woody trunks erupting & whipping inward; giant central trunk skyrockets on final beat!
-          for (const r of this._roots) {
+          if (!clumps) for (const r of this._roots) {
             const a = h.age - r.born; if (a < 0) continue;
             const up = Math.min(1, a / 0.11);
             const shoot = r.mid && fin != null ? Math.min(1, Math.max(0, (h.age - fin) / 0.09)) : 0;
@@ -10056,7 +10093,7 @@ export function createPbMoveScripts(api) {
           const baseL = g.under ?? g.top;
           const fy = (at.footY ?? (at.y + 22)) + 2;
           baseL.ellipse(at.x, fy, 20 + 28 * t, 14 + 18 * t).stroke({ color: 0x58e846, width: 2.6, alpha: 0.78 * (0.4 + 0.6 * t) });
-          this.drawRoots(baseL, at.x, fy, 0.24 + 0.34 * t, 0x201006, 0x7e4c20, 0xb6783c, 0.96, h.age, false);
+          if (!rootRing(g, at.x, fy, 0.6 * t, 0)) this.drawRoots(baseL, at.x, fy, 0.24 + 0.34 * t, 0x201006, 0x7e4c20, 0xb6783c, 0.96, h.age, false);
           if (Math.floor(h.age / 0.05) !== h.b) {
             h.b = Math.floor(h.age / 0.05);
             pebbles(at.x, fy, 5, 42, [108, 76, 46], 0.38, 3.6);
@@ -10075,13 +10112,14 @@ export function createPbMoveScripts(api) {
           if (h.x === undefined) return;
           const grow = 0.58 + 0.42 * Math.min(1, h.age / 0.28);
           const f = h.age < 3.8 ? 1 : Math.max(0, 1 - (h.age - 3.8) / 0.4);
-          if (h.age > 0.34) {
+          const ringed = at && rootRing(g, at.x, (at.footY ?? (at.y + 22)) + 2, 0.6 + h.age * 2, h.age < 3.8 ? 0 : (h.age - 3.8) / 0.4);
+          if (!ringed && h.age > 0.34) {
             this.drawRoots(baseL, h.x, h.y, 1.03, 0x746c60, 0x948c80, null, 0.42 * f, 0, false);
           }
           if (at) {
             const fy = (at.footY ?? (at.y + 22)) + 2;
             // 1) True 360-degree crooked branching brown roots + dark ground-entry cracks on g.under!
-            this.drawRoots(baseL, at.x, fy, grow, 0x201006, 0x824e22, 0xbe7e40, 0.98 * f, h.age, true);
+            if (!ringed) this.drawRoots(baseL, at.x, fy, grow, 0x201006, 0x824e22, 0xbe7e40, 0.98 * f, h.age, true);
             // 2) Prominent tan-brown soil eruption puffs & plant vitality flash on 0.00-0.36s (ref 868ms)!
             if (h.age < 0.36) {
               const df = 1 - h.age / 0.36;
@@ -10383,7 +10421,7 @@ export function createPbMoveScripts(api) {
               const py0 = (fo.y - 8) + ((at.y - 8) - (fo.y - 8)) * u - Math.sin(u * Math.PI) * 38;
               pts.push([px0, py0]);
             }
-            for (let i = 1; i < pts.length; i++) {
+            if (!sharedInk?.limb(g.top, pts, 0.7, { alpha: vf })) for (let i = 1; i < pts.length; i++) {
               const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
               g.top.moveTo(ax, ay).lineTo(bx, by).stroke({ color: 0x165214, width: 7.4, alpha: 0.96 * vf });
               g.top.moveTo(ax, ay).lineTo(bx, by).stroke({ color: 0x5ee644, width: 4.2, alpha: 0.98 * vf });
@@ -10392,6 +10430,7 @@ export function createPbMoveScripts(api) {
             for (let idx = 0; idx < 3; idx++) {
               const [nx, ny] = pts[3 + idx * 4];
               const pulse = 0.55 + 0.45 * Math.sin(h.age * 16 - idx * 1.4);
+              if (sharedInk?.orb(g.top, nx, ny, 8 + 5 * pulse, 0xff86c0, vf)) { sharedInk.star(g.top, nx, ny, 5 + 4 * pulse, 0xfff0f8, vf); continue; }
               if (g.add) g.add.circle(nx, ny, 10 + 6 * pulse).fill({ color: 0xff7ac4, alpha: 0.42 * pulse * vf });
               g.top.circle(nx, ny, 5.2).fill({ color: 0xe0284c, alpha: 0.98 * vf }).stroke({ color: 0xfff0f6, width: 1.5, alpha: 0.9 * vf });
             }
@@ -10672,7 +10711,7 @@ export function createPbMoveScripts(api) {
       hit({ final }) { if (final && this._fin == null) this._fin = this._clock ?? 0; }
     },
 
-    ...createPbFoliageScripts(live),
+    ...createPbFoliageScripts(live, sharedInk),
 
     // ------------------------------------------------------------------ Seed Bomb (pb-242, Grass G3)
     // Ref grass_SeedBomb_2.jpg: 4 low-arc lobbed green seeds (4th larger & darker forest green) -> hits 1-3 pop crisp
@@ -10929,10 +10968,19 @@ export function createPbMoveScripts(api) {
           cx + w * 0.92, cy - topH * 0.45,
           cx + w * 0.92, cy + botH
         ];
-        g.top.poly(dome)
+        // The panel is a wall of green vines standing in front of the body, bowed the same way as the woody rim.
+        const strand = (x0, y0, xm, ym, x1, y1) => Array.from({ length: 9 }, (_, i) => {
+          const u = i / 8, v = 1 - u;
+          return [cx + dir * w * (v * v * x0 + 2 * v * u * xm + u * u * x1), cy + (v * v * y0 + 2 * v * u * ym + u * u * y1)];
+        });
+        const woven = sharedInk?.limb(g.top, strand(0.72, botH, 1.05, -topH * 0.1, 0.4, -topH * 0.86), 0.85, { alpha });
+        if (woven) {
+          sharedInk.limb(g.top, strand(0.34, botH, 0.72, -topH * 0.1, 0.02, -topH * 0.92), 0.85, { alpha });
+          sharedInk.limb(g.top, strand(-0.02, botH * 0.9, 0.36, -topH * 0.1, -0.32, -topH * 0.88), 0.7, { alpha });
+        } else g.top.poly(dome)
           .fill({ color: 0x8ef5ba, alpha: (0.34 + 0.24 * flashAmt) * alpha })
           .stroke({ color: 0xe6fff0, width: 2.6, alpha: 0.88 * alpha });
-        if (g.add) g.add.poly(dome).fill({ color: 0xc8ffe4, alpha: (0.18 + 0.28 * flashAmt) * alpha });
+        if (g.add && (!woven || flashAmt > 0.05)) g.add.poly(dome).fill({ color: 0xc8ffe4, alpha: (0.18 + 0.28 * flashAmt) * alpha });
         // 2) Bold curved woody-tan/ochre bramble vine arch crowning top & sweeping down the front face (high contrast over green turf)!
         const archPts = [];
         const segs = 12;
@@ -10955,7 +11003,7 @@ export function createPbMoveScripts(api) {
           archPts.push([ax, ay, nx / nl, ny / nl]);
         }
         // Thick gnarled woody-tan bramble vine body with bold dark-brown pixel outline!
-        for (let i = 1; i < archPts.length; i++) {
+        if (!sharedInk?.limb(g.top, archPts, 0.9 * Math.max(0.5, open), { wood: true, alpha })) for (let i = 1; i < archPts.length; i++) {
           const [x1, y1] = archPts[i - 1], [x2, y2] = archPts[i];
           g.top.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0x2c1d0a, width: 12.5 * open, alpha: 0.98 * alpha });
           g.top.moveTo(x1, y1).lineTo(x2, y2).stroke({ color: 0xc29e52, width: 7.5 * open, alpha: 0.98 * alpha });
@@ -11126,6 +11174,7 @@ export function createPbMoveScripts(api) {
         }
       },
       drawBough(g, pts, w0, w1, alpha) {
+        if (sharedInk?.limb(g, pts, w0 > 10 ? 0.95 : 0.65, { wood: true, alpha })) return;
         for (let i = 1; i < pts.length; i++) {
           const u = i / (pts.length - 1);
           const w = w0 + (w1 - w0) * u;
@@ -12245,7 +12294,7 @@ export function createPbMoveScripts(api) {
           const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
           const pulse = 1 + 0.08 * Math.sin(h.age * 48);
           const hw0 = 15 * taper * pulse, hw1 = 27 * taper * pulse;
-          if (!g.part?.("estuary", "pressure-stream", (h.age * 4) % 1, mx, my, {rotation: Math.atan2(dy, dx), scaleX: len / 90, scaleY: hw1 / 11, alpha: taper})) {
+          if (!drawStream(g.part, mx, my, ex, ey, h.age, hw0, hw1, taper)) {
             // Deep-navy cel outline -> vivid azure body -> bright cyan inner band -> pure white core!
             g.top.poly([mx + nx * (hw0 + 4), my + ny * (hw0 + 4), ex + nx * (hw1 + 4), ey + ny * (hw1 + 4), ex - nx * (hw1 + 4), ey - ny * (hw1 + 4), mx - nx * (hw0 + 4), my - ny * (hw0 + 4)])
               .fill({ color: 0x0b3a84, alpha: 0.94 * taper });
@@ -12319,7 +12368,7 @@ export function createPbMoveScripts(api) {
           if (len < 10) { if (h.age >= 0.92) this._active = false; return; }
           const pulse = 1 + .08 * Math.sin(h.age * 52);
           drawWaterJet(g.top, sx, sy, ex, ey, h.age, 6 * (1 - detach * .4),
-            21 * pulse * (1 - detach * .25), false, extend < 1);
+            21 * pulse * (1 - detach * .25), false, extend < 1, g.part);
           if (detach < .05) waterOrb(g, sx, sy, 9 * pulse);
           if (!g.part?.("estuary", "impact-spray", (h.age * 5) % 1, ex, ey,
             {rotation: Math.atan2(ey - sy, ex - sx) + Math.PI / 2, scale: 1.12, alpha: 1 - detach}))
@@ -13373,7 +13422,7 @@ export function createPbMoveScripts(api) {
             const floorY = q => startFy + (targetFy - startFy) * q + 3;
             baseL.moveTo(sx, floorY(detach)).lineTo(ex, floorY(extend)).stroke({ color: 0x162c35, width: 11, alpha: .3 * (1 - detach) });
             drawWaterJet(g.top, sx, sy, ex, ey, h.age, 9 * (1 - detach * .18),
-              14 * (1 - detach * .18), true, extend < .96);
+              14 * (1 - detach * .18), true, extend < .96, g.part);
             // Big spiky cyan-white starburst muzzle flare at mouth while connected!
             if (detach < 0.05) {
               px.burst(g.top, sx, sy, 21 + 4 * Math.sin(h.age * 40), 7, 0x36a4ff, 0xffffff, 0.98, h.seed);

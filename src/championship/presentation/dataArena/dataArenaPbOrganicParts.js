@@ -35,6 +35,38 @@ export function blossomFall(g,x,y,t,scale=1) {
   }
 }
 
+// Thorny roots breaking out of the ground: the soil heaves, shoots come up, the clump stands, then it snaps and
+// falls back as clods. `grow` runs the first three drawings, `broken` the last three.
+export function briar(g, clip, grow, broken, x, y, options) {
+  const frame = broken > 0 ? 3 + Math.min(2, Math.floor(clamp(broken) * 3)) : Math.min(2, Math.floor(clamp(grow) * 3));
+  return !!g.part?.('undergrowth', clip, (frame + 0.5) / 6, Math.round(x), Math.round(y), options);
+}
+
+// One stretch of a root running under the soil. `since` is the seconds since its tip passed.
+export function rootRun(g, clip, since, spent, x, y, options) {
+  const frame = spent > 0 ? (spent < 0.5 ? 4 : 5) : since < 0.04 ? 0 : since < 0.08 ? 1 : since < 0.12 ? 2 : 3;
+  return !!g.part?.('undergrowth', clip, (frame + 0.5) / 6, Math.round(x), Math.round(y), { layer: 'under', ...options });
+}
+
+// Ingrain: eight roots creep out from under the feet and take hold of the ground, then draw back in.
+// Each is [direction x, direction y, length, which way its twigs bend].
+const ROOT_SPOKES = [
+  [0.18, -0.94, 0.78, -1], [0.66, -0.74, 0.86, -1], [-0.68, -0.72, 0.88, 1], [0.98, -0.05, 1.05, -1],
+  [-0.98, 0.06, 1.06, 1], [0.80, 0.58, 0.95, 1], [-0.78, 0.62, 0.96, -1], [-0.14, 0.96, 0.82, 1]
+];
+export function rootRing(g, x, y, grow, broken, alpha = 1) {
+  const reach = broken > 0 ? 1 - clamp(broken) : clamp(grow);
+  const phase = (Math.min(11, Math.floor(reach * 12)) + 0.5) / 12;
+  let drawn = false;
+  for (const [dx, dy, length, bend] of ROOT_SPOKES) {
+    const flat = dy * 0.74, angle = Math.atan2(flat, dx), scale = 1.6 * Math.max(0.62, length * Math.hypot(dx, flat));
+    const start = 28 * scale - 4;
+    drawn = !!g.part?.('seeds', 'creeping-root', phase, Math.round(x + Math.cos(angle) * start), Math.round(y + Math.sin(angle) * start),
+      { layer: 'under', rotation: angle, scaleX: scale, scaleY: scale * bend, tint: 0xd69668, alpha }) || drawn;
+  }
+  return drawn;
+}
+
 export function groundRoots(g,fo,source,age,alpha) {
   const ground=fo.footY ?? fo.y+22;
   const angle=source ? Math.atan2(ground-(source.footY??source.y+22),fo.x-source.x) : 0;

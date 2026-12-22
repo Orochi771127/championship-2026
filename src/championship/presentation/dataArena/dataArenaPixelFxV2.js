@@ -16,6 +16,7 @@ import { bindTarget, characterAccent, createDarkEffects, createDragonEffects, cr
 //  - Presentation only: zero simulation, timing, damage, or RNG authority side effects.
 
 import { createPbPartLibrary } from "./dataArenaPbPartLibrary.js";
+import { createPbSharedInk } from "./dataArenaPbSharedInk.js";
 import { createPbPixelBrush } from "./dataArenaPbPixelBrush.js";
 import { voltTwitch } from "./dataArenaVoltPixelArt.js";
 import { BATTLE_FX_PALETTES } from "../battleFx/battleFxPalettes.js";
@@ -381,7 +382,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   const beamConduitGfx = makeGfx(front, "pixelfx v2 beam conduits", "add");
 
   const layers = { decalsGfx, groundGfx, depthGfx, topGfx, topAddGfx, beamConduitGfx };
-  const pixelLayers = Object.fromEntries(Object.entries(layers).map(([key, g]) => [key, createPbPixelBrush(g)]));
+  const pixelLayers = Object.fromEntries(Object.entries(layers).map(([key, g]) => [key, createPbPixelBrush(g, { oval: (...args) => sharedInk.oval(...args) })]));
   let pixelMove = false;
   function inMoveStyle(pixel, draw) {
     const previous = pixelMove;
@@ -390,6 +391,8 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   }
 
   const parts = createPbPartLibrary(PIXI, ground, front);
+  const sideOf = (...keys) => [layers, pixelLayers].flatMap((set) => keys.map((key) => set[key]));
+  const sharedInk = createPbSharedInk({ draw: parts.draw, ready: parts.ready, under: sideOf("decalsGfx", "groundGfx"), top: sideOf("depthGfx", "topGfx", "topAddGfx") });
   const particles = [];
   const decals = [];
   const spires = [];
@@ -403,6 +406,9 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
 
   let holdMs = 0;
   let lastRingAt = 0;
+  const DUST = [[0, [226, 208, 172], 0.62], [0.55, [196, 172, 132], 0.5], [1, [160, 136, 100], 0.12]];
+  const SOIL = [[0, [150, 112, 70], 1], [0.75, [118, 84, 52], 0.95], [1, [96, 68, 42], 0]];
+  const CHILL = [[0, [226, 246, 255], 0.6], [0.6, [176, 222, 244], 0.46], [1, [150, 200, 232], 0.1]];
   let seedCounter = 1;
   const rand = () => {
     seedCounter = (seedCounter * 1664525 + 1013904223) >>> 0;
@@ -478,9 +484,9 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   // PB Ranked 10-elemental volumetric hit-burst preset (ZERO empty wireframe rings!)
   let fxClock = 0, pendingUlt = null;
   // Move-by-move scripts + pixel-snapped brush kit + 14 declarative PB templates (2026-11-27).
-  const px = createPixelBrushKit({ spawnP, addHero, addDecal, rand });
-  const pbScripts = createPbMoveScripts({ spawnP, addHero, addDecal, rand, puff: drawPixelPuff, px });
-  const pbTemplateEngine = createPbTemplateEngine({ spawnP, addHero, addDecal, rand, reducedMotion }, px);
+  const px = createPixelBrushKit({ spawnP, addHero, addDecal, rand, sharedInk });
+  const pbScripts = createPbMoveScripts({ spawnP, addHero, addDecal, rand, puff: drawPixelPuff, px, sharedInk });
+  const pbTemplateEngine = createPbTemplateEngine({ spawnP, addHero, addDecal, rand, reducedMotion, sharedInk }, px);
   const pbTemplateScripts = pbTemplateEngine.compileAll(PB_DECLARATIVE_MOVES);
   const firebirdEffect = createFirebirdEffect(inkLive);
   const firebirdReady = (id, species) => usesFirebird(id,species) && parts.ready(id);
@@ -1001,6 +1007,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       const col = sampleStops(stops, t * 0.72);
       const colHot = sampleStops(stops, t * 0.3);
       const count = quality === "low" ? 9 : 14;
+      if (h.pixel && sharedInk.blast(topGfx, topAddGfx, h, t, curR, col.hex, colHot.hex, hex.main)) return;
       if (topGfx) {
         // Dense central billowing plumes
         for (let c = 0; c < 5; c++) {
@@ -1141,6 +1148,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     if (sz <= 0.4) return;
     const x = p.x, y = p.y - p.z;
     const hex = col.hex;
+    if (p.pixel && sharedInk.particle(gfx, p, x, y, hex, alpha, sz)) return;
 
     switch (p.shape) {
       case "px": {
@@ -1329,7 +1337,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     const rem = d.life - d.age;
     const fade = rem < 0.9 ? clamp(rem / 0.9, 0, 1) : 1;
     const a = 0.48 * fade;
-    if (a <= 0.015) return;
+    if (a <= 0.015 || (d.pixel && sharedInk.decal(gfx, d, a))) return;
     if (d.kind === "crack") {
       const rays = 7;
       for (let i = 0; i < rays; i++) {
@@ -2008,21 +2016,54 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       lastRingAt = now;
       const r = (tint >> 16) & 255, g = (tint >> 8) & 255, b = tint & 255;
       const stops = [[0, [255, 255, 255], 0.96], [0.45, [r, g, b], 0.82], [1, [r, g, b], 0]];
-      spawnP({ shape: "star", x, y, size: clamp(radius * 0.34, 12, 26), size1: 3, stops, add: true, life: 0.22 });
+      spawnP({ pixel: true, shape: "star", x, y, size: clamp(radius * 0.34, 12, 26), size1: 3, stops, add: true, life: 0.22 });
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * TAU + rand() * 0.3;
-        spawnP({ shape: "streak", x, y, vx: Math.cos(a) * 165, vy: Math.sin(a) * 120, size: 4.5, size1: 1, stops, add: true, life: 0.22 });
+        spawnP({ pixel: true, shape: "streak", x, y, vx: Math.cos(a) * 165, vy: Math.sin(a) * 120, size: 4.5, size1: 1, stops, add: true, life: 0.22 });
       }
+      return true;
+    },
+
+    // What every blow shares, whichever move it came from. Each returns false when the drawn pack is not in, and the
+    // scene then keeps its old marks.
+    /** Dust kicked up behind a body that slides from a blow or runs in a dash. */
+    footDust({ x, y, dx = 1, dy = 0, dash = false }) {
+      if (!sharedInk.on()) return false;
+      if (!dash && rand() < 0.5) return true; // a slide asks every other frame: half of that reads as dust, all of it as rubble
+      const side = rand() < 0.5 ? -1 : 1, wide = 3 + rand() * 5;
+      spawnP({ pixel: true, layer: "ground", shape: "pxpuff", x: x - dy * wide * side, y: y + dx * wide * side * 0.5, vx: -dx * 34 + (rand() - 0.5) * 16, vy: -dy * 20 - 12,
+        size: dash ? 7 : 8, size1: dash ? 11 : 13, stops: DUST, life: 0.3 + rand() * 0.14 });
+      if (rand() < 0.22) spawnP({ pixel: true, shape: "px", x, y, z: 2, vx: -dx * 70 + (rand() - 0.5) * 60, vy: (rand() - 0.5) * 40, vz: 70 + rand() * 50, gravity: 320, size: 3.6, stops: SOIL, life: 0.4 });
+      return true;
+    },
+    /** The ring of dust a falling or leaping body throws out. */
+    landDust({ x, y, radius = 40 }) {
+      if (!sharedInk.on()) return false;
+      const count = reducedMotion ? 5 : 7;
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * TAU + rand() * 0.4, c = Math.cos(a), s = Math.sin(a);
+        spawnP({ pixel: true, layer: s > 0.2 ? "top" : "ground", shape: "pxpuff", x: x + c * 14, y: y + s * 7, vx: c * radius * 4.6, vy: s * radius * 2.2 - 8, drag: 0.88,
+          size: 8, size1: 13, stops: DUST, life: 0.36 + rand() * 0.14 });
+        if (i % 3 === 0) spawnP({ pixel: true, shape: "px", x, y, z: 2, vx: c * radius * 2.6, vy: s * radius * 1.3, vz: 90 + rand() * 60, gravity: 340, size: 4.2, stops: SOIL, life: 0.46 });
+      }
+      return true;
+    },
+    /** Cold mist round the feet of a slowed body. */
+    chillMist({ x, y }) {
+      if (!sharedInk.on()) return false;
+      const a = rand() * TAU, c = Math.cos(a), s = Math.sin(a);
+      spawnP({ pixel: true, layer: s > 0 ? "top" : "ground", shape: "pxpuff", x: x + c * 22, y: y + s * 8 + 2, vx: -s * 20, vy: -7, size: 10, size1: 15, stops: CHILL, life: 0.7 + rand() * 0.2 });
+      if (rand() < 0.5) spawnP({ pixel: true, shape: "glow", x: x + (rand() - 0.5) * 34, y: y - 14 - rand() * 34, vy: 16, size: 3, size1: 5, stops: CHILL, life: 0.5 });
       return true;
     },
 
     drawsShots: () => true,
 
     /** Organic multi-lobe low-alpha ground puddles + subtle rising ambient particles (ZERO harsh outer stroked circle!). */
-    syncPuddles(puddles = []) {
+    syncPuddles(puddles = [], drawnByField = null) {
       const seen = new Set();
       for (const p of puddles) {
-        if (!p || p.done) continue;
+        if (!p || p.done || drawnByField?.(p)) continue;
         seen.add(p.id);
         const cfg = PUDDLE_CONFIG[p.kind] ?? PUDDLE_CONFIG.WATER_PUDDLE;
         let entry = livePuddles.get(p.id);
@@ -2041,6 +2082,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     update(dtMs) {
       parts.beginFrame();
       const dt = Math.min(0.1, (dtMs || 0) / 1000);
+      sharedInk.tick(dt);
       fxClock += dt;
       if (holdMs > 0) holdMs = Math.max(0, holdMs - (dtMs || 0));
       const stepDt = holdMs > 0 ? 0 : dt;
@@ -2320,7 +2362,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     moveArt: (moveId, speciesId = null) => Object.freeze({ own: Boolean(scriptFor(moveId, speciesId)), ready: parts.packsOf(moveId).every(pack => parts.ready(pack)), packs: parts.packsOf(moveId) }),
     getDiagnostics: () => Object.freeze({
       ...stats,
-      libraryDraws: parts.drawCount(),
+      libraryDraws: parts.drawCount(), ownLibraryDraws: parts.ownDrawCount(),
       libraryMisses: parts.misses(),
       particles: particles.length,
       heroes: heroEffects.length,
