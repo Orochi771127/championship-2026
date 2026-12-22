@@ -400,7 +400,8 @@ def floodlight(M, nx, ny, h=2.9, heads=(3, 2), rot=0.0, pool=3.0, post='steel', 
             b.box(x, 0, z - 0.10, (0.225, 0.12, 0.205), M['steel'], bev=0.03, seg=2)
             b.part = GLOW; b.box(x, -0.066, z - 0.08, (0.175, 0.012, 0.160), M['lamp'], bev=0.004, vary=0); b.part = STATIC
     b.frame = base
-    light(nx + dx, ny + dy, pool, '#ffe9bd', 0.95, h, 1.1)
+    light(nx + dx, ny + dy, pool, '#ffe9bd', 0.95, h, 0)                    # what it lights on the ground ...
+    light(nx, ny, 0.4, '#ffe9bd', 0.95, h + 0.1 + (d - 1) * 0.115, 0.7 + 0.2 * max(w, d))   # ... and the shine around the lamps themselves
 
 
 BASE = dict(
@@ -560,13 +561,14 @@ def digits(text, x, y, z, a=0.055, t=0.020, gap=0.19, mat=None):
 
 
 # ---- preview ------------------------------------------------------------------------------------------------
-def stand(M, mx, my, rot, x0, x1, colours, rows=3, boards=True):
-    """Poured steps with single seats, a rail behind and lit boards in front, on the inside of an outer edge."""
+def stand(M, mx, my, rot, x0, x1, colours, rows=3, boards=True, front=None):
+    """Poured steps with single seats, a rail behind and lit boards in front, on the inside of an outer edge.
+    `front` = the ends of the lowest row when it leaves room to walk past."""
     B = kit.B
     edge_at(mx, my, rot, 0.10); dep = 0.36
-    w = x1 - x0; c = (x0 + x1) / 2
+    front = front or (x0, x1)
     for r in range(rows):
-        y = -dep * (rows - r - 0.5) ; z = 0.14 + 0.21 * r
+        y = -dep * (rows - r - 0.5) ; z = 0.14 + 0.21 * r; a, b = (x0, x1) if r else front; w = b - a; c = (a + b) / 2
         B.box(c, y, 0, (w, dep + 0.01, z), M['concrete' if r % 2 else 'concrete2'], bev=0.012, vary=0.03)
         B.box(c, y - dep / 2 + 0.03, z, (w, 0.05, 0.012), M['mustard'], bev=0.003, vary=0)
         m = int((w - 0.16) / 0.245)
@@ -577,10 +579,12 @@ def stand(M, mx, my, rot, x0, x1, colours, rows=3, boards=True):
             col = M[colours[(k // 2 + r) % len(colours)]]
             B.box(x, y - 0.01, z + 0.055, (0.205, 0.17, 0.034), col, bev=0.012, vary=0.05); B.box(x, y + 0.095, z + 0.065, (0.205, 0.032, 0.19), col, rot=(math.radians(-10), 0, 0), bev=0.012, vary=0.05)
             B.box(x, y + 0.02, z, (0.05, 0.10, 0.06), M['steel'], bev=0)
+    w = x1 - x0; c = (x0 + x1) / 2
     B.box(c, 0.02, 0, (w + 0.10, 0.07, 1.02), M['concrete2'], bev=0.015)
     B.tube([(x0 - 0.02, 0.02, 1.02), (x0 - 0.02, 0.02, 1.20), (x1 + 0.02, 0.02, 1.20), (x1 + 0.02, 0.02, 1.02)], 0.018, M['chrome'], 6)
-    for s, x in ((-1, x0 - 0.03), (1, x1 + 0.03)):
-        B.prism([(x - 0.03, -dep * rows), (x + 0.03, -dep * rows), (x + 0.03, 0.0), (x - 0.03, 0.0)], 0, 0.30, M['concrete2'])
+    for s, whole, low in ((-1, x0, front[0]), (1, x1, front[1])):
+        for x, y0, y1 in ((whole + s * 0.03, -dep * rows, 0.0),) if whole == low else ((whole + s * 0.03, -dep * (rows - 1), 0.0), (low + s * 0.03, -dep * rows, -dep * (rows - 1))):
+            B.prism([(x - 0.03, y0), (x + 0.03, y0), (x + 0.03, y1), (x - 0.03, y1)], 0, 0.30, M['concrete2'])
     yb_ = -dep * rows - 0.10
     if not boards:
         return

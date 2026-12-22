@@ -59,6 +59,9 @@ export const RANCH_CAGE_MOTIONS = Object.freeze({
   bulb(part, t, out, power, kick) { out.show = true; out.scale = 1 + .06 * Math.max(power, kick) * (.6 + .4 * Math.sin(t * 9 + part.order)); },
   // The bank fills while somebody runs, cell by cell, and drains back to its usual level.
   cell(part, t, out, power) { out.show = part.level < (part.full ?? 5) + (5 - (part.full ?? 5)) * power || (power > .02 && part.level < 1 + ((t * 5 + part.bank) % 5)); },
+  // A flag turns about its pole in the wind; a flame is never the same height twice.
+  flag(part, t, out) { const w = t * 1.9 + part.order * 1.3; out.ay = 1; out.angle = .17 * Math.sin(w) + .06 * Math.sin(w * 2.7); },
+  flame(part, t, out, power, kick) { out.ay = 1; out.angle = .5 * Math.sin(t * 1.3); out.scale = 1 + .07 * Math.sin(t * 11) + .05 * Math.sin(t * 17.3) + .3 * ease(kick); },
   beacon(part, t, out) { out.ay = 1; out.angle = t * 3; out.show = true; }
 });
 export const isRanchCageMotion = kind => Object.hasOwn(RANCH_CAGE_MOTIONS, kind);

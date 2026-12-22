@@ -10,7 +10,7 @@
 import { BATTLE_CHARACTER_PROFILES, BATTLE_SPECIES_ENTITIES } from '../../data/championship/battleCharacterProfiles.js';
 import { battleSequenceTicks } from '../presentation/characterAnimationTimeline.js';
 
-const Q12 = 4096, NEAR_Q12 = 6 * Q12, STRIKE_SHARE = .36, SETTLE_FRAMES = 12, LUNGE = 8;
+const Q12 = 4096, NEAR_Q12 = 6 * Q12, STRIKE_SHARE = .36, SETTLE_FRAMES = 12, LUNGE = 8, RUN = 1.15;
 
 // Stations are native pixels inside the cage's own map, on walkable floor; `face` 1 looks right, 0 looks left. `mount`
 // [x, y, lift] is where the partner is DRAWN while it uses the thing (up on a belt, in a saddle): the partner itself
@@ -19,9 +19,27 @@ const spot = (x, y, face, mount = null) => Object.freeze({ x, y, face, mount: mo
 const prop = (id, kind, ...stations) => Object.freeze({ id, kind, stations: Object.freeze(stations) });
 const treadmill = (n, x) => prop(`treadmill-${n}`, 'RUN', spot(x, 51, 1, [-2, -10, 2]));
 const bike = (n, x, y) => prop(`bike-${n}`, 'BIKE', spot(x, y + 8.5, 1, [-3, -8, 5]));
+// Sports are routes: `legs` lead from the station along the map. `to` = [x, y, lift], `speed` native pixels a frame, `hop`
+// how high the partner jumps on the way, `at` the part that answers (over the top of a hop, or at the leg's end).
+const leg = (x, y, speed, more = {}) => Object.freeze({ to: Object.freeze([x, y, more.lift ?? 0]), speed, hop: more.hop ?? 0, at: more.at ?? null, end: more.end === true });
+const sport = (id, kind, station, legs, also = []) => Object.freeze({ id, kind, also: Object.freeze(also), stations: Object.freeze([station]), legs: Object.freeze(legs) });
+/** Once round an oval, against the clock like every athletics track: from the near straight to the right. */
+const oval = (n, cx, cy, rx, ry, start) => { const steps = 40, a = Math.asin((start - cx) / rx), at = k => [cx + rx * Math.sin(a + k / steps * Math.PI * 2), cy + ry * Math.cos(a + k / steps * Math.PI * 2)];
+  return sport(`lap-${n}`, 'LAP', spot(...at(0), 1), Array.from({ length: steps }, (_, k) => leg(...at(k + 1), RUN))); };
+const course = (n, points) => sport(`lap-${n}`, 'LAP', spot(...points[0], 1), [...points.slice(1), points[0]].map(([x, y]) => leg(x, y, RUN)));
+const also = (thing, ...ids) => Object.freeze({ ...thing, also: Object.freeze(ids) });
 
 /** Furniture by the map a cage shows (its field definition). The waiting room's cushions keep clear of the logo on the floor. */
 export const RANCH_CAGE_PROPS = Object.freeze({
+  // The sports ground.
+  1: Object.freeze([also(prop('goal', 'KICK', spot(81, 72, 1), spot(111, 72, 0)), 'goal-2'), oval(1, 96, 70.5, 81.9, 39.4, 118), prop('pitch', 'BAT', spot(60, 166, 1)),
+    prop('dispenser', 'DRINK', spot(124, 28, 1)), oval(2, 96, 70.5, 73.5, 32.7, 118)]),
+  // The stadium.
+  2: Object.freeze([course(1, [[151, 161], [208, 161], [215, 157], [219, 152], [220, 119], [223, 109], [230, 101], [241, 93], [260, 84], [264, 78], [263, 70], [259, 65], [252, 62], [35, 62], [28, 65], [24, 71], [24, 79], [28, 84], [54, 97], [62, 105], [67, 114], [69, 124], [69, 152], [73, 157], [79, 161], [105, 161]]),
+    sport('high-jump', 'LEAP', spot(132, 150, 0), [leg(112, 129, 1.1), leg(105, 113, .62, { hop: 13, lift: 3.5, at: 'high-jump' }), leg(84, 122, .7, { hop: 5 })]),
+    sport('hurdle-0', 'LEAP', spot(181, 156, 0), [leg(181, 147, 1.1), leg(181, 133, .8, { hop: 9, at: 'hurdle-2' }), leg(181, 118, .8, { hop: 9, at: 'hurdle-1' }), leg(181, 102, .8, { hop: 9, at: 'hurdle-0' }), leg(181, 95, 1.1)], ['hurdle-1', 'hurdle-2']),
+    sport('long-jump', 'LEAP', spot(122, 80, 1), [leg(196, 80, 1.45), leg(222, 80, .95, { hop: 12 }), leg(222, 92, .5)]),
+    course(2, [[151, 167], [208, 168], [218, 164], [224, 158], [227, 152], [228, 120], [232, 111], [239, 103], [266, 89], [271, 82], [273, 75], [271, 67], [266, 61], [258, 57], [248, 55], [35, 55], [25, 58], [19, 64], [16, 71], [16, 79], [19, 86], [27, 92], [49, 103], [56, 111], [60, 120], [61, 153], [64, 159], [71, 165], [81, 168]])]),
   // The dojo.
   3: Object.freeze([prop('drum', 'DRUM', spot(262, 66, 1)),
     prop('dummy', 'DUMMY', spot(76, 30, 1, [4, 0, 0]), spot(116, 30, 0, [-4, 0, 0])),
@@ -31,13 +49,19 @@ export const RANCH_CAGE_PROPS = Object.freeze({
     prop('dispenser', 'DRINK', spot(222, 50, 1)), prop('bag-2', 'BAG', spot(198, 86, 1)), bike(3, 148, 116.5), treadmill(2, 124),
     bike(1, 168, 92.5), treadmill(0, 66), bike(2, 100, 116.5)]),
   // The laboratory.
-  5: Object.freeze([prop('hologram', 'LOOK', spot(100, 126, 1), spot(142, 126, 0)), prop('tank-3', 'LOOK', spot(236, 42, 0)), prop('tank-4', 'LOOK', spot(38, 132, 0)), prop('tank-1', 'LOOK', spot(156, 44, 1))]),
+  5: Object.freeze([prop('hologram', 'LOOK', spot(100, 126, 1), spot(142, 126, 0)), prop('tank-3', 'LOOK', spot(236, 42, 0)), prop('tank-4', 'LOOK', spot(38, 132, 0)), prop('tank-1', 'LOOK', spot(156, 44, 1)), prop('tank-5', 'LOOK', spot(60, 124, 0)), prop('tank-2', 'LOOK', spot(187, 44, 1))]),
   // The factory.
   14: Object.freeze([prop('button', 'BUTTON', spot(186, 178, 0), spot(162, 168, 1)), prop('boiler-valve', 'VALVE', spot(196, 116, 1))]),
   // The power plant.
   21: Object.freeze([prop('run-wheel', 'WHEEL', spot(142, 58, 1, [0, -16, 1.5])), prop('charge-pad', 'CHARGE', spot(96, 141, 1, [0, 0, 1.4])), prop('switch', 'SWITCH', spot(73, 130, 0))]),
   // The gas room.
-  22: Object.freeze([prop('vat-1', 'LOOK', spot(68, 66, 1)), prop('valve-3', 'VALVE', spot(66, 150, 0))]),
+  22: Object.freeze([prop('vat-1', 'LOOK', spot(68, 66, 1)), prop('valve-3', 'VALVE', spot(66, 150, 0)), prop('vat-2', 'LOOK', spot(28, 60, 0))]),
+  // The boxing ring.
+  26: Object.freeze([prop('speed-r-3', 'SPEED', spot(86, 54, 0, [0, -4, 0])), prop('bell', 'BELL', spot(70, 172, 1)),
+    sport('ring', 'ROPES', spot(96, 116, 1), [leg(115, 101, 1.3, { at: 'rope-1', end: true }), leg(77, 130, 1.3, { at: 'rope-3', end: true }), leg(77, 101, 1.3, { at: 'rope-2', end: true }), leg(115, 130, 1.3, { at: 'rope-0', end: true }), leg(96, 116, 1)], ['rope-0', 'rope-1', 'rope-2', 'rope-3']),
+    prop('speed-b-1', 'SPEED', spot(106, 54, 1, [0, -4, 0]))]),
+  // The small sports ground.
+  27: Object.freeze([prop('hoop', 'SHOOT', spot(79, 84, 0)), prop('dispenser', 'DRINK', spot(42, 91, 0))]),
   // The small gym.
   30: Object.freeze([prop('bag', 'BAG', spot(36, 42, 1), spot(69, 42, 0))]),
   // The waiting room.
@@ -63,11 +87,20 @@ export const RANCH_CAGE_PROP_ROUTINE = Object.freeze({
   SWITCH: Object.freeze({ sequence: 7, repeats: 1, pause: 14, maxFrames: 260, strike: true, effort: true, sound: 'switch' }),
   BUTTON: Object.freeze({ sequence: 7, repeats: 1, pause: 14, maxFrames: 260, strike: true, effort: true, sound: 'press' }),
   VALVE: Object.freeze({ sequence: 7, repeats: 2, pause: 18, maxFrames: 360, strike: true, effort: true, sound: 'valve' }),
+  // Balls need their time to fly, bounce and roll back before the next one (ranchCageBalls.js).
+  SHOOT: Object.freeze({ sequence: 7, repeats: 3, pause: 156, maxFrames: 900, strike: true, still: true, effort: true, sound: 'ball-throw' }),
+  KICK: Object.freeze({ sequence: 7, repeats: 3, pause: 118, maxFrames: 760, strike: true, effort: true, sound: 'ball-kick' }),
+  BAT: Object.freeze({ sequence: 7, repeats: 4, pause: 84, maxFrames: 800, strike: true, still: true, effort: true, sound: 'bat-hit' }),
+  SPEED: Object.freeze({ sequence: 7, repeats: 5, pause: 2, maxFrames: 460, strike: true, effort: true, sound: 'bag-tap' }),
+  BELL: Object.freeze({ sequence: 7, repeats: 1, pause: 14, maxFrames: 260, strike: true, effort: true, sound: 'bell' }),
+  LAP: Object.freeze({ sequence: 3, route: true, step: 24, effort: true, sound: 'run-step' }),
+  LEAP: Object.freeze({ sequence: 3, route: true, effort: true, sound: 'hop' }),
+  ROPES: Object.freeze({ sequence: 3, route: true, effort: true, sound: 'rope' }),
   // Looks first, then likes what it sees.
   LOOK: Object.freeze({ sequence: 28, repeats: 2, first: 70, pause: 60, maxFrames: 460, sound: 'look' }),
   CHARGE: Object.freeze({ sequence: 30, repeats: 3, first: 30, pause: 20, maxFrames: 460, sound: 'charge' })
 });
-const STEP_OFF_FRAMES = 24;
+const STEP_OFF_FRAMES = 24, ROUTE_FRAMES = 900;
 
 // A training that is due comes first. The waiting room never trains: a training due there waits for another cage and
 // must not keep the partner off the cushions.
@@ -109,7 +142,8 @@ export function startRanchCagePropUse(actor, prop, { ground, actors, request }) 
       && Math.hypot(o.positionQ12[0] / Q12 - station.at[0], o.positionQ12[1] / Q12 - station.at[1]) < 9)) continue;
     const goal = [Math.round(station.at[0] * Q12), Math.round(station.at[1] * Q12), 0];
     const way = (nav.route(from, station.at) ?? []).slice(0, -1).map(([x, y]) => [Math.round(x * Q12), Math.round(y * Q12), 0]);
-    actor.propUse = { cage: placement.ownerIndex, prop: prop.id, kind: prop.kind, face: station.face, mount: station.mount, phase: 'WALK', route: [...way, goal], goal, hits: 0, activity: null };
+    const legs = prop.legs?.map(l => ({ ...l, x: origin[0] + l.to[0], y: origin[1] + l.to[1], lift: l.to[2] })) ?? null;
+    actor.propUse = { cage: placement.ownerIndex, prop: prop.id, kind: prop.kind, legs, face: station.face, mount: station.mount, phase: 'WALK', route: [...way, goal], goal, hits: 0, activity: null };
     actor.state = 2; actor.mode = 0; actor.destinationState = 1; actor.destinationQ12 = [...actor.propUse.route[0]];
     request(actor, actor.slow ? 12 : 2);
     return true;
@@ -123,8 +157,9 @@ export function startRanchCagePropUse(actor, prop, { ground, actors, request }) 
  */
 export function callPartnerToCageProp(instanceId, propId, { ground, actors, request }) {
   const placement = ground?.placement?.(instanceId), origin = placement ? ground.origin(instanceId) : null;
-  const prop = RANCH_CAGE_PROPS[placement?.fieldDefinitionIndex ?? placement?.definitionIndex]?.find(p => p.id === propId);
+  const prop = RANCH_CAGE_PROPS[placement?.fieldDefinitionIndex ?? placement?.definitionIndex]?.find(p => p.id === propId || p.also?.includes(propId));
   if (!origin || !prop) return null;
+  propId = prop.id;
   const far = a => Math.hypot(a.positionQ12[0] / Q12 - origin[0] - prop.stations[0].x, a.positionQ12[1] / Q12 - origin[1] - prop.stations[0].y);
   const all = [...actors], here = all.filter(a => a.speciesIndex >= 8 && !a.detached && !a.autoCareRide && a.positionQ12 && (a.cageInstanceId ?? a.cageDefinitionIndex) === (placement.instanceId ?? placement.definitionIndex)
     && !a.explorationVisit && !trainingFirst(a) && !(RANCH_CAGE_PROP_ROUTINE[prop.kind].effort && a.slow)).sort((a, b) => far(a) - far(b) || a.poolSlot - b.poolSlot);
@@ -186,18 +221,19 @@ export function arriveAtRanchCageProp(actor) {
 }
 
 /** One frame at the furniture. True when the partner is done. */
-export function stepRanchCagePropUse(actor, request) {
+export function stepRanchCagePropUse(actor, request, ground = null) {
   const use = ranchCagePropUseOf(actor), routine = RANCH_CAGE_PROP_ROUTINE[use.kind];
-  if (++use.elapsed >= routine.maxFrames) return true;
+  if (++use.elapsed >= (routine.maxFrames ?? ROUTE_FRAMES)) return true;
   // A walk counts as arrived up to five pixels short: the last steps end on the spot itself, then the partner turns.
   if (use.elapsed <= SETTLE_FRAMES) {
     const share = use.elapsed / SETTLE_FRAMES;
     actor.positionQ12 = [0, 1].map(i => Math.round(use.from[i] + (use.goal[i] - use.from[i]) * share)).concat(0);
     if (use.elapsed < SETTLE_FRAMES) return false;
     actor.flipBits = use.face; use.mounted = true; use.wait = routine.first ?? (routine.strike ? routine.pause : 1);
-    request(actor, use.kind === 'REST' || routine.beat ? routine.sequence : 0);
+    request(actor, use.kind === 'REST' || routine.beat || routine.route ? routine.sequence : 0);
   }
   if (use.kind === 'REST') return false;
+  if (routine.route) return stepRoute(actor, use, routine, ground);
   if (routine.beat) {
     // Keeps going until it steps off, a moment before the end.
     if (use.elapsed === routine.maxFrames - STEP_OFF_FRAMES) { use.mounted = false; request(actor, 0); }
@@ -207,7 +243,7 @@ export function stepRanchCagePropUse(actor, request) {
   if (!use.playing) {
     if (--use.wait > 0) return false;
     if (use.repeat >= routine.repeats) return true;
-    request(actor, routine.sequence, true); use.playing = true; use.struck = false; use.ticks = 0;
+    request(actor, routine.sequence, true); use.playing = true; use.struck = false; use.ticks = 0; use.cue = (use.cue ?? 0) + 1;
     return false;
   }
   use.ticks++;
@@ -219,12 +255,26 @@ export function stepRanchCagePropUse(actor, request) {
   request(actor, 0);
   return false;
 }
+/** One frame along a route. The partner itself keeps to open floor; over a mat or a hurdle only its drawing goes on. True at the end. */
+function stepRoute(actor, use, routine, ground) {
+  const [x0, y0, lift0] = use.last ??= [use.goal[0] / Q12, use.goal[1] / Q12, 0], way = use.legs[use.leg ??= 0];
+  if (!way) return true;
+  const frames = Math.max(1, Math.round(Math.hypot(way.x - x0, way.y - y0) / way.speed)), share = (use.stride = (use.stride ?? 0) + 1) / frames;
+  const x = x0 + (way.x - x0) * share, y = y0 + (way.y - y0) * share, lift = lift0 + (way.lift - lift0) * share + way.hop * 4 * share * (1 - share);
+  if (Math.abs(way.x - x0) > .5) actor.flipBits = use.face = way.x > x0 ? 1 : 0;
+  if (ground?.readTerrain && ground.readTerrain(Math.floor(x / 8), Math.floor(y / 8)) !== 1) actor.positionQ12 = [Math.round(x * Q12), Math.round(y * Q12), 0];
+  use.away = [x - actor.positionQ12[0] / Q12, y - actor.positionQ12[1] / Q12, lift];
+  if (routine.step && use.elapsed % routine.step === 0) { use.at = null; use.hits++; }
+  if (way.at && !use.told && share >= (way.end || !way.hop ? 1 : .5)) { use.told = true; use.at = way.at; use.hits++; }
+  if (share >= 1) { use.last = [way.x, way.y, way.lift]; use.leg++; use.stride = 0; use.told = false; }
+  return use.leg >= use.legs.length;
+}
 const sequenceTicks = actor => battleSequenceTicks(BATTLE_CHARACTER_PROFILES[BATTLE_SPECIES_ENTITIES[actor.speciesIndex]]
   ?.sequences.find(sequence => sequence.id === actor.sequenceId))?.ticks ?? 52;
 
 /** How far a partner leans into its blow (native pixels towards the thing it hits): a small step back, in, and home. Drawing only. */
 function leanOf(use) {
-  if (!RANCH_CAGE_PROP_ROUTINE[use.kind].strike || use.phase !== 'USE' || !use.playing) return 0;
+  if (!RANCH_CAGE_PROP_ROUTINE[use.kind].strike || RANCH_CAGE_PROP_ROUTINE[use.kind].still || use.phase !== 'USE' || !use.playing) return 0;
   const t = use.ticks / (use.length || 52), hit = STRIKE_SHARE;
   const reach = t < hit * .7 ? -.25 * Math.sin(t / (hit * .7) * Math.PI / 2) : t < hit ? -.25 + 1.25 * (t - hit * .7) / (hit * .3)
     : t < hit + .2 ? 1 : Math.max(0, 1 - (t - hit - .2) / .3);
@@ -235,6 +285,6 @@ const GROUND = Object.freeze([0, 0, 0]);
 /** What the ranch draws: which prop, which side, how many blows (or beats) so far, and where the partner is drawn. */
 export function projectRanchCagePropUse(actor) {
   const use = ranchCagePropUseOf(actor);
-  return use ? Object.freeze({ cage: use.cage, prop: use.prop, kind: use.kind, phase: use.phase, face: use.face, hits: use.hits, lean: leanOf(use),
-    on: use.phase === 'USE' && use.mounted === true, mount: use.phase === 'USE' && use.mounted && use.mount || GROUND }) : null;
+  return use ? Object.freeze({ cage: use.cage, prop: use.prop, kind: use.kind, phase: use.phase, face: use.face, hits: use.hits, cue: use.cue ?? 0, at: use.at ?? null, lean: leanOf(use),
+    on: use.phase === 'USE' && use.mounted === true, exact: use.phase === 'USE' && Boolean(use.away), mount: use.phase === 'USE' && (use.away ?? (use.mounted && use.mount)) || GROUND }) : null;
 }

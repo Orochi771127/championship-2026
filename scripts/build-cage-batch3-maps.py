@@ -1,13 +1,15 @@
-"""Ranch cage batch 3 (Owner 2026-12-22): power plant, laboratory, gas room and factory, modelled in full.
+"""Ranch cage batch 3 (Owner 2026-12-22): power plant, laboratory, gas room, factory, the three sports
+grounds and the boxing ring, modelled in full.
 
 Original art built from primitives with scripts/ranch_cage_kit.py and ranch_cage_parts.py; the emblems are the ones the
 game already draws (taxonomyBadgeArt.js). No scan, download or traced picture is used.
 
-  blender -b --factory-startup --python scripts/build-cage-batch3-maps.py -- --cage cm22|cm06|cm23|cm15 --out DIR [--preview]
+  blender -b --factory-startup --python scripts/build-cage-batch3-maps.py -- --cage cm22|cm06|cm23|cm15|cm30|cm02|cm03|cm27 --out DIR [--preview]
 
 Without --preview it writes DIR/field_<cage>_01.glb: a floor and an atlas baked to one picture each, every moving part as
 a node (userData.cageProp, propId), and lamps, light in the fibres, gas and bubbles as numbers (cageLights, cageFlows,
-cageVapour, cageSpots). What the game does with them: src/championship/presentation/ranchCageProps.js, ranchCageAmbient.js.
+cageVapour, cageSpots). What the game does with them: ranchCageProps.js, ranchCageAmbient.js and ranchCageBalls.js in
+src/championship/presentation/.
 """
 import argparse
 import importlib
@@ -24,7 +26,11 @@ import ranch_cage_parts as parts
 CAGES = dict(cm22=(21, (192, 200), [(0, 0), (96, 0), (48, 88)]),
              cm06=(5, (336, 200), [(144, 0), (240, 0), (0, 88), (96, 88)]),
              cm23=(22, (144, 200), [(0, 0), (48, 88)]),
-             cm15=(14, (240, 200), [(0, 0), (48, 88), (144, 88)]))
+             cm15=(14, (240, 200), [(0, 0), (48, 88), (144, 88)]),
+             cm30=(27, (96, 112), [(0, 0)]),
+             cm02=(1, (192, 200), [(0, 0), (96, 0), (48, 88)]),
+             cm03=(2, (288, 200), [(0, 0), (96, 0), (192, 0), (48, 88), (144, 88)]),
+             cm27=(26, (192, 200), [(48, 0), (0, 88), (96, 88)]))
 ap = argparse.ArgumentParser()
 ap.add_argument('--cage', choices=list(CAGES), required=True)
 ap.add_argument('--out', required=True)
