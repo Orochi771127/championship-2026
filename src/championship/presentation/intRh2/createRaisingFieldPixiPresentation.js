@@ -1432,6 +1432,8 @@ export async function mountRaisingFieldPixiPresentation({
           entry.propMount ??= [0, 0, 0];
           entry.propMount.forEach((v, i) => { entry.propMount[i] = v + ((mount?.[i] ?? 0) - v) * glide; });
           if (!mount?.some(v => v !== 0) && entry.propMount.every(v => Math.abs(v) < .05)) entry.propMount = null;
+          // Lying or sitting, not riding: only then does the thing under it count as its floor (ranchThreeScene.js).
+          if (use?.on) entry.propSeat = RANCH_CAGE_PROP_ROUTINE[use.kind].rest === true;
         }
       }
       drawNativeFeedback(entry,native,covered,'feedback');
@@ -1458,6 +1460,7 @@ export async function mountRaisingFieldPixiPresentation({
         // Up on a machine it is drawn over a wall tile; floor and light stay those of the spot it stands on.
         alignThreeGround(entry.root,point,native.positionQ12);
         entry.root.threeOnMachine=Boolean(away);
+        entry.root.threeSeatLift=away&&entry.propSeat?away[2]:0;
         entry.shadow?.scale.set(native.state===6?3277/4096:1);
       }
       if (entry.nativeFramePresenter) {

@@ -158636,7 +158636,7 @@
     },
     {
       "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-      "sha256": "6f6963752917cb25d82e8239d113a57fd0a8f1054d6428ba5b5589b5ccab0247"
+      "sha256": "8e93fa349f996e2dfd6d916d4dc5f36840e1c01b57598a3e47b0ca856c812a29"
     },
     {
       "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
@@ -158920,7 +158920,7 @@
     },
     {
       "path": "src/championship/presentation/ranchThreeScene.js",
-      "sha256": "1e0f94d07b8df9f9c79656bf70821554e081a7b952375d7244f43be40050c3d1"
+      "sha256": "0b007e1228713b46a98043fe21ded1b4389efe50b568d9acc85edcdd8a47426e"
     },
     {
       "path": "src/championship/presentation/ranchWaterfalls.js",
@@ -159500,7 +159500,7 @@
     },
     {
       "path": "src/championship/raising/ranchCagePropUse.js",
-      "sha256": "2e1b17879213fca6c3c9465e23431902482c8d059a7539f86f0c4b441ecd8eb0"
+      "sha256": "2c9c9c777fbdde4199f3f4f7f43c29b5cea3025494fe69544aa950877ced22da"
     },
     {
       "path": "src/championship/raising/ranchConveyor.js",
