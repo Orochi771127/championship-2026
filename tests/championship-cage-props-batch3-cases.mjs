@@ -20,7 +20,7 @@ import {separateNativeRaisingGroundActors} from '../src/championship/raising/nat
 import {RANCH_CAGE_PROPS, RANCH_CAGE_PROP_ROUTINE, ranchCagePropUseOf, startRanchCagePropUse} from '../src/championship/raising/ranchCagePropUse.js';
 import {ranchSurfaceHeight} from '../src/championship/presentation/ranchThreeCoordinates.js';
 import {isCosmeticPropsMesh} from '../src/championship/presentation/ranchPhysicalSupport.js';
-import {createRanchCageProps, cagePropSpots, ranchLeverAngle, ranchButtonDrop} from '../src/championship/presentation/ranchCageProps.js';
+import {createRanchCageProps, cagePropSpots, ranchLeverAngle, ranchLeverAgain, ranchButtonDrop} from '../src/championship/presentation/ranchCageProps.js';
 import {createRanchCageAmbient, isRanchCageMotion, mergeRanchCageParts, ranchPause, ranchStamp, readRanchCageFlows, readRanchCageVapour, RANCH_CAGE_MOTIONS, RANCH_TRACK_SPEED} from '../src/championship/presentation/ranchCageAmbient.js';
 import conveyor from '../src/data/championship/catalogs/ranch-conveyor.r1.json' with {type: 'json'};
 
@@ -197,6 +197,9 @@ test('stamps, rests, lever and button begin and end where they were built', () =
   assert.deepEqual([ranchStamp(0), ranchStamp(.1), ranchStamp(.8), ranchPause(0), ranchPause(.4), ranchPause(.95)], [0, 1, 0, 0, 1, 0]);
   for (let p = -2; p < 2; p += .01) for (const f of [ranchStamp, ranchPause]) assert.ok(f(p) >= 0 && f(p) <= 1);
   assert.ok(Math.abs(ranchLeverAngle(0)) < 1e-6 && Math.abs(ranchLeverAngle(60)) < 1e-6 && Math.abs(ranchButtonDrop(0)) < 1e-6 && Math.abs(ranchButtonDrop(60)) < 1e-6);
+  // Struck again at any moment, the switch goes on from where it is; the pad's mark never sinks into its plate.
+  for (let t = -1; t < 4; t += .005) assert.ok(Math.abs(ranchLeverAngle(ranchLeverAgain(t)) - ranchLeverAngle(t)) < 1e-6, `the switch jumps at ${t}`);
+  for (let t = 0; t < 3; t += .07) for (const power of [0, .5, 1]) for (let kick = 0; kick <= 1; kick += .05) { const out = {}; RANCH_CAGE_MOTIONS.charge({}, t, out, power, kick); assert.ok(out.y >= -1e-9 && out.scale >= 1 - 1e-9); }
 });
 
 test('all small moving parts of a cage are one draw per material; they move, rest with reduced motion, and are let go', () => {

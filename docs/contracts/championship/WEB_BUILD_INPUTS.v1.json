@@ -60745,11 +60745,11 @@
       },
       {
         "path": "src/championship/presentation/ranchCageAmbient.js",
-        "sha256": "a5cfd4dec7e3e0cd0b69a6417404184a22de7ad3ec18769f8af6604b39a6f44f"
+        "sha256": "0b8d1c68a38a63f9178417c7ede7c9f422d2dedf591c74cdbd1d414f8f42067d"
       },
       {
         "path": "src/championship/presentation/ranchCageProps.js",
-        "sha256": "1eb659a2b4695bedbb5b5dcb1e84b948d1b3529cd7aee7015be402fc3d88190b"
+        "sha256": "ba5e919e751719fd52054537e8471462f67e7dfa6a6b509f69a924157d9393ed"
       },
       {
         "path": "src/championship/presentation/ranchCastShadows.js",

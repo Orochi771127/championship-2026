@@ -68,6 +68,8 @@ export function ranchLeverAngle(t) {
   const k = t < .09 ? t / .09 : t < 2.5 ? 1 : 1 - (t - 2.5) / .6;
   return -.36 * k * k * (3 - 2 * k);
 }
+/** Struck again before it has fallen open, the switch closes from where it is: the seconds to start at, so that it never jumps. */
+export const ranchLeverAgain = t => !(t >= 0) || t > 3.1 ? 0 : t < .09 ? t : t < 2.5 ? .09 : .09 * (1 - (t - 2.5) / .6);
 /** A big round button: down at once, up with a small delay. Metres, by seconds since the push. */
 export const ranchButtonDrop = t => !(t >= 0) || t > .5 ? 0 : -.05 * (t < .06 ? t / .06 : t < .22 ? 1 : 1 - (t - .22) / .28);
 
@@ -257,10 +259,11 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
     for (let i = 0; i < count; i++) { Object.assign(particles.items[particles.next], make(i)); particles.next = (particles.next + 1) % PARTICLES; }
   }
 
+  const throwAgain = part => { part.since = part.motion === 'lever' ? ranchLeverAgain(part.since) : 0; };
   function strike(part, use, cage) {
     const direction = use.face ? 1 : -1;
     if (HANDY.has(part.motion)) {
-      if (part.spin) hitPropSpin(part.spin, direction); else part.since = 0;
+      if (part.spin) hitPropSpin(part.spin, direction); else throwAgain(part);
       ambient.kick(cage.life);
       if (simple) return;
       // A switch sparks, a button clicks, a valve hisses: a handful of drops of light and no star.
@@ -445,7 +448,7 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
         if (part.node) part.node.getWorldPosition(at);
         const direction = (at.x - ground.x) * right.x + (at.z - ground.z) * right.z;
         if (cage.watched.has(part.id) || cage.spots.has(part.id)) answer(cage, { prop: part.id });
-        else if (HANDY.has(part.motion)) { if (part.spin) hitPropSpin(part.spin, direction, .3); else part.since = 0; }
+        else if (HANDY.has(part.motion)) { if (part.spin) hitPropSpin(part.spin, direction, .3); else throwAgain(part); }
         else if (part.swing) nudgeBagSwing(part.swing, direction, part.tune);
         else if (part.spin) hitPropSpin(part.spin, direction, .3);
         else if (part.motion === 'drum') { part.ring = .6; part.clock = 0; }

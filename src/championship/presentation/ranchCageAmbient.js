@@ -54,8 +54,8 @@ export const RANCH_CAGE_MOTIONS = Object.freeze({
   needle(part, t, out, power, kick) { [out.ax, out.ay, out.az] = AXES[part.axis] ?? AXES.y; out.angle = .10 * Math.sin(t * 2.3 + part.order * 2) + .05 * Math.sin(t * 7.1 + part.order) + .7 * Math.max(power, ease(kick)); },
   valve(part, t, out, power, kick) { [out.ax, out.ay, out.az] = AXES[part.axis] ?? AXES.y; out.angle = kick > 0 ? TURN * .5 * ease(1 - kick) : 0; },
   float(part, t, out) { const w = t * 1.3 + part.order * 1.7; out.x = .02 * Math.sin(w * .6); out.y = .016 * Math.sin(w); out.ay = 1; out.angle = .1 * Math.sin(w * .5); },
-  // The pad gives under a step and springs back.
-  charge(part, t, out, power, kick) { const give = Math.sin(kick * Math.PI); out.y = .004 * Math.sin(t * 6) * power - .03 * give; out.scale = 1 + .07 * give; },
+  // The mark lies just over its plate: it lifts and widens, for under the plate nobody would see it.
+  charge(part, t, out, power, kick) { const give = Math.sin(kick * Math.PI); out.y = .004 * (1 + Math.sin(t * 6)) * power + .02 * give; out.scale = 1 + .07 * give; },
   bulb(part, t, out, power, kick) { out.show = true; out.scale = 1 + .06 * Math.max(power, kick) * (.6 + .4 * Math.sin(t * 9 + part.order)); },
   // The bank fills while somebody runs, cell by cell, and drains back to its usual level.
   cell(part, t, out, power) { out.show = part.level < (part.full ?? 5) + (5 - (part.full ?? 5)) * power || (power > .02 && part.level < 1 + ((t * 5 + part.bank) % 5)); },
