@@ -168,7 +168,7 @@ test("the story visits the right places and the island request uses the same unl
   const zones = [
     ["grove", "grove", "grove", "grove", "nametree", "nametree"],
     ["pier", "pier", "pier/locker", "locker", "locker", "shoal"],
-    ["arena", "town/vault", "arena", "arena", "arena", "rift"],
+    ["arena", "town/vault", "arena", "arena", "arena/podium", "rift"],
     ["skycity", "skycity", "snowcourt", "locker", "snowcourt", "snowcourt"],
     ["duststop", "duststop", "duststop/sandcourt", "sandcourt", "sandcourt", "sandcourt"],
     ["stonegate", "lobby", "safezone", "forest", "origin/lampcourt", "lampcourt"]
@@ -402,10 +402,13 @@ function fakeField(visits, calls) {
 test("exploration: spots play their beats, a locked spot only answers, and the field closes at its last spot", async () => {
   const f = fakes();
   const director = createStoryVnDirector({ doc: {}, host: {}, ...f, reducedMotion: true,
-    createField: fakeField(["f3", "f1", "f2", "f3"], f.calls), claim: async () => ({ granted: 1 }) });
+    createField: fakeField(["f3", "f1", "f1", "f2", "f3"], f.calls), claim: async () => ({ granted: 1 }) });
   const result = await director.play("vn3-c3", { tamer: "阿凱", partner: "小紅", partnerSpecies: 21 });
   assert.equal(result.outcome, "completed");
   assert.deepEqual(f.calls.find(c => c[0] === "field"), ["field", "vault", ["f1", "f2", "f3"]]);
+  const first = STORY_VN_CHAPTERS["vn3-c3"].beats.find(b => b.type === "explore").spots[0];
+  const text = storyVnText(first.beats.find(b => b.type === "line").key);
+  assert.equal(f.calls.filter(c => c[0] === "say" && c[2] === text).length, 1);
   const lock = f.calls.findIndex(c => c[0] === "say" && c[2] === storyVnText("P3C3_LOCK"));
   const opened = f.calls.findIndex(c => c[0] === "spot" && c[1] === "f3" && c[2] === "goal");
   assert.ok(lock >= 0 && lock < opened);

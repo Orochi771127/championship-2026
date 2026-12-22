@@ -484,7 +484,8 @@ export async function loadBragCardPartnerFrame(species, { loadImage = src => loa
     if (!loaded) return null;
     // Art faces left; a set drawn facing right is flipped back, and a mirrored frame flips again.
     const mirror = Boolean(motion.facesRight) !== Boolean(frame.mirror);
-    return { image: loaded.image, width: frame.w, height: frame.h, crop: { x: frame.x, y: frame.y, w: frame.w, h: frame.h }, mirror };
+    const { w, h } = frame.crop ?? frame;
+    return { image: loaded.image, width: w, height: h, crop: { x: frame.x, y: frame.y, w, h }, mirror };
   } catch { return null; }
 }
 

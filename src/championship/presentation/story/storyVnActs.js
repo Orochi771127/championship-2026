@@ -120,7 +120,7 @@ function closeUp({ doc, root, stage, id, image, words, parts }) {
   };
 }
 
-// Some run loops mix different drawing scales even within a single stride. A
+// The loader brings every frame to its set's density; a few strides are still drawn a little larger or smaller. A
 // body keeps its area however low or stretched it runs, so a cell drawn within a
 // tenth of the idle body stays as drawn and only an outlier is brought back, at
 // the foot pivot. The widest stride is reserved for the whole shot. Offsets match

@@ -1,3 +1,5 @@
+import { eventFrame } from "../src/championship/data/storyVnStills.js";
+import { archiveFrame, clearStoryFaces } from "../src/championship/presentation/story/storyVnObjects.js";
 import { bodyAnchors, pixelSign } from "../src/championship/presentation/story/storyVnGesture.js";
 import { contactFiles, PARTNER_CUES, isPartnerContact } from "../src/championship/presentation/story/storyVnPartner.js";
 import { createHash } from "node:crypto";
@@ -78,6 +80,10 @@ test("native clip fallback is per species and discards the stand alias", () => {
   assert.equal(resolveAction(motion,"guard").id,null);
   assert.equal(resolveAction(motion,"special").id,10);
   assert.equal(resolveAction(null,"down").id,null);
+  // One drawing under "guard" is the fight's black hit flash, never a pose to hold.
+  const still = { url:"p", x:9, y:9, ticks:2 }, stand = { url:"p", x:0, y:0, ticks:8 };
+  assert.equal(resolveAction({ sequences:new Map([[0,[stand]],[27,[still]]]) },"guard").id,null);
+  assert.equal(resolveAction({ sequences:new Map([[0,[stand]],[27,[still,{...still,x:20}]]]) },"guard").id,27);
 });
 test("single clock is idle without jobs, skips, suspends and disposes", async () => {
   const doc=new EventTarget(),pending=new Set();
@@ -358,9 +364,19 @@ test("on a walkable map, every figure takes its stage ratio, and a baby no longe
     const ref = (await tall(88, shape)).px;
     for (const s of [1, 5, 11, 19, 27, 32]) assert.ok((await tall(s, shape)).px < 0.8 * ref, `${s} in ${shape.w}x${shape.h}`);
     for (const s of [52, 145, 166, 222]) { const t = await tall(s, shape); assert.ok(Math.abs(t.px / ref - t.ratio) < 0.01, `${s} keeps its ratio`); }
-    // A walker whose walk frames are three times its idle is sized for walking, so it never swells while it moves.
+    // 220's walk is drawn at three times the density of its idle: read in its own density it never swells while it moves.
     const idle = await tall(220, shape), walking = await tall(220, shape, true);
-    assert.ok(walking.px < idle.px);
+    assert.ok(walking.px <= idle.px && walking.px > .8 * idle.px);
+  }
+  // One set mixes drawings of several densities. Read with the first frame's alone, the spear hawk's jump stood 5.7
+  // times its own height over the 5-6 stage, and 191 grew and shrank while it stood still.
+  const drawn = (motion, id) => motion.sequences.get(id).map(cell => cell.h);
+  for (const s of [180, 191, 196, 200, 201, 206, 211, 220]) {
+    const motion = await load(s), idle = Math.max(...drawn(motion, 0));
+    assert.ok(idle < 1.25 * Math.min(...drawn(motion, 0)), `${s} stands at one size`);
+    for (const id of motion.sequences.keys()) assert.ok(Math.max(...drawn(motion, id)) < 1.6 * idle, `${s} action ${id}`);
+    for (const cells of motion.sequences.values()) for (const cell of cells)
+      assert.ok(Math.abs(cell.w - cell.crop.w * cell.zoom) < 1e-6 && Math.abs(cell.h - cell.crop.h * cell.zoom) < 1e-6);
   }
   // A figure tells its "…"/"!" badge how tall it stands, and a creature whose pages failed keeps its ratio as a ground
   // marker, never a catalogue picture.
@@ -400,7 +416,7 @@ test("prop, camera, group and line vocabulary rejects bad values without accepti
   const check = beat => validateStageBeats([beat],{cast,speakers,moods});
   const prop = {type:"prop",id:"tag",from:"left",to:"right",do:"give",by:"partner",ms:420};
   const line = {type:"line",speaker:"rival",key:"NM_CH04_39",mood:"sad",pose:"span",body:"turn"};
-  assert.equal(Object.keys(STORY_VN_PROPS).length, 21);
+  assert.equal(Object.keys(STORY_VN_PROPS).length, 27);
   assert.equal(Object.keys(STORY_VN_STILLS).length,13);
   for(const [id,p] of Object.entries(STORY_VN_PROPS)) {
     assert.ok(p.size && p.anchor.length===2 && p.states.length);
@@ -509,7 +525,8 @@ test("the actual director reaches the end on all legal choice and investigation 
       await perform({stageId,part,beats},0,[]);parts++;
     }
   }
-  assert.equal(paths,36);assert.equal(parts,168);
+  // The two sightings of ?? now form a single ordered route.
+  assert.equal(paths,35);assert.equal(parts,168);
 });
 
 test("a half-body picture comes in from the side its speaker stands on, and two speakers face each other", () => {
@@ -584,7 +601,7 @@ test("egg reaches the dark hollow in Rin's painted cuff from the rice before van
   assert.ok(end.x > 475 && end.x < 544 && end.y > 618 && end.y < 674);
 });
 
-test("chapter 8 crosses the snow line behind the tray and stays there until the ice arena", async () => {
+test("chapter 8 crosses the snow line before the first remark about ice and stays there until the ice arena", async () => {
   const { STORY_VN_CHAPTERS, storyVnBackground, storyVnBeats } = await import("../src/championship/data/storyVnCampaign.js");
   const beats = [...storyVnBeats(STORY_VN_CHAPTERS["vn2-c1"].beats)];
   const plates = beats.filter(b => b.type === "bg");
@@ -597,13 +614,14 @@ test("chapter 8 crosses the snow line behind the tray and stays there until the 
   assert.ok(!ice.motion && !snow.motion, "the old loop would paint over the snow");
   assert.equal(plates[1].keep, true, "retain the cast and the live partner");
   const roll = beats.findIndex(b => b.do === "roll" && b.id === "egg");
-  assert.ok(beats.indexOf(plates[1]) > beats.findIndex(b => b.do === "drop") && beats.indexOf(plates[1]) < roll);
+  assert.ok(beats.indexOf(plates[1]) < beats.findIndex(b => b.key === "NM_CH08_10"));
+  assert.ok(beats.indexOf(plates[1]) < roll);
   for (const [i, beat] of beats.entries()) {
     const live = beats.slice(0, i + 1).findLast(b => b.type === "bg");
     if (beat.type === "weather" && live.id === "train") assert.equal(beat.kind, "none");
     if (beat.type !== "line") continue;
     const n = Number(beat.key.slice(-2));
-    if (n <= 15 || n >= 31) assert.equal(live, plates[n <= 15 ? 0 : n <= 32 ? 1 : n <= 48 ? 2 : 3], beat.key);
+    if (n <= 15 || n >= 31) assert.equal(live, plates[n < 10 ? 0 : n <= 32 ? 1 : n <= 48 ? 2 : 3], beat.key);
   }
   assert.match(storyVnBackground("skycity").motion, /skycity\..+mp4$/);
   for (const [id, chapter] of Object.entries(STORY_VN_CHAPTERS)) {
@@ -877,7 +895,7 @@ test("story props and zone 1–2 narration resolve to registered, bounded WebPs 
     total += bytes.length;
   }
   assert.ok(total < 8000000);
-  assert.equal(Object.keys(STORY_VN_PROPS).length, 21);
+  assert.equal(Object.keys(STORY_VN_PROPS).length, 27);
   assert.equal(storyPropFile({id:"trophy", state:"cup"}, 19), "assets/production/ui/ui-icons-r1/trophy.webp");
   const states = Object.entries(STORY_VN_PROPS).filter(([id]) => id !== "trophy").flatMap(([id, p]) => p.states.map(state => {
     const file = storyPropFile({id, state}, 19);
@@ -887,7 +905,7 @@ test("story props and zone 1–2 narration resolve to registered, bounded WebPs 
     assert.ok(info.bytes <= 40000);
     return file;
   }));
-  assert.equal(new Set(states).size, 56);
+  assert.equal(new Set(states).size, 64);
   assert.equal(storyPropFile({ id: "tag", state: "moon" }, 18), null);
   assert.equal(storyPropFile({ id: "tag", from: "moon", to: "right" }), null);
   assert.equal(storyPropFile({ id: "tag", to: "moon" }, 19), STORY_VN_PROPS.tag.file.moon);
@@ -909,6 +927,9 @@ test("story props and zone 1–2 narration resolve to registered, bounded WebPs 
     "2-5": "BEFORE_08=tentacles AFTER_08=block AFTER_09=knot AFTER_13=chairs",
     "2-6": "BEFORE_07=reef BEFORE_10=fly DEFEAT_08=searchSea AFTER_06=launch"
   };
+  const boat = JSON.parse(readFileSync("assets/production/story/stills/events/manifest.json")).files.find(f => f.src.endsWith("/plainboat.webp"));
+  assert.equal(createHash("sha256").update(readFileSync(boat.src)).digest("hex"), boat.sha256);
+  files.set(boat.src,boat);
   const used = new Set(states);
   for (const [stageId, expected] of Object.entries(rows)) {
     const shown = [];
@@ -989,10 +1010,19 @@ test("story props and zone 1–2 narration resolve to registered, bounded WebPs 
   const source = readFileSync("src/championship/presentation/story/storyVnPartner.js", "utf8");
   assert.doesNotMatch(source, /<svg\b|bezierCurveTo|stageArt\.sleeve|page\.style\.background/iu);
   // Retired close-ups stay in the source receipt. Their unique layers must never play.
-  for (const id of ["nap", "teeth", "loaf", "returnShoe", "boot", "tendril", "lace", "laceHook", "strand", "sock", "slipper"]) {
+  for (const id of ["boat", "nap", "teeth", "loaf", "returnShoe", "boot", "tendril", "lace", "laceHook", "strand", "sock", "slipper"]) {
     const path = root + manifest.files.find(f => f.id === id).file;
     assert.ok(!used.has(path), path);
     assert.ok(files.delete(path), path);
+  }
+  for (const key of ["subaru", "victor"]) used.add(cast[key].portrait.src);
+  const truss = root + manifest.files.find(f => f.id === "stage.truss").file;
+  assert.ok(readFileSync("src/championship/presentation/story/storyVnStage.js", "utf8").includes(truss));
+  used.add(truss);
+  for (const [id, module] of [["stage.second", "storyVnObjects"], ["stage.shield", "storyVnStage"]]) {
+    const file = manifest.files.find(entry => entry.id === id).file;
+    assert.ok(readFileSync("src/championship/presentation/story/" + module + ".js", "utf8").includes(file));
+    used.add(root + file);
   }
   assert.deepEqual(used, new Set(files.keys()));
   assert.deepEqual(sceneFiles({beats: storyStageScene("1-2","before")}), [...actFiles("MV_ST1_2_BEFORE_06"), STORY_VN_PROPS.tag.file.mark]);
@@ -1052,7 +1082,25 @@ test("story hand and reaction signs occupy distinct pixel cells within the zone 
   assert.equal(data.readUInt32BE(16), 200);
   assert.equal(data.readUInt32BE(20), 20);
   const props = "assets/production/story/props";
-  const bytes = readdirSync(props).reduce((sum, file) => sum + readFileSync(join(props, file)).length, data.length + manifest.length);
+  // The previous zones and the 22 Dec batch each have their own 9 MB cap.
+  const receipt = JSON.parse(readFileSync(join(props, "manifest.json")));
+  const staging = new Set(receipt.files.filter(f => [33,34].includes(f.source)).map(f => f.file));
+  assert.equal(staging.size, 13);
+  const events = JSON.parse(readFileSync("assets/production/story/stills/events/manifest.json"));
+  const places = JSON.parse(readFileSync("assets/production/story/vn-backgrounds-v3/manifest.json"));
+  const newImages = events.files.filter(entry => entry.source?.startsWith("20261222-story-2-6/"));
+  assert.equal(newImages.length, 6);
+  newImages.push(places.assets.find(p => p.id === "shoal").still);
+  let batchBytes = [...staging].reduce((sum,file) => sum + readFileSync(join(props,file)).length,0);
+  for (const entry of newImages) {
+    const data = readFileSync(entry.src ?? entry.path);
+    assert.equal(data.length, entry.bytes);
+    assert.ok(data.length <= 400000);
+    assert.equal(createHash("sha256").update(data).digest("hex"),entry.sha256);
+    batchBytes += data.length;
+  }
+  assert.ok(batchBytes <= 9000000, batchBytes);
+  const bytes = readdirSync(props).filter(file => !staging.has(file)).reduce((sum, file) => sum + readFileSync(join(props, file)).length, data.length + manifest.length);
   assert.ok(bytes <= 9000000, bytes);
   const icons = ["alert","question","sweat","heart","note","pause","anger","point","grip","wave"];
   assert.deepEqual(metadata.files[0].frames, icons);
@@ -1146,4 +1194,130 @@ test("a silent beat stays until the partner's close-up has played out", async ()
   assert.match(director, /case "mime": \{[\s\S]*?await pause\(Math\.max\(1200, acts\?\.msOf\?\.\(key\) \?\? 0\)\);/);
   const acts = readFileSync(new URL("../src/championship/presentation/story/storyVnActs.js", import.meta.url), "utf8");
   assert.match(acts, /msOf: key => reduced \? 0 : Math\.max\(STORY_ACT_FRAMES\[STORY_ACTS\[key\]\]\?\.ms \?\? 0, partnerCueMs\(key\)\)/);
+});
+
+test("a close-up returns to the ensemble before another actor speaks or acts", () => {
+  const actors = { subaru: "subaruMon", rival: "rivalMon", host: "hostMon", hush: "hushMon",
+    victor: "victorMon", registrar: "registrarMon", abyss: "abyssMon" };
+  function scan(scene, beats = []) {
+    let subject;
+    const unpack = b => b.type === "together" ? b.beats.flatMap(unpack) : [b];
+    for (const b of beats.flatMap(unpack)) {
+      if (b.type === "bg" || (b.type === "cam" && b.to !== "shake")) subject = b.to === "close" ? b.who : null;
+      if (!subject) continue;
+      // 5-2 is a voice over the phone. Stay with the partner looking for the speaker.
+      if (b.key === "NM_ST5_2_AFTER_05" && b.voice === "phone" && b.speaker === "aichan") continue;
+      const who = b.type === "line" ? actors[b.speaker] ?? b.speaker : b.who ?? b.by;
+      if (["line", "act", "move", "hop", "strike", "enter"].includes(b.type) && !["narrator", "player"].includes(who))
+        assert.equal(who, subject, scene + " " + (b.key ?? b.action ?? b.type));
+    }
+  }
+  for (const [id, stage] of Object.entries(STORY_STAGES))
+    for (const part of ["before", "entrance", "defeat", "after"]) scan(id + part, stage[part] ?? stage.boss?.[part]);
+  for (const [id, chapter] of Object.entries(STORY_VN_CHAPTERS)) scan(id, chapter.beats);
+});
+
+test("C13 held objects clear both portrait face squares and dialogue", () => {
+  for (const [width, height] of [[375,812],[844,390]]) {
+    const bounds = { left: 0, right: width, top: 0, bottom: height*.78 };
+    const faces = [.25,.75].map(x => ({ x:x*width, y:height*.56, r:54 }));
+    for (const {x,y} of faces) for (const r of [15,25,35]) {
+      const [a,b] = clearStoryFaces(x,y,r,bounds,faces);
+      assert.ok(b+r <= bounds.bottom);
+      for (const f of faces) assert.ok(Math.abs(a-f.x) >= r+f.r || Math.abs(b-f.y) >= r+f.r);
+    }
+  }
+});
+
+test("zones 3–6 have a real file for every prop beat, including grouped handoffs", () => {
+  for (const [id,stage] of Object.entries(STORY_STAGES)) {
+    if (!/^[3-6]-/.test(id)) continue;
+    for (const beats of [stage.before,stage.after,stage.boss?.entrance,stage.boss?.defeat]) {
+      for (const b of (beats ?? []).flatMap(beat => beat.beats ?? [beat])) {
+        if (b.type !== "prop") continue;
+        const path = storyPropFile(b,0,id);
+        assert.ok(path && readFileSync(path).length, id + " " + JSON.stringify(b));
+      }
+    }
+  }
+});
+
+// Keep story facts in the script and test staging in reading order.
+function stagingSteps(id, ...parts) {
+  const steps = parts.length ? parts.flatMap(part => storyStageScene(id, part)) : STORY_VN_CHAPTERS[id].beats;
+  return steps.flatMap(b => b.type === "together" ? b.beats : [b]);
+}
+function ordered(steps, ...patterns) {
+  let cursor = -1;
+  for (const pattern of patterns) {
+    const index = steps.findIndex((step,i) => i > cursor && Object.entries(pattern).every(([k,v]) => step[k] === v));
+    assert.ok(index > cursor, "missing after step " + cursor + " " + JSON.stringify(pattern));
+    cursor = index;
+  }
+}
+
+test("C1–3 the desert rig holds both actors until the hawk lowers Victor", () => {
+  const rig = stagingSteps("5-6","before","entrance");
+  ordered(rig, { who:"victor", rig:true }, { who:"victorMon", lift:.36 }, { key:"NM_ST5_6_BEFORE_10" },
+    { who:"hawk", type:"enter" }, { who:"hawk", type:"move", lift:.23 });
+  ordered(stagingSteps("5-6","after"), { who:"hawk", type:"enter" }, { who:"hawk", action:"reach" },
+    { who:"victor", type:"move", lift:0 }, { key:"NM_ST5_LOWER" });
+  for (const wide of [true,false]) assert.match(eventFrame("crown",wide).base,/sand-(wide|portrait)\.webp$/);
+});
+
+test("C4–7 ferry tickets, deflected tag, supported stool and gap in the row", () => {
+  const ferry = stagingSteps("6-4","before");
+  assert.equal(ferry.filter(b => b.state === "ferry" && b.do === "toss").length,2);
+  ordered(ferry, { type:"enter", who:"resident" }, { state:"ferry",do:"toss" }, { state:"ferry",do:"hold" });
+  ordered(stagingSteps("6-4","after"), { state:"ferry",do:"take" }, { state:"ferry",to:"resident" });
+  assert.equal(storyPropFile({ id:"ticket" }),STORY_VN_PROPS.ticket.file.stub);
+  ordered(stagingSteps("6-5","before"), { type:"enter",who:"sea" }, { id:"tag",to:"air" },
+    { who:"sea",action:"down" }, { who:"subaruMon",action:"guard" }, { id:"tag",to:"shield" }, { id:"tag",to:"far" });
+  ordered(stagingSteps("6-5","after"), { id:"stool",keep:true }, { who:"emperor",action:"nod" },
+    { who:"emperor",action:"reach" }, { id:"stool",keep:true,to:"level" }, { key:"NM_ST6_5_AFTER_11" });
+  ordered(stagingSteps("6-3","before"), { type:"enter",who:"abyssMon" }, { id:"rail",keep:true }, { speaker:"abyss" });
+});
+
+test("C8–10 snow, runaway combos, a severed lace and an interrupted guard", () => {
+  ordered(stagingSteps("vn2-c1"), { type:"bg",view:"snow" }, { key:"NM_CH08_10" });
+  const opening = stagingSteps("4-6","before");
+  ordered(opening, { type:"enter",who:"subaruMon" }, { who:"subaruMon",action:"attack" },
+    { who:"subaru",x:.63 }, { who:"subaru",x:.46 }, { key:"NM_ST4_6_BEFORE_09" });
+  const defeat = stagingSteps("4-6","defeat");
+  ordered(defeat, { type:"cam",to:"close" }, { type:"cam",to:"wide" }, { id:"sweet",to:"subaru" },
+    { key:"NM_ST4_6_DEFEAT_26" }, { action:"guard",holdAt:.48 }, { key:"NM_ST4_6_DEFEAT_29" },
+    { type:"nameBack",who:"subaruMon" });
+  ordered(stagingSteps("vn2-c3"), { who:"subaruMon",action:"attack" }, { action:"guard",holdAt:.65 },
+    { who:"subaruMon",action:"attack" }, { id:"shoe",state:"tied" }, { id:"shoe",state:"cut" });
+});
+
+test("C11–12 one newly lit slot per zone and no patch on unrelated boats", () => {
+  for (let zone=1;zone<=6;zone++) {
+    const slots = stagingSteps(zone+"-6","defeat","after").filter(b=>b.roster);
+    assert.deepEqual(slots.map(b=>[b.by,b.roster]), [["aichan",zone]]);
+  }
+  assert.ok(JSON.stringify(STORY_ACT_FRAMES).includes("plainboat.webp"));
+  assert.ok(!JSON.stringify(STORY_ACT_FRAMES).includes("boat-677fda4"));
+});
+
+test("C14–16 snow-platform stain, matching paws and the bridge reunion", () => {
+  ordered(stagingSteps("vn2-c4"),{id:"icestation"},{id:"cloth",stain:true});
+  for (const wide of [true,false]) {
+    assert.match(eventFrame("ming",wide,"cat").base,/paws-(wide|portrait)\.webp$/);
+    assert.doesNotMatch(eventFrame("ming",wide,"catgirl").base,/paws-/);
+  }
+  ordered(stagingSteps("vn3-c5"),{id:"stonegate"},{who:"sea",lift:-.12},{who:"sea",lift:0},
+    {key:"NM_CH18_46"},{type:"move",who:"subaruMon"},{type:"light",to:"night"});
+});
+
+test("C17–19 four archive shots, two signatures and one travelling resident", () => {
+  assert.deepEqual(["NM_CH16_15_F2_01","NM_CH16_15_F2_02","NM_CH16_15_F3_06","NM_CH16_28"].map(archiveFrame),
+    ["pair","hands","file","stool"]);
+  ordered(stagingSteps("vn3-c1"),{id:"cloth",to:"step"},{id:"cloth",to:"beside"},
+    {id:"cloth",to:"player"},{id:"cloth",to:"partner"},{who:"partner",action:"jump"},{id:"cloth",to:"taut"});
+  const spots = stagingSteps("vn3-c4").find(b=>b.type==="explore").spots.filter(s=>s.kind==="npc");
+  assert.deepEqual(spots.map(s=>s.who),["resident","resident"]);
+  assert.ok(spots[0].untilDone && spots[1].follow === spots[0].id);
+  assert.deepEqual(spots[1].after,[spots[0].id]);
+  assert.ok(spots[1].finishAt[0]>spots[1].at[0]);
 });

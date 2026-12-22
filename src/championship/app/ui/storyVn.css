@@ -351,6 +351,20 @@
 .cm-vn-field__spot[data-kind="inspect"] .cm-vn-field__mark { position: absolute; left: -14px; top: -40px; width: 28px; height: 28px; border-radius: 50%;
   background: radial-gradient(circle, #fffbe8 0 18%, rgba(255, 236, 160, 0.85) 30%, rgba(255, 210, 110, 0) 70%); box-shadow: 0 0 18px rgba(255, 226, 140, 0.8); }
 .cm-vn-field__spot[data-kind="exit"] .cm-vn-field__mark { position: absolute; left: -16px; top: -46px; width: 32px; height: 32px; border-radius: 50%; background: rgba(12, 30, 36, 0.78); border: 2px solid #8ff0d8; }
+.cm-vn-field__spot[data-state="done"] { cursor: pointer; }
+.cm-vn-field__spot[data-kind="inspect"]::after { left: -27px; width: 54px; top: -54px; height: 54px; }
+.cm-vn-field__edge:not([hidden]) {
+  position: absolute; z-index: 2; top: 52%; left: 12px; width: 48px; height: 48px;
+  border-radius: 50%; background: rgba(12, 30, 36, 0.9); border: 2px solid #8ff0d8; cursor: pointer;
+}
+.cm-vn-field__edge[data-side="right"]:not([hidden]) { left: auto; right: 12px; }
+.cm-vn-field__edge[data-side="left"] { scale: -1 1; }
+.cm-vn-field__edge::after { margin: 7px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cm-vn:not([data-motion="reduced"]) .cm-vn-field__edge::after { animation: cm-vn-edge 0.7s var(--ease-loop) infinite alternate; }
+}
+@keyframes cm-vn-edge { from { translate: -3px 0; } to { translate: 3px 0; } }
+.cm-vn-field__edge::after,
 .cm-vn-field__spot[data-kind="exit"] .cm-vn-field__mark::after { content: ""; position: absolute; inset: 9px 8px 9px 10px; background: #8ff0d8; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .cm-vn-field__spot[data-kind="npc"] .cm-vn-field__mark { position: absolute; left: -12px; top: calc(-1 * var(--npc-h, 120px) - 30px); width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%;
   background: #fff8e6; color: #3a2a10; font: 900 calc(15px * var(--text-scale, 1))/1 system-ui, sans-serif; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }

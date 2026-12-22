@@ -58,7 +58,7 @@ export function storyVnFieldDepth(y, walk = DEFAULT_WALK) {
 }
 
 export function createStoryVnField({
-  host, doc = host?.ownerDocument ?? globalThis.document, reducedMotion = false,
+  host, ground = host, directionLabel = side => side, doc = host?.ownerDocument ?? globalThis.document, reducedMotion = false,
   loadMotion = loadStoryVnMotion, now = () => globalThis.performance?.now?.() ?? Date.now()
 } = {}) {
   if (!host) throw new TypeError("STORY_VN_FIELD_HOST");
@@ -70,6 +70,20 @@ export function createStoryVnField({
   const marker = el(doc, "i", "cm-vn-field__target");
   world.append(plate, marker, layer);
   root.append(world);
+  const arrows = ["left", "right"].map(side => {
+    const button = el(doc, "button", "cm-vn-field__edge");
+    button.type = "button";
+    button.hidden = true;
+    button.dataset.side = side;
+    button.setAttribute("aria-label", directionLabel(side));
+    button.addEventListener("click", event => {
+      event.stopPropagation();
+      const entry = spots.get(button.dataset.target);
+      if (entry && !paused && !disposed) void walkTo([entry.spot.at[0] / 100, walker.pos[1]]);
+    });
+    root.append(button);
+    return button;
+  });
   host.append(root);
 
   let disposed = false, spec = null, layout = null, cam = 0, onSpot = null, onGround = null, paused = true;
@@ -87,6 +101,20 @@ export function createStoryVnField({
     node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) scale(${storyVnFieldDepth(pos[1], walkBand()).toFixed(3)})`;
     node.style.zIndex = String(Math.round(pos[1] * 1000));
   };
+  function directions() {
+    const w = box().w;
+    for (const button of arrows) {
+      const side = button.dataset.side === "left" ? -1 : 1;
+      let distance = Infinity, target = "";
+      for (const { node, spot } of spots.values()) {
+        if (!["goal", "open"].includes(node.dataset.state)) continue;
+        const gap = side * (cam + px([spot.at[0] / 100, 0])[0] - (side > 0 ? w : 0));
+        if (gap > 0 && gap < distance) { distance = gap; target = spot.id; }
+      }
+      button.dataset.target = target;
+      button.hidden = paused || !target;
+    }
+  }
   const placeWorld = () => {
     const { w } = box();
     for (const { spot, label } of spots.values()) {
@@ -96,6 +124,7 @@ export function createStoryVnField({
       label.style.visibility = x < 0 || x > w ? "hidden" : "";
       label.style.left = Math.round((Math.max(half, Math.min(w - half, x)) - x) / scale) + "px";
     }
+    directions();
     world.style.transform = `translate(${Math.round(cam)}px, ${Math.round(layout?.top ?? 0)}px)`;
   };
 
@@ -221,7 +250,7 @@ export function createStoryVnField({
   }
   async function activate(id) {
     const entry = spots.get(id);
-    if (!entry || paused || disposed || entry.node.dataset.state === "hidden") return;
+    if (!entry || paused || disposed || ["hidden", "done"].includes(entry.node.dataset.state)) return;
     const [x, y] = entry.spot.at.map(v => v / 100);
     // Stand beside a person or a thing; walk onto an exit.
     const side = walker.pos[0] < x ? -1 : 1;
@@ -232,15 +261,18 @@ export function createStoryVnField({
     onSpot?.(id);
   }
 
-  root.addEventListener("pointerdown", event => {
-    if (paused || disposed || event.target.closest?.(".cm-vn-field__spot")) return;
+  function tapGround(event) {
+    if (paused || disposed || root.hidden) return;
+    const control = event.target.closest?.("button, .cm-vn__box, .cm-vn__choices");
+    if (control && control.dataset.state !== "done") return;
     // Screen pixels to the hall's own pixels (they differ by the desktop interface zoom).
     const rect = root.getBoundingClientRect(), k = rect.width / (root.offsetWidth || rect.width || 1) || 1;
     const x = ((event.clientX - rect.left) / k - cam) / (layout?.width ?? rect.width / k);
     const y = ((event.clientY - rect.top) / k - (layout?.top ?? 0)) / (layout?.height ?? rect.height / k);
     onGround?.([x, y]);
     void walkTo([x, y]);
-  });
+  }
+  ground.addEventListener("pointerdown", tapGround);
 
   return Object.freeze({
     element: root,
@@ -257,6 +289,9 @@ export function createStoryVnField({
         if (plate.complete && plate.naturalWidth) finish();
       });
       if (disposed) return;
+      stopWalk();
+      walker.sprite?.dispose?.();
+      for (const entry of spots.values()) entry.sprite?.dispose?.();
       layer.replaceChildren(); spots.clear();
       walker.node = el(doc, "div", "cm-vn-field__walker");
       walker.body = el(doc, "span", "cm-vn-field__figure");
@@ -276,15 +311,35 @@ export function createStoryVnField({
       spots.set(spot.id, entry); layer.append(node);
       placeAt(node, spot.at.map(v => v / 100));
       if (spot.kind === "npc") void body(figure, spot.species, { image: spot.image ?? null, height: spot.height ?? 0.24 }).then(sprite => {
+        if (disposed || spots.get(spot.id) !== entry) { sprite?.dispose(); return; }
         entry.sprite = sprite;
         if (sprite) sprite.setFacing((spot.face ?? (spot.at[0] > walker.pos[0] * 100 ? "left" : "right")) === "right" ? 1 : -1);
       });
+    },
+    async hop(id, to) {
+      const entry = spots.get(id);
+      if (!entry) return;
+      const { node, spot } = entry;
+      const [x,y] = px(spot.at.map(n => n/100)), [tx,ty] = px(to.map(n => n/100));
+      entry.spot = { ...spot, at: to };
+      placeAt(node, to.map(n => n/100));
+      if (!reducedMotion && node.animate) {
+        const run = node.animate([{ translate: (x-tx)+"px "+(y-ty)+"px" },
+          { translate: (x-tx)*.5+"px -48px" }, { translate: "0 0" }], { duration: 570, easing: "ease-in-out" });
+        walker.runs.push(run);
+        await run.finished.catch(() => {});
+        walker.runs = walker.runs.filter(r => r !== run);
+      }
+      placeWorld();
     },
     /** open | goal | done | hidden */
     setSpotState(id, state) {
       const entry = spots.get(id);
       if (!entry) return;
       entry.node.dataset.state = state;
+      entry.node.tabIndex = state === "done" ? -1 : 0;
+      entry.node.setAttribute("aria-disabled", String(state === "done"));
+      directions();
       if (entry.lamp && state === "done") {
         entry.lamp.src = STORY_VN_PROPS.lamp.file.light;
         entry.label.hidden = entry.mark.hidden = true;
@@ -294,14 +349,15 @@ export function createStoryVnField({
     },
     spotState: id => spots.get(id)?.node.dataset.state ?? null,
     /** Start taking taps; `onSpot(id)` fires when the partner reaches a spot. */
-    listen(handlers = {}) { onSpot = handlers.onSpot ?? null; onGround = handlers.onGround ?? null; paused = false; root.dataset.state = "idle"; },
-    pause(on = true) { paused = Boolean(on); if (paused) stopWalk(); root.dataset.state = paused ? "paused" : "idle"; },
+    listen(handlers = {}) { onSpot = handlers.onSpot ?? null; onGround = handlers.onGround ?? null; paused = false; directions(); root.dataset.state = "idle"; },
+    pause(on = true) { paused = Boolean(on); if (paused) stopWalk(); directions(); root.dataset.state = paused ? "paused" : "idle"; },
     walkTo, activate,
     position: () => currentPos().map(v => Math.round(v * 1000) / 1000),
     hidden(on) { root.hidden = Boolean(on); },
     relayout,
     dispose() {
       if (disposed) return; disposed = true;
+      ground.removeEventListener("pointerdown", tapGround);
       resizer?.disconnect(); stopWalk();
       walker.sprite?.dispose?.();
       for (const entry of spots.values()) entry.sprite?.dispose?.();

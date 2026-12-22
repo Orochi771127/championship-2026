@@ -10,6 +10,9 @@ export function resolveAction(motion, action) {
   for (const id of choices) {
     const cells = motion?.sequences?.get(id);
     if (!cells?.length) continue;
+    // A guard of one drawing is the fight's hit flash: a black (or empty) shape.
+    // Held on a story stage it blacks the partner out, so crouch instead.
+    if (action === "guard" && cells.length < 2) continue;
     // Some reviewed contexts deliberately alias a missing action to stand.
     if (id && cells.every(c => c.url === first?.url && c.x === first.x && c.y === first.y)) continue;
     return { id, ms: Math.round(cells.reduce((n, c) => n + c.ticks, 0) * 1000 / 60) };
