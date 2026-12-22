@@ -142,4 +142,9 @@ test("a move acted out on the spot turns its fighter to where it is aimed", () =
   assert.equal(pbStandingAim({ moveId: "pb-304", angle: 0 }, 180, 0), null, "a body in motion keeps the way it moves");
   assert.equal(pbStandingAim({ moveId: "pb-284", angle: 0 }), null, "an attack clip brings its own heading");
   assert.equal(pbStandingAim(null), null);
+  // The scene needs a browser: hold the two places where it uses this and hands stage reactions to the field art.
+  const scene = fs.readFileSync("src/championship/presentation/dataArena/dataArenaPixiScene.js", "utf8");
+  assert.match(scene, /const turn = boss \|\| aim!=null \? null : pbStandingAim\(gestureAction,vx,vy\);/);
+  assert.match(scene, /vx:turn\?\.x\?\?vx,vy:turn\?\.y\?\?vy,facing/);
+  assert.match(scene, /case "SURFACE_REACT":\s+if \(field\?\.observe\(event, state\)\)/);
 });

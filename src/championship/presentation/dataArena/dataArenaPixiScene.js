@@ -1477,7 +1477,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
                   if (hideNow && t < hold) { actionAlphaMult = 0; stage.alpha = 0; }
                 } else {
                   if (st.offX) { stage.offX = sCos * st.offX * (1 - ke); sprite.x += stage.offX; }
-                  if (st.offY) { stage.offY = st.offY * (1 - ke); sprite.y += stage.offY; }
+                  // A dash that reached ahead along its aim holds that lead up and down the field too.
+                  const leadY = (st.offY ?? 0) + (cue.dash?.reach ? Math.sin(stage.angle) * (st.offX ?? 0) : 0);
+                  if (leadY) { stage.offY = leadY * (1 - ke); sprite.y += stage.offY; }
                 }
                 if (t < hold) {
                   if (st.lean) actionTilt = sDir * st.lean;
@@ -1559,7 +1561,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               sprite.y += Math.sin(ang) * (L.orbit.radius ?? 26) * 0.45;
               poseTilt = Math.sin(ang) * 0.85;
             }
-            if (L.grip && reaction.casterId != null) {
+            // A gatekeeper is not carried: its picture has to stay where its body and its warnings are.
+            if (L.grip && reaction.casterId != null && !body.zoneBoss) {
               const hand = casterView(reaction.casterId)?.waistPoint();
               if (hand) {
                 const own = this.waistPoint(), stretch = clamp(t/.10,0,1)*clamp((reaction.until-state.time)/L.down,0,1);
@@ -3236,8 +3239,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         }
         case "SURFACE_REACT":
           if (field?.observe(event, state)) {
-            // The tracked patch supplies its own reaction. Keep the beat, the callout and the camera below.
-            if (event.kind === "WILDFIRE_IGNITE" && !reducedMotion) hitStop = Math.max(hitStop, 0.052);
+            // The tracked patch supplies its own reaction. Keep the callout and the camera below.
           } else if (purePixelFx) {
             elementFx.surfaceBurst?.({ x: event.x, y: event.y, radius: event.radius ?? 110, paletteKey: event.paletteKey ?? "fire", kind: event.kind });
           } else {
