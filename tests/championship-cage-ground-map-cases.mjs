@@ -47,7 +47,7 @@ test('fragment hook mixes by coverage and keeps the material tint, with no branc
   assert.doesNotMatch(CAGE_GROUND_FRAGMENT,/\bif\s*\(/);
 });
 
-test('bundle: 21 cages carry a valid ground map; landforms and swatch-only floors keep the atlas',()=>{
+test('bundle: 17 cages carry a valid ground map; landforms and swatch-only floors keep the atlas',()=>{
   const manifest=JSON.parse(fs.readFileSync(B+'manifest.json','utf8'));
   const carrying=[],names=new Set();
   for(const f of manifest.fields){
@@ -67,8 +67,8 @@ test('bundle: 21 cages carry a valid ground map; landforms and swatch-only floor
       assert.ok(m.pbrMetallicRoughness.metallicRoughnessTexture,'coverage mask channel');
     }
   }
-  assert.equal(carrying.length,21);
-  for(const id of ['field_cm02_01','field_cm03_01','field_cm04_01','field_cm05_01','field_cm06_01','field_cm07_01','field_cm15_01','field_cm20_01','field_cm21_01','field_cm22_01','field_cm23_01','field_cm27_01','field_cm28_01','field_cm30_01','field_cm34_01','field_cm35_01'])assert.ok(!carrying.includes(id),id);
+  assert.equal(carrying.length,17);
+  for(const id of ['field_cm02_01','field_cm03_01','field_cm04_01','field_cm05_01','field_cm06_01','field_cm07_01','field_cm15_01','field_cm16_01','field_cm17_01','field_cm19_01','field_cm20_01','field_cm21_01','field_cm22_01','field_cm23_01','field_cm27_01','field_cm28_01','field_cm30_01','field_cm31_01','field_cm34_01','field_cm35_01'])assert.ok(!carrying.includes(id),id);
 });
 
 // Owner 2026-11-02: the beaches' 10/06 showcase sea rides in the ground map's alpha.

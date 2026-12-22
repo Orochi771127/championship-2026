@@ -1,5 +1,5 @@
 // Exact six low ground fields plus admitted CM18 treads / CM34 mat. Not navigation authority.
-export const SUPPORT_METADATA_SHA='cf7c5805a84088e56dbeef68da8d477ce84c84898f6b7745c7ca0c32b222ea5e';
+export const SUPPORT_METADATA_SHA='f128313bbf87b952d345951dc3a715739917175c82f1a6ac4430b4587b7b9f76';
 export const SUPPORT_MAX_TRIANGLES=72;
 // CC0 prop meshes appended to a cage GLB (node `<fieldId>-cc0-props`) are scenery, never
 // ground: they are left out before the one-support-mesh check (CM09 since 2026-11-28). So is the
@@ -10,7 +10,7 @@ export async function sha256(bytes){return [...new Uint8Array(await crypto.subtl
 export async function loadSupportMetadata(text){
  if(typeof text!=='string'||await sha256(new TextEncoder().encode(text))!==SUPPORT_METADATA_SHA)throw Error('SUPPORT_METADATA_HASH_MISMATCH');
  const data=JSON.parse(text);
- if(data.schema!==1||data.fields.length!==7||data.fields.reduce((n,f)=>n+f.primitives.reduce((m,p)=>m+p.triangles.length,0),0)!==84)throw Error('SUPPORT_METADATA_SCHEMA');
+ if(data.schema!==1||data.fields.length!==6||data.fields.reduce((n,f)=>n+f.primitives.reduce((m,p)=>m+p.triangles.length,0),0)!==60)throw Error('SUPPORT_METADATA_SCHEMA');
  return new Map(data.fields.map(f=>[f.fieldId,f]));
 }
 export async function validateSupportGeometry(spec,modelSha,meshes){

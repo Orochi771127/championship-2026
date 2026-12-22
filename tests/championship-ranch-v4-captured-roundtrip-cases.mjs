@@ -34,6 +34,12 @@ const legacyGroundView=ground=>{
   readTerrain:(tx,ty)=>ground.readTerrain(tx+LEGACY_TILE[0],ty+LEGACY_TILE[1]),
   origin:id=>{const o=ground.origin(id);return o&&[o[0]-LEGACY_OFFSET[0],o[1]-LEGACY_OFFSET[1],...o.slice(2)];}};
 };
+// A walk region's number is only its place in the count of all regions: a neighbour whose floor lost a closed pocket (the small
+// infirmary, 2026-12-23) moves it. Everything else must be as captured, and one captured region must stay one region.
+const sameAdmission=({navigationComponent:now,...rest},{navigationComponent:then,...captured},regions)=>{
+ assert.deepEqual(rest,captured);assert.ok(Number.isInteger(now)&&now>=0);
+ if(!regions.has(then)){assert.ok(![...regions.values()].includes(now));regions.set(then,now);}assert.equal(now,regions.get(then));
+};
 const legacyAdmission=ground=>{const view=legacyGroundView(ground);return (x,y)=>readRaisingGroundSupport(view,x,y);};
 
 const evidence=read('./fixtures/ranch-v4/captured-inverse.json'),plans=read('./fixtures/ranch-v4/wrap-plan.json'),oldSource=fs.readFileSync(new URL('./fixtures/ranch-v4/historical-v2-snippets.txt',import.meta.url),'utf8');let checks=0;const results=[];
@@ -43,12 +49,13 @@ for(const record of evidence.results){
  const p={ownerIndex:q.rendererOwnerIndex,instanceId:placement.instanceId,moduleId:placement.moduleId,slotIndex:placement.slotIndex,cageDefinitionIndex:record.preparation.definitionIndex,fieldId:record.fieldId,x:q.originNative[0],y:q.originNative[1]};
  const instances=[-960,0,960].map(shift=>{const o=ranchNativeToWorld(p.x+shift,p.y),object={visible:false},supportMesh={visible:true,parent:object,matrixWorld:{elements:[1,0,0,0,0,1,0,0,0,0,1,0,o.x,0,o.z,1]},updateWorldMatrix(){}};return {p,shift,object,supportMesh,supportTriangles:spec.primitives[0].triangles,contactSheets:spec.supportSheets};});
  const env={...H,eligibleSupportOwner:S.eligibleSupportOwner,instances,logicalBridges,supportOwnerResolver:createRanchSupportOwnerResolver({placements:[p],instances,unit:1,wrapWidthNative:960}),ranchNativeToWorld,direction,view:{lift:16*Math.cos(E),cos:Math.cos(E),sin:Math.sin(E),groundScaleY:1},field:{nativePixelWorldScale:1},walkSurfaces:{},ranchPickWalkSurface:()=>({height:0})},make=(contact,pick)=>Function(...Object.keys(env),'let disposed=false;'+contact+pick+'return {contactHeight,pickGroundNative};')(...Object.values(env)),api=make(contactBody,pickBody),old=make(oldContact,oldPick),admission=legacyAdmission(ground);
+ const regions=new Map();
  for(const capture of record.captures){
   const pos=capture.snap.positions.find(p=>p.creatureId===record.preparation.residentId),native=capture.nativePoint;
   if(!pos||!capture.pick)continue;
   const screenNative={x:native[0]+(capture.pick.input.x-pos.groundScreen.x)/pos.nativeScreenPixels,y:native[1]+(capture.pick.input.y-pos.groundScreen.y)/pos.nativeScreenPixels};
   const oldPicked=old.pickGroundNative(screenNative,admission),picked=api.pickGroundNative(screenNative,admission);
-  assert.deepEqual(picked,{x:native[0],y:native[1]});assert.deepEqual(admission(picked.x,picked.y),pos.testOnlyContactDiagnostic.groundAdmission);checks+=2;
+  assert.deepEqual(picked,{x:native[0],y:native[1]});sameAdmission(admission(picked.x,picked.y),pos.testOnlyContactDiagnostic.groundAdmission,regions);checks+=2;
   if(capture.label==='tread-423'){assert.equal(oldPicked.y,capture.pick.native.y);assert.equal(admission(oldPicked.x,oldPicked.y),null);checks+=2;}
   if(capture.label==='tread-487'){assert.equal(oldPicked.y,capture.pick.native.y);assert.notEqual(Math.trunc(oldPicked.y/8),Math.trunc(native[1]/8));checks+=2;}
   for(const shift of [-960,0,960]){

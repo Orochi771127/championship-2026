@@ -1,7 +1,8 @@
 // Partners use the furniture of the cage they live in (Owner 2026-12-22, CAGE_PROPS_20261222): they hit bags,
 // practice dummies and the dojo's drum, run on treadmills, pedal bikes, rest on cushions and drink at a dispenser. In the
 // machine halls they run in the power wheel, throw the switch, charge on the pad, watch the hologram and the tanks, push
-// the factory's button and turn valves.
+// the factory's button and turn valves. In the care rooms they lie on beds, stand in healing light and are scanned; in the
+// hot spring they sit in the water.
 //
 // Product ranch only (ground.navigation). A use is one more thing an idle partner may do: it starts where the
 // partner would have picked its next activity (a tap also calls one out of an ordinary walk), walks on the ranch navigation and ends in idle. It draws no random
@@ -28,6 +29,8 @@ const oval = (n, cx, cy, rx, ry, start) => { const steps = 40, a = Math.asin((st
   return sport(`lap-${n}`, 'LAP', spot(...at(0), 1), Array.from({ length: steps }, (_, k) => leg(...at(k + 1), RUN))); };
 const course = (n, points) => sport(`lap-${n}`, 'LAP', spot(...points[0], 1), [...points.slice(1), points[0]].map(([x, y]) => leg(x, y, RUN)));
 const also = (thing, ...ids) => Object.freeze({ ...thing, also: Object.freeze(ids) });
+/** A bed with its curtain: the curtain opens for whoever lies down, and a tap on it is a tap on the bed. */
+const curtained = (thing, curtain) => Object.freeze({ ...also(thing, curtain), at: curtain });
 
 /** Furniture by the map a cage shows (its field definition). The waiting room's cushions keep clear of the logo on the floor. */
 export const RANCH_CAGE_PROPS = Object.freeze({
@@ -52,6 +55,14 @@ export const RANCH_CAGE_PROPS = Object.freeze({
   5: Object.freeze([prop('hologram', 'LOOK', spot(100, 126, 1), spot(142, 126, 0)), prop('tank-3', 'LOOK', spot(236, 42, 0)), prop('tank-4', 'LOOK', spot(38, 132, 0)), prop('tank-1', 'LOOK', spot(156, 44, 1)), prop('tank-5', 'LOOK', spot(60, 124, 0)), prop('tank-2', 'LOOK', spot(187, 44, 1))]),
   // The factory.
   14: Object.freeze([prop('button', 'BUTTON', spot(186, 178, 0), spot(162, 168, 1)), prop('boiler-valve', 'VALVE', spot(196, 116, 1))]),
+  // The small infirmary.
+  15: Object.freeze([curtained(prop('bed', 'LIE', spot(60, 37, 1, [8, -11.5, 5.7])), 'curtain'), prop('scale', 'WEIGH', spot(13, 53, 1, [0, 0, 1])), prop('basket', 'LIE', spot(36, 84, 0, [-13.5, 3, 1.8]), spot(22, 76, 1, [.5, 11, 1.8]))]),
+  // The hospital.
+  16: Object.freeze([prop('pad-1', 'HEAL', spot(50, 163, 1, [0, 0, 1])), prop('scan-bed', 'SCAN', spot(148, 132, 1, [12, -11.4, 5])), also(prop('op-table', 'LIE', spot(84, 70, 1, [8, -14, 5.9])), 'op-lamp'), prop('capsule-1', 'LIE', spot(44, 117, 0, [-12, -10, 4.8])),
+    prop('pad-2', 'HEAL', spot(142, 163, 0, [0, 0, 1])), prop('stretcher', 'LIE', spot(157, 173, 1, [6.5, 9, 6])), prop('capsule-2', 'LIE', spot(36, 147, 0, [-17.3, -4, 4.8]))]),
+  // The hot spring: a bath is drawn lower than its bather stands, so the water closes round it.
+  18: Object.freeze([prop('bath-1', 'BATHE', spot(148, 57, 1, [0, 0, -4])), prop('cushion-1', 'LIE', spot(309, 76, 1, [10, -5, 2.4])), prop('bath-2', 'BATHE', spot(208, 64, 0, [0, 0, -4])), prop('tipper', 'LISTEN', spot(294, 77, 1)),
+    prop('bath-3', 'BATHE', spot(267, 49, 0, [0, 0, -4])), prop('cushion-3', 'LIE', spot(365, 76, 0, [-10, -5, 2.4])), prop('parasol', 'REST', spot(346, 34, 0)), prop('cushion-2', 'LIE', spot(340, 84, 0, [-3, -11, 2.4]))]),
   // The power plant.
   21: Object.freeze([prop('run-wheel', 'WHEEL', spot(142, 58, 1, [0, -16, 1.5])), prop('charge-pad', 'CHARGE', spot(96, 141, 1, [0, 0, 1.4])), prop('switch', 'SWITCH', spot(73, 130, 0))]),
   // The gas room.
@@ -62,6 +73,9 @@ export const RANCH_CAGE_PROPS = Object.freeze({
     prop('speed-b-1', 'SPEED', spot(106, 54, 1, [0, -4, 0]))]),
   // The small sports ground.
   27: Object.freeze([prop('hoop', 'SHOOT', spot(79, 84, 0)), prop('dispenser', 'DRINK', spot(42, 91, 0))]),
+  // The infirmary.
+  28: Object.freeze([curtained(prop('bed-1', 'LIE', spot(60, 38, 1, [11, -11, 5.7])), 'curtain-1'), prop('basket-2', 'LIE', spot(156, 84, 1, [12, 4, 1.8])), prop('scale', 'WEIGH', spot(14, 53, 1, [0, 0, 1])),
+    curtained(prop('bed-2', 'LIE', spot(132, 38, 0, [-11, -11, 5.7])), 'curtain-2'), prop('basket-1', 'LIE', spot(36, 84, 0, [-13, 3, 1.8]))]),
   // The small gym.
   30: Object.freeze([prop('bag', 'BAG', spot(36, 42, 1), spot(69, 42, 0))]),
   // The waiting room.
@@ -82,7 +96,7 @@ export const RANCH_CAGE_PROP_ROUTINE = Object.freeze({
   RUN: Object.freeze({ sequence: 2, beat: 28, maxFrames: 420, effort: true, sound: 'belt-step' }),
   BIKE: Object.freeze({ sequence: 2, beat: 44, maxFrames: 420, effort: true, sound: 'bike-turn' }),
   DRINK: Object.freeze({ sequence: 14, repeats: 2, pause: 12, maxFrames: 260, sound: 'drink' }),
-  REST: Object.freeze({ sequence: 13, repeats: 1, pause: 0, maxFrames: 330 }),
+  REST: Object.freeze({ sequence: 13, rest: true, maxFrames: 330 }),
   WHEEL: Object.freeze({ sequence: 3, beat: 24, maxFrames: 480, effort: true, sound: 'wheel-step' }),
   SWITCH: Object.freeze({ sequence: 7, repeats: 1, pause: 14, maxFrames: 260, strike: true, effort: true, sound: 'switch' }),
   BUTTON: Object.freeze({ sequence: 7, repeats: 1, pause: 14, maxFrames: 260, strike: true, effort: true, sound: 'press' }),
@@ -98,7 +112,14 @@ export const RANCH_CAGE_PROP_ROUTINE = Object.freeze({
   ROPES: Object.freeze({ sequence: 3, route: true, effort: true, sound: 'rope' }),
   // Looks first, then likes what it sees.
   LOOK: Object.freeze({ sequence: 28, repeats: 2, first: 70, pause: 60, maxFrames: 460, sound: 'look' }),
-  CHARGE: Object.freeze({ sequence: 30, repeats: 3, first: 30, pause: 20, maxFrames: 460, sound: 'charge' })
+  CHARGE: Object.freeze({ sequence: 30, repeats: 3, first: 30, pause: 20, maxFrames: 460, sound: 'charge' }),
+  // Care, for everybody: `tell` counts once when the partner is down, `every` again and again while it lies there.
+  LIE: Object.freeze({ sequence: 13, rest: true, tell: true, maxFrames: 600, sound: 'bed' }),
+  SCAN: Object.freeze({ sequence: 13, rest: true, every: 118, maxFrames: 610, sound: 'scan' }),
+  HEAL: Object.freeze({ sequence: 30, repeats: 2, first: 60, pause: 70, maxFrames: 480, sound: 'heal' }),
+  WEIGH: Object.freeze({ sequence: 28, repeats: 1, first: 110, pause: 50, maxFrames: 400, sound: 'weigh' }),
+  BATHE: Object.freeze({ sequence: 28, repeats: 3, first: 80, pause: 120, maxFrames: 780, sound: 'bathe' }),
+  LISTEN: Object.freeze({ sequence: 28, repeats: 2, first: 60, pause: 130, maxFrames: 580, sound: 'knock' })
 });
 const STEP_OFF_FRAMES = 24, ROUTE_FRAMES = 900;
 
@@ -143,7 +164,7 @@ export function startRanchCagePropUse(actor, prop, { ground, actors, request }) 
     const goal = [Math.round(station.at[0] * Q12), Math.round(station.at[1] * Q12), 0];
     const way = (nav.route(from, station.at) ?? []).slice(0, -1).map(([x, y]) => [Math.round(x * Q12), Math.round(y * Q12), 0]);
     const legs = prop.legs?.map(l => ({ ...l, x: origin[0] + l.to[0], y: origin[1] + l.to[1], lift: l.to[2] })) ?? null;
-    actor.propUse = { cage: placement.ownerIndex, prop: prop.id, kind: prop.kind, legs, face: station.face, mount: station.mount, phase: 'WALK', route: [...way, goal], goal, hits: 0, activity: null };
+    actor.propUse = { cage: placement.ownerIndex, prop: prop.id, kind: prop.kind, legs, face: station.face, mount: station.mount, at: prop.at ?? null, phase: 'WALK', route: [...way, goal], goal, hits: 0, activity: null };
     actor.state = 2; actor.mode = 0; actor.destinationState = 1; actor.destinationQ12 = [...actor.propUse.route[0]];
     request(actor, actor.slow ? 12 : 2);
     return true;
@@ -230,9 +251,10 @@ export function stepRanchCagePropUse(actor, request, ground = null) {
     actor.positionQ12 = [0, 1].map(i => Math.round(use.from[i] + (use.goal[i] - use.from[i]) * share)).concat(0);
     if (use.elapsed < SETTLE_FRAMES) return false;
     actor.flipBits = use.face; use.mounted = true; use.wait = routine.first ?? (routine.strike ? routine.pause : 1);
-    request(actor, use.kind === 'REST' || routine.beat || routine.route ? routine.sequence : 0);
+    request(actor, routine.rest || routine.beat || routine.route ? routine.sequence : 0);
+    if (routine.tell) use.hits++;
   }
-  if (use.kind === 'REST') return false;
+  if (routine.rest) { if (routine.every && use.elapsed > SETTLE_FRAMES && (use.elapsed - SETTLE_FRAMES) % routine.every === 0) use.hits++; return false; }
   if (routine.route) return stepRoute(actor, use, routine, ground);
   if (routine.beat) {
     // Keeps going until it steps off, a moment before the end.
