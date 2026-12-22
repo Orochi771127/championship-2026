@@ -2,12 +2,14 @@
 // rival rocks and a drum rings when a partner's blow lands; treadmill belts and flywheels turn while one is on them;
 // the water dispenser bubbles when one drinks, and every lamp lights its floor from dusk to dawn. The models mark
 // their parts themselves (scripts/build-cage-batch1-maps.py, build-cage-batch2-maps.py): node extras `cageProp`
-// 'bag' | 'spin' | 'sway' | 'drum' | 'belt' | 'wheel' | 'glow', `propId` (the furniture's name in ranchCagePropUse.js),
-// `cageLights` and `cageWater`. Any cage built that way gets the same life, with no list here.
+// 'bag' | 'spin' | 'sway' | 'drum' | 'lever' | 'button' | 'valve' | 'belt' | 'wheel' | 'glow', `propId` (the furniture's
+// name in ranchCagePropUse.js), `cageLights`, `cageWater` and `cageSpots`. Any cage built that way gets the same life, with
+// no list here. What moves by itself (gears, fans, gas, the light in the fibres) is ranchCageAmbient.js.
 //
 // Drawing only, driven by the ranch scene's render(): no ticker, no timer, no gameplay. Everything is made once per
 // cage and reused; partners' uses arrive as plain rows from raising/ranchCagePropUse.js.
 import * as THREE from '../../../node_modules/three/build/three.module.js';
+import { createRanchCageAmbient, isRanchCageMotion } from './ranchCageAmbient.js';
 
 export const RANCH_BAG_SWING = Object.freeze({ omega: 4.3, damping: .12, impulse: 1.2, limit: .245, hold: .055, squash: .09 });
 /** The straw rival stands on a springy post: quicker than a hanging bag, and it calms sooner. */
@@ -58,6 +60,25 @@ export function stepPropSpin(spin, seconds) {
   }
   if (Math.abs(spin.goal - spin.angle) < .003 && Math.abs(spin.speed) < .02) spin.angle = spin.speed = spin.goal = 0;
   return spin;
+}
+
+/** A knife switch: it snaps shut under the blow, holds while the current runs, and falls open again. Radians, by seconds since the blow. */
+export function ranchLeverAngle(t) {
+  if (!(t >= 0) || t > 3.1) return 0;
+  const k = t < .09 ? t / .09 : t < 2.5 ? 1 : 1 - (t - 2.5) / .6;
+  return -.36 * k * k * (3 - 2 * k);
+}
+/** A big round button: down at once, up with a small delay. Metres, by seconds since the push. */
+export const ranchButtonDrop = t => !(t >= 0) || t > .5 ? 0 : -.05 * (t < .06 ? t / .06 : t < .22 ? 1 : 1 - (t - .22) / .28);
+
+/** Places without a moving part of their own that a partner can still use (a tank to look into): `cageSpots`, five numbers and a colour under each name. */
+export function cagePropSpots(rows) {
+  const spots = new Map();
+  for (const [id, row] of Object.entries(rows ?? {})) {
+    const [x, y, z, w, h, r, g, b] = Array.isArray(row) ? row : [];
+    if ([x, y, z, w, h, r, g, b].every(Number.isFinite)) spots.set(id, { id, x, y, z, w, h, color: [r, g, b] });
+  }
+  return spots;
 }
 
 /** The lamps of a cage: nine numbers each (scripts/build-cage-batch1-maps.py). */
@@ -171,33 +192,41 @@ function lampMesh(lights, floor, material, { right, up, toward }) {
 
 const PARTICLES = 14, FLAT = new THREE.Vector3(1, 1, 1);
 // Where a blow meets the thing, from its pivot: `side` towards the partner, `up`, and `near` towards the camera.
-const CONTACT = Object.freeze({ bag: { side: .24, up: -1.12, near: .5 }, spin: { side: .24, up: .86, near: .4 }, sway: { side: .26, up: .86, near: .4 } });
-const STRUCK = new Set(['bag', 'spin', 'sway', 'drum']), DRIVEN = new Set(['belt', 'wheel']);
+const CONTACT = Object.freeze({ bag: { side: .24, up: -1.12, near: .5 }, spin: { side: .24, up: .86, near: .4 }, sway: { side: .26, up: .86, near: .4 },
+  lever: { side: 0, up: .4, near: .35 }, button: { side: 0, up: .12, near: .2 }, valve: { side: 0, up: .05, near: .3 } });
+const STRUCK = new Set(['bag', 'spin', 'sway', 'drum', 'lever', 'button']), DRIVEN = new Set(['belt', 'wheel']), HANDY = new Set(['lever', 'button', 'valve']);
+/** Of the parts that live by themselves, those a partner can also go to. */
+const WATCHED = new Set(['holo', 'charge']), SPARK = Object.freeze({ lever: 0xfff0a0, button: 0xffc9a0, valve: 0xe6f2ff });
 function createPart(node) {
   const motion = node.userData.cageProp;
   return { node, motion, id: node.userData.propId ?? motion, home: node.position.clone(), base: node.quaternion.clone(), pitch: node.userData.pitch ?? 0,
     swing: motion === 'bag' || motion === 'sway' ? createBagSwing() : null, tune: motion === 'sway' ? RANCH_RIVAL_SWAY : RANCH_BAG_SWING,
-    spin: motion === 'spin' ? createPropSpin() : null, ring: 0, clock: 0, speed: 0, at: 0, push: 0, busy: false, moved: false };
+    spin: motion === 'spin' || motion === 'valve' ? createPropSpin() : null, axis: node.userData.axis, rate: node.userData.rate, since: -1, ring: 0, clock: 0, speed: 0, at: 0, push: 0, busy: false, moved: false };
 }
 export function createRanchCageProps(scene, { right, up, toward, simple = false } = {}) {
   const cages = [], glowMaterials = new Set(), seen = new Map(), owned = new Set();
+  const ambient = createRanchCageAmbient({ right, up, toward, simple });
   let lampMaterial = null, star = null, ring = null, particles = null, glow = null, disposed = false;
   const at = new THREE.Vector3(), axis = new THREE.Vector3(), ray = new THREE.Ray(), box = new THREE.Box3(), turn = new THREE.Quaternion(), angles = new THREE.Euler();
 
   /** Read one placed cage: its moving parts, its glowing parts and its lamps. */
   function attach(object, placement) {
-    const parts = new Map(); let lights = [], water = null;
+    const parts = new Map(), alive = []; let lights = [], water = null, spots = new Map();
     object.traverse(o => {
       const kind = o.userData?.cageProp, inherited = o.parent?.userData?.cageProp;
       // Lamp shades, floor-level rims, belts and small wheels would add a shadow draw each for a shadow nobody can see.
-      if (o.isMesh && (kind === 'glow' || inherited === 'glow' || DRIVEN.has(kind) || DRIVEN.has(inherited) || /-set-props-rim-joint/.test(`${o.name} ${o.parent?.name}`))) o.castShadow = false;
-      if (STRUCK.has(kind) || DRIVEN.has(kind)) { const part = createPart(o); parts.set(part.id, part); }
+      if (o.isMesh && (kind === 'glow' || inherited === 'glow' || DRIVEN.has(kind) || DRIVEN.has(inherited) || HANDY.has(kind) || /-set-props-rim-joint/.test(`${o.name} ${o.parent?.name}`))) o.castShadow = false;
+      if (STRUCK.has(kind) || DRIVEN.has(kind) || (kind === 'valve' && o.userData.use)) { const part = createPart(o); parts.set(part.id, part); }
+      else if (isRanchCageMotion(kind)) alive.push(createPart(o));
       if (kind === 'glow') o.traverse(m => { for (const material of [].concat(m.material ?? [])) glowMaterials.add(material); });
       if (o.userData?.cageLights) lights = cagePropLights(o.userData.cageLights);
       if (Array.isArray(o.userData?.cageWater)) water = o.userData.cageWater;
+      if (o.userData?.cageSpots) spots = cagePropSpots(o.userData.cageSpots);
     });
-    if (!parts.size && !lights.length) return;
-    const cage = { object, placement, water, parts, lamp: null };
+    const life = ambient.attach(object, placement, alive);
+    for (const mesh of life?.meshes ?? []) if (glowMaterials.has(mesh.userData.copyOf)) glowMaterials.add(mesh.material);
+    if (!parts.size && !lights.length && !life) return;
+    const cage = { object, placement, water, parts, spots, life, watched: new Map(alive.filter(p => WATCHED.has(p.motion)).map(p => [p.id, p])), lamp: null };
     if (lights.length) {
       if (!lampMaterial) {
         const map = softTexture(); owned.add(map);
@@ -228,8 +257,21 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
     for (let i = 0; i < count; i++) { Object.assign(particles.items[particles.next], make(i)); particles.next = (particles.next + 1) % PARTICLES; }
   }
 
-  function strike(part, use) {
+  function strike(part, use, cage) {
     const direction = use.face ? 1 : -1;
+    if (HANDY.has(part.motion)) {
+      if (part.spin) hitPropSpin(part.spin, direction); else part.since = 0;
+      ambient.kick(cage.life);
+      if (simple) return;
+      // A switch sparks, a button clicks, a valve hisses: a handful of drops of light and no star.
+      impactSprites(); part.node.getWorldPosition(at).addScaledVector(toward, CONTACT[part.motion].near); at.y += CONTACT[part.motion].up;
+      particles.points.material.color.setHex(SPARK[part.motion]);
+      emit(part.motion === 'lever' ? 10 : 6, i => {
+        const angle = (i * .618 % 1) * Math.PI * 2, speed = 1.3 + (i * 5 % 3) * .7, along = Math.cos(angle) * speed;
+        return { life: .26 + (i * 3 % 4) * .06, x: at.x, y: at.y, z: at.z, vx: right.x * along, vz: right.z * along, vy: Math.abs(Math.sin(angle)) * speed + .5, g: 4.5, drag: 1.6 };
+      });
+      return;
+    }
     if (part.swing) hitBagSwing(part.swing, direction, part.tune);
     else if (part.spin) hitPropSpin(part.spin, direction);
     else { part.ring = 1; part.clock = 0; }
@@ -256,7 +298,7 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
   /** Honest work: two drops fly back off the partner on every other beat. */
   function sweat(part, use) {
     if (simple || use.hits % 2) return;
-    impactSprites(); part.node.getWorldPosition(at).addScaledVector(toward, .3); at.y += part.motion === 'belt' ? 1.05 : .95;
+    impactSprites(); part.node.getWorldPosition(at).addScaledVector(toward, .3); at.y += part.motion === 'belt' ? 1.05 : part.rate ? .15 : .95;
     const back = use.face ? -1 : 1;
     particles.points.material.color.setHex(0xbfeaff);
     emit(3, i => ({ life: .34 + i * .05, x: at.x + right.x * back * .2, y: at.y + i * .07, z: at.z + right.z * back * .2, vx: right.x * back * (.9 + i * .35), vz: right.z * back * (.9 + i * .35), vy: 1.2 + i * .3, g: 5.5, drag: .6 }));
@@ -267,6 +309,25 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
     const [x, y, z] = cage.water, point = at.set(x, y, z).add(cage.object.position);
     particles.points.material.color.setHex(0xd9f6ff);
     emit(5, i => ({ life: .8 + i * .07, x: point.x + right.x * (i - 2) * .045, y: point.y + i * .03, z: point.z + right.z * (i - 2) * .045, vx: 0, vz: 0, vy: .34 + (i % 2) * .1, g: 0, drag: 0 }));
+  }
+
+  /** A partner looks into a tank, at the hologram, or charges on its pad: the place answers. */
+  function answer(cage, use) {
+    const spot = cage.spots.get(use.prop), part = cage.watched.get(use.prop);
+    if (!spot && !part) return;
+    ambient.kick(cage.life, part ?? null);
+    if (simple) return;
+    impactSprites();
+    if (spot) {
+      particles.points.material.color.setRGB(...spot.color, THREE.SRGBColorSpace);
+      emit(7, i => ({ life: .7 + (i * 3 % 4) * .1, x: cage.object.position.x + spot.x + right.x * ((i * .618 % 1) - .5) * spot.w, y: cage.object.position.y + spot.y - spot.h * .3 + (i % 3) * .08,
+        z: cage.object.position.z + spot.z + right.z * ((i * .618 % 1) - .5) * spot.w, vx: 0, vz: 0, vy: .5 + (i % 3) * .16, g: 0, drag: 0 }));
+    } else {
+      part.node.getWorldPosition(at).addScaledVector(toward, .25);
+      const pad = part.motion === 'charge', wide = pad ? .62 : .34;
+      particles.points.material.color.setHex(pad ? 0xfff2a8 : 0xb9f4ff);
+      emit(PARTICLES - 4, i => { const angle = i / (PARTICLES - 4) * Math.PI * 2; return { life: .42 + (i % 3) * .1, x: at.x + Math.cos(angle) * wide, y: at.y + (pad ? .05 : 0), z: at.z + Math.sin(angle) * wide, vx: 0, vz: 0, vy: 1.5 + (i % 3) * .35, g: 0, drag: 1.2 }; });
+    }
   }
 
   function stepImpacts(seconds) {
@@ -292,7 +353,7 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
     if (still) {
       if (!part.moved) return;
       if (swing) Object.assign(swing, createBagSwing()); if (spin) Object.assign(spin, createPropSpin());
-      part.ring = part.speed = part.at = part.push = 0; part.moved = false;
+      part.ring = part.speed = part.at = part.push = 0; part.since = -1; part.moved = false;
       node.position.copy(part.home); node.quaternion.copy(part.base); node.scale.copy(FLAT);
       return;
     }
@@ -306,7 +367,13 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
       node.scale.set(1 - give, 1 + give * .35, 1 + give * .5);
     } else if (spin) {
       if (!(spin.angle || spin.speed || spin.goal)) return;
-      stepPropSpin(spin, seconds); angles.set(0, spin.angle, 0);
+      stepPropSpin(spin, seconds);
+      if (part.motion === 'valve' && part.axis === 'y') angles.set(0, 0, -spin.angle); else angles.set(0, spin.angle, 0);
+    } else if (part.motion === 'lever' || part.motion === 'button') {
+      if (part.since < 0) return;
+      part.since += seconds; if (part.since > 3.2) part.since = -1;
+      if (part.motion === 'lever') angles.set(ranchLeverAngle(part.since), 0, 0);
+      else { angles.set(0, 0, 0); node.position.copy(part.home); node.position.y += ranchButtonDrop(part.since); }
     } else if (part.motion === 'drum') {
       if (part.ring <= 0) return;
       part.clock += seconds; part.ring = Math.max(0, part.ring - seconds * 2.2);
@@ -323,7 +390,7 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
         node.position.copy(part.home).addScaledVector(axis.set(1, 0, 0).applyQuaternion(part.base), -part.at); part.moved = true;
         return;
       }
-      part.at = (part.at + WHEEL_SPEED * part.speed * seconds) % (Math.PI * 2); angles.set(0, 0, -part.at);
+      part.at = (part.at + (part.rate || WHEEL_SPEED) * part.speed * seconds) % (Math.PI * 2); angles.set(0, 0, -part.at);
     }
     part.moved = true;
     node.quaternion.copy(part.base).multiply(turn.setFromEuler(angles));
@@ -342,8 +409,9 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
     /** Run something that draws every cage as a solid (the sun's shade): light is no solid. */
     withoutLamps(task) {
       const lit = cages.filter(c => c.lamp?.visible);
-      for (const c of lit) c.lamp.visible = false;
-      try { return task(); } finally { for (const c of lit) c.lamp.visible = true; }
+      const airy = ambient.shadeless();
+      for (const c of lit) c.lamp.visible = false; for (const mesh of airy) mesh.visible = false;
+      try { return task(); } finally { for (const c of lit) c.lamp.visible = true; for (const mesh of airy) mesh.visible = true; }
     },
     /** The furniture under a tap: `ground` is where the tap meets height 0 in world space. It gets a light push. */
     tap(ground, { still = false } = {}) {
@@ -360,18 +428,28 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
           const distance = ray.distanceSqToPoint(box.getCenter(at));
           if (distance < close) { close = distance; best = { cage, part }; }
         }
+        for (const part of [...cage.watched.values(), ...cage.spots.values()]) {
+          if (part.node) box.setFromObject(part.node).expandByScalar(.2);
+          else { at.set(part.x, part.y, part.z).add(cage.object.position); box.min.set(at.x - part.w / 2, at.y - part.h / 2, at.z - part.w / 2); box.max.set(at.x + part.w / 2, at.y + part.h / 2, at.z + part.w / 2); }
+          if (part.motion === 'charge') box.max.y += .7;
+          if (!ray.intersectsBox(box)) continue;
+          const distance = ray.distanceSqToPoint(box.getCenter(at));
+          if (distance < close) { close = distance; best = { cage, part }; }
+        }
       }
       if (!best) return null;
       const { cage, part } = best;
       if (!still) {
         part.node.getWorldPosition(at);
         const direction = (at.x - ground.x) * right.x + (at.z - ground.z) * right.z;
-        if (part.swing) nudgeBagSwing(part.swing, direction, part.tune);
+        if (cage.watched.has(part.id) || cage.spots.has(part.id)) answer(cage, { prop: part.id });
+        else if (HANDY.has(part.motion)) { if (part.spin) hitPropSpin(part.spin, direction, .3); else if (part.motion === 'button') part.since = 0; }
+        else if (part.swing) nudgeBagSwing(part.swing, direction, part.tune);
         else if (part.spin) hitPropSpin(part.spin, direction, .3);
         else if (part.motion === 'drum') { part.ring = .6; part.clock = 0; }
         else part.push = .5;
       }
-      return { instanceId: cage.placement.instanceId, prop: part.id, motion: part.motion };
+      return { instanceId: cage.placement.instanceId, prop: part.id, motion: part.motion ?? 'spot' };
     },
     /** `uses`: [{id, instanceId, prop, kind, phase, face, hits, on}]. */
     update({ uses = [], seconds = 0, period = null, still = false, covered = false } = {}) {
@@ -389,20 +467,24 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
         // The first look at a use only sets the count: opening the ranch never replays a blow.
         if (use.phase === 'USE' && before?.key === key && use.hits > before.hits && !covered) {
           if (cage?.object.visible && !still) {
-            if (part) { if (DRIVEN.has(part.motion)) sweat(part, use); else strike(part, use); }
+            if (part) { if (DRIVEN.has(part.motion)) sweat(part, use); else strike(part, use, cage); }
             else if (use.kind === 'DRINK' && cage.water) bubbles(cage);
+            else answer(cage, use);
           }
         }
         seen.set(use.id, { key, hits: use.hits });
       }
       for (const id of seen.keys()) if (!present.has(id)) seen.delete(id);
       for (const cage of cages) for (const part of cage.parts.values()) movePart(part, seconds, still);
+      // Whoever runs in the wheel makes the current: the cells fill, the light in the floor runs faster.
+      for (const cage of cages) if (cage.life) cage.life.busy = !still && [...cage.parts.values()].some(p => p.busy && p.motion === 'wheel');
+      ambient.update({ seconds, still, covered, glow: glow ?? 0 });
       stepImpacts(seconds);
     },
-    diagnostics: () => ({ cages: cages.length, glow: glow ?? 0, bagAngle: Math.max(0, ...cages.flatMap(c => [...c.parts.values()].map(p => Math.abs(p.swing?.angle ?? 0)))),
+    diagnostics: () => ({ cages: cages.length, ambient: ambient.diagnostics(), glow: glow ?? 0, bagAngle: Math.max(0, ...cages.flatMap(c => [...c.parts.values()].map(p => Math.abs(p.swing?.angle ?? 0)))),
       moving: cages.reduce((n, c) => n + [...c.parts.values()].filter(p => p.speed || p.ring || p.spin?.speed || p.swing?.speed).length, 0) }),
     dispose() {
-      if (disposed) return; disposed = true;
+      if (disposed) return; disposed = true; ambient.dispose();
       for (const cage of cages) cage.lamp?.removeFromParent();
       star?.removeFromParent(); ring?.removeFromParent(); particles?.points.removeFromParent();
       for (const item of owned) item.dispose();

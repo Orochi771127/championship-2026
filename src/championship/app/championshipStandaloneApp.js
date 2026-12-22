@@ -1317,8 +1317,9 @@ export function createChampionshipStandaloneApp({
         frameProfiles.delete(id);
       }
       reconcileNativeFoodReservations(raisingActors.values(),raisingFoods);
-      if(raisingGround)for(const actor of raisingActors.values())if(stepRanchConveyor(actor,raisingGround))changed=true;
-      if(raisingGround&&separateNativeRaisingGroundActors(raisingActors.values(),raisingGround).changed)changed=true;
+      // A ride or a nudge moves a partner as walking does: the field reads its place every frame, so nothing is published for it.
+      if(raisingGround)for(const actor of raisingActors.values())stepRanchConveyor(actor,raisingGround);
+      if(raisingGround)separateNativeRaisingGroundActors(raisingActors.values(),raisingGround);
       if(stepAutoCare(1/60))changed=true;
       raisingDirtySignals.clear();
       if(++automationPatrolFrames>=60){automationPatrolFrames=0;if(sweepAllAutomatedCages())changed=true;}

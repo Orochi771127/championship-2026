@@ -1,5 +1,7 @@
 // Partners use the furniture of the cage they live in (Owner 2026-12-22, CAGE_PROPS_20261222): they hit bags,
-// practice dummies and the dojo's drum, run on treadmills, pedal bikes, rest on cushions and drink at a dispenser.
+// practice dummies and the dojo's drum, run on treadmills, pedal bikes, rest on cushions and drink at a dispenser. In the
+// machine halls they run in the power wheel, throw the switch, charge on the pad, watch the hologram and the tanks, push
+// the factory's button and turn valves.
 //
 // Product ranch only (ground.navigation). A use is one more thing an idle partner may do: it starts where the
 // partner would have picked its next activity (a tap also calls one out of an ordinary walk), walks on the ranch navigation and ends in idle. It draws no random
@@ -28,6 +30,14 @@ export const RANCH_CAGE_PROPS = Object.freeze({
   4: Object.freeze([prop('bag', 'BAG', spot(156, 50, 1, [0, -5, 0]), spot(189, 50, 0, [0, -5, 0])), treadmill(1, 95), bike(0, 120, 92.5),
     prop('dispenser', 'DRINK', spot(222, 50, 1)), prop('bag-2', 'BAG', spot(198, 86, 1)), bike(3, 148, 116.5), treadmill(2, 124),
     bike(1, 168, 92.5), treadmill(0, 66), bike(2, 100, 116.5)]),
+  // The laboratory.
+  5: Object.freeze([prop('hologram', 'LOOK', spot(100, 126, 1), spot(142, 126, 0)), prop('tank-3', 'LOOK', spot(236, 42, 0)), prop('tank-4', 'LOOK', spot(38, 132, 0)), prop('tank-1', 'LOOK', spot(156, 44, 1))]),
+  // The factory.
+  14: Object.freeze([prop('button', 'BUTTON', spot(186, 178, 0), spot(162, 168, 1)), prop('boiler-valve', 'VALVE', spot(196, 116, 1))]),
+  // The power plant.
+  21: Object.freeze([prop('run-wheel', 'WHEEL', spot(142, 58, 1, [0, -16, 1.5])), prop('charge-pad', 'CHARGE', spot(96, 141, 1, [0, 0, 1.4])), prop('switch', 'SWITCH', spot(73, 130, 0))]),
+  // The gas room.
+  22: Object.freeze([prop('vat-1', 'LOOK', spot(68, 66, 1)), prop('valve-3', 'VALVE', spot(66, 150, 0))]),
   // The small gym.
   30: Object.freeze([prop('bag', 'BAG', spot(36, 42, 1), spot(69, 42, 0))]),
   // The waiting room.
@@ -48,7 +58,14 @@ export const RANCH_CAGE_PROP_ROUTINE = Object.freeze({
   RUN: Object.freeze({ sequence: 2, beat: 28, maxFrames: 420, effort: true, sound: 'belt-step' }),
   BIKE: Object.freeze({ sequence: 2, beat: 44, maxFrames: 420, effort: true, sound: 'bike-turn' }),
   DRINK: Object.freeze({ sequence: 14, repeats: 2, pause: 12, maxFrames: 260, sound: 'drink' }),
-  REST: Object.freeze({ sequence: 13, repeats: 1, pause: 0, maxFrames: 330 })
+  REST: Object.freeze({ sequence: 13, repeats: 1, pause: 0, maxFrames: 330 }),
+  WHEEL: Object.freeze({ sequence: 3, beat: 24, maxFrames: 480, effort: true, sound: 'wheel-step' }),
+  SWITCH: Object.freeze({ sequence: 7, repeats: 1, pause: 14, maxFrames: 260, strike: true, effort: true, sound: 'switch' }),
+  BUTTON: Object.freeze({ sequence: 7, repeats: 1, pause: 14, maxFrames: 260, strike: true, effort: true, sound: 'press' }),
+  VALVE: Object.freeze({ sequence: 7, repeats: 2, pause: 18, maxFrames: 360, strike: true, effort: true, sound: 'valve' }),
+  // Looks first, then likes what it sees.
+  LOOK: Object.freeze({ sequence: 28, repeats: 2, first: 70, pause: 60, maxFrames: 460, sound: 'look' }),
+  CHARGE: Object.freeze({ sequence: 30, repeats: 3, first: 30, pause: 20, maxFrames: 460, sound: 'charge' })
 });
 const STEP_OFF_FRAMES = 24;
 
@@ -177,7 +194,7 @@ export function stepRanchCagePropUse(actor, request) {
     const share = use.elapsed / SETTLE_FRAMES;
     actor.positionQ12 = [0, 1].map(i => Math.round(use.from[i] + (use.goal[i] - use.from[i]) * share)).concat(0);
     if (use.elapsed < SETTLE_FRAMES) return false;
-    actor.flipBits = use.face; use.mounted = true; use.wait = routine.strike ? routine.pause : 1;
+    actor.flipBits = use.face; use.mounted = true; use.wait = routine.first ?? (routine.strike ? routine.pause : 1);
     request(actor, use.kind === 'REST' || routine.beat ? routine.sequence : 0);
   }
   if (use.kind === 'REST') return false;
