@@ -526,6 +526,12 @@ export function createShopRuntime({
       publish();return quantities[shopRecordIndex]-previous;
     },
 
+    /** The row a gift of this row is kept on: a tool family's whole stock lives on the row of its current tier. */
+    stockRecordOf(shopRecordIndex){
+      const {family}=huntToolFamilyOfRecord(getShopRecord(shopRecordIndex).shopRecordIndex)??{};
+      return family&&family.kind!=='MEMORY'&&tierOf(family)>=0?family.records[tierOf(family)]:shopRecordIndex;
+    },
+
     /** Explicit test / other income seam; battle income uses app transactions. */
     creditBits(amount, { evidence = "PRODUCT_AUTHORED" } = {}) {
       if (!Number.isSafeInteger(amount) || amount < 0) throw shopError("INVALID_BITS");

@@ -22,7 +22,7 @@ import { GACHA_PERSONALITY_CHOICES, GACHA_AUTOMATION_SHARE, gachaChipEffectLines
 import { automationEffectLines, automationTiming, coreRunSeconds, formatRunClock } from "../gacha/ranchAutomation.js";
 // The hunt memory card's own shop icon (32 G), for the full-land pack's memory line.
 const MEMORY_CARD_ART = "assets/production/items/hunt-tools-r1/tool-50_160.webp";
-import { cageName, personalityName, raisingDisplayName, speciesName, speciesNameForId, specialSkillName } from "../text/zhHant.js";
+import { cageName, personalityName, raisingDisplayName, shopItemName, speciesName, speciesNameForId, specialSkillName } from "../text/zhHant.js";
 import { SKILL_SCROLL_SLOTS, getPassiveSkillII, scrollCanHold, skillScrollCategory } from "../gacha/skillScrolls.js";
 
 const UI_ART = "assets/production/ui/cyber-gacha-r1/";
@@ -247,6 +247,17 @@ export function gachaItemArt(item) {
  */
 export function gachaRevealCards(result) {
   return (result?.prizes ?? []).map((prize, index) => Object.freeze({ ...prize, index }));
+}
+
+/**
+ * The line under a prize's name: what and how many. CRATE_ITEM_20261222: the hunt box holds one of three tools, so
+ * its card says which one came out (普通炸彈 ×3), under the name the player's Shop shows for it.
+ */
+export function gachaCardLine(prize) {
+  if (prize.kind === "BITS") return `+${fmt(prize.bits)}`;
+  if (Number.isSafeInteger(prize.itemRecord)) return `${shopItemName(prize.itemRecord)} ×${prize.quantity}`;
+  if (prize.quantity > 1 || prize.kind === "TICKETS") return `×${prize.quantity}`;
+  return prize.kind === "METAL" ? uiText("進化金屬") : prize.kind === "CHIP" ? uiText("晶片") : "";
 }
 
 function itemIcon(item, className = "cm-gacha-icon") {
@@ -574,9 +585,7 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     art.append(itemIcon(prize, "cm-gacha-icon cm-gacha-icon--card"));
     const info = element("div", "cm-gacha__card-info");
     info.append(element("strong", "cm-gacha__card-name", uiText(prize.name)),
-      element("span", "cm-gacha__card-kind", prize.kind === "BITS" ? `+${fmt(prize.bits)}`
-        : prize.quantity > 1 || prize.kind === "TICKETS" ? `×${prize.quantity}`
-        : prize.kind === "METAL" ? uiText("進化金屬") : prize.kind === "CHIP" ? uiText("晶片") : ""));
+      element("span", "cm-gacha__card-kind", gachaCardLine(prize)));
     card.append(art, element("span", "cm-gacha__card-rarity", prize.rarity), info);
     if (prize.guaranteed) card.append(element("span", "cm-gacha__card-guarantee", uiText("保底")));
     return card;

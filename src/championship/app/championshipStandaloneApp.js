@@ -1999,7 +1999,8 @@ export function createChampionshipStandaloneApp({
       :getGachaSupplyPack(prize.id)??getGachaGoods(prize.id);
     return Object.freeze({...prize,name:entry?.name??prize.id,art:entry?.art??null,
       shopRecordIndex:prize.shopRecordIndex??entry?.shopRecordIndex??null,family:entry?.family??null,
-      ...(prize.kind==='GOODS'&&getGachaSupplyPack(prize.id)?{itemName:getShopRecord(prize.shopRecordIndex)?.name??null}:{})});
+      // CRATE_ITEM_20261222: a box of mixed tools names the one that came out, at the tier the player keeps it on.
+      ...(getGachaSupplyPack(prize.id)?.shopRecordIndices?{itemRecord:shop.stockRecordOf(prize.shopRecordIndex)}:{})});
   }
   function gachaReceipt(result){
     lastGachaResult=Object.freeze({...result,serial:++gachaSerial});publishScreens();return lastGachaResult;
