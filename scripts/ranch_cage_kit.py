@@ -27,6 +27,11 @@ RNG = random.Random()
 FIELD, FIELD_W, FIELD_H, OUTLINE, LOCAL_OUTLINE = '', 0, 0, [], []
 MATS, MAT_INDEX, LIGHTS, WATER, MOVES = [], {}, [], [], []
 STATIC, GLOW, MOVE = 0, 2, 100
+LIT = ('holo', 'arc', 'beacon', 'cell', 'bulb', 'charge', 'flame')              # moving parts that shine
+AXES_OF_FURNITURE = False                                              # what move() means by "no rot": the map's axes (batch 2) or those of the piece it stands in
+EXPORT = False                                                         # True while a game model is built: light, gas and bubbles leave as data
+FLOW, VAPOUR = [], []                                                  # rows of numbers for ranchCageAmbient.js
+SPOTS = {}                                                              # things to look into that have no part of their own: id -> x, y, z, w, h, r, g, b
 scene = root = B = None
 
 
@@ -54,8 +59,11 @@ def native(v):
     return (v.x * 16, -v.y * 16 * S52)
 
 
-def move(prop, kind, pivot, rot=0.0, **extras):
-    """Begin a moving part: everything added until rest() turns or slides as one piece about `pivot` (local XYZ)."""
+def move(prop, kind, pivot, rot=None, **extras):
+    """Begin a moving part: everything added until rest() turns or slides as one piece about `pivot` (local XYZ).
+    Its own axes are turned by `rot`; without one see AXES_OF_FURNITURE."""
+    if rot is None:
+        rot = math.atan2(B.frame[1][0], B.frame[0][0]) if AXES_OF_FURNITURE else 0.0
     MOVES.append(dict(prop=prop, kind=kind, frame=Matrix.Translation(pivot) @ Matrix.Rotation(rot, 4, 'Z'), extras=extras))
     B.part = MOVE + len(MOVES) - 1
 
@@ -623,6 +631,18 @@ def walk_hits(props, repo, definition):
     print('CAGE_WALK_HITS', {f'{k[0]},{k[1]}': n for k, n in sorted(hits.items())})
 
 
+TRAVELS = ('cargo', 'arm', 'fork')                                   # what leaves its place must not leave its shade behind
+
+
+def aside(props, dz):
+    """Lift the travelling parts out of the scene while shade is baked, and bring them back."""
+    bm = bmesh.new(); bm.from_mesh(props.data); pl = bm.faces.layers.int['part']
+    far = {MOVE + i for i, m in enumerate(MOVES) if m['kind'] in TRAVELS}
+    for v in {v for f in bm.faces if f[pl] in far for v in f.verts}:
+        v.co.z += dz
+    bm.to_mesh(props.data); bm.free()
+
+
 def finish(args, F, definition, repo, generator, view_scale, view_size=(1800, 1400)):
     """Bake the floor and the props to one picture each, and write the GLB (plate = node 0, props compressed)."""
     global root
@@ -675,7 +695,7 @@ def finish(args, F, definition, repo, generator, view_scale, view_size=(1800, 14
     fw, fh = FIELD_W / 16, FIELD_H / (16 * S52)
     cam = camera('top', (fw / 2, -fh / 2, 30), (0, 0, 0), max(fw, fh), root)
     scene.camera = cam
-    gw, gh = args.ground, args.ground
+    gw, gh = args.ground, getattr(args, 'ground_h', 0) or args.ground
     scene.render.resolution_x, scene.render.resolution_y = gw, gh
     scene.render.resolution_percentage = 100
     # Square texture over an oblong field: stretch through the pixel aspect.
@@ -684,7 +704,7 @@ def finish(args, F, definition, repo, generator, view_scale, view_size=(1800, 14
         scene.render.pixel_aspect_x, scene.render.pixel_aspect_y = ax / ay, 1
     else:
         scene.render.pixel_aspect_x, scene.render.pixel_aspect_y = 1, ay / ax
-    props.visible_camera = False
+    props.visible_camera = False; aside(props, 80)
     scene.render.image_settings.file_format = 'OPEN_EXR'; scene.render.image_settings.color_depth = '16'
     passes = {}
     for name in ('lit', 'colour'):
@@ -785,7 +805,7 @@ def finish(args, F, definition, repo, generator, view_scale, view_size=(1800, 14
         scene.world.light_settings.distance = 0.9
         bpy.ops.object.bake(type=kind, margin=6, use_clear=True)
         a = np.empty(SIZE * SIZE * 4, dtype=np.float32); img.pixels.foreach_get(a); bakes[name] = a.reshape(SIZE, SIZE, 4)[..., :3].copy()
-    ao = np.clip(bakes['ao'].mean(-1), 0, 1)
+    aside(props, -80); ao = np.clip(bakes['ao'].mean(-1), 0, 1)
     atlas = bakes['colour'] * (0.40 + 0.60 * ao ** 1.1)[..., None]
     atlas_png = save_png(os.path.join(args.out, f'{FIELD}_atlas.png'), encode(atlas))
     print('CAGE_ATLAS islands', islands, 'filled', float((bakes['colour'].sum(-1) > 1e-4).mean()))
@@ -823,6 +843,12 @@ def finish(args, F, definition, repo, generator, view_scale, view_size=(1800, 14
         v = unturn @ P(*l['n']); c = lin(l['color'])
         lights += [round(v.x, 4), round(-v.y, 4), l['r'], l['k'], l['h'], l['halo'], *[round(x, 4) for x in c]]
     group['cageLights'] = lights
+    if FLOW:
+        group['cageFlows'] = [round(v, 4) for v in FLOW]
+    if VAPOUR:
+        group['cageVapour'] = [round(v, 4) for v in VAPOUR]
+    if SPOTS:
+        group['cageSpots'] = {k: [round(v, 4) for v in row] for k, row in SPOTS.items()}
     if WATER:
         v = unturn @ P(*WATER)
         group['cageWater'] = [round(v.x, 4), round(v.z, 4), round(-v.y, 4)]
@@ -831,7 +857,7 @@ def finish(args, F, definition, repo, generator, view_scale, view_size=(1800, 14
     keep = [plate, group, take(props, group, RM, STATIC, f'{FIELD}-set-props-static', 'props'), take(props, group, RM, GLOW, f'{FIELD}-set-props-glow', 'glow')]
     keep[-1]['cageProp'] = 'glow'
     for i, m in enumerate(MOVES):
-        o = take(props, group, RM, MOVE + i, f"{FIELD}-set-props-{m['prop']}-{m['kind']}", 'props', m['frame'])
+        o = take(props, group, RM, MOVE + i, f"{FIELD}-set-props-{m['prop']}-{m['kind']}", 'glow' if m['kind'] in LIT else 'props', m['frame'])
         o['cageProp'], o['propId'] = m['kind'], m['prop']
         for k, v in m['extras'].items():
             o[k] = v

@@ -587,19 +587,6 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
 
         // Dynamic Suite: Particles and Machinery
         if(currentQualityTier()!=='saver'){
-          if(p.fieldId==='field_cm23_01'){
-            const outlets=[[7.4784,2.484,-0.2998],[13.517,0.06,1.8498]];
-            const ps=createParticleSystem({count:4,color:0xc6ccc4,size:0.40,opacity:0.16,
-              initParticle:i=>({x:outlets[i%2][0],y:outlets[i%2][1],z:outlets[i%2][2]}),
-              updateParticle:(pt,dt,t,i)=>{const a=outlets[i%2],phase=(t*0.22+i*0.37)%1;pt.x=a[0]-phase*0.32;pt.z=a[2]+phase*0.32;pt.y=a[1]+phase*0.24;}
-            });
-            ps.mat.blending=THREE.NormalBlending;
-            ps.mat.onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-              float radius=length(gl_PointCoord-vec2(0.5))*2.0;
-              diffuseColor.a*=1.0-smoothstep(0.1,1.0,radius);`);};
-            ps.mat.customProgramCacheKey=()=> 'cm23-soft-vent-r1';
-            object.add(ps.points);dynamicParticles.push(ps);
-          }
           if(p.fieldId==='field_cm19_01'){
             const vents=[[9.2,-2.47],[13.03,-4.96],[15.55,-8.38]];
             const ps=createParticleSystem({count:6,color:0xcbd9d3,size:0.62,opacity:0.12,

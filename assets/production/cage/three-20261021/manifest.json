@@ -38,8 +38,8 @@
     {
       "fieldId": "field_cm06_01",
       "url": "assets/production/cage/three-20261021/field_cm06_01.glb",
-      "sha256": "d5f4e8706b3f958639ad92cf846ca438ab5d78e1c4731ed6138f6388efb93f10",
-      "bytes": 788448
+      "sha256": "907af5468ed5cd77a940092fc510efaf01ceee4b6c712bdd638e6426a6954ea1",
+      "bytes": 598788
     },
     {
       "fieldId": "field_cm07_01",
@@ -92,8 +92,8 @@
     {
       "fieldId": "field_cm15_01",
       "url": "assets/production/cage/three-20261021/field_cm15_01.glb",
-      "sha256": "13d6cd7298e97ee29405bf56b5574a1583a1b61b8b798d1c22178e7402481da4",
-      "bytes": 638140
+      "sha256": "3c59070a81c64500ea2b6d8c3c9dfe3421a4715494daab5a738c2db8bb29eb71",
+      "bytes": 572832
     },
     {
       "fieldId": "field_cm16_01",
@@ -134,14 +134,14 @@
     {
       "fieldId": "field_cm22_01",
       "url": "assets/production/cage/three-20261021/field_cm22_01.glb",
-      "sha256": "4c8e00bd4dc717a1eb214162e752c11c541972eb794f06f921be5240d280bd4a",
-      "bytes": 697400
+      "sha256": "0b0cdd8c6edf83f3303bca0f01af70de4894a459cbc2a81a4d57ae592262b8a1",
+      "bytes": 694740
     },
     {
       "fieldId": "field_cm23_01",
       "url": "assets/production/cage/three-20261021/field_cm23_01.glb",
-      "sha256": "f9a7ddb4158d60c524e4dc22800339356e291abacc51fa26be1ce5247fa05639",
-      "bytes": 438832
+      "sha256": "8d5200126b90f3f9b8c6051f067aef8f913de403fc91d27639c2516a7c389c6a",
+      "bytes": 426456
     },
     {
       "fieldId": "field_cm24_01",

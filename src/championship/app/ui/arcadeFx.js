@@ -541,7 +541,10 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
     "bag-tap": ["ranch", "training", { gain: .26, playbackRate: .9 }], drink: ["ranch", "protein", { gain: .24, playbackRate: 1.15, pitchVariance: .05 }],
     "dummy-hit": ["ranch", "egg-tap", { gain: .5, playbackRate: .82, pitchVariance: .07 }], "straw-hit": ["ranch", "feed", { gain: .5, playbackRate: .84, pitchVariance: .07 }],
     "drum-hit": ["arena", "EARTH", { gain: .5, playbackRate: .86, pitchVariance: .015 }], "drum-tap": ["arena", "EARTH", { gain: .26, playbackRate: .98 }],
-    "belt-step": ["ranch", "training", { gain: .11, playbackRate: 1.4, pitchVariance: .06 }], "bike-turn": ["ui", "gachaRattle", { gain: .07, playbackRate: 1.45, pitchVariance: .05 }] };
+    "belt-step": ["ranch", "training", { gain: .11, playbackRate: 1.4, pitchVariance: .06 }], "bike-turn": ["ui", "gachaRattle", { gain: .07, playbackRate: 1.45, pitchVariance: .05 }],
+    "wheel-step": ["ui", "gachaRattle", { gain: .1, playbackRate: .82, pitchVariance: .07 }], switch: ["arena", "THUNDER", { gain: .3, playbackRate: 1.3, pitchVariance: .04 }],
+    press: ["arena", "heavy_slam", { gain: .34, playbackRate: .92, pitchVariance: .03 }], valve: ["ui", "gachaRatchet", { gain: .16, playbackRate: .82, pitchVariance: .05 }],
+    look: ["ui", "sparkle", { gain: .13, playbackRate: .86, pitchVariance: .05 }], charge: ["highlight", "charge", { gain: .15, playbackRate: 1.35, pitchVariance: .03 }] };
   function onFx(event) {
     const { kind, text } = event.detail ?? {};
     if (kind === "blocked" || kind === "care-failed") { sound.play("denied"); return; }
@@ -554,7 +557,9 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
         void primeGameSfxGroup("ranch", output);
         void primeGameSfxSample("arena", "heavy_slam", output);
         void primeGameSfxSample("arena", "EARTH", output);
-        void primeGameSfxSample("ui", "gachaRattle", output);
+        for (const key of ["gachaRattle", "gachaRatchet", "sparkle"]) void primeGameSfxSample("ui", key, output);
+        void primeGameSfxSample("arena", "THUNDER", output);
+        void primeGameSfxSample("highlight", "charge", output);
         for (const key of ["cocoonCrack", "cocoonSpread", "cocoonShatter"]) void primeGameSfxSample("ceremony", key, output);
       }
       return;
