@@ -144,7 +144,7 @@ export function createStoryVnDirector({
 
     const insert = theater.stageHost && doc.defaultView?.ResizeObserver && createStoryInsert({
       doc, host: theater.stageHost, clock: timeline, audio, reduced: reducedMotion,
-      words: params
+      words: params, guideForm
     });
     const speciesOf = key => key === "partner" ? partnerSpecies : cast[key]?.species ?? null;
     const castTag = key => {
@@ -212,6 +212,10 @@ export function createStoryVnDirector({
       const narrator = beat.speaker === "narrator";
       if (theater.element) theater.element.dataset.lineKey = beat.key ?? "";
       stage.newLine?.();
+      if (chapter.mapNumber === 16 && beat.key && !skipping) {
+        stage.archive?.(beat.key, guidePortrait(guideForm).src,
+          storyVnPortrait("saku", "talk", guideForm, undefined, "palm").src, t("FORM_TAMER"));
+      }
       // The dragon and the lord separate in the art, without a spoken explanation.
       if (beat.illustratedOnly) {
         stage.clearPicture?.();
@@ -341,6 +345,7 @@ export function createStoryVnDirector({
       return speaker ? t(speaker.nameKey) : castTag(key) ?? "";
     };
     function spotState(spot, done) {
+      if (spot.untilDone && done.has(spot.id)) return "hidden";
       if (spot.after && !spot.after.every(id => done.has(id))) return "hidden";
       if (done.has(spot.id) && !spot.repeat) return "done";
       return spot.goal && (spot.requires ?? []).every(id => done.has(id)) ? "goal" : "open";
@@ -349,16 +354,17 @@ export function createStoryVnDirector({
       fastForward(false);
       theater.hideBox(); stage.setBust("left", null); stage.setBust("right", null);
       const plate = storyVnBackground(beat.field);
-      if (!field) field = createField({ host: stage.fieldHost?.() ?? theater.stageHost, doc, reducedMotion });
+      if (!field) field = createField({ host: stage.fieldHost?.() ?? theater.stageHost, doc, reducedMotion,
+        ground: theater.stageHost, directionLabel: side => t(side === "left" ? "FIELD_LEFT" : "FIELD_RIGHT") });
       stage.clearActors();
-      stage.resetForeground?.(); field.hidden(false);
+      stage.resetForeground?.(); field.hidden(false); stage.walking?.(true);
       // castTag covers the tag key, a name the scene has given and the contestant tag; an overwritten name shows as is.
       const spotLabel = spot => spot.labelKey ? t(spot.labelKey) : spot.who === "aichan" ? castName("aichan") : spot.who
         ? (cast[spot.who]?.overwritten ? castName(spot.who) : castTag(spot.who) || castName(spot.who)) : "";
       await field.open({ id: beat.field, src: plate?.src, walk: plate?.walk ?? beat.walk }, {
         partnerSpecies, start: (beat.start ?? [30, 86]).map(v => v / 100),
         spotList: beat.spots.map(spot => ({
-          id: spot.id, kind: spot.kind, at: spot.at, face: spot.face, reach: spot.reach,
+          id: spot.id, kind: spot.kind, at: spot.at, again: Boolean(spot.repeat || spot.doneKey), follow: spot.follow, finishAt: spot.finishAt, face: spot.face, reach: spot.reach,
           // A tagged figure is labelled as on the stage: a tamer's partner reads 「歐蘭的拍檔」, not the tamer (Owner
           // 2026-12-21). Untagged ones (Ai-chan) keep their speaker name, as the dialogue plate shows it.
           label: spotLabel(spot), litLabel: spot.lamp ? t("P3R6_F") : null,
@@ -387,7 +393,7 @@ export function createStoryVnDirector({
         const id = await until(new Promise(resolve => field.listen({ onSpot: resolve })));
         field.pause(true); theater.prompt(null);
         const spot = beat.spots.find(entry => entry.id === id);
-        if (!spot) continue;
+        if (!spot || (done.has(id) && !spot.repeat && !spot.doneKey)) continue;
         sound(spot.kind === "npc" ? "talk" : spot.kind === "exit" ? "step" : "discover");
         if (!(spot.requires ?? []).every(need => done.has(need))) {
           await line({ speaker: spot.lockedSpeaker ?? "partner", key: spot.lockedKey ?? "FIELD_NOT_YET", mood: "think" });
@@ -396,8 +402,12 @@ export function createStoryVnDirector({
         } else {
           if (spot.beats?.length) await run(spot.beats);
           if (picked) return null;
+          // The last stop hands its things on to the scene that follows.
+          if (!spot.end) stage.putAway?.();
           done.add(spot.id);
-          if (spot.end) { theater.hideBox(); stage.setBust("left", null); stage.setBust("right", null); field.hidden(true); return spot.next ?? null; }
+          const next = beat.spots.find(s => s.follow === spot.id);
+          if (next || spot.finishAt) await until(field.hop?.(spot.id, next?.at ?? spot.finishAt) ?? Promise.resolve());
+          if (spot.end) { theater.hideBox(); stage.setBust("left", null); stage.setBust("right", null); field.hidden(true); stage.walking?.(false); return spot.next ?? null; }
         }
         theater.hideBox(); stage.setBust("left", null); stage.setBust("right", null);
         refresh();
@@ -440,6 +450,8 @@ export function createStoryVnDirector({
     async function perform(b) {
       if (b.type === "line") { await line(b); return true; }
       if (b.type === "prop") {
+        // These are objects inside the old film, not things lying on the archive floor.
+        if (chapter.mapNumber === 16 && (field && !field.element.hidden || b.recorded)) return true;
         if (lunch && ["lunch", "egg"].includes(b.id)) {
           clearFaces();
           const shown = await lunch.prop(b, skipping);
@@ -452,17 +464,18 @@ export function createStoryVnDirector({
             .map((key, i) => i < b.roster ? t(key) : "＿").join(" · ")
           : b.captionKey ? t(b.captionKey) : "";
         if (caption && !skipping) theater.location(caption);
-        const shown = await stage.prop?.({ ...b, chapter: chapter.mapNumber, stageId: chapter.stageId }, skipping);
+        const roster = b.roster ? { guide: guidePortrait(guideForm).src, names: caption.split(" · "), active: b.roster } : null;
+        const shown = await stage.prop?.({ ...b, roster, signature: params.tamer, chapter: chapter.mapNumber, stageId: chapter.stageId }, skipping);
         if (caption && !skipping) await pause(b.roster != null ? 1600 : 1100);
         if (caption) theater.location(null);
         return Boolean(shown);
       }
       const present = stage.has(b.who);
       stage.dropBustOf(b.who);
-      if (b.type === "move") await stage.move(b.who, b.x, { instant: instant(), face: b.face ?? null });
+      if (b.type === "move") await stage.move(b.who, b.x, { lift: b.lift, ms: b.ms, instant: instant(), face: b.face ?? null });
       else if (b.type === "act") {
         if (staged && !instant() && ["guard", "reach"].includes(b.action)) sound("step");
-        await stage.act(b.who, b.action, { face: b.face ?? null, instant: instant() });
+        await stage.act(b.who, b.action, { holdAt: b.holdAt, face: b.face ?? null, instant: instant() });
       }
       return present;
     }
@@ -546,7 +559,7 @@ export function createStoryVnDirector({
             if (chapterId === "vn3-c6" && beat.id === "lobby") fastForward(false);
             insert?.close();
             dark = showReady = false; lastSide = lastSpeaker = null;
-            field?.hidden(true);
+            field?.hidden(true); stage.walking?.(false);
             if (!beat.keep) stage.clearActors();
             theater.hideBox();
             stage.setBust("left", null); stage.setBust("right", null);
@@ -574,7 +587,7 @@ export function createStoryVnDirector({
             const spec = beat.who === "aichan" ? { ...cast.aichan, form: guideForm } : cast[beat.who]?.art
               ? { ...cast[beat.who], portrait: storyVnPortrait(cast[beat.who].art, "talk", guideForm) } : cast[beat.who];
             if (staged && !instant() && ["left", "right"].includes(beat.from)) sound("step");
-            await until(stage.enter(beat.who, { species: speciesOf(beat.who), spec, x: beat.x, from: beat.from ?? null, face: beat.face ?? "left", tag: castTag(beat.who), instant: instant() }));
+            await until(stage.enter(beat.who, { species: speciesOf(beat.who), spec, lift: beat.lift, rig: beat.rig, x: beat.x, from: beat.from ?? null, face: beat.face ?? "left", tag: castTag(beat.who), instant: instant() }));
             if ((spec.blank && !names.has(beat.who)) || names.get(beat.who) === "") await stage.setTag(beat.who, "", { state: "blank", instant: true });
             break;
           }

@@ -249,6 +249,9 @@
   padding: var(--sp-3) var(--sp-4);
 }
 .cm-vs5-matches__empty { padding: var(--sp-5) var(--sp-2); color: var(--c-text-2); font-size: var(--fs-body-sm); text-align: center; }
+/* The mode these matches belong to (PLAY_FINDINGS_20261222). The arcade stage behind it is dark in every tone. */
+.cm-vs5-matches__title { padding: 0 var(--sp-1); color: var(--c-text); font-size: var(--fs-title-2); font-weight: var(--fw-heavy); line-height: 1.2; }
+:root[data-theme="arcade"] .cm-vs5-matches__title { color: #fff; text-shadow: 0 2px 0 #0e101a; }
 .cm-vs5-match { margin: 0; }
 .cm-vs5-match__enter {
   display: grid;
@@ -1196,10 +1199,11 @@ body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs
   left: calc(100% + 8px);
   translate: 0 -50%;
 }
-/* The tamer's skill hand peeks 64px over the bottom edge (styles.css .cm-skill-card, plus 4px of fan). While a
-   hand is dealt, the bottom rows -- the party cards and the record with its status line -- stand above the cards. */
+/* The tamer's skill hand peeks 80px over the bottom edge (styles.css .cm-skill-card, plus 4px of fan). While a
+   hand is dealt, the bottom rows -- the party cards and the record with its status line -- stand above the cards.
+   PLAY_FINDINGS_20261222: the cards were raised 16px on 12-18 and these rows had stayed, so they covered the record's last line. */
 .cm-vs5-root[data-screen="BATTLE_FIELD"]:has(> .cm-skill-hand:not([hidden])) > .cm-vs5-shell[data-hud="floating"] {
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 72px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
 }
 
 /* Wave 3 (2026-11-21): 3-Pillar Battle Hub quick switcher */

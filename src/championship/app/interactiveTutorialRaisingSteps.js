@@ -8,7 +8,7 @@ const dialog=(texts,next,extra={})=>({texts,next,count:texts.length,...extra});
 // plays on from there. Table order is play order of the original run and is read as such (camera, results kept).
 export const TUTORIAL_RAISING_STEPS=Object.freeze({
   'raising-intro':dialog([1495,1496],'raising-hatch',{tool:'hand'}),
-  'raising-hatch':{count:1,tool:'hand',action:'hatch'},
+  'raising-hatch':{count:1,tool:'hand',action:'hatch',text:1496},
   'raising-hatched':dialog([1498],'raising-hunger-wait'),
   'raising-hunger-wait':{count:1,wait:70,next:'raising-feed-intro'},
   'raising-feed-intro':dialog([1499],'raising-feed-select'),

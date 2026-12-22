@@ -11,7 +11,7 @@ source=source.replace("'./battleGlyphs.js'",JSON.stringify(new URL('../src/champ
 source=source.replace("'../text/battleTransportText.js'",JSON.stringify(new URL('../src/championship/text/battleTransportText.js',import.meta.url).href));
 source=source.replace(/^import .*from ["']\.\.\/text\/.*;$/gm,'');
 source=`const uiText=(key,params={})=>Object.entries(params).reduce((s,[k,v])=>s.replace('{'+k+'}',v),key);
-const titleEventText=(_a,_b,fallback)=>fallback,raisingDisplayName=e=>e.displayName,speciesName=id=>id,tutorialBattleText=()=>({}),battleStyleText=key=>key;\n`+source;
+const titleEventText=(_a,_b,fallback)=>fallback,raisingDisplayName=e=>e.displayName,speciesName=id=>id,battleFaceLabel=id=>id,tutorialBattleText=()=>({}),battleStyleText=key=>key;\n`+source;
 const {createBattleSelectView,battleTransportErrorMessage}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 class Element extends EventTarget {
  constructor(tag){super();this.tagName=tag.toUpperCase();this.children=[];this.parent=null;this.dataset={};this.attrs={};this.value='';this.hidden=false;this.disabled=false;this.readOnly=false;this.className='';this.classList={add:name=>this.className+=' '+name};}

@@ -1815,7 +1815,7 @@ export const TEXT_EN = Object.freeze({
   "點擊地面部署：{item}": "Tap the ground to place: {item}",
   "點擊地面部署：{item} · 再輕觸指定移動方向": "Tap the ground to place: {item} · Tap again to set its direction",
   "點擊地面部署：{item} · 夜間吸引目標": "Tap the ground to place: {item} · Draws targets at night",
-  "點擊地面部署：{item} · 困住後切換手掌收取": "Tap the ground to place: {item} · Once it catches one, switch to the hand to collect",
+  "點擊地面部署：{item} · 困住後切【捕獲移動】收取": "Tap the ground to place: {item} · Once it catches one, pick [Grab & Move] to collect",
   "點擊地面部署：{item} · 目標經過時引爆": "Tap the ground to place: {item} · Goes off when a target passes",
   "拖曳拉出鋼索 · 放手完成": "Drag to lay a wire · Release to finish",
   "輕觸地面放置肉餌": "Tap the ground to place meat bait",

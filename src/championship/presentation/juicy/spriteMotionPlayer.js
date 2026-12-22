@@ -149,16 +149,19 @@ export async function loadShowcaseMotion(speciesId, { signal = null, baseUrl = g
  * shared page, placed from the pivot -- the same cell model as the atlas, with
  * the page size unknown (the body then draws the crop 1:1 and scales it). A set
  * drawn facing right (facesRight) has its forward edge on the right.
+ * Drawings of one set can have different densities (step.zoom): a cell's w, h, ox and oy are in the set's
+ * own density, so a jump measures and draws as tall as the body it belongs to; `crop` is its size on the page.
  */
 function reviewedShowcaseMotion(speciesId, reviewed) {
   const bounds = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
   const resolved = new Map();
   for (const [id, steps] of reviewed.sequences) {
     const list = steps.map(step => {
-      const [x, y, w, h] = step.rect, [ox, oy] = step.place;
+      const [x, y, cropW, cropH] = step.rect, zoom = step.zoom > 0 ? step.zoom : 1;
+      const w = cropW * zoom, h = cropH * zoom, ox = step.place[0] * zoom, oy = step.place[1] * zoom;
       bounds.left = Math.min(bounds.left, ox); bounds.top = Math.min(bounds.top, oy);
       bounds.right = Math.max(bounds.right, ox + w); bounds.bottom = Math.max(bounds.bottom, oy + h);
-      return Object.freeze({ url: step.url, x, y, w, h, ox, oy, pageWidth: null, pageHeight: null, ticks: Math.max(1, step.ticks | 0), mirror: step.mirror === true });
+      return Object.freeze({ url: step.url, x, y, w, h, ox, oy, zoom, crop: Object.freeze({ w: cropW, h: cropH }), pageWidth: null, pageHeight: null, ticks: Math.max(1, step.ticks | 0), mirror: step.mirror === true });
     });
     if (list.length) resolved.set(id, Object.freeze(list));
   }
@@ -296,13 +299,13 @@ export function createSpriteMotion({ doc = globalThis.document, motion, scale = 
     backgroundSize: `${px(frame.pageWidth)} ${px(frame.pageHeight)}`,
     backgroundPosition: `${px(-frame.x)} ${px(-frame.y)}`
   }) : ({
-    width: `${frame.w}px`,
-    height: `${frame.h}px`,
+    width: `${frame.crop?.w ?? frame.w}px`,
+    height: `${frame.crop?.h ?? frame.h}px`,
     // A reviewed crop drawn facing opposite to its set (mirror) is flipped into its
     // place, which reviewedSelection already mirrored about the pivot.
     transform: frame.mirror
-      ? `translate(${px(frame.ox + frame.w - b.left)}, ${px(frame.oy + lift(frame) - b.top)}) scale(${-scale}, ${scale})`
-      : `translate(${px(frame.ox - b.left)}, ${px(frame.oy + lift(frame) - b.top)}) scale(${scale})`,
+      ? `translate(${px(frame.ox + frame.w - b.left)}, ${px(frame.oy + lift(frame) - b.top)}) scale(${-scale * (frame.zoom ?? 1)}, ${scale * (frame.zoom ?? 1)})`
+      : `translate(${px(frame.ox - b.left)}, ${px(frame.oy + lift(frame) - b.top)}) scale(${scale * (frame.zoom ?? 1)})`,
     backgroundImage: `url("${frame.url}")`,
     backgroundSize: "auto",
     backgroundPosition: `${-frame.x}px ${-frame.y}px`

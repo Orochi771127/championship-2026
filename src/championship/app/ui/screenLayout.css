@@ -4009,9 +4009,10 @@ body:not([data-desktop-raising]):has(#cm-root[data-active-screen="RAISING_HOME"]
 /* The versus toast and the cut-in strip open below the opponent cards. */
 .cm-vs5-field > .cm-ceremony[data-kind="versus"] { padding-top: calc(var(--battle-safe-top, 0px) + 10px); }
 .cm-vs5-field .cm-cutin__band { top: calc(var(--battle-safe-top, 18%) + 40px); }
-/* The burst call and the player's burst key keep inside the safe window too. */
+/* The burst call and the player's burst key keep inside the safe window too.
+   PLAY_FINDINGS_20261222: the opponent's call stands above the 56px key, or it covers the key's hold hint. */
 .cm-vs5-field > .cm-vs5-burst-call { top: calc(var(--battle-safe-top, 18%) + 10px); }
-.cm-vs5-field > .cm-vs5-burst-call[data-side="opponent"] { top: auto; bottom: calc(var(--battle-safe-bottom, 18%) + 10px); }
+.cm-vs5-field > .cm-vs5-burst-call[data-side="opponent"] { top: auto; bottom: calc(var(--battle-safe-bottom, 18%) + 78px); }
 .cm-vs5-field > .cm-vs5-burst-button { bottom: calc(var(--battle-safe-bottom, 18%) + 12px); }
 /* The move name: a solid bright face over a hard dark stroke and a glow in the
    move's colour -- a clipped gradient with a transparent fill painted dark. */

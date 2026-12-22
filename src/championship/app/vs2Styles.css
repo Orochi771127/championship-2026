@@ -1730,11 +1730,13 @@ body[data-desktop-browse] .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database_
 .cm-hunt-gate:is([data-phase="shut"], [data-phase="result"]) .cm-hunt-gate__plate { opacity: 1; transform: translateX(-50%); transition-delay: calc(var(--gate-close-ms, 560ms) - 80ms); }
 .cm-hunt-gate[data-phase="result"] .cm-hunt-gate__plate { transition-delay: 0ms; }
 .cm-hunt-gate[data-phase="opening"] .cm-hunt-gate__plate { opacity: 0; transition-duration: 120ms; }
-@media (max-height: 640px) { .cm-hunt-gate { --gate-y: 28%; --gate-orb: 112px; } }
-/* A short landscape screen keeps the result readable: the orb steps aside. */
-@media (max-height: 460px) {
+/* 720px: the card with the caught partner on it, at the largest text, still ends above the lower edge. */
+@media (max-height: 720px) { .cm-hunt-gate { --gate-y: 28%; --gate-orb: 112px; } }
+/* A short landscape screen keeps the result readable: the orb steps aside. [data-motion] is always set; it
+   keeps the reduced-motion rule below from pushing the card, and its key, under the lower edge. */
+@media (max-height: 520px) {
   .cm-hunt-gate[data-phase="result"] .cm-hunt-gate__portal { opacity: 0; transition: opacity 160ms linear; }
-  .cm-hunt-gate[data-phase="result"] .cm-hunt-gate__plate { top: 50%; transform: translate(-50%, -50%); }
+  .cm-hunt-gate[data-motion][data-phase="result"] .cm-hunt-gate__plate { top: 50%; transform: translate(-50%, -50%); }
 }
 .cm-hunt-gate__label { margin: 0; padding: 8px 20px; border: 3px solid #0b1117; border-radius: 10px; background: #f6c945; color: #14141f;
   font-size: calc(22px * var(--text-scale, 1)); font-weight: 900; letter-spacing: .06em; box-shadow: 0 6px 0 #0b1117; }
@@ -1743,6 +1745,8 @@ body[data-desktop-browse] .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database_
 .cm-hunt-gate__result p { margin: 0; }
 .cm-hunt-gate__kicker { font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; letter-spacing: .12em; color: var(--c-accent, #56e3c2); }
 .cm-hunt-gate__count { font-size: calc(56px * var(--text-scale, 1)); line-height: 1; font-weight: 900; }
+/* The partner just caught stands where the number would (the lesson's first hunt, PLAY_FINDINGS_20261222). */
+.cm-hunt-gate__body { margin: 6px 0 2px; }
 .cm-hunt-gate__count-label { font-size: calc(16px * var(--text-scale, 1)); font-weight: 800; }
 .cm-hunt-gate__note { color: var(--c-text-2, #9fb3ad); font-size: calc(13px * var(--text-scale, 1)); }
 .cm-hunt-gate__continue { margin-top: 12px; min-width: 160px; min-height: var(--target, 44px); }

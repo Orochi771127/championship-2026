@@ -157,7 +157,7 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
         identityEvidence: gate.identityEvidence,
         displayName: gate.tutorial ? "教學關卡" : gate.displayName,
         displayNameEvidence: gate.displayNameEvidence,
-        codeString: gate.codeString,
+        codeString: gate.tutorial ? null : gate.codeString,
         entranceFeeBits: gate.entranceFeeBits,
         biomeOrdinal: gate.biomeOrdinal,
         state: gate.state,
@@ -183,7 +183,8 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
             sampleSpecies: raw.sampleSpecies.map(localize)
           };
         })(),
-        art: { thumbnail: gate.tutorial?null:huntGateThumbnail(gate) }
+        // PLAY_FINDINGS_20261222: the lesson's own published field, so its first gate is a place and not a blank plate.
+        art: { thumbnail: huntGateThumbnail(gate.tutorial?{originalFields:{dayFieldId:'field_hm00_01'}}:gate) }
       })),
       gateCount: { value: app.getGates().length, evidence: "ROM_VERIFIED" },
       selection: { gateId: selectedGateId },
@@ -216,7 +217,7 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
     const validation = loadout.validate();
     const admission = app.getGateAdmission(gate?.gateId);
     return {
-      gate: gate === null ? null : { gateId: gate.gateId, biomeId: gate.biomeId, displayName: gate.displayName },
+      gate: gate === null ? null : { gateId: gate.gateId, ordinal: gate.ordinal, biomeId: gate.biomeId, displayName: gate.displayName },
       structure: {
         equipmentClasses: { value: 5, evidence: "ROM_VERIFIED" },
         pluginPositions: { value: 4, evidence: "ROM_VERIFIED" },

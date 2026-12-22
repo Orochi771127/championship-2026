@@ -1253,32 +1253,29 @@
       "generation": {
         "tool": "image_gen.imagegen",
         "model": "built-in (model id unavailable)",
-        "generatedOn": "2026-12-21",
+        "generatedOn": "2026-12-22",
         "inputs": [
-          "assets/production/story/vn-backgrounds-v3/pier.7e0070e1eaac2e90.webp",
-          "assets/production/story/vn-backgrounds-v3/isle.d6ba01cad7ad3bab.webp",
-          "assets/production/story/vn-backgrounds-v3/icestation.4f12cc209589be21.webp",
-          "assets/production/battle/original-opus-v1/fields/field_zb02_01/frame-00.webp"
+          "assets/production/story/vn-backgrounds-v3/shoal.09184cc03d9284c1.webp"
         ],
-        "originals": "R:/Projects/Championship2026/codex-requests/20261221-story-places-2/out/revised",
-        "prompt": "shoal.json",
+        "originals": "R:/Projects/Championship2026/codex-requests/20261222-story-2-6/out",
+        "prompt": "shore.txt",
         "motion": "PENDING_DEPTHFLOW"
       },
       "original": {
         "format": "PNG",
         "width": 1536,
         "height": 1024,
-        "bytes": 2508303,
-        "sha256": "f37c96fec356992ed98f938ac7cbc4a72a699b1b222983915c6b5110b6f518c2",
-        "file": "shoal.png"
+        "bytes": 2343900,
+        "sha256": "19299f658315f559747fa6bbf61f59132d34b8988e1416b843c3bc174f2fcaec",
+        "file": "shore.png"
       },
       "still": {
-        "path": "assets/production/story/vn-backgrounds-v3/shoal.09184cc03d9284c1.webp",
-        "bytes": 74978,
-        "sha256": "09184cc03d9284c13aa3091aeac48fbca7d88ad5905ca94caf994c804bc6d5b3",
+        "path": "assets/production/story/vn-backgrounds-v3/shoal.74b60a7a5debccb4.webp",
+        "bytes": 76488,
+        "sha256": "74b60a7a5debccb41c2fdd086ca60dc0b7bca0070ee349059c3cb762e2d2b755",
         "width": 960,
         "height": 640,
-        "encoding": "WebP lossy q73 method 6"
+        "encoding": "WebP lossy q66"
       },
       "clip": null,
       "groundLine": 0.72

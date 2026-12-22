@@ -1,7 +1,7 @@
 import { autograph } from "./storyVnPartner.js";
 // Full-page story inserts. The director owns sequencing, pauses, sound and exits.
 // Artwork and ink share a coordinate system.
-import { EVENT_FRAMES } from "../../data/storyVnStills.js";
+import { eventFrame, EVENT_FRAMES } from "../../data/storyVnStills.js";
 
 // These two inscriptions form one character when the plates meet.
 export const MING_SEALS = Object.freeze({ sun: "日", moon: "月" });
@@ -85,8 +85,8 @@ export function storyFrameArt(doc, panel, { size, base, layers }, preload) {
   return { parts, waits, element, picture, whole, mount };
 }
 
-function buildFrame(doc, panel, id, wide, words) {
-  const frame = EVENT_FRAMES[id][wide ? "wide" : "portrait"];
+function buildFrame(doc, panel, id, wide, words, guideForm) {
+  const frame = eventFrame(id, wide, guideForm);
   const { size, text, layers } = frame;
   const ink = {};
   const { parts, waits, element, picture, whole, mount } = storyFrameArt(doc,panel,frame);
@@ -279,7 +279,7 @@ function pose(panel,art,state) {
   }
 }
 
-export function createStoryInsert({ doc, host, clock, audio, reduced, words }) {
+export function createStoryInsert({ doc, host, clock, audio, reduced, words, guideForm }) {
   let active = null;
   function close() {
     if (!active) return;
@@ -307,7 +307,7 @@ export function createStoryInsert({ doc, host, clock, audio, reduced, words }) {
       const version = state.version = (state.version ?? 0)+1;
       delete root.dataset.ready;
       state.release();
-      const art = buildFrame(doc,panel,id,wide,words);
+      const art = buildFrame(doc,panel,id,wide,words,guideForm);
       let finish;
       const timeout = new Promise(resolve=>{finish=resolve;});
       const alarm = clock.after(()=>finish(false),4000);

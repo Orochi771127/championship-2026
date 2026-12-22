@@ -366,7 +366,8 @@ export async function createGateSelectView({ root, source, mountWorld }) {
         }
         button.append(
           aperture,
-          element("span", "cm-vs2-gate__ordinal", String(gate.ordinal).padStart(2, "0")),
+          // The lesson's gate is not one of the numbered fields.
+          element("span", "cm-vs2-gate__ordinal", block.tutorial ? "" : String(gate.ordinal).padStart(2, "0")),
           element("span", "cm-vs2-gate__name", uiText(gate.displayName)),
           element("span", "cm-vs2-gate__fee")
         );
@@ -399,7 +400,7 @@ export async function createGateSelectView({ root, source, mountWorld }) {
         previewId.textContent = uiText(gate.codeString ?? "");
         fee.textContent = Number.isSafeInteger(gate.entranceFeeBits) ? uiText("{bits} 位元幣", { bits: gate.entranceFeeBits }) : "—";
         fee.dataset.free = String(gate.entranceFeeBits === 0);
-        preview.dataset.ordinal = String(gate.ordinal).padStart(2, "0");
+        if (!block.tutorial) preview.dataset.ordinal = String(gate.ordinal).padStart(2, "0");
         preview.style.setProperty("--gate-phase", String((gate.ordinal - 1) % 8));
         const thumbnail = gate.art?.thumbnail;
         previewImage.hidden = !thumbnail;
@@ -534,6 +535,7 @@ export function createHuntLoadoutView({ root, source }) {
   const gatePlate = element("section", "cm-vs2-destination");
   gatePlate.append(element("span", "cm-vs2-kicker", "目的地"));
   const gateName = element("strong", "cm-vs2-destination__name");
+  const gateNumber = root.querySelector?.(".cm-vs2-signal") ?? null;
   const gateFee = element("span", "cm-vs2-destination__fee");
   gatePlate.append(gateName, gateFee);
 
@@ -656,6 +658,7 @@ export function createHuntLoadoutView({ root, source }) {
     const block = frame.huntLoadout;
     if (!block) return;
     gateName.textContent = uiText(block.gate?.displayName ?? "");
+    if (gateNumber && Number.isInteger(block.gate?.ordinal)) gateNumber.textContent = String(block.gate.ordinal).padStart(2, "0");
     gateFee.textContent = block.admission
       ? uiText("入場費 {fee} 位元幣 · 持有 {wallet} 位元幣", { fee: block.admission.chargeBits, wallet: block.admission.walletBits }) : "";
     for (const entry of block.availableEquipment) {
@@ -1144,7 +1147,7 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
     ROPE_REPLACED:"啪嚓！繩索拉斷了 · 已換上新繩索（剩 {n} 根）",ROPE_EXHAUSTED:"繩索耗盡 · 點繩索鍵緊急補充 5 根（{bits} 位元幣）"};
   const INSTRUCTIONS={ROPE:"快速畫圈綑綁：{item} · 按住目標拉動繩索",SHOT:"按住目標射擊：{item}",WIRE:"拖曳拉出鋼索：{item} · 放手完成",
     MEAT:"點擊地面部署：{item}",DECOY:"點擊地面部署：{item} · 再輕觸指定移動方向",LIGHT:"點擊地面部署：{item} · 夜間吸引目標",
-    CAPTURE_TRAP:"點擊地面部署：{item} · 困住後切換手掌收取",BOMB:"點擊地面部署：{item}",MINE:"點擊地面部署：{item} · 目標經過時引爆"};
+    CAPTURE_TRAP:"點擊地面部署：{item} · 困住後切【捕獲移動】收取",BOMB:"點擊地面部署：{item}",MINE:"點擊地面部署：{item} · 目標經過時引爆"};
   function paintHint(nextFrame) {
     const state = nextFrame?.huntField?.toolState;
     if (!state) return;

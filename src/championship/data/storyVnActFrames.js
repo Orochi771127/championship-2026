@@ -47,7 +47,7 @@ const files = {
   roster: base + "roster-496bfb46b820a274.webp",
   pointer: base + "pointer-6f55644d392d8da4.webp",
   slide: base + "slide-0176dfb14893707d.webp",
-  boat: base + "boat-677fda4fd8dcacaf.webp",
+  boat: "assets/production/story/stills/events/plainboat.webp",
   wash: base + "wash-da84c7da6d8ad11e.webp",
   spray: base + "spray-0f48c42eb7c0fd28.webp",
   pull: base + "pull-06ef6742c4e1593c.webp",

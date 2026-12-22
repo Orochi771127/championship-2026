@@ -103,16 +103,17 @@ export function createHuntGateCurtain({ doc = globalThis.document, text = value 
     /**
      * Any mode's result on the closed gate (the world map's trip end, 2026-12-01): a kicker, one big
      * number, its label, short notes and a continue key. The hunt keeps showEmptyResult above.
+     * `portrait`: a picture in the number's place (the lesson's first catch, PLAY_FINDINGS_20261222).
      * Resolves when the player taps continue (or after `autoMs`, when given).
      */
-    showResult({ kicker, count, countLabel = '', notes = [], button, tone = '', autoMs = 0, paint = null } = {}) {
+    showResult({ kicker, count, countLabel = '', notes = [], button, tone = '', autoMs = 0, portrait = null, paint = null } = {}) {
       if (disposed || !node) return Promise.resolve(false);
       const plate = node.querySelector('.cm-hunt-gate__plate');
       const card = el(doc, 'div', 'cm-hunt-gate__result');
       if (tone) card.dataset.tone = tone;
       // paint(node, text): a mode that draws a picture inside its number or notes (the world map's coin) writes them itself.
       const line = (className, text) => { const p = el(doc, 'p', className, paint ? undefined : text); if (paint) paint(p, text); return p; };
-      card.append(el(doc, 'p', 'cm-hunt-gate__kicker', kicker), line('cm-hunt-gate__count', String(count)));
+      card.append(el(doc, 'p', 'cm-hunt-gate__kicker', kicker), portrait ?? line('cm-hunt-gate__count', String(count)));
       if (countLabel) card.append(el(doc, 'p', 'cm-hunt-gate__count-label', countLabel));
       for (const note of notes) if (note) card.append(line('cm-hunt-gate__note', note));
       const key = el(doc, 'button', 'cm-hunt-gate__continue cm-screen-primary', button);

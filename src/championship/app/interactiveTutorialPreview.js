@@ -110,16 +110,22 @@ export function mountInteractiveTutorialPreview({app,doc=globalThis.document,sho
   function spotlightTarget(t){
     if(!t||t.finished||t.dialogue||t.pendingSave||t.boundary||t.restoring||t.checkpoint.stage==="invitation")return null;
     const toolbar=doc.querySelector(".cm-toolbar");
-    if(t.action==="select")return {node:toolbar?.querySelector(`[data-tool-id="${t.tool}"]`)};
+    // In the hunt only the hand is pointed at: its line names the key. The rope needs none, a circle takes it in hand.
+    if(t.action==="select")return {node:toolbar?.querySelector(`[data-tool-id="${t.tool}"]`)
+      ??(t.tool==="HAND"?doc.querySelector('.cm-vs2-root [data-tool="HAND"][aria-pressed="false"]'):null)};
     if(t.action==="menu"){
       const entry=doc.querySelector(`.cm-toolbar__menu:not([hidden]) [data-entry-id="${t.menuEntry??"hunt"}"]`);
       return {node:visible(entry)?entry:toolbar?.querySelector('[data-menu-id="SYSTEM"]')};
+    }
+    if(t.action==="gate"){
+      const card=doc.querySelector('.cm-vs2-gate:not([data-selected="true"])');
+      return {node:visible(card)?card:doc.querySelector('.cm-vs2-root[data-screen="GATE_SELECT"] .cm-vs2-action--primary')};
     }
     if(t.checkpoint.stage==="raising-hatch"||["illness","injury","carry"].includes(t.action))return {resident:true};
     return null;
   }
   // Renders follow every Raising publish; restyle only when the frame moves.
-  let placedKey=null;
+  let placedKey=null,gateFrames=0;
   // TUTORIAL_TOUCH_20261211: the arrow (32x36, 8 px off the frame) takes the side the guide strip, the
   // vitals card and the toolbar leave free; above when both are free.
   function arrowBlocked(cx,top,bottom){
@@ -157,11 +163,14 @@ export function mountInteractiveTutorialPreview({app,doc=globalThis.document,sho
     const t=current(),target=layoutReady&&!preview?spotlightTarget(t):null;
     // Each lesson step gets its own bounded retry budget.
     const stepKey=t?t.checkpoint.stage+":"+t.checkpoint.message:null;
-    if(stepKey!==spotStep){spotStep=stepKey;spotTries=0;}
+    if(stepKey!==spotStep){spotStep=stepKey;spotTries=0;gateFrames=0;}
     if(!target){spotlight.hidden=true;spotTries=0;delete banner.dataset.spotlight;return;}
     const rect=target.resident?residentRect():visible(target.node);
     if(rect?.carried){spotTries=0;spotlight.hidden=true;banner.dataset.spotlight="carry";return;}
-    if(rect){spotTries=0;banner.dataset.spotlight="target";placeSpotlight(rect,target.resident?"point":"control");return;}
+    if(rect){spotTries=0;banner.dataset.spotlight="target";placeSpotlight(rect,target.resident?"point":"control");
+      // The gate screen settles after its first frame and tells nobody: follow the card for a moment.
+      if(t.action==="gate"&&++gateFrames<=SPOTLIGHT_RETRY_FRAMES)spotFrameId=frame(()=>{spotFrameId=null;syncSpotlight();});
+      return;}
     spotlight.hidden=true;
     // Not laid out yet: retry next frame, a bounded number of times.
     if(++spotTries<=SPOTLIGHT_RETRY_FRAMES){spotFrameId=frame(()=>{spotFrameId=null;syncSpotlight();});return;}
@@ -177,7 +186,7 @@ export function mountInteractiveTutorialPreview({app,doc=globalThis.document,sho
     const steps=stepLabel(t);banner.dataset.lesson=String(steps.index);
     banner.setAttribute("aria-label",getActiveGameTitle(getLocale())+" — "+copy.title);
     step.textContent=steps.step;lesson.textContent=steps.index>=0?`${words.guideName} · ${steps.name}`:words.guideName;
-    line.textContent=t.pendingSave?copy.failed:t.waiting?copy.waiting:t.textId?tutorialLine(t.textId):copy.next;
+    line.textContent=t.pendingSave?copy.failed:t.waiting?copy[t.waitingFor]??copy.waiting:t.textId?tutorialLine(t.textId):copy.next;
     exit.textContent=copy.exit;exit.disabled=busy||t.restoring||t.pendingSave;
     resume.textContent=t.pendingSave?copy.retry:copy.next;resume.hidden=!t.pendingSave&&!t.dialogue&&!t.boundary&&t.checkpoint.stage!=="invitation";resume.disabled=busy||t.restoring;
     if(!awaitLayout()){syncLayout();syncSpotlight();return;}
@@ -237,10 +246,13 @@ export function mountInteractiveTutorialPreview({app,doc=globalThis.document,sho
   resize?.observe(banner);
   const reposition=()=>syncSpotlight();
   win.addEventListener?.("resize",reposition);
+  // Choosing the gate changes no raising state: look again after the tap, so the arrow moves on to 開始狩獵.
+  const followGate=()=>{if(!disposed&&current()?.action==="gate"&&spotFrameId===null){gateFrames=0;spotFrameId=frame(()=>{spotFrameId=null;syncSpotlight();});}};
+  win.addEventListener?.("click",followGate);
   const stop=app.subscribeRaising(render);
   const stopLocale=onLocaleChange(()=>{lastShown=null;dialogAbort?.abort();render();});
   render();
-  return Object.freeze({dispose(){if(disposed)return;disposed=true;dialogAbort?.abort();stop();stopLocale();stopAppearance();faces.clear();resize?.disconnect();win.removeEventListener?.("resize",reposition);
+  return Object.freeze({dispose(){if(disposed)return;disposed=true;dialogAbort?.abort();stop();stopLocale();stopAppearance();faces.clear();resize?.disconnect();win.removeEventListener?.("resize",reposition);win.removeEventListener?.("click",followGate);
     if(layoutFrame!==null)cancelFrame(layoutFrame);if(spotFrameId!==null)cancelFrame(spotFrameId);
     if(!preview){doc.body.removeAttribute("data-tutorial-guide");doc.body.style.removeProperty("--cm-tutorial-guide-height");}banner.remove();spotlight.remove();}});
 }

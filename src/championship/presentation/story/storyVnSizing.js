@@ -61,7 +61,7 @@ export function storyZoom(bodies, count, { w, h }) {
 // The walkable field draws every figure with ONE zoom, so a 幼生體 stands below a grown partner there too. A growth-stage
 // body (ratio 1) gets the shorter side of the old box (0.3 of the field's width, 0.24 of its height), snapped to half
 // native pixels. Only a figure whose idle frames would pass 0.6 of the width or 0.4 of the height is shrunk on its own.
-// Walk frames count only for the walker: some detail sets draw them 2-3 times the idle size, and nobody else plays them.
+// Walk frames count only for the walker: a stride can be much wider than the standing body, and nobody else plays it.
 export function storyFieldZoom({ w, h }) {
   return Math.max(.5, Math.floor(Math.min(h*.24, w*.3) / unit * 2) / 2);
 }

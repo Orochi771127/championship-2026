@@ -3901,7 +3901,9 @@ export function createChampionshipStandaloneApp({
       const targets=(step?.action==="feed"?[[100,120]]:step?.action==="clean"?[[100,112],[160,92],[80,72]].filter((_,i)=>!(mask&(1<<i))):step?.cage===1?[[280,100]]:step?.cage===15?[[380,132]]:[])
         .map(([x,y])=>[x+dx,y+dy]);
       return Object.freeze({checkpoint,finished:['declined','completed'].includes(checkpoint.stage),textId:step?.textId??null,
-        dialogue:step?.dialogue??false,action:step?.action??null,waiting:Boolean(step?.wait)||checkpoint.stage==="raising-hatch",
+        dialogue:step?.dialogue??false,action:step?.action??null,waiting:Boolean(step?.wait)||checkpoint.stage==="raising-hatch"&&Boolean(actor&&(actor.eggPhase!==0||actor.pendingHatch)),
+        // PLAY_FINDINGS_20261222: a move Ai-chan shows is something to watch, and a catch on its way home is no partner to wait for.
+        waitingFor:["rope","pull","hand"].includes(step?.demo)?"watch":checkpoint.stage==="hunt-return-wait"?"caught":"partner",
         tool:step?.tool??"hand",menuEntry:step?.menuEntry??'hunt',selectTool:step?.action!=="select",
         targets:Object.freeze(targets.map(Object.freeze)),cameraX:actor?.tutorialCameraX??0,viewRevision:actor?.tutorialViewRevision??0,
         boundary:step?.boundary??false,pendingSave:tutorialPendingOpening!==null,restoring:tutorialTransitionActive,

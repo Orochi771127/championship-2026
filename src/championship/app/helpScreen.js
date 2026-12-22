@@ -15,17 +15,18 @@ import { MODE_CARD_SETS } from "./ui/modeCardSets.js";
 // The heading/topic split is the FILE's, not a reading of the Japanese: a body of
 // "n/a" is what marks a heading.
 //
-// WHY THIS IS A FLAT LIST AND NOT A TREE
-// --------------------------------------
+// WHERE THE GROUPING COMES FROM
+// -----------------------------
 // The bank stores the 16 headings and the 68 topics as separate runs and carries
 // no parent link. No grouping table turned up in ARM9, in OVL5 (which holds the
 // help resource descriptor) or in OVL16 (which holds the loader pointer). The
 // nesting is guessable by reading the Japanese -- ROPE and SHOT plainly belong
-// under HUNT EQUIPMENT -- but guessing it would put invented structure on screen.
+// under HUNT EQUIPMENT -- but that would be a guess about the original's tree.
 //
-// So this renders the ROM's own order, marks each entry for what the file says it
-// is, and says the grouping is untraced. When the table is found, the tree can be
-// switched on without any of the text changing.
+// So the catalog keeps the ROM's own order and says the grouping is untraced, and
+// no record claims a parent. The screen groups the topics by their own subject
+// (HELP_GROUPS below, PRODUCT_AUTHORED, 2026-12-22): on a phone the ROM's order
+// put five headings in a row with nothing under them.
 //
 // The original is a two-screen DS layout (help_main_scene plus help_sub_scene);
 // this is the single-screen remake, so the main scene's content is what it draws.
@@ -52,6 +53,30 @@ function element(tag, className, text) {
   if (className) node.className = className;
   if (text !== undefined) node.textContent = uiText(text);
   return node;
+}
+
+/**
+ * PLAY_FINDINGS_20261222: which topics stand under which heading on this screen. The cartridge lists a block of
+ * headings and then all of that block's topics, so on a phone five headings stood in a row with nothing under them.
+ * PRODUCT_AUTHORED reading order, by each topic's own subject: it says nothing about the original's hierarchy, which
+ * stays UNKNOWN_REQUIRES_TRACE in the catalog. [heading, first topic, last topic]; a section heading has no topics.
+ */
+const HELP_GROUPS = Object.freeze([
+  [0], [1, 5, 11], [2, 12, 15], [3, 16, 18], [4, 19, 21],
+  [22], [23, 29, 34], [24, 35, 38], [25, 39, 46], [26, 47, 50], [27, 51, 59], [28, 60, 64],
+  [65], [66, 69, 75], [67, 76, 78], [68, 79, 83]
+]);
+const HELP_SECTIONS = new Set(HELP_GROUPS.filter((group) => group.length === 1).map(([heading]) => heading));
+
+/** The catalog's records in this screen's reading order. A record no group names keeps its place at the end. */
+export function helpReadingOrder(records) {
+  const byIndex = new Map(records.map((record) => [record.entryIndex, record])), ordered = [];
+  const take = (index) => { const record = byIndex.get(index); if (record) { ordered.push(record); byIndex.delete(index); } };
+  for (const [heading, first, last] of HELP_GROUPS) {
+    take(heading);
+    for (let index = first; index <= last; index += 1) take(index);
+  }
+  return [...ordered, ...byIndex.values()];
 }
 
 /**
@@ -140,12 +165,13 @@ export function createHelpView({ root, entryIndex = null, onReplayModeCards = nu
     detail.querySelector?.(".cm-sheet__close")?.focus?.({ preventScroll: true });
   }
 
-  for (const record of records) {
+  for (const record of helpReadingOrder(records)) {
     if (record.kind === "heading") {
       const heading = element("p", "cm-help-heading", helpText(record.entryIndex, "title", record.title));
       heading.dataset.entryIndex = String(record.entryIndex);
       // A heading has no body in the cartridge, so it is a label, not a control.
       heading.dataset.kind = "heading";
+      if (HELP_SECTIONS.has(record.entryIndex)) heading.dataset.level = "section";
       list.append(heading);
       continue;
     }
@@ -158,7 +184,7 @@ export function createHelpView({ root, entryIndex = null, onReplayModeCards = nu
     list.append(button);
   }
 
-  // The grouping caveat is an evidence note, not player copy.
+  // An evidence note, not player copy. It speaks of the catalog; the list above is grouped by HELP_GROUPS.
   const note = element("p", "cm-help-note",
     uiText("依原作順序列出 {topics} 個說明主題與 {headings} 個分類標題。分類與主題的從屬關係尚待確認。", { topics: HELP_TOPIC_COUNT, headings: HELP_HEADING_COUNT }));
   note.hidden = !developer;

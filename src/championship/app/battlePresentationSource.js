@@ -175,7 +175,7 @@ function requireSession(session) {
  */
 export function createBattlePresentationSource({ session, step, arenaIndex = 0, getSpecialPrelude = () => null,
   getOpening = () => null, getNativeActor = () => null, getNativeLifecycle = () => null, getImpactEffects = () => [],
-  getArenaHazards = () => null, getBloodline = () => null, getGrade = () => null, getStar = () => 1, getBurst = () => null, getInstanceId = () => null } = {}) {
+  getArenaHazards = () => null, getBloodline = () => null, getGrade = () => null, getStar = () => 1, getBurst = () => null, getInstanceId = () => null, getGivenName = () => null } = {}) {
   requireSession(session);
   if (typeof step !== "function") {
     throw sourceError("REQUIRES_A_STEP_FUNCTION");
@@ -226,8 +226,12 @@ export function createBattlePresentationSource({ session, step, arenaIndex = 0, 
     try{burst=getBurst(slot);}catch{burst=null;}
     const shown=burst?.display??null;
     const displayed=shown!==null&&shown!==combatant.speciesId&&isKnownSpeciesIndex(shown)?productSpeciesRecord(shown):null;
+    // PLAY_FINDINGS_20261222: a named partner fights under its name; after a burst the form is called by its own.
+    let given=null;
+    try{given=getGivenName(slot);}catch{given=null;}
     return deepFreeze({...projected,
       ...(displayed ? {speciesId:`species-${String(displayed.recordIndex).padStart(3,"0")}`,displayName:speciesName(displayed.recordIndex,displayed.identifier)} : {}),
+      ...(!displayed && typeof given === 'string' && given ? {displayName:given} : {}),
       ...(bloodline ? {bloodline:{family:bloodline.family,title:bloodline.title,color:bloodline.color}} : {}),
       ...(instanceId && getStar(instanceId)===5 ? {star:5} : {}),
       ...(typeof grade === 'string' || grade?.grade || grade?.glow ? {grade} : {}),

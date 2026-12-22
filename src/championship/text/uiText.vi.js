@@ -1967,7 +1967,7 @@ export const TEXT_VI = Object.freeze({
   "點擊地面部署：{item}": "Chạm mặt đất để đặt: {item}",
   "點擊地面部署：{item} · 再輕觸指定移動方向": "Chạm mặt đất để đặt: {item} · Chạm lần nữa để chọn hướng",
   "點擊地面部署：{item} · 夜間吸引目標": "Chạm mặt đất để đặt: {item} · Thu hút mục tiêu ban đêm",
-  "點擊地面部署：{item} · 困住後切換手掌收取": "Chạm mặt đất để đặt: {item} · Mục tiêu mắc bẫy thì đổi sang Bàn tay để thu",
+  "點擊地面部署：{item} · 困住後切【捕獲移動】收取": "Chạm mặt đất để đặt: {item} · Mục tiêu mắc bẫy thì đổi sang [Bắt & dời] để thu",
   "點擊地面部署：{item} · 目標經過時引爆": "Chạm mặt đất để đặt: {item} · Nổ khi mục tiêu đi qua",
   "拖曳拉出鋼索 · 放手完成": "Kéo để giăng dây thép · Thả tay là xong",
   "輕觸地面放置肉餌": "Chạm mặt đất để đặt mồi thịt",
