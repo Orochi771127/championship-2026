@@ -63,12 +63,12 @@ export const RANCH_CAGE_PROPS = Object.freeze({
   // The laboratory.
   5: Object.freeze([prop('hologram', 'LOOK', spot(100, 126, 1), spot(142, 126, 0)), prop('tank-3', 'LOOK', spot(236, 42, 0)), prop('tank-4', 'LOOK', spot(38, 132, 0)), prop('tank-1', 'LOOK', spot(156, 44, 1)), prop('tank-5', 'LOOK', spot(60, 124, 0)), prop('tank-2', 'LOOK', spot(187, 44, 1))]),
   // The beach: a towel under the parasol, the sand castle, surfboards, the surf, a float, the lighthouse, shade under a palm.
-  8: Object.freeze([prop('towel', 'REST', spot(108, 180, 1)), prop('surf', 'SPLASH', spot(132, 140, 1), spot(172, 156, 0)), prop('castle', 'LOOK', spot(164, 172, 1)), prop('boards', 'LOOK', spot(68, 156, 0)),
+  8: Object.freeze([prop('towel', 'REST', spot(108, 180, 1, [0, 0, 1.4])), prop('surf', 'SPLASH', spot(132, 140, 1), spot(172, 156, 0)), prop('castle', 'LOOK', spot(164, 172, 1)), prop('boards', 'LOOK', spot(68, 156, 0)),
     prop('palm-shade', 'REST', spot(84, 132, 0)), prop('beach-ball', 'LOOK', spot(188, 124, 1)), prop('lighthouse', 'LOOK', spot(236, 44, 1))]),
   // The high mountain: across the rope bridge and back, the hut with the light on, the open sky, a rest on the green ledge.
   9: Object.freeze([sport('bridge', 'LAP', spot(92, 148, 1), [leg(204, 148, RUN), leg(204, 156, .8), leg(92, 156, RUN), leg(92, 148, .8)]), prop('hut', 'LOOK', spot(252, 68, 1)), prop('ledge', 'REST', spot(44, 68, 1)), prop('view', 'LOOK', spot(148, 164, 0))]),
   // The forest: the owl in the hollow oak, the mossy log, mushrooms, the path between the firs.
-  10: Object.freeze([prop('owl-oak', 'LOOK', spot(68, 140, 0), spot(44, 148, 1)), prop('log', 'REST', spot(116, 164, 0)), prop('mushrooms', 'LOOK', spot(28, 164, 0)), prop('fir-path', 'LOOK', spot(196, 44, 1))]),
+  10: Object.freeze([prop('owl-oak', 'LOOK', spot(68, 140, 0), spot(44, 148, 1)), prop('log', 'REST', spot(116, 164, 0, [0, 0, 1])), prop('mushrooms', 'LOOK', spot(28, 164, 0)), prop('fir-path', 'LOOK', spot(196, 44, 1))]),
   // The jungle: the giant flower, puddles to drink from, creepers on the rock.
   11: Object.freeze([prop('bloom', 'LOOK', spot(32, 68, 0)), prop('puddle-0', 'DRINK', spot(84, 60, 1)), prop('vines', 'LOOK', spot(156, 76, 1)), prop('puddle-1', 'DRINK', spot(172, 140, 1)), prop('butterfly-1', 'LOOK', spot(124, 44, 1)), prop('puddle-2', 'DRINK', spot(44, 36, 1))]),
   // The temple of the sun: the two winged statues, the great gate, a rest before the stairs.
@@ -85,7 +85,7 @@ export const RANCH_CAGE_PROPS = Object.freeze({
   // The factory.
   14: Object.freeze([prop('button', 'BUTTON', spot(186, 178, 0), spot(162, 168, 1)), prop('boiler-valve', 'VALVE', spot(196, 116, 1))]),
   // The small infirmary.
-  15: Object.freeze([curtained(prop('bed', 'LIE', spot(60, 37, 1, [8, -11.5, 5.7])), 'curtain'), prop('scale', 'WEIGH', spot(13, 53, 1, [0, 0, 1])), prop('basket', 'LIE', spot(36, 84, 0, [-13.5, 3, 1.8]), spot(22, 76, 1, [.5, 11, 1.8]))]),
+  15: Object.freeze([curtained(prop('bed', 'LIE', spot(60, 37, 1, [8, -11.5, 5.7])), 'curtain'), prop('scale', 'WEIGH', spot(13, 53, 1, [0, 0, 1])), prop('basket', 'LIE', spot(36, 84, 0, [-13.5, 3, 2.8]), spot(22, 76, 1, [.5, 11, 2.8]))]),
   // The hospital.
   16: Object.freeze([prop('pad-1', 'HEAL', spot(50, 163, 1, [0, 0, 1])), prop('scan-bed', 'SCAN', spot(148, 132, 1, [12, -11.4, 5])), also(prop('op-table', 'LIE', spot(84, 70, 1, [8, -14, 5.9])), 'op-lamp'), prop('capsule-1', 'LIE', spot(44, 117, 0, [-12, -10, 4.8])),
     prop('pad-2', 'HEAL', spot(142, 163, 0, [0, 0, 1])), prop('stretcher', 'LIE', spot(157, 173, 1, [6.5, 9, 6])), prop('capsule-2', 'LIE', spot(36, 147, 0, [-17.3, -4, 4.8]))]),
@@ -106,8 +106,8 @@ export const RANCH_CAGE_PROPS = Object.freeze({
   // The gas room.
   22: Object.freeze([prop('vat-1', 'LOOK', spot(68, 66, 1)), prop('valve-3', 'VALVE', spot(66, 150, 0)), prop('vat-2', 'LOOK', spot(28, 60, 0))]),
   // The zoo: the pond, the tyre swing, the waterfall, fruit in the trough, hay and straw.
-  24: Object.freeze([prop('pond', 'DRINK', spot(28, 60, 1), spot(108, 60, 0)), prop('tyre', 'BAG', spot(36, 36, 0, [-3, -7, 0])), prop('straw-1', 'REST', spot(148, 76, 1)), prop('falls', 'LOOK', spot(140, 60, 1)), also(prop('hay-1', 'RIVAL', spot(124, 84, 1)), 'hay-2'),
-    prop('feed', 'DRINK', spot(164, 44, 1)), prop('straw-0', 'REST', spot(44, 36, 1)), prop('hay-0', 'RIVAL', spot(52, 84, 0))]),
+  24: Object.freeze([prop('pond', 'DRINK', spot(28, 60, 1), spot(108, 60, 0)), prop('tyre', 'BAG', spot(36, 36, 0, [-3, -7, 0])), prop('straw-1', 'REST', spot(148, 76, 1, [0, 0, .9])), prop('falls', 'LOOK', spot(140, 60, 1)), also(prop('hay-1', 'RIVAL', spot(124, 84, 1)), 'hay-2'),
+    prop('feed', 'DRINK', spot(164, 44, 1)), prop('straw-0', 'REST', spot(44, 36, 1, [0, 0, .9])), prop('hay-0', 'RIVAL', spot(52, 84, 0))]),
   // The small mountain: over the stepping stones, the flag on the summit, the signpost, a rest above the clouds.
   32: Object.freeze([sport('stones', 'LEAP', spot(60, 92, 0), [['stone-2', 62, 86], ['stone-3', 32, 78], ['stone-0', 41, 62], ['stone-1', 70, 48], ['stone-4', 74, 72]].map(([at, x, y]) => leg(x, y, .72, { hop: 8, at, end: true })).concat(leg(68, 84, .7, { hop: 4 })), ['stone-0', 'stone-1', 'stone-2', 'stone-3', 'stone-4']), prop('flag', 'LOOK', spot(68, 44, 1)), prop('clouds', 'REST', spot(28, 44, 0)), prop('signpost', 'LOOK', spot(36, 84, 0))]),
   // The small beach: the lagoon, the chest, the message in a bottle, shade under the palm.
@@ -117,9 +117,9 @@ export const RANCH_CAGE_PROPS = Object.freeze({
   // The cave: the ore cart in its tunnel, the glowing puddle, the crystals, bats.
   34: Object.freeze([prop('cart', 'LOOK', spot(52, 36, 1)), prop('puddle', 'DRINK', spot(44, 60, 0)), prop('crystal-blue', 'LOOK', spot(36, 76, 0)), prop('crystal-purple', 'LOOK', spot(76, 76, 1)), prop('bat-1', 'LOOK', spot(68, 52, 1))]),
   // The farm: pump and drink, sleep in the straw, bathe in the sand, charge at the haystacks, see who is in the barn.
-  25: Object.freeze([prop('pump-handle', 'PUMP', spot(94, 50, 1)), prop('straw-0', 'REST', spot(129, 80, 1)), prop('trough', 'DRINK', spot(122, 76, 1, [0, -8, 0])), prop('bath-0', 'DUST', spot(84, 98, 1)), also(prop('hay-0', 'RIVAL', spot(203, 84, 1)), 'hay-2'),
-    also(prop('barn-door-l', 'LOOK', spot(174, 76, 1)), 'barn-door-r'), prop('straw-1', 'REST', spot(59, 119, 1)), prop('bath-2', 'DUST', spot(150, 117, 0)), prop('sunflowers', 'LOOK', spot(76, 60, 0)), prop('hay-1', 'RIVAL', spot(50, 180, 1)),
-    prop('straw-2', 'REST', spot(115, 150, 0)), prop('bath-1', 'DUST', spot(40, 139, 1))]),
+  25: Object.freeze([prop('pump-handle', 'PUMP', spot(94, 50, 1)), prop('straw-0', 'REST', spot(129, 80, 1, [0, 0, .9])), prop('trough', 'DRINK', spot(122, 76, 1, [0, -8, 0])), prop('bath-0', 'DUST', spot(84, 98, 1)), also(prop('hay-0', 'RIVAL', spot(203, 84, 1)), 'hay-2'),
+    also(prop('barn-door-l', 'LOOK', spot(174, 76, 1)), 'barn-door-r'), prop('straw-1', 'REST', spot(59, 119, 1, [0, 0, .9])), prop('bath-2', 'DUST', spot(150, 117, 0)), prop('sunflowers', 'LOOK', spot(76, 60, 0)), prop('hay-1', 'RIVAL', spot(50, 180, 1)),
+    prop('straw-2', 'REST', spot(115, 150, 0, [0, 0, .9])), prop('bath-1', 'DUST', spot(40, 139, 1))]),
   // The boxing ring.
   26: Object.freeze([also(prop('speed-r-3', 'SPEED', spot(86, 54, 0, [0, -4, 0])), 'speed-r-1', 'speed-r-2'), also(prop('bell', 'BELL', spot(70, 172, 1)), 'curtain-l', 'curtain-r'),
     sport('ring', 'ROPES', spot(96, 116, 1), [leg(115, 101, 1.3, { at: 'rope-1', end: true }), leg(77, 130, 1.3, { at: 'rope-3', end: true }), leg(77, 101, 1.3, { at: 'rope-2', end: true }), leg(115, 130, 1.3, { at: 'rope-0', end: true }), leg(96, 116, 1)], ['rope-0', 'rope-1', 'rope-2', 'rope-3']),
@@ -127,15 +127,15 @@ export const RANCH_CAGE_PROPS = Object.freeze({
   // The small sports ground.
   27: Object.freeze([prop('hoop', 'SHOOT', spot(79, 84, 0)), prop('dispenser', 'DRINK', spot(42, 91, 0))]),
   // The infirmary.
-  28: Object.freeze([curtained(prop('bed-1', 'LIE', spot(60, 38, 1, [11, -11, 5.7])), 'curtain-1'), prop('basket-2', 'LIE', spot(156, 84, 1, [12, 4, 1.8])), prop('scale', 'WEIGH', spot(14, 53, 1, [0, 0, 1])),
-    curtained(prop('bed-2', 'LIE', spot(132, 38, 0, [-11, -11, 5.7])), 'curtain-2'), prop('basket-1', 'LIE', spot(36, 84, 0, [-13, 3, 1.8]))]),
+  28: Object.freeze([curtained(prop('bed-1', 'LIE', spot(60, 38, 1, [11, -11, 5.7])), 'curtain-1'), prop('basket-2', 'LIE', spot(156, 84, 1, [12, 4, 2.8])), prop('scale', 'WEIGH', spot(14, 53, 1, [0, 0, 1])),
+    curtained(prop('bed-2', 'LIE', spot(132, 38, 0, [-11, -11, 6])), 'curtain-2'), prop('basket-1', 'LIE', spot(36, 84, 0, [-13, 3, 2.8]))]),
   // The small garden: the flower wheel, the bird house, a butterfly.
   29: Object.freeze([prop('butterfly-0', 'LOOK', spot(77, 36, 0)), prop('bed', 'LOOK', spot(28, 68, 1), spot(68, 68, 0)), prop('birdhouse', 'LOOK', spot(56, 28, 0))]),
   // The small gym.
   30: Object.freeze([prop('bag', 'BAG', spot(36, 42, 1), spot(69, 42, 0))]),
   // The waiting room.
-  35: Object.freeze([prop('cushion-0', 'REST', spot(44, 50, 1)), prop('dispenser', 'DRINK', spot(84, 30, 0)), prop('cushion-3', 'REST', spot(216, 148, 0)),
-    prop('cushion-1', 'REST', spot(156, 48, 0)), prop('cushion-2', 'REST', spot(76, 150, 1))])
+  35: Object.freeze([prop('cushion-0', 'REST', spot(44, 50, 1, [0, 0, 1.7])), prop('dispenser', 'DRINK', spot(84, 30, 0)), prop('cushion-3', 'REST', spot(216, 148, 0, [0, 0, 1.7])),
+    prop('cushion-1', 'REST', spot(156, 48, 0, [0, 0, 1.7])), prop('cushion-2', 'REST', spot(76, 150, 1, [0, 0, 1.7]))])
 });
 /**
  * What stands at the outer edge of an outdoor cage goes when that edge joins a neighbour, so that the two maps open into each
