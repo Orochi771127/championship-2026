@@ -1,8 +1,9 @@
+import * as OLD from './fixtures/ranch-v4/old-garden.mjs';
 import assert from'node:assert/strict';import fs from'node:fs';
 import{contactHeightAtPoint,transformContactTriangles}from'../src/championship/presentation/ranchContactHeight.js';
 import{loadSupportMetadata,validateSupportGeometry,eligibleSupportOwner}from'../src/championship/presentation/ranchPhysicalSupport.js';
 import{resolveRanchSupportOwner}from'../src/championship/presentation/ranchSupportOwner.js';
-const metadataText=fs.readFileSync(new URL('../assets/production/cage/three-20261021/physical-ground-tops.r2.json',import.meta.url),'utf8'),fields=await loadSupportMetadata(metadataText);let checks=0;
+const metadataText=fs.readFileSync(new URL('../assets/production/cage/three-20261021/physical-ground-tops.r2.json',import.meta.url),'utf8'),fields=OLD.supportFields;await loadSupportMetadata(metadataText);let checks=0;
 const I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],E=52*Math.PI/180,world=(x,y,h=0)=>[(x+y/Math.sin(E))/(16*Math.SQRT2),h,(-x+y/Math.sin(E))/(16*Math.SQRT2)],native=v=>[(v[0]-v[2])*16/Math.SQRT2,(v[0]+v[2])*Math.sin(E)*16/Math.SQRT2];
 for(const id of ['field_cm18_01','field_cm34_01']){
  const spec=fields.get(id),tris=spec.primitives[0].triangles,transformed=transformContactTriangles(tris,I);

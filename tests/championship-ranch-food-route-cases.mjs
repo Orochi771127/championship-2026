@@ -48,8 +48,9 @@ function feed(ground, at, meatAt, frames) {
   return {ateAt: null, meatLeft: foods[0].remaining};
 }
 
+// The ice field since its remake (2026-12-23): a rock lies between these two spots.
 test('a hungry partner walks round an obstacle in its own cage and eats the meat (RANCH_FOOD_ROUTE)', () => {
-  const result = feed(groundWith(20), [1228, 828], [1324, 780], 1800);
+  const result = feed(groundWith(20), [1276, 732], [1380, 724], 1800);
   assert.ok(result.ateAt !== null, `the partner never reached the meat: ${JSON.stringify(result)}`);
   assert.ok(result.meatLeft < 16);
 });
@@ -58,6 +59,6 @@ test('the ranch food route is null on a clear straight line and goes round a blo
   const ground = groundWith(20);
   assert.equal(typeof ground.navigation.route, 'function');
   assert.equal(ground.navigation.route([1228, 828], [1232, 828]), null, 'an open walk stays a straight walk');
-  const route = ground.navigation.route([1228, 828], [1324, 780]);
+  const route = ground.navigation.route([1276, 732], [1380, 724]);
   assert.ok(Array.isArray(route) && route.length > 1, 'the blocked walk gets waypoints');
 });

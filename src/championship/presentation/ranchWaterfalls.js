@@ -12,38 +12,6 @@ import * as THREE from '../../../node_modules/three/build/three.module.js';
 export const RANCH_WATERFALL = Object.freeze({ fall: 1.6, lip: .03, inset: .05, minLength: .35, tolerance: .22 });
 export const RANCH_FALL_KINDS = Object.freeze({ water: 0, lava: 1, icewater: 2, sand: 3 });
 
-// Where the lava, icy water and sand of cages without a water ground map reach
-// their outer edges, in each GLB's model space (x, z). Measured on the published
-// GLB by sampling its base colour 15 cm inside every outer edge (cage_falls.py,
-// archived with the beach coast scripts); valid only for that exact GLB, so a
-// changed model pours nothing until it is measured again.
-export const RANCH_CAGE_FALLS = Object.freeze({
-  field_cm07_01: Object.freeze({ sha256: 'f8a4b2162f755031102afeed2b07631cd89379fa4e4796fb6dbd247e5be75cf5', kind: 'lava', edges: Object.freeze([
-    [5.234, -2.817, 5.589, -2.897], [16.235, 3.507, 15.459, 6.974], [15.459, 6.974, 11.992, 7.749], [11.992, 7.749, 10.055, 5.812],
-    [18.54, -2.673, 19.195, -2.018], [19.309, -1.904, 20.477, -.736], [20.477, -.736, 19.702, 2.731], [19.702, 2.731, 16.235, 3.507]]) }),
-  field_cm35_01: Object.freeze({ sha256: '7cd17f6d747ec04ca1e10493e83054e5057e81a5b1bbd879763c138c7a01919e', kind: 'lava', edges: Object.freeze([
-    [2.476, -2.201, 5.116, -2.791], [6.272, -2.213, 7.155, -1.33], [7.383, -1.102, 7.953, -.532], [8.295, -.19, 9.178, .693],
-    [9.178, .693, 8.711, 2.781], [8.597, 3.293, 8.403, 4.16], [8.403, 4.16, 5.369, 4.838], [4.935, 4.935, 4.309, 4.309],
-    [3.91, 3.91, 3.027, 3.027], [2.884, 2.884, 1.859, 1.859]]) }),
-  field_cm21_01: Object.freeze({ sha256: 'c79442b292edd0905d9fb11ea7a4c5bce2ba880e752f27f020c4ad95a1be07f4', kind: 'icewater', edges: Object.freeze([
-    [14.113, 5.628, 13.338, 9.095], [13.338, 9.095, 9.871, 9.871], [9.871, 9.871, 8.532, 8.532],
-    [17.017, .047, 18.356, 1.385], [18.356, 1.385, 17.581, 4.853], [17.581, 4.853, 14.113, 5.628]]) }),
-  // 2026-11-27 CC0 desert props were appended as a separate mesh; the floor primitive, its
-  // texture and buffer bytes are identical to the measured 42075662… GLB, so the edges stand.
-  field_cm20_01: Object.freeze({ sha256: 'ba8cefdab1a50b4f354cc77a7a84fedde2e25c9bb49af5789beb7513ab4c9d27', kind: 'sand', edges: Object.freeze([
-    [1.346, 1.346, 2.121, -2.121], [2.121, -2.121, 5.589, -2.897], [9.178, .693, 8.403, 4.16], [8.403, 4.16, 4.935, 4.935],
-    [4.935, 4.935, 1.346, 1.346], [5.589, -2.897, 6.364, -6.364], [6.364, -6.364, 9.831, -7.139], [9.831, -7.139, 10.8, -6.171],
-    [11.056, -5.914, 13.421, -3.55], [12.645, -.083, 9.178, .693], [13.421, -3.55, 16.888, -4.325], [16.888, -4.325, 20.477, -.736],
-    [20.477, -.736, 19.702, 2.731], [19.702, 2.731, 16.235, 3.507], [16.235, 3.507, 12.645, -.083]]) })
-});
-
-/** Measured falls of a cage model: [{kind, edge: [x0, z0, x1, z1]}], or none for another GLB. */
-export function ranchCageFalls(fieldId, sha256) {
-  const entry = RANCH_CAGE_FALLS[fieldId];
-  if (!entry || entry.sha256 !== sha256) return [];
-  return entry.edges.map((edge) => ({ kind: entry.kind, edge }));
-}
-
 /**
  * Parts of the land's free outer edges that a cage's water, lava or sand reaches.
  * `outerEdges`: [{a, b, out, depth}] world vectors (y ignored); `water`: [{a, b, kind}]
@@ -126,7 +94,7 @@ void main() {
   top = mix(top, vec3(0.28, 0.62, 0.85), ice); low = mix(low, vec3(0.1, 0.38, 0.7), ice); pixel = mix(pixel, vec3(0.8, 0.97, 1.0), ice);
   top = mix(top, vec3(0.78, 0.52, 0.2), sand); low = mix(low, vec3(0.6, 0.38, 0.14), sand);
   crest = mix(crest, vec3(0.95, 0.75, 0.4), sand); pixel = mix(pixel, vec3(0.95, 0.7, 0.3), sand);
-  vec3 colour = mix(mix(top, low, smoothstep(0.0, uCliff, y)), crest, max(lines * mix(0.55, 0.4, lava), smoothstep(0.06, 0.0, y)));
+  vec3 colour = mix(mix(top, low, smoothstep(0.0, uCliff, y)), crest, max(lines * mix(0.55, 0.4, lava), 1.0 - smoothstep(0.0, 0.06, y)));
   float alpha = mix(0.92, 0.97, lava) * vFall.z;
   // Sand never pours as a sheet: a few thin streams, one in about two 1.4 m cells,
   // that widen a little and break into grains as they fall.

@@ -31,7 +31,8 @@ import { prefersReducedMotion, uiZoom as pageZoom } from '../presentationPrefere
 import { uiText } from '../../text/uiText.js';
 import {bindRaisingZoomInput} from './raisingZoomInput.js';
 import {createBattleBurstShell,BATTLE_BURST_SHELL_CLOSED_FRAME} from '../vs5/battleBurstShell.js';
-import {RANCH_CAGE_PROP_ROUTINE} from '../../raising/ranchCagePropUse.js';
+import { getCageDefinitionByModuleId } from '../../cage/productCageCatalog.js';
+import {RANCH_CAGE_PROP_ROUTINE,ranchCagePropTapSound} from '../../raising/ranchCagePropUse.js';
 import {COCOON_RULES} from '../../contracts/productAwakeningOverdrive.js';
 import {BATTLE_BURST_WRAP_FRAMES,BATTLE_BURST_CHAIN_FRAMES} from '../../battle/battleBurst.js';
 import {zoomRaisingCamera} from './raisingFieldViewport.js';
@@ -606,7 +607,7 @@ export async function mountRaisingFieldPixiPresentation({
   function tapCageProp(point) {
     const native = raisingScreenToNative(point, fieldArt?.field, view, cameraX), hit = native && fieldArt?.threeScene?.tapCageProp?.(native);
     if (!hit) return;
-    fieldSound(hit.prop === 'run-wheel' ? 'wheel-step' : hit.prop.startsWith('bath') ? 'bathe' : { drum: 'drum-tap', holo: 'look', spot: 'look', charge: 'charge', button: 'press', lever: 'switch', valve: 'valve', ball: 'ball-tap', bell: 'bell', rope: 'rope', net: 'hop', curtain: 'hop', bar: 'bat-hit', tip: 'bat-hit', bed: 'bed', needle: 'weigh', pad: 'heal', tipper: 'knock', lamp: 'look', parasol: 'bed' }[hit.motion] ?? 'bag-tap'); source.intents.callToCageProp?.(hit.instanceId, hit.prop);
+    fieldSound(ranchCagePropTapSound(getCageDefinitionByModuleId(hit.moduleId)?.cageDefinitionIndex, hit.prop, hit.motion)); source.intents.callToCageProp?.(hit.instanceId, hit.prop);
   }
 
   function finishDrag(event) {

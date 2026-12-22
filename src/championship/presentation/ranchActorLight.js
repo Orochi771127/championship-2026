@@ -156,6 +156,7 @@ export function createRanchActorLightState(THREE) {
     // shares of the drawn quad's height from its bottom; x = 0 is dry.
     uRanchWater: { value: new THREE.Vector2(0, 0) },
     uRanchWaterTint: { value: new THREE.Vector3(0.2, 0.5, 0.62) },
+    uRanchWaterHem: { value: new THREE.Vector3(0.92, 0.97, 1) },
     // In the shade of a prop (grounding/sunShade.js): how much darker, 0 in full sun.
     uRanchShade: { value: 0 }
   };
@@ -210,6 +211,7 @@ export function attachRanchActorLight(material, state, sharedRimDirUniform) {
       uRanchRimDir: sharedRimDirUniform,
       uRanchWater: state.uRanchWater,
       uRanchWaterTint: state.uRanchWaterTint,
+      uRanchWaterHem: state.uRanchWaterHem,
       uRanchShade: state.uRanchShade
     });
 
@@ -232,6 +234,7 @@ uniform float uRanchFlipSign;
 uniform vec2 uRanchRimDir;
 uniform vec2 uRanchWater;
 uniform vec3 uRanchWaterTint;
+uniform vec3 uRanchWaterHem;
 uniform float uRanchShade;
 ` + shader.fragmentShader.replace(hook, `${hook}
 #ifdef USE_MAP
@@ -256,7 +259,7 @@ uniform float uRanchShade;
   // Below the waterline the body takes the sea's colour, with a pale foam edge on top.
   if (uRanchWater.x > 0.0 && vRanchSpriteHeight < uRanchWater.x) {
     float ranchFoam = step(uRanchWater.x - uRanchWater.y, vRanchSpriteHeight);
-    diffuseColor.rgb = mix(mix(diffuseColor.rgb, uRanchWaterTint, 0.62), vec3(0.92, 0.97, 1.0), 0.7 * ranchFoam);
+    diffuseColor.rgb = mix(mix(diffuseColor.rgb, uRanchWaterTint, 0.62), uRanchWaterHem, 0.7 * ranchFoam);
   }
 }
 #endif`);
@@ -265,7 +268,7 @@ uniform float uRanchShade;
 
   material.customProgramCacheKey = function ranchActorLightKey() {
     const base = typeof previousKey === 'function' ? previousKey.call(this) : '';
-    return `${base}|ranch-actor-light-v3`;
+    return `${base}|ranch-actor-light-v4`;
   };
   material.needsUpdate = true;
   return material;

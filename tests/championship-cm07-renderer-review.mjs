@@ -26,7 +26,7 @@ try{
   if(adjacent)assert.ok(row.mount.boundaries.some(b=>b.compatible));
   row.device=await page.evaluate(()=>cm07Review.device());row.start=await page.evaluate(()=>cm07Review.tick(1));
   assert.ok(row.start.drawCalls>0);assert.ok(row.start.triangles>0);assert.equal(row.start.lost,false);
-  if(adjacent)assert.ok(row.start.drawCalls<2*report.rows.find(r=>r.version===version&&!r.adjacent).start.drawCalls,'Shared boundaries must actually remove border draws');
+  if(adjacent)assert.ok(row.start.triangles<2*report.rows.find(r=>r.version===version&&!r.adjacent).start.triangles,'Shared boundaries must actually remove border geometry');
   const stem=version+(adjacent?'-adjacent':'-single');
   await page.screenshot({path:path.join(out,stem+'-start.png')});
   row.motion=await page.evaluate(()=>cm07Review.tick(30));await page.screenshot({path:path.join(out,stem+'-motion.png')});

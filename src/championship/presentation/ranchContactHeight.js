@@ -1,5 +1,5 @@
-// Authored raised treads/mat only. Not a global height or navigation override.
-export const CONTACT_HEIGHT_FIELDS=new Set(['field_cm18_01','field_cm34_01']);
+// Authored raised mat only. Not a global height or navigation override. The old garden's treads left with its remake (2026-12-23).
+export const CONTACT_HEIGHT_FIELDS=new Set(['field_cm34_01']);
 export function transformContactTriangles(triangles,m){
  if(!Array.isArray(m)&&!ArrayBuffer.isView(m))throw Error('CONTACT_MATRIX_REQUIRED');
  if(m.length!==16||!Array.from(m).every(Number.isFinite)||Math.abs(m[1])+Math.abs(m[9])>1e-12||m[5]<=0||m[3]!==0||m[7]!==0||m[11]!==0||m[15]!==1)throw Error('CONTACT_TRANSFORM_NOT_HORIZONTAL_AFFINE');

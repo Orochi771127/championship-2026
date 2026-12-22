@@ -156,6 +156,8 @@
     "tests/championship-cage-identity-crosswalk-cases.mjs",
     "tests/championship-cage-landscape-cases.mjs",
     "tests/championship-cage-original-opus-runtime-cases.mjs",
+    "tests/championship-cage-outdoor-cases.mjs",
+    "tests/championship-cage-outdoor-stations-cases.mjs",
     "tests/championship-cage-props-batch2-cases.mjs",
     "tests/championship-cage-props-batch3-cases.mjs",
     "tests/championship-cage-props-cases.mjs",

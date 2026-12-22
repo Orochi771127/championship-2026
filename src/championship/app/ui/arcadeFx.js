@@ -548,7 +548,7 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
     "ball-throw": ["arena", "dash", { gain: .16, playbackRate: 1.5, pitchVariance: .05 }], "ball-kick": ["arena", "heavy_slam", { gain: .3, playbackRate: 1.7, pitchVariance: .05 }],
     "ball-tap": ["ranch", "training", { gain: .2, playbackRate: 1.15, pitchVariance: .05 }], "bat-hit": ["ui", "snap", { gain: .5, playbackRate: .8, pitchVariance: .06 }],
     bell: ["arena", "METAL", { gain: .4, playbackRate: 1.2, pitchVariance: .01 }], "run-step": ["ranch", "training", { gain: .1, playbackRate: 1.3, pitchVariance: .06 }],
-    hop: ["arena", "dash", { gain: .12, playbackRate: 1.7, pitchVariance: .05 }], rope: ["ranch", "egg-tap", { gain: .3, playbackRate: .6, pitchVariance: .06 }],
+    hop: ["arena", "dash", { gain: .12, playbackRate: 1.7, pitchVariance: .05 }], slide: ["arena", "dash", { gain: .11, playbackRate: .8, pitchVariance: .08 }], rope: ["ranch", "egg-tap", { gain: .3, playbackRate: .6, pitchVariance: .06 }],
     // Care rooms and hot spring: bed linen, a soft scan, the pad's light, the scale's ratchet, water, bamboo on stone.
     bed: ["ranch", "feed", { gain: .2, playbackRate: .62, pitchVariance: .05 }], scan: ["highlight", "charge", { gain: .06, playbackRate: 1.9, pitchVariance: .01 }],
     heal: ["ui", "sparkle", { gain: .11, playbackRate: 1.22, pitchVariance: .04 }], weigh: ["ui", "gachaRatchet", { gain: .09, playbackRate: 1.3, pitchVariance: .04 }],

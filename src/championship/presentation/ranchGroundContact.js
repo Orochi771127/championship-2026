@@ -7,10 +7,11 @@
 //          ground standard of 2026-11-02, cageGroundMap.js);
 //   grass  a green ground-map texel in a cage whose HD-2D theme is foliage;
 //   sand   a sandy ground-map texel on a beach;
-//   snow   anywhere in the snow-themed cage (冰原).
+//   snow   anywhere in the snow-themed cage (冰原);
+//   lava   the lava of a volcano, told by its own alpha (ranchCageOutdoor.js).
 // What each kind draws:
 //   water  the lower body tinted below a waterline with a foam edge (ranchActorLight.js),
-//          and two ripple rings spreading from the feet;
+//          and two ripple rings spreading from the feet; lava the same, glowing;
 //   grass  a few pixel blades in the cage's own grass colour, in front of the feet;
 //   sand / snow  a print every few native px of travel, fading out.
 // Presentation only: no partner moves, no frame changes, nothing in the simulation is read
@@ -44,15 +45,24 @@ export function cageGroundGrid(image,bounds,size=RANCH_GROUND_CONTACT.gridSize){
 /** [r, g, b, a] of the grid at model-space (x, z), or null outside it. */
 export function sampleCageGround(grid,x,z){
   if(!grid)return null;
-  const [x0,z0,x1,z1]=grid.bounds,u=(x-x0)/(x1-x0),v=(z-z0)/(z1-z0);
+  const m=grid.uv,[x0,z0,x1,z1]=grid.bounds??[];
+  const u=m?m[0]*x+m[1]*z+m[2]:(x-x0)/(x1-x0),v=m?m[3]*x+m[4]*z+m[5]:(z-z0)/(z1-z0);
   if(!(u>=0&&u<1&&v>=0&&v<1))return null;
   const i=(Math.floor(v*grid.size)*grid.size+Math.floor(u*grid.size))*4,d=grid.data;
   return [d[i],d[i+1],d[i+2],d[i+3]];
 }
 
-/** What a partner stands on: 'water' | 'grass' | 'sand' | 'snow' | null. */
+/** Alpha of ground that keeps no mark: the ice of a frozen lake (ranchCageOutdoor.js). */
+export const RANCH_BARE_GROUND=200;
+/** Alpha of lava to wade in. */
+export const RANCH_LAVA_GROUND=160;
+/** The body below the line and the hem on it, and the rings round the feet. */
+export const RANCH_WADING=Object.freeze({water:Object.freeze({tint:Object.freeze([.2,.5,.62]),hem:Object.freeze([.92,.97,1]),ring:0xe8f6ff}),lava:Object.freeze({tint:Object.freeze([1,.36,.07]),hem:Object.freeze([1,.86,.42]),ring:0xffd27a})});
+/** What a partner stands on: 'water' | 'lava' | 'grass' | 'sand' | 'snow' | null. */
 export function ranchGroundKind({themes=[],sample=null,beach=false}){
   if(beach&&sample&&sample[3]<128)return 'water';
+  if(sample?.[3]===RANCH_LAVA_GROUND)return 'lava';
+  if(beach&&sample?.[3]===RANCH_BARE_GROUND)return null;
   if(themes.includes('snow'))return 'snow';
   if(!sample)return null;
   const [r,g,b]=sample;
@@ -124,10 +134,10 @@ export function createRanchGroundContact({THREE,scene,right,facing,view}){
       depthWrite:true,depthTest:true,side:THREE.DoubleSide,toneMapped:false})),3);
     return e.tuft;
   };
-  let kinds={water:0,grass:0,sand:0,snow:0};
+  let kinds={water:0,lava:0,grass:0,sand:0,snow:0};
 
   return Object.freeze({
-    begin(){for(const e of layers.values())e.seen=false;kinds={water:0,grass:0,sand:0,snow:0};},
+    begin(){for(const e of layers.values())e.seen=false;kinds={water:0,lava:0,grass:0,sand:0,snow:0};},
     /**
      * `kind` from ranchGroundKind; `foot` native {x, y} and `height` (world) of the ground under
      * the feet; `width`/`height` of the drawn body and `lowerX`/`lowerRadius` of its footprint,
@@ -137,10 +147,11 @@ export function createRanchGroundContact({THREE,scene,right,facing,view}){
       const e=layer(id);e.seen=true;
       const on=Boolean(kind)&&!airborne;
       if(on)kinds[kind]+=1;
-      const rs=kind==='water'?ripples(e):e.ripples;
+      const wades=RANCH_WADING[kind]??null,rs=wades?ripples(e):e.ripples;
       rs.forEach((ring,i)=>{
-        ring.visible=on&&kind==='water';
+        ring.visible=on&&Boolean(wades);
         if(!ring.visible)return;
+        ring.material.color.setHex(wades.ring);
         const t=still?(i/rs.length):((now/RANCH_GROUND_CONTACT.ripplePeriodMs)+e.phase+i/rs.length)%1;
         const r=RANCH_GROUND_CONTACT.rippleRadiusPx*(0.55+1.1*t)*Math.max(0.8,bodyWidth/24);
         setQuad(ring,flat(foot.x,foot.y,r,r,groundHeight+0.008));
@@ -183,7 +194,7 @@ export function createRanchGroundContact({THREE,scene,right,facing,view}){
         if(age>=life){free(m);e.prints.splice(e.prints.indexOf(m),1);continue;}
         m.material.opacity=m.userData.opacity*(1-age/life);
       }
-      return on&&kind==='water';
+      return on&&wades?wades:null;
     },
     /** Hide what was not updated this frame; drop the layers of partners that are gone. */
     end(alive=null){

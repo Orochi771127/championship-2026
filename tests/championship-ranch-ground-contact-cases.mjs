@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three';
-import {RANCH_GROUND_CONTACT,cageGroundGrid,createRanchEquipmentCutaway,stepSceneryReveal,createRanchGroundContact,ranchGroundKind,ranchWaterlinePx,sampleCageGround}
+import {RANCH_GROUND_CONTACT,cageGroundGrid,createRanchEquipmentCutaway,stepSceneryReveal,createRanchGroundContact,ranchGroundKind,ranchWaterlinePx,sampleCageGround,RANCH_WADING,RANCH_LAVA_GROUND}
   from '../src/championship/presentation/ranchGroundContact.js';
 import {attachRanchActorLight,createRanchActorLightState} from '../src/championship/presentation/ranchActorLight.js';
 import {getRaisingFootprintShadow} from '../src/championship/presentation/intRh2/raisingFootprintShadow.js';
@@ -33,6 +33,11 @@ test('what a partner stands on comes from the cage map and theme',()=>{
   assert.equal(ranchGroundKind({}),null);
 });
 
+test('lava is told by its own alpha, on any theme',()=>{
+  assert.equal(ranchGroundKind({themes:['volcanic'],sample:[240,110,30,RANCH_LAVA_GROUND],beach:false}),'lava');
+  assert.equal(ranchGroundKind({themes:['volcanic'],sample:[240,110,30,255],beach:false}),null);
+});
+
 test('the coarse ground grid is read once and sampled in model space',()=>{
   const size=4,pixels=new Uint8ClampedArray(size*size*4);
   pixels.set([10,20,30,40],((2*size)+1)*4);
@@ -53,12 +58,12 @@ test('water rings, grass blades and prints; nothing off the ground; all released
   const contact=createRanchGroundContact({THREE,scene,right,facing:new THREE.Quaternion(),view:ranchViewProjection(40)});
   const base={foot:{x:100,y:80},groundHeight:0,bodyWidth:24,now:0};
   contact.begin();
-  assert.equal(contact.update('a',{...base,kind:'water'}),true,'wet');
-  assert.equal(contact.update('b',{...base,kind:'grass',grass:[70,150,60,255]}),false);
+  assert.equal(contact.update('a',{...base,kind:'water'}),RANCH_WADING.water,'wet');
+  assert.equal(contact.update('b',{...base,kind:'grass',grass:[70,150,60,255]}),null);
   contact.update('c',{...base,kind:'sand'});
   contact.end(new Set(['a','b','c']));
   let d=contact.diagnostics();
-  assert.deepEqual(d.kinds,{water:1,grass:1,sand:1,snow:0});
+  assert.deepEqual(d.kinds,{water:1,lava:0,grass:1,sand:1,snow:0});
   assert.equal(d.ripples,2);assert.equal(d.tufts,1);
   // Walking on sand leaves a print every 9 native px, at most 18, each gone after 4.2 s.
   for(let step=1;step<=30;step+=1){contact.begin();contact.update('c',{...base,kind:'sand',foot:{x:100+step*RANCH_GROUND_CONTACT.printStepPx,y:80},now:step*100});contact.end();}
@@ -66,8 +71,11 @@ test('water rings, grass blades and prints; nothing off the ground; all released
   contact.begin();contact.update('c',{...base,kind:'sand',foot:{x:100+30*RANCH_GROUND_CONTACT.printStepPx,y:80},now:30*100+RANCH_GROUND_CONTACT.printLifeMs+1});contact.end();
   assert.equal(contact.diagnostics().prints,0);
   // A hop lifts the partner off the water: no rings, and the body is dry.
-  contact.begin();assert.equal(contact.update('a',{...base,kind:'water',airborne:true}),false);contact.end();
+  contact.begin();assert.equal(contact.update('a',{...base,kind:'water',airborne:true}),null);contact.end();
   assert.equal(contact.diagnostics().ripples,0);
+  // Lava is waded in like water, with glowing rings.
+  contact.begin();assert.equal(contact.update('a',{...base,kind:'lava'}),RANCH_WADING.lava);contact.end();
+  assert.equal(contact.diagnostics().ripples,2);assert.ok(scene.children.some(o=>o.visible&&o.material.color.getHex()===RANCH_WADING.lava.ring));
   // A partner that left loses its layers; dispose leaves nothing in the scene.
   contact.begin();contact.update('a',{...base,kind:'water'});contact.end(new Set(['a']));
   assert.equal(contact.diagnostics().partners,1);
@@ -119,7 +127,7 @@ test('below the waterline the body takes the sea colour, with a foam edge',()=>{
   material.onBeforeCompile(shader,null);
   assert.equal(shader.uniforms.uRanchWater,state.uRanchWater);
   assert.match(shader.fragmentShader,/if \(uRanchWater\.x > 0\.0 && vRanchSpriteHeight < uRanchWater\.x\)/);
-  assert.match(material.customProgramCacheKey(),/ranch-actor-light-v3$/);
+  assert.match(material.customProgramCacheKey(),/ranch-actor-light-v4$/);
 });
 
 test('a jump or a tap hop leaves a smaller, lighter shadow on the ground',()=>{
