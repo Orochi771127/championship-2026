@@ -18,8 +18,9 @@ import {nativeHuntSpeciesByIndex} from '../src/championship/hunt/capture/nativeH
 import {createClockChannelRng} from '../src/championship/battle/battleRngChannel.js';
 import {separateNativeRaisingGroundActors} from '../src/championship/raising/nativeGroundSpacing.js';
 import {RANCH_CAGE_PROPS, RANCH_CAGE_PROP_ROUTINE, ranchCagePropUseOf, startRanchCagePropUse} from '../src/championship/raising/ranchCagePropUse.js';
+import {ranchSurfaceHeight} from '../src/championship/presentation/ranchThreeCoordinates.js';
 import {isCosmeticPropsMesh} from '../src/championship/presentation/ranchPhysicalSupport.js';
-import {cagePropSpots, ranchLeverAngle, ranchButtonDrop} from '../src/championship/presentation/ranchCageProps.js';
+import {createRanchCageProps, cagePropSpots, ranchLeverAngle, ranchButtonDrop} from '../src/championship/presentation/ranchCageProps.js';
 import {createRanchCageAmbient, isRanchCageMotion, mergeRanchCageParts, ranchPause, ranchStamp, readRanchCageFlows, readRanchCageVapour, RANCH_CAGE_MOTIONS, RANCH_TRACK_SPEED} from '../src/championship/presentation/ranchCageAmbient.js';
 import conveyor from '../src/data/championship/catalogs/ranch-conveyor.r1.json' with {type: 'json'};
 
@@ -178,6 +179,10 @@ test('fibres and gas: every number the models carry is read, and every light sta
 
 test('belt, goods and riders keep step, and the rideable surface belongs to the shipped factory', () => {
   assert.equal(conveyor.modelSha256, createHash('sha256').update(file('field_cm15_01')).digest('hex'));
+  // Who stands on it is lifted to the slats, not to the taller belt of the first model (partners floated above it).
+  const walk = JSON.parse(fs.readFileSync(new URL('../assets/production/cage/three-20261021/walk-surfaces.json', import.meta.url), 'utf8')).field_cm15_01, top = conveyor.surfaces[0].height;
+  for (const {polygon} of conveyor.surfaces) { const [x, y] = [0, 1].map(k => polygon.reduce((s, p) => s + p[k], 0) / polygon.length); assert.ok(Math.abs(ranchSurfaceHeight(x, y, walk) - top) < 1e-6); }
+  assert.equal(ranchSurfaceHeight(60, 140, walk), 0);
   const [dx, dy] = conveyor.direction, metres = Math.hypot(dx / 16, dy / (16 * S52)) * conveyor.nativePixelsPerTick * 60;
   assert.ok(Math.abs(metres - RANCH_TRACK_SPEED) < .001, `${metres} metres a second`);
   const belt = model('field_cm15_01').nodes.find(n => n.extras?.cageProp === 'track').extras, out = {};
@@ -211,4 +216,43 @@ test('all small moving parts of a cage are one draw per material; they move, res
   ambient.update({seconds: .1, still: true}); assert.ok(parts.every(p => p.node.quaternion.angleTo(p.base) < 1e-6 && p.node.position.distanceTo(p.home) < 1e-6));
   let freed = 0; for (const m of cage.meshes) m.geometry.addEventListener('dispose', () => freed++);
   ambient.dispose(); ambient.dispose(); assert.equal(freed, 3); assert.equal(object.children.filter(c => c.isSkinnedMesh).length, 0);
+});
+
+test('a tap finds every kind of furniture, also a tank, which is a place without a part of its own', () => {
+  const toward = new THREE.Vector3(1, Math.SQRT2 * Math.tan(40 * Math.PI / 180), 1).normalize(), right = new THREE.Vector3(1, 0, -1).normalize(), up = toward.clone().cross(right);
+  const props = createRanchCageProps(new THREE.Scene(), {right, up, toward, simple: true}), object = new THREE.Group(), at = {};
+  object.position.set(20, 0, -30); object.userData.cageSpots = {'tank-1': [0, 1, 0, .8, 1.6, .4, 1, .8]}; at['tank-1'] = [0, 1, 0];
+  for (const [i, kind] of ['holo', 'charge', 'lever', 'button', 'valve', 'wheel'].entries()) {
+    const node = new THREE.Mesh(new THREE.BoxGeometry(.6, .6, .6), new THREE.MeshStandardMaterial());
+    node.userData = {cageProp: kind, propId: `the-${kind}`, use: 1}; node.position.set((i + 1) * 5, .8, 0); object.add(node); at[`the-${kind}`] = node.position.toArray();
+  }
+  object.updateWorldMatrix(true, true); props.attach(object, {instanceId: 'cage:laboratory'});
+  for (const still of [false, true]) for (const [id, [x, y, z]] of Object.entries(at)) {
+    const k = y / toward.y, hit = props.tap({x: 20 + x - toward.x * k, z: -30 + z - toward.z * k}, {still});
+    assert.deepEqual([hit?.instanceId, hit?.prop], ['cage:laboratory', id], `${id}, still ${still}`);
+  }
+  props.dispose();
+});
+
+test('a tap: the switch flips, the pad gives, a look into a tank leaves the hall alone, and rest is rest from the start', () => {
+  const toward = new THREE.Vector3(1, Math.SQRT2 * Math.tan(40 * Math.PI / 180), 1).normalize(), right = new THREE.Vector3(1, 0, -1).normalize(), up = toward.clone().cross(right);
+  const hall = () => {
+    const props = createRanchCageProps(new THREE.Scene(), {right, up, toward, simple: true}), object = new THREE.Group(), nodes = {};
+    object.userData.cageSpots = {'tank-1': [0, 1, 0, .8, 1.6, .4, 1, .8]};
+    for (const [i, [kind, more]] of [['holo'], ['charge'], ['lever'], ['needle'], ['cell', {level: 4, full: 3, bank: 0}]].entries()) {
+      const node = nodes[kind] = new THREE.Mesh(new THREE.BoxGeometry(.6, .6, .6), new THREE.MeshStandardMaterial());
+      node.userData = {cageProp: kind, propId: `the-${kind}`, use: 1, ...more}; node.position.set((i + 1) * 5, .8, 0); object.add(node);
+    }
+    object.updateWorldMatrix(true, true); props.attach(object, {instanceId: 'cage:hall'});
+    const step = (still = false, seconds = .05) => props.update({uses: [], seconds, still});
+    const tap = (x, y) => { const k = y / toward.y; return props.tap({x: x - toward.x * k, z: -toward.z * k}); };
+    return {props, nodes, step, tap};
+  };
+  const pose = n => [...n.position.toArray(), ...n.quaternion.toArray(), n.scale.x], far = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+  // Two halls live the same life; in one of them somebody taps.
+  const changed = (x, y) => { const a = hall(), b = hall(); for (const h of [a, b]) for (let i = 0; i < 5; i++) h.step(); a.tap(x, y); const most = {};
+    for (let i = 0; i < 12; i++) { a.step(); b.step(); for (const k of Object.keys(a.nodes)) most[k] = Math.max(most[k] ?? 0, far(pose(a.nodes[k]), pose(b.nodes[k]))); } a.props.dispose(); b.props.dispose(); return Object.keys(most).filter(k => most[k] > 1e-3); };
+  assert.deepEqual(changed(0, 1), [], 'a tank');
+  assert.deepEqual(changed(5, .8), ['holo']); assert.deepEqual(changed(10, .8), ['charge']); assert.deepEqual(changed(15, .8), ['lever']);
+  const quiet = hall(); quiet.step(true); assert.ok(quiet.nodes.cell.scale.x < .01, 'a cell over the usual level is dark with reduced motion from the first frame'); quiet.props.dispose();
 });

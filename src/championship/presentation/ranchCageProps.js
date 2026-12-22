@@ -315,7 +315,8 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
   function answer(cage, use) {
     const spot = cage.spots.get(use.prop), part = cage.watched.get(use.prop);
     if (!spot && !part) return;
-    ambient.kick(cage.life, part ?? null);
+    // Only the thing itself answers; a tank has bubbles of its own and leaves the hall alone.
+    if (part) ambient.kick(cage.life, part);
     if (simple) return;
     impactSprites();
     if (spot) {
@@ -440,10 +441,11 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
       if (!best) return null;
       const { cage, part } = best;
       if (!still) {
-        part.node.getWorldPosition(at);
+        // A tank to look into is a place, not a part: it has no node.
+        if (part.node) part.node.getWorldPosition(at);
         const direction = (at.x - ground.x) * right.x + (at.z - ground.z) * right.z;
         if (cage.watched.has(part.id) || cage.spots.has(part.id)) answer(cage, { prop: part.id });
-        else if (HANDY.has(part.motion)) { if (part.spin) hitPropSpin(part.spin, direction, .3); else if (part.motion === 'button') part.since = 0; }
+        else if (HANDY.has(part.motion)) { if (part.spin) hitPropSpin(part.spin, direction, .3); else part.since = 0; }
         else if (part.swing) nudgeBagSwing(part.swing, direction, part.tune);
         else if (part.spin) hitPropSpin(part.spin, direction, .3);
         else if (part.motion === 'drum') { part.ring = .6; part.clock = 0; }

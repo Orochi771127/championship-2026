@@ -1,4 +1,5 @@
-"""The rideable surface of the factory's belt, read from the shipped model (ranch-conveyor.r1.json).
+"""The rideable surface of the factory's belt, read from the shipped model (ranch-conveyor.r1.json), and how high a partner
+stands on it (the factory's rows of walk-surfaces.json).
 
     blender -b --factory-startup --python scripts/export-ranch-conveyor.py
 
@@ -37,4 +38,10 @@ for k in range(STEPS):
 result = {'schemaVersion': 1, 'adaptation': 'OWNER_APPROVED_RIDEABLE_FACTORY_CONVEYOR_20261021', 'definitionIndex': 14, 'fieldId': 'field_cm15_01',
           'modelSha256': hashlib.sha256(SOURCE.read_bytes()).hexdigest(), 'nativePixelsPerTick': SPEED, 'direction': direction, 'surfaces': surfaces}
 (ROOT / 'src/data/championship/catalogs/ranch-conveyor.r1.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8', newline='\n')
+# Two triangles are the whole belt: x, y in native pixels and the height a partner's feet are lifted to.
+corner = lambda x, y: [*native(x, y), height]
+walk = ROOT / 'assets/production/cage/three-20261021/walk-surfaces.json'
+table = json.loads(walk.read_text(encoding='utf-8'))
+table['field_cm15_01'] = [[corner(x0, y1), corner(x1, y1), corner(x1, y0)], [corner(x0, y1), corner(x1, y0), corner(x0, y0)]]
+walk.write_text(json.dumps(table), encoding='utf-8', newline='\n')
 print('CAGE_BELT from', a, 'to', b, 'height', height, 'metres a second', round(math.hypot(direction[0] / 16, direction[1] / (16 * S52)) * SPEED * 60, 4))

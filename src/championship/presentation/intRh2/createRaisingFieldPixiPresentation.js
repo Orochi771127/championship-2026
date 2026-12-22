@@ -606,7 +606,7 @@ export async function mountRaisingFieldPixiPresentation({
   function tapCageProp(point) {
     const native = raisingScreenToNative(point, fieldArt?.field, view, cameraX), hit = native && fieldArt?.threeScene?.tapCageProp?.(native);
     if (!hit) return;
-    fieldSound(hit.prop === 'run-wheel' ? 'wheel-step' : { drum: 'drum-tap', holo: 'look', spot: 'look', charge: 'charge', button: 'press', valve: 'valve' }[hit.motion] ?? 'bag-tap'); source.intents.callToCageProp?.(hit.instanceId, hit.prop);
+    fieldSound(hit.prop === 'run-wheel' ? 'wheel-step' : { drum: 'drum-tap', holo: 'look', spot: 'look', charge: 'charge', button: 'press', lever: 'switch', valve: 'valve' }[hit.motion] ?? 'bag-tap'); source.intents.callToCageProp?.(hit.instanceId, hit.prop);
   }
 
   function finishDrag(event) {

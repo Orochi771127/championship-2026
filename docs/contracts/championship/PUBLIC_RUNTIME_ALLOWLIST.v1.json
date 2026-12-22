@@ -848,7 +848,7 @@
     },
     {
       "path": "assets/production/cage/three-20261021/walk-surfaces.json",
-      "sha256": "95400640b97df33dbef73d36e713e3ddae06af835dd56774fbf8226fef0aa91c",
+      "sha256": "66ac9e850a2b4ea7e8721589f82f1b273567bb7752b9e69b022a52ffb28a28dc",
       "jsonFields": [
         "field_cm07_01",
         "field_cm10_01",
@@ -158660,7 +158660,7 @@
     },
     {
       "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-      "sha256": "c6b057eb4b7c7f1d4e29b1e49ebe81348f2ec2bb83a32395984994cb823a01fa"
+      "sha256": "42689f718877f5f773b17d45ae1b1a03555a6e7a47830bf29ddb7686b42822ee"
     },
     {
       "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
@@ -158880,11 +158880,11 @@
     },
     {
       "path": "src/championship/presentation/ranchCageAmbient.js",
-      "sha256": "873c2e63f0155094638bf22ef7da3519987b807f7644d6a1790fdea72706e8d6"
+      "sha256": "a5cfd4dec7e3e0cd0b69a6417404184a22de7ad3ec18769f8af6604b39a6f44f"
     },
     {
       "path": "src/championship/presentation/ranchCageProps.js",
-      "sha256": "9116b5721e589a51e1037d4eb3367d0ddc6c7583fab3e771f1bfcdfffc83f975"
+      "sha256": "1eb659a2b4695bedbb5b5dcb1e84b948d1b3529cd7aee7015be402fc3d88190b"
     },
     {
       "path": "src/championship/presentation/ranchCastShadows.js",
