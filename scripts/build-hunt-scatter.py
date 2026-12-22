@@ -83,7 +83,7 @@ class Field:
         self.inside = ndimage.distance_transform_edt(~big) / FINE         # tiles from a closed place to the nearest open tile
         self.outside = ndimage.distance_transform_edt(big) / FINE         # tiles from an open place to the nearest closed tile
         self.keep_far = np.full(big.shape, 1e3) if not self.caves else ndimage.distance_transform_edt(~np.kron(self.keep, np.ones((FINE, FINE), bool))) / FINE
-        self.rng = np.random.default_rng(seed)
+        self.rng = np.random.default_rng(seed); self.way = None
         self.zones = zones_of(recipe, seed); c = noise(np.random.default_rng(seed + 2000), recipe.get('clump', 8), N * FINE, 2); order = np.argsort(np.argsort(c.ravel(), kind='stable'), kind='stable'); self.clump = (order / order.size).reshape(c.shape)      # by rank, so that a share is a share of the map
 
     def at(self, layer, x, y):
@@ -148,6 +148,8 @@ def spots(field, rule, patch):
         ok &= patch
     if 'clump' in rule:                                                 # > 0: only where the wood stands thick; < 0: only in the quiet ground between
         c = rule['clump']; ok &= field.clump > 1 - c if c > 0 else field.clump < -c
+    if 'way' in rule and isinstance(rule['way'], list):                 # a band along the paths, in tiles: + inside, - beside
+        g = field.way['into']; ok &= (g > rule['way'][0]) & (g < rule['way'][1])
     if 'zone' in rule:
         ok &= np.isin(field.zones[1], [field.zones[0].index(z) for z in rule['zone']])
     ys, xs = np.nonzero(ok)
@@ -204,6 +206,8 @@ def landmarks(field, recipe, parts, placed, sights):
 def scatter(field, recipe, parts):
     rng, placed, out, tall = field.rng, Placed(field.sin), {}, []
     way = trails(field, recipe, np.random.default_rng(recipe['seed'] + 3000)) if recipe.get('paths') else None      # nothing grows on a worn way
+    if recipe.get('paths'):
+        way_ground(field, recipe)
 
     def put(kind, x, y, size, turn=None, tint=None, h=0):
         out.setdefault(kind, []).append([int(round(x)), int(round(y)), h, int(turn if turn is not None else rng.integers(-127, 128)), int(round(size * 100)), int(np.clip(tint if tint is not None else rng.normal(128, recipe.get('tint', 34)), 20, 236))])
@@ -229,7 +233,7 @@ def scatter(field, recipe, parts):
                 continue
             x, y = round(x), round(y); kind = rule['kinds'][int(np.searchsorted(share, rng.random()))]; e = parts[kind]; size = round(rng.uniform(*rule['size'])) / 100; tx, ty = int(x // TILE), int(y // TILE)
             low = e['layer'] in ('low', 'flat')
-            if way is not None and rule['where'] == 'open' and field.at(way, x, y) > rule.get('way', .12):
+            if way is not None and rule['where'] == 'open' and not isinstance(rule.get('way'), list) and field.at(way, x, y) > rule.get('way', .12):
                 continue
             if field.keep[ty, tx] or field.at(field.keep_far, x, y) < e['crown'] * size * (1.6 if not low else .8):
                 continue
@@ -250,25 +254,50 @@ def scatter(field, recipe, parts):
     return out, tall
 
 
-def trails(field, recipe, rng, soft=3.0):
-    """Worn paths: the easiest way through the open ground between the given tiles, wandering a little."""
+def way_lines(field, recipe, rng):
+    """Worn paths: the easiest way through the open ground between the given tiles, wandering a little. [(points in fine texels, width)]"""
     depth = np.minimum(field.outside[FINE // 2::FINE, FINE // 2::FINE], 6); wander = noise(rng, 9, N, 2)
     cost = np.where(field.open, 1 + 5 / (1 + depth) + wander * 4.0, 1e4); ids = np.arange(N * N).reshape(N, N); r, c, w = [], [], []
     for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1)):
-        a = ids[max(0, -dy):N - max(0, dy), max(0, -dx):N - max(0, dx)]; b = ids[max(0, dy):, max(0, dx):] if dx >= 0 else ids[dy:, :N + dx]
-        a = ids[:N - dy, (0 if dx >= 0 else -dx):(N - dx if dx > 0 else N)]; v = (cost.ravel()[a] + cost.ravel()[b]) / 2 * math.hypot(dx, dy); r += [a.ravel(), b.ravel()]; c += [b.ravel(), a.ravel()]; w += [v.ravel(), v.ravel()]
-    graph = coo_matrix((np.concatenate(w), (np.concatenate(r), np.concatenate(c))), shape=(N * N, N * N)).tocsr()
-    im = Image.new('L', (N * FINE, N * FINE)); d = ImageDraw.Draw(im)
+        a = ids[:N - dy, (0 if dx >= 0 else -dx):(N - dx if dx > 0 else N)]; b = ids[dy:, dx:] if dx >= 0 else ids[dy:, :N + dx]
+        v = (cost.ravel()[a] + cost.ravel()[b]) / 2 * math.hypot(dx, dy); r += [a.ravel(), b.ravel()]; c += [b.ravel(), a.ravel()]; w += [v.ravel(), v.ravel()]
+    graph = coo_matrix((np.concatenate(w), (np.concatenate(r), np.concatenate(c))), shape=(N * N, N * N)).tocsr(); out = []
     for path in recipe.get('paths', []):
         for a, b in zip(path['tiles'], path['tiles'][1:]):
             s, t = a[1] * N + a[0], b[1] * N + b[0]; _, prev = dijkstra(graph, indices=s, return_predecessors=True); line = [t]
             while line[-1] != s and prev[line[-1]] >= 0:
                 line.append(prev[line[-1]])
-            p = np.array([(k % N + .5, k // N + .5) for k in line], float); p = ndimage.gaussian_filter1d(p, 3.4, axis=0, mode='nearest') * FINE; wide = path.get('width', 2.4) * FINE
-            d.line([tuple(q) for q in p], fill=255, width=int(wide), joint='curve')
-            for q in p:
-                d.ellipse([q[0] - wide / 2, q[1] - wide / 2, q[0] + wide / 2, q[1] + wide / 2], fill=255)
+            p = np.array([(k % N + .5, k // N + .5) for k in line], float); out.append((ndimage.gaussian_filter1d(p, 3.4, axis=0, mode='nearest') * FINE, path.get('width', 2.4)))
+    return out
+
+
+def trails(field, recipe, rng, soft=3.0):
+    """The paths as one soft band, 0..1."""
+    im = Image.new('L', (N * FINE, N * FINE)); d = ImageDraw.Draw(im)
+    for p, width in way_lines(field, recipe, rng):
+        wide = width * FINE; d.line([tuple(q) for q in p], fill=255, width=int(wide), joint='curve')
+        for q in p:
+            d.ellipse([q[0] - wide / 2, q[1] - wide / 2, q[0] + wide / 2, q[1] + wide / 2], fill=255)
     return ndimage.gaussian_filter(np.asarray(im, float) / 255, soft)
+
+
+def way_ground(field, recipe):
+    """What feet do to the ground: `into` = tiles inside a path (+) or beside it (-), with a width that changes; `mid` = tiles from its middle
+    line; `wear` = 0..1 where most feet come by: the bends, the forks and the caves."""
+    if field.way is None:
+        F = N * FINE; rng = np.random.default_rng(recipe['seed'] + 3000); lines = way_lines(field, recipe, rng); im = Image.new('L', (F, F), 255); d = ImageDraw.Draw(im); wear = np.zeros((F, F)); half = np.zeros((F, F)); marks = []
+        for p, width in lines:
+            d.line([tuple(q) for q in p], fill=0, width=1); t = np.gradient(ndimage.gaussian_filter1d(p, 4, axis=0, mode='nearest'), axis=0); a = np.unwrap(np.arctan2(t[:, 1], t[:, 0])); turn = np.abs(ndimage.gaussian_filter1d(np.gradient(a), 3)) * 9
+            marks += [(p[0], .9), (p[-1], .9)] + [(p[i], min(1, turn[i])) for i in range(3, len(p) - 3, 5) if turn[i] > .45]
+        marks += [((np.array([x + 1, my + 2.5]) * FINE), 1.25) for x, y, my in field.caves]
+        yy, xx = np.mgrid[0:F, 0:F]
+        for (x, y), v in marks:
+            wear = np.maximum(wear, v * np.exp(-(((xx - x) ** 2 + ((yy - y) / field.sin) ** 2) / (2 * (4.2 * FINE) ** 2))))
+        mid = ndimage.gaussian_filter(ndimage.distance_transform_edt(np.asarray(im) > 0), 1) / FINE; width = lines[0][1] if lines else 0
+        broad, small, tiny = noise(rng, 7, F, 2), noise(rng, 2.1, F, 2), noise(rng, .75, F, 1)
+        half = width / 2 * (.74 + .52 * broad) + wear * .5
+        field.way = dict(into=half - mid + (small - .5) * 2.2 + (tiny - .5) * 1.4, mid=mid, wear=np.clip(wear, 0, 1), rng=rng)
+    return field.way
 
 
 def paint(field, recipe, tall):
@@ -287,10 +316,16 @@ def paint(field, recipe, tall):
             lo, hi = layer.get('fade', [.40, .62]); t = trails(field, recipe, np.random.default_rng(recipe['seed'] + 3000), layer.get('soft', 3.0)); v = ramp(t + ((fine - .5) * layer.get('ragged', .5) + (broad - .5) * .25) * np.minimum(1, t * 3), lo, hi)
             if 'broken' in layer:                                       # worn through here and there, grown over in between
                 v = v * (1 - layer['broken'] * (1 - ramp(noise(rng, layer.get('piece', 7), F, 3), .30, .58)))
+        elif kind == 'way':                                             # share grows from `from` tiles beside the path to `to` tiles inside it
+            g = way_ground(field, recipe); v = ramp(g['into'], *layer['span'])
+            if 'islands' in layer:                                      # grass that came back in the path, most at its rim
+                v = v * (1 - layer['islands'] * ramp(noise(g['rng'], 1.7, F, 2), .66, .80) * ramp(-g['into'], -2.4, -.7))
+        elif kind == 'wear':                                            # bare patches in the meadow, most where many feet come by
+            g = way_ground(field, recipe); v = ramp(noise(g['rng'], layer['size'], F, 2) + (fine - .5) * .12 + g['wear'] * layer['near'], 1 - layer['share'] - layer.get('soft', .14) / 2, 1 - layer['share'] + layer.get('soft', .14) / 2) * ramp(field.outside, .4, 1.6)
         elif kind == 'caves':
             v = np.zeros((F, F))
             for x, y, my in field.caves:
-                yy, xx = np.mgrid[0:F, 0:F] / FINE; along = np.maximum(np.maximum(y + 1 - yy, yy - my - 2), 0); v = np.maximum(v, 1 - np.hypot((xx - x - 1) / 2.1, along / 3.5))
+                yy, xx = np.mgrid[0:F, 0:F] / FINE; along = np.maximum(np.maximum(y + 1 - yy, yy - my - 2), 0); wide = layer.get('wide', 1); v = np.maximum(v, 1 - np.hypot((xx - x - 1) / (2.1 * wide), along / (3.5 * wide)))
             v = ramp(v + (fine - .5) * .5 * np.minimum(1, v * 4), .2, .32)
         else:
             raise SystemExit(f'unknown paint rule {kind}')
@@ -302,6 +337,9 @@ def paint(field, recipe, tall):
     for x, y, r in tall:
         px, py, q = x * FINE / TILE, y * FINE / TILE, r * UNIT * FINE / TILE * .95; d.ellipse([px - q, py - q * field.sin, px + q, py + q * field.sin], fill=255)
     shade = np.maximum(ndimage.gaussian_filter(np.asarray(im, float) / 255, 4) * recipe.get('shade', .8), 0)
+    if recipe.get('damp') and recipe.get('paths'):                      # dark damp rims and two faint ruts; the trodden middle stays light
+        g = way_ground(field, recipe); into, off = g['into'], np.abs(g['mid'] - recipe.get('rut', 1.0)); broken = ramp(noise(g['rng'], 3.2, F, 2), .38, .62)
+        shade = np.maximum(shade, recipe['damp'] * np.exp(-((into - .55) / .55) ** 2) * (.55 + .45 * fine)); shade = np.maximum(shade, recipe['damp'] * .62 * np.exp(-(off / .30) ** 2) * broken * ramp(into, .5, 1.1))
     shore = np.zeros((F, F)); water = np.kron(field.grid == 2, np.ones((FINE, FINE), bool))
     if water.any():
         shore = np.clip(ndimage.distance_transform_edt(water) / FINE / 6, 0, 1)
@@ -312,6 +350,15 @@ def paint(field, recipe, tall):
         m[F:, :, 0] = b(w[names[4]])
     m[F:, :, 1], m[F:, :, 2] = b(shade), b(shore)
     return m
+
+
+def ground_picture(source, target):
+    """Alpha tells how high the drawn things stand (groundBlend.mjs). A picture without it gets it from its own light grains."""
+    im = Image.open(source)
+    if im.mode == 'RGBA':
+        shutil.copyfile(source, target); return
+    im = im.convert('RGB'); light = np.asarray(im.convert('L'), float); high = np.clip(.5 + (light - ndimage.gaussian_filter(light, 9, mode='wrap')) / 34, .1, .95)
+    im.putalpha(Image.fromarray((high * 255).astype(np.uint8))); im.save(target, quality=90, alpha_quality=70, method=6, exact=True)
 
 
 def plane_glb(sin):
@@ -348,7 +395,7 @@ def main():
         if os.path.abspath(a.parts) != os.path.abspath(os.path.join(a.out, 'parts.glb')):
             shutil.copyfile(a.parts, os.path.join(a.out, 'parts.glb'))
         for n in recipe['ground']:
-            shutil.copyfile(os.path.join(a.ground, f'ground-{n}.webp'), os.path.join(a.out, f'ground-{n}.webp'))
+            ground_picture(os.path.join(a.ground, f'ground-{n}.webp'), os.path.join(a.out, f'ground-{n}.webp'))
         new = {k: old[k] for k in ('schema', 'map', 'projection', 'fields', 'clearColor', 'flatSupport', 'groundHeights', 'actorTextureBudget') if k in old}
         new.update(assetVersion=recipe['assetVersion'], glb=row('land.glb'), kit=dict(schema='HUNT_SCENE_KIT.v1', parts=row('parts.glb'), placements=row('placements.json'), mask=row('mask.webp'), ground=[dict(id=n, **row(f'ground-{n}.webp')) for n in recipe['ground']]))
         if recipe.get('land') in ('flat', 'open-flat'):                 # every tile one can walk on lies at height 0

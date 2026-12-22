@@ -4,7 +4,7 @@
   "assetVersion": "v8-kit",
   "seed": 3,
   "land": "flat",
-  "ground": ["grass", "forest-floor", "soil"],
+  "ground": ["grass", "deep-grass", "worn", "soil", "forest-floor"],
   "behind": 1,
   "shade": 1.0,
   "tint": 30,
@@ -17,10 +17,17 @@
     {"tiles": [[27, 26], [46, 62], [48, 86], [28, 100], [70, 131], [110, 126], [112, 100]], "width": 4.4},
     {"tiles": [[103, 81], [112, 100], [132, 122], [134, 70], [138, 36], [100, 36]], "width": 4.4}
   ],
+  "damp": 0.42,
+  "rut": 0.95,
   "paint": [
-    {"ground": "forest-floor", "by": "closed", "round": 1.1, "out": 0.1, "full": 0.9, "wander": 1.2, "ragged": 1.0},
-    {"ground": "soil", "by": "trail", "soft": 2.4, "fade": [0.42, 0.58], "ragged": 0.22},
-    {"ground": "soil", "by": "caves"}
+    {"ground": "deep-grass", "by": "patches", "size": 8, "share": 0.15, "soft": 0.26, "most": 0.62},
+    {"ground": "deep-grass", "by": "closed", "round": 1.1, "out": 1.7, "full": -0.6, "wander": 2.0, "ragged": 1.6},
+    {"ground": "worn", "by": "wear", "size": 7, "share": 0.1, "near": 0.34, "soft": 0.26, "most": 0.85},
+    {"ground": "worn", "by": "caves", "wide": 1.3},
+    {"ground": "soil", "by": "caves"},
+    {"ground": "worn", "by": "way", "span": [-1.7, -0.1]},
+    {"ground": "soil", "by": "way", "span": [-0.5, 1.2], "islands": 0.8},
+    {"ground": "forest-floor", "by": "closed", "round": 1.1, "out": 0.1, "full": 0.9, "wander": 1.2, "ragged": 1.0}
   ],
   "fixed": [
     {"kind": "cave-mouth", "sight": [3.4, 3.2], "tile": [28, 23.4], "size": 100},
@@ -49,6 +56,9 @@
     {"kinds": ["fern-a", "fern-b"], "where": "closed", "edge": [0.2, 1.4], "groups": {"every": 4.5, "count": [1, 3], "spread": 0.7}, "size": [90, 125]},
     {"kinds": ["mushroom-red", "mushroom-small"], "where": "closed", "edge": [0.1, 1.2], "gap": 11, "size": [90, 120]},
     {"kinds": ["tuft-c", "tuft-b"], "where": "closed", "edge": [0, 0.8], "gap": 0.9, "size": [85, 120]},
+    {"kinds": ["tuft-b", "tuft-a", "leafy-a"], "share": [4, 3, 3], "where": "open", "way": [-1.3, 0.3], "gap": 0.9, "fill": 0.5, "size": [115, 165]},
+    {"kinds": ["pebble-a", "pebble-b", "pebble-c"], "where": "open", "way": [-0.7, 1.2], "groups": {"every": 2.7, "count": [1, 4], "spread": 0.7}, "size": [85, 125]},
+    {"kinds": ["slab-a", "slab-b"], "where": "open", "way": [0.5, 4], "groups": {"every": 5.6, "count": [1, 3], "spread": 0.9}, "size": [85, 115]},
     {"kinds": ["tuft-a", "tuft-b"], "share": [3, 1], "where": "open", "groups": {"every": 5.2, "count": [2, 5], "spread": 0.6}, "size": [90, 125]},
     {"kinds": ["flower-a", "flower-b", "flower-c"], "where": "open", "groups": {"every": 13, "count": [4, 8], "spread": 0.8}, "size": [90, 115]}
   ],

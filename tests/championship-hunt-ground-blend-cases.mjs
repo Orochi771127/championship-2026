@@ -6,11 +6,13 @@ import { createHuntGroundMaterial, GROUND_LIMIT, patchGroundShader } from '../sr
 
 const compiled = () => ({ vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader, uniforms: {} });
 
-test('one to five pictures are read, each once per pixel, and the mask gives their shares', () => {
+test('one to five pictures are read, only where they have a share, and the mask gives the shares', () => {
   for (let count = 1; count <= GROUND_LIMIT; count++) {
     const shader = compiled(); assert.equal(patchGroundShader(shader, { uHuntMask: { value: 1 } }, count), true);
-    for (let i = 0; i < GROUND_LIMIT; i++) assert.equal(shader.fragmentShader.split(`texture2D( uHuntGround${i},`).length - 1, i < count ? 1 : 0);
+    for (let i = 0; i < GROUND_LIMIT; i++) assert.equal(shader.fragmentShader.split(`= hgLay( uHuntGround${i},`).length - 1, i < count ? 1 : 0);
     assert.equal(shader.fragmentShader.includes('hgW[ 4 ] = hgB.r;'), count === 5);
+    assert.equal(shader.fragmentShader.split('] > 0.004 ) {').length - 1, count, 'a picture without a share costs no reading');
+    assert.ok(/dFdx\( hgUv \)/.test(shader.fragmentShader) && !/texture2D\( uHuntGround/.test(shader.fragmentShader), 'reading inside a branch needs given slopes');
     assert.ok(shader.fragmentShader.indexOf('hgSum / max( hgAll') < shader.fragmentShader.indexOf('#include <lights_fragment_begin>'), 'the ground takes the sun and the shadows');
     assert.deepEqual(shader.uniforms.uHuntMask, { value: 1 });
   }
