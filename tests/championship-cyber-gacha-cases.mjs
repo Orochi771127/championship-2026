@@ -9,7 +9,6 @@ import {GACHA_CHIPS, GACHA_METALS, GACHA_GOODS, GACHA_PITY_MAX, GACHA_WELCOME_TI
   takeArmedHuntChips, claimGachaReward, applyGachaBoost} from '../src/championship/gacha/cyberGacha.js';
 import {getShopRecord} from '../src/championship/shop/shopCatalog.js';
 import {setLocale} from '../src/championship/text/locale.js';
-import {shopItemName} from '../src/championship/text/zhHant.js';
 import {CYBER_GACHA_ART} from '../src/championship/app/cyberGachaView.js';
 import {GACHA_BITS_BAGS, GACHA_BITS_MACHINE_RATES, GACHA_PERSONALITY_COUNT, GACHA_PERSONALITY_CHOICES, gachaChipEffectLines,
   gachaChipTiming, disarmGachaItem} from '../src/championship/gacha/cyberGacha.js';
@@ -683,8 +682,8 @@ test('a cup and the 幸運籤 ticket share the same daily ten (REWARD_LOOPHOLES_
 test('the hunt box card names the tool that came out, at the tier the player holds, in every language', async () => {
   const {gachaCardLine} = await import('../src/championship/app/cyberGachaView.js');
   const pullTen = async tier => {
-    // Each prize takes two rolls: 0.4 is the hunt box, the next picks bomb, meat bait or mine.
-    const rolls = [0, 0.5, 0.99, 0, 0.5, 0.99, 0, 0.5, 0.99, 0].flatMap(pick => [0.4, pick]);
+    // A hunt box takes two rolls: 0.4 is the box, the next picks bomb, meat bait or mine. The tenth prize is a feed box.
+    const rolls = [...[0, 0.5, 0.99, 0, 0.5, 0.99, 0, 0.5, 0.99].flatMap(pick => [0.4, pick]), 0.01];
     let armed = false, index = 0;
     const {app, saved} = await qaApp({}, () => armed ? rolls[index++ % rolls.length] : 0.5, {}, save => {
       Object.assign(save.shop.toolTiers ??= {}, {meat: tier, mine: tier});
@@ -700,15 +699,19 @@ test('the hunt box card names the tool that came out, at the tier the player hol
     } finally { await app.dispose(); }
   };
   const plain = await pullTen(0), upgraded = await pullTen(1);
-  assert.ok([...plain.prizes, ...upgraded.prizes].every(prize => prize.id === 'pack:hunt' && prize.name === '狩獵戰備補給箱'));
+  for (const {prizes} of [plain, upgraded]) {
+    assert.ok(prizes.slice(0, 9).every(prize => prize.id === 'pack:hunt' && prize.name === '狩獵戰備補給箱'));
+    // A box with one kind of supply says so in its own name: its line stays the amount.
+    assert.deepEqual([prizes[9].id, gachaCardLine(prizes[9])], ['pack:feed', '×10']);
+  }
   assert.deepEqual(plain.prizes.slice(0, 3).map(gachaCardLine), ['普通炸彈 ×3', '普通肉餌 ×3', '普通地雷 ×3']);
   assert.deepEqual(upgraded.prizes.slice(0, 3).map(gachaCardLine), ['普通炸彈 ×3', '大型肉餌 ×3', '巨型地雷 ×3']);
   // The name is the row the units really went to.
-  assert.deepEqual([42, 34, 35, 46, 47].map(record => plain.quantities[record]), [12, 10, 0, 10, 0]);
-  assert.deepEqual([42, 34, 35, 46, 47].map(record => upgraded.quantities[record]), [12, 0, 10, 0, 10]);
-  for (const locale of ['en', 'ja', 'th', 'vi', 'zh-Hans']) {
+  assert.deepEqual([42, 34, 35, 46, 47].map(record => plain.quantities[record]), [9, 10, 0, 10, 0]);
+  assert.deepEqual([42, 34, 35, 46, 47].map(record => upgraded.quantities[record]), [9, 0, 10, 0, 10]);
+  for (const [locale, line] of [['en', 'Large Meat Bait ×3'], ['ja', 'ラージミートベイト ×3'], ['th', 'เหยื่อเนื้อชิ้นใหญ่ ×3'], ['vi', 'Mồi thịt lớn ×3'], ['zh-Hans', '大型肉饵 ×3']]) {
     setLocale(locale);
-    try { assert.equal(gachaCardLine(upgraded.prizes[1]), `${shopItemName(35)} ×3`, locale); } finally { setLocale('zh-Hant'); }
+    try { assert.equal(gachaCardLine(upgraded.prizes[1]), line, locale); } finally { setLocale('zh-Hant'); }
   }
   // The other cards read as before.
   assert.deepEqual([{kind: 'GOODS', id: 'pack:feed', quantity: 10}, {kind: 'BITS', bits: 10_000}, {kind: 'TICKETS', quantity: 1}, {kind: 'CHIP', quantity: 1},
