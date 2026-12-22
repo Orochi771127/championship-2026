@@ -198,7 +198,7 @@ function spin(speciesIndex, salt, n) {
 }
 // Elements a partner never borrows, whatever the matchup says (Owner 2026-10-28: 「就像不可能草系會發飛彈」): a plant
 // does not throw fire punches, fire does not spray water or ice, light and dark do not lend to each other. A carried blade still
-// swings any blade: 火鐮騎 reaps with 葉刃連斬 (Owner 2026-12-21: 「可是它有鐮刀啊」).
+// swings any blade: 火鐮騎 reaps with 葉刃穿斬 (once 葉刃連斬) (Owner 2026-12-21: 「可是它有鐮刀啊」).
 const CLASHING_ELEMENTS = Object.freeze({ WOOD: ['FIRE'], FIRE: ['WATER', 'ICE'], WATER: ['FIRE'], ICE: ['FIRE'], SUN: ['MOON'], MOON: ['SUN'] });
 /** Whether a partner of `cardElement` may carry a move of `element` it borrows. */
 export function relayMayBorrow(cardElement, element) {

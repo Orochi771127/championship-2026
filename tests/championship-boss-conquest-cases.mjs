@@ -58,7 +58,8 @@ test('each tier asks for more, and even 巔峰 falls to a raised team that reads
     const hell = many({ ...raised, tier:'HELL', reads:.95, patient:true, guards:true, ...knows(zone) });
     const apex = many({ ...raised, tier:'APEX', reads:.97, patient:true, guards:true, gap:300, ...knows(zone) });
     line(zone+'-6 困難',hard); line(zone+'-6 地獄 rushed',rushed); line(zone+'-6 地獄 patient',hell); line(zone+'-6 巔峰',apex);
-    assert.ok(wins(hard)>=3);
+    // Owner 2026-12-22 「頭目也不受天氣影響」: this team's sun no longer adds half to its fire on him, so 困難 takes longer.
+    assert.ok(wins(hard)>=2);
     assert.ok(wins(rushed)<=2);
     assert.ok(wins(hell)>=4);
     assert.ok(wins(apex)>=2);
