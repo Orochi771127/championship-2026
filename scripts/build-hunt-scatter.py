@@ -53,6 +53,18 @@ def noise(rng, cell, size=N * FINE, octaves=2):
     return np.clip((out - lo) / (hi - lo), 0, 1)
 
 
+def zones_of(recipe, seed):
+    """Parts of the map with a character of their own: every place belongs to the nearest centre, the borders wander."""
+    if 'zones' not in recipe:
+        return None
+    rng, F = np.random.default_rng(seed + 1000), N * FINE; names = list(recipe['zones']); yy, xx = np.mgrid[0:F, 0:F] / FINE; best, out = np.full((F, F), 1e9), np.zeros((F, F), np.uint8)
+    sx, sy = (noise(rng, 17, F, 2) - .5) * 22, (noise(rng, 17, F, 2) - .5) * 22
+    for k, name in enumerate(names):
+        for x, y in recipe['zones'][name]:
+            d = np.hypot(xx + sx - x, yy + sy - y); near = d < best; best[near] = d[near]; out[near] = k
+    return names, out
+
+
 class Field:
     """Everything the rules ask about a place, on the fine grid (FINE texels per tile)."""
 
@@ -70,8 +82,9 @@ class Field:
         big = np.kron(self.open, np.ones((FINE, FINE), bool))
         self.inside = ndimage.distance_transform_edt(~big) / FINE         # tiles from a closed place to the nearest open tile
         self.outside = ndimage.distance_transform_edt(big) / FINE         # tiles from an open place to the nearest closed tile
-        self.keep_far = ndimage.distance_transform_edt(~np.kron(self.keep, np.ones((FINE, FINE), bool))) / FINE
+        self.keep_far = np.full(big.shape, 1e3) if not self.caves else ndimage.distance_transform_edt(~np.kron(self.keep, np.ones((FINE, FINE), bool))) / FINE
         self.rng = np.random.default_rng(seed)
+        self.zones = zones_of(recipe, seed); c = noise(np.random.default_rng(seed + 2000), recipe.get('clump', 8), N * FINE, 2); order = np.argsort(np.argsort(c.ravel(), kind='stable'), kind='stable'); self.clump = (order / order.size).reshape(c.shape)      # by rank, so that a share is a share of the map
 
     def at(self, layer, x, y):
         i = np.clip((np.asarray(y) * FINE / TILE).astype(int), 0, N * FINE - 1); j = np.clip((np.asarray(x) * FINE / TILE).astype(int), 0, N * FINE - 1)
@@ -84,13 +97,14 @@ class Placed:
     def __init__(self, sin):
         self.sin, self.cells, self.size = sin, {}, 64
 
-    def free(self, x, y, radius, group, gap):
-        reach = max(radius + 1.9, gap) * UNIT; r = int(reach // self.size) + 1; cx, cy = int(x // self.size), int(y // self.size)
+    def free(self, x, y, radius, group, gap, depth=1.0):
+        """depth > 1: more room behind one another than side by side, so that a trunk shows below its crown."""
+        reach = max(radius + 1.9, gap * depth) * UNIT; r = int(reach // self.size) + 1; cx, cy = int(x // self.size), int(y // self.size)
         for j in range(cy - r, cy + r + 1):
             for i in range(cx - r, cx + r + 1):
                 for px, py, pr, pg in self.cells.get((i, j), ()):
                     d = math.hypot(px - x, (py - y) / self.sin) / UNIT
-                    if d < (gap if pg == group else 0) or d < (radius + pr) * 0.92:
+                    if pg == group and math.hypot(px - x, (py - y) / self.sin / depth) / UNIT < gap or d < (radius + pr) * 0.92:
                         return False
         return True
 
@@ -132,6 +146,10 @@ def spots(field, rule, patch):
     ok = (side > lo) & (side <= hi) & (field.inside > 0 if rule['where'] == 'closed' else field.outside > 0) & (field.keep_far > rule.get('keep', 0.2))
     if patch is not None:
         ok &= patch
+    if 'clump' in rule:                                                 # > 0: only where the wood stands thick; < 0: only in the quiet ground between
+        c = rule['clump']; ok &= field.clump > 1 - c if c > 0 else field.clump < -c
+    if 'zone' in rule:
+        ok &= np.isin(field.zones[1], [field.zones[0].index(z) for z in rule['zone']])
     ys, xs = np.nonzero(ok)
     if not len(ys):
         return np.zeros((0, 2))
@@ -154,6 +172,35 @@ def hides(field, sights, x, y, extras, size):
     return any(y > fy - 0.4 * UNIT and x + half > fx - w * UNIT and x - half < fx + w * UNIT and top < fy + .4 * UNIT and y > fy - h * UNIT for fx, fy, w, h in sights)
 
 
+def landmarks(field, recipe, parts, placed, sights):
+    """The things one remembers, spread evenly: on closed ground, seen from open ground in front, two of a kind far apart."""
+    plan = recipe.get('landmarks')
+    if not plan:
+        return []
+    rng, chosen = field.rng, []; todo = {k: n for k, n in plan['kinds'].items()}; near = plan.get('near', {})
+    spot = lambda x, y: (x / UNIT, y / UNIT / field.sin); taken = [(*spot(x, y), None) for x, y, *_ in sights] + [(*spot(f['tile'][0] * TILE, f['tile'][1] * TILE), f['kind']) for f in recipe.get('fixed', [])]
+    ys, xs = np.nonzero(~field.open); order = rng.permutation(len(ys))
+    for gap in (plan['gap'], plan['gap'] * .8, plan['gap'] * .62):             # first the wide net, then the gaps
+        for i in order:
+            tx, ty = int(xs[i]), int(ys[i]); x, y = (tx + .5) * TILE, (ty + .5) * TILE
+            if not (3 <= tx < N - 3 and 6 <= ty < N - 3) or not any(todo.values()) or min((math.hypot(spot(x, y)[0] - a, spot(x, y)[1] - b) for a, b, _ in taken), default=99) < gap:
+                continue
+            best = None
+            for kind, left in todo.items():
+                e = parts[kind]; lo, hi = near.get(kind, plan.get('front', [0.6, 5]))
+                if not left or not foot_ok(field, x, y, e['foot'] * 1.08) or covers_open(field, x, y, e, 1, recipe.get('behind', 2)) or field.at(field.keep_far, x, y) < e['crown'] * 2 + 1 or not placed.free(x, y, e['foot'], kind, 0) or hides(field, sights, x, y, e, 1):
+                    continue
+                ahead = next((k for k in range(1, 16) if ty + k < N and field.open[ty + k, tx]), 99)                  # tiles to the open ground before it
+                if not lo <= ahead / 2 - e['foot'] * field.sin <= hi:
+                    continue
+                same = min((math.hypot(spot(x, y)[0] - a, spot(x, y)[1] - b) for a, b, k in taken if k == kind), default=60) + left * 1.5
+                if best is None or same > best[0]:
+                    best = (same, kind)
+            if best:
+                kind = best[1]; todo[kind] -= 1; chosen.append((kind, x, y)); taken.append((*spot(x, y), kind))
+    print('landmarks', len(chosen), 'left over', {k: n for k, n in todo.items() if n}); return chosen
+
+
 def scatter(field, recipe, parts):
     rng, placed, out, tall = field.rng, Placed(field.sin), {}, []
 
@@ -167,6 +214,9 @@ def scatter(field, recipe, parts):
         if f.get('clear'):                                                # units before it where nothing but grass may stand, so that it stays in sight
             placed.add(x, y + f['clear'] * .75 * UNIT * field.sin, f['clear'], f['kind'])
     sights = [(f['tile'][0] * TILE, f['tile'][1] * TILE, *f['sight']) for f in recipe.get('fixed', []) if 'sight' in f]      # half width and height on the screen, in units
+    for kind, x, y in landmarks(field, recipe, parts, placed, sights):
+        e = parts[kind]; put(kind, x, y, 1.0, int(rng.integers(-60, 61)), 128); placed.add(x, y, e['foot'], kind); placed.add(x, y + (e['foot'] + .8) * .75 * UNIT * field.sin, .8, kind)
+        sights.append((x, y, e['crown'] * .8, max(.8, e['height'] * field.cos))); tall.append((x, y, e['crown'] * .8))
     light = noise(rng, 14)
     for index, rule in enumerate(recipe['rules']):
         patch = None
@@ -187,7 +237,7 @@ def scatter(field, recipe, parts):
             if not low and (not foot_ok(field, x, y, e['foot'] * size) or covers_open(field, x, y, e, size, recipe.get('behind', 2))):
                 continue
             radius = e['foot'] * size * rule.get('foot', 1.0 if not low else .6)
-            if not placed.free(x, y, radius if e['layer'] != 'flat' else 0, f'r{rule.get("family", index)}', rule.get('gap', 0) * (size if rule.get('scaleGap', True) else 1)):
+            if not placed.free(x, y, radius if e['layer'] != 'flat' else 0, f'r{rule.get("family", index)}', rule.get('gap', 0) * (size if rule.get('scaleGap', True) else 1), rule.get('depth', 1.0)):
                 continue
             placed.add(x, y, radius if e['layer'] != 'flat' else 0, f'r{rule.get("family", index)}'); count += 1
             put(kind, x, y, size, None, 128 + (field.at(light, x, y) - .5) * 90 + rng.normal(0, recipe.get('tint', 22)))
@@ -197,7 +247,7 @@ def scatter(field, recipe, parts):
     return out, tall
 
 
-def trails(field, recipe, rng):
+def trails(field, recipe, rng, soft=3.0):
     """Worn paths: the easiest way through the open ground between the given tiles, wandering a little."""
     depth = np.minimum(field.outside[FINE // 2::FINE, FINE // 2::FINE], 6); wander = noise(rng, 9, N, 2)
     cost = np.where(field.open, 1 + 5 / (1 + depth) + wander * 4.0, 1e4); ids = np.arange(N * N).reshape(N, N); r, c, w = [], [], []
@@ -215,7 +265,7 @@ def trails(field, recipe, rng):
             d.line([tuple(q) for q in p], fill=255, width=int(wide), joint='curve')
             for q in p:
                 d.ellipse([q[0] - wide / 2, q[1] - wide / 2, q[0] + wide / 2, q[1] + wide / 2], fill=255)
-    return ndimage.gaussian_filter(np.asarray(im, float) / 255, 3.0)
+    return ndimage.gaussian_filter(np.asarray(im, float) / 255, soft)
 
 
 def paint(field, recipe, tall):
@@ -228,9 +278,11 @@ def paint(field, recipe, tall):
         if kind == 'closed':                                            # under the wood and a little way out of it
             v = ramp(signed + (broad - .5) * layer.get('wander', 3) + (fine - .5) * layer.get('ragged', 1.2), -layer.get('out', 1), layer.get('full', 1.2))
         elif kind == 'patches':
-            v = ramp(noise(rng, layer['size'], F, 3) + (fine - .5) * .22, 1 - layer['share'] - .025, 1 - layer['share'] + .025)
+            soft = layer.get('soft', .025); v = ramp(noise(rng, layer['size'], F, 3) + (fine - .5) * .22, 1 - layer['share'] - soft, 1 - layer['share'] + soft)
         elif kind == 'trail':
-            v = ramp(trails(field, recipe, rng) + (fine - .5) * layer.get('ragged', .5) + (broad - .5) * .25, .40, .62)
+            lo, hi = layer.get('fade', [.40, .62]); t = trails(field, recipe, rng, layer.get('soft', 3.0)); v = ramp(t + ((fine - .5) * layer.get('ragged', .5) + (broad - .5) * .25) * np.minimum(1, t * 3), lo, hi)
+            if 'broken' in layer:                                       # worn through here and there, grown over in between
+                v = v * (1 - layer['broken'] * (1 - ramp(noise(rng, layer.get('piece', 7), F, 3), .30, .58)))
         elif kind == 'caves':
             v = np.zeros((F, F))
             for x, y, my in field.caves:
@@ -269,7 +321,7 @@ def plane_glb(sin):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--recipe', required=True); ap.add_argument('--parts', required=True); ap.add_argument('--out', required=True); ap.add_argument('--ground'); ap.add_argument('--base'); ap.add_argument('--preview'); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--recipe', required=True); ap.add_argument('--parts', required=True); ap.add_argument('--out', required=True); ap.add_argument('--ground'); ap.add_argument('--land', help='the modelled land (land.glb), for a map that is not flat'); ap.add_argument('--base'); ap.add_argument('--preview'); a = ap.parse_args()
     recipe = json.load(open(a.recipe, encoding='utf-8')); parts = parts_of(a.parts); os.makedirs(a.out, exist_ok=True)
     if recipe.get('schema') != 'HUNT_SCATTER_RECIPE.v1':
         raise SystemExit('recipe schema')
@@ -284,6 +336,8 @@ def main():
     Image.fromarray(mask).save(os.path.join(a.out, 'mask.webp'), lossless=True, quality=100, method=6)
     if recipe.get('land') == 'flat':
         open(os.path.join(a.out, 'land.glb'), 'wb').write(plane_glb(field.sin))
+    elif a.land:
+        shutil.copyfile(a.land, os.path.join(a.out, 'land.glb'))
     print('placed', sum(len(v) for v in placed.values()), {k: len(v) for k, v in placed.items()}); print({n: os.path.getsize(os.path.join(a.out, n)) for n in os.listdir(a.out)})
     if a.base:
         old = json.load(open(a.base, encoding='utf-8')); row = lambda n: dict(file=n, sha256=hashlib.sha256(open(os.path.join(a.out, n), 'rb').read()).hexdigest(), bytes=os.path.getsize(os.path.join(a.out, n)))
@@ -293,8 +347,8 @@ def main():
             shutil.copyfile(os.path.join(a.ground, f'ground-{n}.webp'), os.path.join(a.out, f'ground-{n}.webp'))
         new = {k: old[k] for k in ('schema', 'map', 'projection', 'fields', 'clearColor', 'flatSupport', 'groundHeights', 'actorTextureBudget') if k in old}
         new.update(assetVersion=recipe['assetVersion'], glb=row('land.glb'), kit=dict(schema='HUNT_SCENE_KIT.v1', parts=row('parts.glb'), placements=row('placements.json'), mask=row('mask.webp'), ground=[dict(id=n, **row(f'ground-{n}.webp')) for n in recipe['ground']]))
-        if recipe.get('land') == 'flat':
-            new['flatSupport'] = dict(height=0, exclusions=[])
+        if recipe.get('land') in ('flat', 'open-flat'):                 # every tile one can walk on lies at height 0
+            new['flatSupport'] = dict(height=0, exclusions=[]); new.pop('groundHeights', None)
         with open(os.path.join(a.out, 'manifest.json'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(new, f, separators=(',', ':')); f.write('\n')
         print('manifest', row('manifest.json'), 'folder bytes', sum(os.path.getsize(os.path.join(a.out, n)) for n in os.listdir(a.out)))

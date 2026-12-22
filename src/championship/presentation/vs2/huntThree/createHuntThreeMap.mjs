@@ -217,7 +217,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
     // A caller may add its own objects to this scene (the world map mode's bodies, 2026-11-30).
     // The hunt passes none, so nothing here runs for it; whatever is added is the caller's to dispose.
     if(typeof sceneExtension==='function')extension=sceneExtension({THREE,scene,map,sun,manifest,fieldId,actorLightUniforms});
-    if(extension)shadowWindow?.everyFrame();
+    if(extension?.castsShadows)shadowWindow?.everyFrame();
   } catch(error){fail(error);return null;}
   // Dust puffs (huntActorMotion.js records: world x/y, age) as soft decals on the ground under
   // the nearest partner's support height; the Pixi layer is hidden while this one draws them.

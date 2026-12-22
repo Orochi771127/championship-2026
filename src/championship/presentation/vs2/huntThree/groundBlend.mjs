@@ -1,14 +1,14 @@
 // The ground of a remade hunt map: up to five painted pictures that repeat, laid by one mask.
 //
 // Where two kinds meet, the brighter grains of each picture (blades, pebbles, leaf edges) cover first, so the border
-// is broken like a drawn one and never a blurred line. A slow change of light and warmth over many tiles hides the
+// is broken like a drawn one; it is soft all the same, like the worn ways of the ranch cages. A slow change of light and warmth over many tiles hides the
 // repeat. The mask is made by the placing script from the walk grid: 4 x 4 texels per tile, upper half the
 // shares of ground 2, 3 and 4 (what is left is ground 1), lower half ground 5, shade and the distance to a shore.
 import { PART_PX } from './partInstances.mjs';
 
 export const GROUND_LIMIT = 5;
 export const GROUND_TILE_UNITS = 20;                    // one 1024 picture covers 20 units = 40 tiles
-export const GROUND_STYLE = Object.freeze({ edge: 0.5, sharp: 0.2, vary: 0.12, shade: 0.42 });
+export const GROUND_STYLE = Object.freeze({ edge: 0.3, sharp: 0.5, vary: 0.17, shade: 0.42 });
 
 const VERTEX_ANCHOR = '#include <begin_vertex>';
 const FRAGMENT_ANCHOR = '#include <map_fragment>';

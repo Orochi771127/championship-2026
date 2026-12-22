@@ -4,12 +4,12 @@
 // scenery moves. Now: a map without moving plants draws it once. A map with a parts kit lets it follow
 // the view, so the same picture covers a smaller piece of ground and the shade of a leaf stays sharp; it
 // is redrawn when the view leaves the piece, when other parts are drawn, and a few times a second
-// while the wind moves the leaves. Scenes with moving bodies of their own (the world map mode)
-// keep Three's every-frame default.
+// while the wind moves the leaves. The world map mode's figures stand on painted shades and throw none of
+// their own, so the same holds there; an extension whose bodies do would say so (castsShadows).
 export const SHADOW_WINDOW = Object.freeze({
   marginPx: 72,            // world px the view may move before the piece is chosen again
   tallest: 4.5,            // map units; what stands higher than this may lose the tip of its shade at the view's edge
-  windHz: 15,
+  windHz: 8,               // a leaf's shade moves two pixels at most: more often is not to be seen
   depth: 46, bias: -0.0004, normalBias: 0.02
 });
 

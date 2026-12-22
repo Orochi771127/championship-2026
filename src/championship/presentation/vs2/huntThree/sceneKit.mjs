@@ -35,14 +35,19 @@ export async function loadSceneKit({ THREE, manifest, map, fieldId, root, parse,
     // The land and the parts share one space; the group's matrix takes both into the scene.
     const toScene = mapSpaceMatrix(THREE, map);
     root.matrixAutoUpdate = false; root.matrix.copy(toScene); root.updateMatrixWorld(true);
-    const surface = createHuntGroundMaterial({ THREE, textures: ground, mask, map, toMap: toScene.clone().invert() }), replaced = new Set();
+    const surface = createHuntGroundMaterial({ THREE, textures: ground, mask, map, toMap: toScene.clone().invert() }), replaced = new Set(), matt = new Map();
     root.traverse((mesh) => {
       if (!mesh.isMesh) return;
       mesh.receiveShadow = true; mesh.castShadow = mesh.material?.name !== 'ground' && !mesh.material?.name?.startsWith('liquid-');
       if (mesh.material?.name === 'ground') { replaced.add(mesh.material); mesh.material = surface; }
+      else if (mesh.material?.isMeshStandardMaterial && !mesh.material.name.startsWith('liquid-')) {      // rock walls: matt, like the parts
+        const from = mesh.material;
+        if (!matt.has(from)) matt.set(from, new THREE.MeshLambertMaterial({ name: from.name, map: from.map, color: from.color, vertexColors: from.vertexColors, side: from.side }));
+        mesh.material = matt.get(from);
+      }
     });
     if (!replaced.size) throw new Error('HUNT_KIT_GROUND_MISSING');
-    for (const material of replaced) material.dispose();
+    for (const material of [...replaced, ...matt.keys()]) material.dispose();
     wind = createHuntWind({ THREE, fieldId, scale: PART_PX / map.k });
     layer = createHuntPartLayer({ THREE, partsScene: parts.scene, placements, map, wind, toSun });
     root.add(layer.group);

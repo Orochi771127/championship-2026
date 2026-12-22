@@ -10,19 +10,24 @@ const NIGHT = (fieldId) => String(fieldId).endsWith('_02');
 
 // Colours are sRGB hex; intensities are Three units.
 const DAY = Object.freeze({ key: [0xffdcb0, 1.9], fill: [0x86a2ff, 0.45], sky: 0xc4d8ff, ground: 0x5d5a44, hemi: 0.8,
-  emissive: 1.2, haze: 0xfff0d8, hazeAmount: 0.06, bloom: 0.3, threshold: 1, saturation: 1.1, vignette: 0.28, exposure: 1.05 });
+  emissive: 1.2, haze: 0xfff0d8, hazeAmount: 0.06, bloom: 0.3, threshold: 1, saturation: 1.1, vignette: 0.28, exposure: 1.05,
+  focus: [0.2, 0.74], blur: 0.8 });
 const NIGHT_BASE = Object.freeze({ key: [0xa8c0ff, 0.8], fill: [0xffb070, 0.3], sky: 0x5a6fb0, ground: 0x2c2a3a, hemi: 0.55,
-  emissive: 1.6, haze: 0x34437e, hazeAmount: 0.08, bloom: 0.5, threshold: 0.85, saturation: 1.06, vignette: 0.38, exposure: 1.1 });
+  emissive: 1.6, haze: 0x34437e, hazeAmount: 0.08, bloom: 0.5, threshold: 0.85, saturation: 1.06, vignette: 0.38, exposure: 1.1,
+  focus: [0.2, 0.74], blur: 0.8 });
 const look = (day = {}, night = {}) => Object.freeze({
   day: Object.freeze({ ...DAY, ...day }), night: Object.freeze({ ...NIGHT_BASE, ...night })
 });
+
+// The remade maps are drawn finely up to the edge of the picture: a narrow, light blur keeps the depth and hides nothing.
+const FINE = Object.freeze({ focus: [0.1, 0.88], blur: 0.6 });
 
 /** Per-map mood, day and night (fields ending _02 are night). */
 export const HD2D_LOOKS = Object.freeze({
   // Lime and yellow-green grounds read better calmer than the default boost.
   hm01: look({ haze: 0xe8f6d0, saturation: 0.96 }),
   hm02: look({ ground: 0x6a5a34, haze: 0xffe2a8, saturation: 0.88 }),
-  hm03: look({ ground: 0x3d5a2c, haze: 0xd8f0c8 }),
+  hm03: look({ ground: 0x3d5a2c, haze: 0xd8f0c8, hazeAmount: 0.04, ...FINE }, FINE),
   hm04: look({ ground: 0x2f4a24, fill: [0x70c0a0, 0.45], haze: 0xc8f0d0, hazeAmount: 0.09 }),
   hm05: look({ ground: 0x3a4a30, haze: 0xc0d8c8, hazeAmount: 0.1, saturation: 0.9 }, { haze: 0x2c4a50 }),
   hm06: look({ sky: 0xc0e4ff, ground: 0x6a6a50, haze: 0xe0f4ff }),
@@ -85,14 +90,14 @@ const BLUR = `uniform sampler2D tInput;uniform vec2 step;varying vec2 vUv;
 void main(){vec4 c=texture2D(tInput,vUv)*.2270270270;
 c+=(texture2D(tInput,vUv+step*1.3846153846)+texture2D(tInput,vUv-step*1.3846153846))*.3162162162;
 c+=(texture2D(tInput,vUv+step*3.2307692308)+texture2D(tInput,vUv-step*3.2307692308))*.0702702703;gl_FragColor=c;}`;
-const COMPOSITE = `uniform sampler2D tScene;uniform sampler2D tBlur;uniform vec2 focus;uniform float bloom;uniform float threshold;
+const COMPOSITE = `uniform sampler2D tScene;uniform sampler2D tBlur;uniform vec2 focus;uniform float focusBlur;uniform float bloom;uniform float threshold;
 uniform vec3 hazeColor;uniform float haze;uniform float saturation;uniform float vignette;uniform float exposure;varying vec2 vUv;
 // Per-channel shoulder: colours below .8 pass untouched (sprites keep their
 // pixels), highlights roll off without washing lava out to white.
 vec3 shoulder(vec3 c){vec3 k=vec3(.8);return mix(c,k+.2*(1.-exp(-(c-k)/.2)),step(k,c));}
 void main(){vec3 sharp=texture2D(tScene,vUv).rgb;vec3 soft=texture2D(tBlur,vUv).rgb;
 float edge=max(1.-smoothstep(focus.x-.2,focus.x,vUv.y),smoothstep(focus.y,focus.y+.2,vUv.y));
-vec3 c=mix(sharp,soft,edge*.8);
+vec3 c=mix(sharp,soft,edge*focusBlur);
 c+=max(soft-vec3(threshold),vec3(0.))*bloom;
 c=mix(c,hazeColor,haze*smoothstep(.62,1.,vUv.y));
 float l=dot(c,vec3(.2126,.7152,.0722));c=max(vec3(0.),mix(vec3(l),c,saturation));
@@ -117,7 +122,7 @@ export function createHd2dPost({ THREE, renderer, look, doc = globalThis.documen
   const downsample = material(DOWNSAMPLE, { tInput: { value: null }, texel: { value: new THREE.Vector2() } });
   const blur = material(BLUR, { tInput: { value: null }, step: { value: new THREE.Vector2() } });
   const composite = material(COMPOSITE, {
-    tScene: { value: sceneTarget.texture }, tBlur: { value: blurA.texture }, focus: { value: new THREE.Vector2(0.2, 0.74) },
+    tScene: { value: sceneTarget.texture }, tBlur: { value: blurA.texture }, focus: { value: new THREE.Vector2(...(look.focus ?? DAY.focus)) }, focusBlur: { value: look.blur ?? DAY.blur },
     bloom: { value: look.bloom }, threshold: { value: half ? look.threshold : Math.min(0.9, look.threshold + 0.12) },
     hazeColor: { value: new THREE.Color(look.haze) }, haze: { value: look.hazeAmount },
     saturation: { value: look.saturation }, vignette: { value: look.vignette }, exposure: { value: look.exposure }
