@@ -19,6 +19,8 @@ The outdoor cages of batch 4 (OUTDOOR) are planned the same way with three diffe
 through. A tile that was open stays open although a tree stands in front of it (the view makes the tree see-through).
 What the floor's picture shows as water stays water to wade in where the cage had such tiles, and is closed elsewhere.
 The lava of the two volcanoes is open ground: a hot bath that hurts nobody.
+What stands at an outer edge goes when that edge joins a neighbour, and the tiles it closed open with it: `edges` names
+them for every edge by its middle (native pixels), as tile and word in turn.
 
     blender -b --factory-startup --python scripts/update-ranch-three-ground.py -- field_cm08_01 field_cm01_01 field_cm18_01 field_cm32_01
 """
@@ -44,9 +46,12 @@ GACHA = {'field_royal_ranch_01', 'field_stellar_zoo_01'}   # no ground of the fi
 FLYING = ('flutter', 'drift', 'cloud', 'wander', 'bubble', 'flip')   # over the ground or part of it
 WADE = 0.50                                            # leaves lower than this are walked through
 LAVA = {'field_cm07_01', 'field_cm35_01'}
-DRY = {'field_stellar_zoo_01'}                         # no water: its blue is moon dust and the window onto the galaxy
+DRY = {'field_stellar_zoo_01', 'field_cm14_01'}        # no water: its blue is moon dust and the window onto the galaxy; the graveyard's is grass at night
 CATALOGS = ROOT / 'src/data/championship/catalogs'
 TABLE = CATALOGS / 'ranch-three-ground.r1.json'
+
+
+EDGES = {}                                             # by field: what opens with an edge that joins a neighbour
 
 
 def runs(values):
@@ -78,8 +83,16 @@ def height_of(field):
     return at
 
 
-def covered(field, high=HIGH, low=LOW, only=None):
-    """Native pixels under furniture, from the props of the shipped model."""
+def edge_of(o):
+    """The outer edge each vertex of a thing belongs to, from 1; 0 stands for good."""
+    if 'cageEdge' in o:
+        return [int(o['cageEdge']) + 1] * len(o.data.vertices)
+    tag = next((a for a in o.data.attributes if a.name.lower() == '_edge'), None)
+    return [round(v.value) for v in tag.data] if tag else [0] * len(o.data.vertices)
+
+
+def covered(field, high=HIGH, low=LOW, only=None, by=None):
+    """Native pixels under furniture, from the props of the shipped model. `by` takes the edges each pixel owes it to."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(ROOT / f'assets/production/cage/three-20261021/{field}.glb'))
     group = next(o for o in bpy.data.objects if o.name == f'{field}-set-props')
@@ -92,7 +105,7 @@ def covered(field, high=HIGH, low=LOW, only=None):
             continue
         floor = WADE if field in OUTDOOR and o.get('cageProp') == 'leaves' else low
         o.data.calc_loop_triangles()
-        at = [back @ o.matrix_world @ v.co for v in o.data.vertices]
+        at, edge = [back @ o.matrix_world @ v.co for v in o.data.vertices], edge_of(o)
         for t in o.data.loop_triangles:
             a, b, c = (at[i] for i in t.vertices)
             if max(a.z, b.z, c.z) < floor or (field not in STAGE and min(a.z, b.z, c.z) > high):
@@ -108,6 +121,8 @@ def covered(field, high=HIGH, low=LOW, only=None):
                             continue
                     if floor <= p.z - (up(x, y) if field in STAGE else 0) <= high:
                         pixels.add((math.floor(x), math.floor(y)))
+                        if by is not None:
+                            by.setdefault((math.floor(x), math.floor(y)), set()).add(edge[t.vertices[0]])
     assert pixels and group, field
     return pixels
 
@@ -138,17 +153,19 @@ def liquid(field):
 
 def planned(field, w, h, old=None):
     """Owner and wall of every tile, from the model alone: outline, furniture, view, reach."""
-    under, up = {}, height_of(field)
-    for x, y in covered(field, TALL):
+    under, up, owed = {}, height_of(field), {}
+    for x, y in covered(field, TALL, by=owed):
         under[(x // 8, y // 8)] = under.get((x // 8, y // 8), 0) + 1
     back = Matrix.Rotation(math.radians(-45), 4, 'Z')
     tree = {}
-    for kind in ('floor', 'props'):
+    outer = next((list(o['cageEdges']) for o in bpy.data.objects if 'cageEdges' in o.keys()), []) if field in OUTDOOR else []
+    for kind in ('floor', 'props', *range(1, len(outer) // 4 + 1)):   # a number: the props without what stands at that edge
         vs, fs = [], []
         for o in bpy.data.objects:
             if o.type != 'MESH' or o.get('cageProp') in PASSING or (kind == 'floor') != o.name.endswith('-runtime-static') or not o.name.startswith(field):
                 continue
-            n = len(vs); vs += [back @ o.matrix_world @ v.co for v in o.data.vertices]; fs += [[n + i for i in p.vertices] for p in o.data.polygons]
+            edge = edge_of(o) if isinstance(kind, int) else None
+            n = len(vs); vs += [back @ o.matrix_world @ v.co for v in o.data.vertices]; fs += [[n + i for i in p.vertices] for p in o.data.polygons if edge is None or edge[p.vertices[0]] != kind]
         tree[kind] = BVHTree.FromPolygons(vs, fs)
     at = lambda nx, ny, z=0.0: Vector((nx / 16, -ny / (16 * S52), z))
     floor = lambda nx, ny: tree['floor'].ray_cast(at(nx, ny, 0.5), Vector((0, 0, -1)), 0.7)[0] is not None
@@ -156,8 +173,8 @@ def planned(field, w, h, old=None):
     def inside(x, y):
         edge = tight if y < rows else EDGE
         return all(floor(nx, ny) for nx in (x * 8 - edge, x * 8 + 4, x * 8 + 8 + edge) for ny in (y * 8 - edge, y * 8 + 4, y * 8 + 8 + edge))
-    def seen(x, y):
-        blocked = sum(tree['props'].ray_cast(at(x * 8 + 4, y * 8 + 4, z + up(x * 8 + 4, y * 8 + 4)) + Vector((dx, 0, 0)), CAMERA, 12)[0] is not None for dx in (-0.28, 0, 0.28) for z in (0.22, 0.55, 0.90))
+    def seen(x, y, props='props'):
+        blocked = sum(tree[props].ray_cast(at(x * 8 + 4, y * 8 + 4, z + up(x * 8 + 4, y * 8 + 4)) + Vector((dx, 0, 0)), CAMERA, 12)[0] is not None for dx in (-0.28, 0, 0.28) for z in (0.22, 0.55, 0.90))
         return blocked < HIDDEN + (2 if field in STAGE else 0)   # who walks behind the ring shows between its ropes
     # A belt may run closer to the outline than a partner walks by itself: it has its own rail.
     belt = {}
@@ -200,6 +217,32 @@ def planned(field, w, h, old=None):
                 if q in left:
                     left.remove(q); todo.append(q)
         best = max(best, piece, key=len)
+    for e in range(1, len(outer) // 4 + 1):
+        rest = {}
+        for (x, y), edges in owed.items():
+            if edges != {e}:
+                rest[(x // 8, y // 8)] = rest.get((x // 8, y // 8), 0) + 1
+        dry = {p for p in ground - best if rest.get(p, 0) < 64 * SHARE and (not shows(*p) or field in LAVA or wading or p in was)}
+        a, b, c, d = outer[e * 4 - 4:e * 4]
+        ax, ay, bx, by = (a - b) * math.sqrt(0.5) * 16, (a + b) * math.sqrt(0.5) * 16 * S52, (c - d) * math.sqrt(0.5) * 16, (c + d) * math.sqrt(0.5) * 16 * S52
+        def beside(p, reach):                          # as ranchConnections.js looks for its way across
+            x, y, l = p[0] * 8 + 4 - ax, p[1] * 8 + 4 - ay, math.hypot(bx - ax, by - ay); along = (x * (bx - ax) + y * (by - ay)) / l
+            return 10 <= along <= l - 10 and abs(x * (by - ay) - y * (bx - ax)) / l <= reach
+        def spread(more):
+            opened, todo = set(), list(best)
+            while todo:
+                x, y = todo.pop()
+                for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if q in more and q not in opened:
+                        opened.add(q); todo.append(q)
+            return opened
+        opened = spread({p for p in dry if p in was or seen(*p, e)})
+        # No way across: then one that leads behind something tall for a moment, close to this edge only.
+        if not any(beside(q, 28) and q not in ground for p in best | opened if beside(p, 28) for q in ((p[0] + 1, p[1]), (p[0] - 1, p[1]), (p[0], p[1] + 1), (p[0], p[1] - 1))):
+            opened = spread({p for p in dry if p in opened or p in was or seen(*p, e) or beside(p, 44)})
+        middle = f'{round((a - b + c - d) * math.sqrt(0.5) * 8)},{round((a + b + c + d) * math.sqrt(0.5) * 8 * S52)}'
+        if opened:
+            EDGES.setdefault(field, {})[middle] = [v for x, y in sorted(opened, key=lambda p: (p[1], p[0])) for v in (y * w + x, 2 if shows(x, y) and wading and field not in LAVA else 3 if was.get((x, y)) == 3 else 0)]
     # A tile that lies in the water keeps the ground's own word for it (2).
     pool = next((list(o['pool']) for o in bpy.data.objects if 'pool' in o.keys()), None)
     def wet(x, y):
@@ -247,6 +290,9 @@ for field in FIELDS:
         clearance.append([c[2]])
     row = next(x for x in table['fields'] if x['definitionIndex'] == definition)
     row.update(width=w, height=h, runs=runs(cells), clearanceRuns=runs(clearance))
+    if field in EDGES:
+        row['edges'] = EDGES[field]
+    print('CAGE_EDGES', field, {k: len(v) // 2 for k, v in EDGES.get(field, {}).items()})
     print('CAGE_GROUND', field, 'open tiles: original', before, 'now', sum(1 for c in cells if c[0] and c[1] != 1), 'closed', closed)
     for y in range(h):
         line = ''.join('.' if cells[y * w + x][0] and cells[y * w + x][1] != 1 else ('x' if (x, y) in closed else '#') for x in range(w))

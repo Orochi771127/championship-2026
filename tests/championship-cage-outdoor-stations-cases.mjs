@@ -215,3 +215,29 @@ test('reduced motion: what only comes with a drive stays away', () => {
   }
   assert.ok(nodes.filter(n => n.extras.hidden).length >= 9); cage.dispose();
 });
+
+// The ice field joins only its own kind, and two of them find no place side by side.
+const NEVER_JOINED = ['168,12', '216,12', '240,56', '216,100', '192,144', '0,144', '48,56'].map(k => `20 ${k}`);
+test('the floor under what goes with a joined edge opens with it, and only then', () => {
+  const fields = JSON.parse(fs.readFileSync(new URL('src/data/championship/catalogs/ranch-three-ground.r1.json', R), 'utf8')).fields, slots = Array.from({length: PRODUCT_RANCH_COLUMNS * 24}, (_, i) => i);
+  const compose = placements => composeProductRanchGround({layoutVersion: PRODUCT_RANCH_GRID, unlockedSlots: slots, placements: [waiting, ...placements]}); let opened = 0, shut = 0; const never = [];
+  for (const {definitionIndex: definition, width, runs, edges} of fields) {
+    if (!edges) continue;
+    const cells = runs.flatMap(([n, ...v]) => Array(n).fill(v)), moduleId = DEFINITIONS[definition].moduleId, home = {moduleId, slotIndex: PRODUCT_RANCH_COLUMNS * 12 + 12, instanceId: 'cage:a'};
+    for (const tiles of Object.values(edges)) for (let n = 0; n < tiles.length; n += 2) assert.ok(cells[tiles[n]][0] === 1 && cells[tiles[n]][1] === 1 && [0, 2, 3].includes(tiles[n + 1]), `${definition}: ${tiles[n]} was shut`);
+    const single = compose([home]), [ox, oy] = single.origin('cage:a'), at = i => (oy / 8 + Math.floor(i / width)) * single.width + ox / 8 + i % width; for (const tiles of Object.values(edges)) for (let n = 0; n < tiles.length; n += 2) assert.equal(single.terrain[at(tiles[n])], 1, `${definition}: alone it stays shut`);
+    const left = new Set(Object.keys(edges));
+    for (const next of [moduleId, ...DEFINITIONS.map(d => d.moduleId).filter(m => m !== moduleId && m !== WAITING_ROOM_MODULE && ranchAllowsPassage(moduleId, m))]) for (let dy = -6; dy <= 6 && left.size; dy++) for (let dx = -7; dx <= 7 && left.size; dx++) {
+      const slot = home.slotIndex + dy * PRODUCT_RANCH_COLUMNS + dx, fit = slot >= 0 && slot !== home.slotIndex ? productFitPlacement([waiting, home], next, slot) : null; if (!fit?.ok || fit.slotIndex !== slot) continue;
+      const g = compose([home, {moduleId: next, slotIndex: slot, instanceId: 'cage:b'}]), me = g.placement('cage:a').ownerIndex, joined = new Map(g.navigation.boundaries.filter(b => b.left === me || b.right === me).map(b => [`${(b.a[0] + b.b[0]) / 2 - ox},${(b.a[1] + b.b[1]) / 2 - oy}`, b.merged || g.navigation.connections.some(c => c.id === b.id)]));
+      const free = new Set(Object.entries(edges).filter(([k]) => joined.get(k)).flatMap(([, tiles]) => tiles.filter((_, n) => n % 2 === 0)));
+      for (const [k, tiles] of Object.entries(edges)) for (let n = 0; n < tiles.length; n += 2) {
+        const i = at(tiles[n]); assert.equal(g.terrain[i] !== 1, free.has(tiles[n]), `${definition} ${k} tile ${tiles[n]}`);
+        if (free.has(tiles[n])) { opened++; assert.ok(g.clearance[i] > 1); assert.ok(g.navigation.component[i] >= 0); } else shut++;
+      }
+      for (const [k, on] of joined) if (on) left.delete(k);
+    }
+    never.push(...[...left].map(k => `${definition} ${k}`));
+  }
+  assert.ok(opened > 150 && shut > 150, `${opened} opened, ${shut} shut`); assert.deepEqual(never, NEVER_JOINED);
+});

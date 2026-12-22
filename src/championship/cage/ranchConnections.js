@@ -4,7 +4,7 @@
 // (ranchEcology.js) the whole shared edge opens: the seam void between the two
 // cages becomes floor wherever both floors reach it, so partners walk straight
 // across the old border. Owned obstacles (rocks, trees, water, walls) are never
-// changed, and the corner tips stay closed so a joint cannot leak into a third
+// changed, except what a map itself says goes with that edge (edgeFloor), and the corner tips stay closed so a joint cannot leak into a third
 // cage. Connected regions are recomputed whenever the layout is rebuilt.
 import {productGridCell, productPlacementCells} from './productRanchGrid.js';
 import {ranchAllowsPassage, ranchMergesAppearance, ranchEcologyType} from './ranchEcology.js';
@@ -161,14 +161,22 @@ function interiorReach({width,height,owners,terrain,clearance}) {
   }
   return reachesInterior;
 }
+/**
+ * `edgeFloor(owner, middle)` names the tiles [index, word, …] that only what stands at that edge keeps closed. In the
+ * picture it goes when the edge joins (openRanchCageEdges), so the floor under it opens at the same moment.
+ */
 export function connectRanchGround(ground) {
   const {width,height,owners,terrain,clearance}=ground;
   const boundaries=ranchSharedBoundaries(ground.placements),connections=[],corridorOwner=new Int16Array(terrain.length).fill(-1);
   // A seam opens only between standing cells that reach each cage's interior.
   const reachesInterior=interiorReach(ground);
   for(const edge of boundaries){
+    if(!edge.compatible&&!edge.merged)continue;
+    const mid=[(edge.a[0]+edge.b[0])/2,(edge.a[1]+edge.b[1])/2],freed=[];
+    for(const owner of [edge.left,edge.right]){const tiles=ground.edgeFloor?.(owner,mid)??[];
+      for(let n=0;n<tiles.length;n+=2){const i=tiles[n];
+        if(owners[i]===owner&&terrain[i]===1){freed.push([i,clearance[i],reachesInterior[i]]);terrain[i]=tiles[n+1];clearance[i]=Math.max(clearance[i],2);reachesInterior[i]=1;}}}
     if(!edge.compatible)continue;
-    const mid=[(edge.a[0]+edge.b[0])/2,(edge.a[1]+edge.b[1])/2];
     // The band along the whole edge, minus the two corner tips.
     const inBand=i=>{
       const p=point(i,width),f=edgeFrame(p,edge.a,edge.b);
@@ -180,7 +188,10 @@ export function connectRanchGround(ground) {
     const sideCells=owner=>{const result=[];for(let i=0;i<owners.length;i++)if(owners[i]===owner&&terrain[i]!==1&&reachesInterior[i]&&inBand(i))result.push(i);return result;};
     const left=sideCells(edge.left),right=sideCells(edge.right);
     const fromLeft=flood(left,ground,allowed),fromRight=flood(right,ground,allowed);
-    if(!left.length||!right.length||!right.some(i=>fromLeft.has(i))){edge.reason='NO_SAFE_EXIT';continue;}
+    if(!left.length||!right.length||!right.some(i=>fromLeft.has(i))){
+      edge.reason='NO_SAFE_EXIT';if(!edge.merged)for(const [i,c,r] of freed){terrain[i]=1;clearance[i]=c;reachesInterior[i]=r;}
+      continue;
+    }
     // Open every seam cell both floors reach: the full joint, not one path.
     const opened=[];
     for(const i of fromLeft)if(owners[i]===-1&&fromRight.has(i)){

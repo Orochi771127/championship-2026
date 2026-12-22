@@ -157680,7 +157680,7 @@
     },
     {
       "path": "src/championship/cage/ranchConnections.js",
-      "sha256": "fb62d71b39940c87fec56650d699643c626b41bafc5daef3f9c6ecfd8f3875fe"
+      "sha256": "fb235f861210b3b0923145765e70efda2a338e0c997cfe2e392040277ca883d6"
     },
     {
       "path": "src/championship/cage/ranchEcology.js",
@@ -159432,7 +159432,7 @@
     },
     {
       "path": "src/championship/raising/nativeRaisingRanchRing.js",
-      "sha256": "4a7aebcc7a53555e6c58be54a7886aee13983253b9dcd378d44e819feff53972"
+      "sha256": "a218cdec5a6fb82802a31715340a7190356dc6b129ee5f85c059712b781de2e9"
     },
     {
       "path": "src/championship/raising/nativeRaisingRecoveryStars.js",
@@ -159500,7 +159500,7 @@
     },
     {
       "path": "src/championship/raising/ranchCagePropUse.js",
-      "sha256": "a8e4b7fa3e6dce7963c5e51d65b92329321eff43392c3289c1d6199a80f3006b"
+      "sha256": "2e1b17879213fca6c3c9465e23431902482c8d059a7539f86f0c4b441ecd8eb0"
     },
     {
       "path": "src/championship/raising/ranchConveyor.js",
@@ -160974,7 +160974,7 @@
     },
     {
       "path": "src/data/championship/catalogs/ranch-three-ground.r1.json",
-      "sha256": "55498e3fd8110f59a9dccc48b8901f9d076c4e50e0c5d4d62b6aae576968a56d",
+      "sha256": "69d572c4a825691a3a23cdfe28c52b020f83bde0be3c7c369f9bacd9f512ab60",
       "jsonFields": [
         "adaptation",
         "clearanceRuns",

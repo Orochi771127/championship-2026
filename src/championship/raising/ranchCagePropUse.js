@@ -78,7 +78,7 @@ export const RANCH_CAGE_PROPS = Object.freeze({
   // The royal ranch: the rose swing, the ball, the trampoline, the coach, the canopy bed, dinner under a golden cover, the gate, the lion.
   36: Object.freeze([prop('swing', 'BAG', spot(36, 68, 0)), prop('ball', 'LOOK', spot(28, 84, 1)),
     sport('bounce', 'LEAP', spot(196, 164, 1), [leg(219.5, 163, .9, { hop: 14, lift: 4, at: 'bounce', end: true }), leg(219.5, 163, .8, { hop: 16, lift: 4, at: 'bounce', end: true }), leg(219.5, 163, .8, { hop: 16, lift: 4, at: 'bounce', end: true }), leg(196, 164, .9, { hop: 5 })]),
-    also(prop('coach', 'LOOK', spot(196, 124, 1)), 'coach-wheels-0', 'coach-wheels-1'), prop('bed', 'LIE', spot(60, 44, 0, [-14, -8, 7.5])), also(prop('cover-0', 'DRINK', spot(172, 56, 1)), 'cover-1'), also(prop('gate-0', 'LOOK', spot(140, 164, 1)), 'gate-1'), prop('lion', 'LOOK', spot(84, 84, 0))]),
+    also(prop('coach', 'LOOK', spot(196, 124, 1)), 'coach-wheels-0', 'coach-wheels-1'), prop('bed', 'LIE', spot(60, 44, 0, [-14, -8, 5.8])), also(prop('cover-0', 'DRINK', spot(172, 56, 0)), 'cover-1'), also(prop('gate-0', 'LOOK', spot(140, 164, 1)), 'gate-1'), prop('lion', 'LOOK', spot(84, 84, 0))]),
   // The stellar zoo: the saucer, the lift of light, the moon ball, two sleeping pods, the food machine, the rocket, the sign of light, the galaxy underfoot, the telescope.
   37: Object.freeze([also(prop('saucer', 'LOOK', spot(148, 100, 1)), 'saucer-glass-11'), also(prop('pod-1-lid', 'LIE', spot(36, 84, 0, [-10, -14, 4])), 'pod-1-lid-glass-10'), prop('ball', 'LOOK', spot(92, 100, 1)), prop('capsules', 'DRINK', spot(124, 52, 1)), also(prop('rocket', 'LOOK', spot(180, 60, 0)), 'rocket-bridge', 'rocket-fire', ...Array.from({ length: 8 }, (_, i) => `rocket-smoke-${i}`)), also(prop('pad', 'REST', spot(164, 164, 1, [14, 12.5, 1])), 'ring-0', 'ring-1', 'ring-2'),
     prop('hologram', 'LOOK', spot(76, 52, 1)), also(prop('pod-0-lid', 'LIE', spot(36, 60, 0, [-25, 2, 4])), 'pod-0-lid-glass-9'), prop('galaxy', 'LOOK', spot(92, 124, 1)), prop('telescope', 'LOOK', spot(204, 132, 1))]),
@@ -100,7 +100,7 @@ export const RANCH_CAGE_PROPS = Object.freeze({
   20: Object.freeze([sport('lake', 'SLIDE', spot(84, 76, 1), [leg(124, 84, 1.8), leg(164, 80, 1.5), leg(192, 70, 1.1), leg(208, 64, .6, { at: 'lake', end: true }), leg(200, 68, .5), leg(172, 82, 1.3), leg(140, 88, 1), leg(124, 88, .5)]), prop('snow', 'DUST', spot(92, 140, 1), spot(60, 148, 0)),
     prop('snowman', 'LOOK', spot(172, 132, 1)), prop('igloo', 'REST', spot(212, 84, 1)), prop('floe-5', 'LOOK', spot(108, 164, 0))]),
   // The garden: the bench under the roses, the flower beds, the barrow, a butterfly.
-  17: Object.freeze([prop('bench', 'REST', spot(96, 28, 1, [0, -13, 6])), prop('bed-0', 'LOOK', spot(76, 68, 1)), prop('barrow', 'LOOK', spot(122, 68, 1)), prop('bed-1', 'LOOK', spot(76, 164, 0)), prop('butterfly-2', 'LOOK', spot(123, 44, 0))]),
+  17: Object.freeze([prop('bench', 'REST', spot(96, 28, 1, [0, -13, 3.4])), prop('bed-0', 'LOOK', spot(76, 68, 1)), prop('barrow', 'LOOK', spot(122, 68, 1)), prop('bed-1', 'LOOK', spot(76, 164, 0)), prop('butterfly-2', 'LOOK', spot(123, 44, 0))]),
   // The power plant.
   21: Object.freeze([prop('run-wheel', 'WHEEL', spot(142, 58, 1, [0, -16, 1.5])), prop('charge-pad', 'CHARGE', spot(96, 141, 1, [0, 0, 1.4])), prop('switch', 'SWITCH', spot(73, 130, 0))]),
   // The gas room.
