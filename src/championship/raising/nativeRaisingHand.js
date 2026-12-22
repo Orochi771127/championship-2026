@@ -18,7 +18,8 @@ export function stepNativeRaisingStrokeInput({held,elapsed,previous,pointer,acto
 // Entry/exit flag writes in the 02128630 state table, not visual pose names.
 export function nativeRaisingHandAdmission(actor,command){
   const state=actor.state??(actor.speciesIndex<8?26:1);
-  if(command===0x7f)return [1,2,3,4,5,17].includes(state);
+  // A partner busy at its cage's furniture (CAGE_PROPS_20261222) is idling by its own choice: it can be petted like an idle one.
+  if(command===0x7f)return [1,2,3,4,5,17].includes(state)||state===9&&actor.propUse?.activity!=null&&actor.propUse.activity===actor.activity;
   if(command===0x80)return actor.speciesIndex>=8&&[1,2,3,4,5,7,9,10,13,16,17,18,19].includes(state);
   if(command===0x7e)return [1,2,3,4,5,9,16,17,26].includes(state)&&!(state===26&&actor.eggPhase!==0);
   return false;

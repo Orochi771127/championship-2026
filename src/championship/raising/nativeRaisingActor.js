@@ -17,6 +17,7 @@ import {findNativeRaisingFood,nativeFoodStation} from "./nativeRaisingFood.js";
 import {applyNativeFoodFrame,applyNativeMedicine} from "./nativeRaisingCare.js";
 import {createNativeTreatmentPresentation,advanceNativeTreatmentPresentation} from './nativeRaisingTreatment.js';
 import {selectNativeIdleActivity,stepNativeActivityReaction,finishNativeActivityMovement,beginNativeActivityReaction} from './nativeRaisingActivity.js';
+import {beginRanchCagePropUse,arriveAtRanchCageProp,stepRanchCagePropUse,passRanchCagePropGap,ranchCagePropUseOf,projectRanchCagePropUse} from './ranchCagePropUse.js';
 import {applyNativeRaisingGrowth} from './nativeRaisingGrowth.js';
 import {nativeCageConditionEffects} from './nativeRaisingOvernight.js';
 import {NATIVE_RAISING_LIFECYCLE_RULES as lifecycleRules,evaluateNativeRebirth} from './nativeRaisingLifecycle.js';
@@ -58,6 +59,7 @@ export function projectNativeRaisingActor(actor) {
     feedback:projectNativeRaisingFeedback(actor),
     statusFeedback:projectNativeRaisingStatusFeedback(actor),
     recoveryStars:projectNativeRaisingRecoveryStars(actor),
+    ...(actor.propUse?{propUse:projectRanchCagePropUse(actor)}:null),
     treatment:actor.treatment?Object.freeze({kind:actor.treatment.kind,success:actor.treatment.success,elapsed:actor.treatment.elapsed,frame:actor.treatment.icon.getSnapshot().frameIndex}):null,
     training:actor.training?Object.freeze({phase:actor.training.phase,lanes:Object.freeze(actor.training.lanes.map(l=>Object.freeze({...l,command:l.command?Object.freeze({...l.command}):null})))}):null,
     evolution:actor.evolution?Object.freeze({...actor.evolution,targetActor:undefined,
@@ -72,7 +74,7 @@ export function projectNativeRaisingActor(actor) {
  */
 export function holdNativeRaisingActorForGreeting(actor,peerPositionQ12,frames) {
   if(!actor||actor.speciesIndex<8||actor.detached||!actor.positionQ12||!peerPositionQ12||!Number.isInteger(frames)||frames<1)return false;
-  if(!(actor.state===1||(actor.state===2&&actor.foodSlot===null&&actor.mode===0))||actor.explorationVisit||actor.greetingHold>0)return false;
+  if(!(actor.state===1||(actor.state===2&&actor.foodSlot===null&&actor.mode===0))||actor.explorationVisit||ranchCagePropUseOf(actor)||actor.greetingHold>0)return false;
   actor.state=1;actor.mode=0;actor.peer=null;actor.idleElapsed=0;actor.destinationQ12=[...actor.positionQ12];
   // The original rival face-off uses the same mirror rule (Main faces left).
   actor.flipBits=actor.positionQ12[0]<peerPositionQ12[0]?1:0;
@@ -124,7 +126,7 @@ export function stepNativeRaisingActor(actor,profile,{ageDelta,rng,feeding=null,
 
 const nativeRandom=(actor,rng,max)=>Math.trunc((max-1)*rng.next(ranchActorChannel(0x26,actor.poolSlot))/102);
 function enterIdle(actor,rng) {
-  actor.stroke=null;actor.statusMusic=0;
+  actor.stroke=null;actor.statusMusic=0;if(actor.propUse)actor.propUse=null;
   actor.state=1;actor.foodSlot=null;actor.station=-1;actor.biteLatched=false;
   actor.idleElapsed=0;actor.activity=null;actor.feedback=null;actor.activityReaction=-1;actor.peer=null;actor.destinationState=1;
   // OVL18 02117C4C -> 02112378 -> ARM9 02047984 preserves an already
@@ -329,6 +331,7 @@ function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ran
   let next=profile,changed=false,foodChanged=false,strollProgress=false;
   const modify=()=>{if(next===profile||Object.isFrozen(next.fields))next=structuredClone(next);changed=true;return next.fields;};
   let f=profile.fields;
+  if(ranchAvoidance)passRanchCagePropGap(actor);
   const species=nativeHuntSpeciesByIndex(actor.speciesIndex);
   if(actor.foodSlot!=null){
     const target=foods.find(food=>food.slot===actor.foodSlot);
@@ -344,7 +347,7 @@ function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ran
     else {f["170"]+=ageDelta;if(f["170"]>=120){f["170"]=0;f["008"]--;}}
   }
   if(actor.state===9) {
-    if(actor.activity?stepNativeActivityReaction(actor,ground,request):--actor.reactionTicks<=0)enterIdle(actor,rng);
+    if(ranchCagePropUseOf(actor)?stepRanchCagePropUse(actor,request):actor.activity?stepNativeActivityReaction(actor,ground,request):--actor.reactionTicks<=0)enterIdle(actor,rng);
     return {profile:changed?normalizeNativeIndividualProfile(next):profile,changed,hatched:false,foodChanged};
   }
   if(actor.state===13||actor.state===15){
@@ -389,6 +392,7 @@ function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ran
       if(routedFood?.present){actor.foodRoute.shift();
         actor.destinationQ12=actor.foodRoute.length?[...actor.foodRoute[0]]:nativeFoodStation(routedFood,actor.station);}
       else if(actor.foodSlot!==null){actor.foodRoute=null;actor.state=5;}
+      else if(actor.propUse&&arriveAtRanchCageProp(actor));
       else if(finishNativeActivityMovement(actor,request))enterIdle(actor,rng);
     }
   } else if(actor.state===5) {
@@ -430,6 +434,8 @@ function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ran
         } else enterIdle(actor,rng);
       }
     }
+  } else if(actor.state===1&&ranchAvoidance&&beginRanchCagePropUse(actor,{ground,actors,request})) {
+    // CAGE_PROPS_20261222: off to the punching bag, a rest spot or the water; no draw, no stat change.
   } else if(actor.state===1) {
     const delta=selectNativeIdleActivity(actor,next,{ground,actors,rng,request});
     if(delta){f=modify();f['01c']=Math.max(0,Math.min(100,f['01c']+delta));}
