@@ -1734,7 +1734,7 @@ body[data-desktop-browse] .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database_
 @media (max-height: 720px) { .cm-hunt-gate { --gate-y: 28%; --gate-orb: 112px; } }
 /* A short landscape screen keeps the result readable: the orb steps aside. [data-motion] is always set; it
    keeps the reduced-motion rule below from pushing the card, and its key, under the lower edge. */
-@media (max-height: 460px) {
+@media (max-height: 520px) {
   .cm-hunt-gate[data-phase="result"] .cm-hunt-gate__portal { opacity: 0; transition: opacity 160ms linear; }
   .cm-hunt-gate[data-motion][data-phase="result"] .cm-hunt-gate__plate { top: 50%; transform: translate(-50%, -50%); }
 }
