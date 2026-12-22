@@ -603,11 +603,11 @@
     },
     {
       "path": "assets/production/cage/three-20261021/field_cm02_01.glb",
-      "sha256": "80efcd18ff4d9e2ee94fa64843b7e14ba5abd2705e64339be531762356684307"
+      "sha256": "74c9b6b306f01a0dd8d2d99c19d6e66d993aed7c3cd0dc475456734bc2b91aa4"
     },
     {
       "path": "assets/production/cage/three-20261021/field_cm03_01.glb",
-      "sha256": "83d1238cf160275cf7b8dde55663e3fe4ae3efe368daef1812e9c1139f9a5a0e"
+      "sha256": "b9dc458a55b8fc6a04e89a44ed534213425a1d50f3015877b9ceb2be79f550dc"
     },
     {
       "path": "assets/production/cage/three-20261021/field_cm04_01.glb",
@@ -703,7 +703,7 @@
     },
     {
       "path": "assets/production/cage/three-20261021/field_cm27_01.glb",
-      "sha256": "9c14c6961aa094b3489d01080fa39346cf130fa998676ea7c24fd7eb2dc27ab0"
+      "sha256": "569f2a27853c6dd4cbdfe9999f13ba83175b2aa5c77b1afb57c9d846626809f2"
     },
     {
       "path": "assets/production/cage/three-20261021/field_cm28_01.glb",
@@ -715,7 +715,7 @@
     },
     {
       "path": "assets/production/cage/three-20261021/field_cm30_01.glb",
-      "sha256": "26bd8fd042e09f2cdd6e34b10e7b2ae1029244786bb82ef9bb8add6bab64f640"
+      "sha256": "6a085284b4c5a5c7d1fac8e0f0e6abb4585faa074fd057c06c68c9adb6d283d4"
     },
     {
       "path": "assets/production/cage/three-20261021/field_cm31_01.glb",
@@ -779,7 +779,7 @@
     },
     {
       "path": "assets/production/cage/three-20261021/manifest.json",
-      "sha256": "5e19d426f019795f40f8e18e5c69a6a83cf924525e99e2e325146d9bb3fb73fc",
+      "sha256": "5b515d6a6c782029627a2deea150116adaecab1a655b7cc1f229fbaa693f087e",
       "jsonFields": [
         "bytes",
         "cameraElevationDegrees",
@@ -795,7 +795,7 @@
     },
     {
       "path": "assets/production/cage/three-20261021/physical-ground-tops.r2.json",
-      "sha256": "5136e00877154c530443872de3114328eb2c721ecaf24fd02a37837499d289cc",
+      "sha256": "cf7c5805a84088e56dbeef68da8d477ce84c84898f6b7745c7ca0c32b222ea5e",
       "jsonFields": [
         "authoredTransform",
         "component",
@@ -864,11 +864,11 @@
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm02_01.webp",
-      "sha256": "ff4d9d7bbff09d89b0fe4d7cbf5e0b4bcde94c7ece565b9caf59510f0b491593"
+      "sha256": "a9aaa6225808daa58112315e16b0852eb4335ede3caa247ebc614d26ec60c396"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm03_01.webp",
-      "sha256": "8570dc5deee64afae23a915214af61089668e092cb2c43fd263efc9282e9da54"
+      "sha256": "3bb0e6c3544ed105dec60c30b53fdd801c66dbfd8cf99e24500271f4638b2f82"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm04_01.webp",
@@ -964,7 +964,7 @@
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm27_01.webp",
-      "sha256": "83ff1e8cdeef045f0262de139bf6f612394ef514e85b1c4af387722bedf30516"
+      "sha256": "f352f05bb186908cf01efe4232fca239d64b82b62ff3ace91a9dba4244340a2e"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm28_01.webp",
@@ -976,7 +976,7 @@
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm30_01.webp",
-      "sha256": "d9caea361a989401e746b7130bb57d875259ecf7f11f5b4335865212d68f005e"
+      "sha256": "39fc89c5d1e6ba31e8593e1b3cadf0267aa298c4af8ca34caba39dd6a335acba"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm31_01.webp",
@@ -1020,11 +1020,11 @@
     },
     {
       "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm02_01.webp",
-      "sha256": "30fce0543330678d60c02c3b5a7d85c3c6ef33bba0c7f3b21f689c51855bc3cd"
+      "sha256": "bc28e461f624577cbfa7f990a09afa23ecb6c7ad6cd0c438289bc185d1d3b41c"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm03_01.webp",
-      "sha256": "f3114fc0c8049af61b1efb68941b90539ddba3177ae4d601dd44a9fb80473988"
+      "sha256": "14e417427749147695d675c6a164946e836981d32fce48b5d8f794110c7c3223"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm04_01.webp",
@@ -1120,7 +1120,7 @@
     },
     {
       "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm27_01.webp",
-      "sha256": "3272408c10a73e5fab8f6807b24df7c38bcbebabace645d7a0bcb53ea3142b7b"
+      "sha256": "ce938b7d0ca4dafdf8de749002323654cb21a0baeac91554fedb396188574e51"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm28_01.webp",
@@ -1132,7 +1132,7 @@
     },
     {
       "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm30_01.webp",
-      "sha256": "41abd0b011bc2ea0c8785d1b44307c6c88773bf0f033973e5382223e62da1f33"
+      "sha256": "49a84c74129c6a7e1e2127a05f92fb8131836e60fb3e87d17a716456d6d83fd9"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm31_01.webp",
@@ -136736,7 +136736,7 @@
     },
     {
       "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-      "sha256": "ae55dd5c7658d343c3d8c33c7292267bc138f9e3e250b20a6330d84b2bb3ee71"
+      "sha256": "aa6c8d87a44373da509a3525b8dd750e132b58335d67a6db79abcb32336e9368"
     },
     {
       "path": "assets/production/partner-supplements-r1/gale.png",
@@ -136908,7 +136908,7 @@
     },
     {
       "path": "assets/production/public-runtime/cage-ui-three.v1.json",
-      "sha256": "dda6982d5b9197e56647e68344c2ff634bc8072473f54a277e0b6298f8dbbdce",
+      "sha256": "436ae209f0d32da43433774dc09a0ba609ca6b8d2762e077267a46062f07d176",
       "jsonFields": [
         "assetId",
         "fieldId",
@@ -136926,7 +136926,7 @@
     },
     {
       "path": "assets/production/public-runtime/cage-ui.map.v1.json",
-      "sha256": "bc5be9bebd0643798b7636eef2e77b6ccd9861136f70b5380991431950f7c35c",
+      "sha256": "b2bd83fd8a94e1cd06f24eacb10907a556d988d05c45cff99860b749dbd03304",
       "jsonFields": [
         "schemaVersion",
         "kind",
@@ -157268,7 +157268,7 @@
     },
     {
       "path": "src/championship/app/ui/arcadeFx.js",
-      "sha256": "0c43e748358073feee57e8ae174dc12168a45a57d09c431649727c84c7a1d1b5"
+      "sha256": "aa23cef464188c9a7b15e1f80212756f0d487aa2fa8890f423aabb758b516a88"
     },
     {
       "path": "src/championship/app/ui/arcadeMotion.css",
@@ -158660,7 +158660,7 @@
     },
     {
       "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-      "sha256": "42689f718877f5f773b17d45ae1b1a03555a6e7a47830bf29ddb7686b42822ee"
+      "sha256": "86b3a7e2451cc0927f9bab439b4a6f563bd6c6610e723eceea48d194d071d233"
     },
     {
       "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
@@ -158880,11 +158880,15 @@
     },
     {
       "path": "src/championship/presentation/ranchCageAmbient.js",
-      "sha256": "0b8d1c68a38a63f9178417c7ede7c9f422d2dedf591c74cdbd1d414f8f42067d"
+      "sha256": "f262300527a6eb8eaf71a368994537f27784f832526f7476f9cf30796a5bec28"
+    },
+    {
+      "path": "src/championship/presentation/ranchCageBalls.js",
+      "sha256": "cf29d727fe6be452aac04d30e3eba2fea273b67e4d3f180bf6acfba08679004c"
     },
     {
       "path": "src/championship/presentation/ranchCageProps.js",
-      "sha256": "ba5e919e751719fd52054537e8471462f67e7dfa6a6b509f69a924157d9393ed"
+      "sha256": "05635ea132e68f2d0ac1b176a732916bc259596bde18306006b12c217f2e1430"
     },
     {
       "path": "src/championship/presentation/ranchCastShadows.js",
@@ -158912,7 +158916,7 @@
     },
     {
       "path": "src/championship/presentation/ranchPhysicalSupport.js",
-      "sha256": "bc11b68556ed861832be03fedffbf4fcbe27090129d452b7ede0ab3849637a87"
+      "sha256": "7da6e98b98df1544969b1ffe489b62e13586f6540e7aaaac80d6b3f5a3222b46"
     },
     {
       "path": "src/championship/presentation/ranchPlinth.js",
@@ -158932,7 +158936,7 @@
     },
     {
       "path": "src/championship/presentation/ranchThreeScene.js",
-      "sha256": "1cba106a7cbe83a81552b295bc37e9eeb0e7982f8a2c798d0f0b4d355d25c70c"
+      "sha256": "f12a7c9a1c7f1f9d97f6a332fad93609f3dce3fa25d15024cc45805971710d59"
     },
     {
       "path": "src/championship/presentation/ranchWaterfalls.js",
@@ -159388,7 +159392,7 @@
     },
     {
       "path": "src/championship/raising/nativeRaisingActor.js",
-      "sha256": "8c1eb73d8b6e395df75e482e9e243547cc5fdcb338ed0ed4aa2e511738dc4896"
+      "sha256": "e27dbeac72c09f244554353952b3f0f4f6d22d555f23a91624a951516bb05475"
     },
     {
       "path": "src/championship/raising/nativeRaisingCalendar.js",
@@ -159512,7 +159516,7 @@
     },
     {
       "path": "src/championship/raising/ranchCagePropUse.js",
-      "sha256": "a2f3fb9e8357b6ce98808d47446905fa0e3ade7ad935445f28f0fbbc47e4bc68"
+      "sha256": "cf8cc769e853ef5bab97e9c8f0fe4553dd9b6ef8345fc883dc6e8ceeb4d68eba"
     },
     {
       "path": "src/championship/raising/ranchConveyor.js",
@@ -160986,7 +160990,7 @@
     },
     {
       "path": "src/data/championship/catalogs/ranch-three-ground.r1.json",
-      "sha256": "382916c922cb4842ba3489fa36adc16db2bbb53d0b8527ba149eac971e6c2382",
+      "sha256": "af332f26818945cc41bf3848ff1ce485d4ee3611b1666ef3c5866e5eb33835a2",
       "jsonFields": [
         "adaptation",
         "clearanceRuns",
@@ -171687,7 +171691,7 @@
     {
       "id": "art:public:map:cage-ui:v1",
       "src": "assets/production/public-runtime/cage-ui.map.v1.json",
-      "sha256": "bc5be9bebd0643798b7636eef2e77b6ccd9861136f70b5380991431950f7c35c"
+      "sha256": "b2bd83fd8a94e1cd06f24eacb10907a556d988d05c45cff99860b749dbd03304"
     },
     {
       "id": "art:public:map:hunt-accepted:v1",

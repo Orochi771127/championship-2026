@@ -43,7 +43,7 @@ const INDUSTRIAL_FIELDS = new Set();
  * by the existing presenter. No requestAnimationFrame or new game authority.
  */
 export async function createRanchThreeScene({ stage, placements, field, signal,connections=null,cagePlacements=[],supportAudit=null,getBloodline=null,getGrade=null,getStar=null }) {
-  const supportFieldIds=new Set(['field_cm02_01','field_cm09_01','field_cm19_01','field_cm21_01','field_cm35_01','field_cm39_01','field_cm18_01','field_cm34_01']);
+  const supportFieldIds=new Set(['field_cm09_01','field_cm19_01','field_cm21_01','field_cm35_01','field_cm39_01','field_cm18_01','field_cm34_01']);
   if(!supportAudit&&placements.some(p=>supportFieldIds.has(p.fieldId))){
     const supportResponse=await fetch('assets/production/cage/three-20261021/physical-ground-tops.r2.json',{signal});
     if(!supportResponse.ok)throw Error('RANCH_SUPPORT_METADATA_HTTP');
