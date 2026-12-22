@@ -2,7 +2,7 @@
 // practice dummies and the dojo's drum, run on treadmills, pedal bikes, rest on cushions and drink at a dispenser.
 //
 // Product ranch only (ground.navigation). A use is one more thing an idle partner may do: it starts where the
-// partner would have picked its next activity, walks on the ranch navigation and ends in idle. It draws no random
+// partner would have picked its next activity (a tap also calls one out of an ordinary walk), walks on the ranch navigation and ends in idle. It draws no random
 // number, changes no stat, training, mood or save, and any other command (carry, stroke, tap, food, sleep) simply
 // replaces it: `ranchCagePropUseOf` answers null as soon as the partner is doing something else.
 import { BATTLE_CHARACTER_PROFILES, BATTLE_SPECIES_ENTITIES } from '../../data/championship/battleCharacterProfiles.js';
@@ -52,6 +52,9 @@ export const RANCH_CAGE_PROP_ROUTINE = Object.freeze({
 });
 const STEP_OFF_FRAMES = 24;
 
+// A training that is due comes first. The waiting room never trains: a training due there waits for another cage and
+// must not keep the partner off the cushions.
+const trainingFirst = actor => Boolean(actor.trainingPending) && actor.cageDefinitionIndex !== WAITING_ROOM;
 const px = p => [p[0] / Q12, p[1] / Q12];
 const cageOf = (actor, ground) => ground.placement?.(actor.cageInstanceId ?? actor.cageDefinitionIndex) ?? null;
 
@@ -107,19 +110,23 @@ export function callPartnerToCageProp(instanceId, propId, { ground, actors, requ
   if (!origin || !prop) return null;
   const far = a => Math.hypot(a.positionQ12[0] / Q12 - origin[0] - prop.stations[0].x, a.positionQ12[1] / Q12 - origin[1] - prop.stations[0].y);
   const all = [...actors], here = all.filter(a => a.speciesIndex >= 8 && !a.detached && !a.autoCareRide && a.positionQ12 && (a.cageInstanceId ?? a.cageDefinitionIndex) === (placement.instanceId ?? placement.definitionIndex)
-    && !a.explorationVisit && !(RANCH_CAGE_PROP_ROUTINE[prop.kind].effort && a.slow)).sort((a, b) => far(a) - far(b) || a.poolSlot - b.poolSlot);
+    && !a.explorationVisit && !trainingFirst(a) && !(RANCH_CAGE_PROP_ROUTINE[prop.kind].effort && a.slow)).sort((a, b) => far(a) - far(b) || a.poolSlot - b.poolSlot);
   for (const actor of here) if ((actor.state === 1 || (actor.state === 2 && actor.mode === 0 && actor.foodSlot === null && !ranchCagePropUseOf(actor))) && !(actor.greetingHold > 0)
     && startRanchCagePropUse(actor, prop, { ground, actors: all, request })) { actor.propCall = null; return actor.poolSlot; }
   if (claimed(null, all, placement.ownerIndex, prop)) return null;
-  const next = here.find(a => a.propCall?.prop === propId) ?? here.find(a => a.state === 9 && !ranchCagePropUseOf(a));
+  const next = here.find(a => a.state === 9 && a.propCall?.prop === propId) ?? here.find(a => a.state === 9 && !ranchCagePropUseOf(a));
   if (!next) return null;
   next.propCall = { cage: placement.ownerIndex, prop: propId, frames: RANCH_CAGE_PROP_CALL_FRAMES };
   return next.poolSlot;
 }
 
+/** Every frame, whatever the partner does: a remembered tap lapses in time, or at once when something bigger than a yawn (sleep, training, a hand) comes between. */
+export function passRanchCagePropCall(actor) {
+  if (actor.propCall && ((actor.state !== 9 && actor.state !== 1) || --actor.propCall.frames <= 0)) actor.propCall = null;
+}
+
 /** One frame of ordinary life. */
 export function passRanchCagePropGap(actor) {
-  if (actor.propCall && --actor.propCall.frames <= 0) actor.propCall = null;
   actor.propGap = Math.max(0, (actor.propGap ?? RANCH_CAGE_PROP_GAP.first + actor.poolSlot % 5 * RANCH_CAGE_PROP_GAP.stagger) - 1);
 }
 
@@ -127,10 +134,8 @@ export function passRanchCagePropGap(actor) {
 export function beginRanchCagePropUse(actor, context) {
   if (actor.propUse) actor.propUse = null;
   const { ground } = context;
-  // Eggs (species 0 to 7) stay where they are, and a training that is due comes first. The waiting room never trains:
-  // a training due there waits for another cage and must not keep the partner off the cushions.
-  // One that rides a cleaning robot goes where the robot goes.
-  if (actor.speciesIndex < 8 || actor.autoCareRide || (actor.trainingPending && actor.cageDefinitionIndex !== WAITING_ROOM) || !ground?.navigation?.route
+  // Eggs (species 0 to 7) stay where they are. One that rides a cleaning robot goes where the robot goes.
+  if (actor.speciesIndex < 8 || actor.autoCareRide || trainingFirst(actor) || !ground?.navigation?.route
     || (!actor.propCall && (actor.propGap > 0 || actor.idleElapsed + 1 < actor.idleCounter))) return false;
   const placement = cageOf(actor, ground), props = RANCH_CAGE_PROPS[placement?.fieldDefinitionIndex ?? placement?.definitionIndex];
   if (actor.propCall) {

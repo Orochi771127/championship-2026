@@ -1448,12 +1448,14 @@ export async function mountRaisingFieldPixiPresentation({
       }
       if(native?.positionQ12&&fieldArt?.field?.presentationMode==='NATIVE_RANCH'&&(drag?.creatureId!==creatureId||drag?.carried||drag?.nativeHand)) {
         // A blow at the bag is drawn a step closer; the partner itself stays on its spot.
-        const away=entry.propMount,lean=native.propUse?.lean??0;
+        const away=entry.propMount,lean=reducedMotion||prefersReducedMotion()?0:native.propUse?.lean??0;
         const standing=lean||away?[native.positionQ12[0]+(lean+(away?.[0]??0))*4096,native.positionQ12[1]+(away?.[1]??0)*4096,native.positionQ12[2]??0]:native.positionQ12;
         const point=raisingNativeToScreen(standing,fieldArt.field,view,cameraX);
         // A folded ring orders by screen row, so the second band draws in front.
         entry.root.position.set(point.x,point.y);entry.root.zIndex=native.state===6?100000:fieldArt?.field?.fold?Math.round(point.y):Math.round(native.positionQ12[1]/4096);
-        alignThreeGround(entry.root,point,standing);
+        // Up on a machine it is drawn over a wall tile; floor and light stay those of the spot it stands on.
+        alignThreeGround(entry.root,point,native.positionQ12);
+        entry.root.threeOnMachine=Boolean(away);
         entry.shadow?.scale.set(native.state===6?3277/4096:1);
       }
       if (entry.nativeFramePresenter) {

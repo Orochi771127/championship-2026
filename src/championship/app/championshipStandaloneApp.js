@@ -3658,7 +3658,7 @@ export function createChampionshipStandaloneApp({
       const actor=raisingActors.get(instanceId),profile=raisingNativeProfile(instanceId);
       if(!actor||!profile)return Object.freeze({ok:false,reason:'UNKNOWN_RESIDENT'});
       const stock=requireShop().toSave().quantities[RAISING_TOOL_SHOP_RECORDS[kind===0?'woundMedicine':'medicine']];
-      const admission=nativeTreatmentAdmission({species:actor.speciesIndex,state:actor.state,condition:profile.fields[kind===0?'134':'138'],stock});
+      const admission=nativeTreatmentAdmission({species:actor.speciesIndex,state:ranchCagePropUseOf(actor)?1:actor.state,condition:profile.fields[kind===0?'134':'138'],stock});
       if(!admission.dispatch)return Object.freeze({ok:false,reason:stock<1?'EMPTY':'EGG'});
       const result=treatNativeRaisingActor(actor,profile,kind,{foods:raisingFoods,ground:raisingGround,rng:{next:nextGameplayRandom}});
       if(result.profile!==profile)writeRaisingNativeProfile(instanceId,result.profile);

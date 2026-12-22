@@ -7,13 +7,14 @@ import {composeProductRanchGround} from '../src/championship/raising/nativeRaisi
 import {PRODUCT_RANCH_COLUMNS, PRODUCT_WAITING_ROOM_SLOT, PRODUCT_RANCH_GRID, productFitPlacement} from '../src/championship/cage/productRanchGrid.js';
 import {WAITING_ROOM_MODULE} from '../src/championship/cage/nativeRanchLayout.js';
 import {listCageDefinitions} from '../src/championship/cage/cageCatalog.js';
-import {createNativeRaisingActor, initializeNativeRaisingActor, stepNativeRaisingActor, projectNativeRaisingActor} from '../src/championship/raising/nativeRaisingActor.js';
+import {createNativeRaisingActor, initializeNativeRaisingActor, stepNativeRaisingActor, projectNativeRaisingActor, treatNativeRaisingActor} from '../src/championship/raising/nativeRaisingActor.js';
 import {nativeIndividualProfile, normalizeNativeIndividualProfile} from '../src/championship/raising/nativeIndividualProfile.js';
 import {createNativeHuntIndividual} from '../src/championship/hunt/capture/nativeHuntIndividual.js';
 import {nativeHuntSpeciesByIndex} from '../src/championship/hunt/capture/nativeHuntSources.js';
 import {createClockChannelRng} from '../src/championship/battle/battleRngChannel.js';
 import {separateNativeRaisingGroundActors} from '../src/championship/raising/nativeGroundSpacing.js';
 import {RANCH_CAGE_PROPS, RANCH_CAGE_PROP_ROUTINE, ranchCagePropUseOf, startRanchCagePropUse, callPartnerToCageProp, RANCH_CAGE_PROP_CALL_FRAMES} from '../src/championship/raising/ranchCagePropUse.js';
+import {createChampionshipStandaloneApp} from '../src/championship/app/championshipStandaloneApp.js';
 import {isCosmeticPropsMesh} from '../src/championship/presentation/ranchPhysicalSupport.js';
 import {createBagSwing, stepBagSwing, hitBagSwing, RANCH_RIVAL_SWAY, createPropSpin, hitPropSpin, stepPropSpin, cagePropLights} from '../src/championship/presentation/ranchCageProps.js';
 
@@ -146,6 +147,55 @@ test('a tap while everyone is busy is remembered: the nearest partner goes when 
   callPartnerToCageProp('cage:gym', 'bag', {ground: busy.ground, actors: busy.actors, request}); assert.ok(sleeper.propCall);
   for (let i = 0; i < RANCH_CAGE_PROP_CALL_FRAMES + 1; i++) busy.step();
   assert.equal(sleeper.propCall, null);
+});
+
+test('a remembered tap does not outlast sleep, and a sleeper does not keep the thing from a partner that can come', () => {
+  const world = ranch(4, 2), context = {ground: world.ground, actors: world.actors, request};
+  for (const a of world.actors) Object.assign(a, {state: 9, activity: null, reactionTicks: 9999});
+  const sleeper = world.actors[callPartnerToCageProp('cage:gym', 'bag', context)], other = world.actors.find(a => a !== sleeper);
+  assert.ok(sleeper.propCall); sleeper.state = 4;
+  assert.equal(callPartnerToCageProp('cage:gym', 'bag', context), other.poolSlot, 'the next tap calls the partner that is awake');
+  world.step(); assert.equal(sleeper.propCall, null); assert.ok(other.propCall);
+});
+
+test('a training that is due comes before a tap', () => {
+  const world = ranch(4, 1), [actor] = world.actors, context = {ground: world.ground, actors: world.actors, request};
+  actor.trainingPending = true;
+  assert.equal(callPartnerToCageProp('cage:gym', 'bag', context), null); assert.equal(ranchCagePropUseOf(actor), null);
+  actor.trainingPending = false;
+  assert.equal(callPartnerToCageProp('cage:gym', 'bag', context), actor.poolSlot);
+});
+
+test('a partner at the furniture takes its medicine, and the use ends', () => {
+  const world = ranch(4, 1), [partner] = world.partners, {actor} = partner, bag = RANCH_CAGE_PROPS[4].find(p => p.id === 'bag');
+  assert.ok(startRanchCagePropUse(actor, bag, {ground: world.ground, actors: world.actors, request}));
+  for (let i = 0; i < 60 * 30 && ranchCagePropUseOf(actor)?.phase !== 'USE'; i++) world.step();
+  assert.equal(actor.state, 9);
+  const profile = structuredClone(partner.profile); profile.fields['134'] = 1;
+  const result = treatNativeRaisingActor(actor, profile, 0, {foods: [], ground: world.ground, rng: {next: () => 0}});
+  assert.equal(result.applied, true); assert.equal(actor.state, 20); assert.equal(ranchCagePropUseOf(actor), null);
+  // Any other reaction still ignores it, as the original does.
+  Object.assign(actor, {state: 9, activity: null, propUse: null});
+  assert.equal(treatNativeRaisingActor(actor, profile, 0, {foods: [], ground: world.ground, rng: {next: () => 0}}).applied, false);
+});
+
+test('in the app that medicine is used up exactly once', async () => {
+  const read = p => JSON.parse(fs.readFileSync(new URL(p, R), 'utf8')), data = new Map();
+  const storage = {getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k)};
+  const create = () => createChampionshipStandaloneApp({storage, productEconomy: true, catalog: read('src/data/championship/catalogs/creature-species.r1.json'),
+    cages: read('docs/contracts/championship/raising-home-presentation.v1.json').cages, rngClock: () => ({hour: 12, minute: 34, second: 56})});
+  let app = create(); await app.newGame(); const id = app.getRaisingInstances()[0].instanceId;
+  for (let i = 0; i < 4; i++) { app.touchRaisingEgg(id); app.advanceNaturalClock({frames: 1}); }
+  for (let i = 0; i < 4; i++) app.advanceNaturalClock({frames: 120});
+  app.save(); await app.dispose();
+  const [key, json] = [...data][0], save = JSON.parse(json);
+  save.creature.nativeProfile.fields['134'] = 1; save.shop.quantities[2] = 2; data.set(key, JSON.stringify(save));
+  app = create(); await app.continueGame();
+  let at = null; for (let i = 0; i < 60 * 120 && at?.phase !== 'USE'; i++) { app.advanceNaturalClock({frames: 1}); at = app.getRaisingActorFrame(id).propUse; }
+  assert.equal(at?.phase, 'USE', 'the partner is at the furniture'); assert.equal(app.getRaisingActorFrame(id).state, 9);
+  const result = app.treatRaisingResident(id, 0); assert.equal(result.applied, true); assert.equal(result.consumed, true);
+  assert.equal(app.treatRaisingResident(id, 0).consumed, false);
+  app.save(); assert.equal(JSON.parse(data.get(key)).shop.quantities[2], 1); await app.dispose();
 });
 
 test('a partner that rides a cleaning robot is left on it, by a tap and by its own choice', () => {

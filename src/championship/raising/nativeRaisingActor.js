@@ -17,7 +17,7 @@ import {findNativeRaisingFood,nativeFoodStation} from "./nativeRaisingFood.js";
 import {applyNativeFoodFrame,applyNativeMedicine} from "./nativeRaisingCare.js";
 import {createNativeTreatmentPresentation,advanceNativeTreatmentPresentation} from './nativeRaisingTreatment.js';
 import {selectNativeIdleActivity,stepNativeActivityReaction,finishNativeActivityMovement,beginNativeActivityReaction} from './nativeRaisingActivity.js';
-import {beginRanchCagePropUse,arriveAtRanchCageProp,stepRanchCagePropUse,passRanchCagePropGap,ranchCagePropUseOf,projectRanchCagePropUse} from './ranchCagePropUse.js';
+import {beginRanchCagePropUse,arriveAtRanchCageProp,stepRanchCagePropUse,passRanchCagePropGap,passRanchCagePropCall,ranchCagePropUseOf,projectRanchCagePropUse} from './ranchCagePropUse.js';
 import {applyNativeRaisingGrowth} from './nativeRaisingGrowth.js';
 import {nativeCageConditionEffects} from './nativeRaisingOvernight.js';
 import {NATIVE_RAISING_LIFECYCLE_RULES as lifecycleRules,evaluateNativeRebirth} from './nativeRaisingLifecycle.js';
@@ -96,6 +96,7 @@ export function stepNativeRaisingActor(actor,profile,{ageDelta,rng,feeding=null,
   if(actor.state===9)actor.feedback?.animator.advanceNative(4096);
   actor.nativeFrame++;
   if(actor.tap)actor.tap.elapsed=Math.min(60,actor.tap.elapsed+1);
+  passRanchCagePropCall(actor);
   stepNativeRaisingStatusFeedback(actor,profile);
   stepNativeRaisingRecoveryStars(actor); // OVL18 02110FB0 follows the status selector
   // Greeting hold (OWNER_APPROVED_ADAPTATION 2026-10-28): the idle pose plays on,
@@ -169,8 +170,11 @@ function detachFood(actor,foods) {
 // not be replaced with this list. In particular training can consume an item
 // while its state handler ignores the command.
 export function treatNativeRaisingActor(actor,profile,kind,{foods,ground,rng,mode=1}) {
-  if(![1,2,3,4,5,16,17,18,19].includes(actor.state))return {profile,applied:false,success:null};
-  const previous=actor.state,species=nativeHuntSpeciesByIndex(actor.speciesIndex);
+  // A partner busy at its cage's furniture (CAGE_PROPS_20261222) takes its medicine like an idle one, and the use ends.
+  const atProp=ranchCagePropUseOf(actor)!==null;
+  if(!atProp&&![1,2,3,4,5,16,17,18,19].includes(actor.state))return {profile,applied:false,success:null};
+  if(atProp){actor.propUse=null;actor.activity=null;}
+  const previous=atProp?1:actor.state,species=nativeHuntSpeciesByIndex(actor.speciesIndex);
   const result=applyNativeMedicine(profile,{kind,generation:species.generation,poolSlot:actor.poolSlot,mode,rng});
   // The medicine writer runs before the previous state's exit callback.
   // Sleep still applies early-waking effects; a full eater still receives
