@@ -23,9 +23,11 @@ const scene = (map, name) => {
 const flowFor = (key, fieldId, root, d = doc(), surfaces) => createHuntLiquidFlow({ THREE, root, map: projection(key), mapKey: key, fieldId, doc: d, surfaces });
 
 test('each surface names a material that its GLB really has, once', () => {
-  assert.deepEqual(Object.keys(LIQUID_SURFACES).sort(), ['hm05', 'hm06', 'hm10', 'hm11', 'hm13', 'hm17']);
+  assert.deepEqual(Object.keys(LIQUID_SURFACES).sort(), ['hm01', 'hm05', 'hm06', 'hm10', 'hm11', 'hm13', 'hm17']);
   for (const [key, surface] of Object.entries(LIQUID_SURFACES)) {
     assert.ok(LIQUID_STYLES[surface.style], key);
+    // The painted map's GLB has no materials: the loader gives its water mesh this one.
+    if (key === 'hm01') { assert.equal(manifestOf(key).glb.meshes.filter(m => m.category === 'water' && m.node === surface.material).length, 1); continue; }
     const names = glbJson(MAPS[key].directory + manifestOf(key).glb.file).materials.map(m => m.name);
     assert.equal(names.filter(n => n === surface.material).length, 1, `${key} has exactly one "${surface.material}"`);
   }
@@ -123,4 +125,13 @@ test('the map makes the flow on its loaded scene, drives it from its own frame a
   assert.ok(map.includes('drainFlow.update({now});liquidFlow?.update({now});'));
   assert.ok(map.includes("cleanup('liquid flow',()=>liquidFlow?.dispose());"));
   assert.ok(map.includes('water:liquidFlow?.diagnostics()??null,'));
+});
+
+test('the painted meadow has no lamp: its lake is darker by night by the measured amount, and only by night', () => {
+  const night = LIQUID_SURFACES.hm01.night, deep = new THREE.Color(LIQUID_STYLES.clear.deep);
+  for (const [fieldId, want] of [['field_hm01_01', [1, 1, 1]], ['field_hm01_02', night]]) {
+    const { root, liquid } = scene(projection('hm01'), 'hm01-water'), shader = compiled(); flowFor('hm01', fieldId, root); liquid.onBeforeCompile(shader, null);
+    const got = shader.uniforms.uLiquidDeep.value;
+    for (const [i, c] of ['r', 'g', 'b'].entries()) assert.ok(Math.abs(got[c] - deep[c] * want[i]) < 1e-6, `${fieldId} ${c}`);
+  }
 });

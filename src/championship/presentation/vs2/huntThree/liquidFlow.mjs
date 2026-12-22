@@ -12,6 +12,9 @@ import { huntAmbientAllowed } from './ambientLife.mjs';
 import { mapSpaceMatrix } from './partInstances.mjs';
 
 export const LIQUID_SURFACES = Object.freeze({
+  // The lake of the painted meadow, a mesh of its own. No lamp dims a painted map: `night` is how much darker its
+  // painted lake was by night, measured on the two pictures (linear red, green, blue).
+  hm01: Object.freeze({ material: 'hm01-water', style: 'clear', night: Object.freeze([0.12, 0.26, 0.45]) }),
   hm05: Object.freeze({ material: 'Swamp water patch surface', style: 'swamp' }),
   hm06: Object.freeze({ material: 'Static water patches', style: 'sea' }),
   // The factory's shallow channel is no mesh of its own, only a colour of the painted floor: `tone` finds it.
@@ -235,7 +238,7 @@ export function createHuntLiquidFlow({ THREE, root, map, mapKey, fieldId = '', s
     for (const m of [].concat(mesh.material ?? [])) {
       const row = rows.get(m?.name), style = row?.style ?? (m?.name?.startsWith('liquid-') ? m.name.slice(7) : null);
       if (!LIQUID_STYLES[style]) continue;
-      if (!found.has(m)) found.set(m, { style, tone: row?.tone ?? null, current: row?.current ?? LIQUID_STYLES[style].current, meshes: [] });
+      if (!found.has(m)) found.set(m, { style, tone: row?.tone ?? null, current: row?.current ?? LIQUID_STYLES[style].current, night: fieldId.endsWith('_02') ? row?.night ?? null : null, meshes: [] });
       found.get(m).meshes.push(mesh);
     }
   });
@@ -250,8 +253,8 @@ export function createHuntLiquidFlow({ THREE, root, map, mapKey, fieldId = '', s
   const shore = data(shoreDistance([...found.values()].flatMap(f => liquidTriangles(THREE, f.meshes, toMap, map.s, { tone: f.tone })), { stretch: 1 / map.s }), SHORE_CELLS, THREE.RedFormat, THREE.ClampToEdgeWrapping, false);
   const buildMs = (globalThis.performance?.now?.() ?? 0) - started, time = { value: 0 }, restore = [], used = new Set();
   let patched = 0, skipped = 0, moving = false;
-  for (const [material, { style, tone, current }] of found) {
-    const look = LIQUID_STYLES[style], colour = (hex) => ({ value: new THREE.Color(hex) }), light = style === 'lava' || !fieldId.endsWith('_02') ? 1 : LIQUID_NIGHT_LIGHT; used.add(style);
+  for (const [material, { style, tone, current, night }] of found) {
+    const look = LIQUID_STYLES[style], colour = (hex) => { const c = new THREE.Color(hex); if (night) c.setRGB(c.r * night[0], c.g * night[1], c.b * night[2]); return { value: c }; }, light = style === 'lava' || !fieldId.endsWith('_02') ? 1 : LIQUID_NIGHT_LIGHT; used.add(style);
     const uniforms = {
       uLiquidNoise: { value: noise }, uLiquidShore: { value: shore }, uLiquidToMap: { value: toMap }, uLiquidSin: { value: map.s },
       uLiquidFlow: { value: new THREE.Vector4(0, current[0], current[1], light) },
