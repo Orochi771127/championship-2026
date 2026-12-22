@@ -536,6 +536,9 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
   // material is gated, so a bite can still follow a landing immediately.
   const lastField = new Map();
   const fieldLevels = { stroke: .41, sleep: .29, training: .42, bite: .32, crunch: .30, sweep: .49, pull: .52 };
+  // CAGE_PROPS_20261222: the cage furniture borrows the bank's own recordings, tuned to a small room.
+  const propSounds = { "bag-hit": ["arena", "heavy_slam", { gain: .4, playbackRate: 1.35, pitchVariance: .06 }],
+    "bag-tap": ["ranch", "training", { gain: .26, playbackRate: .9 }], drink: ["ranch", "protein", { gain: .24, playbackRate: 1.15, pitchVariance: .05 }] };
   function onFx(event) {
     const { kind, text } = event.detail ?? {};
     if (kind === "blocked" || kind === "care-failed") { sound.play("denied"); return; }
@@ -546,8 +549,16 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
         void primeGameSfxSample("arena", "heavy_slam", output);
       } else if (output) {
         void primeGameSfxGroup("ranch", output);
+        void primeGameSfxSample("arena", "heavy_slam", output);
         for (const key of ["cocoonCrack", "cocoonSpread", "cocoonShatter"]) void primeGameSfxSample("ceremony", key, output);
       }
+      return;
+    }
+    if (Object.hasOwn(propSounds, kind)) {
+      const output = sound.out?.();
+      if (!output || output.context.currentTime - (lastField.get(kind) ?? -1) < .12) return;
+      lastField.set(kind, output.context.currentTime);
+      playGameSfxSample(propSounds[kind][0], propSounds[kind][1], output, propSounds[kind][2]);
       return;
     }
     const group = resolveGameSfxPath("ranch", kind) ? "ranch" : resolveGameSfxPath("hunt", kind) ? "hunt" : null;

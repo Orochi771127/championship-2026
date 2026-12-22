@@ -24,6 +24,7 @@ import { enhanceCageObject } from './cageHd2dEnhancer.js';
 import { loadCageGroundMaps, installCageGroundMap, cageGroundWaterEdges } from './cageGroundMap.js';
 import { getCageDefinitionByModuleId } from '../cage/productCageCatalog.js';
 import { createRanchAutoCareProps } from './ranchAutoCareProps.js';
+import { createRanchCageProps } from './ranchCageProps.js';
 import { stepSceneryReveal, createRanchEquipmentCutaway, createRanchGroundContact, cageGroundGrid, sampleCageGround, ranchGroundKind, ranchWaterlinePx, RANCH_GROUND_CONTACT } from './ranchGroundContact.js';
 import { cageHd2dThemes } from './cageHd2dEnhancer.js';
 import { createSunShade, easeShade, SUN_SHADE } from './grounding/sunShade.js';
@@ -162,6 +163,9 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
   // AUTO_CARE_3D_20261103: the deployed cleaning robots and feeding towers, in this scene's depth and light.
   const autoCareProps=createRanchAutoCareProps(scene,{load:url=>loader.loadAsync(url),castShadow:renderer.shadowMap.enabled,
     groundHeight:(x,y)=>{try{return groundHeight(x,y);}catch{return 0;}}});
+  // CAGE_PROPS_20261222: the bag that swings, the lamps that come on at dusk.
+  const cageProps=createRanchCageProps(scene,{right,up,toward:direction,simple:currentQualityTier()==='saver'||softwareRenderer});
+  const instanceIdOf=p=>cagePlacements.find(c=>c.moduleId===p.moduleId&&c.slotIndex===p.slotIndex)?.instanceId??null;
 
   function createParticleSystem({count,color,size,opacity,initParticle,updateParticle}){
     const geo=new THREE.BufferGeometry();
@@ -718,6 +722,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
         let supportMesh=null;
         if(verifiedSupport.has(p.fieldId)){const meshes=supportCandidateMeshes(object);if(meshes.length!==1)throw Error('SUPPORT_INSTANCE_MESH_COUNT');supportMesh=meshes[0];}
         instances.push({object,p,shift,mixer,supportMesh,supportTriangles:verifiedSupport.get(p.fieldId),contactSheets:supportFields.get(p.fieldId)?.supportSheets??null});
+        cageProps.attach(object,{instanceId:instanceIdOf(p)});
       }
     }
       cm07Ambient=createCm07Ambient(instances.filter(i=>i.p.fieldId==='field_cm07_01').map(i=>i.object));
@@ -1037,7 +1042,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
   }
 
   let wasHidden=false;
-  function render({bounds,actors,food,waste,covered=false,deltaMS=0,autoCare=null}) {
+  function render({bounds,actors,food,waste,covered=false,deltaMS=0,autoCare=null,propUses=[]}) {
     if(disposed||lost){groundShadows.reset();selectionRing.reset();castShadows.reset();for(const item of sprites.values())if(!item.sprite.destroyed)item.sprite.renderable=true;canvas.style.visibility='hidden';return false;}
     const storyCovering=frames>0&&Boolean(globalThis.document?.querySelector?.('.cm-vn:not([hidden]), .cm-story-map:not([hidden])'));
     if(document.hidden||storyCovering){wasHidden=true;return true;}
@@ -1127,6 +1132,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     for(const [id,sprite] of waste??[]){const key='waste:'+id;syncSprite(key,sprite,sprite,bounds,pixelScale);
       syncCareGround(key,{shadow:sprite.careShadow,root:sprite,groundShadowEllipses:sprite.groundShadowEllipses},bounds,pixelScale,castEnabled);}
     autoCareProps.sync(autoCare,{time:prefersReducedMotion()?0:sceneClock,visible:!covered});
+    cageProps.update({uses:propUses,seconds:deltaSec,period:document.body?.dataset?.dayPeriod??null,still:prefersReducedMotion(),covered});
     for(const [key,item] of sprites){if(!item.seen){item.mesh.visible=false;item.upperMesh.visible=false;if(item.sprite.destroyed){disposeSpriteItem(item);sprites.delete(key);}else item.sprite.renderable=true;}}
     const usedMaps=new Set([...sprites.values()].map(item=>item.mesh.material.map));
     for(const [source,entry] of textures)if(!usedMaps.has(entry.texture)){
@@ -1150,6 +1156,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     mark('animatedInstances',instances.filter(i=>i.mixer&&i.object.visible).length);
     mark('textureCount',renderer.info.memory.textures);
     {const g=groundTouch.diagnostics();mark('groundContact',`${g.kinds.water}/${g.kinds.grass}/${g.kinds.sand}/${g.kinds.snow}`);}
+    {const d=cageProps.diagnostics();mark('cageProps',`${d.cages}/${d.glow.toFixed(1)}/${d.bagAngle.toFixed(2)}`);}
     mark('sunShade',sunShade?.ready?shown.filter(i=>(i.shade??0)>.05).length:'off');
     mark('viewPitch',view.pitch);mark('plinthEdges',plinth?.edges??0);
     mark('passageAppearance','invisible');mark('navigationConnections',connections?.length??0);mark('passageThresholds',plinth?.thresholds??0);mark('waterfalls',plinth?.waterfalls??0);
@@ -1157,7 +1164,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
   }
   function dispose(){
     if(disposed)return;qualityObserver?.disconnect();globalThis.removeEventListener?.('cm-ui-zoom',markPixelRatioStale);disposed=true;groundShadows.dispose();selectionRing.dispose();groundTouch.dispose();sunShade?.dispose();bloodlineRings.dispose();gradeAuras.dispose();for(const [id] of starLights)ranchStarLight(id,null);starTexture?.dispose();castShadows.dispose();autoCareProps.dispose();plinth?.dispose();plinth=null;supportOwnerResolver?.dispose();supportOwnerResolver=null;
-    cm07Ambient?.dispose();cm07Ambient=null;
+    cm07Ambient?.dispose();cm07Ambient=null;cageProps.dispose();
     lavaMaterials.clear();dynamicShaders.clear();smokeNodes.length=0;
     for(const material of authoredDepthMaterials)material.dispose();authoredDepthMaterials.clear();
     for(const ps of dynamicParticles)ps.dispose();dynamicParticles.length=0;
@@ -1248,6 +1255,8 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     }
     return {x:best.x,y:best.y};
   }
-  return {render,dispose,groundHeight,pickGroundNative,getDiagnostics:()=>({groundTouch:groundTouch.diagnostics(),autoCare:autoCareProps.diagnostics(),selectionRings:selectionRing.diagnostics(),bloodlineRings:bloodlineRings.diagnostics(),gradeAuras:gradeAuras.diagnostics(),starLights:[...starLights].filter(([,s])=>s.visible).map(([id,s])=>({id,opacity:s.material.opacity})),spriteDiagnostics:[...sprites].filter(([key,item])=>item.mesh.visible||item.upperMesh.visible).map(([key,item])=>({key,partition:item.partition,companionId:item.upperMesh.id,physicalSupport:item.physicalSupport,screenQuad:item.screenQuad,worldCenter:item.mesh.position.toArray(),worldScale:item.mesh.scale.toArray(),projectionError:item.projectionError,envelopeNativeExtent:item.envelopeNativeExtent??null,supportStatus:item.supportStatus??'NATIVE_ORIGIN',depthTest:item.mesh.material.depthTest,depthWrite:item.mesh.material.depthWrite})),mode:'TRUE_3D_FIXED_CAMERA_2D_ACTORS',passageAppearance:'invisible',navigationConnections:connections?.length??0,frames,lastRenderMs,models:models.size,groundMaps:groundMaps.size,groundMapsHooked,textureCap,animatedInstances:instances.filter(i=>i.mixer).length,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,memory:{...renderer.info.memory},lost}),groundContact,contactHeight};
+  /** Furniture under a tap (the gym's bag), from the tap's native ground point. */
+  function tapCageProp(point){return disposed?null:cageProps.tap(ranchNativeToWorld(point.x,point.y,0),{still:prefersReducedMotion()});}
+  return {render,dispose,groundHeight,pickGroundNative,tapCageProp,getDiagnostics:()=>({groundTouch:groundTouch.diagnostics(),autoCare:autoCareProps.diagnostics(),selectionRings:selectionRing.diagnostics(),bloodlineRings:bloodlineRings.diagnostics(),gradeAuras:gradeAuras.diagnostics(),starLights:[...starLights].filter(([,s])=>s.visible).map(([id,s])=>({id,opacity:s.material.opacity})),spriteDiagnostics:[...sprites].filter(([key,item])=>item.mesh.visible||item.upperMesh.visible).map(([key,item])=>({key,partition:item.partition,companionId:item.upperMesh.id,physicalSupport:item.physicalSupport,screenQuad:item.screenQuad,worldCenter:item.mesh.position.toArray(),worldScale:item.mesh.scale.toArray(),projectionError:item.projectionError,envelopeNativeExtent:item.envelopeNativeExtent??null,supportStatus:item.supportStatus??'NATIVE_ORIGIN',depthTest:item.mesh.material.depthTest,depthWrite:item.mesh.material.depthWrite})),mode:'TRUE_3D_FIXED_CAMERA_2D_ACTORS',passageAppearance:'invisible',navigationConnections:connections?.length??0,frames,lastRenderMs,models:models.size,groundMaps:groundMaps.size,groundMapsHooked,textureCap,animatedInstances:instances.filter(i=>i.mixer).length,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,memory:{...renderer.info.memory},lost}),groundContact,contactHeight};
 }
 

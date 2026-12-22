@@ -94,7 +94,7 @@ export const CAGE_GROUND_FRAGMENT = groundFragment('cageGroundColor');
 const GYM_GROUND_FRAGMENT = groundFragment(
   'mix( vec3( 0.086, 0.115, 0.148 ), vec3( 0.38, 0.127, 0.078 ), min( 1.0, cageGroundColor.r * 1.68 ) )'
 );
-const GYM_MATERIALS = new Set(['field_cm05_01-runtime-static-baked', 'field_cm34_01-refined-baked']);
+const GYM_MATERIALS = new Set(['field_cm05_01-runtime-static-baked']);
 
 // The 10/06 showcase sea (cs-sea material): colour ramp 0.08,0.5,0.6 -> 0.015,0.14,0.42
 // over h 0.5..0.95; wave bands along the master's X at 44 rad per unit, distorted by

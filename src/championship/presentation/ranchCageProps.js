@@ -1,0 +1,286 @@
+// Living furniture of a ranch cage (Owner 2026-12-22, CAGE_PROPS_20261222): the small gym's punching bag swings
+// when a partner's blow lands, the water dispenser bubbles when one drinks, and every lamp lights its floor from
+// dusk to dawn. The models mark their parts themselves (scripts/build-cage-batch1-maps.py): node extras
+// `cageProp` 'bag' | 'glow', `cageLights` and `cageWater`. Any cage built that way gets the same life, with no list here.
+//
+// Drawing only, driven by the ranch scene's render(): no ticker, no timer, no gameplay. Everything is made once per
+// cage and reused; partners' uses arrive as plain rows from raising/ranchCagePropUse.js.
+import * as THREE from '../../../node_modules/three/build/three.module.js';
+
+export const RANCH_BAG_SWING = Object.freeze({ omega: 4.3, damping: .12, impulse: 1.2, limit: .245, hold: .055, squash: .09 });
+const GLOW = Object.freeze({ MORNING: .22, DUSK: .62, NIGHT: 1 });
+/** How brightly a cage's lamps burn in a day period (0 by day). */
+export const ranchCageGlow = period => GLOW[period] ?? 0;
+
+export const createBagSwing = () => ({ angle: 0, speed: 0, hold: 0, pending: 0, squash: 0, twist: 0, twistSpeed: 0 });
+/** A blow from the left pushes right (direction 1), and the other way round. */
+export function hitBagSwing(swing, direction) {
+  swing.hold = RANCH_BAG_SWING.hold; swing.pending = Math.sign(direction) || 1; swing.squash = 1;
+}
+/** A finger's push: no hold, a third of a blow. */
+export function nudgeBagSwing(swing, direction) { swing.speed += (Math.sign(direction) || 1) * RANCH_BAG_SWING.impulse * .34; swing.squash = Math.max(swing.squash, .4); }
+/** A damped pendulum in small fixed steps, so a slow frame never throws the bag. */
+export function stepBagSwing(swing, seconds) {
+  let left = Math.min(.1, Math.max(0, seconds));
+  const { omega, damping, impulse, limit } = RANCH_BAG_SWING;
+  while (left > 1e-6) {
+    const dt = Math.min(1 / 120, left); left -= dt;
+    // The bag gives for a moment under the blow before it flies: the weight of the hit.
+    if (swing.hold > 0) { swing.hold -= dt; if (swing.hold <= 0 && swing.pending) { swing.speed += impulse * swing.pending; swing.twistSpeed += 1.6 * swing.pending; swing.pending = 0; } continue; }
+    swing.speed += (-omega * omega * Math.sin(swing.angle) - 2 * damping * omega * swing.speed) * dt;
+    swing.angle += swing.speed * dt;
+    if (Math.abs(swing.angle) > limit) { swing.angle = Math.sign(swing.angle) * limit; swing.speed *= -.25; }
+    swing.twistSpeed += (-9 * swing.twist - 1.5 * swing.twistSpeed) * dt; swing.twist += swing.twistSpeed * dt;
+    swing.squash = Math.max(0, swing.squash - dt * 5.5);
+  }
+  return swing;
+}
+
+/** The lamps of a cage: nine numbers each (scripts/build-cage-batch1-maps.py). */
+export function cagePropLights(flat) {
+  const lights = [];
+  if (Array.isArray(flat)) for (let i = 0; i + 8 < flat.length; i += 9) {
+    const [x, z, radius, strength, height, halo, r, g, b] = flat.slice(i, i + 9);
+    if ([x, z, radius, strength, height, halo, r, g, b].every(Number.isFinite)) lights.push({ x, z, radius, strength, height, halo, color: [r, g, b] });
+  }
+  return lights;
+}
+
+function softTexture() {
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 64;
+  const g = canvas.getContext('2d'), fall = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  for (const [at, a] of [[0, 1], [.18, .8], [.42, .4], [.7, .12], [1, 0]]) fall.addColorStop(at, `rgba(255,255,255,${a})`);
+  g.fillStyle = fall; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(canvas);
+}
+// A blow in the partners' own pixel drawing: a 15 x 15 star with a white heart.
+function starTexture() {
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 15;
+  const g = canvas.getContext('2d'), dot = (x, y, c) => { g.fillStyle = c; g.fillRect(7 + x, 7 + y, 1, 1); };
+  for (let i = 1; i <= 7; i++) for (const [x, y] of [[i, 0], [-i, 0], [0, i], [0, -i]]) dot(x, y, i > 5 ? '#ff9a3c' : '#ffd95a');
+  for (let i = 1; i <= 4; i++) for (const [x, y] of [[i, i], [-i, i], [i, -i], [-i, -i]]) dot(x, y, i > 3 ? '#ff9a3c' : '#ffd95a');
+  for (let x = -2; x <= 2; x++) for (let y = -2; y <= 2; y++) if (Math.abs(x) + Math.abs(y) < 4) dot(x, y, '#ffffff');
+  for (const [x, y] of [[3, 1], [3, -1], [-3, 1], [-3, -1], [1, 3], [-1, 3], [1, -3], [-1, -3]]) dot(x, y, '#ffffff');
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.magFilter = texture.minFilter = THREE.NearestFilter; texture.generateMipmaps = false; texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+/** The cage's own floor, as flat triangles [[x, z] x 3]: light falls on it and never on the open air beside it. */
+function floorTriangles(object) {
+  const out = [], v = [0, 1, 2].map(() => new THREE.Vector3());
+  object.updateWorldMatrix(true, true);
+  const inverse = object.matrixWorld.clone().invert();
+  object.traverse(o => {
+    if (!o.isMesh || !o.name.endsWith('-runtime-static')) return;
+    const p = o.geometry.attributes.position, index = o.geometry.index, matrix = inverse.clone().multiply(o.matrixWorld);
+    for (let i = 0; i < (index?.count ?? p.count); i += 3) {
+      v.forEach((q, k) => q.fromBufferAttribute(p, index ? index.getX(i + k) : i + k).applyMatrix4(matrix));
+      if (v.every(q => q.y > -.02)) out.push(v.map(q => [q.x, q.z]));
+    }
+  });
+  return out;
+}
+/** A triangle cut to the square round a lamp. */
+export function clipToSquare(polygon, x, z, r) {
+  let out = polygon;
+  for (const [axis, sign, edge] of [[0, 1, x + r], [0, -1, -(x - r)], [1, 1, z + r], [1, -1, -(z - r)]]) {
+    const inside = p => p[axis] * sign <= edge, next = [];
+    out.forEach((p, i) => {
+      const q = out[(i + 1) % out.length];
+      if (inside(p)) next.push(p);
+      if (inside(p) !== inside(q)) { const t = (edge * sign - p[axis]) / (q[axis] - p[axis]); next.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+    });
+    out = next; if (!out.length) break;
+  }
+  return out;
+}
+// Lamp colours are added to a floor that the night tint then turns blue: they start deeper than they should look.
+const deep = (color, strength) => color.map(c => Math.pow(c, 1.6) * strength);
+
+/** One additive mesh with every floor pool and halo of a cage: one draw call. */
+function lampMesh(lights, floor, material, { right, up, toward }) {
+  const position = [], uv = [], color = [], index = [];
+  const quad = (centre, a, b, tint) => {
+    const n = position.length / 3;
+    for (const [s, t] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      position.push(centre[0] + a.x * s + b.x * t, centre[1] + a.y * s + b.y * t, centre[2] + a.z * s + b.z * t);
+      uv.push((s + 1) / 2, (t + 1) / 2); color.push(...tint);
+    }
+    index.push(n, n + 1, n + 2, n, n + 2, n + 3);
+  };
+  for (const l of lights) {
+    // Above thin floor sheets (.06), below a partner's ankles; the depth test keeps it off furniture and partners.
+    const tint = deep(l.color, l.strength * .4);
+    for (const triangle of floor) {
+      const cut = clipToSquare(triangle, l.x, l.z, l.radius), n = position.length / 3;
+      for (const [x, z] of cut) { position.push(x, .066, z); uv.push(.5 + (x - l.x) / l.radius / 2, .5 + (z - l.z) / l.radius / 2); color.push(...tint); }
+      for (let i = 2; i < cut.length; i++) index.push(n, n + i - 1, n + i);
+    }
+    if (l.halo > 0) {
+      const size = l.halo * .62;
+      quad([l.x + toward.x * .35, l.height + toward.y * .35, l.z + toward.z * .35], right.clone().multiplyScalar(size), up.clone().multiplyScalar(size), deep(l.color, l.strength * .42));
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
+  geometry.setIndex(index);
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'cage-lamp-light'; mesh.renderOrder = 4; mesh.visible = false; mesh.castShadow = mesh.receiveShadow = false;
+  return mesh;
+}
+
+const PARTICLES = 14;
+export function createRanchCageProps(scene, { right, up, toward, simple = false } = {}) {
+  const cages = [], glowMaterials = new Set(), seen = new Map(), owned = new Set();
+  let lampMaterial = null, star = null, particles = null, glow = null, disposed = false;
+  const at = new THREE.Vector3(), ray = new THREE.Ray(), box = new THREE.Box3();
+
+  /** Read one placed cage: its bag, its glowing parts and its lamps. */
+  function attach(object, placement) {
+    let bag = null, lights = [], water = null;
+    object.traverse(o => {
+      // Lamp shades and floor-level rims would add a shadow draw each for a shadow nobody can see.
+      if (o.isMesh && (o.userData?.cageProp === 'glow' || o.parent?.userData?.cageProp === 'glow' || /-set-props-rim-joint/.test(`${o.name} ${o.parent?.name}`))) o.castShadow = false;
+      if (o.userData?.cageProp === 'bag') bag = o;
+      if (o.userData?.cageProp === 'glow') o.traverse(m => { for (const material of [].concat(m.material ?? [])) glowMaterials.add(material); });
+      if (o.userData?.cageLights) lights = cagePropLights(o.userData.cageLights);
+      if (Array.isArray(o.userData?.cageWater)) water = o.userData.cageWater;
+    });
+    if (!bag && !lights.length) return;
+    const cage = { object, placement, water, bag, swing: bag ? createBagSwing() : null, lamp: null };
+    if (lights.length) {
+      if (!lampMaterial) {
+        const map = softTexture(); owned.add(map);
+        lampMaterial = new THREE.MeshBasicMaterial({ map, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide });
+        owned.add(lampMaterial);
+      }
+      cage.lamp = lampMesh(lights, floorTriangles(object), lampMaterial, { right, up, toward }); owned.add(cage.lamp.geometry); object.add(cage.lamp);
+    }
+    cages.push(cage);
+  }
+
+  function impactSprites() {
+    if (star) return;
+    const map = starTexture(); owned.add(map);
+    const material = new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }); owned.add(material);
+    star = new THREE.Sprite(material); star.visible = false; star.renderOrder = 9; star.userData.life = 0; scene.add(star);
+    const geometry = new THREE.BufferGeometry(), rows = new Float32Array(PARTICLES * 3).fill(-999);
+    geometry.setAttribute('position', new THREE.BufferAttribute(rows, 3));
+    const dots = new THREE.PointsMaterial({ color: 0xffe9c4, size: 3, sizeAttenuation: false, transparent: true, depthWrite: false, toneMapped: false });
+    owned.add(geometry); owned.add(dots);
+    particles = { points: new THREE.Points(geometry, dots), rows, items: Array.from({ length: PARTICLES }, () => ({ life: 0 })), next: 0 };
+    particles.points.frustumCulled = false; particles.points.visible = false; particles.points.renderOrder = 8; scene.add(particles.points);
+  }
+  function emit(count, make) {
+    for (let i = 0; i < count; i++) { Object.assign(particles.items[particles.next], make(i)); particles.next = (particles.next + 1) % PARTICLES; }
+  }
+
+  function strike(cage, use) {
+    const direction = use.face ? 1 : -1;
+    hitBagSwing(cage.swing, direction);
+    if (simple) return;
+    impactSprites();
+    // Where the glove meets the leather: the near side of the bag, chest high.
+    cage.bag.getWorldPosition(at);
+    at.addScaledVector(right, -direction * .24).addScaledVector(toward, .5); at.y -= 1.12;
+    star.position.copy(at); star.userData.life = 1; star.material.rotation = (use.hits % 2) * .4;
+    particles.points.material.color.setHex(0xffe9c4);
+    // Chips fly out round the blow, fast and then dragging, each on its own way.
+    emit(8, i => {
+      const angle = i / 8 * Math.PI * 2 + (use.hits % 3) * .3, speed = 3.1 + (i * 5 % 3) * .9, side = Math.cos(angle) * speed;
+      return { life: .2 + (i * 3 % 4) * .035, x: at.x, y: at.y, z: at.z, vx: right.x * side, vz: right.z * side, vy: Math.sin(angle) * speed * .8 + .4, g: 3, drag: 6 };
+    });
+  }
+  function bubbles(cage) {
+    if (simple) return;
+    impactSprites();
+    const [x, y, z] = cage.water, point = at.set(x, y, z).add(cage.object.position);
+    particles.points.material.color.setHex(0xd9f6ff);
+    emit(5, i => ({ life: .8 + i * .07, x: point.x + right.x * (i - 2) * .045, y: point.y + i * .03, z: point.z + right.z * (i - 2) * .045, vx: 0, vz: 0, vy: .34 + (i % 2) * .1, g: 0, drag: 0 }));
+  }
+
+  function stepImpacts(seconds) {
+    if (!star) return;
+    star.userData.life = Math.max(0, star.userData.life - seconds * 6.2);
+    const k = star.userData.life; star.visible = k > 0;
+    if (k > 0) { star.scale.setScalar(.42 + (1 - k) * (1 - k) * .55); star.material.opacity = Math.min(1, k * 1.8); }
+    let alive = false;
+    particles.items.forEach((p, i) => {
+      if (p.life > 0) { const keep = Math.exp(-p.drag * seconds); p.life -= seconds; p.vx *= keep; p.vz *= keep; p.vy = p.vy * keep - p.g * seconds; p.x += p.vx * seconds; p.y += p.vy * seconds; p.z += p.vz * seconds; }
+      const on = p.life > 0; alive ||= on;
+      particles.rows[i * 3] = on ? p.x : -999; particles.rows[i * 3 + 1] = on ? p.y : -999; particles.rows[i * 3 + 2] = on ? p.z : -999;
+    });
+    if (alive || particles.points.visible) particles.points.geometry.attributes.position.needsUpdate = true;
+    particles.points.visible = alive;
+  }
+
+  function setGlow(value) {
+    if (glow === value) return;
+    glow = value;
+    for (const material of glowMaterials) material.emissiveIntensity = .55 + 2.5 * value;
+    if (lampMaterial) lampMaterial.opacity = value;
+    for (const cage of cages) if (cage.lamp) cage.lamp.visible = value > .01;
+  }
+
+  return {
+    attach,
+    /** The bag under a tap: `ground` is where the tap meets height 0 in world space. The bag gets a light push. */
+    tap(ground, { still = false } = {}) {
+      if (disposed) return null;
+      ray.direction.copy(toward).negate().normalize(); ray.origin.set(ground.x, ground.y ?? 0, ground.z).addScaledVector(toward, 60);
+      for (const cage of cages) {
+        if (!cage.bag || !cage.object.visible || !cage.placement.instanceId) continue;
+        // A fingertip is wider than a bag at phone size.
+        if (!ray.intersectsBox(box.setFromObject(cage.bag).expandByScalar(.3))) continue;
+        cage.bag.getWorldPosition(at);
+        if (!still) nudgeBagSwing(cage.swing, (at.x - ground.x) * right.x + (at.z - ground.z) * right.z);
+        return { instanceId: cage.placement.instanceId, prop: 'bag' };
+      }
+      return null;
+    },
+    /** `uses`: [{id, instanceId, prop, kind, phase, face, hits}]. */
+    update({ uses = [], seconds = 0, period = null, still = false, covered = false } = {}) {
+      if (disposed || !cages.length) return;
+      const target = ranchCageGlow(period);
+      // Lamps come on over about two seconds, like the ranch's own evening tint.
+      setGlow(glow === null || still ? target : Math.abs(target - glow) < .01 ? target : glow + Math.sign(target - glow) * Math.min(Math.abs(target - glow), seconds * .5));
+      const present = new Set();
+      for (const use of uses) {
+        present.add(use.id);
+        const before = seen.get(use.id), key = `${use.instanceId}/${use.prop}`;
+        // The first look at a use only sets the count: opening the ranch never replays a blow.
+        if (use.phase === 'USE' && before?.key === key && use.hits > before.hits && !covered) {
+          const cage = cages.find(c => c.placement.instanceId === use.instanceId);
+          if (cage?.object.visible && !still) {
+            if (use.kind === 'BAG' && cage.bag) strike(cage, use);
+            else if (use.kind === 'DRINK' && cage.water) bubbles(cage);
+          }
+        }
+        seen.set(use.id, { key, hits: use.hits });
+      }
+      for (const id of seen.keys()) if (!present.has(id)) seen.delete(id);
+      for (const cage of cages) {
+        if (!cage.bag) continue;
+        const s = cage.swing;
+        if (still) { s.angle = s.speed = s.twist = s.twistSpeed = s.squash = s.hold = s.pending = 0; }
+        else if (s.angle || s.speed || s.hold > 0 || s.squash) stepBagSwing(s, seconds);
+        if (Math.abs(s.angle) < .0004 && Math.abs(s.speed) < .002 && s.hold <= 0) { s.angle = 0; s.speed = 0; }
+        cage.bag.rotation.set(0, s.twist * .35, s.angle);
+        const give = s.squash * s.squash * RANCH_BAG_SWING.squash;
+        cage.bag.scale.set(1 - give, 1 + give * .35, 1 + give * .5);
+      }
+      stepImpacts(seconds);
+    },
+    diagnostics: () => ({ cages: cages.length, glow: glow ?? 0, bagAngle: Math.max(0, ...cages.map(c => Math.abs(c.swing?.angle ?? 0))) }),
+    dispose() {
+      if (disposed) return; disposed = true;
+      for (const cage of cages) cage.lamp?.removeFromParent();
+      star?.removeFromParent(); particles?.points.removeFromParent();
+      for (const item of owned) item.dispose();
+      owned.clear(); cages.length = 0; seen.clear(); glowMaterials.clear();
+    }
+  };
+}

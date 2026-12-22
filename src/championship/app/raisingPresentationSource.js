@@ -356,6 +356,8 @@ export function createRaisingPresentationSource(app) {
     panTutorial(input){return app.panInteractiveTutorial?.(input)??false;},
     cleanFood(input) {const result=app.cleanRaisingFood?.(input)??false;publish();return result;},
     placeFood(input) {const result=app.placeRaisingFood?.(input)??{ok:false,reason:"UNAVAILABLE"};publish();return result;},
+    /** The player tapped a cage's furniture: a free partner of that cage goes to use it (CAGE_PROPS_20261222). */
+    callToCageProp(instanceId,prop){return app.callRaisingPartnerToProp?.(instanceId,prop)??false;},
     touchPartner(creatureId){return app.touchRaisingPartner?.(creatureId)??null;},
     /** A battery for a running ranch machine (+1 hour, one core from the bag; AUTO_CARE_3D_20261103). */
     deployCore(coreId,instanceId){const result=app.gachaDeployCore?.(coreId,instanceId)??{ok:false,reason:"UNAVAILABLE"};publish();return result;},

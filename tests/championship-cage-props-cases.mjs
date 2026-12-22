@@ -1,0 +1,169 @@
+// CAGE_PROPS_20261222 (Owner 2026-12-22: 「小健身房的沙包是可以打擊的然後會動」): partners use their cage's
+// furniture, the bag swings when a blow lands, and the two rebuilt cages keep their walk data and support plane.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {composeProductRanchGround} from '../src/championship/raising/nativeRaisingRanchRing.js';
+import {PRODUCT_WAITING_ROOM_SLOT, PRODUCT_RANCH_GRID, legacyGrid100SlotToWorld as W} from '../src/championship/cage/productRanchGrid.js';
+import {WAITING_ROOM_MODULE} from '../src/championship/cage/nativeRanchLayout.js';
+import {listCageDefinitions} from '../src/championship/cage/cageCatalog.js';
+import {createNativeRaisingActor, initializeNativeRaisingActor, stepNativeRaisingActor, projectNativeRaisingActor, beginNativeRaisingStroke, holdNativeRaisingActorForGreeting} from '../src/championship/raising/nativeRaisingActor.js';
+import {nativeIndividualProfile, normalizeNativeIndividualProfile} from '../src/championship/raising/nativeIndividualProfile.js';
+import {createNativeHuntIndividual} from '../src/championship/hunt/capture/nativeHuntIndividual.js';
+import {nativeHuntSpeciesByIndex} from '../src/championship/hunt/capture/nativeHuntSources.js';
+import {createClockChannelRng} from '../src/championship/battle/battleRngChannel.js';
+import {separateNativeRaisingGroundActors} from '../src/championship/raising/nativeGroundSpacing.js';
+import {RANCH_CAGE_PROPS, RANCH_CAGE_PROP_ROUTINE, ranchCagePropUseOf, startRanchCagePropUse, callPartnerToCageProp} from '../src/championship/raising/ranchCagePropUse.js';
+import {isCosmeticPropsMesh} from '../src/championship/presentation/ranchPhysicalSupport.js';
+import {stepBagSwing, createBagSwing, hitBagSwing, nudgeBagSwing, cagePropLights, ranchCageGlow, RANCH_BAG_SWING} from '../src/championship/presentation/ranchCageProps.js';
+
+const Q = 4096, R = new URL('../', import.meta.url);
+const ground = composeProductRanchGround({layoutVersion: PRODUCT_RANCH_GRID, unlockedSlots: Array.from({length: 100}, (_, i) => i),
+  placements: [{moduleId: WAITING_ROOM_MODULE, slotIndex: PRODUCT_WAITING_ROOM_SLOT, instanceId: 'cage:waiting'},
+    {moduleId: listCageDefinitions()[30].moduleId, slotIndex: W(10), instanceId: 'cage:gym'}]});
+
+function ranch(cage, count, {avoid = true, tired = false} = {}) {
+  const rng = createClockChannelRng({hour: 11, minute: 37, second: 0}), placement = ground.placement(cage), origin = ground.origin(cage);
+  const spots = [];
+  for (let y = 0; y < 25; y++) for (let x = 0; x < 30; x++) {
+    const at = [origin[0] + x * 8 + 4, origin[1] + y * 8 + 4];
+    if (ground.readTerrain(at[0] >> 3, at[1] >> 3) !== 1 && ground.cageAt(...at)?.instanceId === cage) spots.push(at);
+  }
+  const partners = Array.from({length: count}, (_, slot) => {
+    let profile = structuredClone(nativeIndividualProfile(createNativeHuntIndividual({species: nativeHuntSpeciesByIndex(120), rng})));
+    Object.assign(profile.fields, {'014': placement.definitionIndex, '008': 20, '00c': tired ? 9999 : 0, '01c': 0, '18c': 100});
+    profile = normalizeNativeIndividualProfile(profile);
+    const actor = createNativeRaisingActor(profile, slot); actor.cageInstanceId = cage;
+    const at = spots[Math.floor((slot + .5) / count * spots.length)];
+    initializeNativeRaisingActor(actor, profile, [at[0] * Q, at[1] * Q, 0], placement.definitionIndex, rng);
+    return {actor, profile};
+  });
+  const actors = partners.map(p => p.actor);
+  return {partners, actors, origin, step() {
+    for (const p of partners) {
+      const result = stepNativeRaisingActor(p.actor, p.profile, {ageDelta: 0, rng, feeding: {ground, foods: [], signals: new Map(), actors, ranchAvoidance: avoid}});
+      if (result.changed) p.profile = result.profile;
+    }
+    separateNativeRaisingGroundActors(actors, ground);
+  }};
+}
+
+test('every station is walkable floor of its own cage and reachable from everywhere in it', () => {
+  for (const [definition, cage] of [[30, 'cage:gym'], [35, 'cage:waiting']]) {
+    const origin = ground.origin(cage);
+    for (const prop of RANCH_CAGE_PROPS[definition]) for (const s of prop.stations) {
+      const at = [origin[0] + s.x, origin[1] + s.y];
+      assert.notEqual(ground.readTerrain(Math.floor(at[0] / 8), Math.floor(at[1] / 8)), 1, `${prop.id} stands on a wall`);
+      assert.equal(ground.cageAt(...at)?.instanceId, cage);
+      let from = 0;
+      for (let y = 4; y < 200; y += 8) for (let x = 4; x < 240; x += 8) {
+        const p = [origin[0] + x, origin[1] + y];
+        if (ground.cageAt(...p)?.instanceId !== cage || ground.readTerrain(p[0] >> 3, p[1] >> 3) === 1) continue;
+        from++; assert.ok(ground.navigation.reachable(p, at), `${prop.id} cannot be reached from ${x},${y}`);
+      }
+      assert.ok(from > 20);
+    }
+  }
+});
+
+test('a partner in the small gym walks to the bag, faces it and lands three blows', () => {
+  const world = ranch('cage:gym', 1), [{actor}] = world.partners;
+  let hits = 0, visits = 0, was = null;
+  for (let frame = 0; frame < 60 * 90; frame++) {
+    world.step();
+    const use = projectNativeRaisingActor(actor).propUse ?? null;
+    if (use?.phase === 'USE' && was?.phase !== 'USE') visits++;
+    if (use?.phase === 'USE') {
+      if (use.hits > (was?.hits ?? 0)) {
+        hits++;
+        assert.equal(actor.sequenceId, 7, 'the blow lands on the attack drawing');
+        const x = actor.positionQ12[0] / Q - world.origin[0];
+        assert.equal(actor.flipBits, x < 52 ? 1 : 0, 'the partner faces the bag');
+      }
+      assert.ok(use.hits <= RANCH_CAGE_PROP_ROUTINE.BAG.repeats);
+    }
+    was = use;
+  }
+  assert.ok(visits >= 2 && visits <= 12, `visits in 90 s: ${visits}`);
+  assert.ok(hits >= visits * 3 - 3, `${hits} blows in ${visits} visits`);
+});
+
+test('nobody rests on the logo in the middle of the waiting room', () => {
+  for (const {id, stations} of RANCH_CAGE_PROPS[35]) for (const s of stations)
+    assert.ok(s.x < 60 || s.x > 180 || s.y < 76 || s.y > 146, `${id} covers the logo`);
+});
+
+test('partners in the waiting room rest and drink, one at each place', () => {
+  const world = ranch('cage:waiting', 6), kinds = new Set();
+  for (let frame = 0; frame < 60 * 60; frame++) {
+    world.step();
+    const seen = new Set();
+    for (const actor of world.actors) {
+      const use = ranchCagePropUseOf(actor);
+      if (!use) continue;
+      assert.ok(!seen.has(use.prop), `two partners at ${use.prop}`); seen.add(use.prop);
+      if (use.phase === 'USE') kinds.add(use.kind);
+    }
+  }
+  assert.deepEqual([...kinds].sort(), ['DRINK', 'REST']);
+});
+
+test('a tired partner leaves the bag alone, and the original board never uses furniture', () => {
+  const tired = ranch('cage:gym', 1, {tired: true}), plain = ranch('cage:gym', 1, {avoid: false});
+  for (let frame = 0; frame < 60 * 40; frame++) { tired.step(); plain.step();
+    assert.equal(ranchCagePropUseOf(tired.actors[0]), null); assert.equal(plain.actors[0].propUse ?? null, null); }
+});
+
+test('a stroke ends the use at once and frees the place; a greeting does not break it', () => {
+  const world = ranch('cage:gym', 2), [a, b] = world.partners;
+  const request = (actor, id) => { actor.sequenceId = id; };
+  assert.ok(startRanchCagePropUse(a.actor, RANCH_CAGE_PROPS[30][0], {ground, actors: world.actors, request}));
+  assert.equal(startRanchCagePropUse(b.actor, RANCH_CAGE_PROPS[30][0], {ground, actors: world.actors, request}), false, 'one at a time');
+  assert.equal(holdNativeRaisingActorForGreeting(a.actor, b.actor.positionQ12, 30), false);
+  assert.ok(beginNativeRaisingStroke(a.actor, a.profile, {foods: [], rng: {next: () => 0}}));
+  assert.equal(ranchCagePropUseOf(a.actor), null);
+  assert.equal(projectNativeRaisingActor(a.actor).propUse, null);
+  assert.ok(startRanchCagePropUse(b.actor, RANCH_CAGE_PROPS[30][0], {ground, actors: world.actors, request}));
+});
+
+test('a tap on the bag calls the nearest free partner of that cage, one at a time', () => {
+  const world = ranch('cage:gym', 2), context = {ground, actors: world.actors, request: (actor, id) => { actor.sequenceId = id; }};
+  assert.equal(callPartnerToCageProp('cage:waiting', 'bag', context), null, 'the waiting room has no bag');
+  const slot = callPartnerToCageProp('cage:gym', 'bag', context);
+  assert.ok(ranchCagePropUseOf(world.actors[slot]));
+  assert.equal(callPartnerToCageProp('cage:gym', 'bag', context), null, 'the bag is taken');
+  let hits = 0;
+  for (let frame = 0; frame < 60 * 15 && hits < 3; frame++) { world.step(); hits = Math.max(hits, ranchCagePropUseOf(world.actors[slot])?.hits ?? 0); }
+  assert.equal(hits, 3);
+  const nudged = createBagSwing(); nudgeBagSwing(nudged, -1); stepBagSwing(nudged, .05); assert.ok(nudged.angle < 0);
+});
+
+test('the bag swings away from the blow, stays inside its frame and comes to rest', () => {
+  const swing = createBagSwing();
+  hitBagSwing(swing, 1);
+  let peak = 0, first = 0;
+  for (let i = 0; i < 60 * 8; i++) { stepBagSwing(swing, 1 / 60); if (!first && Math.abs(swing.angle) > .01) first = Math.sign(swing.angle); peak = Math.max(peak, Math.abs(swing.angle)); }
+  assert.equal(first, 1);
+  assert.ok(peak > .12 && peak <= RANCH_BAG_SWING.limit, `peak ${peak}`);
+  assert.ok(Math.abs(swing.angle) < .004, `still swinging: ${swing.angle}`);
+  for (let i = 0; i < 40; i++) hitBagSwing(swing, 1);
+  for (let i = 0; i < 60; i++) { stepBagSwing(swing, 1 / 60); assert.ok(Math.abs(swing.angle) <= RANCH_BAG_SWING.limit + 1e-9); }
+});
+
+test('lamps are lit from dusk to dawn only', () => {
+  assert.equal(ranchCageGlow('DAY'), 0); assert.equal(ranchCageGlow(undefined), 0);
+  assert.ok(ranchCageGlow('NIGHT') > ranchCageGlow('DUSK') && ranchCageGlow('DUSK') > 0);
+});
+
+test('both rebuilt cages carry their props apart from the ground, their lamps, and (gym) a bag that can turn', () => {
+  const glb = f => { const b = fs.readFileSync(new URL(`assets/production/cage/three-20261021/${f}.glb`, R)); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()); };
+  for (const [id, bag] of [['field_cm34_01', true], ['field_cm28_01', false]]) {
+    const g = glb(id);
+    assert.equal(g.nodes[0].name, `${id}-runtime-static`);
+    assert.equal(isCosmeticPropsMesh({name: g.nodes[0].name}), false);
+    for (const node of g.nodes.slice(1)) assert.ok(isCosmeticPropsMesh({name: node.name}), node.name);
+    assert.ok(cagePropLights(g.nodes.find(n => n.extras?.cageLights).extras.cageLights).length >= 3);
+    assert.equal(g.nodes.some(n => n.extras?.cageProp === 'bag'), bag);
+    assert.ok(g.nodes.some(n => n.extras?.cageProp === 'glow'));
+  }
+});

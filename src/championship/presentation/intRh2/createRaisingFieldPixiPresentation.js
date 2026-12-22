@@ -31,6 +31,7 @@ import { prefersReducedMotion, uiZoom as pageZoom } from '../presentationPrefere
 import { uiText } from '../../text/uiText.js';
 import {bindRaisingZoomInput} from './raisingZoomInput.js';
 import {createBattleBurstShell,BATTLE_BURST_SHELL_CLOSED_FRAME} from '../vs5/battleBurstShell.js';
+import {RANCH_CAGE_PROP_ROUTINE} from '../../raising/ranchCagePropUse.js';
 import {COCOON_RULES} from '../../contracts/productAwakeningOverdrive.js';
 import {BATTLE_BURST_WRAP_FRAMES,BATTLE_BURST_CHAIN_FRAMES} from '../../battle/battleBurst.js';
 import {zoomRaisingCamera} from './raisingFieldViewport.js';
@@ -601,11 +602,20 @@ export async function mountRaisingFieldPixiPresentation({
 
   fieldSound('ranch-prime');
 
+  /** A tap on the gym's bag pushes it, and a free partner of that cage comes to train on it (CAGE_PROPS_20261222). */
+  function tapCageProp(point) {
+    const native = raisingScreenToNative(point, fieldArt?.field, view, cameraX), hit = native && fieldArt?.threeScene?.tapCageProp?.(native);
+    if (!hit) return;
+    fieldSound('bag-tap'); source.intents.callToCageProp?.(hit.instanceId, hit.prop);
+  }
+
   function finishDrag(event) {
     if (cameraDrag && (event.pointerId === undefined || cameraDrag.pointerId === event.pointerId)) {
       const completed=cameraDrag;
       cameraDrag = null;
       backdrop.cursor = 'grab';
+      if(!completed.moved&&event.type==='pointerup'&&(!completed.tool||completed.tool==='hand')&&completed.tutorialCheckpoint===null)
+        tapCageProp(event.global??{x:completed.startX,y:completed.startY});
       if(!completed.moved&&event.type!=="pointercancel"&&event.type!=="pointerupoutside"&&["feed","protein","clean"].includes(completed.tool)) {
         const point=screenToNativeGround(event.global??{x:completed.startX,y:completed.startY});
         if(point){if(completed.tool==='clean') {
@@ -1383,7 +1393,7 @@ export async function mountRaisingFieldPixiPresentation({
     }
     careFx.visible=!covered;
     for(const g of foodGraphics.values())g.visible=!covered;for(const g of wasteGraphics.values())g.visible=g.careShadow.visible=!covered;
-    const trainingLabels=[];
+    const trainingLabels=[],propUses=[];
     const autoCare=fieldArt?.threeScene ? source.getAutoCareFrame?.() ?? null : null;
     // A riding partner is drawn above its normal ground-level sprite.
     const passengerLift=scale=>Math.max(18,10*scale);
@@ -1402,6 +1412,17 @@ export async function mountRaisingFieldPixiPresentation({
           lane.stage >= 2 && lane.command && lane.command.outcome !== 'BLOCKED');
         if (!covered && working && entry.working === false) fieldSound('training');
         entry.working = working;
+        // CAGE_PROPS_20261222: a partner at its cage's furniture. The scene moves the prop; the ear gets the same beat.
+        const use = native.propUse;
+        if (use) {
+          propUses.push({ id: creatureId, instanceId: native.cageInstanceId, ...use });
+          // Only a blow the player can see is heard.
+          const at = entry.root.position, inView = at.x > 0 && at.x < app.screen.width && at.y > 0 && at.y < app.screen.height;
+          if (!covered && inView && entry.propHits != null && use.hits > entry.propHits) fieldSound(use.kind === 'BAG' ? 'bag-hit' : 'drink');
+          // The act is drawn from its first frame: its sheet streams in while the partner still walks there.
+          if (entry.propHits == null) void entry.nativeFramePresenter?.ensureFrame?.({ sequenceId: RANCH_CAGE_PROP_ROUTINE[use.kind].sequence })?.catch?.(() => {});
+        }
+        entry.propHits = use ? use.hits : null;
       }
       drawNativeFeedback(entry,native,covered,'feedback');
       // On failure the condition persists. Its bubble can cover the entire
@@ -1418,10 +1439,12 @@ export async function mountRaisingFieldPixiPresentation({
           trainingLabels.push({creatureId,id:`${creatureId}:${index}`,command:lane.command,x:point.x,y:point.y-(22+lane.rise/4096)*scale,alpha:Math.max(0,lane.alpha/31),scale});});
       }
       if(native?.positionQ12&&fieldArt?.field?.presentationMode==='NATIVE_RANCH'&&(drag?.creatureId!==creatureId||drag?.carried||drag?.nativeHand)) {
-        const point=raisingNativeToScreen(native.positionQ12,fieldArt.field,view,cameraX);
+        // A blow at the bag is drawn a step closer; the partner itself stays on its spot.
+        const standing=native.propUse?.lean?[native.positionQ12[0]+native.propUse.lean*4096,native.positionQ12[1],native.positionQ12[2]??0]:native.positionQ12;
+        const point=raisingNativeToScreen(standing,fieldArt.field,view,cameraX);
         // A folded ring orders by screen row, so the second band draws in front.
         entry.root.position.set(point.x,point.y);entry.root.zIndex=native.state===6?100000:fieldArt?.field?.fold?Math.round(point.y):Math.round(native.positionQ12[1]/4096);
-        alignThreeGround(entry.root,point,native.positionQ12);
+        alignThreeGround(entry.root,point,standing);
         entry.shadow?.scale.set(native.state===6?3277/4096:1);
       }
       if (entry.nativeFramePresenter) {
@@ -1487,7 +1510,7 @@ export async function mountRaisingFieldPixiPresentation({
       const rendered=fieldArt.threeScene.render({
         bounds:raisingFieldViewport(fieldArt.field,view,12,cameraX),
         actors,food:foodGraphics,waste:wasteGraphics,covered,deltaMS:ticker.deltaMS,
-        autoCare
+        autoCare,propUses
       });
       productionArtLayer.visible=!rendered;
       backgroundLayer.visible=!rendered;

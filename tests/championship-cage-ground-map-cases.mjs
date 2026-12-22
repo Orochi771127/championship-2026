@@ -47,7 +47,7 @@ test('fragment hook mixes by coverage and keeps the material tint, with no branc
   assert.doesNotMatch(CAGE_GROUND_FRAGMENT,/\bif\s*\(/);
 });
 
-test('bundle: 32 cages carry a valid ground map; landforms and swatch-only floors keep the atlas',()=>{
+test('bundle: 31 cages carry a valid ground map; landforms and swatch-only floors keep the atlas',()=>{
   const manifest=JSON.parse(fs.readFileSync(B+'manifest.json','utf8'));
   const carrying=[],names=new Set();
   for(const f of manifest.fields){
@@ -67,8 +67,8 @@ test('bundle: 32 cages carry a valid ground map; landforms and swatch-only floor
       assert.ok(m.pbrMetallicRoughness.metallicRoughnessTexture,'coverage mask channel');
     }
   }
-  assert.equal(carrying.length,32);
-  for(const id of ['field_cm07_01','field_cm20_01','field_cm21_01','field_cm28_01','field_cm35_01'])assert.ok(!carrying.includes(id),id);
+  assert.equal(carrying.length,31);
+  for(const id of ['field_cm07_01','field_cm20_01','field_cm21_01','field_cm28_01','field_cm34_01','field_cm35_01'])assert.ok(!carrying.includes(id),id);
 });
 
 // Owner 2026-11-02: the beaches' 10/06 showcase sea rides in the ground map's alpha.
@@ -130,7 +130,7 @@ test('bundle: 海灘 and 小海灘 carry the showcase water and its edge spans; 
   assert.deepEqual(wet.sort(),['field_cm09_01','field_cm39_01']);
 });
 
-test('only the two gym GLBs use the softer checker, retaining the existing prop mask and sampler count',()=>{
+test('only the large gym GLB uses the softer checker, retaining the existing prop mask and sampler count',()=>{
   const manifest=JSON.parse(fs.readFileSync(B+'manifest.json','utf8'));
   const gyms=[];
   for(const {fieldId,url} of manifest.fields){
@@ -149,5 +149,6 @@ test('only the two gym GLBs use the softer checker, retaining the existing prop 
       }else assert.ok(shader.fragmentShader.includes(CAGE_GROUND_FRAGMENT),fieldId);
     }
   }
-  assert.deepEqual(gyms.sort(),['field_cm05_01','field_cm34_01']);
+  // The small gym's floor is modelled and baked since CAGE_PROPS_20261222.
+  assert.deepEqual(gyms.sort(),['field_cm05_01']);
 });
