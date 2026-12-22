@@ -17,7 +17,7 @@ import {findNativeRaisingFood,nativeFoodStation} from "./nativeRaisingFood.js";
 import {applyNativeFoodFrame,applyNativeMedicine} from "./nativeRaisingCare.js";
 import {createNativeTreatmentPresentation,advanceNativeTreatmentPresentation} from './nativeRaisingTreatment.js';
 import {selectNativeIdleActivity,stepNativeActivityReaction,finishNativeActivityMovement,beginNativeActivityReaction} from './nativeRaisingActivity.js';
-import {beginRanchCagePropUse,arriveAtRanchCageProp,stepRanchCagePropUse,ranchCagePropUseOf,projectRanchCagePropUse} from './ranchCagePropUse.js';
+import {beginRanchCagePropUse,arriveAtRanchCageProp,stepRanchCagePropUse,passRanchCagePropGap,ranchCagePropUseOf,projectRanchCagePropUse} from './ranchCagePropUse.js';
 import {applyNativeRaisingGrowth} from './nativeRaisingGrowth.js';
 import {nativeCageConditionEffects} from './nativeRaisingOvernight.js';
 import {NATIVE_RAISING_LIFECYCLE_RULES as lifecycleRules,evaluateNativeRebirth} from './nativeRaisingLifecycle.js';
@@ -331,6 +331,7 @@ function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ran
   let next=profile,changed=false,foodChanged=false,strollProgress=false;
   const modify=()=>{if(next===profile||Object.isFrozen(next.fields))next=structuredClone(next);changed=true;return next.fields;};
   let f=profile.fields;
+  if(ranchAvoidance)passRanchCagePropGap(actor);
   const species=nativeHuntSpeciesByIndex(actor.speciesIndex);
   if(actor.foodSlot!=null){
     const target=foods.find(food=>food.slot===actor.foodSlot);

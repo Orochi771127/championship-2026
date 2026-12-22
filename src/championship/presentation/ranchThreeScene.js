@@ -1011,7 +1011,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     try{
       for(const i of instances)i.object.visible=true;
       sunShade=createSunShade({THREE,renderer,scene,objects:instances.map(i=>i.object),toSun:{x:-15,y:35,z:8}});
-      if(!sunShade.build()){sunShade.dispose();sunShade=null;}
+      if(!cageProps.withoutLamps(()=>sunShade.build())){sunShade.dispose();sunShade=null;}
     }catch(error){console.warn('CHAMPIONSHIP_RANCH_SUN_SHADE',error?.message??error);sunShade=null;}
     finally{instances.forEach((i,k)=>{i.object.visible=shown[k];});}
   }

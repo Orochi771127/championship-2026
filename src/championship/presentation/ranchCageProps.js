@@ -227,6 +227,12 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
 
   return {
     attach,
+    /** Run something that draws every cage as a solid (the sun's shade): light is no solid. */
+    withoutLamps(task) {
+      const lit = cages.filter(c => c.lamp?.visible);
+      for (const c of lit) c.lamp.visible = false;
+      try { return task(); } finally { for (const c of lit) c.lamp.visible = true; }
+    },
     /** The bag under a tap: `ground` is where the tap meets height 0 in world space. The bag gets a light push. */
     tap(ground, { still = false } = {}) {
       if (disposed) return null;

@@ -614,7 +614,7 @@ export async function mountRaisingFieldPixiPresentation({
       const completed=cameraDrag;
       cameraDrag = null;
       backdrop.cursor = 'grab';
-      if(!completed.moved&&event.type==='pointerup'&&(!completed.tool||completed.tool==='hand')&&completed.tutorialCheckpoint===null)
+      if(!completed.moved&&event.type==='pointerup'&&(!completed.tool||completed.tool==='hand')&&freePlay(source.getFrame()))
         tapCageProp(event.global??{x:completed.startX,y:completed.startY});
       if(!completed.moved&&event.type!=="pointercancel"&&event.type!=="pointerupoutside"&&["feed","protein","clean"].includes(completed.tool)) {
         const point=screenToNativeGround(event.global??{x:completed.startX,y:completed.startY});
@@ -1416,9 +1416,10 @@ export async function mountRaisingFieldPixiPresentation({
         const use = native.propUse;
         if (use) {
           propUses.push({ id: creatureId, instanceId: native.cageInstanceId, ...use });
-          // Only a blow the player can see is heard.
+          // Only a blow the player can see is heard: not off the screen, not behind the story or its map.
           const at = entry.root.position, inView = at.x > 0 && at.x < app.screen.width && at.y > 0 && at.y < app.screen.height;
-          if (!covered && inView && entry.propHits != null && use.hits > entry.propHits) fieldSound(use.kind === 'BAG' ? 'bag-hit' : 'drink');
+          if (!covered && inView && entry.propHits != null && use.hits > entry.propHits
+            && !globalThis.document?.querySelector?.('.cm-vn:not([hidden]), .cm-story-map:not([hidden])')) fieldSound(use.kind === 'BAG' ? 'bag-hit' : 'drink');
           // The act is drawn from its first frame: its sheet streams in while the partner still walks there.
           if (entry.propHits == null) void entry.nativeFramePresenter?.ensureFrame?.({ sequenceId: RANCH_CAGE_PROP_ROUTINE[use.kind].sequence })?.catch?.(() => {});
         }

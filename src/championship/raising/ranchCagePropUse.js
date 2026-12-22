@@ -22,8 +22,9 @@ export const RANCH_CAGE_PROPS = Object.freeze({
   35: Object.freeze([cushion('cushion-0', 44, 50, 1), DISPENSER, cushion('cushion-3', 216, 148, 0),
     cushion('cushion-1', 156, 48, 0), cushion('cushion-2', 76, 150, 1)])
 });
-/** One idle choice in this many goes to the furniture. */
-export const RANCH_CAGE_PROP_EVERY = 4;
+/** Frames a partner lives its ordinary life between two uses (40 to 60 seconds); the first comes sooner. */
+export const RANCH_CAGE_PROP_GAP = Object.freeze({ first: 480, stagger: 420, base: 2400, spread: 150 });
+const WAITING_ROOM = 35;
 export const RANCH_CAGE_PROP_ROUTINE = Object.freeze({
   BAG: Object.freeze({ sequence: 7, repeats: 3, pause: 10, maxFrames: 420 }),
   DRINK: Object.freeze({ sequence: 14, repeats: 2, pause: 12, maxFrames: 260 }),
@@ -88,17 +89,23 @@ export function callPartnerToCageProp(instanceId, propId, { ground, actors, requ
   return null;
 }
 
+/** One frame of ordinary life. */
+export function passRanchCagePropGap(actor) {
+  actor.propGap = Math.max(0, (actor.propGap ?? RANCH_CAGE_PROP_GAP.first + actor.poolSlot % 5 * RANCH_CAGE_PROP_GAP.stagger) - 1);
+}
+
 /** Called for an idle partner, before the native idle choice. True when it set off for the furniture. */
 export function beginRanchCagePropUse(actor, context) {
   if (actor.propUse) actor.propUse = null;
   const { ground } = context;
-  // Eggs (species 0 to 7) stay where they are, and a training that is due comes first.
-  if (actor.speciesIndex < 8 || actor.trainingPending || !ground?.navigation?.route || actor.idleElapsed + 1 < actor.idleCounter) return false;
+  // Eggs (species 0 to 7) stay where they are, and a training that is due comes first. The waiting room never trains:
+  // a training due there waits for another cage and must not keep the partner off the cushions.
+  if (actor.speciesIndex < 8 || (actor.trainingPending && actor.cageDefinitionIndex !== WAITING_ROOM) || !ground?.navigation?.route
+    || actor.propGap > 0 || actor.idleElapsed + 1 < actor.idleCounter) return false;
   const placement = cageOf(actor, ground), props = RANCH_CAGE_PROPS[placement?.fieldDefinitionIndex ?? placement?.definitionIndex];
   if (!props) return false;
-  const turn = actor.propOrdinal = (actor.propOrdinal ?? actor.poolSlot % RANCH_CAGE_PROP_EVERY) + 1;
-  if (turn % RANCH_CAGE_PROP_EVERY) return false;
-  const first = Math.floor(turn / RANCH_CAGE_PROP_EVERY) + actor.poolSlot;
+  const turn = actor.propOrdinal = (actor.propOrdinal ?? 0) + 1, first = turn + actor.poolSlot;
+  actor.propGap = RANCH_CAGE_PROP_GAP.base + (turn * 3 + actor.poolSlot * 5) % 9 * RANCH_CAGE_PROP_GAP.spread;
   for (let i = 0; i < props.length; i++) {
     const prop = props[(first + i) % props.length];
     // A sick or worn-out partner rests or drinks; it does not train.

@@ -69,7 +69,7 @@ test('every station is walkable floor of its own cage and reachable from everywh
 test('a partner in the small gym walks to the bag, faces it and lands three blows', () => {
   const world = ranch('cage:gym', 1), [{actor}] = world.partners;
   let hits = 0, visits = 0, was = null;
-  for (let frame = 0; frame < 60 * 90; frame++) {
+  for (let frame = 0; frame < 60 * 180; frame++) {
     world.step();
     const use = projectNativeRaisingActor(actor).propUse ?? null;
     if (use?.phase === 'USE' && was?.phase !== 'USE') visits++;
@@ -84,7 +84,7 @@ test('a partner in the small gym walks to the bag, faces it and lands three blow
     }
     was = use;
   }
-  assert.ok(visits >= 2 && visits <= 12, `visits in 90 s: ${visits}`);
+  assert.ok(visits >= 2 && visits <= 5, `visits in three minutes: ${visits}`);
   assert.ok(hits >= visits * 3 - 3, `${hits} blows in ${visits} visits`);
 });
 
@@ -106,6 +106,34 @@ test('partners in the waiting room rest and drink, one at each place', () => {
     }
   }
   assert.deepEqual([...kinds].sort(), ['DRINK', 'REST']);
+});
+
+test('furniture is a small part of the day, and a training that is due does not close the waiting room', () => {
+  // A battle or hunt marks every partner due; the waiting room never trains, so the mark stays there.
+  for (const due of [false, true]) {
+    const world = ranch('cage:waiting', 3); let busy = 0, uses = 0; const was = new Set(), frames = 60 * 60 * 4;
+    if (due) for (const actor of world.actors) actor.trainingPending = true;
+    for (let frame = 0; frame < frames; frame++) {
+      world.step();
+      for (const actor of world.actors) {
+        if (!ranchCagePropUseOf(actor)) { was.delete(actor); continue; }
+        busy++; if (!was.has(actor)) { was.add(actor); uses++; }
+      }
+    }
+    assert.ok(uses >= 6, `${uses} uses, due: ${due}`);
+    assert.ok(busy / frames / 3 < .3, `share ${busy / frames / 3}`);
+    if (due) assert.ok(world.actors.every(actor => actor.trainingPending), 'the training still waits for a cage that trains');
+  }
+  const gym = ranch('cage:gym', 1); gym.actors[0].trainingPending = true;
+  for (let frame = 0; frame < 60 * 60; frame++) { gym.step(); assert.equal(ranchCagePropUseOf(gym.actors[0]), null, 'in the gym the training goes first'); }
+});
+
+test('the bag answers a tap once the guided session is over, and its lamps cast no shade', () => {
+  const presenter = fs.readFileSync(new URL('src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js', R), 'utf8');
+  // The checkpoint object outlives the guided session, so a null test would keep the bag dead for every ordinary player.
+  assert.match(presenter, /completed\.tool==='hand'\)&&freePlay\(source\.getFrame\(\)\)\)\s+tapCageProp\(/);
+  const scene = fs.readFileSync(new URL('src/championship/presentation/ranchThreeScene.js', R), 'utf8');
+  assert.match(scene, /cageProps\.withoutLamps\(\(\)=>sunShade\.build\(\)\)/);
 });
 
 test('a tired partner leaves the bag alone, and the original board never uses furniture', () => {
