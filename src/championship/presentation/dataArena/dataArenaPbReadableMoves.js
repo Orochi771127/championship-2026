@@ -1,0 +1,144 @@
+// Which drawn parts say each move's name, and where they stand (layout: dataArenaPbReadableInk.js).
+//   boost   the older script keeps its motion; these of its parts are drawn larger, tinted, or as another part ("*" = all its own parts, 0 = gone)
+//   slow    how much longer its contact pictures stay
+//   self    the whole picture of a gain on the caster's body, in place of the older one (its windup stays)
+//   cast / release / shot / hit / beam / placed ...  replace that phase of the older script; "+hit" adds to it; solo mutes the rest
+// A row is [part, scale, options]. One unit is one world pixel; a fighter stands about 85 tall.
+//   only / not (of) which beat of a run of hits or shots draws this row
+//   at foot|head · on foe · f ahead · q sideways · x y · r0 r1 ring radius (flat, spin, radial) · n copies (gap, qs, fan) · go ahead per s · up per s · fall from (land s)
+//   aim turn with the aim · face mirror only · from to each s · pop open s · grow · loop s · still frame · under · tint · beam jet tile path
+const GOLD = 0xffd23d, ORANGE = 0xff8a3a, RED = 0xff5a44, VIOLET = 0xb77bff, SHADE = 0x7d5cc8, ICE = 0x9fe6ff, AQUA = 0x62dcff,
+  GREEN = 0x86f08a, STEEL = 0xc4d6e4, WHITE = 0xffffff, CREAM = 0xfff0c4, VENOM = 0xc06bea, SOUND = 0xb578ff;
+const aura = (tint, s = 1.2) => [["kit-aura/halo-*", s, { at: "foot", under: 1, tint }], ["kit-aura/rear-*", s, { at: "foot", under: 1, tint }],
+  ["kit-aura/front-*", s, { at: "foot", tint }], ["kit-aura/motes-*", s, { at: "foot", tint }]];
+const bite = (tint, s = 1.3) => [["kit-jaws/jaws-snap-upper", s, { to: .36, tint, pop: 0 }], ["kit-jaws/jaws-snap-lower", s, { to: .36, tint, pop: 0 }],
+  ["kit-jaws/jaws-end-upper", s, { from: .36, to: .56, tint, pop: 0 }], ["kit-jaws/jaws-end-lower", s, { from: .36, to: .56, tint, pop: 0 }]];
+const openJaws = (tint, s = 1.1) => [["kit-jaws/jaws-start-upper", s, { f: 34, tint, face: 1 }], ["kit-jaws/jaws-start-lower", s, { f: 34, tint, face: 1 }]];
+const rake = (tint, s = 1.35, o = {}) => [["kit-claw/rake", s, { to: .42, tint, pop: 0, face: 1, ...o }]];
+const cross = (tint, s = 1.3) => [["kit-claw/rake", s, { to: .4, tint, pop: 0, only: 0 }], ["kit-claw/rake-b", s, { to: .4, tint, pop: 0, only: 1 }]];
+const fist = (tint, s = 1.15, o = {}) => ["kit-fist/fist-*", s, { f: 16, aim: 1, tint, ...o }];
+const punches = (tint, s, beats, gap = .1) => Array.from({ length: beats }, (_, i) =>
+  ["kit-fist/punch", i === beats - 1 ? s * 1.2 : s, { from: i * gap, to: i * gap + (i === beats - 1 ? .34 : gap + .03), f: -44, q: [-24, 20, -6, 26, -16][i % 5], aim: 1, tint, pop: .04 }]);
+const grab = (tint, s = 1.3, o = {}) => [["kit-hand/grab-*-rear", s, { under: 1, tint, ...o }], ["kit-hand/grab-*-front", s, { tint, ...o }]];
+const orbit = (part, s, n, r, o = {}) => [part, s, { n, r0: r, spin: 3.4, ...o }];
+const burst = (part, s, n, r, o = {}) => [part, s, { n, r0: 12, r1: r, flat: .8, ...o }];
+const waves = (part, s, tint, o = {}) => [part, s, { n: 4, gap: .09, each: .5, go: 440, grow: 2, aim: 1, tint, loop: .5, f: 14, ...o }];
+const yellowBolts = (o = {}) => [["kit-bolt/bolt-*", .9, { tint: GOLD, n: 5, r0: 40, flat: .8, radial: 1, spin: 7, front: 1, f: 12, ...o }]];
+
+export const READABLE_MOVES = Object.freeze({
+  // ---- On the caster's own body ----
+  "pb-005": { life: .9, self: [["psion/swift", 2.2, { f: -66, aim: 1 }], ["psion/swift", 1.7, { f: -58, q: -34, aim: 1 }], ["psion/swift", 1.7, { f: -58, q: 34, aim: 1 }], ...aura(AQUA, 1.05)] },
+  "pb-008": { life: 1.3, self: [["psion/lens", 2.7, { loop: 1.1 }], ["psion/seal", 2.7, { at: "foot", under: 1, sy: .7 }]] },
+  "pb-017": { boost: { ward: 1.5 }, slow: 1.2 },
+  "pb-034": { life: 1.2, self: [["psion/prayer", 2.4, { at: "head", y: -26 }], ["psion/seal", 3, { at: "foot", under: 1, sy: .7 }], orbit("psion/spindle", 1.3, 3, 58, { flat: .4 })] },
+  "pb-036": { life: 1.2, self: [...aura(RED, 1.4), ["forge/ember", 1.5, { at: "foot", y: -6, n: 2, r0: 34, spin: 0, front: 1 }]] },
+  "pb-039": { life: 1.1, self: [["psion/nova-star", 2.6, { at: "head", y: -24 }], orbit("psion/nova-star", 1.4, 5, 60, { flat: .4 })] },
+  "pb-053": { boost: { shackle: 2.5, "shadow-seam": 1.2 }, "+release": [["wraith/shackle", 1.7, { n: 5, path: "still", to: .7 }]] },
+  "pb-063": { life: 1.3, "+cast": [orbit("forge/flame-wake", 1.5, 3, 44, { spin: 7 })], self: [["forge/funnel-rear-*", 1.25, { at: "foot", under: 1 }], ["forge/funnel-front-*", 1.25, { at: "foot" }], orbit("forge/ember", 1.4, 4, 58, { spin: 5, at: "foot" })] },
+  "pb-081": { life: 1.3, self: [["normal-ink/rim", 3, { at: "foot", under: 1 }], ["normal-ink/rim", 2.4, { at: "head", y: -12 }], orbit("normal-ink/note", 1.5, 5, 62, { flat: .5, spin: 2.6 })] },
+  "pb-108": { life: 1, self: [...aura(ICE, 1.2), ["normal-ink/target", 3.4, { grow: .62 }]] },
+  "pb-110": { life: 1.4, self: [["normal-ink/target", 2.5, {}], ["normal-ink/star", 1.2, { n: 7, r0: 120, r1: 14, spin: 1.2, flat: .7, front: 1, each: .75, gap: .1 }]] },
+  "pb-129": { life: 1.2, self: [...aura(CREAM, 1.2), ["psion/prayer", 2.7, { at: "head", y: -26 }]] },
+  "pb-142": { life: 1.2, self: [["psion/drowse", 2, { at: "head", y: -26 }], ["nocturne/pulse", 1.5, { n: 4, gap: .16, each: .66, path: "go", grow: 1.7 }], ["psion/drowse", 1.4, { on: "foe", at: "head", y: -16, from: .5 }]] },
+  "pb-166": { life: 1.5, self: [["normal-ink/target", 4.4, { on: "foe", to: .4, grow: .6 }], ["normal-ink/target", 2.7, { on: "foe", from: .4 }], ["normal-ink/target", 2, { to: .4 }]] },
+  "pb-175": { life: 1.3, self: [["alloy-mill/recoil-spring", 1.7, { f: 34, aim: 1 }], ["alloy-mill/armor-scale", .75, { n: 5, r0: 34, r1: 112, flat: .8, from: .35, to: .9, turn: 5 }], ["alloy-mill/shock-chip", 1.8, { f: 40, aim: 1, from: .35, to: .7 }]] },
+  "pb-177": { boost: { "sound-ridge": 1.25 }, "+release": [["alloy-mill/sound-ridge", 1.5, { n: 4, gap: .1, each: .5, go: 420, grow: 1.7, aim: 1 }]] },
+  "pb-183": { life: 1.2, self: [["fae-prism/moon", 3, { at: "head", y: -22 }], orbit("fae-prism/glint", 1.6, 5, 56, { flat: .5 }), ["psion/seal", 2.6, { at: "foot", under: 1, sy: .7 }]] },
+  "pb-184": { life: 1.3, self: [["forge/sun-crown", 2.6, { at: "foot", y: -122, fall: -88, land: .7, under: 1, tint: 0xffe9b0 }], orbit("fae-prism/glint", 1.5, 5, 50, { up: 40, at: "foot" })] },
+  "pb-189": { life: 1.2, "+cast": [["nocturne/scheme", 1.7, { at: "head", y: -20 }]], self: [["nocturne/scheme", 2.1, { at: "head", y: -22 }], orbit("nocturne/shiver", 1.5, 4, 54)] },
+  "pb-225": { life: 1.1, self: [...aura(GREEN, 1.25), ["spores/mint-cloud", 2.1, { loop: .9, y: -8 }]] },
+  "pb-227": { life: 1.2, self: [["normal-ink/bubble", 3.1, {}], ["normal-ink/bubble", 1.5, { n: 6, gap: .1, each: .7, r0: 44, at: "foot", up: 110, front: 1 }], orbit("fae-prism/glint", 1.5, 4, 52)] },
+  "pb-228": { life: 1.4, self: [["psion/drowse", 2.1, { at: "head", y: -26 }], ["normal-ink/bubble", 1.2, { n: 4, gap: .26, each: .8, x: 20, up: 70, grow: 1.6 }]] },
+  "pb-237": { life: 1.1, self: [["flight/pinion", 2, { x: 6 }], ["motion-ink/feather", 2.2, { n: 7, r0: 100, r1: 22, spin: 2, flat: .7, front: 1 }]] },
+  "pb-258": { life: 1.3, self: [["normal-ink/bubble", 2.3, { at: "head", x: 24, y: -14, grow: 1.2 }], ["normal-ink/rim", 2.8, { at: "foot", under: 1 }], ["normal-ink/bubble", 1.2, { n: 4, gap: .22, each: .8, r0: 36, up: 80, front: 1 }]] },
+  "pb-269": { life: 1.5, self: [["granite/trap-flint", 1, { on: "foe", at: "foot", n: 6, r0: 66, flat: .5, gap: .05, spin: 0, each: 1.1 }], ["terrain/caltrop", 1.7, { on: "foe", at: "foot", n: 6, r0: 38, flat: .5, phase: .5, gap: .05, spin: 0, each: 1.1, y: 4 }]] },
+  "pb-273": { life: 1.2, self: [["normal-ink/rim", 1.7, { at: "foot", under: 1, n: 4, gap: .24, each: .5, grow: 2.1 }], ["normal-ink/note", 2, { n: 2, qs: 92, y: -36, loop: .3 }], ["normal-ink/pulse", 2, { y: 6 }]] },
+  "pb-282": { life: 1.3, self: [["forge/sun-crown", 3.2, { at: "head", y: -52 }], ["forge/shock-rim", 2.4, { at: "foot", under: 1 }]] },
+  "pb-284": { life: 1.1, self: [["motion-ink/sound-front", 1.9, { n: 9, r0: 26, r1: 96, spin: 5, flat: .62, radial: 1, front: 1, tint: SOUND, gap: .05, each: .7, loop: .5 }], ["motion-ink/sound-front", 1.5, { n: 5, r0: 34, spin: -6, flat: .62, radial: 1, front: 1, tint: 0xedb8ff, loop: .5 }], ["motion-ink/sound-front", 1.5, { on: "foe", n: 4, r0: 74, r1: 22, spin: 5, flat: .62, radial: 1, front: 1, tint: SOUND, from: .3 }], ["normal-ink/star", 1, { on: "foe", at: "head", y: 10, n: 5, r0: 36, spin: 6, flat: .4, front: 1, from: .45 }]] },
+  "pb-292": { life: .7, cast: [["nocturne/jeer", 1.8, { f: 44, y: -22, rot: 1.05, face: 1, loop: .3 }]], self: [["nocturne/jeer", 2.1, { f: 46, y: -22, rot: 1.05, face: 1, loop: .3 }], ["nocturne/pulse", 1.5, { on: "foe", at: "head" }]] },
+
+  // ---- Fists, palms and grabs ----
+  "pb-037": { boost: { "jab-left": 0, "jab-right": 0, "hit-spark": .9 }, "+hit": [["kit-fist/punch", .72, { to: .24, f: -32, q: -16, aim: 1, tint: CREAM, only: 0, pop: .04 }], ["kit-fist/punch", .72, { to: .24, f: -32, q: 14, aim: 1, tint: CREAM, only: 1, pop: .04 }]] },
+  "pb-046": { boost: { claw: 0, jab: 0, hit: 1.2 }, "+cast": [["kit-hand/palm", .85, { f: 30, still: .1, tint: STEEL }]], "+lift": [...grab(STEEL, 1.15, { to: .57 })], "+slam": [["alloy-mill/vent-shard", 1.3, { n: 6, r0: 16, r1: 100, flat: .7, turn: 6, to: .5 }]] },
+  "pb-056": { boost: { jab: 0, hit: 1.5 }, "+cast": [fist(CREAM, .8)], "+hit": [["kit-fist/punch", .85, { to: .24, f: -44, aim: 1, tint: CREAM, pop: .04 }], ["normal-ink/star", 1.25, { at: "head", y: -4, n: 5, r0: 42, flat: .34, spin: 6, to: 1.1 }]] },
+  "pb-087": { boost: { hit: 1.4, "speed-wake": 2.4, "speed-tap": 1.6 }, "+hit": [["kit-fist/punch", .75, { to: .2, f: -40, q: -14, aim: 1, tint: ICE, only: 0, pop: .03 }], ["kit-fist/punch", .75, { to: .2, f: -40, q: 14, aim: 1, tint: ICE, only: 1, pop: .03 }]] },
+  "pb-089": { boost: { cross: 0, hit: 1.4 }, "+cast": [["kit-hand/palm", .8, { f: 20, y: -20, still: .1, tint: CREAM }]], "+hit": [["kit-hand/palm", 1.1, { to: .46, f: -10, y: -8, tint: CREAM, face: 1, pop: .05 }]] },
+  "pb-111": { boost: { "palm-pulse": 1.15 }, "+hit": [["kit-hand/palm", 1.1, { to: .46, f: -16, tint: 0x6fb8ff, face: 1, pop: .05 }]], "+release": [["martial/palm-pulse", .9, { n: 3, gap: .08, each: .34, go: 360, f: 10, aim: 1 }]] },
+  "pb-191": { boost: { jaw: 0 }, "+cast": [["kit-hand/palm", .85, { f: 26, still: .1, tint: SHADE }]], placed: [["wraith/shadow-seam", 2.6, { at: "foot", under: 1 }], ["nocturne/pulse", 2.2, { at: "foot", under: 1 }], ...grab(SHADE, 1.15)] },
+  "pb-203": { cast: [["kit-bolt/spark-ring-*", 1.2, { at: "foot", under: 1, tint: GOLD }], fist(GOLD, .95), ...yellowBolts({ tint: 0xc8f4ff }), ["arc-contact/charge-flecks", 2, { f: 20 }]], release: [fist(GOLD, 1), ...yellowBolts({ tint: 0xc8f4ff })], hit: [...punches(GOLD, .8, 4), ["arc-contact/contact-splinters", 2.4, { n: 4, gap: .1, each: .22, r0: 10, front: 1 }], ["kit-bolt/bolt-*", 1.1, { tint: 0xc8f4ff, n: 5, r0: 46, flat: .8, radial: 1, spin: 5, front: 1, to: .5 }], ["kit-bolt/strike-*", 1.15, { at: "foot", from: .36, to: .8, tint: 0xfff0a0 }], ["kit-bolt/spark-ring-*", 1.3, { at: "foot", under: 1, from: .28, to: .9, tint: GOLD }]] },
+  "pb-229": { boost: { cross: 0, claw: 0, hit: 1.4 }, "+cast": [fist(RED, .85)], "+hit": [["kit-fist/punch", .8, { to: .26, f: -44, q: -14, aim: 1, tint: RED, only: 0, pop: .03 }], ["kit-fist/punch", .92, { to: .28, f: -48, q: 12, aim: 1, tint: RED, only: 1, pop: .03 }]] },
+  "pb-247": { boost: { knuckle: 0, "hit-spark": 1.4 }, "+cast": [fist(SHADE, .95)], "+placed": [["wraith/shadow-seam", 2, { at: "foot", under: 1 }]], "+burst": [["kit-fist/punch", 1.05, { to: .34, f: -50, aim: 1, tint: SHADE, pop: .03 }]] },
+  "pb-283": { boost: { crystal: 0 }, "+cast": [fist(ORANGE, .95)], "+release": [fist(ORANGE, 1)], "+hit": punches(ORANGE, .85, 5, .13) },
+
+  // ---- Claws, bites and blades ----
+  "pb-003": { "+hit": [["blades/crescent", 2.1, { n: 3, gap: .1, each: .26, f: -34, go: 260, qs: 22, aim: 1 }]] },
+  "pb-045": { boost: { claw: 0, hit: 1.3 }, "+hit": [...rake(CREAM, 1.45), burst("alloy-mill/armor-scale", .9, 5, 84, { turn: 6 })] },
+  "pb-048": { boost: { hit: 1.3 }, "+release": [["blades/crescent", 1.9, { f: 34, aim: 1 }]], "+hit": [["blades/crescent", 2.7, { f: -40, go: 260, aim: 1, to: .34 }]] },
+  "pb-062": { boost: { talons: 0, "chime-scale": { as: "forge/ember", s: 1.6 }, "hit-spark": { as: "forge/flare-burst", s: 1 } }, "+release": [["forge/flame-wake", 2.2, { f: 10, aim: 1 }]], "+hit": [...cross(ORANGE, 1.05), ["forge/ember", 1.3, { y: 22, to: .5 }]] },
+  "pb-071": { boost: { "*": 2 }, "+hit": bite(VIOLET, 1.4) },
+  "pb-090": { boost: { claw: 0, hit: 1.3 }, "+hit": [["normal-ink/guard", 2.1, { f: -12, to: .14, pop: 0 }], ["kit-claw/rake", 1.1, { from: .06, to: .48, tint: CREAM, face: 1, pop: 0 }], ["normal-ink/chip", 1.1, { n: 6, r0: 14, r1: 90, flat: .8, turn: 6, from: .12, to: .5 }]] },
+  "pb-112": { boost: { talons: 0, "vanish-smoke": 2.2, impact: 1.5, "wingtip-wake": 1.4 }, "+hit": rake(0xd65a8c, 1.4) },
+  "pb-117": { boost: { "wind-cut": 0, "claw-arc": { s: 1.5, tint: 0x9dff7a } }, "+hit": [["foliage/incision", 2.8, { to: .34, alt: 1, aim: 1, rot: .5 }], ["foliage/willow", 2.6, { n: 5, r0: 14, r1: 84, flat: .8, turn: 8, to: .5 }]] },
+  "pb-159": { boost: { willow: 2.6, ochre: 2.6 }, "+hit": [["foliage/incision", 3, { to: .34, alt: 1, aim: 1, rot: .5 }], ["foliage/willow", 2.6, { n: 6, gap: .04, each: .4, go: 150, f: -40, qs: 14, aim: 1 }]] },
+  "pb-163": { boost: { tongue: 2.1, "hit-spark": 1.5 }, slow: 1.4 },
+  "pb-176": { boost: { "back-cut": 0, "vent-shard": 1.9, "hit-spark": 1.3 }, "+hit": rake(STEEL, 1.5) },
+  "pb-192": { boost: { "back-cut": 1.25, "hit-spark": 1.5 }, slow: 1.3 },
+  "pb-201": { boost: { talon: 2.4, "shadow-seam": 1.3, "vanish-smoke": 1.8 }, "+hit": rake(SHADE, 1.5) },
+  "pb-205": { boost: { fang: 0, contact: 1.4 }, "+cast": openJaws(VENOM), "+hit": [...bite(VENOM, 1.15)] },
+  "pb-213": { boost: { upper: 0, lower: 0, shock: 1.8, lens: 2.2 }, "+cast": openJaws(VIOLET), "+hit": bite(VIOLET, 1.4) },
+  "pb-217": { boost: { talons: 0, "back-cut": 1.4, impact: 1.4, "vanish-smoke": 1.6 }, "+hit": rake(0xd65a8c, 1.35) },
+  "pb-246": { boost: { talon: 1.9, "hit-spark": 1.3 }, "+burst": rake(VIOLET, 1.5) },
+  "pb-260": { boost: { claw: 0, hit: 1.4 }, "+hit": rake(WHITE, 1.45) },
+
+  // ---- Rushes and kicks ----
+  "pb-001": { boost: { ripple: 1.3, "shale-spray": 1.3 }, "+cast": [["granite/moss-boulder", .6, { n: 4, r0: 92, r1: 50, spin: 4, flat: .6 }]], "+release": [["granite/moss-boulder", .62, { n: 4, r0: 50, spin: 8, flat: .6, pop: 0 }]], "+hit": [burst("granite/moss-boulder", .7, 5, 112, { turn: 5, pop: 0 })] },
+  "pb-068": { boost: { "rush-fin": { as: "forge/flame-wake", s: 2 }, "chime-scale": { as: "forge/ember", s: 2.4 }, "hit-spark": { as: "forge/flare-burst", s: 1.3 } }, "+cast": [["forge/ember", 1.9, { at: "foot", y: -14, under: 1 }]], "+release": [["forge/ember", 2.2, { y: 18, under: 1 }], ["forge/flame-wake", 2.8, { f: -14, aim: 1 }], ["forge/ember", 1.4, { n: 3, r0: 34, spin: 9 }]] },
+  "pb-082": { boost: { horn: 2.6, hit: 1.7, "speed-wake": 2.2 }, "+cast": aura(RED, 1.05), "+release": [["normal-ink/horn", 2.8, { f: 40, aim: 1 }], ["motion-ink/wingtip-wake", 2.2, { f: -46, aim: 1 }]], "+hit": [["normal-ink/horn", 2.7, { f: -26, aim: 1, to: .3 }]] },
+  "pb-116": { boost: { horn: 2, hit: 1.5 }, slow: 1.3 },
+  "pb-128": { boost: { shell: 1.7, hit: 1.9, "speed-wake": 2, "speed-tap": 1.8 }, slow: 1.4, "+hit": [["normal-ink/shell", 1.6, { f: -26, to: .22, pop: 0 }]] },
+  "pb-130": { boost: { ember: 1.5 }, "+cast": [["forge/ember", 2.3, { y: 16, under: 1 }], ["forge/ember", 1.5, { at: "foot", n: 3, r0: 36, spin: 4 }]] },
+  "pb-136": { boost: { horn: { s: 2.1, tint: 0xcfe6ff }, hit: 1.6, "speed-wake": 2 }, slow: 1.3 },
+  "pb-218": { boost: { "speed-wake": 2.5, "speed-breaker": 1.5, hit: 1.5 }, "+release": [["flight/sun-wake", 1.5, { f: -20, aim: 1, tint: CREAM }]], life: .55 },
+  "pb-279": { "+cast": aura(ORANGE, 1.1), "+hit": [["martial/hit-petals", 1.35, { to: .45 }]], boost: { "sonic-impact": 1.2, cross: 1.8, "pillar-stone": 2.2, hit: 1.2, "speed-wake": 1.8 } },
+  "pb-281": { boost: { "*": 1.6 }, "+hit": rake(SHADE, 1.3) },
+  "pb-291": { boost: { "speed-wake": 2.5, hit: 1.4, "sonic-impact": 1.4, "speed-skid": 1.8 }, "+cast": aura(CREAM, 1.1), "+release": [["flight/sun-wake", 1.4, { f: -16, aim: 1, tint: CREAM }]] },
+  "pb-301": { "+cast": [["kit-bolt/spark-ring-*", 1.1, { at: "foot", under: 1, tint: GOLD }]], "+release": [["kit-bolt/spark-ring-*", 1.1, { at: "foot", under: 1, tint: GOLD }], ["kit-bolt/bolt-*", .9, { at: "foot", y: -10, n: 4, r0: 30, radial: 1, spin: 8, flat: .7, front: 1, tint: GOLD }]], life: .66, "+hit": [["arc-contact/contact-splinters", 2.7, { to: .4 }], ["kit-bolt/spark-ring-*", 1.3, { at: "foot", under: 1, tint: GOLD, to: .7 }], ["kit-bolt/strike-*", 1, { at: "foot", tint: GOLD, to: .5, only: 1 }]] },
+  "pb-324": { boost: { seal: 2.3, shock: 1.5, pulse: 2, swift: 1.9 }, slow: 1.3 },
+
+  // ---- Shots ----
+  "pb-035": { cast: [["forge/cinder-orb", 2.3, { f: 26, pop: .3 }], orbit("dragon-sigil/chime-scale", 1.2, 4, 46, { f: 26, flat: .8, front: 1, spin: 6 })], shot: [["forge/flame-wake", 2.4, { f: -40, aim: 1 }], ["forge/cinder-orb", 2.2, { pop: 0, loop: .35 }], orbit("dragon-sigil/chime-scale", 1, 5, 42, { flat: .85, front: 1, spin: 9 })], hit: [["forge/flare-burst", 2, { to: .5 }], burst("dragon-sigil/chime-scale", 1.05, 6, 90, { turn: 6 })], solo: 1 },
+  "pb-061": { "+cast": [["forge/ember", 1.4, { f: 26, y: -8 }]], beam: [["forge/ember", 1, { jet: 1 }]], hit: [["forge/flare-burst", 2, { to: .4 }]], boost: { "chime-scale": 0, "fume-coil": 0 } },
+  "pb-064": { boost: { "dragon-dart": { as: "forge/flame-wake", s: 2.4 }, "rush-fin": { as: "forge/ember", s: 1.7 }, "hit-spark": { as: "forge/flare-burst", s: 1.5 }, "chime-scale": { as: "forge/ember", s: 1.8 } } },
+  "pb-065": { boost: { "horned-core": { as: "forge/cinder-orb", s: 2.8 }, lance: 0, "beam-gold": 0, "fume-coil": 0, "chime-scale": { as: "forge/ember", s: 2 }, "hit-spark": { as: "forge/flare-burst", s: 1.6 } }, "+shot": [["forge/cinder-orb", 3.1, { loop: .3, only: 1, of: 3 }], ["forge/ember", 1.3, { loop: .3, not: 1, of: 3 }]], beam: [["forge/ember", 1, { jet: 1, only: 1, of: 3 }]], "+hit": [["fire-salvo/fireball", 2.2, { y: 14, to: .7 }]] },
+  "pb-066": { cast: [["forge/cinder-orb", 1.8, { f: 28, pop: .3 }]], release: [["kit-beam/body-*", 1.35, { beam: 1, f: 26, tint: ORANGE }]], life: .6, hit: [["forge/ember", 2, { y: 18, to: .6 }]], solo: 1 },
+  "pb-067": { cast: [["forge/cinder-orb", 2.6, { f: 28, pop: .3 }], ["forge/ember", 1.5, { f: 28, y: 6 }]], beam: [["forge/flame-wake", 2.6, { path: "go", land: .2, to: .2, aim: 1, f: -40, pop: 0 }], ["forge/cinder-orb", 3.1, { path: "go", land: .2, to: .2, pop: 0, loop: .3 }]], hit: [["fire-salvo/fireball", 2.6, { y: 14, to: .7 }], ["forge/flare-burst", 2.5, { to: .5 }], ["fire-salvo/blast-smoke", 2.2, { from: .2, to: .9 }]], solo: 1 },
+  "pb-074": { solo: 1, cast: [["normal-ink/drum", 1.6, { f: 24, y: 6, pop: .15, loop: .3 }]], release: [["normal-ink/drum", 1.9, { f: 26, y: 6, loop: .16 }]], shot: [["motion-ink/sound-front", 2.1, { aim: 1, loop: .3 }], ["motion-ink/sound-front", 1.7, { f: -30, aim: 1, loop: .3 }], ["motion-ink/sound-front", 1.3, { f: -56, aim: 1, loop: .3 }]], hit: [["normal-ink/hit", 2, { to: .3 }], ["normal-ink/sonic-pressure-wave", 1.5, { at: "foot", n: 3, gap: .14, each: .5 }]] },
+  "pb-086": { solo: 1, cast: [["kit-eye/eye-*", 1.1, { at: "head", y: -34, tint: VIOLET }]], release: [["kit-eye/eye-fire", 1.1, { at: "head", y: -34, tint: VIOLET, pop: 0 }], ["psion/pulse", 1.9, { n: 3, gap: .06, each: .3, go: 700, f: 20, aim: 1 }]], hit: [["psion/shock", 2.1, { to: .4 }], ["motion-ink/bind-back", 1.6, { under: 1, y: 14, to: .7, loop: .7, tint: VIOLET }], ["motion-ink/bind-front", 1.6, { y: 14, to: .7, loop: .7, tint: 0xe2c0ff }], ["psion/lens", 2.6, { to: .7 }]] },
+  "pb-093": { boost: { ember: 1.7 }, "+cast": [["forge/cinder-orb", 2.4, { f: 32, pop: .5, loop: .4 }]] },
+  "pb-102": { boost: { "muzzle-iris": 1.5, "hit-spark": 1.2, "shock-chip": 1.6, rivet: 1.6 }, "+release": [["kit-beam/body-*", 1.1, { beam: 1, f: 24, tint: STEEL, to: .62 }]], life: .62 },
+  "pb-114": { solo: 1, cast: [["kit-eye/eye-*", 1.15, { at: "head", y: -34, tint: VIOLET }]], release: [["kit-eye/eye-loop", 1.15, { at: "head", y: -34, tint: VIOLET, pop: 0, loop: .8 }], ["kit-beam/body-*", 1.2, { beam: 1, y: -84, tint: VIOLET }], ["kit-eye/eye-fire", 1.15, { at: "head", y: -34, tint: VIOLET, pop: 0, to: .4 }]], life: .62 },
+  "pb-118": { boost: { comet: 2, shock: 1.4, "nova-star": 2.2 }, "+cast": [["psion/comet", 2, { on: "foe", at: "head", y: -70, rot: 1.57, pop: .5 }]], "+hit": [["psion/comet", 2.3, { rot: 1.57, fall: 60, land: .06, to: .16, pop: 0 }], burst("psion/nova-star", 1.4, 5, 96)] },
+  "pb-120": { solo: 1, cast: [["grove/bud-core", 1.4, { f: 24 }]], release: [["kit-vine/vine-body", 1, { tile: 48, to: .62 }], ["kit-vine/vine-tip-*", 1.4, { on: "foe", face: 1, x: -30, to: .62 }], ["grove/sap", 1.9, { n: 6, gap: .08, each: .34, path: "back", from: .1, to: .85, tint: 0xc8ff9a }]], life: .85, hit: [["grove/bud-core", 1.8, { to: .4, tint: 0xc8ff9a }]] },
+  "pb-141": { solo: 1, cast: [["motion-ink/sound-front", 1.7, { f: 20, aim: 1, tint: SOUND, loop: .2 }]], release: [waves("motion-ink/sound-front", 1.7, SOUND)], life: .85, hit: [["motion-ink/hit-spark", 2, { to: .34, tint: 0xe2baff }], ["motion-ink/sound-front", 1.7, { n: 6, r0: 20, r1: 84, flat: .8, radial: 1, front: 1, tint: 0xedb8ff }]] },
+  "pb-143": { boost: { lance: 0 }, beam: [["kit-beam/body-*", 1.25, { beam: 1, tint: ICE }], ["glacier/snow-star", 1.8, { n: 6, gap: .08, each: .4, path: "go", wave: 12 }]], "+hit": [["ice-salvo/ice-shards", 1.7, { to: .5 }], ["kit-frost/bed-32-*", 1.3, { at: "foot", under: 1, to: .9, only: 1 }]] },
+  "pb-146": { boost: { lance: 1.8, "ice-impact": 2.2, "ice-shards": 2 }, "+shot": [["kit-beam/thin-*", 1.4, { tile: 48, tint: ICE }]] },
+  "pb-162": { boost: { "coil-back": 1.4, "coil-front": 1.4, "creeping-root": 1.4, "soil-sprout": 1.5, seed: 1.9 } },
+  "pb-169": { boost: { lumen: 1.9, prayer: 2.2, shock: 1.8, star: 2.2 }, "+shot": [["psion/prayer", 1.9, {}]], "+hit": [["psion/prayer", 2.7, { to: .6 }]] },
+  "pb-171": { boost: { willow: 1.9 } },
+  "pb-182": { boost: { facet: 0, moon: 0, shards: 1.1 }, cast: [["fae-prism/moon", 2.6, { at: "head", y: -30, pop: .3 }]], "+release": [["fae-prism/moon", 2.6, { at: "head", y: -30, pop: 0 }], ["kit-beam/body-*", 1.3, { beam: 1, y: -80, tint: 0xcdb8ff, from: .4 }]], life: .95, "+placed": [["fae-prism/moon", 1.7, { at: "foot", under: 1, sy: .5 }]] },
+  "pb-186": { boost: { "mud-dart": 2.1, "mud-splat": 1.4, "clay-clod": 1.8 }, "+hit": [burst("terrain/clay-clod", 1.3, 5, 76, { turn: 6 })] },
+  "pb-196": { boost: { coin: 1.7, hit: 2 }, "+hit": [burst("normal-ink/coin", .9, 3, 88, { to: .6 })] },
+  "pb-215": { boost: { spindle: 2.3, shock: 1.6 } },
+  "pb-223": { boost: { "racing-edge": 2.6, incision: 1.2 } },
+  "pb-249": { boost: { "hail-core": 2, "ice-shards": 2.4, "snow-star": 2.4 }, "+hit": [["ice-salvo/ice-impact", 1.7, { to: .5 }], ["kit-frost/bed-48-*", 1.2, { at: "foot", under: 1, to: 1.1 }]] },
+  "pb-253": { boost: { "wing-scale": 1.6, contact: 1.5 }, "+shot": [["insect-wing/pollen-dust", 1.6, { loop: .4 }]] },
+  "pb-276": { beam: [["kit-beam/body-*", 1.35, { beam: 1, tint: STEEL }], ["alloy-mill/rivet", 1.7, { n: 6, gap: .08, each: .3, path: "go" }]], boost: { "hit-spark": 1.4, "shock-chip": 1.6, "muzzle-iris": 1.2 } },
+  "pb-296": { boost: { "charge-flecks": 1.3, "lance-head": 1.6, "coil-wake": 1.5 }, "+hit": [["kit-bolt/strike-*", .85, { at: "foot", n: 5, r0: 58, spin: 0, flat: .5, tint: GOLD, to: 1 }], ["kit-bolt/spark-ring-*", 1.4, { at: "foot", under: 1, tint: GOLD, to: 1.05 }], ["kit-bolt/spark-ring-*", 1.2, { y: -30, tint: GOLD, to: 1.05 }]] },
+  "pb-300": { boost: { "lance-head": 1.7, "contact-splinters": 1.4 }, "+hit": [["kit-bolt/strike-*", 1.25, { at: "foot", tint: GOLD, to: .7 }], ["kit-bolt/spark-ring-*", 1.3, { at: "foot", under: 1, tint: GOLD, to: .8 }]], "+shot": [["kit-bolt/bolt-*", 1.1, { tile: 48, tint: GOLD }]] },
+
+  // ---- Placed areas and falling things ----
+  "pb-038": { boost: { lantern: 2, "hit-spark": .8 } },
+  "pb-125": { boost: { "hail-core": 1.9 }, "+release": [["glacier/hail-core", 1.1, { n: 7, r0: 62, flat: .5, at: "foot", fall: 150, land: .4, gap: .09, each: .7, pop: 0, y: -10 }], ["glacier/snow-star", 1.9, { n: 5, r0: 54, spin: 2.4, y: -10 }]], life: 1.2 },
+  "pb-148": { cast: [["kit-frost/mist-*", 1.2, { at: "foot", under: 1 }], ["glacier/snow-star", 2, { n: 5, r0: 60, flat: .5, spin: 3 }]], boost: { lance: 2.1, "ice-impact": 1.9, "ice-shards": 1.9, "frost-crack": 1.7 }, "+hit": [["glacier/ice-pillar", 1.7, { at: "foot", y: -30, to: .6, pop: 0 }]] },
+  "pb-262": { boost: { bubble: 2, note: 1.6 } },
+});

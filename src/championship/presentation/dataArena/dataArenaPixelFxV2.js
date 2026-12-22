@@ -1,3 +1,4 @@
+import { createReadableEffects, mergeReadable, readablePart, readableSlow } from "./dataArenaPbReadableInk.js";
 import { bindTarget, characterAccent, createDarkEffects, createDragonEffects, createFairyEffects, createGhostEffects, createInsectEffects, createNormalEffects, createPoisonEffects, createPsionicEffects, createSteelEffects, signatureStyle, slamInk } from './dataArenaPbCombatInk.js';
 // Data Arena V2 Unified PB-Rank Hero Procedural Pixel-Art VFX Engine (Wave 9, 2026-11-25).
 //
@@ -450,15 +451,30 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     });
   }
 
+  // Whose event is being drawn: its older script's parts take the sizes of the readable table, and its contact pictures stay longer.
+  let fxMove = null, fxPhase = null;
+  const CONTACTS = new Set(["hit", "burst", "area", "slam", "contact", "poisonStatus", "poisonPlacement"]), boosted = new Map();
+  function forMove(id, phase, draw) {
+    const move = fxMove, before = fxPhase;
+    fxMove = id; fxPhase = phase;
+    try { return draw(); } finally { fxMove = move; fxPhase = before; }
+  }
+  const partFor = id => {
+    if (!id || !parts.readableReady(id)) return parts.draw;
+    if (!boosted.has(id)) boosted.set(id, readablePart(id, parts.draw));
+    return boosted.get(id);
+  };
   const inkLive = (life,draw) => addHero({kind:'PB_SCRIPT',life,draw});
   function addHero(h) {
     if (reducedMotion && heroEffects.length >= 6) return;
-    if (heroEffects.length >= MAX_HEROES) heroEffects.shift();
+    if (heroEffects.length >= MAX_HEROES) heroEffects.splice(Math.max(0, heroEffects.findIndex(old => !old.keep)), 1); // the oldest goes, but not a decoy that still stands
     heroEffects.push({ pixel: pixelMove,
       age: 0,
       detonated: false,
       seed: rand() * 100,
+      move: fxMove,
       ...h,
+      life: h.kind === "PB_SCRIPT" && fxMove && !h.plain && CONTACTS.has(fxPhase) && parts.readableReady(fxMove) ? h.life * readableSlow(fxMove) : h.life,
       fxTag: h.fxTag ?? fxTag
     });
     stats.heroes++;
@@ -502,7 +518,28 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   const fairyEffects = createFairyEffects(inkLive);
   const normalEffects = createNormalEffects(inkLive);
   const readyGhostEffect = moveId => parts.ready(moveId) ? ghostEffects[moveId] : null;
+  // What a move's name promises, drawn large, in place of the same phases of its older script.
+  const readableEffects = createReadableEffects((life,draw) => addHero({kind:'PB_SCRIPT',life,draw,plain:true})), readableMerged = new Map();
   const scriptFor = (moveId, speciesId) => {
+    const base = olderScriptFor(moveId, speciesId);
+    if (base === firebirdEffect || !readableEffects[moveId] || !parts.readableReady(moveId)) return base;
+    const held = readableMerged.get(moveId);
+    if (held?.base === base) return held.script;
+    const script = mergeReadable(base, readableEffects[moveId]);
+    readableMerged.set(moveId, { base, script });
+    return script;
+  };
+  // The arena sends some moments (a zone placed or bursting, a gain, a lift) straight to one element's table, sometimes
+  // to two of them at once. The readable picture of that moment comes first and once; the older one plays unless replaced.
+  let toldAt = null;
+  const tell = (id, phase, event, older) => {
+    const entry = parts.readableReady(id) ? readableEffects[id] : null, own = entry?.script[phase];
+    if (older && (!own || entry.added.has(phase)) && !(entry?.solo && !own)) older();
+    if (!own || !Number.isFinite(event?.x)) return;
+    const mark = id + phase + fxClock + Math.round(event.x) + Math.round(event.y);
+    if (mark !== toldAt) { toldAt = mark; own(event); }
+  };
+  const olderScriptFor = (moveId, speciesId) => {
     if (usesFirebird(moveId,speciesId)) return firebirdEffect;
     if (psionicEffects[moveId] && parts.ready(moveId)) return psionicEffects[moveId];
     if (moveId !== 'pb-248' && readyGhostEffect(moveId)) return ghostEffects[moveId];
@@ -765,7 +802,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   // Draw one active Hero Showpiece frame across depthGfx / topGfx / topAddGfx
   function drawHeroEffect(h, dtStep, { groundGfx, depthGfx, topGfx, topAddGfx }) {
     const t = clamp(h.age / h.life, 0, 1);
-    if (h.kind === "PB_SCRIPT") { if (topGfx && topAddGfx) h.draw(h, t, dtStep, { top: topGfx, add: topAddGfx, under: groundGfx ?? topGfx, part: parts.draw }); return; }
+    if (h.kind === "PB_SCRIPT") { if (topGfx && topAddGfx) h.draw(h, t, dtStep, { top: topGfx, add: topAddGfx, under: groundGfx ?? topGfx, part: h.plain ? parts.draw : partFor(h.move) }); return; }
     const stops = h.stops ?? paletteStops(h.palKey);
     const hex = paletteHex(h.palKey);
 
@@ -1384,17 +1421,17 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     darkEvent(kind,event) {
       const draw=darkEffects[event.moveId]?.[kind];
       if (!draw || !parts.ready(event.moveId)) return false;
-      inMoveStyle(true,()=>draw(event));
+      inMoveStyle(true,()=>tell(event.moveId,kind,event,()=>draw(event)));
       return true;
     },
     metalSoundContact(event) {
       if (parts.steelReady(event.moveId)) steelEffects[event.moveId].contact(event);
     },
     dragonEvent(type,event) {
-      if(parts.dragonReady(event.moveId)) dragonEffects[event.moveId]?.[type]?.(event);
+      if(parts.dragonReady(event.moveId)) tell(event.moveId,type,event,()=>dragonEffects[event.moveId]?.[type]?.(event));
     },
     insectGain(event) {
-      if (parts.insectReady(event.moveId)) insectEffects[event.moveId]?.gain?.(event);
+      if (parts.insectReady(event.moveId)) tell(event.moveId,'gain',event,()=>insectEffects[event.moveId]?.gain?.(event));
     },
     poisonReady: parts.poisonReady,
     poisonStatus(event) {
@@ -1416,11 +1453,12 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     },
     fairyReady: parts.fairyReady,
     fairyEvent(phase, event) {
-      if (parts.fairyReady(event.moveId)) fairyEffects[event.moveId][phase]?.(event);
+      // Every placed or bursting zone passes here, whatever its element.
+      tell(event.moveId, phase, event, parts.fairyReady(event.moveId) ? () => fairyEffects[event.moveId][phase]?.(event) : null);
     },
     normalReady: parts.normalReady,
     normalEvent(phase, event) {
-      if (parts.normalReady(event.moveId)) normalEffects[event.moveId][phase]?.(event);
+      if (parts.normalReady(event.moveId)) tell(event.moveId, phase, event, () => normalEffects[event.moveId][phase]?.(event));
     },
     look: (moveId) => resolveMoveSpecV2(moveId),
 
@@ -1674,7 +1712,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     ghostEvent(kind, moveId, payload) {
       const draw = readyGhostEffect(moveId)?.[kind];
       if (!draw) return false;
-      inMoveStyle(true, () => draw(payload));
+      inMoveStyle(true, () => tell(moveId, kind, payload, () => draw(payload)));
       return true;
     },
 
@@ -2259,7 +2297,7 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
         if (h.age >= h.life) { heroEffects.splice(i, 1); continue; }
         // Pieces a windup throws while it plays belong to the same cast.
         const prevTag = fxTag; fxTag = h.fxTag ?? null;
-        try { inMoveStyle(h.pixel, () => drawHeroEffect(h, stepDt, h.pixel ? pixelLayers : layers)); } finally { fxTag = prevTag; }
+        try { forMove(h.move, fxPhase, () => inMoveStyle(h.pixel, () => drawHeroEffect(h, stepDt, h.pixel ? pixelLayers : layers))); } finally { fxTag = prevTag; }
       }
       // QA cost probe: drawing instructions issued by the hero layers this frame (read through getDiagnostics).
       stats.topInstr = (topGfx?.context?.instructions?.length ?? 0) + (topAddGfx?.context?.instructions?.length ?? 0);
@@ -2400,12 +2438,21 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     const original = api[key];
     api[key] = function (...args) {
       const id = key === "paralysisTwitch" ? args[2] : args[0]?.moveId;
+      const own = usesFirebird(id, args[0]?.speciesId) ? null : id;
       if (key === "cast") {
         parts.prepare(id);
         if (signatureStyle(args[0]?.speciesId,id)) parts.prepare('pb-074');
       }
       // Volt Tackle already draws its ink on this grid, including the timed paralysis callbacks.
-      return inMoveStyle(id !== "pb-308" && Boolean(pbMoveBody(id) || ghostEffects[id] || darkEffects[id] || steelEffects[id] || dragonEffects[id] || parts.poisonReady(id) || parts.normalReady(id)), () => original.apply(this, args));
+      return inMoveStyle(id !== "pb-308" && Boolean(pbMoveBody(id) || ghostEffects[id] || darkEffects[id] || steelEffects[id] || dragonEffects[id] || parts.poisonReady(id) || parts.normalReady(id)), () => forMove(own, key, () => original.apply(this, args)));
+    };
+  }
+  for (const key of ["darkEvent", "dragonEvent", "fairyEvent", "normalEvent", "ghostEvent", "metalSoundContact", "insectGain", "poisonStatus", "poisonPlacement"]) {
+    const original = api[key];
+    api[key] = function (...args) {
+      const phase = typeof args[0] === "string" ? args[0] : key === "metalSoundContact" ? "contact" : key;
+      const id = typeof args[1] === "string" ? args[1] : (args[1] ?? args[0])?.moveId;
+      return forMove(id, phase, () => original.apply(this, args));
     };
   }
   return Object.freeze(api);

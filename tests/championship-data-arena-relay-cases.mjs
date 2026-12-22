@@ -110,7 +110,8 @@ test('equipped moves are validated per body and every selectable move releases',
       run(sim,0.25);
     }
     assert.ok(sim.drainEvents().some(releasesMove),id);
-    assert.equal(sim.getSnapshot().kit.moves[0].id,id);
+    // 治癒祈願 gives its caster up, so by now the next partner stands there.
+    if (id !== 'pb-129') assert.equal(sim.getSnapshot().kit.moves[0].id,id);
   }
 });
 test('a failed ambush against an idle rival leaves both fighters in place', () => {

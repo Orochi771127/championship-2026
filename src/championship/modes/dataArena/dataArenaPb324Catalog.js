@@ -327,6 +327,8 @@ export function pb324ToRelayMove(id, ultimate = false) {
   };
 }
 
+// PB_SUPPORT_EFFECTS_20261222 (Owner 2026-12-22 「該催眠的就催眠，然後要睡多久之類的這些都規劃好」): `support` is what a move
+// that deals no damage does. It runs right after the caster's own picture (STAT_BUFF); see releaseSupport.
 // PB_MOVE_BY_MOVE_20261127: per-move rule tuning taken from watching each reference move (beat sheets
 // are kept outside the repo). A move listed here was staged one at a time:
 //   singleDash   strikes once (no follow-up dash of the multi-dash archetype);
@@ -644,9 +646,9 @@ export const PB_MOVE_TUNING = Object.freeze({
   'pb-236': Object.freeze({ singleDash: true, windup: 0.2, speed: 940, distance: 340, standOff: 1.25, reboundSpeed: 220,
     comboHits: Object.freeze([{ share: 0.14, knock: 35 }, { dt: 0.34, share: 0.20, knock: 50 }, { dt: 0.36, share: 0.28, knock: 75 }, { dt: 0.38, share: 0.38, knock: 580 }]) }),
   // Sandstorm: stationary weather cast, inverted sand funnel -> 4x expanding sand ring -> sweeping sandstorm pillar & drifting streaks.
-  'pb-240': Object.freeze({ type: 'NOVA', windup: 0.16, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-240': Object.freeze({ type: 'NOVA', windup: 0.16, selfBuff: Object.freeze({ atk: 0, spd: 0 }), support: Object.freeze({ weather: 'SAND', heal: 0.15 }) }),
   // Stealth Rock: stationary hop + stomp erupts rock cluster at feet, lobs 9 pointed floating stones around opponent territory.
-  'pb-275': Object.freeze({ type: 'NOVA', windup: 0.26, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-275': Object.freeze({ type: 'NOVA', windup: 0.26, selfBuff: Object.freeze({ atk: 0, spd: 0 }), support: Object.freeze({ trap: true }) }),
   // Stone Edge: crouched ring of 8 rising stone pillars -> stomp sends continuous marching jagged stone palisade -> black impact + lift.
   'pb-278': Object.freeze({ type: 'BOLT', speed: 620, windup: 0.56, knockback: 560, noHoming: true, pierce: 0, radius: 34 }),
   // ---- Ground Batch D2 (pb-078 Earthquake, pb-173 Magnitude, pb-185 Mud Bomb, pb-186 Mud Shot, pb-269 Spikes) ----
@@ -773,20 +775,20 @@ export const PB_MOVE_TUNING = Object.freeze({
   'pb-272': Object.freeze({ type: 'BOLT', speed: 760, windup: 0.7, knockback: 120, noHoming: true, pierce: 0, radius: 26 }),
   // Protect covers the caster for the held pose, without a wall or Royal Shield's contact penalty.
   'pb-211': Object.freeze({ type: 'BARRIER', windup: 0.05, duration: 1.2, radius: 42, arc: Math.PI * 2, domeOnly: true }),
-  'pb-280': Object.freeze({ type: 'NOVA', windup: 0.15, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-280': Object.freeze({ type: 'NOVA', windup: 0.15, selfBuff: Object.freeze({ atk: 0, spd: 0 }), support: Object.freeze({ decoy: true }) }),
   'pb-058': Object.freeze({ type: 'NOVA', windup: 0.08, selfBuff: Object.freeze({ atk: 0, spd: 1 }) }),
-  'pb-254': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-254': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }), support: Object.freeze({ sleep: 2.6, range: 280 }) }),
   // ---- Batch 7G: Normal status moves aimed at the foe (no damage; staged on the caster, drawn at the foe's live position)
-  'pb-110': Object.freeze({ type: 'NOVA', windup: 0.05, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
-  'pb-166': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-110': Object.freeze({ type: 'NOVA', windup: 0.05, selfBuff: Object.freeze({ atk: 0, spd: 0 }), support: Object.freeze({ foeAttack: -1, range: 300 }) }),
+  'pb-166': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }), support: Object.freeze({ lockOn: 6 }) }),
   // Metronome keeps its shot (the reference plays a random other move).
   'pb-179': Object.freeze({ type: 'BOLT', speed: 760, windup: 0.6, knockback: 60, noHoming: true, pierce: 0, radius: 20 }),
-  'pb-195': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-195': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }), support: Object.freeze({ shareHp: true, range: 366 }) }),
   'pb-198': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
-  'pb-273': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
-  'pb-284': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-273': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 1, spd: 1 }) }),
+  'pb-284': Object.freeze({ type: 'NOVA', windup: 0.1, selfBuff: Object.freeze({ atk: 0, spd: 0 }), support: Object.freeze({ confuse: 2.5, range: 430 }) }),
   // Yawn: one hidden carrier shot (a zone re-fires the staged release on every pulse); it keeps the move's own sleep on hit.
-  'pb-323': Object.freeze({ type: 'BOLT', speed: 430, windup: 0.5, knockback: 0, noHoming: true, pierce: 0, radius: 30 }),
+  'pb-323': Object.freeze({ type: 'BOLT', speed: 430, windup: 0.5, knockback: 0, noHoming: true, pierce: 0, radius: 30, onHit: Object.freeze({ sleep: 2.4 }) }),
   // ---- Grass Batch G1 (pb-033, pb-074, pb-083, pb-115, pb-120, pb-122, pb-150) ----
   // Bullet Seed: five fast acorn seeds 0.14 s apart from where it stands (5th larger).
   'pb-033': Object.freeze({ type: 'BOLT', speed: 1550, windup: 0.10, knockback: 96, noHoming: true, pierce: 0, radius: 18, burstShots: Object.freeze({ count: 5, dt: 0.14 }) }),
@@ -801,7 +803,7 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Grassy Glide: instant skate on a growing lush grass carpet, clean stand-off poise + overhead emerald slash + black HS.
   'pb-122': Object.freeze({ singleDash: true, windup: 0.05, speed: 640, distance: 560, standOff: 0.85, strikeDelay: 0.16, lungeKnock: 115, reboundSpeed: 120 }),
   // Ingrain: crouching plant windup then 360-degree crooked branching brown roots dig into earth cracks with dust puffs.
-  'pb-150': Object.freeze({ type: 'NOVA', windup: 0.25, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-150': Object.freeze({ type: 'NOVA', windup: 0.25, selfBuff: Object.freeze({ atk: 0, spd: 0 }), support: Object.freeze({ regenSeconds: 3, regenShare: 0.1 }) }),
   // ---- Grass Batch G2 (pb-159, pb-160, pb-162, pb-171, pb-199, pb-200, pb-223) ----
   // Leaf Blade: glowing blade poise (0.30s) -> blazing pass-through dash stopping just past foe + white HS (grounded).
   'pb-159': Object.freeze({ singleDash: true, windup: 0.30, speed: 2400, distance: 560, passThrough: true, noLaunch: true, lungeKnock: 110, reboundSpeed: 0 }),
@@ -822,13 +824,13 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Seed Bomb: 4 low-arc lobbed green seeds 0.15s apart (4th huge & dark forest green) -> grassy blast + ground cracks.
   'pb-242': Object.freeze({ type: 'BOLT', speed: 1080, windup: 0.14, range: 520, knockback: 42, noHoming: true, pierce: 0, radius: 22, burstShots: Object.freeze({ count: 4, dt: 0.15, marks: true }) }),
   // Sleep Powder: gentle drifting band of pale cyan-white glowing spore motes wafting toward foe.
-  'pb-261': Object.freeze({ type: 'BOLT', speed: 480, windup: 0.16, range: 520, knockback: 0, noHoming: true, pierce: 0, radius: 28 }),
+  'pb-261': Object.freeze({ type: 'BOLT', speed: 480, windup: 0.16, range: 520, knockback: 0, noHoming: true, pierce: 0, radius: 28, onHit: Object.freeze({ sleep: 2 }) }),
   // Solar Beam: overhead sunbeam charge pillar (0.34s) -> sweeping thick solar beam carving curved scorch arc on ground.
   'pb-266': Object.freeze({ type: 'BOLT', speed: 920, windup: 0.34, range: 560, knockback: 118, noHoming: true, pierce: 0, radius: 42 }),
   // Spiky Shield: braced defensive guard + bold woody-tan thorny bramble arch & translucent mint dome + snap-open ring & parry glint.
   'pb-270': Object.freeze({ type: 'NOVA', windup: 0.16, selfBuff: Object.freeze({ atk: 1, spd: 1 }) }),
   // Spore: twin arching pale-yellow spore ribbons converging on foe -> descending yellow spore ring + floating Z sleep icons.
-  'pb-274': Object.freeze({ type: 'BOLT', speed: 780, windup: 0.14, range: 520, damage: 10, knockback: 0, noHoming: true, pierce: 0, radius: 28 }),
+  'pb-274': Object.freeze({ type: 'BOLT', speed: 780, windup: 0.14, range: 520, damage: 10, knockback: 0, noHoming: true, pierce: 0, radius: 28, onHit: Object.freeze({ sleep: 2 }) }),
   // Synthesis: horizontal leafy branch grows along ground -> green nutrient motes flow inward -> celebratory upward hop.
   'pb-288': Object.freeze({ type: 'NOVA', windup: 0.32, selfHeal: 'cleanse' }),
   // Vine Whip: bright-green tint + sprouting back vine buds -> 2 snappy whip lashes (2nd arched wave + white HS).
@@ -871,7 +873,7 @@ export const PB_MOVE_TUNING = Object.freeze({
   'pb-315': Object.freeze({ type: 'LUNGE', singleDash: true, windup: 0.4, speed: 880, distance: 560, standOff: 2.05, lungeKnock: 520, reboundSpeed: 240, width: 68 }),
   // ---- Batch W3: Water projectiles, vortex & weather (Rain Dance, Water Gun, Water Pledge, Water Pulse, Water Shuriken, Water Spout, Whirlpool)
   // Rain Dance: braided undulating vertical water ribbon pillar climbs into dark overhead storm clouds, pouring diagonal rain & ground ripples.
-  'pb-221': Object.freeze({ type: 'NOVA', windup: 0.16, selfBuff: Object.freeze({ atk: 0, spd: 0 }) }),
+  'pb-221': Object.freeze({ type: 'NOVA', windup: 0.16, selfBuff: Object.freeze({ atk: 0, spd: 0 }), support: Object.freeze({ weather: 'RAIN' }) }),
   // Water Gun: mouth orb -> segmented bulging cylindrical blue water jet with muzzle flare, big faceted puddle under foe & crisp tail detach.
   'pb-309': Object.freeze({ type: 'BOLT', speed: 2400, range: 680, windup: 0.2, knockback: 160, noHoming: true, pierce: 0, radius: 34,
     burstShots: Object.freeze({ count: 2, dt: 0.28, marks: true }) }),
@@ -908,9 +910,9 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Future Sight: head wisp -> swirling overhead halo & inverted violet vortex funnel -> winged white lance plunge -> black HS + towering white-pink light pillar!
   'pb-118': Object.freeze({ type: 'BOLT', speed: 2600, range: 680, windup: 0.56, knockback: 140, noHoming: true, pierce: 0, radius: 44 }),
   // Healing Wish: pink-white glow -> twin upright pink light doors swing open -> glossy pixel pink heart rises with twinkling yellow stars!
-  'pb-129': Object.freeze({ type: 'NOVA', windup: 0.12, selfBuff: Object.freeze({ def: 0 }) }),
+  'pb-129': Object.freeze({ type: 'NOVA', windup: 0.12, selfBuff: Object.freeze({ def: 0 }), support: Object.freeze({ wish: true }) }),
   // Hypnosis: staggered concentric horizontal magenta-purple hypnotic oval ripples expanding from caster's feet & leaning across onto foe!
-  'pb-142': Object.freeze({ type: 'NOVA', windup: 0.12, selfBuff: Object.freeze({ spd: 0 }) }),
+  'pb-142': Object.freeze({ type: 'NOVA', windup: 0.12, selfBuff: Object.freeze({ spd: 0 }), support: Object.freeze({ sleep: 3, range: 301 }) }),
   // Light Screen: 4 translucent pale-cyan hex prism plates fly inward -> white-cyan flash -> body-hugging honeycomb hex shield ring!
   'pb-164': Object.freeze({ type: 'NOVA', windup: 0.12, selfBuff: Object.freeze({ def: 2 }) }),
   // Mirror Coat: crouched behind 14-cell multicolored stained-glass honeycomb mirror wall -> blinding flash + magenta crystal lance -> black HS + 12-point starburst!
@@ -929,7 +931,7 @@ export const PB_MOVE_TUNING = Object.freeze({
   // Reflect: cream-gold hourglass double-D shield wall in front of caster -> fades into body-hugging ring of 8 translucent pure-white honeycomb hexes!
   'pb-226': Object.freeze({ type: 'NOVA', windup: 0.12, selfBuff: Object.freeze({ def: 2 }) }),
   // Rest: tips 90 degrees onto back sleeping horizontally -> stacked rising pixel white 'Z' letters + soft white healing cloud puff!
-  'pb-228': Object.freeze({ type: 'NOVA', windup: 0.08, selfBuff: Object.freeze({ def: 0 }) }),
+  'pb-228': Object.freeze({ type: 'NOVA', windup: 0.08, selfBuff: Object.freeze({ def: 0 }), support: Object.freeze({ rest: 3.6 }) }),
   // Zen Headbutt: dimmed sky, 3 overlapping pink focus rings on head -> fast headfirst dash with magenta lance & 5 trailing rings -> white HS + high bounce!
   'pb-324': Object.freeze({ singleDash: true, windup: 0.34, speed: 1240, distance: 330, standOff: 0.55, reboundSpeed: 220, lungeKnock: 180 })
 });
