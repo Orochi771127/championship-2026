@@ -36,7 +36,8 @@ test('Owner display stage five is Awakened in all five locales; legacy UI keys r
 test('stage copy covers ropes, radar, analyzed fields, help and title restrictions without changing selectors',t=>{
   t.after(()=>setLocale('zh-Hant'));
   const radar=HUNT_PLUGIN_ITEMS.find(r=>r.pluginKind==='RADAR_SEARCH'&&r.nativeItemIndex===3);
-  assert.equal(radar.displayName,AWAKENED_RADAR_NAMES['zh-Hant']);
+  // HUNT_TOOL_ONE_NAME_20261222: the set-up shows the Shop's name; the stage word stays in the Shop's description.
+  assert.equal(radar.displayName,shopItemName(70));
   assert.equal(radar.capability.nativeRadarIndex,3);
   assert.equal(nativeHuntRadarMask([3]),8);
   assert.equal(nativeHuntRadarMatches(137,8),true);
@@ -45,7 +46,7 @@ test('stage copy covers ropes, radar, analyzed fields, help and title restrictio
   for(const locale of LOCALES){
     setLocale(locale);const name=AWAKENED_FORM_NAMES[locale];
     assert.equal(uiText(fields.generation),name);
-    assert.equal(uiText(radar.displayName),AWAKENED_RADAR_NAMES[locale]);
+    assert.equal(radar.displayName,shopItemName(70));
     assert.equal(uiText('完全體雷達'),AWAKENED_RADAR_NAMES[locale]);
     for(const record of [13,14,15,70])assert.ok(shopItemDescription(record).toLowerCase().includes(name.toLowerCase()),`${locale} shop ${record}`);
     assert.equal(helpText(32,'title'),name);
@@ -286,7 +287,8 @@ test("coverage: every display string in the source and catalog record is transla
   // One template still builds zh-Hant around values: the rope names in the hunt catalog.
   // PL-015 (prelaunch batch 2): the hunt tool names are written out, so no source assembles shown Chinese.
   assert.deepEqual(report.interpolatedZh.map((entry) => entry.file), []);
-  for (const grade of ["基礎", "強化", "高階", "頂級"]) for (const tier of ["α", "β", "γ"]) assert.ok(TEXT_EN[`${grade}捕捉繩 ${tier}`], `${grade}捕捉繩 ${tier}`);
+  // HUNT_TOOL_ONE_NAME_20261222: the names live in the Shop's tables alone; the second list is gone from this one.
+  for (const grade of ["基礎", "強化", "高階", "頂級"]) for (const tier of ["α", "β", "γ"]) assert.equal(TEXT_EN[`${grade}捕捉繩 ${tier}`], undefined, `${grade}捕捉繩 ${tier}`);
 });
 
 test('Dex named dictionaries validate every locale and keep stray literals outside the coverage exemption',async()=>{

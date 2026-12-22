@@ -267,7 +267,7 @@ const HELP_ROWS = [
   ["Phí vào cổng", "Mở cổng sẽ tự trừ một khoản Bit. Hết Bit thì không đi được, nhớ kiểm tra ví trước khi lên đường!"],
   ["Nơi sống", "Mỗi cổng dẫn đến một vùng sinh thái riêng. Ven nước, núi lửa hay mỏ cũ đều có những loài khác nhau."],
   ["Thả về tự nhiên", "Bạn đồng hành được thả từ thẻ nhớ sẽ ở lại vùng đó một thời gian, và còn âm thầm làm thay đổi các loài sống ở đó."],
-  ["Cách bắt cơ bản", "Dùng dụng cụ đưa HP của bạn đồng hành hoang dã về 0, rồi đổi sang biểu tượng bàn tay để thu nó vào thẻ nhớ!"],
+  ["Cách bắt cơ bản", "Dùng dụng cụ đưa HP của bạn đồng hành hoang dã về 0, rồi đổi sang [Bắt & dời] và chạm vào nó để thu vào thẻ nhớ!"],
   ["Kháng dụng cụ", "Một số loài miễn nhiễm hẳn với vài dụng cụ, hoặc chỉ mất HP vì vài loại nhất định. Đánh không ăn thua thì đổi cách ngay!"],
   ["Nuôi dưỡng"],
   ["Tiến hóa"],

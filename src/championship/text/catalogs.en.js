@@ -189,7 +189,7 @@ const HELP_ROWS = [
   ["Entry fee", "Each gate takes a fee in Bits when you open it. If you run out of Bits you cannot travel, so check your wallet first!"],
   ["Habitats", "Every gate leads to a different ecosystem. Shores, volcanoes and old mines all have their own wild partners."],
   ["Release", "A partner released from your memory card stays in that area for a while, and may quietly change which species live there."],
-  ["Capture basics", "Use your gear to bring a wild partner's HP down to zero, then switch to the hand icon and scoop it into your memory card!"],
+  ["Capture basics", "Use your gear to bring a wild partner's HP down to zero, then switch to [Grab & Move] and tap it to scoop it into your memory card!"],
   ["Gear resistance", "Some wild partners ignore certain gear completely, or only take damage from a few kinds. If nothing works, switch tools!"],
   ["Raising"],
   ["Partner evolution"],
