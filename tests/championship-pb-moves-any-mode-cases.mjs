@@ -57,7 +57,9 @@ test("each of the 326 moves has its art on disk: frames, the PNG master and a We
   const { bossArtPacks } = await import("../src/championship/presentation/dataArena/dataArenaBossArt.js");
   const { BOSS_FIELDS } = await import("../src/championship/modes/dataArena/dataArenaBossData.js");
   for (const field of Object.keys(BOSS_FIELDS)) for (const pack of bossArtPacks(field)) used.add(pack);
-  assert.deepEqual([...used].sort(), onDisk, "every pack is used by a move or a gatekeeper and every used pack exists");
+  const { STAGE_FIELD_PACK } = await import("../src/championship/presentation/dataArena/dataArenaPbPartLibrary.js");
+  used.add(STAGE_FIELD_PACK);
+  assert.deepEqual([...used].sort(), onDisk, "every pack belongs to a move, gatekeeper or stage field and every used pack exists");
 
   const index = JSON.parse(fs.readFileSync("tests/fixtures/pb-pixel-parts-webp.v1.json", "utf8"));
   assert.equal(index.encoding, "webp-lossless-exact");
@@ -86,7 +88,7 @@ test("the loader takes the WebP and falls back to the PNG master", async () => {
   await withBrowser(async (requests) => {
     const { preloadPbMoveParts, missingPbMoveParts } = await import("../src/championship/presentation/dataArena/dataArenaPbPartLibrary.js");
     await preloadPbMoveParts([]);
-    assert.deepEqual(await preloadPbMoveParts(["pb-021"]), ["forge"]);
+    assert.deepEqual(await preloadPbMoveParts(["pb-021"]), ["forge", "shared-ink"]);
     assert.deepEqual(requests.filter((url) => /forge\.(webp|png)$/.test(url)).map((url) => url.split(".").pop()), ["webp", "png"], "the WebP is tried first, then the PNG");
     assert.deepEqual(missingPbMoveParts(["pb-021"]), []);
     await preloadPbMoveParts([]);
@@ -105,9 +107,10 @@ test("all 326 moves play their own animation and draw their own art in the 3v3 s
     let packDraws = 0;
     const judge = (host, move, seen, faults = 0) => {
       const note = (text) => problems.push(`${host} ${move.id} ${move.nameZh}: ${text}`);
-      packDraws += seen.libraryDraws;
+      packDraws += seen.ownLibraryDraws;
       if (faults) note(`${faults} drawing errors`);
-      if (!seen.libraryDraws) note("none of its pack art was drawn");
+      // The shared dust and rings do not count: a move that lost its own art would still show those.
+      if (!seen.ownLibraryDraws) note("none of its pack art was drawn");
       for (const miss of seen.libraryMisses) note(miss.startsWith("pack:") ? `draws from a pack it does not list (${miss.slice(5)})` : `asks for a clip its pack does not have (${miss.slice(5)})`);
     };
     for (const move of PB324_MOVES) {
@@ -227,4 +230,28 @@ test("the world map draws as held beams the same moves the 3v3 does", async () =
   assert.ok(beams.length >= 5, `held beams: ${beams}`);
   const simulation = fs.readFileSync("src/championship/modes/dataArena/dataArenaSimulation.js", "utf8");
   assert.match(simulation, /const isTrialBeam = \(moveId, move, v2\) => relayHeldBeam\(move, v2\?\.v2Archetype\);/);
+});
+
+// Owner 2026-12-22: 「都還有那種程式畫的招式」. Three marks belong to every blow and not to a move: the slide after a hit, the
+// landing after a launch and the cold round a slowed body. They were two dashed lines, a white asterisk and soft glows.
+test("the marks every blow shares are drawn from the shared pack, and wait for it", async () => {
+  await withBrowser(async () => {
+    const { createDataArenaPixelFxV2 } = await import("../src/championship/presentation/dataArena/dataArenaPixelFxV2.js");
+    const { preloadPbMoveParts } = await import("../src/championship/presentation/dataArena/dataArenaPbPartLibrary.js");
+    const marks = { footDust: { x: 200, y: 200, dx: 1, dy: 0, dash: true }, landDust: { x: 200, y: 200, radius: 40 }, chillMist: { x: 200, y: 200 }, eventRing: { x: 200, y: 200, radius: 50, tint: 0xeaf6ff } };
+    await preloadPbMoveParts([]);
+    const bare = createDataArenaPixelFxV2({ PIXI, ground: new Node(), front: new Node(), quality: "high" });
+    for (const name of ["footDust", "landDust", "chillMist"]) assert.equal(bare[name](marks[name]), false, `${name} leaves the old mark when its art is missing`);
+    await preloadPbMoveParts(["pb-324"]);
+    for (const [name, at] of Object.entries(marks)) {
+      const fx = createDataArenaPixelFxV2({ PIXI, ground: new Node(), front: new Node(), quality: "high" });
+      fx.prepareMoveParts("pb-324");
+      assert.equal(fx[name](at), true, name);
+      for (let i = 0; i < 6; i++) fx.update(16);
+      const seen = fx.getDiagnostics();
+      assert.ok(seen.libraryDraws > 0, `${name} draws its part`);
+      assert.deepEqual([...seen.libraryMisses], [], name);
+    }
+    await preloadPbMoveParts([]);
+  });
 });

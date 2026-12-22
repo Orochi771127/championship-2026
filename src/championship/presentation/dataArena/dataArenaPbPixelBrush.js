@@ -42,12 +42,14 @@ function pixelInk(style) {
   return { color: channel(16) << 16 | channel(8) << 8 | channel(0), alpha: Math.min(1, Math.round(alpha * 32) / 32) };
 }
 
-export function createPbPixelBrush(target) {
+/** `oval(brush, line, x, y, rx, ry, color, alpha)` may take over a circle or an ellipse (a drawn part); it returns
+ *  false for the ones it leaves to the stepped geometry. */
+export function createPbPixelBrush(target, { oval = null } = {}) {
   if (!target?.rect || !target?.fill) return target;
   let paths = [], painted = false;
-  function append(points, closed, rect = null) {
+  function append(points, closed, rect = null, round = null) {
     if (painted) { paths = []; painted = false; }
-    paths.push({points, closed, rect});
+    paths.push({points, closed, rect, round});
     return brush;
   }
   function paint(style, line) {
@@ -61,7 +63,8 @@ export function createPbPixelBrush(target) {
       dirty = true;
     }
     const weight = Math.max(1, Math.round((style?.width ?? 1) / CELL));
-    for (const {points, closed, rect} of paths) {
+    for (const {points, closed, rect, round} of paths) {
+      if (round && oval?.(brush, line, ...round, ink.color, ink.alpha)) continue;
       if (!line && rect) {
         const [x, y, w, h] = rect;
         box(grid(x), grid(y), Math.max(1, grid(x+w)-grid(x)), Math.max(1, grid(y+h)-grid(y)));
@@ -95,7 +98,7 @@ export function createPbPixelBrush(target) {
       if (h < 0) { y += h; h = -h; }
       return append([x,y,x+w,y,x+w,y+h,x,y+h], true, [x,y,w,h]);
     },
-    ellipse(x,y,rx,ry) { return append(ovalPoints(x,y,rx,ry), true); },
+    ellipse(x,y,rx,ry) { return append(ovalPoints(x,y,rx,ry), true, null, [x,y,rx,ry]); },
     circle(x,y,r) { return this.ellipse(x,y,r,r); },
     poly(points, closed = true) { return append(points, closed); },
     moveTo(x,y) { return append([x,y], false); },

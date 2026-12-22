@@ -1,3 +1,4 @@
+import { SHARED_INK_PACK } from "./dataArenaPbSharedInk.js";
 // The packed frames retain the source sheets' pivots, including transparent trim offsets.
 const ATLAS_DIRECTORY = "assets/production/data-arena/pb-pixel-parts/";
 const ATLAS_IMAGE_TYPES = [".webp", ".png"];
@@ -77,7 +78,7 @@ const movePacks = {
   "pb-071": "psion",
   "pb-072": "flight",
   "pb-073": ["terrain", "granite"],
-  "pb-074": "motion-ink",
+  "pb-074": ["motion-ink", "undergrowth"],
   "pb-075": "motion-ink",
   "pb-076": "martial",
   "pb-077": ["terrain", "granite"],
@@ -118,7 +119,7 @@ const movePacks = {
   "pb-112": ["nocturne", "motion-ink"],
   "pb-113": "glacier",
   "pb-114": "psion",
-  "pb-115": "foliage",
+  "pb-115": ["foliage", "undergrowth"],
   "pb-116": "normal-ink",
   "pb-117": "insect-wing",
   "pb-118": "psion",
@@ -337,10 +338,12 @@ export function isMartialMove(id) { return movePacks[id] === "martial"; }
 // 「招式動畫有時候都不顯示」: a pack used to start downloading when its fighter first cast, or when a bench partner came in,
 // and on a phone connection the first casts drew only the small procedural flash).
 const packSources = new Map(), packLoads = new Map();
+export const STAGE_FIELD_PACK = "stage-field";
 // Non-selectable gatekeeper sheets participate in the same eviction and
 // in-flight load set as the team's moves. Never treat arbitrary ids as URLs.
 const encounterPacks = new Set(['boss-grove','boss-tide','boss-caldera','boss-oath','boss-spear','boss-night','boss-common','boss-rescue']);
-const packNamesOf = id => { const names = encounterPacks.has(id) ? id : movePacks[id]; return names ? [].concat(names) : []; };
+// Every move also draws with the shared parts (dust, chips, rings, impact stars), after its own packs.
+const packNamesOf = id => encounterPacks.has(id) ? [id] : movePacks[id] ? [].concat(movePacks[id], SHARED_INK_PACK) : [];
 async function fetchPackSource(pack) {
   const root = new URL(ATLAS_DIRECTORY, document.baseURI);
   const response = await fetch(new URL(pack + ".json", root));
@@ -377,6 +380,10 @@ export function loadPbPreviewSheet(moveId) {
 export function preloadPbMoveParts(moveIds = []) {
   if (!globalThis.Image || !globalThis.document || typeof fetch !== "function") return Promise.resolve([]);
   const wanted = [...new Set([...moveIds].flatMap(packNamesOf))];
+  // This loader also serves World Map. Only a mounted, non-boss Arena needs field art.
+  if (document.querySelector?.(".da-root:not(.da-gatekeeper)") && !wanted.some(pack => encounterPacks.has(pack))) {
+    wanted.push(STAGE_FIELD_PACK);
+  }
   for (const pack of [...packSources.keys()]) if (!wanted.includes(pack)) packSources.delete(pack);
   return Promise.all(wanted.map(pack => loadPackSource(pack).then(() => pack, () => null)));
 }
@@ -385,9 +392,12 @@ export function missingPbMoveParts(moveIds = []) {
   return [...new Set([...moveIds].flatMap(packNamesOf))].filter(pack => !packSources.has(pack));
 }
 
-export function createPbPartLibrary(PIXI, ground, front) {
+export function createPbPartLibrary(PIXI, ground, front, weather = null) {
   const packs = new Map(), pools = { under: [], top: [] }, used = { under: 0, top: 0 };
-  let disposed = false, draws = 0;
+  const layers = { under: ground ?? front, top: front };
+  if (weather) { layers.sky = weather; pools.sky = []; used.sky = 0; }
+  const layerNames = Object.keys(layers);
+  let disposed = false, draws = 0, ownDraws = 0;
   // Art a script asked for and did not get: "pack:<pack>/<clip>" while the pack is not loaded, "clip:<pack>/<clip>"
   // when a loaded pack has no such clip. Read by the all-moves check; a draw that misses shows nothing.
   const pending = new Map(), misses = new Set();
@@ -396,8 +406,7 @@ export function createPbPartLibrary(PIXI, ground, front) {
     return Array.isArray(names) ? names.every(name => packs.has(name)) : packs.has(names);
   }
   function prepare(id) {
-    const names = encounterPacks.has(id) ? id : movePacks[id];
-    return Array.isArray(names) ? Promise.all(names.map(preparePack)) : preparePack(names);
+    return Promise.all(packNamesOf(id).map(preparePack));
   }
   function adopt(pack, source) {
     if (disposed || packs.has(pack)) return;
@@ -431,14 +440,14 @@ export function createPbPartLibrary(PIXI, ground, front) {
     const index = used[layer]++, pool = pools[layer];
     if (!pool[index]) {
       pool[index] = new PIXI.Sprite(texture);
-      (layer === "under" ? ground ?? front : front).addChild(pool[index]);
+      layers[layer].addChild(pool[index]);
     }
     const sprite = pool[index];
     sprite.texture = texture;
     sprite.pivot.set(pivotX,pivotY); sprite.position.set(x,y);
     sprite.scale.set(scaleX*flip,scaleY); sprite.rotation = rotation;
     sprite.tint = tint; sprite.alpha = alpha; sprite.visible = true;
-    draws++;
+    draws++; if (pack !== SHARED_INK_PACK) ownDraws++;
     return true;
   }
   return {
@@ -452,12 +461,13 @@ export function createPbPartLibrary(PIXI, ground, front) {
     poisonReady: id => movePacks[id] === "venom-mire" && ready(id),
 
     beginFrame() {
-      for (const layer of ["under","top"]) {
+      for (const layer of layerNames) {
         for (let i=0; i<used[layer]; i++) pools[layer][i].visible = false;
         used[layer] = 0;
       }
     },
     drawCount: () => draws,
+    ownDrawCount: () => ownDraws, // without the parts every move shares
     misses: () => [...misses],
     packsOf: id => packNamesOf(id),
     dispose() {

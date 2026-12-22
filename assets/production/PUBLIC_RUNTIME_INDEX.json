@@ -3564,9 +3564,24 @@
       "sha256": "1b1c759f4ea471578b81d591ba2bc93b8bcfac06f2c2d158783e9f6215319670"
     },
     {
+      "id": "art:arena:pb-parts:shared-ink",
+      "src": "assets/production/data-arena/pb-pixel-parts/shared-ink.json",
+      "sha256": "95f89276817605a27c9f205fae764f05f1ff243f8da681f182bb26ec395eba3b"
+    },
+    {
       "id": "art:arena:pb-parts:spores",
       "src": "assets/production/data-arena/pb-pixel-parts/spores.json",
       "sha256": "06723d35ca1efaef538f83d3a7412d826a5b4bbe8167c55092f4ed6fed71ab05"
+    },
+    {
+      "id": "art:arena:pb-parts:stage-field",
+      "src": "assets/production/data-arena/pb-pixel-parts/stage-field.json",
+      "sha256": "997331601f2ab1bb969f695460771ed850b97c8eaa559d3b18a7a326c0990bb0"
+    },
+    {
+      "id": "art:arena:pb-parts:undergrowth",
+      "src": "assets/production/data-arena/pb-pixel-parts/undergrowth.json",
+      "sha256": "6ff0e5411574a369f3c695f5653ad829a0df39ff195ada02d45d2e6a1970a6be"
     },
     {
       "id": "art:arena:pb-parts:wind",

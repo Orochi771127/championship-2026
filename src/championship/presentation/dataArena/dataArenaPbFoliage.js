@@ -36,9 +36,19 @@ function cut(g, phase, x, y, angle, scale, alpha) {
   g.top.moveTo(x-dx,y-dy).lineTo(x+dx,y+dy).stroke({width:3,color:0xffedba,alpha});
 }
 
-function whip(g, from, to, lift, extension, alpha) {
+function whip(g, from, to, lift, extension, alpha, sharedInk) {
   const dx = to.x - from.x, dy = to.y - from.y;
   const side = dx >= 0 ? 1 : -1;
+  const line = [[from.x, from.y]];
+  for (let i=1; i<=18; i++) {
+    const t = i / 18, u = t * extension, wave = Math.sin(t * Math.PI) * lift * extension;
+    line.push([from.x+dx*u + Math.sin(t*turn)*wave*0.16*side, from.y+dy*u-wave]);
+  }
+  if (sharedInk?.limb(g.top, line, 0.95, {alpha})) {
+    const [x, y] = line[18], [px, py] = line[17];
+    g.part?.('foliage','whip-tip',0,x,y,{rotation:Math.atan2(y-py,x-px),scale:1,alpha});
+    return;
+  }
   let prev = from;
   for (let i=1; i<=18; i++) {
     const t = i / 18, u = t * extension;
@@ -55,7 +65,7 @@ function whip(g, from, to, lift, extension, alpha) {
   }
 }
 
-export function createPbFoliageScripts(live) {
+export function createPbFoliageScripts(live, sharedInk = null) {
   // Per action: each physical projectile takes exactly its own leaf out of the canopy.
   const casts = new Map();
   return {
@@ -112,7 +122,7 @@ export function createPbFoliageScripts(live) {
           const at=follow?.(); if(!at)return;
           const c=Math.cos(angle),s=Math.sin(angle);
           const from={x:at.x+6*c,y:at.y+6*s};
-          whip(g,from,{x:from.x-19*c-7*s,y:from.y-14-8*s},15,Math.min(1,t*3),1);
+          whip(g,from,{x:from.x-19*c-7*s,y:from.y-14-8*s},15,Math.min(1,t*3),1,sharedInk);
         });
       },
       projectile(){},
@@ -121,7 +131,7 @@ export function createPbFoliageScripts(live) {
         live(duration,(h,t,dt,g)=>{
           const from=caster?.(); if(!from)return;
           const ext=1-clamp((t-(final?0.44:0.32))/(final?0.56:0.68))**1.3;
-          whip(g,from,{x,y},final?53:25,ext,clamp((1-t)*6));
+          whip(g,from,{x,y},final?53:25,ext,clamp((1-t)*6),sharedInk);
           if(t<0.76) {
             if(!g.part?.('foliage','bark-snap',t/0.76,x,y,{rotation:angle+(final?-0.45:0.15),scale:final?1.75:1.14,alpha:1-t})){
               cut(g,t,x,y,angle-0.55,1.0,1-t);

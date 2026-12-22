@@ -206,11 +206,23 @@
       "webpSha256": "0237cca11d36a416beb3ff69f0661b1289b685cbd1cd3bd77a50108fa2022785",
       "webpBytes": 3970
     },
+    "shared-ink": {
+      "pngSha256": "538a9a6d26b0a10a7033e5f338aee1d0e4aab4a45851feaf8cb7687a4459edfb",
+      "pngBytes": 94791,
+      "webpSha256": "c9d6aa11b6e4558bbb49665821b7445105d402e7b7010fd45f5a955b2e3d9533",
+      "webpBytes": 44258
+    },
     "spores": {
       "pngSha256": "8a6117ae1974b729c9b3276bf040cf7934760aa5f5a209ba600cb6e7b31ccd50",
       "pngBytes": 9693,
       "webpSha256": "ae0fd9782b50a011e468cf8f0487e6e9835f26b5838d76fe680785aec65772ec",
       "webpBytes": 4746
+    },
+    "stage-field": {
+      "pngSha256": "4614be0242b9fa276fab42afa6365732c4857c5af374c253122b85667f6761cc",
+      "pngBytes": 428628,
+      "webpSha256": "9e20ae108678426e6fc06fd27195ac67fa51bbb0058e7c28b73b14397d13630b",
+      "webpBytes": 62282
     },
     "surf-breaker": {
       "pngSha256": "58e9ad4eaef99b27b8aaf7da89b5ce592ee135024766b1fa1333f6e672a10663",
@@ -229,6 +241,12 @@
       "pngBytes": 54812,
       "webpSha256": "6b3ed5ae6949b18b652bd8016ba225d6d9426d32e2bb0ce62c94e9c6df3ba2ea",
       "webpBytes": 25778
+    },
+    "undergrowth": {
+      "pngSha256": "563cda9ff14e32b0beb6801a320b64e437fc8fd446c332d20082044d791a9808",
+      "pngBytes": 24040,
+      "webpSha256": "3a8164c47e5be8ba72ee8a6895f0acfe1666366675e59ee9e3559fb0c224bf43",
+      "webpBytes": 9006
     },
     "venom-mire": {
       "pngSha256": "e8ac0c5dd3b053a6e87dce7a50dd7ca3438583dfa09d0bf4aacd8efd21f17486",
