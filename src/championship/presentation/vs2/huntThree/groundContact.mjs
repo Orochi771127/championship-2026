@@ -153,7 +153,7 @@ export function createHuntGroundContact({ THREE, scene, map, mapKey }) {
      * @param id partner id
      * @param a {wild, kind, actor (the partner mesh), quad ([dx,dy] corners), groundHeight, visible, fade, now}
      */
-    update(id, { wild, kind, actor, quad, groundHeight, visible, fade = 1, now = 0, footprint = null }) {
+    update(id, { wild, kind, actor, quad, groundHeight, visible, fade = 1, now = 0, footprint = null, ownPrints = false }) {
       const e = entry(id);
       const ys = quad.map(q => q[1]), xs = quad.map(q => q[0]);
       const spriteHeight = Math.max(0, -Math.min(...ys));
@@ -201,8 +201,8 @@ export function createHuntGroundContact({ THREE, scene, map, mapKey }) {
           }
         }
       }
-      // Sand / snow: a print every few px of travel, fading out.
-      if ((kind === 'sand' || kind === 'snow') && visible && !airborne) {
+      // Sand / snow: a print every few px of travel, fading out (a map with blown sand lays its own, sandWind.mjs).
+      if (!ownPrints && (kind === 'sand' || kind === 'snow') && visible && !airborne) {
         const last = e.last;
         if (!last || Math.hypot(wild.worldX - last.x, wild.worldY - last.y) >= HUNT_GROUND_CONTACT.printStepPx) {
           if (last) {

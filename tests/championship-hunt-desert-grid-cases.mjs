@@ -1,0 +1,27 @@
+// hm16 灼熱沙漠 (Owner 2026-12-23): five cave mouths, further apart, on both fields. Rows and caves come from
+// scripts/data/hunt-hm16-grid-20261223.json; every other field of the catalog is as before.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import test from 'node:test';
+import expansions from '../src/data/championship/catalogs/hunt-art-expansions-20261023.json' with { type: 'json' };
+import plan from '../scripts/data/hunt-hm16-grid-20261223.json' with { type: 'json' };
+import { createNativeHuntEnvironment } from '../src/championship/hunt/capture/nativeHuntSceneSources.js';
+import { huntEscapeFlow } from '../src/championship/hunt/capture/huntPathSteering.js';
+
+const caves = plan.caveGroups.flatMap(g => g.caves);
+
+test('the catalog holds the planned cells and caves by day and by night, and the script would write the same file', () => {
+  assert.equal(caves.length, 5);
+  for (const id of ['field_hm16_01', 'field_hm16_02']) {
+    const env = createNativeHuntEnvironment(expansions.environments[id]); assert.deepEqual(expansions.environments[id].caveGroups, plan.caveGroups);
+    for (let y = 0; y < 180; y++) for (let x = 0; x < 180; x++) assert.equal(env.isBlocked(x, y), plan.rows[y][x] === '#', `${id} ${x},${y}`);
+  }
+  execFileSync(process.execPath, ['scripts/build-hunt-desert-grid-20261223.mjs', '--check']);
+});
+
+test('the mouths lie apart: no two within 40 tiles, and every open cell has a way to one', () => {
+  for (const [i, a] of caves.entries()) for (const b of caves.slice(i + 1)) assert.ok(Math.hypot(a.mouthTile[0] - b.mouthTile[0], a.mouthTile[1] - b.mouthTile[1]) >= 40, `${a.id} ${b.id}`);
+  const env = createNativeHuntEnvironment(expansions.environments.field_hm16_01), flow = huntEscapeFlow(env); assert.equal(flow.goalKind, 'CAVE');
+  for (let y = 0; y < 180; y++) for (let x = 0; x < 180; x++) if (!env.isBlocked(x, y)) assert.ok(Number.isFinite(flow.distanceAt(x, y)), `${x},${y}`);
+  for (const c of caves) for (let y = c.anchorTiles[0][1]; y <= c.mouthTile[1]; y++) for (const [x] of c.anchorTiles) assert.equal(env.isBlocked(x, y), false, `${c.id}: the way in at ${x},${y}`);
+});

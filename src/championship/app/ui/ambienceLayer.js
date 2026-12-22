@@ -8,7 +8,8 @@ export const AMBIENCE_PARTICLE_CAP = 35;
 
 /** Which mood a hunt biome (or the ranch) gets. */
 export const AMBIENCE_BY_BIOME = Object.freeze({
-  Volcano: 'ember', Desert: 'ember', Canyon: 'ember',
+  Volcano: 'ember', Canyon: 'ember',
+  Desert: 'plain',                    // bright sand with its own blown sand (sandWind.mjs): no glow and no sparks over it
   Forest: 'motes', Grass: 'motes', Jungle: 'motes', Savanna: 'motes', Damp: 'motes',
   Ice: 'snow',
   Factory: 'data', Sewer: 'data', Mine: 'data', Ruins: 'data',
@@ -18,6 +19,8 @@ export const AMBIENCE_BY_BIOME = Object.freeze({
 // count, colour, size px, rise px/s (negative falls), sway px, life s;
 // optional drift px/s (sideways) and twinkle (brightness pulse)
 const THEMES = Object.freeze({
+  // The vignette only: nothing drifts, nothing glows.
+  plain: { count: 0, color: [255, 255, 255], size: [1, 1], rise: [1, 1], sway: 0, life: [1, 1], glow: false },
   ember: { count: 30, color: [255, 128, 48], size: [1.5, 3.2], rise: [18, 46], sway: 14, life: [3, 6], glow: true },
   motes: { count: 26, color: [170, 255, 140], size: [1.4, 2.8], rise: [4, 14], sway: 22, life: [4, 8], glow: true },
   snow: { count: 34, color: [235, 246, 255], size: [1.6, 3.4], rise: [-30, -14], sway: 26, life: [5, 9], glow: false },
@@ -50,7 +53,7 @@ export function mountAmbience(host, { theme = 'sun', doc = globalThis.document, 
 
   const root = doc.documentElement;
   const quiet = () => root?.dataset.motion === 'reduced' || root?.dataset.quality === 'saver'
-    || Boolean(view.matchMedia?.('(prefers-reduced-motion: reduce)').matches) || doc.hidden;
+    || Boolean(view.matchMedia?.('(prefers-reduced-motion: reduce)').matches) || doc.hidden || THEMES[current].count === 0;
   const span = ([a, b]) => a + random() * (b - a);
   function seed(p, anywhere) {
     const spec = THEMES[current];

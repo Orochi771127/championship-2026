@@ -48,16 +48,17 @@ test('hunt map downloads stay inside the size budget', () => {
   assert.ok(total <= TOTAL_BUDGET_BYTES, `all maps ${(total / 1048576).toFixed(2)} MB`);
 });
 
-test('hm02-hm06 keep their pinned hashes: tree prototypes and instances, or the scene kit of a remade map', async () => {
+test('hm02-hm06 and every remade map keep their pinned hashes: tree prototypes and instances, or the scene kit', async () => {
   const crypto = await import('node:crypto');
   const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
-  for (const key of ['hm02', 'hm03', 'hm04', 'hm05', 'hm06']) {
+  const remade = Object.keys(MAPS).filter(key => JSON.parse(fs.readFileSync(MAPS[key].directory + MAPS[key].manifest.file, 'utf8')).kit);
+  for (const key of new Set(['hm02', 'hm03', 'hm04', 'hm05', 'hm06', ...remade])) {
     const map = MAPS[key];
     const raw = fs.readFileSync(map.directory + map.manifest.file);
     assert.equal(sha(raw), map.manifest.sha256, key);
     const manifest = JSON.parse(raw);
     const kit = manifest.kit;
-    for (const asset of kit ? [manifest.glb, kit.parts, kit.placements, kit.mask, ...kit.ground] : [manifest.glb, manifest.treePrototypes, manifest.treeInstances]) {
+    for (const asset of kit ? [manifest.glb, kit.parts, kit.placements, kit.mask, ...kit.ground, ...(kit.sand ? [kit.sand] : [])] : [manifest.glb, manifest.treePrototypes, manifest.treeInstances]) {
       const bytes = fs.readFileSync(map.directory + asset.file);
       assert.equal(bytes.length, asset.bytes, `${key} ${asset.file}`);
       assert.equal(sha(bytes), asset.sha256, `${key} ${asset.file}`);

@@ -2,7 +2,9 @@
 // Their 2026-10 extension strips were almost empty sand. Each map now carries copies of its own
 // landmarks (rock outcrops, palms on rocks, ruin blocks, pillars, flags) in the extension; the
 // tiles under every copy are blocked, day and night, and no open area is cut off.
-// (Batch 4 re-issued the three folders with unread vertex data dropped: v8 / v6 / v5, same models.)
+// (Batch 4 re-issued the three folders with unread vertex data dropped: v8 / v6 / v5, same models. Since 2026-12-23 a map can have
+// new models: its files are then checked in championship-hunt-scene-kit-cases.mjs, its closed tiles still here. hm16's caves were
+// set further apart the same day, so its first 128 x 128 tiles are those of scripts/data/hunt-hm16-grid-20261223.json.)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,11 +13,12 @@ import { MAPS } from '../src/championship/presentation/vs2/huntThree/manifestBin
 import { createNativeHuntEnvironment } from '../src/championship/hunt/capture/nativeHuntSceneSources.js';
 import expansions from '../src/data/championship/catalogs/hunt-art-expansions-20261023.json' with { type: 'json' };
 import scene from '../src/data/championship/catalogs/hunt-scene.r1.json' with { type: 'json' };
+import desertGrid from '../scripts/data/hunt-hm16-grid-20261223.json' with { type: 'json' };
 import landmarks from '../scripts/data/hunt-extension-landmark-blocks-20261126.json' with { type: 'json' };
 
 const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const EXPECTED = {
-  hm16: { directory: /hm16-three-v8-20261126\/$/, stamps: 16 },
+  hm16: { directory: /hm16-three-v9-20261223\/$/, stamps: 16 },
   hm17: { directory: /hm17-three-v6-20261126\/$/, stamps: 16 },
   hm18: { directory: /hm18-three-v5-20261126\/$/, stamps: 18 },
 };
@@ -43,6 +46,7 @@ test('the three maps bind the landmark folders and their bytes match the pinned 
     const raw = fs.readFileSync(map.directory + map.manifest.file);
     assert.equal(sha(raw), map.manifest.sha256, key);
     const manifest = JSON.parse(raw);
+    if (manifest.kit) continue;
     for (const asset of [manifest.glb, manifest.groundHeights]) {
       const bytes = fs.readFileSync(map.directory + asset.file);
       assert.equal(bytes.length, asset.bytes, `${key} ${asset.file}`);
@@ -77,7 +81,8 @@ test('the tiles under the copies are blocked day and night; the core and the ope
       // The original 128 x 128 terrain is the delivered one.
       const core = createNativeHuntEnvironment({ ...scene.environments[id], base: { widthTiles: 128, heightTiles: 128, originTile: [0, 0] } });
       for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++)
-        assert.equal(env.readTerrain(x, y), core.readTerrain(x, y), `${id} core ${x},${y}`);
+        if (id.startsWith('field_hm16')) assert.equal(env.readTerrain(x, y) > 0, desertGrid.rows[y][x] === '#', `${id} core ${x},${y}`);
+        else assert.equal(env.readTerrain(x, y), core.readTerrain(x, y), `${id} core ${x},${y}`);
       // Taking the copies away gives the same number of separate open regions: nothing is cut off.
       const before = regions((x, y) => env.isBlocked(x, y) && !set.has(y * 180 + x));
       assert.equal(regions((x, y) => env.isBlocked(x, y)), before, `${id} regions`);

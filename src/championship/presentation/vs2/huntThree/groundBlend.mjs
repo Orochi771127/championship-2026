@@ -58,18 +58,21 @@ const fragmentBody = (count) => `
 	vec3 hgTone = 1.0 + hgSlow * 2.0 * ${GROUND_STYLE.vary.toFixed(2)} * vec3( 1.15, 1.0, 0.75 );
 	diffuseColor.rgb *= hgSum / max( hgAll, 1e-4 ) * hgTone * ( 1.0 - uHuntGroundStyle.z * hgB.g );`;
 
-/** Adds the blended ground to a compiled-shader record; false when Three's text is not the expected one. */
-export function patchGroundShader(shader, uniforms, count) {
+/**
+ * Adds the blended ground to a compiled-shader record; false when Three's text is not the expected one.
+ * over: { pars, body } that change the finished ground colour (blown sand); they may read vHuntGround and vHuntUp.
+ */
+export function patchGroundShader(shader, uniforms, count, over = null) {
   if (!shader?.vertexShader?.includes(VERTEX_ANCHOR) || !shader.fragmentShader?.includes(FRAGMENT_ANCHOR)) return false;
-  shader.vertexShader = `varying vec2 vHuntGround;\nuniform mat4 uHuntGroundInverse;\n${shader.vertexShader.replace(VERTEX_ANCHOR,
-    `${VERTEX_ANCHOR}\n\tvHuntGround = ( uHuntGroundInverse * modelMatrix * vec4( transformed, 1.0 ) ).xz;`)}`;
-  shader.fragmentShader = fragmentPars(count) + shader.fragmentShader.replace(FRAGMENT_ANCHOR, fragmentBody(count));
+  shader.vertexShader = `varying vec2 vHuntGround;\n${over ? 'varying float vHuntUp;\n' : ''}uniform mat4 uHuntGroundInverse;\n${shader.vertexShader.replace(VERTEX_ANCHOR,
+    `${VERTEX_ANCHOR}\n\tvHuntGround = ( uHuntGroundInverse * modelMatrix * vec4( transformed, 1.0 ) ).xz;${over ? '\n\tvHuntUp = normal.y;' : ''}`)}`;
+  shader.fragmentShader = fragmentPars(count) + (over ? `varying float vHuntUp;\n${over.pars}` : '') + shader.fragmentShader.replace(FRAGMENT_ANCHOR, fragmentBody(count) + (over?.body ?? ''));
   Object.assign(shader.uniforms, uniforms);
   return true;
 }
 
 /** One matt material for every `ground` surface of the map. toMap: scene -> map space. */
-export function createHuntGroundMaterial({ THREE, textures, mask, map, toMap }) {
+export function createHuntGroundMaterial({ THREE, textures, mask, map, toMap, over = null }) {
   const count = textures.length;
   if (count < 1 || count > GROUND_LIMIT) throw new Error('HUNT_GROUND_COUNT');
   const uniforms = {
@@ -77,8 +80,9 @@ export function createHuntGroundMaterial({ THREE, textures, mask, map, toMap }) 
     uHuntGroundStyle: { value: new THREE.Vector4(GROUND_STYLE.edge, GROUND_STYLE.sharp, GROUND_STYLE.shade, PART_PX * map.s / 2880) }
   };
   textures.forEach((texture, i) => { uniforms[`uHuntGround${i}`] = { value: texture }; });
+  if (over) Object.assign(uniforms, over.uniforms);
   const material = new THREE.MeshLambertMaterial({ name: 'ground' });
-  material.onBeforeCompile = (shader) => { if (!patchGroundShader(shader, uniforms, count)) throw new Error('HUNT_GROUND_SHADER_TEXT'); };
-  material.customProgramCacheKey = () => `hunt-ground-${count}`;
+  material.onBeforeCompile = (shader) => { if (!patchGroundShader(shader, uniforms, count, over)) throw new Error('HUNT_GROUND_SHADER_TEXT'); };
+  material.customProgramCacheKey = () => `hunt-ground-${count}${over ? '-over' : ''}`;
   return material;
 }

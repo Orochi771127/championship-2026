@@ -48,7 +48,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
   // HD-2D (Owner 2026-10-27): every map with a look in hd2dLook.mjs; baked maps take the post pass only.
   const look=authored||baked?hd2dLook(manifest.map,fieldId):null;let hd2d=null;
   // Partners take the same map light (actorLight.mjs, Owner 2026-11-25).
-  const actorLight=look?huntActorLight(look,{mapKey:manifest.map,night:fieldId.endsWith('_02')}):null;
+  const actorLight=look?huntActorLight(look.partners??look,{mapKey:manifest.map,night:fieldId.endsWith('_02')}):null;
   const actorLightUniforms=actorLight?createHuntActorLightUniforms(THREE,actorLight,{kc:map.k*map.c,waterTint:huntWaterTint(manifest.map)}):null;
   // Partners touch the ground they stand on: water, ice, grass, sand/snow (groundContact.mjs, Owner 2026-11-25).
   const groundContact=createHuntGroundContact({THREE,scene,map,mapKey:manifest.map});
@@ -357,6 +357,8 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
         view=next;const live=new Set();
         // Grass gives way under every partner that can be seen, all alike; one that hides leaves no trace.
         kit?.wind.setPassers(records.filter(r=>!r.support.offscreen&&!r.hidden).map(({wild})=>{const p=map.ground(wild.worldX,wild.worldY,0);return [p[0],p[2]];}));
+        // Prints in the sand of everybody whose feet are on the ground, all alike.
+        if(kit?.sand){for(const r of records)if(!r.support.offscreen&&!r.hidden&&!((r.wild.worldZ??0)>1)&&Math.max(r.quad[0][1],r.quad[1][1],r.quad[2][1],r.quad[3][1])>-3)kit.sand.walk(r.wild.wildId,r.wild.worldX,r.wild.worldY,Math.abs(r.quad[2][0]-r.quad[0][0]));kit.sand.settle();}
         if(!wildBatch&&records.some(r=>r.batched))wildBatch=createBatchedActorLayer({THREE,scene,map,light:actorLightUniforms,capacity:40});
         wildBatch?.begin();
         for(const r of [...records].filter(r=>r.batched).sort((a,b)=>a.wild.worldY-b.wild.worldY))drawBatched(r);
@@ -425,7 +427,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
             actor.userData.shade=easeShade(actor.userData.shade??target,target,clock-(actor.userData.shadeClock??clock));actor.userData.shadeClock=clock;
             actor.material.userData.hmShade.value=actor.userData.shade*SUN_SHADE.darken;
           }
-          groundContact.update(wild.wildId,{wild,kind:huntGroundKind(next.terrainAt?.(wild.worldX,wild.worldY),manifest.map,wild.worldX,wild.worldY),actor,quad,footprint,groundHeight:support.groundHeight,visible:actor.visible,fade,now:globalThis.performance?.now?.()??Date.now()});
+          groundContact.update(wild.wildId,{wild,ownPrints:Boolean(kit?.sand),kind:huntGroundKind(next.terrainAt?.(wild.worldX,wild.worldY),manifest.map,wild.worldX,wild.worldY),actor,quad,footprint,groundHeight:support.groundHeight,visible:actor.visible,fade,now:globalThis.performance?.now?.()??Date.now()});
           hide(sprite);hide(node.body);hide(node.contactShadow);hide(node.instinctAura);
           // The idle 2D ring floats over the 3D scene ahead of the feet and frames the partner like a sticker;
           // the 3D ground layers replace it. The gold ring of a tethered partner stays (HUNT_GROUNDING_20261110).

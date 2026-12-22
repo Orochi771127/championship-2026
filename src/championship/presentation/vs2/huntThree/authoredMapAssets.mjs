@@ -4,13 +4,15 @@ import {abortable} from './lifecycle.mjs';
 import {actorWorldBounds} from './actorBounds.mjs';
 import {projectionForManifest} from './projection.mjs';
 import {loadSceneKit} from './sceneKit.mjs';
+import {huntSunFrom} from './hd2dLook.mjs';
 import {addRootedWindWeights,createHuntWind} from './wind.mjs';
 
 export function configureAuthoredLighting({manifest,scene,ambient,sun,night=false}){
+  const from=huntSunFrom(manifest.map,night?'_02':'_01');
   ambient.color.set(0xdce9ff);ambient.groundColor.set(0x574f3e);ambient.intensity=night?.45:.8;
   sun.color.set(night?0x9eb8ff:0xfff1db);sun.intensity=night?.65:1.7;
   const center=projectionForManifest(manifest).ground(1440,1440);
-  sun.position.set(center[0]-30,65,center[2]+40);sun.target.position.set(...center);scene.add(sun.target);
+  sun.position.set(center[0]+from[0],from[1],center[2]+from[2]);sun.target.position.set(...center);scene.add(sun.target);
   sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-80;sun.shadow.camera.right=80;sun.shadow.camera.top=80;sun.shadow.camera.bottom=-80;
   sun.shadow.camera.near=.1;sun.shadow.camera.far=250;sun.shadow.bias=-.001;sun.shadow.normalBias=.05;
 }
@@ -96,7 +98,7 @@ export async function loadAuthoredMapAssets({THREE,GLTFLoader,DRACOLoader,dracoD
     }
     gltf.scene.traverse(mesh=>{if(mesh.isMesh){mesh.castShadow=true;mesh.receiveShadow=true;}});
     // A remade map (2026-12-23): its parts, their places and the painted ground come as a kit; the GLB is only the land.
-    if(manifest.kit)kit=await loadSceneKit({THREE,manifest,map:projectionForManifest(manifest),fieldId,root:gltf.scene,parse,bytes:asset=>verifiedExternalBytes(asset,baseUrl,signal),signal,disposer,textures});
+    if(manifest.kit)kit=await loadSceneKit({THREE,manifest,map:projectionForManifest(manifest),fieldId,root:gltf.scene,parse,bytes:asset=>verifiedExternalBytes(asset,baseUrl,signal),signal,disposer,textures,toSun:huntSunFrom(manifest.map,fieldId)});
     signal?.throwIfAborted();
     return {gltf,resolveSupport,field:{clearColor:manifest.clearColor},textures,materialOwners:[],selectPhase:()=>{},treeWind,kit,releaseDecodedFrames:kit?.releaseDecodedFrames,stats:{assetVersion:manifest.assetVersion}};
   }catch(error){kit?.dispose();treeWind?.dispose();disposer.gltf(gltf);disposer.gltf(prototypes);textures.forEach(disposer.texture);throw error;}

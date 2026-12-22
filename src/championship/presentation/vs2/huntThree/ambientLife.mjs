@@ -27,7 +27,7 @@ const MAP_KINDS = Object.freeze({
   hm04: ['pollen', 'fireflies'], hm05: ['pollen', 'fireflies'], hm06: ['pollen', 'fireflies'],
   hm08: ['dust', 'dust'], hm09: ['motes', 'motes'], hm10: ['motes', null], hm11: ['motes', 'motes'],
   hm13: ['snow', 'snow'], hm14: ['dust', 'dust'], hm15: ['embers', 'embers'],
-  hm16: ['dust', 'dust'], hm17: ['dust', 'dust'], hm18: ['dust', 'dust']
+  hm16: [null, null] /* sandWind.mjs blows here */, hm17: ['dust', 'dust'], hm18: ['dust', 'dust']
 });
 
 /** The ambient kind for a map and field (fields ending _02 are night), or null. */

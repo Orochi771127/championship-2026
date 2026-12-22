@@ -32,11 +32,12 @@ function usedUvSets(material) {
   walk(material);
   return used;
 }
+const LIVE = KEYS.filter(key => !manifestOf(key).kit);       // a map with new models (2026-12-23) is checked in championship-hunt-scene-kit-cases.mjs
 const BYTES = { 5121: 1, 5123: 2, 5126: 4 }, COUNT = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 
 test('the five maps bind the slimmed folders, and manifest and GLB bytes match the pinned hashes', () => {
   assert.deepEqual(Object.keys(report).sort(), KEYS);
-  for (const key of KEYS) {
+  for (const key of LIVE) {
     const map = MAPS[key], raw = fs.readFileSync(map.directory + map.manifest.file);
     assert.ok(map.directory.endsWith(report[key].folder + '/'), key);
     assert.equal(sha(raw), map.manifest.sha256, key);
@@ -49,7 +50,7 @@ test('the five maps bind the slimmed folders, and manifest and GLB bytes match t
 });
 
 test('no primitive carries an unread UV set, a second colour set, or a float colour', () => {
-  for (const key of KEYS) {
+  for (const key of LIVE) {
     const g = jsonOf(glbOf(key));
     let vertices = 0, bytes = 0;
     for (const mesh of g.meshes) for (const prim of mesh.primitives) {
@@ -88,7 +89,7 @@ test('together the five maps are 8 MB lighter to download and 50 MB lighter in v
 });
 
 test('materials, textures and the lava phase picture are untouched', () => {
-  for (const key of KEYS) {
+  for (const key of LIVE) {
     const manifest = manifestOf(key), g = jsonOf(glbOf(key));
     for (const asset of [manifest.groundHeights, manifest.lavaPhase?.texture].filter(Boolean)) {
       const bytes = fs.readFileSync(MAPS[key].directory + asset.file);

@@ -12,7 +12,7 @@ const luma = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 
 test("every hunt map has partner light for day and night", () => {
   for (const key of Object.keys(HD2D_LOOKS)) for (const field of [`field_${key}_01`, `field_${key}_02`]) {
-    const night = field.endsWith("_02"), light = huntActorLight(hd2dLook(key, field), { mapKey: key, night });
+    const night = field.endsWith("_02"), look = hd2dLook(key, field), light = huntActorLight(look.partners ?? look, { mapKey: key, night });
     assert.ok(light, `${field} light`);
     assert.ok(light.color.every(v => v > 0 && v <= 1.06 + 1e-9), `${field} colour in range ${light.color}`);
     if (!night) assert.ok(luma(light.color) > 0.85, `${field} day keeps the drawn colours (${luma(light.color).toFixed(2)})`);
@@ -20,11 +20,40 @@ test("every hunt map has partner light for day and night", () => {
   }
 });
 
+// The colours the partners were drawn in on the live site before the maps got new models (2026-12-22): [day, night].
+// A new map brings a new sun; the partners stay as they are.
+const LIVE = {
+  hm01: [[1,0.972,0.944],[0.461,0.481,0.534]],
+  hm02: [[1,0.972,0.944],[0.461,0.481,0.534]],
+  hm03: [[1,0.972,0.944],[0.461,0.481,0.534]],
+  hm04: [[1,0.972,0.944],[0.461,0.481,0.534]],
+  hm05: [[1,0.972,0.944],[0.461,0.481,0.534]],
+  hm06: [[1,0.98,0.946],[0.461,0.481,0.534]],
+  hm08: [[1,0.972,0.944],[0.461,0.481,0.534]],
+  hm09: [[0.97,0.956,0.941],[0.461,0.481,0.534]],
+  hm10: [[1,0.972,0.944],[0.461,0.481,0.534]],
+  hm11: [[1,0.972,0.944],[0.461,0.481,0.534]],
+  hm13: [[0.962,0.956,0.949],[0.462,0.481,0.534]],
+  hm14: [[1,0.972,0.944],[0.461,0.481,0.534]],
+  hm15: [[1,0.966,0.937],[0.468,0.487,0.541]],
+  hm16: [[1.03,0.997,0.955],[0.461,0.481,0.534]],
+  hm17: [[1,0.972,0.944],[0.461,0.481,0.534]],
+  hm18: [[1,0.972,0.944],[0.461,0.481,0.534]]
+};
+test("new models never change how the partners are lit", () => {
+  assert.deepEqual(Object.keys(HD2D_LOOKS).sort(), Object.keys(LIVE).sort());
+  for (const [key, both] of Object.entries(LIVE)) both.forEach((want, i) => {
+    const look = hd2dLook(key, `field_${key}_0${i + 1}`), light = huntActorLight(look.partners ?? look, { mapKey: key, night: i === 1 });
+    want.forEach((v, c) => assert.ok(Math.abs(light.color[c] - v) < 0.0011, `${key} ${i ? "night" : "day"}: ${light.color} against ${want}`));
+  });
+});
+
 test("night light is cooler than day; lava glows warm from below", () => {
-  const day = huntActorLight(hd2dLook("hm08", "field_hm08_01"), { mapKey: "hm08" });
-  const night = huntActorLight(hd2dLook("hm08", "field_hm08_02"), { mapKey: "hm08", night: true });
+  const at = field => { const look = hd2dLook("hm08", field); return look.partners ?? look; };
+  const day = huntActorLight(at("field_hm08_01"), { mapKey: "hm08" });
+  const night = huntActorLight(at("field_hm08_02"), { mapKey: "hm08", night: true });
   assert.ok(night.color[2] / night.color[0] > day.color[2] / day.color[0], "night is bluer");
-  const lava = huntActorLight(hd2dLook("hm15", "field_hm15_01"), { mapKey: "hm15" });
+  const glow = hd2dLook("hm15", "field_hm15_01"), lava = huntActorLight(glow.partners ?? glow, { mapKey: "hm15" });
   assert.ok(lava.ground[0] > lava.ground[2] * 2 && lava.groundStrength > 0.2, "lava bounce is orange and visible");
 });
 

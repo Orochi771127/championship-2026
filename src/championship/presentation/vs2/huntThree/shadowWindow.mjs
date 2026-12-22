@@ -8,7 +8,7 @@
 // their own, so the same holds there; an extension whose bodies do would say so (castsShadows).
 export const SHADOW_WINDOW = Object.freeze({
   marginPx: 72,            // world px the view may move before the piece is chosen again
-  tallest: 4.5,            // map units; what stands higher than this may lose the tip of its shade at the view's edge
+  tallest: 5.6,            // map units; what stands higher than this may lose the tip of its shade at the view's edge
   windHz: 4,               // a leaf's shade moves less than one pixel in that time: more often is not to be seen
   depth: 46, bias: -0.0004, normalBias: 0.02,
   radius: 3                // a round, soft edge: the shade of a crown is not a cut-out

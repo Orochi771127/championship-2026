@@ -14,7 +14,9 @@ test('every bound hunt map has a day layer, bounded in size', () => {
   for (const [key, map] of Object.entries(MAPS)) {
     for (const fieldId of map.fields) {
       const kind = huntAmbientKind(key, fieldId);
-      if (fieldId.endsWith('_01')) assert.ok(kind, `${fieldId} day layer`);
+      // The desert's own blown sand (sandWind.mjs, championship-hunt-sand-wind-cases.mjs) is its day layer: never both.
+      if (key === 'hm16') assert.equal(kind, null, `${fieldId} has the blown sand instead`);
+      else if (fieldId.endsWith('_01')) assert.ok(kind, `${fieldId} day layer`);
       if (kind) assert.ok(kind.count > 0 && kind.count <= HUNT_AMBIENT_MAX, `${fieldId} count ${kind.count}`);
     }
   }

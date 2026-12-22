@@ -10,7 +10,22 @@ const environments = JSON.parse(fs.readFileSync('src/data/championship/catalogs/
 const gridOf = (key) => { const g = new Uint8Array(N * N); let at = 0; for (const [count, value] of environments[`field_${key}_01`].terrainRuns) { g.fill(value, at, at + count); at += count; } assert.equal(at, N * N); return g; };
 const glb = (file) => { const b = fs.readFileSync(file); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')); };
 
-for (const key of Object.keys(MAPS).filter(k => manifestOf(k).kit)) test(`${key}: nothing tall stands on open ground, before a cave or over the way`, () => {
+const recipeOf = (key) => JSON.parse(fs.readFileSync(`scripts/hunt-scatter-recipes/${key}.json`, 'utf8'));
+const remade = Object.keys(MAPS).filter(k => manifestOf(k).kit), scattered = remade.filter(k => recipeOf(k).rules.length), byHand = remade.filter(k => !recipeOf(k).rules.length);
+
+// A map laid out by hand has its rock and cave hills in the modelled land; its loose things keep the same promise,
+// but for a gate's frame, which stands over the way into its own cave.
+for (const key of byHand) test(`${key}: nothing tall of the hand-made layout stands on open ground`, () => {
+  const m = manifestOf(key), dir = MAPS[key].directory, doc = glb(dir + m.kit.parts.file), layer = new Map(doc.scenes[0].nodes.map(i => [doc.nodes[i].name, doc.nodes[i].extras.layer])), grid = gridOf(key), caves = recipeOf(key).caves;
+  assert.deepEqual(caves, (environments[`field_${key}_01`].caveGroups ?? []).flatMap(g => g.caves).map(c => ({ anchor: c.anchorTiles[0], mouthRow: c.mouthTile[1] })));
+  for (const [kind, flat] of Object.entries(JSON.parse(fs.readFileSync(dir + m.kit.placements.file, 'utf8')).kinds)) for (let i = 0; i < flat.length; i += 6) {
+    const [x, y, h] = flat.slice(i, i + 6), tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+    if (['low', 'flat'].includes(layer.get(kind)) || h >= 60 || tx < 0 || ty < 0 || tx >= N || ty >= N || grid[ty * N + tx] !== 0) continue;
+    assert.ok(caves.some(({ anchor: [cx, cy], mouthRow }) => tx >= cx - 1 && tx <= cx + 2 && ty >= cy && ty <= mouthRow + 1), `${kind} at ${tx},${ty}`);
+  }
+});
+
+for (const key of scattered) test(`${key}: nothing tall stands on open ground, before a cave or over the way`, () => {
   const m = manifestOf(key), dir = MAPS[key].directory, doc = glb(dir + m.kit.parts.file), extras = new Map(doc.scenes[0].nodes.map(i => [doc.nodes[i].name, doc.nodes[i].extras])), grid = gridOf(key), sin = Math.sin(m.projection.elevationDegrees * Math.PI / 180), cos = Math.sqrt(1 - sin * sin);
   const recipe = JSON.parse(fs.readFileSync(`scripts/hunt-scatter-recipes/${key}.json`, 'utf8')), fixed = new Set(recipe.fixed.map(f => f.kind)), open = (x, y) => { const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE); return tx >= 0 && ty >= 0 && tx < N && ty < N && grid[ty * N + tx] !== 1; };
   let tall = 0, low = 0;
@@ -34,7 +49,7 @@ for (const key of Object.keys(MAPS).filter(k => manifestOf(k).kit)) test(`${key}
 
 // An animal that flees walks from the cave's mouth tile to its end tile and is gone there. The old models hid that way
 // under a tunnel; left open it would stay in sight for six tiles longer, and the hunt would be easier.
-for (const key of Object.keys(MAPS).filter(k => manifestOf(k).kit)) test(`${key}: each cave's arch stands at the mouth of the game data and its corridor is covered`, () => {
+for (const key of scattered) test(`${key}: each cave's arch stands at the mouth of the game data and its corridor is covered`, () => {
   const m = manifestOf(key), sin = Math.sin(m.projection.elevationDegrees * Math.PI / 180), units = (tiles) => tiles * TILE / (UNIT * sin);
   const kinds = JSON.parse(fs.readFileSync(MAPS[key].directory + m.kit.placements.file, 'utf8')).kinds, at = (kind) => { const f = kinds[kind] ?? [], out = []; for (let i = 0; i < f.length; i += 6) out.push([f[i] / TILE, f[i + 1] / TILE, f[i + 4] / 100]); return out; };
   const caves = (environments[`field_${key}_01`].caveGroups ?? []).flatMap(g => g.caves);

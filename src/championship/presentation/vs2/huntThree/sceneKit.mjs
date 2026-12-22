@@ -5,12 +5,13 @@ import { abortable } from './lifecycle.mjs';
 import { createHuntPartLayer, mapSpaceMatrix, PART_PX, readPlacements } from './partInstances.mjs';
 import { createHuntGroundMaterial, GROUND_LIMIT } from './groundBlend.mjs';
 import { createHuntWind } from './wind.mjs';
+import { createHuntSand } from './sandWind.mjs';
 
 export const MASK_WIDTH = 720, MASK_HEIGHT = 1440;
 
 export function validateSceneKit(kit) {
   if (kit?.schema !== 'HUNT_SCENE_KIT.v1' || !Array.isArray(kit.ground) || kit.ground.length < 1 || kit.ground.length > GROUND_LIMIT) throw new Error('HUNT_KIT_SCHEMA');
-  for (const asset of [kit.parts, kit.placements, kit.mask, ...kit.ground]) validateIdentity(asset);
+  for (const asset of [kit.parts, kit.placements, kit.mask, ...kit.ground, ...(kit.sand ? [kit.sand] : [])]) validateIdentity(asset);
   return kit;
 }
 
@@ -24,7 +25,7 @@ export async function loadSceneKit({ THREE, manifest, map, fieldId, root, parse,
     texture.needsUpdate = true; textures.push(texture); bitmaps.set(texture, bitmap);
     return texture;
   };
-  let parts = null, wind = null, layer = null;
+  let parts = null, wind = null, layer = null, sand = null;
   try {
     parts = await parse(kit.parts);
     const placements = readPlacements(JSON.parse(new TextDecoder().decode(await bytes(kit.placements))), { map: manifest.map, kinds: new Set(parts.scene.children.map(node => node.name)) });
@@ -32,10 +33,12 @@ export async function loadSceneKit({ THREE, manifest, map, fieldId, root, parse,
     if (mask.image.width !== MASK_WIDTH || mask.image.height !== MASK_HEIGHT) throw new Error('HUNT_KIT_MASK_SIZE');
     const ground = [];
     for (const asset of kit.ground) ground.push(await picture(asset, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 4 }));
+    // A desert's dunes and wind: read as numbers, not as colours.
+    if (kit.sand) sand = createHuntSand({ THREE, map, fieldId, dunes: await picture(kit.sand, { colorSpace: THREE.NoColorSpace, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }) });
     // The land and the parts share one space; the group's matrix takes both into the scene.
     const toScene = mapSpaceMatrix(THREE, map);
     root.matrixAutoUpdate = false; root.matrix.copy(toScene); root.updateMatrixWorld(true);
-    const surface = createHuntGroundMaterial({ THREE, textures: ground, mask, map, toMap: toScene.clone().invert() }), replaced = new Set(), matt = new Map();
+    const surface = createHuntGroundMaterial({ THREE, textures: ground, mask, map, toMap: toScene.clone().invert(), over: sand && { ...sand.ground, uniforms: sand.uniforms } }), replaced = new Set(), matt = new Map();
     root.traverse((mesh) => {
       if (!mesh.isMesh) return;
       mesh.receiveShadow = true; mesh.castShadow = mesh.material?.name !== 'ground' && !mesh.material?.name?.startsWith('liquid-');
@@ -51,15 +54,16 @@ export async function loadSceneKit({ THREE, manifest, map, fieldId, root, parse,
     wind = createHuntWind({ THREE, fieldId, scale: PART_PX / map.k });
     layer = createHuntPartLayer({ THREE, partsScene: parts.scene, placements, map, wind, toSun });
     root.add(layer.group);
+    if (sand) root.add(sand.group);
     return {
-      wind,
+      wind, sand,
       /** Before the draw: true when other parts stand in the view than before. */
-      update({ now, rect }) { wind.update({ now }); return layer.update(rect); },
+      update({ now, rect }) { wind.update({ now }); sand?.update({ now, rect }); return layer.update(rect); },
       showAll: layer.showAll,
       /** The decoded pictures go once the GPU holds them. uploaded(texture): it does. */
       releaseDecodedFrames(uploaded) { for (const [texture, bitmap] of bitmaps) if (uploaded(texture)) { bitmap.close(); bitmaps.delete(texture); } },
-      dispose() { layer.dispose(); wind.dispose(); disposer.gltf(parts); },
-      diagnostics: () => ({ parts: layer.diagnostics(), wind: wind.diagnostics(), ground: ground.length })
+      dispose() { layer.dispose(); wind.dispose(); sand?.dispose(); disposer.gltf(parts); },
+      diagnostics: () => ({ parts: layer.diagnostics(), wind: wind.diagnostics(), ground: ground.length, sand: sand?.diagnostics() ?? null })
     };
-  } catch (error) { layer?.dispose(); wind?.dispose(); disposer.gltf(parts); throw error; }
+  } catch (error) { layer?.dispose(); wind?.dispose(); sand?.dispose(); disposer.gltf(parts); throw error; }
 }

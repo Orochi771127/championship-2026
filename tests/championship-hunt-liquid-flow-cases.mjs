@@ -26,13 +26,15 @@ test('each surface names a material that its GLB really has, once', () => {
   assert.deepEqual(Object.keys(LIQUID_SURFACES).sort(), ['hm01', 'hm05', 'hm06', 'hm10', 'hm11', 'hm13', 'hm17']);
   for (const [key, surface] of Object.entries(LIQUID_SURFACES)) {
     assert.ok(LIQUID_STYLES[surface.style], key);
+    if (manifestOf(key).kit) continue;                       // new models name their water liquid-<style> themselves
     // The painted map's GLB has no materials: the loader gives its water mesh this one.
     if (key === 'hm01') { assert.equal(manifestOf(key).glb.meshes.filter(m => m.category === 'water' && m.node === surface.material).length, 1); continue; }
     const names = glbJson(MAPS[key].directory + manifestOf(key).glb.file).materials.map(m => m.name);
     assert.equal(names.filter(n => n === surface.material).length, 1, `${key} has exactly one "${surface.material}"`);
   }
-  const lava = manifestOf('hm15').lavaPhase.material;
-  assert.ok(glbJson(MAPS.hm15.directory + manifestOf('hm15').glb.file).materials.some(m => m.name === lava));
+  const lava = manifestOf('hm15').lavaPhase?.material;
+  assert.ok(lava || manifestOf('hm15').kit);
+  if (lava) assert.ok(glbJson(MAPS.hm15.directory + manifestOf('hm15').glb.file).materials.some(m => m.name === lava));
   for (const [name, style] of Object.entries(LIQUID_STYLES)) assert.ok(Math.hypot(...style.current) > 0.03 && Math.hypot(...style.current) < 0.5, `${name} flows, and calmly`);
 });
 

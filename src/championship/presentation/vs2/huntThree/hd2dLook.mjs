@@ -15,12 +15,22 @@ const DAY = Object.freeze({ key: [0xffdcb0, 1.9], fill: [0x86a2ff, 0.45], sky: 0
 const NIGHT_BASE = Object.freeze({ key: [0xa8c0ff, 0.8], fill: [0xffb070, 0.3], sky: 0x5a6fb0, ground: 0x2c2a3a, hemi: 0.55,
   emissive: 1.6, haze: 0x34437e, hazeAmount: 0.08, bloom: 0.5, threshold: 0.85, saturation: 1.06, vignette: 0.38, exposure: 1.1,
   focus: [0.2, 0.74], blur: 0.8 });
+// `from`: where the sun stands, seen from the ground (right, up, towards the player); the older maps keep SUN_FROM.
+export const SUN_FROM = Object.freeze([-30, 65, 40]), SUN_DISTANCE = Math.hypot(...SUN_FROM);
+/** A low sun behind the left shoulder of the map: long shades to the lower right, the fronts of rocks in shade (maps with their own modelled land). */
+const LOW_SUN = Object.freeze([-34, 26, -14]);
 const look = (day = {}, night = {}) => Object.freeze({
   day: Object.freeze({ ...DAY, ...day }), night: Object.freeze({ ...NIGHT_BASE, ...night })
 });
 
 // The remade maps are drawn finely up to the edge of the picture: a narrow, light blur keeps the depth and hides nothing.
 const FINE = Object.freeze({ focus: [0.1, 0.88], blur: 0.6 });
+
+/** A map with new models has a new sun, but its partners are drawn as before: their light (actorLight.mjs) is read from the row the map had until then. */
+const PARTNER_LIGHT = Object.freeze({
+  hm03: look({ ground: 0x3d5a2c, haze: 0xd8f0c8 }),
+  hm16: look({ key: [0xffd8a0, 2], ground: 0x7a5a38, haze: 0xffd8a0 })
+});
 
 /** Per-map mood, day and night (fields ending _02 are night). */
 export const HD2D_LOOKS = Object.freeze({
@@ -44,7 +54,9 @@ export const HD2D_LOOKS = Object.freeze({
     night: Object.freeze({ key: [0xa8c0ff, 0.85], fill: [0xff8a4a, 0.4], sky: 0x5a6fb0, ground: 0x40281c, hemi: 0.5,
       emissive: 1.45, haze: 0x3a4a8a, hazeAmount: 0.08, bloom: 0.55, threshold: 0.85, saturation: 1.1, vignette: 0.38, exposure: 1.08 })
   }),
-  hm16: look({ key: [0xffd8a0, 2], ground: 0x7a5a38, haze: 0xffd8a0 }),
+  // Bright yellow sand: no orange veil by day, long clear shades.
+  hm16: look({ from: LOW_SUN, key: [0xffe4b8, 3.95], fill: [0xffe2c0, 0.85], sky: 0xdce8ff, ground: 0xc89a58, hemi: 0.85, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
+    { from: LOW_SUN, key: [0xa8c0ff, 1.5], fill: [0xb8a0c0, 0.45], hemi: 0.75, ...FINE }),
   hm17: look({ ground: 0x7a6a40, haze: 0xfff0c8 }),
   hm18: look({ ground: 0x6a5840, haze: 0xf0dcb8 })
 });
@@ -58,17 +70,18 @@ const MATERIAL_TUNING = Object.freeze({
 export function hd2dLook(mapKey, fieldId) {
   const entry = HD2D_LOOKS[mapKey];
   if (!entry) return null;
-  return Object.freeze({ ...(NIGHT(fieldId) ? entry.night : entry.day), materials: MATERIAL_TUNING[mapKey] ?? null });
+  const time = NIGHT(fieldId) ? 'night' : 'day';
+  return Object.freeze({ ...entry[time], partners: PARTNER_LIGHT[mapKey]?.[time] ?? null, materials: MATERIAL_TUNING[mapKey] ?? null });
 }
 
 /** Retune the authored lights and lift emissive materials (lava) above white for bloom. */
 export function applyHd2dLighting({ THREE, scene, root, ambient, sun, look }) {
   ambient.color.set(look.sky); ambient.groundColor.set(look.ground); ambient.intensity = look.hemi;
   sun.color.set(look.key[0]); sun.intensity = look.key[1];
-  // The fill comes from the opposite side, low and unshadowed.
+  // The fill comes from the opposite side, low and unshadowed: from behind for a sun in front, from the front for a sun behind the rocks.
   const fill = new THREE.DirectionalLight(look.fill[0], look.fill[1]);
   const centre = sun.target.position;
-  fill.position.set(centre.x + 30, 38, centre.z - 40);
+  fill.position.set(centre.x + 30, 38, centre.z + (look.from?.[2] < 0 ? 40 : -40));
   fill.target = sun.target;
   scene.add(fill);
   root?.traverse((mesh) => {
@@ -79,6 +92,12 @@ export function applyHd2dLighting({ THREE, scene, root, ambient, sun, look }) {
     }
   });
   return fill;
+}
+
+/** Where the sun of a map stands, as long a way off for every map. */
+export function huntSunFrom(mapKey, fieldId) {
+  const from = hd2dLook(mapKey, fieldId)?.from ?? SUN_FROM, far = SUN_DISTANCE / Math.hypot(...from);
+  return from === SUN_FROM ? SUN_FROM : from.map(v => v * far);
 }
 
 const VERTEX = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';

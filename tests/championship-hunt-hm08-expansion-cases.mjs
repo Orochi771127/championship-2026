@@ -17,7 +17,7 @@ const manifestBytes = fs.readFileSync(map.directory + map.manifest.file);
 const manifest = JSON.parse(manifestBytes);
 const grid = fs.readFileSync('scripts/data/hunt-hm08-extension-grid-20261126.txt', 'utf8').split(/\r?\n/);
 
-test('hm08 is bound at 2880 with pinned, geometry-only assets', () => {
+test('hm08 is bound at 2880 with pinned, geometry-only assets', { skip: manifest.kit && 'new models: championship-hunt-scene-kit-cases.mjs' }, () => {
   assert.equal(map.worldSize, 2880);
   assert.match(map.directory, /hm08-three-r2-20261126\/$/);
   assert.equal(manifestBytes.length, map.manifest.bytes);

@@ -300,12 +300,26 @@ def way_ground(field, recipe):
     return field.way
 
 
-def paint(field, recipe, tall):
+def authored(path, parts, rng):
+    """Things a hand put on the map: [{kind, tx, ty, rot (radians), scale, z (units)}] -> placement rows, and what is tall."""
+    out, tall = {}, []; half = math.radians(35)                         # a part turns 35 degrees to either side, its back is never modelled
+    for t in json.load(open(path, encoding='utf-8'))['things']:
+        turn = (t['rot'] + math.pi) % (2 * math.pi) - math.pi; round_one = parts[t['kind']]['layer'] in ('low', 'flat') or t['kind'].split('-')[0] in ('shrub', 'cactus', 'pear')
+        turn = (turn + half) % (2 * half) - half if round_one else max(-half, min(half, turn)); x, y = t['tx'] * TILE, t['ty'] * TILE
+        out.setdefault(t['kind'], []).append([int(round(x)), int(round(y)), int(round(t.get('z', 0) * 100)), int(round(turn / half * 127)), int(round(t['scale'] * 100)), int(np.clip(rng.normal(128, 26), 40, 215))])
+        if parts[t['kind']]['layer'] in ('tall', 'mid') and not t.get('z'):
+            tall.append((x, y, parts[t['kind']]['crown'] * t['scale'] * .8))
+    return out, tall
+
+
+def paint(field, recipe, tall, look=None):
     """The mask: shares of ground 2 to 5, the shade under crowns, the distance to a shore."""
     rng, F = field.rng, N * FINE; names = recipe['ground']; w = {n: np.zeros((F, F)) for n in names}
     broad, fine = noise(rng, 11, F, 3), noise(rng, 2.2, F, 2); signed = field.inside - field.outside     # tiles: + in the wood, - in the open
     smooth = lambda v, tiles: ndimage.gaussian_filter(v, tiles * FINE) if tiles else v                  # rounds the steps of the tile grid
     ramp = lambda v, a, b: np.clip((v - a) / (b - a), 0, 1)
+    if look:                                                            # a hand-made picture says where ground 2 lies; the recipe's layers go over it
+        v = np.asarray(Image.open(look).convert('L').resize((F, F), Image.BOX), float) / 255; w[names[0]] = 1 - v; w[names[1]] = v
     for layer in recipe['paint']:
         n, kind = layer['ground'], layer['by']
         if kind == 'closed':                                            # under the wood and a little way out of it
@@ -372,14 +386,16 @@ def plane_glb(sin):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--recipe', required=True); ap.add_argument('--parts', required=True); ap.add_argument('--out', required=True); ap.add_argument('--ground'); ap.add_argument('--land', help='the modelled land (land.glb), for a map that is not flat'); ap.add_argument('--base'); ap.add_argument('--preview'); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--recipe', required=True); ap.add_argument('--parts', required=True); ap.add_argument('--out', required=True); ap.add_argument('--ground'); ap.add_argument('--land', help='the modelled land (land.glb), for a map that is not flat'); ap.add_argument('--base'); ap.add_argument('--things', help='anchors.json: everything stands where a hand put it, nothing is scattered'); ap.add_argument('--mask', help='a finished mask of a hand-made layout, taken as it is'); ap.add_argument('--look', help='grey picture of the map: share of ground 2'); ap.add_argument('--sand', help='dunes.webp of a map with blown sand'); ap.add_argument('--preview'); a = ap.parse_args()
     recipe = json.load(open(a.recipe, encoding='utf-8')); parts = parts_of(a.parts); os.makedirs(a.out, exist_ok=True)
     if recipe.get('schema') != 'HUNT_SCATTER_RECIPE.v1':
         raise SystemExit('recipe schema')
     unknown = {k for r in recipe['rules'] for k in r['kinds']} - set(parts)
     if unknown:
         raise SystemExit(f'parts missing: {sorted(unknown)}')
-    field = Field(recipe, recipe['seed']); placed, tall = scatter(field, recipe, parts); mask = paint(field, recipe, tall)
+    field = Field(recipe, recipe['seed']); placed, tall = authored(a.things, parts, field.rng) if a.things else scatter(field, recipe, parts); mask = np.asarray(Image.open(a.mask).convert('RGB')) if a.mask else paint(field, recipe, tall, a.look)
+    if mask.shape != (2 * N * FINE, N * FINE, 3):
+        raise SystemExit('mask size')
     # Block by block (30 tiles), far to near, so that the file reads like the map and squeezes well.
     kinds = {k: [v for row in sorted(rows, key=lambda r: (r[1] // 480, r[0] // 480, r[1], r[0])) for v in row] for k, rows in sorted(placed.items())}
     with open(os.path.join(a.out, 'placements.json'), 'w', encoding='utf-8', newline='\n') as f:
@@ -397,7 +413,10 @@ def main():
         for n in recipe['ground']:
             ground_picture(os.path.join(a.ground, f'ground-{n}.webp'), os.path.join(a.out, f'ground-{n}.webp'))
         new = {k: old[k] for k in ('schema', 'map', 'projection', 'fields', 'clearColor', 'flatSupport', 'groundHeights', 'actorTextureBudget') if k in old}
+        new['clearColor'] = recipe.get('clearColor', new.get('clearColor'))
         new.update(assetVersion=recipe['assetVersion'], glb=row('land.glb'), kit=dict(schema='HUNT_SCENE_KIT.v1', parts=row('parts.glb'), placements=row('placements.json'), mask=row('mask.webp'), ground=[dict(id=n, **row(f'ground-{n}.webp')) for n in recipe['ground']]))
+        if a.sand:
+            shutil.copyfile(a.sand, os.path.join(a.out, 'dunes.webp')); new['kit']['sand'] = row('dunes.webp')
         if recipe.get('land') in ('flat', 'open-flat'):                 # every tile one can walk on lies at height 0
             new['flatSupport'] = dict(height=0, exclusions=[]); new.pop('groundHeights', None)
         with open(os.path.join(a.out, 'manifest.json'), 'w', encoding='utf-8', newline='\n') as f:
