@@ -58,7 +58,7 @@ export function createBatchedActorLayer({ THREE, scene, map, light = null, capac
   }
 
   function bodyMaterial(texture) {
-    const material = new THREE.MeshBasicMaterial({ map: texture, vertexColors: true, transparent: true, depthTest: true, depthWrite: true, side: THREE.DoubleSide });
+    const material = new THREE.MeshBasicMaterial({ map: texture, vertexColors: true, transparent: true, depthTest: true, depthWrite: true, side: THREE.DoubleSide, forceSinglePass: true });
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, shared);
       shader.vertexShader = 'attribute float wmFoot;\nattribute float wmRise;\nuniform vec3 wmEye;\nvarying float wmGroundDepth;\nvarying float wmHeight;\n'
@@ -104,7 +104,7 @@ export function createBatchedActorLayer({ THREE, scene, map, light = null, capac
 
   const blob = shadowBlob(THREE);
   const shade = buffers(capacity * 2, false);
-  const shadeMaterial = new THREE.MeshBasicMaterial({ map: blob, vertexColors: true, transparent: true, depthTest: true, depthWrite: false, side: THREE.DoubleSide,
+  const shadeMaterial = new THREE.MeshBasicMaterial({ map: blob, vertexColors: true, transparent: true, depthTest: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 });
   owned.add(shadeMaterial);
   const shadeMesh = new THREE.Mesh(shade.geometry, shadeMaterial);

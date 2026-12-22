@@ -29,7 +29,7 @@ for (const key of Object.keys(MAPS).filter(k => manifestOf(k).kit)) test(`${key}
       for (const c of recipe.caves) { const [cx, cy] = c.anchor, tx = x / TILE, ty = y / TILE; assert.ok(!(tx >= cx && tx < cx + 2 && ty >= cy && ty < c.mouthRow + 6), `${where} before a cave`); }
     }
   }
-  assert.ok(tall > 1000 && low > 1000, `${tall} tall, ${low} low`);
+  assert.ok((tall > 1000 || recipe.land !== 'flat') && low > 1000, `${tall} tall, ${low} low`);      // with land of its own the tall things are rock and a few set pieces
 });
 
 // An animal that flees walks from the cave's mouth tile to its end tile and is gone there. The old models hid that way
@@ -37,7 +37,8 @@ for (const key of Object.keys(MAPS).filter(k => manifestOf(k).kit)) test(`${key}
 for (const key of Object.keys(MAPS).filter(k => manifestOf(k).kit)) test(`${key}: each cave's arch stands at the mouth of the game data and its corridor is covered`, () => {
   const m = manifestOf(key), sin = Math.sin(m.projection.elevationDegrees * Math.PI / 180), units = (tiles) => tiles * TILE / (UNIT * sin);
   const kinds = JSON.parse(fs.readFileSync(MAPS[key].directory + m.kit.placements.file, 'utf8')).kinds, at = (kind) => { const f = kinds[kind] ?? [], out = []; for (let i = 0; i < f.length; i += 6) out.push([f[i] / TILE, f[i + 1] / TILE, f[i + 4] / 100]); return out; };
-  const caves = (environments[`field_${key}_01`].caveGroups ?? []).flatMap(g => g.caves); assert.ok(caves.length);
+  const caves = (environments[`field_${key}_01`].caveGroups ?? []).flatMap(g => g.caves);
+  if (!caves.length) { assert.deepEqual([...at('cave-mouth'), ...at('cave-hill')], [], 'no cave to flee into: none that looks like one is set here'); return; }
   for (const cave of caves) {
     const middle = (cave.anchorTiles[0][0] + cave.anchorTiles[1][0] + 1) / 2, end = cave.anchorTiles[0][1], mouthRow = cave.mouthTile[1], here = ([x]) => Math.abs(x - middle) < 0.6;
     const arch = at('cave-mouth').filter(p => here(p) && Math.abs(p[1] - (mouthRow + 0.5)) < 1); assert.equal(arch.length, 1, `${cave.id}: one arch at row ${mouthRow}`);

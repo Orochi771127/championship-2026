@@ -67,7 +67,7 @@ export function createHuntWind({ THREE, fieldId = '', scale = 1, doc = globalThi
     uHuntPassers: { value: passers },
     uHuntPasserCount: { value: 0 }
   };
-  const depthMaterials = [], restore = [];
+  const depthMaterials = new Map(), restore = [];
   let moving = false, patched = 0, skipped = 0;
 
   /** The material sways from now on. `reacts`: it also gives way to passers-by (grass, ferns, bushes). */
@@ -84,10 +84,16 @@ export function createHuntWind({ THREE, fieldId = '', scale = 1, doc = globalThi
     return material;
   }
 
-  /** The depth material of a swaying mesh, so that its shade sways too. One is shared by all of them. */
-  function depthMaterial() {
-    if (!depthMaterials.length) depthMaterials.push(attach(new THREE.MeshDepthMaterial({ side: THREE.DoubleSide })));
-    return depthMaterials[0];
+  /**
+   * The depth material of a swaying mesh, so that its shade sways too. One per `use` (instanced, fixed, ...): a
+   * material that serves both kinds of mesh makes Three look its program up again at every draw.
+   */
+  function depthMaterial(use = 'instanced', prepare = null) {
+    if (!depthMaterials.has(use)) {
+      const material = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
+      prepare?.(material); depthMaterials.set(use, attach(material));
+    }
+    return depthMaterials.get(use);
   }
 
   return Object.freeze({
@@ -105,7 +111,7 @@ export function createHuntWind({ THREE, fieldId = '', scale = 1, doc = globalThi
       for (let i = 0; i < count; i++) passers[i].set(points[i][0], points[i][1], HUNT_WIND.passRadius * scale, HUNT_WIND.passPush);
       uniforms.uHuntPasserCount.value = count;
     },
-    dispose() { for (const undo of restore.splice(0)) undo(); for (const m of depthMaterials.splice(0)) m.dispose(); },
+    dispose() { for (const undo of restore.splice(0)) undo(); for (const m of depthMaterials.values()) m.dispose(); depthMaterials.clear(); },
     diagnostics: () => ({ moving, patched, skipped, passers: uniforms.uHuntPasserCount.value })
   });
 }

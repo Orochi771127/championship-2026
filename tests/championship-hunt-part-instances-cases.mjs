@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import * as THREE from 'three';
 import { MAPS } from '../src/championship/presentation/vs2/huntThree/manifestBindings.mjs';
 import { projectionForManifest } from '../src/championship/presentation/vs2/huntThree/projection.mjs';
-import { createHuntPartLayer, mapSpaceMatrix, mapSpacePoint, PART_VIEW_STEP, placementTint, PLACEMENT_LIMIT, readPlacements, shadeReach } from '../src/championship/presentation/vs2/huntThree/partInstances.mjs';
+import { createHuntPartLayer, FAMILY_TRIANGLES, FIXED_COPIES, planPartCalls, mapSpaceMatrix, mapSpacePoint, PART_VIEW_STEP, placementTint, PLACEMENT_LIMIT, readPlacements, shadeReach } from '../src/championship/presentation/vs2/huntThree/partInstances.mjs';
 import { createHuntShadowWindow, SHADOW_WINDOW, shadowWindowFit, shownWorldRect, sunAxes } from '../src/championship/presentation/vs2/huntThree/shadowWindow.mjs';
 
 const projection = (key) => projectionForManifest(JSON.parse(fs.readFileSync(MAPS[key].directory + MAPS[key].manifest.file, 'utf8')));
@@ -64,7 +64,7 @@ test('only what is near the view is drawn, and the list changes per step, not pe
   assert.equal(layer.update(view(970, 975)), false, 'a small move changes nothing');
   assert.equal(layer.update(view(960 + PART_VIEW_STEP, 960)), true);
   // Every part whose picture touches the view is in the list, whatever step the view stands on.
-  const tree = layer.group.children.find(m => m.name === 'tree:props'), at = new THREE.Vector3(), shown = new Set();
+  const tree = layer.group.children.find(m => m.name === 'tree:body'), at = new THREE.Vector3(), shown = new Set();
   for (let i = 0; i < tree.count; i++) { at.fromArray(tree.instanceMatrix.array, i * 16 + 12); shown.add(`${Math.round(at.x * 32 + 1440)}:${Math.round(at.z * 32 * map.s + 1440)}`); }
   const v = view(960 + PART_VIEW_STEP, 960);
   for (let i = 0; i < rows.length; i += 6) if (rows[i] > v.left - 32 && rows[i] < v.right + 32 && rows[i + 1] > v.top && rows[i + 1] < v.bottom + 64 * map.c) assert.ok(shown.has(`${rows[i]}:${rows[i + 1]}`), `${rows[i]},${rows[i + 1]}`);
@@ -73,15 +73,47 @@ test('only what is near the view is drawn, and the list changes per step, not pe
   layer.dispose(); assert.equal(layer.group.children.length, 0);
 });
 
-test('a crown throws the shade of its hull; the hull itself is never in the picture', () => {
-  const layer = createHuntPartLayer({ THREE, partsScene: parts(), placements: read({ tree: [1440, 1440, 0, 0, 100, 128], tuft: [1440, 1440, 0, 0, 100, 128], litter: [1440, 1440, 0, 0, 100, 128] }), map: projection('hm03') });
-  layer.update({ left: 1200, top: 1200, right: 1700, bottom: 1700 });
-  const mesh = (n) => layer.group.children.find(m => m.name === n), hull = mesh('tree:shade');
-  assert.deepEqual(['tree:props', 'tree:leaves', 'tree:shade', 'tuft:leaves', 'litter:leaves'].map(n => mesh(n).castShadow), [true, false, true, true, false]);
-  assert.equal(hull.count, 0); hull.onBeforeShadow(); assert.equal(hull.count, 1); hull.onAfterShadow(); assert.equal(hull.count, 0);
-  assert.equal(new Set(layer.group.children.filter(m => m.name.startsWith('tree')).map(m => m.instanceMatrix)).size, 1, 'the meshes of a kind share one list');
+const many = (n, x = 1440, y = 1440) => Array.from({ length: n }, () => [x, y, 0, 0, 100, 128]).flat();
+const VIEW = { left: 1200, top: 1200, right: 1700, bottom: 1700 };
+
+test('trunk and crown are one call; a crown throws the shade of its hull, and the hull is never in the picture', () => {
+  const layer = createHuntPartLayer({ THREE, partsScene: parts(), placements: read({ tree: many(20), tuft: many(20), litter: many(20) }), map: projection('hm03') });
+  layer.update(VIEW);
+  const hulls = layer.group.children.find(m => m.name === 'hunt-part-hulls'), mesh = (n) => [...layer.group.children, ...hulls.children].find(m => m.name === n), box = 24;
+  assert.deepEqual(['tree:body', 'tree:hull', 'tuft:body', 'litter:body'].map(n => mesh(n).castShadow), [false, true, true, false]);
+  assert.equal(mesh('tree:body').geometry.attributes.position.count, 2 * box); assert.equal(mesh('tree:hull').geometry.attributes.position.count, 2 * box, 'the hull and the trunk');
+  assert.equal(mesh('tree:hull').geometry.attributes.uv, undefined);
+  assert.equal(hulls.visible, false); mesh('tuft:body').onBeforeShadow(); assert.equal(hulls.visible, true, 'open for the sun');
+  assert.equal(layer.update(VIEW), false); assert.equal(hulls.visible, false, 'and shut again before the picture');
+  assert.equal(mesh('tree:body').instanceMatrix, mesh('tree:hull').instanceMatrix, 'the meshes of a kind share one list');
+  assert.equal(mesh('hunt-part-gate').visible, false, 'something else in view opens the hulls');
+  assert.deepEqual([layer.diagnostics().drawCalls, layer.diagnostics().hullCalls], [3, 1]);
   assert.deepEqual(placementTint(128), [1, 1, 1]);
+  layer.dispose(); assert.equal(layer.group.children.length, 0);
+  const alone = createHuntPartLayer({ THREE, partsScene: parts(), placements: read({ tree: many(20) }), map: projection('hm03') });
+  alone.update(VIEW); const gate = alone.group.children.find(m => m.name === 'hunt-part-gate'); assert.equal(gate.visible, true, 'trees alone still throw a shade'); alone.dispose();
+});
+
+test('small variants share one call and each copy shows its own; rare things are built into blocks where they stand', () => {
+  const scene = parts(), tuft = scene.children.find(n => n.name === 'tuft');
+  for (const [name, geometry] of [['tuft-a', new THREE.BoxGeometry(1, 1, 1)], ['tuft-b', new THREE.ConeGeometry(1, 1, 5)]]) { const n = tuft.clone(true); n.name = name; n.children[0].geometry = geometry; scene.add(n); }
+  const map = projection('hm03'), rows = readPlacements(file({ 'tuft-a': many(12, 1400), 'tuft-b': many(12, 1480), tree: [...many(1, 1440), ...many(1, 200, 200)] }), { map: 'hm03', kinds: new Set(['tree', 'tuft-a', 'tuft-b']) });
+  const layer = createHuntPartLayer({ THREE, partsScene: scene, placements: rows, map }); layer.update(VIEW);
+  const both = layer.group.children.find(m => m.name === 'tuft-a+tuft-b:body'), shown = both.geometry.attributes.partShown, variant = both.geometry.attributes._part_variant;
+  assert.equal(both.count, 24); assert.deepEqual([variant.getX(0), variant.getX(24)], [0, 1]);
+  const at = new THREE.Vector3();
+  for (let i = 0; i < 24; i++) { at.fromArray(both.instanceMatrix.array, i * 16 + 12); assert.equal(Math.round(at.x * 32 + 1440), shown.getX(i) ? 1480 : 1400, 'a copy shows its own variant'); }
+  const blocks = layer.group.children.filter(m => m.name.startsWith('fixed-')); assert.deepEqual(blocks.map(m => m.visible), [true, false]);
+  blocks[0].geometry.computeBoundingBox(); const c = blocks[0].geometry.boundingBox.getCenter(new THREE.Vector3()); near(c.x, 0, 1e-3); near(c.z, 0, 1e-3);
+  assert.equal(blocks[0].isInstancedMesh, undefined); assert.notEqual(blocks[0].material, both.material, 'one material never serves instanced and plain meshes');
   layer.dispose();
+});
+
+test('only small kinds share a call, and only rare ones are fixed', () => {
+  const k = (kind, count, triangles, layer = 'low', glow = null) => ({ kind, count, triangles, layer, glow });
+  const { units, fixed } = planPartCalls([k('tuft-a', 900, 30), k('tuft-b', 900, 30), k('fern-a', 90, 500), k('fern-b', 90, 400), k('oak', FIXED_COPIES, 3000, 'tall'), k('lamp-a', 40, 20, 'mid', {}), k('lamp-b', 40, 20, 'mid'), k('pebble', 3, 20)]);
+  assert.deepEqual(units.map(u => u.map(m => m.kind).join('+')), ['tuft-a+tuft-b', 'fern-a', 'fern-b', 'lamp-a', 'lamp-b', 'pebble']); assert.deepEqual(fixed.map(m => m.kind), ['oak']);
+  assert.ok(units.every(u => u.length === 1 || u.reduce((n, m) => n + m.triangles, 0) <= FAMILY_TRIANGLES));
 });
 
 test('the shown rectangle includes the margins beside the map', () => {

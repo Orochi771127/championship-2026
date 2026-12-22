@@ -124,26 +124,26 @@ export function createHuntGroundContact({ THREE, scene, map, mapKey }) {
   function ripples(e) {
     if (e.ripples.length || !ringTexture) return e.ripples;
     for (let i = 0; i < 2; i++) e.ripples.push(add(new THREE.Mesh(quadGeometry(), new THREE.MeshBasicMaterial({
-      map: ringTexture, color: 0xe8f6ff, transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide,
+      map: ringTexture, color: 0xe8f6ff, transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide, forceSinglePass: true,
       polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -5 })), -0.8));
     return e.ripples;
   }
   function reflection(e) {
     if (!e.reflection) e.reflection = add(new THREE.Mesh(quadGeometry(), new THREE.MeshBasicMaterial({
-      color: 0xcfeaff, transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide,
+      color: 0xcfeaff, transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide, forceSinglePass: true,
       polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })), -1.5);
     return e.reflection;
   }
   function tuft(e) {
     if (!e.tuft && tuftTexture) e.tuft = add(new THREE.Mesh(quadGeometry(), new THREE.MeshBasicMaterial({
-      map: tuftTexture, transparent: true, alphaTest: 0.5, depthWrite: true, depthTest: true, side: THREE.DoubleSide })), 1);
+      map: tuftTexture, transparent: true, alphaTest: 0.5, depthWrite: true, depthTest: true, side: THREE.DoubleSide, forceSinglePass: true })), 1);
     return e.tuft;
   }
   function print(kind) {
     const style = PRINT[kind];
     return add(new THREE.Mesh(quadGeometry(), new THREE.MeshBasicMaterial({
       map: printTexture, color: style.color, transparent: true, opacity: style.opacity, depthWrite: false, depthTest: true,
-      side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })), -1.2);
+      side: THREE.DoubleSide, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })), -1.2);
   }
   const free = mesh => { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); owned.delete(mesh.geometry); owned.delete(mesh.material); };
 

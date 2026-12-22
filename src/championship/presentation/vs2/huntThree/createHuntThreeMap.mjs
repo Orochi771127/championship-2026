@@ -235,7 +235,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
       if(!mesh){
         const geometry=new THREE.BufferGeometry();geometry.setIndex([0,1,2,0,2,3]);
         geometry.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(12),3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,0,0,1,0,1,1],2));
-        mesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({map:dustTexture,color:0xe6dcc4,transparent:true,depthTest:true,depthWrite:false,side:THREE.DoubleSide,
+        mesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({map:dustTexture,color:0xe6dcc4,transparent:true,depthTest:true,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,
           polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));
         mesh.renderOrder=-0.5;mesh.frustumCulled=false;dustMeshes.push(mesh);scene.add(mesh);
       }
@@ -273,7 +273,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
         // Draw after opaque scenery but before the transparent partner pass.
         // Leave scene depth intact for the partner and its own occluders.
         const material=new THREE.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,
-          side:THREE.DoubleSide});
+          side:THREE.DoubleSide,forceSinglePass:true});
         mesh=new THREE.Mesh(geometry,material);
         mesh.renderOrder=-3;
         floorProps.push(mesh);
@@ -365,7 +365,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
           live.add(wild.wildId);let actor=actors.get(wild.wildId);
           if(support.offscreen||batched){if(actor)hideActor(actor);groundContact.hide(wild.wildId);hide(sprite);hide(node.body);hide(node.contactShadow);hide(node.instinctAura);if(batched&&next.selectedWildId!==wild.wildId)hide(node.ring);continue;}
           if(!actor){const geometry=new THREE.BufferGeometry();geometry.setIndex([0,1,2,0,2,3]);geometry.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(12),3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,0,0,1,0,1,1],2));
-            const material=new THREE.MeshBasicMaterial({alphaTest:0,transparent:true,depthTest:true,depthWrite:true,side:THREE.DoubleSide});installFlatGroundDepthCandidate(material,{THREE,groundHeight:support.groundHeight,eyeDirection:map.eye});if(actorLightUniforms)installHuntActorLight(material,actorLightUniforms);
+            const material=new THREE.MeshBasicMaterial({alphaTest:0,transparent:true,depthTest:true,depthWrite:true,side:THREE.DoubleSide,forceSinglePass:true});installFlatGroundDepthCandidate(material,{THREE,groundHeight:support.groundHeight,eyeDirection:map.eye});if(actorLightUniforms)installHuntActorLight(material,actorLightUniforms);
             actor=new THREE.Mesh(geometry,material);actor.userData.supportHeight=support.groundHeight;actors.set(wild.wildId,actor);scene.add(actor);}
           const t=sprite.texture,p=actor.geometry.attributes.position;
           // A fleeing partner leans into its run (the Pixi node cannot skew, so the lean is applied here).
@@ -379,7 +379,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
           // transparent actors, keeping the opaque foreground depth test.
           // Layer 1: a feathered contact shadow around the measured soles.
           let shadow=actor.userData.shadow;
-          if(!shadow){shadow=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0x02070a,vertexColors:true,transparent:true,opacity:HUNT_ACTOR_SHADOW.contactOpacity,depthTest:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-3}));
+          if(!shadow){shadow=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0x02070a,vertexColors:true,transparent:true,opacity:HUNT_ACTOR_SHADOW.contactOpacity,depthTest:true,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-3}));
             shadow.renderOrder=-1;actor.userData.shadow=shadow;scene.add(shadow);}
           // Grounding (HUNT_GROUNDING_20261110): the body stands behind its nearest foot, so the contact
           // shadow and any aura sit on the measured footprint, not on the foot point. The five pixel-measured
@@ -397,7 +397,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
           shadow.visible=actor.visible&&node.contactShadow.visible!==false;
           // Layer 1b: the dark core where the feet meet the ground (HUNT_GROUNDING_20261110).
           let core=actor.userData.core;
-          if(!core){core=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0x02070a,vertexColors:true,transparent:true,opacity:HUNT_ACTOR_SHADOW.coreOpacity,depthTest:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));
+          if(!core){core=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0x02070a,vertexColors:true,transparent:true,opacity:HUNT_ACTOR_SHADOW.coreOpacity,depthTest:true,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));
             core.renderOrder=-0.9;actor.userData.core=core;scene.add(core);}
           if(footprint&&!measured){
             const feet=Math.max(...quad.map(q=>q[1]),0),cx=footprint.radiusX*HUNT_ACTOR_SHADOW.coreScaleX*motionScale,cy=footprint.radiusY*HUNT_ACTOR_SHADOW.coreScaleY*motionScale;

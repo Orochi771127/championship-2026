@@ -98,7 +98,7 @@ export function createHuntDrainFlow({ THREE, scene, map, mapKey, doc = globalThi
   geometry.setIndex(g.index);
   const c = (hex) => { const v = new THREE.Color(hex); return new THREE.Vector3(v.r, v.g, v.b); };
   const material = new THREE.ShaderMaterial({
-    vertexShader: VERTEX, fragmentShader: FRAGMENT, transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide,
+    vertexShader: VERTEX, fragmentShader: FRAGMENT, transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide, forceSinglePass: true,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     uniforms: { uTime: { value: 0 }, uSpeed: { value: style.speed }, uHighlight: { value: c(style.highlight) }, uFoam: { value: c(style.foam) } }
   });

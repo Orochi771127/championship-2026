@@ -99,7 +99,7 @@ export function huntCastShadowVertices(points, base, groundHeight, reach) {
  * small blur and fading toward the head end. */
 export function createHuntCastShadowMaterial(THREE) {
   const material = new THREE.MeshBasicMaterial({ color: HUNT_ACTOR_SHADOW.castColor, transparent: true,
-    opacity: HUNT_ACTOR_SHADOW.castOpacity, depthTest: true, depthWrite: false, side: THREE.DoubleSide,
+    opacity: HUNT_ACTOR_SHADOW.castOpacity, depthTest: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   material.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
