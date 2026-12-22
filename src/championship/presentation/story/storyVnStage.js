@@ -178,6 +178,7 @@ export function createStoryVnStage({
   }
   function updateGeometry() {
     geometry = { ...box(), groundY };
+    for (const actor of actors.values()) { if (actor.lift) elevate(actor, actor.lift); hangRig(actor); }
     camera.layout(); blows.resize();
   }
   const resizer = typeof globalThis.ResizeObserver === "function" ? new globalThis.ResizeObserver(() => { if (!disposed) relayout(); }) : null;
@@ -403,7 +404,7 @@ export function createStoryVnStage({
     const img = actor.portrait = el(doc, "img", "cm-vn-actor__portrait");
     img.alt = ""; img.onerror = fallback; img.src = portrait.src; img.decoding = "async"; img.draggable = false;
     img.style.height = actor.bodyHeight + "px";
-    actor.facesRight = Boolean(actor.spec.art) || actor.spec.guide;
+    actor.facesRight = Boolean(actor.spec.art || actor.spec.portrait || actor.spec.guide);
     if ((actor.facing > 0) !== actor.facesRight) img.style.transform = "scaleX(-1)";
     actor.body.replaceChildren(img);
     actor.wrap.dataset.art = "portrait";
@@ -476,6 +477,7 @@ export function createStoryVnStage({
     actor.wrap.dataset.facing = face;
   }
   function play(actor, action, { loop = action === "idle" || action === "walk", onEnd = null } = {}) {
+    actor.shield?.remove(); actor.shield = null;
     actor.wrap.dataset.action = action;
     if (action !== "hide") { actor.concealed = false; actor.wrap.style.opacity = ""; }
     if (!actor.sprite) { onEnd?.(); return; }
@@ -510,7 +512,16 @@ export function createStoryVnStage({
     });
   }
 
-  async function enter(key, { species, spec = {}, x = 0.6, from = null, face = "left", tag = null, instant = false } = {}) {
+  function elevate(actor, lift) {
+    actor.lift = lift;
+    actor.wrap.style.translate = "0 " + Math.round(-geometry.groundY * lift) + "px";
+    actor.wrap.dataset.raised = String(lift > 0);
+  }
+  /** The truss stays where its actor was hung, also after they have been lifted down. */
+  function hangRig(actor) {
+    actor.rig?.style.setProperty("--rig-height", (geometry.groundY * actor.rigLift + portraitHeight(actor.spec)*.91) + "px");
+  }
+  async function enter(key, { lift = 0, rig = false, species, spec = {}, x = 0.6, from = null, face = "left", tag = null, instant = false } = {}) {
     if (disposed) return;
     const existing = actors.get(key);
     if (existing) removeActor(existing);
@@ -525,6 +536,14 @@ export function createStoryVnStage({
     wrap.append(shadow, body, tagNode, bubble);
     const actor = { key, species, spec, probes: new Map(), wrap, body, tag: tagNode, bubble, sprite: null, x, mark: x, facing: face === "right" ? 1 : -1, bodyHeight: 80, runs: new Set(), bubbleTimer: null };
     actors.set(key, actor);
+    if (rig) {
+      const lights = el(doc, "img", "cm-vn-rig");
+      lights.alt = ""; lights.src = "assets/production/story/props/stage.truss-cdb2d819e0fd5543.webp";
+      ground.append(lights);
+      actor.rig = lights; actor.rigLift = lift;
+      hangRig(actor);
+    }
+    elevate(actor, lift);
     wrap.dataset.facing = face;
     wrap.style.visibility = "hidden";
     ground.append(wrap);
@@ -555,7 +574,7 @@ export function createStoryVnStage({
     }
     placeActor(actor, x);
   }
-  async function move(key, x, { instant = false, face = null } = {}) {
+  async function move(key, x, { lift, ms: duration, instant = false, face = null } = {}) {
     const actor = actors.get(key); if (!actor || disposed) return;
     const from = actor.x;
     actor.mark = x;
@@ -563,9 +582,13 @@ export function createStoryVnStage({
     x = positions.get(actor) ?? x;
     if (Math.abs(x - from) > 0.01) setFacing(actor, x > from ? "right" : "left");
     play(actor, "walk");
-    const ms = walkMs(from, x, actor);
+    const ms = duration ?? walkMs(from, x, actor);
     // A step may also displace the neighbour. Move both on the same clock.
     const moves = [animateTo(actor, x, ms, instant)];
+    if (lift != null) {
+      const start = actor.lift;
+      moves.push(clock.play(instant || reducedMotion ? 0 : ms, t => elevate(actor, start+(lift-start)*t*t*(3-2*t))));
+    }
     for (const [other, dest] of positions) {
       if (other !== actor && other.x !== dest && !other.runs.size) moves.push(animateTo(other, dest, ms, instant));
     }
@@ -575,14 +598,34 @@ export function createStoryVnStage({
     if (face) setFacing(actor, face);
     if (actors.get(key) === actor) play(actor, "idle");
   }
-  async function act(key, action, { face = null, instant = false } = {}) {
+  async function act(key, action, { holdAt, face = null, instant = false } = {}) {
     const actor = actors.get(key); if (!actor || disposed) return;
     setFacing(actor, face ?? (action === "turn" ? (actor.facing > 0 ? "left" : "right") : null));
     const clip = resolveAction(actor.sprite && actor.motion, action);
     const duration = Math.min(1050, Math.max(320, clip.ms || 380));
     const hold = ["down", "sleep", "hide"].includes(action);
     const loop = ["walk", "idle", "run", "sleep"].includes(action);
-    play(actor, action, { loop });
+    // The knight guards with her own shield, drawn over the standing pose.
+    const shield = key === "subaruMon" && action === "guard";
+    play(actor, shield ? "idle" : action, { loop: shield || loop });
+    if (shield) {
+      actor.wrap.dataset.action = action;
+      const sprite = el(doc, "img", "cm-vn-guard");
+      sprite.alt = ""; sprite.src = "assets/production/story/props/stage.shield-2f10e524a6cbd036.webp";
+      sprite.style.height = actor.bodyHeight*.69+"px";
+      sprite.style.left = actor.facing*actor.bodyHeight*.21+"px";
+      sprite.style.setProperty("--side", String(-actor.facing));
+      actor.wrap.append(sprite);
+      actor.shield = sprite;
+      const stop = holdAt ?? 1;
+      await clock.play(instant || reducedMotion ? 0 : 640*stop, t => {
+        const raise = Math.sin(t*stop*Math.PI);
+        sprite.style.bottom = actor.bodyHeight*(.05+.28*raise)+"px";
+        sprite.style.rotate = actor.facing*(20-26*raise)+"deg";
+      });
+      if (holdAt == null && actor.shield === sprite) play(actor, "idle");
+      return;
+    }
     if (clip.id === null) performGesture(actor, action, duration, instant || reducedMotion, clock);
     else actor.body.style.transform = "";
     if (action === "idle" || action === "walk") return;
@@ -594,7 +637,7 @@ export function createStoryVnStage({
     for (const img of actor.probes.values()) { img.onerror = null; img.removeAttribute("src"); }
     actor.probes.clear();
     if (actor.portrait) { actor.portrait.onerror = null; actor.portrait.removeAttribute("src"); }
-    actor.sprite?.dispose(); actor.wrap.remove(); actors.delete(actor.key);
+    actor.rig?.remove(); actor.sprite?.dispose(); actor.wrap.remove(); actors.delete(actor.key);
   }
   async function exit(key, to = "warp", { instant = false } = {}) {
     const actor = actors.get(key); if (!actor) return;
@@ -640,7 +683,7 @@ export function createStoryVnStage({
     placeSnow(parent) {
       if (snow) (parent ?? plates[plateIndex].slot).append(snow);
     },
-    prop: props.play, moon: props.rise, resetForeground() { portraits.reset(); props.clear(); },
+    archive: props.archive, prop: props.play, moon: props.rise, putAway: props.putAway, resetForeground() { portraits.reset(); props.clear(); },
     pause: ms => wait(ms, false),
     hold(on) {
       clock.hold(on); portraits.hold(on);
@@ -777,6 +820,8 @@ export function createStoryVnStage({
     relayout,
     /** The scene box: the exploration field (storyVnField.js) lives in it, under the busts and the box. */
     fieldHost: () => scene,
+    /** While the player walks, the scene holds the controls: people, things and the two edge keys. */
+    walking(on) { if (on) scene.removeAttribute("aria-hidden"); else scene.setAttribute("aria-hidden", "true"); },
     dispose() {
       if (disposed) return; disposed = true;
       resizer?.disconnect();

@@ -32,6 +32,7 @@ export const PANELS = Object.freeze({
 
 export function panelFiles(key) {
   if (!Object.hasOwn(PANELS,key)) return [];
+  if (key === "NM_CH11_48") return ["assets/production/story/stills/events/snowstrip.webp", "assets/production/story/panels/11_48-action.webp"];
   return ["base","action"].map(layer => `assets/production/story/panels/${key.slice(5)}-${layer}.webp`);
 }
 

@@ -42,6 +42,8 @@ const sha256=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('S
  * scale; facesRight marks sets drawn facing away from the native cells. A frame with
  * mirror:true (selection generalMirrorFrames) faces opposite to its set: draw the crop
  * flipped horizontally into its place, which is already mirrored about the pivot.
+ * One high-detail set mixes drawings of several densities, so each frame also says how much to enlarge
+ * it (zoom) to match the set's density: rect and place stay in the frame's own px.
  */
 export async function loadReviewedDomFrames(speciesId,{href=globalThis.location?.href,fetchImpl=(...a)=>globalThis.fetch(...a),signal,sequences,detail=false,victoryCheer=false}){
   const entry=href?reviewedSelectionSource(reviewedCharacterSelection(speciesId,href),detail):null;
@@ -66,7 +68,7 @@ export async function loadReviewedDomFrames(speciesId,{href=globalThis.location?
       density??=f.density;
       return Object.freeze({url:characterRelativeAssetUrl(f.image,ref.path,href),rect:f.frame,
         place:[(mirror?f.origin[0]-t[0]-f.frame[2]:t[0]-f.origin[0])+o[0],t[1]-f.origin[1]+o[1]],
-        ticks:Math.max(1,Math.round(step.durationMs*60/1000)),mirror});
+        ticks:Math.max(1,Math.round(step.durationMs*60/1000)),mirror,zoom:density>0&&f.density>0?density/f.density:1});
     }));
   }
   if(!out.size)return null;

@@ -50,8 +50,15 @@ export const STORY_VN_PROPS = Object.freeze({
     whole: "egg.whole-29e510da9ba96c58.webp",
     rivalSleeve: "egg.rivalSleeve-03d341949e110290.webp"
   }),
+  shoe: prop(120, { tied: "shoe.tied-40d9d077cac5676f.webp", cut: "shoe.cut-f3aa4144e55ac684.webp" }),
+  rail: prop(180, { gap: "rail.gap-3bd4278ca7d97a8e.webp" }),
+  cloth: prop(180, { flat: "cloth.flat-9432f0637769a5a8.webp" }),
+  timepiece: prop(114, { dial: "timepiece.dial-3f9b12014b14f955.webp" }),
+  toe: prop(130, { line: "toe.line-af23ca1907fc2979.webp" }),
+  medicine: prop(76, { bag: "medicine.bag-0ffa85d12f11bb99.webp" }),
   ticket: prop(72, {
     stub: "ticket.stub-824b59a86d3a3ccc.webp",
+    ferry: "ticket.ferry-cf19f9033342fc7f.webp",
     gold: "ticket.gold-9807900c28a38988.webp",
     stack: "ticket.stack-bed4f66c2806760b.webp"
   }),
@@ -106,13 +113,6 @@ export const STORY_VN_PROPS = Object.freeze({
 });
 
 export function storyPropFile({ id, state, to, from, do: action }, chapter = 0, stageId = "") {
-  // Later zones keep their location-specific paintings until their blocking is reviewed.
-  if (/^[3-6]-/.test(stageId) && id !== "trophy") {
-    const roster = id === "form" && to === "screen" && stageId.endsWith("-6");
-    const bandage = id === "bandage" && ["5-1", "5-3", "5-5", "6-1"].includes(stageId);
-    const rescue = stageId === "6-6" && ["receiver", "stool", "tag"].includes(id);
-    if (!roster && !bandage && !rescue) return null;
-  }
   const item = STORY_VN_PROPS[id];
   if (!Object.hasOwn(STORY_VN_PROPS, id)) return null;
   const target = item.states.includes(to) ? to : null;
@@ -128,8 +128,9 @@ export function storyPropFile({ id, state, to, from, do: action }, chapter = 0, 
 
 // Blocking marks in the foreground plane. Fine details share a mark when
 // they refer to the same place (e.g. thumb, fingers). Actor IDs use live x.
+export const FLOOR_MARKS = new Set("floor ground feet foot steps stairs root roots grass deck pier stone short level tilt".split(" "));
 export const PROP_MARKS = Object.freeze(Object.fromEntries([
-  [.5,.16,"high"], [.5,.05,"air"], [.5,.82,"floor ground dark"], [.21,.76,"pocket bag"],
+  [.22,.22,"gust"], [.72,.64,"catch"], [.5,.16,"high"], [.5,.05,"air"], [.5,.82,"floor ground dark"], [.21,.76,"pocket bag"],
   [.5,.48,"palm"], [.29,.42,"sun"], [.71,.42,"moon"], [.33,.48,"left"], [.67,.48,"right"],
   [.29,.66,"player trainer"], [.7,.49,"partner"], [.25,.47,"rival"], [.19,.56,"rivalSleeve"], [.76,.48,"subaru"],
   [.29,.4,"earlier first"], [.71,.42,"yesterday second"], [.35,.6,"step"], [.68,.62,"beside"], [.76,.39,"shield"],

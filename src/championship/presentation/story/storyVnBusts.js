@@ -100,6 +100,7 @@ export function createBusts({ doc, busts, clock, reduced, actors, ratioOf, expre
     const curtain = figure.dataset.pose === "curtain";
     const z = curtain ? Math.min(w / width, h / height) : art.foot ? Math.max(fit, (1.04-eye)*h/Math.max(1,art.foot-y)) : fit;
     const top = curtain ? h - height*z : art.name ? h*eye-y*z : Math.max(h*eye-y*z,h*.995-height*z);
+    figure.dataset.faceSpan = String(span*z/w);
     figure.dataset.eye = String((top+y*z)/h);
     Object.assign(img.style, { width: width*z+"px", height: height*z+"px",
       transformOrigin: "50% 0", transform: "translate(" + (w*.5-(curtain ? width*.5 : flip ? width-x : x)*z) + "px," + top + "px)" + (flip ? " scaleX(-1)" : "") });
@@ -113,6 +114,8 @@ export function createBusts({ doc, busts, clock, reduced, actors, ratioOf, expre
   function hide(side) {
     const figure = busts[side];
     state[side]?.motion?.dispose();
+    delete figure.dataset.eye;
+    delete figure.dataset.faceSpan;
     figure.hidden = true; figure.style.transform = ""; delete figure.dataset.key;
     figure.replaceChildren(); state[side] = null; cover();
   }

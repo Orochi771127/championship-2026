@@ -456,6 +456,90 @@
           "sha256": "445c2178dddfba8eb3803cdc4171dbc3005bd325142a7930c76cce46b5fd298a"
         }
       ]
+    },
+    {
+      "src": "assets/production/story/stills/events/paws-portrait.webp",
+      "size": [
+        1080,
+        1920
+      ],
+      "bytes": 315132,
+      "sha256": "e31638b282ff1b8b78c2137c59c8775f0478b6a5f5865fe09dda714a45ae9314",
+      "source": "20261222-story-2-6/out/paws-portrait.png",
+      "sourceSha256": "6a4cf1fc292239cdaeeb792ad96d02877a81ea286345d7e5f0b5262c303ff707",
+      "lossless": false,
+      "quality": 87,
+      "humanApproved": false
+    },
+    {
+      "src": "assets/production/story/stills/events/paws-wide.webp",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 311412,
+      "sha256": "7e6434db20eb48bacad9b0b126469fcb86f883146c5f5e04a621768551db81a3",
+      "source": "20261222-story-2-6/out/paws-wide.png",
+      "sourceSha256": "be883cd83dc68e36427edcc416985d77263ca005a7a3c1e1754730640d9776c1",
+      "lossless": false,
+      "quality": 87,
+      "humanApproved": false
+    },
+    {
+      "src": "assets/production/story/stills/events/sand-portrait.webp",
+      "size": [
+        1080,
+        1920
+      ],
+      "bytes": 322074,
+      "sha256": "d0616d1729dfc30414dcac9dc7449e983f7d6f78d1c501b95138e5c4f951cac9",
+      "source": "20261222-story-2-6/out/sand-portrait.png",
+      "sourceSha256": "bb25da758e7a9d54d0108349eeae691a4fe9a606df57cc61738de037845c6f58",
+      "lossless": false,
+      "quality": 87,
+      "humanApproved": false
+    },
+    {
+      "src": "assets/production/story/stills/events/sand-wide.webp",
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 396226,
+      "sha256": "af5dc00c9d9d74a548a88e9d97fb9841209fdd65cc1877a0e5c588b5aab3b1e8",
+      "source": "20261222-story-2-6/out/sand-wide.png",
+      "sourceSha256": "b94185f517e9746f44c9fb59deafbff4f5836164510114371056c6128ddc4ccd",
+      "lossless": false,
+      "quality": 87,
+      "humanApproved": false
+    },
+    {
+      "src": "assets/production/story/stills/events/plainboat.webp",
+      "size": [
+        320,
+        232
+      ],
+      "bytes": 17946,
+      "sha256": "fc6af5653a7670218d41e109815a08282d92440cde38f8c50d385a2c30576a87",
+      "source": "20261222-story-2-6/out/plainboat.png",
+      "sourceSha256": "9ee52428571d6d05ec426acb364370257cff2176e8425f147fbf93915c1aba5b",
+      "lossless": false,
+      "quality": 87,
+      "humanApproved": false
+    },
+    {
+      "src": "assets/production/story/stills/events/snowstrip.webp",
+      "size": [
+        1600,
+        760
+      ],
+      "bytes": 271704,
+      "sha256": "339366afde73f6681c60d0c0ea27bb4ad390e5157d41387056795744879a85f5",
+      "source": "20261222-story-2-6/out/snowstrip.png",
+      "sourceSha256": "192bc9cbb365ea4b6bc21f0794d3381b2e2890c612da007b5f6d68cb8d484e87",
+      "lossless": false,
+      "quality": 87,
+      "humanApproved": false
     }
   ]
 }

@@ -50,3 +50,11 @@ export const EVENT_FRAMES = Object.freeze({
     wide: frame("ming-wide", [["sun",798,714,155,164],["moon",940,714,155,164]], {"sun":[825,762,104,88],"moon":[967,762,104,88]})
   }
 });
+
+export function eventFrame(id, wide, guideForm) {
+  const orientation = wide ? "wide" : "portrait";
+  const shot = EVENT_FRAMES[id][orientation];
+  if (id === "crown") return { ...shot, base: base + "sand-" + orientation + ".webp" };
+  if (id === "ming" && guideForm !== "catgirl") return { ...shot, base: base + "paws-" + orientation + ".webp" };
+  return shot;
+}
