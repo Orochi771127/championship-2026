@@ -415,6 +415,17 @@ test("exploration: spots play their beats, a locked spot only answers, and the f
   assert.ok(f.calls.some(c => c[0] === "field-dispose"));
 });
 
+test("a finished stop says it was searched, and never plays its beats twice", async () => {
+  const f = fakes(), spots = STORY_VN_CHAPTERS["vn3-r1"].beats.find(b => b.type === "explore").spots;
+  const pond = spots.find(s => s.doneKey), last = spots.find(s => s.end);
+  const route = [...spots.filter(s => !s.end).flatMap(s => s === pond ? [s.id, s.id] : [s.id]), last.id];
+  await createStoryVnDirector({ doc: {}, host: {}, ...f, reducedMotion: true, createField: fakeField(route, f.calls), claim: async () => null })
+    .play("vn3-r1", { tamer: "阿凱", partner: "小紅", partnerSpecies: 21 });
+  const said = key => f.calls.filter(c => c[0] === "say" && c[2] === storyVnText(key)).length;
+  assert.equal(said(pond.doneKey), 1);
+  assert.equal(said(pond.beats.find(b => b.type === "line").key), 1);
+});
+
 test("the reception hall: Ai-chan's counter opens the board, a pick ends the hall with it, the exit leaves without a claim", async () => {
   const items = [{ id: "vn3-c2", kind: "main", state: "locked" }, { id: "vn3-r1", kind: "request", state: "open" }];
   let claims = 0;

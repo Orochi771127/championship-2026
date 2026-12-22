@@ -250,7 +250,9 @@ export function createStoryVnField({
   }
   async function activate(id) {
     const entry = spots.get(id);
-    if (!entry || paused || disposed || ["hidden", "done"].includes(entry.node.dataset.state)) return;
+    const state = entry?.node.dataset.state;
+    // A finished stop is ground again, unless it still has a word to say (`again`).
+    if (!entry || paused || disposed || state === "hidden" || (state === "done" && !entry.spot.again)) return;
     const [x, y] = entry.spot.at.map(v => v / 100);
     // Stand beside a person or a thing; walk onto an exit.
     const side = walker.pos[0] < x ? -1 : 1;
@@ -264,7 +266,7 @@ export function createStoryVnField({
   function tapGround(event) {
     if (paused || disposed || root.hidden) return;
     const control = event.target.closest?.("button, .cm-vn__box, .cm-vn__choices");
-    if (control && control.dataset.state !== "done") return;
+    if (control && (control.dataset.state !== "done" || spots.get(control.dataset.spot)?.spot.again)) return;
     // Screen pixels to the hall's own pixels (they differ by the desktop interface zoom).
     const rect = root.getBoundingClientRect(), k = rect.width / (root.offsetWidth || rect.width || 1) || 1;
     const x = ((event.clientX - rect.left) / k - cam) / (layout?.width ?? rect.width / k);
@@ -337,8 +339,9 @@ export function createStoryVnField({
       const entry = spots.get(id);
       if (!entry) return;
       entry.node.dataset.state = state;
-      entry.node.tabIndex = state === "done" ? -1 : 0;
-      entry.node.setAttribute("aria-disabled", String(state === "done"));
+      const over = state === "done" && !entry.spot.again;
+      entry.node.tabIndex = over ? -1 : 0;
+      entry.node.setAttribute("aria-disabled", String(over));
       directions();
       if (entry.lamp && state === "done") {
         entry.lamp.src = STORY_VN_PROPS.lamp.file.light;

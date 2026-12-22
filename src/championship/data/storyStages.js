@@ -1617,7 +1617,7 @@ export const STORY_STAGES = freeze({
       { type: "cam", to: "wide", ms: 320 },
       { type: "music", cue: "hope" },
       { type: "together", beats: [{ type: "act", who: "aichan", action: "nod" }, { type: "act", who: "saku", action: "nod" }] },
-      { type: "prop", id: "stool", do: "slide", from: "short", to: "level", by: "saku", ms: 440 },
+      { type: "prop", id: "stool", do: "slide", from: "step", to: "level", by: "saku", ms: 440 },
       { type: "act", who: "emperor", action: "nod" },
       { type: "wait", ms: 450 }
     ],
@@ -1661,7 +1661,7 @@ export const STORY_STAGES = freeze({
         { type: "weather", kind: "none", level: 1 },
         { type: "music", cue: "off" },
         { type: "light", to: "off", ms: 320 },
-        { type: "prop", id: "lamp", do: "hide", from: "entrance", to: "dark", by: "lord", ms: 540 },
+        { type: "wait", ms: 540 },
         { type: "line", speaker: "narrator", mood: "calm", key: "NM_ST6_6_DEFEAT_08" },
         { type: "line", speaker: "partner", mood: "talk", key: "CL7_NM_ST6_6_DEFEAT_08_1" },
         { type: "line", speaker: "lord", mood: "calm", beat: 310, voice: "small", key: "NM_ST6_6_DEFEAT_09" },

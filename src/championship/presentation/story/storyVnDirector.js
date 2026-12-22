@@ -357,14 +357,14 @@ export function createStoryVnDirector({
       if (!field) field = createField({ host: stage.fieldHost?.() ?? theater.stageHost, doc, reducedMotion,
         ground: theater.stageHost, directionLabel: side => t(side === "left" ? "FIELD_LEFT" : "FIELD_RIGHT") });
       stage.clearActors();
-      stage.resetForeground?.(); field.hidden(false);
+      stage.resetForeground?.(); field.hidden(false); stage.walking?.(true);
       // castTag covers the tag key, a name the scene has given and the contestant tag; an overwritten name shows as is.
       const spotLabel = spot => spot.labelKey ? t(spot.labelKey) : spot.who === "aichan" ? castName("aichan") : spot.who
         ? (cast[spot.who]?.overwritten ? castName(spot.who) : castTag(spot.who) || castName(spot.who)) : "";
       await field.open({ id: beat.field, src: plate?.src, walk: plate?.walk ?? beat.walk }, {
         partnerSpecies, start: (beat.start ?? [30, 86]).map(v => v / 100),
         spotList: beat.spots.map(spot => ({
-          id: spot.id, kind: spot.kind, at: spot.at, follow: spot.follow, finishAt: spot.finishAt, face: spot.face, reach: spot.reach,
+          id: spot.id, kind: spot.kind, at: spot.at, again: Boolean(spot.repeat || spot.doneKey), follow: spot.follow, finishAt: spot.finishAt, face: spot.face, reach: spot.reach,
           // A tagged figure is labelled as on the stage: a tamer's partner reads 「歐蘭的拍檔」, not the tamer (Owner
           // 2026-12-21). Untagged ones (Ai-chan) keep their speaker name, as the dialogue plate shows it.
           label: spotLabel(spot), litLabel: spot.lamp ? t("P3R6_F") : null,
@@ -393,7 +393,7 @@ export function createStoryVnDirector({
         const id = await until(new Promise(resolve => field.listen({ onSpot: resolve })));
         field.pause(true); theater.prompt(null);
         const spot = beat.spots.find(entry => entry.id === id);
-        if (!spot || (done.has(id) && !spot.repeat)) continue;
+        if (!spot || (done.has(id) && !spot.repeat && !spot.doneKey)) continue;
         sound(spot.kind === "npc" ? "talk" : spot.kind === "exit" ? "step" : "discover");
         if (!(spot.requires ?? []).every(need => done.has(need))) {
           await line({ speaker: spot.lockedSpeaker ?? "partner", key: spot.lockedKey ?? "FIELD_NOT_YET", mood: "think" });
@@ -407,7 +407,7 @@ export function createStoryVnDirector({
           done.add(spot.id);
           const next = beat.spots.find(s => s.follow === spot.id);
           if (next || spot.finishAt) await until(field.hop?.(spot.id, next?.at ?? spot.finishAt) ?? Promise.resolve());
-          if (spot.end) { theater.hideBox(); stage.setBust("left", null); stage.setBust("right", null); field.hidden(true); return spot.next ?? null; }
+          if (spot.end) { theater.hideBox(); stage.setBust("left", null); stage.setBust("right", null); field.hidden(true); stage.walking?.(false); return spot.next ?? null; }
         }
         theater.hideBox(); stage.setBust("left", null); stage.setBust("right", null);
         refresh();
@@ -559,7 +559,7 @@ export function createStoryVnDirector({
             if (chapterId === "vn3-c6" && beat.id === "lobby") fastForward(false);
             insert?.close();
             dark = showReady = false; lastSide = lastSpeaker = null;
-            field?.hidden(true);
+            field?.hidden(true); stage.walking?.(false);
             if (!beat.keep) stage.clearActors();
             theater.hideBox();
             stage.setBust("left", null); stage.setBust("right", null);

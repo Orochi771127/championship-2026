@@ -149,7 +149,7 @@ export function createStoryVnStage({
   const setBust = portraits.set;
   clock.onFrame(delta => {
     for (const actor of actors.values()) {
-      if (!actor.cells?.length) continue;
+      if (actor.frozen || !actor.cells?.length) continue;
       actor.time += delta;
       if (actor.wrap.dataset.covered === "true") continue;
       const frame = Math.floor(actor.time / (1000/60));
@@ -178,6 +178,7 @@ export function createStoryVnStage({
   }
   function updateGeometry() {
     geometry = { ...box(), groundY };
+    for (const actor of actors.values()) { if (actor.lift) elevate(actor, actor.lift); hangRig(actor); }
     camera.layout(); blows.resize();
   }
   const resizer = typeof globalThis.ResizeObserver === "function" ? new globalThis.ResizeObserver(() => { if (!disposed) relayout(); }) : null;
@@ -194,7 +195,6 @@ export function createStoryVnStage({
       Object.assign(plate.slot.style, { width: `${Math.round(layout.width)}px`, height: `${Math.round(layout.height)}px`, transform: `translate(${Math.round(layout.left)}px, ${Math.round(layout.top)}px)` });
       groundY = layout.groundY;
     }
-    for (const actor of actors.values()) if (actor.lift) elevate(actor,actor.lift);
     ground.style.transform = `translateY(${Math.round(groundY)}px)`;
   }
   let placeTap = null;
@@ -517,6 +517,10 @@ export function createStoryVnStage({
     actor.wrap.style.translate = "0 " + Math.round(-geometry.groundY * lift) + "px";
     actor.wrap.dataset.raised = String(lift > 0);
   }
+  /** The truss stays where its actor was hung, also after they have been lifted down. */
+  function hangRig(actor) {
+    actor.rig?.style.setProperty("--rig-height", (geometry.groundY * actor.rigLift + portraitHeight(actor.spec)*.91) + "px");
+  }
   async function enter(key, { lift = 0, rig = false, species, spec = {}, x = 0.6, from = null, face = "left", tag = null, instant = false } = {}) {
     if (disposed) return;
     const existing = actors.get(key);
@@ -535,9 +539,9 @@ export function createStoryVnStage({
     if (rig) {
       const lights = el(doc, "img", "cm-vn-rig");
       lights.alt = ""; lights.src = "assets/production/story/props/stage.truss-cdb2d819e0fd5543.webp";
-      lights.style.setProperty("--rig-height", (geometry.groundY * lift + portraitHeight(spec)*.91) + "px");
       ground.append(lights);
-      actor.rig = lights;
+      actor.rig = lights; actor.rigLift = lift;
+      hangRig(actor);
     }
     elevate(actor, lift);
     wrap.dataset.facing = face;
@@ -816,6 +820,8 @@ export function createStoryVnStage({
     relayout,
     /** The scene box: the exploration field (storyVnField.js) lives in it, under the busts and the box. */
     fieldHost: () => scene,
+    /** While the player walks, the scene holds the controls: people, things and the two edge keys. */
+    walking(on) { if (on) scene.removeAttribute("aria-hidden"); else scene.setAttribute("aria-hidden", "true"); },
     dispose() {
       if (disposed) return; disposed = true;
       resizer?.disconnect();

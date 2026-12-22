@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { STORY_HEIGHTS, storyBody, storyPositions, storySmallRatio, storyZoom, storyFieldScale, storyFieldZoom } from "../src/championship/presentation/story/storyVnSizing.js";
 import { createStoryVnStage, loadStoryVnMotion } from "../src/championship/presentation/story/storyVnStage.js";
 import { bodyTransform, portraitCache } from "../src/championship/presentation/story/storyVnBusts.js";
-import { STORY_VN_PROPS, STORY_VN_STILLS, storyPropFile } from "../src/championship/data/storyVnProps.js";
+import { PROP_MARKS, STORY_VN_PROPS, STORY_VN_STILLS, storyPropFile } from "../src/championship/data/storyVnProps.js";
 import { STAGE_BODY, PROP_ACTIONS, STAGE_ACTIONS, STAGE_MUSIC, validateStageBeats, nameFadeLevel } from "../src/championship/data/storyVnStageLanguage.js";
 import { STORY_VN_PROOF_SCENE as proof } from "./fixtures/story-vn-proof-scene.mjs";
 import { readdirSync, readFileSync } from "node:fs";
@@ -22,7 +22,7 @@ import { storyVnPortrait } from "../src/championship/data/storyVnPortraits.js";
 import { STORY_STAGE_COPY } from "../src/championship/text/storyStageText.js";
 import { STORY_VN_COPY } from "../src/championship/text/storyVnText.js";
 import { campaignRivals, stageIntroduced, normalizeCampaign, recordCampaignStage } from "../src/championship/contracts/productCampaign.js";
-import { validateStoryVnChapter, STORY_VN_CHAPTERS, STORY_VN_CAST as cast, STORY_VN_SPEAKERS as speakers, STORY_VN_MOODS as moods } from "../src/championship/data/storyVnCampaign.js";
+import { validateStoryVnChapter, STORY_VN_CHAPTERS, STORY_VN_CAST as cast, STORY_VN_SPEAKERS as speakers, STORY_VN_MOODS as moods, storyVnBackground } from "../src/championship/data/storyVnCampaign.js";
 import { ORIGINAL_MUSIC_CUES } from "../src/championship/presentation/originalMusicCatalog.js";
 import { createStoryVnDirector, storyVnSide } from "../src/championship/presentation/story/storyVnDirector.js";
 import { createStageClock, strikePoints } from "../src/championship/presentation/story/storyVnFx.js";
@@ -1320,4 +1320,82 @@ test("C17–19 four archive shots, two signatures and one travelling resident", 
   assert.ok(spots[0].untilDone && spots[1].follow === spots[0].id);
   assert.deepEqual(spots[1].after,[spots[0].id]);
   assert.ok(spots[1].finishAt[0]>spots[1].at[0]);
+});
+test("zones 3–6 put every prop beat somewhere: a painted prop has the plate's own mark, and only a shown prop is hidden", () => {
+  const flat = beats => (beats ?? []).flatMap(b => b.type === "together" ? flat(b.beats) : [b]);
+  for (const [id,stage] of Object.entries(STORY_STAGES)) {
+    if (!/^[3-6]-/.test(id)) continue;
+    for (const [part,beats] of Object.entries({before:stage.before, after:stage.after, entrance:stage.boss?.entrance, defeat:stage.boss?.defeat})) {
+      const actors = new Set(), shown = new Set();
+      let plate = null;
+      for (const b of flat(beats)) {
+        if (b.type === "bg") { plate = b.id; if (!b.keep) actors.clear(); shown.clear(); }
+        if (b.type === "enter") actors.add(b.who);
+        if (b.type === "exit") actors.delete(b.who);
+        if (b.type !== "prop") continue;
+        const steadied = b.id === "stool" && b.keep && actors.has("emperor") && actors.has("aichan");
+        const marks = !steadied && storyVnBackground(plate)?.props?.[b.id]?.marks || PROP_MARKS;
+        for (const key of [b.from,b.to]) assert.ok(marks[key] || actors.has(key), `${id} ${part}: ${b.id} has no place "${key}" on ${plate}`);
+        if (b.do === "hide") assert.ok(shown.has(b.id+b.from), `${id} ${part}: ${b.id} is hidden before it is shown`);
+        shown.delete(b.id+b.from);
+        if (b.do !== "hide") shown.add(b.id+b.to);
+      }
+    }
+  }
+});
+/** A stage on hand-driven time, in a window the test can resize. */
+function windowedStage(size) {
+  const doc = { createElement: () => Object.defineProperties(Object.assign(new EventTarget(), {
+    ownerDocument:doc, dataset:{}, children:[], attributes:{}, classList:{add() {},remove() {},toggle() {}},
+    style:{setProperty(name,value) { this[name] = value; },removeProperty() {}},
+    setAttribute(name,value) { this.attributes[name] = value; }, removeAttribute(name) { delete this.attributes[name]; },
+    remove() {}, querySelectorAll:()=>[], append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; }
+  }), { clientWidth:{get:() => size.w}, clientHeight:{get:() => size.h} }) };
+  let tick, resized;
+  const before = globalThis.ResizeObserver;
+  globalThis.ResizeObserver = class { constructor(run) { resized ??= run; } observe() {} disconnect() {} };
+  const timeline = createStageClock(doc,1,{add(fn){tick=fn;},remove(){tick=null;}});
+  const host = doc.createElement(), stage = createStoryVnStage({host, timeline, loadMotion:async () => null});
+  globalThis.ResizeObserver = before;
+  return { host, stage, tick: ms => tick({deltaMS:ms}), resize(w,h) { Object.assign(size,{w,h}); resized(); } };
+}
+test("a struck or held actor stands still: its clip waits until it is let go", async () => {
+  const { stage, tick } = windowedStage({w:375,h:640});
+  await stage.enter("partner",{species:9,instant:true});
+  const actor = stage.contactPlane().actors.get("partner"), cell = {currentTime:0};
+  Object.assign(actor,{cells:[cell],time:0,frame:-1});
+  actor.frozen = true;
+  for (let i=0;i<5;i++) tick(17);
+  assert.equal(cell.currentTime,0);
+  actor.frozen = false;
+  tick(17);
+  assert.ok(cell.currentTime > 0);
+  stage.dispose();
+});
+test("a figure hung from the truss, and the truss, follow the ground when the phone turns", async () => {
+  const { stage, resize } = windowedStage({w:375,h:640});
+  resize(375,640);
+  await stage.enter("victor",{spec:{portrait:"x"},lift:.37,rig:true,instant:true});
+  const actor = stage.contactPlane().actors.get("victor");
+  const drawn = () => [parseFloat(actor.wrap.style.translate.split(" ")[1]), parseFloat(actor.rig.style["--rig-height"])];
+  const upright = drawn();
+  resize(844,300);
+  const [lift,truss] = drawn();
+  assert.equal(lift, Math.round(-300*.9*.37));
+  assert.ok(truss < upright[1], "the truss comes down with it");
+  resize(375,640);
+  assert.deepEqual(drawn(),upright);
+  await stage.move("victor",.74,{lift:0,instant:true});
+  assert.deepEqual(drawn(),[0,upright[1]], "lifted down, he leaves the truss where it hangs");
+  stage.dispose();
+});
+test("while the player walks, the scene's controls can be read; on the stage it stays silent", () => {
+  const { host, stage } = windowedStage({w:375,h:640});
+  const scene = host.children[0];
+  assert.equal(stage.fieldHost(),scene);
+  assert.equal(scene.attributes["aria-hidden"],"true");
+  stage.walking(true); assert.equal(scene.attributes["aria-hidden"],undefined);
+  stage.walking(false); assert.equal(scene.attributes["aria-hidden"],"true");
+  stage.dispose();
 });

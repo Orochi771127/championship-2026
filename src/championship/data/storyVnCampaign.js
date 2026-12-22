@@ -70,7 +70,7 @@ export const STORY_VN_BACKGROUNDS = freezeDeep({
   sandcourt: { src: "assets/production/story/vn-backgrounds-v3/sandcourt.0752a6d8465c4920.webp", motion: null, ambient: "dust", ground: 0.8, focus: 0.5, frameTop: 0.03, weather: "sand" },
   lampcourt: { src: "assets/production/story/vn-backgrounds-v3/lampcourt.a70a30bbfb8a3c92.webp", motion: null, ambient: "shards", ground: 0.8, focus: 0.49, frameTop: 0.06,
     props: {
-      stool: { src: "assets/production/story/vn-backgrounds-v3/stool.172d14d046fe028d.webp", width: .078, marks: { edge: [.64,.68], short: [.47,.67], stone: [.47,.67] } }
+      stool: { src: "assets/production/story/vn-backgrounds-v3/stool.172d14d046fe028d.webp", width: .078, marks: { edge: [.64,.68], short: [.47,.67], stone: [.47,.67], step: [.54,.79], level: [.54,.79] } }
     }
   },
   pond: { src: "assets/production/story/vn-backgrounds-v3/pond.5cbb6dc8bdd44bf2.webp", motion: null, ambient: "leaves", ground: 0.8, focus: 0.45, frameTop: 0.26 },
