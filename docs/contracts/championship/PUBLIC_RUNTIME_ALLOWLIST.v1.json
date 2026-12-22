@@ -159432,7 +159432,7 @@
     },
     {
       "path": "src/championship/raising/nativeRaisingRanchRing.js",
-      "sha256": "a218cdec5a6fb82802a31715340a7190356dc6b129ee5f85c059712b781de2e9"
+      "sha256": "68908884cc344b7a19b7ffa62d97f00002a30be73153554edef25441ee26c916"
     },
     {
       "path": "src/championship/raising/nativeRaisingRecoveryStars.js",
@@ -160974,11 +160974,12 @@
     },
     {
       "path": "src/data/championship/catalogs/ranch-three-ground.r1.json",
-      "sha256": "69d572c4a825691a3a23cdfe28c52b020f83bde0be3c7c369f9bacd9f512ab60",
+      "sha256": "dfc54402f6e68aecfbf2274e043953dd36b9904559f414c71541b215e7767ce9",
       "jsonFields": [
         "adaptation",
         "clearanceRuns",
         "definitionIndex",
+        "edges",
         "fields",
         "height",
         "runs",

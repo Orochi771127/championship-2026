@@ -221,8 +221,9 @@ const NEVER_JOINED = ['168,12', '216,12', '240,56', '216,100', '192,144', '0,144
 test('the floor under what goes with a joined edge opens with it, and only then', () => {
   const fields = JSON.parse(fs.readFileSync(new URL('src/data/championship/catalogs/ranch-three-ground.r1.json', R), 'utf8')).fields, slots = Array.from({length: PRODUCT_RANCH_COLUMNS * 24}, (_, i) => i);
   const compose = placements => composeProductRanchGround({layoutVersion: PRODUCT_RANCH_GRID, unlockedSlots: slots, placements: [waiting, ...placements]}); let opened = 0, shut = 0; const never = [];
-  for (const {definitionIndex: definition, width, runs, edges} of fields) {
-    if (!edges) continue;
+  for (const {definitionIndex: definition, width, runs, edges: rows} of fields) {
+    if (!rows) continue;
+    const edges = Object.fromEntries(rows.map(([x, y, ...tiles]) => [`${x},${y}`, tiles]));
     const cells = runs.flatMap(([n, ...v]) => Array(n).fill(v)), moduleId = DEFINITIONS[definition].moduleId, home = {moduleId, slotIndex: PRODUCT_RANCH_COLUMNS * 12 + 12, instanceId: 'cage:a'};
     for (const tiles of Object.values(edges)) for (let n = 0; n < tiles.length; n += 2) assert.ok(cells[tiles[n]][0] === 1 && cells[tiles[n]][1] === 1 && [0, 2, 3].includes(tiles[n + 1]), `${definition}: ${tiles[n]} was shut`);
     const single = compose([home]), [ox, oy] = single.origin('cage:a'), at = i => (oy / 8 + Math.floor(i / width)) * single.width + ox / 8 + i % width; for (const tiles of Object.values(edges)) for (let n = 0; n < tiles.length; n += 2) assert.equal(single.terrain[at(tiles[n])], 1, `${definition}: alone it stays shut`);

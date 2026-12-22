@@ -142,10 +142,11 @@ export function composeProductRanchGround(frame) {
   const byInstance=new Map(placements.map(p=>[p.instanceId,p]));
   const placement=reference=>typeof reference==='string'?byInstance.get(reference)??null:placements.find(p=>p.definitionIndex===reference)??null;
   const read = (values,x,y,fallback)=>!Number.isInteger(x)||!Number.isInteger(y)||y<0||y>=height||x<0||x>=width ? fallback : values[y*width+x];
-  // The tiles a map opens when this edge of it joins a neighbour (`edges`, by the middle of the edge in its own pixels).
+  // The tiles a map opens when this edge of it joins a neighbour (`edges`: middle of the edge in its own pixels, then tile, word, ...).
   const edgeFloor=(ownerIndex,[mx,my])=>{const p=map.get(ownerIndex),edges=modelContactGround.get(p?.fieldDefinitionIndex)?.edges;if(!edges)return null;
     const o=productFieldTileOrigin(p.slotIndex,cageDefinitionShape(p.fieldDefinitionIndex)),w=modelContactGround.get(p.fieldDefinitionIndex).width;
-    return edges[`${mx-o.tileX*8},${my-o.tileY*8}`]?.flatMap((v,n,all)=>n%2?[]:[(o.tileY+Math.floor(v/w))*width+o.tileX+v%w,all[n+1]])??null;};
+    const row=edges.find(([x,y])=>x===mx-o.tileX*8&&y===my-o.tileY*8);
+    return row?.slice(2).flatMap((v,n,all)=>n%2?[]:[(o.tileY+Math.floor(v/w))*width+o.tileX+v%w,all[n+1]])??null;};
   return Object.freeze(connectRanchGround({layoutVersion:PRODUCT_RANCH_GRID,width,height,pixelWidth:width*8,pixelHeight:height*8,
     placements,terrain,clearance,owners,
     readTerrain:(x,y)=>read(terrain,x,y,1), readClearance:(x,y)=>read(clearance,x,y,0),

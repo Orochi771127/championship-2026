@@ -291,7 +291,7 @@ for field in FIELDS:
     row = next(x for x in table['fields'] if x['definitionIndex'] == definition)
     row.update(width=w, height=h, runs=runs(cells), clearanceRuns=runs(clearance))
     if field in EDGES:
-        row['edges'] = EDGES[field]
+        row['edges'] = [[*map(int, middle.split(',')), *tiles] for middle, tiles in EDGES[field].items()]   # plain rows: every field name of a public file is listed by hand
     print('CAGE_EDGES', field, {k: len(v) // 2 for k, v in EDGES.get(field, {}).items()})
     print('CAGE_GROUND', field, 'open tiles: original', before, 'now', sum(1 for c in cells if c[0] and c[1] != 1), 'closed', closed)
     for y in range(h):
