@@ -311,11 +311,19 @@ export function createScheduleView({ root, bits = null, calendar = null, season 
     renderRegistration();
   }
   renderCalendar({ calendar: { season, dayOfSeason }, eligibleRecordIndices });
-  // The days are dealt in; today hops once they lie on the table.
+  // The days turn over like a departure board.
+  let glide = null;
   const motion = createPageMotion();
-  motion.deal(board.querySelectorAll(".cm-schedule-day"));
+  motion.sweep(root); motion.title(shell.querySelector?.(".cm-schedule-title"));
+  if (!motion.reduced) motion.flip(board.querySelectorAll(".cm-schedule-day"), { delay: 140 });
   const todayCell = motion.reduced ? null : [...board.querySelectorAll(".cm-schedule-day")].find((cell) => cell.dataset.today === "true");
-  if (todayCell) motion.hop(todayCell, { delay: 620 });
+  if (todayCell) {
+    // The board glides to today when it lies further down, then today jumps and keeps calling.
+    const at = todayCell.getBoundingClientRect(), away = at.bottom > globalThis.innerHeight - 90;
+    if (away) glide = setTimeout(() => todayCell.scrollIntoView({ behavior: "smooth", block: "center" }), 760);
+    motion.hop(todayCell, { delay: away ? 1500 : 900, height: 22 });
+    motion.beacon(todayCell, { delay: away ? 1900 : 1300 });
+  }
 
   return Object.freeze({
     render: renderCalendar,
@@ -332,7 +340,7 @@ export function createScheduleView({ root, bits = null, calendar = null, season 
       });
     },
     dispose() {
-      motion.dispose();
+      motion.dispose(); clearTimeout(glide);
       root.replaceChildren();
       root.className = "";
     }

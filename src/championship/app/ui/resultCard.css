@@ -11,16 +11,14 @@
 .cm-rc__fx > i { position: absolute; }
 .cm-rc__rays { left: 50%; top: 58%; width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%; opacity: .5;
   background: repeating-conic-gradient(from 0deg, rgba(255, 236, 150, .85) 0 9deg, transparent 9deg 24deg); -webkit-mask: radial-gradient(circle, #000 12%, transparent 62%); mask: radial-gradient(circle, #000 12%, transparent 62%);
-  animation: cm-rc-turn 26s linear infinite; }
+  }
 .cm-rc[data-won="false"] .cm-rc__rays { inset: -214px 0 0; width: auto; height: auto; margin: 0; border-radius: 0; opacity: .3; -webkit-mask: none; mask: none; background: repeating-linear-gradient(180deg, #cfe0ff 0 22px, transparent 22px 214px) 14% 0 / 2px 214px repeat-y,
     repeating-linear-gradient(180deg, transparent 0 90px, #cfe0ff 90px 118px, transparent 118px 214px) 34% 0 / 2px 214px repeat-y,
     repeating-linear-gradient(180deg, transparent 0 40px, #cfe0ff 40px 58px, transparent 58px 214px) 57% 0 / 2px 214px repeat-y,
     repeating-linear-gradient(180deg, transparent 0 140px, #cfe0ff 140px 170px, transparent 170px 214px) 79% 0 / 2px 214px repeat-y,
-    repeating-linear-gradient(180deg, transparent 0 70px, #cfe0ff 70px 92px, transparent 92px 214px) 93% 0 / 2px 214px repeat-y; animation: cm-rc-rain 2.6s linear infinite; }
+    repeating-linear-gradient(180deg, transparent 0 70px, #cfe0ff 70px 92px, transparent 92px 214px) 93% 0 / 2px 214px repeat-y; }
 .cm-rc__ring { left: 50%; top: 24%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border: 6px solid #fff6c8; border-radius: 50%; opacity: 0; }
 .cm-rc__confetti { top: 0; width: 8px; height: 12px; border-radius: 2px; }
-@keyframes cm-rc-turn { to { transform: rotate(360deg); } }
-@keyframes cm-rc-rain { to { transform: translateY(214px); } }
 .cm-rc__head { display: grid; justify-items: center; gap: 2px; min-width: 0; }
 .cm-rc .cm-rc__stage .cm-rc__head .cm-rc__word.cm-rc__word.cm-rc__word { display: block; max-width: 100%; margin: 0; padding: 0 6px; border: 0; background: none; box-shadow: none; line-height: 1.12; letter-spacing: .04em;
   font-size: calc(clamp(40px, 13vw, 58px) * min(var(--text-scale, 1), 1.15)); font-weight: 900; color: #ffe04a; -webkit-text-stroke: 9px #14141f; paint-order: stroke fill; text-shadow: 0 5px 0 #14141f; overflow-wrap: anywhere; }
@@ -71,5 +69,3 @@
   .cm-rc__stars { font-size: 20px; }
 }
 @media (orientation: landscape) and (max-width: 740px) { .cm-rc .cm-rc__actions .da-btn:not(.da-btn--primary) { font-size: calc(11.5px * var(--text-scale-hud, 1)); } }
-.cm-rc[data-motion="reduced"] .cm-rc__rays, [data-motion="reduced"] .cm-rc__rays { animation: none; }
-@media (prefers-reduced-motion: reduce) { .cm-rc__rays { animation: none; } }

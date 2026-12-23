@@ -222,11 +222,9 @@ function formatTime(seconds) {
 function rotateHint() {
   const hint = el("div", "da-rotate__hint"), stage = el("div", "da-rotate__stage"), phone = el("i", "da-rotate__phone");
   stage.setAttribute("aria-hidden", "true");
-  const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg"), path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  arrow.setAttribute("class", "da-rotate__arrow"); arrow.setAttribute("viewBox", "0 0 34 34");
-  path.setAttribute("d", "M30 28C30 16 22 8 9 8M16 1 8 8l8 7");
-  for (const [name, value] of [["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "5"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"]]) path.setAttribute(name, value);
-  arrow.append(path); stage.append(phone, arrow);
+  const drawn = document.createElement("template");
+  drawn.innerHTML = '<svg class="da-rotate__arrow" viewBox="0 0 34 34"><path d="M30 28C30 16 22 8 9 8M16 1 8 8l8 7" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+  stage.append(phone, drawn.content);
   hint.append(stage, el("p", "da-rotate__why", newsText("rotateWhy")));
   return hint;
 }

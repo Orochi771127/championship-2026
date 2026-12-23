@@ -750,6 +750,16 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   // PARTNER_SHEET_RESTRAINT_20261213: whether the folded rows are open; kept while the roster stays open.
   let detailMore = false;
   const motion = createPageMotion();
+  // The chosen partner stands on the sheet's upper edge, large enough to be met (the row's own picture is 40 px).
+  let runner = null;
+  function callRunner() {
+    runner?.dispose(); runner = null;
+    const species = entries[selectedIndex]?.identity?.recordIndex, box = detail.getBoundingClientRect?.();
+    if (!Number.isSafeInteger(species) || !box?.width) return;
+    runner = createActionPortrait({ species, width: 104, height: 84, floor: 0, lazy: false, snug: true, reducedMotion: motion.reduced, className: "cm-partner-runner" });
+    detail.append(runner.element);
+    motion.enter(runner);
+  }
   function renderDetail() {
     detail.replaceChildren();
     const entry = entries[selectedIndex];
@@ -834,6 +844,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
         refreshControls();
         motion.hop(list.children[index]?.firstElementChild);
         motion.turn(detail.children);
+        callRunner();
       });
       item.append(button);
       list.append(item);
@@ -1204,8 +1215,10 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   renderList();
   renderDetail();
   refreshControls();
-  motion.deal(list.children);
-  motion.deal(detail.children, { delay: 140, step: 28 });
+  motion.sweep(root); motion.title(shell.querySelector?.(".cm-partner-title"));
+  motion.deal(list.children, { delay: 120 });
+  motion.deal(detail.children, { delay: 380 });
+  callRunner();
 
   return Object.freeze({
     render() {},
@@ -1218,7 +1231,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       });
     },
     dispose() {
-      motion.dispose();
+      motion.dispose(); runner?.dispose(); runner = null;
       starCeremony?.dispose(); starCeremony = null;
       root.replaceChildren();
       root.className = "";

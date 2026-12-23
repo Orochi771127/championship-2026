@@ -5,6 +5,7 @@
 // verdict word, up to three partners, short chips and its own keys, and calls play() once the card is on
 // the page. A partner plays the same pose as the normal battle's result (battleResultCharacters.js: Sub 9
 // for a win, Sub 5 for a loss) and hops when it won. DOM and Web Animations only: no canvas, no ticker.
+import { createPageMotion } from "./pageMotion.js";
 import { loadShowcaseMotion, createSpriteMotion, showcaseMotionAvailable, showcaseSpeciesId, showcaseSharedNative, showcaseDensity } from "../../presentation/juicy/spriteMotionPlayer.js";
 
 export const RESULT_POSES = Object.freeze({ win: Object.freeze(["sub:9", 33, 0]), lose: Object.freeze(["sub:5", 15, 0]) });
@@ -146,6 +147,23 @@ export function createResultCard({ won, title, titleClass = "", stars = null, st
       animate(body.lift, [{ transform: "translateY(-14px)" }, { transform: "translateY(0) scale(1.06, .92)", offset: .6 }, { transform: "none" }], { duration: 460, delay: index * 110, easing: "ease-in", fill: "backwards" });
     });
   }
+  /** The rest of the card follows the word: bodies, their rows, what was earned, then the keys (which can be pressed at any time). */
+  function follow() {
+    const spring = "cubic-bezier(0.34, 1.56, 0.64, 1)", out = "cubic-bezier(0.22, 1, 0.36, 1)", late = { fill: "backwards" };
+    bodies.forEach((body, index) => animate(body.slot, [{ transform: "translateY(34px) scale(.7)", opacity: 0 }, { transform: "none", opacity: 1 }], { ...late, duration: 300, delay: 140 + index * 70, easing: spring }));
+    [...info.children].forEach((cell, index) => animate(cell, [{ transform: "translateY(14px)", opacity: 0 }, { transform: "none", opacity: 1 }], { ...late, duration: 260, delay: 520 + index * 60, easing: out }));
+    const earned = [...side.querySelectorAll(".cm-rc__caption, .cm-rc__chip")];
+    const motion = createPageMotion({ reduced: reducedMotion });
+    earned.forEach((node, index) => {
+      const delay = 680 + index * 90;
+      animate(node, [{ transform: "scale(.6)", opacity: 0 }, { transform: "scale(1.1)", opacity: 1, offset: .65 }, { transform: "none", opacity: 1 }], { ...late, duration: 280, delay, easing: out });
+      if (node.classList.contains("cm-rc__chip") && !node.childElementCount) motion.count(node, { delay, duration: 420 });
+    });
+    if (actions) [...actions.children].forEach((key, index) => animate(key, [{ transform: "translateY(26px)" }, { transform: "none" }], { ...late, duration: 280, delay: 760 + index * 50, easing: spring }));
+    // The light behind the card turns by script: the arena's low quality tier (a phone's default) stops style sheet animations.
+    if (won) animate(fx.querySelector(".cm-rc__rays"), [{ transform: "rotate(0)" }, { transform: "rotate(360deg)" }], { duration: 26000, iterations: Infinity });
+    else animate(fx.querySelector(".cm-rc__rays"), [{ transform: "translateY(0)" }, { transform: "translateY(214px)" }], { duration: 2600, iterations: Infinity });
+  }
   function celebrate() {
     animate(word, [{ transform: "scale(2.6)", opacity: 0 }, { transform: "scale(.9)", opacity: 1, offset: .55 }, { transform: "scale(1.08)", offset: .78 }, { transform: "scale(1)" }], { duration: 460, easing: "cubic-bezier(.2,.8,.3,1)" });
     animate(stage, [{ transform: "none" }, { transform: "translate(3px,-2px)" }, { transform: "translate(-3px,2px)" }, { transform: "translate(2px,1px)" }, { transform: "none" }], { duration: 260, delay: 230 });
@@ -174,8 +192,9 @@ export function createResultCard({ won, title, titleClass = "", stars = null, st
       played = true;
       element.dataset.played = "true";
       if (won) celebrate(); else mourn();
-      starNodes.forEach((star, index) => animate(star, [{ transform: "scale(0) rotate(-90deg)", opacity: 0 }, { transform: "scale(1.5) rotate(8deg)", opacity: 1, offset: .6 }, { transform: "none", opacity: 1 }],
-        { duration: 380, delay: 420 + index * 220, easing: "cubic-bezier(.2,.9,.3,1)", fill: "backwards" }));
+      follow();
+      starNodes.forEach((star, index) => animate(star, [{ transform: "scale(.4) rotate(-90deg)", opacity: 0 }, { transform: "scale(1.5) rotate(8deg)", opacity: 1, offset: .6 }, { transform: "none", opacity: 1 }],
+        { duration: 380, delay: 420 + index * 120, easing: "cubic-bezier(.2,.9,.3,1)", fill: "backwards" }));
       act();
     },
     dispose() {
