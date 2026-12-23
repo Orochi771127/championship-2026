@@ -7,6 +7,9 @@ import {createGateHuntPresentationSource} from '../src/championship/app/gateHunt
 import {TAXONOMY_ELEMENTS} from '../src/championship/contracts/speciesTaxonomy.js';
 import {HUNT_WEATHER_SLOT_MS, HUNT_WEATHERS, HUNT_WEATHER_BY_BIOME, huntWeatherAt, huntWeatherOf} from '../src/championship/hunt/huntWeather.js';
 import {HUNT_WEATHER_RULES, huntPoolInWeather, huntWeatherPlace, appendHuntWeatherPartner} from '../src/championship/hunt/capture/productHuntWeather.js';
+import {applyNativeHuntReturn} from '../src/championship/hunt/capture/nativeHuntHistory.js';
+import {nativeHuntSpeciesByIndex, productHuntCatalogForBiome} from '../src/championship/hunt/capture/nativeHuntSources.js';
+import {nativeHuntBiomeIndexForGate} from '../src/championship/hunt/capture/nativeHuntSceneSources.js';
 import {prepareNativeHuntEntry} from '../src/championship/hunt/capture/nativeHuntEntryTransaction.js';
 import {appendProductHuntHerds} from '../src/championship/hunt/capture/productHuntHerds.js';
 import {huntWeatherVoice, startHuntWeatherSound} from '../src/championship/presentation/huntWeatherSound.js';
@@ -87,6 +90,12 @@ test('the weather\'s own partner takes one place of the herd: never a native or 
       assert.equal(changed.length, 1); assert.equal(changed[0].speciesIndex, weather.onlySpeciesIndex); assert.equal(changed[0].herd, true);
       assert.equal(changed[0].individual.fields['000'], weather.onlySpeciesIndex); assert.ok(changed[0].ai.speedQ12 > 0 && changed[0].positionQ12);
       assert.equal(lucky.encounter.records.length, count);
+      // Caught and brought home: it is no row of the map's table, so the saved numbers of the hunt stay as they are.
+      const biomeIndex = nativeHuntBiomeIndexForGate(biome), catalog = productHuntCatalogForBiome(biomeIndex), state = structuredClone(app.getHuntPersistentState()), {fields, narrowFields, name} = changed[0].individual;
+      assert.ok(!catalog.some(row => row.speciesIndex === weather.onlySpeciesIndex), `${biome}: no hunt offers it otherwise`);
+      const home = applyNativeHuntReturn({...state, biomeIndex, catalog, carriedAtEntry: false, releasedSlot: null, speciesByIndex: nativeHuntSpeciesByIndex, rng: {next: () => 0},
+        records: [{fields: {...fields, '048': 0}, narrowFields, name}]});
+      assert.deepEqual(home.modifiers, state.modifiers); assert.equal(home.records.length, 1);
     }
     assert.equal(HUNT_WEATHER_RULES.onlyPercent, 10);
   } finally { app.dispose?.(); }
