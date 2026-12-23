@@ -1,10 +1,15 @@
-// CC0 1.0 real-foley sample bank for UI, Ceremony, Highlight, Story VN and Data Arena
-// (OWNER_AUTHORIZED_CC0_GAME_SFX_R2).
+// CC0 1.0 sample bank for UI, Ranch, Hunt, Ceremony, Highlight, Story VN and Data Arena.
+//
+// LAYERED_SFX_R3 (Owner 2026-12-23: every sound was flat and single-tone). Each r3 sound is a stereo mix of
+// three to eight layers, and a sound that repeats has several takes: play() never gives the same take twice
+// in a row. The bank loads take "a" first and fetches one more take after each play, so a screen costs one
+// file per sound until its sounds repeat.
 //
 // Design guarantees:
 // - Lazy fetch + AudioContext.decodeAudioData with bounded concurrency (<= 4) so boot
 //   and screen transitions are never blocked.
-// - Per-AudioContext AudioBuffer cache (WeakMap) so disposed contexts garbage-collect cleanly.
+// - Per-AudioContext AudioBuffer cache (WeakMap) so disposed contexts garbage-collect cleanly. The cache
+//   drops the sounds unused for longest above GAME_SFX_CACHE_BYTES (iPhones end a page that grows too large).
 // - Routes every played sample through the caller's existing SFX audio bus output (preserving
 //   master volume, SFX volume and mute) and exposes a 15 ms fade-out stop() handle.
 // - Silent, zero-throw no-op in Node unit tests or offline mock contexts without fetch/decode;
@@ -13,87 +18,59 @@
 export const GAME_SFX_LOAD_CONCURRENCY = 4;
 export const GAME_SFX_STOP_FADE_SECONDS = 0.015;
 
+// Decoded audio kept per context: 48 kHz stereo is about 0.37 MB a second.
+export const GAME_SFX_CACHE_BYTES = 24 * 1024 * 1024;
+// A first press asks for its file; the sound still belongs to that press when it arrives this soon.
+export const GAME_SFX_LATE_SECONDS = 0.16;
+// An MP3 decoder may leave its own silence in front of the first sample. Longer than this is part of the sound.
+const ONSET_SEARCH_SECONDS = 0.06, ONSET_LEVEL = 0.001;
+
 const ROOT = "assets/production/original-game-sfx-r2/";
+const R3_ROOT = "assets/production/original-game-sfx-r3/";
 
-const OPENING_ROOT = "assets/production/original-opening-sfx-r1/";
-const FIELD_ROOT = "assets/production/original-field-sfx-r1/";
-const fieldPaths = keys => Object.freeze(Object.fromEntries(keys.map(key => [key, FIELD_ROOT + key + ".wav"])));
-
-export const GAME_SFX_SAMPLE_PATHS = Object.freeze({
-  ranch: fieldPaths(["feed", "protein", "sweep", "bite", "crunch", "stroke", "treatment", "bandage",
-    "egg-tap", "hatch", "sleep", "training"]),
-  hunt: fieldPaths(["bait", "arm", "trap", "lasso", "pull"]),
-  ui: Object.freeze({
-    tap: `${ROOT}ui/tap.wav`,
-    click: `${ROOT}ui/tap.wav`,
-    purchase: `${ROOT}ui/purchase.wav`,
-    coin: `${ROOT}ui/purchase.wav`,
-    denied: `${ROOT}ui/denied.wav`,
-    snap: `${ROOT}ui/snap.wav`,
-    unsnap: `${ROOT}ui/unsnap.wav`,
-    damage: `${ROOT}ui/damage.wav`,
-    hit: `${ROOT}ui/damage.wav`,
-    shutter: `${ROOT}ui/shutter.wav`,
-    open: `${ROOT}ui/open.wav`,
-    whoosh: `${ROOT}ui/open.wav`,
-    close: `${ROOT}ui/close.wav`,
-    back: `${ROOT}ui/close.wav`,
-    toggle: `${ROOT}ui/toggle.wav`,
-    sparkle: `${ROOT}ui/sparkle.wav`,
-    levelup: `${ROOT}ui/levelup.wav`,
-    card: `${ROOT}ui/gacha-card.wav`,
-    gachaRatchet: `${ROOT}ui/gacha-crank.wav`,
-    "gacha-crank": `${ROOT}ui/gacha-crank.wav`,
-    gachaTumble: `${ROOT}ui/gacha-tumble.wav`,
-    "gacha-tumble": `${ROOT}ui/gacha-tumble.wav`,
-    gachaDrop: `${ROOT}ui/gacha-drop.wav`,
-    "gacha-drop": `${ROOT}ui/gacha-drop.wav`,
-    gachaRattle: `${ROOT}ui/gacha-rattle.wav`,
-    "gacha-rattle": `${ROOT}ui/gacha-rattle.wav`,
-    gachaCrack: `${ROOT}ui/gacha-crack.wav`,
-    "gacha-crack": `${ROOT}ui/gacha-crack.wav`,
-    gachaCard: `${ROOT}ui/gacha-card.wav`,
-    "gacha-card": `${ROOT}ui/gacha-card.wav`,
-    gachaSmelt: `${ROOT}ui/gacha-smelt.wav`,
-    "gacha-smelt": `${ROOT}ui/gacha-smelt.wav`,
-    gachaSlot: `${ROOT}ui/gacha-slot.wav`,
-    "gacha-slot": `${ROOT}ui/gacha-slot.wav`,
-    gachaUse: `${ROOT}ui/gacha-use.wav`,
-    "gacha-use": `${ROOT}ui/gacha-use.wav`
-  }),
-  ceremony: Object.freeze({
-    gate: `${ROOT}ceremony-story/ceremony-gate.wav`,
-    capture: `${ROOT}ceremony-story/ceremony-capture.wav`,
-    reward: `${ROOT}ceremony-story/ceremony-reward.wav`,
-    medal: `${ROOT}ceremony-story/ceremony-medal.wav`,
-    evolve: `${ROOT}ceremony-story/ceremony-evolve.wav`,
-    versus: `${ROOT}ceremony-story/ceremony-versus.wav`,
-    morph: `${ROOT}ceremony-story/ceremony-morph.wav`,
-    revert: `${ROOT}ceremony-story/ceremony-revert.wav`,
-    cutin: `${ROOT}ceremony-story/ceremony-cutin.wav`,
-    cocoon: `${ROOT}ceremony-story/ceremony-cocoon.wav`,
-    cocoonCrack: FIELD_ROOT + "cocoonCrack.wav",
-    cocoonSpread: FIELD_ROOT + "cocoonSpread.wav",
-    cocoonShatter: `${ROOT}ceremony-story/ceremony-cocoon.wav`
-  }),
-  highlight: Object.freeze({
-    charge: `${ROOT}ceremony-story/highlight-charge.wav`,
-    burst: `${ROOT}ceremony-story/highlight-burst.wav`,
-    settle: `${ROOT}ceremony-story/highlight-settle.wav`
-  }),
-  story: Object.freeze({
-    talk: `${ROOT}ceremony-story/story-talk.wav`,
-    discover: `${ROOT}ceremony-story/story-discover.wav`,
-    step: `${ROOT}ceremony-story/story-step.wav`,
-    choice: `${ROOT}ceremony-story/story-choice.wav`,
-    bond: `${ROOT}ceremony-story/story-bond.wav`,
-    warning: `${ROOT}ceremony-story/story-warning.wav`,
-    clear: `${ROOT}ceremony-story/story-clear.wav`
-  }),
+/** Takes per r3 sound: files are <group>/<name>_<a, b, c, d>.mp3 (manifest.json there lists their sources). */
+export const GAME_SFX_R3_TAKES = Object.freeze({
+  ui: Object.freeze({ tap: 3, back: 3, toggle: 3, open: 3, purchase: 3, denied: 3, notice: 3, card: 3, levelup: 1, hover: 3, chirp: 3,
+    snap: 3, unsnap: 3, hit: 3, damage: 3, burst: 2, danger: 2, curse: 2, shutter: 2, sparkle: 3 }),
+  gacha: Object.freeze({ ratchet: 4, clunk: 2, drop: 3, tumble: 2, rattle: 3, rise: 1, crack: 3, jackpot: 2, slap: 4, shine: 2,
+    smelt: 2, slot: 3, use: 2 }),
+  ranch: Object.freeze({ feed: 3, protein: 3, sweep: 3, bite: 4, crunch: 4, stroke: 3, treatment: 2, bandage: 2, "egg-tap": 3, hatch: 3,
+    sleep: 2, training: 3 }),
+  props: Object.freeze({ bag: 3, dummy: 3, straw: 3, drum: 3, step: 4, wheel: 3, switch: 2, press: 2, valve: 2, ball: 3, throw: 2, bat: 2,
+    bell: 2, slide: 2, rope: 2, bed: 2, scan: 2, heal: 2, water: 3, bamboo: 2, drink: 3, charge: 1 }),
+  hunt: Object.freeze({ bait: 3, arm: 2, trap: 2, lasso: 3, pull: 3, detonate: 3, shot: 3, struck: 3, snapped: 3, hurry: 2 }),
+  ceremony: Object.freeze({ gate: 1, capture: 1, reward: 1, medal: 1, rankup: 1, evolve: 1, rise: 1, morph: 1, revert: 1, versus: 1,
+    cutin: 2, cocoonCrack: 1, cocoonSpread: 1, cocoonShatter: 1, impact: 3 }),
+  highlight: Object.freeze({ prepare: 1, step: 2, charge: 1, burst: 1, tick: 3, settle: 1 }),
+  story: Object.freeze({ talk: 3, discover: 2, step: 3, choice: 2, bond: 1, warning: 1, clear: 1 }),
   // The New Game opening (app/openingSound.js says which page plays which).
-  opening: Object.freeze(Object.fromEntries(["replay-hit", "crowd-chant", "noise-wipe", "knock-palm", "crowd-win", "phone-ring",
-    "pick-up", "change", "world-gather", "world-born", "glow", "mail-ding", "shell-tap", "knock-egg"]
-    .map(key => [key, `${OPENING_ROOT}${key}.wav`]))),
+  opening: Object.freeze({ "replay-hit": 1, "crowd-chant": 1, "noise-wipe": 1, "knock-palm": 1, "crowd-win": 1, "phone-ring": 1,
+    "pick-up": 1, change: 1, "world-gather": 1, "world-born": 1, glow: 1, "mail-ding": 1, "shell-tap": 1, "knock-egg": 1 })
+});
+
+const takePath = (folder, name, take = 0) => `${R3_ROOT}${folder}/${name}_${"abcd"[take]}.mp3`;
+/** First take -> every take of the same sound. */
+const TAKES = new Map(Object.entries(GAME_SFX_R3_TAKES).flatMap(([folder, names]) => Object.entries(names)
+  .map(([name, count]) => [takePath(folder, name), Object.freeze(Array.from({ length: count }, (_, i) => takePath(folder, name, i)))])));
+const r3 = (folder) => Object.fromEntries(Object.keys(GAME_SFX_R3_TAKES[folder]).map((name) => [name, takePath(folder, name)]));
+const GACHA = r3("gacha"), UI = r3("ui");
+
+/** group -> key -> the sound's first take. */
+export const GAME_SFX_SAMPLE_PATHS = Object.freeze({
+  ranch: Object.freeze(r3("ranch")),
+  props: Object.freeze(r3("props")),
+  hunt: Object.freeze(r3("hunt")),
+  ui: Object.freeze({
+    ...UI,
+    click: UI.tap, coin: UI.purchase, whoosh: UI.open, close: UI.back,
+    gachaRatchet: GACHA.ratchet, gachaClunk: GACHA.clunk, gachaTumble: GACHA.tumble, gachaDrop: GACHA.drop, gachaRattle: GACHA.rattle,
+    gachaRise: GACHA.rise, gachaCrack: GACHA.crack, gachaJackpot: GACHA.jackpot, gachaCard: GACHA.slap, gachaShine: GACHA.shine,
+    gachaSmelt: GACHA.smelt, gachaSlot: GACHA.slot, gachaUse: GACHA.use
+  }),
+  ceremony: Object.freeze(r3("ceremony")),
+  highlight: Object.freeze(r3("highlight")),
+  story: Object.freeze(r3("story")),
+  opening: Object.freeze(r3("opening")),
   arena: Object.freeze({
     FIRE: `${ROOT}arena-elements/el-fire.wav`,
     WATER: `${ROOT}arena-elements/el-water.wav`,
@@ -112,9 +89,11 @@ export const GAME_SFX_SAMPLE_PATHS = Object.freeze({
   })
 });
 
+// The first press loads these; the capsule machine asks for its own when it opens ("gacha-prime").
 export const UI_PREWARM_KEYS = Object.freeze([
-  "tap", "purchase", "denied", "snap", "unsnap", "open", "close", "toggle", "sparkle", "levelup", "gachaCard"
+  "tap", "back", "toggle", "open", "card", "denied", "purchase", "notice", "hover", "snap", "unsnap", "sparkle", "levelup"
 ]);
+export const GACHA_PREWARM_KEYS = Object.freeze(Object.keys(GAME_SFX_SAMPLE_PATHS.ui).filter((key) => key.startsWith("gacha")));
 
 export function resolveGameSfxPath(group, key) {
   return GAME_SFX_SAMPLE_PATHS[group]?.[key] ?? null;
@@ -134,7 +113,9 @@ export function createGameSfxSampleBank({
   fetchImpl = () => globalThis.fetch,
   baseUrl = () => globalThis.location?.href ?? null,
   now = () => Date.now(),
-  concurrency = GAME_SFX_LOAD_CONCURRENCY
+  concurrency = GAME_SFX_LOAD_CONCURRENCY,
+  cacheBytes = GAME_SFX_CACHE_BYTES,
+  random = Math.random
 } = {}) {
   const ctxCaches = new WeakMap();
   const maxConcurrent = Math.max(1, Number(concurrency) || GAME_SFX_LOAD_CONCURRENCY);
@@ -144,10 +125,39 @@ export function createGameSfxSampleBank({
   function stateFor(context) {
     let entry = ctxCaches.get(context);
     if (!entry) {
-      entry = { buffers: new Map(), pending: new Map(), failed: new Map(), primedGroups: new Set() };
+      entry = { buffers: new Map(), onsets: new WeakMap(), bytes: 0, lastTake: new Map(), pending: new Map(), failed: new Map() };
       ctxCaches.set(context, entry);
     }
     return entry;
+  }
+
+  const sizeOf = (buffer) => (Number(buffer?.length) || 0) * (Number(buffer?.numberOfChannels) || 1) * 4;
+  /** Keep a decoded sound; the ones unused for longest leave when the cache is full. */
+  function keep(cache, relPath, buffer) {
+    cache.bytes += sizeOf(buffer) - sizeOf(cache.buffers.get(relPath));
+    cache.buffers.delete(relPath);
+    cache.buffers.set(relPath, buffer);
+    for (const [old, stale] of cache.buffers) {
+      if (cache.bytes <= cacheBytes || old === relPath) break;
+      cache.buffers.delete(old);
+      cache.bytes -= sizeOf(stale);
+    }
+  }
+  /** Seconds of decoder silence before the first sample. */
+  function onsetOf(cache, buffer) {
+    if (typeof buffer.getChannelData !== "function" || !(buffer.sampleRate > 0)) return 0;
+    let onset = cache.onsets.get(buffer);
+    if (onset === undefined) {
+      const reach = Math.min(buffer.length, Math.ceil(buffer.sampleRate * ONSET_SEARCH_SECONDS));
+      let first = reach;
+      for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
+        const data = buffer.getChannelData(channel);
+        for (let i = 0; i < first; i += 1) if (Math.abs(data[i]) > ONSET_LEVEL) { first = i; break; }
+      }
+      onset = first < reach ? Math.max(0, first / buffer.sampleRate - 0.001) : 0;
+      cache.onsets.set(buffer, onset);
+    }
+    return onset;
   }
 
   function pump() {
@@ -193,7 +203,7 @@ export function createGameSfxSampleBank({
           const bytes = await response.arrayBuffer();
           if (context.state === "closed") { resolve(null); return; }
           const decoded = await context.decodeAudioData(bytes);
-          if (decoded) { cache.buffers.set(relPath, decoded); cache.failed.delete(relPath); }
+          if (decoded) { keep(cache, relPath, decoded); cache.failed.delete(relPath); }
           else fail();
           resolve(decoded ?? null);
         } catch {
@@ -221,19 +231,19 @@ export function createGameSfxSampleBank({
     const context = output?.context;
     const table = GAME_SFX_SAMPLE_PATHS[group];
     if (!context || !table || context.state === "closed") return Promise.resolve([]);
-    const cache = stateFor(context);
-    const keys = options.keys ?? (group === "ui" && options.commonOnly ? UI_PREWARM_KEYS : Object.keys(table));
-    const tag = options.commonOnly ? `${group}:common` : group;
-    if (!options.force && cache.primedGroups.has(tag)) return Promise.resolve([]);
-    cache.primedGroups.add(tag);
-    const uniquePaths = [...new Set(keys.map((k) => table[k]).filter(Boolean))];
+    // Asked again on every visit: what is loaded or on its way costs nothing, what the cache dropped comes back.
+    const cache = ctxCaches.get(context);
+    const paths = (options.keys ?? Object.keys(table)).map((key) => table[key]);
+    // everyTake: for sounds that come as a quick series, where the next take would arrive too late.
+    const uniquePaths = [...new Set(options.everyTake ? paths.flatMap((path) => TAKES.get(path) ?? [path]) : paths)]
+      .filter((path) => path && !cache?.buffers.has(path) && !cache?.pending.has(path));
     return Promise.all(uniquePaths.map((relPath) => loadPath(context, relPath, options)));
   }
 
   function setBuffer(context, group, key, buffer) {
     const relPath = resolveGameSfxPath(group, key);
     if (!context || !relPath || !buffer) return false;
-    stateFor(context).buffers.set(relPath, buffer);
+    keep(stateFor(context), relPath, buffer);
     return true;
   }
 
@@ -241,6 +251,29 @@ export function createGameSfxSampleBank({
     const relPath = resolveGameSfxPath(group, key);
     if (!context || !relPath) return null;
     return ctxCaches.get(context)?.buffers.get(relPath) ?? null;
+  }
+
+  function canLoad(cache, relPath, options) {
+    const failure = cache.failed.get(relPath);
+    if (failure && now() < failure.retryAt) return false;
+    const fetcher = options.fetchImpl ?? (typeof fetchImpl === "function" ? fetchImpl() : fetchImpl);
+    return typeof fetcher === "function" && Boolean(resolveRequestUrl(relPath, options.baseUrl ?? (typeof baseUrl === "function" ? baseUrl() : baseUrl)));
+  }
+
+  /** The file is on its way: play it when it comes in time for this press, else stay silent. */
+  function playLate(group, key, output, options, arriving) {
+    const asked = Number(output.context.currentTime) || 0;
+    let voice = null, cancelled = false;
+    void arriving.then((buffer) => {
+      if (cancelled) return;
+      const waited = (Number(output.context.currentTime) || 0) - asked;
+      if (buffer && waited <= GAME_SFX_LATE_SECONDS + options.delay) voice = play(group, key, output, { ...options, delay: Math.max(0, options.delay - waited) });
+      if (!voice) options.onStop?.();
+    });
+    return Object.freeze({
+      durationMs: Math.round((options.delay + GAME_SFX_LATE_SECONDS) * 1000),
+      stop() { if (voice) voice.stop(); else if (!cancelled) { cancelled = true; options.onStop?.(); } }
+    });
   }
 
   function play(group, key, output, {
@@ -252,6 +285,7 @@ export function createGameSfxSampleBank({
     fadeBy = null,
     onStop = null,
     lazyLoad = true,
+    late = false,
     fetchImpl: customFetch = undefined,
     baseUrl: customBase = undefined
   } = {}) {
@@ -260,12 +294,29 @@ export function createGameSfxSampleBank({
     if (!context || !target || context.state !== "running" || !(gain > 0)) return null;
     const relPath = resolveGameSfxPath(group, key);
     if (!relPath) return null;
-    const buffer = ctxCaches.get(context)?.buffers.get(relPath) ?? null;
+    const cache = stateFor(context);
+    const loading = { fetchImpl: customFetch, baseUrl: customBase };
+    // Any loaded take but the last one played.
+    const takes = TAKES.get(relPath) ?? [relPath];
+    const ready = takes.filter((path) => cache.buffers.has(path));
+    const fresh = ready.length > 1 ? ready.filter((path) => path !== cache.lastTake.get(relPath)) : ready;
+    const chosen = fresh[Math.min(fresh.length - 1, Math.floor(random() * fresh.length))] ?? null;
+    const buffer = chosen ? cache.buffers.get(chosen) : null;
     if (!buffer) {
-      if (lazyLoad) void loadPath(context, relPath, { fetchImpl: customFetch, baseUrl: customBase });
-      return null;
+      if (!lazyLoad) return null;
+      if (!late || !canLoad(cache, relPath, loading)) { void loadPath(context, relPath, loading); return null; }
+      return playLate(group, key, output, { gain, delay, playbackRate, pitchVariance, destination, fadeBy, onStop, lazyLoad: false }, loadPath(context, relPath, loading));
     }
     if (typeof context.createBufferSource !== "function" || typeof context.createGain !== "function") return null;
+    if (takes.length > 1) {
+      cache.lastTake.set(relPath, chosen);
+      const next = lazyLoad && ready.length < takes.length ? takes.find((path) => !cache.buffers.has(path)) : null;
+      if (next) void loadPath(context, next, loading);
+    }
+    // Most recently used last: the cache drops from the front.
+    cache.buffers.delete(chosen);
+    cache.buffers.set(chosen, buffer);
+    const onset = onsetOf(cache, buffer);
 
     const source = context.createBufferSource();
     const amp = context.createGain();
@@ -297,7 +348,7 @@ export function createGameSfxSampleBank({
       }
     };
     source.onended = release;
-    let rawDuration = Number(buffer.duration) > 0 ? Number(buffer.duration) / rate : 0.25;
+    let rawDuration = Number(buffer.duration) > 0 ? Math.max(0.02, Number(buffer.duration) - onset) / rate : 0.25;
     // Optional duration in playback seconds, independent of sample pitch and start delay.
     const fade = Number.isFinite(fadeBy) && fadeBy > 0 && fadeBy < rawDuration &&
       typeof amp.gain?.setValueAtTime === "function" && typeof amp.gain.linearRampToValueAtTime === "function";
@@ -306,7 +357,8 @@ export function createGameSfxSampleBank({
       amp.gain.linearRampToValueAtTime(0, startAt + fadeBy);
       rawDuration = fadeBy;
     }
-    source.start(startAt);
+    if (onset > 0) source.start(startAt, onset);
+    else source.start(startAt);
     if (fade) source.stop(startAt + fadeBy);
     const durationMs = Math.max(1, Math.round((Math.max(0, Number(delay) || 0) + rawDuration) * 1000));
 

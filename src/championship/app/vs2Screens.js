@@ -722,6 +722,14 @@ function fixedDeadlineWatchdog({ onExpire, maxMs }) {
   return { activity() {}, stop() { if (state === 'WAITING') state = 'STOPPED'; clearTimeout(timer); }, state: () => state };
 }
 
+/** One round fewer of the same gun is a shot; the newest impact says whether it struck. This screen paints on changes, not every tick. */
+export function huntShotSounds(before, gun, objects = []) {
+  if (!before || !gun || before.itemId !== gun.itemId || !(gun.quantity < before.quantity)) return [];
+  const impacts = objects.filter((object) => object.kind === "SHOT_IMPACT");
+  const newest = Math.max(...impacts.map((impact) => impact.remaining));
+  return impacts.some((impact) => impact.hit && impact.remaining === newest) ? ["shot", "struck"] : ["shot"];
+}
+
 export async function createHuntFieldView({ root, source, mountField, watchLoad = null,
   stallTimeoutMs = 30000, maxLoadMs = 240000, slowNoticeMs = 8000 }) {
   if (typeof mountField !== "function") throw new TypeError("The Hunt field view requires the published field mounter");
@@ -987,7 +995,7 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
       burst.setAttribute("aria-hidden", "true");
       button.append(burst);
       setTimeout(() => burst.remove(), 900);
-      fx("denied");
+      fx("snapped");
     }
     ropeSeen = { itemId: tool.itemId, stock };
   }
@@ -1193,6 +1201,7 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
     if (movementHint.textContent !== text) movementHint.textContent = text;
   }
 
+  let lastBeat = null, gunSeen = null;
   function render(nextFrame) {
     const next = nextFrame?.huntField;
     if (!next) return;
@@ -1202,6 +1211,15 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
     const remaining=next.hud.time?.remainingMinutes, seconds=next.hud.time?.remainingSeconds;
     companion.textContent = uiText(remaining == null ? next.hud.companionName ?? "" :
       uiText('剩餘 {time}', { time: clockText(seconds ?? remaining) }));
+    // The last ten seconds tick; the half-minute mark ticks once.
+    const beat = seconds == null || nextFrame.tutorial || field?.isPlayable === false ? null : Math.ceil(seconds);
+    if (beat !== null && beat !== lastBeat) {
+      if (lastBeat !== null && beat > 0 && beat < lastBeat && (beat <= 10 || (beat <= 30 && lastBeat > 30))) fx("hurry");
+      lastBeat = beat;
+    }
+    const gun = next.toolState?.tools.find((tool) => tool.id === "SHOT") ?? null;
+    for (const kind of huntShotSounds(gunSeen, gun, next.toolState?.objects)) fx(kind);
+    gunSeen = gun && { itemId: gun.itemId, quantity: gun.quantity };
     // The last hour of the field's clock (the last 30 s of a real-time hunt) beats amber, then red.
     hud.dataset.urgent = remaining == null ? 'false' : seconds != null ? (seconds <= 10 ? 'critical' : seconds < 30 ? 'warning' : 'false')
       : remaining <= 15 ? 'critical' : remaining < 60 ? 'warning' : 'false';

@@ -18,43 +18,38 @@
 // gacha-tumble · gacha-drop (detail.ticks) · gacha-rattle · gacha-crack (detail.rarity) ·
 // gacha-card (detail.rarity) · gacha-smelt · gacha-slot · gacha-use
 
-import { playGameSfxSample, primeGameSfxGroup, primeGameSfxSample, resolveGameSfxPath } from "../../presentation/gameSfxSampleBank.js";
+import { GACHA_PREWARM_KEYS, UI_PREWARM_KEYS, playGameSfxSample, primeGameSfxGroup, resolveGameSfxPath } from "../../presentation/gameSfxSampleBank.js";
 
 const INK = "#14141f";
 
-const UI_SAMPLE_ALIAS = Object.freeze({
-  tap: "click",
-  purchase: "coin",
-  damage: "hit",
-  open: "whoosh",
-  close: "back",
-  "gacha-crank": "gachaRatchet",
-  "gacha-tumble": "gachaTumble",
-  "gacha-drop": "gachaDrop",
-  "gacha-rattle": "gachaRattle",
-  "gacha-crack": "gachaCrack",
-  "gacha-card": "gachaCard",
-  "gacha-smelt": "gachaSmelt",
-  "gacha-slot": "gachaSlot",
-  "gacha-use": "gachaUse"
+// The synthesized voice that stands in for a recording that could not load.
+const VOICE_FOR = Object.freeze({
+  tap: "click", purchase: "coin", damage: "hit", open: "whoosh", close: "back", notice: "sparkle", danger: "denied", curse: "denied",
+  gachaJackpot: "gachaCrack"
 });
 
-const UI_PITCH_VARIED = new Set(["tap", "click", "damage", "hit", "snap", "unsnap", "toggle", "gachaRatchet", "gacha-crank", "card", "gachaCard", "gacha-card"]);
+const UI_PITCH_VARIED = new Set(["tap", "click", "damage", "hit", "snap", "unsnap", "toggle", "gachaRatchet", "card", "gachaCard"]);
 
 // ---------------------------------------------------------------- sound
 
-// A pull layers the crank over the tumble and can reveal ten cards 55 ms
-// apart. Budget the recorded layers separately from the single UI clicks.
-const PULL_SAMPLE_GAIN = Object.freeze({
-  gachaRatchet: 0.16, gachaTumble: 0.28, gachaDrop: 0.35,
-  gachaRattle: 0.25, gachaCrack: 0.28, gachaCard: 0.18
+// The r3 recordings carry their own loudness: a key sits a few dB over the scene music, a prize well over it.
+// Only sounds that pile up are lowered here. A pull layers the crank over the tumble and can reveal ten cards
+// 55 ms apart; a world fight lands several hits a second.
+const SAMPLE_GAIN = Object.freeze({
+  gachaRatchet: 0.6, gachaClunk: 0.9, gachaDrop: 0.8, gachaRattle: 0.8, gachaRise: 0.85, gachaCrack: 0.85, gachaJackpot: 0.9,
+  gachaCard: 0.6, gachaShine: 0.55, card: 0.9, sparkle: 0.9, hit: 0.7, damage: 0.7, danger: 0.9, curse: 0.9
 });
+// Heard soon after the first press, each at a moment that cannot wait for a download.
+const CEREMONY_PREWARM = Object.freeze(["gate", "capture", "reward", "versus", "cutin"]);
 
 export class ArcadeSound {
   constructor(getOutput) {
     this.getOutput = getOutput;
     this.noiseBuffers = new WeakMap();
     this.lastHoverAt = -Infinity;
+    this.warmed = new WeakSet();
+    /** Counts what was played, so a plain button knows whether its action already answered. */
+    this.played = 0;
   }
   /** The bus output when it can play right now, else null. */
   out() {
@@ -121,11 +116,25 @@ export class ArcadeSound {
     src.start(t, Math.random() * 0.5);
     src.stop(t + dur + 0.03);
   }
+  /** Ask once per context for the sounds every screen needs. Decoding works before the page may be heard. */
+  warm(output) {
+    if (this.warmed.has(output.context)) return;
+    this.warmed.add(output.context);
+    void primeGameSfxGroup("ui", output, { keys: UI_PREWARM_KEYS });
+    void primeGameSfxGroup("ceremony", output, { keys: CEREMONY_PREWARM });
+  }
+  /** The page's first press unlocks the sound a moment later: that press answers then. */
+  wake(name, arg) {
+    const output = this.getOutput?.(), context = output?.context;
+    if (!output?.destination || context?.state !== "suspended" || typeof context.resume !== "function") return;
+    this.warm(output);
+    const pressed = Date.now();
+    void context.resume().then(() => { if (Date.now() - pressed < 300) this.play(name, arg); }).catch(() => {});
+  }
   /** Play one named cue; false when it could not play. */
   play(name, arg) {
     const o = this.out();
-    const fallbackName = UI_SAMPLE_ALIAS[name] ?? name;
-    const voice = ARCADE_CUES[fallbackName];
+    const voice = ARCADE_CUES[name] ?? ARCADE_CUES[VOICE_FOR[name]];
     const hasSample = Boolean(resolveGameSfxPath("ui", name));
     if (!o || (!voice && !hasSample)) return false;
     if (name === "hover") {
@@ -133,27 +142,17 @@ export class ArcadeSound {
       if (now - this.lastHoverAt < 45) return false;
       this.lastHoverAt = now;
     }
-    primeGameSfxGroup("ui", o);
+    this.played += 1;
+    this.warm(o);
     if (hasSample) {
-      const delay = fallbackName === "gachaRatchet" ? (Number(arg) || 0)
-        : fallbackName === "gachaDrop" ? (Number(arg?.delay) || 0) : 0;
-      const ratchet = fallbackName === "gachaRatchet";
-      const trim = fallbackName === "gachaDrop" ? (Number(arg?.gain) || 1) : 1;
-      const gain = (PULL_SAMPLE_GAIN[fallbackName] ?? 0.64) * trim;
-      const rate = fallbackName === "toggle" && arg === false ? 0.92 : 1;
-      const handle = playGameSfxSample("ui", name, o, {
-        gain,
-        delay,
-        playbackRate: rate,
-        fadeBy: ratchet ? 0.054 : null,
-        pitchVariance: UI_PITCH_VARIED.has(name) ? 0.035 : 0
-      });
-      if (handle) {
-        if (fallbackName === "gachaRattle" && arg === 2) {
-          playGameSfxSample("ui", name, o, { gain, delay: 0.38 });
-        }
-        return true;
-      }
+      const delay = name === "gachaDrop" ? Number(arg?.delay) || 0 : /^gacha/.test(name) ? Number(arg) || 0 : 0;
+      const trim = name === "gachaDrop" ? Number(arg?.gain) || 1 : 1;
+      // Two title partners, two voices; a key switched off answers lower.
+      const rate = name === "chirp" ? Number(arg) || 1 : name === "toggle" && arg === false ? 0.92 : 1;
+      if (playGameSfxSample("ui", name, o, {
+        gain: (SAMPLE_GAIN[name] ?? 1) * trim, delay, playbackRate: rate, late: true,
+        pitchVariance: UI_PITCH_VARIED.has(name) ? 0.03 : 0
+      })) return true;
     }
     if (!voice) return false;
     voice(this, o, arg);
@@ -267,10 +266,11 @@ export const ARCADE_CUES = Object.freeze({
       s.softTone(o, { type: "triangle", f0: 360 + (i % 2) * 60, f1: 180, dur: 0.05, gain: 0.07, attack: 0.002, cutoff: 1100, delay: i * 0.095 });
     }
   },
-  gachaCrack: (s, o) => {
+  gachaCrack: (s, o, rarity = null) => {
     s.noise(o, { dur: 0.03, gain: 0.3, filter: "highpass", f0: 2600 });
     s.noise(o, { dur: 0.16, gain: 0.18, filter: "bandpass", f0: 2400, f1: 900, q: 1.2, delay: 0.01 });
     s.softTone(o, { type: "sine", f0: 620, f1: 180, dur: 0.09, gain: 0.22, attack: 0.002, cutoff: 1800 });
+    if (rarity) ARCADE_CUES.gachaReveal(s, o, rarity);
   },
   // The reveal: a plucked major-seventh arpeggio (C5 E5 G5 B5 C6, 45 ms apart), 15 ms attack,
   // 350 ms tail, low-passed at 2.4 kHz. Rarer capsules ring longer, add a sub boom and sparkle.
@@ -330,7 +330,21 @@ export function pressCue(key) {
   if (key.matches(BACK_SELECTOR) || /^(返回|BACK|RETURN)/i.test((key.textContent ?? "").trim())) return "back";
   if (key.matches(TOGGLE_SELECTOR)) return "toggle";
   if (key.matches(ARCADE_CARD_SELECTOR)) return "card";
-  return "click";
+  return key.getAttribute?.("role") === "tab" ? "toggle" : "click";
+}
+
+// Menus built from plain buttons (journey, friends, backpack, titles, arena set-up ...) press like the keys above.
+const PLAIN_KEY_SELECTOR = "button, summary, [role='button'], [role='tab'], [role='option'], [role='switch'], input[type='checkbox'], input[type='radio']";
+// These answer for themselves: the opening and the story have their own sounds, a running fight its own keys.
+const OWN_SOUND_SELECTOR = ".cm-opening, .cm-opening-story, .cm-story-vn, .wm-hud, .cm-cocoon-key, [data-state='PLAY']";
+
+/** The cue of a plain button (null: a styled key, or a place with its own sounds). */
+export function plainPressCue(target) {
+  const key = target && typeof target.closest === "function" ? target.closest(PLAIN_KEY_SELECTOR) : null;
+  if (!key || key.dataset?.sfx === "silent" || key.closest(ARCADE_KEY_SELECTOR) || key.closest(OWN_SOUND_SELECTOR)) return null;
+  const cue = pressCue(key);
+  return cue !== "click" ? cue
+    : /^(tab|option|switch)$/.test(key.getAttribute("role") ?? "") || key.hasAttribute("aria-pressed") || key.matches("input, summary") ? "toggle" : "click";
 }
 
 // ---------------------------------------------------------------- juice
@@ -489,8 +503,13 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
     if (key && key !== hovered && !key.disabled) sound.play("hover");
     hovered = key;
   }
+  // A key that closes its window has sounded when it was pressed; the window's own sound would repeat it.
+  let backAt = -Infinity;
+  const clock = () => globalThis.performance?.now?.() ?? Date.now();
   function onPointerDown(event) {
+    backAt = -Infinity;
     // Title partners answer a tap like the rebuild's parade.
+    if (unprimed.size) for (const kind of [...unprimed]) prime(kind);
     const partner = event.target?.closest?.(".cm-title__partner, .cm-title__walker");
     if (partner) {
       sound.play("chirp", partner.classList.contains("cm-title__partner--cloud") ? 1.25 : 0.85);
@@ -502,16 +521,23 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
     const key = keyOf(event.target);
     const cue = pressCue(key);
     if (!cue) return;
-    if (cue === "toggle") sound.play("toggle", key.getAttribute("aria-pressed") !== "true" && key.getAttribute("aria-selected") !== "true");
-    else sound.play(cue);
+    const on = cue === "toggle" ? key.getAttribute("aria-pressed") !== "true" && key.getAttribute("aria-selected") !== "true" : undefined;
+    if (!sound.play(cue, on)) sound.wake?.(cue, on);
+    if (cue === "back") backAt = clock();
     if (cue === "card") juice.jelly(key);
     if (cue === "denied") juice.shake(key, 6, 260);
   }
   // Keyboard activation (Enter / Space) is a click with detail 0.
   function onClick(event) {
-    if (event.detail !== 0) return;
-    const cue = pressCue(keyOf(event.target));
-    if (cue) sound.play(cue === "toggle" ? "toggle" : cue);
+    if (event.detail === 0) {
+      const cue = pressCue(keyOf(event.target));
+      if (cue) { sound.play(cue); backAt = cue === "back" ? clock() : -Infinity; return; }
+    }
+    // A plain button clicks after its own handler ran, and only when that handler made no sound.
+    const plain = plainPressCue(event.target);
+    if (!plain) return;
+    const before = sound.played;
+    setTimeout(() => { if (sound.played === before) sound.play(plain); }, 0);
   }
   function onPointerMove(event) {
     if (event.pointerType !== "mouse" || reducedMotion(doc)) return;
@@ -535,67 +561,62 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
   // Keep one audible response for simultaneous residents. Only the named
   // material is gated, so a bite can still follow a landing immediately.
   const lastField = new Map();
-  const fieldLevels = { stroke: .41, sleep: .29, training: .42, bite: .32, crunch: .30, sweep: .49, pull: .52 };
-  // CAGE_PROPS_20261222: the cage furniture borrows the bank's own recordings, tuned to a small room.
-  const propSounds = { "bag-hit": ["arena", "heavy_slam", { gain: .4, playbackRate: 1.35, pitchVariance: .06 }],
-    "bag-tap": ["ranch", "training", { gain: .26, playbackRate: .9 }], drink: ["ranch", "protein", { gain: .24, playbackRate: 1.15, pitchVariance: .05 }],
-    "dummy-hit": ["ranch", "egg-tap", { gain: .5, playbackRate: .82, pitchVariance: .07 }], "straw-hit": ["ranch", "feed", { gain: .5, playbackRate: .84, pitchVariance: .07 }],
-    "drum-hit": ["arena", "EARTH", { gain: .5, playbackRate: .86, pitchVariance: .015 }], "drum-tap": ["arena", "EARTH", { gain: .26, playbackRate: .98 }],
-    "belt-step": ["ranch", "training", { gain: .11, playbackRate: 1.4, pitchVariance: .06 }], "bike-turn": ["ui", "gachaRattle", { gain: .07, playbackRate: 1.45, pitchVariance: .05 }],
-    "wheel-step": ["ui", "gachaRattle", { gain: .1, playbackRate: .82, pitchVariance: .07 }], switch: ["arena", "THUNDER", { gain: .3, playbackRate: 1.3, pitchVariance: .04 }],
-    press: ["arena", "heavy_slam", { gain: .34, playbackRate: .92, pitchVariance: .03 }], valve: ["ui", "gachaRatchet", { gain: .16, playbackRate: .82, pitchVariance: .05 }],
-    look: ["ui", "sparkle", { gain: .13, playbackRate: .86, pitchVariance: .05 }], charge: ["highlight", "charge", { gain: .15, playbackRate: 1.35, pitchVariance: .03 }],
-    "ball-throw": ["arena", "dash", { gain: .16, playbackRate: 1.5, pitchVariance: .05 }], "ball-kick": ["arena", "heavy_slam", { gain: .3, playbackRate: 1.7, pitchVariance: .05 }],
-    "ball-tap": ["ranch", "training", { gain: .2, playbackRate: 1.15, pitchVariance: .05 }], "bat-hit": ["ui", "snap", { gain: .5, playbackRate: .8, pitchVariance: .06 }],
-    bell: ["arena", "METAL", { gain: .4, playbackRate: 1.2, pitchVariance: .01 }], "run-step": ["ranch", "training", { gain: .1, playbackRate: 1.3, pitchVariance: .06 }],
-    hop: ["arena", "dash", { gain: .12, playbackRate: 1.7, pitchVariance: .05 }], slide: ["arena", "dash", { gain: .11, playbackRate: .8, pitchVariance: .08 }], rope: ["ranch", "egg-tap", { gain: .3, playbackRate: .6, pitchVariance: .06 }],
+  const fieldLevels = { feed: .8, protein: .7, stroke: .85, sleep: .65, training: .55, bite: .4, crunch: .42, sweep: .8, "egg-tap": .5, hatch: .8,
+    treatment: .85, bandage: .8, bait: .85, arm: .85, trap: .8, lasso: .85, pull: .8, shot: .75, struck: .8, snapped: .9, hurry: .8 };
+  // Two ticks closer than this are one sound (seconds). A shot and what it strikes are two.
+  const fieldGaps = { bite: .36, crunch: .36, training: .32, hurry: .7 };
+  // CAGE_PROPS_20261222: the cage furniture has recordings of its own material, quiet enough for a room lived in all day.
+  const propSounds = { "bag-hit": ["bag", .9], "bag-tap": ["bag", .35, .9], drink: ["drink", .35], "dummy-hit": ["dummy", .4], "straw-hit": ["straw", .65],
+    "drum-hit": ["drum", 1], "drum-tap": ["drum", .6, 1.12], "belt-step": ["step", .28, 1.12], "bike-turn": ["wheel", .45, 1.3], "wheel-step": ["wheel", .6, .9],
+    switch: ["switch", 1], press: ["press", .9], valve: ["valve", .55], look: ["sparkle", .42, .9, "ui"], charge: ["charge", .95],
+    "ball-throw": ["throw", .6], "ball-kick": ["ball", .85, .92], "ball-tap": ["ball", .3, 1.1], "bat-hit": ["bat", .9], bell: ["bell", 1], "run-step": ["step", .25],
+    hop: ["throw", .4, 1.25], slide: ["slide", .45], rope: ["rope", .3],
     // Care rooms and hot spring: bed linen, a soft scan, the pad's light, the scale's ratchet, water, bamboo on stone.
-    bed: ["ranch", "feed", { gain: .2, playbackRate: .62, pitchVariance: .05 }], scan: ["highlight", "charge", { gain: .06, playbackRate: 1.9, pitchVariance: .01 }],
-    heal: ["ui", "sparkle", { gain: .11, playbackRate: 1.22, pitchVariance: .04 }], weigh: ["ui", "gachaRatchet", { gain: .09, playbackRate: 1.3, pitchVariance: .04 }],
-    bathe: ["arena", "WATER", { gain: .17, playbackRate: .92, pitchVariance: .07 }], knock: ["ranch", "egg-tap", { gain: .42, playbackRate: .52, pitchVariance: .03 }] };
+    bed: ["bed", .42], scan: ["scan", .4], heal: ["heal", .5], weigh: ["valve", .3, 1.2], bathe: ["water", .7], knock: ["bamboo", .4] };
+  // A scene that opens before the first gesture is asked for again at the next press.
+  const unprimed = new Set();
+  function prime(kind) {
+    const output = sound.out?.();
+    if (!output) { unprimed.add(kind); return; }
+    unprimed.delete(kind);
+    if (kind === "gacha-prime") {
+      void primeGameSfxGroup("ui", output, { keys: GACHA_PREWARM_KEYS });
+      // One turn of the crank is sixteen teeth.
+      void primeGameSfxGroup("ui", output, { keys: ["gachaRatchet", "gachaDrop"], everyTake: true });
+    }
+    else if (kind === "hunt-prime") void primeGameSfxGroup("hunt", output);
+    else {
+      void primeGameSfxGroup("ranch", output);
+      void primeGameSfxGroup("props", output);
+      void primeGameSfxGroup("ceremony", output, { keys: ["cocoonCrack", "cocoonSpread", "cocoonShatter"] });
+    }
+  }
   function onFx(event) {
     const { kind, text } = event.detail ?? {};
     if (kind === "blocked" || kind === "care-failed") { sound.play("denied"); return; }
-    if (kind === "hunt-prime" || kind === "ranch-prime") {
-      const output = sound.out?.();
-      if (output && kind === "hunt-prime") {
-        void primeGameSfxGroup("hunt", output);
-        void primeGameSfxSample("arena", "heavy_slam", output);
-      } else if (output) {
-        void primeGameSfxGroup("ranch", output);
-        void primeGameSfxSample("arena", "heavy_slam", output);
-        void primeGameSfxSample("arena", "EARTH", output);
-        for (const key of ["gachaRattle", "gachaRatchet", "sparkle"]) void primeGameSfxSample("ui", key, output);
-        for (const key of ["THUNDER", "METAL", "dash", "WATER"]) void primeGameSfxSample("arena", key, output);
-        void primeGameSfxSample("highlight", "charge", output);
-        for (const key of ["cocoonCrack", "cocoonSpread", "cocoonShatter"]) void primeGameSfxSample("ceremony", key, output);
-      }
-      return;
-    }
+    if (kind === "hunt-prime" || kind === "ranch-prime" || kind === "gacha-prime") { prime(kind); return; }
     if (Object.hasOwn(propSounds, kind)) {
       const output = sound.out?.();
       if (!output || output.context.currentTime - (lastField.get(kind) ?? -1) < .12) return;
       lastField.set(kind, output.context.currentTime);
-      playGameSfxSample(propSounds[kind][0], propSounds[kind][1], output, propSounds[kind][2]);
+      const [key, gain, playbackRate = 1, bank = "props"] = propSounds[kind];
+      playGameSfxSample(bank, key, output, { gain, playbackRate, pitchVariance: .04 });
       return;
     }
     const group = resolveGameSfxPath("ranch", kind) ? "ranch" : resolveGameSfxPath("hunt", kind) ? "hunt" : null;
-    if (group || kind === "detonate") {
+    if (group) {
       const output = sound.out?.();
       if (!output) return;
       const time = output.context.currentTime;
       const chewing = kind === "bite" || kind === "crunch";
       const channel = chewing ? "chew" : kind;
-      const gap = chewing ? .36 : kind === "training" ? .32 : .085;
-      if (time - (lastField.get(channel) ?? -1) < gap) return;
+      if (time - (lastField.get(channel) ?? -1) < (fieldGaps[kind] ?? .085)) return;
       if (chewing && time - (lastField.get("sweep") ?? -1) < .26) return;
       lastField.set(channel, time);
-      if (kind === "detonate") {
-        if (!playGameSfxSample("arena", "heavy_slam", output, { gain: .74, playbackRate: .88 })) sound.play("damage");
-      } else {
-        const handle = playGameSfxSample(group, kind, output, { gain: fieldLevels[kind] ?? .61, pitchVariance: .035 });
-        if (!handle) sound.play(kind === "hatch" || kind === "treatment" ? "sparkle" : "tap");
-      }
+      // What the shot strikes answers a moment after the shot.
+      const handle = playGameSfxSample(group, kind, output, { gain: fieldLevels[kind] ?? 1, pitchVariance: .03, late: true, delay: kind === "struck" ? .05 : 0 });
+      if (!handle && kind !== "hurry") sound.play(kind === "detonate" || kind === "struck" || kind === "shot" ? "damage" : kind === "snapped" ? "denied"
+        : kind === "hatch" || kind === "treatment" ? "sparkle" : "tap");
       return;
     }
     const at = centerOf(event.target);
@@ -621,10 +642,10 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
         juice.burst(at.x, at.y, { count: 6, colors: ["#d8c39a", "#fff6c2"], speed: [80, 180], gravity: 380 });
         break;
       case "world-strike": sound.play("hit"); break;
-      case "world-danger": sound.play("denied"); break;
+      case "world-danger": sound.play("danger"); break;
       case "world-burst": sound.play("burst"); break;
       case "world-hurt": sound.play("damage"); break;
-      case "world-curse": sound.play("denied"); break;
+      case "world-curse": sound.play("curse"); break;
       case "damage":
         // Battle plays its own hit sounds; the HUD only answers with the number and a flash.
         if (text) juice.floatText(at.x, at.y - 10, text, { kind: "dmg", dir: Math.random() < 0.5 ? -1 : 1 });
@@ -634,19 +655,29 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
       // The brag card's photo (Owner 2026-10-29); the flash itself is the card module's.
       case "shutter": sound.play("shutter"); break;
       case "open": sound.play("whoosh"); break;
-      case "close": sound.play("back"); break;
+      case "close": if (clock() - backAt > 1000) sound.play("back"); backAt = -Infinity; break;
       case "toggle": sound.play("toggle", true); break;
       case "sparkle":
         sound.play("sparkle");
         juice.burst(at.x, at.y, { count: 8, colors: ["#ffffff", "#7fe9ff", "#ffd23f"], shape: "star", gravity: 120 });
         break;
       // Cyber Gachapon: the machine's own filtered voices, timed by the view.
-      case "gacha-crank": for (const ms of event.detail?.ticks ?? []) sound.play("gachaRatchet", ms / 1000); break;
+      case "gacha-crank": for (const ms of event.detail?.ticks ?? []) sound.play("gachaRatchet", ms / 1000);
+        // The crank stops against its peg just after the last tooth.
+        if (event.detail?.ticks?.length) sound.play("gachaClunk", (Math.max(...event.detail.ticks) + 45) / 1000);
+        break;
       case "gacha-tumble": sound.play("gachaTumble"); break;
       case "gacha-drop": (event.detail?.ticks ?? [0]).forEach((ms, i) => sound.play("gachaDrop", { delay: ms / 1000, gain: 1 / (1 + i * 0.8) })); break;
-      case "gacha-rattle": sound.play("gachaRattle", event.detail?.count ?? 1); break;
-      case "gacha-crack": sound.play("gachaCrack"); sound.play("gachaReveal", event.detail?.rarity); break;
-      case "gacha-card": sound.play("gachaCard", event.detail?.rarity); break;
+      // One shudder, or two (380 ms each) with the light building up behind a rare capsule.
+      case "gacha-rattle":
+        sound.play("gachaRattle");
+        if (event.detail?.count === 2) { sound.play("gachaRattle", 0.38); sound.play("gachaRise"); }
+        break;
+      case "gacha-crack": sound.play(isTopPrize(event.detail?.rarity) ? "gachaJackpot" : "gachaCrack", event.detail?.rarity ?? "R"); break;
+      case "gacha-card":
+        sound.play("gachaCard", event.detail?.rarity);
+        if (isTopPrize(event.detail?.rarity)) sound.play("gachaShine");
+        break;
       case "gacha-smelt": sound.play("gachaSmelt"); break;
       case "gacha-slot": sound.play("gachaSlot"); juice.jelly(event.target); break;
       case "gacha-use":
@@ -656,7 +687,7 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
         break;
       // GOAL_CHAIN_20261211: one line of good news or guidance, with no refusal in it.
       case "notice":
-        sound.play("sparkle");
+        sound.play("notice");
         if (text) juice.toast(text, "good");
         break;
       case "levelup":
@@ -681,6 +712,8 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
     juice.dispose();
   };
 }
+
+const isTopPrize = (rarity) => rarity === "SSR" || rarity === "UR";
 
 /** Ask for a result effect on an element (no import of this module needed elsewhere). */
 export function requestArcadeFx(target, kind, text) {

@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
 import {existsSync,readFileSync} from 'node:fs';
 import {OPENING_CARD_SOUNDS,OPENING_PAGE_SOUNDS,createOpeningSound} from '../src/championship/app/openingSound.js';
 import {OPENING_STORY_BEATS} from '../src/championship/app/openingStoryScript.js';
-import {OPENING_TAP_MS} from '../src/championship/app/openingStoryScenes.js';
+import {OPENING_TAP_AGAIN_MS,OPENING_TAP_MS} from '../src/championship/app/openingStoryScenes.js';
 import {GAME_SFX_SAMPLE_PATHS} from '../src/championship/presentation/gameSfxSampleBank.js';
 
 const cues=[...Object.values(OPENING_PAGE_SOUNDS),...Object.values(OPENING_CARD_SOUNDS)];
@@ -58,18 +57,14 @@ test('a slow download plays when it arrives in time, and never over a later page
   assert.doesNotThrow(()=>{none.prime();none.page('replay-hit');none.card('egg');none.stop();});
 });
 
-test('opening recordings match their manifest: mono 24 kHz, CC0 sources, headroom left for the music',()=>{
-  const manifest=JSON.parse(readFileSync('assets/production/original-opening-sfx-r1/manifest.json','utf8'));
-  const packs=new Set(manifest.sourcePacks.map(pack=>pack.pack));
-  assert.ok(manifest.sourcePacks.every(pack=>/^CC0/.test(pack.license)));
-  assert.deepEqual(manifest.sounds.map(row=>row.src).sort(),Object.values(GAME_SFX_SAMPLE_PATHS.opening).sort());
-  for(const row of manifest.sounds){
-    const bytes=readFileSync(row.src);
-    assert.equal(createHash('sha256').update(bytes).digest('hex'),row.sha256,row.id);
-    assert.equal(bytes.readUInt16LE(22),1);assert.equal(bytes.readUInt32LE(24),24000);assert.equal(bytes.readUInt16LE(34),16);
-    assert.ok(row.sources.every(source=>packs.has(source.pack)),row.id);
-    let peak=0;for(let at=44;at+1<bytes.length;at+=2)peak=Math.max(peak,Math.abs(bytes.readInt16LE(at)));
-    const db=20*Math.log10(peak/32768);
-    assert.ok(db<=-3.95,`${row.id} peaks at ${db} dBFS`);
-  }
+test('the paw touches the palm twice, as far apart as in the picture',()=>{
+  // Hit times of the r3 mix (seconds): the two contacts of knock-palm.
+  assert.equal(OPENING_TAP_AGAIN_MS,315);
+  const manifest=JSON.parse(readFileSync('assets/production/original-game-sfx-r3/manifest.json','utf8'));
+  const rows=manifest.sounds.filter(row=>row.group==='opening'||row.id.startsWith('opening/'));
+  assert.deepEqual(rows.map(row=>row.src).sort(),Object.values(GAME_SFX_SAMPLE_PATHS.opening).sort());
+  const seconds=key=>{const row=rows.find(item=>item.id===`opening/${key}`);return row.sampleFrames/row.sampleRate;};
+  assert.ok(seconds('knock-palm')>OPENING_TAP_AGAIN_MS/1000);
+  // The phone stops ringing before it rings again.
+  assert.ok(seconds('phone-ring')*1000<OPENING_PAGE_SOUNDS['river-ring'].repeat);
 });

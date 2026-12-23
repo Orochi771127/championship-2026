@@ -1,8 +1,7 @@
-// Synthesized cues for the ceremony layer (2026-10-15, PRODUCT_AUTHORED).
+// Cues for the ceremony layer (2026-10-15; layered recordings since LAYERED_SFX_R3, 2026-12-23).
 //
-// Same rules as the important-highlight audio (highlight/highlightAudio.js):
-// every sound is made here from oscillators and a short noise burst, nothing is
-// decoded from a file, and it plays through the product audio bus's sfx
+// A cue plays its recording from the sample bank; the oscillator voices below are the
+// stand-in for one that could not load. Both play through the product audio bus's sfx
 // category so mute, master and sfx volume apply. A cue that cannot play (no
 // Web Audio, the context not yet allowed by a gesture, volume at zero) is
 // silent rather than queued; nothing waits on a sound.
@@ -89,6 +88,12 @@ export const CEREMONY_CUES = Object.freeze({
     [0.74, "sine", N.C6, null, 1.1, 0.2],
     [0.74, "triangle", N.G6, null, 1.1, 0.14]
   ]),
+  // The light gathers before the form breaks: 1.74 s of rising air that ends on the burst.
+  rise: Object.freeze([
+    [0, "noise", 500, 4200, 1.45, 0.12],
+    [0.1, "sine", 130.81, 523.25, 1.4, 0.16],
+    [0.6, "triangle", N.C5, N.C6, 1.1, 0.08]
+  ]),
   // Back to an egg: soft falling bells over a shimmer.
   revert: Object.freeze([
     [0, "noise", 5200, 7600, 1.2, 0.04],
@@ -130,6 +135,9 @@ export const CEREMONY_CUES = Object.freeze({
   ])
 });
 
+// The portrait strip shares its attack with the ultimate and launch; the training dummy is hit again and again.
+const SAMPLE_GAIN = Object.freeze({ cutin: 0.8, impact: 0.8, rise: 0.9 });
+
 /**
  * Play one cue through the bus output, or return null when it cannot.
  * @param {{context: AudioContext, destination: AudioNode}|null} output
@@ -149,8 +157,9 @@ export function playCeremonyCue(name, output, { gain = 0.5, cues = CEREMONY_CUES
     primeGameSfxGroup(group, output);
     let restoreMusic = null;
     const handle = playGameSfxSample(group, name, output, {
-      // The portrait strip shares its attack with the ultimate and launch.
-      gain: Math.min(1, gain * (group === "ceremony" && name === "cutin" ? 0.70 : 1.45)),
+      // The recordings carry their own loudness; `gain` is the synthesized voices' level.
+      gain: group === "ceremony" ? SAMPLE_GAIN[name] ?? 1 : 1,
+      late: true,
       onStop: () => { if (typeof restoreMusic === "function") { const fn = restoreMusic; restoreMusic = null; fn(); } }
     });
     if (handle) {
