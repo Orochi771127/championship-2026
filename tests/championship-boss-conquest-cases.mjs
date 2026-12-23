@@ -18,9 +18,10 @@ const line = (name, runs) => console.log(`${name}: ${wins(runs)}/${runs.length} 
 
 test('a first try with a loaned team mostly loses, a practised one wins, and it takes more than one partner',()=>{
   for (const zone of ZONES) {
-    const first = many({ zone, power:.85, react:.35, reads:.6 }), practised = many({ zone, reads:.95, react:.2, ...knows(zone) });
+    // Twelve first tries: with six, one lucky run more or less decided it.
+    const first = [...SEEDS,7,8,9,10,11,12].map(seed => playBoss({ zone, seed, power:.85, react:.35, reads:.6 })), practised = many({ zone, reads:.95, react:.2, ...knows(zone) });
     line(zone+'-6 first try',first); line(zone+'-6 practised',practised);
-    assert.ok(wins(first)<=3);
+    assert.ok(wins(first)<=first.length/2);
     assert.ok(wins(practised)>=5);
     assert.ok(mean(first,'bars')>2.5);
   }

@@ -5,7 +5,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PB324_MOVES } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
+import { PB324_MOVES, pb324ToRelayMove } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
 import { RELAY_ROSTER } from "../src/championship/modes/dataArena/dataArenaRelayRoster.js";
 import { relayMove } from "../src/championship/modes/dataArena/dataArenaRelay.js";
 import { calibrateV2Move } from "../src/championship/modes/dataArena/dataArenaMoveCatalogV2.js";
@@ -338,3 +338,89 @@ test("326-move x 192-partner sprite-action choreography covers every move and ma
   assert.ok(salvoWave.motion.dx < 0, "cannon salvo recoils backward along -aim");
 });
 
+test("326-move tiered cast range normalization keeps melee/ranged fair while preserving curated Full-Screen skills", async () => {
+  const { BRAWLER_FULL_SCREEN_MOVES } = await import("../src/championship/modes/dataArena/dataArenaCombatFeel.js");
+  const { computeMoveReach } = await import("../src/championship/modes/dataArena/dataArenaUnifiedAI.js");
+
+  // Curated Full-Screen signature skills exist and span the visible screen (not 1260px off-map)
+  for (const [id, expected] of Object.entries(BRAWLER_FULL_SCREEN_MOVES)) {
+    const mv = pb324ToRelayMove(id, PB324_MOVES.find((m) => m.id === id)?.ultimate);
+    assert.equal(mv.fullScreen, true, `${id} marked fullScreen`);
+    assert.equal(mv.radius, expected.radius, `${id} keeps curated full-screen radius`);
+    assert.ok(mv.radius >= 480 && mv.radius <= 640, `${id} radius spans visible screen without off-map hits`);
+  }
+
+  // Specific historical outliers normalized cleanly
+  assert.ok(pb324ToRelayMove("pb-012").distance <= 260, "水尾甩擊 (close LUNGE) no longer lunges 560px");
+  assert.ok(pb324ToRelayMove("pb-045").distance <= 260, "碎甲爪 (close LUNGE) no longer lunges 560px");
+  assert.ok(pb324ToRelayMove("pb-159").distance <= 260, "葉刃穿斬 (close LUNGE) no longer lunges 560px");
+  assert.ok(pb324ToRelayMove("pb-214").range <= 360, "念刃斬 (close BOLT) no longer shoots 680px");
+  assert.equal(pb324ToRelayMove("pb-180").range, 420, "鏡面護體 (self BOLT) trimmed from 680px");
+  assert.equal(pb324ToRelayMove("pb-004").range, 580, "氣旋砲 (LANCE) trimmed from 871px");
+  assert.equal(computeMoveReach(pb324ToRelayMove("pb-177")), 490, "刺耳金屬音 keeps cone reach 490");
+  assert.equal(pb324ToRelayMove("pb-060", true).radius, 110, "火流星雨 keeps pinned radius 110");
+
+  // Every single one of the 326 PB moves respects its tier bounds
+  for (const m of PB324_MOVES) {
+    const s = pb324ToRelayMove(m.id, m.ultimate);
+    const cal = calibrateV2Move(m.id, s, { ultimate: m.ultimate });
+    if (BRAWLER_FULL_SCREEN_MOVES[m.id]) continue;
+    if (s.soundCone || s.windCone) continue;
+    for (const view of [s, cal]) {
+      if (view.type === "LUNGE" && (view.distance ?? 0) > 40) {
+        const cap = m.reach === "close" || m.reach === "self" ? 260 : m.reach === "mid" ? (m.ultimate ? 380 : 360) : (m.ultimate ? 460 : 440);
+        assert.ok(view.distance <= cap, `${m.id} LUNGE (${m.reach}) distance ${view.distance} <= ${cap}`);
+      } else if (view.type === "BOLT" || view.type === "SPREAD" || view.type === "WAVE") {
+        const cap = m.archetype === "STREAM_BEAM" && m.ultimate ? 580
+          : m.reach === "close" ? 360 : m.reach === "self" ? 420 : m.reach === "mid" ? (m.ultimate ? 480 : 450) : 600;
+        assert.ok(view.range <= cap, `${m.id} ${view.type} (${m.reach}) range ${view.range} <= ${cap}`);
+      } else if (view.type === "ZONE") {
+        assert.ok(view.range <= 560, `${m.id} ZONE cast range ${view.range} <= 560`);
+        if (view.radius > 0) assert.ok(view.radius <= (m.ultimate ? 220 : 180), `${m.id} ZONE radius ${view.radius}`);
+      } else if (view.type === "NOVA" && (view.damage ?? 0) > 0) {
+        assert.ok(view.radius <= (m.ultimate ? 300 : 240), `${m.id} NOVA radius ${view.radius}`);
+      }
+    }
+  }
+});
+
+test("a strong move from far away waits longer; near moves keep their cooldown and no tier lengthens a move", async () => {
+  const { brawlerCooldownFloor } = await import("../src/championship/modes/dataArena/dataArenaCombatFeel.js");
+  const { computeMoveReach } = await import("../src/championship/modes/dataArena/dataArenaUnifiedAI.js");
+  // More power or more reach never waits less.
+  for (const reach of [330, 400, 480, 560]) for (const power of [60, 80, 90, 100])
+    assert.ok(brawlerCooldownFloor("pb-x", power + 10, reach) >= brawlerCooldownFloor("pb-x", power, reach) && brawlerCooldownFloor("pb-x", power, reach + 40) >= brawlerCooldownFloor("pb-x", power, reach));
+  assert.equal(brawlerCooldownFloor("pb-x", 120, 320), 0, "a near move has no floor");
+  for (const m of PB324_MOVES) {
+    const s = pb324ToRelayMove(m.id, m.ultimate), v2 = calibrateV2Move(m.id, s, { ultimate: m.ultimate });
+    assert.equal(v2.cooldown, s.cooldown, `${m.id} waits the same in every mode`);
+    if (m.ultimate || !(s.damage > 0) || !(m.power > 0) || s.support) continue;
+    const reach = computeMoveReach(s);
+    assert.ok(s.cooldown >= brawlerCooldownFloor(m.id, m.power, reach), `${m.id} ${s.cooldown} s at ${reach} px`);
+    if (reach <= 320 && m.id !== "pb-155") assert.equal(s.cooldown, m.cooldown, `${m.id} is a near move`);
+  }
+  // Moves the tiers would have lengthened keep the reach they had in the 3v3, here and on the world map alike.
+  for (const [id, range] of [["pb-100", 183], ["pb-093", 237], ["pb-300", 301]]) {
+    assert.equal(pb324ToRelayMove(id).range, range);
+    assert.equal(calibrateV2Move(id, pb324ToRelayMove(id)).range, range);
+  }
+});
+
+test('月光砲 and 月華強化 are MOON moves, and only MOON partners carry them', async () => {
+  const { pb324Move } = await import('../src/championship/modes/dataArena/dataArenaPb324Catalog.js');
+  const { RELAY_ROSTER } = await import('../src/championship/modes/dataArena/dataArenaRelayRoster.js');
+  const { RELAY_LOADOUTS, relayKit, relayMoveElement } = await import('../src/championship/modes/dataArena/dataArenaRelay.js');
+  const { relaySpeciesKit } = await import('../src/championship/modes/dataArena/dataArenaRelayKits.js');
+  const { speciesTaxonomy } = await import('../src/championship/contracts/speciesTaxonomy.js');
+  const elementOf = partner => relaySpeciesKit(partner.speciesIndex, speciesTaxonomy(partner.speciesIndex).element).element;
+  for (const id of ['pb-182', 'pb-183']) {
+    assert.equal(pb324Move(id).element, 'MOON');
+    assert.equal(relayMoveElement(id), 'shadow');
+    const learners = RELAY_ROSTER.filter(partner => RELAY_LOADOUTS[partner.id].includes(id));
+    assert.ok(learners.length >= 3, `${id} is learnable`);
+    for (const partner of learners) assert.equal(elementOf(partner), 'MOON', partner.id);
+    // A saved choice from before falls back to a move the partner still has.
+    const sun = RELAY_ROSTER.find(partner => elementOf(partner) === 'SUN');
+    assert.ok(!relayKit(sun.id, [id]).moves.includes(id));
+  }
+});
