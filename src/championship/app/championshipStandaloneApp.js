@@ -4434,8 +4434,8 @@ export function createChampionshipStandaloneApp({
 
     /** The sky over a map now, or null (hunt/huntWeather.js). */
     getGateWeather(biomeId) { return gateWeather(biomeId); },
-    /** The hour and the weather over the running hunt: { weather, sunQ12 }, or null. */
-    getHuntSky() { return screens.current() === CHAMPIONSHIP_SCREENS.HUNT_FIELD ? fieldSky : null; },
+    /** The hour and the weather over the running hunt: { weather, sunQ12 }, or null. The lesson has none, also after a hunt in the same session. */
+    getHuntSky() { return screens.current() === CHAMPIONSHIP_SCREENS.HUNT_FIELD && !tutorialBaseline ? fieldSky : null; },
 
     getGateHabitatSummary(biomeId) {
       if (tutorialBaseline || typeof biomeId !== "string") return null;

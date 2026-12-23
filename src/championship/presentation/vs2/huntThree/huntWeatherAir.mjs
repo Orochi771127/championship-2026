@@ -8,6 +8,7 @@
 // drawn here; the light (huntWeatherLook.mjs) still tells the weather.
 import { huntAmbientAllowed, huntAmbientRandom } from './ambientLife.mjs';
 import { sandNoiseData } from './sandWind.mjs';
+import { flashScale } from '../../presentationPreferences.js';
 
 export const HUNT_WEATHER_PARTICLE_MAX = 640;
 /** Lightning: one chance in every `every` seconds. Two soft flashes a stroke at most, never more. */
@@ -207,7 +208,7 @@ export function createHuntWeatherAir({ THREE, scene, weather, unit = 1, groundHe
       shared.uCenter.value.set(center[0], groundHeight, center[2]); shared.uHalf.value.set(halfWidth, halfHeight); shared.uPixel.value = pixel;
       shared.uRadius.value = Math.max(halfWidth, halfHeight * 1.8) * 1.15 + 3 * unit;
       if (!bolt) return;
-      const at = huntLightningAt(seconds); flash = shared.uFlash.value = at.flash; bolt.visible = flash > 0.12;
+      const at = huntLightningAt(seconds); flash = shared.uFlash.value = at.flash * flashScale(doc); bolt.visible = at.flash > 0.12;
       if (at.flash > 0 && struck !== at.stroke) {
         struck = at.stroke;
         const x = at.x * halfWidth, y = at.y * halfHeight * 1.2;

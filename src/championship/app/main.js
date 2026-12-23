@@ -266,7 +266,7 @@ const mountBattleSelectThreePresentation = async (options) => {
     onHeld: (id) => { const lock = battleModeLock(id); if (lock) refuseFirstStepLock(document.body, lock); } });
 };
 const mountGateSelectThreePresentation = async (options) =>
-  (await import("../presentation/vs2/createGateSelectThreePresentation.js")).mountGateSelectThreePresentation({ ...options, ticker: pixiStage?.app?.ticker ?? null });
+  (await import("../presentation/vs2/createGateSelectThreePresentation.js")).mountGateSelectThreePresentation({ ...options, ticker: pixiStage?.app?.ticker?.started ? pixiStage.app.ticker : null }); // a stopped clock: the globe is complete and stands still
 const mountHighlightBurstThree = async (options) =>
   (await import("../presentation/highlight/createHighlightBurstThree.js")).mountHighlightBurstThree(options);
 

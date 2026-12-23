@@ -111,5 +111,5 @@ test('the art has no clock of its own; both globes wear it, only the hunt gives 
   for (const globeSource of [hunt, world]) { assert.match(globeSource, /dressGateWorld\(/); assert.match(globeSource, /art\.dispose\(\)/); assert.match(globeSource, /lightGateWorld\(scene, renderer\)/); }
   assert.match(hunt, /ticker\.add\(live\)/); assert.match(hunt, /ticker\.remove\(live\)/);
   assert.match(hunt, /gate\.state === "LOCKED" \? null : gate\.weather/); assert.doesNotMatch(world, /setWeather/);
-  assert.match(text('src/championship/app/main.js'), /mountGateSelectThreePresentation\(\{ \.\.\.options, ticker: pixiStage\?\.app\?\.ticker \?\? null \}\)/);
+  assert.match(text('src/championship/app/main.js'), /mountGateSelectThreePresentation\(\{ \.\.\.options, ticker: pixiStage\?\.app\?\.ticker\?\.started \? pixiStage\.app\.ticker : null \}\)/, 'a stopped clock leaves a complete, still globe');
 });

@@ -58553,7 +58553,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "d4309aca8fdd2b9edbf0ad11cb0838d0595c02ffd874a34e219fad7d49887735"
+        "sha256": "f783af903f11e9f9788b417fcaf41e8a0c3db1bf32e49861b7661ca417a8c09e"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -58717,7 +58717,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "3b6c564be06d98109410ae06a21476dc24e651f8f36de3ec12cc5a0c71270b07"
+        "sha256": "807f91e5b86f67e3e53fa68515a264f9bb1e6b64ceb80ed052a242da8f05de9b"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -70577,7 +70577,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/huntWeatherAir.mjs",
-        "sha256": "9d3d26204482d78d45cffaa7ce224ffc04c960860489c004c9fb40301e8ba708"
+        "sha256": "7678b7e42cb0b72232df2a0b67caab1259fc172a860d238817dab24395f58864"
       },
       {
         "path": "assets/production/gate/world-r1-20261223/surface.webp",

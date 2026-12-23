@@ -181,6 +181,9 @@ test('lightning: at most two soft flashes a stroke, one stroke in eight seconds,
     layer.update({now: ms, center: [0, 0, 0], halfWidth: 8, halfHeight: 6});
   }
   assert.ok(strokes > 30 && strokes <= 600 / HUNT_LIGHTNING.every, `${strokes} strokes in ten minutes`);
+  const soft = {visibilityState: 'visible', documentElement: {dataset: {flash: 'soft'}}, defaultView: null}, calm = createHuntWeatherAir({THREE, scene: new THREE.Scene(), weather: 'STORM', doc: soft});
+  let softPeak = 0; for (let ms = 0; ms < 600_000; ms += 16) { calm.update({now: ms, center: [0, 0, 0], halfWidth: 8, halfHeight: 6}); softPeak = Math.max(softPeak, calm.flash); } calm.dispose();
+  assert.ok(Math.abs(softPeak - peak * .35) < 1e-9, 'the soft flash setting holds for lightning too');
   assert.equal(thunder, strokes); assert.ok(peak <= 1); assert.ok(rises <= strokes * 2, 'never more than two flashes a stroke');
   layer.dispose();
 });
@@ -206,4 +209,16 @@ test('the hunt takes its sky when it begins, the lesson and the world map have n
   assert.deepEqual(Object.keys(HUNT_WEATHER_GLYPHS).filter(id => id !== 'CLEAR').sort(), [...IDS].sort());
   assert.doesNotMatch(source('worldMap/worldZoneScene.js'), /sky:|huntWeather/, 'the world map mode has no weather');
   assert.match(source('app/championshipStandaloneApp.js'), /const weather = huntCaptureReplay === null && !tutorialBaseline \? confirmedWeather : null;/);
+});
+
+test('the lesson hunt has no weather, also after a rainy hunt in the same session', async () => {
+  const key = 'championshipModernSave:v1', data = new Map(), storage = {getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k)};
+  const app = makeApp({storage, huntWeatherSource: biome => huntWeatherOf(biome, biome === 'Grass' ? 'RAIN' : null, Date.now())});
+  await app.newGame({trainerName: 'Test', eggName: 'Egg'}); app.save(); const saved = JSON.parse(storage.getItem(key));
+  app.openGate(); app.selectGate(app.getGates().find(gate => gate.biomeId === 'Grass').gateId); app.confirmGate(); await app.beginHunt();
+  assert.equal(app.getHuntSky().weather, 'RAIN'); await app.exitHunt(); await app.dispose();
+  saved.progression.nativeOpening = {version: 2, trainerName: 'Test', tutorialStep: null, checkpoint: {version: 1, stage: 'hunt-intro', message: 0}};
+  storage.setItem(key, JSON.stringify(saved)); await app.continueGame();
+  assert.equal(app.getScreen(), 'HUNT_FIELD'); assert.ok(app.getInteractiveTutorial()); assert.equal(app.getHuntSky(), null);
+  await app.dispose();
 });
