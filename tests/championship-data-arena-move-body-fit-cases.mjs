@@ -112,7 +112,8 @@ test('strict body-fit: unarmed/cute/leg-only partners NEVER learn bone club, dri
     assert.equal(pb324FitsBody(48, forbidden), false, `大耳仔 cannot physically perform ${forbidden}`);
   }
   const weaponMoves = ['pb-025', 'pb-157', 'pb-159', 'pb-239', 'pb-287', 'pb-321'];
-  const drillMoves = ['pb-054', 'pb-073'];
+  const drillMoves = ['pb-073'];
+  const digMoves = ['pb-054'];
   const clawMoves = Object.entries(PB324_BODY_NEEDS).filter(([, need]) => need === 'C').map(([id]) => id);
   for (const row of rosterFile.entries) {
     const pid = `relay-species-${String(row.speciesIndex).padStart(3, '0')}`;
@@ -120,6 +121,7 @@ test('strict body-fit: unarmed/cute/leg-only partners NEVER learn bone club, dri
     const pool = RELAY_LOADOUTS[pid] ?? [];
     if (!traits.includes('S')) for (const id of weaponMoves) assert.ok(!pool.includes(id), `${pid} [${traits}] must not carry weapon move ${id}`);
     if (!traits.includes('D')) for (const id of drillMoves) assert.ok(!pool.includes(id), `${pid} [${traits}] must not carry drill move ${id}`);
+    if (!/[DC]/.test(traits)) for (const id of digMoves) assert.ok(!pool.includes(id), `${pid} [${traits}] must not carry dig move ${id}`);
     if (!traits.includes('C')) for (const id of clawMoves) assert.ok(!pool.includes(id), `${pid} [${traits}] must not carry claw move ${id}`);
   }
 });

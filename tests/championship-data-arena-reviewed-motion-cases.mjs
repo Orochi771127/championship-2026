@@ -58,11 +58,12 @@ test('idle breathing, victory hops and walk cadence stay small and bounded',()=>
 test('the arena scene wires reviewed motion into sampling, release effects and shots',()=>{
   const scene=readFileSync(new URL('../src/championship/presentation/dataArena/dataArenaPixiScene.js',import.meta.url),'utf8');
   assert.match(scene,/moveRate:reviewedMoveRate\(vx,vy\),victory:seq===DATA_ARENA_SEQUENCES\.WIN/);
-  // Source CAST metadata can be read before the new pose is sampled; other
-  // partial/native poses still retain the native hand-offset fallback.
-  assert.match(scene,/releasePoint\(angle,event=null\)\{\s*if\(!reviewedArena\)return null;/);
+  // Source CAST metadata can be read before the new pose is sampled; per-species
+  // muzzle/launch anchors fill in when explicit release.point metadata is absent.
+  assert.match(scene,/releasePoint\(angle,event=null\)\{\s*if\(reviewedArena\)\{/);
   assert.match(scene,/const source=reviewedArena\.castAttachment\?\.\(event\);/);
-  assert.match(scene,/if\(partial&&!onReviewed\)return null;/);
+  assert.match(scene,/if\(!\(partial&&!onReviewed\) && Array\.isArray\(motion\?\.release\?\.point\)\)/);
+  assert.match(scene,/projectSpeciesLaunchPoint\(member\?\.speciesId/);
   assert.match(scene,/releasePoint\(event\.angle,event\)/);
   assert.match(scene,/const fx=relayLook\(event\.moveId,event\.team\),\{x,y,reviewed\}=releaseAt\(event\);/);
   assert.match(scene,/entry\.origin = releaseOrigins\.get\(projectile\.actionId\) \?\? null;/);

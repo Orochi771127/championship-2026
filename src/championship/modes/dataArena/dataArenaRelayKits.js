@@ -178,9 +178,9 @@ export const RELAY_COVERAGE_MOVES = 2;
 // The body family of a move: the part it needs, else G for a cannon shot (砲, 全彈).
 const bodyFamily = m => PB324_BODY_NEEDS[m.id] ?? (!m.ultimate && /砲|全彈/.test(m.nameZh ?? '') ? 'G' : null);
 /** Whether a body (traits string) has the part a move family uses. */
-const hasPart = (traits, family) => family === 'HK' ? /[HK]/.test(traits) : traits.includes(family);
+const hasPart = (traits, family) => family === 'HK' ? /[HK]/.test(traits) : family === 'DC' ? /[DC]/.test(traits) : traits.includes(family);
 // Pincers and wings are the most telling parts, then cannons, weapons, drills, horns and beaks; the rest share a rank and rotate.
-const BODY_RANK = Object.freeze({ P: 0, W: 0, G: 1, S: 1, D: 1, H: 1, K: 2, HK: 2, T: 3, A: 3, F: 3, C: 3, L: 3 });
+const BODY_RANK = Object.freeze({ P: 0, W: 0, G: 1, S: 1, D: 1, H: 1, K: 2, HK: 2, DC: 2, T: 3, A: 3, F: 3, C: 3, L: 3 });
 // 雙夾重擊 (pb-041, once 蟹鉗重擊) belongs to partners with two pincers (Owner 2026-12-21: 「看有那種兩隻夾子的就可以給他用」):
 // the partners whose sprite shows two pincers (P in the body traits) carry it whatever their element; nobody else can.
 export const PB324_PINCER_MOVE = 'pb-041';
@@ -262,7 +262,7 @@ export function relayBodyParts(speciesIndex) {
   const parts = PART_ORDER.filter(p => hasPart(traits, p));
   return lead ? [lead, ...parts.filter(p => p !== lead)] : parts;
 }
-const usesPart = (m, part) => { const f = bodyFamily(m); return f === part || (f === 'HK' && (part === 'H' || part === 'K')); };
+const usesPart = (m, part) => { const f = bodyFamily(m); return f === part || (f === 'HK' && (part === 'H' || part === 'K')) || (f === 'DC' && (part === 'D' || part === 'C')); };
 /** The body moves a partner may carry for one part: its own element's first, else other elements' (none of poison
  *  unless poison is its second element); `own` picks which. */
 function partMoves(index, cardElement, part, own) {
@@ -294,7 +294,7 @@ export function relaySignatureMove(speciesIndex, cardElement) {
 function relaySecondPartMove(index, cardElement, signature, taken) {
   const sigFamily = signature ? bodyFamily(pb324Move(signature)) : null;
   for (const [part, own] of signatureSteps(index)) {
-    if (part === sigFamily || (sigFamily === 'HK' && (part === 'H' || part === 'K'))) continue;
+    if (part === sigFamily || (sigFamily === 'HK' && (part === 'H' || part === 'K')) || (sigFamily === 'DC' && (part === 'D' || part === 'C'))) continue;
     const list = partMoves(index, cardElement, part, own).filter(m => !taken.includes(m.id));
     if (list.length) return list[spin(index, 4, list.length)].id;
   }

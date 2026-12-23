@@ -157748,7 +157748,7 @@
     },
     {
       "path": "src/championship/contracts/productCampaign.js",
-      "sha256": "f592e21c048f329b9fb30ce1dd9f5f5cecfd259dc95074db4b7f2129bf71a082"
+      "sha256": "9a332494dc81ac9e4948353c893dde4c027aaa8b03f137af8014ac76e6483a0d"
     },
     {
       "path": "src/championship/contracts/productCrystalWorkshop.js",
@@ -158204,7 +158204,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaPb324Catalog.js",
-      "sha256": "8ccc942d2fe64f071f0558c1d50d79cff3f699ad24ebcd59fee1e9e883c0bcc4"
+      "sha256": "c8b6a2202d9cfabec594d26ed5fe0c017c2e0f94a8872de0c4303e00d25062dc"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaProps.js",
@@ -158232,7 +158232,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRelayKits.js",
-      "sha256": "112f6cd5e0b775af13dcef1c257d4bbcf56dfd626ac17b7e99dda0382f87be94"
+      "sha256": "6a5e20f873b3011201469f97a72e723cce8530d03083375cd949963481bb6704"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRelayMaps.js",
@@ -161518,7 +161518,7 @@
     },
     {
       "path": "src/data/championship/move-vfx-signatures.r1.json",
-      "sha256": "d2ca72c09762a335544428483129b1354f6dbb1393823c437b61d3e1793ca60d",
+      "sha256": "0d1b44b3cfcd6795b90c9216cfc7a6c1d1a8f988f9f440e0772183cc5742e66f",
       "jsonFields": [
         "authority",
         "generator",

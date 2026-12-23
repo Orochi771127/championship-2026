@@ -152,7 +152,7 @@ export const PB324_BODY_NEEDS = Object.freeze({
   'pb-178': 'A', 'pb-203': 'A', 'pb-233': 'A', 'pb-243': 'A', 'pb-247': 'A', 'pb-257': 'A', 'pb-283': 'A',
   'pb-294': 'A', 'pb-298': 'A', 'pb-147': 'A', 'pb-191': 'A', 'pb-220': 'A', 'pb-312': 'A',
   'pb-025': 'S', 'pb-157': 'S', 'pb-159': 'S', 'pb-239': 'S', 'pb-287': 'S', 'pb-321': 'S',
-  'pb-054': 'D', 'pb-073': 'D',
+  'pb-054': 'DC', 'pb-073': 'D',
   'pb-043': 'C', 'pb-045': 'C', 'pb-048': 'C', 'pb-062': 'C', 'pb-117': 'C',
   'pb-176': 'C', 'pb-192': 'C', 'pb-246': 'C', 'pb-260': 'C', 'pb-322': 'C', 'pb-144': 'F', 'pb-202': 'C',
   'pb-021': 'L', 'pb-027': 'L', 'pb-057': 'L', 'pb-134': 'L', 'pb-135': 'L', 'pb-167': 'L', 'pb-301': 'L', 'pb-305': 'L',
@@ -184,6 +184,7 @@ export function pb324FitsBody(speciesIndex, id) {
   const need = PB324_BODY_NEEDS[id], traits = pb324BodyTraits(speciesIndex);
   if (!need || traits === null) return true;
   if (need === 'HK') return /[HK]/.test(traits);
+  if (need === 'DC') return /[DC]/.test(traits);
   return traits.includes(need);
 }
 
@@ -245,7 +246,7 @@ export function pb324PartnerKit(speciesIndex = 0, relayElement = "fire") {
   // Signature move: a partner with wings, a horn, a beak or a tail carries one move that uses it, when its element
   // has one (wings first). It takes the last slot, so the lead shot and the second strike stay.
   const traits = pb324BodyTraits(speciesIndex) ?? '';
-  const usesTrait = (m, t) => { const need = PB324_BODY_NEEDS[m.id]; return need === t || (need === 'HK' && (t === 'H' || t === 'K')); };
+  const usesTrait = (m, t) => { const need = PB324_BODY_NEEDS[m.id]; return need === t || (need === 'HK' && (t === 'H' || t === 'K')) || (need === 'DC' && (t === 'D' || t === 'C')); };
   for (const t of ['W', 'H', 'K', 'T']) {
     if (!traits.includes(t)) continue;
     if (fitted.some((id) => usesTrait(PB324_BY_ID[id], t))) break;
