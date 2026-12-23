@@ -9,7 +9,8 @@ import { placeWorldEvents, rollMerchantWares, WORLD_EVENT_KINDS, WORLD_EVENT_PAC
 import { worldBoon } from '../src/championship/worldMap/worldBoons.js';
 import { createWorldRandom } from '../src/championship/worldMap/worldRandom.js';
 import { buildTripWorld } from '../src/championship/worldMap/worldLayoutPlanner.js';
-import { createWorldZoneTerrain } from '../src/championship/worldMap/worldZoneTerrain.js';
+import { createWorldZoneTerrain, worldReachable } from '../src/championship/worldMap/worldZoneTerrain.js';
+import { worldStartSpot } from '../src/championship/worldMap/worldRun.js';
 
 const R = WORLD_BATTLE_RULES, E = WORLD_EVENT_RULES;
 const openField = () => createWorldZoneTerrain({ width: 180, height: 180, terrainRuns: [[180 * 180, 0]] });
@@ -57,6 +58,34 @@ test('placement: seeded per trip and zone, rest by the way in, never two risks i
   const other = buildTripWorld(expansions, { seed: 23 });
   const zone = other.zones.find(entry => entry.mapId === 'hm02'), terrain = createWorldZoneTerrain(expansions.environments[zone.fieldId]);
   assert.notDeepEqual(placeWorldEvents(zone, terrain, other.seed), placeWorldEvents({ ...zone, spawns: zone.spawns }, terrain, world.seed), 'another trip, other events');
+});
+
+// Owner 2026-12-23: every thing of the world map must stand where it can be used on the new maps too.
+test('on every map, trip after trip, a tamer can walk to each thing and to each start: none stands in an opening closed in by rock', () => {
+  const expansions = JSON.parse(readFileSync(new URL('../src/data/championship/catalogs/hunt-art-expansions-20261023.json', import.meta.url), 'utf8')), ground = new Map();
+  let things = 0;
+  for (let trip = 1; trip <= 24; trip++) {
+    const world = buildTripWorld(expansions, { seed: trip * 7919 });
+    for (const zone of world.zones) {
+      if (!ground.has(zone.fieldId)) ground.set(zone.fieldId, createWorldZoneTerrain(expansions.environments[zone.fieldId]));
+      const terrain = ground.get(zone.fieldId), reachable = worldReachable(zone, terrain), { spawns } = zone;
+      for (const spot of [...placeWorldEvents(zone, terrain, world.seed), ...spawns.chests, ...spawns.packs, spawns.boss, spawns.extraction, worldStartSpot(zone, terrain)]) {
+        if (!spot) continue;
+        things++;
+        assert.ok(reachable(spot.x, spot.y), `${zone.mapId}, trip ${world.seed}: ${spot.kind ?? ''} at ${spot.x},${spot.y}`);
+      }
+    }
+  }
+  assert.ok(things > 4000, `${things}`);
+  // The rule itself: a pocket walled in on every side is not reachable, water is, and a zone without ways in is open everywhere.
+  const cells = Array.from({ length: 180 * 180 }, () => 0);
+  for (let n = 60; n <= 80; n++) for (const [x, y] of [[n, 60], [n, 80], [60, n], [80, n]]) cells[y * 180 + x] = 1;
+  cells[100 * 180 + 100] = 2;
+  const boxed = createWorldZoneTerrain({ width: 180, height: 180, terrainRuns: cells.map(value => [1, value]) }), at = tile => tile * 16 + 8;
+  const walk = worldReachable({ exits: [{ side: 'N', from: 80, to: 88 }], warps: [] }, boxed);
+  assert.deepEqual([walk(at(70), at(70)), walk(at(60), at(70)), walk(at(100), at(100)), walk(at(20), at(170))], [false, false, true, true]);
+  assert.equal(worldReachable({ exits: [{ side: 'N', from: 80, to: 88 }], warps: [{ a: [70, 70], b: [90, 90] }] }, boxed)(at(65), at(75)), true, 'a warp point opens it');
+  assert.equal(worldReachable({ exits: [], warps: [] }, boxed)(at(70), at(70)), true);
 });
 
 test('nothing starts by walking over it; the player starts it, standing there', () => {

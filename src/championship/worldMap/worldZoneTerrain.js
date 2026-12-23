@@ -27,8 +27,31 @@ export function createWorldZoneTerrain(environment) {
   const fits = (x, y, radius) => walkableAt(x, y) && walkableAt(x - radius, y) && walkableAt(x + radius, y)
     && walkableAt(x, y - radius) && walkableAt(x, y + radius);
 
+  // Which stretch of joined walkable tiles a place belongs to (-1 on blocked ground); found once, when first asked.
+  let pieces = null;
+  function pieceAtTile(tx, ty) {
+    if (valueAtTile(tx, ty) === BLOCKED) return -1;
+    if (!pieces) {
+      pieces = new Int16Array(cells.length).fill(-1);
+      const queue = new Int32Array(cells.length);
+      for (let start = 0, piece = 0; start < cells.length; start++) {
+        if (pieces[start] >= 0 || cells[start] === BLOCKED) continue;
+        let head = 0, tail = 1; queue[0] = start; pieces[start] = piece;
+        while (head < tail) {
+          const at = queue[head++], x = at % width, y = (at - x) / width;
+          for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+            if (valueAtTile(nx, ny) === BLOCKED || pieces[ny * width + nx] >= 0) continue;
+            pieces[ny * width + nx] = piece; queue[tail++] = ny * width + nx;
+          }
+        }
+        piece++;
+      }
+    }
+    return pieces[ty * width + tx];
+  }
+
   return Object.freeze({
-    width, height, cells, valueAtTile, valueAt, walkableAt, fits,
+    width, height, cells, valueAtTile, valueAt, walkableAt, fits, pieceAtTile,
     waterAt: (x, y) => valueAt(x, y) === WATER,
     speedAt: (x, y) => valueAt(x, y) === WATER ? WORLD_WATER_SPEED : 1,
     /** Move by (dx, dy), sliding along blocked ground. Returns the new position. */
@@ -57,4 +80,19 @@ export function createWorldZoneTerrain(environment) {
       return null;
     }
   });
+}
+
+/**
+ * Can a tamer walk there? Some maps have small openings closed in by rock: scenery, no way in. Returns (x, y) => boolean
+ * for a zone: the ground its exits and warp points stand on. A zone without either is open everywhere.
+ */
+export function worldReachable(zone, terrain) {
+  const open = new Set(), far = WORLD_ZONE_TILES - 1;
+  if (!terrain.pieceAtTile) return () => true;
+  const add = (tx, ty) => { const piece = terrain.pieceAtTile(tx, ty); if (piece >= 0) open.add(piece); };
+  for (const { side, from, to } of zone.exits ?? []) for (let n = from; n <= to; n++) {
+    if (side === 'N' || side === 'S') add(n, side === 'N' ? 0 : far); else add(side === 'W' ? 0 : far, n);
+  }
+  for (const warp of zone.warps ?? []) { add(...warp.a); add(...warp.b); }
+  return open.size ? (x, y) => open.has(terrain.pieceAtTile(Math.floor(x / WORLD_TILE), Math.floor(y / WORLD_TILE))) : () => true;
 }
