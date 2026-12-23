@@ -4269,7 +4269,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const roomsOpen = Boolean(online?.server) && !campaign && relayTrial;
   // Shown here as "you" when the player has no name yet; the other device is sent no name and shows its own word for a rival.
   const myTamerName = String(online?.tamerName ?? "").replace(/[\p{C}\s]+/gu, " ").trim().slice(0, 16), myRoomName = myTamerName || t("room.you");
-  let roomLink = null, onlineMatch = null, roomPanel = null, paintRoomKey = null, onlineWaitSince = 0, onlineWaitKind = null;
+  let roomLink = null, onlineMatch = null, paintRoomKey = null, onlineWaitSince = 0, onlineWaitKind = null;
   const onlineNotice = el("p", "da-online-wait"); onlineNotice.hidden = true; onlineNotice.setAttribute("role", "status");
   root.appendChild(onlineNotice);
   const inRoom = () => ["ROOM", "LOST"].includes(roomLink?.state.phase);
@@ -4318,13 +4318,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   function showRoom({ note = null, ready = false } = {}) {
     if (onlineMatch) dropOnlineMatch();
     if (!roomLink) { roomLink = createArenaRoomLink({ server: online.server }); roomLink.subscribe(hearRoom); }
-    roomPanel?.dispose();
+    leaveSelect();
+    const life = selectLife = new AbortController(); // the room page's own: its light and its listeners end with it
     root.dataset.state = "ROOM";
     roomLink.hello(myHello());
     if (ready) roomLink.ready(true);
-    roomPanel = createArenaRoomPanel({ link: roomLink, t, el, button, signal, myName: myRoomName, myTeam: relayTeamIds(partnerId, relayReserveId, relayThirdId), readPeer, portrait, partnerName, note,
+    const roomPanel = createArenaRoomPanel({ link: roomLink, t, el, button, signal: life.signal, myName: myRoomName, myTeam: relayTeamIds(partnerId, relayReserveId, relayThirdId), readPeer, portrait, partnerName, note,
       onTeam: () => { roomLink.hello(null); showSelect(); }, onLeave: () => leaveRoom() });
-    showOverlay(roomPanel.element);
+    showOverlay(roomPanel.element, life);
   }
   function paintOnlineWait(wait) {
     const now = performance.now();

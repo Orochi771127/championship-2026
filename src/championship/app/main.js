@@ -3604,6 +3604,7 @@ async function mountCurrentScreen() {
       view = createChampionshipView({
         root,
         source: {
+          speciesBody,
           getCategories: () => app.getChampionshipCategories(),
           getRun: () => app.getChampionshipRun(),
           getPartySelection:async()=>({candidates:await app.getBattlePartyCandidates(null),limit:3}),

@@ -11,7 +11,7 @@ const manifest = JSON.parse(fs.readFileSync("assets/production/temporary/vs2-hun
 test("VS2-P screens consume only the injected presentation source", () => {
   const imports = [...screens.matchAll(/^import .* from ['"]([^'"]+)['"];\r?$/gm)].map(match => match[1]);
   // locale.js only joins partner names the way the display language does.
-  assert.deepEqual(imports,["../text/locale.js","../text/uiText.js","../presentation/shopGoodsUiArt.js","../presentation/huntWeatherGlyph.js","../hunt/loadout/huntEquipmentCatalog.js","../presentation/ceremony/ceremonyRunner.js","./ui/loadingWalker.js","./ui/loadingTip.js","./ui/ambienceLayer.js","../presentation/ceremony/ceremonyScenes.js","./vs2PresentationAuthority.js",
+  assert.deepEqual(imports,["./ui/pageMotion.js","../text/locale.js","../text/uiText.js","../presentation/shopGoodsUiArt.js","../presentation/huntWeatherGlyph.js","../hunt/loadout/huntEquipmentCatalog.js","../presentation/ceremony/ceremonyRunner.js","./ui/loadingWalker.js","./ui/loadingTip.js","./ui/ambienceLayer.js","../presentation/ceremony/ceremonyScenes.js","./vs2PresentationAuthority.js",
     // Owner 2026-10-28 tactical dock: DOM gestures only; it reaches the field through the view's onDeploy.
     "./huntTacticalDock.js"],"only existing display adapters and read-only labels are imported");
   assert.doesNotMatch(screens, /import\s*\(/);

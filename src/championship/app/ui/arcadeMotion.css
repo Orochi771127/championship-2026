@@ -147,5 +147,5 @@
 .cm-page-shine > i { position: absolute; inset: -10% auto -10% 0; width: 22%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent); transform: translateX(-160%); }
 /* The partner stands on the upper edge of the card. */
 .cm-tamer-root .cm-tamer-fields, .cm-partner-root .cm-partner-detail { position: relative; }
-.cm-tamer-root .cm-tamer-partner, .cm-partner-root .cm-partner-detail > .cm-partner-runner { position: absolute; right: 0; bottom: calc(100% + 1px); z-index: 2; }
+.cm-tamer-root .cm-tamer-partner, .cm-partner-root .cm-partner-detail > .cm-partner-runner { position: absolute; right: 0; bottom: calc(100% + 1px); z-index: 2; cursor: pointer; }
 .cm-partner-root .cm-partner-detail > .cm-partner-runner { right: 10px; }

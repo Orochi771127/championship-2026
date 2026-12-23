@@ -1,3 +1,4 @@
+import { createPageMotion } from "./ui/pageMotion.js";
 import { withUiIcon } from "../presentation/uiIconArt.js";
 // 【👥 好友與馴獸師名片】 drawer (OWNER_APPROVED_ADAPTATION 2026-10-28).
 //
@@ -192,6 +193,7 @@ export function createFriendsDrawer({ service, doc = globalThis.document, onSpar
   }
   // friendshipId -> "status:direction" as last shown, and the list's shape, so a poll redraws only when something changed.
   // `reads` numbers the list reads: an answer that a later read has overtaken is dropped. `readFailed`: the status line is about a read, so the next good read takes it away.
+  const motion = createPageMotion();
   let shown = null, shape = "", owner = null, pollTimer = null, reads = 0, readFailed = false;
   const stopPoll = () => { if (pollTimer !== null) clearTimer(pollTimer); pollTimer = null; };
   const oursWaits = () => [...(shown?.values() ?? [])].includes("pending:outgoing");
@@ -218,6 +220,10 @@ export function createFriendsDrawer({ service, doc = globalThis.document, onSpar
       requests.replaceChildren(...pending.map(safeCard)); requestsHead.hidden = requests.hidden = pending.length === 0 || !pick.hidden;
       friends.replaceChildren(...(accepted.length ? accepted.map(safeCard) : [el("li", "cm-online__empty", onlineText("noFriends"))]));
     }
+    // PAGE_MOTION_20261224: the cards are thrown in on the first look; later only the card with news jumps.
+    const cards = [...(requests.children ?? []), ...(friends.children ?? [])];
+    if (!before) motion.deal(cards);
+    else { const news = joined ?? asked, at = news ? cards.find(card => card.dataset?.userId === (news.userId ?? "")) : null; if (at && news.userId) motion.hop(at); }
     shown = next; if (!hold) shape = nextShape;
     if (quiet) {
       if (joined) say(onlineText("friendAdded", { code: friendLabel(joined) }), "ok");
