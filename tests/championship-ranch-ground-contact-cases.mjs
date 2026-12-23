@@ -76,6 +76,14 @@ test('water rings, grass blades and prints; nothing off the ground; all released
   // Lava is waded in like water, with glowing rings.
   contact.begin();assert.equal(contact.update('a',{...base,kind:'lava'}),RANCH_WADING.lava);contact.end();
   assert.equal(contact.diagnostics().ripples,2);assert.ok(scene.children.some(o=>o.visible&&o.material.color.getHex()===RANCH_WADING.lava.ring));
+  // The rings stand round the body on its waterline, over the measured lower body, not round the feet under it.
+  contact.begin();contact.update('a',{...base,kind:'water',bodyHeight:30,lowerX:3});contact.end();
+  const rings=scene.children.filter(o=>o.visible&&o.renderOrder===2);assert.equal(rings.length,2);
+  for(const ring of rings){
+    const p=ring.geometry.attributes.position,at=[0,1,2,3].map(i=>ranchWorldToNative({x:p.getX(i),y:0,z:p.getZ(i)}));
+    const x=at.reduce((n,v)=>n+v.x,0)/4,y=at.reduce((n,v)=>n+v.y,0)/4;
+    assert.ok(Math.abs(x-103)<0.01&&Math.abs(y-(80-ranchWaterlinePx(30)))<0.01,`ring at ${x}, ${y}`);
+  }
   // A partner that left loses its layers; dispose leaves nothing in the scene.
   contact.begin();contact.update('a',{...base,kind:'water'});contact.end(new Set(['a']));
   assert.equal(contact.diagnostics().partners,1);

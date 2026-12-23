@@ -164,7 +164,7 @@ export function createBatchedActorLayer({ THREE, scene, map, light = null, capac
      * drawn in (a rendered 3D prop), so the ground's colour does not tint its lower part. flat: lay the picture
      * on the ground instead of standing it up (quad in world px round worldX/worldY): a decal such as a spring,
      * which bodies on it draw over. sink: px the drawing stands lower than its ground point (deep water). waterline: px over the ground point up to which the body is under water, 0 for none; deep: 0..1, how far it is in deep water (darker under the line);
-     * ripple: {radiusX, radiusY, alpha} or null. Both only on a layer made with `water`.
+     * ripple: {radiusX, radiusY, alpha} or null, round the body on its waterline. Both only on a layer made with `water`.
      */
     add({ texture, quad, worldX, worldY, worldZ = 0, groundHeight = 0, alpha = 1, color = 0xffffff, shadow = null, groundTint = true, flat = false, sink = 0, waterline = 0, deep = 0, ripple = null }) {
       if (disposed) return;
@@ -172,7 +172,7 @@ export function createBatchedActorLayer({ THREE, scene, map, light = null, capac
         const at = ringCount++ * 4, { position: p, uv, color: c } = rings.set;
         for (let i = 0; i < 4; i++) {
           const right = i > 1, low = i === 1 || i === 2;
-          const point = map.ground(worldX + (right ? ripple.radiusX : -ripple.radiusX), worldY + (low ? ripple.radiusY : -ripple.radiusY), groundHeight + 0.004);
+          const point = map.ground(worldX + (right ? ripple.radiusX : -ripple.radiusX), worldY - waterline + (low ? ripple.radiusY : -ripple.radiusY), groundHeight + 0.004);
           p.setXYZ(at + i, point[0], point[1], point[2]); uv.setXY(at + i, right ? 1 : 0, low ? 1 : 0); c.setXYZW(at + i, 0.91, 0.965, 1, ripple.alpha * alpha);
         }
       }
