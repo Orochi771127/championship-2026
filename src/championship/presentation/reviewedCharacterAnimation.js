@@ -180,7 +180,7 @@ export function reviewedDirection(x,y,previous='D') {
 
 // Event ids are scoped to this actor. Duplicated releases cannot restart an
 // animation, and a release from an older cast cannot replace a newer cast.
-export function createReviewedArenaPlayback(document,{reducedMotion=false,nativeFallback=true}={}) {
+export function createReviewedArenaPlayback(document,{reducedMotion=false,nativeFallback=true,flightArt=null}={}) {
   const terminalClip=reviewedArenaKoClip(document);
   // A supplied Arena faint timeline is a separate source contract from the
   // legacy approval for reusing one General down pose. Only explicit source
@@ -247,8 +247,8 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
     },
     // 3v3 trial: a combo's next swing replays the attack from its release key (each claw strike reads as a swing).
     restrike(time, actionId = cast?.id) {if(cast && cast.id === actionId && cast.releasedAt !== null && Number.isFinite(time)){cast.releasedAt=time;cast.finishedAt=null;}},
-    reset() {cast=null;lastId=-1;stateKey=null;ko=false;koStarted=null;hurtStarted=null;wasHurt=false;movePhaseMs=0;lastTime=null;},
-    sample({time,hp,vx=0,vy=0,facing=1,hit=false,attack=false,castId=null,sourceCastId=null,angle=null,moveRate=1,victory=false,hold=false,completeMove=false,hitTime=null,sustainActionId=null,frontGesture=null}) {
+    reset() {flightArt?.reset();cast=null;lastId=-1;stateKey=null;ko=false;koStarted=null;hurtStarted=null;wasHurt=false;movePhaseMs=0;lastTime=null;},
+    sample({time,hp,vx=0,vy=0,facing=1,hit=false,attack=false,castId=null,sourceCastId=null,angle=null,moveRate=1,victory=false,hold=false,completeMove=false,hitTime=null,sustainActionId=null,frontGesture=null,flight=null}) {
       if(!Number.isFinite(time))throw Error('REVIEWED_ARENA_TIME');
       const dt=lastTime===null?0:Math.max(0,time-lastTime);lastTime=time;
       if(hp<=0){if(!ko)koStarted=time;ko=true;cast=null;}
@@ -342,6 +342,9 @@ export function createReviewedArenaPlayback(document,{reducedMotion=false,native
           &&reviewedArenaClip(document,'idle',direction)?'idle':'move';
         if(action==='idle')holdFirst=false;
       }
+      // In the air (wingFlightArt.js) its own wing-beating drawings stand in for the walk and the standing pose.
+      const flying=flight&&flightArt&&!cast&&action!=='hurt'?flightArt.sample(flight,direction,time,reducedMotion):null;
+      if(flying){stateKey=null;return {...flying,direction,actionId:null,release:null};}
       const key=action+'/'+direction;
       if(stateKey!==key){stateKey=key;start=time;movePhaseMs=0;}
       else if(action==='move')movePhaseMs+=dt*1000*(Number.isFinite(moveRate)&&moveRate>0?moveRate:1);
