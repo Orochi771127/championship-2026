@@ -7,6 +7,8 @@ import {fetchVerified} from '../src/championship/presentation/verifiedFetch.js';
 import {readPublicHudManifest} from '../src/championship/presentation/publicHudManifestCache.js';
 import {loadPublicRenderDescriptor,publicRenderId} from '../src/championship/presentation/publicRenderDescriptors.js';
 import {fetchPublicMetadataResponse,publicMetadataPath,PUBLIC_METADATA_ROLES} from '../src/championship/presentation/publicMetadata.js';
+import {loadPublicCharacterRoster} from '../src/championship/presentation/publicCharacterRoster.js';
+import {PUBLIC_CHARACTER_DATA,publicCharacterConfig} from '../src/championship/presentation/publicCharacterCatalog.js';
 import {publicRuntimeAsset} from '../src/championship/presentation/publicRuntimeAssets.js';
 
 const sha=text=>createHash('sha256').update(text).digest('hex');
@@ -73,13 +75,50 @@ test('HUD, metadata and render files heal from an old copy and still fail when w
   assert.equal(render.calls[1].cache,'reload');
 });
 
-test('no loader that knows a hash reads its file past the shared helper',()=>{
-  const dir='src/championship/presentation/';
-  for(const file of ['ranchThreeScene.js','acceptedDatabasePortraits.js','completedOriginalCharacters.js','dataArena/dataArenaRoster.js','juicy/spriteMotionPlayer.js',
-    'pixiCharacterRuntimeBundle.js','publicHudManifestCache.js','publicMetadata.js','publicRenderDescriptors.js','reviewedCharacterLoader.js','reviewedSelection.js'])
-    assert.match(fs.readFileSync(dir+file,'utf8'),/await fetchVerified\(|=>fetchVerified\(/,file);
+test('a dropped line on the second fetch leaves the first verdict, leaving the scene does not',async()=>{
+  let calls=0;const drop=async()=>{if(++calls>1)throw new TypeError('fetch failed');return new Response(OLD);};
+  assert.equal((await fetchVerified(drop,sha(NEW))).hash,sha(OLD));assert.equal(calls,2);
+  const stop=new AbortController();calls=0;
+  await assert.rejects(fetchVerified(async()=>{if(++calls>1){stop.abort();throw stop.signal.reason;}return new Response(OLD);},sha(NEW),{signal:stop.signal}),{name:'AbortError'});
+});
+
+test('the character roster heals from an old runtime file, and still names a file that is wrong twice',async()=>{
+  const config=publicCharacterConfig('species-001')??PUBLIC_CHARACTER_DATA.characters[0],seen=[];
+  // Only the first fetch and its check are of interest: after them the roster asks for pictures, which this server has not.
+  const run=async first=>{seen.length=0;const fetchImpl=async(url,init)=>{if(!String(url).endsWith(config.runtimePath))return new Response('',{status:404});
+      seen.push(init.cache);return new Response(seen.length===1||first==='always'?OLD:fs.readFileSync(config.runtimePath,'utf8'));};
+    const roster=await loadPublicCharacterRoster({PIXI:{Assets:{load:async()=>{throw Error('NO_PICTURES');}}},speciesIds:[config.speciesId],fetchImpl},'https://example.test/').catch(error=>({getDiagnostics:()=>({error:error.message})}));
+    return JSON.stringify(roster.getDiagnostics());};
+  assert.doesNotMatch(await run('once'),/PUBLIC_CHARACTER_RUNTIME_HASH/);assert.deepEqual(seen,[undefined,'reload']);
+  assert.match(await run('always'),/PUBLIC_CHARACTER_RUNTIME_HASH/);assert.deepEqual(seen,[undefined,'reload']);
+});
+
+// Every file under src that computes a hash itself, with the reason why it does not go through the helper.
+const OWN_HASH={
+  'app/ranchTitlePreload.js':'a wrong file only skips the preload',
+  'online/cloudSaveEnvelope.js':'the save, not a fetched file',
+  'presentation/characterOriginGeometry.js':'checks parsed data',
+  'presentation/publicCharacterRoster.js':'checks motion and geometry inside a file that was already checked',
+  'presentation/publicMapRequests.js':'hunt maps: changed together with them',
+  'presentation/ranchContactHeight.js':'export without a user',
+  'presentation/ranchPhysicalSupport.js':'checks text the ranch fetched through the helper',
+  'presentation/reviewedCharacterLoader.js':'pictures are named by their hash',
+  'presentation/verifiedFetch.js':'the helper',
+  'presentation/vs2/huntThree/createHuntThreeMap.mjs':'hunt maps: changed together with them',
+  'presentation/vs2/huntThree/externalMapAssets.mjs':'hunt maps: changed together with them'};
+test('a loader that knows a hash uses the shared helper, and every use passes the second fetch its options',()=>{
+  const root='src/championship/';let uses=0;
+  for(const name of fs.readdirSync(root,{recursive:true})){
+    const file=String(name).replaceAll('\\','/');if(!/\.m?js$/.test(file))continue;
+    const source=fs.readFileSync(root+file,'utf8');
+    if(/subtle\??\.digest/.test(source))assert.ok(OWN_HASH[file],file+' hashes a file by itself: use fetchVerified, or say here why not');
+    if(file==='presentation/verifiedFetch.js')continue;
+    for(const use of source.matchAll(/fetchVerified\((?!\*)([^\n]*)/g)){
+      uses++;const call=use[1].startsWith('getDonor')?source.match(/getDonor=([^\n]*)/)[1]:use[1];
+      assert.match(call,/^options ?=>.*(\.\.\.options|options\.cache\?options)/,file+': '+use[0].slice(0,90));
+    }
+  }
+  assert.ok(uses>=14,'uses found: '+uses);
   // The cage list and the walk table have no hash of their own: the browser must ask whether its copy is still the newest.
-  const ranch=fs.readFileSync(dir+'ranchThreeScene.js','utf8');
-  assert.match(ranch,/fetch\(MANIFEST, \{ signal, cache: 'no-cache' \}\)/);
-  assert.match(ranch,/walk-surfaces\.json',\{signal,cache:'no-cache'\}/);
+  assert.match(fs.readFileSync(root+'presentation/ranchThreeScene.js','utf8'),/\[MANIFEST, '[^']*walk-surfaces\.json'\]\s*\.map\(file => retryingFetch\(file, \{ signal, cache: 'no-cache' \}\)\)/);
 });

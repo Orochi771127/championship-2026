@@ -31,6 +31,7 @@ import { stepSceneryReveal, createRanchEquipmentCutaway, createRanchGroundContac
 import { cageHd2dThemes } from './cageHd2dEnhancer.js';
 import { createSunShade, easeShade, SUN_SHADE } from './grounding/sunShade.js';
 import { fetchVerified } from './verifiedFetch.js';
+import { retryingFetch } from './assetRetry.js';
 
 const MANIFEST = 'assets/production/cage/three-20261021/manifest.json';
 const right = new THREE.Vector3(Math.SQRT1_2, 0, -Math.SQRT1_2);
@@ -57,10 +58,10 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
   const verifiedSupport=new Map(),supportPlacements=[];
   let supportOwnerResolver=null;
   // These two name no hash of their own: the browser asks the server whether its copy is still the newest.
-  const response = await fetch(MANIFEST, { signal, cache: 'no-cache' });
+  const [response, surfaceResponse] = await Promise.all([MANIFEST, 'assets/production/cage/three-20261021/walk-surfaces.json']
+    .map(file => retryingFetch(file, { signal, cache: 'no-cache' })));
   if (!response.ok) throw Error(`RANCH_3D_MANIFEST_HTTP_${response.status}`);
   const manifest = await response.json(), specs = new Map(manifest.fields.map(f => [f.fieldId, f]));
-  const surfaceResponse=await fetch('assets/production/cage/three-20261021/walk-surfaces.json',{signal,cache:'no-cache'});
   if(!surfaceResponse.ok)throw Error('RANCH_3D_WALK_SURFACES_REQUIRED');
   const walkSurfaces=await surfaceResponse.json();
   const missing = [...new Set(placements.map(p => p.fieldId))].filter(id => !specs.has(id));

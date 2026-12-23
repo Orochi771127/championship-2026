@@ -1,4 +1,5 @@
 import {retryingFetch} from './assetRetry.js';
+import { fetchVerified } from './verifiedFetch.js';
 import {getPublicReviewedRaisingContactArt} from './vs2/huntContactShadow.js';
 import {PUBLIC_CHARACTER_DATA as catalog,PUBLIC_CHARACTER_CATALOG} from './publicCharacterCatalog.js';
 export {publicCharacterConfig,publicCharacterConfigs} from './publicCharacterCatalog.js';
@@ -42,9 +43,9 @@ export async function loadPublicCharacterRoster({PIXI,speciesIds,sides=['main'],
    const config=fromUrl.get(args.runtimeUrl);if(!config)throw Error('PUBLIC_CHARACTER_IDENTITY');
    const packed=battleAtlas&&config.battleRuntimePath;
    const file=packed?config.battleRuntimePath:config.runtimePath,expected=packed?config.battleRuntimeSha256:config.runtimeSha256;
-   const runtimeUrl=characterAssetUrl(file,baseUrl),response=await fetchImpl(runtimeUrl,{signal});
+   const runtimeUrl=characterAssetUrl(file,baseUrl),{response,body:text,hash:actual}=await fetchVerified(options=>fetchImpl(runtimeUrl,{signal,...options}),expected,{signal});
    if(!response.ok)throw Error('PUBLIC_CHARACTER_HTTP_'+response.status);
-   const text=await response.text();if(await hash(text)!==expected)throw Error('PUBLIC_CHARACTER_RUNTIME_HASH');
+   if(actual!==expected)throw Error('PUBLIC_CHARACTER_RUNTIME_HASH');
    const runtime=JSON.parse(text);await validatePublicCharacterRender(runtime,config);
    const reviewedSpecies=reviewedSpeciesForEntity(config,catalog.speciesBindings,baseUrl);
    // A replaced original keeps only its timing/geometry; its atlas pages are never fetched.

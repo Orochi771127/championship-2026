@@ -18,6 +18,11 @@ export async function fetchVerified(get, sha256, { as = 'text', signal = null, s
   const first = await read({});
   if (!first.response.ok || first.hash === null || first.hash === sha256) return first;
   signal?.throwIfAborted();
-  const second = await read({ cache: 'reload' });
-  return second.response.ok ? second : first;
+  try {
+    const second = await read({ cache: 'reload' });
+    return second.response.ok ? second : first;
+  } catch (error) {
+    if (signal?.aborted || error?.name === 'AbortError') throw error;
+    return first;   // the line dropped: what is known is still that the first file was wrong
+  }
 }
