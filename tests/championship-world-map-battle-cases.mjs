@@ -43,10 +43,11 @@ test('a partner fights with its own 3v3 kit; the arena profile and power scale i
   // Reaches shrink to a field; a 3v3 arena is wider than what a phone shows of a zone.
   const shot = kit.moves.find(move => move.shape === 'SHOT');
   assert.ok(Math.abs(shot.range - relayMove(shot.id).range * R.arenaDistance) < 1e-6);
-  assert.equal(kit.stats.maxHp, Math.round(135 * R.partner.hpScale));
+  const baseHp = worldRosterEntry('species-035').hp;
+  assert.equal(kit.stats.maxHp, Math.round(baseHp * R.partner.hpScale));
   const raised = { stage: 1.1, life: 1.1 * 1.25, melee: 1.1 * 1.25, ranged: 1.1, guard: 1.2, speed: 1.08, energy: 1.15 };
   const strong = resolveWorldPartner({ speciesId: 'species-035', profile: raised, power: 1.2 });
-  assert.equal(strong.stats.maxHp, Math.round(135 * R.partner.hpScale * raised.life * 1.2));
+  assert.equal(strong.stats.maxHp, Math.round(baseHp * R.partner.hpScale * raised.life * 1.2));
   assert.ok(Math.abs(strong.stats.melee - raised.melee * 1.2) < 1e-9);
   assert.equal(strong.stats.guard, 1.2);
   assert.equal(resolveWorldPartner({ speciesId: 'species-035', profile: arenaPartnerProfile({ fields: null, generation: 3 }) }).stats.maxHp, kit.stats.maxHp);
