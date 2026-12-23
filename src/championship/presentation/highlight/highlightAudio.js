@@ -1,7 +1,8 @@
-// Synthesized cues for the important-highlight template.
+// Cues for the important-highlight template.
 //
-// Every sound is made here from oscillators and a short noise buffer: no
-// sample files, nothing decoded from the original. One small graph per run.
+// Each cue plays its recording from the sample bank (LAYERED_SFX_R3); the
+// oscillator voices here stand in for one that could not load. Nothing is
+// decoded from the original. One small graph per run.
 // If the browser has not allowed audio yet (no user gesture on this page),
 // the cues are silent rather than queued.
 //
@@ -33,16 +34,18 @@ export function createHighlightAudio({ AudioContextClass = globalThis.AudioConte
   limiter.connect(ownsContext ? context.destination : output.destination);
   if (context.state === "suspended") void context.resume().catch(() => {});
 
+  // The recordings carry their own loudness and go past the synthesized voices' level and compressor.
+  const sampleOutput = { context, destination: ownsContext ? context.destination : output.destination };
   const voices = new Set();
   const sampleHandles = new Set();
   let played = 0, skipped = 0, disposed = false;
   const live = () => !disposed && context.state === "running";
-  if (live()) primeGameSfxGroup("highlight", { context, destination: master });
+  if (live()) primeGameSfxGroup("highlight", sampleOutput);
 
-  function playSampleCue(key, { gain: sampleGain = 0.95, playbackRate = 1 } = {}) {
-    primeGameSfxGroup("highlight", { context, destination: master });
+  function playSampleCue(key, { gain: sampleGain = 1, playbackRate = 1 } = {}) {
+    primeGameSfxGroup("highlight", sampleOutput);
     let handle = null;
-    handle = playGameSfxSample("highlight", key, { context, destination: master }, {
+    handle = playGameSfxSample("highlight", key, sampleOutput, {
       gain: sampleGain,
       playbackRate,
       onStop: () => { if (handle) sampleHandles.delete(handle); }
@@ -104,13 +107,16 @@ export function createHighlightAudio({ AudioContextClass = globalThis.AudioConte
 
   const cues = {
     // PREPARE: a low swell that settles the room.
-    prepare(ms = 420) { tone({ type: "sine", freq: 110, to: 98, duration: Math.max(0.25, ms / 1000 + 0.3), peak: 0.32, attack: ms / 1000 * 0.8 }); },
+    prepare(ms = 420) { if (!playSampleCue("prepare")) tone({ type: "sine", freq: 110, to: 98, duration: Math.max(0.25, ms / 1000 + 0.3), peak: 0.32, attack: ms / 1000 * 0.8 }); },
     // BUILD: one rising note per stair mark.
-    step(index = 0) { tone({ type: "triangle", freq: STEP_NOTES[Math.min(STEP_NOTES.length - 1, Math.max(0, index))], duration: 0.22, peak: 0.42 }); },
+    step(index = 0) {
+      const freq = STEP_NOTES[Math.min(STEP_NOTES.length - 1, Math.max(0, index))];
+      if (!playSampleCue("step", { playbackRate: freq / STEP_NOTES[0] })) tone({ type: "triangle", freq, duration: 0.22, peak: 0.42 });
+    },
     // CHARGE: a filtered saw sweeping up for exactly the charge time.
     charge(ms = 800) {
       const rate = Math.max(0.75, Math.min(1.35, 800 / Math.max(250, ms)));
-      if (playSampleCue("charge", { gain: 0.9, playbackRate: rate })) return;
+      if (playSampleCue("charge", { playbackRate: rate })) return;
       const seconds = ms / 1000;
       const lowpass = context.createBiquadFilter();
       lowpass.type = "lowpass";
@@ -122,16 +128,16 @@ export function createHighlightAudio({ AudioContextClass = globalThis.AudioConte
     },
     // BURST: a bright chord over a noise hit.
     burst() {
-      if (playSampleCue("burst", { gain: 1.0 })) return;
+      if (playSampleCue("burst")) return;
       noise({ duration: 0.45, peak: 0.5, cutoff: 5200 });
       for (const [freq, peak] of [[NOTES.C5, 0.34], [NOTES.E5, 0.28], [NOTES.G5, 0.26], [NOTES.C6, 0.2]]) {
         tone({ type: "triangle", freq, duration: 0.95, peak, attack: 0.008 });
       }
     },
     // REVEAL: a short tick per counted step, and the landing chime at the end.
-    tick() { tone({ type: "square", freq: 1320, duration: 0.035, peak: 0.08, attack: 0.002 }); },
+    tick() { if (!playSampleCue("tick")) tone({ type: "square", freq: 1320, duration: 0.035, peak: 0.08, attack: 0.002 }); },
     settle() {
-      if (playSampleCue("settle", { gain: 0.92 })) return;
+      if (playSampleCue("settle")) return;
       tone({ type: "sine", freq: NOTES.C6, duration: 0.5, peak: 0.3 });
       tone({ type: "sine", freq: NOTES.G6, duration: 0.7, peak: 0.22 });
     }

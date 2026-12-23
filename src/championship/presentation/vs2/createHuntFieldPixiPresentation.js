@@ -120,7 +120,7 @@ export function createHuntSoundObserver(play) {
   return tools => {
     if (!tools) { previous = null; return; }
     if (previous && tools.frame != null && tools.frame === previous.frame) return;
-    const now = { frame: tools.frame, bait: 0, armed: 0, burst: false, trap: false,
+    const now = { frame: tools.frame, bait: 0, armed: 0, burst: false, trap: false, wire: 0, wireHits: 0, shot: 0, struck: false,
       rope: tools.rope?.wildId, loop: tools.closure?.serial, notice: tools.notice };
     for (const object of tools.objects ?? []) {
       switch (object.kind) {
@@ -131,6 +131,16 @@ export function createHuntSoundObserver(play) {
           break;
         case 'CAPTURE_TRAP': now.armed++; now.trap ||= object.triggered; break;
         case 'TOOL_BURST': case 'FLASH': now.burst = true; break;
+        // A stretched wire counts down; a new one starts again from the top.
+        case 'WIRE':
+          if (object.state === 5) now.wire = Math.max(now.wire, object.remaining ?? 0);
+          if (object.hit) now.wireHits++;
+          break;
+        // An impact counts down; the newest is the longest. Counting rounds would miss a shot the talent gave back.
+        case 'SHOT_IMPACT':
+          if (object.remaining > now.shot) { now.shot = object.remaining; now.struck = Boolean(object.hit); }
+          else if (object.remaining === now.shot) now.struck ||= Boolean(object.hit);
+          break;
       }
     }
     const last = previous;
@@ -138,10 +148,16 @@ export function createHuntSoundObserver(play) {
     if (!last) { play('hunt-prime'); return; }
     if (now.burst && !last.burst) play('detonate');
     else if (now.trap && !last.trap) play('trap');
-    else if (now.armed > last.armed) play('arm');
+    else if (now.armed > last.armed || now.wire > last.wire) play('arm');
+    // On a slow screen a fast gun's next impact can stand just where the last one stood, so the ticks passed count.
+    // One less than the frames: the field may be painted in the middle of a tick, before the impacts count down.
+    const fired = now.shot > Math.max(0, last.shot - Math.max(0, now.frame - last.frame - 1 || 0));
+    if (fired) play('shot');
+    if (fired && now.struck || now.wireHits > last.wireHits) play('struck');
     if (now.bait > last.bait) play('bait');
     if (now.rope && now.rope !== last.rope) play('pull');
-    else if (now.loop != null && now.loop !== last.loop && tools.closure.caught > 0) play('lasso');
+    // A drawn loop is thrown and tightens at once; whom it holds is known only when it is tight (caught: null).
+    else if (now.loop != null && now.loop !== last.loop && tools.closure.caught !== 0) play('lasso');
     if (now.notice === 'BLOCKED_TERRAIN' && last.notice !== now.notice) play('blocked');
   };
 }

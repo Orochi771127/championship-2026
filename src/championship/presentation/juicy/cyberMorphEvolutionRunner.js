@@ -41,7 +41,8 @@ import { withGameIcon } from "../uiIconArt.js";
 import glyphManifest from "../../../../assets/production/public-runtime/evolution-glyphs.v1.json" with { type: "json" };
 import { EVOLUTION_STREAM_WORDS } from "../../text/evolutionPresentationText.js";
 import { speciesTaxonomy } from "../../contracts/speciesTaxonomy.js";
-import { ceremonyEnvironment, playCeremonySound } from "../ceremony/ceremonyRunner.js";
+import { ceremonyAudioOutput, ceremonyEnvironment, playCeremonySound } from "../ceremony/ceremonyRunner.js";
+import { primeGameSfxGroup } from "../gameSfxSampleBank.js";
 import { flashScale } from "../presentationPreferences.js";
 import { juicyText } from "../../text/juicyShowcaseText.js";
 import { juicyNode, juicyPaletteCss } from "./juicyArt.js";
@@ -57,7 +58,7 @@ export const CYBER_MORPH_SWAPS = Object.freeze([1000, 1250, 1480, 1690, 1880, 20
 // the forms swap (photosensitivity limit).
 export const CYBER_MORPH_POLARITY = Object.freeze([[1000, "white"], [1360, "black"], [1680, "white"], [1960, "black"], [2200, "white"],
   [2390, "black"], [2520, "white"]].map(Object.freeze));
-// When each cue starts. The morph cue breaks 740 ms in, which is the burst;
+// When each cue starts. The rise lasts until the burst. The morph cue breaks 740 ms in, which is the burst;
 // its four notes before that fall on the last swaps.
 export const CYBER_MORPH_SOUND = Object.freeze({ charge: 860, morph: 1860, revert: 2600 });
 const ORBIT = Object.freeze({ full: 5, saver: 0, reduced: 0 });
@@ -829,7 +830,8 @@ export function playCyberMorphEvolution({ host, from, to, statsDiff = null, trai
     forms.from.sprite?.suspend();
   }
   if (moves) {
-    beats.push(beatAt(CYBER_MORPH_SOUND.charge, () => { sounds.push(playCeremonySound("gate", doc)); }),
+    primeGameSfxGroup("ceremony", ceremonyAudioOutput(), { keys: ["rise", revert ? "revert" : "morph"] });
+    beats.push(beatAt(CYBER_MORPH_SOUND.charge, () => { sounds.push(playCeremonySound("rise", doc)); }),
       beatAt(revert ? CYBER_MORPH_SOUND.revert : CYBER_MORPH_SOUND.morph, () => { sounds.push(playCeremonySound(revert ? "revert" : "morph", doc)); }),
       beatAt(T.stage1, () => { welcome(); for (const run of laneRuns) run?.updatePlaybackRate?.(2.2); }),
       beatAt(T.stage2 + 40, calm),

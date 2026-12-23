@@ -9050,39 +9050,6 @@
     "assets/production/original-battle-sfx-r2/ff19.wav",
     "assets/production/original-battle-sfx-r2/ff1a.wav",
     "assets/production/original-battle-sfx-r2/ff1b.wav",
-    "assets/production/original-opening-sfx-r1/change.wav",
-    "assets/production/original-opening-sfx-r1/crowd-chant.wav",
-    "assets/production/original-opening-sfx-r1/crowd-win.wav",
-    "assets/production/original-opening-sfx-r1/glow.wav",
-    "assets/production/original-opening-sfx-r1/knock-egg.wav",
-    "assets/production/original-opening-sfx-r1/knock-palm.wav",
-    "assets/production/original-opening-sfx-r1/mail-ding.wav",
-    "assets/production/original-opening-sfx-r1/noise-wipe.wav",
-    "assets/production/original-opening-sfx-r1/phone-ring.wav",
-    "assets/production/original-opening-sfx-r1/pick-up.wav",
-    "assets/production/original-opening-sfx-r1/replay-hit.wav",
-    "assets/production/original-opening-sfx-r1/shell-tap.wav",
-    "assets/production/original-opening-sfx-r1/world-born.wav",
-    "assets/production/original-opening-sfx-r1/world-gather.wav",
-    "assets/production/original-field-sfx-r1/arm.wav",
-    "assets/production/original-field-sfx-r1/bait.wav",
-    "assets/production/original-field-sfx-r1/bandage.wav",
-    "assets/production/original-field-sfx-r1/bite.wav",
-    "assets/production/original-field-sfx-r1/cocoonCrack.wav",
-    "assets/production/original-field-sfx-r1/cocoonSpread.wav",
-    "assets/production/original-field-sfx-r1/crunch.wav",
-    "assets/production/original-field-sfx-r1/egg-tap.wav",
-    "assets/production/original-field-sfx-r1/feed.wav",
-    "assets/production/original-field-sfx-r1/hatch.wav",
-    "assets/production/original-field-sfx-r1/lasso.wav",
-    "assets/production/original-field-sfx-r1/protein.wav",
-    "assets/production/original-field-sfx-r1/pull.wav",
-    "assets/production/original-field-sfx-r1/sleep.wav",
-    "assets/production/original-field-sfx-r1/stroke.wav",
-    "assets/production/original-field-sfx-r1/sweep.wav",
-    "assets/production/original-field-sfx-r1/training.wav",
-    "assets/production/original-field-sfx-r1/trap.wav",
-    "assets/production/original-field-sfx-r1/treatment.wav",
     "assets/production/original-game-sfx-r2/arena-elements/act-beam_charge.wav",
     "assets/production/original-game-sfx-r2/arena-elements/act-dash.wav",
     "assets/production/original-game-sfx-r2/arena-elements/act-guard_break.wav",
@@ -9097,47 +9064,6 @@
     "assets/production/original-game-sfx-r2/arena-elements/el-water.wav",
     "assets/production/original-game-sfx-r2/arena-elements/el-wind.wav",
     "assets/production/original-game-sfx-r2/arena-elements/el-wood.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/ceremony-capture.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/ceremony-cocoon.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/ceremony-cutin.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/ceremony-evolve.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/ceremony-gate.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/ceremony-medal.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/ceremony-morph.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/ceremony-revert.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/ceremony-reward.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/ceremony-versus.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/highlight-burst.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/highlight-charge.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/highlight-settle.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/story-bond.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/story-choice.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/story-clear.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/story-discover.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/story-step.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/story-talk.wav",
-    "assets/production/original-game-sfx-r2/ceremony-story/story-warning.wav",
-    "assets/production/original-game-sfx-r2/ui/close.wav",
-    "assets/production/original-game-sfx-r2/ui/damage.wav",
-    "assets/production/original-game-sfx-r2/ui/denied.wav",
-    "assets/production/original-game-sfx-r2/ui/gacha-card.wav",
-    "assets/production/original-game-sfx-r2/ui/gacha-crack.wav",
-    "assets/production/original-game-sfx-r2/ui/gacha-crank.wav",
-    "assets/production/original-game-sfx-r2/ui/gacha-drop.wav",
-    "assets/production/original-game-sfx-r2/ui/gacha-rattle.wav",
-    "assets/production/original-game-sfx-r2/ui/gacha-slot.wav",
-    "assets/production/original-game-sfx-r2/ui/gacha-smelt.wav",
-    "assets/production/original-game-sfx-r2/ui/gacha-tumble.wav",
-    "assets/production/original-game-sfx-r2/ui/gacha-use.wav",
-    "assets/production/original-game-sfx-r2/ui/levelup.wav",
-    "assets/production/original-game-sfx-r2/ui/open.wav",
-    "assets/production/original-game-sfx-r2/ui/purchase.wav",
-    "assets/production/original-game-sfx-r2/ui/shutter.wav",
-    "assets/production/original-game-sfx-r2/ui/snap.wav",
-    "assets/production/original-game-sfx-r2/ui/sparkle.wav",
-    "assets/production/original-game-sfx-r2/ui/tap.wav",
-    "assets/production/original-game-sfx-r2/ui/toggle.wav",
-    "assets/production/original-game-sfx-r2/ui/unsnap.wav",
     "assets/production/original-music-r1/bgm_central_radiant_core.mp3",
     "assets/production/original-music-r1/bgm_eastern_mystic_mountains.mp3",
     "assets/production/original-music-r1/bgm_ethereal_moon_lakefront.mp3",
@@ -14813,7 +14739,263 @@
     "assets/production/gate/world-r1-20261223/surface.webp",
     "assets/production/gate/world-r1-20261223/sky.webp",
     "assets/production/gate/world-r1-20261223/veil.webp",
-    "assets/production/gate/world-r1-20261223/models.glb"
+    "assets/production/gate/world-r1-20261223/models.glb",
+    "assets/production/original-game-sfx-r3/ui/tap_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/tap_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/tap_c.mp3",
+    "assets/production/original-game-sfx-r3/ui/back_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/back_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/back_c.mp3",
+    "assets/production/original-game-sfx-r3/ui/toggle_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/toggle_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/toggle_c.mp3",
+    "assets/production/original-game-sfx-r3/ui/open_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/open_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/open_c.mp3",
+    "assets/production/original-game-sfx-r3/ui/purchase_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/purchase_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/purchase_c.mp3",
+    "assets/production/original-game-sfx-r3/ui/denied_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/denied_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/denied_c.mp3",
+    "assets/production/original-game-sfx-r3/ui/notice_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/notice_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/notice_c.mp3",
+    "assets/production/original-game-sfx-r3/ui/card_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/card_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/card_c.mp3",
+    "assets/production/original-game-sfx-r3/ui/levelup_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/hover_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/hover_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/hover_c.mp3",
+    "assets/production/original-game-sfx-r3/ui/chirp_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/chirp_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/chirp_c.mp3",
+    "assets/production/original-game-sfx-r3/ui/snap_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/snap_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/snap_c.mp3",
+    "assets/production/original-game-sfx-r3/ui/unsnap_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/unsnap_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/unsnap_c.mp3",
+    "assets/production/original-game-sfx-r3/ui/hit_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/hit_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/hit_c.mp3",
+    "assets/production/original-game-sfx-r3/ui/damage_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/damage_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/damage_c.mp3",
+    "assets/production/original-game-sfx-r3/ui/burst_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/burst_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/danger_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/danger_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/curse_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/curse_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/shutter_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/shutter_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/sparkle_a.mp3",
+    "assets/production/original-game-sfx-r3/ui/sparkle_b.mp3",
+    "assets/production/original-game-sfx-r3/ui/sparkle_c.mp3",
+    "assets/production/original-game-sfx-r3/gacha/ratchet_a.mp3",
+    "assets/production/original-game-sfx-r3/gacha/ratchet_b.mp3",
+    "assets/production/original-game-sfx-r3/gacha/ratchet_c.mp3",
+    "assets/production/original-game-sfx-r3/gacha/ratchet_d.mp3",
+    "assets/production/original-game-sfx-r3/gacha/clunk_a.mp3",
+    "assets/production/original-game-sfx-r3/gacha/clunk_b.mp3",
+    "assets/production/original-game-sfx-r3/gacha/drop_a.mp3",
+    "assets/production/original-game-sfx-r3/gacha/drop_b.mp3",
+    "assets/production/original-game-sfx-r3/gacha/drop_c.mp3",
+    "assets/production/original-game-sfx-r3/gacha/tumble_a.mp3",
+    "assets/production/original-game-sfx-r3/gacha/tumble_b.mp3",
+    "assets/production/original-game-sfx-r3/gacha/rattle_a.mp3",
+    "assets/production/original-game-sfx-r3/gacha/rattle_b.mp3",
+    "assets/production/original-game-sfx-r3/gacha/rattle_c.mp3",
+    "assets/production/original-game-sfx-r3/gacha/rise_a.mp3",
+    "assets/production/original-game-sfx-r3/gacha/crack_a.mp3",
+    "assets/production/original-game-sfx-r3/gacha/crack_b.mp3",
+    "assets/production/original-game-sfx-r3/gacha/crack_c.mp3",
+    "assets/production/original-game-sfx-r3/gacha/jackpot_a.mp3",
+    "assets/production/original-game-sfx-r3/gacha/jackpot_b.mp3",
+    "assets/production/original-game-sfx-r3/gacha/slap_a.mp3",
+    "assets/production/original-game-sfx-r3/gacha/slap_b.mp3",
+    "assets/production/original-game-sfx-r3/gacha/slap_c.mp3",
+    "assets/production/original-game-sfx-r3/gacha/slap_d.mp3",
+    "assets/production/original-game-sfx-r3/gacha/shine_a.mp3",
+    "assets/production/original-game-sfx-r3/gacha/shine_b.mp3",
+    "assets/production/original-game-sfx-r3/gacha/smelt_a.mp3",
+    "assets/production/original-game-sfx-r3/gacha/smelt_b.mp3",
+    "assets/production/original-game-sfx-r3/gacha/slot_a.mp3",
+    "assets/production/original-game-sfx-r3/gacha/slot_b.mp3",
+    "assets/production/original-game-sfx-r3/gacha/slot_c.mp3",
+    "assets/production/original-game-sfx-r3/gacha/use_a.mp3",
+    "assets/production/original-game-sfx-r3/gacha/use_b.mp3",
+    "assets/production/original-game-sfx-r3/ranch/stroke_a.mp3",
+    "assets/production/original-game-sfx-r3/ranch/stroke_b.mp3",
+    "assets/production/original-game-sfx-r3/ranch/stroke_c.mp3",
+    "assets/production/original-game-sfx-r3/ranch/sweep_a.mp3",
+    "assets/production/original-game-sfx-r3/ranch/sweep_b.mp3",
+    "assets/production/original-game-sfx-r3/ranch/sweep_c.mp3",
+    "assets/production/original-game-sfx-r3/ranch/hatch_a.mp3",
+    "assets/production/original-game-sfx-r3/ranch/hatch_b.mp3",
+    "assets/production/original-game-sfx-r3/ranch/hatch_c.mp3",
+    "assets/production/original-game-sfx-r3/ranch/feed_a.mp3",
+    "assets/production/original-game-sfx-r3/ranch/feed_b.mp3",
+    "assets/production/original-game-sfx-r3/ranch/feed_c.mp3",
+    "assets/production/original-game-sfx-r3/ranch/protein_a.mp3",
+    "assets/production/original-game-sfx-r3/ranch/protein_b.mp3",
+    "assets/production/original-game-sfx-r3/ranch/protein_c.mp3",
+    "assets/production/original-game-sfx-r3/ranch/bite_a.mp3",
+    "assets/production/original-game-sfx-r3/ranch/bite_b.mp3",
+    "assets/production/original-game-sfx-r3/ranch/bite_c.mp3",
+    "assets/production/original-game-sfx-r3/ranch/bite_d.mp3",
+    "assets/production/original-game-sfx-r3/ranch/crunch_a.mp3",
+    "assets/production/original-game-sfx-r3/ranch/crunch_b.mp3",
+    "assets/production/original-game-sfx-r3/ranch/crunch_c.mp3",
+    "assets/production/original-game-sfx-r3/ranch/crunch_d.mp3",
+    "assets/production/original-game-sfx-r3/ranch/egg-tap_a.mp3",
+    "assets/production/original-game-sfx-r3/ranch/egg-tap_b.mp3",
+    "assets/production/original-game-sfx-r3/ranch/egg-tap_c.mp3",
+    "assets/production/original-game-sfx-r3/ranch/sleep_a.mp3",
+    "assets/production/original-game-sfx-r3/ranch/sleep_b.mp3",
+    "assets/production/original-game-sfx-r3/ranch/training_a.mp3",
+    "assets/production/original-game-sfx-r3/ranch/training_b.mp3",
+    "assets/production/original-game-sfx-r3/ranch/training_c.mp3",
+    "assets/production/original-game-sfx-r3/ranch/treatment_a.mp3",
+    "assets/production/original-game-sfx-r3/ranch/treatment_b.mp3",
+    "assets/production/original-game-sfx-r3/ranch/bandage_a.mp3",
+    "assets/production/original-game-sfx-r3/ranch/bandage_b.mp3",
+    "assets/production/original-game-sfx-r3/props/bag_a.mp3",
+    "assets/production/original-game-sfx-r3/props/bag_b.mp3",
+    "assets/production/original-game-sfx-r3/props/bag_c.mp3",
+    "assets/production/original-game-sfx-r3/props/dummy_a.mp3",
+    "assets/production/original-game-sfx-r3/props/dummy_b.mp3",
+    "assets/production/original-game-sfx-r3/props/dummy_c.mp3",
+    "assets/production/original-game-sfx-r3/props/straw_a.mp3",
+    "assets/production/original-game-sfx-r3/props/straw_b.mp3",
+    "assets/production/original-game-sfx-r3/props/straw_c.mp3",
+    "assets/production/original-game-sfx-r3/props/drum_a.mp3",
+    "assets/production/original-game-sfx-r3/props/drum_b.mp3",
+    "assets/production/original-game-sfx-r3/props/drum_c.mp3",
+    "assets/production/original-game-sfx-r3/props/step_a.mp3",
+    "assets/production/original-game-sfx-r3/props/step_b.mp3",
+    "assets/production/original-game-sfx-r3/props/step_c.mp3",
+    "assets/production/original-game-sfx-r3/props/step_d.mp3",
+    "assets/production/original-game-sfx-r3/props/wheel_a.mp3",
+    "assets/production/original-game-sfx-r3/props/wheel_b.mp3",
+    "assets/production/original-game-sfx-r3/props/wheel_c.mp3",
+    "assets/production/original-game-sfx-r3/props/switch_a.mp3",
+    "assets/production/original-game-sfx-r3/props/switch_b.mp3",
+    "assets/production/original-game-sfx-r3/props/press_a.mp3",
+    "assets/production/original-game-sfx-r3/props/press_b.mp3",
+    "assets/production/original-game-sfx-r3/props/valve_a.mp3",
+    "assets/production/original-game-sfx-r3/props/valve_b.mp3",
+    "assets/production/original-game-sfx-r3/props/ball_a.mp3",
+    "assets/production/original-game-sfx-r3/props/ball_b.mp3",
+    "assets/production/original-game-sfx-r3/props/ball_c.mp3",
+    "assets/production/original-game-sfx-r3/props/throw_a.mp3",
+    "assets/production/original-game-sfx-r3/props/throw_b.mp3",
+    "assets/production/original-game-sfx-r3/props/bat_a.mp3",
+    "assets/production/original-game-sfx-r3/props/bat_b.mp3",
+    "assets/production/original-game-sfx-r3/props/bell_a.mp3",
+    "assets/production/original-game-sfx-r3/props/bell_b.mp3",
+    "assets/production/original-game-sfx-r3/props/slide_a.mp3",
+    "assets/production/original-game-sfx-r3/props/slide_b.mp3",
+    "assets/production/original-game-sfx-r3/props/rope_a.mp3",
+    "assets/production/original-game-sfx-r3/props/rope_b.mp3",
+    "assets/production/original-game-sfx-r3/props/bed_a.mp3",
+    "assets/production/original-game-sfx-r3/props/bed_b.mp3",
+    "assets/production/original-game-sfx-r3/props/scan_a.mp3",
+    "assets/production/original-game-sfx-r3/props/scan_b.mp3",
+    "assets/production/original-game-sfx-r3/props/heal_a.mp3",
+    "assets/production/original-game-sfx-r3/props/heal_b.mp3",
+    "assets/production/original-game-sfx-r3/props/water_a.mp3",
+    "assets/production/original-game-sfx-r3/props/water_b.mp3",
+    "assets/production/original-game-sfx-r3/props/water_c.mp3",
+    "assets/production/original-game-sfx-r3/props/bamboo_a.mp3",
+    "assets/production/original-game-sfx-r3/props/bamboo_b.mp3",
+    "assets/production/original-game-sfx-r3/props/drink_a.mp3",
+    "assets/production/original-game-sfx-r3/props/drink_b.mp3",
+    "assets/production/original-game-sfx-r3/props/drink_c.mp3",
+    "assets/production/original-game-sfx-r3/props/charge_a.mp3",
+    "assets/production/original-game-sfx-r3/hunt/bait_a.mp3",
+    "assets/production/original-game-sfx-r3/hunt/bait_b.mp3",
+    "assets/production/original-game-sfx-r3/hunt/bait_c.mp3",
+    "assets/production/original-game-sfx-r3/hunt/arm_a.mp3",
+    "assets/production/original-game-sfx-r3/hunt/arm_b.mp3",
+    "assets/production/original-game-sfx-r3/hunt/trap_a.mp3",
+    "assets/production/original-game-sfx-r3/hunt/trap_b.mp3",
+    "assets/production/original-game-sfx-r3/hunt/lasso_a.mp3",
+    "assets/production/original-game-sfx-r3/hunt/lasso_b.mp3",
+    "assets/production/original-game-sfx-r3/hunt/lasso_c.mp3",
+    "assets/production/original-game-sfx-r3/hunt/pull_a.mp3",
+    "assets/production/original-game-sfx-r3/hunt/pull_b.mp3",
+    "assets/production/original-game-sfx-r3/hunt/pull_c.mp3",
+    "assets/production/original-game-sfx-r3/hunt/detonate_a.mp3",
+    "assets/production/original-game-sfx-r3/hunt/detonate_b.mp3",
+    "assets/production/original-game-sfx-r3/hunt/detonate_c.mp3",
+    "assets/production/original-game-sfx-r3/hunt/struck_a.mp3",
+    "assets/production/original-game-sfx-r3/hunt/struck_b.mp3",
+    "assets/production/original-game-sfx-r3/hunt/struck_c.mp3",
+    "assets/production/original-game-sfx-r3/hunt/hurry_a.mp3",
+    "assets/production/original-game-sfx-r3/hunt/hurry_b.mp3",
+    "assets/production/original-game-sfx-r3/hunt/shot_a.mp3",
+    "assets/production/original-game-sfx-r3/hunt/shot_b.mp3",
+    "assets/production/original-game-sfx-r3/hunt/shot_c.mp3",
+    "assets/production/original-game-sfx-r3/hunt/snapped_a.mp3",
+    "assets/production/original-game-sfx-r3/hunt/snapped_b.mp3",
+    "assets/production/original-game-sfx-r3/hunt/snapped_c.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/gate_a.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/capture_a.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/reward_a.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/medal_a.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/rankup_a.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/evolve_a.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/rise_a.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/morph_a.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/revert_a.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/versus_a.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/cutin_a.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/cutin_b.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/cocoonCrack_a.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/cocoonSpread_a.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/cocoonShatter_a.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/impact_a.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/impact_b.mp3",
+    "assets/production/original-game-sfx-r3/ceremony/impact_c.mp3",
+    "assets/production/original-game-sfx-r3/highlight/prepare_a.mp3",
+    "assets/production/original-game-sfx-r3/highlight/charge_a.mp3",
+    "assets/production/original-game-sfx-r3/highlight/burst_a.mp3",
+    "assets/production/original-game-sfx-r3/highlight/settle_a.mp3",
+    "assets/production/original-game-sfx-r3/highlight/step_a.mp3",
+    "assets/production/original-game-sfx-r3/highlight/step_b.mp3",
+    "assets/production/original-game-sfx-r3/highlight/tick_a.mp3",
+    "assets/production/original-game-sfx-r3/highlight/tick_b.mp3",
+    "assets/production/original-game-sfx-r3/highlight/tick_c.mp3",
+    "assets/production/original-game-sfx-r3/story/talk_a.mp3",
+    "assets/production/original-game-sfx-r3/story/talk_b.mp3",
+    "assets/production/original-game-sfx-r3/story/talk_c.mp3",
+    "assets/production/original-game-sfx-r3/story/discover_a.mp3",
+    "assets/production/original-game-sfx-r3/story/discover_b.mp3",
+    "assets/production/original-game-sfx-r3/story/step_a.mp3",
+    "assets/production/original-game-sfx-r3/story/step_b.mp3",
+    "assets/production/original-game-sfx-r3/story/step_c.mp3",
+    "assets/production/original-game-sfx-r3/story/choice_a.mp3",
+    "assets/production/original-game-sfx-r3/story/choice_b.mp3",
+    "assets/production/original-game-sfx-r3/story/bond_a.mp3",
+    "assets/production/original-game-sfx-r3/story/warning_a.mp3",
+    "assets/production/original-game-sfx-r3/story/clear_a.mp3",
+    "assets/production/original-game-sfx-r3/opening/replay-hit_a.mp3",
+    "assets/production/original-game-sfx-r3/opening/crowd-chant_a.mp3",
+    "assets/production/original-game-sfx-r3/opening/crowd-win_a.mp3",
+    "assets/production/original-game-sfx-r3/opening/noise-wipe_a.mp3",
+    "assets/production/original-game-sfx-r3/opening/knock-palm_a.mp3",
+    "assets/production/original-game-sfx-r3/opening/knock-egg_a.mp3",
+    "assets/production/original-game-sfx-r3/opening/shell-tap_a.mp3",
+    "assets/production/original-game-sfx-r3/opening/phone-ring_a.mp3",
+    "assets/production/original-game-sfx-r3/opening/pick-up_a.mp3",
+    "assets/production/original-game-sfx-r3/opening/change_a.mp3",
+    "assets/production/original-game-sfx-r3/opening/mail-ding_a.mp3",
+    "assets/production/original-game-sfx-r3/opening/glow_a.mp3",
+    "assets/production/original-game-sfx-r3/opening/world-gather_a.mp3",
+    "assets/production/original-game-sfx-r3/opening/world-born_a.mp3"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -47540,138 +47722,6 @@
         "sha256": "8e4b0f746bf320a4c9dc5cb7793497567e95302ee1316d5750743f53c49b4b14"
       },
       {
-        "path": "assets/production/original-opening-sfx-r1/change.wav",
-        "sha256": "d043612a00c59216f350bde8dee99a7e9c7e606cc19bf735e0fb558e921170f2"
-      },
-      {
-        "path": "assets/production/original-opening-sfx-r1/crowd-chant.wav",
-        "sha256": "895f313b2430ec786e0220084d8cf629e0215ccd4871e0acb141ee0169f75538"
-      },
-      {
-        "path": "assets/production/original-opening-sfx-r1/crowd-win.wav",
-        "sha256": "8890505828fbeddb5fddab30c2558cad4bae0fc9bc391735cc1d1ad8da92bdfc"
-      },
-      {
-        "path": "assets/production/original-opening-sfx-r1/glow.wav",
-        "sha256": "13bdfdc291ff086a39956d46f0aae2fc9608630f9bc80d9648f7fc7fe1b07d4b"
-      },
-      {
-        "path": "assets/production/original-opening-sfx-r1/knock-egg.wav",
-        "sha256": "45418294ee7dea626deb67eb3c34c778b7111a66d19fabcd7bb54e83a0bba5f3"
-      },
-      {
-        "path": "assets/production/original-opening-sfx-r1/knock-palm.wav",
-        "sha256": "3eefa16325efd4cc11234b2fb00610adc3da6a4e4fe6e61cbc4bdb4736bcd45d"
-      },
-      {
-        "path": "assets/production/original-opening-sfx-r1/mail-ding.wav",
-        "sha256": "a28243ace4c8008a706e763b13bf0e1a58217d372c16ec97514895f45fee0f71"
-      },
-      {
-        "path": "assets/production/original-opening-sfx-r1/noise-wipe.wav",
-        "sha256": "41a80503561ce036f0b6ca4a8672c07aa2d9e37c42c5dba19a44b56f14f1a221"
-      },
-      {
-        "path": "assets/production/original-opening-sfx-r1/phone-ring.wav",
-        "sha256": "233f45826f2f408ef66e62804e2c98e196bba85a15c0d0666f6b74c411d1ef12"
-      },
-      {
-        "path": "assets/production/original-opening-sfx-r1/pick-up.wav",
-        "sha256": "3786fc2b0399aa1728aea68ebb8287271a2059a501199328830244924ea41c76"
-      },
-      {
-        "path": "assets/production/original-opening-sfx-r1/replay-hit.wav",
-        "sha256": "02c8fe824d4054cb4892f464099f3ce5d968e676f46e184c624bebd8d6d16baf"
-      },
-      {
-        "path": "assets/production/original-opening-sfx-r1/shell-tap.wav",
-        "sha256": "1bde526afa19570adcbd97a204228881271b5798928b7a9ff9ae11fc379b5268"
-      },
-      {
-        "path": "assets/production/original-opening-sfx-r1/world-born.wav",
-        "sha256": "b213111e63260023981f011eb1c631df4ad0cc96bcb756d6fc997e46e5bfbaa4"
-      },
-      {
-        "path": "assets/production/original-opening-sfx-r1/world-gather.wav",
-        "sha256": "b2d835ab86f186bbab0376d9faeb70c47fc6398ba57b3e3d06e250755e9d5206"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/arm.wav",
-        "sha256": "9c88791c09c5713a1aa82344aa23eed8f1136e33560056897991e7b1813b3508"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/bait.wav",
-        "sha256": "17f228a92f9e0a8dce6df1dcdce1c90b1da397c85d6a710dcbd50b635f58b231"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/bandage.wav",
-        "sha256": "aac1e91177b6262af942cd72bc0663feb154e9fbf6536d40f887717569d3f468"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/bite.wav",
-        "sha256": "c033378bc252b5177a3f381328dd85f9bf2f0f7444ebf61721091cc96270375b"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/cocoonCrack.wav",
-        "sha256": "4fa80a98bca2b6ed44304077bc4cec21b759e865a3104894f8bd48e3954c62fd"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/cocoonSpread.wav",
-        "sha256": "1c403c2973ae7ac61191d5bdb1c386da73e99c8b50d646c6cf4186b9db5e8e59"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/crunch.wav",
-        "sha256": "c0b29816ad8343c964b7aa8fc22ed7080fd9b6f0e5cfb1a64b91db04b6207c1a"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/egg-tap.wav",
-        "sha256": "5a2a6ea98fcfefd49569dd4ce0fb01fbcea192b08ec04e1f50364b52b44eaab1"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/feed.wav",
-        "sha256": "262d0f0123ac940d4c201aeb965e7483314c6c4ebccdeaa4fb000049e19bf305"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/hatch.wav",
-        "sha256": "99ab93ea2c0cd47225dee6f2a748ba95d349836fa52c47515d8b14b7b4aca235"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/lasso.wav",
-        "sha256": "035de62c382c81014e6416dbc9967c1b31aacb9ab3e88ae5e003f275ebcc6cda"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/protein.wav",
-        "sha256": "1001b2dfd976eb2de255de2b062ff64fc8a63d68b3edb6ff3baabc804ae3963a"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/pull.wav",
-        "sha256": "553fdb2c35747fd97b3eeb0e4d94b4dbb1cb1ed9fb27ecd55463696bee1321f4"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/sleep.wav",
-        "sha256": "37adf8deac25b84c9f00dd7510ccadcb45695bb42fe6eb1374dd0ef73ace328b"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/stroke.wav",
-        "sha256": "ed4503a29a8c59a528b660512079ae28214a6ed7cdabe57f3c7039fa43a98568"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/sweep.wav",
-        "sha256": "e85018e87de526be7dbf8b4bdb2e81a4353877deb0feab64dd887bf440a2bc74"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/training.wav",
-        "sha256": "2e3253f37bd32e1d034ca30d80c2712c74400a68a9a5b8600a4a379163bafc9e"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/trap.wav",
-        "sha256": "c2d43aaf4a3f26369adf688b90274a51d3d08fc589f771f52bc0e4ebcc761aa2"
-      },
-      {
-        "path": "assets/production/original-field-sfx-r1/treatment.wav",
-        "sha256": "fa30243119ce750f14930c9d7ec2696537993f2def7ae494f67dbd1aecf46e99"
-      },
-      {
         "path": "assets/production/original-game-sfx-r2/arena-elements/act-beam_charge.wav",
         "sha256": "1fa7069320482dd7497f7532531b1d2ac63af763953a59dece39abd72d4625a8"
       },
@@ -47726,170 +47776,6 @@
       {
         "path": "assets/production/original-game-sfx-r2/arena-elements/el-wood.wav",
         "sha256": "c673f6f299c25f20c4a33e257b736d32334446d0401ee00f34da68fb7bc38864"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-capture.wav",
-        "sha256": "3a2e28301f73df750e6b8e9083b030cafb7de378ef92c786ec549af672f4e611"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-cocoon.wav",
-        "sha256": "a742cba1702f6ddbcd6c3c2254e7da62a01d71c6b2a442e57c548427cd0a2b4d"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-cutin.wav",
-        "sha256": "aeaf2efdd7b3d7beb7c879ed49100a6db0e36afbc216f2e2d9e9bb32a73acce2"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-evolve.wav",
-        "sha256": "69f120b03efcc1cba0b3adc7e0352429c9cbf9cda43fadb97c627ccf21cf7382"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-gate.wav",
-        "sha256": "1a8ea83c81377b25ff3f9416385328b97a57a4be2a7e7a0ad6aefe4e93dfc008"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-medal.wav",
-        "sha256": "668db8dd4036027a9bab92ec80134a5c39ad5d8f22fe9a9da61a8c850e067be4"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-morph.wav",
-        "sha256": "cbe6b06de09b354f1dc2f6ae55887eb3ccff6e6eaea8c6f69c13a11b484a3543"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-revert.wav",
-        "sha256": "6bc510d01cf3f9a0674273d8937fb8aba40e384fe12ab1c1189c5263d316162a"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-reward.wav",
-        "sha256": "16da6eccc6203d49f6409a697960370a3c6e80f1491d7e40d2d8ed43b15eb7f9"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/ceremony-versus.wav",
-        "sha256": "2f023a15b08f649d362cf37879a14e4415cbef5ef7367235c778e260e69a3798"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/highlight-burst.wav",
-        "sha256": "2237f4e1eecc6d7729d224628fb56d5aeb338481e540d1c82c7e1322c4461fff"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/highlight-charge.wav",
-        "sha256": "95aa73e5e16f5340448f569ef46364a2526a0282adaabc598ae120ac123b0dfc"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/highlight-settle.wav",
-        "sha256": "25ec55f3ae90a716a92ce7aff66378791c47ed0a630cda542a29f7cd52d465d3"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/story-bond.wav",
-        "sha256": "29d763808cc7909347a61e69d533329c0a07d5576d0ac68ea8be2c557b29f7a4"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/story-choice.wav",
-        "sha256": "37d993b82564c62ff4c8d314c12cc66ac54ad28fb5c2adc03194494b234c7960"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/story-clear.wav",
-        "sha256": "7b8f10db40aef4c1a137786b21c04a470ea137d4eaf0798aee81e12e32ec14da"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/story-discover.wav",
-        "sha256": "ba6447f0c653dd42eec53828e4bb9c4ce054e1c06bece3be3e3e88af8c5d9a6b"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/story-step.wav",
-        "sha256": "3da49d680b9f496f36c90d4b8486b3ebe56d78a3a2da88fa728d6d2f590b8305"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/story-talk.wav",
-        "sha256": "68669ef0d3b95637061eefd3242245c30c5d19b65ef94f38ddb352cee92b47e9"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ceremony-story/story-warning.wav",
-        "sha256": "f3521f47dc2fa63b974a1cc17ba43c647f16cd46f42695ba18cab54c060fa695"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/close.wav",
-        "sha256": "7c634dbd60cd0ec3a3647c594c58cb7613e74a348d1968c2fc6de57478f483ce"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/damage.wav",
-        "sha256": "0f130516f5c1c460446268d25510f9de7a12c47481f5cefce5f7699368e2887c"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/denied.wav",
-        "sha256": "5029da060123263f34b9cb552b595154cfbd58d83bf19df956d73b918e6e4c5b"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/gacha-card.wav",
-        "sha256": "3d22053591d8f49e90a83f5e347dfd1487df1e85b997c5d9608dee926e95cea9"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/gacha-crack.wav",
-        "sha256": "afbdc977a24c697ee539f2790d966d287f3b5d10a8adceb0be1c122fb623fd54"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/gacha-crank.wav",
-        "sha256": "fd1e20cba8a617c192a8739dbe77fbbac3091ce9287f70a0ebe274fb4f994f90"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/gacha-drop.wav",
-        "sha256": "8f89017540bce3724efabf5bebc2308fed953a37a63fe22b8df36add89004a41"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/gacha-rattle.wav",
-        "sha256": "5e87dedde05b607c23c510a2ab0a807f1654288a8a52e9d2d2244ed4cb9f9e8d"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/gacha-slot.wav",
-        "sha256": "9c401796d1a6db1dce0f7c9ef53def014388e801034fafd30b6ff0473528911c"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/gacha-smelt.wav",
-        "sha256": "92e695274f295b90870369595fe41e6786a685cb4e05408b1c6f36c0d5c22f00"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/gacha-tumble.wav",
-        "sha256": "50b3b8e368ff719970999107edc6c420da2edce65723e4ede5b0217ed4478722"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/gacha-use.wav",
-        "sha256": "963532acf697a157564f54b30db93e05ba5525ebfac0b6c50c2d7e4358967c88"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/levelup.wav",
-        "sha256": "c90d46bb9fef18d42028bd0652a1e4ccdb32ae153fbe6568de658d18eed5fb3a"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/open.wav",
-        "sha256": "985a0c958d0978c25f1681ed0c3eadc928546f3368855c322e1351bd2700f9a9"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/purchase.wav",
-        "sha256": "2ea13d8d91f33277b85f6b7c8ad43b1c62b63f410444512d5c2a28c285d512b9"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/shutter.wav",
-        "sha256": "a0359c5390ed194e23d6bafa7987e1b7a766f32e165ce7c9a1558ce4d7658462"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/snap.wav",
-        "sha256": "3249cb246822cde758db23961e74f36251b59f1018ecb4370971f2a5468f45d7"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/sparkle.wav",
-        "sha256": "d6906a6b121db9b78494d424b1cb7391411cbeaa8cfc3b7d5e4850ac4ce583f5"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/tap.wav",
-        "sha256": "6676e044509d550ac4f5080ec4e42dd1c781b79ba3e06383c0d4742323dc4285"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/toggle.wav",
-        "sha256": "f9d5d08864db72535927ee437a873f3a55ae23faba69226304c59bf48b0cf3fd"
-      },
-      {
-        "path": "assets/production/original-game-sfx-r2/ui/unsnap.wav",
-        "sha256": "f1f2ca8f9f1c8efba3a60bbbbd1634b5dee426a1f931b40f6a1190de95f1191c"
       },
       {
         "path": "assets/production/original-music-r1/bgm_central_radiant_core.mp3",
@@ -58605,7 +58491,7 @@
       },
       {
         "path": "src/championship/app/cyberGachaView.js",
-        "sha256": "ba13b26a620e9947a805aa090db20925ae8ab3f2574487f04e8aed20fe78a16e"
+        "sha256": "7b9a086c599b0ea93d8f2ecf1e9ec418479e9f3e9f99d68d151183aaaf294ceb"
       },
       {
         "path": "src/championship/app/dataArena.css",
@@ -58953,7 +58839,7 @@
       },
       {
         "path": "src/championship/app/ui/arcadeFx.js",
-        "sha256": "e1d35ded64755652d64798abc4a25c3755b351c8141d7ff848e51052a47cf4b8"
+        "sha256": "11930b9c5e94752196e2bdeeadfc9c12b2487129348632db781d3157ab9487ef"
       },
       {
         "path": "src/championship/app/ui/arcadeMotion.css",
@@ -59097,7 +58983,7 @@
       },
       {
         "path": "src/championship/app/vs2Screens.js",
-        "sha256": "9e96d8f94bdae15a07ca80d5e0f0c5358fd40d40f2d5922daac649b4c527727d"
+        "sha256": "bc900820c09007fdfbd85613c8cae21c4ca2da0f08283ef4840f35b9081f5267"
       },
       {
         "path": "src/championship/app/vs2Styles.css",
@@ -59109,7 +58995,7 @@
       },
       {
         "path": "src/championship/app/vs4Screens.js",
-        "sha256": "f231e60f3fb5addd797b2cc51363e46dcbf4d2855d46330d6950d8ca229b0300"
+        "sha256": "7871f712daeb238dfaaaa11bdb268bb437bdcb672dc01bb8089617619bef01ec"
       },
       {
         "path": "src/championship/app/vs5Screens.js",
@@ -60141,7 +60027,7 @@
       },
       {
         "path": "src/championship/presentation/ceremony/ceremonyAudio.js",
-        "sha256": "464e5d6462391c0f68b841b1e89649e6414735bba0813982cad51fab4b7aa1d0"
+        "sha256": "cab346db17c56702c2d28d04ff1f02aca5ad116f05373e7cbccbed8758eecf2f"
       },
       {
         "path": "src/championship/presentation/ceremony/ceremonyRunner.js",
@@ -60313,7 +60199,7 @@
       },
       {
         "path": "src/championship/presentation/gameSfxSampleBank.js",
-        "sha256": "6beabff8852011fcdea11ed4021973d635fe990823e29696ee044db44c795b4f"
+        "sha256": "b3efdd6d665e17df01f90cf7de116ef452036343867ec5a9d30a24c9b94b9b0b"
       },
       {
         "path": "src/championship/presentation/grounding/actorFootprint.js",
@@ -60337,7 +60223,7 @@
       },
       {
         "path": "src/championship/presentation/highlight/highlightAudio.js",
-        "sha256": "2ed942c2722d6e89dd0e38baba7753a73924e72710694e18fa9ad4aed2e74233"
+        "sha256": "7a070d98c7a871a570be4a4aa265a6f9ef24e8b163161041de752251fcc43f4a"
       },
       {
         "path": "src/championship/presentation/highlight/highlightTimeline.js",
@@ -60397,7 +60283,7 @@
       },
       {
         "path": "src/championship/presentation/juicy/cyberMorphEvolutionRunner.js",
-        "sha256": "af346f8d4556e9429eac23c3a101a3c9abe02989f90b7b85c98f28e449d3d707"
+        "sha256": "73e06f2c6c3fb545df5f0972126f86ca15de0ad8a74e81b156591bad9750adfb"
       },
       {
         "path": "src/championship/presentation/juicy/juicyArt.js",
@@ -60693,7 +60579,7 @@
       },
       {
         "path": "src/championship/presentation/story/storyVnAudio.js",
-        "sha256": "c294ec0afe3bf0dd06aa98321afc5cc1ad65cfe77760c44c38319c286497a5bb"
+        "sha256": "ebb00b11f800d27f220fbc10a121f1d98840e2dcb837f82d2546b5579f3c2b2a"
       },
       {
         "path": "src/championship/presentation/story/storyVnDirector.js",
@@ -60885,7 +60771,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/createHuntFieldPixiPresentation.js",
-        "sha256": "545f69ab45408bbc254cf66df1e7bcffac62d6123b52e23cda48755029c1d557"
+        "sha256": "89ce9fd68a7955cde1a185922f4fc7e5b3140a32945a541d102bd406ecd3aa10"
       },
       {
         "path": "src/championship/presentation/vs2/gateFocusTween.js",
@@ -70594,6 +70480,1030 @@
       {
         "path": "assets/production/gate/world-r1-20261223/models.glb",
         "sha256": "dd9ed701a36951be18e765adfe15480ea70351956934887bcbd0298335b9ef3a"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/tap_a.mp3",
+        "sha256": "cc92c72a1f1514fac252af48647951cbf1b8053a42ef20a2a8472e2e37ca091e"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/tap_b.mp3",
+        "sha256": "097dfb612f1ed3db74e6357d4f61aeaca0cd0501c41ab9f1b75652dc2529f90c"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/tap_c.mp3",
+        "sha256": "b8f33b1bdd23ff3b8717ff23f81fe9a97fa465aa3053df7f223bbcc574f94914"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/back_a.mp3",
+        "sha256": "fd1e2201bcc5b4b803abd4eb055d3ba5faa05003a346f3f4f4afe4c79c63f1fb"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/back_b.mp3",
+        "sha256": "f0e257474294d333a77780aabbf645a281fb5da241b7cca71d6ec9a14924ae2f"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/back_c.mp3",
+        "sha256": "f54535e4949e840fb1b1332c0795718f0d66ca9dab987bc04c7f1e5658e2a5b8"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/toggle_a.mp3",
+        "sha256": "ed9b5f2dc29ec54926728c3192d07e23cef45b173e9fc9b66aadd0b8dc41ec36"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/toggle_b.mp3",
+        "sha256": "74d6410e2699ee10126ebb19f8d3be4fa527362ea8727e552c4bcad0601cefea"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/toggle_c.mp3",
+        "sha256": "72a0914ca50a705fbcaabbc16535b5ad376b5fd013082c88a81e5da88102b975"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/open_a.mp3",
+        "sha256": "11af9f50068d7a347ab7a68e927dbd964c032ee276c350d2d908f2b5304671f4"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/open_b.mp3",
+        "sha256": "c66f9fc7553958dc275273e91df80f2e7e23dba50af5fa276300fb21ad163b87"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/open_c.mp3",
+        "sha256": "2d49e378114646beb12dcb959359dda9e1ae384a757b669d035f31627f311a5e"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/purchase_a.mp3",
+        "sha256": "8a99229fe7e2ccde509e1ca04d7c7583896d1b3d6996c027c78e549f0a2c95eb"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/purchase_b.mp3",
+        "sha256": "f06908a64e668821174de337269d3878269669f9d76f46d041c32a0aa8bd0eed"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/purchase_c.mp3",
+        "sha256": "bf9457cabb1887c2bc34cbe42bfe002e2a61697a426e9c6f65a0db8ff1c63440"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/denied_a.mp3",
+        "sha256": "cb9866533f033d977dc2c5ff6112ba9030e077e22389154f9ddf88981616deef"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/denied_b.mp3",
+        "sha256": "822ddaf006ea57df9e5be508668cdc21f4e9e401ed87b9b0e236b9f588e93f4d"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/denied_c.mp3",
+        "sha256": "1cfda4fde633351bf2393ee6aacc98a1efaa65c6bdf33613e70f96949859095d"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/notice_a.mp3",
+        "sha256": "bbd9c246046f6c2cf42dc15a37d0f56054e10709257bf1a6672ad8db8cfd911d"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/notice_b.mp3",
+        "sha256": "cf60dcb96c32b30a50f39315a35474b4bf1fba406084eea5e1c0f2befd504135"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/notice_c.mp3",
+        "sha256": "e10ef8aeef1dab65b933c469cd788b350deebf62c2914f271da58d05cd3777c8"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/card_a.mp3",
+        "sha256": "ecc0de4f85b636efced4df1adc0110f1eb944d64a87dee1aa3d71855dcbf441e"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/card_b.mp3",
+        "sha256": "6e95544616954ae3022a6bdb89777d10c9cdd59ca7e5c62540982e3954b78f11"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/card_c.mp3",
+        "sha256": "3daf99764d31c9b37e10ce5783ad44370871006923fd6679a820fc352884ff8b"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/levelup_a.mp3",
+        "sha256": "cddf71500932b70699fb42b8ac7a1a5713fe3ff4965a8bd61c3db92b997271d0"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/hover_a.mp3",
+        "sha256": "688c3059e23c076fccfb72719fb06d24da98fb63213b960894a697550ec4ffa4"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/hover_b.mp3",
+        "sha256": "29b99168f782267ae130ef291f0b77a86dd358411c629df6c02f62e3636a4413"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/hover_c.mp3",
+        "sha256": "d8b2564212fd03884f1dd643e01cea5da5785c6482af0110c7a15a62c2c60e64"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/chirp_a.mp3",
+        "sha256": "2535659bacf19fe1d481bff311a7a5d45bcf078ab5f78921874feab736336c33"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/chirp_b.mp3",
+        "sha256": "09cee444f127343a60d60d26e78ebd86962ea32d6d2e7ca53c9ab969900f91f2"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/chirp_c.mp3",
+        "sha256": "861a7634a26f76ac6e6ed3d3e622b019351bb12ed43bbb80a5b9d9d2155c1d13"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/snap_a.mp3",
+        "sha256": "e60bc22c59798a052641e5d7f8cfe621c6984700fd92ddb75e5451a0c292b937"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/snap_b.mp3",
+        "sha256": "ccddce93d903e66543c1d01a54fc68c9b2d07435ce84caab0a26a59483f30cb2"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/snap_c.mp3",
+        "sha256": "8e42c22b2dbbdbc860f92fc2038be34d02e8ecc9f0d3f3d0d53068753e8e98fd"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/unsnap_a.mp3",
+        "sha256": "9208df7272465a9cc0517cd65c7e5385a7f1b79256bbc29c6def4103beeeb7e7"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/unsnap_b.mp3",
+        "sha256": "d1501b3399cea9ab28e98aa1535b6f83accd69ad06b326f15fc05fe653474977"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/unsnap_c.mp3",
+        "sha256": "e3afdd6c83aaa9e705042770d751eeafbfdfb7207cd5f6427de5981158719c84"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/hit_a.mp3",
+        "sha256": "3a8c8d3e414f67a681202a410f3c5707f78e4f56af7b01946c06eb99da36924b"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/hit_b.mp3",
+        "sha256": "400a195925cf35ecbaeead7b166e4a343ad2afbb39eedf12bfe1f05d2c5078ba"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/hit_c.mp3",
+        "sha256": "47e6e9a5659ff36a66643f59d9d6ad0ecc599685ff04331b2fce81422213a282"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/damage_a.mp3",
+        "sha256": "1eddee022cbb83b1d8fa620df2efa7a44d404686f4794f70c35d7eddcb5df533"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/damage_b.mp3",
+        "sha256": "d8998910c7316c52f899a3f651b4e0d13c282bad801fbb94ada229189f819695"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/damage_c.mp3",
+        "sha256": "d4be623e6402464076dd9ae204369eea7bbaba46db0b2655ade3f2c48859a9e9"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/burst_a.mp3",
+        "sha256": "0cd8f22eaad57fba445c4018ed367216b899062b9307b8646df64d3ad608a5c3"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/burst_b.mp3",
+        "sha256": "41ad686574b912b45f0fe229f4faa50d6bf0fc81cb5063be56d58746be434445"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/danger_a.mp3",
+        "sha256": "8150b47fe35e8cafb0a06027285276ba51ca82e925d3165785fdf7a8d7d2bef1"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/danger_b.mp3",
+        "sha256": "074ebc417636dca4e8dad0a77cedf767fa6ef3b8208650dd7ca49ee0b9abd03b"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/curse_a.mp3",
+        "sha256": "d27f7fa1b5fe51032189d8bfee741055e10aead09115724edb71e4c14365bd43"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/curse_b.mp3",
+        "sha256": "4a609f3f44ad58efd2b4b9d1aebb77183db15a7366e478b6c0d2af1b361c5ca5"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/shutter_a.mp3",
+        "sha256": "020fd7af579c78cd2b57e1f952573d0bcf991167469259dece36177775dca262"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/shutter_b.mp3",
+        "sha256": "5bba0451dc4b06ee9dc3c0a1b449d4429241c7b1aae650bc1ca8c391647ef091"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/sparkle_a.mp3",
+        "sha256": "06addfc1be96b4e7d202eb02eac235f9c897cbf968d9ff2befc25d2d0a2a7bc8"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/sparkle_b.mp3",
+        "sha256": "1c1bf19ebd9a6856e1ffa457ad2eceb7cbca207f0c6a29dd7ce2ae8caa79b6ec"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ui/sparkle_c.mp3",
+        "sha256": "e10460db1c76d2ca1f68ea81f5a94b82bb460e9372e274b2952e462316235ab0"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/ratchet_a.mp3",
+        "sha256": "59953d4fbe8163ecb96de7030770d958ae99735fc2d3fbb8f11d8923bff603a9"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/ratchet_b.mp3",
+        "sha256": "e169a0a8b04b5ecff6bc097750da87f4f661e42ef27ba1448c73a5bde7b18f15"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/ratchet_c.mp3",
+        "sha256": "2f1ce5ac47006091d8698a68281eea2d90fe1e1ab923143e4b374ea0d489cac5"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/ratchet_d.mp3",
+        "sha256": "923ca256399e4ec5701aee042e7206ffd0115bb1358bd75ff45e660863e4c951"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/clunk_a.mp3",
+        "sha256": "969384494ce941834d122803a6c0329b18f91069cd49ad9982a74dac94656882"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/clunk_b.mp3",
+        "sha256": "e32e6fe438806038be1da92193b37f9577dbea2ed0a7a8399cd75749eaf84773"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/drop_a.mp3",
+        "sha256": "cf1628356575acee7e00c4dcb74ba1a73227deb0ac36ad8c5b449279528ce1f7"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/drop_b.mp3",
+        "sha256": "f0976b2630db3a74dba67e56e626ef0b4cc41ad38f02384cb70c25ab4a83fa6d"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/drop_c.mp3",
+        "sha256": "38b4d5a261a2f415e254a1b764535627b9ee3c1beffdae306b4b980174e287e5"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/tumble_a.mp3",
+        "sha256": "de51fafa9c4c1719a32c62f3f8f10167a254a8e002116224d01cae3a546140dd"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/tumble_b.mp3",
+        "sha256": "a0160e4dd2683dd76823bbf7cae5ce45ff32c7461f3dbec6be320bb68cafd969"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/rattle_a.mp3",
+        "sha256": "5b2fbb7bdaa5a7a5e72acb352a3572a2572926e48451443432c2e882e43893b0"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/rattle_b.mp3",
+        "sha256": "3e5eccf50f6a66150b57f5c88bf0251bc18cf1ca3b01fb27d84735ca4b329bbf"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/rattle_c.mp3",
+        "sha256": "d0a62d98c566d56cd40cd8353a2e482ca45277db7f38c0db76aaeb7cbc261148"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/rise_a.mp3",
+        "sha256": "81d2d4e54286493abfde93f469baa7d67505f8e0c948abd37340970bb0bdc9a3"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/crack_a.mp3",
+        "sha256": "71e1930322599f3d1ee41c461d38c7e5ea1adb548d853b04298206e08cac141c"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/crack_b.mp3",
+        "sha256": "c93113dfd5eb3d0e80e2a8e0f62a7eff5983c52d620e9cf9152c7a28a209ee31"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/crack_c.mp3",
+        "sha256": "0070b48a0aff464be9f7e01f8cdc963ab7715ad91f4758ef965ae61f0fe5d9ca"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/jackpot_a.mp3",
+        "sha256": "dc72220b4f840bf2b856c3c48c3a2ae75248fa100aec214f3995b6fa1d00ad36"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/jackpot_b.mp3",
+        "sha256": "75dcf724e8ae237dc7422f624f3ba8822c3f7d4fb4cf34c62573f58d65073013"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/slap_a.mp3",
+        "sha256": "e595874d60e1aa73b7410886c18413aac6bbe8b2b684bb3045dd4b81721a0f62"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/slap_b.mp3",
+        "sha256": "91392f9c29be57412e2122dff470feb0f76b1ad14e068a396e9b606432097370"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/slap_c.mp3",
+        "sha256": "2a1ac719d229abe396a507d10706142545062953462a7a8889c789c51fc02b8a"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/slap_d.mp3",
+        "sha256": "0c49af7e91717abe8c80014e24f8f31abf1649d6fd8fcbdada7c835c01b041f3"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/shine_a.mp3",
+        "sha256": "037633a3862105b98082b21bf844e47d66022b3563b37dd6a9d1706893275a66"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/shine_b.mp3",
+        "sha256": "9388728248e55d5ad738695e774c75410fc93f49bde364de1cfd7821c5f32758"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/smelt_a.mp3",
+        "sha256": "5df9623410fe4ad6bfc0bc984cfd270b9e0e3bc63f958df31c080b6d413fa4c8"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/smelt_b.mp3",
+        "sha256": "0023a2532372f62bddc4c2e42ebf39f32fb73b1ffa8714d9edeaf10b9299378b"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/slot_a.mp3",
+        "sha256": "0de234cd2b560b76847e1ddaeb075a3eb212f07e9bdbcec4f5edc6ff9d8c3480"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/slot_b.mp3",
+        "sha256": "4134bf485bc4b55ea2b1f48acd45a80ee36f1e6945a3ca0219e6cf4ffdc0f117"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/slot_c.mp3",
+        "sha256": "e180a851eec97add5d9080baa45d05de2cd8d61384456f6c3fd3280fa9fb653e"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/use_a.mp3",
+        "sha256": "cc33a910fafb15aa4f09e15a082ad68d968a8d69595944eefbb5fd97552ca510"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/gacha/use_b.mp3",
+        "sha256": "b1f9654171eaf6ec738a63662915d284ac2120af12ad032d76a6220784f96fdb"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/stroke_a.mp3",
+        "sha256": "0b2188e077e888132ab655a919d2716de6de7b0e65a1a6e306e13eedd52a0533"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/stroke_b.mp3",
+        "sha256": "634dc64eea3f25c23d8c07cb3e4f6f56e0937e6987c99922c296a3dfe368b36f"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/stroke_c.mp3",
+        "sha256": "925b2b8f6ff46a0609ec1656827326ee223edbd1212bcd81fa36e1d0bd771647"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/sweep_a.mp3",
+        "sha256": "000ac276d5ee9237bd015abc1f069a9cd40d69824552dd422883fc3a4a850b38"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/sweep_b.mp3",
+        "sha256": "c62621c700888f5269a98111dc56d5cbb9f558332ba23e0d197be61d4c896a76"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/sweep_c.mp3",
+        "sha256": "75c0d1d0cc277bf5a44ffdf7d7d5fa483ab12ae090004e9a6e73b71c89847db1"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/hatch_a.mp3",
+        "sha256": "b3b958c8e3ba657380856c04f7eae80807607dc7b064420cd4316a8ebe21b876"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/hatch_b.mp3",
+        "sha256": "44a6c3ff715dbb5794fba9f547a842a14d29778011518fc4a2c15109edc8788b"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/hatch_c.mp3",
+        "sha256": "e662e5577c405333eee695c50def988b647d077dcc696ca4de18e6820aae45a0"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/feed_a.mp3",
+        "sha256": "6971e139eba771c5ae0cb30098c602cd65aa0e2e9b916f69a20a685e5d4e3e24"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/feed_b.mp3",
+        "sha256": "c71f88a952f41f992a0a8bfc23bdaea15ab34d85ca1c922802d446ea47dc9639"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/feed_c.mp3",
+        "sha256": "9654109e0dba33859a8298cd74f3a6b952338c17ac00265bebc1ea8a75e225c2"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/protein_a.mp3",
+        "sha256": "3ce16f32c8d54418842059e539fb832ab0479050b3b1a9b001c96903796ef74a"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/protein_b.mp3",
+        "sha256": "35554b5b6530ef05ecd1c96c4398a202ba09cf7434ab66197d8753fb699e3918"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/protein_c.mp3",
+        "sha256": "3ffb0fd45b3225164a1eac4f60fb01a45f2d6d7651da2198f2c95232c813f7af"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/bite_a.mp3",
+        "sha256": "067f09da5e7a186032cfd9600e821fceaa1493415eb98557da6d0c383afa25c6"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/bite_b.mp3",
+        "sha256": "eb6146529109997cf9ef42b91201042f56d441e22225c9a20bdc46a201db16ad"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/bite_c.mp3",
+        "sha256": "59611d9ff019df36dbfda3a06a2282353a8283afc9b5c61427339c8cd42dfcf7"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/bite_d.mp3",
+        "sha256": "fb46aa37237987605711b628e0d73f3a858a4cbf73c19d4c09da231165080505"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/crunch_a.mp3",
+        "sha256": "43170a46eeb66158e40edf09ddb7f7a4ee8d1cd1d8c2c5bed3e7de035ceb764a"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/crunch_b.mp3",
+        "sha256": "26ea23c5192186f457702e1b1d66591b03cf04881f57742900193aa7d3e1fe2d"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/crunch_c.mp3",
+        "sha256": "fed751fb632e839945aafae8c187bd3ec5d46aa641e79755e70b4890147d1d15"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/crunch_d.mp3",
+        "sha256": "35b1945d69c1eec20fbb06ae64d88bb1e580ae47bdc8f81c9da0a8e477447fa6"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/egg-tap_a.mp3",
+        "sha256": "254d3d2c6eabfd1f63d5754a1c63e1d612377a3c8cf38d7d10fb3f001ce5ea07"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/egg-tap_b.mp3",
+        "sha256": "fc951a0b765e1e07707d306f52a04b2d85c7ba765535525426121c9c5d3d2e82"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/egg-tap_c.mp3",
+        "sha256": "3fa97e560cd32f8fa1e3c625666f7f4374b69ccaa81e4403aae9bd4de6be7893"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/sleep_a.mp3",
+        "sha256": "f7500a3b7064675bf338d9dd8388fef6defb452d73ff2342ae3c6a5efb884a3b"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/sleep_b.mp3",
+        "sha256": "3545f689c75af189abbc37102d8668da0a56c78410ea6ab62534c9c0d50d5b30"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/training_a.mp3",
+        "sha256": "4ccb874479e58ef857eacda34ffb4055466b42a8c61868090a8a7f18ea69fbcc"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/training_b.mp3",
+        "sha256": "94e6240ad49bbc3ec0f58b8c417654f7b83ab676a96af791ba6939950dafe55f"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/training_c.mp3",
+        "sha256": "4d8d45113ae5fa0cd22de96f8f31457f3c1817c2e88bee5955d866ecba60b22c"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/treatment_a.mp3",
+        "sha256": "643d46f2d4240027cb73a4268a5a80dd32de856151c5dbf47563744458e9550d"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/treatment_b.mp3",
+        "sha256": "198b90fd060dfda4bef469870f594d24dadd09e6e89ac463b095d9248a8137f0"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/bandage_a.mp3",
+        "sha256": "d89e1a00fde0382582222ff909cff0ea5af03efd8defe21afd4b52b7c97518ce"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ranch/bandage_b.mp3",
+        "sha256": "e552ce5e2619ff72822478897f38e345c866a6388456da953a1882de872cc5bd"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/bag_a.mp3",
+        "sha256": "6502e60f8154b465e81e180f22cdaf23c817a4e0f5ae0f3975dcad3de84806b1"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/bag_b.mp3",
+        "sha256": "e5470f0cafd3468c090ab7c4db6091e18168f40638cbe52fa78236babdd1bd38"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/bag_c.mp3",
+        "sha256": "abe8afae92f11e77a9d6203d4fe22cc599455b3500e99b69ab29fabd6daae741"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/dummy_a.mp3",
+        "sha256": "cf272f807a4d5cef2ceb972e686fd60c6c49cc3ccd35be32719ef2fa246a9bde"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/dummy_b.mp3",
+        "sha256": "f26145100dc8327871c6dba18f55a3781006075eb269b602f6f2d7154f552345"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/dummy_c.mp3",
+        "sha256": "732ce11d2cf5fa08c22ac8e339286c981a569f04b04c6afbc08ee3dfc8f424d5"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/straw_a.mp3",
+        "sha256": "358d1fca90da68883df26040eaadfe08ff44cf6182ac2baa8eba5ab42ddb01aa"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/straw_b.mp3",
+        "sha256": "cd4e752ae633d8a27fcd6b4f85b766adadba52fea9c681f8d9ba605e8ba25f28"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/straw_c.mp3",
+        "sha256": "b47a43d53e93aac6ee38e1ec80b2a79824054bb88b7d839204daf96c8b545f69"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/drum_a.mp3",
+        "sha256": "24b5d87c5a6dcbd5fd8cc4417db205e65454fca3e3eb7d20af0aacaad8fda1a0"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/drum_b.mp3",
+        "sha256": "948b6d05ce60d40a0055bf36d99b162a5c865a7470135b3c08f90b4fe99416c5"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/drum_c.mp3",
+        "sha256": "15d2c14b9d9e2958c3ed37caeec23a143b8d6f3ed6508511ce37fb7db1cca43c"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/step_a.mp3",
+        "sha256": "4e8bf50143e214af297fd94e9a490eabb96fa9b13fbbb2f47602b9e8ca26b530"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/step_b.mp3",
+        "sha256": "3d2992b03204abea4129e58f581f81c9c195f44348ef9522af063cda8c2c1f59"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/step_c.mp3",
+        "sha256": "dabdfe4965eff49513c31688bd98154718fcad886a87636875e52522348348e2"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/step_d.mp3",
+        "sha256": "8c546bf950040d56337e3702f55387ad46c921ce12050009f69834f1598f2c73"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/wheel_a.mp3",
+        "sha256": "d79291c690614b9e6405246671171d28443309a616ac0340a8b9d069d9bf2b7f"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/wheel_b.mp3",
+        "sha256": "d07cc223f023f4084f718b49ebe0be8fe24a97c07a2bb7037dd44290e0753361"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/wheel_c.mp3",
+        "sha256": "8e0e88994d6ba73caea953cf26ab973081222b9f8d1a782b94faaa12fe925a70"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/switch_a.mp3",
+        "sha256": "f347c4790bd9aedf792c51793b8b1286ae60d8d5644604e032e0b06c8f151a82"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/switch_b.mp3",
+        "sha256": "b47ae06dad5f43aa4a0c4225e06ba3bebe7eff218d5a770e7e207f34855c9c88"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/press_a.mp3",
+        "sha256": "5dcb8e2eb41ed97423911048e34c221ddc3f95ebd88cf50537fb3566a6572248"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/press_b.mp3",
+        "sha256": "445db93a40cff5eefa6c2cb6fa1c1737e5c0a41c4aedfa06b9a82acd62af83f3"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/valve_a.mp3",
+        "sha256": "0d5379eee4fe51387111c5fd8fe888ec02572525810cfe8265a87d6a60bf5484"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/valve_b.mp3",
+        "sha256": "3a59087d8d0131406d5fcd79175fc0a8c8bf3a66a8684c46dad10b30c9612494"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/ball_a.mp3",
+        "sha256": "718f29dac3851fba38d12c879daaadeaadafd4e325ab64b529a98780078c2408"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/ball_b.mp3",
+        "sha256": "34f5b49c0fe2795b1fbd0a29a18824b897c3b8d7cad82460d2ed43c71ad4d69d"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/ball_c.mp3",
+        "sha256": "4eaae121d8ff500f1b7ee42c42ad7de726cd4f8b86d20fc51abd2223fd9fa4b0"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/throw_a.mp3",
+        "sha256": "4051c5e0ebc76c53e7fb0d0f1fd69dd3ae0f74e5b23d15e7f2ced0e2d2df9a76"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/throw_b.mp3",
+        "sha256": "f5048eb0a68abeb8fe10fcc687762553b3559da4afdeb68e8ca41d615d1730f8"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/bat_a.mp3",
+        "sha256": "f5578d7370fee7e8e7eb6af87227267e30ef7606940b9ff811e58321455441cd"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/bat_b.mp3",
+        "sha256": "8f98281aeaf0a3e791505dbd9d88519fc84010c85a7255e955ff562f99002888"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/bell_a.mp3",
+        "sha256": "29b38955a95c594d1bae433ddf719b3784858c859d2dccc9567d500d874e86da"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/bell_b.mp3",
+        "sha256": "9f1d99a40a2d2dfb403e7058ea08571e8f550f9d000cc2db170d80101401a862"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/slide_a.mp3",
+        "sha256": "04a48a4b143fd0a8b27696e48fc255a0d4162286d427fd2933258aec34bd929c"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/slide_b.mp3",
+        "sha256": "85dc7460a75d91fc4c693bf98e3f06cb8a5cf0882ebc2500a358966a53ddf584"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/rope_a.mp3",
+        "sha256": "340696fef5a2dff728db8b052e9063fc49e9fcdc75d85ce5dbfb91f9c448ba37"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/rope_b.mp3",
+        "sha256": "bf6a0b568688e0d27e9698ed317e64163daaa232cc874592ead4185fec6f3579"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/bed_a.mp3",
+        "sha256": "86a10b329d9d0d6fc819bea026234c43afb855b46d42405cb2b11aa9a6d32c57"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/bed_b.mp3",
+        "sha256": "b9aaab6548c5e3c26a304d1eb14b89ba5018aa1426728a9e064f645fc637d2cb"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/scan_a.mp3",
+        "sha256": "16c6277df56811a7b5c89459aec0dc294d3a70ee00bfeebec415c2a389fb0b21"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/scan_b.mp3",
+        "sha256": "d5aa63e77ff400c89ea4a7415ec81a17a443ddb593d9fe8084d545c177fcba9c"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/heal_a.mp3",
+        "sha256": "f9073b638c76a6a0a86aa20147c0a2d9ab4329f48d2346af1ba72b1f2685f70d"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/heal_b.mp3",
+        "sha256": "d5b9e4b7c05963d267d9a61c00236e9543192b2dba1a598dc4d3a89c2b2e3fc3"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/water_a.mp3",
+        "sha256": "60b5ae57e3e9527e6833abdf6627ffa5e7a093815a71b936ecaa1bde0880fbcc"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/water_b.mp3",
+        "sha256": "9847fa313c0f747e37d79cc492dc7ded83da703bd298b5a4468e80aa9aaf7f05"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/water_c.mp3",
+        "sha256": "fffa127df5b41362cc55c959cb2076d492e7964fabc11ee458d4ba45a5bc60fc"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/bamboo_a.mp3",
+        "sha256": "22d3ac1bb75c04ad15814463da7cac9c8fa0510828a803526fb2ca1deda707c9"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/bamboo_b.mp3",
+        "sha256": "e7b8f4bf5ca144e4bbf54e6444034da606d19359f1628316ae1bd5504c83190f"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/drink_a.mp3",
+        "sha256": "57bd03750549479afcb128ef1892710a70ff637ec3d1bc04892609179c8bbce9"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/drink_b.mp3",
+        "sha256": "051e4e6750b7fc4ac39e6a9d78990bc8d2b65ebcc137051c76e6c17768a89f9a"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/drink_c.mp3",
+        "sha256": "206ed15a3f0b27f97e0d248bee86eff6129ceca5dd929971b31d814775ed8f68"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/props/charge_a.mp3",
+        "sha256": "648083aef07bc861fae5c5714ca354f054541e8f60b8a09ccc36c9506dab80d2"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/bait_a.mp3",
+        "sha256": "e152d8a37ffc8daeadb89e2cf1d9f9f1357a40e65892e9a62c6969bc7f51a37f"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/bait_b.mp3",
+        "sha256": "d5a5c075015a8a2dd8a2afe9681f40242f7e73950eeb5b4675f8cccea5d38500"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/bait_c.mp3",
+        "sha256": "fd523ac4d6af0dbcedcf1492bae3c8d0e26831b0fc24dca4e5cfadb5c25ef156"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/arm_a.mp3",
+        "sha256": "8e6dcfcace00e567a00f6e124d4ad7d8bf6a19731e1efbaa21b60dbc871a1a66"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/arm_b.mp3",
+        "sha256": "249d2314c7a0b8d39e1e1b70d6f22543a1e3eace5da1ae22060b33cc6de63bbf"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/trap_a.mp3",
+        "sha256": "847c41e888dba4f1ee0682688f5a71e4994f709ff275eb2e02d08c1587eedfa6"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/trap_b.mp3",
+        "sha256": "9a8dc382ded73c599f2b440f9d86ac4a787df00b21bb7b33cbe76848c3c9a7c3"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/lasso_a.mp3",
+        "sha256": "b4bec0177f6417fac01c02204a8096ae822f7cdca95b38b2f6bbe1607354f37a"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/lasso_b.mp3",
+        "sha256": "c66a0a2fd13b823a84a8c7331e5bb1170df8179c4656f404d39713e6f20ddeee"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/lasso_c.mp3",
+        "sha256": "d4d88313430950fbd8033bb80417ccc59fcc9171c3f4cd0519aeffe326303ddb"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/pull_a.mp3",
+        "sha256": "6800465f5f98bfd609e24ea80e8ff2115c2d63df56e4d65b1109eb5bd33b0e8c"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/pull_b.mp3",
+        "sha256": "f8dc6e58aecc4901f8b6c55c291c5ee7009d5a6124a5e0247bcb030734f4c30f"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/pull_c.mp3",
+        "sha256": "457ffba78b7197c131f4638a9ff019b9a71268032473d4bf6135fdbe5eec541d"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/detonate_a.mp3",
+        "sha256": "d6df4c8137a36e3ccf7d66a180bba5033a7f178082b25867388703edad2da286"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/detonate_b.mp3",
+        "sha256": "8c38047c7ec72ac516f9412a20d2b82578dc06dbf2c0790f15761959a5dc862f"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/detonate_c.mp3",
+        "sha256": "b736229879fb910592e1a21a9032943d6a40c35078895bd76089005d43034c3c"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/struck_a.mp3",
+        "sha256": "223c255642689a205f78d4540b931cf192e8b49fdd48c6f7487cb9a3e20e0f57"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/struck_b.mp3",
+        "sha256": "a0f6d0c565ea64291a668c7e55f7a1075eb69d3e5d49d4279afe221d1eeb5260"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/struck_c.mp3",
+        "sha256": "ddd9e4a9f22621814a8e13330377f489d66a4d6e6d799464a2dace58fdfc5d9c"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/hurry_a.mp3",
+        "sha256": "a1ab6eff18ab85457895fda7d838fc8df2830aebf49570a9344490cb10141572"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/hurry_b.mp3",
+        "sha256": "44e5ca3c01e411e1f21b749b43692adcc03d2f9a3867e538c7613d93e4e9250a"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/shot_a.mp3",
+        "sha256": "ccc1acb4aa0d84da504e21c153cee0fe58e9b91cdc5239352af45b8f3bf29d2b"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/shot_b.mp3",
+        "sha256": "fddb3fb29bcb57f7f99d4e96f6cc157d75b5702127886478fdcecc599d1e1d18"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/shot_c.mp3",
+        "sha256": "e46d15707ed69d6ff6179e80b1237b5e7d573867b526db97d26b120e1e8fad70"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/snapped_a.mp3",
+        "sha256": "4e5e4d3c57d3080c09c81293d88819f48b7bda6ea4776f4c6ab3802ea98fa5e6"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/snapped_b.mp3",
+        "sha256": "3705bbdadfa5e7458be04944ad2a9dc93e187d6f9010ad116be8c4047ca0e088"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/hunt/snapped_c.mp3",
+        "sha256": "8b236351d60c96589c72d5a3832f08d38bed5a62620e542001e6430953a7e113"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/gate_a.mp3",
+        "sha256": "8e67442a67f371d466f6b2c6a6dab0a2d3e132799997850b3a4b3d44473b27e4"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/capture_a.mp3",
+        "sha256": "9ac8c87eb2fb4ab744092692fff52b38f397bb6bcfb374cb05eaf2f488d1b765"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/reward_a.mp3",
+        "sha256": "9fdd710d307000e3682d7226a53a45db32673e227435125503257b507b210ece"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/medal_a.mp3",
+        "sha256": "0fa4114b7e307603a146fd73af637999a79a8ea1d25056e5b36f6883158d51fd"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/rankup_a.mp3",
+        "sha256": "7bf877cb4c18542dc7fe1510283e1932fa23b690c4f9360d62745ec565136153"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/evolve_a.mp3",
+        "sha256": "5fce4f6b97d9bec82d27bffbf4af2302db62b9bd47bfdd67e0e4be51a90b8da1"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/rise_a.mp3",
+        "sha256": "b3b288eab21d207a5be7b36d8e226f6227de2f9c68c4adae825f314f0f6bd19b"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/morph_a.mp3",
+        "sha256": "875880f78edca27f8c4bbf333d77f2f3f4c621dfdef42e76cfca6a7fc5e12e9b"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/revert_a.mp3",
+        "sha256": "52fb827857a04b32c43ebb3823a0a47287a24386f69244795f71f792303bdcbd"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/versus_a.mp3",
+        "sha256": "b1f7e0bd8016a67bfbc16204258dd335849728ebf13ef40394f3460314413b7a"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/cutin_a.mp3",
+        "sha256": "ca2227ba94dd84f01bbd71b8bb1b079165b4cfa03d77977463b30bb11e77e5af"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/cutin_b.mp3",
+        "sha256": "0616671629273e89377bca0bcb10b902f3ba398061651793991ea01123749ea8"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/cocoonCrack_a.mp3",
+        "sha256": "1a2e6e228abb3028fed5efde17bc8e73a2e42873b44e52a25d42e4aa9473904c"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/cocoonSpread_a.mp3",
+        "sha256": "3148e998c3ba89484f5c0ce6e352a0f41ec42f581ac57e89afeef34b54700a2e"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/cocoonShatter_a.mp3",
+        "sha256": "8bad906b9bf39f9835509f2632d8e82f702e646d5c03d9b86f1d0be5a73ce1f1"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/impact_a.mp3",
+        "sha256": "223cb47b4eabb112235e13027e9afa98f68cd50c81ef3871f2ee27135b2ac94d"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/impact_b.mp3",
+        "sha256": "0dcae83714e02832f7fc7f7eca0d3f05aaa7a65738d023da703a946c71b80914"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/ceremony/impact_c.mp3",
+        "sha256": "69c9ed6662f74cd2e85869a9cc60d25d8ed5827ad06de3f4d2d68f0906a0ff25"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/highlight/prepare_a.mp3",
+        "sha256": "6fc2fc3c3f24a366acb59e2be6cdd9f910bbef08c824be0e91e623e8406b03a0"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/highlight/charge_a.mp3",
+        "sha256": "4a8302a832a478fac489a6d3059801d8db2bb3ad61ed5f4b61ce42a21b0cdbe7"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/highlight/burst_a.mp3",
+        "sha256": "86483d9d3f0d1da34c15d8980fe1e0c840011fe1d42839fe5ccd3fb49401f05c"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/highlight/settle_a.mp3",
+        "sha256": "ce688d740c3bbbf0a26b741187d99860194602f4d175404beee88f5c949ea89a"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/highlight/step_a.mp3",
+        "sha256": "290ed3e3bb8ab624a3547da9d3838567cf09ce8b42d71ca67be4f2e5d02d147d"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/highlight/step_b.mp3",
+        "sha256": "71c53aa8f4ecfa0a6abd542c3e9711525f1fdd4e23fed50a67fb8c9a0dbbdc9f"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/highlight/tick_a.mp3",
+        "sha256": "1881bb8118c7f9bfe7142ce0f0b1ea7da88f935cb8a33ec9b4cb70cc9dccb2f2"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/highlight/tick_b.mp3",
+        "sha256": "659489692dd0ccabe0e531d0ba9d2b8928e71539f30144a15a1a2605ff321143"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/highlight/tick_c.mp3",
+        "sha256": "a81dc32b87ab8d034e75a55307ee63973efd9b81be844ccb5da57ed5a2169af0"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/story/talk_a.mp3",
+        "sha256": "6d0b96a6f99bb43c5f500b351230810e0632996f874a6b676f9ea478cea09e89"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/story/talk_b.mp3",
+        "sha256": "4b9117e9059f4186ec54375e14e4c5f56b32322d78a5f7240c13b2f16420cdd6"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/story/talk_c.mp3",
+        "sha256": "2344350efde7380204e4c041e927f4724ef2b40441e2114fda148553a77fca1e"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/story/discover_a.mp3",
+        "sha256": "c3aa51eb8a4e1bf46d1f68f4077b103d2d9e0a0990669d2ffebc6a6a2537445a"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/story/discover_b.mp3",
+        "sha256": "163084fdbc66c38999670d6a1654169d9c6aeb33d5e7c92885f779f0321c5db1"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/story/step_a.mp3",
+        "sha256": "fa3227fea4edabd1b206e894e8aba894f543bcf5a03a8986b00f9ae395711751"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/story/step_b.mp3",
+        "sha256": "c7d8e93a4bb942625bebc0cc01be31dbd7e54b2056f4c10f6366caad2e841cba"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/story/step_c.mp3",
+        "sha256": "9c97c5d3557aedc9c96cc2683425e23befcd0fc2fd7c7dd8dc364f458387a331"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/story/choice_a.mp3",
+        "sha256": "5ea196414644c758c74fc8bc10f5226a60cbdcce6281a1623c8a3a93359b867e"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/story/choice_b.mp3",
+        "sha256": "5415cd0d847c1162534cf31d774361944c1bf2b6c075598fe9b8a493339e17b8"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/story/bond_a.mp3",
+        "sha256": "4e95438918ebda1e63f0b9756c1626e9d4916f210a566bf05b90f71d1e9164d1"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/story/warning_a.mp3",
+        "sha256": "e1ffb5a9470f3fc76b29b7b6207efc128c50db8614480b7bf8f7151de301a985"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/story/clear_a.mp3",
+        "sha256": "12af1e1e78e4cb6f10d0d9fbafb2c749bc1205f49c0a6fed75acebd5b1ecbcfd"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/opening/replay-hit_a.mp3",
+        "sha256": "db3475de1688e19363f37cd16a069a008d9716705f161767b69d408e035f09e7"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/opening/crowd-chant_a.mp3",
+        "sha256": "cfdd5265ab239d5190d9fafee7e860c45a8b88d27524b9267fed36595313742c"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/opening/crowd-win_a.mp3",
+        "sha256": "3890d5ef47f2d692a2c4e05850a93ce338377bc4223bcc3f4c41c234ca623630"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/opening/noise-wipe_a.mp3",
+        "sha256": "d39b4bf96372fffbeb3844efc64d4a6ee0f5ac3d1fed378d61be7810de79937f"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/opening/knock-palm_a.mp3",
+        "sha256": "40fb9b287708d0996c467ee5dfe2929f80c000ce7ab4aba4f91b624b6a63d240"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/opening/knock-egg_a.mp3",
+        "sha256": "d74692deb813e575bc883a504a0e66d37f87d57ba892843040bd8f119f1b65bd"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/opening/shell-tap_a.mp3",
+        "sha256": "7aab20ddbea1bf2b3c674e764fab86a15313508a882fe732a73964adbad2afb7"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/opening/phone-ring_a.mp3",
+        "sha256": "f5d94e360ccda9d8a2130b4e2ee364f049ea6c28fc3c0c409003b79e8c3e49d7"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/opening/pick-up_a.mp3",
+        "sha256": "835f372b169d599d4daa42c87b4a55779840128eafdf680333c182c88276cd28"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/opening/change_a.mp3",
+        "sha256": "4103b7c674f4a13e76bf50ad9ab048a863b4178d82db23c88c1e8bf7330dbaee"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/opening/mail-ding_a.mp3",
+        "sha256": "981d703433878db83bad5aecb2cf5c73b31f0268eba3acdd50ef3e9515afe972"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/opening/glow_a.mp3",
+        "sha256": "275891363f8c613f92a7524e96123d870d111d09e02196a0927064ace588bc89"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/opening/world-gather_a.mp3",
+        "sha256": "dc08d6e2873fa636ee3d1b8cac5fc6549c9d34af5451f7f2d8c2c0663a7997d5"
+      },
+      {
+        "path": "assets/production/original-game-sfx-r3/opening/world-born_a.mp3",
+        "sha256": "225416562fa8ce9a26d23b507a3ec8261d66575c2c6438b116138f4442e4b733"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",
