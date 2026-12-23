@@ -186,6 +186,9 @@ test('the bag answers a tap once the guided session is over, and its lamps cast 
   const presenter = fs.readFileSync(new URL('src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js', R), 'utf8');
   // The checkpoint object outlives the guided session, so a null test would keep the bag dead for every ordinary player.
   assert.match(presenter, /completed\.tool==='hand'\)&&freePlay\(source\.getFrame\(\)\)\)\s+tapCageProp\(/);
+  // On a phone a partner beside the bag has a touch area wider than its body: there the bag wins, and looking pushes nothing.
+  assert.match(presenter, /if\(!getSelectedTool\(\)&&freePlay\(source\.getFrame\(\)\)&&meansCageProp\(entry,event\.global\)\)return;\s+event\.stopPropagation\(\);/);
+  assert.match(fs.readFileSync(new URL('src/championship/presentation/ranchCageProps.js', R), 'utf8'), /if \(!still && !look\) \{/);
   const scene = fs.readFileSync(new URL('src/championship/presentation/ranchThreeScene.js', R), 'utf8');
   assert.match(scene, /cageProps\.withoutLamps\(\(\)=>sunShade\.build\(\)\)/);
 });
