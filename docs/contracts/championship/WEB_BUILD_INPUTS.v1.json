@@ -8844,8 +8844,6 @@
     "assets/production/hunt/hm04-three-v5d-20261126/terrain-props.glb",
     "assets/production/hunt/hm04-three-v5d-20261126/tree-instances.json",
     "assets/production/hunt/hm04-three-v5d-20261126/tree-prototypes.glb",
-    "assets/production/hunt/hm13-three-c3-20261126/manifest.json",
-    "assets/production/hunt/hm13-three-c3-20261126/terrain-props.glb",
     "assets/production/hunt/hm17-three-v6-20261126/ground-heights.json",
     "assets/production/hunt/hm17-three-v6-20261126/hm17-terrain-props.glb",
     "assets/production/hunt/hm17-three-v6-20261126/manifest.json",
@@ -14759,7 +14757,17 @@
     "assets/production/hunt/hm08-three-v9-20261223/manifest.json",
     "assets/production/hunt/hm08-three-v9-20261223/mask.webp",
     "assets/production/hunt/hm08-three-v9-20261223/parts.glb",
-    "assets/production/hunt/hm08-three-v9-20261223/placements.json"
+    "assets/production/hunt/hm08-three-v9-20261223/placements.json",
+    "assets/production/hunt/hm13-three-v9-20261223/ground-cracked.webp",
+    "assets/production/hunt/hm13-three-v9-20261223/ground-ice.webp",
+    "assets/production/hunt/hm13-three-v9-20261223/ground-mix.webp",
+    "assets/production/hunt/hm13-three-v9-20261223/ground-path.webp",
+    "assets/production/hunt/hm13-three-v9-20261223/ground-snow.webp",
+    "assets/production/hunt/hm13-three-v9-20261223/land.glb",
+    "assets/production/hunt/hm13-three-v9-20261223/manifest.json",
+    "assets/production/hunt/hm13-three-v9-20261223/mask.webp",
+    "assets/production/hunt/hm13-three-v9-20261223/parts.glb",
+    "assets/production/hunt/hm13-three-v9-20261223/placements.json"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -46678,14 +46686,6 @@
         "sha256": "900b6763ab5d6e122d7874f91f85545ac73aba45c84fe52093afd73e176e889a"
       },
       {
-        "path": "assets/production/hunt/hm13-three-c3-20261126/manifest.json",
-        "sha256": "1879a9ce1f7b3fd399e5e3d1c63d63d997c6c606c4ddeaf5d827847f7e0f9440"
-      },
-      {
-        "path": "assets/production/hunt/hm13-three-c3-20261126/terrain-props.glb",
-        "sha256": "818d5fb08e93e1951323f2e7a779be71a325351a7112399680bdd50d495519b2"
-      },
-      {
         "path": "assets/production/hunt/hm17-three-v6-20261126/ground-heights.json",
         "sha256": "7f4bb5681e5baa52d655c7062abbcdedac07ed6e7b8fca6992af3f514ca5ccb9"
       },
@@ -60975,7 +60975,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/hd2dLook.mjs",
-        "sha256": "2add74f7f8cc6f44ca3afad41e7f611a6484395fe3d0d6ffafa61b9b7823cc19"
+        "sha256": "2ec340393a2526ef99644de4644cbb0aa5a13758247940482755e7f08345c4fb"
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/hm01SupportCorridors.mjs",
@@ -60995,7 +60995,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/manifestBindings.mjs",
-        "sha256": "3a5f02dda4a96ab8af3b0ecf7bbcb1b936010dbf08d0cace00cd6a4c9aa6a878"
+        "sha256": "424c84c2c7632a67c460bcd1aae1bea33587c2ae7a74e596d6dcb48bc16b57cf"
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/nativeActorAdapter.mjs",
@@ -70340,6 +70340,46 @@
       {
         "path": "assets/production/hunt/hm08-three-v9-20261223/placements.json",
         "sha256": "396bdf08c83df90076566dced2959e69f31f22c9fca0a76e1abaf2afc0103e6f"
+      },
+      {
+        "path": "assets/production/hunt/hm13-three-v9-20261223/ground-cracked.webp",
+        "sha256": "2bf788e21098bab8e91461cafe5e0c01ef3355f6d2ec1a1d34ba4ee51a509737"
+      },
+      {
+        "path": "assets/production/hunt/hm13-three-v9-20261223/ground-ice.webp",
+        "sha256": "5bb1dfa3051260f63131eb0095eae190fcfab79a50da681d56c264fb076dc98a"
+      },
+      {
+        "path": "assets/production/hunt/hm13-three-v9-20261223/ground-mix.webp",
+        "sha256": "a40c3cda3282b0effd922f194e062b3d62bf8bcc9a19498ad71bc247e28251ed"
+      },
+      {
+        "path": "assets/production/hunt/hm13-three-v9-20261223/ground-path.webp",
+        "sha256": "ab58463bad16d0b95fb7824ea8801e50d3ce447d38f4d830501af8ed6c3e1ffa"
+      },
+      {
+        "path": "assets/production/hunt/hm13-three-v9-20261223/ground-snow.webp",
+        "sha256": "2b03203599e8f4a990e9410f6c1b4177f52fcf100c1c3f3192d0000bc0b28921"
+      },
+      {
+        "path": "assets/production/hunt/hm13-three-v9-20261223/land.glb",
+        "sha256": "bca7bd77c44a8205083c4aa9abaddd54440dd0403d1ac195eeda1978625dc17c"
+      },
+      {
+        "path": "assets/production/hunt/hm13-three-v9-20261223/manifest.json",
+        "sha256": "cb7d813633432aae50d32d777c463208b3d564d75b9f79c507ba8a4309e7bbb0"
+      },
+      {
+        "path": "assets/production/hunt/hm13-three-v9-20261223/mask.webp",
+        "sha256": "e483041a9d4dc12749ec89e08d6c037837263f28a9a93b50a1f79e5b795533be"
+      },
+      {
+        "path": "assets/production/hunt/hm13-three-v9-20261223/parts.glb",
+        "sha256": "83426a88048867cda5d435a93094ac09db85bcb978dc25aa74908180dcc58e57"
+      },
+      {
+        "path": "assets/production/hunt/hm13-three-v9-20261223/placements.json",
+        "sha256": "ffe0b0809ab3e6a15129c9af62371224fb15eb43beeb81a2729e00a32da16e87"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",

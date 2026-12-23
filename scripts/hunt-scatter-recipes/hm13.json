@@ -1,0 +1,34 @@
+{
+  "schema": "HUNT_SCATTER_RECIPE.v1",
+  "map": "hm13",
+  "assetVersion": "v9-kit",
+  "seed": 13,
+  "note": "The things and the mask come from a hand-made layout (--things, --mask); nothing is scattered or painted here.",
+  "land": "open-flat",
+  "clearColor": 12834542,
+  "ground": [
+    "snow",
+    "mix",
+    "path",
+    "ice",
+    "cracked"
+  ],
+  "caves": [
+    {
+      "anchor": [
+        19,
+        8
+      ],
+      "mouthRow": 12
+    },
+    {
+      "anchor": [
+        99,
+        8
+      ],
+      "mouthRow": 12
+    }
+  ],
+  "paint": [],
+  "rules": []
+}
