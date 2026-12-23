@@ -165,11 +165,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm17": {
-    "directory": "assets/production/hunt/hm17-three-v6-20261126/",
+    "directory": "assets/production/hunt/hm17-three-v7-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "e11fbd0aa4169f06d458924fda8b224810ca60e1aa53f40b9b3a35d17fd8c29d",
-      "bytes": 776
+      "sha256": "9253c2dc859d07c03bec112af157bf4a9fbf548b634daec2cb22294bfe62def3",
+      "bytes": 1818
     },
     "fields": [
       "field_hm17_01",

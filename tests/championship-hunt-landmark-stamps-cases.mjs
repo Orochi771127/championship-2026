@@ -19,7 +19,7 @@ import landmarks from '../scripts/data/hunt-extension-landmark-blocks-20261126.j
 const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const EXPECTED = {
   hm16: { directory: /hm16-three-v9-20261223\/$/, stamps: 16 },
-  hm17: { directory: /hm17-three-v6-20261126\/$/, stamps: 16 },
+  hm17: { directory: /hm17-three-v7-20261223\/$/, stamps: 16 },
   hm18: { directory: /hm18-three-v5-20261126\/$/, stamps: 18 },
 };
 const regions = (isBlocked) => {
