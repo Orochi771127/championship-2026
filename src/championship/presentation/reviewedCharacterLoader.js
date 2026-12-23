@@ -5,6 +5,8 @@ import {reviewedCharacterSelection,reviewedCharacterSelections,reviewedGeneralDi
 import {reviewedDocumentRef,handoffOnlyArenaEntry} from './animationHandoff.js';
 import {characterAssetUrl,characterRelativeAssetUrl} from './characterAssetDelivery.js';
 import { fetchVerified } from './verifiedFetch.js';
+import { createArenaFlightArt, createFieldFlight } from './wingFlightArt.js';
+import { prefersReducedMotion } from './presentationPreferences.js';
 
 export {reviewedCharacterSelection,reviewedCharacterSelections};
 // The original atlas pages of these species are retired; only timing/geometry remain.
@@ -236,6 +238,21 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
         return huntClock.ticks;
       };
       let heldStart=null,heldSequence=null;
+      // Ranch and hunt: a winged partner flies part of the way it walks (wingFlightArt.js). A look only: where it is, how
+      // fast it goes and what it may do stay the game's. The hunt raises the drawing itself; the ranch adds `flightLift`.
+      const fieldFlight=side==='main'&&(hunt||options.presentation==='raising')?createFieldFlight(document):null;
+      let grounded=false,flown={x:null,y:null,at:-1};
+      const flyOver=frame=>{
+        const now=(options.now??(()=>performance.now()))()/1000;
+        const ranch=!hunt&&frame.actorAuthority==='NORMAL_RAISING';
+        if(ranch&&frame.positionQ12&&(frame.positionQ12[0]!==flown.x||frame.positionQ12[1]!==flown.y))
+          flown={x:frame.positionQ12[0],y:frame.positionQ12[1],at:flown.x===null?-1:now};
+        // Standing still between two walks (sequence 0) lets it come down; anything else it does belongs on the ground.
+        const walks=hunt?frame.sequenceId===2||frame.sequenceId===3:ranch&&frame.sequenceId===2;
+        if(grounded||prefersReducedMotion()||!walks&&frame.sequenceId!==0||!hunt&&!ranch)return {flying:null,lift:fieldFlight.drop(now)};
+        const flying=fieldFlight.step(walks&&(hunt?travelSpeed>6:now-flown.at<.12),now);
+        return {flying,lift:fieldFlight.lift};
+      };
       const nativeApply=frame=>{
         restoreBaselineAnchor();
         const native=actor.nativeFramePresenter?.apply(frame)??null;
@@ -268,10 +285,13 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
             ticks=frame.nativeFrame-heldStart;
           }else if(!hunt&&sequence.playbackMode===1&&!options.reducedMotion&&nativeTicks>0&&reviewedTicks>nativeTicks)ticks*=reviewedTicks/nativeTicks;
         }
-        const sampled=apply(sampleReviewedCharacterClip(document,side,frame.sequenceId,clip,ticks*1000/60,{holdFirst:options.reducedMotion,nativeActive:frame.active,
-          terminal:[15,25].includes(frame.sequenceId)&&['down','down_ko','bound_down'].includes(binding.clip.action)}));
+        const air=fieldFlight?flyOver(frame):null;
+        const raise=pose=>pose&&hunt&&air?.lift>0?{...pose,offset:[pose.offset?.[0]??0,(pose.offset?.[1]??0)-air.lift*(geometry.get(pose.assetId)?.scale??0)]}:pose;
+        const sampled=apply(raise(air?.flying??sampleReviewedCharacterClip(document,side,frame.sequenceId,clip,ticks*1000/60,{holdFirst:options.reducedMotion,nativeActive:frame.active,
+          terminal:[15,25].includes(frame.sequenceId)&&['down','down_ko','bound_down'].includes(binding.clip.action)})));
+        if(sampled&&air)sampled.flightLift=air.lift;
         // A front-facing clip (handoff facingLocked) is drawn as authored, never mirrored by facing.
-        if(sampled&&binding.clip.facingLocked===true)sampled.facingLocked=true;
+        if(sampled&&!air?.flying&&binding.clip.facingLocked===true)sampled.facingLocked=true;
         // The snapshot keeps the native frame's authority and flips under the
         // reviewed drawing: the shared Hunt Three scene refuses a frame without
         // them, and dropped to its 2D fallback whenever a reviewed partner was out.
@@ -296,7 +316,8 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
       resumeNative(){current=null;fallbackId=null;restoreBaselineAnchor();},
       getSnapshot:()=>current??actor.controller?.getSnapshot()};
       if(usage!=='arena')controller.update({deltaMS:0});
-      const arenaPlayback=createReviewedArenaPlayback(document,{...options,nativeFallback:bundle.getDiagnostics?.().nativePixels!==false});
+      const flightArt=usage==='arena'?createArenaFlightArt(document):null;
+      const arenaPlayback=createReviewedArenaPlayback(document,{...options,flightArt,nativeFallback:bundle.getDiagnostics?.().nativePixels!==false});
       const battleAnimator=actor.battleAnimator?{...actor.battleAnimator,apply(request){
         restoreBaselineAnchor();
         const native=actor.battleAnimator.apply(request),binding=reviewedNumericClip(document,side,request.sequenceId);
@@ -311,8 +332,10 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
         nativeFramePresenter:actor.nativeFramePresenter?{...actor.nativeFramePresenter,apply:nativeApply,
           // The partner's travel speed (world px per second), so a hunt walk or run keeps pace.
           setTravelSpeed(speed){travelSpeed=Number.isFinite(speed)?speed:null;},
+          // On a thing in the cage, or anywhere else the wings must stay folded.
+          setGrounded(value){grounded=value===true;},
           getSnapshot:()=>current??actor.nativeFramePresenter.getSnapshot()}:null,
-        battleAnimator,reviewedArena:{referenceHeight:[...geometry.values()][0]?.referenceHeight??null,partial:entry.partialArena===true,
+        battleAnimator,reviewedArena:{referenceHeight:[...geometry.values()][0]?.referenceHeight??null,partial:entry.partialArena===true,canFly:Boolean(flightArt?.setOf('L')),
           castAttachment(event){const socket=arenaPlayback.castAttachment(event);return socket?{...socket,geometry:geometry.get(socket.assetId),mirrorX:document.frames[socket.assetId]?.mirrorX===true}:null;},
           observe:event=>arenaPlayback.observe(event),restrike:(time, id)=>arenaPlayback.restrike(time, id),reset:()=>arenaPlayback.reset(),sample(state){
           const sample=arenaPlayback.sample(state);if(sample.fallbackSequenceId!==undefined){

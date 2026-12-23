@@ -499,7 +499,8 @@ export async function mountHuntFieldPixiPresentation({
     node.motionShadowScale = motion.shadowScale;
     node.contactShadow.alpha = motion.shadowAlpha;
     node.motionState = motion.hop ? "HOP" : motion.struggle ? "STRUGGLE" : motion.running ? "RUN" : "NATIVE";
-    if (motion.dust && sprite.visible && !(node.deepWater?.share > 0.3)) {
+    // Feet that are off the ground (wingFlightArt.js) kick up no dust.
+    if (motion.dust && sprite.visible && !(node.deepWater?.share > 0.3) && !(node.nativeFramePresenter?.getSnapshot?.()?.flightLift > 0)) {
       const back = node.motion.vx >= 0 ? -1 : 1;
       dustPuffs.push({ x: wild.worldX + back * 6, y: wild.worldY, vx: back * 14, age: 0 });
     }
