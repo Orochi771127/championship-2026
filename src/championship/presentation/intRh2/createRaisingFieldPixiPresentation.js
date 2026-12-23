@@ -613,7 +613,8 @@ export async function mountRaisingFieldPixiPresentation({
   /** A finger beside a partner's body, but on a piece of furniture: the small partner's wide touch area gives way (CAGE_USE_TRAINS_20261223). */
   function meansCageProp(entry, point) {
     const body = entry.visibleGeometry, at = body && entry.root.toLocal(point);
-    if (!body || (at.x >= body.x && at.x <= body.x + body.width && at.y >= body.y && at.y <= body.y + body.height)) return false;
+    const top = body && body.y - (entry.nativeFramePresenter?.getSnapshot()?.flightLift ?? 0); // where a flying one is seen
+    if (!body || (at.x >= body.x && at.x <= body.x + body.width && at.y >= top && at.y <= top + body.height)) return false;
     const native = raisingScreenToNative(point, fieldArt?.field, view, cameraX);
     return Boolean(native && fieldArt?.threeScene?.tapCageProp?.(native, true));
   }
@@ -945,7 +946,9 @@ export async function mountRaisingFieldPixiPresentation({
       .ellipse(contact.x,contact.y,rx,ry).stroke({color:0x2fd6b4,width:3,alpha:.95})
       .ellipse(contact.x,contact.y,rx,ry).stroke({color:0xffffff,width:1,alpha:.9})
       .ellipse(contact.x,contact.y,rx*.72,ry*.72).stroke({color:0x56e3c2,width:1,alpha:.7});
-    entry.root.hitArea=new PIXI.Rectangle(hitArea.x,hitArea.y,hitArea.width,hitArea.height);
+    // A flying partner is touched where it is seen, and still at its feet.
+    const flown=entry.nativeFramePresenter?.getSnapshot()?.flightLift??0;
+    entry.root.hitArea=new PIXI.Rectangle(hitArea.x,hitArea.y-flown,hitArea.width,hitArea.height+flown);
     entry.visibleGeometry=visible;
   }
 
@@ -1049,7 +1052,7 @@ export async function mountRaisingFieldPixiPresentation({
       const facing = resident.facing === "left" ? -1 : 1;
       if (geometry) {
         entry.sprite.scale.set(geometry.spriteScale*raisingTurn(entry,flipX),geometry.spriteScale);
-        entry.visualLift=entry.nativeFramePresenter?(actorFrame?.positionQ12?.[2]??0)/4096+(entry.propMount?.[2]??0):0;
+        entry.visualLift=entry.nativeFramePresenter?(actorFrame?.positionQ12?.[2]??0)/4096+(entry.propMount?.[2]??0)+(entry.nativeFramePresenter.getSnapshot()?.flightLift??0):0;
         entry.sprite.x=geometry.offset.x;entry.sprite.y=geometry.offset.y-entry.visualLift;
         decorateActor(entry,geometry);
       }
@@ -1478,9 +1481,11 @@ export async function mountRaisingFieldPixiPresentation({
         // Profile changes may precede asynchronous texture loading. Never
         // apply one species' frame index to another species' atlas.
         if (frame && `championship:creature:species-${String(frame.speciesIndex).padStart(3,"0")}`===entry.speciesId&&residentFrameReady(entry,frame))
-          {const visualFrame=entry.nativeFramePresenter.apply(frame);if(entry.sprite){
+          {entry.nativeFramePresenter.setGrounded?.(Boolean(entry.propMount||native?.propUse||autoCare?.cleaners?.some(bot=>bot.rider===creatureId)));
+          const visualFrame=entry.nativeFramePresenter.apply(frame);if(entry.sprite){
             if(entry.nativeScale!==null)applyNativeCharacterCellGeometry(entry.sprite,visualFrame);
-            entry.visualLift=(frame.positionQ12?.[2]??0)/4096+(entry.propMount?.[2]??0);
+            // A winged partner flies part of its way (wingFlightArt.js): the body goes up, the shadow stays.
+            entry.visualLift=(frame.positionQ12?.[2]??0)/4096+(entry.propMount?.[2]??0)+(visualFrame?.flightLift??0);
             const flip=ranchTravelFlip(entry.travel??={},frame)&&!visualFrame?.facingLocked;
             const geometry=entry.nativeScale!==null?actorGeometry(entry,visualFrame?.geometry,flip):null;
             if(geometry){entry.sprite.scale.set(geometry.spriteScale);entry.baseSpriteScale=geometry.spriteScale;entry.sprite.x=geometry.offset.x;decorateActor(entry,geometry);}
