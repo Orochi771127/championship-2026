@@ -4099,7 +4099,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // A harder gatekeeper gives no stars: its name is stamped instead (BOSS_TIERS_20261220).
     const tier = outcome.stars === null, [said, ...earned] = outcome.lines ?? [];
     // After the stage's own line comes the best so far; a stage never won has none to tell (Owner 2026-12-24).
-    if (!tier && !outcome.stars) earned.shift();
+    if (!tier && !outcome.stars && !outcome.best) earned.shift();
     return { stars: outcome.stars, stamp: tier ? outcome.stamp ?? null : null, caption: said || null, chips: earned.map((text) => ({ text, tone: "gold" })), extra: outcome.nodes ?? [] };
   }
   /** The party of this match for the card: its own bodies, each with its EXP row when it has one. */
@@ -4110,7 +4110,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const row = rows.get(entryOf(gameMode, id)?.instanceId) ?? null;
       row?.querySelector(".cm-sync-row__face")?.remove();
       // Long cards (a breakthrough, a full level) read across the card, not inside one narrow column.
-      if (row) notes.append(...row.querySelectorAll(".cm-sync-breakthroughs, .cm-sync-row__overflow"));
+      const said = [...(row?.querySelectorAll(".cm-sync-breakthroughs, .cm-sync-row__overflow") ?? [])];
+      if (said.length) { const note = el("div", "cm-rc__note"); note.append(el("b", "", partnerName(id)), ...said); notes.append(note); }
       return { key: id, species: partnerArt(id)?.speciesId ?? null, name: partnerName(id), growth: row };
     });
     return { party, notes: notes.childElementCount ? notes : null };

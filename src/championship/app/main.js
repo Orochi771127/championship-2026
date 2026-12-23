@@ -1466,6 +1466,8 @@ function createScreenLoadRecoveryView(error) {
   });
 }
 
+/** A ranch load without one finished file for this long offers the way back; one large sheet can take most of a minute. */
+const LOAD_QUIET_MS = 60_000;
 async function mountRaisingHome() {
   raisingSource = createRaisingPresentationSource(app);
   const source = raisingSource;
@@ -1583,8 +1585,12 @@ async function mountRaisingHome() {
         const watchdog = createLoadWatchdog({ stallMs: 150000, onExpire(reason) {
           if (attempt === owner) owner.cancel(new Error(reason === 'STALLED' ? 'LOAD_STALLED' : 'LOAD_TIMEOUT'));
         } });
-        const bytes = observeLoadActivity(() => watchdog.activity(), { subscribeSettled: onPixiAssetSettled });
-        tracking = { stop() { watchdog.stop(); bytes.stop(); } };
+        // Nothing to press while it moves; a minute without one finished file (a dropped line) offers the way back.
+        let quiet = null;
+        const listen = () => { clearTimeout(quiet); quiet = setTimeout(() => { if (attempt === owner && phase === 'loading') leave.hidden = false; }, LOAD_QUIET_MS); };
+        const bytes = observeLoadActivity(() => { watchdog.activity(); if (attempt === owner && phase === 'loading') leave.hidden = true; listen(); }, { subscribeSettled: onPixiAssetSettled });
+        listen();
+        tracking = { stop() { clearTimeout(quiet); watchdog.stop(); bytes.stop(); } };
         tutorialPreview?.dispose(); tutorialPreview = null;
         show('loading', 'FIELD_LOAD_START');
         recoveryDiagnostics.record('LOAD',{area:'raising',stage:'engine',phase:'start'});
@@ -2677,7 +2683,7 @@ async function startZoneStage(zone, stage, overclock = false, tier = 'NORMAL') {
         if (settled.diamonds) lines.push(journeyText('campaign.chest', { diamonds: settled.diamonds }));
         const overclock = overclockLine(settled.overclock);
         if (overclock) lines.push(overclock);
-        return { stars: settled.stars, lines };
+        return { stars: settled.stars, best: settled.best, lines };
       } catch (error) { console.warn('Journey result card unavailable', error); return { stars: null, lines: [] }; }
     },
     reopen: { tab: 'ZONES', zone, ...(harder ? { stage, tier: begun.tier } : {}) }

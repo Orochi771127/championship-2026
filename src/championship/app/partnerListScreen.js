@@ -751,16 +751,24 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   let detailMore = false;
   const motion = createPageMotion();
   // The chosen partner stands on the sheet's upper edge, large enough to be met (the row's own picture is 40 px).
-  let runner = null;
+  let runner = null, runnerSpecies = null;
+  function dismissRunner() { runner?.dispose(); runner = null; }
   function callRunner() {
-    runner?.dispose(); runner = null;
+    dismissRunner();
     const species = entries[selectedIndex]?.identity?.recordIndex, box = detail.getBoundingClientRect?.();
     if (!Number.isSafeInteger(species) || !box?.width) return;
     runner = createActionPortrait({ species, width: 104, height: 84, floor: 0, lazy: false, snug: true, reducedMotion: motion.reduced, className: "cm-partner-runner" });
+    runnerSpecies = species;
     detail.append(runner.element);
     motion.enter(runner);
   }
+  /** A redrawn sheet (a new name, a rebirth, a fusion) keeps its partner; a changed one walks in. */
   function renderDetail() {
+    renderSheet();
+    if (!runner) return;
+    if (entries[selectedIndex]?.identity?.recordIndex === runnerSpecies) detail.append(runner.element); else callRunner();
+  }
+  function renderSheet() {
     detail.replaceChildren();
     const entry = entries[selectedIndex];
     if (!entry) {
@@ -840,6 +848,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       button.addEventListener("click", () => {
         choose(index);
         closeEditor();
+        dismissRunner();
         renderDetail();
         refreshControls();
         motion.hop(list.children[index]?.firstElementChild);
@@ -1231,7 +1240,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       });
     },
     dispose() {
-      motion.dispose(); runner?.dispose(); runner = null;
+      motion.dispose(); dismissRunner();
       starCeremony?.dispose(); starCeremony = null;
       root.replaceChildren();
       root.className = "";
