@@ -219,11 +219,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm14": {
-    "directory": "assets/production/hunt/hm14-three-c4-20261126/",
+    "directory": "assets/production/hunt/hm14-three-v9-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "baa18f6506b7c146e9bd66a6fa912e18fb70c6950c295d82c4447e0d3f3e8642",
-      "bytes": 771
+      "sha256": "ef217c140927b33713ef12d21168bf0bc8664c6fc9909c050e27e0d8444e926c",
+      "bytes": 1745
     },
     "fields": [
       "field_hm14_01",

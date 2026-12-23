@@ -53,7 +53,7 @@
     {
       "role": "hunt-three-fallback",
       "path": "assets/production/hunt/three-fallback-20261023/manifest.json",
-      "sha256": "3bb0a7f9b7df2316971b651f15a5b301e0ebcb1e50a25ddf18fa8627e46b492b"
+      "sha256": "6bb2d7ec7ee741688606308dd6bcb400078c15582827e4224db0926080898052"
     }
   ],
   "mediaPins": [
@@ -759,11 +759,11 @@
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm14-day.webp",
-      "sha256": "7fd73d53841e0576f3bd9eb4c2f9a97b0fdffd3f1a74c0f8bcffc8130bf9e14a"
+      "sha256": "3e853b2cbe35f885ef8cb82aee40ec70e45a65825bad63ff9352f44073060d13"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm14-night.webp",
-      "sha256": "19582a9a9a693c8289188a379abed20ea0ed08f6fadad9c9b55877cf5b54d87e"
+      "sha256": "8a692148f7d2a76ed3dfe653cdc11ab464eb62d6ea9f0e2f6c2cb35792fe0388"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm08-day.webp",

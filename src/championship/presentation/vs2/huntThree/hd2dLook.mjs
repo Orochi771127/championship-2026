@@ -47,7 +47,8 @@ const PARTNER_LIGHT = Object.freeze({
   hm13: look({ key: [0xfff0e0, 1.7], fill: [0x8fb8ff, 0.6], sky: 0xd8ecff, ground: 0x8090a8, haze: 0xe8f4ff, hazeAmount: 0.08, saturation: 1.04 },
     { sky: 0x6a80c0, ground: 0x404a68 }),
   hm17: look({ ground: 0x7a6a40, haze: 0xfff0c8 }),
-  hm18: look({ ground: 0x6a5840, haze: 0xf0dcb8 })
+  hm18: look({ ground: 0x6a5840, haze: 0xf0dcb8 }),
+  hm14: look({ ground: 0x6a5038, haze: 0xffd8a8 })
 });
 
 /** Per-map mood, day and night (fields ending _02 are night). */
@@ -73,7 +74,8 @@ export const HD2D_LOOKS = Object.freeze({
     { from: [-20, 40, 9], key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
   hm13: look({ from: LOW_SUN, key: [0xffeeda, 3.1], fill: [0x86a2ff, 0], sky: 0xcfdffc, ground: 0xb4c3da, hemi: 2.45, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, saturation: 1.04, ...FINE },
     { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, saturation: 1.04, ...FINE }),
-  hm14: look({ ground: 0x6a5038, haze: 0xffd8a8 }),
+  hm14: look({ from: [-34, 28, -14], key: [0xfff0d2, 3.7], fill: [0x86a2ff, 0], sky: 0xe6ecff, ground: 0xc4b49c, hemi: 1.5, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
+    { from: [-34, 28, -14], key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
   hm15: look({ from: LOW_SUN, key: [0xfff0dc, 4.2], fill: [0xff8a4a, 0], sky: 0xe2e2e6, ground: 0x7d6a60, hemi: 1.5, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
     { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
   // Bright yellow sand: no orange veil by day, long clear shades.
