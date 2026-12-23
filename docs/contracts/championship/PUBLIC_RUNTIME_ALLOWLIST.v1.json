@@ -155608,7 +155608,7 @@
     },
     {
       "path": "src/championship/app/ui/resultCard.css",
-      "sha256": "68e66a79e321f7d62805786114df322a3a3ea8c1f972c516821bc2b173809edc"
+      "sha256": "4869d3119a0197eed07a98adb96ca75e438b214568a68bdfdaf5fffd638c2601"
     },
     {
       "path": "src/championship/app/ui/resultCard.js",
@@ -155688,7 +155688,7 @@
     },
     {
       "path": "src/championship/app/webAppInstall.js",
-      "sha256": "bebfd742547621431b931ca9b72c0ae64e2fd18229256f424ce714f5a161af1c"
+      "sha256": "0d7d50b3417751a294b47a11d756925ca1a8fbaad9cbe4fc114d3821a7bbb831"
     },
     {
       "path": "src/championship/battle/battleActionApplication.js",

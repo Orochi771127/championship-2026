@@ -49,7 +49,7 @@
 .cm-rc .cm-sync-levelup__badge { padding: 1px 6px; font-size: var(--fs-label, 12px); letter-spacing: 0; white-space: nowrap; }
 .cm-rc__notes { display: grid; gap: 6px; text-align: left; }
 .cm-rc__note { display: grid; gap: 2px; }
-.cm-rc__notes:not(:has(> .cm-rc__note > :not(b, [hidden]))) { display: none; }
+.cm-rc__notes:not(:has(> :not(.cm-rc__note, [hidden]), > .cm-rc__note > :not(b, [hidden]))) { display: none; }
 .cm-rc__note:not(:has(> :not(b, [hidden]))) { display: none; }
 .cm-rc .cm-sync-breakthroughs:not(:has(> :not([hidden]))) { display: none; }
 .cm-rc .cm-sync-row__overflow { text-align: center; }
