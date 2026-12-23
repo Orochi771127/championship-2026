@@ -62,7 +62,7 @@ const boxesInField = (field) => [...document.querySelectorAll('.da-root *')].fil
       const modes = [...document.querySelectorAll('.da-mode')].map(rect);
       return { selects: document.querySelectorAll('.da-root select').length, text: document.querySelector('.da-panel--select').innerText,
         modes, title: rect(document.querySelector('.da-panel--select .da-title')), head: rect(document.querySelector('.da-panel__head')),
-        seats: [...document.querySelectorAll('.da-seat')].map((node) => node.dataset.seat), entries: [...document.querySelectorAll('.da-seat .da-boost[data-entry]')].map((node) => node.dataset.entry),
+        seats: [...document.querySelectorAll('.da-seat')].map((node) => node.dataset.seat), marks: [...document.querySelectorAll('.da-squad .da-seat')].map((node) => [...node.querySelectorAll('[data-mark]')].map((mark) => mark.dataset.mark).join()), factions: document.querySelectorAll('.da-factions [data-mark="faction"]').length,
         keys: [...document.querySelectorAll('.da-skill__key')].map((node) => node.textContent), resonance: Boolean(document.querySelector('.da-dock .cm-resonance-strip')),
         scroll: document.querySelector('.da-root').scrollWidth };
     });
@@ -71,43 +71,35 @@ const boxesInField = (field) => [...document.querySelectorAll('.da-root *')].fil
     check('touch kit chips name the wheel discs', select.keys.includes('技 1') && select.keys.includes('終極技'), select.keys);
     check('three mode cartridges share one row', select.modes.every((m) => Math.abs(m.top - select.modes[0].top) < 1) && select.modes[0].height < 110, select.modes);
     check('the head clears a 47px notch', select.title.top >= 47 && select.head.top <= 0.5, select.title);
-    check('relay shows seat 1, seat 2 and seat 3 with entry tags', select.seats.join() === 'first,reserve,third' && select.entries.length === 3, select);
-    check('the dock carries the pair resonance strip', select.resonance);
+    check('relay shows seat 1, seat 2 and seat 3, each with its element alone', select.seats.join() === 'first,reserve,third' && select.marks.join('|') === 'element|element|element', select);
+    check('the three factions stand together in the resonance strip', select.resonance && select.factions === 3, select.factions);
     check('no horizontal page scroll', select.scroll === 390, select.scroll);
     await shot('01-select-relay-dock');
-    // Scrolled to the end, the summary clears the fixed action bar and the head stays on top.
+    // Scrolled to the end, the last partner clears the fixed action bar and the head stays on top.
     const end = await page.evaluate(async () => {
       const body = document.querySelector('.da-panel--select .da-panel__body');
       body.scrollTop = body.scrollHeight; await new Promise((resolve) => setTimeout(resolve, 120));
-      const last = document.querySelector('.da-summary').getBoundingClientRect(), bar = document.querySelector('.da-panel--select .da-actions').getBoundingClientRect();
+      const last = [...document.querySelectorAll('.da-partner')].at(-1).getBoundingClientRect(), bar = document.querySelector('.da-panel--select .da-actions').getBoundingClientRect();
       const head = document.querySelector('.da-panel__head').getBoundingClientRect();
       const topmost = document.elementFromPoint(195, head.bottom - 4);
       return { last: last.bottom, bar: bar.top, headOnTop: Boolean(topmost?.closest('.da-panel__head')), barBottom: bar.bottom, innerHeight };
     });
-    check('the last summary card clears the action bar', end.last <= end.bar + 0.5, end);
+    check('the last partner card clears the action bar', end.last <= end.bar + 0.5, end);
     check('scrolled content never covers the head', end.headOnTop, end);
     await shot('01b-select-relay-bottom');
     await page.evaluate(() => { document.querySelector('.da-panel--select .da-panel__body').scrollTop = 0; });
 
-    // Roster drawer: unlocked by default; the whole Dex shows locked species as silhouettes.
-    await page.click('.da-seat[data-seat=\"reserve\"]'); await page.click('.da-listhead .da-chip-btn');
-    await page.waitForSelector('.da-drawer:not([hidden]) .da-roster');
-    const unlocked = await page.$$eval('.da-roster', (cells) => cells.map((cell) => cell.dataset.entry));
-    check('the drawer lists only partners that may enter by default', unlocked.length > 0 && unlocked.every((entry) => entry !== 'LOCKED'), unlocked.length);
-    await page.locator('.da-drawer .da-segment').first().locator('.da-chip-btn').nth(1).click();
-    const all = await page.$$eval('.da-roster', (cells) => cells.map((cell) => ({ entry: cell.dataset.entry, filter: getComputedStyle(cell.querySelector('img') ?? cell).filter })));
-    const locked = all.filter((cell) => cell.entry === 'LOCKED');
-    check('the whole-Dex view adds locked silhouettes', locked.length > 0 && locked.every((cell) => /brightness\(0\)/.test(cell.filter)), { locked: locked.length, total: all.length });
-    await page.evaluate(() => { const grid = document.querySelector('.da-drawer__grid'); grid.scrollTop = grid.scrollHeight; });
-    await page.waitForTimeout(250);
-    await shot('02-roster-drawer');
-    await page.locator('.da-roster[data-entry="LOCKED"]').last().click();
-    check('a locked partner explains how to unlock and cannot be picked', await page.locator('.da-drawer:not([hidden]) .da-hint:not([hidden])').count() === 1);
+    // One place to pick (2026-12-24): every partner that may enter is on the page itself, and a tap fills the chosen seat.
+    check('no second picker is left', await page.locator('.da-drawer, .da-roster').count() === 0);
+    const cards = await page.$$eval('.da-partner', (nodes) => nodes.map((node) => node.dataset.entry));
+    check('the list holds only partners that may enter', cards.length > 0 && cards.every((entry) => entry !== 'LOCKED'), cards.length);
+    await page.click('.da-seat[data-seat="reserve"]');
     const before = await page.$eval('.da-seat[data-seat="reserve"]', (node) => node.dataset.partner);
-    const pick = await page.$$eval('.da-roster:not([data-entry="LOCKED"]):not([data-seat])', (cells) => cells[3]?.dataset.partner);
-    await page.click(`.da-roster[data-partner="${pick}"]`);
-    check('picking in the drawer fills the reserve seat and closes it', await page.$eval('.da-seat[data-seat="reserve"]', (node) => node.dataset.partner) === pick && pick !== before
-      && await page.locator('.da-drawer:not([hidden])').count() === 0, { before, pick });
+    const pick = await page.$$eval('.da-partner[data-seat=""]', (nodes) => nodes[3]?.dataset.partner);
+    await page.click(`.da-partner[data-partner="${pick}"]`);
+    check('a tap in the list fills the chosen seat', await page.$eval('.da-seat[data-seat="reserve"]', (node) => node.dataset.partner) === pick && pick !== before, { before, pick });
+    check('the picked card carries the bookmark of its seat', await page.$eval(`.da-partner[data-partner="${pick}"]`, (node) => node.dataset.seat === 'reserve' && node.querySelector('.da-partner__seat').textContent.length > 0));
+    await shot('02-picked-from-list');
 
     // Skill chips replace the loadout selects; the chosen seat's moves open under the tiles (2026-12-01).
     await page.click('.da-seat[data-seat="first"]');

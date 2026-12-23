@@ -19,6 +19,9 @@ import { createSpriteMotion, loadShowcaseMotionShared, showcaseMotionAvailable, 
 /** Native idle; the ids are the Data Arena's audited showcase sequences. */
 export const ACTION_PORTRAIT_SEQUENCES = Object.freeze({ idle: 0, walk: 2, attack: 7, cheer: 33 });
 
+/** Waits before a failed load is asked for again. */
+export const PORTRAIT_RETRY_MS = Object.freeze([700, 2000, 5000]);
+
 const livePortraits = new Set();
 function sweepDisconnectedActionPortraits() {
   for (const record of [...livePortraits]) {
@@ -96,6 +99,7 @@ export function createActionPortrait({ doc = globalThis.document, species, width
   if (Number.isFinite(width)) element.style.width = `${width}px`;
   if (Number.isFinite(height)) element.style.height = `${height}px`;
   let sprite = null, disposed = false, observer = null, started = false, current = sequence, suspended = false;
+  let misses = 0, retryTimer = null;
   let resolveReady;
   const ready = new Promise(resolve => { resolveReady = resolve; });
   const available = Boolean(speciesId) && showcaseMotionAvailable(speciesId, baseUrl);
@@ -134,6 +138,13 @@ export function createActionPortrait({ doc = globalThis.document, species, width
       resolveReady(true);
     } catch {
       if (disposed) return;
+      // A dropped request (a phone changing networks) left the box empty for good: ask again, three times, further apart.
+      if (++misses <= PORTRAIT_RETRY_MS.length) {
+        element.dataset.state = "waiting";
+        retryTimer = setTimeout(() => { retryTimer = null; started = false; void start(); }, PORTRAIT_RETRY_MS[misses - 1]);
+        retryTimer?.unref?.();
+        return;
+      }
       element.dataset.state = "none";
       resolveReady(false);
     }
@@ -153,6 +164,7 @@ export function createActionPortrait({ doc = globalThis.document, species, width
       disposed = true;
       livePortraits.delete(record);
       observer?.disconnect(); observer = null;
+      clearTimeout(retryTimer); retryTimer = null;
       sprite?.dispose(); sprite = null;
       element.remove();
       resolveReady(false);
