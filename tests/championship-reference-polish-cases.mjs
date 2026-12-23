@@ -37,10 +37,10 @@ test('on-demand viewport evidence records geometry and revision without reading 
  assert.equal(evidence.build,'source');assert.equal(evidence.title,null);
 });
 
-function installFixture(ios=false) {
+function installFixture(ios=false,userAgent=ios?'iPhone':'desktop') {
   const elements=[];
   function element(){const e=Object.assign(new EventTarget(),{hidden:false,open:false,setAttribute(){},append(){},remove(){this.removed=true;},focus(){},showModal(){this.open=true;},close(){this.open=false;this.dispatchEvent(new Event('close'));}});elements.push(e);return e;}
-  const view=Object.assign(new EventTarget(),{navigator:{userAgent:ios?'iPhone':'desktop'},matchMedia:()=>({matches:false,addEventListener(){}})});
+  const view=Object.assign(new EventTarget(),{navigator:{userAgent},matchMedia:()=>({matches:false,addEventListener(){}})});
   const title=element();title.ownerDocument={createElement:element};title.querySelector=()=>({append(){}});
   const dispose=mountWebAppInstall(title,view);
   return {view,trigger:elements[1],dialog:elements[2],dispose,elements};
@@ -55,6 +55,12 @@ test('install needs a real prompt event and click; dismissal is consumed, instal
   resolve({outcome:'dismissed'});await new Promise(r=>setImmediate(r));assert.equal(f.trigger.hidden,true);
   f.view.dispatchEvent(new Event('appinstalled'));assert.equal(f.trigger.hidden,true);
   f.dispose();assert.ok(f.trigger.removed&&f.dialog.removed);
+});
+test('inside LINE, Facebook or Instagram the steps start with the phone\'s own browser',()=>{
+  const steps=ua=>{const f=installFixture(false,ua);const text=f.elements.map(e=>e.textContent).filter(Boolean).join('|');f.dispose();return text;};
+  for(const ua of ['Android Chrome/129 Line/14.10.0/IAB','Android [FB_IAB/FB4A;FBAV/470.0]','Android Instagram 340.0'])assert.match(steps(ua),/先用 Chrome 開啟這一頁/,ua);
+  assert.match(steps('iPhone Line/14.10.0'),/先用 Safari 開啟這一頁/);
+  for(const ua of ['Android Chrome/129','iPhone Safari Version/17.5'])assert.doesNotMatch(steps(ua),/先用/,ua);
 });
 test('iPhone opens instructions, fake install events are ignored and installed iPhone adds no UI',()=>{
   const f=installFixture(true);assert.equal(f.trigger.hidden,false);

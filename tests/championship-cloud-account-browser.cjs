@@ -130,7 +130,7 @@ async function step(name, shot, task) { try { await task(); } catch (error) { no
     const code = await until(() => phone.page.evaluate(() => document.querySelector(".cm-settings .cm-passport [data-transfer-code]")?.dataset.transferCode ?? null));
     await phone.page.locator(".cm-settings__close:visible").first().click();
     note("the played device shows a transfer code", /^[0-9A-Z]{3}-[0-9A-Z]{3}$/.test(String(code)), String(code));
-    await fresh.page.locator("#cm-title-settings").click(); await fresh.page.locator(".cm-settings__category", { hasText: "資料與帳號" }).click();
+    await fresh.page.locator("#cm-title-settings").evaluate((key) => key.click()); await fresh.page.locator(".cm-settings__category", { hasText: "資料與帳號" }).click();
     await fresh.page.locator('.cm-settings .cm-passport [data-online-action="redeemCode"]').click();
     await fresh.page.locator(".cm-settings .cm-passport form input").fill(String(code).toLowerCase()); await fresh.shot("code-typed");
     await fresh.page.locator('.cm-settings .cm-passport form button[type="submit"]').click();

@@ -1,3 +1,4 @@
+import { createPageMotion, greet } from "./ui/pageMotion.js";
 import { withGameIcon } from "../presentation/uiIconArt.js";
 import { uiText } from "../text/uiText.js";
 import { TRAINING_BATTLE_STATS, TRAINING_BATTLE_STEP_POINTS, TRAINING_BUDGET } from "../contracts/productPartnerStats.js";
@@ -748,7 +749,26 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
 
   // PARTNER_SHEET_RESTRAINT_20261213: whether the folded rows are open; kept while the roster stays open.
   let detailMore = false;
+  const motion = createPageMotion();
+  // The chosen partner stands on the sheet's upper edge, large enough to be met (the row's own picture is 40 px).
+  let runner = null, runnerSpecies = null;
+  function dismissRunner() { runner?.dispose(); runner = null; }
+  function callRunner() {
+    dismissRunner();
+    const species = entries[selectedIndex]?.identity?.recordIndex, box = detail.getBoundingClientRect?.();
+    if (!Number.isSafeInteger(species) || !box?.width) return;
+    runner = createActionPortrait({ species, width: 104, height: 84, floor: 0, lazy: false, snug: true, reducedMotion: motion.reduced, className: "cm-partner-runner" });
+    runnerSpecies = species;
+    detail.append(runner.element);
+    motion.enter(runner);
+  }
+  /** A redrawn sheet (a new name, a rebirth, a fusion) keeps its partner; a changed one walks in. */
   function renderDetail() {
+    renderSheet();
+    if (!runner) return;
+    if (entries[selectedIndex]?.identity?.recordIndex === runnerSpecies) detail.append(runner.element); else callRunner();
+  }
+  function renderSheet() {
     detail.replaceChildren();
     const entry = entries[selectedIndex];
     if (!entry) {
@@ -784,6 +804,22 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
     foldPartnerDetail(detail, { open: detailMore, onToggle: (open) => { detailMore = open; } });
   }
 
+  // The chosen partner is awake: it cheers when picked, then keeps its own idle. The others hold still.
+  function thumbPortrait(entry, index) {
+    if (index === selectedIndex && !motion.reduced) return greet(createActionPortrait({ species: entry.identity.recordIndex })).element;
+    return createActionPortrait({ species: entry.identity.recordIndex, still: true }).element;
+  }
+  /** Only the two rows that change are drawn again, so the other pictures do not blink. */
+  function choose(index) {
+    const before = selectedIndex;
+    selectedIndex = index;
+    for (const at of new Set([before, index])) {
+      const button = list.children[at]?.firstElementChild;
+      if (!button) continue;
+      button.setAttribute("aria-pressed", String(at === index));
+      if (before !== index && Number.isSafeInteger(entries[at]?.identity?.recordIndex)) button.firstElementChild.replaceChildren(thumbPortrait(entries[at], at));
+    }
+  }
   function renderList() {
     list.replaceChildren();
     entries.forEach((entry, index) => {
@@ -798,7 +834,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       thumb.setAttribute("aria-hidden", "true");
       const syncStar=fusion?.sync?.(entry.instanceId)?.star;
       if(syncStar===5){thumb.classList.add("cm-partner-star-light");thumb.dataset.grade=entry.grade??"";}
-      if (Number.isSafeInteger(entry.identity?.recordIndex)) thumb.append(createActionPortrait({ species: entry.identity.recordIndex, still: true }).element);
+      if (Number.isSafeInteger(entry.identity?.recordIndex)) thumb.append(thumbPortrait(entry, index));
       const nameNode = element("span", "cm-partner-item__name", entry.displayName, false);
       if (entry.bloodline) {
         // Cyber Gachapon metal bloodline badge before the name.
@@ -810,11 +846,14 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       button.append(thumb, nameNode);
       if(syncStar) button.append(starPips({star:syncStar,size:11}));
       button.addEventListener("click", () => {
-        selectedIndex = index;
+        choose(index);
         closeEditor();
-        renderList();
+        dismissRunner();
         renderDetail();
         refreshControls();
+        motion.hop(list.children[index]?.firstElementChild);
+        motion.turn(detail.children);
+        callRunner();
       });
       item.append(button);
       list.append(item);
@@ -1185,6 +1224,10 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
   renderList();
   renderDetail();
   refreshControls();
+  motion.sweep(root); motion.title(shell.querySelector?.(".cm-partner-title"));
+  motion.deal(list.children, { delay: 120 });
+  motion.deal(detail.children, { delay: 380 });
+  callRunner();
 
   return Object.freeze({
     render() {},
@@ -1197,6 +1240,7 @@ export function createPartnerListView({ root, entries = [], onExit, onRename = n
       });
     },
     dispose() {
+      motion.dispose(); dismissRunner();
       starCeremony?.dispose(); starCeremony = null;
       root.replaceChildren();
       root.className = "";

@@ -627,10 +627,6 @@
 .cm-vs2-field__progress-fill { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--c-accent); transition: width 0.3s var(--ease-out); }
 .cm-vs2-field__progress[data-indeterminate] .cm-vs2-field__progress-fill { width: 38%; animation: cm-vs2-progress-sweep 1.4s var(--ease-in-out) infinite; }
 @keyframes cm-vs2-progress-sweep { from { transform: translateX(-100%); } to { transform: translateX(265%); } }
-.cm-vs2-field__loading-bytes { margin: -2px 0 0; color: var(--c-text-2); font-size: var(--fs-label); font-variant-numeric: tabular-nums; }
-.cm-vs2-field__loading-bytes[hidden] { display: none; }
-.cm-vs2-field__loading-note { margin: 0; color: var(--c-text-2); font-size: var(--fs-label); line-height: 1.5; }
-.cm-vs2-field__loading-note[hidden] { display: none; }
 
 /* ---- Hunt result ---------------------------------------------------------- */
 .cm-vs2-result__body {

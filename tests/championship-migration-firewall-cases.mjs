@@ -73,6 +73,12 @@ test("runtime has no unapproved external repository, CDN, or research import", (
       assert.equal(text.split(declaration).length, 2);
       return EXTERNAL_DEPENDENCY.test(text.replace(declaration, ''));
     }
+    if (relative(file) === 'src/championship/online/supportDesk.js') {
+      // Owner 2026-12-24: the one file that may name the game's own customer service desk. A second URL literal fails here.
+      const declaration = 'export const SUPPORT_DESK_URL = "https://support.cyberpartnergame.com/message";';
+      assert.equal(text.split(declaration).length, 2);
+      return EXTERNAL_DEPENDENCY.test(text.replace(declaration, ''));
+    }
     if (relative(file) === 'src/data/championship/online-service.v1.json') {
       // Owner 2026-10-28: the one place a Supabase project URL may live. It is
       // empty in Git (offline first); when filled it must be that host shape and

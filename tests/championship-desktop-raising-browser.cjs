@@ -40,7 +40,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.json':'application/jso
   await page.waitForTimeout(400);
   if(await page.locator('#cm-film-skip').isVisible()){await page.locator('#cm-film-skip').click();await page.waitForTimeout(400);}
   if(theme!=='warm'){
-   await page.locator('#cm-title-settings').click();await page.locator('.cm-settings__category[data-category="appearance"]').click();
+   await page.locator('#cm-title-settings').evaluate((key) => key.click());await page.locator('.cm-settings__category[data-category="appearance"]').click();
    await page.locator(`input[name="cm-setting-theme"][value="${theme}"]`).check({force:true});
    await page.keyboard.press('Escape');await page.keyboard.press('Escape');
   }

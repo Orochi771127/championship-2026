@@ -28,16 +28,12 @@ export function openWorldPortal({ host, zoneName, doc = host.ownerDocument }) {
   viewport.className = 'cm-vs2-field__viewport wm-portal';
   const loading = doc.createElement('div');
   loading.className = 'cm-vs2-field__loading'; loading.setAttribute('role', 'status');
-  const title = doc.createElement('p'); title.className = 'cm-vs2-field__loading-title';
-  const gate = doc.createElement('strong'); gate.className = 'cm-vs2-field__loading-gate'; gate.textContent = zoneName;
-  const limit = doc.createElement('span'); limit.className = 'cm-vs2-field__loading-limit'; limit.textContent = T('大地圖');
-  title.append(gate, limit);
   const lane = doc.createElement('span'); lane.className = 'cm-vs2-field__walk-lane'; lane.setAttribute('aria-hidden', 'true');
   const words = doc.createElement('p'); words.className = 'cm-vs2-field__loading-text'; words.textContent = T('正在準備大地圖…');
   const bar = doc.createElement('span'); bar.className = 'cm-vs2-field__progress'; bar.setAttribute('role', 'progressbar');
   const fill = doc.createElement('span'); fill.className = 'cm-vs2-field__progress-fill';
   bar.append(fill);
-  loading.append(title, lane, words, bar);
+  loading.append(lane, bar, words);
   viewport.append(loading);
   host.append(viewport);
   const walker = mountLoadingWalker(lane, { doc });

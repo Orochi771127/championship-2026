@@ -70,7 +70,7 @@ function fixture({loads = {}, hangingDisposals = [], viewport = {}} = {}) {
         clearTimer(timer) { timers.delete(timer); }
       });
     },
-    el: node, t: key => key,
+    el: node, t: key => key, newsText: key => key, rotateHint: () => node('div', 'da-rotate__hint'),
     button(className, text, onClick) { return {...node('button', className, text), onClick}; },
     showOverlay(panel) { calls.panels.push(panel); },
     showSelect() { root.dataset.state = 'SELECT'; },
@@ -116,7 +116,7 @@ test('portrait entry can be cancelled and repeated resize events launch exactly 
   await f.env.startMatch();
   assert.equal(f.env.root.dataset.state, 'ROTATE');
   assert.equal(f.env.sim, null);
-  f.calls.panels.at(-1).children[1].onClick();
+  f.calls.panels.at(-1).children.at(-1).onClick();
   Object.assign(f.env, {innerWidth: 812, innerHeight: 375});
   resize();
   assert.equal(f.env.root.dataset.state, 'SELECT');

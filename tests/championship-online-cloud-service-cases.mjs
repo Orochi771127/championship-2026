@@ -421,6 +421,53 @@ test("a page closed mid-upload recognises its own copy next time instead of call
   assert.equal((await next.service.backupInBackground(saveText("a", 3))).ok, true); assert.equal(cloud.row().payload, saveText("a", 3));
 });
 
+test("several uploads in a row that were never confirmed stay this device's own copies (2026-12-24)", async () => {
+  const cloud = fakeCloud(), phone = cloud.device();
+  await phone.service.backupNow(saveText("a", 1));
+  cloud.loseNextAnswer(); await phone.service.backupNow(saveText("a", 2)); // stored, the answer is lost
+  cloud.dropNextRequest(); await phone.service.backupNow(saveText("a", 3)); // never arrives
+  const reopened = phone.reload();
+  assert.equal((await reopened.service.compareWithCloud(saveText("a", 4))).action, "UPLOAD", "the older own copy never replaces this device's play");
+  assert.equal(await reopened.service.cloudMovedOn(saveText("a", 4)), false);
+  assert.equal((await phone.service.backupNow(saveText("a", 4))).ok, true, "no question about another device");
+  assert.equal(cloud.row().payload, saveText("a", 4));
+  // A confirmed upload ends the memory: from here only a copy that really is another device's counts as one.
+  const laptop = cloud.device();
+  laptop.service.adoptCloudBaseline(await laptop.service.peekCloudSave());
+  assert.equal((await laptop.service.backupNow(saveText("a", 5))).ok, true);
+  assert.equal(await phone.reload().service.cloudMovedOn(saveText("a", 4)), true);
+});
+
+test("an imported older backup asks which progress goes on, instead of reloading for ever (2026-12-24)", async () => {
+  const cloud = fakeCloud(), phone = cloud.device();
+  await phone.service.backupNow(saveText("a", 9));
+  const page = phone.reload();
+  assert.equal((await page.service.compareWithCloud(saveText("a", 4))).action, "OTHER_GAME");
+  assert.equal((await page.service.backupNow(saveText("a", 4), { force: true })).ok, true, "the player kept the file");
+  assert.equal((await phone.reload().service.compareWithCloud(saveText("a", 5))).action, "UPLOAD");
+});
+
+test("an older backup still asks after play went on, or when the newest upload was never confirmed (2026-12-24)", async () => {
+  const cloud = fakeCloud(), phone = cloud.device();
+  await phone.service.backupNow(saveText("a", 50));
+  phone.service.forgetBaseline(); // what the import does
+  const page = phone.reload();
+  assert.equal((await page.service.backupInBackground(saveText("a", 51))).reason, "NOT_MATCHED", "the cloud copy stays as it is");
+  assert.equal((await page.service.compareWithCloud(saveText("a", 51))).action, "OTHER_GAME");
+  const second = fakeCloud(), tablet = second.device();
+  await tablet.service.backupNow(saveText("a", 50)); second.loseNextAnswer(); await tablet.service.backupNow(saveText("a", 79));
+  assert.equal((await tablet.reload().service.compareWithCloud(saveText("a", 60))).action, "OTHER_GAME", "79 arrived although its answer was lost");
+  assert.equal((await tablet.reload().service.compareWithCloud(saveText("a", 80))).action, "UPLOAD");
+});
+
+test("a long time without an answer never drops the copy that got through first", async () => {
+  const cloud = fakeCloud(), phone = cloud.device();
+  await phone.service.backupNow(saveText("a", 1));
+  cloud.loseNextAnswer(); await phone.service.backupNow(saveText("a", 2));
+  for (let revision = 3; revision < 330; revision++) { cloud.dropNextRequest(); await phone.service.backupNow(saveText("a", revision)); }
+  assert.equal((await phone.reload().service.compareWithCloud(saveText("a", 330))).action, "UPLOAD");
+});
+
 test("another device's progress is noticed when the save opens, and the background backup stops at the choice", async () => {
   const cloud = fakeCloud(), phone = cloud.device(), laptop = cloud.device();
   await phone.service.backupNow(saveText("a", 1));

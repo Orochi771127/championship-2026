@@ -16,6 +16,7 @@ import { menuExtraGlyph } from "./ui/menuEntryGlyphs.js";
 import { onlineText, onlineReasonText, ONLINE_PROVIDER_NAMES } from "../text/onlineText.js";
 import { formatDateTime } from "../text/locale.js";
 import { summarizeSaveText, sha256Hex } from "../online/cloudSaveEnvelope.js";
+import { saveIdOfText } from "../online/championshipCloudService.js";
 import { chooseSaveSide as chooseSaveSideDialog } from "./saveConflictArbiter.js";
 
 const SYNC_KEY = Object.freeze({ LOCAL_ONLY: "syncLocalOnly", SYNCING: "syncSyncing", SYNCED: "syncSynced", OFFLINE: "syncOffline", FAILED: "syncFailed", CHOICE: "syncChoice" });
@@ -246,6 +247,13 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
     say(onlineText("transferMade", { code: out.transferCode }), "ok");
   }));
   redeem.addEventListener("click", () => askForm({ fields: [{ placeholder: "transferPlaceholder", autocomplete: "off", maxLength: 9, autocapitalize: "characters" }], submitKey: "redeemCode", onSubmit: code => run(null, async () => {
+    // The transferred save replaces the account's cloud copy. When that is a game this device does not have, the
+    // player sees it first; the code is not spent, and works again once that game is here.
+    const cloud = await service.peekCloudSave();
+    if (!cloud?.ok && cloud?.reason !== "NO_CLOUD_SAVE") { say(onlineReasonText(cloud?.reason ?? "NETWORK"), "error"); return; }
+    const text = getSaveText(), here = saveIdOfText(text ?? "");
+    const known = here ? here === saveIdOfText(cloud.payload ?? "") : Boolean(text) && cloud.contentSha256 === await sha256Hex(text);
+    if (cloud.ok && !known) { await reconcileWithCloud(); return; }
     const out = await service.redeemTransferCode(code);
     if (!out?.ok) { say(onlineText("restoreFailed", { reason: onlineReasonText(out?.reason) }), "error"); return; }
     const remote = summarizeSaveText(out.payload ?? "");
@@ -285,7 +293,7 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
  * The title's sign-in keys: one row under the game keys, every login the same size (Owner 2026-12-17).
  * The word Google wears its own colours, letter by letter, so every key also has one plain name.
  */
-export function createTitleSignInKeys({ providers = [], onProvider, doc = globalThis.document } = {}) {
+export function createTitleSignInKeys({ providers = [], onProvider, onTransfer = null, doc = globalThis.document } = {}) {
   const shown = PASSPORT_PROVIDERS.filter(provider => providers.includes(provider.id));
   if (!shown.length) return null;
   const element = doc.createElement("div"); element.id = "cm-title-account"; element.className = "cm-title__accounts";
@@ -293,7 +301,11 @@ export function createTitleSignInKeys({ providers = [], onProvider, doc = global
     const key = doc.createElement("button"); key.type = "button"; key.className = "cm-title__account"; key.dataset.provider = provider.id;
     key.addEventListener("click", () => onProvider?.(provider.id)); element.append(key); return key;
   });
+  // A device without a game: the other way to bring one here (a transfer code, a backup file) stands beside the login.
+  const transfer = onTransfer ? doc.createElement("button") : null;
+  if (transfer) { transfer.type = "button"; transfer.className = "cm-title__account cm-title__transfer"; transfer.hidden = true; transfer.addEventListener("click", () => onTransfer(transfer)); element.append(transfer); }
   function paint() {
+    if (transfer) transfer.textContent = onlineText("redeemCode");
     shown.forEach((provider, index) => {
       const name = providerName(provider.id), key = keys[index], label = doc.createElement("span");
       key.setAttribute("aria-label", onlineText("titleSignIn", { provider: name }));
@@ -303,7 +315,7 @@ export function createTitleSignInKeys({ providers = [], onProvider, doc = global
     });
   }
   paint();
-  return Object.freeze({ element, paint, setDisabled(value) { for (const key of keys) key.disabled = value; }, setHidden(value) { element.hidden = value; } });
+  return Object.freeze({ element, paint, setDisabled(value) { for (const key of keys) key.disabled = value; }, setHidden(value) { element.hidden = value; }, offerTransfer(value) { if (transfer) transfer.hidden = !value; }, showProviders(value) { for (const key of keys) key.hidden = !value; } });
 }
 
 /**

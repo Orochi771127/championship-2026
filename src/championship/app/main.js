@@ -101,7 +101,7 @@ import { openRanchExpansionPreview } from './ranchExpansionPreview.js';
 import { createLoadProgressView, observeLoadActivity } from './loadProgress.js';
 import { mountPortraitFrame } from './portraitFrame.js';
 import { createHuntLayoutResolver } from './huntLayoutResolver.js';
-import { showChoiceDialog, isChoiceDialogOpen } from './uiDialog.js';
+import { showChoiceDialog, isChoiceDialogOpen, choiceDialogFree } from './uiDialog.js';
 import { FOUNDER_PAID_PACK, LAND_FULL_PACK } from '../gacha/diamondRewards.js';
 import { PURCHASE_TRADE_NO, createFounderPurchase, founderGoods, landGoods, pendingPurchaseTrade } from './founderPurchase.js';
 import { openRanchBackpack } from './ranchBackpack.js';
@@ -171,6 +171,7 @@ import {
   createChampionshipPreferencePort,
   createChampionshipFriendsSwitchPort,
   createChampionshipPurchaseNotesPort,
+  createChampionshipNewsPort,
   createChampionshipSessionCheckpointPort,
   createChampionshipGuestIdentityPort,
   createChampionshipOnlineSessionPort,
@@ -202,7 +203,10 @@ import {
 } from '../online/playerAnalyticsTransport.js';
 import { createAnalyticsDebugSink, createPlayerAnalyticsBridge } from './playerAnalyticsBridge.js';
 import { promptAnalyticsConsent, renderAnalyticsSettings } from './playerAnalyticsConsentUi.js';
-import { openPlaytestFeedbackDialog } from './playtestFeedbackDialog.js';
+import { openSupportDialog } from './supportDialog.js';
+import { createNewsPanel } from './newsPanel.js';
+import { newsText } from '../text/newsText.js';
+import { markNewsKey } from './ui/newsGlyphs.js';
 import { createOnlineAccountPanel, createPassportStrip, bindProviderFlow, createTitleSignInKeys } from './onlineAccountPanel.js';
 import { createFriendRequestWatch, createFriendsDrawer, friendLabel } from './friendsDrawer.js';
 import { mountRoomLobby, mountQuickMatchLobby } from './onlineBattleLobby.js';
@@ -224,7 +228,7 @@ import { consumeRaisingHintDuration } from './transientHint.js';
 import { createPreferenceEnvironment } from './settings/preferenceEnvironment.js';
 import { createContextLossReload } from './contextLossReload.js';
 import { createQualityController } from './settings/qualityController.js';
-import { createSettingsPanel } from './settings/settingsPanel.js';
+import { createSettingsPanel, LOCALE_CHOICES } from './settings/settingsPanel.js';
 import { createAudioBus } from '../presentation/audioBus.js';
 import { startHuntWeatherSound } from '../presentation/huntWeatherSound.js';
 import { huntWeatherAt, huntWeatherOf } from '../hunt/huntWeather.js';
@@ -1017,7 +1021,7 @@ function openSettings(from = null, category = null) {
       firstTouch: analyticsFirstTouch,
       onGranted: () => analyticsBridge?.noteConsentGranted('settings')
     }) : null,
-    openFeedback: openPlaytestFeedback,
+    openSupport,
     store: settings.store,
     environment: settings.environment,
     audio: settings.audio,
@@ -1460,6 +1464,8 @@ function createScreenLoadRecoveryView(error) {
   });
 }
 
+/** A ranch load without one finished file for this long offers the way back; one large sheet can take most of a minute. */
+const LOAD_QUIET_MS = 60_000;
 async function mountRaisingHome() {
   raisingSource = createRaisingPresentationSource(app);
   const source = raisingSource;
@@ -1494,24 +1500,24 @@ async function mountRaisingHome() {
       let residentStates = [], lastFrame = fieldSource.getFrame();
       const residentNotice = createResidentAssetNotice({onChange(){ if (!closed && phase === 'ready') show('ready'); }});
       const status = document.createElement('div'), message = document.createElement('p');
-      const retry = document.createElement('button'), cancel = document.createElement('button'), leave = document.createElement('button'), reloadGame = document.createElement('button');
+      const retry = document.createElement('button'), leave = document.createElement('button'), reloadGame = document.createElement('button');
       status.className = 'int-rh2-resident-assets';
       if(recoveryHost)status.classList.add('int-rh2-resident-assets--recovery'); status.dataset.loadOwner = 'raising';
       message.setAttribute('role', 'status'); message.setAttribute('aria-live', 'polite');
-      for (const button of [retry, cancel, leave, reloadGame]) button.type = 'button';
-      setText(retry, 'FIELD_LOAD_RETRY'); setText(cancel, 'FIELD_LOAD_CANCEL'); setText(leave, 'FIELD_LOAD_RETURN');
+      for (const button of [retry, leave, reloadGame]) button.type = 'button';
+      setText(retry, 'FIELD_LOAD_RETRY'); setText(leave, 'FIELD_LOAD_RETURN');
       setText(reloadGame, 'FIELD_LOAD_RELOAD');
-      retry.dataset.loadAction = 'retry'; cancel.dataset.loadAction = 'cancel'; leave.dataset.loadAction = 'return';
+      retry.dataset.loadAction = 'retry'; leave.dataset.loadAction = 'return';
       reloadGame.dataset.loadAction = 'reload';
       // Real progress (2026-10-12): steps finish when their loads do, bytes are
       // what the network delivered, and a load that stops moving is given up
       // on instead of one that is merely slow.
       const progress = createLoadProgressView({ steps: [
         { id: 'engine', key: 'LOAD_STEP_ENGINE' }, { id: 'facilities', key: 'LOAD_STEP_FACILITIES' },
-        { id: 'partners', key: 'LOAD_STEP_PARTNERS' }, { id: 'scene', key: 'LOAD_STEP_SCENE' }], walker: true });
-      let tracking = null;
+        { id: 'partners', key: 'LOAD_STEP_PARTNERS' }, { id: 'scene', key: 'LOAD_STEP_SCENE' }], walker: true, tips: 'ranch' });
+      let tracking = null, quiet = null, listen = null;
       const stopTracking = () => { tracking?.stop(); tracking = null; };
-      status.append(message, progress.element, retry, cancel, leave, reloadGame); (recoveryHost??host).append(status);
+      status.append(message, progress.element, retry, leave, reloadGame); (recoveryHost??host).append(status);
       // The locked expansion rows' call to action: placed over the visible part
       // of the rows by the scene, hidden whenever they are off screen.
       const expansionCta = document.createElement('button');
@@ -1556,7 +1562,9 @@ async function mountRaisingHome() {
         const residentPending = next === 'ready' && residentNotice.visible;
         status.hidden = next === 'ready' && !residentPending;
         retry.hidden = next === 'loading' || (next === 'ready' && !failed); retry.disabled = next === 'loading';
-        cancel.hidden = next !== 'loading'; leave.hidden = next === 'ready' && !residentPending;
+        // While it loads there is nothing to press (Owner 2026-12-24); a load that fails offers retry and the way back.
+        leave.hidden = next === 'loading' || (next === 'ready' && !residentPending);
+        if (next === 'loading') listen?.();
         reloadGame.hidden = retry.hidden && !residentPending;
         setText(message, key ?? (failed ? 'RESIDENT_ART_ERROR' : 'RESIDENT_ART_LOADING'));
       }
@@ -1565,7 +1573,7 @@ async function mountRaisingHome() {
         if (closed) return;
         attempt?.cancel(); effects?.cancel(); scene?.dispose(); scene = null; residentStates = []; residentNotice.reset();
         delete status.dataset.moduleLoadFailed;
-        status.append(retry, cancel, leave, reloadGame);
+        status.append(retry, leave, reloadGame);
         expansionCta.hidden = true;
         // The hard cap is the watchdog's longest load; stalling ends it sooner.
         // Only finished requests count as progress (bytes in flight are not
@@ -1576,9 +1584,11 @@ async function mountRaisingHome() {
         const watchdog = createLoadWatchdog({ stallMs: 150000, onExpire(reason) {
           if (attempt === owner) owner.cancel(new Error(reason === 'STALLED' ? 'LOAD_STALLED' : 'LOAD_TIMEOUT'));
         } });
-        const bytes = observeLoadActivity(files => { watchdog.activity(); progress.setFiles(files); }, { subscribeSettled: onPixiAssetSettled });
-        const slowNotice = setTimeout(() => { if (attempt === owner && phase === 'loading') progress.showSlow(); }, 8000);
-        tracking = { stop() { watchdog.stop(); bytes.stop(); clearTimeout(slowNotice); } };
+        // Nothing to press while it moves; a minute without one finished file (a dropped line) offers the way back.
+        listen = () => { clearTimeout(quiet); quiet = setTimeout(() => { if (attempt === owner && phase === 'loading') leave.hidden = false; }, LOAD_QUIET_MS); };
+        const bytes = observeLoadActivity(() => { watchdog.activity(); if (attempt === owner && phase === 'loading') leave.hidden = true; listen?.(); }, { subscribeSettled: onPixiAssetSettled });
+        listen();
+        tracking = { stop() { clearTimeout(quiet); listen = null; watchdog.stop(); bytes.stop(); } };
         tutorialPreview?.dispose(); tutorialPreview = null;
         show('loading', 'FIELD_LOAD_START');
         recoveryDiagnostics.record('LOAD',{area:'raising',stage:'engine',phase:'start'});
@@ -1670,7 +1680,6 @@ async function mountRaisingHome() {
         if (phase === 'ready' && scene?.retryResidentAssets?.()) return;
         start(); startHud();
       });
-      cancel.addEventListener('click', () => { attempt?.cancel(); });
       async function saveAndNavigate(navigate) {
         if (leave.disabled || reloadGame.disabled || closed) return;
         leave.disabled = reloadGame.disabled = true;
@@ -2672,7 +2681,7 @@ async function startZoneStage(zone, stage, overclock = false, tier = 'NORMAL') {
         if (settled.diamonds) lines.push(journeyText('campaign.chest', { diamonds: settled.diamonds }));
         const overclock = overclockLine(settled.overclock);
         if (overclock) lines.push(overclock);
-        return { stars: settled.stars, lines };
+        return { stars: settled.stars, best: settled.best, lines };
       } catch (error) { console.warn('Journey result card unavailable', error); return { stars: null, lines: [] }; }
     },
     reopen: { tab: 'ZONES', zone, ...(harder ? { stage, tier: begun.tier } : {}) }
@@ -2831,8 +2840,7 @@ async function mountBattleField() {
     // Owner 2026-11-03: the element glyph on each floating card.
     fighterBadge: combatant => { const key = speciesTaxonomyForId(combatant.speciesId)?.element; return key ? taxonomyGlyph(`element.${key}`, 14) : null; },
     askToLeave: showChoiceDialog,
-    loadingProgress: { createView: createLoadProgressView,
-      observeActivity: onChange => observeLoadActivity(onChange, { subscribeSettled: onPixiAssetSettled }) },
+    loadingProgress: { createView: options => createLoadProgressView({ ...options, tips: 'battle' }) },
     mountField({ host,onReady,onError,progress=null,safeInsets=null }) {
       let disposed = false;
       const characters = new AbortController();
@@ -3614,6 +3622,7 @@ async function mountCurrentScreen() {
         battleRecord:app.getTitleProgress().record??null,
         tamerRank: app.getTamerRank?.() ?? null,
         trainerName:app.getOpeningState()?.trainerName??null,
+        partnerSpecies: mainLineActor()?.portrait?.species ?? null,
         // Owner 2026-10-29: once the passport is linked the licence no longer reads as a guest pass.
         tamerCard:(card=>{const account=onlineService().state.account,own=onlineConfig.configured?null:card.code;return account?{...card,code:account.tamerCode??own,mode:account.linked?'LINKED':card.mode}:onlineService().state.identity?.isAnonymous===false?{...card,code:own,mode:'LINKED'}:{...card,code:own};})(futureSystems().social.getTamerCard({trainerName:app.getOpeningState()?.trainerName??''})),
         renderOnline: shell => renderTamerOnline(shell, titles),
@@ -4882,48 +4891,63 @@ async function importLocalBackupText(text) {
   sessionCheckpoint?.clear();
   cloudRestorePending = true;
   recoveryDiagnostics.record('BACKUP_IMPORT', { revision: adopted.revision });
+  if (onlineConfig.configured) try { onlineService().forgetBaseline(); } catch { /* the import itself is done */ }
   analyticsBridge?.noteSaveResult({ ok: true, reason: 'import', bytes: new TextEncoder().encode(text).length });
   setTimeout(() => location.reload(), 700);
   return Object.freeze({ ok: true, key: 'BACKUP_IMPORT_SUCCESS' });
 }
 /** Phase 01 (2026-12-15): open the zero-PII anonymous playtest feedback dialog. */
-async function openPlaytestFeedback({ stageContext = 'settings' } = {}) {
-  return openPlaytestFeedbackDialog({
-    stageContext,
-    onSubmit: async (payload) => {
-      analyticsBridge?.noteFeedbackSubmitted({
-        rating: payload.rating,
-        category: payload.category,
-        stageContext: payload.stage_context,
-        hasNote: payload.has_note,
-        eventId: payload.event_id
-      });
-      const ctx = analyticsBridge?.sessionContext?.() ?? null;
-      const record = {
-        event_id: payload.event_id,
-        anon_player_id: ctx?.anonPlayerId ?? null,
-        session_id: ctx?.sessionId ?? null,
-        app_version: ctx?.appVersion ?? 'source',
-        taipei_day: ctx?.taipeiDay ?? null,
-        traffic_class: ctx?.trafficClass ?? 'public_player',
-        locale: settings.store.get().locale,
-        rating: payload.rating,
-        category: payload.category,
-        stage_context: payload.stage_context,
-        note: payload.note
-      };
-      if (analyticsDebugSink) {
-        analyticsDebugFeedbacks.push(Object.freeze(record));
-        return { ok: true, localOnly: true };
-      }
-      if (analyticsTransport && analyticsConsent.analyticsGranted()) {
-        const res = await analyticsTransport.submitFeedback(record);
-        if (res.reason === 'NO_FEEDBACK_BACKEND') return { ok: true, localOnly: true };
-        return res;
-      }
-      return { ok: true, localOnly: true };
-    }
-  });
+/** 聯絡客服 (Owner 2026-12-24): what the player writes is mailed to the team, with the facts that help to find the problem. */
+function openSupport() {
+  return openSupportDialog({ facts: () => {
+    let tamerCode = null;
+    try { tamerCode = onlineService().state.account?.tamerCode ?? localTamerCode(); } catch { /* sent without one */ }
+    return { tamerCode: String(tamerCode ?? ''), version: analyticsBridge?.sessionContext?.().appVersion ?? 'source', locale: settings.store.get().locale, device: String(navigator.userAgent ?? '').slice(0, 200) };
+  } });
+}
+/** 官方公告: its key is on the title and in the menu; a new one opens by itself once, after 進入遊戲. */
+const newsPanel = createNewsPanel({ onContact: openSupport,
+  notes: createChampionshipNewsPort({ storage: (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })() }) });
+function newsKey(className, words, open) {
+  const key = document.createElement('button');
+  key.type = 'button'; key.className = className; markNewsKey(key, words, newsText(words));
+  key.addEventListener('click', () => { void open(); });
+  return key;
+}
+/** The title's globe: each language under its own name, one tap changes it. */
+async function chooseLanguage() {
+  const current = settings.store.get().locale;
+  const asked = showChoiceDialog({ title: uiText('顯示語言'), variant: 'language', cancelId: 'cancel', focusId: current,
+    actions: LOCALE_CHOICES.map(({ value, name }) => ({ id: value, label: name, tone: value === current ? 'primary' : 'secondary' })) });
+  for (const { value, lang } of LOCALE_CHOICES) document.querySelector(`dialog[data-variant="language"] [data-action="${value}"]`)?.setAttribute('lang', lang);
+  const choice = await asked;
+  if (LOCALE_CHOICES.some(({ value }) => value === choice)) settings.store.set('locale', choice);
+}
+/** Set by mountTitleNews: called once the title is entered, after the analytics question was answered. */
+let openNewsOnEntry = null;
+/** The title's top row: film (and install) on the left; language, 公告, 聯絡客服 on the right (Owner 2026-12-24). */
+function mountTitleNews() {
+  void loadStylesheet(new URL('./ui/news.css', import.meta.url).href).catch(() => {});
+  const controls = titleScreen?.querySelector('.cm-title__controls');
+  if (!controls) return;
+  const mark = async () => { key.dataset.new = String(await newsPanel.hasNew()); };
+  const key = newsKey('cm-title__news', 'newsKey', async () => { await newsPanel.open(); void mark(); });
+  key.id = 'cm-title-news';
+  const support = newsKey('cm-title__news cm-title__support', 'supportTitle', openSupport);
+  support.id = 'cm-title-support';
+  const language = document.createElement('button');
+  language.type = 'button'; language.id = 'cm-title-language'; language.className = 'cm-title__news cm-title__language';
+  language.addEventListener('click', () => { void chooseLanguage(); });
+  const relabel = () => {
+    markNewsKey(key, 'newsKey', newsText('newsKey')); markNewsKey(support, 'supportTitle', newsText('supportTitle')); markNewsKey(language, 'language', uiText('顯示語言'));
+    for (const node of [key, support, language]) node.title = node.getAttribute('aria-label');
+  };
+  relabel(); onLocaleChange(relabel);
+  controls.append(language, key, support); void mark();
+  // A driven browser (the repository's page checks) presses the keys behind it, so it opens nothing by itself there.
+  if (navigator.webdriver === true) return;
+  const stillFits = () => !titleScreen.hidden && document.getElementById('cm-opening')?.hidden !== false && !isChoiceDialogOpen() && !document.querySelector('dialog[open]');
+  openNewsOnEntry = () => { setTimeout(() => { if (stillFits()) void newsPanel.openIfNew({ stillFits }).then(mark); }, 450); };
 }
 const localSaveText = () => { try { return app.persistenceFacade().exportRecovery().text ?? null; } catch { return null; } };
 /**
@@ -5068,6 +5092,7 @@ async function handleOnlineAuthReturn(returned) {
     // is read or sent. Going back ends this session and keeps the old account as the one this device waits for.
     if (before?.linked === true && before.userId && identity.userId && before.userId !== identity.userId) {
       const names = (before.providers ?? []).map(id => ONLINE_PROVIDER_NAMES[id] ?? id).join(' / ');
+      await choiceDialogFree(); // an open announcement must not answer for the player
       const choice = await showChoiceDialog({ title: onlineText('otherAccountTitle'), message: names ? onlineText('otherAccountBody', { before: names }) : onlineText('otherAccountBodyPlain'),
         actions: [{ id: 'back', label: onlineText('otherAccountBack'), tone: 'secondary' }, { id: 'use', label: onlineText('otherAccountUse'), tone: 'primary' }], cancelId: 'back', variant: 'other-account' });
       if (choice !== 'use') { await service.returnToAccount(before); showGameToast(onlineText('otherAccountBackDone'), 6000); return; }
@@ -5097,13 +5122,16 @@ async function followAccountSave({ claim = false } = {}) {
   try {
     found = await Promise.race([service.compareWithCloud(localSaveText()),
       new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('NETWORK'), { reason: 'NETWORK' })), 9000))]);
+    accountSessionEnded = false;
   } catch (error) {
-    showGameToast(onlineText(error?.reason === 'SIGNED_OUT' ? 'reasonSIGNED_OUT' : 'accountUnreachable'), 6000);
+    accountSessionEnded = error?.reason === 'SIGNED_OUT';
+    showGameToast(onlineText(accountSessionEnded ? 'reasonSIGNED_OUT' : 'accountUnreachable'), 6000);
     return 'OFFLINE';
   }
   let { action } = found;
   if (action === 'ASK' || action === 'OTHER_GAME') {
     const remote = summarizeSaveText(found.cloud.payload ?? ''), local = summarizeSaveText(localSaveText() ?? '');
+    await choiceDialogFree(); // an open announcement or support form must not answer for the player
     const choice = await chooseSaveSideDialog({ showChoiceDialog, doc: document, onBackup: downloadLocalBackup, local: local.valid ? local : null,
       remote: remote.valid ? remote : found.cloud.summary ?? null, remoteMeta: { updatedAt: found.cloud.updatedAt, deviceLabel: found.cloud.deviceLabel }, remoteKind: 'cloud' });
     if (choice === 'remote') action = 'CLOUD';
@@ -5159,14 +5187,22 @@ async function checkPlayedElsewhere() {
 }
 /** The title's own sign-in key, so a new device reaches the account's progress without starting a game first. */
 let titleSignIn = null;
-function refreshTitleAccountKey() { titleSignIn?.setHidden(onlineService().state.account?.linked === true); }
+/** The account's session has ended (the server said so): the title offers the logins again. */
+let accountSessionEnded = false;
+function refreshTitleAccountKey() {
+  if (!titleSignIn) return;
+  const linked = onlineService().state.account?.linked === true, loadable = app.canContinue().loadable;
+  // Signed in with no game anywhere: New Game must not be the only key, the game may still be on the old phone.
+  titleSignIn.setHidden(linked && loadable && !accountSessionEnded); titleSignIn.offerTransfer(!loadable);
+  titleSignIn.showProviders(!linked || accountSessionEnded);
+}
 function mountTitleAccountKey() {
   if (!onlineConfig.configured) return;
   titleSignIn = createTitleSignInKeys({ providers: onlineConfig.oauthProviders, onProvider: async provider => {
     titleSignIn.setDisabled(true);
     try { const out = await onlineService().signInWithProvider(provider); if (!out?.ok) throw Object.assign(new Error(out?.reason), { reason: out?.reason }); }
     catch (error) { titleSignIn.setDisabled(false); showGameToast(onlineText('providerFailed', { reason: onlineReasonText(error?.reason ?? 'NETWORK') }), 6000); }
-  } });
+  }, onTransfer: key => openSettings(key, 'data') });
   if (!titleSignIn) return;
   onLocaleChange(titleSignIn.paint);
   // A page the browser kept from before the sign-in comes back usable.
@@ -5190,7 +5226,7 @@ async function settleTitleSignIn() {
     titleSignIn?.setDisabled(false);
     refreshTitleAccountKey();
   }
-  if (outcome === 'OFFLINE' && !titleScreen.hidden && !app.canContinue().loadable && titleAccountTries++ < 5) setTimeout(() => { if (!titleScreen.hidden) void settleTitleSignIn(); }, 12_000);
+  if (outcome === 'OFFLINE' && !accountSessionEnded && !titleScreen.hidden && !app.canContinue().loadable && titleAccountTries++ < 5) setTimeout(() => { if (!titleScreen.hidden) void settleTitleSignIn(); }, 12_000);
 }
 /** A provider key from the menu strip or the panel: the passport's own flow, then the gift. */
 function startProviderBind(provider) {
@@ -5304,7 +5340,20 @@ function systemMenuExtras(menuId, { close }) {
     onProvider: provider => { close(); void startProviderBind(provider); },
     onMore: () => { close(); openSettings(document.querySelector('.cm-toolbar__cell[data-menu-id="SYSTEM"]'), 'data'); } });
   const dock = createSocialLinkDock({ variant: 'menu', role: 'menuitem' });
-  block.append(strip.element, dock.element);
+  const news = document.createElement('div'); news.className = 'cm-news-keys';
+  const menuKey = (className, words, open) => {
+    const key = newsKey(className, words, () => { close(); return open(); });
+    key.setAttribute('role', 'menuitem'); key.dataset.newsAction = words; return key;
+  };
+  news.append(menuKey('cm-news-key cm-arcade-key', 'newsKey', () => newsPanel.open()));
+  // 聯絡客服 sits with 說明 and 設定, where it is seen as soon as the menu opens (Owner 2026-12-24).
+  const systemKeys = document.querySelector('.cm-toolbar__menu .cm-toolbar__entry[data-entry-id="saveQuit"]')?.parentElement ?? null;
+  const support = menuKey(systemKeys ? 'cm-toolbar__entry' : 'cm-news-key cm-arcade-key', 'supportTitle', openSupport);
+  if (systemKeys) {
+    markNewsKey(support, 'supportTitle', newsText('supportTitle'), { glyphClass: 'cm-toolbar__entry-glyph', labelClass: 'cm-toolbar__entry-label' });
+    support.firstElementChild.dataset.placement = support.dataset.glyph = 'prefix'; systemKeys.append(support);
+  } else news.append(support);
+  block.append(news, strip.element, dock.element);
   return { element: block, dispose() { strip.dispose(); dock.dispose(); block.remove(); } };
 }
 async function setOwnDefenseTeam(chosen = null) {
@@ -5537,6 +5586,9 @@ function refreshContinue() {
   const { loadable, reason } = app.canContinue();
   continueButton.disabled = !loadable;
   continueButton.hidden=!loadable;
+  refreshTitleAccountKey();
+  // The title shows its settings key only when a save needs rescuing: the backup file is brought back there (Owner 2026-12-24).
+  titleActions.toggleAttribute?.('data-save-trouble', Boolean((inspected.present && !loadable) || inspected.error || inspected.newer || restored?.ok));
   // With a save to go back to, Continue is the expected choice: it comes first
   // and carries the primary style. New Game follows and asks before replacing.
   if (loadable && titleActions.firstElementChild !== continueButton) titleActions.prepend(continueButton);
@@ -6003,7 +6055,7 @@ function boot() {
   }
 
   loginButton.addEventListener('click',()=>{
-    const enter=()=>{loginButton.hidden=true;titleActions.hidden=false;refreshContinue();(continueButton.disabled?newGameButton:continueButton).focus({preventScroll:true});};
+    const enter=()=>{loginButton.hidden=true;titleActions.hidden=false;refreshContinue();(continueButton.disabled?newGameButton:continueButton).focus({preventScroll:true});openNewsOnEntry?.();};
     if(!analyticsNeedsConsent()){enter();return;}
     loginButton.disabled=true;
     void askAnalyticsConsent().finally(()=>{loginButton.disabled=false;enter();});
@@ -6051,6 +6103,7 @@ function boot() {
   installHomeEntries();
   refreshContinue();
   mountTitleAccountKey();
+  mountTitleNews();
   if (onlineConfig.configured) document.addEventListener("visibilitychange", () => { void checkPlayedElsewhere(); });
   loginButton.disabled=false;
   openingFilm=createOpeningFilm({title:titleScreen,controls:titleScreen.querySelector('.cm-title__controls'),

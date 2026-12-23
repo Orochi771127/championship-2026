@@ -1386,9 +1386,7 @@ export function createBattleFieldView({ root, frame, mountField, onExit,onLoadEr
   openingStatus.setAttribute('aria-atomic','true');
   Object.assign(openingStatus.style,{position:'absolute',width:'1px',height:'1px',overflow:'hidden',clipPath:'inset(50%)',whiteSpace:'nowrap'});
   host.append(openingStatus);
-  const downloaded=progress?loadingProgress.observeActivity?.(files=>progress.setFiles(files))??null:null;
-  const slowNotice=progress?setTimeout(()=>{if(host.getAttribute('aria-busy')==='true')progress.showSlow();},8000):null;
-  const stopLoadingTrack=()=>{downloaded?.stop();clearTimeout(slowNotice);};
+  const stopLoadingTrack=()=>progress?.dispose?.();
 
   // The arena name and the evidence label live INSIDE the clock band: the shell
   // holds the contract's five bands and nothing else, so a sixth child cannot

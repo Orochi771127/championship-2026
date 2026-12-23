@@ -1748,9 +1748,6 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
 .cm-load-progress__step[data-state="done"]::before { border-color: var(--c-success); background: var(--c-success); box-shadow: inset 0 0 0 1.5px var(--c-surface-1); }
 .cm-load-progress__step[data-state="error"] { color: var(--c-danger-text); }
 .cm-load-progress__step[data-state="error"]::before { border-color: var(--c-danger); background: var(--c-danger-soft); }
-.cm-load-progress .cm-load-progress__meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-1) var(--sp-3); flex: none; margin: 0;
-  color: var(--c-text-3); font-size: var(--fs-caption); line-height: var(--lh-caption); font-variant-numeric: tabular-nums; }
-.cm-load-progress .cm-load-progress__slow { flex: none; margin: 0; color: var(--c-warning); font-size: var(--fs-caption); line-height: var(--lh-caption); }
 .cm-load-progress [hidden] { display: none; }
 :root[data-motion="reduced"] .cm-load-progress__bar::after,
 :root[data-motion="reduced"] .cm-load-progress__step::before { animation: none; }

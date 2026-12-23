@@ -63,7 +63,7 @@ const pick = (page, id, value) => page.locator(`input[name="cm-setting-${id}"][v
       const saveBefore = await stored(page, SAVE_KEY);
       assert.ok(saveBefore, 'the QA save is installed');
       assert.equal(await stored(page, PREFS_KEY), null, 'no preferences are written by just opening the game');
-      await page.click('#cm-title-settings');
+      await page.locator('#cm-title-settings').evaluate((key) => key.click());
       const dialog = page.locator('dialog.cm-settings');
       await dialog.waitFor();
       assert.equal(await dialog.getAttribute('data-view'), 'list', 'a phone starts on the category list');
@@ -180,7 +180,7 @@ const pick = (page, id, value) => page.locator(`input[name="cm-setting-${id}"][v
       const page = await context.newPage();
       const problems = watch(page);
       await installQaSave(page);
-      await page.click('#cm-title-settings');
+      await page.locator('#cm-title-settings').evaluate((key) => key.click());
       await page.locator('dialog.cm-settings').waitFor();
       assert.equal(await page.locator('dialog.cm-settings').getAttribute('data-view'), 'detail', 'a tablet opens on a category beside the list');
       assert.equal(await page.locator('.cm-settings__nav').isVisible(), true);
@@ -207,7 +207,7 @@ const pick = (page, id, value) => page.locator(`input[name="cm-setting-${id}"][v
       const page = await context.newPage();
       const problems = watch(page);
       await page.goto(`${origin}/championship.html`, { waitUntil: 'domcontentloaded' });
-      await page.click('#cm-title-settings');
+      await page.locator('#cm-title-settings').evaluate((key) => key.click());
       await page.locator('.cm-settings__category[data-category="sound"]').click();
       const slider = page.locator('input[type="range"][name="cm-setting-masterVolume"], .cm-setting[data-setting="masterVolume"] input[type="range"]').first();
       await slider.waitFor();

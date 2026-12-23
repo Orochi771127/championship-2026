@@ -38,6 +38,8 @@ function checkLabels(rows, locale) {
   assert.ok(row.textScrollWidth<=row.textClientWidth+1,'Track name wraps rather than clips horizontally');
  }
 }
+// The page's entrance (2026-12-24) slides the title in: places are measured once it stands.
+const settled=page=>page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished.catch(()=>{}))));
 function checkHeader(header) {
  assert.ok(header,'Mounted settings header exists');
  const {back,title,close}=header;
@@ -251,7 +253,7 @@ async function main() {
  try {
   for(const [width,height] of SIZES)for(const locale of LOCALES){
    const {context,page}=await fresh({width,height},{seed:{muted:true,locale,textScale:130}});
-   try{await page.locator('#open').click();await page.evaluate(()=>document.fonts.ready);const rows=await page.evaluate(labelsSnapshot),header=await page.evaluate(headerSnapshot);report.layouts.push({width,height,locale,textScale:130,rows,header,status:'PENDING'});await write();checkLabels(rows,locale);checkHeader(header);
+   try{await page.locator('#open').click();await page.evaluate(()=>document.fonts.ready);await settled(page);const rows=await page.evaluate(labelsSnapshot),header=await page.evaluate(headerSnapshot);report.layouts.push({width,height,locale,textScale:130,rows,header,status:'PENDING'});await write();checkLabels(rows,locale);checkHeader(header);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
     await select(page,'raisingMusic','a_quiet_evening_training',{touch:true});await select(page,'battleMusic','federation_siege',{touch:true});
     const radio=page.locator(choice('battleMusic','federation_siege'));await radio.focus();await page.keyboard.press('ArrowUp');
@@ -485,7 +487,7 @@ async function normalGame(browser,base,output) {
   await page.locator('#cm-root .cm-vs5-exit:visible').click();await page.waitForFunction(()=>document.querySelector('#cm-root')?.dataset.activeScreen!=='BATTLE_FIELD'||document.querySelector('dialog[open] [data-action="leave"]'));const confirmation=page.locator('dialog[open] [data-action="leave"]');if(await confirmation.count())await confirmation.click();
   await page.locator('#cm-root[data-active-screen="RAISING_HOME"]').waitFor();await waitCue(page,'a_quiet_evening_training');evidence.steps.push({case:'actual-practice-exit-raising-return',native:await assertBounded(page)});
   await menu(page,'SYSTEM','settings',evidence);await category(page,'sound');await select(page,'battleMusic','federation_siege');await closeGameSettings(page);await menu(page,'SYSTEM','saveQuit',evidence);await titleReady(page);await waitCue(page,'login');await page.reload();await titleReady(page);
-  await page.locator('#cm-title-settings').click();await category(page,'sound');assert.equal(await page.locator(choice('raisingMusic','a_quiet_evening_training')).isChecked(),true);assert.equal(await page.locator(choice('battleMusic','federation_siege')).isChecked(),true);await closeGameSettings(page);evidence.steps.push({case:'actual-save-quit-reload-preferences',status:'PASS'});
+  await page.locator('#cm-title-settings').evaluate((key) => key.click());await category(page,'sound');assert.equal(await page.locator(choice('raisingMusic','a_quiet_evening_training')).isChecked(),true);assert.equal(await page.locator(choice('battleMusic','federation_siege')).isChecked(),true);await closeGameSettings(page);evidence.steps.push({case:'actual-save-quit-reload-preferences',status:'PASS'});
   await enterGame(page);await menu(page,'SYSTEM','battle',evidence);await page.locator('#cm-data-arena:visible').click();await page.locator('.da-root[data-state="SELECT"] .da-panel--select').waitFor();await page.locator('.da-root[data-state="SELECT"] .da-panel--select .da-btn--primary').click();await page.locator('.da-root[data-state="BRIEF"] .da-panel--brief').waitFor();await page.locator('.da-root[data-state="BRIEF"] .da-panel--brief .da-btn--primary').click();await page.locator('.da-root[data-state="PLAY"]').waitFor({timeout:180000});checkNativeMedia(await nativeEvidence(page,'federation_siege'),TRACKS[2]);
   evidence.steps.push({case:'actual-data-arena-battle-selection',native:await assertBounded(page)});await page.screenshot({path:path.join(output,'normal-data-arena-selected.png')});await page.locator('.da-root[data-state="PLAY"] .da-hud__pause').click();await page.locator('.da-root[data-state="PAUSE"] .da-panel--pause .da-btn--quiet').click();await page.locator('.da-root').waitFor({state:'detached'});await waitCue(page,'sweetest_level_up');evidence.steps.push({case:'actual-data-arena-exit-battle-return',native:await assertBounded(page)});
   assert.deepEqual(evidence.errors,[]);evidence.status='PASS_ACTUAL_RAISING_PRACTICE_BATTLE_DATA_ARENA_AND_RETURN';return evidence;

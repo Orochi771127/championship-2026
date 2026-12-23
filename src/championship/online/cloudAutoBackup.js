@@ -6,7 +6,8 @@
 // module only decides when to ask, and reports what needs the player.
 
 export const CLOUD_AUTO_BACKUP_SETTLE_MS = 8_000;
-export const CLOUD_AUTO_BACKUP_GAP_MS = 120_000;
+// Owner 2026-12-24: players close the page instead of saving and leaving, so at most half a minute waits here.
+export const CLOUD_AUTO_BACKUP_GAP_MS = 30_000;
 // The player has to act; each is reported once per page.
 const NEEDS_PLAYER = new Set(["CONFLICT", "SIGNED_OUT"]);
 // Asking again without the player doing something changes nothing.

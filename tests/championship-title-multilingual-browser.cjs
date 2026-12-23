@@ -9,7 +9,7 @@ const logo=l=>l==='zh-Hant'?'assets/production/title-morning-r1/logo-zh-Hant.web
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.webp':'image/webp','.png':'image/png','.mp4':'video/mp4','.mp3':'audio/mpeg','.ogg':'audio/ogg','.woff2':'font/woff2','.wav':'audio/wav'};
 const report={root,cases:[],flows:[],errors:[],missing:[],freshStorage:true,allRequestsIntercepted:true,owner8732Used:false,physicalDeviceAccepted:false,textScaleMethod:'Root font plus explicit existing h1 computed font multiplier; image pixels unchanged'};
 fs.mkdirSync(out,{recursive:true});
-async function locale(page,value){await page.locator('#cm-title-settings').click();await page.locator('[data-category="language"]').click();await page.locator(`input[name="cm-setting-locale"][value="${value}"]`).check({force:true});await page.locator('.cm-settings__close').click();}
+async function locale(page,value){await page.locator('#cm-title-settings').evaluate((key) => key.click());await page.locator('[data-category="language"]').click();await page.locator(`input[name="cm-setting-locale"][value="${value}"]`).check({force:true});await page.locator('.cm-settings__close').click();}
 const ready=page=>page.waitForFunction(()=>document.querySelector('#cm-title > .cm-title__panel').dataset.titleBackgroundState==='ready');
 async function matrix(page,phase,initial){
  for(const [width,height] of [[320,568],[390,844],[1366,480]])for(const scale of [1,1.3]){

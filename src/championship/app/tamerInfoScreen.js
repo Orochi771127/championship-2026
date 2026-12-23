@@ -1,3 +1,5 @@
+import { createPageMotion } from "./ui/pageMotion.js";
+import { createActionPortrait } from "../presentation/juicy/actionPortrait.js";
 import { profileTitle } from "./tamerTitlesPage.js";
 import { formatList } from "../text/locale.js";
 import { uiText, TAMER_FIELD_LABELS } from "../text/uiText.js";
@@ -206,7 +208,7 @@ export function tamerCompletionPercent(count,total){
  * @param {() => void} [options.onExit]
  */
 export function createTamerInfoView({ root, walletBits = null, tamerRank = null, trainerName=null, titles=null,
-  titleCount=null,registeredCount=null,battleRecord=null,tamerCard=null,renderOnline=null,onExit,landCells=null,ranchCapacity=null } = {}) {
+  titleCount=null,registeredCount=null,battleRecord=null,tamerCard=null,partnerSpecies=null,renderOnline=null,onExit,landCells=null,ranchCapacity=null } = {}) {
   if (!root) throw new TypeError("Tamer Info requires a root element");
 
   root.replaceChildren();
@@ -312,6 +314,23 @@ export function createTamerInfoView({ root, walletBits = null, tamerRank = null,
   shell.append(table, rankUnlockPanel(Number.isInteger(tamerRank) ? tamerRank : 0), note);
   shell.append(footer);
   root.append(shell);
+  // The partner stands on the licence's edge, the tiles are dealt in, then the numbers run up and the meters fill.
+  const motion = createPageMotion();
+  // As large as the free corner above the card allows; none where the keys leave no room (a very narrow screen, long words).
+  const edge = table.getBoundingClientRect?.();
+  const room = edge?.width ? edge.right - Math.max(edge.left, ...[...shell.querySelectorAll(".cm-tamer-online button")].map((key) => key.getBoundingClientRect())
+    .filter((key) => key.width && key.bottom > edge.top - 64 && key.top < edge.top).map((key) => key.right)) : 0;
+  const partner = partnerSpecies === null || room < 48 ? null : createActionPortrait({ species: partnerSpecies, width: Math.floor(Math.min(room - 2, 88)), height: room > 100 ? 78 : 60,
+    floor: 0, lazy: false, snug: true, reducedMotion: motion.reduced, className: "cm-tamer-partner" });
+  motion.sweep(root); motion.title(shell.querySelector(".cm-tamer-title"));
+  if (partner) { table.append(partner.element); motion.enter(partner, { from: Math.min(260, (edge?.width ?? 0) * 0.6), delay: 250 }); }
+  const tiles = [...table.children].filter((node) => node.dataset?.fieldId);
+  motion.deal(tiles, { delay: 120 });
+  motion.shine(tiles.find((tile) => tile.dataset.fieldId === "name"), { delay: 1100 });
+  for (const tile of tiles) {
+    if (["title", "guid", "battle", "win", "money", "have"].includes(tile.dataset.fieldId)) motion.count(tile.children[1], { delay: 420 });
+    if (["title", "guid"].includes(tile.dataset.fieldId)) motion.fill(tile, { delay: 420 });
+  }
 
   return Object.freeze({
     render() {},
@@ -325,6 +344,7 @@ export function createTamerInfoView({ root, walletBits = null, tamerRank = null,
       });
     },
     dispose() {
+      motion.dispose(); partner?.dispose();
       root.replaceChildren();
       root.className = "";
     }

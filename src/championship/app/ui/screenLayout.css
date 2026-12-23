@@ -1687,28 +1687,30 @@
  * ======================================================================== */
 @property --cm-iris { syntax: "<length>"; inherits: false; initial-value: 0px; }
 
-/* The dashboard. */
+/* The loading strip (Owner 2026-12-24): no box. A partner walks the bar, one line says what is happening, one tip. */
 :root body .cm-vs2-field__viewport .cm-vs2-field__loading {
   z-index: calc(var(--z-lifecycle) + 1);
-  width: min(340px, calc(100% - 32px));
+  width: min(300px, calc(100% - 48px));
   gap: 6px;
-  padding: 10px 14px 12px;
-  border: 3px solid #14141f;
-  border-radius: 16px;
-  background: rgba(20, 20, 31, 0.88) radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1.4px) 0 0 / 8px 8px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: #fff;
-  box-shadow: 0 5px 0 #14141f, inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  box-shadow: none;
 }
-.cm-vs2-field__loading-title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0; }
-.cm-vs2-field__loading-gate { font-size: calc(16px * var(--text-scale, 1)); font-weight: 900; }
-.cm-vs2-field__loading-limit { padding: 1px 8px; border-radius: 999px; background: #ffd23f; color: #14141f; font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; }
-.cm-vs2-field__loading-limit:empty { display: none; }
-.cm-vs2-field__walk-lane { position: relative; display: block; height: 46px; margin: -2px 0 -4px; }
+/* The grid centres its rows, so the lane has to ask for its width: without it the partner was drawn on a lane 0 px wide. */
+.cm-vs2-field__walk-lane { position: relative; display: block; width: 100%; height: 46px; margin: -2px 0 -6px; }
 /* UX_POLISH_20261208: one still canvas over the whole lane (iOS left streaks behind a moving one). It reaches
    4px below the lane's floor so the walker's 3px shadow, drawn in the canvas, is not cut off. */
 .cm-load-walker { position: absolute; top: 0; left: 0; display: block; width: 100%; height: calc(100% + 4px); pointer-events: none; }
-:root body .cm-vs2-field__viewport .cm-vs2-field__loading-text { color: rgba(255, 255, 255, 0.85); font-size: calc(12px * var(--text-scale, 1)); }
-:root body .cm-vs2-field__viewport .cm-vs2-field__loading :is(.cm-vs2-field__loading-bytes, .cm-vs2-field__loading-note) { color: rgba(255, 255, 255, 0.65); font-size: calc(11px * var(--text-scale, 1)); }
+:root body .cm-vs2-field__viewport .cm-vs2-field__loading-text { color: #fff; font-size: calc(15px * var(--text-scale, 1)); font-weight: 900; }
+/* White words with an ink edge read on any sky and any colour style. */
+:is(.cm-vs2-field__loading-text, .cm-load-tip, .int-rh2-resident-assets[data-phase="loading"] > p) { -webkit-text-stroke: 3px #14141f; paint-order: stroke fill; letter-spacing: .04em; }
+/* The calendar's last line stands on the page itself, not on a card: light words, or it cannot be read. */
+:root[data-theme="arcade"] body .cm-schedule-footer { color: #fff; text-shadow: 0 1px 0 #14141f, 0 0 4px rgba(20, 20, 31, 0.6); }
+.cm-load-tip { box-sizing: border-box; width: 100%; min-height: 2.9em; margin: 0; color: #ffe04a; font-size: calc(14px * var(--text-scale, 1)); font-weight: 800; line-height: 1.45; text-align: center; overflow-wrap: anywhere; text-wrap: balance; }
+/* The field's own words and keys wait until the field is there. */
+.cm-vs2-field:has(.cm-vs2-field__loading) :is(.cm-hunt-controls-panel, .cm-cer-hint) { visibility: hidden; }
 :root body .cm-vs2-field__viewport .cm-vs2-field__progress { height: 10px; border: 2px solid #14141f; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
 :root body .cm-vs2-field__viewport .cm-vs2-field__progress-fill { background: linear-gradient(90deg, #8a5cff, #4deed6 55%, #ffd23f); }
 /* The plate's words live in the dashboard now; the orb stands alone. */
@@ -1940,7 +1942,12 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
 :root body .cm-load-progress__steps { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 :root[data-theme="arcade"] .cm-load-progress__bar { height: 10px; border: 2px solid #14141f; background: rgba(255, 255, 255, 0.5); }
 :root[data-theme="arcade"] .cm-load-progress__fill { background: linear-gradient(90deg, #8a5cff, #4deed6 55%, #ffd23f); }
-:root body .cm-load-progress__meta { margin: 0; font-size: calc(11px * var(--text-scale, 1)); }
+/* The ranch's own strip while it loads: the box comes back only when a load fails and there is something to press. */
+:root body .int-rh2-resident-assets[data-phase="loading"] { max-width: 300px; padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
+:root body .int-rh2-resident-assets[data-phase="loading"] > p { order: 1; color: #fff; font-size: calc(15px * var(--text-scale, 1)); font-weight: 900; }
+:root body .int-rh2-resident-assets[data-phase="loading"] .cm-load-progress { display: contents; }
+:root body .int-rh2-resident-assets[data-phase="loading"] :is(.cm-load-progress__walk-lane, .cm-load-progress__bar) { flex: 0 0 100%; }
+:root body .int-rh2-resident-assets[data-phase="loading"] .cm-load-tip { order: 2; flex: 0 0 100%; }
 
 /* ======================================================================== *
  * Ranch status bar 2026-10-27 (Owner): on a phone the wallet stays on the
@@ -2489,14 +2496,42 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
 :root[data-theme="arcade"] body .cm-schedule-root .cm-schedule-fixture[data-registered="true"]:not([data-won="true"]) { border-left-width: 8px; border-left-color: #ff9f1c; }
 
 /* -- 5) Encyclopedia: readable stage tabs, cartridge cards, a compact detail. -- */
+/* The stages are bookmarks that stand out of the top of the page (Owner 2026-12-24). Colour (Owner, same day: eight
+   colours were too busy): the ribbons are one calm run between two neighbours of the page's own background, with
+   light words; only the chosen one and the page's edge are gold, the complement of the purple stage. */
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen][data-screen="DATABASE"][data-database-layout="ARCADE_GRID_R1"] .cm-vs2-database__catalog { gap: 0; --mark-from: #5f489c; --mark-to: #1f6771; }
+:root[data-theme="arcade"][data-theme-tone="cyber"] body .cm-vs2-root[data-screen][data-screen="DATABASE"][data-database-layout="ARCADE_GRID_R1"] .cm-vs2-database__catalog { --mark-from: #1d5f6c; --mark-to: #2b4a86; }
+:root[data-theme="arcade"][data-theme-tone="breeze"] body .cm-vs2-root[data-screen][data-screen="DATABASE"][data-database-layout="ARCADE_GRID_R1"] .cm-vs2-database__catalog { --mark-from: #2a5aa6; --mark-to: #186a75; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip { --step: 0%; --mark: color-mix(in oklab, var(--mark-to) var(--step), var(--mark-from)); }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[data-stage="0"] { --step: 14%; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[data-stage="1"] { --step: 29%; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[data-stage="2"] { --step: 43%; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[data-stage="3"] { --step: 57%; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[data-stage="4"] { --step: 71%; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[data-stage="5"] { --step: 86%; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[data-stage="6"] { --step: 100%; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chips { flex-wrap: nowrap; align-items: flex-end; gap: 4px; margin: 0; padding: 0 12px; overflow: auto hidden; scrollbar-width: none; }
 :root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip {
-  border: 3px solid var(--ax-ink);
-  background: #2b3350;
-  color: #fff;
-  font-weight: 900;
-  box-shadow: 0 4px 0 var(--ax-ink);
+  position: relative; isolation: isolate; flex: 0 0 auto; min-width: 44px; min-height: 44px; margin: 0; padding: 19px 11px 5px; font-size: calc(13px * var(--text-scale-hud, 1));
+  border: 0; border-radius: 0; background: none; box-shadow: none; color: #fffaf0; line-height: 1.15;
+  transition: padding var(--ax-t-hover) var(--ax-spring), margin var(--ax-t-hover) var(--ax-spring);
 }
-:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[aria-pressed="true"] { background: var(--ax-yellow); color: var(--ax-ink); }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip > span > * { font: inherit; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip::before, :root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip::after { content: ""; position: absolute; z-index: -1; inset: var(--rise, 10px) 0 0; background: var(--ax-ink); clip-path: polygon(0 0, 50% 7px, 100% 0, 100% 100%, 0 100%); }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip::after { inset: calc(var(--rise, 10px) + 4px) 3px 0; background: linear-gradient(rgba(255, 255, 255, 0.1), transparent 45%) var(--mark); }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[aria-pressed="true"] { --mark: var(--ax-yellow); color: var(--ax-ink); --rise: 0px; padding-block: 13px 11px; background: none; box-shadow: none; font-size: calc(14px * var(--text-scale-hud, 1)); }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip:active { transform: translateY(3px); box-shadow: none; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen][data-screen="DATABASE"][data-database-layout="ARCADE_GRID_R1"] .cm-vs2-database .cm-vs2-shop__list { padding: 14px 8px 18px; border: 3px solid var(--ax-ink); border-top: 0; border-radius: 0 0 14px 14px; background: linear-gradient(var(--ax-ink) 3px, var(--ax-yellow) 3px 9px, var(--ax-ink) 9px 11px, transparent 11px) local, var(--ax-paper-2); }
+/* A narrow screen in Chinese or Japanese: the words run down the ribbon, so all eight are in sight at once. */
+@media (max-width: 600px) and (orientation: portrait) {
+  :root[data-theme="arcade"] body:is(:lang(zh), :lang(ja)) .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chips { gap: 0; padding: 0 2px; }
+  :root[data-theme="arcade"] body:is(:lang(zh), :lang(ja)) .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip {
+    display: grid; place-items: center; flex: 1 0 42px; min-width: 42px; height: calc(24px + 40px * var(--text-scale-hud, 1)); padding: 18px 0 3px; font-size: calc(12px * var(--text-scale-hud, 1)); }
+  :root[data-theme="arcade"] body:is(:lang(zh), :lang(ja)) .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip > span { writing-mode: vertical-rl; line-height: 1.1; white-space: nowrap; }
+  :root[data-theme="arcade"] body:is(:lang(zh), :lang(ja)) .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip > span > b { display: block; }
+  :root[data-theme="arcade"] body:is(:lang(zh), :lang(ja)) .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip > span > i { display: none; }
+  :root[data-theme="arcade"] body:is(:lang(zh), :lang(ja)) .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[aria-pressed="true"] { padding-block: 11px 7px; font-size: calc(13px * var(--text-scale-hud, 1)); }
+}
 /* An open record no longer greys the tabs out: a light veil, no dot screen. */
 :root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__sheet-scrim { background: rgba(14, 16, 26, 0.22); }
 :root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__row {
@@ -2790,7 +2825,7 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 3px), #0d0c1c calc(10% - 3px) 10%);
   pointer-events: none;
 }
-:root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_FIELD"] .cm-vs5-field__loading :is(.cm-load-progress__meta, .cm-load-progress__slow) { color: rgba(255, 255, 255, 0.82); }
+:root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_FIELD"] .cm-vs5-field__loading .cm-load-tip { color: rgba(255, 255, 255, 0.82); }
 :root[data-motion="reduced"] .cm-vs5-vsboard__vs { animation: none; }
 @media (prefers-reduced-motion: reduce) { .cm-vs5-vsboard__vs { animation: none; } }
 
