@@ -138,7 +138,7 @@ void main(){vec4 c=texture2D(tInput,vUv)*.2270270270;
 c+=(texture2D(tInput,vUv+step*1.3846153846)+texture2D(tInput,vUv-step*1.3846153846))*.3162162162;
 c+=(texture2D(tInput,vUv+step*3.2307692308)+texture2D(tInput,vUv-step*3.2307692308))*.0702702703;gl_FragColor=c;}`;
 const COMPOSITE = `uniform sampler2D tScene;uniform sampler2D tBlur;uniform vec2 focus;uniform float focusBlur;uniform float bloom;uniform float threshold;
-uniform vec3 hazeColor;uniform float haze;uniform float saturation;uniform float vignette;uniform float exposure;varying vec2 vUv;
+uniform vec3 hazeColor;uniform float haze;uniform float saturation;uniform float vignette;uniform float exposure;uniform vec3 tint;uniform float flash;varying vec2 vUv;
 // Per-channel shoulder: colours below .8 pass untouched (sprites keep their
 // pixels), highlights roll off without washing lava out to white.
 vec3 shoulder(vec3 c){vec3 k=vec3(.8);return mix(c,k+.2*(1.-exp(-(c-k)/.2)),step(k,c));}
@@ -148,6 +148,8 @@ vec3 c=mix(sharp,soft,edge*focusBlur);
 c+=max(soft-vec3(threshold),vec3(0.))*bloom;
 c=mix(c,hazeColor,haze*smoothstep(.62,1.,vUv.y));
 float l=dot(c,vec3(.2126,.7152,.0722));c=max(vec3(0.),mix(vec3(l),c,saturation));
+// The hour and the weather (huntWeatherLook.mjs); a stroke of lightning lifts everything for a moment.
+c=c*tint*(1.+.55*flash)+vec3(.10,.13,.20)*flash;
 vec2 d=vUv-.5;c*=1.-vignette*dot(d,d)*1.8;
 gl_FragColor=vec4(shoulder(c*exposure),1.);
 #include <colorspace_fragment>
@@ -172,7 +174,8 @@ export function createHd2dPost({ THREE, renderer, look, doc = globalThis.documen
     tScene: { value: sceneTarget.texture }, tBlur: { value: blurA.texture }, focus: { value: new THREE.Vector2(...(look.focus ?? DAY.focus)) }, focusBlur: { value: look.blur ?? DAY.blur },
     bloom: { value: look.bloom }, threshold: { value: half ? look.threshold : Math.min(0.9, look.threshold + 0.12) },
     hazeColor: { value: new THREE.Color(look.haze) }, haze: { value: look.hazeAmount },
-    saturation: { value: look.saturation }, vignette: { value: look.vignette }, exposure: { value: look.exposure }
+    saturation: { value: look.saturation }, vignette: { value: look.vignette }, exposure: { value: look.exposure },
+    tint: { value: new THREE.Vector3(...(look.tint ?? [1, 1, 1])) }, flash: { value: 0 }
   });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), composite);
   quad.frustumCulled = false;
@@ -199,6 +202,7 @@ export function createHd2dPost({ THREE, renderer, look, doc = globalThis.documen
 
   return Object.freeze({
     enabled() { return doc?.documentElement?.dataset.quality !== 'saver'; },
+    setFlash(value) { composite.uniforms.flash.value = value; },
     render(scene, camera, clip) {
       resize();
       const ratio = renderer.getPixelRatio();

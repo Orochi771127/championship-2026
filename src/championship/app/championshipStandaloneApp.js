@@ -274,6 +274,8 @@ export function createChampionshipStandaloneApp({
   huntSpawnSpread = true,
   // HUNT_HERDS_20261117: false keeps the native head count (the tutorial hunt, capture replays and parity tests never herd).
   huntHerds = true,
+  // HUNT_WEATHER_20261223: (biomeId, nowMs) => the sky over a map (hunt/huntWeather.js). Null: no weather anywhere.
+  huntWeatherSource = null,
   // Null means the built-in one, fetched when a hunt starts. Its subtree is
   // the field controls, the wild actors and their tables, which nothing before
   // the field reads. A caller that supplies its own factory never fetches it.
@@ -312,6 +314,9 @@ export function createChampionshipStandaloneApp({
   // The real-time clock does reach those hours, where every hunt entry threw and the loadout's Start did nothing;
   // a hunt then uses the earliest defined night hour, 02:00. The native clock never gets there and is unchanged.
   const huntSceneClock = clock => realtime && clock.clockMinutes < 120 ? { ...clock, clockMinutes: 120 } : clock;
+  // HUNT_WEATHER_20261223: the sky is read when the map screen opens. What the player sees there is what the hunt gets.
+  let gateSkyMs = null;
+  const gateWeather = biomeId => tutorialBaseline || typeof huntWeatherSource !== "function" ? null : huntWeatherSource(biomeId, gateSkyMs ?? realNowMs()) ?? null;
   let session = null;
   let creature = null;
   let revision = 0;
@@ -386,6 +391,8 @@ export function createChampionshipStandaloneApp({
   const screens = createChampionshipScreenStack({ initial: CHAMPIONSHIP_SCREENS.RAISING_HOME });
   let selectedGateId = null;
   let confirmedGateId = null;
+  // HUNT_WEATHER_20261223: the sky the player set out under, and the one over the running hunt. Never saved.
+  let confirmedWeather = null, fieldSky = null;
   let huntRuntime = null;
   // Wild instinct of this hunt's wild partners by wildId (AWAKENING_OVERDRIVE_20261109); cleared at the Home commit.
   let huntInstincts = new Map(), huntGrades = new Map(), lastHuntGradeLure = false;
@@ -4423,11 +4430,18 @@ export function createChampionshipStandaloneApp({
         state: isGateUnlocked(gate, progressionContext())&&!(held&&gate.unlockKind!==0) ? "AVAILABLE" : "LOCKED" })));
     },
 
+    /** The sky over a map now, or null (hunt/huntWeather.js). */
+    getGateWeather(biomeId) { return gateWeather(biomeId); },
+    /** The hour and the weather over the running hunt: { weather, sunQ12 }, or null. */
+    getHuntSky() { return screens.current() === CHAMPIONSHIP_SCREENS.HUNT_FIELD ? fieldSky : null; },
+
     getGateHabitatSummary(biomeId) {
       if (tutorialBaseline || typeof biomeId !== "string") return null;
       const biomeIndex = nativeHuntBiomeIndexForGate(biomeId);
       if (biomeIndex === null) return null;
-      const catalog = productHuntCatalogForBiome(biomeIndex);
+      // HUNT_WEATHER_20261223: the partner that comes in this weather only stands in the list while the weather lasts.
+      const weather = gateWeather(biomeId), only = weather?.onlySpeciesIndex ?? null;
+      const catalog = [...(only === null ? [] : [{ speciesIndex: only }]), ...productHuntCatalogForBiome(biomeIndex)];
       const homes = listRaisingInstances(instanceSources());
       const fusionMatches = [];
       const others = [];
@@ -4438,6 +4452,8 @@ export function createChampionshipStandaloneApp({
         seen.add(idx);
         const speciesId = `species-${String(idx).padStart(3, "0")}`;
         const displayName = speciesDisplayName(speciesId);
+        // What the sky has to do with it: its own partner, or one of the elements it calls (null: nothing).
+        const inWeather = idx === only ? 'ONLY' : weather?.elements.includes(speciesTaxonomy(idx)?.element) ? 'MORE' : null;
         const forPartners = [];
         // UX_POLISH_20261208: the partners as data too (species + the player's own name, if any), so the
         // screen names them in the display language; the strings above stay the internal species codes.
@@ -4455,6 +4471,7 @@ export function createChampionshipStandaloneApp({
             speciesIndex: idx,
             speciesId,
             displayName,
+            inWeather,
             isFusionMatch: true,
             forPartners: Object.freeze(forPartners),
             forPartnerItems: Object.freeze(forPartnerItems)
@@ -4464,6 +4481,7 @@ export function createChampionshipStandaloneApp({
             speciesIndex: idx,
             speciesId,
             displayName,
+            inWeather,
             isFusionMatch: false,
             forPartners: Object.freeze([]),
             forPartnerItems: Object.freeze([])
@@ -4475,7 +4493,8 @@ export function createChampionshipStandaloneApp({
         for (const p of m.forPartners) if (!partnerTargets.includes(p)) partnerTargets.push(p);
         for (const item of m.forPartnerItems) if (!partnerTargetItems.some((seenItem) => seenItem.instanceId === item.instanceId)) partnerTargetItems.push(item);
       }
-      const sampleSpecies = [...fusionMatches, ...others].slice(0, 6);
+      const listed = [...fusionMatches, ...others], first = row => row.inWeather === 'ONLY' ? 0 : row.isFusionMatch ? 1 : row.inWeather ? 2 : 3;
+      const sampleSpecies = (weather ? listed.sort((a, b) => first(a) - first(b)) : listed).slice(0, 6);
       return Object.freeze({
         biomeIndex,
         totalSpecies: seen.size,
@@ -5168,6 +5187,7 @@ export function createChampionshipStandaloneApp({
 
     openGate() {
       requireSession();
+      gateSkyMs = realNowMs();
       screens.enter(CHAMPIONSHIP_SCREENS.GATE_SELECT);
       publishScreens();
       return screens.current();
@@ -7381,6 +7401,8 @@ export function createChampionshipStandaloneApp({
       if (selectedGateId === null) return screens.current();
       if (!this.getGateAdmission(selectedGateId).canConfigure) return screens.current();
       confirmedGateId = selectedGateId;
+      // The sky does not change between the choice of the map and the hunt.
+      confirmedWeather = gateWeather(getChampionshipGate(confirmedGateId)?.biomeId);
       // Entering the loadout builds it over the Shop-owned inventory.
       huntLoadout = createHuntLoadout({ inventory: huntInventory });
       // HUNT_TOOL_TIERS_20261103: the strongest rope colour held is tied on first.
@@ -7457,6 +7479,8 @@ export function createChampionshipStandaloneApp({
         // up, which is several taps before anyone can reach this.
         const { prepareNativeHuntEntry, appendNativeRareLureActor } = await import("../hunt/capture/nativeHuntEntryTransaction.js");
         const { appendProductHuntHerds } = await import("../hunt/capture/productHuntHerds.js");
+        const { huntPoolInWeather, appendHuntWeatherPartner } = await import("../hunt/capture/productHuntWeather.js");
+        const weather = huntCaptureReplay === null && !tutorialBaseline ? confirmedWeather : null;
         const expansion = huntCaptureReplay === null && typeof huntExpansionLoader === 'function' ? await huntExpansionLoader(gate) : null;
         // Cyber Gachapon cartridges armed for this hunt (OWNER_APPROVED_ADAPTATION 2026-10-29).
         const armed = takeArmedHuntChips(gachaState());
@@ -7466,7 +7490,7 @@ export function createChampionshipStandaloneApp({
           modifiers: huntPersistentState.modifiers.map(row => row.map(() => 0)) } : huntPersistentState;
         const lured = huntCaptureReplay === null ? prepareNativeHuntEntry({ biomeId:gate.biomeId, expansion,
           clock:huntSceneClock(requireSession().getRaisingHomeSnapshot()),
-          rngSnapshot:gameplayRngSnapshot(), persistentState:lurePersistent, resolvePool:resolveProductHuntPoolSources }) : null;
+          rngSnapshot:gameplayRngSnapshot(), persistentState:lurePersistent, resolvePool:huntPoolInWeather(resolveProductHuntPoolSources, weather) }) : null;
         // It also calls one more partner, this field's rarest (2026-11-02), from the same product pool.
         const luredEntry = lured && boosts.rareLure ? appendNativeRareLureActor({ ...lured, persistentState:{ ...lured.persistentState,
           modifiers:structuredClone(huntPersistentState.modifiers) } }) : lured;
@@ -7477,8 +7501,10 @@ export function createChampionshipStandaloneApp({
         // HUNT_HERDS_20261117 (fusion plan P3): more partners of the species already out, built after every native
         // and lured draw from the same continuing RNG, so the native actors are byte-identical with it on or off.
         // The tutorial hunt and capture replays keep the native head count.
+        // HUNT_WEATHER_20261223: in its weather a map's own partner may take the place of one of the herd.
         const herdEntry = luredEntry && huntHerds && huntCaptureReplay === null && !tutorialBaseline
-          ? appendProductHuntHerds(luredEntry, { extra: talent('herdExtra') }) : luredEntry;
+          ? appendHuntWeatherPartner(appendProductHuntHerds(luredEntry, { extra: talent('herdExtra') }), weather,
+            weather && weather.onlySpeciesIndex !== null ? productRoll(0x65) : 1) : luredEntry;
         const instincts = herdEntry ? (huntInstinctOverride ? herdEntry.encounter.actors.map((_, i) => huntInstinctOverride(i))
           : settleWildInstincts(herdEntry.encounter.actors.map((actor, i) => {
             // Keyed by the individual's own native values, so a retried entry rolls the same instincts.
@@ -7535,6 +7561,7 @@ export function createChampionshipStandaloneApp({
         if (gradeLure?.id) { tamerSupplies = gradeLure.state; savePort.markDirty(); }
         lastHuntGradeLure = Boolean(gradeLure?.id);
         huntRuntime = candidateRuntime;
+        fieldSky = Object.freeze({ weather: weather?.id ?? null, sunQ12: entry?.scene.variant.dotQ12 ?? null });
         notifyMilestone({ type: "hunt_start", tutorial: false, gateId: gate.gateId });
         huntDeadlineMinute = entry ? Math.min(requireSession().getRaisingHomeSnapshot().clockMinutes + 480 + (boosts.extraSeconds ?? 0), DAY_END_MINUTES) : null;
         // Real time: the hunt's own countdown, no 22:00 cut. Owner 2026-11-10: one real minute (144 hunt minutes at

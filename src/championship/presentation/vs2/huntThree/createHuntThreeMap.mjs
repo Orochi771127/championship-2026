@@ -18,6 +18,8 @@ import {huntDeepWaterForMap} from '../../../hunt/huntDeepWater.js';
 import {createSunShade,easeShade,SUN_SHADE} from '../../grounding/sunShade.js';
 import {HUNT_ACTOR_MOTION} from '../huntActorMotion.js';
 import {createHuntAmbientLife,createHuntVents} from './ambientLife.mjs';
+import {huntSkyLook} from './huntWeatherLook.mjs';
+import {createHuntWeatherAir,HUNT_WEATHER_SWEEPS} from './huntWeatherAir.mjs';
 import {PART_PX} from './partInstances.mjs';
 import {createHuntDrainFlow} from './drainFlow.mjs';
 import {createHuntLiquidFlow} from './liquidFlow.mjs';
@@ -28,7 +30,7 @@ import {huntWildGlow,HUNT_ACTOR_SHADOW,huntContactEnvelope,huntSoftContactVertic
 
 // Caller provides a hash-verified manifest and an explicit appearance approval,
 // authored actor support resolver and already-owned Pixi nodes. No gameplay API.
-export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDecoderPath,baseUrl,fieldArt,stage,enabled=false,reviewHarness=false,appearanceApproved=false,fieldId,manifest,resolveSupport,sceneExtension=null,signal,onFallback=()=>{}}) {
+export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDecoderPath,baseUrl,fieldArt,stage,enabled=false,reviewHarness=false,appearanceApproved=false,fieldId,manifest,resolveSupport,sceneExtension=null,sky=null,onThunder=null,signal,onFallback=()=>{}}) {
   const {app}=stage;
   reviewHarness=reviewHarness===true && ['localhost','127.0.0.1','[::1]'].includes(globalThis.location?.hostname);
   const baked=manifest?.schema==='HUNT_THREE_MAP.v1';
@@ -50,7 +52,8 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
   scene.add(ambient,sun);
   if(authored)configureAuthoredLighting({manifest,scene,ambient,sun,night:fieldId.endsWith('_02')});
   // HD-2D (Owner 2026-10-27): every map with a look in hd2dLook.mjs; baked maps take the post pass only.
-  const look=authored||baked?hd2dLook(manifest.map,fieldId):null;let hd2d=null;
+  // HUNT_WEATHER_20261223: `sky` = the hunt's hour and weather; without one the map keeps its plain row.
+  const night=String(fieldId).endsWith('_02'),look=authored||baked?huntSkyLook(hd2dLook(manifest.map,fieldId),{mapKey:manifest.map,weather:sky?.weather??null,sunQ12:sky?.sunQ12??null,night}):null;let hd2d=null;
   // Partners take the same map light (actorLight.mjs, Owner 2026-11-25).
   const actorLight=look?huntActorLight(look.partners??look,{mapKey:manifest.map,night:fieldId.endsWith('_02')}):null;
   const actorLightUniforms=actorLight?createHuntActorLightUniforms(THREE,actorLight,{kc:map.k*map.c,waterTint:huntWaterTint(manifest.map,manifest.kit?.liquid)}):null;
@@ -60,7 +63,10 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
   // Deep water: swimmers, or null on a map without (deepWaterLook.mjs, HUNT_DEEP_WATER_20261223).
   const deepLook=createDeepWaterLook(huntDeepWaterForMap(manifest.map),{elevationSin:map.s});
   // Ambient life in the map's own space: snow, fireflies, pollen, embers, dust (ambientLife.mjs).
-  const ambientLife=createHuntAmbientLife({THREE,scene,mapKey:manifest.map??'hm02',fieldId,groundHeight:manifest.flatSupport?.height??0});
+  // One step to the right or down in the picture, on the ground.
+  const screenWay=(dx,dy)=>{const a=map.ground(0,0),b=map.ground(dx,dy),l=Math.hypot(b[0]-a[0],b[2]-a[2]);return [(b[0]-a[0])/l,0,(b[2]-a[2])/l];},wayRight=screenWay(1,0),wayDown=screenWay(0,1);
+  const weatherAir=createHuntWeatherAir({THREE,scene,weather:sky?.weather??null,unit:PART_PX/map.k,groundHeight:manifest.flatSupport?.height??0,night,onThunder});
+  const ambientLife=createHuntAmbientLife({THREE,scene,mapKey:manifest.map??'hm02',fieldId,groundHeight:manifest.flatSupport?.height??0,off:HUNT_WEATHER_SWEEPS.has(sky?.weather)});
   const ventSmoke=createHuntVents({THREE,scene,vents:manifest.kit?.vents??[],at:(x,y,h)=>{const foot=map.ground(x,y,0);return [foot[0],h*PART_PX/map.k,foot[2]];},unit:PART_PX/map.k,night:fieldId.endsWith('_02')});
   const drainFlow=createHuntDrainFlow({THREE,scene,map,mapKey:manifest.map??'hm02',look:manifest.kit?.liquid?.sewage});   // in the colours of the map's own sewage
   let active=true, view=null, pass=null, extension=null, gltf=null, prototypeGltf=null, sizeKey='', restoreFallback=null, external=null, frameIndex=0, suspended=false, liquidFlow=null, geometryRelease=null, kit=null, shadowWindow=null;
@@ -93,7 +99,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
     for(const a of actors.values())for(const owned of [a.geometry,a.material,a.userData.shadow?.geometry,a.userData.shadow?.material,a.userData.cast?.geometry,a.userData.cast?.material,a.userData.core?.geometry,a.userData.core?.material])resourceDisposer.once(owned);
     for(const mesh of floorProps){scene.remove(mesh);resourceDisposer.once(mesh.geometry);resourceDisposer.once(mesh.material);}
     floorProps.length=0;
-    actors.clear();cleanup('wild batch',()=>wildBatch?.dispose());wildBatch=null;cleanup('ground contact',()=>groundContact.dispose());cleanup('vent smoke',()=>ventSmoke.dispose());cleanup('sun shade',()=>sunShade?.dispose());cleanup('scene kit',()=>kit?.dispose());cleanup('tree wind',()=>external?.treeWind?.dispose());cleanup('shadow window',()=>shadowWindow?.dispose());cleanup('dust',()=>{for(const m of dustMeshes.splice(0)){scene.remove(m);m.geometry.dispose();m.material.dispose();}if(dustTexture){const c=dustTexture.image;dustTexture.dispose();if(c&&typeof c.getContext==='function'){c.width=0;c.height=0;}dustTexture=null;}});cleanup('ambient life',()=>ambientLife.dispose());cleanup('drain flow',()=>drainFlow.dispose());cleanup('liquid flow',()=>liquidFlow?.dispose());cleanup('actor textures',()=>textures.dispose());
+    actors.clear();cleanup('wild batch',()=>wildBatch?.dispose());wildBatch=null;cleanup('ground contact',()=>groundContact.dispose());cleanup('vent smoke',()=>ventSmoke.dispose());cleanup('weather',()=>weatherAir.dispose());cleanup('sun shade',()=>sunShade?.dispose());cleanup('scene kit',()=>kit?.dispose());cleanup('tree wind',()=>external?.treeWind?.dispose());cleanup('shadow window',()=>shadowWindow?.dispose());cleanup('dust',()=>{for(const m of dustMeshes.splice(0)){scene.remove(m);m.geometry.dispose();m.material.dispose();}if(dustTexture){const c=dustTexture.image;dustTexture.dispose();if(c&&typeof c.getContext==='function'){c.width=0;c.height=0;}dustTexture=null;}});cleanup('ambient life',()=>ambientLife.dispose());cleanup('drain flow',()=>drainFlow.dispose());cleanup('liquid flow',()=>liquidFlow?.dispose());cleanup('actor textures',()=>textures.dispose());
     for(const batch of batches)resourceDisposer.once(batch);batches.clear();
     cleanup('scene',()=>resourceDisposer.gltf(gltf));cleanup('prototypes',()=>resourceDisposer.gltf(prototypeGltf));cleanup('external assets',releaseExternal);
     cleanup('authored shadow',()=>sun.shadow.dispose());
@@ -201,6 +207,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
       camera.position.set(...center.map((v,i)=>v+500*map.eye[i]));camera.up.set(...map.up);camera.lookAt(...center);camera.updateProjectionMatrix();
       const now=globalThis.performance?.now?.()??Date.now();drainFlow.update({now});liquidFlow?.update({now});ventSmoke.update({now});external?.treeWind?.update({now});const extended=extension?.update?.({now,view,camera})===true;
       ambientLife.update({now,center,halfWidth,halfHeight,pixelRatio:(view.transform?.scale??1)*app.renderer.resolution});
+      weatherAir.update({now,center,halfWidth,halfHeight,pixel:2*halfWidth/app.screen.width,right:wayRight,forward:wayDown});hd2d?.setFlash(weatherAir.flash);
       if(actorLightUniforms){camera.updateMatrixWorld();const rim=huntRimDirection(camera,sun.position.toArray(),sun.target.position.toArray());actorLightUniforms.hmActorRimDir.value.set(rim[0],rim[1]);}
       const nextSize=`${app.screen.width}:${app.screen.height}:${app.renderer.resolution}`;
       if(sizeKey!==nextSize){renderer.setPixelRatio(app.renderer.resolution);renderer.setSize(app.screen.width,app.screen.height,false);sizeKey=nextSize;}

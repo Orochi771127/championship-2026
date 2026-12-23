@@ -227,6 +227,8 @@ import { createContextLossReload } from './contextLossReload.js';
 import { createQualityController } from './settings/qualityController.js';
 import { createSettingsPanel } from './settings/settingsPanel.js';
 import { createAudioBus } from '../presentation/audioBus.js';
+import { startHuntWeatherSound } from '../presentation/huntWeatherSound.js';
+import { huntWeatherAt, huntWeatherOf } from '../hunt/huntWeather.js';
 import { createMusicPresentation } from '../presentation/musicPresentation.js';
 import { resolveSceneMusic } from '../presentation/sceneMusicCatalog.js';
 import { ORIGINAL_MUSIC_CUES, selectOriginalMusic } from '../presentation/originalMusicCatalog.js';
@@ -403,6 +405,15 @@ const HUNT_INSTINCT_QA = (() => {
   if (value === "mix") return (i) => ["ELITE", "ANCESTOR", "NORMAL"][i % 3];
   return ["ELITE", "ANCESTOR", "NORMAL"].includes(value) ? () => value : null;
 })();
+// Loopback review only (?huntWeatherQa=RAIN|...|CLEAR, HUNT_WEATHER_20261223): this sky over every map that has it.
+const HUNT_WEATHER_QA = (() => {
+  if (!["localhost", "127.0.0.1", "[::1]", "::1"].includes(globalThis.location?.hostname)) return null;
+  return new URLSearchParams(globalThis.location?.search ?? "").get("huntWeatherQa");
+})();
+const huntWeatherSource = (biomeId, nowMs) => {
+  const sky = huntWeatherAt(biomeId, nowMs);
+  return sky && HUNT_WEATHER_QA ? huntWeatherOf(biomeId, HUNT_WEATHER_QA === "CLEAR" ? null : HUNT_WEATHER_QA, sky.endsAtMs) ?? sky : sky;
+};
 const HUNT_ART_PREVIEW_FIELD = new URLSearchParams(globalThis.location?.search ?? "").get("huntArt");
 const CAGE_ART_PREVIEW_FIELD = new URLSearchParams(globalThis.location?.search ?? "").get("cageArt");
 // Owner 2026-10-27 diorama review: ?ranchPitch=35|40|45 compares camera pitches.
@@ -1822,14 +1833,16 @@ async function mountHuntField() {
           releaseArt();
           return { isPlayable: false, render() {}, dispose() {} };
         }
-        let threePilot = null;
+        // HUNT_WEATHER_20261223: the hour and the weather this hunt began under, in the light, the air and the ear.
+        const sky = app.getHuntSky?.() ?? null;
+        let threePilot = null, weatherSound = null;
         const mapRequest = huntThreeProductionRequest(location, fieldArt?.getDiagnostics?.().fieldId);
         if (mapRequest && mapRequest.worldSize === fieldArt.getDiagnostics().worldWidthPx) {
           huntLoad('arena', 'start');
           try {
             const {loadHuntThreeMap} = await import('../presentation/vs2/huntThree/loadHuntThreeMap.mjs');
             signal.throwIfAborted();
-            threePilot = await own(loadHuntThreeMap({stage,fieldArt,fieldSource,signal,
+            threePilot = await own(loadHuntThreeMap({stage,fieldArt,fieldSource,signal,sky,onThunder:strength=>weatherSound?.thunder(strength),
               onFallback:error=>console.warn('HUNT_THREE_FALLBACK',error)}));
           } catch(error) {
             if (!signal.aborted) console.warn('HUNT_THREE_ENTRY_FALLBACK',error);
@@ -1853,6 +1866,7 @@ async function mountHuntField() {
         });
         activeScene = scene;
         huntLoad('ready');
+        weatherSound = startHuntWeatherSound({ output: sky?.weather ? settings.audio.output('sfx') : null, weather: sky?.weather ?? null });
         // The mounted scene now owns these bundles and releases them on exit.
         owned.clear();
         return {
@@ -1860,6 +1874,7 @@ async function mountHuntField() {
           retryFeedbackArt,
           dispose() {
             huntLayoutLease.dispose();
+            weatherSound?.dispose();
             feedbackFallbackNotice?.remove();
             feedbackFallbackNotice = null;
             activeScene = null;
@@ -5936,6 +5951,7 @@ function boot() {
       partnerLife: globalThis.__CHAMPIONSHIP_PARTNER_LIFE__ !== false,
       huntExpansionLoader: loadHuntExpansionReview,
       huntInstinctOverride: HUNT_INSTINCT_QA,
+      huntWeatherSource,
       catalog: productEntities,
       cages: RAISING_CAGES,
       // Owner 2026-11-02: the ranch runs on the device's local time (no fast-forward, a night nap 22:00-07:00,

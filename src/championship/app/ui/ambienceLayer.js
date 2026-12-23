@@ -31,7 +31,9 @@ const THEMES = Object.freeze({
   datasea: { count: 26, color: [205, 244, 255], size: [1.0, 2.3], rise: [-2, 2], drift: [6, 16], sway: 6, life: [3, 7], glow: true, twinkle: true }
 });
 
-export function ambienceTheme(biomeId, fallback = 'sun') {
+// HUNT_WEATHER_20261223: a weather brings its own air (huntWeatherAir.mjs); only ash keeps the embers of its volcano.
+export function ambienceTheme(biomeId, fallback = 'sun', weather = null) {
+  if (weather && weather !== 'ASH') return 'plain';
   return AMBIENCE_BY_BIOME[biomeId] ?? fallback;
 }
 
