@@ -155700,7 +155700,7 @@
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "b56902c6dd52a0f608842ebba92064528beb5ea487b72a02780575c1ced4677f"
+      "sha256": "f610c795067c13f636fbb461c6ba21887d0fa7d7b9007d0e6bdd89962799c1f4"
     },
     {
       "path": "src/championship/app/founderPurchase.js",
@@ -157272,7 +157272,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaAudio.js",
-      "sha256": "85d42ce2c74fd344ad4b2121708782abc1ee3540cb14e206dde5854da0e41e98"
+      "sha256": "c7ad267efda5c886154baa7cfd22f9ab997211f9eb5fc31c29fd93abb8098bcf"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaCamera.js",
@@ -182999,6 +182999,542 @@
     {
       "path": "src/championship/presentation/wingFlightArt.js",
       "sha256": "6548c06cd1fc699351833300347281be305323edb441ad0f38ab847162e9cfff"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/block_a.mp3",
+      "sha256": "fce428d97a824206035775e9a7b6bae5b724c8080fdc0c5305274e1e95240b46"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/block_b.mp3",
+      "sha256": "32675abe0f8e31cacbc4913b8df4bce02af503892df9ee5372fa7cad73410a0f"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/block_c.mp3",
+      "sha256": "5cae751956bad4e09ddd27c89965305aeaf131ef2639fc110504802d02fe2984"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/block_d.mp3",
+      "sha256": "f3b015d22d34dfd23a5d632a8c2d9ece95edcdf959c742b4642f632c71904866"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/boom_a.mp3",
+      "sha256": "d577a4306f44c96a4b876090d41af2cf5a2eca18c623a08edfcb97a8f7bb1afe"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/boom_b.mp3",
+      "sha256": "a88cd1656c00e1ec8a2500476881ff50cbc21dad3eea88127641abe2e60ba5ec"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/boom_c.mp3",
+      "sha256": "5ff658642cba1d16c7041878b434e80160b5b13f40da6e09a547c30bccd2c6a4"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/burn_a.mp3",
+      "sha256": "01c1035c2894834003ea798c4488b229beee884c9309297c58495c674d3680af"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/burn_b.mp3",
+      "sha256": "62ee778357d5976809c885aebf200188a2b5c800ab05911dbededcca92262f9e"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/burn_c.mp3",
+      "sha256": "7b9677d18024f515d774b49269ee60e11f43dc4d1af30b69c6e13c244d7f13b5"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/burstboom_a.mp3",
+      "sha256": "a847a903df219d9f6eb7c1ad629c978713e3086456dc4bcf18112d86ec80e83b"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/burstboom_b.mp3",
+      "sha256": "8dde8d4481043984b36e0b789530d09d0ee064d648dd39ad3c651c045dcff613"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/burstfoe_a.mp3",
+      "sha256": "1bcafcf5a8d3f587bb5654a81beddf5eb165acd2461398ba7a0033b5f1530a4f"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/burstfoe_b.mp3",
+      "sha256": "a3c4bf203bbcc835bf662386fdf991ee56a6e5da78f89b433e92a819e804702f"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/burstgo_a.mp3",
+      "sha256": "e4d8651b594b5d40393fb8e38311a23f823c36ec68db30adc8dacf58ca50dc36"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/burstgo_b.mp3",
+      "sha256": "75ffc69d7b2c707c842ccb077c5bb4a58f7ebe321635811a773a5df18db9beef"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/burstready_a.mp3",
+      "sha256": "3b7874b43649f21e1db8f05f22d413a977684d7cc2b7dd4765a7b05033eff2aa"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/burstready_b.mp3",
+      "sha256": "5077efd332d9173520e86158f18e20a1a65d2d73a1428f946085850b08d18d77"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/chain2_a.mp3",
+      "sha256": "f1bfc07b3fb72e735b3a32d754cf89789911de33e44866415eaeaa461bdca9d0"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/chain2_b.mp3",
+      "sha256": "2dda91ffd653ca5f346d6e224aabe139be378a9170d4dbf6c722b9e351fe33d6"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/chain3_a.mp3",
+      "sha256": "e09013bb8bf3e6540587574a722951b35570810e0c6399b07564ed5be5a815e3"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/chain3_b.mp3",
+      "sha256": "ad0b484bd667f2358bb8168dd0c302c19ab9abf37f3d86c99010fb89a36dce55"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/chain4_a.mp3",
+      "sha256": "86b4d2d6f2981d395d6e13f2e716a5a6d83ccf5945b29aae850f590487ae719c"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/chain4_b.mp3",
+      "sha256": "64088e35e2ec5d6a7423a716b3369612c6475a86caf677db072142c8bb5dca79"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/cheer_a.mp3",
+      "sha256": "f5e451375a0f4edbc2b05962a8363198c8d033fdda8eae5150b9119a00d6d8cd"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/cheer_b.mp3",
+      "sha256": "49b8ae915164dbd2625178a5e7a90f396f4254a0352eb1fe34b0a8f1e452f937"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/cheer_c.mp3",
+      "sha256": "f7985b80ee2437e97e44569a6eaa35d3ef75e9d2175e8f7efc412b72822780b5"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/cheer_d.mp3",
+      "sha256": "b41a01e04ec174c4453b2abd985df78a8714f2a42b191933ba6336a1d82ccf2f"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/choose_a.mp3",
+      "sha256": "6a59aab157153b6759e151cafd2eee17f7fb4b224ce88f3c394a8b57d1fa9c9e"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/choose_b.mp3",
+      "sha256": "3117dbc91b3d2f3f99f74c781bd24a0fde71c86b9a38ce679663549689609a70"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/clash_a.mp3",
+      "sha256": "fb8729958aba2bd9f81c0c2e061576e08027f97f2d02db4fb215c5c84f64f520"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/clash_b.mp3",
+      "sha256": "1457c2d0400e9932acad9c78580599394bf0929fdd44f30fd96c68e6ade5ff3e"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/clash_c.mp3",
+      "sha256": "7f3cca96d86aa0c45b284e4b1821c509e37b0a2e1ca4797dba2cd2ef9c4c8988"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/dash_a.mp3",
+      "sha256": "c82e7b909a8a1a22af4b3b858db4442bdece4cdd0f4f4147f017e59dd85611f8"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/dash_b.mp3",
+      "sha256": "e9d0a150361ce2337cdfa379cb048a63cd2a384808f5dde65b44c491e8616c48"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/dash_c.mp3",
+      "sha256": "b97b29591ff9c5cd1b5eb066de1fe193519bb90f9a5999abdf429898c5b3d758"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/dash_d.mp3",
+      "sha256": "9c76a3c2fddc7b1ca15ebc0671607a0a1161c7d4fe52e250d4a8a69cf9659b6a"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/down_a.mp3",
+      "sha256": "6c357c0ff3683d73a8c98df3856bf3aaf3c81dcf35742e85609776b500b19244"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/down_b.mp3",
+      "sha256": "dc26d2a6120b85173d0b986699aed66a385b130ba0f40ad91457fe47a06e50f5"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/fight_a.mp3",
+      "sha256": "52a0c7794e907d28d504bbd51d90d9294f987cd9fbb6686588d210344ca07b00"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/fight_b.mp3",
+      "sha256": "46a6cafa665a36a828520b803334439b4018ab47f7f76db3876563dc1c14b0a6"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/freeze_a.mp3",
+      "sha256": "04e80d5b9da6cf888d947d9f673dae09f7ced4dce876d1f962d78936af2c4760"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/freeze_b.mp3",
+      "sha256": "9615be9d3f0952553c37705c7f878b210130f047818d4e44f8daabba88c28175"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/freeze_c.mp3",
+      "sha256": "43f5d76b4d05c93a89271725f98b1996a723862d80b4f6c91de2534e119fc00c"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/guard_a.mp3",
+      "sha256": "47cc226f0dfd289a7c337af93ccef0f24a61203c98578902ddb75f6f10d9a5cb"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/guard_b.mp3",
+      "sha256": "dbe87a33406a62c2ab0f9b4a49c5eb98bdbbfa57752b577efb4e4a4e9e69f23b"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/guard_c.mp3",
+      "sha256": "d47a7f59956699c3a14038e62b39813c28ddf4a5cdd25de3dd1ae4a95d094d7d"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/guardbreak_a.mp3",
+      "sha256": "e0d0d3f322d77f098c5d076d81e74607cc9c0abcae386dfb7aa3cbe0184c2b39"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/guardbreak_b.mp3",
+      "sha256": "e6c8278e2cf9b2b4bdaa7575886996c2c890db5b1ed335dea153b5f41b55a992"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/guardbreak_c.mp3",
+      "sha256": "2f3594e31e55d7c02e09c50fa2b6d382e2cc3f6e171bec4eb0793594db2e19aa"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/halo1_a.mp3",
+      "sha256": "a85b5c6afd7f95e260745b52ec4e40c12945945c6284a236f354420f78cb8a0d"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/halo2_a.mp3",
+      "sha256": "a3db48e3406d66940e960eeed84c703c3b1a901db5f3bbf12fe9e5eeeb75db30"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/halo3_a.mp3",
+      "sha256": "ef6480906a21bc179dcb008e9adc6f1aee9bc145d837f09ac9c66ba346d792bc"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/halo4_a.mp3",
+      "sha256": "9cd15774861c25c95457f42afa46606bf0a3405b5b16a5dd79a2a7433f16a6ec"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/halo5_a.mp3",
+      "sha256": "d55b78b4e91e12226ef94f82d2c92d549901553f05a4b53fdfaccddd8433b380"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/icecrack_a.mp3",
+      "sha256": "0eb7760b782e0804973ea8ea762e7f9ee2963d896c85101e5ae2a9953e0ada52"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/icecrack_b.mp3",
+      "sha256": "c2bbdde178293757fd8cbbdaf8c6981ba7e73d945dcd45df0138da8ec04c6877"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/icecrack_c.mp3",
+      "sha256": "ca0f88f145d32aa4656c7ca40af11597f972197e6180fdf671a40d708a37cc0f"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/ko_a.mp3",
+      "sha256": "395d575d10e4e9ee73b29182f7ea242b8f5e3dbe288736949d157c87b3d81a6f"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/ko_b.mp3",
+      "sha256": "04a2004db62dcef51d1bc561bc6d9a1c109010e5f18e01ca6b92a6bad439ea88"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/ko_c.mp3",
+      "sha256": "317cd84d7c76977391c4bf12c6a825b2d482bebd7ecbb679f5905fbcc7d27edf"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/landin_a.mp3",
+      "sha256": "6a68a6be903c3fa8f9ab88ec9b974f6fdb7ae81cfc28705f60db4c9cda82b3ad"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/landin_b.mp3",
+      "sha256": "a45c5870b1fbaeb6462fc9d7ad0db05a2868dacaa0d27947aed2d8fd529e860f"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/landin_c.mp3",
+      "sha256": "e6a24e93a86dd5967d5de2e734651a2ee00ea2d2dea5250edf64b73c7a7bbfc5"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/paralyze_a.mp3",
+      "sha256": "009fae0c76f2bb408a27ae30d2cc5dba1e801666f39fe06ffff80788cadf84cf"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/paralyze_b.mp3",
+      "sha256": "850988030190ada00b02e2936becbf7788c266547b7580575e17b5b3794ddcef"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/paralyze_c.mp3",
+      "sha256": "ab101bfa97247c4e2884634534aea7e0f5c5140b70695524a056d41b1abe4ad2"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/paralyze_d.mp3",
+      "sha256": "3363d824d15991913a6636e35482c480f20421145277d3d21207747ce2671fe9"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/parry_a.mp3",
+      "sha256": "0c868af0602715c33bdb52f092d15f5b2fa114681b432273d2a7012dc61d2084"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/parry_b.mp3",
+      "sha256": "23b88e00fa0525083bd67c211b7a1745a7b89aec36669cc5026bb57d00596b55"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/parry_c.mp3",
+      "sha256": "0bbfaab8c8b74b8895ea11a06e848b6ae51eadbe731897faedf0abdf60f0ab40"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/perfect_a.mp3",
+      "sha256": "25e7c611a42ab4c710af8dcb2d1758e7552cf0376b1c73846d265410aee1cb49"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/perfect_b.mp3",
+      "sha256": "169c81b001bbbe5f5bc445b9f63ff90761fdc549d483ec9c7ee2bbe8533affbc"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/perfect_c.mp3",
+      "sha256": "ebd8f5c458432a6c6d9f4ce9a17ab6937467fd8042cd730e7ee5ea016e25c6e0"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/pickup_a.mp3",
+      "sha256": "2a4f3e4e3d34aeb6a66b94948f0ffe2c5e9dd00e8e2e2b8e101515fe69333a83"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/pickup_b.mp3",
+      "sha256": "14a3ad0f7dbd3eeca91c740d1f695530290772a7e3c4f2dd6594d594e3f9a1ec"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/pickup_c.mp3",
+      "sha256": "4441da8e595839a6724f6d663db587c9075ee16498d9926de45addb06e3b4e9a"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/pillar_a.mp3",
+      "sha256": "4abfd92119bb553f3b362cf08548fc7164cadcf73ce2e3a270ab241945815b8e"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/poison_a.mp3",
+      "sha256": "80fcc9693681241bf0ae6a12fd517865961e768ff3d8b471dac20bae93172796"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/poison_b.mp3",
+      "sha256": "d4174066781655792b2d00de04c18f8191f3279a9e0067f06166e4b107a212cc"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/poison_c.mp3",
+      "sha256": "40440dca7f92498bd2eba3e839a21d917715876970a98aefd2e366961318c351"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/ready_a.mp3",
+      "sha256": "fdd95bc85bc3142e4b5b8efe28151d6931ca7298340cdd803f91f1aef7931500"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/ready_b.mp3",
+      "sha256": "35a15fee90a3b7a88963e7564f67ead87e0ee707143f84688127fbd479049944"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/refused_a.mp3",
+      "sha256": "fca62e41934b2429855ccfcb31724e92b2fe360c6a9819936a3d0cbfaf9a8ad1"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/refused_b.mp3",
+      "sha256": "1eef9c59dc73b8b7e75eefac7d01243c750c471d7536a2070da6f3e133256467"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/refused_c.mp3",
+      "sha256": "d77d8af2a800f8c1c7caed442baf9e5f875ed0235e2a2c4ee9adb09ed072148b"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/riposte_a.mp3",
+      "sha256": "183bf94fb4207dce1e08d532fa1c4e7654b3cf696a2de6327820d4ba35838675"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/riposte_b.mp3",
+      "sha256": "ca3c2554a359f1e2f741010156bf6c38b0c75ad0dcd5f16b5cc27e04697f755d"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/riposte_c.mp3",
+      "sha256": "518ed0643818c566bc89136e4535fce11f0ddbabe2f5d5b3fec289f1ab2c34df"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/rivalnew_a.mp3",
+      "sha256": "a1f725c15e54b68ba53a08a39d2545edad8ba344219a5a35bd2e2c3c8afeeb85"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/rivalnew_b.mp3",
+      "sha256": "7e9579d3e56c5f2659700638be44c9664406acfa26e300d3bad6583a83f4565f"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/root_a.mp3",
+      "sha256": "c46c135d2b7a6963c19e7872b54c8ae8581a94fbd526306eaba158d3812793a8"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/root_b.mp3",
+      "sha256": "75ae1f16138dd1fa6a0969cd85562cfc63fdc8edcb13c4baeb051c7a1e2b2017"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/root_c.mp3",
+      "sha256": "01c8bca320214fec6b85ed571b0e6eddb48d59995b7d019ce72e8ab0512f90ae"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/shock_a.mp3",
+      "sha256": "a7c95603aca23ba25b8e48504f602628b022c3f113db9038fb9c3779637dd1a3"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/shock_b.mp3",
+      "sha256": "ceb7941d593cd9604ffa19f134274c6d88325cab97e8698bdccfba2db61e4517"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/shock_c.mp3",
+      "sha256": "d337d621a5af9de82d17ca95ad6297d7e0af0bc86e200eb6fc54650e73fc06ce"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/sleep_a.mp3",
+      "sha256": "2f4a7d9de803676e76d79c509de86d821cf47f22d6893cd437f2e0c0ed3aa938"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/sleep_b.mp3",
+      "sha256": "62cbc6fb553043aa44bd7327298d43fbc1b2cdad54fb88355a9277ca40c391d0"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/slow_a.mp3",
+      "sha256": "48c34db5d9bd646174368f681d90d31d77325151fcaad76b68d503f4001d4a5b"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/slow_b.mp3",
+      "sha256": "c04fd569b2b55f0b2a12b7ea7c8b426711cb1fd9fb250e42a851592077b0901f"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/slow_c.mp3",
+      "sha256": "a5f225a6e911b0294544378497c9427d2227c1d5d4b27426cbea98adfeee471c"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/slow_d.mp3",
+      "sha256": "008109fde6d4dac93bdcde19d4e414a59e4e3282fd20194ee2143d153c4c2169"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/splash_a.mp3",
+      "sha256": "ef7b247cb7c80b98ff19078621b8f2827dadd72dd64c152845a708b68d5ebf7c"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/splash_b.mp3",
+      "sha256": "268062139dd037755d3bd5d5dad84dca1601895690f5b1edd10f3bfe17431c9d"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/splash_c.mp3",
+      "sha256": "0068b52b43e57f9cb534cd1cf9eb5167cbdb227aa58f34e83ed5b7216456294e"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/steam_a.mp3",
+      "sha256": "e4af14c8d245499aee82dbf8e74f813da800cfa1359c1a5d7c93a8daceed89d4"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/steam_b.mp3",
+      "sha256": "23b80b3fc24f94010cf3bfb586ba4cb9bc26bffa8fca90d9310de0224703ceea"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/steam_c.mp3",
+      "sha256": "c0e934dc8f8ddc1dc18a757b2a10ab1518bba6f0531e2fa9938733b46643c4c0"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/sudden_a.mp3",
+      "sha256": "25b0988071e4737975fcaa4dae7b5609c81ef6690283cc636b5949200155b046"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/throwin_a.mp3",
+      "sha256": "acdc75620fd6e5cc320561c89f6e87f75163cb695f589805421078273863ec79"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/throwin_b.mp3",
+      "sha256": "3e3d401f695999d0697f2361770c94efcd8043f5a95955eeea31ae9fd6302a70"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/throwin_c.mp3",
+      "sha256": "b3a7f3be63f739b83218272e3f88c3d40617e297ab0895dfbfdd7ebb1d00b088"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/twister_a.mp3",
+      "sha256": "2c28ce5328a81b6ad04865f06f4b37e816feda15a1ff297f9485aeb806def92f"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/twister_b.mp3",
+      "sha256": "255f02ac5c9645bba840dc34028cb918f6d665d4e331d1dba6bc502fd8e7701f"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/twister_c.mp3",
+      "sha256": "20107bc6ad63b1a3d449bd9f3d2db198b626c41063913a537cd0d61b865056a2"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/ultimate_a.mp3",
+      "sha256": "fa98580e0c6f38b84dc00a391b862a82eaae840f42d6964e6e9ebb65afa19d18"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/ultimate_b.mp3",
+      "sha256": "8ee2b0ba4b1d00b4ee03e09efed592a8b639042f58529718e96c59706f2cbfd6"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/ultimate_c.mp3",
+      "sha256": "5f4684f1205a783e4d67619a745dea55a81101ed180a0d04c668ba13119234c8"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/ultimatefoe_a.mp3",
+      "sha256": "03db596280016489fe8f142e95161cea76ff1f7b522d46471bb762f3f087b10e"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/ultimatefoe_b.mp3",
+      "sha256": "b3fa4954ddd67fd90e3796cdefa6b5cdeecbbe1d30d8e02f6f3618252c117a5c"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/ultimatefoe_c.mp3",
+      "sha256": "45a330002c091c2804c067258766e8f4915310218142dc64611621d4dbb4ae5a"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/wake_a.mp3",
+      "sha256": "952883c677f0e00795e4e4f40ad993123026185dbcc915fc25bb4bdde11b27e7"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/wake_b.mp3",
+      "sha256": "e6a369d2640441fba3305521f43eb11955d88a1403366971d659f5f5c2a18d66"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/wake_c.mp3",
+      "sha256": "01220bcef46957db6065096124e22c263ac7fdb983d9b7e526d8b289b141eb62"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/wallbreak_a.mp3",
+      "sha256": "0605f3c6f0d4efc5a62e4a31f794019a182be1a4ef7c56745a44921173ae1f11"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/wallbreak_b.mp3",
+      "sha256": "5db4e799be867ecf3ecb20f583564d0e89e70df00369229609defc4ddd78fad5"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/wallbreak_c.mp3",
+      "sha256": "b19bc8058c937ace0c5adaec9ad6392887332bd5d6304046885b81847639ba09"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/wallslam_a.mp3",
+      "sha256": "37d0519fac9397ce4532f78159940795abe8043c59821b6f778210d0f03d215f"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/wallslam_b.mp3",
+      "sha256": "35713aa7cf524f9de3faedac673f30fb7e84ccf71d7edf36a19267d7658409d2"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/wallslam_c.mp3",
+      "sha256": "08d65ff436f7a0bc6f135fdd923ab340df82902a2212d41f508751419a5d08c6"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/warn_a.mp3",
+      "sha256": "02bb7a9513b57750b3dc21749869fcdd3812af53ad017ce97543df91a7f77ff0"
+    },
+    {
+      "path": "assets/production/original-fight-sfx-r3/warn_b.mp3",
+      "sha256": "631ddedd4222d89845fde3f813b3ade149f82b53e0e74e1b0b9bdc438bb42256"
+    },
+    {
+      "path": "src/championship/presentation/dataArena/dataArenaFightSounds.js",
+      "sha256": "d2f7c231597e83a00a465165c371dd9a25a103428fb3a2fc45470d82c4d20a06"
     }
   ],
   "assets": [

@@ -4,6 +4,7 @@
   "portable": [
     "tests/championship-ui-icon-art-cases.mjs",
     "tests/championship-move-sounds-cases.mjs",
+    "tests/championship-fight-sounds-cases.mjs",
     "tests/championship-wing-flight-cases.mjs",
     "tests/championship-hivemind-cases.mjs",
     "tests/alternate-form-build-boundary-cases.mjs",
