@@ -28,9 +28,10 @@ test('arena cast uses exact public character and HUD bindings; changed bytes fai
 });
 // 2026-11-02 (Owner): the CM03/CM24 cage foreground and its source-bounds provenance were deleted with the old 2D cages.
 // 2026-12-09 (Owner): retired legacy battle/licensed-runtime-v1 (battle-baseline) and cage/licensed-runtime-v1 from public runtime; all 11 battle arenas use original Blender battle-original.
+// 2026-12-23: the two occlusion lists of the painted hm01 left with its pictures (the map is 3D models now).
 // 2026-12-20: one source fewer, the three optional menu backgrounds were withdrawn.
-test('51 source descriptions remain byte-identical; only 32 required runtime descriptions are selected',()=>{
- assert.equal(recipe.sources.length,51);assert.equal(projection.descriptors.length,32);
+test('49 source descriptions remain byte-identical; only 30 required runtime descriptions are selected',()=>{
+ assert.equal(recipe.sources.length,49);assert.equal(projection.descriptors.length,30);
  for(const r of recipe.sources){assert.equal(sha(fs.readFileSync(r.path)),r.sha256);assert.ok(!input.files.includes(r.path));}
  for(const r of projection.descriptors){assert.ok(input.files.includes(r.path));assert.ok(fs.readFileSync(r.path).equals(r.bytes));validatePublicMetadata(r.value);}
 });
@@ -39,10 +40,10 @@ test('public descriptions cannot contain source archives, authoring flags or unk
   if(r.type!=='BATTLE_MAP')assert.throws(()=>validatePublicMetadata({...r.value,sourceArchive:'private'}),/PUBLIC_METADATA_SCHEMA/);
  }
 });
-test('all 25 Hunt occlusion piece arrays remain exactly equal, with no collision or actor-state data added',()=>{
- const geometry=projection.descriptors.filter(r=>r.type==='HUNT_DEPTH');assert.equal(geometry.length,25);
+test('all 23 Hunt occlusion piece arrays remain exactly equal, with no collision or actor-state data added',()=>{
+ const geometry=projection.descriptors.filter(r=>r.type==='HUNT_DEPTH');assert.equal(geometry.length,23);
  for(const r of geometry){assert.deepEqual(r.value.pieces,source(r).pieces);assert.deepEqual(Object.keys(r.value),['schemaVersion','renderType','pieces']);}
- const selected=[...read('assets/production/public-runtime/hunt-accepted.map.v1.json').fields,...read('assets/production/public-runtime/hunt-night.map.v1.json').fields,...read('assets/production/public-runtime/hunt-hm01x2.map.v1.json').fields];
+ const selected=[...read('assets/production/public-runtime/hunt-accepted.map.v1.json').fields,...read('assets/production/public-runtime/hunt-night.map.v1.json').fields];
  for(const field of selected)if(field.depthOccluders){const d=geometry.find(r=>r.path===field.depthOccluders.pieces.src);assert.ok(d);assert.equal(field.depthOccluders.pieces.sha256,d.sha256);}
 });
 test('battle projection retains every field/frame/duration/native coordinate and excludes legacy cage/battle-baseline from public inputs',()=>{

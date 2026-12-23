@@ -3,7 +3,7 @@
   "kind": "MAP_ART_RENDER_V1",
   "assetId": "art:hunt:three-fallback:20261023",
   "family": "HUNT",
-  "fieldCount": 27,
+  "fieldCount": 29,
   "memoryPolicy": "ONE_ACTIVE_FIELD_LOAD_ON_ENTRY_UNLOAD_ON_EXIT",
   "fields": [
     {
@@ -294,7 +294,7 @@
       "frames": [
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm16-day.webp",
-          "sha256": "00ea4c83159989fd0ed3aa074d1c54b20f6ca6fdde9a3982241bb4aa08e6da78"
+          "sha256": "73978b2c8d0bd4c827abfeb5e37c2dfbcba0056792417826c5d49d43d6809f53"
         }
       ]
     },
@@ -308,7 +308,7 @@
       "frames": [
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm16-night.webp",
-          "sha256": "fab735499a0129e1a9904fe44a59e58138fe142773e297dac96be6c12be23ae5"
+          "sha256": "266c3a7ef4cc86a13c28128469943d9a713b72551027579eb64f69ddfbdcc1a3"
         }
       ]
     },
@@ -393,6 +393,34 @@
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm08-night.webp",
           "sha256": "566674bc9933d86e0e26b002495ee2eb46524732a2982a90b371945cea81c387"
+        }
+      ]
+    },
+    {
+      "fieldId": "field_hm01_01",
+      "worldWidthPx": 2880,
+      "worldHeightPx": 2880,
+      "gameplayBinding": "EXTERNAL_EXISTING_RUNTIME",
+      "gateMapping": "UNBOUND_EXPLICIT_FIELD_ID_REQUIRED",
+      "collisionBinding": "EXTERNAL_NOT_IN_ART_BUNDLE",
+      "frames": [
+        {
+          "src": "assets/production/hunt/three-fallback-20261023/hm01-day.webp",
+          "sha256": "65c6878c51a37b0426ec57141652e005164ae1b4e2f4237544feb500876a8fb1"
+        }
+      ]
+    },
+    {
+      "fieldId": "field_hm01_02",
+      "worldWidthPx": 2880,
+      "worldHeightPx": 2880,
+      "gameplayBinding": "EXTERNAL_EXISTING_RUNTIME",
+      "gateMapping": "UNBOUND_EXPLICIT_FIELD_ID_REQUIRED",
+      "collisionBinding": "EXTERNAL_NOT_IN_ART_BUNDLE",
+      "frames": [
+        {
+          "src": "assets/production/hunt/three-fallback-20261023/hm01-night.webp",
+          "sha256": "efa4cf96033e5f197c9cc032c00937517fb3b37febc7096bb6a8b1bfe3ecd26e"
         }
       ]
     }

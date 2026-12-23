@@ -58,7 +58,12 @@ export function huntWaterlinePx(spriteHeightPx) {
   return Math.max(3, Math.min(HUNT_GROUND_CONTACT.waterDepthPx, h * HUNT_GROUND_CONTACT.waterDepthShare));
 }
 
-export function huntWaterTint(mapKey) { return WATER_TINT[mapKey] ?? 0x4a90b8; }
+/** The colour over a wading partner's legs: half way between deep and shallow of a remade map's own water (kit.liquid), else the map's row. */
+export function huntWaterTint(mapKey, liquid = null) {
+  const own = Object.values(liquid ?? {}).find(look => Number.isInteger(look.deep) && Number.isInteger(look.shallow));
+  if (own) return [16, 8, 0].reduce((sum, bit) => sum | (((own.deep >> bit & 255) + (own.shallow >> bit & 255)) >> 1) << bit, 0);
+  return WATER_TINT[mapKey] ?? 0x4a90b8;
+}
 
 function canvasTexture(THREE, width, height, draw) {
   const canvas = globalThis.document?.createElement?.('canvas');
@@ -77,11 +82,11 @@ const hex = n => `#${n.toString(16).padStart(6, '0')}`;
  * One per map. `update` is called per visible partner per sync; `hide` when it goes
  * offscreen; `remove` when it leaves; `dispose` with the map.
  */
-export function createHuntGroundContact({ THREE, scene, map, mapKey }) {
+export function createHuntGroundContact({ THREE, scene, map, mapKey, liquid = null }) {
   const kc = map.k * map.c;
   const layers = new Map();
   const owned = new Set();
-  const tint = huntWaterTint(mapKey);
+  const tint = huntWaterTint(mapKey, liquid);
   const ringTexture = canvasTexture(THREE, 32, 32, ctx => {
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(16, 16, 13, 0, Math.PI * 2); ctx.stroke();

@@ -12,11 +12,11 @@ import {isOriginalRuntimeLocation} from '../../originalRuntimeLocation.js';
 // HM02-HM06 (2026-11-26): same geometry, Draco-compressed at file level (folders v*d); 14.8 MB -> 5.2 MB of GLB.
 export const MAPS=Object.freeze({
   "hm01": {
-    "directory": "assets/production/hunt/hm01-three-r1-20261022/",
+    "directory": "assets/production/hunt/hm01-three-v9-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "40ec0aed8ef8e58fb748075a9a3d7655deffb466f8167e3501fc5cacfece8c5f",
-      "bytes": 3873
+      "sha256": "0445b8c7b5cb1bf7c3812bb8e32f631609c94b320c932db9cbb026424a330744",
+      "bytes": 1697
     },
     "fields": [
       "field_hm01_01",

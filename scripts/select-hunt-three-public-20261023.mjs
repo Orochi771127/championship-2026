@@ -5,6 +5,8 @@ import crypto from 'node:crypto';
 import {MAPS} from '../src/championship/presentation/vs2/huntThree/manifestBindings.mjs';
 import {selectedMapProjections,MAP_RECIPE,PUBLIC_MAP_FIELDS} from './lib/public-map-projection.mjs';
 import {assertPublicBytes} from './lib/public-runtime-boundary.mjs';
+// The meadow's own 2D pictures and their occlusion pieces left when it was remade (2026-12-23): its fallback is in the shared set now.
+const RETIRED={role:'hunt-hm01x2',folder:'assets/production/hunt/hm01x2-public-20261021/',metadata:'docs/contracts/championship/PUBLIC_METADATA_SOURCES.v1.json'};
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const write=(p,d)=>fs.writeFileSync(p,JSON.stringify(d,null,2)+'\n');
 const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
@@ -12,10 +14,16 @@ const inputPath='docs/contracts/championship/WEB_BUILD_INPUTS.v1.json',allowPath
 const input=read(inputPath),allow=read(allowPath),recipe=read(MAP_RECIPE);
 const rows=new Map(allow.files.map(row=>[row.path,row]));
 for(const file of rows.keys())if(file.startsWith('node_modules/three/examples/jsm/libs/draco/gltf/'))rows.delete(file);
-const fields=new Set(Object.entries(MAPS).filter(([key])=>key!=='hm01').flatMap(([,m])=>m.fields));
+const fields=new Set(Object.entries(MAPS).flatMap(([,m])=>m.fields));
 const fallback='assets/production/hunt/three-fallback-20261023/manifest.json';
 // A remade map brings new 2D pictures under the same names.
 {const pictures=read(fallback);for(const field of pictures.fields)for(const frame of field.frames)frame.sha256=hash(frame.src);write(fallback,pictures);}
+{const metadata=read(RETIRED.metadata),kept=metadata.sources.filter(row=>!row.path.startsWith(RETIRED.folder));
+  for(const row of metadata.sources)if(!kept.includes(row)){const file=`assets/production/public-runtime/metadata/${row.role}.v1.json`;rows.delete(file);fs.rmSync(file,{force:true});}
+  if(kept.length!==metadata.sources.length)write(RETIRED.metadata,{...metadata,sources:kept});
+  recipe.sources=recipe.sources.filter(row=>row.role!==RETIRED.role);recipe.mediaPins=recipe.mediaPins.filter(row=>!row.path.startsWith(RETIRED.folder));
+  const file=`assets/production/public-runtime/${RETIRED.role}.map.v1.json`;rows.delete(file);fs.rmSync(file,{force:true});
+  for(const row of [...rows.keys()])if(row.startsWith(RETIRED.folder))rows.delete(row);}
 // Read the previous pinned projections before selecting changed authoring inputs.
 const oldMaps={files:new Map()};
 for(const source of recipe.sources){

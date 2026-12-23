@@ -87,5 +87,5 @@ test('the 2D fallback for hm08 is the same 2880 render', () => {
     assert.equal(sha(bytes), row.frames[0].sha256);
   }
   const main = fs.readFileSync('src/championship/app/main.js', 'utf8');
-  assert.match(main, /authoredFallback && authoredFallback !== 'hm01'/);
+  assert.match(main, /const authoredUrls = authoredFallback \? \[publicMapManifestPath\('hunt-three-fallback'\)\] : \[\];/, 'every 3D map asks for the shared pictures first');
 });

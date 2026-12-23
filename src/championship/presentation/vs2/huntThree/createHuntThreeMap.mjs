@@ -50,9 +50,9 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
   const look=authored||baked?hd2dLook(manifest.map,fieldId):null;let hd2d=null;
   // Partners take the same map light (actorLight.mjs, Owner 2026-11-25).
   const actorLight=look?huntActorLight(look.partners??look,{mapKey:manifest.map,night:fieldId.endsWith('_02')}):null;
-  const actorLightUniforms=actorLight?createHuntActorLightUniforms(THREE,actorLight,{kc:map.k*map.c,waterTint:huntWaterTint(manifest.map)}):null;
+  const actorLightUniforms=actorLight?createHuntActorLightUniforms(THREE,actorLight,{kc:map.k*map.c,waterTint:huntWaterTint(manifest.map,manifest.kit?.liquid)}):null;
   // Partners touch the ground they stand on: water, ice, grass, sand/snow (groundContact.mjs, Owner 2026-11-25).
-  const groundContact=createHuntGroundContact({THREE,scene,map,mapKey:manifest.map});
+  const groundContact=createHuntGroundContact({THREE,scene,map,mapKey:manifest.map,liquid:manifest.kit?.liquid});
   // Ambient life in the map's own space: snow, fireflies, pollen, embers, dust (ambientLife.mjs).
   const ambientLife=createHuntAmbientLife({THREE,scene,mapKey:manifest.map??'hm02',fieldId,groundHeight:manifest.flatSupport?.height??0});
   const drainFlow=createHuntDrainFlow({THREE,scene,map,mapKey:manifest.kit?null:manifest.map??'hm02'});   // a remade map's own water runs by itself

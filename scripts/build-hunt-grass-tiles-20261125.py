@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 
 SRC = {
-    'hm01': 'assets/production/hunt/hm01-three-r1-20261022/field_hm01_01-frame-00-rgb-050917d71fe9.webp',
+    'hm01': 'assets/production/hunt/three-fallback-20261023/hm01-day.webp',
     'hm02': 'assets/production/hunt/three-fallback-20261023/hm02-day.webp',
     'hm03': 'assets/production/hunt/three-fallback-20261023/hm03-day.webp',
     'hm04': 'assets/production/hunt/three-fallback-20261023/hm04-day.webp',
