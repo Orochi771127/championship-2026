@@ -233,6 +233,7 @@ export function createChampionshipView({ root, source }) {
     const key = run ? `${run.category}:${run.round}:${run.continues}` : "LIST";
     if (seen === key) return;
     seen = key;
+    if (!run) dealt = null; // the same cup again is a new run
     motion.deal(board.querySelectorAll?.(".cm-championship-entry") ?? [], { delay: 140, step: 60 });
     motion.deal(board.querySelectorAll?.(".cm-championship-round") ?? [], { delay: 140, step: 70 });
   }

@@ -40,8 +40,8 @@ export function createArenaRoomPanel({ link, t, el, button, signal, myName, myTe
       light = beam.animate([{ transform: "translateX(-120%) skewX(-18deg)" }, { transform: "translateX(320%) skewX(-18deg)", offset: state === "wait" ? 1 : .45 }, { transform: "translateX(320%) skewX(-18deg)" }],
         { duration: state === "wait" ? 1700 : 3200, iterations: Infinity, easing: "ease-in-out" });
     };
-    return { node, dark: () => light?.cancel(), set({ title, ids, text, ready }) {
-      name.textContent = title; mark.textContent = text; node.dataset.ready = String(ready); shine(!ids?.length ? "wait" : ready ? "lit" : "dim");
+    return { node, dark: () => light?.cancel(), set({ title, ids, text, ready, away = false }) {
+      name.textContent = title; mark.textContent = text; node.dataset.ready = String(ready); shine(away ? "dim" : !ids?.length ? "wait" : ready ? "lit" : "dim");
       const key = ids?.join() ?? "";
       if (key === shown) return; shown = key;
       faces.replaceChildren(...(ids ?? []).map(id => { const face = el("span", "da-room__face"); face.title = partnerName(id); face.append(portrait(id, "da-partner__art", { still: true, snug: true })); return face; }));
@@ -83,7 +83,7 @@ export function createArenaRoomPanel({ link, t, el, button, signal, myName, myTe
       const other = peer ? readPeer(peer.hello) : null, usable = Boolean(other?.team) && peer.online;
       number.textContent = code;
       mine.set({ title: myName, ids: myTeam, text: t(link.state.ready ? "room.isReady" : "room.notReady"), ready: link.state.ready });
-      theirs.set({ title: other?.name ?? t("room.guest"), ids: other?.team?.ids ?? null, ready: usable && peer.ready,
+      theirs.set({ title: other?.name ?? t("room.guest"), ids: other?.team?.ids ?? null, ready: usable && peer.ready, away: Boolean(peer) && !peer.online,
         text: !peer ? t("room.waiting") : !peer.online ? t("room.dark") : !usable ? t("room.choosing") : t(peer.ready ? "room.isReady" : "room.notReady") });
       ready.disabled = phase === "LOST" || !usable;
       ready.textContent = t(link.state.ready ? "room.unready" : "room.ready");
@@ -94,7 +94,8 @@ export function createArenaRoomPanel({ link, t, el, button, signal, myName, myTe
     moveIn(inRoom, Boolean(peer), Boolean(link.state.ready), Boolean(peer?.online && peer.ready));
   }
   const off = link.subscribe(({ type }) => { if (type !== "start") paint(); });
-  signal.addEventListener("abort", off, { once: true });
+  const dispose = () => { off(); mine.dark(); theirs.dark(); motion.dispose(); };
+  signal.addEventListener("abort", dispose, { once: true });
   paint();
-  return Object.freeze({ element: panel, paint, dispose() { off(); mine.dark(); theirs.dark(); motion.dispose(); } });
+  return Object.freeze({ element: panel, paint, dispose });
 }
