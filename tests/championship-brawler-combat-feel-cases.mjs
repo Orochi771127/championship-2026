@@ -5,7 +5,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PB324_MOVES } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
+import { PB324_MOVES, pb324ToRelayMove } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
 import { RELAY_ROSTER } from "../src/championship/modes/dataArena/dataArenaRelayRoster.js";
 import { relayMove } from "../src/championship/modes/dataArena/dataArenaRelay.js";
 import { calibrateV2Move } from "../src/championship/modes/dataArena/dataArenaMoveCatalogV2.js";
@@ -336,5 +336,51 @@ test("326-move x 192-partner sprite-action choreography covers every move and ma
   assert.equal(salvoWu.frontGesture.pose, "charge");
   assert.equal(salvoWave.frontGesture.pose, "ranged");
   assert.ok(salvoWave.motion.dx < 0, "cannon salvo recoils backward along -aim");
+});
+
+test("326-move tiered cast range normalization keeps melee/ranged fair while preserving curated Full-Screen skills", async () => {
+  const { BRAWLER_FULL_SCREEN_MOVES } = await import("../src/championship/modes/dataArena/dataArenaCombatFeel.js");
+  const { computeMoveReach } = await import("../src/championship/modes/dataArena/dataArenaUnifiedAI.js");
+
+  // Curated Full-Screen signature skills exist and span the visible screen (not 1260px off-map)
+  for (const [id, expected] of Object.entries(BRAWLER_FULL_SCREEN_MOVES)) {
+    const mv = pb324ToRelayMove(id, PB324_MOVES.find((m) => m.id === id)?.ultimate);
+    assert.equal(mv.fullScreen, true, `${id} marked fullScreen`);
+    assert.equal(mv.radius, expected.radius, `${id} keeps curated full-screen radius`);
+    assert.ok(mv.radius >= 480 && mv.radius <= 640, `${id} radius spans visible screen without off-map hits`);
+  }
+
+  // Specific historical outliers normalized cleanly
+  assert.ok(pb324ToRelayMove("pb-012").distance <= 260, "水尾甩擊 (close LUNGE) no longer lunges 560px");
+  assert.ok(pb324ToRelayMove("pb-045").distance <= 260, "碎甲爪 (close LUNGE) no longer lunges 560px");
+  assert.ok(pb324ToRelayMove("pb-159").distance <= 260, "葉刃穿斬 (close LUNGE) no longer lunges 560px");
+  assert.ok(pb324ToRelayMove("pb-214").range <= 360, "念刃斬 (close BOLT) no longer shoots 680px");
+  assert.equal(pb324ToRelayMove("pb-180").range, 420, "鏡面護體 (self BOLT) trimmed from 680px");
+  assert.equal(pb324ToRelayMove("pb-004").range, 580, "氣旋砲 (LANCE) trimmed from 871px");
+  assert.equal(computeMoveReach(pb324ToRelayMove("pb-177")), 490, "刺耳金屬音 keeps cone reach 490");
+  assert.equal(pb324ToRelayMove("pb-060", true).radius, 110, "火流星雨 keeps pinned radius 110");
+
+  // Every single one of the 326 PB moves respects its tier bounds
+  for (const m of PB324_MOVES) {
+    const s = pb324ToRelayMove(m.id, m.ultimate);
+    const cal = calibrateV2Move(m.id, s, { ultimate: m.ultimate });
+    if (BRAWLER_FULL_SCREEN_MOVES[m.id]) continue;
+    if (s.soundCone || s.windCone) continue;
+    for (const view of [s, cal]) {
+      if (view.type === "LUNGE" && (view.distance ?? 0) > 40) {
+        const cap = m.reach === "close" || m.reach === "self" ? 260 : m.reach === "mid" ? (m.ultimate ? 380 : 360) : (m.ultimate ? 460 : 440);
+        assert.ok(view.distance <= cap, `${m.id} LUNGE (${m.reach}) distance ${view.distance} <= ${cap}`);
+      } else if (view.type === "BOLT" || view.type === "SPREAD" || view.type === "WAVE") {
+        const cap = m.archetype === "STREAM_BEAM" && m.ultimate ? 580
+          : m.reach === "close" ? 360 : m.reach === "self" ? 420 : m.reach === "mid" ? (m.ultimate ? 480 : 450) : 600;
+        assert.ok(view.range <= cap, `${m.id} ${view.type} (${m.reach}) range ${view.range} <= ${cap}`);
+      } else if (view.type === "ZONE") {
+        assert.ok(view.range <= 560, `${m.id} ZONE cast range ${view.range} <= 560`);
+        if (view.radius > 0) assert.ok(view.radius <= (m.ultimate ? 220 : 180), `${m.id} ZONE radius ${view.radius}`);
+      } else if (view.type === "NOVA" && (view.damage ?? 0) > 0) {
+        assert.ok(view.radius <= (m.ultimate ? 300 : 240), `${m.id} NOVA radius ${view.radius}`);
+      }
+    }
+  }
 });
 

@@ -267,16 +267,154 @@ export function brawlerHitShake(pbShake, { critical = false, finisher = false, h
 }
 
 /**
- * Enrich a calibrated move with its canonical brawler tactical role and
- * post-whiff punish window without overwriting pinned V2 archetype expectations
- * or per-move stagedTuning references.
+ * Curated Full-Screen / Arena-Wide Signature Skills (Owner 2026-12-23:
+ * 「招式距離就照你說的去做，只是還是可以有全屏技能」).
+ * Preserves dramatic screen-spanning ultimates / waves while normalizing normal
+ * melee & ranged cast distances to crisp, readable brawler tiers.
+ */
+export const BRAWLER_FULL_SCREEN_MOVES = Object.freeze({
+  "pb-022": Object.freeze({ kind: "ZONE", range: 460, radius: 480 }), // 暴雪漩渦 (ICE Ultimate full-screen blizzard)
+  "pb-190": Object.freeze({ kind: "NOVA", range: 620, radius: 620 }), // 暗夜衝擊波 (MOON full-screen shockwave, trimmed from 1260 off-map)
+  "pb-264": Object.freeze({ kind: "NOVA", range: 560, radius: 560 })  // 毒泥浪 (MOON full-screen toxic tide)
+});
+
+const SNIPER_LONG_OVERRIDES = Object.freeze({
+  "pb-004": 580, // 氣旋砲 (was 871)
+  "pb-065": 620, // 烈焰巨砲 Ultimate LANCE (was 697)
+  "pb-118": 580, // 預知念砸 Ultimate (was 680)
+  "pb-138": 580, // 水砲巨轟 Ultimate (was 680)
+  "pb-140": 580, // 狂嵐光砲 Ultimate (was 630)
+  "pb-265": 580, // 狙擊水箭 Sniper specialist (was 680)
+  "pb-276": 580  // 鋼鐵光束 Ultimate (was 630)
+});
+
+function mapBand(raw, rawMin, rawMax, outMin, outMax) {
+  const span = Math.max(1, rawMax - rawMin);
+  const u = clamp((raw - rawMin) / span, 0, 1);
+  return Math.round(outMin + (outMax - outMin) * u);
+}
+
+/**
+ * Normalize cast distance / attack range / AoE radius across all 326 PB moves
+ * into intentional footsies tiers (close melee 180-260, mid dash 280-360,
+ * long charge 380-440, mid bolt 380-450, long bolt 480-560, sniper/beam up to 620)
+ * while explicitly preserving curated Full-Screen skills (`BRAWLER_FULL_SCREEN_MOVES`).
+ * Never mutates `windup`, `speed`, or `stagedTuning` object identity.
+ */
+export function calibrateBrawlerRange(moveId, move, pb324 = null, { ultimate = false } = {}) {
+  if (!move || !moveId || !String(moveId).startsWith("pb-")) return move;
+  const meta = pb324 ?? move.pb324 ?? null;
+  const isUlt = Boolean(ultimate || move.ultimate || meta?.ultimate);
+  const reach = meta?.reach ?? "mid";
+  const raw = Number.isFinite(meta?.range) && meta.range > 0 ? meta.range : (move.distance ?? move.range ?? 300);
+
+  // 1. Curated Full-Screen signature skills
+  const full = BRAWLER_FULL_SCREEN_MOVES[moveId];
+  if (full) {
+    return {
+      ...move,
+      range: full.range,
+      radius: full.radius,
+      fullScreen: true
+    };
+  }
+
+  // 2. Preserve sound/wind cones (e.g. pb-177 Metal Sound = 490) and non-damaging self NOVAs
+  if (move.soundCone || move.windCone) return move;
+  if (move.type === "NOVA" && reach === "self" && (move.damage ?? 0) <= 0) return move;
+
+  const next = { ...move };
+
+  // 3. Dedicated sniper / ultimate beam reach overrides
+  if (SNIPER_LONG_OVERRIDES[moveId] != null) {
+    next.range = SNIPER_LONG_OVERRIDES[moveId];
+    return next;
+  }
+
+  if (next.type === "LUNGE") {
+    const baseDist = next.distance ?? raw;
+    if (baseDist <= 40) return next; // Preserve stationary in-place strike
+    let dist;
+    if (reach === "close" || reach === "self") {
+      dist = mapBand(raw, 130, 260, 180, 260);
+    } else if (reach === "mid") {
+      dist = mapBand(raw, 220, 440, isUlt ? 300 : 280, isUlt ? 380 : 360);
+    } else {
+      dist = mapBand(raw, 340, 560, isUlt ? 400 : 380, isUlt ? 460 : 440);
+    }
+    next.distance = dist;
+    if (typeof next.range === "number" && next.range > dist + 40) next.range = dist + 40;
+    return next;
+  }
+
+  if (next.type === "BLINK") {
+    const dist = reach === "close" ? 320
+      : reach === "mid" ? 380
+      : Math.min(next.distance ?? 430, 430);
+    next.distance = dist;
+    next.range = dist;
+    return next;
+  }
+
+  if (next.type === "LANCE") {
+    next.range = mapBand(raw, 380, 620, isUlt ? 540 : 500, isUlt ? 620 : 580);
+    return next;
+  }
+
+  if (next.type === "BOLT" || next.type === "SPREAD" || next.type === "WAVE") {
+    if (reach === "self") {
+      next.range = 420; // e.g. pb-180 Mirror Coat counter-beam (was 680)
+    } else if (reach === "close") {
+      next.range = mapBand(raw, 160, 260, 300, 360);
+    } else if (reach === "mid") {
+      next.range = mapBand(raw, 260, 440, isUlt ? 400 : 380, isUlt ? 480 : 450);
+    } else {
+      next.range = mapBand(raw, 380, 560, isUlt ? 520 : 480, isUlt ? 600 : 560);
+    }
+    return next;
+  }
+
+  if (next.type === "ZONE") {
+    if (reach === "close") {
+      next.range = mapBand(raw, 160, 260, 220, 320);
+    } else if (reach === "self") {
+      next.range = clamp(next.range ?? 360, 320, 400);
+    } else if (reach === "mid") {
+      next.range = mapBand(raw, 240, 400, isUlt ? 380 : 360, isUlt ? 480 : 440);
+    } else {
+      next.range = mapBand(raw, 380, 560, isUlt ? 480 : 460, isUlt ? 560 : 540);
+    }
+    if (typeof next.radius === "number" && next.radius > 0) {
+      next.radius = Math.min(next.radius, isUlt ? 220 : 180);
+    }
+    return next;
+  }
+
+  if (next.type === "NOVA") {
+    if (typeof next.radius === "number" && next.radius > 0) {
+      next.radius = Math.min(next.radius, isUlt ? 300 : 240);
+    }
+    if (typeof next.range === "number" && (next.damage ?? 0) > 0) {
+      next.range = Math.min(next.range, Math.max((next.radius ?? 145) + 40, 260));
+    }
+    return next;
+  }
+
+  return next;
+}
+
+/**
+ * Enrich a calibrated move with its canonical brawler tactical role,
+ * normalized tiered cast range, and post-whiff punish window without overwriting
+ * pinned V2 archetype expectations or per-move stagedTuning references.
  */
 export function calibrateBrawlerMove(moveId, move, v2Archetype = null, { ultimate = false } = {}) {
   if (!move || (move.energy ?? 0) <= 0) return move;
   const role = classifyBrawlerRole(moveId, move, v2Archetype, { ultimate });
   const env = BRAWLER_ROLE_ENVELOPES[envelopeKey(role, move, ultimate)];
+  const ranged = calibrateBrawlerRange(moveId, move, move.pb324 ?? null, { ultimate });
   const next = {
-    ...move,
+    ...ranged,
     brawlerRole: role,
     whiffWindow: env.whiffWindow
   };

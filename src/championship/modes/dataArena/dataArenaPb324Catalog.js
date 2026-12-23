@@ -12,6 +12,7 @@ import { isChinese } from "../../text/locale.js";
 import { showHant } from "../../text/zhHans.js";
 import bodyTraits from "../../../data/championship/data-arena-relay-body-traits.v1.json" with { type: "json" };
 import { speciesTaxonomy } from "../../contracts/speciesTaxonomy.js";
+import { calibrateBrawlerRange } from "./dataArenaCombatFeel.js";
 
 export const PB324_ELEMENTS = Object.freeze([
   "METAL", "WOOD", "EARTH", "WATER", "FIRE",
@@ -292,7 +293,7 @@ export function pb324ToRelayMove(id, ultimate = false) {
     : m.hitFeel.status === "slow" || m.hitFeel.status === "paralyze" ? "SLOW"
     : (isArea && m.element === "FIRE" ? "IGNITE" : isArea && m.element === "ICE" ? "SLOW" : "NONE");
 
-  return {
+  const built = {
     id: m.id,
     type: m.type,
     mechanic: `pb324:${m.element}:${m.archetype}`,
@@ -300,7 +301,7 @@ export function pb324ToRelayMove(id, ultimate = false) {
     cooldown: isUlt ? 12 : m.cooldown,
     windup: m.windup,
     recovery: m.recovery,
-    range: isShot || m.type === "WAVE" ? Math.max(580, Math.round((m.range || 440) * 1.35)) : (m.range || 520),
+    range: m.range || 420,
     distance: m.type === "LUNGE" || m.type === "BLINK" ? Math.max(150, Math.min(320, m.range || 220)) : undefined,
     width: m.type === "LUNGE" ? 72 : undefined,
     speed,
@@ -328,6 +329,7 @@ export function pb324ToRelayMove(id, ultimate = false) {
     // A staged move has no dash invulnerability (the reference has none; it also drew the body as a ghost).
     ...(PB_MOVE_TUNING[id] ? { invulnerable: false, ...PB_MOVE_TUNING[id], stagedTuning: PB_MOVE_TUNING[id] } : {})
   };
+  return calibrateBrawlerRange(m.id, built, m, { ultimate: isUlt });
 }
 
 // PB_SUPPORT_EFFECTS_20261222 (Owner 2026-12-22 「該催眠的就催眠，然後要睡多久之類的這些都規劃好」): `support` is what a move

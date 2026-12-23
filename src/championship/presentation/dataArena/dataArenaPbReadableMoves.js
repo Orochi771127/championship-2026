@@ -134,7 +134,7 @@ export const READABLE_MOVES = Object.freeze({
   "pb-253": { boost: { "wing-scale": 1.6, contact: 1.5 }, "+shot": [["insect-wing/pollen-dust", 1.6, { loop: .4 }]] },
   "pb-276": { beam: [["kit-beam/body-*", 1.35, { beam: 1, tint: STEEL }], ["alloy-mill/rivet", 1.7, { n: 6, gap: .08, each: .3, path: "go" }]], boost: { "hit-spark": 1.4, "shock-chip": 1.6, "muzzle-iris": 1.2 } },
   "pb-296": { boost: { "charge-flecks": 1.3, "lance-head": 1.6, "coil-wake": 1.5 }, "+hit": [["kit-bolt/strike-*", .85, { at: "foot", n: 5, r0: 58, spin: 0, flat: .5, tint: GOLD, to: 1 }], ["kit-bolt/spark-ring-*", 1.4, { at: "foot", under: 1, tint: GOLD, to: 1.05 }], ["kit-bolt/spark-ring-*", 1.2, { y: -30, tint: GOLD, to: 1.05 }]] },
-  "pb-300": { boost: { "lance-head": 1.7, "contact-splinters": 1.4 }, "+hit": [["kit-bolt/strike-*", 1.25, { at: "foot", tint: GOLD, to: .7 }], ["kit-bolt/spark-ring-*", 1.3, { at: "foot", under: 1, tint: GOLD, to: .8 }]], "+shot": [["kit-bolt/bolt-*", 1.1, { tile: 48, tint: GOLD }]] },
+  "pb-300": { boost: { "lance-head": 0, "contact-splinters": 1.45 }, "+hit": [["kit-bolt/strike-*", 1.38, { at: "foot", tint: GOLD, to: .78 }], ["kit-bolt/spark-ring-*", 1.42, { at: "foot", under: 1, tint: GOLD, to: .88 }]] },
 
   // ---- Placed areas and falling things ----
   "pb-038": { boost: { lantern: 2, "hit-spark": .8 } },
