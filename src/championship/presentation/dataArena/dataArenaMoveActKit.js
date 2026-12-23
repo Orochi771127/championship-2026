@@ -62,10 +62,12 @@ class View {
       for (let i = 0; i < steps; i++) { const q = (n - 1 + i / steps) / total, k = i / steps, thick = even ? 1 : Math.sin(Math.PI * (q < 0.72 ? q / 0.72 * 0.5 : 0.5 + (q - 0.72) / 0.28 * 0.46)); const r = w * 2.7 * thick; if (r > 0.7) stamp(mix(a.x, b.x, k), mix(a.y, b.y, k), r, b.behind); }
     }
     const paint = [null, edge, tint, core];
-    for (const [side, rows] of cells.entries()) { const g = side ? this.g.under : this.g.top; if (!g?.rect) continue; for (const [y, row] of rows) {
+    for (const [side, rows] of cells.entries()) { const g = side ? this.g.under : this.g.top; if (!g?.rect) continue; const runs = [null, [], [], []]; for (const [y, row] of rows) {
       const xs = [...row.keys()].sort((p, q) => p - q);
-      for (let i = 0; i < xs.length;) { const from = i, tone = row.get(xs[i]); while (i + 1 < xs.length && xs[i + 1] === xs[i] + 1 && row.get(xs[i + 1]) === tone) i++; g.rect(xs[from] * CELL, y * CELL, (xs[i] - xs[from] + 1) * CELL, CELL).fill({ color: paint[tone], alpha: tone === 1 ? alpha * 0.85 : alpha }); i++; }
-    } }
+      for (let i = 0; i < xs.length;) { const from = i, tone = row.get(xs[i]); while (i + 1 < xs.length && xs[i + 1] === xs[i] + 1 && row.get(xs[i + 1]) === tone) i++; runs[tone].push(xs[from] * CELL, y * CELL, (xs[i] - xs[from] + 1) * CELL); i++; }
+    }
+    // One fill for all pixels of a tone: a fill of its own for every run was up to 1,000 drawing orders a frame.
+    for (let tone = 1; tone <= 3; tone++) { const all = runs[tone]; if (!all.length) continue; let path = g; for (let i = 0; i < all.length; i += 3) path = path.rect(all[i], all[i + 1], all[i + 2], CELL); path.fill({ color: paint[tone], alpha: tone === 1 ? alpha * 0.85 : alpha }); } }
   }
   /** The path of a blade through the room round o. plane "flat" = lying round the body, "chop" = standing on the line to the foe, "side" = standing across it. */
   arc(o, { plane = "flat", from = 1.7, to = 4.6, r = 50, up = 34, lean = 0, rise = 0, side = this.side }, q0, q1, row = 0) {
@@ -215,14 +217,14 @@ export function createCardScripts({ live, moveShow, cards }) {
         v.turn(rec.angle);
         const off = rec.show.at; v.body = rec.body; v.H = rec.show.tall; v.me = off && body ? { x: body.x + off.dx, y: body.y + off.dy, lift: off.lift } : { ...rec.body, lift: 0 };
         v.foe = rec.spot ?? { ...v.by(rec.body, rec.show.far), height: 74 }; if (!rec.spot) v.foe.y = rec.body.y + v.s * rec.show.far;
-        if (rec.released == null && it.kind === "shot" && rec.named && rec.show.clock >= 0) let_go(rec, rec.body); // some moves do not report their release
+        if (rec.released == null && it.kind === "shot" && rec.named && (rec.show.clock ?? h.age - rec.windup) >= 0) let_go(rec, rec.body); // some moves do not report their release
         if (rec.released == null) {
           v.age = h.age; v.u = Math.min(-0.001, rec.show.clock ?? -1 + h.age / rec.windup); v.k = clamp(v.u + 1);
           if (!body || h.age > rec.windup * 1.5 + 1.2) rec.over = true; else play.hold?.(v);
         } else {
           const past = h.age - rec.released; v.age = past; v.u = past; v.k = 1;
           if (it.kind === "rush" && !rec.over) {
-            const show = rec.show, far = Math.max(24, show.far - 58), gone = Math.hypot(rec.body.x - rec.from.x, rec.body.y - rec.from.y) / far, met = show.struck ?? show.landed ?? (rec.named || past < 0.45 ? null : past);
+            const show = rec.show, far = Math.max(24, show.far - 58), gone = Math.hypot(rec.body.x - rec.from.x, rec.body.y - rec.from.y) / far, met = show.struck ?? show.landed ?? ((rec.named && show.clock != null) || past < 0.45 ? null : past); // nobody acts the show (reduced motion, the world map): it arrives by itself
             v.met = met != null; v.run = v.met || show.reached != null ? 1 : show.run ?? clamp(gone); v.after = v.met ? past - (rec.met ??= past) : -1;
             if (v.met && !rec.hits && v.after > 0.05 && v.once("miss")) (play.land ?? it.land)?.(v, v.by(v.body, 40));
             v.since = v.met ? past - (rec.beat ?? rec.met) : 0; v.hit = Math.max(0, rec.hits - 1); if (body || !v.met) play.go?.(v);
@@ -288,8 +290,9 @@ export function createCardScripts({ live, moveShow, cards }) {
       hit({ x, y, groundY = y + 38, angle = null, final = null, caster = null }) {
         const at = bodyOf(caster?.()), rec = (at ? nearest(at.x, at.y, 260) : nearest(x, groundY, 90, (one) => one.spot)) ?? casts.at(-1); if (!rec) return;
         if (rec.hits && rec.view.clock - rec.struckAt < 0.03) return; // the same blow, told twice
-        rec.struckAt = rec.view.clock; rec.hits++; const show = rec.show; if (it.kind === "rush") { show.struck ??= show.clock; show.beat = show.clock; show.last = final !== false; } show.hits = rec.hits;
+        rec.struckAt = rec.view.clock; rec.hits++; const show = rec.show; if (it.kind === "rush" && show.clock != null) { show.struck ??= show.clock; show.beat = show.clock; show.last = final !== false; } show.hits = rec.hits;
         if (rec.released == null) let_go(rec, rec.body); rec.beat = rec.view.clock - rec.released;
+        if (it.kind === "rush" && show.clock == null) { show.struck ??= rec.beat; show.beat = rec.beat; show.last = final !== false; }
         const v = rec.view; if (rec.over && !v.bits.length) stage(rec), rec.view.bits = v.bits; const w = rec.view; w.turn(rec.angle);
         if (!w.body) { w.body = rec.body; w.me = { ...rec.body, lift: 0 }; w.H = show.tall; w.foe = rec.spot ?? { x, y: groundY, height: 74 }; w.g ??= {}; }
         it.shows[show.name].hit?.(w, { x, y: groundY, height: rec.spot?.height ?? 74, chest: groundY - y }, { n: rec.hits - 1, final: final !== false });

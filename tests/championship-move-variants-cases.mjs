@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { MOVE_SHOWS, createMoveShowEffects, jetPath, moveShow, resetMoveShows, sampleShowBody, setNextMoveShow, showAt } from "../src/championship/presentation/dataArena/dataArenaMoveVariants.js";
+import { MOVE_SHOWS, createMoveShowEffects, jetPath, moveShow, openMoveShows, resetMoveShows, sampleShowBody, setNextMoveShow, showAt } from "../src/championship/presentation/dataArena/dataArenaMoveVariants.js";
 import { samplePbMoveChoreography } from "../src/championship/presentation/dataArena/dataArenaMoveChoreography.js";
 
 const FILE = "src/championship/presentation/dataArena/dataArenaMoveVariants.js", DIRECTIONS = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i * Math.PI / 4);
@@ -112,4 +112,15 @@ test("the show is a picture only: the rules layer is not read, and reduced motio
   resetMoveShows();
   assert.ok(ask(false).show);
   assert.equal(ask(true)?.show, undefined);
+});
+
+test("both devices of an online match pick the same shows, whatever ids they give the fighters and whatever they played before", () => {
+  // Two partners of one team know the same move. On its own device they share one id, on the other each has its own.
+  const casts = ["ox", "mole", "ox", "ox", "mole", "ox", "mole", "mole"], device = (idOf, side, earlier) => {
+    openMoveShows(null); for (let i = 0; i < earlier; i++) moveShow("pb-054", 1, i + 1);
+    let now = null; openMoveShows((id) => id === "map" ? null : `${side}:${now}`);
+    return casts.map((who, i) => { now = who; return moveShow("pb-054", idOf(who), 20 + i).name; });
+  };
+  const here = device(() => 1, "own", 0), there = device((who) => who === "ox" ? 31 : 32, "foe", 5);
+  assert.deepEqual(there, here); assert.ok(new Set(here).size > 1); resetMoveShows();
 });

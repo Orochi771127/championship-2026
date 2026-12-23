@@ -2,7 +2,7 @@ import { brawlerHitShake } from '../../modes/dataArena/dataArenaCombatFeel.js';
 import { drawHoneycombGuardDome } from './dataArenaPbVfxPrimitives.js';
 import { projectSpeciesLaunchPoint, projectSpeciesSalvoMuzzles } from './dataArenaLaunchAnchors.js';
 import { actionToFinish, samplePbMoveChoreography, UNLOCKED_STATIONARY_MOVES } from './dataArenaMoveChoreography.js';
-import { showsOwnBody } from './dataArenaMoveVariants.js';
+import { openMoveShows, showsOwnBody } from './dataArenaMoveVariants.js';
 import { lampField, lampGesture, lampFrame, lampFlash, rescuePose, darkHit } from './dataArenaBossLamp.js';
 import { spearField, spearGesture, farHit } from './dataArenaBossSpear.js';
 // Data Arena -- the PixiJS scene on the one Championship stage.
@@ -2905,6 +2905,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   };
   const casterBody = (event) => event.team === 'player' || event.casterId === state.player.id ? state.player
     : (state.rivals ?? []).find(r => r.id === event.casterId) ?? null;
+  openMoveShows((casterId) => { const body = casterBody({ casterId }); return body ? `${body === state.player ? 'own' : 'foe'}:${body.speciesId}` : null; });
 
   // ------------------------------------------------------------------ events -> presentation
   const elementTint = { BURN: 0xff7a2a, DROWN: 0x4fc3ff, STEAM: 0xeef7ff, FROST: 0xb8f0ff, CRYO_BRIDGE: 0xb8f0ff };
@@ -3034,7 +3035,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             angle: event.angle, follow: event.moveId === 'pb-004' ? () => releaseAt(event) : undefined});
         }
         else if (!ghostMove && ((event.type === 'ULT_CAST' && !event.performance) ||
-          (event.type === 'CAST_RELEASE' && event.performance && !pbMoveBody(event.moveId)))) {
+          (event.type === 'CAST_RELEASE' && event.performance && !pbMoveBody(event.moveId) && !showsOwnBody(event.moveId)))) {
           const rect = view ? { x: view.centerX - view.halfW, y: view.centerY - view.halfH, width: view.halfW * 2, height: view.halfH * 2 } : { x: 0, y: 0, width: worldWidth, height: worldHeight };
           const foeBody = event.team === 'player'
             ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0])

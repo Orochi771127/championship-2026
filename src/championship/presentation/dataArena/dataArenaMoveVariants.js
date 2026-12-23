@@ -35,7 +35,7 @@ export const MOVE_SHOWS = Object.freeze({
 
 // ---------------------------------------------------------------- which show
 const counts = new Map(), playing = new Map();
-let nextShow = null;
+let nextShow = null, seatOf = null;
 const noise = (text) => { let h = 2166136261; for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h ^ (h >>> 13)) >>> 0; };
 
 /** The show number `count` of a move picks: any but the one before it. */
@@ -52,10 +52,8 @@ export function moveShow(moveId, casterId, actionId) {
   if (!MOVE_SHOWS[moveId] || actionId == null) return null;
   const key = `${casterId}:${actionId}:${moveId}`, held = playing.get(key);
   if (held) return held;
-  const who = `${casterId}:${moveId}`, before = counts.get(who);
-  // Cast numbers start again with every battle.
-  const count = before && before.actionId < actionId ? before.count + 1 : 0;
-  counts.set(who, { count, actionId });
+  const who = `${seatOf?.(casterId) ?? casterId}:${moveId}`, count = (counts.get(who) ?? -1) + 1;
+  counts.set(who, count);
   const show = { moveId, name: nextShow ?? showAt(moveId, count), side: noise(`${moveId}/${count}`) % 2 ? 1 : -1, windup: null, clock: null, speciesId: null, casterId: null, speed: null, tall: null, ended: null, shiftX: 0, shiftY: 0, x: 0, y: 0 };
   nextShow = null;
   playing.set(key, show);
@@ -66,7 +64,10 @@ export function moveShow(moveId, casterId, actionId) {
 export function showsOwnBody(moveId) { const it = MOVE_SHOWS[moveId]; return it ? (it.own ? "own" : "after") : null; }
 /** Review and tests: name the show of the next cast. */
 export function setNextMoveShow(name) { nextShow = name; }
-export function resetMoveShows() { counts.clear(); playing.clear(); nextShow = null; }
+export function resetMoveShows() { counts.clear(); playing.clear(); nextShow = seatOf = null; }
+/** A new match: every count starts at 0. `seat(casterId)` names a fighter in words both devices of an online match share: on
+ *  its own device all three partners of a player have one id, on the other one three. */
+export function openMoveShows(seat = null) { resetMoveShows(); seatOf = seat; }
 
 // ---------------------------------------------------------------- the partner's own frames
 // A look = frames of one clip (looped while it lasts) and where the water leaves the body then:

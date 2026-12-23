@@ -23,8 +23,8 @@ const BEHIND = 49, blend = new Map();
 const collect = (run) => () => { const wrong = new Set(); run((ok, message) => { if (!ok) wrong.add(message); }); assert.equal(wrong.size, 0, `\n${[...wrong].join("\n")}\n`); };
 
 /** Plays one cast the way the arena does and writes down everything that is drawn and how the body stands. */
-function play(id, name, { angle = 0, gap = 210, miss = false, named = true } = {}) {
-  const key = [id, name, angle, gap, miss, named].join(); if (blend.has(key)) return blend.get(key);
+function play(id, name, { angle = 0, gap = 210, miss = false, named = true, acted = true } = {}) {
+  const key = [id, name, angle, gap, miss, named, acted].join(); if (blend.has(key)) return blend.get(key);
   const move = relayMove(id, false), kind = MOVE_CARDS[id].kind, c = Math.cos(angle), s = Math.sin(angle), effects = [], frames = [], hitTimes = [], wrong = new Set();
   const packs = new Set([...library.packsOf(id), "shared-ink"]);
   const live = (life, draw) => effects.push({ life, draw, age: 0 }), script = createMoveShowEffects(live)[id];
@@ -61,17 +61,17 @@ function play(id, name, { angle = 0, gap = 210, miss = false, named = true } = {
       if (foe && Math.hypot(foe.x - shot.x, foe.y - shot.y) < 36) { shot.dead = true; due.push({ time, final: i === volley - 1 }); }
       if (shot.gone > (move.range ?? 400)) shot.dead = true;
     }
-    const parts = [];
-    const ink = new Proxy({}, { get: (_, tool) => (...n) => { n.forEach((v) => typeof v === "number" && assert.ok(Number.isFinite(v), `${id} ${name} ${String(tool)}`)); if (tool === "rect") parts.push({ clip: "ribbon", x: n[0] + n[2] / 2, y: n[1], size: n[2] * n[3] / 400 }); return ink; } });
+    const parts = []; let orders = 0;
+    const ink = new Proxy({}, { get: (_, tool) => (...n) => { if (tool === "fill" || tool === "stroke") orders++; n.forEach((v) => typeof v === "number" && assert.ok(Number.isFinite(v), `${id} ${name} ${String(tool)}`)); if (tool === "rect") parts.push({ clip: "ribbon", x: n[0] + n[2] / 2, y: n[1], size: n[2] * n[3] / 400 }); return ink; } });
     const g = { under: ink, top: ink, add: ink, part: (pack, clip, t, x, y, o = {}) => {
       for (const v of [t, x, y, o.scale ?? 1, o.scaleX ?? 1, o.scaleY ?? 1, o.rotation ?? 0, o.alpha ?? 1]) assert.ok(Number.isFinite(v), `${id} ${name} ${clip} at ${time}`);
       if (!packs.has(pack)) wrong.add(`${id} ${name} draws from ${pack}, which it never loads`); else if (!clipsOf(pack).has(clip)) wrong.add(`${id} ${name}: ${pack} has no ${clip}`);
       parts.push({ clip: `${pack}/${clip}`, x, y, size: 1 }); return true;
     } };
-    const show = named ? moveShow(id, 7, 3) : null, body = show && (action.releasedAt == null || time - action.releasedAt < 3) ? sampleShowBody(show, { action, time, angle, body: { lunge, x: me.x, y: me.y } }) : null;
+    const show = named ? moveShow(id, 7, 3) : null, body = show && acted && (action.releasedAt == null || time - action.releasedAt < 3) ? sampleShowBody(show, { action, time, angle, body: { lunge, x: me.x, y: me.y } }) : null;
     for (const e of [...effects]) { e.age += STEP; if (e.age < e.life) e.draw(e, e.age / e.life, STEP, g); }
     for (let i = effects.length - 1; i >= 0; i--) if (effects[i].age >= effects[i].life) effects.splice(i, 1);
-    frames.push({ time, parts, body, live: effects.length, released: action.releasedAt != null, me: { ...me }, shot: shots[0] && { ...shots[0] } });
+    frames.push({ time, parts, orders, body, live: effects.length, released: action.releasedAt != null, me: { ...me }, shot: shots[0] && { ...shots[0] } });
     for (const hit of due.filter((hit) => hit.time <= time)) { blow(hit.final); hitTimes.push(time); } due = due.filter((hit) => hit.time > time);
     // Nothing left to see, nothing under way and the body is home: the rest would be empty.
     if (action.releasedAt != null && time > action.releasedAt + 0.5 && !effects.length && !due.length && !lunge && !body && shots.every((shot) => shot.dead) && (kind !== "shot" || ["pb-065", "pb-067", "pb-234"].includes(id) || shots.filter(Boolean).length === volley)) break;
@@ -217,9 +217,25 @@ test("a blow that names no caster belongs to the cast whose foe stands there", (
   }
 });
 
+check("with reduced motion, where no body acts it, a show still ends with its blow or its miss", collect((ok) => {
+  for (const [id, { kind, shows }] of cards) for (const name of Object.keys(shows)) for (const miss of [false, true]) {
+    const { frames, hitTimes, move } = play(id, name, { acted: false, miss }), last = frames.filter((f) => f.live).at(-1)?.time ?? 0;
+    if (kind === "shot" || !miss && !hitTimes.length) continue;
+    // What the blow leaves on the ground may stay a little; the rush itself used to stay on the body for three seconds.
+    const over = miss ? move.windup + (move.distance ?? 0) / (move.speed || 1) : hitTimes.at(-1); ok(last - over < 2, `${id} ${name}${miss ? " (missed)" : ""} stays ${(last - over).toFixed(1)} s`);
+  }
+}));
+
+check("no show asks for more than 400 drawing orders in one frame (scripts/qa/move-draw-cost-375.cjs)", collect((ok) => {
+  for (const [id, { shows }] of cards) for (const name of Object.keys(shows)) { const most = Math.max(...play(id, name).frames.map((f) => f.orders)); ok(most <= 400, `${id} ${name}: ${most}`); }
+}));
+
 test("the scene tells every show who casts, so body and effect draw the same one", () => {
   const scene = fs.readFileSync("src/championship/presentation/dataArena/dataArenaPixiScene.js", "utf8");
   assert.match(scene, /\(ghostMove \|\| pbMoveBody\(event\.moveId\) \|\| showsOwnBody\(event\.moveId\)\)\) \{/);
+  // As a finishing move it leaves by the same door: pb-065 also drew its old picture for a moment.
+  assert.match(scene, /event\.performance && !pbMoveBody\(event\.moveId\) && !showsOwnBody\(event\.moveId\)/);
+  assert.match(scene, /openMoveShows\(\(casterId\) => /);
 });
 
 test("a body finishes its show after the arena has let go of the action", () => {
