@@ -7,19 +7,9 @@
 // in memory per map and read at sizes and angles that never line up: no repeat can be seen, and no file is added.
 // The picture stands still, still painted, with reduced motion and in saver quality.
 //
-// Surfaces: named materials of the present GLB maps, or `liquid-<style>` in a remade map's land.
+// Surfaces: the materials named `liquid-<style>` in the land of a map.
 import { huntAmbientAllowed } from './ambientLife.mjs';
 import { mapSpaceMatrix } from './partInstances.mjs';
-
-export const LIQUID_SURFACES = Object.freeze({
-  hm05: Object.freeze({ material: 'Swamp water patch surface', style: 'swamp' }),
-  hm06: Object.freeze({ material: 'Static water patches', style: 'sea' }),
-  // The factory's shallow channel is no mesh of its own, only a colour of the painted floor: `tone` finds it.
-  hm10: Object.freeze({ material: 'HM10 industrial painted vertex palette', style: 'sewage', tone: Object.freeze([0.15, 0.20, 0.03]), current: Object.freeze([0.30, 0.03]) }),
-  hm11: Object.freeze({ material: 'HM11 olive wet surface', style: 'sewage' }),
-  hm13: Object.freeze({ material: 'HM13 blue open water', style: 'ice' }),
-  hm17: Object.freeze({ material: 'HM17 oasis water static source-phase appearance', style: 'clear' })
-});
 
 /**
  * current: units per second [right, down the screen]; colours are sRGB: deep, shallow, light, foam.
@@ -195,20 +185,19 @@ export function creepField(shore, current, { size = SHORE_CELLS, cells = CREEP_C
   return out;
 }
 
-/** The triangles of the liquid meshes as map cells. tone: only the ones painted in this colour, on the ground. */
-export function liquidTriangles(THREE, meshes, toMap, sin, { size = SHORE_CELLS, tone = null } = {}) {
+/** The triangles of the liquid meshes as map cells. */
+export function liquidTriangles(THREE, meshes, toMap, sin, { size = SHORE_CELLS } = {}) {
   const out = [], point = new THREE.Vector3(), matrix = new THREE.Matrix4(), cell = size / 90;            // 90 units across
   for (const mesh of meshes) {
     mesh.updateWorldMatrix(true, false); matrix.multiplyMatrices(toMap, mesh.matrixWorld);
-    const { index, attributes: { position, color } } = mesh.geometry;
-    if (!position?.array || (tone && !color?.array)) continue;
-    const count = index?.count ?? position.count, tri = []; let other = false;
+    const { index, attributes: { position } } = mesh.geometry;
+    if (!position?.array) continue;
+    const count = index?.count ?? position.count, tri = [];
     for (let i = 0; i < count; i++) {
       const at = index ? index.getX(i) : i;
       point.fromBufferAttribute(position, at).applyMatrix4(matrix);
-      if (tone && (Math.abs(point.y) > 0.05 || Math.hypot(color.getX(at) - tone[0], color.getY(at) - tone[1], color.getZ(at) - tone[2]) > 0.05)) other = true;
       tri.push((point.x + 45) * cell, (point.z * sin + 45) * cell);
-      if (tri.length === 6) { if (!other && Math.abs((tri[2] - tri[0]) * (tri[5] - tri[1]) - (tri[4] - tri[0]) * (tri[3] - tri[1])) > 1e-4) out.push(...tri); tri.length = 0; other = false; }
+      if (tri.length === 6) { if (Math.abs((tri[2] - tri[0]) * (tri[5] - tri[1]) - (tri[4] - tri[0]) * (tri[3] - tri[1])) > 1e-4) out.push(...tri); tri.length = 0; }
     }
   }
   return out;
@@ -357,15 +346,13 @@ const STYLE = {
 const VERTEX_ANCHOR = '#include <begin_vertex>', BODY_ANCHOR = '#include <color_fragment>', SHINE_ANCHOR = '#include <opaque_fragment>';
 
 /** Draws the liquid in a compiled-shader record; false (nothing changed) when Three's text is not the expected one. */
-export function patchLiquidShader(shader, uniforms, style, { part = false } = {}) {
+export function patchLiquidShader(shader, uniforms, style) {
   if (!STYLE[style] || !shader?.vertexShader?.includes(VERTEX_ANCHOR) || !shader.fragmentShader?.includes(BODY_ANCHOR) || !shader.fragmentShader.includes(SHINE_ANCHOR)) return false;
-  const up = part || style === 'sewage';                  // the height over the ground, where a style asks for it
+  const up = style === 'sewage';                  // the height over the ground, where a style asks for it
   shader.vertexShader = `varying vec2 vLiquid;\n${up ? 'varying float vLiquidUp;\n' : ''}uniform mat4 uLiquidToMap;\n${shader.vertexShader.replace(VERTEX_ANCHOR, `${VERTEX_ANCHOR}\n\tvec4 lqAt = uLiquidToMap * modelMatrix * vec4( transformed, 1.0 );\n\tvLiquid = lqAt.xz;${up ? '\n\tvLiquidUp = lqAt.y;' : ''}`)}`;
-  // part: the material also paints other things, so the liquid covers only what the shore map calls wet.
-  const cover = part ? 'smoothstep( 0.02, 0.22, lqShore( vLiquid ) ) * step( abs( vLiquidUp ), 0.05 )' : '1.0';
   shader.fragmentShader = (up ? 'varying float vLiquidUp;\n' : '') + PARS + shader.fragmentShader
-    .replace(BODY_ANCHOR, `${BODY_ANCHOR}\n\tvec3 lqShine;\n\t{\n\tvec3 body = vec3( 0.0 ), shine = vec3( 0.0 );${START}${STYLE[style]}\n\tfloat lqCover = ${cover};\n\tdiffuseColor = vec4( mix( diffuseColor.rgb, body, lqCover ), 1.0 ); lqShine = shine * uLiquidFlow.w * lqCover;\n\t}`)
-    .replace('#include <emissivemap_fragment>', (text) => part ? text : 'totalEmissiveRadiance = vec3( 0.0 );')
+    .replace(BODY_ANCHOR, `${BODY_ANCHOR}\n\tvec3 lqShine;\n\t{\n\tvec3 body = vec3( 0.0 ), shine = vec3( 0.0 );${START}${STYLE[style]}\n\tdiffuseColor = vec4( body, 1.0 ); lqShine = shine * uLiquidFlow.w;\n\t}`)
+    .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = vec3( 0.0 );')
     .replace(SHINE_ANCHOR, `outgoingLight += lqShine;\n\t${SHINE_ANCHOR}`);
   Object.assign(shader.uniforms, uniforms);
   return true;
@@ -392,13 +379,13 @@ const NONE = Object.freeze({ count: 0, update() {}, dispose() {}, diagnostics: (
 export function createHuntLiquidFlow({ THREE, root, map, mapKey, fieldId = '', surfaces = [], looks = null, depth = null, doc = globalThis.document }) {
   if (!root || !map) return NONE;
   const own = validateLiquidLooks(looks);
-  const rows = new Map([LIQUID_SURFACES[mapKey], ...surfaces].filter(Boolean).map(row => [row.material, row])), found = new Map(), falls = new Set(), slide = { value: 0 };
+  const rows = new Map(surfaces.map(row => [row.material, row])), found = new Map(), falls = new Set(), slide = { value: 0 };
   root.traverse((mesh) => {
     for (const m of [].concat(mesh.material ?? [])) {
       if (m?.name === 'glow-lava') { falls.add(m); continue; }
       const row = rows.get(m?.name), style = row?.style ?? (m?.name?.startsWith('liquid-') ? m.name.slice(7) : null);
       if (!LIQUID_STYLES[style]) continue;
-      if (!found.has(m)) found.set(m, { style, tone: row?.tone ?? null, current: row?.current ?? own[style]?.current ?? LIQUID_STYLES[style].current, meshes: [] });
+      if (!found.has(m)) found.set(m, { style, current: own[style]?.current ?? LIQUID_STYLES[style].current, meshes: [] });
       found.get(m).meshes.push(mesh);
     }
   });
@@ -410,13 +397,13 @@ export function createHuntLiquidFlow({ THREE, root, map, mapKey, fieldId = '', s
     return texture;
   };
   const noise = data(liquidNoise(), 256, THREE.RGBAFormat, THREE.RepeatWrapping, true);
-  const shore = data(shoreDistance([...found.values()].flatMap(f => liquidTriangles(THREE, f.meshes, toMap, map.s, { tone: f.tone })), { stretch: 1 / map.s }), SHORE_CELLS, THREE.RedFormat, THREE.ClampToEdgeWrapping, false);
+  const shore = data(shoreDistance([...found.values()].flatMap(f => liquidTriangles(THREE, f.meshes, toMap, map.s)), { stretch: 1 / map.s }), SHORE_CELLS, THREE.RedFormat, THREE.ClampToEdgeWrapping, false);
   // Only thick liquid finds its own way round the corners.
   const thick = [...found.values()].find(f => f.style === 'sewage'), creep = thick ? data(creepField(shore.image.data, thick.current, { stretch: 1 / map.s }), CREEP_CELLS, THREE.RGBAFormat, THREE.ClampToEdgeWrapping, false) : null;
   const skin = thick ? data(liquidSkin(), 128, THREE.RGBAFormat, THREE.RepeatWrapping, true) : null;
   const buildMs = (globalThis.performance?.now?.() ?? 0) - started, time = { value: 0 }, restore = [], used = new Set();
   let patched = 0, skipped = 0, moving = false;
-  for (const [material, { style, tone, current }] of found) {
+  for (const [material, { style, current }] of found) {
     const look = { ...LIQUID_STYLES[style], ...own[style] }, colour = (hex) => ({ value: new THREE.Color(hex) }), light = style === 'lava' || !fieldId.endsWith('_02') ? 1 : LIQUID_NIGHT_LIGHT; used.add(style);
     const uniforms = {
       uLiquidNoise: { value: noise }, uLiquidShore: { value: shore }, uLiquidToMap: { value: toMap }, uLiquidSin: { value: map.s },
@@ -427,8 +414,8 @@ export function createHuntLiquidFlow({ THREE, root, map, mapKey, fieldId = '', s
     };
     const before = { onBeforeCompile: material.onBeforeCompile, customProgramCacheKey: material.customProgramCacheKey, flow: uniforms.uLiquidFlow.value };
     restore.push(() => { material.onBeforeCompile = before.onBeforeCompile; material.customProgramCacheKey = before.customProgramCacheKey; material.needsUpdate = true; });
-    material.onBeforeCompile = (shader, renderer) => { before.onBeforeCompile?.call(material, shader, renderer); if (patchLiquidShader(shader, uniforms, style === 'sea' && depth ? 'deepSea' : style, { part: Boolean(tone) })) patched++; else skipped++; };
-    material.customProgramCacheKey = () => `hunt-liquid-${style}${style === 'sea' && depth ? '-deep' : ''}${tone ? '-part' : ''}:${before.customProgramCacheKey?.call(material) ?? ''}`;
+    material.onBeforeCompile = (shader, renderer) => { before.onBeforeCompile?.call(material, shader, renderer); if (patchLiquidShader(shader, uniforms, style === 'sea' && depth ? 'deepSea' : style)) patched++; else skipped++; };
+    material.customProgramCacheKey = () => `hunt-liquid-${style}${style === 'sea' && depth ? '-deep' : ''}:${before.customProgramCacheKey?.call(material) ?? ''}`;
     material.needsUpdate = true;
     Object.assign(found.get(material), { flow: uniforms.uLiquidFlow.value, bubbles: uniforms.uLiquidBubbles ?? null, share: look.bubbles ?? 0 });
   }
