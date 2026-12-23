@@ -60871,7 +60871,7 @@
       },
       {
         "path": "src/championship/app/ui/resultCard.css",
-        "sha256": "4869d3119a0197eed07a98adb96ca75e438b214568a68bdfdaf5fffd638c2601"
+        "sha256": "8609424fa3c8a6a20a52114f19e91d2e0f268377840b4fd18c745af425847f4b"
       },
       {
         "path": "src/championship/app/ui/journey.css",
@@ -60943,11 +60943,11 @@
       },
       {
         "path": "src/championship/app/ui/pageMotion.js",
-        "sha256": "d3172e91cfdb91e172d68bd08261360225ed60fbe07aecd13c0e4647c5f77bc5"
+        "sha256": "412c5c79a0e6bad8bb07620b451acdca5bb0c0af1defb0b08ead4a13af58f4d3"
       },
       {
         "path": "src/championship/app/ui/resultCard.js",
-        "sha256": "e15000b04e19253df7570c9dfe1007710fe6a5d6ccdd7af009c9ea22703428f8"
+        "sha256": "67e5f48e301498e4ed6e612040657a59ed9c880b54db59a0967643cacf9fd980"
       },
       {
         "path": "src/championship/app/ui/syncGainPanel.js",
@@ -60995,7 +60995,7 @@
       },
       {
         "path": "src/championship/app/vs5Styles.css",
-        "sha256": "91d963608d732ac29f7ea9ea712949e7a85d70bb1ec8607ba3af4feb4919391e"
+        "sha256": "184a5bdc75b565ec77df3f3e15365bfdcf6d460ddc7128cd07ef987196f13b62"
       },
       {
         "path": "src/championship/app/waveRunField.js",

@@ -3,13 +3,14 @@
 //
 // Plain data in, nodes out: this module knows no arena, no save and no rule. The caller hands over the
 // verdict word, up to three partners, short chips and its own keys, and calls play() once the card is on
-// the page. A partner plays the same pose as the normal battle's result (battleResultCharacters.js: Sub 9
+// the page. A partner plays the same pose in every battle's result (Sub 9
 // for a win, Sub 5 for a loss) and hops when it won. DOM and Web Animations only: no canvas, no ticker.
 import { createPageMotion } from "./pageMotion.js";
 import { loadShowcaseMotion, createSpriteMotion, showcaseMotionAvailable, showcaseSpeciesId, showcaseSharedNative, showcaseDensity } from "../../presentation/juicy/spriteMotionPlayer.js";
 
 export const RESULT_POSES = Object.freeze({ win: Object.freeze(["sub:9", 33, 0]), lose: Object.freeze(["sub:5", 15, 0]) });
 export const RESULT_CONFETTI = 26;
+export const RESULT_TAP_GUARD_MS = 350;
 const HOP_MS = 1800, HOP_STAGGER_MS = 230, HOP_PX = 20;
 const CONFETTI_COLOURS = Object.freeze(["#ffd23f", "#ff4d5e", "#35c9ff", "#3ddc84", "#ff8ad4", "#fff8e7"]);
 /** A fixed spread: the same card looks the same each time, in a film and in a check. */
@@ -147,7 +148,7 @@ export function createResultCard({ won, title, titleClass = "", stars = null, st
       animate(body.lift, [{ transform: "translateY(-14px)" }, { transform: "translateY(0) scale(1.06, .92)", offset: .6 }, { transform: "none" }], { duration: 460, delay: index * 110, easing: "ease-in", fill: "backwards" });
     });
   }
-  /** The rest of the card follows the word: bodies, their rows, what was earned, then the keys (which can be pressed at any time). */
+  /** The rest of the card follows the word: bodies, their rows, what was earned, then the keys. */
   function follow() {
     const spring = "cubic-bezier(0.34, 1.56, 0.64, 1)", out = "cubic-bezier(0.22, 1, 0.36, 1)", late = { fill: "backwards" };
     bodies.forEach((body, index) => animate(body.slot, [{ transform: "translateY(34px) scale(.7)", opacity: 0 }, { transform: "none", opacity: 1 }], { ...late, duration: 300, delay: 140 + index * 70, easing: spring }));
@@ -191,6 +192,8 @@ export function createResultCard({ won, title, titleClass = "", stars = null, st
       if (played || disposed) return;
       played = true;
       element.dataset.played = "true";
+      // A finger still tapping attack must not press a key that has just come up under it. The keyboard is not held back.
+      if (actions) { actions.style.pointerEvents = "none"; setTimeout(() => { actions.style.pointerEvents = ""; }, RESULT_TAP_GUARD_MS); }
       if (won) celebrate(); else mourn();
       follow();
       starNodes.forEach((star, index) => animate(star, [{ transform: "scale(.4) rotate(-90deg)", opacity: 0 }, { transform: "scale(1.5) rotate(8deg)", opacity: 1, offset: .6 }, { transform: "none", opacity: 1 }],

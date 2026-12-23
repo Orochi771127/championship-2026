@@ -107,15 +107,17 @@ export function createPageMotion({ reduced = pageMotionReduced(), view = globalT
   const fill = (node, { delay = 0, pseudo = "::after" } = {}) => run(node, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: 900, delay, easing: EASE_OUT, pseudoElement: pseudo });
   /** The first number of a text runs up to what it says; every other character stays, and the last frame is the text itself. */
   function count(node, { delay = 0, duration = 900 } = {}) {
-    const text = node?.textContent ?? "", digits = /\d+/.exec(text)?.[0], target = Number(digits);
+    const text = node?.textContent ?? "", digits = /\d{1,3}(?:,\d{3})+|\d+/.exec(text)?.[0], target = Number(digits?.replaceAll(",", ""));
     if (reduced || disposed || !digits || !Number.isSafeInteger(target) || target < 1 || typeof view.requestAnimationFrame !== "function") return;
     const [before, after] = [text.slice(0, text.indexOf(digits)), text.slice(text.indexOf(digits) + digits.length)];
+    // "5,100" counts as one figure and keeps its comma on the way.
+    const figure = (value) => digits.includes(",") ? String(value).replace(/\B(?=(\d{3})+$)/g, ",") : String(value);
     let start = null, shown = null;
     const step = (now) => {
       if (shown !== null && node.textContent !== shown) return; // the page wrote something newer
       start ??= now + delay;
       const at = Math.min(1, Math.max(0, (now - start) / duration));
-      shown = at >= 1 || disposed ? text : before + String(Math.round(target * (1 - (1 - at) ** 3))).padStart(digits.length, digits.startsWith("0") ? "0" : "\u2007") + after;
+      shown = at >= 1 || disposed ? text : before + figure(Math.round(target * (1 - (1 - at) ** 3))).padStart(digits.length, digits.startsWith("0") ? "0" : "\u2007") + after;
       node.textContent = shown;
       if (at < 1 && !disposed) view.requestAnimationFrame(step);
     };
