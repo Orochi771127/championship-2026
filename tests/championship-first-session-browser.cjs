@@ -207,10 +207,10 @@ const server=http.createServer((req,res)=>{
     facts.partners=[home.creature.speciesId,...home.raising.collection.map(e=>e.speciesId)];
     assert.ok(key.h>=44,`the goal key is finger-sized (${key.h})`);
 
-    // ---- The goal's key -> Journey 1-1 --------------------------------------------------------------
-    // One press: the key opens the Journey itself, on zone 1, with the challenge key marked.
+    // ---- The goal's key -> Story Chapter 1 -> Journey 1-1 -------------------------------------------
+    // One press: the key opens Journey on Zone 1 with Story Chapter 1 marked as the first step.
     await waitTap('.int-rh2-goal__go');
-    await page.waitForFunction(()=>document.querySelector('[data-journey-action="zone"]')?.dataset.coach==='true',null,{timeout:30000});
+    await page.waitForSelector('.cm-journey',{timeout:30000});
     // MODE_CARDS_20261212: the first visit opens the Journey's three picture cards over it; the player turns them.
     await page.waitForSelector('.cm-mode-cards[data-mode="JOURNEY"]',{timeout:10000});
     await sleep(500);
@@ -226,9 +226,13 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(()=>!document.querySelector('.cm-mode-cards'),null,{timeout:5000});
     await page.waitForFunction(KEY=>JSON.parse(localStorage.getItem(KEY)||'null')?.progression?.firstSteps?.cards?.join()==='JOURNEY',KEY,{timeout:15000});
     await sleep(900);
-    const challenge=await find('[data-journey-action="zone"]');
-    assert.ok(challenge,'the marked challenge key is on screen without scrolling');
     await shot('07-journey');mark('journey');
+    // Read Story Chapter 1 first (chronological onboarding), then challenge 1-1.
+    await waitTap('[data-journey-action="read-next"], [data-journey-action="chapter"][data-chapter="chapter1"]');
+    await waitTap('[data-vn-action="skip"]',null,30000);
+    await sleep(700);
+    const challenge=await find('[data-journey-action="zone"]');
+    assert.ok(challenge,'the challenge key is on screen after Chapter 1');
     await tapAt(challenge.x,challenge.y);
     await waitTap('[data-vn-action="skip"]');
     await waitTap('.da-btn','立即出戰',30000);
@@ -254,19 +258,22 @@ const server=http.createServer((req,res)=>{
     for(const end=Date.now()+30000;await screen()!=='RAISING_HOME';){if(Date.now()>end)throw new Error('could not get back to the ranch: '+await where());await sleep(300);}
     for(const end=Date.now()+30000;!await find('.int-rh2-goal__go');){if(Date.now()>end)throw new Error('no goal line back on the ranch: '+await where());await sleep(200);}
     mark('home-again');
-    // GOAL_CHAIN_20261211: the won battle turns the line into a reward waiting for a finger.
+    // GOAL_CHAIN_20261211: Chapter 1 and 1-1 are both met; claim STORY_ONE then FIRST_BATTLE.
     await page.waitForFunction(()=>document.querySelector('.int-rh2-goal')?.dataset.state==='met',null,{timeout:15000});
     await sleep(800);await shot('09-claim');
     facts.claim=await page.evaluate(()=>document.querySelector('.int-rh2-goal__go')?.innerText.replace(/\s+/g,' ')??null);
     const before=await save();
     assert.equal(before.progression.firstSteps.index,0,'nothing is paid until the player claims it');
     await waitTap('.int-rh2-goal__go');
+    await page.waitForFunction(()=>document.querySelector('.int-rh2-goal')?.dataset.goal==='FIRST_BATTLE'&&document.querySelector('.int-rh2-goal')?.dataset.state==='met',null,{timeout:15000});
+    await waitTap('.int-rh2-goal__go');
+    await page.waitForFunction(()=>!document.querySelector('.cm-goal-unlock'),null,{timeout:10000});
     await page.waitForFunction(()=>document.querySelector('.int-rh2-goal')?.dataset.goal==='CATCH_TWO',null,{timeout:15000});
     mark('claimed');await sleep(900);await shot('10-next-goal');
     facts.nextGoal=await page.evaluate(()=>document.querySelector('.int-rh2-goal__go')?.innerText.replace(/\s+/g,' ')??null);
     const end=await save();
-    assert.equal(end.progression.firstSteps.index,1,'the first battle is claimed: the line moved on');
-    assert.equal(end.shop.bits,before.shop.bits+300,'the claim paid 300 Bits');
+    assert.equal(end.progression.firstSteps.index,2,'Chapter 1 and 1-1 are claimed: the line moved on to CATCH_TWO');
+    assert.equal(end.shop.bits,before.shop.bits+600,'the two claims paid 300 + 300 Bits');
     assert.ok(end.progression.journey.campaign.stars['1-1']>0);
     assert.ok(1+end.raising.collection.length>=2,'the session ends with at least two partners');
     facts.totalSeconds=clock();

@@ -463,7 +463,7 @@ img + .cm-action-portrait, .cm-action-portrait:only-child { flex: none; }
 .cm-vs5-fighter__mini-body > .cm-action-portrait { width: 100%; height: 100%; }
 .cm-sync-row__face.cm-action-portrait { flex: none; border-radius: 12px; background: var(--c-surface-2, rgb(255 255 255 / 10%)); }
 .cm-vs5-match__crest-body { position: absolute; inset: 0; filter: brightness(0) drop-shadow(0 0 2px rgb(255 255 255 / 55%)); }
-.cm-story-map__cast-body { position: absolute; inset: 0; filter: brightness(0) drop-shadow(0 0 3px #56e3c2); }
+.cm-story-map__cast-body { position: absolute; inset: 0; filter: none; }
 .cm-story-map__cast[data-speaker="echo"] .cm-story-map__cast-body { filter: brightness(0) drop-shadow(0 0 3px #ff2a6d); transform: scaleX(-1); }
 .cm-story-vn__portrait-body { width: 100%; height: 100%; }
 /* The cut-in's close-up: the caster's own attack, scaled up from the chest; its pixels keep their colours. */

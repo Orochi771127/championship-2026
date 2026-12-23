@@ -326,8 +326,8 @@ body[data-story-stage="playing"] #cm-root .int-rh2-field-host > :not(canvas, .cm
 .cm-story-map__cast-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .cm-story-map__cast { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 2px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(201, 184, 255, 0.3); font-weight: 800; }
 .cm-story-map__cast--unknown { padding: 2px 10px; color: #b8aee6; }
-.cm-story-map__cast-face { display: grid; place-items: center; width: 24px; height: 24px; overflow: hidden; border-radius: 50%; background: radial-gradient(circle, rgba(86, 227, 194, 0.35), rgba(12, 10, 30, 0.9)); }
-.cm-story-map__cast-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; filter: brightness(0) drop-shadow(0 0 3px #56e3c2); }
+.cm-story-map__cast-face { display: grid; place-items: center; width: 26px; height: 26px; overflow: hidden; border-radius: 50%; background: radial-gradient(circle, rgba(255, 248, 231, 0.24), rgba(28, 22, 60, 0.9)); border: 1px solid rgba(255, 248, 231, 0.22); }
+.cm-story-map__cast-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; filter: none; }
 .cm-story-map__cast-face { position: relative; }
 .cm-story-map__cast-face img.cm-story-map__trainer { width: 155%; height: 155%; max-width: none; object-position: center top; filter: none; }
 .cm-story-map__cast-face img.cm-story-map__cast-guide { position: absolute; height: auto; max-width: none; object-fit: fill; filter: none; }
@@ -339,7 +339,10 @@ body[data-story-stage="playing"] #cm-root .int-rh2-field-host > :not(canvas, .cm
 .cm-story-map__sigil::before { content: "✦"; color: inherit; }
 .cm-story-map__sigil[data-lit="true"] { border-color: #ffd166; background: rgba(255, 209, 102, 0.16); color: #ffd166; box-shadow: 0 0 12px rgba(255, 209, 102, 0.35); }
 .cm-story-map__sigil-note { color: #9d95c8; font-size: calc(11px * var(--text-scale, 1)); }
-.cm-story-map__play { min-height: 50px; margin-top: 4px; border: 2px solid #ffd166; border-radius: 16px; background: linear-gradient(180deg, #8f4dff, #ff2a6d); color: #fff8e7; font-size: calc(16px * var(--text-scale, 1)); font-weight: 900; letter-spacing: 0.06em; cursor: pointer;
+.cm-story-map__actions { position: sticky; bottom: 0; z-index: 2; display: grid; gap: 8px; margin-top: 2px; padding: 10px 0 4px; background: linear-gradient(180deg, rgba(22, 14, 52, 0), rgba(22, 14, 52, 0.96) 10px, rgba(22, 14, 52, 1) 18px); }
+.cm-story-map__boss-replay { min-height: 44px; padding: 6px 12px; border: 1.5px solid rgba(255, 209, 102, 0.72); border-radius: 14px; background: rgba(36, 26, 78, 0.96); color: #ffe7a3; font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; letter-spacing: 0.03em; cursor: pointer; }
+.cm-story-map__boss-replay:active:not(:disabled) { transform: translateY(2px); }
+.cm-story-map__play { min-height: 50px; border: 2px solid #ffd166; border-radius: 16px; background: linear-gradient(180deg, #8f4dff, #ff2a6d); color: #fff8e7; font-size: calc(16px * var(--text-scale, 1)); font-weight: 900; letter-spacing: 0.06em; cursor: pointer;
   box-shadow: 0 4px 0 #3b0c3f, 0 0 20px rgba(255, 42, 109, 0.45); text-shadow: 0 2px 0 rgba(20, 4, 30, 0.6); }
 .cm-story-map__play:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #3b0c3f; }
 .cm-story-map__play:disabled { border-color: rgba(167, 150, 230, 0.4); background: rgba(60, 50, 110, 0.55); color: #b8aee6; box-shadow: none; cursor: default; text-shadow: none; }
@@ -377,7 +380,7 @@ body[data-story-stage="playing"] #cm-root .int-rh2-field-host > :not(canvas, .cm
   .cm-story-map__play { min-height: 44px; }
 }
 /* The start key stays in reach however long the sheet is. */
-.cm-story-map__play { position: sticky; bottom: 0; z-index: 1; }
+.cm-story-map__play { position: relative; }
 .cm-story-map__detail::after { content: ""; display: block; height: 2px; }
 .cm-story-map[data-motion="reduced"], .cm-story-map[data-motion="reduced"] * { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .cm-story-map, .cm-story-map * { animation: none !important; } }
@@ -402,6 +405,5 @@ body[data-story-stage="playing"] #cm-root .int-rh2-field-host > :not(canvas, .cm
 .cm-story-map__play:disabled { position: static; opacity: 1; }
 @media (orientation: portrait) {
   .cm-story-map__detail:has(.cm-story-map__play:disabled) { max-height: calc(54 * var(--cm-dvh, 1dvh)); }
+  .cm-story-map__detail:has(.cm-story-map__boss-replay) { max-height: calc(58 * var(--cm-dvh, 1dvh)); }
 }
-.cm-story-map__play { box-shadow: 0 -6px 8px 2px rgba(22, 14, 52, 0.96); }
-.cm-story-map__play { box-shadow: 0 -14px 18px 6px rgba(22, 14, 52, 0.96); }

@@ -65,24 +65,24 @@ export const mainLineStageBefore = (vnChapterId) => CHAPTER_BY_VN.get(vnChapterI
  *   clearedStory   ids of the story chapters already claimed ('vn1-c1', ...), an array or a Set
  *   chapter1Seen   the rift chapter 1 flag
  * Returns {steps: [{id, kind, done, open}], next: the first step not done (or null), done, total}.
- * Chapter 1 can be watched at any time and never holds zone 1 back: a new player may go straight into 1-1.
- * Chapter 2, and everything after it, waits until chapter 1 is seen.
+ * STORY_TIMELINE_20261223: Strict chronological order from Chapter 1 onward -- a new player watches
+ * Chapter 1 (registration & name tag) before fighting 1-1, so Zone 1 never plays out of order.
+ * Any step already completed in an older save always stays open for replay, and `next` always points
+ * at an open step (zero dead-ends).
  */
 export function mainLineState({ stars = {}, clearedStory = [], chapter1Seen = false } = {}) {
   const claimed = clearedStory instanceof Set ? clearedStory : new Set(clearedStory ?? []);
-  // A battle can still be the tutorial. Catch up on chapter 1 before reading chapter 2.
-  const intro = chapter1Seen || claimed.has("vn1-c1");
+  // An older save that already cleared Chapter 2 (vn1-c1) counts Chapter 1 as passed for gating later steps.
+  const intro = Boolean(chapter1Seen) || claimed.has("vn1-c1");
   let clear = true, next = null, done = 0;
   const steps = MAIN_LINE_STEPS.map((step) => {
     const first = step.id === "chapter1";
-    if (step.id === "chapter2" && !intro) clear = false;
     const isDone = step.kind === "stage" ? Number(stars?.[step.id] ?? 0) > 0
       : first ? Boolean(chapter1Seen) : claimed.has(step.play.vnChapterId);
     const row = Object.freeze({ id: step.id, kind: step.kind, done: isDone, open: isDone || clear });
     if (isDone) done += 1;
-    // Suggest the intro at the start and again at the end of the tutorial zone.
-    else if (next === null && !(first && (intro || (stars?.["1-1"] > 0 && !stars?.["1-6"])))) next = step;
-    if (!isDone && !first) clear = false;
+    else if (next === null && !(first && intro)) next = step;
+    if (!(isDone || (first && intro))) clear = false;
     return row;
   });
   return Object.freeze({ steps: Object.freeze(steps), next, done, total: steps.length });
@@ -93,7 +93,7 @@ export const mainLineStep = (state, id) => state?.steps?.[INDEX.get(id)] ?? null
 
 /**
  * What a locked step waits for: the first step before it that is not done, as {kind, id, number?}. Null when it is open.
- * The map turns it into "watch chapter 3 first" or "win 2-2 first".
+ * The map turns it into "watch chapter 1 first" or "win 2-2 first".
  */
 export function mainLineNeeds(state, id) {
   const row = mainLineStep(state, id);
@@ -101,7 +101,7 @@ export function mainLineNeeds(state, id) {
   const end = INDEX.get(id);
   for (let i = 0; i < end; i += 1) {
     const step = MAIN_LINE_STEPS[i];
-    if (state.steps[i].done || (step.id === "chapter1" && (end <= INDEX.get("1-6") || mainLineStep(state, "chapter2")?.done || !mainLineStep(state, "1-6")?.done))) continue;
+    if (state.steps[i].done || (step.id === "chapter1" && mainLineStep(state, "chapter2")?.done)) continue;
     return Object.freeze(step.kind === "stage" ? { kind: "stage", id: step.id } : { kind: "chapter", id: step.id, number: step.number });
   }
   return null;

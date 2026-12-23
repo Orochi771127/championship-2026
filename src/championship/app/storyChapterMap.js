@@ -16,6 +16,8 @@ import { STORY_RIFT_CHAPTERS, storyRiftSpeakerName } from "../data/storyRiftChap
 import { STORY_RIFT_MAP_NODES, storyRiftMapText, storyRiftMapStates } from "../data/storyRiftMap.js";
 import { STORY_VN_CAST, STORY_VN_CHAPTERS, STORY_VN_SPEAKERS, storyVnBeats } from "../data/storyVnCampaign.js";
 import { storyVnText } from "../text/storyVnText.js";
+import { storyStageText } from "../text/storyStageText.js";
+import { STORY_STAGES } from "../data/storyStages.js";
 import { journeyText } from "../text/journeyText.js";
 import { AI_CHAN_PORTRAITS, resolveGuideAppearance } from "../presentation/aiChanGuide.js";
 import { storyVnPortrait } from "../data/storyVnPortraits.js";
@@ -80,8 +82,8 @@ const NAVI_MARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l
 
 export function createStoryChapterMap({
   doc = globalThis.document, host = doc.body, locale = "zh-Hant", reducedMotion = false,
-  nodes: chartNodes = STORY_RIFT_MAP_NODES, isSeen = () => false, vnStateOf = () => "locked", unlockNote = () => null, castPortrait = () => null, partner = { name: "", portrait: null }, guideForm = "cat",
-  onPlay = async () => null, onClose = () => {}, closeKey = "MAP_CLOSE"
+  nodes: chartNodes = STORY_RIFT_MAP_NODES, isSeen = () => false, vnStateOf = () => "locked", stageWon = () => false, unlockNote = () => null, castPortrait = () => null, partner = { name: "", portrait: null }, guideForm = "cat",
+  onPlay = async () => null, onReplayBoss = null, onClose = () => {}, closeKey = "MAP_CLOSE"
 } = {}) {
   const t = (key, params) => storyRiftMapText(key, locale, params) ?? key;
   const vt = (key, params) => storyVnText(key, locale, { partner: partner.name, ...params }) ?? key;
@@ -149,7 +151,9 @@ export function createStoryChapterMap({
       for (const beat of storyVnBeats(vn.beats)) if (beat.type === "line" && beat.speaker !== "narrator" && !seen.includes(beat.speaker)) seen.push(beat.speaker);
       return seen.map(speaker => {
         const spec = STORY_VN_SPEAKERS[speaker];
-        return { speaker, portrait: spec.tamer ? storyVnPortrait(spec.art, "talk", guideForm) : null, name: vt(spec.nameKey), species: spec.cast === "partner" ? null : STORY_VN_CAST[spec.cast]?.species ?? null };
+        const artKey = spec.art ?? STORY_VN_CAST[spec.cast]?.art ?? (["tree", "sea", "lava", "hawk", "abyss"].includes(speaker) ? speaker : null);
+        const artPortrait = artKey ? (storyVnPortrait(artKey, "calm", guideForm) ?? storyVnPortrait(artKey, "talk", guideForm)) : null;
+        return { speaker, portrait: artPortrait, name: vt(spec.nameKey), species: spec.cast === "partner" ? null : STORY_VN_CAST[spec.cast]?.species ?? null };
       });
     }
     const chapter = node.chapterId ? STORY_RIFT_CHAPTERS[node.chapterId] : null;
@@ -171,7 +175,18 @@ export function createStoryChapterMap({
       face.append(img);
     } else if (member.portrait?.src) {
       const img = doc.createElement("img");
-      img.alt = ""; img.src = member.portrait.src; img.className = "cm-story-map__trainer";
+      img.alt = ""; img.src = member.portrait.src; img.decoding = "async"; img.draggable = false;
+      if (Array.isArray(member.portrait.face) && member.portrait.face.length === 3 && member.portrait.width) {
+        const [cx, cy, size] = member.portrait.face;
+        const crop = size * 1.45;
+        const k = 100 / crop;
+        img.className = "cm-story-map__cast-guide";
+        img.style.width = `${member.portrait.width * k}%`;
+        img.style.left = `${(0.5 - cx / crop) * 100}%`;
+        img.style.top = `${(0.5 - cy / crop) * 100}%`;
+      } else {
+        img.className = "cm-story-map__trainer";
+      }
       face.append(img);
     } else if (member.speaker === "navi") face.innerHTML = NAVI_MARK;
     else if (art?.species !== undefined) face.append(createActionPortrait({ doc, species: art.species, still: true, className: "cm-story-map__cast-body" }).element);
@@ -227,10 +242,22 @@ export function createStoryChapterMap({
       unlock.textContent = !playableNode(node) ? t("MAP_UNLOCK_NEXT") : unlockNote(node) ? unlockNote(node) : branch ? t("MAP_SIDE_BRANCH", { n: branch.number }) : t("MAP_UNLOCK_PREV");
       facts.append(row(t("MAP_LABEL_UNLOCK"), unlock));
     }
+    const actions = doc.createElement("div"); actions.className = "cm-story-map__actions";
+    if (playable && node.bossStage && typeof onReplayBoss === "function" && stageWon(node.bossStage)) {
+      const bossKey = STORY_STAGES[node.bossStage]?.boss?.nameKey;
+      const bossName = bossKey ? (storyStageText(bossKey, locale) ?? "") : "";
+      const bossBtn = doc.createElement("button"); bossBtn.type = "button"; bossBtn.className = "cm-story-map__boss-replay";
+      bossBtn.dataset.storyMapAction = "boss-replay"; bossBtn.dataset.bossStage = node.bossStage;
+      bossBtn.disabled = busy;
+      bossBtn.textContent = t("MAP_BOSS_REPLAY", { stage: node.bossStage, boss: bossName });
+      bossBtn.addEventListener("click", () => { void startBossReplay(node); });
+      actions.append(bossBtn);
+    }
     const play = doc.createElement("button"); play.type = "button"; play.className = "cm-story-map__play"; play.dataset.storyMapAction = "play";
     play.disabled = !playable || busy; play.textContent = playable ? t(state === "seen" ? "MAP_REPLAY" : "MAP_PLAY") : t("MAP_LOCKED_ACTION");
     play.addEventListener("click", () => { if (playable) void start(node); });
-    detail.replaceChildren(top, heading, summary, facts, play);
+    actions.append(play);
+    detail.replaceChildren(top, heading, summary, facts, actions);
   }
 
   function select(id, { focus = false } = {}) {
@@ -288,6 +315,16 @@ export function createStoryChapterMap({
     if (disposed) return;
     const watched = result?.outcome === "completed" || result?.outcome === "skipped";
     show({ focus: node.id, justSeen: watched ? node.id : null, notice: result?.outcome === "refused" ? (result.reason === "NO_PARTNER" ? journeyText("reason.EGG_ONLY", {}, locale) : t("MAP_REFUSED")) : watched ? t("MAP_JUST_SEEN") : null });
+  }
+  async function startBossReplay(node) {
+    if (busy || disposed || !node?.bossStage || typeof onReplayBoss !== "function") return;
+    busy = true; hide();
+    let result = null;
+    try { result = await onReplayBoss(node.bossStage, node); }
+    catch { result = { outcome: "aborted" }; }
+    finally { busy = false; }
+    if (disposed) return;
+    show({ focus: node.id, notice: result?.outcome === "refused" ? (result.reason === "NO_PARTNER" ? journeyText("reason.EGG_ONLY", {}, locale) : t("MAP_REFUSED")) : null });
   }
 
   function onKey(event) {

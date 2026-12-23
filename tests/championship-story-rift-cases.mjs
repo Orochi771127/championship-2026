@@ -249,3 +249,41 @@ test("the ranch shows no story badge (Owner 2026-11-01); the System menu's story
   assert.equal(entry.action, "OPEN_STORY");
   assert.ok(TOOLBAR_MENU_GROUPS.SYSTEM.some(group => group.entries.includes("story")));
 });
+
+test("Batch 1: Star Map renders full-color cast portraits (no brightness(0) on partner/creatures) and supports boss story replay", async () => {
+  const { STORY_RIFT_MAP_NODES, STORY_RIFT_MAP_COPY, STORY_RIFT_MAP_LOCALES } = await import("../src/championship/data/storyRiftMap.js");
+  const { createStoryChapterMap } = await import("../src/championship/app/storyChapterMap.js");
+  const expectedBosses = { chapter2: "1-6", chapter4: "2-6", chapter7: "3-6", chapter11: "4-6", chapter13: "5-6", chapter19: "6-6" };
+  for (const [id, stage] of Object.entries(expectedBosses)) {
+    assert.equal(STORY_RIFT_MAP_NODES.find(n => n.id === id)?.bossStage, stage, id);
+  }
+  for (const loc of STORY_RIFT_MAP_LOCALES) {
+    assert.ok(STORY_RIFT_MAP_COPY[loc].MAP_BOSS_REPLAY?.includes("{stage}"), loc);
+  }
+  const theaterCss = fs.readFileSync("src/championship/app/ui/storyTheater.css", "utf8");
+  const juicyCss = fs.readFileSync("src/championship/app/ui/juicyShowcase.css", "utf8");
+  assert.doesNotMatch(juicyCss, /(?:^|\n)\.cm-story-map__cast-body\s*\{[^}]*brightness\(0\)/);
+  assert.doesNotMatch(theaterCss, /(?:^|\n)\.cm-story-map__cast-face img\s*\{[^}]*brightness\(0\)/);
+  assert.match(theaterCss, /\.cm-story-map__cast\[data-speaker="echo"\][^{]*\{[^}]*brightness\(0\)/);
+
+  // Verify boss-replay button appears only when stageWon(bossStage) is true and invokes onReplayBoss.
+  const doc = docDouble();
+  const replayed = [];
+  const map = createStoryChapterMap({
+    doc, host: doc.body, locale: "zh-Hant",
+    isSeen: () => true,
+    vnStateOf: () => "cleared",
+    stageWon: stage => stage === "1-6",
+    onReplayBoss: async (stage) => { replayed.push(stage); return { outcome: "completed" }; }
+  });
+  map.open({ focus: "chapter2" });
+  const detail = map.element.children[3];
+  const actions = detail.children.at(-1);
+  const bossBtn = actions.children.find(c => c.dataset?.storyMapAction === "boss-replay");
+  assert.ok(bossBtn, "boss replay button shown for cleared 1-6 on chapter2");
+  assert.match(bossBtn.textContent, /1-6/);
+  bossBtn.listeners.get("click")();
+  await Promise.resolve();
+  assert.deepEqual(replayed, ["1-6"]);
+  map.dispose();
+});

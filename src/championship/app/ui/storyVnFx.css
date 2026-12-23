@@ -83,6 +83,7 @@
 /* A full-bleed insert and a one-line, head-framed interruption. */
 .cm-vn-insert { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; background: linear-gradient(#160f24c2,#6e2821bb 56%,#100f1e); }
 .cm-vn-insert > svg, .cm-vn-insert-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; max-width: none; }
+.cm-vn-insert-sprite { position: absolute; left: 50%; top: 50%; width: min(62cqw, 86cqh); height: min(62cqw, 86cqh); translate: -50% -50%; filter: drop-shadow(0 0 14px rgba(107, 229, 255, 0.72)); }
 .cm-vn-insert > svg { height: calc(100% - var(--vn-box-h) * .74); }
 .cm-vn-insert[data-kind="cutin"] {
   container-type: size; top: 20%; bottom: 36%;
@@ -171,18 +172,17 @@ button .cm-vn-signal__pair { left: 50%; }
 .cm-vn[data-staged] .cm-vn__key[aria-pressed="true"] { background-color: #245069; }
 .cm-vn[data-staged] .cm-vn__box::before, .cm-vn[data-staged] .cm-vn__box::after { display:none; }
 @media (orientation: portrait) {
-  /* Below the window only the picture's floor runs on: a second copy of the whole picture showed every boat and
-     kennel twice. The floor starts where the window fades (44 %) and its last row lies at 88 %. */
+  /* Atmospheric dark cyber-stage vignette beneath the portrait cinema window — replaces the 2060px stretched floor smear. */
   .cm-vn[data-staged] .cm-vn__stage::before {
-    --vn-floor-h: calc(44 * var(--cm-vh, 1vh) / (0.98 - var(--vn-ground, 0.8)));
-    background: linear-gradient(#040e1a 0%, #0e182a33 46%, #050e2288 68%, #071429 88%),
-      var(--vn-backdrop, none) 50% calc(88 * var(--cm-vh, 1vh) + 40px - var(--vn-floor-h)) / auto var(--vn-floor-h) no-repeat;
-    filter: none;
+    background: linear-gradient(180deg, rgba(6, 12, 24, 0.35) 0%, rgba(7, 16, 32, 0.84) 56%, rgba(5, 11, 24, 0.98) 100%),
+      var(--vn-backdrop, none) center 38% / cover no-repeat;
+    filter: brightness(0.42) saturate(1.12) blur(10px);
+    transform: scale(1.06);
   }
   .cm-vn[data-staged] .cm-vn-scene {
-    mask-image: linear-gradient(#000 0 85%,transparent 100%);
+    mask-image: linear-gradient(#000 0 88%, transparent 100%);
   }
-  .cm-vn[data-staged] .cm-vn-bust { width: calc(72 * var(--cm-vw, 1vw)); }
+  .cm-vn[data-staged] .cm-vn-bust { width: calc(56 * var(--cm-vw, 1vw)); }
   .cm-vn[data-staged] .cm-vn-insert[data-kind="cutin"] { top: 22%; bottom: 44%; }
   .cm-vn[data-staged] .cm-vn__stage[data-insert="cutin"]::after {
     content: ""; position:absolute; inset: 0; z-index:3; background: linear-gradient(#07112433,#090d27be);
@@ -229,22 +229,45 @@ button .cm-vn-signal__pair { left: 50%; }
 .cm-vn[data-staged] .cm-vn-light { z-index: 1; }
 .cm-vn[data-staged] .cm-vn-light[data-light="off"] { z-index: 4; }
 .cm-vn[data-staged] .cm-vn-bust {
-  z-index: 3; width: min(calc(57 * var(--cm-vw, 1vw)), 376px); height: min(calc(37 * var(--cm-vh, 1vh)), 412px);
+  z-index: 3; width: min(calc(54 * var(--cm-vw, 1vw)), 356px); height: min(calc(35 * var(--cm-vh, 1vh)), 380px);
   bottom: calc(var(--vn-box-h) + var(--vn-safe-b) - 8px);
-  transition: none; transform-origin: 50% 88%; filter: none;
+  transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1), transform 240ms cubic-bezier(0.23, 1, 0.32, 1), scale 240ms cubic-bezier(0.23, 1, 0.32, 1), filter 220ms ease;
+  transform-origin: 50% 88%; filter: none;
 }
 .cm-vn[data-staged] .cm-vn-bust[data-active="false"] {
-  opacity: .58; scale: .9; transform-origin: 50% 41%; z-index: 2;
+  opacity: .64; scale: .92; filter: brightness(0.74) saturate(0.8); transform-origin: 50% 48%; z-index: 2;
 }
 .cm-vn[data-staged] .cm-vn-bust .cm-vn-bust__frame {
-  mask-image: linear-gradient(#000 0 76%,transparent 99%);
+  mask-image: linear-gradient(#000 0 80%,transparent 99%);
   transform-origin: 50% 86%; translate: none; rotate: none; overflow: visible;
   will-change: transform;
 }
-.cm-vn[data-staged] .cm-vn-bust .cm-vn-bust__art { filter: none; }
+/* Cyber-Pop Hologram Frame for pixel player partners (compact proportions hugging the dialogue box). */
+.cm-vn[data-staged] .cm-vn-bust[data-kind="motion"] {
+  width: min(calc(44 * var(--cm-vw, 1vw)), 192px);
+  height: min(calc(20 * var(--cm-vh, 1vh)), 168px);
+  bottom: calc(var(--vn-box-h) + var(--vn-safe-b) + 4px);
+}
+.cm-vn[data-staged] .cm-vn-bust[data-kind="motion"] .cm-vn-bust__frame--partner {
+  mask-image: none;
+  inset: 0;
+  border-radius: 16px;
+  border: 2px solid rgba(107, 229, 255, 0.58);
+  background: radial-gradient(ellipse 76% 66% at 50% 60%, rgba(107, 229, 255, 0.24), rgba(14, 34, 54, 0.86) 70%, rgba(7, 16, 32, 0.94) 100%),
+    repeating-linear-gradient(0deg, rgba(107, 229, 255, 0.05) 0 2px, transparent 2px 6px);
+  box-shadow: inset 0 0 0 1px rgba(255, 230, 153, 0.24), 0 8px 20px rgba(4, 10, 22, 0.68), 0 0 16px rgba(107, 229, 255, 0.2);
+  overflow: hidden;
+}
+.cm-vn[data-staged] .cm-vn-bust[data-kind="motion"] .cm-vn-talk-body {
+  inset: 8% 10% 10%; width: 80%; height: 82%;
+}
+.cm-vn[data-staged] .cm-vn-bust[data-kind="motion"][data-active="true"] .cm-vn-bust__frame--partner {
+  border-color: rgba(255, 230, 153, 0.85);
+  box-shadow: inset 0 0 0 1px rgba(255, 230, 153, 0.4), 0 8px 22px rgba(4, 10, 22, 0.72), 0 0 20px rgba(255, 230, 153, 0.26);
+}
+.cm-vn[data-staged] .cm-vn-bust .cm-vn-bust__art { filter: drop-shadow(0 8px 16px rgba(4, 8, 20, 0.45)); }
 .cm-vn[data-staged] .cm-vn__line { contain: layout style; }
-.cm-vn[data-staged] .cm-vn-actor[data-covered="true"] { visibility: hidden; }
-.cm-vn[data-staged] .cm-vn-scene__plate { transition: none; }
+.cm-vn[data-staged] .cm-vn-scene__plate { transition: opacity 360ms cubic-bezier(0.23, 1, 0.32, 1); }
 .cm-vn[data-staged] .cm-vn__key { min-height: 44px; }
 .cm-vn[data-staged] .cm-vn__chapter { white-space: normal; line-height: 1.25; text-wrap: balance; }
 .cm-vn-props {
@@ -392,11 +415,13 @@ button .cm-vn-signal__pair { left: 50%; }
 .cm-vn-event {
   position: absolute; z-index: 5; pointer-events: none;
   left: 50%; translate: -50% 0;
-  bottom: calc(var(--vn-box-h) + var(--vn-safe-b) + 9px);
-  width: min(94%, calc(100 * var(--cm-vh,1vh) - var(--vn-box-h) - var(--vn-safe-b) - var(--vn-scene-h) * .82 - 20px));
+  bottom: calc(var(--vn-box-h) + var(--vn-safe-b) + 12px);
+  width: min(86%, calc(100 * var(--cm-vh,1vh) - var(--vn-box-h) - var(--vn-safe-b) - var(--vn-scene-h) * .86 - 24px));
   aspect-ratio: 1; overflow: hidden; box-sizing: border-box;
-  border: 3px solid #20192a; outline: 2px solid #fcebc5;
-  box-shadow: 0 5px 13px #0a101b80;
+  border-radius: 14px;
+  border: 2.5px solid #ffe699; outline: 2px solid rgba(16, 30, 48, 0.92);
+  box-shadow: 0 10px 26px rgba(4, 10, 22, 0.72), 0 0 16px rgba(107, 229, 255, 0.2);
+  animation: cm-vn-rise 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 .cm-vn-event > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cm-vn-event > img[data-layer] { object-fit: fill; }

@@ -24,52 +24,55 @@ const frameOf=(index,extra)=>({index,total:TOTAL,id:FIRST_STEP_GOALS[index].id,g
   met:false,bits:FIRST_STEP_GOALS[index].bits,unlocks:FIRST_STEP_GOALS[index].unlocks,...extra});
 const zone=(n,stages=6)=>Object.fromEntries(Array.from({length:stages},(_,i)=>[`${n}-${i+1}`,1]));
 
-test('a new line starts on the first battle; a goal that is met waits for its claim',()=>{
+test('a new line starts on story chapter 1 before 1-1; a goal that is met waits for its claim',()=>{
   const fresh=createFirstSteps();
   assert.deepEqual(fresh,{version:1,index:0,counts:ZERO});
   assert.deepEqual(firstStepFrame(fresh,null),frameOf(0));
   assert.equal(claimFirstStep(fresh,{campaignStars:{}}),null,'nothing met: nothing to claim');
-  const won={campaignStars:{'1-1':2}};
-  assert.deepEqual(firstStepFrame(fresh,won),frameOf(0,{count:1,met:true}),'met, and still the goal in play');
-  const claim=claimFirstStep(fresh,won);
-  assert.equal(claim.goal.id,'FIRST_BATTLE');assert.equal(claim.goal.bits,300);
+  const readCh1={chapter1Seen:true};
+  assert.deepEqual(firstStepFrame(fresh,readCh1),frameOf(0,{count:1,met:true}),'met, and still the goal in play');
+  const claim=claimFirstStep(fresh,readCh1);
+  assert.equal(claim.goal.id,'STORY_ONE');assert.equal(claim.goal.bits,300);
   assert.deepEqual(claim.state,{version:1,index:1,counts:ZERO});
-  assert.equal(firstStepFrame(claim.state,won).id,'CATCH_TWO');
+  assert.equal(firstStepFrame(claim.state,readCh1).id,'FIRST_BATTLE');
   // A lost first battle (no star) is not a win.
-  assert.equal(firstStepFrame(fresh,{campaignStars:{'1-1':0}}).met,false);
+  assert.equal(firstStepFrame(claim.state,{campaignStars:{'1-1':0}}).met,false);
 });
 
 test('counts run whichever goal is showing, so nothing done early is asked for twice',()=>{
   let state=createFirstSteps();
   state=recordFirstStep(state,'catch',1);
-  assert.equal(firstStepFrame(state,null).id,'FIRST_BATTLE','still on the first battle');
+  assert.equal(firstStepFrame(state,null).id,'STORY_ONE','still on story chapter 1');
   state=recordFirstStep(recordFirstStep(state,'catch',3),'train',5);
-  const won={campaignStars:zone(1,3)};
-  state=claimFirstStep(state,won).state;
-  assert.deepEqual(firstStepFrame(state,won),frameOf(1,{count:2,met:true}),'the earlier catches are already counted, up to the target');
+  const won={chapter1Seen:true,campaignStars:zone(1,3)};
+  state=claimFirstStep(state,won).state;                       // STORY_ONE
+  state=claimFirstStep(state,won).state;                       // FIRST_BATTLE (1-1)
+  assert.deepEqual(firstStepFrame(state,won),frameOf(2,{count:2,met:true}),'the earlier catches are already counted, up to the target');
   state=claimFirstStep(state,won).state;                       // CATCH_TWO
   state=claimFirstStep(state,won).state;                       // JOURNEY_1_3 was already cleared
-  assert.deepEqual(firstStepFrame(state,won),frameOf(3,{count:3,met:true}),'and so is the training');
+  assert.deepEqual(firstStepFrame(state,won),frameOf(4,{count:3,met:true}),'and so is the training');
 });
 
 test('the whole chain: each claim pays once and opens exactly what its goal holds',()=>{
-  assert.deepEqual(FIRST_STEP_GOALS.map(goal=>goal.id),['FIRST_BATTLE','CATCH_TWO','JOURNEY_1_3','TRAIN_THREE','ZONE_ONE','STORY_ONE','TAMER_FIVE','ZONE_TWO','TITLE_ENTRY']);
-  // Every lockable mode has exactly one goal, and every goal after the first battle opens something.
+  assert.deepEqual(FIRST_STEP_GOALS.map(goal=>goal.id),['STORY_ONE','FIRST_BATTLE','CATCH_TWO','JOURNEY_1_3','TRAIN_THREE','ZONE_ONE','STORY_TWO','TAMER_FIVE','ZONE_TWO','TITLE_ENTRY']);
+  // Every lockable mode has exactly one goal, and every goal after Story Chapter 1 opens something. STORY is open from start.
   assert.deepEqual([...FIRST_STEP_GOALS.flatMap(goal=>goal.unlocks)].sort(),[...FIRST_STEP_FEATURES].sort());
   assert.ok(FIRST_STEP_GOALS.slice(1).every(goal=>goal.unlocks.length>0));
   assert.ok(FIRST_STEP_GOALS.every(goal=>Number.isSafeInteger(goal.bits)&&goal.bits>0));
   let state=createFirstSteps();
   assert.deepEqual(firstStepLocks(state).map(lock=>lock.feature),FIRST_STEP_FEATURES,'a new game starts with every one of them shut');
-  assert.deepEqual(firstStepLock(state,'SHOP'),{feature:'SHOP',id:'CATCH_TWO',index:1});
+  assert.deepEqual(firstStepLock(state,'SHOP'),{feature:'SHOP',id:'FIRST_BATTLE',index:1});
   assert.equal(firstStepLock(state,'JOURNEY'),null,'a mode no goal holds is open');
+  assert.equal(firstStepLock(state,'STORY'),null,'story & star map are open from the start');
   const steps=[
-    [{campaignStars:{'1-1':1}},null,[]],
-    [null,s=>recordFirstStep(s,'catch',2),['SHOP']],
-    [{campaignStars:zone(1,3)},null,['GACHA']],
-    [null,s=>recordFirstStep(s,'train',3),['CAGE_LAYOUT','LAND']],
-    [{campaignStars:zone(1)},null,['STORY']],
-    [null,s=>recordFirstStep(s,'story',1),['ARENA']],
-    [{tamerLevel:5},null,['TALENTS','SKILL_CARDS','HUNT_MAP_2']],
+    [{chapter1Seen:true},null,[]],
+    [{campaignStars:{'1-1':1}},null,['SHOP']],
+    [null,s=>recordFirstStep(s,'catch',2),['GACHA']],
+    [{campaignStars:zone(1,3)},null,['CAGE_LAYOUT']],
+    [null,s=>recordFirstStep(s,'train',3),['LAND']],
+    [{campaignStars:zone(1)},null,['ARENA']],
+    [{chapter2Seen:true},null,['TALENTS']],
+    [{tamerLevel:5},null,['SKILL_CARDS','HUNT_MAP_2']],
     [{campaignStars:zone(2)},null,['WORLD_MAP']],
     [null,s=>recordFirstStep(s,'title',1),['CHAMPIONSHIP','SCHEDULE']]
   ];
@@ -91,14 +94,17 @@ test('the whole chain: each claim pays once and opens exactly what its goal hold
   assert.equal(state.index,TOTAL);
 });
 
-test('the story goal reads a chapter ended in this game or one sealed before; a zone needs all six stages',()=>{
+test('the story goals read chapters ended in this game or sealed before; a zone needs all six stages',()=>{
   const at=index=>({version:1,index,counts:ZERO});
-  assert.equal(firstStepFrame(at(5),null).met,false);
-  assert.equal(firstStepFrame(at(5),{storyRead:true}).met,true);
-  assert.equal(firstStepFrame(recordFirstStep(at(5),'story',1),null).met,true);
-  assert.deepEqual([firstStepFrame(at(4),{campaignStars:zone(1,5)}).count,firstStepFrame(at(4),{campaignStars:zone(1,5)}).met],[5,false]);
-  assert.equal(firstStepFrame(at(4),{campaignStars:{...zone(1,5),'1-6':0,'2-1':3}}).count,5,'a lost boss and another zone add nothing');
-  assert.deepEqual([firstStepFrame(at(6),{tamerLevel:3}).count,firstStepFrame(at(6),{tamerLevel:9}).count],[3,5]);
+  assert.equal(firstStepFrame(at(0),null).met,false);
+  assert.equal(firstStepFrame(at(0),{storyRead:true}).met,true);
+  assert.equal(firstStepFrame(recordFirstStep(at(0),'story',1),null).met,true);
+  assert.equal(firstStepFrame(at(6),null).met,false);
+  assert.equal(firstStepFrame(at(6),{chapter2Seen:true}).met,true);
+  assert.equal(firstStepFrame(recordFirstStep(at(6),'story',2),null).met,true);
+  assert.deepEqual([firstStepFrame(at(5),{campaignStars:zone(1,5)}).count,firstStepFrame(at(5),{campaignStars:zone(1,5)}).met],[5,false]);
+  assert.equal(firstStepFrame(at(5),{campaignStars:{...zone(1,5),'1-6':0,'2-1':3}}).count,5,'a lost boss and another zone add nothing');
+  assert.deepEqual([firstStepFrame(at(7),{tamerLevel:3}).count,firstStepFrame(at(7),{tamerLevel:9}).count],[3,5]);
 });
 
 test('an absent slice is an older game: nothing is shown, counted, locked or invented',()=>{
@@ -122,7 +128,7 @@ test('only a game a player started carries the line; it waits out the guided ses
   const {app,storage}=fixture(t);
   await app.newGame({trainerName:'Test',eggName:'Egg'});app.save();
   assert.deepEqual(saved(storage).progression.firstSteps,{version:1,index:0,counts:ZERO});
-  assert.equal(app.getFirstSteps().id,'FIRST_BATTLE','before the guide is offered the ranch may show it');
+  assert.equal(app.getFirstSteps().id,'STORY_ONE','before the guide is offered the ranch may show it');
   app.offerInteractiveTutorial();
   assert.equal(app.getFirstSteps(),null,'the invitation is up');
   await app.chooseInteractiveTutorial(true);
@@ -133,14 +139,14 @@ test('only a game a player started carries the line; it waits out the guided ses
   assert.deepEqual(saved(storage).progression.firstSteps,{version:1,index:0,counts:ZERO});
   await app.dispose();
   const again=fixture(t,storage).app;await again.continueGame();
-  assert.equal(again.getFirstSteps().id,'FIRST_BATTLE');
+  assert.equal(again.getFirstSteps().id,'STORY_ONE');
 });
 
 test('declining the guide still shows the line; a bare harness game and an older save show none',async t=>{
   const declined=fixture(t);
   await declined.app.newGame({trainerName:'Test',eggName:'Egg'});declined.app.offerInteractiveTutorial();
   await declined.app.chooseInteractiveTutorial(false);
-  assert.equal(declined.app.getFirstSteps().id,'FIRST_BATTLE');
+  assert.equal(declined.app.getFirstSteps().id,'STORY_ONE');
   const bare=fixture(t);await bare.app.newGame();bare.app.save();
   assert.equal(bare.app.getFirstSteps(),null);assert.equal('firstSteps' in saved(bare.storage).progression,false);
   // An older save: the same game with the slice taken out.
@@ -177,11 +183,12 @@ test('while every partner is an egg the line asks for the egg: all eight eggs, d
   assert.equal(eggStepFrame(open,[{speciesIndex:3,eggTouches:0,eggPhase:1}]).count,EGG_TAPS,'hatching by itself reads as done');
   assert.deepEqual(state,createFirstSteps(),'the saved line is untouched');
   // Hatched, or somebody else has: the ordinary goal. A ranch that is not read yet changes nothing either.
+  assert.equal('label' in eggStepFrame({...open,label:'Ch. 3'},[{speciesIndex:3,eggTouches:0,eggPhase:0}]),false,'the egg keeps its own words, not the main line\'s');
   assert.equal(eggStepFrame(open,[{speciesIndex:14}]),open);
   assert.equal(eggStepFrame(open,[{speciesIndex:2,eggTouches:0},{speciesIndex:40}]),open);
   assert.equal(eggStepFrame(open,[]),open);assert.equal(eggStepFrame(open,[{creatureId:'x'}]),open);
   assert.equal(eggStepFrame(null,[{speciesIndex:0}]),null);
-  const met=firstStepFrame(state,{campaignStars:{'1-1':3}});
+  const met=firstStepFrame(state,{chapter1Seen:true});
   assert.equal(eggStepFrame(met,[{speciesIndex:0,eggTouches:0}]),met,'a reward that waits is never hidden by an egg');
 });
 

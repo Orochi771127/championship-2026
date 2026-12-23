@@ -34,8 +34,9 @@ const steps=(index,counts={})=>({version:1,index,counts});
 test('a new game: every held mode is shut and says which goal opens it',async t=>{
   const {app}=await started(t);
   assert.deepEqual(app.getFirstStepLocks().map(lock=>lock.feature),FIRST_STEP_FEATURES);
-  assert.deepEqual(app.getFirstStepLock('SHOP'),{feature:'SHOP',id:'CATCH_TWO',index:1});
+  assert.deepEqual(app.getFirstStepLock('SHOP'),{feature:'SHOP',id:'FIRST_BATTLE',index:1});
   assert.equal(app.getFirstStepLock('JOURNEY'),null);
+  assert.equal(app.getFirstStepLock('STORY'),null);
   // The screens stay where they are; nothing throws.
   for(const enter of ['openShop','openCageEdit','openSchedule','openChampionship'])
     assert.equal(app[enter](),CHAMPIONSHIP_SCREENS.RAISING_HOME,enter);
@@ -53,12 +54,12 @@ test('a new game: every held mode is shut and says which goal opens it',async t=
 });
 
 test('a claim pays its Bits and moves the line on in one save; it cannot be taken twice',async t=>{
-  const {app,storage}=await started(t,save=>{save.progression.journey={version:1,campaign:{stars:{'1-1':3}}};});
-  assert.deepEqual([app.getFirstSteps().id,app.getFirstSteps().met],['FIRST_BATTLE',true]);
+  const {app,storage}=await started(t,save=>{save.progression.firstSteps=steps(0,{story:1});});
+  assert.deepEqual([app.getFirstSteps().id,app.getFirstSteps().met],['STORY_ONE',true]);
   const before=app.getShopFrame().bits;
   const receipt=app.claimFirstStep();
   assert.deepEqual({ok:receipt.ok,id:receipt.id,index:receipt.index,bits:receipt.bits,unlocks:[...receipt.unlocks],next:receipt.next.id},
-    {ok:true,id:'FIRST_BATTLE',index:0,bits:300,unlocks:[],next:'CATCH_TWO'});
+    {ok:true,id:'STORY_ONE',index:0,bits:300,unlocks:[],next:'FIRST_BATTLE'});
   assert.equal(app.getShopFrame().bits,before+300);
   // Already on disk: nothing waits for a later save.
   assert.equal(saved(storage).progression.firstSteps.index,1);
@@ -67,14 +68,14 @@ test('a claim pays its Bits and moves the line on in one save; it cannot be take
   assert.equal(app.getShopFrame().bits,before+300);
   await app.dispose();
   const again=open(t,storage).app;await again.continueGame();
-  assert.equal(again.getFirstSteps().id,'CATCH_TWO');assert.equal(again.getShopFrame().bits,before+300);
+  assert.equal(again.getFirstSteps().id,'FIRST_BATTLE');assert.equal(again.getShopFrame().bits,before+300);
 });
 
 test('claiming opens what the goal holds and nothing else',async t=>{
-  const {app}=await started(t,save=>{save.progression.firstSteps=steps(1,{catch:2});});
+  const {app}=await started(t,save=>{save.progression.firstSteps=steps(1);save.progression.journey={version:1,campaign:{stars:{'1-1':3}}};});
   assert.equal(app.openShop(),CHAMPIONSHIP_SCREENS.RAISING_HOME,'met but not claimed: still shut');
   const receipt=app.claimFirstStep();
-  assert.deepEqual([receipt.id,[...receipt.unlocks],receipt.bits],['CATCH_TWO',['SHOP'],500]);
+  assert.deepEqual([receipt.id,[...receipt.unlocks],receipt.bits],['FIRST_BATTLE',['SHOP'],300]);
   assert.equal(app.getFirstStepLock('SHOP'),null);
   assert.deepEqual(app.getFirstStepLocks().map(lock=>lock.feature),FIRST_STEP_FEATURES.filter(feature=>feature!=='SHOP'));
   assert.equal(app.openShop(),CHAMPIONSHIP_SCREENS.SHOP);
@@ -84,22 +85,22 @@ test('claiming opens what the goal holds and nothing else',async t=>{
 
 test('the facts the later goals read come from the live game',async t=>{
   const {app}=await started(t,save=>{
-    save.progression.firstSteps=steps(4);
+    save.progression.firstSteps=steps(5,{story:1});
     save.progression.journey={version:1,campaign:{stars:{...zone(1),...zone(2,2)}}};
   });
   assert.deepEqual([app.getFirstSteps().id,app.getFirstSteps().count,app.getFirstSteps().met],['ZONE_ONE',6,true]);
-  assert.deepEqual([...app.claimFirstStep().unlocks],['STORY']);
-  assert.deepEqual([app.getFirstSteps().id,app.getFirstSteps().met],['STORY_ONE',false]);
-  app.noteStoryRead();
-  assert.equal(app.getFirstSteps().met,true,'a chapter played to its end or skipped');
   assert.deepEqual([...app.claimFirstStep().unlocks],['ARENA']);
+  assert.deepEqual([app.getFirstSteps().id,app.getFirstSteps().met],['STORY_TWO',false]);
+  app.noteStoryRead();
+  assert.equal(app.getFirstSteps().met,true,'chapter 2 played to its end or skipped');
+  assert.deepEqual([...app.claimFirstStep().unlocks],['TALENTS']);
   const tamer=app.getFirstSteps();
   assert.deepEqual([tamer.id,tamer.count,tamer.target,tamer.met],['TAMER_FIVE',app.getTamerTalentFrame().level,5,false]);
 });
 
 test('reaching the tamer level opens the second field only once the goal is claimed',async t=>{
   const {app}=await started(t,save=>{
-    save.progression.firstSteps=steps(6);
+    save.progression.firstSteps=steps(7);
     save.progression.tamerTalents={version:1,level:5,exp:0};
   });
   assert.equal(app.getTamerTalentFrame().level,5);
@@ -108,14 +109,14 @@ test('reaching the tamer level opens the second field only once the goal is clai
   assert.ok(rankOne.every(gate=>gate.state==='LOCKED'),'the rank allows them, the goal still holds them');
   const held=app.getGateAdmission(rankOne[0].gateId);
   assert.deepEqual([held.canConfigure,held.canEnter,held.reason,held.firstStepLock.id],[false,false,'GATE_LOCKED','TAMER_FIVE']);
-  assert.deepEqual([...app.claimFirstStep().unlocks],['TALENTS','SKILL_CARDS','HUNT_MAP_2']);
+  assert.deepEqual([...app.claimFirstStep().unlocks],['SKILL_CARDS','HUNT_MAP_2']);
   assert.ok(app.getGates().filter(gate=>gate.unlockKind===1&&gate.unlockParameter===1).every(gate=>gate.state==='AVAILABLE'));
   assert.equal(app.getGateAdmission(rankOne[0].gateId).canConfigure,true);
   assert.notEqual(app.learnTamerTalent('x').reason,'FIRST_STEP_LOCKED');
 });
 
 test('entering a title match counts toward the last goal, whatever the result',async t=>{
-  const {app,storage}=await started(t,save=>{save.progression.firstSteps=steps(8);});
+  const {app,storage}=await started(t,save=>{save.progression.firstSteps=steps(9);});
   assert.deepEqual([app.getFirstSteps().id,app.getFirstSteps().met],['TITLE_ENTRY',false]);
   // The catalog date of MATCH 00 (the fixture the economy tests use), and its fee.
   app.advanceClock({units:19*1440*400});app.creditBits(150);
@@ -147,7 +148,7 @@ test('an older game, a retired chain and the friends playtest hold nothing shut'
 
   const friends=await started(t,null,{friendsPlaytest:true});
   if(friends.app.isFriendsPlaytest?.()){
-    assert.equal(friends.app.getFirstSteps().id,'FIRST_BATTLE','the line still points the way');
+    assert.equal(friends.app.getFirstSteps().id,'STORY_ONE','the line still points the way');
     assert.deepEqual(friends.app.getFirstStepLocks(),[]);
     assert.equal(friends.app.openShop(),CHAMPIONSHIP_SCREENS.SHOP);
   }
@@ -159,5 +160,20 @@ test('nothing is claimed or counted while the guided session runs',async t=>{
   assert.deepEqual(app.claimFirstStep(),{ok:false,reason:'UNAVAILABLE'});
   assert.equal(app.retireFirstSteps(),false);
   assert.deepEqual(app.getFirstStepLocks(),[],'the session has its own rules');
-  assert.equal(FIRST_STEP_GOALS.length,9);
+  assert.equal(FIRST_STEP_GOALS.length,10);
+});
+
+test('chapter 1 seen on this device but not in the save: the line that shows it as done can also be claimed',async t=>{
+  const {app}=await started(t);
+  const seen={chapter1Seen:true};
+  assert.equal(app.getFirstSteps().met,false,'the save alone knows nothing of it');
+  assert.equal(app.getFirstSteps(seen).met,true);
+  assert.deepEqual(app.claimFirstStep(),{ok:false,reason:'NOT_MET'});
+  const receipt=app.claimFirstStep(seen);
+  assert.equal(receipt.ok,true);
+  assert.equal(receipt.id,'STORY_ONE');
+  assert.equal(app.getFirstSteps(seen).id,'FIRST_BATTLE');
+  const main=fs.readFileSync('src/championship/app/main.js','utf8');
+  assert.match(main,/app\.getFirstSteps\?\.\(\{ chapter1Seen: storyChapterOneSeen\(\) \}\)/);
+  assert.match(main,/app\.claimFirstStep\?\.\(\{ chapter1Seen: storyChapterOneSeen\(\) \}\)/);
 });
