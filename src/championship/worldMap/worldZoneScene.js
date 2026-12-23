@@ -89,8 +89,8 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   const map = await loadHuntThreeMap({
     stage, signal,
     // This mode's bodies and bullets join the hunt map's own scene through the loader's extension point.
-    sceneExtension: ({ THREE, GLTFLoader, DRACOLoader, dracoDecoderPath, scene, map: fieldProjection, manifest: { map: mapKey }, actorLightUniforms, clearGround }) => {
-      layer = createWorldActorLayer({ THREE, scene, map: fieldProjection, light: actorLightUniforms });
+    sceneExtension: ({ THREE, GLTFLoader, DRACOLoader, dracoDecoderPath, scene, feet, map: fieldProjection, manifest: { map: mapKey }, actorLightUniforms, clearGround }) => {
+      layer = createWorldActorLayer({ THREE, scene: feet, lift: feet.position.y, map: fieldProjection, light: actorLightUniforms });
       bullets = createWorldBulletLayer({ THREE, scene, map: fieldProjection });
       // Stall, shrine, spring, chests, warp gates and the beacon are models in the map's own light.
       standing = createWorldEventModels({ THREE, GLTFLoader, DRACOLoader, dracoDecoderPath, scene, map: fieldProjection, mapKey, fieldId, signal, clearGround,

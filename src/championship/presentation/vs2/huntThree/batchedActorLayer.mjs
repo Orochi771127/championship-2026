@@ -30,9 +30,10 @@ function shadowBlob(THREE) {
 
 /**
  * map: the hunt projection of this field (ground, actorVertex, eye). light: the hunt's actor
- * light uniforms for this map, or null. capacity: bodies per atlas page.
+ * light uniforms for this map, or null. capacity: bodies per atlas page. scene: where the layer hangs;
+ * lift: how high that group stands above the walked ground (createHuntFeet).
  */
-export function createBatchedActorLayer({ THREE, scene, map, light = null, capacity = 96 }) {
+export function createBatchedActorLayer({ THREE, scene, map, light = null, capacity = 96, lift = 0 }) {
   const shared = {
     wmEye: { value: new THREE.Vector3(...map.eye) },
     wmDepthBias: { value: 1e-6 },
@@ -153,7 +154,7 @@ export function createBatchedActorLayer({ THREE, scene, map, light = null, capac
         uv.setXY(k, i < 2 ? u0 : u1, i === 0 || i === 3 ? v0 : v1);
         paint.setXYZW(k, tint.r, tint.g, tint.b, alpha);
         // A decal's depth is pulled toward the eye by FLAT_LIFT, or the bumps of the map's ground cut it.
-        foot.setX(k, flat ? groundHeight + FLAT_LIFT : groundHeight); rise.setX(k, groundTint && !flat ? (bottom - dy) / tall : 1);
+        foot.setX(k, groundHeight + (flat ? Math.max(lift, FLAT_LIFT) : lift)); rise.setX(k, groundTint && !flat ? (bottom - dy) / tall : 1);
       }
     },
     end() {

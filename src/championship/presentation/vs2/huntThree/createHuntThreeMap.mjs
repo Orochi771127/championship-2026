@@ -7,7 +7,7 @@ import {loadExternalMapAssets,validateExternalManifest} from './externalMapAsset
 import {withSharedUnpackState} from './sharedGLState.mjs';
 import {fetchVerified} from '../../verifiedFetch.js';
 import {installSharedPass} from './sharedPass.mjs';
-import {installFlatGroundDepthCandidate} from './supportDepth.mjs';
+import {createHuntFeet,installFlatGroundDepthCandidate} from './supportDepth.mjs';
 import {loadAuthoredMapAssets,configureAuthoredLighting} from './authoredMapAssets.mjs';
 import {hd2dLook,applyHd2dLighting,createHd2dPost} from './hd2dLook.mjs';
 import {huntActorFootprint} from './actorFootprint.mjs';
@@ -53,7 +53,8 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
   const actorLight=look?huntActorLight(look.partners??look,{mapKey:manifest.map,night:fieldId.endsWith('_02')}):null;
   const actorLightUniforms=actorLight?createHuntActorLightUniforms(THREE,actorLight,{kc:map.k*map.c,waterTint:huntWaterTint(manifest.map,manifest.kit?.liquid)}):null;
   // Partners touch the ground they stand on: water, ice, grass, sand/snow (groundContact.mjs, Owner 2026-11-25).
-  const groundContact=createHuntGroundContact({THREE,scene,map,mapKey:manifest.map,liquid:manifest.kit?.liquid});
+  const feet=createHuntFeet(THREE,map,manifest);scene.add(feet);           // whatever touches the ground hangs in here (supportDepth.mjs)
+  const groundContact=createHuntGroundContact({THREE,scene:feet,map,mapKey:manifest.map,liquid:manifest.kit?.liquid});
   // Ambient life in the map's own space: snow, fireflies, pollen, embers, dust (ambientLife.mjs).
   const ambientLife=createHuntAmbientLife({THREE,scene,mapKey:manifest.map??'hm02',fieldId,groundHeight:manifest.flatSupport?.height??0});
   const ventSmoke=createHuntVents({THREE,scene,vents:manifest.kit?.vents??[],at:(x,y,h)=>{const foot=map.ground(x,y,0);return [foot[0],h*PART_PX/map.k,foot[2]];},unit:PART_PX/map.k,night:fieldId.endsWith('_02')});
@@ -217,7 +218,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
     }});
     // A caller may add its own objects to this scene (the world map mode's bodies, 2026-11-30).
     // The hunt passes none, so nothing here runs for it; whatever is added is the caller's to dispose.
-    if(typeof sceneExtension==='function')extension=sceneExtension({THREE,GLTFLoader,DRACOLoader,dracoDecoderPath,scene,map,sun,manifest,fieldId,actorLightUniforms,clearGround:kit?.clear??null});
+    if(typeof sceneExtension==='function')extension=sceneExtension({THREE,GLTFLoader,DRACOLoader,dracoDecoderPath,scene,feet,map,sun,manifest,fieldId,actorLightUniforms,clearGround:kit?.clear??null});
     if(extension?.castsShadows)shadowWindow?.everyFrame();
   } catch(error){fail(error);return null;}
   // Dust puffs (huntActorMotion.js records: world x/y, age) as soft decals on the ground under
@@ -238,7 +239,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
         geometry.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(12),3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,0,0,1,0,1,1],2));
         mesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({map:dustTexture,color:0xe6dcc4,transparent:true,depthTest:true,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,
           polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));
-        mesh.renderOrder=-0.5;mesh.frustumCulled=false;dustMeshes.push(mesh);scene.add(mesh);
+        mesh.renderOrder=-0.5;mesh.frustumCulled=false;dustMeshes.push(mesh);feet.add(mesh);
       }
       let height=manifest.flatSupport?.height??0,best=Infinity;
       for(const {wild,support} of records){const d=Math.hypot(wild.worldX-puff.x,wild.worldY-puff.y);if(d<best){best=d;height=support.groundHeight;}}
@@ -360,7 +361,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
         kit?.wind.setPassers(records.filter(r=>!r.support.offscreen&&!r.hidden).map(({wild})=>{const p=map.ground(wild.worldX,wild.worldY,0);return [p[0],p[2]];}));
         // Prints in the sand of everybody whose feet are on the ground, all alike.
         if(kit?.sand){for(const r of records)if(!r.support.offscreen&&!r.hidden&&!((r.wild.worldZ??0)>1)&&Math.max(r.quad[0][1],r.quad[1][1],r.quad[2][1],r.quad[3][1])>-3)kit.sand.walk(r.wild.wildId,r.wild.worldX,r.wild.worldY,Math.abs(r.quad[2][0]-r.quad[0][0]));kit.sand.settle();}
-        if(!wildBatch&&records.some(r=>r.batched))wildBatch=createBatchedActorLayer({THREE,scene,map,light:actorLightUniforms,capacity:40});
+        if(!wildBatch&&records.some(r=>r.batched))wildBatch=createBatchedActorLayer({THREE,scene:feet,lift:feet.position.y,map,light:actorLightUniforms,capacity:40});
         wildBatch?.begin();
         for(const r of [...records].filter(r=>r.batched).sort((a,b)=>a.wild.worldY-b.wild.worldY))drawBatched(r);
         wildBatch?.end();
@@ -368,13 +369,13 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
           live.add(wild.wildId);let actor=actors.get(wild.wildId);
           if(support.offscreen||batched){if(actor)hideActor(actor);groundContact.hide(wild.wildId);hide(sprite);hide(node.body);hide(node.contactShadow);hide(node.instinctAura);if(batched&&next.selectedWildId!==wild.wildId)hide(node.ring);continue;}
           if(!actor){const geometry=new THREE.BufferGeometry();geometry.setIndex([0,1,2,0,2,3]);geometry.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(12),3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,0,0,1,0,1,1],2));
-            const material=new THREE.MeshBasicMaterial({alphaTest:0,transparent:true,depthTest:true,depthWrite:true,side:THREE.DoubleSide,forceSinglePass:true});installFlatGroundDepthCandidate(material,{THREE,groundHeight:support.groundHeight,eyeDirection:map.eye});if(actorLightUniforms)installHuntActorLight(material,actorLightUniforms);
-            actor=new THREE.Mesh(geometry,material);actor.userData.supportHeight=support.groundHeight;actors.set(wild.wildId,actor);scene.add(actor);}
+            const material=new THREE.MeshBasicMaterial({alphaTest:0,transparent:true,depthTest:true,depthWrite:true,side:THREE.DoubleSide,forceSinglePass:true});installFlatGroundDepthCandidate(material,{THREE,groundHeight:support.groundHeight+feet.position.y,eyeDirection:map.eye});if(actorLightUniforms)installHuntActorLight(material,actorLightUniforms);
+            actor=new THREE.Mesh(geometry,material);actor.userData.supportHeight=support.groundHeight;actors.set(wild.wildId,actor);feet.add(actor);}
           const t=sprite.texture,p=actor.geometry.attributes.position;
           // A fleeing partner leans into its run (the Pixi node cannot skew, so the lean is applied here).
           const lean=Number.isFinite(node.motionLean)?node.motionLean:0,points=[];
           quad.forEach(([dx,dy],i)=>{const v=map.actorVertex({worldX:wild.worldX,worldY:wild.worldY,worldZ:wild.worldZ??0,supportOffsetY:0,groundHeight:support.groundHeight},dx-dy*lean,dy);points.push(v);p.setXYZ(i,...v);});
-          if(actor.userData.supportHeight!==support.groundHeight){installFlatGroundDepthCandidate(actor.material,{THREE,groundHeight:support.groundHeight,eyeDirection:map.eye});if(actorLightUniforms)installHuntActorLight(actor.material,actorLightUniforms);actor.userData.supportHeight=support.groundHeight;}
+          if(actor.userData.supportHeight!==support.groundHeight){installFlatGroundDepthCandidate(actor.material,{THREE,groundHeight:support.groundHeight+feet.position.y,eyeDirection:map.eye});if(actorLightUniforms)installHuntActorLight(actor.material,actorLightUniforms);actor.userData.supportHeight=support.groundHeight;}
           p.needsUpdate=true;actor.geometry.computeBoundingSphere();if(!actor.material.map)actor.material.needsUpdate=true;actor.material.map=textures.get(t);actor.material.opacity=opacity;actor.material.color.set(sprite.tint??0xffffff);actor.visible=sprite.visible&&node.visible&&!support.offscreen;
           const ellipses=node.threeContactEllipses;
           if(!Array.isArray(ellipses))throw new Error('HM02_EXISTING_SHADOW_BINDING_REQUIRED');
@@ -383,7 +384,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
           // Layer 1: a feathered contact shadow around the measured soles.
           let shadow=actor.userData.shadow;
           if(!shadow){shadow=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0x02070a,vertexColors:true,transparent:true,opacity:HUNT_ACTOR_SHADOW.contactOpacity,depthTest:true,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-3}));
-            shadow.renderOrder=-1;actor.userData.shadow=shadow;scene.add(shadow);}
+            shadow.renderOrder=-1;actor.userData.shadow=shadow;feet.add(shadow);}
           // Grounding (HUNT_GROUNDING_20261110): the body stands behind its nearest foot, so the contact
           // shadow and any aura sit on the measured footprint, not on the foot point. The five pixel-measured
           // sole profiles keep their own ellipses.
@@ -401,7 +402,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
           // Layer 1b: the dark core where the feet meet the ground (HUNT_GROUNDING_20261110).
           let core=actor.userData.core;
           if(!core){core=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0x02070a,vertexColors:true,transparent:true,opacity:HUNT_ACTOR_SHADOW.coreOpacity,depthTest:true,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));
-            core.renderOrder=-0.9;actor.userData.core=core;scene.add(core);}
+            core.renderOrder=-0.9;actor.userData.core=core;feet.add(core);}
           if(footprint&&!measured){
             const feet=Math.max(...quad.map(q=>q[1]),0),cx=footprint.radiusX*HUNT_ACTOR_SHADOW.coreScaleX*motionScale,cy=footprint.radiusY*HUNT_ACTOR_SHADOW.coreScaleY*motionScale;
             const tight=huntSoftContactVertices({x:footprint.x,y:feet-cy*0.55,radiusX:cx,radiusY:cy},(x,y)=>map.ground(wild.worldX+x,wild.worldY+y,support.groundHeight+.0025));
@@ -416,7 +417,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
           // Layer 2: the current frame cast along the map's sun, like its props.
           let cast=actor.userData.cast;
           if(!cast){const geometry=new THREE.BufferGeometry();geometry.setIndex([0,1,2,0,2,3]);geometry.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,0,0,1,0,1,1],2));
-            cast=new THREE.Mesh(geometry,createHuntCastShadowMaterial(THREE));cast.renderOrder=-2;actor.userData.cast=cast;scene.add(cast);}
+            cast=new THREE.Mesh(geometry,createHuntCastShadowMaterial(THREE));cast.renderOrder=-2;actor.userData.cast=cast;feet.add(cast);}
           writeAttributes(cast,{position:[huntCastShadowVertices(points,map.ground(wild.worldX,wild.worldY,support.groundHeight),support.groundHeight,huntCastShadowReach(sun)),3]});
           if(!cast.material.map)cast.material.needsUpdate=true;cast.material.map=actor.material.map;
           cast.material.opacity=(fieldId.endsWith('_02')?HUNT_ACTOR_SHADOW.castNightOpacity:HUNT_ACTOR_SHADOW.castOpacity)*fade;
@@ -434,7 +435,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
           // the 3D ground layers replace it. The gold ring of a tethered partner stays (HUNT_GROUNDING_20261110).
           if(next.selectedWildId!==wild.wildId)hide(node.ring);
         }
-        for(const [id,a]of actors)if(!live.has(id)){groundContact.remove(id);scene.remove(a);for(const layer of [a.userData.shadow,a.userData.core,a.userData.cast])if(layer){scene.remove(layer);layer.geometry.dispose();layer.material.dispose();}a.geometry.dispose();a.material.dispose();actors.delete(id);}
+        for(const [id,a]of actors)if(!live.has(id)){groundContact.remove(id);feet.remove(a);for(const layer of [a.userData.shadow,a.userData.core,a.userData.cast])if(layer){feet.remove(layer);layer.geometry.dispose();layer.material.dispose();}a.geometry.dispose();a.material.dispose();actors.delete(id);}
         for(const n of backgroundNodes)hide(n);
         if(dust?.graphic&&Array.isArray(dust.puffs)){hide(dust.graphic);syncDust(dust.puffs,records);}
         // Keep native UI/rings/stamina/tools and pointer mapping on existing Pixi.

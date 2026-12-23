@@ -10,6 +10,20 @@ export function flatGroundRayPoint(map,point,height){
   const t=(height-point[1])/map.s;
   return [point[0],height,point[2]+map.c*t];
 }
+/**
+ * How far (units of height) feet and flat marks are drawn above the walked plane of a remade map: over paving stones, rails,
+ * bridge decks and rolling ground. Measured on walkable tiles: paving .05, decks .10, the marsh's hummocks .195.
+ */
+export const HUNT_FOOTING=0.2;
+/**
+ * The group in which feet, shadows, rings and prints hang. It is moved along the line of sight, so nothing moves on the
+ * screen; only what is lower than HUNT_FOOTING no longer covers them. Walls, trees and rocks still do. Older maps: 0.
+ */
+export function createHuntFeet(THREE,map,manifest){
+  const feet=new THREE.Group(),lift=manifest?.kit?HUNT_FOOTING:0;feet.name='hunt-feet';
+  feet.position.set(map.eye[0]*lift/map.eye[1],lift,map.eye[2]*lift/map.eye[1]);feet.updateMatrixWorld(true);
+  return feet;
+}
 export function installFlatGroundDepthCandidate(material,{THREE,groundHeight,elevationDegrees=55,eyeDirection=null,depthBias=1e-6}){
   if(!Number.isFinite(groundHeight)||(!eyeDirection&&elevationDegrees!==55))throw new Error('EXACT_FLAT_SUPPORT_REQUIRED');
   const angle=elevationDegrees*Math.PI/180;

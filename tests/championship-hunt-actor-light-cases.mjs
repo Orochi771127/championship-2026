@@ -5,8 +5,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 import { HD2D_LOOKS, hd2dLook } from "../src/championship/presentation/vs2/huntThree/hd2dLook.mjs";
+import { projectionForManifest } from "../src/championship/presentation/vs2/huntThree/projection.mjs";
+import { MAPS } from "../src/championship/presentation/vs2/huntThree/manifestBindings.mjs";
 import { huntActorLight, createHuntActorLightUniforms, installHuntActorLight, huntRimDirection } from "../src/championship/presentation/vs2/huntThree/actorLight.mjs";
-import { installFlatGroundDepthCandidate } from "../src/championship/presentation/vs2/huntThree/supportDepth.mjs";
+import { installFlatGroundDepthCandidate, createHuntFeet, HUNT_FOOTING } from "../src/championship/presentation/vs2/huntThree/supportDepth.mjs";
 
 const luma = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 
@@ -84,4 +86,19 @@ test("rim direction follows the sun in screen space", () => {
   const [x, y] = huntRimDirection(camera, [-30, 65, 40]);
   assert.ok(x < 0 && y > 0, `sun at upper left gives (${x}, ${y})`);
   assert.ok(Math.abs(Math.hypot(x, y) - 1) < 1e-9);
+});
+
+test("feet and flat marks of a remade map hang above paving and rails, at the same place on the screen; older maps stay as they were", async () => {
+  const fs = await import("node:fs"), seen = { kit: 0, old: 0 };
+  for (const [key, { directory, manifest: { file } }] of Object.entries(MAPS)) {
+    const manifest = JSON.parse(fs.readFileSync(directory + file, "utf8")), map = projectionForManifest(manifest), feet = createHuntFeet(THREE, map, manifest);
+    if (!manifest.kit) { assert.deepEqual(feet.position.toArray(), [0, 0, 0], key); seen.old++; continue; }
+    seen.kit++; assert.equal(feet.position.y, HUNT_FOOTING, key);
+    for (const [x, y] of [[40, 90], [1440, 1440], [2800, 610]]) {
+      const at = map.ground(x, y, 0.002), lifted = new THREE.Vector3(...at).applyMatrix4(feet.matrixWorld), before = map.screen(at), after = map.screen(lifted.toArray());
+      assert.ok(Math.hypot(before[0] - after[0], before[1] - after[1]) < 1e-6, `${key}: nothing moves on the screen`);
+      assert.ok(lifted.y > 0.195 && lifted.y < 0.25, `${key}: over stones, decks and hummocks, below any wall`);
+    }
+  }
+  assert.ok(seen.kit >= 7, "the remade maps are really looked at");
 });
