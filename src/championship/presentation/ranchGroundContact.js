@@ -154,8 +154,9 @@ export function createRanchGroundContact({THREE,scene,right,facing,view}){
         ring.material.color.setHex(wades.ring);
         const t=still?(i/rs.length):((now/RANCH_GROUND_CONTACT.ripplePeriodMs)+e.phase+i/rs.length)%1;
         const r=RANCH_GROUND_CONTACT.rippleRadiusPx*(0.55+1.1*t)*Math.max(0.8,bodyWidth/24);
-        // Round the body where it leaves the water: round the feet below the line they show under the partner.
-        setQuad(ring,flat(foot.x+lowerX,foot.y-ranchWaterlinePx(bodyHeight),r,r,groundHeight+0.008));
+        // Round the body where it leaves the water, at the height of the water: round the feet they show under the
+        // partner, and further back on the ground the body would hide their near half.
+        setQuad(ring,flat(foot.x+lowerX,foot.y,r,r,groundHeight+0.008+ranchWaterlinePx(bodyHeight)/16/view.cos));
         ring.material.opacity=RANCH_GROUND_CONTACT.rippleOpacity*(1-t);
       });
       if(kind==='grass'||e.tuft){

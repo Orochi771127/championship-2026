@@ -9,7 +9,7 @@ import {RANCH_GROUND_CONTACT,cageGroundGrid,createRanchEquipmentCutaway,stepScen
   from '../src/championship/presentation/ranchGroundContact.js';
 import {attachRanchActorLight,createRanchActorLightState} from '../src/championship/presentation/ranchActorLight.js';
 import {getRaisingFootprintShadow} from '../src/championship/presentation/intRh2/raisingFootprintShadow.js';
-import {ranchViewProjection,ranchWorldToNative} from '../src/championship/presentation/ranchThreeCoordinates.js';
+import {ranchNativeToWorld,ranchViewProjection,ranchWorldToNative} from '../src/championship/presentation/ranchThreeCoordinates.js';
 
 const source=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
@@ -79,10 +79,13 @@ test('water rings, grass blades and prints; nothing off the ground; all released
   // The rings stand round the body on its waterline, over the measured lower body, not round the feet under it.
   contact.begin();contact.update('a',{...base,kind:'water',bodyHeight:30,lowerX:3});contact.end();
   const rings=scene.children.filter(o=>o.visible&&o.renderOrder===2);assert.equal(rings.length,2);
+  const view=ranchViewProjection(40),rise=p=>16*(p.x*view.up[0]+p.y*view.up[1]+p.z*view.up[2]),feet=rise(ranchNativeToWorld(100,80,0));
   for(const ring of rings){
-    const p=ring.geometry.attributes.position,at=[0,1,2,3].map(i=>ranchWorldToNative({x:p.getX(i),y:0,z:p.getZ(i)}));
-    const x=at.reduce((n,v)=>n+v.x,0)/4,y=at.reduce((n,v)=>n+v.y,0)/4;
-    assert.ok(Math.abs(x-103)<0.01&&Math.abs(y-(80-ranchWaterlinePx(30)))<0.01,`ring at ${x}, ${y}`);
+    const p=ring.geometry.attributes.position,at=axis=>[0,1,2,3].reduce((n,i)=>n+p.getComponent(i,axis),0)/4,middle={x:at(0),y:at(1),z:at(2)};
+    // Drawn on the line in the ranch's own view (0.1 px is the hair the ring lies over the water) ...
+    assert.ok(Math.abs(rise(middle)-feet-ranchWaterlinePx(30))<0.15,`ring ${rise(middle)-feet} px over the feet`);
+    // ... and not further back than the feet, or the opaque body hides the ring's near half.
+    const ground=ranchWorldToNative({...middle,y:0});assert.ok(Math.abs(ground.x-103)<0.01&&Math.abs(ground.y-80)<0.01,`ring at ${ground.x}, ${ground.y}`);
   }
   // A partner that left loses its layers; dispose leaves nothing in the scene.
   contact.begin();contact.update('a',{...base,kind:'water'});contact.end(new Set(['a']));
