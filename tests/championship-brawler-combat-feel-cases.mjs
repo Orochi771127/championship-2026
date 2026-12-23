@@ -23,6 +23,16 @@ import {
 } from "../src/championship/modes/dataArena/dataArenaCombatFeel.js";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
 import { createDataArenaCamera } from "../src/championship/presentation/dataArena/dataArenaCamera.js";
+import {
+  CHOREOGRAPHY_ARCHETYPES,
+  BODY_MOTION_STYLES,
+  resolveBodyMotionStyle,
+  resolveMoveChoreographyArchetype,
+  samplePbMoveChoreography
+} from "../src/championship/presentation/dataArena/dataArenaMoveChoreography.js";
+import rosterFile from "../src/data/championship/data-arena-relay-roster.v1.json" with { type: "json" };
+import reviewedSelection from "../src/data/championship/reviewed-animation-selection.v1.json" with { type: "json" };
+import fs from "node:fs";
 
 function startRelayFight(opts = {}) {
   const sim = createDataArenaSimulation({
@@ -274,5 +284,57 @@ test("perceptual screen shake guarantees readable non-zero trauma across all 326
   assert.ok(brawlerHitShake(0, { finisher: true }) >= 0.72);
   assert.ok(brawlerHitShake(0.3, { medium: true }) > 0.30, "median pb.shake=0.3 no longer collapses sub-pixel");
   assert.ok(brawlerHitShake(1.4, { heavy: true }) > brawlerHitShake(0.3, { medium: true }));
+});
+
+test("326-move x 192-partner sprite-action choreography covers every move and maps exclusively to real chibi-pixel clips", () => {
+  const revById = new Map(reviewedSelection.characters.map((c) => [c.speciesId, c]));
+  const sampleClips = JSON.parse(fs.readFileSync(revById.get("species-212").path, "utf8")).clips;
+  const availablePoses = new Set(sampleClips.filter((c) => c.mode === "arena").map((c) => c.action));
+  for (const p of ["charge", "melee", "ranged", "special"]) assert.ok(availablePoses.has(p), `clip table has ${p}`);
+
+  for (const row of rosterFile.entries) {
+    const sid = `species-${String(row.speciesIndex).padStart(3, "0")}`;
+    assert.ok(revById.has(sid), `${sid} has chibi-pixel arena clip sheet`);
+    assert.ok(BODY_MOTION_STYLES.includes(resolveBodyMotionStyle(sid)), sid);
+  }
+  assert.equal(resolveBodyMotionStyle("species-212"), "CANNON");
+  assert.equal(resolveBodyMotionStyle("species-100"), "WEAPON");
+  assert.equal(resolveBodyMotionStyle("species-110"), "WINGED");
+  assert.equal(resolveBodyMotionStyle("species-048"), "CUTE");
+  assert.equal(resolveBodyMotionStyle("species-115"), "HEAVY");
+  assert.equal(resolveBodyMotionStyle("species-061"), "QUADRUPED");
+
+  for (const mv of PB324_MOVES) {
+    assert.ok(CHOREOGRAPHY_ARCHETYPES.includes(resolveMoveChoreographyArchetype(mv.id, { move: mv })), mv.id);
+    const body = { facing: 1, cast: { angle: 0 } };
+    const wu = samplePbMoveChoreography({
+      action: { id: 1, moveId: mv.id, startedAt: 1.0, windup: 0.25, recovery: 0.30, releasedAt: null, ultimate: mv.ultimate },
+      body, time: 1.15, speciesId: "species-212"
+    });
+    assert.ok(wu?.frontGesture && availablePoses.has(wu.frontGesture.pose), `${mv.id} windup ${wu?.frontGesture?.pose}`);
+    assert.ok(wu.frontGesture.phase >= 0 && wu.frontGesture.phase <= 1);
+    const rel = samplePbMoveChoreography({
+      action: { id: 1, moveId: mv.id, startedAt: 1.0, windup: 0.25, recovery: 0.30, releasedAt: 1.25, ultimate: mv.ultimate },
+      body, time: 1.38, speciesId: "species-212"
+    });
+    assert.ok(rel?.frontGesture && ["melee", "ranged", "special"].includes(rel.frontGesture.pose), `${mv.id} release ${rel?.frontGesture?.pose}`);
+    assert.ok(rel.frontGesture.phase >= 0 && rel.frontGesture.phase <= 1);
+    assert.ok(Object.values(rel.motion).every(Number.isFinite), `${mv.id} finite motion`);
+  }
+
+  // 冰砲狼 (#212) firing pb-325 (冰全彈發射) unlocks from stationaryPose idle freeze and recoils rhythmically
+  const salvoWu = samplePbMoveChoreography({
+    action: { id: 7, moveId: "pb-325", startedAt: 2.0, windup: 0.25, recovery: 0.35, releasedAt: null },
+    body: { facing: 1, cast: { angle: 0 } }, time: 2.15, speciesId: "species-212",
+    stagedCue: { stationaryPose: true }
+  });
+  const salvoWave = samplePbMoveChoreography({
+    action: { id: 7, moveId: "pb-325", startedAt: 2.0, windup: 0.25, recovery: 0.35, releasedAt: 2.25 },
+    body: { facing: 1, cast: { angle: 0 } }, time: 2.27, speciesId: "species-212",
+    stagedCue: { stationaryPose: true }
+  });
+  assert.equal(salvoWu.frontGesture.pose, "charge");
+  assert.equal(salvoWave.frontGesture.pose, "ranged");
+  assert.ok(salvoWave.motion.dx < 0, "cannon salvo recoils backward along -aim");
 });
 

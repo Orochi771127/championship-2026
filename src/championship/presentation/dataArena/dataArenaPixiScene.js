@@ -1,5 +1,6 @@
 import { brawlerHitShake } from '../../modes/dataArena/dataArenaCombatFeel.js';
 import { projectSpeciesLaunchPoint, projectSpeciesSalvoMuzzles } from './dataArenaLaunchAnchors.js';
+import { samplePbMoveChoreography, UNLOCKED_STATIONARY_MOVES } from './dataArenaMoveChoreography.js';
 import { lampField, lampGesture, lampFrame, lampFlash, rescuePose, darkHit } from './dataArenaBossLamp.js';
 import { spearField, spearGesture, farHit } from './dataArenaBossSpear.js';
 // Data Arena -- the PixiJS scene on the one Championship stage.
@@ -857,6 +858,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           : state.gameMode === 'RELAY' ? sampleDataArenaRelayAction({ animation: attackAnimation, action: body.action, time: state.time,
               tickRateHz: bundle?.runtime.timing?.tickRateHz ?? 60, releaseSlot: relayProfile?.releaseSlot ?? 1, reducedMotion }) : action.sample(state.time);
         this.setSequence(motion?.sequenceId ?? seq, motion?.id ?? null);
+        let pbChoreo = null;
         let nativeDraw = !reviewedArena;
         if(reviewedArena){
           // 3v3 trial: the move names its pose (melee / ranged / special) and a beam holds the firing key.
@@ -867,7 +869,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             const refPlan=event.moveId&&(stagedCue||state.relayRules==='pb')?relayAnimPlan(event.moveId,event.type==='ULT_CAST'||event.ultimate===true):null;
             const plan=refPlan&&stagedCue?.pose?{...refPlan,...stagedCue.pose}:refPlan;
             // A charge loop only reads when the windup is long enough to see it (>= 0.2 s); shorter windups keep the clip's own lead-in.
-            if (stagedCue?.stationaryPose && event.type !== 'CAST_INTERRUPTED') {
+            if (stagedCue?.stationaryPose && !UNLOCKED_STATIONARY_MOVES.has(event.moveId) && event.type !== 'CAST_INTERRUPTED') {
               reviewedArena.observe({type:'CAST_INTERRUPTED',actionId:event.actionId});
             } else reviewedArena.observe(plan?{...event,pose:plan.release,windupPose:(event.windup??0)>=0.2?plan.windup:null}:event);
           }
@@ -965,6 +967,24 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             const breath=clamp((fall.age/fallRate-1.03)/.98,0,1);
             frontGesture={actionId:fall.serial,pose:'idle',direction:reviewedDirection(other.x-body.x,other.y-body.y),
               phase:reducedMotion ? 0 : Math.sin(Math.PI*breath)**2};
+          }
+          // 326-Move x 192-Partner Sprite-Action Choreography (Owner 2026-12-23):
+          // Synchronizes every partner's 8-dir hand-drawn clips (charge/melee/ranged/special)
+          // 1:1 with combat beats via frontGesture, matching the Chapter Boss polish without
+          // overriding bosses or bespoke hand-authored gestures (clap/beckon/carry/aim).
+          if (!boss && !frontGesture && !interrupted && state.gameMode === 'RELAY' && state.relayRules === 'pb'
+              && body.hp > 0 && seq !== DATA_ARENA_SEQUENCES.HIT && seq !== DATA_ARENA_SEQUENCES.DOWN && seq !== DATA_ARENA_SEQUENCES.WIN
+              && body.action?.moveId) {
+            pbChoreo = samplePbMoveChoreography({
+              action: body.action,
+              body,
+              time: state.time,
+              speciesId: member?.speciesId,
+              stagedCue: pbActorBody(body.action.moveId),
+              comboBeat: comboBeats.get(body.id) ?? null,
+              reducedMotion
+            });
+            if (pbChoreo?.frontGesture) frontGesture = pbChoreo.frontGesture;
           }
           // Hold the original hurt and kneeling cels before handing off to
           // the terminal faint clip. This is a playback input only.
@@ -1075,7 +1095,18 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         // A move staged one at a time (PB_MOVE_BY_MOVE_20261127) acts with its own body cues below instead.
         const staged = body.action?.moveId ? pbActorBody(body.action.moveId) : null;
         if (body._clones) for (const c of body._clones) c.visible = false;
-        if (motion && !reducedMotion && !staged) {
+        if (pbChoreo?.motion && !reducedMotion) {
+          const cm = pbChoreo.motion;
+          if (!staged?.skyDrop && !contactHolds.has(body.id)) {
+            sprite.x += cm.dx;
+            sprite.y += cm.dy;
+            if (cm.lift) { actionHop += cm.lift; sprite.y -= cm.lift; }
+          }
+          sprite.scale.x *= cm.scaleX;
+          sprite.scale.y *= cm.scaleY;
+          actionTilt += cm.tilt;
+        }
+        if (motion && !reducedMotion && !staged && !pbChoreo) {
           const authoredPose = Boolean(motion.preserveAuthoredPose);
           const poseGain = authoredPose ? 0.5 : 1;
           const a = body.action;
