@@ -4,6 +4,8 @@ import test from 'node:test';
 import { createDataArenaGroundMarks, createGroundMarkField, groundBlow, GROUND_BOX, GROUND_CHANNELS } from '../src/championship/presentation/dataArena/dataArenaGroundMarks.js';
 import { groundRuleOf } from '../src/championship/presentation/dataArena/dataArenaGroundMoves.js';
 import { MOVE_FX_SIZES } from '../src/championship/presentation/dataArena/dataArenaGroundSizes.js';
+import { createDataArenaGrid } from '../src/championship/modes/dataArena/dataArenaGrid.js';
+import { relayBattleMap } from '../src/championship/modes/dataArena/dataArenaRelayMaps.js';
 import { PB324_BY_ID } from '../src/championship/modes/dataArena/dataArenaPb324Catalog.js';
 
 const at = (marks, x, y, look) => marks.data[(Math.floor((y - GROUND_BOX.y) / GROUND_BOX.height * marks.rows) * marks.cols + Math.floor((x - GROUND_BOX.x) / GROUND_BOX.width * marks.cols)) * 4 + GROUND_CHANNELS[look]];
@@ -129,6 +131,12 @@ test('a 3v3 field loads no picture of a state its rules never reach', () => {
   // Natural ice only opens and lava only cools under the rules of the automatic battle.
   const sim = fs.readFileSync(new URL('../src/championship/modes/dataArena/dataArenaSimulation.js', import.meta.url), 'utf8');
   assert.doesNotMatch(sim, /heatIceAt|coolLavaAt|\.coolAt\(/);
+  // Fire does reach the ice of a 3v3 (meltAt): the polar field's own ice stays whole.
+  const grid = createDataArenaGrid({ map: relayBattleMap('field_bm05_01') }), own = [...grid.naturalIce.keys()].filter(i => grid.naturalIce[i]);
+  assert.ok(own.length > 100);
+  for (const i of own) for (let k = 0; k < 40; k++) grid.meltAt((i % grid.cols + .5) * grid.cell, (Math.floor(i / grid.cols) + .5) * grid.cell, 5, []);
+  for (let k = 0; k < 600; k++) grid.step?.(1 / 60, []);
+  assert.equal(own.filter(i => !(grid.ice[i] > 1)).length, 0);
   const art = fs.readFileSync(new URL('../src/championship/presentation/dataArena/dataArenaRelayMapArt.js', import.meta.url), 'utf8');
   assert.match(art, /\{waterMask,caustics,iceStates,lavaStates,\.\.\.ambient\}=art\.field\.ambient/);
 });

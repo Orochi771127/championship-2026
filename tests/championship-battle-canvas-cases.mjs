@@ -48,6 +48,8 @@ test('every wired canvas matches its own record and stays small enough for a pho
   // Every live arena (battle-original.v1.json) has its canvas (Owner 2026-11-15: 「把所有地圖都畫得更寬」).
   const live = JSON.parse(fs.readFileSync(new URL('../assets/production/public-runtime/metadata/battle-original.v1.json', import.meta.url), 'utf8')).fields.map(f => f.fieldId);
   assert.deepEqual([...ids].sort(), [...live].sort());
+  const manifest = JSON.parse(fs.readFileSync(new URL('../assets/production/battle/arena-r4/manifest.json', import.meta.url), 'utf8'));
+  assert.deepEqual([manifest.rights.status, manifest.rights.romDerivedPixels], ['PROJECT_ORIGINAL', false]);
   for (const id of ids) {
     // ARENA_R4 (Owner 2026-12-23): all eleven fields modelled again; the play area is cut out of the same picture.
     const record = BATTLE_FIELD_CANVASES[id], root = `assets/production/battle/arena-r4/${id.slice(6, 10)}`, bytes = fs.readFileSync(new URL(`../${root}/canvas.webp`, import.meta.url));
@@ -56,7 +58,10 @@ test('every wired canvas matches its own record and stays small enough for a pho
     assert.deepEqual([record.widthPx, record.heightPx, record.offsetX, record.offsetY], [3456, 2240, 896, 576], id);
     assert.deepEqual(webpSize(bytes), [3456, 2240], `${id} size`);
     assert.deepEqual(webpSize(fs.readFileSync(new URL(`../${root}/base.webp`, import.meta.url))), [1664, 1088], `${id} play area`);
-    assert.ok(bytes.length <= 1_600_000, `${id} picture ${bytes.length} bytes`);
+    assert.ok(bytes.length <= 1_300_000, `${id} picture ${bytes.length} bytes`);
+    const field = manifest.fields.find(f => f.fieldId === id);
+    assert.equal(field.frames[0].src, `${root}/base.webp`, `${id} play area`);
+    assert.deepEqual([field.worldWidthPx, field.worldHeightPx], [1664, 1088], `${id} play area`);
     for (const kind of ['seaMask', 'waterMask', 'lavaMask']) if (record[kind]) assert.ok(fs.existsSync(new URL(`../${record[kind]}`, import.meta.url)), `${id} ${kind}`);
   }
 });

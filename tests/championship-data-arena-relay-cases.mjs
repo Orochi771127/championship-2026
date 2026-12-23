@@ -255,3 +255,17 @@ test('walking along the sloped far or near edge never stops at a step of the bor
     assert.ok(side * (p.x - from) > 300, `${where}: came ${Math.round(side * (p.x - from))} px`);
   }
 });
+test('a stick that also presses into the sloped edge never makes the partner tremble at a step', () => {
+  for (const [relayArenaId, x, y, a] of [['field_bm10_01', 205, 1448, 2.154], ['field_bm06_01', 1025, 1133, 1.056]]) {
+    const sim = createDataArenaSimulation({ mode:'RELAY', moveSystem:'v2', relayRules:'pb', controlMode:'MANUAL', portrait:true, relayArenaId, seed:3,
+      partnerId:'relay-species-087', relayReserveId:'relay-species-096', relayThirdId:'relay-species-106' });
+    const s = sim.getState(), p = s.player, r = s.rivals[0]; s.reviewPuppetRivals = true; run(sim, 2.4);
+    p.x = x; p.y = y; p.vx = p.vy = p.kbx = p.kby = 0; let turns = 0, ux = 0, uy = 0;
+    for (let i = 0; i < 600; i++) {
+      p.hp = p.maxHp; r.hp = r.maxHp; r.x = 672; r.y = 960; s.relay.energy = 0; const px = p.x, py = p.y;
+      sim.step({ moveX:Math.cos(a), moveY:Math.sin(a) }); sim.drainEvents();
+      const vx = p.x - px, vy = p.y - py; if (vx * ux + vy * uy < -1e-4) turns++; ux = vx; uy = vy;
+    }
+    assert.ok(turns <= 10, `${relayArenaId}: turned round ${turns} times in 10 s`);
+  }
+});

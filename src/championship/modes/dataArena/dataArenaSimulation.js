@@ -905,15 +905,19 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   /**
    * The far and near edges of a 3v3 field slope in steps of one cell. A body that walks along the edge and meets such a
    * step slips past it instead of stopping dead: the way round (one cell at most) and the slip itself must be free.
+   * Until it is past, the part of the walk that presses back into the edge is left out, or the body would tremble there.
+   * A boss court is a smooth oval without steps: no slip there.
    */
-  function slipPastStep(body, step, across, radius, kind) {
+  const edgeSteps = relayMode && !bossSpec, edgeAlongX = !map.portrait, edgeSlips = new WeakMap();
+  function slipPastStep(body, step, radius, kind) {
     for (let room = cell / 4; room <= cell; room += cell / 4) {
       for (const side of [1, -1]) {
-        const x = across ? step : side * room, y = across ? side * room : step;
+        const x = edgeAlongX ? step : side * room, y = edgeAlongX ? side * room : step;
         if (blocked(body.x + x, body.y + y, radius, kind)) continue;
         const slip = side * Math.min(Math.abs(step), room);
-        if (blocked(body.x + (across ? 0 : slip), body.y + (across ? slip : 0), radius, kind)) continue;
-        if (across) body.y += slip; else body.x += slip;
+        if (blocked(body.x + (edgeAlongX ? 0 : slip), body.y + (edgeAlongX ? slip : 0), radius, kind)) continue;
+        if (edgeAlongX) body.y += slip; else body.x += slip;
+        edgeSlips.set(body, { side, way: Math.sign(step), until: state.time + 0.12 });
         return true;
       }
     }
@@ -921,10 +925,13 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   }
   function moveBody(body, dx, dy, kind) {
     const radius = body.radius * 0.8;
-    if (relayMode && kind !== "forced" && Math.abs(dx) > Math.abs(dy) * 1.5 && blocked(body.x + dx, body.y, radius, kind)
-      && slipPastStep(body, dx, true, radius, kind)) return;
-    if (relayMode && kind !== "forced" && Math.abs(dy) > Math.abs(dx) * 1.5 && blocked(body.x, body.y + dy, radius, kind)
-      && slipPastStep(body, dy, false, radius, kind)) return;
+    if (edgeSteps && kind !== "forced") {
+      const along = edgeAlongX ? dx : dy, across = edgeAlongX ? dy : dx, last = edgeSlips.get(body);
+      const slipping = Boolean(last) && state.time < last.until && Math.sign(along) === last.way;
+      if (Math.abs(along) > Math.abs(across) * (slipping ? 0.5 : 1.5) && blocked(body.x + (edgeAlongX ? along : 0), body.y + (edgeAlongX ? 0 : along), radius, kind)
+        && slipPastStep(body, along, radius, kind)) return;
+      if (slipping && Math.sign(across) === -last.side) { if (edgeAlongX) dy = 0; else dx = 0; }
+    }
     if (dx && !blocked(body.x + dx, body.y, radius, kind)) body.x += dx;
     else if (dx) body.vx *= 0.3;
     if (dy && !blocked(body.x, body.y + dy, radius, kind)) body.y += dy;
