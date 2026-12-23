@@ -19,6 +19,7 @@ import { uiText, retranslate, setText, setLabel } from "../../text/uiText.js";
 import { hantLang } from "../../text/zhHans.js";
 import { newsText } from "../../text/newsText.js";
 import { markNewsKey } from "../ui/newsGlyphs.js";
+import { createPageMotion } from "../ui/pageMotion.js";
 import {
   PREFERENCE_CATEGORIES,
   PREFERENCE_DEFINITIONS,
@@ -589,6 +590,8 @@ export function createSettingsPanel({
     retranslate(dialog);
   }
 
+  // Only the player's own step moves the page; a redraw after a changed setting stays still.
+  const motion = createPageMotion();
   function showCategory(id, { focus = false } = {}) {
     category = id;
     view = "detail";
@@ -597,6 +600,7 @@ export function createSettingsPanel({
     // A category opens at its first choice: renderContent keeps the scroll for a redraw of the same page, which
     // left the next page half-way down (2026-12-18 play test: 畫面品質 opened past 自動, 聲音 past 全部靜音).
     content.scrollTop = 0;
+    motion.turn(content.children);
     if (focus) content.querySelector("#cm-settings-section-title")?.focus({ preventScroll: false });
   }
 
@@ -604,6 +608,7 @@ export function createSettingsPanel({
     view = "list";
     dialog.dataset.view = view;
     renderAll();
+    motion.deal(nav.children);
     nav.querySelector(`[data-category="${category}"]`)?.focus({ preventScroll: true });
   }
 
@@ -726,6 +731,8 @@ export function createSettingsPanel({
       renderAll();
       if (typeof dialog.showModal === "function") dialog.showModal();
       else dialog.setAttribute("open", "");
+      motion.title(titleNode); motion.deal(nav.children, { delay: 80 });
+      if (view === "detail") motion.turn(content.children);
       try { history?.pushState?.({ cmSettings: true }, ""); historyEntry = true; } catch { historyEntry = false; }
       win?.addEventListener?.("popstate", onPopState);
       const first = view === "list" ? nav.querySelector("[aria-current='true']") ?? nav.querySelector("button")

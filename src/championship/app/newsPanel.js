@@ -3,6 +3,7 @@
 import { showChoiceDialog } from "./uiDialog.js";
 import { newsText } from "../text/newsText.js";
 import { markNewsKey } from "./ui/newsGlyphs.js";
+import { createPageMotion } from "./ui/pageMotion.js";
 import { getLocale } from "../text/locale.js";
 import { HANS_LOCALE, toHans } from "../text/zhHans.js";
 
@@ -42,6 +43,8 @@ export function createNewsPanel({ notes = null, onContact = null, ask = showChoi
     const items = await load();
     const asked = ask({ title: newsText("newsTitle"), content: page(items), variant: "news", cancelId: "close", focusId: "close", doc,
       actions: [...(onContact ? [{ id: "contact", label: newsText("supportTitle") }] : []), { id: "close", label: newsText("close"), tone: "primary" }] });
+    const motion = createPageMotion(), sheet = doc?.querySelector?.('dialog[data-variant="news"]');
+    motion.title(sheet?.querySelector?.("h2")); motion.flip(sheet?.querySelectorAll?.(".cm-news__item") ?? [], { delay: 120, step: 90 });
     const contact = doc?.querySelector?.('dialog[data-variant="news"] [data-action="contact"]');
     if (contact) markNewsKey(contact, "supportTitle", newsText("supportTitle"));
     const choice = await asked;

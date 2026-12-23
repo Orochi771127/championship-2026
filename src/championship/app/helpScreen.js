@@ -1,6 +1,7 @@
 import { helpText } from "../text/zhHant.js";
 import { uiText } from "../text/uiText.js";
 import { MODE_CARD_SETS } from "./ui/modeCardSets.js";
+import { createPageMotion } from "./ui/pageMotion.js";
 // The in-game help -- the original's help_main_scene.
 //
 // THIS IS THE CARTRIDGE'S OWN TEXT
@@ -112,6 +113,7 @@ export function createHelpView({ root, entryIndex = null, onReplayModeCards = nu
   shell.append(element("p", "cm-help-kicker", "系統"), element("h1", "cm-help-title", "說明"),
     element("p", "cm-screen-lede", "點選主題閱讀說明。分類與主題依原作順序排列。"));
 
+  const motion = createPageMotion();
   const list = element("div", "cm-help-list");
   // A topic opens as a sheet over the list rather than at the end of a long
   // page, and closing it leaves the list where it was.
@@ -162,6 +164,7 @@ export function createHelpView({ root, entryIndex = null, onReplayModeCards = nu
     renderDetail();
     opener = button;
     sheet.hidden = false;
+    motion.turn(detail.children);
     detail.querySelector?.(".cm-sheet__close")?.focus?.({ preventScroll: true });
   }
 
@@ -217,6 +220,9 @@ export function createHelpView({ root, entryIndex = null, onReplayModeCards = nu
   shell.append(list, note, footer);
   root.append(shell, sheet);
   renderDetail();
+  // The mode keys and the topics in sight are thrown in as the page opens; the topics further down simply stand there.
+  motion.sweep(root); motion.title(shell.querySelector?.(".cm-help-title"));
+  motion.deal([...(shell.querySelectorAll?.(".cm-help-mode") ?? []), ...list.children], { delay: 160, limit: 18 });
 
   return Object.freeze({
     render() {},
@@ -230,6 +236,7 @@ export function createHelpView({ root, entryIndex = null, onReplayModeCards = nu
       });
     },
     dispose() {
+      motion.dispose();
       root.replaceChildren();
       root.className = "";
     }

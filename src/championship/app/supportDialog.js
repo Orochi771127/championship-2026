@@ -2,6 +2,7 @@
 // What was typed stays until it is really sent, also when the form is closed in between.
 import { showChoiceDialog } from "./uiDialog.js";
 import { newsText } from "../text/newsText.js";
+import { createPageMotion } from "./ui/pageMotion.js";
 import { SUPPORT_MESSAGE_LIMIT, sendSupportMessage } from "../online/supportDesk.js";
 
 const KINDS = Object.freeze(["bug", "account", "idea", "other"]);
@@ -15,8 +16,12 @@ export async function openSupportDialog({ facts = () => ({}), send = sendSupport
   let problem = null;
   for (;;) {
     const form = createForm(doc, problem);
-    const choice = await ask({ title: newsText("supportTitle"), content: form, variant: "support", cancelId: "cancel", focusId: "cancel", doc,
+    const asked = ask({ title: newsText("supportTitle"), content: form, variant: "support", cancelId: "cancel", focusId: "cancel", doc,
       actions: [{ id: "cancel", label: newsText("cancel") }, { id: "send", label: newsText("send"), tone: "primary" }] });
+    // The four subjects are dealt when the form opens; a form that comes back with a problem points at that line instead.
+    const motion = createPageMotion();
+    if (problem) motion.hop(form.firstElementChild); else motion.deal(form.querySelectorAll?.(".cm-feedback-form__cat") ?? [], { delay: 60 });
+    const choice = await asked;
     if (choice !== "send") return Object.freeze({ ok: false, reason: "CANCELLED" });
     const message = draft.message.trim(), email = draft.email.trim();
     if (!message) { problem = "empty"; continue; }
@@ -29,7 +34,9 @@ export async function openSupportDialog({ facts = () => ({}), send = sendSupport
     finally { sending = false; waiting.abort(); }
     if (!result?.ok) { problem = result?.reason === "TOO_FAST" ? "tooFast" : result?.reason === "BAD_EMAIL" ? "badEmail" : "failed"; continue; }
     draft = { kind: "bug", message: "", email };
-    await ask({ title: newsText("sent"), message: newsText(email ? "sentReply" : "sentBody"), variant: "support", cancelId: "close", actions: [{ id: "close", label: newsText("close"), tone: "primary" }], doc });
+    const thanks = ask({ title: newsText("sent"), message: newsText(email ? "sentReply" : "sentBody"), variant: "support", cancelId: "close", actions: [{ id: "close", label: newsText("close"), tone: "primary" }], doc });
+    createPageMotion().hop(doc?.querySelector?.('dialog[data-variant="support"] .cm-dialog__title'), { delay: 120, height: 18 });
+    await thanks;
     return Object.freeze({ ok: true });
   }
 }

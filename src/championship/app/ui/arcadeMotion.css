@@ -133,7 +133,8 @@
 }
 
 /* ---- Page motion (ui/pageMotion.js, Owner 2026-12-24): the pieces it adds to a page ---- */
-.cm-tamer-root, .cm-partner-root, .cm-schedule-root { overflow-x: clip; }
+.cm-tamer-root, .cm-partner-root, .cm-schedule-root, .cm-help-root { overflow-x: clip; }
+.cm-settings__nav, .cm-settings__content, .cm-dialog:is([data-variant="news"], [data-variant="support"]) .cm-dialog__panel { overflow-x: hidden; }
 /* The bands follow the player's colours: gold and purple, neon for the net space, white and sky for the clear day. */
 :root { --wipe-1: var(--ax-yellow, #ffd23f); --wipe-2: var(--c-accent, #7b3fe0); }
 :root[data-theme-tone="cyber"] { --wipe-1: var(--ax-green); --wipe-2: var(--ax-cyan); }
