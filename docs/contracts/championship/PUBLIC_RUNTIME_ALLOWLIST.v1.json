@@ -134009,7 +134009,7 @@
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm03-day.webp",
-      "sha256": "1ca47ccbc6619922d911b61e707847e0cbbfa95ed76f06d56625fff894e5035a"
+      "sha256": "f0596ba388e37e3890cae95c816d870aa304ba6a3e7924650f6c4213967eaba4"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm03-night.webp",
@@ -135909,7 +135909,7 @@
     },
     {
       "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-      "sha256": "ba003d4f72dc31bac66f5f85df50f554bd41aa96755053e4357d4efc289b836d"
+      "sha256": "f92301fd766c393593fe3b67104e4dbb80373f5ac2a584ce6a94c7eed63f6116"
     },
     {
       "path": "assets/production/partner-supplements-r1/gale.png",
@@ -136428,7 +136428,7 @@
     },
     {
       "path": "assets/production/public-runtime/hunt-three-fallback.map.v1.json",
-      "sha256": "0765c379e2a972c5e3e1f92ed65ef78b9a94f66ab8f088e61d429ac4d9ebd276",
+      "sha256": "740719e0c3fd47b0522dfcb01997994a87dccdce62e2745b0564df192aff9cd5",
       "jsonFields": [
         "schemaVersion",
         "kind",
@@ -158356,7 +158356,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/grassTiles.mjs",
-      "sha256": "05debc12c3ba81c36be7abd9249ee9cdab13c41eb483da8da4c6575799cc10d5"
+      "sha256": "86328a5b1488410cc2b41e98bd5aaedf06c9c529b72ba03aeed328fa13a34c53"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/groundContact.mjs",
@@ -158364,7 +158364,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/hd2dLook.mjs",
-      "sha256": "7f364879be26778118ba8303226b254b647e781bd28ec1d08fdda9aa4fafe771"
+      "sha256": "4b00bcfe3f6d87135d356f9e777578f1982932ed136213e1b473cce67b595c88"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/hm01SupportCorridors.mjs",
@@ -172876,7 +172876,7 @@
     {
       "id": "art:public:map:hunt-three-fallback:v1",
       "src": "assets/production/public-runtime/hunt-three-fallback.map.v1.json",
-      "sha256": "0765c379e2a972c5e3e1f92ed65ef78b9a94f66ab8f088e61d429ac4d9ebd276"
+      "sha256": "740719e0c3fd47b0522dfcb01997994a87dccdce62e2745b0564df192aff9cd5"
     },
     {
       "id": "art:public:metadata:arena-harbor:v1",

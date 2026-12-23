@@ -60,7 +60,7 @@ export const HD2D_LOOKS = Object.freeze({
     { from: [-34, 30, -13], key: [0xa8c0ff, 1.5], hemi: 0.75, saturation: 0.96, ...FINE }),
   hm02: look({ from: LOW_SUN, key: [0xffe0b8, 4.1], fill: [0x86a2ff, 0], sky: 0xe4ebf6, ground: 0xb9a548, hemi: 1.35, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, saturation: 0.97, ...FINE },
     { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, saturation: 0.97, ...FINE }),
-  hm03: look({ key: [0xfff0d4, 2.15], sky: 0xdcebff, ground: 0x6a8a48, hemi: 1.06, haze: 0xe6f8d0, hazeAmount: 0.03, saturation: 1.02, ...FINE }, { saturation: 1.02, ...FINE }),
+  hm03: look({ from: LOW_SUN, key: [0xfff0d4, 3.7], fill: [0x86a2ff, 0], sky: 0xdcebff, ground: 0x6a8a48, hemi: 0.95, haze: 0xe6f8d0, hazeAmount: 0.03, saturation: 1.02, ...FINE }, { saturation: 1.02, ...FINE }),
   hm04: look({ from: [-32, 31, -14], key: [0xfff0cf, 4.45], fill: [0x9cc0ff, 0], sky: 0xdcecff, ground: 0xffe2b4, hemi: 0.9, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
     { from: [-32, 31, -14], key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
   hm05: look({ from: [-34, 30, -12], key: [0xfff0cf, 3.2], fill: [0x86a2ff, 0], sky: 0xdfeaff, ground: 0xa5a05a, hemi: 1.2, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, saturation: 0.9, ...FINE },
