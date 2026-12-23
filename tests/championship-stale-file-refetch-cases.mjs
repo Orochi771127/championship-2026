@@ -97,6 +97,11 @@ test('the character roster heals from an old runtime file, and still names a fil
 const OWN_HASH={
   'app/ranchTitlePreload.js':'a wrong file only skips the preload',
   'online/cloudSaveEnvelope.js':'the save, not a fetched file',
+  'online/championshipCloudService.js':'the save, not a fetched file',
+  'app/onlineAccountPanel.js':'the save, not a fetched file',
+  'app/main.js':'the save id for the account gift',
+  'raising/raisingHomePersistenceR2.js':'the save, not a fetched file',
+  'presentation/originalSharedVfxReview.js':'checks how a hash is written',
   'presentation/characterOriginGeometry.js':'checks parsed data',
   'presentation/publicCharacterRoster.js':'checks motion and geometry inside a file that was already checked',
   'presentation/publicMapRequests.js':'hunt maps: changed together with them',
@@ -111,7 +116,7 @@ test('a loader that knows a hash uses the shared helper, and every use passes th
   for(const name of fs.readdirSync(root,{recursive:true})){
     const file=String(name).replaceAll('\\','/');if(!/\.m?js$/.test(file))continue;
     const source=fs.readFileSync(root+file,'utf8');
-    if(/subtle\??\.digest/.test(source))assert.ok(OWN_HASH[file],file+' hashes a file by itself: use fetchVerified, or say here why not');
+    if(/(subtle|digest)\??\.digest\(|\bsha256(Hex)?\(/.test(source))assert.ok(OWN_HASH[file],file+' hashes a file by itself: use fetchVerified, or say here why not');
     if(file==='presentation/verifiedFetch.js')continue;
     for(const use of source.matchAll(/fetchVerified\((?!\*)([^\n]*)/g)){
       uses++;const call=use[1].startsWith('getDonor')?source.match(/getDonor=([^\n]*)/)[1]:use[1];
@@ -119,6 +124,7 @@ test('a loader that knows a hash uses the shared helper, and every use passes th
     }
   }
   assert.ok(uses>=14,'uses found: '+uses);
+  assert.match(fs.readFileSync(root+'presentation/reviewedCharacterLoader.js','utf8'),/await fetchVerified\(/,'its document has no hash in its name');
   // The cage list and the walk table have no hash of their own: the browser must ask whether its copy is still the newest.
   assert.match(fs.readFileSync(root+'presentation/ranchThreeScene.js','utf8'),/\[MANIFEST, '[^']*walk-surfaces\.json'\]\s*\.map\(file => retryingFetch\(file, \{ signal, cache: 'no-cache' \}\)\)/);
 });
