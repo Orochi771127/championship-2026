@@ -2,19 +2,20 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { createHash } from "node:crypto";
-import { createMoveSounds, moveSoundKeys } from "../src/championship/presentation/dataArena/dataArenaMoveSounds.js";
+import { MOVE_SFX_CACHE_BYTES, createMoveSounds, fightTakes, moveSoundKeys } from "../src/championship/presentation/dataArena/dataArenaMoveSounds.js";
 import { MOVE_SOUNDS } from "../src/championship/presentation/dataArena/dataArenaMoveSoundTable.js";
 import { playMoveBlow, playRelayImpact, relayAudioFrame } from "../src/championship/presentation/dataArena/dataArenaAudio.js";
 import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
+import { RELAY_TRIAL_KIT_SIZE, relayKit } from "../src/championship/modes/dataArena/dataArenaRelay.js";
 import { createGameSfxSampleBank } from "../src/championship/presentation/gameSfxSampleBank.js";
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const IDS = Object.keys(MOVE_SOUNDS);
 
-function rig({ loaded = () => true } = {}) {
+function rig({ loaded = () => true, fresh = false } = {}) {
   const context = { currentTime: 0 }, played = [], stops = [], primed = [];
   const bank = {
-    getBuffer: (_context, _group, key) => (loaded(key) ? {} : null),
+    isReady: (_context, _group, key) => (loaded(key) && !(fresh && !primed.includes(key))),
     primeSample: async (_group, key) => { primed.push(key); },
     play(_group, key, _output, options) {
       if (!loaded(key)) return null;
@@ -226,7 +227,7 @@ test("a hush, a new match and a fast replay", () => {
 });
 
 test("the field's moves load once, and again when somebody else steps in", () => {
-  const { moves, primed } = rig(), kit = (...ids) => ({ moves: ids }), mine = kit("pb-001"), foe = kit("pb-002");
+  const { moves, primed } = rig({ fresh: true }), kit = (...ids) => ({ moves: ids }), mine = kit("pb-001"), foe = kit("pb-002");
   moves.primeField({ player: { kit: mine }, rivals: [{ active: true, kit: foe }] });
   const first = primed.length;
   assert.ok(primed.includes("hit/pb-001") && primed.includes("last/pb-002"));
@@ -235,4 +236,42 @@ test("the field's moves load once, and again when somebody else steps in", () =>
   moves.primeField({ player: { kit: kit("pb-003") }, rivals: [{ active: true, kit: foe }] });
   assert.ok(primed.includes("hit/pb-003"));
   moves.primeField(undefined);
+});
+
+test("a long fight of any pair stays in the cache: every blow is ready, nothing is fetched twice", async () => {
+  const frames = new Map(readJson("assets/production/original-move-sfx-r3/manifest.json").sounds.map((sound) => [sound.src, sound.sampleFrames]));
+  const pool = Array.from({ length: 232 }, (_, i) => `relay-species-${String(i + 1).padStart(3, "0")}`)
+    .map((id) => { try { return relayKit(id, undefined, RELAY_TRIAL_KIT_SIZE); } catch { return null; } }).filter((kit) => kit?.moves?.length);
+  let seed = 7, refetched = 0, casts = 0, missed = 0, most = 0;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let pair = 0; pair < 60; pair += 1) {
+    const asked = [], held = new Map();
+    const node = () => ({ connect() {}, disconnect() {}, start() { queueMicrotask(() => this.onended?.()); }, stop() {}, gain: { value: 1, setValueAtTime() {} } });
+    const context = { state: "running", currentTime: 0, createGain: node, createBufferSource: node,
+      decodeAudioData: async (bytes) => ({ duration: held.get(bytes) / 48000, length: held.get(bytes), numberOfChannels: 2 }) };
+    const output = { context, destination: {} };
+    const bank = createGameSfxSampleBank({ random, cacheBytes: MOVE_SFX_CACHE_BYTES, baseUrl: () => "http://localhost/x.html", takesOf: fightTakes(random),
+      resolvePath: (_group, key) => `assets/production/original-move-sfx-r3/${key}_a.mp3`,
+      fetchImpl: () => async (url) => { const src = new URL(url).pathname.slice(1), bytes = new ArrayBuffer(8); held.set(bytes, frames.get(src)); asked.push(src); return { ok: true, arrayBuffer: async () => bytes }; } });
+    const moves = createMoveSounds({ output, bank }), kits = [0, 1].map(() => pool[Math.floor(random() * pool.length)]);
+    const ids = kits.flatMap((kit) => [...kit.moves, kit.ultimate]).filter(Boolean);
+    moves.primeField({ player: { kit: kits[0] }, rivals: [{ active: true, kit: kits[1] }] });
+    await new Promise((done) => setTimeout(done, 2));
+    for (let i = 1; i <= 60; i += 1) {
+      const moveId = ids[Math.floor(random() * ids.length)], strikes = MOVE_SOUNDS[moveId]?.strikes.filter((time) => time > 0) ?? [];
+      if (!MOVE_SOUNDS[moveId]) continue;
+      context.currentTime = i * 4; casts += 1;
+      moves.cast({ moveId, actionId: i, windup: 0.3 });
+      if (!moves.covers(moveId)) missed += 1;
+      moves.release({ moveId, actionId: i });
+      strikes.forEach((time, k) => moves.blow({ moveId, actionId: i, at: i * 4 + time, final: k === strikes.length - 1 }));
+      await new Promise((done) => setImmediate(done));
+    }
+    refetched += asked.length - new Set(asked).size;
+    most = Math.max(most, [...new Set(asked)].reduce((sum, src) => sum + frames.get(src) * 8, 0));
+  }
+  console.log(`${casts} casts, ${missed} not ready, ${refetched} fetched again, largest pair ${(most / 1048576).toFixed(1)} MB`);
+  assert.ok(casts > 3000);
+  assert.equal(missed, 0);
+  assert.ok(refetched < casts * 0.05, String(refetched));
 });

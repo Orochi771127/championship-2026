@@ -258,6 +258,12 @@ export function createGameSfxSampleBank({
     return ctxCaches.get(context)?.buffers.get(relPath) ?? null;
   }
 
+  /** Any take of the sound is decoded: play() would be heard at once. */
+  function isReady(context, group, key) {
+    const relPath = resolvePath(group, key), buffers = context && relPath ? ctxCaches.get(context)?.buffers : null;
+    return Boolean(buffers) && (takesOf(relPath) ?? [relPath]).some((path) => buffers.has(path));
+  }
+
   function canLoad(cache, relPath, options) {
     const failure = cache.failed.get(relPath);
     if (failure && now() < failure.retryAt) return false;
@@ -411,6 +417,7 @@ export function createGameSfxSampleBank({
     primeSample,
     primeGroup,
     getBuffer,
+    isReady,
     setBuffer,
     getStats: () => Object.freeze({ active, queued: queue.length, concurrency: maxConcurrent })
   });

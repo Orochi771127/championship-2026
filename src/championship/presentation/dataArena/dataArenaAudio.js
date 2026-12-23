@@ -102,8 +102,6 @@ export function playRelayImpact(audio, event, options) {
   // The few support moves that hurt later (a field that bursts) have no blow of their own: the engine's answers.
   const lateHurt = options.amount > 0 && audio?.moves?.isSupport((contact ?? options.owner)?.moveId) && !audio.moves.supportNow();
   if (!lateHurt && playMoveBlow(audio, event, options) && !options.guarded) return contact ?? null;
-  // The damage of a support move belongs to the sound that move has just made.
-  if (!contact && !options.guarded && audio?.moves?.supportNow()) return null;
   const profile = chainFor(id);
   if (!profile) {
     audio?.playImpact(options);

@@ -157272,7 +157272,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaAudio.js",
-      "sha256": "b5cf380f67cc29decb1cf2c349de8994b3d5623cf1d4fc04190e7119c042e892"
+      "sha256": "85d42ce2c74fd344ad4b2121708782abc1ee3540cb14e206dde5854da0e41e98"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaCamera.js",
@@ -157404,7 +157404,7 @@
     },
     {
       "path": "src/championship/presentation/gameSfxSampleBank.js",
-      "sha256": "20824788a4170250237c56d8155f1c267cffd8d9d5e61c2bdf70354a78de9ae7"
+      "sha256": "9fa740be5278a22c6283537284d97d403d2d2f43e6fc555b64f979bfc1f67ed1"
     },
     {
       "path": "src/championship/presentation/grounding/actorFootprint.js",
@@ -182982,7 +182982,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaMoveSounds.js",
-      "sha256": "bdd2fbd130f5a48642e0c8b5fda2dad4561156ececcd15cf8f66f7d94278b147"
+      "sha256": "29cf2328ef2accba9ab57a9f5cac43815dc982a318db8484251bc5d14adc1eac"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaMoveSoundTable.js",

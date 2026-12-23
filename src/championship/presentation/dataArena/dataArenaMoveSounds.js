@@ -7,10 +7,9 @@ import { createGameSfxSampleBank } from "../gameSfxSampleBank.js";
 import { MOVE_SOUNDS } from "./dataArenaMoveSoundTable.js";
 
 const ROOT = "assets/production/original-move-sfx-r3/";
-const TAKES = 3;
-// The bank of one fight; it goes with the fight. The two partners on the field need about 7 MB (48 kHz stereo is
-// about 0.37 MB a second), so this holds them, their other takes and the ones who just left. Phones end a page that grows.
-export const MOVE_SFX_CACHE_BYTES = 16 * 1024 * 1024;
+// The bank of one fight; it goes with the fight. Two takes of everything the two partners on the field can
+// play are about 14 MB, 19 at most (48 kHz stereo is about 0.37 MB a second). Phones end a page that grows.
+export const MOVE_SFX_CACHE_BYTES = 20 * 1024 * 1024;
 // Two contacts of one cast closer than this are one blow (several bodies, or a hit and its burst).
 const SAME_BLOW_SECONDS = 0.07;
 const MAX_VOICES = 14;
@@ -18,7 +17,14 @@ const KEEP_CASTS = 24;
 const GAIN = 0.7;
 
 const pathOf = (key, take = 0) => `${ROOT}${key}_${"abc"[take]}.mp3`;
-const takesOf = (path) => Array.from({ length: TAKES }, (_, take) => path.replace(/_a\.mp3$/, `_${"abc"[take]}.mp3`));
+/** Two of the three takes for one fight, so that they stay in the cache together; the second one changes from fight to fight. */
+export function fightTakes(random = Math.random) {
+  const chosen = new Map();
+  return (path) => {
+    if (!chosen.has(path)) chosen.set(path, Object.freeze([path, path.replace(/_a\.mp3$/, random() < 0.5 ? "_b.mp3" : "_c.mp3")]));
+    return chosen.get(path);
+  };
+}
 
 /** The files of a move, most needed first. */
 export function moveSoundKeys(moveId) {
@@ -36,7 +42,7 @@ export function moveSoundKeys(moveId) {
 
 export function createMoveSounds({ output, bank = null } = {}) {
   if (!output?.context) return null;
-  const sounds = bank ?? createGameSfxSampleBank({ cacheBytes: MOVE_SFX_CACHE_BYTES, resolvePath: (_group, key) => pathOf(key), takesOf });
+  const sounds = bank ?? createGameSfxSampleBank({ cacheBytes: MOVE_SFX_CACHE_BYTES, resolvePath: (_group, key) => pathOf(key), takesOf: fightTakes() });
   const casts = new Map();
   const voices = new Set();
   const stats = { cast: 0, travel: 0, blow: 0, support: 0, land: 0, missed: 0 };
@@ -44,6 +50,7 @@ export function createMoveSounds({ output, bank = null } = {}) {
   // Hushed: a scene that wants silence. Pace: how fast the fight is shown (a replay or a watched fight at 2x).
   let hushed = false, pace = 1, fielded = [];
 
+  const ready = (key) => sounds.isReady(output.context, "moves", key);
   const clock = () => Number(output.context.currentTime) || 0;
   const rowOf = (moveId) => (moveId != null && Object.hasOwn(MOVE_SOUNDS, moveId) ? MOVE_SOUNDS[moveId] : null);
   function stateOf(moveId, actionId) {
@@ -81,7 +88,7 @@ export function createMoveSounds({ output, bank = null } = {}) {
 
   /** The closing blow falls back to the plain one while its own file is on its way. */
   function strike(closing, moveId, options) {
-    const own = closing && sounds.getBuffer(output.context, "moves", `last/${moveId}`);
+    const own = closing && ready(`last/${moveId}`);
     if (closing && !own) void sounds.primeSample("moves", `last/${moveId}`, output);
     return start(`${own ? "last" : "hit"}/${moveId}`, options);
   }
@@ -92,7 +99,7 @@ export function createMoveSounds({ output, bank = null } = {}) {
       const lists = [...new Set(moveIds)].map(moveSoundKeys);
       const keys = new Set();
       for (let i = 0; i < 5; i += 1) for (const list of lists) if (list[i]) keys.add(list[i]);
-      return Promise.all([...keys].map((key) => sounds.primeSample("moves", key, output)));
+      return Promise.all([...keys].filter((key) => !ready(key)).map((key) => sounds.primeSample("moves", key, output)));
     },
     /** Only the moves of the two on the field are kept decoded; a switch, a new form or the next rival loads theirs. */
     primeField(state) {
@@ -103,7 +110,7 @@ export function createMoveSounds({ output, bank = null } = {}) {
     },
     /** True for a move that has its own sounds and whose main sound is here. */
     covers(moveId) {
-      return Boolean(rowOf(moveId)) && Boolean(sounds.getBuffer(output.context, "moves", moveSoundKeys(moveId)[0]));
+      return Boolean(rowOf(moveId)) && ready(moveSoundKeys(moveId)[0]);
     },
     isSupport: (moveId) => rowOf(moveId)?.strikes.length === 0,
     setPace(value) { pace = Number(value) > 0 ? Number(value) : 1; },
