@@ -20,7 +20,7 @@ import { storyVnText } from "../../text/storyVnText.js";
 import { createStoryVnStage, guidePortrait } from "./storyVnStage.js";
 import { createStoryVnField } from "./storyVnField.js";
 import { createStoryVnTheater } from "./storyVnTheater.js";
-import { createStoryInsert } from "./storyVnStills.js";
+import { createStoryInsert, warmEventStills } from "./storyVnStills.js";
 import { createStoryActs, GROVE_RIVAL } from "./storyVnActs.js";
 import { createStoryPanel } from "./storyVnPanel.js";
 import { createLunchScene } from "./storyVnLunch.js";
@@ -146,6 +146,9 @@ export function createStoryVnDirector({
       doc, host: theater.stageHost, clock: timeline, audio, reduced: reducedMotion,
       words: params, guideForm
     });
+    const stillWarmRelease = theater.stageHost && doc.defaultView
+      ? warmEventStills(doc, chapter.beats, theater.stageHost.clientWidth > theater.stageHost.clientHeight, guideForm)
+      : null;
     const speciesOf = key => key === "partner" ? partnerSpecies : cast[key]?.species ?? null;
     const castTag = key => {
       if (key === "partner" && fadeLevel > 0) return null;
@@ -269,6 +272,7 @@ export function createStoryVnDirector({
       const pluck = beat.key === "NM_ST1_SHADOW";
       if (!skipping && !pluck) acts?.open(beat.key);
       if (!skipping && !isPartnerContact(beat.key) && beat.key !== "NM_CH02_60") panel?.open(beat.key, narrator ? lastSide ?? side : side);
+      if (!skipping && !narrator) audio.voice?.(beat.speaker, beat.mood);
       const spoken = theater.say({ name, sub: caption, side, faction: speaker.faction ?? "", narrator,
         text: t(beat.key ?? beat.text), overwrite: beat.overwrite ? t(beat.overwrite) : null,
         voice: beat.voice, blank: !narrator && !name, nameFade: !beat.nameKey && beat.speaker === "partner" ? fadeLevel : 0 });
@@ -516,7 +520,6 @@ export function createStoryVnDirector({
             await until(stage.strike?.(beat, skipping)); break;
           case "cutin": case "still":
             showReady = false;
-            if (beat.who === "partner") break;
             if (beat.id === "cover" && !skipping) {
               // Let the player see who jumps in before the hand closes on the tag.
               await until(stage.act("partner", "jump", { face:"left", instant:instant() }));
@@ -706,7 +709,7 @@ export function createStoryVnDirector({
       if (outcome === "failed") console.warn(`STORY_VN_FAILED: ${error?.message ?? error}`);
       return { outcome, chapterId, choices, battles, log: theater.log() };
     } finally {
-      acts?.dispose(); panel?.dispose(); insert?.close(); lunch?.dispose(); audio.dispose(); field?.dispose(); theater.close(); stage.dispose(); theater.dispose(); timeline.dispose();
+      stillWarmRelease?.(); acts?.dispose(); panel?.dispose(); insert?.close(); lunch?.dispose(); audio.dispose(); field?.dispose(); theater.close(); stage.dispose(); theater.dispose(); timeline.dispose();
       running = null;
     }
   }
