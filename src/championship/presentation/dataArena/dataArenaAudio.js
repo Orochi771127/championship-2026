@@ -8,6 +8,7 @@
 import { playGameSfxSample, primeGameSfxGroup } from '../gameSfxSampleBank.js';
 import { createCombatMoveAudioEngine } from "../combatMoveAudioEngine.js";
 import { isMartialMove } from "./dataArenaPbPartLibrary.js";
+import { createMoveSounds } from "./dataArenaMoveSounds.js";
 
 // Multi-hit PB moves also use non-martial sprite packs. Attenuate only their
 // metallic overtone, leaving each attack's punch, noise transient and timing intact.
@@ -64,12 +65,16 @@ function sampleEnvelope(id, final) {
 export function relayAudioFrame(events) {
   const contacts = new Set();
   const modifiers = new Map();
+  // A burst that carries no contact of its own (a nova, a plain zone): its damage receipts come just before it.
+  const owners = new Map();
+  let loose = [];
   let player, rival;
   for (const e of events) {
     if (e.type === "PLAYER_HIT" || e.type === "RIVAL_HIT") {
       if (e.type === "PLAYER_HIT") player = e;
       else rival = e;
       if (e.contact) contacts.add(e.contact);
+      else loose.push(e);
     } else if (e.type === "EFFECTIVE") {
       const hit = e.target === "player" ? player : rival;
       if (hit && hit.t === e.t && !hit.guarded) {
@@ -77,15 +82,26 @@ export function relayAudioFrame(events) {
       }
       if (e.target === "player") player = null;
       else rival = null;
+    } else if ((e.type === "NOVA" || e.type === "ZONE_BURST") && e.moveId) {
+      const struck = e.team === "player" ? "RIVAL_HIT" : "PLAYER_HIT";
+      for (const hit of loose) if (hit.t === e.t && hit.type === struck) owners.set(hit, { moveId: e.moveId, actionId: e.actionId });
+      loose = loose.filter((hit) => !owners.has(hit));
+    } else if (e.type === "SKILL_HIT" && e.moveId && !e.contact && loose.at(-1)?.t === e.t) {
+      // A shot that took no health (a powder, a shield in the way) follows its own receipt.
+      owners.set(loose.pop(), { moveId: e.moveId, actionId: e.actionId });
     }
   }
-  return { contacts, modifiers };
+  return { contacts, modifiers, owners };
 }
 
 // Use the simulation's final flag, never the attacker's running combo count.
 export function playRelayImpact(audio, event, options) {
   const contact = event.contact;
   const id = contact?.moveId;
+  // A move with its own sounds: one for each blow. A guard keeps its answer, and so does a parry.
+  // The few support moves that hurt later (a field that bursts) have no blow of their own: the engine's answers.
+  const lateHurt = options.amount > 0 && audio?.moves?.isSupport((contact ?? options.owner)?.moveId) && !audio.moves.supportNow();
+  if (!lateHurt && playMoveBlow(audio, event, options) && !options.guarded) return contact ?? null;
   const profile = chainFor(id);
   if (!profile) {
     audio?.playImpact(options);
@@ -95,6 +111,14 @@ export function playRelayImpact(audio, event, options) {
   const played = audio?.playImpact({ ...options, moveId: id, element: profile.element, final,
     tier: final ? "heavy" : null });
   return played && !options.guarded && id === "pb-060" ? contact : null;
+}
+
+/** `beam`: "more" or "last" for a beam that strikes as long as somebody stands in it.
+ *  The move's own blow for a damage receipt. False: the engine's voice answers. */
+export function playMoveBlow(audio, event, { pan = 0, guarded = false, effectiveness = null, beam = null, owner = null } = {}) {
+  const contact = event.contact ?? owner;
+  return audio?.moves?.blow({ moveId: contact?.moveId, actionId: contact?.actionId, final: contact?.final === true || beam === "last", open: beam === "more", at: event.t, pan,
+    silent: Boolean(guarded), gain: effectiveness === "super" ? 1.15 : effectiveness === "resist" ? 0.7 : 1 }) ?? false;
 }
 
 // Only replace the ground burst if the matching impact voice actually started.
@@ -116,7 +140,15 @@ export function createDataArenaAudio({ bus, bossStage = false } = {}) {
     // Trim the ringing sample, leaving partner move IDs and 3v3 untouched.
     metalAccentGain: id => bossStage && id == null ? .12 : Object.hasOwn(METAL_ACCENT, id) ? METAL_ACCENT[id] : (isMartialMove(id) && id !== "pb-239" ? 0.24 : 1)
   });
-  if (!bossStage) return engine;
+  // The 326 moves' own sounds. They stop with the engine: a pause, the end of a match, a new screen.
+  const moves = createMoveSounds({ output });
+  const mix = Object.freeze({ ...engine, moves,
+    quiet(...args) { moves?.hush(args[0] != null); return engine.quiet(...args); },
+    suspend(...args) { moves?.stop(); return engine.suspend(...args); },
+    dispose() { moves?.stop(); return engine.dispose(); },
+    getDiagnostics: () => ({ ...engine.getDiagnostics(), moves: moves?.getDiagnostics() ?? null })
+  });
+  if (!bossStage) return mix;
   // Preload alongside the existing combat mix. No delayed callbacks own a beat.
   void primeGameSfxGroup('arena',output);
   const voices=new Set();
@@ -140,14 +172,14 @@ export function createDataArenaAudio({ bus, bossStage = false } = {}) {
       if(handle) voices.add(handle);
     }
   }
-  return Object.freeze({...engine, cue,
+  return Object.freeze({...mix, cue,
     playLamp(distance=0) {
       cue('TAP',.82**distance);
       return engine.playLamp(distance);
     },
-    suspend(){ stop(); engine.suspend(true); },
-    dispose(){ stop(); engine.dispose(); },
-    getDiagnostics(){return {...engine.getDiagnostics(),foley:voices.size};}
+    suspend(){ stop(); mix.suspend(true); },
+    dispose(){ stop(); mix.dispose(); },
+    getDiagnostics(){return {...mix.getDiagnostics(),foley:voices.size};}
   });
 }
 

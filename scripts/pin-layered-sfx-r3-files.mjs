@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = 'docs/contracts/championship/WEB_BUILD_INPUTS.v1.json';
 const ALLOW = 'docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json';
-const MANIFEST = 'assets/production/original-game-sfx-r3/manifest.json';
+const MANIFESTS = ['assets/production/original-game-sfx-r3/manifest.json', 'assets/production/original-move-sfx-r3/manifest.json'];
 const REPLACED = /^assets\/production\/(?:original-(?:field|opening)-sfx-r1\/|original-game-sfx-r2\/(?:ui|ceremony-story)\/)[^/]+\.wav$/;
 
 const sha = file => createHash('sha256').update(readFileSync(resolve(ROOT, file))).digest('hex');
@@ -31,9 +31,16 @@ const upsert = (list, path, hash) => {
   if (!row) { problems.add(`missing ${path}`); list.push({ path, sha256: hash }); }
   else if (row.sha256 !== hash) { problems.add(`stale ${path}`); row.sha256 = hash; }
 };
-for (const { src } of read(MANIFEST).sounds) {
+const inputs = new Set(web.files);
+for (const { src } of MANIFESTS.flatMap(file => read(file).sounds)) {
   const hash = sha(src);
-  if (!web.files.includes(src)) { problems.add(`not a build input ${src}`); web.files.push(src); }
+  if (!inputs.has(src)) { problems.add(`not a build input ${src}`); web.files.push(src); }
+  upsert(web.publicPlaytest.files, src, hash);
+  upsert(allow.files, src, hash);
+}
+for (const src of ['dataArenaMoveSounds', 'dataArenaMoveSoundTable'].map(name => `src/championship/presentation/dataArena/${name}.js`)) {
+  const hash = sha(src);
+  if (!inputs.has(src)) { problems.add(`not a build input ${src}`); web.files.push(src); }
   upsert(web.publicPlaytest.files, src, hash);
   upsert(allow.files, src, hash);
 }
