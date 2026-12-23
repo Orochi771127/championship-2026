@@ -1,4 +1,5 @@
 import {abortable} from './lifecycle.mjs';
+import {fetchVerified} from '../../verifiedFetch.js';
 import {ownDracoLifecycle} from './dracoLifecycle.mjs';
 import {actorWorldBounds} from './actorBounds.mjs';
 import {createMapProjection} from './projection.mjs';
@@ -41,13 +42,11 @@ export function validateExternalManifest(manifest,fieldId){
 }
 export async function verifiedExternalBytes(asset,baseUrl,signal,{fetcher=fetch,digest=crypto.subtle}={}){
   validateIdentity(asset);signal?.throwIfAborted();
-  const response=await abortable(fetcher(new URL(asset.file,baseUrl),{signal}),signal);
+  // A file that does not match is asked for once more past the browser's copy (verifiedFetch.js).
+  const {response,body:bytes,hash}=await abortable(fetchVerified(options=>fetcher(new URL(asset.file,baseUrl),{signal,...options}),asset.sha256,{as:'arrayBuffer',signal,subtle:digest}),signal);
   if(!response.ok)throw new Error('HUNT_THREE_ASSET_FETCH_FAILED:'+asset.file);
-  const bytes=await abortable(response.arrayBuffer(),signal);
   if(bytes.byteLength!==asset.bytes)throw new Error('HUNT_THREE_ASSET_BYTE_MISMATCH:'+asset.file);
-  const hash=await abortable(digest.digest('SHA-256',bytes),signal);
-  if(Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')!==asset.sha256)
-    throw new Error('HUNT_THREE_ASSET_HASH_MISMATCH:'+asset.file);
+  if(hash!==asset.sha256)throw new Error('HUNT_THREE_ASSET_HASH_MISMATCH:'+asset.file);
   return bytes;
 }
 export function validateGeometryOnlyGlb(bytes,manifest){

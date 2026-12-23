@@ -14720,7 +14720,8 @@
     "assets/production/props/world-events-r3-20261223/sand/parts.glb",
     "assets/production/props/world-events-r3-20261223/snow/parts.glb",
     "assets/production/props/world-events-r3-20261223/ash/parts.glb",
-    "assets/production/props/world-events-r3-20261223/hall/parts.glb"
+    "assets/production/props/world-events-r3-20261223/hall/parts.glb",
+    "src/championship/presentation/verifiedFetch.js"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -60708,7 +60709,7 @@
       },
       {
         "path": "src/championship/presentation/publicMapRequests.js",
-        "sha256": "1244ae80f08a95716818cb02f325252738af74b1b7f0d22a74be4e90ea22a694"
+        "sha256": "8e0050f6324545e8d5c881b26f5d4c3a797894f76c88659a1b241cd40579155d"
       },
       {
         "path": "src/championship/presentation/publicMetadata.js",
@@ -61128,7 +61129,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs",
-        "sha256": "5f48b569ff9411203442972bf965fa28dca2aec46a5b62951c7ccb3dfdfd75b0"
+        "sha256": "c48dc11c9c803efd5aa4c0b9c6802634d04d0b9ddb5a181cd65a9b360abbc5fd"
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/dracoLifecycle.mjs",
@@ -61140,7 +61141,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/externalMapAssets.mjs",
-        "sha256": "1adeb01b1f8a34a333caad3547beebfc42496dce28593677d9688d4140fbd0a9"
+        "sha256": "32ed5a0c8f962f7b75c66076c357bc4c9a4407ff89ef4cebba78e6132625c90c"
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/geometryRelease.mjs",
@@ -70149,6 +70150,10 @@
       {
         "path": "assets/production/props/world-events-r3-20261223/hall/parts.glb",
         "sha256": "641ec0094ff74e773810047195bc644270d21c88be5b50c15f161d089fe58291"
+      },
+      {
+        "path": "src/championship/presentation/verifiedFetch.js",
+        "sha256": "cad1df57457fd3cc0f7a753dd8aec935b6f8b3df91028e312b6aa494972d76b6"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",

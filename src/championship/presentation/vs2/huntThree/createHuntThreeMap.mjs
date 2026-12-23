@@ -5,6 +5,7 @@ import {projectionForManifest,viewportClip} from './projection.mjs';
 import {hm02PilotAllowed} from './hm02Projection.mjs';
 import {loadExternalMapAssets,validateExternalManifest} from './externalMapAssets.mjs';
 import {withSharedUnpackState} from './sharedGLState.mjs';
+import {fetchVerified} from '../../verifiedFetch.js';
 import {installSharedPass} from './sharedPass.mjs';
 import {installFlatGroundDepthCandidate} from './supportDepth.mjs';
 import {loadAuthoredMapAssets,configureAuthoredLighting} from './authoredMapAssets.mjs';
@@ -112,11 +113,9 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
     async function verifiedBytes(asset){
       controller.signal.throwIfAborted();
       if(!asset?.url||!asset.sha256)throw new Error('HM02_ASSET_IDENTITY_REQUIRED');
-      const r=await abortable(fetch(asset.url,{signal:controller.signal}),controller.signal);if(!r.ok)throw new Error('HM02_ASSET_FETCH_FAILED');
-      const b=await abortable(r.arrayBuffer(),controller.signal);
-      const digest=await abortable(crypto.subtle.digest('SHA-256',b),controller.signal);
-      const h=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
-      if(h!==asset.sha256)throw new Error('HM02_ASSET_HASH_MISMATCH');
+      const {response:r,body:b,hash}=await abortable(fetchVerified(options=>fetch(asset.url,{signal:controller.signal,...options}),asset.sha256,{as:'arrayBuffer',signal:controller.signal}),controller.signal);
+      if(!r.ok)throw new Error('HM02_ASSET_FETCH_FAILED');
+      if(hash!==asset.sha256)throw new Error('HM02_ASSET_HASH_MISMATCH');
       if(asset.bytes!==undefined&&b.byteLength!==asset.bytes)throw new Error('HM02_ASSET_BYTE_BUDGET_MISMATCH');return b;
     }
     if(baked||authored){
