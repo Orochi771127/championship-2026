@@ -9,8 +9,8 @@
       "type": "AUTHORING_ONLY"
     },
     {
-      "path": "assets/production/battle/arena-polish-20261018/manifest.json",
-      "sha256": "10971c66650839660b2caffe975b895447d8f6b11f686e81d7864a90b8f80220",
+      "path": "assets/production/battle/arena-r4/manifest.json",
+      "sha256": "087c535431f9276cf4375e610cad0df02133ba9bdcd98ad50c73a5f7db229955",
       "role": "battle-original",
       "type": "BATTLE_MAP"
     },

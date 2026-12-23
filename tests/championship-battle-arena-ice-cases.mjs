@@ -11,7 +11,7 @@ import {nativeHuntSpeciesByIndex} from '../src/championship/hunt/capture/nativeH
 import {nativeIndividualProfile} from '../src/championship/raising/nativeIndividualProfile.js';
 
 const moves = JSON.parse(fs.readFileSync(new URL('../src/data/championship/catalogs/battle-moves.r1.json', import.meta.url), 'utf8')).records;
-const bm05 = JSON.parse(fs.readFileSync(new URL('../src/data/championship/battle-arena-terrain/field_bm05_01.r1.json', import.meta.url), 'utf8'));
+const bm05 = JSON.parse(fs.readFileSync(new URL('../src/data/championship/battle-arena-terrain/field_bm05_01.r2.json', import.meta.url), 'utf8'));
 const FIRE = moves.find(m => m.speciesId === 29 && m.kind <= 1 && m.power > 0 && m.elementSelect === 1) ?? moves[50];
 const ICE = moves[219];
 // 12 x 8 cells of 8 px: snow shore ring, natural ice inside, a bit of open sea.

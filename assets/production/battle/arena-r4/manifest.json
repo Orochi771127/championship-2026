@@ -1,0 +1,1722 @@
+{
+  "schemaVersion": 1,
+  "assetId": "art:battle:original-opus:v1:arena-r4-20261223",
+  "family": "BATTLE",
+  "artifactMaturity": "BLENDER_LAYERED_R4",
+  "productionStatus": "LOCAL_REVIEW_NOT_PUBLISHED",
+  "runtimeEligible": true,
+  "shippingReady": false,
+  "humanApproved": false,
+  "rights": {
+    "status": "PROJECT_ORIGINAL",
+    "romDerivedPixels": false,
+    "authority": "R1 original Blender sources (BM03: Owner-selected R2) polished in Blender 5.2 via MCP; dot corrected images used for material/lighting only"
+  },
+  "memoryPolicy": "ONE_ACTIVE_FIELD_LOAD_ON_ENTRY_UNLOAD_ON_EXIT",
+  "filter": "linear",
+  "fields": [
+    {
+      "fieldId": "field_bm01_01",
+      "identifier": "BATTLE_NORMAL",
+      "arenaIndex": 0,
+      "worldWidthPx": 1664,
+      "worldHeightPx": 1088,
+      "nativeWidthPx": 416,
+      "nativeHeightPx": 272,
+      "visualRole": "BATTLE_ARENA",
+      "gameplayBinding": "EXTERNAL_EXISTING_RUNTIME",
+      "gateMapping": "UNBOUND_EXPLICIT_FIELD_ID_REQUIRED",
+      "collisionBinding": "EXTERNAL_NOT_IN_ART_BUNDLE",
+      "frames": [
+        {
+          "src": "assets/production/battle/arena-r4/bm01/base.webp",
+          "sha256": "a8c7aafcf94853143c69ced46c309904be70c0b3fa7ac13b68b19f3cc10ab61c",
+          "durationMs": null
+        }
+      ],
+      "ambient": {
+        "kind": "R1_POLISH_R2",
+        "particles": "dust",
+        "clouds": 0.16,
+        "canopies": [
+          {
+            "src": "assets/production/battle/arena-r4/bm01/crown-0.webp",
+            "sha256": "c94793bdd83c27b3f5708e0d8c7bd1d70710f24253f43a8ee39481d8e159c93a",
+            "x": -493,
+            "y": 1033,
+            "pivot": [
+              -384,
+              1232
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm01/crown-1.webp",
+            "sha256": "fd9746aeab6dfeca6d08fa1077ddffc3ae09f6aea0d3610a3c9da2843a42e25c",
+            "x": 1964,
+            "y": 80,
+            "pivot": [
+              2072,
+              280
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm01/crown-2.webp",
+            "sha256": "a1b4025c4ba6395074f1bb14b4e79a0d22e7f95e1d481e002e47ce12eec9c6b9",
+            "x": -624,
+            "y": 430,
+            "pivot": [
+              -512,
+              624
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm01/crown-3.webp",
+            "sha256": "ba429df9b7909e1e203452c851fd707856b6640c773514ed9bfa80545f95b694",
+            "x": 2048,
+            "y": 1069,
+            "pivot": [
+              2208,
+              1328
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm01/crown-4.webp",
+            "sha256": "05c650d68cac0d49354ca8ae1666ed7e2451a441742d99b8423ddc75bf236e72",
+            "x": 1649,
+            "y": 1305,
+            "pivot": [
+              1760,
+              1504
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm01/crown-5.webp",
+            "sha256": "d40a1dacd62a6fa281bad1299e520498a769b7b50d3114e66d55172de6984aef",
+            "x": -158,
+            "y": 1335,
+            "pivot": [
+              -40,
+              1544
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm01/crown-6.webp",
+            "sha256": "b95dcc89e08339c2ade0ced1109600a9eb686b63ad67d045122eff434c289626",
+            "x": 2036,
+            "y": -488,
+            "pivot": [
+              2184,
+              -232
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm01/crown-7.webp",
+            "sha256": "a7be5ad9d0da297cc8c610075146fae7996ec11f5e32e06c3f97b5a3ed810742",
+            "x": -783,
+            "y": -224,
+            "pivot": [
+              -648,
+              24
+            ]
+          }
+        ],
+        "cloudTile": {
+          "src": "assets/production/battle/shared-ambient-r2/cloud-shadow-tile.webp",
+          "sha256": "8722ddb69ae4dbdd98276997f96676d0db4b739254da299ac4cdf1ef64de3ca5"
+        }
+      }
+    },
+    {
+      "fieldId": "field_bm02_01",
+      "identifier": "BATTLE_GRASS",
+      "arenaIndex": 1,
+      "worldWidthPx": 1664,
+      "worldHeightPx": 1088,
+      "nativeWidthPx": 416,
+      "nativeHeightPx": 272,
+      "visualRole": "BATTLE_ARENA",
+      "gameplayBinding": "EXTERNAL_EXISTING_RUNTIME",
+      "gateMapping": "UNBOUND_EXPLICIT_FIELD_ID_REQUIRED",
+      "collisionBinding": "EXTERNAL_NOT_IN_ART_BUNDLE",
+      "frames": [
+        {
+          "src": "assets/production/battle/arena-r4/bm02/base.webp",
+          "sha256": "bc44c465e5aed40569ce6b84b003d32cade45fa019e0804a981d719e1a699cc0",
+          "durationMs": null
+        }
+      ],
+      "ambient": {
+        "kind": "R1_POLISH_R2",
+        "particles": "petals",
+        "clouds": 0.18,
+        "gust": "grass",
+        "canopies": [
+          {
+            "src": "assets/production/battle/arena-r4/bm02/crown-0.webp",
+            "sha256": "43d7497f6434e2f3ec9d8c8e54cfac3250b54c20d121b190b5637bd9cadd9d84",
+            "x": 1351,
+            "y": -149,
+            "pivot": [
+              1482.14,
+              65.86
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm02/crown-1.webp",
+            "sha256": "9094ca90dda3fddea9c2b8a7d6414c95a4dcd19c096229585d68cc830f21f41f",
+            "x": 1648,
+            "y": -159,
+            "pivot": [
+              1765.45,
+              46.23
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm02/crown-2.webp",
+            "sha256": "ee08f89b22413674bd9b36bc2e5426ba7b78947a09e7720e0858f4c7638bc6fb",
+            "x": 66,
+            "y": -184,
+            "pivot": [
+              193.78,
+              40.48
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm02/crown-3.webp",
+            "sha256": "d8a3a2786c0e51712fc1953a486d4477297cfee64e53b22e992a7e36019b5b32",
+            "x": 113,
+            "y": 1134,
+            "pivot": [
+              229.8,
+              1346.76
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm02/crown-4.webp",
+            "sha256": "02ddfcfddc60f9ad759f345f978ef9d8b90b7ce0afddc080615d07c7a7412866",
+            "x": 451,
+            "y": -266,
+            "pivot": [
+              566.35,
+              -57.09
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm02/crown-5.webp",
+            "sha256": "3f7d633d6adaacd1d505fa6b3bceb17886f86ae2f6e863365a5789d0e1966279",
+            "x": 859,
+            "y": 1128,
+            "pivot": [
+              1020.33,
+              1387.81
+            ]
+          }
+        ],
+        "cloudTile": {
+          "src": "assets/production/battle/shared-ambient-r2/cloud-shadow-tile.webp",
+          "sha256": "8722ddb69ae4dbdd98276997f96676d0db4b739254da299ac4cdf1ef64de3ca5"
+        },
+        "floorMask": {
+          "src": "assets/production/battle/arena-r4/bm02/floor-mask.webp",
+          "sha256": "ad7a3a38a3807f24ca851ca1dbca8db568f51ce0c00e74033a0d207727919065",
+          "x": 0,
+          "y": 0,
+          "width": 1664,
+          "height": 1088
+        },
+        "gustTile": {
+          "src": "assets/production/battle/shared-ambient-r2/gust-streak-tile.webp",
+          "sha256": "92377e537d49bf9cf9a469bfbf4e6ff5a7aecd4911d20e95a3d68cc4ad3b07c7"
+        }
+      }
+    },
+    {
+      "fieldId": "field_bm03_01",
+      "identifier": "BATTLE_VOLCANO",
+      "arenaIndex": 2,
+      "worldWidthPx": 1664,
+      "worldHeightPx": 1088,
+      "nativeWidthPx": 416,
+      "nativeHeightPx": 272,
+      "visualRole": "BATTLE_ARENA",
+      "gameplayBinding": "EXTERNAL_EXISTING_RUNTIME",
+      "gateMapping": "UNBOUND_EXPLICIT_FIELD_ID_REQUIRED",
+      "collisionBinding": "EXTERNAL_NOT_IN_ART_BUNDLE",
+      "frames": [
+        {
+          "src": "assets/production/battle/arena-r4/bm03/base.webp",
+          "sha256": "e8d6d613ed9b87d4f220494d09c6868124a744f458bb6beb42b840a8dc5ffc4d",
+          "durationMs": null
+        }
+      ],
+      "ambient": {
+        "kind": "BM03_VOLCANO_R3",
+        "lava": {
+          "src": "assets/production/battle/arena-r4/bm03/lava-mask.webp",
+          "sha256": "2809d2d0ff6dc598d9c9de72d40048bc00a3364450942ee0ce9107bfcd53d0da",
+          "x": 0,
+          "y": 0,
+          "width": 1664,
+          "height": 1088
+        },
+        "flow": {
+          "src": "assets/production/battle/bm03-volcano-polish-r3/flow-tile.webp",
+          "sha256": "42176465a589a29441ebf1b03f7809317adb1d1662fea0e02aa1500221468b07"
+        },
+        "lavaStates": {
+          "cooled": {
+            "src": "assets/production/battle/arena-r4/bm03/cooled.webp",
+            "sha256": "76534501780e419a138983d4d4d151276313c20459d965a12c36c304f76906e2",
+            "x": 0,
+            "y": 0
+          },
+          "reheat": {
+            "src": "assets/production/battle/arena-r4/bm03/reheat.webp",
+            "sha256": "c16dfabf455b6c4fba842f21c571ca854f674a953858c563297e00dd2c39ab1f",
+            "x": 0,
+            "y": 0
+          }
+        },
+        "embers": [
+          [
+            -400,
+            -240
+          ],
+          [
+            -304,
+            -240
+          ],
+          [
+            -368,
+            -208
+          ],
+          [
+            -272,
+            -208
+          ],
+          [
+            -336,
+            -176
+          ],
+          [
+            -368,
+            -144
+          ],
+          [
+            -272,
+            -144
+          ],
+          [
+            -336,
+            -112
+          ],
+          [
+            -240,
+            -112
+          ],
+          [
+            -336,
+            -80
+          ],
+          [
+            -240,
+            -80
+          ],
+          [
+            -336,
+            -48
+          ],
+          [
+            -240,
+            -48
+          ],
+          [
+            -368,
+            -16
+          ],
+          [
+            -272,
+            -16
+          ],
+          [
+            -176,
+            -16
+          ],
+          [
+            -336,
+            16
+          ],
+          [
+            -240,
+            16
+          ],
+          [
+            -400,
+            48
+          ],
+          [
+            -304,
+            48
+          ],
+          [
+            -208,
+            48
+          ],
+          [
+            -368,
+            80
+          ],
+          [
+            -272,
+            80
+          ],
+          [
+            -400,
+            112
+          ],
+          [
+            -304,
+            112
+          ],
+          [
+            -208,
+            112
+          ],
+          [
+            -336,
+            144
+          ],
+          [
+            -240,
+            144
+          ],
+          [
+            -400,
+            176
+          ],
+          [
+            -304,
+            176
+          ],
+          [
+            -208,
+            176
+          ],
+          [
+            -368,
+            208
+          ],
+          [
+            -272,
+            208
+          ],
+          [
+            -176,
+            208
+          ],
+          [
+            -80,
+            208
+          ],
+          [
+            -400,
+            240
+          ],
+          [
+            -304,
+            240
+          ],
+          [
+            -208,
+            240
+          ],
+          [
+            -112,
+            240
+          ],
+          [
+            -16,
+            240
+          ],
+          [
+            -336,
+            272
+          ],
+          [
+            -240,
+            272
+          ],
+          [
+            -144,
+            272
+          ],
+          [
+            -48,
+            272
+          ],
+          [
+            -368,
+            304
+          ],
+          [
+            -272,
+            304
+          ],
+          [
+            -176,
+            304
+          ],
+          [
+            -80,
+            304
+          ],
+          [
+            -400,
+            336
+          ],
+          [
+            -304,
+            336
+          ],
+          [
+            -208,
+            336
+          ],
+          [
+            -112,
+            336
+          ],
+          [
+            -16,
+            336
+          ],
+          [
+            -336,
+            368
+          ],
+          [
+            -240,
+            368
+          ],
+          [
+            -144,
+            368
+          ],
+          [
+            -48,
+            368
+          ],
+          [
+            -368,
+            400
+          ],
+          [
+            -272,
+            400
+          ],
+          [
+            -176,
+            400
+          ],
+          [
+            -80,
+            400
+          ],
+          [
+            -336,
+            432
+          ],
+          [
+            -240,
+            432
+          ],
+          [
+            -144,
+            432
+          ],
+          [
+            -400,
+            464
+          ],
+          [
+            -304,
+            464
+          ],
+          [
+            -208,
+            464
+          ],
+          [
+            -112,
+            464
+          ],
+          [
+            -368,
+            496
+          ],
+          [
+            -272,
+            496
+          ],
+          [
+            -176,
+            496
+          ],
+          [
+            -80,
+            496
+          ],
+          [
+            -336,
+            528
+          ],
+          [
+            -240,
+            528
+          ],
+          [
+            -144,
+            528
+          ],
+          [
+            -400,
+            560
+          ],
+          [
+            -304,
+            560
+          ],
+          [
+            -208,
+            560
+          ],
+          [
+            -112,
+            560
+          ],
+          [
+            -400,
+            592
+          ],
+          [
+            -304,
+            592
+          ],
+          [
+            -208,
+            592
+          ],
+          [
+            -112,
+            592
+          ],
+          [
+            944,
+            592
+          ],
+          [
+            -368,
+            624
+          ],
+          [
+            -272,
+            624
+          ],
+          [
+            -176,
+            624
+          ],
+          [
+            -80,
+            624
+          ],
+          [
+            976,
+            624
+          ],
+          [
+            -368,
+            656
+          ],
+          [
+            -272,
+            656
+          ],
+          [
+            -176,
+            656
+          ],
+          [
+            -80,
+            656
+          ],
+          [
+            976,
+            656
+          ],
+          [
+            -336,
+            688
+          ],
+          [
+            -240,
+            688
+          ],
+          [
+            -144,
+            688
+          ],
+          [
+            -400,
+            720
+          ],
+          [
+            -304,
+            720
+          ],
+          [
+            -208,
+            720
+          ],
+          [
+            -112,
+            720
+          ],
+          [
+            -368,
+            752
+          ],
+          [
+            -272,
+            752
+          ],
+          [
+            -176,
+            752
+          ],
+          [
+            -400,
+            784
+          ],
+          [
+            -304,
+            784
+          ],
+          [
+            -208,
+            784
+          ],
+          [
+            -112,
+            784
+          ],
+          [
+            -368,
+            816
+          ],
+          [
+            -272,
+            816
+          ],
+          [
+            -176,
+            816
+          ],
+          [
+            -80,
+            816
+          ],
+          [
+            -400,
+            848
+          ],
+          [
+            -304,
+            848
+          ],
+          [
+            -208,
+            848
+          ],
+          [
+            -112,
+            848
+          ],
+          [
+            -400,
+            880
+          ],
+          [
+            -304,
+            880
+          ],
+          [
+            -208,
+            880
+          ],
+          [
+            -112,
+            880
+          ],
+          [
+            -400,
+            912
+          ],
+          [
+            -304,
+            912
+          ],
+          [
+            -208,
+            912
+          ],
+          [
+            -112,
+            912
+          ],
+          [
+            -16,
+            912
+          ],
+          [
+            -336,
+            944
+          ],
+          [
+            -240,
+            944
+          ],
+          [
+            -144,
+            944
+          ],
+          [
+            -48,
+            944
+          ],
+          [
+            -368,
+            976
+          ],
+          [
+            -272,
+            976
+          ],
+          [
+            -176,
+            976
+          ],
+          [
+            -80,
+            976
+          ],
+          [
+            -400,
+            1008
+          ],
+          [
+            -304,
+            1008
+          ],
+          [
+            -208,
+            1008
+          ],
+          [
+            -112,
+            1008
+          ],
+          [
+            -400,
+            1040
+          ],
+          [
+            -304,
+            1040
+          ],
+          [
+            -208,
+            1040
+          ],
+          [
+            -112,
+            1040
+          ],
+          [
+            -16,
+            1040
+          ],
+          [
+            -336,
+            1072
+          ],
+          [
+            -240,
+            1072
+          ],
+          [
+            -144,
+            1072
+          ],
+          [
+            -48,
+            1072
+          ],
+          [
+            2064,
+            1072
+          ],
+          [
+            -336,
+            1104
+          ],
+          [
+            -240,
+            1104
+          ],
+          [
+            -144,
+            1104
+          ],
+          [
+            -48,
+            1104
+          ],
+          [
+            2032,
+            1104
+          ],
+          [
+            -368,
+            1136
+          ],
+          [
+            -272,
+            1136
+          ],
+          [
+            -176,
+            1136
+          ],
+          [
+            -80,
+            1136
+          ],
+          [
+            16,
+            1136
+          ],
+          [
+            1872,
+            1136
+          ],
+          [
+            1968,
+            1136
+          ],
+          [
+            2064,
+            1136
+          ],
+          [
+            -336,
+            1168
+          ],
+          [
+            -240,
+            1168
+          ],
+          [
+            -144,
+            1168
+          ],
+          [
+            -48,
+            1168
+          ],
+          [
+            48,
+            1168
+          ],
+          [
+            1744,
+            1168
+          ],
+          [
+            1840,
+            1168
+          ],
+          [
+            1936,
+            1168
+          ],
+          [
+            2032,
+            1168
+          ],
+          [
+            -368,
+            1200
+          ],
+          [
+            -272,
+            1200
+          ],
+          [
+            -176,
+            1200
+          ],
+          [
+            -80,
+            1200
+          ],
+          [
+            16,
+            1200
+          ],
+          [
+            112,
+            1200
+          ],
+          [
+            1744,
+            1200
+          ],
+          [
+            1840,
+            1200
+          ],
+          [
+            1936,
+            1200
+          ],
+          [
+            2032,
+            1200
+          ],
+          [
+            -368,
+            1232
+          ],
+          [
+            -272,
+            1232
+          ],
+          [
+            -176,
+            1232
+          ],
+          [
+            -80,
+            1232
+          ],
+          [
+            16,
+            1232
+          ],
+          [
+            112,
+            1232
+          ],
+          [
+            1712,
+            1232
+          ],
+          [
+            1808,
+            1232
+          ],
+          [
+            1904,
+            1232
+          ],
+          [
+            2000,
+            1232
+          ],
+          [
+            -400,
+            1264
+          ],
+          [
+            -304,
+            1264
+          ],
+          [
+            -208,
+            1264
+          ],
+          [
+            -112,
+            1264
+          ],
+          [
+            -16,
+            1264
+          ],
+          [
+            80,
+            1264
+          ],
+          [
+            1680,
+            1264
+          ],
+          [
+            1776,
+            1264
+          ],
+          [
+            1872,
+            1264
+          ],
+          [
+            1968,
+            1264
+          ],
+          [
+            2064,
+            1264
+          ],
+          [
+            -336,
+            1296
+          ],
+          [
+            -240,
+            1296
+          ],
+          [
+            -144,
+            1296
+          ],
+          [
+            -48,
+            1296
+          ],
+          [
+            48,
+            1296
+          ],
+          [
+            144,
+            1296
+          ],
+          [
+            1744,
+            1296
+          ],
+          [
+            1840,
+            1296
+          ],
+          [
+            1936,
+            1296
+          ],
+          [
+            2032,
+            1296
+          ],
+          [
+            -368,
+            1328
+          ],
+          [
+            -272,
+            1328
+          ],
+          [
+            -176,
+            1328
+          ],
+          [
+            -80,
+            1328
+          ],
+          [
+            16,
+            1328
+          ],
+          [
+            112,
+            1328
+          ],
+          [
+            208,
+            1328
+          ],
+          [
+            1712,
+            1328
+          ],
+          [
+            1808,
+            1328
+          ],
+          [
+            1904,
+            1328
+          ],
+          [
+            2000,
+            1328
+          ]
+        ]
+      }
+    },
+    {
+      "fieldId": "field_bm04_01",
+      "identifier": "BATTLE_ISLAND",
+      "arenaIndex": 3,
+      "worldWidthPx": 1664,
+      "worldHeightPx": 1088,
+      "nativeWidthPx": 416,
+      "nativeHeightPx": 272,
+      "visualRole": "BATTLE_ARENA",
+      "gameplayBinding": "EXTERNAL_EXISTING_RUNTIME",
+      "gateMapping": "UNBOUND_EXPLICIT_FIELD_ID_REQUIRED",
+      "collisionBinding": "EXTERNAL_NOT_IN_ART_BUNDLE",
+      "frames": [
+        {
+          "src": "assets/production/battle/arena-r4/bm04/base.webp",
+          "sha256": "1b853513df2c81a3a85df3278ff7832e076b13a81f23975be1fb0b5aeb5a9844",
+          "durationMs": null
+        }
+      ],
+      "ambient": {
+        "kind": "BM04_LAGOON_R2",
+        "canopies": [
+          {
+            "src": "assets/production/battle/arena-r4/bm04/crown-0.webp",
+            "sha256": "cc1fd6eaed4b9339824ead230e9073ffeda10deaf08f2134f707c0208823cb04",
+            "x": -172,
+            "y": -146,
+            "pivot": [
+              -46.18,
+              53.86
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm04/crown-1.webp",
+            "sha256": "d857f60696f5aab639b786f374ce422d5b0ce7f701133da82d96859853edfa93",
+            "x": 1655,
+            "y": -151,
+            "pivot": [
+              1765.45,
+              42.22
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm04/crown-2.webp",
+            "sha256": "6ad56c953d4db21281873262273a1309a21c3c74b6550f53bc804fc1d6fb18f3",
+            "x": 129,
+            "y": -139,
+            "pivot": [
+              193.78,
+              36.49
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm04/crown-3.webp",
+            "sha256": "8949a47dc5b5373c685d77ad5960fbc72c7d48df9730b04681ba488657921819",
+            "x": -391,
+            "y": -159,
+            "pivot": [
+              -314.01,
+              45.2
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm04/crown-4.webp",
+            "sha256": "b591f659fe1b96a6144c7777fc419a3d7676496410b0ec1e22541abe4829a8e2",
+            "x": 1919,
+            "y": -109,
+            "pivot": [
+              1991.58,
+              58.55
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm04/crown-5.webp",
+            "sha256": "e257d634eb54c6d4f09c9cc4c5fee0265d2ab0722742b6876f47ec4ca23622eb",
+            "x": 1903,
+            "y": 1130,
+            "pivot": [
+              1995.99,
+              1322.43
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm04/crown-6.webp",
+            "sha256": "d794ff41dd8a57a433f3e1817a8415e8fbf17ce0c84a1e561995d281e469834d",
+            "x": -240,
+            "y": -284,
+            "pivot": [
+              -152.74,
+              -82.63
+            ]
+          },
+          {
+            "src": "assets/production/battle/arena-r4/bm04/crown-7.webp",
+            "sha256": "df982cecab6cb33a468053299d28a150cace1f79bffff1c76d167b019a710cd3",
+            "x": 1603,
+            "y": -300,
+            "pivot": [
+              1690.61,
+              -123.84
+            ]
+          }
+        ],
+        "waterMask": {
+          "src": "assets/production/battle/arena-r4/bm04/water-mask.webp",
+          "sha256": "bb4487615a305f62f154c0b9b6df97df864413bfab49cc5ac6a657976f377b4c",
+          "scale": 2
+        },
+        "caustics": {
+          "src": "assets/production/battle/bm04-island-polish-r2/caustic-tile.webp",
+          "sha256": "2dadf0d364cc93381d9bd68fb3431042a9e3c59405e73b0e4311b582de5f3f0f"
+        },
+        "foam": {
+          "frameMs": 260,
+          "regions": [
+            {
+              "id": "shore-0",
+              "x": -120,
+              "y": -40,
+              "scale": 2,
+              "frames": [
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-0-0.webp",
+                  "sha256": "131eed49e351e655a8d1ef5298bb256dd2e8f9c4ca1511094c743ed612c5f243"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-0-1.webp",
+                  "sha256": "3cf46fd44a60e7213355e18fa40c61f7d85786d75a8beadceae64452b557b1f5"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-0-2.webp",
+                  "sha256": "8a811911609de1f9d4bceefd82efe8bb8ed7ab1af7003e7c42963cdd65f87f88"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-0-3.webp",
+                  "sha256": "b5b3c51413f504c933a5962b0ecf7d5e5a6240b6d0a00feaba335f76af9b332a"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-0-4.webp",
+                  "sha256": "d6f94c351a1fa78b472e0a662af249905db72ecc6e663821c9142532ba5d6985"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-0-5.webp",
+                  "sha256": "3cbdc68bb6c045590f41d0bb30bf2e790a6b1b3f88ccbf05cc99cac0fd22b8e7"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-0-6.webp",
+                  "sha256": "7c3b97cc0621dee8e25bd8ed278f0c89a0ac8c3164cda6a2993eb87033a6c864"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-0-7.webp",
+                  "sha256": "da5db459002a817d7317cae85b5ee911adfd8c4babf3746c4a6cbb81575856db"
+                }
+              ]
+            },
+            {
+              "id": "shore-1",
+              "x": 780,
+              "y": -40,
+              "scale": 2,
+              "frames": [
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-1-0.webp",
+                  "sha256": "e866e6678e9f70a21e350fd379c9ab3a0283213eb7250f2483a1e07d9da9c5ce"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-1-1.webp",
+                  "sha256": "4fb7b28b018ac3fbb6b458fd09e76334382def8d39905570c69bf5926fb2f1c8"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-1-2.webp",
+                  "sha256": "ebc4200121f66ba33ff8dc34b5f1e0f23934353329dfae52127ccc891c6fd3e4"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-1-3.webp",
+                  "sha256": "71778865367c2e86b4e4985d5ca767f322126ce8151dd399f974ded6d41e1ada"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-1-4.webp",
+                  "sha256": "bbd16ae29db9ceda3d47f10fe22dbe71b15b9ac81b6bfacff38e1ee8b75b7255"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-1-5.webp",
+                  "sha256": "fabbfea212b9f2f40a4474680ec21499d052a5d2b81b7c93da8e244a670b2798"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-1-6.webp",
+                  "sha256": "e55164a71f0b8ef5a8d25585fb938d0ead85b109c3d77f7d1c98b0057edf62b1"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-1-7.webp",
+                  "sha256": "8a939d8258989d0b6047c01cf4567cbb8b2bcea85d1bc732d719cd549cedd9f0"
+                }
+              ]
+            },
+            {
+              "id": "shore-2",
+              "x": 1180,
+              "y": 760,
+              "scale": 2,
+              "frames": [
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-2-0.webp",
+                  "sha256": "b8c3aef4a12e24856d9871021d37bcea2fba968ec0f127ef2a0945c6a743bfa4"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-2-1.webp",
+                  "sha256": "97d14c4c345fc812cd16f259458617d8d0cd674cd043e4732f184ca6e4629174"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-2-2.webp",
+                  "sha256": "65969f013ac543c037b53a9ffc6a200083bbb6076daec457be9e630f2bff8354"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-2-3.webp",
+                  "sha256": "0326be2f6bf69d84df36b1cfbfa253e9ba9938249f965ef2a18303e0958e8bb6"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-2-4.webp",
+                  "sha256": "be2a16032558304659a532951cecfcafc7a5268cebdcaf96ca0066a002705c27"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-2-5.webp",
+                  "sha256": "7826ffe717d4020256cc64553ce7d55e88d455b4072a71ba7f38c7238ee287d9"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-2-6.webp",
+                  "sha256": "0ddf5435d58ea50701c388a3d4023682c7e7fc39ebddcae76b172847edf586a7"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm04/foam-2-7.webp",
+                  "sha256": "1ff7e4b8230e52e3d904aedd10ca0a8f91c2835b7536b350d65d1e85beaade34"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fieldId": "field_bm05_01",
+      "identifier": "BATTLE_SOUTHPOLE",
+      "arenaIndex": 4,
+      "worldWidthPx": 1664,
+      "worldHeightPx": 1088,
+      "nativeWidthPx": 416,
+      "nativeHeightPx": 272,
+      "visualRole": "BATTLE_ARENA",
+      "gameplayBinding": "EXTERNAL_EXISTING_RUNTIME",
+      "gateMapping": "UNBOUND_EXPLICIT_FIELD_ID_REQUIRED",
+      "collisionBinding": "EXTERNAL_NOT_IN_ART_BUNDLE",
+      "frames": [
+        {
+          "src": "assets/production/battle/arena-r4/bm05/base.webp",
+          "sha256": "f235b6167bcc3a5577c3c71ee25a4809548bbc84967f45893ef0948a2c953061",
+          "durationMs": null
+        }
+      ],
+      "ambient": {
+        "kind": "BM05_POLAR_R2",
+        "sea": {
+          "src": "assets/production/battle/arena-r4/bm05/sea-mask.webp",
+          "sha256": "c668897eb05cd20473158a8706aa6e9fb15cf935f3f16dbea816dcbf81abeda7",
+          "x": 0,
+          "y": 0,
+          "width": 1664,
+          "height": 68
+        },
+        "waves": {
+          "src": "assets/production/battle/bm05-southpole-polish-r2/wave-tile.webp",
+          "sha256": "062b1b64b3a5f7405cb18a64b5e9e582e2193440b7261389162da8daacbb3718"
+        },
+        "iceStates": {
+          "openWater": {
+            "src": "assets/production/battle/arena-r4/bm05/open.webp",
+            "sha256": "2a38197a836b36c29dd053f23c3ca1e4986ce6875e792f9bbc44fce43f8c850b",
+            "x": 0,
+            "y": 0
+          },
+          "cracked": {
+            "src": "assets/production/battle/arena-r4/bm05/cracked.webp",
+            "sha256": "42f3a4830bf8e85a8795c7dd6a8cc022ebcfdf42029aadd793319aac3078beea",
+            "x": 0,
+            "y": 0
+          }
+        },
+        "foam": {
+          "frameMs": 300,
+          "regions": [
+            {
+              "id": "shore-0",
+              "x": -60,
+              "y": -230,
+              "scale": 2,
+              "frames": [
+                {
+                  "src": "assets/production/battle/arena-r4/bm05/foam-0-0.webp",
+                  "sha256": "491a63f14ccf5eb6d62d31a49316c3b1af014864328e030d5220132ab4bf2855"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm05/foam-0-1.webp",
+                  "sha256": "f8765caf20372e75948f724ebe7d1111123acf9ff9c8c72487bca5954346052c"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm05/foam-0-2.webp",
+                  "sha256": "d3dcab8d29d799186b0147836fb4d5cacdeb66cf20f35f1e31d440a1d4faaa32"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm05/foam-0-3.webp",
+                  "sha256": "c690076f3f4632ce41e8e8054f199b7778ee7c99e4555ad51eb8d596f591238c"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm05/foam-0-4.webp",
+                  "sha256": "9e9b0ad32197d10e3f1c308cb8c7daf712d4fe017a960378ddc42aa109a5210e"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm05/foam-0-5.webp",
+                  "sha256": "c273a9eea7239caee5070db88000e97542aa1cfeba0919bf269da453bc775b36"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm05/foam-0-6.webp",
+                  "sha256": "a13525757812031e772b5df107a05e8889a2ebb4678fab338f831680b565346e"
+                },
+                {
+                  "src": "assets/production/battle/arena-r4/bm05/foam-0-7.webp",
+                  "sha256": "24516822ebae3ede96226ad615408ed667b6466dd63f3e02eea4c338c0d4e918"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fieldId": "field_bm06_01",
+      "identifier": "BATTLE_DESERT",
+      "arenaIndex": 5,
+      "worldWidthPx": 1664,
+      "worldHeightPx": 1088,
+      "nativeWidthPx": 416,
+      "nativeHeightPx": 272,
+      "visualRole": "BATTLE_ARENA",
+      "gameplayBinding": "EXTERNAL_EXISTING_RUNTIME",
+      "gateMapping": "UNBOUND_EXPLICIT_FIELD_ID_REQUIRED",
+      "collisionBinding": "EXTERNAL_NOT_IN_ART_BUNDLE",
+      "frames": [
+        {
+          "src": "assets/production/battle/arena-r4/bm06/base.webp",
+          "sha256": "bd0bb72d602400b39c7580ad0c92987324cdee935d18b5f2c80cd06285970d7d",
+          "durationMs": null
+        }
+      ],
+      "ambient": {
+        "kind": "R1_POLISH_R2",
+        "particles": "sand",
+        "clouds": 0.1,
+        "gust": "sand",
+        "cloudTile": {
+          "src": "assets/production/battle/shared-ambient-r2/cloud-shadow-tile.webp",
+          "sha256": "8722ddb69ae4dbdd98276997f96676d0db4b739254da299ac4cdf1ef64de3ca5"
+        },
+        "floorMask": {
+          "src": "assets/production/battle/arena-r4/bm06/floor-mask.webp",
+          "sha256": "83be213bccf1d24c4535442b35da67938ef44e9fedee4064889a6f9a0efa807f",
+          "x": 0,
+          "y": 0,
+          "width": 1664,
+          "height": 1088
+        },
+        "gustTile": {
+          "src": "assets/production/battle/shared-ambient-r2/gust-streak-tile.webp",
+          "sha256": "92377e537d49bf9cf9a469bfbf4e6ff5a7aecd4911d20e95a3d68cc4ad3b07c7"
+        }
+      }
+    },
+    {
+      "fieldId": "field_bm07_01",
+      "identifier": "BATTLE_CYBERSPACE",
+      "arenaIndex": 6,
+      "worldWidthPx": 1664,
+      "worldHeightPx": 1088,
+      "nativeWidthPx": 416,
+      "nativeHeightPx": 272,
+      "visualRole": "BATTLE_ARENA",
+      "gameplayBinding": "EXTERNAL_EXISTING_RUNTIME",
+      "gateMapping": "UNBOUND_EXPLICIT_FIELD_ID_REQUIRED",
+      "collisionBinding": "EXTERNAL_NOT_IN_ART_BUNDLE",
+      "frames": [
+        {
+          "src": "assets/production/battle/arena-r4/bm07/base.webp",
+          "sha256": "fc40572dfb3752f70a4f6ff0c4b93ffc1052bb0a5e2485ff3656f9afefa3ae05",
+          "durationMs": null
+        }
+      ],
+      "ambient": {
+        "kind": "R1_POLISH_R2",
+        "particles": "data",
+        "emissiveMode": "pulse",
+        "scan": true,
+        "emissive": {
+          "src": "assets/production/battle/arena-r4/bm07/glow.webp",
+          "sha256": "e0dc2e20b22c468093bb72e7d3f186e22cdda1b9b83f6b45defbb37ac58ae039",
+          "x": -896,
+          "y": -576,
+          "scale": 2
+        },
+        "floorMask": {
+          "src": "assets/production/battle/arena-r4/bm07/floor-mask.webp",
+          "sha256": "f08c494fd6f9112fe4f5bff06b48dd8129a185d282c9f4d1bf5f9cc439ce5b95",
+          "x": 0,
+          "y": 0,
+          "width": 1664,
+          "height": 1088
+        }
+      }
+    },
+    {
+      "fieldId": "field_bm08_01",
+      "identifier": "BATTLE_HELL",
+      "arenaIndex": 7,
+      "worldWidthPx": 1664,
+      "worldHeightPx": 1088,
+      "nativeWidthPx": 416,
+      "nativeHeightPx": 272,
+      "visualRole": "BATTLE_ARENA",
+      "gameplayBinding": "EXTERNAL_EXISTING_RUNTIME",
+      "gateMapping": "UNBOUND_EXPLICIT_FIELD_ID_REQUIRED",
+      "collisionBinding": "EXTERNAL_NOT_IN_ART_BUNDLE",
+      "frames": [
+        {
+          "src": "assets/production/battle/arena-r4/bm08/base.webp",
+          "sha256": "b2216701e67c78bec1d0f604121eba009e058ff603b942505baa6f4bab0cbeaf",
+          "durationMs": null
+        }
+      ],
+      "ambient": {
+        "kind": "R1_POLISH_R2",
+        "particles": "spirit",
+        "emissiveMode": "flicker",
+        "emissive": {
+          "src": "assets/production/battle/arena-r4/bm08/glow.webp",
+          "sha256": "a941597167a55ac15327ea4690c84fa34ac447efcb4b5e45dbe1dccd2c4a9de2",
+          "x": -198,
+          "y": -92,
+          "scale": 2
+        }
+      }
+    },
+    {
+      "fieldId": "field_bm09_01",
+      "identifier": "BATTLE_COLOSSEUM",
+      "arenaIndex": 8,
+      "worldWidthPx": 1664,
+      "worldHeightPx": 1088,
+      "nativeWidthPx": 416,
+      "nativeHeightPx": 272,
+      "visualRole": "BATTLE_ARENA",
+      "gameplayBinding": "EXTERNAL_EXISTING_RUNTIME",
+      "gateMapping": "UNBOUND_EXPLICIT_FIELD_ID_REQUIRED",
+      "collisionBinding": "EXTERNAL_NOT_IN_ART_BUNDLE",
+      "frames": [
+        {
+          "src": "assets/production/battle/arena-r4/bm09/base.webp",
+          "sha256": "905f9101b22a31b87ad4cdc641e5c43affbe4f31f7124babd6b324802b2df236",
+          "durationMs": null
+        }
+      ],
+      "ambient": {
+        "kind": "R1_POLISH_R2",
+        "particles": "dust",
+        "clouds": 0.14,
+        "emissiveMode": "pulse",
+        "emissive": {
+          "src": "assets/production/battle/arena-r4/bm09/glow.webp",
+          "sha256": "5b6aa8965a8251682160e58daf830590328d803377cb313e3ab512782a5fa030",
+          "x": -288,
+          "y": 340,
+          "scale": 2
+        },
+        "cloudTile": {
+          "src": "assets/production/battle/shared-ambient-r2/cloud-shadow-tile.webp",
+          "sha256": "8722ddb69ae4dbdd98276997f96676d0db4b739254da299ac4cdf1ef64de3ca5"
+        }
+      }
+    },
+    {
+      "fieldId": "field_bm10_01",
+      "identifier": "BATTLE_STADIUM",
+      "arenaIndex": 9,
+      "worldWidthPx": 1664,
+      "worldHeightPx": 1088,
+      "nativeWidthPx": 416,
+      "nativeHeightPx": 272,
+      "visualRole": "BATTLE_ARENA",
+      "gameplayBinding": "EXTERNAL_EXISTING_RUNTIME",
+      "gateMapping": "UNBOUND_EXPLICIT_FIELD_ID_REQUIRED",
+      "collisionBinding": "EXTERNAL_NOT_IN_ART_BUNDLE",
+      "frames": [
+        {
+          "src": "assets/production/battle/arena-r4/bm10/base.webp",
+          "sha256": "f41470c24fa8847e38ace3c9d775601b96e177993a5595db32d4bdb92b459a00",
+          "durationMs": null
+        }
+      ],
+      "ambient": {
+        "kind": "R1_POLISH_R2",
+        "clouds": 0.12,
+        "emissiveMode": "screen",
+        "emissive": {
+          "src": "assets/production/battle/arena-r4/bm10/glow.webp",
+          "sha256": "e576505b5784fe5393460d48b8d3d17a20373d221df0bc6858565360a5c2f7cc",
+          "x": -278,
+          "y": -356,
+          "scale": 2
+        },
+        "cloudTile": {
+          "src": "assets/production/battle/shared-ambient-r2/cloud-shadow-tile.webp",
+          "sha256": "8722ddb69ae4dbdd98276997f96676d0db4b739254da299ac4cdf1ef64de3ca5"
+        }
+      }
+    },
+    {
+      "fieldId": "field_bm11_01",
+      "identifier": "BATTLE_DOMESTADIUM",
+      "arenaIndex": 10,
+      "worldWidthPx": 1664,
+      "worldHeightPx": 1088,
+      "nativeWidthPx": 416,
+      "nativeHeightPx": 272,
+      "visualRole": "BATTLE_ARENA",
+      "gameplayBinding": "EXTERNAL_EXISTING_RUNTIME",
+      "gateMapping": "UNBOUND_EXPLICIT_FIELD_ID_REQUIRED",
+      "collisionBinding": "EXTERNAL_NOT_IN_ART_BUNDLE",
+      "frames": [
+        {
+          "src": "assets/production/battle/arena-r4/bm11/base.webp",
+          "sha256": "66ac3d878dc271037534f4630fb6188d44089129704adcdbcbaa1b0460c3a1ba",
+          "durationMs": null
+        }
+      ],
+      "ambient": {
+        "kind": "R1_POLISH_R2",
+        "particles": "motes",
+        "emissiveMode": "screen",
+        "emissive": {
+          "src": "assets/production/battle/arena-r4/bm11/glow.webp",
+          "sha256": "df462907f20fdbbbcaf4c9c12bba6fb3bb452f4ce743560a4181401e48f44bbe",
+          "x": -278,
+          "y": -348,
+          "scale": 2
+        }
+      }
+    }
+  ]
+}

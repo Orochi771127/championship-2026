@@ -437,6 +437,9 @@
     "src/championship/presentation/dataArena/dataArenaPixiScene.js",
     "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
     "src/championship/presentation/dataArena/dataArenaRelayEffects.js",
+    "src/championship/presentation/dataArena/dataArenaGroundSizes.js",
+    "src/championship/presentation/dataArena/dataArenaGroundMoves.js",
+    "src/championship/presentation/dataArena/dataArenaGroundMarks.js",
     "src/championship/presentation/dataArena/dataArenaRelayMapArt.js",
     "src/championship/presentation/dataArena/dataArenaReviewedMotion.js",
     "src/championship/presentation/dataArena/dataArenaRoster.js",
@@ -871,150 +874,14 @@
     "pixi.js": "./assets/production/public-runtime/vendor-pixi.mjs"
   },
   "files": [
-    "assets/production/battle/bm01-polish-r2/base.webp",
-    "assets/production/battle/bm01-polish-r2/boundary-glow.webp",
-    "assets/production/battle/bm01-polish-r2/emissive.webp",
-    "assets/production/battle/bm01-polish-r2/floor-mask.webp",
-    "assets/production/battle/bm01-polish-r2/foliage-0.webp",
-    "assets/production/battle/bm01-polish-r2/foliage-1.webp",
-    "assets/production/battle/bm01-polish-r2/foliage-2.webp",
-    "assets/production/battle/bm01-polish-r2/foliage-3.webp",
-    "assets/production/battle/bm01-polish-r2/foliage-4.webp",
-    "assets/production/battle/bm01-polish-r2/foliage-5.webp",
-    "assets/production/battle/bm01-polish-r2/foliage-small.webp",
-    "assets/production/battle/bm02-polish-r2/base.webp",
-    "assets/production/battle/bm02-polish-r2/boundary-glow.webp",
-    "assets/production/battle/bm02-polish-r2/floor-mask.webp",
-    "assets/production/battle/bm02-polish-r2/foliage-0.webp",
-    "assets/production/battle/bm02-polish-r2/foliage-1.webp",
-    "assets/production/battle/bm02-polish-r2/foliage-2.webp",
-    "assets/production/battle/bm02-polish-r2/foliage-3.webp",
-    "assets/production/battle/bm02-polish-r2/foliage-4.webp",
-    "assets/production/battle/bm02-polish-r2/foliage-5.webp",
-    "assets/production/battle/bm02-polish-r2/foliage-6.webp",
-    "assets/production/battle/bm02-polish-r2/foliage-7.webp",
-    "assets/production/battle/bm02-polish-r2/foliage-8.webp",
-    "assets/production/battle/bm02-polish-r2/foliage-9.webp",
-    "assets/production/battle/bm02-polish-r2/foliage-small.webp",
-    "assets/production/battle/bm03-volcano-polish-r3/base.webp",
-    "assets/production/battle/bm03-volcano-polish-r3/boundary-glow.webp",
-    "assets/production/battle/bm03-volcano-polish-r3/cooled.webp",
     "assets/production/battle/bm03-volcano-polish-r3/flow-tile.webp",
-    "assets/production/battle/bm03-volcano-polish-r3/lava-mask.webp",
-    "assets/production/battle/bm03-volcano-polish-r3/reheat.webp",
-    "assets/production/battle/bm04-island-polish-r2/base.webp",
-    "assets/production/battle/bm04-island-polish-r2/boundary-glow.webp",
-    "assets/production/battle/bm04-island-polish-r2/canopy-eastern-windward-palm.webp",
-    "assets/production/battle/bm04-island-polish-r2/canopy-foreground-companion-palm.webp",
-    "assets/production/battle/bm04-island-polish-r2/canopy-foreground-hero-palm.webp",
-    "assets/production/battle/bm04-island-polish-r2/canopy-northwest-leaning-palm.webp",
-    "assets/production/battle/bm04-island-polish-r2/canopy-northwest-younger-palm.webp",
     "assets/production/battle/bm04-island-polish-r2/caustic-tile.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r0-0.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r0-1.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r0-2.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r0-3.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r0-4.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r0-5.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r0-6.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r0-7.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r1-0.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r1-1.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r1-2.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r1-3.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r1-4.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r1-5.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r1-6.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r1-7.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r2-0.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r2-1.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r2-2.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r2-3.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r2-4.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r2-5.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r2-6.webp",
-    "assets/production/battle/bm04-island-polish-r2/foam-r2-7.webp",
-    "assets/production/battle/bm04-island-polish-r2/water-mask.webp",
-    "assets/production/battle/bm05-southpole-polish-r2/base.webp",
-    "assets/production/battle/bm05-southpole-polish-r2/boundary-glow.webp",
-    "assets/production/battle/bm05-southpole-polish-r2/cracked.webp",
-    "assets/production/battle/bm05-southpole-polish-r2/foam-r0-0.webp",
-    "assets/production/battle/bm05-southpole-polish-r2/foam-r0-1.webp",
-    "assets/production/battle/bm05-southpole-polish-r2/foam-r0-2.webp",
-    "assets/production/battle/bm05-southpole-polish-r2/foam-r0-3.webp",
-    "assets/production/battle/bm05-southpole-polish-r2/foam-r0-4.webp",
-    "assets/production/battle/bm05-southpole-polish-r2/foam-r0-5.webp",
-    "assets/production/battle/bm05-southpole-polish-r2/foam-r0-6.webp",
-    "assets/production/battle/bm05-southpole-polish-r2/foam-r0-7.webp",
-    "assets/production/battle/bm05-southpole-polish-r2/open-water.webp",
-    "assets/production/battle/bm05-southpole-polish-r2/sea-mask.webp",
     "assets/production/battle/bm05-southpole-polish-r2/wave-tile.webp",
-    "assets/production/battle/bm06-polish-r2/base.webp",
-    "assets/production/battle/bm06-polish-r2/boundary-glow.webp",
-    "assets/production/battle/bm06-polish-r2/floor-mask.webp",
-    "assets/production/battle/bm06-polish-r2/foliage-0.webp",
-    "assets/production/battle/bm06-polish-r2/foliage-1.webp",
-    "assets/production/battle/bm06-polish-r2/foliage-10.webp",
-    "assets/production/battle/bm06-polish-r2/foliage-11.webp",
-    "assets/production/battle/bm06-polish-r2/foliage-12.webp",
-    "assets/production/battle/bm06-polish-r2/foliage-2.webp",
-    "assets/production/battle/bm06-polish-r2/foliage-3.webp",
-    "assets/production/battle/bm06-polish-r2/foliage-4.webp",
-    "assets/production/battle/bm06-polish-r2/foliage-5.webp",
-    "assets/production/battle/bm06-polish-r2/foliage-6.webp",
-    "assets/production/battle/bm06-polish-r2/foliage-7.webp",
-    "assets/production/battle/bm06-polish-r2/foliage-8.webp",
-    "assets/production/battle/bm06-polish-r2/foliage-9.webp",
-    "assets/production/battle/bm07-polish-r2/base.webp",
-    "assets/production/battle/bm07-polish-r2/emissive.webp",
-    "assets/production/battle/bm07-polish-r2/floor-mask.webp",
-    "assets/production/battle/bm07-polish-r2/rotor-0.webp",
-    "assets/production/battle/bm07-polish-r2/rotor-1.webp",
-    "assets/production/battle/bm08-polish-r2/base.webp",
-    "assets/production/battle/bm08-polish-r2/boundary-glow.webp",
-    "assets/production/battle/bm08-polish-r2/emissive.webp",
-    "assets/production/battle/bm08-polish-r2/floor-mask.webp",
-    "assets/production/battle/bm09-polish-r2/base.webp",
-    "assets/production/battle/bm09-polish-r2/boundary-glow.webp",
-    "assets/production/battle/bm09-polish-r2/emissive.webp",
-    "assets/production/battle/bm09-polish-r2/floor-mask.webp",
-    "assets/production/battle/bm09-polish-r2/foliage-0.webp",
-    "assets/production/battle/bm09-polish-r2/foliage-1.webp",
-    "assets/production/battle/bm09-polish-r2/foliage-2.webp",
-    "assets/production/battle/bm09-polish-r2/foliage-3.webp",
-    "assets/production/battle/bm09-polish-r2/foliage-4.webp",
-    "assets/production/battle/bm09-polish-r2/foliage-5.webp",
-    "assets/production/battle/bm09-polish-r2/foliage-6.webp",
-    "assets/production/battle/bm09-polish-r2/foliage-7.webp",
-    "assets/production/battle/bm09-polish-r2/foliage-8.webp",
-    "assets/production/battle/bm09-polish-r2/foliage-small.webp",
-    "assets/production/battle/bm10-polish-r2/base.webp",
-    "assets/production/battle/bm10-polish-r2/boundary-glow.webp",
-    "assets/production/battle/bm10-polish-r2/emissive.webp",
-    "assets/production/battle/bm10-polish-r2/floor-mask.webp",
-    "assets/production/battle/bm11-polish-r2/base.webp",
-    "assets/production/battle/bm11-polish-r2/boundary-glow.webp",
-    "assets/production/battle/bm11-polish-r2/emissive.webp",
-    "assets/production/battle/bm11-polish-r2/floor-mask.webp",
     "assets/production/battle/menu-cube-v1/championship.png",
     "assets/production/battle/menu-cube-v1/free-battle.png",
     "assets/production/battle/menu-cube-v1/link-battle.png",
     "assets/production/battle/menu-cube-v1/public-manifest.json",
     "assets/production/battle/menu-cube-v1/title-match.png",
-    "assets/production/battle/original-opus-canvas-r1/fields/field_bm01_01/frame-00.webp",
-    "assets/production/battle/original-opus-canvas-r1/fields/field_bm02_01/frame-00.webp",
-    "assets/production/battle/original-opus-canvas-r1/fields/field_bm03_01/frame-00.webp",
-    "assets/production/battle/original-opus-canvas-r1/fields/field_bm03_01/lava-mask-canvas.webp",
-    "assets/production/battle/original-opus-canvas-r1/fields/field_bm04_01/frame-00.webp",
-    "assets/production/battle/original-opus-canvas-r1/fields/field_bm04_01/water-mask-canvas.webp",
-    "assets/production/battle/original-opus-canvas-r1/fields/field_bm05_01/frame-00.webp",
-    "assets/production/battle/original-opus-canvas-r1/fields/field_bm05_01/sea-mask-canvas.webp",
-    "assets/production/battle/original-opus-canvas-r1/fields/field_bm06_01/frame-00.webp",
-    "assets/production/battle/original-opus-canvas-r1/fields/field_bm07_01/frame-00.webp",
-    "assets/production/battle/original-opus-canvas-r1/fields/field_bm08_01/frame-00.webp",
-    "assets/production/battle/original-opus-canvas-r1/fields/field_bm09_01/frame-00.webp",
-    "assets/production/battle/original-opus-canvas-r1/fields/field_bm10_01/frame-00.webp",
-    "assets/production/battle/original-opus-canvas-r1/fields/field_bm11_01/frame-00.webp",
     "assets/production/battle/shared-ambient-r2/cloud-shadow-tile.webp",
     "assets/production/battle/shared-ambient-r2/gust-streak-tile.webp",
     "assets/production/cage/three-20261021/field_cm01_01.glb",
@@ -14172,6 +14039,9 @@
     "src/championship/presentation/dataArena/dataArenaBossSpear.js",
     "src/championship/presentation/dataArena/dataArenaBossUltimate.js",
     "src/championship/presentation/dataArena/dataArenaBossView.js",
+    "src/championship/presentation/dataArena/dataArenaGroundMarks.js",
+    "src/championship/presentation/dataArena/dataArenaGroundMoves.js",
+    "src/championship/presentation/dataArena/dataArenaGroundSizes.js",
     "src/championship/presentation/story/storyVnBusts.js",
     "src/championship/presentation/story/storyVnCamera.js",
     "src/championship/presentation/story/storyVnCast.js",
@@ -17346,6 +17216,143 @@
     "src/championship/contracts/wingedPartners.js",
     "src/championship/modes/dataArena/dataArenaFlight.js",
     "src/championship/presentation/wingFlightArt.js",
+    "assets/production/battle/arena-r4/bm01/base.webp",
+    "assets/production/battle/arena-r4/bm01/canvas-low.webp",
+    "assets/production/battle/arena-r4/bm01/canvas.webp",
+    "assets/production/battle/arena-r4/bm01/crown-0.webp",
+    "assets/production/battle/arena-r4/bm01/crown-1.webp",
+    "assets/production/battle/arena-r4/bm01/crown-2.webp",
+    "assets/production/battle/arena-r4/bm01/crown-3.webp",
+    "assets/production/battle/arena-r4/bm01/crown-4.webp",
+    "assets/production/battle/arena-r4/bm01/crown-5.webp",
+    "assets/production/battle/arena-r4/bm01/crown-6.webp",
+    "assets/production/battle/arena-r4/bm01/crown-7.webp",
+    "assets/production/battle/arena-r4/bm01/ground-low.webp",
+    "assets/production/battle/arena-r4/bm01/ground.webp",
+    "assets/production/battle/arena-r4/bm01/holes.webp",
+    "assets/production/battle/arena-r4/bm02/base.webp",
+    "assets/production/battle/arena-r4/bm02/canvas-low.webp",
+    "assets/production/battle/arena-r4/bm02/canvas.webp",
+    "assets/production/battle/arena-r4/bm02/crown-0.webp",
+    "assets/production/battle/arena-r4/bm02/crown-1.webp",
+    "assets/production/battle/arena-r4/bm02/crown-2.webp",
+    "assets/production/battle/arena-r4/bm02/crown-3.webp",
+    "assets/production/battle/arena-r4/bm02/crown-4.webp",
+    "assets/production/battle/arena-r4/bm02/crown-5.webp",
+    "assets/production/battle/arena-r4/bm02/floor-mask.webp",
+    "assets/production/battle/arena-r4/bm02/ground-low.webp",
+    "assets/production/battle/arena-r4/bm02/ground.webp",
+    "assets/production/battle/arena-r4/bm02/holes.webp",
+    "assets/production/battle/arena-r4/bm03/base.webp",
+    "assets/production/battle/arena-r4/bm03/canvas-low.webp",
+    "assets/production/battle/arena-r4/bm03/canvas.webp",
+    "assets/production/battle/arena-r4/bm03/cooled.webp",
+    "assets/production/battle/arena-r4/bm03/ground-low.webp",
+    "assets/production/battle/arena-r4/bm03/ground.webp",
+    "assets/production/battle/arena-r4/bm03/holes.webp",
+    "assets/production/battle/arena-r4/bm03/lava-mask-canvas.webp",
+    "assets/production/battle/arena-r4/bm03/lava-mask.webp",
+    "assets/production/battle/arena-r4/bm03/reheat.webp",
+    "assets/production/battle/arena-r4/bm04/base.webp",
+    "assets/production/battle/arena-r4/bm04/canvas-low.webp",
+    "assets/production/battle/arena-r4/bm04/canvas.webp",
+    "assets/production/battle/arena-r4/bm04/crown-0.webp",
+    "assets/production/battle/arena-r4/bm04/crown-1.webp",
+    "assets/production/battle/arena-r4/bm04/crown-2.webp",
+    "assets/production/battle/arena-r4/bm04/crown-3.webp",
+    "assets/production/battle/arena-r4/bm04/crown-4.webp",
+    "assets/production/battle/arena-r4/bm04/crown-5.webp",
+    "assets/production/battle/arena-r4/bm04/crown-6.webp",
+    "assets/production/battle/arena-r4/bm04/crown-7.webp",
+    "assets/production/battle/arena-r4/bm04/foam-0-0.webp",
+    "assets/production/battle/arena-r4/bm04/foam-0-1.webp",
+    "assets/production/battle/arena-r4/bm04/foam-0-2.webp",
+    "assets/production/battle/arena-r4/bm04/foam-0-3.webp",
+    "assets/production/battle/arena-r4/bm04/foam-0-4.webp",
+    "assets/production/battle/arena-r4/bm04/foam-0-5.webp",
+    "assets/production/battle/arena-r4/bm04/foam-0-6.webp",
+    "assets/production/battle/arena-r4/bm04/foam-0-7.webp",
+    "assets/production/battle/arena-r4/bm04/foam-1-0.webp",
+    "assets/production/battle/arena-r4/bm04/foam-1-1.webp",
+    "assets/production/battle/arena-r4/bm04/foam-1-2.webp",
+    "assets/production/battle/arena-r4/bm04/foam-1-3.webp",
+    "assets/production/battle/arena-r4/bm04/foam-1-4.webp",
+    "assets/production/battle/arena-r4/bm04/foam-1-5.webp",
+    "assets/production/battle/arena-r4/bm04/foam-1-6.webp",
+    "assets/production/battle/arena-r4/bm04/foam-1-7.webp",
+    "assets/production/battle/arena-r4/bm04/foam-2-0.webp",
+    "assets/production/battle/arena-r4/bm04/foam-2-1.webp",
+    "assets/production/battle/arena-r4/bm04/foam-2-2.webp",
+    "assets/production/battle/arena-r4/bm04/foam-2-3.webp",
+    "assets/production/battle/arena-r4/bm04/foam-2-4.webp",
+    "assets/production/battle/arena-r4/bm04/foam-2-5.webp",
+    "assets/production/battle/arena-r4/bm04/foam-2-6.webp",
+    "assets/production/battle/arena-r4/bm04/foam-2-7.webp",
+    "assets/production/battle/arena-r4/bm04/ground-low.webp",
+    "assets/production/battle/arena-r4/bm04/ground.webp",
+    "assets/production/battle/arena-r4/bm04/water-mask-canvas.webp",
+    "assets/production/battle/arena-r4/bm04/water-mask.webp",
+    "assets/production/battle/arena-r4/bm05/base.webp",
+    "assets/production/battle/arena-r4/bm05/canvas-low.webp",
+    "assets/production/battle/arena-r4/bm05/canvas.webp",
+    "assets/production/battle/arena-r4/bm05/cracked.webp",
+    "assets/production/battle/arena-r4/bm05/foam-0-0.webp",
+    "assets/production/battle/arena-r4/bm05/foam-0-1.webp",
+    "assets/production/battle/arena-r4/bm05/foam-0-2.webp",
+    "assets/production/battle/arena-r4/bm05/foam-0-3.webp",
+    "assets/production/battle/arena-r4/bm05/foam-0-4.webp",
+    "assets/production/battle/arena-r4/bm05/foam-0-5.webp",
+    "assets/production/battle/arena-r4/bm05/foam-0-6.webp",
+    "assets/production/battle/arena-r4/bm05/foam-0-7.webp",
+    "assets/production/battle/arena-r4/bm05/ground-low.webp",
+    "assets/production/battle/arena-r4/bm05/ground.webp",
+    "assets/production/battle/arena-r4/bm05/holes.webp",
+    "assets/production/battle/arena-r4/bm05/open.webp",
+    "assets/production/battle/arena-r4/bm05/sea-mask-canvas.webp",
+    "assets/production/battle/arena-r4/bm05/sea-mask.webp",
+    "assets/production/battle/arena-r4/bm06/base.webp",
+    "assets/production/battle/arena-r4/bm06/canvas-low.webp",
+    "assets/production/battle/arena-r4/bm06/canvas.webp",
+    "assets/production/battle/arena-r4/bm06/floor-mask.webp",
+    "assets/production/battle/arena-r4/bm06/ground-low.webp",
+    "assets/production/battle/arena-r4/bm06/ground.webp",
+    "assets/production/battle/arena-r4/bm06/holes.webp",
+    "assets/production/battle/arena-r4/bm07/base.webp",
+    "assets/production/battle/arena-r4/bm07/canvas-low.webp",
+    "assets/production/battle/arena-r4/bm07/canvas.webp",
+    "assets/production/battle/arena-r4/bm07/floor-mask.webp",
+    "assets/production/battle/arena-r4/bm07/glow.webp",
+    "assets/production/battle/arena-r4/bm07/ground-low.webp",
+    "assets/production/battle/arena-r4/bm07/ground.webp",
+    "assets/production/battle/arena-r4/bm07/holes.webp",
+    "assets/production/battle/arena-r4/bm08/base.webp",
+    "assets/production/battle/arena-r4/bm08/canvas-low.webp",
+    "assets/production/battle/arena-r4/bm08/canvas.webp",
+    "assets/production/battle/arena-r4/bm08/glow.webp",
+    "assets/production/battle/arena-r4/bm08/ground-low.webp",
+    "assets/production/battle/arena-r4/bm08/ground.webp",
+    "assets/production/battle/arena-r4/bm08/holes.webp",
+    "assets/production/battle/arena-r4/bm09/base.webp",
+    "assets/production/battle/arena-r4/bm09/canvas-low.webp",
+    "assets/production/battle/arena-r4/bm09/canvas.webp",
+    "assets/production/battle/arena-r4/bm09/glow.webp",
+    "assets/production/battle/arena-r4/bm09/ground-low.webp",
+    "assets/production/battle/arena-r4/bm09/ground.webp",
+    "assets/production/battle/arena-r4/bm09/holes.webp",
+    "assets/production/battle/arena-r4/bm10/base.webp",
+    "assets/production/battle/arena-r4/bm10/canvas-low.webp",
+    "assets/production/battle/arena-r4/bm10/canvas.webp",
+    "assets/production/battle/arena-r4/bm10/glow.webp",
+    "assets/production/battle/arena-r4/bm10/ground-low.webp",
+    "assets/production/battle/arena-r4/bm10/ground.webp",
+    "assets/production/battle/arena-r4/bm10/holes.webp",
+    "assets/production/battle/arena-r4/bm11/base.webp",
+    "assets/production/battle/arena-r4/bm11/canvas-low.webp",
+    "assets/production/battle/arena-r4/bm11/canvas.webp",
+    "assets/production/battle/arena-r4/bm11/glow.webp",
+    "assets/production/battle/arena-r4/bm11/ground-low.webp",
+    "assets/production/battle/arena-r4/bm11/ground.webp",
+    "assets/production/battle/arena-r4/bm11/holes.webp",
     "assets/production/original-fight-sfx-r3/block_a.mp3",
     "assets/production/original-fight-sfx-r3/block_b.mp3",
     "assets/production/original-fight-sfx-r3/block_c.mp3",
@@ -17486,504 +17493,16 @@
     "authorizationRecordedOn": "2026-10-26",
     "files": [
       {
-        "path": "assets/production/battle/bm01-polish-r2/base.webp",
-        "sha256": "5e4a3b7b25c1fbb8f8d9d88d1bbd6cef9287583bdd3464790cc796a458785b9e"
-      },
-      {
-        "path": "assets/production/battle/bm01-polish-r2/boundary-glow.webp",
-        "sha256": "735dd20f4ff24a677c100a48407c07feeff9e687dea16fbfab97f53fd35b069b"
-      },
-      {
-        "path": "assets/production/battle/bm01-polish-r2/emissive.webp",
-        "sha256": "eade6c7a4831a11c40e24af483413bbfe82c81fd97e64bb887887bb646bcebce"
-      },
-      {
-        "path": "assets/production/battle/bm01-polish-r2/floor-mask.webp",
-        "sha256": "2538a9c5a87c7519a7f1d830c35d7ec7723021d03589439d1e03fcc6d58c9bda"
-      },
-      {
-        "path": "assets/production/battle/bm01-polish-r2/foliage-0.webp",
-        "sha256": "f47c7dc61bc708dd2ca13546d453a13a623db59436f368f3feb43b6ebfd86fbf"
-      },
-      {
-        "path": "assets/production/battle/bm01-polish-r2/foliage-1.webp",
-        "sha256": "818c143a555669d973e0bc5fa6f83e6608d7498cf71f04134f9bbefeffb0033a"
-      },
-      {
-        "path": "assets/production/battle/bm01-polish-r2/foliage-2.webp",
-        "sha256": "3feab364df51c0951e668e533e7a27dae11a23884a51eb7fe12d68af30b2ee52"
-      },
-      {
-        "path": "assets/production/battle/bm01-polish-r2/foliage-3.webp",
-        "sha256": "2572033634cfece4dd2c5282cad766f33785874153d6b0338c4cc4efbdf641f3"
-      },
-      {
-        "path": "assets/production/battle/bm01-polish-r2/foliage-4.webp",
-        "sha256": "c1a022d0f8ad8200cf10aec259b2bfaf151dafbf7887b267992e5f460d7cc39f"
-      },
-      {
-        "path": "assets/production/battle/bm01-polish-r2/foliage-5.webp",
-        "sha256": "e28af5098e0afe7032b3e6c7fc0c058c467300879c927794d0e295c0514cf5f2"
-      },
-      {
-        "path": "assets/production/battle/bm01-polish-r2/foliage-small.webp",
-        "sha256": "5f36ca811a8a99e8a2b0ab2a2c4270bc8fe22e17fbe68249509c97eabc6ca80c"
-      },
-      {
-        "path": "assets/production/battle/bm02-polish-r2/base.webp",
-        "sha256": "d80a381cc0b71d811620abc75f1507daf5a430851ed77d1316aee766c487d6a6"
-      },
-      {
-        "path": "assets/production/battle/bm02-polish-r2/boundary-glow.webp",
-        "sha256": "6f10f18f2bcaf9ef89bee219bde7c55aaecdab3f5c593808f53bbbbc644af1f0"
-      },
-      {
-        "path": "assets/production/battle/bm02-polish-r2/floor-mask.webp",
-        "sha256": "7d1da214a9c7a03a69a9091b9ec9b12104f1147eca6cfedefe9d6be0ff0e6e34"
-      },
-      {
-        "path": "assets/production/battle/bm02-polish-r2/foliage-0.webp",
-        "sha256": "ec2f96391000aa36efd190a0641a17f08f96c00e989bc3bad2eba034600e6d58"
-      },
-      {
-        "path": "assets/production/battle/bm02-polish-r2/foliage-1.webp",
-        "sha256": "24ab66c2a9f8f5038bb86affab02ae436559fbd0a9fa0cde0537da5abd353559"
-      },
-      {
-        "path": "assets/production/battle/bm02-polish-r2/foliage-2.webp",
-        "sha256": "d11516c34426272b1b821fa5447ed1e5f809067a04cf27e847fc491905f484bb"
-      },
-      {
-        "path": "assets/production/battle/bm02-polish-r2/foliage-3.webp",
-        "sha256": "e5afc55c72ae79c13bbb570491964f31bd8a0a4267fa18dba94a2237e8fe599f"
-      },
-      {
-        "path": "assets/production/battle/bm02-polish-r2/foliage-4.webp",
-        "sha256": "6b63c63349469fbadeb7deb867ee9c1f35e5f2802fb27b1c5713b30141440bd8"
-      },
-      {
-        "path": "assets/production/battle/bm02-polish-r2/foliage-5.webp",
-        "sha256": "37f8fbae193d1e76d169e698b779a1a0f09f6e7bb68d2a076fc980d3cac178f2"
-      },
-      {
-        "path": "assets/production/battle/bm02-polish-r2/foliage-6.webp",
-        "sha256": "9af8b6344a98357cf31cb5b8227bddc628ca0c3ae03b2e5432db83e96822ad70"
-      },
-      {
-        "path": "assets/production/battle/bm02-polish-r2/foliage-7.webp",
-        "sha256": "cb93e9094137c0764c6ea429d40360ad3e87623e59efcf52ff94dfb226be1585"
-      },
-      {
-        "path": "assets/production/battle/bm02-polish-r2/foliage-8.webp",
-        "sha256": "edc3ef38f0d554fc0a63cf8a9a1de71d57ad4cbc40d2c6b510fc78bf6e946a42"
-      },
-      {
-        "path": "assets/production/battle/bm02-polish-r2/foliage-9.webp",
-        "sha256": "0bcbaeca45f26a1c330fd9f711b9e34281089c5f76d6fc063c25686579353002"
-      },
-      {
-        "path": "assets/production/battle/bm02-polish-r2/foliage-small.webp",
-        "sha256": "a4b98b9990b23a5e8c79ea9e22f28dc57f929c4241fbb6e3962e64d3c84c7a90"
-      },
-      {
-        "path": "assets/production/battle/bm03-volcano-polish-r3/base.webp",
-        "sha256": "6544dd57212a9834547c38a098a7b6c27b73522d8be8e7116f5fd403c174be05"
-      },
-      {
-        "path": "assets/production/battle/bm03-volcano-polish-r3/boundary-glow.webp",
-        "sha256": "280b72f37c79ed0f9c330cc3fd29ea2285ade50a5b0819a43b3a295111c84541"
-      },
-      {
-        "path": "assets/production/battle/bm03-volcano-polish-r3/cooled.webp",
-        "sha256": "939b04b97425abea1365bb7b45a70201ad7b9fa832c64568ae9dc721abc0c9d3"
-      },
-      {
         "path": "assets/production/battle/bm03-volcano-polish-r3/flow-tile.webp",
         "sha256": "42176465a589a29441ebf1b03f7809317adb1d1662fea0e02aa1500221468b07"
-      },
-      {
-        "path": "assets/production/battle/bm03-volcano-polish-r3/lava-mask.webp",
-        "sha256": "16d0b35001797fa91a4de904d44a1f1c9ef504bfd4c693d2219af2bf5f8d048a"
-      },
-      {
-        "path": "assets/production/battle/bm03-volcano-polish-r3/reheat.webp",
-        "sha256": "fced6cdf96c2b6a07493c93ad3b30518b5df7a734034119ed75b753f93180979"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/base.webp",
-        "sha256": "8e85338ca1a15c896d2c84e7e1d5e2b57810ae49b325b329d2e76c54ad2e4b5a"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/boundary-glow.webp",
-        "sha256": "ab92daca89cf2f0ea2b8f72de9ed306262aab3b8933b85f9239bc565840dec85"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/canopy-eastern-windward-palm.webp",
-        "sha256": "7705ebbffdd363a8f3bf4d08e0b36fa5eefdfcc7b4b7e3f69c20edcc36f3ab0e"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/canopy-foreground-companion-palm.webp",
-        "sha256": "3d0b7c42e6bb2d62284066732cb4923c0f86a899b4c61354765adbac6660914c"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/canopy-foreground-hero-palm.webp",
-        "sha256": "c9b6409d77a5723f546fbbd8ada63d58168c4a671377650c20ecf1adf7adb74c"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/canopy-northwest-leaning-palm.webp",
-        "sha256": "dd43e0751a88a42bf6435acbe4f1562c06745c1c0e66f299bfa1fc9737b273c0"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/canopy-northwest-younger-palm.webp",
-        "sha256": "ca44d768f664477a922b2d93c49200e1ff83cad2f81e441c1a7a89704b98e216"
       },
       {
         "path": "assets/production/battle/bm04-island-polish-r2/caustic-tile.webp",
         "sha256": "2dadf0d364cc93381d9bd68fb3431042a9e3c59405e73b0e4311b582de5f3f0f"
       },
       {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r0-0.webp",
-        "sha256": "036f02f328763e7943d238b969515a1850221a8088a96d49dd391e2ae6d5d260"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r0-1.webp",
-        "sha256": "ad0f01d8a77180b2aa89cd0254f18d7f2d0e676a5d23f3233d1091bdff3f2aa9"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r0-2.webp",
-        "sha256": "91fe18f3e80f9bb16213469115ed8d8ff1b8d64d7530c4f2cb60a57eb405c22d"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r0-3.webp",
-        "sha256": "08f0748369fdbaec2bc378c56516997e8dc268cc6464dc0eeece085dd76a1ef0"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r0-4.webp",
-        "sha256": "035426677a03189a0949631f7898046ce8e1fd2b648ecef3f5b444d1fa28747b"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r0-5.webp",
-        "sha256": "b7017133113aa3c9e667ffd9ad9955fd3e6fc47c6601056cd48413ed5fb4e0c3"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r0-6.webp",
-        "sha256": "99833ea46b5bf13c83ca4b8798be028fbb3d00ede839a50a1f222cb28cb537fd"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r0-7.webp",
-        "sha256": "f7e650390eea05412c3b8c109db396c77b1130d6890babe8da4013f9ee9c7491"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r1-0.webp",
-        "sha256": "7a417163e2890ea97990defc972b422b11a2d3e1f81a5eaa318263d3de139608"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r1-1.webp",
-        "sha256": "d30209f82cf6116d7d2fb768378d7ba46783a9ea2621fdf216b2d66ff3661606"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r1-2.webp",
-        "sha256": "a88f8bebac515f4986ea787d45a7cfd715fb5f3044e5a2de0eec862a68ea2f4c"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r1-3.webp",
-        "sha256": "1fb15c83d8ed97a743c36b693a44cf7d4f6e7660cfdf004dfb67cd9a776167b3"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r1-4.webp",
-        "sha256": "652ac32797e9635680af00c8a944f6ab2d565e848360f267c8f2d22debfbb950"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r1-5.webp",
-        "sha256": "1451e66f0250cc529e19e849ee750b848161b59dbdb17903244dfe972b3f3e0d"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r1-6.webp",
-        "sha256": "997839f20d0cba3142c1acdcaeecf5b9ab7064831583fe995aa91bd1ee3f12b3"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r1-7.webp",
-        "sha256": "2fd8a4c6352e98387891a521fc3fcb143ad8d2ce7ea9ce9ba85997285f76bd5c"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r2-0.webp",
-        "sha256": "10c433ff57c770d9db74f19d5b3ca75512cef617d519664a5eb155b890e82b27"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r2-1.webp",
-        "sha256": "2ae26c91eb59e45894d52a3795d51957861ae1ea6aa535dab2e09fc981306025"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r2-2.webp",
-        "sha256": "507e1a80eefdb53a929907b1f46d2525fb70285cd68da8cd2ee4902dc0fea771"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r2-3.webp",
-        "sha256": "d44209e42e5f0de7e830e24b71cb28eeb248b271fcb68006015e07f9f4d27cf7"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r2-4.webp",
-        "sha256": "ca99b2e4a30a685559b6b361ee3b2553418cc453926ee8fc5cb19e6b20756b53"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r2-5.webp",
-        "sha256": "6b5f67e1f94a142bb65d9c389aa7146a63265d4c5ed72b4e71cc7d6956c439ff"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r2-6.webp",
-        "sha256": "5487788ac25d6130d42f0276652ff0ff4b67bd1bf6c7c055db365a6aa4470481"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/foam-r2-7.webp",
-        "sha256": "0b15e18f9d7ab11fec3cab634eb351057d04b04e62dfacda3234ae9f77abbefb"
-      },
-      {
-        "path": "assets/production/battle/bm04-island-polish-r2/water-mask.webp",
-        "sha256": "0584135749ce0c066915a8c59a10db4f08d8d620ce11ba0a3d5d727de9ebf087"
-      },
-      {
-        "path": "assets/production/battle/bm05-southpole-polish-r2/base.webp",
-        "sha256": "7af187cf2eeed9229ca71d9abf96f783a82ab904420732e446c1fba5e821370a"
-      },
-      {
-        "path": "assets/production/battle/bm05-southpole-polish-r2/boundary-glow.webp",
-        "sha256": "4f62e306d208ecf787e40f5d0e1ca9f8984d7ba7f68c7a41a42d67eaa9152d4c"
-      },
-      {
-        "path": "assets/production/battle/bm05-southpole-polish-r2/cracked.webp",
-        "sha256": "4e1dad172f4f0cfaac814258a04f99564f4527aef13709ccb017bd0265744731"
-      },
-      {
-        "path": "assets/production/battle/bm05-southpole-polish-r2/foam-r0-0.webp",
-        "sha256": "2373b168e9bb7de81f473d73af4ed9032639b710706992b9f681fdd58ae71dfa"
-      },
-      {
-        "path": "assets/production/battle/bm05-southpole-polish-r2/foam-r0-1.webp",
-        "sha256": "d2ba0e8bd9c606b06fa88c14230988e4012f3dc38ab270a709793828a18b569c"
-      },
-      {
-        "path": "assets/production/battle/bm05-southpole-polish-r2/foam-r0-2.webp",
-        "sha256": "872a2808b409231afa6eae59162626173d9fca55697297ab56c592066f3a231d"
-      },
-      {
-        "path": "assets/production/battle/bm05-southpole-polish-r2/foam-r0-3.webp",
-        "sha256": "3975edb879b4969e7277d5bb44cb517d1db207c39bc9923f64f842f392e67014"
-      },
-      {
-        "path": "assets/production/battle/bm05-southpole-polish-r2/foam-r0-4.webp",
-        "sha256": "1277abe44566a4e93fba7f0f2b6e1c965bdfbcce34dc2960e911d61368e4c9c2"
-      },
-      {
-        "path": "assets/production/battle/bm05-southpole-polish-r2/foam-r0-5.webp",
-        "sha256": "b07d6bd29e490dfd50a55f9293fc2822a6d5732dcaed0d96aa95093e1bcf51a9"
-      },
-      {
-        "path": "assets/production/battle/bm05-southpole-polish-r2/foam-r0-6.webp",
-        "sha256": "ccfe8a06207db70de18914acaf2a7eb4736df5613ace487541a86f02f1d7cafc"
-      },
-      {
-        "path": "assets/production/battle/bm05-southpole-polish-r2/foam-r0-7.webp",
-        "sha256": "d31d5f93f31ab2355a00ac65c9e8977868f91da0acfbf026636adf392faed884"
-      },
-      {
-        "path": "assets/production/battle/bm05-southpole-polish-r2/open-water.webp",
-        "sha256": "f696fca9e005cc6aac3077ee5e69ce04d7c0d6fe24a9161ece2209e785396477"
-      },
-      {
-        "path": "assets/production/battle/bm05-southpole-polish-r2/sea-mask.webp",
-        "sha256": "4730ed096936a469932ee58e27c5a9ddefe8d97cdebd53d058b089efd07d731a"
-      },
-      {
         "path": "assets/production/battle/bm05-southpole-polish-r2/wave-tile.webp",
         "sha256": "062b1b64b3a5f7405cb18a64b5e9e582e2193440b7261389162da8daacbb3718"
-      },
-      {
-        "path": "assets/production/battle/bm06-polish-r2/base.webp",
-        "sha256": "33d4b5f39fb709572a857d37c1d02b1e30b2afe1dc57d0db6431a7958ce387c9"
-      },
-      {
-        "path": "assets/production/battle/bm06-polish-r2/boundary-glow.webp",
-        "sha256": "c0bee4b9c850cb9d786d2e3b4155b57c1d68db0ac44ca1358c019a7b1a06a6c2"
-      },
-      {
-        "path": "assets/production/battle/bm06-polish-r2/floor-mask.webp",
-        "sha256": "a125615ac7f80f6480371a018307cca03c35d64a9252f3e99dbe49fdf62d6b57"
-      },
-      {
-        "path": "assets/production/battle/bm06-polish-r2/foliage-0.webp",
-        "sha256": "53b1744fc2e1dfa1f478244000d1ce4adbded3da74f7e9ef74509b27c0b9bffc"
-      },
-      {
-        "path": "assets/production/battle/bm06-polish-r2/foliage-1.webp",
-        "sha256": "0a0e6ae5087f23d5ce8b3fb47e90f1b8383b5ddd9844f22597c7a5e7e10072c2"
-      },
-      {
-        "path": "assets/production/battle/bm06-polish-r2/foliage-10.webp",
-        "sha256": "49d97eaf3740ec92a46c385b45919325f69907df610ded5b735b2f858e094518"
-      },
-      {
-        "path": "assets/production/battle/bm06-polish-r2/foliage-11.webp",
-        "sha256": "769e1bec11e6ffa934b5914c75530c12a5a99e0ecbc3d9dcc6ef3d13ddfd57f3"
-      },
-      {
-        "path": "assets/production/battle/bm06-polish-r2/foliage-12.webp",
-        "sha256": "bffafd73de801e198ba571391efcfa9db915664ec24d3802c1ebcfa0c1ffb4e7"
-      },
-      {
-        "path": "assets/production/battle/bm06-polish-r2/foliage-2.webp",
-        "sha256": "04d9e8e087d0952d16f6c893baedf58f4ad11adf1072c0b29c3a90e723cd2cc3"
-      },
-      {
-        "path": "assets/production/battle/bm06-polish-r2/foliage-3.webp",
-        "sha256": "bb03573fd68fa1c6c7223dda91df94799f0585812b4359eb01ee2cc46ce2b8ce"
-      },
-      {
-        "path": "assets/production/battle/bm06-polish-r2/foliage-4.webp",
-        "sha256": "c5ca44755ac461dcb2ce855f2ce6c907117bcd150b0bacd9e3cadae186a2cf48"
-      },
-      {
-        "path": "assets/production/battle/bm06-polish-r2/foliage-5.webp",
-        "sha256": "045bbb1a2f72afcd7d7420f9d78d6d13a66710bace5e7c487853e892e28d85a1"
-      },
-      {
-        "path": "assets/production/battle/bm06-polish-r2/foliage-6.webp",
-        "sha256": "76637433382e37d2a9e72c183291fdbb548109493e92a371ccdf6ef2ef6d57a3"
-      },
-      {
-        "path": "assets/production/battle/bm06-polish-r2/foliage-7.webp",
-        "sha256": "2d53eb20b8349481579c14078e028e54d8437c6e4709bb27b0980fbcb848a1e4"
-      },
-      {
-        "path": "assets/production/battle/bm06-polish-r2/foliage-8.webp",
-        "sha256": "ea6a2afd3ed24769947d6d57f9a8df2b8737207f2123b36c0b372edc0871d60e"
-      },
-      {
-        "path": "assets/production/battle/bm06-polish-r2/foliage-9.webp",
-        "sha256": "c836387762fa57cc88bb969a39b1bd316b3213c46b3edde0166360e544642ced"
-      },
-      {
-        "path": "assets/production/battle/bm07-polish-r2/base.webp",
-        "sha256": "c9cf929035cc0d6ecc2014d1feec03fc40a43e928dff11d620c66d5b263b7cbf"
-      },
-      {
-        "path": "assets/production/battle/bm07-polish-r2/emissive.webp",
-        "sha256": "79e3664f8b272e13d55e356ae5717e25ef58096b758954c2f8f854414e8dce18"
-      },
-      {
-        "path": "assets/production/battle/bm07-polish-r2/floor-mask.webp",
-        "sha256": "26bde99891c4404e8cd2c000f6b614649beaa82184db3215004d9ba9a2877e11"
-      },
-      {
-        "path": "assets/production/battle/bm07-polish-r2/rotor-0.webp",
-        "sha256": "cef3310c9072fc5f0e0f73b3101d1ced0be18d2dc3406ace5ef6d91ebdb20cae"
-      },
-      {
-        "path": "assets/production/battle/bm07-polish-r2/rotor-1.webp",
-        "sha256": "970ec76fd175152bfa8abb469bc5e74d8d2e71b827f8a4bceb0679fbebb9605f"
-      },
-      {
-        "path": "assets/production/battle/bm08-polish-r2/base.webp",
-        "sha256": "05ec202651aebda84deffeba196a7cceb233c7c60e3ab42ae44e637fa698dde1"
-      },
-      {
-        "path": "assets/production/battle/bm08-polish-r2/boundary-glow.webp",
-        "sha256": "efa148f3fff45606a66f255a250f5a0f7de7de4623e3051452aa91619a862e10"
-      },
-      {
-        "path": "assets/production/battle/bm08-polish-r2/emissive.webp",
-        "sha256": "86d3371b298750f68c751f1b39e0ef7f7f3cb6dfd297b622cf97c8d1c6dca049"
-      },
-      {
-        "path": "assets/production/battle/bm08-polish-r2/floor-mask.webp",
-        "sha256": "53af9cbd6967e5108e282eab66fc85b5969427bb5c2f2673b5aad6465e02d306"
-      },
-      {
-        "path": "assets/production/battle/bm09-polish-r2/base.webp",
-        "sha256": "fd8ef743a0dae7b585c244986dde602bb45e1bc04b0d45bc9f868c5391d8e87c"
-      },
-      {
-        "path": "assets/production/battle/bm09-polish-r2/boundary-glow.webp",
-        "sha256": "3c16d28b7d453e565f422ce5e72ef9c945120069e8ecb55637d2b22bf05d86f6"
-      },
-      {
-        "path": "assets/production/battle/bm09-polish-r2/emissive.webp",
-        "sha256": "16ffca4f3451677ffcffcb172242a2efc789feb9f01655d49e15690d4070a364"
-      },
-      {
-        "path": "assets/production/battle/bm09-polish-r2/floor-mask.webp",
-        "sha256": "f7d5ce80f4cebfb69d77b9b8d1af29f7af265814e605044e938606b66ba72c31"
-      },
-      {
-        "path": "assets/production/battle/bm09-polish-r2/foliage-0.webp",
-        "sha256": "9cca0bd2d983a4316d1193b0722bd5efe66aa11197a295817d03d6acd31aea68"
-      },
-      {
-        "path": "assets/production/battle/bm09-polish-r2/foliage-1.webp",
-        "sha256": "77998995674ad4b439d129f48fd6bd11329059acb52b504400f107a852ab373e"
-      },
-      {
-        "path": "assets/production/battle/bm09-polish-r2/foliage-2.webp",
-        "sha256": "2942a560b32a8489fb34cae0bcb8f89ec3a60a5d7e608adc47df8931ee06fcaf"
-      },
-      {
-        "path": "assets/production/battle/bm09-polish-r2/foliage-3.webp",
-        "sha256": "1acaa3d37d5ca3e1a1cad7e054d789f1e333aa8105c80d8d04ca0e6a030bd38b"
-      },
-      {
-        "path": "assets/production/battle/bm09-polish-r2/foliage-4.webp",
-        "sha256": "9b6fe84bf2fe993ff475cae0a931a27975dca73e185174938c94686063f56321"
-      },
-      {
-        "path": "assets/production/battle/bm09-polish-r2/foliage-5.webp",
-        "sha256": "1bdbafbe06e11e36b31f3e5d8d89a30943a0dfa7c875313e17fdeac045b5ffba"
-      },
-      {
-        "path": "assets/production/battle/bm09-polish-r2/foliage-6.webp",
-        "sha256": "bdce25ec499e5cd6557c26cdc5c23754f5159ba2ab261de46eac3ba7b95baac3"
-      },
-      {
-        "path": "assets/production/battle/bm09-polish-r2/foliage-7.webp",
-        "sha256": "bd27ca966700e50b53a64ce7f94cf1d23cd113ec09dfeacc36d3cc678c71d7e5"
-      },
-      {
-        "path": "assets/production/battle/bm09-polish-r2/foliage-8.webp",
-        "sha256": "194a77e83353fdb71e647c4e4ad71c68eea493542d6d0b631e5c57892dd47035"
-      },
-      {
-        "path": "assets/production/battle/bm09-polish-r2/foliage-small.webp",
-        "sha256": "d2cd9fa59d81dab1eeb7396bf35719f81bc101411db0fa23eb8d0036a0b217f5"
-      },
-      {
-        "path": "assets/production/battle/bm10-polish-r2/base.webp",
-        "sha256": "7e22cf75df427fcc34fd68addf4257882d5272782c6954d8dc7ce6623b674c32"
-      },
-      {
-        "path": "assets/production/battle/bm10-polish-r2/boundary-glow.webp",
-        "sha256": "fa148d436be7ff4637eb9a7f081b37e44b52e0b08b741bddac2eca89adb5bc0b"
-      },
-      {
-        "path": "assets/production/battle/bm10-polish-r2/emissive.webp",
-        "sha256": "95bd156241ca7530ad60aba9dadf90b86460e838cce8880a1293823e0ad7f590"
-      },
-      {
-        "path": "assets/production/battle/bm10-polish-r2/floor-mask.webp",
-        "sha256": "5e12c68e56f405794b51b452204f9f1fd743f2f3c04323b5e46bf7268249bead"
-      },
-      {
-        "path": "assets/production/battle/bm11-polish-r2/base.webp",
-        "sha256": "797e5043caddfabd36ba59aaf28f2fb8cba1a4190e748d9d205ebbdd932abb6c"
-      },
-      {
-        "path": "assets/production/battle/bm11-polish-r2/boundary-glow.webp",
-        "sha256": "f96520d762aa8814a7bc8ebb14fbc5605ec707ffe85376d3c8edfe416baa3806"
-      },
-      {
-        "path": "assets/production/battle/bm11-polish-r2/emissive.webp",
-        "sha256": "e13e920233ff6c72fe37c0e211236a5e5eab18e909177392c7639ae722c01193"
-      },
-      {
-        "path": "assets/production/battle/bm11-polish-r2/floor-mask.webp",
-        "sha256": "41b2ff8a7d865991b6537050fe759c71ad1a1aea1ece5b788454a48dc71df7ba"
       },
       {
         "path": "assets/production/battle/menu-cube-v1/championship.png",
@@ -18004,62 +17523,6 @@
       {
         "path": "assets/production/battle/menu-cube-v1/title-match.png",
         "sha256": "fe495111ed5b04a0509c44a8135e1d354b7a5d421710e3e4658758c11e8dcebf"
-      },
-      {
-        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_bm01_01/frame-00.webp",
-        "sha256": "1093917059dc1afff8d2be7bfd3c03da48e548ee2001db4bd2cd5a396943dbec"
-      },
-      {
-        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_bm02_01/frame-00.webp",
-        "sha256": "1082097d31773e14c9679ed98b333468e87eb59a25da02b2df52453095f87be4"
-      },
-      {
-        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_bm03_01/frame-00.webp",
-        "sha256": "795d390d6d0f77449819f8d5097c16aa956774475f193c5256371c35fc092978"
-      },
-      {
-        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_bm03_01/lava-mask-canvas.webp",
-        "sha256": "e7d4bafe70f4b52147502cd60141e5311a76385db9eba6b985a8e3b035c02f84"
-      },
-      {
-        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_bm04_01/frame-00.webp",
-        "sha256": "6581ff938c9833ea2920bac5f6aea8af2b4a79c0a9013156605dddc341692d0e"
-      },
-      {
-        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_bm04_01/water-mask-canvas.webp",
-        "sha256": "c5f9348f70d43e40861f20239d19389f2ec4e2d27a7dcd6b6d866405b2167613"
-      },
-      {
-        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_bm05_01/frame-00.webp",
-        "sha256": "9f39a981af51c272bbd8452b403f39542a3848e84eea9327703bf91d5950ec96"
-      },
-      {
-        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_bm05_01/sea-mask-canvas.webp",
-        "sha256": "4ba1190a02bf9d3305be1b23e9236d5da4f8e087719f7b2d82db7299cb7b2dd8"
-      },
-      {
-        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_bm06_01/frame-00.webp",
-        "sha256": "3e34d137823184d3bff1617a72efba9b30169e6a8c51870dfbefc2cb899261f4"
-      },
-      {
-        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_bm07_01/frame-00.webp",
-        "sha256": "f9180133128f1cf80b0d76c3191a40517caeacebb32355bc3a3f9a0f96c7ee23"
-      },
-      {
-        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_bm08_01/frame-00.webp",
-        "sha256": "0c896b3a49672db03e160840cb7f14345ec5323ab10080f30df8814bc8d74459"
-      },
-      {
-        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_bm09_01/frame-00.webp",
-        "sha256": "caea0b5054aa33fdbb92cb5d83b0b30b8ba44a0f1e3c635adae934e8c023265a"
-      },
-      {
-        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_bm10_01/frame-00.webp",
-        "sha256": "8bec3c5af8ae2e9a972025c0adc0467913de5827ae6636a3278d756af99b147e"
-      },
-      {
-        "path": "assets/production/battle/original-opus-canvas-r1/fields/field_bm11_01/frame-00.webp",
-        "sha256": "b38a9b1146e75320a980d29b202071eb95a2585cb519902cb266ad11c432be7b"
       },
       {
         "path": "assets/production/battle/shared-ambient-r2/cloud-shadow-tile.webp",
@@ -50995,7 +50458,7 @@
       },
       {
         "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-        "sha256": "3556ad7cf475a9389250ede57371a5ddfd40c277d44e535521f56bbf7af0a1c3"
+        "sha256": "e50277a4d4489012397b926eeb72a16b5aa09472b66eb4b0708de6e481fd20c8"
       },
       {
         "path": "assets/production/partner-supplements-r1/gale.png",
@@ -51107,7 +50570,7 @@
       },
       {
         "path": "assets/production/public-runtime/metadata/battle-original.v1.json",
-        "sha256": "58eb2d588c0299c260f5655f6b937541ad95d06892a16dbfb596f5a632b8b899"
+        "sha256": "05c3d4968a8ac1c386d995afdcc86c2bf9a9170c4e2282bd47fd5eb763ca7d1f"
       },
       {
         "path": "assets/production/public-runtime/metadata/hunt-pieces-1026f2478622db83.v1.json",
@@ -62299,7 +61762,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelayArena.js",
-        "sha256": "db900cdcf97b49eb844cc3741d684e8f2eb8eccc912bf05f8c47bac1e479dddc"
+        "sha256": "82a11907ac365005c8ee38017d98b2a34dd7d95becba32a98ae32b672ff9b9c3"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaStageMechanic.js",
@@ -62315,7 +61778,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelayMaps.js",
-        "sha256": "bdc2d8e2663d2c68bd8940dc3b893cd33ecc0d3650de76fc8e027ffc355e6a0f"
+        "sha256": "a84e007018c74cae31172d9ce64be314c980e97b3fb7bd94c950b12e035e3bf8"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRelayRoster.js",
@@ -62327,7 +61790,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRemote.js",
-        "sha256": "58408f74eb7a5603d53e9ecc7ff1f10c886fa7bb3a311a10c380f164d2c076cb"
+        "sha256": "b6f75b884da3e041f479bf25e3b333598a11f4d362c391d5ec08dc62e9b77967"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSave.js",
@@ -62335,7 +61798,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSimulation.js",
-        "sha256": "ebdb75bc8f54d3557f09b46c6fa56a653e19b6a02dec08d4ee9255d45af76300"
+        "sha256": "bff4d691861f3aa03972452233abd757b569301c3c0fec4c421bd95f469587ea"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaSurvival.js",
@@ -62439,7 +61902,7 @@
       },
       {
         "path": "src/championship/presentation/battleFieldAmbient.js",
-        "sha256": "880df10a02c1b049fdea993fb486f6d6d4b76350e66b5f08d3e67933efac03f9"
+        "sha256": "a47217af17e4a2f57935197b276a5b4b4ba8dd8fd90a2b72d396a68b5052b5d0"
       },
       {
         "path": "src/championship/presentation/battleFocusViewport.js",
@@ -62559,7 +62022,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaCamera.js",
-        "sha256": "347d2baa76b0dc0757358a9f48ff0e7483a3d5418c16dcb7aa6020a3f0fc471f"
+        "sha256": "b73ac63ecd343755ae4eb9412f865f41f8b42dae76d5eb8bdcc785ea63e1247a"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaCharacterAction.js",
@@ -62571,7 +62034,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaEnvironment.js",
-        "sha256": "35f6d325a9113cd6530cc601a5675778a5ff2c47170f59c26cfc2a55586bb1cd"
+        "sha256": "451d11cd337dc7e1e1065703bbb1a4a1320986587b540689ab1972a64744948b"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaInteractionArt.js",
@@ -62635,7 +62098,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-        "sha256": "e43d35f8acd420191490db61492f4c3ecdcec125ad5856e9195d819b0444ff52"
+        "sha256": "f82ed3c5e17fc8712a5494f7c959198bb27de29a6c834b124e307cc319bb58d3"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
@@ -62647,7 +62110,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaRelayMapArt.js",
-        "sha256": "7a1e10bf30c9e34b47f641646a706f67f622ca4a732cfc239dffb2cd62750587"
+        "sha256": "c45ba50f79f1773f3b961ae5a725d3e3b77d4c30cc01e31c88ca2e9cca7e78dd"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaReviewedMotion.js",
@@ -63403,7 +62866,7 @@
       },
       {
         "path": "src/championship/presentation/vs5/battleArenaLight.js",
-        "sha256": "23e5486db96008c56c94556abac1032a9dc26b39722b2cd3c9410125923e4d75"
+        "sha256": "ab70e53a2d74e4c4726949f37a6124a3e40c7ab241152dd0ab07dc2ceca67b6c"
       },
       {
         "path": "src/championship/presentation/vs5/battleBurstShell.js",
@@ -64075,7 +63538,7 @@
       },
       {
         "path": "src/data/championship/data-arena-relay-maps.v1.json",
-        "sha256": "cff0ae34e60cb9406bef8a15fbbf813a309d7071f04ee94c21f6870c9b1123a3"
+        "sha256": "5984fa2f3dae228a449d608b87395972c28fa7de77fcf5365ea7bccd844aa1c9"
       },
       {
         "path": "src/data/championship/data-arena-launch-anchors.v1.json",
@@ -70680,6 +70143,18 @@
       {
         "path": "src/championship/presentation/dataArena/dataArenaBossView.js",
         "sha256": "2c6af168b5e45f8a7aac7c9202eda99d1839365595f010590b1eb42bd4882b18"
+      },
+      {
+        "path": "src/championship/presentation/dataArena/dataArenaGroundMarks.js",
+        "sha256": "18bd9e384f07dfb448f54ec716db4daec823559ec7af1f26dca50c90a96bda0f"
+      },
+      {
+        "path": "src/championship/presentation/dataArena/dataArenaGroundMoves.js",
+        "sha256": "5c0ca918a780fa8a6965670b333cae2090f22168dc581af75c95af00a8801862"
+      },
+      {
+        "path": "src/championship/presentation/dataArena/dataArenaGroundSizes.js",
+        "sha256": "8823a770226f0690123aad5fc8521be91ecfe60692de8ae5812a31fde490de80"
       },
       {
         "path": "src/championship/presentation/story/storyVnBusts.js",
@@ -83384,6 +82859,554 @@
       {
         "path": "src/championship/presentation/wingFlightArt.js",
         "sha256": "6548c06cd1fc699351833300347281be305323edb441ad0f38ab847162e9cfff"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm01/base.webp",
+        "sha256": "a8c7aafcf94853143c69ced46c309904be70c0b3fa7ac13b68b19f3cc10ab61c"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm01/canvas-low.webp",
+        "sha256": "cdc258b7712146a20944e589a2317a6a323c3957325cbbcd8ac65bf334ffb072"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm01/canvas.webp",
+        "sha256": "b48d2b6cc0ca6c6f17bdb6cca5bf856422bae7b082cb8c900137c5e7def0cbd6"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm01/crown-0.webp",
+        "sha256": "c94793bdd83c27b3f5708e0d8c7bd1d70710f24253f43a8ee39481d8e159c93a"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm01/crown-1.webp",
+        "sha256": "fd9746aeab6dfeca6d08fa1077ddffc3ae09f6aea0d3610a3c9da2843a42e25c"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm01/crown-2.webp",
+        "sha256": "a1b4025c4ba6395074f1bb14b4e79a0d22e7f95e1d481e002e47ce12eec9c6b9"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm01/crown-3.webp",
+        "sha256": "ba429df9b7909e1e203452c851fd707856b6640c773514ed9bfa80545f95b694"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm01/crown-4.webp",
+        "sha256": "05c650d68cac0d49354ca8ae1666ed7e2451a441742d99b8423ddc75bf236e72"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm01/crown-5.webp",
+        "sha256": "d40a1dacd62a6fa281bad1299e520498a769b7b50d3114e66d55172de6984aef"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm01/crown-6.webp",
+        "sha256": "b95dcc89e08339c2ade0ced1109600a9eb686b63ad67d045122eff434c289626"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm01/crown-7.webp",
+        "sha256": "a7be5ad9d0da297cc8c610075146fae7996ec11f5e32e06c3f97b5a3ed810742"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm01/ground-low.webp",
+        "sha256": "6bd9726d2ed6a35760f1115836bb5129a14778532767a7a80618bc374eaeea6f"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm01/ground.webp",
+        "sha256": "2249a2fa080b0f6bc32b9824fbf2987b530813e01bcff5025350ef7c8f418961"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm01/holes.webp",
+        "sha256": "6c219b98e8591a124fa5ccc94f61459f50e3c9613e92638a2816d4b2a39d55bb"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm02/base.webp",
+        "sha256": "bc44c465e5aed40569ce6b84b003d32cade45fa019e0804a981d719e1a699cc0"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm02/canvas-low.webp",
+        "sha256": "31eda93b7c77cd02b9bcbf948708480330259fde9d6127466d2552366c9ecf63"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm02/canvas.webp",
+        "sha256": "0b1869abeb8a8a82ea2df699c82318b05af924d96620d7de49f7f4e8911823f5"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm02/crown-0.webp",
+        "sha256": "43d7497f6434e2f3ec9d8c8e54cfac3250b54c20d121b190b5637bd9cadd9d84"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm02/crown-1.webp",
+        "sha256": "9094ca90dda3fddea9c2b8a7d6414c95a4dcd19c096229585d68cc830f21f41f"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm02/crown-2.webp",
+        "sha256": "ee08f89b22413674bd9b36bc2e5426ba7b78947a09e7720e0858f4c7638bc6fb"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm02/crown-3.webp",
+        "sha256": "d8a3a2786c0e51712fc1953a486d4477297cfee64e53b22e992a7e36019b5b32"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm02/crown-4.webp",
+        "sha256": "02ddfcfddc60f9ad759f345f978ef9d8b90b7ce0afddc080615d07c7a7412866"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm02/crown-5.webp",
+        "sha256": "3f7d633d6adaacd1d505fa6b3bceb17886f86ae2f6e863365a5789d0e1966279"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm02/floor-mask.webp",
+        "sha256": "ad7a3a38a3807f24ca851ca1dbca8db568f51ce0c00e74033a0d207727919065"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm02/ground-low.webp",
+        "sha256": "e0b950cda4898fa4dfe6422e861577fe09de766a3278961e11775a6a9c5b39f4"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm02/ground.webp",
+        "sha256": "f1c25498a7d6fe6c8ece184044d8ec0e55e765f604ab0ca776847bac51ac3827"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm02/holes.webp",
+        "sha256": "7420da70d827b2fde3f8c4af33e100293d67cc3ffd5cba9c8cac3bed6e019a1d"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm03/base.webp",
+        "sha256": "e8d6d613ed9b87d4f220494d09c6868124a744f458bb6beb42b840a8dc5ffc4d"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm03/canvas-low.webp",
+        "sha256": "341b2c43d74add71189e82e0ae4dcc427edd4d18b32bbc88aee7b782b3a4df81"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm03/canvas.webp",
+        "sha256": "a183f59167ce66572410a165c99bf90f107620e646afc7e9a57cc8b4b69cb4c6"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm03/cooled.webp",
+        "sha256": "76534501780e419a138983d4d4d151276313c20459d965a12c36c304f76906e2"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm03/ground-low.webp",
+        "sha256": "45503c0f87acde11e59b05b118f4a91fce7a6dba27487f3f076f3725a214865f"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm03/ground.webp",
+        "sha256": "c21f7ecc90efa95fb8b988eedc89cd05d272e44b733c8a409891b1950663820b"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm03/holes.webp",
+        "sha256": "d5d8c3894617f34034a23e07b45fe59a362ca2e12baeb76656bc773b5a472f00"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm03/lava-mask-canvas.webp",
+        "sha256": "4e7e347d14891326795ddf1a9342e5d2d173894a8fa4c1efc9a8ee07c7fa32fc"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm03/lava-mask.webp",
+        "sha256": "2809d2d0ff6dc598d9c9de72d40048bc00a3364450942ee0ce9107bfcd53d0da"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm03/reheat.webp",
+        "sha256": "c16dfabf455b6c4fba842f21c571ca854f674a953858c563297e00dd2c39ab1f"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/base.webp",
+        "sha256": "1b853513df2c81a3a85df3278ff7832e076b13a81f23975be1fb0b5aeb5a9844"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/canvas-low.webp",
+        "sha256": "854cd7ceb1c5cb291a1d818c0a10c6120025f67a3e65f739b32abfafc5f36f30"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/canvas.webp",
+        "sha256": "cf33f0684d736382ea8cd793a1ad4c6021a88f2eb78ab15f9a73df00d1d65e60"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/crown-0.webp",
+        "sha256": "cc1fd6eaed4b9339824ead230e9073ffeda10deaf08f2134f707c0208823cb04"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/crown-1.webp",
+        "sha256": "d857f60696f5aab639b786f374ce422d5b0ce7f701133da82d96859853edfa93"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/crown-2.webp",
+        "sha256": "6ad56c953d4db21281873262273a1309a21c3c74b6550f53bc804fc1d6fb18f3"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/crown-3.webp",
+        "sha256": "8949a47dc5b5373c685d77ad5960fbc72c7d48df9730b04681ba488657921819"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/crown-4.webp",
+        "sha256": "b591f659fe1b96a6144c7777fc419a3d7676496410b0ec1e22541abe4829a8e2"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/crown-5.webp",
+        "sha256": "e257d634eb54c6d4f09c9cc4c5fee0265d2ab0722742b6876f47ec4ca23622eb"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/crown-6.webp",
+        "sha256": "d794ff41dd8a57a433f3e1817a8415e8fbf17ce0c84a1e561995d281e469834d"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/crown-7.webp",
+        "sha256": "df982cecab6cb33a468053299d28a150cace1f79bffff1c76d167b019a710cd3"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-0-0.webp",
+        "sha256": "131eed49e351e655a8d1ef5298bb256dd2e8f9c4ca1511094c743ed612c5f243"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-0-1.webp",
+        "sha256": "3cf46fd44a60e7213355e18fa40c61f7d85786d75a8beadceae64452b557b1f5"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-0-2.webp",
+        "sha256": "8a811911609de1f9d4bceefd82efe8bb8ed7ab1af7003e7c42963cdd65f87f88"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-0-3.webp",
+        "sha256": "b5b3c51413f504c933a5962b0ecf7d5e5a6240b6d0a00feaba335f76af9b332a"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-0-4.webp",
+        "sha256": "d6f94c351a1fa78b472e0a662af249905db72ecc6e663821c9142532ba5d6985"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-0-5.webp",
+        "sha256": "3cbdc68bb6c045590f41d0bb30bf2e790a6b1b3f88ccbf05cc99cac0fd22b8e7"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-0-6.webp",
+        "sha256": "7c3b97cc0621dee8e25bd8ed278f0c89a0ac8c3164cda6a2993eb87033a6c864"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-0-7.webp",
+        "sha256": "da5db459002a817d7317cae85b5ee911adfd8c4babf3746c4a6cbb81575856db"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-1-0.webp",
+        "sha256": "e866e6678e9f70a21e350fd379c9ab3a0283213eb7250f2483a1e07d9da9c5ce"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-1-1.webp",
+        "sha256": "4fb7b28b018ac3fbb6b458fd09e76334382def8d39905570c69bf5926fb2f1c8"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-1-2.webp",
+        "sha256": "ebc4200121f66ba33ff8dc34b5f1e0f23934353329dfae52127ccc891c6fd3e4"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-1-3.webp",
+        "sha256": "71778865367c2e86b4e4985d5ca767f322126ce8151dd399f974ded6d41e1ada"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-1-4.webp",
+        "sha256": "bbd16ae29db9ceda3d47f10fe22dbe71b15b9ac81b6bfacff38e1ee8b75b7255"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-1-5.webp",
+        "sha256": "fabbfea212b9f2f40a4474680ec21499d052a5d2b81b7c93da8e244a670b2798"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-1-6.webp",
+        "sha256": "e55164a71f0b8ef5a8d25585fb938d0ead85b109c3d77f7d1c98b0057edf62b1"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-1-7.webp",
+        "sha256": "8a939d8258989d0b6047c01cf4567cbb8b2bcea85d1bc732d719cd549cedd9f0"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-2-0.webp",
+        "sha256": "b8c3aef4a12e24856d9871021d37bcea2fba968ec0f127ef2a0945c6a743bfa4"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-2-1.webp",
+        "sha256": "97d14c4c345fc812cd16f259458617d8d0cd674cd043e4732f184ca6e4629174"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-2-2.webp",
+        "sha256": "65969f013ac543c037b53a9ffc6a200083bbb6076daec457be9e630f2bff8354"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-2-3.webp",
+        "sha256": "0326be2f6bf69d84df36b1cfbfa253e9ba9938249f965ef2a18303e0958e8bb6"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-2-4.webp",
+        "sha256": "be2a16032558304659a532951cecfcafc7a5268cebdcaf96ca0066a002705c27"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-2-5.webp",
+        "sha256": "7826ffe717d4020256cc64553ce7d55e88d455b4072a71ba7f38c7238ee287d9"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-2-6.webp",
+        "sha256": "0ddf5435d58ea50701c388a3d4023682c7e7fc39ebddcae76b172847edf586a7"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/foam-2-7.webp",
+        "sha256": "1ff7e4b8230e52e3d904aedd10ca0a8f91c2835b7536b350d65d1e85beaade34"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/ground-low.webp",
+        "sha256": "be29f2794798267dd4769df35aaf8ab75496942654e98562c2fe3cb87168587e"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/ground.webp",
+        "sha256": "71d8d44d760bc963909f606a4ce1fbda0f646df203e0e4354548a9ab109374f3"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/water-mask-canvas.webp",
+        "sha256": "6158a6dd8ae5732ef8db5120fa1f26568eb52162ecbf53e5c0ee5fe44fae8228"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm04/water-mask.webp",
+        "sha256": "bb4487615a305f62f154c0b9b6df97df864413bfab49cc5ac6a657976f377b4c"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/base.webp",
+        "sha256": "f235b6167bcc3a5577c3c71ee25a4809548bbc84967f45893ef0948a2c953061"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/canvas-low.webp",
+        "sha256": "feda0083f4a74822f34448b39f67294f3981f0a36b2e11b56c51829714170ce9"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/canvas.webp",
+        "sha256": "0cddce6a117bd3b03c9efeb821e456ccdcb3d0c9eb7adc7ae123a23b79d7a955"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/cracked.webp",
+        "sha256": "42f3a4830bf8e85a8795c7dd6a8cc022ebcfdf42029aadd793319aac3078beea"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/foam-0-0.webp",
+        "sha256": "491a63f14ccf5eb6d62d31a49316c3b1af014864328e030d5220132ab4bf2855"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/foam-0-1.webp",
+        "sha256": "f8765caf20372e75948f724ebe7d1111123acf9ff9c8c72487bca5954346052c"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/foam-0-2.webp",
+        "sha256": "d3dcab8d29d799186b0147836fb4d5cacdeb66cf20f35f1e31d440a1d4faaa32"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/foam-0-3.webp",
+        "sha256": "c690076f3f4632ce41e8e8054f199b7778ee7c99e4555ad51eb8d596f591238c"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/foam-0-4.webp",
+        "sha256": "9e9b0ad32197d10e3f1c308cb8c7daf712d4fe017a960378ddc42aa109a5210e"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/foam-0-5.webp",
+        "sha256": "c273a9eea7239caee5070db88000e97542aa1cfeba0919bf269da453bc775b36"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/foam-0-6.webp",
+        "sha256": "a13525757812031e772b5df107a05e8889a2ebb4678fab338f831680b565346e"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/foam-0-7.webp",
+        "sha256": "24516822ebae3ede96226ad615408ed667b6466dd63f3e02eea4c338c0d4e918"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/ground-low.webp",
+        "sha256": "27a091a7a2dbff5aacb5b70b17a637e8da1e470fe25842aa35aef69f5d7a3765"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/ground.webp",
+        "sha256": "48cb18a4e4172f985ae36be5bda7723428439b10c86ea26ecb8f83a99e3daa1f"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/holes.webp",
+        "sha256": "aa2f967a37a213e8b660b43dfca7e3042958080b55797ee0be3667e592abcbd6"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/open.webp",
+        "sha256": "2a38197a836b36c29dd053f23c3ca1e4986ce6875e792f9bbc44fce43f8c850b"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/sea-mask-canvas.webp",
+        "sha256": "e01763fbff6309f8a91b6bf221734faed408d009307c03d91ce12e3040634a7b"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm05/sea-mask.webp",
+        "sha256": "c668897eb05cd20473158a8706aa6e9fb15cf935f3f16dbea816dcbf81abeda7"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm06/base.webp",
+        "sha256": "bd0bb72d602400b39c7580ad0c92987324cdee935d18b5f2c80cd06285970d7d"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm06/canvas-low.webp",
+        "sha256": "640d93eef865a247022a1c0c2620eb9d99ef6e896df8aa411b9934a8b36c228f"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm06/canvas.webp",
+        "sha256": "bacb1c2eaf3008a3e94920b8025e33b9f727aa5443a84619fcf21a88cf354a43"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm06/floor-mask.webp",
+        "sha256": "83be213bccf1d24c4535442b35da67938ef44e9fedee4064889a6f9a0efa807f"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm06/ground-low.webp",
+        "sha256": "5cd2d23a9fe166c3dabe323f7b442b734544cce43c8544ec04960b41e3318107"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm06/ground.webp",
+        "sha256": "a6e8f46ccabc63c0a765ba41129ac4cbf9dcd2008ce92662f1cd2b811b8693b8"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm06/holes.webp",
+        "sha256": "da7d084552f6614d49412bcd2af05160084832f840735d23481057f1576885c1"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm07/base.webp",
+        "sha256": "fc40572dfb3752f70a4f6ff0c4b93ffc1052bb0a5e2485ff3656f9afefa3ae05"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm07/canvas-low.webp",
+        "sha256": "3c7120b985aed2cca59731f4d1ce73ea19513f39a9eb8a933617f72eaae5e007"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm07/canvas.webp",
+        "sha256": "7c2bcb97e4c8f7fa1ec79de5585c09b759d0e139319591ddbb630d5d5dc4f896"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm07/floor-mask.webp",
+        "sha256": "f08c494fd6f9112fe4f5bff06b48dd8129a185d282c9f4d1bf5f9cc439ce5b95"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm07/glow.webp",
+        "sha256": "e0dc2e20b22c468093bb72e7d3f186e22cdda1b9b83f6b45defbb37ac58ae039"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm07/ground-low.webp",
+        "sha256": "31349f60c5616ad092566ff91cb73555bdf3cfaef6c5137d32ac4cd9fc92af0e"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm07/ground.webp",
+        "sha256": "5243ff8eb16bc15d976526288f0b2d28162490a9f313b00ddcbab3afd23409f0"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm07/holes.webp",
+        "sha256": "01b4c9a2243695ff57f01b6f036818094212519d0fb8de56830cb8bd20f7314e"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm08/base.webp",
+        "sha256": "b2216701e67c78bec1d0f604121eba009e058ff603b942505baa6f4bab0cbeaf"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm08/canvas-low.webp",
+        "sha256": "b66b765cd17a15f0a3cdd492c0ac7d51aa1d0e7cb58a55d337fdc6b986f617b9"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm08/canvas.webp",
+        "sha256": "8d919edbfdaf78e7466486b4915a9851f061e6c0d00c06d65bd73bf554db4066"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm08/glow.webp",
+        "sha256": "a941597167a55ac15327ea4690c84fa34ac447efcb4b5e45dbe1dccd2c4a9de2"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm08/ground-low.webp",
+        "sha256": "fc4caf6e4913bd3949033d93fc57e173d3ad853e4c3adbd3b91d5a2c08783f9c"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm08/ground.webp",
+        "sha256": "bddcb5c7e08a3825368c69ba021e448863fd71200d21af03b61d70469d36c037"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm08/holes.webp",
+        "sha256": "4b9bc429353d9ff7eb099489d796bc34a9884f2c164b7b58c7416eb964ef91c8"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm09/base.webp",
+        "sha256": "905f9101b22a31b87ad4cdc641e5c43affbe4f31f7124babd6b324802b2df236"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm09/canvas-low.webp",
+        "sha256": "84fa1e6f804f42ef2ecf4f0824fb2ce874c33d3f885096bae2f819cdecafb12b"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm09/canvas.webp",
+        "sha256": "ca6a43fc0fad78b8070eb9172de60693d4f4767433293c175ee93cf8aca9c49a"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm09/glow.webp",
+        "sha256": "5b6aa8965a8251682160e58daf830590328d803377cb313e3ab512782a5fa030"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm09/ground-low.webp",
+        "sha256": "aa5801829af41198b277626336186a988b8c29fd98508da9014a05800fc5b84d"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm09/ground.webp",
+        "sha256": "099a3bbbdf2be6fe81aa34c22686bdad8fe7f7b52520bef5aac0f1796292d625"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm09/holes.webp",
+        "sha256": "36932079ee22717d2276aea2de0831e4570ec7e170056cf1257242f5839e11f9"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm10/base.webp",
+        "sha256": "f41470c24fa8847e38ace3c9d775601b96e177993a5595db32d4bdb92b459a00"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm10/canvas-low.webp",
+        "sha256": "420a2c57054bee8b76e87e03eb5aaaa89f7b9c7607e6609e3cde540731f4a46d"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm10/canvas.webp",
+        "sha256": "028343039b104381be50fb17a3fa6127d2ed2d5ebb892145055f63f7d4809631"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm10/glow.webp",
+        "sha256": "e576505b5784fe5393460d48b8d3d17a20373d221df0bc6858565360a5c2f7cc"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm10/ground-low.webp",
+        "sha256": "fcc386ad9d9b5f8b6140f7dc9b5fb7dff05616ba911b564a2063ebea09355d86"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm10/ground.webp",
+        "sha256": "b044ba436ed184dbb4657266f9a3e75145fe249f89bdbae63df1469011fb95bd"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm10/holes.webp",
+        "sha256": "5eb91e3a62e34cfee40ce1ebd0b38301c6a55834f39aa4efccb151a7f5cd2b74"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm11/base.webp",
+        "sha256": "66ac3d878dc271037534f4630fb6188d44089129704adcdbcbaa1b0460c3a1ba"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm11/canvas-low.webp",
+        "sha256": "2d72a643e89fe84eda6e97a8c97529c8c5d54491421ea1c8e38429b4fc3931eb"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm11/canvas.webp",
+        "sha256": "566ca0d1b00294c23363d4b55e2dceecddc3fabda75e0e53f23cf3e916181f7b"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm11/glow.webp",
+        "sha256": "df462907f20fdbbbcaf4c9c12bba6fb3bb452f4ce743560a4181401e48f44bbe"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm11/ground-low.webp",
+        "sha256": "8f1499a1ce7e9fd0a52fe930dea33f42987319dc94e3a5272ac18c2cb99db8a4"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm11/ground.webp",
+        "sha256": "ebc7d379246491744de8ae39958ec133975088ff51007f56f0370253455add25"
+      },
+      {
+        "path": "assets/production/battle/arena-r4/bm11/holes.webp",
+        "sha256": "1c0100d4d1e2d7e71e4f81250f76466ffb801edfffe6290a39e06bb96a4f460b"
       },
       {
         "path": "assets/production/original-fight-sfx-r3/block_a.mp3",

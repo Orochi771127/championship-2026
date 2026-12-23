@@ -152,9 +152,9 @@ test('all 11 maps rotate every terrain and ice cell and both safe spawns togethe
   assert.equal(RELAY_MAP_IDS.length,11);
   for(const id of RELAY_MAP_IDS){
     const wide=relayBattleMap(id,false),tall=relayBattleMap(id,true),a=createDataArenaGrid({map:wide}),b=createDataArenaGrid({map:tall});
-    assert.equal(b.cols,34);assert.equal(b.rows,52);
+    assert.equal(b.cols,42);assert.equal(b.rows,60);
     assert.deepEqual(tall.playerSpawn,relayRotateCell(wide.playerSpawn));assert.deepEqual(tall.rivalSpawn,relayRotateCell(wide.rivalSpawn));
-    for(let r=0;r<34;r++)for(let c=0;c<52;c++){const [x,y]=relayRotateCell([c,r]);assert.equal(a.terrain[a.index(c,r)],b.terrain[b.index(x,y)]);assert.equal(a.naturalIce[a.index(c,r)],b.naturalIce[b.index(x,y)]);}
+    for(let r=0;r<42;r++)for(let c=0;c<60;c++){const [x,y]=relayRotateCell([c,r]);assert.equal(a.terrain[a.index(c,r)],b.terrain[b.index(x,y)]);assert.equal(a.naturalIce[a.index(c,r)],b.naturalIce[b.index(x,y)]);}
     const sim=createDataArenaSimulation({mode:'RELAY',relayArenaId:id,portrait:true});run(sim,2.1,{moveX:1});
     const p=sim.getState().player;assert.notEqual(sim.grid.surfaceAt(p.x,p.y),'SOLID');assert.equal(p.hp,p.maxHp);
   }
@@ -242,4 +242,30 @@ test('a pointed touch cast goes where it was pointed, each time',()=>{
   const angles=sim.drainEvents().filter(e=>e.type==='CAST'&&e.team==='player').map(e=>Math.round(Math.abs(e.angle)*180/Math.PI));
   assert.ok(angles.includes(180),JSON.stringify(angles));
   assert.equal(sim.moveInfo('relaySweep').type,'NOVA');
+});
+
+test('walking along the sloped far or near edge never stops at a step of the border', () => {
+  for (const relayArenaId of ['field_bm01_01', 'field_bm05_01']) for (const edge of [-1, 1]) for (const side of [-1, 1]) {
+    const sim = createDataArenaSimulation({ mode:'RELAY', relayArenaId, partnerId:'corona-cub', seed:19 }); run(sim, 2.1);
+    const p = sim.getState().player; p.x = 960; p.y = 672 + edge * 260; run(sim, 2.5, { moveY:edge });
+    const from = p.x; let still = 0;
+    for (let k = 0; k < 150; k++) { const x = p.x, y = p.y; sim.step({ moveX:side }); if (Math.hypot(p.x - x, p.y - y) < .3) still++; }
+    const where = `${relayArenaId} ${edge < 0 ? 'far' : 'near'} edge, ${side < 0 ? 'left' : 'right'}`;
+    assert.ok(still <= 15, `${where}: stood still for ${still} of 150 frames`);
+    assert.ok(side * (p.x - from) > 300, `${where}: came ${Math.round(side * (p.x - from))} px`);
+  }
+});
+test('a stick that also presses into the sloped edge never makes the partner tremble at a step', () => {
+  for (const [relayArenaId, x, y, a] of [['field_bm10_01', 205, 1448, 2.154], ['field_bm06_01', 1025, 1133, 1.056]]) {
+    const sim = createDataArenaSimulation({ mode:'RELAY', moveSystem:'v2', relayRules:'pb', controlMode:'MANUAL', portrait:true, relayArenaId, seed:3,
+      partnerId:'relay-species-087', relayReserveId:'relay-species-096', relayThirdId:'relay-species-106' });
+    const s = sim.getState(), p = s.player, r = s.rivals[0]; s.reviewPuppetRivals = true; run(sim, 2.4);
+    p.x = x; p.y = y; p.vx = p.vy = p.kbx = p.kby = 0; let turns = 0, ux = 0, uy = 0;
+    for (let i = 0; i < 600; i++) {
+      p.hp = p.maxHp; r.hp = r.maxHp; r.x = 672; r.y = 960; s.relay.energy = 0; const px = p.x, py = p.y;
+      sim.step({ moveX:Math.cos(a), moveY:Math.sin(a) }); sim.drainEvents();
+      const vx = p.x - px, vy = p.y - py; if (vx * ux + vy * uy < -1e-4) turns++; ux = vx; uy = vy;
+    }
+    assert.ok(turns <= 10, `${relayArenaId}: turned round ${turns} times in 10 s`);
+  }
 });

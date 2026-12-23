@@ -380,7 +380,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   originalOwns.fx = originalFx;
   const lobFrom = { player: null, rival: null };
 
-  const camera = createDataArenaCamera({ worldWidth, worldHeight, reducedMotion, shake, landscapeRelay, relayWide: landscapeRelay || state.gameMode === "RELAY" && state.relayRules === "pb", cover: Boolean(grid.map.battleFieldId), artBounds: environment?.manifest?.cameraArtBounds });
+  const camera = createDataArenaCamera({ worldWidth, worldHeight, reducedMotion, shake, landscapeRelay, relayWide: landscapeRelay || state.gameMode === "RELAY" && state.relayRules === "pb", cover: Boolean(grid.map.battleFieldId), artBounds: environment?.manifest?.cameraArtBounds,
+    stage: MAP.viewCols ? { width: MAP.viewCols * cell, height: MAP.viewRows * cell } : null });
   let elapsed = 0;
   let ambientElapsed = 0;
   // Winged fighters in 3v3 are shown flying (WING_FLIGHT_20261223, dataArenaFlight.js). Display only: the fight never
@@ -477,7 +478,10 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     }
   }
   if (environment?.detach) rollback.push(() => environment.detach());
-  const environmentView = environment ? mountDataArenaEnvironment({ PIXI, environment, ground: groundChunks, objects, water, bridge, suppressedPropIds:new Set(grid.props.map(p=>p.id)) }) : null;
+  // Shallow water splashes and rings where dry ground breaks (3v3 lagoon).
+  const shallow = state.gameMode === 'RELAY' && grid.terrain.includes(DATA_ARENA_TERRAIN.SHALLOW) ? (x, y) => { const c = grid.cellOf(x), r = grid.cellOf(y); return grid.inBounds(c, r) && grid.terrain[grid.index(c, r)] === DATA_ARENA_TERRAIN.SHALLOW; } : null;
+  const environmentView = environment ? mountDataArenaEnvironment({ PIXI, environment, ground: groundChunks, objects, water, bridge, suppressedPropIds:new Set(grid.props.map(p=>p.id)), reducedMotion, waterAt: shallow }) : null;
+  if (environmentView?.dispose) rollback.push(() => environmentView.dispose());
   const interactionView=mountDataArenaInteractionView({PIXI,grid,art:interactionArt,objects,ground:groundChunks,useHarborPatches:Boolean(environment&&MAP.stage&&!environment.manifest.cleanGround),floorOffset,propArt:environment?.propArt});
   // Speed reference for footwork and dashes: a line every four cells and edge
   // ticks every cell. The legacy harbor ground already bakes its own grid.
@@ -2196,7 +2200,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   function syncCells() {
     for (let i = 0; i < grid.count; i++) {
       syncFireCell(i);
-      const frozen = grid.ice[i] > 0;
+      // The polar field's picture is the ice sheet itself; a tile per cell would cover it.
+      const frozen = grid.ice[i] > 0 && !(environmentView?.paintsIce && grid.naturalIce[i]);
       let ice = iceSprites.get(i);
       if (frozen && !ice) {
         ice = acquireCellSprite(textures.ice);
@@ -2877,6 +2882,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     }
     for (const event of events) {
       if (deferToLanding(event)) continue;
+      environmentView?.observe?.(event);
       bossArt?.observe(event,state.time,state.relay?.boss);
       const confirmed = event.contact;
       const atlasContact = !purePixelFx && confirmed && atlas.ready(confirmed.moveId, 'contact');
@@ -4593,7 +4599,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       strip.tilePosition.x = reducedMotion ? 0 : elapsed * 28;
       strip.tilePosition.y = reducedMotion ? 0 : Math.sin(elapsed * 0.8) * 6;
     }
-    environmentView?.update({ elapsed: ambientElapsed, reducedMotion, left, right, top, bottom, low: !rich, focus,reaction:crowd });
+    environmentView?.update({ elapsed: ambientElapsed, reducedMotion, left, right, top, bottom, low: !rich, focus,reaction:crowd,
+      arena: relayMode ? state : null, rise: flightRise });
     interactionView.update({left,right,top,bottom,elapsed});
     sigilSeen.clear();
     if (relayMode) drawArenaZones();
@@ -5673,7 +5680,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       // The effect owners bake their own textures (Texture.from(canvas) keeps each canvas and
       // its GPU texture in Pixi's global cache until destroyed): release them on every leave,
       // not only when construction rolls back, or each match leaves hundreds behind.
-      for (const release of [() => field?.dispose(), () => atlas.dispose(), () => bossArt?.dispose(), () => elementFx?.dispose(), () => originalFx?.dispose(), () => statusFx?.dispose(), () => burstShell.dispose()]) {
+      for (const release of [() => environmentView?.dispose?.(), () => field?.dispose(), () => atlas.dispose(), () => bossArt?.dispose(), () => elementFx?.dispose(), () => originalFx?.dispose(), () => statusFx?.dispose(), () => burstShell.dispose()]) {
         try { release(); } catch (error) { console.error("DATA_ARENA_SCENE_CLEANUP_FAILED", error); }
       }
       destroyGradeAuras();

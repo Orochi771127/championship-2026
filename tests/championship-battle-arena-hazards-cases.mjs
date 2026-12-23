@@ -10,7 +10,7 @@ import {nativeHuntSpeciesByIndex} from '../src/championship/hunt/capture/nativeH
 import {nativeIndividualProfile} from '../src/championship/raising/nativeIndividualProfile.js';
 import {DATA_ARENA_TERRAIN as T} from '../src/championship/modes/dataArena/dataArenaConfig.js';
 
-const terrain = JSON.parse(fs.readFileSync(new URL('../src/data/championship/battle-arena-terrain/field_bm04_01.r2.json', import.meta.url), 'utf8'));
+const terrain = JSON.parse(fs.readFileSync(new URL('../src/data/championship/battle-arena-terrain/field_bm04_01.r3.json', import.meta.url), 'utf8'));
 const moves = JSON.parse(fs.readFileSync(new URL('../src/data/championship/catalogs/battle-moves.r1.json', import.meta.url), 'utf8')).records;
 const THUNDER = moves[364];   // species 151, thunder palette, power 300
 const FIRE = moves.find(m => m.elementSelect === 1 && m.kind === 1 && m.power > 0);
@@ -24,7 +24,7 @@ test('BM04 terrain is the lagoon: six READY feet stand in shallow water, the sho
   const cellAt = (x, y) => terrain.grid[Math.floor(y / 8)][Math.floor(x / 8)];
   for (const [x, y] of [[112,148],[128,108],[128,188],[304,148],[288,188],[288,108]]) assert.equal(cellAt(x, y), '~');
   assert.equal(cellAt(4, 4), '.');      // top-left beach
-  assert.equal(cellAt(410, 266), '.');  // bottom-right palm cay
+  assert.equal(cellAt(410, 4), '.');    // top-right palm shore
   const kinds = new Set(map.rects.map(r => r[4]));
   assert.deepEqual([...kinds].sort(), [T.GROUND, T.SHALLOW].sort());
   assert.equal(battleArenaHasHazards('field_bm04_01'), true);
