@@ -157108,7 +157108,7 @@
     },
     {
       "path": "src/championship/hunt/capture/nativeHuntFieldControls.js",
-      "sha256": "a4bedb533940b8b9d50ef1a5c8fc29c13692360f972ef3fc3a606f33003800c4"
+      "sha256": "be07e2037d93d6eb19b15b36bf5fb670da41d037572b79af5896024174ec14f2"
     },
     {
       "path": "src/championship/hunt/capture/nativeHuntGateVariant.js",
@@ -157148,7 +157148,7 @@
     },
     {
       "path": "src/championship/hunt/capture/nativeHuntSceneSources.js",
-      "sha256": "f91ad1a2323991e379394448eb7b850310f8c8f5396f797f4450bcf0a7a035c4"
+      "sha256": "ce6aea4779891f813e63e20f4f209addf154a55deb7d21ee3d8263c92f713cee"
     },
     {
       "path": "src/championship/hunt/capture/nativeHuntSources.js",
@@ -157180,7 +157180,7 @@
     },
     {
       "path": "src/championship/hunt/capture/nativeWildActor.js",
-      "sha256": "717b486a91120e4d51d02b9e6db979ecd085a81090efa5d8e729284f51e53bbf"
+      "sha256": "ce88508bf22f819deb8c091881c2198588fe8d0534df3bf34440b57686901c45"
     },
     {
       "path": "src/championship/hunt/capture/nativeWildSpatial.js",
@@ -157196,7 +157196,7 @@
     },
     {
       "path": "src/championship/hunt/capture/productHuntSpawnSpread.js",
-      "sha256": "2d564d9b0f982ed665946ce0110c71559d78a70d44162a72784e0f0835586ad3"
+      "sha256": "a56a6c6bff634706def318bc37aa4a1850b07864762fc2a1334ffd633647973a"
     },
     {
       "path": "src/championship/hunt/capture/ropeLassoGesture.js",
@@ -158276,7 +158276,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/createHuntFieldPixiPresentation.js",
-      "sha256": "416a1ed7b439bfc9f97938913c71fb03d6e2595fa8ee41e530908acb944cdbb7"
+      "sha256": "545f69ab45408bbc254cf66df1e7bcffac62d6123b52e23cda48755029c1d557"
     },
     {
       "path": "src/championship/presentation/vs2/gateFocusTween.js",
@@ -158324,7 +158324,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/actorLight.mjs",
-      "sha256": "9bd9bdda67958e39cc766fdfe03ad9f029fe443629aedde267fff04559edba6f"
+      "sha256": "80d13408e451f79a52a03f808a2751ed23953ba5c4f863e2c7e70e74cbfbefcd"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/actorShadows.mjs",
@@ -158344,7 +158344,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs",
-      "sha256": "580483a34d471a75a81a9e19ff8a9332ad6c0930bd1eae8c1726f14d25cdeb32"
+      "sha256": "d759d1fd48a7d7a02cbff9550fc4845b81599adc12d4ba80f6ff47f4a8d7fb69"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/dracoLifecycle.mjs",
@@ -158368,7 +158368,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/groundContact.mjs",
-      "sha256": "5f07a8e93ddc870abafa027cdab3178397cc698cc6a92985f0d88d70a159b25a"
+      "sha256": "950bd7cdae118be92f592e5a5d1003b604d1942b9fc1dd42828f676f0fb5da6e"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/hd2dLook.mjs",
@@ -158392,7 +158392,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/manifestBindings.mjs",
-      "sha256": "d951b41031bba6ad81a671709adf214c5dbe326d2c5c555aff04a1d9999a2593"
+      "sha256": "bd70432fa8bbfcc761f7dc22232e551d33fd40f36803063561c4a29494a652e9"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/nativeActorAdapter.mjs",
@@ -161185,7 +161185,7 @@
     },
     {
       "path": "src/championship/worldMap/worldZoneScene.js",
-      "sha256": "071bb6966126218242659aa1d4d67c5b8ac84b70377bb98bbe5a2537a1b94a25"
+      "sha256": "4dcfdfbf90771b54a25a5a361678a532f9642ef803afe6f51e24272536c514e2"
     },
     {
       "path": "src/championship/worldMap/worldBulletLayer.mjs",
@@ -162565,7 +162565,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/batchedActorLayer.mjs",
-      "sha256": "540e51e2acf892e07c3e6d26e833358e04bbc9914e1ff36897119851dc1fccce"
+      "sha256": "ddd284e5111ba1e630ba2ed88907ee688b635b7038422e1ab09dfdce9e84cf8a"
     },
     {
       "path": "src/championship/worldMap/worldWindupPose.js",
@@ -171857,11 +171857,11 @@
     },
     {
       "path": "assets/production/hunt/hm06-three-v5-20261223/land.glb",
-      "sha256": "f335851875defe3e76e72fbb85f48e19d4f22dfccf0418ae501844398a03849a"
+      "sha256": "a7c57dddd5a4da13c8671ff02c0644ac62321d30c78b67f83832c3296327ee71"
     },
     {
       "path": "assets/production/hunt/hm06-three-v5-20261223/manifest.json",
-      "sha256": "3ce68f3ff17b67a27818bf3a5230c44f3e60b8db8033dc59e47aa85b330c861f",
+      "sha256": "6886237001702994b23b4d9dff05770d02ade7ff3bd6d96278feb77e58b5b58c",
       "jsonFields": [
         "abyss",
         "assetVersion",
@@ -172827,6 +172827,18 @@
         "wreck",
         "wreck-tail"
       ]
+    },
+    {
+      "path": "src/championship/hunt/huntDeepWater.js",
+      "sha256": "4ad1b288039137cada6a85e559237da0cde3afaa45bc43b5f8b4aad0b30b4562"
+    },
+    {
+      "path": "src/championship/hunt/huntDeepWaterMasks.js",
+      "sha256": "cdc91e32c054ae2a502030c6a5a78c4b2aacc368f90a9b48ff62b5bd67fd0553"
+    },
+    {
+      "path": "src/championship/presentation/vs2/huntThree/deepWaterLook.mjs",
+      "sha256": "7fc5a7993a01c6d74404348ec22aa97a2cbe52338ab19d84dc242c06944f73cb"
     }
   ],
   "assets": [

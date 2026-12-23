@@ -28,12 +28,23 @@ function shadowBlob(THREE) {
   return texture;
 }
 
+function rippleRing(THREE) {
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 32;
+  const ctx = canvas.getContext('2d');
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(16, 16, 13, 0, Math.PI * 2); ctx.stroke();
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace; texture.generateMipmaps = false; texture.minFilter = THREE.NearestFilter; texture.magFilter = THREE.NearestFilter;
+  return texture;
+}
+
 /**
  * map: the hunt projection of this field (ground, actorVertex, eye). light: the hunt's actor
  * light uniforms for this map, or null. capacity: bodies per atlas page. scene: where the layer hangs;
  * lift: how high that group stands above the walked ground (createHuntFeet).
+ * water: {tint, deepTint (0xrrggbb), kc (screen px per unit of height)} on a map with deep water (HUNT_DEEP_WATER_20261223):
+ * a body may then stand in it (`waterline`, `ripple` in add). Without it the shader and the buffers are the plain ones.
  */
-export function createBatchedActorLayer({ THREE, scene, map, light = null, capacity = 96, lift = 0 }) {
+export function createBatchedActorLayer({ THREE, scene, map, light = null, capacity = 96, lift = 0, water = null }) {
   const shared = {
     wmEye: { value: new THREE.Vector3(...map.eye) },
     wmDepthBias: { value: 1e-6 },
@@ -42,6 +53,10 @@ export function createBatchedActorLayer({ THREE, scene, map, light = null, capac
     wmGroundStrength: { value: light?.hmActorGroundStrength?.value ?? 0 },
     wmBounceHeight: { value: light?.hmActorBounceHeight?.value ?? 0.35 }
   };
+  if (water) {
+    const tint = new THREE.Color(water.tint), deepTint = new THREE.Color(water.deepTint ?? water.tint);
+    shared.wmWaterTint = { value: new THREE.Vector3(tint.r, tint.g, tint.b) }; shared.wmDeepTint = { value: new THREE.Vector3(deepTint.r, deepTint.g, deepTint.b) }; shared.wmKC = { value: water.kc };
+  }
   const owned = new Set(), pages = new Map();
   let disposed = false;
 
@@ -52,7 +67,7 @@ export function createBatchedActorLayer({ THREE, scene, map, light = null, capac
     geometry.setIndex(new THREE.BufferAttribute(index, 1));
     const attribute = (name, size) => { const a = new THREE.BufferAttribute(new Float32Array(count * 4 * size), size); a.setUsage(THREE.DynamicDrawUsage); geometry.setAttribute(name, a); return a; };
     const set = { position: attribute('position', 3), uv: attribute('uv', 2), color: attribute('color', 4) };
-    if (withBody) { set.foot = attribute('wmFoot', 1); set.rise = attribute('wmRise', 1); }
+    if (withBody) { set.foot = attribute('wmFoot', 1); set.rise = attribute('wmRise', 1); if (water) set.line = attribute('wmLine', 2); }
     geometry.setDrawRange(0, 0);
     owned.add(geometry);
     return { geometry, set };
@@ -80,8 +95,22 @@ export function createBatchedActorLayer({ THREE, scene, map, light = null, capac
           .replace(alpha, 'if ( diffuseColor.a <= 0.0 ) discard;')
           .replace(opaque, `${opaque}
       gl_FragDepth = min(gl_FragCoord.z, wmGroundDepth - wmDepthBias);`);
+      if (!water) return;
+      // In the water: the same line, tint and foam edge as a hunt partner's own shader (actorLight.mjs).
+      shader.vertexShader = 'attribute vec2 wmLine;\nuniform float wmKC;\nvarying vec2 wmWaterline;\nvarying float wmAbove;\n'
+        + shader.vertexShader.replace('wmHeight = wmRise;', `wmHeight = wmRise;
+      wmWaterline = wmLine; wmAbove = (wmWorld.y - wmFoot) * wmKC;`);
+      shader.fragmentShader = 'uniform vec3 wmWaterTint;\nuniform vec3 wmDeepTint;\nvarying vec2 wmWaterline;\nvarying float wmAbove;\n'
+        + shader.fragmentShader.replace('if ( diffuseColor.a <= 0.0 ) discard;', `if (wmWaterline.x > 0.0) {
+        float wmUnder = 1.0 - smoothstep(wmWaterline.x - 0.5, wmWaterline.x + 0.5, wmAbove);
+        float wmFoam = (1.0 - smoothstep(0.0, 1.0, abs(wmAbove - wmWaterline.x))) * step(0.5, diffuseColor.a);
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(wmWaterTint, wmDeepTint, wmWaterline.y) * wmLight, 0.6 * wmUnder);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.98, 1.0) * wmLight, 0.45 * wmFoam);
+        diffuseColor.a *= mix(1.0, 0.32, wmUnder);
+      }
+      if ( diffuseColor.a <= 0.0 ) discard;`);
     };
-    material.customProgramCacheKey = () => 'world-actor-layer-v1';
+    material.customProgramCacheKey = () => (water ? 'world-actor-layer-v1-water' : 'world-actor-layer-v1');
     owned.add(material);
     return material;
   }
@@ -111,22 +140,42 @@ export function createBatchedActorLayer({ THREE, scene, map, light = null, capac
   const shadeMesh = new THREE.Mesh(shade.geometry, shadeMaterial);
   shadeMesh.frustumCulled = false; shadeMesh.matrixAutoUpdate = false; shadeMesh.renderOrder = -1;
   scene.add(shadeMesh);
+  // Ripples round bodies in the water: one ring each, all in one draw call, under the bodies and over the shadows.
+  let rings = null, ringMesh = null, ringPicture = null, ringCount = 0;
+  if (water) {
+    ringPicture = rippleRing(THREE); rings = buffers(capacity, false);
+    const material = new THREE.MeshBasicMaterial({ map: ringPicture, vertexColors: true, transparent: true, depthTest: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -5 });
+    owned.add(material);
+    ringMesh = new THREE.Mesh(rings.geometry, material);
+    ringMesh.frustumCulled = false; ringMesh.matrixAutoUpdate = false; ringMesh.renderOrder = -0.8;
+    scene.add(ringMesh);
+  }
   let shadeCount = 0, dropped = 0;
   const tint = new THREE.Color();
 
   return Object.freeze({
     /** Start a frame: every body must be added again. Add far bodies first (smaller world y). */
-    begin() { for (const page of pages.values()) page.count = 0; shadeCount = 0; dropped = 0; },
+    begin() { for (const page of pages.values()) page.count = 0; shadeCount = 0; ringCount = 0; dropped = 0; },
     /**
      * texture: the Pixi texture of the body's current frame. quad: its four corners in body-local
      * world px, ground at y = 0, as [[x0,y0],[x0,y1],[x1,y1],[x1,y0]] (x1 < x0 when mirrored).
      * shadow: {radiusX, radiusY, color, alpha} or null. groundTint: false for a picture whose light is already
      * drawn in (a rendered 3D prop), so the ground's colour does not tint its lower part. flat: lay the picture
      * on the ground instead of standing it up (quad in world px round worldX/worldY): a decal such as a spring,
-     * which bodies on it draw over.
+     * which bodies on it draw over. sink: px the drawing stands lower than its ground point (deep water). waterline: px over the ground point up to which the body is under water, 0 for none; deep: 0..1, how far it is in deep water (darker under the line);
+     * ripple: {radiusX, radiusY, alpha} or null. Both only on a layer made with `water`.
      */
-    add({ texture, quad, worldX, worldY, worldZ = 0, groundHeight = 0, alpha = 1, color = 0xffffff, shadow = null, groundTint = true, flat = false }) {
+    add({ texture, quad, worldX, worldY, worldZ = 0, groundHeight = 0, alpha = 1, color = 0xffffff, shadow = null, groundTint = true, flat = false, sink = 0, waterline = 0, deep = 0, ripple = null }) {
       if (disposed) return;
+      if (ripple && rings && ringCount < capacity) {
+        const at = ringCount++ * 4, { position: p, uv, color: c } = rings.set;
+        for (let i = 0; i < 4; i++) {
+          const right = i > 1, low = i === 1 || i === 2;
+          const point = map.ground(worldX + (right ? ripple.radiusX : -ripple.radiusX), worldY + (low ? ripple.radiusY : -ripple.radiusY), groundHeight + 0.004);
+          p.setXYZ(at + i, point[0], point[1], point[2]); uv.setXY(at + i, right ? 1 : 0, low ? 1 : 0); c.setXYZW(at + i, 0.91, 0.965, 1, ripple.alpha * alpha);
+        }
+      }
       if (shadow && shadeCount < capacity * 2) {
         const at = shadeCount++, p = shade.set.position, uv = shade.set.uv, c = shade.set.color;
         const corners = [[-shadow.radiusX, -shadow.radiusY, 0, 0], [-shadow.radiusX, shadow.radiusY, 0, 1], [shadow.radiusX, shadow.radiusY, 1, 1], [shadow.radiusX, -shadow.radiusY, 1, 0]];
@@ -141,7 +190,7 @@ export function createBatchedActorLayer({ THREE, scene, map, light = null, capac
       if (!frame || !source || (texture.rotate && texture.rotate !== 12)) return;
       const page = pageOf(source);
       if (page.count >= capacity) { dropped++; return; }
-      const at = page.count++, { position, uv, color: paint, foot, rise } = page.set;
+      const at = page.count++, { position, uv, color: paint, foot, rise, line } = page.set;
       let u0 = frame.x / page.width, u1 = (frame.x + frame.width) / page.width;
       if (texture.rotate === 12) [u0, u1] = [u1, u0];
       const v0 = frame.y / page.height, v1 = (frame.y + frame.height) / page.height;
@@ -149,12 +198,13 @@ export function createBatchedActorLayer({ THREE, scene, map, light = null, capac
       tint.set(color);
       for (let i = 0; i < 4; i++) {
         const [dx, dy] = quad[i], k = at * 4 + i;
-        const vertex = flat ? map.ground(worldX + dx, worldY + dy, groundHeight + 0.004) : map.actorVertex({ worldX, worldY, worldZ, supportOffsetY: 0, groundHeight }, dx, dy);
+        const vertex = flat ? map.ground(worldX + dx, worldY + dy, groundHeight + 0.004) : map.actorVertex({ worldX, worldY, worldZ, supportOffsetY: 0, groundHeight }, dx, dy + sink);
         position.setXYZ(k, vertex[0], vertex[1], vertex[2]);
         uv.setXY(k, i < 2 ? u0 : u1, i === 0 || i === 3 ? v0 : v1);
         paint.setXYZW(k, tint.r, tint.g, tint.b, alpha);
         // A decal's depth is pulled toward the eye by FLAT_LIFT, or the bumps of the map's ground cut it.
         foot.setX(k, groundHeight + (flat ? Math.max(lift, FLAT_LIFT) : lift)); rise.setX(k, groundTint && !flat ? (bottom - dy) / tall : 1);
+        line?.setXY(k, waterline, deep);
       }
     },
     end() {
@@ -165,14 +215,17 @@ export function createBatchedActorLayer({ THREE, scene, map, light = null, capac
       }
       shade.geometry.setDrawRange(0, shadeCount * 6);
       if (shadeCount) for (const attribute of Object.values(shade.set)) attribute.needsUpdate = true;
+      rings?.geometry.setDrawRange(0, ringCount * 6);
+      if (ringCount) for (const attribute of Object.values(rings.set)) attribute.needsUpdate = true;
     },
     diagnostics() {
-      return { pages: pages.size, bodies: [...pages.values()].reduce((sum, page) => sum + page.count, 0), shadows: shadeCount, dropped, drawCalls: [...pages.values()].filter(page => page.count).length + (shadeCount ? 1 : 0) };
+      return { pages: pages.size, bodies: [...pages.values()].reduce((sum, page) => sum + page.count, 0), shadows: shadeCount, dropped, drawCalls: [...pages.values()].filter(page => page.count).length + (shadeCount ? 1 : 0) + (ringCount ? 1 : 0), ...(water ? { ripples: ringCount } : {}) };
     },
     dispose() {
       if (disposed) return; disposed = true;
       for (const page of pages.values()) { scene.remove(page.mesh); page.texture.dispose(); }
       scene.remove(shadeMesh); blob.dispose();
+      if (ringMesh) { scene.remove(ringMesh); ringPicture.dispose(); }
       for (const item of owned) item.dispose();
       pages.clear(); owned.clear();
     }

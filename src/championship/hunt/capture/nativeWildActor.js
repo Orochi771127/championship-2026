@@ -134,6 +134,10 @@ function idleDecision(a, host) {
   return walking || a.drowsy ? 2 : 3;
 }
 
+// HUNT_DEEP_WATER_20261223: the field as this wild may use it (a wild that cannot swim finds deep water closed). The
+// controls supply it only on a map with deep water; without it every wild reads the field itself.
+const groundOf=(a,host)=>host.groundOf?.(a)??host.environment;
+
 function decide(a, events, host) {
   const has = code => events.some(e=>e.code===code);
   const early=host.preDecision?.(a,events);
@@ -173,14 +177,14 @@ function decide(a, events, host) {
     // Rebuilt maps: a detour waypoint (huntPathSteering) is a step on the way, never the walk's goal, and a meal
     // starts only in plain sight of the food: never through a wall (AI review HF-R2, HF-RR5). The original 128 grids
     // keep the native arrival (HF-RR3).
-    const rebuilt=host.environment.adaptation===HUNT_ESCAPE_FLOW.expansionAdaptation;
+    const ground=groundOf(a,host), rebuilt=ground.adaptation===HUNT_ESCAPE_FLOW.expansionAdaptation;
     const detour=rebuilt&&!!a.huntSteer&&!(a.destinationQ12[0]===a.huntSteer.finalQ12[0]&&a.destinationQ12[1]===a.huntSteer.finalQ12[1]);
     const arrived=a.followTarget ? a.followTicks===0 : !detour&&distanceSq(a.positionQ12,a.destinationQ12)<25;
     if (arrived) {
       a.followTarget=0;
       if (host.canEat?.(a)) {
         const food=a.foodTarget.positionQ12;
-        if (!rebuilt || !food || huntFeedingSpotClear([a.positionQ12[0]/Q12,a.positionQ12[1]/Q12],[food[0]/Q12,food[1]/Q12],host.environment)) return 5;
+        if (!rebuilt || !food || huntFeedingSpotClear([a.positionQ12[0]/Q12,a.positionQ12[1]/Q12],[food[0]/Q12,food[1]/Q12],ground)) return 5;
         // No spot in sight of this food: give it up until the next hunger check (no extra draw).
         a.seekingFood=0; a.foodTarget=null; return 1;
       }
@@ -198,7 +202,7 @@ function decide(a, events, host) {
       // everything the last pull held: a held pull no longer halves its free steps (AI review HF-R1).
       if (escape) { releaseEscapedWild(a,host); if (escape.kind==="NATIVE") { a.positionQ12=escape.positionQ12; return 1; } return -1; }
     } else {
-      const escaped=nativeHuntEscapePosition(a.positionQ12,host.environment,host.nextChannel);
+      const escaped=nativeHuntEscapePosition(a.positionQ12,groundOf(a,host),host.nextChannel);
       if (escaped) {
         a.positionQ12=escaped;
         // A rebuilt map without caves escapes at its edge here; it lets go of the pull state too (AI review HF-R1).
@@ -278,7 +282,8 @@ export function stepNativeWildActor(a, host) {
       // of the rebuilt maps' stale direction bytes. The player's pull (mode 2) and the speed stay native.
       const escapeTo=mode===3?host.escapeTarget?.(a):null;
       const escapeCell=escapeTo?escapeDirectionCell(a.positionQ12,escapeTo):null;
-      const movement=stepNativeHuntMovement(a,mode,{ ...host.environment,camera:host.camera,
+      // The player's pull drags a wild wherever the ground is open, deep water too; its own steps keep to its ground.
+      const movement=stepNativeHuntMovement(a,mode,{ ...(mode===2?host.environment:groundOf(a,host)),camera:host.camera,
         ...(escapeCell?{readDirectionCell:()=>escapeCell}:{}),
         resolveFollow:(s,m)=>resolveNativeHuntFollow(s,m,{light:host.light,target:host.actors.find(o=>o.wildId===s.followTarget)}),
         queryControllers:position=>host.queryControllers(a,position) });
@@ -288,7 +293,7 @@ export function stepNativeWildActor(a, host) {
     }
     if (a.aiState===1 || a.aiState===2) a.awakeCounter++;
     if ([3,7,8].includes(a.aiState)) a.awakeCounter--;
-    if (a.aiState===10) Object.assign(a,stepNativeAi10Motion(a.positionQ12,a.velocityQ12,host.environment.isBlocked));
+    if (a.aiState===10) Object.assign(a,stepNativeAi10Motion(a.positionQ12,a.velocityQ12,groundOf(a,host).isBlocked));
     if (a.aiState===11) a.counter++;
     host.updateToolState?.(a);
     const status=stepNativeWildStatus(a,host.wildRandom);

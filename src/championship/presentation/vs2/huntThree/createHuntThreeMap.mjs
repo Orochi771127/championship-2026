@@ -13,6 +13,8 @@ import {hd2dLook,applyHd2dLighting,createHd2dPost} from './hd2dLook.mjs';
 import {huntActorFootprint} from './actorFootprint.mjs';
 import {huntActorLight,huntRimDirection,createHuntActorLightUniforms,installHuntActorLight} from './actorLight.mjs';
 import {createHuntGroundContact,huntGroundKind,huntWaterTint} from './groundContact.mjs';
+import {createDeepWaterLook} from './deepWaterLook.mjs';
+import {huntDeepWaterForMap} from '../../../hunt/huntDeepWater.js';
 import {createSunShade,easeShade,SUN_SHADE} from '../../grounding/sunShade.js';
 import {HUNT_ACTOR_MOTION} from '../huntActorMotion.js';
 import {createHuntAmbientLife,createHuntVents} from './ambientLife.mjs';
@@ -55,6 +57,8 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
   // Partners touch the ground they stand on: water, ice, grass, sand/snow (groundContact.mjs, Owner 2026-11-25).
   const feet=createHuntFeet(THREE,map,manifest);scene.add(feet);           // whatever touches the ground hangs in here (supportDepth.mjs)
   const groundContact=createHuntGroundContact({THREE,scene:feet,map,mapKey:manifest.map,liquid:manifest.kit?.liquid});
+  // Deep water: swimmers, or null on a map without (deepWaterLook.mjs, HUNT_DEEP_WATER_20261223).
+  const deepLook=createDeepWaterLook(huntDeepWaterForMap(manifest.map),{elevationSin:map.s});
   // Ambient life in the map's own space: snow, fireflies, pollen, embers, dust (ambientLife.mjs).
   const ambientLife=createHuntAmbientLife({THREE,scene,mapKey:manifest.map??'hm02',fieldId,groundHeight:manifest.flatSupport?.height??0});
   const ventSmoke=createHuntVents({THREE,scene,vents:manifest.kit?.vents??[],at:(x,y,h)=>{const foot=map.ground(x,y,0);return [foot[0],h*PART_PX/map.k,foot[2]];},unit:PART_PX/map.k,night:fieldId.endsWith('_02')});
@@ -366,15 +370,18 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
         for(const r of [...records].filter(r=>r.batched).sort((a,b)=>a.wild.worldY-b.wild.worldY))drawBatched(r);
         wildBatch?.end();
         for(const {wild,node,sprite,frame,support,quad,opacity,batched} of records){
-          live.add(wild.wildId);let actor=actors.get(wild.wildId);
+          live.add(wild.wildId);let actor=actors.get(wild.wildId);if(deepLook)node.deepWater=null;
           if(support.offscreen||batched){if(actor)hideActor(actor);groundContact.hide(wild.wildId);hide(sprite);hide(node.body);hide(node.contactShadow);hide(node.instinctAura);if(batched&&next.selectedWildId!==wild.wildId)hide(node.ring);continue;}
           if(!actor){const geometry=new THREE.BufferGeometry();geometry.setIndex([0,1,2,0,2,3]);geometry.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(12),3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,0,0,1,0,1,1],2));
-            const material=new THREE.MeshBasicMaterial({alphaTest:0,transparent:true,depthTest:true,depthWrite:true,side:THREE.DoubleSide,forceSinglePass:true});installFlatGroundDepthCandidate(material,{THREE,groundHeight:support.groundHeight+feet.position.y,eyeDirection:map.eye});if(actorLightUniforms)installHuntActorLight(material,actorLightUniforms);
+            const material=new THREE.MeshBasicMaterial({alphaTest:0,transparent:true,depthTest:true,depthWrite:true,side:THREE.DoubleSide,forceSinglePass:true});installFlatGroundDepthCandidate(material,{THREE,groundHeight:support.groundHeight+feet.position.y,eyeDirection:map.eye});if(actorLightUniforms&&deepLook)material.userData.hmWaterTint={value:actorLightUniforms.hmActorWaterTint.value.clone()};if(actorLightUniforms)installHuntActorLight(material,actorLightUniforms);
             actor=new THREE.Mesh(geometry,material);actor.userData.supportHeight=support.groundHeight;actors.set(wild.wildId,actor);feet.add(actor);}
           const t=sprite.texture,p=actor.geometry.attributes.position;
           // A fleeing partner leans into its run (the Pixi node cannot skew, so the lean is applied here).
           const lean=Number.isFinite(node.motionLean)?node.motionLean:0,points=[];
-          quad.forEach(([dx,dy],i)=>{const v=map.actorVertex({worldX:wild.worldX,worldY:wild.worldY,worldZ:wild.worldZ??0,supportOffsetY:0,groundHeight:support.groundHeight},dx-dy*lean,dy);points.push(v);p.setXYZ(i,...v);});
+          // In deep water the drawing sinks; the overlays (gauge, mood) and the splash read the same state from the node.
+          const deep=deepLook?.step(wild.wildId,wild.speciesId,wild.worldX,wild.worldY,Math.max(0,-Math.min(quad[0][1],quad[1][1])),globalThis.performance?.now?.()??Date.now())??null,sink=deep?.sink??0,dry=deep?.dry??1;
+          if(deepLook)node.deepWater=deep;
+          quad.forEach(([dx,dy],i)=>{const v=map.actorVertex({worldX:wild.worldX,worldY:wild.worldY,worldZ:wild.worldZ??0,supportOffsetY:0,groundHeight:support.groundHeight},dx-dy*lean,dy+sink);points.push(v);p.setXYZ(i,...v);});
           if(actor.userData.supportHeight!==support.groundHeight){installFlatGroundDepthCandidate(actor.material,{THREE,groundHeight:support.groundHeight+feet.position.y,eyeDirection:map.eye});if(actorLightUniforms)installHuntActorLight(actor.material,actorLightUniforms);actor.userData.supportHeight=support.groundHeight;}
           p.needsUpdate=true;actor.geometry.computeBoundingSphere();if(!actor.material.map)actor.material.needsUpdate=true;actor.material.map=textures.get(t);actor.material.opacity=opacity;actor.material.color.set(sprite.tint??0xffffff);actor.visible=sprite.visible&&node.visible&&!support.offscreen;
           const ellipses=node.threeContactEllipses;
@@ -407,21 +414,22 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
             const feet=Math.max(...quad.map(q=>q[1]),0),cx=footprint.radiusX*HUNT_ACTOR_SHADOW.coreScaleX*motionScale,cy=footprint.radiusY*HUNT_ACTOR_SHADOW.coreScaleY*motionScale;
             const tight=huntSoftContactVertices({x:footprint.x,y:feet-cy*0.55,radiusX:cx,radiusY:cy},(x,y)=>map.ground(wild.worldX+x,wild.worldY+y,support.groundHeight+.0025));
             writeAttributes(core,{position:[tight.positions,3],color:[tight.colors,4]});
-            core.visible=shadow.visible;core.material.opacity=HUNT_ACTOR_SHADOW.coreOpacity*fade*footprint.alpha;
-          }else core.visible=false;shadow.material.opacity=HUNT_ACTOR_SHADOW.contactOpacity*fade*(measured?1:footprint.alpha);
+            core.visible=shadow.visible;core.material.opacity=HUNT_ACTOR_SHADOW.coreOpacity*fade*footprint.alpha*dry;
+          }else core.visible=false;shadow.material.opacity=HUNT_ACTOR_SHADOW.contactOpacity*fade*(measured?1:footprint.alpha)*dry;
           // Wild instinct (Owner 2026-11-10, HUNT_INSTINCT_VFX_20261110): no outline, sigil or sparks -- the
           // footprint itself glows in the tier's colour (veteran elite red-orange, ancestral violet).
           const glow=huntWildGlow(wild);
           shadow.material.color.setHex(glow?glow.color:0x02070a);
-          if(glow){shadow.material.opacity=glow.opacity*fade*(measured?1:footprint.alpha);core.visible=false;}
+          // Its colour says what the partner is, so over deep water it dims but never goes out.
+          if(glow){shadow.material.opacity=glow.opacity*fade*(measured?1:footprint.alpha)*(deep?.glow??1);core.visible=false;}
           // Layer 2: the current frame cast along the map's sun, like its props.
           let cast=actor.userData.cast;
           if(!cast){const geometry=new THREE.BufferGeometry();geometry.setIndex([0,1,2,0,2,3]);geometry.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,0,0,1,0,1,1],2));
             cast=new THREE.Mesh(geometry,createHuntCastShadowMaterial(THREE));cast.renderOrder=-2;actor.userData.cast=cast;feet.add(cast);}
           writeAttributes(cast,{position:[huntCastShadowVertices(points,map.ground(wild.worldX,wild.worldY,support.groundHeight),support.groundHeight,huntCastShadowReach(sun)),3]});
           if(!cast.material.map)cast.material.needsUpdate=true;cast.material.map=actor.material.map;
-          cast.material.opacity=(fieldId.endsWith('_02')?HUNT_ACTOR_SHADOW.castNightOpacity:HUNT_ACTOR_SHADOW.castOpacity)*fade;
-          cast.visible=shadow.visible;
+          cast.material.opacity=(fieldId.endsWith('_02')?HUNT_ACTOR_SHADOW.castNightOpacity:HUNT_ACTOR_SHADOW.castOpacity)*fade*dry;
+          cast.visible=shadow.visible&&dry>.1;
           // In a prop's shade the partner darkens too, eased in and out.
           if(sunShade?.ready&&actor.material.userData.hmShade){
             const [gx,gy,gz]=map.ground(wild.worldX,wild.worldY,support.groundHeight+.02),clock=globalThis.performance?.now?.()??Date.now();
@@ -429,13 +437,13 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
             actor.userData.shade=easeShade(actor.userData.shade??target,target,clock-(actor.userData.shadeClock??clock));actor.userData.shadeClock=clock;
             actor.material.userData.hmShade.value=actor.userData.shade*SUN_SHADE.darken;
           }
-          groundContact.update(wild.wildId,{wild,ownPrints:Boolean(kit?.sand),kind:huntGroundKind(next.terrainAt?.(wild.worldX,wild.worldY),manifest.map,wild.worldX,wild.worldY,manifest.kit?.wade),actor,quad,footprint,groundHeight:support.groundHeight,visible:actor.visible,fade,now:globalThis.performance?.now?.()??Date.now()});
+          groundContact.update(wild.wildId,{wild,deep,ownPrints:Boolean(kit?.sand),kind:huntGroundKind(next.terrainAt?.(wild.worldX,wild.worldY),manifest.map,wild.worldX,wild.worldY,manifest.kit?.wade),actor,quad,footprint,groundHeight:support.groundHeight,visible:actor.visible,fade,now:globalThis.performance?.now?.()??Date.now()});
           hide(sprite);hide(node.body);hide(node.contactShadow);hide(node.instinctAura);
           // The idle 2D ring floats over the 3D scene ahead of the feet and frames the partner like a sticker;
           // the 3D ground layers replace it. The gold ring of a tethered partner stays (HUNT_GROUNDING_20261110).
           if(next.selectedWildId!==wild.wildId)hide(node.ring);
         }
-        for(const [id,a]of actors)if(!live.has(id)){groundContact.remove(id);feet.remove(a);for(const layer of [a.userData.shadow,a.userData.core,a.userData.cast])if(layer){feet.remove(layer);layer.geometry.dispose();layer.material.dispose();}a.geometry.dispose();a.material.dispose();actors.delete(id);}
+        for(const [id,a]of actors)if(!live.has(id)){groundContact.remove(id);deepLook?.remove(id);feet.remove(a);for(const layer of [a.userData.shadow,a.userData.core,a.userData.cast])if(layer){feet.remove(layer);layer.geometry.dispose();layer.material.dispose();}a.geometry.dispose();a.material.dispose();actors.delete(id);}
         for(const n of backgroundNodes)hide(n);
         if(dust?.graphic&&Array.isArray(dust.puffs)){hide(dust.graphic);syncDust(dust.puffs,records);}
         // Keep native UI/rings/stamina/tools and pointer mapping on existing Pixi.
@@ -447,7 +455,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
       if(!reviewHarness)throw new Error('HUNT_REVIEW_ONLY');suspended=Boolean(value);
       if(suspended){restore();restoreFallback?.();}
     },
-    getDiagnostics(){return {active,kit:kit?.diagnostics()??null,shadow:shadowWindow?.diagnostics()??null,wildBatch:wildBatch?.diagnostics()??null,groundContact:groundContact.diagnostics(),ambient:ambientLife.diagnostics(),vents:ventSmoke.diagnostics(),drainFlow:drainFlow.diagnostics(),water:liquidFlow?.diagnostics()??null,geometry:geometryRelease?.diagnostics()??null,threeUsed:active&&!suspended&&view!==null,renderer:'THREE_SHARED_PIXI_WEBGL2_HUNT_UNIFIED',map:manifest.map??'hm02',fieldId,canvasCount:1,contextCount:1,actorCount:actors.size,actorTextureCount:textures.getDiagnostics().entries,actorTextures:textures.getDiagnostics(),assetVersion:manifest.assetVersion??null,treeSelection:manifest.treeSelection??null,horizontalRotationEnabled:false,hd2d:hd2d?.getDiagnostics()??null,projectionElevationDegrees:manifest.projection.elevationDegrees,residentFrameTextures:external?.textures.length??0,frameIndex,externalAssets:external?.stats??null,fallback2DRetained:true,fallback2DReleaseApproved:false,qaApproved:false,three:renderer?.info,measuredMobilePerformance:false,cleanupErrors:[...cleanupErrors,...resourceDisposer.getErrors()],sharedPass:pass?.getDiagnostics()??null};},
+    getDiagnostics(){return {active,kit:kit?.diagnostics()??null,shadow:shadowWindow?.diagnostics()??null,wildBatch:wildBatch?.diagnostics()??null,groundContact:groundContact.diagnostics(),deepWater:deepLook?.diagnostics()??null,ambient:ambientLife.diagnostics(),vents:ventSmoke.diagnostics(),drainFlow:drainFlow.diagnostics(),water:liquidFlow?.diagnostics()??null,geometry:geometryRelease?.diagnostics()??null,threeUsed:active&&!suspended&&view!==null,renderer:'THREE_SHARED_PIXI_WEBGL2_HUNT_UNIFIED',map:manifest.map??'hm02',fieldId,canvasCount:1,contextCount:1,actorCount:actors.size,actorTextureCount:textures.getDiagnostics().entries,actorTextures:textures.getDiagnostics(),assetVersion:manifest.assetVersion??null,treeSelection:manifest.treeSelection??null,horizontalRotationEnabled:false,hd2d:hd2d?.getDiagnostics()??null,projectionElevationDegrees:manifest.projection.elevationDegrees,residentFrameTextures:external?.textures.length??0,frameIndex,externalAssets:external?.stats??null,fallback2DRetained:true,fallback2DReleaseApproved:false,qaApproved:false,three:renderer?.info,measuredMobilePerformance:false,cleanupErrors:[...cleanupErrors,...resourceDisposer.getErrors()],sharedPass:pass?.getDiagnostics()??null};},
     dispose
   });
 }

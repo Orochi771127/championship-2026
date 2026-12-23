@@ -2,6 +2,7 @@
 import source from "../../../data/championship/catalogs/hunt-scene.r1.json" with { type: "json" };
 import { deepFreeze } from "../../contracts/championshipContracts.js";
 import { selectNativeHuntGateVariant } from "./nativeHuntGateVariant.js";
+import { huntDeepWaterForField } from "../huntDeepWater.js";
 
 function expand(runs, length, max) {
   const cells = new Uint8Array(length);
@@ -25,7 +26,10 @@ import { validateCaveGroups } from "./nativeHuntCavePassage.js";
 export const NATIVE_HUNT_EXPANSION_ADAPTATION = 'OWNER_APPROVED_HUNT_EXPANSION_REVIEW_20261019';
 export function resolveNativeHuntEnvironment(fieldId, { expansion = null } = {}) {
   const expanded = expansion?.adaptation === NATIVE_HUNT_EXPANSION_ADAPTATION ? expansion.environments?.[fieldId] : null;
-  return createNativeHuntEnvironment(expanded ?? source.environments[fieldId]);
+  const environment = createNativeHuntEnvironment(expanded ?? source.environments[fieldId]);
+  // HUNT_DEEP_WATER_20261223: a grown field with a deep mask carries it; every other field is what it was.
+  const deepWater = expanded ? huntDeepWaterForField(fieldId, environment.width, environment.height) : null;
+  return deepWater ? Object.freeze({ ...environment, deepWater }) : environment;
 }
 
 export function createNativeHuntEnvironment(data) {

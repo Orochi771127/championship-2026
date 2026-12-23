@@ -15,6 +15,9 @@ import { WORLD_TILE, WORLD_ZONE_SIZE, WORLD_ZONE_TILES } from './worldZoneTerrai
 import { FOG_UNSEEN, WORLD_SIGHT_TILES } from './worldFog.js';
 // The batched body layer, shared with the hunt since 2026-11-30 (it began here as worldActorLayer.mjs).
 import { createBatchedActorLayer as createWorldActorLayer } from '../presentation/vs2/huntThree/batchedActorLayer.mjs';
+import { createDeepWaterLook } from '../presentation/vs2/huntThree/deepWaterLook.mjs';
+import { huntWaterTint, huntDeepWaterTint, HUNT_GROUND_CONTACT } from '../presentation/vs2/huntThree/groundContact.mjs';
+import { huntDeepWaterForMap } from '../hunt/huntDeepWater.js';
 import { createWorldBulletLayer } from './worldBulletLayer.mjs';
 import { createWorldEventModels } from './worldEventModels.mjs';
 import { createWorldLootFx } from './worldLootFx.js';
@@ -85,12 +88,18 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   };
   const liftAt = (x, y) => projection.k * projection.c * heightAt(x, y);
 
+  // HUNT_DEEP_WATER_20261223: water and ice partners swim in the deep, the others wade a little deeper. Drawing only,
+  // from a body's place and species: everybody crosses the sea as before. Null on a map without deep water. The
+  // player's own two bodies get the same look inside the hunt map.
+  const deepWater = huntDeepWaterForMap(manifest.map), deepLook = createDeepWaterLook(deepWater, { elevationSin: projection.s });
+  const rippleOf = { radiusX: 0, radiusY: 0, alpha: 0 };   // one for all bodies, read at once by the layer
   let layer = null, bullets = null, standing = null, mapFailure = null;
   const map = await loadHuntThreeMap({
     stage, signal,
     // This mode's bodies and bullets join the hunt map's own scene through the loader's extension point.
     sceneExtension: ({ THREE, GLTFLoader, DRACOLoader, dracoDecoderPath, scene, feet, map: fieldProjection, manifest: { map: mapKey }, actorLightUniforms, clearGround }) => {
-      layer = createWorldActorLayer({ THREE, scene: feet, lift: feet.position.y, map: fieldProjection, light: actorLightUniforms });
+      layer = createWorldActorLayer({ THREE, scene: feet, lift: feet.position.y, map: fieldProjection, light: actorLightUniforms,
+        water: deepWater ? { tint: huntWaterTint(mapKey, manifest.kit?.liquid), deepTint: huntDeepWaterTint(mapKey, manifest.kit?.liquid), kc: fieldProjection.k * fieldProjection.c } : null });
       bullets = createWorldBulletLayer({ THREE, scene, map: fieldProjection });
       // Stall, shrine, spring, chests, warp gates and the beacon are models in the map's own light.
       standing = createWorldEventModels({ THREE, GLTFLoader, DRACOLoader, dracoDecoderPath, scene, map: fieldProjection, mapKey, fieldId, signal, clearGround,
@@ -113,7 +122,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   // A pack that comes back has new bodies: the old ones go, with their sprite (its texture belongs to the art).
   function retireView(id, view) {
     if (!view.node.characterSprite.destroyed) view.node.characterSprite.destroy();
-    views.delete(id); spentUntil.delete(id);
+    views.delete(id); spentUntil.delete(id); deepLook?.remove(id);
   }
   function retireGone(state) {
     if (views.size <= state.enemies.length + 2) return;
@@ -404,13 +413,15 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
     }
     for (const [id, tag] of nameTags) if (!tag.seen) { tag.text.destroy(); nameTags.delete(id); }
   }
+  /** How far a body has sunk into deep water: what floats over its head comes down with it. */
+  const sunk = view => view?.node.deepWater?.sink ?? 0;
   function drawBars() {
     const state = battle.state;
     bars.clear();
     drawNames(state);
     for (const unit of [state.tamer, state.partner, ...state.enemies]) {
       if (unit.hp <= 0 || (!OWN.has(unit.kind) && (!unit.alert || !fog.visibleAt(unit.x, unit.y)))) continue;
-      const view = views.get(unit.id), width = unit.kind === 'BOSS' ? 70 : 26, x = unit.x - width / 2, y = unit.y - liftAt(unit.x, unit.y) - (view?.height ?? 40) - 7;
+      const view = views.get(unit.id), width = unit.kind === 'BOSS' ? 70 : 26, x = unit.x - width / 2, y = unit.y - liftAt(unit.x, unit.y) - (view?.height ?? 40) + sunk(view) - 7;
       bars.rect(x - 1, y - 1, width + 2, 5).fill({ color: 0x10141c, alpha: 0.85 });
       bars.rect(x, y, width * unit.hp / unit.maxHp, 3).fill({ color: unit.kind === 'TAMER' ? 0x6fe58a : unit.kind === 'PARTNER' ? 0x59c7ff : unit.kind === 'ELITE' ? 0xff7a3c : 0xff4d4d });
       if (state.focusId === unit.id) bars.poly([unit.x - 5, y - 9, unit.x + 5, y - 9, unit.x, y - 3]).fill({ color: 0xffe066 });
@@ -457,7 +468,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
     mini.restore();
   }
 
-  let fogClock = 0, disposed = false;
+  let fogClock = 0, disposed = false, splashAt = -Infinity;
   const seenAt = (x, y) => fog.stateAt(x, y) !== FOG_UNSEEN;
   const wildNodes = new Map(), layered = [];
   const view = { wildCreatures: [], transform: { scale: 1 }, viewRect: null, visibleMapRect: null, viewportOffset: { x: 0, y: 0 },
@@ -528,12 +539,20 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
         // Spent: wider and lower, panting, until it recovers.
         if (spentUntil.get(unit.id) > state.time) { const pant = 0.86 + 0.04 * Math.sin(state.time * 7); quad = quad.map(([x, y]) => [x * 1.07, y * pant]); }
         const glow = unit.kind === 'ELITE' ? 0xff2a10 : unit.kind === 'BOSS' ? 0x9a5cff : null;
+        const deep = deepLook?.step(unit.id, unit.speciesId ?? null, unit.x, unit.y, Math.max(0, -Math.min(quad[0][1], quad[1][1])), state.time * 1000) ?? null;
+        node.deepWater = deep;
+        const ripple = deep && deep.share > 0.3 ? rippleOf : null;
+        if (ripple) {
+          const t = (state.time * 1000 / HUNT_GROUND_CONTACT.ripplePeriodMs + deep.phase0) % 1, r = HUNT_GROUND_CONTACT.rippleRadiusPx * (0.55 + 1.1 * t) * Math.max(0.8, width / 24);
+          ripple.radiusX = r; ripple.radiusY = r * projection.s; ripple.alpha = HUNT_GROUND_CONTACT.rippleOpacity * (1 - t) * deep.share;
+        }
         layer.add({ texture: sprite.texture, quad, worldX: unit.x, worldY: unit.y, groundHeight: heightAt(unit.x, unit.y),
           // A hit flashes once; a burn or poison keeps a steady tint instead of blinking on every tick (Owner 2026-12-12),
           // the same tints as the 3v3 status looks (battleStatusAilmentFx burning / poisoned).
           color: state.time < (unit.flashUntil ?? unit.hitUntil) ? 0xffb0a0 : state.time < (unit.burnUntil ?? 0) ? 0xffc8a0
             : state.time < (unit.poisonUntil ?? 0) ? 0xb4f09a : 0xffffff,
-          shadow: { radiusX: width * 0.42, radiusY: width * 0.42 * 0.46, color: glow ?? 0x02070a, alpha: glow ? 0.85 : 0.42 } });
+          sink: deep?.sink ?? 0, waterline: deep ? deep.line * Math.min(1, deep.share * 2) : 0, deep: deep?.share ?? 0, ripple,
+          shadow: { radiusX: width * 0.42, radiusY: width * 0.42 * 0.46, color: glow ?? 0x02070a, alpha: glow ? 0.85 * (deep?.glow ?? 1) : 0.42 * (deep?.dry ?? 1) } });
       }
       // Props a battle system wants among the bodies (batch 2-3's map events), sorted by the same depth.
       effects?.props?.(entry => layer.add({ ...entry, groundHeight: heightAt(entry.worldX, entry.worldY) }), view.viewRect);
@@ -542,6 +561,13 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       view.selectedWildId = state.focusId ? `world:${state.focusId}` : null;
       standing.frame({ state, zone, time: state.time, seen: seenAt, view: view.viewRect, heightAt });
       map.sync({ view, wildNodes });
+      // The player's own two going into deep water: the quiet water sound the hot spring has.
+      for (const node of wildNodes.values()) if (node.deepWater?.entered) {
+        node.deepWater.entered = false;
+        if (state.time - splashAt < 1) continue;
+        splashAt = state.time;
+        app.canvas?.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind: 'bathe' } }));
+      }
       drawMarks(state.time); drawBars();
       loot.frame(dt, events);
       effects?.frame?.(events, dt * 1000);
@@ -573,7 +599,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       return best;
     },
     diagnostics: () => ({ threeMemory: map.getDiagnostics().three?.memory ?? null, map: map.getDiagnostics().map, threeUsed: map.getDiagnostics().threeUsed, actorCount: map.getDiagnostics().actorCount,
-      layer: layer.diagnostics(), bullets: bullets.diagnostics(), standing: standing.diagnostics(), loot: loot.diagnostics() }),
+      layer: layer.diagnostics(), deepWater: deepLook?.diagnostics() ?? null, bullets: bullets.diagnostics(), standing: standing.diagnostics(), loot: loot.diagnostics() }),
     dispose() {
       if (disposed) return; disposed = true;
       try { effects?.dispose?.(); } catch (error) { console.warn('WORLD_ZONE_FX_DISPOSE', error); }

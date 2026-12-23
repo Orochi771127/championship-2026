@@ -5,7 +5,8 @@
 // 3 ice). Every effect below follows that tile and the map's own biome; nothing here
 // moves a partner, changes a frame or touches the native simulation.
 //   water  -- the lower body sinks behind a waterline (tinted, see-through) with a
-//             thin foam edge, and two ripple rings spread from the feet;
+//             thin foam edge, and two ripple rings spread from the feet; in deep water (deepWaterLook.mjs)
+//             a swimmer also draws a wake behind it;
 //   ice    -- a faint mirrored copy of the current drawing lies on the ice;
 //   grass  -- a few pixel blades stand in front of the feet;
 //   sand / snow -- footprints are left behind and fade.
@@ -35,7 +36,8 @@ export const HUNT_GROUND_CONTACT = Object.freeze({
   rippleRadiusPx: 9, ripplePeriodMs: 1400, rippleOpacity: 0.55,
   reflectionOpacity: 0.26, reflectionSquash: 0.55,
   tuftHeightPx: 7, tuftWidthShare: 1.3,
-  printStepPx: 9, printLifeMs: 4200, printMax: 18, printSizePx: 3
+  printStepPx: 9, printLifeMs: 4200, printMax: 18, printSizePx: 3,
+  wakeOpacity: 0.55, wakeLengthPx: 30, wakeLengthPerSpeed: 0.16, wakeMaxLengthPx: 52, wakeWidthShare: 0.62
 });
 
 /**
@@ -67,6 +69,16 @@ export function huntWaterTint(mapKey, liquid = null) {
   return WATER_TINT[mapKey] ?? 0x4a90b8;
 }
 
+/**
+ * The same in deep water: half way between the water's deep colour and its deepest one (`abyss`), so that a body under
+ * water is darker than in the shallows and never a light patch. A map without its own colours: its row, a third darker.
+ */
+export function huntDeepWaterTint(mapKey, liquid = null) {
+  const own = Object.values(liquid ?? {}).find(look => Number.isInteger(look.deep) && Number.isInteger(look.shallow));
+  const mix = (a, b, part) => [16, 8, 0].reduce((sum, bit) => sum | Math.round((a >> bit & 255) * (1 - part) + (b >> bit & 255) * part) << bit, 0);
+  return own ? mix(own.deep, Number.isInteger(own.abyss) ? own.abyss : own.deep, 0.5) : mix(huntWaterTint(mapKey), 0, 1 / 3);
+}
+
 function canvasTexture(THREE, width, height, draw) {
   const canvas = globalThis.document?.createElement?.('canvas');
   if (!canvas) return null;
@@ -89,10 +101,30 @@ export function createHuntGroundContact({ THREE, scene, map, mapKey, liquid = nu
   const layers = new Map();
   const owned = new Set();
   const tint = huntWaterTint(mapKey, liquid);
+  const shallowTint = new THREE.Color(tint), deepTint = new THREE.Color(huntDeepWaterTint(mapKey, liquid));
   const ringTexture = canvasTexture(THREE, 32, 32, ctx => {
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(16, 16, 13, 0, Math.PI * 2); ctx.stroke();
   });
+  // The wake: two arms of foam from the swimmer's shoulders, fading behind it. Drawn once, when somebody first swims.
+  let wakeTexture = null;
+  const wakePicture = () => {
+    if (wakeTexture) return wakeTexture;
+    wakeTexture = canvasTexture(THREE, 32, 40, ctx => {
+      // Flecks of foam along two curved arms, thinner and further apart towards the tail; no unbroken line, or it
+      // reads as a drawn arrow. The two sides break at different places.
+      for (let y = 0; y < 40; y++) for (const side of [-1, 1]) {
+        const k = y / 39, half = 5 + Math.sqrt(k) * 10, beat = (y + (side > 0 ? 3 : 0)) % 8, alpha = Math.min(1, k * 5 + 0.25) * (1 - k) ** 1.5;
+        const fleck = (x, w, a) => { ctx.fillStyle = `rgba(255,255,255,${(alpha * a).toFixed(3)})`; ctx.fillRect(Math.round(16 + side * x - w / 2), y, w, 1); };
+        if (beat < 6 - 4 * k) fleck(half, k < 0.45 ? 2 : 1, 1);
+        if (beat > 3 && beat < 6 && k < 0.7) fleck(half * 0.5, 1, 0.5);
+      }
+    });
+    if (wakeTexture) owned.add(wakeTexture);
+    return wakeTexture;
+  };
+  // Ground points are linear in world x and y: the wake is laid out from three of them, without a new array per frame.
+  const ground0 = map.ground(0, 0, 0), groundX = map.ground(1, 0, 0).map((v, i) => v - ground0[i]), groundY = map.ground(0, 1, 0).map((v, i) => v - ground0[i]);
   const grass = GRASS[mapKey];
   const tuftTexture = grass ? canvasTexture(THREE, 24, 8, ctx => {
     // Hand-placed pixel blades: two greens, uneven heights, gaps so the feet still read.
@@ -135,6 +167,23 @@ export function createHuntGroundContact({ THREE, scene, map, mapKey, liquid = nu
       polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -5 })), -0.8));
     return e.ripples;
   }
+  function wake(e) {
+    if (!e.wake && wakePicture()) e.wake = add(new THREE.Mesh(quadGeometry(), new THREE.MeshBasicMaterial({
+      map: wakeTexture, color: 0xe8f6ff, transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide, forceSinglePass: true,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 })), -0.85);
+    return e.wake;
+  }
+  function layWake(mesh, wild, deep, worldY, width, height) {
+    const half = Math.max(8, width * HUNT_GROUND_CONTACT.wakeWidthShare), p = mesh.geometry.attributes.position;
+    const back = Math.min(HUNT_GROUND_CONTACT.wakeMaxLengthPx, HUNT_GROUND_CONTACT.wakeLengthPx + deep.speed * HUNT_GROUND_CONTACT.wakeLengthPerSpeed);
+    for (let i = 0; i < 4; i++) {
+      // Corners in the texture's order: front left, back left, back right, front right of the way it swims.
+      const along = i === 0 || i === 3 ? half * 0.25 : -back, side = i < 2 ? -half : half;
+      const x = wild.worldX + deep.ux * along - deep.uy * side, y = worldY + (deep.uy * along + deep.ux * side) * map.s;
+      p.setXYZ(i, ground0[0] + groundX[0] * x + groundY[0] * y, height, ground0[2] + groundX[2] * x + groundY[2] * y);
+    }
+    p.needsUpdate = true; mesh.geometry.computeBoundingSphere();
+  }
   function reflection(e) {
     if (!e.reflection) e.reflection = add(new THREE.Mesh(quadGeometry(), new THREE.MeshBasicMaterial({
       color: 0xcfeaff, transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide, forceSinglePass: true,
@@ -158,9 +207,10 @@ export function createHuntGroundContact({ THREE, scene, map, mapKey, liquid = nu
     tint,
     /**
      * @param id partner id
-     * @param a {wild, kind, actor (the partner mesh), quad ([dx,dy] corners), groundHeight, visible, fade, now}
+     * @param a {wild, kind, actor (the partner mesh), quad ([dx,dy] corners), groundHeight, visible, fade, now,
+     *   deep (its deepWaterLook state, or null)}
      */
-    update(id, { wild, kind, actor, quad, groundHeight, visible, fade = 1, now = 0, footprint = null, ownPrints = false }) {
+    update(id, { wild, kind, actor, quad, groundHeight, visible, fade = 1, now = 0, footprint = null, ownPrints = false, deep = null }) {
       const e = entry(id);
       const ys = quad.map(q => q[1]), xs = quad.map(q => q[0]);
       const spriteHeight = Math.max(0, -Math.min(...ys));
@@ -168,17 +218,34 @@ export function createHuntGroundContact({ THREE, scene, map, mapKey, liquid = nu
       const airborne = (wild.worldZ ?? 0) > 1;
       // Water: the waterline lives in the partner's own shader (actorLight.mjs).
       const water = actor.material.userData.hmWater;
-      if (water) water.value = kind === 'water' && !airborne ? huntWaterlinePx(spriteHeight) : 0;
+      // In the deep the body is under water whether or not it is being tossed on a rope, so the line stays.
+      const afloat = deep !== null && deep.share > 0.3, wet = kind === 'water' && (!airborne || afloat);
+      if (water) water.value = wet ? deep?.line ?? huntWaterlinePx(spriteHeight) : 0;
+      // On a map with deep water every partner has its own colour under water, darker the deeper it is.
+      const under = actor.material.userData.hmWaterTint;
+      if (under && wet) {
+        const k = deep?.share ?? 0;
+        under.value.set(shallowTint.r + (deepTint.r - shallowTint.r) * k, shallowTint.g + (deepTint.g - shallowTint.g) * k, shallowTint.b + (deepTint.b - shallowTint.b) * k);
+      }
+      // Afloat, ripples and wake go round the body where it leaves the water, not round the feet below.
+      const surfaceY = wild.worldY - (deep ? deep.line * deep.share : 0);
       const rs = kind === 'water' ? ripples(e) : e.ripples;
       rs.forEach((ring, i) => {
-        const on = visible && kind === 'water' && !airborne;
+        const on = visible && wet;
         ring.visible = on;
         if (!on) return;
         const t = ((now / HUNT_GROUND_CONTACT.ripplePeriodMs) + e.phase + i / rs.length) % 1;
         const r = HUNT_GROUND_CONTACT.rippleRadiusPx * (0.55 + 1.1 * t) * Math.max(0.8, width / 24);
-        setQuad(ring, flat(wild.worldX, wild.worldY, r, r * map.s, groundHeight + 0.004));
+        setQuad(ring, flat(wild.worldX, surfaceY, r, r * map.s, groundHeight + 0.004));
         ring.material.opacity = HUNT_GROUND_CONTACT.rippleOpacity * (1 - t) * fade;
       });
+      if ((deep?.wake ?? 0) > 0.02 || e.wake) {
+        const m = wake(e), on = visible && wet && (deep?.wake ?? 0) > 0.02;
+        if (m) {
+          m.visible = on;
+          if (on) { layWake(m, wild, deep, surfaceY, width, groundHeight + 0.0035); m.material.opacity = HUNT_GROUND_CONTACT.wakeOpacity * deep.wake * fade; }
+        }
+      }
       // Ice: the current drawing mirrored onto the ice below the feet.
       if (kind === 'ice' || e.reflection) {
         const m = reflection(e);
@@ -231,11 +298,11 @@ export function createHuntGroundContact({ THREE, scene, map, mapKey, liquid = nu
     },
     hide(id) {
       const e = layers.get(id); if (!e) return;
-      for (const m of [...e.ripples, e.reflection, e.tuft].filter(Boolean)) m.visible = false;
+      for (const m of [...e.ripples, e.wake, e.reflection, e.tuft].filter(Boolean)) m.visible = false;
     },
     remove(id) {
       const e = layers.get(id); if (!e) return;
-      for (const m of [...e.ripples, e.reflection, e.tuft, ...e.prints].filter(Boolean)) free(m);
+      for (const m of [...e.ripples, e.wake, e.reflection, e.tuft, ...e.prints].filter(Boolean)) free(m);
       layers.delete(id);
     },
     dispose() {
@@ -250,9 +317,9 @@ export function createHuntGroundContact({ THREE, scene, map, mapKey, liquid = nu
       owned.clear();
     },
     diagnostics() {
-      let ripplesOn = 0, reflections = 0, tufts = 0, prints = 0;
-      for (const e of layers.values()) { ripplesOn += e.ripples.filter(r => r.visible).length; reflections += e.reflection?.visible ? 1 : 0; tufts += e.tuft?.visible ? 1 : 0; prints += e.prints.length; }
-      return { partners: layers.size, ripples: ripplesOn, reflections, tufts, prints };
+      let ripplesOn = 0, reflections = 0, tufts = 0, prints = 0, wakes = 0;
+      for (const e of layers.values()) { wakes += e.wake?.visible ? 1 : 0; ripplesOn += e.ripples.filter(r => r.visible).length; reflections += e.reflection?.visible ? 1 : 0; tufts += e.tuft?.visible ? 1 : 0; prints += e.prints.length; }
+      return { partners: layers.size, ripples: ripplesOn, wakes, reflections, tufts, prints };
     }
   });
 }

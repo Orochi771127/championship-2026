@@ -40,6 +40,7 @@ recipe.sources.push({role:'hunt-three-fallback',path:fallback,sha256:hash(fallba
 const selection=[
   'src/championship/app/main.js','src/championship/presentation/vs2/createHuntFieldPixiPresentation.js',
   'src/championship/presentation/publicMapRequests.js','src/championship/presentation/verifiedFetch.js','src/championship/presentation/huntMobileReadouts.js','src/data/championship/catalogs/hunt-art-expansions-20261023.json',
+  'src/championship/hunt/huntDeepWater.js','src/championship/hunt/huntDeepWaterMasks.js',
   ...fs.readdirSync('src/championship/presentation/vs2/huntThree').filter(n=>n.endsWith('.mjs')).map(n=>'src/championship/presentation/vs2/huntThree/'+n),
   ...Object.values(MAPS).flatMap(m=>fs.readdirSync(m.directory).map(n=>m.directory+n)),
   ...fs.readdirSync(path.dirname(fallback)).filter(n=>n!==path.basename(fallback)).map(n=>path.dirname(fallback)+'/'+n),
@@ -79,7 +80,7 @@ allow.assets=allow.assets.filter(row=>rows.has(row.src));
 const inPlace=(list,name)=>{const known=new Set(list.map(name));return [...list.filter(row=>rows.has(name(row))).map(name),...[...rows.keys()].filter(file=>!known.has(file))];};
 allow.files=[...rows.values()];
 input.files=inPlace(input.files,file=>file);
-input.moduleEntries=[...new Set([...input.moduleEntries.filter(file=>!gone(file)),...selection.filter(p=>p.startsWith('src/')&&p.endsWith('.mjs'))])];
+input.moduleEntries=[...new Set([...input.moduleEntries.filter(file=>!gone(file)),...selection.filter(p=>p.startsWith('src/')&&(p.endsWith('.mjs')||p.startsWith('src/championship/hunt/')))])];
 input.publicPlaytest.files=inPlace(playtestOrder,row=>row.path).map(path=>({path,sha256:rows.get(path).sha256}));
 input.publicPlaytest.selectionId='HUNT_EXISTING_3D_ART_20261023';
 write(allowPath,allow);write(inputPath,input);

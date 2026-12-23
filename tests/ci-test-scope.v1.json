@@ -356,6 +356,7 @@
     "tests/championship-hunt-tool-rules-cases.mjs",
     "tests/championship-hunt-tool-tiers-cases.mjs",
     "tests/championship-hunt-ambience-cases.mjs",
+    "tests/championship-hunt-deep-water-cases.mjs",
     "tests/championship-hunt-desert-grid-cases.mjs",
     "tests/championship-hunt-flat-figures-cases.mjs",
     "tests/championship-hunt-ground-blend-cases.mjs",
