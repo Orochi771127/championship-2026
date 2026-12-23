@@ -147,6 +147,17 @@ export function createChampionshipPurchaseNotesPort({ storage = null, sessionSto
   });
 }
 
+// The newest announcement this device has shown (Owner 2026-12-24). Losing the note shows it once more.
+export const CHAMPIONSHIP_NEWS_SEEN_KEY = "championshipModernSave:newsSeen:v1";
+export function createChampionshipNewsPort({ storage = null } = {}) {
+  const local = storage && typeof storage.getItem === "function" && typeof storage.setItem === "function" ? guardChampionshipStorage(storage) : null;
+  const key = assertAllowedChampionshipStorageKey(CHAMPIONSHIP_NEWS_SEEN_KEY);
+  return Object.freeze({
+    read() { try { return local?.getItem(key) ?? null; } catch { return null; } },
+    write(id) { try { local?.setItem(key, String(id).slice(0, 80)); return true; } catch { return false; } }
+  });
+}
+
 // Data Arena (OWNER_APPROVED_ADAPTATION 2026-10-15): the mode's own records
 // (schema dataArena.v1). Arena results are records only and feed nothing in the
 // Championship economy. Since 2026-12-17 this key holds the device's part (screen

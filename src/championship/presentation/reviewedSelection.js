@@ -56,7 +56,9 @@ export async function loadReviewedDomFrames(speciesId,{href=globalThis.location?
   if(Array.isArray(document.frames))document={...document,frames:Object.fromEntries(document.frames.map(({id,...f})=>[id,f]))};
   const out=new Map(),mirrorFrames=new Set(entry.generalMirrorFrames??[]);let density=null;
   for(const id of sequences){
-    let clip=reviewedNumericClip(document,'main',id)?.clip;
+    // "sub:9" / "sub:5" are the battle result's win and loss poses (battleResultCharacters.js); a plain number is a field action.
+    const sub=typeof id==='string'&&id.startsWith('sub:');
+    let clip=reviewedNumericClip(document,sub?'sub':'main',sub?Number(id.slice(4)):id)?.clip;
     if(!clip?.frames?.length)continue;
     if(victoryCheer && !detail && id===33 && clip.frames.every(step=>step.assetId===clip.frames[0].assetId)){
       const victory=reviewedNumericClip(document,'sub',9);

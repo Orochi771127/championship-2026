@@ -1,0 +1,75 @@
+/* The battle result card (ui/resultCard.js, Owner 2026-12-24): a small stage with the party, one column of
+   growth under each partner, one row of chips, the keys. Only the keys carry an ink rim and a slab. */
+.cm-rc { display: grid; gap: 12px; min-width: 0; color: var(--ax-ink, #14141f); text-align: center; }
+.cm-rc__main, .cm-rc__side { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.cm-rc__stage { position: relative; display: grid; grid-template-rows: auto 1fr; min-height: 214px; padding: 12px 8px 10px; border-radius: 6px 18px 6px 18px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(120% 70% at 50% 100%, #ffb52e 0%, #f0713c 34%, #7a2f8f 72%, #35206b 100%); }
+.cm-rc[data-won="false"] .cm-rc__stage { background: radial-gradient(110% 60% at 50% 100%, #5b6f95 0%, #35456b 42%, #1b2340 100%); }
+.cm-rc__stage::after { content: ""; position: absolute; inset: auto -10% 0; height: 46px; z-index: -1; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: rgba(255, 244, 210, .34); }
+.cm-rc[data-won="false"] .cm-rc__stage::after { background: rgba(10, 14, 32, .34); }
+.cm-rc__fx { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.cm-rc__fx > i { position: absolute; }
+.cm-rc__rays { left: 50%; top: 58%; width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%; opacity: .5;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 236, 150, .85) 0 9deg, transparent 9deg 24deg); -webkit-mask: radial-gradient(circle, #000 12%, transparent 62%); mask: radial-gradient(circle, #000 12%, transparent 62%);
+  animation: cm-rc-turn 26s linear infinite; }
+.cm-rc[data-won="false"] .cm-rc__rays { inset: -214px 0 0; width: auto; height: auto; margin: 0; border-radius: 0; opacity: .3; -webkit-mask: none; mask: none; background: repeating-linear-gradient(180deg, #cfe0ff 0 22px, transparent 22px 214px) 14% 0 / 2px 214px repeat-y,
+    repeating-linear-gradient(180deg, transparent 0 90px, #cfe0ff 90px 118px, transparent 118px 214px) 34% 0 / 2px 214px repeat-y,
+    repeating-linear-gradient(180deg, transparent 0 40px, #cfe0ff 40px 58px, transparent 58px 214px) 57% 0 / 2px 214px repeat-y,
+    repeating-linear-gradient(180deg, transparent 0 140px, #cfe0ff 140px 170px, transparent 170px 214px) 79% 0 / 2px 214px repeat-y,
+    repeating-linear-gradient(180deg, transparent 0 70px, #cfe0ff 70px 92px, transparent 92px 214px) 93% 0 / 2px 214px repeat-y; animation: cm-rc-rain 2.6s linear infinite; }
+.cm-rc__ring { left: 50%; top: 24%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border: 6px solid #fff6c8; border-radius: 50%; opacity: 0; }
+.cm-rc__confetti { top: 0; width: 8px; height: 12px; border-radius: 2px; }
+@keyframes cm-rc-turn { to { transform: rotate(360deg); } }
+@keyframes cm-rc-rain { to { transform: translateY(214px); } }
+.cm-rc__head { display: grid; justify-items: center; gap: 2px; min-width: 0; }
+.cm-rc .cm-rc__stage .cm-rc__head .cm-rc__word.cm-rc__word.cm-rc__word { display: block; max-width: 100%; margin: 0; padding: 0 6px; border: 0; background: none; box-shadow: none; line-height: 1.12; letter-spacing: .04em;
+  font-size: calc(clamp(40px, 13vw, 58px) * min(var(--text-scale, 1), 1.15)); font-weight: 900; color: #ffe04a; -webkit-text-stroke: 9px #14141f; paint-order: stroke fill; text-shadow: 0 5px 0 #14141f; overflow-wrap: anywhere; }
+.cm-rc .cm-rc__stage .cm-rc__head .cm-rc__word.cm-rc__word.cm-rc__word[data-long] { font-size: calc(clamp(26px, 8vw, 38px) * min(var(--text-scale, 1), 1.15)); -webkit-text-stroke-width: 7px; letter-spacing: 0; }
+.cm-rc[data-won="false"] .cm-rc__stage .cm-rc__head .cm-rc__word.cm-rc__word.cm-rc__word { color: #dfe8ff; transform: rotate(-3deg); }
+.cm-rc__stars { display: flex; gap: 4px; margin: 0; font-size: 26px; line-height: 1; }
+.cm-rc__star { color: rgba(20, 20, 31, .45); }
+.cm-rc__star[data-on="true"] { color: #ffe04a; text-shadow: 0 2px 0 #14141f, 0 0 10px rgba(255, 224, 74, .7); }
+.cm-rc__stamp { margin: 2px 0 0; padding: 2px 12px; border-radius: 999px; background: #14141f; color: #ffe04a; font-weight: 900; font-size: calc(14px * var(--text-scale, 1)); }
+.cm-rc__party, .cm-rc__growth { display: grid; grid-template-columns: repeat(var(--members, 3), minmax(0, 132px)); justify-content: center; gap: 8px; min-width: 0; }
+.cm-rc__party { align-self: end; }
+.cm-rc__body { position: relative; height: 116px; }
+.cm-rc__party[data-empty="true"] .cm-rc__shadow { display: none; }
+.cm-rc__lift { position: absolute; inset: 0; transform-origin: 50% calc(100% - 10px); --foot-x: 50%; --foot-y: 10px; }
+.cm-rc__shadow { position: absolute; left: 50%; bottom: 4px; width: 62px; height: 13px; margin-left: -31px; border-radius: 50%; background: rgba(10, 6, 24, .42); }
+.cm-rc[data-won="false"] .cm-rc__lift { filter: saturate(.7) brightness(.86); }
+.cm-rc__member { display: grid; align-content: start; min-width: 0; }
+.cm-rc__name { overflow: hidden; font: 800 var(--fs-body-sm, 14px)/1.25 var(--font-ui, inherit); text-overflow: ellipsis; white-space: nowrap; }
+/* The EXP row (ui/syncGainPanel.js) stacked under its partner: name, level and gain, bar. */
+.cm-rc .cm-rc__growth .cm-sync-row { display: block; padding: 0; border: 0; background: none; }
+.cm-rc .cm-sync-row__main { gap: 4px; }
+.cm-rc .cm-sync-row__head { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 3px 6px; }
+.cm-rc .cm-sync-row__name { grid-column: 1 / -1; color: inherit; font-size: var(--fs-body-sm, 14px); text-align: center; }
+.cm-rc .cm-sync-lv { padding: 1px 7px; }
+.cm-rc .cm-sync-gain { margin: 0; white-space: nowrap; }
+.cm-rc .cm-sync-row__numbers, .cm-rc .cm-sync-levelup :is(.cm-sync-levelup__range, .cm-sync-levelup__stat) { display: none; }
+.cm-rc .cm-sync-levelup { justify-content: center; }
+.cm-rc .cm-sync-levelup__badge { padding: 1px 6px; font-size: var(--fs-label, 12px); letter-spacing: 0; white-space: nowrap; }
+.cm-rc__notes { display: grid; gap: 6px; text-align: left; }
+.cm-rc__notes:not(:has(> :not([hidden]))) { display: none; }
+.cm-rc .cm-sync-breakthroughs:not(:has(> :not([hidden]))) { display: none; }
+.cm-rc .cm-sync-row__overflow { text-align: center; }
+.cm-rc__caption { margin: 0; font: 700 calc(14px * var(--text-scale, 1))/1.4 var(--font-ui, inherit); color: #4a4458; }
+.cm-rc__chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.cm-rc__chip { display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 4px 12px; border-radius: 999px; background: #efe6cf; font: 800 calc(14px * var(--text-scale, 1))/1.4 var(--font-ui, inherit); font-variant-numeric: tabular-nums; }
+.cm-rc__chip[data-tone="gold"] { background: #ffe07a; color: #4a2600; }
+.cm-rc__chip[data-tone="up"] { background: #c8f7da; color: #0d5a30; }
+.cm-rc__chip[data-tone="down"] { background: #ffd9dd; color: #97172a; }
+.cm-rc .cm-rc__actions.cm-rc__actions { position: static; display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 6px; padding: 0; background: none; box-shadow: none; }
+.cm-rc .cm-rc__actions .da-btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 8px 4px; font-size: calc(13px * var(--text-scale-hud, 1)); letter-spacing: 0; }
+.cm-rc .cm-rc__actions .da-btn--primary { order: -1; flex: 1 0 100%; min-height: 54px; font-size: calc(20px * var(--text-scale-hud, 1)); }
+/* A phone on its side: the stage left, the chips and keys right, nothing to scroll. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .cm-rc { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: center; }
+  .cm-rc__stage { min-height: 178px; padding-top: 8px; }
+  .cm-rc__body { height: 96px; }
+  .cm-rc .cm-rc__stage .cm-rc__head .cm-rc__word.cm-rc__word.cm-rc__word:not([data-long]) { font-size: calc(clamp(34px, 12vh, 46px) * min(var(--text-scale, 1), 1.15)); }
+  .cm-rc__stars { font-size: 20px; }
+}
+@media (orientation: landscape) and (max-width: 740px) { .cm-rc .cm-rc__actions .da-btn:not(.da-btn--primary) { font-size: calc(11.5px * var(--text-scale-hud, 1)); } }
+.cm-rc[data-motion="reduced"] .cm-rc__rays, [data-motion="reduced"] .cm-rc__rays { animation: none; }
+@media (prefers-reduced-motion: reduce) { .cm-rc__rays { animation: none; } }

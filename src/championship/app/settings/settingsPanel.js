@@ -17,6 +17,7 @@
 
 import { uiText, retranslate, setText, setLabel } from "../../text/uiText.js";
 import { hantLang } from "../../text/zhHans.js";
+import { newsText } from "../../text/newsText.js";
 import {
   PREFERENCE_CATEGORIES,
   PREFERENCE_DEFINITIONS,
@@ -125,7 +126,7 @@ export function createSettingsPanel({
   exportDiagnostics = null,
   diagnosticsHidden = false,
   renderAnalytics = null,
-  openFeedback = null,
+  openSupport = null,
   // Owner 2026-10-28: the account & cloud sync panel renders into the 帳號 block.
   renderAccount = null,
   confirm,
@@ -393,8 +394,22 @@ export function createSettingsPanel({
         section.append(group);
         return group;
       };
+      // Owner 2026-12-24: the account and its cloud copy first, backup files folded away, one key to reach us.
+      const said = (key) => { const line = node("p", "cm-settings__text"); line.textContent = newsText(key); return line; };
+      const account = block("帳號");
+      if (typeof renderAccount === "function") renderAccount(account);
+      else account.append(node("p", "cm-settings__text", "尚未提供帳號登入與雲端同步，存檔只保存在這台裝置。"));
+      if (typeof openSupport === "function") {
+        const support = node("section", "cm-settings__block"), title = node("h4", "cm-settings__block-title"), key = node("button", "cm-settings__action");
+        title.textContent = key.textContent = newsText("supportTitle");
+        key.type = "button"; key.dataset.action = "contact-support";
+        key.addEventListener("click", () => { void openSupport(); });
+        support.append(title, said("supportHint"), key); section.append(support);
+      }
       const saveBlock = block("存檔");
-      saveBlock.append(node("p", "cm-settings__text", "存檔保存在這台裝置的這個瀏覽器（本機）。重要操作後會自動保存；清除網站資料後無法取回。"));
+      saveBlock.append(said("saveLine"), said("saveCloudLine"));
+      const advanced = node("details", "cm-settings__advanced"), advancedKey = node("summary", "cm-settings__action");
+      advancedKey.textContent = newsText("advanced"); advanced.dataset.block = "backup-files"; advanced.append(advancedKey);
       saveStatusNode = node('p', 'cm-settings__text');
       lastSavedNode = node('p', 'cm-settings__text');
       saveNotesNode = node('div', 'cm-settings__save-notes');
@@ -409,7 +424,7 @@ export function createSettingsPanel({
           try { outcome = exportBackup(); } catch { outcome = null; }
           setText(result, outcome?.key ?? 'BACKUP_FAILED'); result.hidden = false;
         });
-        saveBlock.append(note('BACKUP_HINT'), backup, result);
+        advanced.append(note('BACKUP_HINT'), backup, result);
       }
       if (typeof importBackup === 'function') {
         const importBtn = node('button', 'cm-settings__action', 'BACKUP_IMPORT');
@@ -431,8 +446,9 @@ export function createSettingsPanel({
           if (outcome?.cancelled) return;
           setText(importResult, outcome?.key ?? 'BACKUP_IMPORT_FAILED'); importResult.hidden = false;
         });
-        saveBlock.append(note('BACKUP_IMPORT_HINT'), importBtn, fileInput, importResult);
+        advanced.append(note('BACKUP_IMPORT_HINT'), importBtn, fileInput, importResult);
       }
+      if (advanced.childElementCount > 1) saveBlock.append(advanced);
       if(typeof exportDiagnostics==='function') {
         const diagnostics=block('DIAGNOSTIC_TITLE');
         const download=node('button','cm-settings__action','DIAGNOSTIC_DOWNLOAD');
@@ -455,17 +471,6 @@ export function createSettingsPanel({
         if(diagnosticsHidden){diagnostics.hidden=true;diagnostics.style.display='none';revealOnRepeatedTaps(saveBlock.firstElementChild??saveBlock,diagnostics);}
       }
       if (typeof renderAnalytics === "function") renderAnalytics(block("ANALYTICS_TITLE"));
-      if (typeof openFeedback === "function") {
-        const fbBlock = block("PLAYTEST_FEEDBACK_TITLE");
-        const fbBtn = node("button", "cm-settings__action", "PLAYTEST_FEEDBACK_OPEN");
-        fbBtn.type = "button"; fbBtn.dataset.action = "playtest-feedback";
-        fbBtn.addEventListener("click", () => { void openFeedback({ stageContext: "settings" }); });
-        fbBlock.append(note("PLAYTEST_FEEDBACK_HINT"), fbBtn);
-      }
-      const account = block("帳號");
-      if (typeof renderAccount === "function") renderAccount(account);
-      else account.append(node("p", "cm-settings__text", "尚未提供帳號登入與雲端同步，存檔只保存在這台裝置。"));
-      account.append(node("p", "cm-settings__text", "標示為「帳號偏好」的設定將來可隨帳號同步；目前與「此裝置」設定一樣只保存在本機。"));
       const prefs = block("偏好設定");
       const status = store.status();
       const statusLine = node("p", "cm-settings__text", preferenceStatusKey(status), { time: status.savedAt ? formatTime(status.savedAt) : "" });

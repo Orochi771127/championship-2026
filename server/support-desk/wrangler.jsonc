@@ -1,0 +1,18 @@
+// Customer service mail (Owner 2026-12-24): the game's form posts here, this mails it to the team's inbox.
+// Deploy from this folder: CLOUDFLARE_ACCOUNT_ID=<the Owner's account> wrangler deploy
+// Needs first: Email Routing on for the domain, and the inbox confirmed as a destination address.
+// Mail to a confirmed address is free on every plan. SUPPORT_INBOX is set at deploy time (--var).
+{
+  "name": "cyber-partner-support",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "support.cyberpartnergame.com", "custom_domain": true }],
+  "send_email": [{ "name": "MAIL", "allowed_sender_addresses": ["support@cyberpartnergame.com"] }],
+  "ratelimits": [
+    { "name": "PER_PLAYER", "namespace_id": "2401", "simple": { "limit": 2, "period": 60 } },
+    { "name": "EVERYONE", "namespace_id": "2402", "simple": { "limit": 30, "period": 60 } }
+  ],
+  "vars": { "ALLOWED_ORIGINS": "https://cyberpartnergame.com,https://test.cyberpartnergame.com", "SENDER": "support@cyberpartnergame.com" }
+}

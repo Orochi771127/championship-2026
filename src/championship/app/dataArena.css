@@ -6,7 +6,8 @@
 .da-next-goal { padding:10px 12px; border-left:3px solid var(--da-accent); background:#10283d; color:var(--da-ink); line-height:1.6; }
 .da-root :is(.da-btn,.da-card,.da-mode,.da-partner) { transition:transform 120ms ease-out,box-shadow 120ms ease-out; }
 .da-root :is(.da-btn,.da-card,.da-mode,.da-partner):not(:disabled):active { transform:translateY(2px) scale(.99); }
-.da-root[data-motion="reduced"] *, .da-root[data-quality="low"] * { animation:none !important; transition:none !important; }
+/* The turn-your-phone hint is one small shape and has to be seen turning, so low quality leaves it running. */
+.da-root[data-motion="reduced"] *, .da-root[data-quality="low"] :not(.da-rotate__phone, .da-rotate__arrow) { animation:none !important; transition:none !important; }
 @media (prefers-reduced-motion:reduce) { .da-root * { animation:none !important; transition:none !important; } }
 
 html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
@@ -1966,6 +1967,22 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-power-notice:not([hidden]) + .da-boss__name { display:none; }
 .da-power-notice[hidden] { display:none; }
 .da-rotate { text-align:center; }
+.da-rotate__hint { display: grid; justify-items: center; gap: 12px; padding-top: 6px; }
+.da-rotate__stage { position: relative; display: grid; place-items: center; width: 116px; height: 96px; }
+.da-rotate__phone { position: relative; box-sizing: border-box; width: 46px; height: 80px; border: 5px solid #14141f; border-radius: 11px; background: #35456b; overflow: hidden; animation: da-rotate-phone 2.6s cubic-bezier(.6, 0, .3, 1) infinite; }
+.da-rotate__phone::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #ff8a3d, #ffd23f 55%, #fff1a8); animation: da-rotate-screen 2.6s linear infinite; }
+.da-rotate__phone::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 12px; height: 3px; margin-left: -6px; border-radius: 2px; background: #fff8e7; }
+.da-rotate__arrow { position: absolute; inset: -4px 6px auto auto; width: 34px; height: 34px; color: #ff4d5e; animation: da-rotate-arrow 2.6s linear infinite; }
+.da-rotate__why { margin: 0; font-size: calc(15px * var(--text-scale, 1)); font-weight: 700; }
+.da-rotate .da-title { margin-top: 2px; }
+.da-rotate .da-btn { margin-top: 12px; }
+@keyframes da-rotate-phone { 0%, 16% { transform: none; } 24% { transform: rotate(7deg); } 44% { transform: rotate(-97deg); } 50%, 86% { transform: rotate(-90deg); } 100% { transform: none; } }
+@keyframes da-rotate-screen { 0%, 40% { opacity: 0; } 48%, 86% { opacity: 1; } 94%, 100% { opacity: 0; } }
+@keyframes da-rotate-arrow { 0%, 12% { opacity: 0; } 20%, 42% { opacity: 1; } 50%, 100% { opacity: 0; } }
+[data-motion="reduced"] :is(.da-rotate__phone, .da-rotate__arrow) { animation: none; }
+[data-motion="reduced"] .da-rotate__phone { transform: rotate(-90deg); }
+[data-motion="reduced"] .da-rotate__phone::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .da-rotate__phone, .da-rotate__phone::before, .da-rotate__arrow { animation: none; } .da-rotate__phone { transform: rotate(-90deg); } }
 .da-rotate-live { display: none; }
 @media (orientation: portrait) {
   .da-standalone[data-mode="RELAY"][data-state="PLAY"] .da-rotate-live {

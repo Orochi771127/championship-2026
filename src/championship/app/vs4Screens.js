@@ -965,14 +965,15 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
         name.append(element("span", "cm-vs2-shop__meta", row.displayCode));
         // Owner 2026-11-04: a partner not yet raised or caught shows as a black silhouette with "?".
         const known = row.viewable || row.state === 'REGISTERED';
-        const thumbnail = row.kind !== 'EGG' && databaseHeroPortrait(row.speciesIndex)?.thumbnail;
+        // Owner 2026-12-24: the eight eggs were all seen in colour at the opening, so their rows show them too.
+        const egg = row.kind === 'EGG', thumbnail = egg ? (eggs.get(row.speciesIndex)?.src ? eggs.get(row.speciesIndex) : null) : databaseHeroPortrait(row.speciesIndex)?.thumbnail;
         if(thumbnail){
           // The silhouette is its own class, so the registered-thumbnail contract stays as it was.
-          const image=element('img',known?'cm-dex-list-thumb':'cm-dex-list-shadow');
+          const shown = known || egg, image=element('img',shown?'cm-dex-list-thumb':'cm-dex-list-shadow');
           image.setAttribute('loading','lazy');image.decoding='async';image.alt='';image.width=32;image.height=32;
-          image.src=thumbnail.src;item.classList.add(known?'cm-vs2-database__row--thumb':'cm-vs2-database__row--shadow');
+          image.src=thumbnail.src;item.classList.add(shown?'cm-vs2-database__row--thumb':'cm-vs2-database__row--shadow');
           item.append(image);
-          if (!known) { const mystery = element('span','cm-dex-list-mystery','?'); mystery.setAttribute('aria-hidden','true'); item.append(mystery); }
+          if (!shown) { const mystery = element('span','cm-dex-list-mystery','?'); mystery.setAttribute('aria-hidden','true'); item.append(mystery); }
         }
         item.append(name);
         item.addEventListener("click", () => openRow(row, true));

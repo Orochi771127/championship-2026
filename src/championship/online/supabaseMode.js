@@ -33,6 +33,17 @@ function failure(error) {
   return Object.freeze({ ok: false, reason, message: String(error?.message ?? error ?? "") });
 }
 
+// A browser drops a page's open requests when the page closes, unless they are marked keepalive; it takes
+// at most 64 KB of those at a time. A larger save goes out as before and is sent again at the next visit.
+export const KEEPALIVE_BODY_LIMIT = 60_000;
+export function keepCloudSaveAlive(fetchFn) {
+  return (input, init = {}) => {
+    const url = typeof input === "string" ? input : input?.url ?? String(input ?? "");
+    const small = typeof init.body === "string" && new TextEncoder().encode(init.body).length <= KEEPALIVE_BODY_LIMIT;
+    return fetchFn(input, small && url.includes("/rpc/upload_cloud_save") ? { ...init, keepalive: true } : init);
+  };
+}
+
 /**
  * `sessionStorage` is the guarded product port ({ getItem, setItem, removeItem })
  * so the auth session never reaches localStorage behind the firewall's back.
@@ -45,7 +56,7 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
       persistSession: Boolean(sessionStorage), autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce"
     },
     realtime: { params: { eventsPerSecond: 5 } },
-    global: { headers: { "x-championship-client": "web" } }
+    global: { headers: { "x-championship-client": "web" }, ...(typeof win?.fetch === "function" ? { fetch: keepCloudSaveAlive(win.fetch.bind(win)) } : {}) }
   });
   let identity = null;
   // Room channels subscribeMatch holds open, by topic: a nudge must not close them.

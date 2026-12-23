@@ -65,6 +65,8 @@ import { elementChartButton, withElementStrength, ELEMENT_TRIAL_STRENGTH } from 
 import { loadOriginalVfxCellArt } from '../presentation/vfx/originalVfxCellArt.js';
 import { dataArenaEntries, dataArenaEntryUsable, dataArenaPartnerPower } from '../modes/dataArena/dataArenaEligibility.js';
 import { partnerTendencyText } from '../contracts/productPartnerTendency.js';
+import { createResultCard } from "./ui/resultCard.js";
+import { newsText } from "../text/newsText.js";
 import { createActionPortrait, setActionPortrait, warmActionPortraits } from "../presentation/juicy/actionPortrait.js";
 import { loadReviewedDomFrames } from "../presentation/reviewedSelection.js";
 import { CONTROL_MODES, DEFAULT_AI_SETTINGS } from "../modes/dataArena/dataArenaUnifiedAI.js";
@@ -216,9 +218,23 @@ function formatTime(seconds) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
+/** A small phone that turns on its side, and why we ask (Owner 2026-12-24). */
+function rotateHint() {
+  const hint = el("div", "da-rotate__hint"), stage = el("div", "da-rotate__stage"), phone = el("i", "da-rotate__phone");
+  stage.setAttribute("aria-hidden", "true");
+  const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg"), path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  arrow.setAttribute("class", "da-rotate__arrow"); arrow.setAttribute("viewBox", "0 0 34 34");
+  path.setAttribute("d", "M30 28C30 16 22 8 9 8M16 1 8 8l8 7");
+  for (const [name, value] of [["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "5"], ["stroke-linecap", "round"], ["stroke-linejoin", "round"]]) path.setAttribute(name, value);
+  arrow.append(path); stage.append(phone, arrow);
+  hint.append(stage, el("p", "da-rotate__why", newsText("rotateWhy")));
+  return hint;
+}
+
 function ensureStylesheet() {
   return Promise.all([
     loadStylesheet(new URL('./dataArena.css', import.meta.url).href),
+    loadStylesheet(new URL('./ui/resultCard.css', import.meta.url).href),
     loadStylesheet(new URL('./ui/juicyShowcase.css', import.meta.url).href)
   ]);
 }
@@ -430,7 +446,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   root.classList.add("da-standalone");
   const rotateDuringPlay = el("div", "da-rotate-live");
   rotateDuringPlay.setAttribute("role", "status");
-  rotateDuringPlay.append(el("strong", "da-title", t("relay.rotate")), el("span", "", t("relay.rotateLive")));
+  rotateDuringPlay.append(rotateHint(), el("strong", "da-title", newsText("rotate")), el("span", "", t("relay.rotateLive")));
   root.appendChild(rotateDuringPlay);
   // Mounted on <html>, not <body>: in landscape the product scales <body> into
   // its 9:16 frame (portraitFrame.js), and that transform would trap this
@@ -2596,9 +2612,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     resumeAfterRotate = resume;
     root.dataset.state = "ROTATE";
     const panel = el("div", "da-panel da-rotate");
-    const prompt = el("h2", "da-title", t("relay.rotate"));
+    const prompt = el("h2", "da-title", newsText("rotate"));
     prompt.setAttribute("role", "status");
-    panel.append(prompt, button("da-btn", t("select.back"), () => {
+    panel.append(rotateHint(), prompt, button("da-btn", t("select.back"), () => {
       resumeAfterRotate = null;
       cancel();
     }, signal));
@@ -2859,6 +2875,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
 
   // ------------------------------------------------------------------ overlays
+  // The result card on show (ui/resultCard.js): its bodies and hops end with it.
+  let resultCard = null;
+  signal.addEventListener("abort", () => dropResultCard(), { once: true });
   function showOverlay(panel) {
     overlay.replaceChildren(panel);
     overlay.hidden = false;
@@ -2868,7 +2887,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const first = panel.querySelector("[data-autofocus]") ?? panel.querySelector("button");
     first?.focus({ preventScroll: true });
   }
-  function hideOverlay() { overlay.hidden = true; overlay.replaceChildren(); }
+  function hideOverlay() { overlay.hidden = true; overlay.replaceChildren(); dropResultCard(); }
 
   // Select (Owner 2026-11-02): a fixed armour head, a scrolling body (mode
   // cartridges, one intel line, the squad dock with its seat cards and skill
@@ -4018,21 +4037,33 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
 
   let lastCampaignOutcome = null;
-  function appendCampaignOutcome(panel, outcome) {
+  /** What a Journey stage earned, as the result card's plain data. */
+  function campaignCard(outcome) {
     // A harder gatekeeper gives no stars: its name is stamped instead (BOSS_TIERS_20261220).
     const tier = outcome.stars === null, [said, ...earned] = outcome.lines ?? [];
-    if (!tier || outcome.stamp) {
-      const mark = el("p", tier ? "da-result__tier" : "da-result__stars", tier ? outcome.stamp : "★".repeat(outcome.stars) + "☆".repeat(3 - outcome.stars));
-      if (!tier) mark.dataset.stars = String(outcome.stars);
-      const call = el("div", "da-result__call");
-      call.append(panel.querySelector(".da-title"), mark);
-      panel.prepend(call);
-    }
-    if (said) panel.append(el("p", "da-result__line da-result__campaign", said));
-    panel.append(...(outcome.nodes ?? []));
-    const prizes = el("div", "da-result__prizes");
-    prizes.append(...[...earned, t("result.time", { time: formatTime(result.timeSeconds) })].map((text) => el("span", "da-result__prize", text)));
-    panel.append(prizes);
+    // After the stage's own line comes the best so far; a stage never won has none to tell (Owner 2026-12-24).
+    if (!tier && !outcome.stars) earned.shift();
+    return { stars: outcome.stars, stamp: tier ? outcome.stamp ?? null : null, caption: said || null, chips: earned.map((text) => ({ text, tone: "gold" })), extra: outcome.nodes ?? [] };
+  }
+  /** The party of this match for the card: its own bodies, each with its EXP row when it has one. */
+  function resultParty(syncPanel = null) {
+    const rows = new Map([...(syncPanel?.node.querySelectorAll(".cm-sync-row") ?? [])].map((row) => [row.dataset.instanceId, row]));
+    const notes = el("div", "cm-rc__notes");
+    const party = teamIds().map((id) => {
+      const row = rows.get(entryOf(gameMode, id)?.instanceId) ?? null;
+      row?.querySelector(".cm-sync-row__face")?.remove();
+      // Long cards (a breakthrough, a full level) read across the card, not inside one narrow column.
+      if (row) notes.append(...row.querySelectorAll(".cm-sync-breakthroughs, .cm-sync-row__overflow"));
+      return { key: id, species: partnerArt(id)?.speciesId ?? null, name: partnerName(id), growth: row };
+    });
+    return { party, notes: notes.childElementCount ? notes : null };
+  }
+  function dropResultCard() { resultCard?.dispose(); resultCard = null; }
+  function buildResultCard(panel, options) {
+    dropResultCard();
+    resultCard = createResultCard({ ...options, titleClass: "da-title", reducedMotion, doc: document });
+    panel.append(resultCard.element);
+    return resultCard;
   }
 
   // These tiers are unlocked after the main line. Replay the existing
@@ -4124,28 +4155,19 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // After the true ending the victory jingle plays once, when the ending is over (playRescueEnding).
     if (!rescueAhead) music?.setScene(result.outcome === "VICTORY" ? "victory" : "defeat", `arena-result:${matchId}`);
     const panel = el("div", `da-panel da-panel--result da-result--${result.outcome.toLowerCase()}`);
-    const cup = result.tournament;
-    panel.append(el("h2", "da-title", wasSpectator ? `${t("spectator.resultTitle")} · ${t(`result.${result.outcome}`)}` : (cup ? (result.outcome === "VICTORY" ? t("result.champion") : t("result.out", { round: cup.reachedRound })) : t(`result.${result.outcome}`))));
-    if (wasSpectator) panel.append(el("p", "da-note", t("spectator.resultNote")));
-    // A Journey stage says what it earned first; points are the arena's own business.
-    if (campaignOutcome) appendCampaignOutcome(panel, campaignOutcome);
-    const score = el("div", "da-result__score");
-    score.append(el("span", "da-result__label", t("result.score")), el("strong", "", result.score.toLocaleString()));
-    if (newBest) score.appendChild(el("span", "da-badge", t("result.newBest")));
-    if (!campaignOutcome) panel.append(score, el("p", "da-note", t("result.best", { score: best.toLocaleString() })));
+    const cup = result.tournament, won = result.outcome === "VICTORY";
+    // Owner 2026-12-24: one small card -- the verdict, the party playing its result pose, its EXP, one row of
+    // chips, the keys. What only fed the score (kills, chains, cheers) is not read out any more.
+    const stage3 = campaignOutcome ? campaignCard(campaignOutcome) : { stars: null, stamp: null, caption: null, chips: [], extra: [] };
+    const chips = [{ text: t("result.time", { time: formatTime(result.timeSeconds) }) }], extra = [];
+    if (result.survival) chips.unshift({ text: t("survival.rank", { rank: result.survival.rank, of: result.survival.of }), tone: "gold", data: { rank: String(result.survival.rank) } });
+    if (!campaignOutcome) chips.push({ text: `${t("result.score")} ${result.score.toLocaleString()}` });
+    if (newBest && !campaignOutcome) chips.push({ text: t("result.newBest"), tone: "gold" });
     if (rankUpdate) {
-      const deltaTxt = `${rankUpdate.rpDelta >= 0 ? "+" : ""}${rankUpdate.rpDelta}\u00a0RP`;
-      const rLine = el("p", "da-result__line da-result__pbrank",
-        t("rank.delta", { tier: t(`rank.${rankUpdate.after.id}`), rp: rankUpdate.after.rp, delta: deltaTxt }));
-      if (rankUpdate.streak >= 2) {
-        rLine.append(el("span", "da-result__streak", ` · ${t("rank.streak", { streak: rankUpdate.streak })}`));
-      }
-      withGameIcon(rLine, rankUpdate.after.badge, 24);
-      rLine.dataset.rankTier = rankUpdate.after.id;
-      panel.append(rLine);
-      if (rankUpdate.promoted) {
-        panel.append(withUiIcon(el("p", "da-result__line da-result__promoted", t("rank.promoted", { tier: t(`rank.${rankUpdate.after.id}`) })), "trophy"));
-      }
+      const tier = t(`rank.${rankUpdate.after.id}`), icon = withGameIcon(el("span", "cm-rc__chip-icon"), rankUpdate.after.badge, 20);
+      chips.push({ text: `${tier} ${rankUpdate.rpDelta >= 0 ? "+" : ""}${rankUpdate.rpDelta}\u00a0RP`, tone: rankUpdate.rpDelta < 0 ? "down" : rankUpdate.rpDelta > 0 ? "up" : "plain", icon, data: { rankTier: rankUpdate.after.id } });
+      if (rankUpdate.promoted) chips.push({ text: t("rank.promoted", { tier }), tone: "gold" });
+      if (rankUpdate.streak >= 2) chips.push({ text: t("rank.streak", { streak: rankUpdate.streak }), tone: "gold" });
     }
     if (cup) {
       const rounds = el("ol", "da-bracket da-bracket--result");
@@ -4153,47 +4175,36 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         rounds.appendChild(el("li", `da-bracket__step${entry.won ? " is-done" : " is-lost"}`,
           t("result.rounds", { name: rivalName(entry.rivalId), state: t(entry.won ? "result.roundWon" : "result.roundLost"), time: formatTime(entry.seconds) })));
       }
-      panel.append(rounds, el("p", "da-result__line", t("result.tStats", { moves: result.stats.movesCast, ults: result.stats.ultimates, blocks: result.stats.barrierBlocks, perfect: result.stats.perfectDodges, dodges: result.stats.rivalDodges })));
-    } else if (!campaignOutcome) {
-      // SURVIVAL (P4 prototype): the place first, then the usual lines.
-      if (result.survival) {
-        const place = el("p", "da-result__line da-result__rank", [t("survival.rank", { rank: result.survival.rank, of: result.survival.of }), t("survival.knockouts", { n: result.survival.knockouts })].join("　"));
-        place.dataset.rank = String(result.survival.rank);
-        panel.append(place);
-      }
-      panel.append(
-        el("p", "da-result__line", [t("result.time", { time: formatTime(result.timeSeconds) }), t("result.kills", { count: result.kills }), t("result.level", { level: result.level })].join("　")),
-        el("p", "da-result__line", t("result.breakdown", result.breakdown)),
-        el("p", "da-result__line", t("result.stats", { perfect: result.stats.perfectDodges, chains: result.stats.chains, rescues: result.stats.rescues, cheers: result.cheers })));
+      extra.push(rounds);
     }
-    if (gachaTickets > 0) {
-      const drop = el("p", "da-result__line da-result__gacha", `+${gachaTickets}`);
-      drop.prepend(gachaTicketImage("cm-gacha-drop-ticket"));
-      drop.dataset.gachaTickets = String(gachaTickets);
-      panel.append(drop);
-    }
-    if (syncPanel) { panel.append(syncPanel.node); signal.addEventListener("abort", () => syncPanel.dispose(), { once: true }); }
-    if (sponsorResult?.ok) {
-      const line = el("p", "da-result__line da-result__sponsor", sponsorResult.met ? uiText("SPONSOR_WON", { bits: sponsorResult.payout }) : uiText("SPONSOR_LOST", { bits: sponsorResult.stake }));
-      line.dataset.met = String(sponsorResult.met);
-      panel.append(line);
-    }
+    if (gachaTickets > 0) chips.push({ text: `+${gachaTickets}`, tone: "gold", icon: gachaTicketImage("cm-gacha-drop-ticket"), data: { gachaTickets: String(gachaTickets) } });
+    if (sponsorResult?.ok) chips.push({ text: sponsorResult.met ? uiText("SPONSOR_WON", { bits: sponsorResult.payout }) : uiText("SPONSOR_LOST", { bits: sponsorResult.stake }),
+      tone: sponsorResult.met ? "gold" : "down", data: { met: String(sponsorResult.met) } });
+    if (syncPanel) signal.addEventListener("abort", () => syncPanel.dispose(), { once: true });
+    const leave = () => { syncPanel?.dispose(); dropResultCard(); };
     const actions = el("div", "da-actions");
-    const retry = button("da-btn da-btn--primary", t(wasSpectator ? "spectator.rematch" : "result.retry"), () => { syncPanel?.dispose(); void startMatch({ spectator: wasSpectator }); }, signal);
+    const retry = button("da-btn da-btn--primary", t(wasSpectator ? "spectator.rematch" : "result.retry"), () => { leave(); void startMatch({ spectator: wasSpectator }); }, signal);
     retry.dataset.autofocus = "1";
     if (gameMode === "RELAY" && lastReplay?.totalSteps > 0) {
-      actions.appendChild(button("da-btn da-btn--replay", t("replay.watch"), () => { syncPanel?.dispose(); startReplay(lastReplay); }, signal));
+      actions.appendChild(button("da-btn da-btn--replay", t("replay.watch"), () => { leave(); startReplay(lastReplay); }, signal));
     }
-    actions.append(retry, button("da-btn", t(campaign ? "room.team" : "result.change"), () => { spectatorEverUsed = false; void releaseMatch({ keepCast: true, keepEffects: true, keepAudio: true }); showSelect(); }, signal), button("da-btn da-btn--quiet", campaign?.exitLabel?.() ?? t("result.exit"), () => close(), signal));
-    panel.append(actions, el("p", "da-fineprint", t(wasSpectator ? "spectator.resultNote" : (saved ? "result.recordNote" : "result.recordOff"))));
+    actions.append(retry, button("da-btn", t("room.team"), () => { leave(); spectatorEverUsed = false; void releaseMatch({ keepCast: true, keepEffects: true, keepAudio: true }); showSelect(); }, signal), button("da-btn da-btn--quiet", campaign?.exitLabel?.() ?? t("result.exit"), () => close(), signal));
+    if (!skipScoring && !saved) extra.push(el("p", "da-fineprint", t("result.recordOff")));
+    if (wasSpectator) extra.push(el("p", "da-note", t("spectator.resultNote")));
+    const { party, notes } = resultParty(syncPanel);
+    const verdict = t(`result.${result.outcome}`);
+    const card = buildResultCard(panel, { won, title: wasSpectator ? `${t("spectator.resultTitle")} · ${verdict}` : cup ? (won ? t("result.champion") : t("result.out", { round: cup.reachedRound })) : verdict,
+      stars: stage3.stars, stamp: stage3.stamp, caption: stage3.caption, chips: [...stage3.chips, ...chips], party, extra: [notes, ...stage3.extra, ...extra], actions });
+    // The word and the bodies first, then the bars fill.
+    const reveal = () => { showOverlay(panel); card.play(); syncPanel?.play(); };
     if(rescueAhead) {
       void playRescueEnding(rescue).finally(()=>{
-        if(!signal.aborted && root.dataset.state==='RESULT') { showOverlay(panel); syncPanel?.play(); }
+        if(!signal.aborted && root.dataset.state==='RESULT') reveal();
       });
       return;
     }
     // A short beat so the crowd reaction and the last hit read before the panel.
-    setTimeout(() => { if (!signal.aborted && root.dataset.state === "RESULT") { showOverlay(panel); syncPanel?.play(); } }, 900);
+    setTimeout(() => { if (!signal.aborted && root.dataset.state === "RESULT") reveal(); }, 900);
   }
 
   // ------------------------------------------------------------------ online 3v3 by room number (ONLINE_ARENA_3V3_20261217)
@@ -4289,22 +4300,19 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     music?.setScene(result.outcome === "VICTORY" ? "victory" : "defeat", `arena-result:${matchId}`);
     const panel = el("div", `da-panel da-panel--result da-panel--online da-result--${result.outcome.toLowerCase()}`);
     const { relay, player: active } = sim.getState(), mine = relay.team.map((member, i) => (i === relay.active ? active.hp : member.hp) > 0), theirs = relay.rivals.map(member => member.hp > 0);
-    const side = (title, ids, alive) => {
-      const node = el("div", "da-room__card"), faces = el("div", "da-room__faces");
-      ids.forEach((id, i) => { const face = el("span", "da-room__face"); face.title = partnerName(id); if (alive[i] === false) face.dataset.down = "1"; face.append(portrait(id, "da-partner__art", { still: true, snug: true })); faces.append(face); });
-      node.append(el("strong", "da-room__name", title), faces, el("span", "da-room__mark", `${alive.filter(Boolean).length}`)); return node;
-    };
-    const versus = el("div", "da-room__versus");
-    versus.append(side(myRoomName, relayTeamIds(partnerId, relayReserveId, relayThirdId), mine), el("span", "da-room__vs", "VS"), side(name, team.ids, theirs));
+    const left = (alive) => alive.filter(Boolean).length;
+    // Your three stand on the card's stage; the other side is one row: the name, its faces, who is still up.
+    const rival = el("div", "da-room__card da-rc-rival"), faces = el("div", "da-room__faces");
+    team.ids.forEach((id, i) => { const face = el("span", "da-room__face"); face.title = partnerName(id); if (theirs[i] === false) face.dataset.down = "1"; face.append(portrait(id, "da-partner__art", { still: true, snug: true })); faces.append(face); });
+    rival.append(el("span", "da-room__vs", "VS"), el("strong", "da-room__name", name), faces);
     const why = called?.winner === "me" ? `online.won.${called.reason}` : called?.winner === "peer" ? `online.lost.${called.reason}` : null;
-    panel.append(el("h2", "da-title", t(`result.${result.outcome}`)));
-    if (why && ["GIVE_UP", "LEFT", "LOST"].includes(called.reason)) panel.append(el("p", "da-result__line", t(why, { name })));
-    panel.append(versus, el("p", "da-result__line", t("result.time", { time: formatTime(result.timeSeconds) })), el("p", "da-note", t("online.friendly")));
     const actions = el("div", "da-actions");
-    const again = button("da-btn da-btn--primary", t("online.again"), () => showRoom({ ready: inRoom() }), signal); again.dataset.autofocus = "1";
-    actions.append(again, button("da-btn", t("room.team"), () => { roomLink.hello(null); dropOnlineMatch(); showSelect(); }, signal), button("da-btn da-btn--quiet", t("room.leave"), () => leaveRoom(), signal));
-    panel.append(actions);
-    setTimeout(() => { if (!signal.aborted && root.dataset.state === "RESULT" && onlineMatch) showOverlay(panel); }, 900);
+    const again = button("da-btn da-btn--primary", t("online.again"), () => { dropResultCard(); showRoom({ ready: inRoom() }); }, signal); again.dataset.autofocus = "1";
+    actions.append(again, button("da-btn", t("room.team"), () => { dropResultCard(); roomLink.hello(null); dropOnlineMatch(); showSelect(); }, signal), button("da-btn da-btn--quiet", t("room.leave"), () => { dropResultCard(); leaveRoom(); }, signal));
+    const card = buildResultCard(panel, { won: result.outcome === "VICTORY", title: t(`result.${result.outcome}`), party: resultParty().party, actions, extra: [rival],
+      caption: why && ["GIVE_UP", "LEFT", "LOST"].includes(called.reason) ? t(why, { name }) : t("online.friendly"),
+      chips: [{ text: `${left(mine)} : ${left(theirs)}`, tone: "gold" }, { text: t("result.time", { time: formatTime(result.timeSeconds) }) }] });
+    setTimeout(() => { if (!signal.aborted && root.dataset.state === "RESULT" && onlineMatch) { showOverlay(panel); card.play(); } }, 900);
   }
 
   // ------------------------------------------------------------------ teardown
