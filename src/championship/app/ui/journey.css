@@ -407,8 +407,11 @@
 .cm-journey__map-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cm-journey__route { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .cm-journey__route path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.cm-journey__route-trail { stroke: var(--ax-white); stroke-width: 5; stroke-dasharray: 0.5 9; filter: drop-shadow(0 1px 0 var(--ax-ink)); }
-.cm-journey__route-walked { stroke: var(--ax-yellow); stroke-width: 5; filter: drop-shadow(0 1px 0 var(--ax-ink)); }
+/* An ink edge under both, so white reads on snow and gold on sand. */
+.cm-journey__route-edge { stroke: var(--ax-ink); stroke-width: 8; }
+.cm-journey__route-trail { stroke: var(--ax-white); stroke-width: 5; }
+.cm-journey__route-walked { stroke: var(--ax-yellow); stroke-width: 5; }
+.cm-journey__route path[data-dotted] { stroke-dasharray: 0.5 9; }
 .cm-journey__route path[data-orientation="landscape"] { display: none; }
 .cm-journey__spot { position: absolute; z-index: 1; left: var(--x); top: var(--y); transform: translate(-50%, -50%); }
 /* A stage is a round medallion: the zone's lead monster, its number on a plate, its stars on top. */

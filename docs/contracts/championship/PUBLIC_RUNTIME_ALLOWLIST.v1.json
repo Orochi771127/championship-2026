@@ -156084,7 +156084,7 @@
     },
     {
       "path": "src/championship/app/journeyScreen.js",
-      "sha256": "d4f425a3df35d863e3a44cdf920878081b9398b31c24385a06469603a1e23e8c"
+      "sha256": "da5e467accb5c0b6ddaff09ebd7011d22570adf3a6271bae509d4f7fde1b9d54"
     },
     {
       "path": "src/championship/app/loadProgress.js",
@@ -156392,7 +156392,7 @@
     },
     {
       "path": "src/championship/app/ui/journey.css",
-      "sha256": "6a558c5e6022fc9a3f54b33a52a895daee04d008510c2c8ef35276a659241666"
+      "sha256": "66283137b447e16d9d35316230c58e1014dc20842f36808638c8fd8d437492e1"
     },
     {
       "path": "src/championship/app/ui/juicyShowcase.css",
