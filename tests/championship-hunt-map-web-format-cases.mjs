@@ -58,7 +58,7 @@ test('hm02-hm06 and every remade map keep their pinned hashes: tree prototypes a
     assert.equal(sha(raw), map.manifest.sha256, key);
     const manifest = JSON.parse(raw);
     const kit = manifest.kit;
-    for (const asset of kit ? [manifest.glb, kit.parts, kit.placements, kit.mask, ...kit.ground, ...(kit.sand ? [kit.sand] : [])] : [manifest.glb, manifest.treePrototypes, manifest.treeInstances]) {
+    for (const asset of kit ? [manifest.glb, kit.parts, kit.placements, kit.mask, ...kit.ground, ...(kit.sand ? [kit.sand] : []), ...(kit.depth ? [kit.depth] : [])] : [manifest.glb, manifest.treePrototypes, manifest.treeInstances]) {
       const bytes = fs.readFileSync(map.directory + asset.file);
       assert.equal(bytes.length, asset.bytes, `${key} ${asset.file}`);
       assert.equal(sha(bytes), asset.sha256, `${key} ${asset.file}`);

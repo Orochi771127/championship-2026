@@ -392,7 +392,7 @@ def plane_glb(sin):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('--recipe', required=True); ap.add_argument('--parts', required=True); ap.add_argument('--out', required=True); ap.add_argument('--ground'); ap.add_argument('--land', help='the modelled land (land.glb), for a map that is not flat'); ap.add_argument('--base'); ap.add_argument('--things', help='anchors.json: everything stands where a hand put it, nothing is scattered'); ap.add_argument('--mask', help='a finished mask of a hand-made layout, taken as it is'); ap.add_argument('--look', help='grey picture of the map: share of ground 2'); ap.add_argument('--sand', help='dunes.webp of a map with blown sand'); ap.add_argument('--preview'); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument('--recipe', required=True); ap.add_argument('--parts', required=True); ap.add_argument('--out', required=True); ap.add_argument('--ground'); ap.add_argument('--depth'); ap.add_argument('--land', help='the modelled land (land.glb), for a map that is not flat'); ap.add_argument('--base'); ap.add_argument('--things', help='anchors.json: everything stands where a hand put it, nothing is scattered'); ap.add_argument('--mask', help='a finished mask of a hand-made layout, taken as it is'); ap.add_argument('--look', help='grey picture of the map: share of ground 2'); ap.add_argument('--sand', help='dunes.webp of a map with blown sand'); ap.add_argument('--preview'); a = ap.parse_args()
     recipe = json.load(open(a.recipe, encoding='utf-8')); parts = parts_of(a.parts); os.makedirs(a.out, exist_ok=True)
     if recipe.get('schema') != 'HUNT_SCATTER_RECIPE.v1':
         raise SystemExit('recipe schema')
@@ -423,6 +423,8 @@ def main():
         new.update(assetVersion=recipe['assetVersion'], glb=row('land.glb'), kit=dict(schema='HUNT_SCENE_KIT.v1', parts=row('parts.glb'), placements=row('placements.json'), mask=row('mask.webp'), ground=[dict(id=n, **row(f'ground-{n}.webp')) for n in recipe['ground']]))
         if a.sand:
             shutil.copyfile(a.sand, os.path.join(a.out, 'dunes.webp')); new['kit']['sand'] = row('dunes.webp')
+        if a.depth:                                                      # the floor of a deep sea: 720 x 720, red = depth, green = what lies on it
+            shutil.copyfile(a.depth, os.path.join(a.out, 'depth.webp')); new['kit']['depth'] = row('depth.webp')
         if recipe.get('liquid'):                                         # the map's own water colours, over those of the style
             new['kit']['liquid'] = recipe['liquid']
         if recipe.get('wade'): new['kit']['wade'] = recipe['wade']           # open tiles that lie in a canal: x0, y0, x1, y1, both ends included

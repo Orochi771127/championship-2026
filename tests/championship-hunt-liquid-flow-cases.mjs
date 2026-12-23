@@ -167,11 +167,26 @@ test('a remade map may bring its own water colours and current; the rest stays t
     assert.throws(() => validateLiquidLooks(bad), /HUNT_LIQUID_LOOK/, JSON.stringify(bad));
 });
 
+test('a sea with a depth picture gets its own shader, with the colour of the deepest water; every other sea and every other liquid stays as it was', () => {
+  const map = projection('hm06'), depth = new THREE.Texture(), of = (style, picture, looks) => {
+    const { root, liquid } = scene(map, `liquid-${style}`), shader = compiled();
+    createHuntLiquidFlow({ THREE, root, map, mapKey: 'hm99', fieldId: 'field_hm06_01', doc: doc(), looks, depth: picture }); liquid.onBeforeCompile(shader, null);
+    return { u: shader.uniforms, text: shader.fragmentShader.slice(shader.fragmentShader.indexOf('vec3 lqShine')), key: liquid.customProgramCacheKey() };
+  };
+  const looks = { sea: { deep: 0x1172c9, abyss: 0x0b4b9c } }, sea = of('sea', null, looks), deep = of('sea', depth, looks), clear = of('clear', depth, looks);
+  assert.equal(deep.u.uLiquidDepth.value, depth); assert.equal(deep.u.uLiquidAbyss.value.getHex(), 0x0b4b9c); assert.ok(deep.text.includes('uLiquidDepth') && deep.text.includes('uLiquidAbyss'));
+  assert.notEqual(deep.key, sea.key, 'two shaders must not share one program');
+  for (const other of [sea, clear]) { assert.equal(other.u.uLiquidDepth, undefined); assert.ok(!other.text.includes('uLiquidDepth')); }
+  assert.equal(of('sea', depth, { sea: { deep: 0x1172c9 } }).u.uLiquidAbyss.value.getHex(), 0x1172c9, 'without its own colour the deepest water is the deep water');
+  assert.deepEqual(validateLiquidLooks(looks), looks);
+  for (const bad of [{ clear: { abyss: 1 } }, { sea: { abyss: '#0b4b9c' } }]) assert.throws(() => validateLiquidLooks(bad), /HUNT_LIQUID_LOOK/, JSON.stringify(bad));
+});
+
 test('the map makes the flow on its loaded scene, drives it from its own frame and undoes it on exit', () => {
   const map = fs.readFileSync('src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs', 'utf8');
   assert.equal(map.split('liquidFlow=createHuntLiquidFlow({THREE,root:gltf.scene,map,').length, 3, 'authored and hm02-hm06 paths');
   assert.ok(map.includes('drainFlow.update({now});liquidFlow?.update({now});'));
   assert.ok(map.includes("cleanup('liquid flow',()=>liquidFlow?.dispose());"));
   assert.ok(map.includes('water:liquidFlow?.diagnostics()??null,'));
-  assert.ok(map.includes(',looks:manifest.kit?.liquid});'), 'the colours come from the map\'s own file');
+  assert.ok(map.includes(',looks:manifest.kit?.liquid,depth:kit?.depth});'), 'the colours come from the map\'s own file');
 });

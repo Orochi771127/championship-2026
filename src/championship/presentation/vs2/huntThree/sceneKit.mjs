@@ -23,7 +23,7 @@ export const landCastsShadow = (material) => material?.name !== 'ground' && !mat
 
 export function validateSceneKit(kit) {
   if (kit?.schema !== 'HUNT_SCENE_KIT.v1' || !Array.isArray(kit.ground) || kit.ground.length < 1 || kit.ground.length > GROUND_LIMIT) throw new Error('HUNT_KIT_SCHEMA');
-  for (const asset of [kit.parts, kit.placements, kit.mask, ...kit.ground, ...(kit.sand ? [kit.sand] : [])]) validateIdentity(asset);
+  for (const asset of [kit.parts, kit.placements, kit.mask, ...kit.ground, ...(kit.sand ? [kit.sand] : []), ...(kit.depth ? [kit.depth] : [])]) validateIdentity(asset);
   validateLiquidLooks(kit.liquid); validateVents(kit.vents);
   if (kit.wade !== undefined && !(Array.isArray(kit.wade) && kit.wade.length <= 64 && kit.wade.every(r => Array.isArray(r) && r.length === 4 && r.every(v => Number.isInteger(v) && v >= 0 && v < 180) && r[0] <= r[2] && r[1] <= r[3]))) throw new Error('HUNT_KIT_WADE');
   return kit;
@@ -49,6 +49,9 @@ export async function loadSceneKit({ THREE, manifest, map, fieldId, root, parse,
     for (const asset of kit.ground) ground.push(await picture(asset, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 4 }));
     // A desert's dunes and wind: read as numbers, not as colours.
     if (kit.sand) sand = createHuntSand({ THREE, map, fieldId, dunes: await picture(kit.sand, { colorSpace: THREE.NoColorSpace, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }) });
+    // The floor of a deep sea, for the liquid (liquidFlow.mjs): numbers, not colours.
+    const depth = kit.depth ? await picture(kit.depth, { colorSpace: THREE.NoColorSpace, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }) : null;
+    if (depth && (depth.image.width !== MASK_WIDTH || depth.image.height !== MASK_WIDTH)) throw new Error('HUNT_KIT_DEPTH_SIZE');
     // The land and the parts share one space; the group's matrix takes both into the scene.
     const toScene = mapSpaceMatrix(THREE, map);
     root.matrixAutoUpdate = false; root.matrix.copy(toScene); root.updateMatrixWorld(true);
@@ -70,7 +73,7 @@ export async function loadSceneKit({ THREE, manifest, map, fieldId, root, parse,
     root.add(layer.group);
     if (sand) root.add(sand.group);
     return {
-      wind, sand,
+      wind, sand, depth,
       /** Before the draw: true when other parts stand in the view than before. */
       update({ now, rect }) { wind.update({ now }); sand?.update({ now, rect }); return layer.update(rect); },
       showAll: layer.showAll, clear: layer.clear,

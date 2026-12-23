@@ -125,7 +125,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
       if(!active||controller.signal.aborted){releaseExternal();controller.signal.throwIfAborted();throw new Error('HUNT_DISPOSED_DURING_ASSET_HANDOFF');}
       gltf=external.gltf;resolveSupport=external.resolveSupport;kit=external.kit??null;scene.add(gltf.scene);
       // Lakes, the sea, swamp, sewage, ice water and lava flow (liquidFlow.mjs).
-      liquidFlow=createHuntLiquidFlow({THREE,root:gltf.scene,map,mapKey:manifest.map,fieldId,surfaces:manifest.lavaPhase?[{material:manifest.lavaPhase.material,style:'lava'}]:[],looks:manifest.kit?.liquid});
+      liquidFlow=createHuntLiquidFlow({THREE,root:gltf.scene,map,mapKey:manifest.map,fieldId,surfaces:manifest.lavaPhase?[{material:manifest.lavaPhase.material,style:'lava'}]:[],looks:manifest.kit?.liquid,depth:kit?.depth});
       if(look&&authored)applyHd2dLighting({THREE,scene,root:gltf.scene,ambient,sun,look});
     }else{
     const manager=new THREE.LoadingManager();manager.setURLModifier(url=>{if(url.startsWith('blob:'))return url;throw new Error('HM02_EXTERNAL_GLTF_RESOURCE_FORBIDDEN');});

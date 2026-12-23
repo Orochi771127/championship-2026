@@ -1,0 +1,27 @@
+{
+  "schema": "HUNT_SCATTER_RECIPE.v1",
+  "map": "hm06",
+  "assetVersion": "v5-kit",
+  "seed": 6,
+  "note": "The things and the mask come from a hand-made layout (--things, --mask); nothing is scattered or painted here.",
+  "land": "open-flat",
+  "clearColor": 1863580,
+  "ground": [
+    "sand",
+    "wet",
+    "mix",
+    "grass",
+    "quay"
+  ],
+  "caves": [],
+  "paint": [],
+  "rules": [],
+  "liquid": {
+    "sea": {
+      "light": 1471688,
+      "deep": 1143497,
+      "shallow": 4180184,
+      "abyss": 740252
+    }
+  }
+}

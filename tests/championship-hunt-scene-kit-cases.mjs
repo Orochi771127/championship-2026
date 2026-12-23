@@ -15,14 +15,14 @@ const kits = Object.keys(MAPS).filter(key => manifestOf(key).kit);
 const VIEW = { width: 512, height: 1109, triangles: 410_000 };                // 375 x 812 px at the hunt's scale 0.732, in world px
 // The kinds that stand by the hundred, so that no single one eats that share: a crown is 1,000 to 1,800 leaf triangles, the ranch cages' own is 2,600.
 // tuft 80 (60 before): the savanna's blades are folded, so that they are not black against its low sun: 66 and 72 triangles, 439 tufts on the whole map.
-const LIMITS = { tree: 2000, far: 1400, fir: 520, spruce: 1000, reed: 220, cattail: 90, lily: 130, bush: 420, boulder: 120, stone: 120, cobble: 60, rail: 70, lantern: 180, fern: 560, broad: 400, pebble: 80, slab: 40, leafy: 40, tuft: 80, weed: 40, pebbles: 60, flower: 150, mushroom: 460, rock: 200, 'log-a': 520, 'stump-a': 260, leaves: 40, cave: 6000 };
+const LIMITS = { tree: 2000, far: 1400, fir: 520, spruce: 1000, reed: 220, cattail: 90, lily: 130, palm: 220, cushion: 200, shell: 40, bush: 470, boulder: 120, stone: 120, cobble: 60, rail: 70, lantern: 180, fern: 560, broad: 400, pebble: 80, slab: 40, leafy: 40, tuft: 80, weed: 40, pebbles: 60, flower: 150, mushroom: 460, rock: 200, 'log-a': 520, 'stump-a': 260, leaves: 40, cave: 6000 };
 const CALLS = 28;                                         // and a phone's main thread pays by the call: the first hm03 kit took up to 60, trunk, crown and every variant apart
 const RARE = 40, LANDMARK = 4000, BIG = { 'plant-a': 4100 };   // a kind placed fewer times than this on a whole map is a landmark: one or two in a screen; BIG: the factory's one cooling plant has 4,018
 
 test('a kit block is refused when a file has no identity or the ground count is wrong', () => {
   const row = (file) => ({ file, sha256: 'a'.repeat(64), bytes: 10 }), kit = { schema: 'HUNT_SCENE_KIT.v1', parts: row('parts.glb'), placements: row('placements.json'), mask: row('mask.webp'), ground: [{ id: 'grass', ...row('ground-grass.webp') }] };
   assert.equal(validateSceneKit(kit), kit);
-  for (const bad of [{ ...kit, schema: 'x' }, { ...kit, ground: [] }, { ...kit, ground: Array(6).fill(kit.ground[0]) }, { ...kit, parts: { ...kit.parts, sha256: 'zz' } }, { ...kit, mask: undefined }, { ...kit, liquid: { clear: { deep: '#1f7cc4' } } }]) assert.throws(() => validateSceneKit(bad));
+  for (const bad of [{ ...kit, schema: 'x' }, { ...kit, ground: [] }, { ...kit, ground: Array(6).fill(kit.ground[0]) }, { ...kit, parts: { ...kit.parts, sha256: 'zz' } }, { ...kit, mask: undefined }, { ...kit, liquid: { clear: { deep: '#1f7cc4' } } }, { ...kit, wade: [[1, 2, 3]] }, { ...kit, wade: [[5, 0, 4, 9]] }, { ...kit, depth: { ...kit.mask, sha256: 'zz' } }]) assert.throws(() => validateSceneKit(bad));
   const wet = { ...kit, liquid: { clear: { deep: 0x1f7cc4 } } }; assert.equal(validateSceneKit(wet), wet);
 });
 

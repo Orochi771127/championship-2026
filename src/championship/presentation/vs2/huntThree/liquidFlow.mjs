@@ -23,6 +23,7 @@ export const LIQUID_SURFACES = Object.freeze({
 
 /**
  * current: units per second [right, down the screen]; colours are sRGB: deep, shallow, light, foam.
+ * abyss (sea, with a depth picture): the colour of the deepest water.
  * bubbles (sewage): the share of places, one every 3.4 units, where now and then a slow bubble swells and sinks back.
  */
 export const LIQUID_STYLES = Object.freeze({
@@ -44,6 +45,7 @@ export function validateLiquidLooks(looks) {
     if (!Object.hasOwn(LIQUID_STYLES, style) || !look || typeof look !== 'object') throw new Error(`HUNT_LIQUID_LOOK:${style}`);
     for (const [key, value] of Object.entries(look)) {
       const good = LOOK_COLOURS.has(key) ? Number.isInteger(value) && value >= 0 && value <= 0xffffff
+        : key === 'abyss' ? style === 'sea' && Number.isInteger(value) && value >= 0 && value <= 0xffffff
         : key === 'bubbles' ? style === 'sewage' && Number.isFinite(value) && value >= 0 && value <= 1
         : key === 'current' && Array.isArray(value) && value.length === 2 && value.every(Number.isFinite) && Math.hypot(...value) > 0.03 && Math.hypot(...value) < 0.5;
       if (!good) throw new Error(`HUNT_LIQUID_LOOK:${style}.${key}`);
@@ -224,6 +226,8 @@ uniform float uLiquidSin;
 uniform sampler2D uLiquidCreep;
 uniform sampler2D uLiquidSkin;
 uniform float uLiquidBubbles;
+uniform sampler2D uLiquidDepth;
+uniform vec3 uLiquidAbyss;
 vec2 lqTurn( vec2 p, float c, float s ) { return vec2( c * p.x - s * p.y, s * p.x + c * p.y ); }
 // A picture carried by the current v (units per second). Two copies fade in and out half a cycle apart.
 vec4 lqCarried( vec2 p, vec2 v, float size, float rate ) {
@@ -252,6 +256,23 @@ const START = `
 	vec2 v = uLiquidFlow.yz * ( 0.7 + 0.6 * wide.b ) + lqTurn( uLiquidFlow.yz, 0.0, 1.0 ) * bend.x * 2.2;
 	float shore = max( 0.0, lqShore( p + bend * 0.5 ) + ( texture2D( uLiquidNoise, p / 2.9 ).r - 0.5 ) * 0.34 );
 `;
+const sea = (deep) => `
+	float rough = lqCarried( p + bend * 2.0, v, 9.1, 0.16 ).r, lace = lqCarried( lqTurn( p, 0.8, 0.6 ) + bend, v, 3.6, 0.23 ).g;
+${deep ? `	vec2 at = vec2( p.x / 90.0, p.y * uLiquidSin / 90.0 ) + 0.5; float fall = texture2D( uLiquidDepth, at ).r, still = smoothstep( 0.05, 0.45, fall );
+	float ground = texture2D( uLiquidDepth, at + vec2( sin( t * 0.8 + p.y * 2.2 ), cos( t * 0.7 + p.x * 1.9 ) ) * 0.0007 ).g * 2.0 - 1.004;
+	body = mix( uLiquidShallow, uLiquidDeep, max( 0.55 * smoothstep( 0.3, 4.6, shore + bend.y * 1.4 ), smoothstep( 0.0, 0.5, fall ) ) );
+	body = mix( body, uLiquidAbyss, smoothstep( 0.42, 1.0, fall + bend.y * 0.10 ) );
+	body = mix( body, uLiquidShallow, 0.46 * max( ground, 0.0 ) ) * ( 1.0 + 0.62 * min( ground, 0.0 ) );`
+    : `	body = mix( uLiquidShallow, uLiquidDeep, smoothstep( 0.3, 4.6, shore + bend.y * 1.4 ) );`}
+	float swell = sin( ( p.y * 1.5 + p.x * 0.35 ) + bend.x * 9.0 - t * 0.7 + rough * 3.0 );
+	body *= 1.0 + 0.10 * swell${deep ? ' * ( 1.0 - 0.88 * still )' : ''}; body = mix( body, uLiquidLight, 0.34 * ${deep ? '( 1.0 - still ) * ' : ''}smoothstep( 0.80, 1.0, swell ) * smoothstep( 0.42, 0.62, rough ) );
+	shine = uLiquidLight * smoothstep( 0.13, 0.0, lqCarried( p + bend * 1.7, v, 6.1, 0.19 ).g ) * 0.10;
+	float near = smoothstep( 3.4, 1.0, shore ), broken = smoothstep( 0.42, 0.56, texture2D( uLiquidNoise, p / 8.9 + vec2( t * 0.006, 0.0 ) ).b ), roll = fract( shore * 0.42 + t * 0.13 + bend.x * 1.5 + rough * 0.22 );
+	float crest = smoothstep( 0.80, 0.94, roll ) * smoothstep( 1.0, 0.975, roll ), wake = smoothstep( 0.30, 0.0, roll ) * smoothstep( 0.0, 0.03, roll );
+	float foam = near * broken * ( crest * smoothstep( 0.30, 0.52, rough + near * 0.14 ) * 0.9 + wake * smoothstep( 0.17, 0.04, lace ) * 0.8 );
+	float reach = 0.34 + 0.24 * sin( t * 0.62 + wide.r * 17.0 + p.x * 0.12 );
+	foam = max( foam, smoothstep( reach, reach - 0.10, shore ) * ( 0.55 + 0.45 * smoothstep( 0.25, 0.05, lace ) ) );
+	body = mix( body, uLiquidFoam, clamp( foam, 0.0, 1.0 ) * 0.92 );`;
 const STYLE = {
   // Net of light on the bed, two sizes against each other; a thin line of foam breathes at the edge.
   clear: `
@@ -263,18 +284,10 @@ const STYLE = {
 	float rim = 0.20 + 0.10 * sin( t * 0.9 + wide.r * 14.0 );
 	body = mix( body, uLiquidFoam, 0.75 * smoothstep( 0.09, 0.03, abs( shore - rim ) ) + 0.35 * smoothstep( rim, 0.0, shore ) );`,
   // Swell far out; near the land each wave stands up, breaks, runs up the shore and leaves lace behind.
-  sea: `
-	float rough = lqCarried( p + bend * 2.0, v, 9.1, 0.16 ).r, lace = lqCarried( lqTurn( p, 0.8, 0.6 ) + bend, v, 3.6, 0.23 ).g;
-	body = mix( uLiquidShallow, uLiquidDeep, smoothstep( 0.3, 4.6, shore + bend.y * 1.4 ) );
-	float swell = sin( ( p.y * 1.5 + p.x * 0.35 ) + bend.x * 9.0 - t * 0.7 + rough * 3.0 );
-	body *= 1.0 + 0.10 * swell; body = mix( body, uLiquidLight, 0.34 * smoothstep( 0.80, 1.0, swell ) * smoothstep( 0.42, 0.62, rough ) );
-	shine = uLiquidLight * smoothstep( 0.13, 0.0, lqCarried( p + bend * 1.7, v, 6.1, 0.19 ).g ) * 0.10;
-	float near = smoothstep( 3.4, 1.0, shore ), broken = smoothstep( 0.42, 0.56, texture2D( uLiquidNoise, p / 8.9 + vec2( t * 0.006, 0.0 ) ).b ), roll = fract( shore * 0.42 + t * 0.13 + bend.x * 1.5 + rough * 0.22 );
-	float crest = smoothstep( 0.80, 0.94, roll ) * smoothstep( 1.0, 0.975, roll ), wake = smoothstep( 0.30, 0.0, roll ) * smoothstep( 0.0, 0.03, roll );
-	float foam = near * broken * ( crest * smoothstep( 0.30, 0.52, rough + near * 0.14 ) * 0.9 + wake * smoothstep( 0.17, 0.04, lace ) * 0.8 );
-	float reach = 0.34 + 0.24 * sin( t * 0.62 + wide.r * 17.0 + p.x * 0.12 );
-	foam = max( foam, smoothstep( reach, reach - 0.10, shore ) * ( 0.55 + 0.45 * smoothstep( 0.25, 0.05, lace ) ) );
-	body = mix( body, uLiquidFoam, clamp( foam, 0.0, 1.0 ) * 0.92 );`,
+  sea: sea(false),
+  // The same sea over a drawn floor (kit.depth): red = how deep, green = what lies on the ground (over one half light, under it dark).
+  // The deep is still and blue, its waves all but gone, and the ground shows through a little and sways.
+  deepSea: sea(true),
   // Slow dark swirls, a skin of duckweed that drifts, bubbles that rise and burst.
   swamp: `
 	float swirl = lqCarried( p + ( vec2( lqCarried( p, v, 8.3, 0.06 ).r, wide.b ) - 0.5 ) * 4.4, v, 6.7, 0.08 ).r;
@@ -361,7 +374,7 @@ export function patchLiquidShader(shader, uniforms, style, { part = false } = {}
 const NONE = Object.freeze({ count: 0, update() {}, dispose() {}, diagnostics: () => ({ materials: 0, patched: 0, skipped: 0, moving: false }) });
 
 /** surfaces: extra { material, style } rows, such as the lava of the manifest; looks: the map's own colours per style. */
-export function createHuntLiquidFlow({ THREE, root, map, mapKey, fieldId = '', surfaces = [], looks = null, doc = globalThis.document }) {
+export function createHuntLiquidFlow({ THREE, root, map, mapKey, fieldId = '', surfaces = [], looks = null, depth = null, doc = globalThis.document }) {
   if (!root || !map) return NONE;
   const own = validateLiquidLooks(looks);
   const rows = new Map([LIQUID_SURFACES[mapKey], ...surfaces].filter(Boolean).map(row => [row.material, row])), found = new Map();
@@ -393,12 +406,13 @@ export function createHuntLiquidFlow({ THREE, root, map, mapKey, fieldId = '', s
       uLiquidNoise: { value: noise }, uLiquidShore: { value: shore }, uLiquidToMap: { value: toMap }, uLiquidSin: { value: map.s },
       uLiquidFlow: { value: new THREE.Vector4(0, current[0], current[1], light) },
       ...(style === 'sewage' ? { uLiquidCreep: { value: creep }, uLiquidSkin: { value: skin }, uLiquidBubbles: { value: 0 } } : {}),
+      ...(style === 'sea' && depth ? { uLiquidDepth: { value: depth }, uLiquidAbyss: colour(look.abyss ?? look.deep) } : {}),
       uLiquidDeep: colour(look.deep), uLiquidShallow: colour(look.shallow), uLiquidLight: colour(look.light), uLiquidFoam: colour(look.foam)
     };
     const before = { onBeforeCompile: material.onBeforeCompile, customProgramCacheKey: material.customProgramCacheKey, flow: uniforms.uLiquidFlow.value };
     restore.push(() => { material.onBeforeCompile = before.onBeforeCompile; material.customProgramCacheKey = before.customProgramCacheKey; material.needsUpdate = true; });
-    material.onBeforeCompile = (shader, renderer) => { before.onBeforeCompile?.call(material, shader, renderer); if (patchLiquidShader(shader, uniforms, style, { part: Boolean(tone) })) patched++; else skipped++; };
-    material.customProgramCacheKey = () => `hunt-liquid-${style}${tone ? '-part' : ''}:${before.customProgramCacheKey?.call(material) ?? ''}`;
+    material.onBeforeCompile = (shader, renderer) => { before.onBeforeCompile?.call(material, shader, renderer); if (patchLiquidShader(shader, uniforms, style === 'sea' && depth ? 'deepSea' : style, { part: Boolean(tone) })) patched++; else skipped++; };
+    material.customProgramCacheKey = () => `hunt-liquid-${style}${style === 'sea' && depth ? '-deep' : ''}${tone ? '-part' : ''}:${before.customProgramCacheKey?.call(material) ?? ''}`;
     material.needsUpdate = true;
     Object.assign(found.get(material), { flow: uniforms.uLiquidFlow.value, bubbles: uniforms.uLiquidBubbles ?? null, share: look.bubbles ?? 0 });
   }

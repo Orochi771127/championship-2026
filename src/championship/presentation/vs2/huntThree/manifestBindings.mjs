@@ -96,11 +96,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm06": {
-    "directory": "assets/production/hunt/hm06-three-v4d-20261126/",
+    "directory": "assets/production/hunt/hm06-three-v5-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "228c1a37309b65e58447383176d02b54becdbcc949a2a310bca15310a7826bec",
-      "bytes": 718
+      "sha256": "3ce68f3ff17b67a27818bf3a5230c44f3e60b8db8033dc59e47aa85b330c861f",
+      "bytes": 1688
     },
     "fields": [
       "field_hm06_01",
