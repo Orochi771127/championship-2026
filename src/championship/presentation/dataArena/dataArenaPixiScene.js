@@ -2,7 +2,7 @@ import { brawlerHitShake } from '../../modes/dataArena/dataArenaCombatFeel.js';
 import { drawHoneycombGuardDome } from './dataArenaPbVfxPrimitives.js';
 import { projectSpeciesLaunchPoint, projectSpeciesSalvoMuzzles } from './dataArenaLaunchAnchors.js';
 import { actionToFinish, samplePbMoveChoreography, UNLOCKED_STATIONARY_MOVES } from './dataArenaMoveChoreography.js';
-import { openMoveShows, showsOwnBody } from './dataArenaMoveVariants.js';
+import { openMoveShows, resetMoveShows, showsOwnBody } from './dataArenaMoveVariants.js';
 import { lampField, lampGesture, lampFrame, lampFlash, rescuePose, darkHit } from './dataArenaBossLamp.js';
 import { spearField, spearGesture, farHit } from './dataArenaBossSpear.js';
 // Data Arena -- the PixiJS scene on the one Championship stage.
@@ -5801,6 +5801,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       destroyGradeAuras();
       root.destroy({ children: true, texture: false, textureSource: false });
       starLights.dispose();
+      resetMoveShows(); // it asks this scene who sits where
       for (const sprite of [...pool, ...cellPool]) if (!sprite.destroyed) sprite.destroy();
       for (const entry of [...shotPool, ...enemyPool]) for (const part of Object.values(entry)) if (part?.destroy && !part.destroyed) part.destroy();
       for (const chunk of chunks) chunk.texture.destroy(true);

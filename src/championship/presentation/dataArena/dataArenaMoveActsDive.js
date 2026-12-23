@@ -10,7 +10,7 @@ const claws = (v, o, tint, scale, turn = 0, b = false) => { const at = v.by(o, 8
 
 export const DIVE_CARDS = Object.freeze({
   // 彈跳俯衝
-  "pb-027": card("rush", { rest: 0.42, packs: ["motion-ink"] }, {
+  "pb-027": card("rush", { rest: 0.42, arrive: 0.95, packs: ["motion-ink"] }, {
     // One jump out of the picture. The shadow on the foe grows.
     springhigh: {
       body(it, b) { if (b.u < 0) squash(it, 0.34 * ease(b.k)); else if (missed(it, b)) return; else if (!b.met) { const f = fall(b); trail(it, b, ease(b.wait * 1.7)); step(it, b, 46 * ease(b.wait * 1.7), 0, b.tall * mix(2.5 * ease(b.wait * 1.9), 0.25, f)); it.pose = f > 0 ? "melee" : "special"; it.phase = f > 0 ? 0.3 : 0.5; it.tilt = b.sign * 0.7 * Math.min(1, f * 4); } else home(it, b); },
@@ -32,7 +32,7 @@ export const DIVE_CARDS = Object.freeze({
   }),
 
   // 飛天俯衝
-  "pb-105": card("rush", { rest: 0.44, packs: ["motion-ink"] }, {
+  "pb-105": card("rush", { rest: 0.44, arrive: 1.1, packs: ["motion-ink"] }, {
     // Gone into the sun; only feathers come down until it does.
     sunfall: {
       body(it, b) { if (b.u < 0) squash(it, 0.3 * ease(b.k)); else if (missed(it, b)) return; else if (!b.met) { const f = clamp((b.wait - 0.84) / 0.16); trail(it, b, ease(b.wait * 1.6)); step(it, b, 46 * ease(b.wait * 1.6), 0, b.tall * mix(3 * ease(b.wait * 1.8), 0.25, f)); it.alpha = b.wait < 0.8 ? 1 - ease((b.wait - 0.2) / 0.3) : ease((b.wait - 0.8) / 0.06); it.pose = "melee"; it.phase = 0.3; it.tilt = b.sign * (f > 0 ? 1 : -0.4 * ease(b.wait * 5)); } else home(it, b); },

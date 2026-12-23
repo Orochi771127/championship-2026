@@ -223,6 +223,8 @@ check("with reduced motion, where no body acts it, a show still ends with its bl
     if (kind === "shot" || !miss && !hitTimes.length) continue;
     // What the blow leaves on the ground may stay a little; the rush itself used to stay on the body for three seconds.
     const over = miss ? move.windup + (move.distance ?? 0) / (move.speed || 1) : hitTimes.at(-1); ok(last - over < 2, `${id} ${name}${miss ? " (missed)" : ""} stays ${(last - over).toFixed(1)} s`);
+    // And it does not end before the blow falls.
+    if (kind === "rush" && !miss) { const bare = frames.filter((f) => f.released && f.time < hitTimes[0] && !f.live).length * STEP; ok(bare < 0.06, `${id} ${name} shows nothing for ${bare.toFixed(2)} s before its blow`); }
   }
 }));
 
@@ -235,7 +237,7 @@ test("the scene tells every show who casts, so body and effect draw the same one
   assert.match(scene, /\(ghostMove \|\| pbMoveBody\(event\.moveId\) \|\| showsOwnBody\(event\.moveId\)\)\) \{/);
   // As a finishing move it leaves by the same door: pb-065 also drew its old picture for a moment.
   assert.match(scene, /event\.performance && !pbMoveBody\(event\.moveId\) && !showsOwnBody\(event\.moveId\)/);
-  assert.match(scene, /openMoveShows\(\(casterId\) => /);
+  assert.match(scene, /openMoveShows\(\(casterId\) => /); assert.match(scene, /dispose\(\) \{[\s\S]*?resetMoveShows\(\);/, "a closed scene is let go");
 });
 
 test("a body finishes its show after the arena has let go of the action", () => {
