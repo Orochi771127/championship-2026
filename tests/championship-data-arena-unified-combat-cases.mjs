@@ -1778,15 +1778,16 @@ test("phase 18 / Combat Wave 8: All 324 PB-Rank moves across 10 Canonical Elemen
   const allSkillCount = PB324_MOVES.filter((m) => !m.ultimate).length;
   const coveredSkills = [...coveredMoveIds].filter((id) => !PB324_BY_ID[id].ultimate).length;
   assert.equal(coveredSkills, allSkillCount, `all ${allSkillCount} PB-324 skills are reachable across the 10-element roster`);
-  // ...and each by a partner of its own element (review of PR 575): a borrowed copy elsewhere does not count. The fire
-  // salvo pb-326 needs a cannon and no fire partner has one.
+  // ...and each by a partner of its own element (review of PR 575): a borrowed copy elsewhere does not count.
+  // pb-025 (骨棒連打) requires a carried weapon S (Owner 2026-12-23) and no EARTH partner carries one;
+  // pb-326 (火全彈發射) requires a built-in cannon G and no FIRE partner carries one.
   const ownCovered = new Set();
   for (const pid of allPartnerIds) {
     const element = PB324_BY_ID[relayKit(pid).ultimate]?.element;   // the ultimate is always the partner's own element
     assert.ok(element, `${pid} ultimate names its element`);
     for (const mid of RELAY_LOADOUTS[pid]) if (PB324_BY_ID[mid]?.element === element) ownCovered.add(mid);
   }
-  assert.deepEqual(PB324_MOVES.filter((m) => !m.ultimate && !ownCovered.has(m.id)).map((m) => m.id), ["pb-326"]);
+  assert.deepEqual(PB324_MOVES.filter((m) => !m.ultimate && !ownCovered.has(m.id)).map((m) => m.id), ["pb-025", "pb-326"]);
 
   // 3) Every one of the 324 moves resolves cleanly through relayMove, resolveMoveSpecV2, relayMoveElement & relayEffectStyle
   for (const m of PB324_MOVES) {

@@ -39,15 +39,16 @@ test('all 232 partners carry exactly the Owner-final faction, race and element o
   assert.deepEqual(SPECIES_TAXONOMY.entries.map(e => e.speciesIndex).sort((a, b) => a - b),
     DATABASE_DISPLAY_CATALOG.entries.filter(e => e.numberingStageIndex > 0).map(e => e.speciesIndex).sort((a, b) => a - b));
   assert.deepEqual(count('faction'), {null: 27, LUMEN: 75, IRON: 68, RIFT: 62});
-  assert.deepEqual(count('element'), {METAL: 32, FIRE: 29, MOON: 29, SUN: 26, EARTH: 24, WATER: 21, WIND: 19, WOOD: 18, THUNDER: 18, ICE: 16});
+  assert.deepEqual(count('element'), {METAL: 31, FIRE: 24, MOON: 39, SUN: 28, EARTH: 16, WATER: 22, WIND: 20, WOOD: 21, THUNDER: 18, ICE: 13});
 });
 
-test('Owner decisions: ten former free partners join the three factions and 25 elements are corrected', () => {
+test('Owner decisions: ten former free partners join the three factions and visual intuition elements hold', () => {
   const moves = {GR27: 'LUMEN', GR32: 'LUMEN', UL02: 'LUMEN', UL05: 'LUMEN', GR02: 'IRON', MA60: 'IRON', UL03: 'IRON', MA04: 'RIFT', UL04: 'RIFT', UL08: 'RIFT'};
   for (const [code, faction] of Object.entries(moves)) assert.equal(byCode.get(code).faction, faction, code);
-  const fixes = {MA28: 'THUNDER', GR23: 'METAL', AW04: 'METAL', UL19: 'METAL', MA62: 'SUN', AW31: 'SUN', UL01: 'SUN', AW32: 'MOON', GR11: 'FIRE', MA19: 'FIRE', UL31: 'FIRE',
+  // 2026-10-29 fixes plus Owner 2026-12-23 visual-intuition revision (GR19 大耳仔 WIND, GR37 月亮兔 MOON, AW04 神槍鷹 WIND, AW30 青火騎 FIRE).
+  const fixes = {MA28: 'THUNDER', GR23: 'METAL', AW04: 'WIND', UL19: 'METAL', MA62: 'SUN', AW31: 'SUN', UL01: 'SUN', AW32: 'MOON', GR11: 'FIRE', MA19: 'FIRE', UL31: 'FIRE',
     MA29: 'EARTH', MA56: 'EARTH', MA08: 'WIND', AW12: 'WIND', UL15: 'WIND', UL02: 'WIND', UL03: 'WIND', GR06: 'WIND', AW35: 'WIND', MA30: 'WIND', MA68: 'WIND',
-    GR37: 'ICE', AW30: 'ICE', AW37: 'ICE'};
+    GR37: 'MOON', AW30: 'FIRE', AW37: 'ICE'};
   assert.equal(Object.keys(fixes).length, 25);
   for (const [code, element] of Object.entries(fixes)) assert.equal(byCode.get(code).element, element, code);
   // Babies keep no faction; B202 stays a dragon and the star-core bean a mechanoid (family points unchanged).
@@ -202,7 +203,7 @@ test('five locales cover every taxonomy key; Dex data names faction, race and el
   const keys = Object.keys(TAXONOMY_COPY['zh-Hant']);
   for (const locale of ['zh-Hant', 'en', 'ja', 'th', 'vi']) assert.deepEqual(Object.keys(TAXONOMY_COPY[locale]).sort(), [...keys].sort(), locale);
   const data = databaseVerifiedData(48, 'zh-Hant');
-  assert.deepEqual([data.labels.attribute, data.attributeName, data.labels.family, data.familyName, data.labels.element, data.elementName], ['陣營', '心輝', '種族', '獸族', '屬性', '土']);
+  assert.deepEqual([data.labels.attribute, data.attributeName, data.labels.family, data.familyName, data.labels.element, data.elementName], ['陣營', '心輝', '種族', '獸族', '屬性', '風']);
 });
 
 test('taxonomy emblems, chart and copy use drawn SVG only, with no emoji', () => {

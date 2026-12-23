@@ -86,9 +86,10 @@ export function campaignRivals(zone, stage) {
     for (let step = 0; step < pool.length; step++) if (!taken.includes(pool[(start + step) % pool.length])) return pool[(start + step) % pool.length];
     return pool[start % pool.length];
   };
-  const first = pick(s * 3, [info.midBoss, info.boss]);
-  const guards = [first, pick(s * 3 + 1, [first, info.midBoss, info.boss])];
-  const lead = s === 6 ? info.boss : s === 3 ? info.midBoss : pick(s * 5 + 3, guards);
+  const reserved = z === 1 && s === 1 ? [info.midBoss, info.boss, 111] : [info.midBoss, info.boss];
+  const first = pick(s * 3, reserved);
+  const guards = [first, pick(s * 3 + 1, [first, ...reserved])];
+  const lead = s === 6 ? info.boss : s === 3 ? info.midBoss : (z === 1 && s === 1 ? 111 : pick(s * 5 + 3, guards));
   return deepFreeze([...guards, lead].map((index, order) => {
     const boss = order === 2 && (s === 3 || s === 6);
     const kit = kitFor(index);

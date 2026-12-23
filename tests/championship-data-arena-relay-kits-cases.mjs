@@ -210,13 +210,13 @@ test('moves follow the body the sprite shows (visual review, Owner 2026-12-21: �
     // A partner with a body part has a signature made with one of its parts, and equips it.
     if (parts.length && kit.signature) {
       const f = family(pb324Move(kit.signature));
-      assert.ok(parts.includes(f) || (f === 'HK' && /[HK]/.test(pb324BodyTraits(p.speciesIndex))), `${p.id} signature uses its body (${f})`);
+      assert.ok(parts.includes(f) || (f === 'HK' && /[HK]/.test(pb324BodyTraits(p.speciesIndex))) || (f === 'DC' && /[DC]/.test(pb324BodyTraits(p.speciesIndex))), `${p.id} signature uses its body (${f})`);
       assert.ok(kit.moves.slice(0, 3).includes(kit.signature), `${p.id} equips its signature`);
     }
     // The part the review named first leads, whenever a move for it exists in any element.
     const lead = pb324BodyLead(p.speciesIndex);
     const sigFamily = kit.signature ? family(pb324Move(kit.signature)) : null;
-    if (lead && kit.signature) assert.ok(sigFamily === lead || (sigFamily === 'HK' && 'HK'.includes(lead)), `${p.id} signature uses its lead part ${lead}`);
+    if (lead && kit.signature) assert.ok(sigFamily === lead || (sigFamily === 'HK' && 'HK'.includes(lead)) || (sigFamily === 'DC' && 'DC'.includes(lead)), `${p.id} signature uses its lead part ${lead}`);
     // A partner with wings, a cannon, a weapon, a horn or a beak shows one of them (its own element's first, so 女武神
     // swings her sword of light before she borrows a wind wing move); fists, tails and the like come after.
     if (['P', 'W', 'G', 'S', 'H', 'K'].includes(parts[0])) assert.ok(['P', 'W', 'G', 'S', 'H', 'K', 'HK'].includes(sigFamily), `${p.id} shows a telling part`);
