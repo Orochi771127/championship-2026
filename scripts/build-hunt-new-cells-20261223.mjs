@@ -1,5 +1,5 @@
 // Maps whose walk cells change with their new model (Owner 2026-12-23): hm16 灼熱沙漠 with five cave mouths instead of two,
-// hm11 下水道路 with cut corners and a fourth door. Rewrites their fields in the expansion catalog; every other field stays byte for byte.
+// hm10 杜比工廠 with its four bridges open over the whole deck, hm11 下水道路 with cut corners and a fourth door. Rewrites their fields in the expansion catalog; every other field stays byte for byte.
 //
 // node scripts/build-hunt-new-cells-20261223.mjs [--check] [hm16 ...]
 //
@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import { createNativeHuntEnvironment } from '../src/championship/hunt/capture/nativeHuntSceneSources.js';
 
-const MAPS = { hm16: { fields: ['field_hm16_01', 'field_hm16_02'], fleeToEdges: true }, hm11: { fields: ['field_hm11_01'] } }, TERRAIN = { '.': 0, '#': 1, '~': 2 };
+const MAPS = { hm16: { fields: ['field_hm16_01', 'field_hm16_02'], fleeToEdges: true }, hm10: { fields: ['field_hm10_01'] }, hm11: { fields: ['field_hm11_01'] } }, TERRAIN = { '.': 0, '#': 1, '~': 2 };
 const planFile = map => `scripts/data/hunt-${map}-grid-20261223.json`;
 const CHECK = process.argv.includes('--check'), CATALOG = 'src/data/championship/catalogs/hunt-art-expansions-20261023.json', asked = process.argv.slice(2).filter(a => MAPS[a]);
 const text = fs.readFileSync(CATALOG, 'utf8'), catalog = JSON.parse(text), N = 180, CORE = 128;
@@ -51,12 +51,13 @@ for (const map of asked.length ? asked : Object.keys(MAPS).filter(m => fs.exists
     const { width, height, wrap, base, adaptation } = data;
     catalog.environments[id] = { width, height, wrap, base, terrainRuns: runs(want.flat()), directionRuns: runs(ids), directionPalette: palette, caveGroups: plan.caveGroups, ...(fleeToEdges ? { fleeToEdges } : {}), adaptation };
     const env = createNativeHuntEnvironment(catalog.environments[id]);
-    // Every open cell can be reached, and every cave from it.
-    const seen = new Uint8Array(N * N), queue = [want.flat().findIndex(v => v !== 1)]; seen[queue[0]] = 1;
-    for (let q = 0; q < queue.length; q++) { const i = queue[q], x = i % N, y = (i - x) / N; for (const [u, v] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (!env.isBlocked(u, v) && !seen[v * N + u]) { seen[v * N + u] = 1; queue.push(v * N + u); } }
-    const open = want.flat().filter(v => v !== 1).length; if (queue.length !== open) throw Error(`ISLAND ${id} ${open - queue.length} cells`);
-    for (const c of caves) for (const [x, y] of [...c.anchorTiles, c.mouthTile]) if (!seen[y * N + x]) throw Error(`CAVE_UNREACHED ${c.id}`);
-    report[id] = { open, changedCells: want.flat().filter((v, i) => v !== terrain[i]).length, steered, caves: caves.length };
+    // No open ground is cut off that was not cut off before (hm10 always had yards of its own), and every cave can be reached from its mouth.
+    const area = blocked => { const of = new Int16Array(N * N).fill(-1); let n = 0; for (let s = 0; s < N * N; s++) { if (of[s] >= 0 || blocked(s % N, Math.floor(s / N))) continue; const queue = [s]; of[s] = n;
+      for (let q = 0; q < queue.length; q++) { const i = queue[q], x = i % N, y = (i - x) / N; for (const [u, v] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (u >= 0 && v >= 0 && u < N && v < N && !blocked(u, v) && of[v * N + u] < 0) { of[v * N + u] = n; queue.push(v * N + u); } } n++; } return { of, n }; };
+    const before = area((x, y) => terrain[y * N + x] === 1), after = area((x, y) => env.isBlocked(x, y)), open = want.flat().filter(v => v !== 1).length;
+    if (after.n > before.n) throw Error(`ISLAND ${id} ${before.n} areas before, ${after.n} now`);
+    for (const c of caves) for (const [x, y] of c.anchorTiles) if (after.of[y * N + x] < 0 || after.of[y * N + x] !== after.of[c.mouthTile[1] * N + c.mouthTile[0]]) throw Error(`CAVE_UNREACHED ${c.id}`);
+    report[id] = { open, changedCells: want.flat().filter((v, i) => v !== terrain[i]).length, steered, areas: after.n, caves: caves.length };
   }
 }
 const out = JSON.stringify(catalog) + (text.endsWith('\n') ? '\n' : '');

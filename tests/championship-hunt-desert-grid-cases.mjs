@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 import expansions from '../src/data/championship/catalogs/hunt-art-expansions-20261023.json' with { type: 'json' };
 import plan from '../scripts/data/hunt-hm16-grid-20261223.json' with { type: 'json' };
+import factory from '../scripts/data/hunt-hm10-grid-20261223.json' with { type: 'json' };
 import { createNativeHuntEnvironment } from '../src/championship/hunt/capture/nativeHuntSceneSources.js';
 import { huntEscapeFlow } from '../src/championship/hunt/capture/huntPathSteering.js';
 
@@ -24,4 +25,14 @@ test('the mouths lie apart: no two within 40 tiles, and every open cell has a wa
   const env = createNativeHuntEnvironment(expansions.environments.field_hm16_01), flow = huntEscapeFlow(env); assert.equal(flow.goalKind, 'CAVE_AND_EDGE');
   for (let y = 0; y < 180; y++) for (let x = 0; x < 180; x++) if (!env.isBlocked(x, y)) assert.ok(Number.isFinite(flow.distanceAt(x, y)), `${x},${y}`);
   for (const c of caves) for (let y = c.anchorTiles[0][1]; y <= c.mouthTile[1]; y++) for (const [x] of c.anchorTiles) assert.equal(env.isBlocked(x, y), false, `${c.id}: the way in at ${x},${y}`);
+});
+
+// hm10 杜比工廠 (Owner 2026-12-23): the four bridges can be walked, over the whole deck and onto the ground at both ends.
+test('the factory: every deck tile is open and dry, its ends lead on, and only those tiles are new', () => {
+  const env = createNativeHuntEnvironment(expansions.environments.field_hm10_01), flow = huntEscapeFlow(env); assert.equal(factory.newOpen.length, 148);
+  for (let y = 0; y < 180; y++) for (let x = 0; x < 180; x++) assert.equal(env.isBlocked(x, y), factory.rows[y][x] === '#', `${x},${y}`);
+  for (const [x0, y0, x1, y1, ends] of [[115, 61, 127, 63, [[114, 62], [128, 62]]], [115, 115, 127, 117, [[114, 116], [128, 116]]], [29, 91, 46, 93, [[28, 92]]], [81, 73, 86, 87, [[83, 72]]]]) {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { assert.equal(env.readTerrain(x, y), 0, `deck ${x},${y}`); assert.ok(Number.isFinite(flow.distanceAt(x, y)), `a wild at ${x},${y} knows a way out`); }
+    for (const [x, y] of ends) assert.equal(env.isBlocked(x, y), false, `the bridge leads on at ${x},${y}`);
+  }
 });

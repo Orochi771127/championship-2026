@@ -13,6 +13,7 @@ import { ORIGINAL_HUNT_FIELD_BINDINGS } from '../src/championship/gate/originalH
 import { createNativeHuntEnvironment } from '../src/championship/hunt/capture/nativeHuntSceneSources.js';
 import expansions from '../src/data/championship/catalogs/hunt-art-expansions-20261023.json' with { type: 'json' };
 import scene from '../src/data/championship/catalogs/hunt-scene.r1.json' with { type: 'json' };
+import factoryPlan from '../scripts/data/hunt-hm10-grid-20261223.json' with { type: 'json' };
 import propBlocks from '../scripts/data/hunt-extension-prop-blocks-20261126.json' with { type: 'json' };
 
 const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
@@ -88,13 +89,15 @@ test('the hunt canvas reports whether Three is drawing, so a silent 2D fallback 
 
 test('every expanded field keeps its original 128 grid, and the four new maps expand both day and night', () => {
   // (hm01's 2026-10-19 redesign opened a few old-edge wall tiles, so this holds for the four only.)
+  // Owner 2026-12-23: hm10's four bridges are open; every other tile must still be the original one.
+  const opened = { field_hm10_01: new Set(factoryPlan.newOpen.map(([x, y]) => `${x},${y}`)) };
   for (const fieldId of ['field_hm10_01', 'field_hm11_01', 'field_hm13_01', 'field_hm13_02', 'field_hm14_01', 'field_hm14_02']) {
     const data = expansions.environments[fieldId];
     assert.ok(data, fieldId);
     const expanded = createNativeHuntEnvironment(data), original = createNativeHuntEnvironment(scene.environments[fieldId]);
     assert.equal(expanded.width, 180, fieldId); assert.equal(expanded.height, 180, fieldId);
     for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++)
-      assert.equal(expanded.readTerrain(x, y), original.readTerrain(x, y), `${fieldId} terrain ${x},${y}`);
+      assert.equal(expanded.readTerrain(x, y), opened[fieldId]?.has(`${x},${y}`) ? 0 : original.readTerrain(x, y), `${fieldId} terrain ${x},${y}`);
   }
 });
 
