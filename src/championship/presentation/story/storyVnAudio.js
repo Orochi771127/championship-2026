@@ -1,6 +1,6 @@
-// Story mode sound cues (OWNER_APPROVED_ADAPTATION 2026-11-11). Synthesized on
-// the spot by the ceremony synth (ceremony/ceremonyAudio.js): oscillators and a
-// short noise burst, no audio file. They play through the product audio bus's
+// Story mode sound cues (OWNER_APPROVED_ADAPTATION 2026-11-11). Recordings
+// from the sample bank's "story" group, with the ceremony synth
+// (ceremony/ceremonyAudio.js) as the stand-in. They play through the product audio bus's
 // sfx output, so mute, master and sfx volume apply; a cue that cannot play is
 // silent, and nothing waits on a sound.
 
@@ -58,7 +58,8 @@ export function createStorySound({ doc, music, cue, output = ceremonyAudioOutput
     if (!out || disposed || doc.hidden) return;
     const id = serial, asked = Date.now();
     const start = () => {
-      const voice = playGameSfxSample("opening", key, out, { ...options, lazyLoad: false,
+      // The scenes set these levels against the first recordings; the r3 ones are 2 dB louder.
+      const voice = playGameSfxSample("opening", key, out, { ...options, gain: (options.gain ?? 0.85) * 0.8, lazyLoad: false,
         onStop: () => voices.delete(voice) });
       track(voice);
       if (voice && key.startsWith("crowd-")) crowd = voice;

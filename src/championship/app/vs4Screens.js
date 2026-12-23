@@ -294,7 +294,9 @@ export function createShopView({ root, source, onGachaOpen = null }) {
     if (lastBuy.record === record && now - lastBuy.at < 220) return;
     lastBuy = { at: now, record };
     if(selectedRow.supplement){
+      const price=selectedRow.unitPriceBits;
       const receipt=source.intents.buySupply(record);
+      arcadeFx(buy,receipt.ok?"purchase":"denied",receipt.ok?`-${price}`:undefined);
       status.textContent=receipt.ok?uiText("已購買「{item}」，持有 {owned}/{max}。",{item:uiText(record),owned:receipt.owned,max:SUPPLY_STACK_MAX}):uiText(receipt.reason);
       return;
     }

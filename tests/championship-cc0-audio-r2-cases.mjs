@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { createHash } from "node:crypto";
-import {
+import { UI_PREWARM_KEYS,
   GAME_SFX_LOAD_CONCURRENCY,
+  GAME_SFX_R3_TAKES,
   GAME_SFX_SAMPLE_PATHS,
   GAME_SFX_STOP_FADE_SECONDS,
   createGameSfxSampleBank,
@@ -11,7 +12,7 @@ import {
 } from "../src/championship/presentation/gameSfxSampleBank.js";
 import { createHuntSoundObserver } from "../src/championship/presentation/vs2/createHuntFieldPixiPresentation.js";
 import { outputPeakCurve } from "../src/championship/presentation/audioBus.js";
-import { ArcadeSound } from "../src/championship/app/ui/arcadeFx.js";
+import { ArcadeSound, installArcadeFx } from "../src/championship/app/ui/arcadeFx.js";
 import { playCeremonyCue } from "../src/championship/presentation/ceremony/ceremonyAudio.js";
 import { createHighlightAudio } from "../src/championship/presentation/highlight/highlightAudio.js";
 import { playStoryVnCue } from "../src/championship/presentation/story/storyVnAudio.js";
@@ -155,8 +156,10 @@ test("all 109 CC0 r2 WAV files are 24 kHz mono 16-bit PCM matching manifests and
     assert.equal(wav.sampleFrames, sound.sampleFrames, sound.src);
     const digest = sha256(bytes);
     assert.equal(digest, sound.sha256, sound.src);
-    assert.equal(allowByPath.get(sound.src), digest, `allowlist ${sound.src}`);
-    assert.equal(playtestByPath.get(sound.src), digest, `web-build-inputs ${sound.src}`);
+    // The r3 set replaced these two folders: their files stay in the repository and are not published.
+    const published = /original-game-sfx-r2\/(?:ui|ceremony-story)\//.test(sound.src) ? undefined : digest;
+    assert.equal(allowByPath.get(sound.src), published, `allowlist ${sound.src}`);
+    assert.equal(playtestByPath.get(sound.src), published, `web-build-inputs ${sound.src}`);
   }
   // Zero legacy ROM battle-audio-v1 WAV entries remain in public allowlist or web inputs.
   const oldPrefix = "assets/production/internal-faithful-baseline/battle-audio-v1/";
@@ -333,6 +336,19 @@ test("hunt cues follow rendered transitions, not button presses, redraws or part
   frame(15, [], { rope: { wildId: "a" } });
   frame(16, [], { rope: { wildId: "a" } });
   assert.deepEqual(played, ["hunt-prime", "blocked", "bait", "arm", "detonate", "arm", "detonate", "trap", "lasso", "pull"]);
+  // The drawn circle does not say whom it holds; a wire sounds when it is stretched and when somebody runs into it.
+  played.length = 0;
+  const wire = (state, remaining, hit = false) => ({ kind: "WIRE", state, remaining, hit });
+  frame(17, [], { closure: { serial: 3, caught: null } });
+  frame(18, [], { closure: { serial: 3, caught: null } });
+  frame(19, [wire(3, null)]);
+  frame(20, [wire(5, 600)]);
+  frame(21, [wire(5, 590)]);
+  frame(22, [wire(5, 580, true)]);
+  frame(23, [wire(5, 579, true)]);
+  frame(24, [wire(5, 400), wire(5, 600)]);
+  frame(25, []);
+  assert.deepEqual(played, ["lasso", "arm", "struck", "arm"]);
 });
 
 test("final peak protection keeps quiet audio linear and bounds both polarities", () => {
@@ -529,18 +545,43 @@ test("silent SFX cannot duck the music bus", () => {
   assert.equal(events.ramps.length,0);
 });
 
-test("cached rare capsule rattles on both visual cycles and ratchet tails stay short", () => {
-  const {context,output,events}=makeMockAudioContext(),sound=new ArcadeSound(()=>output);
-  setGameSfxBuffer(context,"ui","gachaRattle",{duration:0.38});
-  setGameSfxBuffer(context,"ui","gachaRatchet",{duration:0.28});
-  sound.play("gachaRattle",2);
-  assert.deepEqual(events.bufferSources.map(x=>x.startedAt),[2,2.38]);
-  assert.deepEqual(events.bufferSources.map(x => x.destination.gain.value), [0.25, 0.25]);
-  sound.play("gachaRatchet",0.15);
-  assert.ok(Math.abs(events.bufferSources.at(-1).stoppedAt-2.204)<1e-5);
+test("a rare capsule shudders twice under a rising light, the crank ends on its peg, a top prize opens louder", () => {
+  const listeners = {}, played = [];
+  const doc = { documentElement: { dataset: {} }, addEventListener(type, fn) { listeners[type] = fn; }, removeEventListener() {} };
+  installArcadeFx({ doc, sound: { play: (...cue) => { played.push(cue); return true; } }, juice: { dispose() {} } });
+  const fx = (kind, detail) => { played.length = 0; listeners["cm-fx"]({ target: null, detail: { kind, ...detail } }); return played.map(([cue, at]) => typeof at === "number" ? [cue, at] : [cue]); };
+  assert.deepEqual(fx("gacha-rattle", { count: 1 }), [["gachaRattle"]]);
+  assert.deepEqual(fx("gacha-rattle", { count: 2 }), [["gachaRattle"], ["gachaRattle", 0.38], ["gachaRise"]]);
+  assert.deepEqual(fx("gacha-crank", { ticks: [0, 100, 600] }), [["gachaRatchet", 0], ["gachaRatchet", 0.1], ["gachaRatchet", 0.6], ["gachaClunk", 0.645]]);
+  for (const [rarity, open, card] of [["R", "gachaCrack", 1], ["SR", "gachaCrack", 1], ["SSR", "gachaJackpot", 2], ["UR", "gachaJackpot", 2]]) {
+    assert.deepEqual(fx("gacha-crack", { rarity }), [[open]]);
+    assert.equal(fx("gacha-card", { rarity }).length, card, rarity);
+  }
+  // The rising danger and a curse are no longer the refused key's buzz.
+  assert.deepEqual([...fx("world-danger"), ...fx("world-curse"), ...fx("notice")], [["danger"], ["curse"], ["notice"]]);
+  const { context, output, events } = makeMockAudioContext(), sound = new ArcadeSound(() => output);
+  setGameSfxBuffer(context, "ui", "gachaRattle", { duration: 0.38 });
+  sound.play("gachaRattle"); sound.play("gachaRattle", 0.38);
+  assert.deepEqual(events.bufferSources.map(x => x.startedAt), [2, 2.38]);
 });
 
-test("ten-card pulls and battle cut-ins leave headroom for music without lowering other cues", () => {
+test("the synthesized stand-ins keep the timing of the recordings, and a rope that snaps still shakes the view", async () => {
+  // Nothing is loaded and nothing can be: the voices answer. Two shudders of four knocks, 380 ms apart.
+  const { context, output } = makeMockAudioContext(), sound = new ArcadeSound(() => output), at = [];
+  const create = context.createOscillator;
+  context.createOscillator = () => { const voice = create.call(context), start = voice.start; voice.start = when => { at.push(+(when - context.currentTime).toFixed(3)); start?.call(voice, when); }; return voice; };
+  sound.play("gachaRattle"); sound.play("gachaRattle", 0.38);
+  assert.deepEqual(at, [0, 0.095, 0.19, 0.285, 0.38, 0.475, 0.57, 0.665]);
+  for (const key of ["hit", "damage", "danger", "burst", "curse"]) assert.ok(UI_PREWARM_KEYS.includes(key), `${key}: the world map strikes without warning`);
+  const listeners = {}, shaken = [];
+  const doc = { documentElement: { dataset: {} }, addEventListener(type, fn) { listeners[type] = fn; }, removeEventListener() {} };
+  installArcadeFx({ doc, sound: { play: () => true, out: () => null }, juice: { shake: (...args) => shaken.push(args), dispose() {} } });
+  listeners["cm-fx"]({ target: "view", detail: { kind: "snapped" } });
+  listeners["cm-fx"]({ target: "view", detail: { kind: "lasso" } });
+  assert.deepEqual(shaken, [["view", 8, 300]]);
+});
+
+test("sounds that pile up are lowered, single ones keep the loudness of their recording", () => {
   const { context, output, events } = makeMockAudioContext();
   const sound = new ArcadeSound(() => output);
   for (const key of ["gachaCard", "gachaDrop", "tap"]) setGameSfxBuffer(context, "ui", key, { duration: 0.3 });
@@ -554,23 +595,217 @@ test("ten-card pulls and battle cut-ins leave headroom for music without lowerin
   playCeremonyCue("cutin", output);
   playCeremonyCue("evolve", output);
   const gains = events.bufferSources.map(source => source.destination.gain.value);
-  assert.deepEqual(gains, [...Array(10).fill(0.18), 0.175, 0.64, 0.35, 0.725]);
+  assert.deepEqual(gains, [...Array(10).fill(0.6), 0.4, 1, 0.8, 1]);
 });
 
-test("field foley has nineteen separate, hash-pinned mono recordings and three different cocoon stages", () => {
-  const manifest = readJson("assets/production/original-field-sfx-r1/manifest.json");
-  const routes = GAME_SFX_SAMPLE_PATHS;
-  const knownPacks = new Set(manifest.sourcePacks.filter(pack=>pack.license==="CC0-1.0").map(pack=>pack.pack));
-  assert.equal(manifest.sounds.length, 19);
-  assert.equal(new Set(manifest.sounds.map(s=>s.sha256)).size, 19);
-  for (const e of manifest.sounds) {
-    const bytes=fs.readFileSync(e.src);
-    assert.equal(sha256(bytes), e.sha256);
-    assert.deepEqual(parseWavHeader(bytes),{ channels:1, sampleRate:24000, bitsPerSample:16, sampleFrames:e.sampleFrames });
-    assert.equal(routes.ranch[e.id] ?? routes.hunt[e.id] ?? routes.ceremony[e.id], e.src);
-    assert.ok(e.sources.every(s=>knownPacks.has(s.pack) && /^[a-f0-9]{64}$/.test(s.sha256)));
+const R3 = readJson("assets/production/original-game-sfx-r3/manifest.json");
+
+test("layered r3 sounds: every route has its takes on disk, pinned, from CC0 packs, and more than one source", () => {
+  const packs = new Set(R3.sourcePacks.filter(pack => pack.license === "CC0-1.0").map(pack => pack.pack));
+  assert.equal(packs.size, R3.sourcePacks.length);
+  const listed = new Map(R3.sounds.map(sound => [sound.src, sound]));
+  assert.equal(new Set(R3.sounds.map(sound => sound.sha256)).size, R3.sounds.length, "no take is a copy of another");
+  const lists = [readJson("docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json").files,
+    readJson("docs/contracts/championship/WEB_BUILD_INPUTS.v1.json").publicPlaytest.files].map(rows => new Map(rows.map(row => [row.path, row.sha256])));
+  let takes = 0;
+  for (const [folder, names] of Object.entries(GAME_SFX_R3_TAKES)) for (const [name, count] of Object.entries(names)) {
+    for (let i = 0; i < count; i += 1) {
+      const src = `assets/production/original-game-sfx-r3/${folder}/${name}_${"abcd"[i]}.mp3`, sound = listed.get(src);
+      assert.ok(sound, src);
+      const bytes = fs.readFileSync(src);
+      assert.equal(sha256(bytes), sound.sha256, src);
+      assert.equal(bytes.length, sound.bytes);
+      for (const list of lists) assert.equal(list.get(src), sound.sha256, `published ${src}`);
+      assert.ok(sound.sources.length >= 1 && sound.sources.every(s => packs.has(s.pack) && /^[a-f0-9]{64}$/.test(s.sha256)), src);
+      takes += 1;
+    }
   }
-  assert.equal(new Set(["cocoonCrack","cocoonSpread","cocoonShatter"].map(k=>routes.ceremony[k])).size,3);
+  assert.equal(takes, R3.sounds.length, "nothing is published that the game cannot play");
+  for (const [group, table] of Object.entries(GAME_SFX_SAMPLE_PATHS)) if (group !== "arena") {
+    for (const [key, src] of Object.entries(table)) assert.ok(listed.has(src), `${group}/${key}`);
+  }
+  assert.equal(new Set(["cocoonCrack", "cocoonSpread", "cocoonShatter"].map(key => GAME_SFX_SAMPLE_PATHS.ceremony[key])).size, 3);
+  // One crank tooth is shorter than the gap to the next.
+  assert.ok(R3.sounds.filter(sound => sound.id === "gacha/ratchet").every(sound => sound.sampleFrames / sound.sampleRate < 0.1));
+});
+
+function takesBank({ random = Math.random, cacheBytes, wait = 0, mock = makeMockAudioContext(), seconds = 0.4, lead = 0 } = {}) {
+  const asked = [];
+  mock.context.decodeAudioData = async () => {
+    const length = Math.round(48000 * seconds), data = new Float32Array(length).fill(0.5);
+    data.fill(0, 0, Math.round(48000 * lead));
+    return { numberOfChannels: 2, length, sampleRate: 48000, duration: seconds, getChannelData: () => data };
+  };
+  const bank = createGameSfxSampleBank({ random, cacheBytes, baseUrl: () => PUBLIC_PLAYTEST_HTML, fetchImpl: () => async url => {
+    asked.push(new URL(url).pathname.split("/").at(-1));
+    if (wait) await new Promise(done => setTimeout(done, wait));
+    return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) };
+  } });
+  return { bank, asked, ...mock };
+}
+const settle = () => new Promise(done => setTimeout(done, 5));
+
+test("a repeated sound changes its take: one more file per play, never the same take twice in a row", async () => {
+  const { bank, asked, output, events } = takesBank();
+  await bank.primeGroup("ui", output, { keys: ["tap"] });
+  assert.deepEqual(asked, ["tap_a.mp3"], "a screen costs one file per sound");
+  bank.play("ui", "tap", output); await settle();
+  bank.play("ui", "tap", output); await settle();
+  assert.deepEqual(asked, ["tap_a.mp3", "tap_b.mp3", "tap_c.mp3"]);
+  events.bufferSources.length = 0;
+  for (let i = 0; i < 40; i += 1) bank.play("ui", "tap", output);
+  const heard = events.bufferSources.map(source => source.buffer);
+  assert.equal(new Set(heard).size, 3);
+  for (let i = 1; i < heard.length; i += 1) assert.notEqual(heard[i], heard[i - 1]);
+});
+
+test("decoder silence is skipped, a soft beginning is not", async () => {
+  for (const [lead, offset] of [[0.03, 0.029], [0, undefined], [0.2, undefined]]) {
+    const rig = takesBank({ lead });
+    await rig.bank.primeSample("ui", "levelup", rig.output);
+    const create = rig.context.createBufferSource; let from;
+    rig.context.createBufferSource = () => { const source = create(); const start = source.start; source.start = (when, at) => { from = at; start.call(source, when); }; return source; };
+    rig.bank.play("ui", "levelup", rig.output);
+    if (offset === undefined) assert.equal(from, undefined);
+    else assert.ok(Math.abs(from - offset) < 1e-6);
+  }
+});
+
+test("the first press waits a moment for its file and then lets it go", async () => {
+  const rig = takesBank({ wait: 5 });
+  assert.ok(rig.bank.play("ui", "tap", rig.output, { late: true }), "no stand-in voice while the file is on its way");
+  assert.equal(rig.events.bufferSources.length, 0);
+  await new Promise(done => setTimeout(done, 25));
+  assert.equal(rig.events.bufferSources.length, 1);
+  const slow = takesBank({ wait: 5 }); slow.bank.play("ui", "tap", slow.output, { late: true });
+  slow.context.currentTime += 0.5; await new Promise(done => setTimeout(done, 25));
+  assert.equal(slow.events.bufferSources.length, 0, "never after its moment");
+  const left = takesBank({ wait: 5 }); left.bank.play("ui", "tap", left.output, { late: true }).stop();
+  await new Promise(done => setTimeout(done, 25));
+  assert.equal(left.events.bufferSources.length, 0);
+});
+
+test("a quick series has all its takes before it starts", async () => {
+  const { bank, asked, output } = takesBank();
+  await bank.primeGroup("ui", output, { keys: ["gachaRatchet"], everyTake: true });
+  assert.deepEqual(asked, ["ratchet_a.mp3", "ratchet_b.mp3", "ratchet_c.mp3", "ratchet_d.mp3"]);
+  await bank.primeGroup("ui", output, { keys: ["gachaRatchet"], everyTake: true });
+  assert.equal(asked.length, 4, "a second visit asks for nothing");
+});
+
+test("a window closed by its own key is heard once, closed by other means too", () => {
+  const listeners = {}, played = [];
+  const doc = { documentElement: { dataset: {} }, addEventListener(type, fn) { listeners[type] = fn; }, removeEventListener() {} };
+  installArcadeFx({ doc, sound: { play: (cue) => { played.push(cue); return true; } }, juice: { dispose() {} } });
+  const key = { dataset: {}, textContent: "", getAttribute: () => null, matches: selector => selector.includes(".cm-vs2-shop__close"),
+    closest(selector) { return selector.includes(".cm-vs2-action") ? this : null; } };
+  const close = () => listeners["cm-fx"]({ target: null, detail: { kind: "close" } });
+  listeners.pointerdown({ target: key }); close();
+  assert.deepEqual(played, ["back"]);
+  close();
+  assert.deepEqual(played, ["back", "back"], "Escape or a tap beside the window");
+  listeners.click({ detail: 0, target: key }); close();
+  assert.equal(played.length, 3, "Enter on the key");
+});
+
+test("the press that unlocks the page's sound is heard once it runs, a slow unlock is not", async () => {
+  for (const [wait, heard] of [[0, 1], [350, 0]]) {
+    const { context, output, events } = makeMockAudioContext();
+    context.state = "suspended";
+    context.resume = () => new Promise(done => setTimeout(() => { context.state = "running"; done(); }, wait));
+    const sound = new ArcadeSound(() => output);
+    setGameSfxBuffer(context, "ui", "tap", { duration: 0.1 });
+    assert.equal(sound.play("tap"), false);
+    sound.wake("tap");
+    await new Promise(done => setTimeout(done, wait + 20));
+    assert.equal(events.bufferSources.length, heard);
+  }
+});
+
+test("the decoded cache has a ceiling, drops what was unused for longest, and a new visit loads it again", async () => {
+  // 0.4 s of 48 kHz stereo is 153,600 bytes: room for three.
+  const { bank, asked, output, context } = takesBank({ cacheBytes: 500_000 });
+  for (const key of ["gate", "capture", "reward"]) await bank.primeSample("ceremony", key, output);
+  bank.play("ceremony", "gate", output);
+  await bank.primeSample("ceremony", "medal", output);
+  assert.deepEqual(["gate", "capture", "reward", "medal"].map(key => Boolean(bank.getBuffer(context, "ceremony", key))), [true, false, true, true]);
+  asked.length = 0;
+  await bank.primeGroup("ceremony", output, { keys: ["gate", "capture"] });
+  assert.deepEqual(asked, ["capture_a.mp3"]);
+});
+
+test("a gun is heard when its shot lands, and what it strikes answers", () => {
+  const played = [], observe = createHuntSoundObserver(cue => played.push(cue));
+  const shot = (remaining, hit) => ({ kind: "SHOT_IMPACT", remaining, hit });
+  let frame = 0, ticks = 1;
+  const heard = (...objects) => { played.length = 0; observe({ frame: frame += ticks, objects }); return played.slice(); };
+  heard();
+  assert.deepEqual(heard(shot(8, false)), ["shot"]);
+  assert.deepEqual(heard(shot(7, false)), [], "the same shot, one tick later");
+  assert.deepEqual(heard(shot(3, false), shot(8, true)), ["shot", "struck"], "a fast gun");
+  assert.deepEqual(heard(shot(3, true), shot(8, false)), [], "painted in the middle of a tick, before the count went down");
+  assert.deepEqual(heard(shot(2, true)), []);
+  assert.deepEqual(heard(shot(1, true), shot(8, false)), ["shot"], "an older hit still on screen");
+  assert.deepEqual(heard(), []);
+  assert.deepEqual(heard(shot(8, false), shot(8, true), shot(8, false)), ["shot", "struck"], "one blast, several pellets");
+  ticks = 6;
+  assert.deepEqual(heard(shot(8, true)), ["shot", "struck"], "ten pictures a second: a new impact where the last one stood");
+  assert.deepEqual(heard(shot(2, true)), []);
+});
+
+test("a recording that misses its moment hands over to the stand-in voice, once", async () => {
+  const wait = ms => new Promise(done => setTimeout(done, ms));
+  let missed = 0, stopped = 0, started = [];
+  const options = { late: true, onMiss: () => { missed += 1; }, onStop: () => { stopped += 1; }, onStart: ms => started.push(ms) };
+  const slow = takesBank({ wait: 260 });
+  slow.bank.play("ceremony", "medal", slow.output, options);
+  await wait(200); assert.deepEqual([missed, stopped, started.length], [1, 1, 0], "answered before the file came");
+  await wait(120); assert.deepEqual([missed, slow.events.bufferSources.length], [1, 0]);
+  const quick = takesBank({ wait: 5 });
+  quick.bank.play("ceremony", "medal", quick.output, options);
+  await wait(200); assert.deepEqual([missed, started], [1, [400]], "the length of the recording, not of the wait");
+  const left = takesBank({ wait: 260 });
+  left.bank.play("ceremony", "medal", left.output, options).stop();
+  await wait(200); assert.deepEqual([missed, stopped], [1, 2], "a sound taken back has no stand-in");
+  // A file that fails at once leaves the teeth of the crank where they were asked for.
+  const failing = makeMockAudioContext(), waits = [];
+  const broken = createGameSfxSampleBank({ baseUrl: () => PUBLIC_PLAYTEST_HTML, fetchImpl: () => async () => ({ ok: false }) });
+  for (const delay of [0, 0.06, 0.38]) broken.play("ui", "gachaRatchet", failing.output, { late: true, delay, onMiss: seconds => waits.push(seconds) });
+  await wait(20); assert.deepEqual(waits, [0, 0.06, 0.38]);
+});
+
+test("a big moment lowers the music for as long as its late recording really plays", async () => {
+  const { context } = makeMockAudioContext(), ducks = [];
+  const output = { context, destination: { connect() {} }, duckMusic: options => { ducks.push(options.seconds); return () => {}; } };
+  const kept = { fetch: globalThis.fetch, location: globalThis.location };
+  let answer = 5;
+  globalThis.fetch = async () => { await new Promise(done => setTimeout(done, answer)); return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) }; };
+  Object.defineProperty(globalThis, "location", { value: { href: PUBLIC_PLAYTEST_HTML }, configurable: true, writable: true });
+  context.decodeAudioData = async () => ({ duration: 2.7, length: 10, sampleRate: 48000, numberOfChannels: 1, getChannelData: () => new Float32Array(10).fill(1) });
+  try {
+    assert.ok(playCeremonyCue("medal", output)); assert.deepEqual(ducks, [], "nothing is heard yet");
+    await new Promise(done => setTimeout(done, 60)); assert.deepEqual(ducks, [2.7]);
+  } finally {
+    globalThis.fetch = kept.fetch;
+    Object.defineProperty(globalThis, "location", { value: kept.location, configurable: true, writable: true });
+  }
+});
+
+test("a plain menu button clicks unless its own action was heard, and never inside a fight or a story", async () => {
+  const listeners = {}, played = [];
+  const doc = { documentElement: { dataset: {} }, addEventListener(type, fn) { listeners[type] = fn; }, removeEventListener() {} };
+  const sound = { played: 0, play(cue) { this.played += 1; played.push(cue); return true; } };
+  installArcadeFx({ doc, sound, juice: { dispose() {}, shake() {}, toast() {} } });
+  const button = ({ inside = null, attrs = {}, text = "", role = null } = {}) => ({ dataset: {}, disabled: false, textContent: text,
+    getAttribute: name => name === "role" ? role : attrs[name] ?? null, hasAttribute: name => name in attrs, matches: () => false,
+    closest(selector) { return selector.startsWith("button") || (inside && selector.includes(inside)) ? this : null; } });
+  const press = async (key, during) => { played.length = 0; listeners.click({ detail: 1, target: key }); during?.(); await settle(); return [...played]; };
+  assert.deepEqual(await press(button()), ["click"]);
+  assert.deepEqual(await press(button({ text: "返回" })), ["back"]);
+  assert.deepEqual(await press(button({ role: "tab" })), ["toggle"]);
+  assert.deepEqual(await press(button({ attrs: { "aria-pressed": "false" } })), ["toggle"]);
+  assert.deepEqual(await press(button(), () => sound.play("coin")), ["coin"]);
+  for (const inside of [".cm-story-vn", ".wm-hud", "[data-state='PLAY']", ".cm-opening"]) assert.deepEqual(await press(button({ inside })), [], inside);
 });
 
 test("short projectiles wind up without the beam motor, a beam fades it by the release", () => {
