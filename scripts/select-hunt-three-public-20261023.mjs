@@ -37,11 +37,13 @@ const accepted=recipe.sources.find(row=>row.role==='hunt-accepted');
 accepted.excludeFields=[...new Set([...(accepted.excludeFields??[]),...fields])].sort();
 recipe.sources=recipe.sources.filter(row=>row.role!=='hunt-three-fallback');
 recipe.sources.push({role:'hunt-three-fallback',path:fallback,sha256:hash(fallback)});
+// An old helper that nothing imports stays out: the site build bundles the modules in use and would publish this one alone, without the module it needs.
+const UNUSED='src/championship/presentation/vs2/huntThree/hm02FlatSupport.mjs';
 const selection=[
   'src/championship/app/main.js','src/championship/presentation/vs2/createHuntFieldPixiPresentation.js',
   'src/championship/presentation/publicMapRequests.js','src/championship/presentation/verifiedFetch.js','src/championship/presentation/huntMobileReadouts.js','src/data/championship/catalogs/hunt-art-expansions-20261023.json',
   'src/championship/hunt/huntDeepWater.js','src/championship/hunt/huntDeepWaterMasks.js',
-  ...fs.readdirSync('src/championship/presentation/vs2/huntThree').filter(n=>n.endsWith('.mjs')).map(n=>'src/championship/presentation/vs2/huntThree/'+n),
+  ...fs.readdirSync('src/championship/presentation/vs2/huntThree').filter(n=>n.endsWith('.mjs')).map(n=>'src/championship/presentation/vs2/huntThree/'+n).filter(file=>file!==UNUSED),
   ...Object.values(MAPS).flatMap(m=>fs.readdirSync(m.directory).map(n=>m.directory+n)),
   ...fs.readdirSync(path.dirname(fallback)).filter(n=>n!==path.basename(fallback)).map(n=>path.dirname(fallback)+'/'+n),
   'node_modules/three/examples/jsm/libs/draco/draco_wasm_wrapper.js',
@@ -59,7 +61,7 @@ selection.forEach(select);
 // A map that moved to a new folder leaves its old one, and a module that is gone leaves the lists.
 const liveFolders=new Set(Object.values(MAPS).map(m=>m.directory)),gone=file=>{
   const folder=/^assets\/production\/hunt\/hm\d\d-three-[^/]+\//.exec(file)?.[0];
-  return folder?!liveFolders.has(folder):file.startsWith('src/championship/presentation/vs2/huntThree/')&&!fs.existsSync(file);
+  return folder?!liveFolders.has(folder):file===UNUSED||file.startsWith('src/championship/presentation/vs2/huntThree/')&&!fs.existsSync(file);
 };
 for(const file of [...rows.keys()])if(gone(file))rows.delete(file);
 const mediaPins=new Map(recipe.mediaPins.map(row=>[row.path,row.sha256]));
