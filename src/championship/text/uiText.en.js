@@ -580,7 +580,7 @@ export const UI_COPY_EN = Object.freeze({
   "FIRST_STEPS_NEED_TAMER_FIVE": "Tamer Lv.5",
   "FIRST_STEPS_NEED_ZONE_TWO": "Clear Journey Zone 2",
   "FIRST_STEPS_NEED_TITLE_ENTRY": "Enter 1 Title Match",
-  "FIRST_STEPS_TRAIN_HOW": "1 battle or 5 min in a facility = 1 training session",
+  "FIRST_STEPS_TRAIN_HOW": "Tap the gear in a facility, or 1 battle = 1 training session",
   "FIRST_STEPS_UNLOCK_TITLE": "New mode open",
   "FIRST_STEPS_FEATURE_SHOP": "Shop",
   "FIRST_STEPS_FEATURE_GACHA": "Gacha",

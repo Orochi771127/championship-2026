@@ -17,7 +17,7 @@ import {findNativeRaisingFood,nativeFoodStation} from "./nativeRaisingFood.js";
 import {applyNativeFoodFrame,applyNativeMedicine} from "./nativeRaisingCare.js";
 import {createNativeTreatmentPresentation,advanceNativeTreatmentPresentation} from './nativeRaisingTreatment.js';
 import {selectNativeIdleActivity,stepNativeActivityReaction,finishNativeActivityMovement,beginNativeActivityReaction} from './nativeRaisingActivity.js';
-import {beginRanchCagePropUse,arriveAtRanchCageProp,stepRanchCagePropUse,passRanchCagePropGap,passRanchCagePropCall,ranchCagePropUseOf,projectRanchCagePropUse} from './ranchCagePropUse.js';
+import {beginRanchCagePropUse,arriveAtRanchCageProp,stepRanchCagePropUse,passRanchCagePropGap,passRanchCagePropCall,ranchCagePropUseOf,ranchCageHasProps,projectRanchCagePropUse} from './ranchCagePropUse.js';
 import {applyNativeRaisingGrowth} from './nativeRaisingGrowth.js';
 import {nativeCageConditionEffects} from './nativeRaisingOvernight.js';
 import {NATIVE_RAISING_LIFECYCLE_RULES as lifecycleRules,evaluateNativeRebirth} from './nativeRaisingLifecycle.js';
@@ -26,7 +26,7 @@ import {selectProductHatchSpecies,productLifeThreshold,evaluateProductEvolution}
 import {enterNativeRaisingSleep,exitNativeRaisingSleep,enterNativeRaisingMorning} from './nativeRaisingSleep.js';
 import {habitatMatch,TAXONOMY_HABITAT_BONUS} from '../contracts/speciesTaxonomy.js';
 import {enterNativeRaisingTraining,applyNativeCageEntryConditions,createNativeTrainingTimeline,stepNativeTrainingTimeline} from './nativeRaisingTraining.js';
-import {realtimeTrainingDue,beginRealtimeTraining,cageEntryTrains} from './productTrainingPolicy.js';
+import {realtimeTrainingDue,beginRealtimeTraining,cageEntryTrains,cageTrainsByUse,cageUseTrains} from './productTrainingPolicy.js';
 import {nativeCarryPosition,nativeCarryVelocity,nativeReleaseVelocity,stepNativeRaisingFlight,nativeLandingReaction} from './nativeRaisingCarry.js';
 import {findRanchRaisingOpenTile as findNativeRaisingOpenTile} from './nativeRaisingRanchRing.js';
 import {nativeRaisingHandAdmission,enterNativeRaisingStroke,stepNativeRaisingStroke,nativeRaisingTapWakes,enterNativeRaisingTap,selectNativeRaisingTapReaction} from './nativeRaisingHand.js';
@@ -286,7 +286,7 @@ export function releaseNativeRaisingCarry(actor,profile){
   if(!actor.badThrow)return profile;
   const p=structuredClone(profile);p.fields['01c']=Math.min(100,(p.fields['01c']|0)+1);return normalizeNativeIndividualProfile(p);
 }
-function stepCarry(actor,profile,ground,rng,season,onJoin){
+function stepCarry(actor,profile,ground,rng,season,onJoin,realtime=false){
   if(actor.state===6){const p=nativeCarryPosition(actor.carryPointer,currentHeight(actor),ground);
     // The touch camera can cross the existing periodic ground seam. Express
     // the previous sample in the same copy before the native velocity writer.
@@ -304,7 +304,7 @@ function stepCarry(actor,profile,ground,rng,season,onJoin){
   actor.cageDefinitionIndex=cage.definitionIndex;actor.cageInstanceId=cage.instanceId;actor.detached=false;
   onJoin?.();
   let p=structuredClone(profile);p.fields['014']=cage.definitionIndex;
-  p=enterNativeRaisingCage(actor,p,{previousDefinition:actor.previousCageDefinition,ground,season},rng);
+  p=enterNativeRaisingCage(actor,p,{previousDefinition:actor.previousCageDefinition,ground,season,trainingCooldown:realtime},rng);
   const f=p.fields,healthy=!['134','138','13c'].some(k=>f[k]===1)&&(f['050']|0)>Math.trunc((f['058']|0)/10);
   if(healthy&&lifecycleRules.cages[cage.definitionIndex].entryReaction===-1){
     const id=nativeLandingReaction(f['018'],actor.badThrow,actor.badThrow?0:rng.next(ranchActorChannel(0x56,actor.poolSlot)));
@@ -351,7 +351,8 @@ function stepFeeding(actor,profile,ageDelta,rng,{ground,foods,signals,actors,ran
     else {f["170"]+=ageDelta;if(f["170"]>=120){f["170"]=0;f["008"]--;}}
   }
   if(actor.state===9) {
-    if(ranchCagePropUseOf(actor)?stepRanchCagePropUse(actor,request,ground):actor.activity?stepNativeActivityReaction(actor,ground,request):--actor.reactionTicks<=0)enterIdle(actor,rng);
+    const use=ranchCagePropUseOf(actor);
+    if(use?(stepRanchCagePropUse(actor,request,ground)&&(actor.propUsed=use.called?2:1)):actor.activity?stepNativeActivityReaction(actor,ground,request):--actor.reactionTicks<=0)enterIdle(actor,rng);
     return {profile:changed?normalizeNativeIndividualProfile(next):profile,changed,hatched:false,foodChanged};
   }
   if(actor.state===13||actor.state===15){
@@ -477,9 +478,10 @@ export function enterNativeRaisingCage(actor,profile,{previousDefinition,ground,
   if(delta){p=structuredClone(p);p.fields['01c']=Math.max(0,Math.min(100,p.fields['01c']+delta));}
   if(reaction===-1)p=applyNativeCageEntryConditions(p,{definition,season,level},rng);
   const f=p.fields,healthy=!['134','138','13c'].some(k=>f[k]===1)&&(f['050']|0)>Math.trunc((f['058']|0)/10);
-  // Real-time ranch (OWNER_APPROVED_ADAPTATION 2026-11-02): entering cages trains at most once per cooldown.
-  actor.training=null;actor.trainingPending=healthy&&reaction!==-1&&previousDefinition!==definition&&(!trainingCooldown||cageEntryTrains(actor));
-  if(trainingCooldown&&previousDefinition!==definition)actor.trainingDwell=0;
+  // Real-time ranch (OWNER_APPROVED_ADAPTATION 2026-11-02, CAGE_USE_TRAINS_20261223): moving in trains nothing by
+  // itself; it makes the first use of the new cage's furniture count.
+  actor.training=null;actor.trainingPending=!(trainingCooldown&&cageTrainsByUse(definition))&&healthy&&reaction!==-1&&previousDefinition!==definition&&(!trainingCooldown||cageEntryTrains(actor));
+  if(trainingCooldown&&previousDefinition!==definition){actor.trainingDwell=0;actor.trainingWait=0;actor.trainingEntered=true;}
   if(!healthy){actor.state=f['13c']===1?18:1;actor.activity=null;request(actor,actor.state===18?15:1,true);}
   else if(previousDefinition===definition&&reaction!==-1)enterIdle(actor,rng);
   return normalizeNativeIndividualProfile(p);
@@ -553,7 +555,7 @@ function stepLifecycle(actor,profile,ageDelta,rng,feeding,context) {
     else {const delta=beginNativeActivityReaction(actor,id,feeding.ground,request);
       if(delta){const f=update();f['01c']=Math.max(0,Math.min(100,(f['01c']+delta)|0));}}
   }
-  else if(actor.state===6||actor.state===7){result=stepCarry(actor,next,feeding.ground,rng,context.season,context.onJoin);next=result.profile;
+  else if(actor.state===6||actor.state===7){result=stepCarry(actor,next,feeding.ground,rng,context.season,context.onJoin,Boolean(context.training));next=result.profile;
     if(result.landed){residents=context.getResidents?.()??residents;capacity=lifecycleRules.cages[actor.cageDefinitionIndex].capacity;
       a['40c']=residents.length;a['410']=(residents.length-capacity)>>>0;}}
   else if(actor.state===20){
@@ -627,17 +629,21 @@ function stepLifecycle(actor,profile,ageDelta,rng,feeding,context) {
     }
     if(actor.state===1){const fed=stepFeeding(actor,next,ageDelta,rng,{...feeding,fullGrowth:true});result={...fed,changed:result.changed||fed.changed};next=fed.profile;}
   } else {result=stepFeeding(actor,next,ageDelta,rng,{...feeding,fullGrowth:true});next=result.profile;}
-  // Real-time ranch (OWNER_APPROVED_ADAPTATION 2026-11-02, productTrainingPolicy.js): a partner also trains every
-  // dwell period it stays in a cage and once after a battle or hunt; any training starts the cooldown.
+  // Real-time ranch (OWNER_APPROVED_ADAPTATION 2026-11-02, productTrainingPolicy.js; CAGE_USE_TRAINS_20261223): a
+  // finished use of the cage's furniture trains when the partner's clock allows it; any training starts the cooldown.
   const policy=context.training??null;
   // Only a partner standing in a real training cage (not carried, not the waiting room) trains on the clock.
   const trainingCage=Number.isInteger(actor.cageDefinitionIndex)&&actor.cageDefinitionIndex!==35&&!actor.detached
     &&Boolean(lifecycleRules.cages[actor.cageDefinitionIndex]);
-  if(policy&&realtimeTrainingDue(actor,policy,{healthy:!['134','138','13c'].some(k=>next.fields[k]===1),trainingCage}))
-    actor.trainingPending=true;
+  const byUse=Boolean(policy)&&trainingCage&&cageTrainsByUse(actor.cageDefinitionIndex),used=actor.propUsed|0;actor.propUsed=0;
+  if(policy){
+    const healthy=!['134','138','13c'].some(k=>next.fields[k]===1);
+    if(realtimeTrainingDue(actor,policy,{healthy,trainingCage,byUse,usable:ranchCageHasProps(actor,feeding.ground),free:!actor.slow&&[1,2,3].includes(actor.state)})
+      ||(used&&byUse&&cageUseTrains(actor,policy,{called:used===2,healthy})))actor.trainingPending=true;
+  }
   if(actor.state===1&&actor.trainingPending&&(!policy||trainingCage)){
     actor.trainingPending=false;actor.state=11;
-    if(policy)beginRealtimeTraining(actor,policy);
+    if(policy)beginRealtimeTraining(actor,policy,{byUse});
     // The breeder talent 精心照料 (context.growthBonusPercent) raises stat gains on top of the habitat bonus.
     const growthPercent=Math.round((habitatMatch(next.fields['000'],actor.cageDefinitionIndex)?TAXONOMY_HABITAT_BONUS.growthPercent:100)*(100+(context.growthBonusPercent??0))/100);
     const untrained=next;

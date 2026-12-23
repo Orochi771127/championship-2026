@@ -15,6 +15,7 @@ import {createClockChannelRng} from '../src/championship/battle/battleRngChannel
 import {separateNativeRaisingGroundActors} from '../src/championship/raising/nativeGroundSpacing.js';
 import {nativeRaisingHandAdmission} from '../src/championship/raising/nativeRaisingHand.js';
 import {RANCH_CAGE_PROPS, RANCH_CAGE_PROP_ROUTINE, ranchCagePropUseOf, startRanchCagePropUse, callPartnerToCageProp} from '../src/championship/raising/ranchCagePropUse.js';
+import {REALTIME_TRAINING_POLICY} from '../src/championship/raising/productTrainingPolicy.js';
 import {isCosmeticPropsMesh} from '../src/championship/presentation/ranchPhysicalSupport.js';
 import {ranchViewProjection} from '../src/championship/presentation/ranchThreeCoordinates.js';
 import {stepBagSwing, createBagSwing, hitBagSwing, nudgeBagSwing, cagePropLights, ranchCageGlow, RANCH_BAG_SWING} from '../src/championship/presentation/ranchCageProps.js';
@@ -128,6 +129,57 @@ test('furniture is a small part of the day, and a training that is due does not 
   }
   const gym = ranch('cage:gym', 1); gym.actors[0].trainingPending = true;
   for (let frame = 0; frame < 60 * 60; frame++) { gym.step(); assert.equal(ranchCagePropUseOf(gym.actors[0]), null, 'in the gym the training goes first'); }
+});
+
+// CAGE_USE_TRAINS_20261223 (Owner 2026-12-23): the cage's training comes with a finished use of its furniture.
+test('in the real game a finished use trains: the first after moving in, a tapped one after 5 minutes, one of its own after 10', () => {
+  const minutes = 60 * 60;
+  /** Lives for some minutes; `tap(frame)` true = the player taps the bag. The frames of every training and of every finished use. */
+  function live({frames, entered = false, tap = () => false, count = 1}) {
+    const world = ranch('cage:gym', count), rng = createClockChannelRng({hour: 11, minute: 37, second: 0}), out = {trained: [], used: 0, rows: 0}, last = new Map();
+    if (entered) for (const actor of world.actors) actor.trainingEntered = true;
+    for (let frame = 1; frame <= frames; frame++) {
+      if (tap(frame)) callPartnerToCageProp('cage:gym', 'bag', {ground, actors: world.actors, request: (a, id) => { a.sequenceId = id; }});
+      for (const p of world.partners) {
+        const before = p.actor.state;
+        const result = stepNativeRaisingActor(p.actor, p.profile, {ageDelta: 0, rng, feeding: {ground, foods: [], signals: new Map(), actors: world.actors, ranchAvoidance: true},
+          lifecycle: {rank: 9, minute: 697, season: 0, training: REALTIME_TRAINING_POLICY, trainingBonus: null, capacityBonusG: 0, syncLevel: () => 0, openEvolution: null, overdrive: null,
+            growthBonusPercent: 0, onJoin: () => {}, getResidents: () => world.partners.map(q => q.profile), roster: [120], residents: world.partners.map(q => q.profile), wasteCount: 0, rottenFoodCount: 0, spawnWaste: () => false}});
+        if (result.changed) p.profile = result.profile;
+        // Kept fresh: this test is about the clock, not about tired partners.
+        p.profile = structuredClone(p.profile); Object.assign(p.profile.fields, {'050': p.profile.fields['058'], '00c': 0, '040': 0, '134': 0, '138': 0, '13c': 0});
+        const use = ranchCagePropUseOf(p.actor); if (!use && last.get(p)?.phase === 'USE') out.used++; last.set(p, use && {phase: use.phase});
+        if (p.actor.state === 11 && before !== 11) { out.trained.push(frame); out.byUse = before === 9; }
+      }
+      separateNativeRaisingGroundActors(world.actors, ground);
+    }
+    return out;
+  }
+  const alone = live({frames: 22 * minutes, entered: true});
+  assert.ok(alone.trained.length === 3 && alone.byUse, `alone: ${alone.trained}`);
+  assert.ok(alone.trained[0] < 1 * minutes, 'soon after it moved in');
+  assert.ok(alone.trained.slice(1).every((at, i) => at - alone.trained[i] >= 10 * minutes && at - alone.trained[i] < 11 * minutes), `10 minutes apart: ${alone.trained}`);
+  assert.ok(alone.used > 12, `in between it only plays: ${alone.used}`);
+  const tapped = live({frames: 11 * minutes, tap: frame => frame % 600 === 300});
+  assert.ok(tapped.trained.length === 3 && tapped.trained[0] < 1 * minutes, `tapped: ${tapped.trained}`);
+  assert.ok(tapped.trained.slice(1).every((at, i) => at - tapped.trained[i] >= 5 * minutes && at - tapped.trained[i] < 6 * minutes), `5 minutes apart: ${tapped.trained}`);
+  const waiting = live({frames: 9 * minutes});
+  assert.equal(waiting.trained.length, 0, 'a partner found in its cage waits its 10 minutes, or for the player');
+  const crowd = live({frames: 4 * minutes, entered: true, count: 4});
+  assert.equal(crowd.trained.length, 4, `four at one bag: everyone gets its first training: ${crowd.trained}`);
+});
+
+test('a tap calls the partner whose clock has run out, and counts for the one that is at the bag already', () => {
+  const world = ranch('cage:gym', 2), request = (a, id) => { a.sequenceId = id; }, context = {ground, actors: world.actors, request};
+  const bag = RANCH_CAGE_PROPS[30].find(p => p.id === 'bag'), [near, far] = world.actors.slice().sort((a, b) => {
+    const d = c => Math.hypot(c.positionQ12[0] / Q - world.origin[0] - bag.stations[0].x, c.positionQ12[1] / Q - world.origin[1] - bag.stations[0].y); return d(a) - d(b); });
+  near.trainingCooldown = 500;
+  assert.equal(callPartnerToCageProp('cage:gym', 'bag', context), far.poolSlot);
+  assert.equal(far.propUse.called, true);
+  const own = ranch('cage:gym', 1), [actor] = own.actors, there = {ground, actors: own.actors, request};
+  assert.ok(startRanchCagePropUse(actor, bag, there)); assert.equal(actor.propUse.called, false);
+  assert.equal(callPartnerToCageProp('cage:gym', 'bag', there), null, 'nobody else can come');
+  assert.equal(actor.propUse.called, true);
 });
 
 test('the bag answers a tap once the guided session is over, and its lamps cast no shade', () => {
