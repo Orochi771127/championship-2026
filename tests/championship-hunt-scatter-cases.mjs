@@ -13,15 +13,21 @@ const glb = (file) => { const b = fs.readFileSync(file); return JSON.parse(b.sub
 const recipeOf = (key) => JSON.parse(fs.readFileSync(`scripts/hunt-scatter-recipes/${key}.json`, 'utf8'));
 const remade = Object.keys(MAPS).filter(k => manifestOf(k).kit), scattered = remade.filter(k => recipeOf(k).rules.length), byHand = remade.filter(k => !recipeOf(k).rules.length);
 
+const FEET = 0.25 + 1e-6, isPlant = (kind, layer) => ['low', 'flat'].includes(layer) && !/^(rock|stone|pebble|boulder)/.test(kind);
 // A map laid out by hand has its rock and cave hills in the modelled land; its loose things keep the same promise,
 // but for a gate's frame, which stands over the way into its own cave.
 for (const key of byHand) test(`${key}: nothing tall of the hand-made layout stands on open ground`, () => {
-  const m = manifestOf(key), dir = MAPS[key].directory, doc = glb(dir + m.kit.parts.file), layer = new Map(doc.scenes[0].nodes.map(i => [doc.nodes[i].name, doc.nodes[i].extras.layer])), grid = gridOf(key), caves = recipeOf(key).caves;
+  const m = manifestOf(key), dir = MAPS[key].directory, doc = glb(dir + m.kit.parts.file), extras = new Map(doc.scenes[0].nodes.map(i => [doc.nodes[i].name, doc.nodes[i].extras])), grid = gridOf(key), caves = recipeOf(key).caves;
   assert.deepEqual(caves, (environments[`field_${key}_01`].caveGroups ?? []).flatMap(g => g.caves).map(c => ({ anchor: c.anchorTiles[0], mouthRow: c.mouthTile[1] })));
   for (const [kind, flat] of Object.entries(JSON.parse(fs.readFileSync(dir + m.kit.placements.file, 'utf8')).kinds)) for (let i = 0; i < flat.length; i += 6) {
-    const [x, y, h] = flat.slice(i, i + 6), tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
-    if (['low', 'flat'].includes(layer.get(kind)) || h >= 60 || tx < 0 || ty < 0 || tx >= N || ty >= N || grid[ty * N + tx] !== 0) continue;
-    assert.ok(caves.some(({ anchor: [cx, cy], mouthRow }) => tx >= cx - 1 && tx <= cx + 2 && ty >= cy && ty <= mouthRow + 1), `${kind} at ${tx},${ty}`);
+    const [x, y, h, , percent] = flat.slice(i, i + 6), tx = Math.floor(x / TILE), ty = Math.floor(y / TILE), e = extras.get(kind);
+    if (tx < 0 || ty < 0 || tx >= N || ty >= N || grid[ty * N + tx] === 1) continue;
+    if (h >= 60) { assert.ok(isPlant(kind, e.layer), `${kind} hangs over ${tx},${ty}`); continue; }     // a tuft on the edge of a rock
+    // Whatever is hard hides no more than the feet of the smallest partner (a quarter of a unit), whatever drawing group it belongs to.
+    const height = e.height * percent / 100, where = `${kind} at ${tx},${ty}, ${height.toFixed(2)} high`; if (height <= FEET) continue;
+    if (/^(reed|cattail)/.test(kind)) { assert.ok(grid[ty * N + tx] > 1, `${where}: reeds grow in the water`); continue; }     // soft, one walks through them
+    if (isPlant(kind, e.layer)) { assert.ok(height <= 0.45, `${where} is no higher than the ankle`); continue; }
+    assert.ok(caves.some(({ anchor: [cx, cy], mouthRow }) => tx >= cx - 1 && tx <= cx + 2 && ty >= cy && ty <= mouthRow + 1), where);
   }
 });
 
@@ -45,6 +51,11 @@ for (const key of scattered) test(`${key}: nothing tall stands on open ground, b
     }
   }
   assert.ok((tall > 1000 || recipe.land !== 'flat') && low > 1000, `${tall} tall, ${low} low`);      // with land of its own the tall things are rock and a few set pieces
+});
+
+for (const key of scattered.filter(k => recipeOf(k).swap)) test(`${key}: a landmark of the old map that must stay stands in its place`, () => {
+  const kinds = JSON.parse(fs.readFileSync(MAPS[key].directory + manifestOf(key).kit.placements.file, 'utf8')).kinds, near = (kind, [x, y]) => { const f = kinds[kind] ?? []; for (let i = 0; i < f.length; i += 6) if (Math.hypot(f[i] / TILE - x, f[i + 1] / TILE - y) < 1.5) return true; return false; };
+  for (const { tile, from, to } of recipeOf(key).swap) { assert.ok(near(to, tile), `${to} at ${tile}`); assert.ok(!near(from, tile), `${from} at ${tile}`); }
 });
 
 // An animal that flees walks from the cave's mouth tile to its end tile and is gone there. The old models hid that way

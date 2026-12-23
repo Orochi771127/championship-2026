@@ -15,7 +15,7 @@ export const MAPS=Object.freeze({
     "directory": "assets/production/hunt/hm01-three-v9-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "0445b8c7b5cb1bf7c3812bb8e32f631609c94b320c932db9cbb026424a330744",
+      "sha256": "7f21000ac15ad116ac46f084cd732eab1c570a618058ac1a29a3a8fe41a32b17",
       "bytes": 1697
     },
     "fields": [
@@ -57,7 +57,7 @@ export const MAPS=Object.freeze({
     "directory": "assets/production/hunt/hm03-three-v7-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "f870f7da6e2b60ff61f82be59ddf5bc9fa07fd64346f2843c9bf594083f231ef",
+      "sha256": "762fa457c789289ef1143cc6d53fd0c406dca4c3676965e5e9a3e67267be7f5c",
       "bytes": 1514
     },
     "fields": [
@@ -85,7 +85,7 @@ export const MAPS=Object.freeze({
     "directory": "assets/production/hunt/hm05-three-v8-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "c85f6d10778ab2100b6c9d3ffde840fc492b9ead811ca9f2b89497a057cf3c43",
+      "sha256": "bbf756ec3d974febf7c4a2edfa75e3eb9a42a3fddfef335a5e4d948d43187e8f",
       "bytes": 1458
     },
     "fields": [

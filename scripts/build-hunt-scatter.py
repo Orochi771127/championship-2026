@@ -251,6 +251,12 @@ def scatter(field, recipe, parts):
             if e['layer'] == 'tall':
                 tall.append((x, y, e['crown'] * size))
         print(f"rule {index:2d} {'/'.join(rule['kinds'])[:46]:46s} {rule['where']:6s} {count}")
+    # One thing for another in the same place, when everything is placed, so that nothing else on the map changes: a landmark of the old map that must stay.
+    for row in recipe.get('swap', []):
+        x, y = row['tile'][0] * TILE, row['tile'][1] * TILE; near = min(out.get(row['from'], []), key=lambda r: (r[0] - x) ** 2 + (r[1] - y) ** 2, default=None)
+        if near is None or math.hypot(near[0] - x, near[1] - y) > 1.5 * TILE:
+            raise SystemExit(f"swap: no {row['from']} at {row['tile']}")
+        out[row['from']].remove(near); near[4] = row.get('size', near[4]); out.setdefault(row['to'], []).append(near)
     return out, tall
 
 

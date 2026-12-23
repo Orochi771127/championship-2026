@@ -62,6 +62,7 @@
     {"kinds": ["tuft-a", "tuft-b"], "share": [3, 1], "where": "open", "groups": {"every": 5.2, "count": [2, 5], "spread": 0.6}, "size": [90, 125]},
     {"kinds": ["flower-a", "flower-b", "flower-c"], "where": "open", "groups": {"every": 13, "count": [4, 8], "spread": 0.8}, "size": [90, 115]}
   ],
+  "swap": [{"tile": [61.6, 21.3], "from": "rock-a", "to": "stump-a", "size": 112}],
   "zones": {"old": [[22, 48], [60, 50], [62, 112], [150, 120]], "fir": [[60, 6], [125, 12], [165, 40], [118, 62], [8, 8]], "birch": [[96, 148], [168, 72], [14, 80]], "fern": [[48, 148], [8, 150], [122, 96]], "amber": [[162, 102], [136, 150], [70, 176], [174, 166]]},
   "landmarks": {"gap": 15, "front": [0.5, 6], "near": {"signpost": [0, 1.6]}, "kinds": {"owl-oak": 3, "giant-log": 5, "mushring": 5, "stones": 3, "stump-house": 3, "screens": 4, "woodpile": 3, "signpost": 5}},
   "clump": 8
