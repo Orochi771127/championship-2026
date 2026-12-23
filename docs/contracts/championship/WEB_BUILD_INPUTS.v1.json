@@ -60489,7 +60489,7 @@
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "6cf7d0d6ac753a6a92ba689a56e1e6c6ec9cf9e340c8699258944edb2ab316bb"
+        "sha256": "3c7d585d412a2af947edcf9ad4b40ab8c258637f164d95b64a278fa9f4d78658"
       },
       {
         "path": "src/championship/app/founderPurchase.js",
@@ -61857,7 +61857,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaReplay.js",
-        "sha256": "d3591d3d9fba37a9e76af34d840085ed40fc29b7716e91da95a921665dc69441"
+        "sha256": "cf6168150868b53f17fdac303f769d6ee5ca71b10e0ba7b5833fa48f2fd315a6"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaRemote.js",

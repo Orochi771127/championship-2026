@@ -108,6 +108,36 @@ test("the replay shows the fight that was played, stick, control mode and all", 
   assert.ok(part(screen, "  function frameBody(ticker) {", "    const events = sim.drainEvents();").match(/record\(inp, sim\.getControlMode\(\)\)[^]*replayPlayer\.step\(sim\)/), "the screen records and plays it");
 });
 
+test("a replay of a Journey stage picks the cards that were picked, and never asks for one", () => {
+  const config = { mode: "RELAY", moveSystem: "v2", relayRules: "pb", relayFieldControls: true, relayManualBurst: true, relayBuffPicks: true, controlMode: "AUTO", partnerId: "relay-species-072", relayReserveId: "relay-species-076",
+    relayThirdId: "relay-species-081", seed: 11, relayPlayerSide: "left", aiDifficulty: "normal" };
+  const live = createDataArenaSimulation(config), tape = createRelayReplayRecorder(config), trace = [], chosen = [];
+  const shot = sim => { const { player, rivals, upgrades } = sim.getState(); return plain([player.x, player.y, player.hp, rivals[0]?.x, rivals[0]?.hp, upgrades]); };
+  const blow = (sim, i) => { if (i % 900 === 899) sim.getState().rivals[0].hp = 0; }; // the same on both sides, so that a pick comes up soon
+  for (let i = 0; i < 60 * 60 && live.getState().mode !== "ENDED"; i++) {
+    if (live.getState().mode === "LEVEL_UP") { const id = live.getState().offer.at(-1); assert.ok(live.choose(id)); tape.pick(id); chosen.push(id); }
+    blow(live, i); tape.record({}, live.getControlMode()); live.step({}); live.drainEvents(); trace.push(shot(live));
+  }
+  assert.ok(chosen.length >= 1, "a card was picked");
+  const replay = plain(tape.finalize(null)), again = createDataArenaSimulation(replay.config), player = createRelayReplayPlayer(replay);
+  let at = 0; while ((blow(again, at), player.step(again))) { again.drainEvents(); assert.deepEqual(shot(again), trace[at], `${(at / 60).toFixed(1)} s`); at++; }
+  assert.equal(at, trace.length); assert.deepEqual(replay.picks.map(one => one.id), chosen);
+  // On the screen: the panel (it turned the replay into a real fight, settled once more) stays away, and a real pick is kept.
+  const offer = part(screen, "        case \"OFFER\":", "\n"), shown = state => { let panels = 0; runInNewContext(`switch ("OFFER") {\n${offer}\n}`, { root: { dataset: { state } }, event: { options: ["patch"] }, showLevelUp() { panels++; } }); return panels; };
+  assert.deepEqual([shown("PLAY"), shown("REPLAY")], [1, 0]);
+  assert.match(part(screen, "  function showLevelUp(options) {", "      card.append("), /!sim\.choose\(id\)\) return;\s*replayRecorder\?\.pick\(id\);/);
+});
+
+test("the desktop attack key is let go wherever the mouse is by then: a swap makes the key again", () => {
+  const heard = {}, key = () => { const on = {}; return { hidden: false, append() {}, addEventListener(type, run) { on[type] = run; }, send(type, pointerId) { on[type]?.({ button: 0, pointerId, preventDefault() {} }); } }; };
+  const env = { window: { addEventListener(type, run) { heard[type] = run; } }, signal: null, releaseInputs() {}, pointer: { fire: false }, firePointer: null, hudRefs: {}, gameMode: "RELAY", padFamily: null, root: { dataset: { state: "PLAY" } }, el: () => null, t: name => name, button: key };
+  runInNewContext(part(screen, "  window.addEventListener(\"blur\", releaseInputs", "  function dropCommands()") + `\nglobalThis.bar = () => {\n${part(screen, "    hudRefs.attack = button(", "    hudRefs.guard = button(")}\n};`, env);
+  env.bar(); env.hudRefs.attack.send("pointerdown", 1); assert.equal(env.pointer.fire, true);
+  env.bar(); // the swap
+  heard.pointerup({ pointerId: 9 }); assert.equal(env.pointer.fire, true, "another finger changes nothing");
+  heard.pointerup({ pointerId: 1 }); assert.equal(env.pointer.fire, false);
+});
+
 test("the dust of a second rush is at the feet of the one who rushed", () => {
   const lines = part(read("presentation/dataArena/dataArenaPixiScene.js"), "        case \"DASH\": {", "        case \"FIRE_BURNT_OUT\":");
   for (const [x, who] of [[610, "rival"], [90, "player"]]) {

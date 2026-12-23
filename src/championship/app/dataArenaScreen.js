@@ -529,6 +529,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     tactical(t(`relay.control.${controlModePref}`), { tone: "good", key: "control-mode", ms: 1600 });
   }
   const pointer = { x: null, y: null, fire: false };
+  let firePointer = null; // the pointer that is down on the desktop attack key
   const sticks = { move: null, aim: null };
   let aimVector = { x: 1, y: 0 };
   let touchActive = coarse;
@@ -683,6 +684,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (event.code === "KeyB" && burstKeyTimer) { clearTimeout(burstKeyTimer); burstKeyTimer = null; latch.burst = true; }
   }, { signal, capture: true });
   window.addEventListener("blur", releaseInputs, { signal });
+  // The desktop attack key is made again with the bar: the finger or mouse on it is let go wherever it is by then.
+  for (const type of ["pointerup", "pointercancel"]) window.addEventListener(type, (event) => { if (event.pointerId === firePointer) { pointer.fire = false; firePointer = null; } }, { signal, capture: true });
   // Another body takes the field: what was asked of the one that leaves is dropped, the stick and the attack key stay
   // in hand. (A finger that is already down sends no second press: cleared, they stayed dead until it was lifted.)
   function dropCommands() {
@@ -1097,7 +1100,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     hudRefs.attack = button("da-chip da-chip--attack", "", () => {}, signal);
     hudRefs.attack.append(el("span", "da-attack__name", t("relay.touch.basic")), el("span", "da-attack__key", padFamily ? padPrompt("fire") : "LMB"));
     hudRefs.attack.hidden = gameMode !== "RELAY";
-    hudRefs.attack.addEventListener("pointerdown", (event) => { if (event.button !== 0 || root.dataset.state !== "PLAY") return; event.preventDefault(); pointer.fire = true; pointer.mouse = false; }, { signal });
+    hudRefs.attack.addEventListener("pointerdown", (event) => { if (event.button !== 0 || root.dataset.state !== "PLAY") return; event.preventDefault(); pointer.fire = true; pointer.mouse = false; firePointer = event.pointerId; }, { signal });
     for (const type of ["pointerup", "pointerleave", "pointercancel"]) hudRefs.attack.addEventListener(type, () => { pointer.fire = false; }, { signal });
     hudRefs.guard = button("da-chip da-chip--guard", t("relay.guard"), () => { if (root.dataset.state === "PLAY") latch.guard = true; }, signal);
     hudRefs.guard.hidden = gameMode !== "RELAY";
@@ -2220,7 +2223,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           break;
         }
         case "RIVAL_DODGE": toast(t("fct.dodge"), { x: event.x, y: event.y - 64, tone: "dodge", key: "rival-dodge", gap: 450 }); break;
-        case "OFFER": showLevelUp(event.options); break;
+        case "OFFER": if (root.dataset.state !== "REPLAY") showLevelUp(event.options); break; // a replay picks what was picked
         case "RESULT": if (root.dataset.state === "REPLAY") { replayPaused = true; if (replayPauseBtn) replayPauseBtn.textContent = t("replay.play"); } else if (onlineMatch) showOnlineResult(); else showResult(); break;
         default: break;
       }
@@ -4013,6 +4016,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const preview = previewDataArenaUpgrade(sim.getState().upgrades, id);
       const card = button(`da-card da-card--${upgrade.track.toLowerCase()}`, "", () => {
         if (root.dataset.state !== 'LEVEL' || !sim.choose(id)) return;
+        replayRecorder?.pick(id);
         for (const control of cards.children) control.disabled = true;
         audio?.play("ui");
         if (sim.getState().mode === "PLAY") { hideOverlay(); root.dataset.state = "PLAY"; }
