@@ -20,9 +20,9 @@ export const BATTLE_CAST_SHADOW=Object.freeze({colour:0x000000,opacity:0.26});
 // tint = brightness x (0.9 + 0.1 x floor / max(floor)); brightness from the floor luminance.
 const FLOOR=Object.freeze({
   field_bm01_01:[0xe9b46e,0.730], field_bm02_01:[0xa1d545,0.751], field_bm03_01:[0x6b3a2d,0.265],
-  field_bm04_01:[0xa0e1c5,0.820], field_bm05_01:[0xa4d7f0,0.808], field_bm06_01:[0xf0b566,0.737],
-  field_bm07_01:[0x5e6cbe,0.435], field_bm08_01:[0x436baf,0.406], field_bm09_01:[0xeac17d,0.772],
-  field_bm10_01:[0xf29049,0.626], field_bm11_01:[0x65cd4b,0.680]
+  field_bm04_01:[0xa0e1c5,0.820], field_bm05_01:[0xa4d7f0,0.808], field_bm06_01:[0xf0b565,0.736],
+  field_bm07_01:[0x6270c4,0.451], field_bm08_01:[0x5c80ba,0.488], field_bm09_01:[0xebc17e,0.773],
+  field_bm10_01:[0xf28f49,0.624], field_bm11_01:[0x61cc48,0.673]
 });
 export const BATTLE_AMBIENT=Object.freeze({share:0.10,minBrightness:0.90,maxBrightness:1.0});
 

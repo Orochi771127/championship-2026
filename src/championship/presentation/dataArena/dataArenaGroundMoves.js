@@ -24,6 +24,16 @@ const CRASH_KINDS = new Set(['LEAP_SLAM', 'GRAB_SLAM', 'GUARD_BREAK_SLAM', 'TELE
 const MUD = new Set(list('185 186'));
 /** Storms and whirlpools lift what lies on the ground and carry it round. */
 const LIFTS = new Set(list('004 022 096 137 140 160 222 224 240 316 318'));
+/** Heavy water: a wave, a pillar, a whirlpool. Everything else in water only wets the spot it touches. */
+const BIG_WATER = new Set(list('187 285 313 315 316'));
+/** The outline follows how the move travels (Owner 2026-12-23: 「不應該做成一個固定的形狀，而是要根據招式」). A body that lands stays round. */
+const SHAPES = Object.freeze({ MULTI_DASH: 'streak', STREAM_BEAM: 'streak', VOLLEY_BARRAGE: 'streak', HOMING_ORB: 'streak', RADIAL_SALVO: 'streak',
+  DRAG_WAVE: 'band', FLURRY_COMBO: 'slash', SHADOW_BACKSTAB: 'slash', VORTEX_PULL: 'swirl', SHOCKWAVE_RING: 'rays' });
+/** Shots whose picture swings round while the simulation flies straight: the burn follows the picture. The ray comes in `lead` rad low,
+ * meets the target, and swings on up by `sweep` rad, all within `seconds` of the shot. */
+const SWUNG = Object.freeze({ 'pb-266': { look: 'burnt', r: 15, lead: 0.62, sweep: 0.62, seconds: 0.56 } });
+/** A storm beam that is swung round tears the ground open along its way. */
+const TEARS = Object.freeze({ 'pb-140': { look: 'broken', r: 15 } });
 const QUIET_KINDS = new Set(['SELF_BUFF', 'RECOVERY_SUPPORT', 'PROTECT_COUNTER']);
 /** Lands in the air or on the body only, whatever its kind. */
 const NEVER = new Set(list('026 041 044 090 123 191 212 269 203'));
@@ -31,7 +41,8 @@ const NEVER = new Set(list('026 041 044 090 123 191 212 269 203'));
 function read(move) {
   const { id, element, archetype } = move, look = LOOK[element] ?? null;
   if (MUD.has(id)) return { hit: { look: null, r: 44, chips: 9 } };
-  if (BLASTS[id]) return { cast: { look: BLASTS[id][0], r: BLASTS[id][1], hole: 2, chips: 16 } };
+  if (TEARS[id]) return { path: TEARS[id], hit: { look: null, r: 30, chips: 4 } };
+  if (BLASTS[id]) return { cast: { look: BLASTS[id][0], r: BLASTS[id][1], ...(BLASTS[id][0] === 'broken' ? { hole: 2 } : {}), chips: 16 } };
   if (DIGS.has(id)) return { cast: { look: 'broken', r: 52, hole: 0, chips: 9 }, path: { look: 'broken', r: 26 }, hit: { look: 'broken', r: 100, hole: 1, chips: 18 } };
   if (QUAKES.has(id)) return { cast: { look: 'broken', r: 78, chips: 10 }, path: { look: 'broken', r: 32 }, hit: { look: 'broken', r: 108, hole: id === 'pb-077' ? 1 : 2, chips: 16 } };
   if (QUIET_KINDS.has(archetype) || NEVER.has(id)) return null;
@@ -50,17 +61,29 @@ function fit(move, rule) {
   const size = MOVE_FX_SIZES[move.id] ?? { reach: 0, thickness: 0, burst: 0 }, beam = move.archetype === 'STREAM_BEAM' || BEAMS_THAT_SCAR.has(move.id), dig = DIGS.has(move.id);
   // A beam runs on past its target, so its thickness says more than its reach.
   const reach = beam && size.thickness ? Math.min(size.reach || 60, Math.max(44, size.thickness * 1.8)) : size.reach;
-  const radius = { cast: dig ? 50 : QUAKES.has(move.id) ? 40 : between(Math.max(size.burst, size.reach) * 0.78, 34, 125), path: dig ? 24 : between((size.thickness || 30) * 0.45, 9, 28), hit: dig ? between(reach * 0.85, 72, 110) : between((reach || 46) * 0.78, 18, 105) };
+  const radius = { cast: dig ? 42 : QUAKES.has(move.id) ? 40 : between(Math.max(size.burst, size.reach) * 0.78, 34, 125), path: dig ? 24 : between((size.thickness || 30) * 0.45, 9, 28), hit: dig ? between(reach * 0.5, 56, 64) : between((reach || 46) * 0.78, 18, 105) };
   const out = { ...rule };
   for (const role of ['cast', 'path', 'hit']) if (rule[role]) {
     const part = rule[role], r = radius[role];
     out[role] = Object.freeze({ ...part, r, ...(part.chips ? { chips: Math.max(2, Math.round(part.chips * Math.min(1.25, Math.max(0.4, r / part.r)))) } : {}) });
   }
+  if (SWUNG[move.id]) { out.arc = Object.freeze({ ...SWUNG[move.id] }); delete out.path; out.hit = Object.freeze({ look: null, r: 30, chips: 6 }); }  // the arc runs through the target
+  if (out.cast?.look && BLASTS[move.id]) out.cast = Object.freeze({ ...out.cast, shape: 'rays' });
+  if (out.hit?.look && out.hit.hole == null && !dig && SHAPES[move.archetype]) out.hit = Object.freeze({ ...out.hit, shape: SHAPES[move.archetype] });
+  // Owner 2026-12-23: water wets the point it touches and is dry again at once; what it passes stays dry.
+  if (out.hit?.look === 'wet') {
+    const big = BIG_WATER.has(move.id);
+    delete out.path;
+    out.hit = Object.freeze({ ...out.hit, r: Math.max(16, Math.round(out.hit.r * (move.archetype === 'DRAG_WAVE' ? 0.45 : big ? 0.7 : 0.6))), life: Object.freeze(big ? { stay: 0.7, heal: 1.5 } : { stay: 0.25, heal: 0.9 }) });
+    // Where a jet comes down, wherever it is turned; and the line a wave stands on while it runs. Both dry behind it.
+    if (move.archetype === 'STREAM_BEAM') out.touch = Object.freeze({ look: 'wet', r: between((size.thickness || 30) * 0.62, 14, 34), life: Object.freeze({ stay: 0.1, heal: 0.9 }) });
+    if (move.archetype === 'DRAG_WAVE') out.wash = Object.freeze({ look: 'wet', r: Math.round(out.hit.r * 0.85), life: Object.freeze({ stay: 0.05, heal: 0.7 }) });
+  }
   return out;
 }
 
 const RULES = new Map();
-/** {cast, path, hit}, each {look, r, hole, chips} or missing; null = leaves the ground alone; undefined = not a 3v3 move. */
+/** {cast, path, hit}, each {look, r, hole, chips, shape} or missing, for water also touch / wash; null = leaves the ground alone; undefined = not a 3v3 move. */
 export function groundRuleOf(moveId) {
   if (RULES.has(moveId)) return RULES.get(moveId);
   const move = PB324_BY_ID[moveId] ?? PB324_BY_ID.get?.(moveId), found = move ? read(move) : null, rule = move ? Object.freeze(found ? fit(move, found) : { quiet: true }) : undefined;

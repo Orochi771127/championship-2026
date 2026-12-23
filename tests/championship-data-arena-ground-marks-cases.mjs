@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { createGroundMarkField, groundBlow, GROUND_BOX, GROUND_CHANNELS } from '../src/championship/presentation/dataArena/dataArenaGroundMarks.js';
+import { createDataArenaGroundMarks, createGroundMarkField, groundBlow, GROUND_BOX, GROUND_CHANNELS } from '../src/championship/presentation/dataArena/dataArenaGroundMarks.js';
 import { groundRuleOf } from '../src/championship/presentation/dataArena/dataArenaGroundMoves.js';
 import { MOVE_FX_SIZES } from '../src/championship/presentation/dataArena/dataArenaGroundSizes.js';
 import { PB324_BY_ID } from '../src/championship/modes/dataArena/dataArenaPb324Catalog.js';
 
-const at = (marks, x, y, look) => marks.data[(Math.floor((y - GROUND_BOX.y) / 16) * marks.cols + Math.floor((x - GROUND_BOX.x) / 16)) * 4 + GROUND_CHANNELS[look]];
+const at = (marks, x, y, look) => marks.data[(Math.floor((y - GROUND_BOX.y) / GROUND_BOX.height * marks.rows) * marks.cols + Math.floor((x - GROUND_BOX.x) / GROUND_BOX.width * marks.cols)) * 4 + GROUND_CHANNELS[look]];
 
 test('a blow marks the ground where it lands, stays, and heals', () => {
   const marks = createGroundMarkField();
@@ -32,9 +32,24 @@ test('fire melts ice and dries water; water puts fire out', () => {
   assert.equal(at(marks, 800, 600, 'frozen'), 0);
   assert.ok(at(marks, 800, 600, 'burnt') > 200);
   marks.add('wet', 800, 600, 90, 2);
+  marks.compose(2.4);
+  assert.ok(at(marks, 800, 600, 'wet') > 200);
   marks.compose(2.9);
   assert.equal(at(marks, 800, 600, 'burnt'), 0);
-  assert.ok(at(marks, 800, 600, 'wet') > 200);
+});
+
+test('a water move wets only the point it touches, and that is dry again within about two seconds', () => {
+  const water = [];
+  for (let i = 1; i <= 326; i++) { const id = `pb-${String(i).padStart(3, '0')}`, rule = groundRuleOf(id); if (rule?.hit?.look === 'wet') water.push([id, rule]); }
+  assert.ok(water.length >= 15);
+  for (const [id, rule] of water) {
+    assert.equal(rule.path, undefined, `${id} leaves no trail`);
+    assert.ok(rule.hit.life.stay + rule.hit.life.heal <= 2.2, id);
+    const marks = createGroundMarkField(), blow = groundBlow({ type: 'SKILL_HIT', moveId: id, x: 800, y: 600 });
+    marks.add(blow.look, blow.x, blow.y, blow.r, 0, blow.life);
+    for (let t = 0; t < 2.4; t += 0.05) marks.compose(t);
+    assert.equal(marks.count, 0, `${id} is dry again`);
+  }
 });
 
 test('a puddle keeps its mark while it lies there and turns to ice with it', () => {
@@ -116,4 +131,60 @@ test('a 3v3 field loads no picture of a state its rules never reach', () => {
   assert.doesNotMatch(sim, /heatIceAt|coolLavaAt|\.coolAt\(/);
   const art = fs.readFileSync(new URL('../src/championship/presentation/dataArena/dataArenaRelayMapArt.js', import.meta.url), 'utf8');
   assert.match(art, /\{waterMask,caustics,iceStates,lavaStates,\.\.\.ambient\}=art\.field\.ambient/);
+});
+
+/** The real view on a stand-in stage: only the marks are looked at. */
+function stage(holes = null) {
+  const sprites = [];
+  class Node { constructor(o = {}) { Object.assign(this, o); this.position = { set(x, y) { this.x = x; this.y = y; } }; this.scale = { set(k) { this.x = k; } }; this.anchor = { set() {} }; this.uniforms = Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v?.value])); } addChild() {} update() {} destroy() {} removeFromParent() {} }
+  const PIXI = { RendererType: { WEBGL: 1 }, Mesh: Node, Container: Node, Geometry: Node, Shader: Node, UniformGroup: Node, BufferImageSource: Node, Texture: Node, Rectangle: Node, Graphics: Node, Sprite: class extends Node { constructor(texture) { super(); this.texture = texture; sprites.push(this); } }, GlProgram: { from: () => ({}) } };
+  const marks = createDataArenaGroundMarks({ PIXI, renderer: { type: 1 }, layer: new Node(), front: new Node(), sheet: { source: {} }, holes, elementOf: () => null });
+  let t = 0;
+  return { marks, sprites, run(seconds, arena) { const end = t + seconds; for (; t < end; t += 1 / 60) marks.update(t, arena(t)); } };
+}
+const nobody = { player: { id: 1, x: 300, y: 650, hp: 9 }, rivals: [{ id: 2, x: 700, y: 650, hp: 9, active: true }], projectiles: [], beams: [], zones: [], puddles: [] };
+
+test('a jet that is turned while it sprays wets the arc it is swung over, and what it left is dry again', () => {
+  const { marks, run } = stage(), beam = { id: 5, moveId: 'pb-309', o: { x: 400, y: 650 }, len: 0, dirX: 1, dirY: 0 };
+  const place = a => [400 + Math.cos(a) * 320, 650 + Math.sin(a) * 320], turn = t => -0.7 + Math.max(0, t - 0.3) * 0.9;
+  run(1.8, t => { const a = turn(t); Object.assign(beam, { len: Math.min(320, t * 1600), dirX: Math.cos(a), dirY: Math.sin(a) }); return { ...nobody, beams: [beam] }; });
+  assert.equal(marks.lookAt(...place(turn(1.78))), 'wet', 'where it comes down now');
+  assert.equal(marks.lookAt(...place(turn(1.55))), 'wet', 'just left');
+  assert.equal(marks.lookAt(...place(turn(0.4))), null, 'left long ago: dry');
+  assert.equal(marks.lookAt(550, 650), null, 'nothing under the jet itself');
+});
+
+test('the sunlight cannon burns one arc round the caster, through the target and on', () => {
+  const { marks, run } = stage(), shot = { id: 9, moveId: 'pb-266', owner: 'player', vx: 920, vy: 0 };
+  run(1.4, t => ({ ...nobody, projectiles: t < 0.4 ? [Object.assign(shot, { x: 320 + t * 920, y: 650 })] : [] }));
+  assert.equal(marks.lookAt(700, 650), 'burnt');
+  const side = [-1, 1].map(s => { for (let x = 740; x > 560; x -= 6) if (marks.lookAt(x, 650 + s * 130) === 'burnt') return x; return null; });
+  assert.ok(side[0] && side[1], 'the arc goes on above and below the target');
+  assert.ok(side[0] < 712 && side[1] < 712, 'and bends back towards the caster');
+  assert.equal(marks.lookAt(500, 650), null, 'no straight line from caster to target');
+});
+
+test('a mark takes its shape from the move: long along a dash, never past the size of the blow', () => {
+  for (const [shape, along] of [['streak', true], ['band', false]]) {
+    const marks = createGroundMarkField({ instant: true });
+    marks.add('burnt', 800, 600, 80, 0, { shape, angle: 0 }); marks.compose(0.5);
+    const wide = [], high = [];
+    for (let d = -160; d <= 160; d += 6) { if (at(marks, 800 + d, 600, 'burnt') > 120) wide.push(d); if (at(marks, 800, 600 + d, 'burnt') > 120) high.push(d); }
+    const w = wide.at(-1) - wide[0], h = high.at(-1) - high[0];
+    assert.ok(along ? w > h * 1.3 : h > w * 1.1, `${shape} ${w} x ${h}`);
+    assert.ok(Math.max(w, h) <= 176, `${shape} stays within the blow`);
+  }
+  const outline = seedX => { const marks = createGroundMarkField({ instant: true }); marks.add('burnt', seedX, 600, 100, 0, { shape: 'rays' }); marks.compose(0.5); return Array.from({ length: 24 }, (_, i) => at(marks, seedX + Math.cos(i / 24 * 6.283) * 78, 600 + Math.sin(i / 24 * 6.283) * 62, 'burnt') > 120 ? 1 : 0).join(''); };
+  assert.notEqual(outline(700), outline(817), 'no two blasts look the same');
+});
+
+test('a digger leaves a hole where it goes down and where it comes up, no wider than its own body', () => {
+  const { marks, sprites, run } = stage({ texture: { width: 1536, height: 768, source: {} } });
+  run(0.1, () => nobody);
+  marks.observe({ type: 'SKILL_HIT', moveId: 'pb-054', x: 700, y: 650, actorId: 1, targetId: 2 });
+  run(0.4, () => nobody);
+  const open = sprites.filter(o => o.visible);
+  assert.equal(open.length, 1, 'the hole is there');
+  assert.ok(Number.isFinite(open[0].position.x) && open[0].position.x > 0, 'where the blow landed');
+  assert.ok(open[0].scale.x <= 0.72, `as wide as a body, not wider: ${open[0].scale.x}`);
 });
