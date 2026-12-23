@@ -25,7 +25,7 @@ const PROJECTILES = new Set(["HOMING_ORB", "VOLLEY_BARRAGE", "RADIAL_SALVO"]);
 
 const MIN_GAP = Object.freeze({
   hit: 0.05, light: 0.05, medium: 0.055, heavy: 0.065, crit: 0.085,
-  kill: 0.08, ko: 0.16, hurt: 0.08, dash: 0.075, perfect: 0.16,
+  kill: 0.08, ko: 0.16, hurt: 0.08, dash: 0.075, wing: 0.2, perfect: 0.16,
   splash: 0.12, crack: 0.1, ignite: 0.18, surge: 0.16, warn: 0.4,
   cheer: 1.2, roar: 0.7, level: 0.25, overheat: 0.4, pickup: 0.04,
   dropPick: 0.04, block: 0.08, burst: 0.16, slam: 0.2, ui: 0.045,
@@ -915,6 +915,8 @@ export function createCombatMoveAudioEngine({ bus = null, getOutput = null, meta
       const m = sampleEnd !== null ? 0.3 : 1;
       return Math.max(sampleEnd ?? t, noise(g, { bank: "pink", at: t, a: 0.008, h: 0.03, r: 0.14, peak: 0.18 * d * m, type: "bandpass", f0: 560, f1: 3100, q: 1.4, pan: p }));
     },
+    // Two soft wing strokes (a winged fighter leaving or meeting the ground): low air, no pitch.
+    wing: (g, t, d, p) => { let end = t; for (let i = 0; i < 2; i++) end = Math.max(end, noise(g, { bank: "pink", at: t + i * 0.13, a: 0.03, h: 0.02, r: 0.1, peak: (0.15 - i * 0.04) * d, type: "bandpass", f0: 240, f1: 900, q: 0.8, pan: p })); return end; },
     perfect: (g, t, d, p) => Math.max(fmTone(g, { f0: 1318.5, f1: 1975.5, modRatio: 2.0, modIndex: 240, endModIndex: 12, at: t, a: 0.003, h: 0.03, r: 0.26, peak: 0.15 * d, pan: p }), chord(g, { freqs: [1318.5, 1975.5, 2637], type: "sine", at: t + 0.03, step: 0.04, r: 0.28, peak: 0.1 * d, pan: p })),
     splash: (g, t, d, p) => elementAccent(g, t, "WATER", 1.15 * d, 0.9, p),
     crack: (g, t, d, p) => { let end = t; for (let i = 0; i < 3; i++) end = Math.max(end, noise(g, { bank: "crackle", at: t + i * 0.045, a: 0.001, h: 0.006, r: 0.045, peak: 0.2 * d, type: "highpass", f0: 3000, pan: p })); return end; },

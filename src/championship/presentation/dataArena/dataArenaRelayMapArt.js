@@ -89,7 +89,7 @@ export function mountRelayMapArt({environment,ground,objects,water,reducedMotion
     elementOf:id=>dataArenaMoveElement(id),reducedMotion,waterAt,toPicture:manifest.portrait?(x,y)=>[y-pad,1088+pad-x]:(x,y)=>[x-pad,y-pad]}):null;
   if(art.foregroundObject){objects.addChild(place(art.foregroundObject));art.foregroundObject.zIndex=Infinity;}
   let elapsed=0;
-  return {paintsIce:record?.id==='bm05',update(view){const dt=Math.max(0,view.elapsed-elapsed)*1000;elapsed=view.elapsed;if(!view.reducedMotion)art.update(dt);marks?.update(view.elapsed,view.arena);},
+  return {paintsIce:record?.id==='bm05',update(view){const dt=Math.max(0,view.elapsed-elapsed)*1000;elapsed=view.elapsed;if(!view.reducedMotion)art.update(dt);marks?.update(view.elapsed,view.arena,view.rise);},
     observe(event){marks?.observe(event);if(event.type==='ULT_CAST')art.react?.(1);else if(event.type==='SHOCKWAVE_START'||event.type==='LEAP_SLAM_HIT'||event.type==='BURROW_ERUPT')art.react?.(.55);},
     dispose(){marks?.dispose();},
     diagnostics(){return {id:manifest.id,portrait:manifest.portrait,ground:marks?.diagnostics()??null,...art.getDiagnostics()};}};

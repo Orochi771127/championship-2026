@@ -17213,6 +17213,9 @@
     "assets/production/original-move-sfx-r3/main/pb-323_c.mp3",
     "src/championship/presentation/dataArena/dataArenaMoveSounds.js",
     "src/championship/presentation/dataArena/dataArenaMoveSoundTable.js",
+    "src/championship/contracts/wingedPartners.js",
+    "src/championship/modes/dataArena/dataArenaFlight.js",
+    "src/championship/presentation/wingFlightArt.js",
     "assets/production/battle/arena-r4/bm01/base.webp",
     "assets/production/battle/arena-r4/bm01/canvas-low.webp",
     "assets/production/battle/arena-r4/bm01/canvas.webp",
@@ -61873,7 +61876,7 @@
       },
       {
         "path": "src/championship/presentation/combatMoveAudioEngine.js",
-        "sha256": "da16c2f14a5c446fe049f1b8023ec704610573bdd317894b0cd866f1c30d66be"
+        "sha256": "7e0eff6767366dd13ceb9e1ddac415b820c8f2f853f8017b5728289f8235400b"
       },
       {
         "path": "src/championship/presentation/completedOriginalUi20261007.js",
@@ -61961,7 +61964,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-        "sha256": "1db13ae0cb1fb2ee85f8e647f92467e5e62e10d4fbae0458a9d28183f45f2963"
+        "sha256": "f82ed3c5e17fc8712a5494f7c959198bb27de29a6c834b124e307cc319bb58d3"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
@@ -61973,7 +61976,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaRelayMapArt.js",
-        "sha256": "2363e91dc6a6a0e9a862256f2ab6a0d9bf98a8c416d07372f130bca3e8e1deaa"
+        "sha256": "c45ba50f79f1773f3b961ae5a725d3e3b77d4c30cc01e31c88ca2e9cca7e78dd"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaReviewedMotion.js",
@@ -62057,7 +62060,7 @@
       },
       {
         "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-        "sha256": "64e1e09ba026dcac173bf4dcfba841a46078b3281027770b6b85fb868680267d"
+        "sha256": "a008badcf309466da58b1a6b315a625e97d7908a4d63d2696baa45de4c9a500f"
       },
       {
         "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
@@ -62349,11 +62352,11 @@
       },
       {
         "path": "src/championship/presentation/reviewedCharacterAnimation.js",
-        "sha256": "2946ea165c508c0291f5eaa9c04fd005dd692a45067d5828e5949baed9a6d79a"
+        "sha256": "647b0c826d2ee3efbe71cc487d6581d5039b0abb83b90fd5ee0e9bb1ab1df216"
       },
       {
         "path": "src/championship/presentation/reviewedCharacterLoader.js",
-        "sha256": "4c2254fe66dd833c3d01e690e158717842a07628233593730c148be6d9081990"
+        "sha256": "b173a7e6bee88db09d031a503626f013d8e138492953413aad0c9d6c8dbd544e"
       },
       {
         "path": "src/championship/presentation/reviewedSelection.js",
@@ -62585,7 +62588,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/createHuntFieldPixiPresentation.js",
-        "sha256": "89ce9fd68a7955cde1a185922f4fc7e5b3140a32945a541d102bd406ecd3aa10"
+        "sha256": "64956b80222eccce8b88f10ef79f1dcd2165b6cda42f1ba6f54e3617df457283"
       },
       {
         "path": "src/championship/presentation/vs2/gateFocusTween.js",
@@ -70009,7 +70012,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaGroundMarks.js",
-        "sha256": "599eae670b44599f94fcdf84c03fd9919928a4cbf78c93644a373ec00b4061c1"
+        "sha256": "18bd9e384f07dfb448f54ec716db4daec823559ec7af1f26dca50c90a96bda0f"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaGroundMoves.js",
@@ -82710,6 +82713,18 @@
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveSoundTable.js",
         "sha256": "a604ebfcae3c6f679662d370c84eb7f880eb60cc2deb4b7d24d2056047430862"
+      },
+      {
+        "path": "src/championship/contracts/wingedPartners.js",
+        "sha256": "569d65977ac2455c160892897147ce6eb3c158f04cd86f963eeb0f8cf6d873ff"
+      },
+      {
+        "path": "src/championship/modes/dataArena/dataArenaFlight.js",
+        "sha256": "1cf485bbc0905f79ab02002c60e4d42d34164598a53115049d9dfd64e16243b5"
+      },
+      {
+        "path": "src/championship/presentation/wingFlightArt.js",
+        "sha256": "6548c06cd1fc699351833300347281be305323edb441ad0f38ab847162e9cfff"
       },
       {
         "path": "assets/production/battle/arena-r4/bm01/base.webp",

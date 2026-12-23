@@ -302,9 +302,10 @@ export function createDataArenaGroundMarks({ PIXI, renderer, layer, front, sheet
       ringLayer.ellipse(o.x, o.y, wide, wide * 0.79).stroke({ color: 0xffffff, alpha: o.alpha * (1 - t), width: o.size > 40 ? 5 - 2 * t : 3 });
     }
   }
-  /** Feet in the water leave a ring every other step. */
-  function wade(b) {
+  /** Feet in the water leave a ring every other step; a partner on the wing leaves none until it comes down. */
+  function wade(b, rise) {
     const old = wades.get(b.id);
+    if (rise > 4 && waterAt(b.x, b.y)) { wades.set(b.id, { x: Infinity, y: 0 }); return; }
     if (!waterAt(b.x, b.y) || b.air || b.airZ > 0) { wades.delete(b.id); return; }
     if (old && Math.hypot(b.x - old.x, b.y - old.y) < 34) return;
     wades.set(b.id, { x: b.x, y: b.y });
@@ -468,7 +469,7 @@ export function createDataArenaGroundMarks({ PIXI, renderer, layer, front, sheet
       if (firstOf(event, `chips-${event.type === 'CAST_RELEASE' ? 'cast' : event.hitIndex ?? 'hit'}`)) throwChips(blow.chips, blow.x, blow.y, blow.r, blow.angle, kind);
     },
     /** arena = the simulation's published state (read only). */
-    update(elapsed, arena = null) {
+    update(elapsed, arena = null, rise = null) {
       const dt = last == null ? 0 : Math.min(0.1, Math.max(0, elapsed - last));
       last = elapsed; now += dt; wait -= dt;
       if (wait <= 0) {
@@ -478,7 +479,7 @@ export function createDataArenaGroundMarks({ PIXI, renderer, layer, front, sheet
         for (const beam of arena?.beams ?? []) { const rule = beam.dead ? null : groundRuleOf(beam.moveId); if (rule?.path) scar(beam, rule.path); else if (rule?.touch) spray(beam, rule.touch); }
         for (const b of bodies) {
           if (!b || b.hp <= 0) continue;
-          if (ringLayer) wade(b);
+          if (ringLayer) wade(b, rise?.(b.id) ?? 0);
           const part = b.burrowed ? { look: 'broken', r: 27 } : b.lunge ? groundRuleOf(b.lunge.moveId)?.path : null;
           const water = !part && b.lunge ? groundRuleOf(b.lunge.moveId)?.wash : null;
           if (part) follow(`b${b.id}`, b, part, part.look === 'broken'); else if (water) wash(`b${b.id}`, b, water); else trails.delete(`b${b.id}`);

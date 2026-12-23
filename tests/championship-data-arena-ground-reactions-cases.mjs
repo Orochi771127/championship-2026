@@ -196,3 +196,15 @@ test('a digger leaves a hole where it goes down and where it comes up, no wider 
   assert.ok(Number.isFinite(open[0].position.x) && open[0].position.x > 0, 'where the blow landed');
   assert.ok(open[0].scale.x <= 0.72, `as wide as a body, not wider: ${open[0].scale.x}`);
 });
+
+test('on the lagoon a walking partner leaves rings, one on the wing leaves none and makes one when it comes down', () => {
+  class Node { constructor() { this.position = { set() {} }; this.scale = { set() {} }; this.anchor = { set() {} }; this.uniforms = {}; } addChild() {} update() {} destroy() {} removeFromParent() {} clear() {} }
+  let drawn = 0; class Graphics extends Node { ellipse() { drawn++; return this; } stroke() { return this; } }
+  const PIXI = { RendererType: { WEBGL: 1 }, Mesh: Node, Container: Node, Geometry: Node, Shader: Node, UniformGroup: Node, BufferImageSource: Node, Texture: Node, Rectangle: Node, Graphics, Sprite: Node, GlProgram: { from: () => ({}) } };
+  const marks = createDataArenaGroundMarks({ PIXI, renderer: { type: 1 }, layer: new Node(), front: new Node(), sheet: { source: {} }, holes: null, elementOf: () => null, waterAt: () => true });
+  let t = 0, x = 300;
+  const walk = (seconds, high) => { drawn = 0; for (const end = t + seconds; t < end; t += 1 / 60) { x += 3; marks.update(t, { ...nobody, player: { id: 1, x, y: 650, hp: 9 }, rivals: [] }, () => high); } return drawn; };
+  assert.ok(walk(1.5, 0) > 0, 'walking');
+  walk(1.5, 30); assert.equal(walk(1, 30), 0, 'flying');
+  assert.ok(walk(0.1, 0) > 0, 'coming down');
+});
