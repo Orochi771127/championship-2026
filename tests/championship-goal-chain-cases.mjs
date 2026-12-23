@@ -162,3 +162,18 @@ test('nothing is claimed or counted while the guided session runs',async t=>{
   assert.deepEqual(app.getFirstStepLocks(),[],'the session has its own rules');
   assert.equal(FIRST_STEP_GOALS.length,10);
 });
+
+test('chapter 1 seen on this device but not in the save: the line that shows it as done can also be claimed',async t=>{
+  const {app}=await started(t);
+  const seen={chapter1Seen:true};
+  assert.equal(app.getFirstSteps().met,false,'the save alone knows nothing of it');
+  assert.equal(app.getFirstSteps(seen).met,true);
+  assert.deepEqual(app.claimFirstStep(),{ok:false,reason:'NOT_MET'});
+  const receipt=app.claimFirstStep(seen);
+  assert.equal(receipt.ok,true);
+  assert.equal(receipt.id,'STORY_ONE');
+  assert.equal(app.getFirstSteps(seen).id,'FIRST_BATTLE');
+  const main=fs.readFileSync('src/championship/app/main.js','utf8');
+  assert.match(main,/app\.getFirstSteps\?\.\(\{ chapter1Seen: storyChapterOneSeen\(\) \}\)/);
+  assert.match(main,/app\.claimFirstStep\?\.\(\{ chapter1Seen: storyChapterOneSeen\(\) \}\)/);
+});

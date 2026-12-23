@@ -555,7 +555,7 @@ export const UI_COPY_TH = Object.freeze({
   "FIRST_STEPS_CATCH_TWO": "จับคู่หู",
   "FIRST_STEPS_GO_LABEL": "ไปยังเป้าหมายนี้",
   "FIRST_STEPS_MET": "บรรลุเป้าหมายแล้ว!",
-  "FIRST_STEPS_WELCOME_DONE": "คู่หูพร้อมแล้ว ไปสู้ศึกแรกกัน!",
+  "FIRST_STEPS_WELCOME_DONE": "คู่หูพร้อมแล้ว ไปดูบทที่ 1 กัน!",
   "FIRST_STEPS_WELCOME_LEFT": "ทำตามเป้าหมายด้านบนทีละขั้น",
   "FIRST_STEPS_CAUGHT": "{name} เข้าฟาร์มแล้ว!",
   // GOAL_CHAIN_20261211: the eight goals after the first battle, the claim key, the padlocks and the unlock card.

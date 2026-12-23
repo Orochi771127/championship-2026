@@ -555,7 +555,7 @@ export const UI_COPY_JA = Object.freeze({
   "FIRST_STEPS_CATCH_TWO": "仲間を捕まえる",
   "FIRST_STEPS_GO_LABEL": "この目標へ進む",
   "FIRST_STEPS_MET": "目標達成！",
-  "FIRST_STEPS_WELCOME_DONE": "仲間がそろった。まず初戦へ！",
+  "FIRST_STEPS_WELCOME_DONE": "仲間がそろった。まずは第1章へ！",
   "FIRST_STEPS_WELCOME_LEFT": "上の目標に沿って、一歩ずつ進もう。",
   "FIRST_STEPS_CAUGHT": "{name} が牧場に加わった！",
   // GOAL_CHAIN_20261211: the eight goals after the first battle, the claim key, the padlocks and the unlock card.

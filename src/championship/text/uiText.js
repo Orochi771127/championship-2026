@@ -560,7 +560,7 @@ export const UI_COPY = Object.freeze({
   "FIRST_STEPS_CATCH_TWO": "抓到拍檔",
   "FIRST_STEPS_GO_LABEL": "前往這個目標",
   "FIRST_STEPS_MET": "目標達成！",
-  "FIRST_STEPS_WELCOME_DONE": "拍檔到齊，先打第一場！",
+  "FIRST_STEPS_WELCOME_DONE": "拍檔到齊，先看第 1 章！",
   "FIRST_STEPS_WELCOME_LEFT": "照上面的目標，一步一步來。",
   "FIRST_STEPS_CAUGHT": "{name} 加入牧場！",
   // GOAL_CHAIN_20261211: the eight goals after the first battle, the claim key, the padlocks and the unlock card.

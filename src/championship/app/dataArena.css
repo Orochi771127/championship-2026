@@ -302,6 +302,9 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 
 @keyframes da-blink { 50% { opacity: 0.45; } }
 @keyframes da-banner { from { transform: translate(-50%, -50%) scale(1.25); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+/* The story line rests on its own top or bottom edge, so it only scales. */
+.da-banner[data-story="1"].is-showing { animation-name: da-banner-story; }
+@keyframes da-banner-story { from { transform: translateX(-50%) scale(1.12); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
 @keyframes da-toast { 0% { opacity: 0; transform: translate(-50%, -30%) scale(0.8); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } 100% { opacity: 0; transform: translate(-50%, -120%) scale(1); } }
 @keyframes da-pulse { 50% { filter: brightness(1.35); } }
 @keyframes da-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }

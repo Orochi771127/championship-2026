@@ -141,7 +141,9 @@ export function eggStepFrame(frame, actors = []) {
   if (!frame || frame.met || !Array.isArray(actors) || actors.length === 0) return frame;
   if (actors.some((actor) => !Number.isInteger(actor?.speciesIndex) || actor.speciesIndex >= 8)) return frame;
   const taps = Math.max(...actors.map((actor) => (actor.eggPhase === 1 ? EGG_TAPS : count(actor.eggTouches))));
-  return Object.freeze({ ...frame, id: "HATCH_EGG", go: "EGG", count: Math.min(taps, EGG_TAPS), target: EGG_TAPS,
+  // The main-line compass brings its own words; the egg's line has none, so its own text shows.
+  const { label, ...bare } = frame;
+  return Object.freeze({ ...bare, id: "HATCH_EGG", go: "EGG", count: Math.min(taps, EGG_TAPS), target: EGG_TAPS,
     met: false, bits: 0, unlocks: Object.freeze([]) });
 }
 

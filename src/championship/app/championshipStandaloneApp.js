@@ -2670,13 +2670,14 @@ export function createChampionshipStandaloneApp({
 
   // GOAL_CHAIN_20261211 / STORY_TIMELINE_20261223: what the goals read from the live game. Counted goals read the slice itself.
   // A chapter sealed before the count existed is read from the once-only reward ledger (story:<chapter>).
-  const firstStepFacts=()=>{
+  // `chapter1Seen` may also come from this device's own flag (main.js): the line and its claim must read the same facts.
+  const firstStepFacts=({chapter1Seen=false}={})=>{
     const claimed=gachaState().claimed;
     return {
       campaignStars:journey?.campaign?.stars??null,
       tamerLevel:talentState().level,
       storyRead:claimed.some(key=>key.startsWith('story:')),
-      chapter1Seen:claimed.includes('story:chapter1-first-rift'),
+      chapter1Seen:chapter1Seen===true||claimed.includes('story:chapter1-first-rift'),
       chapter2Seen:claimed.includes('story:vn1:c1')
     };
   };
@@ -5423,9 +5424,9 @@ export function createChampionshipStandaloneApp({
       });
     },
     /** FIRST_STEPS_20261211: the goal line's frame, or null (an older game, the guided session still on, every goal met). */
-    getFirstSteps(){
+    getFirstSteps(seen){
       if(!session||tutorialBaseline||interactiveTutorialInProgress(nativeOpening))return null;
-      return firstStepFrame(firstSteps,firstStepFacts());
+      return firstStepFrame(firstSteps,firstStepFacts(seen));
     },
     /** STORY_TIMELINE_20261223: true once a new-game player has claimed all onboarding goals (enables main-line compass). */
     isFirstStepsCompleted(){
@@ -5436,10 +5437,10 @@ export function createChampionshipStandaloneApp({
      * GOAL_CHAIN_20261211: claim the goal in play. Its Bits and the modes it opens land in one save; the
      * receipt says what was paid, what opened and what the line asks next.
      */
-    claimFirstStep(){
+    claimFirstStep(seen){
       if(!session||tutorialBaseline||interactiveTutorialInProgress(nativeOpening)||battleTransactionActive||huntCommitActive)
         return Object.freeze({ok:false,reason:'UNAVAILABLE'});
-      const claim=claimFirstStep(firstSteps,firstStepFacts());
+      const claim=claimFirstStep(firstSteps,firstStepFacts(seen));
       if(!claim)return Object.freeze({ok:false,reason:'NOT_MET'});
       // Speculative wallet: the live Shop changes only once the save holds.
       const candidate=createShopRuntime({snapshot:requireShop().toSave(),allowRepeatedCages:playtestPolicy?.enabled===true,
@@ -5457,7 +5458,7 @@ export function createChampionshipStandaloneApp({
       publishScreens();
       if(claim.goal.id==='FIRST_BATTLE')notifyMilestone({type:'core_loop_complete',hasCapture:(raising.collection?.length??0)>0,hasHatch:(creature?.nativeProfile?.fields?.['000']??0)>=8});
       return Object.freeze({ok:true,id:claim.goal.id,index:claim.state.index-1,bits,unlocks:claim.goal.unlocks,
-        next:firstStepFrame(firstSteps,firstStepFacts())});
+        next:firstStepFrame(firstSteps,firstStepFacts(seen))});
     },
     /** Null when `feature` is open, else the goal that opens it ({feature, id, index}). */
     getFirstStepLock(feature){return session?firstStepLockOf(feature):null;},

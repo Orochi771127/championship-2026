@@ -2478,14 +2478,9 @@ async function playFromJourney({ chapterId, zone, map }) {
 // Once all onboarding goals are claimed, a lightweight main-line compass continues guiding Zones 3-6 & Chapters 3-19.
 const JOURNEY_GOAL_ZONE = Object.freeze({ FIRST_BATTLE: 1, JOURNEY_1_3: 1, ZONE_ONE: 1, ZONE_TWO: 2 });
 function ranchGoalFrame() {
-  const goal = app.getFirstSteps?.() ?? null;
-  if (goal) {
-    // Sync device-only Chapter 1 flag if the save reward wasn't recorded yet.
-    if (goal.id === 'STORY_ONE' && !goal.met && storyChapterOneSeen()) {
-      return Object.freeze({ ...goal, count: goal.target, met: true });
-    }
-    return goal;
-  }
+  // Chapter 1 may be known only from this device's flag (a second new game): the claim below reads the same fact.
+  const goal = app.getFirstSteps?.({ chapter1Seen: storyChapterOneSeen() }) ?? null;
+  if (goal) return goal;
   if (!app.isFirstStepsCompleted?.()) return null;
   const next = mainLineNow().next;
   if (!next) return null;
@@ -2580,7 +2575,7 @@ const TOOLBAR_ENTRY_FEATURE = Object.freeze({ shop: 'SHOP', schedule: 'SCHEDULE'
 const FEATURE_TOOLBAR_ENTRY = Object.freeze({ SHOP: 'shop', GACHA: 'shop', CAGE_LAYOUT: 'cageEdit', LAND: 'cageEdit', STORY: 'story', ARENA: 'battle',
   TALENTS: 'tamer', SKILL_CARDS: 'battle', HUNT_MAP_2: 'hunt', WORLD_MAP: 'battle', CHAMPIONSHIP: 'battle', SCHEDULE: 'schedule' });
 function claimFirstStepFromLine(goal, element) {
-  const receipt = app.claimFirstStep?.() ?? null;
+  const receipt = app.claimFirstStep?.({ chapter1Seen: storyChapterOneSeen() }) ?? null;
   if (!receipt?.ok) { if (receipt?.reason && receipt.reason !== 'NOT_MET') requestArcadeFx(element, 'denied'); return; }
   if (receipt.bits > 0) requestArcadeFx(element, 'purchase', uiText('FIRST_STEPS_REWARD', { n: receipt.bits }));
   refreshStatusBar();
@@ -4379,8 +4374,9 @@ async function replayBossStoryFromMap(stageId) {
   };
   const [z, s] = stageId.split('-').map(Number);
   const title = journeyText('stage.title', { zone: z, stage: s, name: journeyText(`zone.${z}`) });
-  const parts = ['before', 'entrance', 'defeat', 'after'];
-  return playZoneScenes(stageId, title, parts, cast);
+  // Two scenes, as around the real fight: the name fade and the 6-6 rescue depend on which side of the win they are.
+  const opening = await playZoneScenes(stageId, title, ['before', 'entrance'], cast);
+  return opening.outcome === 'completed' ? playZoneScenes(stageId, title, ['defeat', 'after'], cast) : opening;
 }
 async function openStoryMap({ chapterId = null, source = 'menu', onClosed = null } = {}) {
   if (storyRun || storyMap?.isBusy) return false;
@@ -4451,7 +4447,7 @@ async function playZoneScenes(stageId, title, parts, params) {
       // that stage, without adding a second introduction on retries.
       beats: storyStageSequence(stageId, parts).concat(
         part === 'before' && parts.length === 1 ? storyStageScene(stageId, 'entrance') ?? [] : []),
-      afterIndex: parts.length > 1 ? storyStageScene(stageId, part).length : null,
+      afterIndex: parts.indexOf('after') > 0 ? parts.slice(0, parts.indexOf('after')).flatMap(name => storyStageScene(stageId, name)).length : null,
       afterFade: storySceneFade(stageId, 'after') };
     const result = await director.playScene(scene, { ...params, nameFade: storySceneFade(stageId, part) });
     if (result.outcome === 'invalid') console.warn('Invalid stage scene', scene.id, result.problems);

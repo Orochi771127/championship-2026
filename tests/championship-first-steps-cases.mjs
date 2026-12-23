@@ -183,6 +183,7 @@ test('while every partner is an egg the line asks for the egg: all eight eggs, d
   assert.equal(eggStepFrame(open,[{speciesIndex:3,eggTouches:0,eggPhase:1}]).count,EGG_TAPS,'hatching by itself reads as done');
   assert.deepEqual(state,createFirstSteps(),'the saved line is untouched');
   // Hatched, or somebody else has: the ordinary goal. A ranch that is not read yet changes nothing either.
+  assert.equal('label' in eggStepFrame({...open,label:'Ch. 3'},[{speciesIndex:3,eggTouches:0,eggPhase:0}]),false,'the egg keeps its own words, not the main line\'s');
   assert.equal(eggStepFrame(open,[{speciesIndex:14}]),open);
   assert.equal(eggStepFrame(open,[{speciesIndex:2,eggTouches:0},{speciesIndex:40}]),open);
   assert.equal(eggStepFrame(open,[]),open);assert.equal(eggStepFrame(open,[{creatureId:'x'}]),open);

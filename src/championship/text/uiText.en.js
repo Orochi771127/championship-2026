@@ -567,7 +567,7 @@ export const UI_COPY_EN = Object.freeze({
   "FIRST_STEPS_CATCH_TWO": "Catch partners",
   "FIRST_STEPS_GO_LABEL": "Go to this goal",
   "FIRST_STEPS_MET": "Goal met!",
-  "FIRST_STEPS_WELCOME_DONE": "Your team's ready. Time for your first battle!",
+  "FIRST_STEPS_WELCOME_DONE": "Your team's ready. Start with story chapter 1!",
   "FIRST_STEPS_WELCOME_LEFT": "Follow the goal above, one step at a time.",
   "FIRST_STEPS_CAUGHT": "{name} joined the ranch!",
   // GOAL_CHAIN_20261211: the eight goals after the first battle, the claim key, the padlocks and the unlock card.
