@@ -531,6 +531,9 @@
 /* A name waits for its breakthrough instead of standing there alone. */
 .cm-vs5-root .cm-rc__note:not(:has(.cm-sync-breakthrough:not([hidden]), .cm-sync-row__overflow:not([hidden]))) { display: none; }
 .cm-vs5-result__head { margin-top: 6px; color: #14141f; font-weight: 800; }
+/* Thai and Vietnamese column names are long: the side stands on its own line instead of breaking between letters. */
+:root:is(:lang(th), :lang(vi)) .cm-vs5-result__more .cm-vs5-result__side-title { grid-column: 1 / -1; }
+:root:is(:lang(th), :lang(vi)) .cm-vs5-result__more .cm-vs5-result__side-title + .cm-vs5-result__stat { grid-column: 2; }
 .cm-vs5-result__lines { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; color: #4a4458; font: 600 calc(13px * var(--text-scale, 1))/1.45 var(--font-ui, inherit); font-variant-numeric: tabular-nums; }
 /* A phone on its side: the bodies left, what was earned and the keys right. */
 @media (orientation: landscape) and (max-height: 520px) {
