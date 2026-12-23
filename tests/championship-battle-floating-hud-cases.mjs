@@ -71,7 +71,9 @@ test('failed-FX fallback contain-art coordinates still cover through uncondition
   assert.ok((art.x+art.width)*t.zoom+t.x>=width-1e-8);assert.ok((art.y+art.height)*t.zoom+t.y>=height-1e-8);
  }
  const source=fs.readFileSync(new URL('../src/championship/presentation/vs5/createBattleFieldPixiPresentation.js',import.meta.url),'utf8');
- assert.match(source,/const transform=fieldArt \? clampBattleCameraToMap/);
+ assert.match(source,/let transform=fieldArt \? clampBattleCameraToMap/);
+ // Only the evolution close-up moves it afterwards, over a darkened field (Owner 2026-12-24).
+ assert.equal(source.split('transform = ').length-1,1);assert.match(source,/transform = burstShowCloseUp\(transform,/);
 });
 
 test('modern floating fighter chips remain compact with thinner TP and no old full-width tracks',()=>{

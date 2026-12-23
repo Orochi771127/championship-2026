@@ -7,7 +7,7 @@
 //   - a full gauge starts the burst once per battle. A manual plan (the player's partners in an interactive
 //     battle) waits READY until the player calls it -- Owner 2026-11-08 (BURST_TRUE_FORM_20261108): never on a
 //     timer or a pinch -- or until it goes down; other plans (the AI side) go immediately. The battle holds for
-//     the wrap while a shell of hex plates wraps the 成熟期, cracks and blows apart (presentation reads
+//     the whole show while a shell of hex plates wraps the 成熟期, cracks and blows apart (presentation reads
 //     `wrapFrame`); a tier-2 form that comes through a tier-1 form (`via`) shows that form for chainFrames before
 //     the second burst. Then the combatant is its burst form for BURST_FRAMES;
 //   - the runtime turns the combatant into that species (its moves, element and HP curve, `species`), and back
@@ -28,6 +28,7 @@
 // a beta bloodline is immune to the exhaustion.
 import {BURST_RULES, BURST_BATTLE_RULES, BLOODLINE_BURST_PERKS, burstMultiplier} from '../contracts/productBurstEvolution.js';
 import {OVER_LIMIT_RULES} from '../contracts/productAwakeningOverdrive.js';
+import {burstShowFrames, burstShowBeat} from '../contracts/burstEvolutionTimeline.js';
 
 export const BATTLE_BURST_OFF = 'OFF';
 export const BATTLE_BURST_V1 = 'BURST_V1';
@@ -35,10 +36,13 @@ export const BATTLE_BURST_POLICIES = Object.freeze([BATTLE_BURST_OFF, BATTLE_BUR
 export const BATTLE_BURST_FRAMES = BURST_RULES.durationSeconds * 60;
 export const BATTLE_BURST_WEAK_FRAMES = BURST_RULES.weaknessSeconds * 60;
 export const BATTLE_BURST_GAUGE_MAX = BURST_RULES.gaugeMaximum;
-// Held battle frames for the wrap (0..41), crack (42..62) and burst flash (63..71).
+// The shell drawing's own frames: wrap (0..41), crack (42..62) and burst flash (63..71).
 export const BATTLE_BURST_WRAP_FRAMES = 72;
 // A tier-2 chain shows its tier-1 form for these frames after the first flash, then bursts again.
 export const BATTLE_BURST_CHAIN_FRAMES = BURST_BATTLE_RULES.chainFrames;
+// How long the whole battle waits for one evolution (Owner 2026-12-24: the show of the 3v3 arena here too): 4 s for I,
+// 5 s for II. The shell's frames above stay inside it at their own speed (contracts/burstEvolutionTimeline.js).
+export const battleBurstHoldFrames = (chained = false) => burstShowFrames({chained});
 // Gauge per hit: dealing a foe's whole max HP fills 150, losing one's own whole max HP fills 200.
 const DEALT_RATE = 150, TAKEN_RATE = 200;
 const pinched = (hp, maxHp) => maxHp > 0 && hp > 0 && hp * 100 < maxHp * BURST_BATTLE_RULES.pinchHpPercent;
@@ -66,7 +70,7 @@ export function createBattleBurst({policy = BATTLE_BURST_OFF, plans = []} = {}) 
       multiplier: burstMultiplier(plan.tier) + (perk.multiplierBonus ?? 0),
       burstFrames: BATTLE_BURST_FRAMES + (perk.extraSeconds ?? 0) * 60, weak: perk.noWeakness !== true,
       heal: perk.healPercent ?? 0, speed: (perk.speedPercent ?? 0) / 100, speedCarry: 0,
-      wrapFrames: BATTLE_BURST_WRAP_FRAMES + (via !== null ? BATTLE_BURST_CHAIN_FRAMES : 0),
+      wrapFrames: battleBurstHoldFrames(via !== null),
       gauge: 0, phase: 'CHARGING', start: 0, wrapFrame: 0, readyAt: 0, requested: false,
       overLimit: false, cooldownReset: false, foesDownAtStart: 0, exhausted: false};
   });
@@ -86,9 +90,12 @@ export function createBattleBurst({policy = BATTLE_BURST_OFF, plans = []} = {}) 
   function displayOf(slot) {
     const s = states[slot];
     if (!s) return null;
+    // Inside the show the new form already stands there before the battle goes on.
+    const shown = s.phase === 'WRAP' ? burstShowBeat(s.wrapFrame, {chained: s.plan.via !== null}).form : null;
+    if (shown === 'FORM') return s.plan.form;
     if (s.plan.base !== null) return s.phase === 'BURST' ? null : s.plan.base;
     // A chain shows its tier-1 form between the two flashes.
-    if (s.phase === 'WRAP' && s.plan.via !== null && s.wrapFrame >= BATTLE_BURST_WRAP_FRAMES - 9) return s.plan.via;
+    if (shown === 'VIA') return s.plan.via;
     return s.phase === 'BURST' ? s.plan.form : null;
   }
   const charge = (slot, amount) => {

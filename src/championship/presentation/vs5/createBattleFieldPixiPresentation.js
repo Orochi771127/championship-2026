@@ -70,6 +70,8 @@ import {createBattleFxLayer, battleFxStasisTint} from '../battleFx/battleFxLayer
 import {createRemadeEffectArt} from '../vfx/remadeEffectCells.js';
 import {createBattleHitFeel} from '../battleFx/battleHitFeel.js';
 import {createBattleBurstShell} from './battleBurstShell.js';
+import {burstShowMarks,burstShowBeat} from '../../contracts/burstEvolutionTimeline.js';
+import {createBurstEvolutionShow,burstShellRadius,burstShowCloseUp,burstShowFocus,burstShowKnock,burstShowPose,burstShowSwell,BURST_SHOW_Z} from './burstEvolutionShow.js';
 import {GACHA_BLOODLINES} from '../../gacha/cyberGacha.js';
 import {createStarBacklights,positionStarLight} from '../starBattleLook.js';
 import {createPixiGradeAura,gradeAuraId,gradeAuraLook} from '../gradeAura.js';
@@ -166,6 +168,18 @@ export function battleSeparationOffsets(points, radius, maxShift = radius) {
   const cap = Math.max(0, Math.min(radius, maxShift)), peak = Math.max(0, ...[...offsets.values()].map(Math.abs));
   if (peak > cap) for (const [slot, value] of offsets) offsets.set(slot, value * cap / peak);
   return offsets;
+}
+
+/** The drawn animation cell in the actor layer: wide wings, facing, squash and rotation included. */
+function drawnBounds(sprite, texture, trim) {
+  const angle = sprite.rotation ?? 0, cos = Math.cos(angle), sin = Math.sin(angle);
+  const lx = trim.x - texture.orig.width * sprite.anchor.x - (sprite.pivot?.x ?? 0);
+  const ly = trim.y - texture.orig.height * sprite.anchor.y - (sprite.pivot?.y ?? 0);
+  const corners = [[lx, ly], [lx + trim.width, ly], [lx, ly + trim.height], [lx + trim.width, ly + trim.height]]
+    .map(([px, py]) => ({x: sprite.x + px * sprite.scale.x * cos - py * sprite.scale.y * sin,
+      y: sprite.y + px * sprite.scale.x * sin + py * sprite.scale.y * cos}));
+  return {left: Math.min(...corners.map(p => p.x)), right: Math.max(...corners.map(p => p.x)),
+    top: Math.min(...corners.map(p => p.y)), bottom: Math.max(...corners.map(p => p.y))};
 }
 
 function drawStandMarkers(graphic, rect, view, renderedSlots = new Set()) {
@@ -335,6 +349,27 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
   // Burst evolution (OWNER_APPROVED_ADAPTATION 2026-11-02): the hex shell that wraps and bursts a partner.
   const burstShell = createBattleBurstShell({PIXI:stage.PIXI, layer:actorLayer, reducedMotion});
   const shellSlots = new Set();
+  // The evolution close-up of the 3v3 arena, here too (Owner 2026-12-24: 「一般對戰的進化I跟II是不是也要用一樣的演出」).
+  // The battle already waits for the whole of it (battleBurstHoldFrames); one fighter evolves at a time.
+  const evolutionShow = createBurstEvolutionShow({PIXI:stage.PIXI, layer:actorLayer, reducedMotion});
+  const evolutionPlaces = new Map(); // slot -> {form, x, middle, radius, near}
+  let evolutionBodies = [], evolutionLayers = null;
+  /** Everything drawn over the fighters goes out with the light and comes back with it. */
+  function dimForEvolution(dark) {
+    if (dark > 0 && !evolutionLayers) evolutionLayers = [...world.children.slice(world.getChildIndex(actorLayer) + 1), fxScreen].map(layer => ({layer, alpha:layer.alpha}));
+    if (!evolutionLayers) return;
+    for (const {layer, alpha} of evolutionLayers) if (!layer.destroyed) layer.alpha = alpha * (1 - dark);
+    if (dark <= 0) evolutionLayers = null;
+  }
+  const smoothEvolution = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+  /** This fighter's place in the show: its frame, and how far it stands as the battle has it (1) or as the show has it (0). */
+  function evolutionOf(combatant) {
+    const burst = combatant.burst;
+    if (burst?.phase !== 'WRAP' || !Number.isFinite(burst.wrapFrame)) return null;
+    const options = {chained:burst.via !== null && burst.via !== undefined}, frame = burst.wrapFrame, marks = burstShowMarks(options);
+    return {frame, options, marks, pose:burstShowPose(frame, options), beat:burstShowBeat(frame, options),
+      own:1 - smoothEvolution(frame / 14) + smoothEvolution((frame - (marks.total - 20)) / 18)};
+  }
   const makeAutoMoveAtlas = () => fxLayer ? createAutoMoveAtlas({PIXI:stage.PIXI, ground:fxBack, front:fxFront, reducedMotion}) : null;
   let autoMoveAtlas = makeAutoMoveAtlas();
   let tracker = fxLayer ? createBattleFxEventTracker() : null;
@@ -411,6 +446,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     contactShadows?.begin();
     castShadows?.begin();
     shellSlots.clear();
+    evolutionBodies = [];
     // Arena source pixels and sprite packed pixels have different enlargements.
     // Never size a creature using its atlas dimensions or a fixed circle radius.
     const nativeWidth = fieldArt?.field.nativeWidthPx;
@@ -444,10 +480,22 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       }
       const {sprite, nativeSizing} = entry.actor;
       const focus=view.specialPrelude?.slot===combatant.slot ? view.specialPrelude : null;
-      const motion = entry.actor.battleAnimator?.apply({battleFrame:view.animationFrame ?? view.clock.frames,
+      // The battle's clock stands still while it holds; an evolving body goes on breathing by the show's own frames,
+      // which stay added to its clock so that it never runs backwards.
+      const evolution = evolutionOf(combatant);
+      if (evolution) { entry.heldFrames = (entry.heldFrames ?? 0) + Math.max(0, evolution.frame - (entry.heldAt ?? evolution.frame)); entry.heldAt = evolution.frame; }
+      else entry.heldAt = null;
+      const heldFrames = entry.heldFrames ?? 0, animationFrame = (view.animationFrame ?? view.clock.frames) + heldFrames;
+      let motion = null;
+      if (evolution && evolution.pose.pose === 'win' && entry.winPose !== false) {
+        motion = entry.actor.battleAnimator?.apply({battleFrame:animationFrame, sequenceId:33, sequenceRequestId:'evolution', specialPrelude:true}) ?? null;
+        entry.winPose = Boolean(motion);
+      }
+      if (evolution) motion ??= entry.actor.battleAnimator?.apply({battleFrame:animationFrame, sequenceId:0, sequenceRequestId:'evolution'});
+      else motion = entry.actor.battleAnimator?.apply({battleFrame:animationFrame,
         sequenceId:combatant.nativeAnimation?.sequenceId ?? focus?.sequence ?? combatant.animationRequest?.sequenceId,
         nativeSample:combatant.nativeAnimation??null,
-        sequenceStartFrame:focus ? focus.startFrame+focus.sequenceStart : combatant.animationRequest?.sequenceStartFrame,
+        sequenceStartFrame:focus ? focus.startFrame+focus.sequenceStart+heldFrames : Number.isSafeInteger(combatant.animationRequest?.sequenceStartFrame) ? combatant.animationRequest.sequenceStartFrame+heldFrames : combatant.animationRequest?.sequenceStartFrame,
         sequenceInitialFrame:focus ? undefined : combatant.animationRequest?.sequenceInitialFrame,
         sequenceRequestId:focus ? null : combatant.animationRequest?.sequenceRequestId,
         nativeRequest:combatant.animationRequest?.nativeRequest===true,
@@ -496,20 +544,23 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       const y = rect.y + combatant.stand.y * rect.height;
       // Dynamic presentation only: a hit squash and knock about the ground
       // anchor. The stand position the simulation owns is unchanged.
-      const dress = fxLayer?.actorFx(combatant.slot) ?? null;
+      const hitDress = fxLayer?.actorFx(combatant.slot) ?? null, own = evolution?.own ?? 1;
+      const dress = evolution && hitDress ? {...hitDress, flash:0, squashX:1 + ((hitDress.squashX ?? 1) - 1) * own, squashY:1 + ((hitDress.squashY ?? 1) - 1) * own,
+        offsetX:(hitDress.offsetX ?? 0) * own} : hitDress;
       // A fighter standing still breathes about its feet; not in the air, down, frozen or moving.
       const standingStill = fxLayer && !reducedMotion && !combatant.down && !(fxLayer.stasisFor?.(combatant.slot) > 0)
         && (combatant.nativeMotion?.heightNativePx ?? 0) <= 0.25
         && (!entry.lastStand || Math.hypot(rect.x + combatant.stand.x * rect.width - entry.lastStand.x, rect.y + combatant.stand.y * rect.height - entry.lastStand.y) < 0.3 * nativeScale);
       entry.breathMs = (entry.breathMs ?? 0) + (standingStill ? layoutDtMs : 0);
       const breath = standingStill ? battleIdleBreath(entry.breathMs, combatant.slot * 1.9) : null;
-      const squashX = (dress?.squashX ?? 1) * (breath?.x ?? 1), squashY = (dress?.squashY ?? 1) * (breath?.y ?? 1);
+      const pop = evolution?.pose.pop ?? 1;
+      const squashX = (dress?.squashX ?? 1) * (breath?.x ?? 1) * pop, squashY = (dress?.squashY ?? 1) * (breath?.y ?? 1) * pop;
       sprite.scale.set(scale * turn * squashX, scale * squashY);
       // Numeric rotation is written by the original reaction handler. This
       // projection changes no timing or physics and resets after its exit.
       sprite.rotation=Math.atan2(combatant.nativeMotion?.rotationSinQ12??0,
-        combatant.nativeMotion?.rotationCosQ12??4096);
-      const lift=(combatant.nativeMotion?.heightNativePx ?? 0)*nativeScale;
+        combatant.nativeMotion?.rotationCosQ12??4096)*own;
+      const lift=(combatant.nativeMotion?.heightNativePx ?? 0)*nativeScale*own;
       // Opt-in arena hazards: a fall sinks the fighter into the opened water
       // before the simulation puts it ashore; ashore, it blinks while its grace
       // lasts. Read only from the published hazard snapshot.
@@ -520,36 +571,54 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         y - bottom * scale * squashY - lift + sinkDrop);
       // Juicy hit-stop: both fighters keep the frame they had at contact for
       // 60 ms. Only the drawing holds; the stand the battle owns moved on.
-      const held = fxLayer?.holdFor?.(combatant.slot) && entry.lastSprite ? (entry.frozen ??= entry.lastSprite) : (entry.frozen = null);
+      const held = !evolution && fxLayer?.holdFor?.(combatant.slot) && entry.lastSprite ? (entry.frozen ??= entry.lastSprite) : (entry.frozen = null);
       if (held) {
         sprite.texture = held.texture; sprite.anchor.set(held.anchorX, held.anchorY);
         sprite.scale.set(held.scaleX, held.scaleY); sprite.position.set(held.x, held.y); sprite.rotation = held.rotation;
       }
-      sprite.zIndex = y;
+      sprite.zIndex = evolution ? BURST_SHOW_Z + 4 : y;
       if (combatant.burst) {
         // The shell centres on the drawn body and draws just in front of its own fighter.
         const based = Array.isArray(motion?.baseBounds);
         const bodyH = Math.max(8, (based ? (motion.baseBounds[3] - motion.baseBounds[1]) * packedScale / resolution : trim.height) * scale);
         const bodyW = Math.max(8, (based ? (motion.baseBounds[2] - motion.baseBounds[0]) * packedScale / resolution : trim.width) * scale);
-        const cue = burstShell.update(combatant.slot, {x, y:y - lift - bodyH / 2, width:bodyW, height:bodyH, zIndex:y + 0.5, burst:combatant.burst, color:combatant.bloodline?.color ?? GACHA_BLOODLINES[combatant.burst?.bloodline]?.color ?? null});
-        if (cue === 'BURST') director?.shake?.(0.7);
-        // Tier-2 halo descent (BURST_TIER2_HALO_20261130): a rising chime per landed ring, a whoosh for the pillar.
-        else if (cue) {
-          impactAudio?.playBurstHalo?.(cue.startsWith('RING:') ? Number(cue.slice(5)) : 'pillar');
-          // A light bump as each hoop lands, a little more for the pillar.
-          director?.shake?.(cue === 'PILLAR' ? 0.3 : 0.12);
+        const color = combatant.bloodline?.color ?? GACHA_BLOODLINES[combatant.burst?.bloodline]?.color ?? null;
+        let shape = {x, y:y - lift - bodyH / 2, width:bodyW, height:bodyH, zIndex:y + 0.5, color}, shown = combatant.burst;
+        if (evolution) {
+          // One size per form, round the middle of its picture and wide enough for wings, horns and tail.
+          const {frame, options, marks, beat} = evolution, box = drawnBounds(sprite, texture, trim);
+          let place = evolutionPlaces.get(combatant.slot);
+          if (!place) evolutionPlaces.set(combatant.slot, place = {form:null, near:null});
+          if (place.form !== beat.form) {
+            place.form = beat.form; place.x = (box.left + box.right) / 2 - x; place.middle = y - lift - (box.top + box.bottom) / 2;
+            place.radius = burstShellRadius({width:box.right - box.left, height:box.bottom - box.top, least:Math.max(bodyW, bodyH) * 0.62});
+          } else if (frame < marks.reveal) place.radius = Math.max(place.radius, burstShellRadius({width:box.right - box.left, height:box.bottom - box.top}));
+          const radius = place.radius * burstShowSwell(frame, options), centre = {x:x + place.x, y:y - lift - place.middle};
+          shape = {...centre, width:radius / 0.62, height:radius / 0.62, zIndex:BURST_SHOW_Z + 5, backZIndex:BURST_SHOW_Z + 3, color};
+          shown = {...(beat.shell ?? {phase:'BURST', phaseFrame:frame - marks.reveal}), tier:combatant.burst.tier, overLimit:combatant.burst.overLimit};
+          place.last = {...shape, radius};
+          evolutionBodies.push({slot:combatant.slot, frame, options, ...centre, radius, color, place});
+        } else {
+          evolutionPlaces.delete(combatant.slot);
+          // The plates have already flown off inside the show; the fight goes on without them.
+          if (shown.phase === 'BURST') shown = {...shown, phaseFrame:shown.phaseFrame + 30};
         }
+        const cue = burstShell.update(combatant.slot, {...shape, burst:shown});
+        // The show has its own knocks (burstShowKnock): the director's would only be felt after it.
+        if (cue === 'BURST') { if (!evolution) director?.shake?.(0.7); }
+        // Tier-2 halo descent (BURST_TIER2_HALO_20261130): a rising chime per landed ring, a whoosh for the pillar.
+        else if (cue) impactAudio?.playBurstHalo?.(cue.startsWith('RING:') ? Number(cue.slice(5)) : 'pillar');
         shellSlots.add(combatant.slot);
       }
       // Down remains a session fact; original effect/return-to-idle timing is separate.
       sprite.alpha = combatant.nativeMotion?.alpha ?? (combatant.down ? 0.35 : 1);
       if(fall)sprite.alpha*=1-0.85*sink;
       else if(view.arenaHazards?.grace?.[combatant.slot]>0&&!reducedMotion)sprite.alpha*=Math.floor(view.arenaHazards.frame/7)%2?0.45:1;
-      const fxBrightness = fxLayer?.brightnessFor(combatant.slot) ?? 1;
+      const fxBrightness = evolution ? 1 : fxLayer?.brightnessFor(combatant.slot) ?? 1;
       // Time stopped for this fighter (a knockout freeze, a signature move it is not part of): it is held
       // in a cold tint and stays readable (never darker than 64 %), so it reads as frozen, not as switched off.
-      const chill = fxLayer?.stasisFor?.(combatant.slot) ?? 0;
-      const litBrightness=Math.round((focus ? 255 : 255*(view.specialPrelude?.brightnessQ12 ?? 4096)/4096)*fxBrightness);
+      const chill = evolution ? 0 : fxLayer?.stasisFor?.(combatant.slot) ?? 0;
+      const litBrightness=Math.round((focus || evolution ? 255 : 255*(view.specialPrelude?.brightnessQ12 ?? 4096)/4096)*fxBrightness);
       const brightness=chill>0 ? Math.round(litBrightness+(Math.max(litBrightness,164)-litBrightness)*chill) : litBrightness;
       const nativeTint=combatant.nativeMotion?.tintRgb;
       sprite.tint=nativeTint === undefined ? brightness*0x010101
@@ -587,14 +656,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         const bodyWidth = Math.max(8, (hasBaseBounds ? (motion.baseBounds[2] - motion.baseBounds[0]) * packedScale / resolution : trim.width) * scale);
         // Camera framing follows the actually drawn animation cell, including
         // wide wings, facing, squash and rotation; VFX keep native body geometry.
-        const angle=sprite.rotation??0,cos=Math.cos(angle),sin=Math.sin(angle);
-        const lx=trim.x-texture.orig.width*sprite.anchor.x-(sprite.pivot?.x??0);
-        const ly=trim.y-texture.orig.height*sprite.anchor.y-(sprite.pivot?.y??0);
-        const corners=[[lx,ly],[lx+trim.width,ly],[lx,ly+trim.height],[lx+trim.width,ly+trim.height]]
-          .map(([px,py])=>({x:sprite.x+px*sprite.scale.x*cos-py*sprite.scale.y*sin,
-            y:sprite.y+px*sprite.scale.x*sin+py*sprite.scale.y*cos}));
-        const framingBounds={left:Math.min(...corners.map(p=>p.x)),right:Math.max(...corners.map(p=>p.x)),
-          top:Math.min(...corners.map(p=>p.y)),bottom:Math.max(...corners.map(p=>p.y))};
+        const framingBounds=drawnBounds(sprite,texture,trim);
         slotInfos.set(combatant.slot, {slot:combatant.slot, x, y:y-lift, groundY:y, liftNative:(combatant.nativeMotion?.heightNativePx ?? 0),
           top:y-lift-bodyHeight, height:bodyHeight, width:bodyWidth,
           facing:combatant.stand.facing, team:combatant.team, down:combatant.down, engaged:combatant.engaged,framingBounds,
@@ -682,6 +744,15 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     groundShadows?.end();
     contactShadows?.end();
     castShadows?.end();
+    // A new form whose drawings are still on their way: the show stays where it was until they are here.
+    for (const combatant of view.combatants) {
+      const evolution = combatant.present && evolutionOf(combatant), place = evolution && evolutionPlaces.get(combatant.slot);
+      if (!place?.last || evolutionBodies.some(body => body.slot === combatant.slot)) continue;
+      const {frame, options, marks, beat} = evolution, {radius, ...shape} = place.last;
+      burstShell.update(combatant.slot, {...shape, burst:{...(beat.shell ?? {phase:'BURST', phaseFrame:frame - marks.reveal}), tier:combatant.burst.tier}});
+      shellSlots.add(combatant.slot);
+      evolutionBodies.push({slot:combatant.slot, frame, options, x:shape.x, y:shape.y, radius, color:shape.color, place});
+    }
     burstShell.retireExcept(shellSlots);
     statusFx?.retireExcept(statusShown);
     return rendered;
@@ -755,15 +826,17 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     lastInsets = insets;
     if (fxLayer && fieldArt) {
       const events = [...tracker.consume(view), ...motionEvents, ...moveQaEvents(view, dtMs)];
+      // An evolution holds the whole field: sparks, numbers and moves in flight wait with it.
+      const fxDtMs = evolutionBodies.length ? 0 : dtMs;
       camera = director.update({dtMs, viewport:{width:rect.width, height:rect.height}, art:artRect,
         subjects:[...slotInfos.values()].map(s => battleFxReferenceSubject(s, nativeScale)), points:fxLayer.projectilePoints(), insets, prelude:Boolean(view.specialPrelude), canvas:canvasRect});
-      autoMoveAtlas.update(view, artRect, nativeScale, dtMs, events, slotInfos, fxLayer.hitStopActive());
+      autoMoveAtlas.update(view, artRect, nativeScale, fxDtMs, events, slotInfos, fxLayer.hitStopActive());
       fxContext = {autoMoveAtlas, artRect, canvasRect, nativeScale, localTeam, opening:view.opening, viewport:{width:rect.width, height:rect.height}, insets,
         slotInfo:slot => slotInfos.get(slot) ?? null,
         opponentsOf:slot => view.combatants.filter(c => c.present && !c.down && c.team !== view.combatants[slot]?.team).map(c => c.slot),
         camera:{...camera, director}};
-      fxLayer.update(view, fxContext, dtMs, events);
-      hitFeel?.update(dtMs);
+      fxLayer.update(view, fxContext, fxDtMs, events);
+      hitFeel?.update(fxDtMs);
       for (const event of events) fx?.onEvent?.(event);
     }
     // During a juicy hit-stop the move's own effect cells hold their frame too.
@@ -788,10 +861,25 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       zoomQ12:preludeZoom*4096,reducedMotion});
     const composed=Object.freeze({zoom:prelude.zoom*camera.zoom, x:prelude.zoom*camera.x+prelude.x, y:prelude.zoom*camera.y+prelude.y,
       anchorX:prelude.anchorX, anchorY:prelude.anchorY});
-    const transform=fieldArt ? clampBattleCameraToMap({viewport:rect,art:artRect,transform:composed,
+    let transform=fieldArt ? clampBattleCameraToMap({viewport:rect,art:artRect,transform:composed,
       // The original special prelude keeps framing its own focus, as before the HUD-aware shot; the
       // director hands that box over already eased (clampBox), so the clamp never leaps.
       anchor:{x:anchorLocalX,y:anchorLocalY},box:camera.clampBox??(focus ? camera.focusBox ?? camera.framingBox : camera.framingBox)??null,insets,canvas:canvasRect}) : composed;
+    let evolutionDark = 0;
+    if (evolutionBodies.length) {
+      const body = evolutionBodies[0], {place} = body;
+      if (!reducedMotion) {
+        // The next form may be larger or smaller: the camera eases to its size instead of jumping at the flash.
+        const ease = place.near ? 1 - Math.exp(-dtMs / 160) : 1, near = place.near ??= {radius:place.radius, y:body.y};
+        near.radius += (place.radius - near.radius) * ease; near.y += (body.y - near.y) * ease;
+        transform = burstShowCloseUp(transform, {width:rect.width, height:rect.height}, {x:body.x, y:near.y, radius:near.radius},
+          burstShowFocus(body.frame, body.options), {insets, knock:burstShowKnock(body.frame, body.options)});
+      }
+      const unit = 1 / transform.zoom, over = 0.04;
+      evolutionDark = evolutionShow.update({area:{x:(-transform.x - rect.width * over) * unit, y:(-transform.y - rect.height * over) * unit,
+        width:rect.width * (1 + 2 * over) * unit, height:rect.height * (1 + 2 * over) * unit, unit}, bodies:evolutionBodies});
+    } else evolutionShow.stop();
+    dimForEvolution(evolutionDark);
     world.scale.set(transform.zoom);
     world.position.set(transform.x,transform.y);
     // WAVE_RUN_20261118: where a stand point sits on screen this frame (the drop layer lays its coins there).
@@ -806,7 +894,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     productionArtLayer.tint=brightness*0x010101;
     graphic.tint=brightness*0x010101;
     if (fxLayer && fxContext) fxLayer.updateScreen({viewport:{width:rect.width, height:rect.height}, view,
-      ctx:{...fxContext, camera:{zoom:transform.zoom, x:transform.x, y:transform.y, director}}, dtMs});
+      ctx:{...fxContext, camera:{zoom:transform.zoom, x:transform.x, y:transform.y, director}}, dtMs:evolutionBodies.length ? 0 : dtMs});
     drawBattleDigitalCurtain(curtain,rect.width,rect.height,focus,reducedMotion);
     // hyperWrap: the dynamic layer draws the hyper ring around the caster in
     // depth (back half behind, front half in front), so the flat 3D copy stays off.
@@ -920,6 +1008,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       }
       actors.clear();
       burstShell.retireExcept(new Set());
+      evolutionShow.stop();evolutionPlaces.clear();
       statusFx?.retireExcept(new Set());
       if(fxLayer){
         tracker=createBattleFxEventTracker();
@@ -994,6 +1083,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       if (shownArt !== effectArt) shownArt?.releaseRemade?.();
       hitFeel?.dispose();
       burstShell.dispose();
+      evolutionShow.dispose();evolutionPlaces.clear();
       if (debugHook && globalThis.__championshipBattleDiagnostics) delete globalThis.__championshipBattleDiagnostics;
       if (debugHook && globalThis.__championshipBattleState) delete globalThis.__championshipBattleState;
       const shadowDisposal=groundShadows?.dispose();
