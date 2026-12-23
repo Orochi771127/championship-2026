@@ -56,6 +56,11 @@ test("an encore never leaves a fighter without any move: it ends with the body i
   lock();
   for (let i = 0; i < 60 * 60 && burst.phase === "BURST"; i++) { me.hp = me.maxHp; sim.step({}); }
   assert.notEqual(burst.phase, "BURST"); assert.equal(me.encoreLock, null, "nor does the fighter after its form");
+  assert.equal(me.lastEncoreMove, null, "and the next encore cannot name a move of the form");
+
+  const teased = fight(); teased.sim.reviewPuppetRivals(true); const one = teased.state.player;
+  one.encoreLock = { moveId: "pb-280", turns: 3 }; one.tauntTurns = 2; one.energy = 100;
+  assert.ok(teased.sim.internals.beginCast(one, "pb-091", one.x + 200, one.y), "taunted out of the locked support move, it may strike");
 
   const other = fight(); other.sim.reviewPuppetRivals(true); const you = other.state.player;
   you.encoreLock = { moveId: "pb-280", turns: 3 }; you.decoyUsed = true; you.energy = 100;

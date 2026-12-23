@@ -73,6 +73,30 @@ test('an evolved partner takes over its form within four seconds, also when it n
   assert.deepEqual(waits.filter(one => one.wait === null || one.wait > 240), []);
 });
 
+test('a fighter that evolves while it aims fights on: it does not stand there until the time limit', () => {
+  // Two battles against the computer of the review of 2026-12-24: the new body waited for the end of a pose that never ends.
+  const cases = [
+    {seed: 1011, species: 72, preset: 536, arenaIndex: 5, form: 152, bond: 80, tactic: 0, burstAt: 510, cards: {0: 'trader.probe', 150: 'trader.probe', 180: 'basic.cheer', 600: 'trader.probe', 630: 'trader.probe', 930: 'basic.cheer'},
+      fields: {'130': 17, '178': 1311, '12c': 13, '018': 3, '050': 1180, '058': 1180, '054': 49, '05c': 49, '060': 46, '064': 82, '068': 49, '06c': 41, '070': 31, '074': 38, '078': 36, '07c': 43, '080': 33}, hand: ['trader.probe', 'basic.cheer']},
+    {seed: 1043, species: 236, preset: 557, arenaIndex: 3, form: 175, bond: 44, tactic: 1, burstAt: 330, cards: {150: 'hunter.snare', 510: 'trader.lucky', 540: 'basic.focus'},
+      fields: {'130': 29, '178': 1318, '12c': 15, '018': 4, '054': 55, '05c': 55, '060': 66, '064': 69, '068': 55, '070': 27, '074': 42, '078': 30, '07c': 42, '080': 60}, hand: ['basic.focus', 'trader.lucky', 'hunter.snare']}];
+  const ends = cases.map(one => {
+    const mine = individual('me', one.species); Object.assign(mine.nativeProfile.fields, one.fields); mine.tactic = one.tactic;
+    const runtime = createBattleRuntime({mode: 2, battleType: 0, rng: createChannelRng(one.seed), ...RULES, burstPolicy: 'BURST_V1', burstManual: true, skillCards: one.hand,
+      burstPlans: [{form: one.form, tier: 1, bond: one.bond}, null, null, null, null, null], playerIndividuals: [mine], arenaIndex: one.arenaIndex});
+    runtime.chooseFreeBattle({presetIndices: [one.preset], arenaIndex: one.arenaIndex}); const source = runtime.startMatch(); let evolved = false;
+    try {
+      for (let tick = 0; tick < 9000 && !source.getView().outcome.ended; tick++) {
+        if (tick === one.burstAt) runtime.requestBurst(0, {overLimit: false}); if (one.cards[tick]) runtime.requestSkillCard(one.cards[tick]);
+        source.tick(); evolved ||= source.getView().combatants[0].burst?.phase === 'BURST';
+      }
+      return {seed: one.seed, evolved, clock: source.getView().clock.frames};
+    } finally { runtime.dispose(); }
+  });
+  assert.ok(ends.every(one => one.evolved), JSON.stringify(ends));
+  assert.ok(ends.every(one => one.clock < 2000), `they stood still: ${JSON.stringify(ends)}`);
+});
+
 test('a fighter that found nobody to aim at asks again, and fights on when a foe gets up', () => {
   const {session, flow, me} = field(); let asked = 0;
   for (const foe of session.slots.slice(3)) foe.flags9A = 2;

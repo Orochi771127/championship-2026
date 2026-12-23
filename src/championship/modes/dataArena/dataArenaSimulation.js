@@ -2114,8 +2114,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function artRestricted(caster, moveId) {
     if (relayMode && moveId === 'pb-053' && !fateBondReserve(caster)) return true;
     if (relayMode && supportSpent(caster, PB_MOVE_TUNING[moveId]?.support)) return true;
-    // A lock on a move that is used up for this battle would leave no move at all.
-    if (caster.encoreLock && supportSpent(caster, PB_MOVE_TUNING[caster.encoreLock.moveId]?.support)) caster.encoreLock = null;
+    // A lock on a move that is refused itself (used up, taunted out of it, silenced) would leave no move at all.
+    const locked = caster.encoreLock?.moveId;
+    if (locked && (supportSpent(caster, PB_MOVE_TUNING[locked]?.support) || (relayMode && locked === 'pb-053' && !fateBondReserve(caster)) ||
+      (caster.tauntTurns > 0 && pb324Move(locked)?.category === 'status') || (caster.silencedUntil > state.time && soundArts.has(locked)))) caster.encoreLock = null;
     return pbRules && ((caster.encoreLock && caster.encoreLock.moveId !== moveId) ||
       (caster.tauntTurns > 0 && pb324Move(moveId)?.category === 'status') ||
       (caster.silencedUntil > state.time && soundArts.has(moveId)));
@@ -3207,7 +3209,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function becomeArenaForm(body, b) {
     if (!body || b.saved) return;
     b.saved = { speciesId: body.speciesId, maxHp: body.maxHp };
-    body.encoreLock = null; // it named a move of the other body, which this one may not own
+    body.encoreLock = body.lastEncoreMove = null; // they name a move of the other body, which this one may not own
     const form = body === player ? relayPartner(`relay-species-${String(b.form).padStart(3, '0')}`) : null;
     if (form) {
       // Its partner power (raised, registered, rental) stays the fighter's own; movement ability stays too, so a
@@ -3223,7 +3225,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function revertArenaForm(body, b) {
     const saved = b?.saved;
     if (!saved || !body) return;
-    b.saved = null; body.encoreLock = null;
+    b.saved = null; body.encoreLock = body.lastEncoreMove = null;
     if (saved.partner) { partner = saved.partner; player.kit = saved.kit; player.formPartnerId = null; }
     body.speciesId = saved.speciesId; body.statSpeciesId = null; resizeBody(body, saved.maxHp);
   }
@@ -7638,6 +7640,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (relayMode && burstOfBody(player)?.phase === 'EXHAUSTED') input = { ...normalizeInput(NEUTRAL_INPUT), aimX: input.aimX, aimY: input.aimY };
     if (tournamentMode && state.tournament?.status !== "FIGHT") input = { ...normalizeInput(NEUTRAL_INPUT), aimX: input.aimX, aimY: input.aimY };
     const exhausted = relayMode && burstOfBody(player)?.phase === 'EXHAUSTED';
+    if (exhausted) { kitBuffer = null; player.approach = null; } // a key pressed just before must not fire either
     if (relayMode && state.controlMode !== "MANUAL" && !player.recall && !exhausted) input = computePlayerAutoInput(input);
     if (bossFight && state.controlMode === 'AUTO' && !exhausted) input = bossFight.assist(input);
     // While a swap waits for the running blow to end, no new one starts.

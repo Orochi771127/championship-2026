@@ -528,6 +528,8 @@ export function createBattleRuntime(options = {}) {
       const target=burst.species(slot)??builtForm[slot].speciesId;
       if(c.speciesId===target||!swappable(c))return;
       becomeSpecies(slot,target);
+      // Caught aiming: the new body starts in its idle, which never ends, so the end of that pose would be waited for until the time limit.
+      if(c.field17C>=8)hitRuntime.notify(slot,1);
       // It had chosen a move of its old body: it chooses again as what it is now.
       if(c.state!==BATTLE_STATE_COOLDOWN_GATE){c.state=1;c.stateCounter=-255;c.pendingDecision=null;}
     });
