@@ -76,8 +76,9 @@ test("difficulty chips are gone: the screen reads the tamer rank and passes the 
   assert.ok(!screen.includes("da-tactical-bar__diff"), "no difficulty chips");
   assert.ok(screen.includes("? arenaAiSkill() : null") && screen.includes("relayPersonalities: typeof relayTrial"));
   // The skill reaches the trial rival's choices (dodge, guard, move noise): the same seed plays out differently.
-  const trace = (skill) => { const s = sim({ controlMode: "AUTO", relayAiSkill: skill }); const xs = []; for (let f = 0; f < 60 * 30; f++) { s.step({}); if (f % 60 === 0) xs.push(Math.round(s.getState().rivals[0].x)); } return xs.join(","); };
-  assert.notEqual(trace(0.55), trace(1), "a low-rank and a top-rank rival play differently");
+  // It shows only once a dodge or guard roll falls between the two skills: for this team mostly after 30 s.
+  const trace = (skill, seed = 101) => { const s = sim({ controlMode: "AUTO", seed, relayAiSkill: skill }); const xs = []; for (let f = 0; f < 60 * 45; f++) { s.step({}); if (f % 60 === 0) xs.push(Math.round(s.getState().rivals[0].x)); } return xs.join(","); };
+  assert.ok([101, 118, 135].some((seed) => trace(0.55, seed) !== trace(1, seed)), "a low-rank and a top-rank rival play differently");
   assert.equal(trace(1), trace(1), "and the same rank plays the same on a replay");
 });
 

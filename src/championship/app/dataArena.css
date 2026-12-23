@@ -1971,25 +1971,63 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
     &[data-touch-layout="leftHand"] .da-touch__buttons .da-tbtn:is(.da-tbtn--basic,.da-tbtn--guard,.da-tbtn--dash,.da-tbtn--skill,.da-tbtn--ult,.da-tbtn--burst) {
       right: auto; left: calc(var(--da-control-left) + var(--across) * var(--unit) - var(--size) / 2);
     }
-    & .da-tbtn--basic { --across: 77; --up: 64; --diameter: 78; }
-    & .da-tbtn--guard { --across: 158; --up: 40; --diameter: 66;
+    /* Ergonomic compact MOBA x Brawler thumb layout (Owner 2026-12-23 rev2):
+       - Core anchor: red Basic Attack nested at bottom-right thumb rest (46, 44).
+       - Bottom utility row directly beside Basic Attack: Dash (120, 36) & Guard (182, 36)
+         sit side-by-side on ONE aligned horizontal bottom row right next to Basic Attack
+         (no skill wedged in between), cutting thumb reach by 40-53% while keeping Dash/Guard
+         immediately reachable for instant dodge/block reactions.
+       - 4-Skill smooth upper fan: Skills 1-4 curve evenly above Basic/Dash/Guard without
+         reaching into the fighter sightline, and Ult sits cleanly at the outer-top crown. */
+    & .da-tbtn--basic { --across: 46; --up: 44; --diameter: 72; }
+    & .da-tbtn--dash { --across: 120; --up: 36; --diameter: 52; }
+    & .da-tbtn--guard { --across: 182; --up: 36; --diameter: 52;
       isolation: isolate; border: 0; background: transparent; box-shadow: none; color: #201708; }
+    & .da-tbtn--s1 { --across: 204; --up: 96; --diameter: 50; }
+    & .da-tbtn--s2 { --across: 146; --up: 120; --diameter: 50; }
+    & .da-tbtn--s3 { --across: 91; --up: 146; --diameter: 50; }
+    & .da-tbtn--s4 { --across: 30; --up: 148; --diameter: 50; }
     & .da-tbtn--guard::before, & .da-tbtn--guard::after {
       content: ""; display: block; width: auto; height: auto; opacity: 1; position: absolute; inset: 0; z-index: -1; border-radius: 0;
-      transform: scale(.90);
+      transform: scale(.94);
       clip-path: polygon(50% 0, 96% 12%, 92% 60%, 79% 80%, 50% 100%, 21% 80%, 8% 60%, 4% 12%);
       background: #231a17;
     }
-    & .da-tbtn--guard::after { inset: 4px 5px 6px; background: #ffd252; }
+    & .da-tbtn--guard::after { inset: 3px 4px 5px; background: #ffd252; }
     & .da-tbtn--guard.is-cooling::after { background: #b1ac9c; }
-    /* Prelaunch audit PL-004 (2026-12-08): at up 127 the dash key's box met the attack key's by 20x4px on 844x390
-       and 667x375. Up 142 leaves 11px (844x390) / 9px (667x375) clear and still 16px+ beside skill 4. */
-    & .da-tbtn--dash { --across: 30; --up: 142; --diameter: 56; }
-    & .da-tbtn--s1 { --across: 236; --up: 60; --diameter: 54; }
-    & .da-tbtn--s2 { --across: 224; --up: 123; --diameter: 54; }
-    & .da-tbtn--s3 { --across: 167; --up: 165; --diameter: 54; }
-    & .da-tbtn--s4 { --across: 104; --up: 174; --diameter: 54; }
-    & .da-tbtn--ult { --across: 308; --up: 117; --diameter: 58; }
+    & .da-tbtn--ult { --across: 208; --up: 160; --diameter: 56; }
+
+    /* Compact horizontal top-right Pause + Auto utility row (Owner 2026-12-23):
+       Keep accessible 44x44 outer touch hit-targets while rendering sleek 32x32 flat keys
+       side-by-side along the top edge so they never stack into a bulky right-side pillar. */
+    & .da-hud__top {
+      top: max(2px, env(safe-area-inset-top));
+      grid-template-columns: minmax(0, 1fr) 44px;
+    }
+    & :is(.da-hud__pause, .da-hud__mode),
+    & .da-hud__mode[data-control-mode] {
+      position: absolute; top: 0; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0;
+      display: grid; place-items: center; isolation: isolate;
+      background: transparent; border: 0; border-radius: 10px; box-shadow: none;
+    }
+    & .da-hud__pause { right: 0; grid-column: auto; }
+    & .da-hud__mode { right: 46px; }
+    & :is(.da-hud__pause, .da-hud__mode)::before {
+      content: ""; position: absolute; inset: 6px; z-index: -1; border-radius: 9px;
+      border: 2px solid var(--ax-ink); background: var(--ax-white);
+      box-shadow: var(--ax-hl), 0 2px 0 var(--ax-white-sh), 0 2px 0 2px var(--ax-ink);
+      transition: transform var(--ax-t-press, 45ms) var(--ax-snap), background 120ms ease;
+    }
+    & .da-hud__mode[data-control-mode="AUTO"]::before {
+      background: var(--ax-cyan);
+      box-shadow: var(--ax-hl), 0 2px 0 var(--ax-cyan-sh), 0 2px 0 2px var(--ax-ink);
+    }
+    & .da-hud__mode[data-control-mode="COMMANDER"]::before {
+      background: #e9d5ff;
+      box-shadow: var(--ax-hl), 0 2px 0 #a855f7, 0 2px 0 2px var(--ax-ink);
+    }
+    & :is(.da-hud__pause, .da-hud__mode):active::before { transform: translateY(2px); }
+    & :is(.da-hud__pause, .da-hud__mode) .da-control-glyph { width: 17px; height: 17px; color: var(--ax-ink); }
     & .da-touch__buttons .da-tbtn.da-tbtn--burst {
       --across: 158; --up: 136; --diameter: 56;
       right: auto; left: calc(var(--da-control-left) + var(--across) * var(--unit) - var(--size) / 2);
@@ -2032,8 +2070,8 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 
 @media (orientation: landscape) {
   .da-root.da-standalone[data-mode="RELAY"][data-state="PLAY"] .da-tactical {
-    top: max(7px, env(safe-area-inset-top)); right: max(70px, calc(env(safe-area-inset-right) + 70px));
-    left: auto; width: min(calc(24 * var(--cm-vw, 1vw)), 180px); height: 18px; justify-items: end;
+    top: max(9px, calc(env(safe-area-inset-top) + 6px)); right: max(102px, calc(env(safe-area-inset-right) + 102px));
+    left: auto; width: min(calc(24 * var(--cm-vw, 1vw)), 184px); height: 18px; justify-items: end;
   }
   .da-root.da-standalone[data-mode="RELAY"] .da-tactical__line {
     height: 18px; max-width: 100%; padding: 0 8px; gap: 4px; font-size: calc(10px * var(--text-scale-hud, 1));

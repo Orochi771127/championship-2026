@@ -1,5 +1,7 @@
 // The ground mark uses the contact's world position. Projectiles read their own
 // live heading, including after a homing turn. All durations run on the arena clock.
+import { drawTaperedPixelRibbon } from './dataArenaPbVfxPrimitives.js';
+
 export function stamp(g, clip, phase, x, y, options) {
   return g.part?.('forge', clip, phase, x, y, options);
 }
@@ -53,6 +55,18 @@ export function createForgeFire(live) {
             }
             return;
           }
+          if (id === 'pb-091') {
+            const fy = (p.footY ?? p.y + 24) + 2;
+            const ringR = 44 * (1.12 - 0.36 * t * t);
+            (g.under ?? g.top)?.ellipse(p.x, fy, ringR, ringR * 0.42).stroke({ color: 0xff6e1a, width: 4, alpha: 0.85 * Math.min(1, t * 3) });
+            for (let k = 0; k < 4; k++) {
+              const a = h.age * 7.2 + (k / 4) * TAU;
+              const rx = Math.cos(a) * (36 - 12 * t), ry = Math.sin(a) * (18 - 6 * t);
+              stamp(g, 'ember', (h.age * 3 + k * 0.25) % 1, p.x + rx, p.y - 6 + ry, { scale: (0.58 + 0.55 * t) * size, alpha: 0.94 });
+            }
+            stamp(g, 'flare-wheel', (h.age * 3) % 1, p.x + 14 * Math.cos(angle), p.y + 14 * Math.sin(angle), { scale: (0.42 + 0.68 * t) * size });
+            return;
+          }
           if (id === 'pb-084') {
             const target = foe?.();
             if (target) stamp(g,'coal-scar',t,target.x,target.footY ?? target.y+22,{layer:'under',scale:.75+1.15*t,alpha:.44+.48*t});
@@ -67,7 +81,15 @@ export function createForgeFire(live) {
           const p = follow ? follow() : {x,y};
           if (!p) return;
           const atX=p.x+c*16, atY=p.y+s*16;
-          if (id === 'pb-282') {
+          if (id === 'pb-091') {
+            const fade = 1 - t;
+            stamp(g, 'flare-burst', t, atX, atY, { scale: size * (0.95 + 0.35 * t), alpha: fade });
+            for (let k = -1; k <= 1; k++) {
+              const fa = angle + k * 0.44;
+              const d = 14 + 34 * t;
+              stamp(g, 'ember', t, atX + Math.cos(fa) * d, atY + Math.sin(fa) * d, { scale: size * 0.72 * fade, alpha: fade });
+            }
+          } else if (id === 'pb-282') {
             stamp(g,'sun-crown',t,p.x,p.y-21-20*t,{scale:(.65+.5*Math.sin(t*Math.PI))*size,alpha:1-t*t});
           } else if (id === 'pb-130') {
             const lift = 32 * (1 - t*t);
@@ -83,7 +105,19 @@ export function createForgeFire(live) {
         live(life,(h,t,dt,g)=>{
           const p=follow(); if(!p){h.age=h.life;return}
           const a=p.angle??angle, phase=h.age*3%1;
-          if(body==='flame-wave'){
+          if(id==='pb-091'){
+            const nx=-Math.sin(a), ny=Math.cos(a);
+            const sway=Math.sin(h.age*24)*14;
+            const px=p.x+nx*sway, py=p.y+ny*sway;
+            h.pts=(h.pts??[]).concat([[px,py]]).slice(-9);
+            drawTaperedPixelRibbon({g,pts:h.pts,mainColor:0xff6e1a,coreColor:0xfff4b0,deepColor:0x9c1c08,headWidth:18,alpha:.94,sparkle:false,clock:h.age});
+            stamp(g,'flame-wake',phase,px-14*Math.cos(a),py-14*Math.sin(a),{rotation:a,scale:.88*size});
+            stamp(g,body,phase,px,py,{scale:size*1.12});
+            for(const side of [-1,1]){
+              const oa=h.age*14+side*Math.PI*.5;
+              stamp(g,'ember',(phase+.35)%1,px+Math.cos(oa)*18,py+Math.sin(oa)*12,{scale:.62*size,alpha:.9});
+            }
+          } else if(body==='flame-wave'){
             for(let i=-2;i<=2;i++){
               const dx=-i*i*3, dy=i*11;
               stamp(g,'sacred-plume',phase,p.x+dx*Math.cos(a)-dy*Math.sin(a),p.y+dx*Math.sin(a)+dy*Math.cos(a),{scale:size*(1-.12*Math.abs(i))});
@@ -110,6 +144,14 @@ export function createForgeFire(live) {
             const distance = 27 * (1-(1-t)**3);
             for (const side of [-1, 1]) {
               stamp(g,'flare-burst',t,x+side*distance,groundY-3,{scaleX:scale*1.15,scaleY:scale*(.6-.23*t),alpha:1-t*t});
+            }
+          }else if(id==='pb-091'){
+            const fade=1-t*t;
+            (g.under??g.top)?.ellipse(x,groundY+3,24+52*t,(24+52*t)*.42).stroke({color:0xff741c,width:4.5,alpha:.86*fade});
+            stamp(g,contact,t,x,y,{scale:scale*1.18,alpha:fade});
+            for(let k=0;k<4;k++){
+              const pa=k*Math.PI*.5+t*2.4+angle, d=16+34*(1-(1-t)**3);
+              stamp(g,'ember',t,x+Math.cos(pa)*d,y+Math.sin(pa)*d*.72,{scale:scale*.76*(1-t*.35),alpha:fade});
             }
           }else stamp(g,contact,t,x,y,{scale,alpha:1-t*t});
         });

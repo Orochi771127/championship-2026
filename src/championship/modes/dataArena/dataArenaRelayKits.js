@@ -10,7 +10,7 @@
 // scripts/build-data-arena-relay-kits.mjs. Stage never changes a number: a
 // style rule is the same for every generation, matching the RELAY roster rule.
 import kitData from '../../../data/championship/data-arena-relay-kits.v1.json' with { type: 'json' };
-import { pb324PartnerKit, pb324Move, pb324FitsBody, pb324BodyTraits, pb324BodyLead, pb324SpeciesWithTrait, PB324_MOVES, PB324_BODY_NEEDS, TOXIC_MOON_SPECIES, PB324_TOXIC_SLUDGE_IDS } from './dataArenaPb324Catalog.js';
+import { pb324PartnerKit, drawPb324Kit, settlePb324Kit, pb324DrawnElement as drawn, pb324Move, pb324FitsBody, pb324BodyTraits, pb324BodyLead, pb324SpeciesWithTrait, PB324_MOVES, PB324_BODY_NEEDS, TOXIC_MOON_SPECIES, PB324_TOXIC_SLUDGE_IDS } from './dataArenaPb324Catalog.js';
 import rosterData from '../../../data/championship/data-arena-relay-roster.v1.json' with { type: 'json' };
 import { TAXONOMY_RINGS, elementMatchup, speciesTaxonomy } from '../../contracts/speciesTaxonomy.js';
 export { RELAY_ELEMENTS } from './dataArenaRelayElements.js';
@@ -164,7 +164,7 @@ export function relaySecondElement(speciesIndex, cardElement) {
 export function relaySecondMoves(speciesIndex, cardElement) {
   const second = relaySecondElement(speciesIndex, cardElement);
   if (!second) return [];
-  const ids = second === 'POISON' ? PB324_POISON_MOVES : pb324PartnerKit(speciesIndex, second).moves;
+  const ids = second === 'POISON' ? PB324_POISON_MOVES : drawPb324Kit(speciesIndex, second).moves;
   return ids.filter(id => (pb324Move(id)?.power > 0 || pb324Move(id)?.type === 'ZONE') && pb324FitsBody(speciesIndex, id))
     .slice(0, RELAY_SECOND_MOVES);
 }
@@ -215,24 +215,24 @@ export function relayCoverageMoves(speciesIndex, cardElement) {
   const counter = relayCounterElement(cardElement);
   const traits = pb324BodyTraits(speciesIndex) ?? '';
   // Poison stays with the partners whose own moves are poison (their second element), never a coverage pick.
-  const usable = COVER_SKILLS.filter(m => !skip.has(m.element) && relayMayBorrow(cardElement, m.element) && !PB324_POISON_MOVES.includes(m.id)
+  const usable = COVER_SKILLS.filter(m => !skip.has(drawn(m)) && relayMayBorrow(cardElement, drawn(m)) && !PB324_POISON_MOVES.includes(m.id)
     && pb324FitsBody(speciesIndex, m.id));
   const turn = (list, salt) => list.length ? list[spin(speciesIndex, salt, list.length)] : null;
   const body = usable.filter(m => bodyFamily(m) && hasPart(traits, bodyFamily(m)));
   const rank = m => BODY_RANK[bodyFamily(m)];
   const best = (list, salt) => { const top = Math.min(...list.map(rank)); return turn(list.filter(m => rank(m) === top), salt); };
-  const picks = [best(body.filter(m => m.element === counter), 1) ?? best(body, 3)];
-  if (picks[0] && picks[0].element !== counter) {
-    const counterMoves = usable.filter(m => m.element === counter);
+  const picks = [best(body.filter(m => drawn(m) === counter), 1) ?? best(body, 3)];
+  if (picks[0] && drawn(picks[0]) !== counter) {
+    const counterMoves = usable.filter(m => drawn(m) === counter);
     const ranged = counterMoves.filter(m => ['BOLT', 'SPREAD', 'LANCE', 'WAVE'].includes(m.type));
     picks.push(turn(ranged, 5) ?? turn(counterMoves, 5));
-  } else if (picks[0]) picks.push(best(body.filter(m => m.element !== counter && bodyFamily(m) !== bodyFamily(picks[0])), 9));
-  else picks.push(turn(usable.filter(m => m.element === counter && ['BOLT', 'SPREAD', 'LANCE', 'WAVE'].includes(m.type)), 5));
+  } else if (picks[0]) picks.push(best(body.filter(m => drawn(m) !== counter && bodyFamily(m) !== bodyFamily(picks[0])), 9));
+  else picks.push(turn(usable.filter(m => drawn(m) === counter && ['BOLT', 'SPREAD', 'LANCE', 'WAVE'].includes(m.type)), 5));
   // A body with too little above (its counter element is its second, and no other body move fits) takes another shot.
   const ranged = m => ['BOLT', 'SPREAD', 'LANCE', 'WAVE'].includes(m.type);
   if (picks.filter(Boolean).length < RELAY_COVERAGE_MOVES) {
-    const taken = new Set(picks.filter(Boolean).map(m => m.element));
-    picks.push(turn(usable.filter(m => ranged(m) && !taken.has(m.element)), 7));
+    const taken = new Set(picks.filter(Boolean).map(m => drawn(m)));
+    picks.push(turn(usable.filter(m => ranged(m) && !taken.has(drawn(m))), 7));
   }
   return [...new Set(picks.filter(Boolean).map(m => m.id))].slice(0, RELAY_COVERAGE_MOVES);
 }
@@ -268,7 +268,7 @@ const usesPart = (m, part) => { const f = bodyFamily(m); return f === part || (f
 function partMoves(index, cardElement, part, own) {
   const second = relaySecondElement(index, cardElement);
   return PB324_MOVES.filter(m => !m.ultimate && m.power > 0 && pb324FitsBody(index, m.id) && usesPart(m, part)
-    && (own ? m.element === cardElement : relayMayBorrow(cardElement, m.element) && (second === 'POISON' || !PB324_POISON_MOVES.includes(m.id))));
+    && (own ? drawn(m) === cardElement : relayMayBorrow(cardElement, drawn(m)) && (second === 'POISON' || !PB324_POISON_MOVES.includes(m.id))));
 }
 /** The steps a signature search walks: [part, own element?]. */
 function signatureSteps(speciesIndex) {
@@ -306,7 +306,7 @@ function relayLearnsetKit(speciesIndex, kit, taken = null) {
   const allOwn = kit.pool, kitMoves = kit.moves;
   const second = relaySecondMoves(index, element), cover = relayCoverageMoves(index, element);
   const signature = relaySignatureMove(index, element);
-  const signatureOwn = signature && pb324Move(signature).element === element;
+  const signatureOwn = signature && drawn(pb324Move(signature)) === element;
   const nonToxicMoon = element === 'MOON' && !TOXIC_MOON_SPECIES.has(index) && !(ownBySpecies.get(index)?.own ?? []).some(m => m.palette === 'toxic');
   // Lead shot: one of its element's direct shots, turned by species (non-toxic lunar/shadow MOON partners skip sludge/trash moves).
   const rawShots = allOwn.filter(id => id !== signature && pb324Move(id).power > 0 && SHOT_TYPES.includes(pb324Move(id).type));
@@ -331,7 +331,7 @@ function relayLearnsetKit(speciesIndex, kit, taken = null) {
   // No two roster partners of one element start with the same three: a repeat swaps its third, then its lead shot, then both.
   const setKey = list => list.slice(0, 3).slice().sort().join();
   if (taken?.has(setKey(moves))) {
-    const own = id => pb324Move(id).element === element;
+    const own = id => drawn(pb324Move(id)) === element;
     const thirds = [...second, ...cover, ...learn, ...allOwn].filter(id => !moves.slice(0, 2).includes(id) && pb324Move(id).power > 0
       && (signatureOwn || !signature || own(id)));
     const third = thirds.find(id => !taken.has(setKey([moves[0], moves[1], id])));
@@ -372,20 +372,21 @@ function ROSTER_LEARNSETS() {
     const element = speciesTaxonomy(speciesIndex)?.element;
     if (!element) continue;
     if (!taken.has(element)) taken.set(element, new Set());
-    built.set(`${speciesIndex}|${element}`, relayLearnsetKit(speciesIndex, pb324PartnerKit(speciesIndex, element), taken.get(element)));
+    built.set(`${speciesIndex}|${element}`, relayLearnsetKit(speciesIndex, drawPb324Kit(speciesIndex, element), taken.get(element)));
   }
   // Every move of an element stays learnable by somebody: a move no learnset reached (support moves sit at the end of
   // the turn) joins the pool of a partner of that element whose body can do it, turned by move.
   // Reached counts per element: a borrowed copy on another element's partner leaves the move's own element without it.
   const reached = new Set([...built.values()].flatMap(kit => kit.pool.map(id => `${kit.element}|${id}`)));
   for (const move of COVER_SKILLS.concat(PB324_MOVES.filter(m => !m.ultimate && !(m.power > 0)))) {
-    if (reached.has(`${move.element}|${move.id}`)) continue;
-    const keys = [...built.keys()].filter(key => built.get(key).element === move.element && pb324FitsBody(Number(key.split('|')[0]), move.id));
+    if (reached.has(`${drawn(move)}|${move.id}`)) continue;
+    const keys = [...built.keys()].filter(key => built.get(key).element === drawn(move) && pb324FitsBody(Number(key.split('|')[0]), move.id));
     if (!keys.length) continue;
     const key = keys[spin(Number(move.id.slice(3)), 11, keys.length)], kit = built.get(key);
     built.set(key, Object.freeze({ ...kit, pool: Object.freeze([...kit.pool, move.id]) }));
-    reached.add(`${move.element}|${move.id}`);
+    reached.add(`${drawn(move)}|${move.id}`);
   }
+  for (const [key, kit] of built) built.set(key, settlePb324Kit(key.split('|')[0], kit));
   return (rosterLearnsets = built);
 }
 
@@ -403,7 +404,7 @@ export function relaySpeciesKit(speciesIndex, element) {
   if (own.ultimate && !ownUltimateStandIn.has(own.ultimate)) ownUltimateStandIn.set(own.ultimate, kit.ultimate);
   // Owner 2026-12-01 (「原作的招式能先從3v3移除嗎一般模式有就好」): the 3v3 kits and
   // pools are the pool moves only; the original moves stay in the auto battle.
-  if (!RELAY_KITS_INCLUDE_OWN) return ROSTER_LEARNSETS().get(`${Number(speciesIndex)}|${kit.element}`) ?? relayLearnsetKit(speciesIndex, kit);
+  if (!RELAY_KITS_INCLUDE_OWN) return ROSTER_LEARNSETS().get(`${Number(speciesIndex)}|${kit.element}`) ?? settlePb324Kit(speciesIndex, relayLearnsetKit(speciesIndex, drawPb324Kit(speciesIndex, element)));
   const moves = [...own.skills.slice(0, 3)];
   for (const id of kit.moves) if (moves.length < 3 && !moves.includes(id)) moves.push(id);
   return Object.freeze({
