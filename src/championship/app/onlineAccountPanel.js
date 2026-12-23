@@ -16,6 +16,7 @@ import { menuExtraGlyph } from "./ui/menuEntryGlyphs.js";
 import { onlineText, onlineReasonText, ONLINE_PROVIDER_NAMES } from "../text/onlineText.js";
 import { formatDateTime } from "../text/locale.js";
 import { summarizeSaveText, sha256Hex } from "../online/cloudSaveEnvelope.js";
+import { saveIdOfText } from "../online/championshipCloudService.js";
 import { chooseSaveSide as chooseSaveSideDialog } from "./saveConflictArbiter.js";
 
 const SYNC_KEY = Object.freeze({ LOCAL_ONLY: "syncLocalOnly", SYNCING: "syncSyncing", SYNCED: "syncSynced", OFFLINE: "syncOffline", FAILED: "syncFailed", CHOICE: "syncChoice" });
@@ -246,6 +247,13 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
     say(onlineText("transferMade", { code: out.transferCode }), "ok");
   }));
   redeem.addEventListener("click", () => askForm({ fields: [{ placeholder: "transferPlaceholder", autocomplete: "off", maxLength: 9, autocapitalize: "characters" }], submitKey: "redeemCode", onSubmit: code => run(null, async () => {
+    // The transferred save replaces the account's cloud copy. When that is a game this device does not have, the
+    // player sees it first; the code is not spent, and works again once that game is here.
+    const cloud = await service.peekCloudSave();
+    if (!cloud?.ok && cloud?.reason !== "NO_CLOUD_SAVE") { say(onlineReasonText(cloud?.reason ?? "NETWORK"), "error"); return; }
+    const text = getSaveText(), here = saveIdOfText(text ?? "");
+    const known = here ? here === saveIdOfText(cloud.payload ?? "") : Boolean(text) && cloud.contentSha256 === await sha256Hex(text);
+    if (cloud.ok && !known) { await reconcileWithCloud(); return; }
     const out = await service.redeemTransferCode(code);
     if (!out?.ok) { say(onlineText("restoreFailed", { reason: onlineReasonText(out?.reason) }), "error"); return; }
     const remote = summarizeSaveText(out.payload ?? "");

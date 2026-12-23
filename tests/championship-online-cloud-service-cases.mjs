@@ -447,6 +447,19 @@ test("an imported older backup asks which progress goes on, instead of reloading
   assert.equal((await phone.reload().service.compareWithCloud(saveText("a", 5))).action, "UPLOAD");
 });
 
+test("an older backup still asks after play went on, or when the newest upload was never confirmed (2026-12-24)", async () => {
+  const cloud = fakeCloud(), phone = cloud.device();
+  await phone.service.backupNow(saveText("a", 50));
+  phone.service.forgetBaseline(); // what the import does
+  const page = phone.reload();
+  assert.equal((await page.service.backupInBackground(saveText("a", 51))).reason, "NOT_MATCHED", "the cloud copy stays as it is");
+  assert.equal((await page.service.compareWithCloud(saveText("a", 51))).action, "OTHER_GAME");
+  const second = fakeCloud(), tablet = second.device();
+  await tablet.service.backupNow(saveText("a", 50)); second.loseNextAnswer(); await tablet.service.backupNow(saveText("a", 79));
+  assert.equal((await tablet.reload().service.compareWithCloud(saveText("a", 60))).action, "OTHER_GAME", "79 arrived although its answer was lost");
+  assert.equal((await tablet.reload().service.compareWithCloud(saveText("a", 80))).action, "UPLOAD");
+});
+
 test("a long time without an answer never drops the copy that got through first", async () => {
   const cloud = fakeCloud(), phone = cloud.device();
   await phone.service.backupNow(saveText("a", 1));

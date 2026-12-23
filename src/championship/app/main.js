@@ -4920,6 +4920,7 @@ async function importLocalBackupText(text) {
   sessionCheckpoint?.clear();
   cloudRestorePending = true;
   recoveryDiagnostics.record('BACKUP_IMPORT', { revision: adopted.revision });
+  if (onlineConfig.configured) try { onlineService().forgetBaseline(); } catch { /* the import itself is done */ }
   analyticsBridge?.noteSaveResult({ ok: true, reason: 'import', bytes: new TextEncoder().encode(text).length });
   setTimeout(() => location.reload(), 700);
   return Object.freeze({ ok: true, key: 'BACKUP_IMPORT_SUCCESS' });
@@ -5221,7 +5222,7 @@ function refreshTitleAccountKey() {
   if (!titleSignIn) return;
   const linked = onlineService().state.account?.linked === true, loadable = app.canContinue().loadable;
   // Signed in with no game anywhere: New Game must not be the only key, the game may still be on the old phone.
-  titleSignIn.setHidden(linked && loadable); titleSignIn.offerTransfer(!loadable);
+  titleSignIn.setHidden(linked && loadable && !accountSessionEnded); titleSignIn.offerTransfer(!loadable);
   titleSignIn.showProviders(!linked || accountSessionEnded);
 }
 function mountTitleAccountKey() {
@@ -5254,7 +5255,7 @@ async function settleTitleSignIn() {
     titleSignIn?.setDisabled(false);
     refreshTitleAccountKey();
   }
-  if (outcome === 'OFFLINE' && !titleScreen.hidden && !app.canContinue().loadable && titleAccountTries++ < 5) setTimeout(() => { if (!titleScreen.hidden) void settleTitleSignIn(); }, 12_000);
+  if (outcome === 'OFFLINE' && !accountSessionEnded && !titleScreen.hidden && !app.canContinue().loadable && titleAccountTries++ < 5) setTimeout(() => { if (!titleScreen.hidden) void settleTitleSignIn(); }, 12_000);
 }
 /** A provider key from the menu strip or the panel: the passport's own flow, then the gift. */
 function startProviderBind(provider) {

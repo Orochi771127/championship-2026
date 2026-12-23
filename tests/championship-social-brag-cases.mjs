@@ -471,6 +471,25 @@ test("a signed-in account is backed up at once; a different cloud copy goes to t
   assert.deepEqual(asked, [9]); assert.deepEqual(taken.calls, ["backup", "peek"]);
 });
 
+test("a transfer code never replaces a cloud copy the player has not seen, and is not spent for it (2026-12-24)", async () => {
+  const save = (id, revision) => JSON.stringify({ schemaVersion: 5, flags: { saveId: id }, progression: { revision } });
+  const enter = async ({ here = null, peek }) => {
+    const doc = fakeDocument(), asked = [], service = cloudService({ identity: { userId: "u1", tamerCode: "482916035", isAnonymous: false, providers: ["google"] }, peek });
+    service.redeemTransferCode = async () => { service.calls.push("redeem"); return { ok: true, payload: save("other", 7) }; };
+    const panel = createOnlineAccountPanel({ service, doc, getSaveText: () => here, restoreSave: async () => ({ ok: true }), chooseSaveSide: async args => { asked.push(args.remoteKind); return args.remoteKind === "incoming" ? "remote" : "later"; } });
+    panel.mount(doc.createElement("div"));
+    panel.element.querySelectorAll("button").find(b => b.dataset.onlineAction === "redeemCode").click();
+    const form = panel.element.querySelector(".cm-online__form"); form.querySelector("input").value = "ABC-DEF"; form.onsubmit({ preventDefault() {} });
+    await new Promise(resolve => setTimeout(resolve, 20)); panel.dispose();
+    return { asked, calls: service.calls };
+  };
+  const cloud = async () => ({ ok: true, payload: save("mine", 90), contentSha256: "x", serverRevision: 4 });
+  const unseen = await enter({ peek: cloud }); assert.deepEqual(unseen.asked, ["cloud"]); assert.ok(!unseen.calls.includes("redeem") && !unseen.calls.includes("force"));
+  const unread = await enter({ peek: async () => ({ ok: false, reason: "NETWORK" }) }); assert.deepEqual(unread, { asked: [], calls: ["peek"] });
+  assert.deepEqual((await enter({ peek: async () => ({ ok: false, reason: "NO_CLOUD_SAVE" }) })).calls, ["peek", "redeem", "force"], "an empty account takes it");
+  const own = await enter({ here: save("mine", 95), peek: cloud }); assert.deepEqual(own.asked, ["incoming"], "this device's own game was in the question"); assert.ok(own.calls.includes("force"));
+});
+
 test("a linked account whose session ended signs in again instead of linking a new guest pass", async () => {
   const service = cloudService({ account: { linked: true, tamerCode: "482916035" } });
   assert.equal((await bindProviderFlow({ service, provider: "google", oauthProviders: ["google"] })).ok, true);
