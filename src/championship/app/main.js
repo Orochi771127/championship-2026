@@ -4375,7 +4375,7 @@ async function replayBossStoryFromMap(stageId) {
   const [z, s] = stageId.split('-').map(Number);
   const title = journeyText('stage.title', { zone: z, stage: s, name: journeyText(`zone.${z}`) });
   // Two scenes, as around the real fight: the name fade and the 6-6 rescue depend on which side of the win they are.
-  const opening = await playZoneScenes(stageId, title, ['before', 'entrance'], cast);
+  const opening = await playZoneScenes(stageId, title, ['before', 'entrance'], cast, { musicGoesOn: true });
   return opening.outcome === 'completed' ? playZoneScenes(stageId, title, ['defeat', 'after'], cast) : opening;
 }
 async function openStoryMap({ chapterId = null, source = 'menu', onClosed = null } = {}) {
@@ -4433,10 +4433,12 @@ function storyTheaterOptions() {
 }
 
 // Zone performances share the chapter theatre and its clock.
-async function playZoneScenes(stageId, title, parts, params) {
+/** `musicGoesOn`: another scene follows at once, so a finished scene leaves its music playing for it. */
+async function playZoneScenes(stageId, title, parts, params, { musicGoesOn = false } = {}) {
   if (refusedByLostStage()) return { outcome: 'aborted' };
   const layer = document.querySelector('.da-root, .cm-journey');
   const wasInert = layer?.inert;
+  let followed = false;
   if (layer) layer.inert = true;
   clockDriver?.setActive(false);
   try {
@@ -4451,6 +4453,7 @@ async function playZoneScenes(stageId, title, parts, params) {
       afterFade: storySceneFade(stageId, 'after') };
     const result = await director.playScene(scene, { ...params, nameFade: storySceneFade(stageId, part) });
     if (result.outcome === 'invalid') console.warn('Invalid stage scene', scene.id, result.problems);
+    followed = musicGoesOn && result.outcome === 'completed';
     return result;
   } catch (error) {
     console.warn('Journey scene unavailable', stageId, error);
@@ -4458,7 +4461,7 @@ async function playZoneScenes(stageId, title, parts, params) {
   } finally {
     vnRun = null;
     if (layer) layer.inert = wasInert;
-    if (storyScored) { storyScored = false; syncMusic(); }
+    if (storyScored && !followed) { storyScored = false; syncMusic(); }
     if (!dataArenaSession) clockDriver?.setActive(!root.hidden);
   }
 }

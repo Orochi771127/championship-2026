@@ -1510,7 +1510,7 @@ test("Batch 3: Void Lord entrance continuity, Saku rescue tone, and Data Arena b
 
 test("a boss story replay is two scenes, split at the win, so the name fades and returns where it does in play", () => {
   const main = readFileSync("src/championship/app/main.js", "utf8");
-  assert.match(main, /playZoneScenes\(stageId, title, \['before', 'entrance'\], cast\)/);
+  assert.match(main, /playZoneScenes\(stageId, title, \['before', 'entrance'\], cast, \{ musicGoesOn: true \}\)/);
   assert.match(main, /playZoneScenes\(stageId, title, \['defeat', 'after'\], cast\)/);
   assert.match(main, /afterIndex: parts\.indexOf\('after'\) > 0 \? parts\.slice\(0, parts\.indexOf\('after'\)\)/);
   const css = readFileSync("src/championship/app/dataArena.css", "utf8");
