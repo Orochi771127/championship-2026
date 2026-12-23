@@ -212,6 +212,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const MELEE_CAUSES = new Set(["LUNGE", "FLURRY", "BACKSTAB", "GRAB_SLAM", "LEAP_SLAM", "BURROW", "COMBO"]);
   // After a knock-out the player has this long to pick who comes in; then the best matchup is sent (trial).
   const KO_CHOOSE_SECONDS = 3;
+  const SWAP_PRESS_SECONDS = 0.8; // how long a press of the swap key waits for the running blow to end
   // Pace (trial), measured on a PB Ranked practice match 2026-11-30 (Normal, 6 fighters, 154 s): fighters walk 0.7-1.6
   // body widths a second (median 1.2) and are walking only 3-37 % of the time; they close to about two body widths and
   // strike. Ours walked about 3.3 drawn widths a second (75 px bodies) for 80 % of the fight. The walk is scaled to the
@@ -2113,7 +2114,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function artRestricted(caster, moveId) {
     if (relayMode && moveId === 'pb-053' && !fateBondReserve(caster)) return true;
     if (relayMode && supportSpent(caster, PB_MOVE_TUNING[moveId]?.support)) return true;
-    return pbRules && ((caster.encoreLock && caster.encoreLock.moveId !== moveId) ||
+    // A lock on a move that is refused itself (used up, taunted out of it, silenced) would leave no move at all: it does not hold for as long.
+    // Only read here, never ended: the HUD asks this too, and looking at a fight must not change it.
+    const locked = caster.encoreLock?.moveId;
+    const lockHolds = locked && !((relayMode && (supportSpent(caster, PB_MOVE_TUNING[locked]?.support) || (locked === 'pb-053' && !fateBondReserve(caster)))) ||
+      (caster.tauntTurns > 0 && pb324Move(locked)?.category === 'status') || (caster.silencedUntil > state.time && soundArts.has(locked)));
+    return pbRules && ((lockHolds && locked !== moveId) ||
       (caster.tauntTurns > 0 && pb324Move(moveId)?.category === 'status') ||
       (caster.silencedUntil > state.time && soundArts.has(moveId)));
   }
@@ -3204,6 +3210,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function becomeArenaForm(body, b) {
     if (!body || b.saved) return;
     b.saved = { speciesId: body.speciesId, maxHp: body.maxHp };
+    body.encoreLock = body.lastEncoreMove = null; // they name a move of the other body, which this one may not own
     const form = body === player ? relayPartner(`relay-species-${String(b.form).padStart(3, '0')}`) : null;
     if (form) {
       // Its partner power (raised, registered, rental) stays the fighter's own; movement ability stays too, so a
@@ -3219,7 +3226,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function revertArenaForm(body, b) {
     const saved = b?.saved;
     if (!saved || !body) return;
-    b.saved = null;
+    b.saved = null; body.encoreLock = body.lastEncoreMove = null;
     if (saved.partner) { partner = saved.partner; player.kit = saved.kit; player.formPartnerId = null; }
     body.speciesId = saved.speciesId; body.statSpeciesId = null; resizeBody(body, saved.maxHp);
   }
@@ -5232,7 +5239,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
             }
           }
         }
-        if ((projectile.kind === "EMBER" || projectile.onTerrain === "IGNITE") && grid.inBounds(c, r) && grid.ice[grid.index(c, r)] > 0) {
+        // Survival only: there an ember dies on the first ice it crosses. In the 3v3 every ice cell of the ice field lies under
+        // its path, so no fire shot ever arrived; there it melts the ice where it lands (terrainEffect).
+        if (!relayMode && (projectile.kind === "EMBER" || projectile.onTerrain === "IGNITE") && grid.inBounds(c, r) && grid.ice[grid.index(c, r)] > 0) {
           projectile.dead = true;
           const before = events.length;
           grid.meltAt(projectile.x, projectile.y, DATA_ARENA_GRID_RULES.emberIceMelt, events);
@@ -7615,15 +7624,28 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       if (pbRules && state.relay.choosing) {
         const pick = Number.isInteger(targetSlot) ? state.relay.team[targetSlot] : null;
         if (pick && pick.hp > 0 && targetSlot !== state.relay.active) state.relay.chosenSlot = targetSlot;
-      } else switchRelayPlayer(false, targetSlot);
+        state.relay.swapAsked = null;
+      } else {
+        // Between two blows there is often no free step at all: the press is kept for a moment instead of being lost.
+        const { team, active, switchCooldown } = state.relay, there = targetSlot === null ? team.some((one, i) => i !== active && one.hp > 0) : targetSlot !== active && team[targetSlot]?.hp > 0;
+        const kept = !switchRelayPlayer(false, targetSlot) && there && !player.recall && switchCooldown <= 0.3;
+        state.relay.swapAsked = kept ? { slot: targetSlot, until: state.time + SWAP_PRESS_SECONDS } : null;
+      }
+    } else if (relayMode && state.relay.swapAsked) {
+      const asked = state.relay.swapAsked;
+      if (state.time > asked.until || state.tournament.status !== 'FIGHT' || player.hp <= 0 || player.recall || state.relay.choosing || switchRelayPlayer(false, asked.slot)) state.relay.swapAsked = null;
     }
     // The player's call for a READY burst.
     if (relayMode && !player.recall && (input.burst || input.overLimit)) { const ready = burstOfBody(player); if (ready?.phase === 'READY') { ready.requested = true; ready.overLimit = input.overLimit; } }
     // An exhausted core cannot move or cast (over-limit burst, AWAKENING_OVERDRIVE_20261109).
     if (relayMode && burstOfBody(player)?.phase === 'EXHAUSTED') input = { ...normalizeInput(NEUTRAL_INPUT), aimX: input.aimX, aimY: input.aimY };
     if (tournamentMode && state.tournament?.status !== "FIGHT") input = { ...normalizeInput(NEUTRAL_INPUT), aimX: input.aimX, aimY: input.aimY };
-    if (relayMode && state.controlMode !== "MANUAL" && !player.recall) input = computePlayerAutoInput(input);
-    if (bossFight && state.controlMode === 'AUTO') input = bossFight.assist(input);
+    const exhausted = relayMode && burstOfBody(player)?.phase === 'EXHAUSTED';
+    if (exhausted) { kitBuffer = null; player.approach = null; } // a key pressed just before must not fire either
+    if (relayMode && state.controlMode !== "MANUAL" && !player.recall && !exhausted) input = computePlayerAutoInput(input);
+    if (bossFight && state.controlMode === 'AUTO' && !exhausted) input = bossFight.assist(input);
+    // While a swap waits for the running blow to end, no new one starts.
+    if (relayMode && state.relay.swapAsked) { kitBuffer = null; input = { ...input, fire: false, cast: null, ult: false }; }
     if (relayMode && strays(player)) input = { ...input, moveX: -input.moveX, moveY: -input.moveY };
     if (player.recall) {
       input = normalizeInput(NEUTRAL_INPUT);

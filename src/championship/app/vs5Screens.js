@@ -1152,7 +1152,7 @@ function combatantCard(combatant, compact,hudArt=null, floatingHud=false, onBurs
   card.append(name, statusChip, hp.wrap);
   if (floatingHud) hp.wrap.append(hpValue); else card.append(hpValue);
   let resource = null;
-  let sequenceId=0,sequenceStart=0,paintedHp=null;
+  let sequenceId=0,sequenceStart=0,paintedHp=null,paintedMaxHp=null;
   if (!compact || floatingHud) {
     resource = meter("cm-vs5-meter--resource", "Action resource");
     if (floatingHud) {
@@ -1219,7 +1219,7 @@ function combatantCard(combatant, compact,hudArt=null, floatingHud=false, onBurs
       // The arcade rebuild's hit feel: the bar drops at once and a white ghost
       // (the meter's ::before, CSS-delayed) follows after a beat.
       hp.wrap.style?.setProperty?.("--ghost", hp.fill.style.width);
-      if (Number.isFinite(paintedHp) && next.hp.current < paintedHp) {
+      if (Number.isFinite(paintedHp) && next.hp.current < paintedHp && next.hp.maximum === paintedMaxHp) { // a new maximum is a new body, not a hit
         const drop = paintedHp - next.hp.current;
         arcadeFx(hp.wrap, "damage", `-${drop}`);
         const maxHp = Math.max(1, next.hp.maximum || 1);
@@ -1227,7 +1227,7 @@ function combatantCard(combatant, compact,hudArt=null, floatingHud=false, onBurs
         if (hitRecoilTimer) clearTimeout(hitRecoilTimer);
         hitRecoilTimer = setTimeout(() => { delete card.dataset.hit; hitRecoilTimer = null; }, 240);
       }
-      paintedHp = next.hp.current;
+      paintedHp = next.hp.current; paintedMaxHp = next.hp.maximum;
       if (!wasDown && next.down) {
         card.dataset.koFlash = "true";
         if (koFlashTimer) clearTimeout(koFlashTimer);

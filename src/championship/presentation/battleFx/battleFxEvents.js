@@ -141,7 +141,9 @@ export function createBattleFxEventTracker() {
         combatants.forEach((combatant, slot) => {
           const before = previous[slot];
           if (!combatant?.present || !before?.present) return;
-          const hpBefore = before.hp?.current ?? 0, hpAfter = combatant.hp?.current ?? 0, maxHp = Math.max(1, combatant.hp?.maximum ?? 1);
+          const hpAfter = combatant.hp?.current ?? 0, maxHp = Math.max(1, combatant.hp?.maximum ?? 1);
+          // A new maximum is a new body (an evolution begins or ends): its HP is told in another scale, nobody struck or healed it.
+          const hpBefore = (before.hp?.maximum ?? maxHp) === (combatant.hp?.maximum ?? maxHp) ? before.hp?.current ?? 0 : hpAfter;
           // Native hit procs update the slot directly without a STATUS_APPLIED
           // receipt. Only the transition is audible, never a duration refresh.
           const code = combatant.status?.code ?? 0;
@@ -187,7 +189,7 @@ export function createBattleFxEventTracker() {
         ended = true;
         events.push(Object.freeze({type: 'END', frame, verdict: view.outcome.verdict, winningTeam: view.outcome.winningTeam ?? null}));
       }
-      previous = combatants.map(c => c ? {present: c.present, down: c.down, hp: {current: c.hp?.current ?? 0}, status: c.status?.code ?? 0} : null);
+      previous = combatants.map(c => c ? {present: c.present, down: c.down, hp: {current: c.hp?.current ?? 0, maximum: c.hp?.maximum ?? null}, status: c.status?.code ?? 0} : null);
       return events;
     }
   });
