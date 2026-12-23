@@ -737,17 +737,20 @@ test("the decoded cache has a ceiling, drops what was unused for longest, and a 
 test("a gun is heard when its shot lands, and what it strikes answers", () => {
   const played = [], observe = createHuntSoundObserver(cue => played.push(cue));
   const shot = (remaining, hit) => ({ kind: "SHOT_IMPACT", remaining, hit });
-  let frame = 0;
-  const heard = (...objects) => { played.length = 0; observe({ frame: frame += 1, objects }); return played.slice(); };
+  let frame = 0, ticks = 1;
+  const heard = (...objects) => { played.length = 0; observe({ frame: frame += ticks, objects }); return played.slice(); };
   heard();
   assert.deepEqual(heard(shot(8, false)), ["shot"]);
   assert.deepEqual(heard(shot(7, false)), [], "the same shot, one tick later");
   assert.deepEqual(heard(shot(3, false), shot(8, true)), ["shot", "struck"], "a fast gun");
-  assert.deepEqual(heard(shot(3, true), shot(8, false)), [], "nothing newer than the last");
+  assert.deepEqual(heard(shot(3, true), shot(8, false)), [], "painted in the middle of a tick, before the count went down");
   assert.deepEqual(heard(shot(2, true)), []);
   assert.deepEqual(heard(shot(1, true), shot(8, false)), ["shot"], "an older hit still on screen");
   assert.deepEqual(heard(), []);
   assert.deepEqual(heard(shot(8, false), shot(8, true), shot(8, false)), ["shot", "struck"], "one blast, several pellets");
+  ticks = 6;
+  assert.deepEqual(heard(shot(8, true)), ["shot", "struck"], "ten pictures a second: a new impact where the last one stood");
+  assert.deepEqual(heard(shot(2, true)), []);
 });
 
 test("a recording that misses its moment hands over to the stand-in voice, once", async () => {
@@ -764,6 +767,11 @@ test("a recording that misses its moment hands over to the stand-in voice, once"
   const left = takesBank({ wait: 260 });
   left.bank.play("ceremony", "medal", left.output, options).stop();
   await wait(200); assert.deepEqual([missed, stopped], [1, 2], "a sound taken back has no stand-in");
+  // A file that fails at once leaves the teeth of the crank where they were asked for.
+  const failing = makeMockAudioContext(), waits = [];
+  const broken = createGameSfxSampleBank({ baseUrl: () => PUBLIC_PLAYTEST_HTML, fetchImpl: () => async () => ({ ok: false }) });
+  for (const delay of [0, 0.06, 0.38]) broken.play("ui", "gachaRatchet", failing.output, { late: true, delay, onMiss: seconds => waits.push(seconds) });
+  await wait(20); assert.deepEqual(waits, [0, 0.06, 0.38]);
 });
 
 test("a big moment lowers the music for as long as its late recording really plays", async () => {

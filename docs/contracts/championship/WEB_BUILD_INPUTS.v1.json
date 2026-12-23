@@ -58839,7 +58839,7 @@
       },
       {
         "path": "src/championship/app/ui/arcadeFx.js",
-        "sha256": "9f061dd9593d079cfaced68d8c40fee2d30237ff523f84a770f3aed747fc23c9"
+        "sha256": "11930b9c5e94752196e2bdeeadfc9c12b2487129348632db781d3157ab9487ef"
       },
       {
         "path": "src/championship/app/ui/arcadeMotion.css",
@@ -60199,7 +60199,7 @@
       },
       {
         "path": "src/championship/presentation/gameSfxSampleBank.js",
-        "sha256": "b8be70d97a05029627e2529d2ecf2a6b03bcb0f54f1a6b01fdb7459326aded3f"
+        "sha256": "b3efdd6d665e17df01f90cf7de116ef452036343867ec5a9d30a24c9b94b9b0b"
       },
       {
         "path": "src/championship/presentation/grounding/actorFootprint.js",
@@ -60771,7 +60771,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/createHuntFieldPixiPresentation.js",
-        "sha256": "2ebb17da6e1ebec45e5e22bcecd1bdcef92b39c1215e31ed0592d78832192684"
+        "sha256": "89ce9fd68a7955cde1a185922f4fc7e5b3140a32945a541d102bd406ecd3aa10"
       },
       {
         "path": "src/championship/presentation/vs2/gateFocusTween.js",

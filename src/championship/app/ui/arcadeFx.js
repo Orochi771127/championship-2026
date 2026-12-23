@@ -152,8 +152,8 @@ export class ArcadeSound {
       if (playGameSfxSample("ui", name, o, {
         gain: (SAMPLE_GAIN[name] ?? 1) * trim, delay, playbackRate: rate, late: true,
         pitchVariance: UI_PITCH_VARIED.has(name) ? 0.03 : 0,
-        // The file did not come in time: the voice answers now, its wait already over.
-        onMiss: () => { if (voice && this.out()) voice(this, o, delay > 0 ? (name === "gachaDrop" ? { ...arg, delay: 0 } : 0) : arg); }
+        // The file did not come in time: the voice answers after what is left of the wait.
+        onMiss: (left) => { if (voice && this.out()) voice(this, o, delay > 0 ? (name === "gachaDrop" ? { ...arg, delay: left } : left) : arg); }
       })) return true;
     }
     if (!voice) return false;

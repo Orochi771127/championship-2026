@@ -149,7 +149,9 @@ export function createHuntSoundObserver(play) {
     if (now.burst && !last.burst) play('detonate');
     else if (now.trap && !last.trap) play('trap');
     else if (now.armed > last.armed || now.wire > last.wire) play('arm');
-    const fired = now.shot > last.shot;
+    // On a slow screen a fast gun's next impact can stand just where the last one stood, so the ticks passed count.
+    // One less than the frames: the field may be painted in the middle of a tick, before the impacts count down.
+    const fired = now.shot > Math.max(0, last.shot - Math.max(0, now.frame - last.frame - 1 || 0));
     if (fired) play('shot');
     if (fired && now.struck || now.wireHits > last.wireHits) play('struck');
     if (now.bait > last.bait) play('bait');

@@ -271,7 +271,8 @@ export function createGameSfxSampleBank({
       over = true;
       clearTimeout(moment);
       options.onStop?.();
-      if (missed) options.onMiss?.();
+      // What is left of the wait that was asked for: a file that fails at once does not hurry its sound.
+      if (missed) options.onMiss?.(Math.max(0, options.delay - ((Number(output.context.currentTime) || 0) - asked)));
     };
     const moment = setTimeout(() => leave(true), (options.delay + GAME_SFX_LATE_SECONDS) * 1000);
     void arriving.then((buffer) => {
