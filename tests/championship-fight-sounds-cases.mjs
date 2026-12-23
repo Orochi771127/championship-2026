@@ -11,9 +11,10 @@ const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const NAMES = Object.keys(FIGHT_SOUNDS);
 const MANIFEST = readJson("assets/production/original-fight-sfx-r3/manifest.json");
 
-function rig({ loaded = () => true } = {}) {
+function rig({ loaded = () => true, isReady = undefined } = {}) {
   const context = { currentTime: 0 }, played = [], stops = [], primed = [];
   const bank = {
+    isReady,
     primeSample: async (_group, name) => { primed.push(name); },
     play(_group, name, _output, options) {
       if (!loaded(name)) return null;
@@ -92,6 +93,19 @@ test("a file that is not here leaves the moment to the engine's older voice, als
   assert.equal(answered, 1); assert.equal(slow.fight.getDiagnostics().voices, 0);
 });
 
+test("two asks for a file that is still on the way start one sound, and one older voice if it never comes", () => {
+  let ready = false;
+  const { fight, context, played } = rig({ isReady: () => ready }), old = [];
+  assert.equal(fight.play("splash", { fallback: () => old.push(1) }), true);
+  context.currentTime = 0.09;
+  assert.equal(fight.play("splash", { fallback: () => old.push(2) }), true);
+  assert.equal(played.length, 1);
+  played[0].voice.miss();
+  assert.deepEqual(old, [1]);
+  ready = true; context.currentTime = 0.3; fight.play("splash"); context.currentTime = 0.39; fight.play("splash");
+  assert.equal(played.length, 3, "a loaded sound may overlap itself");
+});
+
 test("the burst: its files are called in time, and the wrap stops under the blast", () => {
   const { fight, stops, primed, take } = rig();
   fight.answer({ type: "BURST_READY", side: "player" });
@@ -103,7 +117,7 @@ test("the burst: its files are called in time, and the wrap stops under the blas
   assert.deepEqual(stops, [["burstgo", { fade: 0.06 }]]);
 });
 
-test("a hush, a pause and the voice limit", () => {
+test("a hush and the voice limit", () => {
   const { fight, take, stops, context } = rig();
   fight.answer({ type: "RIVAL_KO" }); fight.hush(true);
   assert.equal(stops.length, 1); take();
@@ -115,12 +129,54 @@ test("a hush, a pause and the voice limit", () => {
   assert.equal(createFightSounds({ output: null }), null);
 });
 
+/** An audio context whose clock the test moves: a source ends when its recording is over, not before. */
+function clockedAudio(frames) {
+  const held = new Map(), running = new Set(), asked = [], param = () => new Proxy({ value: 1 }, { get: (own, key) => key === "value" ? own.value : () => {}, set: (own, key, value) => { own[key] = value; return true; } });
+  const node = () => ({ connect() {}, disconnect() {}, gain: param(), frequency: param(), Q: param(), detune: param(), pan: param(), playbackRate: param(), threshold: param(), knee: param(), ratio: param(), attack: param(), release: param(),
+    start(at = 0) { this.endsAt = Math.max(at, context.currentTime) + (this.buffer?.duration ?? 0.2); running.add(this); }, stop(at = context.currentTime) { this.endsAt = Math.min(this.endsAt ?? at, at); } });
+  const context = { state: "running", currentTime: 0, sampleRate: 48000, destination: node(), resume: async () => {},
+    createBuffer: (channels, length, rate) => ({ duration: length / rate, length, numberOfChannels: channels, sampleRate: rate, getChannelData: () => new Float32Array(length) }),
+    decodeAudioData: async (bytes) => { const length = frames.get(held.get(bytes)) ?? 24000; return { src: held.get(bytes), duration: length / 48000, length, numberOfChannels: 2 }; } };
+  for (const name of ["createGain", "createBufferSource", "createOscillator", "createBiquadFilter", "createStereoPanner", "createDynamicsCompressor", "createWaveShaper"]) context[name] = node;
+  return { context, asked, running,
+    fetch: async (url) => { const src = new URL(url, "http://localhost/").pathname.slice(1), bytes = new ArrayBuffer(8); held.set(bytes, src); asked.push(src); return { ok: true, arrayBuffer: async () => bytes }; },
+    to(time) { context.currentTime = time; for (const source of [...running]) if (source.endsAt <= time) { running.delete(source); source.onended?.(); } },
+    fightVoices() { return [...running].filter((source) => source.buffer?.src?.includes("original-fight-sfx-r3") && source.endsAt > context.currentTime); } };
+}
+
+test("the arena's mix stops them: pause, leaving, a hush, and the skip of a boss's scene", async (t) => {
+  const audio = clockedAudio(new Map(MANIFEST.sounds.map((sound) => [sound.src, sound.sampleFrames])));
+  const before = [globalThis.fetch, globalThis.location];
+  t.after(() => { [globalThis.fetch, globalThis.location] = before; });
+  globalThis.fetch = audio.fetch; globalThis.location = { href: "http://localhost/x.html" };
+  const output = { context: audio.context, destination: audio.context.destination }, bus = { output: () => output };
+  let time = 0;
+  for (const [how, bossStage] of [["suspend", false], ["dispose", false], ["quiet", false], ["suspend", true], ["SKIP", true], ["dispose", true]]) {
+    const mix = createDataArenaAudio({ bus, relay: true, bossStage });
+    await mix.fight.prime();
+    audio.to(time += 10);
+    assert.equal(mix.fight.answer({ type: "RIVAL_KO" }), true);
+    assert.equal(mix.fight.answer({ type: "CHEER" }), true);
+    assert.equal(audio.fightVoices().length, 2, how);
+    if (how === "SKIP") mix.cue("SKIP"); else mix[how](1);
+    audio.to(time += 0.2);
+    assert.equal(audio.fightVoices().length, 0, `${how} ${bossStage}`);
+    assert.equal(mix.getDiagnostics().fight.voices, 0, `${how} ${bossStage}`);
+    mix.dispose();
+  }
+});
+
 test("only the 3v3 fight has them", () => {
   const output = { context: { state: "suspended", currentTime: 0 }, destination: {} }, bus = { output: () => output };
   assert.equal(createDataArenaAudio({ bus }).fight, null);
   assert.equal(typeof createDataArenaAudio({ bus, relay: true }).fight.answer, "function");
   assert.equal(typeof createDataArenaAudio({ bus, relay: true, bossStage: true }).fight.answer, "function");
   const screen = fs.readFileSync("src/championship/app/dataArenaScreen.js", "utf8");
+  // Another mode chosen on the same screen gets a mix of its own.
+  assert.match(screen, /if \(audio\?\.moves && Boolean\(audio\.fight\) !== \(gameMode === "RELAY"\)\) \{ audio\.dispose\(\); audio = null; \}\s+audio \?\?= /);
+  // The scene's two sound ports: the new sound first, the older voice when it does not answer.
+  assert.match(screen, /cue: \(name, opts\) => \{ const older = .+audio\?\.fight\?\.play\(sceneSoundOf\(name\), .+ !== true\) older\(\); \}/);
+  assert.match(screen, /move: spec => \{ const older = .+audio\?\.fight\?\.play\('landin', .+ !== true\) older\(\); \}/);
   assert.match(screen, /createDataArenaAudio\(\{ bus: audioBus, bossStage, relay: gameMode === "RELAY" \}\)/);
   // An event that has a new sound must not call the old voice beside it.
   for (const type of ["GUARD_START", "GUARD_BLOCK", "GUARD_PARRY", "DASH", "CLASH", "RIVAL_KO", "RELAY_CHOOSE", "ULT_READY", "WALL_SLAM", "ENERGY_ORB_PICKUP"]) {
@@ -130,27 +186,25 @@ test("only the 3v3 fight has them", () => {
   }
 });
 
-test("whole fights of the real rules: every sound is ready or on time, the memory stays under its limit", async () => {
+test("whole fights of the real rules: every sound is ready or on time, none is dropped, and a fight's sounds fit the bank", async () => {
   const frames = new Map(MANIFEST.sounds.map((sound) => [sound.src, sound.sampleFrames])), heard = new Map();
   const teams = [["frost-drake", "corona-cub", "ember-lizard"], ["ember-lizard", "frost-drake", "corona-cub"], ["corona-cub", "ember-lizard", "frost-drake"]];
   const lateNames = new Map();
-  let asks = 0, late = 0, again = 0, most = 0;
+  let asks = 0, late = 0, again = 0, most = 0, loud = 0;
   for (let round = 0; round < 6; round += 1) {
-    const held = new Map(), live = new Map(), asked = [];
+    const live = new Map(), audio = clockedAudio(frames), { context, asked } = audio;
     let seed = 11 + round;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const node = () => ({ connect() {}, disconnect() {}, start() { queueMicrotask(() => this.onended?.()); }, stop() {}, gain: { value: 1, setValueAtTime() {} } });
-    const context = { state: "running", currentTime: 0, createGain: node, createBufferSource: node,
-      decodeAudioData: async (bytes) => ({ duration: frames.get(held.get(bytes)) / 48000, length: frames.get(held.get(bytes)), numberOfChannels: 2 }) };
     const drawn = drawFightTakes(random), byFirst = new Map([...drawn.values()].map((paths) => [paths[0], paths]));
     const bank = createGameSfxSampleBank({ random, cacheBytes: FIGHT_SFX_CACHE_BYTES, baseUrl: () => "http://localhost/x.html", resolvePath: (_group, name) => drawn.get(name)[0], takesOf: (path) => byFirst.get(path),
-      fetchImpl: () => async (url) => { const src = new URL(url).pathname.slice(1), bytes = new ArrayBuffer(8); held.set(bytes, src); asked.push(src); return { ok: true, arrayBuffer: async () => bytes }; } });
+      fetchImpl: () => audio.fetch });
     const output = { context, destination: {} }, fight = createFightSounds({ output, bank });
     const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", partnerId: teams[round % 3][0], relayReserveId: teams[round % 3][1], relayThirdId: teams[round % 3][2], controlMode: "AUTO", seed: 100 + round, relayRules: "pb" });
     await fight.prime();
     for (let step = 0, over = false; step < 60 * 110 && !over; step += 1) {
       sim.step({});
-      context.currentTime = step / 60;
+      audio.to(step / 60);
+      loud = Math.max(loud, fight.getDiagnostics().voices);
       for (const event of sim.drainEvents()) {
         if (event.type === "RESULT") over = true;
         const name = fightSoundOf(event);
@@ -166,9 +220,11 @@ test("whole fights of the real rules: every sound is ready or on time, the memor
     most = Math.max(most, [...live.values()].reduce((sum, bytes) => sum + bytes, 0));
     fight.stop();
   }
-  console.log(`${asks} sounds of ${heard.size} kinds, ${late} not loaded yet, ${again} fetched again, a whole fight asks for ${(most / 1048576).toFixed(1)} MB`, Object.fromEntries(lateNames));
+  console.log(`${asks} sounds of ${heard.size} kinds, ${late} not loaded yet, ${again} fetched again, a whole fight asks for ${(most / 1048576).toFixed(1)} MB, ${loud} voices at once`, Object.fromEntries(lateNames));
   assert.ok(asks > 250 && heard.size >= 20, `${asks} ${heard.size}`);
   assert.ok(late <= asks * 0.05, String(late));
+  assert.ok(loud < 12, `${loud} voices: at 12 the next sound would be dropped`);
+  assert.ok(most < FIGHT_SFX_CACHE_BYTES * 1.1 && again <= 4, `${most} bytes asked for, ${again} files fetched again`);
   const start = FIGHT_START_KEYS.reduce((sum, name) => sum + Math.max(...MANIFEST.sounds.filter((sound) => sound.id === name).map((sound) => sound.sampleFrames)) * 8, 0);
   assert.ok(start < FIGHT_SFX_CACHE_BYTES * 0.85, `the start loads ${start}`);
 });

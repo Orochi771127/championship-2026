@@ -167,7 +167,7 @@ export function createDataArenaAudio({ bus, bossStage = false, relay = false } =
   }
   function cue(name,level=1) {
     if (name==='SKIP' || name==='BREAK') stop();
-    if (name==='SKIP') engine.suspend(true);
+    if (name==='SKIP') mix.suspend(true);
     // A breath before the burst: the music dips for a tenth of a second and is back whole as its first full hit lands.
     if (name==='DUCK') duck=output.duckMusic?.({seconds:.1,db:6,recovery:.06});
     if (name==='VOICE' || name==='ENDING' || name==='HOLD') release??=output.holdMusicLow?.();

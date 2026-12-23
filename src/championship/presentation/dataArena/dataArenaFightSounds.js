@@ -6,8 +6,8 @@
 import { createGameSfxSampleBank } from "../gameSfxSampleBank.js";
 
 const ROOT = "assets/production/original-fight-sfx-r3/";
-// The bank of one fight; it goes with the fight. A whole fight asks for 14 MB decoded at most (48 kHz stereo is about
-// 0.37 MB a second); above that the sounds unused for longest leave, and come back from the browser's own cache.
+// The bank of one fight goes with the fight and never holds more than this. A fight asks for about as much (48 kHz
+// stereo is 0.37 MB a second); what is unused for longest leaves first and comes back from the browser's own cache.
 export const FIGHT_SFX_CACHE_BYTES = 14 * 1024 * 1024;
 const MAX_VOICES = 12;
 const GAIN = 0.7;
@@ -106,6 +106,8 @@ export function createFightSounds({ output, bank = null, random = Math.random } 
     if (!row) return false;
     const now = clock(), context = output.context;
     if (hushed || voices.size >= MAX_VOICES || now - (last.get(name) ?? -10) < row[2]) return true;
+    // Its file is still on the way for the ask before this one: both would start in the same instant.
+    if (sounds.isReady?.(context, "fight", name) === false && [...voices.values()].includes(name)) return true;
     const side = CENTRED.has(name) ? 0 : Math.max(-0.48, Math.min(0.48, Number(pan) || 0));
     let panner = null;
     if (Math.abs(side) > 0.02 && typeof context.createStereoPanner === "function") {

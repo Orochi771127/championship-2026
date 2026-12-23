@@ -2770,6 +2770,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     owner.signal.throwIfAborted();
     root.dataset.seed = String(matchSeed);
     root.dataset.mode = gameMode;
+    // The 3v3 sounds belong to that mode: another mode chosen on this screen gets a mix of its own.
+    if (audio?.moves && Boolean(audio.fight) !== (gameMode === "RELAY")) { audio.dispose(); audio = null; }
     audio ??= createDataArenaAudio({ bus: audioBus, bossStage, relay: gameMode === "RELAY" });
     // The fielded partners' move sounds load behind the start; a blow whose file is not here yet keeps the engine's voice.
     if (gameMode === "RELAY") { audio.moves?.primeField(sim.getState()); void audio.fight?.prime(); }
