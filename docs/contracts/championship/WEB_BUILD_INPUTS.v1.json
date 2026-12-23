@@ -60371,7 +60371,7 @@
       },
       {
         "path": "src/championship/app/battleRuntime.js",
-        "sha256": "778c59592842b554ec16a75f55100bf13583739bb21abc534c848b7e2d4f7a99"
+        "sha256": "6fadb602297cebd824073ec429ff98c92d25ffa54f8154213cc7e4722f128bac"
       },
       {
         "path": "src/championship/app/battleSkillHand.js",
