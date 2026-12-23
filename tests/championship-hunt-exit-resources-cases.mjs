@@ -60,27 +60,23 @@ test('accepted return during loading releases the mount queue and disposes a lat
   assert.equal(disposals,1);view.dispose();assert.equal(disposals,1);
 });
 
-test('with every byte here the loading line says the field is being set up, and the slow note stops blaming the network',async t=>{
-  // Owner's phone 2026-12-16: 8.6 / 8.6 MB on screen, yet "90%" and 網路較慢.
+test('the loading line names the link to the field and never a size, a percentage or a finished download',async t=>{
+  // Owner 2026-12-24: a finished download goes straight in, so nothing says it finished; a tip runs under the bar.
   const previous=globalThis.document;
   globalThis.document={createElement:tag=>new Element(tag)};
   t.after(()=>{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;});
   const root=new Element('main');let progress,resolve;
   const source={getFrame:()=>({screen:'HUNT_FIELD',huntField:{hud:{exitAvailable:true},toolbar:{slots:[],mode:{value:2},assetFamily:{value:'HUNT'}}}}),intents:{exitHunt(){}}};
-  const mounting=createHuntFieldView({root,source,slowNoticeMs:5,mountField:options=>{progress=options.onProgress;return new Promise(r=>{resolve=r;});}});
+  const mounting=createHuntFieldView({root,source,mountField:options=>{progress=options.onProgress;return new Promise(r=>{resolve=r;});}});
   await Promise.resolve();
   const part=name=>descendants(root).find(n=>n.className.split(' ').includes(name));
-  const line=part('cm-vs2-field__loading-text'),note=part('cm-vs2-field__loading-note');
-  progress({loaded:50,total:100});
-  assert.equal(line.textContent,'正在下載狩獵場 50%');
-  await new Promise(r=>setTimeout(r,25));
-  assert.equal(note.hidden,false);assert.equal(note.textContent,'網路較慢，仍在下載中；也可以先返回牧場。');
-  progress({loaded:100,total:100});
-  assert.equal(line.textContent,'下載完成，正在佈置狩獵場…');
-  assert.equal(note.textContent,'下載好了，場地佈置中；也可以先返回牧場。');
-  // A later file raises the total: it is a download again.
-  progress({loaded:120,total:200});
-  assert.equal(line.textContent,'正在下載狩獵場 60%');
-  assert.equal(note.textContent,'網路較慢，仍在下載中；也可以先返回牧場。');
+  const line=part('cm-vs2-field__loading-text'),bar=part('cm-vs2-field__progress');
+  assert.ok(part('cm-load-tip').textContent.length>0);
+  for(const [loaded,total,now] of [[50,100,'50'],[100,100,'99'],[120,200,'60']]){
+    progress({loaded,total});
+    assert.equal(line.textContent,'正在與狩獵場連線…');
+    assert.equal(bar.getAttribute('aria-valuenow'),now);
+  }
+  assert.equal(part('cm-vs2-field__loading-bytes'),undefined);assert.equal(part('cm-vs2-field__loading-note'),undefined);
   resolve({render(){},dispose(){}});(await mounting).dispose();
 });

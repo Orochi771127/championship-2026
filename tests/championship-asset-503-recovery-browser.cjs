@@ -14,7 +14,7 @@ const {chromium}=require('playwright');
  const outDir=require('node:path').join(process.env.CHAMPIONSHIP_QA_OUTPUT_ROOT||'.tmp/browser-qa','asset-503');require('node:fs').mkdirSync(outDir,{recursive:true});
  const state=()=>page.evaluate(()=>{const host=document.querySelector('.int-rh2-field-host');const vis=e=>e&&e.getClientRects().length>0;
    return {load:host?.dataset.loadState??null,screen:document.getElementById('cm-root')?.dataset.activeScreen,
-     buttons:[...document.querySelectorAll('button')].filter(vis).map(b=>b.textContent.trim().slice(0,14)).filter(t=>/重試|重新|取消載入|保存並返回|重新整理/.test(t)),
+     buttons:[...document.querySelectorAll('button')].filter(vis).map(b=>b.textContent.trim().slice(0,14)).filter(t=>/重試|重新|保存並返回|重新整理/.test(t)),
      status:[...document.querySelectorAll('[role=status],[role=alert]')].filter(vis).map(e=>e.textContent.trim().replace(/\s+/g,' ').slice(0,60)).filter(Boolean).slice(0,4)};});
  try{
   await page.goto(base+'/championship.html');

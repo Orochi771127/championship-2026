@@ -5,6 +5,7 @@ import { huntWeatherGlyph } from '../presentation/huntWeatherGlyph.js';
 import { getHuntCatalogItem } from '../hunt/loadout/huntEquipmentCatalog.js';
 import { playCeremony, ceremonyEnvironment, CEREMONY_TIMING } from '../presentation/ceremony/ceremonyRunner.js';
 import { mountLoadingWalker } from './ui/loadingWalker.js';
+import { mountLoadingTip } from './ui/loadingTip.js';
 import { mountAmbience, ambienceTheme } from './ui/ambienceLayer.js';
 import { buildGateEntry, buildCapture } from '../presentation/ceremony/ceremonyScenes.js';
 import { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES, developerPresentation } from './vs2PresentationAuthority.js';
@@ -723,7 +724,7 @@ function fixedDeadlineWatchdog({ onExpire, maxMs }) {
 }
 
 export async function createHuntFieldView({ root, source, mountField, watchLoad = null,
-  stallTimeoutMs = 30000, maxLoadMs = 240000, slowNoticeMs = 8000 }) {
+  stallTimeoutMs = 30000, maxLoadMs = 240000 }) {
   if (typeof mountField !== "function") throw new TypeError("The Hunt field view requires the published field mounter");
   const frame = source.getFrame();
   const block = frame.huntField;
@@ -794,33 +795,23 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
   // biome's light and a few drifting particles; it never takes input.
   const ambience = mountAmbience(viewport, { theme: ambienceTheme(block.hud.biomeId, 'sun', block.hud.weather) });
   viewport.dataset.biome = block.hud.biomeId ?? '';
-  // Loading reads as a sentence, a bar once the download size is known, and a
-  // note if it is slow. The status role only speaks at whole tens of percent.
+  // Loading is a partner walking the bar, one line and a tip (Owner 2026-12-24: no box, no file size,
+  // no "download complete"). The status role speaks once, and again only when a load is given up.
   const loading = element('div', 'cm-vs2-field__loading');
   loading.setAttribute('role', 'status');
-  const loadingText = element('p', 'cm-vs2-field__loading-text', '正在準備狩獵場…');
+  const loadingText = element('p', 'cm-vs2-field__loading-text', '正在與狩獵場連線…');
   const loadingBar = element('span', 'cm-vs2-field__progress');
   loadingBar.setAttribute('role', 'progressbar');
   loadingBar.setAttribute('aria-label', uiText('狩獵場下載進度'));
   loadingBar.setAttribute('aria-valuemin', '0');
   loadingBar.setAttribute('aria-valuemax', '100');
-  loadingBar.hidden = true;
+  loadingBar.dataset.indeterminate = 'true';
   const loadingFill = element('span', 'cm-vs2-field__progress-fill');
   loadingBar.append(loadingFill);
-  const loadingBytes = element('p', 'cm-vs2-field__loading-bytes');
-  loadingBytes.setAttribute('aria-hidden', 'true');
-  loadingBytes.hidden = true;
-  const loadingNote = element('p', 'cm-vs2-field__loading-note');
-  loadingNote.hidden = true;
-  // Owner 2026-10-27: the loading screen is a compact dashboard -- where, how
-  // long, a partner walking the bar -- not a stack of panels.
-  const loadingTitle = element('p', 'cm-vs2-field__loading-title');
-  const loadingGate = element('strong', 'cm-vs2-field__loading-gate', uiText(block.hud.gateName ?? ''));
-  const loadingLimit = element('span', 'cm-vs2-field__loading-limit');
-  loadingTitle.append(loadingGate, loadingLimit);
   const walkLane = element('span', 'cm-vs2-field__walk-lane');
   walkLane.setAttribute('aria-hidden', 'true');
-  loading.append(loadingTitle, walkLane, loadingText, loadingBar, loadingBytes, loadingNote);
+  loading.append(walkLane, loadingBar, loadingText);
+  const loadingTip = mountLoadingTip(loading, 'hunt');
   viewport.append(loading);
   const walker = frame.tutorial ? null : mountLoadingWalker(walkLane);
   // Ceremony (2026-10-15): 傳送門連線 covers the download and opens onto the
@@ -834,8 +825,6 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
   const remainingText = (minutes) => minutes == null ? '' : uiText('限時 {time}', {
     time: `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}` });
   const entryGate = uiText(block.hud.gateName ?? '');
-  loadingGate.textContent = entryGate;
-  loadingLimit.textContent = remainingText(block.hud.time?.remainingSeconds ?? block.hud.time?.remainingMinutes);
   let entry = frame.tutorial ? null : playCeremony({ host: viewport, kind: 'gate-entry', cue: 'gate', autoDismiss: false,
     label: uiText('傳送門連線：{gate}', { gate: entryGate }),
     build: (stage, env) => buildGateEntry(stage, env, { kicker: uiText('傳送門連線'), gateName: entryGate,
@@ -1040,8 +1029,7 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
     if (fieldHost.getAttribute('aria-busy') !== 'true') return;
     loadingText.textContent = uiText('正在返回牧場…');
     loadingBar.hidden = true;
-    loadingBytes.hidden = true;
-    loadingNote.hidden = true;
+    loadingTip.dispose();
     exit.disabled = true;
     load.abort();
   });
@@ -1053,45 +1041,25 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
   const onExpire = (reason) => { expired = reason; load.abort(); };
   const watchdog = watchLoad?.({ onExpire, stallMs: stallTimeoutMs, maxMs: maxLoadMs })
     ?? fixedDeadlineWatchdog({ onExpire, maxMs: maxLoadMs });
-  // A server that sends the file size gets a percentage. One that streams
-  // without it (the local development server) gets the bytes received so far
-  // and a bar that only says "moving"; neither invents a number.
-  let spokenStep = null;
-  // Every byte is here but the field is still being built (models, textures): say so instead of
-  // a percentage that stopped, and do not blame the network (seen 2026-12-16: 8.6 / 8.6 MB, 90%).
-  let downloaded = false;
-  const slowNote = () => uiText(downloaded ? '下載好了，場地佈置中；也可以先返回牧場。' : '網路較慢，仍在下載中；也可以先返回牧場。');
-  const sizeText = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+  // A server that sends the file size moves the bar; one that streams without it (the local
+  // development server) gets a bar that only says "moving". Neither invents a number.
   function showProgress(progress) {
     watchdog.activity();
     if (!(progress?.loaded > 0) || load.signal.aborted) return;
-    loadingBar.hidden = false;
     loadingBar.dataset.loadedBytes = String(progress.loaded);
-    // The byte count is for the eyes only; the status line speaks in steps.
-    loadingBytes.hidden = false;
-    let step, text;
     if (progress.total > 0) {
       const percent = Math.max(0, Math.min(99, Math.floor(progress.loaded / progress.total * 100)));
       loadingBar.removeAttribute('data-indeterminate');
       loadingFill.style.width = `${percent}%`;
       loadingBar.setAttribute('aria-valuenow', String(percent));
-      loadingBytes.textContent = `${sizeText(progress.loaded)} / ${sizeText(progress.total)}`;
       walker?.setProgress(percent / 100);
       portalCharge(percent / 100);
-      const done = progress.loaded >= progress.total;
-      step = done ? 'placing' : `p${Math.floor(percent / 10)}`;
-      text = done ? uiText('下載完成，正在佈置狩獵場…') : uiText('正在下載狩獵場 {percent}%', { percent: Math.floor(percent / 10) * 10 });
-      if (done !== downloaded) { downloaded = done; if (!loadingNote.hidden) loadingNote.textContent = slowNote(); }
     } else {
       loadingBar.dataset.indeterminate = 'true';
       loadingFill.style.removeProperty('width');
       loadingBar.removeAttribute('aria-valuenow');
-      loadingBytes.textContent = uiText('已下載 {size}', { size: sizeText(progress.loaded) });
       walker?.setProgress(null);
-      step = 'bytes';
-      text = uiText('正在下載狩獵場…');
     }
-    if (step !== spokenStep) { spokenStep = step; loadingText.textContent = text; }
   }
   // Any finished download also counts as the load being alive.
   let resources = null;
@@ -1099,11 +1067,6 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
     resources = new PerformanceObserver(() => watchdog.activity());
     resources.observe({ type: 'resource' });
   } catch { resources = null; }
-  const slowNotice = setTimeout(() => {
-    if (fieldHost.getAttribute('aria-busy') !== 'true' || load.signal.aborted) return;
-    loadingNote.textContent = slowNote();
-    loadingNote.hidden = false;
-  }, slowNoticeMs);
   try {
     const pending = Promise.resolve().then(() => mountField({ host: fieldHost, source, signal: load.signal,
     onProgress: showProgress,
@@ -1124,7 +1087,7 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
   } finally {
     watchdog.stop();
     resources?.disconnect();
-    clearTimeout(slowNotice);
+    loadingTip.dispose();
   }
   if (!field && load.signal.aborted) {
     closeEntry();
@@ -1134,8 +1097,6 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
         ? '狩獵場下載沒有回應，請返回牧場後再試一次。'
         : '狩獵場載入時間過長，請返回牧場後再試一次。');
       loadingBar.hidden = true;
-      loadingBytes.hidden = true;
-      loadingNote.hidden = true;
     }
     return Object.freeze({ isPlayable: false, render() {}, dispose() { closeEntry(); ambience.dispose(); dock?.dispose(); load.abort(); shell.remove(); } });
   }

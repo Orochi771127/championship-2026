@@ -155,11 +155,8 @@ test("progress counts finished steps only, and reaches 100 % only when all are d
   progress.done("b");
   assert.equal(bar.getAttribute("aria-valuenow"), "67");
   assert.equal(progress.state(), "loading");
-  progress.setFiles(37);
-  assert.match(progress.element.children[2].textContent, /37/);
-  progress.showSlow();
+  assert.equal(progress.element.children.length, 2, "no step count, file count or slow notice is written out (Owner 2026-12-24)");
   progress.fail();
-  assert.equal(progress.element.children[3].hidden, true, "a failed load no longer says it is still downloading");
   assert.equal(states(), "done done error");
   assert.equal(progress.state(), "error");
   assert.equal(bar.dataset.failed, "true");

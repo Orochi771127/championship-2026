@@ -29,7 +29,7 @@ fs.mkdirSync(output, {recursive:true});
       await page.route(match,async route=>{if(!first){await route.continue();return;}first=false;hit();await gate;try{await route.continue();}catch(e){if(!page.isClosed())throw e;}finally{done();}});
       await page.locator('.cm-vs2-footer .cm-vs2-action--primary').click();
       await intercepted;
-      assert.equal(await page.getByRole('status').filter({hasText:'正在準備狩獵場'}).isVisible(),true);
+      assert.equal(await page.getByRole('status').filter({hasText:'正在與狩獵場連線'}).isVisible(),true);
       assert.equal(await page.locator('.cm-hunt-tools button:enabled').count(),0);
       const before=await page.locator('.cm-status-bar__time').textContent();
       await page.waitForTimeout(2200);
@@ -80,7 +80,7 @@ fs.mkdirSync(output, {recursive:true});
     await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:48*1024,uploadThroughput:48*1024});
     const slowStart=Date.now();
     await page.locator('.cm-vs2-footer .cm-vs2-action--primary').click();
-    await page.locator('.cm-vs2-field__progress:not([hidden])').waitFor({timeout:60000});
+    await page.locator('[data-loaded-bytes]').waitFor({timeout:60000});
     const percents=new Set();
     const seenFailure=()=>page.getByRole('status').filter({hasText:/沒有回應|時間過長/}).count();
     let slowReady=false,noteShot=false;
@@ -91,7 +91,7 @@ fs.mkdirSync(output, {recursive:true});
       if(now!==null)percents.add(Number(now));
       assert.equal(await seenFailure(),0,'a download that is still moving must not be given up');
       if(Date.now()-slowStart>12000&&!noteShot){
-        assert.equal(await page.locator('.cm-vs2-field__loading-note').isVisible(),true,'a slow load says it is still downloading');
+        assert.equal(await page.locator('.cm-vs2-field__loading .cm-load-tip').isVisible(),true,'a slow load keeps showing tips');
         await page.screenshot({path:path.join(output,'slow-link-progress.png')});noteShot=true;
       }
       await page.waitForTimeout(1000);

@@ -156,6 +156,7 @@ export async function buildLocaleCoverage() {
   const { ONLINE_COPY } = await import('../src/championship/text/onlineText.js');
   const { SOCIAL_COPY } = await import('../src/championship/text/socialText.js');
   const { NEWS_COPY } = await import('../src/championship/text/newsText.js');
+  const { LOADING_TIP_COPY } = await import('../src/championship/text/loadingTipText.js');
   const { TAXONOMY_COPY } = await import('../src/championship/text/taxonomyText.js');
   const { WORN_TITLE_NAMES, BOSS_TITLE_NAMES } = await import("../src/championship/contracts/tamerTitles.js");
   const { TITLE_COPY } = await import("../src/championship/text/tamerTitleText.js");
@@ -168,6 +169,7 @@ export async function buildLocaleCoverage() {
     inspectScopedLocaleCopy('src/championship/text/onlineText.js', ONLINE_COPY),
     inspectScopedLocaleCopy('src/championship/text/socialText.js', SOCIAL_COPY),
     inspectScopedLocaleCopy('src/championship/text/newsText.js', NEWS_COPY),
+    inspectScopedLocaleCopy('src/championship/text/loadingTipText.js', LOADING_TIP_COPY),
     inspectScopedLocaleCopy('src/championship/text/taxonomyText.js', TAXONOMY_COPY),
     inspectScopedLocaleCopy('src/championship/data/storyRiftChapters.js', STORY_RIFT_COPY),
     inspectScopedLocaleCopy('src/championship/data/storyRiftMap.js', STORY_RIFT_MAP_COPY),

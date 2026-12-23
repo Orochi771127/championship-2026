@@ -1500,24 +1500,24 @@ async function mountRaisingHome() {
       let residentStates = [], lastFrame = fieldSource.getFrame();
       const residentNotice = createResidentAssetNotice({onChange(){ if (!closed && phase === 'ready') show('ready'); }});
       const status = document.createElement('div'), message = document.createElement('p');
-      const retry = document.createElement('button'), cancel = document.createElement('button'), leave = document.createElement('button'), reloadGame = document.createElement('button');
+      const retry = document.createElement('button'), leave = document.createElement('button'), reloadGame = document.createElement('button');
       status.className = 'int-rh2-resident-assets';
       if(recoveryHost)status.classList.add('int-rh2-resident-assets--recovery'); status.dataset.loadOwner = 'raising';
       message.setAttribute('role', 'status'); message.setAttribute('aria-live', 'polite');
-      for (const button of [retry, cancel, leave, reloadGame]) button.type = 'button';
-      setText(retry, 'FIELD_LOAD_RETRY'); setText(cancel, 'FIELD_LOAD_CANCEL'); setText(leave, 'FIELD_LOAD_RETURN');
+      for (const button of [retry, leave, reloadGame]) button.type = 'button';
+      setText(retry, 'FIELD_LOAD_RETRY'); setText(leave, 'FIELD_LOAD_RETURN');
       setText(reloadGame, 'FIELD_LOAD_RELOAD');
-      retry.dataset.loadAction = 'retry'; cancel.dataset.loadAction = 'cancel'; leave.dataset.loadAction = 'return';
+      retry.dataset.loadAction = 'retry'; leave.dataset.loadAction = 'return';
       reloadGame.dataset.loadAction = 'reload';
       // Real progress (2026-10-12): steps finish when their loads do, bytes are
       // what the network delivered, and a load that stops moving is given up
       // on instead of one that is merely slow.
       const progress = createLoadProgressView({ steps: [
         { id: 'engine', key: 'LOAD_STEP_ENGINE' }, { id: 'facilities', key: 'LOAD_STEP_FACILITIES' },
-        { id: 'partners', key: 'LOAD_STEP_PARTNERS' }, { id: 'scene', key: 'LOAD_STEP_SCENE' }], walker: true });
+        { id: 'partners', key: 'LOAD_STEP_PARTNERS' }, { id: 'scene', key: 'LOAD_STEP_SCENE' }], walker: true, tips: 'ranch' });
       let tracking = null;
       const stopTracking = () => { tracking?.stop(); tracking = null; };
-      status.append(message, progress.element, retry, cancel, leave, reloadGame); (recoveryHost??host).append(status);
+      status.append(message, progress.element, retry, leave, reloadGame); (recoveryHost??host).append(status);
       // The locked expansion rows' call to action: placed over the visible part
       // of the rows by the scene, hidden whenever they are off screen.
       const expansionCta = document.createElement('button');
@@ -1562,7 +1562,8 @@ async function mountRaisingHome() {
         const residentPending = next === 'ready' && residentNotice.visible;
         status.hidden = next === 'ready' && !residentPending;
         retry.hidden = next === 'loading' || (next === 'ready' && !failed); retry.disabled = next === 'loading';
-        cancel.hidden = next !== 'loading'; leave.hidden = next === 'ready' && !residentPending;
+        // While it loads there is nothing to press (Owner 2026-12-24); a load that fails offers retry and the way back.
+        leave.hidden = next === 'loading' || (next === 'ready' && !residentPending);
         reloadGame.hidden = retry.hidden && !residentPending;
         setText(message, key ?? (failed ? 'RESIDENT_ART_ERROR' : 'RESIDENT_ART_LOADING'));
       }
@@ -1571,7 +1572,7 @@ async function mountRaisingHome() {
         if (closed) return;
         attempt?.cancel(); effects?.cancel(); scene?.dispose(); scene = null; residentStates = []; residentNotice.reset();
         delete status.dataset.moduleLoadFailed;
-        status.append(retry, cancel, leave, reloadGame);
+        status.append(retry, leave, reloadGame);
         expansionCta.hidden = true;
         // The hard cap is the watchdog's longest load; stalling ends it sooner.
         // Only finished requests count as progress (bytes in flight are not
@@ -1582,9 +1583,8 @@ async function mountRaisingHome() {
         const watchdog = createLoadWatchdog({ stallMs: 150000, onExpire(reason) {
           if (attempt === owner) owner.cancel(new Error(reason === 'STALLED' ? 'LOAD_STALLED' : 'LOAD_TIMEOUT'));
         } });
-        const bytes = observeLoadActivity(files => { watchdog.activity(); progress.setFiles(files); }, { subscribeSettled: onPixiAssetSettled });
-        const slowNotice = setTimeout(() => { if (attempt === owner && phase === 'loading') progress.showSlow(); }, 8000);
-        tracking = { stop() { watchdog.stop(); bytes.stop(); clearTimeout(slowNotice); } };
+        const bytes = observeLoadActivity(() => watchdog.activity(), { subscribeSettled: onPixiAssetSettled });
+        tracking = { stop() { watchdog.stop(); bytes.stop(); } };
         tutorialPreview?.dispose(); tutorialPreview = null;
         show('loading', 'FIELD_LOAD_START');
         recoveryDiagnostics.record('LOAD',{area:'raising',stage:'engine',phase:'start'});
@@ -1676,7 +1676,6 @@ async function mountRaisingHome() {
         if (phase === 'ready' && scene?.retryResidentAssets?.()) return;
         start(); startHud();
       });
-      cancel.addEventListener('click', () => { attempt?.cancel(); });
       async function saveAndNavigate(navigate) {
         if (leave.disabled || reloadGame.disabled || closed) return;
         leave.disabled = reloadGame.disabled = true;
@@ -2837,8 +2836,7 @@ async function mountBattleField() {
     // Owner 2026-11-03: the element glyph on each floating card.
     fighterBadge: combatant => { const key = speciesTaxonomyForId(combatant.speciesId)?.element; return key ? taxonomyGlyph(`element.${key}`, 14) : null; },
     askToLeave: showChoiceDialog,
-    loadingProgress: { createView: createLoadProgressView,
-      observeActivity: onChange => observeLoadActivity(onChange, { subscribeSettled: onPixiAssetSettled }) },
+    loadingProgress: { createView: options => createLoadProgressView({ ...options, tips: 'battle' }) },
     mountField({ host,onReady,onError,progress=null,safeInsets=null }) {
       let disposed = false;
       const characters = new AbortController();
