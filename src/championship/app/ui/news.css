@@ -84,4 +84,10 @@ dialog.cm-dialog:is([data-variant="news"], [data-variant="support"]) .cm-dialog_
   :root:not([data-motion="reduced"]) dialog.cm-install[open] .cm-install__steps li:nth-child(3) { animation-delay: 180ms; }
 }
 @keyframes cm-install-step { from { opacity: 0; translate: 0 18px; scale: .9; } }
+/* A device without a game: the transfer key. Cream, so it does not read as one more login; its own row where there is height. */
+:root body #cm-title .cm-title__account.cm-title__transfer { --key-face: #fffdf6; --key-shade: #b9ad8f; color: #14141f; }
+@media (min-height: 500px) {
+  #cm-title .cm-title__accounts:has(.cm-title__transfer:not([hidden])) { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  :root body #cm-title .cm-title__account.cm-title__transfer { grid-column: 1 / -1; min-height: 44px; font-size: calc(14px * min(var(--text-scale, 1), 1.1)); }
+}
 .cm-title__transfer[hidden] { display: none !important; }
