@@ -417,6 +417,8 @@ def main():
         new.update(assetVersion=recipe['assetVersion'], glb=row('land.glb'), kit=dict(schema='HUNT_SCENE_KIT.v1', parts=row('parts.glb'), placements=row('placements.json'), mask=row('mask.webp'), ground=[dict(id=n, **row(f'ground-{n}.webp')) for n in recipe['ground']]))
         if a.sand:
             shutil.copyfile(a.sand, os.path.join(a.out, 'dunes.webp')); new['kit']['sand'] = row('dunes.webp')
+        if recipe.get('liquid'):                                         # the map's own water colours, over those of the style
+            new['kit']['liquid'] = recipe['liquid']
         if recipe.get('land') in ('flat', 'open-flat'):                 # every tile one can walk on lies at height 0
             new['flatSupport'] = dict(height=0, exclusions=[]); new.pop('groundHeights', None)
         with open(os.path.join(a.out, 'manifest.json'), 'w', encoding='utf-8', newline='\n') as f:

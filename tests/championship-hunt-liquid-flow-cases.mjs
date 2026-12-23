@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import * as THREE from 'three';
 import { MAPS } from '../src/championship/presentation/vs2/huntThree/manifestBindings.mjs';
 import { projectionForManifest } from '../src/championship/presentation/vs2/huntThree/projection.mjs';
-import { createHuntLiquidFlow, liquidNoise, liquidTriangles, LIQUID_NIGHT_LIGHT, LIQUID_STYLES, LIQUID_SURFACES, patchLiquidShader, shoreDistance, SHORE_CELLS } from '../src/championship/presentation/vs2/huntThree/liquidFlow.mjs';
+import { createHuntLiquidFlow, liquidNoise, liquidTriangles, LIQUID_NIGHT_LIGHT, LIQUID_STYLES, LIQUID_SURFACES, patchLiquidShader, validateLiquidLooks, shoreDistance, SHORE_CELLS } from '../src/championship/presentation/vs2/huntThree/liquidFlow.mjs';
 import { mapSpaceMatrix } from '../src/championship/presentation/vs2/huntThree/partInstances.mjs';
 
 const glbJson = (file) => { const b = fs.readFileSync(file); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')); };
@@ -121,12 +121,28 @@ test('a remade map names its liquids `liquid-<style>`; a map without any gets no
   }
 });
 
+test('a remade map may bring its own water colours and current; the rest stays the style\'s, and nonsense is refused', () => {
+  const map = projection('hm03'), of = (looks) => {
+    const { root, liquid } = scene(map, 'liquid-clear'), shader = compiled();
+    createHuntLiquidFlow({ THREE, root, map, mapKey: 'hm03', fieldId: 'field_hm03_01', doc: doc(), looks }); liquid.onBeforeCompile(shader, null);
+    return { deep: shader.uniforms.uLiquidDeep.value.getHex(), foam: shader.uniforms.uLiquidFoam.value.getHex(), flow: shader.uniforms.uLiquidFlow.value };
+  };
+  const plain = of(undefined), own = of({ clear: { deep: 0x1f7cc4, current: [0.1, 0.04] }, sea: { deep: 0 } });
+  assert.deepEqual([plain.deep, plain.foam], [LIQUID_STYLES.clear.deep, LIQUID_STYLES.clear.foam]);
+  assert.deepEqual([own.deep, own.foam, own.flow.y, own.flow.z], [0x1f7cc4, LIQUID_STYLES.clear.foam, 0.1, 0.04]);
+  assert.equal(LIQUID_STYLES.clear.deep, 0x1d7fa0, 'the style itself is untouched for the other maps');
+  assert.deepEqual(validateLiquidLooks(undefined), {});
+  for (const bad of [[], { honey: { deep: 1 } }, { clear: { deep: '#1f7cc4' } }, { clear: { deep: 0x1000000 } }, { clear: { colour: 1 } }, { clear: { current: [0, 0] } }, { clear: { current: [3, 0] } }, { clear: null }])
+    assert.throws(() => validateLiquidLooks(bad), /HUNT_LIQUID_LOOK/, JSON.stringify(bad));
+});
+
 test('the map makes the flow on its loaded scene, drives it from its own frame and undoes it on exit', () => {
   const map = fs.readFileSync('src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs', 'utf8');
   assert.equal(map.split('liquidFlow=createHuntLiquidFlow({THREE,root:gltf.scene,map,').length, 3, 'authored and hm02-hm06 paths');
   assert.ok(map.includes('drainFlow.update({now});liquidFlow?.update({now});'));
   assert.ok(map.includes("cleanup('liquid flow',()=>liquidFlow?.dispose());"));
   assert.ok(map.includes('water:liquidFlow?.diagnostics()??null,'));
+  assert.ok(map.includes(',looks:manifest.kit?.liquid});'), 'the colours come from the map\'s own file');
 });
 
 test('the painted meadow has no lamp: its lake is darker by night by the measured amount, and only by night', () => {

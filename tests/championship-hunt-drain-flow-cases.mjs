@@ -56,6 +56,8 @@ test('one mesh, drawn over the ribbon without hiding partners, gone with reduced
   flow.dispose();
   assert.equal(scene.children.length, 0);
   assert.equal(createHuntDrainFlow({ THREE, scene, map: null, mapKey: 'hm13' }).count, 0);
+  // A remade map (it has a kit) brings its own running water: the old ribbons stay away from it.
+  assert.equal(createHuntDrainFlow({ THREE, scene, map: null, mapKey: null }).count, 0);
 });
 
 test('no reference-derived drain phase art is published or referenced', () => {
@@ -63,7 +65,7 @@ test('no reference-derived drain phase art is published or referenced', () => {
   for (const file of walk('assets/production/hunt')) assert.doesNotMatch(path.basename(file), /drain-phase/i, file);
   for (const file of walk('src/championship/presentation/vs2/huntThree')) assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /drain-phase-\d\.glb|native-drain-phase/, file);
   const source = fs.readFileSync('src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs', 'utf8');
-  assert.match(source, /const drainFlow=createHuntDrainFlow\(\{THREE,scene,map,mapKey:manifest\.map\?\?'hm02'\}\)/);
+  assert.match(source, /const drainFlow=createHuntDrainFlow\(\{THREE,scene,map,mapKey:manifest\.kit\?null:manifest\.map\?\?'hm02'\}\)/);
   assert.match(source, /drainFlow\.update\(\{now\}\)/);
   assert.match(source, /cleanup\('drain flow',\(\)=>drainFlow\.dispose\(\)\)/);
 });

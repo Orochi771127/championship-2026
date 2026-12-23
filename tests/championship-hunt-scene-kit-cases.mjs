@@ -20,7 +20,8 @@ const RARE = 40, LANDMARK = 4000;                         // a kind placed fewer
 test('a kit block is refused when a file has no identity or the ground count is wrong', () => {
   const row = (file) => ({ file, sha256: 'a'.repeat(64), bytes: 10 }), kit = { schema: 'HUNT_SCENE_KIT.v1', parts: row('parts.glb'), placements: row('placements.json'), mask: row('mask.webp'), ground: [{ id: 'grass', ...row('ground-grass.webp') }] };
   assert.equal(validateSceneKit(kit), kit);
-  for (const bad of [{ ...kit, schema: 'x' }, { ...kit, ground: [] }, { ...kit, ground: Array(6).fill(kit.ground[0]) }, { ...kit, parts: { ...kit.parts, sha256: 'zz' } }, { ...kit, mask: undefined }]) assert.throws(() => validateSceneKit(bad));
+  for (const bad of [{ ...kit, schema: 'x' }, { ...kit, ground: [] }, { ...kit, ground: Array(6).fill(kit.ground[0]) }, { ...kit, parts: { ...kit.parts, sha256: 'zz' } }, { ...kit, mask: undefined }, { ...kit, liquid: { clear: { deep: '#1f7cc4' } } }]) assert.throws(() => validateSceneKit(bad));
+  const wet = { ...kit, liquid: { clear: { deep: 0x1f7cc4 } } }; assert.equal(validateSceneKit(wet), wet);
 });
 
 test('every remade map keeps its projection and fields, and its parts are light enough for a phone', () => {

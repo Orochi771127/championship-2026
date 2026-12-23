@@ -6,12 +6,14 @@ import { createHuntPartLayer, mapSpaceMatrix, PART_PX, readPlacements } from './
 import { createHuntGroundMaterial, GROUND_LIMIT } from './groundBlend.mjs';
 import { createHuntWind } from './wind.mjs';
 import { createHuntSand } from './sandWind.mjs';
+import { validateLiquidLooks } from './liquidFlow.mjs';
 
 export const MASK_WIDTH = 720, MASK_HEIGHT = 1440;
 
 export function validateSceneKit(kit) {
   if (kit?.schema !== 'HUNT_SCENE_KIT.v1' || !Array.isArray(kit.ground) || kit.ground.length < 1 || kit.ground.length > GROUND_LIMIT) throw new Error('HUNT_KIT_SCHEMA');
   for (const asset of [kit.parts, kit.placements, kit.mask, ...kit.ground, ...(kit.sand ? [kit.sand] : [])]) validateIdentity(asset);
+  validateLiquidLooks(kit.liquid);
   return kit;
 }
 

@@ -55,7 +55,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
   const groundContact=createHuntGroundContact({THREE,scene,map,mapKey:manifest.map});
   // Ambient life in the map's own space: snow, fireflies, pollen, embers, dust (ambientLife.mjs).
   const ambientLife=createHuntAmbientLife({THREE,scene,mapKey:manifest.map??'hm02',fieldId,groundHeight:manifest.flatSupport?.height??0});
-  const drainFlow=createHuntDrainFlow({THREE,scene,map,mapKey:manifest.map??'hm02'});
+  const drainFlow=createHuntDrainFlow({THREE,scene,map,mapKey:manifest.kit?null:manifest.map??'hm02'});   // a remade map's own water runs by itself
   let active=true, view=null, pass=null, extension=null, gltf=null, prototypeGltf=null, sizeKey='', restoreFallback=null, external=null, frameIndex=0, suspended=false, liquidFlow=null, geometryRelease=null, kit=null, shadowWindow=null;
   const controller=new AbortController(), resourceDisposer=createResourceDisposer(), batches=new Set(),cleanupErrors=[];
   const cleanup=(label,callback)=>{try{callback();}catch(error){cleanupErrors.push(`${label}: ${error?.message??error}`);}};
@@ -123,7 +123,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
       if(!active||controller.signal.aborted){releaseExternal();controller.signal.throwIfAborted();throw new Error('HUNT_DISPOSED_DURING_ASSET_HANDOFF');}
       gltf=external.gltf;resolveSupport=external.resolveSupport;kit=external.kit??null;scene.add(gltf.scene);
       // Lakes, the sea, swamp, sewage, ice water and lava flow (liquidFlow.mjs).
-      liquidFlow=createHuntLiquidFlow({THREE,root:gltf.scene,map,mapKey:manifest.map,fieldId,surfaces:manifest.lavaPhase?[{material:manifest.lavaPhase.material,style:'lava'}]:[]});
+      liquidFlow=createHuntLiquidFlow({THREE,root:gltf.scene,map,mapKey:manifest.map,fieldId,surfaces:manifest.lavaPhase?[{material:manifest.lavaPhase.material,style:'lava'}]:[],looks:manifest.kit?.liquid});
       if(look&&authored)applyHd2dLighting({THREE,scene,root:gltf.scene,ambient,sun,look});
     }else{
     const manager=new THREE.LoadingManager();manager.setURLModifier(url=>{if(url.startsWith('blob:'))return url;throw new Error('HM02_EXTERNAL_GLTF_RESOURCE_FORBIDDEN');});

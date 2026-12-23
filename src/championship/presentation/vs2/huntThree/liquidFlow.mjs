@@ -34,6 +34,22 @@ export const LIQUID_STYLES = Object.freeze({
   lava: Object.freeze({ current: [0.05, 0.07], deep: 0x3a1512, shallow: 0xd8380f, light: 0xff9a1f, foam: 0xffe27a })
 });
 export const LIQUID_NIGHT_LIGHT = 0.6;
+const LOOK_COLOURS = new Set(['deep', 'shallow', 'light', 'foam']);
+
+/** A remade map's own colours (its manifest's kit.liquid): { clear: { deep, shallow, light, foam, current } }, whatever it leaves out stays the style's. */
+export function validateLiquidLooks(looks) {
+  if (looks === undefined || looks === null) return {};
+  if (typeof looks !== 'object' || Array.isArray(looks)) throw new Error('HUNT_LIQUID_LOOKS');
+  for (const [style, look] of Object.entries(looks)) {
+    if (!Object.hasOwn(LIQUID_STYLES, style) || !look || typeof look !== 'object') throw new Error(`HUNT_LIQUID_LOOK:${style}`);
+    for (const [key, value] of Object.entries(look)) {
+      const good = LOOK_COLOURS.has(key) ? Number.isInteger(value) && value >= 0 && value <= 0xffffff
+        : key === 'current' && Array.isArray(value) && value.length === 2 && value.every(Number.isFinite) && Math.hypot(...value) > 0.03 && Math.hypot(...value) < 0.5;
+      if (!good) throw new Error(`HUNT_LIQUID_LOOK:${style}.${key}`);
+    }
+  }
+  return looks;
+}
 export const SHORE_CELLS = 360;                          // the shore map: 8 world px per cell
 export const SHORE_REACH = 6;                            // units from the shore after which the distance reads 1
 
@@ -230,15 +246,16 @@ export function patchLiquidShader(shader, uniforms, style, { part = false } = {}
 
 const NONE = Object.freeze({ count: 0, update() {}, dispose() {}, diagnostics: () => ({ materials: 0, patched: 0, skipped: 0, moving: false }) });
 
-/** surfaces: extra { material, style } rows, such as the lava of the manifest. */
-export function createHuntLiquidFlow({ THREE, root, map, mapKey, fieldId = '', surfaces = [], doc = globalThis.document }) {
+/** surfaces: extra { material, style } rows, such as the lava of the manifest; looks: the map's own colours per style. */
+export function createHuntLiquidFlow({ THREE, root, map, mapKey, fieldId = '', surfaces = [], looks = null, doc = globalThis.document }) {
   if (!root || !map) return NONE;
+  const own = validateLiquidLooks(looks);
   const rows = new Map([LIQUID_SURFACES[mapKey], ...surfaces].filter(Boolean).map(row => [row.material, row])), found = new Map();
   root.traverse((mesh) => {
     for (const m of [].concat(mesh.material ?? [])) {
       const row = rows.get(m?.name), style = row?.style ?? (m?.name?.startsWith('liquid-') ? m.name.slice(7) : null);
       if (!LIQUID_STYLES[style]) continue;
-      if (!found.has(m)) found.set(m, { style, tone: row?.tone ?? null, current: row?.current ?? LIQUID_STYLES[style].current, night: fieldId.endsWith('_02') ? row?.night ?? null : null, meshes: [] });
+      if (!found.has(m)) found.set(m, { style, tone: row?.tone ?? null, current: row?.current ?? own[style]?.current ?? LIQUID_STYLES[style].current, night: fieldId.endsWith('_02') ? row?.night ?? null : null, meshes: [] });
       found.get(m).meshes.push(mesh);
     }
   });
@@ -254,7 +271,7 @@ export function createHuntLiquidFlow({ THREE, root, map, mapKey, fieldId = '', s
   const buildMs = (globalThis.performance?.now?.() ?? 0) - started, time = { value: 0 }, restore = [], used = new Set();
   let patched = 0, skipped = 0, moving = false;
   for (const [material, { style, tone, current, night }] of found) {
-    const look = LIQUID_STYLES[style], colour = (hex) => { const c = new THREE.Color(hex); if (night) c.setRGB(c.r * night[0], c.g * night[1], c.b * night[2]); return { value: c }; }, light = style === 'lava' || !fieldId.endsWith('_02') ? 1 : LIQUID_NIGHT_LIGHT; used.add(style);
+    const look = { ...LIQUID_STYLES[style], ...own[style] }, colour = (hex) => { const c = new THREE.Color(hex); if (night) c.setRGB(c.r * night[0], c.g * night[1], c.b * night[2]); return { value: c }; }, light = style === 'lava' || !fieldId.endsWith('_02') ? 1 : LIQUID_NIGHT_LIGHT; used.add(style);
     const uniforms = {
       uLiquidNoise: { value: noise }, uLiquidShore: { value: shore }, uLiquidToMap: { value: toMap }, uLiquidSin: { value: map.s },
       uLiquidFlow: { value: new THREE.Vector4(0, current[0], current[1], light) },
