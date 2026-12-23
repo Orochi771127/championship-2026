@@ -3946,6 +3946,10 @@ body:not([data-desktop-raising]):has(#cm-root[data-active-screen="RAISING_HOME"]
 .cm-vs5-party .cm-vs5-party-row > .cm-vs5-match__fee { display: grid; gap: 4px; font-weight: 700; }
 .cm-vs5-party-row[data-refused="true"] { min-height: 56px; }
 .cm-vs5-party-row[data-refused="true"] .cm-vs5-member__portrait { filter: grayscale(1); }
+/* PAGE_MOTION_20261224: a card thrown in from the side never widens the page it lands on. */
+:root body :is(.cm-vs5-root .cm-vs5-shell, .cm-vs5-root .cm-vs5-matches, .cm-vs2-root .cm-vs2-body, .cm-backpack, .cm-wear-list, .cm-journey__scroll) { overflow-x: clip; }
+/* The cup board's start key: dark letters on the yellow key, like every other main key. */
+:root[data-theme="arcade"] body .cm-championship-root .cm-championship-action--primary { color: var(--cm-ink, #16121f); }
 /* PARTY_CARDS_20261224 (Owner: 「一隻然後橫著那麼長不能善用空間嗎？」): the same small cards as the 3v3 team page.
    A picked card carries a bookmark with its place in the team. */
 :root body :is(.cm-vs5-root, .cm-championship-root) .cm-vs5-party:has(> .cm-vs5-party-card):where(:not([hidden])) { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(100px * var(--text-scale, 1)), 1fr)); gap: 12px 10px; align-content: start; }
