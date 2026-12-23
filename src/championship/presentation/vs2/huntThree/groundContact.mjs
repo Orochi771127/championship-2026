@@ -41,12 +41,14 @@ export const HUNT_GROUND_CONTACT = Object.freeze({
 /**
  * What the ground under a partner is, from the native tile and the map's biome.
  * Grass also needs the tile to be grass in the map art (grassTiles.mjs), so dirt
- * paths and plazas stay bare; tile = world px / 16.
+ * paths and plazas stay bare; tile = world px / 16. wade: rectangles of open tiles [x0, y0, x1, y1] that lie in a
+ * canal by the map's picture (kit.wade): whoever walks there stands in it. It changes nothing but the look.
  */
-export function huntGroundKind(terrain, mapKey, worldX = null, worldY = null) {
+export function huntGroundKind(terrain, mapKey, worldX = null, worldY = null, wade = null) {
   if (terrain === HUNT_GROUND_TERRAIN.WATER) return 'water';
   if (terrain === HUNT_GROUND_TERRAIN.ICE) return 'ice';
   if (terrain !== HUNT_GROUND_TERRAIN.OPEN) return null;
+  if (wade?.some(([x0, y0, x1, y1]) => worldX >= x0 * 16 && worldX < (x1 + 1) * 16 && worldY >= y0 * 16 && worldY < (y1 + 1) * 16)) return 'water';
   const open = OPEN_GROUND[mapKey] ?? null;
   if (open !== 'grass') return open;
   return Number.isFinite(worldX) && Number.isFinite(worldY) && huntGrassTile(mapKey, Math.floor(worldX / 16), Math.floor(worldY / 16)) ? 'grass' : null;

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import * as THREE from 'three';
 import { MAPS } from '../src/championship/presentation/vs2/huntThree/manifestBindings.mjs';
 import { projectionForManifest } from '../src/championship/presentation/vs2/huntThree/projection.mjs';
-import { createHuntLiquidFlow, liquidNoise, liquidTriangles, LIQUID_NIGHT_LIGHT, LIQUID_STYLES, LIQUID_SURFACES, patchLiquidShader, validateLiquidLooks, shoreDistance, SHORE_CELLS } from '../src/championship/presentation/vs2/huntThree/liquidFlow.mjs';
+import { createHuntLiquidFlow, creepField, CREEP_CELLS, liquidNoise, liquidSkin, liquidTriangles, LIQUID_NIGHT_LIGHT, LIQUID_STYLES, LIQUID_SURFACES, patchLiquidShader, validateLiquidLooks, shoreDistance, SHORE_CELLS } from '../src/championship/presentation/vs2/huntThree/liquidFlow.mjs';
 import { mapSpaceMatrix } from '../src/championship/presentation/vs2/huntThree/partInstances.mjs';
 
 const glbJson = (file) => { const b = fs.readFileSync(file); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')); };
@@ -70,13 +70,46 @@ test('the triangles of a pool land on its cells, in both projections; a tone pic
   }
 });
 
+test('thick liquid creeps along its banks: down the canal, round the corner, into the side arm, and is held up where the ways part', () => {
+  // An L with a side arm, in shore cells: down on the right (x 200-240), then left (y 200-240), and out at the left edge; the arm leaves at y 80.
+  const size = SHORE_CELLS, quad = (a, b, c, d) => [a, b, c, b, c, d, a, b, c, d, a, d], canal = [...quad(200, 0, 240, 240), ...quad(0, 200, 200, 240), ...quad(100, 80, 200, 120)];
+  const shore = shoreDistance(canal, { size, unitsPerCell: 0.25, stretch: 1.22 }), field = creepField(shore, [-0.03, 0.06], { stretch: 1.22 });
+  const way = (x, y) => { const i = (Math.floor(y / 2) * CREEP_CELLS + Math.floor(x / 2)) * 4; return { x: (field[i] - 128) / 127, y: (field[i + 1] - 128) / 127, held: field[i + 2] / 255 }; };
+  const down = way(220, 40), left = way(120, 220), out = way(6, 220), arm = way(140, 100), dead = way(104, 100), land = way(50, 50);
+  assert.ok(down.y > 0.7 && Math.abs(down.x) < 0.3, JSON.stringify(down)); assert.ok(left.x < -0.7 && Math.abs(left.y) < 0.3, JSON.stringify(left)); assert.ok(out.x < -0.4, 'it runs on out of the map');
+  assert.ok(arm.x <= 0 && dead.held > down.held, 'a side arm without a way out stands nearly still'); assert.deepEqual([land.x, land.y], [0, 0]);
+  assert.deepEqual(creepField(shore, [-0.03, 0.06], { stretch: 1.22 }), field, 'the same on every run');
+});
+
+test('the skin of a thick liquid repeats without a seam and carries its own slope', () => {
+  const size = 128, skin = liquidSkin(size), at = (x, y, c) => skin[(((y + size) % size) * size + (x + size) % size) * 4 + c]; let same = 0, all = 0, seam = 0, inside = 0;
+  assert.deepEqual(liquidSkin(size), skin);
+  for (let y = 0; y < size; y++) { seam = Math.max(seam, Math.abs(at(0, y, 0) - at(-1, y, 0))); for (let x = 1; x < size; x++) { const rise = at(x + 2, y, 0) - at(x - 2, y, 0), told = at(x, y, 1) - 128; inside = Math.max(inside, Math.abs(at(x, y, 0) - at(x - 1, y, 0))); if (Math.abs(rise) > 12) { all++; same += Math.sign(rise) === Math.sign(told); } } }
+  assert.ok(seam <= inside + 1, `seam ${seam}, inside ${inside}`); assert.ok(all > 500 && same / all > 0.97, `${same} of ${all}`);
+});
+
+test('bubbles are a value of the map: none by default, none without motion; other liquids know neither them nor the flow map', () => {
+  const map = projection('hm03'), of = (looks, d = doc(), name = 'liquid-sewage') => {
+    const { root, liquid } = scene(map, name), shader = compiled(), flow = createHuntLiquidFlow({ THREE, root, map, mapKey: 'hm03', fieldId: 'field_hm03_01', doc: d, looks });
+    liquid.onBeforeCompile(shader, null); flow.update({ now: 5_000 }); return { shader, flow };
+  };
+  assert.equal(of(undefined).shader.uniforms.uLiquidBubbles.value, 0);
+  assert.equal(of({ sewage: { bubbles: 0.5 } }).shader.uniforms.uLiquidBubbles.value, 0.5);
+  assert.equal(of({ sewage: { bubbles: 0.5 } }, doc({}, true)).shader.uniforms.uLiquidBubbles.value, 0);
+  assert.ok(!('uLiquidCreep' in of(undefined, doc(), 'liquid-clear').shader.uniforms));
+  const { shader, flow } = of(undefined), gone = []; for (const u of ['uLiquidCreep', 'uLiquidSkin']) shader.uniforms[u].value.addEventListener('dispose', () => gone.push(u));
+  flow.dispose(); assert.deepEqual(gone, ['uLiquidCreep', 'uLiquidSkin']);
+  for (const bad of [{ sewage: { bubbles: 2 } }, { sewage: { bubbles: '1' } }, { clear: { bubbles: 0.5 } }]) assert.throws(() => validateLiquidLooks(bad), /HUNT_LIQUID_LOOK/);
+  assert.ok(Math.hypot(...LIQUID_STYLES.sewage.current) < Math.hypot(...LIQUID_STYLES.clear.current) / 2.5, 'about a third of the speed of clear water');
+});
+
 test('every style is written into the lit shaders between the colour and the light', () => {
   for (const lib of ['standard', 'lambert', 'phong']) for (const style of Object.keys(LIQUID_STYLES)) for (const part of [false, true]) {
     const shader = compiled(lib), uniforms = { uLiquidNoise: { value: null } };
     assert.equal(patchLiquidShader(shader, uniforms, style, { part }), true, `${lib} ${style}`);
     assert.ok(shader.fragmentShader.indexOf('lqShine = shine') < shader.fragmentShader.indexOf('#include <lights_fragment_begin>'), 'the body takes the sun and its shade');
     assert.ok(shader.fragmentShader.indexOf('outgoingLight += lqShine') < shader.fragmentShader.indexOf('#include <opaque_fragment>'));
-    assert.equal(shader.fragmentShader.includes('vLiquidUp'), part);
+    assert.equal(shader.fragmentShader.includes('vLiquidUp'), part || style === 'sewage', 'only parts and the sludge that falls from pipes ask for their height');
     assert.equal(shader.uniforms.uLiquidNoise, uniforms.uLiquidNoise);
   }
   const odd = { vertexShader: 'void main(){}', fragmentShader: 'void main(){}', uniforms: {} };

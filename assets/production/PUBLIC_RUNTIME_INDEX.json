@@ -39,7 +39,7 @@
     {
       "id": "art:public:map:hunt-three-fallback:v1",
       "src": "assets/production/public-runtime/hunt-three-fallback.map.v1.json",
-      "sha256": "e5b1973def588dd7e3d817ef440ea872b5e3393e62420f7c0304879e011458da"
+      "sha256": "2adc0840f6a927bcd3ebd806b09e37e36e6567faa226374d09445bcab6010d6e"
     },
     {
       "id": "art:public:metadata:arena-harbor:v1",

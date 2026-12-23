@@ -19,6 +19,9 @@ test('ground kind follows the native tile, then the map biome', () => {
   assert.equal(huntGroundKind(0, 'hm13'), 'snow');
   assert.equal(huntGroundKind(0, 'hm10'), null);
   assert.equal(huntGroundKind(1, 'hm01'), null);
+  // Open tiles that lie in a canal by the map's picture (kit.wade): whoever walks there stands in it, on the tile beside it he does not.
+  const wade = [[120, 73, 126, 96]], at = (x, y, terrain = 0) => huntGroundKind(terrain, 'hm10', x * 16 + 8, y * 16 + 8, wade);
+  assert.deepEqual([at(120, 73), at(126, 96), at(119, 80), at(127, 80), at(122, 97), at(122, 80, 1)], ['water', 'water', null, null, null, null]);
   assert.equal(huntGroundKind(null, 'hm01'), null);
 });
 

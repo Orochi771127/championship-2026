@@ -21,12 +21,15 @@ export const LIQUID_SURFACES = Object.freeze({
   hm17: Object.freeze({ material: 'HM17 oasis water static source-phase appearance', style: 'clear' })
 });
 
-/** current: units per second [right, down the screen]; colours are sRGB: deep, shallow, light, foam. */
+/**
+ * current: units per second [right, down the screen]; colours are sRGB: deep, shallow, light, foam.
+ * bubbles (sewage): the share of places, one every 3.4 units, where now and then a slow bubble swells and sinks back.
+ */
 export const LIQUID_STYLES = Object.freeze({
   clear: Object.freeze({ current: [0.16, 0.10], deep: 0x1d7fa0, shallow: 0x58c4bd, light: 0xc9f6ec, foam: 0xf2fffa }),
   sea: Object.freeze({ current: [0.10, 0.16], deep: 0x15669e, shallow: 0x3fb6c4, light: 0xa5e8ee, foam: 0xf6fffd }),
   swamp: Object.freeze({ current: [0.055, 0.035], deep: 0x2c4a35, shallow: 0x5b7444, light: 0x9db866, foam: 0xbdcf86 }),
-  sewage: Object.freeze({ current: [0.06, 0.30], deep: 0x3d4a24, shallow: 0x6e7a35, light: 0xb3bb5c, foam: 0xb7b985 }),
+  sewage: Object.freeze({ current: [0.02, 0.064], deep: 0x2a3312, shallow: 0x6b6a26, light: 0xb9bd78, foam: 0x8c8a4c, bubbles: 0 }),
   ice: Object.freeze({ current: [0.07, 0.05], deep: 0x133f63, shallow: 0x2f7ba0, light: 0xc3ecf8, foam: 0xf4fcff }),
   lava: Object.freeze({ current: [0.05, 0.07], deep: 0x3a1512, shallow: 0xd8380f, light: 0xff9a1f, foam: 0xffe27a })
 });
@@ -41,6 +44,7 @@ export function validateLiquidLooks(looks) {
     if (!Object.hasOwn(LIQUID_STYLES, style) || !look || typeof look !== 'object') throw new Error(`HUNT_LIQUID_LOOK:${style}`);
     for (const [key, value] of Object.entries(look)) {
       const good = LOOK_COLOURS.has(key) ? Number.isInteger(value) && value >= 0 && value <= 0xffffff
+        : key === 'bubbles' ? style === 'sewage' && Number.isFinite(value) && value >= 0 && value <= 1
         : key === 'current' && Array.isArray(value) && value.length === 2 && value.every(Number.isFinite) && Math.hypot(...value) > 0.03 && Math.hypot(...value) < 0.5;
       if (!good) throw new Error(`HUNT_LIQUID_LOOK:${style}.${key}`);
     }
@@ -116,6 +120,79 @@ export function shoreDistance(triangles, { size = SHORE_CELLS, unitsPerCell = 0.
   return Uint8Array.from(d, v => Math.min(255, Math.round(v / reach * 255)));
 }
 
+/**
+ * The skin of a thick liquid, a square that repeats on both sides: R its height in broad soft folds, G and B how it
+ * rises to the right and down the picture (128 = level), A slow patches. With the slope at hand the gloss is smooth.
+ */
+export function liquidSkin(size = 128, seed = 23) {
+  let state = seed >>> 0; const random = () => { state = (state * 1664525 + 1013904223) >>> 0; return state / 4294967296; };
+  const layer = (dots) => {
+    const grid = Float32Array.from({ length: dots * dots }, random), at = (x, y) => grid[((y + dots) % dots) * dots + (x + dots) % dots], out = new Float32Array(size * size);
+    const weights = (f) => [(1 - f) ** 3 / 6, (3 * f ** 3 - 6 * f * f + 4) / 6, (-3 * f ** 3 + 3 * f * f + 3 * f + 1) / 6, f ** 3 / 6];
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const u = x / size * dots, v = y / size * dots, i = Math.floor(u), j = Math.floor(v), wx = weights(u - i), wy = weights(v - j); let sum = 0;
+      for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) sum += at(i + a - 1, j + b - 1) * wx[a] * wy[b];
+      out[y * size + x] = sum;
+    }
+    return out;
+  };
+  const spread = (values) => { let lo = Infinity, hi = -Infinity; for (const v of values) { lo = Math.min(lo, v); hi = Math.max(hi, v); } return values.map(v => (v - lo) / (hi - lo)); };
+  const broad = layer(7), fine = layer(15), patches = spread(layer(9)), high = spread(broad.map((v, i) => v + 0.42 * fine[i]));
+  const rise = (dx, dy) => high.map((_, i) => { const x = i % size, y = Math.floor(i / size), at = (n) => high[((y + dy * n + size) % size) * size + (x + dx * n + size) % size]; return (at(1) - at(-1)) / 2 * size; });
+  const right = rise(1, 0), down = rise(0, 1), bytes = new Uint8Array(size * size * 4);
+  for (let i = 0; i < high.length; i++) { bytes[i * 4] = Math.round(high[i] * 255); [right, down].forEach((r, c) => { bytes[i * 4 + 1 + c] = Math.round(128 + 127 * Math.max(-1, Math.min(1, r[i] / 12))); }); bytes[i * 4 + 3] = Math.round(patches[i] * 255); }
+  return bytes;
+}
+
+export const CREEP_CELLS = 180;                          // the flow map of thick liquid: one tile per cell
+/**
+ * Which way a thick liquid creeps, for every tile: RGBA bytes [right, down, how much it is held up, 255], 128 = no way.
+ * It starts at the end of each water that lies farthest against the current and follows the banks from there, round
+ * corners and into side arms, as a liquid does: the level is the way from the start, evened out between the banks.
+ */
+export function creepField(shore, current, { size = SHORE_CELLS, cells = CREEP_CELLS, stretch = 1.22, rounds = 90 } = {}) {
+  const step = size / cells, total = cells * cells, wet = new Uint8Array(total), level = new Float32Array(total).fill(-1), held = new Uint8Array(total), all = [];
+  for (let y = 0; y < cells; y++) for (let x = 0; x < cells; x++) {
+    let n = 0; for (let j = 0; j < step; j++) for (let i = 0; i < step; i++) n += shore[(y * step + j) * size + x * step + i] > 0;
+    if (n * 2 >= step * step) { wet[y * cells + x] = 1; all.push(y * cells + x); }
+  }
+  // The neighbours of every wet cell: right, left, down, up, then the corners; -1 = land or the edge of the map.
+  const slant = Math.hypot(1, stretch), steps = [[1, 0, 1], [-1, 0, 1], [0, 1, stretch], [0, -1, stretch], [1, 1, slant], [1, -1, slant], [-1, 1, slant], [-1, -1, slant]], near = new Int32Array(total * 8).fill(-1);
+  for (const i of all) { const x = i % cells, y = (i - x) / cells; steps.forEach(([dx, dy], k) => { const u = x + dx, v = y + dy; if (u >= 0 && v >= 0 && u < cells && v < cells && wet[v * cells + u]) near[i * 8 + k] = v * cells + u; }); if (x === 0 || y === 0 || x === cells - 1 || y === cells - 1) held[i] = 1; }   // it runs on beyond the map
+  const seen = new Uint8Array(total), waits = new Uint8Array(total), along = (i) => (i % cells) * current[0] + Math.floor(i / cells) * stretch * current[1], reach = 1.5 * Math.hypot(...current);
+  for (const start of all) {
+    if (seen[start]) continue;
+    const water = [start]; seen[start] = 1;
+    for (let q = 0; q < water.length; q++) for (let k = 0; k < 8; k++) { const j = near[water[q] * 8 + k]; if (j >= 0 && !seen[j]) { seen[j] = 1; water.push(j); } }
+    let first = Infinity; for (const i of water) first = Math.min(first, along(i));
+    const open = water.filter(i => along(i) <= first + reach); for (const i of open) { level[i] = 0; held[i] = 1; }
+    for (let q = 0; q < open.length; q++) {
+      const i = open[q]; waits[i] = 0;
+      for (let k = 0; k < 8; k++) { const j = near[i * 8 + k], to = level[i] + steps[k][2]; if (j >= 0 && (level[j] < 0 || to < level[j] - 1e-4)) { level[j] = to; if (!waits[j]) { waits[j] = 1; open.push(j); } } }
+    }
+  }
+  const down = 1 / (stretch * stretch), loose = Int32Array.from(all.filter(i => !held[i]));
+  for (let n = 0; n < rounds; n++) for (let q = 0; q < loose.length; q++) {
+    const i = loose[q], o = i * 8, a = near[o], b = near[o + 1], c = near[o + 2], d = near[o + 3], weight = (a >= 0) + (b >= 0) + ((c >= 0) + (d >= 0)) * down;
+    if (weight) level[i] += 1.5 * (((a >= 0 ? level[a] : 0) + (b >= 0 ? level[b] : 0) + ((c >= 0 ? level[c] : 0) + (d >= 0 ? level[d] : 0)) * down) / weight - level[i]);
+  }
+  const out = new Uint8Array(total * 4).fill(128), known = new Uint8Array(total);
+  const slope = (i, a, b, way) => a < 0 && b < 0 ? 0 : ((a < 0 ? level[i] : level[a]) - (b < 0 ? level[i] : level[b])) / (way * ((a >= 0) + (b >= 0)));
+  for (const i of all) {
+    const o = i * 8, x = slope(i, near[o], near[o + 1], 1), y = slope(i, near[o + 2], near[o + 3], stretch), length = Math.hypot(x, y), go = length > 1e-5 ? Math.max(0.45, Math.min(1, length)) / length : 0;
+    out[i * 4] = Math.round(128 + 127 * x * go); out[i * 4 + 1] = Math.round(128 + 127 * y * go); out[i * 4 + 2] = Math.round(255 * (1 - Math.min(1, length))); known[i] = 1;
+  }
+  // The banks take the way of the liquid beside them, so that it does not stop short of the wall.
+  let rim = all;
+  for (let ring = 0; ring < 2; ring++) {
+    const bank = new Set(), was = known.slice(), around = (i, each) => { const x = i % cells, y = (i - x) / cells; for (let v = Math.max(0, y - 1); v <= Math.min(cells - 1, y + 1); v++) for (let u = Math.max(0, x - 1); u <= Math.min(cells - 1, x + 1); u++) each(v * cells + u); };
+    for (const i of rim) around(i, (j) => { if (!was[j]) bank.add(j); });
+    for (const i of bank) { const sum = [0, 0, 0]; let n = 0; around(i, (j) => { if (was[j]) { for (let c = 0; c < 3; c++) sum[c] += out[j * 4 + c]; n++; } }); for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.round(sum[c] / n); known[i] = 1; }
+    rim = [...bank];
+  }
+  return out;
+}
+
 /** The triangles of the liquid meshes as map cells. tone: only the ones painted in this colour, on the ground. */
 export function liquidTriangles(THREE, meshes, toMap, sin, { size = SHORE_CELLS, tone = null } = {}) {
   const out = [], point = new THREE.Vector3(), matrix = new THREE.Matrix4(), cell = size / 90;            // 90 units across
@@ -144,6 +221,9 @@ uniform vec3 uLiquidShallow;
 uniform vec3 uLiquidLight;
 uniform vec3 uLiquidFoam;
 uniform float uLiquidSin;
+uniform sampler2D uLiquidCreep;
+uniform sampler2D uLiquidSkin;
+uniform float uLiquidBubbles;
 vec2 lqTurn( vec2 p, float c, float s ) { return vec2( c * p.x - s * p.y, s * p.x + c * p.y ); }
 // A picture carried by the current v (units per second). Two copies fade in and out half a cycle apart.
 vec4 lqCarried( vec2 p, vec2 v, float size, float rate ) {
@@ -152,6 +232,15 @@ vec4 lqCarried( vec2 p, vec2 v, float size, float rate ) {
 	vec4 two = texture2D( uLiquidNoise, ( p - v * ( b - 0.5 ) / rate ) / size + vec2( 0.37, 0.61 ) );
 	return mix( one, two, abs( 1.0 - 2.0 * a ) );
 }
+// The same for thick liquid: the picture is also drawn out along the way d, so its spots become long soft strings that fold where the way turns.
+vec4 lqDrawn( vec2 p, vec2 v, vec2 d, float size, float rate ) {
+	float a = fract( uLiquidFlow.x * rate ), b = fract( uLiquidFlow.x * rate + 0.5 ); vec2 one = p - v * ( a - 0.5 ) / rate, two = p - v * ( b - 0.5 ) / rate + vec2( 0.37, 0.61 ) * size, far = d * size * 0.075;
+	vec4 first = texture2D( uLiquidSkin, ( one - far ) / size ) + texture2D( uLiquidSkin, one / size ) + texture2D( uLiquidSkin, ( one + far ) / size );
+	vec4 last = texture2D( uLiquidSkin, ( two - far ) / size ) + texture2D( uLiquidSkin, two / size ) + texture2D( uLiquidSkin, ( two + far ) / size );
+	return mix( first, last, abs( 1.0 - 2.0 * a ) ) / 3.0;
+}
+vec4 lqCreep( vec2 p ) { vec4 way = texture2D( uLiquidCreep, vec2( p.x / 90.0, p.y * uLiquidSin / 90.0 ) + 0.5 ); return vec4( way.rg * 2.0 - 1.0, way.b, 1.0 ); }
+float lqHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 float lqShore( vec2 p ) { return texture2D( uLiquidShore, vec2( p.x / 90.0, p.y * uLiquidSin / 90.0 ) + 0.5 ).r * ${SHORE_REACH.toFixed(1)}; }
 `;
 
@@ -197,15 +286,41 @@ const STYLE = {
 	vec2 cell = floor( p * 0.9 ), spot = fract( p * 0.9 ) - 0.5; float seed = texture2D( uLiquidNoise, ( cell + 0.5 ) / 37.0 ).a, age = fract( t * 0.16 + seed * 7.0 );
 	float bubble = step( 0.72, seed ) * smoothstep( 0.03, 0.0, abs( length( spot - ( vec2( seed, fract( seed * 9.0 ) ) - 0.5 ) * 0.5 ) - 0.05 - age * 0.13 ) - 0.008 ) * ( 1.0 - age ) * step( 0.05, age );
 	body = mix( body, uLiquidFoam, bubble * 0.8 + 0.40 * smoothstep( 0.26, 0.10, shore ) );`,
-  // Streaks drawn out along the current, clots of scum riding on it.
+  // Thick sludge: long strings that creep along the banks and fold in the bends, broad soft gloss, a rounded lip at the wall, scum where it is held up, slow bubbles.
   sewage: `
-	vec2 d = normalize( uLiquidFlow.yz ), along = vec2( dot( p, d ), dot( p, vec2( - d.y, d.x ) ) ) + bend * 1.6; float speed = length( uLiquidFlow.yz );
-	float streak = lqCarried( along * vec2( 0.34, 1.25 ), vec2( speed * 0.34, 0.0 ), 5.1, 0.14 ).r, thin = lqCarried( along * vec2( 0.30, 1.7 ), vec2( speed * 0.45, 0.0 ), 3.7, 0.19 ).b;
-	body = mix( uLiquidShallow, uLiquidDeep, smoothstep( 0.36, 0.62, streak + smoothstep( 0.0, 2.0, shore ) * 0.08 ) );
-	body = mix( body, uLiquidLight, 0.55 * smoothstep( 0.60, 0.72, thin ) );
-	vec2 q = along - vec2( speed * t, 0.0 ); float clot = texture2D( uLiquidNoise, q / 6.1 ).r * 0.62 + texture2D( uLiquidNoise, q / 2.3 ).b * 0.38, lace = texture2D( uLiquidNoise, q / 1.9 ).g;
-	body = mix( body, uLiquidFoam, smoothstep( 0.60, 0.65, clot ) * ( 0.35 + 0.4 * smoothstep( 0.06, 0.20, lace ) ) + 0.45 * smoothstep( 0.24, 0.06, shore ) );
-	shine = uLiquidLight * smoothstep( 0.70, 0.78, streak ) * 0.10;`,
+	vec4 creep = lqCreep( p ); float raw = lqShore( p ), pull = length( creep.xy ), speed = length( uLiquidFlow.yz ); vec2 way = creep.xy / max( 0.05, pull );
+	vec2 carry = creep.xy * speed * ( 0.35 + 0.65 * smoothstep( 0.0, 1.5, raw ) );
+	vec4 thick = lqDrawn( p + bend * 1.8, carry, way, 11.3, 0.045 ), film = lqDrawn( p + bend * 1.2 + 17.0, carry * 0.8, way, 5.9, 0.06 );
+	// Strings, like marbling in syrup: they run along the banks and are folded by the skin that creeps on. rise: how the strings lie towards the light, from the upper left.
+	const vec2 sun = vec2( -0.78, -0.62 ); float beyond = lqShore( p + sun * 0.25 ), strings = 6.2832 * ( raw * 0.42 + thick.r * 3.1 + film.r * 0.55 );
+	float rise = 1.68 * ( beyond - raw ) + 6.6 * dot( thick.gb - 0.502, sun ) + 2.2 * dot( film.gb - 0.502, sun );
+	float crest = 0.5 + 0.5 * sin( strings ), there = smoothstep( 0.30, 0.62, film.a ), lip = smoothstep( 0.0, 0.13, raw ) * smoothstep( 0.46, 0.16, raw ), curl = smoothstep( 0.0, 0.13, beyond ) * smoothstep( 0.46, 0.16, beyond ) - lip;
+	float lit = - cos( strings ) * rise * ( 0.35 + 0.65 * there ) - curl * 0.55;
+	body = mix( uLiquidShallow, uLiquidDeep, smoothstep( 0.05, 1.35, raw + ( thick.a - 0.5 ) * 1.3 ) );
+	body = mix( body, uLiquidShallow, 0.42 * crest * crest * ( 0.25 + 0.75 * there ) );
+	float scum = smoothstep( 0.58, 0.78, film.a * 0.62 + thick.a * 0.30 + 0.10 * crest + 0.14 * creep.z + 0.06 * smoothstep( 0.8, 0.2, raw ) );
+	body = mix( body, uLiquidFoam, 0.46 * scum );
+	body *= 1.0 - 0.34 * smoothstep( 0.05, 0.75, - lit ); body *= 1.0 - 0.45 * smoothstep( 0.10, 0.0, raw );
+	shine = uLiquidLight * ( 0.08 * smoothstep( 0.05, 0.6, lit ) + 0.24 * smoothstep( 0.55, 1.0, lit ) );
+	if ( uLiquidBubbles > 0.0 ) {
+		vec2 place = floor( p / 3.4 ); float seed = lqHash( place ), turn = t / ( 14.0 + 9.0 * seed ) + seed * 17.0, age = fract( turn ), dice = lqHash( place + floor( turn ) * 7.3 );
+		if ( dice < uLiquidBubbles ) {
+			vec2 centre = ( place + 0.28 + 0.44 * vec2( fract( dice * 57.3 ), fract( dice * 91.7 ) ) ) * 3.4; centre += lqCreep( centre ).xy * speed * age * 14.0;
+			float up = smoothstep( 0.0, 0.26, age ) * smoothstep( 0.66, 0.44, age ), size = ( 0.30 + 0.30 * fract( dice * 23.1 ) ) * ( 0.45 + 0.55 * up );
+			vec2 off = ( p - centre ) / size; float r = length( off );
+			if ( r < 1.25 && up > 0.01 && lqShore( centre ) > size + 0.25 ) {
+				float dome = sqrt( max( 0.0, 1.0 - r * r ) ), face = dot( vec3( off, dome ), vec3( -0.52, -0.42, 0.74 ) ), skin = up * smoothstep( 1.0, 0.93, r );
+				body *= 1.0 - 0.45 * up * smoothstep( 1.25, 1.0, r ) * smoothstep( 0.90, 1.0, r );
+				body = mix( body, mix( uLiquidDeep * 0.8, uLiquidShallow * 1.15, smoothstep( -0.1, 0.9, face ) ), 0.85 * skin );
+				shine = mix( shine, uLiquidLight * ( 0.10 * smoothstep( 0.4, 0.9, face ) + 0.55 * smoothstep( 0.93, 0.985, face ) ), skin );
+			}
+		}
+	}
+	// What falls from a pipe is the same sludge: thick strings that sink slowly.
+	if ( vLiquidUp > 0.03 ) {
+		float fall = smoothstep( 0.03, 0.12, vLiquidUp ); vec4 rope = texture2D( uLiquidNoise, vec2( p.x * 0.9, vLiquidUp * 0.42 + t * speed * 0.55 ) / 2.3 );
+		body = mix( body, mix( uLiquidDeep, uLiquidShallow * 1.2, smoothstep( 0.30, 0.66, rope.r ) ), fall ); shine = mix( shine, uLiquidLight * 0.30 * smoothstep( 0.58, 0.74, rope.b ), fall );
+	}`,
   // Cold open water: dark, faint net, plates of thin ice broken off at the edge and rocking there.
   ice: `
 	float net = smoothstep( 0.15, 0.0, lqCarried( p + bend * 1.5, v, 6.7, 0.15 ).g );
@@ -231,10 +346,11 @@ const VERTEX_ANCHOR = '#include <begin_vertex>', BODY_ANCHOR = '#include <color_
 /** Draws the liquid in a compiled-shader record; false (nothing changed) when Three's text is not the expected one. */
 export function patchLiquidShader(shader, uniforms, style, { part = false } = {}) {
   if (!STYLE[style] || !shader?.vertexShader?.includes(VERTEX_ANCHOR) || !shader.fragmentShader?.includes(BODY_ANCHOR) || !shader.fragmentShader.includes(SHINE_ANCHOR)) return false;
-  shader.vertexShader = `varying vec2 vLiquid;\n${part ? 'varying float vLiquidUp;\n' : ''}uniform mat4 uLiquidToMap;\n${shader.vertexShader.replace(VERTEX_ANCHOR, `${VERTEX_ANCHOR}\n\tvec4 lqAt = uLiquidToMap * modelMatrix * vec4( transformed, 1.0 );\n\tvLiquid = lqAt.xz;${part ? '\n\tvLiquidUp = abs( lqAt.y );' : ''}`)}`;
+  const up = part || style === 'sewage';                  // the height over the ground, where a style asks for it
+  shader.vertexShader = `varying vec2 vLiquid;\n${up ? 'varying float vLiquidUp;\n' : ''}uniform mat4 uLiquidToMap;\n${shader.vertexShader.replace(VERTEX_ANCHOR, `${VERTEX_ANCHOR}\n\tvec4 lqAt = uLiquidToMap * modelMatrix * vec4( transformed, 1.0 );\n\tvLiquid = lqAt.xz;${up ? '\n\tvLiquidUp = lqAt.y;' : ''}`)}`;
   // part: the material also paints other things, so the liquid covers only what the shore map calls wet.
-  const cover = part ? 'smoothstep( 0.02, 0.22, lqShore( vLiquid ) ) * step( vLiquidUp, 0.05 )' : '1.0';
-  shader.fragmentShader = (part ? 'varying float vLiquidUp;\n' : '') + PARS + shader.fragmentShader
+  const cover = part ? 'smoothstep( 0.02, 0.22, lqShore( vLiquid ) ) * step( abs( vLiquidUp ), 0.05 )' : '1.0';
+  shader.fragmentShader = (up ? 'varying float vLiquidUp;\n' : '') + PARS + shader.fragmentShader
     .replace(BODY_ANCHOR, `${BODY_ANCHOR}\n\tvec3 lqShine;\n\t{\n\tvec3 body = vec3( 0.0 ), shine = vec3( 0.0 );${START}${STYLE[style]}\n\tfloat lqCover = ${cover};\n\tdiffuseColor = vec4( mix( diffuseColor.rgb, body, lqCover ), 1.0 ); lqShine = shine * uLiquidFlow.w * lqCover;\n\t}`)
     .replace('#include <emissivemap_fragment>', (text) => part ? text : 'totalEmissiveRadiance = vec3( 0.0 );')
     .replace(SHINE_ANCHOR, `outgoingLight += lqShine;\n\t${SHINE_ANCHOR}`);
@@ -266,6 +382,9 @@ export function createHuntLiquidFlow({ THREE, root, map, mapKey, fieldId = '', s
   };
   const noise = data(liquidNoise(), 256, THREE.RGBAFormat, THREE.RepeatWrapping, true);
   const shore = data(shoreDistance([...found.values()].flatMap(f => liquidTriangles(THREE, f.meshes, toMap, map.s, { tone: f.tone })), { stretch: 1 / map.s }), SHORE_CELLS, THREE.RedFormat, THREE.ClampToEdgeWrapping, false);
+  // Only thick liquid finds its own way round the corners.
+  const thick = [...found.values()].find(f => f.style === 'sewage'), creep = thick ? data(creepField(shore.image.data, thick.current, { stretch: 1 / map.s }), CREEP_CELLS, THREE.RGBAFormat, THREE.ClampToEdgeWrapping, false) : null;
+  const skin = thick ? data(liquidSkin(), 128, THREE.RGBAFormat, THREE.RepeatWrapping, true) : null;
   const buildMs = (globalThis.performance?.now?.() ?? 0) - started, time = { value: 0 }, restore = [], used = new Set();
   let patched = 0, skipped = 0, moving = false;
   for (const [material, { style, tone, current }] of found) {
@@ -273,6 +392,7 @@ export function createHuntLiquidFlow({ THREE, root, map, mapKey, fieldId = '', s
     const uniforms = {
       uLiquidNoise: { value: noise }, uLiquidShore: { value: shore }, uLiquidToMap: { value: toMap }, uLiquidSin: { value: map.s },
       uLiquidFlow: { value: new THREE.Vector4(0, current[0], current[1], light) },
+      ...(style === 'sewage' ? { uLiquidCreep: { value: creep }, uLiquidSkin: { value: skin }, uLiquidBubbles: { value: 0 } } : {}),
       uLiquidDeep: colour(look.deep), uLiquidShallow: colour(look.shallow), uLiquidLight: colour(look.light), uLiquidFoam: colour(look.foam)
     };
     const before = { onBeforeCompile: material.onBeforeCompile, customProgramCacheKey: material.customProgramCacheKey, flow: uniforms.uLiquidFlow.value };
@@ -280,16 +400,16 @@ export function createHuntLiquidFlow({ THREE, root, map, mapKey, fieldId = '', s
     material.onBeforeCompile = (shader, renderer) => { before.onBeforeCompile?.call(material, shader, renderer); if (patchLiquidShader(shader, uniforms, style, { part: Boolean(tone) })) patched++; else skipped++; };
     material.customProgramCacheKey = () => `hunt-liquid-${style}${tone ? '-part' : ''}:${before.customProgramCacheKey?.call(material) ?? ''}`;
     material.needsUpdate = true;
-    found.get(material).flow = uniforms.uLiquidFlow.value;
+    Object.assign(found.get(material), { flow: uniforms.uLiquidFlow.value, bubbles: uniforms.uLiquidBubbles ?? null, share: look.bubbles ?? 0 });
   }
   return Object.freeze({
     count: found.size,
     update({ now }) {
       moving = huntAmbientAllowed(doc);
       if (moving) time.value = (now % 3_600_000) / 1000;
-      for (const { flow } of found.values()) flow.x = time.value;
+      for (const { flow, bubbles, share } of found.values()) { flow.x = time.value; if (bubbles) bubbles.value = moving ? share : 0; }
     },
-    dispose() { for (const undo of restore.splice(0)) undo(); noise.dispose(); shore.dispose(); },
+    dispose() { for (const undo of restore.splice(0)) undo(); noise.dispose(); shore.dispose(); creep?.dispose(); skin?.dispose(); },
     diagnostics: () => ({ materials: found.size, patched, skipped, moving, style: [...used].join(','), buildMs: Math.round(buildMs) })
   });
 }

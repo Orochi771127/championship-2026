@@ -57,7 +57,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
   // Ambient life in the map's own space: snow, fireflies, pollen, embers, dust (ambientLife.mjs).
   const ambientLife=createHuntAmbientLife({THREE,scene,mapKey:manifest.map??'hm02',fieldId,groundHeight:manifest.flatSupport?.height??0});
   const ventSmoke=createHuntVents({THREE,scene,vents:manifest.kit?.vents??[],at:(x,y,h)=>{const foot=map.ground(x,y,0);return [foot[0],h*PART_PX/map.k,foot[2]];},unit:PART_PX/map.k,night:fieldId.endsWith('_02')});
-  const drainFlow=createHuntDrainFlow({THREE,scene,map,mapKey:manifest.kit?null:manifest.map??'hm02'});   // a remade map's own water runs by itself
+  const drainFlow=createHuntDrainFlow({THREE,scene,map,mapKey:manifest.map??'hm02',look:manifest.kit?.liquid?.sewage});   // in the colours of the map's own sewage
   let active=true, view=null, pass=null, extension=null, gltf=null, prototypeGltf=null, sizeKey='', restoreFallback=null, external=null, frameIndex=0, suspended=false, liquidFlow=null, geometryRelease=null, kit=null, shadowWindow=null;
   const controller=new AbortController(), resourceDisposer=createResourceDisposer(), batches=new Set(),cleanupErrors=[];
   const cleanup=(label,callback)=>{try{callback();}catch(error){cleanupErrors.push(`${label}: ${error?.message??error}`);}};
@@ -428,7 +428,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
             actor.userData.shade=easeShade(actor.userData.shade??target,target,clock-(actor.userData.shadeClock??clock));actor.userData.shadeClock=clock;
             actor.material.userData.hmShade.value=actor.userData.shade*SUN_SHADE.darken;
           }
-          groundContact.update(wild.wildId,{wild,ownPrints:Boolean(kit?.sand),kind:huntGroundKind(next.terrainAt?.(wild.worldX,wild.worldY),manifest.map,wild.worldX,wild.worldY),actor,quad,footprint,groundHeight:support.groundHeight,visible:actor.visible,fade,now:globalThis.performance?.now?.()??Date.now()});
+          groundContact.update(wild.wildId,{wild,ownPrints:Boolean(kit?.sand),kind:huntGroundKind(next.terrainAt?.(wild.worldX,wild.worldY),manifest.map,wild.worldX,wild.worldY,manifest.kit?.wade),actor,quad,footprint,groundHeight:support.groundHeight,visible:actor.visible,fade,now:globalThis.performance?.now?.()??Date.now()});
           hide(sprite);hide(node.body);hide(node.contactShadow);hide(node.instinctAura);
           // The idle 2D ring floats over the 3D scene ahead of the feet and frames the partner like a sticker;
           // the 3D ground layers replace it. The gold ring of a tethered partner stays (HUNT_GROUNDING_20261110).

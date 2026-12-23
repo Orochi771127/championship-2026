@@ -49,15 +49,23 @@ test('one mesh, drawn over the ribbon without hiding partners, gone with reduced
   assert.equal(mesh.material.polygonOffset, true);
   flow.update({ now: 1500 });
   assert.equal(mesh.material.uniforms.uTime.value, 1.5);
-  assert.equal(mesh.visible, true);
+  assert.equal(flow.diagnostics().moving, true);
   reduced = true;
   flow.update({ now: 1600 });
-  assert.equal(mesh.visible, false);
+  assert.equal(mesh.material.uniforms.uTime.value, 1.5, 'with reduced motion the rope stands still, like the canal it runs into');
+  assert.equal(mesh.visible, true); assert.equal(flow.diagnostics().moving, false);
   flow.dispose();
   assert.equal(scene.children.length, 0);
   assert.equal(createHuntDrainFlow({ THREE, scene, map: null, mapKey: 'hm13' }).count, 0);
-  // A remade map (it has a kit) brings its own running water: the old ribbons stay away from it.
-  assert.equal(createHuntDrainFlow({ THREE, scene, map: null, mapKey: null }).count, 0);
+});
+
+test('the rope has the colours of the map\'s own sewage and reaches from every pipe down to the canal', () => {
+  const m = manifest('hm10'), scene = new THREE.Scene(), look = m.kit.liquid.sewage, flow = createHuntDrainFlow({ THREE, scene, map: projectionForManifest(m), mapKey: 'hm10', look });
+  const { uniforms } = scene.children[0].material, hex = (v) => new THREE.Color(v.x, v.y, v.z).getHex();
+  assert.deepEqual([hex(uniforms.uDeep.value), hex(uniforms.uShallow.value), hex(uniforms.uLight.value)], [look.deep, look.shallow, look.light]);
+  for (const path of DRAIN_STREAMS.hm10) { assert.ok(path[0][2] > 0.5, 'it leaves the pipe above the floor'); assert.ok(path.at(-1)[2] < 0.05); assert.ok(path.at(-1)[3] > path[0][3], 'it spreads at the foot'); }
+  flow.dispose();
+  assert.equal(createHuntDrainFlow({ THREE, scene, map: null, mapKey: 'hm03' }).count, 0);
 });
 
 test('no reference-derived drain phase art is published or referenced', () => {
@@ -65,7 +73,7 @@ test('no reference-derived drain phase art is published or referenced', () => {
   for (const file of walk('assets/production/hunt')) assert.doesNotMatch(path.basename(file), /drain-phase/i, file);
   for (const file of walk('src/championship/presentation/vs2/huntThree')) assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /drain-phase-\d\.glb|native-drain-phase/, file);
   const source = fs.readFileSync('src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs', 'utf8');
-  assert.match(source, /const drainFlow=createHuntDrainFlow\(\{THREE,scene,map,mapKey:manifest\.kit\?null:manifest\.map\?\?'hm02'\}\)/);
+  assert.match(source, /const drainFlow=createHuntDrainFlow\(\{THREE,scene,map,mapKey:manifest\.map\?\?'hm02',look:manifest\.kit\?\.liquid\?\.sewage\}\)/);
   assert.match(source, /drainFlow\.update\(\{now\}\)/);
   assert.match(source, /cleanup\('drain flow',\(\)=>drainFlow\.dispose\(\)\)/);
 });

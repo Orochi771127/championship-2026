@@ -16,7 +16,7 @@ test('the catalog holds the planned cells and caves by day and by night, and the
     const env = createNativeHuntEnvironment(expansions.environments[id]); assert.deepEqual(expansions.environments[id].caveGroups, plan.caveGroups);
     for (let y = 0; y < 180; y++) for (let x = 0; x < 180; x++) assert.equal(env.isBlocked(x, y), plan.rows[y][x] === '#', `${id} ${x},${y}`);
   }
-  execFileSync(process.execPath, ['scripts/build-hunt-desert-grid-20261223.mjs', '--check']);
+  execFileSync(process.execPath, ['scripts/build-hunt-new-cells-20261223.mjs', '--check']);
 });
 
 test('the mouths lie apart: no two within 40 tiles, and every open cell has a way to one', () => {

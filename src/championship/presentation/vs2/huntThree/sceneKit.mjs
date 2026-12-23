@@ -25,6 +25,7 @@ export function validateSceneKit(kit) {
   if (kit?.schema !== 'HUNT_SCENE_KIT.v1' || !Array.isArray(kit.ground) || kit.ground.length < 1 || kit.ground.length > GROUND_LIMIT) throw new Error('HUNT_KIT_SCHEMA');
   for (const asset of [kit.parts, kit.placements, kit.mask, ...kit.ground, ...(kit.sand ? [kit.sand] : [])]) validateIdentity(asset);
   validateLiquidLooks(kit.liquid); validateVents(kit.vents);
+  if (kit.wade !== undefined && !(Array.isArray(kit.wade) && kit.wade.length <= 64 && kit.wade.every(r => Array.isArray(r) && r.length === 4 && r.every(v => Number.isInteger(v) && v >= 0 && v < 180) && r[0] <= r[2] && r[1] <= r[3]))) throw new Error('HUNT_KIT_WADE');
   return kit;
 }
 
