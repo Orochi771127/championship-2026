@@ -279,6 +279,30 @@ function pose(panel,art,state) {
   }
 }
 
+// Pre-warm chapter event CG stills in the current orientation so heavy lossless WebPs never hit decode stalls.
+export function warmEventStills(doc, beats, wide, guideForm) {
+  if (!doc?.createElement || !Array.isArray(beats)) return () => {};
+  const imgs = [];
+  const seen = new Set();
+  for (const b of beats) {
+    if (b?.type !== "still" || !Object.hasOwn(EVENT_FRAMES, b.id) || seen.has(b.id)) continue;
+    seen.add(b.id);
+    const frame = eventFrame(b.id, wide, guideForm);
+    for (const file of [frame?.base, ...(frame?.layers ?? []).map(l => l.file)]) {
+      if (!file) continue;
+      const img = doc.createElement("img");
+      img.decoding = "async";
+      img.src = file;
+      img.decode?.().catch(() => {});
+      imgs.push(img);
+    }
+  }
+  return () => {
+    for (const img of imgs) { img.onerror = null; img.removeAttribute("src"); }
+    imgs.length = 0;
+  };
+}
+
 export function createStoryInsert({ doc, host, clock, audio, reduced, words, guideForm }) {
   let active = null;
   function close() {
@@ -310,7 +334,7 @@ export function createStoryInsert({ doc, host, clock, audio, reduced, words, gui
       const art = buildFrame(doc,panel,id,wide,words,guideForm);
       let finish;
       const timeout = new Promise(resolve=>{finish=resolve;});
-      const alarm = clock.after(()=>finish(false),4000);
+      const alarm = clock.after(()=>finish(false),10000);
       state.release = () => {
         clock.cancel(alarm); finish(false);
         for (const img of panel.querySelectorAll("img")) img.removeAttribute("src");

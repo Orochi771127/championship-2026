@@ -373,7 +373,7 @@ test("result confirmation counts the catch for the goal line and saves every pro
   const after = JSON.parse(store.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY)).progression;
   assert.deepEqual(after.firstSteps, { version: 1, index: 0, counts: { catch: 1, train: 0, story: 0, title: 0 } });
   for (const key of Object.keys(before)) assert.ok(key in after, `the hunt's save keeps ${key}`);
-  assert.equal(app.getFirstSteps().id, "FIRST_BATTLE", "a catch does not skip the first battle");
+  assert.equal(app.getFirstSteps().id, "STORY_ONE", "a catch does not skip story chapter 1");
   // A game without the line (an older save, a harness game) counts nothing and grows no slice.
   const plainStore = storage(), plain = appFor(plainStore); await plain.newGame(); await enter(plain); card(plain); plain.exitHunt();
   assert.equal(plain.confirmHuntResult(), "RAISING_HOME");

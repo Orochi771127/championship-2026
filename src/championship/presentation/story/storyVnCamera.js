@@ -1,3 +1,5 @@
+import { createActionPortrait } from "../juicy/actionPortrait.js";
+
 // All positions are in unscaled scene pixels. Keep the actor, shadow and hit
 // canvas on the same plane, including during a resize or a camera move.
 export function framing(to, x, { w, h, groundY }) {
@@ -150,8 +152,12 @@ export function createAtmosphere({ host, scene, near, far, reduced, audio, plate
     }
     if (!reduced) bind(stands);
   }
-  function clear() { insert?.remove(); insert = null; delete host.dataset.insert; }
-  function picture({ type, id, mood, text, portrait, ms, src }) {
+  let insertMotion = null;
+  function clear() {
+    insertMotion?.dispose?.(); insertMotion = null;
+    insert?.remove(); insert = null; delete host.dataset.insert;
+  }
+  function picture({ type, id, mood, text, portrait, species, ms, src }) {
     clear();
     if (type === "still" && !src && !plateOf(id)) return;
     host.dataset.insert = type;
@@ -159,7 +165,13 @@ export function createAtmosphere({ host, scene, near, far, reduced, audio, plate
     insert.dataset.kind = type;
     insert.dataset.mood = mood || "";
     const path = portrait?.src ?? src ?? plateOf(id)?.src ?? plateOf(scene.dataset.plate)?.src;
-    if (path) {
+    if (type === "cutin" && !portrait?.src && species != null) {
+      insertMotion = createActionPortrait({
+        doc, species, facing: 1, reducedMotion: reduced,
+        lazy: false, snug: true, detail: true, className: "cm-vn-insert-sprite"
+      });
+      insert.append(insertMotion.element);
+    } else if (path) {
       const img = layer(insert, "insert-art", "img");
       img.alt = "";
       img.onerror = () => { if (img.parentNode === insert) clear(); };

@@ -101,12 +101,17 @@ export function createFirstStepsLine({ doc = globalThis.document, getGoal, onGo,
     }
     shown = goal;
     const met = goal.met === true;
-    const key = `${goal.id}:${goal.count}/${goal.target}:${met}`;
+    const key = `${goal.id}:${goal.label ?? ""}:${goal.count}/${goal.target}:${met}`;
     if (key !== shownKey) {
       shownKey = key;
       root.dataset.goal = goal.id;
       root.dataset.state = met ? "met" : "open";
-      setText(text, goalText(goal.id));
+      if (typeof goal.label === "string" && goal.label.length > 0) {
+        delete text.dataset.i18nKey;
+        text.textContent = goal.label;
+      } else {
+        setText(text, goalText(goal.id));
+      }
       // Numbers only where there is something to count; a met goal shows what it pays instead.
       count.hidden = met || goal.target <= 1;
       count.textContent = !met && goal.target > 1 ? `${goal.count}/${goal.target}` : "";

@@ -1399,3 +1399,120 @@ test("while the player walks, the scene's controls can be read; on the stage it 
   stage.walking(false); assert.equal(scene.attributes["aria-hidden"],"true");
   stage.dispose();
 });
+
+test("Batch 2: creature HD expression portraits, continuous stage visibility, partner cutin, CG ratio, and speaker voice cues", async () => {
+  const { stage } = windowedStage({w:390,h:844});
+  await stage.enter("neighborA",{species:18,instant:true});
+  stage.setBust("right", { species: 18 }, { key: "neighborA", speaker: "neighborA", mood: "happy", instant: true });
+  assert.equal(stage.bustKey("right"), "species-18:neighborA");
+  const actor = stage.contactPlane().actors.get("neighborA");
+  assert.equal(actor.wrap.dataset.covered, "false", "standing stage actors stay visible while their bust speaks");
+
+  // Speaker-grouped dialogue voice cue runs cleanly on mocked WebAudio and stops silently when output is absent.
+  const started = [];
+  const mockOut = () => ({
+    destination: {},
+    context: {
+      currentTime: 0,
+      createOscillator: () => ({
+        type: "", frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        connect() {}, start() { started.push("osc"); }, stop() {}
+      }),
+      createGain: () => ({
+        gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, cancelScheduledValues() {} },
+        connect() {}
+      })
+    }
+  });
+  const sound = createStorySound({ music: null, doc: { hidden: false }, cue: () => {}, output: mockOut });
+  sound.voice("aichan", "happy");
+  sound.voice("lord", "calm");
+  sound.voice("narrator", "calm");
+  assert.equal(started.length, 2, "narrator stays silent while speakers emit subtle voice cues");
+  sound.dispose();
+
+  // Partner cut-ins are no longer silently dropped by the director.
+  const pictured = [];
+  const noop = () => {};
+  const fakeStage = new Proxy({
+    has: () => true,
+    picture: (beat, sp) => { pictured.push([beat.who, sp]); return true; },
+    pictureReady: () => true
+  }, { get: (o, k) => o[k] ?? noop });
+  const fakeTheater = new Proxy({ say: () => {}, log: () => [], element: { dataset: {} } }, { get: (o, k) => o[k] ?? noop });
+  const dir = createStoryVnDirector({ doc: {}, host: {}, createStage: () => fakeStage, createTheater: () => fakeTheater });
+  const res = await dir.playScene({ beats: [{ type: "cutin", who: "partner", mood: "angry", text: "！" }, { type: "end" }] }, { partner: "阿噗", partnerSpecies: 8 });
+  assert.equal(res.outcome, "completed");
+  assert.deepEqual(pictured, [["partner", 8]]);
+
+  // Portrait CG stills use natural 9:16 (56.25cqh) framing instead of 49cqh squash, and staged transitions are restored.
+  const fxCss = readFileSync("src/championship/app/ui/storyVnFx.css", "utf8");
+  const lunchCss = readFileSync("src/championship/app/ui/storyVnLunch.css", "utf8");
+  assert.doesNotMatch(fxCss, /\.cm-vn\[data-staged\]\s+\.cm-vn-scene__plate\s*\{\s*transition:\s*none/);
+  assert.doesNotMatch(fxCss, /\.cm-vn\[data-staged\]\s+\.cm-vn-actor\[data-covered="true"\]\s*\{\s*visibility:\s*hidden/);
+  assert.match(lunchCss, /width:\s*max\(100%,\s*56\.25cqh\)/);
+  stage.dispose();
+});
+
+test("the player's partner is always the moving figure, also when its species has drawn expressions", async () => {
+  const { stage, host } = windowedStage({w:390,h:844});
+  const figure = host.children.find(node => node.dataset?.side === "right");
+  const kind = async (key, who) => {
+    await stage.enter(key,{species:50,instant:true});
+    stage.setBust("right", who, { key, speaker: key, mood: "happy", instant: true });
+    return figure.dataset.kind;
+  };
+  assert.equal(await kind("rivalMon", { species: 50 }), "portrait", "another partner of that species shows its drawn face");
+  assert.equal(await kind("partner", { species: 50, partner: true }), "motion");
+  const director = readFileSync("src/championship/presentation/story/storyVnDirector.js", "utf8");
+  assert.match(director, /key === "partner"\) return partnerSpecies == null \? null : \{ species: partnerSpecies, partner: true \}/);
+  const source = readFileSync("src/championship/presentation/story/storyVnStage.js", "utf8");
+  assert.match(source, /beat\.type !== "cutin" \|\| beat\.who === "partner" \? null/, "nor does its cut-in use a drawn picture");
+  stage.dispose();
+});
+
+test("Batch 3: Void Lord entrance continuity, Saku rescue tone, and Data Arena boss story wiring", async () => {
+  const [{ STORY_STAGES }, { STORY_VN_COPY }, { STORY_STAGE_COPY }] = await Promise.all([
+    import("../src/championship/data/storyStages.js"),
+    import("../src/championship/text/storyVnText.js"),
+    import("../src/championship/text/storyStageText.js")
+  ]);
+  const arenaSource = readFileSync("src/championship/app/dataArenaScreen.js", "utf8");
+  const arenaCss = readFileSync("src/championship/app/dataArena.css", "utf8");
+  // Data Arena wires all 6 zone boss fields -> STORY_STAGES boss nameKey / phase / rest callouts.
+  for (let z = 1; z <= 6; z++) {
+    const field = `field_zb0${z}_01`;
+    const stageId = `${z}-6`;
+    assert.ok(arenaSource.includes(field) && arenaSource.includes(`'${stageId}'`), `dataArenaScreen maps ${field} -> ${stageId}`);
+    const boss = STORY_STAGES[stageId]?.boss;
+    assert.ok(boss?.nameKey && boss?.phase?.key && boss?.rest?.key, `${stageId} defines nameKey/phase/rest`);
+    for (const loc of ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]) {
+      assert.ok(STORY_STAGE_COPY[loc]?.[boss.nameKey], `${loc} ${boss.nameKey}`);
+      assert.ok(STORY_STAGE_COPY[loc]?.[boss.phase.key], `${loc} ${boss.phase.key}`);
+      assert.ok(STORY_STAGE_COPY[loc]?.[boss.rest.key], `${loc} ${boss.rest.key}`);
+    }
+  }
+  assert.ok(arenaSource.includes("event.beat === 'PHASE'") && arenaSource.includes("bossStory?.phase"), "PHASE beat triggers boss story callout");
+  assert.ok(arenaSource.includes("event.beat === 'REST'") && arenaSource.includes("bossStory?.rest"), "REST/KNEEL beat triggers boss story callout");
+  assert.ok(arenaCss.includes('.da-banner[data-story="1"]'), "dataArena.css styles story boss banner safely for mobile");
+
+  // Ch 2 Void Lord entrance: Hush introduces rumor title, Lord speaks '晚安', Ai-chan reacts with static/shiver (no Ch 16 spoiler).
+  const zhVn = STORY_VN_COPY["zh-Hant"];
+  assert.ok(zhVn.NM_CH02_07.includes("螺旋虛空領主"), "Hush introduces rumored title in NM_CH02_07");
+  assert.ok(zhVn.NM_ST1_PAW.includes("晚安"), "Lord speaks 晚安 in Ch 2 so Ch 9 callback holds");
+  assert.ok(zhVn.NM_CH02_16.includes("{tamer}") && !zhVn.NM_CH02_16.includes("螺旋虛空領主"), "Ai-chan reacts to static/shiver without omniscient title drop");
+
+  // 6-6 rescue persona unified with weary compassionate Saku/Lord (no cliché villain threats).
+  const zhStage = STORY_STAGE_COPY["zh-Hant"];
+  assert.notEqual(zhStage.RESCUE_LOCK, "你殺不了我。");
+  assert.notEqual(zhStage.RESCUE_NAME, "再打，我就拿走你的名字。");
+});
+
+test("a boss story replay is two scenes, split at the win, so the name fades and returns where it does in play", () => {
+  const main = readFileSync("src/championship/app/main.js", "utf8");
+  assert.match(main, /playZoneScenes\(stageId, title, \['before', 'entrance'\], cast, \{ musicGoesOn: true \}\)/);
+  assert.match(main, /playZoneScenes\(stageId, title, \['defeat', 'after'\], cast\)/);
+  assert.match(main, /afterIndex: parts\.indexOf\('after'\) > 0 \? parts\.slice\(0, parts\.indexOf\('after'\)\)/);
+  const css = readFileSync("src/championship/app/dataArena.css", "utf8");
+  assert.match(css, /@keyframes da-banner-story \{ from \{ transform: translateX\(-50%\)/);
+});
