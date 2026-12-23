@@ -8,6 +8,7 @@
 import manifest from '../../../../assets/production/public-runtime/evolution-glyphs.v1.json' with { type: 'json' };
 import { EVOLUTION_STREAM_WORDS, EVOLUTION_WRITING_COLOR } from '../../text/evolutionPresentationText.js';
 import { burstShowMarks, burstShowBeat } from '../../contracts/burstEvolutionTimeline.js';
+import { clampBattleCameraToMap } from '../battleFx/battleFxCamera.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -74,11 +75,14 @@ export function burstShowPose(frame, options) {
 export function burstShellRadius({width = 0, height = 0, least = 0} = {}) {
   return Math.max(18, least, Math.hypot(width, height) * 0.5 * 1.03 + 4);
 }
-/** The view with the evolving body in the middle of the free area; `k` 0 leaves it as it was. */
-export function burstShowCloseUp(view, viewport, target, k, {insets = null, knock = null} = {}) {
+/** The view with the evolving body in the middle of the free area; `k` 0 leaves it as it was. `cover` {art, canvas}: the
+ *  field picture the view may not leave, so a body at the edge stands beside the middle instead of beside bare ground. */
+export function burstShowCloseUp(view, viewport, target, k, {insets = null, knock = null, cover = null} = {}) {
   if (!(k > 0)) return view;
   const left = insets?.left ?? 0, right = viewport.width - (insets?.right ?? 0);
-  const top = insets?.top ?? 0, bottom = viewport.height - (insets?.bottom ?? 0);
+  // At least half the height is free: for some seconds after a phone is turned the rows still count with their old size.
+  const rows = (insets?.top ?? 0) + (insets?.bottom ?? 0), share = Math.min(1, viewport.height * 0.5 / Math.max(1, rows));
+  const top = (insets?.top ?? 0) * share, bottom = viewport.height - (insets?.bottom ?? 0) * share;
   const span = Math.min(bottom - top, (right - left) * 0.9);
   // The shell takes a little under half of the free height; its light and the scatter need the rest.
   const near = clamp(span * 0.46 / (2 * target.radius), Math.min(view.zoom, span * 0.8 / (2 * target.radius)), view.zoom * 2.6);
@@ -86,8 +90,9 @@ export function burstShowCloseUp(view, viewport, target, k, {insets = null, knoc
   const fromX = view.x + target.x * view.zoom, fromY = view.y + target.y * view.zoom;
   const x = fromX + ((left + right) / 2 - fromX) * k + (knock?.x ?? 0) * k - target.x * zoom;
   const y = fromY + ((top + bottom) / 2 - fromY) * k + (knock?.y ?? 0) * k - target.y * zoom;
-  return {...view, zoom, x, y, centerX: (viewport.width / 2 - x) / zoom, centerY: (viewport.height / 2 - y) / zoom,
+  const shot = {...view, zoom, x, y, centerX: (viewport.width / 2 - x) / zoom, centerY: (viewport.height / 2 - y) / zoom,
     halfW: viewport.width / (2 * zoom), halfH: viewport.height / (2 * zoom)};
+  return cover ? clampBattleCameraToMap({viewport, art: cover.art, canvas: cover.canvas, insets, transform: shot}) : shot;
 }
 
 const FONT = 'Tahoma, "Noto Sans Thai", Thonburi, "Yu Gothic", "Hiragino Sans", "Noto Sans JP", sans-serif';

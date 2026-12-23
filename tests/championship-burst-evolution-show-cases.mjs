@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
 import {burstShowMarks, burstShowFrames, burstShowBeat} from '../src/championship/contracts/burstEvolutionTimeline.js';
+import {clampBattleCameraToMap} from '../src/championship/presentation/battleFx/battleFxCamera.js';
 import {burstShowDark, burstShowFocus, burstShowLight, burstShowSwell, burstShowKnock, burstShowPose, burstShellRadius, burstShowCloseUp}
   from '../src/championship/presentation/vs5/burstEvolutionShow.js';
 import {relayBurstPerformanceSeconds} from '../src/championship/modes/dataArena/dataArenaRelay.js';
@@ -88,6 +89,24 @@ test('the close-up puts the evolving body in the middle of the free area and lea
   // A very large body still fits.
   const large = burstShowCloseUp(view, viewport, {x: 500, y: 300, radius: 400}, 1, {insets});
   assert.ok(2 * 400 * large.zoom <= 315, 'the whole shell is on the screen');
+  // A phone that was just turned still reports the tall rows: 300 of 390 px. The shot must come nearer all the same.
+  const turned = burstShowCloseUp({zoom: 0.4, x: 0, y: 0}, {width: 844, height: 390}, {x: 900, y: 500, radius: 70}, 1, {insets: {top: 149, bottom: 151}});
+  assert.ok(turned.zoom * 2 * 70 >= 80, `${(turned.zoom * 140).toFixed(0)} px of shell`);
+});
+
+test('beside the edge of the field the close-up still shows field on the whole screen', () => {
+  // Numbers of the island field on a phone held wide (found by the live browser check: 31 px of nothing on the right).
+  const viewport = {width: 844, height: 390}, insets = {left: 0, right: 0, top: 137, bottom: 30}, art = {x: 0, y: 0, width: 1664, height: 1088}, canvas = {x: -896, y: -576, width: 3456, height: 2240};
+  let bare = 0, seen = 0;
+  for (const target of [{x: 1640, y: 540}, {x: 20, y: 540}, {x: 800, y: 1080}, {x: 800, y: 10}, {x: 1655, y: 1085}]) for (const radius of [60, 160, 420]) for (let k = 0; k <= 1.0001; k += 0.05) {
+    const zoom = 0.26, view = clampBattleCameraToMap({viewport, art, canvas, insets, transform: {zoom, x: 422 - target.x * zoom, y: 230 - target.y * zoom}});
+    const covers = v => v.x + canvas.x * v.zoom <= 0.01 && v.y + canvas.y * v.zoom <= 0.01 && v.x + (canvas.x + canvas.width) * v.zoom >= 843.99 && v.y + (canvas.y + canvas.height) * v.zoom >= 389.99;
+    seen++; if (!covers(burstShowCloseUp(view, viewport, {...target, radius}, k, {insets}))) bare++;
+    const kept = burstShowCloseUp(view, viewport, {...target, radius}, k, {insets, cover: {art, canvas}});
+    assert.ok(covers(kept), JSON.stringify({target, radius, k, kept}));
+    const x = kept.x + target.x * kept.zoom, y = kept.y + target.y * kept.zoom; assert.ok(x > 0 && x < 844 && y > 0 && y < 390, 'and the body is on it');
+  }
+  assert.ok(bare > 0, `${bare} of ${seen} shots needed it`);
 });
 
 test('the new form shows itself only after the plates have opened', () => {

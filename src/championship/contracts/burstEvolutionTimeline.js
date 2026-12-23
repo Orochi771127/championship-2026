@@ -1,4 +1,4 @@
-// The evolution show's clock, in 60ths of a second (Owner 2026-12-24: 「進化I大概3-4秒」「進化二也是」,
+// The evolution show's clock, in 60ths of a second (Owner 2026-12-24: 「進化I 3-4秒」「進化二也是」,
 // then 「或5秒也可以」: I is 4.0 s, II with its halo chain 5.0 s; 「不要改原本的演出，而是從原本的演出出去做強化」).
 //
 // The approved shell keeps every one of its frames at its own speed: the plates close and pulse (0..62), the flash

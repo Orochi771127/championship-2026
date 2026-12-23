@@ -865,7 +865,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
       // The original special prelude keeps framing its own focus, as before the HUD-aware shot; the
       // director hands that box over already eased (clampBox), so the clamp never leaps.
       anchor:{x:anchorLocalX,y:anchorLocalY},box:camera.clampBox??(focus ? camera.focusBox ?? camera.framingBox : camera.framingBox)??null,insets,canvas:canvasRect}) : composed;
-    let evolutionDark = 0;
+    let evolutionDark = 0, evolutionShot = null;
     if (evolutionBodies.length) {
       const body = evolutionBodies[0], {place} = body;
       if (!reducedMotion) {
@@ -873,7 +873,7 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
         const ease = place.near ? 1 - Math.exp(-dtMs / 160) : 1, near = place.near ??= {radius:place.radius, y:body.y};
         near.radius += (place.radius - near.radius) * ease; near.y += (body.y - near.y) * ease;
         transform = burstShowCloseUp(transform, {width:rect.width, height:rect.height}, {x:body.x, y:near.y, radius:near.radius},
-          burstShowFocus(body.frame, body.options), {insets, knock:burstShowKnock(body.frame, body.options)});
+          evolutionShot = burstShowFocus(body.frame, body.options), {insets, knock:burstShowKnock(body.frame, body.options), cover:fieldArt ? {art:artRect, canvas:canvasRect} : null});
       }
       const unit = 1 / transform.zoom, over = 0.04;
       evolutionDark = evolutionShow.update({area:{x:(-transform.x - rect.width * over) * unit, y:(-transform.y - rect.height * over) * unit,
@@ -901,7 +901,9 @@ export async function mountBattleFieldPixiPresentation({ stage, source, fieldArt
     focusPlacement=focus ? {...transform,nativeScale,
       width:rect.width,height:rect.height,reducedMotion,hyperWrap:Boolean(fxLayer?.hyperWrapActive?.())}:null;
     fieldPlacement={...transform,artRect:{...artRect},canvasRect:canvasRect ? {...canvasRect} : null,width:rect.width,height:rect.height,
-      nativeScale,reducedMotion,insets:lastInsets ? {top:lastInsets.top, bottom:lastInsets.bottom} : null};
+      nativeScale,reducedMotion,insets:lastInsets ? {top:lastInsets.top, bottom:lastInsets.bottom} : null,
+      // While somebody evolves the shot is that body's (Owner 2026-12-24), no longer the framing box's.
+      evolution:evolutionShot === null ? null : {focus:evolutionShot, x:evolutionBodies[0].x, y:evolutionBodies[0].place.near.y, radius:evolutionBodies[0].place.near.radius}};
   }
 
   function advance(ticker) {

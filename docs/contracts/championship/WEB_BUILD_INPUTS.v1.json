@@ -62118,7 +62118,7 @@
       },
       {
         "path": "src/championship/presentation/vs5/burstEvolutionShow.js",
-        "sha256": "47bba95284b9fa6a102e3e6ac53e9ec5e359d67bcff776a320de0fdfd661959e"
+        "sha256": "09723312defbac63baae2189330a5f57e2ca2920de32f5e7ef23e9457705329c"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveChoreography.js",
@@ -62958,7 +62958,7 @@
       },
       {
         "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-        "sha256": "afeb3dab302200d4c2234acfdb89727f8cb716cf1cd7a769f8ab649e9a6d1adc"
+        "sha256": "f17c3fe4158b6bda9da64b2bafe65f197441761714c49e10d3901de68394da26"
       },
       {
         "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
