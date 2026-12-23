@@ -22,8 +22,8 @@ SRC = {
     'hm04': 'assets/production/hunt/three-fallback-20261023/hm04-day.webp',
 }
 # How much of a ground picture is grass, by its name in the kit.
-GRASS = {'grass': 1, 'dry': 1, 'mix': .5}
-FROM_MASK = {'hm02'}
+GRASS = {'grass': 1, 'dry': 1, 'mix': .5, 'turf': 1, 'moss': 1, 'lush': 1}
+FROM_MASK = {'hm01', 'hm02', 'hm04'}
 BINDINGS = Path('src/championship/presentation/vs2/huntThree/manifestBindings.mjs').read_text(encoding='utf-8')
 
 

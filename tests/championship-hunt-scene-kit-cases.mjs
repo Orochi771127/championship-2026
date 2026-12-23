@@ -17,9 +17,11 @@ const VIEW = { width: 512, height: 1109, triangles: 410_000 };                //
 // cactus 470: the canyon's own plant, 65 of them on the whole map, about four in a screen.
 // snow lumps, aloes, hibiscus, star flowers, shrubs and sprigs: the small kinds of the snow map, the oasis and the ruins, as their makers built them.
 // tuft 80 (60 before): the savanna's blades are folded, so that they are not black against its low sun: 66 and 72 triangles, 439 tufts on the whole map.
-const LIMITS = { tree: 2000, far: 1400, fir: 520, spruce: 1000, reed: 220, cattail: 90, lily: 130, palm: 220, cushion: 200, shell: 40, cactus: 470, snow: 130, aloe: 80, hibiscus: 250, star: 60, shrub: 190, sprig: 60, bush: 470, boulder: 120, stone: 120, cobble: 60, rail: 70, lantern: 180, fern: 560, broad: 400, pebble: 80, slab: 40, leafy: 40, tuft: 80, weed: 40, pebbles: 60, flower: 150, mushroom: 460, rock: 200, 'log-a': 520, 'stump-a': 260, leaves: 40, cave: 6000 };
+const LIMITS = { tree: 2000, far: 1400, fir: 520, spruce: 1000, reed: 220, cattail: 90, lily: 130, palm: 830, cushion: 200, shell: 40, cactus: 470, snow: 130, aloe: 80, hibiscus: 250, star: 60, shrub: 190, sprig: 60, bush: 490, boulder: 120, stone: 120, cobble: 60, rail: 70, lantern: 180, fern: 560, broad: 400, pebble: 80, slab: 40, leafy: 40, 'leaf-a': 50, 'leaf-b': 50, taro: 90, tuft: 80, weed: 40, pebbles: 60, flower: 150, mushroom: 460, rock: 200, 'log-a': 520, 'stump-a': 260, leaves: 40, cave: 6000 };
 const CALLS = 28;                                         // and a phone's main thread pays by the call: the first hm03 kit took up to 60, trunk, crown and every variant apart
-const RARE = 40, LANDMARK = 4000, BIG = { 'plant-a': 4100 };   // a kind placed fewer times than this on a whole map is a landmark: one or two in a screen; BIG: the factory's one cooling plant has 4,018
+const RARE = 40, LANDMARK = 4000, BIG = { 'plant-a': 4100, kapok: 4600 };   // a kind placed fewer times than this on a whole map is a landmark: one or two in a screen; BIG: the factory's one cooling plant has 4,018, each of the jungle's two old trees 4,576
+// palm 830 (220 before, the seaside's small ones): the jungle's palms are its trees, 553 to 823 triangles; a tree may have 2,000.
+// leaf-a, leaf-b, taro: the jungle's big leaves, up to 142 of a kind on the whole map, 50 to 86 triangles each.
 
 test('a kit block is refused when a file has no identity or the ground count is wrong', () => {
   const row = (file) => ({ file, sha256: 'a'.repeat(64), bytes: 10 }), kit = { schema: 'HUNT_SCENE_KIT.v1', parts: row('parts.glb'), placements: row('placements.json'), mask: row('mask.webp'), ground: [{ id: 'grass', ...row('ground-grass.webp') }] };
