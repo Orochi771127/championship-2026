@@ -1,4 +1,6 @@
 import { brawlerHitShake } from '../../modes/dataArena/dataArenaCombatFeel.js';
+import { projectSpeciesLaunchPoint, projectSpeciesSalvoMuzzles } from './dataArenaLaunchAnchors.js';
+import { samplePbMoveChoreography, UNLOCKED_STATIONARY_MOVES } from './dataArenaMoveChoreography.js';
 import { lampField, lampGesture, lampFrame, lampFlash, rescuePose, darkHit } from './dataArenaBossLamp.js';
 import { spearField, spearGesture, farHit } from './dataArenaBossSpear.js';
 // Data Arena -- the PixiJS scene on the one Championship stage.
@@ -760,19 +762,34 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           .roundRect(-33, 11, 66 * shown, 7, 3.5).fill(0xff4d5e).rect(-31, 11, Math.max(0, 62 * shown), 2).fill({ color: 0xffffff, alpha: 0.35 });
         else if (shown > 0) healthGfx.rect(-25, 10, 50, 7).fill({ color: 0x05060d, alpha: 0.78 }).rect(-24, 11, 48 * shown, 5).fill(0xff4a6a);
       },
-      // Where this body's move is drawn leaving it; null keeps the default hand offset.
+      // Where this body's move is drawn leaving it: explicit authored release.point first, then per-species muzzle/weapon/mouth anchor, then generic reviewed chest fallback.
       releasePoint(angle,event=null){
-        if(!reviewedArena)return null;
-        const source=reviewedArena.castAttachment?.(event);
-        if(source?.geometry){
-          const g=source.geometry,scale=reviewedArenaGeometryScale(g,roleHeight,{partial,nativeScale});
-          return reviewedReleasePoint({x:container.position.x,y:container.position.y,angle,roleHeight:roleHeight,
-            release:source.release,scaleX:scale*(source.mirrorX?-1:1),scaleY:scale,groundShift:g.groundShift??0,density:g.scale});
+        if(reviewedArena){
+          const source=reviewedArena.castAttachment?.(event);
+          if(source?.geometry && Array.isArray(source.release?.point)){
+            const g=source.geometry,scale=reviewedArenaGeometryScale(g,roleHeight,{partial,nativeScale});
+            return reviewedReleasePoint({x:container.position.x,y:container.position.y,angle,roleHeight:roleHeight,
+              release:source.release,scaleX:scale*(source.mirrorX?-1:1),scaleY:scale,groundShift:g.groundShift??0,density:g.scale});
+          }
+          if(!(partial&&!onReviewed) && Array.isArray(motion?.release?.point)){
+            const g=motion?.geometry;
+            return reviewedReleasePoint({x:container.position.x+sprite.x,y:container.position.y+sprite.y,angle,roleHeight:roleHeight,
+              release:motion?.release,scaleX:sprite.scale.x,scaleY:sprite.scale.y,groundShift:g?.groundShift??0,density:g?.scale??1});
+          }
         }
-        if(partial&&!onReviewed)return null;
-        const g=motion?.geometry;
-        return reviewedReleasePoint({x:container.position.x+sprite.x,y:container.position.y+sprite.y,angle,roleHeight:roleHeight,
-          release:motion?.release,scaleX:sprite.scale.x,scaleY:sprite.scale.y,groundShift:g?.groundShift??0,density:g?.scale??1});
+        const direction = reviewedSample?.direction ?? motion?.direction ?? null;
+        const pt = projectSpeciesLaunchPoint(member?.speciesId, { sprite, container, angle, event, direction, facing: body.facing });
+        if (pt) return pt;
+        if (reviewedArena && !(partial && !onReviewed)) {
+          const g = motion?.geometry;
+          return reviewedReleasePoint({ x: container.position.x + sprite.x, y: container.position.y + sprite.y, angle, roleHeight,
+            release: motion?.release, scaleX: sprite.scale.x, scaleY: sprite.scale.y, groundShift: g?.groundShift ?? 0, density: g?.scale ?? 1 });
+        }
+        return null;
+      },
+      launchMuzzles(moveId=null){
+        const direction = reviewedSample?.direction ?? motion?.direction ?? null;
+        return projectSpeciesSalvoMuzzles(member?.speciesId, { sprite, container, moveId, direction, facing: body.facing });
       },
       setSequence(id, request = null) {
         if (!controller || (sequence === id && actionRequest === request)) return;
@@ -841,6 +858,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           : state.gameMode === 'RELAY' ? sampleDataArenaRelayAction({ animation: attackAnimation, action: body.action, time: state.time,
               tickRateHz: bundle?.runtime.timing?.tickRateHz ?? 60, releaseSlot: relayProfile?.releaseSlot ?? 1, reducedMotion }) : action.sample(state.time);
         this.setSequence(motion?.sequenceId ?? seq, motion?.id ?? null);
+        let pbChoreo = null;
         let nativeDraw = !reviewedArena;
         if(reviewedArena){
           // 3v3 trial: the move names its pose (melee / ranged / special) and a beam holds the firing key.
@@ -851,7 +869,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             const refPlan=event.moveId&&(stagedCue||state.relayRules==='pb')?relayAnimPlan(event.moveId,event.type==='ULT_CAST'||event.ultimate===true):null;
             const plan=refPlan&&stagedCue?.pose?{...refPlan,...stagedCue.pose}:refPlan;
             // A charge loop only reads when the windup is long enough to see it (>= 0.2 s); shorter windups keep the clip's own lead-in.
-            if (stagedCue?.stationaryPose && event.type !== 'CAST_INTERRUPTED') {
+            if (stagedCue?.stationaryPose && !UNLOCKED_STATIONARY_MOVES.has(event.moveId) && event.type !== 'CAST_INTERRUPTED') {
               reviewedArena.observe({type:'CAST_INTERRUPTED',actionId:event.actionId});
             } else reviewedArena.observe(plan?{...event,pose:plan.release,windupPose:(event.windup??0)>=0.2?plan.windup:null}:event);
           }
@@ -949,6 +967,24 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             const breath=clamp((fall.age/fallRate-1.03)/.98,0,1);
             frontGesture={actionId:fall.serial,pose:'idle',direction:reviewedDirection(other.x-body.x,other.y-body.y),
               phase:reducedMotion ? 0 : Math.sin(Math.PI*breath)**2};
+          }
+          // 326-Move x 192-Partner Sprite-Action Choreography (Owner 2026-12-23):
+          // Synchronizes every partner's 8-dir hand-drawn clips (charge/melee/ranged/special)
+          // 1:1 with combat beats via frontGesture, matching the Chapter Boss polish without
+          // overriding bosses or bespoke hand-authored gestures (clap/beckon/carry/aim).
+          if (!boss && !frontGesture && !interrupted && state.gameMode === 'RELAY' && state.relayRules === 'pb'
+              && body.hp > 0 && seq !== DATA_ARENA_SEQUENCES.HIT && seq !== DATA_ARENA_SEQUENCES.DOWN && seq !== DATA_ARENA_SEQUENCES.WIN
+              && body.action?.moveId) {
+            pbChoreo = samplePbMoveChoreography({
+              action: body.action,
+              body,
+              time: state.time,
+              speciesId: member?.speciesId,
+              stagedCue: pbActorBody(body.action.moveId),
+              comboBeat: comboBeats.get(body.id) ?? null,
+              reducedMotion
+            });
+            if (pbChoreo?.frontGesture) frontGesture = pbChoreo.frontGesture;
           }
           // Hold the original hurt and kneeling cels before handing off to
           // the terminal faint clip. This is a playback input only.
@@ -1059,7 +1095,18 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         // A move staged one at a time (PB_MOVE_BY_MOVE_20261127) acts with its own body cues below instead.
         const staged = body.action?.moveId ? pbActorBody(body.action.moveId) : null;
         if (body._clones) for (const c of body._clones) c.visible = false;
-        if (motion && !reducedMotion && !staged) {
+        if (pbChoreo?.motion && !reducedMotion) {
+          const cm = pbChoreo.motion;
+          if (!staged?.skyDrop && !contactHolds.has(body.id)) {
+            sprite.x += cm.dx;
+            sprite.y += cm.dy;
+            if (cm.lift) { actionHop += cm.lift; sprite.y -= cm.lift; }
+          }
+          sprite.scale.x *= cm.scaleX;
+          sprite.scale.y *= cm.scaleY;
+          actionTilt += cm.tilt;
+        }
+        if (motion && !reducedMotion && !staged && !pbChoreo) {
           const authoredPose = Boolean(motion.preserveAuthoredPose);
           const poseGain = authoredPose ? 0.5 : 1;
           const a = body.action;
@@ -1944,8 +1991,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     entry.origin = releaseOrigins.get(projectile.actionId) ?? null; entry.from = null;
     entry.atlasDrawn = !purePixelFx && atlas.ready(projectile.moveId, 'travel');
     entry.kitDrawn = false; entry.originalDrawn = false;
-    // An own cell flies at the height it lands (BEAM_ELEVATION), easing in from the hand that threw it.
-    const shotOrigin = entry.origin;
+    // Resolve per-shot muzzle origin (alternates twin cannon barrels on burst shots like #212 冰砲狼 / #173 雙砲龍).
+    const liveShotOrigin = casterView(projectile.casterId)?.releasePoint(
+      Math.atan2(projectile.vy, projectile.vx),
+      { moveId: projectile.moveId, moveType: projectile.kind, burstIndex: projectile.burstIndex ?? 0 }
+    );
+    const shotOrigin = liveShotOrigin ? { ...liveShotOrigin, born: elapsed } : entry.origin;
     let shotFrom = null;
     const useReleaseOrigin = (projectile.moveId === 'pb-263' && elementFx?.poisonReady?.(projectile.moveId))
       || elementFx?.fairyReady?.(projectile.moveId)
@@ -1977,9 +2028,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       // Keep the pressure ribbon and its head on the same line. A piercing
       // shot keeps its launch height after the target is lifted into the air.
       const lift = torsoShot && aim ? aim.y - struckAt(aim, aim.x, aim.y).y : BEAM_ELEVATION;
+      let torsoFrom = null;
       const followTorso = () => {
         if (projectile.dead || !state.projectiles.includes(projectile)) return null;
-        const point = { x: projectile.x, y: projectile.y - lift, angle: Math.atan2(projectile.vy, projectile.vx) };
+        if (shotOrigin && !torsoFrom) torsoFrom = [shotOrigin.x - projectile.x, shotOrigin.y - (projectile.y - lift)];
+        const [ox, oy] = torsoFrom ? releaseOffset(torsoFrom, elapsed - shotOrigin.born, 0.14) : [0, 0];
+        const point = { x: projectile.x + ox, y: projectile.y - lift + oy, angle: Math.atan2(projectile.vy, projectile.vx) };
         if (gearShot) {
           const hit = releasedActions.get(projectile.actionId)?.metalContact;
           if (hit) return gearContactPoint(point, hit);
@@ -1995,10 +2049,17 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         if (electricShot) point.gold = projectile.gold;
         return point;
       };
-      entry.kitDrawn = elementFx.projectile({
-        follow: torsoShot ? followTorso : useReleaseOrigin ? followShot : () => (!projectile.dead && state.projectiles.includes(projectile) ? { x: projectile.x, y: projectile.y - 12, launchLift, footY: projectile.y,
+      let defaultFrom = null;
+      const followDefaultShot = () => {
+        if (projectile.dead || !state.projectiles.includes(projectile)) return null;
+        if (shotOrigin && !defaultFrom) defaultFrom = [shotOrigin.x - projectile.x, shotOrigin.y - (projectile.y - 12)];
+        const [ox, oy] = defaultFrom ? releaseOffset(defaultFrom, elapsed - shotOrigin.born, 0.14) : [0, 0];
+        return { x: projectile.x + ox, y: projectile.y - 12 + oy, launchLift, footY: projectile.y,
           waterArc: aim ? approachingTorso(projectile, aim) : null,
-          gold: projectile.gold, actionId: projectile.actionId, casterId: projectile.casterId, burstIndex: projectile.burstIndex, angle: Math.atan2(projectile.vy, projectile.vx) } : null),
+          gold: projectile.gold, actionId: projectile.actionId, casterId: projectile.casterId, burstIndex: projectile.burstIndex, angle: Math.atan2(projectile.vy, projectile.vx) };
+      };
+      entry.kitDrawn = elementFx.projectile({
+        follow: torsoShot ? followTorso : useReleaseOrigin ? followShot : followDefaultShot,
         moveId: projectile.moveId,
         speciesId: ownerSpecies,
         angle: Math.atan2(projectile.vy, projectile.vx),
@@ -2009,7 +2070,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         entry.sprite.visible = entry.glow.visible = false;
         if (pbMoveBody(projectile.moveId)?.hideShotShadow) entry.shadow.visible = false;
       }
-      // Combat Wave 4: Delegate STREAM_BEAM mouth/hand energy conduit cleanly to the PixelFX V2 kit.
+      // Combat Wave 4: Delegate STREAM_BEAM mouth/cannon/hand energy conduit cleanly to the PixelFX V2 kit.
       const look = elementFx.look?.(projectile.moveId);
       const shotConduit = projectile.moveId === 'pb-004' || projectile.moveId === 'pb-293';
       if ((shotConduit || (!pbMoveBody(projectile.moveId) && look?.v2Archetype === "STREAM_BEAM")) && typeof elementFx.beamStream === "function") {
@@ -2017,15 +2078,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           moveId: projectile.moveId,
           width: Math.max(10, Math.min(26, projectile.radius * 0.95)),
           followStart: (endPt) => {
-            const shotCaster = shotConduit ? state.rivals.find(r => r.id === projectile.casterId) : null;
+            const shotCaster = state.rivals.find(r => r.id === projectile.casterId) ?? null;
             const ownerBody = projectile.owner === "player" ? state.player : (shotCaster ?? state.rivals.find(r => r.active && r.hp > 0) ?? state.rivals[0]);
-            if (!ownerBody || ownerBody.hp <= 0) return entry.origin ?? null;
+            if (!ownerBody || ownerBody.hp <= 0) return shotOrigin ?? null;
             const tx = endPt?.x ?? projectile.x, ty = endPt?.y ?? (projectile.y - 12);
             const ang = Math.atan2(ty - (ownerBody.y - BEAM_ELEVATION), tx - ownerBody.x);
-            if (shotConduit) return releaseAt({casterId: ownerBody.id, moveId: projectile.moveId, angle: Math.atan2(projectile.vy, projectile.vx), x: ownerBody.x, y: ownerBody.y});
-            return { x: ownerBody.x + Math.cos(ang) * 20, y: ownerBody.y - BEAM_ELEVATION + Math.sin(ang) * 14 };
+            return releaseAt({ casterId: ownerBody.id, moveId: projectile.moveId, burstIndex: projectile.burstIndex ?? 0, angle: shotConduit ? Math.atan2(projectile.vy, projectile.vx) : ang, x: ownerBody.x, y: ownerBody.y });
           },
-          followEnd: torsoShot ? followTorso : () => (!projectile.dead && state.projectiles.includes(projectile) ? { x: projectile.x, y: projectile.y - 12 } : null)
+          followEnd: torsoShot ? followTorso : followDefaultShot
         });
       }
     }
@@ -3764,9 +3824,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           for (let i = 0; i < 3; i++) ring(event.x, event.y, event.radius * (0.6 + i * 0.25), state.gameMode==='RELAY'?relayLook(event.moveId,event.team).tint:event.effect === "ROOT" ? 0xc8f4ff : event.effect === "SLOW" ? 0x5fd8c8 : 0xff8a3c, 0.4 + i * 0.12);
           burst(event.x, event.y - 20, { count: 24, speed: 380, tint: state.gameMode==='RELAY'?relayLook(event.moveId,event.team).tint:event.effect === "ROOT" ? 0xd8f6ff : 0xffb070, texture: textures.shard, scale: 1.8, gravity: 200, life: 0.7 }); camera.addTrauma(0.5);
           if (state.gameMode === 'RELAY') relayImpact(event.x, event.y - 20, relayLook(event.moveId, event.team)); break;
-        case "SALVO_LAUNCH":
-          elementFx?.radialSalvo(event);
+        case "SALVO_LAUNCH": {
+          const salvoCaster = casterView(event.casterId);
+          const muzzles = salvoCaster?.launchMuzzles?.(event.moveId) ?? null;
+          elementFx?.radialSalvo(muzzles ? { ...event, muzzles } : event);
           break;
+        }
         case "ZONE_PLACED":
           elementFx?.fairyEvent?.("placed",event);
           break;

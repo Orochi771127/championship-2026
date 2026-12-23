@@ -1903,15 +1903,17 @@ export function createPbTemplateEngine(api, px) {
     const ice = pack === 'ice-salvo';
     return {
       cast() {}, release() {}, hit() {}, area() { return true; },
-      salvo({ x, y, salvo }) {
+      salvo({ x, y, salvo, muzzles }) {
         const duration = Math.max(...salvo.map(shot => shot.launch + shot.flight)) + 1.78;
         live(duration, (h, progress, dt, g) => {
           const clock = progress * duration;
-          for (const shot of salvo) {
+          for (let si = 0; si < salvo.length; si++) {
+            const shot = salvo[si];
             const age = clock - shot.launch;
             if (age < 0) continue;
-            const muzzleX = x + Math.cos(shot.bearing) * 13;
-            const muzzleY = y - 35 + Math.sin(shot.bearing) * 7;
+            const barrel = muzzles?.length ? muzzles[si % muzzles.length] : null;
+            const muzzleX = barrel ? barrel.x : x + Math.cos(shot.bearing) * 13;
+            const muzzleY = barrel ? barrel.y : y - 35 + Math.sin(shot.bearing) * 7;
             const rise = 62 + shot.flight * 40;
             const path = u => [muzzleX + (shot.x - muzzleX) * u,
               muzzleY + (shot.y - muzzleY) * u - 4 * rise * u * (1 - u)];

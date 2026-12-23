@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "authority": "OWNER_APPROVED_ADAPTATION_20261029",
   "note": "Three-axis taxonomy for every non-egg partner. Faction renames the ROM attribute (vaccine LUMEN, data IRON, virus RIFT; the ten former free partners are assigned here only). Race renames the ROM family. ROM species bytes and evolution conditions are unchanged.",
-  "source": "企劃研究與改版規劃/三軸分類草稿_20261029 + Owner final decisions 2026-10-29 (10 faction moves, 25 element corrections)",
+  "source": "企劃研究與改版規劃/三軸分類草稿_20261029 + Owner final decisions 2026-10-29 + visual intuition pass 2026-12-23 (28 element fixes)",
   "entries": [
     {
       "speciesIndex": 8,
@@ -65,7 +65,7 @@
       "displayCode": "B110",
       "faction": null,
       "race": null,
-      "element": "FIRE"
+      "element": "MOON"
     },
     {
       "speciesIndex": 17,
@@ -107,7 +107,7 @@
       "displayCode": "B204",
       "faction": null,
       "race": "SYLVAN",
-      "element": "EARTH"
+      "element": "WOOD"
     },
     {
       "speciesIndex": 23,
@@ -128,7 +128,7 @@
       "displayCode": "B207",
       "faction": null,
       "race": "BEAST",
-      "element": "EARTH"
+      "element": "MOON"
     },
     {
       "speciesIndex": 26,
@@ -233,7 +233,7 @@
       "displayCode": "GR08",
       "faction": "IRON",
       "race": "DRAGON",
-      "element": "FIRE"
+      "element": "ICE"
     },
     {
       "speciesIndex": 41,
@@ -289,7 +289,7 @@
       "displayCode": "GR21",
       "faction": "LUMEN",
       "race": "BEAST",
-      "element": "EARTH"
+      "element": "WIND"
     },
     {
       "speciesIndex": 49,
@@ -359,7 +359,7 @@
       "displayCode": "GR33",
       "faction": "LUMEN",
       "race": "ASTRAL",
-      "element": "METAL"
+      "element": "SUN"
     },
     {
       "speciesIndex": 59,
@@ -394,7 +394,7 @@
       "displayCode": "GR24",
       "faction": "IRON",
       "race": "DRAGON",
-      "element": "FIRE"
+      "element": "WOOD"
     },
     {
       "speciesIndex": 64,
@@ -408,7 +408,7 @@
       "displayCode": "GR37",
       "faction": "IRON",
       "race": "NETHER",
-      "element": "ICE"
+      "element": "MOON"
     },
     {
       "speciesIndex": 66,
@@ -422,7 +422,7 @@
       "displayCode": "GR19",
       "faction": "IRON",
       "race": "DRAGON",
-      "element": "FIRE"
+      "element": "MOON"
     },
     {
       "speciesIndex": 68,
@@ -443,7 +443,7 @@
       "displayCode": "GR32",
       "faction": "LUMEN",
       "race": "DRAGON",
-      "element": "FIRE"
+      "element": "THUNDER"
     },
     {
       "speciesIndex": 71,
@@ -457,7 +457,7 @@
       "displayCode": "MA04",
       "faction": "RIFT",
       "race": "DRAGON",
-      "element": "FIRE"
+      "element": "EARTH"
     },
     {
       "speciesIndex": 73,
@@ -471,7 +471,7 @@
       "displayCode": "MA06",
       "faction": "IRON",
       "race": "NETHER",
-      "element": "THUNDER"
+      "element": "MOON"
     },
     {
       "speciesIndex": 75,
@@ -835,7 +835,7 @@
       "displayCode": "MA63",
       "faction": "IRON",
       "race": "NETHER",
-      "element": "ICE"
+      "element": "MOON"
     },
     {
       "speciesIndex": 127,
@@ -849,7 +849,7 @@
       "displayCode": "MA20",
       "faction": "LUMEN",
       "race": "BEAST",
-      "element": "FIRE"
+      "element": "EARTH"
     },
     {
       "speciesIndex": 129,
@@ -870,7 +870,7 @@
       "displayCode": "MA03",
       "faction": "IRON",
       "race": "AVIAN",
-      "element": "WIND"
+      "element": "FIRE"
     },
     {
       "speciesIndex": 132,
@@ -975,7 +975,7 @@
       "displayCode": "AW14",
       "faction": "RIFT",
       "race": "DRAGON",
-      "element": "EARTH"
+      "element": "MOON"
     },
     {
       "speciesIndex": 147,
@@ -1045,7 +1045,7 @@
       "displayCode": "AW25",
       "faction": "IRON",
       "race": "BEAST",
-      "element": "EARTH"
+      "element": "WOOD"
     },
     {
       "speciesIndex": 157,
@@ -1080,7 +1080,7 @@
       "displayCode": "AW34",
       "faction": "LUMEN",
       "race": "AQUATIC",
-      "element": "ICE"
+      "element": "WATER"
     },
     {
       "speciesIndex": 162,
@@ -1150,7 +1150,7 @@
       "displayCode": "AW43",
       "faction": "LUMEN",
       "race": "ASTRAL",
-      "element": "EARTH"
+      "element": "SUN"
     },
     {
       "speciesIndex": 172,
@@ -1199,21 +1199,21 @@
       "displayCode": "AW49",
       "faction": "LUMEN",
       "race": "BEAST",
-      "element": "FIRE"
+      "element": "METAL"
     },
     {
       "speciesIndex": 179,
       "displayCode": "AW50",
       "faction": "RIFT",
       "race": "BEAST",
-      "element": "EARTH"
+      "element": "MOON"
     },
     {
       "speciesIndex": 180,
       "displayCode": "AW04",
       "faction": "LUMEN",
       "race": "DRAGON",
-      "element": "METAL"
+      "element": "WIND"
     },
     {
       "speciesIndex": 181,
@@ -1255,7 +1255,7 @@
       "displayCode": "AW30",
       "faction": "IRON",
       "race": "NETHER",
-      "element": "ICE"
+      "element": "FIRE"
     },
     {
       "speciesIndex": 187,
@@ -1276,7 +1276,7 @@
       "displayCode": "UL06",
       "faction": "LUMEN",
       "race": "DRAGON",
-      "element": "SUN"
+      "element": "FIRE"
     },
     {
       "speciesIndex": 190,
@@ -1346,14 +1346,14 @@
       "displayCode": "UL20",
       "faction": "LUMEN",
       "race": "BEAST",
-      "element": "EARTH"
+      "element": "THUNDER"
     },
     {
       "speciesIndex": 200,
       "displayCode": "UL21",
       "faction": "RIFT",
       "race": "NETHER",
-      "element": "THUNDER"
+      "element": "MOON"
     },
     {
       "speciesIndex": 201,
@@ -1388,7 +1388,7 @@
       "displayCode": "UL27",
       "faction": "IRON",
       "race": "MECHANOID",
-      "element": "EARTH"
+      "element": "SUN"
     },
     {
       "speciesIndex": 206,
@@ -1430,7 +1430,7 @@
       "displayCode": "UL33",
       "faction": "RIFT",
       "race": "BEAST",
-      "element": "EARTH"
+      "element": "MOON"
     },
     {
       "speciesIndex": 212,
