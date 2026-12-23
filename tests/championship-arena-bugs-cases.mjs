@@ -65,10 +65,14 @@ test("an encore never leaves a fighter without any move: it ends with the body i
   const other = fight(); other.sim.reviewPuppetRivals(true); const you = other.state.player;
   you.encoreLock = { moveId: "pb-280", turns: 3 }; you.decoyUsed = true; you.energy = 100;
   assert.ok(other.sim.internals.beginCast(you, "pb-091", you.x + 200, you.y), "pb-280 is spent for this battle, so the others are free again");
-  assert.equal(you.encoreLock, null);
   const held = fight(); held.sim.reviewPuppetRivals(true); const they = held.state.player;
   they.encoreLock = { moveId: "pb-035", turns: 3 }; they.energy = 100;
   assert.ok(!held.sim.internals.beginCast(they, "pb-091", they.x + 200, they.y), "a lock on a move that still works holds");
+  // A silence only pauses it, and looking at the fight (the HUD does so every frame) changes nothing.
+  const quiet = fight(); quiet.sim.reviewPuppetRivals(true); const mute = quiet.state.player;
+  mute.encoreLock = { moveId: "pb-026", turns: 3 }; mute.energy = 100; mute.silencedUntil = quiet.state.time + 1.3; quiet.sim.getSnapshot();
+  assert.equal(mute.encoreLock?.turns, 3, "still sung to"); mute.silencedUntil = 0; quiet.sim.getSnapshot();
+  assert.ok(!quiet.sim.internals.beginCast(mute, "pb-091", mute.x + 200, mute.y), "and it holds again when the silence is over");
 });
 
 test("the swap key is heard while the fighter attacks: the press waits for the blow to end", () => {

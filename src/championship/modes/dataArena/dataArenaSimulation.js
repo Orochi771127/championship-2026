@@ -2114,11 +2114,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   function artRestricted(caster, moveId) {
     if (relayMode && moveId === 'pb-053' && !fateBondReserve(caster)) return true;
     if (relayMode && supportSpent(caster, PB_MOVE_TUNING[moveId]?.support)) return true;
-    // A lock on a move that is refused itself (used up, taunted out of it, silenced) would leave no move at all.
+    // A lock on a move that is refused itself (used up, taunted out of it, silenced) would leave no move at all: it does not hold for as long.
+    // Only read here, never ended: the HUD asks this too, and looking at a fight must not change it.
     const locked = caster.encoreLock?.moveId;
-    if (locked && (supportSpent(caster, PB_MOVE_TUNING[locked]?.support) || (relayMode && locked === 'pb-053' && !fateBondReserve(caster)) ||
-      (caster.tauntTurns > 0 && pb324Move(locked)?.category === 'status') || (caster.silencedUntil > state.time && soundArts.has(locked)))) caster.encoreLock = null;
-    return pbRules && ((caster.encoreLock && caster.encoreLock.moveId !== moveId) ||
+    const lockHolds = locked && !((relayMode && (supportSpent(caster, PB_MOVE_TUNING[locked]?.support) || (locked === 'pb-053' && !fateBondReserve(caster)))) ||
+      (caster.tauntTurns > 0 && pb324Move(locked)?.category === 'status') || (caster.silencedUntil > state.time && soundArts.has(locked)));
+    return pbRules && ((lockHolds && locked !== moveId) ||
       (caster.tauntTurns > 0 && pb324Move(moveId)?.category === 'status') ||
       (caster.silencedUntil > state.time && soundArts.has(moveId)));
   }
