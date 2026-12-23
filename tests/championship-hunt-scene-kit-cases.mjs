@@ -17,10 +17,10 @@ const VIEW = { width: 512, height: 1109, triangles: 410_000 };                //
 // cactus 470: the canyon's own plant, 65 of them on the whole map, about four in a screen.
 // snow lumps, aloes, hibiscus, star flowers, shrubs and sprigs: the small kinds of the snow map, the oasis and the ruins, as their makers built them.
 // tuft 80 (60 before): the savanna's blades are folded, so that they are not black against its low sun: 66 and 72 triangles, 439 tufts on the whole map.
-const LIMITS = { tree: 2000, far: 1400, fir: 520, spruce: 1000, reed: 220, cattail: 90, lily: 130, palm: 830, cushion: 200, shell: 40, cactus: 470, snow: 130, aloe: 80, hibiscus: 250, star: 60, shrub: 190, sprig: 60, bush: 490, boulder: 120, stone: 120, cobble: 60, rail: 70, lantern: 180, fern: 560, broad: 400, pebble: 80, slab: 40, leafy: 40, 'leaf-a': 50, 'leaf-b': 50, taro: 90, tuft: 80, weed: 40, pebbles: 60, flower: 150, mushroom: 460, rock: 200, 'log-a': 520, 'stump-a': 260, leaves: 40, cave: 6000 };
+const LIMITS = { tree: 2000, far: 1400, fir: 520, spruce: 1000, reed: 220, cattail: 90, lily: 130, palm: 220, cushion: 200, shell: 40, cactus: 470, snow: 130, aloe: 80, hibiscus: 250, star: 60, shrub: 190, sprig: 60, bush: 490, boulder: 120, stone: 120, cobble: 60, rail: 70, lantern: 180, fern: 560, broad: 400, pebble: 80, slab: 40, leafy: 40, 'leaf-a': 50, 'leaf-b': 50, taro: 90, tuft: 80, weed: 40, pebbles: 60, flower: 150, mushroom: 460, rock: 200, 'log-a': 520, 'stump-a': 260, leaves: 40, cave: 6000 };
+const OWN = { hm04: { palm: 830 } };                    // one map's own limits: the jungle's palms are its trees, 553 to 823 triangles (a tree may have 2,000); everywhere else a palm stays a small one
 const CALLS = 28;                                         // and a phone's main thread pays by the call: the first hm03 kit took up to 60, trunk, crown and every variant apart
 const RARE = 40, LANDMARK = 4000, BIG = { 'plant-a': 4100, kapok: 4600 };   // a kind placed fewer times than this on a whole map is a landmark: one or two in a screen; BIG: the factory's one cooling plant has 4,018, each of the jungle's two old trees 4,576
-// palm 830 (220 before, the seaside's small ones): the jungle's palms are its trees, 553 to 823 triangles; a tree may have 2,000.
 // leaf-a, leaf-b, taro: the jungle's big leaves, up to 142 of a kind on the whole map, 50 to 86 triangles each.
 
 test('a kit block is refused when a file has no identity or the ground count is wrong', () => {
@@ -44,7 +44,7 @@ test('every remade map keeps its projection and fields, and its parts are light 
       const { extras, children } = kinds.get(kind); assert.ok(['tall', 'mid', 'low', 'flat'].includes(extras.layer), kind);
       const prims = children.flatMap(i => doc.meshes[doc.nodes[i].mesh].primitives), names = prims.map(p => doc.materials[p.material].name), tris = prims.reduce((n, p, i) => n + (names[i] === 'shade' ? 0 : doc.accessors[p.indices].count / 3), 0);
       assert.equal(new Set(names).size, names.length, kind); assert.ok(names.every(n => ['leaves', 'props', 'glow', 'shade'].includes(n)), kind);
-      const limit = kind.includes('-far') ? LIMITS.far : LIMITS[Object.keys(LIMITS).find(k => kind.startsWith(k))]; assert.ok(tris <= (count < RARE ? BIG[kind] ?? LANDMARK : limit ?? 0), `${kind} ${tris} triangles, ${count} times`);
+      const name = Object.keys(LIMITS).find(k => kind.startsWith(k)), limit = kind.includes('-far') ? LIMITS.far : OWN[key]?.[name] ?? LIMITS[name]; assert.ok(tris <= (count < RARE ? BIG[kind] ?? LANDMARK : limit ?? 0), `${kind} ${tris} triangles, ${count} times`);
       sizes.push({ kind, count, layer: extras.layer, triangles: tris, glow: names.includes('glow') });
       for (let i = 0; i < rows.length; i += 6) { const size = rows[i + 4] / 100 * 32; heavy.push([rows[i], rows[i + 1], kind, extras.crown * size, extras.height * size * Math.cos(m.projection.elevationDegrees * Math.PI / 180)]); }
       prims.forEach((p, i) => { if (names[i] === 'leaves') assert.ok(p.attributes._WIND_WEIGHT !== undefined && p.attributes.COLOR_0 !== undefined, kind); });
