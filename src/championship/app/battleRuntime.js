@@ -444,11 +444,12 @@ export function createBattleRuntime(options = {}) {
       });
       if (!inputs) continue;
       const resolvedNative = resolveBattleDamage({ ...inputs, rng, critBonus: taxonomy.critBonus(slot) + skillCards.critBonus(slot) });
-      const resolved = {...resolvedNative, damage: foeScaled(slot, targetSlot, skillCards.scaleDamage({attackerSlot: slot, defenderSlot: targetSlot,
-        signature: signatureMoves[slot] === move.recordIndex, defenderHp: defender.currentHp, damage: burst.scaleDamage({attackerSlot: slot, defenderSlot: targetSlot,
+      // The Guts card looks at the hit as it lands, so a strengthened foe's bonus counts before it.
+      const resolved = {...resolvedNative, damage: skillCards.scaleDamage({attackerSlot: slot, defenderSlot: targetSlot,
+        signature: signatureMoves[slot] === move.recordIndex, defenderHp: defender.currentHp, damage: foeScaled(slot, targetSlot, burst.scaleDamage({attackerSlot: slot, defenderSlot: targetSlot,
         damage: taxonomy.scaleDamage({attackerSlot: slot, defenderSlot: targetSlot,
           elementSelector: move.elementSelect ?? 0, damage: resolvedNative.damage, signature: signatureMoves[slot] === move.recordIndex,
-          defenderHpPercent: defender?.maxHp > 0 ? defender.currentHp * 100 / defender.maxHp : 100})})}))};
+          defenderHpPercent: defender?.maxHp > 0 ? defender.currentHp * 100 / defender.maxHp : 100})}))})};
       const hpBefore = defender.currentHp;
       const origin = parameters ? effectActors.originOf(parameters) : state;
       const contactOwner = origin && origin.actionId === state?.actionId
@@ -518,12 +519,17 @@ export function createBattleRuntime(options = {}) {
   }
   // Between actions only: waiting at the cooldown gate, nothing in flight, standing (not hit, down or recovering).
   const BURST_SWAP_STANDING=new Set([0,1,8,9,10,11,12]);
-  const swappable=c=>c.currentHp>0&&c.state===BATTLE_STATE_COOLDOWN_GATE&&!c.field94&&BURST_SWAP_STANDING.has(c.field17C);
+  // An attacker in range goes 14 > 1 > 4 > 14 and hardly ever waits at the gate, so walking up or aiming counts as well while nothing it threw is still in the air.
+  const between=c=>c.currentHp>0&&[1,4,5].includes(c.state)&&!c.field94&&(c.field17C??99)<=12&&!(c.launchSlots??[]).some(Boolean);
+  const swappable=c=>between(c)||c.currentHp>0&&c.state===BATTLE_STATE_COOLDOWN_GATE&&!c.field94&&BURST_SWAP_STANDING.has(c.field17C);
   function settleBurstSpecies(liveSession){
     liveSession.slots.forEach((c,slot)=>{
       if(!c||!burst.planned(slot))return;
       const target=burst.species(slot)??builtForm[slot].speciesId;
-      if(c.speciesId!==target&&swappable(c))becomeSpecies(slot,target);
+      if(c.speciesId===target||!swappable(c))return;
+      becomeSpecies(slot,target);
+      // It had chosen a move of its old body: it chooses again as what it is now.
+      if(c.state!==BATTLE_STATE_COOLDOWN_GATE){c.state=1;c.stateCounter=-255;c.pendingDecision=null;}
     });
   }
   // HP in the scale the slot was built with (the saved individual never carries a burst form's maximum).
