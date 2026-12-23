@@ -224,7 +224,7 @@ export function createCardScripts({ live, moveShow, cards }) {
         } else {
           const past = h.age - rec.released; v.age = past; v.u = past; v.k = 1;
           if (it.kind === "rush" && !rec.over) {
-            const show = rec.show, far = Math.max(24, show.far - 58), gone = Math.hypot(rec.body.x - rec.from.x, rec.body.y - rec.from.y) / far, met = show.struck ?? show.landed ?? ((rec.named && show.clock != null) || past < (it.arrive ?? 0.45) ? null : past); // nobody acts the show (reduced motion, the world map): it arrives by itself
+            const show = rec.show, far = Math.max(24, show.far - 58), gone = Math.hypot(rec.body.x - rec.from.x, rec.body.y - rec.from.y) / far, met = show.struck ?? show.landed ?? ((rec.named && show.clock != null) || past < (rec.named && it.arrive || 0.45) ? null : past); // nobody acts the show (reduced motion, the world map): it arrives by itself
             v.met = met != null; v.run = v.met || show.reached != null ? 1 : show.run ?? clamp(gone); v.after = v.met ? past - (rec.met ??= past) : -1;
             if (v.met && !rec.hits && v.after > 0.05 && v.once("miss")) (play.land ?? it.land)?.(v, v.by(v.body, 40));
             v.since = v.met ? past - (rec.beat ?? rec.met) : 0; v.hit = Math.max(0, rec.hits - 1); if (body || !v.met) play.go?.(v);
