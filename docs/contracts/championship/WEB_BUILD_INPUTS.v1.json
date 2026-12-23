@@ -60863,7 +60863,7 @@
       },
       {
         "path": "src/championship/app/ui/highlight.css",
-        "sha256": "bd6789df1558f5b8749d848f3e84410b0b07603cc71ec9774113141ca07c9069"
+        "sha256": "2ed1d1e8911556b2e9fbce1b084aa827ce1f7fe65a7b921bd45233c4650c7f98"
       },
       {
         "path": "src/championship/app/ui/huntGateCurtain.js",
@@ -60995,7 +60995,7 @@
       },
       {
         "path": "src/championship/app/vs5Styles.css",
-        "sha256": "6444f226b5b7a8f886ac064a7db4f3d03680906afa00e050a094a8eec47b9ff0"
+        "sha256": "91d963608d732ac29f7ea9ea712949e7a85d70bb1ec8607ba3af4feb4919391e"
       },
       {
         "path": "src/championship/app/waveRunField.js",
@@ -62019,7 +62019,7 @@
       },
       {
         "path": "src/championship/presentation/ceremony/ceremonyRunner.js",
-        "sha256": "7687dfa8787cf349ad05c569d79561ce96a6e2be70b04a26de713b68b0141d77"
+        "sha256": "3813e9635c7aead5919d2f618cb73b564163540b0df82d1c0a213a4095e78d15"
       },
       {
         "path": "src/championship/presentation/ceremony/ceremonyScenes.js",

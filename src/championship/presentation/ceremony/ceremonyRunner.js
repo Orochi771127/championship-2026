@@ -76,6 +76,25 @@ export function ceremonyEnvironment(doc = globalThis.document) {
 }
 
 /**
+ * The overlay lets the screen through as soon as it leaves, but the tap that closed it still owes its click: on a
+ * touch screen that click would press whatever lies under the finger. It is eaten once; the next tap is a new one.
+ */
+function swallowTapClick(doc) {
+  const stop = () => {
+    doc.removeEventListener?.("click", eat, true);
+    doc.removeEventListener?.("pointerdown", stop, true);
+  };
+  function eat(event) {
+    stop();
+    if (event.detail === 0) return; // a key press, not the tap
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  doc.addEventListener?.("click", eat, true);
+  doc.addEventListener?.("pointerdown", stop, true);
+}
+
+/**
  * Start a ceremony.
  *
  * @param {object} options
@@ -178,6 +197,7 @@ export function playCeremony({ host, kind, build, cue = null, label = "", autoDi
     element.addEventListener("pointerdown", (event) => {
       event.preventDefault();
       event.stopPropagation();
+      swallowTapClick(doc); // also for the settling tap: the timer may take the overlay away before the finger lifts
       if (!settle() && timing.tier === "moment") dismiss(true);
     });
     doc.addEventListener?.("keydown", onKey, true);

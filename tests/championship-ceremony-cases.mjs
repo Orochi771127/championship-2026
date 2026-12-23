@@ -159,6 +159,26 @@ test("a tap settles a moment first and dismisses it second; a toast takes no inp
   toast.dispose();
 });
 
+// Independent review of PR 621: on a phone the tap that closed the medal pressed the key under the finger and left the page.
+test("the click of a tap on a ceremony never reaches the screen below, and the next tap does", () => {
+  const doc = fakeDocument(), timers = fakeTimers(), host = doc.createElement("div");
+  const run = playCeremony({ host, kind: "medal", doc, ...timers, build() {} });
+  const click = (detail = 1) => { let eaten = false; doc.dispatch("click", { detail, preventDefault() {}, stopPropagation() { eaten = true; } }); return eaten; };
+  run.element.dispatch("pointerdown");
+  assert.equal(click(), true, "the settling tap");
+  doc.dispatch("pointerdown"); run.element.dispatch("pointerdown");
+  assert.equal(run.element.dataset.state, "leaving");
+  assert.equal(click(), true, "the closing tap");
+  assert.equal(click(), false, "eaten once");
+  run.element.dispatch("pointerdown");
+  doc.dispatch("pointerdown");
+  assert.equal(click(), false, "a press that never became a click does not eat the next tap");
+  run.element.dispatch("pointerdown");
+  assert.equal(click(0), false, "a key press on a button is not that tap");
+  assert.equal((doc.listeners.click ?? []).length + (doc.listeners.pointerdown ?? []).length, 0, "no listener left");
+  run.dispose();
+});
+
 test("Escape settles then dismisses a moment without stealing other keys", () => {
   const doc = fakeDocument(), timers = fakeTimers(), host = doc.createElement("div");
   const run = playCeremony({ host, kind: "evolve", doc, ...timers, build() {} });
