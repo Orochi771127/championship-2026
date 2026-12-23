@@ -12,10 +12,10 @@ test('every roster partner has body traits drawn from its sprite', () => {
   for (const row of rosterFile.entries) {
     const traits = pb324BodyTraits(row.speciesIndex);
     assert.equal(typeof traits, 'string', `species ${row.speciesIndex} has traits`);
-    assert.match(traits, /^[WHKPGSATLFN]*$/, `species ${row.speciesIndex} traits use the legend`);
+    assert.match(traits, /^[WHKPGSCATLFND]*$/, `species ${row.speciesIndex} traits use the legend`);
   }
-  // Visual review 2026-12-21 added pincers, fangs, fins, built-in cannons and carried weapons (C is a lead part only).
-  assert.deepEqual(Object.keys(traitsFile.legend).sort(), ['A', 'C', 'F', 'G', 'H', 'K', 'L', 'N', 'P', 'S', 'T', 'W']);
+  // Visual review 2026-12-23 promoted visible claws (C) and drills/burrowers (D) into explicit body traits.
+  assert.deepEqual(Object.keys(traitsFile.legend).sort(), ['A', 'C', 'D', 'F', 'G', 'H', 'K', 'L', 'N', 'P', 'S', 'T', 'W']);
   assert.equal(traitsFile.entries.length, rosterFile.entries.length);
 });
 

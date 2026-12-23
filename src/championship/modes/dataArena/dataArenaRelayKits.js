@@ -10,7 +10,7 @@
 // scripts/build-data-arena-relay-kits.mjs. Stage never changes a number: a
 // style rule is the same for every generation, matching the RELAY roster rule.
 import kitData from '../../../data/championship/data-arena-relay-kits.v1.json' with { type: 'json' };
-import { pb324PartnerKit, pb324Move, pb324FitsBody, pb324BodyTraits, pb324BodyLead, pb324SpeciesWithTrait, PB324_MOVES, PB324_BODY_NEEDS } from './dataArenaPb324Catalog.js';
+import { pb324PartnerKit, pb324Move, pb324FitsBody, pb324BodyTraits, pb324BodyLead, pb324SpeciesWithTrait, PB324_MOVES, PB324_BODY_NEEDS, TOXIC_MOON_SPECIES, PB324_TOXIC_SLUDGE_IDS } from './dataArenaPb324Catalog.js';
 import rosterData from '../../../data/championship/data-arena-relay-roster.v1.json' with { type: 'json' };
 import { TAXONOMY_RINGS, elementMatchup, speciesTaxonomy } from '../../contracts/speciesTaxonomy.js';
 export { RELAY_ELEMENTS } from './dataArenaRelayElements.js';
@@ -175,13 +175,12 @@ export function relaySecondMoves(speciesIndex, cardElement) {
 //   - a move of the element that beats its threat (the element that beats its own), the way a fire type learns
 //     ground moves against water. Picks rotate by species, so partners of one element do not all carry the same.
 export const RELAY_COVERAGE_MOVES = 2;
-// The body family of a move: the part it needs, else G for a cannon shot (砲, 全彈) or S for a weapon slash (斬, 劍).
-const bodyFamily = m => PB324_BODY_NEEDS[m.id] ?? (!m.ultimate && /砲|全彈/.test(m.nameZh ?? '') ? 'G'
-  : /斬|劍/.test(m.nameZh ?? '') ? 'S' : null);
+// The body family of a move: the part it needs, else G for a cannon shot (砲, 全彈).
+const bodyFamily = m => PB324_BODY_NEEDS[m.id] ?? (!m.ultimate && /砲|全彈/.test(m.nameZh ?? '') ? 'G' : null);
 /** Whether a body (traits string) has the part a move family uses. */
-const hasPart = (traits, family) => family === 'C' ? /[AL]/.test(traits) : family === 'HK' ? /[HK]/.test(traits) : traits.includes(family);
-// Pincers and wings are the most telling parts, then cannons, weapons, horns and beaks; the rest share a rank and rotate.
-const BODY_RANK = Object.freeze({ P: 0, W: 0, G: 1, S: 1, H: 1, K: 2, HK: 2, T: 3, A: 3, F: 3, C: 3, L: 3 });
+const hasPart = (traits, family) => family === 'HK' ? /[HK]/.test(traits) : traits.includes(family);
+// Pincers and wings are the most telling parts, then cannons, weapons, drills, horns and beaks; the rest share a rank and rotate.
+const BODY_RANK = Object.freeze({ P: 0, W: 0, G: 1, S: 1, D: 1, H: 1, K: 2, HK: 2, T: 3, A: 3, F: 3, C: 3, L: 3 });
 // 雙夾重擊 (pb-041, once 蟹鉗重擊) belongs to partners with two pincers (Owner 2026-12-21: 「看有那種兩隻夾子的就可以給他用」):
 // the partners whose sprite shows two pincers (P in the body traits) carry it whatever their element; nobody else can.
 export const PB324_PINCER_MOVE = 'pb-041';
@@ -254,8 +253,8 @@ export const RELAY_KITS_INCLUDE_OWN = false;
 // Equipped: its lead shot, its signature, then its second element or a coverage move (its own element when the
 // signature is not, so two of three are always its own); the fourth slot shows a second part when it has one.
 export const RELAY_LEARNSET_SIZE = 10;
-const PART_ORDER = Object.freeze(['P', 'W', 'G', 'S', 'H', 'K', 'F', 'T', 'A', 'C', 'L']);
-const TELLING_PARTS = Object.freeze(['P', 'W', 'G', 'S', 'H', 'K']);
+const PART_ORDER = Object.freeze(['P', 'W', 'G', 'S', 'D', 'H', 'K', 'F', 'T', 'A', 'C', 'L']);
+const TELLING_PARTS = Object.freeze(['P', 'W', 'G', 'S', 'D', 'H', 'K']);
 /** A partner's parts in signature order: the review's lead part first. */
 export function relayBodyParts(speciesIndex) {
   const traits = pb324BodyTraits(speciesIndex) ?? '';
@@ -308,15 +307,20 @@ function relayLearnsetKit(speciesIndex, kit, taken = null) {
   const second = relaySecondMoves(index, element), cover = relayCoverageMoves(index, element);
   const signature = relaySignatureMove(index, element);
   const signatureOwn = signature && pb324Move(signature).element === element;
-  // Lead shot: one of its element's direct shots, turned by species.
-  const shots = allOwn.filter(id => id !== signature && pb324Move(id).power > 0 && SHOT_TYPES.includes(pb324Move(id).type));
-  const lead = shots[spin(index, 1, shots.length)] ?? kitMoves.find(id => id !== signature);
+  const nonToxicMoon = element === 'MOON' && !TOXIC_MOON_SPECIES.has(index) && !(ownBySpecies.get(index)?.own ?? []).some(m => m.palette === 'toxic');
+  // Lead shot: one of its element's direct shots, turned by species (non-toxic lunar/shadow MOON partners skip sludge/trash moves).
+  const rawShots = allOwn.filter(id => id !== signature && pb324Move(id).power > 0 && SHOT_TYPES.includes(pb324Move(id).type));
+  const cleanShots = nonToxicMoon ? rawShots.filter(id => !PB324_TOXIC_SLUDGE_IDS.includes(id)) : rawShots;
+  const shots = cleanShots.length ? cleanShots : rawShots;
+  const lead = shots[spin(index, 1, shots.length)] ?? kitMoves.find(id => id !== signature && (!nonToxicMoon || !PB324_TOXIC_SLUDGE_IDS.includes(id))) ?? kitMoves.find(id => id !== signature);
   // Own-element share: lead, signature, kit picks, body moves for each part it has, then a turn through the rest.
   const parts = relayBodyParts(index);
   const bodyOwn = allOwn.filter(id => parts.some(p => usesPart(pb324Move(id), p)) && pb324Move(id).power > 0);
-  const rest = allOwn.filter(id => !bodyOwn.includes(id));
+  const preferredOwn = nonToxicMoon ? [...allOwn.filter(id => !PB324_TOXIC_SLUDGE_IDS.includes(id)), ...allOwn.filter(id => PB324_TOXIC_SLUDGE_IDS.includes(id))] : allOwn;
+  const rest = preferredOwn.filter(id => !bodyOwn.includes(id));
   const turned = rest.map((_, k) => rest[(spin(index, 3, rest.length) + k * 7) % rest.length]);
-  const learn = [...new Set([lead, ...(signatureOwn ? [signature] : []), ...kitMoves, ...bodyOwn.slice(0, 3), ...turned, ...allOwn])]
+  const cleanKitMoves = nonToxicMoon ? kitMoves.filter(id => !PB324_TOXIC_SLUDGE_IDS.includes(id)) : kitMoves;
+  const learn = [...new Set([lead, ...(signatureOwn ? [signature] : []), ...cleanKitMoves, ...bodyOwn.slice(0, 3), ...turned, ...preferredOwn])]
     .slice(0, Math.max(RELAY_LEARNSET_SIZE, kitMoves.length + 2));
   // Equipped: lead shot, signature, then second element / coverage (own element when the signature is not).
   const offThird = second[0] ?? cover.find(id => id !== signature && id !== lead);
@@ -324,15 +328,27 @@ function relayLearnsetKit(speciesIndex, kit, taken = null) {
   const moves = [lead];
   moves.push(signature ?? ownNext());
   moves.push(signature && !signatureOwn ? ownNext() : offThird ?? ownNext());
-  // No two roster partners of one element start with the same three: a repeat swaps its third, then its lead shot.
+  // No two roster partners of one element start with the same three: a repeat swaps its third, then its lead shot, then both.
   const setKey = list => list.slice(0, 3).slice().sort().join();
   if (taken?.has(setKey(moves))) {
     const own = id => pb324Move(id).element === element;
-    const thirds = [...second, ...cover, ...learn].filter(id => !moves.slice(0, 2).includes(id) && pb324Move(id).power > 0
+    const thirds = [...second, ...cover, ...learn, ...allOwn].filter(id => !moves.slice(0, 2).includes(id) && pb324Move(id).power > 0
       && (signatureOwn || !signature || own(id)));
     const third = thirds.find(id => !taken.has(setKey([moves[0], moves[1], id])));
-    const leadSwap = third ? null : shots.find(id => id !== moves[0] && !taken.has(setKey([id, moves[1], moves[2]])));
-    if (third) moves[2] = third; else if (leadSwap) moves[0] = leadSwap;
+    if (third) moves[2] = third;
+    else {
+      const leadSwap = shots.find(id => id !== moves[0] && id !== moves[1] && id !== moves[2] && !taken.has(setKey([id, moves[1], moves[2]])));
+      if (leadSwap) moves[0] = leadSwap;
+      else {
+        outer: for (const l of [...shots, ...allOwn.filter(id => pb324Move(id).power > 0)]) {
+          if (l === moves[1]) continue;
+          for (const th of thirds) {
+            if (th === l || th === moves[1]) continue;
+            if (!taken.has(setKey([l, moves[1], th]))) { moves[0] = l; moves[2] = th; break outer; }
+          }
+        }
+      }
+    }
   }
   taken?.add(setKey(moves));
   const secondPart = relaySecondPartMove(index, element, signature, moves);
