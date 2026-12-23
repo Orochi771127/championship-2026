@@ -798,6 +798,8 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
   detail.hidden = true;
   catalogPane.append(filterLabel, stageChips, list);
   catalogPane.dataset.stage = "";
+  // The pages turn (pageMotion.leaf); the shop's fading deal stays off, so no card is ever half there.
+  list.dataset.dealt = "true";
   const sheet = element("div", "cm-vs2-database__sheet");
   sheet.hidden = true;
   const sheetScrim = element("div", "cm-vs2-database__sheet-scrim");
