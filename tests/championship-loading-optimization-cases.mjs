@@ -27,9 +27,10 @@ test('public HUD metadata shares an in-flight read, separates content hashes and
  const a=readPublicHudManifest(url,sha(one),reader),b=readPublicHudManifest(url,sha(one),reader);
  assert.strictEqual(a,b);await Promise.resolve();assert.equal(calls,1);release(new Response(one));assert.deepEqual(await a,{value:1});
  const changed=readPublicHudManifest(url,sha(two),reader);await Promise.resolve();assert.equal(calls,2);release(new Response(two));assert.deepEqual(await changed,{value:2});
- let attempts=0;const retry=async()=>new Response(++attempts===1?two:one);
+ // A wrong file is asked for once more past the browser's copy; wrong twice is an error, and the next read starts over.
+ let attempts=0;const retry=async()=>new Response(++attempts<=2?two:one);
  await assert.rejects(readPublicHudManifest(url,sha(one),retry),/PUBLIC_HUD_HASH/);
- assert.deepEqual(await readPublicHudManifest(url,sha(one),retry),{value:1});assert.equal(attempts,2);
+ assert.deepEqual(await readPublicHudManifest(url,sha(one),retry),{value:1});assert.equal(attempts,3);
  // EXTERNAL_ASSET_RETRY_20261118: a 503 is tried three times before it is reported.
  let httpCalls=0;const unavailable=async()=>++httpCalls<=3?new Response('',{status:503}):new Response(one);
  await assert.rejects(readPublicHudManifest(url,sha(one),unavailable),/PUBLIC_HUD_HTTP_503/);

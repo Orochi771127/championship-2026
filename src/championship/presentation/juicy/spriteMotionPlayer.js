@@ -15,6 +15,7 @@ import { isOriginalRuntimeLocation } from "../originalRuntimeLocation.js";
 import { monsterVisualAnchor } from "../../data/monsterVisualAnchors218.js";
 import { loadReviewedDomFrames } from "../reviewedSelection.js";
 import {characterAssetUrl} from '../characterAssetDelivery.js';
+import { fetchVerified } from '../verifiedFetch.js';
 
 /** Showcase actions -> native sequences (the Data Arena's audited ids). */
 export const SHOWCASE_ACTIONS = Object.freeze([
@@ -30,12 +31,6 @@ export function showcaseMotionAvailable(speciesId, href = globalThis.location?.h
   return Boolean(publicCharacterConfig(speciesId)) && Boolean(href) && isOriginalRuntimeLocation(href);
 }
 
-async function sha256Hex(text) {
-  const subtle = globalThis.crypto?.subtle;
-  if (!subtle) return null;
-  const digest = await subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
-}
 
 /** `species-021` for 21; ids pass through. */
 export function showcaseSpeciesId(ref) {
@@ -87,10 +82,8 @@ export async function loadShowcaseMotion(speciesId, { signal = null, baseUrl = g
   const reviewed = await loadReviewedDomFrames(speciesId, { href: baseUrl, fetchImpl, signal, sequences, detail, victoryCheer });
   if (reviewed) return reviewedShowcaseMotion(speciesId, reviewed);
   const runtimeUrl = characterAssetUrl(config.runtimePath, baseUrl);
-  const response = await fetchImpl(runtimeUrl, { signal });
+  const { response, body: text, hash } = await fetchVerified(options => fetchImpl(runtimeUrl, { signal, ...options }), config.runtimeSha256, { signal });
   if (!response.ok) throw new Error(`SHOWCASE_MOTION_HTTP_${response.status}`);
-  const text = await response.text();
-  const hash = await sha256Hex(text);
   if (hash !== null && hash !== config.runtimeSha256) throw new Error("SHOWCASE_MOTION_HASH");
   const runtime = JSON.parse(text);
   const side = runtime.sides?.main;
