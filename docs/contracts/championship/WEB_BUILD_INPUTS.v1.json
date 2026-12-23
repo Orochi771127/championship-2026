@@ -61884,7 +61884,7 @@
       },
       {
         "path": "src/championship/online/pvpRoomSession.js",
-        "sha256": "71f3114fa17a1ce92916b3ae162b570a7522fad976153a2cc00a0c602fc37547"
+        "sha256": "01e744375145e97145a978c293349c6120829ba9f642ab5ca532ffe3ef383554"
       },
       {
         "path": "src/championship/online/supabaseLoader.js",

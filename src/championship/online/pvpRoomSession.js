@@ -152,9 +152,9 @@ export function createPvpRoomSession({ adapter, game, codeLength = 4, setTimer =
       if (disposed) return state;
       const room = await adapter.createRoom(invite.inviteCode, codeLength, "room");
       if (!room?.ok) return fail(room?.reason ?? "ROOM_CREATE_FAILED", { message: room?.message ?? null });
-      if (disposed) { void Promise.resolve(adapter.cancelRoom(room.matchId)).catch(() => {}); return state; }
+      if (disposed) { void giveBack(room.matchId); return state; }
       const self = await adapter.currentIdentity?.().catch?.(() => null) ?? null;
-      if (disposed) { void Promise.resolve(adapter.cancelRoom(room.matchId)).catch(() => {}); return state; }
+      if (disposed) { void giveBack(room.matchId); return state; }
       emit({ phase: "waiting", matchId: room.matchId, roomCode: room.roomCode, seed: room.seed ?? null, hostId: room.hostId ?? self?.userId ?? null, simulated: Boolean(room.simulated) });
       unsubscribe = watch(room.matchId);
       return state;
@@ -165,7 +165,7 @@ export function createPvpRoomSession({ adapter, game, codeLength = 4, setTimer =
       emit({ phase: "creating", role: "guest" });
       const room = await adapter.joinRoom(String(roomCode ?? "").trim());
       if (!room?.ok) return fail(room?.reason ?? "ROOM_JOIN_FAILED", { message: room?.message ?? null });
-      const gone = () => { if (!disposed) return false; void Promise.resolve(adapter.cancelRoom(room.matchId)).catch(() => {}); return true; };
+      const gone = () => { if (!disposed) return false; void giveBack(room.matchId); return true; };
       if (gone()) return state;
       const self = await adapter.currentIdentity?.().catch?.(() => null) ?? null;
       if (gone()) return state;
