@@ -580,7 +580,7 @@ export const UI_COPY_VI = Object.freeze({
   "FIRST_STEPS_NEED_TAMER_FIVE": "Tamer Lv.5",
   "FIRST_STEPS_NEED_ZONE_TWO": "Qua hết Hành trình khu 2",
   "FIRST_STEPS_NEED_TITLE_ENTRY": "Đăng ký 1 trận tranh danh hiệu",
-  "FIRST_STEPS_TRAIN_HOW": "Đấu 1 trận hoặc ở 5 phút = 1 lần huấn luyện",
+  "FIRST_STEPS_TRAIN_HOW": "Chạm dụng cụ hoặc đấu 1 trận = 1 lần huấn luyện",
   "FIRST_STEPS_UNLOCK_TITLE": "Mở chế độ mới",
   "FIRST_STEPS_FEATURE_SHOP": "Cửa hàng",
   "FIRST_STEPS_FEATURE_GACHA": "Gacha",

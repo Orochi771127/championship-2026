@@ -585,7 +585,7 @@ export const UI_COPY = Object.freeze({
   "FIRST_STEPS_NEED_TAMER_FIVE": "馴獸師 Lv.5",
   "FIRST_STEPS_NEED_ZONE_TWO": "征途第 2 戰區全過",
   "FIRST_STEPS_NEED_TITLE_ENTRY": "報名頭銜賽 1 次",
-  "FIRST_STEPS_TRAIN_HOW": "打一場或待 5 分鐘＝訓練 1 次",
+  "FIRST_STEPS_TRAIN_HOW": "點設施裡的道具，或打一場＝訓練 1 次",
   "FIRST_STEPS_UNLOCK_TITLE": "新玩法開放",
   "FIRST_STEPS_FEATURE_SHOP": "商店",
   "FIRST_STEPS_FEATURE_GACHA": "轉蛋",

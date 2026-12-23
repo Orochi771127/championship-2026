@@ -218,7 +218,7 @@ const document = {
     battle: {manualSeconds: 6, pinchHpPercent: 30, pinchTakenMultiplier: 1.5, bondChargeBonus: 0.2, warnGauge: 80, chainFrames: 78},
     bloodlinePerks: {emma: {chargeMultiplier: 1.2}, beta: {noWeakness: true}, chronoOre: {extraSeconds: 4},
       chronoMetal: {healPercent: 15}, chronoAlloy: {cooldownMultiplier: 0.85, speedPercent: 15}, supernova: {multiplierBonus: 0.1}},
-    training: {cooldownSeconds: 300, dwellSeconds: 300, afterMatchMinimumSeconds: 60, counterBestGain: 10}},
+    training: {cooldownSeconds: 300, dwellSeconds: 600, afterMatchMinimumSeconds: 60, counterBestGain: 10}},
   bases: allBases
 };
 const text = JSON.stringify(document, null, 1) + '\n';

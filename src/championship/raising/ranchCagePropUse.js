@@ -6,8 +6,10 @@
 //
 // Product ranch only (ground.navigation). A use is one more thing an idle partner may do: it starts where the
 // partner would have picked its next activity (a tap also calls one out of an ordinary walk), walks on the ranch navigation and ends in idle. It draws no random
-// number, changes no stat, training, mood or save, and any other command (carry, stroke, tap, food, sleep) simply
-// replaces it: `ranchCagePropUseOf` answers null as soon as the partner is doing something else.
+// number and changes no stat, mood or save itself, and any other command (carry, stroke, tap, food, sleep) simply
+// replaces it: `ranchCagePropUseOf` answers null as soon as the partner is doing something else. A use that was
+// finished may be the partner's training (CAGE_USE_TRAINS_20261223, productTrainingPolicy.js): `called` = the player
+// asked for it with a tap.
 import { BATTLE_CHARACTER_PROFILES, BATTLE_SPECIES_ENTITIES } from '../../data/championship/battleCharacterProfiles.js';
 import { battleSequenceTicks } from '../presentation/characterAnimationTimeline.js';
 
@@ -226,6 +228,12 @@ const STEP_OFF_FRAMES = 24, ROUTE_FRAMES = 900;
 const trainingFirst = actor => Boolean(actor.trainingPending) && actor.cageDefinitionIndex !== WAITING_ROOM;
 const px = p => [p[0] / Q12, p[1] / Q12];
 const cageOf = (actor, ground) => ground.placement?.(actor.cageInstanceId ?? actor.cageDefinitionIndex) ?? null;
+/** Is there furniture this partner could walk to in its cage? */
+export function ranchCageHasProps(actor, ground) {
+  if (!ground?.navigation?.route) return false;
+  const placement = cageOf(actor, ground);
+  return Boolean(RANCH_CAGE_PROPS[placement?.fieldDefinitionIndex ?? placement?.definitionIndex]?.length);
+}
 
 /** The use a partner is really in the middle of, or null. */
 export function ranchCagePropUseOf(actor) {
@@ -254,7 +262,7 @@ function atJoinedEdge(prop, placement, origin, nav) {
 }
 
 /** Send a partner to one piece of furniture, by its nearest free side. False when it cannot get there. */
-export function startRanchCagePropUse(actor, prop, { ground, actors, request }) {
+export function startRanchCagePropUse(actor, prop, { ground, actors, request, called = false }) {
   const nav = ground?.navigation, placement = nav?.route ? cageOf(actor, ground) : null;
   const origin = placement ? ground.origin(placement.instanceId ?? placement.definitionIndex) : null;
   if (!origin || !actor.positionQ12 || claimed(actor, actors, placement.ownerIndex, prop) || atJoinedEdge(prop, placement, origin, nav)) return false;
@@ -271,7 +279,7 @@ export function startRanchCagePropUse(actor, prop, { ground, actors, request }) 
     const goal = [Math.round(station.at[0] * Q12), Math.round(station.at[1] * Q12), 0];
     const way = (nav.route(from, station.at) ?? []).slice(0, -1).map(([x, y]) => [Math.round(x * Q12), Math.round(y * Q12), 0]);
     const legs = prop.legs?.map(l => ({ ...l, x: origin[0] + l.to[0], y: origin[1] + l.to[1], lift: l.to[2] })) ?? null;
-    actor.propUse = { cage: placement.ownerIndex, prop: prop.id, kind: prop.kind, legs, face: station.face, mount: station.mount, at: prop.at ?? null, phase: 'WALK', route: [...way, goal], goal, hits: 0, activity: null };
+    actor.propUse = { cage: placement.ownerIndex, prop: prop.id, kind: prop.kind, legs, face: station.face, mount: station.mount, at: prop.at ?? null, called, phase: 'WALK', route: [...way, goal], goal, hits: 0, activity: null };
     actor.state = 2; actor.mode = 0; actor.destinationState = 1; actor.destinationQ12 = [...actor.propUse.route[0]];
     request(actor, actor.slow ? 12 : 2);
     return true;
@@ -281,7 +289,9 @@ export function startRanchCagePropUse(actor, prop, { ground, actors, request }) 
 
 /**
  * The nearest free partner of a cage goes to one of its props (the player tapped it). When all are in the middle of a
- * yawn or a stretch, the nearest of them goes as soon as it is done. The partner's slot, or null.
+ * yawn or a stretch, the nearest of them goes as soon as it is done; when all are at other furniture, one that went
+ * there by itself comes over afterwards. A partner whose training clock has run out goes before one that would only
+ * play. The partner's slot, or null; a tap on a thing in use counts for whoever is there.
  */
 export function callPartnerToCageProp(instanceId, propId, { ground, actors, request }) {
   const placement = ground?.placement?.(instanceId), origin = placement ? ground.origin(instanceId) : null;
@@ -290,11 +300,13 @@ export function callPartnerToCageProp(instanceId, propId, { ground, actors, requ
   propId = prop.id;
   const far = a => Math.hypot(a.positionQ12[0] / Q12 - origin[0] - prop.stations[0].x, a.positionQ12[1] / Q12 - origin[1] - prop.stations[0].y);
   const all = [...actors], here = all.filter(a => a.speciesIndex >= 8 && !a.detached && !a.autoCareRide && a.positionQ12 && (a.cageInstanceId ?? a.cageDefinitionIndex) === (placement.instanceId ?? placement.definitionIndex)
-    && !a.explorationVisit && !trainingFirst(a) && !(RANCH_CAGE_PROP_ROUTINE[prop.kind].effort && a.slow)).sort((a, b) => far(a) - far(b) || a.poolSlot - b.poolSlot);
+    && !a.explorationVisit && !trainingFirst(a) && !(RANCH_CAGE_PROP_ROUTINE[prop.kind].effort && a.slow)).sort((a, b) => (a.trainingCooldown > 0) - (b.trainingCooldown > 0) || far(a) - far(b) || a.poolSlot - b.poolSlot);
   for (const actor of here) if ((actor.state === 1 || (actor.state === 2 && actor.mode === 0 && actor.foodSlot === null && !ranchCagePropUseOf(actor))) && !(actor.greetingHold > 0)
-    && startRanchCagePropUse(actor, prop, { ground, actors: all, request })) { actor.propCall = null; return actor.poolSlot; }
-  if (claimed(null, all, placement.ownerIndex, prop)) return null;
-  const next = here.find(a => a.state === 9 && a.propCall?.prop === propId) ?? here.find(a => a.state === 9 && !ranchCagePropUseOf(a));
+    && startRanchCagePropUse(actor, prop, { ground, actors: all, request, called: true })) { actor.propCall = null; return actor.poolSlot; }
+  const busy = all.map(ranchCagePropUseOf).find(use => use && use.cage === placement.ownerIndex && use.prop === prop.id);
+  if (busy) { busy.called = true; return null; }
+  const next = here.find(a => a.state === 9 && a.propCall?.prop === propId) ?? here.find(a => a.state === 9 && !ranchCagePropUseOf(a))
+    ?? here.find(a => ranchCagePropUseOf(a) && !ranchCagePropUseOf(a).called);
   if (!next) return null;
   next.propCall = { cage: placement.ownerIndex, prop: propId, frames: RANCH_CAGE_PROP_CALL_FRAMES };
   return next.poolSlot;
@@ -302,7 +314,8 @@ export function callPartnerToCageProp(instanceId, propId, { ground, actors, requ
 
 /** Every frame, whatever the partner does: a remembered tap lapses in time, or at once when something bigger than a yawn (sleep, training, a hand) comes between. */
 export function passRanchCagePropCall(actor) {
-  if (actor.propCall && ((actor.state !== 9 && actor.state !== 1) || --actor.propCall.frames <= 0)) actor.propCall = null;
+  if (!actor.propCall || ranchCagePropUseOf(actor)) return;
+  if ((actor.state !== 9 && actor.state !== 1) || --actor.propCall.frames <= 0) actor.propCall = null;
 }
 
 /** One frame of ordinary life. */
@@ -316,12 +329,12 @@ export function beginRanchCagePropUse(actor, context) {
   const { ground } = context;
   // Eggs (species 0 to 7) stay where they are. One that rides a cleaning robot goes where the robot goes.
   if (actor.speciesIndex < 8 || actor.autoCareRide || trainingFirst(actor) || !ground?.navigation?.route
-    || (!actor.propCall && (actor.propGap > 0 || actor.idleElapsed + 1 < actor.idleCounter))) return false;
+    || (!actor.propCall && ((actor.propGap > 0 && !actor.trainingReady) || actor.idleElapsed + 1 < actor.idleCounter))) return false;
   const placement = cageOf(actor, ground), props = RANCH_CAGE_PROPS[placement?.fieldDefinitionIndex ?? placement?.definitionIndex];
   if (actor.propCall) {
     const { cage, prop: called } = actor.propCall, prop = props?.find(p => p.id === called);
     actor.propCall = null;
-    return Boolean(prop) && placement.ownerIndex === cage && !(RANCH_CAGE_PROP_ROUTINE[prop.kind].effort && actor.slow) && startRanchCagePropUse(actor, prop, context);
+    return Boolean(prop) && placement.ownerIndex === cage && !(RANCH_CAGE_PROP_ROUTINE[prop.kind].effort && actor.slow) && startRanchCagePropUse(actor, prop, { ...context, called: true });
   }
   if (!props) return false;
   const turn = actor.propOrdinal = (actor.propOrdinal ?? 0) + 1, first = turn + actor.poolSlot;

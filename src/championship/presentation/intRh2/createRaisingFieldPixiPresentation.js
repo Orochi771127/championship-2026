@@ -610,6 +610,14 @@ export async function mountRaisingFieldPixiPresentation({
     fieldSound(ranchCagePropTapSound(getCageDefinitionByModuleId(hit.moduleId)?.cageDefinitionIndex, hit.prop, hit.motion)); source.intents.callToCageProp?.(hit.instanceId, hit.prop);
   }
 
+  /** A finger beside a partner's body, but on a piece of furniture: the small partner's wide touch area gives way (CAGE_USE_TRAINS_20261223). */
+  function meansCageProp(entry, point) {
+    const body = entry.visibleGeometry, at = body && entry.root.toLocal(point);
+    if (!body || (at.x >= body.x && at.x <= body.x + body.width && at.y >= body.y && at.y <= body.y + body.height)) return false;
+    const native = raisingScreenToNative(point, fieldArt?.field, view, cameraX);
+    return Boolean(native && fieldArt?.threeScene?.tapCageProp?.(native, true));
+  }
+
   function finishDrag(event) {
     if (cameraDrag && (event.pointerId === undefined || cameraDrag.pointerId === event.pointerId)) {
       const completed=cameraDrag;
@@ -701,6 +709,8 @@ export async function mountRaisingFieldPixiPresentation({
     entry.root.on("pointerdown", (event) => {
       if (disposed||drag||cameraDrag||zoomInput?.isActive()) return;
       if(source.getLifecycleFrame?.()?.day||source.getLifecycleFrame?.()?.evolution)return;
+      // Left to the scene below, which answers a tap on furniture.
+      if(!getSelectedTool()&&freePlay(source.getFrame())&&meansCageProp(entry,event.global))return;
       event.stopPropagation();
       // The camera lesson precedes carry: a swipe beginning on the resident
       // must still reach the camera owner while native carry is gated off.

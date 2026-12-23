@@ -580,7 +580,7 @@ export const UI_COPY_TH = Object.freeze({
   "FIRST_STEPS_NEED_TAMER_FIVE": "เทมเมอร์ Lv.5",
   "FIRST_STEPS_NEED_ZONE_TWO": "ผ่านการเดินทางโซน 2 ทั้งหมด",
   "FIRST_STEPS_NEED_TITLE_ENTRY": "สมัครแข่งชิงตำแหน่ง 1 ครั้ง",
-  "FIRST_STEPS_TRAIN_HOW": "สู้ 1 ครั้งหรืออยู่ 5 นาที = ฝึก 1 ครั้ง",
+  "FIRST_STEPS_TRAIN_HOW": "แตะอุปกรณ์ หรือสู้ 1 ครั้ง = ฝึก 1 ครั้ง",
   "FIRST_STEPS_UNLOCK_TITLE": "เปิดโหมดใหม่",
   "FIRST_STEPS_FEATURE_SHOP": "ร้านค้า",
   "FIRST_STEPS_FEATURE_GACHA": "กาชา",

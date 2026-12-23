@@ -37,7 +37,7 @@ import {localDayNumber} from '../time/realtimeClock.js';
 import {spreadHuntActors} from '../hunt/capture/productHuntSpawnSpread.js';
 import {applyProductTrainingGains} from '../raising/nativeRaisingTraining.js';
 import {normalizeCyberGacha,inscribeGachaBloodline,grantGachaMetal} from '../gacha/cyberGacha.js';
-import {REALTIME_TRAINING_POLICY,recommendedCages,TRAINING_KIND_OF_CONDITION} from '../raising/productTrainingPolicy.js';
+import {keepTrainingClock,REALTIME_TRAINING_POLICY,recommendedCages,TRAINING_KIND_OF_CONDITION} from '../raising/productTrainingPolicy.js';
 import {normalizeSyncLevels,createSyncLevelState,syncOf,syncCapForRank,syncBattleExp,grantSyncExp,reconcileSyncRebirth,
   boostSyncNativeProfile,restoreSyncNativeProfile,syncArenaPower,SYNC_LEVEL_MAX,partnerGradeOf,recordPartnerGrade,fuseSyncPartners,learnedArenaMoveOf,recordLearnedArenaMove,equippedPassiveSkillIIOf,writePassiveSkillII,evolutionLevelShort,grantStarPoints,STAR_MAX} from '../contracts/productSyncLevel.js';
 import {arenaMoveRecordIndex} from '../contracts/productArenaMoves.js';
@@ -325,6 +325,8 @@ export function createChampionshipStandaloneApp({
   let raising = null;
   let selectedCreatureId = null;
   const raisingActors = new Map();
+  // The last actor of every partner: a battle or a land edit builds the partner anew, its training clock goes on.
+  const trainingClocks = new Map();
   let raisingHand=null;
   let raisingGround=null;
   let raisingFoods=[];
@@ -918,7 +920,7 @@ export function createChampionshipStandaloneApp({
     let actor=raisingActors.get(instanceId);
     if(!actor || actor.speciesIndex!==profile.fields["000"]) {
       const slot=raisingPoolSlots[instanceId]??listRaisingInstances(instanceSources()).findIndex(entry=>entry.instanceId===instanceId);
-      actor=createNativeRaisingActor(profile,slot);raisingActors.set(instanceId,actor);
+      actor=keepTrainingClock(createNativeRaisingActor(profile,slot),trainingClocks.get(instanceId));raisingActors.set(instanceId,actor);trainingClocks.set(instanceId,actor);
     }
     return actor;
   }
@@ -1204,7 +1206,7 @@ export function createChampionshipStandaloneApp({
     const ids=currentInstanceIds(),live=new Set(ids);
     for(const id of Object.keys(raisingPoolSlots))if(!live.has(id)) {
       const actor=raisingActors.get(id);if(actor)interruptNativeRaisingFeeding(actor,raisingFoods,{next:nextGameplayRandom});
-      delete raisingPoolSlots[id];raisingActors.delete(id);
+      delete raisingPoolSlots[id];raisingActors.delete(id);trainingClocks.delete(id);
     }
     for(const id of ids.sort((a,b)=>(raisingPoolSlots[a]??Number.MAX_SAFE_INTEGER)-(raisingPoolSlots[b]??Number.MAX_SAFE_INTEGER))) {
       let profile=raisingNativeProfile(id);if(!profile)continue;
@@ -2854,7 +2856,7 @@ export function createChampionshipStandaloneApp({
     const id=creature.creatureId;
     let actor=raisingActors.get(id),rebuilding=!actor?.tutorialSpecial;
     if(rebuilding){
-      raisingActors.clear();raisingHand=null;raisingFoods=[];raisingWaste=[];
+      raisingActors.clear();trainingClocks.clear();raisingHand=null;raisingFoods=[];raisingWaste=[];
       // TUTORIAL_OWN_EGG_20261211 (Owner 「照你的建議」): the guided ranch starts from the player's own egg and
       // hatches the partner they keep (the original species0 demo egg and its species17 partner are gone).
       const guided=tutorialGuidedPartner();
@@ -3042,7 +3044,7 @@ export function createChampionshipStandaloneApp({
       syncRealtimeClock(realNowMs(), { rollForward: true });
     }
     applyPartnerStatRulesToAll();
-    raisingHand=null;raisingActors.clear();raisingAgeRemainder=0;
+    raisingHand=null;raisingActors.clear();trainingClocks.clear();raisingAgeRemainder=0;
     instanceIdentity = candidate.identity;
     selectedCreatureId = null;
     friendsPlaytest = saved.flags.friendsPlaytest ?? null;
@@ -3346,7 +3348,7 @@ export function createChampionshipStandaloneApp({
       await openSession(createChampionshipSavePortR2());
       const creatureIds = session.getRaisingHomeSnapshot().residents.map((r) => r.residentId);
       raising = createRaisingProductionState({ cageIds, creatureIds });
-      raisingHand=null;raisingActors.clear();raisingAgeRemainder=0;
+      raisingHand=null;raisingActors.clear();trainingClocks.clear();raisingAgeRemainder=0;
       instanceIdentity = createRaisingInstanceIdentityState(instanceSources());
       selectedCreatureId = null;
       friendsPlaytest = null;

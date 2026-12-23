@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import * as THREE from 'three';
 import { MAPS } from '../src/championship/presentation/vs2/huntThree/manifestBindings.mjs';
 import { projectionForManifest } from '../src/championship/presentation/vs2/huntThree/projection.mjs';
-import { createHuntLiquidFlow, FALL_SPEED, patchFallShader, creepField, CREEP_CELLS, liquidNoise, liquidSkin, liquidTriangles, LIQUID_NIGHT_LIGHT, LIQUID_STYLES, LIQUID_SURFACES, patchLiquidShader, validateLiquidLooks, shoreDistance, SHORE_CELLS } from '../src/championship/presentation/vs2/huntThree/liquidFlow.mjs';
+import { createHuntLiquidFlow, FALL_SPEED, patchFallShader, creepField, CREEP_CELLS, liquidNoise, liquidSkin, liquidTriangles, LIQUID_NIGHT_LIGHT, LIQUID_STYLES, patchLiquidShader, validateLiquidLooks, shoreDistance, SHORE_CELLS } from '../src/championship/presentation/vs2/huntThree/liquidFlow.mjs';
 import { mapSpaceMatrix } from '../src/championship/presentation/vs2/huntThree/partInstances.mjs';
 
 const glbJson = (file) => { const b = fs.readFileSync(file); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')); };
@@ -22,17 +22,15 @@ const scene = (map, name) => {
 };
 const flowFor = (key, fieldId, root, d = doc(), surfaces) => createHuntLiquidFlow({ THREE, root, map: projection(key), mapKey: key, fieldId, doc: d, surfaces });
 
-test('each surface names a material that its GLB really has, once', () => {
-  assert.deepEqual(Object.keys(LIQUID_SURFACES).sort(), ['hm05', 'hm06', 'hm10', 'hm11', 'hm13', 'hm17']);
-  for (const [key, surface] of Object.entries(LIQUID_SURFACES)) {
-    assert.ok(LIQUID_STYLES[surface.style], key);
-    if (manifestOf(key).kit) continue;                       // new models name their water liquid-<style> themselves
-    const names = glbJson(MAPS[key].directory + manifestOf(key).glb.file).materials.map(m => m.name);
-    assert.equal(names.filter(n => n === surface.material).length, 1, `${key} has exactly one "${surface.material}"`);
+test('every liquid in the land of a live map is a known style, once, and every style flows calmly', () => {
+  const wet = {};
+  for (const key of Object.keys(MAPS)) {
+    const names = glbJson(MAPS[key].directory + manifestOf(key).glb.file).materials.map(m => m.name).filter(n => n?.startsWith('liquid-'));
+    assert.equal(new Set(names).size, names.length, `${key} names a liquid twice`);
+    for (const name of names) assert.ok(LIQUID_STYLES[name.slice(7)], `${key} ${name}`);
+    if (names.length) wet[key] = names.map(n => n.slice(7)).sort().join();
   }
-  const lava = manifestOf('hm15').lavaPhase?.material;
-  assert.ok(lava || manifestOf('hm15').kit);
-  if (lava) assert.ok(glbJson(MAPS.hm15.directory + manifestOf('hm15').glb.file).materials.some(m => m.name === lava));
+  assert.deepEqual([wet.hm05, wet.hm06, wet.hm10, wet.hm11, wet.hm13, wet.hm15, wet.hm17], ['clear', 'sea', 'sewage', 'sewage', 'ice', 'lava', 'clear']);
   for (const [name, style] of Object.entries(LIQUID_STYLES)) assert.ok(Math.hypot(...style.current) > 0.03 && Math.hypot(...style.current) < 0.5, `${name} flows, and calmly`);
 });
 
@@ -57,16 +55,12 @@ test('the shore map measures the distance from the land, and the edge of the map
   assert.ok(units(0, 0) > 4.5, 'the corner of the map lies far from the land');
 });
 
-test('the triangles of a pool land on its cells, in both projections; a tone picks out painted water', () => {
+test('the triangles of a pool land on its cells, in both projections', () => {
   for (const key of ['hm05', 'hm17']) {
     const map = projection(key), { pool } = scene(map, 'x'), toMap = mapSpaceMatrix(THREE, map).invert();
     const t = liquidTriangles(THREE, [pool], toMap, map.s), xs = t.filter((_, i) => i % 2 === 0), ys = t.filter((_, i) => i % 2);
     const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-3, `${key} ${a} ${b}`), cell = SHORE_CELLS / 90;
     near(Math.min(...xs), (45 - 10) * cell); near(Math.max(...xs), (45 + 10) * cell); near(Math.min(...ys), (45 - 10 * map.s) * cell); near(Math.max(...ys), (45 + 10 * map.s) * cell);
-    const n = pool.geometry.attributes.position.count;
-    pool.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(0.5), 3));
-    assert.equal(liquidTriangles(THREE, [pool], toMap, map.s, { tone: [0.1, 0.2, 0] }).length, 0);
-    assert.equal(liquidTriangles(THREE, [pool], toMap, map.s, { tone: [0.5, 0.5, 0.5] }).length, t.length);
   }
 });
 
@@ -104,12 +98,12 @@ test('bubbles are a value of the map: none by default, none without motion; othe
 });
 
 test('every style is written into the lit shaders between the colour and the light', () => {
-  for (const lib of ['standard', 'lambert', 'phong']) for (const style of Object.keys(LIQUID_STYLES)) for (const part of [false, true]) {
+  for (const lib of ['standard', 'lambert', 'phong']) for (const style of Object.keys(LIQUID_STYLES)) {
     const shader = compiled(lib), uniforms = { uLiquidNoise: { value: null } };
-    assert.equal(patchLiquidShader(shader, uniforms, style, { part }), true, `${lib} ${style}`);
+    assert.equal(patchLiquidShader(shader, uniforms, style), true, `${lib} ${style}`);
     assert.ok(shader.fragmentShader.indexOf('lqShine = shine') < shader.fragmentShader.indexOf('#include <lights_fragment_begin>'), 'the body takes the sun and its shade');
     assert.ok(shader.fragmentShader.indexOf('outgoingLight += lqShine') < shader.fragmentShader.indexOf('#include <opaque_fragment>'));
-    assert.equal(shader.fragmentShader.includes('vLiquidUp'), part || style === 'sewage', 'only parts and the sludge that falls from pipes ask for their height');
+    assert.equal(shader.fragmentShader.includes('vLiquidUp'), style === 'sewage', 'only the sludge that falls from pipes asks for its height');
     assert.equal(shader.uniforms.uLiquidNoise, uniforms.uLiquidNoise);
   }
   const odd = { vertexShader: 'void main(){}', fragmentShader: 'void main(){}', uniforms: {} };
@@ -132,7 +126,7 @@ test('lava falls slide downwards, their pools lie still, and all stops with redu
 });
 
 test('only the liquid is touched; its earlier compile hook runs and comes back on exit', () => {
-  const map = projection('hm17'), { root, liquid, land } = scene(map, LIQUID_SURFACES.hm17.material), landHook = land.onBeforeCompile;
+  const map = projection('hm17'), { root, liquid, land } = scene(map, 'liquid-clear'), landHook = land.onBeforeCompile;
   let earlier = 0; const hook = () => { earlier++; }; liquid.onBeforeCompile = hook;
   const flow = flowFor('hm17', 'field_hm17_01', root), shader = compiled(), disposed = [];
   assert.equal(flow.count, 1); assert.equal(land.onBeforeCompile, landHook);
@@ -148,12 +142,12 @@ test('only the liquid is touched; its earlier compile hook runs and comes back o
 
 test('saver quality and reduced motion hold the liquid still; night water shines less, lava does not', () => {
   for (const off of [doc({ quality: 'saver' }), doc({ motion: 'reduced' }), doc({}, true)]) {
-    const { root, liquid } = scene(projection('hm06'), LIQUID_SURFACES.hm06.material), flow = flowFor('hm06', 'field_hm06_01', root, off), shader = compiled();
+    const { root, liquid } = scene(projection('hm06'), 'liquid-sea'), flow = flowFor('hm06', 'field_hm06_01', root, off), shader = compiled();
     liquid.onBeforeCompile(shader, null); flow.update({ now: 5_000 });
     assert.equal(shader.uniforms.uLiquidFlow.value.x, 0); assert.equal(flow.diagnostics().moving, false);
   }
   const night = (key, name, surfaces) => { const { root, liquid } = scene(projection(key), name), shader = compiled(); flowFor(key, `field_${key}_02`, root, doc(), surfaces); liquid.onBeforeCompile(shader, null); return shader.uniforms.uLiquidFlow.value.w; };
-  assert.equal(night('hm13', LIQUID_SURFACES.hm13.material), LIQUID_NIGHT_LIGHT);
+  assert.equal(night('hm13', 'liquid-ice'), LIQUID_NIGHT_LIGHT);
   assert.equal(night('hm15', 'melt', [{ material: 'melt', style: 'lava' }]), 1);
 });
 

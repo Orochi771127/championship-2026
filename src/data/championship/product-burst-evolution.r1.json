@@ -84,7 +84,7 @@
   },
   "training": {
    "cooldownSeconds": 300,
-   "dwellSeconds": 300,
+   "dwellSeconds": 600,
    "afterMatchMinimumSeconds": 60,
    "counterBestGain": 10
   }
