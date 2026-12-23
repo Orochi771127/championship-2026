@@ -15,8 +15,8 @@ export const MAPS=Object.freeze({
     "directory": "assets/production/hunt/hm01-three-v9-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "c6397409c247d71628fad19b4e69b0da571020ce65d203d48841a6db95335a0f",
-      "bytes": 1697
+      "sha256": "f8e53641e70299345aeb122eedf7b60c7fc7c9589a2ed5b6a004bc2edc9a4225",
+      "bytes": 1828
     },
     "fields": [
       "field_hm01_01",
@@ -57,8 +57,8 @@ export const MAPS=Object.freeze({
     "directory": "assets/production/hunt/hm03-three-v7-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "762fa457c789289ef1143cc6d53fd0c406dca4c3676965e5e9a3e67267be7f5c",
-      "bytes": 1514
+      "sha256": "c04c7a5d0342224aad80e120feae5ed59db8d837eda267716b252d0f8a64dc51",
+      "bytes": 1610
     },
     "fields": [
       "field_hm03_01",
@@ -71,8 +71,8 @@ export const MAPS=Object.freeze({
     "directory": "assets/production/hunt/hm04-three-v6-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "8d21aa1240e53581ef02fa9ea27ea3ffd33e799ba8bdde07a1d9fc869de78a94",
-      "bytes": 1493
+      "sha256": "37d722fa0437b43151f6c03a200dc63b16a8b44bf62f98f163d4eeafca018ac0",
+      "bytes": 1589
     },
     "fields": [
       "field_hm04_01",
@@ -85,8 +85,8 @@ export const MAPS=Object.freeze({
     "directory": "assets/production/hunt/hm05-three-v8-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "38c7353e4fbc60ad4027747aa3b7953f261c8ca046ee59c7fc3be72f443fe04d",
-      "bytes": 1458
+      "sha256": "0950c2b6f2713d77f744903873f7c45c56ecc2b32871c4e79ece06d995629d7b",
+      "bytes": 1556
     },
     "fields": [
       "field_hm05_01",
@@ -154,8 +154,8 @@ export const MAPS=Object.freeze({
     "directory": "assets/production/hunt/hm15-three-v8-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "b7da018e0efea88d9d0b76059676e66d89b9d8f2e42176c7ac3b78641ba9d761",
-      "bytes": 1956
+      "sha256": "fa13e3df6ee6c3ff0119397c2c39f47edf760ec245b0f28d3f881d7c2aa73885",
+      "bytes": 2105
     },
     "fields": [
       "field_hm15_01",

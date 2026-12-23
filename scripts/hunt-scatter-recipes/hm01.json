@@ -10,7 +10,8 @@
     "grass",
     "soil",
     "turf",
-    "gravel"
+    "gravel",
+    "worn"
   ],
   "caves": [
     {
