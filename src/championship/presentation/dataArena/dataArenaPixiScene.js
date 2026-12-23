@@ -1,3 +1,4 @@
+import { brawlerHitShake } from '../../modes/dataArena/dataArenaCombatFeel.js';
 import { lampField, lampGesture, lampFrame, lampFlash, rescuePose, darkHit } from './dataArenaBossLamp.js';
 import { spearField, spearGesture, farHit } from './dataArenaBossSpear.js';
 // Data Arena -- the PixiJS scene on the one Championship stage.
@@ -1692,10 +1693,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           windupSheen = Math.max(windupSheen, 0.64 * Math.max(0, beat));
         }
         const restTint = scriptTint ?? ((body.slow ?? 0) > 0 ? 0xbfe6ff : 0xffffff);
-        sprite.tint = (flash > 0.10 || blinkBright) ? 0xffffff : flash > 0 ? 0xff8a8a : restTint;
-        const hurtFlash = flash > 0.10 || blinkBright;
+        const hitStopBuzz = hitStop > 0 && flash > 0 && !reducedMotion;
+        if (hitStopBuzz) {
+          sprite.x += Math.sin(elapsed * 210) * (hitStop > 0.08 ? 5.5 : 3.6);
+        }
+        sprite.tint = (hitStopBuzz || flash > 0.10 || blinkBright) ? 0xffffff : flash > 0 ? 0xff8a8a : restTint;
+        const hurtFlash = hitStopBuzz || flash > 0.10 || blinkBright;
         syncFlash((hurtFlash || windupSheen > 0) && !reducedMotion,
-          hurtFlash ? clamp(Math.max(flash - 0.09, blinkBright ? 0.065 : 0) * 10, 0.45, 0.92) : windupSheen);
+          hitStopBuzz ? 0.94 : hurtFlash ? clamp(Math.max(flash - 0.09, blinkBright ? 0.065 : 0) * 10, 0.45, 0.92) : windupSheen);
         if (impactFlashTimer > 0 && impactStyle && rich && !reducedMotion) { if (impactStyle === 'black') syncFlash(true, 1); else sprite.tint = 0x000000; }
         if(body.zoneBoss && body.hp<=0) {
           const pulse=!reducedMotion && state.relay.boss.action==='TRANSFORM' ? lampFlash(state.relay.boss.age) : 0;
@@ -1712,6 +1717,12 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         if(edge) edge.sync(state.time,body.hp>0);
         const totalLift = lift + actionHop + knockHop;
         const dash = body.lunge?.actionId ?? (body.dashTimer > 0 || body.state === 'DASH' ? 'dodge' : null);
+        if (relayMode && !reducedMotion && dash !== null && !body.lunge?.combo && frameCount % 2 === 0 && sprite.alpha > 0.25) {
+          const ghostTint = dash === 'dodge'
+            ? (body.team === 'player' ? 0x6ff7ff : 0xff9278)
+            : (relayLook(body.lunge?.moveId, body.team)?.tint ?? 0x7fe9ff);
+          afterimage(container.position.x + sprite.x, container.position.y + sprite.y, facing, sprite, ghostTint);
+        }
         const grounded = totalLift < 3 && !body.air && sink === 0 && body.hp > 0 && actionAlphaMult > .1;
         if (relayMode && !reducedMotion && grounded && dash !== null && dtMs > 0) {
           if (dashSample?.id === dash) {
@@ -2185,7 +2196,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   function ownShakeOf(moveId) {
     if (state.relayRules !== 'pb' || !moveId || pbMoveBody(moveId)) return null;
     const pb = elementFx?.look?.(moveId)?.pb324?.hitFeel ?? null;
-    return pb ? Math.min(0.65, (pb.shake ?? 0) * 0.36) : null;
+    if (!pb || !(pb.shake > 0)) return null;
+    return brawlerHitShake(pb.shake);
   }
   function moveTrauma(base, moveId) { const own = ownShakeOf(moveId); return own === null ? base : own; }
   // 3v3 trial: a move that follows its target is called out over the body it will follow (CAST.lockOn).
@@ -2589,24 +2601,26 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     const light = (amount >= 6 || lightFinish) && !guarded;
     if (critical || finisher) {
       hitStop = Math.max(hitStop, Math.max(0.3, pbStop));
-      camera.addTrauma(ownShake ?? Math.max(0.5, pbShake));
+      camera.addTrauma(Math.max(ownShake ?? 0, brawlerHitShake(pbFeel?.shake, { critical, finisher })));
       camera.focusBoost(Math.max(1.055, pbPunch), 0.2);
+      camera.impactPunch?.(Math.max(1.055, pbPunch), 0.20);
       if (relayMode && wx !== null && wy !== null) triggerImpactFrame(wx, wy, 0.1, null, { angle, side, moveId });
       fightingHitSparks(wx, wy, angle, 8, true);
     } else if (heavy) {
       hitStop = Math.max(hitStop, Math.max(0.22, pbStop));
-      camera.addTrauma(ownShake ?? Math.max(0.42, pbShake));
+      camera.addTrauma(Math.max(ownShake ?? 0, brawlerHitShake(pbFeel?.shake, { heavy: true })));
       camera.focusBoost(Math.max(1.045, pbPunch), 0.16);
+      camera.impactPunch?.(Math.max(1.042, pbPunch), 0.16);
       if (relayMode && wx !== null && wy !== null && pbFeel?.impact) triggerImpactFrame(wx, wy, 0.075, null, { angle, side, moveId });
       fightingHitSparks(wx, wy, angle, 7, true);
     } else if (medium) {
       hitStop = Math.max(hitStop, Math.max(0.15, pbStop));
-      camera.addTrauma(ownShake ?? Math.max(0.26, pbShake));
+      camera.addTrauma(Math.max(ownShake ?? 0, brawlerHitShake(pbFeel?.shake, { medium: true })));
       camera.focusBoost(Math.max(1.024, pbPunch), 0.12);
       fightingHitSparks(wx, wy, angle, 5, false);
     } else if (light) {
       hitStop = Math.max(hitStop, Math.max(0.1, Math.min(pbStop, 0.15)));
-      camera.addTrauma(ownShake ?? Math.max(0.14, pbShake * 0.6));
+      camera.addTrauma(Math.max(ownShake ?? 0, brawlerHitShake(pbFeel?.shake, { light: true })));
       fightingHitSparks(wx, wy, angle, 3, false);
     }
     if (relayMode && side && !guarded && wx !== null && wy !== null) {
@@ -3026,8 +3040,22 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           if (!reducedMotion) { hitStop = Math.max(hitStop, 0.105); triggerImpactFrame(event.x, event.y - 22, 0.068); }
           spawnDebris3D(event.x, event.y, { count: 10, color: 0xffb72b, speed: 210 });
           floatText(event.x, event.y - 72, t("fct.guardBreak"), "crit");
-          camera.addTrauma(0.32);
+          camera.addTrauma(0.38);
+          camera.impactPunch?.(1.055, 0.22);
           break;
+        case "COMBAT_FEEL_CALLOUT": {
+          const isPunish = event.kind === "PUNISH" || event.kind === "PARRY_COUNTER";
+          const tint = event.kind === "PARRY_COUNTER" ? 0x7fe9ff : isPunish ? 0xffb72b : 0xffe066;
+          if (!reducedMotion) {
+            hitStop = Math.max(hitStop, isPunish ? 0.115 : 0.095);
+            triggerImpactFrame(event.x, event.y - 24, 0.072);
+          }
+          ring(event.x, event.y - 18, isPunish ? 76 : 64, tint, 0.34);
+          camera.addTrauma(isPunish ? 0.46 : 0.36);
+          camera.impactPunch?.(isPunish ? 1.065 : 1.05, 0.22);
+          floatText(event.x, event.y - 84, t("fct.counter"), "crit");
+          break;
+        }
         case "ENERGY_ORB_PICKUP":
           if (purePixelFx) elementFx?.heal?.({ x: event.x, y: event.y - 14 });
           else ring(event.x, event.y - 14, 54, 0x38bdf8, 0.35);
@@ -4980,15 +5008,26 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         }
       } else if (t.kind === "LINE") {
         const ex = t.x + Math.cos(t.angle) * t.length, ey = t.y + Math.sin(t.angle) * t.length;
-        // A danger band that fills from the attacker as the strike nears, not a bare line across the field (Owner 2026-11-05).
+        // LoL / Hades danger lane: crisp outer border + sweeping inner fill + final release beat flash.
         const nx = -Math.sin(t.angle) * (t.width / 2 + 4), ny = Math.cos(t.angle) * (t.width / 2 + 4);
-        g.poly([t.x + nx, t.y + ny, ex + nx, ey + ny, ex - nx, ey - ny, t.x - nx, t.y - ny]).fill({ color: 0xff3b5c, alpha: 0.1 + 0.1 * p });
+        const snap = p >= 0.85;
+        const rimColor = snap ? 0xfff0c2 : 0xff4c6a;
+        g.poly([t.x + nx, t.y + ny, ex + nx, ey + ny, ex - nx, ey - ny, t.x - nx, t.y - ny])
+          .fill({ color: 0xff3b5c, alpha: 0.12 + 0.12 * p })
+          .stroke({ width: snap ? 2.6 : 1.8, color: rimColor, alpha: snap ? 0.92 : 0.65 });
         const fx = t.x + Math.cos(t.angle) * t.length * p, fy = t.y + Math.sin(t.angle) * t.length * p;
-        g.poly([t.x + nx, t.y + ny, fx + nx, fy + ny, fx - nx, fy - ny, t.x - nx, t.y - ny]).fill({ color: 0xff2f4a, alpha: 0.2 });
+        g.poly([t.x + nx, t.y + ny, fx + nx, fy + ny, fx - nx, fy - ny, t.x - nx, t.y - ny])
+          .fill({ color: snap ? 0xff9e5e : 0xff2f4a, alpha: snap ? 0.34 : 0.24 });
       } else if (t.kind === "CONE") {
-        // A filled warning fan that grows toward its reach.
-        const reach = t.length * (0.4 + 0.6 * p), a0 = t.angle - t.spread / 2 - 0.08, a1 = t.angle + t.spread / 2 + 0.08;
-        g.moveTo(t.x, t.y).arc(t.x, t.y, reach, a0, a1).lineTo(t.x, t.y).fill({ color: 0xff7a2a, alpha: 0.18 + 0.2 * p });
+        // Filled warning fan with crisp outer rim + advancing inner sweep for readable sidestepping.
+        const a0 = t.angle - t.spread / 2 - 0.06, a1 = t.angle + t.spread / 2 + 0.06;
+        const snap = p >= 0.85;
+        g.moveTo(t.x, t.y).arc(t.x, t.y, t.length, a0, a1).lineTo(t.x, t.y)
+          .fill({ color: 0xff7a2a, alpha: 0.11 + 0.09 * p })
+          .stroke({ width: snap ? 2.5 : 1.8, color: snap ? 0xfff0c2 : 0xff9442, alpha: snap ? 0.92 : 0.68 });
+        const reach = t.length * (0.28 + 0.72 * p);
+        g.moveTo(t.x, t.y).arc(t.x, t.y, reach, a0, a1).lineTo(t.x, t.y)
+          .fill({ color: snap ? 0xffb36b : 0xff5a2a, alpha: snap ? 0.32 : 0.22 });
       } else if (t.kind === "RING") {
         for (let i = 0; i < t.count; i++) {
           const a = (i / t.count) * TAU;
@@ -4997,13 +5036,22 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             .fill({ color: gap ? 0x6dffb3 : 0xff5cd6, alpha: gap ? 0.9 : 0.4 + 0.5 * p });
         }
       } else if (t.kind === "CIRCLE") {
-        if (purePixelFx) continue;
+        // Enemy AoE / NOVA / ZONE cast telegraph: stays clean and unobtrusive even in purePixelFx so
+        // players always get a readable dodge/parry window before heavy ground impacts land.
         const color = t.danger ? 0xff3b5c : 0xffa13b;
-        g.circle(t.x, t.y, t.radius).fill({ color, alpha: 0.12 }).stroke({ width: 3, color, alpha: 0.88 });
-        g.circle(t.x, t.y, t.radius * Math.max(0.18, p)).fill({ color, alpha: t.danger ? 0.24 : 0.15 }).stroke({ width: 1.8, color: 0xffd0d8, alpha: 0.6 });
-        for (let i = 0; i < 6; i++) {
-          const a0 = -elapsed * 2.2 + (i * TAU) / 6;
-          arcPath(g, t.x, t.y, t.radius - 5, a0, a0 + 0.28).stroke({ width: 2.2, color: 0xffd0d8, alpha: 0.65 });
+        const snap = p >= 0.85;
+        const rimColor = snap ? 0xfff0c2 : color;
+        g.circle(t.x, t.y, t.radius)
+          .fill({ color, alpha: purePixelFx ? (0.08 + 0.08 * p) : 0.12 })
+          .stroke({ width: snap ? 2.8 : 2.2, color: rimColor, alpha: snap ? 0.94 : 0.78 });
+        g.circle(t.x, t.y, t.radius * Math.max(0.18, p))
+          .fill({ color, alpha: t.danger ? (snap ? 0.28 : 0.18) : 0.14 })
+          .stroke({ width: 1.5, color: 0xffd0d8, alpha: 0.55 });
+        if (!purePixelFx) {
+          for (let i = 0; i < 6; i++) {
+            const a0 = -elapsed * 2.2 + (i * TAU) / 6;
+            arcPath(g, t.x, t.y, t.radius - 5, a0, a0 + 0.28).stroke({ width: 2.2, color: 0xffd0d8, alpha: 0.65 });
+          }
         }
       }
     }

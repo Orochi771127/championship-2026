@@ -61,6 +61,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
   let heldEvolution = null, evolutionTail = null, areaScale = 1;
   let fitWidth = 0, fitHeight = 0, relayFit = Infinity;
   let boostScale = 1, boostTimer = 0, boostDuration = 0.45, settle = 0;
+  let punchScale = 1, punchTimer = 0, punchDuration = 0.22;
   const SETTLE_SECONDS = 1.4;
   let shakeEnabled = Boolean(shake) && !reducedMotion;
   return Object.freeze({
@@ -71,10 +72,17 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
     getTrauma() { return trauma; },
     /** Smooth spring-like zoom focus for Ultimates, Burst Evolution, Perfect Switch and K.O. */
     focusBoost(scale = 1.22, seconds = 0.45) {
-      if (reducedMotion || relayWide) return;
+      if (relayWide || reducedMotion) return;
       boostScale = Math.max(boostScale, clamp(scale, 1, 1.32));
       boostDuration = Math.max(0.15, seconds);
       boostTimer = Math.max(boostTimer, boostDuration);
+    },
+    /** Brief micro-zoom punch for Counter-Hit, Whiff-Punish, Parry-Counter and Guard Break (safe in relayWide). */
+    impactPunch(scale = 1.055, seconds = 0.22) {
+      if (reducedMotion) return;
+      punchScale = Math.max(punchScale, clamp(scale, 1, relayWide ? 1.07 : 1.14));
+      punchDuration = Math.max(0.12, seconds);
+      punchTimer = Math.max(punchTimer, punchDuration);
     },
     snap(targetX, targetY) { x = targetX; y = targetY; },
     update({ dtMs, viewport, bossCourt = false, elapsed = 0, boxes = null, encounter = null, target, velocity = { x: 0, y: 0 }, aim = null, threat = 0, opponent = null, spectator = false, lift = 0, insets = null, overview = false, performanceFocus = null, areaFrame = null, visibleHeadY = Infinity }) {
@@ -157,10 +165,19 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
           y = clamp(y, danger.bottom - dy, danger.top + dy);
         }
         time += Math.max(0, dtMs);
-        trauma = Math.max(0, trauma - dtMs * 0.0016);
-        const amplitude = shakeEnabled ? Math.min(2, Math.min(viewport.width, viewport.height) * 0.004) * trauma * trauma : 0;
-        const ox = (viewport.width + hudLeft - hudRight) / 2 - x * zoom + amplitude * Math.sin(time * 0.047 + 1.3);
-        const oy = (viewport.height + hudTop - hudBottom) / 2 - y * zoom + amplitude * Math.sin(time * 0.071 + 4.1);
+        const dtSecWide = Math.max(0, dtMs) / 1000;
+        if (punchTimer > 0) {
+          punchTimer = Math.max(0, punchTimer - dtSecWide);
+          if (punchTimer <= 0) punchScale = 1;
+        }
+        trauma = Math.max(0, trauma - dtMs * 0.0018);
+        const amplitude = shakeEnabled ? Math.min(5.5, Math.min(viewport.width, viewport.height) * 0.009) * trauma * trauma : 0;
+        const punchEnv = (punchTimer > 0 && punchScale > 1 && !performanceFocus)
+          ? Math.sin(clamp(punchTimer / punchDuration, 0, 1) * Math.PI * 0.5)
+          : 0;
+        const liveZoom = zoom * (1 + (punchScale - 1) * punchEnv);
+        const ox = (viewport.width + hudLeft - hudRight) / 2 - x * liveZoom + amplitude * Math.sin(time * 0.047 + 1.3);
+        const oy = (viewport.height + hudTop - hudBottom) / 2 - y * liveZoom + amplitude * Math.sin(time * 0.071 + 4.1);
         // Like specialPrelude, compose about the caster's projected stand AFTER solving
         // the wide camera. The cinematic never feeds back into follow or the combat fit.
         // Held films close in on the standalone landscape field and on Journey zones (either orientation) alike.
@@ -194,7 +211,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
           const originY = edge(sy - tz * worldY, worldHeight * tz, freeT, freeB);
           return { zoom: f, x: originX - ox * f, y: originY - oy * f };
         };
-        let totalZoom = zoom, screenX = ox, screenY = oy;
+        let totalZoom = liveZoom, screenX = ox, screenY = oy;
         if (weight > 0) {
           const shotView = landscapeRelay ? battleFocusViewport({ width: viewport.width, height: viewport.height,
             anchorX: ox + zoom * anchorX / weight, anchorY: oy + zoom * anchorY / weight,
@@ -235,6 +252,10 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         boostTimer = Math.max(0, boostTimer - dtSec);
         if (boostTimer <= 0) boostScale = 1;
       }
+      if (punchTimer > 0) {
+        punchTimer = Math.max(0, punchTimer - dtSec);
+        if (punchTimer <= 0) punchScale = 1;
+      }
       const base = dataArenaBaseZoom(viewport.width, viewport.height);
       let wanted = base * (1 - 0.14 * clamp(threat, 0, 1)) * (spectator ? 0.88 : 1);
       let focusX = target.x, focusY = target.y - clamp(lift, 0, 260) * 0.52;
@@ -255,6 +276,10 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
       if (boostTimer > 0 && boostScale > 1) {
         const env = Math.sin(clamp(boostTimer / boostDuration, 0, 1) * Math.PI * 0.5);
         wanted *= 1 + (boostScale - 1) * env;
+      }
+      if (punchTimer > 0 && punchScale > 1) {
+        const env = Math.sin(clamp(punchTimer / punchDuration, 0, 1) * Math.PI * 0.5);
+        wanted *= 1 + (punchScale - 1) * env;
       }
       if (overview) {
         // The whole arena in the free band (no wider than the art can fill when the view must be covered).

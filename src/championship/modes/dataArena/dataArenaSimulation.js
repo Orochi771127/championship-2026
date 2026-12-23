@@ -66,6 +66,7 @@ import { draftRivalTeam } from './dataArenaRivalDraft.js';
 import { PB324_BY_ID } from './dataArenaPb324Catalog.js';
 import { CHAIN_RULES, chainStarterTag, chainLinkTag } from './dataArenaChain.js';
 import { ARENA_NET, NET_TIMERS, NET_VALUES, netMoveId, netNumber, readSnapshot, writeSnapshot } from './dataArenaRemote.js';
+import { BRAWLER_COMBAT_RULES, brawlerAiProfile, brawlerWhiffWindow, brawlerCastWindup, brawlerProjectileSpeed, brawlerLungeSpeed, brawlerEaseOutVelocity } from './dataArenaCombatFeel.js';
 
 const DT = DATA_ARENA_STEP_SECONDS;
 const TAU = Math.PI * 2;
@@ -287,7 +288,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     canSwim: partner.canSwim === true,
     id: nextId++, x: playerSpawn.x, y: playerSpawn.y, vx: 0, vy: 0, radius: DATA_ARENA_PLAYER.radius,
     hp: partner.hp, maxHp: partner.hp, state: "NORMAL", stateTime: 0, facing: startFacing,
-    invulnerable: 0, dashGrace: 0, dashTimer: 0, dashDirX: 1, dashDirY: 0, dashCharges: 1, dashRecharge: 0,
+    invulnerable: 0, dashGrace: 0, dashTimer: 0, dashDuration: 0.15, dashDirX: 1, dashDirY: 0, dashCharges: relayMode ? BRAWLER_COMBAT_RULES.dash.relayCharges : 1, dashRecharge: 0,
+    parryEmpowerUntil: 0, lastCastWhiffed: false, whiffVulnerableUntil: 0, guardBuffer: null,
     perfectThisDash: false, dashHits: new Set(), revives: tournamentMode ? 0 : DATA_ARENA_PLAYER.revives, hitFlash: 0, hurtTimer: 0, hitDirX: 0, hitDirY: 0,
     fallFromX: 0, fallFromY: 0,
     // Kit: slots 2-4 spend energy and have cooldowns; the ultimate charges.
@@ -359,7 +361,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     get cooling() { return partner.coolPerSecond * (1 + upgradeValue(upgrades, "cooling")) * (state.cheerTimer > 0 ? DATA_ARENA_CROWD.cheerCooling : 1); },
     get pierce() { return upgradeValue(upgrades, "pierce"); },
     get laserWidth() { return partner.laserWidth; },
-    get dashCharges() { return DATA_ARENA_PLAYER.dash.charges + upgradeValue(upgrades, "dashCharges"); },
+    get dashCharges() { return (relayMode ? BRAWLER_COMBAT_RULES.dash.relayCharges : DATA_ARENA_PLAYER.dash.charges) + upgradeValue(upgrades, "dashCharges"); },
     get dashDamage() { return upgradeValue(upgrades, "dashDamage"); },
     get nearMiss() { return (DATA_ARENA_PLAYER.dash.nearMiss + upgradeValue(upgrades, "nearMiss")) * playerAgility(); },
     get perfectRefund() { return upgradeValue(upgrades, "perfectRefund") > 0; },
@@ -396,7 +398,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (body.metalBrace || ((body.contactShield || body.domeMoveId) && body.barrier > 0)) return;
     if ((body.guardTimer ?? 0) > 0) return; // active Guard braces against knockback
     if (pbRules && body.guardHold && state.time < body.guardHold.until) return; // ...and keeps bracing for the attack it caught
-    body.kbx = (body.kbx ?? 0) + dirX * speed; body.kby = (body.kby ?? 0) + dirY * speed;
+    const kbMult = (relayMode && (body.punishKnockUntil ?? 0) >= state.time) ? BRAWLER_COMBAT_RULES.whiffPunish.knockbackMult : 1;
+    body.kbx = (body.kbx ?? 0) + dirX * speed * kbMult; body.kby = (body.kby ?? 0) + dirY * speed * kbMult;
   }
 
   /** Trial guard hold: true when `actionId` is the attack this body's guard already caught. */
@@ -446,7 +449,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           : body.guardBlocked ? GUARD_RULES.hitCooldown : GUARD_RULES.missCooldown;
         if (manualParry) {
           if (relayMode) {
-            player.energy = Math.min(DATA_ARENA_RELAY.tpMax, player.energy + 18);
+            player.energy = Math.min(DATA_ARENA_RELAY.tpMax, player.energy + Math.max(18, BRAWLER_COMBAT_RULES.parryEmpower.tpGain));
+            player.parryEmpowerUntil = state.time + BRAWLER_COMBAT_RULES.parryEmpower.duration;
             const foe = state.rivals[0];
             if (foe && foe.active && foe.hp > 0 && distance(foe.x, foe.y, player.x, player.y) < 175) {
               foe.hitstun = Math.max(foe.hitstun ?? 0, 0.42);
@@ -1120,6 +1124,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     // Plan A (PbRank rhythm): crisp 0.26 s invulnerable evasive roll in unified RELAY V2 mode.
     // Owner 2026-12-01 (「我們的衝刺距離也都比較長」): the trial dash covers ~135 px (was 210).
     player.dashTimer = pbRules ? TRIAL_DASH.time : v2Mode ? 0.20 : DATA_ARENA_PLAYER.dash.duration;
+    player.dashDuration = player.dashTimer;
     player.dashGrace = pbRules ? TRIAL_DASH.grace * clamp(playerAgility(), 0.9, 1.25) : v2Mode ? 0.26 : DATA_ARENA_PLAYER.dash.invulnerable;
     player.dodgeEndsAt = state.time + player.dashGrace;
     player.invulnerable = Math.max(player.invulnerable, player.dashGrace);
@@ -1127,6 +1132,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (player.dashRecharge <= 0) player.dashRecharge = playerDashCooldown();
     player.perfectThisDash = false;
     player.dashHits.clear();
+    // Recovery Dash-Cancel (Hades / Battlerite feel): once the active move finishes
+    // (`!moveLocked`), dashing cleanly cancels lingering post-move recovery frames.
+    if (relayMode && !moveLocked(player)) { player.recovery = 0; player.followThrough = 0; }
     laser.firing = false;
     setPlayerState("DASH");
     tell('d', Math.round(player.dashDirX * 1000) / 1000, Math.round(player.dashDirY * 1000) / 1000, Math.round(player.x), Math.round(player.y));
@@ -1232,6 +1240,18 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const cos = Math.cos(laser.angle);
     if (Math.abs(cos) > 0.15) player.facing = cos >= 0 ? 1 : -1;
 
+    // Capture fighting-game Guard & Dash input buffers across NORMAL/lunge/DASH/hitstun
+    // so pressing Guard or Dash in the last 180 ms of a commitment fires cleanly on Frame 1.
+    const lockedNow = moveLocked(player);
+    if (relayMode && input.guard && (player.state !== "NORMAL" || lockedNow || player.lunge || player.hitstun > 0 || player.guardTimer > 0)) {
+      player.guardBuffer = { at: state.time };
+    }
+    if (player.guardBuffer && state.time - player.guardBuffer.at > DATA_ARENA_ENERGY.inputBuffer) player.guardBuffer = null;
+    if (input.dash && (player.state === "DASH" || lockedNow || player.lunge || player.hitstun > 0)) {
+      player.dashBuffer = { at: state.time, moveX: input.moveX, moveY: input.moveY };
+    }
+    if (player.dashBuffer && state.time - player.dashBuffer.at > DATA_ARENA_ENERGY.inputBuffer) player.dashBuffer = null;
+
     switch (player.state) {
       case "NORMAL": {
         if (player.lunge || player.flurry || player.backstab) break; // active martial-arts motion owns movement
@@ -1246,7 +1266,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         if (player.hitstun > 0) player.vx = player.vy = 0; // staggered: no walking drift; knockback is separate
         moveBody(player, player.vx * DT, player.vy * DT, movementKind(player));
         if (input.ride) { if (tryMount()) break; }
-        if (input.guard) tryStartGuard(player);
+        if (input.guard || (player.guardBuffer && !lockedNow && (player.hitstun ?? 0) <= 0)) {
+          if (tryStartGuard(player)) player.guardBuffer = null;
+        }
         if (input.tactical && relayMode) {
           const explicit = !input.autoAim && Number.isFinite(input.aimX) && Number.isFinite(input.aimY);
           tryStartTacticalArt(player, null, { aimX: explicit ? input.aimX : null, aimY: explicit ? input.aimY : null, fromPlayerPress: true });
@@ -1260,16 +1282,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
             player.tacticalBuffer = null;
           }
         }
-        // A dash pressed while a move is still playing waits for it: pressed in the move's last moments it fires as the
-        // move ends (the same grace a skill tap gets), earlier presses are dropped.
-        // The buffer is stamped with the match clock, so time spent outside this branch ages it too.
-        const locked = moveLocked(player);
-        if (input.dash && locked) player.dashBuffer = { at: state.time, moveX: input.moveX, moveY: input.moveY };
-        if (player.dashBuffer && state.time - player.dashBuffer.at > DATA_ARENA_ENERGY.inputBuffer) player.dashBuffer = null;
+        const locked = lockedNow;
         const buffered = !locked ? player.dashBuffer : null;
         // AI audit 2026-12-21: no dash asleep in 3v3 (sleep already stops walking and moves).
         if ((input.dash || buffered) && !locked && player.dashCharges > 0 && player.root <= 0 && player.guardTimer <= 0 && !(pbRules && ((player.sleep ?? 0) > 0 || held(player)))) {
           player.dashBuffer = null;
+          player.guardBuffer = null;
           interruptAction(player, "DASH");
           const steering = Math.hypot(input.moveX, input.moveY) > 0.2 || !buffered;
           startDash(steering ? input : { ...input, moveX: buffered.moveX, moveY: buffered.moveY }); break;
@@ -1279,7 +1297,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       }
       case "DASH": {
         const dashSpeed = pbRules ? TRIAL_DASH.speed : v2Mode ? 1050 : DATA_ARENA_PLAYER.dash.speed;
-        const step = dashSpeed * DT;
+        const dashDur = Math.max(DT, player.dashDuration || (pbRules ? TRIAL_DASH.time : v2Mode ? 0.20 : DATA_ARENA_PLAYER.dash.duration));
+        const dashProgress = 1 - clamp(player.dashTimer / dashDur, 0, 1);
+        const curveMult = relayMode ? brawlerEaseOutVelocity(dashProgress, 0.44) : 1;
+        const step = dashSpeed * curveMult * DT;
         moveBody(player, player.dashDirX * step, player.dashDirY * step, movementKind(player));
         player.vx = player.dashDirX * stat.speed; player.vy = player.dashDirY * stat.speed;
         if (stat.dashDamage > 0) {
@@ -1564,6 +1585,40 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         reactions.push({ kind: "ELECTRO_CHARGE", bonus: AILMENT_RULES.electroChargeBonus, paletteKey: "thunder", forceStatus: { paralyze: AILMENT_RULES.paralyzeSeconds } });
       }
     }
+    // MOBA x 2D Brawler Counter-Hit, Whiff-Punish & Parry-Empower loop (2026-12-23):
+    // rewards reading enemy telegraphs, dodging heavy commitments, and parrying.
+    let combatCallout = null;
+    if (relayMode && amount > 0 && target && (target.guardTimer ?? 0) <= 0) {
+      if (attackerBody) { attackerBody.lastCastWhiffed = false; attackerBody.whiffVulnerableUntil = 0; }
+      const attSide = attackerBody === player ? "player" : "rival";
+      if (attackerBody?.parryEmpowerUntil > state.time) {
+        amount *= BRAWLER_COMBAT_RULES.parryEmpower.damageMult;
+        attackerBody.parryEmpowerUntil = 0;
+        combatCallout = { kind: "PARRY_COUNTER", side: attSide };
+      } else if (target.cast && !target.cast.countered && target.cast.t >= BRAWLER_COMBAT_RULES.counterHit.minWindupElapsed) {
+        amount *= BRAWLER_COMBAT_RULES.counterHit.damageMult;
+        target.cast.countered = true;
+        if (attackerBody) attackerBody.energy = Math.min(DATA_ARENA_RELAY.tpMax, (attackerBody.energy ?? 0) + BRAWLER_COMBAT_RULES.counterHit.tpGain);
+        // Ultimates keep super-armor against Counter hitstun so a stray poke cannot stun-lock a super move's windup.
+        if (!target.cast.ultimate) {
+          target.hitstun = Math.max(target.hitstun ?? 0, 0.14 + BRAWLER_COMBAT_RULES.counterHit.extraHitstun);
+        }
+        combatCallout = { kind: "COUNTER", side: attSide };
+      } else if (!target.cast && target.lastCastWhiffed && (target.whiffVulnerableUntil ?? 0) > state.time
+        && state.time - (target.action?.releasedAt ?? -Infinity) >= 0.08) {
+        amount *= BRAWLER_COMBAT_RULES.whiffPunish.damageMult;
+        if (attackerBody) attackerBody.energy = Math.min(DATA_ARENA_RELAY.tpMax, (attackerBody.energy ?? 0) + BRAWLER_COMBAT_RULES.whiffPunish.tpGain);
+        target.lastCastWhiffed = false;
+        target.whiffVulnerableUntil = 0;
+        combatCallout = { kind: "PUNISH", side: attSide };
+      }
+      if (combatCallout) {
+        if (combatCallout.kind === "PUNISH" && target) {
+          target.punishKnockUntil = state.time + DT * 2;
+        }
+        emit({ type: "COMBAT_FEEL_CALLOUT", ...combatCallout, moveId, actionId, x: target.x, y: target.y });
+      }
+    }
     // Rift resonance: a player hit on a rival may land critical (x1.5) one time in ten.
     if (relayMode && isRival(target) && resonant('RIFT') && random() < TAXONOMY_RESONANCE.RIFT.critChancePercent / 100) { amount *= 1.5; emit({ type: 'RESONANCE_CRIT', x, y }); }
     if (target === player && attackerBody && rivalResonant('RIFT') && random() < TAXONOMY_RESONANCE.RIFT.critChancePercent / 100) { amount *= 1.5; emit({ type: 'RESONANCE_CRIT', side: 'rival', x, y }); }
@@ -1836,7 +1891,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
   const strays = (body) => (body.dazedUntil ?? 0) > state.time;
   // AI audit 2026-12-21: in 3v3 a fighter that is asleep, rooted (frozen) or staggered cannot side-step; the auto player
   // and the rival both read this (the rival used to dodge rooted, and both dodged asleep or staggered).
-  const sidestepBlocked = (body) => pbRules && Boolean(body && ((body.sleep ?? 0) > 0 || held(body) || (body.root ?? 0) > 0 || (body.hitstun ?? 0) > 0));
+  const sidestepBlocked = (body) => (pbRules || relayMode) && Boolean(body && ((body.sleep ?? 0) > 0 || held(body) || (body.root ?? 0) > 0 || (body.hitstun ?? 0) > 0));
   const moveScale = (body) => ((body.root > 0 || (body.sleep ?? 0) > 0 || body.beam || held(body)) ? 0 : 1 - (body.slow ?? 0))
     * ((body.paralyze ?? 0) > 0 ? AILMENT_RULES.paralyzeMoveScale : 1)
     * (moveLocked(body) ? 0 : body.cast ? (body === player ? DATA_ARENA_ENERGY.playerCastMove : DATA_ARENA_ENERGY.rivalCastMove) : 1)
@@ -2130,7 +2185,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     const linking = pbRules && !ultimate && (net ? net.linking && Boolean(caster.chain) : chainCanLink(caster, moveId));
     caster.lastCastAt = state.time;
     // A chain link flows straight on with the move's own quick windup; only a fresh cast charges the long one.
-    const castWindup = net ? net.windup : secondSlash ? 0.12 : linking ? Math.min(move.windup ?? 0, baseMoveFor(moveId)?.windup ?? move.windup ?? 0) : move.windup ?? 0;
+    const rawCastWindup = net ? net.windup : secondSlash ? 0.12 : linking ? Math.min(move.windup ?? 0, baseMoveFor(moveId)?.windup ?? move.windup ?? 0) : move.windup ?? 0;
+    const castWindup = net ? rawCastWindup : brawlerCastWindup(move, rawCastWindup, { relayMode, linking, secondSlash });
     const hurtBeforeCast = move.hurtBeforeCast && state.time - (caster.lastStruckAt ?? -Infinity) <= move.hurtBeforeCast;
     caster.cast = { hurtBeforeCast, actionId: nextActionId++, moveId, move, t: 0, windup: castWindup, secondSlash, angle, aimX: targetX, aimY: targetY, ultimate };
     if (caster === player && remote) tell('c', moveId, Math.round(targetX), Math.round(targetY), (ultimate ? 1 : 0) | (fromSleepTalk ? 2 : 0) | (linking ? 4 : 0) | (move.gold ? 8 : 0),
@@ -2249,9 +2305,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       const bank = [-0.55,0.55,-0.25][Math.floor(extra.burstIndex / 5) % 3];
       extra = {...extra,fanSpread:move.burstShots.fanLanes?.[extra.burstIndex] ?? (lane + bank)*move.burstShots.fanWidth};
     }
+    const boltSpeed = brawlerProjectileSpeed(move, { relayMode, chainActive: Boolean(caster.chain?.count > 1) });
     return spawnProjectile({ casterId: caster.id, kind: team === "player" ? "PBOLT" : hostileKind, owner: team === "player" ? "player" : "rival", moveId: Object.keys(DATA_ARENA_MOVES).find((key) => DATA_ARENA_MOVES[key] === move),
       x: caster.x + Math.cos(angle) * (caster.radius + 8), y: caster.y + Math.sin(angle) * (caster.radius + 8),
-      vx: Math.cos(angle) * move.speed, vy: Math.sin(angle) * move.speed, radius: move.radius, damage: move.damage * damageScale * (extra.damageBonus ?? 1),
+      vx: Math.cos(angle) * boltSpeed, vy: Math.sin(angle) * boltSpeed, radius: move.radius, damage: move.damage * damageScale * (extra.damageBonus ?? 1),
       ...(move.electroBall ? {gold: move.gold} : {}), range: move.range, travelled: 0, pierce: move.pierce ?? 0, hits: new Set(), onHit: move.onHit ?? null, onTerrain: move.onTerrain ?? null,
       knockback: move.knockback ?? 0, hp: move.shard ?? 0, element: move.onTerrain ?? null, ...extra });
   }
@@ -2301,8 +2358,11 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     else if (move.type === "NOVA") t = 0.35;
     else if (move.type === "BLINK") t = 0.2;
     else if (move.speed > 0) {
+      const effSpeed = move.type === "LUNGE"
+        ? brawlerLungeSpeed(move, { relayMode })
+        : brawlerProjectileSpeed(move, { relayMode, chainActive: Boolean(caster.chain?.count > 1) });
       const reach = Math.min(move.range ?? 460, distance(caster.x, caster.y, aimX ?? caster.x, aimY ?? caster.y) || (move.range ?? 460));
-      t = reach / move.speed + Math.max(0, (move.count ?? 1) - 1) * (move.interval ?? 0.08);
+      t = reach / effSpeed + Math.max(0, (move.count ?? 1) - 1) * (move.interval ?? 0.08);
     }
     return Math.min(ultimate ? 1.6 : 1.2, Math.max(TRIAL_PLAY_MIN, t * TRIAL_PLAY_OUT));
   }
@@ -2472,7 +2532,16 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       }
       return;
     }
-    if (relayMode) { caster.followThrough = move.recovery ?? 0; caster.playOut = pbRules ? pbMovePlayOut(moveId) : 0; caster.recovery = Math.max(move.recovery ?? 0, pbRules ? trialPlayOut(move, caster, aimX, aimY, ultimate) : 0); if (caster.action) caster.action.releasedAt = state.time; }
+    if (relayMode) {
+      caster.followThrough = move.recovery ?? 0;
+      caster.playOut = pbRules ? pbMovePlayOut(moveId) : 0;
+      caster.recovery = Math.max(move.recovery ?? 0, pbRules ? trialPlayOut(move, caster, aimX, aimY, ultimate) : 0);
+      caster.lastCastWhiffed = Boolean((move.energy ?? 0) > 0 && !move.selfBuff && !move.selfHeal && !move.support);
+      caster.whiffVulnerableUntil = caster.lastCastWhiffed
+        ? state.time + Math.max(caster.recovery ?? 0, caster.playOut ?? 0) + (move.whiffWindow ?? brawlerWhiffWindow(move.brawlerRole, { ultimate }))
+        : 0;
+      if (caster.action) caster.action.releasedAt = state.time;
+    }
     if (lampCasts && caster===player) {
       lampCasts.set(actionId,bossFight.release(player));
       if (lampCasts.size>256) lampCasts.delete(lampCasts.keys().next().value);
@@ -2627,7 +2696,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           : i === n - 1 ? { dt: 0.14, share: 0.4, knock: 260 } : { dt: 0.11, share });
         caster.lunge = { actionId, moveId, arenaElement, attackElement, isBasic: false, guardBreak: Boolean(traits?.guardBreak || v2?.guardBreak),
           rebound: false, secondDash: false, knock: 0, passThrough: false, comboHits, standOff: 2.4, reboundSpeed: 200, strikeDelay: 0,
-          dirX: Math.cos(angle), dirY: Math.sin(angle), left: move.distance ?? 200, speed: move.speed ?? 920, width: move.width ?? 72,
+          dirX: Math.cos(angle), dirY: Math.sin(angle), left: move.distance ?? 200, speed: brawlerLungeSpeed({ ...move, speed: move.speed ?? 920 }, { relayMode }), width: move.width ?? 72,
           damage: (move.damage ?? 24) * 1.25 * damageScale, hits: new Set(), flurry: true };
         emit({ type: "FLURRY_START", side, artId: moveId, moveId, actionId, x: caster.x, y: caster.y, angle, approach: true });
         return;
@@ -2928,10 +2997,12 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         // Trial: a one-shot lance flies straight (classic divides by count - 1 = 0, and the shot is born NaN and vanishes).
         for (let i = 0; i < move.count; i++) shootBolt(caster, move, pbRules && move.count <= 1 ? angle : angle - move.spread / 2 + (move.spread * i) / (move.count - 1), { actionId, moveId, arenaElement, attackElement, damageBonus, moveType: move.type, isBasic, guardBreak: v2GuardBreak });
         break;
-      case "LUNGE":
+      case "LUNGE": {
+        const lungeSpeed = brawlerLungeSpeed(move, { relayMode });
+        const heavyFallbackKnock = (relayMode && move.brawlerRole === "HEAVY_ZONE" && !move.pinTarget && (move.damage ?? 0) >= 28) ? 240 : undefined;
         caster.lunge = { actionId, moveId, arenaElement, attackElement, isBasic, guardBreak: v2GuardBreak, rebound: v2Rebound, secondDash: v2SecondDash,
-          knock: move.lungeKnock ?? (move.stagedTuning ? 400 : undefined), pinTarget: move.pinTarget, contactGain: move.contactGain, sideKnock: move.sideKnock, knockAngle: move.knockAngle, move, reboundSpeed: move.reboundSpeed, passThrough: Boolean(move.passThrough), comboHits: move.comboHits ?? null,
-          standOff: move.standOff ?? (move.stagedTuning ? 2.05 : undefined), strikeDelay: move.strikeDelay ?? 0, dirX: Math.cos(angle), dirY: Math.sin(angle), left: move.distance, speed: move.speed, width: move.width,
+          knock: move.lungeKnock ?? (move.stagedTuning ? 400 : heavyFallbackKnock), pinTarget: move.pinTarget, contactGain: move.contactGain, sideKnock: move.sideKnock, knockAngle: move.knockAngle, move, reboundSpeed: move.reboundSpeed, passThrough: Boolean(move.passThrough), comboHits: move.comboHits ?? null,
+          standOff: move.standOff ?? (move.stagedTuning ? 2.05 : undefined), strikeDelay: move.strikeDelay ?? 0, dirX: Math.cos(angle), dirY: Math.sin(angle), left: move.distance, total: move.distance, speed: lungeSpeed, width: move.width,
           damage: move.damage * damageScale, hits: new Set() };
         if (move.returnFlight) caster.lunge.home = {x:caster.x, y:caster.y, angle};
         if (move.zigzag) {
@@ -2956,9 +3027,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
           caster.lunge.corners = routes.find(clear) ?? routes[0];
           caster.lunge.corner = 0;
         }
-        if (caster === player && move.invulnerable) { player.invulnerable = Math.max(player.invulnerable, move.distance / move.speed + 0.08); player.dashGrace = player.invulnerable; player.perfectThisDash = false; }
+        if (caster === player && move.invulnerable) { player.invulnerable = Math.max(player.invulnerable, move.distance / lungeSpeed + 0.08); player.dashGrace = player.invulnerable; player.perfectThisDash = false; }
         if (isRival(caster)) caster.invulnerable = Math.max(caster.invulnerable ?? 0, 0.1);
         break;
+      }
       case "ZONE": {
         const zone = { id: nextId++, actionId, moveId, team: caster.team, x: aimX, y: aimY, radius: move.radius, delay: move.delay, t: 0, move, damage: move.damage * damageScale, caster: caster.id, arenaElement, attackElement, pullForce: v2Pull, guardBreak: v2GuardBreak };
         if (move.radialSalvo) {
@@ -3813,7 +3885,9 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       caster.lunge = null;
       return;
     }
-    const step = Math.min(lunge.left, lunge.speed * DT);
+    const lungeTotal = Math.max(1, lunge.total ?? lunge.left);
+    const lungeCurve = relayMode ? brawlerEaseOutVelocity(1 - clamp(lunge.left / lungeTotal, 0, 1), 0.28) : 1;
+    const step = Math.min(lunge.left, lunge.speed * lungeCurve * DT);
     const kind = movementKind(caster);
     const nx = caster.x + lunge.dirX * step, ny = caster.y + lunge.dirY * step;
     if (blocked(nx, ny, caster.radius * 0.8, kind)) {
@@ -4426,7 +4500,7 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         const foe = relayMode ? state.rivals[0] : null;
         const closeMelee = relayMode && (move.type === "LUNGE" || (move.type === "NOVA" && !move.selfBuff && !move.selfHeal && !move.magnetRiseSeconds && !move.dischargeArc && !move.clearHazards && !move.returnDamage && !move.soundCone && !move.windCone && !move.encore && !move.taunt && !move.summonHail && !move.veilSeconds)) && request.autoAim && foe && foe.active && foe.hp > 0;
         const reach = move.approachReach ?? (move.type === "LUNGE" ? (move.distance ?? 200) + 18 : (move.radius ?? 110) + 10);
-        if (closeMelee && distance(player.x, player.y, foe.x, foe.y) > reach && distance(player.x, player.y, foe.x, foe.y) < reach + 230) {
+        if (closeMelee && distance(player.x, player.y, foe.x, foe.y) > reach && distance(player.x, player.y, foe.x, foe.y) < reach + BRAWLER_COMBAT_RULES.autoApproachMax) {
           player.approach = { kind: "CAST", moveId: id, ultimate: false, target: foe, reach, ttl: TACTICAL_CAPS.autoApproachMaxSeconds };
           emit({ type: "APPROACH_START", side: "player", moveId: id, x: player.x, y: player.y });
         } else {
@@ -5903,8 +5977,10 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     if (Math.abs(player.x - rival.x) > 6 && !rival.cast) rival.facing = player.x > rival.x ? 1 : -1;
     // Dodge: react to a shot or zone heading our way using PbRank projectile-intercept math.
     if (rival.dashTimer > 0) {
+      const rDur = pbRules ? TRIAL_DASH.rivalTime : relayMode ? 0.26 : 0.18;
+      const rCurve = relayMode ? brawlerEaseOutVelocity(1 - clamp(rival.dashTimer / Math.max(DT, rDur), 0, 1), 0.40) : 1;
       rival.dashTimer -= DT;
-      const step = (relayMode ? 690 : 980) * DT;
+      const step = (relayMode ? 690 : 980) * rCurve * DT;
       if (!blocked(rival.x + rival.dashX * step, rival.y + rival.dashY * step, rival.radius * 0.8, movementKind(rival))) { rival.x += rival.dashX * step; rival.y += rival.dashY * step; }
       return;
     }
@@ -5922,7 +5998,8 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
         rival.dashTimer = pbRules ? TRIAL_DASH.rivalTime : relayMode ? 0.26 : 0.18;
         rival.invulnerable = pbRules ? TRIAL_DASH.grace : relayMode ? 0.26 : 0.22;
         rival.dodgeEndsAt = state.time + rival.invulnerable;
-        rival.dashCooldown = pbRules ? dashCooldown : relayMode ? 2.8 : 2.2;
+        const aiFeel = brawlerAiProfile(state.aiDifficulty);
+        rival.dashCooldown = pbRules ? Math.max(dashCooldown, aiFeel.dashCooldown) : relayMode ? 2.8 : 2.2;
         interruptAction(rival, "DASH");
         rival.dodge = null;
         state.stats.rivalDodges++;
@@ -5945,11 +6022,18 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
       });
       if (threat) {
         activeThreat = true;
-        const dodgeProb = pbRules ? Math.min(0.95, speedScaledDodgeChance(rival.speed) * trialSkill(rival) * personaOf(rival).dodge) : pbRankAi ? diff.dodgeChance : rival.tier.dodge;
+        const aiFeel = brawlerAiProfile(state.aiDifficulty);
+        const rawDodge = pbRules ? speedScaledDodgeChance(rival.speed) * trialSkill(rival) * personaOf(rival).dodge : pbRankAi ? diff.dodgeChance : rival.tier.dodge;
+        const dodgeProb = relayMode ? Math.min(aiFeel.dodgeCap, rawDodge) : Math.min(0.95, rawDodge);
         if (moveLocked(rival)) { /* still playing its own move: it commits */ }
         else if (!sidestepBlocked(rival) && rival.dashCooldown <= 0 && random() < dodgeProb) {
-          rival.dodge = { wait: pbRules ? 0.08 * (1 - trialSkill(rival)) / 0.45 * personaOf(rival).dodgeLag : pbRankAi ? Math.min(0.08, rival.tier.reaction) : rival.tier.reaction, dirX: threat.dirX, dirY: threat.dirY };
-        } else if (relayMode && rival.guardCooldown <= 0 && rival.guardTimer <= 0 && (rival.hitstun ?? 0) <= 0 && threat.t < (pbRules ? 0.32 : 0.28) && random() < (pbRules ? TRIAL_GUARD_CHANCE * trialSkill(rival) * personaOf(rival).guard : pbRankAi ? Math.max(0.25, diff.dodgeChance) : 0.45)) {
+          // Point-blank threats (<= 0.22 s away) trigger quick reflex when the humanized dodge roll succeeds;
+          // mid/long-range shots use human reaction latency so feints and spacing matter.
+          const reactionWait = relayMode
+            ? (threat.t <= 0.22 ? 0.015 : aiFeel.reactionSeconds * clamp(personaOf(rival).dodgeLag ?? 1, 0.75, 1.35))
+            : pbRankAi ? Math.min(0.08, rival.tier.reaction) : rival.tier.reaction;
+          rival.dodge = { wait: reactionWait, dirX: threat.dirX, dirY: threat.dirY };
+        } else if (relayMode && rival.guardCooldown <= 0 && rival.guardTimer <= 0 && (rival.hitstun ?? 0) <= 0 && threat.t < (pbRules ? 0.32 : 0.28) && random() < Math.min(aiFeel.guardCap, pbRules ? TRIAL_GUARD_CHANCE * trialSkill(rival) * personaOf(rival).guard : pbRankAi ? Math.max(0.25, diff.dodgeChance) : 0.45)) {
           tryStartGuard(rival);
         }
       }
