@@ -1,3 +1,4 @@
+import {createPageMotion as pageMotion} from '../src/championship/app/ui/pageMotion.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -22,7 +23,7 @@ function fixture({badges=[],locale='zh-Hant',missingArt=false,artOverride=null}=
   const storage=new Proxy({}, {get:forbidden,set:forbidden});
   const context=vm.createContext({document:doc,medalCollection,describeMedalDetails,titleEventText,tamerRankName,uiText,medalPresentationText,getMedalPresentationProfile,
     originalMedalArt:id=>missingArt?null:artOverride?.(id)??originalMedalArt(id,'http://127.0.0.1:8766/championship.html'),originalDatabaseIcon:screen=>originalDatabaseIcon(screen,'http://127.0.0.1:8766/championship.html'),
-    localStorage:storage,sessionStorage:storage,fetch:forbidden,setInterval:forbidden,requestAnimationFrame:forbidden,
+    createPageMotion:()=>pageMotion({reduced:true}),localStorage:storage,sessionStorage:storage,fetch:forbidden,setInterval:forbidden,requestAnimationFrame:forbidden,
     mountSelectedMedalPresentation(args){const record={...args,disposed:false,resets:0};mounts.push(record);args.onState('loading');return {dispose(){record.disposed=true;},reset(){record.resets++;},getDiagnostics(){return {rendererCount:record.disposed?0:1};}};}
   });
   const source=readFileSync(new URL('../src/championship/app/medalCollectionScreen.js',import.meta.url),'utf8').replace(/^import\s[^;]+;\s*/gm,'').replace('export function createMedalCollectionView','function createMedalCollectionView');

@@ -8,6 +8,7 @@ let source=readFileSync(new URL('../src/championship/app/vs5Screens.js',import.m
 source=source.replace('"./codeClipboard.js"',JSON.stringify(new URL('../src/championship/app/codeClipboard.js',import.meta.url).href));
 source=source.replace('"../presentation/uiIconArt.js"',JSON.stringify(new URL('../src/championship/presentation/uiIconArt.js',import.meta.url).href));
 // BATTLE_STYLE_V1 (2026-11-16): the glyph helper resolves like the clipboard helper (it imports nothing).
+source=source.replace('"./ui/pageMotion.js"',JSON.stringify(new URL('../src/championship/app/ui/pageMotion.js',import.meta.url).href));
 source=source.replace("'./battleGlyphs.js'",JSON.stringify(new URL('../src/championship/app/battleGlyphs.js',import.meta.url).href));
 source=source.replace("'../text/battleTransportText.js'",JSON.stringify(new URL('../src/championship/text/battleTransportText.js',import.meta.url).href));
 source=source.replace(/^import .*from ["']\.\.\/text\/.*;$/gm,'');

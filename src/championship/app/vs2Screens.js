@@ -1,3 +1,4 @@
+import { createPageMotion } from "./ui/pageMotion.js";
 import { formatList } from "../text/locale.js";
 import { uiText } from "../text/uiText.js";
 import { shopGoodsPresentation, shopItemIcon, huntToolIcon } from '../presentation/shopGoodsUiArt.js';
@@ -594,6 +595,9 @@ export function createHuntLoadoutView({ root, source }) {
 
   const classRows = new Map();
   const cartridgeButtons = new Map();
+  // PAGE_MOTION_20261224: the destination lands, the tool rows are dealt in; a tool that is taken along jumps.
+  const motion = createPageMotion();
+  const taken = (button, on) => { if (on && button.dataset.selected === "false") motion.hop(button); };
 
   function renderCartridges(slots = []) {
     cartridgeList.hidden = slots.length === 0;
@@ -625,6 +629,7 @@ export function createHuntLoadoutView({ root, source }) {
         cartridgeButtons.set(slot.id, button);
         cartridgeOptions.append(button);
       }
+      taken(button, slot.armed);
       button.dataset.selected = String(slot.armed);
       button.setAttribute("aria-pressed", String(slot.armed));
       button.querySelector(".cm-vs2-loadout__detail").textContent = slot.armed ? uiText("已裝填") : uiText("持有 {n} 個", { n: slot.owned });
@@ -672,6 +677,7 @@ export function createHuntLoadoutView({ root, source }) {
         row.options.append(button);
       }
       const isSelected = selected?.itemId === item.itemId;
+      taken(button, isSelected);
       button.dataset.selected = String(isSelected);
       button.setAttribute("aria-pressed", String(isSelected));
     }
@@ -699,9 +705,13 @@ export function createHuntLoadoutView({ root, source }) {
   }
 
   render(initial);
+  motion.sweep(root);
+  motion.slam(gatePlate, { delay: 120 });
+  motion.deal([...classRows.values()].map((entry) => entry.row).concat(cartridgeList.hidden ? [] : [cartridgeRow]), { delay: 220, step: 60 });
   return Object.freeze({
     render,
     dispose() {
+      motion.dispose();
       classRows.clear();
       cartridgeButtons.clear();
       root.replaceChildren();

@@ -1,3 +1,4 @@
+import { createPageMotion } from "./ui/pageMotion.js";
 import { withUiIcon } from "../presentation/uiIconArt.js";
 // The tournaments board.
 //
@@ -164,21 +165,29 @@ export function createChampionshipView({ root, source }) {
           if(disposed||version!==renderVersion)return;
           party.append(element('p','cm-championship-opponent',uiText("最多 {limit} 隻", { limit })));
           const controls=[];
-          for(const entry of candidates){
+          for(const entry of [...candidates].sort((x,y)=>Number(y.admission.ok)-Number(x.admission.ok))){
             // The name as the rest of the game prints it (a starter's native name is never shown raw).
-            const button=element('button','cm-championship-action',entry.speciesId||entry.source?raisingDisplayName(entry):uiText(entry.displayName??entry.instanceId));
+            const button=element('button','cm-vs5-party-row',entry.speciesId||entry.source?raisingDisplayName(entry):uiText(entry.displayName??entry.instanceId));
             button.type='button';button.dataset.instanceId=entry.instanceId;button.setAttribute('aria-pressed','false');
             button.disabled=!entry.admission.ok;
-            if(!entry.admission.ok)button.append(element('span','cm-vs5-match__fee',uiText(entry.admission.message)));
+            // The same card as the auto battle's team page (PARTY_CARDS_20261224): the partner itself above its name.
+            const portrait=element('span','cm-vs5-member__portrait'),body=entry.speciesId?source.speciesBody?.({species:entry.speciesId,still:true}):null;
+            if(body)portrait.append(body);else portrait.dataset.empty='true';
+            button.append(portrait);
+            if(!entry.admission.ok){button.dataset.refused='true';button.append(element('span','cm-vs5-match__fee',uiText(entry.admission.message)));}
+            const card=element('div','cm-vs5-party-card');card.dataset.picked='false';card.append(button);
             button.addEventListener('click',()=>{
               if(busy)return;
               selectedIds=selectedIds.includes(entry.instanceId)?selectedIds.filter(id=>id!==entry.instanceId):[...selectedIds,entry.instanceId];
-              for(const [candidate,control]of controls){const picked=selectedIds.includes(candidate.instanceId);
+              for(const [candidate,control,holder]of controls){const picked=selectedIds.includes(candidate.instanceId);
+                if(picked&&holder.dataset.picked==='false')motion.hop(holder);holder.dataset.picked=String(picked);holder.dataset.order=picked?String(selectedIds.indexOf(candidate.instanceId)+1):'';
                 control.setAttribute('aria-pressed',String(picked));control.disabled=!candidate.admission.ok||(!picked&&selectedIds.length>=limit);}
               fight.disabled=selectedIds.length===0;
             });
-            controls.push([entry,button]);party.append(button);
+            controls.push([entry,button,card]);party.append(card);
           }
+          // Thrown in once a round: a refused start paints the same cards again.
+          const round=`${run.category}:${run.round}`;if(dealt!==round){dealt=round;motion.deal(controls.map(([,,card])=>card));}
           if(!candidates.some(c=>c.admission.ok))party.append(element('p','cm-championship-notice',uiText('目前沒有可以參賽的拍檔。')));
         }).catch(()=>{if(!disposed&&version===renderVersion)say(uiText('隊伍資料讀取失敗，請返回後再試。'));});
       }
@@ -214,8 +223,22 @@ export function createChampionshipView({ root, source }) {
     board.replaceChildren();
     const run = source.getRun();
     if (run) renderRun(run); else renderCategories();
+    moveIn(run);
   }
 
+  // PAGE_MOTION_20261224: the cups are dealt in, a run's round marks follow in order. A repaint of the same board stays still.
+  const motion = createPageMotion();
+  let seen = null, dealt = null;
+  function moveIn(run) {
+    const key = run ? `${run.category}:${run.round}:${run.continues}` : "LIST";
+    if (seen === key) return;
+    seen = key;
+    if (!run) dealt = null; // the same cup again is a new run
+    motion.deal(board.querySelectorAll?.(".cm-championship-entry") ?? [], { delay: 140, step: 60 });
+    motion.deal(board.querySelectorAll?.(".cm-championship-round") ?? [], { delay: 140, step: 70 });
+  }
+
+  motion.sweep(root); motion.title(shell.querySelector?.(".cm-championship-title"));
   render();
   return Object.freeze({
     render,
@@ -224,6 +247,6 @@ export function createChampionshipView({ root, source }) {
       sourceScenes: CHAMPIONSHIP_SCREEN_SOURCE_SCENES,
       running: source.getRun() !== null
     }),
-    dispose() { disposed=true;renderVersion+=1;root.replaceChildren(); }
+    dispose() { disposed=true;motion.dispose();renderVersion+=1;root.replaceChildren(); }
   });
 }

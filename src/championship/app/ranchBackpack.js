@@ -1,4 +1,5 @@
 import {starPips} from '../presentation/starEmblemArt.js';
+import { createPageMotion } from './ui/pageMotion.js';
 // Owner 2026-10-27: the bag, from the shop runtime's own frame: supplies the shop
 // sells and the partners' walks bring back (the discovery journal credits the
 // same records). No second inventory, no counts of its own.
@@ -175,7 +176,28 @@ export function createBackpackPanel({ doc = globalThis.document, getShopFrame, g
   body.dataset.tab = tab;
   const state = { tab: tab==='tonics'?'supplies':tab, detail:null, open: null, partner: partnerId, personality: null, slot: null, receipt: null, tonic: null };
 
-  function paint() {
+  // PAGE_MOTION_20261224: a tab deals its things in, an item turns its card over, a receipt lands. The bag is drawn
+  // again on every tap, so each plays only when what it shows has changed.
+  const motion = createPageMotion();
+  const seen = { tab: null, detail: null, receipt: null };
+  function moveIn() {
+    const now = { tab: state.tab, detail: state.detail, receipt: state.receipt };
+    const fresh = { tab: seen.tab !== now.tab, detail: now.detail && seen.detail !== now.detail, receipt: now.receipt && seen.receipt !== now.receipt };
+    Object.assign(seen, now);
+    if (motion.reduced || !(fresh.tab || fresh.detail || fresh.receipt)) return;
+    globalThis.requestAnimationFrame?.(() => {
+      if (fresh.tab) motion.deal(body.querySelectorAll('.cm-bag-slot'), { step: 32 });
+      if (fresh.detail) {
+        motion.turn(body.querySelectorAll('.cm-bag-details > *'));
+        motion.hop([...body.querySelectorAll('.cm-bag-slot__key')].find(key => key.dataset.bagItem === now.detail));
+      }
+      if (fresh.receipt) motion.slam(body.querySelector('.cm-backpack__receipt'));
+    });
+  }
+
+  function paint() { draw(); moveIn(); }
+
+  function draw() {
     const shopFrame = getShopFrame?.() ?? null, gacha = getGachaFrame?.() ?? null;
     const supplies = getSuppliesFrame?.() ?? null;
     const tabs=backpackTabs(shopFrame,gacha);

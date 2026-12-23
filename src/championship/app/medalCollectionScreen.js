@@ -1,3 +1,4 @@
+import { createPageMotion } from "./ui/pageMotion.js";
 import { medalTitle, titleEntry } from "./tamerTitlesPage.js";
 import { titleText } from "../text/tamerTitleText.js";
 import {weeklyTitleWhenText} from '../text/weeklyScheduleText.js';
@@ -127,5 +128,7 @@ export function createMedalCollectionView({root,titles=null,battleBadges=[],onEx
   }
   const footer=element('footer','cm-vs2-footer');const back=element('button','cm-vs2-action','返回牧場');back.type='button';back.addEventListener('click',()=>onExit?.());footer.append(back);
   shell.append(header,body,footer);root.append(shell,dialog);
-  return Object.freeze({getDiagnostics(){return {tileCount:entries.length,activePresentation:activePresentation?.getDiagnostics()??null,disposed};},dispose(){if(disposed)return;disposed=true;closeDetail();root.replaceChildren();}});
+  // PAGE_MOTION_20261224: the page opens once, so its medals are thrown in once.
+  const motion=createPageMotion();motion.sweep(root);motion.title(copy.children?.[1]);motion.deal(grid.children??[],{delay:120});
+  return Object.freeze({getDiagnostics(){return {tileCount:entries.length,activePresentation:activePresentation?.getDiagnostics()??null,disposed};},dispose(){if(disposed)return;disposed=true;motion.dispose();closeDetail();root.replaceChildren();}});
 }

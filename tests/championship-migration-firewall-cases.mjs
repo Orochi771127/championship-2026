@@ -347,10 +347,16 @@ test("one save key, one persistent writer, one Pixi bootstrap and no second tick
     'src/championship/app/ui/arcadeFx.js',
     // Owner 2026-10-27 loading walker: walk frames only while a loading bar is shown.
     'src/championship/app/ui/loadingWalker.js',
+    // Owner 2026-12-24 page motion: a number runs up to its own value once (under a second), then the frames stop.
+    'src/championship/app/ui/pageMotion.js',
     'src/championship/presentation/medals/medalThreePresentation.js',
     // Owner 2026-10-27 globe focus: one bounded 350 ms turn per choice; the globe keeps no loop.
     'src/championship/presentation/vs2/gateFocusTween.js'
   ]);
+  const pageMotion=layoutFrames.find(({file})=>relative(file).endsWith('/ui/pageMotion.js')).text;
+  assert.equal((pageMotion.match(/requestAnimationFrame\s*\(/g)??[]).length,2);
+  assert.match(pageMotion,/if \(at < 1 && !disposed\) view\.requestAnimationFrame\(step\);/);
+  assert.doesNotMatch(pageMotion,/setInterval|localStorage|Math\.random|Ticker/);
   const titleSource=layoutFrames.find(({file})=>relative(file).endsWith('/app/main.js')).text;
   const titleSchedule=titleSource.slice(titleSource.indexOf('function scheduleRanchTitlePreload()'),titleSource.indexOf('const openingPresentation='));
   assert.equal((titleSchedule.match(/requestAnimationFrame\s*\(/g)??[]).length,2);

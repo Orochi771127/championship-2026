@@ -2336,13 +2336,43 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-room__status { margin:0; font-weight:800; }
 .da-room__status[data-tone="warn"] { color:#b3261e; }
 .da-panel--online .da-room__versus { margin:10px 0; }
+/* ESPORTS_BOOTH_20261224 (Owner: 「背景可不可以變成好像那種數位電競房的感覺」): the two sides stand in dark booths with light bars, a wall of
+   screens and a grid floor. --team is the side's light; it is low until the player is ready. The beam moves in arenaRoomPanel.js. */
+.da-panel--room .da-room__card { --team:53, 201, 255; --lit:.42; position:relative; isolation:isolate; overflow:hidden; min-height:138px; padding:9px 8px 10px; color:#fff;
+  background:#0d1030; box-shadow:inset 0 0 0 2px rgba(var(--team), var(--lit)), 0 4px 0 rgba(20, 20, 31, .28); }
+.da-panel--room .da-room__card[data-who="peer"] { --team:255, 77, 94; }
+.da-panel--room .da-room__card[data-booth="lit"] { --lit:1; }
+.da-panel--room .da-room__booth { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+.da-panel--room .da-room__booth > i { position:absolute; }
+.da-panel--room .da-room__wall { inset:0 0 34%; opacity:calc(.35 + .65 * var(--lit)); background:
+  linear-gradient(rgb(var(--team)), rgb(var(--team))) 0 0 / 100% 3px no-repeat,
+  linear-gradient(90deg, rgb(var(--team)) 0 4px, transparent 4px 9px, rgba(var(--team), .55) 9px 11px, transparent 11px) 0 0 / 50% 100% no-repeat,
+  linear-gradient(270deg, rgb(var(--team)) 0 4px, transparent 4px 9px, rgba(var(--team), .55) 9px 11px, transparent 11px) 100% 0 / 50% 100% no-repeat,
+  radial-gradient(75% 90% at 50% 100%, rgba(var(--team), .6), transparent 75%),
+  repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 4px),
+  linear-gradient(#1a1650, #0d1030); }
+.da-panel--room .da-room__floor { left:-30%; right:-30%; bottom:0; height:34%; opacity:calc(.4 + .6 * var(--lit)); border-top:2px solid rgb(var(--team)); background:
+  linear-gradient(rgba(var(--team), .45), rgba(var(--team), .05)),
+  repeating-linear-gradient(90deg, rgba(var(--team), .75) 0 1px, transparent 1px 22px),
+  repeating-linear-gradient(0deg, rgba(var(--team), .6) 0 1px, transparent 1px 11px), #0a0c26; transform:perspective(120px) rotateX(38deg); transform-origin:50% 0; }
+.da-panel--room .da-room__beam { inset:0 auto 0 0; width:38%; background:linear-gradient(90deg, transparent, rgba(var(--team), .5), transparent); transform:translateX(-120%) skewX(-18deg); }
+.da-panel--room .da-room__name { padding:1px 10px; border-radius:999px; background:rgba(8, 9, 30, .72); }
+.da-panel--room .da-room__faces { gap:6px; min-height:60px; }
+.da-panel--room .da-room__face { flex-basis:78px; overflow:visible; background:radial-gradient(50% 16% at 50% 92%, rgba(var(--team), .95), rgba(var(--team), .25) 60%, transparent 72%); }
+.da-panel--room .da-room__mark { padding:1px 12px; border-radius:999px; background:rgba(8, 9, 30, .78); box-shadow:inset 0 0 0 2px rgba(var(--team), .7); }
+.da-panel--room .da-room__card[data-ready="true"] .da-room__mark { background:#3ddc84; color:#0c1f14; box-shadow:none; }
+@media (orientation:portrait) and (max-width:560px) and (min-height:700px) {
+  /* One booth above the other: the partners get the width of the page. */
+  .da-panel--room .da-room__versus { grid-template-columns:minmax(0, 1fr); gap:4px; justify-items:center; }
+  .da-panel--room .da-room__card { width:100%; }
+}
 .da-online-wait:where(:not([hidden])) { position:absolute; z-index:4; left:50%; top:calc(50% - 24px); transform:translateX(-50%); margin:0; padding:10px 18px; border:3px solid var(--ax-ink, #14141f); border-radius:14px;
   background:rgba(20, 20, 31, .88); color:#fff; font-weight:900; font-size:calc(18px * var(--text-scale-hud, 1)); white-space:nowrap; pointer-events:none; font-variant-numeric:tabular-nums; }
 @media (orientation:landscape) and (max-height:480px) {
   .da-panel--room { gap:8px; }
   .da-panel--room > .da-note { display:none; }
   .da-room__code { font-size:calc(30px * var(--text-scale-hud, 1)); }
-  .da-room__face { flex-basis:48px; } .da-room__faces { min-height:40px; } .da-room__card { padding:6px; gap:3px; }
+  .da-panel--room .da-room__face { flex-basis:48px; } .da-panel--room .da-room__faces { min-height:40px; } .da-panel--room .da-room__card { min-height:104px; padding:6px; gap:3px; }
 }
 /* 連線對戰 → 3v3 競技場 (Owner 2026-12-17): on an upright phone three keys can share the row; then each keeps its name whole
    (a break only at a space), in a size that fits six characters on a 375 screen. */
