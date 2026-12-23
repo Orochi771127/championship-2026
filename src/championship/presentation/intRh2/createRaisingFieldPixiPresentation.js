@@ -277,7 +277,7 @@ export async function mountRaisingFieldPixiPresentation({
         g=new PIXI.Graphics();g.label='awakening crest';g.eventMode='static';g.cursor='pointer';g.hitArea=new PIXI.Circle(0,0,22);
         g.on('pointertap',event=>{event.stopPropagation();startAwakening(id);});crestLayer.addChild(g);crests.set(id,g);
       }
-      const visible=entry.visibleGeometry,head=entry.root.toGlobal({x:visible?visible.x+visible.width/2:0,y:visible?visible.y:-90});
+      const visible=entry.visibleGeometry,up=(entry.visualLift??0)+(entry.hopLift??0),head=entry.root.toGlobal({x:visible?visible.x+visible.width/2:0,y:(visible?visible.y:-90)-up});
       const ready = sign.ready;
       const local = crestLayer.toLocal(head);
       g.position.set(local.x, local.y - (ready ? 16 : 12));
@@ -320,10 +320,10 @@ export async function mountRaisingFieldPixiPresentation({
         c.revealed=true;sync(source.getFrame(),{force:true});
         app.canvas?.dispatchEvent(new CustomEvent('cm-awakening',{bubbles:true,detail:{...c.result}}));
       }
-      const entry=actors.get(id),visible=entry?.visibleGeometry;
+      const entry=actors.get(id),visible=entry?.visibleGeometry,up=(entry?.visualLift??0)+(entry?.hopLift??0);
       if(entry){
-        const a=fxLayer.toLocal(entry.root.toGlobal({x:visible?visible.x:-30,y:visible?visible.y:-90}));
-        const b=fxLayer.toLocal(entry.root.toGlobal({x:visible?visible.x+visible.width:30,y:visible?visible.y+visible.height:0}));
+        const a=fxLayer.toLocal(entry.root.toGlobal({x:visible?visible.x:-30,y:(visible?visible.y:-90)-up}));
+        const b=fxLayer.toLocal(entry.root.toGlobal({x:visible?visible.x+visible.width:30,y:(visible?visible.y+visible.height:0)-up}));
         const burst=cocoon&&cocoon.crack<COCOON_RULES.taps?{phase:'COCOON',tier:c.tier,crack:cocoon.crack,crackFrame:cocoon.frame}
           :c.frame<c.wrapFrames?{phase:'WRAP',tier:c.tier,wrapFrame:c.frame,wrapFrames:c.wrapFrames}
           :{phase:'BURST',tier:c.tier,phaseFrame:c.frame-c.wrapFrames};

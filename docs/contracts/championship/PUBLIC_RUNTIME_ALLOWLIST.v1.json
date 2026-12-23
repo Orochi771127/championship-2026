@@ -157352,7 +157352,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-      "sha256": "fe2d47610c8fdab33e5a126f26e71541ec2c31c4ed80049bbf86189163896d6e"
+      "sha256": "7da4f229144918e56893e031385f0ddfe0f5f4ace72c6f5226169085610cc36c"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
@@ -157448,7 +157448,7 @@
     },
     {
       "path": "src/championship/presentation/intRh2/createRaisingFieldPixiPresentation.js",
-      "sha256": "9ebc7380b79adedf29038cf8ebe3f4c10128aaca5e6d2796e3415336cb416458"
+      "sha256": "a008badcf309466da58b1a6b315a625e97d7908a4d63d2696baa45de4c9a500f"
     },
     {
       "path": "src/championship/presentation/intRh2/ranchPixelIndicators.js",
@@ -182994,7 +182994,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaFlight.js",
-      "sha256": "d247c1be80e8aa929ac0e33e30c39dbba9e48360c197bdf1626d843cdd5fa33d"
+      "sha256": "656d83d0c763e88a26e003aa99aacef6b7fd1b22a65fedeea8496e23a5765683"
     },
     {
       "path": "src/championship/presentation/wingFlightArt.js",

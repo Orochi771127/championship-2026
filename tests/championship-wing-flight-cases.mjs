@@ -100,6 +100,25 @@ test('a paused fight holds the height, and the same fight always gives the same 
   assert.deepEqual(fly(false), fly(true));
 });
 
+test('a form without wings that appears in the air drops to its feet; a form with wings stays up; a swap starts on the ground', () => {
+  const far = { x: 400, y: 0 }, up = () => {
+    const view = createArenaFlightView({ moveKind: () => 'FAR' });
+    let time = 0, now = null;
+    while (!(now?.phase === 'FLY' && now.z > 30) && time < 20) now = view.update(body(), far, { time: time += 1 / 30 });
+    assert.ok(now.z > 30); return { view, time, z: now.z };
+  };
+  const bare = up(), held = bare.view.update(body(), far, { time: bare.time, speciesId: 'species-001', ready: false });
+  assert.equal(held.z, bare.z, 'the film stops the clock: the height is held');
+  assert.equal(held.phase, 'GROUND', 'no wing drawings on a body without wings');
+  const drop = [];
+  for (let i = 1, now = held; now && i < 30; i++) { now = bare.view.update(body(), far, { time: bare.time + i / 60, speciesId: 'species-001', ready: false }); drop.push(now?.z ?? 0); }
+  assert.ok(drop[0] > 0 && drop[0] < bare.z && drop.at(-1) === 0 && drop.length < 12, String(drop));
+  const winged = up();
+  assert.ok(winged.view.update(body(), far, { time: winged.time, speciesId: 'species-188' }).z > 20);
+  const swap = up();
+  assert.equal(swap.view.update(body(), far, { time: swap.time, speciesId: 'species-001', ready: false, seat: 1 }), null);
+});
+
 test('in 3v3 the wing beat stands in for walking and standing only; hurt, faint and moves keep their drawings', () => {
   const document = documentOf(WINGED_PARTNERS.find((w) => w.speciesIndex === 154).code);
   const play = () => createReviewedArenaPlayback(document, { flightArt: createArenaFlightArt(document) });

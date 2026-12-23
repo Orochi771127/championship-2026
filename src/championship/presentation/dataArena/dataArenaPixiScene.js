@@ -239,7 +239,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   function drawArenaStatus(key, body, view, role, qaIndex = -1) {
     const look = statusFx && body && body.hp > 0 ? (statusQa[qaIndex] || dataArenaStatusLook(body)) : null;
     if (look) {
-      const grain = view.roleHeight ?? ROLE_HEIGHT[role] ?? 80, feet = body.y - floorOffset(body.x, body.y) + view.stand.y;
+      const grain = view.roleHeight ?? ROLE_HEIGHT[role] ?? 80, feet = body.y - floorOffset(body.x, body.y) + view.stand.y - flightRise(body.id);
       // The box is the body as drawn (Owner 2026-12-12: no misplaced looks); the grain keeps the battle's ratio: one texel
       // is a fortieth of the role height over 0.35.
       // A gatekeeper is three partners tall: its ailment burns at the feet, at a partner's size, and leaves its colours alone.
@@ -276,7 +276,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   }
   /** The shell for one fighter from its burst record (relay): wrap, then scatter; a short shatter when it ends. */
   function drawArenaBurstShell(key, body, burst, role, view) {
-    const height = view.roleHeight ?? ROLE_HEIGHT[role] ?? 80, centerY = body.y - floorOffset(body.x, body.y) - height * 0.5;
+    // In the air it goes up with the body and is a little larger, for the open wings.
+    const rise = flightRise(body.id), stands = view.roleHeight ?? ROLE_HEIGHT[role] ?? 80, height = stands * (rise > 0 ? 1.2 : 1);
+    const centerY = body.y - floorOffset(body.x, body.y) - stands * 0.5 - rise;
     const shape = { x: body.x, y: centerY, width: height * 0.8, height, zIndex: body.y + 0.5, color: GACHA_BLOODLINES[burst?.bloodline]?.color ?? null };
     const since = burst && burst.startedAt !== null ? (burst.performanceAge ?? (state.time - burst.startedAt)) : Infinity, reveal = relayBurstRevealSeconds(burst);
     if (burst?.phase === 'BURST' && since < reveal) {
@@ -5279,7 +5281,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     };
     if (!bossArt && self.barrier > 0 && !paintedGuard && !(elementFx && self.contactShield)) {
       if (relayMode) {
-        const domeX = self.x + playerView.stand.x, domeY = self.y + playerView.stand.y - 24;
+        const domeX = self.x + playerView.stand.x, domeY = self.y + playerView.stand.y - 24 - flightRise(self.id);
         if (purePixelFx) drawHexDome(domeX, domeY, 42);
         else {
           g.circle(domeX, domeY, 46).fill({ color: 0x7fe9ff, alpha: 0.22 }).stroke({ color: 0xe6fbff, width: 3.5, alpha: 0.92 });
@@ -5296,13 +5298,15 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         // Marks on a fighter go where its drawn body went, as its ring and health bar do.
         const { x: aside, y: ahead } = casterView(owner.id)?.stand ?? { x: 0, y: 0 };
         const body = aside || ahead ? Object.create(owner, { x: { value: owner.x + aside }, y: { value: owner.y + ahead } }) : owner;
+        // Shields and marks over the head go up with a fighter in the air; what lies at its feet stays on the ground.
+        const rise = flightRise(owner.id);
         if (owner !== self && body.barrier > 0 && !(elementFx && body.contactShield)) {
-          if (purePixelFx) drawHexDome(body.x, body.y - 24, 42);
-          else g.circle(body.x, body.y - 24, 46).fill({ color: 0x7fe9ff, alpha: 0.22 }).stroke({ color: 0xe6fbff, width: 3.5, alpha: 0.92 });
+          if (purePixelFx) drawHexDome(body.x, body.y - 24 - rise, 42);
+          else g.circle(body.x, body.y - 24 - rise, 46).fill({ color: 0x7fe9ff, alpha: 0.22 }).stroke({ color: 0xe6fbff, width: 3.5, alpha: 0.92 });
         }
         // Counter Riposte Stance: rotating violet-gold counter blade diamond
         if ((body.counterTimer ?? 0) > 0) {
-          const cx = body.x, cy = body.y - 26, r = 44;
+          const cx = body.x, cy = body.y - 26 - rise, r = 44;
           const pts = [];
           for (let i = 0; i < 4; i++) {
             const a = elapsed * 4.5 + (i * Math.PI) / 2;
@@ -5345,7 +5349,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
         }
         if (body.encoreLock?.turns > 0) {
-          const x = Math.round(body.x), y = Math.round(body.y - floorOffset(body.x,body.y) - (casterView(body.id)?.roleHeight ?? 76) - 15);
+          const x = Math.round(body.x), y = Math.round(body.y - floorOffset(body.x,body.y) - (casterView(body.id)?.roleHeight ?? 76) - 15 - rise);
           // A clockwise repeat arrow and one light for each compulsory performance.
           conditionMarks.rect(x-8,y-7,13,3).rect(x+4,y-4,3,6).rect(x-7,y+2,14,3)
             .rect(x-9,y,3,3).rect(x-7,y-2,3,3).fill(0xffda6e);
@@ -5353,7 +5357,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         }
         if (body.tauntTurns > 0) {
           const g = conditionMarks;
-          const x = body.x + 36, y = body.y - floorOffset(body.x, body.y) - (casterView(body.id)?.roleHeight ?? 76) - 24;
+          const x = body.x + 36, y = body.y - floorOffset(body.x, body.y) - (casterView(body.id)?.roleHeight ?? 76) - 24 - rise;
           const size = 15 + 4 * Math.sin(elapsed * 8);
           for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
             for (const [width, color] of [[10, 0x652031], [7, 0xffeddd], [5, 0xe32e43]]) {
@@ -5365,7 +5369,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         }
         const muteLeft = body.silencedUntil - state.time;
         if (muteLeft > 0 && muteLeft < 1.12) {
-          const x = body.x + 20, y = body.y - (casterView(body.id)?.roleHeight ?? 76) - 7;
+          const x = body.x + 20, y = body.y - (casterView(body.id)?.roleHeight ?? 76) - 7 - rise;
           const alpha = Math.min(1, muteLeft / 0.16);
           g.poly([x-12,y-4,x-7,y-4,x+1,y-10,x+1,y+10,x-7,y+4,x-12,y+4])
             .fill({color:0xf7f0ec,alpha}).stroke({color:0x513c4e,width:2,alpha});
@@ -5373,7 +5377,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             .stroke({color:0xd83441,width:3,alpha});
         }
         if (body.pbVenom && body.poison > 0) {
-          const top = body.y - (casterView(body.id)?.roleHeight ?? 62);
+          const top = body.y - (casterView(body.id)?.roleHeight ?? 62) - rise;
           for (let j=0; j<2; j++) {
             const t = ((state.time-body.pbVenom.since)*1.7+j*0.5)%1;
             const x = Math.round(body.x + (j?6:-4) + 4*Math.sin(t*5));
@@ -5384,7 +5388,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           }
         }
         if (body.specialAttackStage > 0) {
-          const top = body.y - (casterView(body.id)?.roleHeight ?? 76);
+          const top = body.y - (casterView(body.id)?.roleHeight ?? 76) - rise;
           const pulse = Math.sin(elapsed * 7) * 2;
           g.poly([body.x-7,top+3,body.x-8,top-7,body.x-3,top-3,body.x+1,top-15-pulse,
             body.x+4,top-5,body.x+9,top-9,body.x+6,top+2]).fill({color:0x68267c,alpha:0.88});

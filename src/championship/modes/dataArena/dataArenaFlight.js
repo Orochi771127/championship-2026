@@ -135,19 +135,27 @@ export function stepArenaFlight(flight, dt, time, { wants = flight.wants, down =
  * drawn, which during a burst film is not yet the one that fights.
  */
 export function createArenaFlightView({ moveKind }) {
-  let flight = null, shown = null, last = null, slot = null;
+  let flight = null, shown = null, last = null, slot = null, settle = 0;
   return Object.freeze({
     get state() { return flight; },
-    reset() { flight = null; shown = last = slot = null; },
+    reset() { flight = null; shown = last = slot = null; settle = 0; },
     update(body, foe, { time, speciesId = body.speciesId, byHand = false, seat = 0, ready = true, fighting = true, hold = false }) {
       if (shown !== speciesId || slot !== seat) {
         // A partner that comes in starts on its feet. A burst form that opens in the air keeps the height if it has wings.
         const before = slot === seat ? flight : null;
         flight = createArenaFlight(speciesId);
         if (flight && before?.z > 0) Object.assign(flight, { phase: before.phase, t: before.t, from: before.from, energy: before.energy, wants: before.wants, z: Math.min(before.z, flight.style.height) });
+        // A form without wings that appears up there drops to its feet instead of jumping there.
+        settle = flight ? 0 : before?.z ?? (slot === seat ? settle : 0);
         shown = speciesId; slot = seat;
       }
-      if (!flight || !ready) { last = time; return null; }
+      if (!flight || !ready) {
+        if (flight?.z > 0) { settle = flight.z; flight = createArenaFlight(speciesId); }
+        const passed = last === null ? 0 : time - last; last = time;
+        settle = passed < 0 || passed > 1.5 ? 0 : Math.max(0, settle - FLIGHT_RULES.fallSpeed * passed);
+        return settle > 0 ? { phase: 'GROUND', t: 0, z: settle, told: null } : null;
+      }
+      settle = 0;
       // The fight's own clock: a film or a pause holds the wings' height too. A long gap means it was not on the field.
       let left = last === null ? 0 : time - last; last = time;
       if (left < 0 || left > 1.5) { flight = createArenaFlight(speciesId); left = 0; }
