@@ -451,8 +451,8 @@ export function createStoryVnStage({
       actor.wrap.dataset.art = "motion";
     } else {
       portraitBody(actor);
-      // A tap can beat a cold first fetch. Only restore the same live actor.
-      if ((actor.key === "partner" || actor.key === "groveRival") && actor.species != null) {
+      // A tap can beat a cold first fetch. Restore any live species actor instead of leaving a dark standin bean.
+      if (actor.species != null) {
         request(actor.species).then(ready => {
           if (!ready || disposed || actors.get(actor.key) !== actor || actor.sprite) return;
           buildBody(actor, ready).then(() => {
@@ -694,13 +694,14 @@ export function createStoryVnStage({
     cam(to, who, ms) { return camera.set(to, who, ms); },
     weather: atmosphere.weather, light: atmosphere.light, crowd: atmosphere.crowd,
     picture(beat, species) {
-      if (beat.who === "partner") return false;
-      const portrait = beat.type !== "cutin" ? null : beat.who === "aichan"
-        ? guidePortrait(actors.get("aichan")?.spec.form)
-        : actors.get(beat.who)?.spec.portrait;
+      // The player's own partner is always the moving figure, never a drawn picture (Owner 2026-12-21).
+      const portrait = beat.type !== "cutin" || beat.who === "partner" ? null
+        : beat.who === "aichan" ? guidePortrait(actors.get("aichan")?.spec.form)
+        : actors.get(beat.who)?.spec.portrait
+          ?? (species != null ? (expressionOf(species, beat.mood) ?? expressionOf(species, "angry") ?? expressionOf(species, "shock") ?? expressionOf(species, "serious") ?? expressionOf(species, "happy")) : null);
       const src = Object.hasOwn(stills, beat.id) ? stills[beat.id] : STORY_VN_STILLS[beat.id]?.file;
-      if (beat.type === "cutin" && !portrait?.src) return false;
-      return atmosphere.picture({ ...beat, portrait, src });
+      if (beat.type === "cutin" && !portrait?.src && species == null) return false;
+      return atmosphere.picture({ ...beat, portrait, species, src });
     },
     clearPicture: atmosphere.clear, pictureReady: atmosphere.pictureReady, newLine: props.newLine,
     strike: blows.strike, nameEvent: names.name,

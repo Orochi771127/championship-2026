@@ -43,11 +43,16 @@ const branches = [
   { id: "side3", branchOf: "chapter8", vnChapterId: "vn2-s1", theme: "sea" },
   { id: "side4", branchOf: "chapter9", vnChapterId: "vn2-s2", theme: "track" }
 ];
+const BOSS_STAGE_BY_CHAPTER = Object.freeze({
+  chapter2: "1-6", chapter4: "2-6", chapter7: "3-6",
+  chapter11: "4-6", chapter13: "5-6", chapter19: "6-6"
+});
 const lane = [...opening, ...MAIN_LINE_CHAPTERS.flatMap(({ id, number, play, zone }) => [
   { id, number, kind: "chapter", chapterId: play.chapterId ?? null, vnChapterId: play.vnChapterId ?? null,
+    bossStage: BOSS_STAGE_BY_CHAPTER[id] ?? null,
     seenKey: number === 1 ? "storyRiftChapter1Seen" : null, theme: ["ranch", "track", "core", "sea", "oasis", "void"][zone - 1] },
-  ...branches.filter(side => side.branchOf === id).map(side => ({ ...side, kind: "side", number: 0, chapterId: null, seenKey: null }))
-]), { id: "union", chapterId: null, vnChapterId: "vn3-hub", kind: "hub", number: 0, seenKey: null, theme: "ranch" }];
+  ...branches.filter(side => side.branchOf === id).map(side => ({ ...side, kind: "side", number: 0, chapterId: null, bossStage: null, seenKey: null }))
+]), { id: "union", chapterId: null, vnChapterId: "vn3-hub", bossStage: null, kind: "hub", number: 0, seenKey: null, theme: "ranch" }];
 
 export const STORY_RIFT_MAP_NODES = freezeDeep(lane.map((node, index) => ({
   ...node, x: node.kind === "side" ? (index % 2 ? 84 : 16) : (index % 2 ? 70 : 30),
@@ -64,6 +69,7 @@ export const STORY_RIFT_MAP_COPY = withHans(freezeDeep({
     "MAP_CLOSE_JOURNEY": "返回征途",
     "MAP_PLAY": "展開章節",
     "MAP_REPLAY": "重溫章節",
+    "MAP_BOSS_REPLAY": "重溫首領劇情（{stage} {boss}）",
     "MAP_LOCKED_ACTION": "訊號未接通",
     "MAP_STATUS_CURRENT": "進行中",
     "MAP_STATUS_SEEN": "已觀測",
@@ -107,6 +113,7 @@ export const STORY_RIFT_MAP_COPY = withHans(freezeDeep({
     "MAP_CLOSE_JOURNEY": "Back to the Journey",
     "MAP_PLAY": "Play chapter",
     "MAP_REPLAY": "Replay chapter",
+    "MAP_BOSS_REPLAY": "Replay boss story ({stage} {boss})",
     "MAP_LOCKED_ACTION": "No signal yet",
     "MAP_STATUS_CURRENT": "In progress",
     "MAP_STATUS_SEEN": "Observed",
@@ -150,6 +157,7 @@ export const STORY_RIFT_MAP_COPY = withHans(freezeDeep({
     "MAP_CLOSE_JOURNEY": "遠征に戻る",
     "MAP_PLAY": "観測を始める",
     "MAP_REPLAY": "もう一度観測する",
+    "MAP_BOSS_REPLAY": "ボス戦ストーリーを再生（{stage} {boss}）",
     "MAP_LOCKED_ACTION": "信号未接続",
     "MAP_STATUS_CURRENT": "進行中",
     "MAP_STATUS_SEEN": "観測済み",
@@ -193,6 +201,7 @@ export const STORY_RIFT_MAP_COPY = withHans(freezeDeep({
     "MAP_CLOSE_JOURNEY": "กลับไปหน้าการเดินทาง",
     "MAP_PLAY": "เริ่มบทนี้",
     "MAP_REPLAY": "ดูบทนี้อีกครั้ง",
+    "MAP_BOSS_REPLAY": "ดูเนื้อเรื่องบอสอีกครั้ง ({stage} {boss})",
     "MAP_LOCKED_ACTION": "ยังไม่มีสัญญาณ",
     "MAP_STATUS_CURRENT": "กำลังดำเนินอยู่",
     "MAP_STATUS_SEEN": "ดูแล้ว",
@@ -236,6 +245,7 @@ export const STORY_RIFT_MAP_COPY = withHans(freezeDeep({
     "MAP_CLOSE_JOURNEY": "Về Hành trình",
     "MAP_PLAY": "Mở chương",
     "MAP_REPLAY": "Xem lại chương",
+    "MAP_BOSS_REPLAY": "Xem lại cốt truyện trùm ({stage} {boss})",
     "MAP_LOCKED_ACTION": "Chưa có tín hiệu",
     "MAP_STATUS_CURRENT": "Đang diễn ra",
     "MAP_STATUS_SEEN": "Đã quan sát",

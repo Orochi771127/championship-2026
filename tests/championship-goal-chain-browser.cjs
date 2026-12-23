@@ -133,25 +133,26 @@ const server=http.createServer((req,res)=>{
       if(tap===1){await waitLine(l=>l.count==='1/3','the first tap');await shot('00-egg');}
       await sleep(700);
     }
-    const first=await waitLine(l=>l.goal==='FIRST_BATTLE','the first goal');
-    assert.deepEqual([first.state,first.text,first.key],['open','征途 1-1 過關','前往']);
+    const first=await waitLine(l=>l.goal==='STORY_ONE','the first goal');
+    assert.deepEqual([first.state,first.text,first.key],['open','讀完故事第 1 章','前往']);
     assert.deepEqual(await page.evaluate(()=>globalThis.__championshipGoalsQa.locks()),
-      ['SHOP','GACHA','CAGE_LAYOUT','LAND','STORY','ARENA','TALENTS','SKILL_CARDS','HUNT_MAP_2','WORLD_MAP','CHAMPIONSHIP','SCHEDULE']);
+      ['SHOP','GACHA','CAGE_LAYOUT','LAND','ARENA','TALENTS','SKILL_CARDS','HUNT_MAP_2','WORLD_MAP','CHAMPIONSHIP','SCHEDULE']);
 
     // ---- 1. A held key: padlock, the goal in a toast, and the ranch stays -------------------------
     let key=await shopKey();
-    assert.ok((await shopLock()).includes('CATCH_TWO'),'the Shop key wears the padlock of its goal');
+    assert.ok((await shopLock()).includes('FIRST_BATTLE'),'the Shop key wears the padlock of its goal');
     assert.ok(await page.evaluate(()=>Boolean(document.querySelector('.cm-toolbar [data-first-step-lock] > .cm-goal-lock'))),'the padlock is drawn');
     await shot('01-locked');
     await tapAt(key.x,key.y);
-    facts.lockedToast=(await waitToast('抓到 2 隻拍檔')).at(-1);
+    facts.lockedToast=(await waitToast('征途 1-1 過關')).at(-1);
     await sleep(600);
     assert.equal(await screen(),'RAISING_HOME','a held key opens nothing');
 
-    // ---- Seed: the first battle won and two partners caught ---------------------------------------
+    // ---- Seed: story chapter 1 read and the first battle won --------------------------------------
     const seeded=await save();
     assert.ok(seeded?.progression?.firstSteps,'the declined game was saved with its goal chain');
-    seeded.progression.firstSteps={...seeded.progression.firstSteps,counts:{...seeded.progression.firstSteps.counts,catch:2}};
+    const gacha=seeded.progression.cyberGacha??{version:1,claimed:[]};
+    seeded.progression.cyberGacha={...gacha,claimed:[...(gacha.claimed??[]),'story:chapter1-first-rift']};
     const journey=seeded.progression.journey??{version:1};
     seeded.progression.journey={...journey,version:1,campaign:{...(journey.campaign??{}),stars:{...(journey.campaign?.stars??{}),'1-1':3}}};
     await page.evaluate(({KEY,text})=>localStorage.setItem(KEY,text),{KEY,text:JSON.stringify(seeded)});
@@ -166,7 +167,7 @@ const server=http.createServer((req,res)=>{
     await waitHome();
 
     // ---- 2. 領取: the first goal pays its Bits ---------------------------------------------------
-    const met=await waitLine(l=>l.goal==='FIRST_BATTLE'&&l.state==='met','the first goal met');
+    const met=await waitLine(l=>l.goal==='STORY_ONE'&&l.state==='met','the first goal met');
     assert.deepEqual([met.key,met.reward,met.count],['領取','Bits +300',null]);
     const claimKey=await find('.int-rh2-goal__go');
     assert.ok(claimKey&&claimKey.h>=44,`the claim key is finger-sized (${claimKey?.h})`);
@@ -174,8 +175,8 @@ const server=http.createServer((req,res)=>{
     await shot('02-claim-ready');
     const bitsBefore=(await save()).shop.bits;
     await tapAt(claimKey.x,claimKey.y);
-    const second=await waitLine(l=>l.goal==='CATCH_TWO','the second goal');
-    assert.deepEqual([second.state,second.key,second.reward],['met','領取','Bits +500']);
+    const second=await waitLine(l=>l.goal==='FIRST_BATTLE','the second goal');
+    assert.deepEqual([second.state,second.key,second.reward],['met','領取','Bits +300']);
     let now=await save();
     assert.equal(now.progression.firstSteps.index,1);
     assert.equal(now.shop.bits,bitsBefore+300,'300 Bits, already in the save');
@@ -199,8 +200,8 @@ const server=http.createServer((req,res)=>{
     assert.ok((await shopLock()).every(lock=>lock===null),'the padlock came off the Shop key');
     now=await save();
     assert.equal(now.progression.firstSteps.index,2);
-    assert.equal(now.shop.bits,bitsBefore+800,'300 + 500 Bits');
-    const third=await waitLine(l=>l.goal==='JOURNEY_1_3','the third goal');
+    assert.equal(now.shop.bits,bitsBefore+600,'300 + 300 Bits');
+    const third=await waitLine(l=>l.goal==='CATCH_TWO','the third goal');
     assert.deepEqual([third.state,third.key],['open','前往']);
     await shot('05-next-goal');
 
@@ -210,10 +211,10 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(()=>document.getElementById('cm-root')?.dataset.activeScreen==='SHOP',null,{timeout:30000});
     const tab=await (async()=>{for(const end=Date.now()+15000;Date.now()<end;){const at=await find('.cm-vs2-shop__tab[data-category="PLUGINS"]');if(at)return at;await sleep(200);}return null;})();
     assert.ok(tab,'the gachapon tab is in the Shop');
-    assert.equal(await page.evaluate(()=>document.querySelector('.cm-vs2-shop__tab[data-category="PLUGINS"]').dataset.firstStepLock??null),'JOURNEY_1_3');
+    assert.equal(await page.evaluate(()=>document.querySelector('.cm-vs2-shop__tab[data-category="PLUGINS"]').dataset.firstStepLock??null),'CATCH_TWO');
     await shot('06-shop');
     await tapAt(tab.x,tab.y);
-    facts.gachaToast=(await waitToast('征途 1-3 過關')).at(-1);
+    facts.gachaToast=(await waitToast('抓到 2 隻拍檔')).at(-1);
     assert.equal(await page.evaluate(()=>document.querySelector('[data-gacha="open"]')),null,'the gachapon stays shut');
   }catch(error){failure=error;try{await shot('failure');}catch{}}
   finally{await browser.close();server.close();}

@@ -118,8 +118,8 @@ import { storyRiftMapText } from '../data/storyRiftMap.js';
 import { createStoryVnDirector } from '../presentation/story/storyVnDirector.js';
 import { playStoryVnCue } from '../presentation/story/storyVnAudio.js';
 import { storyVnText } from '../text/storyVnText.js';
-import { storyStageText } from '../text/storyStageText.js';
-import { mainLineState, mainLineNeeds, storyActorOf, storySceneFade } from '../data/storyMainLine.js';
+import { storyStageText, mainLineChapterText } from '../text/storyStageText.js';
+import { mainLineState, mainLineStep, mainLineNeeds, storyActorOf, storySceneFade } from '../data/storyMainLine.js';
 import { createStoryStageRun, storyStageScene, storyStageSequence } from '../data/storyStages.js';
 import { STORY_VN_CHAPTERS, storyVnBoardRows, storyVnChapterStates, storyVnRewardKey } from '../data/storyVnCampaign.js';
 import { mountAmbience } from './ui/ambienceLayer.js';
@@ -1482,8 +1482,8 @@ async function mountRaisingHome() {
     getGlanceAction: () => app.getRanchGlanceAction?.() ?? null,
     // FIRST_HINTS_20261212 GROWTH: the row itself is the hint the first time a partner can grow.
     markGlanceFirst: () => { const first = app.markFirstHintShown?.('GROWTH') === true; if (first) autosave.request(); return first; },
-    // FIRST_STEPS_20261211: the new player's goal line and the key that goes where the goal is done.
-    getFirstStep: () => app.getFirstSteps?.() ?? null,
+    // FIRST_STEPS_20261211 / STORY_TIMELINE_20261223: the goal line (onboarding goals, then post-onboarding main-line compass).
+    getFirstStep: () => ranchGoalFrame(),
     openFirstStep: (goal) => openFirstStep(goal),
     claimFirstStep: (goal, element) => claimFirstStepFromLine(goal, element),
     takeGoalWelcome: () => takeGoalWelcome(),
@@ -2473,20 +2473,53 @@ async function playFromJourney({ chapterId, zone, map }) {
   if (!result || (result.outcome === 'refused' && result.reason !== 'NO_PARTNER') || result.outcome === 'busy') requestArcadeFx(document.body, 'denied', storyRiftMapText('MAP_REFUSED', getLocale()));
   back();
 }
-// FIRST_STEPS_20261211: the goal line's key. The first battle opens the Journey on zone 1 with its challenge key
-// brought on screen (it sits under the map on a phone); a hunting goal opens the gates like the Go menu does.
-// GOAL_CHAIN_20261211: the later goals open their own place; training happens on the ranch itself, so its key
-// says how in one line.
+// FIRST_STEPS_20261211 / STORY_TIMELINE_20261223: the goal line's frame & key.
+// Onboarding goals run in chronological story order (Chapter 1 -> 1-1 -> ... -> 1-6 -> Chapter 2 -> Zone 2 -> Title).
+// Once all onboarding goals are claimed, a lightweight main-line compass continues guiding Zones 3-6 & Chapters 3-19.
 const JOURNEY_GOAL_ZONE = Object.freeze({ FIRST_BATTLE: 1, JOURNEY_1_3: 1, ZONE_ONE: 1, ZONE_TWO: 2 });
+function ranchGoalFrame() {
+  // Chapter 1 may be known only from this device's flag (a second new game): the claim below reads the same fact.
+  const goal = app.getFirstSteps?.({ chapter1Seen: storyChapterOneSeen() }) ?? null;
+  if (goal) return goal;
+  if (!app.isFirstStepsCompleted?.()) return null;
+  const next = mainLineNow().next;
+  if (!next) return null;
+  if (next.kind === 'chapter') {
+    const words = mainLineChapterText(next, getLocale());
+    return Object.freeze({
+      id: 'MAIN_LINE', go: 'STORY_CHAPTER', zone: next.zone,
+      chapterId: next.play.vnChapterId ?? next.play.chapterId, chapterNumber: next.number,
+      label: uiText('FIRST_STEPS_MAIN_CHAPTER', { n: next.number, title: words.title }),
+      count: 0, target: 1, met: false, bits: 0, unlocks: Object.freeze([])
+    });
+  }
+  return Object.freeze({
+    id: 'MAIN_LINE', go: 'JOURNEY', zone: next.zone, stage: next.stage,
+    label: uiText('FIRST_STEPS_MAIN_STAGE', { stage: next.id }),
+    count: 0, target: 1, met: false, bits: 0, unlocks: Object.freeze([])
+  });
+}
 function openFirstStep(goal) {
   if (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME || app.hasRaisingPresentation()) return;
   if (goal?.go === 'JOURNEY') {
-    const zone = JOURNEY_GOAL_ZONE[goal.id] ?? null;
-    pendingJourney = Object.freeze({ tab: 'ZONES', ...(zone ? { zone } : {}), ...(goal.id === 'FIRST_BATTLE' ? { coach: 'challenge' } : {}) });
+    const requestedZone = goal.zone ?? JOURNEY_GOAL_ZONE[goal.id] ?? null;
+    const line = mainLineNow();
+    // If an unread chapter blocks this zone (e.g. Chapter 1 before 1-1, or Chapter 2 before Zone 2),
+    // open Journey on that chapter's zone so the top "read next chapter" banner is immediately visible.
+    const nextChapter = line.next?.kind === 'chapter' ? line.next : null;
+    const zone = nextChapter && requestedZone && nextChapter.zone <= requestedZone ? nextChapter.zone : requestedZone;
+    const coachChallenge = goal.id === 'FIRST_BATTLE' && mainLineStep(line, '1-1')?.open === true;
+    pendingJourney = Object.freeze({ tab: 'ZONES', ...(zone ? { zone } : {}), ...(coachChallenge ? { coach: 'challenge' } : {}) });
     app.openBattle();
   }
   else if (goal?.go === 'HUNT') expeditionSource?.intents.openGate();
-  else if (goal?.go === 'STORY') void openStoryMap({ source: 'goal' });
+  else if (goal?.go === 'STORY') {
+    const focusChapter = goal.id === 'STORY_TWO' ? 'vn1-c1' : STORY_FIRST_CHAPTER_ID;
+    void openStoryMap({ source: 'goal', chapterId: focusChapter });
+  }
+  else if (goal?.go === 'STORY_CHAPTER') {
+    void openStoryMap({ source: 'goal', chapterId: goal.chapterId ?? STORY_FIRST_CHAPTER_ID });
+  }
   else if (goal?.go === 'TITLE') app.openBattle();
   else if (goal?.go === 'TRAIN') requestArcadeFx(document.body, 'notice', uiText('FIRST_STEPS_TRAIN_HOW'));
 }
@@ -2542,7 +2575,7 @@ const TOOLBAR_ENTRY_FEATURE = Object.freeze({ shop: 'SHOP', schedule: 'SCHEDULE'
 const FEATURE_TOOLBAR_ENTRY = Object.freeze({ SHOP: 'shop', GACHA: 'shop', CAGE_LAYOUT: 'cageEdit', LAND: 'cageEdit', STORY: 'story', ARENA: 'battle',
   TALENTS: 'tamer', SKILL_CARDS: 'battle', HUNT_MAP_2: 'hunt', WORLD_MAP: 'battle', CHAMPIONSHIP: 'battle', SCHEDULE: 'schedule' });
 function claimFirstStepFromLine(goal, element) {
-  const receipt = app.claimFirstStep?.() ?? null;
+  const receipt = app.claimFirstStep?.({ chapter1Seen: storyChapterOneSeen() }) ?? null;
   if (!receipt?.ok) { if (receipt?.reason && receipt.reason !== 'NOT_MET') requestArcadeFx(element, 'denied'); return; }
   if (receipt.bits > 0) requestArcadeFx(element, 'purchase', uiText('FIRST_STEPS_REWARD', { n: receipt.bits }));
   refreshStatusBar();
@@ -4320,7 +4353,30 @@ async function playStoryChapter(chapterId = STORY_FIRST_CHAPTER_ID, { source = '
 let storyMap = null;
 function storyNodeSeen(node) {
   if (node.seenWith === 'opening') return true;
+  if (node.chapterId === STORY_FIRST_CHAPTER_ID) return storyChapterOneSeen();
   return Boolean(node.seenKey) && settings.store.get()[node.seenKey] === true;
+}
+function stageClearedInSave(stageId) {
+  if (!stageId) return false;
+  try {
+    const [z, s] = stageId.split('-').map(Number);
+    return (app.getCampaignFrame().zones[z - 1]?.stages[s - 1]?.stars ?? 0) > 0;
+  } catch { return false; }
+}
+async function replayBossStoryFromMap(stageId) {
+  const partner = storyPartner(view?.storyStage?.getFrame?.() ?? null);
+  if (!partner) return refuseForEgg(stageId);
+  const cast = {
+    tamer: app.getOpeningState()?.trainerName ?? '',
+    partner: partner.name,
+    partnerSpecies: speciesIndexOf(partner.resident.speciesId),
+    creatureId: partner.resident.creatureId
+  };
+  const [z, s] = stageId.split('-').map(Number);
+  const title = journeyText('stage.title', { zone: z, stage: s, name: journeyText(`zone.${z}`) });
+  // Two scenes, as around the real fight: the name fade and the 6-6 rescue depend on which side of the win they are.
+  const opening = await playZoneScenes(stageId, title, ['before', 'entrance'], cast, { musicGoesOn: true });
+  return opening.outcome === 'completed' ? playZoneScenes(stageId, title, ['defeat', 'after'], cast) : opening;
 }
 async function openStoryMap({ chapterId = null, source = 'menu', onClosed = null } = {}) {
   if (storyRun || storyMap?.isBusy) return false;
@@ -4337,12 +4393,14 @@ async function openStoryMap({ chapterId = null, source = 'menu', onClosed = null
   storyMap?.dispose();
   storyMap = createStoryChapterMap({ locale: getLocale(), reducedMotion: prefersReducedMotion(), isSeen: storyNodeSeen,
     vnStateOf: node => storyVnStates().find(state => state.id === node.vnChapterId)?.state ?? 'locked',
+    stageWon: stageClearedInSave,
     unlockNote: node => { const row = storyVnStates().find(state => state.id === node.vnChapterId); return row?.lock === 'stage' ? storyStageText('LINE_NEED_STAGE', getLocale(), { stage: row.stage }) : row?.previous ? journeyText('chapter.needPrev', { n: row.previous }) : null; },
     castPortrait: species => Number.isSafeInteger(species) ? { species } : null,
     partner: { name: partner?.name ?? '', portrait: partner?.portrait ?? null },
     guideForm: resolveGuideAppearance(settings.store.get().guideAppearance),
     closeKey: source === 'journey' ? 'MAP_CLOSE_JOURNEY' : 'MAP_CLOSE',
     onPlay: (next, node) => node?.vnChapterId === 'vn3-hub' ? openUnionHub({ source: 'map' }) : node?.vnChapterId ? playVnChapter(node.vnChapterId, { source: 'map' }) : playStoryChapter(next, { source: 'map' }),
+    onReplayBoss: (stageId) => replayBossStoryFromMap(stageId),
     onClose: () => {
       recoveryDiagnostics.record('STORY', { source, stage: 'map-closed' });
       if (app) recordSessionScreenMounted(app.getScreen());
@@ -4375,10 +4433,12 @@ function storyTheaterOptions() {
 }
 
 // Zone performances share the chapter theatre and its clock.
-async function playZoneScenes(stageId, title, parts, params) {
+/** `musicGoesOn`: another scene follows at once, so a finished scene leaves its music playing for it. */
+async function playZoneScenes(stageId, title, parts, params, { musicGoesOn = false } = {}) {
   if (refusedByLostStage()) return { outcome: 'aborted' };
   const layer = document.querySelector('.da-root, .cm-journey');
   const wasInert = layer?.inert;
+  let followed = false;
   if (layer) layer.inert = true;
   clockDriver?.setActive(false);
   try {
@@ -4389,10 +4449,11 @@ async function playZoneScenes(stageId, title, parts, params) {
       // that stage, without adding a second introduction on retries.
       beats: storyStageSequence(stageId, parts).concat(
         part === 'before' && parts.length === 1 ? storyStageScene(stageId, 'entrance') ?? [] : []),
-      afterIndex: parts.length > 1 ? storyStageScene(stageId, part).length : null,
+      afterIndex: parts.indexOf('after') > 0 ? parts.slice(0, parts.indexOf('after')).flatMap(name => storyStageScene(stageId, name)).length : null,
       afterFade: storySceneFade(stageId, 'after') };
     const result = await director.playScene(scene, { ...params, nameFade: storySceneFade(stageId, part) });
     if (result.outcome === 'invalid') console.warn('Invalid stage scene', scene.id, result.problems);
+    followed = musicGoesOn && result.outcome === 'completed';
     return result;
   } catch (error) {
     console.warn('Journey scene unavailable', stageId, error);
@@ -4400,7 +4461,7 @@ async function playZoneScenes(stageId, title, parts, params) {
   } finally {
     vnRun = null;
     if (layer) layer.inert = wasInert;
-    if (storyScored) { storyScored = false; syncMusic(); }
+    if (storyScored && !followed) { storyScored = false; syncMusic(); }
     if (!dataArenaSession) clockDriver?.setActive(!root.hidden);
   }
 }

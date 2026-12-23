@@ -31,8 +31,8 @@ const COUNT_LIMIT = 9999;
 // story: story chapters played to their end or skipped. title: title matches entered.
 const COUNT_KEYS = Object.freeze(["catch", "train", "story", "title"]);
 
-/** Every mode a goal can hold shut. Anything not named here is open from the start. */
-export const FIRST_STEP_FEATURES = Object.freeze(["SHOP", "GACHA", "CAGE_LAYOUT", "LAND", "STORY", "ARENA",
+/** Every mode a goal can hold shut. Anything not named here (including JOURNEY and STORY) is open from the start. */
+export const FIRST_STEP_FEATURES = Object.freeze(["SHOP", "GACHA", "CAGE_LAYOUT", "LAND", "ARENA",
   "TALENTS", "SKILL_CARDS", "HUNT_MAP_2", "WORLD_MAP", "CHAMPIONSHIP", "SCHEDULE"]);
 
 /** The modes whose first visit shows three picture cards, in the order a new player reaches them. */
@@ -49,13 +49,16 @@ const level = (facts) => (Number.isSafeInteger(facts?.tamerLevel) && facts.tamer
  * `bits` is paid once, on the claim; `unlocks` are the modes the claim opens.
  */
 export const FIRST_STEP_GOALS = Object.freeze([
-  { id: "FIRST_BATTLE", target: 1, go: "JOURNEY", read: (state, facts) => cleared(facts, 1, 1), bits: 300, unlocks: [] },
-  { id: "CATCH_TWO", target: 2, go: "HUNT", read: (state) => state.counts.catch, bits: 500, unlocks: ["SHOP"] },
-  { id: "JOURNEY_1_3", target: 1, go: "JOURNEY", read: (state, facts) => cleared(facts, 1, 3), bits: 500, unlocks: ["GACHA"] },
-  { id: "TRAIN_THREE", target: 3, go: "TRAIN", read: (state) => state.counts.train, bits: 800, unlocks: ["CAGE_LAYOUT", "LAND"] },
-  { id: "ZONE_ONE", target: CAMPAIGN_STAGES, go: "JOURNEY", read: (state, facts) => zoneCleared(facts, 1), bits: 1000, unlocks: ["STORY"] },
-  { id: "STORY_ONE", target: 1, go: "STORY", read: (state, facts) => (state.counts.story > 0 || facts?.storyRead ? 1 : 0), bits: 1000, unlocks: ["ARENA"] },
-  { id: "TAMER_FIVE", target: 5, go: "JOURNEY", read: (state, facts) => level(facts), bits: 1500, unlocks: ["TALENTS", "SKILL_CARDS", "HUNT_MAP_2"] },
+  // STORY_TIMELINE_20261223: Story & Rift Star Map are open from the start. A new player watches Chapter 1
+  // (registering & receiving the name tag) BEFORE entering 1-1, and reads Chapter 2 immediately after 1-6.
+  { id: "STORY_ONE", target: 1, go: "STORY", read: (state, facts) => (state.counts.story > 0 || facts?.chapter1Seen || facts?.storyRead ? 1 : 0), bits: 300, unlocks: [] },
+  { id: "FIRST_BATTLE", target: 1, go: "JOURNEY", read: (state, facts) => cleared(facts, 1, 1), bits: 300, unlocks: ["SHOP"] },
+  { id: "CATCH_TWO", target: 2, go: "HUNT", read: (state) => state.counts.catch, bits: 500, unlocks: ["GACHA"] },
+  { id: "JOURNEY_1_3", target: 1, go: "JOURNEY", read: (state, facts) => cleared(facts, 1, 3), bits: 500, unlocks: ["CAGE_LAYOUT"] },
+  { id: "TRAIN_THREE", target: 3, go: "TRAIN", read: (state) => state.counts.train, bits: 800, unlocks: ["LAND"] },
+  { id: "ZONE_ONE", target: CAMPAIGN_STAGES, go: "JOURNEY", read: (state, facts) => zoneCleared(facts, 1), bits: 1000, unlocks: ["ARENA"] },
+  { id: "STORY_TWO", target: 1, go: "STORY", read: (state, facts) => (facts?.chapter2Seen || state.counts.story >= 2 ? 1 : 0), bits: 1000, unlocks: ["TALENTS"] },
+  { id: "TAMER_FIVE", target: 5, go: "JOURNEY", read: (state, facts) => level(facts), bits: 1500, unlocks: ["SKILL_CARDS", "HUNT_MAP_2"] },
   { id: "ZONE_TWO", target: CAMPAIGN_STAGES, go: "JOURNEY", read: (state, facts) => zoneCleared(facts, 2), bits: 1500, unlocks: ["WORLD_MAP"] },
   // Last on purpose: a new tamer's title matches open by the real clock (weeklyTitleSchedule.js, daytime slots),
   // so a goal that waits for one must not stand in front of another mode.
@@ -138,7 +141,9 @@ export function eggStepFrame(frame, actors = []) {
   if (!frame || frame.met || !Array.isArray(actors) || actors.length === 0) return frame;
   if (actors.some((actor) => !Number.isInteger(actor?.speciesIndex) || actor.speciesIndex >= 8)) return frame;
   const taps = Math.max(...actors.map((actor) => (actor.eggPhase === 1 ? EGG_TAPS : count(actor.eggTouches))));
-  return Object.freeze({ ...frame, id: "HATCH_EGG", go: "EGG", count: Math.min(taps, EGG_TAPS), target: EGG_TAPS,
+  // The main-line compass brings its own words; the egg's line has none, so its own text shows.
+  const { label, ...bare } = frame;
+  return Object.freeze({ ...bare, id: "HATCH_EGG", go: "EGG", count: Math.min(taps, EGG_TAPS), target: EGG_TAPS,
     met: false, bits: 0, unlocks: Object.freeze([]) });
 }
 
