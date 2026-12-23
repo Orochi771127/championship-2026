@@ -3,6 +3,7 @@
 // this file lays them out. Drawing only: contact, range, timing and damage come from the arena's events.
 import { READABLE_MOVES } from "./dataArenaPbReadableMoves.js";
 import { drawFireJet } from "./dataArenaPixelJets.js";
+import { MOVE_SHOWS, createMoveShowEffects } from "./dataArenaMoveVariants.js";
 
 const TAU = Math.PI * 2, OPEN = 10 / 30, LOOP = 24 / 30;
 const clamp = (n, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, n));
@@ -25,17 +26,19 @@ const packOf = part => part.slice(0, part.indexOf("/"));
 const layersOf = move => Object.entries(move).filter(([key]) => key !== "boost" && Array.isArray(move[key])).flatMap(([, layers]) => layers);
 
 /** Extra sheets a move draws with here, on top of its own pack. */
-export const READABLE_PACKS = Object.freeze(Object.fromEntries(Object.entries(READABLE_MOVES).map(([id, move]) => {
+export const READABLE_PACKS = Object.freeze({ ...Object.fromEntries(Object.entries(MOVE_SHOWS).map(([id, move]) => [id, move.packs ?? Object.freeze([])])),
+  ...Object.fromEntries(Object.entries(READABLE_MOVES).map(([id, move]) => {
   const packs = new Set(layersOf(move).map(([part]) => packOf(part)));
   for (const change of Object.values(move.boost ?? {})) if (change?.as) packs.add(packOf(change.as));
   if (layersOf(move).some(([, , o]) => o?.beam && !o.bare)) packs.add("kit-beam");
+  for (const pack of MOVE_SHOWS[id]?.packs ?? []) packs.add(pack);
   return [id, Object.freeze([...packs])];
-})));
+})) });
 
 /** How this move's older script draws its own parts now: larger, in another colour, or with another part of the same meaning. */
 export function readablePart(id, part) {
   const boost = READABLE_MOVES[id]?.boost;
-  if (!boost) return part;
+  if (!boost || MOVE_SHOWS[id]) return part; // a show gives its parts their own size
   return (pack, clip, phase, x, y, o = {}) => {
     const change = boost[clip] ?? (pack === "shared-ink" ? null : boost["*"]);
     if (change == null) return part(pack, clip, phase, x, y, o);
@@ -181,7 +184,9 @@ export function createReadableEffects(live) {
     }); return true; }; }
   };
   const nothing = () => {};
-  return Object.fromEntries(Object.entries(READABLE_MOVES).map(([id, move]) => {
+  // Moves with several shows draw their own wind-up and release (dataArenaMoveVariants.js).
+  const shows = Object.fromEntries(Object.entries(createMoveShowEffects(live)).map(([id, script]) => [id, Object.freeze({ script, added: new Set(script.plus ?? []), solo: false })]));
+  return Object.assign(shows, Object.fromEntries(Object.entries(READABLE_MOVES).filter(([id]) => !shows[id]).map(([id, move]) => {
     const solo = Boolean(move.solo), script = {}, added = new Set();
     if (solo) Object.assign(script, { cast: nothing, release: nothing, projectile: nothing, hit: nothing, beam: () => true });
     // `self` is the whole picture of a gain on the caster's own body, so the older gain does not play under it.
@@ -193,7 +198,7 @@ export function createReadableEffects(live) {
       if (plus) added.add(phase);
     }
     return [id, Object.freeze({ script, added, solo })];
-  }));
+  })));
 }
 
 /** The older script with this table's phases in place of, or on top of, its own. */
