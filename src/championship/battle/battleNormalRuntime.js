@@ -67,6 +67,8 @@ export function createBattleNormalRuntime({session,actors,creatures,initialize,a
     afterActions:updateGeometry,
     statusGate(slot){
       const c=session.slots[slot];if(c.statusCode!==1)return false;
+      // A taunt leaves only ordinary attacks. A form without one (222, 223) cannot answer it and would stand still for 10 s: the taunt has no hold on it.
+      if(!buildMoveBucketsForCombatant(c).buckets[4].length){c.statusCode=0;c.statusRemaining=0;return false;}
       const result=negativeStatusActionGate({runtimeCode:1,auxiliaryTimer24:c.field24,speedIndex:c.speedIndex});
       if(result.resetCooldownFromSpeed){c.field184=50*4096;c.field188=30*4096;c.field28=result.decisionCooldown;}
       setState(c,result.nextState);emit(slot,'PURSUIT_GATE',{timer:c.field24,to:c.state});return true;
@@ -116,6 +118,8 @@ export function createBattleNormalRuntime({session,actors,creatures,initialize,a
     stepState(slot,gate){
       const c=session.slots[slot];
       if(c.state!==16 || c.stateCounter===0)targetedActions.delete(slot);
+      // State 13 waits for a foe that can be aimed at; it asks the action gate again (battleStateGraph.js), or it never moves again.
+      if(c.state===13){gate();return true;}
       if(![3,4,5,6,7,8,14,15,16].includes(c.state))return false;
       if(c.state===8&&c.stateCounter===0){
         const opponents=teams[1-Math.floor(slot/3)].slots;
