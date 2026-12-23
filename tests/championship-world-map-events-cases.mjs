@@ -196,19 +196,10 @@ test('a trial: waves while the tamer stays in the ring; leaving it too long lose
   assert.equal(battleOf('TRIAL', { carry: half.carryOut() }).state.events[0].status, 'FAILED');
 });
 
-test('the props sheet in code matches its manifest: frames, feet, flat spring, and every event has a frame', async () => {
-  const { WORLD_EVENT_SHEET, WORLD_EVENT_FRAMES, WORLD_EVENT_FEET, worldEventFrame } = await import('../src/championship/worldMap/worldBattleFx.js');
-  const folder = WORLD_EVENT_SHEET.slice(0, WORLD_EVENT_SHEET.lastIndexOf('/'));
-  const manifest = JSON.parse(readFileSync(`${folder}/manifest.json`, 'utf8'));
-  assert.equal(manifest.files[0].path, WORLD_EVENT_SHEET);
-  const rows = Object.fromEntries(manifest.layout.frames.map(row => [row.key, row]));
-  assert.deepEqual(Object.keys(WORLD_EVENT_FRAMES).sort(), Object.keys(rows).sort());
-  for (const [key, rect] of Object.entries(WORLD_EVENT_FRAMES)) {
-    assert.deepEqual(rect, rows[key].rect, `${key} rect`);
-    assert.deepEqual(WORLD_EVENT_FEET[key], rows[key].feet.map(v => Math.round(v * 10) / 10), `${key} feet`);
-    // A standing prop has nothing below its feet (the ground would draw over it); only a flat decal may.
-    if (!rows[key].flat) assert.equal(WORLD_EVENT_FEET[key][1] >= rect[3] - 1, true, `${key} stands on its bottom row`);
-  }
+test('every event, in every state, has a model, and the marker floats over it', async () => {
+  const { worldEventLook, WORLD_EVENT_MODELS } = await import('../src/championship/worldMap/worldEventModels.mjs');
+  const glb = readFileSync(`${WORLD_EVENT_MODELS.directory}grass/${WORLD_EVENT_MODELS.themes.grass.file}`), doc = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8'));
+  const names = new Set(doc.scenes[0].nodes.map(i => doc.nodes[i].name));
   for (const kind of WORLD_EVENT_KINDS) for (const status of ['READY', 'ACTIVE', 'DONE'])
-    assert.ok(WORLD_EVENT_FRAMES[worldEventFrame({ kind, status })], `${kind} ${status}`);
+    for (const piece of worldEventLook({ kind, status }).pieces) assert.ok(names.has(piece), `${kind} ${status} ${piece}`);
 });

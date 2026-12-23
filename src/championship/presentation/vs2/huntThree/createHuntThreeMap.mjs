@@ -193,7 +193,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
       const {center,halfWidth,halfHeight}=map.viewport(view,app.screen.width,app.screen.height);
       camera.left=-halfWidth;camera.right=halfWidth;camera.top=halfHeight;camera.bottom=-halfHeight;
       camera.position.set(...center.map((v,i)=>v+500*map.eye[i]));camera.up.set(...map.up);camera.lookAt(...center);camera.updateProjectionMatrix();
-      const now=globalThis.performance?.now?.()??Date.now();drainFlow.update({now});liquidFlow?.update({now});external?.treeWind?.update({now});extension?.update?.({now,view,camera});
+      const now=globalThis.performance?.now?.()??Date.now();drainFlow.update({now});liquidFlow?.update({now});external?.treeWind?.update({now});const extended=extension?.update?.({now,view,camera})===true;
       ambientLife.update({now,center,halfWidth,halfHeight,pixelRatio:(view.transform?.scale??1)*app.renderer.resolution});
       if(actorLightUniforms){camera.updateMatrixWorld();const rim=huntRimDirection(camera,sun.position.toArray(),sun.target.position.toArray());actorLightUniforms.hmActorRimDir.value.set(rim[0],rim[1]);}
       const nextSize=`${app.screen.width}:${app.screen.height}:${app.renderer.resolution}`;
@@ -207,7 +207,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
       renderer.setClearColor(look?.clearColor??external?.field.clearColor??0x0a222a,1);
       const rect=shownWorldRect(view,app.screen.width,app.screen.height);
       if(sunShade&&!sunShadeTried){sunShadeTried=true;kit?.showAll();try{sunShade.build();}catch(error){console.warn('CHAMPIONSHIP_HUNT_SUN_SHADE',error?.message??error);}}
-      const changed=kit?.update({now,rect})??false;shadowWindow?.update({now,rect,changed,moving:kit?.wind.moving??false});
+      const changed=(kit?.update({now,rect})??false)||extended;shadowWindow?.update({now,rect,changed,moving:kit?.wind.moving??false});
       if(hd2d?.enabled()){shaderGuard.draw(()=>hd2d.render(scene,camera,clip));return;}
       hd2d?.release();
       renderer.setScissorTest(false);renderer.clear();renderer.setScissor(clip.x,clip.y,clip.width,clip.height);
@@ -216,7 +216,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
     }});
     // A caller may add its own objects to this scene (the world map mode's bodies, 2026-11-30).
     // The hunt passes none, so nothing here runs for it; whatever is added is the caller's to dispose.
-    if(typeof sceneExtension==='function')extension=sceneExtension({THREE,scene,map,sun,manifest,fieldId,actorLightUniforms});
+    if(typeof sceneExtension==='function')extension=sceneExtension({THREE,GLTFLoader,DRACOLoader,dracoDecoderPath,scene,map,sun,manifest,fieldId,actorLightUniforms,clearGround:kit?.clear??null});
     if(extension?.castsShadows)shadowWindow?.everyFrame();
   } catch(error){fail(error);return null;}
   // Dust puffs (huntActorMotion.js records: world x/y, age) as soft decals on the ground under

@@ -1,0 +1,32 @@
+{
+  "schema": "WORLD_EVENT_MODELS.v1",
+  "origin": "Own work, modelled and painted for this game (2026-12-23); nothing downloaded or traced.",
+  "use": "World map mode: src/championship/worldMap/worldEventModels.mjs",
+  "themes": {
+    "grass": {
+      "file": "parts.glb",
+      "sha256": "779b153ae96d52343bc291319f637a33ca63ac012d52aeae87191eb9bc492372",
+      "bytes": 420508
+    },
+    "sand": {
+      "file": "parts.glb",
+      "sha256": "48c98a6a0d140f3daf61a0531343539508c94abf19e8248524278ed792c3e2e5",
+      "bytes": 432448
+    },
+    "snow": {
+      "file": "parts.glb",
+      "sha256": "446d1e9eac2bc5593a4f1de433fdd2d7ac3f0a8b7d326fef5198acc32c32237d",
+      "bytes": 430196
+    },
+    "ash": {
+      "file": "parts.glb",
+      "sha256": "10fbdc03a7a26edb49f724bd89a6be5157fcc59f8477ee7f38427ffff6faa5c6",
+      "bytes": 462328
+    },
+    "hall": {
+      "file": "parts.glb",
+      "sha256": "641ec0094ff74e773810047195bc644270d21c88be5b50c15f161d089fe58291",
+      "bytes": 459644
+    }
+  }
+}

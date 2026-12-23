@@ -59,7 +59,7 @@ export async function loadSceneKit({ THREE, manifest, map, fieldId, root, parse,
       wind, sand,
       /** Before the draw: true when other parts stand in the view than before. */
       update({ now, rect }) { wind.update({ now }); sand?.update({ now, rect }); return layer.update(rect); },
-      showAll: layer.showAll,
+      showAll: layer.showAll, clear: layer.clear,
       /** The decoded pictures go once the GPU holds them. uploaded(texture): it does. */
       releaseDecodedFrames(uploaded) { for (const [texture, bitmap] of bitmaps) if (uploaded(texture)) { bitmap.close(); bitmaps.delete(texture); } },
       dispose() { layer.dispose(); wind.dispose(); sand?.dispose(); disposer.gltf(parts); },

@@ -143,7 +143,7 @@ export function createHuntPartLayer({ THREE, partsScene, placements, map, wind =
     const variants = members.length > 1, tall = members[0].layer === 'tall', count = members.reduce((n, k) => n + k.count, 0), order = [];
     members.forEach((k, which) => { for (let i = 0; i < k.count; i++) order.push([k.rows.subarray(i * PLACEMENT_FIELDS, (i + 1) * PLACEMENT_FIELDS), which]); });
     order.sort((a, b) => b[0][1] - a[0][1]);
-    const matrices = new Float32Array(count * 16), colors = new Float32Array(count * 3), of = new Uint8Array(count), spots = new Int16Array(count * 2), matrix = new THREE.Matrix4();
+    const matrices = new Float32Array(count * 16), colors = new Float32Array(count * 3), of = new Uint8Array(count), spots = new Int16Array(count * 2), gone = new Uint8Array(count), matrix = new THREE.Matrix4();
     order.forEach(([row, which], i) => { place(row, matrix).toArray(matrices, i * 16); colors.set(placementTint(row[5]), i * 3); of[i] = which; spots[i * 2] = row[0]; spots[i * 2 + 1] = row[1]; });
     const list = (size) => new THREE.InstancedBufferAttribute(new Float32Array(count * size), size).setUsage(THREE.DynamicDrawUsage);
     const instanceMatrix = list(16), instanceColor = list(3), shown = variants ? list(1) : null, name = members.map(k => k.kind).join('+'), hull = members.some(k => k.hull.length), meshes = [];
@@ -164,7 +164,7 @@ export function createHuntPartLayer({ THREE, partsScene, placements, map, wind =
       cast.castShadow = true; castWith(cast, variants ? 'variants' : 'instanced', variants);
     }
     for (const k of members) if (k.glow) add(group, mergePartGeometry(THREE, [{ geometry: k.glow.geometry }]), material('glow', { glow: k.glow.material }), 'glow');
-    units.push({ members, count, matrices, colors, of, spots, instanceMatrix, instanceColor, shown, meshes, triangles: members.reduce((n, k) => n + k.triangles, 0) });
+    units.push({ members, count, matrices, colors, of, spots, gone, instanceMatrix, instanceColor, shown, meshes, triangles: members.reduce((n, k) => n + k.triangles, 0) });
   }
 
   /** Landmarks and other rare things: built where they stand, one mesh per block of the map. */
@@ -208,7 +208,7 @@ export function createHuntPartLayer({ THREE, partsScene, placements, map, wind =
       const m = u.instanceMatrix.array, c = u.instanceColor.array, v = u.shown?.array;
       for (let i = 0; i < u.count; i++) {
         const k = u.members[u.of[i]];
-        if (!test(k, u.spots[i * 2], u.spots[i * 2 + 1])) continue;
+        if (u.gone[i] || !test(k, u.spots[i * 2], u.spots[i * 2 + 1])) continue;
         m.set(u.matrices.subarray(i * 16, i * 16 + 16), n * 16); c.set(u.colors.subarray(i * 3, i * 3 + 3), n * 3); if (v) v[n] = u.of[i];
         n++;
       }
@@ -237,6 +237,19 @@ export function createHuntPartLayer({ THREE, partsScene, placements, map, wind =
       const [left, top, right, bottom] = [rect.left - step, rect.top - step, rect.right + step, rect.bottom + step];
       fill((k, x, y) => x >= left - k.left && x <= right + k.right && y >= top - k.above && y <= bottom + k.below);
       return true;
+    },
+    /**
+     * Something is put on the open ground here (world map mode's stall, chests, gates): the ankle-high parts inside
+     * the box (world px round x, y) are left out from now on, so no stone or tuft comes through its floor.
+     */
+    clear(x, y, { left, right, up, down }) {
+      for (const u of units) {
+        if (u.members[0].layer !== 'low' && u.members[0].layer !== 'flat') continue;
+        for (let i = 0; i < u.count; i++) {
+          const dx = u.spots[i * 2] - x, dy = u.spots[i * 2 + 1] - y;
+          if (dx >= -left && dx <= right && dy >= -up && dy <= down) { u.gone[i] = 1; key = ''; }
+        }
+      }
     },
     /** Every part at once, for a one-time look at the whole map (sun shade); the next update() thins it out again. */
     showAll() { key = ''; fill(() => true); },

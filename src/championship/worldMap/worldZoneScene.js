@@ -16,6 +16,7 @@ import { FOG_UNSEEN, WORLD_SIGHT_TILES } from './worldFog.js';
 // The batched body layer, shared with the hunt since 2026-11-30 (it began here as worldActorLayer.mjs).
 import { createBatchedActorLayer as createWorldActorLayer } from '../presentation/vs2/huntThree/batchedActorLayer.mjs';
 import { createWorldBulletLayer } from './worldBulletLayer.mjs';
+import { createWorldEventModels } from './worldEventModels.mjs';
 import { createWorldLootFx } from './worldLootFx.js';
 import { uiText as T } from '../text/uiText.js';
 import { createWindupPoses, poseQuad, markDashes } from './worldWindupPose.js';
@@ -84,21 +85,26 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   };
   const liftAt = (x, y) => projection.k * projection.c * heightAt(x, y);
 
-  let layer = null, bullets = null, mapFailure = null;
+  let layer = null, bullets = null, standing = null, mapFailure = null;
   const map = await loadHuntThreeMap({
     stage, signal,
     // This mode's bodies and bullets join the hunt map's own scene through the loader's extension point.
-    sceneExtension: ({ THREE, scene, map: fieldProjection, actorLightUniforms }) => {
+    sceneExtension: ({ THREE, GLTFLoader, DRACOLoader, dracoDecoderPath, scene, map: fieldProjection, manifest: { map: mapKey }, actorLightUniforms, clearGround }) => {
       layer = createWorldActorLayer({ THREE, scene, map: fieldProjection, light: actorLightUniforms });
       bullets = createWorldBulletLayer({ THREE, scene, map: fieldProjection });
-      return { dispose: () => { layer.dispose(); bullets.dispose(); } };
+      // Stall, shrine, spring, chests, warp gates and the beacon are models in the map's own light.
+      standing = createWorldEventModels({ THREE, GLTFLoader, DRACOLoader, dracoDecoderPath, scene, map: fieldProjection, mapKey, fieldId, signal, clearGround,
+        calm: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
+      return { update: standing.update, dispose: () => { standing.dispose(); layer.dispose(); bullets.dispose(); } };
     },
     fieldArt: { getDiagnostics: () => ({ fieldId, frameIndex: 0 }) },
     fieldSource: { field: { getView: () => ({ worldWidthPx: WORLD_ZONE_SIZE, worldHeightPx: WORLD_ZONE_SIZE }) } },
     onFallback: error => { mapFailure = error; }
   });
   if (!map) throw mapFailure ?? new Error('WORLD_ZONE_MAP_UNAVAILABLE');
-  if (!layer || !bullets) { map.dispose(); throw new Error('WORLD_ZONE_LAYER_UNAVAILABLE'); }
+  if (!layer || !bullets || !standing) { map.dispose(); throw new Error('WORLD_ZONE_LAYER_UNAVAILABLE'); }
+  // A zone without its models is a zone that did not load: the session says so and offers the way back.
+  try { await standing.ready; } catch (error) { map.dispose(); throw error; }
 
   // Bodies keep a hunt-shaped node: the tamer and partner go through the hunt's full shadow path,
   // everything else through this mode's batched layer.
@@ -304,19 +310,12 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       marks.poly([band.ax + c * tip, y + s * tip, band.ax - s * 7 - c * 4, y + c * 7 - s * 4, band.ax + s * 7 - c * 4, y - c * 7 - s * 4])
         .fill({ color: 0xffe680, alpha: 0.95 }).stroke({ color: 0x5a3c00, width: 1.5 });
     }
-    // Warp points: a violet ring each, joined to nothing on screen (the other end may be far).
-    for (const warp of zone.warps) for (const [tx, ty] of [warp.a, warp.b]) {
-      const x = tx * WORLD_TILE + 8, wy = ty * WORLD_TILE + 8, y = wy - liftAt(x, wy);
-      if (fog.stateAt(x, wy) === FOG_UNSEEN) continue;
-      marks.circle(x, y, 13 + 2 * pulse).stroke({ color: 0xc58bff, width: 3, alpha: 0.9 }).circle(x, y, 6).fill({ color: 0xe8d4ff, alpha: 0.6 + 0.3 * pulse });
-    }
-    // Extraction point: a green beacon you can see from inside the fog once it has been seen.
+    // The way out: its beacon is a model (worldEventModels.mjs); the ground round it calls with one spreading ring.
     const out = zone.spawns?.extraction;
     if (out && fog.stateAt(out.x, out.y) !== FOG_UNSEEN) {
       const y = out.y - liftAt(out.x, out.y);
-      marks.circle(out.x, y, 30).fill({ color: 0x3ddc84, alpha: 0.16 }).stroke({ color: 0x7dffb0, width: 3, alpha: 0.9 });
+      marks.circle(out.x, y, 30).stroke({ color: 0x7dffb0, width: 2, alpha: 0.55 });
       marks.circle(out.x, y, 30 * (0.4 + 0.6 * ((time * 0.8) % 1))).stroke({ color: 0xc8ffe0, width: 2, alpha: 1 - ((time * 0.8) % 1) });
-      marks.rect(out.x - 2, y - 46, 4, 46).fill({ color: 0x7dffb0, alpha: 0.55 + 0.3 * pulse });
     }
     // The partner's own zone moves (friendly) are batch 2's effects to draw; a cancelled mark is gone.
     for (const mark of state.telegraphs ?? []) {
@@ -459,6 +458,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   }
 
   let fogClock = 0, disposed = false;
+  const seenAt = (x, y) => fog.stateAt(x, y) !== FOG_UNSEEN;
   const wildNodes = new Map(), layered = [];
   const view = { wildCreatures: [], transform: { scale: 1 }, viewRect: null, visibleMapRect: null, viewportOffset: { x: 0, y: 0 },
     terrainAt: (x, y) => terrain.valueAt(x, y), selectedWildId: null };
@@ -540,6 +540,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       layer.end(); layered.length = 0;
       bullets.draw((state.bullets ?? []).filter(shot => fog.visibleAt(shot.x, shot.y)), heightAt, state.time);
       view.selectedWildId = state.focusId ? `world:${state.focusId}` : null;
+      standing.frame({ state, zone, time: state.time, seen: seenAt, view: view.viewRect, heightAt });
       map.sync({ view, wildNodes });
       drawMarks(state.time); drawBars();
       loot.frame(dt, events);
@@ -572,7 +573,7 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
       return best;
     },
     diagnostics: () => ({ threeMemory: map.getDiagnostics().three?.memory ?? null, map: map.getDiagnostics().map, threeUsed: map.getDiagnostics().threeUsed, actorCount: map.getDiagnostics().actorCount,
-      layer: layer.diagnostics(), bullets: bullets.diagnostics(), loot: loot.diagnostics() }),
+      layer: layer.diagnostics(), bullets: bullets.diagnostics(), standing: standing.diagnostics(), loot: loot.diagnostics() }),
     dispose() {
       if (disposed) return; disposed = true;
       try { effects?.dispose?.(); } catch (error) { console.warn('WORLD_ZONE_FX_DISPOSE', error); }

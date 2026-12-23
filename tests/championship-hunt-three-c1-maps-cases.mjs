@@ -77,7 +77,7 @@ test('GLBs are Draco geometry with no external resources, and the authored loade
     assert.ok((gltf.buffers ?? []).every((buffer) => !buffer.uri), key);
   }
   const loader = fs.readFileSync('src/championship/presentation/vs2/huntThree/authoredMapAssets.mjs', 'utf8');
-  const admitted = loader.match(/\[('hm02'[^\]]+)\]\.includes\(manifest\.map\)/)[1];
+  const admitted = loader.match(/\[('hm01'[^\]]+)\]\.includes\(manifest\.map\)/)[1];
   for (const key of Object.keys(EXPECTED)) assert.ok(admitted.includes(`'${key}'`), key);
 });
 

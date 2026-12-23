@@ -80,7 +80,7 @@ test("the world map shows the game's own coin wherever its money is named", asyn
   // A coin on the ground is the lent picture; the zone that borrows it never destroys it.
   const loot = source('src/championship/worldMap/worldLootFx.js');
   assert.match(loot, /const coin = coinTexture \?\? bake\(/);
-  assert.match(loot, /list: \[coin, body, lid, gem, star, beam\]\.filter\(texture => texture !== coinTexture\)/);
+  assert.match(loot, /list: \[coin, gem, star, beam\]\.filter\(texture => texture !== coinTexture\)/);
   const css = source('src/championship/worldMap/worldMap.css');
   assert.match(css, /img\.wm-bit\.wm-bit \{[^}]*width: 1\.2em;[^}]*pointer-events: none/);
   assert.match(css, /\.wm-leave__card:where\(:not\(\[hidden\]\)\) \{ display: grid/);

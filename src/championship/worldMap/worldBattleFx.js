@@ -6,7 +6,7 @@
 //    pixel art packs), at the place the field fight says they happen;
 //  - the weight of an elite's or a boss's blow: hit-stop and shake through the scene,
 //    a gathering ring during the wind-up and a mark left on the ground;
-//  - map events (worldEvents.js): their props from one CC0 sheet among the bodies (props()), a marker
+//  - map events (worldEvents.js; they stand there as models, worldEventModels.mjs): a marker
 //    over each one still to use, a trial's ring and clock, a cursed chest's and a shrine's glow;
 //  - card areas (cover, smoke) (drops are batch 1's worldLootFx.js now),
 //    the partner's own zone moves in blue, a thrown card in flight, and short rings for
@@ -24,32 +24,9 @@ const FX_SCALE = 0.5;          // the 3v3 draws for a wider arena; half size sit
 const PULSE_CAP = 48;
 const BODY_LIFT = 18;          // from a body's feet to its middle, world px
 
-export const WORLD_EVENT_SHEET = 'assets/production/props/world-events-r2/world-events.png';
-// Frames of the sheet (its manifest.json `layout.frames`): [x, y, w, h] in art px, and the feet: the art px that
-// stands on the ground. Merchant, shrine, trial and spring are 3D renders seen like the maps (52°, one art px = two
-// world px; scripts/world-map/build-event-props-3d.py) with their shadow drawn in; the cursed chest is pixel art
-// with a blob shadow like a body. A standing prop stands on its front edge, FOOT_Y world px in front of the event's
-// point: nothing of a body-layer picture may lie below its feet, or the map's ground draws over it. The spring is
-// laid flat on the ground (a decal), so a body in it draws over it.
-export const WORLD_EVENT_FRAMES = Object.freeze({
-  shrine: [2, 2, 54, 34], trial: [58, 2, 52, 36], spring: [112, 2, 47, 26], 'spring-dry': [161, 2, 47, 25],
-  merchant: [210, 2, 76, 55], cursed: [288, 2, 16, 12], 'cursed-open': [306, 2, 16, 14]
-});
-export const WORLD_EVENT_FEET = Object.freeze({
-  shrine: [25, 34], trial: [21, 36], spring: [23, 13], 'spring-dry': [23, 13], merchant: [39, 55], cursed: [8, 11], 'cursed-open': [8, 13]
-});
-const FOOT_Y = Object.freeze({ shrine: 18, trial: 22, merchant: 38 });
-const FLAT = new Set(['spring', 'spring-dry']);
-const BLOB_SHADOW = new Set(['cursed', 'cursed-open']);
+// How high the models stand on the screen, world px (their height in tiles of 32 px, leant back by the camera): the marker floats over that.
+const EVENT_TOP = Object.freeze({ SPRING: 18, MERCHANT: 38, SHRINE: 44, CURSED: 22, TRIAL: 38 });
 const EVENT_TONE = Object.freeze({ SPRING: 0x6fd8ff, MERCHANT: 0xffd34d, SHRINE: 0x7dffcf, CURSED: 0xc070ff, TRIAL: 0xff6a4a });
-const PROP_SCALE = 2;          // world px per art px, as the minions
-
-/** The frame a map event shows now. */
-export function worldEventFrame(event) {
-  if (event.kind === 'SPRING') return event.status === 'READY' ? 'spring' : 'spring-dry';
-  if (event.kind === 'CURSED') return event.status === 'READY' ? 'cursed' : 'cursed-open';
-  return event.kind.toLowerCase();
-}
 
 export function createWorldBattleFx({ PIXI, ground, front, liftAt, battle, freeze = () => {}, shake = () => {}, reducedMotion = null, seen = () => true, baseUrl = globalThis.document?.baseURI }) {
   const calm = reducedMotion ?? Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -72,21 +49,6 @@ export function createWorldBattleFx({ PIXI, ground, front, liftAt, battle, freez
   }
   const pulses = [];             // { kind, x, y, r, color, at, life, ... } in seconds of this layer's own clock
   let clock = 0, faults = 0, disposed = false;
-  // The props' sheet: one texture, cut into frames once it has loaded. Until then events show only their marks.
-  const sheet = { frames: null, owned: [] };
-  if (baseUrl && globalThis.Image) {
-    const image = new Image();
-    image.src = new URL(WORLD_EVENT_SHEET, baseUrl).href;
-    image.decode().then(() => {
-      if (disposed) return;
-      const base = PIXI.Texture.from(image); base.source.scaleMode = 'nearest'; sheet.owned.push(base);
-      sheet.frames = Object.fromEntries(Object.entries(WORLD_EVENT_FRAMES).map(([key, [x, y, w, h]]) => {
-        const texture = new PIXI.Texture({ source: base.source, frame: new PIXI.Rectangle(x, y, w, h) }); sheet.owned.push(texture);
-        return [key, texture];
-      }));
-    }, error => { if (faults++ < 3) console.warn('[world battle fx] event props', error); });
-  }
-
   const sx = x => x / FX_SCALE;
   const sy = (x, y) => (y - liftAt(x, y)) / FX_SCALE;
   const bodyOf = id => (id === state.tamer.id ? state.tamer : id === state.partner.id ? state.partner : state.enemies.find(body => body.id === id) ?? null);
@@ -285,31 +247,21 @@ export function createWorldBattleFx({ PIXI, ground, front, liftAt, battle, freez
         under.moveTo(event.x, y - event.ring - 8).arc(event.x, y, event.ring + 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * event.progress).stroke({ color: 0xffe066, width: 4, alpha: 0.9 });
       }
       if (event.status !== 'READY') continue;
-      // The diamond floats over the prop's top: its feet row less any lean forward, or a flat spring's far rim.
-      const frame = worldEventFrame(event), rise = (WORLD_EVENT_FEET[frame]?.[1] ?? 20) * PROP_SCALE - (FOOT_Y[frame] ?? 0);
+      // The diamond floats over the model's top.
+      const rise = EVENT_TOP[event.kind] ?? 40;
       const near = state.nearEvent === event.id, top = y - rise - 14 - Math.sin(clock * 2.6 + event.id) * 3, size = near ? 7 : 5;
       over.poly([event.x, top - size, event.x + size * 0.8, top, event.x, top + size, event.x - size * 0.8, top]).fill({ color: tone }).stroke({ color: 0x10141c, width: 1.5 });
       if (near) over.circle(event.x, y, event.reach + 6).stroke({ color: tone, width: 2, alpha: 0.5 + beat * 0.4 });
     }
   }
 
-  /** Map events' props for the scene's body layer, so bodies pass in front of and behind them. */
+  /** The light on the ground under a cursed chest or a shrine still to use, drawn with the ground shadows. */
   function props(add, view) {
-    if (!sheet.frames) return;
     for (const event of state.events ?? []) {
-      if (!seen(event.x, event.y)) continue;
+      if (event.status !== 'READY' || (event.kind !== 'CURSED' && event.kind !== 'SHRINE') || !seen(event.x, event.y)) continue;
       if (view && (event.x < view.left - 140 || event.x > view.right + 140 || event.y < view.top - 140 || event.y > view.bottom + 140)) continue;
-      const key = worldEventFrame(event), texture = sheet.frames[key], [, , w, h] = WORLD_EVENT_FRAMES[key], [fx, fy] = WORLD_EVENT_FEET[key];
-      // Spent: grey, except the merchant (always open) and the spring (its frame already shows the mud).
-      const used = event.status !== 'READY' && event.status !== 'ACTIVE' && event.kind !== 'MERCHANT' && event.kind !== 'SPRING';
-      // A cursed chest or a shrine still to use glows on the ground under it, drawn with the ground shadows.
-      if (event.status === 'READY' && (event.kind === 'CURSED' || event.kind === 'SHRINE')) {
-        const beat = 0.5 + 0.5 * Math.sin(clock * 3 + event.id), radius = event.kind === 'SHRINE' ? 34 : 24;
-        add({ texture: null, quad: null, worldX: event.x, worldY: event.y, shadow: { radiusX: radius + beat * 6, radiusY: (radius + beat * 6) * 0.45, color: EVENT_TONE[event.kind], alpha: 0.32 + beat * 0.22 } });
-      }
-      const S = PROP_SCALE, quad = [[-fx * S, -fy * S], [-fx * S, (h - fy) * S], [(w - fx) * S, (h - fy) * S], [(w - fx) * S, -fy * S]];
-      add({ texture, quad, worldX: event.x, worldY: event.y + (FOOT_Y[key] ?? 0), color: used ? 0x8a8a8a : 0xffffff, groundTint: false, flat: FLAT.has(key),
-        shadow: BLOB_SHADOW.has(key) ? { radiusX: w * S * 0.4, radiusY: w * S * 0.4 * 0.42, color: 0x02070a, alpha: 0.4 } : null });
+      const beat = 0.5 + 0.5 * Math.sin(clock * 3 + event.id), radius = (event.kind === 'SHRINE' ? 48 : 34) + beat * 6;
+      add({ texture: null, quad: null, worldX: event.x, worldY: event.y, shadow: { radiusX: radius, radiusY: radius * 0.45, color: EVENT_TONE[event.kind], alpha: 0.32 + beat * 0.22 } });
     }
   }
 
@@ -330,11 +282,6 @@ export function createWorldBattleFx({ PIXI, ground, front, liftAt, battle, freez
       if (disposed) return; disposed = true;
       pulses.length = 0;
       safely(() => moves.dispose());
-      // The frames share the sheet's source: they go first, then the sheet with its source.
-      const [base, ...cuts] = sheet.owned;
-      for (const texture of cuts) texture.destroy(false);
-      base?.destroy(true);
-      sheet.owned.length = 0; sheet.frames = null;
       for (const node of [under, over, moveGround, moveFront]) { node.parent?.removeChild(node); node.destroy({ children: true }); }
     }
   });

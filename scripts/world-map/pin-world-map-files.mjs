@@ -113,8 +113,13 @@ export const WORLD_MAP_FILES = Object.freeze([
   { path: 'assets/production/world-map/field-minions-cc0-r1/spider-yellow.png', entry: false },
   { path: 'assets/production/world-map/field-minions-cc0-r1/spirit.png', entry: false },
   { path: 'assets/production/world-map/field-minions-cc0-r1/spirit-red.png', entry: false },
-  // Map events' props (batches 2-3, 2026-12-01): one sheet, 3D renders from Kenney CC0 parts + a CC0 pixel chest.
-  { path: 'assets/production/props/world-events-r2/world-events.png', entry: false },
+  // Stall, shrine, trial stone, spring, chests, warp gates and the way-out beacon as models, one file per kind of land (2026-12-23).
+  { path: 'src/championship/worldMap/worldEventModels.mjs', entry: true },
+  { path: 'assets/production/props/world-events-r3-20261223/grass/parts.glb', entry: false },
+  { path: 'assets/production/props/world-events-r3-20261223/sand/parts.glb', entry: false },
+  { path: 'assets/production/props/world-events-r3-20261223/snow/parts.glb', entry: false },
+  { path: 'assets/production/props/world-events-r3-20261223/ash/parts.glb', entry: false },
+  { path: 'assets/production/props/world-events-r3-20261223/hall/parts.glb', entry: false },
   // Batches 2 and 3: the field fight, its effects, items, AI teams and extraction.
   { path: 'src/championship/worldMap/worldBattle.js', entry: true },
   { path: 'src/championship/worldMap/worldBattleAi.js', entry: true },
@@ -137,8 +142,17 @@ const sha = file => createHash('sha256').update(readFileSync(resolve(ROOT, file)
 const read = file => JSON.parse(readFileSync(resolve(ROOT, file), 'utf8'));
 const write = (file, value) => writeFileSync(resolve(ROOT, file), `${JSON.stringify(value, null, 2)}\n`);
 
+// Pictures the mode drew before and no longer loads.
+const RETIRED = new Set(['assets/production/props/world-events-r2/world-events.png']);
+
 export function pinWorldMapFiles({ check = false } = {}) {
   const web = read(WEB), allow = read(ALLOW), problems = [];
+  for (const path of RETIRED) if (web.files.includes(path) || allow.files.some(row => row.path === path)) {
+    problems.push(`retired ${path}`);
+    web.files = web.files.filter(file => file !== path);
+    web.publicPlaytest.files = web.publicPlaytest.files.filter(row => row.path !== path);
+    allow.files = allow.files.filter(row => row.path !== path);
+  }
   const upsert = (list, path, hash) => {
     const row = list.find(entry => entry.path === path);
     if (!row) { problems.push(`missing ${path}`); list.push({ path, sha256: hash }); }

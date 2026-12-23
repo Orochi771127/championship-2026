@@ -294,7 +294,7 @@
       "frames": [
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm16-day.webp",
-          "sha256": "89e20ed091dc9ba73503d1ce6cee6c8d6f00114f1f22b4ad36913b5aa1e8b48b"
+          "sha256": "00ea4c83159989fd0ed3aa074d1c54b20f6ca6fdde9a3982241bb4aa08e6da78"
         }
       ]
     },
@@ -308,7 +308,7 @@
       "frames": [
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm16-night.webp",
-          "sha256": "bf971ecf3599a579335fe33eccc748d2bd10852ecb33a5a0fc5661accb6e08fc"
+          "sha256": "fab735499a0129e1a9904fe44a59e58138fe142773e297dac96be6c12be23ae5"
         }
       ]
     },

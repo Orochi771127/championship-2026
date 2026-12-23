@@ -76,6 +76,20 @@ test('only what is near the view is drawn, and the list changes per step, not pe
 const many = (n, x = 1440, y = 1440) => Array.from({ length: n }, () => [x, y, 0, 0, 100, 128]).flat();
 const VIEW = { left: 1200, top: 1200, right: 1700, bottom: 1700 };
 
+test('where something is put up on the open ground, the ankle-high parts under it are left out, trees and the rest stay', () => {
+  const map = projection('hm03'), row = (x, y) => [x, y, 0, 0, 100, 128], spots = [...row(500, 500), ...row(530, 520), ...row(600, 500), ...row(500, 560)];
+  const layer = createHuntPartLayer({ THREE, partsScene: parts(), placements: read({ tree: spots, tuft: spots, litter: spots }), map });
+  const rect = { left: 200, top: 200, right: 900, bottom: 900 }, box = { left: 40, right: 40, up: 30, down: 30 };
+  layer.update(rect); assert.equal(layer.diagnostics().drawn, 12);
+  layer.clear(500, 500, box);
+  assert.equal(layer.update(rect), true, 'the list is made again though the view stands still');
+  assert.equal(layer.diagnostics().drawn, 8, 'two tufts and two bits of litter are gone, all four trees stand');
+  layer.update({ left: 1500, top: 1500, right: 2100, bottom: 2100 }); assert.equal(layer.diagnostics().drawn, 0);
+  layer.update(rect); assert.equal(layer.diagnostics().drawn, 8, 'they stay away when the view comes back');
+  layer.clear(1500, 1500, box); assert.equal(layer.update(rect), false, 'nothing there: nothing to do');
+  layer.dispose();
+});
+
 test('trunk and crown are one call; a crown throws the shade of its hull, and the hull is never in the picture', () => {
   const layer = createHuntPartLayer({ THREE, partsScene: parts(), placements: read({ tree: many(20), tuft: many(20), litter: many(20) }), map: projection('hm03') });
   layer.update(VIEW);
