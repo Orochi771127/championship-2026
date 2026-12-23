@@ -6,7 +6,7 @@
 // have been visited. Battle, items and rewards are other modules' (see WORLD_MAP_WORK_SPLIT).
 // Pure: no DOM, no Pixi, no save. The trip is not saved; only visited zones may be kept by batch 3.
 
-import { WORLD_TILE, WORLD_ZONE_SIZE, WORLD_ZONE_TILES } from './worldZoneTerrain.js';
+import { WORLD_TILE, WORLD_ZONE_SIZE, WORLD_ZONE_TILES, worldReachable } from './worldZoneTerrain.js';
 
 const SIZE = WORLD_ZONE_TILES;
 const OPPOSITE = Object.freeze({ N: 'S', S: 'N', W: 'E', E: 'W' });
@@ -39,11 +39,11 @@ export function onExit(exit, x, y) {
  * away: other people's start spots in the same zone (a shared trip), kept at least `spread` px off.
  */
 export function worldStartSpot(zone, ground, { away = [], spread = 360 } = {}) {
-  const packs = zone.spawns?.packs ?? [];
+  const packs = zone.spawns?.packs ?? [], reachable = worldReachable(zone, ground);
   let best = null, score = -Infinity;
   for (let ty = 30; ty < 150; ty += 6) for (let tx = 30; tx < 150; tx += 6) {
     const x = tx * WORLD_TILE + 8, y = ty * WORLD_TILE + 8;
-    if (!ground.fits(x, y, 24)) continue;
+    if (!ground.fits(x, y, 24) || !reachable(x, y)) continue;
     if (away.some(spot => Math.hypot(spot.x - x, spot.y - y) < spread)) continue;
     const fromPacks = Math.min(400, ...packs.map(pack => Math.hypot(pack.x - x, pack.y - y)));
     const value = fromPacks - Math.hypot(x - WORLD_ZONE_SIZE / 2, y - WORLD_ZONE_SIZE / 2) * 0.3;

@@ -165,6 +165,12 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
         unlockKind: gate.unlockKind,
         unlockParameter: gate.unlockParameter,
         selected: gate.gateId === selectedGateId,
+        // HUNT_WEATHER_20261223: the sky over this map now; its own partner by name, never by number.
+        weather: (() => {
+          const sky = gate.tutorial ? null : app.getGateWeather?.(gate.biomeId) ?? null;
+          return sky ? { id: sky.id, endsAtMs: sky.endsAtMs, elements: sky.elements,
+            onlyName: sky.onlySpeciesIndex === null ? null : speciesNameForId(`species-${String(sky.onlySpeciesIndex).padStart(3, "0")}`) || null } : null;
+        })(),
         habitat: (() => {
           if (gate.tutorial) return null;
           const raw = app.getGateHabitatSummary?.(gate.biomeId) ?? null;
@@ -269,6 +275,7 @@ export function createGateHuntPresentationSource(app, { onCommitted = null, getH
         gateName: gate?.tutorial ? "教學關卡" : gate?.displayName ?? null,
         // Presentation mood only (ambience colour, particles); never a rule.
         biomeId: gate?.tutorial ? null : gate?.biomeId ?? null,
+        weather: app.getHuntSky?.()?.weather ?? null,
         actorName: runtime.getPlayer().displayName,
         // What the HUD may display is decided at loadout by the fitted plugins.
         // A readout with no plugin behind it stays dark - the recovered rule.

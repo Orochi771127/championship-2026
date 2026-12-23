@@ -113,7 +113,8 @@ export async function mountZoneScene({ PIXI, stage, zone, terrain, battle, fog, 
   if (!map) throw mapFailure ?? new Error('WORLD_ZONE_MAP_UNAVAILABLE');
   if (!layer || !bullets || !standing) { map.dispose(); throw new Error('WORLD_ZONE_LAYER_UNAVAILABLE'); }
   // A zone without its models is a zone that did not load: the session says so and offers the way back.
-  try { await standing.ready; } catch (error) { map.dispose(); throw error; }
+  // The same for a trip that was left while they were read: nothing may be put on the stage any more.
+  try { await standing.ready; signal?.throwIfAborted(); } catch (error) { map.dispose(); throw error; }
 
   // Bodies keep a hunt-shaped node: the tamer and partner go through the hunt's full shadow path,
   // everything else through this mode's batched layer.

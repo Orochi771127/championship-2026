@@ -4,6 +4,7 @@ import { createNativeHuntCharacterFramePresenter } from "./nativeHuntCharacterAc
 import { createBattleCharacterAnimator } from "./battleCharacterAction.js";
 import {createNativeCharacterAnimationTimeline} from './characterAnimationTimeline.js';
 import {prepareCharacterAtlasPage} from './characterAtlasQueue.js';
+import { fetchVerified } from './verifiedFetch.js';
 const closedBitmaps=new WeakSet();
 function closeDestroyedBitmap(bitmap,source){
   if(source?.destroyed&&typeof bitmap?.close==='function'&&!closedBitmaps.has(bitmap)){
@@ -103,11 +104,9 @@ export async function loadPixiCharacterRuntimeBundle({
       // Pixi's JSON load parser still runs subsequent spritesheet parsers.
       // Read/verify metadata directly, before any image dependency is decoded.
       // A 5xx (or a dropped request) is tried again like any other asset load; a 4xx is final.
-      const response=await loadWithRetry(async()=>{const answer=await fetchImpl(dataUrl,{signal});
-        if(answer.status>=500)throw Error('CHARACTER_STREAMING_METADATA_HTTP_'+answer.status);return answer;},{signal});
+      const {response,body:text,hash}=await fetchVerified(options=>loadWithRetry(async()=>{const answer=await fetchImpl(dataUrl,{signal,...options});
+        if(answer.status>=500)throw Error('CHARACTER_STREAMING_METADATA_HTTP_'+answer.status);return answer;},{signal}),runtime.streaming.pages[page].dataSha256,{signal});
       if(!response.ok)throw Error('CHARACTER_STREAMING_METADATA_HTTP_'+response.status);
-      const text=await response.text();
-      const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,'0')).join('');
       if(hash!==runtime.streaming.pages[page].dataSha256)throw Error('CHARACTER_STREAMING_METADATA_HASH');
       const data=JSON.parse(text);
       if(disposed)throw Error('CHARACTER_RUNTIME_BUNDLE_DISPOSED');

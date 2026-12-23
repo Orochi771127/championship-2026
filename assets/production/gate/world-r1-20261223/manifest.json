@@ -1,0 +1,23 @@
+{
+  "schema": "GATE_WORLD_ART.v1",
+  "origin": "Own work (2026-12-23): the ground pictures and models of this game's own sixteen hunt maps, made small for the globe; sea and clouds computed. Nothing downloaded or traced.",
+  "use": "Hunt selection and world map mode: src/championship/presentation/vs2/gateWorldArt.js",
+  "files": {
+    "surface.webp": {
+      "sha256": "73f1f2c4ebd282d5dfd739010e82bcaed7ae2afc127e5bb332a07daa70987818",
+      "bytes": 321804
+    },
+    "sky.webp": {
+      "sha256": "2699f017ca9dfc0fa58983c7cde4bb0dabccfbcb97a0f26824e43f768c71f228",
+      "bytes": 29598
+    },
+    "veil.webp": {
+      "sha256": "77834a456f89a4987f10069a040de057b8c537ef98f7758b1d3c72b4bcab1cb1",
+      "bytes": 3786
+    },
+    "models.glb": {
+      "sha256": "dd9ed701a36951be18e765adfe15480ea70351956934887bcbd0298335b9ef3a",
+      "bytes": 675080
+    }
+  }
+}

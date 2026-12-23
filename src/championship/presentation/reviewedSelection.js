@@ -7,6 +7,7 @@ import {reviewedNumericClip} from './reviewedCharacterAnimation.js';
 import {stageBodyScale} from './stageBodySize.js';
 import {reviewedDocumentRef} from './animationHandoff.js';
 import {characterAssetUrl,characterRelativeAssetUrl} from './characterAssetDelivery.js';
+import { fetchVerified } from './verifiedFetch.js';
 
 const selected=new Map(selection.characters.map(c=>[c.speciesId,c]));
 export function reviewedCharacterSelection(speciesId,href=globalThis.location?.href){
@@ -32,7 +33,6 @@ export function reviewedSelectionSource(entry,detail=false){
     generalMirrorFrames:d.generalMirrorFrames??[],generalDisplayScale:d.generalDisplayScale,detailSet:true};
 }
 
-const sha256=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,'0')).join('');
 
 /**
  * General-mode frames of the given native main sequences, for DOM drawing.
@@ -49,10 +49,9 @@ export async function loadReviewedDomFrames(speciesId,{href=globalThis.location?
   const entry=href?reviewedSelectionSource(reviewedCharacterSelection(speciesId,href),detail):null;
   if(!entry)return null;
   const ref=await reviewedDocumentRef(entry,href,fetchImpl),url=new URL(characterAssetUrl(ref.path,href));
-  const response=await fetchImpl(url.href,{signal});
+  const {response,body:text,hash}=await fetchVerified(options=>fetchImpl(url.href,{signal,...options}),ref.sha256,{signal});
   if(!response.ok)throw Error('REVIEWED_DOM_HTTP_'+response.status);
-  const text=await response.text();
-  if(await sha256(text)!==ref.sha256)throw Error('REVIEWED_DOM_HASH');
+  if(hash!==ref.sha256)throw Error('REVIEWED_DOM_HASH');
   let document=JSON.parse(text);
   if(Array.isArray(document.frames))document={...document,frames:Object.fromEntries(document.frames.map(({id,...f})=>[id,f]))};
   const out=new Map(),mirrorFrames=new Set(entry.generalMirrorFrames??[]);let density=null;

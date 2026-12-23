@@ -17,7 +17,7 @@
 // risks. Pure: no DOM, no save; the fight calls step() every frame.
 
 import { createWorldRandom, hashSeed } from './worldRandom.js';
-import { WORLD_TILE, WORLD_ZONE_SIZE, WORLD_ZONE_TILES } from './worldZoneTerrain.js';
+import { WORLD_TILE, WORLD_ZONE_SIZE, WORLD_ZONE_TILES, worldReachable } from './worldZoneTerrain.js';
 
 export const WORLD_EVENT_KINDS = Object.freeze(['SPRING', 'MERCHANT', 'SHRINE', 'CURSED', 'TRIAL']);
 export const WORLD_EVENT_PACE = Object.freeze({ SPRING: 'rest', MERCHANT: 'rest', SHRINE: 'risk', CURSED: 'risk', TRIAL: 'risk' });
@@ -84,10 +84,10 @@ export function placeWorldEvents(zone, terrain, worldSeed, rules = WORLD_EVENT_R
     ...(zone.spawns?.boss ? [[zone.spawns.boss.x, zone.spawns.boss.y, rules.keepFrom.boss]] : []),
     ...(zone.spawns?.extraction ? [[zone.spawns.extraction.x, zone.spawns.extraction.y, rules.keepFrom.extraction]] : [])
   ];
-  const room = rules.clearTiles * WORLD_TILE, candidates = [];
+  const room = rules.clearTiles * WORLD_TILE, candidates = [], reachable = worldReachable(zone, terrain);
   for (let ty = 6; ty < WORLD_ZONE_TILES - 6; ty += 3) for (let tx = 6; tx < WORLD_ZONE_TILES - 6; tx += 3) {
     const x = tx * WORLD_TILE + WORLD_TILE / 2, y = ty * WORLD_TILE + WORLD_TILE / 2;
-    if (avoid.some(([ax, ay, gap]) => Math.hypot(x - ax, y - ay) < gap)) continue;
+    if (!reachable(x, y) || avoid.some(([ax, ay, gap]) => Math.hypot(x - ax, y - ay) < gap)) continue;
     let open = true;
     for (let dy = -room; dy <= room && open; dy += WORLD_TILE) for (let dx = -room; dx <= room; dx += WORLD_TILE) {
       if (!terrain.walkableAt(x + dx, y + dy) || terrain.waterAt(x + dx, y + dy)) { open = false; break; }

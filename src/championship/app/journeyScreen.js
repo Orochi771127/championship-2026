@@ -840,12 +840,15 @@ export function createJourneyScreen(host) {
     for (const orientation of ["portrait", "landscape"]) {
       for (const [kind, through] of [["trail", null], ["walked", cleared > 0 ? cleared : null]]) {
         if (kind === "walked" && through === null) continue;
-        const path = svgElement("path");
-        path.setAttribute("d", journeyZoneRoutePath(zone.zone, orientation, through));
-        path.setAttribute("class", `cm-journey__route-${kind}`);
-        path.setAttribute("data-orientation", orientation);
-        path.setAttribute("vector-effect", "non-scaling-stroke");
-        route.append(path);
+        for (const layer of ["edge", kind]) {
+          const path = svgElement("path");
+          path.setAttribute("d", journeyZoneRoutePath(zone.zone, orientation, through));
+          path.setAttribute("class", `cm-journey__route-${layer}`);
+          path.setAttribute("data-orientation", orientation);
+          if (kind === "trail") path.setAttribute("data-dotted", "");
+          path.setAttribute("vector-effect", "non-scaling-stroke");
+          route.append(path);
+        }
       }
     }
     map.append(route);

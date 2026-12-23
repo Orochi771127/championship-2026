@@ -1,6 +1,7 @@
 import { formatList } from "../text/locale.js";
 import { uiText } from "../text/uiText.js";
 import { shopGoodsPresentation, shopItemIcon, huntToolIcon } from '../presentation/shopGoodsUiArt.js';
+import { huntWeatherGlyph } from '../presentation/huntWeatherGlyph.js';
 import { getHuntCatalogItem } from '../hunt/loadout/huntEquipmentCatalog.js';
 import { playCeremony, ceremonyEnvironment, CEREMONY_TIMING } from '../presentation/ceremony/ceremonyRunner.js';
 import { mountLoadingWalker } from './ui/loadingWalker.js';
@@ -16,6 +17,15 @@ export { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES } from './vs2PresentationAutho
 // screen lifecycle, gameplay state, field logic, save data, Pixi bootstrap or
 // ticker. Every action below is one of the intents published by
 // VS2_GATE_HUNT_RUNTIME_PRESENTATION_CONTRACT.
+
+/** The sky over the chosen map: picture, name, and when it ends on the player's own clock. */
+function skyLine(sky) {
+  const line = element("span", "cm-vs2-preview__sky"), end = new Date(sky.endsAtMs), two = value => String(value).padStart(2, "0");
+  line.dataset.weather = sky.id ?? "CLEAR";
+  line.append(huntWeatherGlyph(sky.id, 18), element("b", "", uiText(`HUNT_WEATHER_${sky.id ?? "CLEAR"}`)),
+    element("small", "", uiText("HUNT_WEATHER_UNTIL", { time: `${two(end.getHours())}:${two(end.getMinutes())}` })));
+  return line;
+}
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -390,6 +400,13 @@ export async function createGateSelectView({ root, source, mountWorld }) {
           fusionBadge?.remove?.();
         }
       }
+      // A small sky on the card when it is not the usual one, so the maps can be compared at a glance.
+      const sky = gate.state !== "LOCKED" && gate.weather?.id ? gate.weather : null;
+      if (button.dataset.weather !== (sky?.id ?? "")) {
+        button.dataset.weather = sky?.id ?? "";
+        apertureNode?.querySelector?.(".cm-vs2-gate__sky")?.remove?.();
+        if (sky && apertureNode) { const mark = element("span", "cm-vs2-gate__sky"); mark.append(huntWeatherGlyph(sky.id, 20)); apertureNode.append(mark); }
+      }
       button.setAttribute("aria-selected", String(gate.selected));
       button.dataset.selected = String(gate.selected);
       const feeLabel = button.querySelector?.(".cm-vs2-gate__fee");
@@ -397,7 +414,9 @@ export async function createGateSelectView({ root, source, mountWorld }) {
       button.dataset.availability = gate.state;
       if (gate.selected) {
         previewName.textContent = uiText(gate.displayName);
-        previewId.textContent = uiText(gate.codeString ?? "");
+        // HUNT_WEATHER_20261223: no gate code is shown to a player. The sky leads the list of who lives there: beside
+        // the fee a phone has no room for its name in any language.
+        previewId.replaceChildren();
         fee.textContent = Number.isSafeInteger(gate.entranceFeeBits) ? uiText("{bits} 位元幣", { bits: gate.entranceFeeBits }) : "—";
         fee.dataset.free = String(gate.entranceFeeBits === 0);
         if (!block.tutorial) preview.dataset.ordinal = String(gate.ordinal).padStart(2, "0");
@@ -420,6 +439,7 @@ export async function createGateSelectView({ root, source, mountWorld }) {
           const chips = element("div", "cm-vs2-preview__chips");
           for (const sp of habitat.sampleSpecies) {
             const chip = element("span", "cm-vs2-preview__chip", sp.displayName);
+            if (sp.inWeather) { chip.dataset.weather = sp.inWeather; chip.title = uiText(`HUNT_WEATHER_${sp.inWeather}`); chip.prepend(huntWeatherGlyph(gate.weather?.id, 13)); }
             if (sp.isFusionMatch) {
               chip.dataset.fusion = "true";
               chip.title = uiText("GATE_FUSION_TARGETS", { partners: formatList(sp.forPartners) });
@@ -428,7 +448,10 @@ export async function createGateSelectView({ root, source, mountWorld }) {
           }
           const extra = habitat.totalSpecies - habitat.sampleSpecies.length;
           if (extra > 0) chips.append(element("span", "cm-vs2-preview__chip cm-vs2-preview__chip--more", uiText("GATE_WILD_MORE", { count: extra })));
-          previewHabitat.append(heading, chips);
+          const head = element("div", "cm-vs2-preview__habitat-head");
+          if (gate.weather) head.append(skyLine(gate.weather));
+          head.append(heading);
+          previewHabitat.append(head, chips);
         } else {
           previewHabitat.hidden = true;
           previewHabitat.replaceChildren();
@@ -769,7 +792,7 @@ export async function createHuntFieldView({ root, source, mountField, watchLoad 
   viewport.append(fieldHost);
   // HD-2D ambience over the field (Owner 2026-10-27): a diorama vignette in the
   // biome's light and a few drifting particles; it never takes input.
-  const ambience = mountAmbience(viewport, { theme: ambienceTheme(block.hud.biomeId) });
+  const ambience = mountAmbience(viewport, { theme: ambienceTheme(block.hud.biomeId, 'sun', block.hud.weather) });
   viewport.dataset.biome = block.hud.biomeId ?? '';
   // Loading reads as a sentence, a bar once the download size is known, and a
   // note if it is slow. The status role only speaks at whole tens of percent.

@@ -122,6 +122,18 @@ export const WORLD_MAP_FILES = Object.freeze([
   { path: 'assets/production/props/world-events-r3-20261223/hall/parts.glb', entry: false },
   // Batches 2 and 3: the field fight, its effects, items, AI teams and extraction.
   { path: 'src/championship/worldMap/worldBattle.js', entry: true },
+  // The picture on both world globes, and the weather over the hunt maps (2026-12-23).
+  { path: 'src/championship/presentation/vs2/gateWorldArt.js', entry: false },
+  { path: 'src/championship/hunt/huntWeather.js', entry: false },
+  { path: 'src/championship/hunt/capture/productHuntWeather.js', entry: false },
+  { path: 'src/championship/presentation/huntWeatherGlyph.js', entry: false },
+  { path: 'src/championship/presentation/huntWeatherSound.js', entry: false },
+  { path: 'src/championship/presentation/vs2/huntThree/huntWeatherLook.mjs', entry: false },
+  { path: 'src/championship/presentation/vs2/huntThree/huntWeatherAir.mjs', entry: false },
+  { path: 'assets/production/gate/world-r1-20261223/surface.webp', entry: false },
+  { path: 'assets/production/gate/world-r1-20261223/sky.webp', entry: false },
+  { path: 'assets/production/gate/world-r1-20261223/veil.webp', entry: false },
+  { path: 'assets/production/gate/world-r1-20261223/models.glb', entry: false },
   { path: 'src/championship/worldMap/worldBattleAi.js', entry: true },
   { path: 'src/championship/worldMap/worldBattleFx.js', entry: true },
   { path: 'src/championship/worldMap/worldBattleMoves.js', entry: true },

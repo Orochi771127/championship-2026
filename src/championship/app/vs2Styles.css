@@ -216,7 +216,17 @@
 .cm-vs2-preview__chips { display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px; }
 .cm-vs2-preview__chip { flex: 0 0 auto; padding: 1px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.88); font-size: calc(10.5px * var(--text-scale, 1)); font-weight: var(--fw-strong); line-height: 1.45; white-space: nowrap; }
 .cm-vs2-preview__chip[data-fusion="true"] { background: rgba(16, 185, 129, 0.28); border: 1px solid rgba(52, 211, 153, 0.72); color: #ecfdf5; }
-.cm-vs2-preview__chip--more { background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.65); }
+/* HUNT_WEATHER_20261223: the sky over a map, on its card and under its name; who comes in this weather, in the list. */
+.cm-sky-glyph { flex: 0 0 auto; display: block; overflow: visible; }
+.cm-vs2-preview__habitat-head { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px; min-width: 0; }
+.cm-vs2-preview__habitat-head > .cm-vs2-preview__habitat-label { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.cm-vs2-preview__sky { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 5px; max-width: 100%; letter-spacing: 0; white-space: nowrap; }
+.cm-vs2-preview__sky b { color: #fff; font-size: calc(12px * var(--text-scale, 1)); font-weight: 900; }
+.cm-vs2-preview__sky small { color: rgba(255, 255, 255, 0.72); font-size: calc(11px * var(--text-scale, 1)); font-variant-numeric: tabular-nums; }
+.cm-vs2-preview__chip[data-weather] { display: inline-flex; align-items: center; gap: 3px; background: rgba(110, 200, 255, 0.26); }
+.cm-vs2-preview__chip[data-weather="ONLY"] { background: #ffd23f; color: #14141f; font-weight: 900; }
+.cm-vs2-gate__sky { position: absolute; top: 4px; left: 4px; z-index: 3; display: grid; pointer-events: none; }
+.cm-vs2-preview__chip--more {background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.65); }
 .cm-vs2-gate__fusion { position: absolute; top: 4px; right: 4px; z-index: 3; padding: 1px 5px; border-radius: 999px; background: #10b981; color: #052e16; font-size: calc(9.5px * var(--text-scale, 1)); font-weight: 900; line-height: 1.35; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); pointer-events: none; }
 .cm-vs2-gate[data-has-fusion-match="true"]:not([data-selected="true"]):not([data-availability="LOCKED"]) { border-color: color-mix(in srgb, #10b981 65%, var(--c-line-2)); }
 .cm-vs2-preview:has(.cm-vs2-preview__image[hidden]) :is(.cm-vs2-preview__copy, .cm-vs2-preview__costs) { grid-column: 1 / -1; }

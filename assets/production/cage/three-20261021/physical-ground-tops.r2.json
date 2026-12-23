@@ -6,7 +6,7 @@
   "fields": [
     {
       "fieldId": "field_cm34_01",
-      "glbSha256": "e9a756bf0e415d5a2a38ffd79ab1c246bffd482103034f062893a0170c0d4aff",
+      "glbSha256": "2d91a280a34f07b26cb8f0a0ef307f7580baa73a4edaadc21124d21bfd7ef687",
       "semanticProposal": "EXPLICIT_AUTHORED_EXERCISE_MAT_ON_ACTUAL_NATIVE_SPAWN_AND_NAV_PATH",
       "semanticApproval": "PARENT_APPROVED_TARGETED_DIAGNOSTIC_PENDING_GPU_AND_INDEPENDENT_FINAL_DATA_REVIEW",
       "primitives": [

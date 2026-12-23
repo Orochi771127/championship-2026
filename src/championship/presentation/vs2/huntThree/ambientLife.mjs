@@ -172,8 +172,8 @@ export function huntAmbientRandom(seed = 1) {
  * Create the ambient layer for one map. update() each frame with the camera
  * centre (ground point) and the view's half size in units.
  */
-export function createHuntAmbientLife({ THREE, scene, mapKey, fieldId, groundHeight = 0, doc = globalThis.document }) {
-  const kind = huntAmbientKind(mapKey, fieldId);
+export function createHuntAmbientLife({ THREE, scene, mapKey, fieldId, groundHeight = 0, off = false, doc = globalThis.document }) {
+  const kind = off ? null : huntAmbientKind(mapKey, fieldId);
   if (!kind) return Object.freeze({ kind: null, update() {}, dispose() {}, diagnostics: () => ({ kind: null, visible: false, count: 0 }) });
   const count = Math.min(HUNT_AMBIENT_MAX, kind.count);
   const geometry = new THREE.BufferGeometry();
