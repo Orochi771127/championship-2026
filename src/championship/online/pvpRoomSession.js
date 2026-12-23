@@ -24,7 +24,7 @@ export function createPvpRoomSession({ adapter, game, codeLength = 4, setTimer =
   let unsubscribe = null, countdown = null, readyRetry = null, exchange = null, invite = null, prepared = null, started = false, disposed = false, reportPromise = null, reportReceipt = null, reportWatch = null;
 
   const emit = patch => { state = Object.freeze({ ...state, ...patch }); for (const fn of listeners) { try { fn(state); } catch { /* listener */ } } };
-  const fail = (reason, extra = {}) => { cleanup(); emit({ phase: "failed", reason, ...extra }); return state; };
+  const fail = (reason, extra = {}) => { cleanup(); if (disposed) return state; emit({ phase: "failed", reason, ...extra }); return state; };
   function cleanup() { unsubscribe?.(); unsubscribe = null; reportWatch?.(); reportWatch = null; clearTimer(countdown); countdown = null; clearTimer(readyRetry); readyRetry = null; clearTimer(exchange); exchange = null; }
   const watch = matchId => adapter.subscribeMatch(matchId, match => { void onMatch(match); }, {
     presence: { role: state.role }, onPresence: roles => { if (!disposed) emit({ peerOnline: roles.includes(state.role === "host" ? "guest" : "host") }); } });
@@ -152,9 +152,9 @@ export function createPvpRoomSession({ adapter, game, codeLength = 4, setTimer =
       if (disposed) return state;
       const room = await adapter.createRoom(invite.inviteCode, codeLength, "room");
       if (!room?.ok) return fail(room?.reason ?? "ROOM_CREATE_FAILED", { message: room?.message ?? null });
-      if (disposed) { void Promise.resolve(adapter.cancelRoom(room.matchId)).catch(() => {}); return state; }
+      if (disposed) { void giveBack(room.matchId); return state; }
       const self = await adapter.currentIdentity?.().catch?.(() => null) ?? null;
-      if (disposed) { void Promise.resolve(adapter.cancelRoom(room.matchId)).catch(() => {}); return state; }
+      if (disposed) { void giveBack(room.matchId); return state; }
       emit({ phase: "waiting", matchId: room.matchId, roomCode: room.roomCode, seed: room.seed ?? null, hostId: room.hostId ?? self?.userId ?? null, simulated: Boolean(room.simulated) });
       unsubscribe = watch(room.matchId);
       return state;
@@ -165,9 +165,10 @@ export function createPvpRoomSession({ adapter, game, codeLength = 4, setTimer =
       emit({ phase: "creating", role: "guest" });
       const room = await adapter.joinRoom(String(roomCode ?? "").trim());
       if (!room?.ok) return fail(room?.reason ?? "ROOM_JOIN_FAILED", { message: room?.message ?? null });
-      const gone = () => { if (!disposed) return false; void Promise.resolve(adapter.cancelRoom(room.matchId)).catch(() => {}); return true; };
+      const gone = () => { if (!disposed) return false; void giveBack(room.matchId); return true; };
       if (gone()) return state;
       const self = await adapter.currentIdentity?.().catch?.(() => null) ?? null;
+      if (gone()) return state;
       emit({ phase: "joined", matchId: room.matchId, roomCode: room.roomCode, seed: room.seed ?? null, opponent: room.host ?? null, hostId: room.host?.userId ?? room.hostId ?? null, guestId: room.guestId ?? self?.userId ?? null, simulated: Boolean(room.simulated) });
       const result = await game.prepareGuest(room.inviteCode, instanceIds);
       if (!result?.ok) { await giveBack(room.matchId); return fail(result?.reason ?? "GUEST_PREPARE_FAILED", { message: result?.message ?? null }); }
@@ -190,10 +191,11 @@ export function createPvpRoomSession({ adapter, game, codeLength = 4, setTimer =
       const winnerId = winningTeam === 0 ? state.hostId : winningTeam === 1 ? state.guestId : null;
       return reportOnce({ winnerId, winningTeam, outcome: verdict ?? (winningTeam === null ? "DRAW" : "SETTLED"), reason });
     },
-    async cancel() { if (state.matchId && !started) await adapter.cancelRoom(state.matchId); cleanup(); emit({ phase: "cancelled" }); },
+    // Final at once, also while the server's first answer is still on its way: the waiting host() or join() then gives that late room back.
+    async cancel() { if (disposed || started) return; disposed = true; const id = state.matchId; cleanup(); emit({ phase: "cancelled" }); if (id) await giveBack(id); },
     /** Leaving the lobby: a room that never started is given back, so its number and the host's room count are free again. */
     dispose() {
-      if (disposed) return;
+      if (disposed) { listeners.clear(); return; }
       disposed = true;
       if (state.matchId && !started && !["finished", "failed", "cancelled"].includes(state.phase)) void Promise.resolve(adapter.cancelRoom(state.matchId)).catch(() => {});
       cleanup(); listeners.clear();

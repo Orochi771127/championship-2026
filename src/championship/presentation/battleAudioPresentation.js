@@ -96,6 +96,8 @@ export async function mountBattleAudioPresentation({source,baseUrl=globalThis.lo
     if(disposed)return;
     const view=source.getView();
     if(view.outcome?.ended){for(const v of [...voices])stop(v);return;}
+    // The next wave is a new battle under the same sound layer, and its sounds are counted from 1 again.
+    if((view.nativeLifecycle?.sound?.emitted??Infinity)<lastEvent)lastEvent=0;
     for(const e of view.nativeLifecycle?.sound?.events??[]) {
       if(e.id<=lastEvent)continue;lastEvent=e.id;
       if(e.kind==='STOP_SEQUENCE'){

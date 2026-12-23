@@ -15,7 +15,7 @@ function compactInput(raw) {
   for (const key of INPUT_KEYS) {
     const val = raw[key];
     if (val === undefined || val === null || val === false || (val === 0 && key !== "cast")) continue;
-    out[key] = typeof val === "number" ? Math.round(val * 1000) / 1000 : val;
+    out[key] = val; // exactly what the fight was given: a stick rounded to three decimals ended in another fight
   }
   return out;
 }
