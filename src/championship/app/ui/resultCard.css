@@ -36,12 +36,14 @@
 .cm-rc__shadow { position: absolute; left: 50%; bottom: 4px; width: 62px; height: 13px; margin-left: -31px; border-radius: 50%; background: rgba(10, 6, 24, .42); }
 .cm-rc[data-won="false"] .cm-rc__lift { filter: saturate(.7) brightness(.86); }
 .cm-rc__member { display: grid; align-content: start; min-width: 0; }
-.cm-rc__name { overflow: hidden; font: 800 var(--fs-body-sm, 14px)/1.25 var(--font-ui, inherit); text-overflow: ellipsis; white-space: nowrap; }
+.cm-rc__name { overflow: hidden; font: 800 var(--fs-body-sm, 14px)/1.25 var(--font-ui, inherit); }
 /* The EXP row (ui/syncGainPanel.js) stacked under its partner: name, level and gain, bar. */
 .cm-rc .cm-rc__growth .cm-sync-row { display: block; padding: 0; border: 0; background: none; }
 .cm-rc .cm-sync-row__main { gap: 4px; }
 .cm-rc .cm-sync-row__head { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 3px 6px; }
 .cm-rc .cm-sync-row__name { grid-column: 1 / -1; color: inherit; font-size: var(--fs-body-sm, 14px); text-align: center; }
+/* A long name (English, Thai, Vietnamese) takes a second line instead of running over its neighbour. */
+.cm-rc :is(.cm-rc__name, .cm-sync-row__name) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; overflow-wrap: anywhere; }
 .cm-rc .cm-sync-lv { padding: 1px 7px; }
 .cm-rc .cm-sync-gain { margin: 0; white-space: nowrap; }
 .cm-rc .cm-sync-row__numbers, .cm-rc .cm-sync-levelup :is(.cm-sync-levelup__range, .cm-sync-levelup__stat) { display: none; }

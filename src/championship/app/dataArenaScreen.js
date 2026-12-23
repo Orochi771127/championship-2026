@@ -4110,7 +4110,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const row = rows.get(entryOf(gameMode, id)?.instanceId) ?? null;
       row?.querySelector(".cm-sync-row__face")?.remove();
       // Long cards (a breakthrough, a full level) read across the card, not inside one narrow column.
-      const said = [...(row?.querySelectorAll(".cm-sync-breakthroughs, .cm-sync-row__overflow") ?? [])];
+      const said = [...(row?.querySelectorAll(".cm-sync-breakthroughs, .cm-sync-row__overflow") ?? [])].filter(node => node.childElementCount || node.textContent);
       if (said.length) { const note = el("div", "cm-rc__note"); note.append(el("b", "", partnerName(id)), ...said); notes.append(note); }
       return { key: id, species: partnerArt(id)?.speciesId ?? null, name: partnerName(id), growth: row };
     });

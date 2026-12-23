@@ -8,6 +8,7 @@ import { KEEPALIVE_BODY_LIMIT, keepCloudSaveAlive } from "../src/championship/on
 import { sendSupportMessage } from "../src/championship/online/supportDesk.js";
 import { NEWS_COPY, newsText } from "../src/championship/text/newsText.js";
 import { createNewsPanel, newsWords } from "../src/championship/app/newsPanel.js";
+import { createPageMotion } from "../src/championship/app/ui/pageMotion.js";
 import { resultPoseOf } from "../src/championship/app/ui/resultCard.js";
 import { createChampionshipNewsPort } from "../src/championship/app/ChampionshipPersistentSavePort.js";
 import { openingEggChoices } from "../src/championship/app/openingEggChoices.js";
@@ -153,4 +154,14 @@ test("a new announcement that arrives late does not open over the opening", asyn
   let asked = 0;
   const panel = createNewsPanel({ notes: { read: () => null, write() {} }, doc: null, ask: async () => { asked++; return "close"; }, fetchFn: async () => ({ ok: true, json: async () => ({ items: [{ id: "x", date: "2026-12-25", text: { "zh-Hant": { title: "t", lines: [] } } }] }) }) });
   assert.equal(await panel.openIfNew({ stillFits: () => false }), null); assert.equal(asked, 0);
+});
+
+test("a figure with commas counts as one number and ends as it was written", () => {
+  const frames = [], shown = [], node = { get textContent() { return this.t; }, set textContent(v) { this.t = v; shown.push(v); }, t: "+5,100 RP" };
+  const motion = createPageMotion({ view: { requestAnimationFrame: (fn) => frames.push(fn), matchMedia: () => ({ matches: false }) } });
+  motion.count(node, { duration: 100 });
+  for (let now = 0; frames.length; now += 20) frames.shift()(now);
+  const values = shown.map((text) => { assert.match(text, /^\+[\d,\u2007]+ RP$/); return Number(text.replace(/[^\d]/g, "")); });
+  assert.deepEqual(values, [...values].sort((a, b) => a - b), "it only rises"); assert.equal(shown.at(-1), "+5,100 RP");
+  assert.ok(shown.some((text) => /\d,\d{3}/.test(text) && text !== "+5,100 RP"), "the comma is there on the way");
 });
