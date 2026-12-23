@@ -26,18 +26,18 @@ EDGE = math.atan2(24 / (16 * S52), 3)            # the slope of a hexagon's uppe
 RNG = random.Random()
 FIELD, FIELD_W, FIELD_H, OUTLINE, LOCAL_OUTLINE = '', 0, 0, [], []
 MATS, MAT_INDEX, LIGHTS, WATER, MOVES = [], {}, [], [], []
-STATIC, GLOW, MOVE = 0, 2, 100
+STATIC, GLOW, HELD, MOVE = 0, 2, 3, 100                               # HELD: only keeps a place on the texture sheet, never shown (see SEW)
 LIT = ('holo', 'arc', 'beacon', 'cell', 'bulb', 'charge', 'flame')              # moving parts that shine
 AXES_OF_FURNITURE = False                                              # what move() means by "no rot": the map's axes (batch 2) or those of the piece it stands in
 EXPORT = False                                                         # True while a game model is built: light, gas and bubbles leave as data
 FLOW, VAPOUR = [], []                                                  # rows of numbers for ranchCageAmbient.js
 SPOTS = {}                                                              # things to look into that have no part of their own: id -> x, y, z, w, h, r, g, b
-scene = root = B = None
+scene = root = B = SEW = None                                          # SEW: work added to a finished cage; it borrows its colour from the sheet and takes no place on it
 
 
 def setup(field, size, outline, seed):
     """One cage per run: an empty scene, the turned root and the outline in native pixels."""
-    global FIELD, FIELD_W, FIELD_H, scene, root, B
+    global FIELD, FIELD_W, FIELD_H, scene, root, B, SEW
     FIELD, (FIELD_W, FIELD_H) = field, size
     OUTLINE[:] = outline
     LOCAL_OUTLINE[:] = [(P(x, y).x, P(x, y).y) for x, y in outline]
@@ -47,7 +47,7 @@ def setup(field, size, outline, seed):
     root = bpy.data.objects.new(FIELD, None)
     scene.collection.objects.link(root)
     root.rotation_euler = (0, 0, math.radians(45))
-    B = Build()
+    B, SEW = Build(), Build()
     return B
 
 
@@ -634,6 +634,32 @@ def walk_hits(props, repo, definition):
 TRAVELS = ('cargo', 'arm', 'fork')                                   # what leaves its place must not leave its shade behind
 
 
+def drop_held(me):
+    bm = bmesh.new(); bm.from_mesh(me); pl = bm.faces.layers.int['part']
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[pl] == HELD], context='FACES'); bm.to_mesh(me); bm.free()
+
+
+def sew_on(props, sew, ao):
+    """Join the added work to the props: every piece shows one spot of its own material on the sheet, the lightest and
+    largest face that has it."""
+    size, uv, spots = len(ao), props.data.uv_layers['UVMap'].data, {}
+    for f in props.data.polygons:
+        q = [Vector(uv[i].uv) for i in f.loop_indices]; area = abs(sum(a.cross(b) for a, b in zip(q, q[1:] + q[:1]))) / 2 * size * size
+        at = sum(q, Vector((0, 0))) / len(q)                         # first of all room for one clean pixel and its neighbours
+        rank = (area > 9, round(float(ao[int(at.y * size) % size, int(at.x * size) % size]), 1), area)
+        if f.material_index not in spots or rank > spots[f.material_index][0]:
+            spots[f.material_index] = (rank, at)
+    uv = sew.data.uv_layers['UVMap'].data
+    for f in sew.data.polygons:
+        for i in f.loop_indices:
+            uv[i].uv = spots[f.material_index][1]
+    print('CAGE_SEW', len(sew.data.polygons), 'faces; shade, pixels and place of each spot:',
+          {MATS[k].name: (spots[k][0][1], round(spots[k][0][2], 1), [round(v * size, 1) for v in spots[k][1]]) for k in {f.material_index for f in sew.data.polygons}})
+    for o in scene.objects:
+        o.select_set(o in (props, sew))
+    bpy.context.view_layer.objects.active = props; bpy.ops.object.join()
+
+
 def aside(props, dz):
     """Lift the travelling parts out of the scene while shade is baked, and bring them back."""
     bm = bmesh.new(); bm.from_mesh(props.data); pl = bm.faces.layers.int['part']
@@ -648,6 +674,9 @@ def finish(args, F, definition, repo, generator, view_scale, view_size=(1800, 14
     global root
     floor = to_object(F.bm, 'floor-detail')
     props = to_object(B.bm, 'props-all')
+    sew = to_object(SEW.bm, 'props-added') if SEW.bm.faces else None; sheet = None
+    if any(p.value == HELD for p in props.data.attributes['part'].data):
+        sheet = props.data.copy(); drop_held(props.data)             # `sheet` still has the places held on the texture sheet
     print('CAGE_TRIS props', sum(len(p.vertices) - 2 for p in props.data.polygons), 'floor detail', sum(len(p.vertices) - 2 for p in floor.data.polygons))
     walk_hits(props, repo, definition)
     world = bpy.data.worlds.new('w'); world.use_nodes = True; scene.world = world
@@ -705,6 +734,8 @@ def finish(args, F, definition, repo, generator, view_scale, view_size=(1800, 14
     else:
         scene.render.pixel_aspect_x, scene.render.pixel_aspect_y = 1, ay / ax
     props.visible_camera = False; aside(props, 80)
+    if sew:
+        sew.visible_camera = False
     scene.render.image_settings.file_format = 'OPEN_EXR'; scene.render.image_settings.color_depth = '16'
     passes = {}
     for name in ('lit', 'colour'):
@@ -742,6 +773,10 @@ def finish(args, F, definition, repo, generator, view_scale, view_size=(1800, 14
     ground_png = save_png(os.path.join(args.out, f'{FIELD}_ground.png'), encode(fill))
     print('CAGE_GROUND', gw, gh)
     props.visible_camera = True
+    if sew:
+        sew.visible_camera = True
+    if sheet:
+        props.data = sheet; aside(props, 80)
 
     # ---- the props picture: one atlas, unseen faces kept small ------------------------------------------
     bpy.context.view_layer.objects.active = props
@@ -788,6 +823,8 @@ def finish(args, F, definition, repo, generator, view_scale, view_size=(1800, 14
     bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.pack_islands(rotate=True, margin_method='ADD', margin=0.0016, shape_method='CONCAVE' if islands < 4000 else 'AABB')
     bpy.ops.object.mode_set(mode='OBJECT')
+    if sheet:
+        drop_held(props.data)
     SIZE = args.atlas
     bakes = {}
     floor.visible_camera = False
@@ -854,6 +891,8 @@ def finish(args, F, definition, repo, generator, view_scale, view_size=(1800, 14
         group['cageWater'] = [round(v.x, 4), round(v.z, 4), round(-v.y, 4)]
 
 
+    if sew:
+        sew_on(props, sew, ao)
     keep = [plate, group, take(props, group, RM, STATIC, f'{FIELD}-set-props-static', 'props'), take(props, group, RM, GLOW, f'{FIELD}-set-props-glow', 'glow')]
     keep[-1]['cageProp'] = 'glow'
     for i, m in enumerate(MOVES):

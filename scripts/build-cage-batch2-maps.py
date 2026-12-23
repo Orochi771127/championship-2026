@@ -11,6 +11,7 @@ Moving parts (userData.cageProp) and what they do when a partner uses them:
   sway   the straw rival, bends from its foot  drum   the big drum, its skin jumps
 """
 import argparse
+import contextlib
 import math
 import os
 import sys
@@ -50,10 +51,32 @@ def spot(x, y, z):
     return B.frame @ Vector((x, y, z))
 
 
-def paw(F, x, y, z, r, mat, flat=0.004):
-    """The house mark of the training rooms, lying flat."""
-    for px, py, pr, sy in ((0, -0.18, 0.46, 0.84), (-0.52, 0.34, 0.19, 1.25), (-0.19, 0.60, 0.21, 1.25), (0.19, 0.60, 0.21, 1.25), (0.52, 0.34, 0.19, 1.25)):
-        F.lathe(x + px * r, y + py * r, z, [(pr * r, 0), (pr * r, flat), (0, flat)], mat, 26, scale=(1, sy, 1), vary=0)
+# No paw marks (Owner 2026-12-23). The dots of the old marks stay in the code as HELD pieces: they only hold their places on
+# the texture sheet, so every other piece in the room keeps the pixels it had, and are taken out before anything is drawn,
+# baked or saved. What came in their stead is added with `sewing`, which leaves the run of random shades as it was.
+@contextlib.contextmanager
+def held():
+    part, B.part = B.part, kit.HELD
+    yield
+    B.part = part
+
+
+@contextlib.contextmanager
+def sewing(turn=Matrix.Identity(4)):
+    """The builder for added work: in B's own frame (turned by `turn`) and moving part."""
+    after = RNG.getstate(); kit.SEW.part, kit.SEW.frame = B.part, B.frame @ turn
+    yield kit.SEW
+    RNG.setstate(after)
+
+
+def brushed(S, line, z, thick, mat):
+    """One stroke of a brush: a flat ribbon along `line` = [(x, y, half width)...]."""
+    p = [Vector(v[:2]) for v in line]; edge = ([], [])
+    for i, (x, y, w) in enumerate(line):
+        d = (p[min(i + 1, len(p) - 1)] - p[max(i - 1, 0)]).normalized(); n = Vector((-d.y, d.x)) * w
+        edge[0].append(tuple(p[i] + n)); edge[1].append(tuple(p[i] - n))
+    for i in range(len(p) - 1):
+        S.prism([edge[0][i], edge[0][i + 1], edge[1][i + 1], edge[1][i]], z, z + thick, mat, vary=0)
 
 
 # ======================================================================================================
@@ -115,12 +138,18 @@ def punching_bag(M, nx, ny, prop, plates=('navy', 'mustard', 'coral')):
             for k in range(26):
                 a = TAU * k / 26
                 B.box(math.cos(a) * r * 1.036, math.sin(a) * r * 1.036, z + dz - 0.004, (0.034, 0.010, 0.009), M['stitch'], rot=(0, 0, a + math.pi / 2), bev=0, vary=0)
-    # The cream band with a paw mark, and the strip of tape over the worn part.
+    # The cream band with two rows of stitches round it, and the strip of tape over the worn part.
     B.lathe(0, 0, 0.72, [(r * 1.0, 0), (r * 1.03, 0.01), (r * 1.03, 0.25), (r * 1.0, 0.26)], M['cream'], 28, vary=0)
-    for px, pz, pr in ((0, 0.815, 0.062), (-0.072, 0.895, 0.026), (-0.026, 0.925, 0.028), (0.026, 0.925, 0.028), (0.072, 0.895, 0.026)):
-        a = -math.pi / 2 + px / (r * 1.03)
-        B.lathe(math.cos(a) * r * 1.02, math.sin(a) * r * 1.02, pz, [(pr, 0), (pr * 0.9, 0.016), (0, 0.018)], M['redd'], 12,
-                tilt=(math.pi / 2, 0, a + math.pi / 2), scale=(1, 0.86 if pr > 0.05 else 1.15, 1), vary=0)
+    with held():
+        for px, pz, pr in ((0, 0.815, 0.062), (-0.072, 0.895, 0.026), (-0.026, 0.925, 0.028), (0.026, 0.925, 0.028), (0.072, 0.895, 0.026)):
+            a = -math.pi / 2 + px / (r * 1.03)
+            B.lathe(math.cos(a) * r * 1.02, math.sin(a) * r * 1.02, pz, [(pr, 0), (pr * 0.9, 0.016), (0, 0.018)], M['redd'], 12,
+                    tilt=(math.pi / 2, 0, a + math.pi / 2), scale=(1, 0.86 if pr > 0.05 else 1.15, 1), vary=0)
+    with sewing() as S:
+        for z in (0.755, 0.945):
+            for k in range(26):
+                a = TAU * k / 26
+                S.box(math.cos(a) * r * 1.031, math.sin(a) * r * 1.031, z - 0.006, (0.036, 0.010, 0.012), M['redd'], rot=(0, 0, a + math.pi / 2), bev=0, vary=0)
     B.lathe(0, 0, 1.10, [(r * 0.96, 0), (r * 0.985, 0.006), (r * 0.985, 0.105), (r * 0.965, 0.11)], M['tape'], 28, vary=0)
     B.lathe(0, 0, 1.19, [(r * 0.97, 0), (r * 0.995, 0.006), (r * 0.995, 0.085), (r * 0.975, 0.09)], M['tape'], 28, vary=0, tint=(0.9, 0.9, 0.92))
     # The back seam and its lacing.
@@ -206,7 +235,7 @@ def gym_floor(F, M):
     for nx, ny in BAGS:
         c = P(nx, ny)
         disc_ring(F, c.x, c.y, 1.30, 1.36, 0.0515, M['line'])
-    # The training mat: folding panels, a coral border and the paw of the training rooms in a ring.
+    # The training mat: folding panels, a coral border and a ring sewn on with two rows of stitches.
     c = P(52, 151); w, d, n, m = 5.1, 3.75, 4, 3
     F.frame = Matrix.Translation(c)
     F.box(0, 0, 0.03, (w + 0.10, d + 0.10, 0.03), M['black'], bev=0.01, vary=0)
@@ -216,7 +245,14 @@ def gym_floor(F, M):
     for sx, sy, lx, ly in ((0, 1, w, 0.24), (0, -1, w, 0.24), (1, 0, 0.24, d), (-1, 0, 0.24, d)):
         F.box(sx * (w - 0.24) / 2, sy * (d - 0.24) / 2, 0.072, (lx - 0.02, ly - 0.02, 0.006), M['mat_c'], bev=0.003, vary=0.02)
     disc_ring(F, 0, 0, 1.12, 1.20, 0.0785, M['cream'])
-    paw(F, 0, -0.03, 0.0765, 0.80, M['cream'])
+    for _ in range(15):                                              # the shades after it stay as they were with the five dots of the old mark
+        RNG.random()
+    after = RNG.getstate()
+    for r, n in ((1.02, 44), (1.30, 56)):
+        for k in range(n):
+            a = TAU * k / n
+            F.box(math.cos(a) * r, math.sin(a) * r, 0.0755, (0.090, 0.030, 0.003), M['cream'], rot=(0, 0, a + math.pi / 2), bev=0, vary=0)
+    RNG.setstate(after)
     F.frame = Matrix.Identity(4)
 
 
@@ -552,15 +588,20 @@ def alcove(M):
         B.box(x, 0.05, 0, (0.12, 0.12, 1.92), M['beam'], bev=0.018)
     B.box(0, 0.07, 0.17, (3.2, 0.05, 1.62), M['wall'], bev=0.006)
     B.box(0, 0.03, 1.60, (3.46, 0.16, 0.11), M['beam'], bev=0.02); B.box(0, 0.02, 1.80, (3.62, 0.20, 0.09), M['beam_l'], bev=0.02); B.box(0, 0.03, 0.17, (3.2, 0.11, 0.08), M['beam'], bev=0.012)
-    # The scroll: silk, paper, one brushed circle, a paw and a seal.
+    # The scroll: silk, paper, one brushed circle with a brushed hill in it, and a seal.
     x0 = -0.50
     B.box(x0, 0.025, 0.42, (0.66, 0.018, 1.12), M['silk'], bev=0.003); B.box(x0, 0.012, 0.56, (0.52, 0.012, 0.82), M['scroll'], bev=0.002)
     for z in (0.40, 1.53):
         B.cyl(x0 - 0.38, 0.015, z, 0.026, 0.76, M['beam'], 10, tilt=(0, math.pi / 2, 0), bev=0.006)
     pts = [(x0 + math.cos(a) * 0.175, 0.001, 1.02 + math.sin(a) * 0.175) for a in [math.radians(110 + i * 14) for i in range(24)]]
     B.tube(pts, 0.019, M['ink'], 6, vary=0)
-    for px, pz, pr in ((0, 0.985, 0.052), (-0.060, 1.05, 0.021), (-0.022, 1.078, 0.023), (0.022, 1.078, 0.023), (0.060, 1.05, 0.021)):
-        B.lathe(x0 + px, 0.006, pz, [(pr, 0), (pr, 0.010), (0, 0.010)], M['ink'], 12, tilt=(math.pi / 2, 0, 0), vary=0)
+    with held():
+        for px, pz, pr in ((0, 0.985, 0.052), (-0.060, 1.05, 0.021), (-0.022, 1.078, 0.023), (0.022, 1.078, 0.023), (0.060, 1.05, 0.021)):
+            B.lathe(x0 + px, 0.006, pz, [(pr, 0), (pr, 0.010), (0, 0.010)], M['ink'], 12, tilt=(math.pi / 2, 0, 0), vary=0)
+    with sewing(Matrix.Translation((x0, 0.007, 0)) @ Matrix.Rotation(math.pi / 2, 4, 'X')) as S:      # X along the wall, Y up it
+        brushed(S, [(-0.115, 0.945, 0.010), (-0.085, 0.965, 0.019), (-0.050, 1.005, 0.022), (-0.015, 1.040, 0.019), (0.020, 1.030, 0.014),
+                    (0.055, 0.995, 0.011), (0.090, 0.972, 0.008), (0.122, 0.965, 0.003)], 0, 0.010, M['ink'])
+        brushed(S, [(-0.040, 0.915, 0.004), (0.000, 0.921, 0.009), (0.045, 0.918, 0.007), (0.085, 0.924, 0.002)], 0, 0.010, M['ink'])
     B.box(x0 + 0.17, 0.0, 0.63, (0.065, 0.012, 0.065), M['seal'], bev=0.002, vary=0)
     # Three wooden swords on pegs.
     for k, z in enumerate((0.72, 0.98, 1.24)):
@@ -684,6 +725,25 @@ def wooden_dummy(M):
     kit.rest()
 
 
+def chest_plate(S, M):
+    """A plain steel plate with cut corners, bent round the chest and a little proud in the middle, held by four rivets."""
+    half, low, mid, high, cut = 0.44, 0.725, 0.800, 0.915, 0.028      # half its angle round the chest; its foot, middle and head
+    across = [-half, -half + cut / 0.27, -half / 3, half / 3, half - cut / 0.27, half]
+    t = bmesh.new(); rows = []
+    for u in across:
+        a, c = -math.pi / 2 + u, cut if abs(u) == half else 0
+        rows.append([t.verts.new((math.cos(a) * q, math.sin(a) * q, z)) for q, z in ((0.250, low + c), (0.266, low + c), (0.277, mid), (0.264, high - c), (0.250, high - c))])
+    for a, b in zip(rows, rows[1:]):
+        for i in range(5):
+            t.faces.new((a[i], b[i], b[(i + 1) % 5], a[(i + 1) % 5]))
+    t.faces.new(rows[0][::-1]); t.faces.new(rows[-1])
+    bmesh.ops.recalc_face_normals(t, faces=t.faces); t.normal_update(); S.add(t, M['grille'], vary=0)
+    for u in (-0.31, 0.31):
+        for z in (0.755, 0.885):
+            a = -math.pi / 2 + u
+            S.lathe(math.cos(a) * 0.265, math.sin(a) * 0.265, z, [(0.012, 0), (0.009, 0.007), (0, 0.009)], M['iron'], 8, tilt=(math.pi / 2, 0, a + math.pi / 2), vary=0)
+
+
 def straw_rival(M):
     """A straw fighter in practice armour on a springy post."""
     B.at(*RIVAL)
@@ -693,11 +753,14 @@ def straw_rival(M):
     B.lathe(0, 0, 0.44, [(0, 0), (0.17, 0), (0.205, 0.05), (0.215, 0.30), (0.235, 0.52), (0.18, 0.62), (0.08, 0.66), (0, 0.66)], M['straw'], 20, vary=0)
     for z, r in ((0.47, 0.20), (0.53, 0.214)):
         B.ring(0, 0, z, r, 0.015, M['rope'], seg=20, rseg=5)
-    # Breastplate with its mark, skirt plates, shoulder cords.
+    # Breastplate with a plain metal plate on it, skirt plates, shoulder cords.
     B.lathe(0, 0, 0.66, [(0.215, 0), (0.250, 0.02), (0.262, 0.20), (0.245, 0.33), (0.215, 0.35)], M['navy'], 22, vary=0); B.lathe(0, 0, 0.965, [(0.238, 0), (0.258, 0.008), (0.250, 0.040), (0.232, 0.048)], M['stud'], 22, vary=0)
-    for px, pz, pr in ((0, 0.785, 0.055), (-0.064, 0.856, 0.022), (-0.024, 0.884, 0.024), (0.024, 0.884, 0.024), (0.064, 0.856, 0.022)):
-        a = -math.pi / 2 + px / 0.262
-        B.lathe(math.cos(a) * 0.258, math.sin(a) * 0.258, pz, [(pr, 0), (pr, 0.012), (0, 0.014)], M['white'], 12, tilt=(math.pi / 2, 0, a + math.pi / 2), vary=0)
+    with held():
+        for px, pz, pr in ((0, 0.785, 0.055), (-0.064, 0.856, 0.022), (-0.024, 0.884, 0.024), (0.024, 0.884, 0.024), (0.064, 0.856, 0.022)):
+            a = -math.pi / 2 + px / 0.262
+            B.lathe(math.cos(a) * 0.258, math.sin(a) * 0.258, pz, [(pr, 0), (pr, 0.012), (0, 0.014)], M['white'], 12, tilt=(math.pi / 2, 0, a + math.pi / 2), vary=0)
+    with sewing() as S:
+        chest_plate(S, M)
     for k in range(5):
         a = -math.pi / 2 + (k - 2) * 0.62
         B.box(math.cos(a) * 0.245, math.sin(a) * 0.245, 0.45, (0.135, 0.030, 0.215), M['navy_l' if k % 2 else 'navy'], rot=(0, 0, a + math.pi / 2), bev=0.010)
@@ -745,10 +808,13 @@ def big_drum(M):
             a = TAU * k / 24
             B.ball(s * (H / 2 - 0.070), math.cos(a) * R * 0.985, 0.84 + math.sin(a) * R * 0.985, 0.020, M['stud'], 6, vary=0)
         B.ring(0, s * R * 1.09, 0.84, 0.060, 0.013, M['iron'], axis='y', seg=14, rseg=5)
-    # The house paw on the skin.
+    # One plain painted ring on the skin.
     x = H / 2 + 0.014
-    for py, pz, pr in ((0, 0.788, 0.132), (-0.155, 0.938, 0.055), (-0.058, 1.007, 0.060), (0.058, 1.007, 0.060), (0.155, 0.938, 0.055)):
-        B.lathe(x, py, pz, [(pr, 0), (pr, 0.006), (0, 0.007)], M['red'], 18, tilt=(0, math.pi / 2, 0), vary=0)
+    with held():
+        for py, pz, pr in ((0, 0.788, 0.132), (-0.155, 0.938, 0.055), (-0.058, 1.007, 0.060), (0.058, 1.007, 0.060), (0.155, 0.938, 0.055)):
+            B.lathe(x, py, pz, [(pr, 0), (pr, 0.006), (0, 0.007)], M['red'], 18, tilt=(0, math.pi / 2, 0), vary=0)
+    with sewing() as S:
+        S.lathe(x, 0, 0.84, [(0.245, 0), (0.245, 0.0085), (0.185, 0.0075), (0.185, 0)], M['red'], 40, tilt=(0, math.pi / 2, 0), vary=0)
     kit.rest()
     # Two sticks leaning at the side.
     B.frame = base

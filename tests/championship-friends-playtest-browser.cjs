@@ -41,7 +41,7 @@ function registrationNoticeInvariant(save){
 // End test-only ordinary overlay helpers.
 // BEGIN FRIENDS PUBLIC THREE / MENU / ROUTE CONTRACTS (test-only)
 const FRIENDS_THREE_RESOURCES=Object.freeze([
- {"path":"assets/production/cage/three-20261021/manifest.json","bytes":9007,"sha256":"b9dc7f538934c65db9076e307fc407b7eef44a6368af11bbabee74f1d0e4d8fc"},
+ {"path":"assets/production/cage/three-20261021/manifest.json","bytes":9007,"sha256":"4b57644c4dad0ce1c9633b1767cf8c2c62dfacae981917a3a47c01e40a04a7cd"},
  {"fieldId":"field_cm02_01","path":"assets/production/cage/three-20261021/field_cm02_01.glb","bytes":945912,"sha256":"74c9b6b306f01a0dd8d2d99c19d6e66d993aed7c3cd0dc475456734bc2b91aa4"},
  {"fieldId":"field_cm18_01","path":"assets/production/cage/three-20261021/field_cm18_01.glb","bytes":797296,"sha256":"e5c78a6fb42d8075a4437094328bf8cf956d9ec72aa7540647971625a80153a2"},
  {"fieldId":"field_cm39_01","path":"assets/production/cage/three-20261021/field_cm39_01.glb","bytes":373904,"sha256":"745242f6432632d70abfe8e2fb88a99d8ffc67486047184b1acdd77b1585217a"}
