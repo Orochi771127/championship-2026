@@ -60406,7 +60406,7 @@
       },
       {
         "path": "src/championship/app/arenaRoomPanel.js",
-        "sha256": "9efa14f4cb55863b199cd958a4de48a99292b3f8af76d312c3bdc2a0e472158a"
+        "sha256": "b94af65e81fc23910a7b63118db4461348c07cabb94bb356525b4a06b680efb8"
       },
       {
         "path": "src/championship/app/championshipStatusBar.js",
@@ -60446,7 +60446,7 @@
       },
       {
         "path": "src/championship/app/dataArena.css",
-        "sha256": "9683b2ec4810c4005388f29c38c21c7e9814c7462a5e0f6ebb008a8c1b2b4c8f"
+        "sha256": "2401b356d3c8efc1f023ff40944ede59089a4b51def3967501e01d63d453fbd6"
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",

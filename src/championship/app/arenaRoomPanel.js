@@ -2,7 +2,7 @@
 //
 // It draws `link.state` (online/arenaRoomLink.js) and presses its keys; the match itself belongs to dataArenaScreen.js.
 // `readPeer(hello)` answers { name, team, problem }: problem is null, "VERSION" or "TEAM".
-import { createPageMotion } from "./ui/pageMotion.js";
+import { createPageMotion, pageMotionReduced } from "./ui/pageMotion.js";
 
 export function createArenaRoomPanel({ link, t, el, button, signal, myName, myTeam, readPeer, portrait, partnerName, onTeam, onLeave, note = null, clipboard = globalThis.navigator?.clipboard ?? null }) {
   const panel = el("div", "da-panel da-panel--room");
@@ -29,9 +29,19 @@ export function createArenaRoomPanel({ link, t, el, button, signal, myName, myTe
   const card = who => {
     const node = el("div", "da-room__card"); node.dataset.who = who;
     const name = el("strong", "da-room__name"), faces = el("div", "da-room__faces"), mark = el("span", "da-room__mark");
-    node.append(name, faces, mark); let shown = null;
-    return { node, set({ title, ids, text, ready }) {
-      name.textContent = title; mark.textContent = text; node.dataset.ready = String(ready);
+    // ESPORTS_BOOTH_20261224 (Owner: 「數位電競房的感覺」): each side stands in its own lit booth, blue here, red there.
+    const booth = el("i", "da-room__booth"), beam = el("i", "da-room__beam"); booth.setAttribute("aria-hidden", "true");
+    booth.append(el("i", "da-room__wall"), el("i", "da-room__floor"), beam);
+    node.append(booth, name, faces, mark); let shown = null, light = null, lit = null;
+    // The beam moves by script: the arena's low quality tier (a phone's default) stops style sheet animations.
+    const shine = state => {
+      if (lit === state) return; lit = state; light?.cancel(); light = null; node.dataset.booth = state;
+      if (pageMotionReduced() || state === "dim" || typeof beam.animate !== "function") return;
+      light = beam.animate([{ transform: "translateX(-120%) skewX(-18deg)" }, { transform: "translateX(320%) skewX(-18deg)", offset: state === "wait" ? 1 : .45 }, { transform: "translateX(320%) skewX(-18deg)" }],
+        { duration: state === "wait" ? 1700 : 3200, iterations: Infinity, easing: "ease-in-out" });
+    };
+    return { node, dark: () => light?.cancel(), set({ title, ids, text, ready }) {
+      name.textContent = title; mark.textContent = text; node.dataset.ready = String(ready); shine(!ids?.length ? "wait" : ready ? "lit" : "dim");
       const key = ids?.join() ?? "";
       if (key === shown) return; shown = key;
       faces.replaceChildren(...(ids ?? []).map(id => { const face = el("span", "da-room__face"); face.title = partnerName(id); face.append(portrait(id, "da-partner__art", { still: true, snug: true })); return face; }));
@@ -86,5 +96,5 @@ export function createArenaRoomPanel({ link, t, el, button, signal, myName, myTe
   const off = link.subscribe(({ type }) => { if (type !== "start") paint(); });
   signal.addEventListener("abort", off, { once: true });
   paint();
-  return Object.freeze({ element: panel, paint, dispose() { off(); motion.dispose(); } });
+  return Object.freeze({ element: panel, paint, dispose() { off(); mine.dark(); theirs.dark(); motion.dispose(); } });
 }
