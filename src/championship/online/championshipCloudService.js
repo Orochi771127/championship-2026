@@ -16,7 +16,7 @@
 import { resolveOnlineServiceConfig, ONLINE_OAUTH_PROVIDERS } from "./onlineServiceConfig.js";
 import { createLocalSimulationAdapter, LOCAL_SIMULATION_MODE } from "./localSimulationMode.js";
 import { buildCloudSaveEnvelope, confirmsSync, sha256Hex, summarizeSaveText } from "./cloudSaveEnvelope.js";
-import { chooseAccountSave } from "./accountSaveFollow.js";
+import { chooseAccountSave, sentFromHere, withSentHash } from "./accountSaveFollow.js";
 import { loadSupabaseLibrary } from "./supabaseLoader.js";
 import { createSupabaseAdapter, SUPABASE_MODE } from "./supabaseMode.js";
 import { onlineText } from "../text/onlineText.js";
@@ -179,11 +179,11 @@ export function createChampionshipCloudService({
     const saveId = saveIdOfText(saveText), baseline = baselineFor(envelope, saveId), about = { saveId, gameRevision: envelope.gameRevision };
     // Noted before sending: a page closed mid-upload must recognise its own copy next time, not call it another device's.
     // An upload the server can only refuse (a known cloud copy this save does not descend from) changes no note.
-    const sent = baseline?.sentSha256 ?? null, userId = state.identity?.userId ?? null;
+    const userId = state.identity?.userId ?? null;
     if (a.mode === SUPABASE_MODE && (baseline || force || readEntry(CLOUD_BASELINE_ENTRY)?.userId !== userId)) writeEntry(CLOUD_BASELINE_ENTRY, { userId, serverRevision: 0, contentSha256: null, at: null, ...about,
-      ...(baseline ?? {}), sentSha256: envelope.contentSha256 });
+      ...(baseline ?? {}), ...withSentHash(baseline, envelope.contentSha256) });
     let result = await a.uploadSave(envelope, force ? null : baseline?.serverRevision || null, { force });
-    if (result?.ok === false && result.reason === "CONFLICT" && sent && result.contentSha256 === sent && sent !== envelope.contentSha256)
+    if (result?.ok === false && result.reason === "CONFLICT" && sentFromHere(baseline, result.contentSha256) && result.contentSha256 !== envelope.contentSha256)
       result = await a.uploadSave(envelope, result.serverRevision, { force: false });
     if (result?.ok === false && result.reason === "CONFLICT") {
       // Identical content on both sides is not a conflict: adopt the cloud revision as the baseline.
@@ -325,7 +325,7 @@ export function createChampionshipCloudService({
       if (!baseline || !state.online) return false;
       const a = await adapter(); await identityFor();
       const cloud = await a.downloadSave();
-      const moved = cloud?.ok === true && cloud.serverRevision !== baseline.serverRevision && cloud.contentSha256 !== baseline.sentSha256 && cloud.contentSha256 !== await sha256Hex(saveText);
+      const moved = cloud?.ok === true && cloud.serverRevision !== baseline.serverRevision && !sentFromHere(baseline, cloud.contentSha256) && cloud.contentSha256 !== await sha256Hex(saveText);
       if (moved) noteSuperseded();
       return moved;
     },

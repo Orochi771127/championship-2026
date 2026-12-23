@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import worker, { readSupportMessage, supportMail } from "../server/support-desk/worker.mjs";
+import worker, { readSupportMessage, senderKey, supportMail } from "../server/support-desk/worker.mjs";
 import { CLOUD_AUTO_BACKUP_GAP_MS } from "../src/championship/online/cloudAutoBackup.js";
 import { KEEPALIVE_BODY_LIMIT, keepCloudSaveAlive } from "../src/championship/online/supabaseMode.js";
 import { sendSupportMessage } from "../src/championship/online/supportDesk.js";
@@ -128,4 +128,22 @@ test("the game only says sent when the desk said so", async () => {
   assert.deepEqual(await sendSupportMessage({}, { fetchFn: reply(429, { ok: false, reason: "TOO_FAST" }) }), { ok: false, reason: "TOO_FAST" });
   assert.equal((await sendSupportMessage({}, { fetchFn: async () => new Response("<html>", { status: 200 }) })).ok, false);
   assert.equal((await sendSupportMessage({}, { fetchFn: async () => { throw new TypeError("x"); } })).reason, "NETWORK");
+});
+
+test("one IPv6 household counts as one sender; IPv4 counts as it is", () => {
+  assert.equal(senderKey("2001:db8:1:2:aaaa::1"), senderKey("2001:0db8:0001:0002:bbbb:cccc:dddd:eeee"));
+  assert.notEqual(senderKey("2001:db8:1:2::1"), senderKey("2001:db8:1:3::1"));
+  assert.equal(senderKey("2001:db8::1"), "2001:db8:0:0");
+  assert.equal(senderKey("203.0.113.9"), "203.0.113.9"); assert.equal(senderKey(null), "unknown");
+});
+
+test("a save the browser refuses to keep alive goes out once more as an ordinary request", async () => {
+  const seen = [], send = keepCloudSaveAlive(async (url, init) => { seen.push(init.keepalive === true); if (init.keepalive) throw new TypeError("Failed to fetch"); return "ok"; });
+  assert.equal(await send("https://x.test/rest/v1/rpc/upload_cloud_save", { body: "{}" }), "ok"); assert.deepEqual(seen, [true, false]);
+});
+
+test("a new announcement that arrives late does not open over the opening", async () => {
+  let asked = 0;
+  const panel = createNewsPanel({ notes: { read: () => null, write() {} }, doc: null, ask: async () => { asked++; return "close"; }, fetchFn: async () => ({ ok: true, json: async () => ({ items: [{ id: "x", date: "2026-12-25", text: { "zh-Hant": { title: "t", lines: [] } } }] }) }) });
+  assert.equal(await panel.openIfNew({ stillFits: () => false }), null); assert.equal(asked, 0);
 });

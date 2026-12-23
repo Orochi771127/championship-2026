@@ -56,6 +56,7 @@ export function createNewsPanel({ notes = null, onContact = null, ask = showChoi
   return Object.freeze({
     open,
     async hasNew() { const items = await load(); return Boolean(items?.length && items[0].id !== notes?.read()); },
-    async openIfNew() { return (await this.hasNew()) ? open() : null; }
+    /** `stillFits()` is asked after the file has come: on a slow line the player may be in the opening by then. */
+    async openIfNew({ stillFits = () => true } = {}) { return (await this.hasNew()) && stillFits() ? open() : null; }
   });
 }

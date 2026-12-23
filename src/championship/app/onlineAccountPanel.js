@@ -285,7 +285,7 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
  * The title's sign-in keys: one row under the game keys, every login the same size (Owner 2026-12-17).
  * The word Google wears its own colours, letter by letter, so every key also has one plain name.
  */
-export function createTitleSignInKeys({ providers = [], onProvider, doc = globalThis.document } = {}) {
+export function createTitleSignInKeys({ providers = [], onProvider, onTransfer = null, doc = globalThis.document } = {}) {
   const shown = PASSPORT_PROVIDERS.filter(provider => providers.includes(provider.id));
   if (!shown.length) return null;
   const element = doc.createElement("div"); element.id = "cm-title-account"; element.className = "cm-title__accounts";
@@ -293,7 +293,11 @@ export function createTitleSignInKeys({ providers = [], onProvider, doc = global
     const key = doc.createElement("button"); key.type = "button"; key.className = "cm-title__account"; key.dataset.provider = provider.id;
     key.addEventListener("click", () => onProvider?.(provider.id)); element.append(key); return key;
   });
+  // A device without a game: the other way to bring one here (a transfer code, a backup file) stands beside the login.
+  const transfer = onTransfer ? doc.createElement("button") : null;
+  if (transfer) { transfer.type = "button"; transfer.className = "cm-title__account cm-title__transfer"; transfer.hidden = true; transfer.addEventListener("click", () => onTransfer(transfer)); element.append(transfer); }
   function paint() {
+    if (transfer) transfer.textContent = onlineText("redeemCode");
     shown.forEach((provider, index) => {
       const name = providerName(provider.id), key = keys[index], label = doc.createElement("span");
       key.setAttribute("aria-label", onlineText("titleSignIn", { provider: name }));
@@ -303,7 +307,7 @@ export function createTitleSignInKeys({ providers = [], onProvider, doc = global
     });
   }
   paint();
-  return Object.freeze({ element, paint, setDisabled(value) { for (const key of keys) key.disabled = value; }, setHidden(value) { element.hidden = value; } });
+  return Object.freeze({ element, paint, setDisabled(value) { for (const key of keys) key.disabled = value; }, setHidden(value) { element.hidden = value; }, offerTransfer(value) { if (transfer) transfer.hidden = !value; } });
 }
 
 /**

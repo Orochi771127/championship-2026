@@ -40,7 +40,9 @@ export function keepCloudSaveAlive(fetchFn) {
   return (input, init = {}) => {
     const url = typeof input === "string" ? input : input?.url ?? String(input ?? "");
     const small = typeof init.body === "string" && new TextEncoder().encode(init.body).length <= KEEPALIVE_BODY_LIMIT;
-    return fetchFn(input, small && url.includes("/rpc/upload_cloud_save") ? { ...init, keepalive: true } : init);
+    if (!small || !url.includes("/rpc/upload_cloud_save")) return fetchFn(input, init);
+    // Refused at once when other closing requests filled the room: sent once more as an ordinary one.
+    return Promise.resolve(fetchFn(input, { ...init, keepalive: true })).catch((error) => { if (init.signal?.aborted) throw error; return fetchFn(input, init); });
   };
 }
 

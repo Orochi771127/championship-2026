@@ -102,7 +102,7 @@ import { openRanchExpansionPreview } from './ranchExpansionPreview.js';
 import { createLoadProgressView, observeLoadActivity } from './loadProgress.js';
 import { mountPortraitFrame } from './portraitFrame.js';
 import { createHuntLayoutResolver } from './huntLayoutResolver.js';
-import { showChoiceDialog, isChoiceDialogOpen } from './uiDialog.js';
+import { showChoiceDialog, isChoiceDialogOpen, choiceDialogFree } from './uiDialog.js';
 import { FOUNDER_PAID_PACK, LAND_FULL_PACK } from '../gacha/diamondRewards.js';
 import { PURCHASE_TRADE_NO, createFounderPurchase, founderGoods, landGoods, pendingPurchaseTrade } from './founderPurchase.js';
 import { openRanchBackpack } from './ranchBackpack.js';
@@ -1517,7 +1517,7 @@ async function mountRaisingHome() {
       const progress = createLoadProgressView({ steps: [
         { id: 'engine', key: 'LOAD_STEP_ENGINE' }, { id: 'facilities', key: 'LOAD_STEP_FACILITIES' },
         { id: 'partners', key: 'LOAD_STEP_PARTNERS' }, { id: 'scene', key: 'LOAD_STEP_SCENE' }], walker: true, tips: 'ranch' });
-      let tracking = null;
+      let tracking = null, quiet = null, listen = null;
       const stopTracking = () => { tracking?.stop(); tracking = null; };
       status.append(message, progress.element, retry, leave, reloadGame); (recoveryHost??host).append(status);
       // The locked expansion rows' call to action: placed over the visible part
@@ -1566,6 +1566,7 @@ async function mountRaisingHome() {
         retry.hidden = next === 'loading' || (next === 'ready' && !failed); retry.disabled = next === 'loading';
         // While it loads there is nothing to press (Owner 2026-12-24); a load that fails offers retry and the way back.
         leave.hidden = next === 'loading' || (next === 'ready' && !residentPending);
+        if (next === 'loading') listen?.();
         reloadGame.hidden = retry.hidden && !residentPending;
         setText(message, key ?? (failed ? 'RESIDENT_ART_ERROR' : 'RESIDENT_ART_LOADING'));
       }
@@ -1586,11 +1587,10 @@ async function mountRaisingHome() {
           if (attempt === owner) owner.cancel(new Error(reason === 'STALLED' ? 'LOAD_STALLED' : 'LOAD_TIMEOUT'));
         } });
         // Nothing to press while it moves; a minute without one finished file (a dropped line) offers the way back.
-        let quiet = null;
-        const listen = () => { clearTimeout(quiet); quiet = setTimeout(() => { if (attempt === owner && phase === 'loading') leave.hidden = false; }, LOAD_QUIET_MS); };
-        const bytes = observeLoadActivity(() => { watchdog.activity(); if (attempt === owner && phase === 'loading') leave.hidden = true; listen(); }, { subscribeSettled: onPixiAssetSettled });
+        listen = () => { clearTimeout(quiet); quiet = setTimeout(() => { if (attempt === owner && phase === 'loading') leave.hidden = false; }, LOAD_QUIET_MS); };
+        const bytes = observeLoadActivity(() => { watchdog.activity(); if (attempt === owner && phase === 'loading') leave.hidden = true; listen?.(); }, { subscribeSettled: onPixiAssetSettled });
         listen();
-        tracking = { stop() { clearTimeout(quiet); watchdog.stop(); bytes.stop(); } };
+        tracking = { stop() { clearTimeout(quiet); listen = null; watchdog.stop(); bytes.stop(); } };
         tutorialPreview?.dispose(); tutorialPreview = null;
         show('loading', 'FIELD_LOAD_START');
         recoveryDiagnostics.record('LOAD',{area:'raising',stage:'engine',phase:'start'});
@@ -4950,6 +4950,8 @@ async function chooseLanguage() {
   const choice = await asked;
   if (LOCALE_CHOICES.some(({ value }) => value === choice)) settings.store.set('locale', choice);
 }
+/** Set by mountTitleNews: called once the title is entered, after the analytics question was answered. */
+let openNewsOnEntry = null;
 /** The title's top row: film (and install) on the left; language, 公告, 聯絡客服 on the right (Owner 2026-12-24). */
 function mountTitleNews() {
   void loadStylesheet(new URL('./ui/news.css', import.meta.url).href).catch(() => {});
@@ -4971,10 +4973,8 @@ function mountTitleNews() {
   controls.append(language, key, support); void mark();
   // A driven browser (the repository's page checks) presses the keys behind it, so it opens nothing by itself there.
   if (navigator.webdriver === true) return;
-  loginButton.addEventListener('click', () => { setTimeout(() => {
-    if (titleScreen.hidden || document.getElementById('cm-opening')?.hidden === false) return;
-    void newsPanel.openIfNew().then(mark);
-  }, 450); });
+  const stillFits = () => !titleScreen.hidden && document.getElementById('cm-opening')?.hidden !== false && !isChoiceDialogOpen();
+  openNewsOnEntry = () => { setTimeout(() => { if (stillFits()) void newsPanel.openIfNew({ stillFits }).then(mark); }, 450); };
 }
 const localSaveText = () => { try { return app.persistenceFacade().exportRecovery().text ?? null; } catch { return null; } };
 /**
@@ -5119,6 +5119,7 @@ async function handleOnlineAuthReturn(returned) {
     // is read or sent. Going back ends this session and keeps the old account as the one this device waits for.
     if (before?.linked === true && before.userId && identity.userId && before.userId !== identity.userId) {
       const names = (before.providers ?? []).map(id => ONLINE_PROVIDER_NAMES[id] ?? id).join(' / ');
+      await choiceDialogFree(); // an open announcement must not answer for the player
       const choice = await showChoiceDialog({ title: onlineText('otherAccountTitle'), message: names ? onlineText('otherAccountBody', { before: names }) : onlineText('otherAccountBodyPlain'),
         actions: [{ id: 'back', label: onlineText('otherAccountBack'), tone: 'secondary' }, { id: 'use', label: onlineText('otherAccountUse'), tone: 'primary' }], cancelId: 'back', variant: 'other-account' });
       if (choice !== 'use') { await service.returnToAccount(before); showGameToast(onlineText('otherAccountBackDone'), 6000); return; }
@@ -5155,6 +5156,7 @@ async function followAccountSave({ claim = false } = {}) {
   let { action } = found;
   if (action === 'ASK' || action === 'OTHER_GAME') {
     const remote = summarizeSaveText(found.cloud.payload ?? ''), local = summarizeSaveText(localSaveText() ?? '');
+    await choiceDialogFree(); // an open announcement or support form must not answer for the player
     const choice = await chooseSaveSideDialog({ showChoiceDialog, doc: document, onBackup: downloadLocalBackup, local: local.valid ? local : null,
       remote: remote.valid ? remote : found.cloud.summary ?? null, remoteMeta: { updatedAt: found.cloud.updatedAt, deviceLabel: found.cloud.deviceLabel }, remoteKind: 'cloud' });
     if (choice === 'remote') action = 'CLOUD';
@@ -5217,12 +5219,12 @@ function mountTitleAccountKey() {
     titleSignIn.setDisabled(true);
     try { const out = await onlineService().signInWithProvider(provider); if (!out?.ok) throw Object.assign(new Error(out?.reason), { reason: out?.reason }); }
     catch (error) { titleSignIn.setDisabled(false); showGameToast(onlineText('providerFailed', { reason: onlineReasonText(error?.reason ?? 'NETWORK') }), 6000); }
-  } });
+  }, onTransfer: key => openSettings(key, 'data') });
   if (!titleSignIn) return;
   onLocaleChange(titleSignIn.paint);
   // A page the browser kept from before the sign-in comes back usable.
   window.addEventListener('pageshow', event => { if (event.persisted) titleSignIn.setDisabled(false); });
-  titleActions.append(titleSignIn.element); refreshTitleAccountKey();
+  titleActions.append(titleSignIn.element); refreshTitleAccountKey(); titleSignIn.offerTransfer(!app.canContinue().loadable);
 }
 /** A sign-in that returned to the title: the account's progress is in place before Continue is offered. */
 let titleAccountTries = 0;
@@ -5601,6 +5603,7 @@ function refreshContinue() {
   const { loadable, reason } = app.canContinue();
   continueButton.disabled = !loadable;
   continueButton.hidden=!loadable;
+  titleSignIn?.offerTransfer(!loadable);
   // The title shows its settings key only when a save needs rescuing: the backup file is brought back there (Owner 2026-12-24).
   titleActions.toggleAttribute?.('data-save-trouble', Boolean((inspected.present && !loadable) || inspected.error || inspected.newer || restored?.ok));
   // With a save to go back to, Continue is the expected choice: it comes first
@@ -6069,7 +6072,7 @@ function boot() {
   }
 
   loginButton.addEventListener('click',()=>{
-    const enter=()=>{loginButton.hidden=true;titleActions.hidden=false;refreshContinue();(continueButton.disabled?newGameButton:continueButton).focus({preventScroll:true});};
+    const enter=()=>{loginButton.hidden=true;titleActions.hidden=false;refreshContinue();(continueButton.disabled?newGameButton:continueButton).focus({preventScroll:true});openNewsOnEntry?.();};
     if(!analyticsNeedsConsent()){enter();return;}
     loginButton.disabled=true;
     void askAnalyticsConsent().finally(()=>{loginButton.disabled=false;enter();});

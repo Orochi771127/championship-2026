@@ -1,11 +1,12 @@
 // Customer service mail (Owner 2026-12-24): the game's form posts here, this mails it to the team's inbox.
 // Deploy from this folder: CLOUDFLARE_ACCOUNT_ID=<the Owner's account> wrangler deploy
 // Needs first: Email Routing on for the domain, and the inbox confirmed as a destination address.
-// Mail to a confirmed address is free on every plan. SUPPORT_INBOX is set at deploy time (--var).
+// Mail to a confirmed address is free on every plan. SUPPORT_INBOX is set once with --var; keep_vars keeps it at later deploys.
 {
   "name": "cyber-partner-support",
   "main": "worker.mjs",
   "compatibility_date": "2026-12-01",
+  "keep_vars": true,
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "support.cyberpartnergame.com", "custom_domain": true }],
@@ -14,5 +15,5 @@
     { "name": "PER_PLAYER", "namespace_id": "2401", "simple": { "limit": 2, "period": 60 } },
     { "name": "EVERYONE", "namespace_id": "2402", "simple": { "limit": 30, "period": 60 } }
   ],
-  "vars": { "ALLOWED_ORIGINS": "https://cyberpartnergame.com,https://test.cyberpartnergame.com", "SENDER": "support@cyberpartnergame.com" }
+  "vars": { "ALLOWED_ORIGINS": "https://cyberpartnergame.com,https://test.cyberpartnergame.com,https://orochi771127.github.io", "SENDER": "support@cyberpartnergame.com" }
 }

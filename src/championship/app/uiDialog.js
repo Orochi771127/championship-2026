@@ -103,3 +103,8 @@ export function showChoiceDialog({ title, titleIcon = null, message = "", action
 export function isChoiceDialogOpen() {
   return openDialog !== null;
 }
+
+/** Waits until no dialog is open: for a question that must not be lost to a window the player happens to have open. */
+export async function choiceDialogFree({ every = 300 } = {}) {
+  while (isChoiceDialogOpen()) await new Promise((resolve) => setTimeout(resolve, every));
+}

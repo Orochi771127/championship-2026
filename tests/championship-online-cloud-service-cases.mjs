@@ -421,6 +421,23 @@ test("a page closed mid-upload recognises its own copy next time instead of call
   assert.equal((await next.service.backupInBackground(saveText("a", 3))).ok, true); assert.equal(cloud.row().payload, saveText("a", 3));
 });
 
+test("several uploads in a row that were never confirmed stay this device's own copies (2026-12-24)", async () => {
+  const cloud = fakeCloud(), phone = cloud.device();
+  await phone.service.backupNow(saveText("a", 1));
+  cloud.loseNextAnswer(); await phone.service.backupNow(saveText("a", 2)); // stored, the answer is lost
+  cloud.dropNextRequest(); await phone.service.backupNow(saveText("a", 3)); // never arrives
+  const reopened = phone.reload();
+  assert.equal((await reopened.service.compareWithCloud(saveText("a", 4))).action, "UPLOAD", "the older own copy never replaces this device's play");
+  assert.equal(await reopened.service.cloudMovedOn(saveText("a", 4)), false);
+  assert.equal((await phone.service.backupNow(saveText("a", 4))).ok, true, "no question about another device");
+  assert.equal(cloud.row().payload, saveText("a", 4));
+  // A confirmed upload ends the memory: from here only a copy that really is another device's counts as one.
+  const laptop = cloud.device();
+  laptop.service.adoptCloudBaseline(await laptop.service.peekCloudSave());
+  assert.equal((await laptop.service.backupNow(saveText("a", 5))).ok, true);
+  assert.equal(await phone.reload().service.cloudMovedOn(saveText("a", 4)), true);
+});
+
 test("another device's progress is noticed when the save opens, and the background backup stops at the choice", async () => {
   const cloud = fakeCloud(), phone = cloud.device(), laptop = cloud.device();
   await phone.service.backupNow(saveText("a", 1));

@@ -1,6 +1,6 @@
 // 聯絡客服 (Owner 2026-12-24): the player writes the problem here and it is mailed to the team.
 // What was typed stays until it is really sent, also when the form is closed in between.
-import { showChoiceDialog } from "./uiDialog.js";
+import { choiceDialogFree, showChoiceDialog } from "./uiDialog.js";
 import { newsText } from "../text/newsText.js";
 import { createPageMotion } from "./ui/pageMotion.js";
 import { SUPPORT_MESSAGE_LIMIT, sendSupportMessage } from "../online/supportDesk.js";
@@ -32,6 +32,7 @@ export async function openSupportDialog({ facts = () => ({}), send = sendSupport
     let result;
     try { result = await send({ kind: draft.kind, message, email, ...facts() }); } catch { result = { ok: false, reason: "NETWORK" }; }
     finally { sending = false; waiting.abort(); }
+    await choiceDialogFree();
     if (!result?.ok) { problem = result?.reason === "TOO_FAST" ? "tooFast" : result?.reason === "BAD_EMAIL" ? "badEmail" : "failed"; continue; }
     draft = { kind: "bug", message: "", email };
     const thanks = ask({ title: newsText("sent"), message: newsText(email ? "sentReply" : "sentBody"), variant: "support", cancelId: "close", actions: [{ id: "close", label: newsText("close"), tone: "primary" }], doc });

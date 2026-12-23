@@ -7,6 +7,15 @@ const BODY_LIMIT = 8_000;
 const EMAIL = /^[^\s@<>,;:"]{1,64}@[^\s@<>,;:"]{1,185}\.[^\s@<>,;:".]{2,24}$/;
 const oneLine = (value, limit) => (typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ").trim().slice(0, limit) : "");
 
+/** One household holds a whole IPv6 /64, so its first four groups count as one sender; IPv4 counts as it is. */
+export function senderKey(address) {
+  const ip = String(address ?? "").trim().toLowerCase();
+  if (!ip.includes(":")) return ip || "unknown";
+  const [head, tail = ""] = ip.split("::"), left = head ? head.split(":") : [], right = tail ? tail.split(":") : [];
+  const groups = ip.includes("::") ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right] : left;
+  return groups.slice(0, 4).map((group) => group.replace(/^0+(?=.)/, "")).join(":");
+}
+
 /** The checked message, or the reason it is refused. */
 export function readSupportMessage(raw) {
   if (!raw || typeof raw !== "object") return { ok: false, reason: "BAD_REQUEST" };
@@ -38,7 +47,7 @@ export default {
     const answer = (status, body) => Response.json(body, { status, headers });
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...headers, "access-control-allow-methods": "POST", "access-control-allow-headers": "content-type", "access-control-max-age": "86400" } });
     if (request.method !== "POST" || new URL(request.url).pathname !== "/message") return answer(404, { ok: false, reason: "NOT_FOUND" });
-    const player = await env.PER_PLAYER.limit({ key: request.headers.get("cf-connecting-ip") ?? "unknown" });
+    const player = await env.PER_PLAYER.limit({ key: senderKey(request.headers.get("cf-connecting-ip")) });
     if (!player.success || !(await env.EVERYONE.limit({ key: "all" })).success) return answer(429, { ok: false, reason: "TOO_FAST" });
     if (Number(request.headers.get("content-length") ?? 0) > BODY_LIMIT) return answer(413, { ok: false, reason: "TOO_LONG" });
     let raw = null;
