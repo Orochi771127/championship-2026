@@ -902,8 +902,36 @@ export function createDataArenaSimulation({ seed = 1, partnerId = DATA_ARENA_PAR
     field.update(tx, ty, DT, 0.5);
     return field.direction(body.x, body.y);
   }
+  /**
+   * The far and near edges of a 3v3 field slope in steps of one cell. A body that walks along the edge and meets such a
+   * step slips past it instead of stopping dead: the way round (one cell at most) and the slip itself must be free.
+   * Until it is past, the part of the walk that presses back into the edge is left out, or the body would tremble there.
+   * A boss court is a smooth oval without steps: no slip there.
+   */
+  const edgeSteps = relayMode && !bossSpec, edgeAlongX = !map.portrait, edgeSlips = new WeakMap();
+  function slipPastStep(body, step, radius, kind) {
+    for (let room = cell / 4; room <= cell; room += cell / 4) {
+      for (const side of [1, -1]) {
+        const x = edgeAlongX ? step : side * room, y = edgeAlongX ? side * room : step;
+        if (blocked(body.x + x, body.y + y, radius, kind)) continue;
+        const slip = side * Math.min(Math.abs(step), room);
+        if (blocked(body.x + (edgeAlongX ? 0 : slip), body.y + (edgeAlongX ? slip : 0), radius, kind)) continue;
+        if (edgeAlongX) body.y += slip; else body.x += slip;
+        edgeSlips.set(body, { side, way: Math.sign(step), until: state.time + 0.12 });
+        return true;
+      }
+    }
+    return false;
+  }
   function moveBody(body, dx, dy, kind) {
     const radius = body.radius * 0.8;
+    if (edgeSteps && kind !== "forced") {
+      const along = edgeAlongX ? dx : dy, across = edgeAlongX ? dy : dx, last = edgeSlips.get(body);
+      const slipping = Boolean(last) && state.time < last.until && Math.sign(along) === last.way;
+      if (Math.abs(along) > Math.abs(across) * (slipping ? 0.5 : 1.5) && blocked(body.x + (edgeAlongX ? along : 0), body.y + (edgeAlongX ? 0 : along), radius, kind)
+        && slipPastStep(body, along, radius, kind)) return;
+      if (slipping && Math.sign(across) === -last.side) { if (edgeAlongX) dy = 0; else dx = 0; }
+    }
     if (dx && !blocked(body.x + dx, body.y, radius, kind)) body.x += dx;
     else if (dx) body.vx *= 0.3;
     if (dy && !blocked(body.x, body.y + dy, radius, kind)) body.y += dy;

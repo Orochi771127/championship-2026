@@ -29,9 +29,9 @@ import { deepFreeze } from "../contracts/championshipContracts.js";
 import { createDataArenaGrid } from "../modes/dataArena/dataArenaGrid.js";
 import { DATA_ARENA_GRID_RULES, DATA_ARENA_TERRAIN as T } from "../modes/dataArena/dataArenaConfig.js";
 import { describeBattleFxMove } from "../presentation/battleFx/battleFxRecipes.js";
-import bm04Terrain from "../../data/championship/battle-arena-terrain/field_bm04_01.r2.json" with { type: "json" };
-import bm05Terrain from "../../data/championship/battle-arena-terrain/field_bm05_01.r1.json" with { type: "json" };
-import bm03Terrain from "../../data/championship/battle-arena-terrain/field_bm03_01.r3.json" with { type: "json" };
+import bm04Terrain from "../../data/championship/battle-arena-terrain/field_bm04_01.r3.json" with { type: "json" };
+import bm05Terrain from "../../data/championship/battle-arena-terrain/field_bm05_01.r2.json" with { type: "json" };
+import bm03Terrain from "../../data/championship/battle-arena-terrain/field_bm03_01.r4.json" with { type: "json" };
 
 export const BATTLE_ARENA_HAZARD_AUTHORITY = "OWNER_APPROVED_ADAPTATION_2026-10-18";
 

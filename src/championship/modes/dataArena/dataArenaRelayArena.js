@@ -26,13 +26,18 @@ export const RELAY_COVER_WEAKNESS = 1.4;
 // for its caster are a move effect, not field cover, and are not switched here.
 export const RELAY_FIELD_COVER = false;
 
+// The 3v3 grid reaches this many cells past the play-area picture on every side (Owner 2026-12-23: a larger 3v3 range).
+// Places below are written in the picture's own cells and moved by it.
+export const RELAY_FIELD_PAD = 4;
+const onField = ([c, r, ...size]) => [c + RELAY_FIELD_PAD, r + RELAY_FIELD_PAD, ...size];
+
 // Landscape cell rectangles [col, row, width, height] between the two spawns
-// (player 32,19 / rival 19,19), symmetric about the lane's centre.
+// (player 32,19 / rival 19,19 in picture cells), symmetric about the lane's centre.
 export const RELAY_COVER_LAYOUTS = Object.freeze({
-  pair: [[24, 14, 2, 3], [26, 22, 2, 3]],
-  gate: [[25, 13, 2, 3], [25, 23, 2, 3]],
-  quad: [[20, 13, 2, 2], [30, 13, 2, 2], [20, 24, 2, 2], [30, 24, 2, 2]],
-  stagger: [[23, 14, 2, 2], [27, 23, 2, 2]]
+  pair: [[24, 14, 2, 3], [26, 22, 2, 3]].map(onField),
+  gate: [[25, 13, 2, 3], [25, 23, 2, 3]].map(onField),
+  quad: [[20, 13, 2, 2], [30, 13, 2, 2], [20, 24, 2, 2], [30, 24, 2, 2]].map(onField),
+  stagger: [[23, 14, 2, 2], [27, 23, 2, 2]].map(onField)
 });
 
 // Field -> cover material, layout and arena event theme.
@@ -54,8 +59,8 @@ export const RELAY_ARENA_RULES = Object.freeze({ firstWarning: 8, warningSeconds
   healShare: 0.06, tpGain: 20, cooldownCut: 2, speedScale: 1.15, coverPressure: 0.25, zoneRadius: 68, aiReach: 420,
   superCoreTimes: Object.freeze([60, 120]), superCoreWarning: 2.5, superCoreActive: 10, superCoreRadius: 76, superCoreClaim: 0.65 });
 // Contested zones above and below the centre lane (landscape cells).
-const ZONE_TARGETS = Object.freeze([[25, 10], [26, 28]]);
-const SUPER_CORE_TARGET = Object.freeze([25, 19]);
+const ZONE_TARGETS = Object.freeze([[25, 10], [26, 28]].map(onField));
+const SUPER_CORE_TARGET = Object.freeze(onField([25, 19]));
 
 const dryKinds = new Set([T.GROUND, T.SHALLOW]);
 /**
@@ -120,7 +125,7 @@ export function createRelayArenaEvents({ map, grid, emit, now, bodies, effects, 
   // Both footprints are public only while the two fissures are visible. The centre lane stays open.
   if (map.basaltPilot) state.fissures = [];
   function warnShelves() {
-    state.fissures = [[16, 16], [34, 22]].filter(([c, r]) =>
+    state.fissures = [[16, 16], [34, 22]].map(onField).filter(([c, r]) =>
       [c, c + 1].every(x => grid.surfaceAt((x + 0.5) * map.cell, (r + 0.5) * map.cell) === 'GROUND')
     ).map(([col, row]) => ({ col, row, x: (col + 1) * map.cell, y: (row + 0.5) * map.cell }));
   }

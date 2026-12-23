@@ -3,26 +3,63 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { bindOverLimitPress } from '../src/championship/app/ui/overLimitPress.js';
 import { DATA_ARENA_RIVALS } from '../src/championship/modes/dataArena/dataArenaConfig.js';
-import { relayBattleMap, relayRotateCell, RELAY_MAP_IDS, relayMapForSide } from '../src/championship/modes/dataArena/dataArenaRelayMaps.js';
+import { relayBattleMap, relayRotateCell, RELAY_MAP_IDS, RELAY_RANGE, relayMapForSide } from '../src/championship/modes/dataArena/dataArenaRelayMaps.js';
+import { RELAY_FIELD_PAD } from '../src/championship/modes/dataArena/dataArenaRelayArena.js';
+import { createDataArenaGrid } from '../src/championship/modes/dataArena/dataArenaGrid.js';
 import { RELAY_SWAP_SECONDS } from '../src/championship/modes/dataArena/dataArenaRelay.js';
 import { createDataArenaCamera, relayPerformanceShot } from '../src/championship/presentation/dataArena/dataArenaCamera.js';
 import { createDataArenaSimulation } from '../src/championship/modes/dataArena/dataArenaSimulation.js';
 import { createReviewedArenaPlayback, reviewedArenaClip } from '../src/championship/presentation/reviewedCharacterAnimation.js';
 
-test('both fighters start simultaneously at the extreme body-clear cells on all eleven fields', () => {
+// Owner 2026-12-23 「只是放大3v3」: 1.25x the old range each way. A fight still opens at the old distance, so the new
+// ground lies behind both sides; the automatic battle keeps its own clamp (battleHitState.js).
+const OLD_FIRST_COL = 4 + RELAY_FIELD_PAD, OLD_LAST_COL = 47 + RELAY_FIELD_PAD;
+test('the 3v3 range is a quarter larger each way about the same middle, on every field and in both orientations', () => {
+  const old = { halfWidth: (1536 - 128) / 2, halfHeight: (1088 - 224) / 2 };
+  assert.equal(RELAY_RANGE.halfWidth, old.halfWidth * 1.25);
+  assert.equal(RELAY_RANGE.halfHeight, old.halfHeight * 1.25);
+  assert.deepEqual([RELAY_RANGE.centreX, RELAY_RANGE.centreY], [(128 + 1536) / 2, (224 + 1088) / 2]);
+  for (const field of RELAY_MAP_IDS) for (const portrait of [false, true]) {
+    const map = relayBattleMap(field, portrait, true), grid = createDataArenaGrid({ map });
+    assert.deepEqual([map.cols, map.rows], portrait ? [42, 60] : [60, 42]);
+    assert.deepEqual([map.viewCols, map.viewRows], portrait ? [34, 52] : [52, 34], 'the camera keeps its distance');
+    assert.equal(map.artPad, RELAY_FIELD_PAD * 32, 'the picture stays under the same ground');
+    let area = 0;
+    for (let i = 0; i < grid.count; i++) if (grid.surfaceAt((i % map.cols + .5) * 32, (Math.floor(i / map.cols) + .5) * 32) !== 'SOLID') area++;
+    assert.ok(area > 1700, `${field}: ${area} open cells (about 1100 before)`);
+    // A closed border on every side, so nobody leaves the field.
+    for (let c = 0; c < map.cols; c++) for (const r of [0, map.rows - 1]) assert.equal(grid.surfaceAt((c + .5) * 32, (r + .5) * 32), 'SOLID');
+    for (let r = 0; r < map.rows; r++) for (const c of [0, map.cols - 1]) assert.equal(grid.surfaceAt((c + .5) * 32, (r + .5) * 32), 'SOLID');
+  }
+});
+
+test('on the larger field a phone shows partners at the old size, and widens only for two that stand far apart', () => {
+  const viewport = { width: 844, height: 390 }, world = { worldWidth: 1920, worldHeight: 1344, relayWide: true, landscapeRelay: true, shake: false };
+  const stage = { width: 1664, height: 1088 };
+  const zoomOf = (camera, a, b) => { let v; for (let i = 0; i < 120; i++) v = camera.update({ dtMs: 1000 / 60, viewport, target: a, opponent: b }); return v; };
+  const start = zoomOf(createDataArenaCamera({ ...world, stage }), { x: 1616, y: 752 }, { x: 304, y: 752 });
+  assert.ok(Math.abs(start.zoom - 844 / 1664) < 1e-9, 'the opening shot has the old size');
+  const far = zoomOf(createDataArenaCamera({ ...world, stage }), { x: 1810, y: 752 }, { x: 110, y: 752 });
+  assert.ok(far.zoom < start.zoom && far.zoom > start.zoom * .9, `corner to corner: ${far.zoom / start.zoom}`);
+  for (const x of [1810 + 44, 110 - 44]) assert.ok(far.x + x * far.zoom >= 0 && far.x + x * far.zoom <= viewport.width, 'both stay in the shot');
+});
+
+test('both fighters start simultaneously at the old ends, on body-clear ground, on all eleven fields', () => {
   for (const field of RELAY_MAP_IDS) {
     const wide = relayBattleMap(field, false, true);
     for (const portrait of [false, true]) {
       const sim = createDataArenaSimulation({ mode: 'RELAY', relayRules: 'pb', relayArenaId: field, portrait, seed: 5 });
       const grid = sim.grid, { map } = grid;
-      const legal = [];
+      const legal = [], along = portrait ? map.rows : map.cols;
+      assert.equal(along, 60);
       for (let row = 1; row < map.rows - 1; row++) for (let col = 1; col < map.cols - 1; col++) {
         let clear = true;
         for (let y = row - 1; y <= row + 1; y++) for (let x = col - 1; x <= col + 1; x++) {
           const surface = grid.surfaceAt((x + 0.5) * map.cell, (y + 0.5) * map.cell);
           if (!['GROUND', 'SHALLOW', 'ICE'].includes(surface)) clear = false;
         }
-        if (clear) legal.push(portrait ? row : col);
+        const place = portrait ? row : col;
+        if (clear && place > OLD_FIRST_COL && place < OLD_LAST_COL) legal.push(place);
       }
       const axis = portrait ? 1 : 0;
       assert.equal(map.playerSpawn[axis], Math.max(...legal), field);
@@ -189,7 +226,7 @@ function fieldMatch(seed = 19, extra = {}) {
   s.reviewPuppetRivals = true;
   for (let i = 0; i < 132; i++) sim.step({});
   const p = s.player, r = s.rivals[0];
-  Object.assign(p,{x: 400,y:624, energy:100, cooldowns:{}}); Object.assign(r,{x:494,y:624,energy:100, cooldowns:{}});
+  Object.assign(p,{x: 528,y:752, energy:100, cooldowns:{}}); Object.assign(r,{x:622,y:752,energy:100, cooldowns:{}});
   s.relay.rivalSwitchCooldown = 100;
   sim.drainEvents();
   return {sim,s,p,r};
@@ -221,7 +258,7 @@ test('two simultaneous R casts spend once, freeze live projectiles and leave a p
   assert.equal(s.relay.performance.cues.length,2);
   const events = sim.drainEvents();
   assert.equal(events.filter(e=>e.type==='ULT_CAST').length,2);
-  sim.internals.spawnProjectile({kind:'RBOLT', team:'player', x:340,y:624,vx:120,vy:0,radius:5,damage:1,life:4});
+  sim.internals.spawnProjectile({kind:'RBOLT', team:'player', x:468,y:752,vx:120,vy:0,radius:5,damage:1,life:4});
   const shot = s.projectiles.at(-1), origin = shot.x;
   assert.equal(checkFilm(sim,{ult:true},33),33);
   assert.equal(shot.x,origin);
@@ -258,12 +295,12 @@ test('one final evolution wave per entrant, with wall, column, distance and simu
     b.phase='READY';
     if (kind==='outside') r.x=p.x+158;
     if (kind==='column') {
-      const prop=sim.grid.spawnTemporaryProp({col:14,row:19,material:'BASALT'});
+      const prop=sim.grid.spawnTemporaryProp({col:18,row:23,material:'BASALT'});
       assert.ok(prop);
     }
     if (kind==='wall') {
-      assert.ok(sim.grid.spawnTemporaryProp({col:16,row:19}));
-      r.x=16*32-r.radius-1;
+      assert.ok(sim.grid.spawnTemporaryProp({col:20,row:23}));
+      r.x=20*32-r.radius-1;
     }
     if (kind==='simultaneous') {
       assert.ok(r.burst);
@@ -279,7 +316,7 @@ test('one final evolution wave per entrant, with wall, column, distance and simu
     assert.equal(waves.length,kind==='simultaneous'?2:1,kind);
     const ownWave=waves.find(e=>e.side==='player');
     if (kind==='outside'||kind==='column') assert.equal(r.x,x,kind);
-    else if (kind==='wall') assert.ok(r.x+r.radius <= 16*32 && ownWave.pushed<36);
+    else if (kind==='wall') assert.ok(r.x+r.radius <= 20*32 && ownWave.pushed<36);
     else assert.equal(ownWave.pushed,36);
     assert.equal(b.performanceAge,3);
     const clock=s.time;
@@ -299,7 +336,7 @@ test('our end is picked per match: either end, the two open facing each other, a
   assert.deepEqual([flipped.playerSpawn, flipped.rivalSpawn], [map.rivalSpawn, map.playerSpawn]);
   assert.deepEqual(flipped.cells ?? null, map.cells ?? null, 'only the spawns trade places');
   for (const side of ['left', 'right']) {
-    const home = sideOf => sideOf === 'left' ? 176 : 1488;
+    const home = sideOf => sideOf === 'left' ? 304 : 1616;
     const sim = createDataArenaSimulation({ mode: 'RELAY', relayRules: 'pb', moveSystem: 'v2', seed: 19, relayFieldControls: true,
       relayRivalDraft: false, relayRivals: [{...DATA_ARENA_RIVALS[0], speciesId:'species-087'}], relayArenaId: 'field_bm03_01',
       partnerId: 'relay-species-087', relayPlayerSide: side });
@@ -321,8 +358,8 @@ test('a swap is its own held film: the newcomer is set down on its own end and t
   const film = s.relay.performance;
   assert.ok(film, 'the switch starts a film once the recall ends');
   assert.deepEqual(film.cues.map(c => [c.kind, c.side, c.duration]), [['SWAP', 'player', RELAY_SWAP_SECONDS]]);
-  assert.ok(Math.abs(p.x - 176) <= 30 && p.y === 624, `the newcomer stands on the player's own end (${p.x})`);
-  assert.equal(r.x, 494, 'the rival is not moved');
+  assert.ok(Math.abs(p.x - 304) <= 30 && p.y === 752, `the newcomer stands on the player's own end (${p.x})`);
+  assert.equal(r.x, 622, 'the rival is not moved');
   assert.equal(p.facing, 1, 'the newcomer faces the rival');
   const events = sim.drainEvents().map(e => e.type);
   assert.ok(['RELAY_SWITCH', 'DEPLOY_SHIELD', 'RELAY_TAG_BURST'].every(type => events.includes(type)));
@@ -343,7 +380,7 @@ test('a Journey zone holds and films swaps and bursts like the public 3v3; witho
     const s = sim.getState();
     s.reviewPuppetRivals = true;
     for (let i = 0; i < 132; i++) sim.step({});
-    Object.assign(s.player, { x: 400, y: 624, energy: 100, cooldowns: {} }); Object.assign(s.rivals[0], { x: 494, y: 624 });
+    Object.assign(s.player, { x: 528, y: 752, energy: 100, cooldowns: {} }); Object.assign(s.rivals[0], { x: 622, y: 752 });
     s.relay.rivalSwitchCooldown = 100;
     sim.drainEvents();
     return { sim, s };
@@ -357,7 +394,7 @@ test('a Journey zone holds and films swaps and bursts like the public 3v3; witho
     sim.step({ switchPartner: true });
     for (let i = 0; i < 40 && !s.relay.performance; i++) sim.step({});
     assert.deepEqual(s.relay.performance?.cues.map(c => [c.kind, c.side]), [['SWAP', 'player']], 'the swap is held');
-    assert.ok(Math.abs(s.player.x - 176) <= 30, `on the player's own end (${s.player.x})`);
+    assert.ok(Math.abs(s.player.x - 304) <= 30, `on the player's own end (${s.player.x})`);
   }
   {
     const { sim, s } = zone(false);
@@ -376,9 +413,9 @@ test('after a knock-out the next one comes in on a swap film at its own end whil
   for (let i = 0; i < 600 && s.relay.performance?.cues[0]?.kind !== 'SWAP'; i++) { sim.step({}); events.push(...sim.drainEvents()); }
   const cue = s.relay.performance?.cues[0];
   assert.ok(cue && cue.kind === 'SWAP' && cue.side === 'player', 'the newcomer is filmed in');
-  assert.equal(s.player.x, 1488, "on the player's own end");
+  assert.equal(s.player.x, 1616, "on the player's own end");
   assert.equal(s.rivals[0], r);
-  assert.equal(r.x, 494, 'the rival holds where it stood');
+  assert.equal(r.x, 622, 'the rival holds where it stood');
   assert.ok(events.some(e => e.type === 'RELAY_STANDBY' && e.side === 'rival'), 'the rival stands by, it does not run home');
   assert.ok(!events.some(e => e.type === 'RELAY_HOME_RUN'));
   checkFilm(sim, {}, Math.round(RELAY_SWAP_SECONDS * 60) + 1);

@@ -201,6 +201,7 @@
     "tests/championship-data-arena-final-environment-cases.mjs",
     "tests/championship-data-arena-first-contact-cases.mjs",
     "tests/championship-data-arena-ground-marks-cases.mjs",
+    "tests/championship-data-arena-ground-reactions-cases.mjs",
     "tests/championship-data-arena-interaction-cases.mjs",
     "tests/championship-data-arena-field-controls-cases.mjs",
     "tests/championship-data-arena-loading-cases.mjs",

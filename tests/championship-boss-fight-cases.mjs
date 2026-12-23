@@ -1028,3 +1028,22 @@ test('all 72 move/tier combinations cover the struck ground to within five perce
   assert.equal(coverage.length,72);
   console.log('boss floor coverage',JSON.stringify(coverage));
 });
+
+test('a partner held against the oval edge of a boss court stands still: no slide against the stick, no trembling', () => {
+  for (const zone of [1, 4]) {
+    const sim = createDataArenaSimulation({ ...config, relayMechanic: campaignMechanic(zone, 6), relayRivals: campaignRivals(zone, 6), controlMode: 'MANUAL' });
+    const s = sim.getState(), p = s.player; for (let i = 0; i < 260; i++) sim.step({});
+    for (const deg of [68, 112, 248, 292, 20, 200]) {
+      const mx = Math.cos(deg / 57.29578), my = Math.sin(deg / 57.29578); let against = 0, turns = 0, ux = 0, uy = 0;
+      p.x = court.x; p.y = court.y; p.vx = p.vy = 0;
+      for (let i = 0; i < 480; i++) {
+        p.hp = p.maxHp; for (const r of s.rivals) r.hp = r.maxHp; p.kbx = p.kby = p.hitstun = p.root = 0;
+        const x = p.x, y = p.y; sim.step({ moveX: mx, moveY: my }); sim.drainEvents();
+        const vx = p.x - x, vy = p.y - y; if (vx * mx + vy * my < -.05) against += Math.hypot(vx, vy);
+        if (i > 360 && vx * ux + vy * uy < -1e-4) turns++; ux = vx; uy = vy;
+      }
+      assert.ok(against < 64, `zone ${zone}, stick ${deg}: ${Math.round(against)} px against the stick`);
+      assert.ok(turns <= 10, `zone ${zone}, stick ${deg}: turned round ${turns} times in 2 s`);
+    }
+  }
+});

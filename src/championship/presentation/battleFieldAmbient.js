@@ -272,12 +272,14 @@ export function waterLookup(texture, scale = 1) {
 // On an upright phone the old picture let the shot see 49 % of the arena's width at most.
 // Offsets are world pixels from the canvas's corner to the play area's corner. 3456 wide (2026-11-15):
 // a phone held sideways sees a band five times wider than tall, and the shot pulls back that far.
-const CANVAS_ROOT = "assets/production/battle/original-opus-canvas-r1/fields";
+/** Remodelled in one go on 2026-12-23: every normal field's pictures, masks and ground states lie in one folder. */
+export const BATTLE_FIELD_ROOT = "assets/production/battle/arena-r4";
+const fieldFolder = fieldId => `${BATTLE_FIELD_ROOT}/${/bm\d\d/.exec(fieldId)[0]}`;
 /** One 3456x2240 canvas (native 864x560 at 4x) round a play area at world (896, 576). */
 const wideCanvas = (fieldId, masks = {}) => Object.freeze({
-  src: `${CANVAS_ROOT}/${fieldId}/frame-00.webp`,
+  src: `${fieldFolder(fieldId)}/canvas.webp`,
   // The ring's own sea / water / lava (half size, alpha, centre empty): the field's moving surface continues on it.
-  ...Object.fromEntries(Object.entries(masks).map(([kind, file]) => [kind, `${CANVAS_ROOT}/${fieldId}/${file}`])),
+  ...Object.fromEntries(Object.entries(masks).map(([kind, file]) => [kind, `${fieldFolder(fieldId)}/${file}`])),
   widthPx: 3456, heightPx: 2240, offsetX: 896, offsetY: 576, rightsStatus: "PROJECT_ORIGINAL"
 });
 export const BATTLE_FIELD_CANVASES = Object.freeze({
@@ -520,6 +522,7 @@ export async function withBattleFieldAmbient({ PIXI, art, quality = "high", redu
   if (ambient.emissive) {
     emissive = new PIXI.Sprite(tex(ambient.emissive.src));
     emissive.position.set(ambient.emissive.x, ambient.emissive.y);
+    emissive.scale.set(ambient.emissive.scale ?? 1);
     emissive.blendMode = "add"; emissive.alpha = 0.35;
     root.addChild(emissive);
   }
@@ -601,6 +604,9 @@ export async function withBattleFieldAmbient({ PIXI, art, quality = "high", redu
   let nextSwell = 9000 + rand() * 8000;
   let swellT = -1;
   let disposed = false;
+  /** A heavy blow or a special shakes the crowns and lights the lamps, screens and lava for a moment (0..1). */
+  let push = 0;
+  function react(strength = 1) { push = Math.max(push, Math.min(1, strength)); }
 
   function ring(x, y, max, life, width, color, alpha) {
     if (rippleRings.length > (low ? 16 : 40)) rippleRings.shift();
@@ -823,6 +829,7 @@ export async function withBattleFieldAmbient({ PIXI, art, quality = "high", redu
         : mode === "flicker" ? 0.32 + 0.12 * Math.sin(s * 9.1) * Math.sin(s * 3.7 + 1) + 0.06 * Math.sin(s * 23)
         : mode === "screen" ? 0.3 + 0.1 * (Math.floor(s * 2) % 3 === 0 ? 1 : 0) + 0.05 * Math.sin(s * 1.6)
         : 0.3 + 0.12 * Math.sin(s * 1.4);
+      if (!reducedMotion) emissive.alpha = Math.min(0.9, emissive.alpha + push * 0.45);
     }
     halos.clear();
     for (const [lx, ly] of ambient.emitters?.lamps ?? []) {
@@ -852,7 +859,7 @@ export async function withBattleFieldAmbient({ PIXI, art, quality = "high", redu
       const k = p.age / p.life;
       smokeLayer.circle(p.px + Math.sin(k * 5 + p.life) * 10, p.py - 70 * k, 8 + 22 * k).fill({ color: 0x3a3550, alpha: 0.28 * Math.sin(k * Math.PI) });
     }
-    if (flowLayer && !reducedMotion) { flowLayer.tilePosition.set(-6 * s, 4 * s); flowLayer.alpha = 0.42 + 0.14 * Math.sin(s * 1.1); }
+    if (flowLayer && !reducedMotion) { flowLayer.tilePosition.set(-6 * s, 4 * s); flowLayer.alpha = Math.min(0.95, 0.42 + 0.14 * Math.sin(s * 1.1) + push * 0.4); }
     if (canvasFlowLayer && !reducedMotion) { canvasFlowLayer.tilePosition.set(-6 * s - canvasRect.x, 4 * s - canvasRect.y); canvasFlowLayer.alpha = flowLayer.alpha; }
     emberLayer.clear();
     for (const e of embers) {
@@ -897,9 +904,10 @@ export async function withBattleFieldAmbient({ PIXI, art, quality = "high", redu
       }
     }
     if (boundary) boundary.alpha = reducedMotion ? 0.3 : 0.24 + 0.12 * Math.sin(s * 2.1) + 0.05 * Math.sin(s * 13.7);
+    push = Math.max(0, push - dt / 1400);
     if (!reducedMotion) for (const c of canopies) {
       const gust = 0.5 + 0.5 * Math.sin(s * 0.23 + c.phase);
-      c.s.rotation = (0.008 + 0.01 * gust) * Math.sin(s * c.speed + c.phase);
+      c.s.rotation = (0.008 + 0.01 * gust) * Math.sin(s * c.speed + c.phase) + push * push * 0.075 * Math.sin(s * 17 + c.phase);
       c.s.skew.x = 0.006 * Math.sin(s * c.speed * 1.3 + c.phase);
     }
     snowLayer.clear();
@@ -933,6 +941,7 @@ export async function withBattleFieldAmbient({ PIXI, art, quality = "high", redu
     canvas: canvasRect,
     update,
     observe,
+    react,
     getDiagnostics() {
       return Object.freeze({ ...art.getDiagnostics(), ambient: ambient.kind, quality, reducedMotion, canvas: canvasRect,
         layers: { caustics: causticLayers.length, sea: Boolean(seaFx), foamRegions: foam.length, canopies: canopies.length,

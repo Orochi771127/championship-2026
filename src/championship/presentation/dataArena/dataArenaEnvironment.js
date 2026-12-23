@@ -72,8 +72,8 @@ export async function loadDataArenaEnvironment({ PIXI, map, quality = "high", hr
 }
 
 /** Called by the product's one scene/ticker. Owns display objects only. */
-export function mountDataArenaEnvironment({ PIXI, environment, ground, objects, water, bridge, suppressedPropIds = new Set() }) {
-  if(environment.manifest.kind==='RELAY_BATTLE')return mountRelayMapArt({environment,ground,objects,water});
+export function mountDataArenaEnvironment({ PIXI, environment, ground, objects, water, bridge, suppressedPropIds = new Set(), reducedMotion = false, waterAt = null }) {
+  if(environment.manifest.kind==='RELAY_BATTLE')return mountRelayMapArt({environment,ground,objects,water,reducedMotion,waterAt});
   if(environment.manifest.kind==='TOURNAMENT_STONE')return mountTournamentStoneArt({PIXI,environment,ground,objects,water,bridge});
   const { manifest, textures, tier } = environment;
   const version2 = manifest.schemaVersion === 2;

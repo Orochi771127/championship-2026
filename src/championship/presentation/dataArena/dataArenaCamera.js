@@ -55,7 +55,10 @@ export function dataArenaBaseZoom(viewportWidth, viewportHeight) {
   return clamp(Math.min(area, viewportWidth / 560), 0.42, 1.6);
 }
 
-export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion = false, shake = true, cover = false, artBounds = null, relayWide = false, landscapeRelay = false } = {}) {
+export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion = false, shake = true, cover = false, artBounds = null, relayWide = false, landscapeRelay = false, stage = null } = {}) {
+  // The part of the field a 3v3 shows from its normal distance. The range is larger than that (Owner 2026-12-23), so
+  // partners keep their size and the shot widens only for two bodies that really stand that far apart.
+  const stageW = stage?.width ?? worldWidth, stageH = stage?.height ?? worldHeight;
   const hill=hillDirector(worldWidth,worldHeight,reducedMotion);
   let x = worldWidth / 2, y = worldHeight / 2, zoom = null, trauma = 0, time = 0;
   let heldEvolution = null, evolutionTail = null, areaScale = 1;
@@ -114,7 +117,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
             fitWidth = freeW;
             fitHeight = freeH;
             areaScale = 1;
-            relayFit = Math.max(freeW / worldWidth, freeH / worldHeight);
+            relayFit = Math.max(freeW / stageW, freeH / stageH);
           }
           // Cover the viewport with the native stage. Widen only when an outer foot or head
           // needs it. Retain that wider framing when the fighters approach one another.
@@ -138,15 +141,17 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
             if (danger) danger.top = Math.min(danger.top, topOfBodies);
           }
         } else {
-          const laneW = worldWidth * (portraitMap ? 0.80 : 0.87) + 96;
-          const laneH = worldHeight * (portraitMap ? 0.87 : 0.80) + 96;
+          const laneW = stageW * (portraitMap ? 0.80 : 0.87) + 96;
+          const laneH = stageH * (portraitMap ? 0.87 : 0.80) + 96;
           zoom = Math.min(dataArenaBaseZoom(viewport.width, viewport.height), freeW / laneW, freeH / laneH);
+          if (stage) zoom = Math.min(zoom, (freeW - 4) / (Math.abs(target.x - other.x) + 88), (freeH - 4) / (Math.max(target.y, other.y) + 24 - topOfBodies));
         }
         const midX = opponent ? (target.x + opponent.x) / 2 : target.x;
         const midY = opponent ? (target.y + opponent.y) / 2 : target.y;
         const drift = overview ? 0 : 0.28;
         const aimX = worldWidth / 2 + (midX - worldWidth / 2) * drift;
-        const aimY = worldHeight * (portraitMap ? 0.5 : 0.60) + (midY - worldHeight * (portraitMap ? 0.5 : 0.60)) * drift;
+        const laneY = (worldHeight - stageH) / 2 + stageH * (portraitMap ? 0.5 : 0.60);
+        const aimY = laneY + (midY - laneY) * drift;
         const k = battleFxApproach(dtMs, 310);
         x += (aimX - x) * k; y += (aimY - y) * k;
         // Clamp the smoothed centre against BOTH live bodies, even at opposite edges.
@@ -200,7 +205,7 @@ export function createDataArenaCamera({ worldWidth, worldHeight, reducedMotion =
         // standalone field does (cover fit, then 1.45x), set the body in the middle of the HUD-free area and keep the
         // field under the whole of that area, so a swap or a burst reads the same in both.
         const zoneFilmView = (worldX, worldY, w) => {
-          const coverFit = Math.max(viewport.width / worldWidth, viewport.height / worldHeight);
+          const coverFit = Math.max(viewport.width / stageW, viewport.height / stageH);
           const far = clamp(coverFit * (1 + BATTLE_PRELUDE_ZOOM_SHARE) / zoom, 1 + BATTLE_PRELUDE_ZOOM_SHARE, 4);
           const f = 1 + (far - 1) * w, tz = zoom * f;
           const freeL = hudLeft, freeR = viewport.width - hudRight, freeT = hudTop, freeB = viewport.height - hudBottom;
