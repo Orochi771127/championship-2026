@@ -405,3 +405,22 @@ test("a strong move from far away waits longer; near moves keep their cooldown a
     assert.equal(calibrateV2Move(id, pb324ToRelayMove(id)).range, range);
   }
 });
+
+test('月光砲 and 月華強化 are MOON moves, and only MOON partners carry them', async () => {
+  const { pb324Move } = await import('../src/championship/modes/dataArena/dataArenaPb324Catalog.js');
+  const { RELAY_ROSTER } = await import('../src/championship/modes/dataArena/dataArenaRelayRoster.js');
+  const { RELAY_LOADOUTS, relayKit, relayMoveElement } = await import('../src/championship/modes/dataArena/dataArenaRelay.js');
+  const { relaySpeciesKit } = await import('../src/championship/modes/dataArena/dataArenaRelayKits.js');
+  const { speciesTaxonomy } = await import('../src/championship/contracts/speciesTaxonomy.js');
+  const elementOf = partner => relaySpeciesKit(partner.speciesIndex, speciesTaxonomy(partner.speciesIndex).element).element;
+  for (const id of ['pb-182', 'pb-183']) {
+    assert.equal(pb324Move(id).element, 'MOON');
+    assert.equal(relayMoveElement(id), 'shadow');
+    const learners = RELAY_ROSTER.filter(partner => RELAY_LOADOUTS[partner.id].includes(id));
+    assert.ok(learners.length >= 3, `${id} is learnable`);
+    for (const partner of learners) assert.equal(elementOf(partner), 'MOON', partner.id);
+    // A saved choice from before falls back to a move the partner still has.
+    const sun = RELAY_ROSTER.find(partner => elementOf(partner) === 'SUN');
+    assert.ok(!relayKit(sun.id, [id]).moves.includes(id));
+  }
+});
