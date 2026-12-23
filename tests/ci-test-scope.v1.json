@@ -4,6 +4,7 @@
   "portable": [
     "tests/championship-arena-bugs-cases.mjs",
     "tests/championship-battle-bugs-cases.mjs",
+    "tests/championship-battle-support-pose-stall-cases.mjs",
     "tests/championship-ui-icon-art-cases.mjs",
     "tests/championship-move-sounds-cases.mjs",
     "tests/championship-fight-sounds-cases.mjs",
