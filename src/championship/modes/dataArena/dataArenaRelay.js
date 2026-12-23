@@ -22,15 +22,15 @@ export const relayBurstPerformanceSeconds = burst => relayBurstRevealSeconds(bur
 // 特效演完」): the fight stops, the camera closes in on the newcomer's own end, a light column sets it down by
 // RELAY_SWAP_LAND_SECONDS, its entry effects burst there and clear, the close-up holds on the newcomer, and the camera
 // hands back over the last 0.4 s of RELAY_SWAP_SECONDS.
-export const RELAY_SWAP_SECONDS = 1.5;
-export const RELAY_SWAP_LAND_SECONDS = 0.62;
+export const RELAY_SWAP_SECONDS = 0.90;
+export const RELAY_SWAP_LAND_SECONDS = 0.40;
 
 export const DATA_ARENA_RELAY = Object.freeze({
   seconds: 180, teamSize: 3, switchCooldown: 6, knockoutSeconds: 1.1,
-  tpMax: 100, tpRegen: 16, tpDelay: 0.6, basicTpGain: 5,
+  tpMax: 100, tpRegen: 12, tpDelay: 0.8, basicTpGain: 9,
   ultimateTp: 80, ultimateCooldown: 12,
-  tagShockwaveRadius: 135, tagShockwaveDamage: 28, tagShieldSeconds: 1.2,
-  perfectSwitchTp: 25, perfectSwitchWindow: 0.45,
+  tagShockwaveRadius: 145, tagShockwaveDamage: 30, tagShieldSeconds: 1.2,
+  perfectSwitchTp: 30, perfectSwitchWindow: 0.45,
   triLinkDamage: 92, triLinkTpGain: 30, triLinkTimes: Object.freeze([60, 120]),
   playerHpScale: 1.8, rivalHpScale: 0.55
 });
@@ -44,15 +44,15 @@ export const RELAY_ACTION_PROFILES = Object.freeze({
   'frost-drake': Object.freeze({ basic: 'relayBreath', intent: 'breath', thrust: 4, lift: 1, releaseSlot: 1, melee: 7, ranged: 8, burst: 10 })
 });
 const basics = Object.freeze({
-  relaySlash: { type:'LUNGE',energy:0,cooldown:.65,windup:.18,recovery:.24,distance:84,speed:430,width:86,damage:18 },
-  relayPunch: { type:'LUNGE',energy:0,cooldown:.55,windup:.14,recovery:.2,distance:64,speed:500,width:60,damage:17 },
-  relayShot: { type:'BOLT',energy:0,cooldown:.7,windup:.24,recovery:.28,range:650,speed:850,radius:10,damage:16 },
-  relayGust: { type:'SPREAD',energy:0,cooldown:.8,windup:.2,recovery:.3,range:410,speed:630,radius:8,damage:8,count:2,spread:.25 },
-  relaySweep: { type:'NOVA',energy:0,cooldown:.85,windup:.25,recovery:.3,radius:92,damage:18,effect:'NONE' },
-  relayRam: { type:'LUNGE',energy:0,cooldown:.8,windup:.25,recovery:.3,distance:110,speed:520,width:68,damage:18 },
-  relayClaw: { type: 'LUNGE', energy: 0, cooldown: 0.6, windup: 0.14, recovery: 0.24, distance: 72, speed: 430, width: 70, damage: 18 },
-  relayRay: { type: 'BOLT', energy: 0, cooldown: 0.65, windup: 0.18, recovery: 0.26, range: 570, speed: 790, radius: 9, damage: 15 },
-  relayBreath: { type: 'SPREAD', energy: 0, cooldown: 0.8, windup: 0.22, recovery: 0.3, range: 370, speed: 570, radius: 9, damage: 6, count: 3, spread: 0.38 }
+  relaySlash: { type:'LUNGE',energy:0,cooldown:.60,windup:.16,recovery:.22,distance:88,speed:460,width:86,damage:18 },
+  relayPunch: { type:'LUNGE',energy:0,cooldown:.52,windup:.14,recovery:.20,distance:68,speed:500,width:62,damage:17 },
+  relayShot: { type:'BOLT',energy:0,cooldown:.68,windup:.20,recovery:.24,range:620,speed:660,radius:10,damage:16 },
+  relayGust: { type:'SPREAD',energy:0,cooldown:.76,windup:.18,recovery:.26,range:410,speed:590,radius:8,damage:8,count:2,spread:.25 },
+  relaySweep: { type:'NOVA',energy:0,cooldown:.80,windup:.22,recovery:.26,radius:96,damage:18,effect:'NONE' },
+  relayRam: { type:'LUNGE',energy:0,cooldown:.76,windup:.22,recovery:.28,distance:112,speed:520,width:68,damage:18 },
+  relayClaw: { type: 'LUNGE', energy: 0, cooldown: 0.56, windup: 0.14, recovery: 0.22, distance: 76, speed: 460, width: 72, damage: 18 },
+  relayRay: { type: 'BOLT', energy: 0, cooldown: 0.64, windup: 0.18, recovery: 0.24, range: 560, speed: 640, radius: 9, damage: 15 },
+  relayBreath: { type: 'SPREAD', energy: 0, cooldown: 0.76, windup: 0.20, recovery: 0.26, range: 370, speed: 550, radius: 9, damage: 6, count: 3, spread: 0.38 }
 });
 const extraMoves = Object.freeze({
   arcBolt:{type:'BOLT',energy:18,cooldown:1.2,windup:.22,range:650,speed:900,radius:10,damage:28},

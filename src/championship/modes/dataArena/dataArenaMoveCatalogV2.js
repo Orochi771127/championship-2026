@@ -23,6 +23,7 @@ function ownBodyForm(record) {
   return body ? battleFxFamilyForm(body.family) : null;
 }
 import { pb324Move } from "./dataArenaPb324Catalog.js";
+import { calibrateBrawlerMove } from "./dataArenaCombatFeel.js";
 
 export const MOVE_SYSTEMS = Object.freeze(["v2", "legacy"]);
 
@@ -496,7 +497,11 @@ export function calibrateV2Move(moveId, baseMove, { ultimate = false } = {}) {
   next.telegraphShape = spec.telegraphShape;
   // A move staged one at a time keeps the numbers taken from its reference (windup, speed, ...).
   if (baseMove.stagedTuning) Object.assign(next, baseMove.stagedTuning);
-  const frozen = Object.freeze(next);
+  // MOBA x 2D Brawler frame-data calibration (2026-12-23): normalize cramped windups,
+  // teleport-fast projectiles, and flat 0.22 s recoveries into readable, whiff-punishable
+  // tactical roles without mutating any move's unique VFX or PB_MOVE_TUNING mechanics.
+  const calibrated = calibrateBrawlerMove(moveId, next, spec.v2Archetype, { ultimate });
+  const frozen = Object.freeze(calibrated);
   byKey.set(cacheKey, frozen);
   return frozen;
 }
