@@ -69,13 +69,13 @@ export function createBusts({ doc, busts, clock, reduced, actors, ratioOf, expre
     peak = Math.max(peak, held);
     return { held, peak, busts: pool.stats().held, standing };
   }
-  function describe({ guide, species, art }, mood) {
+  function describe({ guide, species, art, moving }, mood) {
     if (art?.src) return { ...art, right: !["lord", "man", "bear", "lava", "abyss"].includes(art.name) };
     if (guide) {
       const base = guidePortrait(guide);
       return { ...(expressionOf("aichan-" + appearance(guide), mood === "calm" ? "talk" : mood) ?? base), base, right: true };
     }
-    if (species != null) {
+    if (species != null && !moving) {
       // Rescue the 59 HD drawn creature expression portraits (STORY_VN_EXPRESSIONS) before falling back to pixel motion.
       const expr = expressionOf(species, mood)
         ?? expressionOf(species, "serious")
@@ -165,13 +165,15 @@ export function createBusts({ doc, busts, clock, reduced, actors, ratioOf, expre
     if (!who.navi && !art.src) return hide(side);
     old?.motion?.dispose();
     const other = side === "left" ? "right" : "left";
-    if (state[other]?.key === key || (art && state[other]?.art?.src === art.src)) hide(other);
+    // Two partners of one species may show the same drawing: both stay, each side with its own picture element.
+    if (state[other]?.key === key || (art && !art.expr && state[other]?.art?.src === art.src)) hide(other);
     const id = art?.name ?? (who.guide ? "aichan-" + appearance(who.guide) : who.navi ? "navi" : "species-" + who.species);
     const changed = old?.art?.src !== art?.src;
     const reuse = old && !changed && old.key === key;
     const frame = reuse ? old.frame : doc.createElement("div");
     frame.className = "cm-vn-bust__frame";
-    const img = art && pool.get(art.src);
+    let img = reuse ? old.img : art && pool.get(art.src);
+    if (img && img === state[other]?.img) img = pool.get(art.src + "#2");
     if (art && !img) return hide(side);
     const ratio = who.species != null && !(who.trainer && art?.name) && !art?.expr ? ratioOf(who.species) : null;
     figure.dataset.small = String(ratio != null && ratio < .8);
@@ -191,6 +193,7 @@ export function createBusts({ doc, busts, clock, reduced, actors, ratioOf, expre
         if (state[side]?.img !== img) return;
         if (who.art && who.species != null) set(side, { species: who.species }, { key, mood, speaker, instant: true });
         else if (art.base?.src && art.base.src !== art.src) set(side, { ...who, art: { ...art.base, expression: "base" } }, { key, speaker, instant: true });
+        else if (art.expr) set(side, { ...who, moving: true }, { key, mood, speaker, instant: true });
         else hide(side);
       };
       img.onerror = fail;

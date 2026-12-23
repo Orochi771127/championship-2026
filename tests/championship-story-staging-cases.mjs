@@ -1467,6 +1467,21 @@ test("the player's partner shows its drawn face where its species has one, else 
   stage.dispose();
 });
 
+test("the partner and a story character of its species both stay in the picture, and a missing drawing falls back to the moving figure", async () => {
+  const { stage, host } = windowedStage({w:390,h:844});
+  const [left, right] = ["left","right"].map(side => host.children.find(node => node.dataset?.side === side));
+  const picture = figure => figure.children[0].children[0];
+  await stage.enter("partner",{species:18,instant:true}); await stage.enter("neighborA",{species:18,instant:true});
+  const say = (side, key) => stage.setBust(side, { species: 18 }, { key, speaker: key, mood: "happy", instant: true });
+  say("left","partner"); say("right","neighborA"); say("left","partner");
+  assert.deepEqual([left.hidden, right.hidden], [false, false]);
+  assert.notEqual(picture(left), picture(right), "one element cannot stand on both sides");
+  picture(left).onerror();
+  assert.deepEqual([left.hidden, left.dataset.kind], [false, "motion"]);
+  assert.equal(right.dataset.kind, "portrait");
+  stage.dispose();
+});
+
 test("Batch 3: Void Lord entrance continuity, Saku rescue tone, and Data Arena boss story wiring", async () => {
   const [{ STORY_STAGES }, { STORY_VN_COPY }, { STORY_STAGE_COPY }] = await Promise.all([
     import("../src/championship/data/storyStages.js"),
