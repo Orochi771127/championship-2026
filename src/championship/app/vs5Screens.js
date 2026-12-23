@@ -1812,7 +1812,13 @@ export function createBattleResultView({ root, outcome, receipt = null, party = 
   const members = party.slice(0, 3).map((member) => {
     const row = rows.get(member.instanceId) ?? null;
     row?.querySelector(".cm-sync-row__face")?.remove();
-    if (row) notes.append(...row.querySelectorAll(".cm-sync-breakthroughs, .cm-sync-row__overflow"));
+    const said = row ? [...row.querySelectorAll(".cm-sync-breakthroughs, .cm-sync-row__overflow")].filter((node) => node.childElementCount || node.textContent) : [];
+    if (said.length) {
+      // Away from its row, a breakthrough says whose it is.
+      const note = element("div", "cm-rc__note");
+      note.append(element("b", "", member.name ?? "", false), ...said);
+      notes.append(note);
+    }
     return { key: member.instanceId, species: member.speciesId ?? null, name: member.name ?? "", growth: row };
   });
   if (rows.size) { shown.push("SYNC"); extra.unshift(notes); }
