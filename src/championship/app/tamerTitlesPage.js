@@ -1,4 +1,4 @@
-import { describeTitle, matchTitleKey, TITLE_MATCH_COUNT, BOSS_TITLE_KEYS } from "../contracts/tamerTitles.js";
+import { describeTitle, matchTitleKey, TITLE_MATCH_COUNT, BOSS_TITLE_KEYS, FOUNDER_TITLE_KEY } from "../contracts/tamerTitles.js";
 import { renderTamerBragCard, releaseBragCardCanvas, titlePlateSrc, titlePlatePale, titlePlateCut, titlePlateDrop, bragFrameThumb } from "../presentation/tamerBragCardGenerator.js";
 import { withUiIcon } from "../presentation/uiIconArt.js";
 import { titleText as t } from "../text/tamerTitleText.js";
@@ -133,7 +133,7 @@ export async function openTitles({ app, reduced, buildData }) {
   status.setAttribute("role", "status");
   const list = node("div", "cm-wear-list");
   const held = new Set(app.getTamerTitles().held);
-  const groups = [{ id: "gatekeepers", keys: BOSS_TITLE_KEYS }, { id: "matches", keys: Array.from({ length: TITLE_MATCH_COUNT }, (_, i) => matchTitleKey(i))
+  const groups = [{ id: "founder", keys: [FOUNDER_TITLE_KEY] }, { id: "gatekeepers", keys: BOSS_TITLE_KEYS }, { id: "matches", keys: Array.from({ length: TITLE_MATCH_COUNT }, (_, i) => matchTitleKey(i))
     .sort((a, b) => Number(held.has(b)) - Number(held.has(a))) }];
   let frames = false, onlyHeld = false, version = 0;
   const input = buildData();
@@ -180,7 +180,7 @@ export async function openTitles({ app, reduced, buildData }) {
     const locked = title && !held.has(key);
     const el = button(label, () => {
       if (locked) {
-        status.textContent = title.recordIndex === null ? key === "boss-all" ? t("winAll") : t("winBoss", key.slice(5))
+        status.textContent = key === FOUNDER_TITLE_KEY ? t("winFounder") : title.recordIndex === null ? key === "boss-all" ? t("winAll") : t("winBoss", key.slice(5))
           : t("win", titleEventText(title.recordIndex, "name", title.name));
         return;
       }
@@ -193,7 +193,7 @@ export async function openTitles({ app, reduced, buildData }) {
     });
     el.dataset.choice = key;
     if (title) el.replaceChildren(plate(title, locked));
-    if (locked) el.setAttribute("aria-label", showHant(title.name) + " · " + t("locked"));
+    if (locked) el.setAttribute("aria-label", showHant(title.name) + " · " + t(key === FOUNDER_TITLE_KEY ? "winFounder" : "locked"));
     el.append(node("small", "cm-wear-active", t("active")));
     return el;
   }
@@ -238,7 +238,7 @@ export async function openTitles({ app, reduced, buildData }) {
   }
   const all = button("all", () => { onlyHeld = false; paint(); });
   const owned = button("held", () => { onlyHeld = true; paint(); });
-  controls.append(node("strong", "", t("held") + " " + held.size + " / " + (TITLE_MATCH_COUNT + BOSS_TITLE_KEYS.length)), all, owned);
+  controls.append(node("strong", "", t("held") + " " + held.size + " / " + (TITLE_MATCH_COUNT + BOSS_TITLE_KEYS.length + 1)), all, owned);
   side.append(controls, status, list);
   page.append(preview, side);
   paint();

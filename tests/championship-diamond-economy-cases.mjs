@@ -1,7 +1,7 @@
 // DIAMOND_ECONOMY_20261102 (OWNER_APPROVED_ADAPTATION): the Bits shop's zoo and ranch lose their free
 // feeding and cleaning; ranch automation comes from the gachapon (two SR cores, two royal cages) and the
 // furnace's directed recipes; diamonds buy land from 20 to 100 cells, +10 per 1,000; story, rank and
-// encyclopedia rewards and the founder box pay diamonds to players who never pay.
+// encyclopedia rewards pay diamonds to players who never pay; the free founder box gives a title and a frame.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -15,7 +15,7 @@ import {GACHA_AUTOMATION_SHARE, GACHA_CHIPS, automationForgePlan, claimGachaBund
   setGachaBondCarry} from '../src/championship/gacha/cyberGacha.js';
 import {AUTOMATION_ITEMS, AUTOMATION_RECIPES, AUTOMATION_RULES, autoFeedAffection, automationEffectLines, cageAutomation,
   royalCopiesByDefinition, royalSleepBonus, royalTotal} from '../src/championship/gacha/ranchAutomation.js';
-import {DIAMOND_REWARDS, FOUNDER_PACK, FOUNDER_PAID_PACK, LAND_EXPANSION, LAND_FULL_PACK, dueDiamondMilestones, founderPackUnlocked, landExpansionTier, landExpansionPrice,
+import {DIAMOND_REWARDS, FOUNDER_PAID_PACK, founderFrameHeld, founderFreeClaimed, founderPaidHeld, LAND_EXPANSION, LAND_FULL_PACK, dueDiamondMilestones, founderPackUnlocked, landExpansionTier, landExpansionPrice,
   landMemoryBonusG} from '../src/championship/gacha/diamondRewards.js';
 import {PRODUCT_CAGE_CHANNEL_OVERRIDES, getCageTraining, productCageChannels} from '../src/championship/cage/cageEffects.js';
 import {cageUiSummary} from '../src/championship/presentation/cageUiArt.js';
@@ -460,20 +460,20 @@ test('app: story chapters, rank and the encyclopedia pay diamonds once; the foun
     assert.equal(app.claimFounderPack().reason, 'FOUNDER_PACK_LOCKED');
     app.setBattleBadges([0]);
     assert.equal(founderPackUnlocked({medals: app.getBattleBadges()}), true);
-    const ticketsBefore = app.getCyberGachaFrame().tickets, diamondsBefore = app.getCageEditFrame().testDiamonds;
+    // Owner 2026-12-24 (FOUNDER_TITLE_20261224): the free box gives the title and the card frame, nothing the game counts.
+    const counted = () => { const f = app.getCyberGachaFrame(); return [f.tickets, app.getCageEditFrame().testDiamonds, f.automation.map(i => i.owned)]; };
+    const before2 = counted();
+    assert.deepEqual([app.getFounderPack().title, app.getFounderPack().items.length, app.getFounderPack().sale], ['founder', 0, null]);
+    assert.ok(!app.getTamerTitles().held.includes('founder'));
     const box = app.claimFounderPack();
     assert.equal(box.ok, true, box.reason);
-    assert.equal(app.getCageEditFrame().testDiamonds, diamondsBefore + FOUNDER_PACK.diamonds);
-    assert.equal(app.getCyberGachaFrame().tickets, ticketsBefore + FOUNDER_PACK.tickets);
-    const items = Object.fromEntries(app.getCyberGachaFrame().automation.map(i => [i.id, i.owned]));
-    assert.equal(items['auto:feed-core'], 1); assert.equal(items['auto:clean-core'], 1);
-    assert.equal(FOUNDER_PACK.tickets, 10);
+    assert.deepEqual(counted(), before2, 'no diamonds, tickets or cores');
+    assert.ok(app.getTamerTitles().held.includes('founder'));
     assert.equal(app.hasFounderFrame(), true);
     assert.equal(app.getBragCardFrame(), 'FOUNDER_GOLD', 'the brag card wears the box\'s frame from now on');
     assert.ok(readFileSync(new URL('../' + app.getFounderPack().frameArt, import.meta.url)).length > 0, 'the pack shows the real frame');
     assert.equal(app.claimFounderPack().reason, 'ALREADY_CLAIMED');
-    const bundle = claimGachaBundle(normalizeCyberGacha({version: 1}), {key: FOUNDER_PACK.key, items: FOUNDER_PACK.items, tickets: 5});
-    assert.equal(claimGachaBundle(bundle.state, {key: FOUNDER_PACK.key}).reason, 'ALREADY_CLAIMED');
+    assert.equal(app.getFounderPaidPack(), null, 'the sold box stays hidden while payments are closed');
   } finally { await app.dispose(); }
 });
 
@@ -492,23 +492,24 @@ test('every new string has all four translations and the gachapon stays emoji-fr
   assert.ok(GACHA_CHIPS.length > 0);
 });
 
-test('app: the founder box on sale (Owner 2026-12-21, choice A) holds no diamonds or tickets, is delivered once and closes the free claim', async () => {
+test('app: the founder box on sale (Owner 2026-12-21, choice A) holds no diamonds or tickets, is delivered once and stands beside the free box', async () => {
   assert.equal(FOUNDER_PAID_PACK.priceTwd, 199);
   assert.equal(FOUNDER_PAID_PACK.diamonds, undefined, 'no prepaid points in a paid box');
   assert.equal(FOUNDER_PAID_PACK.tickets, undefined);
-  assert.deepEqual(FOUNDER_PAID_PACK.items, FOUNDER_PACK.items, 'the same two cores as the free box');
+  assert.deepEqual(FOUNDER_PAID_PACK.items, [['auto:feed-core', 1], ['auto:clean-core', 1]], 'kept whole while it is hidden');
   const h = harness();
   const app = h.make();
   try {
     await app.newGame();
     app.setBattleBadges([0]);
-    assert.equal(app.getFounderPack().sale, null, 'no sale until main.js opens payments');
+    assert.equal(app.getFounderPaidPack(), null, 'no sale until main.js opens payments');
+    assert.equal(app.getCyberGachaFrame().founderPaid, null);
     app.setFounderSale({priceTwd: FOUNDER_PAID_PACK.priceTwd, seller: {name: 'n', address: 'a', email: 'e@x'}});
-    const view = app.getFounderPack();
+    const view = app.getFounderPaidPack();
     assert.equal(view.sale.priceTwd, 199);
-    assert.equal(view.diamonds, 0); assert.equal(view.tickets, 0);
+    assert.equal(view.items.length, 2);
     assert.equal(view.available, true);
-    assert.equal(app.claimFounderPack().reason, 'FOUNDER_PACK_ON_SALE', 'the free claim is gone where the box is sold');
+    assert.equal(app.getFounderPack().available, true, 'the free box stays open beside it');
     assert.equal(app.deliverPurchase('founder:unknown').reason, 'PRODUCT_UNKNOWN');
     const ticketsBefore = app.getCyberGachaFrame().tickets, diamondsBefore = app.getCageEditFrame().testDiamonds;
     const first = app.deliverPurchase(FOUNDER_PAID_PACK.product);
@@ -522,23 +523,27 @@ test('app: the founder box on sale (Owner 2026-12-21, choice A) holds no diamond
     assert.equal(app.getBragCardFrame(), 'FOUNDER_GOLD');
     assert.equal(app.deliverPurchase(FOUNDER_PAID_PACK.product).delivered, false, 'a replay or a second look adds nothing');
     assert.equal(Object.fromEntries(app.getCyberGachaFrame().automation.map(i => [i.id, i.owned]))['auto:feed-core'], 1);
-    assert.equal(app.getFounderPack().claimed, true); assert.equal(app.getFounderPack().available, false);
+    assert.equal(app.getFounderPaidPack().claimed, true); assert.equal(app.getFounderPaidPack().available, false);
+    assert.ok(!app.getTamerTitles().held.includes('founder'), 'the title comes with the free box');
+    assert.equal(app.claimFounderPack().ok, true, 'a buyer can still take the free box');
     app.setFounderSale(null);
-    assert.equal(app.claimFounderPack().reason, 'ALREADY_CLAIMED', 'a bought box is never claimed free afterwards');
+    assert.equal(app.getFounderPaidPack(), null);
   } finally { await app.dispose(); }
 });
 
-test('app: a free founder box already claimed counts as owned when the sale opens', async () => {
+test('app: taking the free box leaves the sold one open; the owner of the box before 12-24 holds both and never pays again', async () => {
   const h = harness();
   const app = h.make();
   try {
     await app.newGame();
     app.setBattleBadges([0]);
     assert.equal(app.claimFounderPack().ok, true);
-    app.setFounderSale({priceTwd: 100, seller: {}});
-    assert.equal(app.getFounderPack().claimed, true);
-    assert.equal(app.getFounderPack().available, false, 'nobody pays for a box they hold');
+    app.setFounderSale({priceTwd: 199, seller: {}});
+    assert.deepEqual([app.getFounderPack().claimed, app.getFounderPaidPack().available], [true, true]);
   } finally { await app.dispose(); }
+  assert.deepEqual([founderFreeClaimed(['founder:v1']), founderPaidHeld(['founder:v1']), founderFrameHeld(['founder:v1'])], [true, true, true]);
+  assert.deepEqual([founderFreeClaimed(['founder:paid-v1']), founderFrameHeld(['founder:paid-v1'])], [false, true]);
+  assert.deepEqual([founderFreeClaimed(undefined), founderPaidHeld(null), founderFrameHeld([])], [false, false, false]);
 });
 
 test('app: the full-land pack (Owner 2026-12-21, NT$599) opens every closed land step at once, costs no diamonds, arrives once', async () => {
