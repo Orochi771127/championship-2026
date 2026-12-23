@@ -134,19 +134,32 @@ function raysMesh(THREE, shared, count) {
   const mesh = new THREE.Mesh(g, m); mesh.name = 'weather-rays'; mesh.renderOrder = 23; mesh.frustumCulled = false; return mesh;
 }
 
-/** One stroke of lightning, from above the picture to the ground: a bright core in a soft sheath. */
-function boltMesh(THREE, shared, steps = 14) {
+/** One stroke of lightning, from above the picture to the ground: a ragged stem with forks, a soft sheath round it, light where it lands. */
+function boltMesh(THREE, shared, steps = 52, forks = 6, forkSteps = 16) {
   const at = [], index = [];
-  for (let i = 0; i <= steps; i++) for (const side of [-1, 1]) at.push(i / steps, side, 0);
-  for (let i = 0; i < steps; i++) { const o = i * 2; index.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
+  const strip = (n, id) => { const from = at.length / 3; for (let i = 0; i <= n; i++) for (const side of [-1, 1]) at.push(i / n, side, id); for (let i = 0; i < n; i++) { const o = from + i * 2; index.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } };
+  strip(steps, 0); for (let i = 1; i <= forks; i++) strip(forkSteps, i); strip(1, 99);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(at), 3)); g.setIndex(index);
   const m = new THREE.ShaderMaterial({ name: 'weather-bolt', transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: shared,
-    vertexShader: `uniform vec3 uBolt; uniform vec2 uHalf; varying float vS; ${BOX}
-	float jag( float i ) { return fract( sin( i * 91.7 + uBolt.z * 13.1 ) * 43758.5453 ) - 0.5; }
-	void main() { float s = position.x, i = floor( s * 14.0 + 0.5 ), loose = s * ( 1.0 - s ) * 4.0; vS = position.y;
-		vec4 at = viewMatrix * vec4( uBolt.x, uCenter.y, uBolt.y, 1.0 ); at.y += s * uHalf.y * 2.2; at.x += uUnit * ( jag( i ) * 1.5 * step( 0.01, s ) + s * jag( 77.0 ) * 6.0 ) * ( 0.4 + 0.6 * loose );
-		at.x += position.y * uUnit * mix( 0.16, 0.42, s ); gl_Position = projectionMatrix * at; }`,
-    fragmentShader: `uniform float uFlash; varying float vS; void main() { float d = abs( vS ), core = smoothstep( 0.30, 0.12, d ); gl_FragColor = vec4( mix( vec3( 0.45, 0.62, 1.0 ), vec3( 1.6, 1.7, 2.0 ), core ), ( core + 0.35 * smoothstep( 1.0, 0.1, d ) ) * min( 1.0, uFlash * 1.6 ) );
+    vertexShader: `uniform vec3 uBolt; uniform vec2 uHalf; varying vec2 vS; varying float vThin; varying float vFoot; ${BOX}
+	float dice( float i ) { return fract( sin( i * 91.7 + uBolt.z * 13.1 ) * 43758.5453 ) - 0.5; }
+	float bend( float s, float n, float k ) { float i = floor( s * n ); return mix( dice( i + k ), dice( i + 1.0 + k ), fract( s * n ) ); }
+	float stem( float s ) { return min( 1.0, s * 14.0 ) * ( bend( s, 6.0, 3.0 ) * 2.6 + bend( s, 15.0, 40.0 ) * 1.5 + bend( s, 39.0, 90.0 ) * 0.7 ) + s * dice( 77.0 ) * 6.0; }
+	vec2 fork( float t, float id ) { float from = 0.2 + 0.62 * fract( id * 0.618 + dice( id ) * 0.3 ), way = mod( id, 2.0 ) * 2.0 - 1.0, reach = 0.10 + 0.14 * ( dice( id + 9.0 ) + 0.5 );
+		return vec2( stem( from ) + way * t * reach * ( 13.0 + 9.0 * dice( id + 20.0 ) ) + min( 1.0, t * 5.0 ) * ( bend( t, 5.0, id * 7.0 ) * 1.3 + bend( t, 13.0, id * 11.0 ) * 0.6 ), from - t * reach ); }
+	vec2 along( float t, float id ) { return id < 0.5 ? vec2( stem( t ), t ) : fork( t, id ); }
+	void main() { float id = position.z, tall = uHalf.y * 2.2; vS = vec2( position.x, position.y ); vFoot = step( 50.0, id );
+		vec4 at = viewMatrix * vec4( uBolt.x, uCenter.y, uBolt.y, 1.0 );
+		if ( id > 50.0 ) { at.xy += vec2( position.x * 2.0 - 1.0, position.y * 0.62 ) * uUnit * 3.4; vS.x = position.x * 2.0 - 1.0; vThin = 1.0; }
+		else {
+			vec2 here = along( position.x, id ), next = along( position.x + 0.012, id ), run = normalize( vec2( ( next.x - here.x ) * uUnit, ( next.y - here.y ) * tall ) + vec2( 0.0, 1e-5 ) );
+			vThin = id < 0.5 ? mix( 0.7, 1.0, position.x ) : 0.62 * ( 1.0 - position.x * 0.85 );
+			at.xy += vec2( here.x * uUnit, here.y * tall ) + vec2( run.y, - run.x ) * position.y * uUnit * 1.25 * ( 0.45 + 0.55 * vThin );
+		}
+		gl_Position = projectionMatrix * at; }`,
+    fragmentShader: `uniform float uFlash; varying vec2 vS; varying float vThin; varying float vFoot; void main() { float d = abs( vS.y ), wide = 0.10 * vThin + 0.02, core = smoothstep( wide + 0.05, wide * 0.5, d ), sheath = pow( max( 0.0, 1.0 - d ), 3.0 ) * 0.42 * vThin;
+	float foot = pow( max( 0.0, 1.0 - length( vS ) ), 2.0 ) * 0.8, light = mix( core + sheath, foot, vFoot );
+	gl_FragColor = vec4( mix( vec3( 0.45, 0.62, 1.0 ), vec3( 1.6, 1.7, 2.0 ), core * ( 1.0 - vFoot ) ), light * min( 1.0, uFlash * 1.6 ) );
 	#include <colorspace_fragment>
 	}` });
   const mesh = new THREE.Mesh(g, m); mesh.name = 'weather-bolt'; mesh.renderOrder = 24; mesh.frustumCulled = false; mesh.visible = false; return mesh;

@@ -18,7 +18,7 @@ export { VS2_UI_AUTHORITY, VS2_PRESENTATION_MODES } from './vs2PresentationAutho
 // ticker. Every action below is one of the intents published by
 // VS2_GATE_HUNT_RUNTIME_PRESENTATION_CONTRACT.
 
-/** The sky's line under a map's name: picture, name, and when it ends on the player's own clock. */
+/** The sky over the chosen map: picture, name, and when it ends on the player's own clock. */
 function skyLine(sky) {
   const line = element("span", "cm-vs2-preview__sky"), end = new Date(sky.endsAtMs), two = value => String(value).padStart(2, "0");
   line.dataset.weather = sky.id ?? "CLEAR";
@@ -414,8 +414,9 @@ export async function createGateSelectView({ root, source, mountWorld }) {
       button.dataset.availability = gate.state;
       if (gate.selected) {
         previewName.textContent = uiText(gate.displayName);
-        // HUNT_WEATHER_20261223: the sky stands where the original's gate code was; no code is shown to a player here.
-        if (gate.weather) previewId.replaceChildren(skyLine(gate.weather)); else previewId.replaceChildren();
+        // HUNT_WEATHER_20261223: no gate code is shown to a player. The sky leads the list of who lives there: beside
+        // the fee a phone has no room for its name in any language.
+        previewId.replaceChildren();
         fee.textContent = Number.isSafeInteger(gate.entranceFeeBits) ? uiText("{bits} 位元幣", { bits: gate.entranceFeeBits }) : "—";
         fee.dataset.free = String(gate.entranceFeeBits === 0);
         if (!block.tutorial) preview.dataset.ordinal = String(gate.ordinal).padStart(2, "0");
@@ -447,7 +448,10 @@ export async function createGateSelectView({ root, source, mountWorld }) {
           }
           const extra = habitat.totalSpecies - habitat.sampleSpecies.length;
           if (extra > 0) chips.append(element("span", "cm-vs2-preview__chip cm-vs2-preview__chip--more", uiText("GATE_WILD_MORE", { count: extra })));
-          previewHabitat.append(heading, chips);
+          const head = element("div", "cm-vs2-preview__habitat-head");
+          if (gate.weather) head.append(skyLine(gate.weather));
+          head.append(heading);
+          previewHabitat.append(head, chips);
         } else {
           previewHabitat.hidden = true;
           previewHabitat.replaceChildren();

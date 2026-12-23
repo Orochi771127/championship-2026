@@ -218,8 +218,10 @@
 .cm-vs2-preview__chip[data-fusion="true"] { background: rgba(16, 185, 129, 0.28); border: 1px solid rgba(52, 211, 153, 0.72); color: #ecfdf5; }
 /* HUNT_WEATHER_20261223: the sky over a map, on its card and under its name; who comes in this weather, in the list. */
 .cm-sky-glyph { flex: 0 0 auto; display: block; overflow: visible; }
-.cm-vs2-preview__sky { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; letter-spacing: 0; white-space: nowrap; }
-.cm-vs2-preview__sky b { overflow: hidden; color: #fff; font-size: calc(12px * var(--text-scale, 1)); font-weight: 900; text-overflow: ellipsis; }
+.cm-vs2-preview__habitat-head { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px; min-width: 0; }
+.cm-vs2-preview__habitat-head > .cm-vs2-preview__habitat-label { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.cm-vs2-preview__sky { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 5px; max-width: 100%; letter-spacing: 0; white-space: nowrap; }
+.cm-vs2-preview__sky b { color: #fff; font-size: calc(12px * var(--text-scale, 1)); font-weight: 900; }
 .cm-vs2-preview__sky small { color: rgba(255, 255, 255, 0.72); font-size: calc(11px * var(--text-scale, 1)); font-variant-numeric: tabular-nums; }
 .cm-vs2-preview__chip[data-weather] { display: inline-flex; align-items: center; gap: 3px; background: rgba(110, 200, 255, 0.26); }
 .cm-vs2-preview__chip[data-weather="ONLY"] { background: #ffd23f; color: #14141f; font-weight: 900; }
