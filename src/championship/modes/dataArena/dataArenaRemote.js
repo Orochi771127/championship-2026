@@ -11,7 +11,7 @@
 import { relayPartner } from './dataArenaRelayRoster.js';
 
 /** Changed whenever two builds could not fight each other; both sides must bring the same one. */
-export const ARENA_NET_VERSION = 2; // 2 (2026-12-22): moves without damage settle on the device of the one they touch; an older tab would not
+export const ARENA_NET_VERSION = 3; // 3 (2026-12-23): the 3v3 range is larger; an older tab fights on the small field. 2 (2026-12-22): moves without damage settle on the device of the one they touch; an older tab would not
 export const ARENA_NET = Object.freeze({
   snapshotSteps: 5, // 12 a second at 60 steps
   urgentSteps: 2,   // a hit or a new state is told at once, but never more often than this

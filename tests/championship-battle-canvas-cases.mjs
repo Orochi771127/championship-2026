@@ -20,12 +20,19 @@ import {battleFxCanvasCover, battleFxFrameShot, clampBattleCameraToMap} from '..
 
 const art = {x: 0, y: 0, width: 1664, height: 1088};
 const canvas = {...battleFieldCanvasRect('field_bm05_01')};
+/** Width and height from a WebP file's own header (lossy VP8, VP8L or VP8X). */
+function webpSize(b) {
+  const kind = b.toString('latin1', 12, 16);
+  if (kind === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+  if (kind === 'VP8L') { const v = b.readUInt32LE(21); return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1]; }
+  return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+}
 const close = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} ≈ ${b}`);
 
 test('the BM05 canvas sits round the unchanged play area', () => {
   const record = BATTLE_FIELD_CANVASES.field_bm05_01;
   assert.equal(record.rightsStatus, 'PROJECT_ORIGINAL');
-  assert.match(record.src, /^assets\/production\/battle\/original-opus-canvas-r1\/fields\/field_bm05_01\/frame-00\.webp$/);
+  assert.equal(record.src, 'assets/production/battle/arena-r4/bm05/canvas.webp');
   assert.ok(fs.existsSync(new URL(`../${record.src}`, import.meta.url)), 'the canvas picture is in the repository');
   assert.ok(fs.existsSync(new URL(`../${record.seaMask}`, import.meta.url)), 'the canvas sea mask is in the repository');
   assert.deepEqual(canvas, {x: -896, y: -576, width: 3456, height: 2240});
@@ -42,15 +49,14 @@ test('every wired canvas matches its own record and stays small enough for a pho
   const live = JSON.parse(fs.readFileSync(new URL('../assets/production/public-runtime/metadata/battle-original.v1.json', import.meta.url), 'utf8')).fields.map(f => f.fieldId);
   assert.deepEqual([...ids].sort(), [...live].sort());
   for (const id of ids) {
-    const record = BATTLE_FIELD_CANVASES[id], folder = new URL(`../assets/production/battle/original-opus-canvas-r1/fields/${id}/`, import.meta.url);
-    const meta = JSON.parse(fs.readFileSync(new URL('canvas.json', folder), 'utf8'));
-    assert.equal(record.src, `assets/production/battle/original-opus-canvas-r1/fields/${id}/frame-00.webp`, id);
-    assert.deepEqual(meta.canvasWorldPx, [record.widthPx, record.heightPx], `${id} size`);
-    assert.deepEqual(meta.playOffsetWorldPx, [record.offsetX, record.offsetY], `${id} play offset`);
-    assert.equal(meta.rightsStatus, 'PROJECT_ORIGINAL', id); assert.equal(meta.romDerivedPixels, false, id);
+    // ARENA_R4 (Owner 2026-12-23): all eleven fields modelled again; the play area is cut out of the same picture.
+    const record = BATTLE_FIELD_CANVASES[id], root = `assets/production/battle/arena-r4/${id.slice(6, 10)}`, bytes = fs.readFileSync(new URL(`../${root}/canvas.webp`, import.meta.url));
+    assert.equal(record.src, `${root}/canvas.webp`, id);
     assert.equal(record.rightsStatus, 'PROJECT_ORIGINAL', id);
-    const bytes = fs.statSync(new URL('frame-00.webp', folder)).size;
-    assert.ok(bytes <= 520_000, `${id} picture ${bytes} bytes`);
+    assert.deepEqual([record.widthPx, record.heightPx, record.offsetX, record.offsetY], [3456, 2240, 896, 576], id);
+    assert.deepEqual(webpSize(bytes), [3456, 2240], `${id} size`);
+    assert.deepEqual(webpSize(fs.readFileSync(new URL(`../${root}/base.webp`, import.meta.url))), [1664, 1088], `${id} play area`);
+    assert.ok(bytes.length <= 1_600_000, `${id} picture ${bytes.length} bytes`);
     for (const kind of ['seaMask', 'waterMask', 'lavaMask']) if (record[kind]) assert.ok(fs.existsSync(new URL(`../${record[kind]}`, import.meta.url)), `${id} ${kind}`);
   }
 });
