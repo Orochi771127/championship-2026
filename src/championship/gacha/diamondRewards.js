@@ -3,7 +3,7 @@
 // Diamonds buy ranch land (20 → 100 cells, +10 a step at 200 → 2,200) and premium pulls.
 // A player who never pays still earns them: every story chapter's first clear,
 // every tamer rank reached for the first time and four encyclopedia milestones
-// pay 200–500 once each, and the founder box adds 1,000 more. The once-only
+// pay 200–500 once each. The once-only
 // ledger is the gachapon's `claimed` list (keys `dia:*`); the balance is the
 // public build's diamond wallet. Pure: numbers in, rewards out.
 import { deepFreeze } from "../contracts/championshipContracts.js";
@@ -25,20 +25,27 @@ export const DIAMOND_REWARDS = deepFreeze({
   dex: [[10, 200], [25, 300], [50, 400], [100, 500]]
 });
 
-// The single fixed supporter box (no randomness). In the playtest it is free
-// once the player holds a tournament medal; a payment hook can replace the gate later.
+// Owner 2026-12-24 (FOUNDER_TITLE_20261224): the free founder box gives a title and the card
+// frame, nothing the game counts. Free once after the first tournament medal.
 export const FOUNDER_PACK = deepFreeze({
-  key: "founder:v1",
-  diamonds: 1000,
-  tickets: 10, // Owner 2026-12-20 (FOUNDER_ECONOMY_20261220): was 5
-  items: [["auto:feed-core", 1], ["auto:clean-core", 1]],
+  key: "founder:title-v1",
+  title: "founder",
   frame: "FOUNDER_GOLD",
   unlock: "FIRST_TOURNAMENT_MEDAL"
 });
+/** The free box before 12-24 (1,000 diamonds, 10 tickets, two cores, the frame): its owners keep all of it and hold the title too. */
+export const FOUNDER_OLD_KEY = "founder:v1";
+
+const hasAny = (claimed, keys) => Array.isArray(claimed) && keys.some((key) => claimed.includes(key));
+/** What the once-only ledger says about the founder boxes: the free one taken, the sold one held, the frame earned. */
+export const founderFreeClaimed = (claimed) => hasAny(claimed, [FOUNDER_PACK.key, FOUNDER_OLD_KEY]);
+export const founderPaidHeld = (claimed) => hasAny(claimed, [FOUNDER_PAID_PACK.key, FOUNDER_OLD_KEY]);
+export const founderFrameHeld = (claimed) => hasAny(claimed, [FOUNDER_PACK.key, FOUNDER_OLD_KEY, FOUNDER_PAID_PACK.key]);
 
 // Owner 2026-12-21 (FOUNDER_PAID_20261221, choice A): the box sold (NT$199) holds no
 // diamonds and no tickets, so it is no prepaid game point. `product` is the server's
 // product key (supabase/functions/_shared/ecpay.mjs), whose price is the one charged.
+// Owner 2026-12-24: kept whole and hidden while payments are closed; opening them shows its card beside the free box.
 export const FOUNDER_PAID_PACK = deepFreeze({
   key: "founder:paid-v1",
   product: "founder:paid-v1",

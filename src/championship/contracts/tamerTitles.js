@@ -3,6 +3,7 @@
 // A title match whose name is already a name for a person is worn as it is (titleEventText). The others get one here.
 import { getLocale } from "../text/locale.js";
 import { titleEventText } from "../text/zhHant.js";
+import { titleText } from "../text/tamerTitleText.js";
 import { getMedalPresentationProfile } from "../presentation/medals/medalPresentationProfiles.js";
 
 export const TITLE_MATCH_COUNT = 61;
@@ -44,6 +45,10 @@ export function bossTierHoldings(tiers = {}) {
     glows: Object.freeze(at(TIER.APEX).map(key => key.slice(5))) });
 }
 
+// FOUNDER_TITLE_20261224 (Owner 2026-12-24): the free founder box's title. The word is the one its card frame already has.
+export const FOUNDER_TITLE_KEY = "founder";
+const known = key => key === FOUNDER_TITLE_KEY || Object.hasOwn(BOSS_TITLE_NAMES, key);
+
 const MATCH_KEY = /^match-(\d{2})$/;
 export const matchTitleKey = recordIndex => `match-${String(recordIndex).padStart(2, "0")}`;
 function matchIndex(key) {
@@ -51,14 +56,15 @@ function matchIndex(key) {
   return Number.isInteger(index) && index < TITLE_MATCH_COUNT ? index : null;
 }
 /** The saved value, or null: an unknown key never reaches a screen. */
-export const normalizeWornTitle = key => (matchIndex(key) === null && !Object.hasOwn(BOSS_TITLE_NAMES, String(key ?? "")) ? null : String(key));
-/** Every title the player holds: the gatekeepers' first, then the badge collection in its order. */
-export function heldTitles({ badges = [], tiers = {} } = {}) {
-  return Object.freeze([...bossTierHoldings(tiers).titles, ...[...new Set(badges)].filter(id => Number.isInteger(id) && id >= 0 && id < TITLE_MATCH_COUNT)
+export const normalizeWornTitle = key => (matchIndex(key) === null && !known(String(key ?? "")) ? null : String(key));
+/** Every title the player holds: the founder's, the gatekeepers', then the badge collection in its order. */
+export function heldTitles({ badges = [], tiers = {}, founder = false } = {}) {
+  return Object.freeze([...(founder === true ? [FOUNDER_TITLE_KEY] : []), ...bossTierHoldings(tiers).titles, ...[...new Set(badges)].filter(id => Number.isInteger(id) && id >= 0 && id < TITLE_MATCH_COUNT)
     .sort((a, b) => a - b).map(matchTitleKey)]);
 }
 /** What a title looks like: its name in the player's language and the plate it is written on (the badge's own metal). */
 export function describeTitle(key, locale = getLocale()) {
+  if (key === FOUNDER_TITLE_KEY) return Object.freeze({ key, recordIndex: null, name: titleText("founder", "", locale), plate: "gold" });
   const boss = BOSS_TITLE_NAMES[key];
   if (boss) return Object.freeze({ key, recordIndex: null, name: boss[LOCALE_COLUMN[locale] ?? 0], plate: key });
   const index = matchIndex(key);
@@ -67,7 +73,7 @@ export function describeTitle(key, locale = getLocale()) {
   return Object.freeze({ key, recordIndex: index, name: own ?? titleEventText(index, "name", ""), plate: getMedalPresentationProfile(index)?.material ?? "gold" });
 }
 /** The title to show: the worn one, as long as the player still holds it. */
-export function shownTitle({ worn = null, badges = [], tiers = {} } = {}, locale = getLocale()) {
+export function shownTitle({ worn = null, badges = [], tiers = {}, founder = false } = {}, locale = getLocale()) {
   const key = normalizeWornTitle(worn);
-  return key && heldTitles({ badges, tiers }).includes(key) ? describeTitle(key, locale) : null;
+  return key && heldTitles({ badges, tiers, founder }).includes(key) ? describeTitle(key, locale) : null;
 }

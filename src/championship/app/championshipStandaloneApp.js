@@ -11,7 +11,7 @@ import {recordGachaClaims,automationForgePlan,forgeAutomationItem,deployAutomati
 import {AUTOMATION_ITEMS,AUTOMATION_RECIPES,AUTOMATION_RULES,getAutomationItem,cageAutomation,royalTotal,autoFeedAffection,royalSleepBonus,
   coreModules,FOUNDER_FRAME_ART,FOUNDER_PACK_ART,LAND_PACK_ART} from '../gacha/ranchAutomation.js';
 import {AUTO_CARE_RULES,createCleanerBot,stepCleanerBot,cleanerCuriosity,stepCleanerRider,createFeederTower,stepFeederTower,machineHome} from '../raising/autoCareMachines.js';
-import {LAND_EXPANSION,DIAMOND_REWARDS,FOUNDER_PACK,FOUNDER_PAID_PACK,LAND_FULL_PACK,diamondRewardKey,dueDiamondMilestones,landExpansionTier,landExpansionPrice,landMemoryBonusG,
+import {LAND_EXPANSION,DIAMOND_REWARDS,FOUNDER_PACK,FOUNDER_PAID_PACK,founderFreeClaimed,founderFrameHeld,founderPaidHeld,LAND_FULL_PACK,diamondRewardKey,dueDiamondMilestones,landExpansionTier,landExpansionPrice,landMemoryBonusG,
   founderPackUnlocked} from '../gacha/diamondRewards.js';
 import { planOnlineBindReward } from './onlineBindRewardPolicy.js';
 import {GACHA_PERSONALITY_CHOICES,GACHA_TICKET_PRIZE,getGachaBitsBag,disarmGachaItem,useGachaChipNow,huntMinutesToSeconds} from '../gacha/cyberGacha.js';
@@ -2355,16 +2355,22 @@ export function createChampionshipStandaloneApp({
     lastDiamondRewards=Object.freeze(fresh.map(entry=>Object.freeze({...entry,serial:++automationSerial})));
     return Object.freeze({ok:true,granted:credit.granted,diamonds:friendsPlaytest.diamonds,rewards:lastDiamondRewards});
   }
-  /** Either founder box in the ledger: the free playtest claim or the one bought. */
-  function founderOwned(){const claimed=gachaState().claimed;return claimed.includes(FOUNDER_PACK.key)||claimed.includes(FOUNDER_PAID_PACK.key);}
+  const founderClaims=()=>gachaState().claimed;
+  /** The titles held: badges, beaten gatekeepers and the founder box. */
+  const titleHoldings=(badges=battleBadgesValue)=>({badges,tiers:journeyState().campaign.tiers,founder:founderFreeClaimed(cyberGacha?.claimed)});
+  /** The free founder box: a title and the card frame (FOUNDER_TITLE_20261224). */
   function founderPackView(){
-    const claimed=founderOwned(),itemsOf=list=>Object.freeze(list.map(([id,quantity])=>Object.freeze({id,quantity,name:getAutomationItem(id).name,art:getAutomationItem(id).art})));
-    // Where payments are open the box is bought (no diamonds, no tickets) and the free claim is gone.
-    if(founderSale)return Object.freeze({key:FOUNDER_PAID_PACK.key,art:FOUNDER_PACK_ART,diamonds:0,tickets:0,items:itemsOf(FOUNDER_PAID_PACK.items),
+    const claimed=founderFreeClaimed(founderClaims()),unlocked=founderPackUnlocked({medals:battleBadgesValue});
+    return Object.freeze({key:FOUNDER_PACK.key,art:FOUNDER_PACK_ART,title:FOUNDER_PACK.title,items:Object.freeze([]),
+      frame:FOUNDER_PACK.frame,frameArt:FOUNDER_FRAME_ART,sale:null,unlock:FOUNDER_PACK.unlock,unlocked,claimed,available:unlocked&&!claimed});
+  }
+  /** The founder box sold for money, beside the free one: null (no card) where payments are closed. */
+  function founderPaidView(){
+    if(!founderSale)return null;
+    const claimed=founderPaidHeld(founderClaims());
+    return Object.freeze({key:FOUNDER_PAID_PACK.key,art:FOUNDER_PACK_ART,title:null,
+      items:Object.freeze(FOUNDER_PAID_PACK.items.map(([id,quantity])=>Object.freeze({id,quantity,name:getAutomationItem(id).name,art:getAutomationItem(id).art}))),
       frame:FOUNDER_PAID_PACK.frame,frameArt:FOUNDER_FRAME_ART,sale:founderSale,unlocked:true,claimed,available:!claimed});
-    const unlocked=founderPackUnlocked({medals:battleBadgesValue});
-    return Object.freeze({key:FOUNDER_PACK.key,art:FOUNDER_PACK_ART,diamonds:FOUNDER_PACK.diamonds,tickets:FOUNDER_PACK.tickets,items:itemsOf(FOUNDER_PACK.items),
-      frame:FOUNDER_PACK.frame,frameArt:FOUNDER_FRAME_ART,sale:null,unlock:FOUNDER_PACK.unlock,unlocked,claimed,available:Boolean(friendsPlaytest)&&unlocked&&!claimed});
   }
   /**
    * The full-land pack (Owner 2026-12-21, NT$599): sold only where payments are open. It shows the land now and
@@ -4797,7 +4803,7 @@ export function createChampionshipStandaloneApp({
       const changed = next.length !== battleBadgesValue.length
         || next.some((badge, index) => badge !== battleBadgesValue[index]);
       battleBadgesValue = next;
-      if (!heldTitles({ badges: next, tiers: journeyState().campaign.tiers }).includes(wornTitle)) wornTitle = null;
+      if (!heldTitles(titleHoldings(next)).includes(wornTitle)) wornTitle = null;
       applyProgression();
       if (changed) savePort.markDirty();
       publishScreens();
@@ -5278,7 +5284,7 @@ export function createChampionshipStandaloneApp({
             recipe:recipe?Object.freeze({chips:recipe.chips,shards:recipe.shards,ready:plan.ok,reason:plan.ok?null:plan.reason}):null});
         }),
         cages:automationCageList(state),
-        diamondRewards:pendingDiamondMilestones(),lastDiamondRewards,founder:founderPackView(),landPack:landPackView()});
+        diamondRewards:pendingDiamondMilestones(),lastDiamondRewards,founder:founderPackView(),founderPaid:founderPaidView(),landPack:landPackView()});
     },
 
     /** Forge one automation item from its fixed recipe (the furnace's pity path). */
@@ -5313,25 +5319,23 @@ export function createChampionshipStandaloneApp({
       return paid;
     },
     getDiamondRewards(){return Object.freeze({pending:pendingDiamondMilestones(),last:lastDiamondRewards});},
-    /** The founder box (fixed contents, no randomness): free once in the playtest after a first tournament medal. */
+    /** The free founder box (fixed contents, no randomness): once, after a first tournament medal. */
     getFounderPack(){return session?founderPackView():null;},
+    /** The founder box on sale: null where payments are closed. */
+    getFounderPaidPack(){return session?founderPaidView():null;},
     /** The full-land pack's card: null where payments are closed. */
     getLandPack(){return session?landPackView():null;},
     claimFounderPack(){
       requireSession();
       const view=founderPackView();
-      if(view.sale)return gachaRefusal('FOUNDER_PACK_ON_SALE');
-      if(!friendsPlaytest)return gachaRefusal('NO_DIAMOND_WALLET');
       if(view.claimed)return gachaRefusal('ALREADY_CLAIMED');
       if(!view.unlocked)return gachaRefusal('FOUNDER_PACK_LOCKED');
-      const bundle=claimGachaBundle(gachaState(),{key:FOUNDER_PACK.key,items:FOUNDER_PACK.items,tickets:FOUNDER_PACK.tickets});
+      const bundle=claimGachaBundle(gachaState(),{key:FOUNDER_PACK.key});
       if(!bundle.ok)return gachaRefusal(bundle.reason);
-      const credit=creditTestDiamonds(friendsPlaytest,FOUNDER_PACK.diamonds);
-      if(!commitGacha({state:bundle.state,friends:credit.state}))return gachaRefusal('SAVE_FAILED');
-      return gachaReceipt({ok:true,kind:'FOUNDER',diamonds:credit.granted,tickets:FOUNDER_PACK.tickets,
-        prizes:FOUNDER_PACK.items.map(([id,quantity])=>gachaPrizeView({kind:'AUTOMATION',id,rarity:getAutomationItem(id).rarity,quantity}))});
+      if(!commitGacha({state:bundle.state}))return gachaRefusal('SAVE_FAILED');
+      return gachaReceipt({ok:true,kind:'FOUNDER',title:FOUNDER_PACK.title,frame:FOUNDER_PACK.frame,prizes:[]});
     },
-    /** main.js opens the sale only where payments are open ({ priceTwd, seller }); null keeps the playtest's free claim. */
+    /** main.js opens the sale only where payments are open ({ priceTwd, seller }); null hides the sold boxes. */
     setFounderSale(sale){
       founderSale=sale&&Number.isSafeInteger(sale.priceTwd)&&sale.priceTwd>0?Object.freeze({priceTwd:sale.priceTwd,seller:Object.freeze({...(sale.seller??{})})}):null;
       if(session)publishScreens();
@@ -5362,8 +5366,8 @@ export function createChampionshipStandaloneApp({
       publishScreens();
       return Object.freeze({ok:true,itemId,quantity,reason});
     },
-    /** Whether the player holds the founder box, and the frame its owner's brag card wears (null: the plain card). */
-    hasFounderFrame(){return Boolean(cyberGacha?.claimed?.includes(FOUNDER_PACK.key)||cyberGacha?.claimed?.includes(FOUNDER_PAID_PACK.key));},
+    /** Whether the player holds a founder box, and the frame its owner's brag card wears (null: the plain card). */
+    hasFounderFrame(){return founderFrameHeld(cyberGacha?.claimed);},
     /** Every card frame the player holds: the founder box's and the gatekeepers' (beaten at 地獄). */
     getHeldFrames(){return Object.freeze([...(this.hasFounderFrame() ? [FOUNDER_PACK.frame] : []), ...bossTierHoldings(journeyState().campaign.tiers).frames]);},
     getBragCardFrame(){
@@ -5378,12 +5382,11 @@ export function createChampionshipStandaloneApp({
       return saveAppearance(wornTitle, frame === FOUNDER_PACK.frame ? null : frame);
     },
     getTamerTitles() {
-      const badges = battleBadgesValue, tiers = journeyState().campaign.tiers;
-      const shown = shownTitle({ worn: wornTitle, badges, tiers });
-      return Object.freeze({ worn: shown?.key ?? null, held: heldTitles({ badges, tiers }), shown });
+      const holdings = titleHoldings(), shown = shownTitle({ worn: wornTitle, ...holdings });
+      return Object.freeze({ worn: shown?.key ?? null, held: heldTitles(holdings), shown });
     },
     wearTitle(key) {
-      if (key !== null && !heldTitles({ badges: battleBadgesValue, tiers: journeyState().campaign.tiers }).includes(key)) return { ok: false };
+      if (key !== null && !heldTitles(titleHoldings()).includes(key)) return { ok: false };
       return saveAppearance(key, wornFrame);
     },
     /** The ranch field's machine countdown tags (one per running machine, native Q12). */

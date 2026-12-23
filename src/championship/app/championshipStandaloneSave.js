@@ -29,6 +29,7 @@ import { normalizeFreeBattleMenu } from "../battle/nativeFreeBattle.js";
 import { normalizeNativeRaisingMessages } from "../raising/nativeRaisingMessages.js";
 import { normalizeNativeOpening } from './nativeOpeningState.js';
 import { normalizeCyberGacha } from '../gacha/cyberGacha.js';
+import { founderFreeClaimed } from '../gacha/diamondRewards.js';
 import { royalCopiesByDefinition } from '../gacha/ranchAutomation.js';
 import { migrateRoyalCagePlacements } from '../cage/royalCageMigration.js';
 import { normalizeBurstEvolution } from '../contracts/productBurstEvolution.js';
@@ -506,7 +507,8 @@ export function createChampionshipModernSave({
       // Only wins observed by this build are carried. Legacy saves did not
       // retain this history; missing badges are not reconstructed from guesses.
       battleBadges: [...battleBadges].sort((a,b)=>a-b),
-      ...(wornTitle && heldTitles({ badges: battleBadges, tiers: progression.journey?.campaign?.tiers }).includes(wornTitle) ? { wornTitle } : {}),
+      ...(wornTitle && heldTitles({ badges: battleBadges, tiers: progression.journey?.campaign?.tiers,
+        founder: founderFreeClaimed(progression.cyberGacha?.claimed) }).includes(wornTitle) ? { wornTitle } : {}),
       ...(progression.wornFrame === "PLAIN" || bossTierHoldings(progression.journey?.campaign?.tiers).frames.includes(progression.wornFrame) ? { wornFrame: progression.wornFrame } : {}),
       interactionCount: Number.isSafeInteger(progression.interactionCount) ? progression.interactionCount : 0,
       revision: Number.isSafeInteger(progression.revision) ? progression.revision : 0,
