@@ -4,7 +4,8 @@ import test from "node:test";
 import { createHash } from "node:crypto";
 import { createMoveSounds, moveSoundKeys } from "../src/championship/presentation/dataArena/dataArenaMoveSounds.js";
 import { MOVE_SOUNDS } from "../src/championship/presentation/dataArena/dataArenaMoveSoundTable.js";
-import { playMoveBlow, playRelayImpact } from "../src/championship/presentation/dataArena/dataArenaAudio.js";
+import { playMoveBlow, playRelayImpact, relayAudioFrame } from "../src/championship/presentation/dataArena/dataArenaAudio.js";
+import { createDataArenaSimulation } from "../src/championship/modes/dataArena/dataArenaSimulation.js";
 import { createGameSfxSampleBank } from "../src/championship/presentation/gameSfxSampleBank.js";
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
@@ -145,4 +146,81 @@ test("the bank starts inside a recording and lets it end later", async () => {
   voice.stop({ after: 0.37, fade: 0.12 });
   assert.ok(Math.abs(ramps[0] - 2.49) < 1e-9 && Math.abs(stops[0] - 2.495) < 1e-9);
   assert.equal(bank.play("moves", "hit/x", output, { from: 1 }), null, "nothing is left of it");
+});
+
+/** One cast in the real 3v3 rules at 200 px, its events routed as the screen routes them. */
+function castInRules(moveId, guarded) {
+  const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", partnerId: "frost-drake", relayReserveId: "corona-cub", relayThirdId: "ember-lizard",
+    controlMode: "MANUAL", seed: 5, relayRules: "pb", relayRivalDraft: false });
+  for (let i = 0; i < 200; i += 1) sim.step({});
+  const state = sim.getState(), me = state.player, foe = state.rivals[0];
+  state.reviewPuppetRivals = true;
+  for (const body of [me, foe]) Object.assign(body, { y: 480, vx: 0, vy: 0, kbx: 0, kby: 0, cast: null, lunge: null, recovery: 0, followThrough: 0, playOut: 0,
+    cooldowns: {}, energy: 100, invulnerable: 0, hitstun: 0, guardTimer: 0, tagShield: 0, ccImmune: 0, maxHp: 30000 });
+  Object.assign(me, { x: 520, hp: 9000 }); Object.assign(foe, { x: 720, hp: 30000 });
+  sim.drainEvents();
+  const { moves, played, context } = rig(), engine = [], audio = { moves, playImpact: (options) => { engine.push(options); return true; } };
+  const route = (events) => {
+    const frame = relayAudioFrame(events);
+    for (const event of events) {
+      context.currentTime = event.t;
+      if (event.type === "CAST") moves.cast({ ...event, pan: 0 });
+      else if (event.type === "CAST_RELEASE") moves.release({ ...event, pan: 0 });
+      else if (event.type === "RIVAL_HIT") playRelayImpact(audio, event, { guarded: Boolean(event.guarded), amount: event.amount, owner: frame.owners.get(event) });
+      else if ((event.type === "ZONE_BURST" || event.type === "NOVA") && event.moveId) moves.blow({ ...event, pan: 0, at: event.t });
+    }
+  };
+  if (!sim.internals.beginCast(me, moveId, foe.x, foe.y)) return null;
+  route(sim.drainEvents());
+  let guards = 0;
+  for (let i = 0; i < 200; i += 1) {
+    if (guarded) foe.guardTimer = 1;
+    sim.step({});
+    const events = sim.drainEvents();
+    guards += events.filter((event) => event.type === "RIVAL_HIT" && event.guarded).length;
+    route(events);
+  }
+  return { blows: played.filter((sound) => /^(hit|last|main)/.test(sound.key)).map((sound) => sound.key), engine, guards };
+}
+
+test("cast in the real rules: a move never plays more blows than the picture shows, and never over the engine's own", () => {
+  // Beams strike for as long as somebody stands in them.
+  const open = new Set(["pb-100", "pb-143", "pb-317"]);
+  let cast = 0, struck = 0;
+  for (const [moveId, row] of Object.entries(MOVE_SOUNDS)) {
+    const run = castInRules(moveId, false);
+    if (!run) continue;
+    cast += 1;
+    assert.equal(run.engine.length, ["pb-299", "pb-318"].includes(moveId) ? 1 : 0, `${moveId}: the engine's impact plays over the move's own`);
+    if (!open.has(moveId)) assert.ok(run.blows.length <= Math.max(1, row.strikes.length), `${moveId}: ${run.blows.length} of ${row.strikes.length}`);
+    assert.ok(run.blows.filter((key) => key.startsWith("last/")).length <= 1, moveId);
+    if (run.blows.length) struck += 1;
+  }
+  assert.ok(cast > 310 && struck > 280, `${cast} cast, ${struck} sounded`);
+});
+
+test("a guarded plain burst answers with the guard alone", () => {
+  let guards = 0;
+  for (const moveId of ["pb-084", "pb-085", "pb-096", "pb-158", "pb-244", "pb-001"]) {
+    const run = castInRules(moveId, true);
+    if (!run?.guards) continue;
+    guards += 1;
+    assert.equal(run.engine.length, run.guards, moveId);
+    assert.ok(run.engine.every((options) => options.guarded));
+    assert.deepEqual(run.blows, [], moveId);
+  }
+  assert.ok(guards >= 4, String(guards));
+});
+
+test("a hush, a new match and a fast replay", () => {
+  const { moves, played, take } = rig();
+  moves.cast({ moveId: "pb-004", actionId: 1, windup: 0.3 }); moves.release({ moveId: "pb-004", actionId: 1 }); take();
+  moves.cast({ moveId: "pb-004", actionId: 1, windup: 0.3 }); moves.release({ moveId: "pb-004", actionId: 1 });
+  assert.equal(take().length, 2, "the same action number in the next match");
+  moves.hush(true);
+  assert.equal(moves.blow({ moveId: "pb-004", actionId: 1, at: 1 }), true);
+  assert.equal(moves.getDiagnostics().voices, 0); assert.deepEqual(take(), []);
+  moves.hush(false); moves.setPace(2);
+  moves.blow({ moveId: "pb-003", actionId: 2, at: 2, final: true });
+  assert.ok(Math.abs(played[1].delay - 0.05) < 1e-9, "a drawn blow comes twice as soon");
 });

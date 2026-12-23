@@ -60844,7 +60844,7 @@
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "5b7e9d5db2ee21b81f801ca75a0c0a0d5295e4e08ebfdfc846b5f12289db4d72"
+        "sha256": "dd569799a217e9723101a199597218cc670d4413fa7faec7916f0ee5c08f0d33"
       },
       {
         "path": "src/championship/app/founderPurchase.js",
@@ -62416,7 +62416,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaAudio.js",
-        "sha256": "9147112dc28e92ecc7c60b872093c0a2b28564de2c88ecdfe009fd5f81fbf1b4"
+        "sha256": "b5cf380f67cc29decb1cf2c349de8994b3d5623cf1d4fc04190e7119c042e892"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaCamera.js",
@@ -83224,11 +83224,11 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveSounds.js",
-        "sha256": "a3824e1b2a16ccbaceec3e349a6a98778b5408b42ee29eea8c671feb94612a8c"
+        "sha256": "9d58aebd34fe5caf40c50d31eb35d5b925e64e626e3481417953f75e22efbacc"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaMoveSoundTable.js",
-        "sha256": "e1c0596ef71a908f1451858b542cdb6f0358b22f43d0b8745737f3442aa5662d"
+        "sha256": "a604ebfcae3c6f679662d370c84eb7f880eb60cc2deb4b7d24d2056047430862"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",

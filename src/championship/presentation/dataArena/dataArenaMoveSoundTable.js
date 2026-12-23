@@ -329,6 +329,6 @@ export const MOVE_SOUNDS = Object.freeze({
   "pb-322": { cast: "wood-claw-35", lead: 0.35, strikes: [0.583], fly: "wood-claw-dash-35", flyLength: 0.35, travel: 0.3 },
   "pb-323": { cast: "sun-sleep-55", lead: 0.55, strikes: [] },
   "pb-324": { cast: "sun-ram-35", lead: 0.35, strikes: [0.483], fly: "sun-ram-dash-12", flyLength: 0.12, travel: 0.133 },
-  "pb-325": { cast: "ice-shot-55", lead: 0.55, strikes: [0.9, -0.983, -1.15, -1.233, 1.417, -1.5, 1.667, -1.75], fly: "ice-shot-60", flyLength: 0.6, travel: 0.45 },
-  "pb-326": { cast: "fire-shot-55", lead: 0.55, strikes: [0.9, -0.983, -1.15, -1.233, 1.417, -1.5, 1.667, -1.75], fly: "fire-shot-60", flyLength: 0.6, travel: 0.45 }
+  "pb-325": { cast: "ice-shot-55", lead: 0.55, strikes: [0.9, 0.983, 1.15, 1.233, 1.417, 1.5, 1.667, 1.75], fly: "ice-shot-60", flyLength: 0.6, travel: 0.45 },
+  "pb-326": { cast: "fire-shot-55", lead: 0.55, strikes: [0.9, 0.983, 1.15, 1.233, 1.417, 1.5, 1.667, 1.75], fly: "fire-shot-60", flyLength: 0.6, travel: 0.45 }
 });

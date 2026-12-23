@@ -8,8 +8,9 @@ import { MOVE_SOUNDS } from "./dataArenaMoveSoundTable.js";
 
 const ROOT = "assets/production/original-move-sfx-r3/";
 const TAKES = 3;
-// The bank of one fight; it goes with the fight. 48 kHz stereo is about 0.37 MB a second.
-export const MOVE_SFX_CACHE_BYTES = 32 * 1024 * 1024;
+// The bank of one fight; it goes with the fight. The two partners on the field need about 7 MB (48 kHz stereo is
+// about 0.37 MB a second), so this holds them, their other takes and the ones who just left. Phones end a page that grows.
+export const MOVE_SFX_CACHE_BYTES = 16 * 1024 * 1024;
 // Two contacts of one cast closer than this are one blow (several bodies, or a hit and its burst).
 const SAME_BLOW_SECONDS = 0.07;
 const MAX_VOICES = 14;
@@ -40,6 +41,8 @@ export function createMoveSounds({ output, bank = null } = {}) {
   const voices = new Set();
   const stats = { cast: 0, travel: 0, blow: 0, support: 0, land: 0, missed: 0 };
   let supportAt = -10;
+  // Hushed: a scene that wants silence. Pace: how fast the fight is shown (a replay or a watched fight at 2x).
+  let hushed = false, pace = 1;
 
   const clock = () => Number(output.context.currentTime) || 0;
   const rowOf = (moveId) => (moveId != null && Object.hasOwn(MOVE_SOUNDS, moveId) ? MOVE_SOUNDS[moveId] : null);
@@ -55,7 +58,7 @@ export function createMoveSounds({ output, bank = null } = {}) {
   }
 
   function start(key, { pan = 0, gain = 1, delay = 0, from = 0 } = {}) {
-    if (voices.size >= MAX_VOICES) return null;
+    if (hushed || voices.size >= MAX_VOICES) return null;
     const context = output.context;
     const side = Math.max(-0.55, Math.min(0.55, Number(pan) || 0));
     let panner = null;
@@ -68,12 +71,19 @@ export function createMoveSounds({ output, bank = null } = {}) {
     const duck = 1 / Math.sqrt(1 + 0.18 * voices.size);
     let handle = null;
     handle = sounds.play("moves", key, output, {
-      gain: GAIN * gain * duck, delay, from, destination: panner ?? output.destination,
+      gain: GAIN * gain * duck, delay: delay / pace, from, destination: panner ?? output.destination,
       onStop() { voices.delete(handle); panner?.disconnect?.(); }
     });
     if (handle) voices.add(handle);
     else { panner?.disconnect?.(); stats.missed += 1; }
     return handle;
+  }
+
+  /** The closing blow falls back to the plain one while its own file is on its way. */
+  function strike(closing, moveId, options) {
+    const own = closing && sounds.getBuffer(output.context, "moves", `last/${moveId}`);
+    if (closing && !own) void sounds.primeSample("moves", `last/${moveId}`, output);
+    return start(`${own ? "last" : "hit"}/${moveId}`, options);
   }
 
   return Object.freeze({
@@ -88,16 +98,21 @@ export function createMoveSounds({ output, bank = null } = {}) {
     covers(moveId) {
       return Boolean(rowOf(moveId)) && Boolean(sounds.getBuffer(output.context, "moves", moveSoundKeys(moveId)[0]));
     },
+    isSupport: (moveId) => rowOf(moveId)?.strikes.length === 0,
+    setPace(value) { pace = Number(value) > 0 ? Number(value) : 1; },
+    hush(on) { if (on && !hushed) this.stop(); hushed = Boolean(on); },
     /** A support move has just sounded: the events it sets off (weather, a decoy, a stance) stay quiet. */
     supportNow: () => clock() - supportAt < 0.12,
     /** The wind-up: it ends on the release, whatever the length of this cast. */
     cast({ moveId, actionId, windup = 0.2, pan = 0 }) {
       const row = rowOf(moveId);
       if (!row) return false;
-      const state = stateOf(moveId, actionId);
+      // A new match counts its actions from the start again.
+      casts.delete(actionId ?? moveId);
+      const state = stateOf(moveId, actionId), lead = windup / pace;
       // What the cache dropped comes back during the wind-up, before the blow needs it.
       void this.prime([moveId]);
-      state.wind = start(`cast/${row.cast}`, { pan, from: Math.max(0, row.lead - windup), delay: Math.max(0, windup - row.lead) });
+      state.wind = start(`cast/${row.cast}`, { pan, from: Math.max(0, row.lead - lead), delay: Math.max(0, windup - row.lead * pace) });
       if (state.wind) stats.cast += 1;
       return Boolean(state.wind);
     },
@@ -113,7 +128,7 @@ export function createMoveSounds({ output, bank = null } = {}) {
       }
       // A blow at arm's length has no travel: the blow itself is the next sound.
       if (!row.fly || state.counted) { state.released = true; return this.covers(moveId); }
-      state.fly = start(`fly/${row.fly}`, { pan, from: row.after ? 0 : Math.max(0, row.flyLength - row.travel) });
+      state.fly = start(`fly/${row.fly}`, { pan, from: row.after ? 0 : Math.max(0, row.flyLength - row.travel / pace) });
       state.released = Boolean(state.fly);
       if (state.fly) stats.travel += 1;
       return state.released;
@@ -128,23 +143,23 @@ export function createMoveSounds({ output, bank = null } = {}) {
       const state = stateOf(moveId, actionId), when = Number.isFinite(at) ? at : clock();
       const same = Math.abs(when - state.at) < SAME_BLOW_SECONDS;
       const rules = row.strikes.flatMap((time, index) => (time >= 0 ? [index] : []));
-      const rule = Math.min(state.counted, rules.length - 1);
+      const rule = Math.min(state.counted, rules.length - 1), extra = state.counted >= rules.length;
       const closing = !state.done && (final || (!same && !open && state.counted >= rules.length - 1));
       if (!same) { state.counted += 1; state.at = when; }
       if (closing) state.done = true;
       if (state.fly && !same && !row.held || closing) {
-        state.fly?.stop(row.after && !silent ? { after: row.after, fade: 0.12 } : undefined);
+        state.fly?.stop(row.after && !silent ? { after: row.after / pace, fade: 0.12 } : undefined);
         state.fly = null;
       }
       if (same || silent || !here) return here;
       // The blows only the picture shows after this one. A final contact that comes early closes the move at once.
       const first = rules[rule], base = row.strikes[first], early = closing && rule < rules.length - 1;
-      const drawn = early ? [] : row.strikes.slice(first + 1, rules[rule + 1] ?? row.strikes.length);
+      const drawn = early || extra ? [] : row.strikes.slice(first + 1, rules[rule + 1] ?? row.strikes.length);
       const heavy = closing && row.strikes.length > 1;
-      if (start(`${heavy && !drawn.length ? "last" : "hit"}/${moveId}`, { pan, gain })) stats.blow += 1;
+      if (strike(heavy && !drawn.length, moveId, { pan, gain })) stats.blow += 1;
       drawn.forEach((time, index) => {
         const end = heavy && index === drawn.length - 1;
-        start(`${end ? "last" : "hit"}/${moveId}`, { pan, gain: gain * (end ? 1 : 0.75), delay: -time - base });
+        strike(end, moveId, { pan, gain: gain * (end ? 1 : 0.75), delay: -time - base });
       });
       if (closing && row.fall && start(`land/${row.weight}`, { pan, delay: (drawn.length ? -drawn.at(-1) - base : 0) + row.fall })) stats.land += 1;
       return true;
