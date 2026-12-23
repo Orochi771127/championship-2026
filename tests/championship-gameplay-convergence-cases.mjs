@@ -846,3 +846,9 @@ test("app.getRanchGlanceAction surfaces actionable fusion opportunities with loc
     await app.dispose();
   }
 });
+
+// Independent review of PR 621: the result page handed over partners without a side or a name, so the evolution advice never showed.
+test('the result page tells the advice which partners are the player\'s, and what they are called', async () => {
+  const main = (await import('node:fs')).readFileSync('src/championship/app/main.js', 'utf8');
+  assert.match(main, /participants: party\.map\(\(member\) => \(\{ \.\.\.member, team: 0, displayName: member\.name \}\)\),/);
+});

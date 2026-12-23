@@ -69,6 +69,8 @@ export const VS5_END_REASON_LABELS = Object.freeze({
 
 /** A medal or a new rank is shown once the card has landed. */
 export const BATTLE_RESULT_CEREMONY_DELAY_MS = 1300;
+/** The longest wait for the highlight's stage before the card shows without it. */
+export const BATTLE_RESULT_PREPARE_LIMIT_MS = 4000;
 
 export const VS5_VERDICT_LABELS = Object.freeze({
   RUNNING: "尚未分出勝負",
@@ -1676,7 +1678,7 @@ function resultSummary(summary, winningTeam) {
  * grew, what was earned as short chips, one piece of advice, the keys. Damage tables and counted facts fold
  * away under 詳細. Every figure still comes from the app's settled receipt; this view computes no reward.
  */
-export function createBattleResultView({ root, outcome, receipt = null, party = [], matchTitle = null, matchNotes = [], progression=null, unlocks=[], gachaDrop=null, syncPanel=null, followUp=null, hudArt=null, onExit, exitLabel="返回牧場", feedback = null, highlight = null, tutorial=false, ceremonies = null, titles = null, brag = null, summary = null, sponsor = null, tacticRecord = null, diagnosis = null, loopActions = null, pvpMeta = null, reducedMotion = false }) {
+export function createBattleResultView({ root, outcome, receipt = null, party = [], matchTitle = null, matchNotes = [], progression=null, unlocks=[], gachaDrop=null, walletNow=null, syncPanel=null, followUp=null, hudArt=null, onExit, exitLabel="返回牧場", feedback = null, highlight = null, tutorial=false, ceremonies = null, titles = null, brag = null, summary = null, sponsor = null, tacticRecord = null, diagnosis = null, loopActions = null, pvpMeta = null, reducedMotion = false }) {
   if (!outcome || typeof outcome !== "object") throw new TypeError("The Battle result requires an outcome");
   let disposed = false;
   const won = outcome.winningTeam === 0;
@@ -1713,7 +1715,8 @@ export function createBattleResultView({ root, outcome, receipt = null, party = 
         for (const [text, bits] of parts) money.push(uiText(text, { bits }));
         if (cardBits) money.push(uiText("技能卡 +{n} 位元幣", { n: cardBits }));
       }
-      money.push(uiText("持有 {bits} 位元幣", { bits: receipt.walletAfter + extraBits }));
+      // The sponsor's payout reaches the wallet after the receipt, so the app hands over what it holds now.
+      money.push(uiText("持有 {bits} 位元幣", { bits: Number.isSafeInteger(walletNow) ? walletNow : receipt.walletAfter + extraBits }));
       for (const note of matchNotes ?? []) chip(note);
       if (gachaDrop?.tickets > 0) {
         // The one gacha ticket picture (cyberGachaIcons.js), built here so this view imports display copy only.
@@ -1786,12 +1789,15 @@ export function createBattleResultView({ root, outcome, receipt = null, party = 
   // Everything counted, for who wants it.
   const more = [];
   if (summary?.rows?.length) more.push(resultSummary(summary, outcome.winningTeam));
-  const lines = [...facts.filter((item) => item !== tip).map((item) => item.text), ...(tacticRecord?.lines ?? []), ...(sponsor?.lines ?? []),
+  const cap = syncPanel?.node?.querySelector?.(".cm-sync-panel__cap")?.textContent;
+  const lines = [...facts.filter((item) => item !== tip).map((item) => item.text), ...(cap ? [cap] : []),
+    ...(tacticRecord?.lines?.length ? [{ head: tacticRecord.title }, ...tacticRecord.lines] : []),
+    ...(sponsor ? [{ head: uiText(`SPONSOR_${sponsor.contractId}_NAME`) }, ...(sponsor.lines ?? [])] : []),
     ...(unlocks.length > 2 ? unlocks.map((item) => `${uiText("新解鎖")} ${uiText(item.name)}`) : []), ...money];
   if (tacticRecord?.lines?.length) shown.push("TACTIC");
   if (lines.length) {
     const list = element("ul", "cm-vs5-result__lines");
-    for (const line of lines) list.append(element("li", "", line, false));
+    for (const line of lines) list.append(line?.head ? element("li", "cm-vs5-result__head", line.head, false) : element("li", "", line, false));
     more.push(list);
   }
   if (more.length) {
@@ -1866,10 +1872,24 @@ export function createBattleResultView({ root, outcome, receipt = null, party = 
       medal: hudArt?.getMedal?.(earned[0].id) ?? null, hint: uiText("輕觸繼續"),
       onDone: () => { medalCeremony = null; presentRank(); } }) ?? null;
   }
-  let landed = false;
+  let landed = false, prepareTimer = 0, skipTap = false;
+  function skipHighlight() {
+    if (landed || disposed) return;
+    entrance?.skip?.();
+    section.dataset.entrance = "DONE";
+    land();
+  }
+  // The keys wait unseen under the highlight, so a keyboard skips it from anywhere on the page.
+  function onSkipKey(event) {
+    if (landed || disposed || !["Enter", " ", "Escape"].includes(event.key)) return;
+    event.preventDefault(); event.stopPropagation();
+    skipHighlight();
+  }
   function land() {
     if (landed || disposed) return;
     landed = true;
+    clearTimeout(prepareTimer);
+    document.removeEventListener?.("keydown", onSkipKey, true);
     card.play();
     void syncPanel?.play?.();
     if (rankUp || earned.length) ceremonyTimer = setTimeout(present, reducedMotion ? 200 : BATTLE_RESULT_CEREMONY_DELAY_MS);
@@ -1888,13 +1908,20 @@ export function createBattleResultView({ root, outcome, receipt = null, party = 
       }) ?? null;
     } catch { entrance = null; }
     if (!entrance) { section.dataset.entrance = "DONE"; land(); }
-    // A tap anywhere lands a highlight that is still building up; the card's keys wait under it until then.
-    stage.addEventListener("click", () => {
-      if (landed || disposed) return;
-      entrance?.skip?.();
-      section.dataset.entrance = "DONE";
-      land();
-    });
+    if (!landed) {
+      // The highlight ends as the finger goes down and the card is there at once: the click of that same tap
+      // must not reach the key that is now under the finger.
+      section.addEventListener("pointerdown", () => { skipTap = !landed; }, true);
+      section.addEventListener("click", (event) => {
+        if (landed && (!skipTap || event.detail === 0)) return;
+        skipTap = false;
+        event.preventDefault(); event.stopPropagation();
+        skipHighlight();
+      }, true);
+      document.addEventListener?.("keydown", onSkipKey, true);
+      // A shared stage that does not come up in time gives way to the result itself.
+      prepareTimer = setTimeout(() => { if (section.dataset.entrance === "PREPARE") skipHighlight(); }, BATTLE_RESULT_PREPARE_LIMIT_MS);
+    }
   } else land();
 
   return Object.freeze({
@@ -1920,7 +1947,8 @@ export function createBattleResultView({ root, outcome, receipt = null, party = 
     dispose() {
       if (disposed) return;
       disposed = true;
-      clearTimeout(ceremonyTimer);
+      clearTimeout(ceremonyTimer); clearTimeout(prepareTimer);
+      document.removeEventListener?.("keydown", onSkipKey, true);
       entrance?.dispose?.(); entrance = null;
       medalCeremony?.dispose(); medalCeremony = null;
       rankCeremony?.dispose(); rankCeremony = null;

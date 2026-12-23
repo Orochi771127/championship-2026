@@ -155252,7 +155252,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "592f133035aecea407b0e55e5c78843d6a37d57b7f8c926ffad2b05f5b29eca0"
+      "sha256": "3edb689ceeb3dcb55cd0b61d1b4ecfb357a1aa93659d9f0c4f3baa84a61829f8"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -155664,11 +155664,11 @@
     },
     {
       "path": "src/championship/app/vs5Screens.js",
-      "sha256": "66297fcf28a46c8ca35a82667781e99e753852ffe694b35ed18f37ed1a9c63ba"
+      "sha256": "b2a763fe9c12a7570718614dd3ee53a8b31dbff2db448e44d116a77ee0cff643"
     },
     {
       "path": "src/championship/app/vs5Styles.css",
-      "sha256": "fd01ab70cace679dd666b218039ca18aea6304e86b9895b2db6838939466e20a"
+      "sha256": "6444f226b5b7a8f886ac064a7db4f3d03680906afa00e050a094a8eec47b9ff0"
     },
     {
       "path": "src/championship/app/waveRunField.js",

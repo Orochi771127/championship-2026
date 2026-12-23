@@ -514,7 +514,10 @@
 /* However much was earned, the keys stay in sight. */
 .cm-vs5-root .cm-rc .cm-rc__actions.cm-rc__actions.cm-rc__actions { position: sticky; bottom: -14px; z-index: 3; margin: 0; padding: 8px 0 10px; background: #fff8e7; }
 .cm-vs5-root .cm-rc .cm-sync-lv { white-space: nowrap; }
-@media (max-width: 430px) { .cm-vs5-root .cm-rc .cm-sync-row__head { grid-template-columns: minmax(0, 1fr); justify-items: center; } }
+@media (max-width: 430px) { .cm-vs5-root .cm-rc .cm-sync-row__head { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .cm-vs5-root .cm-rc .cm-sync-row__name { max-width: 100%; } }
+/* A long name takes two lines instead of running over its neighbour. */
+.cm-vs5-root .cm-rc :is(.cm-sync-row__name, .cm-rc__name) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
 .cm-vs5-root .cm-rc__actions .cm-vs5-action, .cm-vs5-root .cm-rc__actions .cm-brag-cta { flex: 1 1 0; width: auto; min-width: 0; min-height: 44px; margin: 0; padding: 8px 6px; font-size: calc(13px * var(--text-scale-hud, 1)); letter-spacing: 0; line-height: 1.25; }
 .cm-vs5-root .cm-rc__actions .cm-vs5-action.cm-vs5-action--primary { flex: 1 0 100%; min-height: 54px; font-size: calc(19px * var(--text-scale-hud, 1)); }
 .cm-vs5-result__tip { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border-radius: 6px 14px 6px 14px; background: #e4ecff; color: #1f2f5c; font: 700 calc(14px * var(--text-scale, 1))/1.45 var(--font-ui, inherit); text-align: left; }
@@ -527,6 +530,7 @@
 .cm-vs5-result__more > summary::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
 .cm-vs5-result__more[open] > summary::after { margin-top: 3px; transform: rotate(225deg); }
 :root[data-motion="reduced"] .cm-vs5-result__more > summary::after { transition: none; }
+.cm-vs5-result__head { margin-top: 6px; color: #14141f; font-weight: 800; }
 .cm-vs5-result__lines { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; color: #4a4458; font: 600 calc(13px * var(--text-scale, 1))/1.45 var(--font-ui, inherit); font-variant-numeric: tabular-nums; }
 /* A phone on its side: the bodies left, what was earned and the keys right. */
 @media (orientation: landscape) and (max-height: 520px) {

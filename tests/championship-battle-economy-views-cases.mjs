@@ -322,6 +322,14 @@ test("the prize page displays the actual credit and resulting wallet when capped
   assert.equal(view.inspect().credited, 1);
 });
 
+test("the held figure is what the app holds now, sponsor payout included, and the folded lines carry their headings", (t) => {
+  const root = useDocument(t);
+  createBattleResultView({ root, outcome, receipt: { status: "SETTLED", won: true, rewardBits: 700, credited: 700, walletAfter: 1700, clamped: false }, walletNow: 10700,
+    sponsor: { met: true, contractId: "SWIFT", payout: 9000, stake: 3000, lines: ["gain"] }, tacticRecord: { title: "record title", lines: ["one"] }, onExit() {} });
+  assert.match(textOf(root), /持有 10,700 位元幣/);
+  assert.match(textOf(root), /record title one .*gain/);
+});
+
 test("a settled win without a prize says so, distinct from an unsettled reward", (t) => {
   const root = useDocument(t);
   showPrize(root, { status: "SETTLED", rewardBits: 0, credited: 0, walletAfter: 850, clamped: false });

@@ -3246,7 +3246,7 @@ async function mountBattleResult() {
   const [{createBattleResultView}] = await Promise.all([import('./vs5Screens.js'), loadResultCardStyles()]);
   // Sync EXP from this attempt's own settlement (Owner 2026-11-09).
   const syncGains=tutorial?null:(gains=>gains&&receipt&&gains.attemptId===(receipt.attemptId??null)?gains:null)(app.getLastSyncGains?.());
-  const syncPanel=syncGains?syncGainPanelFor(syncGains):null;
+  const syncPanel=syncGains?syncGainPanelFor(syncGains,{portraits:false}):null; // the card already shows the whole bodies
   // Journey tower (Owner 2026-11-10): this attempt's floor, and a key to the next one (or a retry).
   const tower=tutorial?null:(entry=>entry&&receipt&&entry.attemptId===(receipt.attemptId??null)?entry:null)(app.getLastTowerResult?.());
   if(tower?.overclock)showGameToast(overclockLine(tower.overclock),4200);
@@ -3301,11 +3301,18 @@ async function mountBattleResult() {
     tower.rewards.tickets > 0 ? journeyText('tower.tickets', { value: tower.rewards.tickets }) : null,
     tower.rewards.diamonds > 0 ? journeyText('tower.diamonds', { value: tower.rewards.diamonds }) : null].filter(Boolean).join('・')}`] : [];
   const tactic=tutorial?null:tacticRecordPanelFor(battleRuntime,{attemptId:battleAttemptId,matchTitle,context:sparSettled?{series:'PRACTICE',bout:sparSettled.bout,tactic:sparSettled.tactic,won:sparSettled.won}:null});
+  // The partners on the card: their own bodies and the names the rest of the game shows.
+  const party = participants.filter(Boolean).slice(0, 3).map((entry) => {
+    const owned = entry.instanceId ? app.resolveRaisingInstance?.(entry.instanceId) : null, index = juicySpeciesIndex(entry.speciesId);
+    return { instanceId: entry.instanceId ?? null, speciesId: entry.speciesId ?? null,
+      name: owned?.displayName ? raisingDisplayName(owned) : index === null ? entry.displayName ?? '' : speciesName(index) };
+  });
   const diagnosis = tutorial || typeof buildBattleResultDiagnosis !== 'function' ? null : buildBattleResultDiagnosis({
     outcome,
     tacticRecord: tactic?.record ?? null,
     summary,
-    participants,
+    // These three are the player's own; the advice names them and looks for that side.
+    participants: party.map((member) => ({ ...member, team: 0, displayName: member.name })),
     syncOf: (id) => app.getSyncLevel?.(id) ?? null,
     skillCardState: battleRuntime?.getSkillCardCarryState?.() ?? null,
     syncGains
@@ -3361,12 +3368,6 @@ async function mountBattleResult() {
     // BATTLE_RESULT_CARD_20261224: stronger partners are the answer to a loss; a win keeps its two keys.
     ...(outcome.winningTeam === 0 ? [] : [{ id: 'roster', label: uiText('LOOP_GO_ROSTER'), onClick: () => leaveAndOpen(() => app.openPartnerList?.()) }])
   ];
-  // The partners on the card: their own bodies and the names the rest of the game shows.
-  const party = participants.filter(Boolean).slice(0, 3).map((entry) => {
-    const owned = entry.instanceId ? app.resolveRaisingInstance?.(entry.instanceId) : null, index = juicySpeciesIndex(entry.speciesId);
-    return { instanceId: entry.instanceId ?? null, speciesId: entry.speciesId ?? null,
-      name: owned?.displayName ? raisingDisplayName(owned) : index === null ? entry.displayName ?? '' : speciesName(index) };
-  });
   const resultTitles = titleControls();
   const resultView=createBattleResultView({
     ceremonies: battleCeremonies,
@@ -3399,6 +3400,7 @@ async function mountBattleResult() {
     brag: battleResultBrag({ participants, matchTitle, titles: resultTitles }),
     syncPanel,
     followUp,
+    walletNow:receipt?app.getShopFrame().bits??null:null,
     gachaDrop:tutorial?null:(drop=>drop&&receipt&&drop.attemptId===(receipt.attemptId??null)
       ?{...drop,metalNames:(drop.metals??[]).map(id=>getGachaMetal(id)?.name??id)}:null)(app.getLastBattleGachaDrop?.()),
     sponsor:tutorial?null:sponsorResultLines(app.getLastSponsorSettlement?.(),receipt),
@@ -5268,7 +5270,7 @@ function bragWinnerFrom(participants) {
 }
 /** The victory screen's 📸 key: the winning partner on the card, the match as its ribbon. */
 /** The post-battle Sync EXP panel for a settled gain record (auto battle and Data Arena). */
-function syncGainPanelFor(record) {
+function syncGainPanelFor(record, { portraits = true } = {}) {
   const nameOf = (id) => {
     const entry = app.resolveRaisingInstance(id), index = juicySpeciesIndex(entry?.speciesId);
     return entry?.displayName ? raisingDisplayName(entry) : (index === null ? id : speciesName(index));
@@ -5277,7 +5279,7 @@ function syncGainPanelFor(record) {
     const index = juicySpeciesIndex(app.resolveRaisingInstance(id)?.speciesId);
     return index === null ? null : { species: index };
   };
-  const panel = buildSyncGainPanel({ gains: record.gains, nameOf, portraitOf, reducedMotion: prefersReducedMotion(),
+  const panel = buildSyncGainPanel({ gains: record.gains, nameOf, ...(portraits ? { portraitOf } : {}), reducedMotion: prefersReducedMotion(),
     cap: ['TITLE', 'CHAMPIONSHIP'].includes(record.kind) ? app.getSyncCap() : null });
   return { ...panel, kicker: syncText('panel.kicker'), title: syncText('panel.title') };
 }

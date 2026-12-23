@@ -5,7 +5,7 @@ import {
   classifyBattleResultFeedback, countUpValue, phaseAt, phaseStartMs, resolveHighlightTiming
 } from "../src/championship/presentation/highlight/highlightTimeline.js";
 import { createHighlightSequence } from "../src/championship/presentation/highlight/createHighlightSequence.js";
-import { createBattleResultView } from "../src/championship/app/vs5Screens.js";
+import { BATTLE_RESULT_PREPARE_LIMIT_MS, createBattleResultView } from "../src/championship/app/vs5Screens.js";
 
 // ---- A small DOM boundary. Layout, paint and audio are verified in the browser.
 class FakeNode {
@@ -30,9 +30,11 @@ class FakeNode {
   click() { if (!this.disabled) this.listeners.click?.(); }
 }
 function fakeDocument() {
-  const doc = { createElement: (tag) => new FakeNode(tag, doc), createDocumentFragment: () => new FakeNode("fragment", doc) };
+  const doc = { createElement: (tag) => new FakeNode(tag, doc), createDocumentFragment: () => new FakeNode("fragment", doc), listeners: {},
+    addEventListener(name, listener) { doc.listeners[name] = listener; }, removeEventListener(name, listener) { if (doc.listeners[name] === listener) delete doc.listeners[name]; } };
   return doc;
 }
+const event = () => ({ detail: 1, stopped: false, prevented: false, preventDefault() { this.prevented = true; }, stopPropagation() { this.stopped = true; } });
 const all = (node) => [node, ...node.children.flatMap(all)];
 const byClass = (root, name) => all(root).find((node) => node.className.split(" ").includes(name));
 const textOf = (root) => all(root).map((node) => node.textContent).filter(Boolean).join(" ");
@@ -202,15 +204,59 @@ test("the result view hands the plate to the template and shows the settled figu
   const card = byClass(root, "cm-rc");
   assert.equal(card.dataset.played, undefined, "the card's own entrance waits for the reveal");
   assert.ok(view.getStageHost(), "a highlight asks for the shared stage");
-  byClass(root, "cm-vs5-result__stage").click();
+  // The page takes the click before its keys do (capture), wherever it falls.
+  const tap = event();
+  section.listeners.click(tap);
   assert.equal(skips, 1, "a tap lands the highlight");
+  assert.equal(tap.stopped, true, "and goes no further");
   assert.equal(section.dataset.entrance, "DONE");
   assert.equal(card.dataset.played, "true");
-  byClass(root, "cm-vs5-result__stage").click();
+  const next = event();
+  section.listeners.pointerdown(event()); section.listeners.click(next);
   assert.equal(skips, 1, "and only once");
+  assert.equal(next.stopped, false, "the next tap reaches the keys");
   assert.equal(view.inspect().feedback, "highlight");
   view.dispose();
   assert.equal(disposed, 1);
+});
+
+// The real highlight ends on pointerdown, so the card is up before the click of that same tap arrives (independent
+// review of PR 621: on a phone that click pressed the key under the finger and left the page).
+test("the tap that skips the highlight never presses a key of the card", (t) => {
+  const root = useDocument(t);
+  let request = null;
+  createBattleResultView({ root, outcome, receipt, feedback: { tier: "highlight" },
+    highlight(given) { request = given; return { skip() { return true; }, dispose() {} }; } });
+  const section = root.children[0];
+  section.listeners.pointerdown(event());
+  request.onPhase("DONE");
+  assert.equal(section.dataset.entrance, "DONE");
+  const same = event();
+  section.listeners.click(same);
+  assert.equal(same.stopped, true);
+  section.listeners.pointerdown(event());
+  const next = event();
+  section.listeners.click(next);
+  assert.equal(next.stopped, false);
+});
+
+test("a key press skips the highlight, and a stage that never comes up gives way to the card", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const root = useDocument(t), open = () => createBattleResultView({ root, outcome, receipt, feedback: { tier: "highlight" }, highlight: () => ({ skip() { return false; }, dispose() {} }) });
+  let view = open();
+  document.listeners.keydown({ ...event(), key: "Tab" });
+  assert.equal(byClass(root, "cm-rc").dataset.played, undefined, "Tab moves on as ever");
+  document.listeners.keydown({ ...event(), key: "Enter" });
+  assert.equal(byClass(root, "cm-rc").dataset.played, "true");
+  assert.equal(document.listeners.keydown, undefined, "the page listens only until the card is up");
+  view.dispose();
+  view = open();
+  t.mock.timers.tick(BATTLE_RESULT_PREPARE_LIMIT_MS);
+  assert.equal(root.children[0].dataset.entrance, "DONE");
+  assert.equal(byClass(root, "cm-rc").dataset.played, "true");
+  view.dispose();
+  view = open(); view.dispose();
+  assert.equal(document.listeners.keydown, undefined, "leaving early leaves no listener behind");
 });
 
 test("an ordinary result never calls the template or shows a settlement line", (t) => {
