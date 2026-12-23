@@ -508,8 +508,11 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
       for (const c of lit) c.lamp.visible = false; for (const mesh of airy) mesh.visible = false;
       try { return task(); } finally { for (const c of lit) c.lamp.visible = true; for (const mesh of airy) mesh.visible = true; }
     },
-    /** The furniture under a tap: `ground` is where the tap meets height 0 in world space. It gets a light push. */
-    tap(ground, { still = false } = {}) {
+    /**
+     * The furniture under a tap: `ground` is where the tap meets height 0 in world space. It gets a light push.
+     * `look`: only say what is there, touch nothing.
+     */
+    tap(ground, { still = false, look = false } = {}) {
       if (disposed) return null;
       ray.direction.copy(toward).negate().normalize(); ray.origin.set(ground.x, ground.y ?? 0, ground.z).addScaledVector(toward, 60);
       let best = null, close = Infinity;
@@ -539,7 +542,7 @@ export function createRanchCageProps(scene, { right, up, toward, simple = false 
       }
       if (!best) return null;
       const { cage, part } = best;
-      if (!still) {
+      if (!still && !look) {
         // A tank to look into is a place, not a part: it has no node.
         if (part.node) part.node.getWorldPosition(at);
         const direction = (at.x - ground.x) * right.x + (at.z - ground.z) * right.z;

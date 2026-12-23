@@ -568,7 +568,7 @@ export const UI_COPY_JA = Object.freeze({
   "FIRST_STEPS_NEED_TAMER_FIVE": "テイマー Lv.5",
   "FIRST_STEPS_NEED_ZONE_TWO": "遠征 第2エリアを制覇",
   "FIRST_STEPS_NEED_TITLE_ENTRY": "タイトルマッチに1回エントリー",
-  "FIRST_STEPS_TRAIN_HOW": "1戦または5分滞在＝訓練1回",
+  "FIRST_STEPS_TRAIN_HOW": "施設の道具をタップ、または1戦＝訓練1回",
   "FIRST_STEPS_UNLOCK_TITLE": "新モード解放",
   "FIRST_STEPS_FEATURE_SHOP": "ショップ",
   "FIRST_STEPS_FEATURE_GACHA": "ガチャ",
