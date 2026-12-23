@@ -1,7 +1,7 @@
 // DIAMOND_ECONOMY_20261102 (OWNER_APPROVED_ADAPTATION): the Bits shop's zoo and ranch lose their free
 // feeding and cleaning; ranch automation comes from the gachapon (two SR cores, two royal cages) and the
 // furnace's directed recipes; diamonds buy land from 20 to 100 cells, +10 per 1,000; story, rank and
-// encyclopedia rewards and the founder box pay diamonds to players who never pay.
+// encyclopedia rewards pay diamonds to players who never pay; the free founder box gives a title and a frame.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';

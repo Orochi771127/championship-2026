@@ -1287,7 +1287,6 @@ export const TEXT_VI = Object.freeze({
   "這座籠舍沒有掛載這個核心。": "Công trình này không gắn lõi này.",
   "金屬碎片數量不足。": "Không đủ mảnh kim loại.",
   "鑽石 +{n}": "Kim cương +{n}",
-  "鑽石 ×{n}": "Kim cương ×{n}",
   "鑽石獎勵": "Phần thưởng kim cương",
   "階級 {n} 晉升": "Thăng hạng {n}",
   "（{parts}）": "({parts})",

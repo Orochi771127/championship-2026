@@ -562,7 +562,7 @@ export function createChampionshipStandaloneApp({
   // each machine's seconds left), the robots leaving after their hour, and the run clock's carry.
   let autoCare={ground:null,cleaners:new Map(),feeders:new Map(),retiring:[],runCarry:0,saveCarry:0,wasteKeys:new WeakMap(),wasteSerial:0};
   let lastDiamondRewards=Object.freeze([]);
-  // Owner 2026-12-21: the founder box on sale where payments are open (main.js sets it); null = the free playtest claim.
+  // Owner 2026-12-21: the founder box on sale where payments are open (main.js sets it); null = the sold boxes stay hidden.
   let founderSale=null;
   let lastLandExpansion=null;
   // OWNER_APPROVED_ADAPTATION 2026-11-02: burst evolution unlocks per partner (STAGE_REDESIGN_BURST_20261102).

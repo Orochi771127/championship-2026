@@ -454,10 +454,10 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
   const boxPane = element("div", "cm-gacha__pane cm-gacha__pane--box");
   const rewardsCard = element("section", "cm-gacha__rewards");
   const founderCard = element("section", "cm-gacha__founder");
-  // Owner 2026-12-21: the full-land pack, beside the founder box where payments are open.
   // The box sold for money, beside the free one: hidden while payments are closed (FOUNDER_TITLE_20261224).
   const paidCard = element("section", "cm-gacha__founder cm-gacha__founder-paid");
   paidCard.hidden = true;
+  // Owner 2026-12-21: the full-land pack, beside the founder box where payments are open.
   const landCard = element("section", "cm-gacha__founder cm-gacha__land-pack");
   landCard.hidden = true;
   boxPane.append(rewardsCard, founderCard, paidCard, landCard);

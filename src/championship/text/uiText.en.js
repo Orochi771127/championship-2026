@@ -1128,7 +1128,6 @@ export const TEXT_EN = Object.freeze({
   "這座籠舍沒有掛載這個核心。": "This facility does not have that core.",
   "金屬碎片數量不足。": "Not enough metal shards.",
   "鑽石 +{n}": "Diamonds +{n}",
-  "鑽石 ×{n}": "Diamonds ×{n}",
   "鑽石獎勵": "Diamond rewards",
   "階級 {n} 晉升": "Rank {n} reached",
   "（{parts}）": "({parts})",
