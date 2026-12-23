@@ -332,9 +332,12 @@ export function createBattleRuntime(options = {}) {
         // finished. Hits, damage, costs and the reaction itself are unchanged.
         const ownerActor=nativeActors.actorOf(slot);
         const engaged=args[0]===ownerActor&&slots[slot]?.field94===0x11000000+action.index*0x2000;
-        if(routine===0x02047c48&&engaged&&state.scriptPose!==undefined){
+        // A support launch (state 16, prelude 02120D03) waits on the pose its own notification 12 asked for, not on a
+        // script pose; once a hit on the launch frame has put the owner back on its looping idle (notification 1), that wait has no exit.
+        const launchPoseLost=state.scriptPose===undefined&&move.pointer1C===0x02120d03&&slots[slot]?.field17C===1;
+        if(routine===0x02047c48&&engaged&&(state.scriptPose!==undefined||launchPoseLost)){
           const current=nativeActors.animationRequestOf(slot);
-          if(current&&current.sequenceRequestId!==state.scriptPose&&current.timingEvidence==='ROM_NOTIFICATION_UPDATE'){
+          if(current&&(launchPoseLost||current.sequenceRequestId!==state.scriptPose)&&current.timingEvidence==='ROM_NOTIFICATION_UPDATE'){
             const phase=state.launch?.snapshot().phase??'PRELUDE';
             if(!state.poseAdapted?.has(phase)){(state.poseAdapted??=new Set()).add(phase);
               poseWaitAdaptations.push({frame:session.frame,slot,moveId:move.recordIndex,actionIndex:action.index,phase,
