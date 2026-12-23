@@ -39,7 +39,7 @@
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-.cm-highlight-front[data-phase="DONE"] { pointer-events: none; cursor: default; }
+.cm-highlight-front:is([data-phase="REVEAL"], [data-phase="DONE"]) { pointer-events: none; cursor: default; }
 .cm-highlight > *,
 .cm-highlight-front > * { position: absolute; margin: 0; pointer-events: none; }
 

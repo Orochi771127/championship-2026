@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createBattleResultView, createBattleSelectView } from "../src/championship/app/vs5Screens.js";
+import { BATTLE_RESULT_CEREMONY_DELAY_MS, createBattleResultView, createBattleSelectView } from "../src/championship/app/vs5Screens.js";
 
 // A small DOM boundary for financial display/intent tests. Real layout,
 // accessibility geometry and canvas ownership are verified in the browser.
@@ -13,9 +13,15 @@ class Node {
     this.listeners = {};
     this.textContent = "";
     this.className = "";
-    this.classList = { add: (name) => { this.className += ` ${name}`; } };
+    this.style = { setProperty() {} };
+    this.classList = { add: (name) => { this.className += ` ${name}`; }, contains: (name) => this.className.split(" ").includes(name) };
   }
   append(...nodes) { this.children.push(...nodes); }
+  prepend(...nodes) { this.children.unshift(...nodes); }
+  get firstChild() { return this.children[0] ?? null; }
+  get childElementCount() { return this.children.length; }
+  querySelectorAll(selector) { if (!/^\s*\.cm-rc/.test(selector)) return []; const names = selector.split(",").map((part) => part.trim().slice(1)); return this.children.flatMap(descendants).filter((node) => names.some((name) => node.className.split(" ").includes(name))); }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
   replaceChildren(...nodes) { this.children = [...nodes]; }
   setAttribute(name, value) { this.attributes[name] = value; }
   getAttribute(name) { return this.attributes[name] ?? null; }
@@ -64,24 +70,44 @@ test('Data Arena is an additional battle-menu entry and hands the actual trigger
   view.dispose();
 });
 
-test('rank and title pages require actual newly committed winning progress',(t)=>{
+test('a new rank and a new title are shown on the one page only for newly committed winning progress',(t)=>{
+  t.mock.timers.enable({apis:['setTimeout']});
   const root=useDocument(t),receipt={status:'SETTLED',won:true,credited:7000,walletAfter:7100};
   const progression={rankBefore:0,rankAfter:1,rankBeforeName:'綠階',rankAfterName:'藍階',earnedTitles:[{id:4,name:'測試頭銜'}]};
-  // RANK_UP_CEREMONY_20261216: the 升階 page names the ranks and asks for the rank-up ceremony once, when first reached.
-  const rankCalls=[];
-  const view=createBattleResultView({root,outcome,receipt,progression,ceremonies:{rankUp:(options)=>{rankCalls.push(options.host);return null;}}});
-  assert.deepEqual(view.inspect().panels,['RESULT','PRIZE','RANK','TITLE']);
-  const next=()=>descendants(root).find(n=>n.textContent==='下一頁').click();next();
-  assert.equal(rankCalls.length,0,'not before its page');next();
-  assert.match(textOf(root),/馴獸師升階\s*綠階 → 藍階/);assert.deepEqual(rankCalls,[root]);next();assert.match(textOf(root),/測試頭銜/);
-  assert.equal(rankCalls.length,1,'once');
+  const order=[];let medalDone=null;
+  const ceremonies={medal:options=>{order.push('medal');medalDone=options.onDone;return {dispose(){}};},rankUp:options=>{order.push(options.host);return null;}};
+  const view=createBattleResultView({root,outcome,receipt,progression,ceremonies});
+  assert.deepEqual(view.inspect().shown,['RESULT','PRIZE','RANK','TITLE']);
+  assert.match(textOf(root),/馴獸師升階 綠階 → 藍階/);assert.match(textOf(root),/測試頭銜/);
+  // RANK_UP_CEREMONY_20261216: the card lands first, then the medal, then the rank, each once.
+  assert.deepEqual(order,[]);t.mock.timers.tick(BATTLE_RESULT_CEREMONY_DELAY_MS);
+  assert.deepEqual(order,['medal']);medalDone();assert.deepEqual(order,['medal',root]);
+  t.mock.timers.tick(10000);assert.equal(order.length,2,'once');view.dispose();
+  // A page left before its card has landed plays nothing.
+  const left=createBattleResultView({root,outcome,receipt,progression,ceremonies});left.dispose();t.mock.timers.tick(10000);assert.equal(order.length,2);
   // Without names (an older caller) the page still shows the numbers rather than nothing.
   const plain=createBattleResultView({root,outcome,receipt,progression:{rankBefore:0,rankAfter:1,earnedTitles:[]}});
-  descendants(root).find(n=>n.textContent==='下一頁').click();descendants(root).find(n=>n.textContent==='下一頁')?.click();
-  assert.match(textOf(root),/0 → 1/);plain.dispose?.();
+  assert.match(textOf(root),/0 → 1/);plain.dispose();
   for(const absent of [null,{...receipt,status:'ABANDONED'},{...receipt,won:false}])
-    assert.deepEqual(createBattleResultView({root,outcome,receipt:absent,progression}).inspect().panels,['RESULT','PRIZE']);
-  assert.deepEqual(createBattleResultView({root,outcome,receipt,progression:{rankBefore:1,rankAfter:1,earnedTitles:[]}}).inspect().panels,['RESULT','PRIZE']);
+    assert.deepEqual(createBattleResultView({root,outcome,receipt:absent,progression}).inspect().shown,['RESULT','PRIZE']);
+  assert.deepEqual(createBattleResultView({root,outcome,receipt,progression:{rankBefore:1,rankAfter:1,earnedTitles:[]}}).inspect().shown,['RESULT','PRIZE']);
+});
+
+test('one page: every key is there at once, nothing is behind a next key, and the details start folded',(t)=>{
+  const root=useDocument(t),pressed=[];
+  const loss={ended:true,verdict:'TEAM_ONE_AHEAD',reason:'TIME_UP',winningTeam:1};
+  const view=createBattleResultView({root,outcome:loss,receipt:{status:'SETTLED',won:false,credited:0,walletAfter:850},matchTitle:'深夜巡迴賽',
+    diagnosis:{items:[{kind:'early-ko',text:'先換耐打的拍檔'},{kind:'tp-dry',text:'沒有 TP'}]},brag:{label:'炫耀',onOpen(){}},onExit:()=>pressed.push('exit'),
+    loopActions:[{id:'battle',label:'重戰',primary:true,onClick:()=>pressed.push('battle')},{id:'roster',label:'強化',onClick:()=>pressed.push('roster')}]});
+  const buttons=descendants(root).filter(node=>node.tagName==='button');
+  assert.equal(buttons.some(node=>node.textContent==='下一頁'),false);
+  assert.deepEqual(buttons.map(node=>node.textContent),['重戰','強化','返回牧場'],'the retry is the main key; a loss has no brag card');
+  assert.match(buttons[0].className,/cm-vs5-action--primary/);
+  for(const button of buttons)button.click();assert.deepEqual(pressed,['battle','roster','exit']);
+  assert.equal(findByClass(root,'cm-vs5-result__tip').children.concat(findByClass(root,'cm-vs5-result__tip')).some(node=>/先換耐打的拍檔/.test(node.textContent)),true,'one piece of advice');
+  const fold=findByClass(root,'cm-vs5-result__more');assert.equal(fold.tagName,'details');assert.notEqual(fold.open,true);
+  assert.match(textOf(fold),/沒有 TP/);assert.doesNotMatch(textOf(fold),/先換耐打的拍檔/);
+  view.dispose();for(const button of buttons)button.click();assert.equal(pressed.length,3,'a page that was left presses nothing');
 });
 
 test('the battle box is disposed whether its lazily-imported mount lands before or after the screen closes', async (t) => {
@@ -144,9 +170,7 @@ test('party selection enforces eligibility and slot limit; cancel never enters o
 });
 
 function showPrize(root, receipt) {
-  const view = createBattleResultView({ root, outcome, receipt, matchTitle: "MATCH 00" });
-  descendants(root).find((node) => node.textContent === "下一頁").click();
-  return view;
+  return createBattleResultView({ root, outcome, receipt, matchTitle: "MATCH 00" });
 }
 
 test('Practice selection requires two distinct owned teams and passes the selected arena',async t=>{
@@ -280,7 +304,7 @@ test('mode switching keeps free opponents separate from scheduled titles and rej
 test("a missing receipt cannot display the advertised reward as money received", (t) => {
   const root = useDocument(t);
   const view = showPrize(root, null);
-  assert.equal(findByClass(root, "cm-vs5-title").textContent, "—");
+  assert.doesNotMatch(textOf(root), /位元幣/);
   assert.match(textOf(root), /獎金尚未入帳/);
   assert.equal(view.inspect().settlement, "NOT_CREDITED");
   assert.equal(view.inspect().credited, null);
@@ -291,16 +315,24 @@ test("the prize page displays the actual credit and resulting wallet when capped
   const view = showPrize(root, {
     status: "SETTLED", rewardBits: 7000, credited: 1, walletAfter: 9999999, clamped: true
   });
-  assert.equal(findByClass(root, "cm-vs5-title").textContent, "1");
+  assert.match(textOf(root), /\+1 位元幣/);
+  assert.doesNotMatch(textOf(root), /7,000/, "never the advertised figure");
   assert.match(textOf(root), /持有 9,999,999 位元幣/);
-  assert.match(textOf(root), /獎金 7,000 位元幣；持有金額已達上限/);
+  assert.match(textOf(root), /持有金額已達上限/);
   assert.equal(view.inspect().credited, 1);
 });
 
-test("a settled loss displays zero received, distinct from an unsettled reward", (t) => {
+test("the held figure is what the app holds now, sponsor payout included, and the folded lines carry their headings", (t) => {
+  const root = useDocument(t);
+  createBattleResultView({ root, outcome, receipt: { status: "SETTLED", won: true, rewardBits: 700, credited: 700, walletAfter: 1700, clamped: false }, walletNow: 10700,
+    sponsor: { met: true, contractId: "SWIFT", payout: 9000, stake: 3000, lines: ["gain"] }, tacticRecord: { title: "record title", lines: ["one"] }, onExit() {} });
+  assert.match(textOf(root), /持有 10,700 位元幣/);
+  assert.match(textOf(root), /record title one .*gain/);
+});
+
+test("a settled win without a prize says so, distinct from an unsettled reward", (t) => {
   const root = useDocument(t);
   showPrize(root, { status: "SETTLED", rewardBits: 0, credited: 0, walletAfter: 850, clamped: false });
-  assert.equal(findByClass(root, "cm-vs5-title").textContent, "0");
   assert.match(textOf(root), /持有 850 位元幣/);
   assert.match(textOf(root), /本場沒有獲得獎金/);
   assert.doesNotMatch(textOf(root), /獎金尚未入帳/);

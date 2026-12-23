@@ -1,5 +1,6 @@
 import { withGameIcon, withUiIcon } from "../presentation/uiIconArt.js";
 import { createPageMotion } from "./ui/pageMotion.js";
+import { createResultCard } from "./ui/resultCard.js";
 import {battleTransportText} from '../text/battleTransportText.js';
 import {battleOpeningText} from '../text/battleOpeningText.js';
 import { bindCodePaste } from "./codeClipboard.js";
@@ -65,6 +66,11 @@ export const VS5_END_REASON_LABELS = Object.freeze({
   TIME_UP: "時間到",
   TEAM_DOWN: "一方全員倒下"
 });
+
+/** A medal or a new rank is shown once the card has landed. */
+export const BATTLE_RESULT_CEREMONY_DELAY_MS = 1300;
+/** The longest wait for the highlight's stage before the card shows without it. */
+export const BATTLE_RESULT_PREPARE_LIMIT_MS = 4000;
 
 export const VS5_VERDICT_LABELS = Object.freeze({
   RUNNING: "尚未分出勝負",
@@ -1664,350 +1670,293 @@ function resultSummary(summary, winningTeam) {
   return box;
 }
 
-export function createBattleResultView({ root, outcome, receipt = null, matchTitle = null, matchNotes = [], progression=null, statistics=null, unlocks=[], gachaDrop=null, syncPanel=null, followUp=null, hudArt=null, onExit, exitLabel="返回牧場", feedback = null, highlight = null, tutorial=false, responsiveLayout=false, ceremonies=null, titles=null, brag=null, summary=null, sponsor=null, tacticRecord=null, diagnosis=null, loopActions=null, pvpMeta=null }) {
+/**
+ * The result on ONE page (BATTLE_RESULT_CARD_20261224, Owner: 「不夠簡單直觀」). It was up to nine pages behind a
+ * 下一頁 key. Now one card (ui/resultCard.js, the same as the 3v3's): the verdict, the partners with what they
+ * grew, what was earned as short chips, one piece of advice, the keys. Damage tables and counted facts fold
+ * away under 詳細. Every figure still comes from the app's settled receipt; this view computes no reward.
+ */
+export function createBattleResultView({ root, outcome, receipt = null, party = [], matchTitle = null, matchNotes = [], progression=null, unlocks=[], gachaDrop=null, walletNow=null, syncPanel=null, followUp=null, hudArt=null, onExit, exitLabel="返回牧場", feedback = null, highlight = null, tutorial=false, ceremonies = null, titles = null, brag = null, summary = null, sponsor = null, tacticRecord = null, diagnosis = null, loopActions = null, pvpMeta = null, reducedMotion = false }) {
   if (!outcome || typeof outcome !== "object") throw new TypeError("The Battle result requires an outcome");
-  let disposed=false;
-
+  let disposed = false;
+  const won = outcome.winningTeam === 0;
   const section = shell(root, "BATTLE_RESULT", "Battle result");
-  if (responsiveLayout) section.dataset.responsiveBattle = "candidate";
   section.dataset.verdict = outcome.verdict;
   section.dataset.endReason = outcome.reason;
-
-  // Feedback tier. The app decides it from its own settled receipt and hands
-  // the important-highlight template in; this view only says where the plate
-  // is and what figure it shows. Any other result uses the ordinary entrance.
+  // The app decides the tier from its own settled receipt and hands the highlight template in.
   const tier = feedback?.tier === "highlight" && typeof highlight === "function" ? "highlight" : "result";
   section.dataset.feedback = tier;
-  const settlement = tier === "highlight" && Number.isSafeInteger(feedback.settlement?.credited) && feedback.settlement.credited >= 0
-    ? feedback.settlement : null;
-  let amountNode = null;
 
-  const panels = [];
-
-  // result_sub_scene -- the verdict.
-  panels.push({
-    id: "RESULT",
-    scene: "result_sub_scene",
-    build() {
-      const frag = document.createDocumentFragment();
-      const header = element("header", "cm-vs5-header");
-      header.append(element("span", "cm-vs5-kicker", VS5_END_REASON_LABELS[outcome.reason] ?? outcome.reason));
-      header.append(element("h1", "cm-vs5-title", VS5_VERDICT_LABELS[outcome.verdict] ?? outcome.verdict));
-      frag.append(header);
-      if(tutorial)frag.append(element('p','cm-vs5-result__detail',tutorialBattleText().policy));
-      // A level verdict is shown as a loss because OVL19 0x02110B5C demotes it
-      // before anything reads it. The reason stays visible so running out of
-      // time is still distinguishable from being knocked down.
-      if (outcome.winningTeam === null) {
-        frag.append(element("p", "cm-vs5-result__detail", "雙方都未取得領先。"));
-      }
-      // The settled prize, counted up by the highlight and always ending on
-      // the receipt's own figure; the prize panel that follows has the rest.
-      if (settlement) {
-        const line = element("p", "cm-vs5-result__settlement");
-        amountNode = element("strong", "cm-vs5-result__amount", formatBits(settlement.credited), false);
-        line.append(element("span", "cm-vs5-result__settlement-label", "獎金 +"), amountNode, element("span", "", "位元幣"));
-        if (settlement.clamped) line.append(element("span", "cm-vs5-result__cap", "持有金額已達上限"));
-        frag.append(line);
-      }
-      if (summary?.rows?.length) frag.append(resultSummary(summary, outcome.winningTeam));
-      if (pvpMeta?.label) {
-        const pvpBox = element("section", "cm-vs5-result__pvp");
-        pvpBox.dataset.pvpKind = pvpMeta.kind ?? "";
-        pvpBox.append(element("strong", "cm-vs5-result__pvp-title", pvpMeta.label, false));
-        const statusEl = element("p", "cm-vs5-result__pvp-status", pvpMeta.statusText ?? "", false);
-        statusEl.setAttribute("role", "status");
-        pvpBox.append(statusEl);
-        pvpMeta.bindStatus?.(statusEl);
-        frag.append(pvpBox);
-      }
-      if (diagnosis?.items?.length) {
-        const diagBox = element("section", "cm-vs5-result__diagnosis");
-        diagBox.dataset.won = String(Boolean(diagnosis.won));
-        const heading = element("h2", "cm-vs5-result__diagnosis-title", diagnosis.title, false);
-        diagBox.append(diagnosis.won ? withUiIcon(heading, "trophy") : withGameIcon(heading, "sparkle"));
-        const ul = element("ul", "cm-vs5-result__diagnosis-list");
-        for (const item of diagnosis.items) {
-          const li = element("li", "cm-vs5-result__diagnosis-item", item.text, false);
-          li.dataset.kind = item.kind ?? "";
-          ul.append(li);
-        }
-        diagBox.append(ul);
-        frag.append(diagBox);
-      }
-      return frag;
-    }
-  });
-
-  // result_sub_prize_scene has "get" and "have" values. Both come from the
-  // app's wallet receipt, never from the advertised catalog payout. A missing
-  // receipt must not read as either a successful credit or a zero-valued prize.
+  // A missing receipt must not read as either a successful credit or a zero-valued prize.
   const credited = receipt?.status === "SETTLED"
     && Number.isSafeInteger(receipt.credited) && receipt.credited >= 0
     && Number.isSafeInteger(receipt.walletAfter) && receipt.walletAfter >= 0;
   section.dataset.settlement = credited ? "SETTLED" : "NOT_CREDITED";
-  if(!tutorial)panels.push({
-    id: "PRIZE",
-    scene: "result_sub_prize_scene",
-    build() {
-      const frag = document.createDocumentFragment();
-      // Kicker and title share a header, as the verdict panel does, so the
-      // title plate no longer sits over its own label.
-      const head = element("header", "cm-vs5-header");
-      head.append(element("span", "cm-vs5-kicker", "獎金"),
-        element("h1", "cm-vs5-title", credited ? formatBits(receipt.credited) : "—"));
-      frag.append(head);
-      if (!credited) {
-        frag.append(element("p", "cm-vs5-result__detail", "獎金尚未入帳。"));
-        return frag;
+  const shown = ["RESULT"], chips = [], extra = [], money = [];
+  const chip = (text, tone = "gold", icon = null, data = null) => chips.push({ text, tone, icon, data });
+
+  if (!tutorial) {
+    shown.push("PRIZE");
+    if (!credited) chip(uiText("獎金尚未入帳。"), "plain");
+    else {
+      // The beacon's, the 賞金 talent's and the skill cards' shares reached the wallet too, each already inside
+      // the wallet cap: one figure for all of them, and the parts under 詳細.
+      const parts = [["賞金信標加成 +{bits} 位元幣", gachaDrop?.bonusBits], ["賞金天賦 +{bits} 位元幣", gachaDrop?.talentBits]].filter(([, bits]) => bits > 0);
+      const cardBits = gachaDrop?.cardBits > 0 ? gachaDrop.cardBits : 0;
+      const extraBits = parts.reduce((sum, [, bits]) => sum + bits, cardBits);
+      const total = receipt.credited + extraBits;
+      if (total > 0) chip(`+${formatBits(total)} ${uiText("位元幣")}`, "gold", null, { credited: String(receipt.credited) });
+      if (receipt.clamped) chip(uiText("持有金額已達上限"), "down");
+      else if (won && total === 0) chip(uiText("本場沒有獲得獎金。"), "plain");
+      if (extraBits > 0) {
+        money.push(uiText("獎金 {bits} 位元幣", { bits: receipt.credited }));
+        for (const [text, bits] of parts) money.push(uiText(text, { bits }));
+        if (cardBits) money.push(uiText("技能卡 +{n} 位元幣", { n: cardBits }));
       }
-      // The receipt's wallet is the original purse only; the beacon's, the 賞金 talent's and the skill cards' shares of this match
-      // reached the wallet too (each already inside the wallet cap), so the figure shown is what the player holds.
-      const held = receipt.walletAfter + (gachaDrop?.bonusBits > 0 ? gachaDrop.bonusBits : 0) + (gachaDrop?.talentBits > 0 ? gachaDrop.talentBits : 0)
-        + (gachaDrop?.cardBits > 0 ? gachaDrop.cardBits : 0);
-      frag.append(element("p", "cm-vs5-result__detail", uiText("持有 {bits} 位元幣", { bits: held })));
-      if (receipt.clamped) {
-        frag.append(element("p", "cm-vs5-result__detail",
-          uiText("獎金 {bits} 位元幣；持有金額已達上限。", { bits: receipt.rewardBits })));
-      } else if (receipt.credited === 0) {
-        frag.append(element("p", "cm-vs5-result__detail", "本場沒有獲得獎金。"));
-      }
-      if (matchTitle) frag.append(element("p", "cm-vs5-result__detail", matchTitle));
-      for (const note of matchNotes ?? []) frag.append(element("p", "cm-vs5-result__detail cm-vs5-result__note", note, false));
-      // Cyber Gachapon drop (OWNER_APPROVED_ADAPTATION 2026-10-29): only this match's own win.
+      // The sponsor's payout reaches the wallet after the receipt, so the app hands over what it holds now.
+      money.push(uiText("持有 {bits} 位元幣", { bits: Number.isSafeInteger(walletNow) ? walletNow : receipt.walletAfter + extraBits }));
+      for (const note of matchNotes ?? []) chip(note);
       if (gachaDrop?.tickets > 0) {
-        const drop = element("p", "cm-vs5-result__detail cm-vs5-result__gacha",
-          uiText("數碼轉蛋券 ×{n}", { n: gachaDrop.tickets }));
         // The one gacha ticket picture (cyberGachaIcons.js), built here so this view imports display copy only.
         const ticket = document.createElement("img");
         Object.assign(ticket, { className: "cm-gacha-drop-ticket", src: "assets/production/ui/cyber-gacha-r1/gacha_ticket.webp", alt: "", decoding: "async" });
-        ticket.setAttribute("aria-hidden", "true");
-        drop.prepend(ticket);
-        drop.dataset.gachaTickets = String(gachaDrop.tickets);
-        frag.append(drop);
-        if (gachaDrop.bonusBits > 0) frag.append(element("p", "cm-vs5-result__detail cm-vs5-result__gacha",
-          uiText("賞金信標加成 +{bits} 位元幣", { bits: gachaDrop.bonusBits })));
-        // The Ω beacon's metal shard (2026-11-02); the caller names it.
-        for (const name of gachaDrop.metalNames ?? []) frag.append(element("p", "cm-vs5-result__detail cm-vs5-result__gacha",
-          uiText("賞金信標掉落：{item}", { item: uiText(name) }), false));
+        chip(uiText("數碼轉蛋券 ×{n}", { n: gachaDrop.tickets }), "gold", ticket, { gachaTickets: String(gachaDrop.tickets) });
       }
-      // The trader talent 賞金 (TAMER_TALENTS_T2_20261118): its share of this match's purse.
-      if (gachaDrop?.talentBits > 0) {
-        const bounty = element("p", "cm-vs5-result__detail cm-vs5-result__gacha",
-          uiText("賞金天賦 +{bits} 位元幣", { bits: gachaDrop.talentBits }));
-        bounty.dataset.talentBits = String(gachaDrop.talentBits);
-        frag.append(bounty);
-      }
-      // What the trader's skill cards thrown in this match paid (ROADMAP_R4_20261118).
-      for (const [count, text] of [[gachaDrop?.cardBits, "技能卡 +{n} 位元幣"], [gachaDrop?.cardCrystals, "技能卡 +{n} 結晶"], [gachaDrop?.cardTickets, "技能卡 +{n} 轉蛋券"]])
-        if (count > 0) frag.append(element("p", "cm-vs5-result__detail cm-vs5-result__gacha", uiText(text, { n: count })));
-      return frag;
+      for (const name of gachaDrop?.metalNames ?? []) chip(uiText("賞金信標掉落：{item}", { item: uiText(name) }));
+      if (gachaDrop?.cardCrystals > 0) chip(uiText("技能卡 +{n} 結晶", { n: gachaDrop.cardCrystals }));
+      if (gachaDrop?.cardTickets > 0) chip(uiText("技能卡 +{n} 轉蛋券", { n: gachaDrop.cardTickets }));
     }
-  });
-
-  // Battle-plan record (TACTIC_PRACTICE_LOOP_20261116): counted facts from this match, built by the app.
-  if (tacticRecord?.lines?.length) {
-    panels.push({ id: "TACTIC", scene: "result_sub_status_scene", build() {
-      const frag = document.createDocumentFragment(), head = element("header", "cm-vs5-header cm-vs5-result__tactic");
-      head.append(element("span", "cm-vs5-kicker", tacticRecord.kicker, false), element("h1", "cm-vs5-title", tacticRecord.title, false));
-      const list = element("ul", "cm-vs5-result__tactic-lines");
-      for (const line of tacticRecord.lines) list.append(element("li", "cm-vs5-result__detail", line, false));
-      frag.append(head, list);
-      return frag;
-    } });
-  }
-  // Sync EXP (OWNER_APPROVED_ADAPTATION 2026-11-09): the app builds the panel from its settled gains.
-  if(syncPanel?.node){
-    panels.push({id:'SYNC',scene:'product_sync_exp',build(){
-      const frag=document.createDocumentFragment();
-      const head=element('header','cm-vs5-header');
-      head.append(element('span','cm-vs5-kicker',syncPanel.kicker,false),element('h1','cm-vs5-title',syncPanel.title,false));
-      frag.append(head,syncPanel.node);
-      queueMicrotask(()=>{if(!disposed)syncPanel.play();});
-      return frag;
-    }});
   }
   // The sponsor contract this match carried (AWAKENING_OVERDRIVE_20261109): paid out, or the stake kept.
   if (sponsor) {
-    panels.push({ id: "SPONSOR", scene: "result_sub_prize_scene", build() {
-      const frag = document.createDocumentFragment(), head = element("header", "cm-vs5-header cm-vs5-result__sponsor");
-      head.dataset.met = String(sponsor.met);
-      head.append(element("span", "cm-vs5-kicker", uiText(`SPONSOR_${sponsor.contractId}_NAME`), false),
-        element("h1", "cm-vs5-title", sponsor.met ? uiText("SPONSOR_WON", { bits: sponsor.payout }) : uiText("SPONSOR_LOST", { bits: sponsor.stake }), false));
-      frag.append(head);
-      for (const line of sponsor.lines ?? []) frag.append(element("p", "cm-vs5-result__detail", line, false));
-      return frag;
-    } });
+    shown.push("SPONSOR");
+    chip(sponsor.met ? uiText("SPONSOR_WON", { bits: sponsor.payout }) : uiText("SPONSOR_LOST", { bits: sponsor.stake }), sponsor.met ? "gold" : "down", null, { sponsor: String(sponsor.met) });
   }
-  if(credited&&receipt.won&&Number.isInteger(progression?.rankBefore)&&Number.isInteger(progression?.rankAfter)&&progression.rankAfter>progression.rankBefore){
-    panels.push({id:'RANK',scene:'result_sub_rankup_scene',build(){
-      // RANK_UP_CEREMONY_20261216: the one rank by name (紅階 → 白階); the ceremony plays over this page (presentRank).
-      const frag=document.createDocumentFragment();frag.append(element('span','cm-vs5-kicker',uiText('馴獸師升階'),false),
-        element('h1','cm-vs5-title',`${progression.rankBeforeName??progression.rankBefore} → ${progression.rankAfterName??progression.rankAfter}`,false));return frag;
-    }});
+  const winCredited = credited && receipt.won;
+  const rankUp = Boolean(winCredited && Number.isInteger(progression?.rankBefore) && Number.isInteger(progression?.rankAfter) && progression.rankAfter > progression.rankBefore);
+  if (rankUp) {
+    shown.push("RANK");
+    chip(`${uiText("馴獸師升階")} ${progression.rankBeforeName ?? progression.rankBefore} → ${progression.rankAfterName ?? progression.rankAfter}`, "up");
   }
-  if(credited&&receipt.won&&progression?.earnedTitles?.length){
-    panels.push({id:'TITLE',scene:'result_sub_titleget',build(){
-      const frag=document.createDocumentFragment();if (!titles) frag.append(element('span','cm-vs5-kicker','取得頭銜'));
-      for(const title of progression.earnedTitles){
-        const medal=hudArt?.getMedal?.(title.id);
-        if(medal){const img=element('img','cm-vs5-result__medal');img.src=medal.src;img.alt='';img.width=medal.width*2;img.height=medal.height*2;frag.append(img);}
-        if (titles) frag.append(titles.award(title.id));
-        frag.append(element('h1','cm-vs5-title',title.name));
-      }return frag;
-    }});
-  }
-  if(statistics){panels.push({id:'STATUS',scene:'result_sub_status_scene',build(){
-    const frag=document.createDocumentFragment();frag.append(element('h1','cm-vs5-title','戰績'));
-    const rows=element('dl','cm-vs5-result__statistics');
-    for(const [label,value] of [['對戰場次',statistics.battles??'—'],['勝率',statistics.winPercent===null?'—':`${statistics.winPercent}%`],['頭銜數',statistics.titleCount]]){
-      rows.append(element('dt','',label),element('dd','',String(value)));
-    }
-    frag.append(rows);return frag;
-  }});}
-  if(unlocks.length){panels.push({id:'LOG',scene:'battle_result_log_scene',build(){
-    const frag=document.createDocumentFragment();frag.append(element('h1','cm-vs5-title','新解鎖'));
-    for(const item of unlocks)frag.append(element('p','cm-vs5-result__detail',item.name));return frag;
-  }});}
-  const advance = actionButton("下一頁", { primary: true });
-  const exit = actionButton(exitLabel, { primary: true });
-  // Owner 2026-11-10: a Journey tower result offers the next floor (or a retry) beside the way out.
-  const follow = followUp ? actionButton(followUp.label, { primary: true }) : null;
-  if (follow) {
-    follow.classList.add("cm-vs5-result__follow");
-    exit.classList.remove("cm-vs5-action--primary");
-    follow.addEventListener("click", () => { if (!disposed) followUp.onClick(); });
-  }
-  exit.classList.add("cm-vs5-exit");
-  if (typeof onExit === "function") exit.addEventListener("click", () => onExit());
-  const nextRow = !tutorial && Array.isArray(loopActions) && loopActions.length
-    ? element("div", "cm-vs5-result__next-row")
-    : null;
-  if (nextRow) {
-    for (const action of loopActions) {
-      if (!action || typeof action.onClick !== "function") continue;
-      const btn = actionButton(action.label, { primary: Boolean(action.primary) });
-      btn.classList.add("cm-vs5-result__next-btn");
-      if (action.id) btn.dataset.loopAction = action.id;
-      btn.addEventListener("click", () => { if (!disposed) action.onClick(); });
-      nextRow.append(btn);
+  const earned = winCredited ? progression?.earnedTitles ?? [] : [];
+  const medals = new Map();
+  if (earned.length) {
+    shown.push("TITLE");
+    for (const title of earned) {
+      const row = element("div", "cm-vs5-result__title"), slot = element("span", "cm-vs5-result__medal-slot");
+      medals.set(title.id, slot);
+      row.append(slot, titles ? titles.award(title.id) : element("strong", "", title.name));
+      extra.push(row);
     }
   }
-
-  const body = element("div", "cm-vs5-result__body");
-  const characterHost=element('div','cm-vs5-result__characters');
-  characterHost.setAttribute('aria-label',uiText('參賽拍檔'));
-  // Owner 2026-11-09: a spotlight from above -- cone, light shafts and drifting dust -- drawn
-  // behind the characters in CSS (screenLayout.css); decoration only.
-  const spot=element('div','cm-vs5-result__spot');spot.setAttribute('aria-hidden','true');
-  const dust=element('i','cm-vs5-result__dust');dust.append(element('i','cm-vs5-result__motes'));
-  const cone=element('i','cm-vs5-result__cone');cone.append(element('i','cm-vs5-result__shafts'),dust);spot.append(cone);
-  const resultStage=element('div','cm-vs5-result__stage');resultStage.append(spot,characterHost,body);
-  let index = 0;
-  // Ceremony (2026-10-15): the first time the title page (result_sub_titleget)
-  // is reached, the medal is presented before the page settles under it. The
-  // title is already recorded by the app; this only shows it.
-  let medalShown = false, medalCeremony = null;
-  function presentMedal() {
-    const titles = progression?.earnedTitles ?? [];
-    if (medalShown || !titles.length) return;
-    medalShown = true;
-    const names = titles.map((title) => title.name).join(uiText('、'));
-    medalCeremony = ceremonies?.medal?.({ host: root, label: uiText('取得頭銜：{title}', { title: names }),
-      kicker: uiText('徽章獲得'), title: names,
-      meta: titles.length > 1 ? uiText('一次取得 {count} 個頭銜', { count: titles.length }) : uiText('頭銜賽勝利紀錄'),
-      medal: hudArt?.getMedal?.(titles[0].id) ?? null, hint: uiText('輕觸繼續'),
-      onDone: () => { medalCeremony = null; } }) ?? null;
-  }
-
-  // RANK_UP_CEREMONY_20261216: the first time the 升階 page is reached, the rank-up ceremony plays over it.
-  // The rank is already saved; main.js owns the ceremony and marks the rise as shown.
-  let rankPresented = false, rankCeremony = null;
-  function presentRank() {
-    if (rankPresented) return;
-    rankPresented = true;
-    rankCeremony = ceremonies?.rankUp?.({ host: root }) ?? null;
-  }
-
-  function paint() {
-    body.replaceChildren(panels[index].build());
-    if (panels[index].id === 'TITLE') presentMedal();
-    if (panels[index].id === 'RANK') presentRank();
-    section.dataset.panel = panels[index].id;
-    section.dataset.originalScene = panels[index].scene;
-    const last = index === panels.length - 1;
-    advance.hidden = last;
-    exit.hidden = !last;
-    if (follow) follow.hidden = !last;
-    if (nextRow) nextRow.hidden = !last;
-  }
-
-  let entrance = null;
-  advance.addEventListener("click", () => {
-    // While the highlight plays, the first press lands it; the next advances.
-    if (entrance && section.dataset.entrance !== "DONE") {
-      entrance.skip?.();
-      section.dataset.entrance = "DONE";
-      return;
+  function drawMedals() {
+    for (const [id, slot] of medals) {
+      const art = hudArt?.getMedal?.(id);
+      if (!art) continue;
+      const img = element("img", "cm-vs5-result__medal");
+      Object.assign(img, { src: art.src, alt: "", width: art.width * 2, height: art.height * 2 });
+      slot.replaceChildren(img);
     }
-    if (index < panels.length - 1) { index += 1; paint(); }
+  }
+  drawMedals();
+  if (unlocks.length) {
+    shown.push("LOG");
+    // One or two by name; a longer list is a number, with its names under 詳細.
+    if (unlocks.length > 2) chip(`${uiText("新解鎖")} ×${unlocks.length}`, "up");
+    else for (const item of unlocks) chip(`${uiText("新解鎖")} ${uiText(item.name)}`, "up");
+  }
+  if (pvpMeta?.label) {
+    const box = element("section", "cm-vs5-result__pvp");
+    box.dataset.pvpKind = pvpMeta.kind ?? "";
+    const status = element("p", "cm-vs5-result__pvp-status", pvpMeta.statusText ?? "", false);
+    status.setAttribute("role", "status");
+    box.append(element("strong", "cm-vs5-result__pvp-title", pvpMeta.label, false), status);
+    pvpMeta.bindStatus?.(status);
+    extra.push(box);
+  }
+  // One piece of advice: a partner that may evolve now comes first, then what to change after a loss.
+  const facts = diagnosis?.items ?? [];
+  const tip = facts.find((item) => item.kind === "evo-gate") ?? (won ? null : facts[0]) ?? null;
+  if (tip) {
+    const line = withGameIcon(element("p", "cm-vs5-result__tip", tip.text, false), "sparkle");
+    line.dataset.kind = tip.kind ?? "";
+    extra.push(line);
+  }
+  if (tutorial) extra.push(element("p", "cm-vs5-result__tip", tutorialBattleText().policy));
+
+  // Everything counted, for who wants it.
+  const more = [];
+  if (summary?.rows?.length) more.push(resultSummary(summary, outcome.winningTeam));
+  const cap = syncPanel?.node?.querySelector?.(".cm-sync-panel__cap")?.textContent;
+  const lines = [...facts.filter((item) => item !== tip).map((item) => item.text), ...(cap ? [cap] : []),
+    ...(tacticRecord?.lines?.length ? [{ head: tacticRecord.title }, ...tacticRecord.lines] : []),
+    ...(sponsor ? [{ head: uiText(`SPONSOR_${sponsor.contractId}_NAME`) }, ...(sponsor.lines ?? [])] : []),
+    ...(unlocks.length > 2 ? unlocks.map((item) => `${uiText("新解鎖")} ${uiText(item.name)}`) : []), ...money];
+  if (tacticRecord?.lines?.length) shown.push("TACTIC");
+  if (lines.length) {
+    const list = element("ul", "cm-vs5-result__lines");
+    for (const line of lines) list.append(line?.head ? element("li", "cm-vs5-result__head", line.head, false) : element("li", "", line, false));
+    more.push(list);
+  }
+  if (more.length) {
+    const fold = element("details", "cm-vs5-result__more");
+    fold.append(element("summary", "", "詳細"), ...more);
+    extra.push(fold);
+  }
+
+  // Sync EXP (OWNER_APPROVED_ADAPTATION 2026-11-09): each partner's own row stands under it; long cards (a breakthrough) read across.
+  const rows = new Map([...(syncPanel?.node?.querySelectorAll?.(".cm-sync-row") ?? [])].map((row) => [row.dataset.instanceId, row]));
+  const notes = element("div", "cm-rc__notes");
+  const members = party.slice(0, 3).map((member) => {
+    const row = rows.get(member.instanceId) ?? null;
+    row?.querySelector(".cm-sync-row__face")?.remove();
+    const said = row ? [...row.querySelectorAll(".cm-sync-breakthroughs, .cm-sync-row__overflow")].filter((node) => node.childElementCount || node.textContent) : [];
+    if (said.length) {
+      // Away from its row, a breakthrough says whose it is.
+      const note = element("div", "cm-rc__note");
+      note.append(element("b", "", member.name ?? "", false), ...said);
+      notes.append(note);
+    }
+    return { key: member.instanceId, species: member.speciesId ?? null, name: member.name ?? "", growth: row };
   });
+  if (rows.size) { shown.push("SYNC"); extra.unshift(notes); }
 
-  section.append(resultStage, advance, ...(follow ? [follow] : []), ...(nextRow ? [nextRow] : []), exit);
-  // Owner 2026-10-29: a won battle can be shared as a brag card (product-authored; not a result scene).
-  if (!tutorial && outcome.winningTeam === 0 && typeof brag?.onOpen === "function") {
+  // One main key. After a loss it is the next try; the way out is always there.
+  const keys = [], key = (label, className, onClick) => {
+    const button = actionButton(label);
+    button.classList.add(className);
+    button.addEventListener("click", () => { if (!disposed) onClick(); });
+    keys.push(button);
+    return button;
+  };
+  if (followUp) key(followUp.label, "cm-vs5-result__follow", () => followUp.onClick());
+  for (const action of tutorial ? [] : loopActions ?? []) {
+    if (typeof action?.onClick !== "function") continue;
+    const button = key(action.label, "cm-vs5-result__next-btn", () => action.onClick());
+    if (action.id) button.dataset.loopAction = action.id;
+    if (action.primary) button.dataset.main = "true";
+  }
+  const exit = key(exitLabel, "cm-vs5-exit", () => onExit?.());
+  const main = (followUp ? keys[0] : keys.find((button) => button.dataset.main)) ?? exit;
+  main.classList.add("cm-vs5-action--primary");
+  // Owner 2026-10-29: a won battle can be shared as a brag card.
+  if (!tutorial && won && typeof brag?.onOpen === "function") {
     const share = document.createElement("button");
     share.type = "button"; share.className = "cm-brag-cta cm-brag-cta--result cm-arcade-key"; share.dataset.onlineAction = "brag-card";
-    // Owner 2026-11-09: a short key in the result's action row; the full sentence is its accessible name.
     share.textContent = brag.shortLabel ?? brag.label ?? "";
     brag.decorate?.(share);
     if (brag.shortLabel && brag.label) share.setAttribute("aria-label", brag.label);
     share.addEventListener("click", () => { brag.onOpen(share); });
-    section.insertBefore(share, advance);
+    keys.push(share);
   }
-  paint();
+  const actions = element("div", "cm-vs5-result__keys");
+  actions.append(main, ...keys.filter((button) => button !== main));
 
+  const caption = [matchTitle ? uiText(matchTitle) : null, outcome.reason === "TIME_UP" ? uiText(VS5_END_REASON_LABELS.TIME_UP) : null].filter(Boolean).join("・");
+  const card = createResultCard({ won, title: arenaText(won ? "result.VICTORY" : outcome.winningTeam === null ? "result.DRAW" : "result.DEFEAT"), titleClass: "cm-vs5-title",
+    party: members, chips, caption: caption || null, extra, actions, reducedMotion, doc: document });
+  const body = element("div", "cm-vs5-result__body"), stage = element("div", "cm-vs5-result__stage");
+  body.append(card.element);
+  // The highlight runs on the shared stage's one ticker, so only a highlight asks for that stage.
+  const stageHost = tier === "highlight" ? element("div", "cm-vs5-result__light") : null;
+  stageHost?.setAttribute("aria-hidden", "true");
+  stage.append(...(stageHost ? [stageHost] : []), body);
+  section.append(stage);
+
+  // Ceremonies play over the card once it has landed: the medal, then the rank. Both are already saved.
+  let medalCeremony = null, rankCeremony = null, ceremonyTimer = 0;
+  const presentRank = () => { if (!disposed && rankUp) rankCeremony = ceremonies?.rankUp?.({ host: root }) ?? null; };
+  function present() {
+    if (disposed) return;
+    if (!earned.length || !ceremonies?.medal) { presentRank(); return; }
+    const names = earned.map((title) => title.name).join(uiText("、"));
+    medalCeremony = ceremonies.medal({ host: root, label: uiText("取得頭銜：{title}", { title: names }),
+      kicker: uiText("徽章獲得"), title: names,
+      meta: earned.length > 1 ? uiText("一次取得 {count} 個頭銜", { count: earned.length }) : uiText("頭銜賽勝利紀錄"),
+      medal: hudArt?.getMedal?.(earned[0].id) ?? null, hint: uiText("輕觸繼續"),
+      onDone: () => { medalCeremony = null; presentRank(); } }) ?? null;
+  }
+  let landed = false, prepareTimer = 0, skipTap = false;
+  function skipHighlight() {
+    if (landed || disposed) return;
+    entrance?.skip?.();
+    section.dataset.entrance = "DONE";
+    land();
+  }
+  // The keys wait unseen under the highlight, so a keyboard skips it from anywhere on the page.
+  function onSkipKey(event) {
+    if (landed || disposed || !["Enter", " ", "Escape"].includes(event.key)) return;
+    event.preventDefault(); event.stopPropagation();
+    skipHighlight();
+  }
+  function land() {
+    if (landed || disposed) return;
+    landed = true;
+    clearTimeout(prepareTimer);
+    document.removeEventListener?.("keydown", onSkipKey, true);
+    card.play();
+    void syncPanel?.play?.();
+    if (rankUp || earned.length) ceremonyTimer = setTimeout(present, reducedMotion ? 200 : BATTLE_RESULT_CEREMONY_DELAY_MS);
+  }
+
+  let entrance = null;
   if (tier === "highlight") {
     section.dataset.entrance = "PREPARE";
     try {
       entrance = highlight({
-        host: resultStage,
+        host: stage,
         focus: body,
-        target: settlement?.credited ?? 0,
-        onPhase(phase) { section.dataset.entrance = phase; },
-        onValue(value) { if (amountNode) amountNode.textContent = formatBits(value); }
+        target: credited ? receipt.credited : 0,
+        onPhase(phase) { section.dataset.entrance = phase; if (phase === "REVEAL" || phase === "DONE") land(); },
+        onValue() {}
       }) ?? null;
     } catch { entrance = null; }
-    if (!entrance) section.dataset.entrance = "DONE";
-  }
+    if (!entrance) { section.dataset.entrance = "DONE"; land(); }
+    if (!landed) {
+      // The highlight ends as the finger goes down and the card is there at once: the click of that same tap
+      // must not reach the key that is now under the finger.
+      section.addEventListener("pointerdown", () => { skipTap = !landed; }, true);
+      section.addEventListener("click", (event) => {
+        if (landed && (!skipTap || event.detail === 0)) return;
+        skipTap = false;
+        event.preventDefault(); event.stopPropagation();
+        skipHighlight();
+      }, true);
+      document.addEventListener?.("keydown", onSkipKey, true);
+      // A shared stage that does not come up in time gives way to the result itself.
+      prepareTimer = setTimeout(() => { if (section.dataset.entrance === "PREPARE") skipHighlight(); }, BATTLE_RESULT_PREPARE_LIMIT_MS);
+    }
+  } else land();
 
   return Object.freeze({
-    getCharacterHost:()=>characterHost,
+    /** Where the shared stage mounts for the highlight; null when this result has none. */
+    getStageHost: () => stageHost,
     setHudArt(art) {
-      if(disposed)return;
-      hudArt=art;
-      // Refresh only the currently visible medal panel. Keep its page index,
-      // navigation buttons/focus, settled numbers and highlight lifecycle.
-      if(panels[index].id==='TITLE')paint();
+      if (disposed) return;
+      hudArt = art;
+      drawMedals();
       // A medal ceremony that started before the art arrived gets its medal.
-      if(medalCeremony)medalCeremony.setMedal?.(hudArt?.getMedal?.(progression?.earnedTitles?.[0]?.id)??null);
+      medalCeremony?.setMedal?.(hudArt?.getMedal?.(earned[0]?.id) ?? null);
     },
     render() {},
     inspect() {
       return Object.freeze({
         settlement: credited ? "SETTLED" : "NOT_CREDITED",
         credited: credited ? receipt.credited : null,
-        panels: panels.map((panel) => panel.id),
-        shownScenes: panels.map((panel) => panel.scene),
-        // Named so the gap is visible rather than silently absent.
-        notBuilt: Object.freeze([]),
-        conditionalScenes: Object.freeze(['result_sub_rankup_scene','result_sub_titleget']),
-        visualGaps:Object.freeze(['ORIGINAL_RANK_ART','ORIGINAL_SCENE_TRANSITIONS']),
+        shown: Object.freeze([...shown]),
         feedback: tier,
-        entrance: section.dataset.entrance ?? null,
-        outOfScope: Object.freeze(["result_sub_net_scene"])
+        entrance: section.dataset.entrance ?? null
       });
     },
-    dispose() { if(disposed)return;disposed=true;entrance?.dispose?.(); entrance = null;medalCeremony?.dispose();medalCeremony=null;rankCeremony?.dispose();rankCeremony=null;hudArt=null;syncPanel?.dispose?.(); }
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      clearTimeout(ceremonyTimer); clearTimeout(prepareTimer);
+      document.removeEventListener?.("keydown", onSkipKey, true);
+      entrance?.dispose?.(); entrance = null;
+      medalCeremony?.dispose(); medalCeremony = null;
+      rankCeremony?.dispose(); rankCeremony = null;
+      card.dispose(); syncPanel?.dispose?.(); hudArt = null;
+    }
   });
 }

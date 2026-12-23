@@ -40,7 +40,6 @@ async function menu(page,id){await page.locator('button[data-menu-id="SYSTEM"]')
  for(let i=0;i<await rows.count()&&!(a&&b);i++){const buttons=rows.nth(i).locator('button');if(!a&&!(await buttons.nth(0).isDisabled())){await buttons.nth(0).click();a=true;continue;}if(!b&&!(await buttons.nth(1).isDisabled())){await buttons.nth(1).click();b=true;}}
  assert.ok(a&&b);await page.getByRole('button',{name:'開始練習',exact:true}).click();await screen(page,'BATTLE_FIELD');await sameCanvas();
  await screen(page,'BATTLE_RESULT');
- while(await page.getByRole('button',{name:'下一頁',exact:true}).isVisible())await page.getByRole('button',{name:'下一頁',exact:true}).click();
  await page.locator('.cm-vs5-exit:visible').click();await screen(page,'RAISING_HOME');await sameCanvas();report.checks.push('deferred Battle select -> actual practice -> Result -> Raising');
  assert.deepEqual(report.errors,[]);assert.deepEqual(report.missing,[]);report.status='PASS';console.log(JSON.stringify(report));await ctx.close();
 })().catch(e=>{report.status='FAIL';report.error=String(e);console.error(e);process.exitCode=1;}).finally(async()=>{fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n');await browser?.close();});

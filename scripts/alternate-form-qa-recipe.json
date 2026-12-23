@@ -13,7 +13,7 @@
     "src/data/championship/database-hero-portraits.r1.json": "src/data/championship/qa-database-hero-portraits.r1.json"
   },
   "privateSources": {
-    "alternate-form-qa.html": "e4d9262f85b0be7b9b4bac275a2a8f3601f17ab7915088ed3389606f69e7e3ee",
+    "alternate-form-qa.html": "711d4032e3559604f76c0cdacb2e4eca08d42bade76693c9329f7100158801cd",
     "qa/alternate-form-asset-catalog.json": "e508d137b9e54f635555814ad0ae2b35291dacf04288cd76e67706162cd4603e",
     "qa/alternate-form-product-catalog.json": "7e3a42fd5f114c5c38dbc441ca1affc553ef8ff8b862b83471496eeecae8c413",
     "qa/alternate-form-save.json": "d1da76da93a177a27d35d89b245ef59140514a9cdb50b05260a371524bdeaff7",

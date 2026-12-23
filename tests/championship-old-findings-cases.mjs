@@ -98,7 +98,9 @@ test('PR 296: a won battle pays what the thrown trader card promises', async () 
   assert.deepEqual([full.drop.cardTickets, full.tickets], [0, 0], 'a full ticket pouch takes none, and the page says none');
   const screens = source('src/championship/app/vs5Screens.js');
   for (const line of ['技能卡 +{n} 位元幣', '技能卡 +{n} 結晶', '技能卡 +{n} 轉蛋券']) assert.ok(screens.includes(line), line);
-  assert.match(screens, /gachaDrop\?\.cardBits > 0 \? gachaDrop\.cardBits : 0\)/, 'the held figure counts it');
+  assert.match(screens, /const cardBits = gachaDrop\?\.cardBits > 0 \? gachaDrop\.cardBits : 0;/);
+  assert.match(screens, /reduce\(\(sum, \[, bits\]\) => sum \+ bits, cardBits\)/, 'the earned figure counts it');
+  assert.match(screens, /receipt\.walletAfter \+ extraBits/, 'and so does the held one');
 });
 
 test('PR 296: a card thrown during the winning blow still counts, once', () => {

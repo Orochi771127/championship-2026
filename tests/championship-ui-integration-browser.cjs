@@ -301,11 +301,9 @@ async function footerReachable(page, selector, label) {
       // Practice runs the original AI policy (2026-10-05): this 1v1 between the
       // QA save's adults lasts about 50 s, past the 45 s screen wait.
       await page.waitForFunction(() => document.getElementById('cm-root')?.dataset.activeScreen === 'BATTLE_RESULT', null, { timeout: 120000 });
-      await page.getByRole('button', { name: '下一頁', exact: true }).click();
       const prize = await page.locator('.cm-vs5-result__body').textContent();
-      assert.match(prize, /獎金/);
+      assert.match(prize, /位元幣|獎金/);
       await page.screenshot({ path: path.join(output, 'battle-result-prize-390.png') });
-      while (await page.getByRole('button', { name: '下一頁', exact: true }).isVisible()) await page.getByRole('button', { name: '下一頁', exact: true }).click();
       await page.locator('.cm-vs5-exit:visible').click();
       await home(page);
       report.checks.battle = { oneExitPerLevel: true, practiceToResult: true };

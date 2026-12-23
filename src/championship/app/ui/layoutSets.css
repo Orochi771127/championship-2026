@@ -319,9 +319,7 @@ body[data-hunt-wide] .cm-vs2-root[data-screen="HUNT_FIELD"] .cm-hunt-controls-pa
   .cm-vs5-result__row-name { display: grid; justify-items: start; gap: 1px; }
   .cm-vs5-result__mvp { margin-right: 0; white-space: nowrap; }
   .cm-vs5-result__side { padding: 5px 7px 6px; }
-  :root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__body { padding: 12px 12px 10px; gap: 6px; }
-  :root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__body .cm-vs5-title { font-size: calc(26px * var(--text-scale, 1)); line-height: 1.15; }
-  :root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__body .cm-vs5-result__settlement { padding-block: 6px; }
+
 }
 
 /* ==== Data Arena lobby, desktop ========================================================== *
@@ -946,12 +944,6 @@ body:not([data-desktop-raising]) .int-rh2-root:has(.int-rh2-companion[data-open=
 }
 :root[data-theme="arcade"] .cm-dex-conditions__row {
   padding-block: 4px;
-}
-
-/* 7. Battle Result: crisp card spacing and readable reward hierarchy. */
-:root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result-card {
-  gap: 10px;
-  padding: 14px 16px;
 }
 
 /* 8. Story theater observation log: open cleanly above the control header so Log / Auto / Skip stay tappable. */

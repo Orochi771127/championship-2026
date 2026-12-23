@@ -23,7 +23,6 @@ import {BATTLE_FX_FRAMING_HOLD_MS, BATTLE_FX_IMPACT_GAP_MS, BATTLE_FX_INSET_RELE
 import {createBattleHitFeel} from '../src/championship/presentation/battleFx/battleHitFeel.js';
 import {BATTLE_PRELUDE_ZOOM_SHARE, battleFocusViewport} from '../src/championship/presentation/battleFocusViewport.js';
 import {BATTLE_AI_POSE_ABORTS, stepBattleAiLaunchPose} from '../src/championship/battle/battleAiAdaptation.js';
-import {mountBattleResultCharacters,resultReplayClock,resultVictoryHop,RESULT_VICTORY_HOP_TICKS,RESULT_VICTORY_REPLAY_HOLD_TICKS} from '../src/championship/presentation/battleResultCharacters.js';
 import {battleSequenceTicks,nativeAnimationCellAt} from '../src/championship/presentation/characterAnimationTimeline.js';
 import {createBattleRuntime} from '../src/championship/app/battleRuntime.js';
 import {createNativeHuntIndividual} from '../src/championship/hunt/capture/nativeHuntIndividual.js';
@@ -303,43 +302,6 @@ test('a fighter already within reach still lets go when every re-selection passe
   }
 });
 
-// ---------------------------------------------------------------- 6. the result podium
-const cell = src => ({src, width: 4, height: 4, origin: [2, 4]});
-const texture = () => ({source: {}, orig: {width: 4, height: 4}});
-function stageFixture() {
-  const roots = [], sprites = [], loads = [], ticks = new Set();
-  const vector = () => ({x: 0, y: 0, set(x, y = x) { this.x = x; this.y = y; }});
-  const stage = {PIXI: {Sprite: class { constructor() { this.anchor = vector(); this.position = vector(); this.scale = vector(); sprites.push(this); } },
-      Assets: {load: async src => { loads.push(src); return texture(); }, unload: async () => {}}},
-    app: {screen: {width: 390, height: 700}, ticker: {add: fn => ticks.add(fn), remove: fn => ticks.delete(fn)}},
-    createSceneRoot() { const root = {addChild() {}, destroy() { this.destroyed = true; }}; roots.push(root); return root; },
-    onResize: () => () => {}};
-  return {stage, roots, sprites, loads, ticks};
-}
-
-test('the podium stands a partner whose HUD frame is an illustration (public build), and the rest of the party with it', async () => {
-  // What the public HUD hands back since the card portraits became illustrations: no foot origin, never loaded here.
-  const illustration = {src: 'assets/production/database-display-web/ember.display.webp', sha256: 'x', width: 864, height: 691};
-  // Fixture species (none has a reviewed set, so the HUD route is the one that draws them).
-  const cells = {'fixture-ember': [cell('ember-0'), cell('ember-1')], 'fixture-flower': [cell('flower-0')]};
-  const hudArt = {getBattleCells: id => cells[id] ?? [], getBattleFrame: id => id === 'fixture-ember' ? illustration : cells[id][0]};
-  const s = stageFixture();
-  const mounted = await mountBattleResultCharacters({stage: s.stage, hudArt, participants: [{speciesId: 'fixture-flower'}, {speciesId: 'fixture-flower'}, {speciesId: 'fixture-ember'}], won: true});
-  assert.equal(s.roots.length, 1, 'the scene is mounted');
-  assert.equal(s.roots[0].destroyed, undefined, 'and it is not torn down again');
-  assert.equal(s.sprites.length, 3, 'all three partners stand');
-  for (const sprite of s.sprites) assert.ok(sprite.texture, 'every body has a loaded picture');
-  assert.ok(!s.loads.includes(illustration.src), 'the illustration is not a stage body');
-  for (const tick of s.ticks) tick({deltaMS: 400}); // later frames keep working
-  mounted.dispose();
-});
-
-test('the public HUD offers the animation cell itself beside the card portrait', () => {
-  const source = read('src/championship/presentation/publicCharacterHudArt.js');
-  assert.match(source, /getBattleCell\(id,sequenceId,elapsed\)\{const bank=get\(id\)\?\.battle,sequence=/);
-  assert.match(read('src/championship/presentation/battleResultCharacters.js'), /hudArt\.getBattleCell\?hudArt\.getBattleCell\(/);
-});
-
 // ---------------------------------------------------------------- 6b. time stopped is shown
 // Owner 2026-11-12: 「全場凍結，那應該有凍結特效啊。這樣看起來才不會是站著不動」.
 test('a held fighter is marked as held: who is frozen in a signature move and in a knockout freeze', async () => {
@@ -404,31 +366,10 @@ test('whole-screen light is held back when signature moves and knockouts follow 
   assert.match(layer, /\(ctx\.insets\?\.top \?\? 0\) \+ halfH/, 'and stay off the card rows');
 });
 
-test('a won podium replays a one-shot victory pose after a short hold; a looping pose is left alone', () => {
+test('a one-shot pose has a length and does not loop; a looping pose says so', () => {
   const pose = {playbackMode: 1, loopStartFrame: 0, frames: [{cell: 'a', ticks: 10}, {cell: 'b', ticks: 20}, {cell: 'c', ticks: 30}]};
   assert.deepEqual({...battleSequenceTicks(pose)}, {ticks: 60, loops: false});
   assert.equal(battleSequenceTicks({...pose, playbackMode: 2}).loops, true);
   assert.equal(battleSequenceTicks({frames: []}), null);
-  const cycle = 60 + RESULT_VICTORY_REPLAY_HOLD_TICKS;
-  let start = 0; const cells = [];
-  for (let elapsed = 0; elapsed < cycle * 2 + 15; elapsed++) {
-    const clock = resultReplayClock(elapsed, start, cycle); start = clock.start;
-    cells.push(nativeAnimationCellAt(pose, clock.t));
-  }
-  assert.equal(cells[5], 'a'); assert.equal(cells[cycle - 1], 'c', 'holds the last drawing');
-  assert.equal(cells[cycle], 'a', 'then plays again'); assert.equal(cells[cycle * 2 + 12], 'b');
-  assert.deepEqual(resultReplayClock(500, 0, 0), {t: 500, start: 0}, 'no cycle: the native clock as before');
 });
 
-test('a winner hops on each victory play: crouch, rise, land, then stands still on its feet', () => {
-  const still = {lift: 0, sx: 1, sy: 1};
-  assert.deepEqual(resultVictoryHop(-1), still, 'waiting its turn');
-  assert.deepEqual(resultVictoryHop(RESULT_VICTORY_HOP_TICKS), still, 'still after the hop');
-  const crouch = resultVictoryHop(5); assert.equal(crouch.lift, 0); assert.ok(crouch.sy < 0.95 && crouch.sx > 1.05, 'crouches before take-off');
-  const top = resultVictoryHop(15); assert.ok(top.lift > 0.99, 'reaches the full height mid-air');
-  const land = resultVictoryHop(29); assert.equal(land.lift, 0); assert.ok(land.sy < 0.95, 'squashes on landing');
-  for (let t = 0; t < RESULT_VICTORY_HOP_TICKS; t++) {
-    const hop = resultVictoryHop(t);
-    assert.ok(hop.lift >= 0 && hop.lift <= 1 && hop.sx > 0.9 && hop.sx < 1.1 && hop.sy > 0.85 && hop.sy < 1.1, `tick ${t} stays in range`);
-  }
-});

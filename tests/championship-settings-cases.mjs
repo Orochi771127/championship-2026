@@ -26,7 +26,6 @@ import { createAudioBus, effectiveGain } from "../src/championship/presentation/
 import { createHighlightAudio } from "../src/championship/presentation/highlight/highlightAudio.js";
 import { HIGHLIGHT_COMPACT, highlightOverrides, resolveHighlightTiming } from "../src/championship/presentation/highlight/highlightTimeline.js";
 import { createHighlightSequence } from "../src/championship/presentation/highlight/createHighlightSequence.js";
-import { resultHeroAnchor, resultFrameLayout, RESULT_FRAME_DROP, mountBattleResultCharacters, resultAnchorFor, resultStageLight, RESULT_ANCHORS } from "../src/championship/presentation/battleResultCharacters.js";
 
 // ---- Fixtures -----------------------------------------------------------------
 function memoryStorage({ failWrites = false } = {}) {
@@ -548,32 +547,6 @@ test("the highlight's effects sit behind the plate and its light falls on the ch
   assert.equal(host.children.length, 0, "both layers are removed");
 });
 
-test("the result characters stand low on the stage and the hero anchor follows them", () => {
-  const layout = resultFrameLayout(390, 700);
-  assert.equal(RESULT_FRAME_DROP, 0.7);
-  assert.ok(Math.abs(layout.top - (700 - 192 * (390 / 256)) * 0.7) < 0.01);
-  const hero = resultHeroAnchor({ width: 390, height: 700, slots: [0] });
-  assert.ok(hero.x > 0.1 && hero.x < 0.3, "slot 0 stands on the left");
-  assert.ok(hero.y > 0.55 && hero.y < 0.85, "and low on the stage");
-  const team = resultHeroAnchor({ width: 390, height: 700, slots: [0, 1, 2] });
-  assert.ok(Math.abs(team.x - 0.5) < 0.05, "three characters centre the light");
-  assert.equal(resultHeroAnchor({ width: 390, height: 700, slots: [] }), null);
-});
-
-test("the victory podium centres the party; the native layout stays the default", () => {
-  for (const index of [0, 1, 2]) assert.deepEqual(resultAnchorFor(index, [0], "native"), RESULT_ANCHORS[index]);
-  const solo = resultHeroAnchor({ width: 390, height: 700, slots: [0], layout: "podium" });
-  assert.ok(Math.abs(solo.x - 0.5) < 0.01, "one winner stands in the middle");
-  assert.ok(solo.y > 0.55 && solo.y < 0.85, "on the same floor line as before");
-  const pair = resultHeroAnchor({ width: 390, height: 700, slots: [0, 2], layout: "podium" });
-  assert.ok(Math.abs(pair.x - 0.5) < 0.01, "two winners share the middle");
-  assert.ok(Math.abs(resultStageLight({ width: 390, height: 700, slots: [0], layout: "podium" }).x - 0.5) < 0.01);
-  // A wide body whose cells are not centred on its feet is centred by its bounds.
-  const bounds = { left: 90, top: 60, right: 250, bottom: 175 };
-  const { scale, left } = resultFrameLayout(390, 700, bounds, { centre: true });
-  assert.ok(Math.abs(left + (bounds.left + bounds.right) / 2 * scale - 195) < 0.01);
-});
-
 // ---- Presentation readers -------------------------------------------------------------------
 test("presentations read the resolved attributes, with the system as the fallback", () => {
   const doc = fakeDocument();
@@ -692,30 +665,4 @@ test("the earlier interface skin stays scoped to the retired retro theme and is 
   }
   // Its fixed type follows the text-size setting like every other sheet.
   assert.equal(/font-size:\s*[0-9.]+(px|rem)\s*;/.test(css), false, "no fixed font size is left");
-});
-
-
-test('result group fitting retains common scale and keeps large alpha cell unions inside padding',()=>{
- const bounds={left:-120,top:-70,right:350,bottom:260};
- for(const [width,height] of [[390,700],[320,500],[720,280]]){
-  const p=resultFrameLayout(width,height,bounds);
-  assert.ok(p.left+bounds.left*p.scale>=8-1e-8);
-  assert.ok(p.left+bounds.right*p.scale<=width-8+1e-8);
-  assert.ok(p.top+bounds.top*p.scale>=8-1e-8);
-  assert.ok(p.top+bounds.bottom*p.scale<=height-8+1e-8);
- }
-});
-test('mounted result actors normalize 4x HUD cells, retain legacy size and normalize each new pose',async()=>{
- const vector=()=>({x:0,y:0,set(x,y=x){this.x=x;this.y=y;}}),sprites=[];
- class Sprite{constructor(){this.anchor=vector();this.position=vector();this.scale=vector();sprites.push(this);}}
- const cells=[{src:'hd-a',width:26.75,height:11.5,origin:[14.5,8.75]},{src:'hd-b',width:28,height:12,origin:[16,9]}],legacy={src:'legacy',width:32,height:16,origin:[16,11]};
- const textures=new Map([...cells.map(c=>[c.src,{orig:{width:c.width*4,height:c.height*4},source:{}}]),['legacy',{orig:{width:32,height:16},source:{}}]]);
- let tick,pose=0;const stage={PIXI:{Sprite,Assets:{load:async s=>textures.get(s),unload:async()=>{}}},app:{screen:{width:390,height:700},ticker:{add:f=>{tick=f;},remove(){}}},createSceneRoot:()=>({addChild(){},destroy(){}}),onResize:()=>()=>{}};
- const hudArt={getBattleCells:id=>id==='hd'?cells:[legacy],getBattleFrame:id=>id==='hd'?cells[pose]:legacy};
- const mounted=await mountBattleResultCharacters({stage,hudArt,participants:[{speciesId:'hd'},{speciesId:'legacy'}],won:false});
- const expected=390/256;assert.equal(sprites[0].scale.x,expected/4);assert.equal(sprites[1].scale.x,expected);
- assert.equal(sprites[0].texture.orig.width*sprites[0].scale.x,cells[0].width*expected);
- pose=1;tick({deltaMS:17});assert.equal(sprites[0].texture,textures.get('hd-b'));assert.equal(sprites[0].scale.x,expected/4);
- assert.ok(sprites[0].position.x-sprites[0].anchor.x*sprites[0].texture.orig.width*sprites[0].scale.x>=8);
- mounted.dispose();
 });

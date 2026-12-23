@@ -193,7 +193,13 @@ export function createResultCard({ won, title, titleClass = "", stars = null, st
       played = true;
       element.dataset.played = "true";
       // A finger still tapping attack must not press a key that has just come up under it. The keyboard is not held back.
-      if (actions) { actions.style.pointerEvents = "none"; setTimeout(() => { actions.style.pointerEvents = ""; }, RESULT_TAP_GUARD_MS); }
+      if (actions) {
+        actions.style.pointerEvents = "none"; setTimeout(() => { actions.style.pointerEvents = ""; }, RESULT_TAP_GUARD_MS);
+        // The same finger may lift just after the guard: a click counts only when its press began on the keys.
+        let pressed = false; const until = Date.now() + RESULT_TAP_GUARD_MS * 3;
+        actions.addEventListener?.("pointerdown", () => { pressed = true; }, true);
+        actions.addEventListener?.("click", (event) => { if (event.detail > 0 && !pressed && Date.now() < until) { event.preventDefault(); event.stopPropagation(); } }, true);
+      }
       if (won) celebrate(); else mourn();
       follow();
       starNodes.forEach((star, index) => animate(star, [{ transform: "scale(.4) rotate(-90deg)", opacity: 0 }, { transform: "scale(1.5) rotate(8deg)", opacity: 1, offset: .6 }, { transform: "none", opacity: 1 }],
