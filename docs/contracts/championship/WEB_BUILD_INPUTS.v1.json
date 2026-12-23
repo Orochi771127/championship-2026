@@ -60897,7 +60897,7 @@
       },
       {
         "path": "src/championship/app/ui/news.css",
-        "sha256": "36a4f482616edbbd6d9172a52e1c24dfd261b777326c4f63230440b0e8a04b8c"
+        "sha256": "b3dc058f3ace2111731b2a87a0428ad604d78d9f17bf95be7176c8129783144a"
       },
       {
         "path": "src/championship/app/ui/newsGlyphs.js",
@@ -60933,7 +60933,7 @@
       },
       {
         "path": "src/championship/app/ui/screenLayout.css",
-        "sha256": "0a5a202bf5503b4df840ead630e25363aa1c88a71e1a11ac96a6c8d23aea89b9"
+        "sha256": "c50ecec4630567316bdaeffef2ef6dfd8fcd6a1fd432f0f5d143d63c2ec0c76e"
       },
       {
         "path": "src/championship/app/ui/settings.css",

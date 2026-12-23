@@ -21,6 +21,11 @@ dialog.cm-dialog:is([data-variant="news"], [data-variant="support"]) .cm-dialog_
   dialog.cm-dialog[data-variant="support"] { width: min(620px, calc(100 * var(--cm-vw, 1vw) - 24px)); }
   .cm-support-form .cm-feedback-form__cats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cm-support-form textarea.cm-feedback-form__note { min-height: 64px; }
+  /* Held sideways there is width to spare and no height: the message on the left, the reply address on the right, so the keys cover nothing. */
+  .cm-support-form:where(:not([hidden])) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 14px; align-items: start; }
+  .cm-support-form > :is(.cm-feedback-form__cats, .cm-feedback-form__privacy) { grid-column: 1 / -1; }
+  .cm-support-form > .cm-feedback-form__label:has(textarea) { grid-column: 1; grid-row: span 2; }
+  .cm-support-form > :is(.cm-feedback-form__label:has(input), .cm-support-form__facts) { grid-column: 2; }
 }
 /* The chosen kind and the key that sends have to stand out on the arcade theme's white keys too. */
 :root body dialog.cm-dialog[data-variant="support"] .cm-support-form .cm-feedback-form__cat[aria-pressed="true"] { background: var(--ax-yellow, #ffd23f); color: #14141f; }

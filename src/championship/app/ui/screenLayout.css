@@ -1707,6 +1707,8 @@
 :root body .cm-vs2-field__viewport .cm-vs2-field__loading-text { color: #fff; font-size: calc(15px * var(--text-scale, 1)); font-weight: 900; }
 /* White words with an ink edge read on any sky and any colour style. */
 :is(.cm-vs2-field__loading-text, .cm-load-tip, .int-rh2-resident-assets[data-phase="loading"] > p) { -webkit-text-stroke: 3px #14141f; paint-order: stroke fill; letter-spacing: .04em; }
+/* The calendar's last line stands on the page itself, not on a card: light words, or it cannot be read. */
+:root[data-theme="arcade"] body .cm-schedule-footer { color: #fff; text-shadow: 0 1px 0 #14141f, 0 0 4px rgba(20, 20, 31, 0.6); }
 .cm-load-tip { box-sizing: border-box; width: 100%; min-height: 2.9em; margin: 0; color: #ffe04a; font-size: calc(14px * var(--text-scale, 1)); font-weight: 800; line-height: 1.45; text-align: center; overflow-wrap: anywhere; text-wrap: balance; }
 /* The field's own words and keys wait until the field is there. */
 .cm-vs2-field:has(.cm-vs2-field__loading) :is(.cm-hunt-controls-panel, .cm-cer-hint) { visibility: hidden; }
