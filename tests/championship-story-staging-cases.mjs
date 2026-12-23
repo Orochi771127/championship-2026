@@ -1399,3 +1399,40 @@ test("while the player walks, the scene's controls can be read; on the stage it 
   stage.walking(false); assert.equal(scene.attributes["aria-hidden"],"true");
   stage.dispose();
 });
+
+test("Batch 3: Void Lord entrance continuity, Saku rescue tone, and Data Arena boss story wiring", async () => {
+  const [{ STORY_STAGES }, { STORY_VN_COPY }, { STORY_STAGE_COPY }] = await Promise.all([
+    import("../src/championship/data/storyStages.js"),
+    import("../src/championship/text/storyVnText.js"),
+    import("../src/championship/text/storyStageText.js")
+  ]);
+  const arenaSource = readFileSync("src/championship/app/dataArenaScreen.js", "utf8");
+  const arenaCss = readFileSync("src/championship/app/dataArena.css", "utf8");
+  // Data Arena wires all 6 zone boss fields -> STORY_STAGES boss nameKey / phase / rest callouts.
+  for (let z = 1; z <= 6; z++) {
+    const field = `field_zb0${z}_01`;
+    const stageId = `${z}-6`;
+    assert.ok(arenaSource.includes(field) && arenaSource.includes(`'${stageId}'`), `dataArenaScreen maps ${field} -> ${stageId}`);
+    const boss = STORY_STAGES[stageId]?.boss;
+    assert.ok(boss?.nameKey && boss?.phase?.key && boss?.rest?.key, `${stageId} defines nameKey/phase/rest`);
+    for (const loc of ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]) {
+      assert.ok(STORY_STAGE_COPY[loc]?.[boss.nameKey], `${loc} ${boss.nameKey}`);
+      assert.ok(STORY_STAGE_COPY[loc]?.[boss.phase.key], `${loc} ${boss.phase.key}`);
+      assert.ok(STORY_STAGE_COPY[loc]?.[boss.rest.key], `${loc} ${boss.rest.key}`);
+    }
+  }
+  assert.ok(arenaSource.includes("event.beat === 'PHASE'") && arenaSource.includes("bossStory?.phase"), "PHASE beat triggers boss story callout");
+  assert.ok(arenaSource.includes("event.beat === 'REST'") && arenaSource.includes("bossStory?.rest"), "REST/KNEEL beat triggers boss story callout");
+  assert.ok(arenaCss.includes('.da-banner[data-story="1"]'), "dataArena.css styles story boss banner safely for mobile");
+
+  // Ch 2 Void Lord entrance: Hush introduces rumor title, Lord speaks '晚安', Ai-chan reacts with static/shiver (no Ch 16 spoiler).
+  const zhVn = STORY_VN_COPY["zh-Hant"];
+  assert.ok(zhVn.NM_CH02_07.includes("螺旋虛空領主"), "Hush introduces rumored title in NM_CH02_07");
+  assert.ok(zhVn.NM_ST1_PAW.includes("晚安"), "Lord speaks 晚安 in Ch 2 so Ch 9 callback holds");
+  assert.ok(zhVn.NM_CH02_16.includes("{tamer}") && !zhVn.NM_CH02_16.includes("螺旋虛空領主"), "Ai-chan reacts to static/shiver without omniscient title drop");
+
+  // 6-6 rescue persona unified with weary compassionate Saku/Lord (no cliché villain threats).
+  const zhStage = STORY_STAGE_COPY["zh-Hant"];
+  assert.notEqual(zhStage.RESCUE_LOCK, "你殺不了我。");
+  assert.notEqual(zhStage.RESCUE_NAME, "再打，我就拿走你的名字。");
+});

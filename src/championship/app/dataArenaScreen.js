@@ -38,6 +38,9 @@ import { juicyPresentationEnabled } from "../presentation/juicy/juicyArt.js";
 import { RELAY_ROSTER, relayPartner } from '../modes/dataArena/dataArenaRelayRoster.js';
 import { bossArtSources, prepareBossPacks } from '../presentation/dataArena/dataArenaBossArt.js';
 import { storyStageText } from '../text/storyStageText.js';
+import { STORY_STAGES } from '../data/storyStages.js';
+import { STORY_VN_SPEAKERS } from '../data/storyVnCampaign.js';
+import { storyVnText } from '../text/storyVnText.js';
 import { lampField, lampAudioClock, rescueTime } from '../presentation/dataArena/dataArenaBossLamp.js';
 import { oathField, knockTimes, shieldFront } from '../presentation/dataArena/dataArenaBossOath.js';
 import { bossContains, LAMP_RISE, riseMusicFrom, EXPEL_MUSIC_LEAD } from '../modes/dataArena/dataArenaBossFight.js';
@@ -280,6 +283,46 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const slotKeyLabel = slot => gameMode === "RELAY" ? SLOT_KEYS[slot].split("·")[1] : SLOT_KEYS[slot];
   if (campaign) { gameMode = "RELAY"; relayArenaId = campaign.field; }
   const bossStage = campaign?.mechanic?.kind === 'BOSS';
+  const BOSS_STAGE_ID_BY_FIELD = Object.freeze({
+    field_zb01_01: '1-6',
+    field_zb02_01: '2-6',
+    field_zb03_01: '3-6',
+    field_zb04_01: '4-6',
+    field_zb05_01: '5-6',
+    field_zb06_01: '6-6',
+  });
+  const bossStoryId = bossStage ? (campaign?.stageId ?? BOSS_STAGE_ID_BY_FIELD[campaign?.mechanic?.field] ?? null) : null;
+  const bossStory = bossStoryId ? (STORY_STAGES[bossStoryId]?.boss ?? null) : null;
+  let bossRestCuePhase = 0;
+  function bossStorySpeakerLabel(speakerId, locale) {
+    if (!speakerId || speakerId === 'narrator') return '';
+    if (speakerId === 'partner') {
+      const activeSpecies = sim?.getState?.()?.player?.speciesId;
+      const activePartner = activeSpecies != null ? cast.partners.find((p) => p.speciesId === activeSpecies)?.name : null;
+      return activePartner || storyVnText('SPEAKER_PARTNER', locale) || '';
+    }
+    const nameKey = STORY_VN_SPEAKERS[speakerId]?.nameKey;
+    if (!nameKey) return '';
+    return storyVnText(nameKey, locale) ?? storyStageText(nameKey, locale) ?? '';
+  }
+  function formatBossStoryCue(cue, multiline = false) {
+    if (!cue?.key) return '';
+    const locale = getLocale();
+    const line = storyStageText(cue.key, locale);
+    if (!line) return '';
+    const speaker = bossStorySpeakerLabel(cue.speaker, locale);
+    if (!speaker) return line;
+    const cjk = locale.startsWith('zh') || locale === 'ja';
+    if (multiline) return cjk ? `${speaker}\n「${line}」` : `${speaker}\n"${line}"`;
+    return cjk ? `${speaker}：「${line}」` : `${speaker}: "${line}"`;
+  }
+  function bossDisplayName(fallback) {
+    if (bossStory?.nameKey) {
+      const named = storyStageText(bossStory.nameKey, getLocale());
+      if (named) return named;
+    }
+    return fallback;
+  }
   const lamp=bossStage && campaign.mechanic.field===lampField;
   let skipBeat=false, padDashWas=false, rageCued=false, voiceHeld=false, lockSettled=false;
   let replies=0, rescuePanel=null, rescueWin=null, endingDirector=null;
@@ -1472,7 +1515,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       put("bossShown", hudRefs.boss, (node, v) => { node.hidden = !v; }, true);
       // Burst evolution: a burst relay rival goes by its form's name.
       const rivalBurst = snap.relay?.rivalBurst;
-      put("bossName", hudRefs.bossName, text, rivalBurst?.phase === 'BURST' ? speciesName(rivalBurst.form) : rivalName(rival.id));
+      put("bossName", hudRefs.bossName, text, rivalBurst?.phase === 'BURST'
+        ? speciesName(rivalBurst.form)
+        : (bossStage ? bossDisplayName(rivalName(rival.id)) : rivalName(rival.id)));
       put("bossElement", hudRefs.bossElement, (node, speciesId) => {
         const element = speciesTaxonomyForId(speciesId)?.element ?? null;
         node.replaceChildren(...(element ? [taxonomyGlyph(`element.${element}`, 16)] : []));
@@ -1585,12 +1630,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   let tpFlashTimer = null;
   let bannerTimer = null;
   let rivalBurstWarned = false;
-  function banner(message, tone = "warn", ms = 2600) {
+  function banner(message, tone = "warn", ms = 2600, { story = false } = {}) {
     const node = hudRefs.banner;
     node.textContent = message; node.dataset.tone = tone; node.hidden = false;
+    if (story) node.dataset.story = "1"; else delete node.dataset.story;
     node.classList.remove("is-showing"); void node.offsetWidth; node.classList.add("is-showing");
     clearTimeout(bannerTimer);
-    bannerTimer = setTimeout(() => { node.hidden = true; }, ms);
+    bannerTimer = setTimeout(() => { node.hidden = true; delete node.dataset.story; }, ms);
   }
 
   // ------------------------------------------------------------------ events -> DOM/audio/music
@@ -1862,6 +1908,18 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             LAMP_SEEN.rise=true;
             releaseInputs();
           }
+          if (event.beat === 'PHASE' && bossStory?.phase) {
+            const phaseBanner = formatBossStoryCue(bossStory.phase, false);
+            if (phaseBanner) banner(phaseBanner, 'boss', 3200, { story: true });
+          }
+          if ((event.beat === 'REST' || event.beat === 'KNEEL') && bossStory?.rest) {
+            const phaseNow = event.phase ?? 1;
+            if (bossRestCuePhase !== phaseNow) {
+              bossRestCuePhase = phaseNow;
+              const restBanner = formatBossStoryCue(bossStory.rest, false);
+              if (restBanner) banner(restBanner, 'good', 2800, { story: true });
+            }
+          }
           bossSound(audio,event,campaign?.mechanic?.field);
           break;
         case 'STAGE_MECHANIC':
@@ -1881,7 +1939,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'RIVAL_KO': if(!lamp) audio?.play('kill'); break;
         case 'RELAY_INTRO': {
           if (bossStage) {
-            bossLandingPlayed=skipBeat=sweepTold=rageCued=voiceHeld=lockSettled=false; lastWick=0;
+            bossLandingPlayed=skipBeat=sweepTold=rageCued=voiceHeld=lockSettled=false; lastWick=0; bossRestCuePhase=0;
             knocks=0;
             if(lamp) audio?.playLamp?.();
             else if(!oath) audio?.play('slam');
@@ -3636,7 +3694,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       root.dataset.mode = gameMode;
       panel.dataset.mode = gameMode;
       music?.setScene(selectDataArenaMusic(gameMode), `arena-select:${gameMode}`);
-      eyebrow.textContent = bossStage ? campaignCast[0]?.name : t(`mode.${gameMode}`);
+      eyebrow.textContent = bossStage ? bossDisplayName(campaignCast[0]?.name) : t(`mode.${gameMode}`);
       for (const node of modes.children) node.setAttribute("aria-checked", String(node.dataset.mode === gameMode));
       intel.textContent = bossStage ? '' : t(`intel.${gameMode}`);
       // Owner 2026-12-01 (「場地的話也是每場隨機好了」): the 3v3 trial draws its field at the start of every match.
@@ -3776,7 +3834,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     for (const key of lines) listing.appendChild(el("li", "", t(key)));
     const go = button("da-btn da-btn--primary", t("brief.go"), () => { records.markBriefingSeen(); void startMatch(); }, signal);
     go.dataset.autofocus = "1";
-    if (gameMode === "RELAY") panel.append(briefPictures(), ...(bossStage ? [el("p", "da-tips", campaignCast[0]?.name)] : []), go);
+    if (gameMode === "RELAY") panel.append(briefPictures(), ...(bossStage ? [el("p", "da-tips", bossDisplayName(campaignCast[0]?.name))] : []), go);
     else panel.append(listing, el("p", "da-tips", t(duel ? "brief.T.tips" : "brief.tips")), go);
     showOverlay(panel);
   }
