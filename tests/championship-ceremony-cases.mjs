@@ -159,6 +159,26 @@ test("a tap settles a moment first and dismisses it second; a toast takes no inp
   toast.dispose();
 });
 
+// Independent review of PR 621: on a phone the tap that closed the medal pressed the key under the finger and left the page.
+test("the click of a tap on a ceremony never reaches the screen below, and the next tap does", () => {
+  const doc = fakeDocument(), timers = fakeTimers(), host = doc.createElement("div");
+  const run = playCeremony({ host, kind: "medal", doc, ...timers, build() {} });
+  const click = (detail = 1) => { let eaten = false; doc.dispatch("click", { detail, preventDefault() {}, stopPropagation() { eaten = true; } }); return eaten; };
+  run.element.dispatch("pointerdown");
+  assert.equal(click(), true, "the settling tap");
+  doc.dispatch("pointerdown"); run.element.dispatch("pointerdown");
+  assert.equal(run.element.dataset.state, "leaving");
+  assert.equal(click(), true, "the closing tap");
+  assert.equal(click(), false, "eaten once");
+  run.element.dispatch("pointerdown");
+  doc.dispatch("pointerdown");
+  assert.equal(click(), false, "a press that never became a click does not eat the next tap");
+  run.element.dispatch("pointerdown");
+  assert.equal(click(0), false, "a key press on a button is not that tap");
+  assert.equal((doc.listeners.click ?? []).length + (doc.listeners.pointerdown ?? []).length, 0, "no listener left");
+  run.dispose();
+});
+
 test("Escape settles then dismisses a moment without stealing other keys", () => {
   const doc = fakeDocument(), timers = fakeTimers(), host = doc.createElement("div");
   const run = playCeremony({ host, kind: "evolve", doc, ...timers, build() {} });
@@ -291,11 +311,11 @@ test("RANK_UP_CEREMONY_20261216: one ceremony for every rank rise - the result p
   assert.match(main, /const pending = app\?\.getPendingRankUp\?\.\(\) \?\? null;\s+if \(!pending \|\| rankUpRun\) return null;\s+app\.markRankShown\(\);/);
   assert.match(main, /playCeremony\(\{ host: host \?\? stage, kind: 'rank-up', cue: 'rankup',/);
   assert.match(main, /rank: pending\.after, from: pending\.before, rungs: RANK_UNLOCKS\.length, level: pending\.level/);
-  // The battle result plays it on its 升階 page, which names the ranks; the Journey plays it when a pour opens a rank.
+  // The battle result plays it after its card has landed and names the ranks on the card; the Journey plays it when a pour opens a rank.
   assert.match(main, /rankUp: \(\{ host \}\) => presentRankUp\(\{ host \}\),/);
-  assert.match(result, /if \(panels\[index\]\.id === 'RANK'\) presentRank\(\);/);
+  assert.match(result, /if \(rankUp \|\| earned\.length\) ceremonyTimer = setTimeout\(present, /);
   assert.match(result, /rankCeremony = ceremonies\?\.rankUp\?\.\(\{ host: root \}\) \?\? null;/);
-  assert.match(result, /progression\.rankBeforeName\?\?progression\.rankBefore\} → \$\{progression\.rankAfterName\?\?progression\.rankAfter\}/);
+  assert.match(result, /progression\.rankBeforeName \?\? progression\.rankBefore\} → \$\{progression\.rankAfterName \?\? progression\.rankAfter\}/);
   assert.doesNotMatch(result, /階級 \{before\}/, "never a bare rank number");
   assert.match(main, /announceRank: \(\) => \{ presentRankUp\(\); \},/);
   assert.match(journey, /function announceUnlock\(\) \{ host\.announceRank\?\.\(\); \}/);
@@ -369,7 +389,7 @@ test("integrations decorate settled state and clean up with their screens", () =
   assert.doesNotMatch(vs5, /^import .*ceremony/m, "the Battle screens keep importing display copy only; main.js hands the ceremonies in");
   const main = fs.readFileSync("src/championship/app/main.js", "utf8");
   assert.match(main, /ceremonies: battleCeremonies,/);
-  assert.match(vs5, /if \(panels\[index\]\.id === 'TITLE'\) presentMedal\(\);/, "the medal belongs to the original title page");
+  assert.match(vs5, /onDone: \(\) => \{ medalCeremony = null; presentRank\(\); \}/, "the medal first, the rank after it");
   assert.match(vs5, /medalCeremony\?\.dispose\(\)/);
   assert.match(vs5, /versus\?\.dispose\(\);/);
   const raising = fs.readFileSync("src/championship/app/raisingHomeP1RView.js", "utf8");

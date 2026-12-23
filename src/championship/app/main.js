@@ -59,7 +59,6 @@ import {loadPublicCharacterHudArt as loadRegisteredCharacterHudArt} from '../pre
 import {createTitleImageLifecycle} from '../presentation/titleImageLifecycle.js';
 import {mountWebAppInstall, isInstalledWebApp, isMobileOrInstalledWebApp} from './webAppInstall.js';
 import {loadRegisteredHuntFeedbackArt} from '../presentation/huntFeedbackArt.js';
-import {mountBattleResultCharacters} from '../presentation/battleResultCharacters.js';
 import {nativeBattleWinPercent} from '../battle/nativeTitleProgression.js';
 import { mountBattleAudioPresentation } from '../presentation/battleAudioPresentation.js';
 import { createBattleImpactAudio } from '../presentation/battleFx/battleImpactAudio.js';
@@ -234,7 +233,6 @@ import { resolveSceneMusic } from '../presentation/sceneMusicCatalog.js';
 import { ORIGINAL_MUSIC_CUES, selectOriginalMusic } from '../presentation/originalMusicCatalog.js';
 import { resolveGuideAppearance, setGuideAppearance } from '../presentation/aiChanGuide.js';
 import { cappedPixelRatio, currentQuality, currentQualityTier, highlightMode, prefersReducedMotion } from '../presentation/presentationPreferences.js';
-import { resultHeroAnchor, resultStageLight } from '../presentation/battleResultCharacters.js';
 import { formatDateTime, formatList, onLocaleChange, getLocale } from '../text/locale.js';
 import { retranslate, setLabel, setText, uiText } from '../text/uiText.js';
 import { paintGachaTicketBadge } from './cyberGachaIcons.js';
@@ -3163,6 +3161,10 @@ async function mountHuntResult() {
   });
 }
 
+/** The one result card's sheet (ui/resultCard.css), shared with the 3v3. */
+const loadResultCardStyles=()=>loadStylesheet(new URL('./ui/resultCard.css',import.meta.url).href)
+  .catch(error=>{console.warn('Result card style unavailable',error);});
+
 /**
  * The important-highlight template on the result stage. The view says where
  * the plate is and which settled figure it shows; this supplies the one Pixi
@@ -3225,13 +3227,12 @@ async function mountBattleResult() {
   if(tutorial)battleRuntime=tutorial.runtime;
   // The result consumes the app's actual receipt, including loss and clamping.
   const chosen = battleRuntime.getChosenMatch?.() ?? null;
-  const record=app.getTitleProgress().record;
   // Snapshot the settled data before any asynchronous decoration: onExit may
   // clear battleRuntime while those requests are still pending.
   const participants=tutorial?.participants??battleRuntime.getResultParticipants();
   const outcome=tutorial?.outcome??battleRuntime.outcome();
   const summary=tutorial?null:battleSummaryFor(battleAttemptId);
-  let hudArt=null,disposed=false,resultCharacters=null;
+  let disposed=false;
   const receipt = tutorial?null:app.getBattleReceipt();
   const progression = battleProgressBefore?{rankBefore:battleProgressBefore.rank,rankAfter:app.getTamerRank(),
     rankBeforeName:tamerRankName(battleProgressBefore.rank)??null,rankAfterName:tamerRankName(app.getTamerRank())??null,
@@ -3241,22 +3242,11 @@ async function mountBattleResult() {
   const feedback = tier === 'highlight'
     ? { tier, settlement: receipt.rewardBits > 0 ? { credited: receipt.credited, rewardBits: receipt.rewardBits, clamped: receipt.clamped === true } : null }
     : { tier };
-  let stageReady = null,hudReady = null;
-  // Which of the three result slots will show a character, so the highlight's
-  // light can fall where they stand (resultHeroAnchor, same frame layout).
-  let heroSlots=[];
-  let characterHostNode = null;
-  // Owner 2026-10-28: the party stands centred on a podium; the classic theme
-  // keeps the native result positions.
-  const resultLayout = document.documentElement?.dataset?.theme === 'classic' ? 'native' : 'podium';
-  const heroAnchor = () => {
-    const box = characterHostNode?.getBoundingClientRect?.();
-    return box && heroSlots.length ? resultHeroAnchor({ width: box.width, height: box.height, slots: heroSlots, layout: resultLayout }) : null;
-  };
-  const {createBattleResultView} = await import('./vs5Screens.js');
+  let stageReady = null;
+  const [{createBattleResultView}] = await Promise.all([import('./vs5Screens.js'), loadResultCardStyles()]);
   // Sync EXP from this attempt's own settlement (Owner 2026-11-09).
   const syncGains=tutorial?null:(gains=>gains&&receipt&&gains.attemptId===(receipt.attemptId??null)?gains:null)(app.getLastSyncGains?.());
-  const syncPanel=syncGains?syncGainPanelFor(syncGains):null;
+  const syncPanel=syncGains?syncGainPanelFor(syncGains,{portraits:false}):null; // the card already shows the whole bodies
   // Journey tower (Owner 2026-11-10): this attempt's floor, and a key to the next one (or a retry).
   const tower=tutorial?null:(entry=>entry&&receipt&&entry.attemptId===(receipt.attemptId??null)?entry:null)(app.getLastTowerResult?.());
   if(tower?.overclock)showGameToast(overclockLine(tower.overclock),4200);
@@ -3311,11 +3301,18 @@ async function mountBattleResult() {
     tower.rewards.tickets > 0 ? journeyText('tower.tickets', { value: tower.rewards.tickets }) : null,
     tower.rewards.diamonds > 0 ? journeyText('tower.diamonds', { value: tower.rewards.diamonds }) : null].filter(Boolean).join('・')}`] : [];
   const tactic=tutorial?null:tacticRecordPanelFor(battleRuntime,{attemptId:battleAttemptId,matchTitle,context:sparSettled?{series:'PRACTICE',bout:sparSettled.bout,tactic:sparSettled.tactic,won:sparSettled.won}:null});
+  // The partners on the card: their own bodies and the names the rest of the game shows.
+  const party = participants.filter(Boolean).slice(0, 3).map((entry) => {
+    const owned = entry.instanceId ? app.resolveRaisingInstance?.(entry.instanceId) : null, index = juicySpeciesIndex(entry.speciesId);
+    return { instanceId: entry.instanceId ?? null, speciesId: entry.speciesId ?? null,
+      name: owned?.displayName ? raisingDisplayName(owned) : index === null ? entry.displayName ?? '' : speciesName(index) };
+  });
   const diagnosis = tutorial || typeof buildBattleResultDiagnosis !== 'function' ? null : buildBattleResultDiagnosis({
     outcome,
     tacticRecord: tactic?.record ?? null,
     summary,
-    participants,
+    // These three are the player's own; the advice names them and looks for that side.
+    participants: party.map((member) => ({ ...member, team: 0, displayName: member.name })),
     syncOf: (id) => app.getSyncLevel?.(id) ?? null,
     skillCardState: battleRuntime?.getSkillCardCarryState?.() ?? null,
     syncGains
@@ -3368,8 +3365,8 @@ async function mountBattleResult() {
   const loopActions = tutorial || (chosen?.championship && app.getChampionshipRun()?.continues) ? null : [
     ...(!followUp ? [{ id: 'battle', label: uiText(outcome.winningTeam === 0 ? 'LOOP_GO_BATTLE' : 'LOOP_RETRY_BATTLE'), primary: outcome.winningTeam !== 0,
       onClick: () => leaveAndOpen(() => app.openBattle?.()) }] : []),
-    { id: 'roster', label: uiText('LOOP_GO_ROSTER'), onClick: () => leaveAndOpen(() => app.openPartnerList?.()) },
-    { id: 'hunt', label: uiText('LOOP_GO_HUNT'), onClick: () => leaveAndOpen(() => expeditionSource?.intents.openGate()) }
+    // BATTLE_RESULT_CARD_20261224: stronger partners are the answer to a loss; a win keeps its two keys.
+    ...(outcome.winningTeam === 0 ? [] : [{ id: 'roster', label: uiText('LOOP_GO_ROSTER'), onClick: () => leaveAndOpen(() => app.openPartnerList?.()) }])
   ];
   const resultTitles = titleControls();
   const resultView=createBattleResultView({
@@ -3379,23 +3376,20 @@ async function mountBattleResult() {
     loopActions,
     pvpMeta,
     summary,
-    responsiveLayout: RESPONSIVE_BATTLE_CANDIDATE,
     root,
     outcome,
+    party,
+    reducedMotion: prefersReducedMotion(),
     tutorial:Boolean(tutorial),
     receipt,
     feedback,
-    // Preserve the original hero-anchor timing, but only the optional highlight
-    // waits for portraits. The DOM result and its skip/exit controls do not.
-    highlight: (request) => playResultHighlight(request,
-      () => Promise.all([stageReady,hudReady]).then(([stage])=>stage), heroAnchor),
+    // Only the optional highlight waits for the stage; the card and its keys do not.
+    highlight: (request) => playResultHighlight(request, () => stageReady),
     matchTitle,
     matchNotes,
-    hudArt,
     // exitBattle returns to the tournament board while the run is still owed
     // a round; the verdict is already recorded when this result mounts.
     exitLabel:tutorial?(await import('../text/interactiveTutorialBattleText.js')).tutorialBattleText().end:chosen?.championship&&app.getChampionshipRun()?.continues?uiText('返回賽事'):undefined,
-    statistics:tutorial?null:{battles:record?.battles??null,winPercent:nativeBattleWinPercent(record),titleCount:app.getBattleBadges().length},
     // Owner 2026-12-21: the 新解鎖 panel showed catalog codes (Rope 3, Radar/Search 1, 育成設施 7) in the Chinese game.
     // Names come from the shop's own localized table; plug-ins are not sold any more, so they are not listed.
     unlocks:battleProgressBefore?app.getShopFrame().listings.filter(item=>!battleProgressBefore.shopIds.includes(item.shopRecordIndex)&&item.category!=='PLUGINS')
@@ -3406,6 +3400,7 @@ async function mountBattleResult() {
     brag: battleResultBrag({ participants, matchTitle, titles: resultTitles }),
     syncPanel,
     followUp,
+    walletNow:receipt?app.getShopFrame().bits??null:null,
     gachaDrop:tutorial?null:(drop=>drop&&receipt&&drop.attemptId===(receipt.attemptId??null)
       ?{...drop,metalNames:(drop.metals??[]).map(id=>getGachaMetal(id)?.name??id)}:null)(app.getLastBattleGachaDrop?.()),
     sponsor:tutorial?null:sponsorResultLines(app.getLastSponsorSettlement?.(),receipt),
@@ -3418,46 +3413,22 @@ async function mountBattleResult() {
       app.leaveScreen();
     }
   });
-  characterHostNode = resultView.getCharacterHost();
-  // The stage light fills in with optional art without rebuilding result panels.
-  // The light is placed on the stage, so the characters' fractions (of their own
-  // host, which a landscape screen narrows to the left column) are mapped onto it.
-  const updateStageLight=()=>{
-    const box = characterHostNode.getBoundingClientRect?.();
-    const light = box && heroSlots.length ? resultStageLight({ width: box.width, height: box.height, slots: heroSlots, layout: resultLayout }) : null;
-    const stageNode = characterHostNode.parentElement, stageBox = stageNode?.getBoundingClientRect?.();
-    if (light && stageNode?.style && stageBox?.width > 0) {
-      const x = (box.left - stageBox.left + light.x * box.width) / stageBox.width, w = light.width * box.width / stageBox.width;
-      stageNode.style.setProperty("--result-light-x", `${(x * 100).toFixed(2)}%`);
-      stageNode.style.setProperty("--result-light-w", `${(w * 100).toFixed(2)}%`);
-    }
-  };
-  // Owner 2026-11-09 (spotlight): the light follows the party when the screen turns.
-  // The light is moved on the next frame: setting it inside the observer callback would resize the
-  // stage again in the same pass ("ResizeObserver loop completed with undelivered notifications").
-  let lightFrame=0;
-  const lightResize=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(disposed||lightFrame)return;
-    lightFrame=requestAnimationFrame(()=>{lightFrame=0;if(!disposed)updateStageLight();});}):null;
-  lightResize?.observe(characterHostNode);
-  const artLoading=new AbortController(),hudLoad=createLoadAttempt({timeoutMs:20000});
-  stageReady=ensurePixiStage(characterHostNode,artLoading.signal);
-  hudReady=hudLoad.wait(loadRegisteredCharacterHudArt({baseUrl:location.href,
-    speciesIds:participants.filter(Boolean).map(p=>p.speciesId),fetchImpl:hudLoad.fetch}))
-    .then(art=>{
-      if(disposed)return null;
-      hudArt=art;resultView.setHudArt(art);
-      heroSlots=art?participants.slice(0,3).map((entry,index)=>entry?index:-1).filter(index=>index>=0):[];
-      updateStageLight();return art;
-    }).catch(error=>{if(!disposed)console.warn('Battle result HUD reference unavailable',error);return null;})
-    .finally(()=>hudLoad.stopTimer());
-  void Promise.all([stageReady,hudReady]).then(async([stage,art])=>{
-    if(disposed)return;
-    const characters=await mountBattleResultCharacters({stage,hudArt:art,participants,won:outcome.winningTeam===0,signal:artLoading.signal,layout:resultLayout,reducedMotion:prefersReducedMotion()});
-    if(disposed)void characters.dispose();else resultCharacters=characters;
-  }).catch(error=>{if(!disposed)console.warn('Battle result character reference unavailable',error);});
+  const artLoading=new AbortController(),stageHost=resultView.getStageHost();
+  let hudLoad=null;
+  if(stageHost){
+    stageReady=ensurePixiStage(stageHost,artLoading.signal);
+    void stageReady.catch(error=>{if(!disposed)console.warn('Battle result stage unavailable',error);});
+  }
+  // The registered art is asked only for a medal won just now; everyone else's page needs none of it.
+  if(progression?.earnedTitles?.length){
+    hudLoad=createLoadAttempt({timeoutMs:20000});
+    void hudLoad.wait(loadRegisteredCharacterHudArt({baseUrl:location.href,speciesIds:[],fetchImpl:hudLoad.fetch}))
+      .then(art=>{if(!disposed)resultView.setHudArt(art);})
+      .catch(error=>{if(!disposed)console.warn('Battle result HUD reference unavailable',error);})
+      .finally(()=>hudLoad.stopTimer());
+  }
   return {...resultView,dispose(){
-    if(disposed)return;disposed=true;hudLoad.cancel();artLoading.abort();lightResize?.disconnect();if(lightFrame)cancelAnimationFrame(lightFrame);
-    resultCharacters?.dispose();resultCharacters=null;hudArt=null;resultView.dispose();
+    if(disposed)return;disposed=true;hudLoad?.cancel();artLoading.abort();resultView.dispose();
   }};
 }
 
@@ -5299,7 +5270,7 @@ function bragWinnerFrom(participants) {
 }
 /** The victory screen's 📸 key: the winning partner on the card, the match as its ribbon. */
 /** The post-battle Sync EXP panel for a settled gain record (auto battle and Data Arena). */
-function syncGainPanelFor(record) {
+function syncGainPanelFor(record, { portraits = true } = {}) {
   const nameOf = (id) => {
     const entry = app.resolveRaisingInstance(id), index = juicySpeciesIndex(entry?.speciesId);
     return entry?.displayName ? raisingDisplayName(entry) : (index === null ? id : speciesName(index));
@@ -5308,7 +5279,7 @@ function syncGainPanelFor(record) {
     const index = juicySpeciesIndex(app.resolveRaisingInstance(id)?.speciesId);
     return index === null ? null : { species: index };
   };
-  const panel = buildSyncGainPanel({ gains: record.gains, nameOf, portraitOf, reducedMotion: prefersReducedMotion(),
+  const panel = buildSyncGainPanel({ gains: record.gains, nameOf, ...(portraits ? { portraitOf } : {}), reducedMotion: prefersReducedMotion(),
     cap: ['TITLE', 'CHAMPIONSHIP'].includes(record.kind) ? app.getSyncCap() : null });
   return { ...panel, kicker: syncText('panel.kicker'), title: syncText('panel.title') };
 }

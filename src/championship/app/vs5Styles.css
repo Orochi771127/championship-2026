@@ -503,125 +503,44 @@
 .cm-vs5-log[data-verdict="LEVEL"] .cm-vs5-log__line { color: var(--c-text-2); }
 .cm-vs5-log[data-ended="true"] .cm-vs5-exit { border-color: transparent; background: var(--c-accent); color: var(--c-text-on-accent); }
 
-/* ---------------- Result ---------------- */
-.cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; overflow: hidden; }
-.cm-vs5-result__stage {
-  position: relative; min-height: 0; overflow: hidden; container-type: size;
-  /* 2026-10-15: an arena behind the result -- a soft sky light over the
-     plate and a floor band under the fighters' feet line, in theme colours. */
-  background:
-    radial-gradient(70% 38% at 50% 26%, color-mix(in srgb, var(--c-accent-hi) 16%, transparent), transparent 72%),
-    linear-gradient(180deg, transparent 0 calc(70cqh + 4cqw), color-mix(in srgb, var(--c-accent) 9%, transparent) calc(70cqh + 4cqw), transparent 100%);
-}
-.cm-vs5-result__characters { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
-.cm-vs5-result__characters canvas { display: block; }
-.cm-vs5-result__stage::before {
-  /* The stage light under the fighters. battleResultCharacters.js fits the
-     original 256x192 result frame by width (75cqw tall) and sets it 70% of the
-     way down the spare height (RESULT_FRAME_DROP), so their feet (y 151-172 of
-     192, about 62cqw into the frame) stand at 70cqh + 9.5cqw. The app moves the
-     pool under the characters actually present (--result-light-x/-w). */
-  content: "";
-  position: absolute;
-  left: calc(var(--result-light-x, 50%) - var(--result-light-w, 88%) / 2);
-  width: var(--result-light-w, 88%);
-  top: calc(70cqh - 0.5cqw);
-  height: 20cqw;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--c-accent) 20%, transparent), transparent);
-  pointer-events: none;
-}
-/* The plate is centred in the space above the characters' heads (about
-   34cqw above the frame's feet line), so the verdict, the figure and the
-   winners read as one group instead of two ends of an empty stage. */
-.cm-vs5-result__body {
-  position: absolute;
-  top: max(var(--sp-4), 3cqh);
-  right: var(--sp-4);
-  bottom: calc(30cqh + 27.5cqw);
-  left: var(--sp-4);
-  z-index: 2;
-  display: grid;
-  justify-items: center;
-  gap: var(--sp-2);
-  height: fit-content;
-  max-height: calc(100cqh - 30cqh - 27.5cqw - max(var(--sp-4), 3cqh));
-  margin-block: auto;
-  padding: var(--sp-5) var(--sp-5) var(--sp-4);
-  overflow-y: auto;
-  border: 1px solid var(--c-line-2);
-  border-radius: var(--r-sheet);
-  background: var(--c-surface-hud);
-  box-shadow: var(--shadow-float);
-  text-align: center;
-}
-.cm-vs5-result__body .cm-vs5-header { align-items: center; padding: 0; }
-.cm-vs5-result__body .cm-vs5-title { font-size: var(--fs-display); line-height: var(--lh-display); }
-.cm-vs5-result__detail { margin: 0; color: var(--c-text-2); font-size: var(--fs-body-sm); line-height: var(--lh-body-sm); }
-.cm-vs5-result__medal { width: auto; max-height: 96px; object-fit: contain; image-rendering: pixelated; }
-.cm-vs5-result__statistics { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px var(--sp-6); width: min(100%, 240px); margin: var(--sp-2) 0 0; text-align: left; }
-.cm-vs5-result__statistics dt { color: var(--c-text-2); }
-.cm-vs5-result__statistics dd { margin: 0; font-weight: var(--fw-heavy); text-align: right; font-variant-numeric: tabular-nums; }
-/* Win, loss and draw each read by their words first; the frame only agrees. */
-.cm-vs5-shell[data-verdict="TEAM_ZERO_AHEAD"] .cm-vs5-result__body { border-color: var(--c-accent-line); box-shadow: var(--glow-accent), var(--shadow-float); }
-.cm-vs5-shell[data-verdict="TEAM_ZERO_AHEAD"][data-panel="RESULT"] .cm-vs5-title { color: var(--c-accent-strong); }
-.cm-vs5-shell[data-verdict="TEAM_ONE_AHEAD"][data-panel="RESULT"] .cm-vs5-title { color: var(--c-text-1); }
-.cm-vs5-shell[data-panel="PRIZE"] .cm-vs5-title { color: var(--c-gold-strong); font-variant-numeric: tabular-nums; }
-.cm-vs5-shell[data-panel="PRIZE"] .cm-vs5-kicker { color: var(--c-gold); }
-.cm-vs5-shell[data-settlement="NOT_CREDITED"][data-panel="PRIZE"] .cm-vs5-title { color: var(--c-text-2); }
-/* Feedback tiers on the verdict. "result": the plate rises in. "highlight":
-   the plate waits under the template (ui/highlight.css) and lands at REVEAL. */
-.cm-vs5-shell[data-feedback="result"] .cm-vs5-result__body { animation: cm-vs5-rise var(--dur-slow) var(--ease-out) both; }
-@keyframes cm-vs5-rise { from { opacity: 0; transform: translateY(10px); } }
+/* BATTLE_RESULT_CARD_20261224: one card (ui/resultCard.css) in the middle of the page; it scrolls only when 詳細 is open. */
+.cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell { display: grid; width: 100%; max-width: none; overflow: hidden; }
+.cm-vs5-result__stage { position: relative; display: grid; min-width: 0; min-height: 0; overflow-x: clip; overflow-y: auto; overscroll-behavior: contain;
+  padding: max(14px, var(--safe-top, 0px)) max(14px, var(--safe-right, 0px)) max(14px, var(--safe-bottom, 0px)) max(14px, var(--safe-left, 0px)); }
+.cm-vs5-result__light { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.cm-vs5-result__body { position: relative; z-index: 2; box-sizing: border-box; width: min(100%, 460px); min-width: 0; height: fit-content; margin: auto; padding: 16px 16px 12px;
+  border: 3px solid #14141f; border-radius: 10px 26px 10px 26px; background: #fff8e7; box-shadow: 0 7px 0 #14141f; color: #14141f; overflow-wrap: anywhere; }
 .cm-vs5-shell[data-feedback="highlight"]:is([data-entrance="PREPARE"], [data-entrance="BUILD"], [data-entrance="CHARGE"], [data-entrance="BURST"]) .cm-vs5-result__body { visibility: hidden; }
-.cm-vs5-shell[data-feedback="highlight"][data-entrance="REVEAL"] .cm-vs5-result__body { animation: cm-vs5-land 460ms var(--ease-spring) both; }
-@keyframes cm-vs5-land {
-  0% { opacity: 0; transform: scale(1.22); filter: brightness(2.4); }
-  55% { opacity: 1; filter: brightness(1.35); }
-  100% { opacity: 1; transform: none; filter: none; }
+/* However much was earned, the keys stay in sight. */
+.cm-vs5-root .cm-rc .cm-rc__actions.cm-rc__actions.cm-rc__actions { position: sticky; bottom: -14px; z-index: 3; margin: 0; padding: 8px 0 10px; background: #fff8e7; }
+.cm-vs5-root .cm-rc .cm-sync-lv { white-space: nowrap; }
+@media (max-width: 430px) { .cm-vs5-root .cm-rc .cm-sync-row__head { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .cm-vs5-root .cm-rc .cm-sync-row__name { max-width: 100%; } }
+.cm-vs5-root .cm-rc__actions .cm-vs5-action, .cm-vs5-root .cm-rc__actions .cm-brag-cta { flex: 1 1 0; width: auto; min-width: 0; min-height: 44px; margin: 0; padding: 8px 6px; font-size: calc(13px * var(--text-scale-hud, 1)); letter-spacing: 0; line-height: 1.25; }
+.cm-vs5-root .cm-rc__actions .cm-vs5-action.cm-vs5-action--primary { flex: 1 0 100%; min-height: 54px; font-size: calc(19px * var(--text-scale-hud, 1)); }
+.cm-vs5-result__tip { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; border-radius: 6px 14px 6px 14px; background: #e4ecff; color: #1f2f5c; font: 700 calc(14px * var(--text-scale, 1))/1.45 var(--font-ui, inherit); text-align: left; }
+.cm-vs5-result__tip[data-kind="evo-gate"] { background: #ffe07a; color: #4a2600; }
+.cm-vs5-result__title { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; min-width: 0; }
+.cm-vs5-result__medal { width: auto; max-height: 64px; object-fit: contain; image-rendering: pixelated; }
+.cm-vs5-result__more { min-width: 0; margin-block: -6px; text-align: left; }
+.cm-vs5-result__more > summary { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; color: #4a4458; font: 800 calc(13px * var(--text-scale, 1))/1.3 var(--font-ui, inherit); cursor: pointer; list-style: none; }
+.cm-vs5-result__more > summary::-webkit-details-marker { display: none; }
+.cm-vs5-result__more > summary::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.cm-vs5-result__more[open] > summary::after { margin-top: 3px; transform: rotate(225deg); }
+:root[data-motion="reduced"] .cm-vs5-result__more > summary::after { transition: none; }
+/* A name waits for its breakthrough instead of standing there alone. */
+.cm-vs5-root .cm-rc__note:not(:has(.cm-sync-breakthrough:not([hidden]), .cm-sync-row__overflow:not([hidden]))) { display: none; }
+.cm-vs5-result__head { margin-top: 6px; color: #14141f; font-weight: 800; }
+/* Thai and Vietnamese column names are long: the side stands on its own line instead of breaking between letters. */
+:root:is(:lang(th), :lang(vi)) .cm-vs5-result__more .cm-vs5-result__side-title { grid-column: 1 / -1; }
+:root:is(:lang(th), :lang(vi)) .cm-vs5-result__more .cm-vs5-result__side-title + .cm-vs5-result__stat { grid-column: 2; }
+.cm-vs5-result__lines { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; color: #4a4458; font: 600 calc(13px * var(--text-scale, 1))/1.45 var(--font-ui, inherit); font-variant-numeric: tabular-nums; }
+/* A phone on its side: the bodies left, what was earned and the keys right. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .cm-vs5-result__body { width: min(100%, 820px); padding: 12px 14px 4px; }
+  .cm-vs5-root .cm-rc { align-items: start; }
+  .cm-vs5-root .cm-rc__main { position: sticky; top: 0; }
 }
-.cm-vs5-result__characters { transition: transform 500ms var(--ease-out); }
-.cm-vs5-shell[data-entrance="CHARGE"] .cm-vs5-result__characters { transform: scale(1.04); transition: transform 900ms var(--ease-in-out); }
-/* The highlight's plate: gold frame and the stair mark in its corners. */
-.cm-vs5-shell[data-feedback="highlight"] .cm-vs5-result__body {
-  border-color: color-mix(in srgb, var(--c-gold) 70%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-gold) 35%, transparent), 0 0 36px color-mix(in srgb, var(--c-gold) 22%, transparent), var(--shadow-float);
-}
-:root[data-quality="saver"] .cm-vs5-shell[data-feedback="highlight"] .cm-vs5-result__body {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-gold) 35%, transparent), var(--shadow-float);
-}
-.cm-vs5-shell[data-feedback="highlight"] .cm-vs5-result__body::before,
-.cm-vs5-shell[data-feedback="highlight"] .cm-vs5-result__body::after {
-  content: "";
-  position: absolute;
-  top: 12px;
-  width: 9px;
-  height: 9px;
-  background: var(--motif-stair-gold) no-repeat;
-}
-.cm-vs5-shell[data-feedback="highlight"] .cm-vs5-result__body::before { left: 12px; }
-.cm-vs5-shell[data-feedback="highlight"] .cm-vs5-result__body::after { right: 12px; transform: scaleX(-1); }
-.cm-vs5-shell[data-feedback="highlight"][data-panel="RESULT"] .cm-vs5-title { color: var(--c-gold-strong); font-size: calc(34px * var(--text-scale)); line-height: calc(42px * var(--text-scale)); letter-spacing: 0.06em; text-shadow: 0 0 24px color-mix(in srgb, var(--c-gold) 45%, transparent); }
-.cm-vs5-result__settlement {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: center;
-  gap: 2px 6px;
-  margin: var(--sp-1) 0 0;
-  padding: 6px 14px;
-  border-radius: var(--r-control);
-  background: var(--c-gold-soft);
-  color: var(--c-gold-strong);
-  font-weight: var(--fw-heavy);
-  font-variant-numeric: tabular-nums;
-}
-.cm-vs5-result__amount { min-width: 3ch; font-size: var(--fs-title-1); line-height: var(--lh-title-1); text-align: center; }
-.cm-vs5-result__cap { flex-basis: 100%; color: var(--c-text-2); font-size: var(--fs-label); font-weight: var(--fw-strong); }
-.cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell > .cm-vs5-action { margin: 0 var(--sp-4) var(--sp-3); }
-.cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell > .cm-vs5-action:last-child { margin-bottom: max(var(--sp-4), var(--safe-bottom)); }
-.cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell > .cm-vs5-action[hidden] { display: none; }
-
 /* ---------------- Small phones ---------------- */
 @media (max-width: 374px) {
   .cm-vs5-header, .cm-vs5-matches, .cm-vs5-party { padding-inline: var(--sp-3); }
@@ -651,8 +570,7 @@
   body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_SELECT"] .cm-vs5-footer { grid-area: footer; margin-inline: calc(-1 * var(--sp-8)); padding-inline: var(--sp-8); }
 }
 @media (min-width: 700px) {
-  body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell { width: min(100%, 720px); }
-  body:not([data-portrait-frame]) .cm-vs5-result__body { inset-inline: 12%; }
+
   body:not([data-portrait-frame]) .cm-vs5-roster--player .cm-vs5-fighter:has(.cm-vs5-fighter__portrait:not([hidden])) { grid-template-columns: 56px minmax(0, 1fr) auto; }
   body:not([data-portrait-frame]) .cm-vs5-roster--player .cm-vs5-fighter:has(.cm-vs5-fighter__portrait:not([hidden])) .cm-vs5-fighter__portrait { width: 56px; height: 56px; }
   body:not([data-portrait-frame]) .cm-vs5-fighter__name { font-size: var(--fs-body-sm); }
@@ -668,17 +586,13 @@
 :root[data-motion="reduced"] .cm-vs5-action:not(:disabled):active { transform: none; }
 :root[data-motion="reduced"] .cm-vs5-meter__fill, :root[data-motion="reduced"] .cm-vs5-clock__fill { transition: none; }
 :root[data-motion="reduced"] .cm-vs5-log[data-ended="false"] .cm-vs5-log__line::before { animation: none; }
-:root[data-motion="reduced"] .cm-vs5-shell[data-feedback="result"] .cm-vs5-result__body { animation-name: cm-vs5-fade; }
-:root[data-motion="reduced"] .cm-vs5-shell[data-feedback="highlight"][data-entrance="REVEAL"] .cm-vs5-result__body { animation: cm-vs5-fade var(--dur-slow) linear both; }
-:root[data-motion="reduced"] .cm-vs5-shell[data-entrance="CHARGE"] .cm-vs5-result__characters { transform: none; }
+
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion]) .cm-vs5-shell { animation: none; }
   :root:not([data-motion]) .cm-vs5-action:not(:disabled):active { transform: none; }
   :root:not([data-motion]) .cm-vs5-meter__fill, :root:not([data-motion]) .cm-vs5-clock__fill { transition: none; }
   :root:not([data-motion]) .cm-vs5-log[data-ended="false"] .cm-vs5-log__line::before { animation: none; }
-  :root:not([data-motion]) .cm-vs5-shell[data-feedback="result"] .cm-vs5-result__body { animation-name: cm-vs5-fade; }
-  :root:not([data-motion]) .cm-vs5-shell[data-feedback="highlight"][data-entrance="REVEAL"] .cm-vs5-result__body { animation: cm-vs5-fade var(--dur-slow) linear both; }
-  :root:not([data-motion]) .cm-vs5-shell[data-entrance="CHARGE"] .cm-vs5-result__characters { transform: none; }
+
 }
 @keyframes cm-vs5-fade { from { opacity: 0; } }
 
@@ -781,29 +695,6 @@
     flex: 0 0 auto; min-height: 44px;
   }
 }
-/* Short result: normal-flow text remains reachable; do not overlay a zero-height
- * verdict plate on the character stage or let a long translation trap controls. */
-@media (orientation: landscape) {
-  .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell[data-responsive-battle="candidate"] {
-    grid-template-rows: minmax(0, 1fr) auto auto;
-  }
-  .cm-vs5-shell[data-responsive-battle="candidate"] .cm-vs5-result__stage {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .8fr);
-  }
-  .cm-vs5-shell[data-responsive-battle="candidate"] .cm-vs5-result__characters {
-    position: relative; min-height: 0;
-  }
-  .cm-vs5-shell[data-responsive-battle="candidate"] .cm-vs5-result__body {
-    position: relative; inset: auto; margin: 8px; max-height: calc(100% - 16px);
-    height: auto; min-height: 0; padding: 12px; align-self: stretch;
-    overflow-y: auto; overflow-wrap: anywhere;
-  }
-}
-/* The spotlight (screenLayout.css, arcade theme) is decoration over the stage: hidden by default and never a
-   grid cell, so a page without the arcade sheet keeps the party and the card in their own columns. */
-.cm-vs5-result__spot { display: none; position: absolute; pointer-events: none; }
-/* Beat the existing desktop result 720px selector as well as its phone cap. */
-body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell[data-responsive-battle="candidate"] { width: 100%; max-width: none; }
 
 /* Owner 2026-10-23: floating automatic-Battle HUD. The real field occupies
  * the entire game shell, not a transparent version of the former five bands.
@@ -1075,11 +966,7 @@ body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs
   background: linear-gradient(160deg, rgba(15, 23, 42, .9), rgba(60, 45, 10, .9)); }
 .cm-vs5-sponsor:disabled { opacity: .45; }
 .cm-vs5-sponsors__note { margin: 0; font-size: calc(11px * var(--text-scale, 1)); color: #cbd5e1; }
-.cm-vs5-result__sponsor[data-met="true"] .cm-vs5-title { color: #ffd34d; }
-.cm-vs5-result__sponsor[data-met="false"] .cm-vs5-title { color: #fca5a5; }
-/* Battle-plan record (TACTIC_PRACTICE_LOOP_20261116): counted facts, one per line. */
-.cm-vs5-result__tactic-lines { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; text-align: left; }
-.cm-vs5-result__tactic-lines > li { font-variant-numeric: tabular-nums; }
+
 @media (max-width: 380px) { .cm-vs5-sponsors__keys { grid-template-columns: 1fr; } .cm-vs5-sponsor { min-height: 0; } }
 /* Contract keys carry the game's faction glyph; the day's remaining signatures sit beside the title (Owner 2026-11-10). */
 .cm-vs5-sponsor__name { display: flex; align-items: center; gap: 5px; }
@@ -1112,21 +999,11 @@ body:not([data-portrait-frame]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs
 /* Gameplay convergence: side-mode Data Arena, telemetry-backed result diagnosis, PvP sync status & next-step row */
 .cm-vs5-data-arena--side { margin-top: 4px; padding: 8px 12px; min-height: 44px; opacity: 0.94; }
 .cm-vs5-data-arena__side-tag { display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(255, 111, 181, 0.25); color: #ffc2e0; font-size: calc(11px * var(--text-scale, 1)); font-weight: 900; vertical-align: middle; }
-.cm-vs5-result__diagnosis { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(14, 16, 26, 0.65); border: 1px solid rgba(111, 247, 255, 0.3); text-align: left; }
-.cm-vs5-result__diagnosis[data-won="false"] { border-color: rgba(255, 180, 90, 0.45); }
-.cm-vs5-result__diagnosis-title { margin: 0 0 6px; font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; color: #ffe27a; letter-spacing: 0.04em; }
-.cm-vs5-result__diagnosis[data-won="true"] .cm-vs5-result__diagnosis-title { color: #6ff7ff; }
-.cm-vs5-result__diagnosis-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: var(--fs-label, 12px); line-height: 1.5; color: #eef2ff; }
-.cm-vs5-result__diagnosis-item { padding: 6px 9px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); }
-.cm-vs5-result__diagnosis-item[data-kind="evo-gate"] { background: linear-gradient(90deg, rgba(255, 210, 63, 0.24), rgba(111, 247, 255, 0.14)); border: 1px solid rgba(255, 210, 63, 0.55); color: #fff7cc; font-weight: 800; }
-.cm-vs5-result__diagnosis-item[data-kind="clutch"],
-.cm-vs5-result__diagnosis-item[data-kind="dominant"] { background: rgba(111, 247, 255, 0.14); border: 1px solid rgba(111, 247, 255, 0.35); font-weight: 700; }
-.cm-vs5-result__pvp { margin: 8px 0 0; padding: 9px 12px; border-radius: 12px; background: rgba(14, 16, 26, 0.84); border: 1px solid rgba(57, 215, 255, 0.55); text-align: left; }
+
+.cm-vs5-result__pvp { margin: 0; padding: 9px 12px; border-radius: 12px; background: rgba(14, 16, 26, 0.84); border: 1px solid rgba(57, 215, 255, 0.55); text-align: left; }
 .cm-vs5-result__pvp-title { display: block; font-size: var(--fs-label, 12px); font-weight: 900; color: #6ff7ff; }
 .cm-vs5-result__pvp-status { margin: 3px 0 0; font-size: var(--fs-label, 12px); font-weight: 700; color: #f3f0ff; }
-.cm-vs5-result__next-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
-.cm-vs5-result__next-row[hidden] { display: none; }
-.cm-vs5-result__next-btn { flex: 1 1 110px; }
+
 /* In-battle skill-card feedback pulse on affected side HUD row */
 .cm-vs5-fighters[data-card-pulse="player"] .cm-vs5-fighter { box-shadow: 0 0 0 2px #6ff7ff, 0 0 16px rgba(111, 247, 255, 0.55); transition: box-shadow 180ms ease; }
 .cm-vs5-fighters[data-card-pulse="opponent"] .cm-vs5-fighter { box-shadow: 0 0 0 2px #ff8a5c, 0 0 16px rgba(255, 138, 92, 0.55); transition: box-shadow 180ms ease; }

@@ -142,6 +142,7 @@
     "src/championship/app/ui/overLimitPress.js",
     "src/championship/app/ui/ranchPartnerPointer.js",
     "src/championship/app/ui/pageMotion.js",
+    "src/championship/app/ui/resultCard.js",
     "src/championship/app/ui/syncGainPanel.js",
     "src/championship/app/ui/teamPickerMotion.js",
     "src/championship/app/uiDialog.js",
@@ -400,7 +401,6 @@
     "src/championship/presentation/battleFx/battleImpactAudio.js",
     "src/championship/presentation/battleFx/battleStatusAilmentFx.js",
     "src/championship/presentation/battleFx/moveVfxThemes.js",
-    "src/championship/presentation/battleResultCharacters.js",
     "src/championship/presentation/bm03GroundShadows.js",
     "src/championship/presentation/cageGroundMap.js",
     "src/championship/presentation/cageHd2dEnhancer.js",
@@ -11727,6 +11727,7 @@
     "src/championship/app/ui/fonts/OFL.txt",
     "src/championship/app/ui/highlight.css",
     "src/championship/app/ui/huntGateCurtain.js",
+    "src/championship/app/ui/resultCard.css",
     "src/championship/app/ui/journey.css",
     "src/championship/app/ui/juicyShowcase.css",
     "src/championship/app/ui/layoutSets.css",
@@ -11745,6 +11746,7 @@
     "src/championship/app/ui/storyTheater.css",
     "src/championship/app/ui/storyVn.css",
     "src/championship/app/ui/pageMotion.js",
+    "src/championship/app/ui/resultCard.js",
     "src/championship/app/ui/syncGainPanel.js",
     "src/championship/app/ui/teamPickerMotion.js",
     "src/championship/app/ui/taxonomy.css",
@@ -12007,7 +12009,6 @@
     "src/championship/presentation/battleFx/battleImpactAudio.js",
     "src/championship/presentation/battleFx/battleStatusAilmentFx.js",
     "src/championship/presentation/battleFx/moveVfxThemes.js",
-    "src/championship/presentation/battleResultCharacters.js",
     "src/championship/presentation/bm03GroundShadows.js",
     "src/championship/presentation/cageGroundMap.js",
     "src/championship/presentation/cageHd2dEnhancer.js",
@@ -60282,7 +60283,7 @@
       },
       {
         "path": "championship.html",
-        "sha256": "3e7d545d1106395958cb28c66150499c49f22bc04c98bbbd5868f367d946c30b"
+        "sha256": "ab79d6bf1ced59f6d4039b61953ed312a6e25c6aab57276103d8fcff12840d9d"
       },
       {
         "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -60578,7 +60579,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "3c987cfb74451085385cf65d9b34fa9f3b5e94bf0b8b6f7943f032ff25f2e193"
+        "sha256": "3edb689ceeb3dcb55cd0b61d1b4ecfb357a1aa93659d9f0c4f3baa84a61829f8"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -60862,11 +60863,15 @@
       },
       {
         "path": "src/championship/app/ui/highlight.css",
-        "sha256": "bd6789df1558f5b8749d848f3e84410b0b07603cc71ec9774113141ca07c9069"
+        "sha256": "2ed1d1e8911556b2e9fbce1b084aa827ce1f7fe65a7b921bd45233c4650c7f98"
       },
       {
         "path": "src/championship/app/ui/huntGateCurtain.js",
         "sha256": "b89c08362d645a6949d0aa7274c348c2bee89fb4deaa56ea74d126b47df95125"
+      },
+      {
+        "path": "src/championship/app/ui/resultCard.css",
+        "sha256": "8609424fa3c8a6a20a52114f19e91d2e0f268377840b4fd18c745af425847f4b"
       },
       {
         "path": "src/championship/app/ui/journey.css",
@@ -60878,7 +60883,7 @@
       },
       {
         "path": "src/championship/app/ui/layoutSets.css",
-        "sha256": "805f9e9e2f991360aaa1754d3d52e1dbf724f3c9b9390c63a50251b57ec56b87"
+        "sha256": "297de82bc8d35ba8a77b925f290e788bef7b51edd16b92859700e22a824956ea"
       },
       {
         "path": "src/championship/app/ui/loadingWalker.js",
@@ -60918,7 +60923,7 @@
       },
       {
         "path": "src/championship/app/ui/screenLayout.css",
-        "sha256": "44bdf4e20ca106d3147acca7040133bbfa0b27a9fb53abdd0f01dc9f2277ea54"
+        "sha256": "b6d5269f80bf48a1663534d8e8c4e769f73a221c9df109ffccf7f952f83a343e"
       },
       {
         "path": "src/championship/app/ui/settings.css",
@@ -60938,7 +60943,11 @@
       },
       {
         "path": "src/championship/app/ui/pageMotion.js",
-        "sha256": "d3172e91cfdb91e172d68bd08261360225ed60fbe07aecd13c0e4647c5f77bc5"
+        "sha256": "412c5c79a0e6bad8bb07620b451acdca5bb0c0af1defb0b08ead4a13af58f4d3"
+      },
+      {
+        "path": "src/championship/app/ui/resultCard.js",
+        "sha256": "67e5f48e301498e4ed6e612040657a59ed9c880b54db59a0967643cacf9fd980"
       },
       {
         "path": "src/championship/app/ui/syncGainPanel.js",
@@ -60982,11 +60991,11 @@
       },
       {
         "path": "src/championship/app/vs5Screens.js",
-        "sha256": "0b39d64f730e29be4c0a5e5b2b5be8664fd308024374148d65e1cd2aa1945d6b"
+        "sha256": "f9fcd9006051fc64280aa0770df1dbd3cbaebf4b2fc4d8f3dffd080eef8d946e"
       },
       {
         "path": "src/championship/app/vs5Styles.css",
-        "sha256": "a135a0b50f0e2ee418b073e099e73fcf1d0e71e834edc44741406c4635d37de1"
+        "sha256": "5dc1b905c1b4ee2a55dd8d1b216f10ccc2897278686bc51a9b77f909bbc860ce"
       },
       {
         "path": "src/championship/app/waveRunField.js",
@@ -61989,10 +61998,6 @@
         "sha256": "902fd4472ea73ec19cf49c85c92e783bddcfec8e45028cad6208081f07acec78"
       },
       {
-        "path": "src/championship/presentation/battleResultCharacters.js",
-        "sha256": "f9fc760fe669bb8616adfb832def727be7aec54a0be3ae452000ed192d4c7762"
-      },
-      {
         "path": "src/championship/presentation/bm03GroundShadows.js",
         "sha256": "af1c9a63007b89aa704ff6f53a494a9df1fc88876d770c7c51e54c0e297b330a"
       },
@@ -62014,7 +62019,7 @@
       },
       {
         "path": "src/championship/presentation/ceremony/ceremonyRunner.js",
-        "sha256": "7687dfa8787cf349ad05c569d79561ce96a6e2be70b04a26de713b68b0141d77"
+        "sha256": "3813e9635c7aead5919d2f618cb73b564163540b0df82d1c0a213a4095e78d15"
       },
       {
         "path": "src/championship/presentation/ceremony/ceremonyScenes.js",
@@ -62438,7 +62443,7 @@
       },
       {
         "path": "src/championship/presentation/publicCharacterHudArt.js",
-        "sha256": "dad92842b5d400fa1118e9b22efd102994425be701d43b86c72a111d5653362a"
+        "sha256": "97193b8a5d8fee4e192e0acc96cd4b6ddb712d284a5070a7f65b97be6e83bb3a"
       },
       {
         "path": "src/championship/presentation/publicCharacterRenderContract.js",

@@ -22,7 +22,7 @@ import { PROTECTED_SELECTOR } from './apply-text-scale.mjs';
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** Sheets the code links at run time (Data Arena, Journey, world map, gacha machine). */
 export const DYNAMIC_SHEETS = Object.freeze([
-  'src/championship/app/dataArena.css', 'src/championship/app/ui/journey.css',
+  'src/championship/app/dataArena.css', 'src/championship/app/ui/journey.css', 'src/championship/app/ui/resultCard.css',
   'src/championship/worldMap/worldMap.css', 'src/championship/app/cyberGacha.css'
 ]);
 export { PROTECTED_SELECTOR } from './apply-text-scale.mjs';

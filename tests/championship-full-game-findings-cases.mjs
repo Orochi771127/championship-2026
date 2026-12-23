@@ -117,7 +117,7 @@ test("a tower floor's first-clear reward is listed on the result", () => {
   assert.match(main, /\n\s*matchTitle,\r?\n\s*matchNotes,/);
   const view = source('src/championship/app/vs5Screens.js');
   assert.match(view, /matchTitle = null, matchNotes = \[\], /);
-  assert.match(view, /for \(const note of matchNotes \?\? \[\]\) frag\.append\(element\("p", "cm-vs5-result__detail cm-vs5-result__note", note, false\)\);/);
+  assert.match(view, /for \(const note of matchNotes \?\? \[\]\) chip\(note\);/);
 });
 
 test('a settings category opens at its first choice', () => {
