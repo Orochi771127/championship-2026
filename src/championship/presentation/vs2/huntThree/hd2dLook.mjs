@@ -54,39 +54,40 @@ const PARTNER_LIGHT = Object.freeze({
 
 /** Per-map mood, day and night (fields ending _02 are night). */
 export const HD2D_LOOKS = Object.freeze({
-  // Lime and yellow-green grounds read better calmer than the default boost.
+  // Lime and yellow-green grounds read better calmer than the default boost. The remade maps carry their own saturation, measured against
+  // the pictures they were accepted on: the boost of 1.1 pushed the blue of a grass or sand to nothing, and its light and shade with it.
   hm01: look({ from: [-34, 30, -13], key: [0xfff2d2, 3.6], fill: [0x86a2ff, 0], sky: 0xe4efff, ground: 0x8fae5a, hemi: 1.25, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, saturation: 0.96, ...FINE },
     { from: [-34, 30, -13], key: [0xa8c0ff, 1.5], hemi: 0.75, saturation: 0.96, ...FINE }),
   hm02: look({ from: LOW_SUN, key: [0xffe0b8, 4.1], fill: [0x86a2ff, 0], sky: 0xe4ebf6, ground: 0xb9a548, hemi: 1.35, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, saturation: 0.97, ...FINE },
     { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, saturation: 0.97, ...FINE }),
-  hm03: look({ key: [0xfff0d4, 2.55], sky: 0xdcebff, ground: 0x6a8a48, hemi: 1.25, haze: 0xe6f8d0, hazeAmount: 0.03, ...FINE }, FINE),
+  hm03: look({ key: [0xfff0d4, 2.15], sky: 0xdcebff, ground: 0x6a8a48, hemi: 1.06, haze: 0xe6f8d0, hazeAmount: 0.03, saturation: 1.02, ...FINE }, { saturation: 1.02, ...FINE }),
   hm04: look({ from: [-32, 31, -14], key: [0xfff0cf, 4.45], fill: [0x9cc0ff, 0], sky: 0xdcecff, ground: 0xffe2b4, hemi: 0.9, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
     { from: [-32, 31, -14], key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
   hm05: look({ from: [-34, 30, -12], key: [0xfff0cf, 3.2], fill: [0x86a2ff, 0], sky: 0xdfeaff, ground: 0xa5a05a, hemi: 1.2, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, saturation: 0.9, ...FINE },
     { from: [-34, 30, -12], key: [0xa8c0ff, 1.5], hemi: 0.75, saturation: 0.9, ...FINE }),
   hm06: look({ from: LOW_SUN, key: [0xfff3dc, 4.9], fill: [0x86a2ff, 0], sky: 0xe6f2ff, ground: 0xc9c2a4, hemi: 1.5, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
     { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
-  hm08: look({ from: [-34, 27, -14], key: [0xffe6c0, 4.1], fill: [0x86a2ff, 0], sky: 0xe2ecff, ground: 0xe2ac62, hemi: 1.6, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
-    { from: [-34, 27, -14], key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
-  hm09: look({ from: [-34, 30, -14], key: [0xf2f4ee, 1.9], fill: [0x86a2ff, 0], sky: 0xe6f0f2, ground: 0x8a969c, hemi: 1.95, haze: 0x7fa6b4, hazeAmount: 0.02, vignette: 0.16, ...FINE },
-    { from: [-34, 30, -14], key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
-  hm10: look({ from: LOW_SUN, key: [0xffe9c4, 4.1], fill: [0x86a2ff, 0], sky: 0xdde8f8, ground: 0xa8987a, hemi: 1.25, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
-    { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
-  hm11: look({ from: [-20, 40, 9], key: [0xfff0dc, 0.45], fill: [0x86a2ff, 0], sky: 0xdde6f6, ground: 0xd8d6d2, hemi: 4.6, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
-    { from: [-20, 40, 9], key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
+  hm08: look({ from: [-34, 27, -14], key: [0xffe6c0, 4.1], fill: [0x86a2ff, 0], sky: 0xe2ecff, ground: 0xe2ac62, hemi: 1.6, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, saturation: 1, ...FINE },
+    { from: [-34, 27, -14], key: [0xa8c0ff, 1.5], hemi: 0.75, saturation: 1, ...FINE }),
+  hm09: look({ from: [-34, 30, -14], key: [0xf2f4ee, 1.9], fill: [0x86a2ff, 0], sky: 0xe6f0f2, ground: 0x8a969c, hemi: 1.95, haze: 0x7fa6b4, hazeAmount: 0.02, vignette: 0.16, saturation: 0.98, ...FINE },
+    { from: [-34, 30, -14], key: [0xa8c0ff, 1.5], hemi: 0.75, saturation: 0.98, ...FINE }),
+  hm10: look({ from: LOW_SUN, key: [0xffe9c4, 4.1], fill: [0x86a2ff, 0], sky: 0xdde8f8, ground: 0xa8987a, hemi: 1.25, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, saturation: 1, ...FINE },
+    { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, saturation: 1, ...FINE }),
+  hm11: look({ from: [-20, 40, 9], key: [0xfff0dc, 0.45], fill: [0x86a2ff, 0], sky: 0xdde6f6, ground: 0xd8d6d2, hemi: 4.6, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, saturation: 1.06, ...FINE },
+    { from: [-20, 40, 9], key: [0xa8c0ff, 1.5], hemi: 0.75, saturation: 1.06, ...FINE }),
   hm13: look({ from: LOW_SUN, key: [0xffeeda, 3.1], fill: [0x86a2ff, 0], sky: 0xcfdffc, ground: 0xb4c3da, hemi: 2.45, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, saturation: 1.04, ...FINE },
     { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, saturation: 1.04, ...FINE }),
-  hm14: look({ from: [-34, 28, -14], key: [0xfff0d2, 3.7], fill: [0x86a2ff, 0], sky: 0xe6ecff, ground: 0xc4b49c, hemi: 1.5, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
-    { from: [-34, 28, -14], key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
-  hm15: look({ from: LOW_SUN, key: [0xfff0dc, 4.2], fill: [0xff8a4a, 0], sky: 0xe2e2e6, ground: 0x7d6a60, hemi: 1.5, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
-    { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
+  hm14: look({ from: [-34, 28, -14], key: [0xfff0d2, 3.7], fill: [0x86a2ff, 0], sky: 0xe6ecff, ground: 0xc4b49c, hemi: 1.5, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, saturation: 1.02, ...FINE },
+    { from: [-34, 28, -14], key: [0xa8c0ff, 1.5], hemi: 0.75, saturation: 1.02, ...FINE }),
+  hm15: look({ from: LOW_SUN, key: [0xfff0dc, 4.2], fill: [0xff8a4a, 0], sky: 0xe2e2e6, ground: 0x7d6a60, hemi: 1.5, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, saturation: 1.02, ...FINE },
+    { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, saturation: 1.02, ...FINE }),
   // Bright yellow sand: no orange veil by day, long clear shades.
-  hm16: look({ from: LOW_SUN, key: [0xffe4b8, 3.95], fill: [0xffe2c0, 0.85], sky: 0xdce8ff, ground: 0xc89a58, hemi: 0.85, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
-    { from: LOW_SUN, key: [0xa8c0ff, 1.5], fill: [0xb8a0c0, 0.45], hemi: 0.75, ...FINE }),
-  hm17: look({ from: LOW_SUN, key: [0xffeec8, 4.15], fill: [0x86a2ff, 0], sky: 0xdcebff, ground: 0xd8b070, hemi: 1.25, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
-    { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
-  hm18: look({ from: LOW_SUN, key: [0xffe8c0, 4.1], fill: [0x86a2ff, 0], sky: 0xfff0d8, ground: 0xd8a860, hemi: 1.45, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
-    { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE })
+  hm16: look({ from: LOW_SUN, key: [0xffe4b8, 3.95], fill: [0xffe2c0, 0.85], sky: 0xdce8ff, ground: 0xc89a58, hemi: 0.85, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, saturation: 1.04, ...FINE },
+    { from: LOW_SUN, key: [0xa8c0ff, 1.5], fill: [0xb8a0c0, 0.45], hemi: 0.75, saturation: 1.04, ...FINE }),
+  hm17: look({ from: LOW_SUN, key: [0xffeec8, 4.15], fill: [0x86a2ff, 0], sky: 0xdcebff, ground: 0xd8b070, hemi: 1.25, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, saturation: 1, ...FINE },
+    { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, saturation: 1, ...FINE }),
+  hm18: look({ from: LOW_SUN, key: [0xffe8c0, 4.1], fill: [0x86a2ff, 0], sky: 0xfff0d8, ground: 0xd8a860, hemi: 1.45, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, saturation: 1, ...FINE },
+    { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, saturation: 1, ...FINE })
 });
 
 // Material fixes by name, applied with the look. HM13's open water carries dark
