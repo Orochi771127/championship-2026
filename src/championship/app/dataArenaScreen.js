@@ -1,5 +1,6 @@
 import { battleGlyph } from "./battleGlyphs.js";
 import { withGameIcon, withUiIcon } from "../presentation/uiIconArt.js";
+import { createTeamPickerMotion } from "./ui/teamPickerMotion.js";
 // Data Arena -- the DOM screen, input and lifecycle (OWNER_APPROVED_ADAPTATION 2026-10-15).
 //
 // Opened from the title menu without a Championship session; it never touches
@@ -65,7 +66,7 @@ import { elementChartButton, withElementStrength, ELEMENT_TRIAL_STRENGTH } from 
 import { loadOriginalVfxCellArt } from '../presentation/vfx/originalVfxCellArt.js';
 import { dataArenaEntries, dataArenaEntryUsable, dataArenaPartnerPower } from '../modes/dataArena/dataArenaEligibility.js';
 import { partnerTendencyText } from '../contracts/productPartnerTendency.js';
-import { createActionPortrait, setActionPortrait, warmActionPortraits } from "../presentation/juicy/actionPortrait.js";
+import { ACTION_PORTRAIT_SEQUENCES, createActionPortrait, setActionPortrait, warmActionPortraits } from "../presentation/juicy/actionPortrait.js";
 import { loadReviewedDomFrames } from "../presentation/reviewedSelection.js";
 import { CONTROL_MODES, DEFAULT_AI_SETTINGS } from "../modes/dataArena/dataArenaUnifiedAI.js";
 import { DATA_ARENA_TACTICAL_ARTS, TACTICAL_ART_IDS, tacticalArtById } from "../modes/dataArena/dataArenaTacticalArts.js";
@@ -2859,7 +2860,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
 
   // ------------------------------------------------------------------ overlays
-  function showOverlay(panel) {
+  // The team page holds a card and a picture for every partner: its listeners and its observer end when the player leaves it.
+  let selectLife = null;
+  function leaveSelect() { selectLife?.abort(); selectLife = null; }
+  signal.addEventListener("abort", leaveSelect, { once: true });
+  function showOverlay(panel, life = null) {
+    if (life !== selectLife) leaveSelect();
     overlay.replaceChildren(panel);
     overlay.hidden = false;
     if (!reducedMotion && quality !== 'low') panel.animate?.(
@@ -2868,23 +2874,29 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const first = panel.querySelector("[data-autofocus]") ?? panel.querySelector("button");
     first?.focus({ preventScroll: true });
   }
-  function hideOverlay() { overlay.hidden = true; overlay.replaceChildren(); }
+  function hideOverlay() { leaveSelect(); overlay.hidden = true; overlay.replaceChildren(); }
 
-  // Select (Owner 2026-11-02): a fixed armour head, a scrolling body (mode
-  // cartridges, one intel line, the squad dock with its seat cards and skill
-  // chips, the partner list) and a fixed action bar. No native <select>: the
-  // roster drawer and the chip rows are buttons, so phones never open the system wheel.
+  // Select (Owner 2026-11-02, one page since 2026-12-24): a fixed head and the three seats, a scrolling body (the
+  // chosen seat's moves, every usable partner) and a fixed action bar. No native <select>: the stage tabs and the
+  // chip rows are buttons, so phones never open the system wheel.
   const partnerName = (id) => cast.partners.find((p) => p.partnerId === id)?.name ?? "";
   const partnerArt = (id) => cast.partners.find((p) => p.partnerId === id)?.art ?? null;
   const usableIds = (mode) => entriesFor(mode).filter(dataArenaEntryUsable).map((row) => row.id);
   const stageOf = (id) => relayPartner(id)?.generationIndex ?? 3;
-  function portrait(id, className = "da-partner__art", { still = true, snug = false } = {}) {
+  function portrait(id, className = "da-partner__art", { still = true, snug = false, greet = false } = {}) {
     const art = partnerArt(id);
     if (!art) return el("span", `${className} da-partner__art--fallback`);
     // The partner itself on its first idle cell (Owner 2026-11-12: the Database illustration stays in the Database).
     // A chosen 3v3 seat plays its idle loop (Owner 2026-12-01 「選了以後才是角色的動作動畫圖，要有待機用待機的動作」).
-    if (art.speciesId) return createActionPortrait({ species: art.speciesId, still, snug, className: `${className} da-partner__body`,
-      reducedMotion }).element;
+    if (art.speciesId) {
+      const body = createActionPortrait({ species: art.speciesId, still, snug, className: `${className} da-partner__body`, reducedMotion, retry: true });
+      // A partner that was just picked cheers once, then waits like the others.
+      if (greet && !reducedMotion) void body.ready.then((ok) => {
+        if (!ok || !body.element.isConnected) return;
+        body.play(ACTION_PORTRAIT_SEQUENCES.cheer, { loop: false, onEnd: () => { if (body.element.isConnected) body.play(ACTION_PORTRAIT_SEQUENCES.idle); } });
+      });
+      return body.element;
+    }
     const img = el("img", className);
     img.alt = ""; img.decoding = "async"; img.loading = "lazy";
     img.addEventListener("error", () => img.replaceWith(el("span", `${className} da-partner__art--fallback`)), { once: true, signal });
@@ -2918,9 +2930,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     if (!RELAY_MAP_IDS.includes(relayArenaId)) relayArenaId = RELAY_MAP_IDS[0];
   }
   const teamIds = () => gameMode === "RELAY" ? [partnerId, relayReserveId, relayThirdId].filter(Boolean) : [partnerId];
-  const RELAY_LIST_SIZE = 12;
 
   function showSelect() {
+    leaveSelect();
+    selectLife = new AbortController();
+    drawSelect(selectLife);
+  }
+  function drawSelect(life) {
+    const { signal } = life;
     root.dataset.state = "SELECT";
     const panel = el("div", "da-panel da-panel--select");
     const head = el("header", "da-panel__head");
@@ -2930,7 +2947,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const rankBadge = el("span", "da-rank-pill", `${t("rank.pill", { tier: t(`rank.${rankInfo.id}`), rp: rankInfo.rp })}${rankRec.streak >= 2 ? ` · ${t("rank.streak", { streak: rankRec.streak })}` : ""}`);
     withGameIcon(rankBadge, rankInfo.badge);
     rankBadge.dataset.rankTier = rankInfo.id;
-    head.append(eyebrow, el("h2", "da-title", campaign ? campaign.title : t("mode.title")), rankBadge);
+    head.append(eyebrow, el("h2", "da-title", campaign ? campaign.title : gameMode === "RELAY" && !urlMode ? t("mode.RELAY") : t("mode.title")), rankBadge);
     // STAGE_MECHANICS_20261215: the stage's one special rule is on the team screen before the fight is.
     if (campaign?.mechanicLabel) {
       const mechanicLine = el("p", "da-mechanic");
@@ -2963,7 +2980,16 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       chip.dataset.map = id;
       maps.appendChild(chip);
     });
-    // Squad dock: the seats, the lit resonance and the swap control.
+    // TEAM_PICKER_20261224 (Owner: 「選角的部分好像有點多」): the three seats stay in view above the scrolling part, so a
+    // tap on any partner shows at once whom it replaced; every usable partner is on the page, and there is no second picker.
+    const squad = el("div", "da-squad");
+    squad.setAttribute("role", "group");
+    squad.setAttribute("aria-label", t("seat.heading"));
+    let stageFilter = null, listKey = null, kitShown = null, seatShown = null, entered = false;
+    const moves = createTeamPickerMotion({ reduced: reducedMotion });
+    // The part that scrolls: the page's body, or on a desk the list itself (its body is `display: contents` there).
+    const listFrame = () => { const box = body.getBoundingClientRect(); return box.height ? box : list.getBoundingClientRect(); };
+    // Squad dock: the chosen seat's moves, the lit resonance and the swap control.
     const dock = el("section", "da-dock");
     dock.setAttribute("aria-label", t("seat.heading"));
     const list = el("div", "da-partners");
@@ -3348,20 +3374,38 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // 了」「選擇的那個也可以小一點」): a partner shows only its element and faction marks; the three seats are small
     // tiles (tap one to make it the seat the list fills), the chosen seat's moves open below, and the list under them
     // is a grid of small portraits -- one place to pick, no second picker on the seats.
-    function partnerMarks(id, size = 18) {
-      const taxonomy = speciesTaxonomyForId((cast.partners.find((p) => p.partnerId === id) ?? relayPartner(id) ?? DATA_ARENA_PARTNERS.find((p) => p.id === id))?.speciesId);
-      const marks = el("span", "da-marks");
-      for (const key of [taxonomy?.element ? `element.${taxonomy.element}` : null, taxonomy?.faction ? `faction.${taxonomy.faction}` : null]) {
-        if (!key) continue;
-        const glyph = taxonomyGlyph(key, size);
-        glyph.style.setProperty("--tax-color", TAXONOMY_COLORS[key] ?? "#cbd5e1");
-        glyph.dataset.mark = key.split(".")[0];
-        const holder = el("span", "da-marks__one");
-        holder.title = taxonomyText(key);
-        holder.append(glyph);
-        marks.append(holder);
-      }
+    // Owner 2026-12-24 (「每一隻只要留屬性，陣營可以另外找地方放」): a card carries its element alone, and in the list an own
+    // partner's +10 %. The factions count for the whole team, so they stand together under the moves (`teamFactions`).
+    const taxonomyOf = (id) => speciesTaxonomyForId((cast.partners.find((p) => p.partnerId === id) ?? relayPartner(id) ?? DATA_ARENA_PARTNERS.find((p) => p.id === id))?.speciesId);
+    function markGlyph(key, size) {
+      const glyph = taxonomyGlyph(key, size);
+      glyph.style.setProperty("--tax-color", TAXONOMY_COLORS[key] ?? "#cbd5e1");
+      glyph.dataset.mark = key.split(".")[0];
+      const holder = el("span", "da-marks__one");
+      holder.title = taxonomyText(key);
+      holder.append(glyph);
+      return holder;
+    }
+    function partnerMarks(id, size = 18, entry = null) {
+      const marks = el("span", "da-marks"), element = taxonomyOf(id)?.element;
+      if (element) marks.append(markGlyph(`element.${element}`, size));
+      if (entry) { const boost = el("span", "da-boost"); boost.dataset.entry = entry; marks.append(boost); }
       return marks;
+    }
+    /** The three seats' factions in seat order; those that resonate are lit, the others stand back. */
+    function teamFactions() {
+      const factions = teamIds().map((id) => taxonomyOf(id)?.faction ?? null);
+      const active = factionResonance(factions), strip = resonanceStrip(active, { hint: false });
+      strip.classList.add("da-factions");
+      for (const glyph of strip.querySelectorAll(".cm-resonance-chip svg, .cm-resonance-chip .cm-tax-glyph")) glyph.remove();
+      const marks = factions.filter(Boolean).map((faction) => {
+        const mark = markGlyph(`faction.${faction}`, 18);
+        mark.classList.toggle("is-lit", active.includes(faction) || active.includes("TRI"));
+        return mark;
+      });
+      strip.querySelector(".cm-resonance-strip__title").after(...marks);
+      strip.title = [...strip.querySelectorAll(".cm-resonance-chip")].map((chip) => chip.title).join("\n");
+      return strip;
     }
     function seatTile(id, seat, index) {
       const tile = button("da-seat da-seat--tile", "", () => { if (fillSeat === index) return; fillSeat = index; openChips = null; tick(); refresh(); }, signal);
@@ -3373,10 +3417,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (gameMode === "RELAY") withGameIcon(label, `seat-${index + 1}`, 16);
       if (!id) { tile.classList.add("is-empty"); tile.append(label, el("span", "da-seat__plus", "+")); return tile; }
       const art = el("span", "da-seat__art");
-      art.append(portrait(id, "da-seat__img", { still: false, snug: true }));
-      const row = entryOf(gameMode, id);
-      const boost = el("span", "da-boost"); boost.dataset.entry = row?.entry ?? "";
-      tile.append(label, art, el("strong", "da-seat__name", partnerName(id)), partnerMarks(id, 18), boost);
+      art.append(portrait(id, "da-seat__img", { still: false, snug: true, greet: entered }));
+      tile.append(label, art, el("strong", "da-seat__name", partnerName(id)), partnerMarks(id, 18));
       return tile;
     }
     function passiveSkillBadge(id) {
@@ -3395,7 +3437,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       head.append(el("strong", "da-seat-kit__name", partnerName(id)));
       const passive = passiveSkillBadge(id); if (passive) head.append(passive);
       head.append(elementChartButton(taxonomy?.element ?? null, { strength: typeof relayTrial !== "undefined" && relayTrial ? ELEMENT_TRIAL_STRENGTH : null }));
-      kit.append(head, skillChips(id));
+      const foot = el("div", "da-seat-kit__foot");
+      foot.append(teamFactions());
+      kit.append(head, skillChips(id), foot);
+      // Said until the player has changed a move once (the saved loadouts tell), or has fought ten 3v3 matches without wanting to.
+      if (!openChips && !Object.keys(relayLoadouts).length && (records.get().modes.RELAY?.runs ?? 0) < 10) foot.append(el("p", "da-seat-kit__tip", t("select.swapMoves")));
       return kit;
     }
     function seatCard(id, seat) {
@@ -3421,11 +3467,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       }
       body.append(label, title);
       if (harborLike(gameMode) && relayPartner(id)?.canSwim) tags.appendChild(el("span", "da-entry da-entry--swim", t("harbor.swim")));
-      const seatIdx = seat === "third" ? 2 : seat === "reserve" ? 1 : 0;
-      const change = button("da-seat__change", t("seat.change"), () => openDrawer(seatIdx), signal);
-      change.setAttribute("aria-label", formatPair(t("seat.change"), t(`seat.${seat}`)));
       // Badges, the matchup and the skill chips run the card's full width under the portrait row.
-      card.append(art, body, change, tags);
+      card.append(art, body, tags);
       const matchup = taxonomy ? elementMatchup(taxonomy.element) : null;
       // Owner 2026-11-30: the 3v3 card shows the moves; the matchups live in the element chart (its button stays).
       if (matchup && gameMode !== "RELAY") card.append(el("p", "da-matchup", withElementStrength(taxonomyText("chart.focus", { element: taxonomyText(`element.${taxonomy.element}`),
@@ -3469,7 +3512,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (openId === id) {
         const slot = Number(openSlot);
         const choices = el("div", "da-chips__choices");
-        choices.setAttribute("role", "listbox");
+        choices.setAttribute("role", "listbox"); choices.dataset.of = String(slot);
         choices.setAttribute("aria-label", `${partnerName(id)} ${kitKey(true, slot)}`);
         for (const moveId of RELAY_LOADOUTS[id]) {
           const move = relayMove(moveId);
@@ -3539,6 +3582,20 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // 3v3 list shows a close-up of the partner's encyclopedia illustration, framed on the measured head box and
     // feathered at the edges. An exception to the 11-12 "illustration only in the Dex" rule for this screen only;
     // a partner without an illustration keeps its pixel portrait.
+    const sightWaits = new Map();
+    const sight = typeof IntersectionObserver === "function" ? new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        const wait = sightWaits.get(target); sightWaits.delete(target); sight.unobserve(target);
+        if (wait) setTimeout(() => { if (!signal.aborted) wait(); }, 300);
+      }
+    }) : null;
+    signal.addEventListener("abort", () => { sight?.disconnect(); sightWaits.clear(); }, { once: true });
+    /** Once, a moment after `node` first comes into view. */
+    function onFirstSight(node, then) {
+      if (!sight) { setTimeout(() => { if (!signal.aborted) then(); }, 300); return; }
+      sightWaits.set(node, then); sight.observe(node);
+    }
     function headCloseUp(id) {
       const speciesIndex = (relayPartner(id) ?? DATA_ARENA_PARTNERS.find((p) => p.id === id))?.speciesIndex;
       const hero = databaseHeroPortrait(speciesIndex);
@@ -3555,11 +3612,25 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       img.style.width = `${(hero.width * k * 100).toFixed(2)}%`;
       img.style.left = `${(50 - cx * k * 100).toFixed(2)}%`;
       img.style.top = `${(54 - cy * k * 100).toFixed(2)}%`;
-      // Until the illustration arrives (a slow connection), the partner's pixel portrait holds the tile.
-      const placeholder = portrait(id, "da-head__pixel");
-      img.addEventListener("load", () => head.classList.add("is-loaded"), { once: true, signal });
-      img.addEventListener("error", () => img.remove(), { once: true, signal });
-      head.append(placeholder, img);
+      // Loaded is not drawn yet: the shade stays until the picture is decoded, so no tile blinks white. Only a picture
+      // that is still missing a moment after its card came into view borrows the pixel portrait, and gives it back.
+      let pixel = null;
+      const show = () => { head.classList.add("is-loaded"); pixel?.dispose(); pixel = null; };
+      img.addEventListener("load", () => { if (img.decode) void img.decode().then(show, show); else show(); }, { once: true, signal });
+      onFirstSight(head, () => {
+        const species = partnerArt(id)?.speciesId;
+        if (!species || !head.isConnected || head.classList.contains("is-loaded")) return;
+        pixel = createActionPortrait({ species, still: true, lazy: false, className: "da-head__pixel da-partner__body", reducedMotion });
+        head.prepend(pixel.element);
+      });
+      // A dropped request is asked for again; after three misses the pixel portrait keeps the tile.
+      let misses = 0;
+      img.addEventListener("error", () => {
+        if (++misses > 3) { img.remove(); return; }
+        const again = setTimeout(() => { if (img.isConnected) img.src = `${hero.src}${hero.src.includes("?") ? "&" : "?"}again=${misses}`; }, 800 * misses);
+        signal.addEventListener("abort", () => clearTimeout(again), { once: true });
+      }, { signal });
+      head.append(img);
       return head;
     }
     function partnerTile(row) {
@@ -3576,8 +3647,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const chosenInst = row.selectedInstance ?? null;
       const name = usable ? (chosenInst?.displayName || partnerName(id)) : t("entry.unknownName");
       card.setAttribute("aria-label", usable ? `${name} · ${t(`entry.${row.entry}`)}` : t("entry.lockedHint"));
-      const boost = el("span", "da-boost"); boost.dataset.entry = row.entry;
-      card.append(art, el("strong", "da-partner__name", name), ...(usable ? [partnerMarks(id, 16)] : []), boost);
+      card.append(art, el("strong", "da-partner__name", name), ...(usable ? [partnerMarks(id, 16, row.entry)] : []));
       return card;
     }
     function partnerCard(row) {
@@ -3638,19 +3708,28 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     function pickFromList(row) {
       if (!dataArenaEntryUsable(row)) { hint(t("entry.lockedHint")); return; }
       tick();
+      const seated = [partnerId, relayReserveId, relayThirdId], from = seated.indexOf(row.id), places = moves.places(squad);
       if (gameMode !== "RELAY") partnerId = row.id;
-      else if (row.id === partnerId) fillSeat = 0;
-      else if (row.id === relayReserveId) fillSeat = 1;
-      else if (row.id === relayThirdId) fillSeat = 2;
       else {
-        if (fillSeat === 0) partnerId = row.id;
-        else if (fillSeat === 1) relayReserveId = row.id;
-        else relayThirdId = row.id;
+        // A partner that already stands in another seat changes places with the chosen one.
+        if (from >= 0) seated[from] = seated[fillSeat];
+        seated[fillSeat] = row.id;
+        [partnerId, relayReserveId, relayThirdId] = seated;
         // Stay on the chosen seat (its moves are open below); move on only while a seat is still empty.
-        const empty = [partnerId, relayReserveId, relayThirdId].findIndex((seatId) => !seatId);
+        const empty = seated.findIndex((seatId) => !seatId);
         if (empty >= 0) fillSeat = empty;
+        openChips = null;
       }
+      const cardOf = () => [...list.children].find((node) => node.dataset.partner === row.id);
+      const top = cardOf()?.getBoundingClientRect?.().top;
       refresh();
+      if (gameMode !== "RELAY") return;
+      // Open move choices close with a pick, above the list: the tapped card stays under the finger.
+      const card = cardOf(), jump = (card?.getBoundingClientRect?.().top ?? 0) - (top ?? 0);
+      if (top !== undefined && Math.abs(jump) > 1) body.scrollTop += jump;
+      if (from >= 0) moves.slide(squad, places);
+      else moves.fly(card?.querySelector(".da-head, .da-partner__art"), [...squad.children].find((node) => node.dataset.partner === row.id), panel);
+      moves.drop(card?.querySelector(".da-partner__seat"));
     }
     let hintTimer = null;
     const hintLine = el("p", "da-hint");
@@ -3661,83 +3740,37 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       clearTimeout(hintTimer); hintTimer = setTimeout(() => { hintLine.hidden = true; }, 2600);
     }
 
-    // The roster drawer: portraits on a grid, stage filters, and locked species as silhouettes on request.
-    let drawerAll = false, drawerStage = null, drawerSeat = 0;
-    const drawer = el("div", "da-drawer");
-    drawer.hidden = true;
-    drawer.setAttribute("role", "dialog");
-    drawer.setAttribute("aria-modal", "true");
-    drawer.setAttribute("aria-label", t("drawer.title"));
-    function openDrawer(seat) { drawerSeat = seat; drawer.hidden = false; renderDrawer(); drawer.querySelector(".da-drawer__close")?.focus({ preventScroll: true }); }
-    function closeDrawer() { drawer.hidden = true; drawer.replaceChildren(); panel.querySelector(".da-seat__change")?.focus({ preventScroll: true }); }
-    function renderDrawer() {
-      const rows = entriesFor(gameMode);
-      const sheet = el("div", "da-drawer__sheet");
-      const top = el("header", "da-drawer__head");
-      const drawerSeatKey = gameMode === "RELAY" ? (drawerSeat === 2 ? "third" : drawerSeat === 1 ? "reserve" : "first") : harborLike(gameMode) ? "first" : "ace";
-      const seatName = t(`seat.${drawerSeatKey}`);
-      top.append(el("strong", "da-drawer__title", t("drawer.title")), el("span", "da-drawer__seat", t("drawer.forSeat", { seat: seatName })),
-        button("da-drawer__close", t("drawer.close"), closeDrawer, signal));
-      const filters = el("div", "da-drawer__filters");
-      const toggle = el("div", "da-segment");
-      for (const all of [false, true]) {
-        const option = button("da-chip-btn", t(all ? "drawer.all" : "drawer.unlocked"), () => { drawerAll = all; renderDrawer(); }, signal);
-        option.setAttribute("aria-pressed", String(drawerAll === all));
-        toggle.appendChild(option);
-      }
-      const stages = el("div", "da-segment da-segment--stage");
-      for (const stage of [null, ...new Set(rows.map((row) => stageOf(row.id)))].sort((a, b) => (a ?? 0) - (b ?? 0))) {
-        const option = button("da-chip-btn", stage === null ? t("drawer.stageAll") : t(`relay.stage.${stage}`), () => { drawerStage = stage; renderDrawer(); }, signal);
-        option.setAttribute("aria-pressed", String(drawerStage === stage));
-        stages.appendChild(option);
-      }
-      const usable = rows.filter(dataArenaEntryUsable).length;
-      filters.append(toggle, stages, el("span", "da-drawer__count", t("drawer.count", { count: usable, total: rows.length })));
-      const grid = el("div", "da-drawer__grid");
-      for (const row of rows) {
-        if (!drawerAll && !dataArenaEntryUsable(row)) continue;
-        if (drawerStage !== null && stageOf(row.id) !== drawerStage) continue;
-        const open = dataArenaEntryUsable(row);
-        const taken = teamIds().indexOf(row.id);
-        const cell = button("da-roster", "", () => {
-          if (!open) { drawerHint.textContent = t("entry.lockedHint"); drawerHint.hidden = false; return; }
-          tick();
-          if (gameMode !== "RELAY") partnerId = row.id;
-          else if (drawerSeat === 0) {
-            if (row.id === relayReserveId) relayReserveId = partnerId;
-            else if (row.id === relayThirdId) relayThirdId = partnerId;
-            partnerId = row.id;
-          } else if (drawerSeat === 1) {
-            if (row.id === partnerId) partnerId = relayReserveId;
-            else if (row.id === relayThirdId) relayThirdId = relayReserveId;
-            relayReserveId = row.id;
-          } else {
-            if (row.id === partnerId) partnerId = relayThirdId;
-            else if (row.id === relayReserveId) relayReserveId = relayThirdId;
-            relayThirdId = row.id;
-          }
-          closeDrawer(); refresh();
-        }, signal);
-        cell.dataset.partner = row.id;
-        cell.dataset.entry = row.entry;
-        if (taken >= 0) cell.dataset.seat = taken === 2 ? "third" : taken === 1 ? "reserve" : "first";
-        const taxonomy = speciesTaxonomyForId(cast.partners.find((p) => p.partnerId === row.id)?.speciesId);
-        const art = el("span", "da-roster__frame");
-        art.append(portrait(row.id, "da-roster__art"));
-        cell.append(art, el("strong", "da-roster__name", open ? partnerName(row.id) : t("entry.unknownName")), el("span", "da-roster__stage", t(`relay.stage.${stageOf(row.id)}`)));
-        if (open) cell.append(taxonomyBadgeRow(taxonomy));
-        cell.append(entryTag(row.entry));
-        grid.appendChild(cell);
-      }
-      if (!grid.children.length) grid.appendChild(el("p", "da-note", t("drawer.none")));
-      const drawerHint = el("p", "da-hint");
-      drawerHint.setAttribute("role", "status");
-      drawerHint.hidden = true;
-      sheet.append(top, filters, drawerHint, grid);
-      drawer.replaceChildren(sheet);
+    /** The three seats keep their nodes: only a seat whose partner changed is drawn again, so the idle bodies never restart. */
+    function paintSquad(trio) {
+      const tiles = trio.map(([id, seat], index) => {
+        const old = squad.children[index];
+        if (!old || old.dataset.partner !== (id ?? "")) {
+          // A partner that only changed seats does not cheer again.
+          const knew = entered; entered = knew && ![...squad.children].some((node) => node.dataset.partner === id);
+          const tile = seatTile(id, seat, index); entered = knew; return tile;
+        }
+        old.setAttribute("aria-pressed", String(fillSeat === index));
+        return old;
+      });
+      if (tiles.some((tile, index) => squad.children[index] !== tile)) squad.replaceChildren(...tiles);
     }
-    drawer.addEventListener("click", (event) => { if (event.target === drawer) closeDrawer(); }, { signal });
-    drawer.addEventListener("keydown", (event) => { if (event.key === "Escape") { event.stopPropagation(); closeDrawer(); } }, { signal });
+    /** 全部 / 成長體 / 成熟體, shown only when the player has partners of more than one stage. */
+    function stageTabs(rows) {
+      const stages = [...new Set(rows.map((row) => stageOf(row.id)))].sort((a, b) => a - b);
+      const tabs = el("div", "da-stage-tabs");
+      if (stages.length < 2) { stageFilter = null; tabs.hidden = true; return tabs; }
+      for (const stage of [null, ...stages]) {
+        const tab = button("da-chip-btn", stage === null ? t("select.stageAll", { count: rows.length }) : t(`relay.stage.${stage}`), () => {
+          if (stageFilter === stage) return;
+          stageFilter = stage; tick(); refresh();
+          moves.deal(list.children, { step: 18, rise: 12, duration: 180, frame: listFrame() });
+          listHead.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+        }, signal);
+        tab.setAttribute("aria-pressed", String(stageFilter === stage));
+        tabs.appendChild(tab);
+      }
+      return tabs;
+    }
 
     function refresh() {
       settleTeam();
@@ -3746,7 +3779,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       music?.setScene(selectDataArenaMusic(gameMode), `arena-select:${gameMode}`);
       eyebrow.textContent = bossStage ? bossDisplayName(campaignCast[0]?.name) : t(`mode.${gameMode}`);
       for (const node of modes.children) node.setAttribute("aria-checked", String(node.dataset.mode === gameMode));
-      intel.textContent = bossStage ? '' : t(`intel.${gameMode}`);
+      const relayPage = gameMode === "RELAY";
+      intel.hidden = relayPage; summary.hidden = relayPage; squad.hidden = !relayPage;
+      eyebrow.hidden = relayPage && !bossStage;
+      intel.textContent = relayPage ? '' : t(`intel.${gameMode}`);
       // Owner 2026-12-01 (「場地的話也是每場隨機好了」): the 3v3 trial draws its field at the start of every match.
       maps.hidden = Boolean(campaign) || gameMode !== "RELAY" || (typeof relayTrial !== "undefined" && relayTrial);
       for (const node of maps.children) node.setAttribute("aria-checked", String(node.dataset.map === relayArenaId));
@@ -3764,42 +3800,58 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         seats.append(seatCard(partnerId, "first"), mate);
       } else {
         const trio = [[partnerId, "first"], [relayReserveId, "reserve"], [relayThirdId, "third"]];
-        seats.classList.add("da-dock__seats--tiles");
-        seats.append(...trio.map(([id, seat], index) => seatTile(id, seat, index)));
-        const swap = button("da-dock__swap", t("seat.swap"), () => { [partnerId, relayReserveId, relayThirdId] = [relayReserveId, relayThirdId, partnerId]; tick(); refresh(); }, signal);
+        paintSquad(trio);
+        dock.dataset.seat = (trio[fillSeat] ?? trio[0])[1];
+        const swap = button("da-dock__swap", t("seat.swap"), () => {
+          const before = moves.places(squad);
+          [partnerId, relayReserveId, relayThirdId] = [relayReserveId, relayThirdId, partnerId]; tick(); refresh(); moves.slide(squad, before);
+        }, signal);
         swap.setAttribute("aria-label", t("seat.swapLabel"));
         swap.disabled = !relayReserveId || !relayThirdId;
         const [activeId, activeSeat] = trio[fillSeat] ?? trio[0];
         const kit = seatKit(activeId, activeSeat);
-        (kit.querySelector(".da-seat-kit__head") ?? kit).append(swap);
+        const kitHead = kit.querySelector(".da-seat-kit__head") ?? kit;
+        kitHead.append(swap);
         seats.append(kit);
       }
       const side = el("div", "da-dock__side");
       if (gameMode === "RELAY") {
-        side.append(resonanceStrip(factionResonance(teamIds().map((id) => speciesTaxonomyForId(relayPartner(id)?.speciesId)?.faction))));
         // ARENA_PERSONALITY_20261201: the difficulty chips are gone; the AI follows the tamer rank (arenaAiDifficulty).
       }
       const rental = teamIds().some((id) => entryOf(gameMode, id)?.entry === "RENTAL");
       if (rental) side.append(el("p", "da-rental-note", t("entry.rentalHint")));
+      // The keys in the dock are made again: the one that held the focus hands it to its successor.
+      const held = dock.contains(document.activeElement) ? document.activeElement : null;
+      // A chosen move hands the focus back to the key whose choices it stood in.
+      const heldSlot = held?.dataset.slot ?? held?.closest(".da-chips__choices")?.dataset.of;
+      const heldKey = held?.matches(".da-dock__swap") ? ".da-dock__swap" : heldSlot ? `.da-chips__slots > [data-slot="${heldSlot}"]` : null;
       dock.replaceChildren(seats, side);
-      // The list: the mode's partners. Relay shows the seated trio and the first
-      // usable partners (raised ones lead); the drawer holds the whole roster.
+      if (heldKey) dock.querySelector(heldKey)?.focus({ preventScroll: true });
+      const kitNow = relayPage ? `${teamIds()[fillSeat] ?? ""}` : null;
+      if (entered && relayPage && seatShown !== fillSeat) moves.rise(squad.children[fillSeat]);
+      seatShown = fillSeat;
+      if (entered && kitNow !== null && kitNow !== kitShown) moves.turn(dock.querySelectorAll(".da-chips__slots > .da-skill"));
+      kitShown = kitNow;
+      // The list: every partner the mode can use (raised ones lead). In the 3v3 a pick only repaints the marks: the
+      // order, the scroll place and the loaded pictures stay.
       const team = teamIds();
       const usableRows = entriesFor(gameMode).filter(dataArenaEntryUsable);
-      const rows = gameMode !== "RELAY" ? entriesFor(gameMode)
-        : [...usableRows.filter((row) => team.includes(row.id)), ...usableRows.filter((row) => !team.includes(row.id)).slice(0, RELAY_LIST_SIZE - team.length)];
-      list.replaceChildren(...rows.map(partnerCard));
+      const rows = relayPage ? usableRows : entriesFor(gameMode);
+      const nextKey = relayPage ? rows.map((row) => `${row.id}:${row.entry}`).join() : null;
+      if (nextKey === null || nextKey !== listKey) list.replaceChildren(...rows.map(partnerCard));
+      listKey = nextKey;
       for (const node of list.children) {
-        const seat = team.indexOf(node.dataset.partner);
+        // A stage tab only hides: building a hundred cards again held a slow phone for half a second.
+        node.hidden = relayPage && stageFilter !== null && stageOf(node.dataset.partner) !== stageFilter;
+        const seat = team.indexOf(node.dataset.partner), seatKey = seat < 0 ? "" : seat === 2 ? "third" : seat === 1 ? "reserve" : "first";
+        if (node.dataset.seat === seatKey) continue;
         node.setAttribute("aria-checked", String(seat >= 0));
         const seatBadgeKey = seat === 2 ? "seat.badge.third" : seat === 1 ? "seat.badge.reserve" : "seat.badge.first";
         node.querySelector(".da-partner__seat").textContent = seat < 0 ? "" : t(gameMode === "RELAY" ? seatBadgeKey : "seat.badge.ace");
-        node.dataset.seat = seat < 0 ? "" : seat === 2 ? "third" : seat === 1 ? "reserve" : "first";
+        node.dataset.seat = seatKey;
       }
-      const fillSeatKey = fillSeat === 2 ? "seat.third" : fillSeat === 1 ? "seat.reserve" : "seat.first";
-      listHead.replaceChildren(el("h3", "da-subtitle", t("select.heading")),
-        el("span", "da-listhead__note", gameMode === "RELAY" ? t("select.fillHint", { seat: t(fillSeatKey) }) : ""),
-        button("da-chip-btn", t("drawer.open", { count: usableRows.length }), () => openDrawer(gameMode === "RELAY" ? fillSeat : 0), signal));
+      const fillSeatKey = fillSeat === 2 ? "seat.badge.third" : fillSeat === 1 ? "seat.badge.reserve" : "seat.badge.first";
+      listHead.replaceChildren(el("h3", "da-subtitle", relayPage ? t("select.fill", { seat: t(fillSeatKey) }) : t("select.heading")), ...(relayPage ? [stageTabs(usableRows)] : []));
       // The kit list stays for the tournament and harbor kits; relay shows its slots on the seat cards.
       kitPreview.hidden = gameMode === "RELAY";
       if (gameMode !== "RELAY") {
@@ -3820,7 +3872,6 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       goal.textContent = t(entry.runs === 0 ? `goal.first.${gameMode}` : entry.wins === 0 ? `goal.win.${gameMode}` : 'goal.best', {score:entry.bestScore.toLocaleString()});
       start.disabled = gameMode === "RELAY" ? team.length < 3 : !partnerId;
       paintRoomKey?.();
-      if (!drawer.hidden) renderDrawer();
     }
     const actions = el("div", "da-actions");
     const commitSquadChoice = () => {
@@ -3846,10 +3897,18 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // The head and the action bar stay put; only the body scrolls, with room
     // under its last card so the bar never covers it.
     const body = el("div", "da-panel__body");
-    body.append(modes, intel, maps, dock, hintLine, listHead, list, kitPreview, summary);
+    body.append(modes, intel, maps, dock, listHead, list, kitPreview, summary);
     refresh();
-    panel.append(head, body, actions, drawer);
-    showOverlay(panel);
+    panel.append(head, squad, body, hintLine, actions);
+    showOverlay(panel, life);
+    if (gameMode === "RELAY") {
+      moves.deal(squad.children, { step: 70, rise: 30, duration: 300 });
+      moves.deal([dock, listHead], { delay: 170, step: 50, rise: 16, duration: 240 });
+      moves.deal(list.children, { delay: 260, step: 30, frame: listFrame() });
+    }
+    entered = true;
+    // Upright, the moves scroll away under the seats: the chosen tab closes its lower edge once it has let go of them.
+    body.addEventListener("scroll", () => squad.classList.toggle("is-loose", body.scrollTop > 6), { passive: true, signal });
   }
 
   // FIRST_CARD_20261222: the 3v3 card is six pictures with a word each. Every picture is the contour of the real

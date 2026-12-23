@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {ACTION_PORTRAIT_SEQUENCES, actionPortraitFit, createActionPortrait, setActionPortrait, clearActionPortrait}
+import {ACTION_PORTRAIT_SEQUENCES, PORTRAIT_RETRY_MS, actionPortraitFit, createActionPortrait, setActionPortrait, clearActionPortrait}
   from '../src/championship/presentation/juicy/actionPortrait.js';
 
 function fakeDocument() {
@@ -86,4 +86,36 @@ test('the brag card carries the partner species and draws its action frame, neve
   const main = (await import('node:fs')).readFileSync(new URL('../src/championship/app/main.js', import.meta.url), 'utf8');
   assert.doesNotMatch(main, /juicyPortrait\(/, 'main.js hands no illustration to any screen');
   assert.match(main, /portraitSpecies: speciesOf\(pick\)/);
+});
+
+test('on the team page a dropped download is asked for again three times, then the box says it has nothing; leaving stops the waiting', async t => {
+  // Owner 2026-12-24: one tile in the 3v3 list stayed blank for good after a single failed request.
+  const realFetch = globalThis.fetch;
+  let asked = 0;
+  globalThis.fetch = async () => { asked++; throw new TypeError('network changed'); };
+  t.after(() => { globalThis.fetch = realFetch; });
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const settle = async () => { for (let i = 0; i < 40; i++) await Promise.resolve(); };
+  const doc = fakeDocument(), options = {doc, species: 'species-054', baseUrl: 'http://localhost/', lazy: false, retry: true};
+  const portrait = createActionPortrait(options);
+  await settle();
+  assert.equal(portrait.element.dataset.state, 'waiting');
+  for (const wait of PORTRAIT_RETRY_MS) {
+    const before = asked;
+    t.mock.timers.tick(wait); await settle();
+    assert.ok(asked > before, `asked again after ${wait} ms`);
+  }
+  assert.equal(portrait.element.dataset.state, 'none');
+  assert.equal(await portrait.ready, false);
+  const left = createActionPortrait(options);
+  await settle();
+  left.dispose();
+  const before = asked;
+  t.mock.timers.tick(60000); await settle();
+  assert.equal(asked, before, 'a disposed portrait never asks again');
+  // A result row has its own substitute picture: there the first miss is the answer.
+  const row = createActionPortrait({...options, retry: false});
+  await settle();
+  assert.equal(row.element.dataset.state, 'none');
+  assert.equal(await row.ready, false);
 });
