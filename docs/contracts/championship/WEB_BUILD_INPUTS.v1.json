@@ -143,6 +143,7 @@
     "src/championship/app/ui/ranchPartnerPointer.js",
     "src/championship/app/ui/pageMotion.js",
     "src/championship/app/ui/syncGainPanel.js",
+    "src/championship/app/ui/teamPickerMotion.js",
     "src/championship/app/uiDialog.js",
     "src/championship/app/vs2PresentationAuthority.js",
     "src/championship/app/vs2Screens.js",
@@ -11733,6 +11734,7 @@
     "src/championship/app/ui/storyVn.css",
     "src/championship/app/ui/pageMotion.js",
     "src/championship/app/ui/syncGainPanel.js",
+    "src/championship/app/ui/teamPickerMotion.js",
     "src/championship/app/ui/taxonomy.css",
     "src/championship/app/ui/tokens.css",
     "src/championship/app/uiDialog.js",
@@ -60444,11 +60446,11 @@
       },
       {
         "path": "src/championship/app/dataArena.css",
-        "sha256": "04d6eaf6ba0f1a01b8f165b30256886433c755de84bdb99cf93e82d4fc3c903a"
+        "sha256": "9683b2ec4810c4005388f29c38c21c7e9814c7462a5e0f6ebb008a8c1b2b4c8f"
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "41f7d929e3f6bea118ce3b848045f0da2a75731c7568e2fc0f8b90e43349c326"
+        "sha256": "ea9df6e9aee67bf36e2abc661b108f4735dd58461ef108b80dbd2db8c729e447"
       },
       {
         "path": "src/championship/app/founderPurchase.js",
@@ -60917,6 +60919,10 @@
       {
         "path": "src/championship/app/ui/syncGainPanel.js",
         "sha256": "e7c23ac48eba65527844a7996d47785811ffc0970f6776a20fab0e07206841a1"
+      },
+      {
+        "path": "src/championship/app/ui/teamPickerMotion.js",
+        "sha256": "a84925a164440deab86822d2073ee235408c07667c7928311b4583ed0e58b63d"
       },
       {
         "path": "src/championship/app/ui/taxonomy.css",
@@ -62232,7 +62238,7 @@
       },
       {
         "path": "src/championship/presentation/juicy/actionPortrait.js",
-        "sha256": "3b4d29cd26cf223e624f3837b15d5b479f4c5192db66b9698f74c86ac3c37685"
+        "sha256": "1af9e0ede4c47fe0b1414794a8c6953d64dbc9f5bb6fe2380eb631310c6ce762"
       },
       {
         "path": "src/championship/presentation/juicy/codexShowcaseTheater.js",
@@ -63152,11 +63158,11 @@
       },
       {
         "path": "src/championship/text/dataArenaText.js",
-        "sha256": "d1cefbfd816a84737277a31242bd45810bdc829390445bdf3ec963cc817e2fa7"
+        "sha256": "d1acf51a30b5b32dd76bed2c53dea4870919db404c7ab19308e0fb31da67ce5e"
       },
       {
         "path": "src/championship/text/dataArenaTextI18n.js",
-        "sha256": "ac828699e753be421ef480b7fe54df1bbb87565519696dae76ef8319cc6463a0"
+        "sha256": "d1d01ded62c94e0a835bb0f6ff6a1ad9ec4cf2311f76b885a9a2436a060531ed"
       },
       {
         "path": "src/championship/text/evolutionPresentationText.js",

@@ -31,16 +31,12 @@ const write = () => fs.writeFileSync(path.join(output,'validation.json'),JSON.st
   for(let i=first;i<=last;i++){
     if(i>first){await page.click('#cm-data-arena');await page.waitForSelector('.da-panel--select');}
     await page.click('.da-mode[data-mode="RELAY"]');
-    // Roster drawer and map chips replace the selects (2026-11-02); the whole Dex lists all 192.
-    await page.click('.da-seat[data-seat=\"first\"]'); await page.click('.da-listhead .da-chip-btn');
-    await page.locator('.da-drawer .da-segment').first().locator('.da-chip-btn').nth(1).click();
-    check(`roster ${i} includes 192`,await page.locator('.da-roster').count()===192);
-    await page.click('.da-drawer__close');
+    check(`list ${i} holds only partners that may enter`,await page.locator('.da-partner').count()>0&&await page.locator('.da-partner[data-entry="LOCKED"]').count()===0);
     // Map 11 takes the two newest partners this save may field.
     if(i===11)for(const seat of ['first','reserve']){
-      await page.click(`.da-seat[data-seat="${seat}"]`); await page.click('.da-listhead .da-chip-btn');
-      const ids=await page.$$eval('.da-roster:not([data-entry="LOCKED"]):not([data-seat])',cells=>cells.map(cell=>cell.dataset.partner));
-      await page.click(`.da-roster[data-partner="${ids.sort().at(-1)}"]`);
+      await page.click(`.da-seat[data-seat="${seat}"]`);
+      const ids=await page.$$eval('.da-partner[data-seat=""]',cells=>cells.map(cell=>cell.dataset.partner));
+      await page.click(`.da-partner[data-partner="${ids.sort().at(-1)}"]`);
     }
     const id=`field_bm${String(i).padStart(2,'0')}_01`;await page.click(`.da-map[data-map="${id}"]`);
     await page.click('.da-panel--select .da-btn--primary');await page.click('.da-panel--brief .da-btn--primary');
