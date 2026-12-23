@@ -707,7 +707,7 @@
     },
     {
       "path": "assets/production/cage/three-20261021/field_cm28_01.glb",
-      "sha256": "98d687de698aa2bfb6c968eb6f80003c59664a8397ea31364961b556b0baa7ca"
+      "sha256": "85df88cd78617d93d4c95702da4855434cd349e068159580b3f8f55afd5e1add"
     },
     {
       "path": "assets/production/cage/three-20261021/field_cm29_01.glb",
@@ -727,7 +727,7 @@
     },
     {
       "path": "assets/production/cage/three-20261021/field_cm34_01.glb",
-      "sha256": "e9a756bf0e415d5a2a38ffd79ab1c246bffd482103034f062893a0170c0d4aff"
+      "sha256": "2d91a280a34f07b26cb8f0a0ef307f7580baa73a4edaadc21124d21bfd7ef687"
     },
     {
       "path": "assets/production/cage/three-20261021/field_cm35_01.glb",
@@ -755,7 +755,7 @@
     },
     {
       "path": "assets/production/cage/three-20261021/manifest.json",
-      "sha256": "6c212733370aeb17052f0589b1d69bb7709e02286ec0dfd2c03e1dec4954dd56",
+      "sha256": "b9dc7f538934c65db9076e307fc407b7eef44a6368af11bbabee74f1d0e4d8fc",
       "jsonFields": [
         "bytes",
         "cameraElevationDegrees",
@@ -771,7 +771,7 @@
     },
     {
       "path": "assets/production/cage/three-20261021/physical-ground-tops.r2.json",
-      "sha256": "41624f088fde9beec8bced6dac08dd971666d3a445117be140ee1d410353039b",
+      "sha256": "6f52c6e05edbedc640ac078e07ffa0609ef04687931e9d11a3b18bc4c713fd94",
       "jsonFields": [
         "authoredTransform",
         "component",
@@ -944,7 +944,7 @@
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm28_01.webp",
-      "sha256": "11b68830b007dc73e14ab241c5ffde6514addbfcab6466abb0f61420cb1e57a8"
+      "sha256": "ad175cc576792d385d91634da31cbea4f68d49763867789fe6fd20328715ac83"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm29_01.webp",
@@ -964,7 +964,7 @@
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm34_01.webp",
-      "sha256": "1040badf8692fd85a64bc3dd351ff463c8c38f9f29e4b3d6940c6370a3919dc3"
+      "sha256": "dde5633d0623c0515b5eeb2ca6f9fe33e7518dd5c10904d80c7cb250399cd2b3"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/frames/field_cm35_01.webp",
@@ -1100,7 +1100,7 @@
     },
     {
       "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm28_01.webp",
-      "sha256": "7c9ea4f1c119a5c989e9fb4604bee12ac33587a399f4a6e60b5d95fa3a5dd849"
+      "sha256": "14655615996ce1889db004f7973985f7b5e17569019f703f175c727f9097778a"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm29_01.webp",
@@ -1120,7 +1120,7 @@
     },
     {
       "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm34_01.webp",
-      "sha256": "88fdd3b64796165bc6768067ddcad36598e9f4521c1138026d147b7ad8541b1b"
+      "sha256": "5d8b7772d44f467662480da3bbdff9fbe9d05e6b8c60328026c99ed21ba8aaf7"
     },
     {
       "path": "assets/production/cage/ui-three-20261102/thumbnails/field_cm35_01.webp",
@@ -136712,7 +136712,7 @@
     },
     {
       "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-      "sha256": "013d8beda70a72666d350552cff512524feff8d148fe83d6199f0d08b2c941b2"
+      "sha256": "eb708c1bb67241ed00cdbd116e49adc2f50d555340f80c2caa3dccc62e0c7b97"
     },
     {
       "path": "assets/production/partner-supplements-r1/gale.png",
@@ -136884,7 +136884,7 @@
     },
     {
       "path": "assets/production/public-runtime/cage-ui-three.v1.json",
-      "sha256": "bd2185dfaf77be30d7f5d33f270cd8fac04581ce928525a5a2a7082cc5b09473",
+      "sha256": "dbbda553e49410f850f6647871dc5e25181140112567080b4816159b6adb26c4",
       "jsonFields": [
         "assetId",
         "fieldId",
@@ -136902,7 +136902,7 @@
     },
     {
       "path": "assets/production/public-runtime/cage-ui.map.v1.json",
-      "sha256": "cb29c613b2498a99e89c4d86ee972ac04041334126850f2ddc347176aaacbcaf",
+      "sha256": "f1a0b845d00edba23619b36727f3cc48662dff074d233defc8e0893883a7e9fd",
       "jsonFields": [
         "schemaVersion",
         "kind",
@@ -158912,7 +158912,7 @@
     },
     {
       "path": "src/championship/presentation/ranchPhysicalSupport.js",
-      "sha256": "d4eb251753a457b566b7178c3f043fac1ba32a26f095b6d69a779f01223154bb"
+      "sha256": "cd7450f06189ec7221e6ca51e5319ac5aa442656e555acb50f7940795e794005"
     },
     {
       "path": "src/championship/presentation/ranchPlinth.js",
@@ -171903,7 +171903,7 @@
     {
       "id": "art:public:map:cage-ui:v1",
       "src": "assets/production/public-runtime/cage-ui.map.v1.json",
-      "sha256": "cb29c613b2498a99e89c4d86ee972ac04041334126850f2ddc347176aaacbcaf"
+      "sha256": "f1a0b845d00edba23619b36727f3cc48662dff074d233defc8e0893883a7e9fd"
     },
     {
       "id": "art:public:map:hunt-accepted:v1",

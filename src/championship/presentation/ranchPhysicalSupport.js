@@ -1,5 +1,5 @@
 // The one low ground field left with a raised floor of its own: the CM34 mat. Not navigation authority.
-export const SUPPORT_METADATA_SHA='41624f088fde9beec8bced6dac08dd971666d3a445117be140ee1d410353039b';
+export const SUPPORT_METADATA_SHA='6f52c6e05edbedc640ac078e07ffa0609ef04687931e9d11a3b18bc4c713fd94';
 export const SUPPORT_MAX_TRIANGLES=72;
 // CC0 prop meshes appended to a cage GLB (node `<fieldId>-cc0-props`) are scenery, never
 // ground: they are left out before the one-support-mesh check (CM09 since 2026-11-28). So is the

@@ -175,7 +175,7 @@ def material(name, color, kind='plain', color2=None, scale=6.0, amount=0.12):
 
 
 # ---- a mesh builder with a frame stack ---------------------------------------------------------------
-STATIC, BAG, GLOW, RIM = 0, 1, 2, 10
+STATIC, BAG, GLOW, HELD, RIM = 0, 1, 2, 3, 10          # HELD: only keeps a place on the texture sheet, never shown
 
 
 class Build:
@@ -346,6 +346,7 @@ class Build:
 
 
 B = Build()
+SEW = Build()                       # stitches added later: they borrow a colour from the sheet and take no place on it
 
 
 # ---- floors: real tiles and boards, drawn from above into one texture --------------------------------
@@ -570,12 +571,21 @@ def gym_bag(M):
             for k in range(26):
                 a = TAU * k / 26
                 B.box(math.cos(a) * r * 1.036, math.sin(a) * r * 1.036, z + dz - 0.004, (0.034, 0.010, 0.009), M['stitch'], rot=(0, 0, a + math.pi / 2), bev=0, vary=0)
-    # The cream band with a paw mark, and the strip of tape over the worn part.
+    # The cream band with two rows of stitches round it, and the strip of tape over the worn part. No paw mark (Owner
+    # 2026-12-23): its five dots only hold their old places on the texture sheet, so every other piece in the room keeps
+    # the pixels it had. They are taken out before anything is drawn, baked or saved.
     B.lathe(0, 0, 0.72, [(r * 1.0, 0), (r * 1.03, 0.01), (r * 1.03, 0.25), (r * 1.0, 0.26)], M['cream'], 28, vary=0)
+    B.part = HELD
     for px, pz, pr in ((0, 0.815, 0.062), (-0.072, 0.895, 0.026), (-0.026, 0.925, 0.028), (0.026, 0.925, 0.028), (0.072, 0.895, 0.026)):
         a = -math.pi / 2 + px / (r * 1.03)
         B.lathe(math.cos(a) * r * 1.02, math.sin(a) * r * 1.02, pz, [(pr, 0), (pr * 0.9, 0.016), (0, 0.018)], M['redd'], 12,
                 tilt=(math.pi / 2, 0, a + math.pi / 2), scale=(1, 0.86 if pr > 0.05 else 1.15, 1), vary=0)
+    B.part = SEW.part = BAG; SEW.frame = B.frame; after = RNG.getstate()
+    for z in (0.755, 0.945):
+        for k in range(26):
+            a = TAU * k / 26
+            SEW.box(math.cos(a) * r * 1.031, math.sin(a) * r * 1.031, z - 0.006, (0.036, 0.010, 0.012), M['redd'], rot=(0, 0, a + math.pi / 2), bev=0, vary=0)
+    RNG.setstate(after)
     B.lathe(0, 0, 1.10, [(r * 0.96, 0), (r * 0.985, 0.006), (r * 0.985, 0.105), (r * 0.965, 0.11)], M['tape'], 28, vary=0)
     B.lathe(0, 0, 1.19, [(r * 0.97, 0), (r * 0.995, 0.006), (r * 0.995, 0.085), (r * 0.975, 0.09)], M['tape'], 28, vary=0, tint=(0.9, 0.9, 0.92))
     # The back seam and its lacing.
@@ -819,7 +829,7 @@ def lounge_floor(F, M):
                 F.frame = Matrix.Translation((x, y, 0))
                 F.box(0, 0, 0.0, (0.20, 0.20, 0.0535), M['tile_c'], bev=0.006, vary=0.05)
     F.frame = Matrix.Identity(4)
-    print_logo(M, ('tile_a', 'tile_b', 'tile_c'))
+    print_logo()
     # Everything built after the floor keeps the shades and angles the Owner approved: a rug, since taken out, drew 681
     # numbers here.
     for _ in range(681):
@@ -827,45 +837,79 @@ def lounge_floor(F, M):
 
 
 INKS = ('#f4cd6c', '#e3a53c', '#a96a28', '#38cdd2', '#1b8f9c', '#f0e0be', '#123a4c', '#0b2937')
+LOGO_CELLS = 956                    # two cells of ink to a pixel of the floor picture, so the letters keep clean edges
+# The floor in the ink: noise scale and detail as in the tiles' wear and speckle, the noise range, and the shade at its ends.
+LOGO_GRAIN = ((1.75, 5.0, 0.40, 0.66, 0.86, 1.05), (18.0, 1.0, 0.36, 0.64, 0.95, 1.05))
+PRINTS = []
 
 
 def flat_logo(path, box, across):
-    """The game's own English logo as a floor print: eight flat inks, no gloss."""
+    """The game's own English logo as a floor print: eight flat inks, no gloss. The few closed gaps in it get a plain
+    tile colour, so that no joint shows inside the logo."""
     src = bpy.data.images.load(os.path.abspath(path)); w, h = src.size
     px = np.empty(w * h * 4, np.float32); src.pixels.foreach_get(px); bpy.data.images.remove(src)
-    px = px.reshape(h, w, 4)[::-1]; left, top, right, bottom = box; px = px[top:bottom, left:right]
-    rows = round(across * px.shape[0] / px.shape[1]); out = np.zeros((rows, across, 4), np.float32)
+    px = px.reshape(h, w, 4)[::-1]; left, top, right, bottom = box; px = px[top:bottom, left:right].copy()
+    rows = round(across * px.shape[0] / px.shape[1]); px[..., :3] *= px[..., 3:]
     ys, xs = (np.linspace(0, n, k + 1).astype(int) for n, k in ((px.shape[0], rows), (px.shape[1], across)))
+    cell = np.add.reduceat(np.add.reduceat(px, ys[:-1], 0), xs[:-1], 1)
+    bare = cell[..., 3] < 0.5 * np.diff(ys)[:, None] * np.diff(xs)     # bare floor (this also drops the cut-out's stray specks)
+    rgb = cell[..., :3] / np.maximum(cell[..., 3:], 1e-6)
     ink = np.array([[int(c[k:k + 2], 16) / 255 for k in (1, 3, 5)] for c in INKS], np.float32)
-    for r in range(rows):
-        for c in range(across):
-            cell = px[ys[r]:ys[r + 1], xs[c]:xs[c + 1]].reshape(-1, 4); a = cell[:, 3]
-            if a.mean() < 0.5:                                         # bare tile (this also drops the cut-out's stray specks)
-                continue
-            rgb = (cell[:, :3] * a[:, None]).sum(0) / a.sum()
-            out[r, c] = (*ink[((ink - rgb) ** 2 * (0.30, 0.45, 0.25)).sum(1).argmin()], 1)
+    pick = ((ink - rgb[:, :, None]) ** 2 * (0.30, 0.45, 0.25)).sum(-1).argmin(-1)
+    # What each ink came to on the tiles in the print the Owner approved: a little of the floor's colour in it.
+    tile = (np.array(lin('#5fa3a8')) + lin('#4d7ea6')) / 2
+    laid = [0.97 * (0.94 * np.array(lin(c)) + 0.06 * tile) for c in INKS] + [0.97 * tile]
+    laid = np.array([[1.055 * v ** (1 / 2.4) - 0.055 for v in c] for c in laid], np.float32)
+    outside = np.pad(np.zeros_like(bare), 1, constant_values=True); free = np.pad(bare, 1, constant_values=True)
+    while True:                                                        # the floor round the logo, spread in from its frame
+        wide = outside.copy()
+        for axis, way in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            wide |= np.roll(outside, way, axis)
+        wide &= free
+        if (wide == outside).all():
+            break
+        outside = wide
+    pick[bare] = len(INKS); out = np.ones((rows, across, 4), np.float32)
+    out[..., :3] = laid[pick]; out[..., 3] = ~outside[1:-1, 1:-1]
     img = bpy.data.images.new('floor-logo', across, rows, alpha=True)
     img.pixels.foreach_set(out[::-1].ravel()); img.pack(); return img
 
 
-def print_logo(M, names):
-    """Print the game's logo on the tiles themselves (Owner 2026-12-22). It lies on the floor like the tiles do: true
-    floor measures, never stretched to face the camera. The joints are not printed, so they run through the letters."""
-    c = P(*LOGO_NATIVE); turn = math.radians(args.logo_turn); left, top, right, bottom = LOGO_BOX
-    size = (args.logo_wide, args.logo_wide * (bottom - top) / (right - left)); img = flat_logo(LOGO, LOGO_BOX, 420)
-    for name in names:
-        nt = MATS[M[name]].node_tree; n = nt.nodes; base = n['Principled BSDF'].inputs['Base Color']; tile = base.links[0].from_socket
-        link = n.new('ShaderNodeTexCoord').outputs['Object']
-        for loc, rot, scale in (((-c.x, -c.y, 0), 0, (1, 1, 1)), ((0, 0, 0), -turn, (1, 1, 1)), ((0.5, 0.5, 0), 0, (1 / size[0], 1 / size[1], 1))):
-            m = n.new('ShaderNodeMapping'); m.inputs['Location'].default_value = loc; m.inputs['Rotation'].default_value = (0, 0, rot)
-            m.inputs['Scale'].default_value = scale; nt.links.new(link, m.inputs[0]); link = m.outputs[0]
-        t = n.new('ShaderNodeTexImage'); t.image = img; t.extension = 'CLIP'; nt.links.new(link, t.inputs[0])
-        tint = n.new('ShaderNodeVertexColor'); tint.layer_name = 'tint'      # each tile keeps its own shade under the ink
+def print_logo():
+    """Print the game's logo on the floor (Owner 2026-12-22): flat, in true floor measures, never stretched to face the
+    camera. One even coat covers tiles, joints and corner stones alike (Owner 2026-12-23: the floor's pattern cut the
+    letters into squares). The tiles' own wear and grain run on through the ink, very softly and never as a line, so it
+    reads as paint on this floor and not as a sticker. Outside its outline the coat is clear, and only the camera sees
+    it: no edge, no shadow, and the floor round it stays as it was."""
+    c = P(*LOGO_NATIVE, 0.0538); left, top, right, bottom = LOGO_BOX
+    size = (args.logo_wide, args.logo_wide * (bottom - top) / (right - left))
+    m = bpy.data.materials.new('floor-print'); m.use_nodes = True; nt = m.node_tree; n = nt.nodes; bsdf = n['Principled BSDF']
+    bsdf.inputs['Roughness'].default_value = 0.7
+    t = n.new('ShaderNodeTexImage'); t.image = flat_logo(LOGO, LOGO_BOX, LOGO_CELLS); t.extension = 'CLIP'
+    clear, x = n.new('ShaderNodeBsdfTransparent'), n.new('ShaderNodeMixShader'); x.name = 'COAT'
+    spot = n.new('ShaderNodeMapping'); spot.inputs['Location'].default_value = c      # the tiles' coordinates: their clouds go on
+    spot.inputs['Rotation'].default_value = (0, 0, math.radians(args.logo_turn)); ink = t.outputs['Color']
+    nt.links.new(n.new('ShaderNodeTexCoord').outputs['Object'], spot.inputs[0])
+    for scale, detail, lo, hi, dim, bright in LOGO_GRAIN:
+        w = n.new('ShaderNodeTexNoise'); w.inputs['Scale'].default_value = scale; w.inputs['Detail'].default_value = detail
+        w.inputs['Roughness'].default_value = 0.55; nt.links.new(spot.outputs[0], w.inputs['Vector'])
+        r = n.new('ShaderNodeMapRange'); nt.links.new(w.outputs[0], r.inputs[0])
+        for k, v in enumerate((lo, hi, bright, dim), 1):
+            r.inputs[k].default_value = v
         y = n.new('ShaderNodeMix'); y.data_type = 'RGBA'; y.blend_type = 'MULTIPLY'; y.inputs[0].default_value = 1.0
-        nt.links.new(t.outputs['Color'], y.inputs[6]); nt.links.new(tint.outputs[0], y.inputs[7])
-        k = n.new('ShaderNodeMath'); k.operation = 'MULTIPLY'; k.inputs[1].default_value = 0.94; nt.links.new(t.outputs['Alpha'], k.inputs[0])
-        x = n.new('ShaderNodeMix'); x.data_type = 'RGBA'
-        nt.links.new(k.outputs[0], x.inputs[0]); nt.links.new(tile, x.inputs[6]); nt.links.new(y.outputs[2], x.inputs[7]); nt.links.new(x.outputs[2], base)
+        nt.links.new(ink, y.inputs[6]); nt.links.new(r.outputs[0], y.inputs[7]); ink = y.outputs[2]
+    nt.links.new(ink, bsdf.inputs['Base Color']); nt.links.new(t.outputs['Alpha'], x.inputs[0])
+    nt.links.new(clear.outputs[0], x.inputs[1]); nt.links.new(bsdf.outputs[0], x.inputs[2])
+    nt.links.new(x.outputs[0], n['Material Output'].inputs['Surface'])
+    corners = ((0, 0), (1, 0), (1, 1), (0, 1)); me = bpy.data.meshes.new('floor-print')
+    me.from_pydata([((u - 0.5) * size[0], (v - 0.5) * size[1], 0) for u, v in corners], [], [(0, 1, 2, 3)])
+    uv = me.uv_layers.new(name='UVMap')
+    for k, p in enumerate(corners):
+        uv.data[k].uv = p
+    me.materials.append(m); o = bpy.data.objects.new('floor-print', me); scene.collection.objects.link(o); o.parent = root
+    o.matrix_local = Matrix.Translation(c) @ Matrix.Rotation(math.radians(args.logo_turn), 4, 'Z')
+    o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
+    PRINTS.append(o)
     print('CAGE_LOGO', [round(v, 3) for v in size], 'turn', args.logo_turn)
 
 
@@ -1226,6 +1270,15 @@ def to_object(bm, name, angle=38):
 
 floor = to_object(FL.bm, 'floor-detail')
 props = to_object(B.bm, 'props-all')
+sew = to_object(SEW.bm, 'bag-stitches') if SEW.bm.faces else None
+
+
+def drop_held(me):
+    bm = bmesh.new(); bm.from_mesh(me); pl = bm.faces.layers.int['part']
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[pl] == HELD], context='FACES'); bm.to_mesh(me); bm.free()
+
+
+sheet = props.data.copy(); drop_held(props.data)                 # `sheet` still has the places held on the texture sheet
 print('CAGE_TRIS props', sum(len(p.vertices) - 2 for p in props.data.polygons), 'floor detail', sum(len(p.vertices) - 2 for p in floor.data.polygons))
 
 # Nothing taller than 12 cm of a walk tile may stand on ground a partner walks on.
@@ -1318,14 +1371,16 @@ if ax >= ay:
 else:
     scene.render.pixel_aspect_x, scene.render.pixel_aspect_y = 1, ay / ax
 props.visible_camera = False
+if sew:
+    sew.visible_camera = False
 scene.render.image_settings.file_format = 'OPEN_EXR'; scene.render.image_settings.color_depth = '16'
 passes = {}
 for name in ('lit', 'colour'):
     if name == 'colour':
-        for m in MATS:                                           # colour alone: every surface shows its base colour
-            nt = m.node_tree; b = nt.nodes['Principled BSDF']; out = nt.nodes['Material Output']
+        for m in [*MATS, *(o.data.materials[0] for o in PRINTS)]:  # colour alone: every surface shows its base colour
+            nt = m.node_tree; b = nt.nodes['Principled BSDF']; coat = nt.nodes.get('COAT')
             e = nt.nodes.new('ShaderNodeEmission'); nt.links.new(b.inputs['Base Color'].links[0].from_socket, e.inputs[0])
-            nt.links.new(e.outputs[0], out.inputs['Surface'])
+            nt.links.new(e.outputs[0], coat.inputs[2] if coat else nt.nodes['Material Output'].inputs['Surface'])
     path = os.path.join(args.out, f'{FIELD}_floor_{name}.exr')
     scene.render.filepath = path; bpy.ops.render.render(write_still=True)
     img = bpy.data.images.load(path); a = np.empty(gw * gh * 4, dtype=np.float32); img.pixels.foreach_get(a)
@@ -1354,9 +1409,14 @@ for _ in range(10):
 fill[~known] = ground[ins].mean(0)
 ground_png = save_png(os.path.join(args.out, f'{FIELD}_ground.png'), encode(fill))
 print('CAGE_GROUND', gw, gh)
+for o in PRINTS:                                                 # it is in the picture now
+    bpy.data.objects.remove(o)
 props.visible_camera = True
+if sew:
+    sew.visible_camera = True
 
 # ---- the props picture: one atlas, unseen faces kept small ------------------------------------------
+props.data = sheet
 bpy.context.view_layer.objects.active = props
 for o in scene.objects:
     o.select_set(False)
@@ -1401,6 +1461,7 @@ bpy.ops.object.mode_set(mode='EDIT')
 bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
 bpy.ops.uv.pack_islands(rotate=True, margin_method='ADD', margin=0.0016, shape_method='CONCAVE' if islands < 4000 else 'AABB')
 bpy.ops.object.mode_set(mode='OBJECT')
+drop_held(props.data)
 SIZE = args.atlas
 bakes = {}
 floor.visible_camera = False
@@ -1504,6 +1565,20 @@ def take(part, name, mat, frame=None):
         o.matrix_local = frame
     return o
 
+
+if sew:                                                          # every stitch shows one spot of the bag's own dark red
+    uv = props.data.uv_layers['UVMap'].data; part = props.data.attributes['part'].data; best = (0, None)
+    for f in props.data.polygons:
+        if part[f.index].value == BAG and f.material_index == M['redd']:
+            q = [Vector(uv[i].uv) for i in f.loop_indices]; size = abs(sum(a.cross(b) for a, b in zip(q, q[1:] + q[:1]))) / 2
+            if size > best[0]:
+                best = (size, sum(q, Vector((0, 0))) / len(q))
+    for lp in sew.data.uv_layers['UVMap'].data:
+        lp.uv = best[1]
+    print('CAGE_SEW', len(sew.data.polygons), 'faces at', [round(v * SIZE, 1) for v in best[1]], 'from a face of', round(best[0] * SIZE * SIZE, 1), 'pixels')
+    for o in scene.objects:
+        o.select_set(o in (props, sew))
+    bpy.context.view_layer.objects.active = props; bpy.ops.object.join()
 
 keep = [plate, group, take(STATIC, f'{FIELD}-set-props-static', 'props'), take(GLOW, f'{FIELD}-set-props-glow', 'glow')]
 keep[-1]['cageProp'] = 'glow'
