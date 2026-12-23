@@ -20,7 +20,7 @@ const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const EXPECTED = {
   hm16: { directory: /hm16-three-v9-20261223\/$/, stamps: 16 },
   hm17: { directory: /hm17-three-v7-20261223\/$/, stamps: 16 },
-  hm18: { directory: /hm18-three-v5-20261126\/$/, stamps: 18 },
+  hm18: { directory: /hm18-three-v6-20261223\/$/, stamps: 18 },
 };
 const regions = (isBlocked) => {
   const seen = new Uint8Array(180 * 180); let count = 0;

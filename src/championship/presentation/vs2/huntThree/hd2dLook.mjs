@@ -46,7 +46,8 @@ const PARTNER_LIGHT = Object.freeze({
   hm08: look({ haze: 0xffc890 }),
   hm13: look({ key: [0xfff0e0, 1.7], fill: [0x8fb8ff, 0.6], sky: 0xd8ecff, ground: 0x8090a8, haze: 0xe8f4ff, hazeAmount: 0.08, saturation: 1.04 },
     { sky: 0x6a80c0, ground: 0x404a68 }),
-  hm17: look({ ground: 0x7a6a40, haze: 0xfff0c8 })
+  hm17: look({ ground: 0x7a6a40, haze: 0xfff0c8 }),
+  hm18: look({ ground: 0x6a5840, haze: 0xf0dcb8 })
 });
 
 /** Per-map mood, day and night (fields ending _02 are night). */
@@ -80,7 +81,8 @@ export const HD2D_LOOKS = Object.freeze({
     { from: LOW_SUN, key: [0xa8c0ff, 1.5], fill: [0xb8a0c0, 0.45], hemi: 0.75, ...FINE }),
   hm17: look({ from: LOW_SUN, key: [0xffeec8, 4.15], fill: [0x86a2ff, 0], sky: 0xdcebff, ground: 0xd8b070, hemi: 1.25, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
     { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
-  hm18: look({ ground: 0x6a5840, haze: 0xf0dcb8 })
+  hm18: look({ from: LOW_SUN, key: [0xffe8c0, 4.1], fill: [0x86a2ff, 0], sky: 0xfff0d8, ground: 0xd8a860, hemi: 1.45, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
+    { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE })
 });
 
 // Material fixes by name, applied with the look. HM13's open water carries dark

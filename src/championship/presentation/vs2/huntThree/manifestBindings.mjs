@@ -137,11 +137,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm18": {
-    "directory": "assets/production/hunt/hm18-three-v5-20261126/",
+    "directory": "assets/production/hunt/hm18-three-v6-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "71ae44e5288da548aa8e3b99f784e63250bf3c59ee5d834e537935b165d8ff28",
-      "bytes": 771
+      "sha256": "2f7d274d9157049befc34a9674896ca649587a149d31bf28477627eb351bd180",
+      "bytes": 1738
     },
     "fields": [
       "field_hm18_01",
