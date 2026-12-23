@@ -3787,7 +3787,7 @@ body:not([data-desktop-raising]):has(#cm-root[data-active-screen="RAISING_HOME"]
 .cm-vs5-party-row[data-refused="true"] { min-height: 56px; }
 .cm-vs5-party-row[data-refused="true"] .cm-vs5-member__portrait { filter: grayscale(1); }
 /* PAGE_MOTION_20261224: a card thrown in from the side never widens the page it lands on. */
-:root body :is(.cm-vs5-root .cm-vs5-shell, .cm-vs5-root .cm-vs5-matches, .cm-vs2-root .cm-vs2-body, .cm-backpack, .cm-wear-list, .cm-journey__scroll, .cm-vs5-party, .cm-championship-root, .cm-story-map__detail, .cm-online-drawer .cm-dialog__panel, .cm-gacha__pane--box, .da-panel--room) { overflow-x: clip; }
+:root body :is(.cm-vs5-root .cm-vs5-shell, .cm-vs5-root .cm-vs5-matches, .cm-vs2-root .cm-vs2-body, .cm-backpack, .cm-wear-list, .cm-journey__scroll, .cm-vs5-party, .cm-championship-root, .cm-story-map__detail, .cm-online-drawer .cm-dialog__panel, .cm-gacha__pane, .da-panel--room) { overflow-x: clip; }
 /* The page change crosses the whole screen, not the Journey's centre column. */
 :root body .cm-journey > .cm-page-wipe { width: 100%; max-width: none; justify-self: stretch; }
 /* The cup board's start key: dark letters on the yellow key, like every other main key. */

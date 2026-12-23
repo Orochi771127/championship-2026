@@ -290,6 +290,10 @@ test('the shared body layer has a waterline only where a map has deep water', ()
   wet.begin(); wet.add({ texture, quad, worldX: 100, worldY: 100, waterline: 5, deep: 1, ripple: { radiusX: 5, radiusY: 4, alpha: 1 } }); wet.add({ texture, quad, worldX: 100, worldY: 100 }); wet.end();
   const line = body().geometry.getAttribute('wmLine');
   assert.deepEqual([line.getX(0), line.getX(3), line.getX(4)], [5, 5, 0]); assert.deepEqual([line.getY(0), line.getY(4)], [1, 0]); assert.equal(wet.diagnostics().ripples, 1);
+  // The ring stands round the body on its waterline, 5 px over the ground point.
+  const ring = scene.children.map(m => m.geometry.getAttribute('position')).find(p => { const at = [0, 2].map(i => projection.screen([p.getX(i), p.getY(i), p.getZ(i)])); return Math.abs(at[1][0] - at[0][0] - 10) < 0.1 && Math.abs(at[1][1] - at[0][1] - 8) < 0.1; });
+  const spot = projection.screen(projection.ground(100, 100, 0)), corners = [0, 2].map(i => projection.screen([ring.getX(i), ring.getY(i), ring.getZ(i)]));
+  assert.ok(Math.abs((corners[0][0] + corners[1][0]) / 2 - spot[0]) < 0.2 && Math.abs((corners[0][1] + corners[1][1]) / 2 - spot[1] + 5) < 0.2, `ring at ${corners}`);
   const lib = THREE.ShaderLib.basic, shader = { uniforms: {}, vertexShader: lib.vertexShader, fragmentShader: lib.fragmentShader };
   body().material.onBeforeCompile(shader);
   assert.match(shader.vertexShader, /wmAbove = \(wmWorld\.y - wmFoot\) \* wmKC;/); assert.match(shader.fragmentShader, /if \(wmWaterline\.x > 0\.0\) \{/);

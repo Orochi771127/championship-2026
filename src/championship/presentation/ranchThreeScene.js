@@ -998,7 +998,7 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
     // Off the ground: a native hop (visualLift) or the tap hop (hopLift), in native px.
     const airborne=(entry.visualLift??0)+(entry.hopLift??0)>0.75;
     const ellipse=entry.groundShadowEllipses?.[0],bodyHeight=box.height/pixelScale;
-    const wet=groundTouch.update(id,{kind,foot:native,groundHeight,bodyWidth:box.width/pixelScale,
+    const wet=groundTouch.update(id,{kind,foot:native,groundHeight,bodyWidth:box.width/pixelScale,bodyHeight,
       lowerX:Number.isFinite(ellipse?.x)?ellipse.x:0,lowerRadius:ellipse?.radiusX??null,airborne,
       grass:kind==='grass'?sample:null,now:sceneClock*1000,still:prefersReducedMotion()});
     if(!water)return;

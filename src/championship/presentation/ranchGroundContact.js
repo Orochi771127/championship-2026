@@ -11,7 +11,7 @@
 //   lava   the lava of a volcano, told by its own alpha (ranchCageOutdoor.js).
 // What each kind draws:
 //   water  the lower body tinted below a waterline with a foam edge (ranchActorLight.js),
-//          and two ripple rings spreading from the feet; lava the same, glowing;
+//          and two ripple rings spreading round it on that line; lava the same, glowing;
 //   grass  a few pixel blades in the cage's own grass colour, in front of the feet;
 //   sand / snow  a print every few native px of travel, fading out.
 // Presentation only: no partner moves, no frame changes, nothing in the simulation is read
@@ -140,10 +140,10 @@ export function createRanchGroundContact({THREE,scene,right,facing,view}){
     begin(){for(const e of layers.values())e.seen=false;kinds={water:0,lava:0,grass:0,sand:0,snow:0};},
     /**
      * `kind` from ranchGroundKind; `foot` native {x, y} and `height` (world) of the ground under
-     * the feet; `width`/`height` of the drawn body and `lowerX`/`lowerRadius` of its footprint,
+     * the feet; `bodyWidth`/`bodyHeight` of the drawn body and `lowerX`/`lowerRadius` of its footprint,
      * native px; `airborne` when off the ground; `grass` the cage's grass colour; `now` in ms.
      */
-    update(id,{kind,foot,groundHeight,bodyWidth,lowerX=0,lowerRadius=null,airborne=false,grass=null,now=0,still=false}){
+    update(id,{kind,foot,groundHeight,bodyWidth,bodyHeight,lowerX=0,lowerRadius=null,airborne=false,grass=null,now=0,still=false}){
       const e=layer(id);e.seen=true;
       const on=Boolean(kind)&&!airborne;
       if(on)kinds[kind]+=1;
@@ -154,7 +154,9 @@ export function createRanchGroundContact({THREE,scene,right,facing,view}){
         ring.material.color.setHex(wades.ring);
         const t=still?(i/rs.length):((now/RANCH_GROUND_CONTACT.ripplePeriodMs)+e.phase+i/rs.length)%1;
         const r=RANCH_GROUND_CONTACT.rippleRadiusPx*(0.55+1.1*t)*Math.max(0.8,bodyWidth/24);
-        setQuad(ring,flat(foot.x,foot.y,r,r,groundHeight+0.008));
+        // Round the body where it leaves the water, at the height of the water: round the feet they show under the
+        // partner, and further back on the ground the body would hide their near half.
+        setQuad(ring,flat(foot.x+lowerX,foot.y,r,r,groundHeight+0.008+ranchWaterlinePx(bodyHeight)/16/view.cos));
         ring.material.opacity=RANCH_GROUND_CONTACT.rippleOpacity*(1-t);
       });
       if(kind==='grass'||e.tuft){

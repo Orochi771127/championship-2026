@@ -2372,7 +2372,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
   .da-panel--room { gap:8px; }
   .da-panel--room > .da-note { display:none; }
   .da-room__code { font-size:calc(30px * var(--text-scale-hud, 1)); }
-  .da-room__face { flex-basis:48px; } .da-room__faces { min-height:40px; } .da-room__card { padding:6px; gap:3px; }
+  .da-panel--room .da-room__face { flex-basis:48px; } .da-panel--room .da-room__faces { min-height:40px; } .da-panel--room .da-room__card { min-height:104px; padding:6px; gap:3px; }
 }
 /* 連線對戰 → 3v3 競技場 (Owner 2026-12-17): on an upright phone three keys can share the row; then each keeps its name whole
    (a break only at a space), in a size that fits six characters on a 375 screen. */

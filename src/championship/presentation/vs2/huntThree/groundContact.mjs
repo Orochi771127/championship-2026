@@ -5,7 +5,7 @@
 // 3 ice). Every effect below follows that tile and the map's own biome; nothing here
 // moves a partner, changes a frame or touches the native simulation.
 //   water  -- the lower body sinks behind a waterline (tinted, see-through) with a
-//             thin foam edge, and two ripple rings spread from the feet; in deep water (deepWaterLook.mjs)
+//             thin foam edge, and two ripple rings spread round it on that line; in deep water (deepWaterLook.mjs)
 //             a swimmer also draws a wake behind it;
 //   ice    -- a faint mirrored copy of the current drawing lies on the ice;
 //   grass  -- a few pixel blades stand in front of the feet;
@@ -173,13 +173,13 @@ export function createHuntGroundContact({ THREE, scene, map, mapKey, liquid = nu
       polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 })), -0.85);
     return e.wake;
   }
-  function layWake(mesh, wild, deep, worldY, width, height) {
+  function layWake(mesh, worldX, deep, worldY, width, height) {
     const half = Math.max(8, width * HUNT_GROUND_CONTACT.wakeWidthShare), p = mesh.geometry.attributes.position;
     const back = Math.min(HUNT_GROUND_CONTACT.wakeMaxLengthPx, HUNT_GROUND_CONTACT.wakeLengthPx + deep.speed * HUNT_GROUND_CONTACT.wakeLengthPerSpeed);
     for (let i = 0; i < 4; i++) {
       // Corners in the texture's order: front left, back left, back right, front right of the way it swims.
       const along = i === 0 || i === 3 ? half * 0.25 : -back, side = i < 2 ? -half : half;
-      const x = wild.worldX + deep.ux * along - deep.uy * side, y = worldY + (deep.uy * along + deep.ux * side) * map.s;
+      const x = worldX + deep.ux * along - deep.uy * side, y = worldY + (deep.uy * along + deep.ux * side) * map.s;
       p.setXYZ(i, ground0[0] + groundX[0] * x + groundY[0] * y, height, ground0[2] + groundX[2] * x + groundY[2] * y);
     }
     p.needsUpdate = true; mesh.geometry.computeBoundingSphere();
@@ -220,15 +220,17 @@ export function createHuntGroundContact({ THREE, scene, map, mapKey, liquid = nu
       const water = actor.material.userData.hmWater;
       // In the deep the body is under water whether or not it is being tossed on a rope, so the line stays.
       const afloat = deep !== null && deep.share > 0.3, wet = kind === 'water' && (!airborne || afloat);
-      if (water) water.value = wet ? deep?.line ?? huntWaterlinePx(spriteHeight) : 0;
+      const line = wet ? deep?.line ?? huntWaterlinePx(spriteHeight) : 0;
+      if (water) water.value = line;
       // On a map with deep water every partner has its own colour under water, darker the deeper it is.
       const under = actor.material.userData.hmWaterTint;
       if (under && wet) {
         const k = deep?.share ?? 0;
         under.value.set(shallowTint.r + (deepTint.r - shallowTint.r) * k, shallowTint.g + (deepTint.g - shallowTint.g) * k, shallowTint.b + (deepTint.b - shallowTint.b) * k);
       }
-      // Afloat, ripples and wake go round the body where it leaves the water, not round the feet below.
-      const surfaceY = wild.worldY - (deep ? deep.line * deep.share : 0);
+      // Ripples and wake go round the body where it leaves the water, not round the feet below the line: laid round
+      // the feet they show under the partner (Owner 2026-12-24). Sideways they follow the measured lower body.
+      const surfaceX = wild.worldX + (Number.isFinite(footprint?.x) ? footprint.x : 0), surfaceY = wild.worldY - line;
       const rs = kind === 'water' ? ripples(e) : e.ripples;
       rs.forEach((ring, i) => {
         const on = visible && wet;
@@ -236,14 +238,14 @@ export function createHuntGroundContact({ THREE, scene, map, mapKey, liquid = nu
         if (!on) return;
         const t = ((now / HUNT_GROUND_CONTACT.ripplePeriodMs) + e.phase + i / rs.length) % 1;
         const r = HUNT_GROUND_CONTACT.rippleRadiusPx * (0.55 + 1.1 * t) * Math.max(0.8, width / 24);
-        setQuad(ring, flat(wild.worldX, surfaceY, r, r * map.s, groundHeight + 0.004));
+        setQuad(ring, flat(surfaceX, surfaceY, r, r * map.s, groundHeight + 0.004));
         ring.material.opacity = HUNT_GROUND_CONTACT.rippleOpacity * (1 - t) * fade;
       });
       if ((deep?.wake ?? 0) > 0.02 || e.wake) {
         const m = wake(e), on = visible && wet && (deep?.wake ?? 0) > 0.02;
         if (m) {
           m.visible = on;
-          if (on) { layWake(m, wild, deep, surfaceY, width, groundHeight + 0.0035); m.material.opacity = HUNT_GROUND_CONTACT.wakeOpacity * deep.wake * fade; }
+          if (on) { layWake(m, surfaceX, deep, surfaceY, width, groundHeight + 0.0035); m.material.opacity = HUNT_GROUND_CONTACT.wakeOpacity * deep.wake * fade; }
         }
       }
       // Ice: the current drawing mirrored onto the ice below the feet.
