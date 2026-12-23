@@ -26,7 +26,11 @@ for (const key of byHand) test(`${key}: nothing tall of the hand-made layout sta
     if (h >= 60) { assert.ok(isPlant(kind, e.layer) || HANGING[key]?.includes(kind), `${kind} hangs over ${tx},${ty}`); continue; }     // a tuft on the edge of a rock, or a lamp by name
     // Whatever is hard hides no more than the feet of the smallest partner (a quarter of a unit), whatever drawing group it belongs to.
     const height = e.height * percent / 100, where = `${kind} at ${tx},${ty}, ${height.toFixed(2)} high`; if (height <= FEET) continue;
-    if (/^(reed|cattail)/.test(kind)) { assert.ok(grid[ty * N + tx] > 1, `${where}: reeds grow in the water`); continue; }     // soft, one walks through them
+    // One walks through reeds, but they must not hide a small animal: at the shore they grow high, in open water to 0.7.
+    if (/^(reed|cattail)/.test(kind)) {
+      const water = (x, y) => x >= 0 && y >= 0 && x < N && y < N && grid[y * N + x] > 1, shore = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => tx + a >= 0 && ty + b >= 0 && tx + a < N && ty + b < N && !water(tx + a, ty + b));
+      assert.ok(water(tx, ty), `${where}: reeds grow in the water`); assert.ok(shore || height <= 0.7 + 1e-6, `${where}: in open water`); continue;
+    }
     if (isPlant(kind, e.layer)) { assert.ok(height <= 0.45, `${where} is no higher than the ankle`); continue; }
     assert.ok(caves.some(({ anchor: [cx, cy], mouthRow }) => tx >= cx - 1 && tx <= cx + 2 && ty >= cy && ty <= mouthRow + 1), where);
   }

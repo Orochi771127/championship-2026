@@ -3,10 +3,14 @@
 python scripts/build-hunt-grass-tiles-20261125.py
 Reads each grass map's day image (1 px = 1 world px, 180x180 tiles of 16 px) and marks
 a tile as grass when its mean colour is green-dominant; dirt paths, water, plateaus and
-props are left out. Writes src/championship/presentation/vs2/huntThree/grassTiles.mjs
+props are left out. The remade savanna is read from its ground mask instead: a tile is grass when
+at least half of its ground is; ground mixed of grass and earth counts half, and dry golden grass
+counts as grass, which no rule by colour can tell from sand. Writes src/championship/presentation/vs2/huntThree/grassTiles.mjs
 (base64 bitsets, row-major, bit (y*180+x) little-endian within each byte).
 """
 import base64
+import json
+import re
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -17,6 +21,28 @@ SRC = {
     'hm03': 'assets/production/hunt/three-fallback-20261023/hm03-day.webp',
     'hm04': 'assets/production/hunt/three-fallback-20261023/hm04-day.webp',
 }
+# How much of a ground picture is grass, by its name in the kit.
+GRASS = {'grass': 1, 'dry': 1, 'mix': .5}
+FROM_MASK = {'hm02'}
+BINDINGS = Path('src/championship/presentation/vs2/huntThree/manifestBindings.mjs').read_text(encoding='utf-8')
+
+
+def from_mask(key):
+    """Share of grass per tile of a remade map, None for a map that goes by colour. Mask: 4 x 4 texels per tile, ground 2 to 4 above, ground 5 below in red."""
+    if key not in FROM_MASK:
+        return None
+    folder = Path(re.search(rf'"{key}": \{{\s*"directory": "([^"]+)"', BINDINGS)[1])
+    kit = json.loads((folder / 'manifest.json').read_text(encoding='utf-8')).get('kit')
+    if not kit:
+        return None
+    a = np.asarray(Image.open(folder / kit['mask']['file']).convert('RGB'), dtype=np.float32) / 255
+    assert a.shape == (1440, 720, 3), (key, a.shape)
+    share = [a[:720, :, 0], a[:720, :, 1], a[:720, :, 2], a[720:, :, 0]]
+    share = [np.clip(1 - sum(share), 0, 1), *share]
+    grass = sum(part * GRASS.get(g['id'], 0) for part, g in zip(share, kit['ground']))
+    return grass.reshape(180, 4, 180, 4).mean(axis=(1, 3))
+
+
 rows = []
 for key, path in SRC.items():
     a = np.asarray(Image.open(path).convert('RGB'), dtype=np.float32)
@@ -25,6 +51,9 @@ for key, path in SRC.items():
     r, g, b = t[..., 0], t[..., 1], t[..., 2]
     # Savanna grass is yellow-green, so it gets its own threshold.
     grass = ((g >= r * 0.98) & (g > b * 1.25) & (g > 90)) if key == 'hm02' else ((g > r * 1.06) & (g > b * 1.12) & (g > 60))
+    share = from_mask(key)
+    if share is not None:
+        grass = share >= .5
     bits = np.packbits(grass.reshape(-1).astype(np.uint8), bitorder='little')
     rows.append(f"  {key}: '{base64.b64encode(bits.tobytes()).decode()}'")
     print(key, int(grass.sum()))

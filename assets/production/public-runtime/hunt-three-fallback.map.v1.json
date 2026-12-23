@@ -100,7 +100,7 @@
       "frames": [
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm05-day.webp",
-          "sha256": "b5d0c5101f0167950adcf9eb216a4cac678634ba8e0c93328c9895523b70b0ed"
+          "sha256": "0c47be56a674827036e1898b54464a730460ad4542a27989493df94b2f81abb9"
         }
       ]
     },
@@ -114,7 +114,7 @@
       "frames": [
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm05-night.webp",
-          "sha256": "203b2074c72c9836d80c3c35e53a6394f23418f301ed065fbdcc2d2992889697"
+          "sha256": "8748281b7a3242e40170345388a81338c9bfc1f3b28da7ffd875d32c3bed9ed3"
         }
       ]
     },
@@ -156,7 +156,7 @@
       "frames": [
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm09-day.webp",
-          "sha256": "cfd60c6bb41a3cf2e4ac605d8a2125bf8ed8352d4421e2e19ff1b65901eac449"
+          "sha256": "5df65088d1a8be9dcbae846f7621c09a7eaed947e85ea514c42add940c2cb991"
         }
       ]
     },
@@ -294,7 +294,7 @@
       "frames": [
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm16-day.webp",
-          "sha256": "73978b2c8d0bd4c827abfeb5e37c2dfbcba0056792417826c5d49d43d6809f53"
+          "sha256": "01790c802c13e105b47eb21e7bb10a22e156d69d731d71d1c4e0d3a8e7e28854"
         }
       ]
     },
@@ -308,7 +308,7 @@
       "frames": [
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm16-night.webp",
-          "sha256": "266c3a7ef4cc86a13c28128469943d9a713b72551027579eb64f69ddfbdcc1a3"
+          "sha256": "7f5cd883489b308cc94bbe555cced2e45f17651a2a4a4a03be55a6b6ad2911f7"
         }
       ]
     },
@@ -406,7 +406,7 @@
       "frames": [
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm01-day.webp",
-          "sha256": "6d82e9c08b72dcc2d63954a550e7e1d67e751dc4dbabc004c07616fc8b177ce1"
+          "sha256": "6a85e35be8bf5f72267f8cfdd592b2cf6bf649e000d535c9250a6020259a3b2c"
         }
       ]
     },
@@ -420,7 +420,7 @@
       "frames": [
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm01-night.webp",
-          "sha256": "6eaedff7e8729d1f0c0e3cfb290554abea02f0a6093af20390b731ba425865de"
+          "sha256": "907983cba747674462e6fea5d428c00cf2f2dc069ddf52f2bd7cd0bec699d92d"
         }
       ]
     }
