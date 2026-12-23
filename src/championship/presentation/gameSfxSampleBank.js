@@ -117,7 +117,10 @@ export function createGameSfxSampleBank({
   now = () => Date.now(),
   concurrency = GAME_SFX_LOAD_CONCURRENCY,
   cacheBytes = GAME_SFX_CACHE_BYTES,
-  random = Math.random
+  random = Math.random,
+  // A bank of other files: the first take of a sound, and every take from the first.
+  resolvePath = resolveGameSfxPath,
+  takesOf = (path) => TAKES.get(path)
 } = {}) {
   const ctxCaches = new WeakMap();
   const maxConcurrent = Math.max(1, Number(concurrency) || GAME_SFX_LOAD_CONCURRENCY);
@@ -224,7 +227,7 @@ export function createGameSfxSampleBank({
 
   function primeSample(group, key, output, options = {}) {
     const context = output?.context;
-    const relPath = resolveGameSfxPath(group, key);
+    const relPath = resolvePath(group, key);
     if (!context || !relPath) return Promise.resolve(null);
     return loadPath(context, relPath, options);
   }
@@ -237,20 +240,20 @@ export function createGameSfxSampleBank({
     const cache = ctxCaches.get(context);
     const paths = (options.keys ?? Object.keys(table)).map((key) => table[key]);
     // everyTake: for sounds that come as a quick series, where the next take would arrive too late.
-    const uniquePaths = [...new Set(options.everyTake ? paths.flatMap((path) => TAKES.get(path) ?? [path]) : paths)]
+    const uniquePaths = [...new Set(options.everyTake ? paths.flatMap((path) => takesOf(path) ?? [path]) : paths)]
       .filter((path) => path && !cache?.buffers.has(path) && !cache?.pending.has(path));
     return Promise.all(uniquePaths.map((relPath) => loadPath(context, relPath, options)));
   }
 
   function setBuffer(context, group, key, buffer) {
-    const relPath = resolveGameSfxPath(group, key);
+    const relPath = resolvePath(group, key);
     if (!context || !relPath || !buffer) return false;
     keep(stateFor(context), relPath, buffer);
     return true;
   }
 
   function getBuffer(context, group, key) {
-    const relPath = resolveGameSfxPath(group, key);
+    const relPath = resolvePath(group, key);
     if (!context || !relPath) return null;
     return ctxCaches.get(context)?.buffers.get(relPath) ?? null;
   }
@@ -292,6 +295,8 @@ export function createGameSfxSampleBank({
   function play(group, key, output, {
     gain = 0.85,
     delay = 0,
+    // Seconds of the recording to leave out at its start.
+    from = 0,
     playbackRate = 1,
     pitchVariance = 0,
     destination = null,
@@ -308,12 +313,12 @@ export function createGameSfxSampleBank({
     const context = output?.context;
     const target = destination ?? output?.destination;
     if (!context || !target || context.state !== "running" || !(gain > 0)) return null;
-    const relPath = resolveGameSfxPath(group, key);
+    const relPath = resolvePath(group, key);
     if (!relPath) return null;
     const cache = stateFor(context);
     const loading = { fetchImpl: customFetch, baseUrl: customBase };
     // Any loaded take but the last one played.
-    const takes = TAKES.get(relPath) ?? [relPath];
+    const takes = takesOf(relPath) ?? [relPath];
     const ready = takes.filter((path) => cache.buffers.has(path));
     const fresh = ready.length > 1 ? ready.filter((path) => path !== cache.lastTake.get(relPath)) : ready;
     const chosen = fresh[Math.min(fresh.length - 1, Math.floor(random() * fresh.length))] ?? null;
@@ -321,7 +326,7 @@ export function createGameSfxSampleBank({
     if (!buffer) {
       if (!lazyLoad) return null;
       if (!late || !canLoad(cache, relPath, loading)) { void loadPath(context, relPath, loading); return null; }
-      return playLate(group, key, output, { gain, delay, playbackRate, pitchVariance, destination, fadeBy, onStop, onStart, onMiss, lazyLoad: false }, loadPath(context, relPath, loading));
+      return playLate(group, key, output, { gain, delay, from, playbackRate, pitchVariance, destination, fadeBy, onStop, onStart, onMiss, lazyLoad: false }, loadPath(context, relPath, loading));
     }
     if (typeof context.createBufferSource !== "function" || typeof context.createGain !== "function") return null;
     if (takes.length > 1) {
@@ -332,7 +337,9 @@ export function createGameSfxSampleBank({
     // Most recently used last: the cache drops from the front.
     cache.buffers.delete(chosen);
     cache.buffers.set(chosen, buffer);
-    const onset = onsetOf(cache, buffer);
+    const skipped = Number.isFinite(from) && from > 0 ? from : 0;
+    const onset = onsetOf(cache, buffer) + skipped;
+    if (skipped && onset >= Number(buffer.duration)) return null;
 
     const source = context.createBufferSource();
     const amp = context.createGain();
@@ -381,16 +388,17 @@ export function createGameSfxSampleBank({
 
     return Object.freeze({
       durationMs,
-      stop() {
+      /** `after`: let it sound this long yet; `fade`: seconds of its way out. */
+      stop({ after = 0, fade: out = GAME_SFX_STOP_FADE_SECONDS } = {}) {
         if (finished) return;
-        const now = Number(context.currentTime) || 0;
+        const now = (Number(context.currentTime) || 0) + after;
         try {
           amp.gain?.cancelScheduledValues?.(now);
           amp.gain?.setValueAtTime?.(amp.gain.value ?? gain, now);
-          amp.gain?.linearRampToValueAtTime?.(0, now + GAME_SFX_STOP_FADE_SECONDS);
+          amp.gain?.linearRampToValueAtTime?.(0, now + out);
         } catch { /* context closed */ }
         try {
-          source.stop(now + GAME_SFX_STOP_FADE_SECONDS + 0.005);
+          source.stop(now + out + 0.005);
         } catch {
           release();
         }

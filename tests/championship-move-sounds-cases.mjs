@@ -1,0 +1,148 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import test from "node:test";
+import { createHash } from "node:crypto";
+import { createMoveSounds, moveSoundKeys } from "../src/championship/presentation/dataArena/dataArenaMoveSounds.js";
+import { MOVE_SOUNDS } from "../src/championship/presentation/dataArena/dataArenaMoveSoundTable.js";
+import { playMoveBlow, playRelayImpact } from "../src/championship/presentation/dataArena/dataArenaAudio.js";
+import { createGameSfxSampleBank } from "../src/championship/presentation/gameSfxSampleBank.js";
+
+const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
+const IDS = Object.keys(MOVE_SOUNDS);
+
+function rig({ loaded = () => true } = {}) {
+  const context = { currentTime: 0 }, played = [], stops = [], primed = [];
+  const bank = {
+    getBuffer: (_context, _group, key) => (loaded(key) ? {} : null),
+    primeSample: async (_group, key) => { primed.push(key); },
+    play(_group, key, _output, options) {
+      if (!loaded(key)) return null;
+      played.push({ key, delay: options.delay, from: options.from, gain: options.gain });
+      return { stop: (how) => { stops.push([key, how]); options.onStop(); } };
+    }
+  };
+  const moves = createMoveSounds({ output: { context, destination: {} }, bank });
+  return { moves, played, stops, primed, context, take: () => played.splice(0).map((sound) => sound.key) };
+}
+
+test("the 326 moves: every sound of the table is on disk in three takes, pinned in both lists", () => {
+  assert.equal(IDS.length, 326);
+  const manifest = readJson("assets/production/original-move-sfx-r3/manifest.json");
+  const listed = new Map(manifest.sounds.map((sound) => [sound.src, sound]));
+  const packs = new Set(manifest.sourcePacks.filter((pack) => pack.license === "CC0-1.0").map((pack) => pack.pack));
+  assert.equal(packs.size, manifest.sourcePacks.length);
+  const web = readJson("docs/contracts/championship/WEB_BUILD_INPUTS.v1.json"), inputs = new Set(web.files);
+  const lists = [readJson("docs/contracts/championship/PUBLIC_RUNTIME_ALLOWLIST.v1.json").files, web.publicPlaytest.files]
+    .map((rows) => new Map(rows.map((row) => [row.path, row.sha256])));
+  const wanted = new Set(IDS.flatMap(moveSoundKeys));
+  for (const key of wanted) for (const take of "abc") {
+    const src = `assets/production/original-move-sfx-r3/${key}_${take}.mp3`, sound = listed.get(src);
+    assert.ok(sound, src);
+    assert.equal(createHash("sha256").update(fs.readFileSync(src)).digest("hex"), sound.sha256, src);
+    for (const list of lists) assert.equal(list.get(src), sound.sha256, `published ${src}`);
+    assert.ok(inputs.has(src), src);
+    assert.ok(sound.sources.every((source) => packs.has(source.pack)), src);
+  }
+  assert.equal(listed.size, wanted.size * 3, "nothing is published that the game cannot play");
+});
+
+test("the table is in order: counted blow first, times rising, a travel that fits", () => {
+  for (const [id, row] of Object.entries(MOVE_SOUNDS)) {
+    assert.ok(row.lead > 0, id);
+    if (!row.strikes.length) { assert.equal(row.fall, undefined); continue; }
+    assert.ok(row.strikes[0] > 0, id);
+    for (let i = 1; i < row.strikes.length; i += 1) assert.ok(Math.abs(row.strikes[i]) > Math.abs(row.strikes[i - 1]), id);
+    if (row.fly) assert.ok(row.flyLength > 0 && row.travel > -0.2, id);
+  }
+});
+
+test("every move, played as its rules count it, gives one sound for each blow and closes once", () => {
+  for (const [moveId, row] of Object.entries(MOVE_SOUNDS)) {
+    const { moves, played, take } = rig();
+    assert.equal(moves.cast({ moveId, actionId: 1, windup: 0.3 }), true, moveId);
+    assert.deepEqual(take(), [`cast/${row.cast}`]);
+    assert.equal(moves.release({ moveId, actionId: 1 }), true, moveId);
+    if (!row.strikes.length) { assert.deepEqual(take(), [`main/${moveId}`]); assert.equal(moves.supportNow(), true); continue; }
+    assert.deepEqual(take(), row.fly ? [`fly/${row.fly}`] : []);
+    const rules = row.strikes.filter((time) => time > 0);
+    rules.forEach((at, i) => moves.blow({ moveId, actionId: 1, at, final: i === rules.length - 1 }));
+    const falls = played.filter((sound) => sound.key.startsWith("land/")).length;
+    assert.equal(falls, row.fall ? 1 : 0, moveId);
+    const blows = played.filter((sound) => !sound.key.startsWith("land/"));
+    assert.equal(blows.length, row.strikes.length, moveId);
+    assert.deepEqual(blows.map((sound) => sound.key.split("/")[0]), row.strikes.map((_, i) => (row.strikes.length > 1 && i === row.strikes.length - 1 ? "last" : "hit")), moveId);
+    assert.ok(blows.every((sound) => sound.delay >= 0 && sound.delay < 2), moveId);
+  }
+});
+
+test("a wind-up ends on the release, whatever its length", () => {
+  const { moves, played } = rig();
+  moves.cast({ moveId: "pb-004", actionId: 1, windup: 0.3 });
+  moves.cast({ moveId: "pb-004", actionId: 2, windup: 0.9 });
+  assert.ok(Math.abs(played[0].from - 0.25) < 1e-9 && played[0].delay === 0);
+  assert.ok(Math.abs(played[1].delay - 0.35) < 1e-9 && played[1].from === 0);
+});
+
+test("two contacts at once are one blow; the same move of the other side counts for itself", () => {
+  const { moves, take } = rig(), moveId = "pb-002";
+  moves.blow({ moveId, actionId: 1, at: 1 });
+  moves.blow({ moveId, actionId: 1, at: 1.03 });
+  moves.blow({ moveId, actionId: 2, at: 1.03 });
+  assert.deepEqual(take(), [`hit/${moveId}`, `hit/${moveId}`]);
+  moves.blow({ moveId, actionId: 1, at: 1.5, final: true });
+  assert.deepEqual(take(), [`last/${moveId}`]);
+});
+
+test("the water jet sounds until its second blow and a little longer, a broken cast stops at once", () => {
+  const { moves, stops } = rig(), moveId = "pb-138";
+  moves.cast({ moveId, actionId: 1, windup: 0.3 });
+  moves.release({ moveId, actionId: 1 });
+  moves.blow({ moveId, actionId: 1, at: 1 });
+  assert.equal(stops.length, 0);
+  moves.blow({ moveId, actionId: 1, at: 1.5, final: true });
+  assert.deepEqual(stops, [["fly/water-jet-125", { after: 0.37, fade: 0.12 }]]);
+  moves.cast({ moveId, actionId: 2, windup: 0.3 });
+  moves.interrupt({ moveId, actionId: 2 });
+  assert.equal(stops.length, 2);
+});
+
+test("a beam that keeps burning closes on its true last blow", () => {
+  const { moves, take } = rig(), audio = { moves }, moveId = "pb-100";
+  for (let i = 0; i < 7; i += 1) playMoveBlow(audio, { t: i / 10, contact: { moveId, actionId: 1, beam: true } }, { beam: i < 6 ? "more" : "last" });
+  assert.deepEqual(take(), [...Array(6).fill(`hit/${moveId}`), `last/${moveId}`]);
+});
+
+test("a guarded blow is counted but leaves the sound to the guard; a file that is not here leaves it to the engine", () => {
+  const contact = { moveId: "pb-002", actionId: 1, final: false }, impacts = [];
+  const own = rig(), audio = { moves: own.moves, playImpact: (options) => { impacts.push(options); return true; } };
+  playRelayImpact(audio, { contact, t: 1 }, { guarded: true });
+  assert.equal(impacts.length, 1);
+  assert.deepEqual(own.take(), []);
+  playRelayImpact(audio, { contact: { ...contact, final: true }, t: 1.6 }, { guarded: false });
+  assert.equal(impacts.length, 1);
+  assert.deepEqual(own.take(), ["last/pb-002"]);
+  const empty = rig({ loaded: () => false }), other = { ...audio, moves: empty.moves };
+  assert.equal(empty.moves.cast({ moveId: "pb-002", actionId: 3 }), false);
+  assert.equal(empty.moves.release({ moveId: "pb-002", actionId: 3 }), false);
+  playRelayImpact(other, { contact, t: 3 }, { guarded: false });
+  assert.equal(impacts.length, 2);
+  assert.equal(playMoveBlow({ moves: null }, { contact }), false);
+  assert.equal(own.moves.blow({ moveId: "tackle", actionId: 9 }), false, "a move of another mode");
+});
+
+test("the bank starts inside a recording and lets it end later", async () => {
+  const starts = [], stops = [], ramps = [];
+  const context = { state: "running", currentTime: 2, decodeAudioData: async () => ({ duration: 1, length: 48000, numberOfChannels: 2 }),
+    createGain: () => ({ connect() {}, disconnect() {}, gain: { value: 1, setValueAtTime() {}, cancelScheduledValues() {}, linearRampToValueAtTime: (_value, at) => ramps.push(at) } }),
+    createBufferSource: () => ({ connect() {}, disconnect() {}, start: (...args) => starts.push(args), stop: (at) => stops.push(at) }) };
+  const asked = [], bank = createGameSfxSampleBank({ baseUrl: () => "http://localhost/x.html", resolvePath: (_group, key) => `m/${key}_a.mp3`, takesOf: () => undefined,
+    fetchImpl: () => async (url) => { asked.push(new URL(url).pathname); return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) }; } });
+  const output = { context, destination: {} };
+  await bank.primeSample("moves", "hit/x", output);
+  assert.deepEqual(asked, ["/m/hit/x_a.mp3"]);
+  const voice = bank.play("moves", "hit/x", output, { from: 0.4 });
+  assert.deepEqual(starts, [[2, 0.4]]);
+  voice.stop({ after: 0.37, fade: 0.12 });
+  assert.ok(Math.abs(ramps[0] - 2.49) < 1e-9 && Math.abs(stops[0] - 2.495) < 1e-9);
+  assert.equal(bank.play("moves", "hit/x", output, { from: 1 }), null, "nothing is left of it");
+});

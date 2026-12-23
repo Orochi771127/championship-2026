@@ -28,7 +28,7 @@ import { mountDataArenaScene } from "../presentation/dataArena/dataArenaPixiScen
 import { missingPbMoveParts, preloadPbMoveParts } from "../presentation/dataArena/dataArenaPbPartLibrary.js";
 import { loadDataArenaEnvironment } from "../presentation/dataArena/dataArenaEnvironment.js";
 import { loadDataArenaInteractionArt } from "../presentation/dataArena/dataArenaInteractionArt.js";
-import { createDataArenaAudio, meteorHasImpact, playRelayImpact, relayAudioFrame } from "../presentation/dataArena/dataArenaAudio.js";
+import { createDataArenaAudio, meteorHasImpact, playMoveBlow, playRelayImpact, relayAudioFrame } from "../presentation/dataArena/dataArenaAudio.js";
 import { selectDataArenaMusic } from "../presentation/originalMusicCatalog.js";
 import { createPixiAssetScope, loadPixiCharacterRuntimeBundle } from "../presentation/pixiCharacterRuntimeBundle.js";
 import { arenaText as t } from "../text/dataArenaText.js";
@@ -1613,6 +1613,24 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       moveId: moveId ?? null
     };
   }
+  // One of the 326 PB moves with its own sounds: the engine's general effect voices would play over them.
+  const ownSound = (moveId) => moveId != null && audio?.moves?.covers(moveId) === true;
+  const ownSupport = () => audio?.moves?.supportNow() === true;
+  const voiceOf = (event) => ({ moveId: event.moveId, actionId: event.actionId, pan: panOf(event.x) });
+  // A beam strikes for as long as it burns and somebody stands in it: does another blow fit after this one?
+  const beamLeft = (event) => {
+    const contact = event.contact;
+    if (!contact?.beam || contact.final === true) return null;
+    const state = sim.getState(), beam = state.beams?.find((entry) => entry.actionId === contact.actionId);
+    if (!beam) return null;
+    return beam.duration - beam.t + (state.time - event.t) > beam.tickInterval ? "more" : "last";
+  };
+  // A 3v3 ultimate holds the field first; its wind-up sound ends on the release after that hold.
+  const ultimateLead = (event) => {
+    if (!event.performance) return 0;
+    const hold = sim.getState().relay?.performance;
+    return Math.max(0, (hold?.duration ?? 0) - (hold?.elapsed ?? 0)) + Math.max(0.18, event.windup ?? 0);
+  };
   // The whole-field move: a gold ring closes on the guard key and reaches it the moment a guard will hold until the blow.
   // The first one of a fight also says what to do.
   let sweepTold=false, guardRing=null;
@@ -1766,9 +1784,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case 'GUARD_BLOCK': audio?.playImpact({ guarded: true }); break;
         case 'GUARD_PARRY': audio?.playImpact({ parry: true }); break;
         case 'GUARD_BROKEN': audio?.playImpact({ guardBreak: true }); break;
-        case 'STAT_BUFF': audio?.playMove({ archetype: 'SELF_BUFF', element: 'light' }); break;
-        case 'TACTICAL_HEAL': audio?.playMove({ archetype: 'RECOVERY_SUPPORT', element: 'nature' }); break;
-        case 'SUPPORT_HEAL': if (event.amount > 0) audio?.playMove({ archetype: 'RECOVERY_SUPPORT', element: 'nature' }); break;
+        case 'STAT_BUFF': if (!ownSound(event.moveId)) audio?.playMove({ archetype: 'SELF_BUFF', element: 'light' }); break;
+        case 'TACTICAL_HEAL': if (!ownSound(event.moveId)) audio?.playMove({ archetype: 'RECOVERY_SUPPORT', element: 'nature' }); break;
+        case 'SUPPORT_HEAL': if (event.amount > 0 && !ownSound(event.moveId)) audio?.playMove({ archetype: 'RECOVERY_SUPPORT', element: 'nature' }); break;
         case 'TACTICAL_REFUSED':
           audio?.play('refused');
           buttonFlag('tactical', t(event.reason === 'ENERGY' ? 'btn.noTp' : event.reason === 'SPENT' ? 'btn.spent' : 'btn.cooling'), { shake: true });
@@ -1803,21 +1821,22 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           else if (event.status === 'BURN' && !event.refresh) audio?.play('burn', { pan: panOf(event.x) });
           else if (event.status === 'SLOW' && !event.refresh) audio?.play('slow', { pan: panOf(event.x) });
           break;
-        case 'COUNTER_UP': audio?.playMove({ archetype: 'PROTECT_COUNTER', element: 'metal' }); break;
+        case 'COUNTER_UP': if (!ownSupport()) audio?.playMove({ archetype: 'PROTECT_COUNTER', element: 'metal' }); break;
         case 'COUNTER_RIPOSTE': audio?.playImpact({ amount: 34, clash: false }); audio?.playMove({ archetype: 'SHADOW_BACKSTAB', element: 'metal', phase: 'hit' }); break;
-        case 'FLURRY_HIT': audio?.playMove({ archetype: 'FLURRY_COMBO', element: moveAudioSpec(event.moveId, event.side).element, step: event.hitIndex ?? 0 }); break;
+        case 'FLURRY_HIT': if (!ownSound(event.moveId)) audio?.playMove({ archetype: 'FLURRY_COMBO', element: moveAudioSpec(event.moveId, event.side).element, step: event.hitIndex ?? 0 }); break;
         case 'BACKSTAB_VANISH': audio?.playMove({ archetype: 'SHADOW_BACKSTAB', element: 'dark', phase: 'vanish' }); break;
         case 'BACKSTAB_HIT': audio?.playMove({ archetype: 'SHADOW_BACKSTAB', element: 'dark', phase: 'hit' }); break;
-        case 'BURROW_START': audio?.playMove({ archetype: 'BURROW_AMBUSH', element: moveAudioSpec(event.moveId, event.team).element, phase: 'start' }); break;
-        case 'BURROW_ERUPT': audio?.playMove({ archetype: 'BURROW_AMBUSH', element: moveAudioSpec(event.moveId, event.team).element, phase: 'erupt' }); break;
-        case 'GROUND_SPIKE_ERUPT': audio?.playMove({ archetype: 'GROUND_SPIKES', element: moveAudioSpec(event.moveId, event.team).element, step: spikeAudioStep++ }); break;
+        case 'BURROW_START': if (!ownSound(event.moveId)) audio?.playMove({ archetype: 'BURROW_AMBUSH', element: moveAudioSpec(event.moveId, event.team).element, phase: 'start' }); break;
+        case 'BURROW_ERUPT': if (!ownSound(event.moveId)) audio?.playMove({ archetype: 'BURROW_AMBUSH', element: moveAudioSpec(event.moveId, event.team).element, phase: 'erupt' }); break;
+        case 'GROUND_SPIKE_ERUPT': if (!ownSound(event.moveId)) audio?.playMove({ archetype: 'GROUND_SPIKES', element: moveAudioSpec(event.moveId, event.team).element, step: spikeAudioStep++ }); break;
         case 'TEMP_PROP_SPAWN': audio?.playMove({ archetype: 'PROTECT_COUNTER', element: event.element ?? 'earth', phase: 'wall', material: event.material ?? 'STONE' }); break;
         case 'SHOCKWAVE_START':
         case 'LEAP_SLAM_HIT':
-        case 'GRAB_SLAM_HIT': audio?.playMove({ archetype: 'SHOCKWAVE_RING', element: moveAudioSpec(event.moveId, event.team).element }); break;
-        case 'TK_LIFT': audio?.playMove({ archetype: 'TELEKINESIS_SLAM', element: 'psychic', phase: 'lift' }); break;
-        case 'TK_SLAM_HIT': audio?.playMove({ archetype: 'TELEKINESIS_SLAM', element: 'psychic', phase: 'slam' }); break;
+        case 'GRAB_SLAM_HIT': if (!ownSound(event.moveId)) audio?.playMove({ archetype: 'SHOCKWAVE_RING', element: moveAudioSpec(event.moveId, event.team).element }); break;
+        case 'TK_LIFT': if (!ownSound(event.moveId)) audio?.playMove({ archetype: 'TELEKINESIS_SLAM', element: 'psychic', phase: 'lift' }); break;
+        case 'TK_SLAM_HIT': if (!ownSound(event.moveId)) audio?.playMove({ archetype: 'TELEKINESIS_SLAM', element: 'psychic', phase: 'slam' }); break;
         case 'ZONE_PLACED': {
+          if (ownSound(event.moveId)) break;
           const spec = moveAudioSpec(event.moveId, event.team);
           if (event.vortexLift) {
             const isCage = event.moveId === 'iceCage' || event.moveId === 'vineSnare';
@@ -1829,8 +1848,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           break;
         }
         case 'CLASH': audio?.playImpact({ clash: true }); break;
-        case 'WEATHER_START': audio?.playMove({ archetype: 'VORTEX_PULL', element: event.kind === 'SUN' ? 'fire' : event.kind === 'RAIN' ? 'water' : event.kind === 'HAIL' ? 'ice' : 'earth' }); break;
-        case 'DECOY_SPAWN': audio?.playMove({ archetype: 'TELEKINESIS_SLAM', element: 'light', phase: 'cage' }); break;
+        case 'WEATHER_START': if (!ownSupport()) audio?.playMove({ archetype: 'VORTEX_PULL', element: event.kind === 'SUN' ? 'fire' : event.kind === 'RAIN' ? 'water' : event.kind === 'HAIL' ? 'ice' : 'earth' }); break;
+        case 'DECOY_SPAWN': if (!ownSupport()) audio?.playMove({ archetype: 'TELEKINESIS_SLAM', element: 'light', phase: 'cage' }); break;
         case 'DECOY_BREAK': audio?.playImpact({ guardBreak: true }); break;
         case 'SUDDEN_DEATH': audio?.play('warn'); banner(t('relay.suddenDeathShort'), 'warn', 2000); break;
         // STAGE_MECHANICS_20261215: the stage's rule is named as the fight opens; a patch or thorn row that grows back is heard.
@@ -1936,7 +1955,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             const moveId = event.contact?.moveId ?? null;
             const spec = moveId ? moveAudioSpec(moveId, "rival") : null;
             meteorImpact = playRelayImpact(audio, event, { amount: event.amount ?? 16, guarded: Boolean(event.guarded),
-              moveId, archetype: spec?.archetype, element: spec?.element ?? null, pan: panOf(event.x), effectiveness: relayAudio?.modifiers.get(event) }) ?? meteorImpact;
+              moveId, archetype: spec?.archetype, element: spec?.element ?? null, pan: panOf(event.x), effectiveness: relayAudio?.modifiers.get(event), beam: beamLeft(event) }) ?? meteorImpact;
           }
           else audio?.play("hurt");
           if (!bossStage) flashVignette();
@@ -2021,12 +2040,14 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "ULT_READY": audio?.play("level"); buttonFlag("ult", t("btn.ready"), { tone: "good" }); break;
         case "CAST":
           if (gameMode === "RELAY" && event.moveId) {
+            if (audio?.moves?.cast({ ...voiceOf(event), windup: event.windup })) break;
             const spec = moveAudioSpec(event.moveId, event.team);
             audio?.playWindup?.({ ...spec, duration: event.windup ?? 0.2, pan: panOf(event.x) });
           }
           break;
         case "CAST_RELEASE":
           if (gameMode === "RELAY" && event.moveId) {
+            if (audio?.moves?.release(voiceOf(event))) break;
             const spec = moveAudioSpec(event.moveId, event.team);
             // ZONE_PLACED already plays the falling cue before the first meteor lands.
             if (event.moveId !== 'pb-060') audio?.playMove({ ...spec, phase: "release", ultimate: Boolean(event.ultimate), pan: panOf(event.x) });
@@ -2034,11 +2055,13 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             audio?.play(event.moveType === "LUNGE" ? "dash" : "burst", { pan: panOf(event.x) });
           }
           break;
+        case "CAST_INTERRUPTED": audio?.moves?.interrupt(event); break;
         case "ULT_CAST": {
           const spec = moveAudioSpec(event.moveId, event.team);
           const p = panOf(event.x);
           audio?.play("ultimate", { pan: p });
-          if (event.performance) audio?.playWindup?.({ ...spec, duration: event.windup, pan: p });
+          if (gameMode === "RELAY" && audio?.moves?.cast({ ...voiceOf(event), windup: ultimateLead(event) })) { /* its own wind-up */ }
+          else if (event.performance) audio?.playWindup?.({ ...spec, duration: event.windup, pan: p });
           else audio?.playMove({ ...spec, phase: "release", ultimate: true, pan: p });
           if (gameMode === "RELAY" && relayTrial) {
             if (sim.getState().relay?.performance) break;
@@ -2054,6 +2077,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "NOVA":
         case "ZONE_BURST":
           if (gameMode === "RELAY" && event.moveId) {
+            // A blow that met a body already sounded: this burst is the same blow.
+            if (audio?.moves?.blow({ ...voiceOf(event), at: event.t })) break;
             if (meteorHasImpact(event, meteorImpact)) break;
             const spec = moveAudioSpec(event.moveId, event.team);
             audio?.playMove({ archetype: event.type === "ZONE_BURST" ? "METEOR_RAIN" : spec.archetype, element: spec.element, moveId: spec.moveId, phase: "burst", pan: panOf(event.x) });
@@ -2062,7 +2087,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "CANCEL": if (event.rule === "BARRIER_BLOCKS_SHOT") { audio?.playImpact({ guarded: true, pan: panOf(event.x) }); toast(t("fct.blocked"), { x: event.x, y: event.y - 40, tone: "good", key: "blocked", gap: 1200 }); } break;
         case "RIVAL_HIT": {
           if(bossStage) {
-            const strike = () => audio?.playBossStroke?.({ move:event.contact?.moveId ?? 'partner', pan:panOf(event.x) });
+            const strike = () => playMoveBlow(audio, event, { pan: panOf(event.x), beam: beamLeft(event) }) || audio?.playBossStroke?.({ move:event.contact?.moveId ?? 'partner', pan:panOf(event.x) });
             if(lamp) {
               if(!event.dark) strike();
               break;
@@ -2076,6 +2101,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
               break;
             }
             const exposed=sim.getState().relay.boss.action==='REST';
+            // The armour answers instead of the blow; the move still counts it.
+            if (!exposed) playMoveBlow(audio, event, { guarded: true, beam: beamLeft(event) });
             if(exposed) audio?.play('crack');
             if (exposed) strike();
             else audio?.playImpact({amount:6,guarded:true,pan:panOf(event.x)});
@@ -2087,11 +2114,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           const mId = event.contact?.moveId ?? null;
           const spec = mId ? moveAudioSpec(mId, "player") : null;
           meteorImpact = playRelayImpact(audio, event, { amount: event.amount ?? 14, guarded: Boolean(event.guarded),
-            combo: audioComboCount, archetype: spec?.archetype, effectiveness: relayAudio?.modifiers.get(event), element: spec?.element ?? null, moveId: mId, pan: panOf(event.x) }) ?? meteorImpact;
+            combo: audioComboCount, archetype: spec?.archetype, effectiveness: relayAudio?.modifiers.get(event), beam: beamLeft(event), element: spec?.element ?? null, moveId: mId, pan: panOf(event.x) }) ?? meteorImpact;
           break;
         }
         case "SKILL_HIT": {
-          if (event.contact && relayAudio?.contacts.has(event.contact)) break;
+          if (event.contact && relayAudio?.contacts.has(event.contact) || ownSound(event.moveId)) break;
           const spec = event.moveId ? moveAudioSpec(event.moveId, "player") : null;
           audio?.playImpact({ amount: event.amount ?? 12, archetype: spec?.archetype, element: spec?.element ?? null, moveId: event.moveId ?? null, pan: panOf(event.x) });
           break;
@@ -2667,6 +2694,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     root.dataset.seed = String(matchSeed);
     root.dataset.mode = gameMode;
     audio ??= createDataArenaAudio({ bus: audioBus, bossStage });
+    // The match's move sounds load behind the start; a blow whose file is not here yet keeps the engine's voice.
+    if (gameMode === "RELAY") void audio.moves?.prime(sim.relayMoveIds?.() ?? []);
     mountScene();
     result = null;
     paused = false;

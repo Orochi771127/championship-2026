@@ -1,0 +1,166 @@
+// The 326 PB moves' own sounds (Owner approved them by ear, 2026-12-23): wind-up, travel, one sound for every blow.
+//
+// A sound answers the rule's own event, never a clock: the picture holds for a moment on every hit, so a fixed
+// time would drift. Only a blow that the rules do not count but the picture shows follows the counted blow before
+// it by its drawn distance. Each call answers false when it has nothing loaded; the caller then plays the engine's voice.
+import { createGameSfxSampleBank } from "../gameSfxSampleBank.js";
+import { MOVE_SOUNDS } from "./dataArenaMoveSoundTable.js";
+
+const ROOT = "assets/production/original-move-sfx-r3/";
+const TAKES = 3;
+// The bank of one fight; it goes with the fight. 48 kHz stereo is about 0.37 MB a second.
+export const MOVE_SFX_CACHE_BYTES = 32 * 1024 * 1024;
+// Two contacts of one cast closer than this are one blow (several bodies, or a hit and its burst).
+const SAME_BLOW_SECONDS = 0.07;
+const MAX_VOICES = 14;
+const KEEP_CASTS = 24;
+const GAIN = 0.7;
+
+const pathOf = (key, take = 0) => `${ROOT}${key}_${"abc"[take]}.mp3`;
+const takesOf = (path) => Array.from({ length: TAKES }, (_, take) => path.replace(/_a\.mp3$/, `_${"abc"[take]}.mp3`));
+
+/** The files of a move, most needed first. */
+export function moveSoundKeys(moveId) {
+  const row = Object.hasOwn(MOVE_SOUNDS, moveId) ? MOVE_SOUNDS[moveId] : null;
+  if (!row) return [];
+  const blows = row.strikes.length;
+  return [
+    blows ? `hit/${moveId}` : `main/${moveId}`,
+    ...(blows > 1 ? [`last/${moveId}`] : []),
+    `cast/${row.cast}`,
+    ...(row.fly ? [`fly/${row.fly}`] : []),
+    ...(row.fall ? [`land/${row.weight}`] : [])
+  ];
+}
+
+export function createMoveSounds({ output, bank = null } = {}) {
+  if (!output?.context) return null;
+  const sounds = bank ?? createGameSfxSampleBank({ cacheBytes: MOVE_SFX_CACHE_BYTES, resolvePath: (_group, key) => pathOf(key), takesOf });
+  const casts = new Map();
+  const voices = new Set();
+  const stats = { cast: 0, travel: 0, blow: 0, support: 0, land: 0, missed: 0 };
+  let supportAt = -10;
+
+  const clock = () => Number(output.context.currentTime) || 0;
+  const rowOf = (moveId) => (moveId != null && Object.hasOwn(MOVE_SOUNDS, moveId) ? MOVE_SOUNDS[moveId] : null);
+  function stateOf(moveId, actionId) {
+    const key = actionId ?? moveId;
+    let state = casts.get(key);
+    if (!state || state.moveId !== moveId) {
+      state = { moveId, wind: null, fly: null, released: false, counted: 0, at: -10, done: false };
+      casts.set(key, state);
+      if (casts.size > KEEP_CASTS) casts.delete(casts.keys().next().value);
+    }
+    return state;
+  }
+
+  function start(key, { pan = 0, gain = 1, delay = 0, from = 0 } = {}) {
+    if (voices.size >= MAX_VOICES) return null;
+    const context = output.context;
+    const side = Math.max(-0.55, Math.min(0.55, Number(pan) || 0));
+    let panner = null;
+    if (Math.abs(side) > 0.02 && typeof context.createStereoPanner === "function") {
+      panner = context.createStereoPanner();
+      panner.pan.value = side;
+      panner.connect(output.destination);
+    }
+    // Many voices at once: each steps back a little, so a crowd of blows is not one wall of noise.
+    const duck = 1 / Math.sqrt(1 + 0.18 * voices.size);
+    let handle = null;
+    handle = sounds.play("moves", key, output, {
+      gain: GAIN * gain * duck, delay, from, destination: panner ?? output.destination,
+      onStop() { voices.delete(handle); panner?.disconnect?.(); }
+    });
+    if (handle) voices.add(handle);
+    else { panner?.disconnect?.(); stats.missed += 1; }
+    return handle;
+  }
+
+  return Object.freeze({
+    /** Load the first take of everything these moves can ask for; the other takes follow once a sound was used. */
+    prime(moveIds) {
+      const lists = [...new Set(moveIds)].map(moveSoundKeys);
+      const keys = new Set();
+      for (let i = 0; i < 5; i += 1) for (const list of lists) if (list[i]) keys.add(list[i]);
+      return Promise.all([...keys].map((key) => sounds.primeSample("moves", key, output)));
+    },
+    /** True for a move that has its own sounds and whose main sound is here. */
+    covers(moveId) {
+      return Boolean(rowOf(moveId)) && Boolean(sounds.getBuffer(output.context, "moves", moveSoundKeys(moveId)[0]));
+    },
+    /** A support move has just sounded: the events it sets off (weather, a decoy, a stance) stay quiet. */
+    supportNow: () => clock() - supportAt < 0.12,
+    /** The wind-up: it ends on the release, whatever the length of this cast. */
+    cast({ moveId, actionId, windup = 0.2, pan = 0 }) {
+      const row = rowOf(moveId);
+      if (!row) return false;
+      const state = stateOf(moveId, actionId);
+      // What the cache dropped comes back during the wind-up, before the blow needs it.
+      void this.prime([moveId]);
+      state.wind = start(`cast/${row.cast}`, { pan, from: Math.max(0, row.lead - windup), delay: Math.max(0, windup - row.lead) });
+      if (state.wind) stats.cast += 1;
+      return Boolean(state.wind);
+    },
+    release({ moveId, actionId, pan = 0 }) {
+      const row = rowOf(moveId);
+      if (!row) return false;
+      const state = stateOf(moveId, actionId);
+      if (state.released) return true;
+      if (!row.strikes.length) {
+        state.released = Boolean(start(`main/${moveId}`, { pan }));
+        if (state.released) { stats.support += 1; supportAt = clock(); }
+        return state.released;
+      }
+      // A blow at arm's length has no travel: the blow itself is the next sound.
+      if (!row.fly || state.counted) { state.released = true; return this.covers(moveId); }
+      state.fly = start(`fly/${row.fly}`, { pan, from: row.after ? 0 : Math.max(0, row.flyLength - row.travel) });
+      state.released = Boolean(state.fly);
+      if (state.fly) stats.travel += 1;
+      return state.released;
+    },
+    /** A contact, or the burst of a shot that met nobody. `silent`: a guard answers with its own sound.
+     *  `open`: more blows follow for sure (a beam that still burns), however many the table counts. */
+    blow({ moveId, actionId, final = false, pan = 0, gain = 1, silent = false, open = false, at = null }) {
+      const row = rowOf(moveId);
+      if (!row) return false;
+      const here = silent || this.covers(moveId);
+      if (!row.strikes.length) return here;
+      const state = stateOf(moveId, actionId), when = Number.isFinite(at) ? at : clock();
+      const same = Math.abs(when - state.at) < SAME_BLOW_SECONDS;
+      const rules = row.strikes.flatMap((time, index) => (time >= 0 ? [index] : []));
+      const rule = Math.min(state.counted, rules.length - 1);
+      const closing = !state.done && (final || (!same && !open && state.counted >= rules.length - 1));
+      if (!same) { state.counted += 1; state.at = when; }
+      if (closing) state.done = true;
+      if (state.fly && !same && !row.held || closing) {
+        state.fly?.stop(row.after && !silent ? { after: row.after, fade: 0.12 } : undefined);
+        state.fly = null;
+      }
+      if (same || silent || !here) return here;
+      // The blows only the picture shows after this one. A final contact that comes early closes the move at once.
+      const first = rules[rule], base = row.strikes[first], early = closing && rule < rules.length - 1;
+      const drawn = early ? [] : row.strikes.slice(first + 1, rules[rule + 1] ?? row.strikes.length);
+      const heavy = closing && row.strikes.length > 1;
+      if (start(`${heavy && !drawn.length ? "last" : "hit"}/${moveId}`, { pan, gain })) stats.blow += 1;
+      drawn.forEach((time, index) => {
+        const end = heavy && index === drawn.length - 1;
+        start(`${end ? "last" : "hit"}/${moveId}`, { pan, gain: gain * (end ? 1 : 0.75), delay: -time - base });
+      });
+      if (closing && row.fall && start(`land/${row.weight}`, { pan, delay: (drawn.length ? -drawn.at(-1) - base : 0) + row.fall })) stats.land += 1;
+      return true;
+    },
+    /** The cast was broken: its wind-up and travel stop with it. */
+    interrupt({ moveId, actionId }) {
+      const state = casts.get(actionId ?? moveId);
+      state?.wind?.stop();
+      state?.fly?.stop();
+      if (state) state.wind = state.fly = null;
+    },
+    stop() {
+      for (const voice of [...voices]) voice.stop();
+      voices.clear();
+      casts.clear();
+    },
+    getDiagnostics: () => ({ ...stats, voices: voices.size, casts: casts.size })
+  });
+}

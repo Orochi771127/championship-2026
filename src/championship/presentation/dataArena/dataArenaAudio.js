@@ -8,6 +8,7 @@
 import { playGameSfxSample, primeGameSfxGroup } from '../gameSfxSampleBank.js';
 import { createCombatMoveAudioEngine } from "../combatMoveAudioEngine.js";
 import { isMartialMove } from "./dataArenaPbPartLibrary.js";
+import { createMoveSounds } from "./dataArenaMoveSounds.js";
 
 // Multi-hit PB moves also use non-martial sprite packs. Attenuate only their
 // metallic overtone, leaving each attack's punch, noise transient and timing intact.
@@ -86,6 +87,8 @@ export function relayAudioFrame(events) {
 export function playRelayImpact(audio, event, options) {
   const contact = event.contact;
   const id = contact?.moveId;
+  // A move with its own sounds: one for each blow. A guard keeps its answer, and so does a parry.
+  if (id && playMoveBlow(audio, event, options) && !options.guarded) return contact;
   const profile = chainFor(id);
   if (!profile) {
     audio?.playImpact(options);
@@ -95,6 +98,14 @@ export function playRelayImpact(audio, event, options) {
   const played = audio?.playImpact({ ...options, moveId: id, element: profile.element, final,
     tier: final ? "heavy" : null });
   return played && !options.guarded && id === "pb-060" ? contact : null;
+}
+
+/** `beam`: "more" or "last" for a beam that strikes as long as somebody stands in it.
+ *  The move's own blow for a damage receipt. False: the engine's voice answers. */
+export function playMoveBlow(audio, event, { pan = 0, guarded = false, effectiveness = null, beam = null } = {}) {
+  const contact = event.contact;
+  return audio?.moves?.blow({ moveId: contact?.moveId, actionId: contact?.actionId, final: contact?.final === true || beam === "last", open: beam === "more", at: event.t, pan,
+    silent: Boolean(guarded), gain: effectiveness === "super" ? 1.15 : effectiveness === "resist" ? 0.7 : 1 }) ?? false;
 }
 
 // Only replace the ground burst if the matching impact voice actually started.
@@ -116,7 +127,16 @@ export function createDataArenaAudio({ bus, bossStage = false } = {}) {
     // Trim the ringing sample, leaving partner move IDs and 3v3 untouched.
     metalAccentGain: id => bossStage && id == null ? .12 : Object.hasOwn(METAL_ACCENT, id) ? METAL_ACCENT[id] : (isMartialMove(id) && id !== "pb-239" ? 0.24 : 1)
   });
-  if (!bossStage) return engine;
+  // The 326 moves' own sounds. They stop with the engine: a pause, the end of a match, a new screen.
+  const moves = createMoveSounds({ output });
+  const mix = Object.freeze({ ...engine, moves,
+    // A null serial comes every frame while no hush is on.
+    quiet(...args) { if (args[0] != null) moves?.stop(); return engine.quiet(...args); },
+    suspend(...args) { moves?.stop(); return engine.suspend(...args); },
+    dispose() { moves?.stop(); return engine.dispose(); },
+    getDiagnostics: () => ({ ...engine.getDiagnostics(), moves: moves?.getDiagnostics() ?? null })
+  });
+  if (!bossStage) return mix;
   // Preload alongside the existing combat mix. No delayed callbacks own a beat.
   void primeGameSfxGroup('arena',output);
   const voices=new Set();
@@ -140,14 +160,14 @@ export function createDataArenaAudio({ bus, bossStage = false } = {}) {
       if(handle) voices.add(handle);
     }
   }
-  return Object.freeze({...engine, cue,
+  return Object.freeze({...mix, cue,
     playLamp(distance=0) {
       cue('TAP',.82**distance);
       return engine.playLamp(distance);
     },
-    suspend(){ stop(); engine.suspend(true); },
-    dispose(){ stop(); engine.dispose(); },
-    getDiagnostics(){return {...engine.getDiagnostics(),foley:voices.size};}
+    suspend(){ stop(); mix.suspend(true); },
+    dispose(){ stop(); mix.dispose(); },
+    getDiagnostics(){return {...mix.getDiagnostics(),foley:voices.size};}
   });
 }
 
