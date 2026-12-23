@@ -7,7 +7,7 @@ import {createRanchDecalFloorGrid,ranchDecalFloorHeight} from './ranchDecalFloor
 import {starLightCanvas} from './starBattleLook.js';
 import {createRanchGradeAuras} from './ranchGradeAura.js';
 import {createCm07Ambient} from './cm07Ambient.js';
-import {loadSupportMetadata,validateSupportGeometry,supportCandidateMeshes,eligibleSupportOwner,encodeProjectedTriangle,projectedTriangleTouchesBox,SUPPORT_MAX_TRIANGLES} from './ranchPhysicalSupport.js';
+import {SUPPORT_METADATA_SHA,loadSupportMetadata,validateSupportGeometry,supportCandidateMeshes,eligibleSupportOwner,encodeProjectedTriangle,projectedTriangleTouchesBox,SUPPORT_MAX_TRIANGLES} from './ranchPhysicalSupport.js';
 import {CONTACT_HEIGHT_FIELDS,transformContactTriangles,contactHeightAtPoint,logicalContactHeightAtPoint,projectedContactIntersections,canonicalContactNativeCoordinate} from './ranchContactHeight.js';
 import {createRanchSupportOwnerResolver} from './ranchSupportOwner.js';
 import {createRanchPlinth} from './ranchPlinth.js';
@@ -30,6 +30,7 @@ import { RANCH_OUTDOOR_PLACES, RANCH_OUTDOOR_FALLS, dressRanchLava, dressRanchSe
 import { stepSceneryReveal, createRanchEquipmentCutaway, createRanchGroundContact, cageGroundGrid, sampleCageGround, ranchGroundKind, ranchWaterlinePx, RANCH_GROUND_CONTACT } from './ranchGroundContact.js';
 import { cageHd2dThemes } from './cageHd2dEnhancer.js';
 import { createSunShade, easeShade, SUN_SHADE } from './grounding/sunShade.js';
+import { fetchVerified } from './verifiedFetch.js';
 
 const MANIFEST = 'assets/production/cage/three-20261021/manifest.json';
 const right = new THREE.Vector3(Math.SQRT1_2, 0, -Math.SQRT1_2);
@@ -47,18 +48,19 @@ const INDUSTRIAL_FIELDS = new Set();
 export async function createRanchThreeScene({ stage, placements, field, signal,connections=null,cagePlacements=[],supportAudit=null,getBloodline=null,getGrade=null,getStar=null }) {
   const supportFieldIds=new Set(['field_cm34_01']);
   if(!supportAudit&&placements.some(p=>supportFieldIds.has(p.fieldId))){
-    const supportResponse=await fetch('assets/production/cage/three-20261021/physical-ground-tops.r2.json',{signal});
-    if(!supportResponse.ok)throw Error('RANCH_SUPPORT_METADATA_HTTP');
-    supportAudit={metadataText:await supportResponse.text()};
+    const support=await fetchVerified(options=>fetch('assets/production/cage/three-20261021/physical-ground-tops.r2.json',{signal,...options}),SUPPORT_METADATA_SHA,{signal});
+    if(!support.response.ok)throw Error('RANCH_SUPPORT_METADATA_HTTP');
+    supportAudit={metadataText:support.body};
   }
   const supportFields=supportAudit?await loadSupportMetadata(supportAudit.metadataText):new Map();
   const logicalBridges=[];   // stairs between two raised sheets: the old garden had them, no map has any since its remake (2026-12-23)
   const verifiedSupport=new Map(),supportPlacements=[];
   let supportOwnerResolver=null;
-  const response = await fetch(MANIFEST, { signal });
+  // These two name no hash of their own: the browser asks the server whether its copy is still the newest.
+  const response = await fetch(MANIFEST, { signal, cache: 'no-cache' });
   if (!response.ok) throw Error(`RANCH_3D_MANIFEST_HTTP_${response.status}`);
   const manifest = await response.json(), specs = new Map(manifest.fields.map(f => [f.fieldId, f]));
-  const surfaceResponse=await fetch('assets/production/cage/three-20261021/walk-surfaces.json',{signal});
+  const surfaceResponse=await fetch('assets/production/cage/three-20261021/walk-surfaces.json',{signal,cache:'no-cache'});
   if(!surfaceResponse.ok)throw Error('RANCH_3D_WALK_SURFACES_REQUIRED');
   const walkSurfaces=await surfaceResponse.json();
   const missing = [...new Set(placements.map(p => p.fieldId))].filter(id => !specs.has(id));
@@ -197,11 +199,9 @@ export async function createRanchThreeScene({ stage, placements, field, signal,c
       if(!/^assets\/production\/cage\/three-20261021\/field_[a-z0-9_]+\.glb$/.test(spec.url)
         ||!/^[a-f0-9]{64}$/.test(spec.sha256)||!Number.isSafeInteger(spec.bytes))throw Error(`RANCH_3D_MODEL_SELECTION_INVALID:${id}`);
       const url=spec.url;
-      const r=await fetch(url,{signal});if(!r.ok)throw Error(`RANCH_3D_MODEL_HTTP_${r.status}:${id}`);
-      const bytes=await r.arrayBuffer();
+      const {response:r,body:bytes,hash}=await fetchVerified(options=>fetch(url,{signal,...options}),spec.sha256,{as:'arrayBuffer',signal});
+      if(!r.ok)throw Error(`RANCH_3D_MODEL_HTTP_${r.status}:${id}`);
       if(bytes.byteLength!==spec.bytes)throw Error(`RANCH_3D_MODEL_SIZE_MISMATCH:${id}`);
-      const digest=await crypto.subtle.digest('SHA-256',bytes);
-      const hash=[...new Uint8Array(digest)].map(value=>value.toString(16).padStart(2,'0')).join('');
       if(hash!==spec.sha256)throw Error(`RANCH_3D_MODEL_HASH_MISMATCH:${id}`);
       const gltf=await loader.parseAsync(bytes,new URL('.',new URL(url,location.href)).href);
       const ownGroundMaps=await loadCageGroundMaps(gltf,THREE);

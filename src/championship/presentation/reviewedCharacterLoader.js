@@ -4,6 +4,7 @@ import {reviewedNumericClip,sampleReviewedCharacterClip,createReviewedArenaPlayb
 import {reviewedCharacterSelection,reviewedCharacterSelections,reviewedGeneralDisplayScale} from './reviewedSelection.js';
 import {reviewedDocumentRef,handoffOnlyArenaEntry} from './animationHandoff.js';
 import {characterAssetUrl,characterRelativeAssetUrl} from './characterAssetDelivery.js';
+import { fetchVerified } from './verifiedFetch.js';
 
 export {reviewedCharacterSelection,reviewedCharacterSelections};
 // The original atlas pages of these species are retired; only timing/geometry remain.
@@ -35,10 +36,9 @@ export async function attachReviewedCharacterAnimation({bundle,PIXI,speciesId,ba
   const ref=await reviewedDocumentRef(entry,baseUrl,fetchImpl),url=characterAssetUrl(ref.path,baseUrl);
   let document;
   try{
-    const response=await fetchImpl(url,{signal});
+    const {response,body:text,hash}=await fetchVerified(options=>fetchImpl(url,{signal,...options}),ref.sha256,{signal});
     if(!response.ok)throw Error('REVIEWED_ANIMATION_HTTP_'+response.status);
-    const text=await response.text();
-    if(await digest(new TextEncoder().encode(text))!==ref.sha256)throw Error('REVIEWED_ANIMATION_HASH');
+    if(hash!==ref.sha256)throw Error('REVIEWED_ANIMATION_HASH');
     document=JSON.parse(text);
     // The public manifest lists frames as [{id,...}]; the runtime reads them by id.
     if(Array.isArray(document.frames))document={...document,frames:Object.fromEntries(document.frames.map(({id,...f})=>[id,f]))};

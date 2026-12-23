@@ -71,8 +71,8 @@ test('every load of a Pixi asset scope is tried again, and a load that keeps fai
 
 test('the character loaders that fetch by themselves go through the same rule', () => {
   assert.match(source('src/championship/presentation/publicCharacterRoster.js'), /fetchImpl=\(\.\.\.args\)=>retryingFetch\(\.\.\.args\)/);
-  assert.match(source('src/championship/presentation/publicHudManifestCache.js'), /retryingFetch\(url,undefined,\{fetchImpl\}\)/);
+  assert.match(source('src/championship/presentation/publicHudManifestCache.js'), /retryingFetch\(url,options\.cache\?options:undefined,\{fetchImpl\}\)/);
   const bundle = source('src/championship/presentation/pixiCharacterRuntimeBundle.js');
   assert.match(bundle, /loadWithRetry\(\(\) => assets\.load\(entry\.source\), \{ signal, waits: retryWaits \}\)/);
-  assert.match(bundle, /if\(answer\.status>=500\)throw Error\('CHARACTER_STREAMING_METADATA_HTTP_'\+answer\.status\);return answer;\},\{signal\}\);/);
+  assert.match(bundle, /if\(answer\.status>=500\)throw Error\('CHARACTER_STREAMING_METADATA_HTTP_'\+answer\.status\);return answer;\},\{signal\}\)/);
 });

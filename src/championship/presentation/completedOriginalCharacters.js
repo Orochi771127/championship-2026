@@ -9,6 +9,7 @@ import {loadPixiCharacterRuntimeBundle} from './pixiCharacterRuntimeBundle.js';
 
 import {COMPLETED_ORIGINAL_CHARACTERS} from './completedOriginalCharacterCatalog.js';
 import {readHudManifest} from './hudManifestCache.js';
+import { fetchVerified } from './verifiedFetch.js';
 const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'
   ?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
 
@@ -79,13 +80,11 @@ export async function loadCompletedOriginalCharacters(options,href){
     let bundle;
     try {
       const donorUrl=config.motionDonorEntityId?new URL('../'+config.motionDonorEntityId+'/runtime.json',args.runtimeUrl).href:args.runtimeUrl;
-      const baselinePending=(async()=>{const response=await fetch(donorUrl,{signal:args.signal});
+      const baselinePending=(async()=>{const getDonor=options=>fetch(donorUrl,{signal:args.signal,...options});
+      const {response,body:baselineText,hash}=config.baselineRuntimeSha256?await fetchVerified(getDonor,config.baselineRuntimeSha256,{signal:args.signal}):{response:await getDonor()};
       if(!response.ok)throw Error('CANDIDATE_BASELINE_MOTION_UNAVAILABLE');
       let sourceBaseline;
       if(config.baselineRuntimeSha256){
-        const baselineText=await response.text();
-        const digest=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(baselineText));
-        const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
         if(hash!==config.baselineRuntimeSha256)throw Error('ALTERNATE_FORM_DONOR_HASH_MISMATCH');
         sourceBaseline=JSON.parse(baselineText);
       }else{
@@ -95,10 +94,8 @@ export async function loadCompletedOriginalCharacters(options,href){
       baselinePending.catch(()=>{});
       let runtimeDocument=null;
       if(selected.streamed){
-        const response=await fetch(runtimeUrl,{signal:args.signal});
+        const {response,body:text,hash}=await fetchVerified(options=>fetch(runtimeUrl,{signal:args.signal,...options}),selected.streamed.runtimeSha256,{signal:args.signal});
         if(!response.ok)throw Error('RANCH_STREAMING_RUNTIME_HTTP_'+response.status);
-        const text=await response.text();
-        const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,'0')).join('');
         if(hash!==selected.streamed.runtimeSha256)throw Error('RANCH_STREAMING_RUNTIME_HASH');
         runtimeDocument=JSON.parse(text);
         if(runtimeDocument.kind!==PUBLIC_CHARACTER_RENDER_KIND)throw Error('RANCH_PUBLIC_RENDER_KIND');

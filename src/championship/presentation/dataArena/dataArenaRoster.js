@@ -41,8 +41,8 @@ export function dataArenaArtRecord(speciesId, href = globalThis.location?.href) 
 export async function loadDataArenaCharacter({art,PIXI,signal,fetchImpl=globalThis.fetch}){
  const selected=publicCharacterConfig(art.speciesId);
  if(!selected||selected.entityId!==art.entityId||selected.runtimeSha256!==art.runtimeSha256)throw Error('DATA_ARENA_ART_IDENTITY_MISMATCH');
- const response=await fetchImpl(art.runtimeUrl,{signal});if(!response.ok)throw Error('DATA_ARENA_ART_HTTP_'+response.status);
- const text=await response.text(),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,'0')).join('');
+ const {response,body:text,hash}=await fetchVerified(options=>fetchImpl(art.runtimeUrl,{signal,...options}),selected.runtimeSha256,{signal});
+ if(!response.ok)throw Error('DATA_ARENA_ART_HTTP_'+response.status);
  if(hash!==selected.runtimeSha256)throw Error('DATA_ARENA_ART_HASH');
  const runtime=JSON.parse(text);await validatePublicCharacterRender(runtime,selected);
  const baseUrl=art.baseUrl??new URL('/',art.runtimeUrl).href;
@@ -66,6 +66,7 @@ function qaCastSpecies(href) {
 }
 
 import { RELAY_ROSTER } from '../../modes/dataArena/dataArenaRelayRoster.js';
+import { fetchVerified } from '../verifiedFetch.js';
 
 export function dataArenaCast(href = globalThis.location?.href, { includeRelay = false } = {}) {
   const qaCast = qaCastSpecies(href); let qaIndex = 0;
