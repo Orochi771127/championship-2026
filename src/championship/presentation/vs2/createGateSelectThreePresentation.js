@@ -1,5 +1,5 @@
 import { uiText } from "../../text/uiText.js";
-import { cappedPixelRatio, currentQuality } from "../presentationPreferences.js";
+import { cappedPixelRatio, currentQuality, prefersReducedMotion } from "../presentationPreferences.js";
 // VS2-R1 -- bounded Three.js presentation for Gate Select.
 //
 // This scene is original-created Championship 2026 geometry. It carries no ROM
@@ -11,6 +11,7 @@ import * as THREE from "../../../../node_modules/three/build/three.module.js";
 import { disposeThreeRenderer } from "../threeRendererRelease.js";
 import { GATE_WORLD_REGIONS, gateWorldPoint, gateWorldRegion, sampleGateWorld } from './gateWorldLayout.js';
 import { startGateFocusTween } from './gateFocusTween.js';
+import { dressGateWorld, lightGateWorld, GATE_WORLD_FRAME_MS } from './gateWorldArt.js';
 
 export function createGateWorldGeometry({ night = false, detail = true } = {}) {
   const geometry = new THREE.SphereGeometry(2.08, detail ? 160 : 96, detail ? 96 : 64);
@@ -152,7 +153,8 @@ function disposeObject(root) {
   for (const material of materials) material.dispose();
 }
 
-export function mountGateSelectThreePresentation({ host, gates, onSelect }) {
+/** `ticker`: the application's one ticker, for the sea and the clouds; without it the globe stands still between inputs. */
+export function mountGateSelectThreePresentation({ host, gates, onSelect, ticker = null }) {
   if (!host || !Array.isArray(gates) || gates.length !== 16 || typeof onSelect !== "function") {
     throw new Error("CHAMPIONSHIP_GATE_3D_INVALID_BINDING");
   }
@@ -164,8 +166,6 @@ export function mountGateSelectThreePresentation({ host, gates, onSelect }) {
   const quality = currentQuality();
   const renderer = new THREE.WebGLRenderer({ antialias: quality.threeAntialias, alpha: true, powerPreference: "high-performance" });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.98;
   renderer.setClearColor(0x000000, 0);
   renderer.domElement.className = "cm-vs2-gate3d__canvas";
   renderer.domElement.dataset.renderer = "THREE_BOUNDED_GATE_SELECT";
@@ -185,10 +185,7 @@ export function mountGateSelectThreePresentation({ host, gates, onSelect }) {
   camera.name = "PRODUCT_AUTHORED_GATE_CAMERA";
   camera.position.set(0, 0.05, 10.2);
 
-  scene.add(new THREE.HemisphereLight(0xc0d7dc, 0x132531, 1.7));
-  const keyLight = new THREE.DirectionalLight(0xffeed2, 2.35);
-  keyLight.position.set(4.2, 3.5, 5.5);
-  scene.add(keyLight);
+  lightGateWorld(scene, renderer);
   const rimLight = new THREE.PointLight(0x78bac8, 5, 14, 2);
   rimLight.position.set(-4.2, -1.4, 3.8);
   scene.add(rimLight);
@@ -225,9 +222,14 @@ export function mountGateSelectThreePresentation({ host, gates, onSelect }) {
   worldNight.name = "world_night";
   worldNight.visible = false;
   const landmarks = createGateLandmarkGeometry();
-  worldDay.add(new THREE.Mesh(landmarks, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94 })));
+  const paintedLandmarks = new THREE.Mesh(landmarks, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94 }));
+  worldDay.add(paintedLandmarks);
   worldNight.add(new THREE.Mesh(landmarks, new THREE.MeshStandardMaterial({ vertexColors: true, color: 0x667c86, roughness: 0.94 })));
   world.add(worldDay, worldNight);
+  // The ground, models, sea and sky of the sixteen hunt maps (gateWorldArt.js).
+  const calm = !ticker || !quality.threeAntialias || prefersReducedMotion();
+  const art = dressGateWorld({ ground: worldDay, landmarks: paintedLandmarks, quality, calm,
+    maxAnisotropy: renderer.capabilities.getMaxAnisotropy(), onReady: () => draw() });
 
   const grid = new THREE.Mesh(
     new THREE.IcosahedronGeometry(2.105, 4),
@@ -336,8 +338,19 @@ export function mountGateSelectThreePresentation({ host, gates, onSelect }) {
     return true;
   }
 
+  // The sea and the clouds move a little under the points, which stay where they are: no layout work here.
+  let sinceFrame = 0, onScreen = true;
+  function live(clock) {
+    sinceFrame += clock.deltaMS;
+    if (sinceFrame < GATE_WORLD_FRAME_MS || !onScreen || !art.moving || globalThis.document?.hidden) return;
+    art.advance(Math.min(sinceFrame, 100) / 1000);
+    sinceFrame = 0;
+    renderer.render(scene, camera);
+  }
+
   function resize() {
     if (disposed) return;
+    onScreen = host.clientWidth > 0;
     const width = Math.max(1, host.clientWidth);
     const height = Math.max(1, host.clientHeight);
     renderer.setPixelRatio(cappedPixelRatio(quality.threePixelRatioCap));
@@ -453,6 +466,7 @@ export function mountGateSelectThreePresentation({ host, gates, onSelect }) {
   const observer = new ResizeObserver(resize);
   observer.observe(host);
   resize();
+  if (!calm) ticker.add(live);
 
   return Object.freeze({
     focus,
@@ -471,6 +485,7 @@ export function mountGateSelectThreePresentation({ host, gates, onSelect }) {
         record.button.dataset.selected = String(active);
         record.button.setAttribute("aria-pressed", String(active));
       }
+      art.setWeather(Object.fromEntries(block.gates.map((gate) => [gate.biomeId, gate.state === "LOCKED" ? null : gate.weather?.id ?? null])));
       draw();
     },
     getDiagnostics() {
@@ -482,7 +497,8 @@ export function mountGateSelectThreePresentation({ host, gates, onSelect }) {
         modelRights: "ORIGINAL_CREATED",
         geographyAuthority: "OWNER_APPROVED_AUTHORED_BIOME_LAYOUT",
         biomeRegions: GATE_WORLD_REGIONS.map(region => region.biomeId),
-        sourceAssetCount: 0,
+        sourceAssetCount: 4,
+        worldArt: art.state,
         romModelLoaded: false,
         decodedTextureLoaded: false,
         earthUsed: false,
@@ -493,7 +509,7 @@ export function mountGateSelectThreePresentation({ host, gates, onSelect }) {
         inputAuthority: "PRODUCT_AUTHORED_TECHNICAL_PLACEHOLDER",
         hitTestAuthority: "PRODUCT_AUTHORED_TECHNICAL_PLACEHOLDER",
         originalRotationParityClaimed: false,
-        renderLoop: "NONE_EVENT_DRIVEN"
+        renderLoop: calm ? "NONE_EVENT_DRIVEN" : "APPLICATION_TICKER"
       });
     },
     dispose() {
@@ -501,6 +517,8 @@ export function mountGateSelectThreePresentation({ host, gates, onSelect }) {
       disposed = true;
       cancelFocus?.();
       observer.disconnect();
+      if (!calm) ticker.remove(live);
+      art.dispose();
       globalThis.document?.removeEventListener?.("visibilitychange", onVisibilityChange);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointermove", onPointerMove);

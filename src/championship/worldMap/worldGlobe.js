@@ -7,6 +7,7 @@
 //  - Between zones (hop): the field pulls back into the globe, the current zone in front; a light runs
 //    along this trip's path to the next zone while the globe turns; the next name shows; it zooms in
 //    and the new zone opens. The hop lasts at least ~1.1 s and covers the next map's loading.
+//  - It wears the same ground, models and sea as the hunt's globe (gateWorldArt.js), without the hunt's weather.
 //  - Overview: this trip's sixteen zones, the paths between them, where the tamer is, what has been
 //    visited (lit) and not (dim), boss and extraction marks once seen; drag to turn it.
 // It renders on the mode's Pixi ticker only while shown (no frame callback of its own), and releases
@@ -15,8 +16,9 @@
 import * as THREE from '../../../node_modules/three/build/three.module.js';
 import { createGateWorldGeometry, createGateLandmarkGeometry } from '../presentation/vs2/createGateSelectThreePresentation.js';
 import { gateWorldRegion, sampleGateWorld } from '../presentation/vs2/gateWorldLayout.js';
+import { dressGateWorld, lightGateWorld } from '../presentation/vs2/gateWorldArt.js';
 import { disposeThreeRenderer } from '../presentation/threeRendererRelease.js';
-import { cappedPixelRatio, currentQuality } from '../presentation/presentationPreferences.js';
+import { cappedPixelRatio, currentQuality, prefersReducedMotion } from '../presentation/presentationPreferences.js';
 
 export const WORLD_GLOBE_HOP_MS = 1100;
 const xAxis = new THREE.Vector3(1, 0, 0), yAxis = new THREE.Vector3(0, 1, 0);
@@ -48,7 +50,6 @@ export function createWorldGlobe({ host, world, ticker, zoneName = id => id, doc
   const quality = currentQuality();
   const renderer = new THREE.WebGLRenderer({ antialias: quality.threeAntialias, alpha: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.setClearColor(0x000000, 0);
   const layer = doc.createElement('div');
   layer.className = 'wm-globe'; layer.hidden = true;
@@ -61,8 +62,7 @@ export function createWorldGlobe({ host, world, ticker, zoneName = id => id, doc
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
   camera.position.set(0, 0.05, 9.4);
-  scene.add(new THREE.HemisphereLight(0xc0d7dc, 0x132531, 1.7));
-  const key = new THREE.DirectionalLight(0xffeed2, 2.3); key.position.set(4.2, 3.5, 5.5); scene.add(key);
+  lightGateWorld(scene, renderer);
   const atmosphere = new THREE.Mesh(new THREE.SphereGeometry(2.46, 48, 32), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
     uniforms: { limb: { value: new THREE.Color(0x52e3ff) }, crown: { value: new THREE.Color(0xffc45a) } },
@@ -71,8 +71,10 @@ export function createWorldGlobe({ host, world, ticker, zoneName = id => id, doc
   }));
   scene.add(atmosphere);
   const root = new THREE.Group(); scene.add(root);
-  root.add(new THREE.Mesh(createGateWorldGeometry({ detail: quality.threeAntialias }), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.91, metalness: 0.02 })));
-  root.add(new THREE.Mesh(createGateLandmarkGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94 })));
+  const ground = new THREE.Mesh(createGateWorldGeometry({ detail: quality.threeAntialias }), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.91, metalness: 0.02 }));
+  const landmarks = new THREE.Mesh(createGateLandmarkGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94 }));
+  root.add(ground, landmarks);
+  const art = dressGateWorld({ ground, landmarks, quality, calm: !quality.threeAntialias || prefersReducedMotion(), maxAnisotropy: renderer.capabilities.getMaxAnisotropy() });
 
   // Zones of this trip: a marker each, on the region of its biome.
   const zones = new Map();
@@ -143,7 +145,7 @@ export function createWorldGlobe({ host, world, ticker, zoneName = id => id, doc
     const here = zones.get(current);
     if (here) { const pulse = (time * 1.4) % 1; here.ring.material.opacity = 0.9 * (1 - pulse); here.ring.scale.setScalar(1 + pulse * 1.4); }
     for (const [mapId, view] of zones) if (mapId !== current) view.ring.material.opacity = 0;
-    spin?.(dt);
+    spin?.(dt); art.advance(dt);
     renderer.render(scene, camera);
   }
   const onTick = t => { if (visible) draw(Math.min(t.deltaMS, 100) / 1000); };
@@ -223,7 +225,7 @@ export function createWorldGlobe({ host, world, ticker, zoneName = id => id, doc
     hide,
     get shown() { return visible; },
     dispose() {
-      hide();
+      hide(); art.dispose();
       scene.traverse(node => { node.geometry?.dispose?.(); node.material?.dispose?.(); });
       disposeThreeRenderer(renderer);
       layer.remove();
