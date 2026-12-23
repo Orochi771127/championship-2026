@@ -49,8 +49,8 @@ function ownerFixture(target,{hudLoad=async()=>hud([cell('result')]),stageLoad=n
     CHAMPIONSHIP_SCREENS:{RAISING_HOME:'RAISING_HOME',BATTLE_FIELD:'BATTLE_FIELD',BATTLE_RESULT:'BATTLE_RESULT',SHOP:'SHOP',DATABASE:'DATABASE'},
     app:{getScreen:()=>screen,getInteractiveTutorialBattle:()=>null,getTitleProgress:()=>({record:{}}),
       getBattleReceipt:()=>highlight?{rewardBits:50,credited:50}:null,
-      getBattleBadges:()=>medal?[4]:[],getTamerRank:()=>1,leaveScreen(){screen='RAISING_HOME';events.push('exit-intent');}},
-    battleRuntime:runtime,battleAttemptId:null,battleProgressBefore:medal?{rank:1,badges:[]}:null,tamerRankName:()=>null,titleEventText:()=>'title',mountedScreen:'PREVIOUS',mounting:Promise.resolve(),
+      getShopFrame:()=>({listings:[]}),getBattleBadges:()=>medal?[4]:[],getTamerRank:()=>1,leaveScreen(){screen='RAISING_HOME';events.push('exit-intent');}},
+    battleRuntime:runtime,battleAttemptId:null,battleProgressBefore:medal?{rank:1,badges:[],shopIds:[]}:null,tamerRankName:()=>null,titleEventText:()=>'title',mountedScreen:'PREVIOUS',mounting:Promise.resolve(),
     view:newView(),raisingSource:{},root:{dataset:{}},RESPONSIVE_BATTLE_CANDIDATE:false,BATTLE_DYNAMIC_FX:false,battleCeremonies:null,
     // Battle polish (2026-11-03): the result summary tally lives beside the owners in main.js.
     battleSummaryTally:null,startBattleSummaryTally(){},battleSummaryFor:()=>null,

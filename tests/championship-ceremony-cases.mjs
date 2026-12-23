@@ -291,11 +291,11 @@ test("RANK_UP_CEREMONY_20261216: one ceremony for every rank rise - the result p
   assert.match(main, /const pending = app\?\.getPendingRankUp\?\.\(\) \?\? null;\s+if \(!pending \|\| rankUpRun\) return null;\s+app\.markRankShown\(\);/);
   assert.match(main, /playCeremony\(\{ host: host \?\? stage, kind: 'rank-up', cue: 'rankup',/);
   assert.match(main, /rank: pending\.after, from: pending\.before, rungs: RANK_UNLOCKS\.length, level: pending\.level/);
-  // The battle result plays it on its 升階 page, which names the ranks; the Journey plays it when a pour opens a rank.
+  // The battle result plays it after its card has landed and names the ranks on the card; the Journey plays it when a pour opens a rank.
   assert.match(main, /rankUp: \(\{ host \}\) => presentRankUp\(\{ host \}\),/);
-  assert.match(result, /if \(panels\[index\]\.id === 'RANK'\) presentRank\(\);/);
+  assert.match(result, /if \(rankUp \|\| earned\.length\) ceremonyTimer = setTimeout\(present, /);
   assert.match(result, /rankCeremony = ceremonies\?\.rankUp\?\.\(\{ host: root \}\) \?\? null;/);
-  assert.match(result, /progression\.rankBeforeName\?\?progression\.rankBefore\} → \$\{progression\.rankAfterName\?\?progression\.rankAfter\}/);
+  assert.match(result, /progression\.rankBeforeName \?\? progression\.rankBefore\} → \$\{progression\.rankAfterName \?\? progression\.rankAfter\}/);
   assert.doesNotMatch(result, /階級 \{before\}/, "never a bare rank number");
   assert.match(main, /announceRank: \(\) => \{ presentRankUp\(\); \},/);
   assert.match(journey, /function announceUnlock\(\) \{ host\.announceRank\?\.\(\); \}/);
@@ -369,7 +369,7 @@ test("integrations decorate settled state and clean up with their screens", () =
   assert.doesNotMatch(vs5, /^import .*ceremony/m, "the Battle screens keep importing display copy only; main.js hands the ceremonies in");
   const main = fs.readFileSync("src/championship/app/main.js", "utf8");
   assert.match(main, /ceremonies: battleCeremonies,/);
-  assert.match(vs5, /if \(panels\[index\]\.id === 'TITLE'\) presentMedal\(\);/, "the medal belongs to the original title page");
+  assert.match(vs5, /onDone: \(\) => \{ medalCeremony = null; presentRank\(\); \}/, "the medal first, the rank after it");
   assert.match(vs5, /medalCeremony\?\.dispose\(\)/);
   assert.match(vs5, /versus\?\.dispose\(\);/);
   const raising = fs.readFileSync("src/championship/app/raisingHomeP1RView.js", "utf8");

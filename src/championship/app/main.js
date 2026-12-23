@@ -3411,21 +3411,22 @@ async function mountBattleResult() {
       app.leaveScreen();
     }
   });
-  const artLoading=new AbortController(),hudLoad=createLoadAttempt({timeoutMs:20000});
-  const stageHost=resultView.getStageHost();
+  const artLoading=new AbortController(),stageHost=resultView.getStageHost();
+  let hudLoad=null;
   if(stageHost){
     stageReady=ensurePixiStage(stageHost,artLoading.signal);
     void stageReady.catch(error=>{if(!disposed)console.warn('Battle result stage unavailable',error);});
   }
   // The registered art is asked only for a medal won just now; everyone else's page needs none of it.
   if(progression?.earnedTitles?.length){
+    hudLoad=createLoadAttempt({timeoutMs:20000});
     void hudLoad.wait(loadRegisteredCharacterHudArt({baseUrl:location.href,speciesIds:[],fetchImpl:hudLoad.fetch}))
       .then(art=>{if(!disposed)resultView.setHudArt(art);})
       .catch(error=>{if(!disposed)console.warn('Battle result HUD reference unavailable',error);})
       .finally(()=>hudLoad.stopTimer());
   }
   return {...resultView,dispose(){
-    if(disposed)return;disposed=true;hudLoad.cancel();artLoading.abort();resultView.dispose();
+    if(disposed)return;disposed=true;hudLoad?.cancel();artLoading.abort();resultView.dispose();
   }};
 }
 
