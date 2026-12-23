@@ -9,6 +9,7 @@ import { playGameSfxSample, primeGameSfxGroup } from '../gameSfxSampleBank.js';
 import { createCombatMoveAudioEngine } from "../combatMoveAudioEngine.js";
 import { isMartialMove } from "./dataArenaPbPartLibrary.js";
 import { createMoveSounds } from "./dataArenaMoveSounds.js";
+import { createFightSounds } from "./dataArenaFightSounds.js";
 
 // Multi-hit PB moves also use non-martial sprite packs. Attenuate only their
 // metallic overtone, leaving each attack's punch, noise transient and timing intact.
@@ -102,6 +103,8 @@ export function playRelayImpact(audio, event, options) {
   // The few support moves that hurt later (a field that bursts) have no blow of their own: the engine's answers.
   const lateHurt = options.amount > 0 && audio?.moves?.isSupport((contact ?? options.owner)?.moveId) && !audio.moves.supportNow();
   if (!lateHurt && playMoveBlow(audio, event, options) && !options.guarded) return contact ?? null;
+  // The guard's own answer (3v3); the rule's GUARD_BLOCK of the same instant and this receipt are one sound.
+  if (options.guarded && audio?.fight?.play("block", { pan: options.pan, fallback: () => audio.playImpact(options) })) return null;
   const profile = chainFor(id);
   if (!profile) {
     audio?.playImpact(options);
@@ -127,7 +130,7 @@ export function meteorHasImpact(burst, contact) {
     contact?.instanceId === burst.instanceId && contact.actionId === burst.actionId;
 }
 
-export function createDataArenaAudio({ bus, bossStage = false } = {}) {
+export function createDataArenaAudio({ bus, bossStage = false, relay = false } = {}) {
   const output = bus?.output?.("sfx") ?? null;
   if (!output) return NOOP_AUDIO;
   const engine = createCombatMoveAudioEngine({
@@ -142,11 +145,13 @@ export function createDataArenaAudio({ bus, bossStage = false } = {}) {
   });
   // The 326 moves' own sounds. They stop with the engine: a pause, the end of a match, a new screen.
   const moves = createMoveSounds({ output });
-  const mix = Object.freeze({ ...engine, moves,
-    quiet(...args) { moves?.hush(args[0] != null); return engine.quiet(...args); },
-    suspend(...args) { moves?.stop(); return engine.suspend(...args); },
-    dispose() { moves?.stop(); return engine.dispose(); },
-    getDiagnostics: () => ({ ...engine.getDiagnostics(), moves: moves?.getDiagnostics() ?? null })
+  // ...and the 3v3 fight's: guard, dash, swap, burst, calls, ailments. Other modes keep the engine's.
+  const fight = relay ? createFightSounds({ output }) : null;
+  const mix = Object.freeze({ ...engine, moves, fight,
+    quiet(...args) { moves?.hush(args[0] != null); fight?.hush(args[0] != null); return engine.quiet(...args); },
+    suspend(...args) { moves?.stop(); fight?.stop(); return engine.suspend(...args); },
+    dispose() { moves?.stop(); fight?.stop(); return engine.dispose(); },
+    getDiagnostics: () => ({ ...engine.getDiagnostics(), moves: moves?.getDiagnostics() ?? null, fight: fight?.getDiagnostics() ?? null })
   });
   if (!bossStage) return mix;
   // Preload alongside the existing combat mix. No delayed callbacks own a beat.
@@ -162,7 +167,7 @@ export function createDataArenaAudio({ bus, bossStage = false } = {}) {
   }
   function cue(name,level=1) {
     if (name==='SKIP' || name==='BREAK') stop();
-    if (name==='SKIP') engine.suspend(true);
+    if (name==='SKIP') mix.suspend(true);
     // A breath before the burst: the music dips for a tenth of a second and is back whole as its first full hit lands.
     if (name==='DUCK') duck=output.duckMusic?.({seconds:.1,db:6,recovery:.06});
     if (name==='VOICE' || name==='ENDING' || name==='HOLD') release??=output.holdMusicLow?.();

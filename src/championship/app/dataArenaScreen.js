@@ -29,6 +29,7 @@ import { missingPbMoveParts, preloadPbMoveParts } from "../presentation/dataAren
 import { loadDataArenaEnvironment } from "../presentation/dataArena/dataArenaEnvironment.js";
 import { loadDataArenaInteractionArt } from "../presentation/dataArena/dataArenaInteractionArt.js";
 import { createDataArenaAudio, meteorHasImpact, playMoveBlow, playRelayImpact, relayAudioFrame } from "../presentation/dataArena/dataArenaAudio.js";
+import { sceneSoundOf } from "../presentation/dataArena/dataArenaFightSounds.js";
 import { selectDataArenaMusic } from "../presentation/originalMusicCatalog.js";
 import { createPixiAssetScope, loadPixiCharacterRuntimeBundle } from "../presentation/pixiCharacterRuntimeBundle.js";
 import { arenaText as t } from "../text/dataArenaText.js";
@@ -1350,7 +1351,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const overLeft = overState === 'none' || !Number.isFinite(own.until) ? 0 : Math.max(0, Math.ceil(own.until - snap.time));
       put('overLimit', hudRefs.overLimit, (n, value) => { const [state, left] = value.split('|'); n.hidden = state === 'none'; n.dataset.state = state;
         n.textContent = state === 'none' ? '' : uiText(state === 'exhausted' ? 'BATTLE_EXHAUSTED' : 'BATTLE_OVER_LIMIT_LEFT', { name: '', seconds: Number(left) }); }, `${overState}|${overLeft}`);
-      if (snap.relay.rivalBurst?.warn && !rivalBurstWarned) { rivalBurstWarned = true; audio?.play('warn'); tactical(t('relay.burst.rivalWarn'), { tone: 'warn', key: 'burst-warn' }); }
+      if (snap.relay.rivalBurst?.warn && !rivalBurstWarned) { rivalBurstWarned = true; audio?.fight?.rivalBurstNear(); fightSound({ type: 'ARENA_WARNING' }, () => audio?.play('warn')); tactical(t('relay.burst.rivalWarn'), { tone: 'warn', key: 'burst-warn' }); }
       if (!snap.relay.rivalBurst?.warn) rivalBurstWarned = false;
       const choosing = snap.relay.choosing;
       const cooldown = choosing ? 0 : snap.relay.switchCooldown;
@@ -1662,6 +1663,8 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // One of the 326 PB moves with its own sounds: the engine's general effect voices would play over them.
   const ownSound = (moveId) => moveId != null && audio?.moves?.covers(moveId) === true;
   const ownSupport = () => audio?.moves?.supportNow() === true;
+  // The 3v3 fight's own sound for an event of the rules. `older`: the engine's voice, for other modes and for a file that is not here yet.
+  const fightSound = (event, older) => { if (audio?.fight?.answer(event, panOf(event.x), older) !== true) older(); };
   const voiceOf = (event) => ({ moveId: event.moveId, actionId: event.actionId, pan: panOf(event.x) });
   // A beam strikes for as long as it burns and somebody stands in it: does another blow fit after this one?
   const beamLeft = (event) => {
@@ -1826,51 +1829,55 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     for (const event of events) {
       switch (event.type) {
         // A filmed send-in (public 3v3) chimes and booms on its own landing beat in the scene.
-        case 'RELAY_SWITCH': releaseInputs(); buildHud(); if (!relayFilmed()) audio?.play('capture'); toast(t('relay.switched'), { x: event.x, y: event.y - 70, tone: 'good', key: 'relay-switch' }); break;
-        case 'RELAY_TAG_BURST': if (!relayFilmed()) audio?.playMove({ archetype: 'SHOCKWAVE_RING', element: 'light' }); break;
-        case 'GUARD_START': audio?.playMove({ archetype: 'PROTECT_COUNTER', element: 'light' }); break;
-        case 'GUARD_BLOCK': audio?.playImpact({ guarded: true }); break;
-        case 'GUARD_PARRY': audio?.playImpact({ parry: true }); break;
-        case 'GUARD_BROKEN': audio?.playImpact({ guardBreak: true }); break;
+        case 'RELAY_SWITCH': releaseInputs(); buildHud(); if (!relayFilmed()) fightSound(event, () => audio?.play('capture')); toast(t('relay.switched'), { x: event.x, y: event.y - 70, tone: 'good', key: 'relay-switch' }); break;
+        case 'RELAY_TAG_BURST': if (!relayFilmed()) fightSound(event, () => audio?.playMove({ archetype: 'SHOCKWAVE_RING', element: 'light' })); break;
+        case 'GUARD_START': fightSound(event, () => audio?.playMove({ archetype: 'PROTECT_COUNTER', element: 'light' })); break;
+        case 'GUARD_BLOCK': fightSound(event, () => audio?.playImpact({ guarded: true })); break;
+        case 'GUARD_PARRY': fightSound(event, () => audio?.playImpact({ parry: true })); break;
+        case 'GUARD_BROKEN': fightSound(event, () => audio?.playImpact({ guardBreak: true })); break;
         case 'STAT_BUFF': if (!ownSound(event.moveId)) audio?.playMove({ archetype: 'SELF_BUFF', element: 'light' }); break;
         case 'TACTICAL_HEAL': if (!ownSound(event.moveId)) audio?.playMove({ archetype: 'RECOVERY_SUPPORT', element: 'nature' }); break;
         case 'SUPPORT_HEAL': if (event.amount > 0 && !ownSound(event.moveId)) audio?.playMove({ archetype: 'RECOVERY_SUPPORT', element: 'nature' }); break;
         case 'TACTICAL_REFUSED':
-          audio?.play('refused');
+          fightSound(event, () => audio?.play('refused'));
           buttonFlag('tactical', t(event.reason === 'ENERGY' ? 'btn.noTp' : event.reason === 'SPENT' ? 'btn.spent' : 'btn.cooling'), { shake: true });
           if (event.reason === 'ENERGY') flashTp();
           break;
         case 'ZONE_TRANSFORM':
-          audio?.play('combo');
+          fightSound(event, () => audio?.play('combo'));
           tactical(t(`react.${event.kind}`), { tone: 'chain', key: `combo-${event.kind}` });
           break;
-        case 'WALL_SHATTER': audio?.play('shatter'); break;
+        case 'WALL_SHATTER': fightSound(event, () => audio?.play('shatter')); break;
         case 'WALL_REACT':
-          audio?.play(event.kind === 'CONDUCT' ? 'shockArc' : event.kind === 'WOOD_BURN' ? 'igniteBoom' : 'combo');
+          fightSound(event, () => audio?.play(event.kind === 'CONDUCT' ? 'shockArc' : event.kind === 'WOOD_BURN' ? 'igniteBoom' : 'combo'));
           tactical(t(`react.${event.kind}`), { tone: 'chain', key: `wall-${event.kind}` });
           break;
         case 'SURFACE_REACT':
-          audio?.play(event.kind === 'POISON_IGNITE' || event.kind === 'WILDFIRE_IGNITE' ? 'igniteBoom'
+          fightSound(event, () => audio?.play(event.kind === 'POISON_IGNITE' || event.kind === 'WILDFIRE_IGNITE' ? 'igniteBoom'
             : event.kind === 'WATER_FREEZE' || event.kind === 'TOXIC_FROST' ? 'freezeSnap'
-              : event.kind === 'WATER_ELECTRIFY' ? 'shockArc' : 'combo');
+              : event.kind === 'WATER_ELECTRIFY' ? 'shockArc' : 'combo'));
           tactical(t(`react.${event.kind}`), { tone: 'chain', key: `surf-${event.kind}` });
           break;
         case 'STATUS_REACT':
-          audio?.play(event.kind === 'TOXIC_BLAST' ? 'igniteBoom'
+          fightSound(event, () => audio?.play(event.kind === 'TOXIC_BLAST' ? 'igniteBoom'
             : event.kind === 'FLASH_FREEZE' || event.kind === 'SHATTER_CRIT' ? 'freezeSnap'
-              : event.kind === 'ELECTRO_CHARGE' ? 'shockArc' : 'combo');
+              : event.kind === 'ELECTRO_CHARGE' ? 'shockArc' : 'combo'));
           break;
-        case 'PARALYZE_TWITCH': audio?.play('paralyze'); break;
+        case 'PARALYZE_TWITCH': fightSound(event, () => audio?.play('paralyze')); break;
         case 'STATUS':
-          if (event.status === 'SLEEP') audio?.play('sleep');
-          else if (event.status === 'POISON') audio?.play('poison');
-          else if (event.status === 'PARALYZE') audio?.play('paralyze');
-          else if (event.status === 'ROOT' || event.status === 'FREEZE') audio?.play('freezeSnap', { pan: panOf(event.x) });
-          else if (event.status === 'BURN' && !event.refresh) audio?.play('burn', { pan: panOf(event.x) });
-          else if (event.status === 'SLOW' && !event.refresh) audio?.play('slow', { pan: panOf(event.x) });
+          // A burn or a slow that only lasts longer now was heard when it began.
+          if (event.refresh && (event.status === 'BURN' || event.status === 'SLOW')) break;
+          fightSound(event, () => {
+            if (event.status === 'SLEEP') audio?.play('sleep');
+            else if (event.status === 'POISON') audio?.play('poison');
+            else if (event.status === 'PARALYZE') audio?.play('paralyze');
+            else if (event.status === 'ROOT' || event.status === 'FREEZE') audio?.play('freezeSnap', { pan: panOf(event.x) });
+            else if (event.status === 'BURN') audio?.play('burn', { pan: panOf(event.x) });
+            else if (event.status === 'SLOW') audio?.play('slow', { pan: panOf(event.x) });
+          });
           break;
         case 'COUNTER_UP': if (!ownSupport()) audio?.playMove({ archetype: 'PROTECT_COUNTER', element: 'metal' }); break;
-        case 'COUNTER_RIPOSTE': audio?.playImpact({ amount: 34, clash: false }); audio?.playMove({ archetype: 'SHADOW_BACKSTAB', element: 'metal', phase: 'hit' }); break;
+        case 'COUNTER_RIPOSTE': fightSound(event, () => { audio?.playImpact({ amount: 34, clash: false }); audio?.playMove({ archetype: 'SHADOW_BACKSTAB', element: 'metal', phase: 'hit' }); }); break;
         case 'FLURRY_HIT': if (!ownSound(event.moveId)) audio?.playMove({ archetype: 'FLURRY_COMBO', element: moveAudioSpec(event.moveId, event.side).element, step: event.hitIndex ?? 0 }); break;
         case 'BACKSTAB_VANISH': audio?.playMove({ archetype: 'SHADOW_BACKSTAB', element: 'dark', phase: 'vanish' }); break;
         case 'BACKSTAB_HIT': audio?.playMove({ archetype: 'SHADOW_BACKSTAB', element: 'dark', phase: 'hit' }); break;
@@ -1895,11 +1902,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           }
           break;
         }
-        case 'CLASH': audio?.playImpact({ clash: true }); break;
+        case 'CLASH': fightSound(event, () => audio?.playImpact({ clash: true })); break;
         case 'WEATHER_START': if (!ownSupport()) audio?.playMove({ archetype: 'VORTEX_PULL', element: event.kind === 'SUN' ? 'fire' : event.kind === 'RAIN' ? 'water' : event.kind === 'HAIL' ? 'ice' : 'earth' }); break;
         case 'DECOY_SPAWN': if (!ownSupport()) audio?.playMove({ archetype: 'TELEKINESIS_SLAM', element: 'light', phase: 'cage' }); break;
-        case 'DECOY_BREAK': audio?.playImpact({ guardBreak: true }); break;
-        case 'SUDDEN_DEATH': audio?.play('warn'); banner(t('relay.suddenDeathShort'), 'warn', 2000); break;
+        case 'DECOY_BREAK': fightSound(event, () => audio?.playImpact({ guardBreak: true })); break;
+        case 'SUDDEN_DEATH': fightSound(event, () => audio?.play('warn')); banner(t('relay.suddenDeathShort'), 'warn', 2000); break;
         // STAGE_MECHANICS_20261215: the stage's rule is named as the fight opens; a patch or thorn row that grows back is heard.
         case 'BOSS_BEAT':
           if(lamp && event.beat==='LOCK') {
@@ -1948,16 +1955,18 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             if (event.kind === 'PATCHES') audio?.playMove({ archetype: 'GROUND_SPIKES', element: event.id === 'MUD' ? 'earth' : 'nature' });
             else if (event.kind === 'ENTRY_HAZARD') audio?.playMove({ archetype: 'GROUND_SPIKES', element: 'nature', step: 1 });
             else if (event.kind === 'ZONE_PACE') audio?.playMove({ archetype: 'RECOVERY_SUPPORT', element: 'nature' });
-            else if (event.kind === 'DAMAGE_RAMP') audio?.play('warn');
+            else if (event.kind === 'DAMAGE_RAMP') fightSound(event, () => audio?.play('warn'));
           } else if (event.phase === 'REGROW') audio?.playMove({ archetype: 'GROUND_SPIKES', element: event.patch === 'MUD_PATCH' ? 'earth' : 'nature', step: 2 });
           break;
-        case 'RELAY_CHOOSE': audio?.play('warn'); banner(t('relay.choose', { seconds: event.seconds ?? 3 }), 'warn', 2400); break;
+        case 'RELAY_CHOOSE': fightSound(event, () => audio?.play('warn')); banner(t('relay.choose', { seconds: event.seconds ?? 3 }), 'warn', 2400); break;
         case 'TRAINER_CALLOUT': if (relayTrial && event.ultimate) break; tactical(t('relay.callout', { move: moveName(event.moveId) }), { tone: 'good', key: `callout-${event.moveId}`, ms: 1300 }); break;
-        case 'RELAY_PERFECT_SWITCH': audio?.play('perfect'); toast(t('relay.perfectSwitch'), { x: event.x, y: event.y - 84, tone: 'crit', key: 'perfect-switch', gap: 400 }); break;
-        case 'TRI_LINK_RUSH': audio?.play('roar'); banner(t('relay.triLink'), 'good', 1800); break;
-        case 'SUPER_CORE_WARNING': audio?.play('warn'); tactical(t('arena.SUPER_CORE.warn'), { tone: 'warn', ms: 2400 }); break;
-        case 'SUPER_CORE_ACTIVE': audio?.play('level'); tactical(t('arena.SUPER_CORE.active'), { tone: 'good', ms: 2400 }); break;
-        case 'RIVAL_KO': if(!lamp) audio?.play('kill'); break;
+        case 'RELAY_PERFECT_SWITCH': fightSound(event, () => audio?.play('perfect')); toast(t('relay.perfectSwitch'), { x: event.x, y: event.y - 84, tone: 'crit', key: 'perfect-switch', gap: 400 }); break;
+        case 'TRI_LINK_RUSH': fightSound(event, () => audio?.play('roar')); banner(t('relay.triLink'), 'good', 1800); break;
+        case 'SUPER_CORE_WARNING': fightSound(event, () => audio?.play('warn')); tactical(t('arena.SUPER_CORE.warn'), { tone: 'warn', ms: 2400 }); break;
+        case 'SUPER_CORE_ACTIVE': fightSound(event, () => audio?.play('level')); tactical(t('arena.SUPER_CORE.active'), { tone: 'good', ms: 2400 }); break;
+        case 'RIVAL_KO': if(!lamp) fightSound(event, () => audio?.play('kill')); break;
+        // The player's own partner falls: only the 3v3 set has a sound for it.
+        case 'PLAYER_DOWN': fightSound(event, () => {}); break;
         case 'RELAY_INTRO': {
           if (bossStage) {
             bossLandingPlayed=skipBeat=sweepTold=rageCued=voiceHeld=lockSettled=false; lastWick=0; bossRestCuePhase=0;
@@ -1975,22 +1984,22 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         }
         // 3v3 trial move chains: the count over the caster, numbers first.
         case 'CHAIN': toast(t('fct.chain', { count: event.count }), { x: event.x, y: event.y - 96, tone: event.side === 'player' ? 'crit' : 'warn', key: `chain-${event.side}`, gap: 120 });
-          audio?.playImpact?.({ amount: 18 + 6 * (event.count ?? 2), effectiveness: 'super', element: null, pan: 0 }); break;
-        case 'RELAY_RIVAL': audio?.play('warn'); tactical(t('relay.rival'), { tone: 'warn', key: 'relay-rival' }); rivalTemper(); break;
+          fightSound(event, () => audio?.playImpact?.({ amount: 18 + 6 * (event.count ?? 2), effectiveness: 'super', element: null, pan: 0 })); break;
+        case 'RELAY_RIVAL': fightSound(event, () => audio?.play('warn')); tactical(t('relay.rival'), { tone: 'warn', key: 'relay-rival' }); rivalTemper(); break;
         // A rival swapping mid-fight names the incoming temper too (ARENA_PERSONALITY_20261201).
         case 'RELAY_RIVAL_SWITCH': rivalTemper(); break;
         // Awakening raising (2026-11-02): a full gauge waits for the player's call.
-        case 'BURST_READY': if (event.side === 'player') { audio?.play('pickup'); tactical(t('relay.burst.readyCall'), { tone: 'good', key: 'burst-ready' }); } break;
+        case 'BURST_READY': if (event.side === 'player') { fightSound(event, () => audio?.play('pickup')); tactical(t('relay.burst.readyCall'), { tone: 'good', key: 'burst-ready' }); } break;
         // Burst evolution (2026-11-02): the call-out names the form.
-        case 'BURST': audio?.play(event.side === 'player' ? 'pickup' : 'warn'); if (event.side === 'player' && gameMode === 'RELAY') { releaseInputs(); buildHud(); }
+        case 'BURST': fightSound(event, () => audio?.play(event.side === 'player' ? 'pickup' : 'warn')); if (event.side === 'player' && gameMode === 'RELAY') { releaseInputs(); buildHud(); }
           if (!sim.getState().relay?.performance) banner(t(`relay.burst.${event.side}`, { name: speciesName(event.form) }), event.side === 'player' ? 'good' : 'warn', 1600); break;
         // The form's kit leaves with it.
         case 'BURST_END': if (event.side === 'player' && gameMode === 'RELAY') { releaseInputs(); buildHud(); } break;
         // Stage three arena zones and cover (2026-10-28).
-        case 'ARENA_WARNING': audio?.play('warn'); if (sim.grid.map.basaltPilot) break; tactical(t(`arena.${event.kind}.warn`), { tone: 'warn', ms: 2400 }); break;
+        case 'ARENA_WARNING': fightSound(event, () => audio?.play('warn')); if (sim.grid.map.basaltPilot) break; tactical(t(`arena.${event.kind}.warn`), { tone: 'warn', ms: 2400 }); break;
         case 'ARENA_ACTIVE': if (sim.grid.map.basaltPilot) break; tactical(t(`arena.${event.kind}.active`), { tone: 'good' }); break;
         case 'ARENA_CLAIM':
-          audio?.play('pickup');
+          fightSound(event, () => audio?.play('pickup'));
           // A cooldown cut belongs on the buttons it shortens, not beside the partner.
           if (event.kind === 'ECHO' && event.team === 0) { for (const slot of [0, 1, 2]) buttonFlag(slot, t('fct.cooldown', { amount: event.amount }), { tone: 'good' }); break; }
           toast(t(`arena.${event.kind}.claim`, { amount: event.amount }), { x: event.x, y: event.y - 60, tone: event.team === 0 ? 'good' : 'warn', key: `arena-claim-${event.team}` }); break;
@@ -2020,19 +2029,19 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           else audio?.play("hurt");
           if (!bossStage) flashVignette();
           break;
-        case "DASH": audio?.play("dash"); break;
-        case "PERFECT_DODGE": audio?.play("perfect"); if (!bossStage) toast(t("fct.perfect"), { x: event.x, y: event.y - 64, tone: "dodge", key: "perfect", gap: 600 }); break;
+        case "DASH": fightSound(event, () => audio?.play("dash")); break;
+        case "PERFECT_DODGE": fightSound(event, () => audio?.play("perfect")); if (!bossStage) toast(t("fct.perfect"), { x: event.x, y: event.y - 64, tone: "dodge", key: "perfect", gap: 600 }); break;
         case "ELEMENT_CHAIN": tactical(t(`toast.chain.${event.kind}`), { tone: "chain", key: `chain-${event.kind}` }); break;
-        case "FIRE_IGNITE": if (event.source !== "SPREAD") audio?.play("ignite"); break;
-        case "FIRE_OUT": audio?.play("splash"); break;
+        case "FIRE_IGNITE": if (event.source !== "SPREAD") fightSound(event, () => audio?.play("ignite")); break;
+        case "FIRE_OUT": fightSound(event, () => audio?.play("splash")); break;
         case "ICE_FORM": if (event.source === "POD") audio?.play("burst"); break;
         case "ICE_CRACK_WARN": {
-          audio?.play("crack");
+          fightSound(event, () => audio?.play("crack"));
           const state = sim.getState();
           if (Math.hypot(state.player.x - event.x, state.player.y - event.y) < 260) tactical(t("toast.iceWarn"), { tone: "warn", key: "ice" });
           break;
         }
-        case "FELL_IN_WATER": audio?.play("splash"); toast(t("toast.fall"), { x: event.x, y: event.y - 60, tone: "warn", key: "fall", gap: 1500 }); break;
+        case "FELL_IN_WATER": fightSound(event, () => audio?.play("splash")); toast(t("toast.fall"), { x: event.x, y: event.y - 60, tone: "warn", key: "fall", gap: 1500 }); break;
         case "RECOVERED": audio?.play("ui"); break;
         case "SURGE": audio?.play("surge"); break;
         case "SURGE_REFUSED": if (event.reason === "COOLDOWN") buttonFlag("surge", t("btn.cooling"), { shake: true }); break;
@@ -2049,10 +2058,10 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "BEACON_PROGRESS": audio?.play("pickup"); break;
         case "BOSS_SHIELD_DOWN": tactical(t("toast.shieldDown"), { tone: "good" }); break;
         case "LEVEL_UP": audio?.play("level"); break;
-        case "PICKUP": audio?.play("pickup"); break;
-        case "ENERGY_ORB_PICKUP": audio?.play("pickup"); break;
-        case "CHEER": audio?.play("cheer"); tactical(t("hud.cheer"), { tone: "good", key: "cheer" }); break;
-        case "CROWD": if (event.source !== "BOSS_DOWN") audio?.play("cheer"); break;
+        case "PICKUP": fightSound(event, () => audio?.play("pickup")); break;
+        case "ENERGY_ORB_PICKUP": fightSound(event, () => audio?.play("pickup")); break;
+        case "CHEER": fightSound(event, () => audio?.play("cheer")); tactical(t("hud.cheer"), { tone: "good", key: "cheer" }); break;
+        case "CROWD": if (event.source !== "BOSS_DOWN") fightSound(event, () => audio?.play("cheer")); break;
         case "PHASE_WARNING":
           if (gameMode === "TOURNAMENT") break;
           audio?.play("warn");
@@ -2073,22 +2082,22 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "STORM_HIT": tactical(t("survival.outside"), { tone: "warn", key: "storm-hit", ms: 900 }); break;
         case "SURVIVAL_WIN": audio?.play("burst"); banner(t("survival.win"), "good", 2000); break;
         case "BOSS_ENRAGE": audio?.play("roar"); tactical(t("toast.bossEnrage"), { tone: "boss" }); break;
-        case "SLAM": audio?.play("slam"); break;
-        case "WALL_SLAM": audio?.play("slam"); toast(t(event.target === "rival" ? "fct.wallSlamRival" : "fct.wallSlam"), { x: event.x, y: event.y - 60, tone: event.target === "rival" ? "crit" : "warn", key: `slam-${event.target}`, gap: 800 }); break;
+        case "SLAM": fightSound(event, () => audio?.play("slam")); break;
+        case "WALL_SLAM": fightSound(event, () => audio?.play("slam")); toast(t(event.target === "rival" ? "fct.wallSlamRival" : "fct.wallSlam"), { x: event.x, y: event.y - 60, tone: event.target === "rival" ? "crit" : "warn", key: `slam-${event.target}`, gap: 800 }); break;
         case "BOSS_DOWN": audio?.play("burst"); break;
         case "PLAYER_RESPAWN": tactical(t("toast.respawn"), { tone: "good" }); break;
         case "ROUND_INTRO": {
           const final = event.round === event.rounds - 1;
-          if(!lamp && !oath) audio?.play("warn");
+          if(!lamp && !oath) fightSound(event, () => audio?.play("warn"));
           banner(t(final ? "round.final" : "round.intro", { round: event.round + 1, name: rivalName(event.rivalId) }), final ? "boss" : "phase", DATA_ARENA_TOURNAMENT.introSeconds * 1000 - 300);
           music?.setScene(selectDataArenaMusic(gameMode === "RELAY" ? "TOURNAMENT" : gameMode, campaign?.mechanic), `arena:${matchId}`);
           break;
         }
-        case "ROUND_START": if(!lamp && !oath) audio?.play("roar"); if (!bossStage) banner(t("round.fight"), "good", 900); break;
+        case "ROUND_START": if(!lamp && !oath) fightSound(event, () => audio?.play("roar")); if (!bossStage) banner(t("round.fight"), "good", 900); break;
         case "ROUND_WON": audio?.play("capture"); banner(t(event.reason === "TIME" ? "round.wonTime" : "round.won"), "good", 2000); break;
         case "ROUND_LOST": audio?.play("slam"); banner(t(event.reason === "TIME" ? "round.lostTime" : "round.lost"), "boss", 2000); break;
         case "CAST_REFUSED": {
-          if (event.reason !== "BUSY") audio?.play("refused");
+          if (event.reason !== "BUSY") fightSound(event, () => audio?.play("refused"));
           const slot = Number.isInteger(event.slot) ? event.slot : "ult";
           if (event.reason === "ENERGY") { buttonFlag(slot, t("btn.noTp"), { shake: true }); flashTp(); }
           else if (event.reason === "COOLDOWN") buttonFlag(slot, t("btn.cooling"), { shake: true });
@@ -2097,7 +2106,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           else if (event.reason === "ULT_NOT_READY") { buttonFlag("ult", t(gameMode === "RELAY" ? "btn.noTp" : "btn.charging"), { shake: true }); if (gameMode === "RELAY") flashTp(); }
           break;
         }
-        case "ULT_READY": audio?.play("level"); buttonFlag("ult", t("btn.ready"), { tone: "good" }); break;
+        case "ULT_READY": fightSound(event, () => audio?.play("level")); buttonFlag("ult", t("btn.ready"), { tone: "good" }); break;
         case "CAST":
           if (gameMode === "RELAY" && event.moveId) {
             if (audio?.moves?.cast({ ...voiceOf(event), windup: event.windup })) break;
@@ -2120,7 +2129,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         case "ULT_CAST": {
           const spec = moveAudioSpec(event.moveId, event.team);
           const p = panOf(event.x);
-          audio?.play("ultimate", { pan: p });
+          fightSound(event, () => audio?.play("ultimate", { pan: p }));
           if (gameMode === "RELAY" && audio?.moves?.cast({ ...voiceOf(event), windup: ultimateLead(event) })) { /* its own wind-up */ }
           else if (event.performance) audio?.playWindup?.({ ...spec, duration: event.windup, pan: p });
           else audio?.playMove({ ...spec, phase: "release", ultimate: true, pan: p });
@@ -2145,7 +2154,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
             audio?.playMove({ archetype: event.type === "ZONE_BURST" ? "METEOR_RAIN" : spec.archetype, element: spec.element, moveId: spec.moveId, phase: "burst", pan: panOf(event.x) });
           } else audio?.play("burst", { pan: panOf(event.x) });
           break;
-        case "CANCEL": if (event.rule === "BARRIER_BLOCKS_SHOT") { audio?.playImpact({ guarded: true, pan: panOf(event.x) }); toast(t("fct.blocked"), { x: event.x, y: event.y - 40, tone: "good", key: "blocked", gap: 1200 }); } break;
+        case "CANCEL": if (event.rule === "BARRIER_BLOCKS_SHOT") { fightSound({ ...event, type: "GUARD_BLOCK" }, () => audio?.playImpact({ guarded: true, pan: panOf(event.x) })); toast(t("fct.blocked"), { x: event.x, y: event.y - 40, tone: "good", key: "blocked", gap: 1200 }); } break;
         case "RIVAL_HIT": {
           if(bossStage) {
             const strike = () => playMoveBlow(audio, event, { pan: panOf(event.x), beam: beamLeft(event), owner: relayAudio?.owners.get(event) }) || audio?.playBossStroke?.({ move:event.contact?.moveId ?? 'partner', pan:panOf(event.x) });
@@ -2479,7 +2488,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       try { return instanceId && typeof gradeOf === 'function' ? gradeOf(instanceId) ?? null : null; } catch { return null; } };
     scene = mountDataArenaScene({ stage, sim, cast, bundles, quality, reducedMotion, shake, partnerId, environment, interactionArt, effectArt, gradeOf: partnerGradeOf, starOf:id=>{const entry=entryOf(gameMode,id)??entryOf('RELAY',id);return entry?.instanceId?starOf?.(entry.instanceId):1;}, landscapeRelay: gameMode === "RELAY",
       // Burst shell beats and send-in films play their own sounds (the screen's `audio` may be replaced between matches).
-      sound: { cue: (name, opts) => audio?.play?.(name, opts), move: spec => audio?.playMove?.(spec) } });
+      sound: {
+        cue: (name, opts) => { const older = () => audio?.play?.(name, opts); if (audio?.fight?.play(sceneSoundOf(name), { pan: opts?.pan, fallback: older }) !== true) older(); },
+        // The shockwave of a tag-in belongs to the landing that has just sounded.
+        move: spec => { const older = () => audio?.playMove?.(spec); if (audio?.fight?.play('landin', { fallback: older }) !== true) older(); }
+      } });
     scene.setSpectator?.(spectatorMode);
     root.dataset.quality = quality;
     stage.setResolutionCap(quality === "low" ? 1 : Math.min(2, resolutionCap));
@@ -2525,6 +2538,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       for(const node of [hud,touch,performanceStrip]) node.style.visibility='';
     }
     audio?.moves?.stop();
+    audio?.fight?.stop();
     if (!keepAudio || bossStage) { resources.push(audio); audio = null; }
     if (!keepEffects) { resources.push(effectArt); effectArt = null; }
     if (!keepCast) { resources.push(...bundles.values()); bundles.clear(); bundleScope = null; }
@@ -2756,9 +2770,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     owner.signal.throwIfAborted();
     root.dataset.seed = String(matchSeed);
     root.dataset.mode = gameMode;
-    audio ??= createDataArenaAudio({ bus: audioBus, bossStage });
+    // The 3v3 sounds belong to that mode: another mode chosen on this screen gets a mix of its own.
+    if (audio?.moves && Boolean(audio.fight) !== (gameMode === "RELAY")) { audio.dispose(); audio = null; }
+    audio ??= createDataArenaAudio({ bus: audioBus, bossStage, relay: gameMode === "RELAY" });
     // The fielded partners' move sounds load behind the start; a blow whose file is not here yet keeps the engine's voice.
-    if (gameMode === "RELAY") audio.moves?.primeField(sim.getState());
+    if (gameMode === "RELAY") { audio.moves?.primeField(sim.getState()); void audio.fight?.prime(); }
     mountScene();
     result = null;
     paused = false;
