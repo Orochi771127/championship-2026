@@ -1,3 +1,4 @@
+import { createPageMotion } from "./ui/pageMotion.js";
 import { withGameIcon } from "../presentation/uiIconArt.js";
 import { formatList } from "../text/locale.js";
 import {supplementArt} from "../presentation/shopGoodsUiArt.js";
@@ -783,7 +784,10 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
     const chip = element("button", "cm-vs2-database__chip");
     chip.type = "button";
     chip.dataset.stage = option.value;
-    chip.textContent = option.textContent;
+    // "Awakened / second": two short lines on an upright ribbon, so the dot between them can be left out there.
+    const label = element("span"), [name, step] = option.textContent.split("・");
+    label.append(element("b", "", name), ...(step ? [element("i", "", "・"), element("b", "", step)] : []));
+    chip.append(label);
     chip.setAttribute("aria-pressed", String(option.value === ""));
     chip.addEventListener("click", () => { stageFilter.value = option.value; applyStage(); });
     stageChips.append(chip);
@@ -793,6 +797,7 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
   const detail = element("div", "cm-vs2-database__detail");
   detail.hidden = true;
   catalogPane.append(filterLabel, stageChips, list);
+  catalogPane.dataset.stage = "";
   const sheet = element("div", "cm-vs2-database__sheet");
   sheet.hidden = true;
   const sheetScrim = element("div", "cm-vs2-database__sheet-scrim");
@@ -814,6 +819,7 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
   shell.append(header, body, footer);
   root.append(shell);
 
+  const pageMotion = typeof createPageMotion === 'function' ? createPageMotion() : null;
   let listScroll = null;
   let lastOpened = null;
   let paintedRows = null;
@@ -868,7 +874,12 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
   sheetScrim.addEventListener("click", () => back.click());
   stageFilter.addEventListener('change', () => applyStage());
   function applyStage() {
-    for (const chip of stageChips.children) chip.setAttribute("aria-pressed", String(chip.dataset.stage === stageFilter.value));
+    for (const chip of stageChips.children) {
+      const on = chip.dataset.stage === stageFilter.value;
+      chip.setAttribute("aria-pressed", String(on));
+      if (on) chip.scrollIntoView?.({ block: "nearest", inline: "center", behavior: pageMotion?.reduced ? "auto" : "smooth" });
+    }
+    catalogPane.dataset.stage = stageFilter.value;
     detailSwipe.reset();
     activeStage = stageFilter.value === '' ? null : stageFilter.value === 'ART' ? 'ART' : Number(stageFilter.value);
     listScroll = null;
@@ -881,6 +892,7 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
       source.intents.selectDatabaseSpecies(null);
     }
     paint(source.getFrame());
+    pageMotion?.leaf(list.children);
   }
   const stopBackKeys = bindBrowseBack(root, back);
   function openRow(row, fromList = false) {
@@ -1424,6 +1436,12 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
   const resize = () => paint(source.getFrame());
   globalThis.addEventListener?.('resize', resize);
 
+  // The book opens: its bookmarks come up, the first cards are dealt.
+  if (pageMotion && !pageMotion.reduced) {
+    pageMotion.sweep(root); pageMotion.title(copy);
+    pageMotion.sprout(stageChips.children, { delay: 180 });
+    if (!detail.childElementCount || detail.hidden) pageMotion.leaf(list.children);
+  }
   return Object.freeze({
     render: paint,
     relabel() { paint(source.getFrame()); },
@@ -1433,6 +1451,7 @@ export function createDatabaseView({ root, source, isWideLayout = () => isDeskto
       clearConditionState();
       releasePortraits();
       showcase?.dispose();
+      pageMotion?.dispose();
       stopBackKeys();
       globalThis.removeEventListener?.('resize', resize);
       root.replaceChildren();

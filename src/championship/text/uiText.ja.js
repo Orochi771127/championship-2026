@@ -303,7 +303,7 @@ export const UI_COPY_JA = Object.freeze({
   "BLOODLINE_PERK_supernova": "星核：バーストがより強力",
   "DEX_IMAGE_MISSING": "画像準備中",
   "DEX_STAGE": "成長段階",
-  "DEX_ALL": "すべての段階",
+  "DEX_ALL": "すべて",
   "DEX_EGG_INDEX": "タマゴからふ化するパートナーの一覧です（図鑑の完成度には含まれません）。",
   "DIAGNOSTIC_TITLE": "システム診断",
   "DIAGNOSTIC_DOWNLOAD": "診断記録をダウンロード",

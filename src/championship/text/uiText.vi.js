@@ -303,7 +303,7 @@ export const UI_COPY_VI = Object.freeze({
   "BLOODLINE_PERK_supernova": "Siêu Tân Tinh: bùng nổ mạnh hơn",
   "DEX_IMAGE_MISSING": "Chưa có hình ảnh",
   "DEX_STAGE": "Giai đoạn phát triển",
-  "DEX_ALL": "Tất cả giai đoạn",
+  "DEX_ALL": "Tất cả",
   "DEX_EGG_INDEX": "Danh mục trứng ấp (không tính vào độ hoàn thành Bách khoa).",
   "DIAGNOSTIC_TITLE": "Chẩn đoán hệ thống",
   "DIAGNOSTIC_DOWNLOAD": "Tải nhật ký chẩn đoán",

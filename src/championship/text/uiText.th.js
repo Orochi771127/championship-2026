@@ -303,7 +303,7 @@ export const UI_COPY_TH = Object.freeze({
   "BLOODLINE_PERK_supernova": "ซูเปอร์โนวา: เบิร์สต์แรงขึ้น",
   "DEX_IMAGE_MISSING": "ยังไม่มีภาพ",
   "DEX_STAGE": "ขั้นการเติบโต",
-  "DEX_ALL": "ทุกขั้น",
+  "DEX_ALL": "ทั้งหมด",
   "DEX_EGG_INDEX": "รายชื่อตัวที่ฟักจากไข่ได้ (ไม่นับในความคืบหน้าสมุดภาพ)",
   "DIAGNOSTIC_TITLE": "ตรวจสอบระบบ",
   "DIAGNOSTIC_DOWNLOAD": "ดาวน์โหลดบันทึกระบบ",

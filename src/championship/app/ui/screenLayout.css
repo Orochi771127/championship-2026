@@ -2490,14 +2490,42 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
 :root[data-theme="arcade"] body .cm-schedule-root .cm-schedule-fixture[data-registered="true"]:not([data-won="true"]) { border-left-width: 8px; border-left-color: #ff9f1c; }
 
 /* -- 5) Encyclopedia: readable stage tabs, cartridge cards, a compact detail. -- */
+/* The stages are bookmarks that stand out of the top of the page (Owner 2026-12-24). Colour (Owner, same day: eight
+   colours were too busy): the ribbons are one calm run between two neighbours of the page's own background, with
+   light words; only the chosen one and the page's edge are gold, the complement of the purple stage. */
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen][data-screen="DATABASE"][data-database-layout="ARCADE_GRID_R1"] .cm-vs2-database__catalog { gap: 0; --mark-from: #5f489c; --mark-to: #1f6771; }
+:root[data-theme="arcade"][data-theme-tone="cyber"] body .cm-vs2-root[data-screen][data-screen="DATABASE"][data-database-layout="ARCADE_GRID_R1"] .cm-vs2-database__catalog { --mark-from: #1d5f6c; --mark-to: #2b4a86; }
+:root[data-theme="arcade"][data-theme-tone="breeze"] body .cm-vs2-root[data-screen][data-screen="DATABASE"][data-database-layout="ARCADE_GRID_R1"] .cm-vs2-database__catalog { --mark-from: #2a5aa6; --mark-to: #186a75; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip { --step: 0%; --mark: color-mix(in oklab, var(--mark-to) var(--step), var(--mark-from)); }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[data-stage="0"] { --step: 14%; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[data-stage="1"] { --step: 29%; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[data-stage="2"] { --step: 43%; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[data-stage="3"] { --step: 57%; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[data-stage="4"] { --step: 71%; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[data-stage="5"] { --step: 86%; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[data-stage="6"] { --step: 100%; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chips { flex-wrap: nowrap; align-items: flex-end; gap: 4px; margin: 0; padding: 0 12px; overflow: auto hidden; scrollbar-width: none; }
 :root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip {
-  border: 3px solid var(--ax-ink);
-  background: #2b3350;
-  color: #fff;
-  font-weight: 900;
-  box-shadow: 0 4px 0 var(--ax-ink);
+  position: relative; isolation: isolate; flex: 0 0 auto; min-width: 44px; min-height: 44px; margin: 0; padding: 19px 11px 5px; font-size: calc(13px * var(--text-scale-hud, 1));
+  border: 0; border-radius: 0; background: none; box-shadow: none; color: #fffaf0; line-height: 1.15;
+  transition: padding var(--ax-t-hover) var(--ax-spring), margin var(--ax-t-hover) var(--ax-spring);
 }
-:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[aria-pressed="true"] { background: var(--ax-yellow); color: var(--ax-ink); }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip > span > * { font: inherit; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip::before, :root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip::after { content: ""; position: absolute; z-index: -1; inset: var(--rise, 10px) 0 0; background: var(--ax-ink); clip-path: polygon(0 0, 50% 7px, 100% 0, 100% 100%, 0 100%); }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip::after { inset: calc(var(--rise, 10px) + 4px) 3px 0; background: linear-gradient(rgba(255, 255, 255, 0.1), transparent 45%) var(--mark); }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[aria-pressed="true"] { --mark: var(--ax-yellow); color: var(--ax-ink); --rise: 0px; padding-block: 13px 11px; background: none; box-shadow: none; font-size: calc(14px * var(--text-scale-hud, 1)); }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip:active { transform: translateY(3px); box-shadow: none; }
+:root[data-theme="arcade"] body .cm-vs2-root[data-screen][data-screen="DATABASE"][data-database-layout="ARCADE_GRID_R1"] .cm-vs2-database .cm-vs2-shop__list { padding: 14px 8px 18px; border: 3px solid var(--ax-ink); border-top: 0; border-radius: 0 0 14px 14px; background: linear-gradient(var(--ax-ink) 3px, var(--ax-yellow) 3px 9px, var(--ax-ink) 9px 11px, transparent 11px) local, var(--ax-paper-2); }
+/* A narrow screen in Chinese or Japanese: the words run down the ribbon, so all eight are in sight at once. */
+@media (max-width: 600px) and (orientation: portrait) {
+  :root[data-theme="arcade"] body:is(:lang(zh), :lang(ja)) .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chips { gap: 0; padding: 0 2px; }
+  :root[data-theme="arcade"] body:is(:lang(zh), :lang(ja)) .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip {
+    display: grid; place-items: center; flex: 1 0 42px; min-width: 42px; height: calc(24px + 40px * var(--text-scale-hud, 1)); padding: 18px 0 3px; font-size: calc(12px * var(--text-scale-hud, 1)); }
+  :root[data-theme="arcade"] body:is(:lang(zh), :lang(ja)) .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip > span { writing-mode: vertical-rl; line-height: 1.1; white-space: nowrap; }
+  :root[data-theme="arcade"] body:is(:lang(zh), :lang(ja)) .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip > span > b { display: block; }
+  :root[data-theme="arcade"] body:is(:lang(zh), :lang(ja)) .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip > span > i { display: none; }
+  :root[data-theme="arcade"] body:is(:lang(zh), :lang(ja)) .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__chip[aria-pressed="true"] { padding-block: 11px 7px; font-size: calc(13px * var(--text-scale-hud, 1)); }
+}
 /* An open record no longer greys the tabs out: a light veil, no dot screen. */
 :root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__sheet-scrim { background: rgba(14, 16, 26, 0.22); }
 :root[data-theme="arcade"] body .cm-vs2-root[data-screen="DATABASE"] .cm-vs2-database__row {

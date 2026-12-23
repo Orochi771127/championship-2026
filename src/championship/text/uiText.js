@@ -308,7 +308,7 @@ export const UI_COPY = Object.freeze({
   "BLOODLINE_PERK_supernova": "星核：爆裂威力更強",
   "DEX_IMAGE_MISSING": "圖像暫缺",
   "DEX_STAGE": "成長階段",
-  "DEX_ALL": "全部階段",
+  "DEX_ALL": "全部",
   "DEX_EGG_INDEX": "培育蛋孵化名錄（不計入常規圖鑑完成度）。",
   "DIAGNOSTIC_TITLE": "系統診斷",
   "DIAGNOSTIC_DOWNLOAD": "匯出診斷紀錄",

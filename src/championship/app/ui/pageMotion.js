@@ -48,6 +48,19 @@ export function createPageMotion({ reduced = pageMotionReduced(), view = globalT
     [...nodes].filter(onScreen).slice(0, 10).forEach((node, index) => run(node,
       [{ transform: "translateX(56px) rotate(2.5deg) scale(0.92)" }, { transform: "none" }], { duration: 320, delay: index * 30, easing: SPRING }));
   }
+  /** Bookmarks shoot up out of the page, one after another. */
+  function sprout(nodes, { delay = 0 } = {}) {
+    [...nodes].forEach((node, index) => run(node, [{ transform: "translateY(105%)" }, { transform: "none" }], { duration: 380, delay: delay + index * 40, easing: SPRING }));
+  }
+  /** Another page of a book: the cards in sight fold open from the spine, a column at a time. */
+  function leaf(nodes) {
+    if (reduced) return;
+    const seen = [];
+    for (const node of nodes) { if (onScreen(node)) seen.push(node); else if (seen.length) break; }
+    const left = Math.min(...seen.map((node) => node.getBoundingClientRect().left));
+    for (const node of seen) run(node, [{ transform: "perspective(600px) rotateY(-80deg)", transformOrigin: "0 50%" }, { transform: "perspective(600px) rotateY(10deg)", transformOrigin: "0 50%", offset: 0.65 }, { transform: "none", transformOrigin: "0 50%" }],
+      { duration: 380, delay: Math.min(280, (node.getBoundingClientRect().left - left) * 0.6), easing: EASE_OUT });
+  }
   /** One thing asks to be seen: a jump with a squash on landing. */
   const hop = (node, { delay = 0, height = 16 } = {}) => run(node, [{ transform: "none" }, { transform: "scale(1.07, 0.88)", offset: 0.16 }, { transform: `translateY(-${height}px) scale(0.96, 1.07)`, offset: 0.46 },
     { transform: "scale(1.08, 0.88)", offset: 0.76 }, { transform: "none" }], { duration: 430, delay, easing: EASE_OUT });
@@ -57,7 +70,7 @@ export function createPageMotion({ reduced = pageMotionReduced(), view = globalT
   /** Goes on as long as the page is open: a ring that leaves the node again and again. */
   function beacon(node, { delay = 0 } = {}) {
     if (reduced || !node?.append) return;
-    const ring = node.ownerDocument.createElement("i");
+    const ring = (node.ownerDocument ?? document).createElement("i");
     ring.className = "cm-page-beacon"; ring.setAttribute("aria-hidden", "true");
     node.append(ring);
     run(ring, [{ transform: "scale(1)", opacity: 0.95 }, { transform: "scale(1.09, 1.16)", opacity: 0, offset: 0.6 }, { transform: "scale(1.09, 1.16)", opacity: 0 }], { duration: 1500, delay, iterations: Infinity, easing: EASE_OUT });
@@ -65,7 +78,7 @@ export function createPageMotion({ reduced = pageMotionReduced(), view = globalT
   /** Goes on as long as the page is open: a light passes over the node every few seconds. */
   function shine(node, { delay = 0 } = {}) {
     if (reduced || !node?.append) return;
-    const box = node.ownerDocument.createElement("span"), light = node.ownerDocument.createElement("i");
+    const box = (node.ownerDocument ?? document).createElement("span"), light = (node.ownerDocument ?? document).createElement("i");
     box.className = "cm-page-shine"; box.setAttribute("aria-hidden", "true");
     box.append(light); node.append(box);
     run(light, [{ transform: "translateX(-160%) skewX(-20deg)" }, { transform: "translateX(560%) skewX(-20deg)", offset: 0.24 }, { transform: "translateX(560%) skewX(-20deg)" }], { duration: 3800, delay, iterations: Infinity, easing: "ease-in-out" });
@@ -108,7 +121,7 @@ export function createPageMotion({ reduced = pageMotionReduced(), view = globalT
     };
     view.requestAnimationFrame(step);
   }
-  return Object.freeze({ reduced, sweep, title, deal, flip, turn, hop, slam, beacon, shine, enter, fill, count,
+  return Object.freeze({ reduced, sweep, title, deal, flip, sprout, leaf, turn, hop, slam, beacon, shine, enter, fill, count,
     dispose() { disposed = true; for (const id of timers) view.clearTimeout?.(id); timers.clear(); } });
 }
 

@@ -315,7 +315,7 @@ export const UI_COPY_EN = Object.freeze({
   "BLOODLINE_PERK_supernova": "Supernova: a stronger burst",
   "DEX_IMAGE_MISSING": "Image unavailable",
   "DEX_STAGE": "Growth stage",
-  "DEX_ALL": "All stages",
+  "DEX_ALL": "All",
   "DEX_EGG_INDEX": "Eggs you've hatched. These don't count toward Database completion.",
   "DIAGNOSTIC_TITLE": "System diagnostics",
   "DIAGNOSTIC_DOWNLOAD": "Download diagnostic log",

@@ -134,10 +134,14 @@
 
 /* ---- Page motion (ui/pageMotion.js, Owner 2026-12-24): the pieces it adds to a page ---- */
 .cm-tamer-root, .cm-partner-root, .cm-schedule-root { overflow-x: clip; }
+/* The bands follow the player's colours: gold and purple, neon for the net space, white and sky for the clear day. */
+:root { --wipe-1: var(--ax-yellow, #ffd23f); --wipe-2: var(--c-accent, #7b3fe0); }
+:root[data-theme-tone="cyber"] { --wipe-1: var(--ax-green); --wipe-2: var(--ax-cyan); }
+:root[data-theme-tone="breeze"] { --wipe-1: var(--ax-white); --wipe-2: var(--ax-cyan); }
 .cm-page-wipe { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
-.cm-page-wipe > i { position: absolute; inset: -5% 0; width: 70%; margin-inline: auto; background: #ffd23f; border-inline: 10px solid #14141f; transform: translateX(-200%); }
-.cm-page-wipe > i[data-band="b"] { width: 26%; background: #7a3df0; }
-.cm-page-beacon { position: absolute; inset: -3px; border: 4px solid #ff9f1c; border-radius: inherit; pointer-events: none; opacity: 0; }
+.cm-page-wipe > i { position: absolute; inset: -5% 0; width: 70%; margin-inline: auto; background: var(--wipe-1); border-inline: 10px solid var(--ax-ink, #14141f); transform: translateX(-200%); }
+.cm-page-wipe > i[data-band="b"] { width: 26%; background: var(--wipe-2); }
+.cm-page-beacon { position: absolute; inset: -3px; border: 4px solid var(--ax-orange, #ff9f1c); border-radius: inherit; pointer-events: none; opacity: 0; }
 .cm-page-shine { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .cm-page-shine > i { position: absolute; inset: -10% auto -10% 0; width: 22%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent); transform: translateX(-160%); }
 /* The partner stands on the upper edge of the card. */

@@ -319,7 +319,7 @@ export function createScheduleView({ root, bits = null, calendar = null, season 
   const todayCell = motion.reduced ? null : [...board.querySelectorAll(".cm-schedule-day")].find((cell) => cell.dataset.today === "true");
   if (todayCell) {
     // The board glides to today when it lies further down, then today jumps and keeps calling.
-    const at = todayCell.getBoundingClientRect(), away = at.bottom > globalThis.innerHeight - 90;
+    const at = todayCell.getBoundingClientRect?.(), away = at?.bottom > globalThis.innerHeight - 90;
     if (away) glide = setTimeout(() => todayCell.scrollIntoView({ behavior: "smooth", block: "center" }), 760);
     motion.hop(todayCell, { delay: away ? 1500 : 900, height: 22 });
     motion.beacon(todayCell, { delay: away ? 1900 : 1300 });
