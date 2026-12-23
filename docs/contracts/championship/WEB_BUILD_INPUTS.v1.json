@@ -63670,7 +63670,7 @@
       },
       {
         "path": "src/championship/text/storyVnText.js",
-        "sha256": "671c1061e3e1956737a2d7031bd47145276bf3d76469d1d0c3817b44c7e983ae"
+        "sha256": "14258bddc27eb9af37840e7280f7207cfd01d9c4fec59ec98ec2ad05830bd697"
       },
       {
         "path": "src/championship/text/syncLevelText.js",
@@ -70574,7 +70574,7 @@
       },
       {
         "path": "src/championship/text/storyStageText.js",
-        "sha256": "dbeb333c48131e14913da80f49a44b1f24e5e986b7edaae17facb8f3761e339e"
+        "sha256": "4b67ea64e1585ccb784da2b277e294832a462d3048df2b62855b9368681ef44f"
       },
       {
         "path": "assets/production/story/panels/01_45-action.webp",
