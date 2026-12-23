@@ -13,6 +13,7 @@ const glb = (file) => { const b = fs.readFileSync(file); return JSON.parse(b.sub
 const recipeOf = (key) => JSON.parse(fs.readFileSync(`scripts/hunt-scatter-recipes/${key}.json`, 'utf8'));
 const remade = Object.keys(MAPS).filter(k => manifestOf(k).kit), scattered = remade.filter(k => recipeOf(k).rules.length), byHand = remade.filter(k => !recipeOf(k).rules.length);
 
+const HANGING = { hm09: ['lantern'] };          // the mine's lamps hang 1.4 to 1.8 high from walls and beams, with free ground under them
 const FEET = 0.25 + 1e-6, isPlant = (kind, layer) => ['low', 'flat'].includes(layer) && !/^(rock|stone|pebble|boulder)/.test(kind);
 // A map laid out by hand has its rock and cave hills in the modelled land; its loose things keep the same promise,
 // but for a gate's frame, which stands over the way into its own cave.
@@ -22,7 +23,7 @@ for (const key of byHand) test(`${key}: nothing tall of the hand-made layout sta
   for (const [kind, flat] of Object.entries(JSON.parse(fs.readFileSync(dir + m.kit.placements.file, 'utf8')).kinds)) for (let i = 0; i < flat.length; i += 6) {
     const [x, y, h, , percent] = flat.slice(i, i + 6), tx = Math.floor(x / TILE), ty = Math.floor(y / TILE), e = extras.get(kind);
     if (tx < 0 || ty < 0 || tx >= N || ty >= N || grid[ty * N + tx] === 1) continue;
-    if (h >= 60) { assert.ok(isPlant(kind, e.layer), `${kind} hangs over ${tx},${ty}`); continue; }     // a tuft on the edge of a rock
+    if (h >= 60) { assert.ok(isPlant(kind, e.layer) || HANGING[key]?.includes(kind), `${kind} hangs over ${tx},${ty}`); continue; }     // a tuft on the edge of a rock, or a lamp by name
     // Whatever is hard hides no more than the feet of the smallest partner (a quarter of a unit), whatever drawing group it belongs to.
     const height = e.height * percent / 100, where = `${kind} at ${tx},${ty}, ${height.toFixed(2)} high`; if (height <= FEET) continue;
     if (/^(reed|cattail)/.test(kind)) { assert.ok(grid[ty * N + tx] > 1, `${where}: reeds grow in the water`); continue; }     // soft, one walks through them

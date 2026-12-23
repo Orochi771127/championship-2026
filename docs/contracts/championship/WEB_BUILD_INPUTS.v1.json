@@ -14710,11 +14710,19 @@
     "assets/production/hunt/hm06-three-v4d-20261126/terrain-props.glb",
     "assets/production/hunt/hm06-three-v4d-20261126/tree-instances.json",
     "assets/production/hunt/hm06-three-v4d-20261126/tree-prototypes.glb",
-    "assets/production/hunt/hm09-three-v7-20261023/manifest.json",
-    "assets/production/hunt/hm09-three-v7-20261023/terrain-props.glb",
     "assets/production/hunt/hm14-three-c4-20261126/ground-heights.json",
     "assets/production/hunt/hm14-three-c4-20261126/manifest.json",
-    "assets/production/hunt/hm14-three-c4-20261126/terrain-props.glb"
+    "assets/production/hunt/hm14-three-c4-20261126/terrain-props.glb",
+    "assets/production/hunt/hm09-three-v8-20261223/ground-gravel.webp",
+    "assets/production/hunt/hm09-three-v8-20261223/ground-lamp.webp",
+    "assets/production/hunt/hm09-three-v8-20261223/ground-path.webp",
+    "assets/production/hunt/hm09-three-v8-20261223/ground-rocktop.webp",
+    "assets/production/hunt/hm09-three-v8-20261223/ground-slate.webp",
+    "assets/production/hunt/hm09-three-v8-20261223/land.glb",
+    "assets/production/hunt/hm09-three-v8-20261223/manifest.json",
+    "assets/production/hunt/hm09-three-v8-20261223/mask.webp",
+    "assets/production/hunt/hm09-three-v8-20261223/parts.glb",
+    "assets/production/hunt/hm09-three-v8-20261223/placements.json"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -46786,7 +46794,7 @@
       },
       {
         "path": "assets/production/hunt/three-fallback-20261023/hm09-day.webp",
-        "sha256": "269b5d4fc1206f799a8ff39f92f6d014b4abef559bf983c087308511c11de575"
+        "sha256": "cfd60c6bb41a3cf2e4ac605d8a2125bf8ed8352d4421e2e19ff1b65901eac449"
       },
       {
         "path": "assets/production/hunt/three-fallback-20261023/hm10-day.webp",
@@ -48654,7 +48662,7 @@
       },
       {
         "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-        "sha256": "7582bd621f02af111ff9c23082b3b858d1bf943f6ab72a1cc25332cfbcfc0b77"
+        "sha256": "09cbea1d029723d2baef6a6889696f991e39d0e5b3835bd587fb5f89da04c1cd"
       },
       {
         "path": "assets/production/partner-supplements-r1/gale.png",
@@ -48750,7 +48758,7 @@
       },
       {
         "path": "assets/production/public-runtime/hunt-three-fallback.map.v1.json",
-        "sha256": "89234e275cdf33883c79d657bcdae0c13d0b8df279ad5074f95512c66e2ba4be"
+        "sha256": "30a08d6fc50bcbf1c47df57681d7c057b3f9f6da505482c81f68dd87a1f4b134"
       },
       {
         "path": "assets/production/public-runtime/metadata/arena-harbor.v1.json",
@@ -61002,7 +61010,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/hd2dLook.mjs",
-        "sha256": "2eb49d7cb4fd11b524bf699fe3ebbc3f5eff7d359c41019999648bebc3991623"
+        "sha256": "cfcee6a60c52f4ea0d2a4e78dea56fc5952014431fc31cf6fe633837294fde39"
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/hm01SupportCorridors.mjs",
@@ -61022,7 +61030,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/manifestBindings.mjs",
-        "sha256": "51f25be14019539197a11c0399175330ed8a46cb8ec1bbed70c8654b652b6b01"
+        "sha256": "1b86a1272f241ccc4d9f1cc98e8cc78224874246cf5c2c27a4311638b0d446b9"
       },
       {
         "path": "src/championship/presentation/vs2/huntThree/nativeActorAdapter.mjs",
@@ -70097,14 +70105,6 @@
         "sha256": "c0e30e505f8d6856188ae966076f4e300f31862b323fbcc8d8f328ebc9613883"
       },
       {
-        "path": "assets/production/hunt/hm09-three-v7-20261023/manifest.json",
-        "sha256": "90c8dfe6c0ff63abd53feb1dc07bc47c7969fb8e9a653704ef180fb261e7b99c"
-      },
-      {
-        "path": "assets/production/hunt/hm09-three-v7-20261023/terrain-props.glb",
-        "sha256": "838e62480132837176ea758169bc48d72cd5f942f06fd62e40f58138367a56f3"
-      },
-      {
         "path": "assets/production/hunt/hm14-three-c4-20261126/ground-heights.json",
         "sha256": "a47b0bac38cb320be7417a5efe27768aa8eeb575b3d68882b9450ae44f2812d7"
       },
@@ -70115,6 +70115,46 @@
       {
         "path": "assets/production/hunt/hm14-three-c4-20261126/terrain-props.glb",
         "sha256": "043acbc546ebf90f33f72a5328c75f7c4c0c800a4c8d9a70229a969bd9e56e42"
+      },
+      {
+        "path": "assets/production/hunt/hm09-three-v8-20261223/ground-gravel.webp",
+        "sha256": "8f0704ce56db72a38edfbf245503a2c51f83deabf367da9b8f49f4bdf883f416"
+      },
+      {
+        "path": "assets/production/hunt/hm09-three-v8-20261223/ground-lamp.webp",
+        "sha256": "243da91fb49236eae7ac42a610c9f293dee3e571f0bdb2843602495622a690c4"
+      },
+      {
+        "path": "assets/production/hunt/hm09-three-v8-20261223/ground-path.webp",
+        "sha256": "cf74d3bd64525c4f9b2c2a343acd151a252039fafb34aec09ba0b3c8a561e4dd"
+      },
+      {
+        "path": "assets/production/hunt/hm09-three-v8-20261223/ground-rocktop.webp",
+        "sha256": "53c1ec9cddee7364bc0a422f3f6fb0c5f79a4350ef931a29be9c319ec5e8da3f"
+      },
+      {
+        "path": "assets/production/hunt/hm09-three-v8-20261223/ground-slate.webp",
+        "sha256": "57a8cccb4d78171f8277ef616293649da18c182416c5fa47cc2e54c7684a2ecf"
+      },
+      {
+        "path": "assets/production/hunt/hm09-three-v8-20261223/land.glb",
+        "sha256": "fe45445f982112f4914a75dc135e6c6f0a15af34447120b1987d4bd2c03fb648"
+      },
+      {
+        "path": "assets/production/hunt/hm09-three-v8-20261223/manifest.json",
+        "sha256": "cd475880ed73c2ffd272128694585bdbe5f3bc499c8fa5bad98b31f360a3c765"
+      },
+      {
+        "path": "assets/production/hunt/hm09-three-v8-20261223/mask.webp",
+        "sha256": "cd7661f9281cb4e777bbbf706f6537c819bad27f685088e68588866d597daba4"
+      },
+      {
+        "path": "assets/production/hunt/hm09-three-v8-20261223/parts.glb",
+        "sha256": "91a68094f657fff739404a525dea150e0765ef53ae7358eee5e1a7b8e5148ce3"
+      },
+      {
+        "path": "assets/production/hunt/hm09-three-v8-20261223/placements.json",
+        "sha256": "83b32bca41e5541f1fa9e8f948e15522891fdfa91f0cad3e539698aac3f97e09"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",
