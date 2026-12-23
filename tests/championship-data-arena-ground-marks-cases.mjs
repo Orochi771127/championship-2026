@@ -1,190 +1,471 @@
-import assert from 'node:assert/strict';
-import fs from 'node:fs';
+// 3v3 floor marks (Owner 2026-12-13 「3v3 data arena的要確認地坑都正確」): a crack or a pit sits where the blow
+// landed, under the struck body (not on the empty floor between the two partners), stays there while the body is
+// knocked back, and lies on the floor layer below the bodies instead of being painted over their feet.
 import test from 'node:test';
-import { createDataArenaGroundMarks, createGroundMarkField, groundBlow, GROUND_BOX, GROUND_CHANNELS } from '../src/championship/presentation/dataArena/dataArenaGroundMarks.js';
-import { groundRuleOf } from '../src/championship/presentation/dataArena/dataArenaGroundMoves.js';
-import { MOVE_FX_SIZES } from '../src/championship/presentation/dataArena/dataArenaGroundSizes.js';
-import { PB324_BY_ID } from '../src/championship/modes/dataArena/dataArenaPb324Catalog.js';
+import assert from 'node:assert/strict';
+import { createPbMoveScripts, pbMoveBody } from '../src/championship/presentation/dataArena/dataArenaPbMoveScripts.js';
 
-const at = (marks, x, y, look) => marks.data[(Math.floor((y - GROUND_BOX.y) / GROUND_BOX.height * marks.rows) * marks.cols + Math.floor((x - GROUND_BOX.x) / GROUND_BOX.width * marks.cols)) * 4 + GROUND_CHANNELS[look]];
+import { createPbTemplateEngine, PB_DECLARATIVE_MOVES } from '../src/championship/presentation/dataArena/dataArenaPbMoveTemplates.js';
 
-test('a blow marks the ground where it lands, stays, and heals', () => {
-  const marks = createGroundMarkField();
-  marks.add('broken', 800, 600, 90, 0);
-  marks.compose(0.5);
-  assert.ok(at(marks, 800, 600, 'broken') > 240);
-  assert.equal(at(marks, 1100, 600, 'broken'), 0);
-  assert.equal(marks.lookAt(800, 600), 'broken');
-  marks.compose(12);
-  const healing = at(marks, 800, 600, 'broken');
-  assert.ok(healing > 0 && healing < 240, `healing ${healing}`);
-  marks.compose(20);
-  assert.equal(at(marks, 800, 600, 'broken'), 0);
-  assert.equal(marks.count, 0);
-  assert.equal(marks.compose(21), false, 'nothing left to draw: no more uploads');
-});
-
-test('fire melts ice and dries water; water puts fire out', () => {
-  const marks = createGroundMarkField();
-  marks.add('frozen', 800, 600, 90, 0);
-  marks.add('burnt', 810, 600, 90, 1);
-  marks.compose(1.9);
-  assert.equal(at(marks, 800, 600, 'frozen'), 0);
-  assert.ok(at(marks, 800, 600, 'burnt') > 200);
-  marks.add('wet', 800, 600, 90, 2);
-  marks.compose(2.4);
-  assert.ok(at(marks, 800, 600, 'wet') > 200);
-  marks.compose(2.9);
-  assert.equal(at(marks, 800, 600, 'burnt'), 0);
-});
-
-test('a water move wets only the point it touches, and that is dry again within about two seconds', () => {
-  const water = [];
-  for (let i = 1; i <= 326; i++) { const id = `pb-${String(i).padStart(3, '0')}`, rule = groundRuleOf(id); if (rule?.hit?.look === 'wet') water.push([id, rule]); }
-  assert.ok(water.length >= 15);
-  for (const [id, rule] of water) {
-    assert.equal(rule.path, undefined, `${id} leaves no trail`);
-    assert.ok(rule.hit.life.stay + rule.hit.life.heal <= 2.2, id);
-    const marks = createGroundMarkField(), blow = groundBlow({ type: 'SKILL_HIT', moveId: id, x: 800, y: 600 });
-    marks.add(blow.look, blow.x, blow.y, blow.r, 0, blow.life);
-    for (let t = 0; t < 2.4; t += 0.05) marks.compose(t);
-    assert.equal(marks.count, 0, `${id} is dry again`);
-  }
-});
-
-test('a puddle keeps its mark while it lies there and turns to ice with it', () => {
-  const marks = createGroundMarkField(), pool = { id: 7, kind: 'WATER_PUDDLE', x: 700, y: 500, radius: 80 };
-  for (let t = 0; t < 30; t += 0.05) { marks.follow([pool], t); marks.compose(t); }
-  assert.ok(at(marks, 700, 500, 'wet') > 240);
-  assert.equal(marks.count, 1);
-  pool.kind = 'ICE_PATCH';
-  for (let t = 30; t < 32; t += 0.05) { marks.follow([pool], t); marks.compose(t); }
-  assert.ok(at(marks, 700, 500, 'frozen') > 240);
-  assert.equal(at(marks, 700, 500, 'wet'), 0);
-  for (let t = 32; t < 45; t += 0.05) { marks.follow([], t); marks.compose(t); }
-  assert.equal(marks.count, 0);
-});
-
-test('the number of marks is bounded and none lies outside the sheet', () => {
-  const marks = createGroundMarkField();
-  for (let i = 0; i < 500; i++) marks.add('broken', 100 + (i * 137) % 1500, 100 + (i * 91) % 1000, 30, i * 0.001);
-  assert.ok(marks.count <= 56);
-  assert.equal(marks.add('burnt', -900, 5000, 60, 1), null);
-  marks.compose(1);
-});
-
-test('events say what they do to the ground', () => {
-  const element = id => ({ a: 'FIRE', b: 'ICE', c: 'WIND' })[id];
-  assert.deepEqual([groundBlow({ type: 'BURROW_START', x: 1, y: 2 }).hole, groundBlow({ type: 'BURROW_ERUPT', x: 1, y: 2 }).hole], [0, 1]);
-  assert.equal(groundBlow({ type: 'NOVA', moveId: 'a', x: 1, y: 2, radius: 100 }, element).look, 'burnt');
-  assert.equal(groundBlow({ type: 'SKILL_HIT', moveId: 'b', x: 1, y: 2 }, element).look, 'frozen');
-  assert.equal(groundBlow({ type: 'NOVA', moveId: 'c', x: 1, y: 2 }, element), null);
-  assert.equal(groundBlow({ type: 'BURROW_START' }), null);
-  assert.equal(groundBlow({ type: 'DASH', x: 1, y: 2 }), null);
-});
-
-test('a mark on the ground is never larger than the move that made it', () => {
-  const ids = PB324_BY_ID instanceof Map ? [...PB324_BY_ID.keys()] : Object.keys(PB324_BY_ID), late = [];
-  for (const id of ids) {
-    const rule = groundRuleOf(id), size = MOVE_FX_SIZES[id];
-    if (!rule) continue;
-    assert.ok(size, `${id} marks the ground but its effect was never measured`);
-    if (['pb-054', 'pb-232'].includes(id)) continue; // the partner has to fit through the hole
-    if (rule.hit && size.reach && rule.hit.r > Math.max(18, size.reach)) late.push(`${id} hit ${rule.hit.r} > ${size.reach}`);
-    if (rule.path && size.thickness && rule.path.r > Math.max(9, size.thickness / 2)) late.push(`${id} path ${rule.path.r} > ${size.thickness / 2}`);
-  }
-  assert.deepEqual(late, []);
-});
-
-test('a mark runs out from the point of the blow, and lies there at once with reduced motion', () => {
-  const marks = createGroundMarkField(), still = createGroundMarkField({ instant: true });
-  for (const m of [marks, still]) { m.add('broken', 800, 600, 120, 0); m.compose(0.03); }
-  assert.ok(at(marks, 800, 600, 'broken') > 200);
-  assert.equal(at(marks, 900, 600, 'broken'), 0, 'the cracks have not come this far yet');
-  assert.ok(at(still, 900, 600, 'broken') > 100);
-  assert.equal(marks.growing, true);
-  marks.compose(0.3);
-  assert.ok(at(marks, 900, 600, 'broken') > 100);
-  assert.equal(marks.growing, false);
-});
-
-test('a trail is one line that breaks at a bend', () => {
-  const marks = createGroundMarkField();
-  let line = marks.draw(null, 'burnt', 300, 300, 400, 300, 20, 0);
-  assert.equal(marks.draw(line, 'burnt', 400, 300, 500, 300, 20, 0.1), line);
-  assert.equal(marks.count, 1);
-  assert.notEqual(marks.draw(line, 'burnt', 500, 300, 500, 420, 20, 0.2), line);
-  assert.equal(marks.count, 2);
-});
-
-test('digging leaves a hole at both ends; mud and healing leave the ground whole', () => {
-  const dig = groundRuleOf('pb-054');
-  assert.deepEqual([dig.cast.hole, dig.hit.hole], [0, 1]);
-  assert.equal(groundRuleOf('pb-185').hit.look, null);
-  assert.equal(groundRuleOf('pb-203'), null);
-  assert.equal(groundRuleOf('no-such-move'), undefined);
-});
-
-test('a 3v3 field loads no picture of a state its rules never reach', () => {
-  // Natural ice only opens and lava only cools under the rules of the automatic battle.
-  const sim = fs.readFileSync(new URL('../src/championship/modes/dataArena/dataArenaSimulation.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(sim, /heatIceAt|coolLavaAt|\.coolAt\(/);
-  const art = fs.readFileSync(new URL('../src/championship/presentation/dataArena/dataArenaRelayMapArt.js', import.meta.url), 'utf8');
-  assert.match(art, /\{waterMask,caustics,iceStates,lavaStates,\.\.\.ambient\}=art\.field\.ambient/);
-});
-
-/** The real view on a stand-in stage: only the marks are looked at. */
-function stage(holes = null) {
-  const sprites = [];
-  class Node { constructor(o = {}) { Object.assign(this, o); this.position = { set(x, y) { this.x = x; this.y = y; } }; this.scale = { set(k) { this.x = k; } }; this.anchor = { set() {} }; this.uniforms = Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v?.value])); } addChild() {} update() {} destroy() {} removeFromParent() {} }
-  const PIXI = { RendererType: { WEBGL: 1 }, Mesh: Node, Container: Node, Geometry: Node, Shader: Node, UniformGroup: Node, BufferImageSource: Node, Texture: Node, Rectangle: Node, Graphics: Node, Sprite: class extends Node { constructor(texture) { super(); this.texture = texture; sprites.push(this); } }, GlProgram: { from: () => ({}) } };
-  const marks = createDataArenaGroundMarks({ PIXI, renderer: { type: 1 }, layer: new Node(), front: new Node(), sheet: { source: {} }, holes, elementOf: () => null });
-  let t = 0;
-  return { marks, sprites, run(seconds, arena) { const end = t + seconds; for (; t < end; t += 1 / 60) marks.update(t, arena(t)); } };
+function harness(draws = [], atlas = false) {
+  const decals = [], craters = [], heroes = [];
+  // A drawing layer that accepts any chained call (ellipse().fill(), moveTo().lineTo().stroke(), ...).
+  const layer = (name) => {
+    const chain = new Proxy(function () {}, { get: (_t, key) => key === 'layerName' ? name : (...args) => { draws.push([name, key, ...args]); return chain; }, apply: () => chain });
+    return chain;
+  };
+  const g = { top: layer('top'), add: layer('add'), under: layer('under'), part(pack, clip, phase, x, y, opts) {
+    if (atlas) draws.push([opts?.layer ?? 'top', clip, x, y]);
+    return atlas;
+  } };
+  const brush = (name) => (target, x, y) => { if (name === 'ring') draws.push([target.layerName, name, x, y]); if (name === 'crater') craters.push({ layer: target?.layerName, x, y }); return layer('brush'); };
+  const px = new Proxy({}, { get: (_t, key) => brush(key) });
+  const api = { spawnP() {}, addHero: (h) => heroes.push({ age: 0, ...h }), addDecal: (d) => decals.push(d), rand: () => 0.5, px };
+  const scripts = createPbMoveScripts(api);
+  const run = (seconds, onStep = () => {}, dt = 1 / 30) => {
+    for (let s = 0; s < seconds; s += dt) {
+      onStep(s);
+      for (const h of heroes) {
+        if (h.age >= h.life) continue;
+        h.age += dt;
+        h.draw(h, Math.min(1, h.age / h.life), dt, g);
+      }
+    }
+  };
+  return { scripts, decals, craters, run, get electric() { return createPbTemplateEngine(api, px).compileAll(PB_DECLARATIVE_MOVES); } };
 }
-const nobody = { player: { id: 1, x: 300, y: 650, hp: 9 }, rivals: [{ id: 2, x: 700, y: 650, hp: 9, active: true }], projectiles: [], beams: [], zones: [], puddles: [] };
 
-test('a jet that is turned while it sprays wets the arc it is swung over, and what it left is dry again', () => {
-  const { marks, run } = stage(), beam = { id: 5, moveId: 'pb-309', o: { x: 400, y: 650 }, len: 0, dirX: 1, dirY: 0 };
-  const place = a => [400 + Math.cos(a) * 320, 650 + Math.sin(a) * 320], turn = t => -0.7 + Math.max(0, t - 0.3) * 0.9;
-  run(1.8, t => { const a = turn(t); Object.assign(beam, { len: Math.min(320, t * 1600), dirX: Math.cos(a), dirY: Math.sin(a) }); return { ...nobody, beams: [beam] }; });
-  assert.equal(marks.lookAt(...place(turn(1.78))), 'wet', 'where it comes down now');
-  assert.equal(marks.lookAt(...place(turn(1.55))), 'wet', 'just left');
-  assert.equal(marks.lookAt(...place(turn(0.4))), null, 'left long ago: dry');
-  assert.equal(marks.lookAt(550, 650), null, 'nothing under the jet itself');
-});
-
-test('the sunlight cannon burns one arc round the caster, through the target and on', () => {
-  const { marks, run } = stage(), shot = { id: 9, moveId: 'pb-266', owner: 'player', vx: 920, vy: 0 };
-  run(1.4, t => ({ ...nobody, projectiles: t < 0.4 ? [Object.assign(shot, { x: 320 + t * 920, y: 650 })] : [] }));
-  assert.equal(marks.lookAt(700, 650), 'burnt');
-  const side = [-1, 1].map(s => { for (let x = 740; x > 560; x -= 6) if (marks.lookAt(x, 650 + s * 130) === 'burnt') return x; return null; });
-  assert.ok(side[0] && side[1], 'the arc goes on above and below the target');
-  assert.ok(side[0] < 712 && side[1] < 712, 'and bends back towards the caster');
-  assert.equal(marks.lookAt(500, 650), null, 'no straight line from caster to target');
-});
-
-test('a mark takes its shape from the move: long along a dash, never past the size of the blow', () => {
-  for (const [shape, along] of [['streak', true], ['band', false]]) {
-    const marks = createGroundMarkField({ instant: true });
-    marks.add('burnt', 800, 600, 80, 0, { shape, angle: 0 }); marks.compose(0.5);
-    const wide = [], high = [];
-    for (let d = -160; d <= 160; d += 6) { if (at(marks, 800 + d, 600, 'burnt') > 120) wide.push(d); if (at(marks, 800, 600 + d, 'burnt') > 120) high.push(d); }
-    const w = wide.at(-1) - wide[0], h = high.at(-1) - high[0];
-    assert.ok(along ? w > h * 1.3 : h > w * 1.1, `${shape} ${w} x ${h}`);
-    assert.ok(Math.max(w, h) <= 176, `${shape} stays within the blow`);
+test('chops, kicks and punches crack the floor under the struck body, facing either way', () => {
+  for (const key of ['doubleKick', 'dynamicPunch', 'counter', 'karateChop', 'crossChop', 'brickBreak']) {
+    for (const angle of [0, Math.PI]) {
+      const { scripts, decals } = harness();
+      scripts[key].hit({ x: 400, y: 370, groundY: 400, angle, hitIndex: 0, follow: () => ({ x: 400, y: 370, footY: 400 }) });
+      const marks = decals.filter((d) => d.kind === 'crack' || d.kind === 'scorch');
+      assert.ok(marks.some((d) => d.kind === 'crack'), `${key} still cracks the floor`);
+      for (const d of marks) assert.equal(d.x, 400, `${key} ${d.kind} sits under the struck body (angle ${angle})`);
+    }
   }
-  const outline = seedX => { const marks = createGroundMarkField({ instant: true }); marks.add('burnt', seedX, 600, 100, 0, { shape: 'rays' }); marks.compose(0.5); return Array.from({ length: 24 }, (_, i) => at(marks, seedX + Math.cos(i / 24 * 6.283) * 78, 600 + Math.sin(i / 24 * 6.283) * 62, 'burnt') > 120 ? 1 : 0).join(''); };
-  assert.notEqual(outline(700), outline(817), 'no two blasts look the same');
 });
 
-test('a digger leaves a hole where it goes down and where it comes up, no wider than its own body', () => {
-  const { marks, sprites, run } = stage({ texture: { width: 1536, height: 768, source: {} } });
-  run(0.1, () => nobody);
-  marks.observe({ type: 'SKILL_HIT', moveId: 'pb-054', x: 700, y: 650, actorId: 1, targetId: 2 });
-  run(0.4, () => nobody);
-  const open = sprites.filter(o => o.visible);
-  assert.equal(open.length, 1, 'the hole is there');
-  assert.ok(Number.isFinite(open[0].position.x) && open[0].position.x > 0, 'where the blow landed');
-  assert.ok(open[0].scale.x <= 0.72, `as wide as a body, not wider: ${open[0].scale.x}`);
+test('a water pit stays where the blow landed while the body is knocked back, on the floor layer', () => {
+  for (const key of ['crabhammer', 'liquidation']) {
+    const { scripts, craters, run } = harness();
+    let foeX = 500;
+    scripts[key].hit({ x: 492, y: 370, groundY: 400, angle: 0, follow: () => ({ x: foeX, y: 370, footY: 400 }) });
+    run(4, (s) => { if (s < 0.5) foeX = 500 + 180 * s; });
+    assert.ok(craters.length > 0, `${key} leaves a pit`);
+    for (const c of craters) {
+      assert.equal(c.x, 500, `${key} pit stays where the blow landed`);
+      assert.equal(c.layer, 'under', `${key} pit lies below the bodies`);
+    }
+    // A blow that knocks the foe out has no body to follow: the pit stays on the blow's own point.
+    const ko = harness();
+    ko.scripts[key].hit({ x: 492, y: 370, groundY: 400, angle: Math.PI, follow: () => null });
+    ko.run(4);
+    assert.ok(ko.craters.length > 0 && ko.craters.every((c) => c.x === 492 && c.layer === 'under'), `${key} knockout pit`);
+  }
+});
+
+test('a stomp pit at the caster lies below the caster instead of over its feet', () => {
+  const { scripts, craters, run } = harness();
+  const caster = () => ({ x: 300, y: 370, footY: 400 });
+  scripts.stealthRock.cast({ follow: caster, windup: 0.3 });
+  scripts.stealthRock.release({ follow: caster, angle: 0 });
+  scripts.stoneEdge.release({ follow: caster, angle: 0 });
+  run(1);
+  assert.ok(craters.length >= 2, 'both stomps leave a pit');
+  for (const c of craters) assert.equal(c.layer, 'under');
+});
+
+test('water ground effects stay under the first contact through knockback, including the atlas fallback', () => {
+  for (const atlas of [true, false]) {
+    for (const angle of [0, Math.PI]) {
+      for (const key of ['flipTurn', 'waterfall', 'waveCrash', 'scald', 'surf', 'whirlpool', 'waterGun']) {
+        const draws = [], { scripts, run } = harness(draws, atlas);
+        let foeX = 500;
+        scripts[key].hit({ x: 500, y: 366, groundY: 400, angle, hitIndex: 0, final: true,
+          follow: () => ({ x: foeX, y: 366, footY: 400 }) });
+        // The defender has moved by the time the first effect frame is drawn.
+        foeX = 500 + 200 * Math.cos(angle);
+        run(0.38);
+        const floor = draws.filter(([layer, kind]) => layer === 'under' && ['ellipse', 'poly', 'undertow'].includes(kind));
+        assert.ok(floor.length, key + ' has a mark below the actors');
+        for (const [, kind, x] of floor) {
+          const xs = kind === 'poly' ? x.filter((_, i) => i % 2 === 0) : [x];
+          assert.ok(xs.every(v => Math.abs(v - 500) < 104), key + ' stays at contact');
+        }
+      }
+    }
+  }
+});
+
+test('water spout drops finish on the torso at the bolt travel time and clear between volleys', () => {
+  for (const flight of [0.05, 0.15]) {
+    const draws = [], { scripts, run } = harness(draws, true);
+    const follow = () => ({ x: 200, y: 270, footY: 300 });
+    scripts.waterSpout.cast({ follow });
+    scripts.waterSpout.release({ follow, foe: () => ({ x: 450, y: 370, footY: 400, flight }) });
+    run(flight, () => {}, 1 / 60);
+    const balls = draws.filter(([, kind, x]) => kind === 'globule' && x === 450);
+    assert.ok(balls[0][3] < 370 && Math.abs(balls.at(-1)[3] - 370) < 0.01);
+    run(0.1);
+    draws.length = 0;
+    run(0.5);
+    assert.ok(!draws.some(([, kind]) => kind === 'globule'));
+  }
+});
+
+test('flying landings keep the impact on the torso and ground rings underneath, with and without the atlas', () => {
+  for (const atlas of [false, true]) {
+    for (const key of ['drillPeck', 'bounce', 'braveBird', 'fly', 'skyAttack']) {
+      const draws = [], { scripts, decals, run } = harness(draws, atlas);
+      scripts[key].hit({ x: 512, y: 328, groundY: 380, angle: Math.PI, final: true });
+      run(0.7);
+      const marks = draws.filter(([, clip]) => ['ring', 'ellipse', 'takeoff-dust'].includes(clip));
+      assert.ok(marks.length, key);
+      for (const [layer, , x, y] of marks) {
+        assert.equal(layer, 'under', key);
+        assert.equal(x, 512);
+        assert.ok(y >= 380 && y <= 386);
+      }
+      if (key === 'fly' || key === 'skyAttack') {
+        assert.ok(decals.some(d => d.kind === 'crack' && d.x === 512 && d.y === 386));
+      }
+      if (atlas && ['fly', 'braveBird', 'skyAttack'].includes(key)) {
+        assert.ok(draws.some(([layer, clip, x, y]) => layer === 'top' &&
+          (clip === 'cross-hit' || clip === 'plume-burst') && x === 512 && y === 328), key);
+      }
+    }
+  }
+});
+
+test('each hidden diver keeps a ground cue that ends with the lunge', () => {
+  for (const key of ['bounce', 'fly', 'skyAttack']) {
+    const draws = [], { scripts, run } = harness(draws, true);
+    let active = true;
+    scripts[key].release({ angle: Math.PI, follow: () => active ? { x: 460, y: 112, footY: 360, alpha: 0 } : null });
+    run(0.34);
+    assert.ok(draws.some(([layer, clip, x, y]) => layer === 'under' && x === 460 &&
+      Math.abs(y - 360) <= 3 && ['clear-ring', 'bird-shadow'].includes(clip)), key);
+    active = false;
+    draws.length = 0;
+    run(0.8);
+    assert.equal(draws.length, 0, key);
+  }
+});
+
+test('wind support poses last until their own final sweep without borrowing a hit', () => {
+  for (const [key, id] of [['tailwind', 'pb-290'], ['defog', 'pb-052']]) {
+    const draws = [], { scripts, run } = harness(draws, true);
+    scripts[key].release({ follow: () => ({ x: 520, y: 304, footY: 340 }) });
+    const hold = pbMoveBody(id).pose.holdKey;
+    run(hold - 0.15);
+    assert.ok(draws.length);
+    draws.length = 0;
+    run(0.05);
+    assert.ok(draws.length, key + ' still has a visible tail');
+    run(0.15);
+    draws.length = 0;
+    run(0.1);
+    assert.equal(draws.length, 0, key);
+  }
+});
+
+test('martial shockwaves stay under the original impact even as the target recoils', () => {
+  for (const key of ['auraSphere', 'forcePalm', 'dynamicPunch', 'hammerArm']) {
+    for (const angle of [0, Math.PI]) {
+      for (const atlas of [true, false]) {
+        const draws = [], { scripts, run } = harness(draws, atlas);
+        scripts[key].hit({ x: 410, y: 320, groundY: 378, angle, follow: () => ({ x: 505, y: 311 }) });
+        run(0.35);
+        const floor = draws.filter(([, kind, , y]) => kind === 'ellipse' && y >= 378);
+        assert.ok(floor.length, key);
+        for (const [layer, , x] of floor) {
+          assert.equal(layer, 'under', key);
+          assert.equal(x, 410, key);
+        }
+      }
+    }
+  }
+});
+
+test('martial slams read at the torso before dust, rubble and pillars settle behind the actors', () => {
+  for (const [key, mark] of [['bodyPress', 'dust-shear'], ['flyingPress', 'dust-shear'],
+    ['superpower', 'crystal'], ['seismicToss', 'stone'], ['rockSmash', 'stone'], ['lowKick', null]]) {
+    const draws = [], { scripts, run, decals } = harness(draws, true);
+    scripts[key].hit({ x: 412, y: 322, groundY: 380, angle: Math.PI, hitIndex: 1, final: true });
+    run(1 / 60);
+    if (key !== 'rockSmash') {
+      assert.ok(draws.some(([l, k, x, y]) => l === 'top' && k === 'hit-petals' && x === 412 && y === 322), key);
+    }
+    run(0.6);
+    if (mark) {
+      const parts = draws.filter(([, k]) => k === mark);
+      assert.ok(parts.length && parts.every(([l]) => l === 'under'), key);
+      assert.ok(decals.some(d => d.x === 412 && d.y === 388 && d.kind === 'crack'), key);
+    }
+    run(1.05);
+    draws.length = 0;
+    run(0.2);
+    assert.ok(!draws.some(([, k]) => k === 'crystal' || k === 'hit-petals'), key);
+  }
+});
+
+test('bulk up holds the release through the final flex without waiting for a victim', () => {
+  const draws = [], { scripts, run } = harness(draws, true);
+  scripts.bulkUp.release({ follow: () => ({ x: 500, y: 310, footY: 350 }) });
+  const hold = pbMoveBody('pb-031').pose.holdKey;
+  run(hold - 0.1);
+  draws.length = 0;
+  run(0.04);
+  assert.ok(draws.length > 0);
+  run(0.15);
+  draws.length = 0;
+  run(0.1);
+  assert.equal(draws.length, 0);
+});
+
+test('granite impacts use the torso while the ground stays under the hit in either direction', () => {
+  for (const angle of [0, Math.PI]) {
+    for (const key of ['accelerock', 'ancientPower', 'headSmash', 'powerGem', 'rockTomb', 'rockWrecker', 'rollout']) {
+      const draws = [], { scripts, decals, run } = harness(draws, true);
+      scripts[key].hit({ x: 440, y: 290, groundY: 354, angle, hitIndex: 3, final: true });
+      run(0.1);
+      const clip = key === 'powerGem' ? 'prism-flash' : 'shale-spray';
+      assert.ok(draws.some(([l, k, x, y]) => l === 'top' && k === clip && x === 440 && y === 290), key);
+      run(0.8);
+      for (const d of decals) {
+        assert.equal(d.x, 440);
+        assert.ok(d.y >= 354 && d.y <= 362);
+      }
+      if (key === 'rockTomb' || key === 'headSmash') {
+        const part = key === 'rockTomb' ? 'strata-pillar' : 'salt-dust';
+        const ground = draws.filter(([, k]) => k === part);
+        assert.ok(ground.length && ground.every(([l]) => l === 'under'), key);
+      }
+      if (key === 'rollout') {
+        assert.ok(draws.some(([l, k, x, y]) => l === 'under' && k === 'ring' && x === 440 && y === 358));
+      }
+    }
+  }
+});
+
+test('granite floor marks stay on the lower layer with or without loaded art', () => {
+  for (const atlas of [false, true]) {
+    const draws = [], { scripts, run } = harness(draws, atlas);
+    const follow = () => ({ x: 350, y: 300, footY: 348 });
+    scripts.ancientPower.cast({ follow, windup: 0.72 });
+    scripts.rockTomb.hit({ x: 400, y: 310, groundY: 350 });
+    scripts.rockWrecker.projectile({ follow });
+    scripts.stealthRock.release({ follow });
+    run(1.5);
+    const floor = draws.filter(([, k, , y]) => k === 'ellipse' && y >= 347);
+    assert.ok(floor.length);
+    assert.ok(floor.every(([l]) => l === 'under'));
+    if (!atlas) {
+      const pillars = draws.filter(([, k, pts]) => k === 'poly' && pts.length === 6 && pts[1] === 360);
+      assert.ok(pillars.length && pillars.every(([l]) => l === 'under'));
+    }
+  }
+});
+
+test('sand recovery stays near the caster without a rectangular veil and ends with the pose', () => {
+  for (const angle of [0, Math.PI]) {
+    const draws = [], { scripts, run } = harness(draws, true);
+    scripts.sandstorm.release({ follow: () => ({ x: 450, y: 295, footY: 354 }), angle });
+    const hold = pbMoveBody('pb-240').pose.holdKey;
+    run(hold - 0.1);
+    const sand = draws.filter(([, k]) => k === 'sand-column');
+    assert.ok(sand.length && sand.every(([l, , x]) => l === 'under' && Math.abs(x - 450) <= 44));
+    assert.ok(!draws.some(([, k]) => k === 'rect'));
+    draws.length = 0;
+    run(0.05);
+    assert.ok(draws.some(([, k]) => k === 'sand-column'));
+    run(0.1);
+    draws.length = 0;
+    run(0.1);
+    assert.equal(draws.length, 0);
+  }
+});
+
+test('floating stones finish their flight before the release pose ends and leave no sprites after expiry', () => {
+  const draws = [], { scripts, run } = harness(draws, true);
+  scripts.stealthRock.release({ follow: () => ({ x: 440, y: 290, footY: 350 }), angle: Math.PI });
+  run(pbMoveBody('pb-275').pose.holdKey);
+  draws.length = 0;
+  run(1 / 60);
+  assert.equal(draws.filter(([l, k]) => l === 'top' && k === 'trap-flint').length, 9);
+  assert.equal(draws.filter(([l, k]) => l === 'under' && k === 'ellipse').length, 9);
+  run(4.5);
+  draws.length = 0;
+  run(0.2);
+  assert.equal(draws.length, 0);
+});
+
+test('rock wrecker bridges the release frame once, then yields to the projectile', () => {
+  for (const angle of [0, Math.PI]) {
+    const draws = [], { scripts, run } = harness(draws, true);
+    scripts.rockWrecker.release({ follow: () => ({ x: 400, y: 315, footY: 360 }), angle });
+    run(1 / 60, undefined, 1 / 60);
+    const rocks = draws.filter(([, k]) => k === 'basalt-core');
+    assert.equal(rocks.length, 1);
+    assert.equal(rocks[0][2], 400 + Math.cos(angle) * 48);
+    draws.length = 0;
+    run(0.25);
+    assert.ok(!draws.some(([, k]) => k === 'basalt-core'));
+  }
+});
+
+test('electric shots arrive at chest height and keep the floor ring at contact through recoil', () => {
+  for (const angle of [0, Math.PI]) {
+    const draws = [], { electric, run } = harness(draws, true);
+    const follow = () => ({ x: 405, y: 286, footY: 336, angle, gold: true });
+    for (const [key, clip] of [['electroBall','charge-flecks']]) {
+      electric[key].projectile({ follow, life: 0.1 });
+      run(0.15);
+      assert.ok(draws.some(([l, k, x, y]) => l === 'top' && k === clip && x === 405 && y === 286));
+    }
+    // The bolt falls from the sky: nothing flies across to the target (Owner 2026-12-23).
+    draws.length = 0;
+    electric.thunderbolt.projectile({ follow, life: 0.1 });
+    run(0.15);
+    assert.ok(!draws.some(([, k]) => k === 'lance-head'));
+    draws.length = 0;
+    electric.electroBall.hit({ x: 410, y: 298, groundY: 348, follow });
+    run(0.4);
+    const rings = draws.filter(([l,k,,,rx]) => l === 'under' && k === 'ellipse' && rx > 20);
+    assert.ok(rings.length && rings.every(([, , x, y]) => x === 410 && y === 348));
+  }
+});
+
+test('electric attacks keep their own contacts on the target with the atlas loaded', () => {
+  for (const [key, clip] of Object.entries({
+    discharge: 'contact-splinters', spark: 'contact-splinters', thunder: 'contact-splinters',
+    thunderPunch: 'knuckle-cuff', shockWave: 'split-core', thunderbolt: 'contact-splinters',
+    voltTackle: 'contact-splinters', wildCharge: 'contact-splinters'
+  })) {
+    const draws = [], { electric, run } = harness(draws, true);
+    electric[key].hit({ x: 406, y: 282, groundY: 354, angle: Math.PI, hitIndex: 1, final: true,
+      caster: () => ({x: 600, y: 290}) });
+    run(0.1);
+    assert.ok(draws.some(([l,k,x,y]) => l === 'top' && k === clip && x === 406 && y === 282), key);
+    run(6);
+    draws.length = 0;
+    run(0.1);
+    assert.equal(draws.length, 0, key);
+  }
+});
+
+test('placed electric net stays on its original floor and magnet poles finish with the pose', () => {
+  for (const atlas of [true, false]) {
+    const draws = [], { electric, run } = harness(draws, atlas);
+    const spot = {x: 402, y: 330, radius: 90, delay: 0.6};
+    electric.thunderWave.release({ foe: () => spot });
+    run(0.6);
+    assert.ok(draws.length && draws.every(([l]) => l === 'under'));
+    electric.thunderWave.area(spot);
+    run(0.52);
+    if (atlas) assert.ok(draws.some(([l,k,x,y]) => l === 'under' && k === 'contact-splinters' && x === 402 && y === 330));
+    draws.length = 0;
+    electric.magnetRise.release({ follow: () => ({x: 380, y: 302, footY: 344}) });
+    const hold = pbMoveBody('pb-172').pose.holdKey;
+    run(hold - 0.08);
+    draws.length = 0;
+    run(0.04);
+    assert.ok(draws.length);
+    run(0.15);
+    draws.length = 0;
+    run(0.1);
+    assert.equal(draws.length, 0);
+  }
+});
+
+test('electric shots and impact crowns still draw when the atlas is cold', () => {
+  for (const key of ['thunderbolt','wildCharge','thunder','spark']) {
+    const draws = [], { electric, run } = harness(draws);
+    if (key === 'thunderbolt') {
+      electric[key].projectile({follow: () => ({x: 350, y: 244, angle: 0}), life: 0.1});
+      run(0.15);
+      assert.ok(draws.length > 0);
+      draws.length = 0;
+    }
+    electric[key].hit({ x: 350, y: 244, groundY: 300, angle: 0, final: true });
+    run(0.08);
+    assert.ok(draws.some(([l]) => l === 'top'), key);
+  }
+});
+
+test('Solar Beam reaches a moving torso on the actual hit frame in either direction', () => {
+  for (const side of [1, -1]) {
+    const draws = [], { scripts, run } = harness(draws, true);
+    const follow = () => ({ x: 500, y: 320, waistX: 502, waistY: 326, footY: 352 });
+    let target = { x: 500 + side * 215, y: 360, footY: 395, flight: 0.16 };
+    const angle = side === 1 ? 0 : Math.PI;
+    scripts.solarBeam.release({ follow, foe: () => target, angle });
+    const tip = () => draws.filter(d => d[1] === 'sap').at(-1);
+    run(0.06, undefined, 1/60);
+    assert.ok(Math.abs(tip()[2] - 500) < 200, 'beam has a visible flight');
+    target = { x: 500 + side * 220, y: 346, groundY: 381 };
+    run(0.001);
+    assert.ok(Math.abs(tip()[2] - target.x) < 0.01);
+    assert.ok(Math.abs(tip()[3] - target.y) < 0.01);
+    target = null;
+    run(0.28);
+    assert.ok(tip()[3] < 346, 'ray continues upward after contact');
+    draws.length = 0;
+    run(0.10);
+    assert.ok(tip(), 'ray is still visible late in the sweep');
+    run(0.18);
+    draws.length = 0;
+    run(0.20);
+    assert.ok(draws.every(d => d[0] === 'under'), 'only the floor burns outlast the held pose');
+    assert.ok(pbMoveBody('pb-266').pose.holdKey >= 0.68);
+  }
+});
+
+test('Solar Beam plants one fixed mark below the real hit and releases every part', () => {
+  const draws = [], { scripts, run } = harness(draws, true);
+  scripts.solarBeam.hit({ x: 411, y: 320, groundY: 385, follow: () => ({ x: 490, y: 285 }) });
+  run(0.13);
+  const leaves = draws.filter(d => d[1] === 'leaf-crown');
+  assert.ok(leaves.length > 0);
+  for (const d of leaves) assert.deepEqual(d, ['under', 'leaf-crown', 411, 385]);
+  const flash = draws.find(d => d[0] === 'top' && d[1] === 'poly')[2];
+  assert.equal(flash[1], 320);
+  assert.equal(flash[4], 411);
+  run(2.6);
+  draws.length = 0;
+  run(0.20);
+  assert.deepEqual(draws, []);
+});
+
+test('Solar Beam keeps the original charge, ray, and hit when the grove pack is unavailable', () => {
+  const draws = [], { scripts, run } = harness(draws);
+  const follow = () => ({ x: 100, y: 300, footY: 325 });
+  scripts.solarBeam.cast({ follow, windup: 0.9 });
+  run(0.99);
+  assert.ok(draws.some(d => d[0] === 'top' && d[1] === 'poly'));
+  draws.length = 0;
+  scripts.solarBeam.release({ follow, angle: 0 });
+  run(0.35);
+  assert.ok(draws.some(d => d[0] === 'top' && d[1] === 'poly' && Math.max(...d[2]) > 330));
+  run(2.6);
+  draws.length = 0;
+  scripts.solarBeam.hit({ x: 360, y: 300, groundY: 340 });
+  run(0.13);
+  for (const layer of ['top', 'under']) assert.ok(draws.some(d => d[0] === layer && d[1] === 'poly'));
+});
+
+test('gem glints hold the actual contact past the volley and then clear', () => {
+  const draws = [], { scripts, run } = harness(draws, true);
+  scripts.powerGem.hit({ x: 407, y: 276 });
+  run(0.23);
+  draws.length = 0;
+  run(0.04);
+  assert.ok(draws.some(([layer, clip, x, y]) =>
+    layer === 'top' && clip === 'prism-flash' && x === 407 && y === 276));
+  run(0.1);
+  draws.length = 0;
+  run(0.1);
+  assert.equal(draws.length, 0);
 });

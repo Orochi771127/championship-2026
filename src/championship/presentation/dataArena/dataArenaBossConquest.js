@@ -118,9 +118,10 @@ export function conquestEffects(g,k,b,time,opening,hit) {
 }
 
 export function playerWard(g) {
-  if((g.player.guardTimer>0 || g.player.barrier>0) && !g.ultimate.shielded()) {
-    const u=unit(1-(g.player.guardTimer||.3)/.5);
-    ward(g,0,u<.12?0:u<.8?1:4);
+  // Active Guard now renders the unified 3D hexagonal honeycomb shield in dataArenaPixiScene;
+  // keep legacy boss ward strictly for non-guard barrier states so shields never stack.
+  if(g.player.barrier>0 && !(g.player.guardTimer>0) && !g.ultimate.shielded()) {
+    ward(g,0,1);
   }
 }
 

@@ -1,4 +1,5 @@
 import { brawlerHitShake } from '../../modes/dataArena/dataArenaCombatFeel.js';
+import { drawHoneycombGuardDome } from './dataArenaPbVfxPrimitives.js';
 import { projectSpeciesLaunchPoint, projectSpeciesSalvoMuzzles } from './dataArenaLaunchAnchors.js';
 import { samplePbMoveChoreography, UNLOCKED_STATIONARY_MOVES } from './dataArenaMoveChoreography.js';
 import { lampField, lampGesture, lampFrame, lampFlash, rescuePose, darkHit } from './dataArenaBossLamp.js';
@@ -3084,22 +3085,29 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             ...(state.relayRules === 'pb' ? { matchId: event.matchId, actionId: event.contact?.actionId, gold: event.contact?.gold, hitIndex: event.contact?.hitIndex ?? null, final: event.contact?.final ?? null } : {}) });
           break;
         }
-        case "GUARD_START": if(bossArt) break; if (purePixelFx) elementFx.guardBlock?.({ x: event.x, y: event.y - 20, angle: event.angle ?? 0, parry: false }); else ring(event.x, event.y - 18, 48, 0xffbe3b, 0.28); break;
-        case "GUARD_BLOCK":
-          if(bossArt && event.side==="player") break;
-          if (elementFx && event.moveId === 'pb-155') elementFx.hit({ x: event.x, y: event.y - 24, groundY: event.y, angle: event.angle, moveId: event.moveId });
-          else if (purePixelFx) elementFx.guardBlock?.({ x: event.x, y: event.y - 20, angle: event.angle ?? 0, parry: false });
+        case "GUARD_START": {
+          const gAng = Number.isFinite(event.angle) ? event.angle : ((event.side === "rival" ? (state.rivals.find(r => r.active)?.facing ?? -1) : (state.player.facing ?? 1)) >= 0 ? Math.PI : 0);
+          if (purePixelFx) elementFx.guardBlock?.({ x: event.x, y: event.y - 20, angle: gAng, parry: false });
+          else ring(event.x, event.y - 18, 48, 0xffbe3b, 0.28);
+          break;
+        }
+        case "GUARD_BLOCK": {
+          const gAng = Number.isFinite(event.angle) ? event.angle : ((event.side === "rival" ? (state.rivals.find(r => r.active)?.facing ?? -1) : (state.player.facing ?? 1)) >= 0 ? Math.PI : 0);
+          if (elementFx && event.moveId === 'pb-155') elementFx.hit({ x: event.x, y: event.y - 24, groundY: event.y, angle: gAng, moveId: event.moveId });
+          else if (purePixelFx) elementFx.guardBlock?.({ x: event.x, y: event.y - 20, angle: gAng, parry: false });
           else { ring(event.x, event.y - 20, 66, event.dome ? 0x7fe9ff : 0xffe066, 0.34); burst(event.x, event.y - 22, { count: 12, speed: 280, tint: event.dome ? 0x7fe9ff : 0xffd166, life: 0.32 }); }
           floatText(event.x, event.y - 68, t("fct.blocked"), "dodge");
           camera.addTrauma(0.16);
           break;
-        case "GUARD_PARRY":
-          if(bossArt) break;
-          if (purePixelFx) elementFx.guardBlock?.({ x: event.x, y: event.y - 20, angle: event.angle ?? 0, parry: true });
+        }
+        case "GUARD_PARRY": {
+          const gAng = Number.isFinite(event.angle) ? event.angle : ((event.side === "rival" ? (state.rivals.find(r => r.active)?.facing ?? -1) : (state.player.facing ?? 1)) >= 0 ? Math.PI : 0);
+          if (purePixelFx) elementFx.guardBlock?.({ x: event.x, y: event.y - 20, angle: gAng, parry: true });
           else { ring(event.x, event.y - 20, 82, 0x7fe9ff, 0.38); ring(event.x, event.y - 20, 56, 0xffe066, 0.28); burst(event.x, event.y - 22, { count: 16, speed: 320, tint: 0x7fe9ff, life: 0.36 }); }
-          if (!reducedMotion) { hitStop = Math.max(hitStop, 0.105); triggerImpactFrame(event.x, event.y - 22, 0.068, null, { angle: event.angle ?? 0 }); }
+          if (!reducedMotion) { hitStop = Math.max(hitStop, 0.105); triggerImpactFrame(event.x, event.y - 22, 0.068, null, { angle: gAng }); }
           floatText(event.x, event.y - 78, t("fct.parry"), "crit");
           break;
+        }
         case "GUARD_BROKEN":
           if (purePixelFx) elementFx.hit?.({ x: event.x, y: event.y - 22, groundY: event.y, moveId: "quakeSlam", heavy: true });
           else { ring(event.x, event.y - 20, 74, 0xff5a3c, 0.38); burst(event.x, event.y - 22, { count: 18, speed: 340, tint: 0xffb72b, texture: textures.shard, gravity: 380, life: 0.45 }); }
@@ -3645,7 +3653,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           break;
         case "MATE_HIT": burst(event.x, event.y - 40, { count: 4, speed: 160, tint: 0x9fe8ff }); break;
         case "PERFECT_DODGE": if (bossArt) break; ring(event.x, event.y - 20, 70, 0x7fe9ff, 0.35); burst(event.x, event.y - 20, { count: 10, speed: 320, tint: 0x7fe9ff }); break;
-        case "DASH": afterimage(event.x, event.y, event.dirX); puff(event.x, event.y, 0xa89580, 3, 0.9); break;
+        case "DASH":
+          afterimage(event.x, event.y, event.dirX);
+          if (purePixelFx && elementFx.dashSmoke) {
+            elementFx.dashSmoke({ x: event.x, y: event.y, dirX: event.dirX ?? 1, dirY: event.dirY ?? 0, follow: () => ({ x: state.player.x, y: state.player.y, footY: state.player.y }) });
+          } else {
+            puff(event.x, event.y, 0xa89580, 3, 0.9);
+          }
+          break;
         case "FIRE_BURNT_OUT": syncFireCell(event.cell); break;
         case "FIRE_IGNITE": syncFireCell(event.cell); if (event.source !== "SPREAD") burst(event.x, event.y, { count: 6, speed: 160, tint: 0xff9a3c, gravity: -120 }); break;
         case "FIRE_OUT": syncFireCell(event.cell); puff(event.x, event.y, 0xe8f4ff, 3, 1.4); break;
@@ -5370,19 +5385,14 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       // Owner 2026-12-08: 「把那個兩個訓練師小人也都拿掉」. No tamer figures stand at the field's
       // left and right edges any more, and with them go their cheering arm and the hex wall in front.
     }
-    // Precision 0.5 s Guard: amber hexagonal shield + golden guard gauge over guarding fighters.
+    // Precision 0.5 s Guard: PB-Rank hexagonal honeycomb semi-circle shield in front of guarding fighters (incl. Boss fights!).
     for (const body of [self, ...state.rivals.filter((r) => r.active && r.hp > 0)]) {
-      if (bossArt || !((body.guardTimer ?? 0) > 0)) continue;
+      if (!((body.guardTimer ?? 0) > 0)) continue;
       const frac = clamp(body.guardTimer / 0.5, 0, 1);
-      const cx = body.x, cy = body.y - 26, r = 42;
-      const hex = [];
-      for (let i = 0; i < 6; i++) {
-        const a = elapsed * 2.2 + (i * TAU) / 6;
-        hex.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-      }
-      g.poly(hex).fill({ color: 0xffb72b, alpha: 0.24 }).stroke({ color: 0xffe066, width: 3.5, alpha: 0.95 });
-      g.circle(cx, cy, r * 0.72).stroke({ color: 0xffffff, width: 1.8, alpha: 0.65 });
-      arcPath(g, cx, cy, r + 6, -Math.PI / 2, -Math.PI / 2 + TAU * frac).stroke({ color: 0xffd166, width: 4, alpha: 0.95 });
+      const cx = body.x, cy = body.y - 24;
+      const foe = body === self ? (state.rivals.find((r) => r.active && r.hp > 0) ?? state.boss) : self;
+      const faceDir = foe && Math.abs(foe.x - body.x) > 4 ? (foe.x >= body.x ? 1 : -1) : ((body.facing ?? 1) >= 0 ? 1 : -1);
+      drawHoneycombGuardDome(g, cx, cy, 46, faceDir, 0.95, { parry: Boolean(body.guardBlocked), timerFrac: frac, time: state.time ?? 0 });
     }
     if (!statusFx) for (const body of [self, ...state.rivals]) if (body.root > 0) g.ellipse(body.x, body.y, 30, 12).stroke({ width: 4, color: 0xc8f4ff, alpha: 0.9 });
     for (const scan of state.scans) {

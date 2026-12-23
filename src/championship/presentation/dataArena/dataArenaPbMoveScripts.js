@@ -22,6 +22,7 @@ import { createPixelBrushKit, pbTemplateBodyCue, PB_DECLARATIVE_MOVES } from "./
 import { createPbFoliageScripts } from './dataArenaPbFoliage.js';
 import { createPbElectricContactScripts } from './dataArenaPbElectricContact.js';
 import { drawFireJet, drawStream, drawWaterJet } from './dataArenaPixelJets.js';
+import { drawTaperedPixelRibbon } from './dataArenaPbVfxPrimitives.js';
 
 const FIRE = Object.freeze({ white: 0xfff6d8, hot: 0xffe05c, main: 0xff8a1c, deep: 0xd8360f, dark: 0x7a2412, ash: 0x4a3a34 });
 const SCORCH_STOPS = Object.freeze([[0, [58, 40, 34], 0.78], [0.7, [58, 40, 34], 0.6], [1, [58, 40, 34], 0]]);
@@ -862,10 +863,9 @@ export function createPbMoveScripts(api) {
         const dx=Math.cos(angle),dy=Math.sin(angle);
         live(0.69,(h,t,dt,g)=>{
           const at=follow?.(),cx=(at?.x??x)-dx*13,cy=(at?.y??y)-dy*10-5;
-          if(h.age<0.17)for(let i=0;i<4;i++){
-            const a=angle+Math.PI+(i-1.5)*0.56;
-            g.top.moveTo(cx,cy).lineTo(cx+Math.cos(a)*(64+i*9),cy+Math.sin(a)*(64+i*9))
-              .stroke({color:0x522955,width:3,alpha:1-h.age/0.17});
+          if(h.age<0.18)for(let i=0;i<4;i++){
+            const a=angle+Math.PI+(i-1.5)*0.56, len=62+i*9, fade=1-h.age/0.18;
+            drawTaperedPixelRibbon({g,sharedInk,pts:[[cx+Math.cos(a)*len,cy+Math.sin(a)*len],[cx+Math.cos(a)*(len*0.5),cy+Math.sin(a)*(len*0.5)],[cx,cy]],mainColor:0x6b2f82,coreColor:0xdcb8f2,deepColor:0x220c30,headWidth:9*fade,alpha:fade,dark:true,sparkle:false,clock:h.age});
           }
           if(h.age<0.13)px.puff(g.top,cx+dx*6,cy+11,12,0xf0dabb,1-h.age/0.13);
           if(h.age<0.37){
@@ -969,7 +969,7 @@ export function createPbMoveScripts(api) {
             endX=at.x;endY=at.footY;
             const sy=at.waistY ?? at.y;
             px.slash(g.top,at.x+dx*16,sy,43,angle,1.63,14,0x9c5a20,0xffe593,1);
-            g.top.moveTo(at.x-dx*68,sy-dy*68).lineTo(at.x,sy).stroke({color:0xf8da96,width:3,alpha:0.81});
+            drawTaperedPixelRibbon({g,sharedInk,pts:[[at.x-dx*68,sy-dy*68],[at.x-dx*34,sy-dy*34],[at.x,sy]],mainColor:0xd98a2b,coreColor:0xfff2be,deepColor:0x5e1828,headWidth:12,alpha:0.88,sparkle:false,clock:h.age});
           }
           const trailAlpha = Math.max(0, 1 - h.age / 0.69);
           if (trailAlpha && Math.hypot(endX-x,endY-y)>18) {
@@ -1127,10 +1127,36 @@ export function createPbMoveScripts(api) {
       }
     },
     darkPulse: {
+      cast({ follow, angle = 0, windup = 0.24 }) {
+        live(Math.max(0.18, windup), (h, t, dt, g) => {
+          const at = follow?.(); if (!at) return;
+          const fy = (at.footY ?? at.y + 24) + 2;
+          const easeIn = t * t;
+          // Dark-element anticipation: opaque deep-umbra ground vortex + contracting violet rings on normal blend (never washed white!).
+          groundRing(g.under ?? g.top, at.x, fy, 46 * (1.2 - 0.55 * easeIn), 0x42186a, 0.85 * Math.min(1, t * 3), 5);
+          for (let i = 0; i < 4; i++) {
+            const a = (i / 4) * TAU - t * 4.2;
+            const rad = 36 * (1 - easeIn * 0.8);
+            px.disc(g.top, at.x + Math.cos(a) * rad, at.y - 6 + Math.sin(a) * rad * 0.65, 5 + 3 * t, i % 2 ? 0x26103e : 0x8e4ce0, 0.9);
+          }
+          px.disc(g.top, at.x + Math.cos(angle) * 16, at.y - 6 + Math.sin(angle) * 10, 8 + 8 * easeIn, 0x2a1044, 0.9);
+        });
+      },
+      release({ follow, angle = 0 }) {
+        const at0 = follow?.(); if (!at0) return;
+        const mx = at0.x + Math.cos(angle) * 20, my = at0.y - 6 + Math.sin(angle) * 14;
+        live(0.24, (h, t, dt, g) => {
+          const fade = 1 - t;
+          px.burst(g.top, mx, my, 24 + 26 * t, 8, 0x5c2496, 0xddb6ff, 0.92 * fade, h.seed);
+          groundRing(g.under ?? g.top, at0.x, (at0.footY ?? at0.y + 24) + 2, 22 + 44 * t, 0x6a2ca4, 0.78 * fade, 5);
+        });
+      },
       projectile({ follow, life = 1.2 }) {
         live(life, (h,t,dt,g) => {
           const at = follow?.();
           if (!at) { h.age = h.life; return; }
+          h.pts = (h.pts ?? []).concat([[at.x, at.y]]).slice(-7);
+          drawTaperedPixelRibbon({ g, sharedInk, pts: h.pts, mainColor: 0x7c3cc4, coreColor: 0xe6c8ff, deepColor: 0x21102f, headWidth: 18, alpha: 0.88, dark: true, sparkle: true, clock: h.age });
           const size = 16 + 71 * Math.min(1,h.age/0.52);
           const points = [];
           for (let i=0; i<28; i++) {
@@ -1139,7 +1165,7 @@ export function createPbMoveScripts(api) {
           }
           g.top.poly(points).stroke({color:0x21102f,width:12});
           g.top.poly(points).stroke({color:0xa868cc,width:5});
-          g.add.poly(points).stroke({color:0xd69bff,width:7,alpha:0.19});
+          g.top.poly(points).stroke({color:0xd69bff,width:3,alpha:0.42});
         });
       },
       hit({ x,y,groundY=y,final,angle=0,follow }) {
@@ -1373,15 +1399,18 @@ export function createPbMoveScripts(api) {
         const dx = Math.cos(angle), dy = Math.sin(angle);
         const bx = (at.waistX ?? at.x) + dx * 19, by = (at.waistY ?? at.y) - 18 + dy * 19;
         const tx = bx + dx * 57 * size, ty = by + dy * 57 * size;
-        const w = 13 * size;
-        g.top.poly([bx - dy*w, by + dx*w, bx + dy*w, by - dx*w, tx, ty]).fill({ color: 0x455777 });
-        g.top.poly([bx + dy*w, by - dx*w, tx, ty, bx, by + 2]).fill({ color: 0xd4e2f0 });
-        g.top.moveTo(bx, by).lineTo(tx, ty).stroke({ color: 0xf7fcff, width: 2 });
+        const w = 14 * size;
+        g.top.poly([bx - dy*w, by + dx*w, bx + dy*w, by - dx*w, tx, ty]).fill({ color: 0x3b4d68 });
+        g.top.poly([bx + dy*w*0.85, by - dx*w*0.85, tx, ty, bx, by + 2]).fill({ color: 0xd8e8f8 });
+        g.top.poly([bx - dy*w*0.35, by + dx*w*0.35, bx + dy*w*0.35, by - dx*w*0.35, tx, ty]).fill({ color: 0xffffff, alpha: 0.85 });
       },
       cast({ follow, angle, windup }) {
-        live(windup, (_h, t, _dt, g) => {
+        live(Math.max(0.16, windup), (_h, t, _dt, g) => {
           const at = follow?.();
-          if (at) this.cone(g, at, angle, 0.12 + 0.88 * t);
+          if (!at) return;
+          this.cone(g, at, angle, 0.16 + 0.84 * t);
+          const mx = (at.waistX ?? at.x) + Math.cos(angle) * 26, my = (at.waistY ?? at.y) - 16 + Math.sin(angle) * 20;
+          star4(g.add ?? g.top, mx, my, 8 + 10 * t, 0xf2fbff, 0.94 * Math.min(1, t * 2.5));
         });
       },
       release({ follow, foe, angle }) {
@@ -1392,17 +1421,16 @@ export function createPbMoveScripts(api) {
           const at = follow?.();
           if (!at) return;
           if (h.age > 0.055 && Math.hypot(at.x - last.x, at.footY - last.footY) < 0.8) h.stopped = true;
-          if (!h.stopped) this.cone(g, at, angle, 1);
+          h.pts = (h.pts ?? []).concat([[at.waistX ?? at.x, (at.waistY ?? at.y) - 12]]).slice(-7);
+          drawTaperedPixelRibbon({ g, sharedInk, pts: h.pts, mainColor: 0x9cb8d4, coreColor: 0xffffff, deepColor: 0x3b4d68, headWidth: 16, alpha: 0.88 * (1 - t * 0.7), clock: h.age });
+          if (!h.stopped) {
+            this.cone(g, at, angle, 1);
+            px.puff(g.under ?? g.top, at.x - Math.cos(angle) * 16, at.footY + 2, 10 + 5 * t, 0x9aa4b2, 0.65 * (1 - t));
+          }
           const target = foe?.();
           if (!h.contactGlint && target && Math.hypot(target.x-(at.waistX ?? at.x), target.y-(at.waistY ?? at.y)) < 115) {
             h.contactGlint = true;
             star4(g.top,target.x-Math.cos(angle)*24,target.y,34,0xffffff,0.97);
-          }
-          for (let i = 1; i <= 8; i++) {
-            const u = i / 9, v = u - 0.048;
-            g.under.moveTo(start.x + (at.x - start.x)*v, start.footY + (at.footY - start.footY)*v)
-              .lineTo(start.x + (at.x - start.x)*u, start.footY + (at.footY - start.footY)*u)
-              .stroke({ color: 0xe7f3fa, width: 2.6, alpha: 0.88*(1-t) });
           }
           last = at;
         });
@@ -1495,8 +1523,8 @@ export function createPbMoveScripts(api) {
           const dx = Math.cos(angle), dy = Math.sin(angle);
           for (const offset of [-12, -2, 8]) {
             const x = end.x - dx*15, y = end.y + offset - dy*15;
-            g.top.moveTo(x,y).lineTo(x-dx*(45+offset),y-dy*(45+offset))
-              .stroke({ color: 0xf1f7ff, width: 2, alpha: 0.76 });
+            const len = 45 + offset;
+            drawTaperedPixelRibbon({g,sharedInk,pts:[[x-dx*len,y-dy*len],[x-dx*(len*0.5),y-dy*(len*0.5)],[x,y]],mainColor:0xb8d4f0,coreColor:0xf6fbff,deepColor:0x4a5d75,headWidth:7,alpha:0.84,sparkle:false,clock:h.age});
           }
         });
       },
@@ -2832,16 +2860,21 @@ export function createPbMoveScripts(api) {
           }
           g.add.circle(x, y, 16 * (1 - k * 0.5)).fill({ color: 0xffffff, alpha: 0.96 * fade });
         });
-        // Long straight dark ground slash scar from caster feet to target lasting 4.5 s.
-        live(4.5, (h, t, dt, g) => {
-          const fade = t < 0.8 ? 1 : 1 - (t - 0.8) / 0.2;
-          const dx = Math.cos(angle), dy = Math.sin(angle), sx = from.x + dx * 12, sy = from.y + 30 + dy * 12;
+        // Segmented golden-earth pixel ground cleave sparks + scorched earth puffs (no skinny 4.5s straight wire!).
+        live(0.65, (h, t, dt, g) => {
+          const fade = 1 - t;
+          const dx = Math.cos(angle), dy = Math.sin(angle), sx = from.x + dx * 20, sy = from.y + 26 + dy * 14;
           const ex = x + dx * 14, ey = groundY + 6 + dy * 14;
-          (g.under ?? g.top).moveTo(sx, sy).lineTo(ex, ey).stroke({width: 3.5, color: 0x262018, alpha: 0.75 * fade});
-          if (h.age < 0.5)
-            (g.under ?? g.add).moveTo(sx, sy).lineTo(ex, ey).stroke({width: 1.5, color: 0xffd858, alpha: 0.72 * (1 - h.age / 0.5)});
+          for (let i = 0; i < 6; i++) {
+            const u = (i + 0.5) / 6;
+            const px0 = sx + (ex - sx) * u, py0 = sy + (ey - sy) * u;
+            if (h.age < 0.36) {
+              star4(g.add ?? g.top, px0, py0 - 6 * (1 - u), (7 - i * 0.5) * (1 - h.age / 0.36), 0xffe478, 0.92 * (1 - h.age / 0.36));
+            }
+            px.puff(g.under ?? g.top, px0, py0, 9 + (i % 2) * 3, 0x6e5a3e, 0.55 * fade);
+          }
         });
-        addDecal({ x, y: groundY + 8, kind: 'crack', radius: 22, pal: 'earth', life: 4.5 });
+        addDecal({ x, y: groundY + 8, kind: 'crack', radius: 26, pal: 'earth', life: 3.6 });
         dizzy(x, y, 0.45);
       }
     },
@@ -3375,7 +3408,7 @@ export function createPbMoveScripts(api) {
           const ax = x - dx / 2, ay = y - dy / 2;
           if (g.part?.("flight", "reed-cut", t, ax + dx * k / 2, ay + dy * k / 2,
             {rotation: cut, scaleX: 1.45 * k, scaleY: 1.55, alpha: fade})) return;
-          g.add.moveTo(ax, ay).lineTo(ax + dx * k, ay + dy * k).stroke({ width: 4, color: 0xffffff, alpha: 0.96 * fade });
+          drawTaperedPixelRibbon({g,sharedInk,pts:[[ax,ay],[ax+dx*k*0.5,ay+dy*k*0.5],[ax+dx*k,ay+dy*k]],mainColor:0x82d8ff,coreColor:0xffffff,deepColor:0x2b6da8,headWidth:12*fade,alpha:0.95*fade,sparkle:true,clock:h.age});
         });
         sparks(x, y, 0, 6, 'wind', 200, 6.2);
       }
@@ -3419,18 +3452,28 @@ export function createPbMoveScripts(api) {
           }
         });
       },
+      release({ follow, angle = 0 }) {
+        const at0 = follow?.(); if (!at0) return;
+        const mx = at0.x + Math.cos(angle) * 20, my = at0.y - 6 + Math.sin(angle) * 14;
+        live(0.22, (h, t, dt, g) => {
+          const fade = 1 - t;
+          px.burst(g.add ?? g.top, mx, my, 20 + 20 * t, 6, 0x9b68f0, 0xf2ecff, 0.9 * fade, h.seed);
+          groundRing(g.under ?? g.top, at0.x, (at0.footY ?? at0.y + 24) + 2, 18 + 34 * t, 0x9b68f0, 0.72 * fade, 4);
+        });
+      },
       projectile({ follow, life = 1.2 }) {
-        const dashStops = [[0, [130, 126, 138], 0.5], [1, [130, 126, 138], 0]];
         live(life, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
           const fy = at.footY ?? (at.y + 18);
-          // Pale purple ground shadow directly beneath the spinning blade + dashed grey ground line behind it.
-          g.top.ellipse(at.x, fy + 4, 24, 9).fill({ color: 0x5c3c88, alpha: 0.34 });
+          h.pts = (h.pts ?? []).concat([[at.x, at.y - 4]]).slice(-7);
+          // Tapered wind-violet pixel slipstream ribbon behind the spinning wind shuriken!
+          drawTaperedPixelRibbon({ g, sharedInk, pts: h.pts, mainColor: 0x8e5ef0, coreColor: 0xf4f0ff, deepColor: 0x4b2a8c, headWidth: 16, alpha: 0.88, clock: h.age });
+          g.under.ellipse(at.x, fy + 4, 22, 8).fill({ color: 0x5c3c88, alpha: 0.28 });
           this.shuriken(g, at.x, at.y - 4, 30, h.age * 20, 0.96);
           h.acc = (h.acc ?? 0) + dt;
-          while (h.acc >= 0.035) {
-            h.acc -= 0.035;
-            spawnP({ shape: 'px', x: at.x, y: fy + 4, size: 5, size1: 5, stops: dashStops, add: false, life: 1.5, drag: 1 });
+          while (h.acc >= 0.045) {
+            h.acc -= 0.045;
+            spawnP({ shape: 'px', x: at.x, y: at.y - 4, vx: (rand() - 0.5) * 40, vy: -18 - rand() * 20, size: 4, size1: 1.5, pal: 'wind', add: true, life: 0.24, drag: 0.9 });
           }
         });
       },
@@ -3848,14 +3891,16 @@ export function createPbMoveScripts(api) {
           }
           while (trailPts.length > 0 && h.age - trailPts[0].born > 0.36) trailPts.shift();
           if (trailPts.length >= 2) {
+            let drewPart = false;
             for (let i = 1; i < trailPts.length; i++) {
               const p0 = trailPts[i - 1], p1 = trailPts[i];
               const a = Math.max(0, 1 - (h.age - p1.born) / 0.36);
               const dx = p1.x - p0.x, dy = p1.y - p0.y;
-            if (g.part?.("flight", "reed-cut", (h.age * 3) % 1, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2,
-              {rotation: Math.atan2(dy, dx), scaleX: (Math.hypot(dx, dy) + 3) / 90, scaleY: 1.45, alpha: a})) continue;
-              g.top.moveTo(p0.x, p0.y).lineTo(p1.x, p1.y).stroke({ color: 0x4cc2ff, width: 8.5 * a + 2, alpha: 0.86 * a });
-              g.add.moveTo(p0.x, p0.y).lineTo(p1.x, p1.y).stroke({ color: 0xf0fbff, width: 3.6 * a + 1, alpha: 0.96 * a });
+              if (g.part?.("flight", "reed-cut", (h.age * 3) % 1, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2,
+                {rotation: Math.atan2(dy, dx), scaleX: (Math.hypot(dx, dy) + 3) / 90, scaleY: 1.45, alpha: a})) drewPart = true;
+            }
+            if (!drewPart) {
+              drawTaperedPixelRibbon({g,sharedInk,pts:trailPts.map(p=>[p.x,p.y]),mainColor:0x4cc2ff,coreColor:0xf0fbff,deepColor:0x1b5c9e,headWidth:14,alpha:0.9,sparkle:true,clock:h.age});
             }
           }
         });
@@ -3863,7 +3908,7 @@ export function createPbMoveScripts(api) {
       hit({ x, y, angle = 0, final = null }) {
         const ux = Math.cos(angle), uy = Math.sin(angle);
         const side = ux < -0.001 ? -1 : 1;
-        // Sharp 6-point white-blue radial star-slash burst with long razor-thin diagonal cut lines on each hit.
+        // Sharp 6-point white-blue radial star-slash burst with tapered wind-cut wedges on each hit.
         live(0.24, (h, t, dt, g) => {
           const fade = t < 0.45 ? 1 : 1 - (t - 0.45) / 0.55;
           if (!g.part?.("flight", "cross-hit", t, x, y, {scale: 1.5, rotation: angle, alpha: fade})) {
@@ -3872,13 +3917,11 @@ export function createPbMoveScripts(api) {
           }
           for (let i = 0; i < 6; i++) {
             const a = (i / 6) * TAU + h.seed;
-            const len = (70 + (i % 2) * 18) * (0.65 + 0.35 * t);
-            g.add.moveTo(x - Math.cos(a) * 8, y - 6 - Math.sin(a) * 8)
-              .lineTo(x + Math.cos(a) * len, y - 6 + Math.sin(a) * len * 0.85)
-              .stroke({ color: 0xe6f8ff, width: 2.6, alpha: 0.92 * fade });
+            const len = (64 + (i % 2) * 16) * (0.65 + 0.35 * t);
+            drawTaperedPixelRibbon({g,sharedInk,pts:[[x+Math.cos(a)*len,y-6+Math.sin(a)*len*0.85],[x+Math.cos(a)*(len*0.45),y-6+Math.sin(a)*(len*0.45)*0.85],[x,y-6]],mainColor:0x5cc8ff,coreColor:0xf2fbff,deepColor:0x1c62a6,headWidth:8*fade,alpha:0.9*fade,sparkle:false,clock:h.age});
           }
         });
-        // On Hit 2, draw the iconic sharp '<' ricochet V-trail: cuts upper-left past target then whips diagonally up-right to the hover apex!
+        // On Hit 2, draw the iconic sharp '<' ricochet V-trail using tapered wind ribbons!
         if (final) {
           live(0.52, (h, t, dt, g) => {
             const fade = t < 0.55 ? 1 : 1 - (t - 0.55) / 0.45;
@@ -3887,12 +3930,8 @@ export function createPbMoveScripts(api) {
             const sx = x, sy = y - 8;
             const cx = sx + (-ux * 64 + side * uy * 44) * k1, cy = sy + (-uy * 64 - side * ux * 44) * k1;
             const ex = cx + (ux * 74 + side * uy * 68) * k2, ey = cy + (uy * 74 - side * ux * 68) * k2;
-            g.top.moveTo(sx, sy).lineTo(cx, cy).stroke({ color: 0x4cc2ff, width: 8, alpha: 0.88 * fade });
-            g.add.moveTo(sx, sy).lineTo(cx, cy).stroke({ color: 0xf0fbff, width: 3.4, alpha: 0.96 * fade });
-            if (k2 > 0.02) {
-              g.top.moveTo(cx, cy).lineTo(ex, ey).stroke({ color: 0x4cc2ff, width: 8, alpha: 0.88 * fade });
-              g.add.moveTo(cx, cy).lineTo(ex, ey).stroke({ color: 0xf0fbff, width: 3.4, alpha: 0.96 * fade });
-            }
+            const vPts = k2 > 0.02 ? [[sx, sy], [cx, cy], [ex, ey]] : [[sx, sy], [cx, cy]];
+            drawTaperedPixelRibbon({g,sharedInk,pts:vPts,mainColor:0x4cc2ff,coreColor:0xf0fbff,deepColor:0x1b5c9e,headWidth:12*fade,alpha:0.94*fade,sparkle:true,clock:h.age});
           });
         }
       }
@@ -4432,15 +4471,16 @@ export function createPbMoveScripts(api) {
           g.top.poly([x0, y0 - 24, endX, endY - 24, endX, endY + 18, x0, y0 + 18]).fill({ color: 0xd6a662, alpha: 0.42 * fade });
           g.add.poly([x0, y0 - 12, endX, endY - 12, endX, endY + 8, x0, y0 + 8]).fill({ color: 0xffe4a8, alpha: 0.34 * fade });
         });
-        // Persistent thin dark-grey ground scrape line + 3 launch notch marks staying 5.5 s.
-        live(5.5, (h, t, dt, g) => {
+        // Kicked-up granite dust clouds & scattered skid pebbles along takeoff -> dash (no skinny 5.5s straight ground wire!).
+        pebbles(sx, sfy, 8, 28, [96, 80, 62], 2.2, 5);
+        live(0.62, (h, t, dt, g) => {
           const at = follow?.();
-          if (at && h.age < 0.45) { endX = at.x; endFy = at.footY + 4; }
-          const fade = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
-          (g.under ?? g.top).moveTo(sx - dir * 6, sfy).lineTo(endX, endFy).stroke({ color: 0x3c3a38, width: 3.2, alpha: 0.78 * fade });
-          for (let i = -1; i <= 1; i++) {
-            (g.under ?? g.top).moveTo(sx - dir * 16, sfy + i * 5).lineTo(sx - dir * 4, sfy + i * 5)
-              .stroke({ color: 0x3c3a38, width: 2, alpha: 0.72 * fade });
+          if (at && h.age < 0.36) { endX = at.x; endFy = at.footY + 4; }
+          const fade = 1 - t;
+          for (let i = 0; i < 5; i++) {
+            const u = (i + 0.5) / 5;
+            const px0 = sx + (endX - sx) * u, py0 = sfy + (endFy - sfy) * u;
+            px.puff(g.under ?? g.top, px0, py0, 10 + (i % 2) * 4, 0x8e7960, 0.68 * fade);
           }
         });
       },
@@ -4579,9 +4619,14 @@ export function createPbMoveScripts(api) {
               stops: [[0, [186, 154, 112], 0.78], [1, [154, 128, 96], 0]], add: false, life: 0.42, drag: 0.9 });
           }
         });
-        live(5.5, (h, t, dt, g) => {
-          const fade = t < 0.85 ? 1 : 1 - (t - 0.85) / 0.15;
-          (g.under ?? g.top).moveTo(sx, sfy).lineTo(endX, endFy).stroke({ color: 0x423a32, width: 3.5, alpha: 0.72 * fade });
+        // Stepped earthen dust & pebble wake along dash (replaces 5.5s skinny straight ground wire).
+        pebbles(sx, sfy, 9, 32, [108, 88, 66], 2.4, 5.5);
+        live(0.68, (h, t, dt, g) => {
+          const fade = 1 - t;
+          for (let i = 0; i < 5; i++) {
+            const u = (i + 0.5) / 5;
+            px.puff(g.under ?? g.top, sx + (endX - sx) * u, sfy + (endFy - sfy) * u, 12 + (i % 2) * 4, 0x887258, 0.62 * fade);
+          }
         });
       },
       hit({ x, y, groundY }) {
@@ -8433,9 +8478,9 @@ export function createPbMoveScripts(api) {
           }
           if (t > 0.22) {
             const lk = Math.min(1, (t - 0.22) / 0.65);
-            this.aimLine(g, at.x + dir * 14, at.y - 4, tx, ty, 0.88 * lk);
-            // Reticle slides in slightly from caster-side while spinning 45 deg and snapping locked onto foe!
-            const rx = tx - dir * 48 * (1 - lk), ry = ty;
+            // Compact pixel focus halo around caster + locking reticle directly on target (no screen-spanning laser wire!).
+            groundRing(g.under ?? g.top, at.x, (at.footY ?? at.y + 22) + 2, 40 * (1.15 - 0.35 * lk), 0x62c4ff, 0.78 * lk, 4);
+            const rx = tx - dir * 42 * (1 - lk), ry = ty;
             this.reticle(g, rx, ry, 0.92 + 0.08 * lk, (1 - lk) * 0.78, 12 * (1 - lk), 0.96 * lk);
           }
         });
@@ -8450,7 +8495,6 @@ export function createPbMoveScripts(api) {
           const fy = (at.footY ?? (at.y + 22)) + 3;
           const fadeOut = Math.max(0, (h.age - 0.30) / 0.36);
           if (fadeOut < 1) {
-            this.aimLine(g, at.x + dir * 14, at.y - 4, tx, ty, 0.82 * (1 - fadeOut));
             this.reticle(g, tx, ty, 1 + 0.28 * fadeOut, 0, 32 * fadeOut, 0.96 * (1 - fadeOut));
           }
           // 3 expanding crisp white oval rings at caster's feet on g.under.
@@ -10372,11 +10416,8 @@ export function createPbMoveScripts(api) {
           const u = Math.min(1, h.age / 0.27);
           const lift = Math.sin(u * Math.PI) * 92;
           const y = at.y - lift;
-          h.trail = (h.trail ?? []).concat([[at.x, y]]).slice(-6);
-          for (let i = 1; i < h.trail.length; i++) {
-            const [ax, ay] = h.trail[i - 1], [bx, by] = h.trail[i];
-            g.top.moveTo(ax, ay).lineTo(bx, by).stroke({ color: 0x8cf46c, width: 2.2 * (i / h.trail.length), alpha: 0.55 });
-          }
+          h.trail = (h.trail ?? []).concat([[at.x, y]]).slice(-7);
+          drawTaperedPixelRibbon({ g, sharedInk, pts: h.trail, mainColor: 0x52dc5a, coreColor: 0xeaffc4, deepColor: 0x1b6624, headWidth: 10, alpha: 0.86, clock: h.age });
           // Plump dark-outlined brown oval seed with warm specular glint!
           if (g.part?.('seeds','seed',u,at.x,y,{rotation:u*2.1,scale:.88})) return;
           g.top.ellipse(at.x, y, 8.5, 6.2).fill({ color: 0x7c481c, alpha: 1 }).stroke({ color: 0x2a1406, width: 2.0, alpha: 0.98 });
@@ -10445,99 +10486,115 @@ export function createPbMoveScripts(api) {
       }
     },
 
-    // ------------------------------------------------------------------ Magical Leaf (pb-171, Grass G2)
-    // Ref grass_MagicalLeaf_2.jpg: falling rainbow-rimmed emerald almond leaves + pink-yellow overhead star -> 6 glowing
-    // rainbow-rimmed leaves orbit horizontally around caster -> crisp thin lime lock-on laser line + 6 spinning leaves
-    // home onto target leaving crossed X-leaves -> WHITE -> BLACK B&W impact frame + huge emerald-white starburst!
+    // ------------------------------------------------------------------ Magical Leaf (pb-171, Grass G2 -- Phase 1 Flagship Polish)
+    // 5-beat pixel choreography: grounded emerald sigil + 6 vivid rainbow-rimmed willow leaves blooming into an orbiting halo ->
+    // directional petal muzzle flash (100% left/right symmetric, ZERO straight debug sight-line!) -> curved weaving homing leaves
+    // dragging tapered rainbow-emerald pixel ribbons & starlight motes -> crossed leaf slashes + giant emerald-gold starburst!
     magicalLeaf: {
       drawRainbowLeaf(layers, x, y, ang, rim, sc = 1, alpha = 1) {
         const g = layers.top;
         const c = Math.cos(ang), s2 = Math.sin(ang);
         const P = (r, w) => [x - c * r * sc, y - s2 * r * sc, x - s2 * w * sc, y + c * w * sc, x + c * r * sc, y + s2 * r * sc, x + s2 * w * sc, y - c * w * sc];
-        g.poly(P(16, 8.2)).fill({ color: rim, alpha: 0.92 * alpha });
-        if (layers.part?.('foliage', 'willow', 0, x, y, {rotation: ang, scale: sc * 0.84, alpha})) return;
+        if (layers.add) layers.add.circle(x, y, 13 * sc).fill({ color: rim, alpha: 0.24 * alpha });
+        g.poly(P(15.5, 7.8)).fill({ color: rim, alpha: 0.88 * alpha });
+        if (layers.part?.('foliage', 'willow', 0, x, y, {rotation: ang, scale: sc * 0.90, alpha})) return;
         g.poly(P(12.5, 5.8)).fill({ color: 0x36d63c, alpha });
-        g.moveTo(x - c * 9 * sc, y - s2 * 9 * sc).lineTo(x + c * 9 * sc, y + s2 * 9 * sc).stroke({ color: 0xd8ffc0, width: 1.8 * sc, alpha });
       },
       cast({ follow, windup = 0.28 }) {
-        const rims = [0x58b8ff, 0xb876ff, 0xff78d4, 0xffe466];
-        live(Math.max(0.20, windup + 0.04), (h, t, dt, g) => {
+        const rims = [0x58c8ff, 0xc27eff, 0xff7ad8, 0xffe664];
+        live(Math.max(0.24, windup + 0.08), (h, t, dt, g) => {
           const at = follow?.(); if (!at) return;
           const a = h.age;
-          // 1) Falling rainbow leaves from above onto caster (0.00-0.14s)!
-          if (a < 0.16) {
-            for (let k = 0; k < 3; k++) {
-              const u = ((a / 0.16) + k / 3) % 1;
-              this.drawRainbowLeaf(g, at.x + Math.sin(u * 8 + k) * 10, at.y - 95 + u * 75, 1.2 + u * 3, rims[k % 4], 1.25, 0.96);
-            }
+          const fy = (at.footY ?? at.y + 24) + 2;
+          // Beat 1A: Lush emerald pixel-art casting ring under caster feet
+          groundRing(g.under ?? g.top, at.x, fy, 46 * (0.65 + 0.45 * Math.min(1, t * 2.2)), 0x4ae05e, 0.86 * Math.min(1, t * 3), 5);
+          // Beat 1B: Rising pink-gold starlight & soft pastel caster aura
+          if (t > 0.18) {
+            const sa = Math.sin(Math.min(1, (t - 0.18) / 0.82) * Math.PI);
+            star4(g.add ?? g.top, at.x, at.y - 46, 15 * (0.7 + 0.4 * sa), 0xff92de, 0.94 * sa);
+            star4(g.add ?? g.top, at.x, at.y - 46, 8 * (0.7 + 0.4 * sa), 0xfff484, 0.98 * sa);
+            if (g.add) g.add.ellipse(at.x, at.y - 6, 34, 30).fill({ color: 0xc8ffd4, alpha: 0.22 * sa });
           }
-          // 2) Pink-yellow overhead activation star + soft white-pink caster aura!
-          if (a > 0.10 && a < 0.24) {
-            star4(g.top, at.x, at.y - 48, 16, 0xff8ad8, 0.96);
-            star4(g.top, at.x, at.y - 48, 8, 0xfff070, 0.98);
-            if (g.add) g.add.ellipse(at.x, at.y - 4, 30, 32).fill({ color: 0xffe0f6, alpha: 0.26 });
-          }
-          // 3) Horizontal orbiting ring of 6 vivid rainbow-rimmed almond emerald leaves + sparkles!
-          if (a > 0.06) {
-            const rf = Math.min(1, (a - 0.06) / 0.08);
-            for (let k = 0; k < 6; k++) {
-              const ang = a * 5.2 + (k / 6) * TAU;
-              const ox = Math.cos(ang) * 48 * rf, oy = Math.sin(ang) * 22 * rf;
-              if (g.add) g.add.circle(at.x + ox, at.y - 6 + oy, 14).fill({ color: rims[k % 4], alpha: 0.24 });
-              this.drawRainbowLeaf(g, at.x + ox, at.y - 6 + oy, ang + Math.PI * 0.5, rims[k % 4], 1.22, 0.98);
-              if (k % 2 === 0) star4(g.top, at.x + ox + 10, at.y - 14 + oy, 4.2, 0xffffff, 0.92);
-            }
+          // Beat 1C: 6 vivid rainbow-rimmed willow leaves blossoming into a tilted orbiting magic ring!
+          const rf = Math.min(1, a / 0.12);
+          for (let k = 0; k < 6; k++) {
+            const ang = a * 5.8 + (k / 6) * TAU;
+            const ox = Math.cos(ang) * 48 * rf, oy = Math.sin(ang) * 24 * rf;
+            this.drawRainbowLeaf(g, at.x + ox, at.y - 8 + oy, ang + Math.PI * 0.5, rims[k % 4], 1.20, 0.98);
+            if (k % 2 === 0) star4(g.add ?? g.top, at.x + ox + 9, at.y - 14 + oy, 4.8, 0xffffff, 0.94);
           }
         });
       },
-      release({ follow, foe }) {
+      release({ follow, angle = 0 }) {
         if (this._busy) return;
         this._busy = true; this._n = 0;
-        // Soft, subtly fading pale-lime homing sight-line (NO rigid thick horizontal laser wire!).
-        live(0.42, (h, t, dt, g) => {
-          if (h.age > h.life - 0.05) this._busy = false;
-          const at = follow?.(), fo = foe?.(); if (!at || !fo) return;
-          const fa = (1 - t) * 0.55;
-          g.top.moveTo(at.x + 14, at.y - 6).lineTo(fo.x - 12, fo.y - 6).stroke({ color: 0x8ef878, width: 1.5, alpha: fa });
+        const c = Math.cos(angle), s = Math.sin(angle);
+        // Beat 2: Directional emerald-rainbow petal muzzle flash & expanding release ring (ZERO thin green wire, symmetric L/R!).
+        live(0.32, (h, t, dt, g) => {
+          if (h.age > h.life - 0.04) this._busy = false;
+          const at = follow?.(); if (!at) return;
+          const mx = (at.waistX ?? at.x) + c * 22, my = (at.waistY ?? at.y) - 4 + s * 14;
+          const fade = 1 - t;
+          px.burst(g.add ?? g.top, mx, my, 24 + 22 * t, 8, 0x56ea6c, 0xf4ffd4, 0.92 * fade, h.seed);
+          groundRing(g.under ?? g.top, at.x, (at.footY ?? at.y + 24) + 2, 34 + 34 * t, 0x5ae872, 0.72 * fade, 4);
+          for (let k = 0; k < 4; k++) {
+            const a = angle + (k - 1.5) * 0.42;
+            const d = 14 + 36 * t;
+            star4(g.add ?? g.top, mx + Math.cos(a) * d, my + Math.sin(a) * d, 5.5 * fade, k % 2 ? 0xffe664 : 0x82f0ff, 0.94 * fade);
+          }
         });
       },
       projectile({ follow }) {
-        const rims = [0x58b8ff, 0xb876ff, 0xff78d4, 0xffe466];
+        const rims = [0x58c8ff, 0xc27eff, 0xff7ad8, 0xffe664];
         const idx = (this._n = (this._n ?? 0) + 1);
         const rim = rims[idx % 4];
-        // Alternate curved upper & lower weaving homing arcs around centerline (ref 2856ms-3221ms)!
+        // Beat 3: Alternate curved upper & lower weaving homing arcs dragging lush tapered rainbow-emerald pixel ribbons!
         const arcSign = idx % 2 === 0 ? -1 : 1;
-        const arcAmp = 24 + (idx % 3) * 10;
-        live(0.36, (h, t, dt, g) => {
+        const arcAmp = 28 + (idx % 3) * 12;
+        live(0.44, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
-          const curveY = Math.sin(Math.min(1, h.age / 0.17) * Math.PI) * arcAmp * arcSign;
-          const ly = at.y - 8 + curveY;
-          if (g.add) g.add.circle(at.x, ly, 16).fill({ color: rim, alpha: 0.28 });
-          this.drawRainbowLeaf(g, at.x, ly, h.age * 24, rim, 1.32, 1);
-          star4(g.top, at.x - 14, ly - 8, 4.4, 0xffffff, 0.94);
+          const curveY = Math.sin(Math.min(1, h.age / 0.20) * Math.PI) * arcAmp * arcSign;
+          const lx = at.x, ly = at.y - 8 + curveY;
+          h.pts = (h.pts ?? []).concat([[lx, ly]]).slice(-9);
+          drawTaperedPixelRibbon({ g, sharedInk, pts: h.pts, mainColor: rim, coreColor: 0xeaffcc, deepColor: 0x0e5422, headWidth: 16, alpha: 0.94, sparkle: true, clock: h.age });
+          const prev = h.pts.length >= 2 ? h.pts[h.pts.length - 2] : [lx - 1, ly];
+          const heading = Math.atan2(ly - prev[1], lx - prev[0]);
+          this.drawRainbowLeaf(g, lx, ly, heading, rim, 1.36, 1);
+          if (h.pts.length >= 3) {
+            const [sx, sy] = h.pts[Math.floor(h.pts.length * 0.5)];
+            star4(g.add ?? g.top, sx, sy - 6 * arcSign, 5.2, 0xfff8b8, 0.92);
+          }
+          h.acc = (h.acc ?? 0) + dt;
+          if (h.acc >= 0.04) {
+            h.acc = 0;
+            spawnP({ shape: 'px', x: lx, y: ly, vx: (rand() - 0.5) * 45, vy: -20 - rand() * 25, size: 4.5, size1: 1.5, pal: 'wood', add: true, life: 0.24, drag: 0.9 });
+          }
         });
       },
-      hit({ x, y, final }) {
+      hit({ x, y, groundY = y, final }) {
         if (!final) {
-          // Crossed X-shaped emerald leaves pinning onto target on hits 1-5 (ref 3004ms-3318ms)!
-          live(0.22, (h, t, dt, g) => {
+          // Crossed X-shaped rainbow-rimmed pixel leaves + crisp emerald slash on hits 1-5!
+          live(0.24, (h, t, dt, g) => {
             const f = 1 - t * 0.55;
-            this.drawRainbowLeaf(g, x, y - 6, 0.78, 0x58b8ff, 1.42, f);
-            this.drawRainbowLeaf(g, x, y - 6, -0.78, 0xff78d4, 1.42, f);
-            px.slash(g.top, x, y - 6, 36, 0.75, 0.95, 7, 0x9cff8a, 0xffffff, 0.92 * (1 - t));
+            this.drawRainbowLeaf(g, x, y - 6, 0.78, 0x58c8ff, 1.42, f);
+            this.drawRainbowLeaf(g, x, y - 6, -0.78, 0xff7ad8, 1.42, f);
+            if (!g.part?.('foliage', 'incision', t, x, y - 6, { scale: 1.4, alpha: 0.94 * (1 - t) })) {
+              px.slash(g.top, x, y - 6, 36, 0.75, 0.95, 7, 0x9cff8a, 0xffffff, 0.92 * (1 - t));
+            }
           });
           return;
         }
-        // Delay 0.06s so crisp giant 13-spike emerald-white starburst blooms right AFTER white HS clears on normal arena (ref 3660ms)!
-        live(0.46, (h, t, dt, g) => {
-          if (h.age < 0.06) return;
-          const p = (h.age - 0.06) / 0.40;
+        // Final hit: emerald-gold pixel starburst + expanding ground leaf shock ring + fluttering petal spray!
+        live(0.48, (h, t, dt, g) => {
+          if (h.age < 0.05) return;
+          const p = (h.age - 0.05) / 0.43;
           const f = 1 - p * 0.85;
-          const sc = 0.85 + 0.35 * Math.min(1, p * 3.5);
-          if (g.add) g.add.circle(x, y - 6, 68 * sc).fill({ color: 0xb8ffac, alpha: 0.42 * f });
-          spiky(g.top, x, y - 6, 74 * sc, 13, 0x24b828, 0.98 * f, 0.2);
-          spiky(g.top, x, y - 6, 56 * sc, 13, 0x6ef852, 0.98 * f, 0.35);
-          spiky(g.top, x, y - 6, 32 * sc, 13, 0xffffff, 0.98 * f, 0.5);
+          const sc = 0.85 + 0.38 * Math.min(1, p * 3.4);
+          groundRing(g.under ?? g.top, x, groundY + 4, 24 + 62 * p, 0x4ae05e, 0.84 * f, 5);
+          if (g.add) g.add.circle(x, y - 6, 64 * sc).fill({ color: 0xb8ffac, alpha: 0.36 * f });
+          spiky(g.top, x, y - 6, 72 * sc, 13, 0x24b828, 0.98 * f, 0.2);
+          spiky(g.top, x, y - 6, 54 * sc, 13, 0x6ef852, 0.98 * f, 0.35);
+          spiky(g.top, x, y - 6, 30 * sc, 13, 0xffffff, 0.98 * f, 0.5);
           for (let k = 0; k < 8; k++) {
             const a = (k / 8) * TAU + p * 0.8;
             star4(g.top, x + Math.cos(a) * (34 + 42 * p), y - 6 + Math.sin(a) * (28 + 34 * p), 5.5 * f, 0xe8ffd8, 0.94 * f);
@@ -12731,16 +12788,13 @@ export function createPbMoveScripts(api) {
           const mx = at.x + dir * 24, my = at.y - 6;
           const tx = target ? target.x : (mx + Math.cos(angle) * 280);
           const ty = target ? target.y : (my + Math.sin(angle) * 280);
-          // Dotted cyan laser-sight line solidifying into a razor-sharp aiming beam!
-          const dx = tx - mx, dy = ty - my, dist = Math.hypot(dx, dy) || 1;
-          const segs = 14;
-          for (let i = 0; i < segs; i++) {
-            const u0 = i / segs, u1 = (i + (t < 0.55 ? 0.45 : 0.92)) / segs;
-            g.top.moveTo(mx + dx * u0, my + dy * u0).lineTo(mx + dx * u1, my + dy * u1)
-              .stroke({ color: 0x42c2ff, width: 2 + 1.5 * t, alpha: 0.45 + 0.5 * t });
-          }
-          if (t > 0.65) {
-            g.top.moveTo(mx, my).lineTo(tx, ty).stroke({ color: 0xffffff, width: 1.8, alpha: 0.85 * ((t - 0.65) / 0.35) });
+          // Converging aqua pixel energy beads pulsing from muzzle toward target crosshair (NO thin solid laser wire!).
+          const dx = tx - mx, dy = ty - my;
+          for (let i = 0; i < 6; i++) {
+            const u = ((i / 6) + h.age * 2.2) % 1;
+            const bx = mx + dx * u, by = my + dy * u;
+            const beadR = 2.5 + 3.5 * u;
+            px.disc(g.add ?? g.top, bx, by, beadR, u > 0.7 ? 0xffffff : 0x62dcff, (0.4 + 0.55 * t) * Math.sin(u * Math.PI));
           }
           // Rotating/closing 4-bracket cyan sniper crosshair reticle locking tightly onto target!
           const rad = 42 - 22 * Math.min(1, t * 1.15);
@@ -12758,40 +12812,44 @@ export function createPbMoveScripts(api) {
           px.disc(g.top, mx, my, 5 + 4 * t, 0xc8f6ff, 0.92);
         });
       },
-      release({ follow, foe = null, angle = 0 }) {
+      release({ follow, angle = 0 }) {
         const at0 = follow?.(); if (!at0) return;
-        const dir = Math.cos(angle) >= 0 ? 1 : -1;
-        const target = foe?.();
+        const c = Math.cos(angle), s = Math.sin(angle);
+        const dir = c >= 0 ? 1 : -1;
         const mx = at0.x + dir * 24, my = at0.y - 6;
-        const tx = target ? target.x : (mx + Math.cos(angle) * 280);
-        const ty = target ? target.y : (my + Math.sin(angle) * 280);
-        // Supersonic needle-thin cyan-white vapor trail held through cone impact + crisp muzzle flash!
-        live(0.48, (h, t, dt, g) => {
-          const fade = t < 0.55 ? 1 : 1 - (t - 0.55) / 0.45;
-          if (h.age < 0.14) {
-            const mf = 1 - h.age / 0.14;
-            px.burst(g.top, mx, my, 28 * (0.8 + 0.3 * (h.age / 0.14)), 8, 0x3ea8ff, 0xffffff, 0.96 * mf, h.seed);
-          }
-          const startU = Math.min(0.75, t * 0.82);
-          const x0 = mx + (tx - mx) * startU, y0 = my + (ty - my) * startU;
-          g.top.moveTo(x0, y0).lineTo(tx, ty).stroke({ color: 0x1664c8, width: 7 * fade, alpha: 0.86 * fade });
-          g.top.moveTo(x0, y0).lineTo(tx, ty).stroke({ color: 0x72dcff, width: 4 * fade, alpha: 0.96 * fade });
-          g.top.moveTo(x0, y0).lineTo(tx, ty).stroke({ color: 0xffffff, width: 2.2 * fade, alpha: 0.98 * fade });
+        // Short, high-pressure aqua muzzle blast + expanding foam ring right at the muzzle (ZERO cross-screen horizontal line!).
+        live(0.24, (h, t, dt, g) => {
+          const fade = 1 - t;
+          const jetLen = 28 + 30 * Math.sin(Math.min(1, t * 2.2) * Math.PI * 0.5);
+          drawTaperedPixelRibbon({
+            g, sharedInk,
+            pts: [[mx - c * 4, my - s * 4], [mx + c * (jetLen * 0.52), my + s * (jetLen * 0.52)], [mx + c * jetLen, my + s * jetLen]],
+            mainColor: 0x38b6ff, coreColor: 0xffffff, deepColor: 0x0b3a84,
+            headWidth: 16 * fade, alpha: 0.94 * fade, sparkle: true, clock: h.age
+          });
+          px.burst(g.top, mx, my, 26 + 14 * t, 8, 0x3ea8ff, 0xffffff, 0.95 * fade, h.seed);
+          px.ring(g.under ?? g.top, at0.x, (at0.footY ?? at0.y + 24) + 2, 18 + 30 * t, 0x3ea8ff, 0xe8fbff, 0.78 * fade, 4);
         });
+        waterDrops(mx + c * 10, my, 9, 165, 0.28);
       },
       projectile({ follow, angle = 0, life = 0.45 }) {
         live(life, (h, t, dt, g) => {
           const at = follow?.(); if (!at) { h.age = h.life; return; }
           const a = at.angle ?? angle, c = Math.cos(a), s = Math.sin(a), nx = -s, ny = c;
-          // Align dead-center on the -6px aiming sightline with a sleek glowing water-spear silhouette!
           const py = at.y - 6;
-          g.top.moveTo(at.x - c * 44, py - s * 44).lineTo(at.x + c * 16, py + s * 16).stroke({ color: 0x42beff, width: 9, alpha: 0.72 });
-          g.top.poly([at.x + c * 32, py + s * 32, at.x - c * 20 + nx * 10, py - s * 20 + ny * 10, at.x - c * 12, py - s * 12, at.x - c * 20 - nx * 10, py - s * 20 - ny * 10])
+          h.pts = (h.pts ?? []).concat([[at.x, py]]).slice(-8);
+          drawTaperedPixelRibbon({ g, sharedInk, pts: h.pts, mainColor: 0x38b6ff, coreColor: 0xf0fcff, deepColor: 0x0b3a84, headWidth: 18, alpha: 0.94, sparkle: true, clock: h.age });
+          g.top.poly([at.x + c * 34, py + s * 34, at.x - c * 20 + nx * 11, py - s * 20 + ny * 11, at.x - c * 12, py - s * 12, at.x - c * 20 - nx * 11, py - s * 20 - ny * 11])
             .fill({ color: 0x0b3a84, alpha: 0.96 });
-          g.top.poly([at.x + c * 28, py + s * 28, at.x - c * 16 + nx * 7, py - s * 16 + ny * 7, at.x - c * 10, py - s * 10, at.x - c * 16 - nx * 7, py - s * 16 - ny * 7])
+          g.top.poly([at.x + c * 30, py + s * 30, at.x - c * 16 + nx * 7.5, py - s * 16 + ny * 7.5, at.x - c * 10, py - s * 10, at.x - c * 16 - nx * 7.5, py - s * 16 - ny * 7.5])
             .fill({ color: 0x42beff, alpha: 0.98 });
-          g.top.poly([at.x + c * 24, py + s * 24, at.x - c * 10 + nx * 3.5, py - s * 10 + ny * 3.5, at.x - c * 10 - nx * 3.5, py - s * 10 - ny * 3.5])
+          g.top.poly([at.x + c * 26, py + s * 26, at.x - c * 10 + nx * 3.8, py - s * 10 + ny * 3.8, at.x - c * 10 - nx * 3.8, py - s * 10 - ny * 3.8])
             .fill({ color: 0xffffff, alpha: 0.98 });
+          h.acc = (h.acc ?? 0) + dt;
+          if (h.acc >= 0.045) {
+            h.acc = 0;
+            spawnP({ shape: 'px', x: at.x - c * 10, y: py - s * 10, vx: -c * 55 + (rand() - 0.5) * 40, vy: -22 - rand() * 25, size: 4.5, size1: 1.5, pal: 'water', add: true, life: 0.22, drag: 0.9 });
+          }
         });
       },
       hit({ x, y, groundY, angle = 0 }) {
@@ -14436,9 +14494,12 @@ export function createPbMoveScripts(api) {
                 if (segP <= 0) break;
                 const nx = cx + nodes[i][0], ny = at.y + nodes[i][1];
                 const ex = px0 + (nx - px0) * segP, ey = py0 + (ny - py0) * segP;
-                g.top.moveTo(px0, py0).lineTo(ex, ey).stroke({ color: 0xa274f8, width: 4, alpha: 0.55 * ca });
-                g.top.moveTo(px0, py0).lineTo(ex, ey).stroke({ color: 0xf4f0ff, width: 1.8, alpha: 0.92 * ca });
-                if (segP >= 0.95) this.drawFourStar(g, nx, ny, 6.5, 0.95 * ca);
+                // Twinkling pixel starlight beads instead of skinny straight wires
+                for (let b = 1; b <= 3; b++) {
+                  const bu = b / 4;
+                  star4(g.add ?? g.top, px0 + (ex - px0) * bu, py0 + (ey - py0) * bu, 3.2, 0xd8c8ff, 0.78 * ca);
+                }
+                if (segP >= 0.95) this.drawFourStar(g, nx, ny, 7.2, 0.96 * ca);
                 px0 = nx; py0 = ny;
               }
             };

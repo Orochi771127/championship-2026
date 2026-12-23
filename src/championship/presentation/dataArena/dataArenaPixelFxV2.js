@@ -25,6 +25,7 @@ import { resolveMoveSpecV2 } from "../../modes/dataArena/dataArenaMoveCatalogV2.
 import { createFirebirdEffect, usesFirebird } from './dataArenaFirebird.js';
 import { createPbMoveScripts, pbMoveBody } from "./dataArenaPbMoveScripts.js";
 import { createPixelBrushKit, createPbTemplateEngine, PB_DECLARATIVE_MOVES } from "./dataArenaPbMoveTemplates.js";
+import { emitCastAnticipation, emitLaunchMuzzle, emitDashDustSmoke } from "./dataArenaPbVfxPrimitives.js";
 
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -1477,8 +1478,21 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
       const prevTag = fxTag; fxTag = tag;
       try {
       const script = scriptFor(moveId,speciesId);
-      // A staged move shows only its own windup: no generic charge when its script has none.
-      if (script) { script.cast?.({ x, y, follow, angle, windup, foe }); stats.casts++; return; }
+      // Staged move plays its own cast() when present; otherwise offensive PB moves get a
+      // compact pixel-art anticipation sigil + converging motes (vfx-combat-feel Beat 1),
+      // keeping pb-100 & pb-060 untouched.
+      if (script) {
+        if (script.cast) {
+          script.cast({ x, y, follow, angle, windup, foe });
+        } else if (moveId && moveId !== 'pb-100' && moveId !== 'pb-060' && String(moveId).startsWith('pb-')) {
+          const pb = resolveMoveSpecV2(moveId)?.pb324;
+          if (pb && pb.power > 0) {
+            emitCastAnticipation({ live: inkLive, sharedInk, spawnP, follow, x, y, angle, windup, element: pb.element, ultimate: pb.ultimate, reducedMotion });
+          }
+        }
+        stats.casts++;
+        return;
+      }
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey);
       // The charge is visible for the whole windup: an orb grows in the hand until the release (2026-11-26 blind review).
@@ -1570,7 +1584,18 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
         spawnP({ shape: "star", x, y, size: 22, size1: 4, rot: angle, pal: "white", add: true, life: 0.24 });
         stats.releases++; return;
       }
-      if (script) { script.release?.({ x, y, follow, angle, foe, zone, zones }); stats.releases++; return; }
+      if (script) {
+        if (script.release) {
+          script.release({ x, y, follow, angle, foe, zone, zones });
+        } else if (moveId && moveId !== 'pb-100' && moveId !== 'pb-060' && String(moveId).startsWith('pb-')) {
+          const pb = resolveMoveSpecV2(moveId)?.pb324;
+          if (pb && pb.power > 0) {
+            emitLaunchMuzzle({ live: inkLive, sharedInk, spawnP, x, y, angle, element: pb.element, melee, ultimate: pb.ultimate, reducedMotion });
+          }
+        }
+        stats.releases++;
+        return;
+      }
       const spec = resolveMoveSpecV2(moveId);
       const pk = normalizePalKey(spec.paletteKey);
       const arch = spec.v2Archetype;
@@ -1813,6 +1838,10 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
     guardBlock({ x, y, angle = 0, parry = false }) {
       shields.push({ pixel: pixelMove, x, y: y - 10, radius: parry ? 48 : 44, color: parry ? 0x9ef4ff : 0xeef8ff, core: parry ? 0xffe46b : 0xffffff, age: 0, life: parry ? 0.44 : 0.36, halfHex: true, angle, parry });
       px.guardBlock({ x, y: y - 10, angle, parry });
+    },
+
+    dashSmoke({ x, y, dirX = 1, dirY = 0, follow = null }) {
+      emitDashDustSmoke({ live: inkLive, sharedInk, spawnP, x, y, dirX, dirY, follow, reducedMotion });
     },
 
     clash({ x, y }) {

@@ -39,6 +39,8 @@ test('a skill hit is scaled by the dual-ring matchup and announced', () => {
   const baseDmg = relayMove(state.player.kit.moves[0]).damage;
   const events = [];
   for (let tries = 0; tries < 8 && !events.some(e => e.type === 'RIVAL_HIT' && e.cause === 'SKILL'); tries++) {
+    // It is a close flame (183 px): start each try right beside the rival, who sidesteps.
+    state.player.x = rival.x - 60; state.player.y = rival.y;
     sim.step({ cast: 0, autoAim: true }); for (let i = 0; i < 70; i++) { sim.step({}); events.push(...sim.drainEvents()); }
   }
   const hit = events.find(e => e.type === 'RIVAL_HIT' && e.cause === 'SKILL');

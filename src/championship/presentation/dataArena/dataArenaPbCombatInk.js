@@ -1,3 +1,5 @@
+import { drawTaperedPixelRibbon } from './dataArenaPbVfxPrimitives.js';
+
 const PACK = 'motion-ink';
 const clamp = (n) => Math.max(0, Math.min(1,n));
 export function ink(g,name,t,x,y,tint,scale=1,rotation=0,alpha=1,layer='top') {
@@ -289,7 +291,10 @@ export function createNormalEffects(live) {
         live(.29,(slot,t,dt,g)=>put(g,'pulse',t,args.x,args.y,1.3+1.9*t,args.angle,1-t*t,'top',lilac));
       },
       projectile(args) {
+        const pts=[];
         attach(args.life,args,(g,t,x,y,a,age)=>{
+          pts.push([x,y]); if(pts.length>7) pts.shift();
+          drawTaperedPixelRibbon({g,pts,mainColor:0xc79eff,coreColor:0xf8f0ff,deepColor:0x583692,headWidth:16,alpha:.86,sparkle:false,clock:age});
           const dx=Math.cos(a),dy=Math.sin(a),phase=age*4%1;
           put(g,'pulse',phase,x-dx*39,y-dy*39,.85,a,.84);
           put(g,'sonic-head',(phase+.40)%1,x-dx*19,y-dy*19,.89,a,.73);
@@ -697,7 +702,10 @@ export function createNormalEffects(live) {
         });
       },
       projectile(args) {
+        const pts=[];
         attach(args.life,args,(g,t,x,y,a,age)=>{
+          pts.push([x,y]); if(pts.length>7) pts.shift();
+          drawTaperedPixelRibbon({g,pts,mainColor:0x76d6ff,coreColor:0xf2fdff,deepColor:0x2c6896,headWidth:14,alpha:.88,sparkle:false,clock:age});
           const phase=age*5%1;
           put(g,'gust',phase,x-Math.cos(a)*33,y-Math.sin(a)*33,1.33,a,.86,'top',0xc2edff);
           put(g,'hail-core',phase,x,y,1.53,age*6);
@@ -779,7 +787,10 @@ export function createNormalEffects(live) {
     'pb-286': {
       ...missile('star','speed-wake','star',1.12,gold,false),
       projectile(args) {
+        const pts=[];
         attach(args.life,args,(g,t,x,y,a,age)=>{
+          pts.push([x,y]); if(pts.length>7) pts.shift();
+          drawTaperedPixelRibbon({g,pts,mainColor:0xffd862,coreColor:0xffffec,deepColor:0xa86b14,headWidth:14,alpha:.88,sparkle:false,clock:age});
           for(let i=2;i>=0;i--) {
             const gap=i*Math.min(27,age*340), u=(age*5+.13*i)%1;
             put(g,'star',u,x-gap*Math.cos(a),y-gap*Math.sin(a),1.18-i*.18,age*4,.98-i*.23,'top',gold);
@@ -1134,7 +1145,10 @@ export function createPoisonEffects(live) {
         });
       },
       projectile(args) {
+        const pts=[];
         attach(args.life,args,(g,t,x,y,a,age)=>{
+          pts.push([x,y]); if(pts.length>8) pts.shift();
+          drawTaperedPixelRibbon({g,pts,mainColor:0x9640cc,coreColor:0xecc8ff,deepColor:0x2b0f42,headWidth:16,alpha:.9,dark:true,sparkle:false,clock:age});
           const phase=(age*6)%1;
           stamp(g,'spores',phase,x-Math.cos(a)*19,y-Math.sin(a)*19,.73,a,.88);
           stamp(g,'mire-core',phase,x,y,1.1,a);
@@ -1250,6 +1264,7 @@ export function createInsectEffects(live) {
         part(g,clip,t,x,y-32-Math.sin(t*Math.PI)*7,.84+.42*t,0);
       }) : prepare(clip,.88),
       projectile(args) {
+        const pts=[];
         attached(args.life,args,(g,t,x,y,a,h,p) => {
           const phase = (h.age*8)%1;
           const dx = Math.cos(a), dy = Math.sin(a);
@@ -1265,6 +1280,8 @@ export function createInsectEffects(live) {
           } else if (clip==='wind-cut') {
             part(g,'wing-scale',phase,x-dx*17,y-dy*17,.81,a,.94);
           }
+          pts.push([x,y]); if(pts.length>7) pts.shift();
+          drawTaperedPixelRibbon({g,pts,mainColor:tint,coreColor:0xffffff,deepColor:0x2d6844,headWidth:12,alpha:.84,sparkle:false,clock:h.age});
           part(g,clip,phase,x,y,size,a);
         });
       },
@@ -1825,18 +1842,51 @@ export function createDarkEffects(live) {
   const firstPulses=new Set();
   return {
     'pb-049':{
+      release({follow,x=0,y=0,angle=0}){
+        const p=socket(follow,x,y);
+        const c=Math.cos(angle),s=Math.sin(angle);
+        live(.22,(h,t,dt,g)=>{
+          const fade=1-t;
+          if(g.under){
+            const rr=20+32*t;
+            g.under.ellipse(p.x,(follow?.()?.footY??p.y+24)+2,rr,rr*.42).stroke({color:0x2b104c,width:4.5,alpha:.82*fade});
+            g.under.ellipse(p.x,(follow?.()?.footY??p.y+24)+2,rr*.84,rr*.35).stroke({color:0x8c4ce8,width:2.5,alpha:.76*fade});
+          }
+          ink(g,'vanish-smoke',t,p.x+c*12,p.y+s*10,0x3c1a66,.95*(.7+.4*t),angle,.85*fade);
+          part(g,'impact',t,p.x+c*18,p.y+s*14,.85*(.65+.45*t),angle,.92*fade);
+        });
+      },
       projectile({follow,angle=0,life}){
         live(life,(h,t,dt,g)=>{
           const p=follow();if(!p){h.age=h.life;return;}
-          part(g,'pulse',(h.age*4)%1,p.x,p.y,.82+Math.min(1,h.age/.48)*1.10,angle);
+          const a=p.angle??angle,c=Math.cos(a),s=Math.sin(a);
+          h.pts=(h.pts??[]).concat([[p.x,p.y]]).slice(-8);
+          // Opaque dark-violet tapered umbra wake (normal blend only so silhouette stays crisp on bright ocean!)
+          drawTaperedPixelRibbon({g,pts:h.pts,mainColor:0x6d2ce0,coreColor:0xe4c4ff,deepColor:0x17062c,headWidth:20,alpha:.94,dark:true,sparkle:false,clock:h.age});
+          const pulseScale=.86+Math.min(1,h.age/.44)*1.12;
+          part(g,'pulse',((h.age*4)+.45)%1,p.x-c*16,p.y-s*16,pulseScale*.76,a,.74);
+          part(g,'pulse',(h.age*4)%1,p.x,p.y,pulseScale,a,.98);
+          if(h.pts.length>=3){
+            const [wx,wy]=h.pts[Math.floor(h.pts.length*.45)];
+            ink(g,'vanish-smoke',(h.age*3)%1,wx,wy,0x3a1664,.64,a,.46);
+          }
         });
       },
       hit(args){
         const p=socket(args.follow,args.x,args.y),a=args.angle??0;
+        const gy=args.groundY??(p.y+24);
         const edgeX=p.x-Math.cos(a)*18,edgeY=p.y-Math.sin(a)*18+3;
-        live(.106,(h,t,dt,g)=>part(g,'contact-notch',t,edgeX,edgeY,
-          (args.final?1.24:1.01)*(1-.18*t),a,1-t*t*t));
-        contact({...p,angle:a},args.final?1.49:1.01);
+        live(.28,(h,t,dt,g)=>{
+          const fade=1-t*t;
+          if(g.under){
+            const rr=22+56*t;
+            g.under.ellipse(p.x,gy+3,rr,rr*.42).stroke({color:0x18072e,width:5,alpha:.86*fade});
+            g.under.ellipse(p.x,gy+3,rr*.86,rr*.36).stroke({color:0x9b5cf2,width:2.8,alpha:.88*fade});
+          }
+          if(t<.48)part(g,'contact-notch',t/.48,edgeX,edgeY,(args.final?1.32:1.06)*(1-.18*t),a,1-t);
+          ink(g,'vanish-smoke',t,p.x,p.y,0x36145e,(args.final?1.35:1.05)*(.75+.45*t),a,.72*fade);
+        });
+        contact({...p,angle:a},args.final?1.58:1.12);
       }
     },
     'pb-050':{
@@ -2266,6 +2316,8 @@ export function createPsionicEffects(live) {
         live(life,(h,t,dt,g)=>{
           const p=follow?.();if(!p){h.age=h.life;return;}
           const a=p.angle??angle,c=Math.cos(a),s=Math.sin(a);
+          h.pts=(h.pts??[]).concat([[p.x,p.y]]).slice(-7);
+          drawTaperedPixelRibbon({g,pts:h.pts,mainColor:tint??0xd0a4ff,coreColor:0xffffff,deepColor:0x4b2478,headWidth:14,alpha:.86,sparkle:false,clock:h.age});
           part(g,tail,(h.age*4)%1,p.x-c*18,p.y-s*18,scale*.58,a,.78,'top',tint);
           part(g,shot,(h.age*2.9)%1,p.x,p.y,scale,a,1,'top',tint);
         });
@@ -2275,11 +2327,10 @@ export function createPsionicEffects(live) {
         const dx=origin?x-origin.x:Math.cos(angle)*64,dy=origin?y-origin.y:Math.sin(angle)*64;
         const distance=Math.max(1,Math.hypot(dx,dy));
         live(.29,(h,t,dt,g)=>{
-          if (beamTail && h.age<0.09) {
-            const fade=1-h.age/.09, reach=Math.min(85,Math.max(0,distance-16))*(.38+.62*fade);
+          if (beamTail && h.age<0.12) {
+            const fade=1-h.age/.12, reach=Math.min(92,Math.max(0,distance-16))*(.38+.62*fade);
             const sx=x-dx/distance*reach,sy=y-dy/distance*reach;
-            g.top.moveTo(sx,sy).lineTo(x,y).stroke({color:0x60b9d6,width:4,alpha:fade});
-            g.top.moveTo(sx,sy).lineTo(x,y).stroke({color:0xe9fff6,width:2,alpha:fade});
+            drawTaperedPixelRibbon({g,pts:[[sx,sy],[(sx+x)*.5,(sy+y)*.5],[x,y]],mainColor:0x60b9d6,coreColor:0xe9fff6,deepColor:0x1a5678,headWidth:11*fade,alpha:fade,sparkle:false,clock:h.age});
           }
           if(h.age<.09)part(g,shot,t,x-Math.cos(angle)*10,y-Math.sin(angle)*10,scale*(1-h.age/.09),angle,1,'top',tint);
           part(g,'shock',t,x,y,(final?1.20:1)*burst,angle,1-t*t,'top',tint);

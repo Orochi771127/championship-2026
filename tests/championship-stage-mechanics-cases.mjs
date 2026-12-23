@@ -164,7 +164,9 @@ test('in the real 3v3: each zone 1 stage plays under its rule, and a stage witho
   bloom.run(40);
   const firstPlain = plain.of('ARENA_ACTIVE')[0].at, firstBloom = bloom.of('ARENA_ACTIVE')[0].at;
   assert.ok(firstBloom < firstPlain - 3, `the gardens open sooner (${firstBloom} vs ${firstPlain})`);
-  assert.ok(bloom.of('ARENA_ACTIVE').length > plain.of('ARENA_ACTIVE').length);
+  // One of the two fights may end early: count over the time both were fought.
+  const both = Math.min(bloom.sim.getState().time, plain.sim.getState().time), opened = (fight) => fight.of('ARENA_ACTIVE').filter((event) => event.at <= both).length;
+  assert.ok(opened(bloom) > opened(plain));
   assert.equal(bloom.of('STAGE_MECHANIC')[0].phase, 'START');
 
   for (const portrait of [false, true]) for (const stage of [2, 5]) {

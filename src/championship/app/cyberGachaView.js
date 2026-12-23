@@ -507,6 +507,8 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
   pityPicker.setAttribute("aria-modal", "true");
   root.append(wallet, modes, machinePane, synthPane, bagPane, boxPane, revealStage, pityPicker, clock);
   host.append(root);
+  // The host joins the page after this call.
+  setTimeout(() => fx(machine, "gacha-prime"), 0);
 
   let lastFrame = null;
   let shownSerial = null;
@@ -1073,8 +1075,10 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     claim.disabled = !pending.length || frame.diamonds === null;
     claim.addEventListener("click", () => {
       const result = intents.claimDiamondRewards?.();
-      if (result?.ok && result.granted) fx(claim, "purchase", uiText("鑽石 +{n}", { n: fmt(result.granted) }));
-      else fx(claim, "denied");
+      // The claim repaints this card, so its key may be gone from the page by now.
+      const at = claim.isConnected === false ? rewardsCard : claim;
+      if (result?.ok && result.granted) fx(at, "purchase", uiText("鑽石 +{n}", { n: fmt(result.granted) }));
+      else fx(at, "denied");
     });
     // PLAY_FINDINGS_20261222: the key stands above the rows; under thirteen of them it was off a phone's screen.
     rewardsCard.append(claim, list);
