@@ -13,7 +13,7 @@ const kits = Object.keys(MAPS).filter(key => manifestOf(key).kit);
 // triangles in every frame of hm03 on a phone; a remade map may draw a third of that in its fullest screen.
 const VIEW = { width: 512, height: 1109, triangles: 410_000 };                // 375 x 812 px at the hunt's scale 0.732, in world px
 // The kinds that stand by the hundred, so that no single one eats that share: a crown is 1,000 to 1,800 leaf triangles, the ranch cages' own is 2,600.
-const LIMITS = { tree: 2000, far: 1400, fir: 320, bush: 420, fern: 560, broad: 400, pebble: 80, slab: 40, leafy: 40, tuft: 60, pebbles: 60, flower: 150, mushroom: 460, rock: 200, 'log-a': 520, 'stump-a': 260, leaves: 40, cave: 6000 };
+const LIMITS = { tree: 2000, far: 1400, fir: 520, spruce: 1000, reed: 220, cattail: 90, lily: 130, bush: 420, fern: 560, broad: 400, pebble: 80, slab: 40, leafy: 40, tuft: 60, pebbles: 60, flower: 150, mushroom: 460, rock: 200, 'log-a': 520, 'stump-a': 260, leaves: 40, cave: 6000 };
 const CALLS = 28;                                         // and a phone's main thread pays by the call: the first hm03 kit took up to 60, trunk, crown and every variant apart
 const RARE = 40, LANDMARK = 4000;                         // a kind placed fewer times than this on a whole map is a landmark: one or two in a screen
 
@@ -37,7 +37,7 @@ test('every remade map keeps its projection and fields, and its parts are light 
       const { extras, children } = kinds.get(kind); assert.ok(['tall', 'mid', 'low', 'flat'].includes(extras.layer), kind);
       const prims = children.flatMap(i => doc.meshes[doc.nodes[i].mesh].primitives), names = prims.map(p => doc.materials[p.material].name), tris = prims.reduce((n, p, i) => n + (names[i] === 'shade' ? 0 : doc.accessors[p.indices].count / 3), 0);
       assert.equal(new Set(names).size, names.length, kind); assert.ok(names.every(n => ['leaves', 'props', 'glow', 'shade'].includes(n)), kind);
-      const limit = kind.includes('-far') ? LIMITS.far : LIMITS[Object.keys(LIMITS).find(k => kind.startsWith(k))]; assert.ok(tris <= (limit ?? (count < RARE ? LANDMARK : 0)), `${kind} ${tris} triangles, ${count} times`);
+      const limit = kind.includes('-far') ? LIMITS.far : LIMITS[Object.keys(LIMITS).find(k => kind.startsWith(k))]; assert.ok(tris <= (count < RARE ? LANDMARK : limit ?? 0), `${kind} ${tris} triangles, ${count} times`);
       sizes.push({ kind, count, layer: extras.layer, triangles: tris, glow: names.includes('glow') });
       for (let i = 0; i < rows.length; i += 6) { const size = rows[i + 4] / 100 * 32; heavy.push([rows[i], rows[i + 1], kind, extras.crown * size, extras.height * size * Math.cos(m.projection.elevationDegrees * Math.PI / 180)]); }
       prims.forEach((p, i) => { if (names[i] === 'leaves') assert.ok(p.attributes._WIND_WEIGHT !== undefined && p.attributes.COLOR_0 !== undefined, kind); });

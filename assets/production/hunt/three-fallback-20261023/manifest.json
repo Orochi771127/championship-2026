@@ -100,7 +100,7 @@
       "frames": [
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm05-day.webp",
-          "sha256": "be46bdae2ab8d62aceb3dd66a45f52e3481bf4495c13ac4c9eb133a8003a2c88"
+          "sha256": "eacad9a8d1c42e1865147ce2889cadc02e17a4ec4ea3861b1eef71037295e2cf"
         }
       ]
     },
@@ -114,7 +114,7 @@
       "frames": [
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm05-night.webp",
-          "sha256": "0646e256c92e34da053b45c3071e9bf3facedd662c66389e1eb7410b644cc93e"
+          "sha256": "f376a90fa35f904caa827d4f0dc1c2e17a0b1e3646d496de3dbd3d60065d7b6a"
         }
       ]
     },
