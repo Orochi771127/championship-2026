@@ -6,7 +6,7 @@ import test from 'node:test';
 import fs from 'node:fs';
 import * as THREE from 'three';
 import { MAPS } from '../src/championship/presentation/vs2/huntThree/manifestBindings.mjs';
-import { HUNT_AMBIENT_MAX, huntAmbientKind, huntAmbientAllowed, createHuntAmbientLife, huntAmbientRandom } from '../src/championship/presentation/vs2/huntThree/ambientLife.mjs';
+import { HUNT_AMBIENT_MAX, huntAmbientKind, huntAmbientAllowed, createHuntAmbientLife, huntAmbientRandom, createHuntVents, validateVents, HUNT_VENT_LIMIT, HUNT_VENT_WISPS } from '../src/championship/presentation/vs2/huntThree/ambientLife.mjs';
 
 const doc = (dataset = {}, reduce = false) => ({ documentElement: { dataset }, defaultView: { matchMedia: () => ({ matches: reduce }) } });
 
@@ -79,4 +79,24 @@ test('the hunt map updates the layer every frame and disposes it', () => {
   assert.match(source, /ambientLife\.update\(\{now,center,halfWidth,halfHeight/);
   assert.match(source, /cleanup\('ambient life',\(\)=>ambientLife\.dispose\(\)\)/);
   assert.match(source, /ambient:ambientLife\.diagnostics\(\)/);
+});
+
+test('smoke over the vents is one see-through mesh that moves, stops with the rest and cleans up', () => {
+  const scene = new THREE.Scene(), page = doc(), vents = [[2480, 1720, 5.19, 2.2], [163, 2368, 3.64, 0.7]];
+  const smoke = createHuntVents({ THREE, scene, vents, at: (x, y, h) => [x / 32, h, y / 32], unit: 1, doc: page });
+  assert.equal(scene.children.length, 1); const [mesh] = scene.children, { material, geometry } = mesh;
+  assert.equal(geometry.index.count, 2 * HUNT_VENT_WISPS * 6); assert.deepEqual([...geometry.getAttribute('position').array.slice(0, 3)].map(v => +v.toFixed(2)), [77.5, 5.19, 53.75]);
+  assert.equal(material.transparent, true); assert.equal(material.depthWrite, false, 'never hides partners'); assert.equal(material.depthTest, true); assert.equal(mesh.castShadow, false);
+  smoke.update({ now: 2500 }); assert.equal(mesh.visible, true); assert.equal(material.uniforms.uTime.value, 2.5);
+  page.documentElement.dataset.quality = 'saver'; smoke.update({ now: 9000 }); assert.equal(mesh.visible, false); assert.equal(material.uniforms.uTime.value, 2.5, 'stands still when it is off');
+  page.documentElement.dataset.quality = ''; page.documentElement.dataset.motion = 'reduced'; smoke.update({ now: 9000 }); assert.equal(mesh.visible, false);
+  let freed = 0; geometry.addEventListener('dispose', () => freed++); material.addEventListener('dispose', () => freed++); smoke.dispose(); assert.equal(scene.children.length, 0); assert.equal(freed, 2);
+});
+
+test('a map without vents gets no smoke, and wrong vents are refused', () => {
+  const scene = new THREE.Scene(), none = createHuntVents({ THREE, scene, vents: undefined, at: () => [0, 0, 0] }); none.update({ now: 1 }); none.dispose(); assert.equal(scene.children.length, 0);
+  assert.deepEqual(validateVents(undefined), []);
+  for (const bad of [{}, [[1, 2, 3]], [[1, 2, 3, NaN]], [[-1, 2, 3, 1]], [[1, 2881, 3, 1]], [[1, 2, -1, 1]], [[1, 2, 3, 0]], [[1, 2, 3, 9]], Array(HUNT_VENT_LIMIT + 1).fill([1, 2, 3, 1])]) assert.throws(() => validateVents(bad));
+  const map = fs.readFileSync('src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs', 'utf8');
+  assert.match(map, /cleanup\('vent smoke',\(\)=>ventSmoke\.dispose\(\)\)/); assert.match(map, /ventSmoke\.update\(\{now\}\)/);
 });

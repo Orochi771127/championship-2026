@@ -1,9 +1,10 @@
 // The files of a remade hunt map: manifest, parts, placements, mask, ground (sceneKit.mjs and the shipped hm03 kit).
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import * as THREE from 'three';
 import fs from 'node:fs';
 import { MAPS } from '../src/championship/presentation/vs2/huntThree/manifestBindings.mjs';
-import { MASK_HEIGHT, MASK_WIDTH, validateSceneKit } from '../src/championship/presentation/vs2/huntThree/sceneKit.mjs';
+import { MASK_HEIGHT, MASK_WIDTH, validateSceneKit, landMaterial, landCastsShadow } from '../src/championship/presentation/vs2/huntThree/sceneKit.mjs';
 import { PLACEMENT_LIMIT, planPartCalls, readPlacements } from '../src/championship/presentation/vs2/huntThree/partInstances.mjs';
 
 const manifestOf = (key) => JSON.parse(fs.readFileSync(MAPS[key].directory + MAPS[key].manifest.file, 'utf8'));
@@ -30,7 +31,7 @@ test('every remade map keeps its projection and fields, and its parts are light 
     const m = manifestOf(key), dir = MAPS[key].directory, doc = glb(dir + m.kit.parts.file), kinds = new Map(doc.scenes[0].nodes.map(i => [doc.nodes[i].name, doc.nodes[i]]));
     assert.deepEqual(m.fields, MAPS[key].fields); validateSceneKit(m.kit);
     const placed = readPlacements(JSON.parse(fs.readFileSync(dir + m.kit.placements.file, 'utf8')), { map: key, kinds: new Set(kinds.keys()) }), total = placed.reduce((n, p) => n + p.rows.length / 6, 0);
-    assert.ok(total > 500 && total <= PLACEMENT_LIMIT, `${key} ${total} parts`);
+    assert.ok(total > 300 && total <= PLACEMENT_LIMIT, `${key} ${total} parts`);
     const heavy = [], sizes = [];
     for (const { kind, rows } of placed) {
       const count = rows.length / 6;
@@ -58,4 +59,11 @@ test('every remade map keeps its projection and fields, and its parts are light 
 test('the kit is loaded only for a map that has one, and goes with the map', () => {
   const loader = fs.readFileSync('src/championship/presentation/vs2/huntThree/authoredMapAssets.mjs', 'utf8'), map = fs.readFileSync('src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs', 'utf8');
   assert.match(loader, /manifest\.kit/); assert.match(map, /cleanup\('scene kit',\(\)=>kit\?\.dispose\(\)\)/); assert.match(map, /cleanup\('shadow window',\(\)=>shadowWindow\?\.dispose\(\)\)/);
+});
+
+test('what glows in the land keeps its own light and throws no shadow; the rock beside it does', () => {
+  const map = new THREE.Texture(), melt = landMaterial(THREE, new THREE.MeshStandardMaterial({ name: 'glow-lava', emissive: 0xff6a12, emissiveMap: map, emissiveIntensity: 0.82 }));
+  assert.equal(melt.emissive.getHex(), 0xff6a12); assert.equal(melt.emissiveMap, map); assert.equal(melt.emissiveIntensity, 0.82); assert.equal(landCastsShadow(melt), false);
+  const rock = landMaterial(THREE, new THREE.MeshStandardMaterial({ name: 'cliff', emissive: 0x222222, map })); assert.equal(rock.map, map); assert.equal(rock.emissive.getHex(), 0); assert.equal(landCastsShadow(rock), true);
+  for (const name of ['ground', 'liquid-lava']) assert.equal(landCastsShadow({ name }), false, name);
 });

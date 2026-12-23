@@ -90,6 +90,72 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+// Smoke over a vent, see-through and soft, as over the machines of the ranch cages: a few wisps that rise, lean with the
+// wind, widen and thin out. All vents of a map are one mesh of quads; the shader moves them, nothing is made per frame.
+export const HUNT_VENT_LIMIT = 16, HUNT_VENT_WISPS = 9;
+/** A remade map's vents (its manifest's kit.vents): [[x, y, height, size], ...] in world px, units and part sizes. */
+export function validateVents(vents) {
+  if (vents === undefined || vents === null) return [];
+  if (!Array.isArray(vents) || vents.length > HUNT_VENT_LIMIT) throw new Error('HUNT_VENTS');
+  for (const row of vents) if (!Array.isArray(row) || row.length !== 4 || !row.every(Number.isFinite) || row[0] < 0 || row[1] < 0 || row[0] > 2880 || row[1] > 2880 || row[2] < 0 || row[3] <= 0 || row[3] > 4) throw new Error('HUNT_VENT_ROW');
+  return vents;
+}
+const WISP_VERTEX = `
+attribute vec2 aCorner;
+attribute vec4 aWisp;                                   // size, start of its life, a number of its own, speed
+uniform float uTime;
+uniform float uUnit;
+varying vec2 vCorner;
+varying vec3 vWisp;
+void main() {
+  float age = fract(uTime * aWisp.w + aWisp.y), turn = aWisp.z * 6.2831853, size = aWisp.x * uUnit;
+  vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+  vec3 p = position + vec3(0.0, size * 5.0 * age, 0.0);
+  p += right * size * (0.95 * age * age + sin(turn + age * 4.4 + uTime * 0.3) * 0.16 * (0.3 + age));
+  float c = cos(turn + age * 0.8), s = sin(turn + age * 0.8), r = size * mix(0.30, 1.35, pow(age, 0.85));
+  vec2 q = vec2(c * aCorner.x - s * aCorner.y, s * aCorner.x + c * aCorner.y) * r;
+  p += right * q.x + up * q.y;
+  vCorner = aCorner;
+  vWisp = vec3(age, aWisp.z, smoothstep(0.0, 0.14, age) * pow(1.0 - age, 0.7));
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+}`;
+const WISP_FRAGMENT = `
+uniform float uLight;
+varying vec2 vCorner;
+varying vec3 vWisp;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+float soft(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
+void main() {
+  vec2 q = vCorner * 1.7 + vec2(vWisp.y * 37.0, vWisp.y * 11.0 - vWisp.x * 1.5);
+  float n = soft(q) * 0.65 + soft(q * 2.3) * 0.35;
+  float a = (1.0 - smoothstep(0.1, 1.0, length(vCorner) + (n - 0.42) * 0.95)) * (0.55 + 0.6 * n) * vWisp.z * 0.95;
+  if (a < 0.006) discard;
+  // The melt below lights the first breath of it; higher up it is grey and gets darker, so that it reads over lava too.
+  vec3 tint = mix(mix(vec3(0.38, 0.35, 0.34), vec3(0.16, 0.10, 0.05), min(1.0, vWisp.x * 2.2)), mix(vec3(0.66, 0.62, 0.60), vec3(0.34, 0.25, 0.16), min(1.0, vWisp.x * 2.2)), n) * uLight + vec3(0.85, 0.30, 0.06) * smoothstep(0.30, 0.0, vWisp.x) * 0.55;
+  gl_FragColor = vec4(tint, a);
+  #include <colorspace_fragment>
+}`;
+/** vents: kit.vents; at(x, y, height): the scene point of a place on the map; unit: how long one part unit is in the scene. Off like the rest of this file. */
+export function createHuntVents({ THREE, scene, vents = [], at, unit = 1, night = false, doc = globalThis.document }) {
+  if (!validateVents(vents).length) return Object.freeze({ update() {}, dispose() {}, diagnostics: () => ({ vents: 0, wisps: 0, visible: false }) });
+  const count = vents.length * HUNT_VENT_WISPS, position = new Float32Array(count * 12), corner = new Float32Array(count * 8), wisp = new Float32Array(count * 16), index = new Uint16Array(count * 6), random = huntAmbientRandom(97);
+  vents.forEach(([x, y, height, size], v) => { const place = at(x, y, height), shift = random(); for (let k = 0; k < HUNT_VENT_WISPS; k++) {
+    const n = v * HUNT_VENT_WISPS + k, own = random(), speed = 0.115 / Math.sqrt(size);              // every wisp of a vent keeps its distance to the next
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach((c, i) => { position.set(place, (n * 4 + i) * 3); corner.set(c, (n * 4 + i) * 2); wisp.set([size, (shift + k / HUNT_VENT_WISPS) % 1, own, speed], (n * 4 + i) * 4); });
+    index.set([0, 1, 2, 0, 2, 3].map(i => n * 4 + i), n * 6);
+  } });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(position, 3)); geometry.setAttribute('aCorner', new THREE.BufferAttribute(corner, 2)); geometry.setAttribute('aWisp', new THREE.BufferAttribute(wisp, 4)); geometry.setIndex(new THREE.BufferAttribute(index, 1));
+  const material = new THREE.ShaderMaterial({ name: 'hunt-vent-smoke', vertexShader: WISP_VERTEX, fragmentShader: WISP_FRAGMENT, transparent: true, depthTest: true, depthWrite: false, uniforms: { uTime: { value: 0 }, uUnit: { value: unit }, uLight: { value: night ? 0.6 : 1 } } });
+  const mesh = new THREE.Mesh(geometry, material); mesh.name = 'hunt-vent-smoke'; mesh.frustumCulled = false; mesh.renderOrder = 2; scene.add(mesh);
+  return Object.freeze({
+    update({ now }) { mesh.visible = huntAmbientAllowed(doc); if (mesh.visible) material.uniforms.uTime.value = (now % 3_600_000) / 1000; },
+    dispose() { scene.remove(mesh); geometry.dispose(); material.dispose(); },
+    diagnostics: () => ({ vents: vents.length, wisps: count, visible: mesh.visible })
+  });
+}
+
 function seeds(count, random) {
   const out = new Float32Array(count * 4);
   for (let i = 0; i < out.length; i++) out[i] = random();

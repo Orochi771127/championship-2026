@@ -419,6 +419,7 @@ def main():
             shutil.copyfile(a.sand, os.path.join(a.out, 'dunes.webp')); new['kit']['sand'] = row('dunes.webp')
         if recipe.get('liquid'):                                         # the map's own water colours, over those of the style
             new['kit']['liquid'] = recipe['liquid']
+        if recipe.get('vents'): new['kit']['vents'] = recipe['vents']        # where smoke rises: x, y in world px, height and size in units
         if recipe.get('land') in ('flat', 'open-flat'):                 # every tile one can walk on lies at height 0
             new['flatSupport'] = dict(height=0, exclusions=[]); new.pop('groundHeights', None)
         with open(os.path.join(a.out, 'manifest.json'), 'w', encoding='utf-8', newline='\n') as f:

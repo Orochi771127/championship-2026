@@ -222,7 +222,8 @@ const STYLE = {
 	float crack = smoothstep( 0.26 + 0.16 * melt, 0.02, big.g ) + 0.45 * smoothstep( 0.13, 0.0, small.g ) * ( 0.35 + 0.65 * melt );
 	float heat = clamp( crack * ( 0.60 + 0.34 * pulse ) + 0.42 * melt + 0.34 * smoothstep( 0.8, 0.0, shore ), 0.0, 1.25 );
 	body = uLiquidDeep * ( 0.7 + 0.8 * small.r ) * ( 1.0 - 0.8 * smoothstep( 0.2, 0.7, heat ) );
-	shine = uLiquidShallow * smoothstep( 0.12, 0.55, heat ) + ( uLiquidLight - uLiquidShallow ) * smoothstep( 0.42, 0.85, heat ) + ( uLiquidFoam - uLiquidLight ) * smoothstep( 0.82, 1.2, heat );`
+	shine = uLiquidShallow * smoothstep( 0.12, 0.55, heat ) + ( uLiquidLight - uLiquidShallow ) * smoothstep( 0.42, 0.85, heat ) + ( uLiquidFoam - uLiquidLight ) * smoothstep( 0.82, 1.2, heat );
+	shine += body * 0.65; body *= 0.35;                     // the melt lights itself: a wall's shade and the night dim it only a little`
 };
 
 const VERTEX_ANCHOR = '#include <begin_vertex>', BODY_ANCHOR = '#include <color_fragment>', SHINE_ANCHOR = '#include <opaque_fragment>';

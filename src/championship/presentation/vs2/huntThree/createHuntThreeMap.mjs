@@ -15,7 +15,8 @@ import {huntActorLight,huntRimDirection,createHuntActorLightUniforms,installHunt
 import {createHuntGroundContact,huntGroundKind,huntWaterTint} from './groundContact.mjs';
 import {createSunShade,easeShade,SUN_SHADE} from '../../grounding/sunShade.js';
 import {HUNT_ACTOR_MOTION} from '../huntActorMotion.js';
-import {createHuntAmbientLife} from './ambientLife.mjs';
+import {createHuntAmbientLife,createHuntVents} from './ambientLife.mjs';
+import {PART_PX} from './partInstances.mjs';
 import {createHuntDrainFlow} from './drainFlow.mjs';
 import {createHuntLiquidFlow} from './liquidFlow.mjs';
 import {createHuntShadowWindow,shownWorldRect} from './shadowWindow.mjs';
@@ -55,6 +56,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
   const groundContact=createHuntGroundContact({THREE,scene,map,mapKey:manifest.map,liquid:manifest.kit?.liquid});
   // Ambient life in the map's own space: snow, fireflies, pollen, embers, dust (ambientLife.mjs).
   const ambientLife=createHuntAmbientLife({THREE,scene,mapKey:manifest.map??'hm02',fieldId,groundHeight:manifest.flatSupport?.height??0});
+  const ventSmoke=createHuntVents({THREE,scene,vents:manifest.kit?.vents??[],at:(x,y,h)=>{const foot=map.ground(x,y,0);return [foot[0],h*PART_PX/map.k,foot[2]];},unit:PART_PX/map.k,night:fieldId.endsWith('_02')});
   const drainFlow=createHuntDrainFlow({THREE,scene,map,mapKey:manifest.kit?null:manifest.map??'hm02'});   // a remade map's own water runs by itself
   let active=true, view=null, pass=null, extension=null, gltf=null, prototypeGltf=null, sizeKey='', restoreFallback=null, external=null, frameIndex=0, suspended=false, liquidFlow=null, geometryRelease=null, kit=null, shadowWindow=null;
   const controller=new AbortController(), resourceDisposer=createResourceDisposer(), batches=new Set(),cleanupErrors=[];
@@ -86,7 +88,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
     for(const a of actors.values())for(const owned of [a.geometry,a.material,a.userData.shadow?.geometry,a.userData.shadow?.material,a.userData.cast?.geometry,a.userData.cast?.material,a.userData.core?.geometry,a.userData.core?.material])resourceDisposer.once(owned);
     for(const mesh of floorProps){scene.remove(mesh);resourceDisposer.once(mesh.geometry);resourceDisposer.once(mesh.material);}
     floorProps.length=0;
-    actors.clear();cleanup('wild batch',()=>wildBatch?.dispose());wildBatch=null;cleanup('ground contact',()=>groundContact.dispose());cleanup('sun shade',()=>sunShade?.dispose());cleanup('scene kit',()=>kit?.dispose());cleanup('tree wind',()=>external?.treeWind?.dispose());cleanup('shadow window',()=>shadowWindow?.dispose());cleanup('dust',()=>{for(const m of dustMeshes.splice(0)){scene.remove(m);m.geometry.dispose();m.material.dispose();}if(dustTexture){const c=dustTexture.image;dustTexture.dispose();if(c&&typeof c.getContext==='function'){c.width=0;c.height=0;}dustTexture=null;}});cleanup('ambient life',()=>ambientLife.dispose());cleanup('drain flow',()=>drainFlow.dispose());cleanup('liquid flow',()=>liquidFlow?.dispose());cleanup('actor textures',()=>textures.dispose());
+    actors.clear();cleanup('wild batch',()=>wildBatch?.dispose());wildBatch=null;cleanup('ground contact',()=>groundContact.dispose());cleanup('vent smoke',()=>ventSmoke.dispose());cleanup('sun shade',()=>sunShade?.dispose());cleanup('scene kit',()=>kit?.dispose());cleanup('tree wind',()=>external?.treeWind?.dispose());cleanup('shadow window',()=>shadowWindow?.dispose());cleanup('dust',()=>{for(const m of dustMeshes.splice(0)){scene.remove(m);m.geometry.dispose();m.material.dispose();}if(dustTexture){const c=dustTexture.image;dustTexture.dispose();if(c&&typeof c.getContext==='function'){c.width=0;c.height=0;}dustTexture=null;}});cleanup('ambient life',()=>ambientLife.dispose());cleanup('drain flow',()=>drainFlow.dispose());cleanup('liquid flow',()=>liquidFlow?.dispose());cleanup('actor textures',()=>textures.dispose());
     for(const batch of batches)resourceDisposer.once(batch);batches.clear();
     cleanup('scene',()=>resourceDisposer.gltf(gltf));cleanup('prototypes',()=>resourceDisposer.gltf(prototypeGltf));cleanup('external assets',releaseExternal);
     cleanup('authored shadow',()=>sun.shadow.dispose());
@@ -192,7 +194,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
       const {center,halfWidth,halfHeight}=map.viewport(view,app.screen.width,app.screen.height);
       camera.left=-halfWidth;camera.right=halfWidth;camera.top=halfHeight;camera.bottom=-halfHeight;
       camera.position.set(...center.map((v,i)=>v+500*map.eye[i]));camera.up.set(...map.up);camera.lookAt(...center);camera.updateProjectionMatrix();
-      const now=globalThis.performance?.now?.()??Date.now();drainFlow.update({now});liquidFlow?.update({now});external?.treeWind?.update({now});const extended=extension?.update?.({now,view,camera})===true;
+      const now=globalThis.performance?.now?.()??Date.now();drainFlow.update({now});liquidFlow?.update({now});ventSmoke.update({now});external?.treeWind?.update({now});const extended=extension?.update?.({now,view,camera})===true;
       ambientLife.update({now,center,halfWidth,halfHeight,pixelRatio:(view.transform?.scale??1)*app.renderer.resolution});
       if(actorLightUniforms){camera.updateMatrixWorld();const rim=huntRimDirection(camera,sun.position.toArray(),sun.target.position.toArray());actorLightUniforms.hmActorRimDir.value.set(rim[0],rim[1]);}
       const nextSize=`${app.screen.width}:${app.screen.height}:${app.renderer.resolution}`;
@@ -444,7 +446,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
       if(!reviewHarness)throw new Error('HUNT_REVIEW_ONLY');suspended=Boolean(value);
       if(suspended){restore();restoreFallback?.();}
     },
-    getDiagnostics(){return {active,kit:kit?.diagnostics()??null,shadow:shadowWindow?.diagnostics()??null,wildBatch:wildBatch?.diagnostics()??null,groundContact:groundContact.diagnostics(),ambient:ambientLife.diagnostics(),drainFlow:drainFlow.diagnostics(),water:liquidFlow?.diagnostics()??null,geometry:geometryRelease?.diagnostics()??null,threeUsed:active&&!suspended&&view!==null,renderer:'THREE_SHARED_PIXI_WEBGL2_HUNT_UNIFIED',map:manifest.map??'hm02',fieldId,canvasCount:1,contextCount:1,actorCount:actors.size,actorTextureCount:textures.getDiagnostics().entries,actorTextures:textures.getDiagnostics(),assetVersion:manifest.assetVersion??null,treeSelection:manifest.treeSelection??null,horizontalRotationEnabled:false,hd2d:hd2d?.getDiagnostics()??null,projectionElevationDegrees:manifest.projection.elevationDegrees,residentFrameTextures:external?.textures.length??0,frameIndex,externalAssets:external?.stats??null,fallback2DRetained:true,fallback2DReleaseApproved:false,qaApproved:false,three:renderer?.info,measuredMobilePerformance:false,cleanupErrors:[...cleanupErrors,...resourceDisposer.getErrors()],sharedPass:pass?.getDiagnostics()??null};},
+    getDiagnostics(){return {active,kit:kit?.diagnostics()??null,shadow:shadowWindow?.diagnostics()??null,wildBatch:wildBatch?.diagnostics()??null,groundContact:groundContact.diagnostics(),ambient:ambientLife.diagnostics(),vents:ventSmoke.diagnostics(),drainFlow:drainFlow.diagnostics(),water:liquidFlow?.diagnostics()??null,geometry:geometryRelease?.diagnostics()??null,threeUsed:active&&!suspended&&view!==null,renderer:'THREE_SHARED_PIXI_WEBGL2_HUNT_UNIFIED',map:manifest.map??'hm02',fieldId,canvasCount:1,contextCount:1,actorCount:actors.size,actorTextureCount:textures.getDiagnostics().entries,actorTextures:textures.getDiagnostics(),assetVersion:manifest.assetVersion??null,treeSelection:manifest.treeSelection??null,horizontalRotationEnabled:false,hd2d:hd2d?.getDiagnostics()??null,projectionElevationDegrees:manifest.projection.elevationDegrees,residentFrameTextures:external?.textures.length??0,frameIndex,externalAssets:external?.stats??null,fallback2DRetained:true,fallback2DReleaseApproved:false,qaApproved:false,three:renderer?.info,measuredMobilePerformance:false,cleanupErrors:[...cleanupErrors,...resourceDisposer.getErrors()],sharedPass:pass?.getDiagnostics()??null};},
     dispose
   });
 }

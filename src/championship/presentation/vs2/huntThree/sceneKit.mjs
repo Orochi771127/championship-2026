@@ -7,13 +7,24 @@ import { createHuntGroundMaterial, GROUND_LIMIT } from './groundBlend.mjs';
 import { createHuntWind } from './wind.mjs';
 import { createHuntSand } from './sandWind.mjs';
 import { validateLiquidLooks } from './liquidFlow.mjs';
+import { validateVents } from './ambientLife.mjs';
 
 export const MASK_WIDTH = 720, MASK_HEIGHT = 1440;
+
+/** What gives light itself (glow-*: lava falls, pools, cracks) stays as bright in the shade and at night, and throws no shadow. */
+const glows = (material) => Boolean(material?.name?.startsWith('glow-'));
+/** The land's walls and glowing places, matt like the parts. */
+export function landMaterial(THREE, from) {
+  const made = new THREE.MeshLambertMaterial({ name: from.name, map: from.map, color: from.color, vertexColors: from.vertexColors, side: from.side });
+  if (glows(from)) { made.emissive.copy(from.emissive); made.emissiveMap = from.emissiveMap; made.emissiveIntensity = from.emissiveIntensity; }
+  return made;
+}
+export const landCastsShadow = (material) => material?.name !== 'ground' && !material?.name?.startsWith('liquid-') && !glows(material);
 
 export function validateSceneKit(kit) {
   if (kit?.schema !== 'HUNT_SCENE_KIT.v1' || !Array.isArray(kit.ground) || kit.ground.length < 1 || kit.ground.length > GROUND_LIMIT) throw new Error('HUNT_KIT_SCHEMA');
   for (const asset of [kit.parts, kit.placements, kit.mask, ...kit.ground, ...(kit.sand ? [kit.sand] : [])]) validateIdentity(asset);
-  validateLiquidLooks(kit.liquid);
+  validateLiquidLooks(kit.liquid); validateVents(kit.vents);
   return kit;
 }
 
@@ -43,11 +54,11 @@ export async function loadSceneKit({ THREE, manifest, map, fieldId, root, parse,
     const surface = createHuntGroundMaterial({ THREE, textures: ground, mask, map, toMap: toScene.clone().invert(), over: sand && { ...sand.ground, uniforms: sand.uniforms } }), replaced = new Set(), matt = new Map();
     root.traverse((mesh) => {
       if (!mesh.isMesh) return;
-      mesh.receiveShadow = true; mesh.castShadow = mesh.material?.name !== 'ground' && !mesh.material?.name?.startsWith('liquid-');
+      mesh.receiveShadow = true; mesh.castShadow = landCastsShadow(mesh.material);
       if (mesh.material?.name === 'ground') { replaced.add(mesh.material); mesh.material = surface; }
       else if (mesh.material?.isMeshStandardMaterial && !mesh.material.name.startsWith('liquid-')) {      // rock walls: matt, like the parts
         const from = mesh.material;
-        if (!matt.has(from)) matt.set(from, new THREE.MeshLambertMaterial({ name: from.name, map: from.map, color: from.color, vertexColors: from.vertexColors, side: from.side }));
+        if (!matt.has(from)) matt.set(from, landMaterial(THREE, from));
         mesh.material = matt.get(from);
       }
     });
