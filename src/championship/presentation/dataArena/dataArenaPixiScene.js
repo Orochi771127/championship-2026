@@ -277,7 +277,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   /** The shell for one fighter from its burst record (relay): wrap, then scatter; a short shatter when it ends. */
   function drawArenaBurstShell(key, body, burst, role, view) {
     // In the air it goes up with the body and is a little larger, for the open wings.
-    const rise = flightRise(body.id), stands = view.roleHeight ?? ROLE_HEIGHT[role] ?? 80, height = stands * (rise > 0 ? 1.2 : 1);
+    const rise = flightRise(body.id), stands = view.roleHeight ?? ROLE_HEIGHT[role] ?? 80, height = stands * (1 + 0.2 * Math.min(1, rise / 20));
     const centerY = body.y - floorOffset(body.x, body.y) - stands * 0.5 - rise;
     const shape = { x: body.x, y: centerY, width: height * 0.8, height, zIndex: body.y + 0.5, color: GACHA_BLOODLINES[burst?.bloodline]?.color ?? null };
     const since = burst && burst.startedAt !== null ? (burst.performanceAge ?? (state.time - burst.startedAt)) : Infinity, reveal = relayBurstRevealSeconds(burst);
@@ -3136,7 +3136,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           camera.addTrauma(state.relayRules === 'pb' && ownShakeOf(hitSource(event, 'rival')?.moveId) !== null ? 0 : (event.guarded ? 0.14 : 0.34));
           if (!purePixelFx && !atlasContact) burst(event.x, event.y - 30, { count: event.guarded ? 4 : 8, speed: 200, tint: event.guarded ? 0xffd166 : 0xff4a4a });
           const trialKey = state.relayRules === 'pb' && event.contact?.actionId != null ? `P:${event.contact.actionId}` : null;
-          damageNumber(event.x, event.y - 56, event.amount, event.guarded ? 0xffe08a : 0xffb0a8, trialKey);
+          damageNumber(event.x, event.y - 56 - sideRise('player'), event.amount, event.guarded ? 0xffe08a : 0xffb0a8, trialKey);
           // 3v3 trial: hits on the player read their place in a multi-hit attack too (one freeze per attack, as on rivals).
           const struckP = struckAt(state.player, event.x, event.y);
           heavyHit(event.amount, struckP.x, struckP.y, { angle: hitAng, guarded: event.guarded, side: "rival", moveId: hitSource(event, 'rival')?.moveId ?? null, ultimate: hitSource(event, 'rival')?.ultimate,
@@ -4049,7 +4049,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           const blocked = MAP.battleFieldId===lampField ? event.dark ?? darkHit(state.relay.boss,state.player)
             : MAP.battleFieldId===spearField ? farHit(state.relay.boss,event,state.player)
             : MAP.battleFieldId===oathField && shieldFront(state.relay.boss,event,state.player);
-          damageNumber(event.x, event.y - 56, event.amount, blocked ? 0xadb5bf : event.guarded ? 0xffe08a : 0xffffff,
+          damageNumber(event.x, event.y - 56 - sideRise('rival'), event.amount, blocked ? 0xadb5bf : event.guarded ? 0xffe08a : 0xffffff,
             state.relayRules === 'pb' && event.contact?.actionId != null ? `R:${event.contact.actionId}` : null,blocked);
           if (bossArt) {
             // Review of PR 573: one hold per blow, so the quick strikes of a beam, combo or pulse keep moving; and a chip

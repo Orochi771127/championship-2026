@@ -113,8 +113,17 @@ test('a form without wings that appears in the air drops to its feet; a form wit
   const drop = [];
   for (let i = 1, now = held; now && i < 30; i++) { now = bare.view.update(body(), far, { time: bare.time + i / 60, speciesId: 'species-001', ready: false }); drop.push(now?.z ?? 0); }
   assert.ok(drop[0] > 0 && drop[0] < bare.z && drop.at(-1) === 0 && drop.length < 12, String(drop));
-  const winged = up();
-  assert.ok(winged.view.update(body(), far, { time: winged.time, speciesId: 'species-188' }).z > 20);
+  // Through a middle form without wings to a winged one, and into a form that flies lower: never a jump.
+  const chain = up(), ease = (view, time, speciesId, from) => {
+    let last = view.update(body(), far, { time, speciesId }).z;
+    assert.equal(last, from, speciesId);
+    for (let i = 1; i < 60; i++) { const z = view.update(body(), far, { time: time + i / 60, speciesId }).z; assert.ok(Math.abs(z - last) < 6, `${speciesId} ${last} ${z}`); last = z; }
+    assert.ok(Math.abs(last - wingedPartner(speciesId).style.height) < 0.5, `${speciesId} ${last}`);
+  };
+  assert.equal(chain.view.update(body(), far, { time: chain.time, speciesId: 'species-173', ready: false }).z, chain.z);
+  ease(chain.view, chain.time, 'species-195', chain.z);
+  const lower = up();
+  ease(lower.view, lower.time, 'species-162', lower.z);
   const swap = up();
   assert.equal(swap.view.update(body(), far, { time: swap.time, speciesId: 'species-001', ready: false, seat: 1 }), null);
 });

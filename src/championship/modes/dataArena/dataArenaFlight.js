@@ -142,11 +142,14 @@ export function createArenaFlightView({ moveKind }) {
     update(body, foe, { time, speciesId = body.speciesId, byHand = false, seat = 0, ready = true, fighting = true, hold = false }) {
       if (shown !== speciesId || slot !== seat) {
         // A partner that comes in starts on its feet. A burst form that opens in the air keeps the height if it has wings.
-        const before = slot === seat ? flight : null;
+        // The new body starts at the very height of the old one and eases to its own. Without wings it drops to its feet.
+        const before = slot === seat ? flight : null, up = slot === seat ? before?.z ?? settle : 0;
         flight = createArenaFlight(speciesId);
-        if (flight && before?.z > 0) Object.assign(flight, { phase: before.phase, t: before.t, from: before.from, energy: before.energy, wants: before.wants, z: Math.min(before.z, flight.style.height) });
-        // A form without wings that appears up there drops to its feet instead of jumping there.
-        settle = flight ? 0 : before?.z ?? (slot === seat ? settle : 0);
+        if (flight && up > 0) {
+          const falling = before?.phase === 'LAND' || before?.phase === 'FALL';
+          Object.assign(flight, { phase: falling ? before.phase : 'FLY', from: up, z: up, energy: before?.energy ?? 1, wants: before?.wants ?? true, lockUntil: before?.lockUntil ?? 0 });
+        }
+        settle = flight ? 0 : up;
         shown = speciesId; slot = seat;
       }
       if (!flight || !ready) {
