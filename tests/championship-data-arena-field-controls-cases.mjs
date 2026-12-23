@@ -308,17 +308,16 @@ test('one final evolution wave per entrant, with wall, column, distance and simu
     }
     sim.step({burst:true});
     const x=r.x;
-    // The whole 72-frame shell wrap (Owner 2026-12-08: 「爆裂進化I跟II的特效都要完整呈現」), 78 halo frames, then 30
-    // frames of scatter before the wave.
-    const ticks=checkFilm(sim,{burst:true},180);
-    assert.equal(ticks,180,kind);
+    // Evolution II holds the fight for 5 s before the wave (Owner 2026-12-24: I = 4 s, II = 5 s, 「全場暫停」).
+    const ticks=checkFilm(sim,{burst:true},300);
+    assert.equal(ticks,300,kind);
     const events=sim.drainEvents(), waves=events.filter(e=>e.type==='EVOLUTION_WAVE');
     assert.equal(waves.length,kind==='simultaneous'?2:1,kind);
     const ownWave=waves.find(e=>e.side==='player');
     if (kind==='outside'||kind==='column') assert.equal(r.x,x,kind);
     else if (kind==='wall') assert.ok(r.x+r.radius <= 20*32 && ownWave.pushed<36);
     else assert.equal(ownWave.pushed,36);
-    assert.equal(b.performanceAge,3);
+    assert.equal(b.performanceAge,5);
     const clock=s.time;
     sim.step({burst:true});
     assert.ok(s.time>clock && !s.relay.performance);
@@ -390,7 +389,7 @@ test('a Journey zone holds and films swaps and bursts like the public 3v3; witho
     s.relay.team[s.relay.active].burst.phase = 'READY';
     sim.step({ burst: true });
     assert.deepEqual(s.relay.performance?.cues.map(c => c.kind), ['EVOLVE'], 'the burst is held');
-    assert.equal(checkFilm(sim, { burst: true }, 180), 180, 'for the whole 3 s');
+    assert.equal(checkFilm(sim, { burst: true }, 300), 300, 'for the whole 5 s');
     sim.step({ switchPartner: true });
     for (let i = 0; i < 40 && !s.relay.performance; i++) sim.step({});
     assert.deepEqual(s.relay.performance?.cues.map(c => [c.kind, c.side]), [['SWAP', 'player']], 'the swap is held');

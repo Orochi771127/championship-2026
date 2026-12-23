@@ -69,7 +69,7 @@ try{
    globalThis.__qaKind1Moves=new Set(catalog.listBattleCatalogRecords('moves').filter(m=>m.kind===1).map(m=>m.recordIndex));
    globalThis.__qaFirstKind1BySlot={};
    globalThis.__qaMatch=__qaBattleRuntime();globalThis.__qaAppIdentity=__qaStage.app;globalThis.__qaTicker=__qaStage.app.ticker;
-   globalThis.__qaCameraAudit={frames:0,violations:[],primaryViolations:[],byViewport:{},minZoom:Infinity,maxZoom:0};
+   globalThis.__qaCameraAudit={frames:0,evolutionFrames:0,evolutionShots:0,violations:[],primaryViolations:[],byViewport:{},minZoom:Infinity,maxZoom:0};
    globalThis.__qaAuditTick=()=>{
     const p=__qaBattleScene?.getFieldPlacement();if(!p)return;const r=p.artRect,a=__qaCameraAudit;
     for(const event of __qaSource.getView().nativeLifecycle?.normalFlow?.history??[]){
@@ -78,7 +78,10 @@ try{
     }
     a.frames++;const key=p.width+'x'+p.height,bucket=a.byViewport[key]??={frames:0,minZoom:Infinity,maxZoom:0};bucket.frames++;bucket.minZoom=Math.min(bucket.minZoom,p.zoom);bucket.maxZoom=Math.max(bucket.maxZoom,p.zoom);
     const box=__qaBattleScene.getDiagnostics().dynamicFx?.camera?.framingBox,cover=Math.max(p.width/r.width,p.height/r.height);
-    if(box&&box.left>=r.x&&box.top>=r.y&&box.right<=r.x+r.width&&box.bottom<=r.y+r.height&&(box.right-box.left)*cover<=p.width&&(box.bottom-box.top)*cover<=p.height){
+    // Owner 2026-12-24: the fight stops and the shot is the evolving partner's alone. Then its whole shell must be on the screen.
+    const e=p.evolution;if(e){a.evolutionFrames++;if(e.focus>=.999){a.evolutionShots++;const px=e.x*p.zoom+p.x,py=e.y*p.zoom+p.y,q=e.radius*p.zoom,crop=Math.max(0,q-px,q-py,px+q-p.width,py+q-p.height);
+      if((crop>1||q<p.height*.11)&&a.primaryViolations.length<16)a.primaryViolations.push({crop,evolution:e,p});}}
+    else if(box&&box.left>=r.x&&box.top>=r.y&&box.right<=r.x+r.width&&box.bottom<=r.y+r.height&&(box.right-box.left)*cover<=p.width&&(box.bottom-box.top)*cover<=p.height){
       const crop=Math.max(0,-(box.left*p.zoom+p.x),-(box.top*p.zoom+p.y),box.right*p.zoom+p.x-p.width,box.bottom*p.zoom+p.y-p.height);
       if(crop>1&&a.primaryViolations.length<16)a.primaryViolations.push({crop,box,p});
     }
@@ -212,7 +215,7 @@ try{
   report.firstVisibleVfxSubmission={events:vfxEvents,submissionOnly:true,gpuCompletionClaim:false,notEquivalentToFirstSkillLaunch:true};
   assert.equal(await page.locator('#cm-root').getAttribute('data-active-screen'),'BATTLE_FIELD');
   assert.equal(await page.evaluate(()=>__qaMatch===__qaBattleRuntime()),true,'no page/match replacement after the first cast');
-  report.cameraAudit=await page.evaluate(()=>{__qaStage.app.ticker.remove(__qaAuditTick);return __qaCameraAudit;});assert.ok(report.cameraAudit.frames>100);assert.deepEqual(report.cameraAudit.violations,[]);assert.deepEqual(report.cameraAudit.primaryViolations,[]);
+  report.cameraAudit=await page.evaluate(()=>{__qaStage.app.ticker.remove(__qaAuditTick);return __qaCameraAudit;});assert.ok(report.cameraAudit.frames>100);assert.ok(report.cameraAudit.evolutionShots>20,'this fight has an evolution: '+report.cameraAudit.evolutionShots);assert.deepEqual(report.cameraAudit.violations,[]);assert.deepEqual(report.cameraAudit.primaryViolations,[]);
   await page.locator('.cm-vs5-exit').click();await page.locator('.cm-dialog__action[data-action="leave"]').click();await step();report.exitScreen=await page.locator('#cm-root').getAttribute('data-active-screen');assert.notEqual(report.exitScreen,'BATTLE_FIELD');
  }
  assert.ok(report.requests.includes(manifestPath)&&report.requests.includes(expectedFrame.src));assert.deepEqual(report.errors,[]);assert.deepEqual(report.missing,[]);fs.writeFileSync(path.join(out,phase+'.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({phase,cases:report.cases.length,errors:report.errors,missing:report.missing}));

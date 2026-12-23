@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { READABLE_MOVES } from "../src/championship/presentation/dataArena/dataArenaPbReadableMoves.js";
 import { READABLE_PACKS, createReadableEffects, mergeReadable, readablePart, readableSlow } from "../src/championship/presentation/dataArena/dataArenaPbReadableInk.js";
+import { MOVE_SHOWS } from "../src/championship/presentation/dataArena/dataArenaMoveVariants.js";
 import { createPbPartLibrary } from "../src/championship/presentation/dataArena/dataArenaPbPartLibrary.js";
 import { PB324_MOVES } from "../src/championship/modes/dataArena/dataArenaPb324Catalog.js";
 import { relayMove } from "../src/championship/modes/dataArena/dataArenaRelay.js";
@@ -58,6 +59,8 @@ test("a move that was already good has no row, and without a row nothing about i
   for (const id of untouched) {
     assert.equal(readablePart(id, draw), draw, id);
     assert.equal(readableSlow(id), 1, id);
+    // A move with several shows (dataArenaMoveVariants.js) draws itself and has cases of its own.
+    if (MOVE_SHOWS[id]) continue;
     assert.equal(READABLE_PACKS[id], undefined, id);
     assert.equal(effects[id], undefined, id);
   }
@@ -66,7 +69,7 @@ test("a move that was already good has no row, and without a row nothing about i
 test("the layer only draws: it reads no rule and sends nothing back to the fight", () => {
   for (const file of ["dataArenaPbReadableInk.js", "dataArenaPbReadableMoves.js"]) {
     const source = fs.readFileSync(`src/championship/presentation/dataArena/${file}`, "utf8");
-    for (const [, from] of source.matchAll(/from "([^"]+)"/g)) assert.match(from, /^\.\/dataArenaPb|^\.\/dataArenaPixelJets/, `${file} reads ${from}`);
+    for (const [, from] of source.matchAll(/from "([^"]+)"/g)) assert.match(from, /^\.\/dataArenaPb|^\.\/dataArenaPixelJets|^\.\/dataArenaMoveVariants/, `${file} reads ${from}`);
   }
 });
 
