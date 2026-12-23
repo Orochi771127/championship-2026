@@ -1613,16 +1613,6 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       moveId: moveId ?? null
     };
   }
-  // Only the moves of the two on the field are kept decoded; a switch, a new form or the next rival loads theirs.
-  let fieldKits = [];
-  function primeFieldSounds() {
-    if (gameMode !== "RELAY" || !audio?.moves) return;
-    const state = sim.getState();
-    const kits = [state.player?.kit, (state.rivals?.find((rival) => rival.active) ?? state.rivals?.[0])?.kit];
-    if (kits.every((kit, i) => kit === fieldKits[i])) return;
-    fieldKits = kits;
-    void audio.moves.prime(kits.flatMap((kit) => [...(kit?.moves ?? []), kit?.ultimate]).filter(Boolean));
-  }
   // One of the 326 PB moves with its own sounds: the engine's general effect voices would play over them.
   const ownSound = (moveId) => moveId != null && audio?.moves?.covers(moveId) === true;
   const ownSupport = () => audio?.moves?.supportNow() === true;
@@ -1784,7 +1774,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     scene?.handleEvents(events);
     // Each zone emits its damage events immediately before its own ZONE_BURST.
     let meteorImpact = null;
-    primeFieldSounds();
+    if (gameMode === "RELAY") audio?.moves?.primeField(sim.getState());
     audio?.moves?.setPace(root.dataset.state === "REPLAY" ? replaySpeed : spectatorMode ? spectatorSpeed : 1);
     const relayAudio = gameMode === "RELAY" && events.length ? relayAudioFrame(events) : null;
     for (const event of events) {
@@ -2710,8 +2700,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     root.dataset.mode = gameMode;
     audio ??= createDataArenaAudio({ bus: audioBus, bossStage });
     // The fielded partners' move sounds load behind the start; a blow whose file is not here yet keeps the engine's voice.
-    fieldKits = [];
-    primeFieldSounds();
+    if (gameMode === "RELAY") audio.moves?.primeField(sim.getState());
     mountScene();
     result = null;
     paused = false;

@@ -42,7 +42,7 @@ export function createMoveSounds({ output, bank = null } = {}) {
   const stats = { cast: 0, travel: 0, blow: 0, support: 0, land: 0, missed: 0 };
   let supportAt = -10;
   // Hushed: a scene that wants silence. Pace: how fast the fight is shown (a replay or a watched fight at 2x).
-  let hushed = false, pace = 1;
+  let hushed = false, pace = 1, fielded = [];
 
   const clock = () => Number(output.context.currentTime) || 0;
   const rowOf = (moveId) => (moveId != null && Object.hasOwn(MOVE_SOUNDS, moveId) ? MOVE_SOUNDS[moveId] : null);
@@ -93,6 +93,13 @@ export function createMoveSounds({ output, bank = null } = {}) {
       const keys = new Set();
       for (let i = 0; i < 5; i += 1) for (const list of lists) if (list[i]) keys.add(list[i]);
       return Promise.all([...keys].map((key) => sounds.primeSample("moves", key, output)));
+    },
+    /** Only the moves of the two on the field are kept decoded; a switch, a new form or the next rival loads theirs. */
+    primeField(state) {
+      const kits = [state?.player?.kit, (state?.rivals?.find((rival) => rival.active) ?? state?.rivals?.[0])?.kit];
+      if (kits.every((kit, i) => kit === fielded[i])) return;
+      fielded = kits;
+      void this.prime(kits.flatMap((kit) => [...(kit?.moves ?? []), kit?.ultimate]).filter(Boolean));
     },
     /** True for a move that has its own sounds and whose main sound is here. */
     covers(moveId) {
@@ -175,6 +182,7 @@ export function createMoveSounds({ output, bank = null } = {}) {
       for (const voice of [...voices]) voice.stop();
       voices.clear();
       casts.clear();
+      fielded = [];
     },
     getDiagnostics: () => ({ ...stats, voices: voices.size, casts: casts.size })
   });

@@ -224,3 +224,15 @@ test("a hush, a new match and a fast replay", () => {
   moves.blow({ moveId: "pb-003", actionId: 2, at: 2, final: true });
   assert.ok(Math.abs(played[1].delay - 0.05) < 1e-9, "a drawn blow comes twice as soon");
 });
+
+test("the field's moves load once, and again when somebody else steps in", () => {
+  const { moves, primed } = rig(), kit = (...ids) => ({ moves: ids }), mine = kit("pb-001"), foe = kit("pb-002");
+  moves.primeField({ player: { kit: mine }, rivals: [{ active: true, kit: foe }] });
+  const first = primed.length;
+  assert.ok(primed.includes("hit/pb-001") && primed.includes("last/pb-002"));
+  moves.primeField({ player: { kit: mine }, rivals: [{ active: true, kit: foe }] });
+  assert.equal(primed.length, first);
+  moves.primeField({ player: { kit: kit("pb-003") }, rivals: [{ active: true, kit: foe }] });
+  assert.ok(primed.includes("hit/pb-003"));
+  moves.primeField(undefined);
+});
