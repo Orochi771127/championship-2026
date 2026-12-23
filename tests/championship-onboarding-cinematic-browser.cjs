@@ -39,6 +39,8 @@ function collect(label, errors, allowed = null) {
   }
 }
 
+// The settings pages slide in (2026-12-24): a key is pressed once its page stands.
+const settled = page => page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished.catch(()=>{}))));
 async function open(browser, { viewport, mobile = false, reducedMotion = 'no-preference', insets = null, block = null } = {}) {
   const context = await browser.newContext({ ...(mobile ? devices['iPhone 13'] : {}), viewport, reducedMotion });
   const page = await context.newPage();
@@ -325,7 +327,7 @@ async function wideShortWindow(browser) {
       if (locale !== 'zh-Hant') {
         await page.locator('#cm-title-settings').evaluate((key) => key.click());
         await page.locator('[data-category="language"]').first().click();
-        await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished.catch(()=>{}))));
+        await settled(page);
         await page.locator(`input[name="cm-setting-locale"][value="${locale}"]`).check({ force: true });
         await page.locator('.cm-settings__close').first().click();
       }
@@ -362,6 +364,7 @@ async function desktopReducedMotionHiddenAndSettings(browser) {
     await page.locator('#cm-title-settings').evaluate((key) => key.click());
     await page.locator('dialog.cm-settings[open], .cm-settings[open]').first().waitFor();
     await page.locator('[data-category="appearance"]').first().click();
+    await settled(page);
     const setting = page.locator('[data-setting="guideAppearance"]');
     await setting.waitFor();
     assert.equal(await setting.locator('input:checked').getAttribute('value'), 'cat', 'not chosen yet reads as the cat');
@@ -416,6 +419,7 @@ async function desktopHiddenAndMusic(browser) {
   const sound = async change => {
     await page.locator('#cm-title-settings').evaluate((key) => key.click());
     await page.locator('[data-category="sound"]').first().click();
+    await settled(page);
     await page.locator('[data-setting="muted"]').waitFor();
     await change();
     await page.locator('.cm-settings__close').first().click();
@@ -475,6 +479,7 @@ async function englishStory(browser) {
     await login(page);
     await page.locator('#cm-title-settings').evaluate((key) => key.click());
     await page.locator('[data-category="language"]').first().click();
+    await settled(page);
     await page.locator('input[name="cm-setting-locale"][value="en"]').check({ force: true });
     await page.locator('.cm-settings__close').first().click();
     await newGame(page);
