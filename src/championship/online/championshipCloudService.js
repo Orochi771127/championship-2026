@@ -338,7 +338,9 @@ export function createChampionshipCloudService({
       const found = await a.downloadSave();
       if (found && found.ok !== true && found.reason !== "NO_CLOUD_SAVE") throw Object.assign(new Error(found.message ?? found.reason ?? "NETWORK"), { reason: state.online ? found.reason ?? "NETWORK" : "NETWORK" });
       const cloud = found?.ok === true ? found : null, note = readEntry(CLOUD_BASELINE_ENTRY), saveId = saveText ? saveIdOfText(saveText) : null;
-      const baseline = note && saveId && note.userId === (state.identity?.userId ?? null) && note.saveId === saveId ? note : null;
+      // An older state of this save (an imported backup file) does not descend from what this device last sent: the player is asked.
+      const older = saveId && Number.isInteger(note?.gameRevision) && (await buildCloudSaveEnvelope(saveText)).gameRevision < note.gameRevision;
+      const baseline = note && saveId && !older && note.userId === (state.identity?.userId ?? null) && note.saveId === saveId ? note : null;
       const local = saveText ? { sha256: await sha256Hex(saveText), updatedAt: summarizeSaveText(saveText).updatedAt ?? null } : null;
       return Object.freeze({ action: chooseAccountSave({ local, baseline, cloud }), cloud });
     },

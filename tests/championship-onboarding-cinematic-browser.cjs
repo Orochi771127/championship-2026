@@ -325,6 +325,7 @@ async function wideShortWindow(browser) {
       if (locale !== 'zh-Hant') {
         await page.locator('#cm-title-settings').evaluate((key) => key.click());
         await page.locator('[data-category="language"]').first().click();
+        await page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished.catch(()=>{}))));
         await page.locator(`input[name="cm-setting-locale"][value="${locale}"]`).check({ force: true });
         await page.locator('.cm-settings__close').first().click();
       }

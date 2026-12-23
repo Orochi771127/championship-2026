@@ -36,13 +36,16 @@ function failure(error) {
 // A browser drops a page's open requests when the page closes, unless they are marked keepalive; it takes
 // at most 64 KB of those at a time. A larger save goes out as before and is sent again at the next visit.
 export const KEEPALIVE_BODY_LIMIT = 60_000;
+const KEEPALIVE_REFUSAL_MS = 2000;
 export function keepCloudSaveAlive(fetchFn) {
   return (input, init = {}) => {
     const url = typeof input === "string" ? input : input?.url ?? String(input ?? "");
     const small = typeof init.body === "string" && new TextEncoder().encode(init.body).length <= KEEPALIVE_BODY_LIMIT;
     if (!small || !url.includes("/rpc/upload_cloud_save")) return fetchFn(input, init);
-    // Refused at once when other closing requests filled the room: sent once more as an ordinary one.
-    return Promise.resolve(fetchFn(input, { ...init, keepalive: true })).catch((error) => { if (init.signal?.aborted) throw error; return fetchFn(input, init); });
+    // Refused at once when other closing requests filled the room: sent once more as an ordinary one. An error that
+    // comes later (a phone that slept meanwhile) is a lost connection: that save may be old by now and is not repeated.
+    const sentAt = Date.now();
+    return Promise.resolve(fetchFn(input, { ...init, keepalive: true })).catch((error) => { if (init.signal?.aborted || Date.now() - sentAt > KEEPALIVE_REFUSAL_MS) throw error; return fetchFn(input, init); });
   };
 }
 

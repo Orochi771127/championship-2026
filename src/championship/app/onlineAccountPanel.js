@@ -307,7 +307,7 @@ export function createTitleSignInKeys({ providers = [], onProvider, onTransfer =
     });
   }
   paint();
-  return Object.freeze({ element, paint, setDisabled(value) { for (const key of keys) key.disabled = value; }, setHidden(value) { element.hidden = value; }, offerTransfer(value) { if (transfer) transfer.hidden = !value; } });
+  return Object.freeze({ element, paint, setDisabled(value) { for (const key of keys) key.disabled = value; }, setHidden(value) { element.hidden = value; }, offerTransfer(value) { if (transfer) transfer.hidden = !value; }, showProviders(value) { for (const key of keys) key.hidden = !value; } });
 }
 
 /**

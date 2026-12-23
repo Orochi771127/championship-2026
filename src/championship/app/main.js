@@ -4973,7 +4973,7 @@ function mountTitleNews() {
   controls.append(language, key, support); void mark();
   // A driven browser (the repository's page checks) presses the keys behind it, so it opens nothing by itself there.
   if (navigator.webdriver === true) return;
-  const stillFits = () => !titleScreen.hidden && document.getElementById('cm-opening')?.hidden !== false && !isChoiceDialogOpen();
+  const stillFits = () => !titleScreen.hidden && document.getElementById('cm-opening')?.hidden !== false && !isChoiceDialogOpen() && !document.querySelector('dialog[open]');
   openNewsOnEntry = () => { setTimeout(() => { if (stillFits()) void newsPanel.openIfNew({ stillFits }).then(mark); }, 450); };
 }
 const localSaveText = () => { try { return app.persistenceFacade().exportRecovery().text ?? null; } catch { return null; } };
@@ -5149,8 +5149,10 @@ async function followAccountSave({ claim = false } = {}) {
   try {
     found = await Promise.race([service.compareWithCloud(localSaveText()),
       new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('NETWORK'), { reason: 'NETWORK' })), 9000))]);
+    accountSessionEnded = false;
   } catch (error) {
-    showGameToast(onlineText(error?.reason === 'SIGNED_OUT' ? 'reasonSIGNED_OUT' : 'accountUnreachable'), 6000);
+    accountSessionEnded = error?.reason === 'SIGNED_OUT';
+    showGameToast(onlineText(accountSessionEnded ? 'reasonSIGNED_OUT' : 'accountUnreachable'), 6000);
     return 'OFFLINE';
   }
   let { action } = found;
@@ -5212,7 +5214,15 @@ async function checkPlayedElsewhere() {
 }
 /** The title's own sign-in key, so a new device reaches the account's progress without starting a game first. */
 let titleSignIn = null;
-function refreshTitleAccountKey() { titleSignIn?.setHidden(onlineService().state.account?.linked === true); }
+/** The account's session has ended (the server said so): the title offers the logins again. */
+let accountSessionEnded = false;
+function refreshTitleAccountKey() {
+  if (!titleSignIn) return;
+  const linked = onlineService().state.account?.linked === true, loadable = app.canContinue().loadable;
+  // Signed in with no game anywhere: New Game must not be the only key, the game may still be on the old phone.
+  titleSignIn.setHidden(linked && loadable); titleSignIn.offerTransfer(!loadable);
+  titleSignIn.showProviders(!linked || accountSessionEnded);
+}
 function mountTitleAccountKey() {
   if (!onlineConfig.configured) return;
   titleSignIn = createTitleSignInKeys({ providers: onlineConfig.oauthProviders, onProvider: async provider => {
@@ -5224,7 +5234,7 @@ function mountTitleAccountKey() {
   onLocaleChange(titleSignIn.paint);
   // A page the browser kept from before the sign-in comes back usable.
   window.addEventListener('pageshow', event => { if (event.persisted) titleSignIn.setDisabled(false); });
-  titleActions.append(titleSignIn.element); refreshTitleAccountKey(); titleSignIn.offerTransfer(!app.canContinue().loadable);
+  titleActions.append(titleSignIn.element); refreshTitleAccountKey();
 }
 /** A sign-in that returned to the title: the account's progress is in place before Continue is offered. */
 let titleAccountTries = 0;
@@ -5603,7 +5613,7 @@ function refreshContinue() {
   const { loadable, reason } = app.canContinue();
   continueButton.disabled = !loadable;
   continueButton.hidden=!loadable;
-  titleSignIn?.offerTransfer(!loadable);
+  refreshTitleAccountKey();
   // The title shows its settings key only when a save needs rescuing: the backup file is brought back there (Owner 2026-12-24).
   titleActions.toggleAttribute?.('data-save-trouble', Boolean((inspected.present && !loadable) || inspected.error || inspected.newer || restored?.ok));
   // With a save to go back to, Continue is the expected choice: it comes first

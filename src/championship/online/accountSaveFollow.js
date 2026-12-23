@@ -22,13 +22,16 @@ export function unsentPlayMs({ localUpdatedAt = null, baselineAt = null, superse
  * Did this device send the copy with this hash? `sentSha256` is its last upload, `sentHashes` every upload since the
  * last confirmed one: an answer lost on the way (a weak line, a closed page) must not make an own copy look foreign.
  */
-export const UNCONFIRMED_UPLOAD_LIMIT = 50;
+export const UNCONFIRMED_UPLOAD_LIMIT = 300;
 export function sentFromHere(note, contentSha256) {
   return Boolean(contentSha256) && (note?.sentSha256 === contentSha256 || (Array.isArray(note?.sentHashes) && note.sentHashes.includes(contentSha256)));
 }
 export function withSentHash(note, contentSha256) {
   const known = [...(Array.isArray(note?.sentHashes) ? note.sentHashes : []), note?.sentSha256, contentSha256].filter(Boolean);
-  return { sentSha256: contentSha256, sentHashes: [...new Set(known.reverse())].reverse().slice(-UNCONFIRMED_UPLOAD_LIMIT) };
+  const hashes = [...new Set(known.reverse())].reverse(), over = hashes.length - UNCONFIRMED_UPLOAD_LIMIT;
+  // Without an answer the cloud holds one of the first that got through, so a full list loses its middle, not its start.
+  if (over > 0) hashes.splice(UNCONFIRMED_UPLOAD_LIMIT / 2, over);
+  return { sentSha256: contentSha256, sentHashes: hashes };
 }
 
 /**

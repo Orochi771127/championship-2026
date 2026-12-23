@@ -19,6 +19,8 @@ const APPROVED44=Object.freeze([...OLD20,...APPROVED10].sort((a,b)=>a.speciesInd
 const APPROVED44_IDS=Object.freeze(APPROVED44.map(e=>e.speciesIndex));
 // 194 preserved + approved20 heroes (230), plus the two art-only Rexmon forms 243/244 (2026-10-29).
 const EXPECTED_REGISTRY_COUNT = 232;
+// Owner 2026-12-24: the eight eggs show their picture in the list too.
+const EXPECTED_EGG_ROWS = 8;
 const MATRIX_TARGETS = Object.freeze([117,55,40,189,63,70,71,72,9,10,35,62,36]);
 const EXPECTED_MASTERS = Object.freeze({
   36: Object.freeze({"speciesIndex": 36, "speciesId": "species-036", "displayCode": "GR04", "src": "assets/production/database-handpainted-r1-20261015/species-036.1a921cc1752c9c9c.png", "width": 1415, "height": 1111, "sha256": "1a921cc1752c9c9c99b2085a51ccf6a3efe77cb849b77b0e006062a90334aa5d", "styleBatch": "HANDPAINTED_R1_20261015", "name": "霹靂獾"}),
@@ -464,7 +466,7 @@ async function main() {
           inside:[...row.querySelectorAll('img,strong,.cm-vs2-shop__meta')].every(child=>{const r=child.getBoundingClientRect();return r.left>=box.left-.75&&r.right<=box.right+.75&&r.top>=box.top-.75&&r.bottom<=box.bottom+.75;}),
           lazy:row.querySelector('img').loading==='lazy'};
       }));
-      assert.equal(measured.length,EXPECTED_REGISTRY_COUNT);assert.ok(measured.every(row=>row.visible&&row.inside&&row.lazy),'All list thumbnail/name/code bounds remain inside their cards');
+      assert.equal(measured.length,EXPECTED_REGISTRY_COUNT+EXPECTED_EGG_ROWS);assert.ok(measured.every(row=>row.visible&&row.inside&&row.lazy),'All list thumbnail/name/code bounds remain inside their cards');
       for(const expected of APPROVED44){
         const started=Date.now();
         const row=page.locator(`.cm-vs2-database__row[data-species-index="${expected.speciesIndex}"][data-display-code="${expected.displayCode}"]`);

@@ -90,4 +90,4 @@ dialog.cm-dialog:is([data-variant="news"], [data-variant="support"]) .cm-dialog_
   #cm-title .cm-title__accounts:has(.cm-title__transfer:not([hidden])) { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   :root body #cm-title .cm-title__account.cm-title__transfer { grid-column: 1 / -1; min-height: 44px; font-size: calc(14px * min(var(--text-scale, 1), 1.1)); }
 }
-.cm-title__transfer[hidden] { display: none !important; }
+.cm-title__account[hidden] { display: none !important; }

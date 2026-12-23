@@ -11,6 +11,7 @@ const oneLine = (value, limit) => (typeof value === "string" ? value.replace(/[\
 export function senderKey(address) {
   const ip = String(address ?? "").trim().toLowerCase();
   if (!ip.includes(":")) return ip || "unknown";
+  if (ip.includes(".")) return ip.slice(ip.lastIndexOf(":") + 1); // IPv4 written as IPv6
   const [head, tail = ""] = ip.split("::"), left = head ? head.split(":") : [], right = tail ? tail.split(":") : [];
   const groups = ip.includes("::") ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right] : left;
   return groups.slice(0, 4).map((group) => group.replace(/^0+(?=.)/, "")).join(":");

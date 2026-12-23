@@ -134,12 +134,19 @@ test("one IPv6 household counts as one sender; IPv4 counts as it is", () => {
   assert.equal(senderKey("2001:db8:1:2:aaaa::1"), senderKey("2001:0db8:0001:0002:bbbb:cccc:dddd:eeee"));
   assert.notEqual(senderKey("2001:db8:1:2::1"), senderKey("2001:db8:1:3::1"));
   assert.equal(senderKey("2001:db8::1"), "2001:db8:0:0");
-  assert.equal(senderKey("203.0.113.9"), "203.0.113.9"); assert.equal(senderKey(null), "unknown");
+  assert.equal(senderKey("203.0.113.9"), "203.0.113.9"); assert.equal(senderKey("::ffff:203.0.113.9"), "203.0.113.9"); assert.equal(senderKey(null), "unknown");
 });
 
 test("a save the browser refuses to keep alive goes out once more as an ordinary request", async () => {
   const seen = [], send = keepCloudSaveAlive(async (url, init) => { seen.push(init.keepalive === true); if (init.keepalive) throw new TypeError("Failed to fetch"); return "ok"; });
   assert.equal(await send("https://x.test/rest/v1/rpc/upload_cloud_save", { body: "{}" }), "ok"); assert.deepEqual(seen, [true, false]);
+});
+
+test("a save whose connection breaks later is not sent again: by then it may be the older one", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: 1000 });
+  let calls = 0;
+  const send = keepCloudSaveAlive(async () => { calls++; t.mock.timers.setTime(60_000); throw new TypeError("Failed to fetch"); });
+  await assert.rejects(() => send("https://x.test/rest/v1/rpc/upload_cloud_save", { body: "{}" })); assert.equal(calls, 1);
 });
 
 test("a new announcement that arrives late does not open over the opening", async () => {

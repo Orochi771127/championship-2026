@@ -38,6 +38,8 @@ function checkLabels(rows, locale) {
   assert.ok(row.textScrollWidth<=row.textClientWidth+1,'Track name wraps rather than clips horizontally');
  }
 }
+// The page's entrance (2026-12-24) slides the title in: places are measured once it stands.
+const settled=page=>page.evaluate(()=>Promise.all(document.getAnimations().filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished.catch(()=>{}))));
 function checkHeader(header) {
  assert.ok(header,'Mounted settings header exists');
  const {back,title,close}=header;
@@ -251,7 +253,7 @@ async function main() {
  try {
   for(const [width,height] of SIZES)for(const locale of LOCALES){
    const {context,page}=await fresh({width,height},{seed:{muted:true,locale,textScale:130}});
-   try{await page.locator('#open').click();await page.evaluate(()=>document.fonts.ready);const rows=await page.evaluate(labelsSnapshot),header=await page.evaluate(headerSnapshot);report.layouts.push({width,height,locale,textScale:130,rows,header,status:'PENDING'});await write();checkLabels(rows,locale);checkHeader(header);
+   try{await page.locator('#open').click();await page.evaluate(()=>document.fonts.ready);await settled(page);const rows=await page.evaluate(labelsSnapshot),header=await page.evaluate(headerSnapshot);report.layouts.push({width,height,locale,textScale:130,rows,header,status:'PENDING'});await write();checkLabels(rows,locale);checkHeader(header);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
     await select(page,'raisingMusic','a_quiet_evening_training',{touch:true});await select(page,'battleMusic','federation_siege',{touch:true});
     const radio=page.locator(choice('battleMusic','federation_siege'));await radio.focus();await page.keyboard.press('ArrowUp');
