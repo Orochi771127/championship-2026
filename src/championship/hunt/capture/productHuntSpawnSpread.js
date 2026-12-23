@@ -15,6 +15,13 @@
 // own stream is seeded from the partners' native individual values, so a retried entry places the same.
 // Coordinates are native px (8 per tile); the 2D/3D world is twice that.
 
+// HUNT_DEEP_WATER_20261223: on a map with deep water a partner that cannot swim never starts in it. The swimmers are
+// dealt first, so at most one cluster is mixed; a cluster with anyone who cannot swim lies on land or in the shallows,
+// and on average no nearer to a way out than the whole field, so that the hunt stays as hard as it was.
+// Without deep water every draw of the stream below is the one it was.
+import { huntLandEnvironment, huntSpeciesSwims } from '../huntDeepWater.js';
+import { huntEscapeFlow } from './huntPathSteering.js';
+
 export const HUNT_SPAWN_CLUSTERS = Object.freeze({
   minClusters: 4, maxClusters: 6, minSize: 4, maxSize: 8,
   perCluster: 6,          // partners per cluster the count aims at (32 -> 5 clusters)
@@ -26,7 +33,8 @@ export const HUNT_SPAWN_CLUSTERS = Object.freeze({
   minRegionTiles: 300,    // never in a small walled pocket: the standing region holds at least this many tiles
   startView: Object.freeze({ halfWidth: 128, halfHeight: 222 }),  // the portrait opening view, native px
   bottomMarginTiles: 10,  // the band the dock covers (HUNT_FIELD_WATCHDOG.bottomRoamMarginTiles)
-  edgeTiles: 2, candidates: 64
+  edgeTiles: 2, candidates: 64,
+  minLandCentres: 50      // deep water: at least this many places stay for a cluster that must lie on land
 });
 // The hunt opens with the camera on tile (64, 64) (huntWorld.js createNativeEntryWorld spawn).
 export const HUNT_START_CENTER = Object.freeze([64 * 8 + 4, 64 * 8 + 4]);
@@ -99,41 +107,19 @@ function regionSizes(grid, width, height) {
 export function spreadHuntActors(actors, env, { startCenter = HUNT_START_CENTER } = {}) {
   if (!Array.isArray(actors) || !actors.length || typeof env?.isBlocked !== 'function'
     || !Number.isInteger(env.width) || !Number.isInteger(env.height)) return actors;
-  const S = HUNT_SPAWN_CLUSTERS, random = mulberry32(seedOf(actors)), { width, height } = env;
-  const grid = standingGrid(env, S), region = regionSizes(grid, width, height);
-  const standing = (x, y) => {
-    const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
-    return tx >= 0 && ty >= 0 && tx < width && ty < height && grid[ty * width + tx] === 1;
-  };
-  // Summed-area table of standing tiles, for the open-ground test around a centre.
-  const sat = new Int32Array((width + 1) * (height + 1));
-  for (let y = 0; y < height; y++) for (let x = 0, row = 0; x < width; x++) {
-    row += grid[y * width + x]; sat[(y + 1) * (width + 1) + x + 1] = sat[y * (width + 1) + x + 1] + row;
-  }
-  const openShare = (tx, ty) => {
-    const r = S.openWindow, x0 = Math.max(0, tx - r), y0 = Math.max(0, ty - r), x1 = Math.min(width, tx + r + 1), y1 = Math.min(height, ty + r + 1);
-    const sum = sat[y1 * (width + 1) + x1] - sat[y0 * (width + 1) + x1] - sat[y1 * (width + 1) + x0] + sat[y0 * (width + 1) + x0];
-    return sum / ((2 * r + 1) ** 2);
-  };
-  const inStartView = ([x, y]) => Math.abs(x - startCenter[0]) < S.startView.halfWidth + S.radius
-    && Math.abs(y - startCenter[1]) < S.startView.halfHeight + S.radius;
-  const standCells = [], centreCells = [];
-  for (let ty = 0; ty < height; ty++) for (let tx = 0; tx < width; tx++) {
-    const i = ty * width + tx;
-    if (!grid[i]) continue;
-    standCells.push([tx, ty]);
-    if (region[i] >= S.minRegionTiles && openShare(tx, ty) >= S.openShare) centreCells.push([tx, ty]);
-  }
-  if (!standCells.length) return actors;
+  const S = HUNT_SPAWN_CLUSTERS, random = mulberry32(seedOf(actors));
+  const swims = env.deepWater ? actors.map((actor) => huntSpeciesSwims(actor.speciesIndex)) : null;
+  const { field, land } = huntStartGrounds(env, { startCenter, onlySwimmers: !swims?.includes(false) });
+  if (!field.standCells.length || !land.standCells.length) return actors;
+  const groundOf = (member) => (swims && !swims[member] ? land : field);
+  const { inStartView } = field;
   const pointIn = ([tx, ty]) => [tx * TILE + 2 + random() * (TILE - 4), ty * TILE + 2 + random() * (TILE - 4)];
-  // Prefer open ground outside the opening view; fall back step by step on a cramped field.
-  const awayCells = centreCells.filter(([tx, ty]) => !inStartView([tx * TILE + 4, ty * TILE + 4]));
-  const pool = awayCells.length ? awayCells : centreCells.length ? centreCells : standCells;
 
   // Members: same species together, in order of first appearance, dealt into the clusters in turn.
   const order = [], bySpecies = new Map();
   actors.forEach((actor, i) => { if (!bySpecies.has(actor.speciesIndex)) bySpecies.set(actor.speciesIndex, []); bySpecies.get(actor.speciesIndex).push(i); });
   for (const members of bySpecies.values()) order.push(...members);
+  if (swims) order.sort((a, b) => swims[b] - swims[a]);   // stable: the order within each half stays
   const sizes = huntClusterSizes(actors.length);
   for (let i = sizes.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [sizes[i], sizes[j]] = [sizes[j], sizes[i]]; }
   const clusters = []; let next = 0;
@@ -143,6 +129,7 @@ export function spreadHuntActors(actors, env, { startCenter = HUNT_START_CENTER 
   // over the field instead of bunching; the first one is random.
   const centres = [];
   for (let c = 0; c < clusters.length; c++) {
+    const pool = clusters[c].some((member) => groundOf(member) === land) ? land.pool : field.pool;
     let best = null, bestGap = -1;
     for (let k = 0; k < S.candidates; k++) {
       const p = pointIn(pool[Math.floor(random() * pool.length)]);
@@ -160,6 +147,7 @@ export function spreadHuntActors(actors, env, { startCenter = HUNT_START_CENTER 
     const [cx, cy] = centres[c], clusterPoints = [];
     const connected = (p) => !clusterPoints.length || clusterPoints.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) <= linkReach);
     members.forEach((member, m) => {
+      const { standing, standCells } = groundOf(member);
       let spot = null;
       // The first member stands on the centre; the rest on a sunflower spiral around it, jittered.
       for (let attempt = 0; attempt < 48 && !spot; attempt++) {
@@ -185,6 +173,64 @@ export function spreadHuntActors(actors, env, { startCenter = HUNT_START_CENTER 
   });
   return actors.map((actor, i) => position[i]
     ? { ...actor, positionQ12: [Math.round(position[i][0] * Q12), Math.round(position[i][1] * Q12), 0] } : actor);
+}
+
+/**
+ * `field`: the whole ground, for swimmers; `land`: the ground of a cluster with anyone who cannot swim. One and the
+ * same object on a map without deep water, or when only swimmers came (`onlySwimmers`).
+ */
+export function huntStartGrounds(env, { startCenter = HUNT_START_CENTER, onlySwimmers = false } = {}) {
+  const S = HUNT_SPAWN_CLUSTERS, field = spawnGround(env, S, startCenter);
+  if (!env.deepWater || onlySwimmers) return { field, land: field };
+  const land = spawnGround(huntLandEnvironment(env), S, startCenter);
+  return { field, land: { ...land, pool: awayFromWaysOut(land.pool, field.pool, env, S.minLandCentres) } };
+}
+
+/**
+ * The land places (tiles) without those nearest to a way out: as few are left out as it takes until the way out is on
+ * average as long as over the whole field (`fieldPool`). Land lies at the rim of a sea map, so without this the
+ * wilds there would be off the map sooner than before the deep water. At least `keep` places stay.
+ */
+function awayFromWaysOut(landPool, fieldPool, env, keep) {
+  const flow = huntEscapeFlow(env);
+  if (!flow) return landPool;
+  const way = ([tx, ty]) => flow.distanceAt(tx, ty) ?? 0, sum = (pool) => pool.reduce((total, cell) => total + way(cell), 0);
+  const wanted = sum(fieldPool) / fieldPool.length, nearestFirst = [...landPool].sort((a, b) => way(a) - way(b));
+  let rest = sum(nearestFirst), first = 0;
+  while (nearestFirst.length - first > keep && rest / (nearestFirst.length - first) < wanted) rest -= way(nearestFirst[first++]);
+  return nearestFirst.slice(first);
+}
+
+/** Where partners can stand and where a cluster may have its centre, for one view of the field. */
+function spawnGround(env, S, startCenter) {
+  const { width, height } = env, grid = standingGrid(env, S), region = regionSizes(grid, width, height);
+  const standing = (x, y) => {
+    const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+    return tx >= 0 && ty >= 0 && tx < width && ty < height && grid[ty * width + tx] === 1;
+  };
+  // Summed-area table of standing tiles, for the open-ground test around a centre.
+  const sat = new Int32Array((width + 1) * (height + 1));
+  for (let y = 0; y < height; y++) for (let x = 0, row = 0; x < width; x++) {
+    row += grid[y * width + x]; sat[(y + 1) * (width + 1) + x + 1] = sat[y * (width + 1) + x + 1] + row;
+  }
+  const openShare = (tx, ty) => {
+    const r = S.openWindow, x0 = Math.max(0, tx - r), y0 = Math.max(0, ty - r), x1 = Math.min(width, tx + r + 1), y1 = Math.min(height, ty + r + 1);
+    const sum = sat[y1 * (width + 1) + x1] - sat[y0 * (width + 1) + x1] - sat[y1 * (width + 1) + x0] + sat[y0 * (width + 1) + x0];
+    return sum / ((2 * r + 1) ** 2);
+  };
+  const inStartView = ([x, y]) => Math.abs(x - startCenter[0]) < S.startView.halfWidth + S.radius
+    && Math.abs(y - startCenter[1]) < S.startView.halfHeight + S.radius;
+  const standCells = [], centreCells = [];
+  for (let ty = 0; ty < height; ty++) for (let tx = 0; tx < width; tx++) {
+    const i = ty * width + tx;
+    if (!grid[i]) continue;
+    standCells.push([tx, ty]);
+    if (region[i] >= S.minRegionTiles && openShare(tx, ty) >= S.openShare) centreCells.push([tx, ty]);
+  }
+  // Prefer open ground outside the opening view; fall back step by step on a cramped field.
+  const awayCells = centreCells.filter(([tx, ty]) => !inStartView([tx * TILE + 4, ty * TILE + 4]));
+  const pool = awayCells.length ? awayCells : centreCells.length ? centreCells : standCells;
+  return { standing, inStartView, standCells, pool };
 }
 
 /** Read-only: which cluster each partner was dealt to and the centres, for tests and QA. */

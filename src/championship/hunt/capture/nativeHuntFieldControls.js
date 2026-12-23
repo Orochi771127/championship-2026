@@ -12,6 +12,7 @@ import {separateGroundFootpoints,canTraverseGroundStep} from '../../field/ground
 import { createLassoTracker, lassoContains, LASSO_RULES } from "./ropeLassoGesture.js";
 import { ropeStrokeMissReason } from "./ropeStrokeFeedback.js";
 import { prepareHuntPathSteering, clearHuntPathSteering, huntEscapeFlow, HUNT_ESCAPE_FLOW } from "./huntPathSteering.js";
+import { huntLandEnvironment, huntShoreGoal, huntSpeciesSwims } from "../huntDeepWater.js";
 const Q12=4096;
 const FRAME_MS=1000*560190/33513982;
 // OWNER_APPROVED_ADAPTATION 2026-11-03 (hunt four fixes): no partner may freeze.
@@ -23,12 +24,13 @@ export function nativeHuntGroundSpacingEligible(a){
     &&a.positionQ12?.[2]===0&&a.currentHp>0&&!a.bound&&!a.pull11&&!a.pull13&&!a.movementRestricted
     &&!a.shake&&!a.shotShakeTicks&&!a.handReady&&!a.trapReady&&!a.foodTarget&&!a.seekingFood&&!a.decoyCenter);
 }
-export function separateNativeHuntGroundActors(actors,environment){
+// `groundOf(actor)`: the field as that partner may use it (deep water, huntDeepWater.js); without it all share `environment`.
+export function separateNativeHuntGroundActors(actors,environment,groundOf=null){
   const entries=actors.flatMap((actor,poolSlot)=>nativeHuntGroundSpacingEligible(actor)?[{actor,poolSlot,group:0,positionQ12:actor.positionQ12}]:[]);
-  const result=separateGroundFootpoints(entries,{canPlace:(_entry,to,from)=>canTraverseGroundStep(from,to,{
+  const result=separateGroundFootpoints(entries,{canPlace:(entry,to,from)=>canTraverseGroundStep(from,to,{
     canStand:p=>{
       if(p[0]<0||p[1]<0||p[0]>=environment.width*32768||p[1]>=environment.height*32768)return false;
-      const terrain=environment.readTerrain(Math.floor(p[0]/32768),Math.floor(p[1]/32768));
+      const terrain=(groundOf?.(entry.actor)??environment).readTerrain(Math.floor(p[0]/32768),Math.floor(p[1]/32768));
       return Number.isInteger(terrain)&&terrain>=0&&terrain<=4&&terrain!==1;
     }})});
   entries.forEach((entry,i)=>{if(result.correctionQ12[i])entry.actor.positionQ12=result.points[i];});
@@ -90,9 +92,28 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
     const terrain=environment.readTerrain(Math.floor(x/8),Math.floor(y/8));
     return !(Number.isInteger(terrain)&&terrain>=0&&terrain<=4&&terrain!==1);
   };
-  const standable=(x,y)=>{
-    if(typeof environment?.readTerrain!=="function")return true;
-    const terrain=environment.readTerrain(x,y);
+  // HUNT_DEEP_WATER_20261223 (huntDeepWater.js): on a map with deep water a wild that cannot swim has its own view of
+  // the field, where the deep is closed. While it stands in the deep all the same, it reads the field itself, or it
+  // could not take a step. Without deep water `groundOf` is null and nothing below differs from before.
+  const deepWater=environment?.deepWater??null,land=deepWater?huntLandEnvironment(environment):null;
+  const swimmers=deepWater?new Set(actors.filter(a=>huntSpeciesSwims(a.speciesIndex))):null;
+  const strayed=a=>deepWater!==null&&!swimmers.has(a)&&deepWater.isDeepQ12(a.positionQ12);
+  const groundOf=deepWater?a=>swimmers.has(a)||deepWater.isDeepQ12(a.positionQ12)?environment:land:null;
+  // Out of the deep: whatever it had in mind, it walks to the nearest shallows and goes on from there.
+  function leaveDeepWater(a){
+    // A pull moves it on: the way out is looked up again from where it is let go.
+    if(!strayed(a)||a.pull11){if(a.shoreGoalQ12)a.shoreGoalQ12=null;return;}
+    if(!a.actorActive||a.hidden||a.passage||a.cardState||a.tutorialScripted||a.bound||a.followFlag||![1,2,3].includes(a.aiState))return;
+    a.shoreGoalQ12??=huntShoreGoal(environment,a.positionQ12);
+    if(!a.shoreGoalQ12)return;
+    if(a.aiState===1)enterNativeWildState(a,2,host);
+    a.followTarget=0;a.followTicks=0;a.foodTarget=null;a.seekingFood=0;
+    const goal=a.shoreGoalQ12,heading=a.huntSteer?.finalQ12??a.destinationQ12;
+    if(heading[0]!==goal[0]||heading[1]!==goal[1]){clearHuntPathSteering(a);a.destinationQ12=[...goal];}
+  }
+  const standable=(x,y,ground=environment)=>{
+    if(typeof ground?.readTerrain!=="function")return true;
+    const terrain=ground.readTerrain(x,y);
     return Number.isInteger(terrain)&&terrain>=0&&terrain<=4&&terrain!==1;
   };
   const restoreFinite=(a,before)=>{
@@ -100,13 +121,13 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
     a.positionQ12=[...before];a.directionQ12=[0,0,0];a.destinationQ12=[before[0],before[1],0];
   };
   // A partner wedged inside a blocked cell steps out to the nearest standable one.
-  function nearestFreeCell(position){
+  function nearestFreeCell(position,ground=environment){
     const cx=Math.floor((position[0]>>12)/8),cy=Math.floor((position[1]>>12)/8);
-    if(standable(cx,cy))return null;
+    if(standable(cx,cy,ground))return null;
     for(let r=1;r<=HUNT_FIELD_WATCHDOG.freeRadiusTiles;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
       if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;
       const x=cx+dx,y=cy+dy;
-      if(x<0||y<0||x>=(environment?.width??0)||y>=(environment?.height??0)||!standable(x,y))continue;
+      if(x<0||y<0||x>=(environment?.width??0)||y>=(environment?.height??0)||!standable(x,y,ground))continue;
       return [(x*8+4)*Q12,(y*8+4)*Q12,position[2]??0];
     }
     return null;
@@ -124,7 +145,7 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
     a.stuckTicks=walking&&still?a.stuckTicks+1:0;
     if(a.stuckTicks>=HUNT_FIELD_WATCHDOG.stuckTicks&&!a.bound){
       a.stuckTicks=0;
-      const free=nearestFreeCell(a.positionQ12);
+      const free=nearestFreeCell(a.positionQ12,groundOf?.(a)??environment);
       if(free)a.positionQ12=free;
       a.destinationQ12=[a.positionQ12[0],a.positionQ12[1],0];a.directionQ12=[0,0,0];a.followTarget=0;a.followTicks=0;
       clearHuntPathSteering(a);
@@ -190,9 +211,15 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
     }
   };
   // HUNT_WILD_FLEE_20261221: built once per hunt (rebuilt maps only); the original grids keep their direction bytes.
-  const escapeFlow=huntEscapeFlow(environment);
+  const escapeFlow=huntEscapeFlow(environment),landFlow=deepWater?huntEscapeFlow(land):null;
+  const flowOf=a=>groundOf&&groundOf(a)===land?landFlow:escapeFlow;
   const host={ actors,environment,nextChannel,wildRandom,camera:[0,0],maxCardG,usedG,emit,stopRope,night,
-    escapeTarget:a=>escapeFlow&&!a.tutorialScripted?escapeFlow.nextPointFrom(a.positionQ12[0]/Q12,a.positionQ12[1]/Q12,a):null,
+    ...(groundOf?{groundOf}:{}),
+    escapeTarget:a=>{
+      if(!escapeFlow||a.tutorialScripted)return null;
+      if(strayed(a)){const out=a.shoreGoalQ12??=huntShoreGoal(environment,a.positionQ12);if(out)return [out[0]/Q12,out[1]/Q12];}
+      return flowOf(a)?.nextPointFrom(a.positionQ12[0]/Q12,a.positionQ12[1]/Q12,a)??null;
+    },
     // OWNER_APPROVED_ADAPTATION, 2026-09-08: initialize scatter's response using
     // ordinary Shot's species value. Seven pellets and the native reaction stay intact.
     scatterResponse:a=>nativeShotSpeciesResponse(a.speciesIndex),
@@ -236,7 +263,8 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
       // recoil, a cave passage, a relocation and a step off the map never do (AI review HF-R3, HF-RR6).
       const stun=a.shotShakeTicks,at=slow&&a.positionQ12?[...a.positionQ12]:null,before=[...a.positionQ12],was17=a.aiState===17;
       a.moveMode=null;
-      prepareHuntPathSteering(a,environment,{onlyWhenBlocked:true});
+      if(deepWater)leaveDeepWater(a);
+      prepareHuntPathSteering(a,groundOf?.(a)??environment,{onlyWhenBlocked:true});
       stepNativeWildActor(a,host);
       if(paralysisPercent&&!was17&&a.aiState===17&&!a.tutorialScripted)a.counter=Math.round(a.counter*(100+paralysisPercent)/100); // 穩手
       if(stunRate>1&&a.shotShakeTicks>stun){
@@ -251,7 +279,7 @@ export function createNativeHuntFieldControls({ records,wildIds,environment,rng,
     }
     // One Q12 position owner, before consumable and rope readers. Proposals
     // read terrain only: queryControllers has damage/capture side effects.
-    separateNativeHuntGroundActors(actors,environment);
+    separateNativeHuntGroundActors(actors,environment,groundOf);
     for(const event of tactics.observe(actors,{shotItemIndex:equipped("SHOT")?.nativeItemIndex??null}))if(event.kind==="GUARD_BROKEN")emit("GUARD_BROKEN");
     // A chain that ends on the card pays out once: lure -> disable -> rope.
     for(const a of actors)if(a.cardState==="ON_CARD"&&!tactics.combo(a)){

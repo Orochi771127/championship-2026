@@ -30,7 +30,7 @@ export function createWorldBulletLayer({ THREE, scene, map, capacity = 256 }) {
   geometry.setDrawRange(0, 0);
   const texture = dotTexture(THREE);
   const material = new THREE.MeshBasicMaterial({ map: texture, vertexColors: true, transparent: true, depthTest: false, depthWrite: false,
-    blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; mesh.renderOrder = 5;
   scene.add(mesh);

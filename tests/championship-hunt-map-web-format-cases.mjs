@@ -20,10 +20,11 @@ test('every hunt map GLB is Draco-compressed and self-contained; pictures are We
       const glb = fs.readFileSync(map.directory + file);
       assert.equal(glb.readUInt32LE(0), 0x46546c67, `${key} ${file} magic`);
       const gltf = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8'));
+      assert.ok((gltf.buffers ?? []).every(buffer => !buffer.uri), `${key} ${file} no external buffer`);
+      if (glb.length < 1024) continue;                    // the land of a flat remade map: one plane, nothing to squeeze
       assert.ok(gltf.extensionsRequired?.includes('KHR_draco_mesh_compression'), `${key} ${file} is Draco-compressed`);
       for (const mesh of gltf.meshes) for (const prim of mesh.primitives)
         assert.ok(prim.extensions?.KHR_draco_mesh_compression, `${key} ${file} ${mesh.name} primitive compressed`);
-      assert.ok((gltf.buffers ?? []).every(buffer => !buffer.uri), `${key} ${file} no external buffer`);
       assert.ok((gltf.images ?? []).every(image => Number.isInteger(image.bufferView) && !image.uri), `${key} ${file} images embedded`);
     }
     for (const file of files) {
@@ -47,19 +48,21 @@ test('hunt map downloads stay inside the size budget', () => {
   assert.ok(total <= TOTAL_BUDGET_BYTES, `all maps ${(total / 1048576).toFixed(2)} MB`);
 });
 
-test('the compressed hm02-hm06 keep their tree prototypes, instances and pinned hashes', async () => {
+test('hm02-hm06 and every remade map keep their pinned hashes: tree prototypes and instances, or the scene kit', async () => {
   const crypto = await import('node:crypto');
   const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
-  for (const key of ['hm02', 'hm03', 'hm04', 'hm05', 'hm06']) {
+  const remade = Object.keys(MAPS).filter(key => JSON.parse(fs.readFileSync(MAPS[key].directory + MAPS[key].manifest.file, 'utf8')).kit);
+  for (const key of new Set(['hm02', 'hm03', 'hm04', 'hm05', 'hm06', ...remade])) {
     const map = MAPS[key];
     const raw = fs.readFileSync(map.directory + map.manifest.file);
     assert.equal(sha(raw), map.manifest.sha256, key);
     const manifest = JSON.parse(raw);
-    for (const asset of [manifest.glb, manifest.treePrototypes, manifest.treeInstances]) {
+    const kit = manifest.kit;
+    for (const asset of kit ? [manifest.glb, kit.parts, kit.placements, kit.mask, ...kit.ground, ...(kit.sand ? [kit.sand] : []), ...(kit.depth ? [kit.depth] : [])] : [manifest.glb, manifest.treePrototypes, manifest.treeInstances]) {
       const bytes = fs.readFileSync(map.directory + asset.file);
       assert.equal(bytes.length, asset.bytes, `${key} ${asset.file}`);
       assert.equal(sha(bytes), asset.sha256, `${key} ${asset.file}`);
     }
-    assert.ok(manifest.instanceCount > 0, key);
+    assert.ok(kit || manifest.instanceCount > 0, key);
   }
 });

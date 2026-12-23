@@ -483,7 +483,7 @@ export async function mountHuntFieldPixiPresentation({
     node.motionShadowScale = motion.shadowScale;
     node.contactShadow.alpha = motion.shadowAlpha;
     node.motionState = motion.hop ? "HOP" : motion.struggle ? "STRUGGLE" : motion.running ? "RUN" : "NATIVE";
-    if (motion.dust && sprite.visible) {
+    if (motion.dust && sprite.visible && !(node.deepWater?.share > 0.3)) {
       const back = node.motion.vx >= 0 ? -1 : 1;
       dustPuffs.push({ x: wild.worldX + back * 6, y: wild.worldY, vx: back * 14, age: 0 });
     }
@@ -616,6 +616,21 @@ export async function mountHuntFieldPixiPresentation({
         node.ringTethered = tethered;
       }
       syncStamina(node, wild, tethered);
+      // Deep water (huntThree/deepWaterLook.mjs): the 3D body sank, so what is drawn over its head goes down with it.
+      const sink = node.deepWater?.sink ?? 0;
+      node.stamina.y = sink; node.moodFx.y = sink;
+    }
+  }
+
+  // A partner on screen goes into deep water: the quiet water sound the hot spring has, no more than one a second.
+  let splashAt = -Infinity;
+  function syncSplash(now) {
+    for (const node of wildNodes.values()) {
+      if (!node.deepWater?.entered) continue;
+      node.deepWater.entered = false;
+      if (now - splashAt < 1000) continue;
+      splashAt = now;
+      app.canvas?.dispatchEvent(new CustomEvent('cm-fx', { bubbles: true, detail: { kind: 'bathe' } }));
     }
   }
 
@@ -902,6 +917,7 @@ export async function mountHuntFieldPixiPresentation({
       if (active && !threeActive) fieldArt?.occluders?.detach();
       if (!active && threeActive) fieldArt?.occluders?.attach(actorLayer);
       threeActive = active;
+      if (active) syncSplash(performance.now());
       // Observable renderer state for normal-flow gates: 3D must not fall back silently.
       if (app.canvas?.dataset && app.canvas.dataset.huntThree !== (active ? "active" : "fallback")) app.canvas.dataset.huntThree = active ? "active" : "fallback";
     }

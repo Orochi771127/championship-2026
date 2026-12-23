@@ -93,6 +93,8 @@ export function installHuntActorLight(material, uniforms) {
   material.onBeforeCompile = (shader, renderer) => {
     previous?.call(material, shader, renderer);
     Object.assign(shader.uniforms, uniforms, { hmActorWater: material.userData.hmWater, hmActorShade: material.userData.hmShade });
+    // Its own colour under water, only where the map has deep water (HUNT_DEEP_WATER_20261223); else the map's one.
+    if (material.userData.hmWaterTint) shader.uniforms.hmActorWaterTint = material.userData.hmWaterTint;
     const ground = shader.vertexShader.includes('uniform float hmGroundHeight') ? 'hmGroundHeight' : '0.0';
     shader.vertexShader = 'varying float hmActorAbove;\n' + shader.vertexShader.replace('#include <project_vertex>',
       `#include <project_vertex>

@@ -7,10 +7,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { createNativeHuntEnvironment, resolveNativeHuntEnvironment } from '../src/championship/hunt/capture/nativeHuntSceneSources.js';
 import { stepNativeHuntMovement } from '../src/championship/hunt/capture/nativeHuntMovement.js';
 import { huntEscapeFlow, prepareHuntPathSteering, HUNT_ESCAPE_FLOW } from '../src/championship/hunt/capture/huntPathSteering.js';
 
+const cellPlan = (map) => JSON.parse(fs.readFileSync(`scripts/data/hunt-${map}-grid-20261223.json`, 'utf8'));
 const Q = 4096;
 const expansions = JSON.parse(fs.readFileSync('src/data/championship/catalogs/hunt-art-expansions-20261023.json', 'utf8'));
 // Every rebuilt variant (_01 and _02) is played (AI review HF-R6: the sweep used to skip the _02 maps).
@@ -29,7 +31,7 @@ function runAway(env, flow, tx, ty, ticks = 2400) {
   const memo = {};
   for (let t = 0; t < ticks; t++) {
     const tile = [Math.trunc((s.positionQ12[0] >> 12) / 8), Math.trunc((s.positionQ12[1] >> 12) / 8)];
-    if (env.readDirectionCell(...tile).escapeBoundary) return { result: 'reach', tile };
+    if (env.readDirectionCell(...tile).escapeBoundary) return { result: 'reach', tile, ticks: t };
     const target = flow ? flow.nextPointFrom(s.positionQ12[0] / Q, s.positionQ12[1] / Q, memo) : null;
     const cell = target ? cellToward(s.positionQ12, target) : null;
     const before = s.positionQ12;
@@ -65,7 +67,9 @@ test('on every live hunt map a bound wild runs to an escape cell instead of into
     assert.ok(runs > 20, id + ' has sample tiles');
     assert.equal(reached, runs, `${id}: every bound wild reaches an escape cell`);
     // Where the map has caves the route ends in one; a few runs cross the map's edge band first.
-    if (caves.size) assert.ok(intoCave / reached >= 0.6, `${id}: ${intoCave}/${reached} runs end in a cave mouth`);
+    if (caves.size && !env.fleeToEdges) assert.ok(intoCave / reached >= 0.6, `${id}: ${intoCave}/${reached} runs end in a cave mouth`);
+    // Where its edges count as well, some leave each way (hm18: most cross the old border's exits at x and y 127 first, as they always did).
+    if (env.fleeToEdges) assert.ok(intoCave / reached > (id.startsWith('field_hm18') ? 0.04 : 0.2) && intoCave / reached < 0.8, `${id}: ${intoCave}/${reached} by a cave, the rest by the edge`);
   }
   // The old direction bytes, for the record: most runs ended against a wall (2026-12-21: 36 % reached).
   assert.ok(oldReach / oldRuns < 0.5, `old bytes reached ${oldReach}/${oldRuns}`);
@@ -77,11 +81,96 @@ test('the route aims for a cave where one can be reached, and the original grids
   assert.equal(flow.goalKind, 'CAVE');
   for (const group of env.caveGroups) for (const cave of group.caves) for (const [x, y] of cave.anchorTiles)
     assert.equal(flow.distanceAt(x, y), 0, 'a cave mouth is a goal');
-  const noCave = huntEscapeFlow(createNativeHuntEnvironment(expansions.environments.field_hm15_01));
-  assert.equal(noCave.goalKind, 'EDGE', 'hm15 has no cave: the edge band is the way out');
+  const noCave = huntEscapeFlow(createNativeHuntEnvironment(expansions.environments.field_hm06_01));
+  assert.equal(noCave.goalKind, 'EDGE', 'hm06 has no cave: the edge band is the way out');
   assert.equal(huntEscapeFlow(resolveNativeHuntEnvironment('field_hm01_01')), null, 'an original 128x128 grid is not rerouted');
   assert.equal(huntEscapeFlow(env), flow, 'built once per map');
   assert.equal(HUNT_ESCAPE_FLOW.expansionAdaptation, expansions.environments.field_hm01_01.adaptation ?? expansions.adaptation);
+});
+
+// HUNT_FLEE_TO_EDGES_20261223 (Owner: hunting must not get easier than on the live site). The desert's five caves are
+// new; its wilds always left by the edge too, and still do. The caves of hm15, hm17 and hm18 are the original's own exits,
+// named 2026-12-23 so that a wild walks out of another one: their ways out are the live ones too.
+test('the desert, the volcano, the oasis and the ruins count caves and edge exits alike; every map but the desert flees exactly as before', () => {
+  const flagged = liveMaps.filter((id) => expansions.environments[id].fleeToEdges !== undefined);
+  assert.deepEqual(flagged, ['hm15', 'hm16', 'hm17', 'hm18'].flatMap((map) => [`field_${map}_01`, `field_${map}_02`]));
+  // The way out from every tile of the 15 other maps, as the live site had it on 2026-12-22 (day and night field).
+  const LIVE = {
+  hm01: ['797a3d37a9426dab', '797a3d37a9426dab'], hm02: ['4ed4bf5434927439', '4ed4bf5434927439'], hm03: ['8c42f6031844771e', '8c42f6031844771e'],
+  hm04: ['255db25bf20d9e01', '255db25bf20d9e01'], hm05: ['ce4a2e2b4888dfd9', 'ce4a2e2b4888dfd9'], hm06: ['013e019a2ad5623a', 'fa17c90c9a4e9aec'],
+  hm08: ['f4cdbaafa861cf58', 'f4cdbaafa861cf58'], hm09: ['68ba5e9b2fa77a35'], hm10: ['9bfa571fcbde7043'],
+  hm11: ['97fee25e2b9b3a40'], hm13: ['39af37fc4258202b', '39af37fc4258202b'], hm14: ['22b610c6ad0440c6', '22b610c6ad0440c6'],
+  hm15: ['f148c98ff7b5a8a5', 'f148c98ff7b5a8a5'], hm17: ['1debb7c1730c2a55', '1debb7c1730c2a55'], hm18: ['8bb007d47f3eb662', '8bb007d47f3eb662']
+  };
+  // Maps with new cells (Owner 2026-12-23): with exactly the planned tiles set back, and without the sewer's fourth door, every way out is the live one.
+  const plans = { field_hm10_01: cellPlan('hm10'), field_hm11_01: cellPlan('hm11') };
+  const shipped = (id) => {
+    const data = expansions.environments[id], plan = plans[id]; if (!plan) return data;
+    const terrain = data.terrainRuns.flatMap(([n, v]) => Array(n).fill(v));
+    for (const [x, y] of plan.newOpen) { assert.notEqual(terrain[y * data.width + x], 1, `${id} ${x},${y} is open now`); terrain[y * data.width + x] = 1; }
+    for (const [x, y] of plan.newClosed ?? []) { assert.equal(terrain[y * data.width + x], 1, `${id} ${x},${y} is closed now`); terrain[y * data.width + x] = 0; }
+    return { ...data, terrainRuns: terrain.map((v) => [1, v]), caveGroups: data.caveGroups.map((g) => ({ ...g, caves: g.caves.filter((c) => c.id !== 'hm11-door-4') })) };
+  };
+  for (const id of liveMaps.filter((key) => !key.startsWith('field_hm16'))) {
+    const env = createNativeHuntEnvironment(shipped(id)), flow = huntEscapeFlow(env), ways = new Int32Array(env.width * env.height);
+    assert.equal('fleeToEdges' in env, flagged.includes(id), id);
+    for (let y = 0; y < env.height; y++) for (let x = 0; x < env.width; x++) ways[y * env.width + x] = flow.distanceAt(x, y) ?? (flow.inPocket(x, y) ? -2 : -1);
+    assert.equal(createHash('sha256').update(ways).digest('hex').slice(0, 16), LIVE[id.slice(6, 10)][Number(id.slice(-1)) - 1], `${id}: the ways out changed`);
+  }
+  for (const id of flagged) {
+    const data = expansions.environments[id], flow = huntEscapeFlow(createNativeHuntEnvironment(data)), cavesOnly = huntEscapeFlow(createNativeHuntEnvironment({ ...data, fleeToEdges: false }));
+    const edgesOnly = huntEscapeFlow(createNativeHuntEnvironment({ ...data, fleeToEdges: undefined, caveGroups: undefined }));
+    assert.deepEqual([flow.goalKind, cavesOnly.goalKind, edgesOnly.goalKind], ['CAVE_AND_EDGE', 'CAVE', 'EDGE']);
+    for (let y = 0; y < data.height; y++) for (let x = 0; x < data.width; x++) if (flow.distanceAt(x, y) !== null)
+      assert.equal(flow.distanceAt(x, y), Math.min(cavesOnly.distanceAt(x, y), edgesOnly.distanceAt(x, y)), `${id} ${x},${y}: the nearer of the two`);
+  }
+});
+
+test('naming the caves of the volcano, the oasis and the ruins changes no flight: same end, same time; a wild that goes in walks out of another one, untied, on dry open ground', async () => {
+  for (const id of ['hm15', 'hm17', 'hm18'].flatMap((map) => [`field_${map}_01`, `field_${map}_02`])) {
+    const data = expansions.environments[id], env = createNativeHuntEnvironment(data), before = createNativeHuntEnvironment({ ...data, fleeToEdges: undefined, caveGroups: undefined });
+    const now = huntEscapeFlow(env), then = huntEscapeFlow(before), caves = env.caveGroups.flatMap((g) => g.caves); let runs = 0;
+    assert.deepEqual([now.goalKind, then.goalKind], ['CAVE_AND_EDGE', 'EDGE']);
+    for (let ty = 2; ty < env.height; ty += 9) for (let tx = 2; tx < env.width; tx += 9) {
+      if (env.isBlocked(tx, ty) || env.readDirectionCell(tx, ty).escapeBoundary || now.distanceAt(tx, ty) === null) continue;
+      runs++; assert.deepEqual(runAway(env, now, tx, ty), runAway(before, then, tx, ty), `${id}: the flight from ${tx},${ty}`);
+    }
+    assert.ok(runs > 150, `${id}: ${runs} flights compared`);
+    for (const cave of caves) {
+      const [[ax, ay]] = cave.anchorTiles, my = cave.mouthTile[1];
+      for (let y = ay; y <= my + 5; y++) for (const x of [ax, ax + 1]) assert.equal(env.readTerrain(x, y), 0, `${cave.id}: ${x},${y} is open and dry`);
+      const f = await wildField(env, (ax + 1) * 8, (my + 3) * 8 + 4); f.a.events.push({ code: 0x23 });
+      let from = null, to = null; for (let t = 0; t < 700 && !(from && !f.a.passage); t++) { f.tick(); if (f.a.passage) ({ from, to } = f.a.passage); }
+      assert.equal(from, cave.id, `${cave.id}: it goes in here`); assert.ok(to && to !== from && caves.some((c) => c.id === to), `${cave.id}: and out of another one (${to})`);
+      const [x, y] = f.at().map((v) => Math.floor(v / 8)); assert.equal(env.readTerrain(x, y), 0, `${to}: out on open ground at ${x},${y}`);
+      assert.deepEqual([f.a.bound, f.a.pull11, f.a.pull13, !!f.a.hidden], [0, 0, 0, false], `${to}: untied and to be seen`);
+    }
+  }
+});
+
+test('in the desert a tied wild beside the edge leaves by the edge and is untied: it turns up at another edge, or walks out of a cave', async () => {
+  const data = expansions.environments.field_hm16_01, env = createNativeHuntEnvironment(data), flow = huntEscapeFlow(env), caves = env.caveGroups.flatMap((g) => g.caves);
+  const cavesOnly = huntEscapeFlow(createNativeHuntEnvironment({ ...data, fleeToEdges: false }));
+  let start = null;
+  for (let y = 4; y < env.height && !start; y++) for (let x = 4; x < env.width && !start; x++)
+    if (!env.isBlocked(x, y) && !env.readDirectionCell(x, y).escapeBoundary && flow.distanceAt(x, y) > 60 && flow.distanceAt(x, y) < 120 && cavesOnly.distanceAt(x, y) > 400) start = [x * 8 + 4, y * 8 + 4];
+  assert.ok(start, 'a tile near an edge exit and far from every cave');
+  const north = caves[0].anchorTiles[0];
+  for (const [end, sample] of [['another edge', () => 51], ['a cave', (() => { let n = 0; return () => north[n++ % 2]; })()]]) {
+    const f = await wildField(env, ...start, { sample });
+    f.a.events.push({ code: 0x23 });
+    let last = f.at(), ticks = 0;
+    for (; ticks < 180 && !f.a.passage && (ticks < 2 || f.a.bound); ticks++) { last = f.at(); f.tick(); }
+    assert.ok(ticks > 5 && ticks < 180, `${end}: away before the 180-tick watchdog (${ticks})`);
+    const [tx, ty] = last.map((v) => Math.floor(v / 8));
+    assert.ok(Math.min(tx, ty, env.width - 1 - tx, env.height - 1 - ty) <= 3, `${end}: it left at the edge (${tx},${ty})`);
+    assert.deepEqual([f.a.bound, f.a.pull11, f.a.pull13, f.draws], [0, 0, 0, [0xB3, 0xB3]], `${end}: untied, by the native draws alone`);
+    if (end === 'a cave') { assert.deepEqual([f.a.passage?.from, f.a.passage?.to], [null, caves[0].id]); f.tick(142); assert.equal(f.a.passage ?? null, null); }
+    else assert.equal(f.a.passage ?? null, null);
+    const here = f.at().map((v) => v / 8), mouth = caves[0].mouthTile;
+    if (end === 'a cave') assert.ok(Math.hypot(here[0] - mouth[0], here[1] - mouth[1]) < 4, `it walks out of the cave (${here})`);
+    else assert.ok(Math.hypot(here[0] - tx, here[1] - ty) > 20, `it is somewhere else (${here})`);
+  }
 });
 
 // A small rebuilt-map field (the original grids keep their late detour, HF-R4).
@@ -349,8 +438,8 @@ test('an escape lets go of all the rope held: after a held pull the wild walks a
   Object.assign(f.a, { aiState: 2, destinationQ12: [x * Q, (y + 32) * Q, 0] });
   f.tick(10);
   assert.ok(Math.abs(f.at()[1] - y - 10) < 0.5, `ten free steps cover ten pixels, not five (${(f.at()[1] - y).toFixed(1)})`);
-  // HM15 has no cave: it gets away over the map edge, just as untied.
-  const e = await heldWild(createNativeHuntEnvironment(expansions.environments.field_hm15_01), 316, 36);
+  // HM06 has no cave: it gets away over the map edge, just as untied.
+  const e = await heldWild(createNativeHuntEnvironment(expansions.environments.field_hm06_01), 71 * 8 + 4, 36);
   for (let t = 0; t < 130 && e.a.bound; t++) e.pull(60);
   assert.deepEqual([e.a.bound, e.a.pull13, !!e.controls.getState().rope], [0, 0, false]);
 });

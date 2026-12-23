@@ -134000,915 +134000,112 @@
       "sha256": "dfde0e417914564351f44e10b584e9d1a1c979837a2d22be490502acb6a35755"
     },
     {
-      "path": "assets/production/hunt/hm01-three-r1-20261022/field_hm01_01-frame-00-rgb-050917d71fe9.webp",
-      "sha256": "050917d71fe9743c42c991fed22815055dc089864ca3e171f78b345a8a3ca089"
-    },
-    {
-      "path": "assets/production/hunt/hm01-three-r1-20261022/field_hm01_01-frame-01-rgb-acc704c4fee6.webp",
-      "sha256": "acc704c4fee6e203ae3511a26a0edbe4d9abef48564c183c2fabb9a0d1f00bb1"
-    },
-    {
-      "path": "assets/production/hunt/hm01-three-r1-20261022/field_hm01_02-frame-00-rgb-189b41d68349.webp",
-      "sha256": "189b41d6834981dc47ef119d1770536cf791b2f83628183dfbe9c6b4875232ee"
-    },
-    {
-      "path": "assets/production/hunt/hm01-three-r1-20261022/field_hm01_02-frame-01-rgb-bf53f7b0f11c.webp",
-      "sha256": "bf53f7b0f11cad9ff6692c3137b69fc8e10ba33ed28008ddee56514932f1b3bf"
-    },
-    {
-      "path": "assets/production/hunt/hm01-three-r1-20261022/hm01-ground-heights.json",
-      "sha256": "a46ee687ea5c3f1f7865dbddceca8ced3798772707f90d30c29728728d9935ba",
-      "jsonFields": [
-        "count",
-        "field",
-        "grid",
-        "max",
-        "min",
-        "miss",
-        "summary",
-        "tile",
-        "units",
-        "walk",
-        "water"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm01-three-r1-20261022/hm01-mask-3cb5e0973817.webp",
-      "sha256": "3cb5e097381788fab53fc489eba56e845f516c56c864da056b31d58092eeebb6"
-    },
-    {
-      "path": "assets/production/hunt/hm01-three-r1-20261022/hm01-terrain-e90423e80e5e.glb",
-      "sha256": "e90423e80e5ec917854cc406b77e32815ae6912d5629126a2f92e209537da5ee"
-    },
-    {
-      "path": "assets/production/hunt/hm01-three-r1-20261022/manifest.json",
-      "sha256": "40ec0aed8ef8e58fb748075a9a3d7655deffb466f8167e3501fc5cacfece8c5f",
-      "jsonFields": [
-        "azimuthDegrees",
-        "bytes",
-        "cameraForwardGltf",
-        "cameraUpGltf",
-        "category",
-        "compression",
-        "elevationDegrees",
-        "extension",
-        "field_hm01_01",
-        "field_hm01_02",
-        "fields",
-        "file",
-        "frames",
-        "glb",
-        "groundHeights",
-        "groundSupport",
-        "height",
-        "kind",
-        "map",
-        "mask",
-        "materials",
-        "measured",
-        "meshes",
-        "miss",
-        "nativePxPerUnit",
-        "nativeSize",
-        "node",
-        "orthoScaleUnits",
-        "primitives",
-        "projection",
-        "qaApproved",
-        "schema",
-        "sha256",
-        "textures",
-        "triangles",
-        "variant",
-        "vertices",
-        "walkableHeightUnits",
-        "width",
-        "worldPxPerNativePx",
-        "worldSize"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/090498c7fc9d16035628c45380caa9468719a1ee59c7bf21af4d57db0e4beeca.webp",
-      "sha256": "090498c7fc9d16035628c45380caa9468719a1ee59c7bf21af4d57db0e4beeca"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/394fad8b5764d045c432b81e5c1a369d79c65d8e8ad04b71bca3422aab7ee126.webp",
-      "sha256": "394fad8b5764d045c432b81e5c1a369d79c65d8e8ad04b71bca3422aab7ee126"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/4c19a4630915698c96ea53b85b811243f7b274b0b7ee99c3f8cfa53443ff7793.webp",
-      "sha256": "4c19a4630915698c96ea53b85b811243f7b274b0b7ee99c3f8cfa53443ff7793"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/4ec6da6c0e87ae2c9d94c81616de2f69764d9968dd93b76fcf9c81a0e9409047.webp",
-      "sha256": "4ec6da6c0e87ae2c9d94c81616de2f69764d9968dd93b76fcf9c81a0e9409047"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/679ad69cc97b312c614c11788f5edd95193dff78b24bed0b9d43d18389bc2f14.webp",
-      "sha256": "679ad69cc97b312c614c11788f5edd95193dff78b24bed0b9d43d18389bc2f14"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/6f00e48547adc48abbc2e63e55578bf5a8b4d0e49095d8350911044cd7235810.webp",
-      "sha256": "6f00e48547adc48abbc2e63e55578bf5a8b4d0e49095d8350911044cd7235810"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/b74ce94e01c9523024f936e5a791b24beab78f0f489549f5ef165a6cc67b78fe.webp",
-      "sha256": "b74ce94e01c9523024f936e5a791b24beab78f0f489549f5ef165a6cc67b78fe"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/c5761cafdb4447aa01645fa46750c5b6ef0b561ed9af1aeddfa066a664009e0a.webp",
-      "sha256": "c5761cafdb4447aa01645fa46750c5b6ef0b561ed9af1aeddfa066a664009e0a"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/cb1ecd832fa0eb2b1f037e49a08e8471c6329dd2d255cf7c82bf8021ef92ed35.webp",
-      "sha256": "cb1ecd832fa0eb2b1f037e49a08e8471c6329dd2d255cf7c82bf8021ef92ed35"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/d03bcaacdc76049c015b135b6b6b8d4d2ef69d1b991f86492c50053eac489f1f.webp",
-      "sha256": "d03bcaacdc76049c015b135b6b6b8d4d2ef69d1b991f86492c50053eac489f1f"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/d7b61d809f9ce3736a9676801a501767b38960ef83c6b707c26870c40179aa63.webp",
-      "sha256": "d7b61d809f9ce3736a9676801a501767b38960ef83c6b707c26870c40179aa63"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/d9ae2de83b3c7f2e4aebe9cfdd6a7caa4b2ea0bb85eef4baf1e7a61db1f960b1.webp",
-      "sha256": "d9ae2de83b3c7f2e4aebe9cfdd6a7caa4b2ea0bb85eef4baf1e7a61db1f960b1"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/ed007c6350bfbc037a1e4df08ed4ea6329e5c58bb76f6ac00652ef84ba521dbe.webp",
-      "sha256": "ed007c6350bfbc037a1e4df08ed4ea6329e5c58bb76f6ac00652ef84ba521dbe"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/fe3bbbbbb6c3c5ec998f8c7c92e4c85cb08bcac1a736a8d54b836bdfcd626b80.webp",
-      "sha256": "fe3bbbbbb6c3c5ec998f8c7c92e4c85cb08bcac1a736a8d54b836bdfcd626b80"
-    },
-    {
-      "path": "assets/production/hunt/hm02-three-v5d-20261126/manifest.json",
-      "sha256": "68e5a2a99739567a3468ee3138e4d80c4bb32293641c01443dcf3bd483e249a3",
-      "jsonFields": [
-        "assetVersion",
-        "bottom",
-        "bytes",
-        "clearColor",
-        "elevationDegrees",
-        "exclusions",
-        "fields",
-        "file",
-        "flatSupport",
-        "glb",
-        "groundFootprint",
-        "height",
-        "heightRange",
-        "id",
-        "instanceCount",
-        "left",
-        "map",
-        "method",
-        "projection",
-        "right",
-        "schema",
-        "sha256",
-        "top",
-        "treeInstances",
-        "treePrototypes",
-        "unitsPerWorldPixel",
-        "worldHeightPx",
-        "worldWidthPx"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm02-three-v5d-20261126/terrain-props.glb",
-      "sha256": "6e3667b75d3d8f46f0507ef9ab065f7367ab1ea6004806a1c522eda824e005d2"
-    },
-    {
-      "path": "assets/production/hunt/hm02-three-v5d-20261126/tree-instances.json",
-      "sha256": "598890a335f9af0062bf6fab2c2d79890de4aa0e33f14d38738d3047e76b541a",
-      "jsonFields": [
-        "coordinateSpace",
-        "id",
-        "instances",
-        "nodeName",
-        "position",
-        "prototype",
-        "prototypes",
-        "scale"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm02-three-v5d-20261126/tree-prototypes.glb",
-      "sha256": "2cf1b502814bb16d2e50d29379bb7cd426883c4dbde98e29bb9c63657c5e6f31"
-    },
-    {
-      "path": "assets/production/hunt/hm03-three-v6d-20261126/manifest.json",
-      "sha256": "89dee26cff260af9c9ec7c6a6e49d94a9ff34bc3201d6d468486265589ec463d",
-      "jsonFields": [
-        "assetVersion",
-        "bytes",
-        "clearColor",
-        "elevationDegrees",
-        "exclusions",
-        "fields",
-        "file",
-        "flatSupport",
-        "glb",
-        "height",
-        "instanceCount",
-        "map",
-        "projection",
-        "schema",
-        "sha256",
-        "treeInstances",
-        "treePrototypes",
-        "unitsPerWorldPixel",
-        "worldHeightPx",
-        "worldWidthPx"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm03-three-v6d-20261126/terrain-props.glb",
-      "sha256": "cad2d8f4e97dd48d29954e1d434ae4a9086ddd7cc4d71edfeebeddb300122468"
-    },
-    {
-      "path": "assets/production/hunt/hm03-three-v6d-20261126/tree-instances.json",
-      "sha256": "9deec1e3df90810d7a9938acf86ac3fa8ac000a6d1ce252c2a82cf618de4f368",
-      "jsonFields": [
-        "coordinateSpace",
-        "id",
-        "instances",
-        "nodeName",
-        "position",
-        "prototype",
-        "prototypes",
-        "scale"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm03-three-v6d-20261126/tree-prototypes.glb",
-      "sha256": "19921d6726a73d3f032578cef6d70820dccf20ff83344eb6557962558812e45f"
-    },
-    {
-      "path": "assets/production/hunt/hm04-three-v5d-20261126/manifest.json",
-      "sha256": "08d5256e8add8cc81ad4fd67de11743f505afeb14fc27d99f5ef5a6141235da7",
-      "jsonFields": [
-        "assetVersion",
-        "bytes",
-        "clearColor",
-        "elevationDegrees",
-        "exclusions",
-        "fields",
-        "file",
-        "flatSupport",
-        "glb",
-        "height",
-        "instanceCount",
-        "map",
-        "projection",
-        "schema",
-        "sha256",
-        "treeInstances",
-        "treePrototypes",
-        "unitsPerWorldPixel",
-        "worldHeightPx",
-        "worldWidthPx"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm04-three-v5d-20261126/terrain-props.glb",
-      "sha256": "9fb589315d6513585278c66e2511843793b83fa972346fa1b3c2b3e07587a5d1"
-    },
-    {
-      "path": "assets/production/hunt/hm04-three-v5d-20261126/tree-instances.json",
-      "sha256": "afc834135962dfea078e400f6ae8b30905dc2299ff5144df153eab0c76a023be",
-      "jsonFields": [
-        "coordinateSpace",
-        "id",
-        "instances",
-        "nodeName",
-        "position",
-        "prototype",
-        "prototypes",
-        "scale"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm04-three-v5d-20261126/tree-prototypes.glb",
-      "sha256": "900b6763ab5d6e122d7874f91f85545ac73aba45c84fe52093afd73e176e889a"
-    },
-    {
-      "path": "assets/production/hunt/hm05-three-v7d-20261126/manifest.json",
-      "sha256": "d3d368baf3e11029e90fd312cef3fcbca460a0aa938eece531dd9ea42d3f0225",
-      "jsonFields": [
-        "assetVersion",
-        "bytes",
-        "clearColor",
-        "elevationDegrees",
-        "exclusions",
-        "fields",
-        "file",
-        "flatSupport",
-        "glb",
-        "height",
-        "instanceCount",
-        "map",
-        "projection",
-        "schema",
-        "sha256",
-        "treeInstances",
-        "treePrototypes",
-        "unitsPerWorldPixel",
-        "worldHeightPx",
-        "worldWidthPx"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm05-three-v7d-20261126/terrain-props.glb",
-      "sha256": "160cb9ee96ffeed039a2e6c0d7c57ab1c481f7a488c26b67bc68a790274d8648"
-    },
-    {
-      "path": "assets/production/hunt/hm05-three-v7d-20261126/tree-instances.json",
-      "sha256": "6f0318a954ba69d144598917bf0f89fabc12d5b061a9cdd94549016fd0afc839",
-      "jsonFields": [
-        "coordinateSpace",
-        "id",
-        "instances",
-        "nodeName",
-        "position",
-        "prototype",
-        "prototypes",
-        "scale"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm05-three-v7d-20261126/tree-prototypes.glb",
-      "sha256": "c202f346e989363dc8dbc25396f81e7a5ba0b6c835d6b6541a25416498107ade"
-    },
-    {
-      "path": "assets/production/hunt/hm06-three-v4d-20261126/manifest.json",
-      "sha256": "228c1a37309b65e58447383176d02b54becdbcc949a2a310bca15310a7826bec",
-      "jsonFields": [
-        "assetVersion",
-        "bytes",
-        "clearColor",
-        "elevationDegrees",
-        "exclusions",
-        "fields",
-        "file",
-        "flatSupport",
-        "glb",
-        "height",
-        "instanceCount",
-        "map",
-        "projection",
-        "schema",
-        "sha256",
-        "treeInstances",
-        "treePrototypes",
-        "unitsPerWorldPixel",
-        "worldHeightPx",
-        "worldWidthPx"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm06-three-v4d-20261126/terrain-props.glb",
-      "sha256": "13b37008980257da4d109cdeea120e12fa80134f14eb7c90bff54a2b27259361"
-    },
-    {
-      "path": "assets/production/hunt/hm06-three-v4d-20261126/tree-instances.json",
-      "sha256": "294cc645a562e55f1636a2ab732aced2813929e49d692ee165c9187d0bdb0471",
-      "jsonFields": [
-        "coordinateSpace",
-        "id",
-        "instances",
-        "nodeName",
-        "position",
-        "prototype",
-        "prototypes",
-        "scale"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm06-three-v4d-20261126/tree-prototypes.glb",
-      "sha256": "c0e30e505f8d6856188ae966076f4e300f31862b323fbcc8d8f328ebc9613883"
-    },
-    {
-      "path": "assets/production/hunt/hm08-three-r2-20261126/field_hm08_01-frame-00-rgb-2ce36932c5ce.webp",
-      "sha256": "2ce36932c5ce62bc2ebd450d47e3fa9d0c08c8ca71a8f0f90b37b4112688b3eb"
-    },
-    {
-      "path": "assets/production/hunt/hm08-three-r2-20261126/field_hm08_02-frame-00-rgb-23c7402fb0e1.webp",
-      "sha256": "23c7402fb0e1915228322aabac636401e63344b0a3a3398b8d02e2dd7fd50f62"
-    },
-    {
-      "path": "assets/production/hunt/hm08-three-r2-20261126/hm08-ground-heights.json",
-      "sha256": "d27521db2d871d8d6c96d3283ca65a5a6ee651246f90ad1588a71d8a80286f07",
-      "jsonFields": [
-        "count",
-        "field",
-        "grid",
-        "max",
-        "min",
-        "miss",
-        "summary",
-        "tile",
-        "units",
-        "walk",
-        "water"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm08-three-r2-20261126/hm08-mask-cb3535898146.webp",
-      "sha256": "cb35358981463d9656ddef80adb58ed5d5aaf352a2dbf1144f29965f36e857e2"
-    },
-    {
-      "path": "assets/production/hunt/hm08-three-r2-20261126/hm08-terrain-274412c65ce2.glb",
-      "sha256": "274412c65ce26f82b8d5f31501a0cd69a6f8349d750ee3389192d8a869dd18d9"
-    },
-    {
-      "path": "assets/production/hunt/hm08-three-r2-20261126/manifest.json",
-      "sha256": "9b4772908ecff5f7d2ffd46bc6ba12a59dc1cf396d1067e6bc18dc4df6dcd0de",
-      "jsonFields": [
-        "azimuthDegrees",
-        "bytes",
-        "cameraForwardGltf",
-        "cameraUpGltf",
-        "category",
-        "clearColor",
-        "compression",
-        "elevationDegrees",
-        "extension",
-        "field_hm08_01",
-        "field_hm08_02",
-        "fields",
-        "file",
-        "frames",
-        "glb",
-        "groundHeights",
-        "groundSupport",
-        "height",
-        "kind",
-        "map",
-        "mask",
-        "materials",
-        "measured",
-        "meshes",
-        "miss",
-        "nativePxPerUnit",
-        "nativeSize",
-        "node",
-        "orthoScaleUnits",
-        "primitives",
-        "projection",
-        "qaApproved",
-        "schema",
-        "sha256",
-        "textures",
-        "triangles",
-        "variant",
-        "vertices",
-        "walkableHeightUnits",
-        "width",
-        "worldPxPerNativePx",
-        "worldSize"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm09-three-v7-20261023/manifest.json",
-      "sha256": "90c8dfe6c0ff63abd53feb1dc07bc47c7969fb8e9a653704ef180fb261e7b99c",
-      "jsonFields": [
-        "assetVersion",
-        "bytes",
-        "clearColor",
-        "elevationDegrees",
-        "exclusions",
-        "fields",
-        "file",
-        "flatSupport",
-        "glb",
-        "height",
-        "map",
-        "projection",
-        "schema",
-        "sha256",
-        "unitsPerWorldPixel",
-        "worldHeightPx",
-        "worldWidthPx"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm09-three-v7-20261023/terrain-props.glb",
-      "sha256": "838e62480132837176ea758169bc48d72cd5f942f06fd62e40f58138367a56f3"
-    },
-    {
-      "path": "assets/production/hunt/hm10-three-c3-20261126/manifest.json",
-      "sha256": "276f6be660a0d7e0bfba96ae0b05bff3ea5ec7c41f33c55c958332e0afe4add6",
-      "jsonFields": [
-        "assetVersion",
-        "bytes",
-        "clearColor",
-        "elevationDegrees",
-        "exclusions",
-        "fields",
-        "file",
-        "flatSupport",
-        "glb",
-        "height",
-        "map",
-        "projection",
-        "schema",
-        "sha256",
-        "unitsPerWorldPixel",
-        "worldHeightPx",
-        "worldWidthPx"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm10-three-c3-20261126/terrain-props.glb",
-      "sha256": "cb669b4a815f65a89510ab218b4ad899de178fe2a2118871eb250b3b14bfc92c"
-    },
-    {
-      "path": "assets/production/hunt/hm11-three-c2-20261125/manifest.json",
-      "sha256": "0633c1b973a5c507948ddb6665d52c76df69602c4a917043763243c2bb39ae34",
-      "jsonFields": [
-        "assetVersion",
-        "bytes",
-        "clearColor",
-        "elevationDegrees",
-        "exclusions",
-        "fields",
-        "file",
-        "flatSupport",
-        "glb",
-        "height",
-        "map",
-        "projection",
-        "schema",
-        "sha256",
-        "unitsPerWorldPixel",
-        "worldHeightPx",
-        "worldWidthPx"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm11-three-c2-20261125/terrain-props.glb",
-      "sha256": "9a5b8f0373359ffe28cd1361e358196ac6a73bce37959ae012e89bbfffe48bec"
-    },
-    {
-      "path": "assets/production/hunt/hm13-three-c3-20261126/manifest.json",
-      "sha256": "1879a9ce1f7b3fd399e5e3d1c63d63d997c6c606c4ddeaf5d827847f7e0f9440",
-      "jsonFields": [
-        "assetVersion",
-        "bytes",
-        "clearColor",
-        "elevationDegrees",
-        "exclusions",
-        "fields",
-        "file",
-        "flatSupport",
-        "glb",
-        "height",
-        "map",
-        "projection",
-        "schema",
-        "sha256",
-        "unitsPerWorldPixel",
-        "worldHeightPx",
-        "worldWidthPx"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm13-three-c3-20261126/terrain-props.glb",
-      "sha256": "818d5fb08e93e1951323f2e7a779be71a325351a7112399680bdd50d495519b2"
-    },
-    {
-      "path": "assets/production/hunt/hm14-three-c4-20261126/ground-heights.json",
-      "sha256": "a47b0bac38cb320be7417a5efe27768aa8eeb575b3d68882b9450ae44f2812d7",
-      "jsonFields": [
-        "height",
-        "heights",
-        "source",
-        "tileSize",
-        "width"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm14-three-c4-20261126/manifest.json",
-      "sha256": "baa18f6506b7c146e9bd66a6fa912e18fb70c6950c295d82c4447e0d3f3e8642",
-      "jsonFields": [
-        "assetVersion",
-        "azimuthDegrees",
-        "bytes",
-        "cameraForwardGltf",
-        "cameraUpGltf",
-        "clearColor",
-        "elevationDegrees",
-        "fields",
-        "file",
-        "glb",
-        "groundHeights",
-        "kind",
-        "map",
-        "nativePxPerUnit",
-        "nativeSize",
-        "orthoScaleUnits",
-        "projection",
-        "schema",
-        "sha256",
-        "worldPxPerNativePx",
-        "worldSize"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm14-three-c4-20261126/terrain-props.glb",
-      "sha256": "043acbc546ebf90f33f72a5328c75f7c4c0c800a4c8d9a70229a969bd9e56e42"
-    },
-    {
-      "path": "assets/production/hunt/hm15-three-v7-20261126/ground-heights.json",
-      "sha256": "8ff6bcca45dc5e13354885e1dc8cf925eefe2804bb02d6c39cbd1ed440b54881",
-      "jsonFields": [
-        "height",
-        "heights",
-        "tileSize",
-        "width"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm15-three-v7-20261126/lava-phase-1.webp",
-      "sha256": "8cb3e5c66dd395cf5c9721a5912f8e4fad193a6c6acb9645594154fc83d61a6d"
-    },
-    {
-      "path": "assets/production/hunt/hm15-three-v7-20261126/manifest.json",
-      "sha256": "4ae67ffbcac2b6041636eadeaf5ba046a2ae2b350d5efad0c1b724a6a598d49e",
-      "jsonFields": [
-        "assetVersion",
-        "azimuthDegrees",
-        "bytes",
-        "cameraForwardGltf",
-        "cameraUpGltf",
-        "clearColor",
-        "durationsMs",
-        "elevationDegrees",
-        "fields",
-        "file",
-        "glb",
-        "groundHeights",
-        "kind",
-        "lavaPhase",
-        "map",
-        "material",
-        "nativePxPerUnit",
-        "nativeSize",
-        "orthoScaleUnits",
-        "projection",
-        "schema",
-        "sha256",
-        "texture",
-        "worldPxPerNativePx",
-        "worldSize"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm15-three-v7-20261126/terrain-props.glb",
-      "sha256": "c72c145ce7e7f8be811e751ee84811b425ed55a670dcf5e20c108d836d478ac7"
-    },
-    {
-      "path": "assets/production/hunt/hm16-three-v8-20261126/ground-heights.json",
-      "sha256": "e6bdecbb29e27cb18d4632c1e1ade7180efdb59a5f4b9e0df1db0a7f60b0cc81",
-      "jsonFields": [
-        "height",
-        "heights",
-        "tileSize",
-        "width"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm16-three-v8-20261126/hm16-terrain-props.glb",
-      "sha256": "8f2332eef1bcc689084ea706c07046152d89ca429ab7690c37af4302dc0e0123"
-    },
-    {
-      "path": "assets/production/hunt/hm16-three-v8-20261126/manifest.json",
-      "sha256": "3c962bd581093f490872674e5ae4a73a89ddf23f7d63776c6b4851d3b388ae44",
-      "jsonFields": [
-        "assetVersion",
-        "azimuthDegrees",
-        "bytes",
-        "cameraForwardGltf",
-        "cameraUpGltf",
-        "clearColor",
-        "elevationDegrees",
-        "fields",
-        "file",
-        "glb",
-        "groundHeights",
-        "kind",
-        "map",
-        "nativePxPerUnit",
-        "nativeSize",
-        "orthoScaleUnits",
-        "projection",
-        "schema",
-        "sha256",
-        "worldPxPerNativePx",
-        "worldSize"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm17-three-v6-20261126/ground-heights.json",
-      "sha256": "7f4bb5681e5baa52d655c7062abbcdedac07ed6e7b8fca6992af3f514ca5ccb9",
-      "jsonFields": [
-        "height",
-        "heights",
-        "tileSize",
-        "width"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm17-three-v6-20261126/hm17-terrain-props.glb",
-      "sha256": "68158289d0a7dc267c63ca289c367adbb7006457a303cfa4baab84c11e7c9165"
-    },
-    {
-      "path": "assets/production/hunt/hm17-three-v6-20261126/manifest.json",
-      "sha256": "e11fbd0aa4169f06d458924fda8b224810ca60e1aa53f40b9b3a35d17fd8c29d",
-      "jsonFields": [
-        "assetVersion",
-        "azimuthDegrees",
-        "bytes",
-        "cameraForwardGltf",
-        "cameraUpGltf",
-        "clearColor",
-        "elevationDegrees",
-        "fields",
-        "file",
-        "glb",
-        "groundHeights",
-        "kind",
-        "map",
-        "nativePxPerUnit",
-        "nativeSize",
-        "orthoScaleUnits",
-        "projection",
-        "schema",
-        "sha256",
-        "worldPxPerNativePx",
-        "worldSize"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm18-three-v5-20261126/ground-heights.json",
-      "sha256": "0aa6216672814ce4ff1711cca850796f2f67826080a6eb6b70be07d1d5a1d291",
-      "jsonFields": [
-        "height",
-        "heights",
-        "tileSize",
-        "width"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm18-three-v5-20261126/manifest.json",
-      "sha256": "71ae44e5288da548aa8e3b99f784e63250bf3c59ee5d834e537935b165d8ff28",
-      "jsonFields": [
-        "assetVersion",
-        "azimuthDegrees",
-        "bytes",
-        "cameraForwardGltf",
-        "cameraUpGltf",
-        "clearColor",
-        "elevationDegrees",
-        "fields",
-        "file",
-        "glb",
-        "groundHeights",
-        "kind",
-        "map",
-        "nativePxPerUnit",
-        "nativeSize",
-        "orthoScaleUnits",
-        "projection",
-        "schema",
-        "sha256",
-        "worldPxPerNativePx",
-        "worldSize"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm18-three-v5-20261126/terrain-props.glb",
-      "sha256": "ba796f3011bbe8613c93a5e1e5c0a35dfa53e6e738ccb50576674c272a00ae32"
-    },
-    {
       "path": "assets/production/hunt/three-fallback-20261023/hm02-day.webp",
-      "sha256": "2bbc94d9286efe4944750e12bd0bcb0e0873071bd154eb4c29820fe85f9b9efd"
+      "sha256": "cab8f149252279b831cf3d71590dd4da7deed079dd942f4bf316dd0a3e060fb7"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm02-night.webp",
-      "sha256": "91243d78e38764aaef3ca65f4cdb2fa6500618d2bf8d2f3f597848751bacdfee"
+      "sha256": "55380d3242ff89aecff1af4939e756ff0787722c1159474fee26bc8a241facdc"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm03-day.webp",
-      "sha256": "b501c765979c7677b8f11fef8a1773ae86529569ef9cb6bec810a102b99f639a"
+      "sha256": "f0596ba388e37e3890cae95c816d870aa304ba6a3e7924650f6c4213967eaba4"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm03-night.webp",
-      "sha256": "eb51e9a4e1af307836ab993b6c00bfe02b077cc0006188fdeff157008d3d069e"
+      "sha256": "7d9cfec9bfced90f9bd5d66ef37f07860e6a1c9f26eff9cb49620de33c852a55"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm04-day.webp",
-      "sha256": "e906bf3ab728de0e4418fde50ddc3913bfeeb468ee796a80f60d9b47c5230568"
+      "sha256": "8e3b3b8e481f3eaf7679c5d40278512221a08ceb920a85f0dd82f8a6db5d68c1"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm04-night.webp",
-      "sha256": "96c94a00a794da6de7fb0b174a98f79e182fe3b79490eef0dd9e5990ca7ba84a"
+      "sha256": "215072e959159ab6c49231358a46aa31088208eeb758a127831800f0892c7975"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm05-day.webp",
-      "sha256": "be46bdae2ab8d62aceb3dd66a45f52e3481bf4495c13ac4c9eb133a8003a2c88"
+      "sha256": "f2de1b5400ed30626e28261690cde23f3103092c490ef3926caedc37b4a37687"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm05-night.webp",
-      "sha256": "0646e256c92e34da053b45c3071e9bf3facedd662c66389e1eb7410b644cc93e"
+      "sha256": "2a47ae367f0b6513757565130693bd6b7ced709d507c2b75e4fb940d471cbb39"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm06-day.webp",
-      "sha256": "dddb73b6fb35c160320f50cc02a0011c090f6ac20e6bc604fed1db6d700d6b75"
+      "sha256": "5bfb5179e2fb8df97e92a18279a02f17d38f2bea97dfc727206cee0af3d2177c"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm06-night.webp",
-      "sha256": "4a689bd50bc03d9ede43fd573abbca4ca6aaea70620d11029f080b2c3088c074"
+      "sha256": "f97cc863fc4abf26fb4c35911a396a15836a37c1ee2599dea9f9e44215fa57e3"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm08-day.webp",
-      "sha256": "e72df612186dc64472beafacb12af06b5f4e025bd8e7ead0d1f3975fee0dbb25"
+      "sha256": "2bf1df19ba897eeda7b3960066111c57c907e4a60cbd73d0764d39c65e70600f"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm08-night.webp",
-      "sha256": "566674bc9933d86e0e26b002495ee2eb46524732a2982a90b371945cea81c387"
+      "sha256": "a4c39c09b4baec00814811c21abc1d726b81d13cab2ff879f477b94d02c06bdf"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm09-day.webp",
-      "sha256": "269b5d4fc1206f799a8ff39f92f6d014b4abef559bf983c087308511c11de575"
+      "sha256": "698404c12893e043e95e3ee827ae996be6f2bfe10cb88bec477fa27bb1f56338"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm10-day.webp",
-      "sha256": "506d7cfb42b49589c01138fe48ed3f069eb61da7b13b3797cfe8e8429c223d22"
+      "sha256": "68348924a32a0b167ca92442daab00398e17f17602acbc982fe095be0a0e147d"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm11-day.webp",
-      "sha256": "8b1876ef92bd28c2edc501f14a56b4f21d0207eb141fe90c38cc3e28532b38bf"
+      "sha256": "4c8345a9cf40109d39f75aa98da95f9cfdfddc5339f1601b741dc6ce8b23bbaa"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm13-day.webp",
-      "sha256": "5af493ad64f6c26df811498dd9b6e3d44184a332d297d35122149d24c0b4aaaf"
+      "sha256": "61146aecd3c15b4d436f1cbfc566b7a29cef7c57b8bbcd174e10160ccbcf352b"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm13-night.webp",
-      "sha256": "9c5f2e03c1b0dfe6883023ee89198d2499efbea4e85911d80da11afd001f426d"
+      "sha256": "06b7a8aa8ea2094a41de4d9504efc723d7c162ac75477f562f15637dc94777f1"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm14-day.webp",
-      "sha256": "7fd73d53841e0576f3bd9eb4c2f9a97b0fdffd3f1a74c0f8bcffc8130bf9e14a"
+      "sha256": "bcc6178c303e66ed8386ffb18b97afe4fe244d95bd570e88acc7c67fca582a99"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm14-night.webp",
-      "sha256": "19582a9a9a693c8289188a379abed20ea0ed08f6fadad9c9b55877cf5b54d87e"
-    },
-    {
-      "path": "assets/production/hunt/three-fallback-20261023/hm15-day-phase1.webp",
-      "sha256": "91b1cf1ddf446b3576508f559d25feb6411c37120eee76b36e688beeebf042e6"
+      "sha256": "30cfe4419b1be7a240f9fc04de6ab1490c670fee27e8220e8780d2c4e847d306"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm15-day.webp",
-      "sha256": "a7f0985eed2141cc8d4b62d547649ffb3fa14fd11263ff27bcdce5978f52121e"
-    },
-    {
-      "path": "assets/production/hunt/three-fallback-20261023/hm15-night-phase1.webp",
-      "sha256": "4aed2458e633d712ee14ccbc54c0ef8f8a3bfd3defbed5005f2c066a92e0f677"
+      "sha256": "4850e963cce0bbdc378919d0faff3ed9ab387cfafdbfecca3c361ad6f030aa5f"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm15-night.webp",
-      "sha256": "8c28d3e1d1e8ac6270798d64cd622e8ed45e711b589decfdb13d9d64bdac4f37"
+      "sha256": "413ceaf81616621bb926245f578f62970db8a1dc9fca4410516610bf9837b50c"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm16-day.webp",
-      "sha256": "89e20ed091dc9ba73503d1ce6cee6c8d6f00114f1f22b4ad36913b5aa1e8b48b"
+      "sha256": "00926a1276fa7387a00b2df5e200ef6c566a31b442390c77a88749916bdc0140"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm16-night.webp",
-      "sha256": "bf971ecf3599a579335fe33eccc748d2bd10852ecb33a5a0fc5661accb6e08fc"
+      "sha256": "de74d0179d14081ae302198605ce2562d9b1d36c747b8e91a519b60f63b11ad4"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm17-day.webp",
-      "sha256": "7d9fdacac204115f841d3ca7ae9703d9920c86a3353f8b696a893c0963dc6ef8"
+      "sha256": "b0aa61f03ddc34b3a2406a9a573dd564d6e5ff44a07d21b72af581418b9e55ab"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm17-night.webp",
-      "sha256": "677f4b15df96206ed0ee3ca79f84988e658c9ddcf4bf8bab1e7035e38d7b59db"
+      "sha256": "9a45ca0f4094aa9f6dc05f90c3665f9f3bc6b09d2f1babf49c3d6f89ba08b4fe"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm18-day.webp",
-      "sha256": "8c2aa7cf4d6405b0161e5a92e1910252f93d2d914833bb8f160f071cb0d33de1"
+      "sha256": "7cdde7001b4b2572c6cd9bdde3a9c0f79b1e52e2ab5ef7ee86ad7588d7712f2a"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm18-night.webp",
-      "sha256": "af93bb3e4c40508a6fe80fc7ffd6e2b97c99a81d999f70d0ac5b853f42e1075b"
+      "sha256": "dcb66c08c53d63ef340cc54e8992d46b11b75e46b1c24f7eac21b0b0d9a0e493"
     },
     {
       "path": "assets/production/items/auto-care-3d-r1/auto_cleaner_bot.glb",
@@ -136712,7 +135909,7 @@
     },
     {
       "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-      "sha256": "013d8beda70a72666d350552cff512524feff8d148fe83d6199f0d08b2c941b2"
+      "sha256": "f92301fd766c393593fe3b67104e4dbb80373f5ac2a584ce6a94c7eed63f6116"
     },
     {
       "path": "assets/production/partner-supplements-r1/gale.png",
@@ -137143,93 +136340,6 @@
       ]
     },
     {
-      "path": "assets/production/public-runtime/hunt-hm01x2.map.v1.json",
-      "sha256": "e97742da6252377a2e0df15c8457d55e61c55bc9171aab96f43aa3f65f0a61d2",
-      "jsonFields": [
-        "schemaVersion",
-        "kind",
-        "assetId",
-        "family",
-        "fieldCount",
-        "defaultPreviewFieldId",
-        "tutorialFieldId",
-        "memoryPolicy",
-        "filter",
-        "fields",
-        "fieldId",
-        "worldWidthPx",
-        "worldHeightPx",
-        "nativeWidthPx",
-        "nativeHeightPx",
-        "nativePixelWorldScale",
-        "visualRole",
-        "gameplayBinding",
-        "gateMapping",
-        "collisionBinding",
-        "visualPaddingNative",
-        "rasterPixelsPerNative",
-        "left",
-        "top",
-        "right",
-        "bottom",
-        "frames",
-        "src",
-        "sha256",
-        "durationMs",
-        "rasterWidthPx",
-        "rasterHeightPx",
-        "thumbnail",
-        "width",
-        "height",
-        "depthOccluders",
-        "atlases",
-        "animationFrames",
-        "pieces",
-        "pieceCount",
-        "bandNativePx",
-        "ambient",
-        "boundaryGlow",
-        "canopies",
-        "caustics",
-        "cloudTile",
-        "clouds",
-        "cooled",
-        "cracked",
-        "embers",
-        "emissive",
-        "emissiveMode",
-        "emitters",
-        "floorMask",
-        "flow",
-        "foam",
-        "foliageStatic",
-        "frameMs",
-        "gust",
-        "gustTile",
-        "iceStates",
-        "id",
-        "lamps",
-        "lava",
-        "lavaStates",
-        "openWater",
-        "particles",
-        "pits",
-        "pivot",
-        "regions",
-        "reheat",
-        "rotors",
-        "scale",
-        "scan",
-        "sea",
-        "smoke",
-        "speed",
-        "waterMask",
-        "waves",
-        "x",
-        "y"
-      ]
-    },
-    {
       "path": "assets/production/public-runtime/hunt-night.map.v1.json",
       "sha256": "6b0b5304039044a17a9817ea0675715fb158729e1bf05224be74658999ca882b",
       "jsonFields": [
@@ -137318,7 +136428,7 @@
     },
     {
       "path": "assets/production/public-runtime/hunt-three-fallback.map.v1.json",
-      "sha256": "93074035a30104dff8bd8b75023fd96310fbb96e2c526b4e4ed5e27ef0a7bee1",
+      "sha256": "740719e0c3fd47b0522dfcb01997994a87dccdce62e2745b0564df192aff9cd5",
       "jsonFields": [
         "schemaVersion",
         "kind",
@@ -137602,15 +136712,6 @@
       ]
     },
     {
-      "path": "assets/production/public-runtime/metadata/hunt-pieces-0370ad9efa4eac35.v1.json",
-      "sha256": "e0ece76d10b4af4fb256dc8740a9de6606c420a97142e0861d72170ec60c25e9",
-      "jsonFields": [
-        "pieces",
-        "renderType",
-        "schemaVersion"
-      ]
-    },
-    {
       "path": "assets/production/public-runtime/metadata/hunt-pieces-1026f2478622db83.v1.json",
       "sha256": "8937bbbea36ac7c0a15d79893385893b924d1366c4c45c2bf59ac29d6e6d7e00",
       "jsonFields": [
@@ -137784,15 +136885,6 @@
     {
       "path": "assets/production/public-runtime/metadata/hunt-pieces-df7808e9fb563a28.v1.json",
       "sha256": "cfd3296c9833129c9a7cb499b404f638603db506860d0cb9e1d3334d46a52ff1",
-      "jsonFields": [
-        "pieces",
-        "renderType",
-        "schemaVersion"
-      ]
-    },
-    {
-      "path": "assets/production/public-runtime/metadata/hunt-pieces-e3712e583a18e9c4.v1.json",
-      "sha256": "e0ece76d10b4af4fb256dc8740a9de6606c420a97142e0861d72170ec60c25e9",
       "jsonFields": [
         "pieces",
         "renderType",
@@ -156415,7 +155507,7 @@
     },
     {
       "path": "championship.html",
-      "sha256": "948b60ca91cbc942011eab4a17e92230e5b203e62171e8580e7a7cf63fcd64a5"
+      "sha256": "3de7ae97771ba60b0fd43f290291fffd57b10472e319e652d2461496629f734b"
     },
     {
       "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -157008,7 +156100,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "0c86569cba9b7182addc983ce4bef5eb240a6396566317c960042a1994fcda0b"
+      "sha256": "1526edc22eef2770718224f6f6a0bf972ea7063239f0af3dc0dc8b144a8f16a8"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -157236,7 +156328,7 @@
     },
     {
       "path": "src/championship/app/ui/ambienceLayer.js",
-      "sha256": "ad54cabc368989e15475c39bc11ceed3692d3c6164ac6d6e54908b59dd36da2a"
+      "sha256": "f74fb44d8b9c942b9fb9afdbb27deb8775c008efb839731b575b062b3040b949"
     },
     {
       "path": "src/championship/app/ui/arcade.css",
@@ -157968,7 +157060,7 @@
     },
     {
       "path": "src/championship/hunt/capture/huntPathSteering.js",
-      "sha256": "2804515c0ed17840ea338fdc5bcbd166e0f00003360bd9305b69d098296877bd"
+      "sha256": "5c14016734b1a5285f6142ebdf7e34b59c9d0d60471367409a72fa60cf89be00"
     },
     {
       "path": "src/championship/hunt/capture/huntRopeTactics.js",
@@ -158008,7 +157100,7 @@
     },
     {
       "path": "src/championship/hunt/capture/nativeHuntFieldControls.js",
-      "sha256": "a4bedb533940b8b9d50ef1a5c8fc29c13692360f972ef3fc3a606f33003800c4"
+      "sha256": "be07e2037d93d6eb19b15b36bf5fb670da41d037572b79af5896024174ec14f2"
     },
     {
       "path": "src/championship/hunt/capture/nativeHuntGateVariant.js",
@@ -158048,7 +157140,7 @@
     },
     {
       "path": "src/championship/hunt/capture/nativeHuntSceneSources.js",
-      "sha256": "feafdb47fc2f2313f8083ba721819f165bb1e2a3b8c4e3579349ec3ffad03e2f"
+      "sha256": "ce6aea4779891f813e63e20f4f209addf154a55deb7d21ee3d8263c92f713cee"
     },
     {
       "path": "src/championship/hunt/capture/nativeHuntSources.js",
@@ -158080,7 +157172,7 @@
     },
     {
       "path": "src/championship/hunt/capture/nativeWildActor.js",
-      "sha256": "717b486a91120e4d51d02b9e6db979ecd085a81090efa5d8e729284f51e53bbf"
+      "sha256": "ce88508bf22f819deb8c091881c2198588fe8d0534df3bf34440b57686901c45"
     },
     {
       "path": "src/championship/hunt/capture/nativeWildSpatial.js",
@@ -158096,7 +157188,7 @@
     },
     {
       "path": "src/championship/hunt/capture/productHuntSpawnSpread.js",
-      "sha256": "2d564d9b0f982ed665946ce0110c71559d78a70d44162a72784e0f0835586ad3"
+      "sha256": "a56a6c6bff634706def318bc37aa4a1850b07864762fc2a1334ffd633647973a"
     },
     {
       "path": "src/championship/hunt/capture/ropeLassoGesture.js",
@@ -158640,7 +157732,7 @@
     },
     {
       "path": "src/championship/presentation/huntMobileReadouts.js",
-      "sha256": "1086c4348705d8d57a4c20de5371a6b679f296e6ec15342921a58dab5d5b61b2"
+      "sha256": "f4b63dda4c8c7449c9649bc03e6662335d428740f6c5b89b1a542de1c85be6ea"
     },
     {
       "path": "src/championship/presentation/intRh2/careImageTextureScope.js",
@@ -158824,7 +157916,7 @@
     },
     {
       "path": "src/championship/presentation/publicMapRequests.js",
-      "sha256": "1244ae80f08a95716818cb02f325252738af74b1b7f0d22a74be4e90ea22a694"
+      "sha256": "2985e43249ff272b9b6756486521e2f70126c8becc2143a6f47d5786f9bf7dc4"
     },
     {
       "path": "src/championship/presentation/publicMetadata.js",
@@ -159176,7 +158268,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/createHuntFieldPixiPresentation.js",
-      "sha256": "416a1ed7b439bfc9f97938913c71fb03d6e2595fa8ee41e530908acb944cdbb7"
+      "sha256": "545f69ab45408bbc254cf66df1e7bcffac62d6123b52e23cda48755029c1d557"
     },
     {
       "path": "src/championship/presentation/vs2/gateFocusTween.js",
@@ -159224,11 +158316,11 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/actorLight.mjs",
-      "sha256": "9bd9bdda67958e39cc766fdfe03ad9f029fe443629aedde267fff04559edba6f"
+      "sha256": "80d13408e451f79a52a03f808a2751ed23953ba5c4f863e2c7e70e74cbfbefcd"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/actorShadows.mjs",
-      "sha256": "1fe94500516bf49381cf3d4f63ca1eada094155af9509cc4a59ffd40cb039418"
+      "sha256": "e62080acdbf41c414222143cc85bedfd6ae2e9f367f6a6636a1bb4b9a47cc10a"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/actorTextureCache.mjs",
@@ -159236,15 +158328,15 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/ambientLife.mjs",
-      "sha256": "41b1dccadccc24e0691159fc6903ace13e880c0bf9a05388bb3d183f89d77d4e"
+      "sha256": "6b180b09a98b20833fc535d35b765cd5348fcfbfd69aaafc0f696fb36ca0cd44"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/authoredMapAssets.mjs",
-      "sha256": "061afa8ff739abe4ff037932c0b3b6cfb74e978aa2982b1a9e37b661a9a8795f"
+      "sha256": "11fe5184a2cd9b1a615dd9172f526b9daf78762bb4afd0bcd568e0ddd2b1ff1e"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs",
-      "sha256": "8438e762a54cafd2dc0bddcedb7cf9acef5760cd758af77c500f68f3f05a65df"
+      "sha256": "d759d1fd48a7d7a02cbff9550fc4845b81599adc12d4ba80f6ff47f4a8d7fb69"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/dracoLifecycle.mjs",
@@ -159252,27 +158344,27 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/drainFlow.mjs",
-      "sha256": "5afed6d9eca871b27b1c80f909b2db005f43180cd3737561d031295306a05097"
+      "sha256": "0ece139c1b4429dfd3c771714d8baafd4dffa6cd22cafa4f1fdb75f82a171c61"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/externalMapAssets.mjs",
-      "sha256": "8be209e1806504a85d30b0f81397ee441d775ee97f12383aad3d1b57e0a83066"
+      "sha256": "32ed5a0c8f962f7b75c66076c357bc4c9a4407ff89ef4cebba78e6132625c90c"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/geometryRelease.mjs",
-      "sha256": "44fee7f6404db6c4d90c5de44665a662cbc643cdf3ce40e464966d9e5efdfd11"
+      "sha256": "d099b43279eee3f6c14d81ec8238035e27994a0453bcdcb5e7d8ed256e528fdb"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/grassTiles.mjs",
-      "sha256": "9b184fb3fbeb7e7f061292bb26db98fd1181d92243d42127f03fda5975093de9"
+      "sha256": "86328a5b1488410cc2b41e98bd5aaedf06c9c529b72ba03aeed328fa13a34c53"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/groundContact.mjs",
-      "sha256": "0d4e31048435f34b2859908330d6f356030e768c65b2e7b77468f75c33d6c36f"
+      "sha256": "950bd7cdae118be92f592e5a5d1003b604d1942b9fc1dd42828f676f0fb5da6e"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/hd2dLook.mjs",
-      "sha256": "db5af10eada1f1808b5d26d8de862289239da451bfa4ff351cc5ef1a6abfde92"
+      "sha256": "4b00bcfe3f6d87135d356f9e777578f1982932ed136213e1b473cce67b595c88"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/hm01SupportCorridors.mjs",
@@ -159292,7 +158384,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/manifestBindings.mjs",
-      "sha256": "fe33008581960bb72f888756552c7c7a466dfef27c104b0ac61184d5fa7fa58e"
+      "sha256": "bb4a6a46ced39f7fc23ffad743876c343191d930ac699fe29fc9b65c5c776fbd"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/nativeActorAdapter.mjs",
@@ -159312,11 +158404,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/supportDepth.mjs",
-      "sha256": "08f0adc3d068790d15d5c8f44cb00e182c4afb20d39876082a8306a180694515"
-    },
-    {
-      "path": "src/championship/presentation/vs2/huntThree/waterShimmer.mjs",
-      "sha256": "55657306d8c40c6f3860ffd5188082f147e2e74c6ea412725af692ba8d7b2896"
+      "sha256": "e717a1a76fcaae08efa3328a28684d2d1f75ef7e9b280d688152d79d3bc6ee9a"
     },
     {
       "path": "src/championship/presentation/vs2/huntWireVfx.js",
@@ -160573,7 +159661,7 @@
     },
     {
       "path": "src/data/championship/catalogs/hunt-art-expansions-20261023.json",
-      "sha256": "7edf1278b1797b3866d7dfc7aed3dc3cc0298288ac3e7f087bb9f7a4a501fd28",
+      "sha256": "dbea8c0d349adbbde7d12a4fd2ab81c50d86095784982616852f6ce841a3405c",
       "jsonFields": [
         "adaptation",
         "anchorTiles",
@@ -160615,6 +159703,7 @@
         "field_hm17_02",
         "field_hm18_01",
         "field_hm18_02",
+        "fleeToEdges",
         "height",
         "heightTiles",
         "id",
@@ -162088,11 +161177,11 @@
     },
     {
       "path": "src/championship/worldMap/worldZoneScene.js",
-      "sha256": "08e3000f161ba1291d2f24d8622a8ef5a479e7d2c328763eff4d251040f6eddc"
+      "sha256": "4dcfdfbf90771b54a25a5a361678a532f9642ef803afe6f51e24272536c514e2"
     },
     {
       "path": "src/championship/worldMap/worldBulletLayer.mjs",
-      "sha256": "56b12df2bc4ec92daeedeb9e4521d65e6ec61f85811644bb1fd912011e9ee765"
+      "sha256": "415e91ed36d0ffa7b57f6ab1a76513ed5a733b450e8dd2ffa371205f002764a7"
     },
     {
       "path": "src/championship/worldMap/worldMap.css",
@@ -162108,7 +161197,7 @@
     },
     {
       "path": "src/championship/worldMap/worldBattleFx.js",
-      "sha256": "5f6f70edd5f63800012e77ad6931dede3115ca2e5b411de7cca5241f215906a2"
+      "sha256": "dfa9ea3842cac2d3b61d028faf7bfea8ad51556ad5547ebcd1af0d98fae91d29"
     },
     {
       "path": "src/championship/worldMap/worldBattleMoves.js",
@@ -162148,7 +161237,7 @@
     },
     {
       "path": "src/championship/worldMap/worldLootFx.js",
-      "sha256": "973035f689a5ce5a6c2f8a0daf516e83484ae22c59ed87d71fd5e0f0869f80a9"
+      "sha256": "337a3f054f4d52ffbeadcd3ca2d86e3a267bc04ef87cb3c30d459a7fc97950f1"
     },
     {
       "path": "src/championship/worldMap/worldHud.js",
@@ -163468,7 +162557,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/batchedActorLayer.mjs",
-      "sha256": "188e289a524d9281a1f738c7b353b1ce2b93a50d201950f94e69b3010c820eed"
+      "sha256": "ddd284e5111ba1e630ba2ed88907ee688b635b7038422e1ab09dfdce9e84cf8a"
     },
     {
       "path": "src/championship/worldMap/worldWindupPose.js",
@@ -163769,10 +162858,6 @@
     {
       "path": "src/championship/worldMap/worldEvents.js",
       "sha256": "6f8f8d5cb64a46202246698794448cbb6d5973f9897ca68e87115ff3eda420ab"
-    },
-    {
-      "path": "assets/production/props/world-events-r2/world-events.png",
-      "sha256": "764a30abf87334b3a3bfab51edf745b5b2dfbc5b93b115157b7adfdb87866672"
     },
     {
       "path": "src/championship/worldMap/worldEventHud.js",
@@ -165552,27 +164637,27 @@
     },
     {
       "path": "assets/production/journey/zone-maps-r1/zone1.webp",
-      "sha256": "5b9e6bf761f64c2ecd6f9242d498b073b1660381cf74c85ceaf7385cc1445ed5"
+      "sha256": "f698abbd90216e382a61e74c938d17516348f45b679c73cc8f95cf9372cb705e"
     },
     {
       "path": "assets/production/journey/zone-maps-r1/zone2.webp",
-      "sha256": "7f08008c61b92ac6d54d186c9303d04167f88f944c293633511f8b4026c670d9"
+      "sha256": "dd05b49fe11ea163c7d0cf47a2d16aea5d110f27410cc1121be86c37e0248761"
     },
     {
       "path": "assets/production/journey/zone-maps-r1/zone3.webp",
-      "sha256": "3b7da228aff011cd2eefb0b318902a3ab71fab0367df1c4be668beec6d9f56a9"
+      "sha256": "6bcdd7c0e82fbf04529722d55a5a9ce7baa303e1bab1930422c6ba1c6b6f50c8"
     },
     {
       "path": "assets/production/journey/zone-maps-r1/zone4.webp",
-      "sha256": "d485fab4f30f07447e054318d81792fba8acd41d8ca0ec47556f2b387f91cb05"
+      "sha256": "b4beb48d3402bcceb2044d43f34c948b0d22ecf3cf8c1b2aa6722b6514196fb8"
     },
     {
       "path": "assets/production/journey/zone-maps-r1/zone5.webp",
-      "sha256": "4acd17a26352d47d31c59bb943914e2cedde004a37d0d74b7d82c2a6624fd861"
+      "sha256": "e0a2daa1de872f6dce000fbcc6062a37f401efc51744dac15dfdb75c658879f5"
     },
     {
       "path": "assets/production/journey/zone-maps-r1/zone6.webp",
-      "sha256": "178072152fa735fbaece3d321a184172e173747ec4f2d4d8a65c518f0acb0504"
+      "sha256": "e73990d15aef9e6b659e824710d4addee54923594b8d9433c86c6b905abaff5a"
     },
     {
       "path": "assets/production/vfx/auto-moves/623.png",
@@ -171877,6 +170962,1875 @@
     {
       "path": "assets/production/items/ranch-automation-r1/land_pack_160.webp",
       "sha256": "676db57845d4a565e027770a898034373746c96c8318efe7c6504278161499ec"
+    },
+    {
+      "path": "src/championship/presentation/vs2/huntThree/groundBlend.mjs",
+      "sha256": "de007edfc995aabb45cce0969c408a1a9340d8f6db74516be5644751f72418e4"
+    },
+    {
+      "path": "src/championship/presentation/vs2/huntThree/liquidFlow.mjs",
+      "sha256": "1a59bae6aaa389456bb9210793c4df49d25afe3cc18aa6d6a0e080667d58a372"
+    },
+    {
+      "path": "src/championship/presentation/vs2/huntThree/mergeParts.mjs",
+      "sha256": "fa63f4c6c41ded08fad0e5882a3618705ab65b2151615e999055cdcb21d9b487"
+    },
+    {
+      "path": "src/championship/presentation/vs2/huntThree/partInstances.mjs",
+      "sha256": "248e8c5ec72b25eef04482bb5d414a43263cc77df83fdce45c2fdb6754c73911"
+    },
+    {
+      "path": "src/championship/presentation/vs2/huntThree/sandWind.mjs",
+      "sha256": "729f348338faddee8e3b5a3fe67174e01f76347e10dacf6451748ff9af6f4b2e"
+    },
+    {
+      "path": "src/championship/presentation/vs2/huntThree/sceneKit.mjs",
+      "sha256": "4e71bac2ef430029ac5e4faaeee5a5641bcc3ad2d56fa3792119bd1f75406bd1"
+    },
+    {
+      "path": "src/championship/presentation/vs2/huntThree/shadowWindow.mjs",
+      "sha256": "ae419f98c249202318ed45c259c9ea53ac8a668d4e4916784cafd1613082df73"
+    },
+    {
+      "path": "src/championship/presentation/vs2/huntThree/wind.mjs",
+      "sha256": "22e016de446a3224435df7e84d4d840445672a2b7a74ef93b9ae90ff47941449"
+    },
+    {
+      "path": "assets/production/hunt/hm03-three-v7-20261223/ground-deep-grass.webp",
+      "sha256": "42df6dcd62348f39aa0b7271a1bd43e9fb9af5957c88b8cc25af693756109dd0"
+    },
+    {
+      "path": "assets/production/hunt/hm03-three-v7-20261223/ground-forest-floor.webp",
+      "sha256": "c6bd1cae3cd3232bdcb7b1ec68a830cb02c3d46fb7776d1389e3d75b97e06239"
+    },
+    {
+      "path": "assets/production/hunt/hm03-three-v7-20261223/ground-grass.webp",
+      "sha256": "e6b9b6434e6c65a6c266ccf69926c746772e3367430ad72b09c0b57bb1c56c09"
+    },
+    {
+      "path": "assets/production/hunt/hm03-three-v7-20261223/ground-soil.webp",
+      "sha256": "fc1da1f33e9ef915a17ce436c974d9690a0d53143f7b51e6b27c8ee8f61e5b69"
+    },
+    {
+      "path": "assets/production/hunt/hm03-three-v7-20261223/ground-worn.webp",
+      "sha256": "cb01ac15975c9457a5926b7d583135df6eb9dc22d59b68898ecd630b8c68d5de"
+    },
+    {
+      "path": "assets/production/hunt/hm03-three-v7-20261223/land.glb",
+      "sha256": "4fdf71e5aafa1a8f1f36c714346812cd1e3059e723b05a0de4744caca05fcb72"
+    },
+    {
+      "path": "assets/production/hunt/hm03-three-v7-20261223/manifest.json",
+      "sha256": "c04c7a5d0342224aad80e120feae5ed59db8d837eda267716b252d0f8a64dc51",
+      "jsonFields": [
+        "assetVersion",
+        "bytes",
+        "clearColor",
+        "elevationDegrees",
+        "exclusions",
+        "fields",
+        "file",
+        "flatSupport",
+        "glb",
+        "ground",
+        "height",
+        "id",
+        "kit",
+        "map",
+        "mask",
+        "parts",
+        "placements",
+        "projection",
+        "schema",
+        "sha256",
+        "unitsPerWorldPixel",
+        "worldHeightPx",
+        "worldWidthPx"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm03-three-v7-20261223/mask.webp",
+      "sha256": "ae14f7b2747958539f881dfbf6663e0b8017d2a45768836d1472bfb5a1f51360"
+    },
+    {
+      "path": "assets/production/hunt/hm03-three-v7-20261223/parts.glb",
+      "sha256": "b43a8f024a6449b390e90487ee2ab02670612188dcfff5f2794ebe3520273e73"
+    },
+    {
+      "path": "assets/production/hunt/hm03-three-v7-20261223/placements.json",
+      "sha256": "3a8f7ebdf373ae8c8e0aee5d5fb03ecf4144f8fce0abada2423dce7fdd8a396e",
+      "jsonFields": [
+        "bathtub",
+        "block",
+        "bush-a",
+        "bush-b",
+        "bush-c",
+        "cave-hill",
+        "cave-mouth",
+        "crossing-signal",
+        "fern-a",
+        "fern-b",
+        "flower-a",
+        "flower-b",
+        "flower-c",
+        "giant-log",
+        "kinds",
+        "leafy-a",
+        "map",
+        "mushring",
+        "mushroom-red",
+        "mushroom-small",
+        "owl-oak",
+        "parachute",
+        "pebble-a",
+        "pebble-b",
+        "pebble-c",
+        "rock-a",
+        "rock-b",
+        "rock-c",
+        "schema",
+        "screens",
+        "signpost",
+        "slab-a",
+        "slab-b",
+        "stones",
+        "street-lamp",
+        "stump-a",
+        "stump-house",
+        "tree-a",
+        "tree-b",
+        "tree-c",
+        "tree-d",
+        "tree-e",
+        "tuft-a",
+        "tuft-b",
+        "tuft-c",
+        "woodpile"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm16-three-v9-20261223/dunes.webp",
+      "sha256": "699b7d0c92c60225d360fde3215cea9102210b07f3ec1ba6ad82d1aa5c3c06d6"
+    },
+    {
+      "path": "assets/production/hunt/hm16-three-v9-20261223/ground-sand.webp",
+      "sha256": "53d8f6174fd0f5e0ae9b9c02c37d5f2f569a29898303f034283adf7462d0d8a3"
+    },
+    {
+      "path": "assets/production/hunt/hm16-three-v9-20261223/ground-soil.webp",
+      "sha256": "87b1e35f94ec500b3a74a3182df7163907286820326147b6bd0786d4b45f8836"
+    },
+    {
+      "path": "assets/production/hunt/hm16-three-v9-20261223/ground-worn.webp",
+      "sha256": "9b5cf8f5f4d92fd9ee663c470a66fb9b8051858e7ea08defea85254b24006c88"
+    },
+    {
+      "path": "assets/production/hunt/hm16-three-v9-20261223/land.glb",
+      "sha256": "be2fb273824d1026f88377ca181eff92181d301bffe42a6dd17c0ef7647c475e"
+    },
+    {
+      "path": "assets/production/hunt/hm16-three-v9-20261223/manifest.json",
+      "sha256": "bf7bddc25ba293e37cc613d09f63d4155adb76b49b3c31257817a32c7b420562",
+      "jsonFields": [
+        "assetVersion",
+        "azimuthDegrees",
+        "bytes",
+        "cameraForwardGltf",
+        "cameraUpGltf",
+        "clearColor",
+        "elevationDegrees",
+        "exclusions",
+        "fields",
+        "file",
+        "flatSupport",
+        "glb",
+        "ground",
+        "height",
+        "id",
+        "kind",
+        "kit",
+        "map",
+        "mask",
+        "nativePxPerUnit",
+        "nativeSize",
+        "orthoScaleUnits",
+        "parts",
+        "placements",
+        "projection",
+        "sand",
+        "schema",
+        "sha256",
+        "worldPxPerNativePx",
+        "worldSize"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm16-three-v9-20261223/mask.webp",
+      "sha256": "41770a6a1c498418d444b7a8ebed63aff4b561b82c2da71b470a8de9f14c34d8"
+    },
+    {
+      "path": "assets/production/hunt/hm16-three-v9-20261223/parts.glb",
+      "sha256": "3a3383478e2e11c1ba532e103eebd04eea9e70560bd27ceac66278c02c69b093"
+    },
+    {
+      "path": "assets/production/hunt/hm16-three-v9-20261223/placements.json",
+      "sha256": "bbf6a731bca1608af6f560d4a6c35c708f02569472386cb21f4d2e03de9e775d",
+      "jsonFields": [
+        "block",
+        "block-wall",
+        "bone-a",
+        "bush-a",
+        "bush-b",
+        "bush-c",
+        "cactus-a",
+        "cactus-b",
+        "cactus-c",
+        "cactus-round",
+        "chair",
+        "dead-tree-a",
+        "dead-tree-b",
+        "fern-a",
+        "fern-b",
+        "kinds",
+        "lamp-post",
+        "machine",
+        "map",
+        "mine-gate",
+        "pear-a",
+        "pebbles-a",
+        "pebbles-b",
+        "pillar-a",
+        "pillar-b",
+        "pillar-c",
+        "ribs-a",
+        "rock-a",
+        "rock-b",
+        "rock-c",
+        "schema",
+        "ship-wreck",
+        "shrub-a",
+        "shrub-b",
+        "sign-post",
+        "skull-a",
+        "slab-a",
+        "slab-b",
+        "slab-c",
+        "tuft-a",
+        "tuft-b",
+        "tuft-c"
+      ]
+    },
+    {
+      "path": "src/championship/worldMap/worldEventModels.mjs",
+      "sha256": "7d493fa945178371df0e97d188c01a8ba4b70124e33ef142ac86b9a9ed42d62c"
+    },
+    {
+      "path": "assets/production/props/world-events-r3-20261223/grass/parts.glb",
+      "sha256": "779b153ae96d52343bc291319f637a33ca63ac012d52aeae87191eb9bc492372"
+    },
+    {
+      "path": "assets/production/props/world-events-r3-20261223/sand/parts.glb",
+      "sha256": "48c98a6a0d140f3daf61a0531343539508c94abf19e8248524278ed792c3e2e5"
+    },
+    {
+      "path": "assets/production/props/world-events-r3-20261223/snow/parts.glb",
+      "sha256": "446d1e9eac2bc5593a4f1de433fdd2d7ac3f0a8b7d326fef5198acc32c32237d"
+    },
+    {
+      "path": "assets/production/props/world-events-r3-20261223/ash/parts.glb",
+      "sha256": "10fbdc03a7a26edb49f724bd89a6be5157fcc59f8477ee7f38427ffff6faa5c6"
+    },
+    {
+      "path": "assets/production/props/world-events-r3-20261223/hall/parts.glb",
+      "sha256": "641ec0094ff74e773810047195bc644270d21c88be5b50c15f161d089fe58291"
+    },
+    {
+      "path": "src/championship/presentation/verifiedFetch.js",
+      "sha256": "896d063834356f06b14ca187382a9a2d9243fce381cec0a4b19bd76362c8d03f"
+    },
+    {
+      "path": "assets/production/hunt/hm01-three-v9-20261223/ground-grass.webp",
+      "sha256": "ecbbec5d57df61c8e8ab842b62a7d98c7eafdad64d5d85850582c95355f22855"
+    },
+    {
+      "path": "assets/production/hunt/hm01-three-v9-20261223/ground-gravel.webp",
+      "sha256": "469a40c0a5707017f8b25fac96a17457a7acea2d6e5aeff6e6582a8905d96470"
+    },
+    {
+      "path": "assets/production/hunt/hm01-three-v9-20261223/ground-soil.webp",
+      "sha256": "3adb6aca8aa874441be8f8c14b820e4d8ede9fc4f03340a563a29e11dfec115b"
+    },
+    {
+      "path": "assets/production/hunt/hm01-three-v9-20261223/ground-turf.webp",
+      "sha256": "aa568d69f77799a27819defb39bb07e4e78092aad1732f06fd079191ff0db9f8"
+    },
+    {
+      "path": "assets/production/hunt/hm01-three-v9-20261223/land.glb",
+      "sha256": "a74c97ef558838ff53bed4912612c9dca9bb46cfb1c18b0acdcb43086abacc72"
+    },
+    {
+      "path": "assets/production/hunt/hm01-three-v9-20261223/manifest.json",
+      "sha256": "f8e53641e70299345aeb122eedf7b60c7fc7c9589a2ed5b6a004bc2edc9a4225",
+      "jsonFields": [
+        "assetVersion",
+        "azimuthDegrees",
+        "bytes",
+        "cameraForwardGltf",
+        "cameraUpGltf",
+        "clear",
+        "clearColor",
+        "deep",
+        "elevationDegrees",
+        "exclusions",
+        "fields",
+        "file",
+        "flatSupport",
+        "foam",
+        "glb",
+        "ground",
+        "height",
+        "id",
+        "kind",
+        "kit",
+        "light",
+        "liquid",
+        "map",
+        "mask",
+        "nativePxPerUnit",
+        "nativeSize",
+        "orthoScaleUnits",
+        "parts",
+        "placements",
+        "projection",
+        "schema",
+        "sha256",
+        "shallow",
+        "worldPxPerNativePx",
+        "worldSize"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm01-three-v9-20261223/mask.webp",
+      "sha256": "7d61af0b1f63940dd22b62660c9014b7357c663b03871bb604f1f8b976466af9"
+    },
+    {
+      "path": "assets/production/hunt/hm01-three-v9-20261223/parts.glb",
+      "sha256": "1a19c80213547409e77a22c7afe30838c12ac0b296ec9df0d0e073eadfd8f839"
+    },
+    {
+      "path": "assets/production/hunt/hm01-three-v9-20261223/placements.json",
+      "sha256": "c5cbf7823fff9c91800735da5388c49348050b59af84c0ddac4bee64e1e9a7aa",
+      "jsonFields": [
+        "bench",
+        "block",
+        "bush-a",
+        "bush-b",
+        "bush-c",
+        "flower-pink",
+        "flower-white",
+        "flower-yellow",
+        "kinds",
+        "leafy-a",
+        "map",
+        "pebbles-a",
+        "pebbles-b",
+        "post-green",
+        "rock-a",
+        "rock-b",
+        "rock-c",
+        "rock-d",
+        "schema",
+        "service-box",
+        "stop-sign",
+        "tram",
+        "tree-a",
+        "tree-b",
+        "tree-c",
+        "tree-d",
+        "tree-e",
+        "tree-gold",
+        "tree-slim",
+        "tuft-a",
+        "tuft-b",
+        "tuft-c"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/three-fallback-20261023/hm01-day.webp",
+      "sha256": "03205a7d8b9e20ff77bd0fd927232103054521b07cdea0bac1996bbabcc9857d"
+    },
+    {
+      "path": "assets/production/hunt/three-fallback-20261023/hm01-night.webp",
+      "sha256": "1b1fcf3d95fcbd10e31f668c5607c072c4b6d9279685aa54096d136d1f4f570b"
+    },
+    {
+      "path": "assets/production/hunt/hm05-three-v8-20261223/ground-forest-floor.webp",
+      "sha256": "4898e9e9208585f0aab72abe2839f55972e6b97392cbf08fc9e50deef6de1b63"
+    },
+    {
+      "path": "assets/production/hunt/hm05-three-v8-20261223/ground-grass.webp",
+      "sha256": "2e69be0f0a818d2dca8f953facd04b0fa97e72fdd3cfba8018f83a37b1463ddb"
+    },
+    {
+      "path": "assets/production/hunt/hm05-three-v8-20261223/ground-mud.webp",
+      "sha256": "8fa05e034c41215d218cdc0e5e0390d8e17908516c06e88d58a2ec13e58eed32"
+    },
+    {
+      "path": "assets/production/hunt/hm05-three-v8-20261223/ground-soil.webp",
+      "sha256": "d39d6900fefc4998708cd5e456d532963cad4b56e8e2ce87627b33361e12aa2f"
+    },
+    {
+      "path": "assets/production/hunt/hm05-three-v8-20261223/land.glb",
+      "sha256": "dd67c7b72c84398558327bbda1b77ddaa6e20282c06d359a3b39acf7d586e2b0"
+    },
+    {
+      "path": "assets/production/hunt/hm05-three-v8-20261223/manifest.json",
+      "sha256": "0950c2b6f2713d77f744903873f7c45c56ecc2b32871c4e79ece06d995629d7b",
+      "jsonFields": [
+        "assetVersion",
+        "bytes",
+        "clear",
+        "clearColor",
+        "deep",
+        "elevationDegrees",
+        "exclusions",
+        "fields",
+        "file",
+        "flatSupport",
+        "foam",
+        "glb",
+        "ground",
+        "height",
+        "id",
+        "kit",
+        "light",
+        "liquid",
+        "map",
+        "mask",
+        "parts",
+        "placements",
+        "projection",
+        "schema",
+        "sha256",
+        "shallow",
+        "unitsPerWorldPixel",
+        "worldHeightPx",
+        "worldWidthPx"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm05-three-v8-20261223/mask.webp",
+      "sha256": "58d5e44dabc69c3c7674f881010b7e733d5596082a988917b2e94276d5f2f5ff"
+    },
+    {
+      "path": "assets/production/hunt/hm05-three-v8-20261223/parts.glb",
+      "sha256": "c4e0e957a3adcc92ade2aa0581e8b0fb681099b00346b66bf32cb4f70ec7bb8f"
+    },
+    {
+      "path": "assets/production/hunt/hm05-three-v8-20261223/placements.json",
+      "sha256": "c30ad18a8aff77bac6e31e1fb0a0aeebc9d3312aa49e16315759ac16e7bc737d",
+      "jsonFields": [
+        "arum-a",
+        "block",
+        "boards-a",
+        "bush-a",
+        "bush-b",
+        "cattail-a",
+        "cattail-b",
+        "cave-hill",
+        "cave-mouth",
+        "dead-tree-a",
+        "duckweed-a",
+        "fern-a",
+        "flower-cotton",
+        "flower-marigold",
+        "kinds",
+        "leaves-a",
+        "leaves-b",
+        "lily-a",
+        "lily-b",
+        "lily-bloom",
+        "map",
+        "mushroom-orange",
+        "mushroom-pale",
+        "pebbles-a",
+        "phone-booth",
+        "portable-toilet",
+        "reed-a",
+        "reed-b",
+        "rock-a",
+        "rock-b",
+        "rock-c",
+        "rock-d",
+        "schema",
+        "signal-light",
+        "spruce-a",
+        "spruce-b",
+        "spruce-c",
+        "spruce-d",
+        "spruce-far",
+        "spruce-far-b",
+        "stump-a",
+        "tuft-a",
+        "tuft-b",
+        "tuft-c"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm09-three-v8-20261223/ground-gravel.webp",
+      "sha256": "8f0704ce56db72a38edfbf245503a2c51f83deabf367da9b8f49f4bdf883f416"
+    },
+    {
+      "path": "assets/production/hunt/hm09-three-v8-20261223/ground-lamp.webp",
+      "sha256": "243da91fb49236eae7ac42a610c9f293dee3e571f0bdb2843602495622a690c4"
+    },
+    {
+      "path": "assets/production/hunt/hm09-three-v8-20261223/ground-path.webp",
+      "sha256": "cf74d3bd64525c4f9b2c2a343acd151a252039fafb34aec09ba0b3c8a561e4dd"
+    },
+    {
+      "path": "assets/production/hunt/hm09-three-v8-20261223/ground-rocktop.webp",
+      "sha256": "53c1ec9cddee7364bc0a422f3f6fb0c5f79a4350ef931a29be9c319ec5e8da3f"
+    },
+    {
+      "path": "assets/production/hunt/hm09-three-v8-20261223/ground-slate.webp",
+      "sha256": "57a8cccb4d78171f8277ef616293649da18c182416c5fa47cc2e54c7684a2ecf"
+    },
+    {
+      "path": "assets/production/hunt/hm09-three-v8-20261223/land.glb",
+      "sha256": "9793e2aafe6c4dba60f6f04f0ae3e5907c7e6880db026336180003b1398f58f0"
+    },
+    {
+      "path": "assets/production/hunt/hm09-three-v8-20261223/manifest.json",
+      "sha256": "361f16c72cb6672c8e83853e222b1a26a85f3785d7a8a3e0ce1e794ea2a33b28",
+      "jsonFields": [
+        "assetVersion",
+        "bytes",
+        "clearColor",
+        "elevationDegrees",
+        "exclusions",
+        "fields",
+        "file",
+        "flatSupport",
+        "glb",
+        "ground",
+        "height",
+        "id",
+        "kit",
+        "map",
+        "mask",
+        "parts",
+        "placements",
+        "projection",
+        "schema",
+        "sha256",
+        "unitsPerWorldPixel",
+        "worldHeightPx",
+        "worldWidthPx"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm09-three-v8-20261223/mask.webp",
+      "sha256": "0cef7269b8180565b0b317ba9d5dc9954b5d5cbcff6f3a947bf5d7cbfacb360e"
+    },
+    {
+      "path": "assets/production/hunt/hm09-three-v8-20261223/parts.glb",
+      "sha256": "91a68094f657fff739404a525dea150e0765ef53ae7358eee5e1a7b8e5148ce3"
+    },
+    {
+      "path": "assets/production/hunt/hm09-three-v8-20261223/placements.json",
+      "sha256": "eb902de6eeb16f0e515839f73ddace54a09997c9b753696022ff81c7b10af66d",
+      "jsonFields": [
+        "barrels",
+        "block",
+        "boulder-a",
+        "boulder-b",
+        "boulder-c",
+        "cart-broken",
+        "cart-ore",
+        "cobble-a",
+        "cobble-b",
+        "crates-a",
+        "crates-b",
+        "crystal-a",
+        "crystal-b",
+        "crystal-c",
+        "crystal-d",
+        "crystal-e",
+        "crystal-low",
+        "fuel-pump",
+        "gate-planks",
+        "kettle",
+        "kinds",
+        "lantern",
+        "lift",
+        "map",
+        "ore-heap",
+        "plank-a",
+        "pump",
+        "rail-a",
+        "rail-b",
+        "rail-c",
+        "schema",
+        "sign",
+        "stone-a",
+        "stone-b",
+        "stone-c",
+        "washer"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm02-three-v6-20261223/ground-clay.webp",
+      "sha256": "98d458e838a7626f63307aede6f0c3d4239dea81adabb3580b62bc84f7bb5f56"
+    },
+    {
+      "path": "assets/production/hunt/hm02-three-v6-20261223/ground-dry.webp",
+      "sha256": "45280a72a382eb5aa244c743d51ba0b5cfe1fd4ab7cc7f1ff07a7fc8043c29ed"
+    },
+    {
+      "path": "assets/production/hunt/hm02-three-v6-20261223/ground-grass.webp",
+      "sha256": "a815ae51bd18e393da58007e3a0cb81f0f0e946bdaa7a53baa63c9bd57ef6e5a"
+    },
+    {
+      "path": "assets/production/hunt/hm02-three-v6-20261223/ground-mix.webp",
+      "sha256": "e30a4b332573ff0c53d696c48e28511f722552a18de02c95f79345f495c364b1"
+    },
+    {
+      "path": "assets/production/hunt/hm02-three-v6-20261223/ground-path.webp",
+      "sha256": "4c31d2f209fbb2e586ade603a78308c05765d94872cfdfd9d55be996b4440d27"
+    },
+    {
+      "path": "assets/production/hunt/hm02-three-v6-20261223/land.glb",
+      "sha256": "e2636109e5cf472dc1de360c4dfcc92e337275990882356c13a717a8cf81737e"
+    },
+    {
+      "path": "assets/production/hunt/hm02-three-v6-20261223/manifest.json",
+      "sha256": "f054a2d932b9e47f4951bf38f563b4993fed2ed37e1bf98f170d6e34057ea52e",
+      "jsonFields": [
+        "assetVersion",
+        "bytes",
+        "clearColor",
+        "elevationDegrees",
+        "exclusions",
+        "fields",
+        "file",
+        "flatSupport",
+        "glb",
+        "ground",
+        "height",
+        "id",
+        "kit",
+        "map",
+        "mask",
+        "parts",
+        "placements",
+        "projection",
+        "schema",
+        "sha256",
+        "unitsPerWorldPixel",
+        "worldHeightPx",
+        "worldWidthPx"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm02-three-v6-20261223/mask.webp",
+      "sha256": "8754f51ee56d739a8d58635e26706c4611a5b70cb6802a9c41cc54de2cfef645"
+    },
+    {
+      "path": "assets/production/hunt/hm02-three-v6-20261223/parts.glb",
+      "sha256": "f327b24218631d0cb6206979658194c81b849546b96f2b4d5774075aeb0540cc"
+    },
+    {
+      "path": "assets/production/hunt/hm02-three-v6-20261223/placements.json",
+      "sha256": "e0dcda139cdfe492cf4b8487d0e1a52fab156d52425b01ea7c5c7fe343971183",
+      "jsonFields": [
+        "acacia-a",
+        "acacia-b",
+        "acacia-c",
+        "acacia-d",
+        "acacia-e",
+        "aloe",
+        "baobab",
+        "block",
+        "bus-stop",
+        "bush-a",
+        "bush-b",
+        "bush-c",
+        "dead-tree",
+        "fern-a",
+        "fern-b",
+        "flower-a",
+        "flower-b",
+        "kinds",
+        "map",
+        "pebbles-a",
+        "pebbles-b",
+        "pole",
+        "post-box",
+        "rail-a",
+        "rail-b",
+        "rail-c",
+        "rock-a",
+        "rock-b",
+        "rock-c",
+        "rock-d",
+        "schema",
+        "sheaf-a",
+        "sheaf-b",
+        "slab-a",
+        "slab-b",
+        "termite-a",
+        "termite-b",
+        "tuft-a",
+        "tuft-b",
+        "tuft-c",
+        "tuft-d"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm10-three-v9-20261223/ground-brick.webp",
+      "sha256": "85287a4425eb91c6492af8f0fc2afb38ad442eb6cfddf0d1573bb55a2df41035"
+    },
+    {
+      "path": "assets/production/hunt/hm10-three-v9-20261223/ground-concrete.webp",
+      "sha256": "f90c6c41ba49d975bbe2321a32d9d43d100c56cd3285d678aba2d7cbfe267910"
+    },
+    {
+      "path": "assets/production/hunt/hm10-three-v9-20261223/ground-dirt.webp",
+      "sha256": "1aa7b34252fa3a1c366d71656637c4cd8dab4c2559dc8e47c8197aedacadca75"
+    },
+    {
+      "path": "assets/production/hunt/hm10-three-v9-20261223/ground-lane.webp",
+      "sha256": "efdcd33ec3ae3df7582d21ccc701a7e93d0b0e4550052ea748eb42a52feddce0"
+    },
+    {
+      "path": "assets/production/hunt/hm10-three-v9-20261223/ground-walk.webp",
+      "sha256": "2651a76b446051ec5936367b451fd759ee0d75ae9818a726199e4c3d0f05b770"
+    },
+    {
+      "path": "assets/production/hunt/hm10-three-v9-20261223/land.glb",
+      "sha256": "4348f088eb71635d00127484798d34dc401b0dad22d83418e31476ac8c48d120"
+    },
+    {
+      "path": "assets/production/hunt/hm10-three-v9-20261223/manifest.json",
+      "sha256": "d71edf2a1ace7ba526b9eaf06a523da2298a8a8ad4a93f553346d9022f5a4c27",
+      "jsonFields": [
+        "assetVersion",
+        "bubbles",
+        "bytes",
+        "clearColor",
+        "current",
+        "deep",
+        "elevationDegrees",
+        "exclusions",
+        "fields",
+        "file",
+        "flatSupport",
+        "foam",
+        "glb",
+        "ground",
+        "height",
+        "id",
+        "kit",
+        "light",
+        "liquid",
+        "map",
+        "mask",
+        "parts",
+        "placements",
+        "projection",
+        "schema",
+        "sewage",
+        "sha256",
+        "shallow",
+        "unitsPerWorldPixel",
+        "wade",
+        "worldHeightPx",
+        "worldWidthPx"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm10-three-v9-20261223/mask.webp",
+      "sha256": "cae23fb241ed7876bb1c6d34325d640490a14b0a9be3cb9fcb159cf0116b7ec5"
+    },
+    {
+      "path": "assets/production/hunt/hm10-three-v9-20261223/parts.glb",
+      "sha256": "d1078ebb426e7769d6c07a2136a438774d1ba319c028763983afd62e762f9c2c"
+    },
+    {
+      "path": "assets/production/hunt/hm10-three-v9-20261223/placements.json",
+      "sha256": "7fb57ad9bbf3d126068a10024dccec0496bb2d2a7c6e0730026bb76e50dd8600",
+      "jsonFields": [
+        "ball-one",
+        "ball-s",
+        "ball-six",
+        "ball-tank",
+        "ball-three",
+        "barriers",
+        "block",
+        "bollard",
+        "bollard-tank",
+        "box-blue",
+        "box-two-a",
+        "box-two-b",
+        "box-two-c",
+        "cols-2",
+        "cols-3",
+        "cols-5",
+        "crates",
+        "drums",
+        "fan-box",
+        "flood-post",
+        "gas-rack",
+        "genset",
+        "grate-one",
+        "grate-row",
+        "hall-a",
+        "hall-b",
+        "hall-c",
+        "hatch-flat",
+        "kinds",
+        "lamp-post",
+        "manhole",
+        "map",
+        "mark-bay",
+        "mark-clear",
+        "mark-cross",
+        "mark-dash",
+        "oil-a",
+        "panel",
+        "pipe-low-a",
+        "pipe-low-b",
+        "pipe-low-c",
+        "pipe-low-d",
+        "pipe-rack",
+        "plant-a",
+        "plant-c",
+        "puddle-a",
+        "rail-low",
+        "railcar",
+        "schema",
+        "slime-a",
+        "stair-flat",
+        "tower-blue",
+        "tower-blue-two",
+        "valve-stand",
+        "vent-hat",
+        "weeds"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm06-three-v5-20261223/depth.webp",
+      "sha256": "8510f40d197162bf64bbccf319bcbcd6fe6efe7d7550c2c443ad0f52e8347421"
+    },
+    {
+      "path": "assets/production/hunt/hm06-three-v5-20261223/ground-grass.webp",
+      "sha256": "e632e6abf175cd2c01d85fa1c6bcc36f5a861fcd64579b0e391588797d8a25d2"
+    },
+    {
+      "path": "assets/production/hunt/hm06-three-v5-20261223/ground-mix.webp",
+      "sha256": "10182388bc36a5f7d45883c972cfad08aa1e746e68eeed89f10e58525907b32c"
+    },
+    {
+      "path": "assets/production/hunt/hm06-three-v5-20261223/ground-quay.webp",
+      "sha256": "6fab853e20e3c89a9eb853fd9b6acf214e51b38bcd1a789bc24a85c6c9ddbd5e"
+    },
+    {
+      "path": "assets/production/hunt/hm06-three-v5-20261223/ground-sand.webp",
+      "sha256": "dc8edc68ff6a3ccd60adf503a41eae35cd2312074293df7b3c679d545d5da6c1"
+    },
+    {
+      "path": "assets/production/hunt/hm06-three-v5-20261223/ground-wet.webp",
+      "sha256": "115992c166881d67366916f3f7edbc1ab3ddb60ff41feb18e8a6df842f612d39"
+    },
+    {
+      "path": "assets/production/hunt/hm06-three-v5-20261223/land.glb",
+      "sha256": "a7c57dddd5a4da13c8671ff02c0644ac62321d30c78b67f83832c3296327ee71"
+    },
+    {
+      "path": "assets/production/hunt/hm06-three-v5-20261223/manifest.json",
+      "sha256": "68aaefc5994be6f7377cbca6166fe609bab634234044a2fcac6314061ebe69d2",
+      "jsonFields": [
+        "abyss",
+        "assetVersion",
+        "bytes",
+        "clearColor",
+        "deep",
+        "depth",
+        "elevationDegrees",
+        "exclusions",
+        "fields",
+        "file",
+        "flatSupport",
+        "glb",
+        "ground",
+        "height",
+        "id",
+        "kit",
+        "light",
+        "liquid",
+        "map",
+        "mask",
+        "parts",
+        "placements",
+        "projection",
+        "schema",
+        "sea",
+        "sha256",
+        "shallow",
+        "unitsPerWorldPixel",
+        "worldHeightPx",
+        "worldWidthPx"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm06-three-v5-20261223/mask.webp",
+      "sha256": "a52c2a581ce3af65b4f6aaceaf819372d8d56439b398df1861d442d64c9989f8"
+    },
+    {
+      "path": "assets/production/hunt/hm06-three-v5-20261223/parts.glb",
+      "sha256": "b1a9dea037d1a3ce0d2e9bd183461bcc4e60663f3f8261cfd8e7625628db4c70"
+    },
+    {
+      "path": "assets/production/hunt/hm06-three-v5-20261223/placements.json",
+      "sha256": "3b68bbed1b055008859d4df4711ed9fa1ab75c4e145ff372b660c4b03f61c12d",
+      "jsonFields": [
+        "anchor",
+        "barrels",
+        "block",
+        "bollard",
+        "bollard-rope",
+        "booth",
+        "box-blue",
+        "box-red",
+        "box-sand",
+        "box-teal",
+        "broad-low",
+        "buoy-a",
+        "buoy-b",
+        "bush-a",
+        "bush-b",
+        "bush-c",
+        "bush-d",
+        "coil",
+        "crab",
+        "crane",
+        "crates",
+        "cushion-a",
+        "cushion-b",
+        "drift-a",
+        "drift-b",
+        "drum-red",
+        "float-a",
+        "float-b",
+        "float-c",
+        "flower-a",
+        "flower-b",
+        "flower-c",
+        "gull",
+        "gull-sea",
+        "house-fish",
+        "house-long",
+        "kinds",
+        "lamp-quay",
+        "lifter",
+        "lighthouse",
+        "map",
+        "net-heap",
+        "net-rack",
+        "palm-a",
+        "palm-b",
+        "palm-c",
+        "palm-low",
+        "parasol",
+        "pebbles-a",
+        "pebbles-b",
+        "pots",
+        "schema",
+        "shell-a",
+        "shell-b",
+        "star-a",
+        "trawler",
+        "tree-a",
+        "tree-b",
+        "tree-c",
+        "tuft-a",
+        "tuft-b",
+        "tuft-c",
+        "weed-a",
+        "weed-b",
+        "wing"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm11-three-v9-20261223/ground-concrete.webp",
+      "sha256": "af2f376fc674c2e45b26c8637428033cf0ab90e5290fc5f2943a4b82694a9633"
+    },
+    {
+      "path": "assets/production/hunt/hm11-three-v9-20261223/ground-grime.webp",
+      "sha256": "807d682f688026515596d695113e167c611bac96a7b3b40643725ef041a742eb"
+    },
+    {
+      "path": "assets/production/hunt/hm11-three-v9-20261223/ground-lit.webp",
+      "sha256": "7f0d4e5d8e0076502720f63ca7a865c934f0173a9350eacc299d5647f5051123"
+    },
+    {
+      "path": "assets/production/hunt/hm11-three-v9-20261223/land.glb",
+      "sha256": "15a413b79f60d941d5e9769bcc4ebf091ba54311475c1fc76cf4b904bc8e7af0"
+    },
+    {
+      "path": "assets/production/hunt/hm11-three-v9-20261223/manifest.json",
+      "sha256": "63826e7b1cff618a9b4c99cbba2eecbba46c225d324767cec664b61ea99b6ecc",
+      "jsonFields": [
+        "assetVersion",
+        "bubbles",
+        "bytes",
+        "clearColor",
+        "current",
+        "deep",
+        "elevationDegrees",
+        "exclusions",
+        "fields",
+        "file",
+        "flatSupport",
+        "foam",
+        "glb",
+        "ground",
+        "height",
+        "id",
+        "kit",
+        "light",
+        "liquid",
+        "map",
+        "mask",
+        "parts",
+        "placements",
+        "projection",
+        "schema",
+        "sewage",
+        "sha256",
+        "shallow",
+        "unitsPerWorldPixel",
+        "worldHeightPx",
+        "worldWidthPx"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm11-three-v9-20261223/mask.webp",
+      "sha256": "5e7e4cd6766e86de97172d6fcfcbb64f519d4385d01dfedb3951fb0173437ca7"
+    },
+    {
+      "path": "assets/production/hunt/hm11-three-v9-20261223/parts.glb",
+      "sha256": "88c90349691ab61ed9c08d5ea160b7cafc80bef6fe216ee7bcfaef3aa3a5283a"
+    },
+    {
+      "path": "assets/production/hunt/hm11-three-v9-20261223/placements.json",
+      "sha256": "5fc1706103f396eea9a07dcdc2c3c8fb887d6ed19b7760ad00d57d65c41bf362",
+      "jsonFields": [
+        "block",
+        "kinds",
+        "map",
+        "schema"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm15-three-v8-20261223/ground-ash.webp",
+      "sha256": "bca5bfcecd8c3f6c549551e9886865c33693f04387e9e5ed092bcc3886bc97a3"
+    },
+    {
+      "path": "assets/production/hunt/hm15-three-v8-20261223/ground-basalt.webp",
+      "sha256": "4b0dca78310821c3b90613940843d78417c75f54bc1e3718ae9d4f2ab5a64faf"
+    },
+    {
+      "path": "assets/production/hunt/hm15-three-v8-20261223/ground-mix.webp",
+      "sha256": "0b2f02b9e11aeab55f5775bbdfe58f6c0ffdb9fb8f5d2ce993a9af68714fc7db"
+    },
+    {
+      "path": "assets/production/hunt/hm15-three-v8-20261223/ground-path.webp",
+      "sha256": "a95933378db5a16b587ecbb0cfa9ab3a95690b8d502ce7d712836882920dc3e7"
+    },
+    {
+      "path": "assets/production/hunt/hm15-three-v8-20261223/ground-scorch.webp",
+      "sha256": "a235744781d42c2b09be69aa4c020f12368856a494902d0ca5309c9d75b550ee"
+    },
+    {
+      "path": "assets/production/hunt/hm15-three-v8-20261223/land.glb",
+      "sha256": "c3c80da10f7cdf1e0d203deb83c8bb243e49e7127b8750ee7e3cb229219f9432"
+    },
+    {
+      "path": "assets/production/hunt/hm15-three-v8-20261223/manifest.json",
+      "sha256": "fa13e3df6ee6c3ff0119397c2c39f47edf760ec245b0f28d3f881d7c2aa73885",
+      "jsonFields": [
+        "assetVersion",
+        "azimuthDegrees",
+        "bytes",
+        "cameraForwardGltf",
+        "cameraUpGltf",
+        "clearColor",
+        "deep",
+        "elevationDegrees",
+        "exclusions",
+        "fields",
+        "file",
+        "flatSupport",
+        "foam",
+        "glb",
+        "ground",
+        "height",
+        "id",
+        "kind",
+        "kit",
+        "lava",
+        "light",
+        "liquid",
+        "map",
+        "mask",
+        "nativePxPerUnit",
+        "nativeSize",
+        "orthoScaleUnits",
+        "parts",
+        "placements",
+        "projection",
+        "schema",
+        "sha256",
+        "shallow",
+        "vents",
+        "worldPxPerNativePx",
+        "worldSize"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm15-three-v8-20261223/mask.webp",
+      "sha256": "13c8fe1256554cebdee0b667b58d6b8a93a026641e59ac7403f5546850b93992"
+    },
+    {
+      "path": "assets/production/hunt/hm15-three-v8-20261223/parts.glb",
+      "sha256": "b321d2d3441441f3c2a3e21f3873e39872b4555df40af7d67f8ec704f197919d"
+    },
+    {
+      "path": "assets/production/hunt/hm15-three-v8-20261223/placements.json",
+      "sha256": "0d44960c0aaa336dfd140a5201803c1b3e33149801b3a9709aa566a92a0429a7",
+      "jsonFields": [
+        "bathtub",
+        "block",
+        "crystal-fire-a",
+        "crystal-fire-b",
+        "crystal-ore-a",
+        "crystal-ore-b",
+        "dead-tree-a",
+        "dead-tree-b",
+        "ember-a",
+        "ember-b",
+        "fridge",
+        "kinds",
+        "mailbox",
+        "map",
+        "obsidian-a",
+        "obsidian-b",
+        "pebbles-a",
+        "pebbles-b",
+        "pebbles-c",
+        "schema",
+        "sign-arrow",
+        "tuft-a",
+        "tuft-b",
+        "vent-a",
+        "vent-b"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm08-three-v9-20261223/ground-grass.webp",
+      "sha256": "95b69ace6bd1a36f7601c8ce62766450e6429a52345b8c26bfc28a5e4970ecb2"
+    },
+    {
+      "path": "assets/production/hunt/hm08-three-v9-20261223/ground-mix.webp",
+      "sha256": "6dfbcfa15dbb6e03bdc7481cefba8ca7dfcdf052f9afcc6ccaed4aa75bc0402f"
+    },
+    {
+      "path": "assets/production/hunt/hm08-three-v9-20261223/ground-ochre.webp",
+      "sha256": "58eb0d702622c96c3800ef3fb730fa3636e6cc02fdfaf65ddb7c6e64134a9d74"
+    },
+    {
+      "path": "assets/production/hunt/hm08-three-v9-20261223/ground-pale.webp",
+      "sha256": "44393dbd83ea63b3daa56a16f95edb16bf4257966fc50930929b5de78b776d53"
+    },
+    {
+      "path": "assets/production/hunt/hm08-three-v9-20261223/ground-rust.webp",
+      "sha256": "86db43fa17a0662d10d7f506b6ea5b62dc8b5c094ae792d6f2e1e03782699f9d"
+    },
+    {
+      "path": "assets/production/hunt/hm08-three-v9-20261223/land.glb",
+      "sha256": "ce2c3055536546ad54fb598c53881e899adef44784e9eeafc7096083c7dffedc"
+    },
+    {
+      "path": "assets/production/hunt/hm08-three-v9-20261223/manifest.json",
+      "sha256": "dc1297f5c18f058de5dbc9ccb9ba07af4ce387ca25744264500a99e572e8daef",
+      "jsonFields": [
+        "assetVersion",
+        "azimuthDegrees",
+        "bytes",
+        "cameraForwardGltf",
+        "cameraUpGltf",
+        "clearColor",
+        "elevationDegrees",
+        "exclusions",
+        "fields",
+        "file",
+        "flatSupport",
+        "glb",
+        "ground",
+        "height",
+        "id",
+        "kind",
+        "kit",
+        "map",
+        "mask",
+        "nativePxPerUnit",
+        "nativeSize",
+        "orthoScaleUnits",
+        "parts",
+        "placements",
+        "projection",
+        "schema",
+        "sha256",
+        "worldPxPerNativePx",
+        "worldSize"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm08-three-v9-20261223/mask.webp",
+      "sha256": "ad62fd0848cb08fb4cab5d9f80fa77b12540fee27e72bed64c23a3c306dd83bf"
+    },
+    {
+      "path": "assets/production/hunt/hm08-three-v9-20261223/parts.glb",
+      "sha256": "2c38f5a8bd3311dc3e572f5a6768ce7ccb4866002d9c1b1460f2dc021080bbb8"
+    },
+    {
+      "path": "assets/production/hunt/hm08-three-v9-20261223/placements.json",
+      "sha256": "396bdf08c83df90076566dced2959e69f31f22c9fca0a76e1abaf2afc0103e6f",
+      "jsonFields": [
+        "arrow-left",
+        "arrow-right",
+        "bathtub",
+        "block",
+        "bus-stop",
+        "bush-a",
+        "bush-b",
+        "bush-c",
+        "cab-green",
+        "cab-grey",
+        "cactus-a",
+        "cactus-b",
+        "cactus-c",
+        "cactus-round",
+        "dead-tree-a",
+        "dead-tree-b",
+        "fern-a",
+        "fern-b",
+        "kinds",
+        "map",
+        "pebbles-a",
+        "pebbles-b",
+        "rock-a",
+        "rock-b",
+        "rock-c",
+        "rock-d",
+        "rock-e",
+        "schema",
+        "traffic-light",
+        "tuft-a",
+        "tuft-b",
+        "tuft-c",
+        "tumbleweed"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm13-three-v9-20261223/ground-cracked.webp",
+      "sha256": "2bf788e21098bab8e91461cafe5e0c01ef3355f6d2ec1a1d34ba4ee51a509737"
+    },
+    {
+      "path": "assets/production/hunt/hm13-three-v9-20261223/ground-ice.webp",
+      "sha256": "5bb1dfa3051260f63131eb0095eae190fcfab79a50da681d56c264fb076dc98a"
+    },
+    {
+      "path": "assets/production/hunt/hm13-three-v9-20261223/ground-mix.webp",
+      "sha256": "5097c5c178ae862d66a465b6547431baea6ee678bfffad6b20d3813a68c43267"
+    },
+    {
+      "path": "assets/production/hunt/hm13-three-v9-20261223/ground-path.webp",
+      "sha256": "63df49bb06e34b9c70913479527b6c2b1e09dcc3ae6eaf95300cd39c1ef2786c"
+    },
+    {
+      "path": "assets/production/hunt/hm13-three-v9-20261223/ground-snow.webp",
+      "sha256": "2b03203599e8f4a990e9410f6c1b4177f52fcf100c1c3f3192d0000bc0b28921"
+    },
+    {
+      "path": "assets/production/hunt/hm13-three-v9-20261223/land.glb",
+      "sha256": "bca7bd77c44a8205083c4aa9abaddd54440dd0403d1ac195eeda1978625dc17c"
+    },
+    {
+      "path": "assets/production/hunt/hm13-three-v9-20261223/manifest.json",
+      "sha256": "be2f8129bd64c0bd395f939699c1ae5dcb4c314928aae9fea6b975a8cf807f4d",
+      "jsonFields": [
+        "assetVersion",
+        "bytes",
+        "clearColor",
+        "elevationDegrees",
+        "exclusions",
+        "fields",
+        "file",
+        "flatSupport",
+        "glb",
+        "ground",
+        "height",
+        "id",
+        "kit",
+        "map",
+        "mask",
+        "parts",
+        "placements",
+        "projection",
+        "schema",
+        "sha256",
+        "unitsPerWorldPixel",
+        "worldHeightPx",
+        "worldWidthPx"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm13-three-v9-20261223/mask.webp",
+      "sha256": "0f673420b38d82f8205b8fd9e4cde4ae238b0279b7ea5c22f643cad66cec8950"
+    },
+    {
+      "path": "assets/production/hunt/hm13-three-v9-20261223/parts.glb",
+      "sha256": "83426a88048867cda5d435a93094ac09db85bcb978dc25aa74908180dcc58e57"
+    },
+    {
+      "path": "assets/production/hunt/hm13-three-v9-20261223/placements.json",
+      "sha256": "ffe0b0809ab3e6a15129c9af62371224fb15eb43beeb81a2729e00a32da16e87",
+      "jsonFields": [
+        "bare-a",
+        "block",
+        "bus",
+        "bush-berry",
+        "cabin-a",
+        "cabin-b",
+        "cabin-c",
+        "fence-a",
+        "fence-b",
+        "fir-a",
+        "fir-b",
+        "fir-c",
+        "fir-d",
+        "fisher",
+        "floe-a",
+        "floe-b",
+        "floe-c",
+        "floe-d",
+        "ice-low",
+        "ice-shards",
+        "icefall",
+        "igloo",
+        "kinds",
+        "lamp-post",
+        "map",
+        "pebbles-a",
+        "pebbles-b",
+        "schema",
+        "sign-post",
+        "sled",
+        "slide",
+        "snow-lump-a",
+        "snow-lump-b",
+        "snowman",
+        "stop",
+        "swing",
+        "tent",
+        "tuft-a",
+        "tuft-b",
+        "wood-log",
+        "wood-stump"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm17-three-v7-20261223/ground-grass.webp",
+      "sha256": "63a6af47849fb4ea0ae954b8e92fe820128fde4e5dae432700ad690c31abcd71"
+    },
+    {
+      "path": "assets/production/hunt/hm17-three-v7-20261223/ground-mix.webp",
+      "sha256": "427e1e01d4d2de736e4291dca07fd70f23f473f311392dc1e053402961b177ad"
+    },
+    {
+      "path": "assets/production/hunt/hm17-three-v7-20261223/ground-path.webp",
+      "sha256": "d80f4fc126ab58219b3b67c0c084169ad30aaea039338e9dbe514956d26244cd"
+    },
+    {
+      "path": "assets/production/hunt/hm17-three-v7-20261223/ground-sand.webp",
+      "sha256": "5861aa7463d5614929a227255ba3f9f2a1afaac17ebab09236c378432d1cadd2"
+    },
+    {
+      "path": "assets/production/hunt/hm17-three-v7-20261223/ground-wet.webp",
+      "sha256": "9aaddd0fa56abeee993fc3e82bd0a6423275d8aab0930c6cfcd8e83b7b75be25"
+    },
+    {
+      "path": "assets/production/hunt/hm17-three-v7-20261223/land.glb",
+      "sha256": "08ddaab91f9ed50907c5060c6562dee12467b819b1d0636b7690163a05c0ca10"
+    },
+    {
+      "path": "assets/production/hunt/hm17-three-v7-20261223/manifest.json",
+      "sha256": "057106651983b860b0a81235506c6b4ae0e26886fbc909af9d35dfff3d00d26a",
+      "jsonFields": [
+        "assetVersion",
+        "azimuthDegrees",
+        "bytes",
+        "cameraForwardGltf",
+        "cameraUpGltf",
+        "clear",
+        "clearColor",
+        "deep",
+        "elevationDegrees",
+        "exclusions",
+        "fields",
+        "file",
+        "flatSupport",
+        "foam",
+        "glb",
+        "ground",
+        "height",
+        "id",
+        "kind",
+        "kit",
+        "light",
+        "liquid",
+        "map",
+        "mask",
+        "nativePxPerUnit",
+        "nativeSize",
+        "orthoScaleUnits",
+        "parts",
+        "placements",
+        "projection",
+        "schema",
+        "sha256",
+        "shallow",
+        "worldPxPerNativePx",
+        "worldSize"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm17-three-v7-20261223/mask.webp",
+      "sha256": "f172bc63c72913951e979d50ba168ad14117bd9ad74a298fa3aa71dcb7e875df"
+    },
+    {
+      "path": "assets/production/hunt/hm17-three-v7-20261223/parts.glb",
+      "sha256": "ee921e83987a018b33a77d24a8d529a7a13c36297fd69e158231dfc16336f75b"
+    },
+    {
+      "path": "assets/production/hunt/hm17-three-v7-20261223/placements.json",
+      "sha256": "2d88f9bb396da5f35696774ad95bdca01f106ace878ab6329548e33434eb136d",
+      "jsonFields": [
+        "aloe-a",
+        "aloe-b",
+        "baskets",
+        "block",
+        "boat",
+        "bush-a",
+        "bush-b",
+        "flag",
+        "flower-p",
+        "flower-w",
+        "flower-y",
+        "hibiscus-a",
+        "hibiscus-b",
+        "jars",
+        "kinds",
+        "lily-a",
+        "lily-b",
+        "lily-pink",
+        "lily-white",
+        "map",
+        "palm-a",
+        "palm-b",
+        "palm-c",
+        "palm-d",
+        "palm-low",
+        "palm-young",
+        "pebbles-a",
+        "pebbles-b",
+        "phone-box",
+        "reed-cattail",
+        "reed-papyrus",
+        "rock-a",
+        "rock-b",
+        "ruin-arch",
+        "ruin-fallen",
+        "ruin-pillar",
+        "ruin-stub",
+        "schema",
+        "sign-post",
+        "star-a",
+        "star-b",
+        "star-c",
+        "stone-a",
+        "stone-b",
+        "stone-c",
+        "stone-wa",
+        "stone-wb",
+        "tent",
+        "tuft-a",
+        "tuft-b",
+        "tuft-c",
+        "tuft-dry",
+        "washer",
+        "well"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm18-three-v6-20261223/ground-earth.webp",
+      "sha256": "41cdd6df0e7a6ff935a00f24a0adcc23b7241f9c8983bb196f5d73f81b1bfc85"
+    },
+    {
+      "path": "assets/production/hunt/hm18-three-v6-20261223/ground-grass.webp",
+      "sha256": "5dde37e574fb1d7bb9309fd930b08d9f5d874bc312a19cab8e5e57610c9cd018"
+    },
+    {
+      "path": "assets/production/hunt/hm18-three-v6-20261223/ground-mix.webp",
+      "sha256": "ac120d530cebff76bf8194a0c5ca90a136ce5d41ce1bb95a716bcf91f3dc2ee2"
+    },
+    {
+      "path": "assets/production/hunt/hm18-three-v6-20261223/ground-pave.webp",
+      "sha256": "784e7f3d9a727353af5694872b74c605f5fe48c30c4a6e3584ef0dafd62546b7"
+    },
+    {
+      "path": "assets/production/hunt/hm18-three-v6-20261223/ground-sand.webp",
+      "sha256": "53a2e5947613bc51520583ff08cb2fa4271477c7a9208c79bb251003d263d5be"
+    },
+    {
+      "path": "assets/production/hunt/hm18-three-v6-20261223/land.glb",
+      "sha256": "772820f1b4d9f6258c121883698a6381d20cf0ecf517ee51401f894ffa4e420d"
+    },
+    {
+      "path": "assets/production/hunt/hm18-three-v6-20261223/manifest.json",
+      "sha256": "2f7d274d9157049befc34a9674896ca649587a149d31bf28477627eb351bd180",
+      "jsonFields": [
+        "assetVersion",
+        "azimuthDegrees",
+        "bytes",
+        "cameraForwardGltf",
+        "cameraUpGltf",
+        "clearColor",
+        "elevationDegrees",
+        "exclusions",
+        "fields",
+        "file",
+        "flatSupport",
+        "glb",
+        "ground",
+        "height",
+        "id",
+        "kind",
+        "kit",
+        "map",
+        "mask",
+        "nativePxPerUnit",
+        "nativeSize",
+        "orthoScaleUnits",
+        "parts",
+        "placements",
+        "projection",
+        "schema",
+        "sha256",
+        "worldPxPerNativePx",
+        "worldSize"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm18-three-v6-20261223/mask.webp",
+      "sha256": "0b0c52bda9cf7dc1200aad66a7153911616969a0a1616920826f676e69ad8e9a"
+    },
+    {
+      "path": "assets/production/hunt/hm18-three-v6-20261223/parts.glb",
+      "sha256": "13ce46b68c15f78fcc8084ec03606c868573a57a8fe05d99c8a8012ec36a4838"
+    },
+    {
+      "path": "assets/production/hunt/hm18-three-v6-20261223/placements.json",
+      "sha256": "74cdaff590bd885e706e0c2d56efec5d108cbdd0d7019bd421470415769a971a",
+      "jsonFields": [
+        "block",
+        "block-a",
+        "block-b",
+        "block-c",
+        "capital-a",
+        "col-a",
+        "col-b",
+        "col-c",
+        "col-small",
+        "col-temple",
+        "col-temple-b",
+        "dead-tree-a",
+        "drum-a",
+        "flag-red",
+        "fountain",
+        "jars",
+        "kinds",
+        "machine-a",
+        "machine-b",
+        "map",
+        "pave-a",
+        "pave-b",
+        "pave-c",
+        "pave-e",
+        "pebbles-a",
+        "pebbles-b",
+        "road-sign",
+        "rock-b",
+        "roundabout",
+        "schema",
+        "shrub-a",
+        "shrub-b",
+        "shrub-c",
+        "sign-blue",
+        "sprig-a",
+        "sprig-b",
+        "statue-hand",
+        "statue-head",
+        "statue-legs",
+        "stones-low",
+        "tuft-a",
+        "tuft-b",
+        "tuft-c"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm14-three-v9-20261223/ground-earth.webp",
+      "sha256": "d5f4094a1b945a82129768b400ad5e47ec9eb52e2d354f6bd226b65060b1a853"
+    },
+    {
+      "path": "assets/production/hunt/hm14-three-v9-20261223/ground-grass.webp",
+      "sha256": "4d867954d1f53d78f4622707ea43774ea70770c02702b177be2762bcf25f744b"
+    },
+    {
+      "path": "assets/production/hunt/hm14-three-v9-20261223/ground-rock.webp",
+      "sha256": "bcd9e00efb4255ba7d75868f3714b62992588b8f1426aae5d3c3e44caff01235"
+    },
+    {
+      "path": "assets/production/hunt/hm14-three-v9-20261223/ground-rocktop.webp",
+      "sha256": "5dbe81dbace194686b0c997cfd3f856ecc82b5d124e076c153218729894815b3"
+    },
+    {
+      "path": "assets/production/hunt/hm14-three-v9-20261223/ground-worn.webp",
+      "sha256": "35617892065e8c43107d1e7b854d879a6be0e13132b708217b18bbac4c077a97"
+    },
+    {
+      "path": "assets/production/hunt/hm14-three-v9-20261223/land.glb",
+      "sha256": "d5643739e21c821e8e03cbdf983f28698d741c6ccaa5a737c323d4650cba243b"
+    },
+    {
+      "path": "assets/production/hunt/hm14-three-v9-20261223/manifest.json",
+      "sha256": "ef217c140927b33713ef12d21168bf0bc8664c6fc9909c050e27e0d8444e926c",
+      "jsonFields": [
+        "assetVersion",
+        "azimuthDegrees",
+        "bytes",
+        "cameraForwardGltf",
+        "cameraUpGltf",
+        "clearColor",
+        "elevationDegrees",
+        "exclusions",
+        "fields",
+        "file",
+        "flatSupport",
+        "glb",
+        "ground",
+        "height",
+        "id",
+        "kind",
+        "kit",
+        "map",
+        "mask",
+        "nativePxPerUnit",
+        "nativeSize",
+        "orthoScaleUnits",
+        "parts",
+        "placements",
+        "projection",
+        "schema",
+        "sha256",
+        "worldPxPerNativePx",
+        "worldSize"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm14-three-v9-20261223/mask.webp",
+      "sha256": "47b3aaa0848a178ec24b09055a57c14907c8b6bfd346131a5eac7a29cf1c07f4"
+    },
+    {
+      "path": "assets/production/hunt/hm14-three-v9-20261223/parts.glb",
+      "sha256": "c479570b09f6ff5dca4941d50c82825ec584fafac747e0d0e5fbf48c887fc9f2"
+    },
+    {
+      "path": "assets/production/hunt/hm14-three-v9-20261223/placements.json",
+      "sha256": "7998ceef11cb4b9a046b9fb729ce1ea5c373b07625a606241dba5b93e139b982",
+      "jsonFields": [
+        "arrow-left",
+        "arrow-right",
+        "block",
+        "bush-a",
+        "bush-b",
+        "bush-c",
+        "cone",
+        "fern-b",
+        "kinds",
+        "letter-box",
+        "map",
+        "pebbles-a",
+        "pebbles-b",
+        "phone-old",
+        "rock-b",
+        "rock-e",
+        "round-sign",
+        "schema",
+        "statue-dog",
+        "tuft-a",
+        "tuft-b",
+        "tuft-c"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm04-three-v6-20261223/ground-earth.webp",
+      "sha256": "874404e514eb2b4a5568f7f49d17344f70ecd15c27e29a512335d6c94d745ed7"
+    },
+    {
+      "path": "assets/production/hunt/hm04-three-v6-20261223/ground-litter.webp",
+      "sha256": "75e07bb0031f1ddc68d202613cb06308a6202ef0e87f3b3b3fd7b3cdb0c60bb8"
+    },
+    {
+      "path": "assets/production/hunt/hm04-three-v6-20261223/ground-lush.webp",
+      "sha256": "350475233be1c837c6b4c13065211eefd5034ed72166007bf9284f86fda128f5"
+    },
+    {
+      "path": "assets/production/hunt/hm04-three-v6-20261223/ground-moss.webp",
+      "sha256": "8f58e652fb3be8aa921a191225ffb9edefa1214bf83cff865dc2210fd5db837f"
+    },
+    {
+      "path": "assets/production/hunt/hm04-three-v6-20261223/ground-worn.webp",
+      "sha256": "a34cb24dddb50dbaff69c856ce41c2906e6badb1808fe47477d4bda1756e13d9"
+    },
+    {
+      "path": "assets/production/hunt/hm04-three-v6-20261223/land.glb",
+      "sha256": "8ab095429b80b9fad3bcb4ac16bfe42bf5f87869536d57f0fd4cc79a5a4dfc77"
+    },
+    {
+      "path": "assets/production/hunt/hm04-three-v6-20261223/manifest.json",
+      "sha256": "5f42d82228ca4ca466b81868b2235be8e8196bfb6751ec29bba78b5d6d6d7146",
+      "jsonFields": [
+        "assetVersion",
+        "bytes",
+        "clearColor",
+        "elevationDegrees",
+        "exclusions",
+        "fields",
+        "file",
+        "flatSupport",
+        "glb",
+        "ground",
+        "height",
+        "id",
+        "kit",
+        "map",
+        "mask",
+        "parts",
+        "placements",
+        "projection",
+        "schema",
+        "sha256",
+        "unitsPerWorldPixel",
+        "worldHeightPx",
+        "worldWidthPx"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm04-three-v6-20261223/mask.webp",
+      "sha256": "ee4c033e298ad46d49cdffd72512e63e25a0d07ba245564afad9a85ae8ed925f"
+    },
+    {
+      "path": "assets/production/hunt/hm04-three-v6-20261223/parts.glb",
+      "sha256": "00b7273291459d899a61116758d267ac13b743ce4974215865ca8696a5840ba4"
+    },
+    {
+      "path": "assets/production/hunt/hm04-three-v6-20261223/placements.json",
+      "sha256": "acf8c1e946f77ee585c14b6a644b6b6aeeb16815282962a730492ca44e42fbff",
+      "jsonFields": [
+        "banana-a",
+        "banana-b",
+        "block",
+        "boulder-a",
+        "boulder-b",
+        "boulder-c",
+        "boulder-d",
+        "boulder-e",
+        "bush-a",
+        "bush-b",
+        "bush-big",
+        "bush-c",
+        "fern-a",
+        "fern-b",
+        "flag-b",
+        "helico",
+        "kapok",
+        "kinds",
+        "leaf-a",
+        "leaf-b",
+        "liana-a",
+        "map",
+        "mushroom-a",
+        "orchid-a",
+        "orchid-b",
+        "orchid-c",
+        "palm-a",
+        "palm-b",
+        "palm-c",
+        "palm-d",
+        "pebbles-a",
+        "pebbles-b",
+        "planks",
+        "posts-blue",
+        "posts-red",
+        "raffle-a",
+        "raffle-bud",
+        "roots",
+        "schema",
+        "sign-post",
+        "slab-a",
+        "slab-b",
+        "taro-a",
+        "taro-b",
+        "tree-fern",
+        "trunk",
+        "tuft-a",
+        "tuft-b",
+        "umbrella-a",
+        "umbrella-b",
+        "umbrella-c",
+        "wreck",
+        "wreck-tail"
+      ]
+    },
+    {
+      "path": "src/championship/hunt/huntDeepWater.js",
+      "sha256": "4ad1b288039137cada6a85e559237da0cde3afaa45bc43b5f8b4aad0b30b4562"
+    },
+    {
+      "path": "src/championship/hunt/huntDeepWaterMasks.js",
+      "sha256": "cdc91e32c054ae2a502030c6a5a78c4b2aacc368f90a9b48ff62b5bd67fd0553"
+    },
+    {
+      "path": "src/championship/presentation/vs2/huntThree/deepWaterLook.mjs",
+      "sha256": "7fc5a7993a01c6d74404348ec22aa97a2cbe52338ab19d84dc242c06944f73cb"
+    },
+    {
+      "path": "assets/production/hunt/hm01-three-v9-20261223/ground-worn.webp",
+      "sha256": "e246584c983479782529407710eeb881ca9b327c14870f6dd7dfb65f1856bc14"
     }
   ],
   "assets": [
@@ -171911,11 +172865,6 @@
       "sha256": "9322a31abaa844e060c73fe9530426fb15f72c6ce45537c8eaa677248a280fa3"
     },
     {
-      "id": "art:public:map:hunt-hm01x2:v1",
-      "src": "assets/production/public-runtime/hunt-hm01x2.map.v1.json",
-      "sha256": "e97742da6252377a2e0df15c8457d55e61c55bc9171aab96f43aa3f65f0a61d2"
-    },
-    {
       "id": "art:public:map:hunt-night:v1",
       "src": "assets/production/public-runtime/hunt-night.map.v1.json",
       "sha256": "6b0b5304039044a17a9817ea0675715fb158729e1bf05224be74658999ca882b"
@@ -171923,7 +172872,7 @@
     {
       "id": "art:public:map:hunt-three-fallback:v1",
       "src": "assets/production/public-runtime/hunt-three-fallback.map.v1.json",
-      "sha256": "93074035a30104dff8bd8b75023fd96310fbb96e2c526b4e4ed5e27ef0a7bee1"
+      "sha256": "740719e0c3fd47b0522dfcb01997994a87dccdce62e2745b0564df192aff9cd5"
     },
     {
       "id": "art:public:metadata:arena-harbor:v1",
@@ -171944,11 +172893,6 @@
       "id": "art:public:metadata:battle-original:v1",
       "src": "assets/production/public-runtime/metadata/battle-original.v1.json",
       "sha256": "58eb2d588c0299c260f5655f6b937541ad95d06892a16dbfb596f5a632b8b899"
-    },
-    {
-      "id": "art:public:metadata:hunt-pieces-0370ad9efa4eac35:v1",
-      "src": "assets/production/public-runtime/metadata/hunt-pieces-0370ad9efa4eac35.v1.json",
-      "sha256": "e0ece76d10b4af4fb256dc8740a9de6606c420a97142e0861d72170ec60c25e9"
     },
     {
       "id": "art:public:metadata:hunt-pieces-1026f2478622db83:v1",
@@ -172049,11 +172993,6 @@
       "id": "art:public:metadata:hunt-pieces-df7808e9fb563a28:v1",
       "src": "assets/production/public-runtime/metadata/hunt-pieces-df7808e9fb563a28.v1.json",
       "sha256": "cfd3296c9833129c9a7cb499b404f638603db506860d0cb9e1d3334d46a52ff1"
-    },
-    {
-      "id": "art:public:metadata:hunt-pieces-e3712e583a18e9c4:v1",
-      "src": "assets/production/public-runtime/metadata/hunt-pieces-e3712e583a18e9c4.v1.json",
-      "sha256": "e0ece76d10b4af4fb256dc8740a9de6606c420a97142e0861d72170ec60c25e9"
     },
     {
       "id": "art:public:metadata:hunt-pieces-e9c1f41b8af50c56:v1",

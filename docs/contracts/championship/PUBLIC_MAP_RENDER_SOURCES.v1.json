@@ -46,11 +46,6 @@
       ]
     },
     {
-      "role": "hunt-hm01x2",
-      "path": "assets/production/hunt/hm01x2-public-20261021/manifest.json",
-      "sha256": "f6b8da9b24ed7910bcf228cdb4b5d5d9780ef924abb17258d3708b4f0aeed1d9"
-    },
-    {
       "role": "hunt-night",
       "path": "assets/production/hunt/accepted-web-20261029/hm10-night.manifest.json",
       "sha256": "e0f7f94827ab3f329ab68292fe8d272b475c97d6e46b5863a851d6a5eddca60d"
@@ -58,7 +53,7 @@
     {
       "role": "hunt-three-fallback",
       "path": "assets/production/hunt/three-fallback-20261023/manifest.json",
-      "sha256": "93074035a30104dff8bd8b75023fd96310fbb96e2c526b4e4ed5e27ef0a7bee1"
+      "sha256": "740719e0c3fd47b0522dfcb01997994a87dccdce62e2745b0564df192aff9cd5"
     }
   ],
   "mediaPins": [
@@ -387,132 +382,68 @@
       "sha256": "ff67f8822972b585f3bee77d56b31c1d188f97b6e23fb69c24653e4f64aa6c95"
     },
     {
-      "path": "assets/production/hunt/hm01x2-public-20261021/geometry/0370ad9efa4eac35152ecd51cffcb617d5e4463c5c609da4b59e79dbe91fe570.json",
-      "sha256": "0370ad9efa4eac35152ecd51cffcb617d5e4463c5c609da4b59e79dbe91fe570"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/geometry/e3712e583a18e9c4c5966ac511c409f65d8aee9d3350892adbe948dfba26dbfb.json",
-      "sha256": "e3712e583a18e9c4c5966ac511c409f65d8aee9d3350892adbe948dfba26dbfb"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/090498c7fc9d16035628c45380caa9468719a1ee59c7bf21af4d57db0e4beeca.webp",
-      "sha256": "090498c7fc9d16035628c45380caa9468719a1ee59c7bf21af4d57db0e4beeca"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/394fad8b5764d045c432b81e5c1a369d79c65d8e8ad04b71bca3422aab7ee126.webp",
-      "sha256": "394fad8b5764d045c432b81e5c1a369d79c65d8e8ad04b71bca3422aab7ee126"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/4c19a4630915698c96ea53b85b811243f7b274b0b7ee99c3f8cfa53443ff7793.webp",
-      "sha256": "4c19a4630915698c96ea53b85b811243f7b274b0b7ee99c3f8cfa53443ff7793"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/4ec6da6c0e87ae2c9d94c81616de2f69764d9968dd93b76fcf9c81a0e9409047.webp",
-      "sha256": "4ec6da6c0e87ae2c9d94c81616de2f69764d9968dd93b76fcf9c81a0e9409047"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/679ad69cc97b312c614c11788f5edd95193dff78b24bed0b9d43d18389bc2f14.webp",
-      "sha256": "679ad69cc97b312c614c11788f5edd95193dff78b24bed0b9d43d18389bc2f14"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/6f00e48547adc48abbc2e63e55578bf5a8b4d0e49095d8350911044cd7235810.webp",
-      "sha256": "6f00e48547adc48abbc2e63e55578bf5a8b4d0e49095d8350911044cd7235810"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/b74ce94e01c9523024f936e5a791b24beab78f0f489549f5ef165a6cc67b78fe.webp",
-      "sha256": "b74ce94e01c9523024f936e5a791b24beab78f0f489549f5ef165a6cc67b78fe"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/c5761cafdb4447aa01645fa46750c5b6ef0b561ed9af1aeddfa066a664009e0a.webp",
-      "sha256": "c5761cafdb4447aa01645fa46750c5b6ef0b561ed9af1aeddfa066a664009e0a"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/cb1ecd832fa0eb2b1f037e49a08e8471c6329dd2d255cf7c82bf8021ef92ed35.webp",
-      "sha256": "cb1ecd832fa0eb2b1f037e49a08e8471c6329dd2d255cf7c82bf8021ef92ed35"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/d03bcaacdc76049c015b135b6b6b8d4d2ef69d1b991f86492c50053eac489f1f.webp",
-      "sha256": "d03bcaacdc76049c015b135b6b6b8d4d2ef69d1b991f86492c50053eac489f1f"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/d7b61d809f9ce3736a9676801a501767b38960ef83c6b707c26870c40179aa63.webp",
-      "sha256": "d7b61d809f9ce3736a9676801a501767b38960ef83c6b707c26870c40179aa63"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/d9ae2de83b3c7f2e4aebe9cfdd6a7caa4b2ea0bb85eef4baf1e7a61db1f960b1.webp",
-      "sha256": "d9ae2de83b3c7f2e4aebe9cfdd6a7caa4b2ea0bb85eef4baf1e7a61db1f960b1"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/ed007c6350bfbc037a1e4df08ed4ea6329e5c58bb76f6ac00652ef84ba521dbe.webp",
-      "sha256": "ed007c6350bfbc037a1e4df08ed4ea6329e5c58bb76f6ac00652ef84ba521dbe"
-    },
-    {
-      "path": "assets/production/hunt/hm01x2-public-20261021/images/fe3bbbbbb6c3c5ec998f8c7c92e4c85cb08bcac1a736a8d54b836bdfcd626b80.webp",
-      "sha256": "fe3bbbbbb6c3c5ec998f8c7c92e4c85cb08bcac1a736a8d54b836bdfcd626b80"
-    },
-    {
       "path": "assets/production/hunt/three-fallback-20261023/hm02-day.webp",
-      "sha256": "2bbc94d9286efe4944750e12bd0bcb0e0873071bd154eb4c29820fe85f9b9efd"
+      "sha256": "cab8f149252279b831cf3d71590dd4da7deed079dd942f4bf316dd0a3e060fb7"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm02-night.webp",
-      "sha256": "91243d78e38764aaef3ca65f4cdb2fa6500618d2bf8d2f3f597848751bacdfee"
+      "sha256": "55380d3242ff89aecff1af4939e756ff0787722c1159474fee26bc8a241facdc"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm03-day.webp",
-      "sha256": "b501c765979c7677b8f11fef8a1773ae86529569ef9cb6bec810a102b99f639a"
+      "sha256": "f0596ba388e37e3890cae95c816d870aa304ba6a3e7924650f6c4213967eaba4"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm03-night.webp",
-      "sha256": "eb51e9a4e1af307836ab993b6c00bfe02b077cc0006188fdeff157008d3d069e"
+      "sha256": "7d9cfec9bfced90f9bd5d66ef37f07860e6a1c9f26eff9cb49620de33c852a55"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm04-day.webp",
-      "sha256": "e906bf3ab728de0e4418fde50ddc3913bfeeb468ee796a80f60d9b47c5230568"
+      "sha256": "8e3b3b8e481f3eaf7679c5d40278512221a08ceb920a85f0dd82f8a6db5d68c1"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm04-night.webp",
-      "sha256": "96c94a00a794da6de7fb0b174a98f79e182fe3b79490eef0dd9e5990ca7ba84a"
+      "sha256": "215072e959159ab6c49231358a46aa31088208eeb758a127831800f0892c7975"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm05-day.webp",
-      "sha256": "be46bdae2ab8d62aceb3dd66a45f52e3481bf4495c13ac4c9eb133a8003a2c88"
+      "sha256": "f2de1b5400ed30626e28261690cde23f3103092c490ef3926caedc37b4a37687"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm05-night.webp",
-      "sha256": "0646e256c92e34da053b45c3071e9bf3facedd662c66389e1eb7410b644cc93e"
+      "sha256": "2a47ae367f0b6513757565130693bd6b7ced709d507c2b75e4fb940d471cbb39"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm06-day.webp",
-      "sha256": "dddb73b6fb35c160320f50cc02a0011c090f6ac20e6bc604fed1db6d700d6b75"
+      "sha256": "5bfb5179e2fb8df97e92a18279a02f17d38f2bea97dfc727206cee0af3d2177c"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm06-night.webp",
-      "sha256": "4a689bd50bc03d9ede43fd573abbca4ca6aaea70620d11029f080b2c3088c074"
+      "sha256": "f97cc863fc4abf26fb4c35911a396a15836a37c1ee2599dea9f9e44215fa57e3"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm09-day.webp",
-      "sha256": "269b5d4fc1206f799a8ff39f92f6d014b4abef559bf983c087308511c11de575"
+      "sha256": "698404c12893e043e95e3ee827ae996be6f2bfe10cb88bec477fa27bb1f56338"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm16-day.webp",
-      "sha256": "89e20ed091dc9ba73503d1ce6cee6c8d6f00114f1f22b4ad36913b5aa1e8b48b"
+      "sha256": "00926a1276fa7387a00b2df5e200ef6c566a31b442390c77a88749916bdc0140"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm16-night.webp",
-      "sha256": "bf971ecf3599a579335fe33eccc748d2bd10852ecb33a5a0fc5661accb6e08fc"
+      "sha256": "de74d0179d14081ae302198605ce2562d9b1d36c747b8e91a519b60f63b11ad4"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm18-day.webp",
-      "sha256": "8c2aa7cf4d6405b0161e5a92e1910252f93d2d914833bb8f160f071cb0d33de1"
+      "sha256": "7cdde7001b4b2572c6cd9bdde3a9c0f79b1e52e2ab5ef7ee86ad7588d7712f2a"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm18-night.webp",
-      "sha256": "af93bb3e4c40508a6fe80fc7ffd6e2b97c99a81d999f70d0ac5b853f42e1075b"
+      "sha256": "dcb66c08c53d63ef340cc54e8992d46b11b75e46b1c24f7eac21b0b0d9a0e493"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm15-day.webp",
-      "sha256": "a7f0985eed2141cc8d4b62d547649ffb3fa14fd11263ff27bcdce5978f52121e"
+      "sha256": "4850e963cce0bbdc378919d0faff3ed9ab387cfafdbfecca3c361ad6f030aa5f"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm15-day-phase1.webp",
@@ -520,7 +451,7 @@
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm15-night.webp",
-      "sha256": "8c28d3e1d1e8ac6270798d64cd622e8ed45e711b589decfdb13d9d64bdac4f37"
+      "sha256": "413ceaf81616621bb926245f578f62970db8a1dc9fca4410516610bf9837b50c"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm15-night-phase1.webp",
@@ -528,11 +459,11 @@
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm17-day.webp",
-      "sha256": "7d9fdacac204115f841d3ca7ae9703d9920c86a3353f8b696a893c0963dc6ef8"
+      "sha256": "b0aa61f03ddc34b3a2406a9a573dd564d6e5ff44a07d21b72af581418b9e55ab"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm17-night.webp",
-      "sha256": "677f4b15df96206ed0ee3ca79f84988e658c9ddcf4bf8bab1e7035e38d7b59db"
+      "sha256": "9a45ca0f4094aa9f6dc05f90c3665f9f3bc6b09d2f1babf49c3d6f89ba08b4fe"
     },
     {
       "path": "assets/production/hunt/accepted-web-20261029/images/278d0c162015e415cb005ff59e566d36a007149630e2916a28b3b66063e69d49.webp",
@@ -812,35 +743,43 @@
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm10-day.webp",
-      "sha256": "506d7cfb42b49589c01138fe48ed3f069eb61da7b13b3797cfe8e8429c223d22"
+      "sha256": "68348924a32a0b167ca92442daab00398e17f17602acbc982fe095be0a0e147d"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm11-day.webp",
-      "sha256": "8b1876ef92bd28c2edc501f14a56b4f21d0207eb141fe90c38cc3e28532b38bf"
+      "sha256": "4c8345a9cf40109d39f75aa98da95f9cfdfddc5339f1601b741dc6ce8b23bbaa"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm13-day.webp",
-      "sha256": "5af493ad64f6c26df811498dd9b6e3d44184a332d297d35122149d24c0b4aaaf"
+      "sha256": "61146aecd3c15b4d436f1cbfc566b7a29cef7c57b8bbcd174e10160ccbcf352b"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm13-night.webp",
-      "sha256": "9c5f2e03c1b0dfe6883023ee89198d2499efbea4e85911d80da11afd001f426d"
+      "sha256": "06b7a8aa8ea2094a41de4d9504efc723d7c162ac75477f562f15637dc94777f1"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm14-day.webp",
-      "sha256": "7fd73d53841e0576f3bd9eb4c2f9a97b0fdffd3f1a74c0f8bcffc8130bf9e14a"
+      "sha256": "bcc6178c303e66ed8386ffb18b97afe4fe244d95bd570e88acc7c67fca582a99"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm14-night.webp",
-      "sha256": "19582a9a9a693c8289188a379abed20ea0ed08f6fadad9c9b55877cf5b54d87e"
+      "sha256": "30cfe4419b1be7a240f9fc04de6ab1490c670fee27e8220e8780d2c4e847d306"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm08-day.webp",
-      "sha256": "e72df612186dc64472beafacb12af06b5f4e025bd8e7ead0d1f3975fee0dbb25"
+      "sha256": "2bf1df19ba897eeda7b3960066111c57c907e4a60cbd73d0764d39c65e70600f"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm08-night.webp",
-      "sha256": "566674bc9933d86e0e26b002495ee2eb46524732a2982a90b371945cea81c387"
+      "sha256": "a4c39c09b4baec00814811c21abc1d726b81d13cab2ff879f477b94d02c06bdf"
+    },
+    {
+      "path": "assets/production/hunt/three-fallback-20261023/hm01-day.webp",
+      "sha256": "03205a7d8b9e20ff77bd0fd927232103054521b07cdea0bac1996bbabcc9857d"
+    },
+    {
+      "path": "assets/production/hunt/three-fallback-20261023/hm01-night.webp",
+      "sha256": "1b1fcf3d95fcbd10e31f668c5607c072c4b6d9279685aa54096d136d1f4f570b"
     }
   ]
 }

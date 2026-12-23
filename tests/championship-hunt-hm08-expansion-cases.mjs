@@ -17,7 +17,7 @@ const manifestBytes = fs.readFileSync(map.directory + map.manifest.file);
 const manifest = JSON.parse(manifestBytes);
 const grid = fs.readFileSync('scripts/data/hunt-hm08-extension-grid-20261126.txt', 'utf8').split(/\r?\n/);
 
-test('hm08 is bound at 2880 with pinned, geometry-only assets', () => {
+test('hm08 is bound at 2880 with pinned, geometry-only assets', { skip: manifest.kit && 'new models: championship-hunt-scene-kit-cases.mjs' }, () => {
   assert.equal(map.worldSize, 2880);
   assert.match(map.directory, /hm08-three-r2-20261126\/$/);
   assert.equal(manifestBytes.length, map.manifest.bytes);
@@ -65,14 +65,16 @@ test('every open tile of the new strips is reachable from the core, and stands a
     const [x, y] = stack.pop();
     for (const [u, v] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (open(u, v) && !seen[v * 180 + u]) { seen[v * 180 + u] = 1; stack.push([u, v]); }
   }
-  const heights = JSON.parse(fs.readFileSync(map.directory + manifest.groundHeights.file, 'utf8'));
-  assert.equal(heights.grid.length, 180); assert.equal(heights.summary.miss, 0);
+  // The remade map has no height file: its recipe says that the land is flat and at height 0 on every open tile, and the builder refuses a model that is not.
+  const heights = manifest.kit ? null : JSON.parse(fs.readFileSync(map.directory + manifest.groundHeights.file, 'utf8'));
+  if (heights) { assert.equal(heights.grid.length, 180); assert.equal(heights.summary.miss, 0); }
+  else assert.equal(JSON.parse(fs.readFileSync('scripts/hunt-scatter-recipes/hm08.json', 'utf8')).land, 'open-flat');
   let extOpen = 0;
   for (let y = 0; y < 180; y++) for (let x = 0; x < 180; x++) {
     if ((x < 128 && y < 128) || !open(x, y)) continue;
     extOpen++;
     assert.ok(seen[y * 180 + x], `ext ${x},${y} reachable`);
-    assert.ok(Math.abs(heights.grid[y][x]) < 0.01, `ext ${x},${y} on the ground`);
+    if (heights) assert.ok(Math.abs(heights.grid[y][x]) < 0.01, `ext ${x},${y} on the ground`);
   }
   assert.ok(extOpen > 9000, `${extOpen} open tiles in the new strips`);
 });
@@ -87,5 +89,5 @@ test('the 2D fallback for hm08 is the same 2880 render', () => {
     assert.equal(sha(bytes), row.frames[0].sha256);
   }
   const main = fs.readFileSync('src/championship/app/main.js', 'utf8');
-  assert.match(main, /authoredFallback && authoredFallback !== 'hm01'/);
+  assert.match(main, /const authoredUrls = authoredFallback \? \[publicMapManifestPath\('hunt-three-fallback'\)\] : \[\];/, 'every 3D map asks for the shared pictures first');
 });

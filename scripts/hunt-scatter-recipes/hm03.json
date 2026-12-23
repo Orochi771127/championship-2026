@@ -1,0 +1,69 @@
+{
+  "schema": "HUNT_SCATTER_RECIPE.v1",
+  "map": "hm03",
+  "assetVersion": "v8-kit",
+  "seed": 3,
+  "land": "flat",
+  "ground": ["grass", "deep-grass", "worn", "soil", "forest-floor"],
+  "behind": 1,
+  "shade": 1.0,
+  "tint": 30,
+  "caves": [
+    {"anchor": [27, 17], "mouthRow": 23},
+    {"anchor": [103, 71], "mouthRow": 77}
+  ],
+  "paths": [
+    {"tiles": [[27, 26], [55, 26], [100, 36], [84, 62], [103, 81]], "width": 4.4},
+    {"tiles": [[27, 26], [46, 62], [48, 86], [28, 100], [70, 131], [110, 126], [112, 100]], "width": 4.4},
+    {"tiles": [[103, 81], [112, 100], [132, 122], [134, 70], [138, 36], [100, 36]], "width": 4.4}
+  ],
+  "damp": 0.42,
+  "rut": 0.95,
+  "paint": [
+    {"ground": "deep-grass", "by": "patches", "size": 8, "share": 0.15, "soft": 0.26, "most": 0.62},
+    {"ground": "deep-grass", "by": "closed", "round": 1.1, "out": 1.7, "full": -0.6, "wander": 2.0, "ragged": 1.6},
+    {"ground": "worn", "by": "wear", "size": 7, "share": 0.1, "near": 0.34, "soft": 0.26, "most": 0.85},
+    {"ground": "worn", "by": "caves", "wide": 1.3},
+    {"ground": "soil", "by": "caves"},
+    {"ground": "worn", "by": "way", "span": [-1.7, -0.1]},
+    {"ground": "soil", "by": "way", "span": [-0.5, 1.2], "islands": 0.8},
+    {"ground": "forest-floor", "by": "closed", "round": 1.1, "out": 0.1, "full": 0.9, "wander": 1.2, "ragged": 1.0}
+  ],
+  "fixed": [
+    {"kind": "cave-mouth", "sight": [3.4, 3.2], "tile": [28, 23.4], "size": 100},
+    {"kind": "cave-hill", "sight": [3.4, 3.4], "tile": [28, 18.3], "size": 107},
+    {"kind": "cave-mouth", "sight": [3.4, 3.2], "tile": [104, 77.4], "size": 100},
+    {"kind": "cave-hill", "sight": [3.4, 3.4], "tile": [104, 72.3], "size": 107},
+    {"kind": "crossing-signal", "clear": 0.8, "sight": [0.6, 2.4], "tile": [40, 24.9], "size": 100},
+    {"kind": "crossing-signal", "clear": 0.8, "sight": [0.6, 2.4], "tile": [124, 12.9], "size": 100},
+    {"kind": "crossing-signal", "clear": 0.8, "sight": [0.6, 2.4], "tile": [96, 118.9], "size": 100},
+    {"kind": "crossing-signal", "clear": 0.8, "sight": [0.6, 2.4], "tile": [18, 89.9], "size": 100},
+    {"kind": "street-lamp", "clear": 0.8, "sight": [0.6, 2.4], "tile": [54, 62.75], "size": 100},
+    {"kind": "street-lamp", "clear": 0.8, "sight": [0.6, 2.4], "tile": [74, 32.75], "size": 100},
+    {"kind": "street-lamp", "clear": 0.8, "sight": [0.6, 2.4], "tile": [2, 117.75], "size": 100},
+    {"kind": "street-lamp", "clear": 0.8, "sight": [0.6, 2.4], "tile": [93.9, 88.6], "size": 100},
+    {"kind": "parachute", "tile": [114.5, 39.4], "size": 100, "clear": 1.4},
+    {"kind": "bathtub", "tile": [37.6, 114.4], "size": 100, "clear": 1.7}
+  ],
+  "rules": [
+    {"kinds": ["tree-e"], "edge": [1.6, 99], "gap": 5.5, "size": [96, 108], "where": "closed", "family": "tree"},
+    {"kinds": ["tree-a", "tree-b", "tree-c", "tree-d"], "share": [4, 3, 2, 1], "edge": [0.6, 99], "gap": 1.5, "size": [90, 112], "where": "closed", "family": "tree"},
+    {"kinds": ["tree-d", "tree-b"], "share": [3, 1], "edge": [0.4, 3], "gap": 1.7, "size": [84, 108], "where": "closed", "family": "small"},
+    {"kinds": ["rock-c"], "where": "closed", "edge": [0.5, 3], "gap": 9, "size": [85, 110]},
+    {"kinds": ["rock-a", "rock-b"], "where": "closed", "edge": [0.3, 1.6], "gap": 6, "size": [90, 125]},
+    {"kinds": ["log-a", "stump-a"], "where": "closed", "edge": [0.3, 2], "gap": 13, "size": [90, 112]},
+    {"kinds": ["bush-a", "bush-b", "bush-c"], "share": [4, 3, 3], "where": "closed", "edge": [0.2, 1.5], "gap": 0.95, "size": [85, 120]},
+    {"kinds": ["fern-a", "fern-b"], "where": "closed", "edge": [0.2, 1.4], "groups": {"every": 4.5, "count": [1, 3], "spread": 0.7}, "size": [90, 125]},
+    {"kinds": ["mushroom-red", "mushroom-small"], "where": "closed", "edge": [0.1, 1.2], "gap": 11, "size": [90, 120]},
+    {"kinds": ["tuft-c", "tuft-b"], "where": "closed", "edge": [0, 0.8], "gap": 0.9, "size": [85, 120]},
+    {"kinds": ["tuft-b", "tuft-a", "leafy-a"], "share": [4, 3, 3], "where": "open", "way": [-1.3, 0.3], "gap": 0.9, "fill": 0.5, "size": [115, 165]},
+    {"kinds": ["pebble-a", "pebble-b", "pebble-c"], "where": "open", "way": [-0.7, 1.2], "groups": {"every": 2.7, "count": [1, 4], "spread": 0.7}, "size": [85, 125]},
+    {"kinds": ["slab-a", "slab-b"], "where": "open", "way": [0.5, 4], "groups": {"every": 5.6, "count": [1, 3], "spread": 0.9}, "size": [85, 115]},
+    {"kinds": ["tuft-a", "tuft-b"], "share": [3, 1], "where": "open", "groups": {"every": 5.2, "count": [2, 5], "spread": 0.6}, "size": [90, 125]},
+    {"kinds": ["flower-a", "flower-b", "flower-c"], "where": "open", "groups": {"every": 13, "count": [4, 8], "spread": 0.8}, "size": [90, 115]}
+  ],
+  "swap": [{"tile": [61.6, 21.3], "from": "rock-a", "to": "stump-a", "size": 112}],
+  "zones": {"old": [[22, 48], [60, 50], [62, 112], [150, 120]], "fir": [[60, 6], [125, 12], [165, 40], [118, 62], [8, 8]], "birch": [[96, 148], [168, 72], [14, 80]], "fern": [[48, 148], [8, 150], [122, 96]], "amber": [[162, 102], [136, 150], [70, 176], [174, 166]]},
+  "landmarks": {"gap": 15, "front": [0.5, 6], "near": {"signpost": [0, 1.6]}, "kinds": {"owl-oak": 3, "giant-log": 5, "mushring": 5, "stones": 3, "stump-house": 3, "screens": 4, "woodpile": 3, "signpost": 5}},
+  "clump": 8
+}

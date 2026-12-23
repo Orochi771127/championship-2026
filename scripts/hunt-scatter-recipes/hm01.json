@@ -1,0 +1,49 @@
+{
+  "schema": "HUNT_SCATTER_RECIPE.v1",
+  "map": "hm01",
+  "assetVersion": "v9-kit",
+  "seed": 1,
+  "note": "The things and the mask come from a hand-made layout (--things, --mask); nothing is scattered or painted here.",
+  "land": "open-flat",
+  "clearColor": 10213702,
+  "ground": [
+    "grass",
+    "soil",
+    "turf",
+    "gravel",
+    "worn"
+  ],
+  "caves": [
+    {
+      "anchor": [
+        35,
+        4
+      ],
+      "mouthRow": 11
+    },
+    {
+      "anchor": [
+        79,
+        59
+      ],
+      "mouthRow": 66
+    },
+    {
+      "anchor": [
+        79,
+        156
+      ],
+      "mouthRow": 163
+    }
+  ],
+  "paint": [],
+  "rules": [],
+  "liquid": {
+    "clear": {
+      "deep": 2063556,
+      "shallow": 5817564,
+      "light": 12907250,
+      "foam": 16056315
+    }
+  }
+}

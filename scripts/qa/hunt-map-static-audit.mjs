@@ -100,7 +100,7 @@ for (const [key, map] of Object.entries(MAPS)) {
       fbInfo = b ? { bytes: b.length, ...webpSize(b), shaOk: sha(b) === fb.frames[0].sha256 } : { missing: fp };
       if (!b || sha(b) !== fb.frames[0].sha256) r.problems.push('FALLBACK_BAD ' + fid);
       else if (fbInfo.w !== map.worldSize) r.problems.push(`FALLBACK_SIZE ${fid} ${fbInfo.w}`);
-    } else if (key !== 'hm01') r.problems.push('FALLBACK_MISSING ' + fid);
+    } else r.problems.push('FALLBACK_MISSING ' + fid);
     if (!e) r.problems.push('CATALOG_MISSING ' + fid);
     else if (e.width * 16 !== map.worldSize) r.problems.push(`CATALOG_SIZE ${fid} ${e.width}`);
     r.fields[fid] = { tiles: e ? `${e.width}x${e.height}` : null, fallback: fbInfo };

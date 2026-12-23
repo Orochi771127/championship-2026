@@ -1,4 +1,5 @@
 import {abortable} from './lifecycle.mjs';
+import {fetchVerified} from '../../verifiedFetch.js';
 import {ownDracoLifecycle} from './dracoLifecycle.mjs';
 import {actorWorldBounds} from './actorBounds.mjs';
 import {createMapProjection} from './projection.mjs';
@@ -41,13 +42,11 @@ export function validateExternalManifest(manifest,fieldId){
 }
 export async function verifiedExternalBytes(asset,baseUrl,signal,{fetcher=fetch,digest=crypto.subtle}={}){
   validateIdentity(asset);signal?.throwIfAborted();
-  const response=await abortable(fetcher(new URL(asset.file,baseUrl),{signal}),signal);
+  // A file that does not match is asked for once more past the browser's copy (verifiedFetch.js).
+  const {response,body:bytes,hash}=await abortable(fetchVerified(options=>fetcher(new URL(asset.file,baseUrl),{signal,...options}),asset.sha256,{as:'arrayBuffer',signal,subtle:digest}),signal);
   if(!response.ok)throw new Error('HUNT_THREE_ASSET_FETCH_FAILED:'+asset.file);
-  const bytes=await abortable(response.arrayBuffer(),signal);
   if(bytes.byteLength!==asset.bytes)throw new Error('HUNT_THREE_ASSET_BYTE_MISMATCH:'+asset.file);
-  const hash=await abortable(digest.digest('SHA-256',bytes),signal);
-  if(Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')!==asset.sha256)
-    throw new Error('HUNT_THREE_ASSET_HASH_MISMATCH:'+asset.file);
+  if(hash!==asset.sha256)throw new Error('HUNT_THREE_ASSET_HASH_MISMATCH:'+asset.file);
   return bytes;
 }
 export function validateGeometryOnlyGlb(bytes,manifest){
@@ -146,8 +145,10 @@ export async function loadExternalMapAssets({THREE,GLTFLoader,DRACOLoader,dracoD
       stats.gpuTextureBytes+=bitmap.width*bitmap.height*(!colour&&compactMasks?1:4);
       return texture;
     };
-    const colours=[],masks=[],maskByFile=new Map();
-    for(const frame of field.frames){
+    // A map with a lake shows its first picture only: the lake itself flows now (liquidFlow.mjs), so the second
+    // painted phase would be 33 MB on the GPU for a few pixels of shore.
+    const flowing=manifest.glb.meshes.some(m=>m.category==='water'),colours=[],masks=[],maskByFile=new Map();
+    for(const frame of flowing?field.frames.slice(0,1):field.frames){
       colours.push(await decode(frame,true));
       if(!maskByFile.has(frame.mask.file))maskByFile.set(frame.mask.file,await decode(frame.mask,false));
       masks.push(maskByFile.get(frame.mask.file));
@@ -170,7 +171,8 @@ export async function loadExternalMapAssets({THREE,GLTFLoader,DRACOLoader,dracoD
       }
       stats.maskFormat='RGBA8';return maskTextures;
     };
-    const materialOwners=[ground,foreground];
+    const water=flowing?new THREE.MeshBasicMaterial({map:colours[0]}):null;if(water)water.name=`${manifest.map}-water`;
+    const materialOwners=water?[ground,foreground,water]:[ground,foreground];
     try{
       let count=0;
       gltf.scene.traverse(mesh=>{
@@ -179,7 +181,7 @@ export async function loadExternalMapAssets({THREE,GLTFLoader,DRACOLoader,dracoD
         const record=manifest.glb.meshes.find(m=>m.node===mesh.name&&m.category===category);
         if(!record)throw new Error('HUNT_THREE_MESH_CONTRACT');
         for(const old of [].concat(mesh.material??[]))disposer.once(old);
-        mesh.material=category.startsWith('foreground')?foreground:ground;mesh.frustumCulled=true;
+        mesh.material=category.startsWith('foreground')?foreground:category==='water'?water:ground;mesh.frustumCulled=true;
       });
       if(count!==manifest.glb.meshes.length)throw new Error('HUNT_THREE_MESH_CONTRACT');
     }catch(error){for(const m of materialOwners)disposer.once(m);throw error;}
@@ -196,7 +198,7 @@ export async function loadExternalMapAssets({THREE,GLTFLoader,DRACOLoader,dracoD
       return decoded.size;
     };
     return {gltf,textures,materialOwners,field,stats,resolveSupport,releaseDecodedFrames,maskTextures,useRgbaMasks,
-      selectPhase(index){if(!Number.isInteger(index)||!colours[index])throw new Error('HUNT_THREE_NATIVE_PHASE_OUT_OF_RANGE');ground.map=colours[index];foreground.map=colours[index];foreground.alphaMap=masks[index];}};
+      selectPhase(phase){if(!Number.isInteger(phase)||!field.frames[phase])throw new Error('HUNT_THREE_NATIVE_PHASE_OUT_OF_RANGE');const index=Math.min(phase,colours.length-1);ground.map=colours[index];foreground.map=colours[index];foreground.alphaMap=masks[index];}};
   }catch(error){disposer.gltf(gltf);for(const t of textures)disposer.texture(t);throw error;}
   finally{draco?.dispose();}
 }

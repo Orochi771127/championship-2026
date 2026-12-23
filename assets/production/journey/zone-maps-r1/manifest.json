@@ -15,11 +15,11 @@
       "src": "assets/production/journey/zone-maps-r1/zone1.webp",
       "width": 600,
       "height": 900,
-      "sha256": "5b9e6bf761f64c2ecd6f9242d498b073b1660381cf74c85ceaf7385cc1445ed5",
-      "bytes": 55160,
+      "sha256": "f698abbd90216e382a61e74c938d17516348f45b679c73cc8f95cf9372cb705e",
+      "bytes": 119102,
       "source": {
         "src": "assets/production/hunt/three-fallback-20261023/hm04-day.webp",
-        "sha256": "e906bf3ab728de0e4418fde50ddc3913bfeeb468ee796a80f60d9b47c5230568",
+        "sha256": "8e3b3b8e481f3eaf7679c5d40278512221a08ceb920a85f0dd82f8a6db5d68c1",
         "crop": {
           "x": 480,
           "y": 0,
@@ -34,11 +34,11 @@
       "src": "assets/production/journey/zone-maps-r1/zone2.webp",
       "width": 600,
       "height": 900,
-      "sha256": "7f08008c61b92ac6d54d186c9303d04167f88f944c293633511f8b4026c670d9",
-      "bytes": 30540,
+      "sha256": "dd05b49fe11ea163c7d0cf47a2d16aea5d110f27410cc1121be86c37e0248761",
+      "bytes": 86098,
       "source": {
         "src": "assets/production/hunt/three-fallback-20261023/hm06-day.webp",
-        "sha256": "dddb73b6fb35c160320f50cc02a0011c090f6ac20e6bc604fed1db6d700d6b75",
+        "sha256": "5bfb5179e2fb8df97e92a18279a02f17d38f2bea97dfc727206cee0af3d2177c",
         "crop": {
           "x": 0,
           "y": 480,
@@ -53,11 +53,11 @@
       "src": "assets/production/journey/zone-maps-r1/zone3.webp",
       "width": 600,
       "height": 900,
-      "sha256": "3b7da228aff011cd2eefb0b318902a3ab71fab0367df1c4be668beec6d9f56a9",
-      "bytes": 83574,
+      "sha256": "6bcdd7c0e82fbf04529722d55a5a9ce7baa303e1bab1930422c6ba1c6b6f50c8",
+      "bytes": 103166,
       "source": {
         "src": "assets/production/hunt/three-fallback-20261023/hm15-day.webp",
-        "sha256": "a7f0985eed2141cc8d4b62d547649ffb3fa14fd11263ff27bcdce5978f52121e",
+        "sha256": "4850e963cce0bbdc378919d0faff3ed9ab387cfafdbfecca3c361ad6f030aa5f",
         "crop": {
           "x": 720,
           "y": 0,
@@ -72,11 +72,11 @@
       "src": "assets/production/journey/zone-maps-r1/zone4.webp",
       "width": 600,
       "height": 900,
-      "sha256": "d485fab4f30f07447e054318d81792fba8acd41d8ca0ec47556f2b387f91cb05",
-      "bytes": 38648,
+      "sha256": "b4beb48d3402bcceb2044d43f34c948b0d22ecf3cf8c1b2aa6722b6514196fb8",
+      "bytes": 88664,
       "source": {
         "src": "assets/production/hunt/three-fallback-20261023/hm13-day.webp",
-        "sha256": "5af493ad64f6c26df811498dd9b6e3d44184a332d297d35122149d24c0b4aaaf",
+        "sha256": "61146aecd3c15b4d436f1cbfc566b7a29cef7c57b8bbcd174e10160ccbcf352b",
         "crop": {
           "x": 0,
           "y": 0,
@@ -91,11 +91,11 @@
       "src": "assets/production/journey/zone-maps-r1/zone5.webp",
       "width": 600,
       "height": 900,
-      "sha256": "4acd17a26352d47d31c59bb943914e2cedde004a37d0d74b7d82c2a6624fd861",
-      "bytes": 39358,
+      "sha256": "e0a2daa1de872f6dce000fbcc6062a37f401efc51744dac15dfdb75c658879f5",
+      "bytes": 104588,
       "source": {
         "src": "assets/production/hunt/three-fallback-20261023/hm17-day.webp",
-        "sha256": "7d9fdacac204115f841d3ca7ae9703d9920c86a3353f8b696a893c0963dc6ef8",
+        "sha256": "b0aa61f03ddc34b3a2406a9a573dd564d6e5ff44a07d21b72af581418b9e55ab",
         "crop": {
           "x": 0,
           "y": 0,
@@ -110,11 +110,11 @@
       "src": "assets/production/journey/zone-maps-r1/zone6.webp",
       "width": 600,
       "height": 900,
-      "sha256": "178072152fa735fbaece3d321a184172e173747ec4f2d4d8a65c518f0acb0504",
-      "bytes": 31780,
+      "sha256": "e73990d15aef9e6b659e824710d4addee54923594b8d9433c86c6b905abaff5a",
+      "bytes": 73204,
       "source": {
         "src": "assets/production/hunt/three-fallback-20261023/hm14-day.webp",
-        "sha256": "7fd73d53841e0576f3bd9eb4c2f9a97b0fdffd3f1a74c0f8bcffc8130bf9e14a",
+        "sha256": "bcc6178c303e66ed8386ffb18b97afe4fe244d95bd570e88acc7c67fca582a99",
         "crop": {
           "x": 480,
           "y": 0,

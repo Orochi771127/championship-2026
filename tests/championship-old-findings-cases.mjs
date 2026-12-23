@@ -165,8 +165,8 @@ test('PR 336: what a trip brought home stays owed until the save took it', () =>
 test('PR 336: the bodies of a pack that came back do not pile up', () => {
   const scene = source('src/championship/worldMap/worldZoneScene.js');
   const body = scene.slice(scene.indexOf('  function retireView('), scene.indexOf('  function viewOf('));
-  const views = new Map(), forgotten = [];
-  const { retireGone } = new Function('views', 'spentUntil', 'art', `${body} return { retireGone };`)(views, new Map(), { forget: id => forgotten.push(id) });
+  const views = new Map(), forgotten = [], dried = [];
+  const { retireGone } = new Function('views', 'spentUntil', 'art', 'deepLook', `${body} return { retireGone };`)(views, new Map(), { forget: id => forgotten.push(id) }, { remove: id => dried.push(id) });
   const sprites = [], add = id => { const sprite = { destroyed: false, destroy() { this.destroyed = true; } }; sprites.push(sprite); views.set(id, { node: { characterSprite: sprite } }); };
   const state = { tamer: { id: 't' }, partner: { id: 'p' }, enemies: [] };
   add('t'); add('p');
@@ -178,6 +178,7 @@ test('PR 336: the bodies of a pack that came back do not pile up', () => {
   }
   assert.equal(sprites.filter(sprite => !sprite.destroyed).length, 6);
   assert.ok(views.has('t') && views.has('p') && forgotten.length === 49 * 4);
+  assert.deepEqual(dried, forgotten, 'the deep water forgets the same bodies');
   const drawn = scene.indexOf('retireGone(state);');
   assert.ok(drawn > 0 && drawn < scene.indexOf('viewOf(unit)', drawn), 'before the bodies are drawn');
   const dispose = scene.slice(scene.lastIndexOf('dispose() {'));

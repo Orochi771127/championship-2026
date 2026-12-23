@@ -16,7 +16,7 @@ export function releaseGeometryCopiesOnUpload(roots) {
   const geometries = new Set(), hooked = new Set();
   let pendingBytes = 0, releasedBytes = 0;
   const hook = (attribute) => {
-    if (!attribute?.isBufferAttribute || attribute.isInterleavedBufferAttribute || hooked.has(attribute) || !attribute.array) return;
+    if (!attribute?.isBufferAttribute || attribute.isInterleavedBufferAttribute || attribute.isInstancedBufferAttribute || hooked.has(attribute) || !attribute.array) return;
     hooked.add(attribute);
     pendingBytes += attribute.array.byteLength;
     const earlier = attribute.onUploadCallback;

@@ -51,38 +51,40 @@ async function loadDayField(extra = {}) {
   } finally { Object.assign(globalThis, previous); }
 }
 
-test('the day field of hm01 decodes three 2880 x 2880 images and frees each one only after its upload is proven', async () => {
+// 2026-12-23: the lake flows in its own material (liquidFlow.mjs), so the second painted phase is not loaded any more.
+test('the day field of hm01 decodes two 2880 x 2880 images and frees each one only after its upload is proven', async () => {
   const {assets, closed, bitmaps, meshes} = await loadDayField();
   const frame = 2880 * 2880 * 4;
-  assert.equal(assets.textures.length, 3, 'two colour frames and one shared coverage mask');
-  assert.equal(assets.stats.decodedTextureBytes, 3 * frame);
+  assert.equal(assets.textures.length, 2, 'one colour frame and its coverage mask');
+  assert.equal(assets.stats.decodedTextureBytes, 2 * frame);
   assert.equal(assets.stats.releasedDecodedBytes, 0);
   assert.ok(meshes.every(mesh => mesh.material), 'every mesh received a field material');
 
   // Nothing uploaded yet: every bitmap stays, so the first upload still has its pixels.
-  assert.equal(assets.releaseDecodedFrames(() => false), 3);
+  assert.equal(assets.releaseDecodedFrames(() => false), 2);
   assert.equal(closed.length, 0);
 
   // One texture uploaded: only its own bitmap goes.
   const [first] = assets.textures;
-  assert.equal(assets.releaseDecodedFrames(texture => texture === first), 2);
+  assert.equal(assets.releaseDecodedFrames(texture => texture === first), 1);
   assert.deepEqual(closed, [first.image]);
   assert.equal(assets.stats.releasedDecodedBytes, frame);
 
   // A truthy value that is not `true` is not proof.
-  assert.equal(assets.releaseDecodedFrames(() => 1), 2);
+  assert.equal(assets.releaseDecodedFrames(() => 1), 1);
   assert.equal(closed.length, 1);
 
   assert.equal(assets.releaseDecodedFrames(() => true), 0);
-  assert.equal(closed.length, 3);
+  assert.equal(closed.length, 2);
   assert.deepEqual(new Set(closed), new Set(bitmaps));
-  assert.equal(assets.stats.releasedDecodedBytes, 3 * frame, '95 MB of decoded frames returned');
+  assert.equal(assets.stats.releasedDecodedBytes, 2 * frame, '63 MB of decoded frames returned');
 
   // Asking again closes nothing twice, and the phase switch still works on the uploaded textures.
   assert.equal(assets.releaseDecodedFrames(() => true), 0);
-  assert.equal(closed.length, 3);
+  assert.equal(closed.length, 2);
   assets.selectPhase(1);
-  assert.equal(meshes.find(mesh => mesh.userData.webCategory === 'standable_ground').material.map, assets.textures[2]);
+  assert.equal(meshes.find(mesh => mesh.userData.webCategory === 'standable_ground').material.map, first, 'the 2D phases go on; the picture stays');
+  assert.equal(meshes.find(mesh => mesh.userData.webCategory === 'water').material.name, 'hm01-water', 'the name liquidFlow.mjs looks for');
   assert.throws(() => assets.selectPhase(2), /HUNT_THREE_NATIVE_PHASE_OUT_OF_RANGE/);
 });
 
@@ -90,14 +92,13 @@ test('the day field of hm01 decodes three 2880 x 2880 images and frees each one 
 test('the coverage mask goes to the GPU as one channel: 8.3 MB instead of 33.2 MB per mask', async () => {
   const frame = 2880 * 2880;
   const {assets, meshes} = await loadDayField({RedFormat: THREE.RedFormat, RGBAFormat: THREE.RGBAFormat, ShaderLib: THREE.ShaderLib});
-  const [colourA, mask, colourB] = assets.textures;
+  const [colour, mask] = assets.textures;
   assert.equal(assets.stats.maskFormat, 'R8');
   assert.equal(mask.format, THREE.RedFormat);
-  assert.equal(colourA.format, undefined, 'colour frames keep the default RGBA');
-  assert.equal(colourB.format, undefined);
-  assert.deepEqual(assets.maskTextures, [mask], 'day and second phase share one mask');
-  assert.equal(assets.stats.gpuTextureBytes, 2 * frame * 4 + frame, '74.6 MB, was 99.5 MB');
-  assert.equal(assets.stats.decodedTextureBytes, 3 * frame * 4, 'the decoded bitmaps are as before, and freed after upload');
+  assert.equal(colour.format, undefined, 'the colour frame keeps the default RGBA');
+  assert.deepEqual(assets.maskTextures, [mask]);
+  assert.equal(assets.stats.gpuTextureBytes, frame * 4 + frame, '41.5 MB, was 74.6 MB with the second phase');
+  assert.equal(assets.stats.decodedTextureBytes, 2 * frame * 4, 'the decoded bitmaps are as before, and freed after upload');
 
   // Three's alpha map reads green; R8 has none, so the foreground material reads red.
   const foreground = meshes.find(mesh => mesh.userData.webCategory.startsWith('foreground')).material;
@@ -119,7 +120,7 @@ test('the coverage mask goes to the GPU as one channel: 8.3 MB instead of 33.2 M
   assert.equal(disposed, 1);
   assert.equal(mask.version, before + 1, 'marked for a fresh upload');
   assert.equal(assets.stats.maskFormat, 'RGBA8');
-  assert.equal(assets.stats.gpuTextureBytes, 3 * frame * 4);
+  assert.equal(assets.stats.gpuTextureBytes, 2 * frame * 4);
   assert.deepEqual(assets.useRgbaMasks(), [], 'asking twice changes nothing');
 });
 
@@ -128,7 +129,7 @@ test('a Three build without the expected shader text keeps the RGBA mask and the
   assert.equal(assets.stats.maskFormat, 'RGBA8');
   assert.equal(assets.textures[1].format, undefined);
   assert.equal(meshes.find(mesh => mesh.userData.webCategory.startsWith('foreground')).material.onBeforeCompile, undefined);
-  assert.equal(assets.stats.gpuTextureBytes, 3 * 2880 * 2880 * 4);
+  assert.equal(assets.stats.gpuTextureBytes, 2 * 2880 * 2880 * 4);
   assert.deepEqual(assets.useRgbaMasks(), []);
 });
 

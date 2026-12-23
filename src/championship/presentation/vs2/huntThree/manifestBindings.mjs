@@ -12,11 +12,11 @@ import {isOriginalRuntimeLocation} from '../../originalRuntimeLocation.js';
 // HM02-HM06 (2026-11-26): same geometry, Draco-compressed at file level (folders v*d); 14.8 MB -> 5.2 MB of GLB.
 export const MAPS=Object.freeze({
   "hm01": {
-    "directory": "assets/production/hunt/hm01-three-r1-20261022/",
+    "directory": "assets/production/hunt/hm01-three-v9-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "40ec0aed8ef8e58fb748075a9a3d7655deffb466f8167e3501fc5cacfece8c5f",
-      "bytes": 3873
+      "sha256": "f8e53641e70299345aeb122eedf7b60c7fc7c9589a2ed5b6a004bc2edc9a4225",
+      "bytes": 1828
     },
     "fields": [
       "field_hm01_01",
@@ -26,11 +26,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm08": {
-    "directory": "assets/production/hunt/hm08-three-r2-20261126/",
+    "directory": "assets/production/hunt/hm08-three-v9-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "9b4772908ecff5f7d2ffd46bc6ba12a59dc1cf396d1067e6bc18dc4df6dcd0de",
-      "bytes": 2873
+      "sha256": "dc1297f5c18f058de5dbc9ccb9ba07af4ce387ca25744264500a99e572e8daef",
+      "bytes": 1850
     },
     "fields": [
       "field_hm08_01",
@@ -40,11 +40,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm02": {
-    "directory": "assets/production/hunt/hm02-three-v5d-20261126/",
+    "directory": "assets/production/hunt/hm02-three-v6-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "68e5a2a99739567a3468ee3138e4d80c4bb32293641c01443dcf3bd483e249a3",
-      "bytes": 1041
+      "sha256": "f054a2d932b9e47f4951bf38f563b4993fed2ed37e1bf98f170d6e34057ea52e",
+      "bytes": 1581
     },
     "fields": [
       "field_hm02_01",
@@ -54,11 +54,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm03": {
-    "directory": "assets/production/hunt/hm03-three-v6d-20261126/",
+    "directory": "assets/production/hunt/hm03-three-v7-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "89dee26cff260af9c9ec7c6a6e49d94a9ff34bc3201d6d468486265589ec463d",
-      "bytes": 732
+      "sha256": "c04c7a5d0342224aad80e120feae5ed59db8d837eda267716b252d0f8a64dc51",
+      "bytes": 1610
     },
     "fields": [
       "field_hm03_01",
@@ -68,11 +68,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm04": {
-    "directory": "assets/production/hunt/hm04-three-v5d-20261126/",
+    "directory": "assets/production/hunt/hm04-three-v6-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "08d5256e8add8cc81ad4fd67de11743f505afeb14fc27d99f5ef5a6141235da7",
-      "bytes": 728
+      "sha256": "5f42d82228ca4ca466b81868b2235be8e8196bfb6751ec29bba78b5d6d6d7146",
+      "bytes": 1493
     },
     "fields": [
       "field_hm04_01",
@@ -82,11 +82,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm05": {
-    "directory": "assets/production/hunt/hm05-three-v7d-20261126/",
+    "directory": "assets/production/hunt/hm05-three-v8-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "d3d368baf3e11029e90fd312cef3fcbca460a0aa938eece531dd9ea42d3f0225",
-      "bytes": 720
+      "sha256": "0950c2b6f2713d77f744903873f7c45c56ecc2b32871c4e79ece06d995629d7b",
+      "bytes": 1556
     },
     "fields": [
       "field_hm05_01",
@@ -96,11 +96,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm06": {
-    "directory": "assets/production/hunt/hm06-three-v4d-20261126/",
+    "directory": "assets/production/hunt/hm06-three-v5-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "228c1a37309b65e58447383176d02b54becdbcc949a2a310bca15310a7826bec",
-      "bytes": 718
+      "sha256": "68aaefc5994be6f7377cbca6166fe609bab634234044a2fcac6314061ebe69d2",
+      "bytes": 1689
     },
     "fields": [
       "field_hm06_01",
@@ -110,11 +110,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm09": {
-    "directory": "assets/production/hunt/hm09-three-v7-20261023/",
+    "directory": "assets/production/hunt/hm09-three-v8-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "90c8dfe6c0ff63abd53feb1dc07bc47c7969fb8e9a653704ef180fb261e7b99c",
-      "bytes": 405
+      "sha256": "361f16c72cb6672c8e83853e222b1a26a85f3785d7a8a3e0ce1e794ea2a33b28",
+      "bytes": 1482
     },
     "fields": [
       "field_hm09_01"
@@ -123,11 +123,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm16": {
-    "directory": "assets/production/hunt/hm16-three-v8-20261126/",
+    "directory": "assets/production/hunt/hm16-three-v9-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "3c962bd581093f490872674e5ae4a73a89ddf23f7d63776c6b4851d3b388ae44",
-      "bytes": 776
+      "sha256": "bf7bddc25ba293e37cc613d09f63d4155adb76b49b3c31257817a32c7b420562",
+      "bytes": 1592
     },
     "fields": [
       "field_hm16_01",
@@ -137,11 +137,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm18": {
-    "directory": "assets/production/hunt/hm18-three-v5-20261126/",
+    "directory": "assets/production/hunt/hm18-three-v6-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "71ae44e5288da548aa8e3b99f784e63250bf3c59ee5d834e537935b165d8ff28",
-      "bytes": 771
+      "sha256": "2f7d274d9157049befc34a9674896ca649587a149d31bf28477627eb351bd180",
+      "bytes": 1738
     },
     "fields": [
       "field_hm18_01",
@@ -151,11 +151,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm15": {
-    "directory": "assets/production/hunt/hm15-three-v7-20261126/",
+    "directory": "assets/production/hunt/hm15-three-v8-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "4ae67ffbcac2b6041636eadeaf5ba046a2ae2b350d5efad0c1b724a6a598d49e",
-      "bytes": 998
+      "sha256": "fa13e3df6ee6c3ff0119397c2c39f47edf760ec245b0f28d3f881d7c2aa73885",
+      "bytes": 2105
     },
     "fields": [
       "field_hm15_01",
@@ -165,11 +165,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm17": {
-    "directory": "assets/production/hunt/hm17-three-v6-20261126/",
+    "directory": "assets/production/hunt/hm17-three-v7-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "e11fbd0aa4169f06d458924fda8b224810ca60e1aa53f40b9b3a35d17fd8c29d",
-      "bytes": 776
+      "sha256": "057106651983b860b0a81235506c6b4ae0e26886fbc909af9d35dfff3d00d26a",
+      "bytes": 1943
     },
     "fields": [
       "field_hm17_01",
@@ -179,11 +179,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm10": {
-    "directory": "assets/production/hunt/hm10-three-c3-20261126/",
+    "directory": "assets/production/hunt/hm10-three-v9-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "276f6be660a0d7e0bfba96ae0b05bff3ea5ec7c41f33c55c958332e0afe4add6",
-      "bytes": 413
+      "sha256": "d71edf2a1ace7ba526b9eaf06a523da2298a8a8ad4a93f553346d9022f5a4c27",
+      "bytes": 2051
     },
     "fields": [
       "field_hm10_01"
@@ -192,11 +192,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm11": {
-    "directory": "assets/production/hunt/hm11-three-c2-20261125/",
+    "directory": "assets/production/hunt/hm11-three-v9-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "0633c1b973a5c507948ddb6665d52c76df69602c4a917043763243c2bb39ae34",
-      "bytes": 413
+      "sha256": "63826e7b1cff618a9b4c99cbba2eecbba46c225d324767cec664b61ea99b6ecc",
+      "bytes": 1329
     },
     "fields": [
       "field_hm11_01"
@@ -205,11 +205,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm13": {
-    "directory": "assets/production/hunt/hm13-three-c3-20261126/",
+    "directory": "assets/production/hunt/hm13-three-v9-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "1879a9ce1f7b3fd399e5e3d1c63d63d997c6c606c4ddeaf5d827847f7e0f9440",
-      "bytes": 429
+      "sha256": "be2f8129bd64c0bd395f939699c1ae5dcb4c314928aae9fea6b975a8cf807f4d",
+      "bytes": 1586
     },
     "fields": [
       "field_hm13_01",
@@ -219,11 +219,11 @@ export const MAPS=Object.freeze({
     "appearanceApproved": true
   },
   "hm14": {
-    "directory": "assets/production/hunt/hm14-three-c4-20261126/",
+    "directory": "assets/production/hunt/hm14-three-v9-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "baa18f6506b7c146e9bd66a6fa912e18fb70c6950c295d82c4447e0d3f3e8642",
-      "bytes": 771
+      "sha256": "ef217c140927b33713ef12d21168bf0bc8664c6fc9909c050e27e0d8444e926c",
+      "bytes": 1745
     },
     "fields": [
       "field_hm14_01",

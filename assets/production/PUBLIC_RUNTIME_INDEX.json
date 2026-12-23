@@ -32,11 +32,6 @@
       "sha256": "9322a31abaa844e060c73fe9530426fb15f72c6ce45537c8eaa677248a280fa3"
     },
     {
-      "id": "art:public:map:hunt-hm01x2:v1",
-      "src": "assets/production/public-runtime/hunt-hm01x2.map.v1.json",
-      "sha256": "e97742da6252377a2e0df15c8457d55e61c55bc9171aab96f43aa3f65f0a61d2"
-    },
-    {
       "id": "art:public:map:hunt-night:v1",
       "src": "assets/production/public-runtime/hunt-night.map.v1.json",
       "sha256": "6b0b5304039044a17a9817ea0675715fb158729e1bf05224be74658999ca882b"
@@ -44,7 +39,7 @@
     {
       "id": "art:public:map:hunt-three-fallback:v1",
       "src": "assets/production/public-runtime/hunt-three-fallback.map.v1.json",
-      "sha256": "93074035a30104dff8bd8b75023fd96310fbb96e2c526b4e4ed5e27ef0a7bee1"
+      "sha256": "740719e0c3fd47b0522dfcb01997994a87dccdce62e2745b0564df192aff9cd5"
     },
     {
       "id": "art:public:metadata:arena-harbor:v1",
@@ -65,11 +60,6 @@
       "id": "art:public:metadata:battle-original:v1",
       "src": "assets/production/public-runtime/metadata/battle-original.v1.json",
       "sha256": "58eb2d588c0299c260f5655f6b937541ad95d06892a16dbfb596f5a632b8b899"
-    },
-    {
-      "id": "art:public:metadata:hunt-pieces-0370ad9efa4eac35:v1",
-      "src": "assets/production/public-runtime/metadata/hunt-pieces-0370ad9efa4eac35.v1.json",
-      "sha256": "e0ece76d10b4af4fb256dc8740a9de6606c420a97142e0861d72170ec60c25e9"
     },
     {
       "id": "art:public:metadata:hunt-pieces-1026f2478622db83:v1",
@@ -170,11 +160,6 @@
       "id": "art:public:metadata:hunt-pieces-df7808e9fb563a28:v1",
       "src": "assets/production/public-runtime/metadata/hunt-pieces-df7808e9fb563a28.v1.json",
       "sha256": "cfd3296c9833129c9a7cb499b404f638603db506860d0cb9e1d3334d46a52ff1"
-    },
-    {
-      "id": "art:public:metadata:hunt-pieces-e3712e583a18e9c4:v1",
-      "src": "assets/production/public-runtime/metadata/hunt-pieces-e3712e583a18e9c4.v1.json",
-      "sha256": "e0ece76d10b4af4fb256dc8740a9de6606c420a97142e0861d72170ec60c25e9"
     },
     {
       "id": "art:public:metadata:hunt-pieces-e9c1f41b8af50c56:v1",

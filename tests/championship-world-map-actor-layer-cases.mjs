@@ -8,7 +8,7 @@ import { createWorldActorLayer } from '../src/championship/presentation/vs2/hunt
 import { createMapProjection } from '../src/championship/presentation/vs2/huntThree/projection.mjs';
 
 const source = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-const manifest = JSON.parse(source('assets/production/hunt/hm16-three-v8-20261126/manifest.json'));
+const manifest = JSON.parse(source('assets/production/hunt/hm16-three-v9-20261223/manifest.json'));
 const map = createMapProjection(manifest.projection);
 
 // The shadow blob is drawn on a 2D canvas; Node has none, and the layer never reads it back.

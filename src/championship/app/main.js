@@ -389,8 +389,6 @@ const LICENSED_BATTLE_ART_MANIFEST_URL = isOriginalRuntimeLocation()
 // ones on the approved public playtest URL; loopback keeps the review switches.
 const MAP_POLISH_PUBLIC = isApprovedOriginalPublicLocation();
 const HUNT_EXPANSION_REVIEW = LOCAL_MAP_REVIEW.get("huntReview") === "hm01x2-20261019" || MAP_POLISH_PUBLIC;
-const HUNT_EXPANSION_REVIEW_MANIFEST_URL = !HUNT_EXPANSION_REVIEW ? null
-  : MAP_POLISH_PUBLIC ? publicMapManifestPath('hunt-hm01x2') : "assets/production/hunt/hm01x2-review-20261019/manifest.json";
 // Review-only modules (arena hazards) stay outside the approved public bundle.
 // Resolve from this source module so the existing loopback-only gate can load them.
 const importLocalReviewModule = (relative, options) => import(new URL(relative, import.meta.url).href, options);
@@ -1211,8 +1209,8 @@ async function loadOptionalHuntFieldArt(stage, { signal = null, onProgress = nul
     let manifest = null;
     let field = null;
     const authoredFallback = huntThreeProductionRequest(globalThis.location,wanted)?.key;
-    const authoredUrls = authoredFallback && authoredFallback !== 'hm01' ? [publicMapManifestPath('hunt-three-fallback')] : [];
-    for (const url of [...authoredUrls, ...(["localhost", "127.0.0.1", "[::1]", "::1"].includes(globalThis.location?.hostname) ? [HUNT_EXPANSION_REVIEW_MANIFEST_URL, HUNT_FACTORY_REVIEW_MANIFEST_URL, HUNT_DAY_NIGHT_REVIEW_MANIFEST_URL, HUNT_DAY_REVIEW_MANIFEST_URL, finalHuntArtManifestUrl(wanted, app.getHuntRuntime()?.world.nativeHuntIndex), ORIGINAL_HUNT_ART_MANIFEST_URL, LICENSED_HUNT_ART_MANIFEST_URL].filter(Boolean) : (isApprovedOriginalPublicLocation()?[HUNT_EXPANSION_REVIEW_MANIFEST_URL,finalHuntArtManifestUrl(wanted, app.getHuntRuntime()?.world.nativeHuntIndex)].filter(Boolean):[LICENSED_HUNT_ART_MANIFEST_URL]).filter(Boolean))]) {
+    const authoredUrls = authoredFallback ? [publicMapManifestPath('hunt-three-fallback')] : [];
+    for (const url of [...authoredUrls, ...(["localhost", "127.0.0.1", "[::1]", "::1"].includes(globalThis.location?.hostname) ? [HUNT_FACTORY_REVIEW_MANIFEST_URL, HUNT_DAY_NIGHT_REVIEW_MANIFEST_URL, HUNT_DAY_REVIEW_MANIFEST_URL, finalHuntArtManifestUrl(wanted, app.getHuntRuntime()?.world.nativeHuntIndex), ORIGINAL_HUNT_ART_MANIFEST_URL, LICENSED_HUNT_ART_MANIFEST_URL].filter(Boolean) : (isApprovedOriginalPublicLocation()?[finalHuntArtManifestUrl(wanted, app.getHuntRuntime()?.world.nativeHuntIndex)].filter(Boolean):[LICENSED_HUNT_ART_MANIFEST_URL]).filter(Boolean))]) {
       const response = await fetchRuntimeMapResponse(url, globalThis.location.href, { signal });
       if (!response.ok) {
         if (url !== LICENSED_HUNT_ART_MANIFEST_URL) continue;

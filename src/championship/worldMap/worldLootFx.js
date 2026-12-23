@@ -3,8 +3,8 @@
 //
 // Presentation only, in the zone's world layer, in world px. The battle owns what is in a chest,
 // what a kill pays and what lies on the ground; this module turns its events and state into motion:
-//   - a chest breathes and glints while it waits, rattles while the tamer opens it, then throws its
-//     lid back, shines a beam and sprays its coins and items out in arcs (the loot spray);
+//   - a chest (a model, worldEventModels.mjs, which moves its lid) glints while it waits, shines a beam once
+//     it is open and sprays its coins and items out in arcs (the loot spray);
 //   - every coin spins, bounces twice, rests a moment, then is drawn into the tamer and counted;
 //   - dropped items (batch 2's state.drops) pop in, bob under a beam in their rarity colour, and
 //     fly to the tamer when picked up.
@@ -14,7 +14,6 @@
 
 const GRAVITY = 900;            // world px / s² on the height axis
 const COIN_CAP = 140;
-const CHEST_SCALE = 1.6;   // a chest reads at a glance on a phone
 const COIN_SCALE = 1.35;
 const RARITY = Object.freeze({ COMMON: 0xd9e2ea, RARE: 0x4d7cff, EPIC: 0xa259ff, LEGEND: 0xffd23f });
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -32,12 +31,6 @@ function makeTextures(PIXI, renderer, ink, coinTexture = null) {
   // replaces (worldCoinMark.js); that disc (gold, ink rim, a bright notch) is still drawn when the picture did
   // not load. It spins by squeezing its width. A lent picture is not this zone's to destroy.
   const coin = coinTexture ?? bake(g => g.circle(7, 7, 6).fill(0xffd23f).stroke({ color: ink, width: 2 }).rect(5, 4, 2, 6).fill(0xfff6c2), 14, 14);
-  // A chest body and its lid, drawn to sit on a hinge at the lid's back edge.
-  const body = bake(g => {
-    g.roundRect(1, 1, 24, 15, 3).fill(0xb86a2c).stroke({ color: ink, width: 2 });
-    g.rect(1, 6, 24, 3).fill(0xffd23f).rect(11, 4, 4, 7).fill(0xfff2b0).stroke({ color: ink, width: 1.5 });
-  }, 26, 17);
-  const lid = bake(g => g.roundRect(1, 1, 24, 9, 4).fill(0xd8843a).stroke({ color: ink, width: 2 }).rect(1, 6, 24, 2).fill(0xffd23f), 26, 11);
   // A gem for items: white so a tint gives its rarity colour.
   const gem = bake(g => g.poly([7, 1, 13, 7, 7, 13, 1, 7]).fill(0xffffff).stroke({ color: ink, width: 2 }).poly([7, 3, 10, 7, 7, 7]).fill(0xffffff), 14, 14);
   // A four-point sparkle.
@@ -48,7 +41,7 @@ function makeTextures(PIXI, renderer, ink, coinTexture = null) {
   fade.addColorStop(0, 'rgba(255,255,255,0)'); fade.addColorStop(0.5, 'rgba(255,255,255,.55)'); fade.addColorStop(1, 'rgba(255,255,255,.9)');
   ctx.fillStyle = fade; ctx.fillRect(4, 0, 8, 64);
   const beam = PIXI.Texture.from(canvas);
-  return { coin, body, lid, gem, star, beam, list: [coin, body, lid, gem, star, beam].filter(texture => texture !== coinTexture) };
+  return { coin, gem, star, beam, list: [coin, gem, star, beam].filter(texture => texture !== coinTexture) };
 }
 
 /**
@@ -92,39 +85,22 @@ export function createWorldLootFx({ PIXI, renderer, layer, battle, liftAt, visib
   function chestView(chest) {
     let view = chests.get(chest.id);
     if (view) return view;
-    const holder = new PIXI.Container(), shadow = new PIXI.Graphics().ellipse(0, 0, 15, 5).fill({ color: 0x02070a, alpha: 0.35 });
-    const body = new PIXI.Sprite(tex.body), lid = new PIXI.Sprite(tex.lid), beam = new PIXI.Sprite(tex.beam);
-    body.anchor.set(0.5, 1); lid.anchor.set(0.5, 1); lid.position.set(0, -13);
-    beam.anchor.set(0.5, 1); beam.scale.set(3, 2.2); beam.blendMode = 'add'; beam.tint = 0xffe680; beam.alpha = 0;
-    holder.addChild(shadow, beam, body, lid);
-    holder.scale.set(CHEST_SCALE);
-    root.addChildAt(holder, 0);
-    view = { holder, body, lid, beam, openedAt: chest.opened ? -10 : null, glintAt: Math.random() * 2.5, phase: Math.random() * 6 };
+    const beam = new PIXI.Sprite(tex.beam);
+    beam.anchor.set(0.5, 1); beam.scale.set(4.4, 3.4); beam.blendMode = 'add'; beam.tint = 0xffe680; beam.alpha = 0; beam.visible = false;
+    root.addChildAt(beam, 0);
+    view = { beam, openedAt: chest.opened ? -10 : null, glintAt: Math.random() * 2.5 };
     chests.set(chest.id, view);
     return view;
   }
   function drawChest(chest) {
     const view = chestView(chest), lift = liftAt(chest.x, chest.y);
-    view.holder.visible = seen(chest.x, chest.y);
-    if (!view.holder.visible) return;
-    view.holder.position.set(chest.x, chest.y - lift);
     if (view.openedAt === null && chest.opened) view.openedAt = time;
-    if (view.openedAt !== null) {
-      // The lid flies back with an overshoot, the beam flares then fades, the chest settles.
-      const t = clamp((time - view.openedAt) / 0.35, 0, 1), age = time - view.openedAt;
-      view.lid.rotation = -1.9 * easeOutBack(t); view.lid.position.set(-4 * t, -13 - 4 * t);
-      view.body.scale.set(1 + 0.25 * Math.max(0, 1 - age * 6), 1 - 0.2 * Math.max(0, 1 - age * 6));
-      view.beam.alpha = age < 0.15 ? age / 0.15 : Math.max(0, 1 - (age - 0.15) / 0.9);
-      view.holder.alpha = age > 4 ? 0.7 : 1;
-      return;
-    }
-    // Waiting: it breathes and glints; while the tamer opens it, it rattles harder and the lid lifts.
-    const progress = chest.progress ?? 0, breathe = reducedMotion ? 0 : Math.sin(time * 2.4 + view.phase);
-    view.body.scale.set(1 + 0.03 * breathe, 1 - 0.03 * breathe);
-    view.holder.rotation = progress > 0 && !reducedMotion ? Math.sin(time * 42) * 0.07 * progress : 0;
-    view.lid.rotation = -0.25 * progress; view.lid.position.set(0, -13 - 3 * progress);
-    view.beam.alpha = 0.25 * progress;
-    if (time >= view.glintAt) { view.glintAt = time + 2.2 + Math.random() * 1.6; sparkle(chest.x + 12 - Math.random() * 24, chest.y - lift - 28, 0xfff2b0, 0.55, 1.1); }
+    const inSight = seen(chest.x, chest.y), age = view.openedAt === null ? null : time - view.openedAt;
+    // The beam flares as the lid flies back, then fades; before that it grows while the tamer works on the lock.
+    view.beam.alpha = !inSight ? 0 : age === null ? 0.25 * (chest.progress ?? 0) : age < 0.15 ? age / 0.15 : Math.max(0, 1 - (age - 0.15) / 0.9);
+    view.beam.visible = view.beam.alpha > 0;
+    if (view.beam.visible) view.beam.position.set(chest.x, chest.y - lift - 4);
+    if (inSight && age === null && time >= view.glintAt) { view.glintAt = time + 2.2 + Math.random() * 1.6; sparkle(chest.x + 14 - Math.random() * 28, chest.y - lift - 20, 0xfff2b0, 0.55, 1.1); }
   }
 
   // ---- Dropped items on the ground (batch 2's state.drops) --------------------------------------
