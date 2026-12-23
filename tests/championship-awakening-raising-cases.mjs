@@ -19,7 +19,7 @@ import {createNativeRaisingStarter} from '../src/championship/raising/nativeRais
 import {restoreChannelRng} from '../src/championship/battle/battleRngChannel.js';
 import {relayKit} from '../src/championship/modes/dataArena/dataArenaRelay.js';
 import {createDataArenaSimulation} from '../src/championship/modes/dataArena/dataArenaSimulation.js';
-import {createBattleBurst,BATTLE_BURST_V1,BATTLE_BURST_FRAMES,BATTLE_BURST_WRAP_FRAMES,BATTLE_BURST_CHAIN_FRAMES,
+import {createBattleBurst,BATTLE_BURST_V1,BATTLE_BURST_FRAMES,battleBurstHoldFrames,
   BATTLE_BURST_WEAK_FRAMES} from '../src/championship/battle/battleBurst.js';
 
 const read = p => JSON.parse(readFileSync(p, 'utf8'));
@@ -374,17 +374,17 @@ test('battle: damage taken in a pinch and a high bond fill the gauge faster', ()
 
 test('battle: bloodline perks -- no weakness, a longer burst, a heal, a quicker cooldown, a higher multiplier', () => {
   const burstOf = bloodline => { const b = createBattleBurst({policy: BATTLE_BURST_V1, plans: [{form: 137, tier: 1, bloodline}, null]}), slots = [slot(), slot()];
-    fill(b, slots); const events = run(b, slots, 2, BATTLE_BURST_WRAP_FRAMES + 1); return {b, slots, events}; };
+    fill(b, slots); const events = run(b, slots, 2, battleBurstHoldFrames() + 1); return {b, slots, events}; };
   const beta = burstOf('beta'), plain = burstOf(null);
   assert.equal(beta.b.snapshot(0).phase, 'BURST');
-  run(beta.b, beta.slots, 100, BATTLE_BURST_FRAMES + 2);
-  run(plain.b, plain.slots, 100, BATTLE_BURST_FRAMES + 2);
+  run(beta.b, beta.slots, 400, BATTLE_BURST_FRAMES + 2);
+  run(plain.b, plain.slots, 400, BATTLE_BURST_FRAMES + 2);
   assert.equal(beta.b.snapshot(0).phase, 'SPENT', '貝塔: no weakness');
   assert.equal(plain.b.snapshot(0).phase, 'WEAK');
   assert.equal(burstOf('chronoOre').b.snapshot(0).burstFrames, BATTLE_BURST_FRAMES + 240, '時晶: +4 s');
   assert.equal(burstOf('chronoMetal').events.find(e => e.kind === 'BURST').healPercent, 15, '時鋼: heals 15 %');
   const alloy = burstOf('chronoAlloy');
-  run(alloy.b, alloy.slots, 200, 20);
+  run(alloy.b, alloy.slots, 400, 20);
   assert.equal(alloy.slots[0].field28, 47, '時輪: three extra cooldown frames in twenty');
   const nova = burstOf('supernova');
   assert.equal(nova.b.scaleDamage({attackerSlot: 0, defenderSlot: 1, damage: 100}), 150, '星核: x1.5 instead of x1.4');
@@ -395,11 +395,14 @@ test('battle: bloodline perks -- no weakness, a longer burst, a heal, a quicker 
 test('battle: a tier-2 burst plays through its tier-1 form', () => {
   const b = createBattleBurst({policy: BATTLE_BURST_V1, plans: [{form: 203, tier: 2, via: 137}, null]}), slots = [slot(), slot()];
   fill(b, slots);
-  assert.equal(b.snapshot(0).wrapFrames, BATTLE_BURST_WRAP_FRAMES + BATTLE_BURST_CHAIN_FRAMES);
+  assert.equal(b.snapshot(0).wrapFrames, battleBurstHoldFrames(true));
+  assert.equal(battleBurstHoldFrames(true), 300, 'Owner 2026-12-24: II takes 5 s');
   const shown = [];
-  for (let f = 0; f < BATTLE_BURST_WRAP_FRAMES + BATTLE_BURST_CHAIN_FRAMES; f++) { shown.push(b.display(0)); b.hold(10 + f); }
+  for (let f = 0; f < battleBurstHoldFrames(true); f++) { shown.push(b.display(0)); b.hold(10 + f); }
   assert.equal(shown[0], null, 'the 成熟期 while wrapped');
   assert.ok(shown.includes(137), 'its tier-1 form between the two flashes');
+  assert.equal(shown.filter(s => s === 137).length, 78, 'for the whole halo chain');
+  assert.equal(shown.at(-1), 203, 'the new form shows itself before the battle goes on');
   assert.equal(b.display(0), 203);
 });
 

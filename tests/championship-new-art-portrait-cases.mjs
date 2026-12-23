@@ -60,7 +60,7 @@ test('the Dex keeps the illustration; HUD art and the Data Arena select no longe
   const arena = source('src/championship/app/dataArenaScreen.js');
   assert.match(arena, /function headCloseUp\(id\) \{[\s\S]*?databaseHeroFace\(hero\)/);
   assert.match(arena, /createActionPortrait\(\{ species: art\.speciesId, still, snug,/);
-  assert.match(arena, /art\.append\(portrait\(id, "da-seat__img", \{ still: false, snug: true \}\)\)/);
+  assert.match(arena, /art\.append\(portrait\(id, "da-seat__img", \{ still: false, snug: true, greet: entered \}\)\)/);
   assert.match(source('src/championship/app/styles.css'), /img\[src\*="\/production\/database-"\]\[src\] \{ image-rendering: auto; \}/);
 });
 

@@ -27,6 +27,14 @@ test('a title is held by winning its match, and only a held title is shown', () 
   for (const bad of ['match-61', 'match-1', 'boss-9', '', 5, {}, null]) assert.equal(normalizeWornTitle(bad), null);
 });
 
+test('the founder title is held by the free founder box only, has a name in every language and a plate of its own metal', () => {
+  assert.deepEqual(heldTitles({ badges: [2], tiers: { '1-6': 1 }, founder: true }), ['founder', 'boss-1-6', 'match-02']);
+  assert.equal(normalizeWornTitle('founder'), 'founder');
+  assert.equal(shownTitle({ worn: 'founder' }), null);
+  assert.deepEqual(LOCALES.map(locale => shownTitle({ worn: 'founder', founder: true }, locale).name).slice(0, 2), ['創始', '创始']);
+  for (const locale of LOCALES) assert.equal(describeTitle('founder', locale).plate, 'gold');
+});
+
 test('the card and the tamer page carry no system emoji', () => {
   const emoji = /[\u{1F000}-\u{1FAFF}\u2600-\u26FF\u2702-\u27B0\u231A-\u23FF\u2B50\u2B55\uFE0F]/u;
   const strip = source => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
@@ -76,10 +84,16 @@ test('local titles survive reload, reject unearned medals and disappear on remov
   const first = boot();
   await first.continueGame();
   assert.equal(first.getBragCardFrame(), 'FOUNDER_GOLD');
+  // FOUNDER_TITLE_20261224: the box claimed before 12-24 gives its owner the title too.
+  assert.equal(first.getFounderPack().claimed, true);
+  assert.equal(first.wearTitle('founder').ok, true);
   assert.equal(first.wearFrame('PLAIN').ok, true);
   const second = boot();
   await second.continueGame();
   assert.equal(second.getBragCardFrame(), null);
+  assert.equal(second.getTamerTitles().shown.name, '創始', 'the worn title comes back after a reload');
+  second.setBattleBadges([2]);
+  assert.equal(second.getTamerTitles().worn, 'founder', 'a new badge does not take it off');
   assert.equal(second.wearFrame('FOUNDER_GOLD').ok, true);
   assert.ok(!Object.hasOwn(JSON.parse(data.get(key)).progression, 'wornFrame'));
 });
@@ -93,6 +107,8 @@ test('old saves and invalid appearance, and the title goes with the save to ever
     save.progression.wornTitle = bad;
     assert.equal(load().wornTitle, undefined);
   }
+  save.progression.wornTitle = 'founder';
+  assert.equal(load().wornTitle, undefined, 'a save without the founder box cannot wear its title');
   save.progression.wornTitle = 'match-02';
   save.progression.wornFrame = 'PLAIN';
   assert.equal(load().wornFrame, 'PLAIN');
