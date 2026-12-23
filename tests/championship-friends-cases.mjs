@@ -316,3 +316,17 @@ test('a guest whose reply was answered but never heard joins the battle the serv
   // A refusal with a reason is not repeated.
   const w = room({ replies: [{ ok: false, reason: 'MATCH_NOT_JOINABLE' }], readyAnswers: [] }); await w.session.join({ roomCode: '123456', instanceIds: ['a'] }); assert.equal(w.session.state.reason, 'MATCH_NOT_JOINABLE');
 });
+
+test('取消 pressed while the first answer of the server is still on its way stays: nobody is thrown into a battle, and the late room is given back', async () => {
+  for (const side of ['host', 'join']) for (const late of ['room', 'identity']) {
+    let answer; const wait = new Promise(done => { answer = done; }), given = [], phases = [], found = { ok: true, matchId: 'm9', roomCode: '123456', inviteCode: 'I', host: { userId: 'h' } };
+    const reply = async () => { if (late === 'room') await wait; return found; };
+    const adapter = { createRoom: reply, joinRoom: reply, currentIdentity: async () => { if (late === 'identity') await wait; return { userId: 'me' }; }, cancelRoom: async id => { given.push(id); return given.length > 1 ? { ok: true } : { ok: false, reason: 'RPC_ERROR' }; },
+      subscribeMatch: () => () => {}, setReady: async () => ({ ok: true, status: 'playing' }), submitReply: async () => ({ ok: true }) };
+    const game = { createInvite: async () => ({ ok: true, inviteCode: 'I' }), prepareGuest: async () => ({ ok: true, replyCode: 'R' }), prepareHost: async () => ({ ok: true }) };
+    const session = createPvpRoomSession({ adapter, game, setTimer: fn => { queueMicrotask(fn); return 1; }, clearTimer: () => {} }); session.subscribe(state => phases.push(state.phase));
+    const opening = side === 'host' ? session.host({ instanceIds: ['a'] }) : session.join({ roomCode: '123456', instanceIds: ['a'] });
+    await flush(); await session.cancel(); answer(); await opening; await flush();
+    assert.equal(session.state.phase, 'cancelled', `${side}, ${late}: ${phases}`); assert.equal(phases.at(-1), 'cancelled'); assert.deepEqual(given, ['m9', 'm9'], `${side}, ${late}: a give-back that got lost is sent again`);
+  }
+});
