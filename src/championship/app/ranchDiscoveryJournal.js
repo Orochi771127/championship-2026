@@ -1,3 +1,4 @@
+import { createPageMotion } from "./ui/pageMotion.js";
 import { menuEntryGlyph } from './ui/menuEntryGlyphs.js';
 import {showChoiceDialog} from './uiDialog.js';
 import {uiText} from '../text/uiText.js';
@@ -184,13 +185,16 @@ export function mountRanchDiscoveryJournal(root,source){
         note.textContent=uiText('到設施配置連接籠舍，拍檔才會散步相遇');p.append(doc.createElement('br'),note);}
       body.append(p);
       if(!count&&data.connections.length){const empty=doc.createElement('p');empty.textContent=c.empty;body.append(empty);}
-      for(const reward of ranchWaitingTotals(data.pending,waiting))body.append(rewardRow(doc,reward,uiText(reward.name)));
+      const finds=ranchWaitingTotals(data.pending,waiting).map(reward=>rewardRow(doc,reward,uiText(reward.name)));body.append(...finds);
       if(count){const hint=doc.createElement('p');hint.className='int-rh2-discovery-claim';
         hint.textContent=uiText('（點擊下方收下發現領取）');body.append(hint);}
       if(source.getPartnerLife?.())body.append(strollSection(doc,source.getPartnerLife().log));
       const foot=doc.createElement('p');foot.className='int-rh2-discovery-foot';foot.textContent=`${uiText('收下的發現會放進背包，飼料、蛋白質、傷藥也會加到育成工具的數量。')} ${c.full}`;body.append(foot);
-      const action=await showChoiceDialog({title:c.title,message:c.about,content:body,variant:'ranch-discoveries',signal:life.signal,
+      const shown=showChoiceDialog({title:c.title,message:c.about,content:body,variant:'ranch-discoveries',signal:life.signal,
         actions:[{id:'close',label:c.close},{id:'collect',label:c.collect,tone:'primary',disabled:!data.pending.length&&!waiting.length}],cancelId:'close',doc});
+      // PAGE_MOTION_20261224: the finds are thrown on the table; the log text stays still to be read.
+      const motion=createPageMotion();motion.deal(finds,{delay:100});
+      const action=await shown;motion.dispose();
       if(action==='collect'&&!life.signal.aborted){
         const before=data.pending,result=source.intents.collectDiscoveries();
         const left=new Set((source.getFrame().exploration?.pending??[]).map(p=>p.id));

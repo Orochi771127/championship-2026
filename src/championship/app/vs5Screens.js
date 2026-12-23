@@ -1,4 +1,5 @@
 import { withGameIcon, withUiIcon } from "../presentation/uiIconArt.js";
+import { createPageMotion } from "./ui/pageMotion.js";
 import {battleTransportText} from '../text/battleTransportText.js';
 import {battleOpeningText} from '../text/battleOpeningText.js';
 import { bindCodePaste } from "./codeClipboard.js";
@@ -328,6 +329,8 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
   // use -- still assigns straight through, so the pinned synchronous factory
   // contract is unchanged.
   let cubeDisposed = false;
+  // PAGE_MOTION_20261224: the doors are thrown in once; a team page deals its partners in and a picked one jumps.
+  const motion = createPageMotion();
   let cubeFailed = typeof mountCube !== "function";
   let selectedMode='TITLE_MATCH',modeRequest=0,partyRequest=0,entering=false;
   // Owner 2026-10-28: online lobbies sit at the top of the password / link panels;
@@ -526,7 +529,8 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     const arena=mode==='FREE_BATTLE'?arenaSelector():null;if(arena)partyPanel.append(arena.node);
     const controls=[];
     const confirm=actionButton('決定',{primary:true});confirm.disabled=true;
-    for(const entry of candidates){
+    // PARTY_CARDS_20261224 (Owner: 「一隻然後橫著那麼長不能善用空間嗎？」): small cards, several to a row, those that can fight first.
+    for(const entry of [...candidates].sort((a,b)=>Number(b.admission.ok)-Number(a.admission.ok))){
       // The name stays the button's own text (its accessible name); the face,
       // badges and meters sit beside it.
       const name=memberName(entry),button=actionButton(name);
@@ -539,11 +543,11 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
       if(!entry.admission.ok){button.dataset.refused='true';button.append(element('span','cm-vs5-match__fee',entry.admission.message));}
       else if(entry.profile){
         const stats=element('span','cm-vs5-match__fee',uiText('HP {hp}／{maxHp}　TP {tp}／{maxTp}',{hp:entry.profile.currentHp,maxHp:entry.profile.maxHp,tp:entry.profile.currentTp,maxTp:entry.profile.maxTp}));
-        stats.prepend(memberMeters(entry.profile));button.append(stats);
+        stats.classList?.add('cm-vs5-party-row__life');stats.prepend(memberMeters(entry.profile));button.append(stats);
       }
       button.addEventListener('click',()=>{
         selectedIds=selectedIds.includes(entry.instanceId)?selectedIds.filter(id=>id!==entry.instanceId):[...selectedIds,entry.instanceId];
-        for(const [c,b,card] of controls){const picked=selectedIds.includes(c.instanceId);card.dataset.picked=String(picked);b.setAttribute('aria-pressed',String(picked));b.disabled=!c.admission.ok||(!picked&&selectedIds.length>=limit);}
+        for(const [c,b,card] of controls){const picked=selectedIds.includes(c.instanceId);if(picked&&card.dataset.picked==='false')motion.hop(card);card.dataset.picked=String(picked);card.dataset.order=picked?String(selectedIds.indexOf(c.instanceId)+1):'';b.setAttribute('aria-pressed',String(picked));b.disabled=!c.admission.ok||(!picked&&selectedIds.length>=limit);}
         confirm.disabled=selectedIds.length===0;
       });
       const card=element('div','cm-vs5-party-card');card.dataset.picked='false';
@@ -568,6 +572,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     if(beaconRow&&!match.replay){beaconRow.paint();partyPanel.append(beaconRow.element);}
     else if(beaconRow&&(gachaBeacons.read()??[]).some(slot=>slot.armed))partyPanel.append(element('p','cm-vs5-entry-notice','這場沒有獎金，信標會留著。'));
     setPanelFooter(back,confirm);
+    motion.sweep(section);motion.title(partyPanel.querySelector?.('.cm-vs5-title'));motion.deal(controls.map(([,,card])=>card),{delay:120});
   }
 
   async function choosePractice(){
@@ -745,7 +750,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     const arenaWay=way('arena',key=>{void onOpenDataArena(key,{room:true});});
     markModeLock?.(arenaWay,'ARENA');
     panel.append(element('h3','cm-online__title',onlineText('linkTitle'),false),element('p','cm-online__hint',onlineText('linkHint'),false),ways);
-    partyPanel.append(panel);
+    partyPanel.append(panel);motion.deal(ways.children??[],{delay:80,step:90});
     queueMicrotask(()=>{if(panel.isConnected)ways.firstElementChild?.focus({preventScroll:true});});
   }
 
@@ -980,6 +985,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
   }
   setMenuFooter();
   section.append(footer);
+  if(!prefill?.mode){motion.title(header.querySelector?.(".cm-vs5-title"));motion.deal(header.querySelectorAll?.(".cm-vs5-pillar")??[],{delay:100,step:80});}
   // A friendly spar arrives with both team codes: open the password panel straight away.
   if(prefill?.mode&&prefill.mode!=='TITLE_MATCH')void selectMode(prefill.mode);
 
@@ -999,6 +1005,7 @@ export function createBattleSelectView({ root, matches, onEnter, onExit, onOpenC
     },
     dispose() {
       cubeDisposed = true;
+      motion.dispose();
       dropLobby();
       cube?.dispose?.();
       cube = null;

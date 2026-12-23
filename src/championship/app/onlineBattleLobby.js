@@ -1,3 +1,4 @@
+import { createPageMotion } from "./ui/pageMotion.js";
 import { withUiIcon } from "../presentation/uiIconArt.js";
 // Online lobbies on the Battle menu (OWNER_APPROVED_ADAPTATION 2026-10-28).
 //
@@ -132,6 +133,14 @@ export function mountRoomLobby(panel, { service, game, codeLength = 4, start, on
   void Promise.resolve(game.candidates?.()).then(list => { if (Array.isArray(list) && list.length) { picker = teamPicker(doc, list); root.insertBefore(picker.element, row); } });
   copyRoom.addEventListener("click", async () => { try { await clipboard?.writeText?.(codeBox.dataset.roomCode ?? ""); say(onlineText("roomCopied"), "ok"); } catch { say(onlineText("roomCode", { code: codeBox.dataset.roomCode ?? "" })); } });
 
+  // PAGE_MOTION_20261224: the room number lands once, and the friend's arrival is seen.
+  const motion = createPageMotion(), seen = { code: null, peer: false };
+  function moveIn(state) {
+    if (state.roomCode && state.roomCode !== seen.code) motion.slam(codeBox);
+    if (state.peerOnline && !seen.peer && !presence.hidden) motion.hop(presence);
+    seen.code = state.roomCode ?? null; seen.peer = Boolean(state.peerOnline);
+  }
+
   function paint(state) {
     root.dataset.phase = state.phase;
     create.hidden = join.hidden = input.hidden = !["idle", "failed", "cancelled"].includes(state.phase);
@@ -142,6 +151,7 @@ export function mountRoomLobby(panel, { service, game, codeLength = 4, start, on
     if (bragKey) bragKey.hidden = onCard.hidden;
     presence.hidden = !open || state.peerOnline === null; presence.textContent = onlineText(state.peerOnline ? "presenceOnline" : "presenceWaiting"); presence.dataset.online = String(Boolean(state.peerOnline));
     if (!presence.hidden && !state.peerOnline) withUiIcon(presence, "waiting", doc);
+    moveIn(state);
     // While a room is open the brag card can print its code for the friend to type in.
     service.setActiveRoom?.(open && state.role === "host" ? { roomCode: state.roomCode, matchId: state.matchId } : null);
     picker?.lock(!["idle", "failed", "cancelled"].includes(state.phase));
@@ -185,7 +195,7 @@ export function mountRoomLobby(panel, { service, game, codeLength = 4, start, on
   create.addEventListener("click", () => { void begin("host"); });
   join.addEventListener("click", () => { if (!/^[0-9]{4,6}$/.test(input.value.trim())) { say(onlineReasonText("INVALID"), "error"); return; } void begin("guest"); });
   cancel.addEventListener("click", () => { void session?.cancel(); });
-  return Object.freeze({ element: root, get session() { return session; }, dispose() { clearTimer(countdownTimer); if (!handedOff) session?.dispose(); service.setActiveRoom?.(null); root.remove(); } });
+  return Object.freeze({ element: root, get session() { return session; }, dispose() { motion.dispose(); clearTimer(countdownTimer); if (!handedOff) session?.dispose(); service.setActiveRoom?.(null); root.remove(); } });
 }
 
 export function mountQuickMatchLobby(panel, { service, game, start, doc = globalThis.document } = {}) {
@@ -221,6 +231,7 @@ export function mountQuickMatchLobby(panel, { service, game, start, doc = global
         const challenge = button("challenge", "cm-online__button--spar"); challenge.addEventListener("click", () => { void start([own.password, opponent.defenseTeam.passwordCode], opponent); });
         item.append(main, challenge); list.append(item);
       }
+      createPageMotion().deal(list.children ?? []);
     } catch (error) { say(onlineText("matchFailed", { reason: onlineReasonText(error?.reason ?? error?.message) }), "error"); }
     finally { busy = false; quick.disabled = ladder.disabled = false; }
   }

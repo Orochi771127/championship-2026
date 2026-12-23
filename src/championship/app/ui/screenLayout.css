@@ -3946,6 +3946,32 @@ body:not([data-desktop-raising]):has(#cm-root[data-active-screen="RAISING_HOME"]
 .cm-vs5-party .cm-vs5-party-row > .cm-vs5-match__fee { display: grid; gap: 4px; font-weight: 700; }
 .cm-vs5-party-row[data-refused="true"] { min-height: 56px; }
 .cm-vs5-party-row[data-refused="true"] .cm-vs5-member__portrait { filter: grayscale(1); }
+/* PARTY_CARDS_20261224 (Owner: 「一隻然後橫著那麼長不能善用空間嗎？」): the same small cards as the 3v3 team page.
+   A picked card carries a bookmark with its place in the team. */
+:root body :is(.cm-vs5-root, .cm-championship-root) .cm-vs5-party:has(> .cm-vs5-party-card):where(:not([hidden])) { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(100px * var(--text-scale, 1)), 1fr)); gap: 12px 10px; align-content: start; }
+:root body :is(.cm-vs5-root, .cm-championship-root) .cm-vs5-party:has(> .cm-vs5-party-card) > :not(.cm-vs5-party-card) { grid-column: 1 / -1; }
+:root body :is(.cm-vs5-root, .cm-championship-root) .cm-vs5-party:has(> .cm-vs5-party-card) > .cm-vs5-party-card { position: relative; }
+:root body :is(.cm-vs5-root, .cm-championship-root) .cm-vs5-party:has(> .cm-vs5-party-card) .cm-vs5-party-row:where(:not([hidden])) { display: flex; flex-flow: column nowrap; align-items: center; justify-content: flex-start; gap: 4px; width: 100%; min-width: 0; height: 100%; min-height: 0; margin: 0;
+  padding: 8px 6px 9px; border: 3px solid #14141f; border-radius: 14px; clip-path: none; background: #fffdf5; box-shadow: 0 4px 0 #c9bfa0; color: #14141f; font: inherit;
+  font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; line-height: 1.2; letter-spacing: 0; text-align: center; text-shadow: none; overflow-wrap: anywhere; cursor: pointer; }
+:root body :is(.cm-vs5-root, .cm-championship-root) .cm-vs5-party:has(> .cm-vs5-party-card) .cm-vs5-party-row::before { content: none; }
+:root body :is(.cm-vs5-root, .cm-championship-root) .cm-vs5-party:has(> .cm-vs5-party-card) .cm-vs5-party-row > .cm-vs5-member__portrait { order: -1; flex: none; align-self: center; width: min(100%, 84px); height: 72px; border-radius: 0; background: radial-gradient(closest-side, #e9e2cd 96%, transparent); box-shadow: none; }
+:root body :is(.cm-vs5-root, .cm-championship-root) .cm-vs5-party:has(> .cm-vs5-party-card) .cm-vs5-party-row > .cm-vs5-member__meta { justify-content: center; gap: 4px; }
+:root body :is(.cm-vs5-root, .cm-championship-root) .cm-vs5-party:has(> .cm-vs5-party-card) .cm-vs5-member__meta > :not(.cm-vs5-member__stage, .cm-tax-row), :root body :is(.cm-vs5-root, .cm-championship-root) .cm-vs5-party:has(> .cm-vs5-party-card) .cm-tax-badge:not([data-axis="element"]) { display: none; }
+:root body :is(.cm-vs5-root, .cm-championship-root) .cm-vs5-party:has(> .cm-vs5-party-card) .cm-vs5-party-row > .cm-vs5-match__fee:where(:not([hidden])) { display: block; width: 100%; margin: auto 0 0; padding: 0; border: 0; background: none; color: #5a5468; font-size: calc(11px * var(--text-scale, 1)); font-weight: 700; line-height: 1.3; }
+/* The bars say how fit it is at a glance; the exact numbers stay in the key's spoken name. */
+:root body :is(.cm-vs5-root, .cm-championship-root) .cm-vs5-party:has(> .cm-vs5-party-card) .cm-vs5-party-row > .cm-vs5-party-row__life { font-size: 0; line-height: 0; }
+/* The page's own title is enough while a team is picked, and the cards take the whole width. */
+:root body .cm-vs5-root .cm-vs5-shell:has(> .cm-vs5-party:not([hidden]) > .cm-vs5-party-card) > .cm-vs5-header > :is(.cm-vs5-title, .cm-vs5-kicker) { display: none; }
+:root body .cm-vs5-root[data-screen="BATTLE_SELECT"] .cm-vs5-shell > .cm-vs5-party:has(> .cm-vs5-party-card) { grid-column: 1 / -1; }
+:root body .cm-championship-root .cm-championship-board > .cm-championship-run { grid-column: 1 / -1; }
+:root body :is(.cm-vs5-root, .cm-championship-root) .cm-vs5-party:has(> .cm-vs5-party-card) .cm-vs5-party-row .cm-vs5-member__meters { width: 100%; margin-bottom: 3px; }
+:root body :is(.cm-vs5-root, .cm-championship-root) .cm-vs5-party:has(> .cm-vs5-party-card) .cm-vs5-party-row[data-refused="true"] { background: #d9d6cf; box-shadow: none; opacity: 1; cursor: default; }
+:root body :is(.cm-vs5-root, .cm-championship-root) .cm-vs5-party:has(> .cm-vs5-party-card) > .cm-vs5-party-card[data-picked="true"] > .cm-vs5-party-row { background: #ffe9a3; box-shadow: 0 4px 0 #a87c00; }
+:root body :is(.cm-vs5-root, .cm-championship-root) .cm-vs5-party:has(> .cm-vs5-party-card) > .cm-vs5-party-card::after { content: attr(data-order); position: absolute; z-index: 2; top: -4px; left: 9px; min-width: 24px; padding: 4px 6px 10px; background: #ffd23f; color: #14141f; font-size: calc(13px * var(--text-scale, 1)); font-weight: 900;
+  line-height: 1; text-align: center; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 6px), 0 100%); translate: 0 -110%; opacity: 0; transition: translate 240ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 90ms linear; pointer-events: none; }
+:root body :is(.cm-vs5-root, .cm-championship-root) .cm-vs5-party:has(> .cm-vs5-party-card) > .cm-vs5-party-card[data-picked="true"]::after { translate: 0 0; opacity: 1; }
+:root[data-motion="reduced"] .cm-vs5-party > .cm-vs5-party-card::after { transition: none; }
 .cm-vs5-member { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .cm-vs5-member__portrait {
   position: relative; flex: 0 0 48px; width: 48px; height: 48px; overflow: hidden; border-radius: 10px 4px 10px 4px;

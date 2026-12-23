@@ -1,3 +1,4 @@
+import { createPageMotion } from "./ui/pageMotion.js";
 import { describeTitle, matchTitleKey, TITLE_MATCH_COUNT, BOSS_TITLE_KEYS, FOUNDER_TITLE_KEY } from "../contracts/tamerTitles.js";
 import { renderTamerBragCard, releaseBragCardCanvas, titlePlateSrc, titlePlatePale, titlePlateCut, titlePlateDrop, bragFrameThumb } from "../presentation/tamerBragCardGenerator.js";
 import { withUiIcon } from "../presentation/uiIconArt.js";
@@ -137,6 +138,7 @@ export async function openTitles({ app, reduced, buildData }) {
     .sort((a, b) => Number(held.has(b)) - Number(held.has(a))) }];
   let frames = false, onlyHeld = false, version = 0;
   const input = buildData();
+  const motion = createPageMotion({ reduced: reduced() });
   const clearCard = () => card.querySelectorAll("canvas").forEach(releaseBragCardCanvas);
 
   async function redraw(stamp) {
@@ -224,6 +226,7 @@ export async function openTitles({ app, reduced, buildData }) {
       }
     }
     mark();
+    motion.deal(list.querySelectorAll?.("[data-choice]") ?? [], { step: 30 });
   }
 
   preview.append(card);
@@ -244,10 +247,14 @@ export async function openTitles({ app, reduced, buildData }) {
   paint();
   void redraw(false);
   try {
-    await showChoiceDialog({ title: t("titles"), titleIcon: "titles", variant: "titles", content: page,
+    const shown = showChoiceDialog({ title: t("titles"), titleIcon: "titles", variant: "titles", content: page,
       actions: [{ id: "done", label: socialText("done"), tone: "primary" }], cancelId: "done" });
+    // PAGE_MOTION_20261224: the first list was painted before the dialog stood on the page.
+    motion.deal(list.querySelectorAll?.("[data-choice]") ?? [], { delay: 100, step: 30 });
+    await shown;
   } finally {
     version++;
+    motion.dispose();
     clearCard();
   }
 }

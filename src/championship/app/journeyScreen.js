@@ -1,3 +1,4 @@
+import { createPageMotion } from "./ui/pageMotion.js";
 import { withGameIcon, withUiIcon } from "../presentation/uiIconArt.js";
 // Journey (征途) screen -- OWNER_APPROVED_ADAPTATION 2026-11-10.
 //
@@ -1550,6 +1551,26 @@ export function createJourneyScreen(host) {
     else if (tab === "STORY" && host.wave) paintStoryMode();
     else if (tab === "CHALLENGE" && host.wave) paintChallenge();
     else paintZones();
+    moveIn();
+  }
+
+  // PAGE_MOTION_20261224: a zone throws its stages onto the map along the road, another stage turns its card over.
+  // Every tap paints the page again, so each plays only when the zone, the tab or the stage is another one.
+  const motion = createPageMotion();
+  const seen = { page: null, stage: null };
+  let arrived = false;
+  function moveIn() {
+    if (!arrived) return;
+    const page = tab === JOURNEY_HOME_TAB ? `${tab}:${selectedZone}` : tab, stage = tab === "TOWER" ? selectedFloor : selectedStage;
+    const freshPage = seen.page !== page, freshStage = !freshPage && seen.stage !== stage;
+    Object.assign(seen, { page, stage });
+    if (freshPage) {
+      motion.deal(body.querySelectorAll(".cm-journey__stage, .cm-journey__floor, .cm-journey__offer, .cm-journey__feed-row"), { step: 55 });
+      motion.turn(body.querySelectorAll(".cm-journey__next, .cm-journey__detail"));
+    } else if (freshStage) {
+      motion.turn(body.querySelectorAll(".cm-journey__detail > *"));
+      motion.hop(body.querySelector('.cm-journey__stage[aria-pressed="true"], .cm-journey__floor[aria-pressed="true"]'));
+    }
   }
 
   async function start(floor) {
@@ -1572,6 +1593,7 @@ export function createJourneyScreen(host) {
     if (team.length === 0) team = [...usable].slice(0, 3);
     if (Number.isInteger(host.prefill?.floor)) selectedFloor = host.prefill.floor;
     followFloor = "OPEN";
+    if (!disposed && !arrived) { arrived = true; motion.sweep(root); motion.title(title); }
     paint();
     if (host.prefill?.autoStart && team.length) void start(selectedFloor ?? frame.next);
   })();
@@ -1581,6 +1603,6 @@ export function createJourneyScreen(host) {
   return Object.freeze({
     node: root,
     refresh: paint,
-    dispose() { disposed = true; talentSheet?.release(); talentSheet?.panel.dispose(); talentSheet = null; root.remove(); }
+    dispose() { disposed = true; motion.dispose(); talentSheet?.release(); talentSheet?.panel.dispose(); talentSheet = null; root.remove(); }
   });
 }

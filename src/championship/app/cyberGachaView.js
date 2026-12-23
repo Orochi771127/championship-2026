@@ -11,6 +11,7 @@
 // its own card on a dark stage. No system emoji anywhere: the status bar's
 // currency art, the one gacha ticket picture and the inline SVG icons.
 
+import { createPageMotion } from "./ui/pageMotion.js";
 import { uiText } from "../text/uiText.js";
 import { describeTitle } from "../contracts/tamerTitles.js";
 import { plate as titlePlate } from "./tamerTitlesPage.js";
@@ -345,11 +346,14 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
   const modes = element("div", "cm-gacha__modes");
   modes.setAttribute("role", "tablist");
   const modeButtons = new Map();
+  // PAGE_MOTION_20261224: a side page is dealt when it is opened, never when it is repainted.
+  const motion = createPageMotion();
+  const moveIn = (mode) => { if (mode !== "MACHINE") motion.deal(root.querySelectorAll?.(".cm-gacha__tile, .cm-gacha__reward, .cm-gacha__forge-row, .cm-gacha__slot") ?? [], { step: 30 }); };
   for (const [id, label, icon] of [["MACHINE", "轉蛋機", "machine"], ["SYNTH", "合成爐", "furnace"], ["BAG", "晶片背包", "bag"], ["BOX", "禮盒獎勵", "gift"]]) {
     const tab = key("cm-gacha__mode", uiText(label), gachaIcon(icon, "cm-gacha-key__icon"));
     tab.dataset.mode = id;
     tab.setAttribute("role", "tab");
-    tab.addEventListener("click", () => { root.dataset.mode = id; fx(tab, "toggle"); paint(lastFrame); });
+    tab.addEventListener("click", () => { const other = root.dataset.mode !== id; root.dataset.mode = id; fx(tab, "toggle"); paint(lastFrame); if (other) moveIn(id); });
     modes.append(tab);
     modeButtons.set(id, tab);
   }
@@ -1438,6 +1442,7 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     update(frame) { paint(frame); },
     dispose() {
       life.abort();
+      motion.dispose();
       revealing = false;
       for (const animation of [...running]) animation.cancel();
       root.remove();

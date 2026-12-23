@@ -6,6 +6,7 @@
 // hunt map; its battle comes from createZoneBattle (batch 2 replaces the placeholder).
 // One Pixi application and its ticker, borrowed through ensureStage. Nothing is saved here.
 
+import { createPageMotion, pageMotionReduced } from '../app/ui/pageMotion.js';
 import { buildTripWorld, START_MAP } from './worldLayoutPlanner.js';
 import { worldTamerAvatar, WORLD_TAMER_DEFAULT } from './worldTamerArt.js';
 import { createWorldRandom } from './worldRandom.js';
@@ -172,12 +173,12 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   const hud = pick('.wm-hud'), stageHost = pick('.wm-stage'), curtain = pick('.wm-curtain');
   // Supplies, the card hand, the trip level and the news lines (worldHud.js).
   const fieldHud = mountWorldHud({ hud, battle: () => battle, scene: () => scene, signal,
-    reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
+    reducedMotion: pageMotionReduced() });
   // Pick one boon of three (batch 3's roguelike rules); the fight waits while the player chooses.
   // Map events (batch 3's worldEvents.js): the action key, the merchant's stall, the trial warning.
   const eventHud = mountWorldEventHud({ hud, battle: () => battle, signal });
   const boonPick = mountWorldBoonPick({ host: hud, badge: pick('.wm-level'), battle: () => battle, signal,
-    reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
+    reducedMotion: pageMotionReduced() });
   let stage = null, closed = false, scene = null, battle = null, run = null, terrain = null, partner = null, zoneLife = null, globe = null;
   // WORLD_ONLINE_20261218: the line to the trip server when the trip is shared (null: the one-person trip).
   let link = null;
@@ -267,12 +268,15 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   const tamerChip = pick('.wm-tamer-chip');
   const tamerPick = tamerChoice ? mountWorldTamerPick({ host: root, chip: tamerChip, signal,
     current: () => tamerChoice.current?.() ?? null, onChoose: index => tamerChoice.choose(index),
-    reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
-    onClosed: () => { pick('.wm-pick').hidden = false; } }) : null;
+    reducedMotion: pageMotionReduced(),
+    onClosed: () => { pick('.wm-pick').hidden = false; dealPartners(); } }) : null;
   if (tamerPick) {
     tamerChip.hidden = false;
     tamerChip.addEventListener('click', () => { if (busy) return; pick('.wm-pick').hidden = true; tamerPick.open(); }, { signal });
   }
+  // PAGE_MOTION_20261224: the partners are thrown in whenever this panel comes up.
+  const pageMotion = createPageMotion();
+  function dealPartners() { pageMotion.title(pick('.wm-pick h2')); pageMotion.deal(root.querySelectorAll('.wm-pick__card'), { delay: 60 }); }
   const chosenTamer = () => tamerAvatar ?? worldTamerAvatar(tamerChoice?.current?.() ?? undefined);
 
   // ---- Partner pick ------------------------------------------------------------------------
@@ -295,6 +299,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
   for (const [slot, speciesId] of portraitSlots) setActionPortrait(slot, speciesId, { lazy: false, width: 84, height: 84, floor: 0.06, snug: true });
   // A first visit chooses the tamer before the partner (after the fit above: a hidden box measures 0 x 0).
   if (tamerPick && !soak && (tamerChoice.current?.() ?? null) === null) { pick('.wm-pick').hidden = true; tamerPick.open({ first: true }); }
+  else dealPartners();
 
   // ---- 超頻協議 (JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B) -----------------------------
   // A Lv.50 tamer may stake crystals on the trip: wild partners +40 %, an extraction pays its Bits twice and the stake
@@ -475,7 +480,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     let portal = null;
     let lobby = openWorldLobby({ host: root, player: { name: ownName || T('你'), look: ownLook }, entrants: tripEntrants,
       times: worldLobbyTimes(lobbyRandom, tripEntrants.length), seats: worldLobbySeats(lobbyRandom, tripEntrants.length),
-      quick: soak || (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false) });
+      quick: soak || (pageMotionReduced()) });
     try {
       partner = { instanceId: entry.instanceId, speciesId: dataArenaArtRecord(entry.speciesId) ? entry.speciesId : FALLBACK_SPECIES.PARTNER,
         profile: entry.instanceId ? profileOf(entry.instanceId) : null, name: entry.name,
@@ -520,7 +525,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     busy = true;
     pick('.wm-pick').hidden = true;
     const ownLook = tamerChoice?.current?.() ?? WORLD_TAMER_DEFAULT, ownName = String(playerName?.() ?? '').trim() || T('你');
-    const quick = soak || (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+    const quick = soak || (pageMotionReduced());
     let matching = openWorldMatching({ host: root, player: { name: ownName, look: ownLook }, quick }), portal = null;
     try {
       partner = { instanceId: entry.instanceId, speciesId: dataArenaArtRecord(entry.speciesId) ? entry.speciesId : FALLBACK_SPECIES.PARTNER,
@@ -573,7 +578,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     try {
       if (globe) {
         globe.update({ at: from, been: run.visited(), marks: run.visited() });
-        await globe.hop({ from, to: mapId, work, reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
+        await globe.hop({ from, to: mapId, work, reducedMotion: pageMotionReduced() });
       } else await crossWorldGate(`→ ${zoneName(mapId)}`, work);
     } finally { busy = false; }
   }
@@ -773,7 +778,7 @@ export async function openWorldMap({ PIXI, ensureStage, candidates = () => [], p
     try {
       if (globe) {
         globe.update({ at: from, been: run.visited(), marks: run.visited() });
-        await globe.hop({ from, to: step.exit.toMap, work, reducedMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
+        await globe.hop({ from, to: step.exit.toMap, work, reducedMotion: pageMotionReduced() });
       } else await crossWorldGate(`→ ${zoneName(step.exit.toMap)}`, work);
     } finally { busy = false; }
   }

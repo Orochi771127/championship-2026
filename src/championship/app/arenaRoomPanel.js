@@ -2,6 +2,8 @@
 //
 // It draws `link.state` (online/arenaRoomLink.js) and presses its keys; the match itself belongs to dataArenaScreen.js.
 // `readPeer(hello)` answers { name, team, problem }: problem is null, "VERSION" or "TEAM".
+import { createPageMotion } from "./ui/pageMotion.js";
+
 export function createArenaRoomPanel({ link, t, el, button, signal, myName, myTeam, readPeer, portrait, partnerName, onTeam, onLeave, note = null, clipboard = globalThis.navigator?.clipboard ?? null }) {
   const panel = el("div", "da-panel da-panel--room");
   const status = el("p", "da-room__status"); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite");
@@ -36,7 +38,7 @@ export function createArenaRoomPanel({ link, t, el, button, signal, myName, myTe
     } };
   };
   const mine = card("me"), theirs = card("peer");
-  const versus = el("div", "da-room__versus"); versus.append(mine.node, el("span", "da-room__vs", "VS"), theirs.node);
+  const versus = el("div", "da-room__versus"), sign = el("span", "da-room__vs", "VS"); versus.append(mine.node, sign, theirs.node);
   const ready = button("da-btn da-btn--primary", t("room.ready"), () => { link.ready(!link.state.ready); paint(); }, signal); ready.dataset.room = "ready";
   inside.append(codeRow, versus);
 
@@ -47,6 +49,15 @@ export function createArenaRoomPanel({ link, t, el, button, signal, myName, myTe
   panel.append(el("h2", "da-title", t("room.title")), el("p", "da-note", t("room.sub")), outside, inside, status, actions);
 
   let said = note;
+  // PAGE_MOTION_20261224: only news moves -- the number arrives, the friend comes in, a player gets ready.
+  const motion = createPageMotion(), seen = { room: false, peer: false, me: false, them: false };
+  function moveIn(inRoom, peerHere, me, them) {
+    if (inRoom && !seen.room) { motion.slam(number); motion.turn([mine.node]); }
+    if (inRoom && peerHere && !seen.peer) { motion.turn([theirs.node]); motion.slam(sign, { delay: 160 }); }
+    if (inRoom && me && !seen.me) motion.hop(mine.node);
+    if (inRoom && them && !seen.them) motion.hop(theirs.node);
+    Object.assign(seen, { room: inRoom, peer: inRoom && peerHere, me: inRoom && me, them: inRoom && them });
+  }
   async function enter(run) { said = null; const answer = run(); paint(); if (!(await answer).ok) paint(); }
   function paint() {
     const { phase, code, peer, reason } = link.state, inRoom = phase === "ROOM" || phase === "LOST", busy = phase === "CONNECTING";
@@ -70,9 +81,10 @@ export function createArenaRoomPanel({ link, t, el, button, signal, myName, myTe
     }
     text ||= said ?? "";
     status.textContent = text; status.hidden = !text; status.dataset.tone = tone;
+    moveIn(inRoom, Boolean(peer), Boolean(link.state.ready), Boolean(peer?.online && peer.ready));
   }
   const off = link.subscribe(({ type }) => { if (type !== "start") paint(); });
   signal.addEventListener("abort", off, { once: true });
   paint();
-  return Object.freeze({ element: panel, paint, dispose: off });
+  return Object.freeze({ element: panel, paint, dispose() { off(); motion.dispose(); } });
 }

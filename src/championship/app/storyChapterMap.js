@@ -12,6 +12,7 @@
 // under reduced motion. The markup is parsed as HTML so no namespace URL
 // literal is needed (the runtime firewall forbids remote-looking URLs).
 
+import { createPageMotion } from "./ui/pageMotion.js";
 import { STORY_RIFT_CHAPTERS, storyRiftSpeakerName } from "../data/storyRiftChapters.js";
 import { STORY_RIFT_MAP_NODES, storyRiftMapText, storyRiftMapStates } from "../data/storyRiftMap.js";
 import { STORY_VN_CAST, STORY_VN_CHAPTERS, STORY_VN_SPEAKERS, storyVnBeats } from "../data/storyVnCampaign.js";
@@ -260,12 +261,14 @@ export function createStoryChapterMap({
     detail.replaceChildren(top, heading, summary, facts, actions);
   }
 
+  const motion = createPageMotion(reducedMotion ? { reduced: true } : {});
   function select(id, { focus = false } = {}) {
-    const node = nodes.find(n => n.id === id) ?? nodes[0];
+    const node = nodes.find(n => n.id === id) ?? nodes[0], changed = Boolean(detail.dataset.nodeId) && detail.dataset.nodeId !== node.id;
     selected = node.id;
     for (const [nodeId, button] of buttons) button.setAttribute("aria-pressed", String(nodeId === node.id));
     paintDetail(node);
     detail.scrollTop = 0;
+    if (changed) motion.turn(detail.children ?? []); // PAGE_MOTION_20261224: another chapter, another card
     if (!focus) {
       const selectedButton = buttons.get(node.id);
       const label = selectedButton?.querySelector(".cm-story-map__label");
