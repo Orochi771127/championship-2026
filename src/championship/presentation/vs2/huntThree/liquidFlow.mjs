@@ -371,15 +371,31 @@ export function patchLiquidShader(shader, uniforms, style, { part = false } = {}
   return true;
 }
 
+/** How far the picture of a fall slides in one second, in heights of the picture: about .9 units, thick and heavy. */
+export const FALL_SPEED = 0.42;
+/**
+ * The falls and pools a map paints itself (material `glow-lava`): the left half of their picture is streaks that hang
+ * down a fall, and only that half slides, downwards. The right half, the pools, lies still. False when nothing changed.
+ */
+export function patchFallShader(shader, uniforms) {
+  const anchor = '#include <uv_vertex>';
+  if (!shader?.vertexShader?.includes(anchor)) return false;
+  const slide = (uv, define) => `\n#ifdef ${define}\n\tif ( ${uv}.x < 0.5 ) ${uv}.y += uFallSlide;\n#endif`;
+  shader.vertexShader = `uniform float uFallSlide;\n${shader.vertexShader.replace(anchor, `${anchor}${slide('vMapUv', 'USE_MAP')}${slide('vEmissiveMapUv', 'USE_EMISSIVEMAP')}`)}`;
+  Object.assign(shader.uniforms, uniforms);
+  return true;
+}
+
 const NONE = Object.freeze({ count: 0, update() {}, dispose() {}, diagnostics: () => ({ materials: 0, patched: 0, skipped: 0, moving: false }) });
 
 /** surfaces: extra { material, style } rows, such as the lava of the manifest; looks: the map's own colours per style. */
 export function createHuntLiquidFlow({ THREE, root, map, mapKey, fieldId = '', surfaces = [], looks = null, depth = null, doc = globalThis.document }) {
   if (!root || !map) return NONE;
   const own = validateLiquidLooks(looks);
-  const rows = new Map([LIQUID_SURFACES[mapKey], ...surfaces].filter(Boolean).map(row => [row.material, row])), found = new Map();
+  const rows = new Map([LIQUID_SURFACES[mapKey], ...surfaces].filter(Boolean).map(row => [row.material, row])), found = new Map(), falls = new Set(), slide = { value: 0 };
   root.traverse((mesh) => {
     for (const m of [].concat(mesh.material ?? [])) {
+      if (m?.name === 'glow-lava') { falls.add(m); continue; }
       const row = rows.get(m?.name), style = row?.style ?? (m?.name?.startsWith('liquid-') ? m.name.slice(7) : null);
       if (!LIQUID_STYLES[style]) continue;
       if (!found.has(m)) found.set(m, { style, tone: row?.tone ?? null, current: row?.current ?? own[style]?.current ?? LIQUID_STYLES[style].current, meshes: [] });
@@ -416,14 +432,21 @@ export function createHuntLiquidFlow({ THREE, root, map, mapKey, fieldId = '', s
     material.needsUpdate = true;
     Object.assign(found.get(material), { flow: uniforms.uLiquidFlow.value, bubbles: uniforms.uLiquidBubbles ?? null, share: look.bubbles ?? 0 });
   }
+  for (const material of falls) {
+    const before = { onBeforeCompile: material.onBeforeCompile, customProgramCacheKey: material.customProgramCacheKey };
+    restore.push(() => { material.onBeforeCompile = before.onBeforeCompile; material.customProgramCacheKey = before.customProgramCacheKey; material.needsUpdate = true; });
+    material.onBeforeCompile = (shader, renderer) => { before.onBeforeCompile?.call(material, shader, renderer); patchFallShader(shader, { uFallSlide: slide }); };
+    material.customProgramCacheKey = () => `hunt-fall:${before.customProgramCacheKey?.call(material) ?? ''}`;
+    material.needsUpdate = true;
+  }
   return Object.freeze({
     count: found.size,
     update({ now }) {
       moving = huntAmbientAllowed(doc);
-      if (moving) time.value = (now % 3_600_000) / 1000;
+      if (moving) { time.value = (now % 3_600_000) / 1000; slide.value = time.value * FALL_SPEED % 1; }
       for (const { flow, bubbles, share } of found.values()) { flow.x = time.value; if (bubbles) bubbles.value = moving ? share : 0; }
     },
     dispose() { for (const undo of restore.splice(0)) undo(); noise.dispose(); shore.dispose(); creep?.dispose(); skin?.dispose(); },
-    diagnostics: () => ({ materials: found.size, patched, skipped, moving, style: [...used].join(','), buildMs: Math.round(buildMs) })
+    diagnostics: () => ({ materials: found.size, falls: falls.size, patched, skipped, moving, style: [...used].join(','), buildMs: Math.round(buildMs) })
   });
 }

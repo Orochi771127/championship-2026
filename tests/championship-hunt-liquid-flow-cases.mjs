@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import * as THREE from 'three';
 import { MAPS } from '../src/championship/presentation/vs2/huntThree/manifestBindings.mjs';
 import { projectionForManifest } from '../src/championship/presentation/vs2/huntThree/projection.mjs';
-import { createHuntLiquidFlow, creepField, CREEP_CELLS, liquidNoise, liquidSkin, liquidTriangles, LIQUID_NIGHT_LIGHT, LIQUID_STYLES, LIQUID_SURFACES, patchLiquidShader, validateLiquidLooks, shoreDistance, SHORE_CELLS } from '../src/championship/presentation/vs2/huntThree/liquidFlow.mjs';
+import { createHuntLiquidFlow, FALL_SPEED, patchFallShader, creepField, CREEP_CELLS, liquidNoise, liquidSkin, liquidTriangles, LIQUID_NIGHT_LIGHT, LIQUID_STYLES, LIQUID_SURFACES, patchLiquidShader, validateLiquidLooks, shoreDistance, SHORE_CELLS } from '../src/championship/presentation/vs2/huntThree/liquidFlow.mjs';
 import { mapSpaceMatrix } from '../src/championship/presentation/vs2/huntThree/partInstances.mjs';
 
 const glbJson = (file) => { const b = fs.readFileSync(file); return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')); };
@@ -115,6 +115,20 @@ test('every style is written into the lit shaders between the colour and the lig
   const odd = { vertexShader: 'void main(){}', fragmentShader: 'void main(){}', uniforms: {} };
   assert.equal(patchLiquidShader(odd, { a: 1 }, 'sea'), false);
   assert.deepEqual(odd, { vertexShader: 'void main(){}', fragmentShader: 'void main(){}', uniforms: {} });
+});
+
+test('lava falls slide downwards, their pools lie still, and all stops with reduced motion', () => {
+  const root = new THREE.Group(), map = projection('hm15'), melt = new THREE.MeshLambertMaterial({ name: 'liquid-lava' }), fall = new THREE.MeshLambertMaterial({ name: 'glow-lava' }), hook = fall.onBeforeCompile;
+  root.add(new THREE.Mesh(new THREE.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), melt), new THREE.Mesh(new THREE.PlaneGeometry(2, 3), fall)); root.updateMatrixWorld(true);
+  const page = doc(), flow = createHuntLiquidFlow({ THREE, root, map, mapKey: 'hm15', fieldId: 'field_hm15_01', doc: page }), shader = compiled('lambert');
+  assert.equal(flow.diagnostics().falls, 1); fall.onBeforeCompile(shader, null);
+  for (const uv of ['vMapUv', 'vEmissiveMapUv']) assert.ok(shader.vertexShader.includes(`if ( ${uv}.x < 0.5 ) ${uv}.y += uFallSlide;`), 'the streaks slide, the pools do not');
+  assert.ok(shader.vertexShader.indexOf('uFallSlide;', 30) > shader.vertexShader.indexOf('#include <uv_vertex>'));
+  const at = (now) => { flow.update({ now }); return shader.uniforms.uFallSlide.value; };
+  assert.ok(Math.abs(at(1000) - FALL_SPEED) < 1e-9); assert.ok(at(1500) > at(1000), 'a mark of the picture sinks: the falls are painted with their top at the higher end'); assert.ok(at(3_500_000) < 1);
+  const still = createHuntLiquidFlow({ THREE, root, map, mapKey: 'hm15', fieldId: 'field_hm15_01', doc: doc({}, true) }), quiet = compiled('lambert'); fall.onBeforeCompile(quiet, null); still.update({ now: 5000 }); assert.equal(quiet.uniforms.uFallSlide.value, 0);
+  still.dispose(); flow.dispose(); assert.equal(fall.onBeforeCompile, hook);
+  const odd = { vertexShader: 'void main(){}', uniforms: {} }; assert.equal(patchFallShader(odd, {}), false); assert.equal(odd.vertexShader, 'void main(){}');
 });
 
 test('only the liquid is touched; its earlier compile hook runs and comes back on exit', () => {

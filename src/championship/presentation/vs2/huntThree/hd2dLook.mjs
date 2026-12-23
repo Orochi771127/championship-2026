@@ -36,7 +36,13 @@ const PARTNER_LIGHT = Object.freeze({
   hm02: look({ ground: 0x6a5a34, haze: 0xffe2a8, saturation: 0.88 }),
   hm10: look({ ground: 0x4a4a48, haze: 0xd8e0e8 }),
   hm06: look({ sky: 0xc0e4ff, ground: 0x6a6a50, haze: 0xe0f4ff }),
-  hm11: look({ ground: 0x3a4030, haze: 0x9fb8a0, hazeAmount: 0.08, clearColor: 0x16211b }, { clearColor: 0x101814 })
+  hm11: look({ ground: 0x3a4030, haze: 0x9fb8a0, hazeAmount: 0.08, clearColor: 0x16211b }, { clearColor: 0x101814 }),
+  hm15: Object.freeze({
+    day: Object.freeze({ key: [0xffd6a6, 1.95], fill: [0x7f9cff, 0.5], sky: 0xbcd0ff, ground: 0x5b3a28, hemi: 0.75,
+      emissive: 1.25, haze: 0xffb27a, hazeAmount: 0.07, bloom: 0.4, threshold: 0.95, saturation: 1.12, vignette: 0.3, exposure: 1.06 }),
+    night: Object.freeze({ key: [0xa8c0ff, 0.85], fill: [0xff8a4a, 0.4], sky: 0x5a6fb0, ground: 0x40281c, hemi: 0.5,
+      emissive: 1.45, haze: 0x3a4a8a, hazeAmount: 0.08, bloom: 0.55, threshold: 0.85, saturation: 1.1, vignette: 0.38, exposure: 1.08 })
+  })
 });
 
 /** Per-map mood, day and night (fields ending _02 are night). */
@@ -62,12 +68,8 @@ export const HD2D_LOOKS = Object.freeze({
   hm13: look({ key: [0xfff0e0, 1.7], fill: [0x8fb8ff, 0.6], sky: 0xd8ecff, ground: 0x8090a8, haze: 0xe8f4ff, hazeAmount: 0.08, saturation: 1.04 },
     { sky: 0x6a80c0, ground: 0x404a68 }),
   hm14: look({ ground: 0x6a5038, haze: 0xffd8a8 }),
-  hm15: Object.freeze({
-    day: Object.freeze({ key: [0xffd6a6, 1.95], fill: [0x7f9cff, 0.5], sky: 0xbcd0ff, ground: 0x5b3a28, hemi: 0.75,
-      emissive: 1.25, haze: 0xffb27a, hazeAmount: 0.07, bloom: 0.4, threshold: 0.95, saturation: 1.12, vignette: 0.3, exposure: 1.06 }),
-    night: Object.freeze({ key: [0xa8c0ff, 0.85], fill: [0xff8a4a, 0.4], sky: 0x5a6fb0, ground: 0x40281c, hemi: 0.5,
-      emissive: 1.45, haze: 0x3a4a8a, hazeAmount: 0.08, bloom: 0.55, threshold: 0.85, saturation: 1.1, vignette: 0.38, exposure: 1.08 })
-  }),
+  hm15: look({ from: LOW_SUN, key: [0xfff0dc, 4.2], fill: [0xff8a4a, 0], sky: 0xe2e2e6, ground: 0x7d6a60, hemi: 1.5, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
+    { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
   // Bright yellow sand: no orange veil by day, long clear shades.
   hm16: look({ from: LOW_SUN, key: [0xffe4b8, 3.95], fill: [0xffe2c0, 0.85], sky: 0xdce8ff, ground: 0xc89a58, hemi: 0.85, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
     { from: LOW_SUN, key: [0xa8c0ff, 1.5], fill: [0xb8a0c0, 0.45], hemi: 0.75, ...FINE }),

@@ -1,0 +1,65 @@
+{
+  "schema": "HUNT_SCATTER_RECIPE.v1",
+  "map": "hm15",
+  "assetVersion": "v8-kit",
+  "seed": 15,
+  "note": "The things and the mask come from a hand-made layout (--things, --mask); nothing is scattered or painted here.",
+  "land": "open-flat",
+  "clearColor": 1839890,
+  "ground": [
+    "ash",
+    "mix",
+    "path",
+    "basalt",
+    "scorch"
+  ],
+  "caves": [],
+  "paint": [],
+  "rules": [],
+  "liquid": {
+    "lava": {
+      "deep": 14831630,
+      "shallow": 16738834,
+      "light": 16752676,
+      "foam": 16769146
+    }
+  },
+  "vents": [
+    [
+      2480,
+      1720,
+      5.19,
+      2.2
+    ],
+    [
+      2771,
+      759,
+      3.72,
+      0.7
+    ],
+    [
+      174,
+      2361,
+      5.11,
+      0.7
+    ],
+    [
+      831,
+      2766,
+      3.93,
+      0.5
+    ],
+    [
+      2816,
+      2736,
+      0.98,
+      0.5
+    ],
+    [
+      74,
+      312,
+      1.68,
+      0.7
+    ]
+  ]
+}
