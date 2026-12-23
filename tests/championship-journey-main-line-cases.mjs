@@ -54,7 +54,9 @@ const won = (n) => Object.fromEntries(MAIN_LINE_STEPS.filter((step) => step.kind
 test("a chapter's state comes from the game's own records: stars, the reward ledger and the rift flag, nothing new", () => {
   const fresh = journeyZoneStoryNodes(1, told({}, [], false));
   assert.deepEqual(fresh.map((node) => [node.id, node.state, node.unread]), [["chapter1", "open", true], ["chapter2", "locked", false]]);
-  assert.deepEqual(fresh[1].needs, { kind: "stage", id: "1-1" }, "a locked chapter says what comes first");
+  assert.deepEqual(fresh[1].needs, { kind: "chapter", id: "chapter1", number: 1 }, "a locked chapter says what comes first");
+  const afterCh1 = journeyZoneStoryNodes(1, told({}, [], true));
+  assert.deepEqual(afterCh1[1].needs, { kind: "stage", id: "1-1" }, "after chapter 1, chapter 2 waits on stage 1-1");
   // zone 1 won: the first unread chapter opens
   for (const seen of [false, true]) assert.equal(journeyZoneStoryNodes(1, told(won(6), [], seen))[1].state, seen ? "open" : "locked");
   assert.equal(journeyZoneFocusChapter(1, told(won(6), [], true)), "vn1-c1", "the chart opens on the first chapter not watched");

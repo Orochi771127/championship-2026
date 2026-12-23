@@ -42,14 +42,14 @@ test('the slice names the modes seen, in list order, and only once a set has bee
   // Counting and claiming leave the list alone.
   state=recordFirstStep(state,'catch',2);
   assert.deepEqual(state.cards,['JOURNEY','WORLD_MAP']);
-  state=claimFirstStep(state,{campaignStars:{'1-1':3}}).state;
+  state=claimFirstStep(state,{chapter1Seen:true}).state;
   assert.deepEqual([state.index,state.cards],[1,['JOURNEY','WORLD_MAP']]);
 
   // A save is read back as written; anything unknown or repeated is dropped.
   assert.deepEqual(normalizeFirstSteps(JSON.parse(JSON.stringify(state))),state);
   assert.deepEqual(normalizeFirstSteps({...fresh,cards:['GACHA','NOPE','GACHA','JOURNEY',7]}).cards,['JOURNEY','GACHA']);
   for(const junk of [[],'JOURNEY',null,{JOURNEY:true}])assert.equal('cards' in normalizeFirstSteps({...fresh,cards:junk}),false);
-  assert.deepEqual(normalizeFirstSteps({version:1,index:9,counts:{}}),{version:1,index:9,counts:{catch:0,train:0,story:0,title:0}},'every goal claimed: the slice stays, so the cards still can');
+  assert.deepEqual(normalizeFirstSteps({version:1,index:10,counts:{}}),{version:1,index:10,counts:{catch:0,train:0,story:0,title:0}},'every goal claimed: the slice stays, so the cards still can');
 });
 
 const catalog=read('src/data/championship/catalogs/creature-species.r1.json');

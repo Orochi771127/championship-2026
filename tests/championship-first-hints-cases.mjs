@@ -132,13 +132,13 @@ test('the first night: from 22:00 a hatched partner is asleep, and the line says
 });
 
 test('a talent point: said once talents are open, and it lights 管理 then 馴獸師',async t=>{
-  const five=FIRST_STEP_GOALS.findIndex(goal=>goal.id==='TAMER_FIVE');
+  const talentsIndex=FIRST_STEP_GOALS.findIndex(goal=>goal.unlocks.includes('TALENTS'));
   const level=index=>save=>{save.progression.firstSteps.index=index;save.progression.tamerTalents={version:1,level:5,exp:0,nodes:{},keystones:{},respecs:0};};
-  const held=await started(t,level(five));
+  const held=await started(t,level(talentsIndex));
   assert.ok(held.app.getTamerTalentFrame().free>0,'points are waiting');
-  assert.equal(held.app.getFirstStepLock('TALENTS')?.id,'TAMER_FIVE');
+  assert.equal(held.app.getFirstStepLock('TALENTS')?.id,FIRST_STEP_GOALS[talentsIndex].id);
   assert.equal(held.app.getFirstHint(),null,'but talents are still shut, so nothing points at them');
-  const game=await started(t,level(five+1));
+  const game=await started(t,level(talentsIndex+1));
   assert.equal(game.app.getFirstStepLock('TALENTS'),null);
   const again=await once(t,game,'TALENT_POINT',{menu:'MANAGEMENT',entry:'tamer'});
   assert.ok(again.getTamerTalentFrame().free>0,'the points are still there; the hint is not');

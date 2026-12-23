@@ -2668,10 +2668,18 @@ export function createChampionshipStandaloneApp({
     return burstPlanFor(profile.fields['000'],burstUnlocksOf(state,instanceId),{maxTier:burstTierForRank(tamerRank()),preferred:preferredBurstForm(state,instanceId)});
   }
 
-  // GOAL_CHAIN_20261211: what the goals read from the live game. Counted goals read the slice itself.
+  // GOAL_CHAIN_20261211 / STORY_TIMELINE_20261223: what the goals read from the live game. Counted goals read the slice itself.
   // A chapter sealed before the count existed is read from the once-only reward ledger (story:<chapter>).
-  const firstStepFacts=()=>({campaignStars:journey?.campaign?.stars??null,tamerLevel:talentState().level,
-    storyRead:gachaState().claimed.some(key=>key.startsWith('story:'))});
+  const firstStepFacts=()=>{
+    const claimed=gachaState().claimed;
+    return {
+      campaignStars:journey?.campaign?.stars??null,
+      tamerLevel:talentState().level,
+      storyRead:claimed.some(key=>key.startsWith('story:')),
+      chapter1Seen:claimed.includes('story:chapter1-first-rift'),
+      chapter2Seen:claimed.includes('story:vn1:c1')
+    };
+  };
   /** One more of `kind` toward the goals, kept by the next save. Nothing during the guided session or in an older game. */
   function countFirstStep(kind,amount=1){
     if(!firstSteps||tutorialBaseline)return;
@@ -5418,6 +5426,11 @@ export function createChampionshipStandaloneApp({
     getFirstSteps(){
       if(!session||tutorialBaseline||interactiveTutorialInProgress(nativeOpening))return null;
       return firstStepFrame(firstSteps,firstStepFacts());
+    },
+    /** STORY_TIMELINE_20261223: true once a new-game player has claimed all onboarding goals (enables main-line compass). */
+    isFirstStepsCompleted(){
+      if(!session||tutorialBaseline||interactiveTutorialInProgress(nativeOpening))return false;
+      return Boolean(firstSteps&&firstSteps.index>=FIRST_STEP_GOALS.length);
     },
     /**
      * GOAL_CHAIN_20261211: claim the goal in play. Its Bits and the modes it opens land in one save; the

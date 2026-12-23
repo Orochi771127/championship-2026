@@ -62,11 +62,16 @@ test("every older save goes on: whatever mix of stars and chapters it holds, the
   }
 });
 
-test("a new game: the first battle never waits for the story; a chapter does hold the stage after it", () => {
+test("a new game: chapter 1 opens before 1-1 so zone 1 never plays out of order", () => {
   const fresh = mainLineState();
   assert.equal(fresh.next.id, "chapter1");
-  assert.equal(mainLineStep(fresh, "1-1").open, true, "1-1 can be fought at once");
-  assert.equal(mainLineState({ stars: { "1-1": 1 } }).next.id, "1-2", "and chapter 1 does not nag after it");
+  assert.equal(mainLineStep(fresh, "chapter1").open, true);
+  assert.equal(mainLineStep(fresh, "1-1").open, false, "1-1 waits for chapter 1 so registration happens first");
+  assert.deepEqual(mainLineNeeds(fresh, "1-1"), { kind: "chapter", id: "chapter1", number: 1 });
+  const afterCh1 = mainLineState({ chapter1Seen: true });
+  assert.equal(afterCh1.next.id, "1-1");
+  assert.equal(mainLineStep(afterCh1, "1-1").open, true);
+  assert.equal(mainLineState({ stars: { "1-1": 1 }, chapter1Seen: true }).next.id, "1-2");
   const zone = Object.fromEntries(["1-1", "1-2", "1-3", "1-4", "1-5", "1-6"].map((id) => [id, 1]));
   assert.equal(mainLineChapterNext(mainLineState({ stars: zone })).id, "chapter1");
   const beaten = mainLineState({ stars: zone, chapter1Seen: true });
@@ -107,7 +112,7 @@ test("the map: every chapter has its own place on its zone, and the game's own r
     assert.equal(new Set(places).size, places.length, `zone ${zone}`);
     for (const at of places) { const p = journeyZoneRoutePoint(zone, at); for (const v of [p.x, p.y, p.lx, p.ly]) assert.ok(v >= 6 && v <= 94, `${zone} ${at} ${v}`); }
   }
-  const line = mainLineState({ stars: { "1-1": 3 } });
+  const line = mainLineState({ stars: { "1-1": 3 }, chapter1Seen: true });
   const two = journeyZoneStoryNodes(1, { vnStates: [], line }).find((node) => node.id === "chapter2");
   assert.equal(two.state, "locked");
   assert.deepEqual(two.needs, { kind: "stage", id: "1-2" });
