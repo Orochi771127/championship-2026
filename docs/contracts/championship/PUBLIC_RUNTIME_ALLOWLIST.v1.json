@@ -155148,7 +155148,7 @@
     },
     {
       "path": "src/championship/app/dataArenaScreen.js",
-      "sha256": "3c8aed54d7b4ca29d2191b596ac7ec92f291168bc79e21bbef7dd91ac40aa3fc"
+      "sha256": "1b923299a6e6c287adbcbcc9c723ddcf57f360b041ee1573e72af77cc68eb57a"
     },
     {
       "path": "src/championship/app/founderPurchase.js",
@@ -155156,7 +155156,7 @@
     },
     {
       "path": "src/championship/app/partnerListScreen.js",
-      "sha256": "d5c400572ff652f017d18f232bf34c89c856c92b445177c73b80ad399b9b2669"
+      "sha256": "712faca9911ca2fcdd289f1d8e50cf6a5f2ad319abf15a1df2f10fa4a15ed167"
     },
     {
       "path": "src/championship/app/downloadSaveBackup.js",
@@ -155252,7 +155252,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "408e627d213ce53bcf8d99b2eb33ccee34bf14a62882106ac95f8b47c307cf67"
+      "sha256": "df4c33fc3cf4c5bca1807eaba31195f22da417fbd0b28ffce8ef8183c97d714c"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -155492,7 +155492,7 @@
     },
     {
       "path": "src/championship/app/ui/arcadeMotion.css",
-      "sha256": "1a03c9fe983fce930b0544cf2c942c60b378bd8408bfb17c468d50a3928c107f"
+      "sha256": "17370124c87f32bc8e11da64a673c01eeaf2a348e17b4eddfcd93cb7a30621a0"
     },
     {
       "path": "src/championship/app/ui/ceremony.css",
@@ -155608,7 +155608,7 @@
     },
     {
       "path": "src/championship/app/ui/resultCard.css",
-      "sha256": "921c1fa092044fbc62069cdee93172743300ebef155c7457dc497a87d8e45d5e"
+      "sha256": "68e66a79e321f7d62805786114df322a3a3ea8c1f972c516821bc2b173809edc"
     },
     {
       "path": "src/championship/app/ui/resultCard.js",
@@ -155708,7 +155708,7 @@
     },
     {
       "path": "src/championship/battle/battleBurst.js",
-      "sha256": "3ca07b43d423270fa778124c3d60f9d46dd1e380ad9425065aa7b15d17da4b1b"
+      "sha256": "d057a8f68848ff279442d52637abb5ccc14bb8f042a97b066a69eb3a7e5661ed"
     },
     {
       "path": "src/championship/battle/battleCandidateBuckets.js",
@@ -156488,7 +156488,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRelay.js",
-      "sha256": "75daa7295bba98eabe78e85da4cba2ea41ff643279af70f9273cc6e7bb15e14f"
+      "sha256": "c713b9abaf5ab18f8fa1c926c774fdda2ad01e7f1b01929f6d36e2c9984a11d0"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRelayArena.js",
@@ -156520,7 +156520,7 @@
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaRemote.js",
-      "sha256": "b6f75b884da3e041f479bf25e3b333598a11f4d362c391d5ec08dc62e9b77967"
+      "sha256": "76d652b528149a621351b5fdfaa4d2e2bc4b0329fc13bd45b14aa2faa940aba2"
     },
     {
       "path": "src/championship/modes/dataArena/dataArenaSave.js",
@@ -156779,8 +156779,56 @@
       "sha256": "77369030408d4934c5f7a20fad21e871adfb40449c6eda1ce5ecbba286676d88"
     },
     {
+      "path": "src/championship/contracts/burstEvolutionTimeline.js",
+      "sha256": "9bdc43031ec425593e00e36e6f797f43b5cda7059972e5542553d8112efdd133"
+    },
+    {
+      "path": "src/championship/presentation/dataArena/dataArenaMoveActKit.js",
+      "sha256": "197c3eea4aef28ec68e35be1b991b32801ae5c461e63ee5f6c0703a2134c7c7f"
+    },
+    {
+      "path": "src/championship/presentation/dataArena/dataArenaMoveActTools.js",
+      "sha256": "02c61ffc1f1882a77538b397e7333e994fa46198e190347edb6bb242f59c7250"
+    },
+    {
+      "path": "src/championship/presentation/dataArena/dataArenaMoveActs.js",
+      "sha256": "c62c6648980f74a0a9e744981841e80b74e9cde644dc2c02bc34742afb705c1a"
+    },
+    {
+      "path": "src/championship/presentation/dataArena/dataArenaMoveActsBlades.js",
+      "sha256": "d0ade97d766e2cd34a7b788853db67feccf759f6bbe9f6496cefb2919f2a9233"
+    },
+    {
+      "path": "src/championship/presentation/dataArena/dataArenaMoveActsDive.js",
+      "sha256": "9c31a1ba8910835eadf185bd9d1bfbde3f275fe81dba9c2800ca73e58b0218a1"
+    },
+    {
+      "path": "src/championship/presentation/dataArena/dataArenaMoveActsElements.js",
+      "sha256": "a5f77e8a5003d530ac5754c04fa152ec87452a50c6335184b7c7356c276263ea"
+    },
+    {
+      "path": "src/championship/presentation/dataArena/dataArenaMoveActsGround.js",
+      "sha256": "67dfba3c3b0a6ec5465eca0a707b25418d4d108de1d12f0a32b6ef9892e64b1b"
+    },
+    {
+      "path": "src/championship/presentation/dataArena/dataArenaMoveActsRush.js",
+      "sha256": "ffdf06ffd43ab5f8efc62ba9c189ab1b1694fbe7b8c495d37a9d4dd7b68f5e42"
+    },
+    {
+      "path": "src/championship/presentation/dataArena/dataArenaMoveActsShots.js",
+      "sha256": "161b152c8e22ac8e12eff3c76169f5034bb203f5d8f8435148965949c6eb46f2"
+    },
+    {
+      "path": "src/championship/presentation/dataArena/dataArenaMoveVariants.js",
+      "sha256": "ae7435b0be346d9d314baf3a1304e6ec185c3abc7f891d2af7a60f3336e41210"
+    },
+    {
+      "path": "src/championship/presentation/vs5/burstEvolutionShow.js",
+      "sha256": "09723312defbac63baae2189330a5f57e2ca2920de32f5e7ef23e9457705329c"
+    },
+    {
       "path": "src/championship/presentation/dataArena/dataArenaMoveChoreography.js",
-      "sha256": "929c9a3ced90ff923b5a5bdbd483630eb5f83b5dd5a0d32a5457180379f285e7"
+      "sha256": "6b881948d60856d0659fe1d842e7969686a61e89d3144dc220047fcb2816ade6"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaMoveAtlas.js",
@@ -156808,7 +156856,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPbReadableInk.js",
-      "sha256": "3da957fcfaa2d0d7b570485410de72fa6c290617cb69201489858ef79045a60e"
+      "sha256": "b721a3fe1730049cf1f769933985b7097705ac91bebe75e2c584b8334f6e9587"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPbReadableMoves.js",
@@ -156828,7 +156876,7 @@
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-      "sha256": "f82ed3c5e17fc8712a5494f7c959198bb27de29a6c834b124e307cc319bb58d3"
+      "sha256": "139290b560bb01eff540f1bde5cc16f2f57895f77bcc856a19969199d5b711a4"
     },
     {
       "path": "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
@@ -157176,7 +157224,7 @@
     },
     {
       "path": "src/championship/presentation/ranchGroundContact.js",
-      "sha256": "6cd8612a6a8a092e9c2f7bd832e6626c2811baf54860cb167d3cc39818f27b9e"
+      "sha256": "f122038b029b60fae030cd0b7c84eaf55bb991fe9dbb0a397f76434fd0d9fb33"
     },
     {
       "path": "src/championship/presentation/ranchGroundShadows.js",
@@ -157208,7 +157256,7 @@
     },
     {
       "path": "src/championship/presentation/ranchThreeScene.js",
-      "sha256": "82f23bcc20e66d6ff42a1ed0a05ee7168c02ba61571fe7e355343677f34a30bd"
+      "sha256": "84855e1b7eff4461014b4e483741c5a47bfba05da6b3507a0fc6b4ebd076fd78"
     },
     {
       "path": "src/championship/presentation/ranchWaterfalls.js",
@@ -157544,7 +157592,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/groundContact.mjs",
-      "sha256": "950bd7cdae118be92f592e5a5d1003b604d1942b9fc1dd42828f676f0fb5da6e"
+      "sha256": "a0349166e6f8c109512c1ac69c105c0056739a8524665bfc0e38f7bc1ea15ec6"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/hd2dLook.mjs",
@@ -157616,7 +157664,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-      "sha256": "03750c906f4f7fa18c097dd43fe361291bae869ef9e4fe2a93f02144e1857c10"
+      "sha256": "f17c3fe4158b6bda9da64b2bafe65f197441761714c49e10d3901de68394da26"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
@@ -161753,7 +161801,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/batchedActorLayer.mjs",
-      "sha256": "ddd284e5111ba1e630ba2ed88907ee688b635b7038422e1ab09dfdce9e84cf8a"
+      "sha256": "83073117651ffc2408aa5791490e700c90ce45083ffcd789d2a548ac9292c595"
     },
     {
       "path": "src/championship/worldMap/worldWindupPose.js",
@@ -162045,7 +162093,7 @@
     },
     {
       "path": "src/championship/worldMap/worldGateFx.js",
-      "sha256": "f7735c6ef0da76ebc53f58493683093eab696b0092f5ebf1104058a305ac060a"
+      "sha256": "d4f83fe55052f8298578e1e2deeef509fd87e409a3edc8927eb02f467ce030c8"
     },
     {
       "path": "src/championship/worldMap/worldGlobe.js",

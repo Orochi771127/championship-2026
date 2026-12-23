@@ -1,7 +1,8 @@
 import { brawlerHitShake } from '../../modes/dataArena/dataArenaCombatFeel.js';
 import { drawHoneycombGuardDome } from './dataArenaPbVfxPrimitives.js';
 import { projectSpeciesLaunchPoint, projectSpeciesSalvoMuzzles } from './dataArenaLaunchAnchors.js';
-import { samplePbMoveChoreography, UNLOCKED_STATIONARY_MOVES } from './dataArenaMoveChoreography.js';
+import { actionToFinish, samplePbMoveChoreography, UNLOCKED_STATIONARY_MOVES } from './dataArenaMoveChoreography.js';
+import { openMoveShows, resetMoveShows, showsOwnBody } from './dataArenaMoveVariants.js';
 import { lampField, lampGesture, lampFrame, lampFlash, rescuePose, darkHit } from './dataArenaBossLamp.js';
 import { spearField, spearGesture, farHit } from './dataArenaBossSpear.js';
 // Data Arena -- the PixiJS scene on the one Championship stage.
@@ -52,10 +53,12 @@ import { reviewedDirection } from '../reviewedCharacterAnimation.js';
 import { pbActorBody, pbMoveBody, pbStandingAim } from './dataArenaPbMoveScripts.js';
 import { reviewedReleasePoint, releaseOffset, reviewedIdleBreath, reviewedWinHop, reviewedMoveRate } from './dataArenaReviewedMotion.js';
 import { DATA_ARENA_RELAY, RELAY_ACTION_PROFILES, relayKit, relaySequence, relayEffectStyle, relayAnimPlan,
-  RELAY_BURST_WRAP_SECONDS, RELAY_BURST_CHAIN_SECONDS, relayBurstRevealSeconds, relayBurstPerformanceSeconds,
   RELAY_SWAP_LAND_SECONDS } from '../../modes/dataArena/dataArenaRelay.js';
 import { RELAY_ROSTER, relayPartner } from '../../modes/dataArena/dataArenaRelayRoster.js';
-import { createBattleBurstShell, BATTLE_BURST_SHELL_CHAIN_FRAMES } from '../vs5/battleBurstShell.js';
+import { createBattleBurstShell } from '../vs5/battleBurstShell.js';
+import { createBurstEvolutionShow, burstShowCloseUp, burstShowFocus, burstShowKnock, burstShowPose, burstShowSwell,
+  burstShellRadius, BURST_SHOW_Z } from '../vs5/burstEvolutionShow.js';
+import { burstShowBeat, burstShowMarks } from '../../contracts/burstEvolutionTimeline.js';
 import { createBattleStatusAilmentFx, dataArenaStatusLook, multiplyTint } from '../battleFx/battleStatusAilmentFx.js';
 import { GACHA_BLOODLINES } from '../../gacha/cyberGacha.js';
 import { arenaText as t } from '../../text/dataArenaText.js';
@@ -63,10 +66,16 @@ import { createDataArenaOriginalMoveFx } from './dataArenaOriginalMoveFx.js';
 import {createStarBacklights,positionStarLight,paintStarHealth} from '../starBattleLook.js';
 import {createPixiGradeAura,gradeAuraId,gradeAuraLook} from '../gradeAura.js';
 const ARENA_BURST_SHATTER_SECONDS = 0.4;
-function revealedBurstSpecies(burst, now) {
+const smoothstep = t => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
+/** Where a burst stands in its show: a held one follows the film, any other the fight's own clock. */
+function burstShowOf(burst, now) {
   if (burst?.phase !== 'BURST' || burst.startedAt == null) return null;
-  const age = burst.performanceAge ?? (now - burst.startedAt);
-  const index = age >= relayBurstRevealSeconds(burst) ? burst.form : age >= RELAY_BURST_WRAP_SECONDS ? burst.via : null;
+  const held = burst.performanceAge != null;
+  return { frame: (held ? burst.performanceAge : now - burst.startedAt) * 60, options: { chained: burst.via != null, held } };
+}
+function revealedBurstSpecies(burst, now) {
+  const show = burstShowOf(burst, now), form = show && burstShowBeat(show.frame, show.options).form;
+  const index = form === 'FORM' ? burst.form : form === 'VIA' ? burst.via : null;
   return index == null ? null : 'species-' + String(index).padStart(3, '0');
 }
 
@@ -274,24 +283,65 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     sound?.cue?.(cue === 'PILLAR' ? 'haloPillar' : `haloRing${Math.max(0, Math.min(4, Number(cue.slice(5)) | 0))}`, { pan });
     camera.addTrauma(cue === 'PILLAR' ? 0.3 : 0.12);
   }
-  /** The shell for one fighter from its burst record (relay): wrap, then scatter; a short shatter when it ends. */
-  function drawArenaBurstShell(key, body, burst, role, view) {
+  /** The shell for one fighter from its burst record (relay): wrap, crack, burst; a short shatter when it ends. */
+  function drawArenaBurstShell(key, body, burst, role, view, stand = null) {
     // In the air it goes up with the body and is a little larger, for the open wings.
     const rise = flightRise(body.id), stands = view.roleHeight ?? ROLE_HEIGHT[role] ?? 80, height = stands * (1 + 0.2 * Math.min(1, rise / 20));
-    const centerY = body.y - floorOffset(body.x, body.y) - stands * 0.5 - rise;
-    const shape = { x: body.x, y: centerY, width: height * 0.8, height, zIndex: body.y + 0.5, color: GACHA_BLOODLINES[burst?.bloodline]?.color ?? null };
-    const since = burst && burst.startedAt !== null ? (burst.performanceAge ?? (state.time - burst.startedAt)) : Infinity, reveal = relayBurstRevealSeconds(burst);
-    if (burst?.phase === 'BURST' && since < reveal) {
-      // The wrap runs its full 72 frames (1.2 s); a tier-2 chain adds its halo descent (shell frames 72 onward).
-      const chain = BATTLE_BURST_SHELL_CHAIN_FRAMES, frames = burst.via != null ? 72 + chain : 72;
-      const wrapFrame = since < RELAY_BURST_WRAP_SECONDS ? since / RELAY_BURST_WRAP_SECONDS * 72
-        : 72 + (since - RELAY_BURST_WRAP_SECONDS) / RELAY_BURST_CHAIN_SECONDS * chain;
-      burstCue(burstShell.update(key, { ...shape, burst: { phase: 'WRAP', tier: burst.tier, wrapFrame, wrapFrames: frames } }), body);
-    } else if (burst?.phase === 'BURST' && since < relayBurstPerformanceSeconds(burst)) {
-      burstCue(burstShell.update(key, { ...shape, burst: { phase: 'BURST', tier: burst.tier, phaseFrame: (since - reveal) * 60 } }), body);
-    } else if (burst?.phase === 'WEAK' && state.time - (burst.until - 5) < ARENA_BURST_SHATTER_SECONDS) {
+    const shape = stand ? { x: stand.x, y: stand.y, width: stand.radius / 0.62, height: stand.radius / 0.62, zIndex: BURST_SHOW_Z + 5, backZIndex: BURST_SHOW_Z + 3 }
+      : { x: body.x, y: body.y - floorOffset(body.x, body.y) - stands * 0.5 - rise, width: height * 0.8, height, zIndex: body.y + 0.5 };
+    shape.color = GACHA_BLOODLINES[burst?.bloodline]?.color ?? null;
+    const show = burstShowOf(burst, state.time), beat = show && burstShowBeat(show.frame, show.options);
+    if (beat?.shell) burstCue(burstShell.update(key, { ...shape, burst: { ...beat.shell, tier: burst.tier } }), body);
+    else if (burst?.phase === 'WEAK' && state.time - (burst.until - 5) < ARENA_BURST_SHATTER_SECONDS) {
       burstShell.update(key, { ...shape, burst: { phase: 'WEAK', tier: burst.tier, phaseFrame: (state.time - (burst.until - 5)) * 60 } });
     } else burstShell.retire(key);
+  }
+  // The evolution close-up (Owner 2026-12-24). A gauge often fills on a hit in the middle of a rush, when the body is
+  // *drawn* well ahead of where the rules have it: the shell then closed on bare ground and the partner went on beside it
+  // (「動畫就留在原地，然後他的角色已經進化並且繼續跟我打了」). The show therefore starts from the drawn body and
+  // keeps it there until it hands back. side -> { cue, x, y (feet), lift, form, radius, middle }
+  let evolutionShow = null; // made once the ground stands, below
+  rollback.push(() => evolutionShow?.dispose());
+  const evolutionPlaces = new Map();
+  let evolutionDark = 0, evolutionLayers = null;
+  function openEvolutions(film) {
+    const cues = film?.cues.filter(cue => cue.kind === 'EVOLVE') ?? [];
+    for (const [side, place] of evolutionPlaces) if (!cues.includes(place.cue)) evolutionPlaces.delete(side);
+    for (const cue of cues) {
+      if (evolutionPlaces.has(cue.side)) continue;
+      const actor = cue.side === 'player' ? playerView : shownRivals.get(String(state.rivals[0]?.id));
+      if (!actor) continue;
+      const box = actor.drawnBox(), y = actor.container.y + actor.stand.y;
+      evolutionPlaces.set(cue.side, { cue, x: actor.container.x + actor.stand.x, y, lift: clamp(y - box.bottom, 0, 220), form: null,
+        radius: burstShellRadius({ ...box, least: (actor.roleHeight ?? 80) * 0.62 }), middle: Math.max(20, box.height * 0.5), near: null });
+      impactFlashTimer = 0;
+    }
+  }
+  /** Stands one evolving body in its place, sizes the shell to it and returns what the show draws round it. */
+  function poseEvolution(side, key, body, burst, role, view) {
+    const place = evolutionPlaces.get(side), show = place && burstShowOf(burst, state.time);
+    if (!show) { drawArenaBurstShell(key, body, burst, role, view); return null; }
+    const { frame, options } = show, marks = burstShowMarks(options), form = burstShowBeat(frame, options).form;
+    const back = smoothstep((frame - (marks.total - 20)) / 18);
+    // A leap or a flight settles to the ground first; the fight picks it up again where its own clock stands.
+    view.showEvolution({ ...burstShowPose(frame, options), x: place.x, y: place.y, back, lift: place.lift * (1 - smoothstep(frame / 14)) });
+    const box = view.drawnBox();
+    // One size per form, round the middle of its picture: a breathing cel must not make the shell pump.
+    const lift = place.lift * (1 - smoothstep(frame / 14));
+    if (place.form !== form) {
+      place.form = form; place.middle = view.container.y - lift - (box.top + box.height * 0.5);
+      place.radius = burstShellRadius({ ...box, least: (view.roleHeight ?? 80) * 0.62 });
+    } else if (frame < marks.reveal) place.radius = Math.max(place.radius, burstShellRadius(box));
+    const stand = { x: box.x, y: view.container.y - lift - place.middle, radius: place.radius * burstShowSwell(frame, options) };
+    drawArenaBurstShell(key, body, burst, role, view, stand);
+    return { slot: key, frame, options, ...stand, color: GACHA_BLOODLINES[burst.bloodline]?.color ?? null };
+  }
+  /** Everything drawn over the fighters goes out with the light and comes back with it. */
+  function dimForEvolution(dark) {
+    if (dark > 0 && !evolutionLayers) evolutionLayers = world.children.slice(world.getChildIndex(objects) + 1).map(layer => ({ layer, alpha: layer.alpha }));
+    if (!evolutionLayers) return;
+    for (const { layer, alpha } of evolutionLayers) if (!layer.destroyed) layer.alpha = alpha * (1 - dark);
+    if (dark <= 0) evolutionLayers = null;
   }
   const state = sim.getState();
   const moveVfxParam = typeof URLSearchParams === 'function' ? new URLSearchParams(globalThis.location?.search ?? '').get('moveVfx') : null;
@@ -457,6 +507,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   bakeGround();
   const unsubscribeRestore = stage.onContextRestored?.(() => bakeGround()) ?? (() => {});
   rollback.push(unsubscribeRestore);
+  evolutionShow = createBurstEvolutionShow({ PIXI, layer: objects, reducedMotion });
   // A wider hazard shot can see beyond the playable rectangle. Tile only the
   // outer border of the loaded field, shaded to distinguish it from walkable ground.
   const outskirts = [];
@@ -685,7 +736,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
     shadow.anchor.set(0.5); shadow.alpha = 0.8;
     const bundle = member?.art ? bundles.get(member.speciesId) : null;
     let sprite, controller = null, scale = 1, sequence = null, reviewedArena=null, nativeScale = 1, partial = false, onReviewed = false, reviewedSample = null;
-    let dashSample = null;
+    let dashSample = null, lastPlayback = null;
     let dashRemainder = 0;
     let lastStrike = null; // Actual contact, including the final beat after the lunge has cleared.
     // The drawn torso (Owner 2026-12-12 「每一招的位置都正確…不會有錯位」): how far above the drawn feet the body's middle
@@ -723,6 +774,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       tickRateHz: bundle?.runtime.timing?.tickRateHz ?? 60, reducedMotion
     });
     let actionRequest = null, actionElapsed = 0, motion = null;
+    let showAction = null, showOffset = null; // the move whose show this body is acting out, and where that has put it
     // A hard knockback lifts the body in a short arc (2026-11-27 blind review: "a short knockback arc").
     let knockPeak = 0, knockStart = -1;
     // The staged move this body is acting out (PB_MOVE_BY_MOVE_20261127).
@@ -1030,18 +1082,19 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
           // overriding bosses or bespoke hand-authored gestures (clap/beckon/carry/aim).
           if (!boss && !frontGesture && !interrupted && state.gameMode === 'RELAY' && state.relayRules === 'pb'
               && body.hp > 0 && seq !== DATA_ARENA_SEQUENCES.HIT && seq !== DATA_ARENA_SEQUENCES.DOWN && seq !== DATA_ARENA_SEQUENCES.WIN
-              && body.action?.moveId) {
+              && (showAction = actionToFinish(body, showAction, { speed: Math.hypot(vx, vy) }))) {
             pbChoreo = samplePbMoveChoreography({
-              action: body.action,
+              action: showAction,
               body,
               time: state.time,
               speciesId: member?.speciesId,
-              stagedCue: pbActorBody(body.action.moveId),
+              stagedCue: pbActorBody(showAction.moveId),
               comboBeat: comboBeats.get(body.id) ?? null,
               reducedMotion
             });
             if (pbChoreo?.frontGesture) frontGesture = pbChoreo.frontGesture;
-          }
+            if (!pbChoreo && !body.action) showAction = null;
+          } else showAction = null;
           // Hold the original hurt and kneeling cels before handing off to
           // the terminal faint clip. This is a playback input only.
           const playbackInput={frontGesture,flight:flight && flight.phase!=='GROUND' ? flight : null,time:state.time,hp:ending || boss?.action==='TRANSFORM'?1:seq===DATA_ARENA_SEQUENCES.DOWN?0:body.hp,
@@ -1060,6 +1113,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               if (h>0) standingScale=GATEKEEPER_HEIGHT/h;
             }
           }
+          lastPlayback=playbackInput;
           let sample=reviewedArena.sample(playbackInput);
           if (idle && sample?.missing && !partial) {
             // A replacement-only atlas may have no native cells. Hold the
@@ -1158,16 +1212,23 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         // A move staged one at a time (PB_MOVE_BY_MOVE_20261127) acts with its own body cues below instead.
         const staged = body.action?.moveId ? pbActorBody(body.action.moveId) : null;
         if (body._clones) for (const c of body._clones) c.visible = false;
+        // A show that is broken off (struck, or walking off) leaves the body beside its place: it slides back, it does not jump.
+        if (pbChoreo?.show && pbChoreo.motion) showOffset = { dx: pbChoreo.motion.dx, dy: pbChoreo.motion.dy - (pbChoreo.motion.lift ?? 0), time: state.time };
+        else if (showOffset) {
+          const q = clamp((state.time - showOffset.time) / 0.14, 0, 1), left = 1 - q * q * (3 - 2 * q);
+          if (left <= 0 || reducedMotion || body.hp <= 0) showOffset = null; else { sprite.x += showOffset.dx * left; sprite.y += showOffset.dy * left; }
+        }
         if (pbChoreo?.motion && !reducedMotion) {
           const cm = pbChoreo.motion;
-          if (!staged?.skyDrop && !contactHolds.has(body.id)) {
+          if (pbChoreo.show || (!staged?.skyDrop && !contactHolds.has(body.id))) {
             sprite.x += cm.dx;
             sprite.y += cm.dy;
-            if (cm.lift) { actionHop += cm.lift; sprite.y -= cm.lift; }
+            if (cm.lift) { actionHop += cm.lift; sprite.y -= cm.lift; } // below zero where the show stays lower than the arena's own leap
           }
           sprite.scale.x *= cm.scaleX;
           sprite.scale.y *= cm.scaleY;
           actionTilt += cm.tilt;
+          actionAlphaMult *= cm.alpha ?? 1;
         }
         if (motion && !reducedMotion && !staged && !pbChoreo) {
           const authoredPose = Boolean(motion.preserveAuthoredPose);
@@ -1268,8 +1329,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         const restY = sprite.y, restHop = actionHop;
         {
           const sa = interrupted ? null : body.action, cueNow = sa?.moveId ? pbActorBody(sa.moveId) : null;
-          if (cueNow && stage.id !== sa.id) stage = { id: sa.id, cue: cueNow, angle: sa.angle ?? (facing > 0 ? 0 : Math.PI), startLeft: 0, dashTotal: 1, endAt: null, ax: body.x, ay: body.y, lift: 0, liftStart: 0, liftEnd: 0, offX: 0, alpha: 1 };
-          const cue = stage.cue;
+          if (cueNow && stage.id !== sa.id) stage = { id: sa.id, cue: cueNow, acted: reducedMotion ? null : showsOwnBody(sa.moveId), angle: sa.angle ?? (facing > 0 ? 0 : Math.PI), startLeft: 0, dashTotal: 1, endAt: null, ax: body.x, ay: body.y, lift: 0, liftStart: 0, liftEnd: 0, offX: 0, alpha: 1 };
+          // A move with shows of its own plays its body itself: the older cue stays out, or lets go when the cast closes.
+          const cue = stage.acted === 'own' || (stage.acted && !sa) ? null : stage.cue;
           if (cue && !reducedMotion && state.gameMode === 'RELAY') {
             const live = Boolean(sa) && sa.id === stage.id;
             const sCos = Math.cos(stage.angle), sDir = sCos >= 0 ? 1 : -1;
@@ -1786,7 +1848,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         }
         shadow.scale.set(roleHeight/64*0.9*firebirdShadow,roleHeight/64*0.75*firebirdShadow);
         const solidRush = stage.cue?.dash?.solid && body.lunge && stage.id === body.action?.id;
-        sprite.alpha = solidRush ? 1 : alpha * actionAlphaMult;
+        sprite.alpha = solidRush ? 1 : (pbChoreo?.show && body.leapSlam ? 1 : alpha) * actionAlphaMult; // a leaping body is seen, it does not blink
         if (body.zoneBoss) {
           if (state.relay.boss.upright) {
             const box=sprite.texture.trim??sprite.texture.orig;
@@ -1827,7 +1889,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         if(edge) edge.sync(state.time,body.hp>0);
         const totalLift = lift + actionHop + knockHop;
         const dash = body.lunge?.actionId ?? (body.dashTimer > 0 || body.state === 'DASH' ? 'dodge' : null);
-        if (relayMode && !reducedMotion && dash !== null && !body.lunge?.combo && frameCount % 2 === 0 && sprite.alpha > 0.25) {
+        if (relayMode && !reducedMotion && dash !== null && !body.lunge?.combo && frameCount % 2 === 0 && sprite.alpha > 0.25 && !state.relay?.performance) {
           const ghostTint = dash === 'dodge'
             ? (body.team === 'player' ? 0x6ff7ff : 0xff9278)
             : (relayLook(body.lunge?.moveId, body.team)?.tint ?? 0x7fe9ff);
@@ -1907,6 +1969,34 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       visualY: () => container.position.y + sprite.y - (torsoLift ?? 30 * displayScale),
       torsoLift: () => torsoLift,
       drawnHeight: () => drawnHeight,
+      /** The picture as it stands now, in the layer's coordinates (transparent margins left out). */
+      drawnBox() {
+        const tex = sprite.texture, trim = tex.trim ?? tex.orig, sx = sprite.scale.x, sy = sprite.scale.y;
+        const a = (trim.x - sprite.anchor.x * tex.orig.width) * sx, b = a + trim.width * sx;
+        const top = container.y + sprite.y + (trim.y - sprite.anchor.y * tex.orig.height) * sy;
+        return { x: container.x + sprite.x + (a + b) / 2, width: Math.abs(b - a), top, bottom: top + trim.height * sy, height: trim.height * Math.abs(sy) };
+      },
+      /** The evolution close-up: whatever the move was doing, the body stands calmly on its drawn place, facing the
+       *  viewer. Runs after update(), which keeps the move's own state untouched, so the move goes on from its clock. */
+      showEvolution({ x, y, back = 0, lift = 0, pose = 'idle', phase = 0, pop = 1 }) {
+        const homeX = container.x + stand.x, homeY = container.y + stand.y;
+        const act = (id, at) => reviewedArena?.sample({ ...lastPlayback, time: state.time + 10, hp: 1, vx: 0, vy: 0, flight: null, hit: false,
+          hitTime: null, victory: false, frontGesture: { pose: id, phase: at, direction: 'D', actionId: -1 } });
+        if (reviewedArena && lastPlayback) {
+          let still = act(pose, phase);
+          if (pose !== 'idle' && still?.action !== pose) still = act('idle', phase);
+          if (still?.geometry && !partial) applyReviewedArenaPoseScale(sprite, still, roleHeight, 0);
+        }
+        sprite.scale.x *= pop; sprite.scale.y *= pop;
+        sprite.position.set(0, -lift); sprite.rotation = 0; sprite.alpha = 1; sprite.tint = 0xffffff; sprite.visible = true;
+        shadow.visible = true; shadow.position.set(0, 0); shadow.alpha = 0.75;
+        for (const part of [flashSprite, wingSprite, healthGfx, ringGfx]) if (part) part.visible = false;
+        if (body._clones) for (const clone of body._clones) clone.visible = false;
+        if (light) positionStarLight(light, 0, -lift - roleHeight * .48, roleHeight * .88, roleHeight, gradeAuraId(auraGrade) === 'UR' || gradeAuraId(body.grade) === 'UR', starAge, reducedMotion || !rich);
+        container.position.set(x + (homeX - x) * back, y + (homeY - y) * back);
+        container.zIndex = BURST_SHOW_Z + 4; container.alpha = 1; container.visible = true;
+        stand.x = stand.y = 0;
+      },
       stageAlpha: () => stage.alpha ?? 1,
       camLift: () => (stage.cue?.skyDrop ? 0 : Math.max(stage.lift ?? 0, stage.camLift ?? 0, flightZ)),
       diagnostics: () => ({ ...(MAP.bossCourt ? {celHeight:(sprite.texture.trim??sprite.texture.orig).height*Math.abs(sprite.scale.y)*view.zoom} : {}), displayScale, roleHeight, drawnHeight, sequenceId: sequence, frameIndex: controller?.getSnapshot().sourceFrameIndex ?? null,
@@ -2815,6 +2905,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   };
   const casterBody = (event) => event.team === 'player' || event.casterId === state.player.id ? state.player
     : (state.rivals ?? []).find(r => r.id === event.casterId) ?? null;
+  openMoveShows((casterId) => { const body = casterBody({ casterId }); return body ? `${body === state.player ? 'own' : 'foe'}:${body.speciesId}` : null; });
 
   // ------------------------------------------------------------------ events -> presentation
   const elementTint = { BURN: 0xff7a2a, DROWN: 0x4fc3ff, STEAM: 0xeef7ff, FROST: 0xb8f0ff, CRYO_BRIDGE: 0xb8f0ff };
@@ -2920,7 +3011,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
         }
         if ((event.type === 'CAST' || event.type === 'ULT_CAST') && (!event.performance || pbMoveBody(event.moveId)?.weatherFinisher) && pbMoveBody(event.moveId)?.dim) { sceneDimUntil = elapsed + (event.windup ?? 0) + pbMoveBody(event.moveId).dim; sceneDimTag = castTagOf(event); }
         const castTag = event.type === 'CAST' || event.type === 'ULT_CAST' ? castTagOf(event) : null;
-        if ((event.type === 'CAST' || event.type === 'ULT_CAST') && (ghostMove || pbMoveBody(event.moveId))) {
+        if ((event.type === 'CAST' || event.type === 'ULT_CAST') && (ghostMove || pbMoveBody(event.moveId) || showsOwnBody(event.moveId))) {
           const b = casterBody(event), cue = pbMoveBody(event.moveId);
           const castFoe = b === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
           elementFx.cast({ tag: castTag, x: event.x, y: event.y - 30, speciesId: casterSpecies(event), moveId: event.moveId, windup: event.windup, angle: event.angle ?? 0,
@@ -2944,7 +3035,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
             angle: event.angle, follow: event.moveId === 'pb-004' ? () => releaseAt(event) : undefined});
         }
         else if (!ghostMove && ((event.type === 'ULT_CAST' && !event.performance) ||
-          (event.type === 'CAST_RELEASE' && event.performance && !pbMoveBody(event.moveId)))) {
+          (event.type === 'CAST_RELEASE' && event.performance && !pbMoveBody(event.moveId) && !showsOwnBody(event.moveId)))) {
           const rect = view ? { x: view.centerX - view.halfW, y: view.centerY - view.halfH, width: view.halfW * 2, height: view.halfH * 2 } : { x: 0, y: 0, width: worldWidth, height: worldHeight };
           const foeBody = event.team === 'player'
             ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0])
@@ -2968,7 +3059,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
               const groundWave = (event.moveId === 'pb-190' || pbMoveBody(event.moveId)?.tracksGroundWave) ? state.shockwaves.find(w => w.actionId === event.actionId) : null;
               const hopBody = pbMoveBody(event.moveId);
               if (hopBody?.landingFlash) triggerImpactFrame(at.x, at.y, 0.085, hopBody.landingFlash, { angle: event.angle, moveId: event.moveId });
-              const hopCue = hopBody?.fireballHop ?? 0, hopAngle = event.angle ?? 0;
+              const hopCue = !reducedMotion && showsOwnBody(event.moveId) === 'own' ? 0 : hopBody?.fireballHop ?? 0, hopAngle = event.angle ?? 0;
               // The foe's live position, for staged moves that draw something at it (reticles, links, arrows).
               const foeBody = dasher === state.player ? ((state.rivals ?? []).find(r => r.active && r.hp > 0) ?? state.rivals?.[0]) : state.player;
               const foe = bodyCenter(foeBody, Boolean(hopBody?.zoneFlight || event.moveId === 'pb-053'));
@@ -4398,7 +4489,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       width: 42, height: 9, hp, tp, fiveStar:actor.fiveStar, bodyX: (screenLeft + screenRight) / 2 };
   }
   function drawVitals(viewport) {
-    if (impactFlashTimer > 0 && impactStyle) {
+    if (evolutionDark > 0.1 || impactFlashTimer > 0 && impactStyle) {
       for (const slot of vitals) slot.graphic.visible = false;
       return;
     }
@@ -4568,7 +4659,9 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       + (boss && boss.state !== "DOWN" ? 0.5 : 0);
     const stageCamLift = Math.max(playerView.camLift?.() ?? 0, ...[...rivalViews.values()].filter((v) => v.container.visible).map((v) => v.camLift?.() ?? 0));
     areaFrame = activeAreaFrame();
-    const performanceFocus = relayPerformanceShot(film);
+    openEvolutions(film);
+    const shot = relayPerformanceShot(film), closeUp = shot?.cue.kind === 'EVOLVE' ? evolutionPlaces.get(shot.cue.side) : null;
+    const performanceFocus = closeUp ? { ...shot, x: closeUp.x, y: closeUp.y } : shot;
     // Retain the measured silhouettes at reveal until each actor is replaced. Ordinary action
     // poses do not steer the wide camera. placeVitals supplies the trimmed cel height in world units.
     const evolving = film?.cues.some(cue => cue.kind === 'EVOLVE');
@@ -4584,6 +4677,24 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       overview: state.gameMode === "RELAY" && state.tournament?.status === "INTRO" });
     const rescue=state.relay?.boss?.rescue ? rescuePose(state.relay.boss,reducedMotion) : null;
     if(rescue || state.relay?.boss?.action==='TRANSFORM') view=lampFrame(view,viewport,state.relay.boss,reducedMotion);
+    if (evolutionPlaces.size && !reducedMotion) {
+      // One evolving body fills the frame; two at once share it.
+      let k = 0, lead = null, left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+      for (const [side, place] of evolutionPlaces) {
+        const show = burstShowOf(side === 'player' ? state.relay.team?.[state.relay.active]?.burst : state.rivals[0]?.burst, state.time);
+        if (!show) continue;
+        // The next form may be larger or smaller: the camera eases to its size instead of jumping at the flash.
+        const ease = place.near ? 1 - Math.exp(-performanceMs / 160) : 1, near = place.near ??= { radius: place.radius, middle: place.middle };
+        near.radius += (place.radius - near.radius) * ease; near.middle += (place.middle - near.middle) * ease;
+        const focusOn = burstShowFocus(show.frame, show.options);
+        if (!lead || focusOn > k) { k = focusOn; lead = show; }
+        left = Math.min(left, place.x - near.radius); right = Math.max(right, place.x + near.radius);
+        top = Math.min(top, place.y - near.middle - near.radius); bottom = Math.max(bottom, place.y - near.middle + near.radius);
+      }
+      if (lead) view = burstShowCloseUp(view, viewport, { x: (left + right) / 2, y: (top + bottom) / 2,
+        radius: evolutionPlaces.size > 1 ? Math.max((bottom - top) / 2, (right - left) * 0.3) : (bottom - top) / 2 }, k,
+        { insets: hudInsets, knock: shake ? burstShowKnock(lead.frame, lead.options) : null });
+    }
     world.scale.set(view.zoom); world.position.set(view.x, view.y);
     for (const { strip,h,v } of outskirts) {
       strip.visible = (!h || (h < 0 ? view.x > 0 : view.x + worldWidth * view.zoom < viewport.width))
@@ -4689,7 +4800,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       vitals[1].rect = null;
     }
     if ((player.vortexHeld ?? 0) > 0) playerView.sprite.rotation = Math.sin(elapsed * 22) * 0.45;
-    if (state.gameMode === 'RELAY') drawArenaBurstShell('player', player, playerBurst, 'PLAYER', playerView);
     if (riding) playerView.container.zIndex = mate.y + 1;
     if (playerView.ringGfx) {
       const g = playerView.ringGfx;
@@ -4706,6 +4816,8 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       for (let i = 0; i < max; i++) g.circle((i - (max - 1) / 2) * 12, 18, 4).fill({ color: i < player.dashCharges ? 0x7fe9ff : 0x334455 });
       g.visible = !rescue && !riding && player.state !== "FALLING";
     }
+    const evolvingBodies = [];
+    if (state.gameMode === 'RELAY') evolvingBodies.push(poseEvolution('player', 'player', player, playerBurst, 'PLAYER', playerView));
     const mateSeq = mate.state === "DOWNED" ? DATA_ARENA_SEQUENCES.DOWN : mate.hitFlash > 0 ? DATA_ARENA_SEQUENCES.HIT
       : mate.surgeAim ? DATA_ARENA_SEQUENCES.ATTACK : Math.hypot(mate.vx, mate.vy) > 30 ? DATA_ARENA_SEQUENCES.WALK : DATA_ARENA_SEQUENCES.STAND;
     mateView.update(dtMs, { x: mate.x, y: mate.y, facing: mate.facing, flash: mate.hitFlash, alpha: mate.state === "DOWNED" ? 0.7 : 1,
@@ -4742,7 +4854,6 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       }
       shownRivals.set(String(rival.id), actorView);
       for (const [key, view] of rivalViews) if (String(key).split(':')[0] === String(rival.id)) view.container.visible = key === viewKey;
-      if (rb) drawArenaBurstShell(`rival:${rival.id}`, rival, rb, 'RIVAL', actorView);
       const seq = rival.hp <= 0 ? DATA_ARENA_SEQUENCES.DOWN : rival.hitFlash > 0 ? DATA_ARENA_SEQUENCES.HIT
         : relayWinner === 'rival' ? DATA_ARENA_SEQUENCES.WIN
         : rival.zoneBoss && (state.relay.boss.action==='LAND' || state.relay.boss.warning && state.relay.boss.left<.44) ? DATA_ARENA_SEQUENCES.ATTACK
@@ -4762,7 +4873,11 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       }
       if (state.gameMode === 'RELAY' && !(rival.zoneBoss && state.relay.boss.submerged) && !(impactFlashTimer > 0 && impactStyle)) drawArenaStatus(`rival:${rival.id}`, rival, actorView, actorView.role ?? 'RIVAL', state.rivals.indexOf(rival) + 1);
       actorView.setHealth(rival.active === false ? 0 : rival.hp / rival.maxHp);
+      if (rb) evolvingBodies.push(poseEvolution(rival === state.rivals[0] ? 'rival' : null, `rival:${rival.id}`, rival, rb, 'RIVAL', actorView));
     }
+    evolutionDark = evolutionShow.update({ area: { x: view.centerX - view.halfW * 1.04, y: view.centerY - view.halfH * 1.04, width: view.halfW * 2.08, height: view.halfH * 2.08, unit: 1 / view.zoom },
+      bodies: evolvingBodies.filter(Boolean) });
+    dimForEvolution(evolutionDark);
     for (const [id, view] of rivalViews) if (!state.rivals.some((rival) => String(rival.id) === String(id).split(':')[0])) { view.destroy(); rivalViews.delete(id); shownRivals.delete(String(id).split(':')[0]); burstShell.retire(`rival:${String(id).split(':')[0]}`); }
     if (!(state.mate.state === "ABSENT")) mateView.container.visible = true; else mateView.container.visible = false;
     // The impact frame's silhouette must not outlive the frame (the player's tint builds on its last value).
@@ -5509,7 +5624,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
   }
 
   function updateIndicators(viewport) {
-    if (state.relay?.boss?.rescue) {
+    if (state.relay?.boss?.rescue || evolutionDark > 0.1) {
       for (const arrow of arrows) arrow.visible = false;
       return;
     }
@@ -5686,6 +5801,7 @@ export function mountDataArenaScene({ stage, sim, cast, bundles = new Map(), qua
       destroyGradeAuras();
       root.destroy({ children: true, texture: false, textureSource: false });
       starLights.dispose();
+      resetMoveShows(); // it asks this scene who sits where
       for (const sprite of [...pool, ...cellPool]) if (!sprite.destroyed) sprite.destroy();
       for (const entry of [...shotPool, ...enemyPool]) for (const part of Object.values(entry)) if (part?.destroy && !part.destroyed) part.destroy();
       for (const chunk of chunks) chunk.texture.destroy(true);

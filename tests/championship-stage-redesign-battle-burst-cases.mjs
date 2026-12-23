@@ -1,7 +1,8 @@
 // OWNER_APPROVED_ADAPTATION 2026-11-02 (STAGE_REDESIGN_BURST_20261102): burst evolution in the auto battle.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createBattleBurst,BATTLE_BURST_WRAP_FRAMES,BATTLE_BURST_FRAMES,BATTLE_BURST_WEAK_FRAMES} from '../src/championship/battle/battleBurst.js';
+import {burstShowMarks} from '../src/championship/contracts/burstEvolutionTimeline.js';
+import {createBattleBurst,battleBurstHoldFrames,BATTLE_BURST_FRAMES,BATTLE_BURST_WEAK_FRAMES} from '../src/championship/battle/battleBurst.js';
 import {listMoveRecordsForSpecies, listMoveRecordsForCombatant} from '../src/championship/battle/battleCatalogs.js';
 import {createBattleRuntime} from '../src/championship/app/battleRuntime.js';
 import {createChannelRng} from '../src/championship/battle/battleRngChannel.js';
@@ -22,8 +23,9 @@ test('a full gauge wraps (battle held), bursts, reverts weakened, then is spent;
   assert.deepEqual(burst.step(10, slots).map(e => e.kind), ['WRAP']);
   assert.equal(burst.holding(), true);
   assert.equal(burst.display(0), null, 'still the 成熟期 while the shell wraps');
-  for (let i = 1; i < BATTLE_BURST_WRAP_FRAMES; i++) assert.deepEqual(burst.hold(10), []);
-  assert.equal(burst.snapshot(0).wrapFrame, BATTLE_BURST_WRAP_FRAMES - 1);
+  for (let i = 1; i < battleBurstHoldFrames(); i++) assert.deepEqual(burst.hold(10), []);
+  assert.equal(burst.snapshot(0).wrapFrame, battleBurstHoldFrames() - 1);
+  assert.equal(battleBurstHoldFrames(), 240, 'Owner 2026-12-24: I takes 4 s');
   assert.deepEqual(burst.hold(10).map(e => e.kind), ['BURST']);
   assert.equal(burst.holding(), false);
   assert.equal(burst.display(0), 139);
@@ -51,7 +53,7 @@ test('a former 究極體 preset fights as its 成熟期 and at its preset streng
   assert.equal(burst.scaleDamage({attackerSlot: 0, defenderSlot: 3, damage: 100}), 100, 'its lower HP, not a damage factor, makes it weaker');
   burst.onHit({attackerSlot: 0, defenderSlot: 3, damage: 60, defenderMaxHp: 100});
   burst.step(1, [alive(), null, null, alive(), null, null]);
-  for (let i = 0; i < BATTLE_BURST_WRAP_FRAMES; i++) burst.hold(1);
+  for (let i = 0; i < battleBurstHoldFrames(); i++) burst.hold(1);
   assert.equal(burst.display(3), null, 'after its burst it is its own preset species');
   assert.equal(burst.species(3), null);
   assert.equal(burst.scaleDamage({attackerSlot: 3, defenderSlot: 0, damage: 170}), 170);
@@ -86,7 +88,8 @@ test('a real match holds the battle during the wrap, becomes the burst form and 
       if (after.burst?.phase === 'WRAP') {
         held++;
         if (wrapFrame === null) { wrapFrame = source.getView().clock.frames; builtMax = after.hp.maximum; }
-        assert.equal(after.speciesId, `species-${String(playerBase).padStart(3, '0')}`);
+        // The new form steps out of the shell while the battle still waits.
+        assert.equal(after.speciesId, `species-${String(after.burst.wrapFrame >= burstShowMarks().reveal ? form.form : playerBase).padStart(3, '0')}`);
       }
       if (before.burst?.phase === 'WRAP' && after.burst?.phase === 'WRAP') assert.equal(source.getView().clock.frames, wrapFrame, 'the battle clock holds');
       if (after.burst?.phase === 'BURST') {

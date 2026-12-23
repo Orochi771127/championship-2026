@@ -9,6 +9,7 @@
 import { PB324_BODY_NEEDS, pb324BodyTraits, pb324Move } from "../../modes/dataArena/dataArenaPb324Catalog.js";
 import { relayAnimPlan } from "../../modes/dataArena/dataArenaRelay.js";
 import { reviewedDirection } from "../reviewedCharacterAnimation.js";
+import { MOVE_SHOWS, moveShow, sampleShowBody } from "./dataArenaMoveVariants.js";
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const easeOutCubic = (t) => 1 - (1 - clamp(t, 0, 1)) ** 3;
@@ -100,6 +101,19 @@ export function resolveMoveChoreographyArchetype(moveId, { move = null, bodyStyl
 }
 
 /**
+ * The arena drops an action within a tenth of a second of its last blow, long before a show has brought the body home.
+ * Returns the action a body should still act out: its own, or the one it had last while the show runs on. A body that is
+ * struck, falls or walks off lets it go.
+ */
+export function actionToFinish(body, held, { speed = 0, stopped = false } = {}) {
+  if (body.action?.moveId) return body.action;
+  const shows = held && held.releasedAt != null ? MOVE_SHOWS[held.moveId] : null;
+  if (!shows || stopped || !(body.hp > 0) || body.cast) return null;
+  const busy = (body.playOut ?? 0) > 0 || (body.followThrough ?? 0) > 0 || Boolean(body.beam);
+  return busy || (speed < 12 && (shows.kind === "rush" || shows.kind === "blink")) ? held : null;
+}
+
+/**
  * Compute per-archetype × per-species-style sprite pose (`frontGesture`) AND additive procedural
  * body motion deltas (`dx, dy, lift, scaleX, scaleY, tilt`) locked 1:1 to the active move clock.
  *
@@ -120,7 +134,7 @@ export function samplePbMoveChoreography({
   if (!pb) return null;
 
   // Respect moves that intentionally freeze on an authored stationary pose (except unlocked cannon salvos!).
-  if (stagedCue?.stationaryPose && !UNLOCKED_STATIONARY_MOVES.has(action.moveId)) return null;
+  if (stagedCue?.stationaryPose && !UNLOCKED_STATIONARY_MOVES.has(action.moveId) && (reducedMotion || !MOVE_SHOWS[action.moveId])) return null;
 
   const bodyStyle = resolveBodyMotionStyle(speciesId, traits);
   const archetype = resolveMoveChoreographyArchetype(action.moveId, { move: pb, bodyStyle, ultimate: action.ultimate });
@@ -144,6 +158,12 @@ export function samplePbMoveChoreography({
   const cosA = Math.cos(angle), sinA = Math.sin(angle);
   const dirSign = cosA >= 0 ? 1 : -1;
   const direction = reviewedDirection(cosA, sinA, (body?.facing ?? 1) >= 0 ? "R" : "L");
+
+  // A move with several shows cuts this cast's own body action together from the same clips.
+  const show = reducedMotion ? null : moveShow(action.moveId, body?.id, action.id);
+  const acted = show && sampleShowBody(show, { action, time, speciesId, angle, anticipation: action.anticipation, body });
+  if (acted) return { archetype, bodyStyle, motion: acted.motion, show: show.name,
+    frontGesture: { actionId: action.id, pose: acted.pose, phase: acted.phase, direction: acted.direction } };
 
   const windupDur = Math.max(0.06, action.windup ?? pb.windup ?? 0.2);
   const recoveryDur = Math.max(0.18, action.recovery ?? pb.recovery ?? 0.28);
