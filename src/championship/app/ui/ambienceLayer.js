@@ -8,8 +8,9 @@ export const AMBIENCE_PARTICLE_CAP = 35;
 
 /** Which mood a hunt biome (or the ranch) gets. */
 export const AMBIENCE_BY_BIOME = Object.freeze({
-  Volcano: 'ember', Canyon: 'ember',
+  Volcano: 'ember',
   Desert: 'plain',                    // bright sand with its own blown sand (sandWind.mjs): no glow and no sparks over it
+  Canyon: 'plain',                    // ochre rock in the sun: red sparks turned it into a second volcano
   Forest: 'motes', Grass: 'motes', Jungle: 'motes', Savanna: 'motes', Damp: 'motes',
   Ice: 'snow',
   Factory: 'data', Sewer: 'data', Mine: 'data', Ruins: 'data',

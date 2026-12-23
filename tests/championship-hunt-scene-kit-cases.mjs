@@ -14,8 +14,9 @@ const kits = Object.keys(MAPS).filter(key => manifestOf(key).kit);
 // triangles in every frame of hm03 on a phone; a remade map may draw a third of that in its fullest screen.
 const VIEW = { width: 512, height: 1109, triangles: 410_000 };                // 375 x 812 px at the hunt's scale 0.732, in world px
 // The kinds that stand by the hundred, so that no single one eats that share: a crown is 1,000 to 1,800 leaf triangles, the ranch cages' own is 2,600.
+// cactus 470: the canyon's own plant, 65 of them on the whole map, about four in a screen.
 // tuft 80 (60 before): the savanna's blades are folded, so that they are not black against its low sun: 66 and 72 triangles, 439 tufts on the whole map.
-const LIMITS = { tree: 2000, far: 1400, fir: 520, spruce: 1000, reed: 220, cattail: 90, lily: 130, palm: 220, cushion: 200, shell: 40, bush: 470, boulder: 120, stone: 120, cobble: 60, rail: 70, lantern: 180, fern: 560, broad: 400, pebble: 80, slab: 40, leafy: 40, tuft: 80, weed: 40, pebbles: 60, flower: 150, mushroom: 460, rock: 200, 'log-a': 520, 'stump-a': 260, leaves: 40, cave: 6000 };
+const LIMITS = { tree: 2000, far: 1400, fir: 520, spruce: 1000, reed: 220, cattail: 90, lily: 130, palm: 220, cushion: 200, shell: 40, cactus: 470, bush: 470, boulder: 120, stone: 120, cobble: 60, rail: 70, lantern: 180, fern: 560, broad: 400, pebble: 80, slab: 40, leafy: 40, tuft: 80, weed: 40, pebbles: 60, flower: 150, mushroom: 460, rock: 200, 'log-a': 520, 'stump-a': 260, leaves: 40, cave: 6000 };
 const CALLS = 28;                                         // and a phone's main thread pays by the call: the first hm03 kit took up to 60, trunk, crown and every variant apart
 const RARE = 40, LANDMARK = 4000, BIG = { 'plant-a': 4100 };   // a kind placed fewer times than this on a whole map is a landmark: one or two in a screen; BIG: the factory's one cooling plant has 4,018
 

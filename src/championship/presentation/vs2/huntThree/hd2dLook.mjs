@@ -42,7 +42,8 @@ const PARTNER_LIGHT = Object.freeze({
       emissive: 1.25, haze: 0xffb27a, hazeAmount: 0.07, bloom: 0.4, threshold: 0.95, saturation: 1.12, vignette: 0.3, exposure: 1.06 }),
     night: Object.freeze({ key: [0xa8c0ff, 0.85], fill: [0xff8a4a, 0.4], sky: 0x5a6fb0, ground: 0x40281c, hemi: 0.5,
       emissive: 1.45, haze: 0x3a4a8a, hazeAmount: 0.08, bloom: 0.55, threshold: 0.85, saturation: 1.1, vignette: 0.38, exposure: 1.08 })
-  })
+  }),
+  hm08: look({ haze: 0xffc890 })
 });
 
 /** Per-map mood, day and night (fields ending _02 are night). */
@@ -58,7 +59,8 @@ export const HD2D_LOOKS = Object.freeze({
     { from: [-34, 30, -12], key: [0xa8c0ff, 1.5], hemi: 0.75, saturation: 0.9, ...FINE }),
   hm06: look({ from: LOW_SUN, key: [0xfff3dc, 4.9], fill: [0x86a2ff, 0], sky: 0xe6f2ff, ground: 0xc9c2a4, hemi: 1.5, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
     { from: LOW_SUN, key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
-  hm08: look({ haze: 0xffc890 }),
+  hm08: look({ from: [-34, 27, -14], key: [0xffe6c0, 4.1], fill: [0x86a2ff, 0], sky: 0xe2ecff, ground: 0xe2ac62, hemi: 1.6, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
+    { from: [-34, 27, -14], key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
   hm09: look({ from: [-34, 30, -14], key: [0xf2f4ee, 1.9], fill: [0x86a2ff, 0], sky: 0xe6f0f2, ground: 0x8a969c, hemi: 1.95, haze: 0x7fa6b4, hazeAmount: 0.02, vignette: 0.16, ...FINE },
     { from: [-34, 30, -14], key: [0xa8c0ff, 1.5], hemi: 0.75, ...FINE }),
   hm10: look({ from: LOW_SUN, key: [0xffe9c4, 4.1], fill: [0x86a2ff, 0], sky: 0xdde8f8, ground: 0xa8987a, hemi: 1.25, haze: 0xfff4e0, hazeAmount: 0.02, vignette: 0.16, ...FINE },
