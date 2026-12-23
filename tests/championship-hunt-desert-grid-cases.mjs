@@ -44,3 +44,13 @@ test('the sewer: the planned cells, one connected ground, four doors that can be
   assert.deepEqual(doors.map(c => [c.id, c.anchorTiles[0], c.mouthTile]), [['hm11-original-door-1', [51, 53], [51, 57]], ['hm11-original-door-2', [59, 2], [59, 6]], ['hm11-original-door-3', [103, 80], [103, 84]], ['hm11-door-4', [33, 143], [33, 147]]]);
   for (let y = 0; y < 180; y++) for (let x = 0; x < 180; x++) { assert.equal(env.readTerrain(x, y), T[sewer.rows[y][x]], `${x},${y}`); if (!env.isBlocked(x, y)) assert.ok(Number.isFinite(flow.distanceAt(x, y)), `a way out from ${x},${y}`); }
 });
+
+// hm15 岩漿山脈, hm17, hm18 (Owner 2026-12-23): their caves are the original's own exits, only named; no cell changes (hunt-wild-flee pins the ways out to the live site's).
+test('the volcano, the oasis and the ruins: their caves by day and by night, on the escape cells that were always there', () => {
+  const NAMED = { hm15: { west: [35, 74], north: [119, 14] }, hm17: { west: [31, 5], east: [103, 32] }, hm18: { west: [15, 5], east: [111, 5], south: [23, 56] } };
+  for (const [map, ends] of Object.entries(NAMED)) for (const id of [`field_${map}_01`, `field_${map}_02`]) {
+    const data = expansions.environments[id], env = createNativeHuntEnvironment(data); assert.equal(data.fleeToEdges, true);
+    assert.deepEqual(data.caveGroups, [{ id: `${map}-original-caves`, caves: Object.entries(ends).map(([name, [x, y]]) => ({ id: `${map}-cave-${name}`, anchorTiles: [[x, y], [x + 1, y]], mouthTile: [x, y + 5] })) }]);
+    for (const [x, y] of data.caveGroups[0].caves.flatMap(c => c.anchorTiles)) { const cell = env.readDirectionCell(x, y); assert.ok(cell.escapeAnchor && cell.escapeBoundary, `${id}: an exit of the original at ${x},${y}`); }
+  }
+});

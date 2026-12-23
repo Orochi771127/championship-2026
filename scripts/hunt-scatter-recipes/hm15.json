@@ -13,7 +13,22 @@
     "basalt",
     "scorch"
   ],
-  "caves": [],
+  "caves": [
+    {
+      "anchor": [
+        35,
+        74
+      ],
+      "mouthRow": 79
+    },
+    {
+      "anchor": [
+        119,
+        14
+      ],
+      "mouthRow": 19
+    }
+  ],
   "paint": [],
   "rules": [],
   "liquid": {
