@@ -155080,7 +155080,7 @@
     },
     {
       "path": "src/championship/app/championshipScreen.js",
-      "sha256": "fc64bd10f45cf9ec1e86bb66f19863975ff8dcdb2bf736af7ce02b1c6493978b"
+      "sha256": "7e31682576de7ebd70873c7e5fbecbe809af02be1829e7cc7c5ceda910d893bd"
     },
     {
       "path": "src/championship/app/championshipScreenStack.js",
@@ -155592,7 +155592,7 @@
     },
     {
       "path": "src/championship/app/ui/screenLayout.css",
-      "sha256": "fe349e112d4d7b809b2915697dfc2e1a95a6a2f770466982b815ec32ec047062"
+      "sha256": "855afda976523137f37f896ade67865544d39d9ee793f98551fd26eca5395f01"
     },
     {
       "path": "src/championship/app/ui/settings.css",

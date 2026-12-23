@@ -186,7 +186,8 @@ export function createChampionshipView({ root, source }) {
             });
             controls.push([entry,button,card]);party.append(card);
           }
-          motion.deal(controls.map(([,,card])=>card));
+          // Thrown in once a round: a refused start paints the same cards again.
+          const round=`${run.category}:${run.round}`;if(dealt!==round){dealt=round;motion.deal(controls.map(([,,card])=>card));}
           if(!candidates.some(c=>c.admission.ok))party.append(element('p','cm-championship-notice',uiText('目前沒有可以參賽的拍檔。')));
         }).catch(()=>{if(!disposed&&version===renderVersion)say(uiText('隊伍資料讀取失敗，請返回後再試。'));});
       }
@@ -227,7 +228,7 @@ export function createChampionshipView({ root, source }) {
 
   // PAGE_MOTION_20261224: the cups are dealt in, a run's round marks follow in order. A repaint of the same board stays still.
   const motion = createPageMotion();
-  let seen = null;
+  let seen = null, dealt = null;
   function moveIn(run) {
     const key = run ? `${run.category}:${run.round}:${run.continues}` : "LIST";
     if (seen === key) return;
