@@ -16,7 +16,7 @@
       "frames": [
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm02-day.webp",
-          "sha256": "c5ebf03f1ed0415938c8ebe5c0404e8b6f4cdcd03f33781567638f450fb44cc6"
+          "sha256": "cab8f149252279b831cf3d71590dd4da7deed079dd942f4bf316dd0a3e060fb7"
         }
       ]
     },
@@ -30,7 +30,7 @@
       "frames": [
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm02-night.webp",
-          "sha256": "10123fad8980c9eb25b2915da7d787760038b563c9ed54df950a5ab6de21218c"
+          "sha256": "55380d3242ff89aecff1af4939e756ff0787722c1159474fee26bc8a241facdc"
         }
       ]
     },
@@ -322,7 +322,7 @@
       "frames": [
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm17-day.webp",
-          "sha256": "7d9fdacac204115f841d3ca7ae9703d9920c86a3353f8b696a893c0963dc6ef8"
+          "sha256": "9098e2405e836a1f39e1520ff5c237ca8d9dffe7abca690f5df05c03f36c5f99"
         }
       ]
     },
@@ -336,7 +336,7 @@
       "frames": [
         {
           "src": "assets/production/hunt/three-fallback-20261023/hm17-night.webp",
-          "sha256": "677f4b15df96206ed0ee3ca79f84988e658c9ddcf4bf8bab1e7035e38d7b59db"
+          "sha256": "a9ad7044e7a3dc03747c5026863ad97554cafe700136c52aaf6ca3ac901662c9"
         }
       ]
     },
