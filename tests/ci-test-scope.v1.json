@@ -452,6 +452,7 @@
     "tests/championship-original-location-art-cases.mjs",
     "tests/championship-original-map-bindings-cases.mjs",
     "tests/championship-original-music-cases.mjs",
+    "tests/championship-owner-feedback-20261224-cases.mjs",
     "tests/championship-p0-p1-tendency-and-identity-cases.mjs",
     "tests/championship-pages-closure-cases.mjs",
     "tests/championship-pages-payload-size-cases.mjs",
