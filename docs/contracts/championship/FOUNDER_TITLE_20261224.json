@@ -1,0 +1,34 @@
+{
+  "id": "FOUNDER_TITLE_20261224",
+  "classification": "OWNER_APPROVED_ADAPTATION: nothing is sold at the 2026-12-25 launch; the free founder box gives a title and the brag card frame, and the box prepared for sale stays whole and hidden",
+  "owner": "2026-12-24: 「好，創始禮盒改成送稱號跟名片框，更新到官網」, 「應該說你把它做成兩個」, 「另一包就是只要給稱號跟名片框，然後把原本的那一包隱藏起來…之後如果我想要把它改成賣錢，我就可以直接快速地轉換不用再重做一包」",
+  "amends": "docs/contracts/championship/FOUNDER_ECONOMY_20261220.json (rules.founderBox and the founder box's key); every rule not named here stands",
+  "supersedes": {
+    "contract": "docs/contracts/championship/GATEKEEPER_PRIZES_20261221.json",
+    "sourceLock": "src/championship/app/championshipStandaloneSave.js"
+  },
+  "saveField": {
+    "path": "progression.cyberGacha.claimed gains the key founder:title-v1; progression.wornTitle may hold the value founder",
+    "migration": "none: both fields are already in the save"
+  },
+  "sourceLocks": {
+    "src/championship/app/championshipStandaloneSave.js": "9defdf02973359a09329fbff9e438761ebe0102f2afaf283dc69693ef2c431f5"
+  },
+  "rules": {
+    "freeBox": "創始紀念禮盒 (founder:title-v1): the title 創始 and the card frame FOUNDER_GOLD. No diamonds, tickets or cores. Free once, after the first tournament medal; no wallet is needed",
+    "earlierBox": "a save with founder:v1 keeps everything that box gave, holds the title too, cannot take the free box again, and counts as an owner of the sold box",
+    "title": "founder is held through the once-only ledger, is worn like every other title and is written on the existing gold plate. No number in the game reads it",
+    "soldBox": "創始馴獸師開拓禮盒 (founder:paid-v1, NT$199: two cores and the frame) is unchanged. Its own card shows only where payments are open, beside the free box; the free box does not count as owning it"
+  },
+  "notChanged": [
+    "payments stay closed in the shipped configuration",
+    "the full-land pack",
+    "the frame's art and the brag card",
+    "the save key and schemaVersion"
+  ],
+  "tests": [
+    "tests/championship-diamond-economy-cases.mjs",
+    "tests/championship-tamer-titles-cases.mjs"
+  ],
+  "physicalDeviceAccepted": false
+}

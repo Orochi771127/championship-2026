@@ -694,8 +694,7 @@ export function createStoryVnStage({
     cam(to, who, ms) { return camera.set(to, who, ms); },
     weather: atmosphere.weather, light: atmosphere.light, crowd: atmosphere.crowd,
     picture(beat, species) {
-      // The player's own partner is always the moving figure, never a drawn picture (Owner 2026-12-21).
-      const portrait = beat.type !== "cutin" || beat.who === "partner" ? null
+      const portrait = beat.type !== "cutin" ? null
         : beat.who === "aichan" ? guidePortrait(actors.get("aichan")?.spec.form)
         : actors.get(beat.who)?.spec.portrait
           ?? (species != null ? (expressionOf(species, beat.mood) ?? expressionOf(species, "angry") ?? expressionOf(species, "shock") ?? expressionOf(species, "serious") ?? expressionOf(species, "happy")) : null);

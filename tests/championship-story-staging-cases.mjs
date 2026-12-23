@@ -1454,20 +1454,31 @@ test("Batch 2: creature HD expression portraits, continuous stage visibility, pa
   stage.dispose();
 });
 
-test("the player's partner is always the moving figure, also when its species has drawn expressions", async () => {
+test("the player's partner shows its drawn face where its species has one, else the moving figure (Owner 2026-12-24)", async () => {
   const { stage, host } = windowedStage({w:390,h:844});
   const figure = host.children.find(node => node.dataset?.side === "right");
-  const kind = async (key, who) => {
-    await stage.enter(key,{species:50,instant:true});
-    stage.setBust("right", who, { key, speaker: key, mood: "happy", instant: true });
+  const kind = async species => {
+    await stage.enter("partner",{species,instant:true});
+    stage.setBust("right", { species }, { key: "partner", speaker: "partner", mood: "happy", instant: true });
     return figure.dataset.kind;
   };
-  assert.equal(await kind("rivalMon", { species: 50 }), "portrait", "another partner of that species shows its drawn face");
-  assert.equal(await kind("partner", { species: 50, partner: true }), "motion");
-  const director = readFileSync("src/championship/presentation/story/storyVnDirector.js", "utf8");
-  assert.match(director, /key === "partner"\) return partnerSpecies == null \? null : \{ species: partnerSpecies, partner: true \}/);
-  const source = readFileSync("src/championship/presentation/story/storyVnStage.js", "utf8");
-  assert.match(source, /beat\.type !== "cutin" \|\| beat\.who === "partner" \? null/, "nor does its cut-in use a drawn picture");
+  assert.equal(await kind(50), "portrait");
+  assert.equal(await kind(9), "motion");
+  stage.dispose();
+});
+
+test("the partner and a story character of its species both stay in the picture, and a missing drawing falls back to the moving figure", async () => {
+  const { stage, host } = windowedStage({w:390,h:844});
+  const [left, right] = ["left","right"].map(side => host.children.find(node => node.dataset?.side === side));
+  const picture = figure => figure.children[0].children[0];
+  await stage.enter("partner",{species:18,instant:true}); await stage.enter("neighborA",{species:18,instant:true});
+  const say = (side, key) => stage.setBust(side, { species: 18 }, { key, speaker: key, mood: "happy", instant: true });
+  say("left","partner"); say("right","neighborA"); say("left","partner");
+  assert.deepEqual([left.hidden, right.hidden], [false, false]);
+  assert.notEqual(picture(left), picture(right), "one element cannot stand on both sides");
+  picture(left).onerror();
+  assert.deepEqual([left.hidden, left.dataset.kind], [false, "motion"]);
+  assert.equal(right.dataset.kind, "portrait");
   stage.dispose();
 });
 

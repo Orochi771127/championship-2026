@@ -12,6 +12,8 @@
 // currency art, the one gacha ticket picture and the inline SVG icons.
 
 import { uiText } from "../text/uiText.js";
+import { describeTitle } from "../contracts/tamerTitles.js";
+import { plate as titlePlate } from "./tamerTitlesPage.js";
 import { arenaText } from "../text/dataArenaText.js";
 import { tamerEmblem } from "../presentation/tamerEmblemArt.js";
 import { prefersReducedMotion } from "../presentation/presentationPreferences.js";
@@ -76,7 +78,6 @@ const REFUSALS = Object.freeze({
   RUN_FULL: "這台已經運轉到 24 小時上限了。",
   NOT_A_CORE: "這個道具不能部署到籠舍。",
   FOUNDER_PACK_LOCKED: "贏得第一枚錦標賽獎牌後才能領取。",
-  FOUNDER_PACK_ON_SALE: "創始禮盒改為購買。",
   ALREADY_CLAIMED: "已經領取過了。",
   NO_DIAMOND_WALLET: "這個版本沒有鑽石錢包。",
   // SKILL_IMPRINT_SCROLL 2026-11-17.
@@ -453,10 +454,13 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
   const boxPane = element("div", "cm-gacha__pane cm-gacha__pane--box");
   const rewardsCard = element("section", "cm-gacha__rewards");
   const founderCard = element("section", "cm-gacha__founder");
+  // The box sold for money, beside the free one: hidden while payments are closed (FOUNDER_TITLE_20261224).
+  const paidCard = element("section", "cm-gacha__founder cm-gacha__founder-paid");
+  paidCard.hidden = true;
   // Owner 2026-12-21: the full-land pack, beside the founder box where payments are open.
   const landCard = element("section", "cm-gacha__founder cm-gacha__land-pack");
   landCard.hidden = true;
-  boxPane.append(rewardsCard, founderCard, landCard);
+  boxPane.append(rewardsCard, founderCard, paidCard, landCard);
   let bagSelection = null;
   let partnerSelection = null;
   let personalitySelection = null;
@@ -739,6 +743,7 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
           else if (result.kind === "SYNTH") await smeltFurnace();
           if (!life.signal.aborted) await reveal(result, { fromChute: Boolean(action.pull) });
         } else fx(root, "gacha-use", result.kind === "ARMED" ? uiText("已裝填") : result.kind === "DISARMED" ? uiText("已取回")
+          : result.kind === "FOUNDER" ? uiText("獲得創始稱號與名片框！")
           : result.kind === "MOUNT" ? uiText("已掛載") : result.kind === "UNMOUNT" ? uiText("已卸下")
           : result.kind === "ENGRAVE" ? uiText("學會 {skill}", { skill: scrollSkillName(result.skill) })
           : result.kind === "IMPRINT" ? uiText("已拓印 {skill}", { skill: scrollSkillName(result.skill) })
@@ -1084,40 +1089,39 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     rewardsCard.append(claim, list);
 
     paintLandPack(frame.landPack ?? null);
-    const founder = frame.founder;
-    founderCard.hidden = !founder;
+    paintFounder(founderCard, frame.founder);
+    paintFounder(paidCard, frame.founderPaid ?? null);
+  }
+
+  /** A founder box's card: the free one (title and card frame) or, where payments are open, the one sold. */
+  function paintFounder(card, founder) {
+    card.hidden = !founder;
     if (!founder) return;
-    founderCard.dataset.state = founder.claimed ? "claimed" : founder.unlocked ? "ready" : "locked";
-    const art = image(founder.art, "cm-gacha__founder-art", uiText("創始馴獸師開拓禮盒"));
+    const sale = founder.sale, name = uiText(sale ? "創始馴獸師開拓禮盒" : "創始紀念禮盒");
+    card.dataset.state = founder.claimed ? "claimed" : founder.unlocked ? "ready" : "locked";
+    const art = image(founder.art, "cm-gacha__founder-art", name);
     const copy = element("div", "cm-gacha__founder-copy");
     const title = element("h3", "cm-gacha__founder-title");
-    title.append(gachaIcon("crown", "cm-gacha__founder-crown"), element("span", "", uiText("創始馴獸師開拓禮盒")));
+    title.append(gachaIcon("crown", "cm-gacha__founder-crown"), element("span", "", name));
     const contents = element("ul", "cm-gacha__founder-items");
-    // Owner 2026-12-21 (choice A): the box on sale holds no diamonds and no tickets, so those lines show only in the free claim.
-    if (founder.diamonds > 0) {
-      const diamonds = element("li", "");
-      diamonds.append(gachaCurrencyImage("diamond", "cm-gacha__price-icon"), element("span", "", uiText("鑽石 ×{n}", { n: fmt(founder.diamonds) })));
-      contents.append(diamonds);
+    if (founder.title) {
+      const titleLine = element("li", "");
+      titleLine.append(titlePlate(describeTitle(founder.title)), element("span", "", uiText("創始專屬稱號")));
+      contents.append(titleLine);
     }
     for (const entry of founder.items) {
       const row = element("li", "");
       row.append(image(entry.art, "cm-gacha__founder-icon"), element("span", "", `${uiText(entry.name)} ×${entry.quantity}`));
       contents.append(row);
     }
-    if (founder.tickets > 0) {
-      const tickets = element("li", "");
-      tickets.append(gachaTicketImage("cm-gacha__price-icon cm-gacha__price-icon--ticket"), element("span", "", uiText("數碼轉蛋券 ×{n}", { n: founder.tickets })));
-      contents.append(tickets);
-    }
     // The box's own art: the frame the brag card wears from then on (FOUNDER_ECONOMY_20261220).
     const frameLine = element("li", "");
     frameLine.append(image(founder.frameArt, "cm-gacha__founder-frame"), element("span", "", uiText("創始專屬名片框")));
     contents.append(frameLine);
-    const sale = founder.sale;
     const state = element("p", "cm-gacha__plate cm-gacha__note", sale
       ? uiText(founder.claimed ? "已擁有，感謝支持！" : "刷卡付款・付款後送達")
-      : uiText(founder.claimed ? "已領取，感謝支持！"
-        : founder.unlocked ? "測試版：達成錦標賽頭銜，可免費領取 1 次。" : "測試版：贏得第一枚錦標賽獎牌後，可免費領取 1 次。"));
+      : uiText(founder.claimed ? "已領取！到「馴獸師」頁戴上稱號。"
+        : founder.unlocked ? "免費，每人 1 次。" : "贏得第一枚錦標賽獎牌，免費領取。"));
     const label = sale ? (founder.claimed ? uiText("已擁有") : uiText("NT${n} 購買", { n: sale.priceTwd })) : uiText(founder.claimed ? "已領取" : "免費領取");
     const take = key("cm-gacha__action cm-gacha__action--primary cm-gacha__founder-claim", label, gachaIcon("gift", "cm-gacha-key__icon"));
     take.disabled = !founder.available;
@@ -1128,7 +1132,7 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
       if (sale) void intents.buyFounderPack?.(); else void run({ call: () => intents.claimFounderPack() });
     });
     copy.append(title, element("span", "cm-gacha__founder-tag", uiText("固定內容・零隨機")), contents, state, take);
-    founderCard.replaceChildren(art, copy);
+    card.replaceChildren(art, copy);
   }
 
   /** The full-land pack: the land now and after, the memory card it adds, one buy key (never a gacha action). */
