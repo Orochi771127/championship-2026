@@ -157152,7 +157152,7 @@
     },
     {
       "path": "src/championship/presentation/ranchGroundContact.js",
-      "sha256": "6cd8612a6a8a092e9c2f7bd832e6626c2811baf54860cb167d3cc39818f27b9e"
+      "sha256": "f122038b029b60fae030cd0b7c84eaf55bb991fe9dbb0a397f76434fd0d9fb33"
     },
     {
       "path": "src/championship/presentation/ranchGroundShadows.js",
@@ -157184,7 +157184,7 @@
     },
     {
       "path": "src/championship/presentation/ranchThreeScene.js",
-      "sha256": "82f23bcc20e66d6ff42a1ed0a05ee7168c02ba61571fe7e355343677f34a30bd"
+      "sha256": "84855e1b7eff4461014b4e483741c5a47bfba05da6b3507a0fc6b4ebd076fd78"
     },
     {
       "path": "src/championship/presentation/ranchWaterfalls.js",
@@ -157520,7 +157520,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/groundContact.mjs",
-      "sha256": "950bd7cdae118be92f592e5a5d1003b604d1942b9fc1dd42828f676f0fb5da6e"
+      "sha256": "a0349166e6f8c109512c1ac69c105c0056739a8524665bfc0e38f7bc1ea15ec6"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/hd2dLook.mjs",
@@ -161717,7 +161717,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/batchedActorLayer.mjs",
-      "sha256": "ddd284e5111ba1e630ba2ed88907ee688b635b7038422e1ab09dfdce9e84cf8a"
+      "sha256": "83073117651ffc2408aa5791490e700c90ce45083ffcd789d2a548ac9292c595"
     },
     {
       "path": "src/championship/worldMap/worldWindupPose.js",

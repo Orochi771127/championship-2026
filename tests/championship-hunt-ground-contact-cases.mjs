@@ -48,6 +48,29 @@ test('wading sets the partner waterline; leaving the water clears it; a jump cle
   gc.dispose();
 });
 
+test('the rings stand round the body where it leaves the water, not round the feet under it', () => {
+  // Owner 2026-12-24: the partner should be in the middle of the ripple. The body is cut at the waterline, so rings
+  // laid round the feet below it show under the partner.
+  const canvas = { width: 0, height: 0, getContext: () => ({ beginPath() {}, arc() {}, ellipse() {}, stroke() {}, fill() {}, fillRect() {} }) }, before = globalThis.document;
+  globalThis.document = { createElement: () => canvas };
+  try {
+    const scene = new THREE.Scene(), gc = createHuntGroundContact({ THREE, scene, map, mapKey: 'hm01' }), actor = partner();
+    const wild = { worldX: 500, worldY: 700, worldZ: 0 }, base = { wild, kind: 'water', actor, quad, groundHeight: 0.4, visible: true, now: 350 };
+    const foot = map.screen(map.ground(500, 700, 0.4)), middles = () => scene.children.filter(m => m.renderOrder === -0.8 && m.visible).map(m => {
+      const p = m.geometry.attributes.position, at = [0, 1, 2, 3].map(i => map.screen([p.getX(i), p.getY(i), p.getZ(i)]));
+      return [0, 1].map(axis => at.reduce((sum, v) => sum + v[axis], 0) / 4 - foot[axis]);
+    });
+    const stands = (x, y, what) => { const all = middles(); assert.equal(all.length, 2, what); for (const m of all) assert.ok(Math.abs(m[0] - x) < 0.2 && Math.abs(m[1] - y) < 0.2, `${what}: ${m}`); };
+    gc.update('a', base); stands(0, -huntWaterlinePx(30), 'in the shallows');
+    // A long tail or one wing: round the measured lower body, as its shadow is.
+    gc.update('a', { ...base, footprint: { x: -5, radiusX: 8 } }); stands(-5, -huntWaterlinePx(30), 'a body beside its foot point');
+    // On the way into the deep and afloat: always on the line itself.
+    for (const deep of [{ share: 0.2, line: 5.9 }, { share: 0.5, line: 4.25 }, { share: 1, line: 1.5 }])
+      { gc.update('a', { ...base, deep: { wake: 0, ux: 1, uy: 0, speed: 0, ...deep } }); stands(0, -deep.line, `deep ${deep.share}`); }
+    gc.dispose(); assert.equal(scene.children.length, 0);
+  } finally { globalThis.document = before; }
+});
+
 test('ice mirrors the current drawing below the feet and hides off the ice', () => {
   const scene = new THREE.Scene(), gc = createHuntGroundContact({ THREE, scene, map, mapKey: 'hm13' });
   const actor = partner(), wild = { worldX: 800, worldY: 800 };
