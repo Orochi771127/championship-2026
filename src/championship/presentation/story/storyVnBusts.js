@@ -69,14 +69,13 @@ export function createBusts({ doc, busts, clock, reduced, actors, ratioOf, expre
     peak = Math.max(peak, held);
     return { held, peak, busts: pool.stats().held, standing };
   }
-  function describe({ guide, species, art, partner }, mood) {
+  function describe({ guide, species, art }, mood) {
     if (art?.src) return { ...art, right: !["lord", "man", "bear", "lava", "abyss"].includes(art.name) };
     if (guide) {
       const base = guidePortrait(guide);
       return { ...(expressionOf("aichan-" + appearance(guide), mood === "calm" ? "talk" : mood) ?? base), base, right: true };
     }
-    // The player's own partner stays the moving figure (Owner 2026-12-21), also when its species has drawn faces.
-    if (species != null && !partner) {
+    if (species != null) {
       // Rescue the 59 HD drawn creature expression portraits (STORY_VN_EXPRESSIONS) before falling back to pixel motion.
       const expr = expressionOf(species, mood)
         ?? expressionOf(species, "serious")
