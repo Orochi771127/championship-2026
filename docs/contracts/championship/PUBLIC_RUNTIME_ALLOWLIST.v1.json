@@ -134129,33 +134129,6 @@
       ]
     },
     {
-      "path": "assets/production/hunt/hm11-three-c2-20261125/manifest.json",
-      "sha256": "0633c1b973a5c507948ddb6665d52c76df69602c4a917043763243c2bb39ae34",
-      "jsonFields": [
-        "assetVersion",
-        "bytes",
-        "clearColor",
-        "elevationDegrees",
-        "exclusions",
-        "fields",
-        "file",
-        "flatSupport",
-        "glb",
-        "height",
-        "map",
-        "projection",
-        "schema",
-        "sha256",
-        "unitsPerWorldPixel",
-        "worldHeightPx",
-        "worldWidthPx"
-      ]
-    },
-    {
-      "path": "assets/production/hunt/hm11-three-c2-20261125/terrain-props.glb",
-      "sha256": "9a5b8f0373359ffe28cd1361e358196ac6a73bce37959ae012e89bbfffe48bec"
-    },
-    {
       "path": "assets/production/hunt/hm13-three-c3-20261126/manifest.json",
       "sha256": "1879a9ce1f7b3fd399e5e3d1c63d63d997c6c606c4ddeaf5d827847f7e0f9440",
       "jsonFields": [
@@ -134371,7 +134344,7 @@
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm11-day.webp",
-      "sha256": "8b1876ef92bd28c2edc501f14a56b4f21d0207eb141fe90c38cc3e28532b38bf"
+      "sha256": "4eade079755f5d504d952a7b7683561b3d904b77251d80e7c74d2c1410a1dc71"
     },
     {
       "path": "assets/production/hunt/three-fallback-20261023/hm13-day.webp",
@@ -136231,7 +136204,7 @@
     },
     {
       "path": "assets/production/PUBLIC_RUNTIME_INDEX.json",
-      "sha256": "04d76580941643c27979333b7e3fbc366964758038c18d85f6c8b2f6034cac87"
+      "sha256": "1e6a3318650202d94b2ecbe0220b28615e65746a0b6507d85d913a16ad6e8c48"
     },
     {
       "path": "assets/production/partner-supplements-r1/gale.png",
@@ -136750,7 +136723,7 @@
     },
     {
       "path": "assets/production/public-runtime/hunt-three-fallback.map.v1.json",
-      "sha256": "2adc0840f6a927bcd3ebd806b09e37e36e6567faa226374d09445bcab6010d6e",
+      "sha256": "929f29ed1d757fb3f651d29d67f6b3add28ab5d190774791a5ea9b9cfddf9026",
       "jsonFields": [
         "schemaVersion",
         "kind",
@@ -158650,7 +158623,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/createHuntThreeMap.mjs",
-      "sha256": "2215f6ce3d3cde91abb8ecfe749febb6e19c8c32499fc045378a06cc1c47b8d9"
+      "sha256": "580483a34d471a75a81a9e19ff8a9332ad6c0930bd1eae8c1726f14d25cdeb32"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/dracoLifecycle.mjs",
@@ -158658,7 +158631,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/drainFlow.mjs",
-      "sha256": "6d5e83105cba14b76b6d29dea75f8759fa3c5408e72011fde6cce4bc21c0a2fe"
+      "sha256": "0ece139c1b4429dfd3c771714d8baafd4dffa6cd22cafa4f1fdb75f82a171c61"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/externalMapAssets.mjs",
@@ -158678,7 +158651,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/hd2dLook.mjs",
-      "sha256": "f6f84fb83867b00792a830b17e5f0b2b681e91fc6745b523708887b73d1ff932"
+      "sha256": "a74f4f9b114cbb1506864bc0f8450429726b36d443c24b447fd1097591b9f62e"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/hm01SupportCorridors.mjs",
@@ -158698,7 +158671,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/manifestBindings.mjs",
-      "sha256": "d9fd88119ce4dbffbf2d5fb79c39582a25fe0bc0b2b960bab9e8b98b7ca9c6d1"
+      "sha256": "206fc77d0a64b418e278f5d841403ef3a305ab470443c7c8ebda744ec1385516"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/nativeActorAdapter.mjs",
@@ -159975,7 +159948,7 @@
     },
     {
       "path": "src/data/championship/catalogs/hunt-art-expansions-20261023.json",
-      "sha256": "5d792be43d3d5107be60048c39e0f2185a5b3f5b39f9ba7c4c8e26c1df074d22",
+      "sha256": "459715f48e043ba7ef0d0778757c1ab3ec5425bb3bfb7461a69a79d0d12dce78",
       "jsonFields": [
         "adaptation",
         "anchorTiles",
@@ -171088,7 +171061,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/sceneKit.mjs",
-      "sha256": "3d214f05d6f08c7f238dd9faac4644c7ba60d5b1cad0bc1e2bba632372e6eb31"
+      "sha256": "4e71bac2ef430029ac5e4faaeee5a5641bcc3ad2d56fa3792119bd1f75406bd1"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/shadowWindow.mjs",
@@ -172106,6 +172079,77 @@
         "weed-b",
         "wing"
       ]
+    },
+    {
+      "path": "assets/production/hunt/hm11-three-v9-20261223/ground-concrete.webp",
+      "sha256": "af2f376fc674c2e45b26c8637428033cf0ab90e5290fc5f2943a4b82694a9633"
+    },
+    {
+      "path": "assets/production/hunt/hm11-three-v9-20261223/ground-grime.webp",
+      "sha256": "807d682f688026515596d695113e167c611bac96a7b3b40643725ef041a742eb"
+    },
+    {
+      "path": "assets/production/hunt/hm11-three-v9-20261223/ground-lit.webp",
+      "sha256": "7f0d4e5d8e0076502720f63ca7a865c934f0173a9350eacc299d5647f5051123"
+    },
+    {
+      "path": "assets/production/hunt/hm11-three-v9-20261223/land.glb",
+      "sha256": "15a413b79f60d941d5e9769bcc4ebf091ba54311475c1fc76cf4b904bc8e7af0"
+    },
+    {
+      "path": "assets/production/hunt/hm11-three-v9-20261223/manifest.json",
+      "sha256": "63826e7b1cff618a9b4c99cbba2eecbba46c225d324767cec664b61ea99b6ecc",
+      "jsonFields": [
+        "assetVersion",
+        "bubbles",
+        "bytes",
+        "clearColor",
+        "current",
+        "deep",
+        "elevationDegrees",
+        "exclusions",
+        "fields",
+        "file",
+        "flatSupport",
+        "foam",
+        "glb",
+        "ground",
+        "height",
+        "id",
+        "kit",
+        "light",
+        "liquid",
+        "map",
+        "mask",
+        "parts",
+        "placements",
+        "projection",
+        "schema",
+        "sewage",
+        "sha256",
+        "shallow",
+        "unitsPerWorldPixel",
+        "worldHeightPx",
+        "worldWidthPx"
+      ]
+    },
+    {
+      "path": "assets/production/hunt/hm11-three-v9-20261223/mask.webp",
+      "sha256": "5e7e4cd6766e86de97172d6fcfcbb64f519d4385d01dfedb3951fb0173437ca7"
+    },
+    {
+      "path": "assets/production/hunt/hm11-three-v9-20261223/parts.glb",
+      "sha256": "88c90349691ab61ed9c08d5ea160b7cafc80bef6fe216ee7bcfaef3aa3a5283a"
+    },
+    {
+      "path": "assets/production/hunt/hm11-three-v9-20261223/placements.json",
+      "sha256": "5fc1706103f396eea9a07dcdc2c3c8fb887d6ed19b7760ad00d57d65c41bf362",
+      "jsonFields": [
+        "block",
+        "kinds",
+        "map",
+        "schema"
+      ]
     }
   ],
   "assets": [
@@ -172147,7 +172191,7 @@
     {
       "id": "art:public:map:hunt-three-fallback:v1",
       "src": "assets/production/public-runtime/hunt-three-fallback.map.v1.json",
-      "sha256": "2adc0840f6a927bcd3ebd806b09e37e36e6567faa226374d09445bcab6010d6e"
+      "sha256": "929f29ed1d757fb3f651d29d67f6b3add28ab5d190774791a5ea9b9cfddf9026"
     },
     {
       "id": "art:public:metadata:arena-harbor:v1",

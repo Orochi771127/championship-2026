@@ -1,5 +1,5 @@
-// What runs out of the drain pipes (2026-11-26, thick since 2026-12-23): the factory (hm10) and the sewer (hm11)
-// drew outflow ribbons under their pipes that stood still. The delivered "drain phase" GLBs are pixels
+// What runs out of the drain pipes (2026-11-26, thick since 2026-12-23): the factory (hm10) and the sewer (hm11,
+// whose new land of 2026-12-23 brings its own falls, drawn by liquidFlow.mjs) drew outflow ribbons under their pipes that stood still. The delivered "drain phase" GLBs are pixels
 // reconstructed from reference art and stay out of the product; this is an original, procedural replacement:
 // the same sludge as in the canal pours as one thick rope, sinks slowly, spreads at the foot and creeps on
 // to the canal. Its colours are the map's own sewage colours (liquidFlow.mjs), so both always match.
@@ -14,10 +14,8 @@ import { LIQUID_STYLES } from './liquidFlow.mjs';
 const ribbon = (x, y, path) => Object.freeze(path.map(([dy, h, w]) => Object.freeze([x, y + dy, h, w])));
 // The factory's three pipes: the fall is 16 px high, then the tongue creeps over the wet floor to the canal.
 const HM10 = [[-1.2, 0.78, 24], [1.4, 0.75, 24], [5.8, 0.56, 24], [12.6, 0.2, 26], [15.7, 0.03, 44], [26, 0.02, 52], [60, 0.02, 46], [98.8, 0.02, 48]];
-const HM11 = [[0, 0.01, 18], [91, 0.01, 41]];
 export const DRAIN_STREAMS = Object.freeze({
-  hm10: Object.freeze([ribbon(784, 1120, HM10), ribbon(1544, 1120, HM10), ribbon(24.8, 1696, HM10)]),
-  hm11: Object.freeze([ribbon(447.5, 96, HM11), ribbon(1471.5, 96, HM11), ribbon(959.5, 912, HM11), ribbon(1408, 1344, HM11)])
+  hm10: Object.freeze([ribbon(784, 1120, HM10), ribbon(1544, 1120, HM10), ribbon(24.8, 1696, HM10)])
 });
 
 const LIFT = 0.015;

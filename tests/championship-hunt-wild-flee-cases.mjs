@@ -12,7 +12,7 @@ import { createNativeHuntEnvironment, resolveNativeHuntEnvironment } from '../sr
 import { stepNativeHuntMovement } from '../src/championship/hunt/capture/nativeHuntMovement.js';
 import { huntEscapeFlow, prepareHuntPathSteering, HUNT_ESCAPE_FLOW } from '../src/championship/hunt/capture/huntPathSteering.js';
 
-const factoryPlan = JSON.parse(fs.readFileSync('scripts/data/hunt-hm10-grid-20261223.json', 'utf8'));
+const cellPlan = (map) => JSON.parse(fs.readFileSync(`scripts/data/hunt-${map}-grid-20261223.json`, 'utf8'));
 const Q = 4096;
 const expansions = JSON.parse(fs.readFileSync('src/data/championship/catalogs/hunt-art-expansions-20261023.json', 'utf8'));
 // Every rebuilt variant (_01 and _02) is played (AI review HF-R6: the sweep used to skip the _02 maps).
@@ -101,13 +101,14 @@ test('the desert alone counts caves and edge exits alike; every other map flees 
   hm11: ['97fee25e2b9b3a40'], hm13: ['39af37fc4258202b', '39af37fc4258202b'], hm14: ['22b610c6ad0440c6', '22b610c6ad0440c6'],
   hm15: ['f148c98ff7b5a8a5', 'f148c98ff7b5a8a5'], hm17: ['1debb7c1730c2a55', '1debb7c1730c2a55'], hm18: ['8bb007d47f3eb662', '8bb007d47f3eb662']
   };
-  // Maps with new open ground (Owner 2026-12-23): with exactly the planned tiles closed again every way out is the live one.
-  const closedAgain = { field_hm10_01: factoryPlan.newOpen };
+  // Maps with new cells (Owner 2026-12-23): with exactly the planned tiles set back, and without the sewer's fourth door, every way out is the live one.
+  const plans = { field_hm10_01: cellPlan('hm10'), field_hm11_01: cellPlan('hm11') };
   const shipped = (id) => {
-    const data = expansions.environments[id], shut = closedAgain[id]; if (!shut) return data;
+    const data = expansions.environments[id], plan = plans[id]; if (!plan) return data;
     const terrain = data.terrainRuns.flatMap(([n, v]) => Array(n).fill(v));
-    for (const [x, y] of shut) { assert.equal(terrain[y * data.width + x], 0, `${id} ${x},${y} is open now`); terrain[y * data.width + x] = 1; }
-    return { ...data, terrainRuns: terrain.map((v) => [1, v]) };
+    for (const [x, y] of plan.newOpen) { assert.notEqual(terrain[y * data.width + x], 1, `${id} ${x},${y} is open now`); terrain[y * data.width + x] = 1; }
+    for (const [x, y] of plan.newClosed ?? []) { assert.equal(terrain[y * data.width + x], 1, `${id} ${x},${y} is closed now`); terrain[y * data.width + x] = 0; }
+    return { ...data, terrainRuns: terrain.map((v) => [1, v]), caveGroups: data.caveGroups.map((g) => ({ ...g, caves: g.caves.filter((c) => c.id !== 'hm11-door-4') })) };
   };
   for (const id of liveMaps.filter((key) => !flagged.includes(key))) {
     const env = createNativeHuntEnvironment(shipped(id)), flow = huntEscapeFlow(env), ways = new Int32Array(env.width * env.height);

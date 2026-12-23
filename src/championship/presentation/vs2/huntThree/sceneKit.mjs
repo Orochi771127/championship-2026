@@ -11,8 +11,8 @@ import { validateVents } from './ambientLife.mjs';
 
 export const MASK_WIDTH = 720, MASK_HEIGHT = 1440;
 
-/** What gives light itself (glow-*: lava falls, pools, cracks) stays as bright in the shade and at night, and throws no shadow. */
-const glows = (material) => Boolean(material?.name?.startsWith('glow-'));
+/** What gives light itself (glow, glow-*: lamps, lava falls, pools, cracks) stays as bright in the shade and at night, and throws no shadow. */
+const glows = (material) => /^glow(-|$)/.test(material?.name ?? '');
 /** The land's walls and glowing places, matt like the parts. */
 export function landMaterial(THREE, from) {
   const made = new THREE.MeshLambertMaterial({ name: from.name, map: from.map, color: from.color, vertexColors: from.vertexColors, side: from.side });

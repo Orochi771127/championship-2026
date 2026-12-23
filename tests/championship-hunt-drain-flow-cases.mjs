@@ -12,8 +12,8 @@ import { DRAIN_STREAMS, drainFlowGeometry, createHuntDrainFlow } from '../src/ch
 
 const manifest = (key) => JSON.parse(fs.readFileSync(MAPS[key].directory + MAPS[key].manifest.file, 'utf8'));
 
-test('only the factory and sewer outlets run, and every ribbon goes down the screen', () => {
-  assert.deepEqual(Object.keys(DRAIN_STREAMS).sort(), ['hm10', 'hm11']);
+test('only the factory outlets are ribbons (the sewer\'s falls belong to its land), and every ribbon goes down the screen', () => {
+  assert.deepEqual(Object.keys(DRAIN_STREAMS), ['hm10']); assert.ok(manifest('hm11').kit, 'hm11 is a kit map: its land pours the sewage itself');
   for (const [key, streams] of Object.entries(DRAIN_STREAMS)) {
     assert.ok(streams.length >= 3, key);
     for (const ribbon of streams) {
@@ -25,7 +25,7 @@ test('only the factory and sewer outlets run, and every ribbon goes down the scr
 });
 
 test('the flow lies on the drawn ribbon: each vertex projects back to its screen spot', () => {
-  for (const key of ['hm10', 'hm11']) {
+  for (const key of ['hm10']) {
     const map = projectionForManifest(manifest(key));
     const g = drainFlowGeometry(map, DRAIN_STREAMS[key]);
     let v = 0;
@@ -42,9 +42,9 @@ test('one mesh, drawn over the ribbon without hiding partners, gone with reduced
   const scene = new THREE.Scene();
   let reduced = false;
   const page = { documentElement: { dataset: {} }, defaultView: { matchMedia: () => ({ matches: reduced }) } };
-  const flow = createHuntDrainFlow({ THREE, scene, map: projectionForManifest(manifest('hm11')), mapKey: 'hm11', doc: page });
+  const flow = createHuntDrainFlow({ THREE, scene, map: projectionForManifest(manifest('hm10')), mapKey: 'hm10', doc: page });
   const mesh = scene.children.find(child => child.isMesh);
-  assert.equal(flow.count, 4);
+  assert.equal(flow.count, 3);
   assert.equal(mesh.material.depthWrite, false);
   assert.equal(mesh.material.polygonOffset, true);
   flow.update({ now: 1500 });
@@ -56,7 +56,7 @@ test('one mesh, drawn over the ribbon without hiding partners, gone with reduced
   assert.equal(mesh.visible, true); assert.equal(flow.diagnostics().moving, false);
   flow.dispose();
   assert.equal(scene.children.length, 0);
-  assert.equal(createHuntDrainFlow({ THREE, scene, map: null, mapKey: 'hm13' }).count, 0);
+  assert.equal(createHuntDrainFlow({ THREE, scene, map: null, mapKey: 'hm13' }).count, 0); assert.equal(createHuntDrainFlow({ THREE, scene, map: null, mapKey: 'hm11' }).count, 0);
 });
 
 test('the rope has the colours of the map\'s own sewage and reaches from every pipe down to the canal', () => {

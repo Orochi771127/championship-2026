@@ -6,6 +6,7 @@ import test from 'node:test';
 import expansions from '../src/data/championship/catalogs/hunt-art-expansions-20261023.json' with { type: 'json' };
 import plan from '../scripts/data/hunt-hm16-grid-20261223.json' with { type: 'json' };
 import factory from '../scripts/data/hunt-hm10-grid-20261223.json' with { type: 'json' };
+import sewer from '../scripts/data/hunt-hm11-grid-20261223.json' with { type: 'json' };
 import { createNativeHuntEnvironment } from '../src/championship/hunt/capture/nativeHuntSceneSources.js';
 import { huntEscapeFlow } from '../src/championship/hunt/capture/huntPathSteering.js';
 
@@ -35,4 +36,11 @@ test('the factory: every deck tile is open and dry, its ends lead on, and only t
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { assert.equal(env.readTerrain(x, y), 0, `deck ${x},${y}`); assert.ok(Number.isFinite(flow.distanceAt(x, y)), `a wild at ${x},${y} knows a way out`); }
     for (const [x, y] of ends) assert.equal(env.isBlocked(x, y), false, `the bridge leads on at ${x},${y}`);
   }
+});
+
+// hm11 下水道路 (Owner 2026-12-23): corners cut at 45 degrees, a fourth door in the south-west; the three old doors stay.
+test('the sewer: the planned cells, one connected ground, four doors that can be reached', () => {
+  const data = expansions.environments.field_hm11_01, env = createNativeHuntEnvironment(data), flow = huntEscapeFlow(env), doors = data.caveGroups.flatMap(g => g.caves), T = { '.': 0, '#': 1, '~': 2 };
+  assert.deepEqual(doors.map(c => [c.id, c.anchorTiles[0], c.mouthTile]), [['hm11-original-door-1', [51, 53], [51, 57]], ['hm11-original-door-2', [59, 2], [59, 6]], ['hm11-original-door-3', [103, 80], [103, 84]], ['hm11-door-4', [33, 143], [33, 147]]]);
+  for (let y = 0; y < 180; y++) for (let x = 0; x < 180; x++) { assert.equal(env.readTerrain(x, y), T[sewer.rows[y][x]], `${x},${y}`); if (!env.isBlocked(x, y)) assert.ok(Number.isFinite(flow.distanceAt(x, y)), `a way out from ${x},${y}`); }
 });

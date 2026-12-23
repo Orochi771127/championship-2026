@@ -37,8 +37,9 @@ def glb_json(path):
 
 
 def parts_of(path):
-    doc = glb_json(path)
-    return {doc['nodes'][i]['name']: doc['nodes'][i]['extras'] for i in doc['scenes'][doc.get('scene', 0)]['nodes']}
+    doc = glb_json(path); nodes = [doc['nodes'][i] for i in doc['scenes'][doc.get('scene', 0)]['nodes']]
+    if [n['name'] for n in nodes] == ['none'] and not doc.get('meshes'): return {}          # hm11: everything belongs to the land, the file only completes the set
+    return {n['name']: n['extras'] for n in nodes}
 
 
 def noise(rng, cell, size=N * FINE, octaves=2):

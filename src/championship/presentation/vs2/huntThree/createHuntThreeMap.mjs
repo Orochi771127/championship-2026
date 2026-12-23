@@ -305,7 +305,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
     if(touched.has(wild.wildId)||wild.bound||huntWildGlow(wild))return false;
     if(!sprite?.visible||!node?.visible)return false;
     const t=sprite.texture;if(!t?.frame||!t.source?.resource||(t.rotate&&t.rotate!==12))return false;
-    return huntGroundKind(next.terrainAt?.(wild.worldX,wild.worldY),manifest.map,wild.worldX,wild.worldY)!=='water';
+    return huntGroundKind(next.terrainAt?.(wild.worldX,wild.worldY),manifest.map,wild.worldX,wild.worldY,manifest.kit?.wade)!=='water';   // who wades is drawn on its own, with the waterline
   }
   function drawBatched({wild,node,sprite,frame,support,quad,opacity}){
     const lean=Number.isFinite(node.motionLean)?node.motionLean:0;
