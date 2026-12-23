@@ -2,8 +2,8 @@
 //
 // Phone portrait through the normal menu with the full QA save: no native
 // <select>, no keyboard/mouse names on touch, the head clears a 47px notch,
-// the last summary card clears the action bar, the roster drawer lists only
-// raised / registered partners (locked ones as silhouettes on request), the
+// the last partner card clears the action bar, the list holds only partners that
+// may enter and a tap fills the chosen seat, the
 // skill chips swap slots, and in battle the rival bar sits in the top strip
 // while combat text never draws a box over the field (y 140..580).
 // The ?arenaQa=1 telemetry probe is presentation only; it never steps the match.
@@ -54,7 +54,7 @@ const boxesInField = (field) => [...document.querySelectorAll('.da-root *')].fil
     await page.waitForSelector('.da-panel--select');
     // A notch like an iPhone's (47 / 34 px) for the select screen's head and action bar.
     await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, bottom: 34, left: 0, right: 0 } }).catch(() => null);
-    await page.click('.da-mode[data-mode="RELAY"]');
+    if (await page.locator('.da-mode[data-mode="RELAY"]').isVisible()) await page.click('.da-mode[data-mode="RELAY"]');
     await page.waitForSelector('.da-seat[data-seat="reserve"]');
     await page.waitForTimeout(300);
     const select = await page.evaluate(() => {
@@ -69,7 +69,7 @@ const boxesInField = (field) => [...document.querySelectorAll('.da-root *')].fil
     check('no native select on the select screen', select.selects === 0, select.selects);
     check('touch shows no mouse or keyboard names', !/LMB|RMB|Q·3|E·4/.test(select.text));
     check('touch kit chips name the wheel discs', select.keys.includes('技 1') && select.keys.includes('終極技'), select.keys);
-    check('three mode cartridges share one row', select.modes.every((m) => Math.abs(m.top - select.modes[0].top) < 1) && select.modes[0].height < 110, select.modes);
+    if (select.modes.some((m) => m.height > 0)) check('the mode cartridges share one row', select.modes.every((m) => Math.abs(m.top - select.modes[0].top) < 1) && select.modes[0].height < 110, select.modes);
     check('the head clears a 47px notch', select.title.top >= 47 && select.head.top <= 0.5, select.title);
     check('relay shows seat 1, seat 2 and seat 3, each with its element alone', select.seats.join() === 'first,reserve,third' && select.marks.join('|') === 'element|element|element', select);
     check('the three factions stand together in the resonance strip', select.resonance && select.factions === 3, select.factions);

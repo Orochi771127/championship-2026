@@ -3571,6 +3571,20 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // 3v3 list shows a close-up of the partner's encyclopedia illustration, framed on the measured head box and
     // feathered at the edges. An exception to the 11-12 "illustration only in the Dex" rule for this screen only;
     // a partner without an illustration keeps its pixel portrait.
+    const sightWaits = new Map();
+    const sight = typeof IntersectionObserver === "function" ? new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        const wait = sightWaits.get(target); sightWaits.delete(target); sight.unobserve(target);
+        if (wait) setTimeout(() => { if (!signal.aborted) wait(); }, 300);
+      }
+    }) : null;
+    signal.addEventListener("abort", () => { sight?.disconnect(); sightWaits.clear(); }, { once: true });
+    /** Once, a moment after `node` first comes into view. */
+    function onFirstSight(node, then) {
+      if (!sight) { setTimeout(() => { if (!signal.aborted) then(); }, 300); return; }
+      sightWaits.set(node, then); sight.observe(node);
+    }
     function headCloseUp(id) {
       const speciesIndex = (relayPartner(id) ?? DATA_ARENA_PARTNERS.find((p) => p.id === id))?.speciesIndex;
       const hero = databaseHeroPortrait(speciesIndex);
@@ -3587,11 +3601,17 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       img.style.width = `${(hero.width * k * 100).toFixed(2)}%`;
       img.style.left = `${(50 - cx * k * 100).toFixed(2)}%`;
       img.style.top = `${(54 - cy * k * 100).toFixed(2)}%`;
-      // Until the illustration arrives (a slow connection), the partner's pixel portrait holds the tile.
-      const placeholder = portrait(id, "da-head__pixel");
-      // Loaded is not drawn yet: the shade and the pixel body stay until the picture is decoded, so no tile blinks white.
-      const show = () => head.classList.add("is-loaded");
+      // Loaded is not drawn yet: the shade stays until the picture is decoded, so no tile blinks white. Only a picture
+      // that is still missing a moment after its card came into view borrows the pixel portrait, and gives it back.
+      let pixel = null;
+      const show = () => { head.classList.add("is-loaded"); pixel?.dispose(); pixel = null; };
       img.addEventListener("load", () => { if (img.decode) void img.decode().then(show, show); else show(); }, { once: true, signal });
+      onFirstSight(head, () => {
+        const species = partnerArt(id)?.speciesId;
+        if (!species || !head.isConnected || head.classList.contains("is-loaded")) return;
+        pixel = createActionPortrait({ species, still: true, lazy: false, className: "da-head__pixel da-partner__body", reducedMotion });
+        head.prepend(pixel.element);
+      });
       // A dropped request is asked for again; after three misses the pixel portrait keeps the tile.
       let misses = 0;
       img.addEventListener("error", () => {
@@ -3599,7 +3619,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         const again = setTimeout(() => { if (img.isConnected) img.src = `${hero.src}${hero.src.includes("?") ? "&" : "?"}again=${misses}`; }, 800 * misses);
         signal.addEventListener("abort", () => clearTimeout(again), { once: true });
       }, { signal });
-      head.append(placeholder, img);
+      head.append(img);
       return head;
     }
     function partnerTile(row) {
@@ -3677,25 +3697,27 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     function pickFromList(row) {
       if (!dataArenaEntryUsable(row)) { hint(t("entry.lockedHint")); return; }
       tick();
-      const seatedBefore = teamIds();
+      const seated = [partnerId, relayReserveId, relayThirdId], from = seated.indexOf(row.id), places = moves.places(squad);
       if (gameMode !== "RELAY") partnerId = row.id;
-      else if (row.id === partnerId) fillSeat = 0;
-      else if (row.id === relayReserveId) fillSeat = 1;
-      else if (row.id === relayThirdId) fillSeat = 2;
       else {
-        if (fillSeat === 0) partnerId = row.id;
-        else if (fillSeat === 1) relayReserveId = row.id;
-        else relayThirdId = row.id;
+        // A partner that already stands in another seat changes places with the chosen one.
+        if (from >= 0) seated[from] = seated[fillSeat];
+        seated[fillSeat] = row.id;
+        [partnerId, relayReserveId, relayThirdId] = seated;
         // Stay on the chosen seat (its moves are open below); move on only while a seat is still empty.
-        const empty = [partnerId, relayReserveId, relayThirdId].findIndex((seatId) => !seatId);
+        const empty = seated.findIndex((seatId) => !seatId);
         if (empty >= 0) fillSeat = empty;
       }
+      const cardOf = () => [...list.children].find((node) => node.dataset.partner === row.id);
+      const top = cardOf()?.getBoundingClientRect?.().top;
       refresh();
-      if (gameMode === "RELAY" && !seatedBefore.includes(row.id)) {
-        const card = [...list.children].find((node) => node.dataset.partner === row.id);
-        moves.fly(card?.querySelector(".da-head, .da-partner__art"), [...squad.children].find((node) => node.dataset.partner === row.id), panel);
-        moves.drop(card?.querySelector(".da-partner__seat"));
-      }
+      if (gameMode !== "RELAY") return;
+      // Open move choices close with a pick, above the list: the tapped card stays under the finger.
+      const card = cardOf(), jump = (card?.getBoundingClientRect?.().top ?? 0) - (top ?? 0);
+      if (top !== undefined && Math.abs(jump) > 1) body.scrollTop += jump;
+      if (from >= 0) moves.slide(squad, places);
+      else moves.fly(card?.querySelector(".da-head, .da-partner__art"), [...squad.children].find((node) => node.dataset.partner === row.id), panel);
+      moves.drop(card?.querySelector(".da-partner__seat"));
     }
     let hintTimer = null;
     const hintLine = el("p", "da-hint");
@@ -3786,7 +3808,11 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       }
       const rental = teamIds().some((id) => entryOf(gameMode, id)?.entry === "RENTAL");
       if (rental) side.append(el("p", "da-rental-note", t("entry.rentalHint")));
+      // The keys in the dock are made again: the one that held the focus hands it to its successor.
+      const held = dock.contains(document.activeElement) ? document.activeElement : null;
+      const heldKey = held?.matches(".da-dock__swap") ? ".da-dock__swap" : held?.dataset.slot ? `.da-chips__slots > [data-slot="${held.dataset.slot}"]` : null;
       dock.replaceChildren(seats, side);
+      if (heldKey) dock.querySelector(heldKey)?.focus({ preventScroll: true });
       const kitNow = relayPage ? `${teamIds()[fillSeat] ?? ""}` : null;
       if (entered && relayPage && seatShown !== fillSeat) moves.rise(squad.children[fillSeat]);
       seatShown = fillSeat;
@@ -3796,16 +3822,19 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       // order, the scroll place and the loaded pictures stay.
       const team = teamIds();
       const usableRows = entriesFor(gameMode).filter(dataArenaEntryUsable);
-      const rows = !relayPage ? entriesFor(gameMode) : usableRows.filter((row) => stageFilter === null || stageOf(row.id) === stageFilter);
+      const rows = relayPage ? usableRows : entriesFor(gameMode);
       const nextKey = relayPage ? rows.map((row) => `${row.id}:${row.entry}`).join() : null;
       if (nextKey === null || nextKey !== listKey) list.replaceChildren(...rows.map(partnerCard));
       listKey = nextKey;
       for (const node of list.children) {
-        const seat = team.indexOf(node.dataset.partner);
+        // A stage tab only hides: building a hundred cards again held a slow phone for half a second.
+        node.hidden = relayPage && stageFilter !== null && stageOf(node.dataset.partner) !== stageFilter;
+        const seat = team.indexOf(node.dataset.partner), seatKey = seat < 0 ? "" : seat === 2 ? "third" : seat === 1 ? "reserve" : "first";
+        if (node.dataset.seat === seatKey) continue;
         node.setAttribute("aria-checked", String(seat >= 0));
         const seatBadgeKey = seat === 2 ? "seat.badge.third" : seat === 1 ? "seat.badge.reserve" : "seat.badge.first";
         node.querySelector(".da-partner__seat").textContent = seat < 0 ? "" : t(gameMode === "RELAY" ? seatBadgeKey : "seat.badge.ace");
-        node.dataset.seat = seat < 0 ? "" : seat === 2 ? "third" : seat === 1 ? "reserve" : "first";
+        node.dataset.seat = seatKey;
       }
       const fillSeatKey = fillSeat === 2 ? "seat.badge.third" : fillSeat === 1 ? "seat.badge.reserve" : "seat.badge.first";
       listHead.replaceChildren(el("h3", "da-subtitle", relayPage ? t("select.fill", { seat: t(fillSeatKey) }) : t("select.heading")), ...(relayPage ? [stageTabs(usableRows)] : []));
