@@ -13,7 +13,29 @@
     "earth",
     "grass"
   ],
-  "caves": [],
+  "caves": [
+    {
+      "anchor": [
+        15,
+        5
+      ],
+      "mouthRow": 10
+    },
+    {
+      "anchor": [
+        111,
+        5
+      ],
+      "mouthRow": 10
+    },
+    {
+      "anchor": [
+        23,
+        56
+      ],
+      "mouthRow": 61
+    }
+  ],
   "paint": [],
   "rules": []
 }

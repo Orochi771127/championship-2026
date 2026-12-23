@@ -159661,7 +159661,7 @@
     },
     {
       "path": "src/data/championship/catalogs/hunt-art-expansions-20261023.json",
-      "sha256": "459715f48e043ba7ef0d0778757c1ab3ec5425bb3bfb7461a69a79d0d12dce78",
+      "sha256": "dbea8c0d349adbbde7d12a4fd2ab81c50d86095784982616852f6ce841a3405c",
       "jsonFields": [
         "adaptation",
         "anchorTiles",

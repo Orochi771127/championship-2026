@@ -13,7 +13,22 @@
     "wet",
     "path"
   ],
-  "caves": [],
+  "caves": [
+    {
+      "anchor": [
+        31,
+        5
+      ],
+      "mouthRow": 10
+    },
+    {
+      "anchor": [
+        103,
+        32
+      ],
+      "mouthRow": 37
+    }
+  ],
   "paint": [],
   "rules": [],
   "liquid": {
