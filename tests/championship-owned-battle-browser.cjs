@@ -59,18 +59,13 @@ const output=require('./browser-qa-output.cjs')('owned-battle');fs.mkdirSync(out
   await page.locator('#cm-root[data-screen="BATTLE_RESULT"]').waitFor({timeout:10000});
   await page.screenshot({path:path.join(output,'battle-result.png')});
   const resultText=await page.locator('#cm-root').innerText();
-  const panels=[];
-  while(await page.getByRole('button',{name:'下一頁',exact:true}).count()){
-   panels.push(await page.locator('#cm-root').innerText());
-   await page.getByRole('button',{name:'下一頁',exact:true}).click();
-  }
-  panels.push(await page.locator('#cm-root').innerText());
+  assert.equal(await page.getByRole('button',{name:'下一頁',exact:true}).count(),0,'the result is one page');
   await page.screenshot({path:path.join(output,'battle-final-panel.png')});
   await page.getByRole('button',{name:'返回牧場',exact:true}).click();
   await page.locator('[data-screen="RAISING_HOME"]').waitFor();
   assert.deepEqual(errors,[]);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-  fs.writeFileSync(path.join(output,'result.json'),JSON.stringify({passed:true,fixture:'tests/fixtures/championship-owned-party.html',ordinaryEntry:true,naturalAdultProgression:false,delayedLoading:true,simulatedMilliseconds:elapsed,resultText,panels,returnedHome:true,errors},null,2));
+  fs.writeFileSync(path.join(output,'result.json'),JSON.stringify({passed:true,fixture:'tests/fixtures/championship-owned-party.html',ordinaryEntry:true,naturalAdultProgression:false,delayedLoading:true,simulatedMilliseconds:elapsed,resultText,returnedHome:true,errors},null,2));
   console.log('CHAMPIONSHIP_OWNED_BATTLE_BROWSER_PASS');
  }catch(e){await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});throw e;}
  finally{releaseLoading?.();await browser.close();}

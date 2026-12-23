@@ -915,7 +915,7 @@
   color: #fff;
   text-shadow: 0 2px 0 var(--ax-ink);
 }
-:root[data-theme="arcade"] .cm-vs5-root:not([data-screen="BATTLE_FIELD"]) :is(.cm-vs5-practice-member, .cm-vs5-match, .cm-vs5-fighter, .cm-vs5-result__body, .cm-vs5-team-preview, .cm-vs5-link, .cm-vs5-password-maker) :is(.cm-vs5-entry-notice, p, span) { text-shadow: none; }
+:root[data-theme="arcade"] .cm-vs5-root:not([data-screen="BATTLE_FIELD"]) :is(.cm-vs5-practice-member, .cm-vs5-match, .cm-vs5-fighter, .cm-vs5-team-preview, .cm-vs5-link, .cm-vs5-password-maker) :is(.cm-vs5-entry-notice, p, span) { text-shadow: none; }
 :root[data-theme="arcade"] .cm-vs5-arena-choice select { border: var(--ax-border); border-radius: var(--r-control); background: var(--ax-paper); color: var(--ax-ink); font-weight: 800; box-shadow: 0 4px 0 var(--ax-ink); }
 /* Numbers ride above both bars. */
 .cm-vs5-meter :is(.cm-vs5-meter__value, .cm-vs5-meter__number-part) { position: relative; z-index: 2; }
@@ -926,7 +926,6 @@
 @media (max-width: 600px) {
   :root body .cm-vs2-root[data-screen] :is(.cm-vs2-shop__sheet, .cm-vs2-database__sheet) { padding: 0; }
 }
-
 
 /* ======================================================================== *
  * Raising HUD 2026-10-27 (Owner): nothing on the field overlaps.
@@ -2795,7 +2794,7 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
 :root[data-motion="reduced"] .cm-vs5-vsboard__vs { animation: none; }
 @media (prefers-reduced-motion: reduce) { .cm-vs5-vsboard__vs { animation: none; } }
 
-/* ==== Battle UI pass 2026-10-28: automatic battle HUD and the victory podium ====
+/* ==== Battle UI pass 2026-10-28: automatic battle HUD ====
    Floating HUD: each side's chips are armoured team plates (ours green / cyan,
    theirs red / violet) on an opaque base, so their words never sit on the
    arena's fences. The bands themselves stay transparent and pass input
@@ -2937,169 +2936,10 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 1px 0 var(--key-shade);
 }
 
-/* Victory podium. The party stands centred (battleResultCharacters.js
-   "podium" layout); the pixel shards and the light burst behind them, never
-   over a face: the characters sit above the highlight's back layer. */
-:root:not([data-theme="classic"]) .cm-vs5-result__characters { z-index: 2; }
-:root:not([data-theme="classic"]) .cm-vs5-result__stage .cm-highlight__stairs { left: calc(var(--hl-ax) + 96px); top: calc(var(--hl-ay) - 132px); }
-/* Spotlight (Owner 2026-11-09: the flat trapezoid read as a pasted picture). A real
-   light from above: a hot source at the top, a cone whose edges fade out (two
-   half-width masks, so the cone fits any stage size), light brightening toward
-   the floor, a few slow shafts, dust drifting up through the beam, a warm pool
-   under the feet and the rest of the stage pushed into shadow. Light adds with
-   screen; motion is transform and opacity only, and stops under reduced motion. */
-:root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__stage::after {
-  /* The shadow around the light. */
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: radial-gradient(48% 46% at var(--result-light-x, 50%) calc(70cqh + 8cqw), transparent 0 42%, rgba(10, 5, 30, 0.38) 82%, rgba(10, 5, 30, 0.55) 100%);
-  /* No box: the shadow fades in from the stage top and out toward its foot. */
-  -webkit-mask: linear-gradient(180deg, transparent 0, #000 16%, #000 78%, transparent 100%);
-  mask: linear-gradient(180deg, transparent 0, #000 16%, #000 78%, transparent 100%);
-  pointer-events: none;
-}
-:root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__stage::before {
-  /* The pool where the light lands, with the podium's ring kept faint. */
-  z-index: 1;
-  top: calc(70cqh + 1cqw);
-  height: 18cqw;
-  background:
-    radial-gradient(closest-side, rgba(255, 249, 228, 0.85), rgba(255, 230, 160, 0.42) 28%, rgba(255, 214, 120, 0.14) 60%, transparent 100%),
-    radial-gradient(closest-side, transparent 76%, rgba(111, 247, 255, 0.42) 79%, transparent 84%);
-  mix-blend-mode: screen;
-  animation: cm-spot-pool 900ms 260ms ease-out both;
-}
-.cm-vs5-result__spot { display: none; }
-:root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__spot {
-  position: absolute;
-  z-index: 1;
-  display: block;
-  /* As wide as the party standing in it: one partner a narrow cone, three a broad one. */
-  --spot-w: clamp(40%, calc(var(--result-light-w, 52%) + 12%), 96%);
-  left: calc(var(--result-light-x, 50%) - var(--spot-w) / 2);
-  width: var(--spot-w);
-  top: -2cqh;
-  height: calc(72cqh + 20cqw);
-  overflow: hidden;
-  /* The light does not stop on a line: above the feet it is all beam, and on
-     the floor it spreads into an ellipse that fades out on every side. */
-  -webkit-mask: linear-gradient(180deg, #000 0, #000 calc(72cqh + 3cqw), transparent calc(72cqh + 9.5cqw)),
-    radial-gradient(50% 8cqw at 50% calc(72cqh + 9.5cqw), #000 0, rgba(0, 0, 0, 0.8) 40%, transparent 100%);
-  mask: linear-gradient(180deg, #000 0, #000 calc(72cqh + 3cqw), transparent calc(72cqh + 9.5cqw)),
-    radial-gradient(50% 8cqw at 50% calc(72cqh + 9.5cqw), #000 0, rgba(0, 0, 0, 0.8) 40%, transparent 100%);
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
-.cm-vs5-result__cone { position: absolute; inset: 0; display: block; pointer-events: none; }
-:root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__cone {
-  background:
-    radial-gradient(16% 7% at 50% 0, rgba(255, 252, 238, 0.95), rgba(255, 238, 190, 0.35) 55%, transparent 100%),
-    linear-gradient(90deg, transparent 34%, rgba(255, 246, 214, 0.12) 50%, transparent 66%),
-    linear-gradient(180deg, rgba(255, 242, 205, 0.06) 0%, rgba(255, 238, 192, 0.16) 52%, rgba(255, 230, 172, 0.34) 100%);
-  /* Two half-width masks: each half's 50 % line runs from the apex to a bottom corner. */
-  -webkit-mask: linear-gradient(to bottom right, transparent 46%, #000 54%) left / calc(50% + 1px) 100% no-repeat,
-    linear-gradient(to bottom left, transparent 46%, #000 54%) right / calc(50% + 1px) 100% no-repeat;
-  mask: linear-gradient(to bottom right, transparent 46%, #000 54%) left / calc(50% + 1px) 100% no-repeat,
-    linear-gradient(to bottom left, transparent 46%, #000 54%) right / calc(50% + 1px) 100% no-repeat;
-  transform-origin: 50% 0;
-  animation: cm-spot-open 760ms 120ms cubic-bezier(.2, .8, .2, 1) both;
-}
-.cm-vs5-result__shafts, .cm-vs5-result__dust, .cm-vs5-result__motes { position: absolute; display: block; pointer-events: none; }
-.cm-vs5-result__dust { inset: 0; overflow: hidden; }
-.cm-vs5-result__shafts {
-  inset: 0 -12%;
-  background:
-    repeating-linear-gradient(94deg, transparent 0 7%, rgba(255, 246, 220, 0.10) 9% 11%, transparent 13% 21%);
-  animation: cm-spot-shafts 7s var(--ease-loop) infinite alternate;
-}
-.cm-vs5-result__motes {
-  inset: 0 0 -60% 0;
-  opacity: 0.7;
-  background:
-    radial-gradient(circle, rgba(255, 252, 240, 0.95) 0 1px, transparent 1.8px) 12px 40px / 58px 86px,
-    radial-gradient(circle, rgba(255, 244, 210, 0.75) 0 1.4px, transparent 2.2px) 31px 10px / 83px 121px,
-    radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 0.8px, transparent 1.4px) 5px 70px / 41px 67px;
-  animation: cm-spot-motes 22s linear infinite;
-}
-@keyframes cm-spot-open {
-  0% { opacity: 0; transform: scaleX(0.35) scaleY(0.6); }
-  100% { opacity: 1; transform: none; }
-}
-@keyframes cm-spot-pool { 0% { opacity: 0; transform: scale(0.6); } 100% { opacity: 1; transform: none; } }
-@keyframes cm-spot-shafts { 0% { opacity: 0.55; transform: translateX(-3%); } 100% { opacity: 1; transform: translateX(3%); } }
-@keyframes cm-spot-motes { 0% { transform: translateY(0); } 100% { transform: translateY(-37.5%); } }
-:root[data-motion="reduced"] .cm-vs5-root[data-screen="BATTLE_RESULT"] :is(.cm-vs5-result__cone, .cm-vs5-result__shafts, .cm-vs5-result__motes) { animation: none; }
-:root[data-motion="reduced"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__stage::before { animation: none; }
+:root[data-motion="reduced"] .cm-vs5-root .cm-vs5-log__detail, :root[data-motion="reduced"] .cm-vs5-root .cm-vs5-log__detail::after { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion]) .cm-vs5-root[data-screen="BATTLE_RESULT"] :is(.cm-vs5-result__cone, .cm-vs5-result__shafts, .cm-vs5-result__motes) { animation: none; }
-  :root:not([data-motion]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__stage::before { animation: none; }
-}
-:root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__body {
-  border: 3px solid var(--ax-ink);
-  border-radius: 10px 26px 10px 26px;
-  background: linear-gradient(180deg, #fffdf2, var(--ax-paper));
-  box-shadow: var(--ax-hl), 0 7px 0 var(--ax-ink);
-  color: var(--ax-ink);
-}
-:root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell[data-verdict="TEAM_ZERO_AHEAD"] .cm-vs5-result__body {
-  box-shadow: var(--ax-hl), inset 0 0 0 3px #ffd23f, inset 0 0 0 5px #fff, 0 7px 0 var(--ax-ink);
-}
-:root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell[data-verdict="TEAM_ZERO_AHEAD"][data-panel="RESULT"] .cm-vs5-result__body .cm-vs5-title {
-  color: #ffd23f;
-  -webkit-text-stroke: 6px var(--ax-ink);
-  paint-order: stroke fill;
-  text-shadow: 0 3px 0 #a36a00, 0 6px 0 var(--ax-ink);
-  animation: cm-podium-title 620ms var(--ax-spring) both;
-}
-:root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell[data-verdict="TEAM_ZERO_AHEAD"][data-panel="RESULT"] .cm-vs5-result__body .cm-vs5-title::before {
-  content: ""; display:inline-block; width:1.25em; height:1.25em; vertical-align:middle; margin-inline-end:.2em; background:url("../../../../assets/production/ui/ui-icons-r1/trophy.webp") center / contain no-repeat;
-  -webkit-text-stroke: 0;
-}
-@keyframes cm-podium-title {
-  0% { opacity: 0; transform: scale(0.55); }
-  60% { opacity: 1; transform: scale(1.14); }
-  100% { opacity: 1; transform: scale(1); }
-}
-:root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__settlement {
-  position: relative;
-  overflow: hidden;
-  padding: 7px 16px;
-  border: 3px solid var(--ax-ink);
-  border-radius: 6px 16px 6px 16px;
-  background: linear-gradient(180deg, #fff0a0 0 30%, var(--ax-yellow) 30% 72%, #f0a51a 72%);
-  color: #3a2400;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 0 4px 0 var(--ax-ink);
-}
-:root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__settlement::before {
-  content: "";
-  position: absolute;
-  inset: -30% auto -30% 0;
-  width: 30%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
-  transform: translateX(-140%) skewX(-20deg);
-  animation: cm-cutin-sweep 900ms 260ms var(--ax-snap) both;
-  pointer-events: none;
-}
-:root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__amount {
-  display: inline-block;
-  color: #241400;
-  font-size: calc(30px * var(--text-scale, 1));
-  animation: cm-num-pop 520ms 200ms var(--ax-spring) both;
-}
-:root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__cap { color: #5a3a00; }
-:root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell > .cm-vs5-action--primary {
-  min-height: 62px;
-  font-size: calc(20px * var(--text-scale, 1));
-  letter-spacing: 0.08em;
-}
-:root[data-motion="reduced"] .cm-vs5-root :is(.cm-vs5-log__detail, .cm-vs5-result__body .cm-vs5-title, .cm-vs5-result__amount),
-:root[data-motion="reduced"] .cm-vs5-root :is(.cm-vs5-log__detail, .cm-vs5-result__settlement)::after,
-:root[data-motion="reduced"] .cm-vs5-root .cm-vs5-result__settlement::before { animation: none !important; }
-@media (prefers-reduced-motion: reduce) {
-  .cm-vs5-root :is(.cm-vs5-log__detail, .cm-vs5-result__body .cm-vs5-title, .cm-vs5-result__amount),
-  .cm-vs5-root .cm-vs5-log__detail::after, .cm-vs5-root .cm-vs5-result__settlement::before { animation: none !important; }
+  .cm-vs5-root .cm-vs5-log__detail,
+  .cm-vs5-root .cm-vs5-log__detail::after { animation: none !important; }
 }
 
 /* ==== Battle plan (作戰方針), Owner 2026-10-28: one three-way choice per partner
@@ -4085,17 +3925,6 @@ body:not([data-desktop-raising]):has(#cm-root[data-active-screen="RAISING_HOME"]
    the full width of the bar) hid the green HP; inside a bar the number has no plate. */
 :root .cm-vs5-shell[data-hud="floating"] .cm-vs5-meter > .cm-vs5-fighter__hp { background: none; box-shadow: none; }
 
-/* Result: one clean title. Win: gold with a dark edge; loss: cool silver with a navy edge. */
-:root:not([data-theme="none"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell[data-panel="RESULT"] .cm-vs5-result__body .cm-vs5-title {
-  -webkit-text-stroke: 0; paint-order: normal; letter-spacing: 0.04em;
-  background: var(--title-fill); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-  text-shadow: none; filter: drop-shadow(-2px 0 0 var(--title-edge)) drop-shadow(2px 0 0 var(--title-edge)) drop-shadow(0 -2px 0 var(--title-edge)) drop-shadow(0 3px 0 var(--title-edge)) drop-shadow(0 0 10px var(--title-glow));
-  --title-fill: linear-gradient(180deg, #ffffff 0%, #d5dde9 52%, #93a3bc 100%); --title-edge: #16224a; --title-glow: rgba(120, 160, 230, 0.45);
-}
-:root:not([data-theme="none"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell[data-verdict="TEAM_ZERO_AHEAD"][data-panel="RESULT"] .cm-vs5-result__body .cm-vs5-title {
-  --title-fill: linear-gradient(180deg, #fff6c8 0%, #ffd23f 48%, #f0a51a 100%); --title-edge: #2a1600; --title-glow: rgba(255, 196, 40, 0.55);
-}
-:root:not([data-theme="none"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell[data-panel="RESULT"] .cm-vs5-result__body .cm-vs5-title::before { content: none; }
 /* Result: what each side did -- two compact tables, one line per partner. */
 .cm-vs5-result__summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; width: 100%; margin: 4px 0 0; }
 .cm-vs5-result__side { display: grid; align-content: start; gap: 3px; margin: 0; padding: 6px 10px 8px; border: 2px solid #14141f; border-radius: 8px 16px 8px 16px; background: #fff; text-align: left; }
@@ -4108,11 +3937,7 @@ body:not([data-desktop-raising]):has(#cm-root[data-active-screen="RAISING_HOME"]
 .cm-vs5-result__row[data-down="true"] .cm-vs5-result__row-name { opacity: 0.6; }
 .cm-vs5-result__mvp { display: inline-block; margin-right: 3px; padding: 0 4px; border: 1.5px solid #14141f; border-radius: 999px; background: #ffd23f; font-size: calc(9px * var(--text-scale, 1)); line-height: 1.3; letter-spacing: 0.04em; vertical-align: 1px; }
 .cm-vs5-result__stat { font-weight: 800; white-space: nowrap; text-align: right; color: #3a4258; }
-:root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__stage {
-  background:
-    radial-gradient(70% 38% at 50% 26%, color-mix(in srgb, var(--c-accent-hi) 16%, transparent), transparent 72%),
-    linear-gradient(180deg, transparent 0 calc(70cqh + 2cqw), color-mix(in srgb, var(--c-accent) 9%, transparent) calc(70cqh + 12cqw), transparent 100%);
-}
+
 /* Battle plan inside the partner's card (Owner 2026-11-09: the roster and a
    separate plan box below it read as two cluttered parts). A chosen partner's
    card opens a drawer under its row with the three capsules; dropping the
@@ -4134,101 +3959,6 @@ body:not([data-desktop-raising]):has(#cm-root[data-active-screen="RAISING_HOME"]
 :root[data-motion="reduced"] .cm-vs5-party-card__plan { animation: none; }
 @media (prefers-reduced-motion: reduce) { :root:not([data-motion]) .cm-vs5-party-card__plan { animation: none; } }
 
-/* Result layout (Owner 2026-11-09: too many boxes, all too big; in landscape the
-   party left the light and a three-letter key took a whole row). One action row
-   under the stage: the brag key small on the left, the next / leave key on the
-   right. The EXP list loses its inner frames; landscape keeps the party in the
-   left column and the card, compact and scrollable, in the right. */
-:root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell {
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: minmax(0, 1fr) auto;
-  column-gap: 10px;
-}
-:root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell > .cm-vs5-result__stage { grid-column: 1 / -1; grid-row: 1; }
-:root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell > .cm-vs5-action.cm-vs5-action--primary {
-  grid-column: 2; grid-row: 2; justify-self: end; align-self: center;
-  width: auto; min-width: 9em; min-height: 50px;
-  margin: 8px max(16px, var(--safe-right, 0px)) max(12px, var(--safe-bottom)) 0;
-  padding: 0 22px 0 26px;
-  font-size: calc(17px * var(--text-scale, 1));
-}
-:root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell > .cm-vs5-action.cm-vs5-action--primary:not(.cm-vs5-exit)::after { content: "›" / ""; margin-left: 10px; font-size: 1.3em; line-height: 0.8; }
-:root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell > .cm-brag-cta--result {
-  grid-column: 1; grid-row: 2; justify-self: start; align-self: center;
-  width: auto; min-width: 0; min-height: 44px;
-  margin: 8px 0 max(12px, var(--safe-bottom)) max(16px, var(--safe-left, 0px));
-  padding: 6px 14px; border-radius: 999px; font-size: calc(14px * var(--text-scale, 1));
-}
-/* The EXP list: rows divided by a hairline, no box in a box. */
-.cm-vs5-result__body .cm-sync-panel { gap: 0; }
-.cm-vs5-result__body .cm-sync-row { padding: 8px 2px; border: 0; border-radius: 0; background: none; }
-.cm-vs5-result__body .cm-sync-row + .cm-sync-row { border-top: 1px dashed rgba(20, 20, 31, 0.22); }
-.cm-vs5-result__body .cm-sync-row__face { width: 44px; height: 44px; }
-@media (orientation: landscape) and (max-height: 520px) {
-  :root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__body {
-    max-height: calc(100% - 16px); overflow-y: auto; overscroll-behavior: contain;
-    padding: 10px 14px 12px; gap: 4px;
-  }
-  :root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__body .cm-vs5-title { font-size: calc(24px * var(--text-scale, 1)); line-height: 1.15; }
-  :root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__body .cm-vs5-kicker { font-size: calc(12px * var(--text-scale, 1)); }
-  .cm-vs5-result__body .cm-sync-row { padding-block: 5px; }
-  .cm-vs5-result__body .cm-sync-row__face { width: 36px; height: 36px; }
-  :root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell > .cm-vs5-action.cm-vs5-action--primary { min-height: 44px; margin-block: 6px max(8px, var(--safe-bottom)); }
-  :root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell > .cm-brag-cta--result { min-height: 40px; margin-block: 6px max(8px, var(--safe-bottom)); }
-}
-/* Short landscape: the stage is far wider than tall, so width units would push
-   the light's floor out of the stage. The party's feet stand near 85 % of the
-   height there; the pool, the beam's landing and the falloff follow in height units. */
-@media (orientation: landscape) and (max-height: 520px) {
-  :root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__stage::before { top: 76cqh; height: 17cqh; }
-  :root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__stage::after {
-    background: radial-gradient(48% 70% at var(--result-light-x, 50%) 84cqh, transparent 0 42%, rgba(10, 5, 30, 0.38) 82%, rgba(10, 5, 30, 0.55) 100%);
-  }
-  :root[data-theme="arcade"] .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__spot {
-    height: 104cqh;
-    -webkit-mask: linear-gradient(180deg, #000 0, #000 80cqh, transparent 88cqh),
-      radial-gradient(50% 9cqh at 50% 86cqh, #000 0, rgba(0, 0, 0, 0.8) 40%, transparent 100%);
-    mask: linear-gradient(180deg, #000 0, #000 80cqh, transparent 88cqh),
-      radial-gradient(50% 9cqh at 50% 86cqh, #000 0, rgba(0, 0, 0, 0.8) 40%, transparent 100%);
-  }
-}
-@media (orientation: landscape) and (max-height: 520px) {
-  /* The prize plate and the EXP rows fit the short card: smaller figure, no
-     separate number line (the bar already shows the share). */
-  :root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__body { grid-auto-rows: max-content; }
-  :root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__body .cm-vs5-result__settlement { padding-block: 6px; }
-  :root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__body .cm-vs5-result__amount { font-size: calc(26px * var(--text-scale, 1)); }
-  .cm-vs5-result__body .cm-sync-row__numbers { display: none; }
-}
-
-/* A Journey tower result (Owner 2026-11-10): the press-on key takes its own full row
-   (it is the screen's main action); the brag key and the way out share the row under it. */
-:root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell:has(> .cm-vs5-result__follow:not([hidden])) { grid-template-rows: minmax(0, 1fr) auto auto; }
-:root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell > .cm-vs5-action.cm-vs5-result__follow {
-  grid-column: 1 / -1; grid-row: 2; justify-self: stretch; margin: 8px max(16px, var(--safe-right, 0px)) 0 max(16px, var(--safe-left, 0px));
-  --key-face: #6ff7ff; --key-shade: #10739a; --key-ink: #08212a;
-}
-:root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell:has(> .cm-vs5-result__follow:not([hidden])) > .cm-brag-cta--result { grid-row: 3; }
-:root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell > .cm-vs5-action.cm-vs5-exit:not(.cm-vs5-action--primary) {
-  grid-column: 2; grid-row: 3; justify-self: end; align-self: center; width: auto; min-height: 44px;
-  margin: 8px max(16px, var(--safe-right, 0px)) max(12px, var(--safe-bottom)) 0; padding: 0 16px; font-size: calc(14px * var(--text-scale, 1));
-}
-:root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell > .cm-vs5-action:is(.cm-vs5-result__follow, .cm-vs5-exit)[hidden] { display: none; }
-@media (orientation: landscape) and (max-height: 520px), (orientation: landscape) and (min-width: 900px) {
-  /* Wide screens: brag | way out | press on stay one row, each as wide as its words. */
-  :root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell:has(> .cm-vs5-result__follow:not([hidden])) { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: minmax(0, 1fr) auto; }
-  :root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell > .cm-vs5-action.cm-vs5-result__follow { grid-column: 3; grid-row: 2; justify-self: end; margin: 6px max(16px, var(--safe-right, 0px)) max(8px, var(--safe-bottom)) 0; padding: 0 22px; }
-  :root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell:has(> .cm-vs5-result__follow:not([hidden])) > .cm-brag-cta--result { grid-row: 2; }
-  :root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell.cm-vs5-shell:has(> .cm-vs5-result__follow:not([hidden])) > .cm-vs5-action.cm-vs5-exit { grid-row: 2; margin-right: 0; margin-block: 6px max(8px, var(--safe-bottom)); }
-}
-
-/* Landscape and desktop: the card is as tall as its rows and sits mid-stage beside the
-   party, instead of stretching the full stage height with its rows spread apart. */
-@media (orientation: landscape) {
-  :root:not([data-theme="classic"]) .cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-shell[data-responsive-battle="candidate"] .cm-vs5-result__body {
-    align-self: center; grid-auto-rows: max-content; align-content: start;
-  }
-}
 /* Backpack partner list (Owner 2026-11-09): one row per partner, the chosen one lit with a check. */
 .cm-backpack__partners { display: grid; gap: 6px; max-height: min(calc(46 * var(--cm-vh, 1vh)), 320px); overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
 .cm-backpack__partner { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 12px; text-align: left; font: inherit; cursor: pointer;

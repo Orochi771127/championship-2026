@@ -117,15 +117,14 @@ const seconds = Number(process.env.BATTLE_POLISH_SECONDS || 150);
     await cutInShot;
     await page.waitForTimeout(2500);
     report.result = await page.evaluate(() => {
-      const title = document.querySelector('.cm-vs5-result__body .cm-vs5-title'), style = getComputedStyle(title);
-      return {text: title.textContent, stroke: style.webkitTextStrokeWidth, fill: style.webkitTextFillColor, background: style.backgroundImage.slice(0, 40),
+      const title = document.querySelector('.cm-vs5-result__body .cm-vs5-title');
+      return {text: title.textContent,
         summary: document.querySelectorAll('.cm-vs5-result__summary .cm-vs5-result__row:not(.cm-vs5-result__row--head)').length,
         verdict: document.querySelector('.cm-vs5-shell').dataset.verdict};
     });
     await page.screenshot({path: path.join(out, '5-result.png')});
-    assert.equal(report.result.stroke, '0px', 'the result title carries no text stroke');
-    assert.match(report.result.background, /gradient/, 'the result title is a light gradient face');
-    assert.ok(report.result.summary >= 2, 'the verdict panel lists both sides');
+    assert.ok(report.result.text.length > 0, 'the card says who won');
+    assert.ok(report.result.summary >= 2, 'the details list both sides');
     assert.ok(report.samples > 30, 'the battle was sampled');
     assert.ok(report.cutIns.length > 0, 'a special cut-in was shown and checked');
     assert.deepEqual(report.violations, [], 'a standing fighter went under a HUD row');

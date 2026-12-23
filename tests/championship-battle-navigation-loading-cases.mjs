@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {createLoadAttempt} from '../src/championship/app/loadWatchdog.js';
-import {mountBattleResultCharacters} from '../src/championship/presentation/battleResultCharacters.js';
 import {createBattleResultView} from '../src/championship/app/vs5Screens.js';
 import {createControlledDocument} from './helpers/battle-navigation-dom.mjs';
 
@@ -14,7 +13,7 @@ const between=(start,end)=>main.slice(main.indexOf(start),main.indexOf(end));
 const owners=(between('async function mountBattleField() {','/** Developer readout:')+'\n'
   +between('async function mountBattleResult() {','async function mountGateSelect() {')+'\n'
   +between('async function mountCurrentScreen() {','// An explicit acceptance-testing grant'))
-  .replaceAll("await import('./vs5Screens.js')",'await loadViews()');
+  .replaceAll("await import('./vs5Screens.js')",'await loadViews()').replaceAll("import('./vs5Screens.js')",'loadViews()');
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
 const flush=async()=>{for(let i=0;i<100;i++)await Promise.resolve();};
 const cell=src=>({src,width:4,height:4,origin:[2,4]});
@@ -32,7 +31,7 @@ function stageFixture(load=async()=>texture()){
   return {stage,events,roots,sprites,unloads,loads,ticks,resizes};
 }
 
-function ownerFixture(target,{hudLoad=async()=>hud([cell('result')]),stageLoad=null,stageData=stageFixture(),highlight=false}={}){
+function ownerFixture(target,{hudLoad=async()=>hud([cell('result')]),stageLoad=null,stageData=stageFixture(),highlight=false,medal=target==='BATTLE_RESULT'}={}){
   let screen=target,options=null,raisingMounts=0,observer=null;
   const events=[],warnings=[],attempts=[],renders=[],hudUpdates=[],highlightStages=[],timers=new Set();
   const frame={combatants:[{present:true,speciesId:'species-001'}],arena:{identifier:'BATTLE_NORMAL'},outcome:{ended:false}};
@@ -42,7 +41,7 @@ function ownerFixture(target,{hudLoad=async()=>hud([cell('result')]),stageLoad=n
     rosterEvidence:()=>'',observe(fn){observer=fn;},getResultParticipants:()=>[{speciesId:'species-001'}],outcome:()=>outcome,
     dispose(){events.push('runtime-dispose');}};
   const host={parentElement:null,getBoundingClientRect:()=>null};
-  const newView=()=>({getCharacterHost:()=>host,setHudArt:art=>hudUpdates.push(art),render:view=>renders.push(view),dispose:()=>events.push('view-dispose')});
+  const newView=()=>({getCharacterHost:()=>host,getStageHost:()=>highlight?host:null,setHudArt:art=>hudUpdates.push(art),render:view=>renders.push(view),dispose:()=>events.push('view-dispose')});
   // ROADMAP_R4_20261118: the battle screen also mounts the skill-card hand; this fixture's runtime has none, so it mounts nothing.
   // WAVE_RUN_20261118: the wave field mounts only for a wave attempt (none here).
   const context=vm.createContext({developerPresentation:()=>false,mountBattleSkillHand:()=>null,mountWaveRunField:()=>null,waveDriver:null,battleStandProjector:null,AbortController,console:{warn:(...args)=>warnings.push(args)},URLSearchParams,performance,
@@ -50,8 +49,8 @@ function ownerFixture(target,{hudLoad=async()=>hud([cell('result')]),stageLoad=n
     CHAMPIONSHIP_SCREENS:{RAISING_HOME:'RAISING_HOME',BATTLE_FIELD:'BATTLE_FIELD',BATTLE_RESULT:'BATTLE_RESULT',SHOP:'SHOP',DATABASE:'DATABASE'},
     app:{getScreen:()=>screen,getInteractiveTutorialBattle:()=>null,getTitleProgress:()=>({record:{}}),
       getBattleReceipt:()=>highlight?{rewardBits:50,credited:50}:null,
-      getBattleBadges:()=>[],leaveScreen(){screen='RAISING_HOME';events.push('exit-intent');}},
-    battleRuntime:runtime,battleAttemptId:null,battleProgressBefore:null,mountedScreen:'PREVIOUS',mounting:Promise.resolve(),
+      getBattleBadges:()=>medal?[4]:[],getTamerRank:()=>1,leaveScreen(){screen='RAISING_HOME';events.push('exit-intent');}},
+    battleRuntime:runtime,battleAttemptId:null,battleProgressBefore:medal?{rank:1,badges:[]}:null,tamerRankName:()=>null,titleEventText:()=>'title',mountedScreen:'PREVIOUS',mounting:Promise.resolve(),
     view:newView(),raisingSource:{},root:{dataset:{}},RESPONSIVE_BATTLE_CANDIDATE:false,BATTLE_DYNAMIC_FX:false,battleCeremonies:null,
     // Battle polish (2026-11-03): the result summary tally lives beside the owners in main.js.
     battleSummaryTally:null,startBattleSummaryTally(){},battleSummaryFor:()=>null,
@@ -65,13 +64,13 @@ function ownerFixture(target,{hudLoad=async()=>hud([cell('result')]),stageLoad=n
       createBattleResultView(value){options=value;events.push('result-view');if(highlight)value.highlight({});return newView();}}),
     ensurePixiStage:async(_host,signal)=>{const stage=stageLoad?await stageLoad(signal):stageData.stage;signal?.throwIfAborted();return stage;},
     // Owner 2026-12-08: the won podium hops unless the player asked for reduced motion.
-    mountBattleResultCharacters,prefersReducedMotion:()=>false,classifyBattleResultFeedback:()=>highlight?'highlight':null,nativeBattleWinPercent:()=>null,
+    loadResultCardStyles:async()=>{},juicySpeciesIndex:()=>1,speciesName:()=>'partner',raisingDisplayName:()=>'partner',prefersReducedMotion:()=>false,classifyBattleResultFeedback:()=>highlight?'highlight':null,nativeBattleWinPercent:()=>null,
     // Owner 2026-10-29: the won battle's brag card key; navigation never waits on it.
     battleResultBrag:()=>null, titleControls:()=>null, // No earned medal in this navigation fixture.
     // Owner 2026-11-12: the battle warms its fighters' action portraits; the plates' mini portraits draw them.
     warmActionPortraits(){},setActionPortrait:()=>null,releaseDetachedActionPortraits(){},
     playResultHighlight(_request,getStage){highlightStages.push(getStage);},
-    resultHeroAnchor(){},resultStageLight(){},uiText:text=>text,showChoiceDialog(){},createLoadProgressView(){},
+    uiText:text=>text,showChoiceDialog(){},createLoadProgressView(){},
     observeLoadActivity(){},onPixiAssetSettled(){},mountRaisingHome:async()=>{raisingMounts++;return newView();},
     syncMusic(){},screenChangedAt:0,recoveryDiagnostics:{record(){}},document:{querySelector:()=>null}});
   vm.runInContext(owners,context);
@@ -121,20 +120,24 @@ test('a late field HUD becomes visible through the existing card proxy and rende
   assert.equal(f.timers.size,0);f.dispose();f.observe();assert.equal(f.renders.length,1);
 });
 
-test('normal late result art updates its existing view, then mounts and disposes one scene',async()=>{
-  const gate=deferred(),f=ownerFixture('BATTLE_RESULT',{hudLoad:()=>gate.promise});await f.run();
+test('late result art reaches the card that is already up, and an ordinary result asks for no stage',async()=>{
+  const gate=deferred(),f=ownerFixture('BATTLE_RESULT',{hudLoad:()=>gate.promise,stageLoad:async()=>{throw Error('NOT_ASKED');}});await f.run();
   assert.equal(f.hudUpdates.length,0);const art=hud([cell('ready')]);gate.resolve(art);await flush();
-  assert.deepEqual(f.hudUpdates,[art]);assert.equal(f.stageData.roots.length,1);assert.equal(f.stageData.ticks.size,1);
-  await f.exit();await flush();assert.equal(f.raisingMounts,1);assert.equal(f.stageData.roots[0].destroyCount,1);
-  assert.equal(f.stageData.ticks.size,0);assert.equal(f.stageData.resizes.size,0);assert.deepEqual(f.stageData.unloads,['ready']);
+  assert.deepEqual(f.hudUpdates,[art]);assert.equal(f.warnings.length,0);
+  await f.exit();await flush();assert.equal(f.raisingMounts,1);
 });
 
-test('highlight waits for its existing HUD anchor while the result view and navigation stay ready',async()=>{
-  const gate=deferred(),f=ownerFixture('BATTLE_RESULT',{hudLoad:()=>gate.promise,highlight:true});await f.run();
+test('the registered art is asked for only when a medal was just won',async()=>{
+  let calls=0;const f=ownerFixture('BATTLE_RESULT',{medal:false,hudLoad:async()=>{calls++;return hud([]);}});await f.run();await flush();
+  assert.equal(calls,0);assert.equal(f.timers.size,0);await f.exit();assert.equal(f.raisingMounts,1);
+});
+
+test('the highlight waits for the stage alone while the result view and navigation stay ready',async()=>{
+  const gate=deferred(),f=ownerFixture('BATTLE_RESULT',{stageLoad:()=>gate.promise,highlight:true});await f.run();
   assert.ok(f.events.includes('result-view'));let ready=false;
   const highlight=f.highlightStages[0]().then(stage=>{ready=true;assert.equal(stage,f.stageData.stage);});
-  await flush();assert.equal(ready,false);gate.resolve(hud([cell('hero')]));await highlight;await flush();
-  assert.equal(f.hudUpdates.length,1);await f.exit();assert.equal(f.raisingMounts,1);
+  await flush();assert.equal(ready,false);gate.resolve(f.stageData.stage);await highlight;
+  await f.exit();assert.equal(f.raisingMounts,1);
 });
 
 test('actual highlight owner skips and disposes immediately while its HUD/stage promise is pending',async()=>{
@@ -157,24 +160,15 @@ test('actual highlight owner skips and disposes immediately while its HUD/stage 
   }
 });
 
-test('real pending result textures do not lock navigation; completed and late textures release',async()=>{
-  const gate=deferred(),s=stageFixture(src=>src==='pending'?gate.promise:Promise.resolve(texture()));
-  const f=ownerFixture('BATTLE_RESULT',{hudLoad:async()=>hud([cell('ready'),cell('pending')]),stageData:s});await f.run();await flush();
-  assert.deepEqual(s.loads,['ready','pending']);assert.equal(s.roots.length,0);
-  await f.exit();await flush();assert.equal(f.raisingMounts,1);assert.deepEqual(s.unloads,['ready']);
-  gate.resolve(texture());await flush();assert.deepEqual(s.unloads,['ready','pending']);
-  assert.equal(s.roots.length,0);assert.equal(s.ticks.size,0);assert.equal(f.warnings.length,0);
-});
-
 test('a pending shared stage is aborted on exit and cannot start result art later',async()=>{
   const gate=deferred();let stageSignal;
-  const f=ownerFixture('BATTLE_RESULT',{stageLoad:signal=>{stageSignal=signal;return gate.promise;}});await f.run();await flush();
+  const f=ownerFixture('BATTLE_RESULT',{highlight:true,stageLoad:signal=>{stageSignal=signal;return gate.promise;}});await f.run();await flush();
   await f.exit();assert.equal(stageSignal.aborted,true);gate.resolve(f.stageData.stage);await flush();
   assert.equal(f.stageData.loads.length,0);assert.equal(f.stageData.roots.length,0);assert.equal(f.warnings.length,0);
 });
 
-test('ordinary result stage rejection is handled while late HUD and navigation remain available',async()=>{
-  const gate=deferred(),f=ownerFixture('BATTLE_RESULT',{hudLoad:()=>gate.promise,stageLoad:async()=>{throw Error('STAGE_FAILED');}});
+test('highlight stage rejection is handled while late HUD and navigation remain available',async()=>{
+  const gate=deferred(),f=ownerFixture('BATTLE_RESULT',{highlight:true,hudLoad:()=>gate.promise,stageLoad:async()=>{throw Error('STAGE_FAILED');}});
   await f.run();await flush();assert.equal(f.warnings.length,1);assert.equal(f.stageData.roots.length,0);
   gate.resolve(hud([cell('medal-only')]));await flush();assert.equal(f.hudUpdates.length,1);
   await f.exit();assert.equal(f.raisingMounts,1);assert.equal(f.stageData.loads.length,0);
@@ -188,39 +182,7 @@ test('existing 20-second HUD timeout falls back without taking away the result v
   assert.equal(f.warnings.length,1);
 });
 
-test('result presenter rejects pre-aborted work without requests, scene or callbacks',async()=>{
-  const s=stageFixture(),controller=new AbortController();controller.abort();
-  await assert.rejects(mountBattleResultCharacters({stage:s.stage,hudArt:hud([cell('a')]),participants:[{speciesId:'x'}],won:true,signal:controller.signal}),{name:'AbortError'});
-  assert.equal(s.loads.length,0);assert.equal(s.roots.length,0);assert.equal(s.ticks.size,0);
-});
-
-test('a rejected texture cancels its unfinished peer and promptly releases settled pixels',async()=>{
-  const gate=deferred(),bad=deferred(),s=stageFixture(src=>src==='bad'?bad.promise:src==='pending'?gate.promise:Promise.resolve(texture()));
-  const loading=mountBattleResultCharacters({stage:s.stage,hudArt:hud([cell('ready'),cell('bad'),cell('pending')]),participants:[{speciesId:'x'}],won:true});
-  const rejected=assert.rejects(loading,/TEXTURE_FAIL/);await flush();bad.reject(Error('TEXTURE_FAIL'));await rejected;await flush();
-  assert.deepEqual(s.unloads,['ready']);assert.equal(s.roots.length,0);gate.reject(Error('LATE_PEER_FAIL'));await flush();
-  assert.equal(s.ticks.size,0);assert.equal(s.resizes.size,0);
-});
-
-test('reentry waits for abandoned shared pixels to retire, then mounts only fresh texture',async()=>{
-  const old=deferred(),fresh=deferred();let calls=0;
-  const s=stageFixture(()=>++calls===1?old.promise:fresh.promise),controller=new AbortController();
-  const args={stage:s.stage,hudArt:hud([cell('same')]),participants:[{speciesId:'x'}],won:true};
-  const first=mountBattleResultCharacters({...args,signal:controller.signal});const rejected=assert.rejects(first,{name:'AbortError'});
-  await flush();controller.abort();await rejected;
-  const second=mountBattleResultCharacters(args);await flush();assert.equal(calls,1);old.resolve(texture());await flush();
-  assert.equal(calls,2);assert.equal(s.roots.length,0);assert.deepEqual(s.unloads,['same']);
-  const freshTexture=texture();fresh.resolve(freshTexture);const scene=await second;assert.equal(s.sprites[0].texture,freshTexture);
-  scene.dispose();scene.dispose();await flush();assert.deepEqual(s.unloads,['same','same']);assert.equal(s.roots[0].destroyCount,1);
-});
-
-test('initial result redraw failure cleans the scene, ticker, resize observer and texture',async()=>{
-  const s=stageFixture(),art={...hud([cell('bad-frame')]),getBattleFrame(){throw Error('FRAME_FAIL');}};
-  await assert.rejects(mountBattleResultCharacters({stage:s.stage,hudArt:art,participants:[{speciesId:'x'}],won:true}),/FRAME_FAIL/);
-  await flush();assert.equal(s.roots[0].destroyCount,1);assert.equal(s.ticks.size,0);assert.equal(s.resizes.size,0);assert.deepEqual(s.unloads,['bad-frame']);
-});
-
-test('late result HUD refresh preserves title panel, settled data, button identity and focus',t=>{
+test('late result HUD refresh draws the medal and preserves settled data, button identity and focus',t=>{
   const prior=globalThis.document,document=globalThis.document=createControlledDocument();
   document.createDocumentFragment=()=>document.createElement('fragment');
   t.after(()=>{if(prior===undefined)delete globalThis.document;else globalThis.document=prior;});
@@ -228,22 +190,12 @@ test('late result HUD refresh preserves title panel, settled data, button identi
   const view=createBattleResultView({root,outcome:{ended:true,verdict:'TEAM_ZERO_AHEAD',reason:'TEAM_DOWN',winningTeam:0},
     receipt:{status:'SETTLED',won:true,credited:50,walletAfter:80,rewardBits:50},
     progression:{rankBefore:1,rankAfter:1,earnedTitles:[{id:3,name:'Controlled title'}]}});
-  const next=root.querySelector('button'),exit=root.querySelector('.cm-vs5-exit');next.click();next.click();exit.focus();
+  const main=root.querySelector('button'),exit=root.querySelector('.cm-vs5-exit');exit.focus();
   const before=view.inspect(),body=root.querySelector('.cm-vs5-result__body'),replaceCount=body.replaceCount;
-  const art={getMedal:()=>({src:'medal.png',width:10,height:10})};view.setHudArt(art);
-  assert.equal(root.querySelector('[data-panel="TITLE"]').dataset.panel,'TITLE');assert.deepEqual(view.inspect(),before);
-  assert.equal(root.querySelector('.cm-vs5-result__medal').src,'medal.png');assert.equal(root.querySelector('button'),next);
-  assert.equal(root.querySelector('.cm-vs5-exit'),exit);assert.equal(document.activeElement,exit);assert.equal(body.replaceCount,replaceCount+1);
-  view.dispose();view.setHudArt(null);assert.equal(body.replaceCount,replaceCount+1);
-});
-
-test('HUD arriving before title navigation is used when that unchanged panel is first shown',t=>{
-  const prior=globalThis.document,document=globalThis.document=createControlledDocument();document.createDocumentFragment=()=>document.createElement('fragment');
-  t.after(()=>{if(prior===undefined)delete globalThis.document;else globalThis.document=prior;});
-  const root=document.createElement('main');document.body.append(root);
-  const view=createBattleResultView({root,outcome:{ended:true,verdict:'TEAM_ZERO_AHEAD',reason:'TEAM_DOWN',winningTeam:0},
-    receipt:{status:'SETTLED',won:true,credited:1,walletAfter:1},progression:{rankBefore:1,rankAfter:1,earnedTitles:[{id:0,name:'title'}]}});
-  const body=root.querySelector('.cm-vs5-result__body'),before=body.replaceCount;
-  view.setHudArt({getMedal:()=>({src:'early.png',width:1,height:1})});assert.equal(body.replaceCount,before);
-  const next=root.querySelector('button');next.click();next.click();assert.equal(root.querySelector('.cm-vs5-result__medal').src,'early.png');view.dispose();
+  assert.equal(root.querySelector('.cm-vs5-result__medal'),null);
+  view.setHudArt({getMedal:()=>({src:'medal.png',width:10,height:10})});
+  assert.deepEqual(view.inspect(),before);assert.ok(before.shown.includes('TITLE'));
+  assert.equal(root.querySelector('.cm-vs5-result__medal').src,'medal.png');assert.equal(root.querySelector('button'),main);
+  assert.equal(root.querySelector('.cm-vs5-exit'),exit);assert.equal(document.activeElement,exit);assert.equal(body.replaceCount,replaceCount,'only the medal slot is redrawn');
+  view.dispose();view.setHudArt(null);assert.equal(root.querySelector('.cm-vs5-result__medal').src,'medal.png');
 });

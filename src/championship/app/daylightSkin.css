@@ -334,7 +334,7 @@
   .cm-vs2-shop__detail-artwork, .cm-vs2-shop__detail-copy, .cm-vs2-hud__gate
 ),
 .cm-vs5-root[data-screen][data-screen] :is(
-  .cm-vs5-match, .cm-vs5-fighter, .cm-vs5-log, .cm-vs5-cube__face, .cm-vs5-party, .cm-vs5-result__body
+  .cm-vs5-match, .cm-vs5-fighter, .cm-vs5-log, .cm-vs5-cube__face, .cm-vs5-party
 ),
 :is(.cm-championship-root, .cm-partner-root, .cm-help-root, .cm-schedule-root, .cm-tamer-root) :is(
   .cm-championship-entry, .cm-championship-round, .cm-championship-prize, .cm-championship-notice,
@@ -471,7 +471,7 @@
   .cm-vs2-shop__detail, .cm-vs2-shop__shelf, .cm-vs2-database__detail, .cm-vs2-database__instance,
   .cm-vs2-preview, .cm-vs2-destination, .cm-vs2-loadout__row
 ),
-.cm-vs5-root[data-screen][data-screen] :is(.cm-vs5-log, .cm-vs5-party, .cm-vs5-result__body),
+.cm-vs5-root[data-screen][data-screen] :is(.cm-vs5-log, .cm-vs5-party),
 :is(.cm-championship-root, .cm-partner-root, .cm-help-root, .cm-schedule-root, .cm-tamer-root) :is(
   .cm-partner-detail, .cm-help-detail, .cm-schedule-detail, .cm-championship-board, .cm-championship-prize
 ) {
@@ -1159,15 +1159,6 @@ dialog.cm-dialog::backdrop {
   color: #8c2f19;
   font-weight: 800;
   text-shadow: none;
-}
-
-/* ---- 5.10 Battle result: panel headers like the verdict's ---------- */
-.cm-vs5-root[data-screen="BATTLE_RESULT"] .cm-vs5-result__body > .cm-vs5-header {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 0 0 6px;
-  background: none;
 }
 
 /* ---- 5.11 Gate: locked destinations read as locked ------------------ */

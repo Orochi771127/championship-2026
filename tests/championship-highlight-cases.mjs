@@ -13,10 +13,15 @@ class FakeNode {
     this.tagName = tagName; this.ownerDocument = ownerDocument; this.children = []; this.parent = null;
     this.dataset = {}; this.attributes = {}; this.listeners = {}; this.textContent = ""; this.className = "";
     this.styleValues = {}; this.style = { setProperty: (name, value) => { this.styleValues[name] = value; } };
-    this.classList = { add: (name) => { this.className += ` ${name}`; } };
+    this.classList = { add: (name) => { this.className += ` ${name}`; }, contains: (name) => this.className.split(" ").includes(name) };
   }
   append(...nodes) { for (const node of nodes) { node.parent = this; this.children.push(node); } }
   replaceChildren(...nodes) { this.children = []; this.append(...nodes); }
+  prepend(...nodes) { for (const node of nodes) node.parent = this; this.children.unshift(...nodes); }
+  get firstChild() { return this.children[0] ?? null; }
+  get childElementCount() { return this.children.length; }
+  querySelectorAll(selector) { if (!/^\s*\.cm-rc/.test(selector)) return []; const names = selector.split(",").map((part) => part.trim().slice(1)); return this.children.flatMap(all).filter((node) => names.some((name) => node.className.split(" ").includes(name))); }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
   remove() { if (this.parent) this.parent.children = this.parent.children.filter((node) => node !== this); this.parent = null; }
   setAttribute(name, value) { this.attributes[name] = value; }
   addEventListener(name, listener) { this.listeners[name] = listener; }
@@ -193,16 +198,16 @@ test("the result view hands the plate to the template and shows the settled figu
   assert.equal(section.dataset.entrance, "PREPARE", "the plate waits for the reveal");
   assert.equal(request.target, 5100, "the figure is the receipt's credited amount");
   assert.equal(request.focus, byClass(root, "cm-vs5-result__body"));
-  assert.match(textOf(root), /獎金 \+ 5,100 位元幣/);
-  request.onValue(1234);
-  assert.equal(byClass(root, "cm-vs5-result__amount").textContent, "1,234");
-  request.onPhase("REVEAL");
-  const next = () => all(root).find((node) => node.textContent === "下一頁").click();
-  next();
-  assert.equal(skips, 1, "the first press lands the highlight");
-  assert.equal(section.dataset.panel, "RESULT", "and does not skip the verdict");
-  next();
-  assert.equal(section.dataset.panel, "PRIZE");
+  assert.match(textOf(root), /\+5,100 位元幣/);
+  const card = byClass(root, "cm-rc");
+  assert.equal(card.dataset.played, undefined, "the card's own entrance waits for the reveal");
+  assert.ok(view.getStageHost(), "a highlight asks for the shared stage");
+  byClass(root, "cm-vs5-result__stage").click();
+  assert.equal(skips, 1, "a tap lands the highlight");
+  assert.equal(section.dataset.entrance, "DONE");
+  assert.equal(card.dataset.played, "true");
+  byClass(root, "cm-vs5-result__stage").click();
+  assert.equal(skips, 1, "and only once");
   assert.equal(view.inspect().feedback, "highlight");
   view.dispose();
   assert.equal(disposed, 1);
@@ -216,7 +221,8 @@ test("an ordinary result never calls the template or shows a settlement line", (
   assert.equal(called, false);
   assert.equal(root.children[0].dataset.feedback, "result");
   assert.equal(root.children[0].dataset.entrance, undefined);
-  assert.equal(byClass(root, "cm-vs5-result__settlement"), undefined);
+  assert.equal(byClass(root, "cm-rc").dataset.played, "true", "the card plays at once");
+  assert.equal(view.getStageHost(), null, "and no stage is asked for");
   assert.equal(view.inspect().feedback, "result");
 });
 
@@ -225,5 +231,7 @@ test("a clamped win says so, and a template that fails to start lands the plate"
   createBattleResultView({ root, outcome, receipt: { ...receipt, credited: 0, walletAfter: 9999999, clamped: true },
     feedback: { tier: "highlight", settlement: { credited: 0, rewardBits: 50, clamped: true } }, highlight() { throw new Error("no stage"); } });
   assert.equal(root.children[0].dataset.entrance, "DONE");
-  assert.match(textOf(root), /獎金 \+ 0 位元幣 持有金額已達上限/);
+  assert.equal(byClass(root, "cm-rc").dataset.played, "true");
+  assert.match(textOf(root), /持有金額已達上限/);
+  assert.doesNotMatch(textOf(root), /本場沒有獲得獎金/);
 });
