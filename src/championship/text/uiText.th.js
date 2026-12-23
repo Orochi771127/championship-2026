@@ -755,7 +755,7 @@ export const UI_COPY_TH = Object.freeze({
   "Help": "ช่วยเหลือ",
   "Cage Edit": "จัดวางสิ่งปลูกสร้าง",
   "End Day": "จบวันนี้",
-  "Save & Quit": "บันทึกและออก",
+  "Save & Quit": "กลับหน้าหลัก",
   "MANAGE": "จัดการ",
   "SYSTEM": "เมนู",
   "Settings": "การตั้งค่า",

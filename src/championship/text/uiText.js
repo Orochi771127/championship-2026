@@ -696,7 +696,7 @@ export const UI_COPY = Object.freeze({
   "TAMER": "馴獸師", "Tamer": "馴獸師", "TAMER INFO": "馴獸師資料",
   "SCHEDULE": "賽程", "Schedule": "賽程", "TITLE MATCHES": "頭銜賽", "RECORD": "編號",
   "HELP": "說明", "Help": "說明", "Cage Edit": "設施配置", "End Day": "結束今天",
-  "Save & Quit": "儲存並離開", "MANAGE": "管理", "SYSTEM": "選單", "Settings": "設定",
+  "Save & Quit": "回到標題", "MANAGE": "管理", "SYSTEM": "選單", "Settings": "設定",
   "Retry": "重試", "Saving...": "保存中…",
   "HAND": "手掌", "FEED": "餵食", "CLEAN": "清潔", "MED": "藥品", "WOUND": "傷藥", "PROTEIN": "蛋白質",
   "Move a resident, or stroke it": "移動或撫摸拍檔", "Place food beside a resident": "在拍檔身旁放置食物",

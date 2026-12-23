@@ -1973,7 +1973,7 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-rotate__phone::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #ff8a3d, #ffd23f 55%, #fff1a8); animation: da-rotate-screen 2.6s linear infinite; }
 .da-rotate__phone::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 12px; height: 3px; margin-left: -6px; border-radius: 2px; background: #fff8e7; }
 .da-rotate__arrow { position: absolute; inset: -4px 6px auto auto; width: 34px; height: 34px; color: #ff4d5e; animation: da-rotate-arrow 2.6s linear infinite; }
-.da-rotate__why { margin: 0; font-size: calc(15px * var(--text-scale, 1)); font-weight: 700; }
+.da-rotate__why { margin: 0; font-size: calc(15px * var(--text-scale-hud, 1)); font-weight: 700; }
 .da-rotate .da-title { margin-top: 2px; }
 .da-rotate .da-btn { margin-top: 12px; }
 @keyframes da-rotate-phone { 0%, 16% { transform: none; } 24% { transform: rotate(7deg); } 44% { transform: rotate(-97deg); } 50%, 86% { transform: rotate(-90deg); } 100% { transform: none; } }

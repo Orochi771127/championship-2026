@@ -703,7 +703,7 @@ export const UI_COPY_EN = Object.freeze({
   "TAMER": "Tamer", "Tamer": "Tamer", "TAMER INFO": "Tamer info",
   "SCHEDULE": "Schedule", "Schedule": "Schedule", "TITLE MATCHES": "Title Matches", "RECORD": "No.",
   "HELP": "Help", "Help": "Help", "Cage Edit": "Facility Layout", "End Day": "End day",
-  "Save & Quit": "Save & quit", "MANAGE": "Manage", "SYSTEM": "Menu", "Settings": "Settings",
+  "Save & Quit": "Back to title", "MANAGE": "Manage", "SYSTEM": "Menu", "Settings": "Settings",
   "Retry": "Retry", "Saving...": "Saving…",
   "HAND": "Hand", "FEED": "Feed", "CLEAN": "Clean", "MED": "Meds", "WOUND": "Salve", "PROTEIN": "Protein",
   "Move a resident, or stroke it": "Move a partner, or pet it", "Place food beside a resident": "Put food next to a partner",

@@ -5,7 +5,7 @@
 //   2. ops-console.html opens with 0 errors and shows "尚無數據" across all 10 panels (zero fake data).
 //   3. championship.html?analyticsDebug=1 prompts opt-in consent on ENTER_GAME with privacy policy link.
 //   4. Settings -> 資料與帳號 exposes local JSON backup import (rejects invalid JSON safely),
-//      analytics toggle + policy link + ID reset, and anonymous playtest feedback modal (zero PII).
+//      analytics toggle + policy link + ID reset.
 //   5. New Game opening emits egg_selected, new_game_start, save_success; valid local JSON backup
 //      import validates and reloads safely.
 //   6. Exporting real ?analyticsDebug=1 JSON and loading it in ops-console.html displays the real
@@ -126,7 +126,7 @@ const server = http.createServer((req, res) => {
     assert.ok(afterConsent.includes("analytics_consent"), "analytics_consent emitted");
     assert.ok(afterConsent.includes("game_open"), "game_open emitted");
 
-    // 4. Open Title Settings -> 資料與帳號: test invalid JSON import, analytics switch, and anonymous feedback
+    // 4. Open Title Settings -> 資料與帳號: test invalid JSON import, analytics switch, and reset
     await page.locator("#cm-title-settings").evaluate((key) => key.click());
     await page.locator("dialog.cm-settings[open]").waitFor({ state: "visible" });
     await page.locator('dialog.cm-settings button[data-category="data"]').click();
@@ -147,18 +147,6 @@ const server = http.createServer((req, res) => {
       [...document.querySelectorAll('dialog.cm-settings [role="status"]')].some(el => !el.hidden && el.textContent.includes("不是有效"))
     );
 
-    // Anonymous Playtest Feedback modal
-    await page.locator('dialog.cm-settings button[data-action="playtest-feedback"]').click();
-    const fbDialog = page.locator('dialog.cm-dialog[data-variant="playtest-feedback"][open]');
-    await fbDialog.waitFor({ state: "visible" });
-    await fbDialog.locator('button[data-rating="4"]').click();
-    await fbDialog.locator('button[data-category="ui"]').click();
-    await fbDialog.locator('textarea[data-field="feedback-note"]').fill("Phase 01 瀏覽器驗收回饋");
-    await fbDialog.locator('button[data-action="submit"]').click();
-    // Thank-you confirmation dialog appears
-    await fbDialog.locator('button[data-action="close"]').click();
-    await fbDialog.waitFor({ state: "detached" });
-
     // Close Settings
     await page.locator("dialog.cm-settings .cm-settings__close").click();
     await page.locator("dialog.cm-settings[open]").waitFor({ state: "detached" });
@@ -177,10 +165,6 @@ const server = http.createServer((req, res) => {
     const names = new Set(parsedExport.events.map(e => e.name));
     assert.ok(names.has("egg_selected"), "egg_selected emitted in real browser");
     assert.ok(names.has("new_game_start"), "new_game_start emitted in real browser");
-    assert.ok(names.has("feedback_submitted"), "feedback_submitted emitted in real browser");
-    assert.equal(parsedExport.feedbacks.length, 1);
-    assert.equal(parsedExport.feedbacks[0].rating, 4);
-    assert.equal(parsedExport.feedbacks[0].category, "ui");
 
     // 6. Real disaster-recovery test: wipe browser storage (simulating cleared cache / new device),
     //    reopen Title Settings -> 資料與帳號 -> import local JSON backup -> confirm -> reload -> Continue enabled!
@@ -227,8 +211,8 @@ const server = http.createServer((req, res) => {
       };
     }, captured.exportJson);
     assert.equal(opsAfterLoad.newPlayers, "1");
-    assert.equal(opsAfterLoad.fbCount, "1");
-    assert.equal(opsAfterLoad.fbAvg, "4.00 / 5.0");
+    assert.equal(opsAfterLoad.fbCount, "尚無數據");
+    assert.equal(opsAfterLoad.fbAvg, "尚無數據");
     assert.ok(opsAfterLoad.last.overview.total_events >= 4);
 
     assert.deepEqual(pageErrors, [], `page errors: ${pageErrors.join("; ")}`);

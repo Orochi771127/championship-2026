@@ -439,6 +439,7 @@ async function runLegacyToNewSaveMigrationDrill(browser) {
     await menu(p, 'SYSTEM', 'settings');
     await p.locator('dialog.cm-settings[open]').waitFor();
     await p.locator('dialog.cm-settings button[data-category="data"]').click();
+    await p.locator('dialog.cm-settings details[data-block="backup-files"] > summary').click();
     const [dl] = await Promise.all([
       p.waitForEvent('download', { timeout: 15000 }),
       p.locator('dialog.cm-settings button[data-action="export-backup"]').click()

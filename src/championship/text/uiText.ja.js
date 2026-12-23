@@ -755,7 +755,7 @@ export const UI_COPY_JA = Object.freeze({
   "Help": "ヘルプ",
   "Cage Edit": "施設配置",
   "End Day": "一日を終了",
-  "Save & Quit": "セーブして終了",
+  "Save & Quit": "タイトルに戻る",
   "MANAGE": "管理",
   "SYSTEM": "メニュー",
   "Settings": "設定",

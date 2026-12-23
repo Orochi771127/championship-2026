@@ -42,7 +42,6 @@ import {
   createAnalyticsDebugSink,
   createPlayerAnalyticsBridge
 } from "../src/championship/app/playerAnalyticsBridge.js";
-import { openPlaytestFeedbackDialog, resetPlaytestFeedbackCooldown } from "../src/championship/app/playtestFeedbackDialog.js";
 import {PUBLIC_PLAYTEST_ORIGIN, PUBLIC_PLAYTEST_HOST, PUBLIC_PLAYTEST_HTML, PUBLIC_PLAYTEST_BASE_PATH } from "./lib/publicPlaytestUrl.mjs";
 
 function memoryStorage() {
@@ -438,41 +437,6 @@ test("GA4 transport lazy-loads only on first event and composite transport coord
   assert.equal(win["ga-disable-G-DCQSKV46SE"], true);
 });
 
-test("anonymous feedback dialog enforces zero-PII contract and 60s client cooldown", async () => {
-  resetPlaytestFeedbackCooldown();
-  const doc = fakeDoc();
-  let submitted = null;
-  let clock = 1_000_000;
-  const res1 = await openPlaytestFeedbackDialog({
-    doc,
-    stageContext: "settings",
-    now: () => clock,
-    ask: async (opts) => {
-      if (opts.content) {
-        const noteInput = opts.content.children.at(-1)?.children?.at(-1);
-        if (noteInput) noteInput.value = "  Great first session flow!  ";
-        return "submit";
-      }
-      return "close";
-    },
-    onSubmit: async payload => { submitted = payload; return { ok: true }; }
-  });
-  assert.equal(res1.ok, true);
-  assert.equal(submitted.rating, 5);
-  assert.equal(submitted.category, "fun");
-  assert.equal(submitted.note, "Great first session flow!");
-  assert.equal(isValidAnalyticsUuid(submitted.event_id), true);
-
-  // Immediate second attempt hits 60s cooldown
-  const res2 = await openPlaytestFeedbackDialog({
-    doc,
-    now: () => clock + 10_000,
-    ask: async () => "close"
-  });
-  assert.equal(res2.ok, false);
-  assert.equal(res2.reason, "COOLDOWN");
-});
-
 test("privacy.html ships all 6 locales, zero scripts, policy version 2026-12-p03 (accounts and cloud saves), and Owner contact", () => {
   const html = fs.readFileSync("privacy.html", "utf8");
   assert.doesNotMatch(html, /<script/i, "privacy.html must remain zero-script");
@@ -481,6 +445,9 @@ test("privacy.html ships all 6 locales, zero scripts, policy version 2026-12-p03
   assert.match(html, /nexuslink1321@gmail\.com/);
   for (const id of ["zh-Hant", "zh-Hans", "en", "ja", "th", "vi"]) {
     assert.match(html, new RegExp(`id="${id}"`), `missing locale section ${id}`);
+    // The customer service form (2026-12-24) sends more than analytics does, so every language says so.
+    const part = html.slice(html.indexOf(`<section id="${id}"`)).split("</section>")[0];
+    assert.match(part, /<h3>3\.3 /, `support messages are described in ${id}`);
     assert.equal(analyticsPolicyHref(id), `./privacy.html#${id}`);
   }
   assert.equal(analyticsPolicyHref("unknown"), "./privacy.html#zh-Hant");

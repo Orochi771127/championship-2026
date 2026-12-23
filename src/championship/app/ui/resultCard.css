@@ -21,8 +21,8 @@
 .cm-rc__confetti { top: 0; width: 8px; height: 12px; border-radius: 2px; }
 .cm-rc__head { display: grid; justify-items: center; gap: 2px; min-width: 0; }
 .cm-rc .cm-rc__stage .cm-rc__head .cm-rc__word.cm-rc__word.cm-rc__word { display: block; max-width: 100%; margin: 0; padding: 0 6px; border: 0; background: none; box-shadow: none; line-height: 1.12; letter-spacing: .04em;
-  font-size: calc(clamp(40px, 13vw, 58px) * min(var(--text-scale, 1), 1.15)); font-weight: 900; color: #ffe04a; -webkit-text-stroke: 9px #14141f; paint-order: stroke fill; text-shadow: 0 5px 0 #14141f; overflow-wrap: anywhere; }
-.cm-rc .cm-rc__stage .cm-rc__head .cm-rc__word.cm-rc__word.cm-rc__word[data-long] { font-size: calc(clamp(26px, 8vw, 38px) * min(var(--text-scale, 1), 1.15)); -webkit-text-stroke-width: 7px; letter-spacing: 0; }
+  font-size: calc(clamp(40px, calc(13 * var(--cm-vw, 1vw)), 58px) * min(var(--text-scale, 1), 1.15)); font-weight: 900; color: #ffe04a; -webkit-text-stroke: 9px #14141f; paint-order: stroke fill; text-shadow: 0 5px 0 #14141f; overflow-wrap: anywhere; }
+.cm-rc .cm-rc__stage .cm-rc__head .cm-rc__word.cm-rc__word.cm-rc__word[data-long] { font-size: calc(clamp(26px, calc(8 * var(--cm-vw, 1vw)), 38px) * min(var(--text-scale, 1), 1.15)); -webkit-text-stroke-width: 7px; letter-spacing: 0; }
 .cm-rc[data-won="false"] .cm-rc__stage .cm-rc__head .cm-rc__word.cm-rc__word.cm-rc__word { color: #dfe8ff; transform: rotate(-3deg); }
 .cm-rc__stars { display: flex; gap: 4px; margin: 0; font-size: 26px; line-height: 1; }
 .cm-rc__star { color: rgba(20, 20, 31, .45); }
@@ -65,7 +65,7 @@
   .cm-rc { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: center; }
   .cm-rc__stage { min-height: 178px; padding-top: 8px; }
   .cm-rc__body { height: 96px; }
-  .cm-rc .cm-rc__stage .cm-rc__head .cm-rc__word.cm-rc__word.cm-rc__word:not([data-long]) { font-size: calc(clamp(34px, 12vh, 46px) * min(var(--text-scale, 1), 1.15)); }
+  .cm-rc .cm-rc__stage .cm-rc__head .cm-rc__word.cm-rc__word.cm-rc__word:not([data-long]) { font-size: calc(clamp(34px, calc(12 * var(--cm-vh, 1vh)), 46px) * min(var(--text-scale, 1), 1.15)); }
   .cm-rc__stars { font-size: 20px; }
 }
 @media (orientation: landscape) and (max-width: 740px) { .cm-rc .cm-rc__actions .da-btn:not(.da-btn--primary) { font-size: calc(11.5px * var(--text-scale-hud, 1)); } }

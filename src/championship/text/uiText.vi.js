@@ -755,7 +755,7 @@ export const UI_COPY_VI = Object.freeze({
   "Help": "Trợ giúp",
   "Cage Edit": "Bố trí công trình",
   "End Day": "Kết thúc ngày",
-  "Save & Quit": "Lưu & Thoát",
+  "Save & Quit": "Về màn hình tiêu đề",
   "MANAGE": "Quản lý",
   "SYSTEM": "Menu",
   "Settings": "Cài đặt",
