@@ -1,5 +1,15 @@
 # Championship Owner Direction
 
+<!-- record-id: FOUNDER_TITLE_20261224 -->
+## 2026-12-24 — The founder box gives a title and the card frame; nothing is sold at launch
+
+Owner: 「好，創始禮盒改成送稱號跟名片框，更新到官網」, 「應該說你把它做成兩個」, 「把原本的那一包隱藏起來…之後如果我想要把它改成賣錢，我就可以直接快速地轉換」.
+
+- The free box holds the title 「創始」 and the gold card frame. No diamonds, gacha tickets or machine cores.
+- Whoever took the earlier free box keeps all of it and holds the title too.
+- The box prepared for sale (NT$199) stays whole and hidden while payments are closed. It has its own card, beside the free one.
+- Contract: `docs/contracts/championship/FOUNDER_TITLE_20261224.json`. It replaces the founder box contents of 2026-12-20.
+
 <!-- record-id: HUNT_GATE_FEES_20261221 -->
 ## 2026-12-21 — Four hunt gates cost less to enter
 

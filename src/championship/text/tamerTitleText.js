@@ -15,6 +15,7 @@ export const TITLE_COPY = {
   win: ["贏得「{title}」就能戴", "Win “{title}” to wear it", "「{title}」に勝つとつけられる", "ชนะ “{title}” เพื่อใช้ฉายา", "Thắng “{title}” để đeo"],
   winBoss: ["打贏困難 {title} 的王就能戴", "Beat the {title} boss on Hard to wear it", "{title} のボスにハードで勝つとつけられる", "ชนะบอส {title} ระดับยากเพื่อใช้ฉายา", "Thắng trùm {title} mức Khó để đeo"],
   winAll: ["六隻王都打贏巔峰就能戴", "Beat all six bosses on Apex to wear it", "六体のボスすべてにアペックスで勝つとつけられる", "ชนะบอสทั้งหกที่ระดับขีดสุดเพื่อใช้ฉายา", "Thắng cả sáu trùm ở Đỉnh cao để đeo"],
+  winFounder: ["商店的創始紀念禮盒會送", "Comes in the Founder's Keepsake Box in the Shop", "ショップの創始記念ボックスでもらえる", "ได้จากกล่องที่ระลึกผู้ก่อตั้งในร้านค้า", "Có trong Hộp Kỷ niệm Sáng lập ở Cửa hàng"],
   notSaved: ["沒有存到，再試一次", "Not saved. Try again.", "保存できませんでした。もう一度どうぞ", "บันทึกไม่ได้ ลองอีกครั้ง", "Chưa lưu được. Thử lại nhé."],
   all: ["全部", "All", "すべて", "ทั้งหมด", "Tất cả"],
   held: ["已取得", "Earned", "獲得済み", "ได้รับแล้ว", "Đã nhận"],
