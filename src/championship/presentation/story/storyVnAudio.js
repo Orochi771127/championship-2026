@@ -30,6 +30,29 @@ export const STORY_VN_CUES = Object.freeze({
   clear: Object.freeze([[0, "triangle", N.C6, null, 0.14, 0.22], [0.08, "triangle", N.E6, null, 0.14, 0.2], [0.16, "triangle", N.G6, null, 0.4, 0.22]])
 });
 
+const VOICE_ARCHETYPES = Object.freeze({
+  aichan: { type: "sine", base: 698.46, step: 1.12, dur: 0.065, gain: 0.12 },
+  partner: { type: "triangle", base: 587.33, step: 1.1, dur: 0.06, gain: 0.12 },
+  lord: { type: "sine", base: 207.65, step: 0.94, dur: 0.11, gain: 0.13 },
+  saku: { type: "sine", base: 246.94, step: 0.96, dur: 0.1, gain: 0.12 },
+  boss: { type: "triangle", base: 293.66, step: 0.96, dur: 0.085, gain: 0.11 },
+  tamer: { type: "triangle", base: 440.0, step: 1.05, dur: 0.055, gain: 0.1 },
+  creature: { type: "triangle", base: 523.25, step: 1.07, dur: 0.055, gain: 0.1 }
+});
+const BOSS_SPEAKERS = new Set(["tree", "sea", "lava", "hawk", "abyss", "emperor"]);
+const TAMER_SPEAKERS = new Set(["hush", "rival", "envoy", "caretaker", "registrar", "mechanic", "subaru", "victor", "host", "charlotte"]);
+const PITCH_JITTER = [0.96, 1.03, 0.985, 1.045, 0.97, 1.015];
+
+function voiceArchetype(speaker) {
+  if (speaker === "aichan") return VOICE_ARCHETYPES.aichan;
+  if (speaker === "partner") return VOICE_ARCHETYPES.partner;
+  if (speaker === "lord") return VOICE_ARCHETYPES.lord;
+  if (speaker === "saku") return VOICE_ARCHETYPES.saku;
+  if (BOSS_SPEAKERS.has(speaker)) return VOICE_ARCHETYPES.boss;
+  if (TAMER_SPEAKERS.has(speaker)) return VOICE_ARCHETYPES.tamer;
+  return VOICE_ARCHETYPES.creature;
+}
+
 /** Play a story cue on an audio output ({ context, destination }); returns the cue's handle or null. */
 export function playStoryVnCue(name, output, { gain = 0.32 } = {}) {
   if (!STORY_VN_CUES[name]) return null;
@@ -39,7 +62,7 @@ export function playStoryVnCue(name, output, { gain = 0.32 } = {}) {
 // Use the host's transport. Never open a second music player or AudioContext.
 export function createStorySound({ doc, music, cue, output = ceremonyAudioOutput }) {
   const voices = new Set();
-  let serial = 0, duck = null, disposed = false, previous, changed = false, crowd = null;
+  let serial = 0, voiceIndex = 0, duck = null, disposed = false, previous, changed = false, crowd = null;
   function stop() {
     serial++;
     for (const v of voices) v.stop?.();
@@ -83,6 +106,30 @@ export function createStorySound({ doc, music, cue, output = ceremonyAudioOutput
     cue(key) {
       if (disposed || doc.hidden) return;
       try { track(cue(key)); } catch { /* silent */ }
+    },
+    voice(speaker, mood = "calm") {
+      const out = output();
+      if (!out?.context || !out?.destination || disposed || doc.hidden || !speaker || speaker === "narrator") return;
+      const profile = voiceArchetype(speaker);
+      const jitter = PITCH_JITTER[voiceIndex++ % PITCH_JITTER.length];
+      const moodShift = mood === "happy" || mood === "shock" ? 1.08 : mood === "sad" ? 0.9 : mood === "angry" ? 0.96 : 1;
+      const f1 = profile.base * jitter * moodShift;
+      const f2 = f1 * (mood === "sad" ? 0.92 : profile.step);
+      try {
+        const ctx = out.context, now = ctx.currentTime;
+        const osc = ctx.createOscillator(), env = ctx.createGain();
+        osc.type = mood === "angry" ? "triangle" : profile.type;
+        osc.frequency.setValueAtTime(f1, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(80, f2), now + profile.dur);
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(profile.gain, now + 0.012);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + profile.dur + 0.03);
+        osc.connect(env); env.connect(out.destination);
+        osc.start(now); osc.stop(now + profile.dur + 0.04);
+        const handle = { stop() { try { env.gain.cancelScheduledValues(ctx.currentTime); env.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.015); osc.stop(ctx.currentTime + 0.02); } catch {} } };
+        osc.onended = () => voices.delete(handle);
+        track(handle);
+      } catch { /* silent */ }
     },
     hush() {
       stop(); score("off");

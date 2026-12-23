@@ -1399,3 +1399,57 @@ test("while the player walks, the scene's controls can be read; on the stage it 
   stage.walking(false); assert.equal(scene.attributes["aria-hidden"],"true");
   stage.dispose();
 });
+
+test("Batch 2: creature HD expression portraits, continuous stage visibility, partner cutin, CG ratio, and speaker voice cues", async () => {
+  const { stage } = windowedStage({w:390,h:844});
+  await stage.enter("neighborA",{species:18,instant:true});
+  stage.setBust("right", { species: 18 }, { key: "neighborA", speaker: "neighborA", mood: "happy", instant: true });
+  assert.equal(stage.bustKey("right"), "species-18:neighborA");
+  const actor = stage.contactPlane().actors.get("neighborA");
+  assert.equal(actor.wrap.dataset.covered, "false", "standing stage actors stay visible while their bust speaks");
+
+  // Speaker-grouped dialogue voice cue runs cleanly on mocked WebAudio and stops silently when output is absent.
+  const started = [];
+  const mockOut = () => ({
+    destination: {},
+    context: {
+      currentTime: 0,
+      createOscillator: () => ({
+        type: "", frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        connect() {}, start() { started.push("osc"); }, stop() {}
+      }),
+      createGain: () => ({
+        gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, cancelScheduledValues() {} },
+        connect() {}
+      })
+    }
+  });
+  const sound = createStorySound({ music: null, doc: { hidden: false }, cue: () => {}, output: mockOut });
+  sound.voice("aichan", "happy");
+  sound.voice("lord", "calm");
+  sound.voice("narrator", "calm");
+  assert.equal(started.length, 2, "narrator stays silent while speakers emit subtle voice cues");
+  sound.dispose();
+
+  // Partner cut-ins are no longer silently dropped by the director.
+  const pictured = [];
+  const noop = () => {};
+  const fakeStage = new Proxy({
+    has: () => true,
+    picture: (beat, sp) => { pictured.push([beat.who, sp]); return true; },
+    pictureReady: () => true
+  }, { get: (o, k) => o[k] ?? noop });
+  const fakeTheater = new Proxy({ say: () => {}, log: () => [], element: { dataset: {} } }, { get: (o, k) => o[k] ?? noop });
+  const dir = createStoryVnDirector({ doc: {}, host: {}, createStage: () => fakeStage, createTheater: () => fakeTheater });
+  const res = await dir.playScene({ beats: [{ type: "cutin", who: "partner", mood: "angry", text: "！" }, { type: "end" }] }, { partner: "阿噗", partnerSpecies: 8 });
+  assert.equal(res.outcome, "completed");
+  assert.deepEqual(pictured, [["partner", 8]]);
+
+  // Portrait CG stills use natural 9:16 (56.25cqh) framing instead of 49cqh squash, and staged transitions are restored.
+  const fxCss = readFileSync("src/championship/app/ui/storyVnFx.css", "utf8");
+  const lunchCss = readFileSync("src/championship/app/ui/storyVnLunch.css", "utf8");
+  assert.doesNotMatch(fxCss, /\.cm-vn\[data-staged\]\s+\.cm-vn-scene__plate\s*\{\s*transition:\s*none/);
+  assert.doesNotMatch(fxCss, /\.cm-vn\[data-staged\]\s+\.cm-vn-actor\[data-covered="true"\]\s*\{\s*visibility:\s*hidden/);
+  assert.match(lunchCss, /width:\s*max\(100%,\s*56\.25cqh\)/);
+  stage.dispose();
+});
