@@ -12,6 +12,7 @@
 import { action, BT_FAILURE, BT_SUCCESS, choose, combine, condition, curves, selector, sequence } from './worldBehavior.js';
 
 const AREA_SHAPES = new Set(['NOVA', 'ZONE', 'CONE', 'LINE', 'DASH']);
+const RANGED_SHAPES = new Set(['SHOT', 'CONE', 'LINE', 'ZONE']);
 const pair = [0, 0, 0, 0];
 
 export function createWorldBrains(ctx) {
@@ -51,7 +52,9 @@ export function createWorldBrains(ctx) {
     const self = b.self, move = self.order.move;
     foesOf(self, b.foes);
     const focus = b.team.focusId ? bodyById(b.team.focusId) : null;
-    const target = (alive(focus) ? focus : null) ?? nearestFoe(b, Math.max(220, move.range + 120));
+    // A tapped ranged move walks up to any foe the player can see, however short its reach is.
+    const sight = RANGED_SHAPES.has(move.shape) ? 360 : 220;
+    const target = (alive(focus) ? focus : null) ?? nearestFoe(b, Math.max(sight, move.range + 120));
     if (move.shape === 'SHIELD') { self.order = null; return startMove(self, move, self) ? BT_SUCCESS : BT_FAILURE; }
     if (!target) { self.order = null; return BT_FAILURE; }
     if (gap(self, target) <= reachOf(move, target)) { self.order = null; return startMove(self, move, target) ? BT_SUCCESS : BT_FAILURE; }

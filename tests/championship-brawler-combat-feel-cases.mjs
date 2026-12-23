@@ -384,3 +384,24 @@ test("326-move tiered cast range normalization keeps melee/ranged fair while pre
   }
 });
 
+test("a strong move from far away waits longer; near moves keep their cooldown and no tier lengthens a move", async () => {
+  const { brawlerCooldownFloor } = await import("../src/championship/modes/dataArena/dataArenaCombatFeel.js");
+  const { computeMoveReach } = await import("../src/championship/modes/dataArena/dataArenaUnifiedAI.js");
+  // More power or more reach never waits less.
+  for (const reach of [330, 400, 480, 560]) for (const power of [60, 80, 90, 100])
+    assert.ok(brawlerCooldownFloor("pb-x", power + 10, reach) >= brawlerCooldownFloor("pb-x", power, reach) && brawlerCooldownFloor("pb-x", power, reach + 40) >= brawlerCooldownFloor("pb-x", power, reach));
+  assert.equal(brawlerCooldownFloor("pb-x", 120, 320), 0, "a near move has no floor");
+  for (const m of PB324_MOVES) {
+    const s = pb324ToRelayMove(m.id, m.ultimate), v2 = calibrateV2Move(m.id, s, { ultimate: m.ultimate });
+    assert.equal(v2.cooldown, s.cooldown, `${m.id} waits the same in every mode`);
+    if (m.ultimate || !(s.damage > 0) || !(m.power > 0) || s.support) continue;
+    const reach = computeMoveReach(s);
+    assert.ok(s.cooldown >= brawlerCooldownFloor(m.id, m.power, reach), `${m.id} ${s.cooldown} s at ${reach} px`);
+    if (reach <= 320 && m.id !== "pb-155") assert.equal(s.cooldown, m.cooldown, `${m.id} is a near move`);
+  }
+  // Moves the tiers would have lengthened keep the reach they had in the 3v3, here and on the world map alike.
+  for (const [id, range] of [["pb-100", 183], ["pb-093", 237], ["pb-300", 301]]) {
+    assert.equal(pb324ToRelayMove(id).range, range);
+    assert.equal(calibrateV2Move(id, pb324ToRelayMove(id)).range, range);
+  }
+});

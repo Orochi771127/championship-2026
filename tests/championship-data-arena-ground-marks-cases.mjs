@@ -320,11 +320,16 @@ test('electric shots arrive at chest height and keep the floor ring at contact t
   for (const angle of [0, Math.PI]) {
     const draws = [], { electric, run } = harness(draws, true);
     const follow = () => ({ x: 405, y: 286, footY: 336, angle, gold: true });
-    for (const [key, clip] of [['electroBall','charge-flecks'], ['thunderbolt','lance-head']]) {
+    for (const [key, clip] of [['electroBall','charge-flecks']]) {
       electric[key].projectile({ follow, life: 0.1 });
       run(0.15);
       assert.ok(draws.some(([l, k, x, y]) => l === 'top' && k === clip && x === 405 && y === 286));
     }
+    // The bolt falls from the sky: nothing flies across to the target (Owner 2026-12-23).
+    draws.length = 0;
+    electric.thunderbolt.projectile({ follow, life: 0.1 });
+    run(0.15);
+    assert.ok(!draws.some(([, k]) => k === 'lance-head'));
     draws.length = 0;
     electric.electroBall.hit({ x: 410, y: 298, groundY: 348, follow });
     run(0.4);

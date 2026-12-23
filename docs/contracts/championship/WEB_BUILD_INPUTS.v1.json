@@ -59887,7 +59887,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaCombatFeel.js",
-        "sha256": "683fc00017d2daf105bff3bd09f49dd2ac890c4575e6c02c6218400ac07fa942"
+        "sha256": "1ab1803ac51fdf32c0cfe9072a515c03c320148f3374183b4ceaedf1a6d9b380"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaCombos.js",
@@ -59915,7 +59915,7 @@
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaPb324Catalog.js",
-        "sha256": "f16ed7b25f8ccf0dc18a3eabe8a10024546099f64f85975622a9ab9ebf6db24b"
+        "sha256": "29dcd5a270499d124a21af40e130f48f24a6fb4b7f3c1a57fcff7f458d53dfd0"
       },
       {
         "path": "src/championship/modes/dataArena/dataArenaProps.js",
@@ -61871,7 +61871,7 @@
       },
       {
         "path": "src/championship/worldMap/worldBattleAi.js",
-        "sha256": "4b153937ed24a4517246eeab252b3d5044c92abce89e40334c951ef2cccc3569"
+        "sha256": "892a0929917d20d31c676b006cabe93330371e5ec9e30df99b6971c5f6065e6b"
       },
       {
         "path": "src/championship/worldMap/worldBattleFx.js",
