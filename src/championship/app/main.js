@@ -4818,7 +4818,7 @@ function purchases() {
     // The goods arrive with the shop's own level-up burst and sound on their card (the page body off the shop).
     onDelivered: products => {
       autosave?.request('purchase');
-      const card = products?.includes(LAND_FULL_PACK.product) ? '.cm-gacha__land-pack' : '.cm-gacha__founder:not(.cm-gacha__land-pack)';
+      const card = products?.includes(LAND_FULL_PACK.product) ? '.cm-gacha__land-pack' : '.cm-gacha__founder-paid';
       requestArcadeFx(document.querySelector(`${card}:not([hidden])`) ?? document.body, 'levelup');
     },
     openAccount: () => openSettings(document.querySelector('.cm-toolbar__cell[data-menu-id="SYSTEM"]'), 'data') });
