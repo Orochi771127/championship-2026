@@ -14,7 +14,7 @@ import {prepareNativeHuntEntry} from '../src/championship/hunt/capture/nativeHun
 import {appendProductHuntHerds} from '../src/championship/hunt/capture/productHuntHerds.js';
 import {huntWeatherVoice, startHuntWeatherSound} from '../src/championship/presentation/huntWeatherSound.js';
 import {HUNT_WEATHER_GLYPHS} from '../src/championship/presentation/huntWeatherGlyph.js';
-import {HD2D_LOOKS, hd2dLook} from '../src/championship/presentation/vs2/huntThree/hd2dLook.mjs';
+import {HD2D_LOOKS, applyHd2dLighting, hd2dLook} from '../src/championship/presentation/vs2/huntThree/hd2dLook.mjs';
 import {huntActorLight} from '../src/championship/presentation/vs2/huntThree/actorLight.mjs';
 import {HUNT_WEATHER_GRADES, huntSkyLook} from '../src/championship/presentation/vs2/huntThree/huntWeatherLook.mjs';
 import {HUNT_LIGHTNING, HUNT_WEATHER_PARTICLE_MAX, createHuntWeatherAir, huntLightningAt, huntWeatherAirOf} from '../src/championship/presentation/vs2/huntThree/huntWeatherAir.mjs';
@@ -221,4 +221,16 @@ test('the lesson hunt has no weather, also after a rainy hunt in the same sessio
   storage.setItem(key, JSON.stringify(saved)); await app.continueGame();
   assert.equal(app.getScreen(), 'HUNT_FIELD'); assert.ok(app.getInteractiveTutorial()); assert.equal(app.getHuntSky(), null);
   await app.dispose();
+});
+
+test('the fill light keeps its direction while the sun and its shadow travel with the view', () => {
+  const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(), ambient = new THREE.HemisphereLight(); sun.target.position.set(40, 0, 40);
+  const fill = applyHd2dLighting({THREE, scene, root: null, ambient, sun, look: hd2dLook('hm16', 'field_hm16_01')});
+  const way = () => fill.position.clone().sub(fill.target.position).toArray(), before = way();
+  sun.target.position.set(5, 0, 70); scene.updateMatrixWorld();
+  assert.deepEqual(way(), before); assert.equal(fill.target.parent, scene); assert.equal(fill.target.matrixWorld.elements[12], 40);
+});
+
+test('a trip left while its things load puts nothing on the stage', () => {
+  assert.match(source('worldMap/worldZoneScene.js'), /await standing\.ready; signal\?\.throwIfAborted\(\); \} catch \(error\) \{ map\.dispose\(\); throw error; \}/);
 });

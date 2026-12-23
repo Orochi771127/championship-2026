@@ -111,8 +111,9 @@ export function applyHd2dLighting({ THREE, scene, root, ambient, sun, look }) {
   const fill = new THREE.DirectionalLight(look.fill[0], look.fill[1]);
   const centre = sun.target.position;
   fill.position.set(centre.x + 30, 38, centre.z + (look.from?.[2] < 0 ? 40 : -40));
-  fill.target = sun.target;
-  scene.add(fill);
+  // Its own aim: the sun's target travels with the view (shadowWindow.mjs) and would turn the fill with it.
+  fill.target = new THREE.Object3D(); fill.target.position.copy(centre);
+  scene.add(fill, fill.target);
   root?.traverse((mesh) => {
     for (const material of [].concat(mesh.material ?? [])) {
       if (material?.emissiveMap || (material?.emissive && material.emissive.getHex() !== 0)) material.emissiveIntensity = look.emissive;

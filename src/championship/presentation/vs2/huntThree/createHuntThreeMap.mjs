@@ -133,7 +133,7 @@ export async function createHuntThreeMap({THREE,GLTFLoader,DRACOLoader,dracoDeco
     }
     if(baked||authored){
       external=await (authored?loadAuthoredMapAssets:loadExternalMapAssets)({THREE,GLTFLoader,DRACOLoader,dracoDecoderPath,manifest,fieldId,baseUrl,signal:controller.signal,disposer:resourceDisposer});
-      if(!active||controller.signal.aborted){releaseExternal();controller.signal.throwIfAborted();throw new Error('HUNT_DISPOSED_DURING_ASSET_HANDOFF');}
+      if(!active||controller.signal.aborted){external.kit?.dispose();external.treeWind?.dispose();releaseExternal();controller.signal.throwIfAborted();throw new Error('HUNT_DISPOSED_DURING_ASSET_HANDOFF');}
       gltf=external.gltf;resolveSupport=external.resolveSupport;kit=external.kit??null;scene.add(gltf.scene);
       // Lakes, the sea, swamp, sewage, ice water and lava flow (liquidFlow.mjs).
       liquidFlow=createHuntLiquidFlow({THREE,root:gltf.scene,map,mapKey:manifest.map,fieldId,surfaces:manifest.lavaPhase?[{material:manifest.lavaPhase.material,style:'lava'}]:[],looks:manifest.kit?.liquid,depth:kit?.depth});
