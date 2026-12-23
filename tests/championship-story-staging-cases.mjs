@@ -1454,6 +1454,23 @@ test("Batch 2: creature HD expression portraits, continuous stage visibility, pa
   stage.dispose();
 });
 
+test("the player's partner is always the moving figure, also when its species has drawn expressions", async () => {
+  const { stage, host } = windowedStage({w:390,h:844});
+  const figure = host.children.find(node => node.dataset?.side === "right");
+  const kind = async (key, who) => {
+    await stage.enter(key,{species:50,instant:true});
+    stage.setBust("right", who, { key, speaker: key, mood: "happy", instant: true });
+    return figure.dataset.kind;
+  };
+  assert.equal(await kind("rivalMon", { species: 50 }), "portrait", "another partner of that species shows its drawn face");
+  assert.equal(await kind("partner", { species: 50, partner: true }), "motion");
+  const director = readFileSync("src/championship/presentation/story/storyVnDirector.js", "utf8");
+  assert.match(director, /key === "partner"\) return partnerSpecies == null \? null : \{ species: partnerSpecies, partner: true \}/);
+  const source = readFileSync("src/championship/presentation/story/storyVnStage.js", "utf8");
+  assert.match(source, /beat\.type !== "cutin" \|\| beat\.who === "partner" \? null/, "nor does its cut-in use a drawn picture");
+  stage.dispose();
+});
+
 test("Batch 3: Void Lord entrance continuity, Saku rescue tone, and Data Arena boss story wiring", async () => {
   const [{ STORY_STAGES }, { STORY_VN_COPY }, { STORY_STAGE_COPY }] = await Promise.all([
     import("../src/championship/data/storyStages.js"),

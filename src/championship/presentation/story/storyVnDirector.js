@@ -179,7 +179,7 @@ export function createStoryVnDirector({
       if (beat.nameKey || !speaker?.cast || dark || (beat.speaker === "lord" && (chapter.mapNumber === 16 || scene?.stageId === "6-6" && scene.part === "before"))) return null;
       const key = beat.alt && speaker.alt ? speaker.alt : speaker.cast;
       if (key === "aichan") return { guide: guideForm || "cat" };
-      if (key === "partner") return partnerSpecies == null ? null : { species: partnerSpecies };
+      if (key === "partner") return partnerSpecies == null ? null : { species: partnerSpecies, partner: true };
       const art = storyVnPortrait(speaker.art ?? cast[key]?.art ?? beat.speaker, beat.mood, guideForm, undefined, beat.pose);
       const species = speciesOf(key);
       return art || species != null ? { art, species, trainer: speaker.tamer } : null;
