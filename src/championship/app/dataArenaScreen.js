@@ -2860,7 +2860,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   }
 
   // ------------------------------------------------------------------ overlays
-  function showOverlay(panel) {
+  // The team page holds a card and a picture for every partner: its listeners and its observer end when the player leaves it.
+  let selectLife = null;
+  function leaveSelect() { selectLife?.abort(); selectLife = null; }
+  signal.addEventListener("abort", leaveSelect, { once: true });
+  function showOverlay(panel, life = null) {
+    if (life !== selectLife) leaveSelect();
     overlay.replaceChildren(panel);
     overlay.hidden = false;
     if (!reducedMotion && quality !== 'low') panel.animate?.(
@@ -2869,7 +2874,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     const first = panel.querySelector("[data-autofocus]") ?? panel.querySelector("button");
     first?.focus({ preventScroll: true });
   }
-  function hideOverlay() { overlay.hidden = true; overlay.replaceChildren(); }
+  function hideOverlay() { leaveSelect(); overlay.hidden = true; overlay.replaceChildren(); }
 
   // Select (Owner 2026-11-02, one page since 2026-12-24): a fixed head and the three seats, a scrolling body (the
   // chosen seat's moves, every usable partner) and a fixed action bar. No native <select>: the stage tabs and the
@@ -2884,7 +2889,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     // The partner itself on its first idle cell (Owner 2026-11-12: the Database illustration stays in the Database).
     // A chosen 3v3 seat plays its idle loop (Owner 2026-12-01 「選了以後才是角色的動作動畫圖，要有待機用待機的動作」).
     if (art.speciesId) {
-      const body = createActionPortrait({ species: art.speciesId, still, snug, className: `${className} da-partner__body`, reducedMotion });
+      const body = createActionPortrait({ species: art.speciesId, still, snug, className: `${className} da-partner__body`, reducedMotion, retry: true });
       // A partner that was just picked cheers once, then waits like the others.
       if (greet && !reducedMotion) void body.ready.then((ok) => {
         if (!ok || !body.element.isConnected) return;
@@ -2927,6 +2932,12 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   const teamIds = () => gameMode === "RELAY" ? [partnerId, relayReserveId, relayThirdId].filter(Boolean) : [partnerId];
 
   function showSelect() {
+    leaveSelect();
+    selectLife = new AbortController();
+    drawSelect(selectLife);
+  }
+  function drawSelect(life) {
+    const { signal } = life;
     root.dataset.state = "SELECT";
     const panel = el("div", "da-panel da-panel--select");
     const head = el("header", "da-panel__head");
@@ -3501,7 +3512,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (openId === id) {
         const slot = Number(openSlot);
         const choices = el("div", "da-chips__choices");
-        choices.setAttribute("role", "listbox");
+        choices.setAttribute("role", "listbox"); choices.dataset.of = String(slot);
         choices.setAttribute("aria-label", `${partnerName(id)} ${kitKey(true, slot)}`);
         for (const moveId of RELAY_LOADOUTS[id]) {
           const move = relayMove(moveId);
@@ -3707,6 +3718,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
         // Stay on the chosen seat (its moves are open below); move on only while a seat is still empty.
         const empty = seated.findIndex((seatId) => !seatId);
         if (empty >= 0) fillSeat = empty;
+        openChips = null;
       }
       const cardOf = () => [...list.children].find((node) => node.dataset.partner === row.id);
       const top = cardOf()?.getBoundingClientRect?.().top;
@@ -3810,7 +3822,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       if (rental) side.append(el("p", "da-rental-note", t("entry.rentalHint")));
       // The keys in the dock are made again: the one that held the focus hands it to its successor.
       const held = dock.contains(document.activeElement) ? document.activeElement : null;
-      const heldKey = held?.matches(".da-dock__swap") ? ".da-dock__swap" : held?.dataset.slot ? `.da-chips__slots > [data-slot="${held.dataset.slot}"]` : null;
+      // A chosen move hands the focus back to the key whose choices it stood in.
+      const heldSlot = held?.dataset.slot ?? held?.closest(".da-chips__choices")?.dataset.of;
+      const heldKey = held?.matches(".da-dock__swap") ? ".da-dock__swap" : heldSlot ? `.da-chips__slots > [data-slot="${heldSlot}"]` : null;
       dock.replaceChildren(seats, side);
       if (heldKey) dock.querySelector(heldKey)?.focus({ preventScroll: true });
       const kitNow = relayPage ? `${teamIds()[fillSeat] ?? ""}` : null;
@@ -3886,7 +3900,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     body.append(modes, intel, maps, dock, listHead, list, kitPreview, summary);
     refresh();
     panel.append(head, squad, body, hintLine, actions);
-    showOverlay(panel);
+    showOverlay(panel, life);
     if (gameMode === "RELAY") {
       moves.deal(squad.children, { step: 70, rise: 30, duration: 300 });
       moves.deal([dock, listHead], { delay: 170, step: 50, rise: 16, duration: 240 });

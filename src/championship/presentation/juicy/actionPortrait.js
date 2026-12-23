@@ -89,7 +89,7 @@ export function actionPortraitFit(motion, { width, height, floor = 0.06, crop = 
  * @param {boolean} [options.snug]  fit to the looping sequence alone, in half steps (a list that never plays another)
  */
 export function createActionPortrait({ doc = globalThis.document, species, width = null, height = null, sequence = ACTION_PORTRAIT_SEQUENCES.idle,
-  still = false, crop = 1, floor = 0.06, facing = -1, reducedMotion = false, baseUrl = globalThis.location?.href, className = "", lazy = true, detail = false, snug = false } = {}) {
+  still = false, crop = 1, floor = 0.06, facing = -1, reducedMotion = false, baseUrl = globalThis.location?.href, className = "", lazy = true, detail = false, snug = false, retry = false } = {}) {
   sweepDisconnectedActionPortraits();
   const element = doc.createElement("div");
   element.className = `cm-action-portrait${className ? ` ${className}` : ""}`;
@@ -139,7 +139,8 @@ export function createActionPortrait({ doc = globalThis.document, species, width
     } catch {
       if (disposed) return;
       // A dropped request (a phone changing networks) left the box empty for good: ask again, three times, further apart.
-      if (++misses <= PORTRAIT_RETRY_MS.length) {
+      // Only where asked (`retry`): a page with its own substitute picture wants to know at the first miss.
+      if (retry && ++misses <= PORTRAIT_RETRY_MS.length) {
         element.dataset.state = "waiting";
         retryTimer = setTimeout(() => { retryTimer = null; started = false; void start(); }, PORTRAIT_RETRY_MS[misses - 1]);
         retryTimer?.unref?.();

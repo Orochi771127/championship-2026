@@ -88,7 +88,7 @@ test('the brag card carries the partner species and draws its action frame, neve
   assert.match(main, /portraitSpecies: speciesOf\(pick\)/);
 });
 
-test('a dropped download is asked for again three times, then the box says it has nothing; leaving stops the waiting', async t => {
+test('on the team page a dropped download is asked for again three times, then the box says it has nothing; leaving stops the waiting', async t => {
   // Owner 2026-12-24: one tile in the 3v3 list stayed blank for good after a single failed request.
   const realFetch = globalThis.fetch;
   let asked = 0;
@@ -96,7 +96,7 @@ test('a dropped download is asked for again three times, then the box says it ha
   t.after(() => { globalThis.fetch = realFetch; });
   t.mock.timers.enable({apis: ['setTimeout']});
   const settle = async () => { for (let i = 0; i < 40; i++) await Promise.resolve(); };
-  const doc = fakeDocument(), options = {doc, species: 'species-054', baseUrl: 'http://localhost/', lazy: false};
+  const doc = fakeDocument(), options = {doc, species: 'species-054', baseUrl: 'http://localhost/', lazy: false, retry: true};
   const portrait = createActionPortrait(options);
   await settle();
   assert.equal(portrait.element.dataset.state, 'waiting');
@@ -113,4 +113,9 @@ test('a dropped download is asked for again three times, then the box says it ha
   const before = asked;
   t.mock.timers.tick(60000); await settle();
   assert.equal(asked, before, 'a disposed portrait never asks again');
+  // A result row has its own substitute picture: there the first miss is the answer.
+  const row = createActionPortrait({...options, retry: false});
+  await settle();
+  assert.equal(row.element.dataset.state, 'none');
+  assert.equal(await row.ready, false);
 });

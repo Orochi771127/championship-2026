@@ -1859,18 +1859,18 @@ html.da-open, html.da-open body { overflow: hidden; overscroll-behavior: none; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-listhead { flex-wrap: nowrap; justify-content: space-between; min-width: 0; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-listhead > .da-subtitle { flex: none; font-size: calc(18px * var(--text-scale-hud, 1)); }
 /* A move that can be changed carries the change mark; the ultimate has none. */
-.da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .da-chips__slots > button.da-skill::after { content: "⇄"; position: absolute; top: 3px; right: 3px; width: calc(15px * var(--text-scale-hud, 1)); height: calc(15px * var(--text-scale-hud, 1)); border-radius: 50%;
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit .da-chips__slots > button.da-skill:where(:not([hidden]))::after { content: "⇄"; position: absolute; top: 3px; right: 3px; width: calc(15px * var(--text-scale-hud, 1)); height: calc(15px * var(--text-scale-hud, 1)); border-radius: 50%;
   display: grid; place-items: center; background: var(--ink); color: #fffdf6; font-size: calc(11px * var(--text-scale-hud, 1)); font-weight: 900; line-height: 1; }
-.da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; margin-top: 6px; padding: 0 2px; }
-.da-root .da-panel--select[data-mode="RELAY"] .da-factions.cm-resonance-strip { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 4px; margin: 0; padding: 0; background: none; border: 0; }
+.da-root .da-panel--select[data-mode="RELAY"] .da-seat-kit__foot:where(:not([hidden])) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; margin-top: 6px; padding: 0 2px; }
+.da-root .da-panel--select[data-mode="RELAY"] .da-factions.cm-resonance-strip:where(:not([hidden])) { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 4px; margin: 0; padding: 0; background: none; border: 0; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-factions > .cm-resonance-strip__title { margin-right: 2px; color: #6b6557; font-size: calc(12.5px * var(--text-scale-hud, 1)); font-weight: 800; }
-.da-root .da-panel--select[data-mode="RELAY"] .da-factions .cm-tax-glyph { display: block; }
+.da-root .da-panel--select[data-mode="RELAY"] .da-factions .cm-tax-glyph:where(:not([hidden])) { display: block; }
 .da-root .da-panel--select[data-mode="RELAY"] .da-factions > .da-marks__one:not(.is-lit) { opacity: .32; filter: grayscale(1); }
 .da-root .da-panel--select[data-mode="RELAY"] .da-factions > .cm-resonance-chip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .da-summary[hidden] { display: none; }
 .da-root .da-panel--select .da-skill--choice .da-skill__key { top: auto; bottom: 7px; right: 9px; }
-.da-root .da-panel--select .da-seat-kit__tip { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0; color: #6b6557; font-size: calc(12.5px * var(--text-scale-hud, 1)); font-weight: 800; line-height: 1.25; text-align: center; }
-.da-root .da-panel--select .da-seat-kit__tip::before { content: "⇄"; flex: none; width: calc(16px * var(--text-scale-hud, 1)); height: calc(16px * var(--text-scale-hud, 1)); border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fffdf6; font-size: calc(11px * var(--text-scale-hud, 1)); font-weight: 900; line-height: 1; }
+.da-root .da-panel--select .da-seat-kit__tip:where(:not([hidden])) { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0; color: #6b6557; font-size: calc(12.5px * var(--text-scale-hud, 1)); font-weight: 800; line-height: 1.25; text-align: center; }
+.da-root .da-panel--select .da-seat-kit__tip:where(:not([hidden]))::before { content: "⇄"; flex: none; width: calc(16px * var(--text-scale-hud, 1)); height: calc(16px * var(--text-scale-hud, 1)); border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fffdf6; font-size: calc(11px * var(--text-scale-hud, 1)); font-weight: 900; line-height: 1; }
 /* Until a face has arrived its tile shows a soft round shade, never an empty white box. */
 .da-root .da-head:not(.is-loaded)::before { content: ""; position: absolute; inset: 16%; border-radius: 50%; background: #e6dcc3; }
 .da-stage-tabs[hidden] { display: none; }
