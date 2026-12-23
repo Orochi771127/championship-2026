@@ -158513,7 +158513,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/grassTiles.mjs",
-      "sha256": "e8da026d98e7e4c0a1d2238326afc7c0b13c0cd585fcb02c3a4740499a0f2008"
+      "sha256": "2efcc14efeed4171c1cdedc58e2ae92178b73736130aafc31a8c4d513adfa070"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/groundContact.mjs",
@@ -158541,7 +158541,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/manifestBindings.mjs",
-      "sha256": "12048f284b63fd8dc7e3c15b7f28e8737f6de8a1ea2d32100ca8ae54aa178525"
+      "sha256": "3a5f02dda4a96ab8af3b0ecf7bbcb1b936010dbf08d0cace00cd6a4c9aa6a878"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/nativeActorAdapter.mjs",
@@ -171212,11 +171212,11 @@
     },
     {
       "path": "assets/production/hunt/hm01-three-v9-20261223/land.glb",
-      "sha256": "fab4b84e23fb5a6d3b01506ea8fe01e9bf0b8ce40f0b611d3edfce575501a65f"
+      "sha256": "a74c97ef558838ff53bed4912612c9dca9bb46cfb1c18b0acdcb43086abacc72"
     },
     {
       "path": "assets/production/hunt/hm01-three-v9-20261223/manifest.json",
-      "sha256": "72c354a3293feab96aeda683e90f4eb9f78dea41ecc4ab5d5c7887be25b53701",
+      "sha256": "c6397409c247d71628fad19b4e69b0da571020ce65d203d48841a6db95335a0f",
       "jsonFields": [
         "assetVersion",
         "azimuthDegrees",
@@ -171257,7 +171257,7 @@
     },
     {
       "path": "assets/production/hunt/hm01-three-v9-20261223/mask.webp",
-      "sha256": "165e1057b938810d86dfc4da3122e640534602cf183a17b4aa5be1fd43aff6fe"
+      "sha256": "02948742ee4fdabe7e8fb77a7d993559c68b8322b12d06823e26505013dfefde"
     },
     {
       "path": "assets/production/hunt/hm01-three-v9-20261223/parts.glb",
@@ -171265,7 +171265,7 @@
     },
     {
       "path": "assets/production/hunt/hm01-three-v9-20261223/placements.json",
-      "sha256": "9af6c6adf69fabb18cf8564eab04e20dab4e9f961e6f0f8d474d8c83fb2a7f32",
+      "sha256": "c5cbf7823fff9c91800735da5388c49348050b59af84c0ddac4bee64e1e9a7aa",
       "jsonFields": [
         "bench",
         "block",
