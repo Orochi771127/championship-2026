@@ -137,6 +137,8 @@ export const CEREMONY_CUES = Object.freeze({
 
 // The portrait strip shares its attack with the ultimate and launch; the training dummy is hit again and again.
 const SAMPLE_GAIN = Object.freeze({ cutin: 0.8, impact: 0.8, rise: 0.9 });
+// The big moments: the music steps back for them.
+const ducksMusic = (name) => ['medal', 'evolve', 'versus', 'rankup'].includes(name);
 
 /**
  * Play one cue through the bus output, or return null when it cannot.
@@ -154,21 +156,25 @@ export function playCeremonyCue(name, output, { gain = 0.5, cues = CEREMONY_CUES
   }
   const group = sampleGroup ?? (cues === CEREMONY_CUES ? "ceremony" : null);
   if (group) {
-    primeGameSfxGroup(group, output);
-    let restoreMusic = null;
+    let restoreMusic = null, standIn = null;
     const handle = playGameSfxSample(group, name, output, {
       // The recordings carry their own loudness; `gain` is the synthesized voices' level.
       gain: group === "ceremony" ? SAMPLE_GAIN[name] ?? 1 : 1,
       late: true,
+      onStart: (ms) => { if (group === "ceremony" && ducksMusic(name)) restoreMusic = output.duckMusic?.({ seconds: ms / 1000 }) ?? null; },
+      // The recording did not come in time: the synthesized voice answers.
+      onMiss: () => { if (context.state === "running") standIn = synthesizeCue(name, voices, output, gain); },
       onStop: () => { if (typeof restoreMusic === "function") { const fn = restoreMusic; restoreMusic = null; fn(); } }
     });
-    if (handle) {
-      if (group === "ceremony" && ["medal", "evolve", "versus", "rankup"].includes(name)) {
-        restoreMusic = output.duckMusic?.({ seconds: handle.durationMs / 1000 }) ?? null;
-      }
-      return handle;
-    }
+    // The rest of the group after the one that is wanted now.
+    primeGameSfxGroup(group, output);
+    if (handle) return Object.freeze({ durationMs: handle.durationMs, stop() { (standIn ?? handle).stop(); } });
   }
+  return synthesizeCue(name, voices, output, gain);
+}
+
+function synthesizeCue(name, voices, output, gain) {
+  const context = output.context;
   const master = context.createGain();
   master.gain.value = gain;
   master.connect(output.destination);
@@ -218,7 +224,7 @@ export function playCeremonyCue(name, output, { gain = 0.5, cues = CEREMONY_CUES
   let stopped = false;
   // Existing major presentation cues are the event boundary. Keep this small
   // and optional so sample fixtures and non-product callers retain their graph.
-  const restoreMusic = ['medal', 'evolve', 'versus', 'rankup'].includes(name)
+  const restoreMusic = ducksMusic(name)
     ? output.duckMusic?.({ seconds: end - context.currentTime }) : null;
   const release = () => {
     if (typeof restoreMusic === 'function') restoreMusic();

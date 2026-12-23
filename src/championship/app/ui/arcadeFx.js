@@ -151,7 +151,9 @@ export class ArcadeSound {
       const rate = name === "chirp" ? Number(arg) || 1 : name === "toggle" && arg === false ? 0.92 : 1;
       if (playGameSfxSample("ui", name, o, {
         gain: (SAMPLE_GAIN[name] ?? 1) * trim, delay, playbackRate: rate, late: true,
-        pitchVariance: UI_PITCH_VARIED.has(name) ? 0.03 : 0
+        pitchVariance: UI_PITCH_VARIED.has(name) ? 0.03 : 0,
+        // The file did not come in time: the voice answers now, its wait already over.
+        onMiss: () => { if (voice && this.out()) voice(this, o, delay > 0 ? (name === "gachaDrop" ? { ...arg, delay: 0 } : 0) : arg); }
       })) return true;
     }
     if (!voice) return false;
@@ -261,9 +263,9 @@ export const ARCADE_CUES = Object.freeze({
     s.softTone(o, { type: "triangle", f0: 300, f1: 120, dur: 0.065, gain: 0.12 * gain, attack: 0.002, cutoff: 1000, delay });
     s.noise(o, { dur: 0.05, gain: 0.1 * gain, filter: "lowpass", f0: 600, f1: 200, delay });
   },
-  gachaRattle: (s, o, count = 1) => {
-    for (let i = 0; i < 4 * count; i += 1) {
-      s.softTone(o, { type: "triangle", f0: 360 + (i % 2) * 60, f1: 180, dur: 0.05, gain: 0.07, attack: 0.002, cutoff: 1100, delay: i * 0.095 });
+  gachaRattle: (s, o, delay = 0) => {
+    for (let i = 0; i < 4; i += 1) {
+      s.softTone(o, { type: "triangle", f0: 360 + (i % 2) * 60, f1: 180, dur: 0.05, gain: 0.07, attack: 0.002, cutoff: 1100, delay: delay + i * 0.095 });
     }
   },
   gachaCrack: (s, o, rarity = null) => {
@@ -605,6 +607,7 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
     }
     const group = resolveGameSfxPath("ranch", kind) ? "ranch" : resolveGameSfxPath("hunt", kind) ? "hunt" : null;
     if (group) {
+      if (kind === "snapped") juice.shake(event.target, 8, 300);
       const output = sound.out?.();
       if (!output) return;
       const time = output.context.currentTime;
@@ -614,9 +617,9 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
       if (chewing && time - (lastField.get("sweep") ?? -1) < .26) return;
       lastField.set(channel, time);
       // What the shot strikes answers a moment after the shot.
-      const handle = playGameSfxSample(group, kind, output, { gain: fieldLevels[kind] ?? 1, pitchVariance: .03, late: true, delay: kind === "struck" ? .05 : 0 });
-      if (!handle && kind !== "hurry") sound.play(kind === "detonate" || kind === "struck" || kind === "shot" ? "damage" : kind === "snapped" ? "denied"
-        : kind === "hatch" || kind === "treatment" ? "sparkle" : "tap");
+      const standIn = () => { if (kind !== "hurry") sound.play(kind === "detonate" || kind === "struck" || kind === "shot" ? "damage" : kind === "snapped" ? "denied"
+        : kind === "hatch" || kind === "treatment" ? "sparkle" : "tap"); };
+      if (!playGameSfxSample(group, kind, output, { gain: fieldLevels[kind] ?? 1, pitchVariance: .03, late: true, delay: kind === "struck" ? .05 : 0, onMiss: standIn })) standIn();
       return;
     }
     const at = centerOf(event.target);

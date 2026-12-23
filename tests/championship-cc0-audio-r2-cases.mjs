@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { createHash } from "node:crypto";
-import {
+import { UI_PREWARM_KEYS,
   GAME_SFX_LOAD_CONCURRENCY,
   GAME_SFX_R3_TAKES,
   GAME_SFX_SAMPLE_PATHS,
@@ -13,7 +13,6 @@ import {
 import { createHuntSoundObserver } from "../src/championship/presentation/vs2/createHuntFieldPixiPresentation.js";
 import { outputPeakCurve } from "../src/championship/presentation/audioBus.js";
 import { ArcadeSound, installArcadeFx } from "../src/championship/app/ui/arcadeFx.js";
-import { huntShotSounds } from "../src/championship/app/vs2Screens.js";
 import { playCeremonyCue } from "../src/championship/presentation/ceremony/ceremonyAudio.js";
 import { createHighlightAudio } from "../src/championship/presentation/highlight/highlightAudio.js";
 import { playStoryVnCue } from "../src/championship/presentation/story/storyVnAudio.js";
@@ -337,6 +336,19 @@ test("hunt cues follow rendered transitions, not button presses, redraws or part
   frame(15, [], { rope: { wildId: "a" } });
   frame(16, [], { rope: { wildId: "a" } });
   assert.deepEqual(played, ["hunt-prime", "blocked", "bait", "arm", "detonate", "arm", "detonate", "trap", "lasso", "pull"]);
+  // The drawn circle does not say whom it holds; a wire sounds when it is stretched and when somebody runs into it.
+  played.length = 0;
+  const wire = (state, remaining, hit = false) => ({ kind: "WIRE", state, remaining, hit });
+  frame(17, [], { closure: { serial: 3, caught: null } });
+  frame(18, [], { closure: { serial: 3, caught: null } });
+  frame(19, [wire(3, null)]);
+  frame(20, [wire(5, 600)]);
+  frame(21, [wire(5, 590)]);
+  frame(22, [wire(5, 580, true)]);
+  frame(23, [wire(5, 579, true)]);
+  frame(24, [wire(5, 400), wire(5, 600)]);
+  frame(25, []);
+  assert.deepEqual(played, ["lasso", "arm", "struck", "arm"]);
 });
 
 test("final peak protection keeps quiet audio linear and bounds both polarities", () => {
@@ -553,6 +565,22 @@ test("a rare capsule shudders twice under a rising light, the crank ends on its 
   assert.deepEqual(events.bufferSources.map(x => x.startedAt), [2, 2.38]);
 });
 
+test("the synthesized stand-ins keep the timing of the recordings, and a rope that snaps still shakes the view", async () => {
+  // Nothing is loaded and nothing can be: the voices answer. Two shudders of four knocks, 380 ms apart.
+  const { context, output } = makeMockAudioContext(), sound = new ArcadeSound(() => output), at = [];
+  const create = context.createOscillator;
+  context.createOscillator = () => { const voice = create.call(context), start = voice.start; voice.start = when => { at.push(+(when - context.currentTime).toFixed(3)); start?.call(voice, when); }; return voice; };
+  sound.play("gachaRattle"); sound.play("gachaRattle", 0.38);
+  assert.deepEqual(at, [0, 0.095, 0.19, 0.285, 0.38, 0.475, 0.57, 0.665]);
+  for (const key of ["hit", "damage", "danger", "burst", "curse"]) assert.ok(UI_PREWARM_KEYS.includes(key), `${key}: the world map strikes without warning`);
+  const listeners = {}, shaken = [];
+  const doc = { documentElement: { dataset: {} }, addEventListener(type, fn) { listeners[type] = fn; }, removeEventListener() {} };
+  installArcadeFx({ doc, sound: { play: () => true, out: () => null }, juice: { shake: (...args) => shaken.push(args), dispose() {} } });
+  listeners["cm-fx"]({ target: "view", detail: { kind: "snapped" } });
+  listeners["cm-fx"]({ target: "view", detail: { kind: "lasso" } });
+  assert.deepEqual(shaken, [["view", 8, 300]]);
+});
+
 test("sounds that pile up are lowered, single ones keep the loudness of their recording", () => {
   const { context, output, events } = makeMockAudioContext();
   const sound = new ArcadeSound(() => output);
@@ -706,14 +734,53 @@ test("the decoded cache has a ceiling, drops what was unused for longest, and a 
   assert.deepEqual(asked, ["capture_a.mp3"]);
 });
 
-test("a gun is heard when a round leaves it, and what it strikes answers", () => {
-  const gun = { itemId: "g1", quantity: 5 }, shot = (remaining, hit) => ({ kind: "SHOT_IMPACT", remaining, hit });
-  assert.deepEqual(huntShotSounds(null, gun, [shot(9, true)]), []);
-  assert.deepEqual(huntShotSounds(gun, gun, [shot(9, true)]), []);
-  assert.deepEqual(huntShotSounds(gun, { ...gun, quantity: 4 }, [shot(9, false)]), ["shot"]);
-  assert.deepEqual(huntShotSounds(gun, { ...gun, quantity: 4 }, [shot(2, false), shot(9, true)]), ["shot", "struck"]);
-  assert.deepEqual(huntShotSounds(gun, { ...gun, quantity: 4 }, [shot(2, true), shot(9, false)]), ["shot"], "an older hit still on screen");
-  assert.deepEqual(huntShotSounds(gun, { itemId: "g2", quantity: 1 }, []), [], "another gun");
+test("a gun is heard when its shot lands, and what it strikes answers", () => {
+  const played = [], observe = createHuntSoundObserver(cue => played.push(cue));
+  const shot = (remaining, hit) => ({ kind: "SHOT_IMPACT", remaining, hit });
+  let frame = 0;
+  const heard = (...objects) => { played.length = 0; observe({ frame: frame += 1, objects }); return played.slice(); };
+  heard();
+  assert.deepEqual(heard(shot(8, false)), ["shot"]);
+  assert.deepEqual(heard(shot(7, false)), [], "the same shot, one tick later");
+  assert.deepEqual(heard(shot(3, false), shot(8, true)), ["shot", "struck"], "a fast gun");
+  assert.deepEqual(heard(shot(3, true), shot(8, false)), [], "nothing newer than the last");
+  assert.deepEqual(heard(shot(2, true)), []);
+  assert.deepEqual(heard(shot(1, true), shot(8, false)), ["shot"], "an older hit still on screen");
+  assert.deepEqual(heard(), []);
+  assert.deepEqual(heard(shot(8, false), shot(8, true), shot(8, false)), ["shot", "struck"], "one blast, several pellets");
+});
+
+test("a recording that misses its moment hands over to the stand-in voice, once", async () => {
+  const wait = ms => new Promise(done => setTimeout(done, ms));
+  let missed = 0, stopped = 0, started = [];
+  const options = { late: true, onMiss: () => { missed += 1; }, onStop: () => { stopped += 1; }, onStart: ms => started.push(ms) };
+  const slow = takesBank({ wait: 260 });
+  slow.bank.play("ceremony", "medal", slow.output, options);
+  await wait(200); assert.deepEqual([missed, stopped, started.length], [1, 1, 0], "answered before the file came");
+  await wait(120); assert.deepEqual([missed, slow.events.bufferSources.length], [1, 0]);
+  const quick = takesBank({ wait: 5 });
+  quick.bank.play("ceremony", "medal", quick.output, options);
+  await wait(200); assert.deepEqual([missed, started], [1, [400]], "the length of the recording, not of the wait");
+  const left = takesBank({ wait: 260 });
+  left.bank.play("ceremony", "medal", left.output, options).stop();
+  await wait(200); assert.deepEqual([missed, stopped], [1, 2], "a sound taken back has no stand-in");
+});
+
+test("a big moment lowers the music for as long as its late recording really plays", async () => {
+  const { context } = makeMockAudioContext(), ducks = [];
+  const output = { context, destination: { connect() {} }, duckMusic: options => { ducks.push(options.seconds); return () => {}; } };
+  const kept = { fetch: globalThis.fetch, location: globalThis.location };
+  let answer = 5;
+  globalThis.fetch = async () => { await new Promise(done => setTimeout(done, answer)); return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) }; };
+  Object.defineProperty(globalThis, "location", { value: { href: PUBLIC_PLAYTEST_HTML }, configurable: true, writable: true });
+  context.decodeAudioData = async () => ({ duration: 2.7, length: 10, sampleRate: 48000, numberOfChannels: 1, getChannelData: () => new Float32Array(10).fill(1) });
+  try {
+    assert.ok(playCeremonyCue("medal", output)); assert.deepEqual(ducks, [], "nothing is heard yet");
+    await new Promise(done => setTimeout(done, 60)); assert.deepEqual(ducks, [2.7]);
+  } finally {
+    globalThis.fetch = kept.fetch;
+    Object.defineProperty(globalThis, "location", { value: kept.location, configurable: true, writable: true });
+  }
 });
 
 test("a plain menu button clicks unless its own action was heard, and never inside a fight or a story", async () => {

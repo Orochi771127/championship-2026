@@ -58839,7 +58839,7 @@
       },
       {
         "path": "src/championship/app/ui/arcadeFx.js",
-        "sha256": "f8018ddc97d62d316d5c2ffd08a59022cc129a6912fe5aff6ada411a2142ac97"
+        "sha256": "9f061dd9593d079cfaced68d8c40fee2d30237ff523f84a770f3aed747fc23c9"
       },
       {
         "path": "src/championship/app/ui/arcadeMotion.css",
@@ -58983,7 +58983,7 @@
       },
       {
         "path": "src/championship/app/vs2Screens.js",
-        "sha256": "bc59414e055c4f253b4f71977ac9ac2220cae364c6e0a911bf8987384dcee993"
+        "sha256": "bc900820c09007fdfbd85613c8cae21c4ca2da0f08283ef4840f35b9081f5267"
       },
       {
         "path": "src/championship/app/vs2Styles.css",
@@ -60027,7 +60027,7 @@
       },
       {
         "path": "src/championship/presentation/ceremony/ceremonyAudio.js",
-        "sha256": "36df514312c4f1289d869a4cc6bad8b95dcff1a23d5b3577e3573ae6e428c2c0"
+        "sha256": "cab346db17c56702c2d28d04ff1f02aca5ad116f05373e7cbccbed8758eecf2f"
       },
       {
         "path": "src/championship/presentation/ceremony/ceremonyRunner.js",
@@ -60199,7 +60199,7 @@
       },
       {
         "path": "src/championship/presentation/gameSfxSampleBank.js",
-        "sha256": "fa8cfd96313b3c4de0b476092d77d756a7a83bcee119bd06b62a321603899e68"
+        "sha256": "b8be70d97a05029627e2529d2ecf2a6b03bcb0f54f1a6b01fdb7459326aded3f"
       },
       {
         "path": "src/championship/presentation/grounding/actorFootprint.js",
@@ -60771,7 +60771,7 @@
       },
       {
         "path": "src/championship/presentation/vs2/createHuntFieldPixiPresentation.js",
-        "sha256": "545f69ab45408bbc254cf66df1e7bcffac62d6123b52e23cda48755029c1d557"
+        "sha256": "2ebb17da6e1ebec45e5e22bcecd1bdcef92b39c1215e31ed0592d78832192684"
       },
       {
         "path": "src/championship/presentation/vs2/gateFocusTween.js",

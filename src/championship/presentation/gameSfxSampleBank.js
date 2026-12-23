@@ -91,7 +91,9 @@ export const GAME_SFX_SAMPLE_PATHS = Object.freeze({
 
 // The first press loads these; the capsule machine asks for its own when it opens ("gacha-prime").
 export const UI_PREWARM_KEYS = Object.freeze([
-  "tap", "back", "toggle", "open", "card", "denied", "purchase", "notice", "hover", "snap", "unsnap", "sparkle", "levelup"
+  "tap", "back", "toggle", "open", "card", "denied", "purchase", "notice", "hover", "snap", "unsnap", "sparkle", "levelup",
+  // The world map strikes without a word before.
+  "hit", "damage", "danger", "burst", "curse"
 ]);
 export const GACHA_PREWARM_KEYS = Object.freeze(Object.keys(GAME_SFX_SAMPLE_PATHS.ui).filter((key) => key.startsWith("gacha")));
 
@@ -260,19 +262,29 @@ export function createGameSfxSampleBank({
     return typeof fetcher === "function" && Boolean(resolveRequestUrl(relPath, options.baseUrl ?? (typeof baseUrl === "function" ? baseUrl() : baseUrl)));
   }
 
-  /** The file is on its way: play it when it comes in time for this press, else stay silent. */
+  /** The file is on its way: play it when it comes in time for this press, else let the caller's stand-in answer (onMiss). */
   function playLate(group, key, output, options, arriving) {
     const asked = Number(output.context.currentTime) || 0;
-    let voice = null, cancelled = false;
+    let voice = null, over = false;
+    const leave = (missed) => {
+      if (over) return;
+      over = true;
+      clearTimeout(moment);
+      options.onStop?.();
+      if (missed) options.onMiss?.();
+    };
+    const moment = setTimeout(() => leave(true), (options.delay + GAME_SFX_LATE_SECONDS) * 1000);
     void arriving.then((buffer) => {
-      if (cancelled) return;
+      if (over) return;
       const waited = (Number(output.context.currentTime) || 0) - asked;
       if (buffer && waited <= GAME_SFX_LATE_SECONDS + options.delay) voice = play(group, key, output, { ...options, delay: Math.max(0, options.delay - waited) });
-      if (!voice) options.onStop?.();
+      if (!voice) { leave(true); return; }
+      over = true;
+      clearTimeout(moment);
     });
     return Object.freeze({
       durationMs: Math.round((options.delay + GAME_SFX_LATE_SECONDS) * 1000),
-      stop() { if (voice) voice.stop(); else if (!cancelled) { cancelled = true; options.onStop?.(); } }
+      stop() { if (voice) voice.stop(); else leave(false); }
     });
   }
 
@@ -284,6 +296,9 @@ export function createGameSfxSampleBank({
     destination = null,
     fadeBy = null,
     onStop = null,
+    // Called with the length (ms) when the recording starts, and when a late one never does.
+    onStart = null,
+    onMiss = null,
     lazyLoad = true,
     late = false,
     fetchImpl: customFetch = undefined,
@@ -305,7 +320,7 @@ export function createGameSfxSampleBank({
     if (!buffer) {
       if (!lazyLoad) return null;
       if (!late || !canLoad(cache, relPath, loading)) { void loadPath(context, relPath, loading); return null; }
-      return playLate(group, key, output, { gain, delay, playbackRate, pitchVariance, destination, fadeBy, onStop, lazyLoad: false }, loadPath(context, relPath, loading));
+      return playLate(group, key, output, { gain, delay, playbackRate, pitchVariance, destination, fadeBy, onStop, onStart, onMiss, lazyLoad: false }, loadPath(context, relPath, loading));
     }
     if (typeof context.createBufferSource !== "function" || typeof context.createGain !== "function") return null;
     if (takes.length > 1) {
@@ -361,6 +376,7 @@ export function createGameSfxSampleBank({
     else source.start(startAt);
     if (fade) source.stop(startAt + fadeBy);
     const durationMs = Math.max(1, Math.round((Math.max(0, Number(delay) || 0) + rawDuration) * 1000));
+    onStart?.(durationMs);
 
     return Object.freeze({
       durationMs,
