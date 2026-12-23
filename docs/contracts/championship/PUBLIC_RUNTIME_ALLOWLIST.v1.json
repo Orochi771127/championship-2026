@@ -156844,7 +156844,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "0d1d3e84706941bbda1bfce6a51b8d737cc512bd1f6f06d3dbc5230d765eaa63"
+      "sha256": "27ce4b7cf7de7fb7384ac827ca43f4bdfd26d805756c2472c974c086543637f8"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -159388,7 +159388,7 @@
     },
     {
       "path": "src/championship/raising/nativeRaisingActor.js",
-      "sha256": "09d31f24842a6fb4cd82488636ceff0a8b7554d3bdb8988d2c42a39f8884d940"
+      "sha256": "a8b34d04506b5649df4cead4ca2ae63088e7a65ae38895e4d0deabe97d9e754f"
     },
     {
       "path": "src/championship/raising/nativeRaisingCalendar.js",
@@ -159488,7 +159488,7 @@
     },
     {
       "path": "src/championship/raising/productTrainingPolicy.js",
-      "sha256": "2e05ab0551098b6de659f62b12bf683b624e7bc3d929e30977862e0ca7ca0af3"
+      "sha256": "cdc8687f99f77735781598f7fd3673ed7708254ba45ff4e29ca918200748ec22"
     },
     {
       "path": "src/championship/raising/raisingGroundReview.js",
@@ -159512,7 +159512,7 @@
     },
     {
       "path": "src/championship/raising/ranchCagePropUse.js",
-      "sha256": "78518688e87cb4697b7479ea495f6c677c085d6feb05204de8df0642ec4248ff"
+      "sha256": "a84cb9cac57269a3dd17fee0e9cb67ff301ab19de6e82c3c25473ce5fb1034eb"
     },
     {
       "path": "src/championship/raising/ranchConveyor.js",

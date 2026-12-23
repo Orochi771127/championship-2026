@@ -8,7 +8,7 @@ import {AWAKENING_RULES,BURST_CONDITION_IDS,awakeningProgress,awakeningFocus,awa
   feedAwakeningEnergy,learnAwakening,normalizeBurstEvolution,addTranscendStar,setAwakeningAppearance,clearAwakeningShown,partnerAwakenings,
   forgetBurstUnlocks} from '../src/championship/contracts/productBurstEvolution.js';
 import {TRAINING_POINT_SCALE,TRAINING_KIND_OF_CONDITION,REALTIME_TRAINING_POLICY,recommendedCages,realtimeTrainingDue,beginRealtimeTraining,cageUseTrains,cageTrainsByUse,
-  cageEntryTrains,HP_FREE_TRAINING_CAGES} from '../src/championship/raising/productTrainingPolicy.js';
+  cageEntryTrains,keepTrainingClock,HP_FREE_TRAINING_CAGES} from '../src/championship/raising/productTrainingPolicy.js';
 import {applyNativeTrainingCommand,enterNativeRaisingTraining} from '../src/championship/raising/nativeRaisingTraining.js';
 import {NATIVE_RAISING_LIFECYCLE_RULES} from '../src/championship/raising/nativeRaisingLifecycle.js';
 import {normalizeCyberGacha} from '../src/championship/gacha/cyberGacha.js';
@@ -199,6 +199,20 @@ test('training clock: the first use after moving in trains, a tapped use every 5
   beginRealtimeTraining(actor, policy);
   assert.equal(pass(actor, policy.dwellFrames - 1, {usable: false}), false);
   assert.equal(pass(actor, 1, {usable: false}), true);
+});
+
+test('the clock goes on when the ranch builds a partner anew: after its battle one use trains, a land edit frees nothing', () => {
+  const policy = REALTIME_TRAINING_POLICY, fought = {}; beginRealtimeTraining(fought, policy); fought.trainingCooldown = 900; fought.trainingDwell = 17100; fought.trainingDue = true;
+  const back = keepTrainingClock({}, fought);
+  assert.deepEqual(back, {trainingCooldown: 900, trainingDwell: 17100, trainingDue: true, trainingEntered: false});
+  assert.equal(cageUseTrains(back, policy), true, 'one training for the battle');
+  const moved = keepTrainingClock({}, {trainingCooldown: 900, trainingDwell: 5});
+  assert.equal(cageUseTrains(moved, policy, {called: true}), false);
+  assert.deepEqual(keepTrainingClock({}, undefined), {});
+  const app = readFileSync(new URL('../src/championship/app/championshipStandaloneApp.js', import.meta.url), 'utf8');
+  assert.equal(app.match(/createNativeRaisingActor\(profile,slot\)/g).length, 1);
+  assert.match(app, /actor=keepTrainingClock\(createNativeRaisingActor\(profile,slot\),trainingClocks\.get\(instanceId\)\)/);
+  assert.equal(app.match(/raisingActors\.clear\(\);trainingClocks\.clear\(\)/g).length, 3, 'another save, a new game and the lesson start clean');
 });
 
 test('cages that only care for their guests keep the old clock and never hold up the next real training', () => {

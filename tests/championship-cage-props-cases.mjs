@@ -7,7 +7,7 @@ import {composeProductRanchGround} from '../src/championship/raising/nativeRaisi
 import {PRODUCT_WAITING_ROOM_SLOT, PRODUCT_RANCH_GRID, legacyGrid100SlotToWorld as W} from '../src/championship/cage/productRanchGrid.js';
 import {WAITING_ROOM_MODULE} from '../src/championship/cage/nativeRanchLayout.js';
 import {listCageDefinitions} from '../src/championship/cage/cageCatalog.js';
-import {createNativeRaisingActor, initializeNativeRaisingActor, stepNativeRaisingActor, projectNativeRaisingActor, beginNativeRaisingStroke, holdNativeRaisingActorForGreeting} from '../src/championship/raising/nativeRaisingActor.js';
+import {createNativeRaisingActor, initializeNativeRaisingActor, stepNativeRaisingActor, projectNativeRaisingActor, enterNativeRaisingCage, beginNativeRaisingStroke, holdNativeRaisingActorForGreeting} from '../src/championship/raising/nativeRaisingActor.js';
 import {nativeIndividualProfile, normalizeNativeIndividualProfile} from '../src/championship/raising/nativeIndividualProfile.js';
 import {createNativeHuntIndividual} from '../src/championship/hunt/capture/nativeHuntIndividual.js';
 import {nativeHuntSpeciesByIndex} from '../src/championship/hunt/capture/nativeHuntSources.js';
@@ -180,6 +180,45 @@ test('a tap calls the partner whose clock has run out, and counts for the one th
   assert.ok(startRanchCagePropUse(actor, bag, there)); assert.equal(actor.propUse.called, false);
   assert.equal(callPartnerToCageProp('cage:gym', 'bag', there), null, 'nobody else can come');
   assert.equal(actor.propUse.called, true);
+});
+
+test('a tap is kept for a partner that is busy at other furniture: it goes there afterwards', () => {
+  const world = ranch('cage:waiting', 1), [actor] = world.actors, context = {ground, actors: world.actors, request: (a, id) => { a.sequenceId = id; }};
+  assert.ok(startRanchCagePropUse(actor, RANCH_CAGE_PROPS[35].find(p => p.id === 'cushion-0'), context));
+  assert.equal(callPartnerToCageProp('cage:waiting', 'dispenser', context), actor.poolSlot, 'the tap is taken');
+  const seen = new Set(); let went = false;
+  for (let frame = 0; frame < 60 * 60 && !went; frame++) { world.step(); const use = ranchCagePropUseOf(actor); if (use) seen.add(use.prop + ':' + use.phase); went = use?.prop === 'dispenser'; }
+  assert.ok(seen.has('cushion-0:USE'), 'first it finishes what it does');
+  assert.ok(went && actor.propUse.called, [...seen].join(' '));
+  assert.equal(actor.propCall, null);
+});
+
+test('moving in trains nothing by itself; it makes the next use count, and carrying to and fro earns nothing extra', () => {
+  const world = ranch('cage:gym', 1), [{actor, profile}] = world.partners, rng = createClockChannelRng({hour: 11, minute: 37, second: 0}), move = previousDefinition => enterNativeRaisingCage(actor, profile, {previousDefinition, ground, season: 0, trainingCooldown: true}, rng);
+  Object.assign(actor, {trainingDwell: 900, trainingWait: 50, trainingEntered: false, trainingCooldown: 0});
+  move(35);
+  assert.deepEqual([actor.trainingPending, actor.trainingEntered, actor.trainingDwell, actor.trainingWait], [false, true, 0, 0]);
+  actor.trainingCooldown = 700;
+  for (let i = 0; i < 6; i++) { actor.trainingEntered = false; move(35); assert.deepEqual([actor.trainingPending, actor.trainingEntered, actor.trainingCooldown], [false, true, 700], 'the 5 minutes go on'); }
+  Object.assign(actor, {trainingEntered: false, trainingDwell: 900}); move(30);
+  assert.deepEqual([actor.trainingEntered, actor.trainingDwell], [false, 900], 'put back into its own cage: nothing changes');
+  const text = fs.readFileSync(new URL('src/championship/raising/nativeRaisingActor.js', R), 'utf8');
+  assert.match(text, /enterNativeRaisingCage\(actor,p,\{previousDefinition:actor\.previousCageDefinition,ground,season,trainingCooldown:realtime\}/, 'a hand drop on the real-time ranch goes by this rule');
+});
+
+test('a weak partner in a cage with nothing but effort still trains, after the wait', () => {
+  const minutes = 60 * 60, world = ranch('cage:gym', 1), [p] = world.partners, rng = createClockChannelRng({hour: 11, minute: 37, second: 0}); let trained = 0;
+  p.actor.trainingEntered = true;
+  for (let frame = 1; frame <= 3 * minutes && !trained; frame++) {
+    p.profile = structuredClone(p.profile); Object.assign(p.profile.fields, {'050': Math.trunc(p.profile.fields['058'] * .18), '00c': 0, '040': 0, '134': 0, '138': 0, '13c': 0});
+    const result = stepNativeRaisingActor(p.actor, p.profile, {ageDelta: 0, rng, feeding: {ground, foods: [], signals: new Map(), actors: world.actors, ranchAvoidance: true},
+      lifecycle: {rank: 9, minute: 697, season: 0, training: REALTIME_TRAINING_POLICY, trainingBonus: null, capacityBonusG: 0, syncLevel: () => 0, openEvolution: null, overdrive: null,
+        growthBonusPercent: 0, onJoin: () => {}, getResidents: () => [p.profile], roster: [120], residents: [p.profile], wasteCount: 0, rottenFoodCount: 0, spawnWaste: () => false}});
+    if (result.changed) p.profile = result.profile;
+    assert.equal(ranchCagePropUseOf(p.actor), null, 'it leaves the bag alone');
+    if (p.actor.state === 11) trained = frame;
+  }
+  assert.ok(trained > 1 * minutes, `trained at ${trained}`);
 });
 
 test('the bag answers a tap once the guided session is over, and its lamps cast no shade', () => {

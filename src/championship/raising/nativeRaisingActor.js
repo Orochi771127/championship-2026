@@ -638,7 +638,7 @@ function stepLifecycle(actor,profile,ageDelta,rng,feeding,context) {
   const byUse=Boolean(policy)&&trainingCage&&cageTrainsByUse(actor.cageDefinitionIndex),used=actor.propUsed|0;actor.propUsed=0;
   if(policy){
     const healthy=!['134','138','13c'].some(k=>next.fields[k]===1);
-    if(realtimeTrainingDue(actor,policy,{healthy,trainingCage,byUse,usable:ranchCageHasProps(actor,feeding.ground),free:!actor.slow&&[1,2,3].includes(actor.state)})
+    if(realtimeTrainingDue(actor,policy,{healthy,trainingCage,byUse,usable:ranchCageHasProps(actor,feeding.ground),free:[1,2,3].includes(actor.state)})
       ||(used&&byUse&&cageUseTrains(actor,policy,{called:used===2,healthy})))actor.trainingPending=true;
   }
   if(actor.state===1&&actor.trainingPending&&(!policy||trainingCage)){

@@ -289,8 +289,9 @@ export function startRanchCagePropUse(actor, prop, { ground, actors, request, ca
 
 /**
  * The nearest free partner of a cage goes to one of its props (the player tapped it). When all are in the middle of a
- * yawn or a stretch, the nearest of them goes as soon as it is done. A partner whose training clock has run out goes
- * before one that would only play. The partner's slot, or null; a tap on a thing in use counts for whoever is there.
+ * yawn or a stretch, the nearest of them goes as soon as it is done; when all are at other furniture, one that went
+ * there by itself comes over afterwards. A partner whose training clock has run out goes before one that would only
+ * play. The partner's slot, or null; a tap on a thing in use counts for whoever is there.
  */
 export function callPartnerToCageProp(instanceId, propId, { ground, actors, request }) {
   const placement = ground?.placement?.(instanceId), origin = placement ? ground.origin(instanceId) : null;
@@ -304,7 +305,8 @@ export function callPartnerToCageProp(instanceId, propId, { ground, actors, requ
     && startRanchCagePropUse(actor, prop, { ground, actors: all, request, called: true })) { actor.propCall = null; return actor.poolSlot; }
   const busy = all.map(ranchCagePropUseOf).find(use => use && use.cage === placement.ownerIndex && use.prop === prop.id);
   if (busy) { busy.called = true; return null; }
-  const next = here.find(a => a.state === 9 && a.propCall?.prop === propId) ?? here.find(a => a.state === 9 && !ranchCagePropUseOf(a));
+  const next = here.find(a => a.state === 9 && a.propCall?.prop === propId) ?? here.find(a => a.state === 9 && !ranchCagePropUseOf(a))
+    ?? here.find(a => ranchCagePropUseOf(a) && !ranchCagePropUseOf(a).called);
   if (!next) return null;
   next.propCall = { cage: placement.ownerIndex, prop: propId, frames: RANCH_CAGE_PROP_CALL_FRAMES };
   return next.poolSlot;
@@ -312,7 +314,8 @@ export function callPartnerToCageProp(instanceId, propId, { ground, actors, requ
 
 /** Every frame, whatever the partner does: a remembered tap lapses in time, or at once when something bigger than a yawn (sleep, training, a hand) comes between. */
 export function passRanchCagePropCall(actor) {
-  if (actor.propCall && ((actor.state !== 9 && actor.state !== 1) || --actor.propCall.frames <= 0)) actor.propCall = null;
+  if (!actor.propCall || ranchCagePropUseOf(actor)) return;
+  if ((actor.state !== 9 && actor.state !== 1) || --actor.propCall.frames <= 0) actor.propCall = null;
 }
 
 /** One frame of ordinary life. */

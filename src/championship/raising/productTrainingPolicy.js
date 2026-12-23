@@ -123,5 +123,10 @@ export function beginRealtimeTraining(actor, policy, {byUse = true} = {}) {
   if (byUse) { actor.trainingCooldown = policy.cooldownFrames; actor.trainingEntered = false; }
   actor.trainingDwell = 0; actor.trainingWait = 0; actor.trainingDue = false; actor.trainingReady = false;
 }
+/** The clock belongs to the partner: when the ranch builds it anew (after a battle, after a land edit), it goes on. */
+export function keepTrainingClock(actor, before) {
+  if (before) for (const field of ['trainingCooldown', 'trainingDwell', 'trainingDue', 'trainingEntered']) if (before[field] !== undefined) actor[field] = before[field];
+  return actor;
+}
 /** Whether the first use in a different cage could train now (not during the cooldown). */
 export function cageEntryTrains(actor) { return !(actor.trainingCooldown > 0); }
