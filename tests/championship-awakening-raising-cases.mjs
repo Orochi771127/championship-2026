@@ -7,8 +7,8 @@ import species from '../src/data/championship/catalogs/creature-species.r1.json'
 import {AWAKENING_RULES,BURST_CONDITION_IDS,awakeningProgress,awakeningFocus,awakeningDisplayFor,burstFormsFor,createBurstEvolutionState,
   feedAwakeningEnergy,learnAwakening,normalizeBurstEvolution,addTranscendStar,setAwakeningAppearance,clearAwakeningShown,partnerAwakenings,
   forgetBurstUnlocks} from '../src/championship/contracts/productBurstEvolution.js';
-import {TRAINING_POINT_SCALE,TRAINING_KIND_OF_CONDITION,REALTIME_TRAINING_POLICY,recommendedCages,realtimeTrainingDue,beginRealtimeTraining,
-  cageEntryTrains,HP_FREE_TRAINING_CAGES} from '../src/championship/raising/productTrainingPolicy.js';
+import {TRAINING_POINT_SCALE,TRAINING_KIND_OF_CONDITION,REALTIME_TRAINING_POLICY,recommendedCages,realtimeTrainingDue,beginRealtimeTraining,cageUseTrains,cageTrainsByUse,
+  cageEntryTrains,keepTrainingClock,HP_FREE_TRAINING_CAGES} from '../src/championship/raising/productTrainingPolicy.js';
 import {applyNativeTrainingCommand,enterNativeRaisingTraining} from '../src/championship/raising/nativeRaisingTraining.js';
 import {NATIVE_RAISING_LIFECYCLE_RULES} from '../src/championship/raising/nativeRaisingLifecycle.js';
 import {normalizeCyberGacha} from '../src/championship/gacha/cyberGacha.js';
@@ -160,22 +160,70 @@ test('point cages cost no HP on the real-time ranch; stat and resistance cages k
   for (const definition of [4, 19, 1, 26]) assert.equal(HP_FREE_TRAINING_CAGES.includes(definition), false, `cage ${definition}`);
 });
 
-test('training clock: entering cages trains once per cooldown, staying trains every dwell period, a match adds one', () => {
-  const policy = REALTIME_TRAINING_POLICY, actor = {};
-  const frames = (n, flags = {healthy: true, trainingCage: true}) => { let due = false; for (let i = 0; i < n && !due; i++) due = realtimeTrainingDue(actor, policy, flags); return due; };
-  assert.equal(cageEntryTrains(actor), true, 'a partner that never trained trains on entry');
-  beginRealtimeTraining(actor, policy);
-  assert.equal(cageEntryTrains(actor), false, 'moving it back and forth earns nothing during the cooldown');
-  assert.equal(frames(policy.dwellFrames - 1), false);
-  assert.equal(frames(1), true, 'five minutes in the cage: it trains again');
+// CAGE_USE_TRAINS_20261223 (Owner 2026-12-23): the furniture gives the training, standing in the cage does not.
+test('training clock: the first use after moving in trains, a tapped use every 5 minutes, a partner on its own every 10', () => {
+  const policy = REALTIME_TRAINING_POLICY, flags = {healthy: true, trainingCage: true, byUse: true};
+  const pass = (actor, n, more = {}) => { let due = false; for (let i = 0; i < n && !due; i++) due = realtimeTrainingDue(actor, policy, {...flags, ...more}); return due; };
+  assert.deepEqual([policy.cooldownFrames, policy.dwellFrames], [300 * 60, 600 * 60], '5 minutes for the player, 10 for the partner');
+  const actor = {};
+  assert.equal(pass(actor, 1), false);
+  assert.equal(cageUseTrains(actor, policy), false, 'a partner found in its cage: its own use is just play');
+  assert.equal(cageUseTrains(actor, policy, {called: true}), true, 'but a use the player asked for trains at once');
+  actor.trainingEntered = true;
+  assert.equal(cageUseTrains(actor, policy), true, 'and so does the first use after moving in');
+  assert.equal(cageUseTrains(actor, policy, {called: true, healthy: false}), false, 'a sick partner does not train');
   beginRealtimeTraining(actor, policy);
   assert.equal(cageEntryTrains(actor), false);
-  assert.equal(frames(policy.dwellFrames, {healthy: false, trainingCage: true}), false, 'a sick partner does not train');
+  actor.trainingEntered = true;
+  assert.equal(pass(actor, policy.cooldownFrames - 1), false);
+  assert.equal(cageUseTrains(actor, policy, {called: true}), false, 'neither a tap nor another cage helps before the 5 minutes are over');
+  assert.equal(cageUseTrains(actor, policy), false);
+  assert.equal(pass(actor, 1), false);
+  assert.equal(cageUseTrains(actor, policy, {called: true}), true, 'after 5 minutes');
+  beginRealtimeTraining(actor, policy);
+  assert.equal(pass(actor, policy.dwellFrames - 1), false);
+  assert.equal(actor.trainingReady, false);
+  assert.equal(cageUseTrains(actor, policy), false);
+  assert.equal(pass(actor, 1), false);
+  assert.equal(actor.trainingReady, true);
+  assert.equal(cageUseTrains(actor, policy), true, 'on its own after 10 minutes');
+  assert.equal(pass(actor, policy.useWaitFrames * 3, {free: false}), false, 'asleep, eating or tired: it can wait');
+  assert.equal(pass(actor, policy.useWaitFrames), true, 'everything taken for 90 seconds: it trains all the same');
   beginRealtimeTraining(actor, policy);
   actor.trainingDue = true;
-  assert.equal(frames(policy.dueMinimumFrames - 1, {healthy: true, trainingCage: false}), false, 'not within a minute of its last training');
-  assert.equal(frames(1, {healthy: true, trainingCage: false}), true, 'after a match it trains once');
-  assert.equal(policy.cooldownFrames, AWAKENING_RULES && 300 * 60);
+  assert.equal(pass(actor, policy.dueMinimumFrames - 1), false);
+  assert.equal(cageUseTrains(actor, policy), false, 'not within a minute of its last training');
+  pass(actor, 1);
+  assert.equal(cageUseTrains(actor, policy), true, 'one use after a match');
+  // Nothing in the cage it could use: the clock alone, as before.
+  beginRealtimeTraining(actor, policy);
+  assert.equal(pass(actor, policy.dwellFrames - 1, {usable: false}), false);
+  assert.equal(pass(actor, 1, {usable: false}), true);
+});
+
+test('the clock goes on when the ranch builds a partner anew: after its battle one use trains, a land edit frees nothing', () => {
+  const policy = REALTIME_TRAINING_POLICY, fought = {}; beginRealtimeTraining(fought, policy); fought.trainingCooldown = 900; fought.trainingDwell = 17100; fought.trainingDue = true;
+  const back = keepTrainingClock({}, fought);
+  assert.deepEqual(back, {trainingCooldown: 900, trainingDwell: 17100, trainingDue: true, trainingEntered: false});
+  assert.equal(cageUseTrains(back, policy), true, 'one training for the battle');
+  const moved = keepTrainingClock({}, {trainingCooldown: 900, trainingDwell: 5});
+  assert.equal(cageUseTrains(moved, policy, {called: true}), false);
+  assert.deepEqual(keepTrainingClock({}, undefined), {});
+  const app = readFileSync(new URL('../src/championship/app/championshipStandaloneApp.js', import.meta.url), 'utf8');
+  assert.equal(app.match(/createNativeRaisingActor\(profile,slot\)/g).length, 1);
+  assert.match(app, /actor=keepTrainingClock\(createNativeRaisingActor\(profile,slot\),trainingClocks\.get\(instanceId\)\)/);
+  assert.equal(app.match(/raisingActors\.clear\(\);trainingClocks\.clear\(\)/g).length, 3, 'another save, a new game and the lesson start clean');
+});
+
+test('cages that only care for their guests keep the old clock and never hold up the next real training', () => {
+  const policy = REALTIME_TRAINING_POLICY, actor = {}, care = {healthy: true, trainingCage: true};
+  assert.deepEqual(Array.from({length: 36}, (_, i) => i).filter(i => !cageTrainsByUse(i)), [15, 18, 28, 35]);
+  let due = false; for (let i = 0; i < policy.cooldownFrames - 1; i++) due ||= realtimeTrainingDue(actor, policy, care);
+  assert.equal(due, false);
+  assert.equal(realtimeTrainingDue(actor, policy, care), true);
+  beginRealtimeTraining(actor, policy, {byUse: false});
+  actor.trainingEntered = true;
+  assert.equal(cageUseTrains(actor, policy), true, 'from the hot spring to the gym: the first use counts');
 });
 
 function harness(clock) {

@@ -1,9 +1,12 @@
 // Cage training on the real-time clock -- OWNER_APPROVED_ADAPTATION 2026-11-02 (awakening raising).
 //
 // NOT original behaviour; only the REALTIME_V1 ranch uses it (NATIVE keeps the traced writers untouched).
-// - A partner trains when it enters a different cage (native), again every dwellSeconds it stays in one, and
-//   once after a battle or a hunt (a minute after its last training at the earliest). Entering cages trains at
-//   most once per cooldownSeconds, so moving a partner back and forth earns nothing extra.
+// - CAGE_USE_TRAINS_20261223 (Owner 2026-12-23): a training comes from USING the cage's furniture, not from standing
+//   in the cage. The first use after moving in trains; after that a use the player asked for (a tap on the thing)
+//   trains again after cooldownSeconds, a use the partner chose by itself after dwellSeconds, and one use after a
+//   battle or a hunt (a minute after the last training at the earliest). Every use in between is just play. What a
+//   training gives (the 70/20/10 roll) is unchanged. The clock belongs to the partner, so moving it earns nothing extra.
+// - Cages without a training of their own (infirmaries, hot spring) keep their old clock of cooldownSeconds.
 // - Point gains (native kinds 0..10) are levelled: each point's best cage gives counterBestGain, the other
 //   cages scale with it, so no family needs twice the training of another.
 // - POINT_CAGE_NO_HP_20261201 (Owner 2026-12-01): a cage whose original training is a faction or race point
@@ -83,21 +86,47 @@ export const TRAINING_COOLDOWN_FRAMES = AWAKENING_TRAINING_RULES.cooldownSeconds
 export const TRAINING_DWELL_FRAMES = AWAKENING_TRAINING_RULES.dwellSeconds * 60;
 /** The policy the REALTIME_V1 ranch passes to its actors (dueMinimumFrames: the after-match minimum). */
 export const REALTIME_TRAINING_POLICY = Object.freeze({cooldownFrames: TRAINING_COOLDOWN_FRAMES, dwellFrames: TRAINING_DWELL_FRAMES,
-  dueMinimumFrames: AWAKENING_TRAINING_RULES.afterMatchMinimumSeconds * 60, pointScale: TRAINING_POINT_SCALE,
+  useWaitFrames: 90 * 60, dueMinimumFrames: AWAKENING_TRAINING_RULES.afterMatchMinimumSeconds * 60, pointScale: TRAINING_POINT_SCALE,
   cagePrograms: REALTIME_CAGE_PROGRAMS, hpFreeCages: HP_FREE_TRAINING_CAGES});
+
+/** Whether this cage trains something, so that a use of its furniture can count. */
+export const cageTrainsByUse = definition => definition !== 35
+  && Boolean(REALTIME_CAGE_PROGRAMS[definition]?.some(program => program.weight > 0 && program.commands.length > 0));
+
+const matchTrains = (actor, policy) => Boolean(actor.trainingDue) && policy.cooldownFrames - (actor.trainingCooldown | 0) >= policy.dueMinimumFrames;
+const useTrains = (actor, policy, called) => matchTrains(actor, policy)
+  || (!(actor.trainingCooldown > 0) && (called || actor.trainingEntered === true || actor.trainingDwell >= policy.dwellFrames));
 
 /**
  * One frame of a partner's real-time training clock (fields on the actor: trainingCooldown, trainingDwell,
- * trainingDue). True when a training is due now: after a battle or hunt (at least dueMinimumFrames after the last
- * training), or after dwellFrames in a training cage while healthy.
+ * trainingDue, trainingEntered, trainingReady, trainingWait). `byUse`: this cage trains through its furniture. Then
+ * the answer is true only for a partner that has been free and ready for useWaitFrames and still found nothing to use
+ * (everything taken, or `usable` false: nothing there it could reach), so that nobody waits for ever.
+ * Without `byUse` it is true when the old clock is due.
  */
-export function realtimeTrainingDue(actor, policy, {healthy, trainingCage}) {
+export function realtimeTrainingDue(actor, policy, {healthy, trainingCage, byUse = false, usable = true, free = true}) {
   if (actor.trainingCooldown > 0) actor.trainingCooldown--;
   actor.trainingDwell = (actor.trainingDwell ?? 0) + 1;
-  return Boolean((actor.trainingDue && policy.cooldownFrames - (actor.trainingCooldown | 0) >= policy.dueMinimumFrames)
-    || (actor.trainingDwell >= policy.dwellFrames && trainingCage && healthy));
+  if (!byUse) {
+    actor.trainingReady = false; actor.trainingWait = 0;
+    return Boolean(matchTrains(actor, policy) || (actor.trainingDwell >= policy.cooldownFrames && trainingCage && healthy));
+  }
+  actor.trainingReady = Boolean(trainingCage && healthy && useTrains(actor, policy, false));
+  if (!actor.trainingReady) { actor.trainingWait = 0; return false; }
+  if (free) actor.trainingWait = (actor.trainingWait ?? 0) + 1;
+  return actor.trainingWait >= (usable ? policy.useWaitFrames : 1);
 }
-/** A training started: the cooldown and the dwell period start over. */
-export function beginRealtimeTraining(actor, policy) { actor.trainingCooldown = policy.cooldownFrames; actor.trainingDwell = 0; actor.trainingDue = false; }
-/** Whether entering a different cage trains now (not during the cooldown). */
+/** A partner finished at a cage's furniture: does this use train? `called`: the player had tapped the thing. */
+export function cageUseTrains(actor, policy, {called = false, healthy = true} = {}) { return healthy && useTrains(actor, policy, called); }
+/** A training started: the clocks start over. A cage that only cares for its guests never holds up the next real training. */
+export function beginRealtimeTraining(actor, policy, {byUse = true} = {}) {
+  if (byUse) { actor.trainingCooldown = policy.cooldownFrames; actor.trainingEntered = false; }
+  actor.trainingDwell = 0; actor.trainingWait = 0; actor.trainingDue = false; actor.trainingReady = false;
+}
+/** The clock belongs to the partner: when the ranch builds it anew (after a battle, after a land edit), it goes on. */
+export function keepTrainingClock(actor, before) {
+  if (before) for (const field of ['trainingCooldown', 'trainingDwell', 'trainingDue', 'trainingEntered']) if (before[field] !== undefined) actor[field] = before[field];
+  return actor;
+}
+/** Whether the first use in a different cage could train now (not during the cooldown). */
 export function cageEntryTrains(actor) { return !(actor.trainingCooldown > 0); }
