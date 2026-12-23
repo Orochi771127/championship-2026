@@ -38,9 +38,11 @@ export function createRelayReplayRecorder(config) {
   let finalized = null;
 
   return Object.freeze({
-    record(rawInput) {
+    /** `controlMode` is the mode this step is fought in: it is changed by a key, not by the input. */
+    record(rawInput, controlMode = null) {
       if (finalized) return;
       const clean = compactInput(rawInput);
+      if (controlMode) clean.controlMode = controlMode;
       // One-shot inputs (dash, guard, tactical, cast, ult, switchPartner, burst, overLimit) always record cleanly;
       // continuous movement/aim compresses whenever identical to previous step.
       if (!lastSerialized || !sameInput(clean, lastSerialized)) {
@@ -76,15 +78,25 @@ export function createRelayReplayPlayer(replay) {
   let stepIndex = 0;
   let currentInput = {};
 
+  function nextInput() {
+    if (stepIndex >= totalSteps) return null;
+    while (cursor < frames.length && frames[cursor].s <= stepIndex) {
+      currentInput = frames[cursor].i;
+      cursor++;
+    }
+    stepIndex++;
+    return currentInput;
+  }
+
   return Object.freeze({
-    nextInput() {
-      if (stepIndex >= totalSteps) return null;
-      while (cursor < frames.length && frames[cursor].s <= stepIndex) {
-        currentInput = frames[cursor].i;
-        cursor++;
-      }
-      stepIndex++;
-      return currentInput;
+    nextInput,
+    /** Plays the next recorded step, its control mode first as the player's key did; false when nothing is left. */
+    step(sim) {
+      const input = nextInput();
+      if (!input) return false;
+      if (input.controlMode && input.controlMode !== sim.getControlMode()) sim.setControlMode(input.controlMode);
+      sim.step(input);
+      return true;
     },
     reset() {
       cursor = 0;

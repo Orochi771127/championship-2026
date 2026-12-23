@@ -78,7 +78,6 @@ import { waveRunText } from '../text/waveRunText.js';
 import { talentText } from "../text/tamerTalentText.js";
 import { createScheduleView } from "./scheduleScreen.js";
 import { createChampionshipView } from "./championshipScreen.js";
-import { BATTLE_OUTCOME_TEAM_ZERO_AHEAD, BATTLE_OUTCOME_TEAM_ONE_AHEAD } from "../battle/battleOutcome.js";
 import { BATTLE_MATCH_LIST_CAP } from "../battle/battleMatchSelection.js";
 import { createHelpView } from "./helpScreen.js";
 import { createMedalCollectionView } from "./medalCollectionScreen.js";
@@ -3076,15 +3075,11 @@ async function mountBattleField() {
         try { settledMatch = app.finishMatch({ ...runtime.getSettlementResult(), attemptId }); }
         catch (error) { console.error('BATTLE_SETTLE_FAULT', error); noteBattleFault('SETTLE', error); }
         if (settledMatch?.ok && typeof analyticsBridge !== 'undefined') {
-          const localTeam = runtime.localTeamIndex?.() ?? 0;
-          const winnerCode = observed.outcome?.code ?? null;
-          const won = (localTeam === 0 && winnerCode === BATTLE_OUTCOME_TEAM_ZERO_AHEAD)
-            || (localTeam === 1 && winnerCode === BATTLE_OUTCOME_TEAM_ONE_AHEAD);
-          const lost = (localTeam === 0 && winnerCode === BATTLE_OUTCOME_TEAM_ONE_AHEAD)
-            || (localTeam === 1 && winnerCode === BATTLE_OUTCOME_TEAM_ZERO_AHEAD);
+          // An observer hears the real team number (runtime.outcome() is the one told from this player's side).
+          const winner = observed.outcome?.winningTeam ?? null, mine = winner === (runtime.localTeamIndex?.() ?? 0);
           analyticsBridge?.noteBattleComplete({
             battleMode: nativeBattleMode,
-            outcome: won ? 'win' : lost ? 'loss' : 'draw',
+            outcome: winner === null ? 'draw' : mine ? 'win' : 'loss',
             activeSeconds: Math.round(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - nativeBattleStartedAt) / 1000)
           });
         }
