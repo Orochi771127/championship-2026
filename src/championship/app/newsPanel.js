@@ -2,6 +2,7 @@
 // own dialog. A new one opens by itself once on each device, then waits behind its key.
 import { showChoiceDialog } from "./uiDialog.js";
 import { newsText } from "../text/newsText.js";
+import { markNewsKey } from "./ui/newsGlyphs.js";
 import { getLocale } from "../text/locale.js";
 import { HANS_LOCALE, toHans } from "../text/zhHans.js";
 
@@ -39,8 +40,11 @@ export function createNewsPanel({ notes = null, onContact = null, ask = showChoi
   }
   async function open() {
     const items = await load();
-    const choice = await ask({ title: newsText("newsTitle"), content: page(items), variant: "news", cancelId: "close", focusId: "close", doc,
+    const asked = ask({ title: newsText("newsTitle"), content: page(items), variant: "news", cancelId: "close", focusId: "close", doc,
       actions: [...(onContact ? [{ id: "contact", label: newsText("supportTitle") }] : []), { id: "close", label: newsText("close"), tone: "primary" }] });
+    const contact = doc?.querySelector?.('dialog[data-variant="news"] [data-action="contact"]');
+    if (contact) markNewsKey(contact, "supportTitle", newsText("supportTitle"));
+    const choice = await asked;
     // null: another dialog was open, so nobody has seen it yet.
     if (choice !== null && items?.length) notes?.write(items[0].id);
     if (choice === "contact") await onContact?.();

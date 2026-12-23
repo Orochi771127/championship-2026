@@ -131,3 +131,7 @@
     scale: none !important;
   }
 }
+
+/* ---- Tamer page: the partner stands on the licence's upper edge (Owner 2026-12-24) ---- */
+.cm-tamer-root .cm-tamer-fields { position: relative; }
+.cm-tamer-root .cm-tamer-partner { position: absolute; right: 0; bottom: calc(100% + 1px); z-index: 1; pointer-events: none; }

@@ -54,7 +54,7 @@ fs.mkdirSync(output,{recursive:true});
    // Skip consumes follow-up pointer events for its existing 350ms guard.
    await page.waitForTimeout(400);
    if(locale!=='zh-Hant'){
-    await page.locator('#cm-title-settings').click();await page.locator('.cm-settings__category[data-category="language"]').click();
+    await page.locator('#cm-title-settings').evaluate((key) => key.click());await page.locator('.cm-settings__category[data-category="language"]').click();
     await page.locator(`input[name="cm-setting-locale"][value="${locale}"]`).check({force:true});
     await page.keyboard.press('Escape');await page.keyboard.press('Escape');assert.equal(await page.locator('html').getAttribute('lang'),locale);
    }

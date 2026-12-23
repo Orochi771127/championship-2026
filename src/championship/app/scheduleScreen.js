@@ -1,3 +1,4 @@
+import { createPageMotion } from "./ui/pageMotion.js";
 import { titleEventText } from "../text/zhHant.js";
 import { uiText } from "../text/uiText.js";
 // The title-match schedule board.
@@ -310,6 +311,11 @@ export function createScheduleView({ root, bits = null, calendar = null, season 
     renderRegistration();
   }
   renderCalendar({ calendar: { season, dayOfSeason }, eligibleRecordIndices });
+  // The days are dealt in; today hops once they lie on the table.
+  const motion = createPageMotion();
+  motion.deal(board.querySelectorAll(".cm-schedule-day"));
+  const todayCell = motion.reduced ? null : [...board.querySelectorAll(".cm-schedule-day")].find((cell) => cell.dataset.today === "true");
+  if (todayCell) motion.hop(todayCell, { delay: 620 });
 
   return Object.freeze({
     render: renderCalendar,
@@ -326,6 +332,7 @@ export function createScheduleView({ root, bits = null, calendar = null, season 
       });
     },
     dispose() {
+      motion.dispose();
       root.replaceChildren();
       root.className = "";
     }

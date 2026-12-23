@@ -172,6 +172,7 @@ import {
   createChampionshipPreferencePort,
   createChampionshipFriendsSwitchPort,
   createChampionshipPurchaseNotesPort,
+  createChampionshipNewsPort,
   createChampionshipSessionCheckpointPort,
   createChampionshipGuestIdentityPort,
   createChampionshipOnlineSessionPort,
@@ -203,7 +204,10 @@ import {
 } from '../online/playerAnalyticsTransport.js';
 import { createAnalyticsDebugSink, createPlayerAnalyticsBridge } from './playerAnalyticsBridge.js';
 import { promptAnalyticsConsent, renderAnalyticsSettings } from './playerAnalyticsConsentUi.js';
-import { openPlaytestFeedbackDialog } from './playtestFeedbackDialog.js';
+import { openSupportDialog } from './supportDialog.js';
+import { createNewsPanel } from './newsPanel.js';
+import { newsText } from '../text/newsText.js';
+import { markNewsKey } from './ui/newsGlyphs.js';
 import { createOnlineAccountPanel, createPassportStrip, bindProviderFlow, createTitleSignInKeys } from './onlineAccountPanel.js';
 import { createFriendRequestWatch, createFriendsDrawer, friendLabel } from './friendsDrawer.js';
 import { mountRoomLobby, mountQuickMatchLobby } from './onlineBattleLobby.js';
@@ -225,7 +229,7 @@ import { consumeRaisingHintDuration } from './transientHint.js';
 import { createPreferenceEnvironment } from './settings/preferenceEnvironment.js';
 import { createContextLossReload } from './contextLossReload.js';
 import { createQualityController } from './settings/qualityController.js';
-import { createSettingsPanel } from './settings/settingsPanel.js';
+import { createSettingsPanel, LOCALE_CHOICES } from './settings/settingsPanel.js';
 import { createAudioBus } from '../presentation/audioBus.js';
 import { startHuntWeatherSound } from '../presentation/huntWeatherSound.js';
 import { huntWeatherAt, huntWeatherOf } from '../hunt/huntWeather.js';
@@ -1019,7 +1023,7 @@ function openSettings(from = null, category = null) {
       firstTouch: analyticsFirstTouch,
       onGranted: () => analyticsBridge?.noteConsentGranted('settings')
     }) : null,
-    openFeedback: openPlaytestFeedback,
+    openSupport,
     store: settings.store,
     environment: settings.environment,
     audio: settings.audio,
@@ -3642,6 +3646,7 @@ async function mountCurrentScreen() {
         battleRecord:app.getTitleProgress().record??null,
         tamerRank: app.getTamerRank?.() ?? null,
         trainerName:app.getOpeningState()?.trainerName??null,
+        partnerSpecies: mainLineActor()?.portrait?.species ?? null,
         // Owner 2026-10-29: once the passport is linked the licence no longer reads as a guest pass.
         tamerCard:(card=>{const account=onlineService().state.account,own=onlineConfig.configured?null:card.code;return account?{...card,code:account.tamerCode??own,mode:account.linked?'LINKED':card.mode}:onlineService().state.identity?.isAnonymous===false?{...card,code:own,mode:'LINKED'}:{...card,code:own};})(futureSystems().social.getTamerCard({trainerName:app.getOpeningState()?.trainerName??''})),
         renderOnline: shell => renderTamerOnline(shell, titles),
@@ -4915,43 +4920,57 @@ async function importLocalBackupText(text) {
   return Object.freeze({ ok: true, key: 'BACKUP_IMPORT_SUCCESS' });
 }
 /** Phase 01 (2026-12-15): open the zero-PII anonymous playtest feedback dialog. */
-async function openPlaytestFeedback({ stageContext = 'settings' } = {}) {
-  return openPlaytestFeedbackDialog({
-    stageContext,
-    onSubmit: async (payload) => {
-      analyticsBridge?.noteFeedbackSubmitted({
-        rating: payload.rating,
-        category: payload.category,
-        stageContext: payload.stage_context,
-        hasNote: payload.has_note,
-        eventId: payload.event_id
-      });
-      const ctx = analyticsBridge?.sessionContext?.() ?? null;
-      const record = {
-        event_id: payload.event_id,
-        anon_player_id: ctx?.anonPlayerId ?? null,
-        session_id: ctx?.sessionId ?? null,
-        app_version: ctx?.appVersion ?? 'source',
-        taipei_day: ctx?.taipeiDay ?? null,
-        traffic_class: ctx?.trafficClass ?? 'public_player',
-        locale: settings.store.get().locale,
-        rating: payload.rating,
-        category: payload.category,
-        stage_context: payload.stage_context,
-        note: payload.note
-      };
-      if (analyticsDebugSink) {
-        analyticsDebugFeedbacks.push(Object.freeze(record));
-        return { ok: true, localOnly: true };
-      }
-      if (analyticsTransport && analyticsConsent.analyticsGranted()) {
-        const res = await analyticsTransport.submitFeedback(record);
-        if (res.reason === 'NO_FEEDBACK_BACKEND') return { ok: true, localOnly: true };
-        return res;
-      }
-      return { ok: true, localOnly: true };
-    }
-  });
+/** 聯絡客服 (Owner 2026-12-24): what the player writes is mailed to the team, with the facts that help to find the problem. */
+function openSupport() {
+  return openSupportDialog({ facts: () => {
+    let tamerCode = null;
+    try { tamerCode = onlineService().state.account?.tamerCode ?? localTamerCode(); } catch { /* sent without one */ }
+    return { tamerCode: String(tamerCode ?? ''), version: analyticsBridge?.sessionContext?.().appVersion ?? 'source', locale: settings.store.get().locale, device: String(navigator.userAgent ?? '').slice(0, 200) };
+  } });
+}
+/** 官方公告: its key is on the title and in the menu; a new one opens by itself once, after 進入遊戲. */
+const newsPanel = createNewsPanel({ onContact: openSupport,
+  notes: createChampionshipNewsPort({ storage: (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })() }) });
+function newsKey(className, words, open) {
+  const key = document.createElement('button');
+  key.type = 'button'; key.className = className; markNewsKey(key, words, newsText(words));
+  key.addEventListener('click', () => { void open(); });
+  return key;
+}
+/** The title's globe: each language under its own name, one tap changes it. */
+async function chooseLanguage() {
+  const current = settings.store.get().locale;
+  const asked = showChoiceDialog({ title: uiText('顯示語言'), variant: 'language', cancelId: 'cancel', focusId: current,
+    actions: LOCALE_CHOICES.map(({ value, name }) => ({ id: value, label: name, tone: value === current ? 'primary' : 'secondary' })) });
+  for (const { value, lang } of LOCALE_CHOICES) document.querySelector(`dialog[data-variant="language"] [data-action="${value}"]`)?.setAttribute('lang', lang);
+  const choice = await asked;
+  if (LOCALE_CHOICES.some(({ value }) => value === choice)) settings.store.set('locale', choice);
+}
+/** The title's top row: film (and install) on the left; language, 公告, 聯絡客服 on the right (Owner 2026-12-24). */
+function mountTitleNews() {
+  void loadStylesheet(new URL('./ui/news.css', import.meta.url).href).catch(() => {});
+  const controls = titleScreen?.querySelector('.cm-title__controls');
+  if (!controls) return;
+  const mark = async () => { key.dataset.new = String(await newsPanel.hasNew()); };
+  const key = newsKey('cm-title__news', 'newsKey', async () => { await newsPanel.open(); void mark(); });
+  key.id = 'cm-title-news';
+  const support = newsKey('cm-title__news cm-title__support', 'supportTitle', openSupport);
+  support.id = 'cm-title-support';
+  const language = document.createElement('button');
+  language.type = 'button'; language.id = 'cm-title-language'; language.className = 'cm-title__news cm-title__language';
+  language.addEventListener('click', () => { void chooseLanguage(); });
+  const relabel = () => {
+    markNewsKey(key, 'newsKey', newsText('newsKey')); markNewsKey(support, 'supportTitle', newsText('supportTitle')); markNewsKey(language, 'language', uiText('顯示語言'));
+    for (const node of [key, support, language]) node.title = node.getAttribute('aria-label');
+  };
+  relabel(); onLocaleChange(relabel);
+  controls.append(language, key, support); void mark();
+  // A driven browser (the repository's page checks) presses the keys behind it, so it opens nothing by itself there.
+  if (navigator.webdriver === true) return;
+  loginButton.addEventListener('click', () => { setTimeout(() => {
+    if (titleScreen.hidden || document.getElementById('cm-opening')?.hidden === false) return;
+    void newsPanel.openIfNew().then(mark);
+  }, 450); });
 }
 const localSaveText = () => { try { return app.persistenceFacade().exportRecovery().text ?? null; } catch { return null; } };
 /**
@@ -5332,7 +5351,20 @@ function systemMenuExtras(menuId, { close }) {
     onProvider: provider => { close(); void startProviderBind(provider); },
     onMore: () => { close(); openSettings(document.querySelector('.cm-toolbar__cell[data-menu-id="SYSTEM"]'), 'data'); } });
   const dock = createSocialLinkDock({ variant: 'menu', role: 'menuitem' });
-  block.append(strip.element, dock.element);
+  const news = document.createElement('div'); news.className = 'cm-news-keys';
+  const menuKey = (className, words, open) => {
+    const key = newsKey(className, words, () => { close(); return open(); });
+    key.setAttribute('role', 'menuitem'); key.dataset.newsAction = words; return key;
+  };
+  news.append(menuKey('cm-news-key cm-arcade-key', 'newsKey', () => newsPanel.open()));
+  // 聯絡客服 sits with 說明 and 設定, where it is seen as soon as the menu opens (Owner 2026-12-24).
+  const systemKeys = document.querySelector('.cm-toolbar__menu .cm-toolbar__entry[data-entry-id="saveQuit"]')?.parentElement ?? null;
+  const support = menuKey(systemKeys ? 'cm-toolbar__entry' : 'cm-news-key cm-arcade-key', 'supportTitle', openSupport);
+  if (systemKeys) {
+    markNewsKey(support, 'supportTitle', newsText('supportTitle'), { glyphClass: 'cm-toolbar__entry-glyph', labelClass: 'cm-toolbar__entry-label' });
+    support.firstElementChild.dataset.placement = support.dataset.glyph = 'prefix'; systemKeys.append(support);
+  } else news.append(support);
+  block.append(news, strip.element, dock.element);
   return { element: block, dispose() { strip.dispose(); dock.dispose(); block.remove(); } };
 }
 async function setOwnDefenseTeam(chosen = null) {
@@ -5565,6 +5597,8 @@ function refreshContinue() {
   const { loadable, reason } = app.canContinue();
   continueButton.disabled = !loadable;
   continueButton.hidden=!loadable;
+  // The title shows its settings key only when a save needs rescuing: the backup file is brought back there (Owner 2026-12-24).
+  titleActions.toggleAttribute?.('data-save-trouble', Boolean((inspected.present && !loadable) || inspected.error || inspected.newer || restored?.ok));
   // With a save to go back to, Continue is the expected choice: it comes first
   // and carries the primary style. New Game follows and asks before replacing.
   if (loadable && titleActions.firstElementChild !== continueButton) titleActions.prepend(continueButton);
@@ -6079,6 +6113,7 @@ function boot() {
   installHomeEntries();
   refreshContinue();
   mountTitleAccountKey();
+  mountTitleNews();
   if (onlineConfig.configured) document.addEventListener("visibilitychange", () => { void checkPlayedElsewhere(); });
   loginButton.disabled=false;
   openingFilm=createOpeningFilm({title:titleScreen,controls:titleScreen.querySelector('.cm-title__controls'),

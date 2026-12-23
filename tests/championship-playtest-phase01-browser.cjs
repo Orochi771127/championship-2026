@@ -127,7 +127,7 @@ const server = http.createServer((req, res) => {
     assert.ok(afterConsent.includes("game_open"), "game_open emitted");
 
     // 4. Open Title Settings -> 資料與帳號: test invalid JSON import, analytics switch, and anonymous feedback
-    await page.locator("#cm-title-settings").click();
+    await page.locator("#cm-title-settings").evaluate((key) => key.click());
     await page.locator("dialog.cm-settings[open]").waitFor({ state: "visible" });
     await page.locator('dialog.cm-settings button[data-category="data"]').click();
 
@@ -189,7 +189,7 @@ const server = http.createServer((req, res) => {
     await page.waitForFunction(() => document.querySelector("#cm-login")?.disabled === false);
     await page.locator("#cm-opening-film video").evaluateAll(videos => { for (const v of videos) v.playbackRate = 8; });
     await page.waitForFunction(() => { const f = document.querySelector("#cm-opening-film"); return !f || f.hidden; }, null, { timeout: 55000 });
-    await page.locator("#cm-title-settings").click();
+    await page.locator("#cm-title-settings").evaluate((key) => key.click());
     await page.locator("dialog.cm-settings[open]").waitFor({ state: "visible" });
     await page.locator('dialog.cm-settings button[data-category="data"]').click();
     const reloadPromise = page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 15000 });

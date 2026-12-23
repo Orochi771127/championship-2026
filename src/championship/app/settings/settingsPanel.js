@@ -18,6 +18,7 @@
 import { uiText, retranslate, setText, setLabel } from "../../text/uiText.js";
 import { hantLang } from "../../text/zhHans.js";
 import { newsText } from "../../text/newsText.js";
+import { markNewsKey } from "../ui/newsGlyphs.js";
 import {
   PREFERENCE_CATEGORIES,
   PREFERENCE_DEFINITIONS,
@@ -56,7 +57,7 @@ const QUALITY_CHOICES = Object.freeze([
   { value: "high", name: "高品質", desc: "較高解析度與較多高光碎片，耗電較多。" }
 ]);
 // literal: a language is listed under its own name, whatever language is on.
-const LOCALE_CHOICES = Object.freeze([
+export const LOCALE_CHOICES = Object.freeze([
   { value: "zh-Hant", name: "繁體中文", desc: "", lang: "zh-Hant", literal: true },
   { value: "zh-Hans", name: "简体中文", desc: "", lang: "zh-Hans", literal: true },
   { value: "en", name: "English", desc: "", lang: "en", literal: true },
@@ -401,7 +402,7 @@ export function createSettingsPanel({
       else account.append(node("p", "cm-settings__text", "尚未提供帳號登入與雲端同步，存檔只保存在這台裝置。"));
       if (typeof openSupport === "function") {
         const support = node("section", "cm-settings__block"), title = node("h4", "cm-settings__block-title"), key = node("button", "cm-settings__action");
-        title.textContent = key.textContent = newsText("supportTitle");
+        title.textContent = newsText("supportTitle"); markNewsKey(key, "supportTitle", newsText("supportTitle"));
         key.type = "button"; key.dataset.action = "contact-support";
         key.addEventListener("click", () => { void openSupport(); });
         support.append(title, said("supportHint"), key); section.append(support);

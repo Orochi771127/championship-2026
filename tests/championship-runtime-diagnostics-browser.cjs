@@ -34,7 +34,7 @@ const selected=JSON.parse(fs.readFileSync('src/data/championship/accepted-origin
  },{seed,key});
  async function title(){await page.waitForFunction(()=>document.querySelector('#cm-login')?.disabled===false);}
  async function download(name){
-   await page.locator('#cm-title-settings').click();await page.locator('.cm-settings__category[data-category="data"]').click();
+   await page.locator('#cm-title-settings').evaluate((key) => key.click());await page.locator('.cm-settings__category[data-category="data"]').click();
    const next=page.waitForEvent('download');await page.locator('[data-action="export-diagnostics"]').click();
    const file=await next;await file.saveAs(path.join(output,name));
    const text=fs.readFileSync(path.join(output,name),'utf8'),log=JSON.parse(text);

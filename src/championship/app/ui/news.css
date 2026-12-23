@@ -25,3 +25,57 @@ dialog.cm-dialog:is([data-variant="news"], [data-variant="support"]) .cm-dialog_
 /* The chosen kind and the key that sends have to stand out on the arcade theme's white keys too. */
 :root body dialog.cm-dialog[data-variant="support"] .cm-support-form .cm-feedback-form__cat[aria-pressed="true"] { background: var(--ax-yellow, #ffd23f); color: #14141f; }
 :root body dialog.cm-dialog[data-variant="support"] .cm-dialog__action--primary[data-action="send"] { background: var(--ax-red, #ff4d5e); color: #fff; text-shadow: 0 2px 0 rgba(20, 20, 31, .45); }
+/* Title, top row: one line of equal keys with black line marks. Left: film, install. Right: language, news, support; settings only while a save needs rescuing. */
+:root body #cm-title .cm-title__controls { --key-step: 50px; --key-top: max(12px, env(safe-area-inset-top, 0px)); --key-left: max(12px, env(safe-area-inset-left, 0px)); --key-right: max(12px, env(safe-area-inset-right, 0px)); }
+:root body #cm-title .cm-title__controls :is(.cm-title__news, .cm-title__film-watch, .cm-title__settings, .cm-title__install) { position: absolute; font-family: var(--font-ui); top: var(--key-top); right: auto; left: auto; z-index: 6; box-sizing: border-box; width: 44px; min-width: 44px; max-width: none; height: 44px; min-height: 44px; padding: 0;
+  border: 3px solid #14141f; border-radius: 14px; background: #fff8e7; color: #14141f; font-size: 0; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), 0 5px 0 #b9ad8f; overflow: visible; cursor: pointer; }
+:root body #cm-title .cm-title__controls :is(.cm-title__news, .cm-title__film-watch, .cm-title__install):not([hidden]) { display: inline-flex; align-items: center; justify-content: center; }
+:root body #cm-title .cm-title__controls .cm-title__film-watch { left: var(--key-left); }
+:root body #cm-title .cm-title__controls .cm-title__install { left: calc(var(--key-left) + var(--key-step)); width: auto; max-width: calc(100% - var(--key-left) - var(--key-right) - 4 * var(--key-step) - 4px); padding: 0 8px; gap: 3px; background: var(--ax-yellow, #ffd23f); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), 0 5px 0 #c79a12; }
+:root body #cm-title .cm-title__controls .cm-title__settings { right: calc(var(--key-right) + 3 * var(--key-step)); }
+#cm-title:not(:has(.cm-title__actions[data-save-trouble])) .cm-title__settings { display: none; }
+:root body #cm-title .cm-title__controls .cm-title__support { right: var(--key-right); }
+:root body #cm-title .cm-title__controls #cm-title-news { right: calc(var(--key-right) + var(--key-step)); }
+:root body #cm-title .cm-title__controls .cm-title__language { right: calc(var(--key-right) + 2 * var(--key-step)); }
+:root body[data-landscape-entry] #cm-title .cm-title__controls :is(.cm-title__news, .cm-title__film-watch, .cm-title__settings, .cm-title__install) { position: fixed; }
+:root[style*="--cm-title-scale"] body[data-landscape-entry] #cm-title :is(.cm-title__news, .cm-title__install) { zoom: var(--cm-title-scale, 1); }
+:root body #cm-title .cm-title__controls .cm-title__film-watch::before { content: ""; width: 24px; height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314141f' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='2.5' y='4.5' width='19' height='15' rx='3'/%3E%3Cpath d='M10 9v6l5-3z' fill='%2314141f'/%3E%3C/svg%3E") center / contain no-repeat; }
+#cm-title .cm-title__news .cm-news-glyph { width: 24px; height: 24px; }
+#cm-title .cm-title__news .cm-news-glyph svg * { fill: none; }
+#cm-title .cm-title__news .cm-news-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:root body #cm-title .cm-title__controls :is(.cm-title__news, .cm-title__install):active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), 0 1px 0 #b9ad8f; }
+:root body #cm-title .cm-title__news[data-new="true"]::after { content: ""; position: absolute; top: -7px; right: -7px; width: 16px; height: 16px; box-sizing: border-box; border: 3px solid #14141f; border-radius: 50%; background: #ff4d5e; }
+#cm-title:has(#cm-opening:not([hidden])) .cm-title__news { display: none; }
+.cm-news-keys { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 10px; }
+.cm-news-key { min-width: 0; min-height: 48px; padding: 8px 6px; border: 3px solid #14141f; border-radius: 14px; background: #fff8e7; color: #14141f; font: 800 14px/1.25 var(--font-ui, inherit); box-shadow: 0 4px 0 #b9ad8f; overflow-wrap: anywhere; cursor: pointer; }
+.cm-news-key:active { transform: translateY(3px); box-shadow: 0 1px 0 #b9ad8f; }
+.cm-news-glyph { display: block; flex: none; width: 22px; height: 22px; pointer-events: none; }
+.cm-news-glyph svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cm-news-label { min-width: 0; }
+:root body :is(.cm-news-key, .cm-settings__action[data-action="contact-support"], dialog.cm-dialog[data-variant="news"] [data-action="contact"]) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+/* Language: six names, two across, the current one in yellow. */
+:root body dialog.cm-dialog[data-variant="language"] .cm-dialog__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:root body dialog.cm-dialog[data-variant="language"] .cm-dialog__action { order: 0; min-width: 0; }
+:root body dialog.cm-dialog[data-variant="language"] .cm-dialog__action--primary { background: var(--ax-yellow, #ffd23f); color: #14141f; }
+/* 存成 App: the key's mark and words, and the three steps for a phone without an install prompt. */
+.cm-title__install-mark { flex: none; width: 24px; height: 24px; }
+.cm-title__install-mark svg, .cm-install__art svg { display: block; width: 100%; height: 100%; }
+.cm-title__install-label { min-width: 0; overflow: hidden; font-size: 13px; font-weight: 900; line-height: 1.15; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 359px) { .cm-title__install-label { display: none; } }
+:root body dialog.cm-install { padding: 20px; font-family: var(--font-ui); border: 4px solid #14141f; border-radius: 22px; background: #fff8e7; color: #14141f; box-shadow: 0 8px 0 #14141f; text-align: center; }
+:root body .cm-install h2 { margin: 0 0 14px; font-size: 20px; font-weight: 900; }
+.cm-install__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.cm-install__steps li { position: relative; display: grid; justify-items: center; align-content: start; gap: 8px; min-width: 0; font-size: 13px; font-weight: 800; line-height: 1.35; counter-increment: step; }
+.cm-install__steps li::before { content: counter(step); position: absolute; top: -6px; left: calc(50% - 40px); z-index: 1; width: 22px; height: 22px; border-radius: 50%; background: #ff4d5e; color: #fff; font-size: 13px; font-weight: 900; line-height: 22px; }
+.cm-install__art { box-sizing: border-box; width: 68px; height: 68px; padding: 14px; border-radius: 18px; background: #ffe9a8; }
+.cm-install__steps li:nth-child(2) .cm-install__art { background: #bfeee6; }
+.cm-install__steps li:nth-child(3) .cm-install__art { background: #e3d6ff; }
+:root body .cm-install .cm-install__first { margin: 16px 0; font-size: 14px; font-weight: 700; line-height: 1.5; }
+:root body .cm-install button { width: 100%; min-height: 48px; border: 3px solid #14141f; border-radius: 14px; background: var(--ax-yellow, #ffd23f); color: #14141f; font-size: 16px; font-weight: 900; box-shadow: 0 5px 0 #c79a12; }
+:root body .cm-install button:active { transform: translateY(4px); box-shadow: 0 1px 0 #c79a12; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) dialog.cm-install[open] .cm-install__steps li { animation: cm-install-step 280ms cubic-bezier(.34, 1.56, .64, 1) both; }
+  :root:not([data-motion="reduced"]) dialog.cm-install[open] .cm-install__steps li:nth-child(2) { animation-delay: 90ms; }
+  :root:not([data-motion="reduced"]) dialog.cm-install[open] .cm-install__steps li:nth-child(3) { animation-delay: 180ms; }
+}
+@keyframes cm-install-step { from { opacity: 0; translate: 0 18px; scale: .9; } }
