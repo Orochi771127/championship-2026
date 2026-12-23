@@ -290,9 +290,9 @@ export function createCardScripts({ live, moveShow, cards }) {
       hit({ x, y, groundY = y + 38, angle = null, final = null, caster = null }) {
         const at = bodyOf(caster?.()), rec = (at ? nearest(at.x, at.y, 260) : nearest(x, groundY, 90, (one) => one.spot)) ?? casts.at(-1); if (!rec) return;
         if (rec.hits && rec.view.clock - rec.struckAt < 0.03) return; // the same blow, told twice
-        rec.struckAt = rec.view.clock; rec.hits++; const show = rec.show; if (it.kind === "rush" && show.clock != null) { show.struck ??= show.clock; show.beat = show.clock; show.last = final !== false; } show.hits = rec.hits;
+        rec.struckAt = rec.view.clock; rec.hits++; const show = rec.show; if (it.kind === "rush" && (show.clock != null || !rec.named)) { show.struck ??= show.clock; show.beat = show.clock; show.last = final !== false; } show.hits = rec.hits;
         if (rec.released == null) let_go(rec, rec.body); rec.beat = rec.view.clock - rec.released;
-        if (it.kind === "rush" && show.clock == null) { show.struck ??= rec.beat; show.beat = rec.beat; show.last = final !== false; }
+        if (it.kind === "rush" && show.clock == null && rec.named) { show.struck ??= rec.beat; show.beat = rec.beat; show.last = final !== false; } // on the world map the blow falls with the start: there the rush plays on
         const v = rec.view; if (rec.over && !v.bits.length) stage(rec), rec.view.bits = v.bits; const w = rec.view; w.turn(rec.angle);
         if (!w.body) { w.body = rec.body; w.me = { ...rec.body, lift: 0 }; w.H = show.tall; w.foe = rec.spot ?? { x, y: groundY, height: 74 }; w.g ??= {}; }
         it.shows[show.name].hit?.(w, { x, y: groundY, height: rec.spot?.height ?? 74, chest: groundY - y }, { n: rec.hits - 1, final: final !== false });
