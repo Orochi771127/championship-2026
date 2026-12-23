@@ -158392,7 +158392,7 @@
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/manifestBindings.mjs",
-      "sha256": "f21cb78e64935524f2b474db4d786543acbd9ad4630cc4f8420afd1d55784b02"
+      "sha256": "d951b41031bba6ad81a671709adf214c5dbe326d2c5c555aff04a1d9999a2593"
     },
     {
       "path": "src/championship/presentation/vs2/huntThree/nativeActorAdapter.mjs",
@@ -172734,7 +172734,7 @@
     },
     {
       "path": "assets/production/hunt/hm04-three-v6-20261223/manifest.json",
-      "sha256": "10d1fce9968f931a060bd7e87674358ad4c9421365b3ad826a9cc614d31b1561",
+      "sha256": "8d21aa1240e53581ef02fa9ea27ea3ffd33e799ba8bdde07a1d9fc869de78a94",
       "jsonFields": [
         "assetVersion",
         "bytes",
@@ -172771,7 +172771,7 @@
     },
     {
       "path": "assets/production/hunt/hm04-three-v6-20261223/placements.json",
-      "sha256": "b460db04af17db42d2a7853fd93a9f6234eb9261dc56ad8cb6017cfd336ae25d",
+      "sha256": "acf8c1e946f77ee585c14b6a644b6b6aeeb16815282962a730492ca44e42fbff",
       "jsonFields": [
         "banana-a",
         "banana-b",
@@ -172824,6 +172824,7 @@
         "umbrella-a",
         "umbrella-b",
         "umbrella-c",
+        "wreck",
         "wreck-tail"
       ]
     }

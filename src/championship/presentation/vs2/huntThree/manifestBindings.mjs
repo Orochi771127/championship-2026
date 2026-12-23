@@ -71,7 +71,7 @@ export const MAPS=Object.freeze({
     "directory": "assets/production/hunt/hm04-three-v6-20261223/",
     "manifest": {
       "file": "manifest.json",
-      "sha256": "10d1fce9968f931a060bd7e87674358ad4c9421365b3ad826a9cc614d31b1561",
+      "sha256": "8d21aa1240e53581ef02fa9ea27ea3ffd33e799ba8bdde07a1d9fc869de78a94",
       "bytes": 1493
     },
     "fields": [
