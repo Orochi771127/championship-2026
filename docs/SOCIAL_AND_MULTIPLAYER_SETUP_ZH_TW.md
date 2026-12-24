@@ -60,8 +60,13 @@
 2. 打開 [`supabase/migrations/001_championship_online.sql`](../supabase/migrations/001_championship_online.sql)，**整份複製**貼上 → 按 **Run**。
 3. 看到 `Success. No rows returned` 就完成。這份 SQL 可以重複執行；以前跑過 10-28 版的專案，直接再跑一次就會升級。
 4. 再開一個新查詢，把 [`supabase/migrations/003_numeric_tamer_code.sql`](../supabase/migrations/003_numeric_tamer_code.sql) 整份貼上 → **Run**，好友碼就變成 9 位數字。重跑 001 之後要再跑一次 003。
-5. 再開一個新查詢，把 [`supabase/migrations/004_online_hardening.sql`](../supabase/migrations/004_online_hardening.sql) 整份貼上 → **Run**。這份是安全加固（2026-12-17 審查）：房號固定 6 碼、亂猜房號與引繼碼有次數上限、結束的房間自動清掉、存檔與好友只能透過函式寫入、首次綁定禮包在開放前伺服器端也關著。順序是 001 → 003 → 004 → 005；重跑 001 或 003 之後，004 和 005 都要再跑一次。
+5. 再開一個新查詢，把 [`supabase/migrations/004_online_hardening.sql`](../supabase/migrations/004_online_hardening.sql) 整份貼上 → **Run**。這份是安全加固（2026-12-17 審查）：房號固定 6 碼、亂猜房號與引繼碼有次數上限、結束的房間自動清掉、存檔與好友只能透過函式寫入、首次綁定禮包在開放前伺服器端也關著。順序是 001 → 003 → 004 → 005；重跑 001 或 003 之後，004、005、007 都要再跑一次；重跑 002 之後，009 要再跑一次。
 6. 再開一個新查詢，把 [`supabase/migrations/005_server_issued_tamer_code.sql`](../supabase/migrations/005_server_issued_tamer_code.sql) 整份貼上 → **Run**。玩家代碼改成一律由伺服器發，別人看到炫耀卡也沒辦法搶先註冊同一個代碼。已有名片的代碼不會變。
+7. 依編號再各貼一次、各按一次 **Run**：[`002`](../supabase/migrations/002_playtest_telemetry_ops.sql)（營運統計）、[`006`](../supabase/migrations/006_playtest_locale_zh_hans.sql)（簡體中文）、[`007`](../supabase/migrations/007_friend_requests.sql)（好友申請修正）、[`009`](../supabase/migrations/009_stage_result_event.sql)（關卡成績）、[`010`](../supabase/migrations/010_match_log_save_history.sql)（連線對戰紀錄、雲端存檔的前兩份、測試帳號分開計算、每日清理）。[`008`](../supabase/migrations/008_paid_founder_box.sql) 是付款帳本，等決定開放付款再裝，晚裝不影響其他檔案。
+
+> 正式資料庫（2026-12-24）：001～007、009、010 已安裝，008 未安裝。010 在**安裝當下**會把已存在的瀏覽器與帳號全部列為測試帳號；名單裡已經有人時，重跑不會再加人。
+>
+> 用在新專案：按 Run 之前，先把 010 裡 `championship_opened_at()` 的時間改成自己的開服時間，之後重跑也要用同一個時間。如果第一次執行時還沒有任何帳號，名單會是空的，之後重跑會把**當時所有人**都列為測試帳號；重跑前先在後台標記至少一個測試帳號。
 
 它一次建立：
 
