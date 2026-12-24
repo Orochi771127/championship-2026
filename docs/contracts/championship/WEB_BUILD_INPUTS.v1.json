@@ -61135,7 +61135,7 @@
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "3c7d585d412a2af947edcf9ad4b40ab8c258637f164d95b64a278fa9f4d78658"
+        "sha256": "d61c02ed62d2758ee13aae88109744c55c19601c0e1272035c5a07d6a409d5bd"
       },
       {
         "path": "src/championship/app/founderPurchase.js",
@@ -61239,7 +61239,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "283cf3a66e899ca6e75ffa544a8deef3456c7acbcef810879e78440b19c7c26e"
+        "sha256": "b86a4462529a768e1fac91c2de577117903e2580dcbe1ef024f3817352cb2372"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -87295,7 +87295,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaBossSounds.js",
-        "sha256": "d49c21c47572eaacaabf61ecf87eb0846fa80b913560f34a9c1c8f7f89a6503f"
+        "sha256": "00e34afcf79021c7caeab3f2cadb5c89474b569ef8cfd0868bc93a4616d1b151"
       },
       {
         "path": "src/championship/presentation/battleFx/battleMoveSounds.js",

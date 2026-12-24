@@ -104,7 +104,7 @@ test("one gatekeeper loads its own files only; the last one brings its transform
     await all;
     const flame = primed.filter((name) => name.startsWith("c-"));
     assert.ok(primed.length > 15 && primed.every((name) => name.startsWith(`b${i + 1}-`) || flame.includes(name)), id);
-    assert.deepEqual(flame.sort(), id === "LAMP" ? ["c-leave", "c-out", "c-return", "c-tap", "c-wick"] : [], id);
+    assert.deepEqual(flame.sort(), id === "LAMP" ? ["c-ash", "c-inhale", "c-leave", "c-out", "c-return", "c-tap", "c-wick"] : [], id);
     primed.length = 0;
     boss.answers({ beat: "PHASE" });
     assert.equal(primed.includes("c-break") && primed.includes("c-gust"), id === "LAMP", "its transformation comes after its first change of stance");
@@ -127,6 +127,9 @@ test("the gatekeeper's entrance sounds as it stands before the team, never as it
   assert.equal(mix.match(/boss\?\.enter\(/g).length, 1);
   assert.match(mix, /bossEnter: \(older=null\)=>boss\?\.enter\(older\)\?\?false/);
   for (const id of IDS) assert.ok(BOSS_FOLEY[id]?.length > 0, `${id} falls with its own weight`);
+  const screen = fs.readFileSync("src/championship/app/dataArenaScreen.js", "utf8");
+  assert.match(screen, /case 'RELAY_INTRO': \{\s+if \(bossStage\) \{[^}]+if\(!audio\?\.bossEnter\?\.\(older\)\) older\(\);/);
+  assert.match(screen, /bossSound\(audio, event, campaign\?\.mechanic\?\.field, panOf\(event\.x\)\);/);
 });
 
 test("the arena's mix: the new sound alone when it is here, the older voices when it is not", () => {

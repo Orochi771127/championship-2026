@@ -160,6 +160,10 @@ test("a sound that is not here yet leaves its event to the older voice; one that
   const audio = createBattleImpactAudio({ getOutput: () => null });
   assert.equal(audio.observe([], {}), null, "without `begin` only the older voice");
   assert.equal(audio.playSupport("skillCard"), false);
+  // The battle asks for the recordings first, and for the older sample layer only when they cannot be had.
+  const app = fs.readFileSync("src/championship/app/main.js", "utf8");
+  assert.equal(app.match(/mountBattleAudioPresentation\(/g).length, 1);
+  assert.match(app, /void \(layered\?layered\.then\(here=>here\|\|disposed\?null:olderAudio\(\)\):olderAudio\(\)\)/);
   // The layer asks for the older voice only for what is not in the set.
   const layer = fs.readFileSync("src/championship/presentation/battleFx/battleFxLayer.js", "utf8");
   const asks = layer.split("\n").filter((line) => /impactAudio\?\.play(?:Ultimate|Move|Support|Status|Ko)\?\.\(/.test(line));

@@ -42,7 +42,7 @@ const PARTS = Object.freeze({
 // Beats that stay without a sound of their own: held music, a line that is spoken, a tap that skips.
 const SILENT = new Set(["DUCK", "READY", "VOICE", "SKIP", "HOLD"]);
 /** What the lantern does from the first second on. */
-const FLAME = new Set(["c-tap", "c-wick", "c-out", "c-leave", "c-return"]);
+const FLAME = new Set(["c-tap", "c-wick", "c-out", "c-leave", "c-return", "c-inhale", "c-ash"]);
 /** Beats that end the running warning. */
 const ENDS_WARNING = new Set(["LAND", "KNEEL", "PHASE", "REST"]);
 /** Wicks come in quick series: the same one again only after this long. */

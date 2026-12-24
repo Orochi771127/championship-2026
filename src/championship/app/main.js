@@ -2978,7 +2978,11 @@ async function mountBattleField() {
           // Start bounded, optional audio only after core visual readiness. The
           // adapter discards old sound events and owns cancellation of its work.
           recoveryDiagnostics.record('LOAD',{area:'battle',stage:'audio',phase:'start'});
-          void mountBattleAudioPresentation({source,output:settings.audio.output('sfx'),signal:audioLoading.signal})
+          // LAYERED_SFX_R3_20261224: the battle has its own recordings; the older sample layer plays only where they cannot be had.
+          const olderAudio=()=>mountBattleAudioPresentation({source,output:settings.audio.output('sfx'),signal:audioLoading.signal});
+          const layered=BATTLE_DYNAMIC_FX&&typeof impactAudio!=='undefined'?impactAudio?.begin?.({view:source.getView(),
+            movesOf:fxLookupsModule?.battleFxMovesOf,pace:()=>battlePlaybackSpeed}):null;
+          void (layered?layered.then(here=>here||disposed?null:olderAudio()):olderAudio())
             .then(async audio=>{if(disposed)await release(audio);else battleAudio=audio;})
             .catch(error=>{if(!disposed)console.warn('Battle audio unavailable',error);});
         } catch (error) {
