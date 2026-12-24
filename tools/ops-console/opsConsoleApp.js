@@ -15,6 +15,9 @@ import {
   formatRate,
   summarizeRetention
 } from "./opsMetrics.js";
+import {
+  END_REASONS, MATCH_MODES, OUTCOMES, PLAYER_KINDS, buildAiReport, buildHighlights, playerKind, playerRowsFromEvents, summarizePlayers
+} from "./opsReport.js";
 
 const MODE_LABELS = Object.freeze({
   ranch: "牧場養成",
@@ -53,6 +56,8 @@ let mode = "empty"; // "empty" | "supabase" | "json"
 let authSession = null; // { url, anonKey, accessToken, email } — memory only
 let localDataset = null; // { events: [], feedbacks: [] }
 let lastDashboard = null;
+// What the other panels read last, for the highlights and the text for an AI. null = not read (yet).
+let found = { stages: null, matches: null, activity: null };
 
 function setStatus(message, tone = "info") {
   const el = $("ops-status");
@@ -105,7 +110,11 @@ function syncVersionOptions(versions = [], selected = "") {
 
 function renderDashboard(data) {
   lastDashboard = data;
+  found = { stages: null, matches: null, activity: null };
   renderStages(data?.stage_results);
+  renderPlayers(null);
+  renderMatches(null);
+  renderHighlights();
   const hasEvents = Boolean(data && Number(data.overview?.total_events) > 0);
   const hasFeedback = Boolean(data && Number(data.feedback?.total_count) > 0);
 
@@ -384,21 +393,115 @@ function renderStages(rows, emptyText = NO_DATA_LABEL) {
   clearAndAppend(body, [table]);
 }
 
-/** Why the stage table is empty: nothing yet, the database part is missing, or a real error (login, rights, network). */
-export function stageTableNotice(res, body) {
+/** Why a table is empty: nothing yet, the database part is missing, or a real error (login, rights, network). */
+export function stageTableNotice(res, body, migration = "009_stage_result_event.sql") {
   if (res?.ok) return NO_DATA_LABEL;
-  if (res?.status === 404 || body?.code === "PGRST202") return "尚未開啟：資料庫還沒執行 009_stage_result_event.sql";
+  if (res?.status === 404 || body?.code === "PGRST202") return `尚未開啟：資料庫還沒執行 ${migration}`;
   return `查詢失敗：${body?.message || (res ? `HTTP ${res.status}` : "無法連線")}`;
 }
 
-async function fetchSupabaseStages({ trafficClass, appVersion, days }) {
-  const res = await fetch(`${authSession.url}/rest/v1/rpc/get_playtest_stage_results`, {
+function table(heads, rows) {
+  const node = el("table", "ops-table"), thead = document.createElement("thead"), tbody = document.createElement("tbody"), hr = document.createElement("tr");
+  heads.forEach((head, i) => hr.append(el("th", typeof rows[0]?.[i] === "number" ? "ops-num" : "", head)));
+  thead.append(hr);
+  for (const cells of rows) {
+    const tr = document.createElement("tr");
+    for (const cell of cells) tr.append(typeof cell === "number" ? el("td", "ops-num", cell.toLocaleString("zh-Hant")) : el("td", "ops-note-cell", cell));
+    tbody.append(tr);
+  }
+  node.append(thead, tbody);
+  return node;
+}
+
+function renderHighlights() {
+  const list = el("ul", "ops-highlights");
+  for (const { tone, text } of buildHighlights({ dashboard: lastDashboard, ...found })) { const li = el("li", "", text); li.dataset.tone = tone; list.append(li); }
+  clearAndAppend($("panel-highlights"), [list]);
+}
+
+// Panel 12: who really plays. The kinds and their lines are in opsReport.js.
+function renderPlayers(activity, emptyText = NO_DATA_LABEL) {
+  const body = $("panel-players"), rows = activity?.players ?? [];
+  if (!activity || (rows.length === 0 && !activity.accounts)) { clearAndAppend(body, [emptyBlock(emptyText)]); return; }
+  const sum = summarizePlayers(rows), nodes = [];
+  if (rows.length) {
+    nodes.push(table(["玩家種類", "人數", "比例", "平均分鐘", "怎麼算"], PLAYER_KINDS.map(kind => {
+      const own = rows.filter(row => playerKind(row) === kind.key);
+      return [kind.label, own.length, formatRate(own.length, sum.total), own.length ? Math.round(own.reduce((all, row) => all + Number(row.minutes || 0), 0) / own.length) : "—", kind.rule];
+    })));
+  } else nodes.push(emptyBlock(emptyText));
+  const acc = activity.accounts;
+  if (acc) nodes.push(table(["帳號（全部，不看是否同意統計）", "數量"], [
+    ["已綁定登入", Number(acc.linked) || 0], ["訪客", Number(acc.guests) || 0], ["有雲端存檔", Number(acc.with_save) || 0],
+    ["空帳號：訪客、沒有存檔、開了 10 分鐘內就沒再用", Number(acc.empty_guests) || 0],
+    ["前一個帳號建立後 1 分鐘內又開的訪客（多半是測試或重複開）", Number(acc.burst_guests) || 0]
+  ]));
+  clearAndAppend(body, nodes);
+}
+
+// Panel 13: online matches, found by the 9-digit tamer code or simply the latest ones.
+let partnerName = id => id;
+void import("../../src/championship/text/zhHant.js").then(text => {
+  partnerName = id => { const name = text.speciesNameForId?.(String(id).replace(/^relay-/, "")); return typeof name === "string" && name ? name : id; };
+}).catch(() => { /* the ids stay */ });
+const seconds = value => (Number.isFinite(value) ? formatDurationSeconds(value) : "—");
+function renderMatches(data, emptyText = NO_DATA_LABEL) {
+  const body = $("panel-matches");
+  if (!data?.matches?.length) { clearAndAppend(body, [emptyBlock(emptyText)]); return; }
+  const side = row => (row ? `${row.tamer_name || "沒有帳號"}${row.tamer_code ? `（${row.tamer_code}）` : ""} ${OUTCOMES[row.outcome] ?? row.outcome}${row.team?.length ? `：${row.team.map(partnerName).join("、")}` : ""}` : "沒有回報");
+  const nodes = [
+    table(["模式", "場數", "打完", "認輸", "斷線或離開", "載入失敗", "結果不一致", "一場中位時長", "玩家數"], data.summary.map(row => [MATCH_MODES[row.mode] ?? row.mode,
+      Number(row.matches), Number(row.played_out), Number(row.given_up), Number(row.broken_off), Number(row.load_failed), Number(row.contradicting), seconds(row.median_seconds), Number(row.players)])),
+    table(["時間", "模式", "結束", "時長", "一方", "另一方"], data.matches.map(row => [new Date(row.at).toLocaleString("zh-Hant"), MATCH_MODES[row.mode] ?? row.mode,
+      `${END_REASONS[row.end_reason] ?? row.end_reason}${row.contradicts ? "（兩邊說法不同）" : ""}`, seconds(row.seconds), side(row.sides.find(s => s.side === 0)), side(row.sides.find(s => s.side === 1))]))
+  ];
+  if (data.partners?.length) nodes.push(table(["夥伴（3v3）", "上場", "勝率"], data.partners.map(row => [partnerName(row.partner), Number(row.used), formatRate(Number(row.wins) || 0, (Number(row.wins) || 0) + (Number(row.losses) || 0))])));
+  clearAndAppend(body, nodes);
+}
+
+/** One of the back office's read functions: { res, body }, res null when the line is down. */
+async function askDatabase(name, args) {
+  const session = authSession;
+  const res = await fetch(`${session.url}/rest/v1/rpc/${name}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", apikey: authSession.anonKey, Authorization: `Bearer ${authSession.accessToken}` },
-    body: JSON.stringify({ p_traffic_class: trafficClass, p_app_version: appVersion || null, p_days: days })
+    headers: { "Content-Type": "application/json", apikey: session.anonKey, Authorization: `Bearer ${session.accessToken}` },
+    body: JSON.stringify(args)
   }).catch(() => null);
   const body = await res?.json().catch(() => null);
+  return { res, body, current: session === authSession };
+}
+
+async function fetchSupabaseStages({ trafficClass, appVersion, days }) {
+  const { res, body, current } = await askDatabase("get_playtest_stage_results", { p_traffic_class: trafficClass, p_app_version: appVersion || null, p_days: days });
+  if (!current) return;
+  if (res?.ok) found.stages = body;
   renderStages(res?.ok ? body : null, stageTableNotice(res, body));
+}
+
+async function fetchSupabasePlayers({ trafficClass, appVersion, days }) {
+  const { res, body, current } = await askDatabase("get_ops_player_activity", { p_traffic_class: trafficClass, p_app_version: appVersion || null, p_days: days });
+  if (!current) return;
+  if (res?.ok) found.activity = body;
+  renderPlayers(res?.ok ? body : null, stageTableNotice(res, body, "010_match_log_save_history.sql"));
+}
+
+/** Without a code the figures feed the highlights; a search for one player only fills the table. */
+async function fetchSupabaseMatches() {
+  if (!authSession) { renderMatches(null, "請先登入"); return; }
+  const code = ($("match-code")?.value ?? "").replace(/\D/g, ""), typed = ($("match-code")?.value ?? "").trim();
+  if (typed && code.length !== 9) { renderMatches(null, "馴獸師編號是 9 位數字"); return; }
+  const { res, body, current } = await askDatabase("get_ops_online_matches", { p_days: getFilters().days, p_mode: $("match-mode")?.value || null, p_tamer_code: code || null, p_limit: 50 });
+  if (!current) return;
+  if (res?.ok && !code && !$("match-mode")?.value) found.matches = body;
+  renderMatches(res?.ok ? body : null, res?.ok && body?.reason === "TAMER_NOT_FOUND" ? "找不到這個馴獸師編號" : stageTableNotice(res, body, "010_match_log_save_history.sql"));
+  renderHighlights();
+}
+
+async function copyForAi() {
+  if (!lastDashboard || !(Number(lastDashboard.overview?.total_events) > 0)) { setStatus("還沒有資料可以複製。", "error"); return; }
+  const text = buildAiReport({ dashboard: lastDashboard, ...found });
+  try { await navigator.clipboard.writeText(text); setStatus("已複製，貼給 AI 就能分析。不含玩家編號、名字和信箱。", "ok"); }
+  catch { const area = $("ai-text"); if (area) { area.hidden = false; area.value = text; area.select(); } setStatus("瀏覽器不讓網頁直接複製，請從下面的框手動複製。", "info"); }
 }
 
 async function fetchSupabaseDashboard() {
@@ -427,7 +530,8 @@ async function fetchSupabaseDashboard() {
     }
     renderDashboard(body);
     setStatus("已載入 Supabase 即時營運指標。", "ok");
-    await fetchSupabaseStages({ trafficClass, appVersion, days });
+    await Promise.all([fetchSupabaseStages({ trafficClass, appVersion, days }), fetchSupabasePlayers({ trafficClass, appVersion, days }), fetchSupabaseMatches()]);
+    renderHighlights();
   } catch (error) {
     setStatus(`連線錯誤：${error?.message ?? "無法連線"}`, "error");
   }
@@ -446,6 +550,10 @@ function refreshCurrentSource() {
       days
     });
     renderDashboard(computed);
+    found.stages = computed.stage_results;
+    found.activity = { players: playerRowsFromEvents(localDataset.events, { trafficClass, appVersion: appVersion || null, days }), accounts: null };
+    renderPlayers(found.activity);
+    renderHighlights();
     setStatus(`已依據篩選重算本地匯入資料（${computed.overview.total_events} 筆事件、${computed.feedback.total_count} 筆回饋）。`, "ok");
   } else {
     renderDashboard(aggregatePlaytestOpsMetrics({ events: [], feedbacks: [] }));
@@ -540,6 +648,8 @@ function bootOpsConsole() {
   $("sb-login-form")?.addEventListener("submit", handleSupabaseLogin);
   $("btn-refresh")?.addEventListener("click", refreshCurrentSource);
   $("btn-clear")?.addEventListener("click", handleClear);
+  $("btn-copy-ai")?.addEventListener("click", () => { void copyForAi(); });
+  $("match-form")?.addEventListener("submit", event => { event.preventDefault(); void fetchSupabaseMatches(); });
   $("json-file-input")?.addEventListener("change", handleJsonImport);
   $("filter-traffic")?.addEventListener("change", refreshCurrentSource);
   $("filter-version")?.addEventListener("change", refreshCurrentSource);
