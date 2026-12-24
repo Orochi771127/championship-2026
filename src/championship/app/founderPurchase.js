@@ -29,13 +29,13 @@ export function founderGoods(product) {
   });
 }
 
-/** The full-land pack as goods, from the shop card's view (land now and after, the memory card it adds). */
+/** The full-land pack as goods, from the shop card's view (land now and after, the ranch room it adds). */
 export function landGoods(product, pack) {
   const land = pack?.before === null || pack?.before === undefined ? uiText('牧場土地開到 100 格')
     : uiText('牧場土地 {before} → {after} 格', { before: pack.before, after: pack.after });
   return Object.freeze({
     product: product.product, priceTwd: product.priceTwd, available: pack?.available === true, title: uiText('牧場全開禮包'),
-    contents: [land, ...(pack?.memoryG > 0 ? [uiText('記憶卡容量 +{g}G', { g: pack.memoryG })] : [])].join(uiText('、')),
+    contents: [land, ...(pack?.ranchG > 0 ? [uiText('牧場容量 +{g}G', { g: pack.ranchG })] : [])].join(uiText('、')),
     delivered: uiText('牧場全開！土地 100 格。')
   });
 }

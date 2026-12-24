@@ -260,6 +260,7 @@
     "tests/championship-fusion-inherit-cases.mjs",
     "tests/championship-gacha-full-effects-cases.mjs",
     "tests/championship-gamepad-input-cases.mjs",
+    "tests/championship-game-version-cases.mjs",
     "tests/championship-gameplay-convergence-cases.mjs",
     "tests/championship-gameplay-rng-lifecycle-cases.mjs",
     "tests/championship-gate-admission-cases.mjs",

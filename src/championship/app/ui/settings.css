@@ -151,6 +151,7 @@ dialog.cm-settings[data-view="list"] .cm-settings__back { visibility: hidden; }
 .cm-settings__category-name { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-heavy); overflow-wrap: anywhere; }
 .cm-settings__category-summary { color: var(--c-text-3); font-size: var(--fs-label); line-height: var(--lh-label); overflow-wrap: anywhere; }
 @media (hover: hover) { .cm-settings__category:hover { background: var(--c-surface-2); } }
+.cm-settings__version { margin: 0; padding: var(--sp-2); color: var(--c-text-3); font-size: var(--fs-label); line-height: var(--lh-label); text-align: center; }
 
 /* ---- Category page --------------------------------------------------------- */
 .cm-settings__content { display: grid; align-content: start; grid-auto-rows: max-content; gap: var(--sp-4); }

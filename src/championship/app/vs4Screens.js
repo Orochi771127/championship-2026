@@ -75,7 +75,7 @@ const RECEIPT_COPY = Object.freeze({
   INVALID_QUANTITY: "無法購買這個數量。",
   TIER_LOCKED: "這一階尚未開放。",
   MAX_TIER: "已達最高階。",
-  INSUFFICIENT_DIAMONDS: "測試鑽不足。",
+  INSUFFICIENT_DIAMONDS: "鑽石不足。",
   SAVE_FAILED: "存檔失敗，這次沒有扣款。"
 });
 
