@@ -8,6 +8,7 @@ import {compileBrowserBundle,bundledBrowserHtml,compiledPublicArtifactPlan} from
 import {publicArtifactPlan,assertPublicBytes,assertPublicArtifact,PUBLIC_RUNTIME_INDEX_PATH} from './public-runtime-boundary.mjs';
 import {encodePublicBuildManifest,decodeBuildManifest} from './build-manifest-codec.mjs';
 import {readExternalCharacterRelease,externalCharacterPublicationPlan} from './external-character-assets.mjs';
+import {GAME_VERSION} from '../../src/championship/gameVersion.js';
 export const INTERNAL_TARGET='LOCAL_INTERNAL_REVIEW';
 export const PUBLIC_TARGET='GITHUB_PAGES_STATIC';
 export const PLAYTEST_TARGET='GITHUB_PAGES_OWNER_PLAYTEST';
@@ -88,7 +89,7 @@ export function buildWebArtifact({root,output,target,externalCharacters=false}){
   const commit=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8',windowsHide:true}).trim();
   const externalReceipt=external?{externalCharacterAssets:external.receipt}:{};
   const buildId=sha256(JSON.stringify({target,inputSha256,files:rows,...externalReceipt}));
-  const manifest={schemaVersion:2,target,buildId,commit,inputSha256,entry:'index.html',
+  const manifest={schemaVersion:2,target,version:GAME_VERSION,buildId,commit,inputSha256,entry:'index.html',
     publicReleasePermitted:!internal,loopbackOnly:internal,sourcePayloadIncluded:false,
     faithfulInternalVfxIncluded:internal&&rows.some(r=>isPrivateRepositoryPath(r.path)),
     romDerivedBattleCatalogsIncluded:rows.some(r=>r.path==='src/championship/battle/battleCatalogs.js'),

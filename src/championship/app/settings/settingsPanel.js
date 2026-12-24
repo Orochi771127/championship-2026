@@ -17,6 +17,7 @@
 
 import { uiText, retranslate, setText, setLabel } from "../../text/uiText.js";
 import { hantLang } from "../../text/zhHans.js";
+import { GAME_VERSION_LABEL } from "../../gameVersion.js";
 import { newsText } from "../../text/newsText.js";
 import { markNewsKey } from "../ui/newsGlyphs.js";
 import { createPageMotion } from "../ui/pageMotion.js";
@@ -553,6 +554,9 @@ export function createSettingsPanel({
       button.addEventListener("click", () => showCategory(id, { focus: true }));
       nav.append(button);
     }
+    const version = node("p", "cm-settings__version");
+    version.textContent = GAME_VERSION_LABEL;
+    nav.append(version);
   }
 
   function renderContent() {

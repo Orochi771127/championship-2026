@@ -155252,7 +155252,7 @@
     },
     {
       "path": "src/championship/app/main.js",
-      "sha256": "24f3e16055057de9c9ca89d4c853e19b2596db246c13668eadcaaff003ff24aa"
+      "sha256": "b1a56d30865af1e1902f4c8abed753972eb0d404c853a8d8cd2f40876edfb033"
     },
     {
       "path": "src/championship/app/medalCollection.css",
@@ -155436,7 +155436,7 @@
     },
     {
       "path": "src/championship/app/settings/settingsPanel.js",
-      "sha256": "e003eec34879210ac1323852471406bf6c90151c51cc09c2f37ba40e971612ef"
+      "sha256": "4313a63e5ae93a7fb0d7dfc08947d5418b12f5b1a074352a350479c134caad21"
     },
     {
       "path": "src/championship/app/socialLinkDock.js",
@@ -155612,7 +155612,7 @@
     },
     {
       "path": "src/championship/app/ui/settings.css",
-      "sha256": "1ec48a3037db3f2710372bc6545ecf516e45371cd244aea18d9ed85b0f31f6ff"
+      "sha256": "fde3b8396b021410977815b0355a61e1caeb716169b1d7fde493926798a6fec6"
     },
     {
       "path": "src/championship/app/ui/social.css",
@@ -167493,6 +167493,10 @@
     {
       "path": "src/championship/app/supportDialog.js",
       "sha256": "1fbed82cba15111ec1e26dc47a6e74e989b15773c032204050f7536dfc67fbe0"
+    },
+    {
+      "path": "src/championship/gameVersion.js",
+      "sha256": "6e7638c106164862392e565f104340ea716695b20239f515ca382b57893d0ecc"
     },
     {
       "path": "src/championship/online/playerAnalyticsConsent.js",
