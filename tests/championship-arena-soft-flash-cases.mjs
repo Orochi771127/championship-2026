@@ -4,6 +4,8 @@
 // the sunlight move plays nothing without its pack, so its script is run directly.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { createDataArenaPixelFxV2 } from '../src/championship/presentation/dataArena/dataArenaPixelFxV2.js';
 import { createPbTemplateEngine, PB_DECLARATIVE_MOVES } from '../src/championship/presentation/dataArena/dataArenaPbMoveTemplates.js';
 import { SOFT_FLASH_SCALE } from '../src/championship/presentation/presentationPreferences.js';
@@ -85,4 +87,43 @@ test('the sunlight move follows it as well', () => {
   assert.ok(standard > 0.5, `the flash is there: ${standard}`);
   assert.ok(Math.abs(peak({ flashPeak: SOFT_FLASH_SCALE }) / standard - SOFT_FLASH_SCALE) < 0.01);
   assert.equal(peak({ flashPeak: 0 }), 0);
+});
+
+// The black and white frame of a heavy blow (high picture quality only) is the one real whole-screen flash of a match.
+const scene = readFileSync(new URL('../src/championship/presentation/dataArena/dataArenaPixiScene.js', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+function impactFrames(strength, style, dimUntil = 0) {
+  const cut = (start, end) => { const a = scene.indexOf(start), b = scene.indexOf(end, a); assert.ok(a >= 0 && b > a, start.trim()); return scene.slice(a, b); };
+  const seen = [], gfx = { alpha: 1, visible: false, renderable: true, scale: { set() {} }, position: { set() {} }, clear() {}, wide: false,
+    rect(x, y, w, h) { gfx.wide = w >= 800 && h >= 300; return gfx; }, poly() { gfx.wide = false; return gfx; }, moveTo() { gfx.wide = false; return gfx; }, lineTo: () => gfx, stroke: () => gfx,
+    fill({ color, alpha = 1 }) { if (gfx.wide) seen.push({ light: light(color), alpha: alpha * gfx.alpha }); return gfx; } };
+  const hidden = [], env = { flashScale: () => strength, impactGfx: gfx, reducedMotion: false, rich: true, elapsed: 5, sceneDimUntil: dimUntil, impactQueued: null, view: null, playerView: { container: {} }, rivalViews: new Map(),
+    objects: { children: [{ visible: true }] }, pbMoveBody: () => null, voltInkRays() {}, worldToScreen: (x, y) => ({ x, y }), clamp: (v, a, b) => Math.min(b, Math.max(a, v)), TAU: Math.PI * 2, Math, Set, Number, hidden };
+  const state = scene.split('\n').filter((line) => /^  let impact/.test(line)).join('\n');
+  runInNewContext(`let impactHiddenObjects = null;
+    ${state}
+    ${scene.match(/\n  const flashPeak = [^\n]*/)?.[0] ?? 'const flashPeak = 1;'}
+    ${cut('  const triggerImpactFrame = ', '  // PB-Ranked Fighting-Game Hit-Feel Director')}
+    ${cut('  function drawImpactFrame(viewport) {', '\n  const arrows = [];')}
+    globalThis.play = (style) => { triggerImpactFrame(10, 10, 0.085, style); for (; impactFlashTimer > 0; impactFlashTimer -= 1 / 60) drawImpactFrame({ width: 812, height: 375 }); hidden.push(...(impactHiddenObjects ?? [])); };`, env);
+  env.play(style);
+  return { seen, hidden };
+}
+test('a blow while the scene is dimmed never lights the field up under 柔和', () => {
+  const { seen } = impactFrames(SOFT_FLASH_SCALE, 'white', 9);
+  assert.ok(seen.length > 3); for (const frame of seen) assert.deepEqual([frame.light, frame.alpha], [false, 0.46]);
+  assert.ok(impactFrames(1, 'white', 9).seen.some((frame) => frame.light), '標準 still plays the frame over the dim');
+});
+
+test('the frame of a heavy blow: full under 標準, no white and about a third of the strength under 柔和', () => {
+  for (const style of ['white', 'black', null]) {
+    const full = impactFrames(1, style), soft = impactFrames(SOFT_FLASH_SCALE, style);
+    assert.ok(Math.max(...full.seen.map(({ alpha }) => alpha)) > 0.8, `${style}: the frame is there under 標準`);
+    assert.ok(soft.seen.length > 0, `${style}: 柔和 still marks the blow`);
+    assert.equal(soft.seen.some((frame) => frame.light), false, `${style}: no white frame`);
+    assert.ok(Math.max(...soft.seen.map(({ alpha }) => alpha)) <= SOFT_FLASH_SCALE, `${style}: a third at most`);
+    assert.equal(soft.hidden.length, 0, 'nothing on the field is hidden for it');
+  }
+  assert.ok(impactFrames(1, 'white').seen.some((frame) => frame.light), 'the check sees a white frame when there is one');
+  assert.match(scene, /syncSteelWing\(impactFlashTimer > 0 && flashPeak === 1 \? 0 : silverWing/);
+  assert.match(scene, /if \(impactFlashTimer > 0 && !reducedMotion && rich && flashPeak === 1\) \{\n\s*impactSilhouette = true;/);
 });
