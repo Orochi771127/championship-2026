@@ -1,9 +1,9 @@
 # Championship Owner Direction
 
 <!-- record-id: CARD_TALENT_BALANCE_20261224 -->
-## 2026-12-24 — Skill cards and commander talents follow the approved table, after the launch
+## 2026-12-24 — Skill cards and commander talents follow the approved table
 
-Owner: 「好」, answering 「要我照那兩張表修改卡片和天賦的數字，等上市後再上線嗎？」. Not to be merged or deployed before the launch on 2026-12-25.
+Owner: 「好」, answering 「要我照那兩張表修改卡片和天賦的數字，等上市後再上線嗎？」. Planned for after the launch at first; the same day the Owner put it into the evening update (「第二個一起進」, answering 「卡片與天賦數值（PR 626）要不要一起進今晚？」).
 
 - Cards: 加油聲援 15, 急救噴霧 12, 掩護指令 15, 弱點標記 30, 干擾煙幕 25, 營養劑 8, 鎮靜香 also heals 6, 活力循環 3, 全軍突擊 25, 爆擊教範 60 points of 100, 連攜號令 gives the team 30 % TP.
 - 麻痺彈 and 陷阱繩 stop a foe when it next chooses an action. Aimed cards pick the foe with the most HP.
