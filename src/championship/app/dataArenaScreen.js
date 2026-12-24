@@ -1698,7 +1698,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   // The two on the field, [basic attack, element of its card]: a basic attack sounds after the one who throws it.
   const fieldBasics = (state = sim.getState()) => {
     const rival = state.rivals?.find((entry) => entry.active) ?? state.rivals?.[0], partner = relayPartner(state.player?.formPartnerId ?? state.player?.partnerId);
-    return [[RELAY_ACTION_PROFILES[partner?.id]?.basic, partner?.element10], [rival?.basic, RELAY_ROSTER.find((entry) => entry.speciesId === rival?.speciesId)?.element10]];
+    const foe = RELAY_ROSTER.find((entry) => entry.speciesId === rival?.speciesId);
+    // An online rival in its burst form throws the form's own basic attack.
+    return [[RELAY_ACTION_PROFILES[partner?.id]?.basic, partner?.element10], [rival?.basic, foe?.element10], [RELAY_ACTION_PROFILES[foe?.id]?.basic, foe?.element10]];
   };
   // A beam strikes for as long as it burns and somebody stands in it: does another blow fit after this one?
   const beamLeft = (event) => {

@@ -269,6 +269,34 @@ test("a basic attack borrows an approved move of the fighter's element: wind-up,
   for (const answer of [empty.cast({ moveId: "relayRam", actionId: 1, element: "FIRE" }), empty.release({ moveId: "relayRam", actionId: 1 }), empty.blow({ moveId: "relayRam", actionId: 1 })]) assert.equal(answer, false, "the engine's voice answers");
 });
 
+test("a sound that is told to fade as it starts keeps its level until then", async () => {
+  // As the browser does it: `.value` follows what was scheduled only once a block is out; setting it counts at once.
+  const levels = [];
+  const gain = () => { const mine = []; levels.push(mine); let value = 1; return { get value() { return value; }, set value(next) { value = next; }, setValueAtTime: (level) => mine.push(level), cancelScheduledValues() {}, linearRampToValueAtTime() {} }; };
+  const context = { state: "running", currentTime: 2, decodeAudioData: async () => ({ duration: 1, length: 48000, numberOfChannels: 2 }),
+    createGain: () => ({ connect() {}, disconnect() {}, gain: gain() }), createBufferSource: () => ({ connect() {}, disconnect() {}, start() {}, stop() {} }) };
+  const output = { context, destination: {} }, bank = createGameSfxSampleBank({ baseUrl: () => "http://localhost/x.html", resolvePath: (_group, key) => `m/${key}_a.mp3`, takesOf: () => undefined,
+    fetchImpl: () => async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }) });
+  const moves = createMoveSounds({ output, bank });
+  await moves.prime([["relayPunch", "WATER"]]);
+  assert.equal(moves.cast({ moveId: "relayPunch", actionId: 1, windup: 0.3, element: "WATER" }), true);
+  moves.release({ moveId: "relayPunch", actionId: 1 }); moves.blow({ moveId: "relayPunch", actionId: 1, at: 1 });
+  assert.equal(levels.length, 3, "wind-up, travel, blow");
+  for (const mine of levels) assert.ok(mine.length >= 2 && mine[0] < 0.7 && mine.every((level) => level === mine[0]), JSON.stringify(levels));
+});
+
+test("a basic attack answers for its own late receipt, and leaves a file that is gone to the engine", () => {
+  let here = true;
+  const { moves, take } = rig({ loaded: () => here }), blow = { moveId: "relayShot", actionId: 4 };
+  assert.equal(moves.covers("relayShot"), false);
+  moves.cast({ ...blow, windup: 0.3, element: "FIRE" }); moves.release(blow);
+  assert.equal(moves.covers("relayShot"), true, "SKILL_HIT and RIVAL_HIT of one shot are one sound");
+  assert.equal(moves.covers("relayRam"), false);
+  take(); here = false;
+  assert.equal(moves.blow({ ...blow, at: 1 }), false);
+  assert.equal(moves.blow({ ...blow, at: 1, silent: true }), true, "a guard answers for itself");
+});
+
 test("a winged fighter's stroke is the recording of the wing moves; without it the engine answers", () => {
   const { moves, take } = rig(), empty = rig({ loaded: () => false });
   assert.equal(moves.wing({ pan: 0.2 }), true);

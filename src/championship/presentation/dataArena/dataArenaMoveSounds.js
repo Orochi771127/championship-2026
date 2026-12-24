@@ -9,7 +9,7 @@ import { basicSoundOf } from "./dataArenaBasicSounds.js";
 
 const ROOT = "assets/production/original-move-sfx-r3/";
 // The bank of one fight; it goes with the fight. Two takes of everything the two partners on the field can
-// play are about 15 MB, 22 at most (48 kHz stereo is about 0.37 MB a second). Phones end a page that grows.
+// play are about 15 MB, very seldom more than 23 (48 kHz stereo is about 0.37 MB a second). Phones end a page that grows.
 export const MOVE_SFX_CACHE_BYTES = 23 * 1024 * 1024;
 // Two contacts of one cast closer than this are one blow (several bodies, or a hit and its burst).
 const SAME_BLOW_SECONDS = 0.07;
@@ -130,9 +130,10 @@ export function createMoveSounds({ output, bank = null } = {}) {
       void sounds.primeSample("moves", WING_STROKE, output);
       void this.prime([...kits.flatMap((kit) => [...(kit?.moves ?? []), kit?.ultimate]).filter(Boolean), ...basics]);
     },
-    /** True for a move that has its own sounds and whose main sound is here. */
+    /** True for a move that has its own sounds and whose main sound is here; for a basic attack, when one of those just thrown has. */
     covers(moveId) {
-      return Boolean(rowOf(moveId)) && ready(moveSoundKeys(moveId)[0]);
+      if (rowOf(moveId)) return ready(moveSoundKeys(moveId)[0]);
+      return [...casts.values()].some((state) => state.moveId === moveId && state.basic && ready(`hit/${state.basic[0]}`));
     },
     isSupport: (moveId) => rowOf(moveId)?.strikes.length === 0,
     setPace(value) { pace = Number(value) > 0 ? Number(value) : 1; },
@@ -197,6 +198,8 @@ export function createMoveSounds({ output, bank = null } = {}) {
       if (basic) {
         const state = stateOf(moveId, actionId), when = Number.isFinite(at) ? at : clock();
         const same = Math.abs(when - state.at) < SAME_BLOW_SECONDS;
+        // Dropped from the cache while the shot was in the air: the engine answers.
+        if (!silent && !ready(`hit/${basic[0]}`)) return false;
         if (!same) { state.counted += 1; state.at = when; state.fly?.stop(); state.fly = null; }
         if (!same && !silent && light(`hit/${basic[0]}`, basic[1], { pan, gain })) stats.blow += 1;
         return true;
