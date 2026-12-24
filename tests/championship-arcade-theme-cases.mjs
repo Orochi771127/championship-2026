@@ -188,6 +188,23 @@ test("particles live only while they move", () => {
   juice.dispose();
 });
 
+test("a battle's last numbers are called back when its result page opens", () => {
+  const listeners = {}, layers = [];
+  const element = () => ({ className: "", style: {}, children: [], setAttribute() {}, getContext: () => null, animate: () => ({}), getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }),
+    append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; }, remove() {} });
+  const doc = { documentElement: { dataset: {} }, body: { append(...kids) { layers.push(...kids); } }, createElement: element,
+    addEventListener(type, fn) { listeners[type] = fn; }, removeEventListener(type) { delete listeners[type]; } };
+  const dispose = installArcadeFx({ doc, sound: { play: () => true }, juice: createArcadeJuice({ doc, view: {} }) });
+  const target = element(), numbers = () => layers.find((el) => el.className === "cm-arcade-float").children;
+  listeners["cm-fx"]({ target, detail: { kind: "damage", text: "-103" } });
+  assert.deepEqual(numbers().map((el) => el.textContent), ["-103"]);
+  listeners["cm-fx"]({ target, detail: { kind: "battle-over" } });
+  assert.equal(numbers().length, 0);
+  dispose();
+  const main = fs.readFileSync("src/championship/app/main.js", "utf8"), page = main.slice(main.indexOf("async function mountBattleResult()"));
+  assert.match(page.slice(0, page.indexOf("\nasync function ", 10)), /requestArcadeFx\(document\.body, 'battle-over'\)/);
+});
+
 test("arcade is the default theme, applied before the first paint", () => {
   assert.equal(DEFAULT_PREFERENCES.theme, "arcade");
   assert.equal(resolveTheme("arcade"), "arcade");
