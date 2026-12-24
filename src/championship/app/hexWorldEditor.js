@@ -571,15 +571,15 @@ export function createHexWorldBoard({ source, openLandPurchase, doc = globalThis
   }
 
   function paintCounter() {
-    const used = cage.productGrid?.usedCells ?? 0, cap = cage.productGrid?.cellCap ?? 100, landCap = cage.landCapacity ?? cap;
-    // DIAMOND_ECONOMY_20261102: the big number is the land (20 → 100 by diamonds); the cells in use sit under it.
+    const used = cage.productGrid?.usedCells ?? 0, cap = cage.productGrid?.cellCap ?? 100, landCap = Math.min(cap, cage.landCapacity ?? cap);
+    // Owner 2026-12-24: cells in use over the land open NOW (20 before any expansion), never over the final 100.
     const meter = el(doc, 'span', 'cm-hexworld__land-meter');
-    meter.append(el(doc, 'strong', 'cm-hexworld__count', `${Math.min(cap, landCap)}／${cap}`), el(doc, 'span', 'cm-hexworld__land-label', uiText('可用土地')));
+    meter.append(el(doc, 'strong', 'cm-hexworld__count', `${used}／${landCap}`), el(doc, 'span', 'cm-hexworld__land-label', uiText('已用土地')));
     const notes = el(doc, 'span', 'cm-hexworld__notes');
     notes.append(el(doc, 'span', 'cm-hexworld__land-note', landCap < cap ? uiText('可用土地 {n} 格', { n: landCap }) : uiText('全部土地已開放')),
-      el(doc, 'span', 'cm-hexworld__used-note', uiText('已使用 {n} 格', { n: used })));
+      el(doc, 'span', 'cm-hexworld__used-note', uiText('還可放 {n} 格', { n: Math.max(0, landCap - used) })));
     counter.replaceChildren(meter, notes);
-    counter.dataset.full = used >= Math.min(cap, landCap) ? 'true' : 'false';
+    counter.dataset.full = used >= landCap ? 'true' : 'false';
   }
 
   /** The diamond land key: +10 cells for the step's price (200 → 2,200); at 100 cells a crowned, closed key. */

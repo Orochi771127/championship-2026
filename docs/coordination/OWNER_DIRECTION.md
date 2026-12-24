@@ -1,13 +1,15 @@
 # Championship Owner Direction
 
 <!-- record-id: PLAYER_VERSION_AND_DIAMONDS_20261224 -->
-## 2026-12-24 — The game opens as Ver 1.0; diamonds are plain diamonds
+## 2026-12-24 — The game opens as Ver 1.0; plain diamonds; land no longer enlarges the hunt memory card
 
 Owner: 「最終我們決定開放的時候是ver1.0,那之後我們都會累積一定程度的更新以後才會在那個V E R的版本號做變動」, 「鑽石應該要寫零…點了先沒有作用等我們把之後有打算開放儲值這個再談」, 「好，全部改成鑽石」.
 
 - Players see `Ver 1.0`. The one source is `src/championship/gameVersion.js`. It changes on the Owner's word, after a batch of updates, not with every deploy.
 - The ranch bar always shows the diamond figure, 0 too. A tap opens nothing until the Owner decides about top-ups.
 - All five languages say plain 「鑽石」. The words 「測試鑽」 and 「沒有真實付款」 are gone. This replaces the wording rule in the self-review line of the diamond economy record (2026-11-02). Prices, wallet and save are unchanged.
+- Land and the hunt memory card: 「狩獵記憶卡在商店有賣記憶卡的擴充啊，為什麼土地這邊會加？請把狩獵記憶卡從擴充土地取消」. A land step gives 10 cells and 8 G of ranch capacity. The hunt memory card grows in the Shop and by the hunter talent only. This replaces the +8 G memory card of 2026-11-02 and 2026-11-03.
+- The land plate on 設施配置 counts the cells in use against the land open now (20 before any expansion), not against the final 100: 「應該是要用成目前的最大上限」.
 
 <!-- record-id: FOUNDER_TITLE_20261224 -->
 ## 2026-12-24 — The founder box gives a title and the card frame; nothing is sold at launch
@@ -1600,7 +1602,7 @@ OWNER_APPROVED_ADAPTATION. The ROM shop table, the native rope writer and its we
 - Old saves: each family takes the top tier held; ammo of all tiers is added up (cap 99); a rope held as 1/1 becomes 15 ropes of that tier; the last memory card held wins.
 - Ropes: buying a colour or the next tier pays that row's ROM price once and adds 10 ropes; ropes already held move up 1:1. Refill per rope 20/35/50, 80/110/150, 200/260/320, 450/600/800 Bits. Durability per tier is the ROM value. Wear carries from one pull to the next; a snap spends one rope, the next is ready after 0.25 s (it replaces the 15 s overheat in normal hunts); the last of a colour hands over to the best other colour; with none left the rope key sells five (1.5× the refill price). The loadout ties on the best colour held.
 - Gear: the β model costs about thirty β units (five for the traps): pistol 300, rapid 600, sleep 1,500, paralysis rifle 3,000, shotgun 3,600, paralysis shotgun 7,800, standard wire 900, magnetic 3,300, electric 12,000, meat 2,400, decoy 24,000, mine 24,000, trap 44,000. Every α unit becomes β 1:1.
-- Memory card: the ROM starts the player with the 32 G card, so the card runs 32 → 64 (4,850) → 96 (9,850) for Bits, then 128 / 160 / 200 / 256 G for 150,000 / 350,000 / 800,000 / 1,800,000 Bits or 300 / 500 / 800 / 1,200 test diamonds (the friends-playtest diamonds; the land +8 G per step still adds on top).
+- Memory card: the ROM starts the player with the 32 G card, so the card runs 32 → 64 (4,850) → 96 (9,850) for Bits, then 128 / 160 / 200 / 256 G for 150,000 / 350,000 / 800,000 / 1,800,000 Bits or 300 / 500 / 800 / 1,200 test diamonds (the friends-playtest diamonds; the land +8 G per step added on top until 2026-12-24).
 - Self-review fix before publication: a refused emergency bundle (too few Bits) no longer leaves a never-bought rope colour unlocked.
 - Not done: a rope-snap sound of its own (the existing denied cue plays); the hunt loadout keeps the catalog's rope names (基礎捕捉繩 γ…) while the shop says 捕捉繩 γ.
 

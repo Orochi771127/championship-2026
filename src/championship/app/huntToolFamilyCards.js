@@ -69,7 +69,7 @@ export function huntFamilyMeta(family) {
 
 /** The sheet's description: the memory card names the size it has now; the rest keep their shop text. */
 export function huntFamilyDescription(family, fallback) {
-  if (family.kind === "MEMORY" && family.tier >= 0) return uiText("狩獵時最多可收納 {g} G 的夥伴。牧場土地每擴充一階，再多 8 G。", { g: family.capacityG });
+  if (family.kind === "MEMORY" && family.tier >= 0) return uiText("狩獵時最多可收納 {g} G 的夥伴。", { g: family.capacityG });
   if (family.kind === "ROPE") return `${fallback} ${uiText("每根繩索都會磨損，拉斷時用掉 1 根並自動換上新繩。")}`;
   return fallback;
 }

@@ -155088,7 +155088,7 @@
     },
     {
       "path": "src/championship/app/championshipStandaloneApp.js",
-      "sha256": "47402384733ac49de391b428c6785f3921a1d4466c5d90a9dc83df82c161c9ad"
+      "sha256": "cee0c3a7a6c2288add7d1bb1e456189a47cda5423dd425b2bb90e2ee7c396bd2"
     },
     {
       "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -155140,7 +155140,7 @@
     },
     {
       "path": "src/championship/app/cyberGachaView.js",
-      "sha256": "5a642f0daf8ea65d4a10f5942f5baa027ade2f2f213d7710ea04b4585f34f760"
+      "sha256": "004ae00200f0b80fd7f915b42b08f7e2a0c1435f58338895a1e46e7e7aed40b4"
     },
     {
       "path": "src/championship/app/dataArena.css",
@@ -155152,7 +155152,7 @@
     },
     {
       "path": "src/championship/app/founderPurchase.js",
-      "sha256": "10148a97cc7f94ff012d5b93f02ef078dac4e4bf0f8117b61174ac25dd22f6f1"
+      "sha256": "25814909a79bbf910ddd0d10fe0a9baa93c21fc11b62fc8a0d8006b43b50823d"
     },
     {
       "path": "src/championship/app/partnerListScreen.js",
@@ -155188,7 +155188,7 @@
     },
     {
       "path": "src/championship/app/hexWorldEditor.js",
-      "sha256": "d2622076b3d8d0f9cae0ee804b3565e808ba8632c319f026e6f3251043d39bc6"
+      "sha256": "3312443df2b13abc960ce008c881f81ea11e0ad12e8986817879f16d0dbc69c5"
     },
     {
       "path": "src/championship/app/hexWorldPassages.js",
@@ -155204,7 +155204,7 @@
     },
     {
       "path": "src/championship/app/huntToolFamilyCards.js",
-      "sha256": "e126b8190455dd43ba55469219fdfb8152fa3cb0aeabd6a8e7b34528252146de"
+      "sha256": "e0b257aaa0ce342149f4703bd47f18783f376064187eaebfa7ff7c9e4dbbc9ae"
     },
     {
       "path": "src/championship/app/interactiveTutorial.css",
@@ -155388,7 +155388,7 @@
     },
     {
       "path": "src/championship/app/ranchRowPurchasePrompt.js",
-      "sha256": "ff864beca9455197364ead1d2092ed50ed64203b65cf916d077b380faae86411"
+      "sha256": "e7d1b82ca9184461a977b44dcae79d5c8bffd8ea782da8ccf7094ee0f8be0895"
     },
     {
       "path": "src/championship/app/ranchStoryBadge.js",
@@ -156204,7 +156204,7 @@
     },
     {
       "path": "src/championship/gacha/diamondRewards.js",
-      "sha256": "ada533bdb66a08afc773e28a6dfbd901ad46af9537f1a0697e8f27d422a2b98a"
+      "sha256": "fdef2160252a4f7b81118f5c2cd2857265c1db27c2df58fae8f5a166794beb75"
     },
     {
       "path": "src/championship/gacha/gachaItemExecutor.js",
@@ -158092,23 +158092,23 @@
     },
     {
       "path": "src/championship/text/uiText.en.js",
-      "sha256": "dd69cbff792156f0e85c766597c9c5be44d5dcb7ab068933dd3d2b09bf8a9999"
+      "sha256": "1da200e7e9ac1d274053bf20cf91319a109decd90e8623bfdd8c5c0512d9f456"
     },
     {
       "path": "src/championship/text/uiText.ja.js",
-      "sha256": "22bc9ae873886bb789a7583cba92c058279b340864b10bfd1964d905f837a87d"
+      "sha256": "b5c746694b5a643be4e6bf86cf7063684b78c572cb88a2882b982ce0a4cfc83c"
     },
     {
       "path": "src/championship/text/uiText.js",
-      "sha256": "0e71599bc794c24f8c5188054a80e9a23b49f9718ebb9f1c0a1edf181386be7a"
+      "sha256": "abf2be2de9e9de6e0050efbe86587474afbee3ed710f464834b816401984a4f2"
     },
     {
       "path": "src/championship/text/uiText.th.js",
-      "sha256": "e6ae94bd2a69a4eda7008e4cc822d416766da98fb6ae6f3af395de7ae66f6747"
+      "sha256": "7b94c1663b4cff68bcda3680343c690f9a1162dd3f9c5add460a092728128b10"
     },
     {
       "path": "src/championship/text/uiText.vi.js",
-      "sha256": "c2a182c3537d6ddd7787a1204ad455c12320eff020729e247d1dfc1c5a6433de"
+      "sha256": "2887bdb2c43d13f143223d39f75745c78c35eed2fb6e178a267229398941b258"
     },
     {
       "path": "src/championship/text/waveRunText.js",

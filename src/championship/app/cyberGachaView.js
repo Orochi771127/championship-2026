@@ -24,7 +24,6 @@ import { GACHA_CAPSULE_RADIUS, crankTurn, settleCapsules, simulateTumble } from 
 import { GACHA_PERSONALITY_CHOICES, GACHA_AUTOMATION_SHARE, gachaChipEffectLines, gachaChipTiming, gachaMetalEffectLines } from "../gacha/cyberGacha.js";
 import { automationEffectLines, automationTiming, coreRunSeconds, formatRunClock } from "../gacha/ranchAutomation.js";
 // The hunt memory card's own shop icon (32 G), for the full-land pack's memory line.
-const MEMORY_CARD_ART = "assets/production/items/hunt-tools-r1/tool-50_160.webp";
 import { cageName, personalityName, raisingDisplayName, shopItemName, speciesName, speciesNameForId, specialSkillName } from "../text/zhHant.js";
 import { SKILL_SCROLL_SLOTS, getPassiveSkillII, scrollCanHold, skillScrollCategory } from "../gacha/skillScrolls.js";
 
@@ -1153,10 +1152,10 @@ export function createCyberGachaPanel({ host, intents, onRefusal = () => {} }) {
     landLine.append(gachaIcon("land", "cm-gacha__founder-icon"), element("span", "",
       pack.before === null ? uiText("牧場土地開到 100 格") : uiText("牧場土地 {before} → {after} 格", { before: pack.before, after: pack.after })));
     contents.append(landLine);
-    if (pack.memoryG > 0) {
-      const memoryLine = element("li", "");
-      memoryLine.append(image(MEMORY_CARD_ART, "cm-gacha__founder-icon"), element("span", "", uiText("記憶卡容量 +{g}G", { g: pack.memoryG })));
-      contents.append(memoryLine);
+    if (pack.ranchG > 0) {
+      const roomLine = element("li", "");
+      roomLine.append(gachaIcon("land", "cm-gacha__founder-icon"), element("span", "", uiText("牧場容量 +{g}G", { g: pack.ranchG })));
+      contents.append(roomLine);
     }
     const state = element("p", "cm-gacha__plate cm-gacha__note",
       uiText(pack.owned ? "已擁有，感謝支持！" : pack.full ? "牧場土地已經全開。" : "刷卡付款・付款後送達"));

@@ -15,8 +15,7 @@ import {GACHA_AUTOMATION_SHARE, GACHA_CHIPS, automationForgePlan, claimGachaBund
   setGachaBondCarry} from '../src/championship/gacha/cyberGacha.js';
 import {AUTOMATION_ITEMS, AUTOMATION_RECIPES, AUTOMATION_RULES, autoFeedAffection, automationEffectLines, cageAutomation,
   royalCopiesByDefinition, royalSleepBonus, royalTotal} from '../src/championship/gacha/ranchAutomation.js';
-import {DIAMOND_REWARDS, FOUNDER_PAID_PACK, founderFrameHeld, founderFreeClaimed, founderPaidHeld, LAND_EXPANSION, LAND_FULL_PACK, dueDiamondMilestones, founderPackUnlocked, landExpansionTier, landExpansionPrice,
-  landMemoryBonusG} from '../src/championship/gacha/diamondRewards.js';
+import {DIAMOND_REWARDS, FOUNDER_PAID_PACK, founderFrameHeld, founderFreeClaimed, founderPaidHeld, LAND_EXPANSION, LAND_FULL_PACK, dueDiamondMilestones, founderPackUnlocked, landExpansionTier, landExpansionPrice} from '../src/championship/gacha/diamondRewards.js';
 import {PRODUCT_CAGE_CHANNEL_OVERRIDES, getCageTraining, productCageChannels} from '../src/championship/cage/cageEffects.js';
 import {cageUiSummary} from '../src/championship/presentation/cageUiArt.js';
 import {getCageDefinitionByModuleId} from '../src/championship/cage/productCageCatalog.js';
@@ -222,16 +221,15 @@ test('diamond rewards: rank 1-9 and encyclopedia 10/25/50/100 pay 200-500 once; 
   assert.equal(creditTestDiamonds(null, 500).granted, 0);
 });
 
-test('land: 20 cells, +10 a step at 200 → 2,200 diamonds (8,000 in all), 8 steps to 100; each step lifts the memory card by 8 G', () => {
+test('land: 20 cells, +10 a step at 200 → 2,200 diamonds (8,000 in all), 8 steps to 100; each step widens the ranch by 8 G, never the hunt memory card', () => {
   assert.deepEqual([LAND_EXPANSION.baseCells, LAND_EXPANSION.cells, LAND_EXPANSION.maxCells], [20, 10, 100]);
   // Owner 2026-11-03: the price climbs step by step.
   assert.deepEqual(LAND_EXPANSION.prices, [200, 400, 600, 800, 1000, 1200, 1600, 2200]);
   assert.equal(LAND_EXPANSION.prices.reduce((a, b) => a + b, 0), 8000);
   assert.deepEqual([20, 30, 40, 50, 60, 70, 80, 90, 100].map(landExpansionPrice), [200, 400, 600, 800, 1000, 1200, 1600, 2200, null]);
   assert.deepEqual([20, 29, 30, 60, 100, 140].map(landExpansionTier), [0, 0, 1, 4, 8, 8]);
-  assert.equal(landMemoryBonusG(30, 32), 8);
-  assert.equal(landMemoryBonusG(100, 96), 64);
-  assert.equal(landMemoryBonusG(100, 0), 0, 'no card, no bonus');
+  assert.equal(LAND_EXPANSION.ranchGPerTier, 8);
+  assert.equal('memoryGPerTier' in LAND_EXPANSION, false, 'Owner 2026-12-24: the Shop alone sells memory card sizes');
 });
 
 test('app: each step opens +10 land cells at its own price (200 → 2,200) and the save keeps them; 100 is the most', async () => {
@@ -249,7 +247,7 @@ test('app: each step opens +10 land cells at its own price (200 → 2,200) and t
     assert.equal(first.ok, true, first.reason);
     assert.deepEqual([first.before, first.after], [20, 30]);
     assert.equal(app.getCageEditFrame().testDiamonds, 19800);
-    assert.equal(app.getCageEditFrame().land.memoryBonusG, 8);
+    assert.equal(app.getCageEditFrame().land.ranchBonusG, 8);
     assert.equal(app.getCageEditFrame().land.price, 400, 'the next step costs more');
     assert.equal(app.getCageEditFrame().lastVerdict.price, 200, 'the receipt names what was paid');
     const saved = h.saved();
@@ -555,14 +553,14 @@ test('app: the full-land pack (Owner 2026-12-21, NT$599) opens every closed land
     assert.equal(app.getLandPack(), null, 'no card where payments are closed');
     app.setFounderSale({priceTwd: FOUNDER_PAID_PACK.priceTwd, seller: {}});
     const view = app.getLandPack();
-    assert.deepEqual([view.before, view.after, view.memoryG, view.available, view.owned, view.full], [20, 100, 64, true, false, false]);
+    assert.deepEqual([view.before, view.after, view.ranchG, view.available, view.owned, view.full], [20, 100, 64, true, false, false]);
     assert.equal(view.priceTwd, 599, 'the card names its own price, not the founder box\'s');
     assert.equal(app.getCyberGachaFrame().landPack.key, LAND_FULL_PACK.key, 'the shop frame carries the card');
     const diamonds = app.getCageEditFrame().testDiamonds;
     const out = app.deliverPurchase(LAND_FULL_PACK.product);
     assert.deepEqual([out.ok, out.delivered, out.before, out.after], [true, true, 20, 100]);
     const frame = app.getCageEditFrame();
-    assert.equal(frame.land.capacity, 100); assert.equal(frame.land.max, true); assert.equal(frame.land.memoryBonusG, 64);
+    assert.equal(frame.land.capacity, 100); assert.equal(frame.land.max, true); assert.equal(frame.land.ranchBonusG, 64);
     assert.equal(frame.testDiamonds, diamonds, 'no diamonds taken');
     assert.deepEqual([frame.landExpansion.paid, frame.landExpansion.before, frame.landExpansion.after], [true, 20, 100], 'the board plays the wave');
     const saved = h.saved();
@@ -587,7 +585,7 @@ test('app: the full-land pack counts land already bought, and a ranch at 100 cel
     app.openCageEdit();
     assert.equal(app.expandRanchLand().ok, true); assert.equal(app.expandRanchLand().ok, true);
     app.setFounderSale({priceTwd: 199, seller: {}});
-    assert.deepEqual([app.getLandPack().before, app.getLandPack().memoryG], [40, 48], 'the sheet shows the land now');
+    assert.deepEqual([app.getLandPack().before, app.getLandPack().ranchG], [40, 48], 'the sheet shows the land now');
     const diamonds = app.getCageEditFrame().testDiamonds;
     assert.equal(app.deliverPurchase(LAND_FULL_PACK.product).after, 100);
     assert.equal(app.getCageEditFrame().testDiamonds, diamonds);
