@@ -451,6 +451,7 @@
     "tests/championship-online-migration-sql-cases.mjs",
     "tests/championship-ops-console-cases.mjs",
     "tests/championship-server-records-cases.mjs",
+    "tests/championship-arena-match-report-cases.mjs",
     "tests/championship-open-blindbox-evolution-cases.mjs",
     "tests/championship-opening-brand-cases.mjs",
     "tests/championship-opening-sound-cases.mjs",
