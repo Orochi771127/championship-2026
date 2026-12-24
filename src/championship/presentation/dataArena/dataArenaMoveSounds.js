@@ -18,6 +18,8 @@ const KEEP_CASTS = 24;
 const GAIN = 0.7;
 // A basic attack is over before the next one: the longest of the borrowed blows rings for more than a second.
 const BASIC_TAIL_SECONDS = 0.5;
+// Its wind-up and travel stay under the blow, also where the borrowed blow is a quiet one. dB.
+const BASIC_LEAD_TRIM = -4;
 // The stroke of the approved wing moves, for a winged fighter that leaves or meets the ground.
 const WING_STROKE = "cast/wind-wing-20";
 
@@ -151,7 +153,7 @@ export function createMoveSounds({ output, bank = null } = {}) {
         if (!ready(`hit/${basic[0]}`)) return false;
         const state = stateOf(moveId, actionId), { cast, lead } = MOVE_SOUNDS[basic[0]];
         state.basic = basic;
-        state.wind = light(`cast/${cast}`, basic[1], { gain: 0.6, pan, from: Math.max(0, lead - windup / pace), delay: Math.max(0, windup - lead * pace), last: Math.min(lead, windup / pace) });
+        state.wind = light(`cast/${cast}`, Math.min(basic[1], BASIC_LEAD_TRIM), { gain: 0.6, pan, from: Math.max(0, lead - windup / pace), delay: Math.max(0, windup - lead * pace), last: Math.min(lead, windup / pace) });
         if (state.wind) stats.cast += 1;
         return true;
       }
@@ -170,7 +172,7 @@ export function createMoveSounds({ output, bank = null } = {}) {
       const { basic } = casts.get(actionId ?? moveId) ?? {};
       if (basic) {
         const state = stateOf(moveId, actionId), { fly } = MOVE_SOUNDS[basic[0]];
-        if (fly && !state.released && !state.counted) state.fly = light(`fly/${fly}`, basic[1], { gain: 0.6, pan, last: 0.25 });
+        if (fly && !state.released && !state.counted) state.fly = light(`fly/${fly}`, Math.min(basic[1], BASIC_LEAD_TRIM), { gain: 0.6, pan, last: 0.25 });
         if (state.fly) stats.travel += 1;
         state.released = true;
         return true;
