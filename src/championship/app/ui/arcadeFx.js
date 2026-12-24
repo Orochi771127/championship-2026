@@ -18,7 +18,7 @@
 // gacha-tumble · gacha-drop (detail.ticks) · gacha-rattle · gacha-crack (detail.rarity) ·
 // gacha-card (detail.rarity) · gacha-smelt · gacha-slot · gacha-use
 
-import { GACHA_PREWARM_KEYS, UI_PREWARM_KEYS, playGameSfxSample, primeGameSfxGroup, resolveGameSfxPath } from "../../presentation/gameSfxSampleBank.js";
+import { FIRST_PRESS_KEYS, GACHA_PREWARM_KEYS, TITLE_PAGE_KEYS, UI_PREWARM_KEYS, fetchGameSfxAhead, playGameSfxSample, primeGameSfxGroup, resolveGameSfxPath } from "../../presentation/gameSfxSampleBank.js";
 
 const INK = "#14141f";
 
@@ -48,6 +48,7 @@ export class ArcadeSound {
     this.noiseBuffers = new WeakMap();
     this.lastHoverAt = -Infinity;
     this.warmed = new WeakSet();
+    this.awake = false;
     /** Counts what was played, so a plain button knows whether its action already answered. */
     this.played = 0;
   }
@@ -116,10 +117,13 @@ export class ArcadeSound {
     src.start(t, Math.random() * 0.5);
     src.stop(t + dur + 0.03);
   }
+  /** Before the first press there is no context to decode for: only the files come. That press asks for what is still missing. */
+  fetchAhead(keys) { if (!this.awake) void fetchGameSfxAhead("ui", keys); }
   /** Ask once per context for the sounds every screen needs. Decoding works before the page may be heard. */
   warm(output) {
     if (this.warmed.has(output.context)) return;
     this.warmed.add(output.context);
+    this.awake = true;
     void primeGameSfxGroup("ui", output, { keys: UI_PREWARM_KEYS });
     void primeGameSfxGroup("ceremony", output, { keys: CEREMONY_PREWARM });
   }
@@ -704,12 +708,16 @@ export function installArcadeFx({ doc = globalThis.document, view = globalThis, 
       default: break;
     }
   }
+  const onLoaded = () => sound.fetchAhead?.(TITLE_PAGE_KEYS);
+  sound.fetchAhead?.(FIRST_PRESS_KEYS);
+  if (doc.readyState === "complete") onLoaded(); else view.addEventListener?.("load", onLoaded, { once: true });
   doc.addEventListener("pointerover", onPointerOver, { passive: true });
   doc.addEventListener("pointerdown", onPointerDown, { passive: true });
   doc.addEventListener("click", onClick, true);
   doc.addEventListener("pointermove", onPointerMove, { passive: true });
   doc.addEventListener("cm-fx", onFx);
   return () => {
+    view.removeEventListener?.("load", onLoaded);
     doc.removeEventListener("pointerover", onPointerOver);
     doc.removeEventListener("pointerdown", onPointerDown);
     doc.removeEventListener("click", onClick, true);

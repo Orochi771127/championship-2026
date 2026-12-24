@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { createHash } from "node:crypto";
-import { UI_PREWARM_KEYS,
+import { FIRST_PRESS_KEYS, TITLE_PAGE_KEYS, UI_PREWARM_KEYS,
   GAME_SFX_LOAD_CONCURRENCY,
   GAME_SFX_R3_TAKES,
   GAME_SFX_SAMPLE_PATHS,
@@ -744,6 +744,88 @@ test("the press that unlocks the page's sound is heard once it runs, a slow unlo
     await new Promise(done => setTimeout(done, wait + 20));
     assert.equal(events.bufferSources.length, heard);
   }
+});
+
+const aheadBank = (fetchImpl, options) => createGameSfxSampleBank({ fetchImpl: () => fetchImpl, baseUrl: () => "https://example.test/", concurrency: 2, ...options });
+const fileOf = url => url.split("/").at(-1);
+/** A page whose decoder empties the bytes it is given, as browsers do. */
+const strictPage = () => { const mock = makeMockAudioContext(); mock.context.decodeAudioData = async bytes => { assert.equal(bytes.byteLength, 8); structuredClone(bytes, { transfer: [bytes] }); return { numberOfChannels: 1, duration: 0.5 }; }; return mock; };
+
+test("files fetched before there is a context are only decoded at the press; a lost or emptied one is fetched again", async () => {
+  const asked = [], keys = [...FIRST_PRESS_KEYS, ...TITLE_PAGE_KEYS];
+  const bank = aheadBank(async (url, init) => { asked.push([fileOf(url), init?.priority ?? "auto"]); return { ok: !url.includes("back"), arrayBuffer: async () => new ArrayBuffer(8) }; });
+  await bank.fetchAhead("ui", keys);
+  assert.deepEqual(asked, keys.map(key => [`${key}_a.mp3`, "low"]));
+  asked.length = 0;
+  await bank.fetchAhead("ui", keys);
+  assert.deepEqual(asked, [], "once is enough");
+  const first = strictPage(), second = strictPage();
+  await Promise.all([bank.primeSample("ui", "tap", first.output), bank.primeSample("ui", "tap", second.output), bank.primeSample("ui", "back", first.output)]);
+  assert.equal(bank.isReady(first.context, "ui", "tap") && bank.isReady(second.context, "ui", "tap"), true);
+  assert.deepEqual(asked.map(([file]) => file).sort(), ["back_a.mp3", "tap_a.mp3"]);
+  assert.equal(bank.isReady(first.context, "ui", "back"), false);
+});
+
+test("a press while the files are still coming waits for its own file, not for a free place", async () => {
+  const gates = new Map(), bank = aheadBank(url => new Promise(done => gates.set(fileOf(url), () => done({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }))));
+  const { context, output } = strictPage(), turn = () => new Promise(done => setTimeout(done, 0));
+  void bank.fetchAhead("ui", ["tap", "hover", "toggle", "open"]);
+  await turn();
+  const all = ["open", "toggle", "hover", "tap"].map(key => bank.primeSample("ui", key, output));
+  gates.get("tap_a.mp3")();
+  await all[3];
+  assert.equal(bank.isReady(context, "ui", "tap"), true, "three others are still on their way");
+  for (const file of ["hover_a.mp3", "toggle_a.mp3", "open_a.mp3"]) { while (!gates.has(file)) await turn(); gates.get(file)(); }
+  await Promise.all(all);
+  assert.equal(bank.getStats().active + bank.getStats().queued, 0);
+});
+
+test("files that hang or fail ahead of the press give their places back, and never more than the limit come at once", async () => {
+  for (const hang of [true, false]) {
+    let pressed = false, running = 0, most = 0, aborted = 0;
+    const bank = aheadBank(async (url, init) => {
+      if (!pressed) { if (!hang) throw new TypeError("offline"); return new Promise((_, lost) => init.signal.addEventListener("abort", () => { aborted += 1; lost(init.signal.reason); })); }
+      most = Math.max(most, running += 1); await new Promise(done => setTimeout(done, 1)); running -= 1;
+      return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) };
+    }, { aheadTimeoutMs: 20 });
+    const { context, output } = strictPage(), coming = bank.fetchAhead("ui", FIRST_PRESS_KEYS);
+    await new Promise(done => setTimeout(done, 0));
+    pressed = true;
+    await Promise.all([bank.primeGroup("ui", output, { keys: UI_PREWARM_KEYS }), coming]);
+    assert.deepEqual(UI_PREWARM_KEYS.filter(key => !bank.isReady(context, "ui", key)), [], hang ? "hung" : "offline");
+    assert.deepEqual([most, aborted], [2, hang ? 2 : 0]);
+  }
+});
+
+test("the page asks for the entering key's files at once, for the rest behind its pictures, never for a sound device, and never twice", async () => {
+  const kept = [globalThis.fetch, Object.getOwnPropertyDescriptor(globalThis, "location")], asked = [], names = keys => keys.map(key => `${key}_a.mp3`);
+  const turn = () => new Promise(done => setTimeout(done, 5)), noDevice = () => assert.fail("no device before the press");
+  const page = (readyState, getOutput) => {
+    const on = {}, sound = new ArcadeSound(getOutput), view = { addEventListener: (type, run) => { on[type] = run; }, removeEventListener: type => { delete on[type]; } };
+    asked.length = 0;
+    return { on, sound, dispose: installArcadeFx({ doc: { readyState, addEventListener() {}, removeEventListener() {} }, view, sound, juice: { dispose() {} } }) };
+  };
+  globalThis.fetch = async url => { asked.push(fileOf(url)); return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) }; };
+  Object.defineProperty(globalThis, "location", { value: { href: "https://example.test/" }, configurable: true, writable: true });
+  try {
+    // Pressed before the pictures are there: that press asks for the rest itself.
+    const phone = () => { const mock = strictPage(); mock.context.state = "suspended"; mock.context.resume = async () => { mock.context.state = "running"; }; return mock; };
+    const { output, events } = phone(), early = page("interactive", () => output);
+    await turn(); assert.deepEqual(asked, names(FIRST_PRESS_KEYS));
+    early.sound.wake("tap"); await turn();
+    assert.equal(events.bufferSources.length, 1, "heard"); assert.equal(events.osc, 0);
+    early.on.load(); await turn();
+    assert.ok(asked.includes("toggle_a.mp3")); assert.deepEqual(asked.filter((file, at) => asked.indexOf(file) !== at), [], "asked twice");
+    early.dispose(); assert.deepEqual(early.on, {});
+    // Not pressed yet when they are.
+    const slow = page("interactive", noDevice);
+    await turn(); assert.deepEqual(asked, names(FIRST_PRESS_KEYS));
+    slow.on.load(); await turn(); assert.deepEqual(asked, names([...FIRST_PRESS_KEYS, ...TITLE_PAGE_KEYS]));
+    // Installed when they are there already. The press before it used up all that had come but the partner's voice.
+    const used = phone(); new ArcadeSound(() => used.output).wake("tap"); await turn();
+    page("complete", noDevice); await turn();
+    assert.deepEqual(asked, names([...FIRST_PRESS_KEYS, ...TITLE_PAGE_KEYS].filter(key => key !== "chirp")));
+  } finally { globalThis.fetch = kept[0]; if (kept[1]) Object.defineProperty(globalThis, "location", kept[1]); else delete globalThis.location; }
 });
 
 test("the decoded cache has a ceiling, drops what was unused for longest, and a new visit loads it again", async () => {
