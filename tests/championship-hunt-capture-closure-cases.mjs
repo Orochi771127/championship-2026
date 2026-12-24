@@ -284,6 +284,28 @@ test("the ranch's capacity in G decides who comes home; the catch waits on the c
   await roomy.dispose();
 });
 
+// Owner 2026-12-24: 「請把狩獵記憶卡從擴充土地取消」 -- land widens the ranch; the hunt card's room comes from the Shop's card only.
+test("land steps leave the hunt memory card as it was", async () => {
+  // A 32 G card takes a 32 G partner and refuses a 33 G one, with no land bought and with three steps (24 G of ranch room).
+  const card32 = [{ itemId: "championship:2026:hunt-memory:card-32", quantity: 1 }];
+  for (const [steps, gCost, accepted] of [[0, 32, true], [0, 33, false], [3, 32, true], [3, 33, false]]) {
+    const app = appFor(storage(), { playtestPolicy: FRIENDS_PLAYTEST_POLICY, huntStartingInventory: card32,
+      huntCaptureReplay: { mode: "NATIVE_DATAFLOW_REPLAY", records: [{ ...record(), gCost }] } });
+    await app.newGame();
+    app.openCageEdit();
+    for (let step = 0; step < steps; step++) assert.equal(app.expandRanchLand().ok, true);
+    assert.equal(app.getRanchCapacity().landBonus, steps * 8);
+    app.leaveScreen();
+    await enter(app);
+    const { runtime, id } = down(app);
+    assert.equal(runtime.completeNativeDownAnimation(id), true);
+    const hand = runtime.collectNativeHand(id);
+    assert.equal(hand.accepted, accepted, `${steps} steps, ${gCost} G: ${hand.reason}`);
+    if (!accepted) assert.equal(hand.reason, "OVER_CAPACITY");
+    await app.dispose();
+  }
+});
+
 test("product land increases the displayed and enforced ranch G, persists, and hosts a 17th partner for fusion", async () => {
   const store = storage(), options = {playtestPolicy: FRIENDS_PLAYTEST_POLICY};
   let app = appFor(store, options);

@@ -177,11 +177,11 @@ export function createChampionshipStatusBar({ root, onEndDay, onOpenMatches = nu
       cancelId: "close"
     });
   });
-  // Read-only projection of the app-owned simulated wallet; never a payment entry.
-  let testDiamonds = null;
-  const diamond = element("button", "cm-status-bar__diamond");
-  diamond.type = "button";
-  diamond.setAttribute("aria-haspopup", "dialog");
+  // Read-only projection of the app-owned diamond wallet; never a payment entry. Owner 2026-12-24: the figure always
+  // shows, 0 too, and a tap does nothing until a top-up shop exists -- so it is a readout, not a key.
+  let testDiamonds = 0;
+  const diamond = element("span", "cm-status-bar__diamond");
+  diamond.setAttribute("role", "img");
   const diamondText = element("span", "cm-status-bar__diamond-text");
   const diamondCompact = element("span", "cm-status-bar__compact-value");
   diamondText.setAttribute("aria-hidden", "true");
@@ -189,24 +189,11 @@ export function createChampionshipStatusBar({ root, onEndDay, onOpenMatches = nu
   diamond.append(currencyIcon("diamond"), diamondText, diamondCompact);
   function paintCurrencyLabels() {
     setLabel(currencies, "aria-label", "HUD_CURRENCIES");
-    const known = Number.isSafeInteger(testDiamonds) && testDiamonds >= 0;
-    const params = { amount: known ? formatNumber(testDiamonds) : '' };
-    setLabel(diamond, "aria-label", known ? "CAGE_TEST_DIAMOND_BALANCE" : "HUD_DIAMOND_OPEN", params);
-    setLabel(diamond, "title", known ? "CAGE_TEST_DIAMOND_BALANCE" : "HUD_DIAMOND_OPEN", params);
-    setText(diamondText, known ? "CAGE_TEST_DIAMOND_BALANCE" : "HUD_PREVIEW", params);
-    diamondCompact.textContent = known ? compactHudCurrency(testDiamonds) : "";
-    diamond.dataset.testWallet = String(known);
+    setLabel(diamond, "aria-label", "CAGE_TEST_DIAMOND_BALANCE", { amount: formatNumber(testDiamonds) });
+    diamondText.textContent = String(formatNumber(testDiamonds));
+    diamondCompact.textContent = compactHudCurrency(testDiamonds);
   }
   paintCurrencyLabels();
-  diamond.addEventListener("click", () => {
-    if (isChoiceDialogOpen()) return;
-    void showChoiceDialog({
-      title: uiText(testDiamonds === null ? "HUD_DIAMOND_TITLE" : "CAGE_TEST_DIAMOND_BALANCE", { amount: formatNumber(testDiamonds ?? 0) }),
-      message: uiText(testDiamonds === null ? "HUD_DIAMOND_UNAVAILABLE" : "CAGE_PUBLIC_TEST_GRID_HINT"),
-      actions: [{ id: "close", label: uiText("關閉"), tone: "primary" }],
-      cancelId: "close"
-    });
-  });
   currencies.append(bits, diamond);
   // The save state is a button: it opens what "saved" means here (this
   // device only) and, after a failure, the way to try again.
@@ -304,7 +291,7 @@ export function createChampionshipStatusBar({ root, onEndDay, onOpenMatches = nu
         bits.setAttribute("aria-label", known ? uiText("持有 {bits} 位元幣", { bits: reading.bits }) : "");
       }
       if (Object.hasOwn(reading, "testDiamonds")) {
-        testDiamonds = Number.isSafeInteger(reading.testDiamonds) && reading.testDiamonds >= 0 ? reading.testDiamonds : null;
+        testDiamonds = Number.isSafeInteger(reading.testDiamonds) && reading.testDiamonds >= 0 ? reading.testDiamonds : 0;
         paintCurrencyLabels();
       }
       if (Object.hasOwn(reading, "todayMatches")) {

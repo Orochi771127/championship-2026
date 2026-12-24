@@ -14,7 +14,9 @@ export const LAND_EXPANSION = deepFreeze({
   cells: 10,          // one legacy land row
   baseCells: 20,
   maxCells: 100,
-  memoryGPerTier: 8   // each step also raises the hunt memory card's capacity
+  // Each step also raises the ranch's own capacity. Owner 2026-12-24: 「請把狩獵記憶卡從擴充土地取消」 -- the hunt
+  // memory card grows in the Shop (and by its talent) only.
+  ranchGPerTier: 8
 });
 
 export const DIAMOND_REWARDS = deepFreeze({
@@ -94,11 +96,6 @@ export function landExpansionTier(landCapacity) {
 /** Diamonds for the next +10 step from this land capacity; null once all 100 cells are open. */
 export function landExpansionPrice(landCapacity) {
   return LAND_EXPANSION.prices[landExpansionTier(landCapacity)] ?? null;
-}
-
-/** Memory-card capacity a land tier adds; nothing without a card. */
-export function landMemoryBonusG(landCapacity, cardMaxG) {
-  return cardMaxG > 0 ? landExpansionTier(landCapacity) * LAND_EXPANSION.memoryGPerTier : 0;
 }
 
 /** The founder box opens once the player holds any tournament medal. */

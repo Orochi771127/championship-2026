@@ -11,7 +11,7 @@ import {recordGachaClaims,automationForgePlan,forgeAutomationItem,deployAutomati
 import {AUTOMATION_ITEMS,AUTOMATION_RECIPES,AUTOMATION_RULES,getAutomationItem,cageAutomation,royalTotal,autoFeedAffection,royalSleepBonus,
   coreModules,FOUNDER_FRAME_ART,FOUNDER_PACK_ART,LAND_PACK_ART} from '../gacha/ranchAutomation.js';
 import {AUTO_CARE_RULES,createCleanerBot,stepCleanerBot,cleanerCuriosity,stepCleanerRider,createFeederTower,stepFeederTower,machineHome} from '../raising/autoCareMachines.js';
-import {LAND_EXPANSION,DIAMOND_REWARDS,FOUNDER_PACK,FOUNDER_PAID_PACK,founderFreeClaimed,founderFrameHeld,founderPaidHeld,LAND_FULL_PACK,diamondRewardKey,dueDiamondMilestones,landExpansionTier,landExpansionPrice,landMemoryBonusG,
+import {LAND_EXPANSION,DIAMOND_REWARDS,FOUNDER_PACK,FOUNDER_PAID_PACK,founderFreeClaimed,founderFrameHeld,founderPaidHeld,LAND_FULL_PACK,diamondRewardKey,dueDiamondMilestones,landExpansionTier,landExpansionPrice,
   founderPackUnlocked} from '../gacha/diamondRewards.js';
 import { planOnlineBindReward } from './onlineBindRewardPolicy.js';
 import {GACHA_PERSONALITY_CHOICES,GACHA_TICKET_PRIZE,getGachaBitsBag,disarmGachaItem,useGachaChipNow,huntMinutesToSeconds} from '../gacha/cyberGacha.js';
@@ -2085,7 +2085,7 @@ export function createChampionshipStandaloneApp({
     const capacity=Math.min(grid.cellCap,frame.landCapacity??grid.landCapacity),next=grid.landRows?.[0]??null;
     return Object.freeze({capacity,cap:grid.cellCap,used:grid.usedCells,tier:landExpansionTier(capacity),tiers:LAND_EXPANSION.prices.length,price:landExpansionPrice(capacity)??0,
       step:next?.cells??0,nextRow:next?.row??null,max:!next,diamonds:friendsPlaytest?.diamonds??0,
-      available:productLand&&Boolean(friendsPlaytest),memoryBonusG:landExpansionTier(capacity)*LAND_EXPANSION.memoryGPerTier});
+      available:productLand&&Boolean(friendsPlaytest),ranchBonusG:landExpansionTier(capacity)*LAND_EXPANSION.ranchGPerTier});
   }
   function pushAutomationEvent(event){
     automationEvents=[...automationEvents,Object.freeze({...event,serial:++automationSerial})].slice(-12);
@@ -2381,7 +2381,7 @@ export function createChampionshipStandaloneApp({
     const owned=gachaState().claimed.includes(LAND_FULL_PACK.key),full=Boolean(land?.max);
     const steps=land?Math.max(0,land.tiers-land.tier):0;
     return Object.freeze({key:LAND_FULL_PACK.key,art:LAND_PACK_ART,sale:founderSale,priceTwd:LAND_FULL_PACK.priceTwd,before:land?.capacity??null,after:land?.cap??null,
-      memoryG:steps*LAND_EXPANSION.memoryGPerTier,owned,full,available:Boolean(land&&friendsPlaytest)&&!owned&&!full});
+      ranchG:steps*LAND_EXPANSION.ranchGPerTier,owned,full,available:Boolean(land&&friendsPlaytest)&&!owned&&!full});
   }
   /**
    * Opens every land row still closed, at no diamond cost, in the same save as the ledger key. Land that is already
@@ -2421,7 +2421,7 @@ export function createChampionshipStandaloneApp({
   // ranch budget for keeping fusion fodder; per-cage evolution and the Hunt card are unchanged.
   function ranchLandBonusG(){
     let land=null;try{land=cageEdit?.getFrame(...cageEditArgs())?.landCapacity??null;}catch{land=null;}
-    return Number.isFinite(land)?landExpansionTier(land)*LAND_EXPANSION.memoryGPerTier:0;
+    return Number.isFinite(land)?landExpansionTier(land)*LAND_EXPANSION.ranchGPerTier:0;
   }
   function ranchCapacityG(){
     if(Number.isSafeInteger(ranchCapacityOverrideG))return ranchCapacityOverrideG;
@@ -2436,10 +2436,8 @@ export function createChampionshipStandaloneApp({
   function huntMemoryCapacityG(){
     // HUNT_TOOL_TIERS_20261103: the one memory card grows past the three ROM sizes (128 → 256 G).
     const card=Math.max(maxGFromInventory(huntInventory),shop?.memoryCardCapacityG?.()??0);
-    // The land bonus never blocks a hunt: an unreadable layout falls back to the card alone.
-    let land=null;try{land=cageEdit?.getFrame(...cageEditArgs())?.landCapacity??null;}catch{land=null;}
-    // The hunter talent 記憶擴充: +8 G a rank.
-    return card+(Number.isFinite(land)?landMemoryBonusG(land,card):0)+talent('memoryG');
+    // Owner 2026-12-24: the Shop sells the card's sizes, so the land adds nothing here (it widens the ranch). The hunter talent 記憶擴充: +8 G a rank.
+    return card+talent('memoryG');
   }
 
   // ---- Burst evolution (OWNER_APPROVED_ADAPTATION 2026-11-02, STAGE_REDESIGN_BURST_20261102) ----
@@ -5127,7 +5125,7 @@ export function createChampionshipStandaloneApp({
 
     /**
      * Diamond land expansion (DIAMOND_ECONOMY_20261102): the next +10 cells for the step's price (200 → 2,200), saved at once
-     * (the same atomic row purchase), up to 100 cells. Each step also lifts the hunt memory card by 8 G.
+     * (the same atomic row purchase), up to 100 cells. Each step also widens the ranch's own capacity by 8 G.
      */
     expandRanchLand() {
       requireSession();

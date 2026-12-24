@@ -17,6 +17,7 @@
 
 import { uiText, retranslate, setText, setLabel } from "../../text/uiText.js";
 import { hantLang } from "../../text/zhHans.js";
+import { GAME_VERSION_LABEL } from "../../gameVersion.js";
 import { newsText } from "../../text/newsText.js";
 import { markNewsKey } from "../ui/newsGlyphs.js";
 import { createPageMotion } from "../ui/pageMotion.js";
@@ -167,7 +168,7 @@ export function createSettingsPanel({
     if (id === "sound") return values.muted ? uiText("靜音") : uiText("總音量 {volume}%", { volume: values.masterVolume });
     if (id === "language") return choiceName(LOCALE_CHOICES, values.locale);
     if (id === "access") return uiText("減少動態：{state}", { state: uiText(resolved.reducedMotion ? "開啟" : "關閉", { context: "state" }) });
-    if (id === "data") return uiText("存檔只在本機");
+    if (id === "data") return newsText("saveLine").replace(/[。.]$/u, "");
     return "";
   }
 
@@ -553,6 +554,9 @@ export function createSettingsPanel({
       button.addEventListener("click", () => showCategory(id, { focus: true }));
       nav.append(button);
     }
+    const version = node("p", "cm-settings__version");
+    version.textContent = GAME_VERSION_LABEL;
+    nav.append(version);
   }
 
   function renderContent() {
