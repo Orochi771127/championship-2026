@@ -104,7 +104,7 @@ test("one gatekeeper loads its own files only; the last one brings its transform
     await all;
     const flame = primed.filter((name) => name.startsWith("c-"));
     assert.ok(primed.length > 15 && primed.every((name) => name.startsWith(`b${i + 1}-`) || flame.includes(name)), id);
-    assert.deepEqual(flame.sort(), id === "LAMP" ? ["c-out", "c-tap", "c-wick"] : [], id);
+    assert.deepEqual(flame.sort(), id === "LAMP" ? ["c-leave", "c-out", "c-return", "c-tap", "c-wick"] : [], id);
     primed.length = 0;
     boss.answers({ beat: "PHASE" });
     assert.equal(primed.includes("c-break") && primed.includes("c-gust"), id === "LAMP", "its transformation comes after its first change of stance");
