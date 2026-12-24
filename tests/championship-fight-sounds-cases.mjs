@@ -117,6 +117,28 @@ test("in the 3v3 rules every damage of a wall hit comes with the wall's own even
   assert.ok(slams > 0, "the rules were asked");
 });
 
+test("in the 3v3 rules the damage of a partner's landing comes with the landing's own event", () => {
+  let hits = 0;
+  for (const seed of [1, 2, 3, 4]) {
+    const sim = createDataArenaSimulation({ mode: "RELAY", moveSystem: "v2", partnerId: "frost-drake", relayReserveId: "corona-cub", relayThirdId: "ember-lizard",
+      controlMode: "MANUAL", seed, relayRules: "pb", relayRivalDraft: false });
+    for (let i = 0; i < 600; i += 1) sim.step({});
+    sim.drainEvents();
+    let events = [];
+    // The one on the field is called back first; the rival waits beside it.
+    for (let i = 0; i < 180 && !events.some((event) => event.type === "RELAY_SWITCH"); i += 1) {
+      const { player, rivals } = sim.getState();
+      Object.assign(rivals[0], { x: player.x + 60, y: player.y, invulnerable: 0, guardTimer: 0 });
+      sim.step(i ? {} : { switchPartner: 2 });
+      events = sim.drainEvents();
+    }
+    const hurt = events.filter((event) => event.type === "RIVAL_HIT" && event.cause === "TAG_BURST");
+    if (hurt.length) assert.ok(events.some((event) => event.type === "RELAY_TAG_BURST") && events.some((event) => event.type === "RELAY_SWITCH"));
+    hits += hurt.length;
+  }
+  assert.ok(hits > 0, "the rules were asked");
+});
+
 test("a file that is not here leaves the moment to the engine's older voice, also when it comes too late", () => {
   const none = rig({ loaded: () => false }), old = [];
   assert.equal(none.fight.answer({ type: "DASH" }), false);

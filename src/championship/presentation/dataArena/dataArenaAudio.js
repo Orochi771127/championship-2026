@@ -96,14 +96,15 @@ export function relayAudioFrame(events) {
   return { contacts, modifiers, owners };
 }
 
-// The wall a body is thrown against (WALL_SLAM), a partner landing on the field (RELAY_TAG_BURST), a reaction of the ground.
+// The wall a body is thrown against (WALL_SLAM), a partner landing on the field (RELAY_TAG_BURST), a reaction of the ground:
+// the same step of the rules has that event too. A filmed send-in sounds as its partner lands, with the shockwave the player sees.
 const HEARD_AS_CAUSE = new Set(["SLAM", "TAG_BURST", "SURFACE_REACT"]);
 
 // Use the simulation's final flag, never the attacker's running combo count.
 export function playRelayImpact(audio, event, options) {
   const contact = event.contact;
   const id = contact?.moveId;
-  // Damage without a move whose cause speaks for itself in the same step of the 3v3 rules: that sound is the whole hit.
+  // Damage without a move whose cause has a sound of its own in the 3v3: that sound is the whole hit.
   if (!(contact ?? options.owner)?.moveId && !options.guarded && audio?.fight && HEARD_AS_CAUSE.has(event.source ?? event.cause)) return null;
   // A move with its own sounds: one for each blow. A guard keeps its answer, and so does a parry.
   // The few support moves that hurt later (a field that bursts) have no blow of their own: the engine's answers.
