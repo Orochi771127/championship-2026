@@ -58,7 +58,7 @@ import {loadRegisteredBattleEffectArt,isLocalBattleEffectPreview} from '../prese
 import {loadRegisteredRaisingFeedbackArt} from '../presentation/raisingFeedbackArt.js';
 import {loadPublicCharacterHudArt as loadRegisteredCharacterHudArt} from '../presentation/publicCharacterHudArt.js';
 import {createTitleImageLifecycle} from '../presentation/titleImageLifecycle.js';
-import {mountWebAppInstall, isInstalledWebApp, isMobileOrInstalledWebApp} from './webAppInstall.js';
+import {mountWebAppInstall, isInstalledWebApp, isMobileOrInstalledWebApp, askForOwnBrowser} from './webAppInstall.js';
 import {loadRegisteredHuntFeedbackArt} from '../presentation/huntFeedbackArt.js';
 import {nativeBattleWinPercent} from '../battle/nativeTitleProgression.js';
 import { mountBattleAudioPresentation } from '../presentation/battleAudioPresentation.js';
@@ -4839,8 +4839,9 @@ function onlineService() {
     ownDefenseCode: async () => { const ids = ownTeamIds(await app.getPasswordTeamCandidates()); if (!ids.length) return null; const made = await app.createTeamPassword(ids); return made?.ok ? made.password : null; },
     simulateGuestReply: async inviteCode => { const ids = ownTeamIds(await app.getBattlePartyCandidates(null)); if (!ids.length) return null; const reply = await app.prepareLinkBattle({ role: 'GUEST', inviteCode, instanceIds: ids }); return reply?.ok ? reply.replyCode : null; }
   } });
-  if (onlineConfig.configured) cloudBackup = createCloudAutoBackup({ service: cloudService, getSaveText: () => cloudRestorePending ? null : localSaveText(),
-    onAttention: reason => { if (reason === 'CONFLICT') void showPlayedElsewhere(); else showGameToast(onlineText('reasonSIGNED_OUT'), 6000); } });
+  // A guest's older save gets its own id written first: the copy is kept under it.
+  if (onlineConfig.configured) cloudBackup = createCloudAutoBackup({ service: cloudService, getSaveText: () => cloudRestorePending ? null : cloudService.backsUp() === 'guest' ? accountSaveText() : localSaveText(),
+    onAttention: reason => { if (reason === 'CONFLICT' && cloudService.backsUp() === 'guest') showGameToast(onlineText('guestCopyRestored'), 8000); else if (reason === 'CONFLICT') void showPlayedElsewhere(); else showGameToast(onlineText('reasonSIGNED_OUT'), 6000); } });
   return cloudService;
 }
 // ---- Paid goods (Owner 2026-12-21): the founder box (NT$199) and the full-land pack (NT$599) through ECPay (founderPurchase.js) ----
@@ -4912,9 +4913,10 @@ function startFounderSale() {
 function cloudSaveLine() {
   if (!onlineConfig.configured) return null;
   const service = onlineService();
-  if (service.state.account?.linked !== true) return onlineText('saveWhereGuest');
   const last = service.lastBackupOf(localSaveText());
-  return last ? onlineText('saveWhereCloud', { at: formatDateTime(last.at) }) : onlineText('saveWhereUnsynced');
+  if (last) return onlineText('saveWhereCloud', { at: formatDateTime(last.at) });
+  const kind = service.backsUp();
+  return onlineText(kind === 'linked' ? 'saveWhereUnsynced' : kind === 'guest' ? 'saveWhereGuest' : 'syncLocalOnly');
 }
 /** The save text for an account action, with the save's own id stored first: the cloud copy is matched by that id. */
 const accountSaveText = () => { try { app.ensureSaveReference?.(); } catch { /* the stored text stands */ } return localSaveText(); };
@@ -5609,6 +5611,7 @@ async function startNewGame(names={}) {
     await openGameplay();
     // The player chose to start over: on a signed-in device the new game is the account's progress from here.
     if (onlineConfig.configured && onlineService().state.account?.linked === true) void onlineService().backupNow(localSaveText(), { force: true }).catch(() => {});
+    else cloudBackup?.request();
     return true;
   } catch (error) {
     console.warn(error);
@@ -5634,6 +5637,8 @@ async function continueGame({ beforeFirstMount = null } = {}) {
       return;
     }
     await openGameplay({ beforeFirstMount });
+    // Nothing may be written for a long while after Continue: a copy made elsewhere in time is asked for now.
+    cloudBackup?.request();
     analyticsBridge?.noteContinue({ restoredBackup: analyticsRestoredBackup });
     analyticsRestoredBackup = false;
     // Owner 2026-11-04: a refused ranch layout no longer locks the save; say once what was tidied.
@@ -6145,9 +6150,10 @@ function boot() {
 
   loginButton.addEventListener('click',()=>{
     const enter=()=>{loginButton.hidden=true;titleActions.hidden=false;refreshContinue();(continueButton.disabled?newGameButton:continueButton).focus({preventScroll:true});openNewsOnEntry?.();};
-    if(!analyticsNeedsConsent()){enter();return;}
     loginButton.disabled=true;
-    void askAnalyticsConsent().finally(()=>{loginButton.disabled=false;enter();});
+    // Owner 2026-12-25: nobody starts their first game inside a chat app's browser without knowing that it stays there.
+    const kept=app.inspectSave(),here=kept.present||kept.newer||kept.error?Promise.resolve(true):askForOwnBrowser({ask:showChoiceDialog,say:note}).catch(()=>true);
+    void here.then(async stays=>{if(!stays)return;if(analyticsNeedsConsent())await askAnalyticsConsent();enter();}).finally(()=>{loginButton.disabled=false;if(!loginButton.hidden)loginButton.focus({preventScroll:true});});
   });
   newGameButton.addEventListener("click", async () => {
     stopRanchTitlePreload();

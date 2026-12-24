@@ -3,23 +3,83 @@ import {withHans} from '../text/zhHans.js';
 
 // Key, heading, iPhone steps 1-2, Android steps 1-2, last step, what to do first, close (Owner 2026-12-24: 「存成 App」),
 // and the first step inside LINE, Facebook or Instagram: their own browsers cannot put a page on the home screen.
+// 10-17: the question before a new game starts in such a browser (Owner 2026-12-25), see askForOwnBrowser.
 export const WEB_APP_INSTALL_COPY = withHans({
-  'zh-Hant': ['存成 App', '放到主畫面', '用 Safari 按「分享」', '選「加入主畫面」', '按瀏覽器的選單', '選「加到主畫面」', '從主畫面開啟', '先登入帳號，進度才會跟過去。', '知道了', '先用 {browser} 開啟這一頁'],
-  en: ['Get the app', 'Put it on your home screen', 'In Safari, tap Share', 'Add to Home Screen', 'Open the browser menu', 'Add to Home screen', 'Open it from there', 'Sign in first so your progress comes along.', 'Got it', 'Open this page in {browser} first'],
-  ja: ['アプリにする', 'ホーム画面に追加', 'Safari の「共有」を押す', '「ホーム画面に追加」', 'ブラウザのメニューを開く', '「ホーム画面に追加」', 'ホーム画面から起動', '先にログインすると、進行状況を引き継げます。', 'わかった', 'まず {browser} でこのページを開く'],
-  th: ['ติดตั้งแอป', 'เพิ่มไว้ที่หน้าจอโฮม', 'ใน Safari แตะ “แชร์”', '“เพิ่มไปยังหน้าจอโฮม”', 'เปิดเมนูเบราว์เซอร์', '“เพิ่มลงในหน้าจอหลัก”', 'เปิดจากหน้าจอโฮม', 'เข้าสู่ระบบก่อน ความคืบหน้าจะตามไปด้วย', 'เข้าใจแล้ว', 'เปิดหน้านี้ใน {browser} ก่อน'],
-  vi: ['Tải App', 'Thêm vào màn hình chính', 'Trong Safari, chạm “Chia sẻ”', '“Thêm vào MH chính”', 'Mở menu trình duyệt', '“Thêm vào màn hình chính”', 'Mở từ màn hình chính', 'Đăng nhập trước để giữ tiến trình.', 'Đã hiểu', 'Mở trang này bằng {browser} trước']
+  'zh-Hant': ['存成 App', '放到主畫面', '用 Safari 按「分享」', '選「加入主畫面」', '按瀏覽器的選單', '選「加到主畫面」', '從主畫面開啟', '先登入帳號，進度才會跟過去。', '知道了', '先用 {browser} 開啟這一頁',
+    '請用 {browser} 開啟', '在這裡玩的進度，不會自動跟到 {browser}。', '按畫面上的「⋯」', '選「在瀏覽器開啟」', '在 {browser} 開始玩', '複製網址', '網址已複製，貼到 {browser} 就能玩。', '先在這裡玩'],
+  en: ['Get the app', 'Put it on your home screen', 'In Safari, tap Share', 'Add to Home Screen', 'Open the browser menu', 'Add to Home screen', 'Open it from there', 'Sign in first so your progress comes along.', 'Got it', 'Open this page in {browser} first',
+    'Open in {browser}', 'Progress made here does not move to {browser} by itself.', 'Tap ⋯ on the screen', 'Choose “Open in browser”', 'Play in {browser}', 'Copy link', 'Link copied. Paste it in {browser}.', 'Play here anyway'],
+  ja: ['アプリにする', 'ホーム画面に追加', 'Safari の「共有」を押す', '「ホーム画面に追加」', 'ブラウザのメニューを開く', '「ホーム画面に追加」', 'ホーム画面から起動', '先にログインすると、進行状況を引き継げます。', 'わかった', 'まず {browser} でこのページを開く',
+    '{browser} で開いてください', 'ここでの進行状況は {browser} に自動では引き継がれません。', '画面の「⋯」を押す', '「ブラウザで開く」を選ぶ', '{browser} で遊ぶ', 'リンクをコピー', 'コピーしました。{browser} に貼り付けてください。', 'このまま遊ぶ'],
+  th: ['ติดตั้งแอป', 'เพิ่มไว้ที่หน้าจอโฮม', 'ใน Safari แตะ “แชร์”', '“เพิ่มไปยังหน้าจอโฮม”', 'เปิดเมนูเบราว์เซอร์', '“เพิ่มลงในหน้าจอหลัก”', 'เปิดจากหน้าจอโฮม', 'เข้าสู่ระบบก่อน ความคืบหน้าจะตามไปด้วย', 'เข้าใจแล้ว', 'เปิดหน้านี้ใน {browser} ก่อน',
+    'เปิดใน {browser}', 'ความคืบหน้าที่เล่นตรงนี้จะไม่ตามไปที่ {browser} เอง', 'แตะ “⋯” บนหน้าจอ', 'เลือก “เปิดในเบราว์เซอร์”', 'เล่นใน {browser}', 'คัดลอกลิงก์', 'คัดลอกแล้ว วางใน {browser} ได้เลย', 'เล่นที่นี่ไปก่อน'],
+  vi: ['Tải App', 'Thêm vào màn hình chính', 'Trong Safari, chạm “Chia sẻ”', '“Thêm vào MH chính”', 'Mở menu trình duyệt', '“Thêm vào màn hình chính”', 'Mở từ màn hình chính', 'Đăng nhập trước để giữ tiến trình.', 'Đã hiểu', 'Mở trang này bằng {browser} trước',
+    'Hãy mở bằng {browser}', 'Tiến trình chơi ở đây sẽ không tự chuyển sang {browser}.', 'Chạm “⋯” trên màn hình', 'Chọn “Mở trong trình duyệt”', 'Chơi trong {browser}', 'Sao chép liên kết', 'Đã sao chép. Dán vào {browser} nhé.', 'Cứ chơi ở đây']
 });
-const mark = body => `<svg viewBox="0 0 24 24" fill="none" stroke="#14141f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${body}</svg>`;
+const mark = body => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14141f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${body}</svg>`;
 const MARKS = Object.freeze({
   app: mark('<rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M12 7v7M9 11.200l3 3 3-3M10.500 18.500h3"/>'),
   share: mark('<path d="M8 9.500H5.500v11h13v-11H16"/><path d="M12 14.500V3M8.500 6.300L12 3l3.500 3.300"/>'),
   menu: mark('<circle cx="12" cy="5" r="1.300" fill="#14141f"/><circle cx="12" cy="12" r="1.300" fill="#14141f"/><circle cx="12" cy="19" r="1.300" fill="#14141f"/>'),
+  dots: mark('<circle cx="5" cy="12" r="1.300" fill="#14141f"/><circle cx="12" cy="12" r="1.300" fill="#14141f"/><circle cx="19" cy="12" r="1.300" fill="#14141f"/>'),
+  out: mark('<path d="M10 5H5v14h14v-5"/><path d="M13 4h7v7M20 4l-9 9"/>'),
   add: mark('<rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>'),
   open: mark('<rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M12 7.500l1.300 2.700 2.900.4-2.100 2 .5 2.900-2.600-1.400-2.600 1.400.5-2.900-2.100-2 2.900-.4z" fill="#ffd23f"/>')
 });
 
 const CHAT_APP_BROWSER = /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|Barcelona|BytedanceWebview|musical_ly/;
+
+const isIos = nav => /iPhone|iPad|iPod/.test(nav?.userAgent ?? '') || (nav?.platform === 'MacIntel' && nav?.maxTouchPoints > 1);
+
+/** The phone's own browser and the way there from a chat app's browser, or null outside one. */
+export function wayOutOfChatApp(view = globalThis.window) {
+  const agent = String(view?.navigator?.userAgent ?? ''), at = view?.location;
+  if (!CHAT_APP_BROWSER.test(agent)) return null;
+  const ios = isIos(view.navigator), browser = ios ? 'Safari' : 'Chrome';
+  // LINE leaves by itself for this parameter; Android hands an intent to Chrome. On an iPhone the other apps only have their own menu.
+  let href = null;
+  if (/\bLine\//.test(agent)) { const url = new URL(at.href); url.searchParams.set('openExternalBrowser', '1'); href = url.href; }
+  else if (!ios) href = `intent:${'//'}${at.host}${at.pathname}${at.search}#Intent;scheme=https;package=com.android.chrome;end`;
+  return Object.freeze({ browser, href });
+}
+
+async function copyAddress(view) {
+  const text = view.location.origin + view.location.pathname;
+  try { await view.navigator.clipboard.writeText(text); return true; } catch { /* an older chat app: the way below */ }
+  const doc = view.document, field = doc.createElement('textarea');
+  field.value = text; field.readOnly = true; field.style.cssText = 'position:fixed;inset:0 auto auto 0;opacity:0';
+  doc.body.append(field); field.select();
+  try { return doc.execCommand('copy') === true; } catch { return false; } finally { field.remove(); }
+}
+
+/**
+ * Asked once, before the first game of a player who opened the page inside Facebook, Instagram, LINE and the like:
+ * what is played there stays in that app's own browser. Resolves true to go on here, false when the player leaves.
+ */
+export async function askForOwnBrowser({ ask, say = () => {}, view = globalThis.window } = {}) {
+  const way = wayOutOfChatApp(view);
+  if (!way) return true;
+  const copy = WEB_APP_INSTALL_COPY[getLocale()] ?? WEB_APP_INSTALL_COPY.en, words = index => copy[index].replace('{browser}', way.browser);
+  let content = null;
+  if (!way.href) {
+    content = view.document.createElement('ol'); content.className = 'cm-install__steps';
+    [[MARKS.dots, 12], [MARKS.out, 13], [MARKS.open, 14]].forEach(([picture, index]) => {
+      const item = view.document.createElement('li'), art = view.document.createElement('span'), line = view.document.createElement('span');
+      art.className = 'cm-install__art'; art.innerHTML = picture; line.textContent = words(index); item.append(art, line); content.append(item);
+    });
+  }
+  const choice = await ask({ title: words(10), message: words(11), content, variant: 'own-browser', focusId: 'leave',
+    actions: [{ id: 'stay', label: words(17) }, { id: 'leave', label: words(way.href ? 14 : 15), tone: 'primary' }] });
+  if (choice !== 'leave') return choice === 'stay';
+  if (way.href) {
+    view.location.assign(way.href);
+    // Not every app follows the link: whoever is still here a moment later gets the address instead.
+    await new Promise(resolve => view.setTimeout(resolve, 1500));
+    if (view.document.visibilityState === 'hidden') return false;
+  }
+  say(await copyAddress(view) ? words(16) : view.location.host);
+  return false;
+}
 
 export function isInstalledWebApp(view = globalThis.window) {
   return view?.navigator?.standalone === true || Boolean(view?.matchMedia?.('(display-mode: standalone)').matches)
@@ -40,7 +100,7 @@ export function isMobileOrInstalledWebApp(view = globalThis.window) {
 export function mountWebAppInstall(title, view = globalThis.window) {
   if (!title || isInstalledWebApp(view)) return () => {};
   const nav = view.navigator;
-  const ios = /iPhone|iPad|iPod/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+  const ios = isIos(nav);
   // A phone always has a way: the browser's own prompt, or the three steps. A computer needs the prompt.
   const android = /Android/i.test(nav.userAgent ?? '');
   const inApp = CHAT_APP_BROWSER.test(nav.userAgent ?? '');

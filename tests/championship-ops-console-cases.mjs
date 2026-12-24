@@ -172,3 +172,18 @@ test("an empty stage table says why: no data, the missing database part, or the 
   assert.equal(stageTableNotice({ ok: false, status: 401 }, null), "查詢失敗：HTTP 401");
   assert.equal(stageTableNotice(null, null), "查詢失敗：無法連線");
 });
+
+test("Supabase migration 011 only adds a total to 002's two intake functions, and players cannot read it", () => {
+  const read = name => fs.readFileSync(`supabase/migrations/${name}.sql`, "utf8").replace(/\r\n/g, "\n");
+  const before = read("002_playtest_telemetry_ops"), sql = read("011_intake_hourly_caps");
+  const text = (source, name) => source.slice(source.indexOf(`create or replace function public.${name}(`)).split("$$;")[0];
+  for (const [name, kind, answer] of [["ingest_playtest_events", "events", "'reason', 'TOO_MANY'"], ["submit_playtest_feedback", "feedback", "'RATE_LIMITED'"]]) {
+    const added = new RegExp(`  -- Everybody together \\(011\\)[^]*?if public\\.playtest_intake_full\\('${kind}'\\) then\\n[^]*?  end if;\\n\\n`), now = text(sql, name);
+    assert.ok(added.exec(now)?.[0].includes(answer), name);
+    assert.equal(now.replace(added, ""), text(before, name), `${name} is 002's otherwise`);
+  }
+  // A full batch is answered like a stored one: the game drops it instead of sending it again and again.
+  assert.match(sql, /'ok', true, 'inserted', 0, 'skipped', jsonb_array_length\(p_events\), 'reason', 'TOO_MANY'/);
+  assert.match(sql, /revoke all on function public\.playtest_intake_full\(text\) from public, anon, authenticated;/);
+  assert.doesNotMatch(sql, /\b(drop|delete|truncate|alter table)\b/i);
+});

@@ -9,7 +9,7 @@
 import { analyticsTaipeiDay } from "./playerAnalyticsCore.js";
 
 export const ANALYTICS_CONSENT_VERSION = 1;
-// Privacy policy version the choice was made under; bumping asks again.
+// Privacy policy version whose analytics part the choice was made under; bumping asks again. Later policy versions that leave that part alone do not.
 export const ANALYTICS_POLICY_VERSION = "2026-12-p03";
 const POLICY_RE = /^\d{4}-\d{2}(?:-[a-z0-9]{1,12})?$/;
 const DECISIONS = new Set(["granted", "denied"]);

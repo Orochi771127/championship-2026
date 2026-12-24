@@ -13,7 +13,7 @@
 // The revision counts only for the same account, the same save (flags.saveId)
 // and a save that did not go backwards; anything else is the player's choice.
 
-import { resolveOnlineServiceConfig, ONLINE_OAUTH_PROVIDERS } from "./onlineServiceConfig.js";
+import { resolveOnlineServiceConfig, ONLINE_OAUTH_PROVIDERS, ONLINE_RUNTIME_CONFIG_KEY } from "./onlineServiceConfig.js";
 import { createLocalSimulationAdapter, LOCAL_SIMULATION_MODE } from "./localSimulationMode.js";
 import { buildCloudSaveEnvelope, confirmsSync, sha256Hex, summarizeSaveText } from "./cloudSaveEnvelope.js";
 import { chooseAccountSave, sentFromHere, withSentHash } from "./accountSaveFollow.js";
@@ -28,6 +28,9 @@ export const CLOUD_BASELINE_ENTRY = "championship-cloud-baseline";
 export const BIND_REWARD_PENDING_ENTRY = "championship-bind-reward-pending";
 export const LINK_ATTEMPT_ENTRY = "championship-link-attempt";
 const LINK_ATTEMPT_MS = 15 * 60 * 1000;
+export const GUEST_BACKUP_OFF_ENTRY = "championship-guest-backup-off";
+// This computer, the home network and the test site hold test copies of the game: their games never fill the live project with guests.
+const TEST_HOST = /^(localhost|127\.|\[|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|test\.)|\.local(host)?$|^[^.]+$/;
 const BIND_REWARD_FINAL_REFUSALS = new Set(["BIND_REWARD_ALREADY_CLAIMED", "ACCOUNT_NOT_LINKED", "SAVE_REF_REQUIRED"]);
 
 export const CLOUD_SYNC_STATES = Object.freeze(["LOCAL_ONLY", "SYNCING", "SYNCED", "OFFLINE", "FAILED", "CHOICE"]);
@@ -70,6 +73,17 @@ export function createChampionshipCloudService({
   const onOffline = () => emit({ online: false, syncState: state.lastSync ? "OFFLINE" : "LOCAL_ONLY" });
   win?.addEventListener?.("online", onOnline); win?.addEventListener?.("offline", onOffline);
 
+  // Guests are backed up by themselves on the game's own sites; a driven browser or a test copy only with a project of its own.
+  const ownProject = win?.[ONLINE_RUNTIME_CONFIG_KEY];
+  const guestSite = Boolean(ownProject?.url ?? ownProject?.supabaseUrl) || (win?.navigator?.webdriver !== true && !TEST_HOST.test(win?.location?.hostname ?? ""));
+  /** Whom the background backup works for on this device: "linked", "guest", or null for nobody. */
+  function backsUp() {
+    if (!config.configured) return null;
+    if (state.account?.linked === true) return "linked";
+    // Without a kept session every page would become one more guest. Who signed out or deleted their data gets nothing new until they go online themselves.
+    return sessionStorage && guestSite && !readEntry(GUEST_BACKUP_OFF_ENTRY) ? "guest" : null;
+  }
+
   const unreachable = () => Object.assign(new Error("NETWORK"), { reason: "NETWORK" });
   async function adapter() {
     if (!config.configured) return local;
@@ -102,6 +116,7 @@ export function createChampionshipCloudService({
   /** Adopts an answered identity; a cloud one is remembered for this device, with the cloud revision its save descends from. */
   function adoptIdentity(identity, extra = {}) {
     if (!identity || identity.simulated === true || !config.configured) { emit({ identity, ...extra }); return; }
+    if (readEntry(GUEST_BACKUP_OFF_ENTRY)) writeEntry(GUEST_BACKUP_OFF_ENTRY, null);
     const before = state.account, same = before?.userId === identity.userId;
     // The logins of a linked account are kept, so a device whose session ended can still say which account it was.
     const providers = Object.freeze(identity.isAnonymous === false ? ONLINE_OAUTH_PROVIDERS.filter(id => identity.providers?.includes(id)) : []);
@@ -126,9 +141,9 @@ export function createChampionshipCloudService({
     if (Number.isInteger(baseline.gameRevision) && envelope.gameRevision < baseline.gameRevision) return null;
     return baseline;
   }
-  /** The stored baseline when the linked account's cloud copy is an earlier state of this very save, else null. */
+  /** The stored baseline when this account's cloud copy is an earlier state of this very save, else null. */
   function matchedBaseline(saveText) {
-    const baseline = state.account?.linked === true ? readEntry(CLOUD_BASELINE_ENTRY) : null, saveId = baseline ? saveIdOfText(saveText) : null;
+    const baseline = state.account?.userId ? readEntry(CLOUD_BASELINE_ENTRY) : null, saveId = baseline ? saveIdOfText(saveText) : null;
     return baseline?.serverRevision > 0 && baseline.userId === state.account.userId && saveId && baseline.saveId === saveId ? baseline : null;
   }
   /** True when this account was sent this very save and no answer ever confirmed it. */
@@ -144,8 +159,10 @@ export function createChampionshipCloudService({
   // FRIENDS_20261219: a page with no game open (no tamer name yet) says nothing about rank or ace, so the card the
   // server holds keeps them; it used to be written back as the lowest rank on every cold start.
   const cardArgs = () => { const tamerName = hooks.tamerName?.() ?? ""; return { tamerName, rankTitle: tamerName ? hooks.rankTitle?.() ?? "" : "", acePartner: tamerName ? hooks.acePartner?.() ?? null : null }; };
-  let sentCard = null;
-  async function ensureIdentity() {
+  let sentCard = null, signing = Promise.resolve();
+  /** One at a time: a key pressed while the background backup signs in must find that guest, not make a second one. */
+  function ensureIdentity() { const run = signing.then(signIn, signIn); signing = run.catch(() => {}); return run; }
+  async function signIn() {
     const a = await adapter(), card = cardArgs();
     const identity = await a.ensureIdentity({ allowGuest: state.account?.linked !== true, preferredCode: hooks.preferredCode?.() ?? null, ...card });
     sentCard = JSON.stringify(card);
@@ -157,6 +174,7 @@ export function createChampionshipCloudService({
     writeEntry(CLOUD_ACCOUNT_ENTRY, null); writeEntry(CLOUD_BASELINE_ENTRY, null);
     emit({ identity: null, account: null, syncState: "LOCAL_ONLY", lastSync: null, conflict: null });
   }
+  const restGuestBackup = () => writeEntry(GUEST_BACKUP_OFF_ENTRY, { at: Date.now() });
   async function identityFor() {
     await adapter();
     return state.identity ?? ensureIdentity();
@@ -170,13 +188,15 @@ export function createChampionshipCloudService({
   // One upload at a time: two with the same baseline would make the second look like another device.
   let uploads = Promise.resolve();
   const queued = task => { const run = uploads.then(task, task); uploads = run.catch(() => {}); return run; };
-  async function uploadSave(saveText, { force = false } = {}) {
+  /** `ownCopy`: this device alone writes that cloud copy (a guest's), so a save that does not descend from it, a new game, takes its place. */
+  async function uploadSave(saveText, { force = false, ownCopy = false } = {}) {
     const a = await adapter();
     await identityFor();
     emit({ syncState: "SYNCING" });
     let envelope;
     try { envelope = await buildCloudSaveEnvelope(saveText); } catch (error) { emit({ syncState: "FAILED" }); return Object.freeze({ ok: false, reason: error?.message ?? "ENVELOPE_FAILED" }); }
     const saveId = saveIdOfText(saveText), baseline = baselineFor(envelope, saveId), about = { saveId, gameRevision: envelope.gameRevision };
+    if (ownCopy && !baseline) force = true;
     // Noted before sending: a page closed mid-upload must recognise its own copy next time, not call it another device's.
     // An upload the server can only refuse (a known cloud copy this save does not descend from) changes no note.
     const userId = state.identity?.userId ?? null;
@@ -195,9 +215,37 @@ export function createChampionshipCloudService({
     adoptSync(result, about);
     return result;
   }
+  /**
+   * Asked in the queue, right before an automatic upload: is this still the player it was meant for? A sign-out, a
+   * deletion or a sign-in may have come first, and another tab may have changed the login both tabs share.
+   */
+  async function samePlayer(kind, who) {
+    if (backsUp() !== kind || (state.account?.userId ?? null) !== who) return false;
+    const identity = await identityFor(), kept = await (await adapter()).sessionUser();
+    if (kept && kept.userId === identity?.userId && kept.isAnonymous === (kind === "guest")) return true;
+    emit({ identity: null });
+    return false;
+  }
+  /**
+   * The automatic backup of a guest (Owner 2026-12-25). The guest pass is issued here, with its first copy. It lives on
+   * this device alone, so the save played here is the one to keep. Only a copy that support put back is newer than what
+   * this device knows: that one is answered CONFLICT, and the player chooses. A real account is never touched here.
+   */
+  async function backUpGuest(saveText) {
+    if (!state.online) return Object.freeze({ ok: false, reason: "NETWORK" });
+    if (!saveText || !saveIdOfText(saveText)) return Object.freeze({ ok: false, reason: "NOT_MATCHED" });
+    if (state.syncState === "CHOICE") return Object.freeze({ ok: false, reason: "CHOICE_OPEN" });
+    const who = state.account?.userId ?? null, baseline = matchedBaseline(saveText);
+    if (baseline && await sha256Hex(saveText) === baseline.contentSha256) {
+      if (state.syncState === "LOCAL_ONLY") emit({ syncState: "SYNCED", lastSync: Object.freeze({ serverRevision: baseline.serverRevision, contentSha256: baseline.contentSha256, at: baseline.at, simulated: false }) });
+      return Object.freeze({ ok: true, unchanged: true });
+    }
+    return queued(async () => await samePlayer("guest", who) ? uploadSave(saveText, { ownCopy: true }) : Object.freeze({ ok: false, reason: "NOT_MATCHED" }));
+  }
 
   return Object.freeze({
     get state() { return state; },
+    backsUp,
     subscribe(fn) { listeners.add(fn); fn(state); return () => listeners.delete(fn); },
     adapter,
     /** The licence badge and the panels read this: never throws. */
@@ -271,7 +319,7 @@ export function createChampionshipCloudService({
     async refreshIdentity() { emit({ identity: null }); return ensureIdentity(); },
     async signInWithEmailOtp(email) { const a = await adapter(); return a.signInWithEmailOtp(email); },
     async verifyLoginOtp(email, token) { const a = await adapter(); const out = await a.verifyLoginOtp(email, token); if (out?.ok && out.identity) adoptIdentity(out.identity, { conflict: null, syncState: "LOCAL_ONLY" }); return out; },
-    async signOut() { const a = await adapter(); const out = await a.signOut(); if (out?.ok !== false) forgetAccount(); return out; },
+    async signOut() { const a = await adapter(); const out = await a.signOut(); if (out?.ok !== false) { forgetAccount(); restGuestBackup(); } return out; },
     /** True once, when this device itself left to link that provider a moment ago. A link that only arrived says nothing. */
     takeLinkAttempt(provider) {
       const note = readEntry(LINK_ATTEMPT_ENTRY); writeEntry(LINK_ATTEMPT_ENTRY, null);
@@ -294,19 +342,24 @@ export function createChampionshipCloudService({
     backupNow(saveText, { force = false } = {}) { return queued(() => uploadSave(saveText, { force })); },
     /**
      * The automatic backup of a linked account (Owner 2026-12-16). It only ever moves forward the cloud copy this
-     * save already descends from: a guest, a save the player has not matched with the cloud yet (a new game, an
-     * older file) or an open choice is left alone, and nobody is signed in for it.
+     * save already descends from: a save the player has not matched with the cloud yet (a new game, an older file)
+     * or an open choice is left alone. A guest's goes its own way (backUpGuest).
      */
     async backupInBackground(saveText) {
-      if (!config.configured || state.account?.linked !== true) return Object.freeze({ ok: false, reason: "NOT_LINKED" });
+      const kind = backsUp();
+      if (!kind) return Object.freeze({ ok: false, reason: "NOT_LINKED" });
+      if (kind === "guest") {
+        try { return await backUpGuest(saveText); }
+        catch (error) { emit({ syncState: state.online ? "FAILED" : "OFFLINE" }); return Object.freeze({ ok: false, reason: error?.reason ?? "NETWORK" }); }
+      }
       if (!state.online) return Object.freeze({ ok: false, reason: "NETWORK" });
       if (state.syncState === "CHOICE") return Object.freeze({ ok: false, reason: "CHOICE_OPEN" });
-      const baseline = matchedBaseline(saveText);
+      const who = state.account.userId, baseline = matchedBaseline(saveText);
       // A first upload of this save that never arrived is tried again. It is sent without a known revision, so
       // the server takes it only while the account still has no copy; otherwise it answers CONFLICT and the player chooses.
       if (!baseline && !unconfirmedFirstUpload(saveText)) return Object.freeze({ ok: false, reason: "NOT_MATCHED" });
       if (baseline && await sha256Hex(saveText) === baseline.contentSha256) return Object.freeze({ ok: true, unchanged: true });
-      try { return await this.backupNow(saveText); }
+      try { return await queued(async () => await samePlayer("linked", who) ? uploadSave(saveText) : Object.freeze({ ok: false, reason: "NOT_MATCHED" })); }
       catch (error) { emit({ syncState: state.online ? "FAILED" : "OFFLINE" }); return Object.freeze({ ok: false, reason: error?.reason ?? "NETWORK" }); }
     },
     /**
@@ -393,7 +446,8 @@ export function createChampionshipCloudService({
     /** The record of an online 3v3: goes out under the session there is, and never makes a guest for it. */
     async logArenaMatch(report) { if (!config.configured) return Object.freeze({ ok: false, reason: "CLOUD_NOT_CONFIGURED" }); const a = await adapter(); return a.logArenaMatch(report); },
     async roomAdapter() { const a = await adapter(); await identityFor(); return a; },
-    async deleteMyData() { const a = await adapter(); const out = await a.deleteMyData(); if (out?.ok !== false) forgetAccount(); return out; },
+    /** After a backup that is on its way, so that copy cannot arrive behind the deletion. */
+    async deleteMyData() { return queued(async () => { const a = await adapter(); const out = await a.deleteMyData(); if (out?.ok !== false) { forgetAccount(); restGuestBackup(); } return out; }); },
     /** Paid goods: the card form for one product, or { ok:false, reason }. Never signs a guest in. */
     async startCheckout(product) { const a = await adapter(); return a.startCheckout(product); },
     /** Paid orders of the account signed in now ([] for none or a guest). Throws { reason } when offline. */
