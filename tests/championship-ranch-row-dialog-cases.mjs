@@ -36,3 +36,11 @@ test('100-cell dialog permits all eight expansion rows and rejects row11',async(
  for(let row=2;row<10;row++){const pending=h.prompt.open(row);assert.ok(h.options.title.includes(String(row+1)));h.resolve('buy');await pending;}
  await h.prompt.open(10);assert.equal(h.dialogs,8);assert.equal(h.calls,8);assert.equal(h.wallet.diamonds,12000);assert.equal(h.frame.cageEdit.slots.filter(s=>s.unlocked).length,100);
 });
+
+// Owner 2026-12-24: a step widens the ranch by 8 G; the hunt memory card is sold in the Shop only.
+test('the dialog names the ranch room a step adds and never the hunt memory card, in every language',async()=>{
+ const ranch={'zh-Hant':/牧場容量 \+8 G/,'zh-Hans':/牧场容量 \+8 G/,en:/\+8 G of ranch capacity/,ja:/牧場の容量 \+8 G/,th:/ความจุฟาร์ม \+8 G/,vi:/sức chứa trang trại \+8 G/};
+ try{for(const locale of LOCALES){setLocale(locale);const h=harness();h.frame.cageEdit.land={capacity:20,cap:100,price:200};const p=h.prompt.open(2);
+  assert.ok(ranch[locale],locale);assert.match(h.options.message,ranch[locale],locale);
+  assert.doesNotMatch(h.options.message,/記憶卡|记忆卡|memory card|メモリーカード|การ์ดความจำ|thẻ nhớ/i,locale);h.resolve('cancel');await p;}}finally{setLocale('zh-Hant');}
+});

@@ -1675,12 +1675,8 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
   background: transparent;
   color: var(--c-text-2);
   font: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
 }
 .cm-status-bar__diamond-text { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; }
-.cm-status-bar__diamond:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
-@media (hover: hover) { .cm-status-bar__diamond:hover { background: var(--c-surface-2); color: var(--c-text-1); } }
 .cm-status-bar__extras { flex-wrap: wrap; max-width: 100%; }
 @media (max-width: 420px) {
   .cm-status-bar[data-screen="RAISING_HOME"] .cm-status-bar__extras { flex-basis: 100%; margin-inline-start: 0; }
@@ -1711,7 +1707,6 @@ img.cm-star[data-on="false"] { filter: brightness(1.9) saturate(0.6); opacity: 0
   .cm-status-bar[data-screen="RAISING_HOME"] .cm-status-bar__currency-icon { flex-basis: 20px; width: 20px; height: 20px; }
   .cm-status-bar[data-screen="RAISING_HOME"] :is(.cm-status-bar__bits-value, .cm-status-bar__diamond-text, .cm-status-bar__save-text) { display: none; }
   .cm-status-bar[data-screen="RAISING_HOME"] .cm-status-bar__compact-value { display: inline; white-space: nowrap; font-size: calc(14px * var(--text-scale)); line-height: 1.25; }
-  .cm-status-bar[data-screen="RAISING_HOME"] .cm-status-bar__diamond[data-test-wallet="false"] .cm-status-bar__compact-value::before { content: "—"; }
   .cm-status-bar[data-screen="RAISING_HOME"] .cm-status-bar__save-slot { display: inline-flex; flex: 0 0 var(--cm-touch); width: var(--cm-touch); min-height: var(--cm-touch); align-items: center; justify-content: center; }
   .cm-status-bar[data-screen="RAISING_HOME"] .cm-status-bar__save { min-width: var(--cm-touch); height: var(--cm-touch); justify-content: center; padding: 0; }
   .cm-status-bar[data-screen="RAISING_HOME"] .cm-status-bar__save::after { inset: min(0px, calc(50% - 22px)); }
@@ -1911,8 +1906,9 @@ body[data-day-period="NIGHT"] .int-rh2-field-host::after { background-color: rgb
 .cm-cocoon-key[data-crack="3"] .cm-cocoon-key__pips i { background: var(--bloodline, #ffd34d); box-shadow: 0 0 10px var(--bloodline, #ffd34d); }
 @keyframes cm-cocoon-key-pulse { from { filter: brightness(1); } to { filter: brightness(1.28); } }
 .cm-cocoon-flash { position: fixed; inset: 0; z-index: 62; pointer-events: none; animation: cm-cocoon-flash .72s linear both; }
-@keyframes cm-cocoon-flash { 0% { background: #fff; opacity: 1; } 17% { background: #fff; opacity: 1; } 18% { background: #000; opacity: .92; }
-  36% { background: #000; opacity: .92; } 37% { background: #fff; opacity: .95; } 54% { background: #fff; opacity: .8; } 100% { background: #fff; opacity: 0; } }
+/* --flash-peak is the player's 閃光強度: 1, or 0.35 when softer. */
+@keyframes cm-cocoon-flash { 0% { background: #fff; opacity: var(--flash-peak, 1); } 17% { background: #fff; opacity: var(--flash-peak, 1); } 18% { background: #000; opacity: calc(.92 * var(--flash-peak, 1)); }
+  36% { background: #000; opacity: calc(.92 * var(--flash-peak, 1)); } 37% { background: #fff; opacity: calc(.95 * var(--flash-peak, 1)); } 54% { background: #fff; opacity: calc(.8 * var(--flash-peak, 1)); } 100% { background: #fff; opacity: 0; } }
 .cm-awakening-card { background: linear-gradient(170deg, #59606e 0%, #2a2f3a 22%, #4b5260 48%, #1d212a 74%, #3a404c 100%);
   border-width: 3px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -2px 0 rgba(0, 0, 0, .5), 0 0 0 4px rgba(0, 0, 0, .25), 0 0 26px var(--bloodline, #ffb52e); }
 .cm-awakening-card__title { text-shadow: 0 1px 0 rgba(0, 0, 0, .6), 0 0 8px var(--bloodline, #ffd34d); }

@@ -18,7 +18,7 @@
     "royalCages": "SSR 全自動皇家牧場 (ranch 25) and UR 全自動星際動物園 (zoo 24): both cores built in, sleep recovers 30% faster, +3 beast points per training, gold frame on the board and a ranch badge",
     "gacha": "premium machine: automation takes the top 15% of each SR/SSR/UR category roll (cores 2.1% each, royal ranch 1.5%, stellar zoo 0.3%); R tiers, the ten-pull guarantee and the Bits machine are unchanged",
     "furnace": "directed recipes: cores 5 chips + 2 shards, royal ranch 5 + 6, stellar zoo 5 + 10; locked chips and the 星核 (supernova) family never go in",
-    "land": "20 cells to 100, +10 per 1,000 diamonds, saved at once; each step lifts the hunt memory card by 8 G",
+    "land": "20 cells to 100, +10 per 1,000 diamonds, saved at once; each step widens the ranch's own capacity by 8 G (Owner 2026-12-24: no longer the hunt memory card, whose sizes the Shop sells)",
     "rewards": "story chapter first clear 300 (paid with the chapter); tamer rank 1-3: 300, 4-6: 400, 7-9: 500; encyclopedia 10/25/50/100: 200/300/400/500, claimed in the gachapon's rewards box; ledger keys dia:* in progression.cyberGacha.claimed",
     "founderBox": "fixed: 1,000 diamonds, one feed core, one clean core, five tickets, the founder gold brag frame; free once in the playtest after the first tournament medal"
   },

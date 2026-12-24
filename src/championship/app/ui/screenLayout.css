@@ -2031,7 +2031,7 @@ body[data-hunt-wide] .cm-vs2-field__viewport[data-tool="ROPE"]::after { inset: 8
   background: radial-gradient(circle at 50% 41%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 243, 191, 0.8) 16%, rgba(185, 140, 255, 0.4) 36%, transparent 62%);
   animation: cm-breach-flash 900ms ease-out forwards;
 }
-@keyframes cm-breach-flash { 0%, 22% { opacity: 0; transform: scale(0.4); } 32% { opacity: 1; transform: scale(1); } 55% { opacity: 0.45; transform: scale(1.7); } 100% { opacity: 0; transform: scale(2.6); } }
+@keyframes cm-breach-flash { 0%, 22% { opacity: 0; transform: scale(0.4); } 32% { opacity: var(--flash-peak, 1); transform: scale(1); } 55% { opacity: calc(0.45 * var(--flash-peak, 1)); transform: scale(1.7); } 100% { opacity: 0; transform: scale(2.6); } }
 .cm-vs2-field:has(.cm-vs2-field__viewport[data-entering="true"])::after {
   content: "";
   position: absolute;

@@ -203,6 +203,7 @@ import {
 import { createAnalyticsDebugSink, createPlayerAnalyticsBridge } from './playerAnalyticsBridge.js';
 import { promptAnalyticsConsent, renderAnalyticsSettings } from './playerAnalyticsConsentUi.js';
 import { openSupportDialog } from './supportDialog.js';
+import { GAME_VERSION_LABEL } from '../gameVersion.js';
 import { createNewsPanel } from './newsPanel.js';
 import { newsText } from '../text/newsText.js';
 import { markNewsKey } from './ui/newsGlyphs.js';
@@ -891,6 +892,8 @@ if (analyticsConfig.configured && analyticsTraffic === 'internal' && analyticsIn
   analyticsConsent.markInternalDevice();
 }
 
+/** The built file this page runs, as in pages-build.json; nothing in a source checkout. */
+function bundleName(){return document.querySelector('script[type="module"][src]')?.getAttribute('src')?.match(/main-[A-Z0-9]+\.js/)?.[0];}
 // Bounded local technical evidence survives a new document. It never reads the
 // save, captures player text, uploads data or controls recovery/navigation.
 const recoveryDiagnostics=createRuntimeRecoveryDiagnostics({
@@ -898,7 +901,7 @@ const recoveryDiagnostics=createRuntimeRecoveryDiagnostics({
   onRecord:row=>analyticsBridge?.observeDiagnostic(row),
   getScreen:()=>root.hidden?'TITLE':app?.getScreen()??'TITLE',
   getRenderer:canvas=>canvas===pixiStage?.app.canvas?'PIXI':'OTHER',
-  build:document.querySelector('script[type="module"][src]')?.getAttribute('src')?.match(/main-[A-Z0-9]+\.js/)?.[0]
+  build:bundleName()
 });
 onPixiAssetSettled(({url,ok})=>{if(!ok)recoveryDiagnostics.record('ASSET_FAILED',{url});});
 
@@ -4177,8 +4180,9 @@ function refreshStatusBar() {
     reading.time = display.time;
     // Product readouts on the same bar (2026-09-29): bits held, today's title
     // matches (the same capped list the Battle menu shows), the save state.
-    reading.bits = app.getShopFrame()?.bits ?? null;
-    reading.testDiamonds = FRIENDS_PLAYTEST_POLICY.enabled ? app.getCageEditFrame()?.testDiamonds ?? null : null;
+    const shop = app.getShopFrame();
+    reading.bits = shop?.bits ?? null;
+    reading.testDiamonds = shop?.testDiamonds ?? 0;
     reading.todayMatches = Math.min(app.getAvailableBattleRecordIndices().length, BATTLE_MATCH_LIST_CAP);
     const status = app.savePort?.getStatus?.() ?? null;
     reading.save = status ? { ...status, autosavePending: (autosave?.inspect().pending.length ?? 0) > 0 } : null;
@@ -4897,7 +4901,7 @@ function openSupport() {
   return openSupportDialog({ facts: () => {
     let tamerCode = null;
     try { tamerCode = onlineService().state.account?.tamerCode ?? localTamerCode(); } catch { /* sent without one */ }
-    return { tamerCode: String(tamerCode ?? ''), version: analyticsBridge?.sessionContext?.().appVersion ?? 'source', locale: settings.store.get().locale, device: String(navigator.userAgent ?? '').slice(0, 200) };
+    return { tamerCode: String(tamerCode ?? ''), version: `${GAME_VERSION_LABEL} ${bundleName() ?? 'source'}`, locale: settings.store.get().locale, device: String(navigator.userAgent ?? '').slice(0, 200) };
   } });
 }
 /** 官方公告: its key is on the title and in the menu; a new one opens by itself once, after 進入遊戲. */
@@ -5893,7 +5897,7 @@ function startPlayerAnalytics() {
     if (transports.length > 0) analyticsTransport = createCompositeAnalyticsTransport(transports);
   }
   if (!analyticsDebug && !analyticsTransport) return;
-  const buildId = document.querySelector('script[type="module"][src]')?.getAttribute('src')?.match(/main-[A-Z0-9]+\.js/)?.[0] ?? 'source';
+  const buildId = bundleName() ?? 'source';
   try {
     analyticsBridge = createPlayerAnalyticsBridge({
       app,
