@@ -82,12 +82,15 @@ test("one moment is one sound: repeats too close stay quiet, and never wake the 
   assert.equal(fight.answer({ type: "ROUND_WON" }), false, "not one of these sounds");
 });
 
-test("a body thrown against the wall is one sound, the wall's", () => {
+test("a body thrown against the wall is one sound, the wall's; so are a landing partner and a reaction of the ground", () => {
   const { fight, take } = rig(), old = [], audio = { fight, moves: null, playImpact: (options) => { old.push(options); return true; } };
-  for (const event of [{ type: "PLAYER_HIT", source: "SLAM" }, { type: "RIVAL_HIT", cause: "SLAM" }]) assert.equal(playRelayImpact(audio, event, { guarded: false, amount: 14 }), null);
+  for (const event of [{ type: "PLAYER_HIT", source: "SLAM" }, { type: "RIVAL_HIT", cause: "SLAM" }, { type: "PLAYER_HIT", source: "TAG_BURST", contact: { moveId: null } }, { type: "RIVAL_HIT", cause: "SURFACE_REACT" }]) assert.equal(playRelayImpact(audio, event, { guarded: false, amount: 14 }), null);
   assert.deepEqual(old, [], "the receipt adds no older thud");
   fight.answer({ type: "WALL_SLAM", target: "player" });
   assert.deepEqual(take(), ["wallslam"]);
+  assert.equal(fightSoundOf({ type: "RELAY_TAG_BURST" }), "landin");
+  assert.equal(playRelayImpact(audio, { type: "PLAYER_HIT", source: "SLAM" }, { guarded: true, amount: 5 }), null);
+  assert.deepEqual(take(), ["block"], "a guard keeps its own answer");
   // Damage that nothing else speaks for keeps the engine's voice, and so does every mode without these sounds.
   playRelayImpact(audio, { type: "RIVAL_HIT", cause: "WATER" }, { guarded: false, amount: 12 });
   playRelayImpact({ ...audio, fight: null }, { type: "RIVAL_HIT", cause: "SLAM" }, { guarded: false, amount: 14 });
