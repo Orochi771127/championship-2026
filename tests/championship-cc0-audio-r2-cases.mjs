@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { createHash } from "node:crypto";
-import { FIRST_PRESS_KEYS, UI_PREWARM_KEYS,
+import { FIRST_PRESS_KEYS, TITLE_PAGE_KEYS, UI_PREWARM_KEYS,
   GAME_SFX_LOAD_CONCURRENCY,
   GAME_SFX_R3_TAKES,
   GAME_SFX_SAMPLE_PATHS,
@@ -746,36 +746,84 @@ test("the press that unlocks the page's sound is heard once it runs, a slow unlo
   }
 });
 
-test("the files of the first press come before there is a context, and that press only decodes them", async () => {
-  const asked = [], fetchImpl = async (url, init) => { asked.push([url.split("/").at(-1), init?.priority ?? "auto"]); return { ok: !url.includes("back"), arrayBuffer: async () => new ArrayBuffer(8) }; };
-  const bank = createGameSfxSampleBank({ fetchImpl: () => fetchImpl, baseUrl: () => "https://example.test/", concurrency: 2 });
-  await bank.fetchAhead("ui", FIRST_PRESS_KEYS);
-  assert.deepEqual(asked.map(([file]) => file), FIRST_PRESS_KEYS.map(key => `${key}_a.mp3`));
-  assert.ok(asked.every(([, priority]) => priority === "low"), "the title's pictures come first");
+const aheadBank = (fetchImpl, options) => createGameSfxSampleBank({ fetchImpl: () => fetchImpl, baseUrl: () => "https://example.test/", concurrency: 2, ...options });
+const fileOf = url => url.split("/").at(-1);
+/** A page whose decoder empties the bytes it is given, as browsers do. */
+const strictPage = () => { const mock = makeMockAudioContext(); mock.context.decodeAudioData = async bytes => { assert.equal(bytes.byteLength, 8); structuredClone(bytes, { transfer: [bytes] }); return { numberOfChannels: 1, duration: 0.5 }; }; return mock; };
+
+test("files fetched before there is a context are only decoded at the press; a lost or emptied one is fetched again", async () => {
+  const asked = [], keys = [...FIRST_PRESS_KEYS, ...TITLE_PAGE_KEYS];
+  const bank = aheadBank(async (url, init) => { asked.push([fileOf(url), init?.priority ?? "auto"]); return { ok: !url.includes("back"), arrayBuffer: async () => new ArrayBuffer(8) }; });
+  await bank.fetchAhead("ui", keys);
+  assert.deepEqual(asked, keys.map(key => [`${key}_a.mp3`, "low"]));
   asked.length = 0;
-  await bank.fetchAhead("ui", FIRST_PRESS_KEYS);
+  await bank.fetchAhead("ui", keys);
   assert.deepEqual(asked, [], "once is enough");
-  const page = () => { const mock = makeMockAudioContext(); mock.context.decodeAudioData = async bytes => { assert.equal(bytes.byteLength, 8); structuredClone(bytes, { transfer: [bytes] }); return { numberOfChannels: 1, duration: 0.5 }; }; return mock; };
-  const first = page(), second = page();
+  const first = strictPage(), second = strictPage();
   await Promise.all([bank.primeSample("ui", "tap", first.output), bank.primeSample("ui", "tap", second.output), bank.primeSample("ui", "back", first.output)]);
   assert.equal(bank.isReady(first.context, "ui", "tap") && bank.isReady(second.context, "ui", "tap"), true);
-  assert.deepEqual(asked.map(([file]) => file).sort(), ["back_a.mp3", "tap_a.mp3"], "a lost file is asked for again, and what one context emptied is fetched for the other");
+  assert.deepEqual(asked.map(([file]) => file).sort(), ["back_a.mp3", "tap_a.mp3"]);
   assert.equal(bank.isReady(first.context, "ui", "back"), false);
 });
 
 test("a press while the files are still coming waits for its own file, not for a free place", async () => {
-  const gates = new Map(), fetchImpl = url => new Promise(done => gates.set(url.split("/").at(-1), () => done({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) })));
-  const bank = createGameSfxSampleBank({ fetchImpl: () => fetchImpl, baseUrl: () => "https://example.test/", concurrency: 2 }), { context, output } = makeMockAudioContext();
-  context.decodeAudioData = async () => ({ numberOfChannels: 1, duration: 0.5 });
+  const gates = new Map(), bank = aheadBank(url => new Promise(done => gates.set(fileOf(url), () => done({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }))));
+  const { context, output } = strictPage(), turn = () => new Promise(done => setTimeout(done, 0));
   void bank.fetchAhead("ui", ["tap", "hover", "toggle", "open"]);
-  await new Promise(done => setTimeout(done, 0));
+  await turn();
   const all = ["open", "toggle", "hover", "tap"].map(key => bank.primeSample("ui", key, output));
   gates.get("tap_a.mp3")();
   await all[3];
   assert.equal(bank.isReady(context, "ui", "tap"), true, "three others are still on their way");
-  for (const file of ["hover_a.mp3", "toggle_a.mp3", "open_a.mp3"]) { while (!gates.has(file)) await new Promise(done => setTimeout(done, 0)); gates.get(file)(); }
+  for (const file of ["hover_a.mp3", "toggle_a.mp3", "open_a.mp3"]) { while (!gates.has(file)) await turn(); gates.get(file)(); }
   await Promise.all(all);
   assert.equal(bank.getStats().active + bank.getStats().queued, 0);
+});
+
+test("files that hang or fail ahead of the press give their places back, and never more than the limit come at once", async () => {
+  for (const hang of [true, false]) {
+    let pressed = false, running = 0, most = 0, aborted = 0;
+    const bank = aheadBank(async (url, init) => {
+      if (!pressed) { if (!hang) throw new TypeError("offline"); return new Promise((_, lost) => init.signal.addEventListener("abort", () => { aborted += 1; lost(init.signal.reason); })); }
+      most = Math.max(most, running += 1); await new Promise(done => setTimeout(done, 1)); running -= 1;
+      return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) };
+    }, { aheadTimeoutMs: 20 });
+    const { context, output } = strictPage(), coming = bank.fetchAhead("ui", FIRST_PRESS_KEYS);
+    await new Promise(done => setTimeout(done, 0));
+    pressed = true;
+    await Promise.all([bank.primeGroup("ui", output, { keys: UI_PREWARM_KEYS }), coming]);
+    assert.deepEqual(UI_PREWARM_KEYS.filter(key => !bank.isReady(context, "ui", key)), [], hang ? "hung" : "offline");
+    assert.deepEqual([most, aborted], [2, hang ? 2 : 0]);
+  }
+});
+
+test("the page asks for the entering key's files at once, for the rest behind its pictures, and never for a sound device", () => {
+  const page = (readyState) => {
+    const asked = [], on = {}, doc = { readyState, addEventListener() {}, removeEventListener() {} };
+    const view = { addEventListener: (type, run) => { on[type] = run; }, removeEventListener: (type) => { delete on[type]; } };
+    const kept = [globalThis.fetch, Object.getOwnPropertyDescriptor(globalThis, "location")];
+    globalThis.fetch = async url => { asked.push(fileOf(url)); return { ok: false }; };
+    Object.defineProperty(globalThis, "location", { value: { href: "https://example.test/" }, configurable: true, writable: true });
+    const restore = () => { globalThis.fetch = kept[0]; if (kept[1]) Object.defineProperty(globalThis, "location", kept[1]); else delete globalThis.location; };
+    return { asked, on, doc, view, restore };
+  };
+  const calls = [], sound = new ArcadeSound(() => assert.fail("no device before the press"));
+  sound.fetchAhead = keys => calls.push(keys);
+  const { on, doc, view, restore } = page("interactive");
+  try {
+    const dispose = installArcadeFx({ doc, view, sound, juice: { dispose() {} } });
+    assert.deepEqual(calls, [FIRST_PRESS_KEYS]);
+    on.load(); assert.deepEqual(calls, [FIRST_PRESS_KEYS, TITLE_PAGE_KEYS]);
+    dispose(); assert.deepEqual(on, {});
+  } finally { restore(); }
+  const late = page("complete");
+  try {
+    const own = new ArcadeSound(() => assert.fail("no device before the press"));
+    own.awake = true; own.fetchAhead(FIRST_PRESS_KEYS);
+    assert.deepEqual(late.asked, [], "a page that has been pressed asks in its own way");
+    installArcadeFx({ doc: late.doc, view: late.view, getOutput: () => assert.fail("no device before the press"), juice: { dispose() {} } });
+    return new Promise(done => setTimeout(done, 5)).then(() => { assert.deepEqual(late.asked, [...FIRST_PRESS_KEYS, ...TITLE_PAGE_KEYS].map(key => `${key}_a.mp3`)); }).finally(late.restore);
+  } catch (error) { late.restore(); throw error; }
 });
 
 test("the decoded cache has a ceiling, drops what was unused for longest, and a new visit loads it again", async () => {
