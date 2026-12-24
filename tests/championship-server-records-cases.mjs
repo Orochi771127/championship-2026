@@ -56,16 +56,37 @@ test("the highlights put the worst first and say so when there are too few playe
   assert.match(buildHighlights({ dashboard: { ...dashboard, overview: { active_players: 9 } } }).map(item => item.text).join(), /只有 9 位玩家，樣本太少/);
 });
 
+test("the first line says whether anybody from outside plays, and never counts our own devices as players", () => {
+  const nowMs = Date.parse("2026-12-26T00:00:00Z"), activity = { opened_at: "2026-12-24T16:00:00+00:00", own: { browsers: 9, accounts: 1, list: [] }, players: [] };
+  const first = (active, more = {}) => buildHighlights({ dashboard: { overview: { active_players: active } }, activity, nowMs, ...more })[0];
+  assert.deepEqual(first(0), { tone: "bad", text: "開服後還沒有玩家。測試帳號 9 個不算在內。" });
+  assert.deepEqual(first(3), { tone: "good", text: "玩家 3 位。測試帳號 9 個不算在內。" });
+  assert.match(first(0, { nowMs: Date.parse("2026-12-24T10:00:00Z") }).text, /還沒開服，現在來的都算測試（測試帳號 9 個）/);
+  assert.doesNotMatch(first(3, { trafficClass: "all" }).text, /^玩家 3 位/, "with our own traffic in the figures the line would be wrong");
+  const matches = { summary: [{ mode: "arena_3v3", matches: 20, broken_off: 8, load_failed: 0, contradicting: 0 }] };
+  assert.match(buildHighlights({ activity, matches, nowMs })[1].text, /40% 中途斷掉/, "no player agreed to the statistics, yet the matches still speak");
+  assert.match(buildHighlights({ activity: { ...activity, database_mb: 460 }, nowMs })[1].text, /資料庫用了 460 MB/);
+});
+
+test("old saves that hunt without hatching do not hide the new players lost before the first hunt", () => {
+  const fresh = Array.from({ length: 20 }, (_, i) => row(1, 5, { reached: i < 4 ? ["first_hatch", "first_hunt_start"] : ["first_hatch"] }));
+  const old = Array.from({ length: 16 }, () => row(1, 5, { origin: "existing_save", new_games: 0, reached: ["first_hunt_start"] }));
+  const dashboard = { overview: { active_players: 36 }, funnel: { new_game_start: 20, first_hatch: 20, first_hunt_start: 20 } };
+  assert.match(buildHighlights({ dashboard, activity: { players: [...fresh, ...old] } }).map(item => item.text).join(), /「孵出第一顆蛋」到「第一次狩獵」，20 位少了 16 位（80%）/);
+});
+
 test("the text for an AI holds the figures, and no tamer code, name, address or phone number", () => {
   const text = buildAiReport({
-    dashboard: { overview: { active_players: 3 }, feedback: { total_count: 1, recent: [{ rating: 4, note: "信箱 some.one@example.com 電話 0912-345-678 很好玩" }] } },
-    activity: { players: [row(3, 40)], accounts: { guests: 5 } },
+    dashboard: { overview: { active_players: 3 }, window: { since: "2026-12-24" }, mode_usage: [{ game_mode: "call 0987654321 or evil@example.com", app_version: "vr-20261224" }], feedback: { total_count: 1, recent: [{ rating: 4, note: "信箱 some.one@example.com 電話 0912-345-678 很好玩" }] } },
+    activity: { players: [row(3, 40, { code: "deadbeef" })], accounts: { guests: 5 }, own: { browsers: 2, list: [{ code: "cafecafe", note: "x" }] } },
     matches: { summary: [{ mode: "arena_3v3", matches: 1 }], partners: [], by_hour: [], matches: [{ sides: [{ tamer_code: "123456789", tamer_name: "小明" }] }] }
   });
-  for (const secret of ["some.one@example.com", "0912", "123456789", "小明"]) assert.ok(!text.includes(secret), secret);
+  for (const secret of ["evil@example.com", "0987654321", "some.one@example.com", "0912", "123456789", "小明", "deadbeef", "cafecafe"]) assert.ok(!text.includes(secret), secret);
   const data = JSON.parse(text.slice(text.indexOf("\n{") + 1));
   assert.equal(data.players.real, 1);
   assert.equal(data.accounts.guests, 5);
+  assert.equal(data.window.since, "2026-12-24", "a date is not a phone number");
+  assert.equal(data.mode_usage[0].app_version, "vr-20261224");
   assert.equal(data.online_matches.summary[0].matches, 1);
   assert.equal(data.feedback.recent[0].note, "信箱 [信箱] 電話 [號碼] 很好玩");
   assert.equal(maskNote("第 12 關打了 30 次"), "第 12 關打了 30 次");

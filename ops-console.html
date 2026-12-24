@@ -59,6 +59,7 @@
     .ops-scroll { overflow-x: auto; }
     .ops-highlights { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
     .ops-highlights li { padding: 8px 12px; border-radius: 8px; border-left: 3px solid var(--line); background: var(--panel-2); font-size: 0.92rem; }
+    .ops-highlights li[data-tone="good"] { border-left-color: var(--ok); }
     .ops-highlights li[data-tone="warn"] { border-left-color: var(--warn); }
     .ops-highlights li[data-tone="bad"] { border-left-color: var(--err); }
     .ops-ai-text { width: 100%; min-height: 140px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
@@ -221,6 +222,14 @@
     <section class="ops-card" aria-label="有效玩家">
       <h2>12. 有效玩家、試玩、重複開局</h2>
       <div id="panel-players" class="ops-scroll"></div>
+      <h3>測試帳號（不算玩家）</h3>
+      <form id="own-form" class="ops-form">
+        <label class="ops-field">代號：遊戲「設定 → 資料與帳號」的 8 碼分析 ID，或 9 位數馴獸師編號
+          <input id="own-code" type="text" maxlength="40" autocomplete="off">
+        </label>
+        <div class="ops-actions"><button type="submit" class="ops-btn">標為測試</button></div>
+      </form>
+      <div id="panel-own" class="ops-scroll"></div>
     </section>
 
     <!-- 13. 多人對戰 -->

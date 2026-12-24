@@ -113,6 +113,7 @@ function renderDashboard(data) {
   found = { stages: null, matches: null, activity: null };
   renderStages(data?.stage_results);
   renderPlayers(null);
+  renderOwn(null);
   renderMatches(null);
   renderHighlights();
   const hasEvents = Boolean(data && Number(data.overview?.total_events) > 0);
@@ -406,7 +407,7 @@ function table(heads, rows) {
   thead.append(hr);
   for (const cells of rows) {
     const tr = document.createElement("tr");
-    for (const cell of cells) tr.append(typeof cell === "number" ? el("td", "ops-num", cell.toLocaleString("zh-Hant")) : el("td", "ops-note-cell", cell));
+    for (const cell of cells) if (cell instanceof Node) { const td = el("td"); td.append(cell); tr.append(td); } else tr.append(typeof cell === "number" ? el("td", "ops-num", cell.toLocaleString("zh-Hant")) : el("td", "ops-note-cell", cell));
     tbody.append(tr);
   }
   node.append(thead, tbody);
@@ -415,7 +416,7 @@ function table(heads, rows) {
 
 function renderHighlights() {
   const list = el("ul", "ops-highlights");
-  for (const { tone, text } of buildHighlights({ dashboard: lastDashboard, ...found })) { const li = el("li", "", text); li.dataset.tone = tone; list.append(li); }
+  for (const { tone, text } of buildHighlights({ dashboard: lastDashboard, ...found, trafficClass: getFilters().trafficClass })) { const li = el("li", "", text); li.dataset.tone = tone; list.append(li); }
   clearAndAppend($("panel-highlights"), [list]);
 }
 
@@ -429,14 +430,45 @@ function renderPlayers(activity, emptyText = NO_DATA_LABEL) {
       const own = rows.filter(row => playerKind(row) === kind.key);
       return [kind.label, own.length, formatRate(own.length, sum.total), own.length ? Math.round(own.reduce((all, row) => all + Number(row.minutes || 0), 0) / own.length) : "—", kind.rule];
     })));
+    if (rows.some(row => row.code) && getFilters().trafficClass === "public_player") nodes.push(table(["玩家裝置（最近 50 台）", "種類", "分鐘", "天數", "最後來", ""],
+      [...rows].sort((a, b) => String(b.last_day).localeCompare(String(a.last_day)) || Number(b.minutes) - Number(a.minutes)).slice(0, 50).map(row => [
+        `${row.code}・${DEVICES[row.device] ?? row.device}${row.installed ? "（桌面 App）" : ""}`, PLAYER_KINDS.find(kind => kind.key === playerKind(row)).label,
+        Number(row.minutes) || 0, Number(row.days) || 0, String(row.last_day), ownKey(row.code, true, "標為測試")])));
   } else nodes.push(emptyBlock(emptyText));
   const acc = activity.accounts;
-  if (acc) nodes.push(table(["帳號（全部，不看是否同意統計）", "數量"], [
+  if (acc) nodes.push(table(["這段期間新開的帳號（不看是否同意統計）", "數量"], [
+    ["測試帳號（全部），不算進下面", Number(acc.own) || 0],
     ["已綁定登入", Number(acc.linked) || 0], ["訪客", Number(acc.guests) || 0], ["有雲端存檔", Number(acc.with_save) || 0],
-    ["空帳號：訪客、沒有存檔、開了 10 分鐘內就沒再用", Number(acc.empty_guests) || 0],
-    ["前一個帳號建立後 1 分鐘內又開的訪客（多半是測試或重複開）", Number(acc.burst_guests) || 0]
+    ["空帳號：訪客、沒有存檔、沒有對戰或好友", Number(acc.empty_guests) || 0]
   ]));
   clearAndAppend(body, nodes);
+}
+
+const DEVICES = { mobile: "手機", tablet: "平板", desktop: "電腦" };
+function ownKey(code, own, label) {
+  const key = el("button", "ops-btn", label);
+  key.type = "button";
+  key.addEventListener("click", () => { key.disabled = true; void markOwn(code, own).finally(() => { key.disabled = false; }); });
+  return key;
+}
+
+/** The team's own browsers and accounts, each with a key that takes it off the list. */
+function renderOwn(own, emptyText = NO_DATA_LABEL) {
+  const rows = own?.list ?? [];
+  if (!rows.length) { clearAndAppend($("panel-own"), [emptyBlock(own ? "還沒有標記" : emptyText)]); return; }
+  clearAndAppend($("panel-own"), [table(["測試帳號", "代號", "怎麼加的", "加入時間", ""], rows.map(row => [
+    row.kind === "account" ? "帳號" : "裝置", row.code ?? "—", row.note, new Date(row.added_at).toLocaleString("zh-Hant"), row.code ? ownKey(row.code, false, "移出") : ""]))]);
+}
+
+const OWN_ANSWERS = { TAMER_NOT_FOUND: "找不到這個馴獸師編號", BROWSER_NOT_FOUND: "找不到這個分析 ID，那台裝置可能沒有同意統計", MORE_THAN_ONE: "這個代碼對到兩台裝置，請貼完整的 ID", BAD_CODE: "請輸入 8 碼分析 ID 或 9 位數馴獸師編號" };
+async function markOwn(code, own) {
+  if (!authSession) { setStatus("請先登入。", "error"); return; }
+  const { res, body, current } = await askDatabase("ops_mark_own", { p_code: code, p_own: own });
+  if (!current) return;
+  if (!res?.ok || !body?.ok) { setStatus(OWN_ANSWERS[body?.reason] ?? stageTableNotice(res, body, "010_match_log_save_history.sql"), "error"); return; }
+  if ($("own-code")) $("own-code").value = "";
+  await fetchSupabaseDashboard();
+  setStatus(own ? "已標為測試帳號，數字重新算過了。" : body.own ? "這是管理後台的帳號，一直算測試帳號。" : "已移出，之後算玩家。", "ok");
 }
 
 // Panel 13: online matches, found by the 9-digit tamer code or simply the latest ones.
@@ -449,26 +481,31 @@ function renderMatches(data, emptyText = NO_DATA_LABEL) {
   const body = $("panel-matches");
   if (!data?.matches?.length) { clearAndAppend(body, [emptyBlock(emptyText)]); return; }
   const side = row => (row ? `${row.tamer_name || "沒有帳號"}${row.tamer_code ? `（${row.tamer_code}）` : ""} ${OUTCOMES[row.outcome] ?? row.outcome}${row.team?.length ? `：${row.team.map(partnerName).join("、")}` : ""}` : "沒有回報");
-  const nodes = [
+  const nodes = [];
+  if (Number(data.own_matches) > 0 && !data.tamer_code) nodes.push(el("p", "", `測試帳號互打 ${Number(data.own_matches)} 場，不算進場數和勝率。`));
+  if (data.summary.length) nodes.push(
     table(["模式", "場數", "打完", "認輸", "斷線或離開", "載入失敗", "結果不一致", "一場中位時長", "玩家數"], data.summary.map(row => [MATCH_MODES[row.mode] ?? row.mode,
-      Number(row.matches), Number(row.played_out), Number(row.given_up), Number(row.broken_off), Number(row.load_failed), Number(row.contradicting), seconds(row.median_seconds), Number(row.players)])),
+      Number(row.matches), Number(row.played_out), Number(row.given_up), Number(row.broken_off), Number(row.load_failed), Number(row.contradicting), seconds(row.median_seconds), Number(row.players)])));
+  nodes.push(
     table(["時間", "模式", "結束", "時長", "一方", "另一方"], data.matches.map(row => [new Date(row.at).toLocaleString("zh-Hant"), MATCH_MODES[row.mode] ?? row.mode,
-      `${END_REASONS[row.end_reason] ?? row.end_reason}${row.contradicts ? "（兩邊說法不同）" : ""}`, seconds(row.seconds), side(row.sides.find(s => s.side === 0)), side(row.sides.find(s => s.side === 1))]))
-  ];
+      `${END_REASONS[row.end_reason] ?? row.end_reason}${row.contradicts ? "（兩邊說法不同）" : ""}${row.own ? "・測試" : ""}`, seconds(row.seconds), side(row.sides.find(s => s.side === 0)), side(row.sides.find(s => s.side === 1))])));
   if (data.partners?.length) nodes.push(table(["夥伴（3v3）", "上場", "勝率"], data.partners.map(row => [partnerName(row.partner), Number(row.used), formatRate(Number(row.wins) || 0, (Number(row.wins) || 0) + (Number(row.losses) || 0))])));
   clearAndAppend(body, nodes);
 }
 
 /** One of the back office's read functions: { res, body }, res null when the line is down. */
-async function askDatabase(name, args) {
-  const session = authSession;
+const lastAsked = new Map();
+/** `current` is false for an answer that a newer question of the same kind, or another login, has overtaken. */
+async function askDatabase(name, args, kind = name) {
+  const session = authSession, turn = (lastAsked.get(kind) ?? 0) + 1;
+  lastAsked.set(kind, turn);
   const res = await fetch(`${session.url}/rest/v1/rpc/${name}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: session.anonKey, Authorization: `Bearer ${session.accessToken}` },
     body: JSON.stringify(args)
   }).catch(() => null);
   const body = await res?.json().catch(() => null);
-  return { res, body, current: session === authSession };
+  return { res, body, current: session === authSession && lastAsked.get(kind) === turn };
 }
 
 async function fetchSupabaseStages({ trafficClass, appVersion, days }) {
@@ -482,7 +519,9 @@ async function fetchSupabasePlayers({ trafficClass, appVersion, days }) {
   const { res, body, current } = await askDatabase("get_ops_player_activity", { p_traffic_class: trafficClass, p_app_version: appVersion || null, p_days: days });
   if (!current) return;
   if (res?.ok) found.activity = body;
-  renderPlayers(res?.ok ? body : null, stageTableNotice(res, body, "010_match_log_save_history.sql"));
+  const missing = stageTableNotice(res, body, "010_match_log_save_history.sql");
+  renderPlayers(res?.ok ? body : null, missing);
+  renderOwn(res?.ok ? body.own : null, missing);
 }
 
 /** Without a code the figures feed the highlights; a search for one player only fills the table. */
@@ -493,6 +532,10 @@ async function fetchSupabaseMatches() {
   const { res, body, current } = await askDatabase("get_ops_online_matches", { p_days: getFilters().days, p_mode: $("match-mode")?.value || null, p_tamer_code: code || null, p_limit: 50 });
   if (!current) return;
   if (res?.ok && !code && !$("match-mode")?.value) found.matches = body;
+  else if (!found.matches) { // a search is open: the highlights and the text for the AI still speak about all matches
+    const all = await askDatabase("get_ops_online_matches", { p_days: getFilters().days, p_mode: null, p_tamer_code: null, p_limit: 1 }, "all matches");
+    if (all.current && all.res?.ok) found.matches = all.body;
+  }
   renderMatches(res?.ok ? body : null, res?.ok && body?.reason === "TAMER_NOT_FOUND" ? "找不到這個馴獸師編號" : stageTableNotice(res, body, "010_match_log_save_history.sql"));
   renderHighlights();
 }
@@ -649,6 +692,7 @@ function bootOpsConsole() {
   $("btn-refresh")?.addEventListener("click", refreshCurrentSource);
   $("btn-clear")?.addEventListener("click", handleClear);
   $("btn-copy-ai")?.addEventListener("click", () => { void copyForAi(); });
+  $("own-form")?.addEventListener("submit", event => { event.preventDefault(); void markOwn($("own-code")?.value ?? "", true); });
   $("match-form")?.addEventListener("submit", event => { event.preventDefault(); void fetchSupabaseMatches(); });
   $("json-file-input")?.addEventListener("change", handleJsonImport);
   $("filter-traffic")?.addEventListener("change", refreshCurrentSource);
