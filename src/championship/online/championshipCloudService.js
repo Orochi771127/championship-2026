@@ -222,6 +222,7 @@ export function createChampionshipCloudService({
   async function samePlayer(kind, who) {
     if (backsUp() !== kind || (state.account?.userId ?? null) !== who) return false;
     const identity = await identityFor(), kept = await (await adapter()).sessionUser();
+    if (who && identity?.userId !== who) return false; // the page has just learned of another login
     if (kept && kept.userId === identity?.userId && kept.isAnonymous === (kind === "guest")) return true;
     emit({ identity: null });
     return false;

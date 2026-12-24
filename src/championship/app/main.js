@@ -182,7 +182,7 @@ import {
 import { createArenaRecordPort, dropDeviceArenaProgress } from './arenaRecordPort.js';
 // Online (Owner 2026-10-28): guest pass, cloud backup, friends and PvP lobbies;
 // local simulation until a Supabase project is configured.
-import { createChampionshipCloudService, authReturnReason } from '../online/championshipCloudService.js';
+import { createChampionshipCloudService, authReturnReason, saveIdOfText } from '../online/championshipCloudService.js';
 import { createCloudAutoBackup } from '../online/cloudAutoBackup.js';
 import { arenaMatchReport, sendArenaMatchReport } from '../online/arenaMatchReport.js';
 import { resolveOnlineServiceConfig, ONLINE_OAUTH_PROVIDERS } from '../online/onlineServiceConfig.js';
@@ -4839,8 +4839,9 @@ function onlineService() {
     ownDefenseCode: async () => { const ids = ownTeamIds(await app.getPasswordTeamCandidates()); if (!ids.length) return null; const made = await app.createTeamPassword(ids); return made?.ok ? made.password : null; },
     simulateGuestReply: async inviteCode => { const ids = ownTeamIds(await app.getBattlePartyCandidates(null)); if (!ids.length) return null; const reply = await app.prepareLinkBattle({ role: 'GUEST', inviteCode, instanceIds: ids }); return reply?.ok ? reply.replyCode : null; }
   } });
-  // A guest's older save gets its own id written first: the copy is kept under it.
-  if (onlineConfig.configured) cloudBackup = createCloudAutoBackup({ service: cloudService, getSaveText: () => cloudRestorePending ? null : cloudService.backsUp() === 'guest' ? accountSaveText() : localSaveText(),
+  // A guest's copy is kept under the save's own id. An older save gets it written first, but only at a moment an autosave may write too.
+  const guestSaveText = () => { const text = localSaveText(); return saveIdOfText(text ?? '') || !safeSaveRoute() ? text : accountSaveText(); };
+  if (onlineConfig.configured) cloudBackup = createCloudAutoBackup({ service: cloudService, getSaveText: () => cloudRestorePending ? null : cloudService.backsUp() === 'guest' ? guestSaveText() : localSaveText(),
     onAttention: reason => { if (reason === 'CONFLICT' && cloudService.backsUp() === 'guest') showGameToast(onlineText('guestCopyRestored'), 8000); else if (reason === 'CONFLICT') void showPlayedElsewhere(); else showGameToast(onlineText('reasonSIGNED_OUT'), 6000); } });
   return cloudService;
 }

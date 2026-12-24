@@ -226,6 +226,7 @@ function fakeCloud({ linked = true } = {}) {
     return { service, kept, reload: () => open(kept, true), goOnline() { nav.onLine = true; handlers.online(); } };
   }
   return { row: () => row, signups: () => signups, loseNextAnswer() { lose = true; }, dropNextRequest() { drop = true; }, endSession(device) { device.kept.session = null; },
+    clearRow() { row = null; },
     supportPutsBack(payload) { row = { ...row, serverRevision: row.serverRevision + 1, contentSha256: "f".repeat(64), payload }; },
     device: ({ online = true } = {}) => open({ storage: memoryStorage(), session: linked ? { user: user() } : null }, online) };
 }
@@ -533,6 +534,14 @@ test("review 2026-12-25: an old tab's guest never writes over the account anothe
   cloud.supportPutsBack("the account's own game"); const before = cloud.row();
   for (const revision of [2, 3, 4]) assert.equal((await tab.service.backupInBackground(saveText("a", revision))).reason, "NOT_MATCHED");
   assert.deepEqual(cloud.row(), before); assert.equal(cloud.signups(), 1); assert.equal(tab.service.state.account.linked, true, "the page learns whose session it is");
+});
+
+test("review 2026-12-25: another account signed in from a second tab never receives this tab's game", async () => {
+  const cloud = fakeCloud(), tab = cloud.device();
+  await tab.service.backupNow(saveText("a", 1)); cloud.clearRow();
+  tab.kept.session = { user: { id: "u2", email: "p@example.com", is_anonymous: false, identities: [{ provider: "google" }] } };
+  for (const revision of [2, 3, 4]) assert.equal((await tab.service.backupInBackground(saveText("a", revision))).reason, "NOT_MATCHED");
+  assert.equal(cloud.row(), null); assert.equal(tab.service.state.account.userId, "u2");
 });
 
 test("review 2026-12-25: a backup that waited behind a deletion or a sign-out sends nothing and makes no guest", async () => {
