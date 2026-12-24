@@ -382,6 +382,21 @@ test("the scene draws the arena and leaves every label to the DOM", async () => 
   const views = fs.readFileSync(path.join(root, "src/championship/app/vs5Screens.js"), "utf8");
   assert.match(views, /if \(!combatant\.present\)/, "the empty card is the DOM's");
 });
+test("the glints of a five-star partner are freed with its aura, also when the battle ends", async () => {
+  const text = await (await import("node:fs/promises")).readFile(new URL("../src/championship/presentation/vs5/createBattleFieldPixiPresentation.js", import.meta.url), "utf8");
+  const aura = text.split("entry.gradeAura?.destroy()").length - 1; assert.equal(aura, 3, "a replaced fighter, a new wave, the end of the battle");
+  assert.equal(text.match(/entry\.starSparks\?\.destroy\(\);\s*entry\.gradeAura\?\.destroy\(\)/g).length, aura);
+  // What "freed" means: every frame of the strip and the strip itself.
+  const { createStarSparks, STAR_SPARK } = await import("../src/championship/presentation/starBattleLook.js"), gone = [], before = globalThis.document;
+  class Node { constructor() { this.position = { set() {} }; this.scale = { set() {} }; this.anchor = { set() {} }; } addChild() {} destroy() { gone.push("node"); } }
+  class Texture { constructor() { this.source = {}; } static from() { const strip = new Texture(); strip.strip = true; return strip; } destroy(all) { gone.push(this.strip ? `strip ${all}` : "frame"); } }
+  globalThis.document = { createElement: () => ({ getContext: () => ({ fillRect() {} }) }) };
+  try {
+    const sparks = createStarSparks({ Texture, Container: Node, Sprite: Node, Rectangle: class {} }, new Node()); sparks.sync({ x: 0, y: 0, width: 40, height: 60 }, 1); sparks.destroy(); sparks.destroy();
+    assert.deepEqual(gone, ["node", ...STAR_SPARK.colors.map(() => "frame"), "strip true"]);
+  } finally { if (before === undefined) delete globalThis.document; else globalThis.document = before; }
+});
+
 test("the scene refuses a stage or a source that is not the real one", async () => {
   const { source } = sourceOf([100, 100, 100, 100, 100, 100]);
   await assert.rejects(() => mountBattleFieldPixiPresentation({ stage: null, source }),

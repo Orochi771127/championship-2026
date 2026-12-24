@@ -157664,7 +157664,7 @@
     },
     {
       "path": "src/championship/presentation/vs5/createBattleFieldPixiPresentation.js",
-      "sha256": "0d858ade7009c0e55ba78e98fa5a33e0087dbc841d005bb4481c036274f9eee8"
+      "sha256": "a4a7986d199b333e5637f3b3ad22658ab28d2daceb6ce8f5ba9f8c112818b89a"
     },
     {
       "path": "src/championship/presentation/vs5/createBattleSelectThreePresentation.js",
