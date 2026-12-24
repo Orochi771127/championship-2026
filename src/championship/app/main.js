@@ -1,6 +1,7 @@
 import { medalTitle, openTitles, bossPrizeNodes } from "./tamerTitlesPage.js";
 import { campaignMechanic } from "../contracts/productCampaign.js";
-import { withUiIcon } from "../presentation/uiIconArt.js";
+import { uiIconSrc, withUiIcon } from "../presentation/uiIconArt.js";
+import { lookAura } from "../contracts/championshipContracts.js";
 import {svgElement} from "../presentation/taxonomyBadgeArt.js";
 import {createResidentAssetNotice,collectRaisingInitialSequences} from './residentAssetNotice.js';
 import { resonanceStrip, taxonomyBadgeRow, taxonomyGlyph } from '../presentation/taxonomyBadgeArt.js';
@@ -209,7 +210,7 @@ import { newsText } from '../text/newsText.js';
 import { markNewsKey } from './ui/newsGlyphs.js';
 import { createOnlineAccountPanel, createPassportStrip, bindProviderFlow, createTitleSignInKeys } from './onlineAccountPanel.js';
 import { createFriendRequestWatch, createFriendsDrawer, friendLabel } from './friendsDrawer.js';
-import { mountRoomLobby, mountQuickMatchLobby } from './onlineBattleLobby.js';
+import { mountRoomLobby, mountQuickMatchLobby, mountRoomWatch, roomHolds, roomVerdictText } from './onlineBattleLobby.js';
 import { createAuthAndCloudSyncPort, createSocialFriendPort } from './futureSystemsPort.js';
 // Social (Owner 2026-10-29): community dock, first-bind gift, brag card.
 import { createSocialLinkDock } from './socialLinkDock.js';
@@ -328,10 +329,7 @@ const loadBattleRuntime = async () => {
     // Grade aura (Owner 2026-12-01): S gold, UR rainbow behind the owned partner's body.
     getStar: id => app?.getPartnerStar?.(id),
     getGrade: id => app?.getPartnerAura?.(id) ?? null,
-    getPartnerName: id => {
-      const entry = app?.getRaisingInstances?.().find(e => e.instanceId === id), name = entry?.displayName ? raisingDisplayName(entry) : null;
-      return name && name !== speciesNameForId(entry.speciesId) ? name : null;
-    },
+    getPartnerName: givenPartnerName,
     burstPolicy: options.mode === 3 ? "OFF" : BATTLE_BURST_POLICY,
     // Awakening raising (2026-11-02): the player calls a partner's burst; Owner 2026-11-08: only on the press.
     burstManual: true,
@@ -1946,12 +1944,32 @@ function buildTacticRecordPanel(runtime, { attemptId, matchTitle, context = null
 let battleRuntime = null;
 let battlePlaybackSpeed = 1;
 let battleAttemptId = null;
+/** A room battle's own team under the ids it fights with (a host's three have others there) -> the partners in the save. */
+let linkOwnIds = new Map();
+/** The name the player gave an owned partner; null for one that goes by its species. */
+function givenPartnerName(id) {
+  const entry = app?.getRaisingInstances?.().find(e => e.instanceId === id), name = entry?.displayName ? raisingDisplayName(entry) : null;
+  return name && name !== speciesNameForId(entry.speciesId) ? name : null;
+}
 // Active PvP battle metadata & room session (transferred from onlineBattleLobby on battle start,
 // reported once on BATTLE_RESULT, and disposed on exit).
 let activePvpBattle = null;
 function clearActivePvpBattle() {
   activePvpBattle?.session?.dispose?.();
   activePvpBattle = null;
+}
+// ROOM_WALKOUT_20261224 (Owner: 20 seconds away and the battle is lost, in both online modes).
+/** The room behind this attempt; null for every other battle, and for a room left from an earlier one. */
+const roomBattle = (attemptId) => (activePvpBattle?.kind === 'ROOM_SYNC' && activePvpBattle.session && activePvpBattle.attemptId === attemptId ? activePvpBattle : null);
+/** The room counts the host as team 0. */
+const roomTeam = (room, winner) => (winner === null ? null : (winner === 'me') === (room.role !== 'guest') ? 0 : 1);
+/** Off the field before its result page: a battle still running is given up; one already decided is reported as it stands. */
+function leaveRoomBattle(attemptId) {
+  const room = roomBattle(attemptId);
+  if (!room) return;
+  const winner = room.session.state.verdict ? room.session.state.verdict.winner : room.fought;
+  void (winner === undefined ? room.session.giveUp() : room.session.reportOutcome({ winningTeam: roomTeam(room, winner) }))?.catch?.(() => {});
+  clearActivePvpBattle();
 }
 // Owner 2026-11-03: what each partner did in the presented match (damage dealt,
 // knockouts), tallied from the dynamic layer's HIT / KO events for the result's
@@ -2197,11 +2215,19 @@ async function mountBattleSelect() {
       }
       if(mode==='LINK_BATTLE'){
         const party=playerInstanceIds;if(!party?.ok)return party??{ok:false,reason:'LINK_BATTLE_NOT_READY'};
+        const looks=new Map(party.parties.flat().filter(entry=>entry.look).map(entry=>[entry.instanceId,entry.look]));
+        // A host's own three come back from the code under other ids: their names and badges are found by their own.
+        linkOwnIds=new Map(party.parties[party.localTeamIndex].map((entry,index)=>[entry.instanceId,party.localInstanceIds?.[index]??entry.instanceId]));
         const prepared=(await loadBattleRuntime())({mode:3,battleType:0,playerIndividuals:party.parties[0],opponentIndividuals:party.parties[1],
-          localTeamIndex:party.localTeamIndex,rng:party.rngPreparation.rng});
+          localTeamIndex:party.localTeamIndex,rng:party.rngPreparation.rng,
+          getPartnerName:id=>givenPartnerName(linkOwnIds.get(id)??null),getBloodline:id=>app.getPartnerBloodline?.(linkOwnIds.get(id)??null)??null,
+          // RIVAL_LOOK_20261224: UR, S and 5 stars come with the code, so both players see them on both teams.
+          getStar:id=>looks.has(id)?looks.get(id).star:app.getPartnerStar?.(id),getGrade:id=>looks.has(id)?lookAura(looks.get(id)):app.getPartnerAura?.(id)??null});
         try{
           prepared.chooseLinkBattle({arenaIndex:party.arenaIndex});prepared.startMatch();
           const attemptId=`battle:${app.getBattleEconomyState().nextSequence}`;
+          const room=activePvpBattle?.kind==='ROOM_SYNC'&&activePvpBattle.attemptId===undefined?activePvpBattle:null;
+          if(room)room.attemptId=attemptId;
           return await enterPreparedBattle(prepared,attemptId,()=>app.enterLinkBattle({attemptId,linkKey:party.linkKey,rngPreparation:party.rngPreparation}));
         }catch(error){prepared.dispose();console.warn(`LINK_BATTLE_PREPARE: ${error.message}`);return {ok:false,reason:'BATTLE_NOT_READY'};}
       }
@@ -2829,6 +2855,7 @@ async function mountBattleField() {
   const view = createBattleFieldView({
     ceremonies: tutorial ? null : battleCeremonies,
     root,
+    createBody: speciesBody,
     frame: { ...source.getFrame(), rosterEvidence: activeRuntime.rosterEvidence() },
     localTeamIndex:activeRuntime.localTeamIndex(),
     hudArt:hudProxy,
@@ -2841,7 +2868,7 @@ async function mountBattleField() {
     responsiveLayout: RESPONSIVE_BATTLE_CANDIDATE,
     // Owner 2026-11-03: the element glyph on each floating card.
     fighterBadge: combatant => { const key = speciesTaxonomyForId(combatant.speciesId)?.element; return key ? taxonomyGlyph(`element.${key}`, 14) : null; },
-    askToLeave: showChoiceDialog,
+    askToLeave: options => showChoiceDialog(roomBattle(activeAttemptId) ? { ...options, message: roomVerdictText(activePvpBattle.session.state.verdict) ?? onlineText('roomLeaveAsk') } : options),
     loadingProgress: { createView: options => createLoadProgressView({ ...options, tips: 'battle' }) },
     mountField({ host,onReady,onError,progress=null,safeInsets=null }) {
       let disposed = false;
@@ -2950,7 +2977,7 @@ async function mountBattleField() {
           scene = await mountBattleFieldPixiPresentation({ stage, source, fieldArt, characterRoster: liveRoster, effectArt,onView:frame=>view.render(frame),
             dynamicFx:BATTLE_DYNAMIC_FX, responsiveLayout:RESPONSIVE_BATTLE_CANDIDATE, fx:fxLookups, localTeam:activeRuntime.localTeamIndex(), juicy, safeInsets,
             impactAudio: typeof impactAudio !== 'undefined' ? impactAudio : null,
-            getPlaybackSpeed: typeof battlePlaybackSpeed !== 'undefined' ? () => battlePlaybackSpeed : null, onFault: noteBattleFault });
+            getPlaybackSpeed: typeof battlePlaybackSpeed !== 'undefined' ? () => battlePlaybackSpeed : null, isHeld: roomHeld, onFault: noteBattleFault });
           resetSceneWave = () => { if (!disposed) scene?.resetWaveState?.(); };
           if (disposed) {
             await Promise.all([release(vfxOverlay),release(scene)]);
@@ -2970,7 +2997,7 @@ async function mountBattleField() {
           // Owner 2026-12-21: a battle that stops on screen leaves a BATTLE_STALL row. Read-only, once a second;
           // the tutorial holds its clock for the player on purpose, so it is not watched.
           if (!tutorial) {
-            const stallWatch = createBattleStallWatch({ readView: () => source.getView(), readProbe: () => scene?.stallProbe?.() ?? null,
+            const stallWatch = createBattleStallWatch({ readView: () => (roomHeld() ? null : source.getView()), readProbe: () => scene?.stallProbe?.() ?? null,
               record: recoveryDiagnostics.record, faults: () => battleFaultCount,
               resultPending: () => !waveSettled && app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_FIELD });
             stallTimer = globalThis.setInterval?.(stallWatch.sample, 1000) ?? null;
@@ -3017,6 +3044,7 @@ async function mountBattleField() {
       };
     },
     onExit: tutorial?undefined:()=>{
+      leaveRoomBattle(activeAttemptId);
       app.leaveScreen();
       battleRuntime?.dispose();
       battleRuntime = null;
@@ -3050,6 +3078,22 @@ async function mountBattleField() {
     project: stand => battleStandProjector?.(stand) ?? null, canvasRect: () => pixiStage?.app?.canvas?.getBoundingClientRect?.() ?? null,
     partners: () => app.getWaveRun()?.team ?? [], localTeam: activeRuntime.localTeamIndex(),
     choose: choice => waveDriver?.attemptId === activeAttemptId && waveDriver.resolve(choice) });
+  const watchedRoom = tutorial ? null : roomBattle(activeAttemptId);
+  const roomWatch = watchedRoom ? mountRoomWatch(root, watchedRoom.session) : null;
+  const roomHeld = () => Boolean(watchedRoom && watchedRoom.fought === undefined && roomHolds(watchedRoom.session.state));
+  // Decided by somebody walking away: the word stands for a moment, then the rest is worked out unseen, for the result page's figures.
+  let runningOut = false, runOutTimer = null;
+  const stopRoomEnd = watchedRoom?.session.subscribe(state => {
+    if (!state.verdict?.reason || runOutTimer !== null) return;
+    runOutTimer = globalThis.setTimeout(function runOut() {
+      if (viewDisposed || battleRuntime !== activeRuntime || watchedRoom.fought !== undefined) return;
+      runningOut = true;
+      // In slices, so that a slow phone keeps answering while it works.
+      try { for (const until = Date.now() + 400; Date.now() < until && !viewDisposed && !source.getFrame().outcome.ended;) source.tick(); }
+      finally { runningOut = false; }
+      if (!viewDisposed && !source.getFrame().outcome.ended) runOutTimer = globalThis.setTimeout(runOut, 16);
+    }, 1500);
+  }) ?? null;
   let waveSettled = false;
   let stopObserveRuntime = null;
   const handListeners = new Set();
@@ -3057,6 +3101,7 @@ async function mountBattleField() {
     stopObserveRuntime?.();
     stopObserveRuntime = runtime.observe(reportObserverFault((observed) => {
       if (viewDisposed || battleRuntime !== runtime || battleAttemptId !== attemptId) return;
+      if (runningOut && !observed.outcome.ended) return;
       for (const listener of [...handListeners]) { try { listener(); } catch { /* hand listener */ } }
       if (waveSettled) return;
       waveField?.update(observed);
@@ -3072,10 +3117,28 @@ async function mountBattleField() {
           displayName: c.displayName, team: c.team, down: c.down})), localTeam: runtime.localTeamIndex()};
       if (observed.outcome.ended && app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_FIELD) {
         if(tutorial){app.finishInteractiveTutorialBattle(app.getInteractiveTutorial().checkpoint);return;}
+        // Fought to its end in a room: the room says whether one of the two had walked away, then the battle is settled once.
+        const room = roomBattle(attemptId);
+        if (room && !room.called) {
+          if (room.fought !== undefined) return;
+          const team = runtime.outcome().winningTeam;
+          room.fought = team === null ? null : team === 0 ? 'me' : 'peer';
+          void room.session.conclude(room.fought).catch(() => null).then((called) => {
+            room.called = called ?? { winner: room.fought, reason: null };
+            if (!viewDisposed && battleRuntime === runtime && battleAttemptId === attemptId && app.getScreen() === CHAMPIONSHIP_SCREENS.BATTLE_FIELD) settleField(observed, runtime, attemptId);
+          });
+          return;
+        }
+        settleField(observed, runtime, attemptId);
+      }
+    }));
+  }
+  function settleField(observed, runtime, attemptId) {
+        const walkout = roomBattle(attemptId)?.called ?? null;
         let settledMatch = null;
         // The runtime swallows an observer's throw, so a settlement fault is reported here instead of
         // leaving the field silent; 離開對戰 still leaves the battle.
-        try { settledMatch = app.finishMatch({ ...runtime.getSettlementResult(), attemptId }); }
+        try { settledMatch = app.finishMatch({ ...runtime.getSettlementResult(), attemptId, ...(walkout?.reason ? { outcomeEntries: [walkout.winner === 'me' ? 1 : 0] } : {}) }); }
         catch (error) { console.error('BATTLE_SETTLE_FAULT', error); noteBattleFault('SETTLE', error); }
         if (settledMatch?.ok && typeof analyticsBridge !== 'undefined') {
           // An observer hears the real team number (runtime.outcome() is the one told from this player's side).
@@ -3092,8 +3155,6 @@ async function mountBattleField() {
         // The settlement (prize, rank, titles) is committed in the session; the
         // result screen is a safe place to write it.
         autosave?.request('settlement');
-      }
-    }));
   }
   bindRuntimeObserver(activeRuntime, activeAttemptId);
   // The tamer's skill-card hand (ROADMAP_R4_20261118): over the field, gone with the battle screen.
@@ -3134,7 +3195,7 @@ async function mountBattleField() {
   } : null;
   return {...view,dispose(){if(viewDisposed)return;viewDisposed=true;skillHand?.dispose();
     if(typeof activeWaveController!=='undefined')activeWaveController=null;loadWaveSprites=null;resetSceneWave=null;
-    stopObserveRuntime?.();stopObserveRuntime=null;handListeners.clear();source.dispose();
+    stopObserveRuntime?.();stopObserveRuntime=null;handListeners.clear();if(runOutTimer!==null)globalThis.clearTimeout(runOutTimer);stopRoomEnd?.();roomWatch?.dispose();source.dispose();
     // The field went away under a wave: left mid-fight (no result), or from the rest by the screen's own back.
     waveField?.dispose();if(waveField&&waveDriver?.attemptId===activeAttemptId)waveDriver.resolve(waveSettled?'BACK':'LEFT_FIELD');
     hudLoad.cancel();hudArt=null;impactAudio?.dispose?.();view.dispose();}};
@@ -3236,7 +3297,8 @@ async function mountBattleResult() {
   // Snapshot the settled data before any asynchronous decoration: onExit may
   // clear battleRuntime while those requests are still pending.
   const participants=tutorial?.participants??battleRuntime.getResultParticipants();
-  const outcome=tutorial?.outcome??battleRuntime.outcome();
+  const walkout = tutorial ? null : roomBattle(battleAttemptId)?.called ?? null, fought = tutorial?.outcome ?? battleRuntime.outcome();
+  const outcome = walkout?.reason ? { ...fought, winningTeam: walkout.winner === 'me' ? 0 : 1, verdict: walkout.winner === 'me' ? 'TEAM_ZERO_AHEAD' : 'TEAM_ONE_AHEAD' } : fought;
   const summary=tutorial?null:battleSummaryFor(battleAttemptId);
   let disposed=false;
   const receipt = tutorial?null:app.getBattleReceipt();
@@ -3298,18 +3360,20 @@ async function mountBattleResult() {
     :!tower.won?{label:journeyText('result.retry',{floor:tower.floor}),onClick:()=>leaveToJourney({floor:tower.floor,team:tower.team,autoStart:true})}:null;
   const matchTitle = sparSettled?`${tacticRecordText('practice.title')}・${tacticRecordText('practice.round',{n:sparSettled.bout,foe:tacticRecordText(tacticPracticeFoeKey(app.getTacticPractice?.()?.series?.bouts?.[sparSettled.bout-1]?.kind))})}`
     :tower?journeyText(tower.won?'result.clear':'result.fail',{floor:tower.floor}):chosen?.link?(onlineConfig.configured?onlineText('linkAuto'):uiText('通訊對戰')):chosen?.password?uiText('密碼對戰'):chosen?.practice?uiText('練習對戰'):chosen?.freeBattle?uiText('自由對戰')
-    :chosen?.championship?uiText('{event} 第 {round} 戰',{event:uiText(chosen.recordIndex===0?'冠軍大會':'世界大會'),round:chosen.cursor+1})
+    :chosen?.championship?uiText('{event} 第 {round} 戰',{event:uiText(chosen.recordIndex===0?'冠軍賽':'世界冠軍賽'),round:chosen.cursor+1})
     :chosen?titleEventText(chosen.recordIndex,"name",chosen.title):null;
   // A floor's first clear pays crystals, and tickets or diamonds on a chest floor, beside the win's own ticket
   // drop; the result listed only the drop (2026-12-18 play test, floor 5: 1,000 crystals and a ticket unnamed).
-  const matchNotes = tower?.won && tower.rewards ? [`${journeyText('tower.rewards')}　${[
+  // CUP_ROUTE_20261224: a round leads back to the cup's page, the last one to its prize.
+  const cupRun = chosen?.championship ? app.getChampionshipRun() : null;
+  const matchNotes = cupRun?.payable ? [uiText('冠軍獎金 {bits} 位元幣', { bits: cupRun.prize.toLocaleString() })] : tower?.won && tower.rewards ? [`${journeyText('tower.rewards')}　${[
     tower.rewards.crystals > 0 ? journeyText('tower.crystals', { value: tower.rewards.crystals.toLocaleString() }) : null,
     tower.rewards.tickets > 0 ? journeyText('tower.tickets', { value: tower.rewards.tickets }) : null,
     tower.rewards.diamonds > 0 ? journeyText('tower.diamonds', { value: tower.rewards.diamonds }) : null].filter(Boolean).join('・')}`] : [];
   const tactic=tutorial?null:tacticRecordPanelFor(battleRuntime,{attemptId:battleAttemptId,matchTitle,context:sparSettled?{series:'PRACTICE',bout:sparSettled.bout,tactic:sparSettled.tactic,won:sparSettled.won}:null});
   // The partners on the card: their own bodies and the names the rest of the game shows.
   const party = participants.filter(Boolean).slice(0, 3).map((entry) => {
-    const owned = entry.instanceId ? app.resolveRaisingInstance?.(entry.instanceId) : null, index = juicySpeciesIndex(entry.speciesId);
+    const owned = entry.instanceId ? app.resolveRaisingInstance?.(linkOwnIds.get(entry.instanceId) ?? entry.instanceId) : null, index = juicySpeciesIndex(entry.speciesId);
     return { instanceId: entry.instanceId ?? null, speciesId: entry.speciesId ?? null,
       name: owned?.displayName ? raisingDisplayName(owned) : index === null ? entry.displayName ?? '' : speciesName(index) };
   });
@@ -3346,7 +3410,11 @@ async function mountBattleResult() {
         const canonicalWinningTeam = outcome.winningTeam === null ? null : (localIndex === 1 ? 1 - outcome.winningTeam : outcome.winningTeam);
         const updateFromSession = (s) => {
           if (pvp.simulated) { applyStatus(onlineText('pvpReportSimulated')); return; }
-          if (s?.reportStatus === 'AGREED') applyStatus(onlineText('pvpReportAgreed'));
+          const walked = roomVerdictText(s?.verdict);
+          if (walked) applyStatus(walked);
+          else if (s?.reportStatus === 'FAILED') applyStatus(onlineText('pvpReportFailed'));
+          else if (s?.reportStatus === 'UNCONFIRMED') applyStatus(onlineText('pvpReportUnconfirmed'));
+          else if (s?.reportStatus === 'AGREED') applyStatus(onlineText('pvpReportAgreed'));
           else if (s?.reportStatus === 'DISPUTED') applyStatus(onlineText('pvpReportDisputed'));
           else if (s?.reportStatus === 'WAITING_PEER') applyStatus(onlineText('pvpReportWaiting'));
         };
@@ -3368,7 +3436,7 @@ async function mountBattleResult() {
       };
     }
   }
-  const loopActions = tutorial || (chosen?.championship && app.getChampionshipRun()?.continues) ? null : [
+  const loopActions = tutorial || chosen?.championship ? null : [
     ...(!followUp ? [{ id: 'battle', label: uiText(outcome.winningTeam === 0 ? 'LOOP_GO_BATTLE' : 'LOOP_RETRY_BATTLE'), primary: outcome.winningTeam !== 0,
       onClick: () => leaveAndOpen(() => app.openBattle?.()) }] : []),
     // BATTLE_RESULT_CARD_20261224: stronger partners are the answer to a loss; a win keeps its two keys.
@@ -3393,9 +3461,13 @@ async function mountBattleResult() {
     highlight: (request) => playResultHighlight(request, () => stageReady),
     matchTitle,
     matchNotes,
+    // A cup pays at its end and a room battle never does: neither is a win that went unpaid.
+    prizeLater: Boolean(chosen?.championship || chosen?.link),
+    // The title match that opened the Championship says so itself; the letter on the ranch tells it again.
+    opened: !tutorial && app.didOpenChampionship?.(battleAttemptId) ? { title: uiText('冠軍賽開放了！'), meta: uiText('到賽程表登錄就能參賽'), art: { src: uiIconSrc('trophy') } } : null,
     // exitBattle returns to the tournament board while the run is still owed
     // a round; the verdict is already recorded when this result mounts.
-    exitLabel:tutorial?(await import('../text/interactiveTutorialBattleText.js')).tutorialBattleText().end:chosen?.championship&&app.getChampionshipRun()?.continues?uiText('返回賽事'):undefined,
+    exitLabel:tutorial?(await import('../text/interactiveTutorialBattleText.js')).tutorialBattleText().end:cupRun?uiText(cupRun.payable?'去領獎金':'返回賽事'):undefined,
     // Owner 2026-12-21: the 新解鎖 panel showed catalog codes (Rope 3, Radar/Search 1, 育成設施 7) in the Chinese game.
     // Names come from the shop's own localized table; plug-ins are not sold any more, so they are not listed.
     unlocks:battleProgressBefore?app.getShopFrame().listings.filter(item=>!battleProgressBefore.shopIds.includes(item.shopRecordIndex)&&item.category!=='PLUGINS')
@@ -3580,7 +3652,9 @@ async function mountCurrentScreen() {
           intents: {
             open: (category) => app.beginChampionship(category),
             enterRound: ids => enterChampionshipRound(ids),
-            settle: () => app.settleChampionship(),
+            // The prize is written at once: closing the page on the coins must not lose them.
+            settle: () => { const settled = app.settleChampionship(); if (settled?.ok) { autosave?.request('championship-prize'); autosave?.flush?.(); } return settled; },
+            schedule: () => { app.leaveScreen(); if (app.getScreen() !== CHAMPIONSHIP_SCREENS.RAISING_HOME) app.leaveScreen(); app.openSchedule?.(); },
             leave: () => app.leaveScreen()
           }
         }
@@ -5433,7 +5507,7 @@ function onlineLobbies() {
       candidates: async () => withSyncLevel(await app.getBattlePartyCandidates(null)),
       createInvite: (ids, options) => app.createLinkBattleInvite(ids, options),
       prepareGuest: (inviteCode, ids) => app.prepareLinkBattle({ role: 'GUEST', inviteCode, instanceIds: ids }),
-      prepareHost: (inviteCode, replyCode) => app.prepareLinkBattle({ role: 'HOST', inviteCode, replyCode }) } }),
+      prepareHost: (inviteCode, replyCode, instanceIds) => app.prepareLinkBattle({ role: 'HOST', inviteCode, replyCode, instanceIds }) } }),
     quick: (panel, { start }) => mountQuickMatchLobby(panel, { service: onlineService(),
       start: async (codes, opponent = null) => {
         clearActivePvpBattle();

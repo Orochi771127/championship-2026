@@ -36,14 +36,14 @@ export const SEQUENTIAL_EN = Object.freeze([
   "Picked up shiny new hunt gear? Remember to slot it into your loadout before heading out!",
   "Don't let your partner laze around all day! Rotate it through different training facilities to help it grow faster.",
   "TP fuels both special moves and support skills during battle.",
-  "Win gold in a Championship Qualifier at least once within three years to earn a spot in the next Main Event!",
+  "Win enough Title Matches and the Championship opens its doors to you. Its page shows how many are left!",
   "Watch out for Team \"Wild Giants\"! Every one of them hits like a truck!",
   "Your Tamer License sets the highest stage your partners can reach. Want to go higher? Raise your Tamer Rank!",
   "Autumn is packed with Title Matches! Get your aces into peak form early!",
   "Your new facility is waiting in storage. Place it on the ranch in Facility Layout to open it!",
   "Give your partner plenty of head pats to keep it happy and bring its stress down. Too much stress for too long can make it sick!",
   "Don't be sad when your partner's lifespan ends and it turns back into an egg. It keeps what it learned and hatches even stronger!",
-  "Both the Championship Qualifier and Main Event land on Autumn Day 5. Climb those ranks and take the crown!",
+  "You can register for the Championship every month. Win three in a row and the crown is yours!",
   "Don't rely on ropes alone out in the wild. Mix in bait, paralysis rounds and traps, and rare ones get much easier to catch!",
   "Go through a gate at different times of day and even the local weather can change! Some partners only appear in certain weather.",
   "Higher Tamer Ranks also unlock extra hex slots for expanding your ranch layout.",
@@ -101,6 +101,8 @@ export const RANDOM_EN = Object.freeze([
 ]);
 
 export const EXTRA_EN = Object.freeze({
+  "270": "The Championship is open to you! Register in the Schedule, then bring your partners!",
+  "271": "Congratulations, champion! Your names are on the Championship trophy now!",
   94: "The Title Match check-in bell is ringing! Head to the arena!",
   95: "Your partner's stomach is growling! Toss it some meat or protein.",
   96: "Your partner's stress is through the roof! Send it to the Infirmary for a breather or give it a few pats.",

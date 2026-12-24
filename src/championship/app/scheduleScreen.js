@@ -275,10 +275,9 @@ export function createScheduleView({ root, bits = null, calendar = null, season 
       button.dataset.locked=String(Number.isInteger(progress?.rank)&&threshold>(progress.rank>>>1));
     }
     championship.hidden=!progress||progress.championship.stage<1;
-    const key=calendar?.year%4===3?'worldEntry':'entry';
-    const entered=Boolean(progress?.championship[key]);
-    const world=key==='worldEntry';
-    championship.textContent=uiText(entered?(world?'取消登錄世界冠軍賽':'取消登錄冠軍賽'):(world?'登錄世界冠軍賽':'登錄冠軍賽'));
+    // The Championship is open every month (WORLD_LATER_20261224, battle/nativeTitleProgression.js).
+    const entered=Boolean(progress?.championship.entry);
+    championship.textContent=uiText(entered?'取消登錄冠軍賽':'登錄冠軍賽');
     // Registering is the action this footer offers; withdrawing is not a
     // primary action, so it drops the gold.
     championship.className=entered?'cm-screen-back cm-schedule-championship':'cm-screen-primary cm-schedule-championship';

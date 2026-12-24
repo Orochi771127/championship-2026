@@ -58,8 +58,8 @@ test('two apps exchange Link teams, run one canonical battle and persist no Link
     const invitation=await host.createLinkBattleInvite([hostId]);assert.equal(invitation.ok,true,invitation.message);
     const guestPrepared=await guest.prepareLinkBattle({role:'GUEST',inviteCode:invitation.inviteCode,instanceIds:[guestId]});
     assert.equal(guestPrepared.ok,true,guestPrepared.message);assert.equal(guestPrepared.localTeamIndex,1);
-    const hostPrepared=await host.prepareLinkBattle({role:'HOST',inviteCode:invitation.inviteCode,replyCode:guestPrepared.replyCode});
-    assert.equal(hostPrepared.ok,true,hostPrepared.message);assert.equal(hostPrepared.localTeamIndex,0);
+    const hostPrepared=await host.prepareLinkBattle({role:'HOST',inviteCode:invitation.inviteCode,replyCode:guestPrepared.replyCode,instanceIds:[hostId]});
+    assert.equal(hostPrepared.ok,true,hostPrepared.message);assert.deepEqual([...hostPrepared.localInstanceIds],[hostId],'a host finds the names of its own partners');assert.equal(hostPrepared.localTeamIndex,0);
     assert.deepEqual(hostPrepared.parties.map(team=>team.map(entry=>entry.nativeProfile)),guestPrepared.parties.map(team=>team.map(entry=>entry.nativeProfile)));
     hostRuntime=createBattleRuntime({mode:3,battleType:0,playerIndividuals:hostPrepared.parties[0],opponentIndividuals:hostPrepared.parties[1],localTeamIndex:0,rng:hostPrepared.rngPreparation.rng});
     guestRuntime=createBattleRuntime({mode:3,battleType:0,playerIndividuals:guestPrepared.parties[0],opponentIndividuals:guestPrepared.parties[1],localTeamIndex:1,rng:guestPrepared.rngPreparation.rng});

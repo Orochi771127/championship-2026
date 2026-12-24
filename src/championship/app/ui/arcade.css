@@ -1116,8 +1116,8 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   grid-template-columns: 104px minmax(0, 1fr);
   align-items: center;
   gap: 14px;
-  min-height: clamp(168px, calc(26 * var(--cm-vh, 1vh)), 236px);
-  padding: 18px 16px 18px 14px;
+  min-height: var(--cup-card-min, clamp(168px, calc(26 * var(--cm-vh, 1vh)), 236px));
+  padding: var(--cup-card-pad, 18px) 16px var(--cup-card-pad, 18px) 14px;
   border: 3px solid var(--ax-ink);
   border-radius: 10px 28px 10px 28px;
   background:
@@ -1139,7 +1139,7 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
     linear-gradient(160deg, var(--cart-a), var(--cart-b));
   box-shadow: inset 0 0 0 3px var(--cart-edge), inset 0 0 0 5px #a3192a, 0 7px 0 var(--ax-ink);
 }
-:root[data-theme="arcade"] body .cm-championship-entry:active:not(:disabled) {
+:root[data-theme="arcade"] body .cm-championship-entry:active:not([aria-disabled="true"]) {
   transform: translateY(4px) scale(0.99);
   box-shadow: inset 0 0 0 3px var(--cart-edge), inset 0 0 0 5px rgba(255, 255, 255, 0.6), 0 2px 0 var(--ax-ink);
   transition-duration: var(--ax-t-press);
@@ -1169,7 +1169,7 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
   background: linear-gradient(180deg, #c9d2dc, #7c8896);
 }
 :root[data-theme="arcade"] body .cm-championship-entry[data-category="1"] .cm-championship-cup::after { background: linear-gradient(180deg, #ffd23f, #a36a00); }
-:root[data-theme="arcade"] body .cm-championship-entry__copy { gap: 8px; }
+:root[data-theme="arcade"] body .cm-championship-entry__copy { gap: var(--cup-copy-gap, 8px); }
 :root[data-theme="arcade"] body .cm-championship-entry__name {
   font-size: clamp(24px, calc(6.6 * var(--cm-vw, 1vw)), 32px);
   font-weight: 900;
@@ -1199,8 +1199,7 @@ body:has(#cm-root[data-active-screen="RAISING_HOME"]) .cm-toolbar__quick-entry .
 :root[data-theme="arcade"] body .cm-championship-prize__digits { color: #3a2400; font-size: clamp(22px, calc(6 * var(--cm-vw, 1vw)), 28px); font-weight: 900; }
 :root[data-theme="arcade"] body .cm-championship-prize__bit { color: #5a3a00; font-weight: 900; }
 /* A closed cup: dimmed cartridge, a locked energy bar carries the reason. */
-:root[data-theme="arcade"] body .cm-championship-entry:disabled { filter: saturate(0.4) brightness(0.82); }
-:root[data-theme="arcade"] body .cm-championship-entry:disabled .cm-championship-cup { filter: grayscale(1); opacity: 0.7; }
+:root[data-theme="arcade"] body .cm-championship-entry[aria-disabled="true"] .cm-championship-cup { filter: grayscale(1) brightness(0.8); }
 :root[data-theme="arcade"] body .cm-championship-entry__reason:not(:empty) {
   display: flex;
   align-items: center;

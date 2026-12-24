@@ -136,7 +136,7 @@ test('v2 host and guest agree on version, identity manifest, arena and exact ful
 test('v2 link structural payload and production runtime preserve229/230',()=>{
   const narrow=['03c','03d','044','046','194'];
   const wire=p=>[NATIVE_INDIVIDUAL_WORDS.map(k=>p.fields[k]),narrow.map(k=>p.narrowFields[k]),p.name];
-  const payload={...productTransportHeader('INVITE'),arenaIndex:0,host:[wire(profile(229)),wire(profile(230))]};
+  const payload={...productTransportHeader('INVITE'),build:link.linkBuild(),looks:[],arenaIndex:0,host:[wire(profile(229)),wire(profile(230))]};
   const code=encodeProductBattleEnvelope(PRODUCT_LINK_PREFIX,payload),decoded=decodeProductBattleEnvelope(PRODUCT_LINK_PREFIX,code);
   assert.deepEqual(decoded.payload.host,payload.host);assert.deepEqual(decoded.payload.host.map(p=>p[0][0]),[229,230]);
   assert.deepEqual(link.readChampionshipLinkInvite(code).hostIndividuals.map(e=>e.nativeProfile.fields['000']),[229,230]);
@@ -158,6 +158,23 @@ test('v1/v2 mix, wrong invite, catalog mismatch and malformed link profiles fail
   assert.throws(()=>link.readChampionshipLinkInvite(mutateCode(invite.code,p=>p.arenaIndex=6)),/ARENA/);
   assert.throws(()=>link.readChampionshipLinkInvite(mutateCode(invite.code,p=>p.version=1)),/UNSUPPORTED_VERSION/);
   assert.throws(()=>link.createChampionshipLinkInvite({individuals:host,arenaIndex:0,transportVersion:3}),/UNSUPPORTED_VERSION/);
+  // LINK_BUILD_20261224: a page left open over an update may not fight a newer one, whichever side is the old one.
+  for(const other of [p=>p.build='main-OLDER.js',p=>delete p.build]){
+    assert.throws(()=>link.readChampionshipLinkInvite(mutateCode(invite.code,other)),/^Error: LINK_BATTLE_BUILD_MISMATCH/);
+    assert.throws(()=>link.readChampionshipLinkReply(invite.code,mutateCode(reply.code,other)),/BUILD_MISMATCH/);
+  }
+  const page=src=>({querySelector:()=>src===null?null:{getAttribute:()=>src}});
+  assert.equal(link.linkBuild(page('./src/championship/app/_bundled/main-OXHFXSTW.js')),'main-OXHFXSTW.js');
+  assert.equal(link.linkBuild(page('./src/championship/app/main.js?v=settings-2')),'source');assert.equal(link.linkBuild(page(null)),'source');
+});
+test('UR, S and 5 stars travel with the team; whatever else a code claims about them is dropped',()=>{
+  const look=(grade,glow,star)=>({grade,glow,star}),host=[{...individual(34),look:look('UR',null,5)},individual(72)];
+  const invite=link.createChampionshipLinkInvite({individuals:host,arenaIndex:0,transportVersion:2});
+  assert.deepEqual(link.readChampionshipLinkInvite(invite.code).hostIndividuals.map(e=>({...e.look})),[look('UR',null,5),look(null,null,1)]);
+  const reply=link.createChampionshipLinkReply({inviteCode:invite.code,individuals:[{...individual(72),look:look('S','4-6',2)}]});
+  assert.deepEqual({...link.readChampionshipLinkReply(invite.code,reply.code).guestIndividuals[0].look},look('S','4-6',2));
+  for(const looks of [null,'x',[['SSS','9-9',99]],[[{},[],'5']]])
+    assert.deepEqual({...link.readChampionshipLinkInvite(mutateCode(invite.code,p=>p.looks=looks)).hostIndividuals[0].look},look(null,null,1));
 });
 
 test('extension ancestry alone cannot leak into v1 full link profiles; v2 preserves it without enabling the ancestor',()=>{

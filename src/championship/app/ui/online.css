@@ -47,7 +47,33 @@
 .cm-online__input::placeholder { color: var(--c-text-3); }
 .cm-online__input--code::placeholder { font-family: var(--font-ui, system-ui, sans-serif); letter-spacing: 0; }
 :root body .cm-online__input.cm-online__input--code { width: 7.5em; font-family: ui-monospace, monospace; letter-spacing: 0.2em; text-align: center; }
-.cm-online__roomcode { margin: 0; padding: 10px 14px; border-radius: 12px; background: rgba(5, 7, 6, 0.8); border: 2px dashed var(--c-gold); color: var(--c-gold-strong); font-family: ui-monospace, monospace; font-size: calc(24px * var(--text-scale, 1)); font-weight: 900; letter-spacing: 0.3em; text-align: center; }
+/* ROOM_TICKET_20261224: the open room. Its number stands first and large; what opened it stands aside. */
+.cm-online .cm-online__coderow:not([hidden]) { display: grid; grid-template-columns: repeat(4, auto); align-items: center; justify-content: center; gap: 8px 14px; padding: 12px 14px; border-radius: 16px; border: 3px solid var(--ax-ink, #1c1c26);
+  background: radial-gradient(circle at 12% 50%, rgba(255, 210, 63, 0.28), transparent 46%), linear-gradient(180deg, #2a1f57, #17112f); box-shadow: 0 5px 0 var(--ax-ink, #1c1c26); overflow: hidden; }
+.cm-online .cm-online__coderow[hidden], .cm-online__rule[hidden] { display: none; }
+.cm-online .cm-online__coderow .cm-online__roomcode:not([hidden]) { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; display: flex; gap: 6px; min-width: 0; letter-spacing: 0; }
+.cm-online__roomcode > b { display: grid; place-items: center; width: 1.35em; height: 1.6em; border: 3px solid #16121f; border-radius: 10px; background: linear-gradient(180deg, #fff7d6 0 49%, #ffe08a 50%); box-shadow: 0 4px 0 #16121f; color: #2a1a00; font-size: calc(30px * min(var(--text-scale, 1), 1.15)); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+.cm-online__radar { position: relative; width: 52px; height: 52px; }
+.cm-online__radar > i { position: absolute; inset: 0; border: 3px solid #ffd23f; border-radius: 50%; transform: scale(0.25); opacity: 0; animation: cm-online-radar 2.1s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+.cm-online__radar > i:nth-child(2) { animation-delay: 0.7s; } .cm-online__radar > i:nth-child(3) { animation-delay: 1.4s; }
+.cm-online__radar::after { content: ""; position: absolute; inset: 19px; border-radius: 50%; background: #ffd23f; }
+/* The friend is here: the search ends in one steady green light. */
+.cm-online__coderow[data-peer="true"] .cm-online__radar > i { border-color: #4be39a; animation: none; opacity: 1; transform: scale(0.72); }
+.cm-online__coderow[data-peer="true"] .cm-online__radar::after { background: #4be39a; }
+.cm-online__count { min-width: 1.2em; color: #ffd23f; font-size: calc(46px * min(var(--text-scale, 1), 1.15)); font-weight: 900; line-height: 1; text-align: center; -webkit-text-stroke: 6px #16121f; paint-order: stroke fill; }
+.cm-online__count[hidden] { display: none; }
+.cm-online__rule { margin: 0; font-size: calc(13px * var(--text-scale, 1)); font-weight: 800; color: #ffd98a; }
+.cm-online--lobby[data-open="true"] { scroll-margin-top: 12px; }
+.cm-online--lobby[data-open="true"] > .cm-online__coderow { order: -4; }
+.cm-online--lobby[data-open="true"] > .cm-online__status { order: -3; text-align: center; font-size: calc(16px * var(--text-scale, 1)); }
+.cm-online--lobby[data-open="true"] > .cm-online__presence { order: -2; }
+.cm-online--lobby[data-open="true"] > .cm-online__rule { order: -1; text-align: center; }
+.cm-online--lobby[data-open="true"] > .cm-online__row { order: 1; justify-content: center; }
+.cm-online--lobby[data-open="true"] > :is(.cm-online__title, .cm-online__statusbar, .cm-online__hint, .cm-online__team, .cm-online__friendspar) { display: none; }
+@keyframes cm-online-radar { 0% { transform: scale(0.25); opacity: 0.95; } 100% { transform: scale(1); opacity: 0; } }
+:root[data-motion="reduced"] .cm-online__radar > i { animation: none; opacity: 0.6; transform: scale(0.72); }
+@media (prefers-reduced-motion: reduce) { .cm-online__radar > i { animation: none; opacity: 0.6; transform: scale(0.72); } }
+@media (max-width: 420px) { .cm-online .cm-online__coderow:not([hidden]) { grid-template-columns: repeat(3, auto); } .cm-online__coderow > .cm-online__button { grid-column: 1 / -1; justify-self: center; } .cm-online__radar { width: 40px; height: 40px; } .cm-online__radar::after { inset: 14px; } }
 .cm-online__tag { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1.5px solid var(--c-line-3); color: var(--c-text-3); font-size: calc(11px * var(--text-scale, 1)); font-weight: 800; vertical-align: middle; }
 .cm-online__section { margin: 6px 0 0; font-size: calc(13px * var(--text-scale, 1)); font-weight: 900; color: var(--c-text-2); letter-spacing: 0.04em; }
 .cm-online__section[hidden], .cm-online__list[hidden] { display: none; }
@@ -115,3 +141,21 @@
 @keyframes cm-way-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 :root[data-motion="reduced"] .cm-online__way-art { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .cm-online__way-art { animation: none !important; } }
+
+/* ROOM_WATCH_20261224: the friend left the running battle; it stands still and the seconds count down in the middle. */
+.cm-room-watch { position: fixed; z-index: 60; inset: 0; display: grid; place-items: center; padding: 16px; background: radial-gradient(closest-side, rgba(10, 8, 24, 0.62), rgba(10, 8, 24, 0.3)); pointer-events: none; animation: cm-room-watch-in 220ms ease-out; }
+.cm-room-watch__card:not([hidden]) { display: flex; }
+.cm-room-watch__card { position: relative; flex-direction: column; align-items: center; gap: 12px; max-width: min(84vw, 380px); padding: 20px 28px 22px; overflow: hidden;
+  border: 4px solid #16121f; border-radius: 10px 30px 10px 30px; background: linear-gradient(180deg, #fff7d6, #ffd976); box-shadow: 0 7px 0 #16121f, 0 22px 44px rgba(0, 0, 0, 0.45); color: #2a1a00; font-weight: 900; font-size: calc(20px * min(var(--text-scale, 1), 1.15)); line-height: 1.35; text-align: center; }
+.cm-room-watch[hidden], .cm-room-watch__count[hidden] { display: none; }
+.cm-room-watch__count { position: relative; display: grid; place-items: center; width: 92px; height: 92px; border: 4px solid #16121f; border-radius: 50%; background: #ec3f4f; color: #fff; font-size: 46px; font-variant-numeric: tabular-nums; line-height: 1; }
+.cm-room-watch__count::after { content: ""; position: absolute; inset: -4px; border: 4px solid #ec3f4f; border-radius: 50%; animation: cm-room-watch-ring 1s ease-out infinite; }
+.cm-room-watch[data-tone="won"] .cm-room-watch__card { background: linear-gradient(180deg, #d3ffe6, #67e6a4); color: #06331d; }
+.cm-room-watch[data-tone="lost"] .cm-room-watch__card { background: linear-gradient(180deg, #ffd9dd, #ff9aa5); color: #4c0410; }
+@keyframes cm-room-watch-in { from { opacity: 0; } }
+@keyframes cm-room-watch-ring { from { transform: scale(0.9); opacity: 0.8; } to { transform: scale(1.45); opacity: 0; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .cm-room-watch__card { flex-direction: row; gap: 18px; max-width: min(80vw, 520px); padding: 14px 24px 16px 18px; }
+  .cm-room-watch__count { flex: none; width: 72px; height: 72px; font-size: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .cm-room-watch, .cm-room-watch__count::after { animation: none; } .cm-room-watch__count::after { opacity: 0; } }

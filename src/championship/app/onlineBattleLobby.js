@@ -25,7 +25,7 @@ import { withUiIcon } from "../presentation/uiIconArt.js";
 import { formatTamerCode } from "../contracts/tamerCode.js";
 import { onlineText, onlineReasonText } from "../text/onlineText.js";
 import { raisingDisplayName } from "../text/zhHant.js";
-import { createPvpRoomSession } from "../online/pvpRoomSession.js";
+import { createPvpRoomSession, PVP_GONE_MS } from "../online/pvpRoomSession.js";
 
 function helpers(doc) {
   const el = (tag, className, text) => { const node = doc.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
@@ -84,9 +84,14 @@ export function mountRoomLobby(panel, { service, game, codeLength = 4, start, on
   const root = el("section", "cm-online cm-online--lobby"); root.dataset.onlinePanel = "room";
   root.append(el("h3", "cm-online__title", onlineText("roomTitle")), statusBar(doc, service), el("p", "cm-online__hint", onlineText("roomHint")));
   const status = el("p", "cm-online__status"); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite"); status.hidden = true;
+  // ROOM_TICKET_20261224: while a room is open its number is the page: digits that flip in one by one, a radar that
+  // looks for the friend, and the three-second count. The rows for opening a room stand aside (ui/online.css).
   const codeBox = el("p", "cm-online__roomcode"); codeBox.hidden = true;
   const copyRoom = button("copyRoom", "cm-online__button--ghost"); copyRoom.hidden = true;
-  const codeRow = el("div", "cm-online__coderow"); codeRow.append(codeBox, copyRoom);
+  const radar = el("span", "cm-online__radar"); radar.setAttribute("aria-hidden", "true"); radar.append(el("i"), el("i"), el("i"));
+  const count = el("strong", "cm-online__count"); count.setAttribute("aria-hidden", "true"); count.hidden = true;
+  const codeRow = el("div", "cm-online__coderow"); codeRow.hidden = true; codeRow.append(radar, codeBox, count, copyRoom);
+  const rule = el("p", "cm-online__rule", onlineText("roomLeaveRule")); rule.hidden = true;
   const presence = el("p", "cm-online__presence"); presence.hidden = true;
   const onCard = el("p", "cm-online__oncard", onlineText("roomOnCard")); onCard.hidden = true;
   const row = el("div", "cm-online__row");
@@ -99,7 +104,7 @@ export function mountRoomLobby(panel, { service, game, codeLength = 4, start, on
   // While the host waits, the brag card carries the room code to the friend who will type it in.
   const bragKey = typeof brag?.onOpen === "function" ? el("button", "cm-brag-cta cm-arcade-key", brag.label ?? "") : null;
   if (bragKey) { withUiIcon(bragKey, "camera", doc); bragKey.type = "button"; bragKey.dataset.onlineAction = "brag-card"; bragKey.hidden = true; bragKey.addEventListener("click", () => { brag.onOpen(bragKey); }); }
-  root.append(row, codeRow, presence, onCard, ...(bragKey ? [bragKey] : []), status);
+  root.append(row, codeRow, presence, rule, onCard, ...(bragKey ? [bragKey] : []), status);
   // A friend's saved defense team, played by the AI against the player's own team code.
   if (typeof onFriendSpar === "function") {
     const friendsBox = el("section", "cm-online__friendspar");
@@ -134,9 +139,12 @@ export function mountRoomLobby(panel, { service, game, codeLength = 4, start, on
   copyRoom.addEventListener("click", async () => { try { await clipboard?.writeText?.(codeBox.dataset.roomCode ?? ""); say(onlineText("roomCopied"), "ok"); } catch { say(onlineText("roomCode", { code: codeBox.dataset.roomCode ?? "" })); } });
 
   // PAGE_MOTION_20261224: the room number lands once, and the friend's arrival is seen.
-  const motion = createPageMotion(), seen = { code: null, peer: false };
+  const motion = createPageMotion(), seen = { code: null, peer: false, open: false, count: null };
   function moveIn(state) {
-    if (state.roomCode && state.roomCode !== seen.code) motion.slam(codeBox);
+    if (state.roomCode && state.roomCode !== seen.code) motion.deal(codeBox.querySelectorAll?.("b") ?? [], { step: 70 });
+    // The number is what the friend needs: it comes to the top of the page, whatever was scrolled to before.
+    if (!codeRow.hidden && !seen.open) root.scrollIntoView?.({ block: "start", behavior: motion.reduced ? "auto" : "smooth" });
+    seen.open = !codeRow.hidden;
     if (state.peerOnline && !seen.peer && !presence.hidden) motion.hop(presence);
     seen.code = state.roomCode ?? null; seen.peer = Boolean(state.peerOnline);
   }
@@ -144,9 +152,14 @@ export function mountRoomLobby(panel, { service, game, codeLength = 4, start, on
   function paint(state) {
     root.dataset.phase = state.phase;
     create.hidden = join.hidden = input.hidden = !["idle", "failed", "cancelled"].includes(state.phase);
-    cancel.hidden = ["idle", "failed", "cancelled", "playing"].includes(state.phase);
-    codeBox.hidden = !state.roomCode; if (state.roomCode) codeBox.textContent = onlineText("roomCode", { code: state.roomCode }); codeBox.dataset.roomCode = state.roomCode ?? "";
+    cancel.hidden = ["idle", "failed", "cancelled", "countdown", "playing"].includes(state.phase);
     const open = ["waiting", "joined", "ready", "countdown"].includes(state.phase);
+    codeBox.hidden = !(open && state.roomCode); codeRow.hidden = codeBox.hidden; rule.hidden = !open;
+    if (state.roomCode && codeBox.dataset.roomCode !== state.roomCode) {
+      codeBox.replaceChildren(...[...state.roomCode].map((digit) => el("b", "", digit))); codeBox.setAttribute("aria-label", onlineText("roomCode", { code: state.roomCode })); codeBox.setAttribute("role", "text");
+    }
+    codeBox.dataset.roomCode = state.roomCode ?? "";
+    root.dataset.open = String(open && Boolean(state.roomCode)); codeRow.dataset.peer = String(Boolean(state.peerOnline)); count.hidden = state.phase !== "countdown";
     copyRoom.hidden = !(open && state.roomCode); onCard.hidden = !(open && state.roomCode && state.role === "host");
     if (bragKey) bragKey.hidden = onCard.hidden;
     presence.hidden = !open || state.peerOnline === null; presence.textContent = onlineText(state.peerOnline ? "presenceOnline" : "presenceWaiting"); presence.dataset.online = String(Boolean(state.peerOnline));
@@ -162,7 +175,7 @@ export function mountRoomLobby(panel, { service, game, codeLength = 4, start, on
       case "joined": say(onlineText("guestJoined")); break;
       case "ready": say(onlineText("exchanging")); break;
       case "countdown": {
-        const tick = () => { const left = Math.max(0, Math.ceil((state.countdownEndsAt - Date.now()) / 1000)); say(left ? onlineText("countdown", { n: left }) : onlineText("starting"), "ok"); if (left) countdownTimer = setTimer(tick, 250); };
+        const tick = () => { const left = Math.max(0, Math.ceil((state.countdownEndsAt - Date.now()) / 1000)); say(left ? onlineText("countdown", { n: left }) : onlineText("starting"), "ok"); if (left !== seen.count) { seen.count = left; count.textContent = left ? String(left) : ""; if (left) motion.slam(count); } if (left) countdownTimer = setTimer(tick, 250); };
         tick(); break;
       }
       case "playing":
@@ -196,6 +209,49 @@ export function mountRoomLobby(panel, { service, game, codeLength = 4, start, on
   join.addEventListener("click", () => { if (!/^[0-9]{4,6}$/.test(input.value.trim())) { say(onlineReasonText("INVALID"), "error"); return; } void begin("guest"); });
   cancel.addEventListener("click", () => { void session?.cancel(); });
   return Object.freeze({ element: root, get session() { return session; }, dispose() { motion.dispose(); clearTimer(countdownTimer); if (!handedOff) session?.dispose(); service.setActiveRoom?.(null); root.remove(); } });
+}
+
+/** Why a room battle was decided by somebody walking away; null when it was fought out. */
+export function roomVerdictText(verdict) {
+  if (!verdict?.reason) return null;
+  return onlineText(verdict.winner === "peer" ? "pvpSelfGone" : verdict.reason === "PEER_LEFT" ? "pvpPeerLeftWin" : "pvpPeerGoneWin");
+}
+
+/** A short drop of the line passes unseen; after this the battle stands still and the seconds show. */
+export const ROOM_HOLD_AFTER_MS = 2000;
+/**
+ * ROOM_WATCH_20261224 (Owner: 「對手如果離開應該會停住」): the battle stands still while the friend is away and once somebody
+ * walking away has decided it. A page that cannot reach the room itself never gets that word: it plays on after the count.
+ */
+export function roomHolds(state, now = Date.now()) {
+  if (state?.verdict?.reason) return true;
+  const away = state?.peerGoneSince == null ? null : now - state.peerGoneSince;
+  return away !== null && away >= ROOM_HOLD_AFTER_MS && away < PVP_GONE_MS + 5000;
+}
+
+/**
+ * The word in the middle of the held battle (Owner: 「把那個提示放在畫面中間就好了」): the friend is away and the seconds left
+ * of the 20, or who won by it. Nothing on the screen while both are there.
+ */
+export function mountRoomWatch(host, session, { doc = globalThis.document, setTimer = globalThis.setTimeout, clearTimer = globalThis.clearTimeout, now = () => Date.now() } = {}) {
+  const { el } = helpers(doc), motion = createPageMotion();
+  const layer = el("div", "cm-room-watch"), card = el("div", "cm-room-watch__card"), count = el("strong", "cm-room-watch__count"), line = el("span", "cm-room-watch__line");
+  layer.hidden = true; layer.setAttribute("role", "status"); count.setAttribute("aria-hidden", "true"); card.append(count, line); layer.append(card); host.append(layer);
+  let timer = null, shown = null;
+  function paint(state) {
+    clearTimer(timer); timer = null;
+    const said = roomVerdictText(state.verdict), gone = said ? null : state.peerGoneSince ?? null, held = roomHolds(state, now());
+    layer.hidden = !held;
+    if (gone !== null) timer = setTimer(() => paint(session.state), 200);
+    if (!held) { shown = null; return; }
+    const tone = said ? (state.verdict.winner === "me" ? "won" : "lost") : "gone", left = gone === null ? "" : String(Math.max(1, Math.ceil((gone + PVP_GONE_MS - now()) / 1000)));
+    layer.dataset.tone = tone; count.hidden = gone === null;
+    if (count.textContent !== left) { count.textContent = left; if (shown === tone && left) motion.hop(count); }
+    // The line is written once, so a screen reader hears it once; the figure above it counts.
+    if (shown !== tone) { shown = tone; line.textContent = said ?? onlineText("pvpPeerGone"); motion.slam(card); }
+  }
+  const off = session.subscribe(paint);
+  return Object.freeze({ element: layer, dispose() { clearTimer(timer); off?.(); motion.dispose(); layer.remove(); } });
 }
 
 export function mountQuickMatchLobby(panel, { service, game, start, doc = globalThis.document } = {}) {

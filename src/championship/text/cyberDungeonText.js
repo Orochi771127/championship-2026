@@ -6,7 +6,7 @@ import {withHans} from './zhHans.js';
 export const CYBER_DUNGEON_COPY = withHans(deepFreeze({
   'zh-Hant': {
     'pillar.heading': '三大核心對戰模式',
-    'pillar.auto.title': '冠軍錦標賽',
+    'pillar.auto.title': '冠軍賽',
     'pillar.auto.sub': '自動對戰・方針決勝',
     'pillar.arena.title': '數據競技場',
     'pillar.arena.sub': '2D 手動格鬥・走位連招',

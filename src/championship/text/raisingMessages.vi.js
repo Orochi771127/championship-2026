@@ -35,14 +35,14 @@ export const SEQUENTIAL = Object.freeze([
   "Mua được đồ săn mới ở cửa hàng rồi à? Nhớ vào mục Trang bị để gắn đồ mới trước khi lên đường nhé!",
   "Đừng để bạn đồng hành ngồi chơi cả ngày! Chịu khó cho nó luân phiên tập ở các công trình khác nhau thì nó mới lớn nhanh được!",
   "Tung tuyệt chiêu hay dùng kỹ năng hỗ trợ đều tốn TP. Nhớ để dành một ít cho lúc quyết định nhé!",
-  "Trong vòng 3 năm, chỉ cần giành cúp vàng vòng loại giải vô địch một lần là bạn có vé dự vòng chung kết kỳ sau!",
+  "Thắng đủ trận tranh danh hiệu, cánh cửa Giải vô địch sẽ mở ra! Vào trang giải để xem còn thiếu mấy trận nhé!",
   "Gặp đội \"Người Khổng Lồ Hoang Dã\" trên sàn đấu thì hãy cẩn thận, cả đội đều theo lối đánh nặng đòn!",
   "Giấy phép nuôi dưỡng quyết định bạn nuôi được đến giai đoạn nào. Muốn thấy bạn đồng hành tiến xa hơn thì cứ nâng hạng trước.",
   "Mùa thu dày đặc các trận tranh danh hiệu. Hãy đưa đội chủ lực vào phong độ đỉnh cao thật sớm nhé!",
   "Công trình mới mua sẽ nằm trong kho trước. Nhớ mở \"Bố trí công trình\" đặt ra trang trại thì bạn đồng hành mới dùng được nhé.",
   "Nhớ thường xuyên xoa đầu bạn đồng hành nhé! Vui lên là nó bớt căng thẳng ngay. Cứ ủ rũ mãi là dễ đổ bệnh đấy!",
   "Đừng buồn khi bạn đồng hành hết tuổi thọ và trở lại thành trứng nhé! Khi nở ra lần nữa, nó sẽ mang theo những gì đã tích lũy và trở nên mạnh hơn!",
-  "Cả vòng loại và vòng chung kết giải vô địch đều diễn ra vào ngày 5 mùa thu. Hãy nâng hạng và đến thách đấu!",
+  "Tháng nào cũng đăng ký được Giải vô địch. Thắng liền ba trận là lên ngôi, hãy đến thách đấu!",
   "Đi săn đừng chỉ trông vào dây thừng. Dùng thêm mồi thịt, đạn tê liệt và bẫy, bắt hàng hiếm dễ hơn hẳn!",
   "Đi qua cổng vào khung giờ khác nhau thì thời tiết cũng khác. Có những bạn chỉ xuất hiện trong một kiểu thời tiết thôi đấy!",
   "Hạng càng cao, liên minh càng cho bạn mở thêm đất trang trại. Muốn xây trang trại trong mơ thì hãy thắng thật nhiều!",
@@ -100,6 +100,8 @@ export const RANDOM = Object.freeze([
 ]);
 
 export const EXTRA = Object.freeze({
+  "270": "Giải vô địch đã mở cửa chào bạn! Hãy đăng ký ở Lịch trình rồi dẫn cộng sự đến thách đấu!",
+  "271": "Chúc mừng nhà vô địch! Tên bạn và cộng sự đã được khắc lên cúp vô địch!",
   "94": "Chuông điểm danh trận tranh danh hiệu vang rồi! Mau đến Đấu trường điểm danh thôi!",
   "95": "Bạn đồng hành đang đói bụng rồi, hãy cho ăn thịt hoặc protein nhé.",
   "96": "Bạn đồng hành sắp nổ tung vì căng thẳng rồi! Mau đưa vào phòng y tế nghỉ, hoặc xoa đầu nó nhiều vào nhé.",
