@@ -105,7 +105,13 @@ export function createChampionshipView({ root, source }) {
   back.addEventListener("click", () => intents.leave?.());
   // CUP_STAGE_20261224: the page's one key sits beside it, so it is on the screen at every size.
   let mainKey = null, prize = null;
-  function setMainKey(node) { mainKey = node; footer.replaceChildren(...[back, node].filter(Boolean)); }
+  function setMainKey(node) {
+    mainKey = node;
+    // Beside another key the way back is one short word.
+    back.textContent = node ? uiText("返回") : uiText("返回對戰選單");
+    back.setAttribute("aria-label", uiText("返回對戰選單"));
+    footer.replaceChildren(...[back, node].filter(Boolean));
+  }
   footer.append(back);
   shell.append(board, notice, footer);
   root.append(shell);
