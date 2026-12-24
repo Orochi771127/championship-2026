@@ -61,7 +61,7 @@ export function createMoveSounds({ output, bank = null } = {}) {
   const casts = new Map();
   const voices = new Set();
   const stats = { cast: 0, travel: 0, blow: 0, support: 0, land: 0, missed: 0 };
-  let supportAt = -10;
+  let supportAt = -10, spokeAt = -10;
   // Hushed: a scene that wants silence. Pace: how fast the fight is shown (a replay or a watched fight at 2x).
   let hushed = false, pace = 1, fielded = [];
 
@@ -143,6 +143,8 @@ export function createMoveSounds({ output, bank = null } = {}) {
     wing: ({ pan = 0 } = {}) => ready(WING_STROKE) && Boolean(light(WING_STROKE, -5, { pan })),
     /** A support move has just sounded: the events it sets off (weather, a decoy, a stance) stay quiet. */
     supportNow: () => clock() - supportAt < 0.12,
+    /** Any move with its own sounds has just gone out or struck: the weather it brings adds nothing. */
+    spokeNow: () => clock() - spokeAt < 0.12,
     /** The wind-up: it ends on the release, whatever the length of this cast. */
     cast({ moveId, actionId, windup = 0.2, pan = 0, element = null }) {
       const basic = basicSoundOf(moveId, element);
@@ -187,10 +189,10 @@ export function createMoveSounds({ output, bank = null } = {}) {
         return state.released;
       }
       // A blow at arm's length has no travel: the blow itself is the next sound.
-      if (!row.fly || state.counted) { state.released = true; return this.covers(moveId); }
+      if (!row.fly || state.counted) { state.released = true; if (!this.covers(moveId)) return false; spokeAt = clock(); return true; }
       state.fly = start(`fly/${row.fly}`, { pan, from: row.after ? 0 : Math.max(0, row.flyLength - row.travel / pace) });
       state.released = Boolean(state.fly);
-      if (state.fly) stats.travel += 1;
+      if (state.fly) { stats.travel += 1; spokeAt = clock(); }
       return state.released;
     },
     /** A contact, or the burst of a shot that met nobody. `silent`: a guard answers with its own sound.
@@ -198,7 +200,8 @@ export function createMoveSounds({ output, bank = null } = {}) {
     blow({ moveId, actionId, final = false, pan = 0, gain = 1, silent = false, open = false, at = null }) {
       const { basic } = casts.get(actionId ?? moveId) ?? {};
       if (basic) {
-        const state = stateOf(moveId, actionId), when = Number.isFinite(at) ? at : clock();
+        // On the clock of the ear: the picture holds on every pellet of a breath, so three contacts of one instant of the rules are seen, and heard, apart.
+        const state = stateOf(moveId, actionId), when = clock();
         const same = Math.abs(when - state.at) < SAME_BLOW_SECONDS;
         // Dropped from the cache while the shot was in the air: the engine answers.
         if (!silent && !ready(`hit/${basic[0]}`)) return false;
@@ -222,6 +225,7 @@ export function createMoveSounds({ output, bank = null } = {}) {
         state.fly = null;
       }
       if (same || silent || !here) return here;
+      spokeAt = clock();
       // The blows only the picture shows after this one. A final contact that comes early closes the move at once.
       const first = rules[rule], base = row.strikes[first], early = closing && rule < rules.length - 1;
       const drawn = early || extra ? [] : row.strikes.slice(first + 1, rules[rule + 1] ?? row.strikes.length);

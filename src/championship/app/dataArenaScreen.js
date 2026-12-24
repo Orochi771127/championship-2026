@@ -1939,7 +1939,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           break;
         }
         case 'CLASH': fightSound(event, () => audio?.playImpact({ clash: true })); break;
-        case 'WEATHER_START': if (!ownSupport()) audio?.playMove({ archetype: 'VORTEX_PULL', element: event.kind === 'SUN' ? 'fire' : event.kind === 'RAIN' ? 'water' : event.kind === 'HAIL' ? 'ice' : 'earth' }); break;
+        case 'WEATHER_START': if (!ownSupport() && !audio?.moves?.spokeNow()) audio?.playMove({ archetype: 'VORTEX_PULL', element: event.kind === 'SUN' ? 'fire' : event.kind === 'RAIN' ? 'water' : event.kind === 'HAIL' ? 'ice' : 'earth' }); break;
         case 'DECOY_SPAWN': if (!ownSupport()) audio?.playMove({ archetype: 'TELEKINESIS_SLAM', element: 'light', phase: 'cage' }); break;
         case 'DECOY_BREAK': fightSound(event, () => audio?.playImpact({ guardBreak: true })); break;
         case 'SUDDEN_DEATH': fightSound(event, () => audio?.play('warn')); banner(t('relay.suddenDeathShort'), 'warn', 2000); break;

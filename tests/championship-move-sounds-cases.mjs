@@ -245,18 +245,18 @@ test("a basic attack borrows an approved move of the fighter's element: wind-up,
   assert.deepEqual([...kinds].sort(), Object.keys(BASIC_SOUNDS).sort());
   assert.equal(elements.size, 10);
   for (const moveId of kinds) for (const element of elements) {
-    const [id, trim] = basicSoundOf(moveId, element), [hit, cast, fly] = basicSoundKeys(moveId, element), { moves, played, take, stops } = rig();
+    const [id, trim] = basicSoundOf(moveId, element), [hit, cast, fly] = basicSoundKeys(moveId, element), { moves, played, take, stops, context } = rig();
     assert.ok(Object.hasOwn(BASIC_SOUNDS[moveId], element.toLowerCase()) && trim <= 1 && trim >= -10, `${moveId} ${element}`);
     assert.ok(MOVE_SOUNDS[id].cast.startsWith(element.toLowerCase()), `${moveId} ${element} ${id}`);
     assert.equal(moves.cast({ moveId, actionId: 1, windup: 0.3, element }), true);
     assert.equal(moves.release({ moveId, actionId: 1 }), true);
-    assert.equal(moves.blow({ moveId, actionId: 1, at: 1 }), true);
-    assert.equal(moves.blow({ moveId, actionId: 1, at: 1.02, final: true }), true);
+    context.currentTime = 1; assert.equal(moves.blow({ moveId, actionId: 1, at: 1 }), true);
+    context.currentTime = 1.02; assert.equal(moves.blow({ moveId, actionId: 1, at: 1.02, final: true }), true);
     assert.ok(played.at(-1).gain < 0.7 * 1.13, "never over a move");
     assert.deepEqual(take(), [cast, ...(fly ? [fly] : []), hit]);
     assert.ok(stops.every(([, how]) => how === undefined || how.after <= 0.6), "no long tail");
-    // Three shots of one breath that land apart are three blows; a guard answers for itself.
-    moves.blow({ moveId, actionId: 1, at: 1.2 }); moves.blow({ moveId, actionId: 1, at: 1.4, silent: true });
+    // Shots of one breath that are seen to land apart are blows of their own, whatever the rules' clock says; a guard answers for itself.
+    context.currentTime = 1.15; moves.blow({ moveId, actionId: 1, at: 1.03 }); context.currentTime = 1.4; moves.blow({ moveId, actionId: 1, at: 1.4, silent: true });
     assert.deepEqual(take(), [hit]);
   }
   const both = rig();
@@ -295,6 +295,23 @@ test("a basic attack answers for its own late receipt, and leaves a file that is
   take(); here = false;
   assert.equal(moves.blow({ ...blow, at: 1 }), false);
   assert.equal(moves.blow({ ...blow, at: 1, silent: true }), true, "a guard answers for itself");
+});
+
+test("the weather an attack brings is heard in the attack; weather from elsewhere keeps its own voice", () => {
+  const { moves, context } = rig(), id = "pb-084";
+  context.currentTime = 5;
+  assert.equal(moves.spokeNow(), false);
+  moves.cast({ moveId: id, actionId: 1, windup: 0.3 });
+  assert.equal(moves.spokeNow(), false, "a wind-up is no answer yet");
+  moves.release({ moveId: id, actionId: 1 });
+  assert.equal(moves.spokeNow() && !moves.supportNow(), true);
+  context.currentTime = 6; assert.equal(moves.spokeNow(), false);
+  moves.blow({ moveId: id, actionId: 1, at: 6 }); assert.equal(moves.spokeNow(), true);
+  const empty = rig({ loaded: () => false }); empty.context.currentTime = 5;
+  empty.moves.release({ moveId: "pb-001", actionId: 1 }); empty.moves.blow({ moveId: id, actionId: 2, at: 5 });
+  assert.equal(empty.moves.spokeNow(), false, "nothing was heard: the engine answers");
+  const screen = fs.readFileSync("src/championship/app/dataArenaScreen.js", "utf8");
+  assert.match(screen, /case 'WEATHER_START': if \(!ownSupport\(\) && !audio\?\.moves\?\.spokeNow\(\)\)/);
 });
 
 test("a winged fighter's stroke is the recording of the wing moves; without it the engine answers", () => {
