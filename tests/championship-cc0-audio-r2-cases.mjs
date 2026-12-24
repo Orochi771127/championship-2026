@@ -797,33 +797,35 @@ test("files that hang or fail ahead of the press give their places back, and nev
   }
 });
 
-test("the page asks for the entering key's files at once, for the rest behind its pictures, and never for a sound device", () => {
-  const page = (readyState) => {
-    const asked = [], on = {}, doc = { readyState, addEventListener() {}, removeEventListener() {} };
-    const view = { addEventListener: (type, run) => { on[type] = run; }, removeEventListener: (type) => { delete on[type]; } };
-    const kept = [globalThis.fetch, Object.getOwnPropertyDescriptor(globalThis, "location")];
-    globalThis.fetch = async url => { asked.push(fileOf(url)); return { ok: false }; };
-    Object.defineProperty(globalThis, "location", { value: { href: "https://example.test/" }, configurable: true, writable: true });
-    const restore = () => { globalThis.fetch = kept[0]; if (kept[1]) Object.defineProperty(globalThis, "location", kept[1]); else delete globalThis.location; };
-    return { asked, on, doc, view, restore };
+test("the page asks for the entering key's files at once, for the rest behind its pictures, never for a sound device, and never twice", async () => {
+  const kept = [globalThis.fetch, Object.getOwnPropertyDescriptor(globalThis, "location")], asked = [], names = keys => keys.map(key => `${key}_a.mp3`);
+  const turn = () => new Promise(done => setTimeout(done, 5)), noDevice = () => assert.fail("no device before the press");
+  const page = (readyState, getOutput) => {
+    const on = {}, sound = new ArcadeSound(getOutput), view = { addEventListener: (type, run) => { on[type] = run; }, removeEventListener: type => { delete on[type]; } };
+    asked.length = 0;
+    return { on, sound, dispose: installArcadeFx({ doc: { readyState, addEventListener() {}, removeEventListener() {} }, view, sound, juice: { dispose() {} } }) };
   };
-  const calls = [], sound = new ArcadeSound(() => assert.fail("no device before the press"));
-  sound.fetchAhead = keys => calls.push(keys);
-  const { on, doc, view, restore } = page("interactive");
+  globalThis.fetch = async url => { asked.push(fileOf(url)); return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) }; };
+  Object.defineProperty(globalThis, "location", { value: { href: "https://example.test/" }, configurable: true, writable: true });
   try {
-    const dispose = installArcadeFx({ doc, view, sound, juice: { dispose() {} } });
-    assert.deepEqual(calls, [FIRST_PRESS_KEYS]);
-    on.load(); assert.deepEqual(calls, [FIRST_PRESS_KEYS, TITLE_PAGE_KEYS]);
-    dispose(); assert.deepEqual(on, {});
-  } finally { restore(); }
-  const late = page("complete");
-  try {
-    const own = new ArcadeSound(() => assert.fail("no device before the press"));
-    own.awake = true; own.fetchAhead(FIRST_PRESS_KEYS);
-    assert.deepEqual(late.asked, [], "a page that has been pressed asks in its own way");
-    installArcadeFx({ doc: late.doc, view: late.view, getOutput: () => assert.fail("no device before the press"), juice: { dispose() {} } });
-    return new Promise(done => setTimeout(done, 5)).then(() => { assert.deepEqual(late.asked, [...FIRST_PRESS_KEYS, ...TITLE_PAGE_KEYS].map(key => `${key}_a.mp3`)); }).finally(late.restore);
-  } catch (error) { late.restore(); throw error; }
+    // Pressed before the pictures are there: that press asks for the rest itself.
+    const phone = () => { const mock = strictPage(); mock.context.state = "suspended"; mock.context.resume = async () => { mock.context.state = "running"; }; return mock; };
+    const { output, events } = phone(), early = page("interactive", () => output);
+    await turn(); assert.deepEqual(asked, names(FIRST_PRESS_KEYS));
+    early.sound.wake("tap"); await turn();
+    assert.equal(events.bufferSources.length, 1, "heard"); assert.equal(events.osc, 0);
+    early.on.load(); await turn();
+    assert.ok(asked.includes("toggle_a.mp3")); assert.deepEqual(asked.filter((file, at) => asked.indexOf(file) !== at), [], "asked twice");
+    early.dispose(); assert.deepEqual(early.on, {});
+    // Not pressed yet when they are.
+    const slow = page("interactive", noDevice);
+    await turn(); assert.deepEqual(asked, names(FIRST_PRESS_KEYS));
+    slow.on.load(); await turn(); assert.deepEqual(asked, names([...FIRST_PRESS_KEYS, ...TITLE_PAGE_KEYS]));
+    // Installed when they are there already. The press before it used up all that had come but the partner's voice.
+    const used = phone(); new ArcadeSound(() => used.output).wake("tap"); await turn();
+    page("complete", noDevice); await turn();
+    assert.deepEqual(asked, names([...FIRST_PRESS_KEYS, ...TITLE_PAGE_KEYS].filter(key => key !== "chirp")));
+  } finally { globalThis.fetch = kept[0]; if (kept[1]) Object.defineProperty(globalThis, "location", kept[1]); else delete globalThis.location; }
 });
 
 test("the decoded cache has a ceiling, drops what was unused for longest, and a new visit loads it again", async () => {
