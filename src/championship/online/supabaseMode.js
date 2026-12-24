@@ -5,7 +5,7 @@
 // directly. Room updates arrive over a private Broadcast channel
 // (`pvp:<matchId>`) with a slow poll as the fallback.
 
-import { ONLINE_OAUTH_PROVIDERS } from "./onlineServiceConfig.js";
+import { ONLINE_OAUTH_PROVIDERS, ONLINE_RUNTIME_CONFIG_KEY } from "./onlineServiceConfig.js";
 
 export const SUPABASE_MODE = "SUPABASE";
 export const ONLINE_SESSION_STORAGE_KEY = "championship-online";
@@ -102,6 +102,10 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
       let user = await currentUser();
       if (!user) {
         if (!allowGuest) throw Object.assign(new Error("SIGNED_OUT"), { reason: "SIGNED_OUT" });
+        // A driven browser on the shipped project is one of our own page checks, never a player: no guest account for it.
+        // A check that needs an account names its own project in the page config.
+        const own = win?.[ONLINE_RUNTIME_CONFIG_KEY];
+        if (win?.navigator?.webdriver === true && !(own?.url ?? own?.supabaseUrl)) throw Object.assign(new Error("AUTOMATED"), { reason: "NETWORK" });
         const { data, error } = await client.auth.signInAnonymously();
         if (error) throw Object.assign(new Error(error.message), { reason: "ANONYMOUS_SIGNIN_FAILED" });
         user = data.user;
@@ -180,6 +184,7 @@ export function createSupabaseAdapter({ library, url, anonKey, sessionStorage = 
     async setReady(matchId) { const out = await rpc("set_pvp_ready", { p_match_id: matchId }); await this.announce(matchId); return out; },
     async getMatch(matchId) { const data = await rpc("get_pvp_match", { p_match_id: matchId }); return data?.ok === false ? null : data; },
     async reportResult(matchId, result) { const out = await rpc("report_pvp_result", { p_match_id: matchId, p_result: result }); await this.announce(matchId); return out; },
+    async logArenaMatch(report) { return rpc("log_arena_match", report); },
     async cancelRoom(matchId) { const out = await rpc("cancel_pvp_room", { p_match_id: matchId }); await this.announce(matchId); return out; },
     /** Tells the other side to re-read the match row. */
     async announce(matchId) {

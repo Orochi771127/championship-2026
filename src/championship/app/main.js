@@ -184,6 +184,7 @@ import { createArenaRecordPort, dropDeviceArenaProgress } from './arenaRecordPor
 // local simulation until a Supabase project is configured.
 import { createChampionshipCloudService, authReturnReason } from '../online/championshipCloudService.js';
 import { createCloudAutoBackup } from '../online/cloudAutoBackup.js';
+import { arenaMatchReport, sendArenaMatchReport } from '../online/arenaMatchReport.js';
 import { resolveOnlineServiceConfig, ONLINE_OAUTH_PROVIDERS } from '../online/onlineServiceConfig.js';
 // Phase 01 Playtest Telemetry & Feedback (Owner 2026-12-10 / 2026-12-15):
 // opt-in anonymous analytics (GA4 + first-party Supabase dual-sink) & zero-PII feedback.
@@ -5894,7 +5895,9 @@ async function enterDataArena(dataArenaButton, { campaign = null, onCampaignResu
         return out;
       } : null,
       // Online 3v3 by room number (ONLINE_ARENA_3V3_20261217): no account needed; hidden while no server is set.
-      online: onlineConfig.arenaServer ? { server: onlineConfig.arenaServer, tamerName: app.getOpeningState?.()?.trainerName ?? '', enterRoom: room === true && !campaign } : null,
+      online: onlineConfig.arenaServer ? { server: onlineConfig.arenaServer, tamerName: app.getOpeningState?.()?.trainerName ?? '', enterRoom: room === true && !campaign,
+        // One row per side in the match log, from a real visit to the official site only: our own checks play here too.
+        onMatch: analyticsTraffic === 'public_player' ? told => { void sendArenaMatchReport(arenaMatchReport({ ...told, build: bundleName() }), report => onlineService().logArenaMatch(report)); } : null } : null,
       // Sponsor stake contracts (AWAKENING_OVERDRIVE_20261109): the one armed in the battle menu rides the next cup or relay.
       sponsor: { begin: (power) => { if (refusedByLostStage()) return null; const result = app.beginArenaSponsorContract?.(power) ?? null;
           showSponsorNotice(result?.ok ? result : null, result?.ok ? null : app.takeSponsorRefusal?.() ?? null); return result; },
