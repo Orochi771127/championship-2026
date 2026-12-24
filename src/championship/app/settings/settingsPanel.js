@@ -168,7 +168,7 @@ export function createSettingsPanel({
     if (id === "sound") return values.muted ? uiText("靜音") : uiText("總音量 {volume}%", { volume: values.masterVolume });
     if (id === "language") return choiceName(LOCALE_CHOICES, values.locale);
     if (id === "access") return uiText("減少動態：{state}", { state: uiText(resolved.reducedMotion ? "開啟" : "關閉", { context: "state" }) });
-    if (id === "data") return uiText("存檔只在本機");
+    if (id === "data") return newsText("saveLine").replace(/[。.]$/u, "");
     return "";
   }
 

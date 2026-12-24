@@ -4180,8 +4180,9 @@ function refreshStatusBar() {
     reading.time = display.time;
     // Product readouts on the same bar (2026-09-29): bits held, today's title
     // matches (the same capped list the Battle menu shows), the save state.
-    reading.bits = app.getShopFrame()?.bits ?? null;
-    reading.testDiamonds = FRIENDS_PLAYTEST_POLICY.enabled ? app.getCageEditFrame()?.testDiamonds ?? null : null;
+    const shop = app.getShopFrame();
+    reading.bits = shop?.bits ?? null;
+    reading.testDiamonds = shop?.testDiamonds ?? 0;
     reading.todayMatches = Math.min(app.getAvailableBattleRecordIndices().length, BATTLE_MATCH_LIST_CAP);
     const status = app.savePort?.getStatus?.() ?? null;
     reading.save = status ? { ...status, autosavePending: (autosave?.inspect().pending.length ?? 0) > 0 } : null;

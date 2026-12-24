@@ -53,17 +53,20 @@ test('normal presentation intent purchases one row through the app and republish
  finally {unsubscribe?.();await a.dispose();}
 });
 
-test('header projects only test balance, supports all locales, and preserves no-wallet preview',async()=>{
+test('header always shows the diamond figure, 0 too, in all locales, and a tap opens nothing',async()=>{
  const {createControlledDocument}=await import('./helpers/controlled-database-dom.mjs');
  const {createChampionshipStatusBar}=await import('../src/championship/app/championshipStatusBar.js');
- const {LOCALES,setLocale}=await import('../src/championship/text/locale.js');
- const {uiText}=await import('../src/championship/text/uiText.js');
+ const {LOCALES,setLocale,formatNumber}=await import('../src/championship/text/locale.js');
  const previous=globalThis.document,doc=createControlledDocument();const create=doc.createElement.bind(doc);doc.createElement=tag=>{const n=create(tag);n.offsetHeight=44;return n;};globalThis.document=doc;
  const host=doc.createElement('main');doc.body.append(host);let bar;
  try {bar=createChampionshipStatusBar({root:host});const diamond=host.querySelector('.cm-status-bar__diamond');
-  bar.render({testDiamonds:null});assert.equal(diamond.dataset.testWallet,'false');assert.equal(diamond.textContent,uiText('HUD_PREVIEW'));
-  for(const locale of LOCALES){setLocale(locale);for(const amount of [10000,9000,8000,7000,0]){bar.render({testDiamonds:amount});bar.relabel();assert.equal(diamond.dataset.testWallet,'true');assert.equal(Number(diamond.getAttribute('aria-label').replace(/[^0-9]/g,'')),amount);assert.notEqual(diamond.textContent,uiText('HUD_PREVIEW'));}}
-  bar.render({testDiamonds:null});assert.equal(diamond.dataset.testWallet,'false');assert.equal(diamond.textContent,uiText('HUD_PREVIEW'));
+  // Owner 2026-12-24: 「你要寫零」, and no top-up dialog behind it. The figure stands twice: the full one and the phone's short one.
+  const figures=()=>diamond.children.filter(n=>/diamond-text|compact-value/.test(n.className)).map(n=>n.textContent);
+  assert.deepEqual(figures(),['0','0']);
+  for(const missing of [null,undefined,NaN,-1]){bar.render({testDiamonds:missing});assert.deepEqual(figures(),['0','0']);}
+  assert.notEqual(diamond.tagName.toLowerCase(),'button');assert.equal(diamond.getAttribute('aria-haspopup'),null);
+  diamond.click();assert.equal(doc.querySelector('dialog'),null);
+  for(const locale of LOCALES){setLocale(locale);for(const amount of [10000,9000,8000,7000,0]){bar.render({testDiamonds:amount});bar.relabel();assert.equal(Number(diamond.getAttribute('aria-label').replace(/[^0-9]/g,'')),amount);assert.equal(figures()[0],String(formatNumber(amount)));}}
  }finally{bar?.dispose();setLocale('zh-Hant');globalThis.document=previous;}
 });
 

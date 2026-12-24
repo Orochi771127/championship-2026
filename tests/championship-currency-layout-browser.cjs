@@ -85,7 +85,9 @@ const intersects=(a,b)=>a&&b&&Math.min(a.right,b.right)-Math.max(a.x,b.x)>1&&Mat
    }
    // Real component click/keyboard/focus behavior with exact readouts.
    if(!diagnostic){const labels=await page.evaluate(()=>window.fixtureRender({bits:Number.MAX_SAFE_INTEGER,diamonds:Number.MAX_SAFE_INTEGER,phase:'SAVE_FAILED',matches:1}));
-    for(const [selector,label] of [['.cm-status-bar__bits',labels.bitsLabel],['.cm-status-bar__diamond',labels.diamondLabel]]){await page.locator(selector).click();await page.locator('dialog[open]').waitFor();assert.equal(await page.locator('#cm-dialog-title').innerText(),label);await page.keyboard.press('Escape');await page.locator('dialog[open]').waitFor({state:'detached'});}
+    await page.locator('.cm-status-bar__bits').click();await page.locator('dialog[open]').waitFor();assert.equal(await page.locator('#cm-dialog-title').innerText(),labels.bitsLabel);await page.keyboard.press('Escape');await page.locator('dialog[open]').waitFor({state:'detached'});
+    // Owner 2026-12-24: the diamond figure is a readout until a top-up shop exists; a tap on it opens nothing.
+    await page.locator('.cm-status-bar__diamond').dispatchEvent('click');await page.waitForTimeout(200);assert.equal(await page.locator('dialog[open]').count(),0);
     await page.locator('.cm-status-bar__save').click();assert.equal(await page.evaluate(()=>window.saveOpens),1);await page.locator('.cm-status-bar__save').focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>window.saveOpens),2);
     await page.locator('.cm-status-bar__matches').click();assert.equal(await page.evaluate(()=>window.matchOpens),1);
    }
