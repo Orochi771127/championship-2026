@@ -19,9 +19,10 @@ import { statusAilmentLook } from "./battleStatusAilmentFx.js";
 
 const ROOT = "assets/production/original-";
 const SETS = Object.freeze({ m: "move-sfx-r3/", a: "auto-sfx-r3/", f: "fight-sfx-r3/" });
-// Six fighters' moves, calls and ailments are about 20 MB decoded (48 kHz stereo is 0.37 MB a second). The bank goes
-// with the battle; what is unused for longest leaves first and comes back from the browser's own cache.
-export const BATTLE_SFX_CACHE_BYTES = 26 * 1024 * 1024;
+// Six fighters' moves, calls and ailments are about 20 MB decoded (48 kHz stereo is 0.37 MB a second), 31 MB for the
+// heaviest six there are. The older sample layer (8 MB) is no longer loaded beside them. The bank goes with the battle;
+// what is unused for longest leaves first and comes back from the browser's own cache.
+export const BATTLE_SFX_CACHE_BYTES = 32 * 1024 * 1024;
 export const BATTLE_RULE_FPS = 59.826;
 /** Contacts of one move closer than this are one blow. The table counts blows by the same rule. */
 export const SAME_BLOW_FRAMES = 4;
@@ -123,7 +124,7 @@ export function createBattleMoveSounds({ output, movesOf = () => [], pace = () =
   // `ruled`: how many sounds the rules had reported by the last look.
   let supported = -1000, disposed = false, ruled = null;
   // The view before this one: what it holds still decides which frames count for a planned blow.
-  let past = { frame: null, pause: 0, slowdown: 0, locked: false }, launcher = null, flow = { frame: 0, at: -10, pace: 1, share: 1, last: 0, moved: -10 };
+  let past = { frame: null, pause: 0, slowdown: 0, locked: false }, launcher = null, flow = { frame: 0, at: -10, pace: 1, share: 1, last: 0, moved: -10, usual: 0.02 };
 
   const clock = () => Number(output.context.currentTime) || 0;
   const ready = (key) => sounds.isReady(output.context, "battle", key);
@@ -205,9 +206,16 @@ export function createBattleMoveSounds({ output, movesOf = () => [], pace = () =
     // The opening and an evolution stop the rules on purpose; a new speed starts a new measure.
     if (pace !== flow.pace || frame < flow.last || (!moved && now - flow.moved > 0.06) || time > 1) flow = { ...flow, frame, at: now, pace, last: frame, moved: now };
     else {
-      if (moved) { flow.last = frame; flow.moved = now; }
-      if (time >= 0.25 && moved) {
-        flow.share = (flow.share + Math.max(0.5, Math.min(1, (frame - flow.frame) / (time * BATTLE_RULE_FPS * pace)))) / 2;
+      if (moved) {
+        // One long drawn frame (a cut-in is made ready) loses rule frames once: that time is over and says nothing about the next.
+        const gap = now - flow.moved, steps = frame - flow.last;
+        if (gap > 2.5 * flow.usual && steps < gap * BATTLE_RULE_FPS * pace - 1.5) { flow.at += gap; flow.frame += steps; }
+        flow.usual += (gap - flow.usual) / 4;
+        flow.last = frame; flow.moved = now;
+      }
+      const span = now - flow.at;
+      if (span >= 0.25 && moved) {
+        flow.share = (flow.share + Math.max(0.5, Math.min(1, (frame - flow.frame) / (span * BATTLE_RULE_FPS * pace)))) / 2;
         flow.frame = frame; flow.at = now;
       }
     }

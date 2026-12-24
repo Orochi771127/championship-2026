@@ -203,6 +203,21 @@ test("the next wave starts afresh, a heal does not hide a blow, and an evolution
   for (const key of ["f/burstboom", "f/halo1", "f/halo5", "f/pillar"]) assert.ok(asked.has(key), key);
 });
 
+test("one long drawn frame moves the wind-up by the time it cost, and by no more", () => {
+  // An ultimate's cut-in took 0.33 s to make ready in the real game, in which the rules ran six frames.
+  const { sounds, played, to } = rig(), move = battleMoveSound(ULTIMATE), blow = 100 + move.release;
+  let time = 0, frame = 60, landed = 0;
+  const look = (seconds, steps, events = []) => { to(time += seconds); frame += steps; sounds.observe(events, { view: stage({ animationFrame: frame }) }); };
+  while (frame < 100) look(1 / BATTLE_RULE_FPS, 1);
+  look(0, 0, [{ type: "LAUNCH", slot: 0, moveId: ULTIMATE }]);
+  for (let i = 0; i < 10; i += 1) look(1 / BATTLE_RULE_FPS, 1);
+  look(0.33, 6);
+  while (frame < blow) look(1 / BATTLE_RULE_FPS, 1);
+  landed = time;
+  const windup = played.findLast((voice) => voice.key === move.cast);
+  assert.ok(Math.abs(planned(windup, move.lead) - landed) < 0.05, `${(planned(windup, move.lead) - landed).toFixed(3)} s off`);
+});
+
 test("a wind-up whose rules stop in its first frame starts once more, not again and again", () => {
   const { sounds, played, to } = rig(), view = stage(), launch = { type: "LAUNCH", slot: 0, moveId: ULTIMATE }, cast = battleMoveSound(ULTIMATE).cast;
   sounds.observe([launch], { view });
@@ -304,17 +319,34 @@ test("the common attack of the ranks' rivals is loaded before the battle, though
   assert.equal([...asked].filter((key) => BATTLE_COMMON_KEYS.includes(key) && key.startsWith("m/cast/")).length, 15);
 });
 
-test("what one battle loads ahead fits the bank, and so do both takes of what its six fighters play", () => {
-  const bytes = (files) => [...files].reduce((sum, path) => sum + SECONDS.get(path) * 48000 * 8, 0), most = { ahead: 0, played: 0 };
-  for (let seed = 1; seed <= 200; seed += 1) {
-    const random = seeded(seed * 104729), takes = drawBattleTakes(random), keys = new Set();
-    for (let i = 0; i < 6; i += 1) for (const moveId of battleFxMovesOf(1 + Math.floor(random() * 216))) {
-      const move = battleMoveSound(moveId);
-      for (const key of move ? [move.cast, move.hit, move.last, move.fly].filter(Boolean) : []) keys.add(key);
-    }
-    most.played = Math.max(most.played, bytes(new Set([...keys].flatMap((key) => takes.takesOf(takes.pathOf(key))))));
-    most.ahead = Math.max(most.ahead, bytes(new Set([...keys, ...BATTLE_COMMON_KEYS].map((key) => takes.pathOf(key)))));
+test("what one battle loads ahead fits the bank, also for the heaviest six, and so do both takes of what they play", () => {
+  const takes = drawBattleTakes(seeded(3)), bytes = (files) => [...new Set(files)].reduce((sum, path) => sum + SECONDS.get(path) * 48000 * 8, 0);
+  const keysOf = new Map(), most = { ahead: 0, played: 0 };
+  for (let species = 1; species <= 260; species += 1) {
+    let moves = [];
+    try { moves = battleFxMovesOf(species); } catch { continue; }
+    const keys = moves.map(battleMoveSound).filter(Boolean).flatMap((move) => [move.cast, move.hit, move.last, move.fly].filter(Boolean));
+    if (keys.length) keysOf.set(species, [...new Set(keys)]);
   }
-  for (const [what, need] of Object.entries(most)) assert.ok(need < BATTLE_SFX_CACHE_BYTES, `${what}: ${(need / 1048576).toFixed(1)} MB`);
+  assert.ok(keysOf.size > 200);
+  const all = [...keysOf.keys()], ahead = (team) => bytes([...team.flatMap((species) => keysOf.get(species)), ...BATTLE_COMMON_KEYS].map((key) => takes.pathOf(key)));
+  const random = seeded(104729), team = () => Array.from({ length: 6 }, () => all[Math.floor(random() * all.length)]);
+  for (let i = 0; i < 2000; i += 1) {
+    const six = team();
+    most.ahead = Math.max(most.ahead, ahead(six));
+    most.played = Math.max(most.played, bytes(six.flatMap((species) => keysOf.get(species)).flatMap((key) => takes.takesOf(takes.pathOf(key)))));
+  }
+  // The heaviest six: from several teams, change one fighter at a time for the heaviest there is.
+  let heaviest = 0;
+  for (let i = 0; i < 6; i += 1) {
+    const six = team();
+    for (let turn = 0; turn < 12; turn += 1) six[turn % 6] = all.reduce((best, species) => {
+      const size = ahead(six.with(turn % 6, species));
+      return size > best.size ? { species, size } : best;
+    }, { species: six[turn % 6], size: 0 }).species;
+    heaviest = Math.max(heaviest, ahead(six));
+  }
+  Object.assign(most, { heaviest });
   if (process.env.SHOW) console.log(Object.fromEntries(Object.entries(most).map(([what, need]) => [what, (need / 1048576).toFixed(1)])));
+  for (const [what, need] of Object.entries(most)) assert.ok(need < BATTLE_SFX_CACHE_BYTES, `${what}: ${(need / 1048576).toFixed(1)} MB`);
 });
