@@ -5,8 +5,12 @@
 // + 2-operator FM synthesis + canonical 10-element acoustic timbres).
 // Zero ROM samples, zero external audio assets, zero extra AudioContexts: plugs directly
 // into the shared product SFX bus (`settings.audio.output('sfx')`).
+//
+// LAYERED_SFX_R3_20261224: `begin` puts the battle's own layered recordings in front (battleMoveSounds.js). They
+// answer the events in `observe`; this engine is the voice of whatever has no file, or whose file is not here yet.
 
 import { statusAilmentLook } from "./battleStatusAilmentFx.js";
+import { createBattleMoveSounds } from "./battleMoveSounds.js";
 import { createCombatMoveAudioEngine } from "../combatMoveAudioEngine.js";
 import { resolveMoveSpecV2 } from "../../modes/dataArena/dataArenaMoveCatalogV2.js";
 
@@ -36,6 +40,15 @@ export function statusCueFor(status) {
 
 export function createBattleImpactAudio({ getOutput, now = () => Date.now() } = {}) {
   const engine = createCombatMoveAudioEngine({ getOutput, now });
+  let sounds = null, disposed = false;
+
+  /** Load this battle's recordings. Resolves false when they cannot be had: the older sample layer then plays on. */
+  function begin({ view, movesOf, pace, bank = null } = {}) {
+    if (disposed) return Promise.resolve(false);
+    sounds?.dispose();
+    sounds = createBattleMoveSounds({ output: getOutput?.() ?? null, movesOf, pace, bank });
+    return sounds?.prime(view) ?? Promise.resolve(false);
+  }
 
   function playMove({ moveId = null, element = null, archetype = null, ultimate = false, pan = 0 } = {}) {
     const normId = normalizeTurnMoveId(moveId);
@@ -92,20 +105,24 @@ export function createBattleImpactAudio({ getOutput, now = () => Date.now() } = 
   }
 
   function playSupport(kind = "support", { pan = 0 } = {}) {
+    if (kind === "skillCard" && sounds?.card()) return true;
     const cue = kind === "skillCard" ? "skillCard" : kind === "heal" ? "heal" : "support";
     return engine.playCue(cue, { pan });
   }
 
   function playDropPick() {
-    return engine.playDropPick();
+    return sounds?.pick() || engine.playDropPick();
   }
 
   /** Tier-2 burst halo descent: ring 0..4 lands (a chime climbing a step each time) or the light pillar rises. */
   function playBurstHalo(step = 0, { pan = 0 } = {}) {
-    return engine.playCue(step === 'pillar' ? 'haloPillar' : `haloRing${Math.max(0, Math.min(4, step | 0))}`, { pan });
+    return sounds?.halo(step, pan) || engine.playCue(step === 'pillar' ? 'haloPillar' : `haloRing${Math.max(0, Math.min(4, step | 0))}`, { pan });
   }
 
   return Object.freeze({
+    begin,
+    /** One drawn frame's events: the ones answered here must not be played again. */
+    observe: (events, frame) => sounds?.observe(events, frame) ?? null,
     playMove,
     playHit,
     playStatus,
@@ -115,6 +132,7 @@ export function createBattleImpactAudio({ getOutput, now = () => Date.now() } = 
     playDropPick,
     playBurstHalo,
     getDiagnostics: () => engine.getDiagnostics(),
-    dispose: () => engine.dispose()
+    getLayeredDiagnostics: () => sounds?.getDiagnostics() ?? null,
+    dispose() { disposed = true; sounds?.dispose(); sounds = null; return engine.dispose(); }
   });
 }

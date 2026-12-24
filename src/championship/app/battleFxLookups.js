@@ -22,6 +22,9 @@ export function battleFxApprovedMoveName(moveId) {
   return battleMoveName(moveId);
 }
 
+/** The move records a species can play: what a battle loads the sounds of. */
+export const battleFxMovesOf = species => listMoveRecordsForSpecies(species).map(move => move.recordIndex);
+
 /** Ordinary hits feed the record at most this often, so it keeps moving without flickering. */
 export const BATTLE_FEED_HIT_INTERVAL_MS = 900;
 
