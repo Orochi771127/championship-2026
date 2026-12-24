@@ -89,7 +89,7 @@ export function buildWebArtifact({root,output,target,externalCharacters=false}){
   const commit=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8',windowsHide:true}).trim();
   const externalReceipt=external?{externalCharacterAssets:external.receipt}:{};
   const buildId=sha256(JSON.stringify({target,inputSha256,files:rows,...externalReceipt}));
-  const manifest={schemaVersion:2,target,version:GAME_VERSION,buildId,commit,inputSha256,entry:'index.html',
+  const manifest={schemaVersion:2,target,buildId,commit,version:GAME_VERSION,inputSha256,entry:'index.html',
     publicReleasePermitted:!internal,loopbackOnly:internal,sourcePayloadIncluded:false,
     faithfulInternalVfxIncluded:internal&&rows.some(r=>isPrivateRepositoryPath(r.path)),
     romDerivedBattleCatalogsIncluded:rows.some(r=>r.path==='src/championship/battle/battleCatalogs.js'),

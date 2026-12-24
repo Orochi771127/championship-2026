@@ -892,10 +892,10 @@ if (analyticsConfig.configured && analyticsTraffic === 'internal' && analyticsIn
   analyticsConsent.markInternalDevice();
 }
 
-// Bounded local technical evidence survives a new document. It never reads the
-// save, captures player text, uploads data or controls recovery/navigation.
 /** The built file this page runs, as in pages-build.json; nothing in a source checkout. */
 function bundleName(){return document.querySelector('script[type="module"][src]')?.getAttribute('src')?.match(/main-[A-Z0-9]+\.js/)?.[0];}
+// Bounded local technical evidence survives a new document. It never reads the
+// save, captures player text, uploads data or controls recovery/navigation.
 const recoveryDiagnostics=createRuntimeRecoveryDiagnostics({
   storage:()=>window.localStorage,
   onRecord:row=>analyticsBridge?.observeDiagnostic(row),

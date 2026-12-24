@@ -16,7 +16,7 @@ test("settings shows it under the categories, and the build file carries it besi
   const panel = read("src/championship/app/settings/settingsPanel.js");
   const nav = panel.slice(panel.indexOf("function renderNav()"), panel.indexOf("function renderContent()"));
   assert.match(nav, /version\.textContent = GAME_VERSION_LABEL;\s+nav\.append\(version\);/);
-  assert.match(read("scripts/lib/web-build-artifact.mjs"), /version:GAME_VERSION,buildId,commit,/);
+  assert.match(read("scripts/lib/web-build-artifact.mjs"), /buildId,commit,version:GAME_VERSION,/);
 });
 
 test("a support mail names the version and the built file, uncut", () => {
