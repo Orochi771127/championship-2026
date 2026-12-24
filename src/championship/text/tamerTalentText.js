@@ -21,6 +21,9 @@ const ROWS = {
   'learn': ['+1', '+1', '+1', '+1', '+1'],
   // TALENT_TREE_20261118: the tree's only words beside names.
   'hint': ['點一下點亮・按住看作用', 'Tap to unlock · Hold for details', 'タップで習得・長押しで効果を確認', 'แตะเพื่อเปิดใช้ · กดค้างเพื่อดูผล', 'Chạm để bật · giữ để xem công dụng'],
+  // CARD_TALENT_BALANCE_20261224: points in a line also give skill cards; the reading bar names the next one.
+  'card.next': ['再 {need} 點得到技能卡「{card}」', 'Next card: {card} · {need} to go', 'あと {need} ポイントでカード「{card}」', 'อีก {need} แต้ม ได้การ์ด {card}', 'Thêm {need} điểm: thẻ {card}'],
+  'card.got': ['得到技能卡「{card}」', 'New card: {card}', 'カード「{card}」を獲得', 'ได้การ์ด {card}', 'Nhận thẻ {card}'],
   // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208: the talent web (drag, pinch or the zoom keys) and its root.
   'board': ['天賦星盤', 'Talent web', '天賦星盤', 'กระดานพรสวรรค์', 'Bảng thiên phú'],
   'zoom.in': ['放大', 'Zoom in', '拡大', 'ขยาย', 'Phóng to'],
@@ -69,7 +72,6 @@ const ROWS = {
   'breeder.extract': ['萃取', 'Extract', '抽出', 'สกัด', 'Chiết xuất'],
   'commander.syncTraining': ['同步訓練', 'Sync Training', 'シンクロ訓練', 'ฝึกซิงก์', 'Luyện đồng bộ'],
   'commander.opening': ['先手', 'First Move', '先手', 'เปิดก่อน', 'Ra tay trước'],
-  'commander.goodMood': ['好心情', 'Good Mood', 'ご機嫌', 'อารมณ์ดี', 'Tâm trạng tốt'],
   'commander.lumen': ['心輝共鳴', 'Lumen Resonance', '心輝共鳴', 'เรโซแนนซ์ลูเมน', 'Cộng hưởng Tâm Huy'],
   'commander.iron': ['黑鐵共鳴', 'Black Iron Resonance', '黒鉄共鳴', 'เรโซแนนซ์เหล็กดำ', 'Cộng hưởng Hắc Thiết'],
   'commander.rift': ['裂隙共鳴', 'Rift Resonance', '裂隙共鳴', 'เรโซแนนซ์รอยแยก', 'Cộng hưởng Khe Nứt'],
@@ -112,7 +114,6 @@ const ROWS = {
   'key.supplySlots': ['{value} 格戰前補品', 'Pre-battle tonic slots: {value}', 'バトル前サプリ枠 {value}', 'ช่องของบำรุงก่อนสู้ {value}', '{value} ô thuốc bổ'],
   // T3 (TAMER_TALENTS_T3_20261118)
   'key.openingTpPercent': ['{value}% 開場 TP', '{value}% opening TP', '開幕 TP {value}%', 'TP เปิดศึก {value}%', 'TP mở trận {value}%'],
-  'key.moodCapPercent': ['{value}% 心情加成上限', '{value}% mood bonus cap', '気分ボーナス上限 {value}%', 'เพดานโบนัสอารมณ์ {value}%', 'Mức cộng tối đa từ tâm trạng {value}%'],
   'key.resonanceLumenPercent': ['{value}% 心輝共鳴', '{value}% Lumen resonance', '心輝共鳴 {value}%', 'เรโซแนนซ์ลูเมน {value}%', 'Cộng hưởng Tâm Huy {value}%'],
   'key.resonanceIronPercent': ['{value}% 黑鐵共鳴', '{value}% Black Iron resonance', '黒鉄共鳴 {value}%', 'เรโซแนนซ์เหล็กดำ {value}%', 'Cộng hưởng Hắc Thiết {value}%'],
   'key.resonanceRiftPercent': ['{value}% 裂隙共鳴', '{value}% Rift resonance', '裂隙共鳴 {value}%', 'เรโซแนนซ์รอยแยก {value}%', 'Cộng hưởng Khe Nứt {value}%'],

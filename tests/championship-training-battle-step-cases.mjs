@@ -104,7 +104,7 @@ test('the step sits on the battle copy only: the saved partner is untouched and 
 
 test('the app builds every local battle copy through the training step, first',()=>{
   const app=source('src/championship/app/championshipStandaloneApp.js');
-  assert.match(app,/return supplyBattleProfile\(moodBattleProfile\(boostSyncNativeProfile\(trainingBattleProfile\(profile\),syncLevel\),moodTier\?\?'normal',moodCap\),supplyIds\);/);
+  assert.match(app,/return supplyBattleProfile\(moodBattleProfile\(boostSyncNativeProfile\(trainingBattleProfile\(profile\),syncLevel\),moodTier\?\?'normal'\),supplyIds\);/);
   assert.equal(app.split('boostBattleProfile(').length-1,4,'one definition and three callers: the prepared party and its two freshness checks');
   assert.match(app,/battleSteps:trainedBattleStats\(fields\)/);
   // Password, link and online battles build their creatures apart from it.

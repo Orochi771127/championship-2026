@@ -24,6 +24,7 @@ import { BATTLE_FX_PALETTES } from "../battleFx/battleFxPalettes.js";
 import { resolveMoveSpecV2 } from "../../modes/dataArena/dataArenaMoveCatalogV2.js";
 import { createFirebirdEffect, usesFirebird } from './dataArenaFirebird.js';
 import { createPbMoveScripts, pbMoveBody } from "./dataArenaPbMoveScripts.js";
+import { flashScale } from "../presentationPreferences.js";
 import { createPixelBrushKit, createPbTemplateEngine, PB_DECLARATIVE_MOVES } from "./dataArenaPbMoveTemplates.js";
 import { emitCastAnticipation, emitLaunchMuzzle, emitDashDustSmoke } from "./dataArenaPbVfxPrimitives.js";
 
@@ -502,8 +503,10 @@ export function createDataArenaPixelFxV2({ PIXI, ground, front, quality = "high"
   let fxClock = 0, pendingUlt = null;
   // Move-by-move scripts + pixel-snapped brush kit + 14 declarative PB templates (2026-11-27).
   const px = createPixelBrushKit({ spawnP, addHero, addDecal, rand, sharedInk });
-  const pbScripts = createPbMoveScripts({ spawnP, addHero, addDecal, rand, puff: drawPixelPuff, px, sharedInk });
-  const pbTemplateEngine = createPbTemplateEngine({ spawnP, addHero, addDecal, rand, reducedMotion, sharedInk }, px);
+  // How bright a flash of the whole screen may get: the 閃光強度 setting, or none with reduced motion.
+  const flashPeak = reducedMotion ? 0 : flashScale();
+  const pbScripts = createPbMoveScripts({ spawnP, addHero, addDecal, rand, puff: drawPixelPuff, px, sharedInk, flashPeak });
+  const pbTemplateEngine = createPbTemplateEngine({ spawnP, addHero, addDecal, rand, reducedMotion, sharedInk, flashPeak }, px);
   const pbTemplateScripts = pbTemplateEngine.compileAll(PB_DECLARATIVE_MOVES);
   const firebirdEffect = createFirebirdEffect(inkLive);
   const firebirdReady = (id, species) => usesFirebird(id,species) && parts.ready(id);

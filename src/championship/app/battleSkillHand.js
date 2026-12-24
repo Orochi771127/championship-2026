@@ -13,6 +13,8 @@ import {requestArcadeFx} from './ui/arcadeFx.js';
 export const SKILL_CARD_ART_BASE = 'assets/production/ui/skill-cards-r1/';
 /** How far up (px) a card must be dragged to be thrown. */
 export const SKILL_CARD_THROW_PX = 56;
+/** How long the name of a thrown card stays over the field. */
+export const SKILL_CARD_CALL_MS = 950;
 
 function el(doc, tag, className, text) {
   const node = doc.createElement(tag);
@@ -38,13 +40,25 @@ export function mountBattleSkillHand({host, snapshot, play, subscribe = null, on
   toast.setAttribute('role', 'status');
   root.append(toast);
   const keys = new Map();
-  let lifted = null, lastKey = '', toastTimer = null, disposed = false;
+  let lifted = null, lastKey = '', toastTimer = null, rise = null, disposed = false;
   const reduced = () => prefersReducedMotion(doc);
 
+  // CARD_CALL_FLOATS_20261224 (Owner: 「把那個黃背板去掉就是只要看得清楚的文字，然後可以浮出然後馬上消失或者是往上飄散」):
+  // outlined words come up over the field, rise and are gone. With reduced motion they only show and fade in place.
   function say(text) {
-    toast.textContent = text; toast.dataset.shown = String(Boolean(text));
+    toast.textContent = text;
     if (toastTimer) globalThis.clearTimeout?.(toastTimer);
-    toastTimer = text ? globalThis.setTimeout?.(() => { toast.dataset.shown = 'false'; }, 1200) ?? null : null;
+    toastTimer = null; rise?.cancel?.(); rise = null;
+    if (!reduced() && toast.animate) {
+      toast.dataset.shown = 'false';
+      rise = toast.animate([{opacity: 0, transform: 'translate(-50%, 12px) scale(0.86)', easing: 'cubic-bezier(0.23, 1, 0.32, 1)'},
+        {opacity: 1, transform: 'translate(-50%, 0) scale(1.08)', offset: 0.16, easing: 'linear'},
+        {opacity: 1, transform: 'translate(-50%, -14px) scale(1)', offset: 0.55, easing: 'linear'},
+        {opacity: 0, transform: 'translate(-50%, -46px) scale(1)'}], {duration: SKILL_CARD_CALL_MS});
+      return;
+    }
+    toast.dataset.shown = 'true';
+    toastTimer = globalThis.setTimeout?.(() => { toast.dataset.shown = 'false'; }, SKILL_CARD_CALL_MS) ?? null;
   }
 
   function face(card) {

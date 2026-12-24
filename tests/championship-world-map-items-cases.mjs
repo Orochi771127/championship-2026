@@ -95,12 +95,20 @@ test('tamer cards: a hand of three, thrown at a point, each doing its own thing 
   const healed = run(battle, 1);
   assert.equal(of(healed, 'CARD_THROWN').length, 1);
   assert.equal(of(healed, 'CARD_LAND')[0].kind, 'HEAL_LOWEST');
-  assert.ok(s.tamer.hp >= 20 + Math.round(s.tamer.maxHp * 0.3) - 1);
+  assert.ok(s.tamer.hp >= 20 + Math.round(s.tamer.maxHp * 0.24) - 1);
   // The snare holds a pack where it stands.
   const pack = s.enemies.filter(body => body.kind === 'MINION');
   assert.equal(battle.throwCard(1, pack[0].x, pack[0].y), true);
   run(battle, 0.8);
   assert.ok(pack.some(body => body.rootUntil > s.time), 'foes in the snare cannot walk');
+  // Calming incense clears what ails the side and heals a little (CARD_TALENT_BALANCE_20261224); link order gives energy.
+  const calm = battleOf({ hand: ['breeder.calm', 'commander.link'] }), c = calm.state;
+  c.tamer.hp = 20; c.tamer.poisonUntil = c.time + 60; c.partner.energy = 0;
+  assert.equal(calm.throwCard(0, c.tamer.x, c.tamer.y), true); assert.equal(calm.throwCard(1, c.tamer.x, c.tamer.y), true);
+  run(calm, 1);
+  assert.equal(c.tamer.poisonUntil, 0);
+  assert.ok(c.tamer.hp >= 20 + Math.round(c.tamer.maxHp * 0.12) - 1);
+  assert.ok(c.partner.energy >= 60);
   // Cover: less damage while standing in it. A throw beyond reach lands at the reach.
   assert.equal(battle.throwCard(2, s.tamer.x + 5000, s.tamer.y), true);
   const thrown = of(run(battle, 1), 'CARD_LAND')[0];
@@ -109,6 +117,40 @@ test('tamer cards: a hand of three, thrown at a point, each doing its own thing 
   // The hand and its charges go on to the next zone.
   const next = battleOf({ carry: battle.carryOut(), mapId: 'hm04' });
   assert.deepEqual(next.state.hand.map(card => [card.id, card.charges]), [['basic.firstAid', 0], ['hunter.snare', 0], ['basic.cover', 0]]);
+});
+
+test('a marked foe takes as much more as the card says', () => {
+  // the partner is out, so the burn is the only thing that hurts the foe
+  const lost = marked => {
+    const battle = battleOf({ hand: ['hunter.weakMark'], spawns: { packs: [{ x: HOME.x + 150, y: HOME.y, size: 1, elite: false }] } }), s = battle.state;
+    s.partner.hp = 0;
+    const foe = s.enemies.find(body => body.kind === 'MINION');
+    foe.maxHp = foe.hp = 1e6;
+    if (marked) assert.equal(battle.throwCard(0, foe.x, foe.y), true);
+    run(battle, 1);
+    assert.equal(foe.markUntil > s.time, marked);
+    foe.burnUntil = s.time + 100;
+    const before = foe.hp; run(battle, 5);
+    return before - foe.hp;
+  };
+  const plain = lost(false), card = SKILL_CARDS.find(entry => entry.id === 'hunter.weakMark');
+  assert.ok(plain > 0);
+  assert.ok(Math.abs(lost(true) / plain - (1 + card.amount / 100)) < 0.03, `${lost(true)} against ${plain}`);
+});
+
+test('the critical card keeps its own time: the charge card neither brings it back nor is made longer by it', () => {
+  const both = hand => battleOf({ hand }), of8 = SKILL_CARDS.find(entry => entry.id === 'commander.critDrill');
+  const first = both(['commander.critDrill', 'commander.charge']), a = first.state;
+  assert.equal(first.throwCard(0, a.partner.x, a.partner.y), true); run(first, 1);
+  assert.deepEqual([a.partner.critBonus, a.time < a.partner.critUntil, a.time < a.partner.mightUntil], [of8.amount / 100, true, false]);
+  run(first, of8.seconds + 1);
+  assert.equal(first.throwCard(1, a.partner.x, a.partner.y), true); run(first, 1);
+  assert.deepEqual([a.time < a.partner.critUntil, a.time < a.partner.mightUntil], [false, true]);
+  const second = both(['commander.charge', 'commander.critDrill']), b = second.state;
+  assert.equal(second.throwCard(0, b.partner.x, b.partner.y), true); run(second, 1);
+  const end = b.partner.mightUntil;
+  assert.equal(second.throwCard(1, b.partner.x, b.partner.y), true); run(second, 1);
+  assert.deepEqual([b.partner.mightUntil, b.partner.might, b.time < b.partner.critUntil], [end, 1.25, true]);
 });
 
 test('smoke eats the shots that fly into it', () => {

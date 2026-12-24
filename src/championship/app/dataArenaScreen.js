@@ -1977,7 +1977,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
               if (restBanner) banner(restBanner, 'good', 2800, { story: true });
             }
           }
-          bossSound(audio,event,campaign?.mechanic?.field);
+          bossSound(audio, event, campaign?.mechanic?.field, panOf(event.x));
           break;
         case 'STAGE_MECHANIC':
           if (event.phase === 'START' && campaign?.mechanicLabel) {
@@ -2000,8 +2000,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
           if (bossStage) {
             bossLandingPlayed=skipBeat=sweepTold=rageCued=voiceHeld=lockSettled=false; lastWick=0; bossRestCuePhase=0;
             knocks=0;
+            const older=()=>lamp||oath?null:audio?.play('slam');
             if(lamp) audio?.playLamp?.();
-            else if(!oath) audio?.play('slam');
+            if(!audio?.bossEnter?.(older)) older();
             break;
           }
           // 3v3 trial: name the rival's style (流派) for this match.
@@ -2441,7 +2442,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
       const boss=state.relay?.boss;
       if(oath && state.tournament?.status==='INTRO' && state.time>=knockTimes[knocks]) {
         knocks++;
-        audio?.play('block');
+        if(!audio?.bossBeat?.({beat:'BLOCK'})) audio?.play('block');
       }
       guardTiming(state);
     }
@@ -2804,7 +2805,7 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     root.dataset.mode = gameMode;
     // The 3v3 sounds belong to that mode: another mode chosen on this screen gets a mix of its own.
     if (audio?.moves && Boolean(audio.fight) !== (gameMode === "RELAY")) { audio.dispose(); audio = null; }
-    audio ??= createDataArenaAudio({ bus: audioBus, bossStage, relay: gameMode === "RELAY" });
+    audio ??= createDataArenaAudio({ bus: audioBus, bossStage, relay: gameMode === "RELAY", bossId: campaign?.mechanic?.id });
     // The fielded partners' move sounds load behind the start; a blow whose file is not here yet keeps the engine's voice.
     if (gameMode === "RELAY") { audio.moves?.primeField(sim.getState()); void audio.fight?.prime(); }
     mountScene();

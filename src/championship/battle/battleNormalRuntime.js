@@ -134,7 +134,7 @@ export function createBattleNormalRuntime({session,actors,creatures,initialize,a
       const moveId=c.pendingDecision?.action?.actionId??c.pendingDecision?.actionId;
       const move=Number.isInteger(moveId)?getBattleCatalogRecord('moves',moveId):null;
       const h={target,point:point(slot),targetPoint:index>=0?point(index):[0,0,0],angle:index>=0?geometry.angles[slot][index]:65535,
-        distance:index>=0?geometry.distances[slot][index]:0,rng:session.rng,launchSlots:c.launchSlots,gate,move,
+        distance:index>=0?geometry.distances[slot][index]:0,rng:session.rng,launchSlots:c.launchSlots,gate,move,held:()=>Boolean(session.holdsAction?.(slot)),
         notify:n=>session.notify(slot,n),globalAbort:globalAbort(),face:a=>m.writeU32(actor,0x6dc,((a+16384)&32768)?0:1),
         finished:()=>actors.call(0x02047c48,[actor]),
         allocate(launchIndex,targeted){

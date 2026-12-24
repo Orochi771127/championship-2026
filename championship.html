@@ -13,6 +13,17 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="網線拍檔">
     <title>網線拍檔：錦標賽</title>
+    <meta name="description" content="養成拍檔，組隊參加錦標賽。打開網頁就能玩。">
+    <!-- The card shown when the address is shared (Facebook, LINE and others). -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://cyberpartnergame.com/">
+    <meta property="og:site_name" content="網線拍檔：錦標賽">
+    <meta property="og:title" content="網線拍檔：錦標賽">
+    <meta property="og:description" content="養成拍檔，組隊參加錦標賽。打開網頁就能玩。">
+    <meta property="og:image" content="https://cyberpartnergame.com/assets/production/web-app/share-card.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <script>
       // Player preferences before the first paint (settings round, 2026-09-29).
       // Read-only, and a mirror of settings/preferenceEnvironment.js and the
@@ -97,6 +108,7 @@
     <link rel="modulepreload" href="./src/championship/app/tamerTitlesPage.js">
     <link rel="modulepreload" href="./src/championship/contracts/productCampaign.js">
     <link rel="modulepreload" href="./src/championship/presentation/uiIconArt.js">
+    <link rel="modulepreload" href="./src/championship/contracts/championshipContracts.js">
     <link rel="modulepreload" href="./src/championship/presentation/taxonomyBadgeArt.js">
     <link rel="modulepreload" href="./src/championship/app/residentAssetNotice.js">
     <link rel="modulepreload" href="./src/championship/contracts/speciesTaxonomy.js">
@@ -274,7 +286,6 @@
     <link rel="modulepreload" href="./src/championship/text/zhHans.js">
     <link rel="modulepreload" href="./src/championship/modes/dataArena/dataArenaBossData.js">
     <link rel="modulepreload" href="./src/data/championship/data-arena-relay-roster.v1.json" as="json">
-    <link rel="modulepreload" href="./src/championship/contracts/championshipContracts.js">
     <link rel="modulepreload" href="./src/championship/text/taxonomyText.js">
     <link rel="modulepreload" href="./src/data/championship/species-taxonomy.v1.json" as="json">
     <link rel="modulepreload" href="./src/championship/contracts/productSpeciesData.js">
@@ -402,6 +413,7 @@
     <link rel="modulepreload" href="./src/championship/presentation/titleAssetVariant.js">
     <link rel="modulepreload" href="./src/championship/battle/titleEventSchedule.js">
     <link rel="modulepreload" href="./src/championship/presentation/battleFx/battleStatusAilmentFx.js">
+    <link rel="modulepreload" href="./src/championship/presentation/battleFx/battleMoveSounds.js">
     <link rel="modulepreload" href="./src/championship/presentation/combatMoveAudioEngine.js">
     <link rel="modulepreload" href="./src/championship/modes/dataArena/dataArenaMoveCatalogV2.js">
     <link rel="modulepreload" href="./src/championship/text/growthStageTerms.js">
@@ -428,8 +440,8 @@
     <link rel="modulepreload" href="./src/championship/text/openEvolutionText.js">
     <link rel="modulepreload" href="./src/championship/presentation/talentIconArt.js">
     <link rel="modulepreload" href="./src/championship/app/ui/partnerCardIcon.js">
-    <link rel="modulepreload" href="./src/championship/presentation/tamerEmblemArt.js">
     <link rel="modulepreload" href="./src/championship/text/skillCardText.js">
+    <link rel="modulepreload" href="./src/championship/presentation/tamerEmblemArt.js">
     <link rel="modulepreload" href="./src/championship/text/weeklyScheduleText.js">
     <link rel="modulepreload" href="./src/data/championship/catalogs/battle-title-events.r1.json" as="json">
     <link rel="modulepreload" href="./src/data/championship/catalogs/battle-opponent-teams.r1.json" as="json">
@@ -580,6 +592,10 @@
     <link rel="modulepreload" href="./src/championship/presentation/cageUiArt.js">
     <link rel="modulepreload" href="./src/data/championship/catalogs/battle-title-event-strings.r1.json" as="json">
     <link rel="modulepreload" href="./src/championship/presentation/vfx/statusAilmentSprites.js">
+    <link rel="modulepreload" href="./src/championship/presentation/dataArena/dataArenaMoveSoundTable.js">
+    <link rel="modulepreload" href="./src/championship/presentation/dataArena/dataArenaFightSounds.js">
+    <link rel="modulepreload" href="./src/championship/contracts/burstEvolutionTimeline.js">
+    <link rel="modulepreload" href="./src/championship/presentation/battleFx/battleMoveSoundTable.js">
     <link rel="modulepreload" href="./src/championship/modes/dataArena/dataArenaCombos.js">
     <link rel="modulepreload" href="./src/championship/presentation/vfx/moveVfxSignatures.js">
     <link rel="modulepreload" href="./src/championship/presentation/vfx/moveVfxChoreography.js">

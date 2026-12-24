@@ -66,7 +66,7 @@ test('the overdrive never takes more than it can use, and refuses odd amounts', 
   assert.equal(normalizeTamerTalents(top({overdriveLevel: -3, overdriveExp: 2.5})).overdriveLevel, undefined);
 });
 
-test('points: each overdrive level is one more, 96 at most, and the tree (125) still makes a tamer choose', () => {
+test('points: each overdrive level is one more, 96 at most, and the tree (122) still makes a tamer choose', () => {
   assert.equal(tamerTalentPoints({level: 50, rank: 9, registered: 232}), 76);
   assert.equal(tamerTalentPoints({level: 50, rank: 9, registered: 232, overdrive: 4}), 80);
   assert.equal(tamerTalentPoints({level: 50, rank: 9, registered: 232, overdrive: 20}), 96);
@@ -81,7 +81,7 @@ test('title matches still count only 6 + 3 x rank commander points, whatever the
   const state = top({overdriveLevel: 20, nodes: commander, keystones: {commander: 'commander.triColor'}});
   for (const rank of [0, 3, 9]) {
     const capped = commanderCappedTalents(state, rank);
-    assert.equal(talentSpentInLine({...capped, keystones: {}}, 'commander'), Math.min(27, 6 + 3 * rank), `rank ${rank}`);
+    assert.equal(talentSpentInLine({...capped, keystones: {}}, 'commander'), Math.min(24, 6 + 3 * rank), `rank ${rank}`);
   }
   assert.equal(commanderCappedTalents(state, 0).keystones.commander, undefined, 'rank 0: the keystone falls with the cap');
   assert.equal(commanderCappedTalents(state, 9).keystones.commander, 'commander.triColor', 'rank 9: 33 points hold the line and the keystone');

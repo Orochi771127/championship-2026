@@ -10,6 +10,7 @@ import { createCombatMoveAudioEngine } from "../combatMoveAudioEngine.js";
 import { isMartialMove } from "./dataArenaPbPartLibrary.js";
 import { createMoveSounds } from "./dataArenaMoveSounds.js";
 import { createFightSounds } from "./dataArenaFightSounds.js";
+import { createBossSounds } from "./dataArenaBossSounds.js";
 
 // Multi-hit PB moves also use non-martial sprite packs. Attenuate only their
 // metallic overtone, leaving each attack's punch, noise transient and timing intact.
@@ -130,7 +131,8 @@ export function meteorHasImpact(burst, contact) {
     contact?.instanceId === burst.instanceId && contact.actionId === burst.actionId;
 }
 
-export function createDataArenaAudio({ bus, bossStage = false, relay = false } = {}) {
+/** `bossId`: the gatekeeper of this stage (campaign.mechanic.id); its own sounds load behind the start. */
+export function createDataArenaAudio({ bus, bossStage = false, relay = false, bossId = null } = {}) {
   const output = bus?.output?.("sfx") ?? null;
   if (!output) return NOOP_AUDIO;
   const engine = createCombatMoveAudioEngine({
@@ -156,35 +158,60 @@ export function createDataArenaAudio({ bus, bossStage = false, relay = false } =
   if (!bossStage) return mix;
   // Preload alongside the existing combat mix. No delayed callbacks own a beat.
   void primeGameSfxGroup('arena',output);
+  // The gatekeeper's own layered sounds; the foley below and the engine answer for a file that is not here.
+  const boss=createBossSounds({output,mechanicId:bossId});
+  void boss?.prime();
   const voices=new Set();
   let release, duck;
   function stop() {
+    boss?.stop();
     for(const handle of voices) handle.stop();
     voices.clear();
     release?.(); release=null;
     duck?.(); duck=null;
     engine.quiet(null);
   }
-  function cue(name,level=1) {
+  /** What a beat does to everything else that sounds. */
+  function clear(name) {
     if (name==='SKIP' || name==='BREAK') stop();
     if (name==='SKIP') mix.suspend(true);
     // A breath before the burst: the music dips for a tenth of a second and is back whole as its first full hit lands.
     if (name==='DUCK') duck=output.duckMusic?.({seconds:.1,db:6,recovery:.06});
     if (name==='VOICE' || name==='ENDING' || name==='HOLD') release??=output.holdMusicLow?.();
     if (name==='EXPEL') { release?.(); release=null; }
+  }
+  function cue(name,level=1) {
+    clear(name);
     for (const [key,playbackRate,gain,fadeBy,delay=0] of BOSS_FOLEY[name]??[]) {
       const handle=playGameSfxSample('arena',key,output,{gain:gain*level,playbackRate,delay,fadeBy,pitchVariance:0,onStop:()=>voices.delete(handle)});
       if(handle) voices.add(handle);
     }
   }
-  return Object.freeze({...mix, cue,
-    playLamp(distance=0) {
-      cue('TAP',.82**distance);
-      return engine.playLamp(distance);
+  function playLamp(distance=0) {
+    if (!boss?.tap(.82**distance)) cue('TAP',.82**distance);
+    return engine.playLamp(distance);
+  }
+  return Object.freeze({...mix, cue, playLamp,
+    /** One beat of the gatekeeper's fight (BOSS_BEAT). False: the older voices answer it (bossSound). */
+    bossBeat(event,pan=0) {
+      if (!boss?.answers(event)) return false;
+      clear(event.beat);
+      boss.beat(event,{pan});
+      // The lantern's own flame goes on beside the sound of its going out.
+      if (boss.zone()==='b6' && (event.beat==='KNEEL' || event.beat==='LAMP' && event.move!=='snuff')) playLamp();
+      return true;
+    },
+    /** The gatekeeper stands before the team. False, or `older` a moment later: its file is not here. */
+    bossEnter: (older=null)=>boss?.enter(older)??false,
+    playBossStroke(stroke) {
+      const older=()=>mix.playBossStroke?.(stroke)??false;
+      // The new warnings lead up to the blow by themselves; the body that is hit has the knock of the 3v3 fight.
+      if (stroke.release) return Boolean(boss?.warns()) || older();
+      return 'shape' in stroke && mix.fight?.play('wallslam',{pan:stroke.pan,gain:.8,fallback:older}) || older();
     },
     suspend(){ stop(); mix.suspend(true); },
-    dispose(){ stop(); mix.dispose(); },
-    getDiagnostics(){return {...mix.getDiagnostics(),foley:voices.size};}
+    dispose(){ stop(); boss?.dispose(); mix.dispose(); },
+    getDiagnostics(){return {...mix.getDiagnostics(),foley:voices.size,boss:boss?.getDiagnostics()??null};}
   });
 }
 

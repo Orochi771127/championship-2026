@@ -1,5 +1,5 @@
 // TAMER_TALENTS_T3_20261118: the commander line in the auto battle and the hunter's elite sense.
-//   commander  先手 (opening TP), 好心情 (best mood's TP share), 心輝 / 黑鐵 / 裂隙共鳴 (that resonance's bonus +20 % a rank),
+//   commander  先手 (opening TP), 心輝 / 黑鐵 / 裂隙共鳴 (that resonance's bonus +12 / 20 / 30 % a rank),
 //              逆境 (defence under 30 % HP), 必殺 (signature damage)
 //   hunter     野性嗅覺 (elite share +30 % a rank, the hunt's limit unchanged)
 // Plan: docs/planning/TAMER_TALENT_TREE_AND_SUPPLEMENTS_PLAN_2026-11-17_ZH_TW.md sections 4.1 and 4.3.
@@ -9,17 +9,16 @@ import {readFileSync} from 'node:fs';
 import {createChampionshipStandaloneApp} from '../src/championship/app/championshipStandaloneApp.js';
 import {CHAMPIONSHIP_MODERN_SAVE_KEY} from '../src/championship/app/championshipStandaloneSave.js';
 import {createFullQaSaveText} from '../scripts/lib/championshipFullQaSave.mjs';
-import {TALENT_NODES, TALENT_TIER_GATE, TALENT_WIRED_KEYS, talentOpen} from '../src/championship/contracts/productTamerTalents.js';
+import {TALENT_NODES, TALENT_TIER_GATE, TALENT_WIRED_KEYS, talentOpen, normalizeTamerTalents, talentSpentInLine} from '../src/championship/contracts/productTamerTalents.js';
 import {TAMER_TALENT_COPY, talentEffectText} from '../src/championship/text/tamerTalentText.js';
 import {createBattleTaxonomyAdaptation, normalizeBattleCommander, resonanceBoosted, BATTLE_TAXONOMY_V1, BATTLE_TAXONOMY_ORIGINAL,
   BATTLE_TAXONOMY_REGEN_FRAMES, COMMANDER_LOW_HP_PERCENT} from '../src/championship/battle/battleTaxonomyAdaptation.js';
 import {speciesTaxonomy} from '../src/championship/contracts/speciesTaxonomy.js';
 import {settleWildInstincts, WILD_INSTINCT_LIMITS} from '../src/championship/contracts/productAwakeningOverdrive.js';
-import {moodBattleProfile} from '../src/championship/raising/ranchPartnerLife.js';
 
 const read = path => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
 const source = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const T3_KEYS = ['openingTpPercent', 'moodCapPercent', 'resonanceLumenPercent', 'resonanceIronPercent', 'resonanceRiftPercent',
+const T3_KEYS = ['openingTpPercent', 'resonanceLumenPercent', 'resonanceIronPercent', 'resonanceRiftPercent',
   'lowHpDefensePercent', 'ultimatePercent', 'elitePercent'];
 const nodeOf = key => TALENT_NODES.find(node => node.key === key);
 const maxed = ids => ({version: 1, level: 50, exp: 0, nodes: Object.fromEntries(ids.map(id => [id, TALENT_NODES.find(node => node.id === id).max])), keystones: {}, respecs: 0});
@@ -114,14 +113,11 @@ test('野性嗅覺: the elite share is 30 % larger a rank and a hunt still holds
   assert.deepEqual(settleWildInstincts([0.975], null), ['NORMAL']);
 });
 
-test('好心情: the best mood\'s TP share grows a point a rank, at most three; other moods are unchanged', () => {
-  const profile = {fields: {'05c': 200, '054': 100, '084': 3, '08c': 5}};
-  assert.deepEqual(moodBattleProfile(profile, 'superb').fields, {'05c': 220, '054': 110, '084': 4, '08c': 5});
-  assert.deepEqual(moodBattleProfile(profile, 'superb', 3).fields, {'05c': 226, '054': 113, '084': 4, '08c': 5});
-  assert.deepEqual(moodBattleProfile(profile, 'superb', 9).fields['05c'], 226);
-  assert.deepEqual(moodBattleProfile(profile, 'good', 3).fields, moodBattleProfile(profile, 'good').fields);
-  assert.deepEqual(moodBattleProfile(profile, 'awful', 3).fields, moodBattleProfile(profile, 'awful').fields);
-  assert.equal(moodBattleProfile(profile, 'normal', 3), profile);
+test('好心情 is gone: points spent on it come back by themselves, in the build in use and in a kept one', () => {
+  const nodes = {'commander.goodMood': 3, 'commander.opening': 2};
+  const state = normalizeTamerTalents({version: 1, level: 50, exp: 0, nodes, keystones: {}, respecs: 1, presets: [null, {nodes, keystones: {}}, null]});
+  assert.deepEqual([state.nodes, state.presets[1].nodes, state.respecs], [{'commander.opening': 2}, {'commander.opening': 2}, 1]);
+  assert.equal(talentSpentInLine(state, 'commander'), 2);
 });
 
 // ---- the app ---------------------------------------------------------------------------------------
@@ -147,20 +143,15 @@ test('app: the commander line for a battle follows its mode, capped in title mat
   try {
     // T5 added the keystone flags; no keystone is taken here.
     const none = {pureFaction: false, triColor: false};
-    // Batch B wired 蓄能 (commander.charge, 2 a rank): the burst gauge starts up to six points up.
-    const full = {lumenPercent: 60, ironPercent: 60, riftPercent: 60, openingTpPercent: 15, lowHpDefensePercent: 15, ultimatePercent: 15, openingAwakening: 6, ...none};
+    // 蓄能 is 10 a rank since CARD_TALENT_BALANCE_20261224: the burst gauge starts up to thirty points up.
+    const full = {lumenPercent: 36, ironPercent: 60, riftPercent: 90, openingTpPercent: 15, lowHpDefensePercent: 15, ultimatePercent: 15, openingAwakening: 30, ...none};
     assert.deepEqual(app.getBattleCommander(2), full, 'Free Battle counts the whole line');
     assert.deepEqual(app.getBattleCommander(5), full);
-    // Rank 0: six points, counted rank by rank across tier one (同步訓練, 先手, 好心情): two ranks of 先手 and nothing above.
-    const capped = {lumenPercent: 0, ironPercent: 0, riftPercent: 0, openingTpPercent: 10, lowHpDefensePercent: 0, ultimatePercent: 0, openingAwakening: 0, ...none};
+    // Rank 0: six points, counted rank by rank across tier one (同步訓練, 先手): three ranks of 先手 and nothing above.
+    const capped = {lumenPercent: 0, ironPercent: 0, riftPercent: 0, openingTpPercent: 15, lowHpDefensePercent: 0, ultimatePercent: 0, openingAwakening: 0, ...none};
     assert.deepEqual(app.getBattleCommander(1), capped);
     assert.deepEqual(app.getBattleCommander(0), capped);
     for (const mode of [3, 4, 6, undefined]) assert.equal(app.getBattleCommander(mode), null, `mode ${mode}`);
-    const open = await app.prepareBattleParty(null, [PARTNER], {sync: {capped: false}});
-    const title = await app.prepareBattleParty(null, [PARTNER], {sync: {capped: true}});
-    const password = await app.prepareBattleParty(null, [PARTNER], {});
-    if (open.ok && title.ok && password.ok)
-      assert.deepEqual([open.individuals[0].moodCap, title.individuals[0].moodCap, password.individuals[0].moodCap], [3, 2, 0]);
   } finally { await app.dispose(); }
 });
 
@@ -171,9 +162,8 @@ test('app: without commander talents a battle gets no commander at all', async (
 
 test('the battle runtime is handed the commander line for the local team, and the hit knows the defender\'s HP share', () => {
   const main = source('src/championship/app/main.js'), runtime = source('src/championship/app/battleRuntime.js'), app = source('src/championship/app/championshipStandaloneApp.js');
-  assert.match(main, /commander: app\?\.getBattleCommander\?\.\(options\.mode\) \?\? null,[\s\S]{0,200}?\.\.\.options \}\);/);
+  assert.match(main, /commander: app\?\.getBattleCommander\?\.\(options\.mode\) \?\? null,[\s\S]{0,320}?\.\.\.options \}\);/);
   assert.match(runtime, /commander:options\.commander\?\{\.\.\.options\.commander,team:localTeamIndex\}:null\}\);/);
   assert.match(runtime, /defenderHpPercent: defender\?\.maxHp > 0 \? defender\.currentHp \* 100 \/ defender\.maxHp : 100/);
   assert.match(app, /elitePercent: talent\('elitePercent'\)/);
-  assert.equal(app.match(/p\.supplyIds\?\?\[\],p\.moodCap\?\?0\)/g).length, 2, 'both stale-preparation checks rebuild the copy with the same mood cap');
 });

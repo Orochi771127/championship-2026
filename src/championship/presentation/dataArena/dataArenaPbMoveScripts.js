@@ -675,6 +675,10 @@ export function createPbMoveScripts(api) {
   };
   // The whole scene darkening round a charge (alpha up to `a`).
   const screenDim = (g, x, y, a) => { if (g && a > 0.02) g.top.rect(Math.round(x - 900), Math.round(y - 700), 1800, 1400).fill({ color: 0x0a0c18, alpha: a }); };
+  // The whole screen lighting up for a moment: the 閃光強度 setting scales every such flash and reduced motion leaves
+  // it out (`flashPeak`, read once when the match is set up).
+  const flashPeak = api.flashPeak ?? 1;
+  const screenFlash = (g, x, y, a) => { if (g && a * flashPeak > 0.01) g.top.rect(Math.round(x - 900), Math.round(y - 700), 1800, 1400).fill({ color: 0xffffff, alpha: a * flashPeak }); };
   // A big chevron (^) pointing up or down, outlined.
   const chevron = (g, x, y, w, up, color, alpha) => {
     if (!g || alpha <= 0.02) return;
@@ -8736,7 +8740,7 @@ export function createPbMoveScripts(api) {
           // Blinding full-screen whiteout flash at detonation.
           if (a < 0.24) {
             const wf = 1 - a / 0.24;
-            g.top.rect(Math.round(cx - 900), Math.round(cy - 700), 1800, 1400).fill({ color: 0xffffff, alpha: 0.92 * wf });
+            screenFlash(g, cx, cy, 0.92 * wf);
           }
         });
         // Scorch crater on g.under (1.80s, zero bleed).
@@ -8774,7 +8778,7 @@ export function createPbMoveScripts(api) {
         // with thin shock rings racing out; it settles into a dark mushroom column of smoke.
         live(3.4, (h, t, dt, g) => {
           const a = h.age;
-          if (a < 0.25) { const k = a / 0.25; g.top.rect(Math.round(cx - 900), Math.round(cy - 700), 1800, 1400).fill({ color: 0xffffff, alpha: 0.9 * (1 - k) }); px.disc(g.top, cx, cy, 30 + 18 * k, 0xffffff, 0.95); }
+          if (a < 0.25) { const k = a / 0.25; screenFlash(g, cx, cy, 0.9 * (1 - k)); px.disc(g.top, cx, cy, 30 + 18 * k, 0xffffff, 0.95); }
           for (let r = 0; r < 3; r++) { const b = a - r * 0.18; if (b > 0 && b < 0.7) bandRing(g.top, cx, fy, 80 + 400 * (b / 0.7), 5, 0xffffff, 0.8 * (1 - b / 0.7)); }
           if (a > 0.1 && a < 2.2) {
             const k = Math.min(1, (a - 0.1) / 0.5), f = a < 1.7 ? 1 : 1 - (a - 1.7) / 0.5;
@@ -9127,7 +9131,7 @@ export function createPbMoveScripts(api) {
             }
           }
           // A short full-screen white brightening as the glove leaves.
-          if (a > 1.5 && a < 1.7) g.top.rect(Math.round(at.x - 900), Math.round(at.y - 700), 1800, 1400).fill({ color: 0xffffff, alpha: 0.35 * Math.sin((a - 1.5) / 0.2 * Math.PI) });
+          if (a > 1.5 && a < 1.7) screenFlash(g, at.x, at.y, 0.35 * Math.sin((a - 1.5) / 0.2 * Math.PI));
         });
       }
     },
@@ -9197,7 +9201,7 @@ export function createPbMoveScripts(api) {
       },
       hit({ x, y }) {
         live(0.45, (h, t, dt, g) => {
-          if (h.age < 0.08) g.top.rect(Math.round(x - 900), Math.round(y - 700), 1800, 1400).fill({ color: 0xffffff, alpha: 0.5 });
+          if (h.age < 0.08) screenFlash(g, x, y, 0.5);
           spiky(g.top, x, y, 60 * Math.min(1, h.age / 0.08), 11, 0xff5a1a, 0.95 * (1 - t), 0.2);
           spiky(g.top, x, y, 34 * Math.min(1, h.age / 0.08), 11, 0xffe070, 0.95 * (1 - t), 0.6);
         });
@@ -10754,7 +10758,7 @@ export function createPbMoveScripts(api) {
           if (b < 0.14) {
             const sf = 1 - b / 0.14;
             this.drawStorm(g, at.x, at.y, 7, 0, h.age * 2.8, true, sf);
-            if (g.add) g.add.rect(at.x - 680, at.y - 440, 1360, 880).fill({ color: 0xffe4f4, alpha: 0.30 * sf });
+            if (g.add && flashPeak > 0) g.add.rect(at.x - 680, at.y - 440, 1360, 880).fill({ color: 0xffe4f4, alpha: 0.30 * sf * flashPeak });
           }
           if (b < 0.42) {
             const p = b / 0.42;
@@ -15479,8 +15483,8 @@ export function createPbMoveScripts(api) {
           if (h.age < 0.09) {
             const fp = h.age / 0.09;
             const fa = 1 - fp;
-            if (g.add) {
-              g.add.rect(tx - 640, cy - 420, 1280, 840).fill({ color: 0xffeef8, alpha: 0.26 * fa });
+            if (g.add && flashPeak > 0) {
+              g.add.rect(tx - 640, cy - 420, 1280, 840).fill({ color: 0xffeef8, alpha: 0.26 * fa * flashPeak });
             }
             // 3 crisp white '>' barrier shatter chevrons!
             for (let k = -1; k <= 1; k++) {

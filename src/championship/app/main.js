@@ -337,7 +337,7 @@ const loadBattleRuntime = async () => {
     // The commander talent line for this battle's mode; null for password and link battles.
     commander: app?.getBattleCommander?.(options.mode) ?? null,
     // The tamer's skill-card hand (ROADMAP_R4_20261118); none for password and link battles.
-    skillCards: app?.getBattleSkillHand?.(options.mode) ?? null, ...options });
+    skillCards: app?.getBattleSkillHand?.(options.mode, { canBurst: BATTLE_BURST_POLICY !== "OFF" && team(options.playerIndividuals).some(Boolean) }) ?? null, ...options });
 };
 
 // Screen modules and art load through their existing foreground owners.
@@ -3005,7 +3005,11 @@ async function mountBattleField() {
           // Start bounded, optional audio only after core visual readiness. The
           // adapter discards old sound events and owns cancellation of its work.
           recoveryDiagnostics.record('LOAD',{area:'battle',stage:'audio',phase:'start'});
-          void mountBattleAudioPresentation({source,output:settings.audio.output('sfx'),signal:audioLoading.signal})
+          // LAYERED_SFX_R3_20261224: the battle has its own recordings; the older sample layer plays only where they cannot be had.
+          const olderAudio=()=>mountBattleAudioPresentation({source,output:settings.audio.output('sfx'),signal:audioLoading.signal});
+          const layered=BATTLE_DYNAMIC_FX&&typeof impactAudio!=='undefined'?impactAudio?.begin?.({view:source.getView(),
+            movesOf:fxLookupsModule?.battleFxMovesOf,pace:()=>battlePlaybackSpeed}):null;
+          void (layered?layered.then(here=>here||disposed?null:olderAudio()):olderAudio())
             .then(async audio=>{if(disposed)await release(audio);else battleAudio=audio;})
             .catch(error=>{if(!disposed)console.warn('Battle audio unavailable',error);});
         } catch (error) {
@@ -5767,7 +5771,7 @@ async function enterWorldMap() {
       locale: getLocale(),
       // Batches 2-3: what the trip takes along (the vigor drinks owned, the mode's own kit, the tamer's card hand) and
       // its one settlement through the game's own owners (WORLD_SURVIVAL_20261130).
-      tripLoadout: () => ({ bring: app.getWorldSurvival().bring, hand: app.getBattleSkillHand?.(2) ?? null, perks: app.getWorldTripPerks?.() ?? null }),
+      tripLoadout: partner => ({ bring: app.getWorldSurvival().bring, hand: app.getBattleSkillHand?.(2, { canBurst: Boolean(partner?.burst) }) ?? null, perks: app.getWorldTripPerks?.() ?? null }),
       // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 Batch B: the pick screen's 超頻協議 key; the stake is spent as the trip starts.
       overclock: {
         frame: () => app.getOverclockFrame?.('WORLD') ?? null,

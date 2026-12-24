@@ -11587,6 +11587,7 @@
     "assets/production/web-app/icon-180.png",
     "assets/production/web-app/icon-192.png",
     "assets/production/web-app/icon-512.png",
+    "assets/production/web-app/share-card.jpg",
     "championship.html",
     "docs/contracts/championship/battle-field-presentation.v1.json",
     "docs/contracts/championship/battle-player-roster.v1.json",
@@ -17531,7 +17532,651 @@
     "assets/production/original-fight-sfx-r3/wallslam_c.mp3",
     "assets/production/original-fight-sfx-r3/warn_a.mp3",
     "assets/production/original-fight-sfx-r3/warn_b.mp3",
-    "src/championship/presentation/dataArena/dataArenaFightSounds.js"
+    "src/championship/presentation/dataArena/dataArenaFightSounds.js",
+    "assets/production/original-boss-sfx-r3/b1-branch-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b1-branch-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b1-branch-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b1-canopy-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b1-canopy-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b1-canopy-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b1-enter_a.mp3",
+    "assets/production/original-boss-sfx-r3/b1-kneel_a.mp3",
+    "assets/production/original-boss-sfx-r3/b1-overgrowth-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b1-overgrowth-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b1-phase_a.mp3",
+    "assets/production/original-boss-sfx-r3/b1-rest_a.mp3",
+    "assets/production/original-boss-sfx-r3/b1-rings-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b1-rings-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b1-rings-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b1-roots-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b1-roots-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b1-roots-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b1-step_a.mp3",
+    "assets/production/original-boss-sfx-r3/b1-step_b.mp3",
+    "assets/production/original-boss-sfx-r3/b1-uproot-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b1-uproot-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b1-uproot-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-breach-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-breach-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b2-breach-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-chain-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-chain-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b2-chain-land_c.mp3",
+    "assets/production/original-boss-sfx-r3/b2-chain-last_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-chain-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-column-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-column-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b2-column-land_c.mp3",
+    "assets/production/original-boss-sfx-r3/b2-column-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-enter_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-kneel_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-maelstrom-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-maelstrom-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-phase_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-rest_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-step_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-step_b.mp3",
+    "assets/production/original-boss-sfx-r3/b2-sweep-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-sweep-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b2-sweep-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-undertow-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b2-undertow-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b2-undertow-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-breath-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-breath-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b3-breath-land_c.mp3",
+    "assets/production/original-boss-sfx-r3/b3-breath-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-enter_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-eruption-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-eruption-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-kneel_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-leap-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-leap-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b3-leap-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-phase_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-rest_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-rocks-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-rocks-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b3-rocks-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-step_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-step_b.mp3",
+    "assets/production/original-boss-sfx-r3/b3-stomp-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-stomp-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b3-stomp-left_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-stomp-left_b.mp3",
+    "assets/production/original-boss-sfx-r3/b3-stomp-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-wave-land0_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-wave-land1_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-wave-land2_a.mp3",
+    "assets/production/original-boss-sfx-r3/b3-wave-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b4-bash-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b4-bash-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b4-bash-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b4-block_a.mp3",
+    "assets/production/original-boss-sfx-r3/b4-block_b.mp3",
+    "assets/production/original-boss-sfx-r3/b4-block_c.mp3",
+    "assets/production/original-boss-sfx-r3/b4-enter_a.mp3",
+    "assets/production/original-boss-sfx-r3/b4-kneel_a.mp3",
+    "assets/production/original-boss-sfx-r3/b4-phase_a.mp3",
+    "assets/production/original-boss-sfx-r3/b4-rest_a.mp3",
+    "assets/production/original-boss-sfx-r3/b4-rush-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b4-rush-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b4-rush-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b4-slam-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b4-slam-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b4-slam-rays_a.mp3",
+    "assets/production/original-boss-sfx-r3/b4-slam-rays_b.mp3",
+    "assets/production/original-boss-sfx-r3/b4-slam-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b4-step_a.mp3",
+    "assets/production/original-boss-sfx-r3/b4-step_b.mp3",
+    "assets/production/original-boss-sfx-r3/b4-wall-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b4-wall-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b4-wall-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b4-whiteout-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b4-whiteout-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-block_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-block_b.mp3",
+    "assets/production/original-boss-sfx-r3/b5-block_c.mp3",
+    "assets/production/original-boss-sfx-r3/b5-dive-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-dive-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b5-dive-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-downdraft-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-downdraft-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b5-downdraft-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-enter_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-javelin-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-javelin-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b5-javelin-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-kneel_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-phase_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-rest_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-spearfall-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-spearfall-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-step_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-step_b.mp3",
+    "assets/production/original-boss-sfx-r3/b5-storm-land0_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-storm-land1_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-storm-land2_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-storm-land3_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-storm-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-volley-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b5-volley-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b5-volley-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-block_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-block_b.mp3",
+    "assets/production/original-boss-sfx-r3/b6-block_c.mp3",
+    "assets/production/original-boss-sfx-r3/b6-enter_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-feet-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-feet-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b6-feet-left_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-feet-left_b.mp3",
+    "assets/production/original-boss-sfx-r3/b6-feet-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-goodnight-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-kneel_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-phase_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-rest_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-root-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-root-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b6-root-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-shield-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-shield-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b6-shield-land_c.mp3",
+    "assets/production/original-boss-sfx-r3/b6-shield-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-spears-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-spears-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b6-spears-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-step_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-step_b.mp3",
+    "assets/production/original-boss-sfx-r3/b6-tide-land_a.mp3",
+    "assets/production/original-boss-sfx-r3/b6-tide-land_b.mp3",
+    "assets/production/original-boss-sfx-r3/b6-tide-warn_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-answer_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-arm_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-ash_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-break_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-breath_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-charge_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-clink_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-close_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-draw_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-drop_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-expel_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-fire_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-gust_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-high_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-inhale_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-knee_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-knock_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-leave_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-left_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-lock_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-low_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-out_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-pulse0_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-pulse1_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-pulse2_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-return_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-right_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-rise_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-seize_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-stand_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-stomp_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-swish_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-tap_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-unfold_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-wick_a.mp3",
+    "assets/production/original-boss-sfx-r3/c-will_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-claw-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-claw-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-claw-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-claw-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-fist-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-fist-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-meteor-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-meteor-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-psychic-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-psychic-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-ram-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-ram-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-shield-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-shield-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-shield-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-shield-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-shot-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-shot-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-slam-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-slam-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-song-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/earth-song-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-beam-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-beam-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-blade-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-blade-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-blade-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-blade-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-claw-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-claw-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-explosion-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-explosion-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-fist-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-fist-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-meteor-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-meteor-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-ram-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-ram-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-shield-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-shield-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-shot-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-shot-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-slam-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-slam-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-song-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-song-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-spike-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-spike-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-vortex-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-vortex-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-whip-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-whip-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-wing-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/fire-wing-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-beam-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-beam-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-blade-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-blade-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-blade-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-blade-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-claw-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-claw-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-fist-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-fist-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-meteor-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-meteor-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-ram-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-ram-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-shield-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-shield-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-shot-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-shot-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-slam-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-slam-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-slam-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-slam-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-spike-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-spike-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-vortex-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/ice-vortex-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-blade-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-blade-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-claw-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-claw-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-explosion-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-explosion-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-fist-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-fist-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-meteor-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-meteor-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-psychic-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-psychic-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-ram-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-ram-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-shield-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-shield-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-shot-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-shot-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-slam-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-slam-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-spike-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/metal-spike-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-beam-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-beam-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-blade-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-blade-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-claw-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-claw-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-fist-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-fist-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-moonbeam-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-moonbeam-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-poison-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-poison-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-psychic-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-psychic-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-ram-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-ram-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-shield-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-shield-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-shot-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-shot-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-song-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-song-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-spike-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-spike-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-vortex-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-vortex-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-whip-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-whip-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-wing-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-wing-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-wing-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/moon-wing-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-beam-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-beam-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-blade-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-blade-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-claw-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-claw-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-explosion-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-explosion-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-fist-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-fist-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-meteor-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-meteor-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-psychic-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-psychic-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-ram-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-ram-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-shield-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-shield-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-shot-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-shot-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-song-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-song-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-spike-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-spike-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-spike-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-spike-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-wing-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-wing-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-wing-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/sun-wing-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-beam-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-beam-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-blade-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-blade-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-claw-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-claw-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-claw-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-claw-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-explosion-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-explosion-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-fist-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-fist-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-meteor-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-meteor-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-meteor-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-meteor-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-ram-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-ram-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-shield-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-shield-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-shot-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-shot-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-spike-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-spike-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-vortex-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-vortex-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-whip-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/thunder-whip-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-beam-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-beam-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-bite-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-bite-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-blade-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-blade-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-fist-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-fist-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-jet-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-jet-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-psychic-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-psychic-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-ram-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-ram-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-shield-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-shield-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-slam-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-slam-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-song-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-song-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-song-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-song-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-spike-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-spike-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-spike-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-spike-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-vortex-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/water-vortex-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-bite-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-bite-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-bite-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-bite-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-blade-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-blade-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-claw-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-claw-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-claw-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-claw-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-fist-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-fist-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-meteor-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-meteor-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-ram-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-ram-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-ram-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-ram-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-shot-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-shot-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-spike-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-spike-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-vortex-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-vortex-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-wing-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wind-wing-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-beam-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-beam-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-blade-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-blade-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-claw-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-claw-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-explosion-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-explosion-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-fist-35_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-fist-35_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-meteor-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-meteor-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-shield-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-shield-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-shot-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-shot-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-slam-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-slam-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-song-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-song-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-spike-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-spike-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-vortex-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-vortex-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-whip-140_a.mp3",
+    "assets/production/original-auto-sfx-r3/cast/wood-whip-140_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/earth-claw-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/earth-claw-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/earth-claw-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/earth-claw-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/earth-psychic-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/earth-psychic-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/earth-shield-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/earth-shield-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/earth-song-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/earth-song-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-blade-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-blade-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-blade-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-blade-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-blade-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-blade-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-shield-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-shield-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-song-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-song-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-song-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-song-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-whip-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-whip-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-wing-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-wing-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-wing-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/fire-wing-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/ice-blade-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/ice-blade-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/ice-blade-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/ice-blade-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/ice-claw-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/ice-claw-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/ice-slam-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/ice-slam-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/ice-slam-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/ice-slam-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/ice-spike-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/ice-spike-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/ice-spike-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/ice-spike-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/metal-meteor-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/metal-meteor-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/metal-psychic-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/metal-psychic-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-shield-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-shield-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-song-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-song-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-song-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-song-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-vortex-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-vortex-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-vortex-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-vortex-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-vortex-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-vortex-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-whip-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-whip-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-wing-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-wing-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-wing-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-wing-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-wing-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/moon-wing-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-claw-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-claw-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-claw-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-claw-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-claw-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-claw-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-explosion-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-explosion-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-explosion-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-explosion-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-meteor-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-meteor-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-song-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-song-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-song-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-song-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-spike-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-spike-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-spike-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-spike-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-spike-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-spike-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-wing-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-wing-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-wing-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-wing-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-wing-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/sun-wing-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-blade-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-blade-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-blade-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-blade-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-claw-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-claw-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-claw-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-claw-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-claw-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-claw-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-explosion-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-explosion-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-meteor-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-meteor-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-meteor-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-meteor-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-shield-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-shield-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-spike-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-spike-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-spike-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-spike-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-whip-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/thunder-whip-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/water-bite-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/water-bite-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/water-fist-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/water-fist-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/water-fist-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/water-fist-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/water-psychic-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/water-psychic-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/water-shield-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/water-shield-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/water-song-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/water-song-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/water-spike-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/water-spike-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/water-spike-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/water-spike-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-bite-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-bite-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-bite-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-bite-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-claw-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-claw-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-claw-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-claw-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-claw-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-claw-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-fist-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-fist-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-fist-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-fist-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-meteor-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-meteor-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-ram-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-ram-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-ram-1_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-ram-1_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-ram-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wind-ram-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wood-fist-0_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wood-fist-0_b.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wood-meteor-2_a.mp3",
+    "assets/production/original-auto-sfx-r3/hit/wood-meteor-2_b.mp3",
+    "assets/production/original-auto-sfx-r3/more/bleed_a.mp3",
+    "assets/production/original-auto-sfx-r3/more/bleed_b.mp3",
+    "assets/production/original-auto-sfx-r3/more/card_a.mp3",
+    "assets/production/original-auto-sfx-r3/more/charm_a.mp3",
+    "assets/production/original-auto-sfx-r3/more/charm_b.mp3",
+    "assets/production/original-auto-sfx-r3/more/confuse_a.mp3",
+    "assets/production/original-auto-sfx-r3/more/confuse_b.mp3",
+    "assets/production/original-auto-sfx-r3/more/crit_a.mp3",
+    "assets/production/original-auto-sfx-r3/more/crit_b.mp3",
+    "assets/production/original-auto-sfx-r3/more/crit_c.mp3",
+    "assets/production/original-auto-sfx-r3/more/curse_a.mp3",
+    "assets/production/original-auto-sfx-r3/more/curse_b.mp3",
+    "assets/production/original-auto-sfx-r3/more/rage_a.mp3",
+    "assets/production/original-auto-sfx-r3/more/rage_b.mp3",
+    "assets/production/original-auto-sfx-r3/more/stone_a.mp3",
+    "assets/production/original-auto-sfx-r3/more/stone_b.mp3",
+    "src/championship/presentation/dataArena/dataArenaBossSounds.js",
+    "src/championship/presentation/battleFx/battleMoveSounds.js",
+    "src/championship/presentation/battleFx/battleMoveSoundTable.js"
   ],
   "publicPlaytest": {
     "policyId": "CHAMPIONSHIP_OWNER_PUBLIC_PLAYTEST_2026_09_10",
@@ -60298,8 +60943,12 @@
         "sha256": "52a7cda33fe5d2efc082f37cab48c8b08d0579f4ea23fe8d580bd0a73d8d0baf"
       },
       {
+        "path": "assets/production/web-app/share-card.jpg",
+        "sha256": "8688672f775a7aa0bfc1a78abe893acbb850a3bf2a5259b938102ab6fc27a04c"
+      },
+      {
         "path": "championship.html",
-        "sha256": "42bad107e43adc1c9f027c2a266dc8a6bfdf0188223a15c50327818b999dd63e"
+        "sha256": "ed2aac4fde5c8a845cdcf19f711fa9cd2784d72899f4e43a738ffb2a04769210"
       },
       {
         "path": "docs/contracts/championship/battle-field-presentation.v1.json",
@@ -60367,7 +61016,7 @@
       },
       {
         "path": "src/championship/app/battleFxLookups.js",
-        "sha256": "c0672c717d2da5eeab8822fff779318bf6601dc7ddcb1840f9a98d30ce171326"
+        "sha256": "5ff8615e250e621deaf2f9194a83bf815a55cb9bf89f932c0406356de95a3524"
       },
       {
         "path": "src/championship/app/battleGlyphs.js",
@@ -60387,11 +61036,11 @@
       },
       {
         "path": "src/championship/app/battleRuntime.js",
-        "sha256": "6fadb602297cebd824073ec429ff98c92d25ffa54f8154213cc7e4722f128bac"
+        "sha256": "3d672edd37300d0b890c813705f1db87d8a28ec634d37f48b0f6705de35b4f9f"
       },
       {
         "path": "src/championship/app/battleSkillHand.js",
-        "sha256": "fa45bdd730a84d6389ba18b84bf5863d75f831627b8fb0aca2aeb9458cbc182b"
+        "sha256": "9f3460b4cc254888d733918d1adb306dc74a5464ee4873edac7585255723e0c5"
       },
       {
         "path": "src/championship/app/battleTacticRecord.js",
@@ -60431,7 +61080,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "9716ffc8b647444b7d023543aff79d36155574f73681c27419c181ea3c5e1861"
+        "sha256": "d339c2cbd164365c9579e0d396247dc683ccbdbd624fe9cbecb333e473afc467"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -60491,7 +61140,7 @@
       },
       {
         "path": "src/championship/app/dataArenaScreen.js",
-        "sha256": "636654ae841c4c41d229c8fba37e0d1f4af0e755573b0659d30643120bd9d216"
+        "sha256": "4d8bed86210910e8a686e1b5d49d2ccd242dc8b032128699ae037152dbe0347e"
       },
       {
         "path": "src/championship/app/founderPurchase.js",
@@ -60595,7 +61244,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "8020afe85c05d751cf5a15ae882e041cba82af0479edc60361126545b1ee4f4c"
+        "sha256": "3a5a222482a150b8baf188fda272c443ec7d29d747846b3e0c82e3846ced06ad"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -60799,7 +61448,7 @@
       },
       {
         "path": "src/championship/app/styles.css",
-        "sha256": "19b878771602d71c276b0f816788847b547ce28f8f694768fa5c0f3448e38869"
+        "sha256": "22965d47badd852b27ad52b2c14a9a15642fcc4eaa75baafb55082eca6dff8cd"
       },
       {
         "path": "src/championship/app/tamerInfoScreen.js",
@@ -60807,7 +61456,7 @@
       },
       {
         "path": "src/championship/app/tamerTalentPanel.js",
-        "sha256": "e99a8acfc9672758caddb5e7d497386e1736a4a295f13a14aa0dfcd98b624e53"
+        "sha256": "454bb32c5ea516f9697ad3005eceeea2df6b15affe7b9ac3b4da1263e0905caf"
       },
       {
         "path": "src/championship/app/titleParade.js",
@@ -61147,11 +61796,11 @@
       },
       {
         "path": "src/championship/battle/battleNormalFlow.js",
-        "sha256": "6ed6e6bcbb971116eba6a7c22b90df189615b5cd39b3d90ec40fe6d629d4b0bc"
+        "sha256": "9509ae9c07102b83576b313aad616df6da1318a97c0bbcd36db4b35b2d3e8781"
       },
       {
         "path": "src/championship/battle/battleNormalRuntime.js",
-        "sha256": "e97933e7f6842e262fb98b5ae0e8d88198b9c56243714c5ee0f4e35e7df6ae7b"
+        "sha256": "46f6c0b4ad282889ce3832f4184cc5b3cd5caee0298a2795c5d5a5219814719e"
       },
       {
         "path": "src/championship/battle/battleOpeningPhase.js",
@@ -61195,11 +61844,11 @@
       },
       {
         "path": "src/championship/battle/battleSession.js",
-        "sha256": "cde0311a357eae85b1eb24f35076097a8c5cba3e12570cf6ba3f75f03189bea7"
+        "sha256": "18b97b3d2d13bb1324304df7083ed6a96323945718f9d0521a54a6cadf6e60a6"
       },
       {
         "path": "src/championship/battle/battleSkillCards.js",
-        "sha256": "c129deeee31e31ede5f4f2da48c1d2a707d13e91e2067d4a0a73081044213f80"
+        "sha256": "452b0ed3a3f88a698b0dcf9e1228828591136b3425ecd8b787a999f57888d059"
       },
       {
         "path": "src/championship/battle/battleSoundEvents.js",
@@ -61435,11 +62084,11 @@
       },
       {
         "path": "src/championship/contracts/productTamerSkillCards.js",
-        "sha256": "88f6acbb2b8f14ded008a8b22687a03359519cf54f8e3cf1f3d340e7217fe043"
+        "sha256": "c703f04405071ae35cdc1c9869beb75b5ab66cbaf79c2712bbf905626f3d38f8"
       },
       {
         "path": "src/championship/contracts/productTamerTalents.js",
-        "sha256": "77ad21de430fd6da7f3d5bc2b06bb8330f6212333cbede7780f244ff04016b36"
+        "sha256": "31d78bd3959646a68ec28b7d9cc6e4d256352aaebfb3f6bd64886c69e666a364"
       },
       {
         "path": "src/championship/contracts/productWaveRun.js",
@@ -61999,7 +62648,7 @@
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxLayer.js",
-        "sha256": "ee3bfad23698d6ed0c0087445d7548d2482b532c6c57a302ae08c62e3d40be96"
+        "sha256": "ddc748317047ecb0e180f0419a396d59e7937cbc5d476e70eb26430d770e0f70"
       },
       {
         "path": "src/championship/presentation/battleFx/battleFxPalettes.js",
@@ -62015,7 +62664,7 @@
       },
       {
         "path": "src/championship/presentation/battleFx/battleImpactAudio.js",
-        "sha256": "b01503a9f7571db6eb45e76fe147a986bc76d7f05bf771416596d0f4497dfab9"
+        "sha256": "d9b92fa5adfa5e3c6f7d5f82a56f01197a08718e0d89301db7a4d526203c527f"
       },
       {
         "path": "src/championship/presentation/battleFx/battleStatusAilmentFx.js",
@@ -62087,7 +62736,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaAudio.js",
-        "sha256": "76d7a3b7f6bc4db9058d3307e65aaca8e6d3cabbba8d0ef1887c5eafc10e0970"
+        "sha256": "66b7ae736baf408e16a02a3012c5a30adc29051829157afb5e1af6f2f7ea2051"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaCamera.js",
@@ -62183,11 +62832,11 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbMoveScripts.js",
-        "sha256": "0ed48fb7d0984ea0c94b808c63d73fdc93da8b8348e6455d70f31388b1273f70"
+        "sha256": "1aa680f5c9220d209fd4f2667fb3d7dd730d5625b293a18a033ddb7f6a4d4695"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPbMoveTemplates.js",
-        "sha256": "62914f932dd53e4112c64cb401e8570f9fbfe988a681a889dbcfaf83916b8d30"
+        "sha256": "51e6ba344a32d4794213847149b981a2c4c2cf20446189870e9e8dfd1313f6a5"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaFirebird.js",
@@ -62211,11 +62860,11 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixelFxV2.js",
-        "sha256": "bb88c297a211a2b0ff924f6cef05d27c7ebd6f526e36205e1ab36313546304a8"
+        "sha256": "a0a786ceaf2b3e2f69a431bce7f37f5e2d1c498cbb0a026f1a67c910a2873b70"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaPixiScene.js",
-        "sha256": "b5fd6627cbcdb211a83d9cda05f01d1f41404e1fd46ed61e94fa3a354e301c2b"
+        "sha256": "9df8af790e8507dc807f5592e0611d7537dc900fb25993db1d34b29a01816289"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaStagePatchArt.js",
@@ -63191,7 +63840,7 @@
       },
       {
         "path": "src/championship/raising/ranchPartnerLife.js",
-        "sha256": "b6d871995cde52866500e9f6ae0ea18c7d9d1e7ee6f6ca6b4586e61b55cfe6e2"
+        "sha256": "a9ea126fafd95541e1148a3331e7dd6ee4c1a06426b59f044c4bb846e157d169"
       },
       {
         "path": "src/championship/raising/realtimeAwayTime.js",
@@ -63383,7 +64032,7 @@
       },
       {
         "path": "src/championship/text/skillCardText.js",
-        "sha256": "38bff3216815d1f5e294b2465f60c72b26028cf8d8e49520388d6629c73e419c"
+        "sha256": "f61c8c739a72991dc57158b760c6d18e3d7e14184ab8d8f75b4437d182fb0a77"
       },
       {
         "path": "src/championship/text/socialText.js",
@@ -63407,7 +64056,7 @@
       },
       {
         "path": "src/championship/text/tamerTalentText.js",
-        "sha256": "d69f5f7e1de80f7e535d1f042c3729aa108b2f2262ea942dad142fbee5ba0223"
+        "sha256": "4d401d72887970d87dbf9c4c14243372948f272ef920c7b0fda865c2345b309e"
       },
       {
         "path": "src/championship/text/taxonomyText.js",
@@ -63823,7 +64472,7 @@
       },
       {
         "path": "src/championship/worldMap/worldBattle.js",
-        "sha256": "7015bb540cdfb41ee9a387e13a860904c08e9e2167347f5bf3c1fc552629a57f"
+        "sha256": "77c88e80578ad617606fb058f5141499caf581076b428e977a5d3d5c9521b73a"
       },
       {
         "path": "src/championship/worldMap/worldBattleAi.js",
@@ -63859,7 +64508,7 @@
       },
       {
         "path": "src/championship/worldMap/worldItems.js",
-        "sha256": "72e7001f65564b723dfed3f469f030fad574534f2e4a344241d58e2032cf6761"
+        "sha256": "d61cbdb6593d693df41fbc6f37edd5ec31a4feda9ef1e245f14f961871854370"
       },
       {
         "path": "src/championship/worldMap/worldRandom.js",
@@ -69399,7 +70048,7 @@
       },
       {
         "path": "src/data/championship/announcements.v1.json",
-        "sha256": "ef122e0c335c9a90bf2eccf2410816ba6086a5c19cbaf0e9fe16ffbc28c515fb"
+        "sha256": "cf49e764672a36b97aa07870a320005d17596a7fa426efc52ec38a32ae633ab9"
       },
       {
         "path": "src/championship/worldMap/worldEntrants.js",
@@ -70283,7 +70932,7 @@
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaBossView.js",
-        "sha256": "2c6af168b5e45f8a7aac7c9202eda99d1839365595f010590b1eb42bd4882b18"
+        "sha256": "ea0f926550c25606dad74b0acab30f68b49065c324bb3a949cbe15f4485cc69a"
       },
       {
         "path": "src/championship/presentation/dataArena/dataArenaGroundMarks.js",
@@ -84084,6 +84733,2582 @@
       {
         "path": "src/championship/presentation/dataArena/dataArenaFightSounds.js",
         "sha256": "d3bdd6546ae7fd8242456ce09ce950612a7d835cc58cc191788da66fc14617d5"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-branch-land_a.mp3",
+        "sha256": "d71a761dd0c50a092b8f35b8f5b7100665445c4ae92a969337800d0a1b08b692"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-branch-land_b.mp3",
+        "sha256": "d0fc40ee6d0eee0394a307c969ddb992f93181888abf29ece2ac2f51d7409b1d"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-branch-warn_a.mp3",
+        "sha256": "e31492788fd9a0186efe94a60fe2537ad92a6c7363d325231127be1fc799f09b"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-canopy-land_a.mp3",
+        "sha256": "c3eb15625e40f9e704cf164b00b71a7b2bb5f2caec68c90fd08b9dfc7ef84c64"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-canopy-land_b.mp3",
+        "sha256": "d1d581b9b6e4bc4e42ef0b9e41e8417fa244c20fc1c81dc9f7f2a96711529b21"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-canopy-warn_a.mp3",
+        "sha256": "96951a2653585a675c51c57a0e0f77d6244186e40f1bf501636581fbdad6746d"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-enter_a.mp3",
+        "sha256": "471915a3a67ccb8274add1966fbab73de7c0dc03d62a8c8e581c45ca5dc6108f"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-kneel_a.mp3",
+        "sha256": "fa7d6272b5977ae3a4c59d42edc372b1a4228e0af9d6ef2a133be650f866dde5"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-overgrowth-land_a.mp3",
+        "sha256": "2716ecf17f42be1ebe2596117c49b6138dcf88be2def8bdee10e5185d06a684c"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-overgrowth-warn_a.mp3",
+        "sha256": "1c6e0f8a403c8501c64e82f0f52b54aaeaa31e13fe35b5b78726f87be5bac11c"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-phase_a.mp3",
+        "sha256": "81b069e668d987713970753561f132295cb5ecf489c9512de1b961fc5832c954"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-rest_a.mp3",
+        "sha256": "91a070b722a2d07c6384e85b7b50f1b6373f309dd7cea923c0d6dd30aef68c08"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-rings-land_a.mp3",
+        "sha256": "58b77e7f232cc6b84f8a0841af4cd8f226c6bcd9372bcdecdfba5c1fd7985668"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-rings-land_b.mp3",
+        "sha256": "561b84f7734d585c8213b48ae2bd87c167772d088229d138fd774d4a2561898e"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-rings-warn_a.mp3",
+        "sha256": "321eafc4fbdd9b2c24be9569231ca8098205a66175169ec4c9e07aff2425f338"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-roots-land_a.mp3",
+        "sha256": "170d8fe50f254c20bf939e51ef3023339b7bf848e26c6ba0e1ee544d4276b5a5"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-roots-land_b.mp3",
+        "sha256": "849daf820dd0b0cf25505c4addd6484312d0f91b7477bd15eb78dfe7c776dabe"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-roots-warn_a.mp3",
+        "sha256": "31b62fbf1eb581524114bda06831b80ffc9e49ed31e30da33b575ec4d2d7fcd5"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-step_a.mp3",
+        "sha256": "520efc66beae14e5fdd97b48d7dc400280899ccb10399a475502b73846fcded7"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-step_b.mp3",
+        "sha256": "6acc50275254aab688e0cfffb4f8eeeccba9e7fe6b739ccf3d802a9b219accb5"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-uproot-land_a.mp3",
+        "sha256": "60df69972d93b710703c213c1e73ff54c680d0465b52cc44e7f7159a0ec3c256"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-uproot-land_b.mp3",
+        "sha256": "48737f1209a1110c2d8d18dc35aad81a637d8b6e40fed9e932910af16b36bae1"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b1-uproot-warn_a.mp3",
+        "sha256": "911ffe1710b637a32142bf7537aba7051f676513b6bd5e4a1b98349c7a5ae6aa"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-breach-land_a.mp3",
+        "sha256": "60fc3102e2b57ac0369c6793c243dfbee6b38bea564d4e520254ee503010fc31"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-breach-land_b.mp3",
+        "sha256": "7279bb7812a616226cd7a41f2b8ba2db2caeefb7e8172107a627abafce01dea9"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-breach-warn_a.mp3",
+        "sha256": "52ed2d92bbcd8f9c7872d4e5c125543fce096c210b8f0c5ff6654fd0bf98d4ad"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-chain-land_a.mp3",
+        "sha256": "2961764663bacabe0dc84bc19cee4734047a9b4f0c210a134cd49fa67b12d533"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-chain-land_b.mp3",
+        "sha256": "ca02a590968100ed80bd065afb79d718dc1ae4775c560f634a81e6e1f1eda755"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-chain-land_c.mp3",
+        "sha256": "e91fcb635606300f425b32af1ed3d74c938fedce759f4c7dfc274d16c0da01d2"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-chain-last_a.mp3",
+        "sha256": "04a24eda8b29c93378bed15e2204f7d8524115a5c762f97c3985e260ce9de49a"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-chain-warn_a.mp3",
+        "sha256": "cf44901c13a65b8c91e913edb1dcc6ddbe73346cb2a8f9426710d693a923e17a"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-column-land_a.mp3",
+        "sha256": "42241d0d6f1af23ac2d9b51db12666cb430de827194ec5dadc087cf41f3bd6c3"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-column-land_b.mp3",
+        "sha256": "573d561c4e245cff5b6d14da0c284fc344a3363d5d42e753088ce5dda5c6a540"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-column-land_c.mp3",
+        "sha256": "209e1172e62bc8bca6672d792a1a741512b783259f9b0a42cfe052f126684749"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-column-warn_a.mp3",
+        "sha256": "825c7c71765d42bcd741fc083bffb73d4313f5c1320b29fa4586c27abcce4794"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-enter_a.mp3",
+        "sha256": "a096b83a817afdf2273d9a7d35c1e46b07d4e2501298aba2b3a4f6741341147f"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-kneel_a.mp3",
+        "sha256": "2f876ff7b213f0b35a1cc30f1b509342ad149c346df4c8bc5795914a8d4c7d99"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-maelstrom-land_a.mp3",
+        "sha256": "f6a8d6321ede608aa43699eca4339a81a5f2067a8a3b3eed755e3afa956e6994"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-maelstrom-warn_a.mp3",
+        "sha256": "9600b80b0bba16908e559987f194937e87eeb793b38870109005f1c6683fdae2"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-phase_a.mp3",
+        "sha256": "3ffc363f52b0fd8d3dcdb26c2768a095acc445cde10d722d004003fb08f9cb89"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-rest_a.mp3",
+        "sha256": "5c86fff26360a99466c73a2bb464dff0a3f592cebae3545e1a95de95d630016a"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-step_a.mp3",
+        "sha256": "5c8a37e27d23d1a3b9b297798136bb49ce97e10e590ed60ff985d74d4697533e"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-step_b.mp3",
+        "sha256": "370b1986c00cfdcc197d05658afd7e206169ecf35aecd9ea7da0792f4aa19d1e"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-sweep-land_a.mp3",
+        "sha256": "219ebf9e45763fe135be510ff0b058c4450ece91b8b16d416d1240a43b8c0025"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-sweep-land_b.mp3",
+        "sha256": "fea4b653d47b4857fc07897c76be4961abfa0dd162b9455cc3463a2cee5e3572"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-sweep-warn_a.mp3",
+        "sha256": "f843ac78249b56afbd97bfd1b73256de794549f701ac0b2c578be4fdd949a0da"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-undertow-land_a.mp3",
+        "sha256": "dbc1ca26b8e959acac8abea7f5900997fb14fc4ef4ed5631558ddfa85777d748"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-undertow-land_b.mp3",
+        "sha256": "d4b620b222bdf19ae674d0fb4f7830bca3968263754196bde4feff95aefff014"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b2-undertow-warn_a.mp3",
+        "sha256": "2fd6afa93804a56f2ab961813bee567218ac4aa858779dec8dbdb25910966d04"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-breath-land_a.mp3",
+        "sha256": "54586f72b1e2a89ed01c87af9712e7f66e4882e2d8b3f4f57faa4fa9843a321f"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-breath-land_b.mp3",
+        "sha256": "f4c6e7eafdad4fd64841dfd7b336baec330a3dd08521ed2a12068870252462c8"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-breath-land_c.mp3",
+        "sha256": "1ea9070466578568f84afcf3c16b4a30f7ca5d8ba0b53084b2dcb45594bd9b26"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-breath-warn_a.mp3",
+        "sha256": "acff56822c0a17154f32dca6bf4f554c2d5b2377a3e80f310925b161e0efdc87"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-enter_a.mp3",
+        "sha256": "b056d900af6499cc2f7c8a33d37684e62b5b5a8a098629223a42a53f30fe26b3"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-eruption-land_a.mp3",
+        "sha256": "ebd94349a9759e68ab0fe6cd9321de62aca2926c8596bec8096fd78952a7252d"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-eruption-warn_a.mp3",
+        "sha256": "8d9541b36271f2973919f609c816ad92b45c0a3c386f3966d5695aab70dca932"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-kneel_a.mp3",
+        "sha256": "f0e7c4a2d84247db55b3cee0ff1ccbf94e93cc82ae37482409dccc8de2265fab"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-leap-land_a.mp3",
+        "sha256": "41c6473a550dd199e067cfae19053faa93236de248c56a8b9c0c9cd116b5c808"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-leap-land_b.mp3",
+        "sha256": "b11265ff97cc6cb59dbf8eee83a16348e893efdb8f1560191e2cd9186c6a4a22"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-leap-warn_a.mp3",
+        "sha256": "6845a7f42e3675c40e591c0fe927dc41825603f75a2590e61698c36d441b7113"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-phase_a.mp3",
+        "sha256": "41d1566b29285263e338cf6f94befdeeb4204d9da143c9d597df2aeace3f69df"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-rest_a.mp3",
+        "sha256": "ea5d47082a2079c26bc65ba1159b908cabc3bfe5106780a755a8301af2e5be33"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-rocks-land_a.mp3",
+        "sha256": "acee00147e47d8f379e2792b0038b9857ae242f56f63bec232ec05b214c05207"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-rocks-land_b.mp3",
+        "sha256": "b3121740573dc24f211e4c43564b837361c3c09d71b519e420c54b65ebe1543d"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-rocks-warn_a.mp3",
+        "sha256": "2502c354bd6f103ccefcc58493c69c9326ab0a4476cca19436a97613df401ae2"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-step_a.mp3",
+        "sha256": "bf2f2dacd92ffc96be9a43f9b657c8f0d9242ca50cb582e73654cb2311dc3d88"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-step_b.mp3",
+        "sha256": "49cd1eac33ca453b74db2cb3515e37197ef84cf1f03c0044a339156b980a43c7"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-stomp-land_a.mp3",
+        "sha256": "462238cc4ab969874d7aab60963bd9ccc77b6f2631e8d01ab034d7e7b9eb3df9"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-stomp-land_b.mp3",
+        "sha256": "91169daaa284484e315d1524956b46a6fd2cc20bd2a0fca5db9d717c8e7d2103"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-stomp-left_a.mp3",
+        "sha256": "88cdbef270bdb49756bfbd71eedf093e258af39ee637e11e4bf52b8062a09fbe"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-stomp-left_b.mp3",
+        "sha256": "8209e3f339118ae2a7c9cb860e6637948de75005d5cf19f22a006ee0d1b7521c"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-stomp-warn_a.mp3",
+        "sha256": "d2a368c54da5a32b6e426257dacf93bea87c763b94ab642d02cabdc2e2c72803"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-wave-land0_a.mp3",
+        "sha256": "d87bf674bedaa5921289c67033056d4a979a407b80e4e7938a1998b5b25a16ce"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-wave-land1_a.mp3",
+        "sha256": "6ba954d2b55a3b6b9445a18a5eae3719a311fd4f77749ed929d9fa39a36fa4c7"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-wave-land2_a.mp3",
+        "sha256": "6f21361bb8c4d342877df8cee774cbd2f21fbd43b0fa173853bb481406a84ec8"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b3-wave-warn_a.mp3",
+        "sha256": "b78aaa7d7d3974a54536db08c0d7b219701990e27f2b6f38d00cccf355affeae"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-bash-land_a.mp3",
+        "sha256": "3859836d4334323e41200a988701c141af263a41966150648624ea0350d5b395"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-bash-land_b.mp3",
+        "sha256": "e0d9956c475fca9c18b70bcfe3e1006d3afba5fa074c065d0553050cd77fb2d5"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-bash-warn_a.mp3",
+        "sha256": "dd0a88a5423d64da1519bda33dc8ed54043f0faafd27b3608234309ca0596689"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-block_a.mp3",
+        "sha256": "8573423383e5a24c4a5cea6aedef842ac38b7a73742aa2c4bc3459c783696c45"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-block_b.mp3",
+        "sha256": "4b7c596e7eec9a5bc134a5de3622928a9f88f9bf7df233a1a084ae3d3a050d44"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-block_c.mp3",
+        "sha256": "aa3102dc538062288858b65e057c8f6a19a56ac7192cb87561a42a526449838d"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-enter_a.mp3",
+        "sha256": "f491ea68001e744953e448cc009d279176e3b9bbd54b73451c17d40c4f7e8edc"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-kneel_a.mp3",
+        "sha256": "047bd3ed09b66d94e87c4c80681b6c5808e83b3fba6fc3c95e18d794bb038722"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-phase_a.mp3",
+        "sha256": "3f9b1762ec2270b94bc58d4f1aee4b5f28ce391218d6fbcb7927027a88ef50c1"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-rest_a.mp3",
+        "sha256": "fa67fc471397209fd11d765f14155a4de436f726c4bf8a16f94dcc0f05f888b8"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-rush-land_a.mp3",
+        "sha256": "03af03c8deac935a3337e06edc48400486fb917a56b6cd3f591eeb7346b66614"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-rush-land_b.mp3",
+        "sha256": "4cf56290e0a07245a1847d7068d66e0aab6077f8b8be6063e0995bc66fae825a"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-rush-warn_a.mp3",
+        "sha256": "f1125b9058aa389e3851963fcb9a5aa4d45b1098ea0c990b002443b805704e9e"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-slam-land_a.mp3",
+        "sha256": "f1c2c875ef0b7da39d0f225bdbe457ac03f6fd14b4f1a99532f2d968bcf08441"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-slam-land_b.mp3",
+        "sha256": "fe05c474429a60b6d04e49d7f50f334fc515bdb32df9af5957f305ae7519e2fe"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-slam-rays_a.mp3",
+        "sha256": "40639667b7fb1b5956af2515ffd87ff0044ca6dc7ff22a49f66e5bd7ca425fc8"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-slam-rays_b.mp3",
+        "sha256": "0969cd91a27326c6efe875de32fae2f1bfdc5d433c71ed092c9b4ad867a83462"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-slam-warn_a.mp3",
+        "sha256": "d0cb292a329b3b3924602dd1f2259cffd80d841635e7ecdd1069a20c0369a566"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-step_a.mp3",
+        "sha256": "c6882a6850d86afcf95aacfaea5adcc2a13023ba00dc83910815497b033f44e6"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-step_b.mp3",
+        "sha256": "36a178de60cc51ee66c5e5490c870c6a07596de187b92c59c7c4cb97bf50f118"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-wall-land_a.mp3",
+        "sha256": "b30cc2a64a6453400e2ea895b8cd23bbbc72e57f607c0b94db57415b43602b1e"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-wall-land_b.mp3",
+        "sha256": "9c38bf9ed0e11f13cb2af491efa6c2945ce4783a6283dcfbaaa40d140dba97a5"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-wall-warn_a.mp3",
+        "sha256": "ad1f901e82f01d39a48819f5fa11ac24219f972fd89ab5140ca7bcd4ce275842"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-whiteout-land_a.mp3",
+        "sha256": "8dadf06535ee33955482dc63466e655f7804959743ea29dda9b7c3a0afbbe592"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b4-whiteout-warn_a.mp3",
+        "sha256": "7f4390999393f8960134f39e43ba33c21245d230331926f3916119efdd785ec8"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-block_a.mp3",
+        "sha256": "e6f601db51c67d703f20385dfbc27c724e80ba8c54afdf4da5eb87e85592c020"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-block_b.mp3",
+        "sha256": "32583c734e854d83e9c110e5c5d6a3911fe44f6954c2df65f98872ef606e9df9"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-block_c.mp3",
+        "sha256": "cf9b941ac8be6424d941ecddea827d9355787eddfc4b987ceecbf678b593bf17"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-dive-land_a.mp3",
+        "sha256": "85df6892d6e740194efb0a642fa902d0994e479ea3c06f186dfb3c2560c264d9"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-dive-land_b.mp3",
+        "sha256": "c4eaeac24e1eead6075327f7e28ccf2407abaa4335d2ea80e2691d56c226461c"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-dive-warn_a.mp3",
+        "sha256": "2b6c5c108473ca46c9f90dbd006dc17b4ff306249e1868f488872e0b72d86675"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-downdraft-land_a.mp3",
+        "sha256": "9a6446c21702746638c85fd56776d3ec713b531c539c779ac365551e53a8787f"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-downdraft-land_b.mp3",
+        "sha256": "ca8dde8671c0d09b85ee79fd63fe2df7d89ff50c42e18394ee06ed9b0519a15d"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-downdraft-warn_a.mp3",
+        "sha256": "cb73c4f84b0fb8ebcbf5e0bb0e2ec158daac3508bb222c30e6da40e5b6af4822"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-enter_a.mp3",
+        "sha256": "76db8f6701407682fdadc31d3b0b20db1e8044e4d452fb4eb0fc9a0dcc38da2e"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-javelin-land_a.mp3",
+        "sha256": "16cbe13ee2f7ef4bc937231c1d4151c302c27e4face8f43bb94413c1d919b404"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-javelin-land_b.mp3",
+        "sha256": "7dbeee2bdeafe0c8bc328ac37b020f0a178f1b3434c0cfaab548ff690116b869"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-javelin-warn_a.mp3",
+        "sha256": "ae2a8e7ec6cff3956670af5d5e7c95f5f2bc5b62b0ac7b8e9a2d0dddc2262cf0"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-kneel_a.mp3",
+        "sha256": "2efedadde1ab8eeec68b72f6d4b9546847453ecf4f4b1e651fbb1ee8933ca97a"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-phase_a.mp3",
+        "sha256": "be2441490bd3672b118368b6bec182b9a5550cf4bb5c7aafc13e7a5c9dc20630"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-rest_a.mp3",
+        "sha256": "9e2f911204fd13fcf59a9c2f5833b63720507fb7bef551570510b55442179ad1"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-spearfall-land_a.mp3",
+        "sha256": "3e27e9385756d18cc45c3d058c2edf0832f2d1dced22bf42cd7649520cdcece9"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-spearfall-warn_a.mp3",
+        "sha256": "7f1f7dcebab8398e604d111ebfb4bd4b34df83b6f3a9db9bb11a88d0244f62f3"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-step_a.mp3",
+        "sha256": "d0a3f2730f03e9289b11b1018648bcc4455ef57029aaada1b6434a01f5697d7c"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-step_b.mp3",
+        "sha256": "122c36f76bda487e6285814cd5b181d6bde12f6f16c657ead0bd636f268806f0"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-storm-land0_a.mp3",
+        "sha256": "31bb2e2b1c25b5999b7bdaed1356012a8ca568aba1d83911ee26ea53a330dbdc"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-storm-land1_a.mp3",
+        "sha256": "24ab0c606c813ab38c93dbc87b0d8e1eaa57ec07668facb1eb9caa8f8d8d0196"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-storm-land2_a.mp3",
+        "sha256": "67c296e2f432c9e0e91e9563cd825b29aa5b87aff3025dab7409447970ecff2b"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-storm-land3_a.mp3",
+        "sha256": "3c100088d7465b168d9a3cc78bd1603cc290c95e8f2de52e6088e5b51a6f183f"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-storm-warn_a.mp3",
+        "sha256": "5e23bb8b408e92a932284a481036d537151292d0919f389bb2d233a80578bf20"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-volley-land_a.mp3",
+        "sha256": "edd0a47e78e76cf6411eb6576f1b15703ecb4470cc6ae50d739049fd844c4d3e"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-volley-land_b.mp3",
+        "sha256": "c769a1d621a4d5fbd0538873fd021eec69682654b3330f9c971061da806c5154"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b5-volley-warn_a.mp3",
+        "sha256": "78bc26890a693a4e5d636020764caf0e551d06b6ccfd62b37c42aa8a8331b830"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-block_a.mp3",
+        "sha256": "f35b7378cebb7d59d46290cf3153b03db2ac5fb2821ccf5fd99514a1298d844c"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-block_b.mp3",
+        "sha256": "d7c6bc3d8efc76e0f69591a3ee5006ba7d5e7a247d9b72843dfcce7d26259ed5"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-block_c.mp3",
+        "sha256": "0c85f0cacc9fbd3ab6e55a9e678b3532170abd8fd36b7568399ba7aa24b7d119"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-enter_a.mp3",
+        "sha256": "1d88f80d82b449099c21fcc042d0f7fca820d0a87db937182c5b583af9a362ef"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-feet-land_a.mp3",
+        "sha256": "1caf34e7b2c5449b682525d6e70648b7b4fd8342312311e77b8c5a6696eaff35"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-feet-land_b.mp3",
+        "sha256": "59d6b7c345a658c4afb8306bdee8558399717c7d4f04d93d2e0673294b78340c"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-feet-left_a.mp3",
+        "sha256": "040b70bcb2530891d93d21c2624b713ffbcdd9d5f6e92b919c70ea69446678d8"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-feet-left_b.mp3",
+        "sha256": "9331a9c282c58ad907783c889b02fa25b9e7f292eeb0fa96ac4742776dd06a1a"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-feet-warn_a.mp3",
+        "sha256": "1927e7b35acbae7bd6bed822b8e1116ac468b7609276a6ecb9bf03f918226252"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-goodnight-land_a.mp3",
+        "sha256": "078c794589aa02bad54b16ec06c60f68059f0045a21601d9389433609b7d12d4"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-kneel_a.mp3",
+        "sha256": "c33a63c0ccf2f59600ac04b7095081769bab29f4415564c689fe6a284be26cfd"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-phase_a.mp3",
+        "sha256": "e2e38b898d9dc08ccd34b9280930e1201b6da4a7693d4265d35e5d19706bed12"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-rest_a.mp3",
+        "sha256": "bb1d3c17e60462a6e7ca4430e3771fede8095d8746c7e1b2b46ecc3cf6ce0c5e"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-root-land_a.mp3",
+        "sha256": "645faa195d4728ab5a6c94feb9a2413a971b4c4a32bbbddc0f779211deaa3b67"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-root-land_b.mp3",
+        "sha256": "af230ead61e2fe585067ff3832315dcd3a227f87ed8e4bd15c1456f77d1aaf3f"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-root-warn_a.mp3",
+        "sha256": "828af9458f67e91da2f1a358a74626645f1c757d9fc3a7dec1e69ba508b4043e"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-shield-land_a.mp3",
+        "sha256": "c053cbe1e02eea20af9dc6ba2e0c2764659e0f2915d87655ca6a6835cf9bc8f3"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-shield-land_b.mp3",
+        "sha256": "48192d9e1adbbcbe63ddcf0b6cbde4e8e0ac2dc0d127a677170560aeb23aa327"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-shield-land_c.mp3",
+        "sha256": "d7f6d3a997aa5237cd04ff1832e93e26465495206956c82db365ac3762fc61c0"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-shield-warn_a.mp3",
+        "sha256": "a07edac1c15aee725b470a022f8e360421d34aca53aacaf265d373dfc70cb80e"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-spears-land_a.mp3",
+        "sha256": "ea8f5f28c70fb672212c4465f82515bd53f594fa9157b8151fb8517d0ab0837f"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-spears-land_b.mp3",
+        "sha256": "8c9dcfcead6a3f120be915efbfc1ca6d6317e53340cdbf5822ab58b21b313cbd"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-spears-warn_a.mp3",
+        "sha256": "14651aeb7311d23ee87b1eb7819f4840d6e8301964115a82785de571388d08c4"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-step_a.mp3",
+        "sha256": "85b48b4327f6b9a4148f624f4adf3de08408fad6b99701df0033244e32bff786"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-step_b.mp3",
+        "sha256": "c33ec75b72823269d1e673d1be5538924f6b8fea77694184a8c3beed55458bae"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-tide-land_a.mp3",
+        "sha256": "d77d8b74bf08898b75dea216b43c8a966dbc9a95bdfb67019a9316403cac899a"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-tide-land_b.mp3",
+        "sha256": "ab55f793a06e321840e299df4b60626cf5a1499934cbae10c633a88b2b995c64"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/b6-tide-warn_a.mp3",
+        "sha256": "039f4993fb392195c3cefd5608e543db501568c3c2abc61ea62791b5d2d08062"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-answer_a.mp3",
+        "sha256": "c873df898694107f4b7000ff930e7c83fb04dcc863b25c06d983280cb7c0ac08"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-arm_a.mp3",
+        "sha256": "ae20edac3521748954cb033a52008bbbc9bd35b976d7b1e85b4b68e68889da45"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-ash_a.mp3",
+        "sha256": "ac98d2e5d8b52bf9241b31d25ddba55db1db0a526fe63c8fad69a49202d17884"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-break_a.mp3",
+        "sha256": "5dc2d0a569ba04a079e104d15540b6546c4208c4d9c1919f0b12e3b0564f22fd"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-breath_a.mp3",
+        "sha256": "7012b8edb92bf2898cb84f7091321e8261dab4aee9bcebdc71cdfbfd7bb9267d"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-charge_a.mp3",
+        "sha256": "a30c91147dbe4a26bbbd5bfbd98f9a1e54f0471edf736a593657a1675db67a14"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-clink_a.mp3",
+        "sha256": "8768f5f99631a8d39558620bc95ec643132e1e6b986583080916e930f1ef825f"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-close_a.mp3",
+        "sha256": "c453b9cc27983931cb2d1ccf587560ced6ac41e55635441327ecc38ef68a9ca4"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-draw_a.mp3",
+        "sha256": "7bf98dc212af44ba31ba8db58f6aa8e072837cdb9e386e9515093606085058b0"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-drop_a.mp3",
+        "sha256": "a69a7ba155b3488578df8fbd38ba6cebc26ac799002a31fa15e3914e9bdb8f29"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-expel_a.mp3",
+        "sha256": "9c3b2341ac58240059daa02132eedc8f0c6fa0908bc2af50ccfb11feac005315"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-fire_a.mp3",
+        "sha256": "c309c64ef4fd5846a5ea552115658032da1c1c3f2c16d44e360418ce16aa59a8"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-gust_a.mp3",
+        "sha256": "a2d6a915d6f1c0352ba7b586d022bf480401ce6327d8b637013272f545dcf964"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-high_a.mp3",
+        "sha256": "b6366bc184e5e4037b03e317390fc8739f235adf6ed95d4de5c6a95756166195"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-inhale_a.mp3",
+        "sha256": "15653c1a774f245a3a2eeb34cab4570d913e82eb3fa233cae138dcb53c391e35"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-knee_a.mp3",
+        "sha256": "72f6463c1dca64d212be0254184d91728f7641dce83cd295db115d96dc801265"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-knock_a.mp3",
+        "sha256": "7937f9dd58752a2e96276fcf58e81f395972103bffaaf0bb06d4de74b5bd5b82"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-leave_a.mp3",
+        "sha256": "aea97411c47ac88ad81d5d8cbc99d482243e1b02a15399d06121d52412756caf"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-left_a.mp3",
+        "sha256": "97e0c93e5b77c5f60caad13509ebbdbca272b8e459407f39e9843ed3601724b4"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-lock_a.mp3",
+        "sha256": "783b51399f100567f5c051c3c0b9d363270deb409dfdebc6e1ffd76de06cf595"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-low_a.mp3",
+        "sha256": "3c1df99bbbbe0a0781778c6061919459157bad798c80e96456c521eb08bf19c2"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-out_a.mp3",
+        "sha256": "ca55ec27f36c0b20b4e528c73bc0e37b230b3d778df69bdcd94e6f48d894978b"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-pulse0_a.mp3",
+        "sha256": "5e09abf9850d0ba752f489ab95d2c27f57e838eafa2774afafead524ec4bed20"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-pulse1_a.mp3",
+        "sha256": "18532b349ed6d397f13075feced14efe76068e9aa5e896f5bd616e0161ba2fb9"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-pulse2_a.mp3",
+        "sha256": "6970b5e43fabb4e68bf740c3b71dbda035f06792a1da664400042cfa7295c952"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-return_a.mp3",
+        "sha256": "969ef54237dc1525b38c171a344de93db5335a9eb880252c6b71b07634e6129f"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-right_a.mp3",
+        "sha256": "d2334200224f9477e26a49babd14c1a12d3c84fe2b9c845cebc4b12b8eeb04f9"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-rise_a.mp3",
+        "sha256": "9c5454037198687f4bdd6f7cf0de6a21587dc1387b3d9536464e29043d13f29b"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-seize_a.mp3",
+        "sha256": "627a04a1eb12b00ac1554069c2f0bd4d5c7b98a5f92b7a7209e4d61b4ec25bc0"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-stand_a.mp3",
+        "sha256": "2d4cdb9f9fcea73abcb2940348ab2fb5d5034fa75d6234bbed8537177e3b1d6c"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-stomp_a.mp3",
+        "sha256": "7ad576b79cb8af5a0fff11ef01f910e40921924ae00d733a54fd5b9c34ef3771"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-swish_a.mp3",
+        "sha256": "7d5d5fa0d3ef8c3820dfd31a26414dace6fbba8eb79eeefd5c82637e30f915ab"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-tap_a.mp3",
+        "sha256": "04d375ff7d304b5e236a0c7c40793e5dddf0fbc484c6943e3dcdabebeddc3d98"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-unfold_a.mp3",
+        "sha256": "f1f7eb5f7a54177c67b3a8c6f37368a4963280d5c0972001bdeb6d702e87a84a"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-wick_a.mp3",
+        "sha256": "5fe8c8b929a61a9a0f21ea966fb0b0ea29bdfef1f5d1a996a9f98c0fdb596c4d"
+      },
+      {
+        "path": "assets/production/original-boss-sfx-r3/c-will_a.mp3",
+        "sha256": "72c780e551f1dfef992b74b63acaced9efcc3375225dff2ecfa88b8a96e75885"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-claw-140_a.mp3",
+        "sha256": "4585f9d3676f4dc906d7bd2bdb4b81be78462c55898491f61d32928877685b6f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-claw-140_b.mp3",
+        "sha256": "5b23fddf6562778bf1f7961546314ccc80bb85c2c650a37442891708427ba115"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-claw-35_a.mp3",
+        "sha256": "44a62ae16cb4e45d6dfdc954282c80c41010b109d47cefc6dc817d46bb68aca7"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-claw-35_b.mp3",
+        "sha256": "498a6f9c90ce325c1ad3b63a864569702ca959fb6a554c21c0a2a05c8f55723f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-fist-140_a.mp3",
+        "sha256": "aac6206d280ef9b84e4e11d15ba4ff528a786905c12fcb2aebf77f95e0c3793b"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-fist-140_b.mp3",
+        "sha256": "67ffccda0bc42ba6ee34f553766b4dab2da3533c97b5dd0a4ecc18110636d29b"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-meteor-140_a.mp3",
+        "sha256": "ea353ed8068191d833f40cb5c305be528a82e83028bdffb1ca665728a110355a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-meteor-140_b.mp3",
+        "sha256": "d78ab53c574b1e30fc028e7901920efc5087e88ad8163a31c360fb1311db7cad"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-psychic-140_a.mp3",
+        "sha256": "73054a6f7a172577e2f86fcdc80553b7eb67a7087edfd4c7e4d4e6edcaeec991"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-psychic-140_b.mp3",
+        "sha256": "add16e6de4c7af03691b662a24fb1f8ec68db7aae5c96c6f4c4e567adc6a2075"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-ram-140_a.mp3",
+        "sha256": "e1ea327241d9b7ec45b8484d87471794217fcc712f122227f5d2aeb70a4c0187"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-ram-140_b.mp3",
+        "sha256": "1f46cb6aaab2c7a3012b8c01c132acf8e3416df5697c9d1fe063cbc796d18c37"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-shield-140_a.mp3",
+        "sha256": "84a5f9839d9bf993d0a18fff18e98b4c9823e39b94f2cebf2108ba97464176ab"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-shield-140_b.mp3",
+        "sha256": "ca25c883d33b3290f98095777ef8419a31569eb581dd66ea3ffd20f259ad9bcb"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-shield-35_a.mp3",
+        "sha256": "a0c453cf27ea177e835b0e5f0962488c39dccb67f3a09d67caf8711ef5d0096e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-shield-35_b.mp3",
+        "sha256": "062f1c08ff423d0781b86a273b82e2d97e9a46d40de71aeeec622c19fe2b852e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-shot-140_a.mp3",
+        "sha256": "9e1908d733fe2ba4c404b2c4055bf72b1581da346587fea3ba80f7e67f8acdf1"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-shot-140_b.mp3",
+        "sha256": "920f716bcb61b37f8ff79e8cfb2c40fbb290d1b0ba3e73f5ce3000f6497b6047"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-slam-140_a.mp3",
+        "sha256": "bc11c211e4a03ee70a615a6bb06a43847b02c697fd2be79f5cc22d30d9481f16"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-slam-140_b.mp3",
+        "sha256": "cb9945f9f9a0021e68c3a36791c2c21986bc4abae04aa1e017260163dbd1019c"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-song-35_a.mp3",
+        "sha256": "280775e2ded8e2d19450c4ffe41621499df8c668bc73c58f9cbb76ad9b17bc50"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/earth-song-35_b.mp3",
+        "sha256": "9039395806653f3248a07e9adce12d2ac1b8154a6ffd629624c8644b39b17d70"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-beam-140_a.mp3",
+        "sha256": "7b88ee986420f15b434319751260f110641d9f0d063dff884ec62f34c6f69dce"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-beam-140_b.mp3",
+        "sha256": "1fc9828fc93952bd01c417fcb43cc66e5c6bd522e1eabf52b3f14fe986cdbb97"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-blade-140_a.mp3",
+        "sha256": "f52b4797d2af3a32796bd92bfc5b5788016137534dd7fd08fc6bfe6926b22509"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-blade-140_b.mp3",
+        "sha256": "11408c67165f4da1a1afd3ac90fd370e1a407727adf5c38705cfcb5d3a832b3f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-blade-35_a.mp3",
+        "sha256": "21bb61ed4fa57e1e9975df169c024bf935706a8607c01757761bbc82b6ac713e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-blade-35_b.mp3",
+        "sha256": "84f4337a91078efdd8d7c72694020e0bd4caba7e1b2f64ea2115952dc8bb033b"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-claw-140_a.mp3",
+        "sha256": "d04f04a9e03750e4994555fd93453632f731558fc9350d8557ef790da02cdf17"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-claw-140_b.mp3",
+        "sha256": "49027d9476b8b546c7ba667378abce13e1371794a55a59c6ae5dd18f3b2c9408"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-explosion-140_a.mp3",
+        "sha256": "157ca536e49fc28bb478b40fece4d422d94daab34dccb5dcf0f2b7cc45ecd489"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-explosion-140_b.mp3",
+        "sha256": "bffd9c4e3fa53b43f2afab0d243714bd4b5a6892500cc3992f59eb1942323abc"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-fist-140_a.mp3",
+        "sha256": "1b4e1c09863b09eaa313305c0b6d63a1d977e2fe1ba65bdee163330b15fdb44f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-fist-140_b.mp3",
+        "sha256": "41a5a7f8fad176a44674bb6f82e5c9c9699bbd8528bb5ecc35309c2fb0bf38b2"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-meteor-140_a.mp3",
+        "sha256": "240d59e36f418f02348a657e2fa2a34d330d00c7f14326cc87a4dff574ec5ce9"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-meteor-140_b.mp3",
+        "sha256": "664f56ee95517cdd27827eac89c04140c6c8f932afa08f57429709ec654777b5"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-ram-140_a.mp3",
+        "sha256": "1c759349e760b316d912099e6fe4553dffb6eaac44b95a04588a73478208b7d0"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-ram-140_b.mp3",
+        "sha256": "f654d9c84d4494c6d03b5caea6d8dec4f5355c393573fbcc367c948710939c71"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-shield-140_a.mp3",
+        "sha256": "a62891bb19b3870be7d04558f0688d0f7a1e79751f569256cbe84036454b0beb"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-shield-140_b.mp3",
+        "sha256": "635e2b088992351ca716c087dea8a5843fc7381e9bb210a55e72364b96d254c6"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-shot-140_a.mp3",
+        "sha256": "2fca8bbd2b95f37eab9ed22e33fa87c3a420d7e2f347448087f3249ca116ce70"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-shot-140_b.mp3",
+        "sha256": "ca7cfd867c269e38c09ff6601afc85bb5dc10e1cccf2049955ec88bdf7af1d98"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-slam-140_a.mp3",
+        "sha256": "32b11fbb915aaac5ee28bef13da659eb2a58add5615dd8e4dfba324daba56e02"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-slam-140_b.mp3",
+        "sha256": "2ee17fb9e0e7f14a5cb1801345281a31fe8be669ec2c31dbc90a2c8c8dddf8f1"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-song-140_a.mp3",
+        "sha256": "12431b768c91461f8ad5b4183dabc09ca24cd660d32b8ab737a51fac312c6bb1"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-song-140_b.mp3",
+        "sha256": "765db5d80b41ab68ce754368ff885a388ec117c528402efa49e26c5d92907147"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-spike-140_a.mp3",
+        "sha256": "cfb898f90cf929f2be10ce22e039271c27bdc8bb7014c0029902576e43ddb2df"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-spike-140_b.mp3",
+        "sha256": "6c762a333a94e38bcc5f312c8f4e80c6449ae50d8583e6a088e1db615f129b54"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-vortex-140_a.mp3",
+        "sha256": "808bdd391526c13a33172034114d26a971a6ae201bd747bd86aa330b6a7f7079"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-vortex-140_b.mp3",
+        "sha256": "7a03dbd353de5d71bc94b5164db72749a717bb773ec219fd32e21f90db188f55"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-whip-35_a.mp3",
+        "sha256": "2210d15191484b1608840ecc98ac57ca872707d980c5d0a4c6302bbb5575f9e8"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-whip-35_b.mp3",
+        "sha256": "29016670d9681c184d1f4eeeb305d284c12a3738c897ddd0d2e69fb7d3d5c68f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-wing-140_a.mp3",
+        "sha256": "bcfc491d7a01ebbb94f5d3c6cf3a265522fefc878cd4f85ff25631ea7e44f594"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/fire-wing-140_b.mp3",
+        "sha256": "3d9751d17a0c90144ef80eaa1f2d8a7b9481588d99e29cda81cec5296a110328"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-beam-140_a.mp3",
+        "sha256": "c4aa0740d9a11db36928f6e23a71f86cb46c2bb86b77b6f231c337b87713bf1a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-beam-140_b.mp3",
+        "sha256": "f629256ab1be9294804f8e6a34667f398d0528595c687ab7b5f5e1649afd65a5"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-blade-140_a.mp3",
+        "sha256": "6b164b50e62c210a32486b4716c5b75f633e8b691e6f88b787b4bf569b588c07"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-blade-140_b.mp3",
+        "sha256": "853b5e797f865a22fcea251e3bb17c04cb0e3615671efd316cc3cf419b06d8eb"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-blade-35_a.mp3",
+        "sha256": "acbdc0389b4729a5ed7abc33b97d839d1645b1fd742fdd715327acb6e2f2836d"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-blade-35_b.mp3",
+        "sha256": "14e097c4d654f6878ffec32c84919654354b90f8a74eecc4ce3141ee73e18e39"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-claw-35_a.mp3",
+        "sha256": "48d9213f64ca749982e2e520fa2ea42682184eee8fe746fbecc94d23e3a8ffa0"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-claw-35_b.mp3",
+        "sha256": "2d257320b4efed1fb9b4df1f41358d2cdcf5ca4be1793baa667f6c9c84b753a3"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-fist-140_a.mp3",
+        "sha256": "02bfdd8d47162cfdbd42236056ddbb5beb16cf291160dc411cbcdbeebe843429"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-fist-140_b.mp3",
+        "sha256": "c579f98f674c67e322f4e3b1e579b2d15c04f7d4dd5cd773d326968699ed7cd6"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-meteor-140_a.mp3",
+        "sha256": "811137f17478e8fd0fc60f591e4ca5c4b8a3eb0c557c06330efed16a8cd48010"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-meteor-140_b.mp3",
+        "sha256": "031769502cf8a14897dbd6e4276c9d3630c1a4e75570d0e96bda742fd2ba7738"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-ram-140_a.mp3",
+        "sha256": "5267a0e2c741dcde023b4b87fe92fbc6284d21690492c04f26249f4db9bfd946"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-ram-140_b.mp3",
+        "sha256": "08ff4383e14f369f19a5a58e9e11c8f3d3b449f4eb0450c27e5d5d38bf96516a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-shield-140_a.mp3",
+        "sha256": "81e1de766c6c76223bc2d2b9f043fd402bfac63d6311effb943db6d24d646703"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-shield-140_b.mp3",
+        "sha256": "ea0537d17f89ee82efc8189eec688bafb5af0dac8567abca626613d40e332f08"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-shot-140_a.mp3",
+        "sha256": "5321fdcaec1b9c078a04e28988d8246fba0708a901a9918ffbe5623ab99773c5"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-shot-140_b.mp3",
+        "sha256": "7a2f81b6ac2198170fb4f2ca5d539a749ec194f6254b60505d1538df8e134850"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-slam-140_a.mp3",
+        "sha256": "cefb3c55b169946959b28a5f0739c4979b2540378634946731b66cb38ea8f3fd"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-slam-140_b.mp3",
+        "sha256": "a39962662be058381352aef5473a1da638b9bd20d1e80abcf8622f1f5a3d6138"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-slam-35_a.mp3",
+        "sha256": "ec330fef970d2c0cfd8ac63ee8ae8d208473ed6f99de68197b7b987fad048e47"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-slam-35_b.mp3",
+        "sha256": "10b404d4f18d85ebed651d316911ae2c018fcef5a34c7e71837cb65774f6b35d"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-spike-140_a.mp3",
+        "sha256": "ce33425c5efe51bd4bfc1131fa0a3eae115dd26424d85422010ed5dfaa32a303"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-spike-140_b.mp3",
+        "sha256": "a330edf22aaf2c3127e57261dda91cb52120083b1802d6e50eef6f074df2786f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-vortex-140_a.mp3",
+        "sha256": "2b151d9ef0d709095200014e764bb73de28a600f98b56e0b5265abc0d7941728"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/ice-vortex-140_b.mp3",
+        "sha256": "509ec067244616a570361186cb90421eec10e93029d73539b4c6748db4a8f581"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-blade-140_a.mp3",
+        "sha256": "a256235541899ca644a4df0b5d5a37fd279de8e0a79aa883f803d41fcb07ec0a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-blade-140_b.mp3",
+        "sha256": "4b5ca32b1b5e6ffdfa20dbf333e3836238fcfa08c63c7fb2afddeb20639110ea"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-claw-140_a.mp3",
+        "sha256": "bc0d73d2daa5db2f23660c081e3bc26cdab0ce79bc71f288039250da13f9435d"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-claw-140_b.mp3",
+        "sha256": "06457265e663192bbd041e9fc96dad66f8d15c87113ff6e5d1298d56dcb9c14f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-explosion-140_a.mp3",
+        "sha256": "966f5afbeae841e11db0a395e905e11ce6dc0f4e724acb03028c85e357cd5f3f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-explosion-140_b.mp3",
+        "sha256": "a39ab922130ef524eaccaeaa6450da4c72756222ab4266c3c05025f5ac8f1776"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-fist-140_a.mp3",
+        "sha256": "20a1c04beddb834beda5464bb1b7f1541ab23b6af5652a144490fa675afa9631"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-fist-140_b.mp3",
+        "sha256": "43444a0bd7a1d39f85c0ad78c8e55a0db2d1f693c883be06d8ec5475769c2120"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-meteor-140_a.mp3",
+        "sha256": "5907cd760fe0a43f5b8822345b89e11a618349578c445b3236e6736683187d05"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-meteor-140_b.mp3",
+        "sha256": "2352727f1e541773ac825d51c0a1308f2dafaf28378cba5e896e39c21c11c46f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-psychic-140_a.mp3",
+        "sha256": "96fd1a24346371ea03ece7c62f43af986a958ff1133573af7ccd7a51e10a6c4c"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-psychic-140_b.mp3",
+        "sha256": "9efd3ee9ca3a6b02bfcf5cbd4dd0a23fb9e508b76398bac682a5c21afa936c19"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-ram-140_a.mp3",
+        "sha256": "041e46e988d51ec1599eccc20e2a7b2a214cf84f18453d908b2e4f78fac1294b"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-ram-140_b.mp3",
+        "sha256": "5b5eb8a41a532038dfeb568cbc1502453f96e66b744eabc0c444a79020a29ecd"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-shield-140_a.mp3",
+        "sha256": "17beee0685a5de37d7023c8ececf461239d853f8f3c26c51356d9572fdd523b8"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-shield-140_b.mp3",
+        "sha256": "256028e9aad434738f79c767aa7601d432f379291ed47e553d32b895da7d50bc"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-shot-140_a.mp3",
+        "sha256": "f6dcbbffa78f09b500728fe05c949f526a0ad54b92341ff31893a2d3c6365245"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-shot-140_b.mp3",
+        "sha256": "ea452d20914ed2e18c156e473699ebfa6561c0ed270a690fbc2ce2cb7a7f4314"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-slam-140_a.mp3",
+        "sha256": "d70b5219c3c34ce76cfa475046977d93ee5d77fbc552b970f3407cf470c8d783"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-slam-140_b.mp3",
+        "sha256": "becc04cf20b136c5f7f3029db87f82e79e147c1dc00f2ebba5ad6f075e453e8a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-spike-140_a.mp3",
+        "sha256": "2a4b50b12c0e7c20bd3e5b6d4e195e8bf8268ff83fa5f5fba882abe9f2bf67a5"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/metal-spike-140_b.mp3",
+        "sha256": "ecb7b908556fbd66edc80f3b7cdfb68320a2b0eb0c4d5dc002c3377159111afb"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-beam-140_a.mp3",
+        "sha256": "724ae731c4afcff2e61213537d83a1e5bc71889aa6ff3cc80abedf1d780ea0ca"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-beam-140_b.mp3",
+        "sha256": "62931363e53fa1e4e2e0d14927c6044b61e0f51f64f31b230355579f9f559b2e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-blade-140_a.mp3",
+        "sha256": "7bc0d48b2b60e66818e34552a3971fc86932958fb85200075663775424f1d7a5"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-blade-140_b.mp3",
+        "sha256": "fe8d01613c900149ed9f7e9b8921e2e1f4cb9399306aa3326b59cf09ebc27157"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-claw-140_a.mp3",
+        "sha256": "0a51c5b9777b7c480d73433f2e4ac52f15bb947ca6e8d45eb3d55bb7d4f45105"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-claw-140_b.mp3",
+        "sha256": "47159cca962eab89f3e4723168fb72f779472d08d4d17d934ee7d7caf8cef218"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-fist-140_a.mp3",
+        "sha256": "48b4f3f9d315129eb985f7928b8fd69d0aa46921f4b71e13a1fbd2c826adce8a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-fist-140_b.mp3",
+        "sha256": "c13342cfd64f074b94feb41e766c981695e71106732de2f2d31d7c20906921bf"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-moonbeam-140_a.mp3",
+        "sha256": "7022162fcc35d666dccc34408da28356803911cddee7e460ca7620305681206b"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-moonbeam-140_b.mp3",
+        "sha256": "9f378e83458003c218e0de01adec737242da2c8058ec9bf0d7511e3404ecf611"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-poison-140_a.mp3",
+        "sha256": "b0a3e8840852839afe122004912be3b4e44869f2db3cd738a6c86d09c5db53d9"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-poison-140_b.mp3",
+        "sha256": "0aed637aa422343d1940befeffa5becd6fc269c253d81335f1521cf58589a68e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-psychic-140_a.mp3",
+        "sha256": "f4aefc61e1f52c90ea029485d9d4ef3e67341fe2a5da4e0c6ef5ffb947fecadd"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-psychic-140_b.mp3",
+        "sha256": "1578cfba925b3f3f10093cb484511a440ef7b9c1e87f9432ceb00fbf30b798ef"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-ram-140_a.mp3",
+        "sha256": "d9f6b6556328ef5a5d72e8db57255c5e2342ad3bd972172861878f8a04cbc27f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-ram-140_b.mp3",
+        "sha256": "80881a368a3369e0b9b19befab00b8c04977b87185479edc77bcfccbb4baffe4"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-shield-140_a.mp3",
+        "sha256": "b4f86cbf8ffa959b5f8374bd01eb8f036941cbe374f83989b062fcf99f63320e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-shield-140_b.mp3",
+        "sha256": "a66e720ccb3b6cbd1ba675fd7c0420124bd6541ccd65d47945dcb37e5af23262"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-shot-140_a.mp3",
+        "sha256": "dcb205b5ab942603cbcb475811194154b7dc64b2a6f3017d21ac93e8a34ab1b9"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-shot-140_b.mp3",
+        "sha256": "79626228d34e01b8b9dfafe20a17e7b0127f0cb41a203887a5f0af883d165bd7"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-song-140_a.mp3",
+        "sha256": "73f1c38431e38b9a485e7483908419ade1b72994d89cc00f6ceb2a1f4329d85f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-song-140_b.mp3",
+        "sha256": "41185769d6a19987c1e5eaffc88fb462e27a5c7909495d19e2bd247a7e94a774"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-spike-140_a.mp3",
+        "sha256": "7af7ea1c2b280e8e387d6a2ad1e1a643b8327bf48745e82355e5aa606662a8ba"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-spike-140_b.mp3",
+        "sha256": "32d648170feb48eed28ace886cc74e0e3848f3cd4ecb4f7cac1d1e00878b791f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-vortex-140_a.mp3",
+        "sha256": "500d0de821285e0191351fe1d5a5f72d1fdeb964959d4c229b2318341b1d24c1"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-vortex-140_b.mp3",
+        "sha256": "a7d2993732048f95d23db0b556fd69ed9eb8eb21919a8d47ab230c4baa1fb7de"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-whip-35_a.mp3",
+        "sha256": "37b1b39a03d38095fbc1b3fb82631cb10d5b3186a5162f572484eac6b9a39c81"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-whip-35_b.mp3",
+        "sha256": "8777183d1e90324185d6baa8dbe28f97f7043f5e6a00bb03d04f29b5820147f4"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-wing-140_a.mp3",
+        "sha256": "d0686e67e673c1c291d6b9e2a7a8597cf06af6713643fe9cbafaec6ca6eb23ae"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-wing-140_b.mp3",
+        "sha256": "7f77f554fb6373cb239f11b870a7665dfd1a2bc27e0eae42873655e213a96754"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-wing-35_a.mp3",
+        "sha256": "e555ef960a9e6e1768d15aebfbb00fed6420adc500bd09968a20420b867f3fb7"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/moon-wing-35_b.mp3",
+        "sha256": "742e45c1982b549ac636d408e8b2827877000766e390940c4871fddc2090f3e4"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-beam-140_a.mp3",
+        "sha256": "e32b93b0e378c7a0694a8ed805c380605c3813e653a2f430f520763ed288fd4a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-beam-140_b.mp3",
+        "sha256": "371de5bf9d0bb864e9dc65f44d17c362f8af9842244bb71feb2bffbaea9c36a3"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-blade-140_a.mp3",
+        "sha256": "030539c070dce3062c68a9feeef9f4b5a7ca1ca19ce20147a9bfed1ade4bd25d"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-blade-140_b.mp3",
+        "sha256": "c08e5a03cd398c1fba6fa417074b0ffb3fbee198010c9518b8c7657b58991e55"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-claw-140_a.mp3",
+        "sha256": "26f4dfad34180fd4013fd4eb752f1d4e5bb5021c8b40e40861d8d5c98ecdcf66"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-claw-140_b.mp3",
+        "sha256": "47eeaeb2f348bea5235347027e08a42819c6e03cf9671c0cde88fc52d87270ef"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-explosion-140_a.mp3",
+        "sha256": "e1e93a85e1678d9e2b2b863fb6f50b1e8c1911784458dba8b8c144b3146c34ea"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-explosion-140_b.mp3",
+        "sha256": "9e4a9ed49a0f6923850f4b7b20949b58ad095bc868326c917f051d664aced01c"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-fist-140_a.mp3",
+        "sha256": "b0650e1cd0a0ae6dc46aa67cd9b355eb047dcbeb1a9403af0cb6f4b783d7a588"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-fist-140_b.mp3",
+        "sha256": "f8ae633396622b137de32c5428365c9da913bc591b1344a08ea493d6891face2"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-meteor-140_a.mp3",
+        "sha256": "e7c0f8a36be5d365ebe61000fee0e6565d3652cc2f28271e343e7e504ef8154a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-meteor-140_b.mp3",
+        "sha256": "39083d35ebf21faec25faa85a762f903fd76edff3f817978cd7dc0879552c157"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-psychic-140_a.mp3",
+        "sha256": "59b51200e6ab50c7d877d9f310b75b093d27b0bba70a45ffa96b83ea24250db6"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-psychic-140_b.mp3",
+        "sha256": "edf2853806069df7548527dbd2e92417beaa7a7ff452480b0e7200b6d6a7098e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-ram-140_a.mp3",
+        "sha256": "38a0e671fa78255dadd87572eea775b82c503b8054676c7a38f7d2288e61f761"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-ram-140_b.mp3",
+        "sha256": "ddd179b4ae6cb614aee07c84af6ca9a157ddf8e244da2db8813de0b06ce5d86b"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-shield-140_a.mp3",
+        "sha256": "e440a93992d0305d9e19f353a935e86fdb6c8b5bb2f417cc2f09cb5a809e5462"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-shield-140_b.mp3",
+        "sha256": "e3e0ea09abef4992bf8b36ecb800f912b31d5ca02679fe9f29a0da5869980426"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-shot-140_a.mp3",
+        "sha256": "897a731ce0402f44de3b28732c7ba032fd658a8e33d0bae9e7bbed370b197239"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-shot-140_b.mp3",
+        "sha256": "2268c4d12e9af903b1c4f07c9a4609b432061842c4ecc56d3a3580e53973f678"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-song-140_a.mp3",
+        "sha256": "6099171b39f05b7826b4fc001aa98be30490db133541f75d3ee91f75b79b7c9a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-song-140_b.mp3",
+        "sha256": "2715ce9517082fbadd122cabb5cf816215d79c11f7de486456279888b9de7add"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-spike-140_a.mp3",
+        "sha256": "eccee8d7671ea33e1a5cf8b1fe38a60612aedb1738e7f19e5a6d4c6a667c0a0f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-spike-140_b.mp3",
+        "sha256": "207a11b13eb5749cda3c0a4f5790c7f7c848d2855187eb644d1406d852d63464"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-spike-35_a.mp3",
+        "sha256": "e910621229855534e905159b4d852df07aa2bc1332b74805ba5b0beb7b13875f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-spike-35_b.mp3",
+        "sha256": "bf004323f6b2af6601eb2766c830e8f2fa4720275a4ae08943b9fbaa795dda21"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-wing-140_a.mp3",
+        "sha256": "60602b15bf459ace804a66add293c5482831ec529f8e192b590d139f7dcfcb53"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-wing-140_b.mp3",
+        "sha256": "58e059157cb72661d217e79d280e20b998d6ec5ccb5fdb573eca4b1103865991"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-wing-35_a.mp3",
+        "sha256": "400f549e5f06ef4c3e16041ffa0b9360f8158a96df18e4752a90ab89ddd0a4f7"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/sun-wing-35_b.mp3",
+        "sha256": "89a2c0dadb5f99ab9ea01ed9c6c65901d76eb806159606dd63c1c2628c0ec7ca"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-beam-140_a.mp3",
+        "sha256": "838691746f73069699bf80842376d16a8cf54806e9dbf4cb101d6f72454f6c68"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-beam-140_b.mp3",
+        "sha256": "aeb04e5dfc0f428e87fb23ec70cee909f7d93a0374696e0d9850da4730a8902e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-blade-140_a.mp3",
+        "sha256": "529f35d4aa11ff723c3e0042b30c16693a4714322a1228b74713577b20796000"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-blade-140_b.mp3",
+        "sha256": "2836da32f6d28fa2f9e38819d815ed27081543cc5c3adc9f81a9b3cf4457249c"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-claw-140_a.mp3",
+        "sha256": "839ac706313742a404a586c8ba5017a0a3aae3884b9a614a0e671b50be70a20a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-claw-140_b.mp3",
+        "sha256": "90f617e1a3f3274892e5e7b2cdd749afaa363695d654d55b93393ba628fc7b9c"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-claw-35_a.mp3",
+        "sha256": "a01ec2d0c27b833c8b8500f7ee469acd63c7620b8584b44b7427b2f6d565e089"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-claw-35_b.mp3",
+        "sha256": "413ef1f5a3b3c161318dc18a820c20381b30723246c8f808e79f6e5683425c21"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-explosion-140_a.mp3",
+        "sha256": "77fb22f8160905ba423eac2c040b6cf2b826f1dea917f5f1d229a6dd007b47f5"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-explosion-140_b.mp3",
+        "sha256": "4eb7eb722c9bbc865ee6745c826813859c9d8a7a02e5ddf4c80cf28a9d8a0dd7"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-fist-140_a.mp3",
+        "sha256": "692f2dfe4ab0155edc89d325ceef901369454db7f2d5af2e928daa26ec748495"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-fist-140_b.mp3",
+        "sha256": "45e3044473db6b33a82bb18ad3b3d416ddadf1eff47e075802fcc8b8dc08e396"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-meteor-140_a.mp3",
+        "sha256": "8a9e52783581d18c82c1b498ef194ae97f73ac62c5ce7d794a7e725ace36b1a7"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-meteor-140_b.mp3",
+        "sha256": "01977de8a4e4d84268cf287baa6e2c9b803d06a54e53666edf9b36544ae27303"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-meteor-35_a.mp3",
+        "sha256": "bac4b2a8a914b7b244ccef58956902a933c2e532d189ff9876ab1c40d5635387"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-meteor-35_b.mp3",
+        "sha256": "1d679ff0e38205b2d95f12147404efa38a6b317492034a4642e9a3580acea174"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-ram-140_a.mp3",
+        "sha256": "c75f75731d2188fa3d0855d5e783afd6f2742771ab5a7cefbfa4b46834613c2b"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-ram-140_b.mp3",
+        "sha256": "651b66ca1f2d0a25864b3f04479774ed8b51b5d6a05f6580b8531e7daa6247d8"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-shield-140_a.mp3",
+        "sha256": "d40ca6181889e8a95676b8e3219dc2f2398185b79d6c0177b576d30c6a6dbcfd"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-shield-140_b.mp3",
+        "sha256": "4cf3d0ffefea3c14d932dd6a72618f0f91fa47d210cf3ca05da713e78fa49106"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-shot-140_a.mp3",
+        "sha256": "9168bad7476c927b10d781b34733b214b3a553bc80e8eb4e023794959d2b558a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-shot-140_b.mp3",
+        "sha256": "b42f908f15c3f7c86627a8b1a2234f2a412aa13e06aab646d46ba6251228a653"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-spike-140_a.mp3",
+        "sha256": "22995ef4f2abb7d0cf9209fd5b24ba6b77f405dbcebca36c6124240d0bf43889"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-spike-140_b.mp3",
+        "sha256": "7fc8757e91f4865f13e66e522e718e309bdc788bbff7e7837ee4c53ad380cb19"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-vortex-140_a.mp3",
+        "sha256": "3e444dee17b024a513e86cb75ad0b85e20c1ac52cd3cdc7b2d70d20ca7652dfd"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-vortex-140_b.mp3",
+        "sha256": "8393a20439d3a1f117fe703c08c936e27e071864be787bc8e2498372f06c58dc"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-whip-140_a.mp3",
+        "sha256": "c218a3206d104e1aec3d4c9c8faf82747db190c189b1f54813419c70e02f8fe1"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/thunder-whip-140_b.mp3",
+        "sha256": "1b9fd8152c6cf70351c49121dad98bf29693c36655d8f90bef66e446bbe0221a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-beam-140_a.mp3",
+        "sha256": "ec351b927dc4a7df7639b4e297dd203fbf0a998a14839ba53caa631ff5e71933"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-beam-140_b.mp3",
+        "sha256": "d7af929469df7531a6ffaecd3119c19e3dbe53be4d898cae96607482c3cf5dd0"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-bite-35_a.mp3",
+        "sha256": "58844f98ad66ae4a9b49bcece9bc0701c201f595a7eb5860918e50a77dae30a9"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-bite-35_b.mp3",
+        "sha256": "59d09ba762c15c6950408cf317d9773579a0411d745712e0e2544ef130bf966c"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-blade-140_a.mp3",
+        "sha256": "ac6198784321fdd87543f9aec45fb1e97d2760845ed60ae6cc14df9ad9334b72"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-blade-140_b.mp3",
+        "sha256": "39466b6ab1c6a8d3ed6652a3f57f50bd8fd7a89c59ce041fb72951d7f48576b9"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-fist-140_a.mp3",
+        "sha256": "53a03e25110b2d662fced3baed153a88cd899fab6e82964672aa205515c0b8e5"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-fist-140_b.mp3",
+        "sha256": "19e4e1905b55c2f83ae95338808a55579372b0af4e2ae051dff6b249ad821e58"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-jet-140_a.mp3",
+        "sha256": "c3501b611e66d3035dad5d217b8cd0c59f19bdcd839bf806fb6d21509c2d7b8b"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-jet-140_b.mp3",
+        "sha256": "093e27945a208a6b16e0c01eec70e9c9a1bcf6a2fe205bd3c6408ad7df7606b7"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-psychic-140_a.mp3",
+        "sha256": "0f908efbf29d82d5c9debab7ba087c23f14937c565c65b95192dc79aa828da61"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-psychic-140_b.mp3",
+        "sha256": "ecc51e53b1e984566df9fed75aaff41bbdf0180f84aaf4aa7bcf1493f59c0a0e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-ram-140_a.mp3",
+        "sha256": "7c694b1065871ea5f294a42c97a6a76cc4b2adcb914b12e263c9fd7d120fc7fa"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-ram-140_b.mp3",
+        "sha256": "e3739e4043dc3602d61bcd861b099bf9e93e0e9d575185e0808796243c89df2e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-shield-140_a.mp3",
+        "sha256": "c62973a55c41db7c5077f39f00cdf28328ded50739b94b0b67f7e375c424a6b7"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-shield-140_b.mp3",
+        "sha256": "0a9af091eb486a704e332bac365d3ba025409d34446f38da3e636cb8a4b9670f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-slam-140_a.mp3",
+        "sha256": "602573261482c391d21d2a4ffdcbb074c55b04015dd130f82062ede41df93cbf"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-slam-140_b.mp3",
+        "sha256": "42453c6288d981292e394f20fb7174b20f1d56dc42f201ecab1ba4a42051b1e6"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-song-140_a.mp3",
+        "sha256": "75fa2585b2c16a815af1f3192b26e1dddf695bc40dbb06ca2dc420c7c045c928"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-song-140_b.mp3",
+        "sha256": "a9284d88856e4d9d5594e5e4fc8b43a394cbfe16b2ca7f4913eb7891e16e7c35"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-song-35_a.mp3",
+        "sha256": "a3df02df830f88b1c0686f20c3b640a5f3fda561e39d26245b67b5064a864de0"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-song-35_b.mp3",
+        "sha256": "b68592667430693d051f9788d09e186d753f090d3328b6fcab2279d4c7f9f7c8"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-spike-140_a.mp3",
+        "sha256": "54ed20535b01706e9de97c17dcc4288157ef8a7c337e9cc7231ead9b722aac0a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-spike-140_b.mp3",
+        "sha256": "db3cca628eed1917d1ddd7d16aeeef90d5e67492155bb0ca12884e2622dcd545"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-spike-35_a.mp3",
+        "sha256": "189935d9ad91bf93ae2b2250445883d1b385b6e3d40846838056606f9afc3001"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-spike-35_b.mp3",
+        "sha256": "f498edcbcd97c6c935d35326d47bc3facae27253b175fe1475d211e63ecfb872"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-vortex-140_a.mp3",
+        "sha256": "c78747a8dd2493c5ab1f6917aa057a12b56678a3c5fbe41a18d669a6cf7690cf"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/water-vortex-140_b.mp3",
+        "sha256": "4a139a013961bca122d61e8846d6a2398bb2d5a813b8a16c2e2fb4a4b262afff"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-bite-140_a.mp3",
+        "sha256": "9c46e0447c2bd23119e5456dc2b38b76f75d258ed017c69a4ec78c81feb9d63e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-bite-140_b.mp3",
+        "sha256": "ae3ef4a1c46940f8256e29580c6ef7b02252dbaf25103d4e354bce32204142c4"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-bite-35_a.mp3",
+        "sha256": "c571e9df4010b594b3f9fa9d5211572fcdeb3aa4a30dfcd99e0e872d6a027308"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-bite-35_b.mp3",
+        "sha256": "bca19a7529a4ba760130008551a7927aab52ebde27e05b98ef7f51682047c633"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-blade-140_a.mp3",
+        "sha256": "e0d32bcbe4a82625921d8f84b0f1bf6cd18a4b40f9db2864779a6f90209683df"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-blade-140_b.mp3",
+        "sha256": "1319adbbb236258899d606cae07f9dad7b3ec23a2251a138885212f12fceffca"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-claw-140_a.mp3",
+        "sha256": "4d15bef43fd22b1ff4ee2282bcc6597ffb265b96cbf43182afd5929cd56b3eb9"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-claw-140_b.mp3",
+        "sha256": "e7b1a45a42740de51de0020d2d3b8475154371fe699600cbad893fbde5ed2ac4"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-claw-35_a.mp3",
+        "sha256": "2a8d8877a44f0987aa71db50a8a94e4ce0c88d7ef0a7a41f52807686796dd1f5"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-claw-35_b.mp3",
+        "sha256": "3f53d2ca1d0ad714b2c68a73ea29492424a44a05ed868fc0f25d5dcecaff52e1"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-fist-140_a.mp3",
+        "sha256": "6fc92b289b749c47898f9c6d739e387ae912ca3ec539a406856a8abbb7381501"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-fist-140_b.mp3",
+        "sha256": "8ea9b089ba18efad79fbdc5b82c2ccab0818bdff48cac95f38400ba309941acc"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-meteor-140_a.mp3",
+        "sha256": "299410608f79819824744063bebc0bff39700888928c5416148f193129768e96"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-meteor-140_b.mp3",
+        "sha256": "7f9d4ff86c5e77a612264d25c76cea2f5d2f55ef19d29862ab789df30d595be8"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-ram-140_a.mp3",
+        "sha256": "0585ecf101204afcb9bcbcb0c1c95d4eef01d47386f8215ab486a4357fda2554"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-ram-140_b.mp3",
+        "sha256": "40da569ccc1b71d3cef0dc1159cc8ede29f51202801df62d914a5f7875f4e488"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-ram-35_a.mp3",
+        "sha256": "e46b831906ee2c1948addf73b58afdd9e6c9e575558b7373c141aa791a2c7bd2"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-ram-35_b.mp3",
+        "sha256": "b69a060d01ef750f3f84dbc5afb02aa359817d4e3afa1c1910f6e74ccca695bf"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-shot-140_a.mp3",
+        "sha256": "a6931048e9797167e90661734dc3b56242a1f9b5326c72eb4652ec4ec4a78c33"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-shot-140_b.mp3",
+        "sha256": "5190f929a3c6c56d72d7b6a27901367a539a190e132d02c26629b83d2cdbe5e7"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-spike-140_a.mp3",
+        "sha256": "6adf6f9e51281d89ec555ece88d147189d035127113573a114561fb16c7dfb9f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-spike-140_b.mp3",
+        "sha256": "35fbfd8b8ab73207d8b11b35ceb942699ee7e2d4df0fe24d6224f12a4c1dd301"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-vortex-140_a.mp3",
+        "sha256": "bd6352674f435a06f2f4308309a86828c943fbab515422732a953a8782222427"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-vortex-140_b.mp3",
+        "sha256": "ceebaf1ac73a8b8cf69ad7740fdd3c3afd07a019f8dfacdc4371ae191cca7faa"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-wing-140_a.mp3",
+        "sha256": "77a28a8dcc85dfbb97eab0259a736d64991516645a738b1a72af9f109f3e3a6e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wind-wing-140_b.mp3",
+        "sha256": "2da4e990928d0987d41edaec0ec86385e2041c8c80f1f8b098c251865de452b8"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-beam-140_a.mp3",
+        "sha256": "a556af35831621595edc2fa00395220dcccca1d6390d9dfff39526fa6cfe5040"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-beam-140_b.mp3",
+        "sha256": "d4dac891eb6e43355a5029748eb76eae88b0d57a3fe26630e55960f9ba07fb43"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-blade-140_a.mp3",
+        "sha256": "930890be79d2764e55ec4c0e1b48a8ac824051514e7aef353332976fc3de99b0"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-blade-140_b.mp3",
+        "sha256": "c21374738ce5d06b6efd90efb48fa8b018dd123bdb1e8522927c5300d4b6d20e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-claw-140_a.mp3",
+        "sha256": "80603a2e5d55c3b74bb0c5da4945ab442cdc1a0ae55691e6ab234b8d8606db86"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-claw-140_b.mp3",
+        "sha256": "3741ac4750bfc240e1cde81a97dc5ff9b47285a8df49ed2a2549bb5e373a0688"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-explosion-140_a.mp3",
+        "sha256": "e578f601d56f6c6985b6940267552ae4756114d893e83c7bcaeda99702288016"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-explosion-140_b.mp3",
+        "sha256": "aa13afec950798acf40f300acde3cb7f8bfbb19d256c4eb8d8f4716c6ca40dce"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-fist-35_a.mp3",
+        "sha256": "11619363e3d6bd6c7794cbdca355182052bfbe9a65289bfba6d19496ee08a0bc"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-fist-35_b.mp3",
+        "sha256": "52a5f03ba1a457ea2087618478e5ff8922adcda64581d725565349bc690ad1a1"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-meteor-140_a.mp3",
+        "sha256": "3bec677c2f07ef3d37ad6688e5282392c20cf11edff29c7301d8ba099322c540"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-meteor-140_b.mp3",
+        "sha256": "79d988dce98300903dfd8b8f17cede6c18603d84db5cf64f2598c09416a4e449"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-shield-140_a.mp3",
+        "sha256": "270e9af58dd44ac624438ef83b9ba18aa13030caef19c50c9c715107bd768e9b"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-shield-140_b.mp3",
+        "sha256": "30f2ba2d2ec22f59025e16617a9859071d04f166137aa8937e832a712c9921ff"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-shot-140_a.mp3",
+        "sha256": "768b3756df85c478a8972801b858abcece9b48ef21362c3fb02a2eaa2fd8c352"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-shot-140_b.mp3",
+        "sha256": "9a9214efd95cbf6e1cb31af34003b5590a5f52ef598b4e687b402e45af41737a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-slam-140_a.mp3",
+        "sha256": "2899b281adee7116b446ed9bdc20053e41b44ab41f074961cfec1a73ac78a0f9"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-slam-140_b.mp3",
+        "sha256": "97b6697d9c02d7e203ddfe0fb45fb69acc6d295143d3fd5ab4d3b790269689a7"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-song-140_a.mp3",
+        "sha256": "0f0c2ad6de8c82e8fa348a84ce4a5ea456b32bc64881172f34291b20a78100fb"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-song-140_b.mp3",
+        "sha256": "44178b31a323427278b085f5b542794747a250855fe4d95ff88f80540016966b"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-spike-140_a.mp3",
+        "sha256": "28477adc0357b0fae70dde920c2de5a5d4011cdab399a4197eda5ebfaa0efa8b"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-spike-140_b.mp3",
+        "sha256": "bb4e1a110002d8ce55e7187deed840ce04834a44a4b388d8137480dbfe8dc5c7"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-vortex-140_a.mp3",
+        "sha256": "2db0bc411c6f3b54c70f09c0d3f75ffe2b357c2a0f98d11844d3e8094693e1fc"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-vortex-140_b.mp3",
+        "sha256": "fd8c787de004d997ed3a55b5801620884c10699b35baed22d56f24243e1f0ff6"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-whip-140_a.mp3",
+        "sha256": "19199e1393ea95a1ee066e787180cb80b7c5ba87f176463a0a43fdca3e5c6fd2"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/cast/wood-whip-140_b.mp3",
+        "sha256": "554ab25f5195eed4b8a771e28177247f58644b42f9ad283d3754f477130fe20c"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/earth-claw-0_a.mp3",
+        "sha256": "29421d11fde908967c9376e160a35fcdde8c5810b4296694f398cc56d65f120f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/earth-claw-0_b.mp3",
+        "sha256": "2cc5b3be13e99f42bb84ae9ca9e5a3c7b40a5f6855dddba734ac673cb386982f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/earth-claw-1_a.mp3",
+        "sha256": "f56736a5a70089d20a6501950737ba3959abeaef8dfb83eaac0d361f7416a753"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/earth-claw-1_b.mp3",
+        "sha256": "518616980ec325023253f005bab22c1cbfcac365f27244f9334c06575c168771"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/earth-psychic-2_a.mp3",
+        "sha256": "816a3cbc67994331b8316aca5161f7156985527cb5fa671d944d0632ed33ea9f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/earth-psychic-2_b.mp3",
+        "sha256": "2b9390f4434a19e3fe32889df6fcedc480f0598a840d4ab46f93448abe0a774d"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/earth-shield-1_a.mp3",
+        "sha256": "f73a16ee33e69b44b95d43890ca09f5c171b9b4930fc695964059a310d9915b3"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/earth-shield-1_b.mp3",
+        "sha256": "8b0bcc88068c3b2eecfa17a65aea822cc3e8c513971753fb3576c6fd249009ce"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/earth-song-0_a.mp3",
+        "sha256": "7424b13e80cb4a56fa291c027fb58a7b48cd9589846333e979e8bdd716325146"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/earth-song-0_b.mp3",
+        "sha256": "b9b8e5eb9d5f4863950d3f472c965074087e452964415d7b75f1f07fe3f5711e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-blade-0_a.mp3",
+        "sha256": "a6297e1a5adf9e30eb31c2dd1b2e7edc545af155cc16b861c32e027949b8fb29"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-blade-0_b.mp3",
+        "sha256": "d676bec99544598ce0167e3b1b2b0c8d410caeba931d3fbe91b9dc450c2e7bc2"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-blade-1_a.mp3",
+        "sha256": "838437cfb7c61cf0314439a31d331405930d4d59a0f6dee305022dc0179f8984"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-blade-1_b.mp3",
+        "sha256": "57797548f8587c1160c3f24fc0db0f3c541f995558e96d11a492d655333f2614"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-blade-2_a.mp3",
+        "sha256": "e08e23d9d8bc80d80d26d2f73ec158f7d5a2f91c7f1f857e67fd5f15d72b415d"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-blade-2_b.mp3",
+        "sha256": "159634307714077ff7abc4f3d3c94c665dfa082693537b6210ceacba5977ec04"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-shield-1_a.mp3",
+        "sha256": "e8822d2b4eea49983a1cffb95391542dd31fbdc4869f62aff6be21cc235f59d8"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-shield-1_b.mp3",
+        "sha256": "c9637b0acec9bb5d3592d3b43a9bcd93ddeca01b37a71aa615076dab8fc0c349"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-song-1_a.mp3",
+        "sha256": "67205aa9ca80afc4d2ed340e7766486049a3691ff27fda6b79b940ef1b8ee804"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-song-1_b.mp3",
+        "sha256": "620b62cb568561acbf68ddd1ddca1915da62b991ee3c5239773ab3bd0f0ecaaa"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-song-2_a.mp3",
+        "sha256": "483ed043900a1ad7ca7ce89873370d19d55d8ac4c514a5c0b0868b5c4d1cca67"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-song-2_b.mp3",
+        "sha256": "96ba9b6e21738fd70e7ea140949cf0087304628a3a6c5d49ad6fd5b7050d21dc"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-whip-0_a.mp3",
+        "sha256": "f624eb5da13e1f044e3ab26c541ab750f45c31169c6efbcda10779b86a788fc2"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-whip-0_b.mp3",
+        "sha256": "5ccc99bc0125b3870ea6f48bf77e356b2177e5787e6e8c7468d71f4b6260cc6c"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-wing-1_a.mp3",
+        "sha256": "5ba8e2ca2037990319eba9508e5f770bc446983c44798ee23ad6fe085dd1a28e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-wing-1_b.mp3",
+        "sha256": "c811a0296360d647ce4c1d29d732efa31f94c118c3d71abacd0471f8482d7277"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-wing-2_a.mp3",
+        "sha256": "49a51e3303c5c6560af430bf97fcfb6ac36bd6096f73a477e9006562c151f34f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/fire-wing-2_b.mp3",
+        "sha256": "4ea019bdb938022accdc71dfbf5d4995a1f44cd1244b47df666369c0c7f6afe3"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/ice-blade-1_a.mp3",
+        "sha256": "fc074521e3372f197ef2e5fe7f31f13bbf297f14bbf471ea8dc5202c3d62ae57"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/ice-blade-1_b.mp3",
+        "sha256": "c0494f253048ef7b8fb514470fa7d389357b089bd3f82cdf7b6e587d574846e6"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/ice-blade-2_a.mp3",
+        "sha256": "2593bb42238e99827e2dae15fb96285074c9feacbd6868dc563af4fab7ec8137"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/ice-blade-2_b.mp3",
+        "sha256": "14de8df96bfb101b70b9487d1549810ceb04729113626b4a9aa2e54973e2d9a6"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/ice-claw-0_a.mp3",
+        "sha256": "8261f3b3fc9ca1e5f3a367dd99f9a4c9ddcdbd973fdf619c22e3f4bda5c313b5"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/ice-claw-0_b.mp3",
+        "sha256": "d1def23d61f8fa93d107ecf976098790185c12d48fb1da100a72e528a7501728"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/ice-slam-0_a.mp3",
+        "sha256": "856f4b863478fa498ec8e89cf73be87a7952a9a0af39e5c66509331fc69d08bc"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/ice-slam-0_b.mp3",
+        "sha256": "63c592f78e191fbed8b2c475a93842f565293f90e55cd80bfba079b020a22e7b"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/ice-slam-2_a.mp3",
+        "sha256": "9a42c362864d79df325ddb8b5a23194b33913a9a94bb274a8014e5fe58f23fc9"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/ice-slam-2_b.mp3",
+        "sha256": "ef40d0aaa57882aadaf2820561eb077016f3e76f6e63686357d81d56a488e943"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/ice-spike-1_a.mp3",
+        "sha256": "43dfe27456ac8df29a2c157c9529bf2b2a86964f5ac8c9481eebf75af8aa2c74"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/ice-spike-1_b.mp3",
+        "sha256": "937e11b0d86ca373a359721bd12c6e1410c443457e9d15bb62ad7debd2cbf9ea"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/ice-spike-2_a.mp3",
+        "sha256": "3578003e3ba429a33038b13a9d4005bbd92268f1783772ab6da88e6897b1fd60"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/ice-spike-2_b.mp3",
+        "sha256": "ac8860ec6473d9f2efbe416e695a27d8330fb76207da0c40992358d538d981e7"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/metal-meteor-2_a.mp3",
+        "sha256": "5e48aca086d7f38d9211b9a724abd9b4f1556ef4de013a69f62c35fdddf590e4"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/metal-meteor-2_b.mp3",
+        "sha256": "57018de9006712e01c8610368c57ae1f1dbeca9e9908b14f1e55b7c39101a95f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/metal-psychic-2_a.mp3",
+        "sha256": "0ea4011056c14ef33b289b74640738aad71ab8c094b7eb3101c204d44937d644"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/metal-psychic-2_b.mp3",
+        "sha256": "09f37f12f8dee285d99e294fea406be169c5f4109f2af41d309613736e3af44c"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-shield-1_a.mp3",
+        "sha256": "168b92fffe4d38baf373ddd88bbc1a96afea6a3dbbb9ff96a120481c5f6e328d"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-shield-1_b.mp3",
+        "sha256": "62c974e040f878d0bb460b75c0021c33de34173c8aa092d4654451cadc66137e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-song-1_a.mp3",
+        "sha256": "ec6ebfd034aa746358fe536a8695167bf244eddeb94188981171b5124e797afe"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-song-1_b.mp3",
+        "sha256": "13ed74bfc6d7b2b0f1b99bb7fc5bcd121c40db39c8864bb7ff2c306c0ce8e9a2"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-song-2_a.mp3",
+        "sha256": "0f4fac3027b0f1d2fa31f4a66a9fe95c8f6d01df63d65c034daf6b5d9e6668c7"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-song-2_b.mp3",
+        "sha256": "947f963f1de1b70625da93deab2f48d87187fe8a52960b396ab52e7ce6465641"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-vortex-0_a.mp3",
+        "sha256": "cf91b8bb08b92c5d579213440914dc733d9e26f205d5b764c7134826e71b33bd"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-vortex-0_b.mp3",
+        "sha256": "51dcc0b0c338ebb146701c898f23fe5ca138026755827424f18987eae8b31c82"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-vortex-1_a.mp3",
+        "sha256": "d2b721550d292b596342e84ecd05126fde1959a6008c7f630db7aaefd0deb236"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-vortex-1_b.mp3",
+        "sha256": "da6453645e64be90675fa283b57ba8aaadb47df91b2edb29b70f35253da441c9"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-vortex-2_a.mp3",
+        "sha256": "4820b38ef949bbcce4d8bc76f087740841bbf44e82ee418c5bd0ec431ff2e406"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-vortex-2_b.mp3",
+        "sha256": "62a368f2e95ea29508df8fce2826e62e2a2224a4a6623f58731a35ab6a67214a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-whip-0_a.mp3",
+        "sha256": "287346567afaee76aa11a245ec2e87ff863bf8fbee58013bd6084f8ba251ae78"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-whip-0_b.mp3",
+        "sha256": "7763e7f0c28ae69ce8dc13fd3f74ee95fa6b746902f01b2cd30d4f77e0dae9ac"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-wing-0_a.mp3",
+        "sha256": "27a1e0441a146a2b04327015807f60e0fddd15ba3e788ee92b8cfae0bbd37138"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-wing-0_b.mp3",
+        "sha256": "eeb8b71e238b57203db014b0f889d0aed9d6b12de3a590d1acd24f722487787e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-wing-1_a.mp3",
+        "sha256": "4664f1e2d578b27b98143ca9ec344824852dbca7d41e98a516cb68ffb07f4eee"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-wing-1_b.mp3",
+        "sha256": "ba9b51655678dea841cc6a960206afe6afd438b240a0e6fe9d499b975e358d17"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-wing-2_a.mp3",
+        "sha256": "72ebf459747a0346901294d90980a9a0b7e5236410add6317e463eb351aceaf7"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/moon-wing-2_b.mp3",
+        "sha256": "72a7ee87446ac46a572911c86fe28949b5050b55cc357e41cb2f077ee4d723a2"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-claw-0_a.mp3",
+        "sha256": "2273fc0298ec9189fbf24e8ddc97b7cf0b3c7fd8bcc9fe8d4fbf84e6b032b616"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-claw-0_b.mp3",
+        "sha256": "8fa4ee656b68228b61c098561ae6ec283128ad01786d22fb9a9e6fab93c5e125"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-claw-1_a.mp3",
+        "sha256": "b33c2dc6701ebb5f8b8b3e08706247cb879e2368d39c79eab4e0371e60b3540a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-claw-1_b.mp3",
+        "sha256": "821fc30af2e4029a27e5fe92ed00b73208b4e318603b651c2d8718fa17be6a23"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-claw-2_a.mp3",
+        "sha256": "35e8077fa21950091e6e186cc491e75cf59b4d6fe1b3a663f9e5ef831237ae6d"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-claw-2_b.mp3",
+        "sha256": "1fe66f32e7110e369f53d2e7eccd48fcee2c3611c947683fbc15c32c7cc2aa49"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-explosion-1_a.mp3",
+        "sha256": "cd1a68ce5d1bdeb0b233ff2aa513773aa9b10d373638ed4948a5f3953daa0007"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-explosion-1_b.mp3",
+        "sha256": "71b38d2ea293a106558c681ab12ae510d2abd76ba86e49c6b2f042117c52a909"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-explosion-2_a.mp3",
+        "sha256": "95a4b32e1ea727b062383eb140e2f6e5d0072b30fb7e97b5e9c3bc0736de8d8d"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-explosion-2_b.mp3",
+        "sha256": "7f3a7a19569978b34fff6fbc78485775bab6948660a479f01782a300a079a0ab"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-meteor-2_a.mp3",
+        "sha256": "21dcda8fce66f0eac9b7cd7481db8a54db5b6e3b5b4ee3dc31da0c6afbc75063"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-meteor-2_b.mp3",
+        "sha256": "3d387fbb1dc43a3700d1bc8cb6be5c57da0530f20d94942a016d5d844387a769"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-song-1_a.mp3",
+        "sha256": "c6cc417b953dd5271e6557cbddf4894cdf49f3d4a9f9e22ac4a999a9b1ae01a4"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-song-1_b.mp3",
+        "sha256": "1aa7396c58fbebbda61f4467255a0b85a5dd1bb6003e1313109873fd80db8336"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-song-2_a.mp3",
+        "sha256": "3202b81f26ed060fad904c6054ead9425a2ff8b870b47c075d0a7bcfad46bb55"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-song-2_b.mp3",
+        "sha256": "8404a6f1a361a9211d92d79a154698305166ce40511f6f1500cb41162515ea06"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-spike-0_a.mp3",
+        "sha256": "92f240395d0d37c789da4fcc4bc882fa5ccf45e892a03a461a1cc685fdbee791"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-spike-0_b.mp3",
+        "sha256": "53c0c5f2828bb13e21c9449f86d5924bafaf04d61742833595020e83be370c65"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-spike-1_a.mp3",
+        "sha256": "151f59b0d9f1ffed086ccdbf55f19b553341cc17488c7ab394929d67b752c2c2"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-spike-1_b.mp3",
+        "sha256": "ed2f75a24143fefcf0c68f2f6ebc02497ed4d10941f9e45430dcf2fe2d032ce2"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-spike-2_a.mp3",
+        "sha256": "7d545008c910529ee1b269f63754209df6e3e1fc721ed2b5b8b10f448ec764ea"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-spike-2_b.mp3",
+        "sha256": "f9500d72d02fe419e04c73d57088573efc78b4cef1e0ce00bddd969cad6079db"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-wing-0_a.mp3",
+        "sha256": "238bec60885735ea8627c4cc8b8cde14fe5d20deedd4cb954ff712b1792fe2a2"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-wing-0_b.mp3",
+        "sha256": "6d9b7ea377bdde6fe6b012c1be33c93ca34c5fda078b72c004b01fcd5f338e5f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-wing-1_a.mp3",
+        "sha256": "db36050dcb0a126bb6a2f89f0211dbe6a4dd1c94937ab630629eda3846b4c9bf"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-wing-1_b.mp3",
+        "sha256": "7b21ef9f78e62c398ef8bb28cb3bd2a5f6db9cd0898fe02ed3f7a3717690c93a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-wing-2_a.mp3",
+        "sha256": "d910fec4de4e4e7712a2c283e41f74aa8c45fb5a5dd3e6229f453f99def1df6d"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/sun-wing-2_b.mp3",
+        "sha256": "b6732d8d1bb8cd961244737b11a02d3c3d17746d2a78dce8ffeaccfe60b3e161"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-blade-0_a.mp3",
+        "sha256": "5dfd63036519001856b7d19e46e031d1b03ccfc91898df6aef0d61aa5d5beec0"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-blade-0_b.mp3",
+        "sha256": "bedce71098eb4eac0ea05f4972af557e40e9a6ce97c58d21a8cc7c5709d884ae"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-blade-1_a.mp3",
+        "sha256": "f5260d031f306ebf1bd169ae7d10006541cca89a22d1bfc6117bc5de9e0a0687"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-blade-1_b.mp3",
+        "sha256": "c32a461f714567eb55a776d1b1b3e6b26a3d99136adedd26ebd3e5e78c157061"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-claw-0_a.mp3",
+        "sha256": "cbdfa5e45ceeb7c6ad62e756fdc47120a85634d95b83b61b885493a6bd69c7d4"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-claw-0_b.mp3",
+        "sha256": "a417eb2d8e2c431983d4d312c0d91b29e4c0d19874924983aa218b2cd7dcf713"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-claw-1_a.mp3",
+        "sha256": "a0c3a53beffd605801888094fb6d0c7ff47e60ba0f440f59d34ccedded430c93"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-claw-1_b.mp3",
+        "sha256": "106caae328572b96568d7a983bf3f155a7c8d3b0c05ffa9fa253dadd3d8b8585"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-claw-2_a.mp3",
+        "sha256": "6fc5b942c2a03f6203baaeab4cb41a9d9bf28d584591b078c1841486414baa98"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-claw-2_b.mp3",
+        "sha256": "cccfe2528ad5a918eec0e7fbc5efc31a8c0444a2113f27534bd6f0a1e93b5138"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-explosion-2_a.mp3",
+        "sha256": "e6a1fb3a622764f7fd0cc988ececcf25fa90c20f6d33fcbb083a3152b160f343"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-explosion-2_b.mp3",
+        "sha256": "17955a009a059f6894341097350cb2af1f1aa73333e671fbdbdde81b0801766c"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-meteor-1_a.mp3",
+        "sha256": "ca8765f26c26cc473147603a823a6f83279bbf4f4b684d4cc2c3f056f5517cbb"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-meteor-1_b.mp3",
+        "sha256": "998024d2577cbbd60aa211c781ee48ff1be1fadfc8ed96cbdebb98f2cc9fc8e8"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-meteor-2_a.mp3",
+        "sha256": "9debc89fb9b73c68fbbd8ade2f995a1ffdbbdcc7d763cd96109f35251069ade3"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-meteor-2_b.mp3",
+        "sha256": "303da47077398dbd2066a662253faacd993048ab8522f24a8b2e09f8a726b118"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-shield-1_a.mp3",
+        "sha256": "4737b0a0e11dbeb57efe17e5960b1d84e2c45994f79d2fc2a7658363168d3e94"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-shield-1_b.mp3",
+        "sha256": "4bd29c006a2385d25d58350754925e3118750718a9a9281fe9dfe6667e6588c8"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-spike-1_a.mp3",
+        "sha256": "bb2f14bc899addfa18abc25bdc0d5a1aca2567bd12c64b9863d70b2ccb5d2cb9"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-spike-1_b.mp3",
+        "sha256": "8b39f81117121a8a740659a69d236ec5eb0c8ada0d72c7dceb445ec959d38f0a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-spike-2_a.mp3",
+        "sha256": "bbe8cc61a506f6afb71b1b2261b1704efdc11c40bf4a4da37945a842918ade18"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-spike-2_b.mp3",
+        "sha256": "b9cd644a0b037ac97311f4b96307bc111aef7262ddd99c8e1326085fd725e17b"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-whip-1_a.mp3",
+        "sha256": "5aa9caa19311778dea16cba2cd47a1df5026f4513bb2e9f1b19bfa36138adf13"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/thunder-whip-1_b.mp3",
+        "sha256": "7e950fd6e97bdf8ea221ad976d763ce8adfc046cfe070c9059aa9f898cdc7f9d"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/water-bite-0_a.mp3",
+        "sha256": "cd2f19865ae090b25fe566c41e890d09e629384d2e7489b98e69cb48ad673ac7"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/water-bite-0_b.mp3",
+        "sha256": "436603bf4886aec63bc14e4a52370a628e121e33ecfe483bc765d6a328a4014e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/water-fist-0_a.mp3",
+        "sha256": "edf54b271c5c797956a341ca2c3c1d19724580c7148b203299cfa48ca66eb14f"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/water-fist-0_b.mp3",
+        "sha256": "804a1a31391f39896c5498153512bbed2630178eb2bae501768d1665788f70ef"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/water-fist-1_a.mp3",
+        "sha256": "1e4ef2ed9b0ab0871070b8eee243411d5ed2331095be46f125e782cd3435c687"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/water-fist-1_b.mp3",
+        "sha256": "3a939265c73aa7bf17265eca7db1e79155de52d24c5c88225f3d0ede14759efc"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/water-psychic-2_a.mp3",
+        "sha256": "c5dbc9dfcf43f92fb6b24d192345ddaad835e7195598db86af5193c6d42d031a"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/water-psychic-2_b.mp3",
+        "sha256": "d4d20053698aa0180988b7566d3e5724721fff571420dab2e8c9526f7b61fadc"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/water-shield-1_a.mp3",
+        "sha256": "a270bd5a5882543459a5c424fd5c4b85c2f0e1de4ba153d8023db212886c66eb"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/water-shield-1_b.mp3",
+        "sha256": "3df406dad9178b66e13eddfdecde4667b151f6cb1f3bc27e894702e9cb9c40a0"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/water-song-2_a.mp3",
+        "sha256": "6c630ad3ac97c1b12c4162a2da1abb75fcb4ee29306a78f6c8deffed4b260b24"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/water-song-2_b.mp3",
+        "sha256": "44db53b97f6af7b6abe5858bf4fdc11cbe7684dd18da508ccc1d5a1cce83dcf4"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/water-spike-1_a.mp3",
+        "sha256": "8eddd1f68f24bb973e971b988ae36c0bc99d6e09993dfc1e899abd27ef287e13"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/water-spike-1_b.mp3",
+        "sha256": "cc6ec310ffd193897669c2d74392deba24eaff2ad1661be3fab29879a52e903e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/water-spike-2_a.mp3",
+        "sha256": "0c9c84e565f82c490c2befbfeb1f4841d9f1eb9ee1d19c2633ca010b728dd662"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/water-spike-2_b.mp3",
+        "sha256": "03f9117433bfb3013fd9acb0106c41d6952ef59641e8cea2b97c63c1c41b0cf7"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-bite-0_a.mp3",
+        "sha256": "34db30036138e5a64a417883fb616bdbac5f9537058795d332b2cfccee704005"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-bite-0_b.mp3",
+        "sha256": "4890fb90912315902f1b1c020a04512afc95ff1113fd04c00f78d485c9005872"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-bite-1_a.mp3",
+        "sha256": "9a27dd55956afb83a14a384ec4d0f332e8628872b6bf43de84f5c09088ec66ed"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-bite-1_b.mp3",
+        "sha256": "0807abca5df1f3dbf482f9c5d8eeda67af39d1740a309f5a633ad696d910fd31"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-claw-0_a.mp3",
+        "sha256": "09634045edbe702e90a2adeb0744448db40d1bdca7c5215984c145af7bd3196d"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-claw-0_b.mp3",
+        "sha256": "85f34d603ed2549d39011cddf9ba6c20408a1c9dabf2c5a063e3cddd13279466"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-claw-1_a.mp3",
+        "sha256": "e771bc27c3a9fbed49f44e333faf2a3836702b2ab1d1a7e6d87c11c57fc20dcc"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-claw-1_b.mp3",
+        "sha256": "2aa1bb24bfc05bc65c3392f5c0b9f6707681f37a00be1602875ce7c0a0b9701e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-claw-2_a.mp3",
+        "sha256": "3769da6382fbf9f9b1706d80b030b53be91c79120734c9fda9fb6b01b0c8ed8e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-claw-2_b.mp3",
+        "sha256": "c6835d0f45a0a975b9777801be672a7e7cfafd5fd319340ccb19918d4fc67762"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-fist-1_a.mp3",
+        "sha256": "07cc1e60fbd6cfd354c9d358d8edcf3ca9649f178aa0d2cc2841b0736eec9beb"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-fist-1_b.mp3",
+        "sha256": "13ba3a34f42c5c628c87b7de605461bd4f9f8111dd654ff51d7dfd7a3e7c59f4"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-fist-2_a.mp3",
+        "sha256": "2eb8de0b73656866384e09b130e749659aead31fbcbde500c1acdcd3521f4eca"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-fist-2_b.mp3",
+        "sha256": "e2dd12c4da2278c911db081aabaa7dd1bc8a752d2030c611f1c0afd65c9bed91"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-meteor-2_a.mp3",
+        "sha256": "713f8bc6ca85330f0716b97ee9588ff0876034577c6874d8a1663bee28d93170"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-meteor-2_b.mp3",
+        "sha256": "2518152d9403e8aa27fe4bdc22bf4446257dd522bdb4496c978a8d40bcd3dfad"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-ram-0_a.mp3",
+        "sha256": "fd113af59a26e0ec57778931ada6d9456d8c55df327111cc24ef197e1c0f4cec"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-ram-0_b.mp3",
+        "sha256": "bdddf29a267b22922c26ccfa6c92af83fba49834aa01857929bf135b2157ad47"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-ram-1_a.mp3",
+        "sha256": "f617a71db813ea6fa2dca2c535b32f7199a56011a25c81b466330f693f0fc0e7"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-ram-1_b.mp3",
+        "sha256": "f377772f264df573d0ab24564edb947e37e7a2d85c5a06df64c69e2b6cdae91c"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-ram-2_a.mp3",
+        "sha256": "0c290be6d8feb6dc0c856247ae1619489564240ac14907590cf74ae4315a33b0"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wind-ram-2_b.mp3",
+        "sha256": "04c2468b4a408b103270e6d98ed4850d05edf5841a0b4be11d750daa98b65024"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wood-fist-0_a.mp3",
+        "sha256": "48744ea16f5d1c248af7722e65acfe4ca4a78e8abe8ca67345d656fa31ccf6be"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wood-fist-0_b.mp3",
+        "sha256": "0577714385f57ff70bcb83fb1c2752faa26424cefc13496b89b42bfad3351435"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wood-meteor-2_a.mp3",
+        "sha256": "1ebdec880a470d41e2dfb020b62c7e85a5d9d9f11ef74e29c1b7b3ce141ccb8e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/hit/wood-meteor-2_b.mp3",
+        "sha256": "b4c03a1b85eea607bc2f5322f92b5475c67bc25f33ebf7a88da3c9e3d45a9675"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/more/bleed_a.mp3",
+        "sha256": "789d0f9dfce178ef949bc7fcd23382b983dc53fa5d25f2322c63de3febc4585e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/more/bleed_b.mp3",
+        "sha256": "ada305c121f8b1b04d684fd01a6b717d61257f648b26e2ef56c8389204dd8281"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/more/card_a.mp3",
+        "sha256": "899be7a85e994740077b94c31125fb8a72b9bd9df94f61568ab6a5d1408d1d31"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/more/charm_a.mp3",
+        "sha256": "8f1b719dca0d51a86acf33b27ceedf835869293c2855152ab01c29af32f91409"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/more/charm_b.mp3",
+        "sha256": "2255b6d061b1283532b51c6ad5a10cf5b86c7931e06d8a986ad3f83adc0b890b"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/more/confuse_a.mp3",
+        "sha256": "8a85988d8ad6b002341eed4edf9af43fc71e3cdb150f57ccf8bdb620137023fd"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/more/confuse_b.mp3",
+        "sha256": "51d2657556643aa2f3811a62ddb6490e6a9432da9ba8d405a7582726ace1c45c"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/more/crit_a.mp3",
+        "sha256": "2183773a3c10688549a1ebed4b4ad11c98a661cc10eb1a73a3076c0f53cc7647"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/more/crit_b.mp3",
+        "sha256": "79e3b0ff9dbc47467013d203f29a48254410cc3ec8f35c5160e8e1a6f1693ffe"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/more/crit_c.mp3",
+        "sha256": "b966a4870b97e0e41191149d613aebe2ac4f48b083f47fb8a86e07353bb0f6ce"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/more/curse_a.mp3",
+        "sha256": "f8be76c8f5252182742dfbdedf929200aa3e2d0a5c2fbbf90a81434a04a51496"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/more/curse_b.mp3",
+        "sha256": "091092fadd6596b094022dc167219aa3b751423e734848651a29992c04d5311e"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/more/rage_a.mp3",
+        "sha256": "e9979e9c641e9666d95f232e591659c238bd914ffce6972be3f2377d9ac681af"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/more/rage_b.mp3",
+        "sha256": "14101ddcefaf8b41817684c35f65e0a63386121d64ec9fa901b727b06fbaeac6"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/more/stone_a.mp3",
+        "sha256": "06226751184d3bd26f79884d367c536e0a7cf597868bfbefb6c62679d62e0de6"
+      },
+      {
+        "path": "assets/production/original-auto-sfx-r3/more/stone_b.mp3",
+        "sha256": "568a3c62fefdaae73915a34397df3d1533f855fcad813ab48774e14695c994ae"
+      },
+      {
+        "path": "src/championship/presentation/dataArena/dataArenaBossSounds.js",
+        "sha256": "00e34afcf79021c7caeab3f2cadb5c89474b569ef8cfd0868bc93a4616d1b151"
+      },
+      {
+        "path": "src/championship/presentation/battleFx/battleMoveSounds.js",
+        "sha256": "fc4d8eab5850d3374fde2467cdb15dd76cff190d0c41bd90c25039267000a9fe"
+      },
+      {
+        "path": "src/championship/presentation/battleFx/battleMoveSoundTable.js",
+        "sha256": "500a61773d5971434d94c35ff3c4a6a4bb2568c1fcc0d75c6886e7a81606a73f"
       }
     ],
     "selectionId": "HUNT_EXISTING_3D_ART_20261023",
