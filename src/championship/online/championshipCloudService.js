@@ -390,6 +390,8 @@ export function createChampionshipCloudService({
     },
     async getFriendDefenseTeam(userId) { const a = await adapter(); return a.getFriendDefenseTeam(userId); },
     async ladderOpponents(limit = 3) { const a = await adapter(); await identityFor(); return a.pickLadderOpponents(limit); },
+    /** The record of an online 3v3: goes out under the session there is, and never makes a guest for it. */
+    async logArenaMatch(report) { if (!config.configured) return Object.freeze({ ok: false, reason: "CLOUD_NOT_CONFIGURED" }); const a = await adapter(); return a.logArenaMatch(report); },
     async roomAdapter() { const a = await adapter(); await identityFor(); return a; },
     async deleteMyData() { const a = await adapter(); const out = await a.deleteMyData(); if (out?.ok !== false) forgetAccount(); return out; },
     /** Paid goods: the card form for one product, or { ok:false, reason }. Never signs a guest in. */

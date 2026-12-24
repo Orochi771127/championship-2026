@@ -4313,9 +4313,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
     paintRoomKey?.();
     if ((type === "go" || type === "back") && onlineMatch && document.hidden) roomLink.away(true);
     if (type === "start") {
-      const { seat, seed: roomSeed, peer } = roomLink.state, { name, team } = readPeer(peer?.hello);
+      const { seat, seed: roomSeed, peer, code, match } = roomLink.state, { name, team } = readPeer(peer?.hello);
       if (!team) { leaveRoom(); return; }
-      onlineMatch = { seat, seed: roomSeed, name, team, sync: null, result: null };
+      onlineMatch = { seat, seed: roomSeed, code, match, name, team, sync: null, result: null };
       void startMatch();
     } else if (type === "result" || (type === "closed" && wasPlaying)) {
       if (!onlineMatch) return;
@@ -4376,6 +4376,9 @@ export async function openDataArena({ ensureStage, audioBus = null, music = null
   function showOnlineResult() {
     const { name, team, result: called } = onlineMatch;
     result = sim.getState().result;
+    // The record of the match (SERVER_RECORDS_20261224): told once it was called, and nobody waits for it.
+    online.onMatch?.({ code: onlineMatch.code, seed: onlineMatch.seed, match: onlineMatch.match, seat: onlineMatch.seat, result: called, seconds: result.timeSeconds,
+      team: relayTeamIds(partnerId, relayReserveId, relayThirdId), rivalTeam: team.ids });
     root.dataset.state = "RESULT"; root.dataset.outcome = result.outcome;
     releaseInputs(); audio?.suspend();
     music?.setScene(result.outcome === "VICTORY" ? "victory" : "defeat", `arena-result:${matchId}`);

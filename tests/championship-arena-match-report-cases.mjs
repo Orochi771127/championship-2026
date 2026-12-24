@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { arenaMatchReport, sendArenaMatchReport } from "../src/championship/online/arenaMatchReport.js";
+import { createSupabaseAdapter } from "../src/championship/online/supabaseMode.js";
 
 const match = { code: "482913", seed: 4021337711, match: 2, seat: 0, result: { winner: "me", reason: "KO" }, seconds: 83.42,
   team: ["relay-species-001", "relay-species-044", "relay-species-120"], rivalTeam: ["relay-species-007"], build: "main-ABC123.js" };
@@ -54,4 +55,30 @@ test("a lost line is tried once more; a refusal is not, and nothing is ever thro
   assert.equal(await sendArenaMatchReport(report, async () => { calls++; throw new Error("NETWORK"); }, { wait }), false);
   assert.equal(calls, 2);
   assert.equal(await sendArenaMatchReport(null, async () => assert.fail("nothing to send"), { wait }), false);
+});
+
+const adapterFor = win => {
+  const calls = [];
+  const library = { createClient: () => ({
+    auth: { async getSession() { return { data: { session: null } }; }, async signInAnonymously() { calls.push("guest"); return { data: { user: { id: "u1", is_anonymous: true, identities: [] } } }; } },
+    async rpc(name, args) { calls.push([name, args]); return { data: { ok: true, userId: "u1", tamerCode: "123456789" } }; }
+  }) };
+  return { calls, adapter: createSupabaseAdapter({ library, url: "https://example.invalid", anonKey: "sb_publishable_fake", win }) };
+};
+
+test("a match report goes out without a guest account being made for it", async () => {
+  const { adapter, calls } = adapterFor({}), report = arenaMatchReport(match);
+  assert.equal((await adapter.logArenaMatch(report)).ok, true);
+  assert.deepEqual(calls, [["log_arena_match", report]]);
+});
+
+test("a driven browser makes no guest on the shipped project; one that names its own project does", async () => {
+  const driven = adapterFor({ navigator: { webdriver: true } });
+  await assert.rejects(driven.adapter.ensureIdentity(), error => error.reason === "NETWORK");
+  assert.deepEqual(driven.calls, []);
+  const own = adapterFor({ navigator: { webdriver: true }, __CHAMPIONSHIP_SUPABASE_CONFIG__: { url: "x" } });
+  assert.equal((await own.adapter.ensureIdentity()).userId, "u1");
+  const player = adapterFor({ navigator: { webdriver: false } });
+  assert.equal((await player.adapter.ensureIdentity()).userId, "u1");
+  assert.equal(player.calls[0], "guest");
 });
