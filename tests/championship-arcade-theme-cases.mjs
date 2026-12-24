@@ -188,7 +188,7 @@ test("particles live only while they move", () => {
   juice.dispose();
 });
 
-test("a battle's last numbers are called back when its result page opens", () => {
+test("a battle's last numbers are called back when the battle page closes", () => {
   const listeners = {}, layers = [];
   const element = () => ({ className: "", style: {}, children: [], setAttribute() {}, getContext: () => null, animate: () => ({}), getBoundingClientRect: () => ({ left: 0, top: 0, width: 10, height: 10 }),
     append(...kids) { this.children.push(...kids); }, replaceChildren(...kids) { this.children = kids; }, remove() {} });
@@ -201,8 +201,6 @@ test("a battle's last numbers are called back when its result page opens", () =>
   listeners["cm-fx"]({ target, detail: { kind: "battle-over" } });
   assert.equal(numbers().length, 0);
   dispose();
-  const main = fs.readFileSync("src/championship/app/main.js", "utf8"), page = main.slice(main.indexOf("async function mountBattleResult()"));
-  assert.match(page.slice(0, page.indexOf("\nasync function ", 10)), /requestArcadeFx\(document\.body, 'battle-over'\)/);
 });
 
 test("arcade is the default theme, applied before the first paint", () => {

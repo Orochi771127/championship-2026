@@ -3298,8 +3298,6 @@ async function mountBattleResult() {
   }
   const tutorial=app.getInteractiveTutorialBattle();
   if(tutorial)battleRuntime=tutorial.runtime;
-  // A friend who walks out ends the fight between two blows: the last number must not hang over this page.
-  requestArcadeFx(document.body, 'battle-over');
   // The result consumes the app's actual receipt, including loss and clamping.
   const chosen = battleRuntime.getChosenMatch?.() ?? null;
   // Snapshot the settled data before any asynchronous decoration: onExit may

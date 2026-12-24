@@ -1612,6 +1612,8 @@ export function createBattleFieldView({ root, frame, mountField, onExit,onLoadEr
       versus?.dispose();
       stopLoadingTrack();
       field?.dispose?.();
+      // A fight that stops between two blows (a friend walks out, the player leaves) takes its last number with it.
+      arcadeFx(section, "battle-over");
       root.replaceChildren();
     }
   });

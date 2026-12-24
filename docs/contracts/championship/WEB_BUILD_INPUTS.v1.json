@@ -61244,7 +61244,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "de6bc43cc02ba29469be7792827c1e94b1f4e18bdc6f030b86aa25f03b66f886"
+        "sha256": "2a58ab25029793760fc13c6940b574c2df6c7bda9fce86a3bb82e7df73769c89"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -61480,7 +61480,7 @@
       },
       {
         "path": "src/championship/app/ui/arcadeFx.js",
-        "sha256": "77b6264a748bd17b32986cf5317fc17eb2fc9c4886dbac5fc371dbfe372b17ce"
+        "sha256": "20c81a71409c89264e9735b7ddeb3e64460ad3f7d862136b998fd7768c99477c"
       },
       {
         "path": "src/championship/app/ui/arcadeMotion.css",
@@ -61668,7 +61668,7 @@
       },
       {
         "path": "src/championship/app/vs5Screens.js",
-        "sha256": "872c3c3462e9f566122628480c7a4e576fc2f34eeb0cc3f0038efaa461fa96e9"
+        "sha256": "32046db33904ba2150ba10d4c207d5e834ddeac5a591964c1882de9347628f69"
       },
       {
         "path": "src/championship/app/vs5Styles.css",

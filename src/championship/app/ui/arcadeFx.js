@@ -453,7 +453,7 @@ export function createArcadeJuice({ doc = globalThis.document, view = globalThis
     }
     el.animate(frames, { duration: big ? 1100 : 850, easing: "cubic-bezier(0.2, 0.9, 0.3, 1)" }).onfinish = () => el.remove();
   }
-  /** The numbers live on their own layer: a page that replaces the battle calls the last ones back. */
+  /** The numbers live on their own layer: the battle page calls its last ones back when it closes. */
   function clearNumbers() { layer?.replaceChildren(); }
   function shake(el, strength = 10, duration = 320) {
     if (!el?.animate || reducedMotion(doc)) return;

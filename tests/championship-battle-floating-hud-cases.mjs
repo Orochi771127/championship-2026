@@ -18,6 +18,17 @@ class Node {
 const all=n=>[n,...n.children.flatMap(all)];
 const by=(n,c)=>all(n).filter(x=>x.className.split(' ').includes(c));
 function frame(count=6){return {arena:{identifier:'BATTLE_VOLCANO'},clock:{ratio:.8,tier:1},combatants:Array.from({length:count},(_,slot)=>({slot,team:slot<3?0:1,present:true,displayName:'Long localized fighter name 日本語 ภาษาไทย Tiếng Việt',hp:{current:12345,maximum:65535,ratio:.188},resource:{current:650,maximum:999,ratio:.65},down:slot===4})),outcome:{ended:false}};}
+test('the closing battle page calls its last numbers back while it can still be heard',()=>{
+  const before=globalThis.document;globalThis.document={createElement:t=>new Node(t)};
+  try {
+    const root=new Node('root'),f=frame(),heard=[];
+    const view=createBattleFieldView({root,frame:f,mountField:()=>({}),onExit:()=>{},dynamicFx:true,responsiveLayout:true});view.render(f);
+    const page=root.children[0];page.dispatchEvent=e=>heard.push([e.type,e.detail.kind,e.bubbles,root.children.includes(page)]);
+    view.dispose();
+    assert.deepEqual(heard,[['cm-fx','battle-over',true,true]]);
+    assert.equal(root.children.length,0);
+  }finally{globalThis.document=before;}
+});
 for(const locale of ['zh-Hant','en','ja','th','vi']) test(`${locale}: six actors retain numbers inside both bars, down state and exit`,()=>{
   const before=globalThis.document;globalThis.document={createElement:t=>new Node(t)};setLocale(locale);
   try {
