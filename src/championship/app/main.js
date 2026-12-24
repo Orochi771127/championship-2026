@@ -5039,7 +5039,7 @@ const localTamerCode = () => { if (onlineConfig.configured) return null; try { r
 const issuedTamerCode = () => { try { return typeof createChampionshipGuestIdentityPort({ storage: window.localStorage }).read().text === 'string' ? localTamerCode() : null; } catch { return null; } };
 /** The 數碼通行證 panel's wiring (Owner 2026-10-29); one instance per host (settings, Tamer Info). */
 function createPassportPanel() {
-  return createOnlineAccountPanel({ service: onlineService(), confirm: showChoiceDialog, oauthProviders: onlineConfig.oauthProviders,
+  return createOnlineAccountPanel({ service: onlineService(), confirm: showChoiceDialog, oauthProviders: onlineConfig.oauthProviders, closedProviders: onlineConfig.oauthProvidersClosed,
     emailSignIn: onlineConfig.emailSignIn, available: onlineConfig.configured || onlineConfig.rehearsal,
     standalone: isInstalledWebApp(), getSaveText: accountSaveText, restoreSave: restoreSaveFromCloud, fallbackCode: localTamerCode,
     onProviderBound: provider => runBindReward(provider), downloadBackup: downloadLocalBackup });
@@ -5277,7 +5277,7 @@ function refreshTitleAccountKey() {
 }
 function mountTitleAccountKey() {
   if (!onlineConfig.configured) return;
-  titleSignIn = createTitleSignInKeys({ providers: onlineConfig.oauthProviders, onProvider: async provider => {
+  titleSignIn = createTitleSignInKeys({ providers: onlineConfig.oauthProviders, closed: onlineConfig.oauthProvidersClosed, onProvider: async provider => {
     titleSignIn.setDisabled(true);
     try { const out = await onlineService().signInWithProvider(provider); if (!out?.ok) throw Object.assign(new Error(out?.reason), { reason: out?.reason }); }
     catch (error) { titleSignIn.setDisabled(false); showGameToast(onlineText('providerFailed', { reason: onlineReasonText(error?.reason ?? 'NETWORK') }), 6000); }
@@ -5415,7 +5415,7 @@ function systemMenuExtras(menuId, { close }) {
   if (menuId !== 'SYSTEM') return null;
   const block = document.createElement('section'); block.className = 'cm-toolbar__group cm-toolbar__community'; block.dataset.group = 'community';
   block.setAttribute('role', 'group'); block.setAttribute('aria-label', socialText('dockTitle'));
-  const strip = createPassportStrip({ service: onlineService(), oauthProviders: onlineConfig.oauthProviders, available: onlineConfig.configured || onlineConfig.rehearsal, role: 'menuitem', fallbackCode: issuedTamerCode,
+  const strip = createPassportStrip({ service: onlineService(), oauthProviders: onlineConfig.oauthProviders, closedProviders: onlineConfig.oauthProvidersClosed, available: onlineConfig.configured || onlineConfig.rehearsal, role: 'menuitem', fallbackCode: issuedTamerCode,
     onProvider: provider => { close(); void startProviderBind(provider); },
     onMore: () => { close(); openSettings(document.querySelector('.cm-toolbar__cell[data-menu-id="SYSTEM"]'), 'data'); } });
   const dock = createSocialLinkDock({ variant: 'menu', role: 'menuitem' });

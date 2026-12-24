@@ -64,7 +64,7 @@ test("the config stays offline until a Supabase URL and a browser-safe key are b
   // (no Apple until the game earns its fee), the game's own room server, and still no e-mail sign-in or bind gift.
   const shipped = JSON.parse(fs.readFileSync("src/data/championship/online-service.v1.json", "utf8"));
   assert.equal(shipped.accountFeaturesEnabled, true);
-  assert.deepEqual(shipped.oauthProviders, ["google", "facebook", "line", "discord"]);
+  assert.deepEqual(shipped.oauthProviders, ["google", "line", "discord"]);
   assert.equal(shipped.arenaServerUrl, "https://live.cyberpartnergame.com");
   assert.equal(shipped.emailSignIn, false);
   assert.equal(shipped.bindRewardEnabled, false);
@@ -72,7 +72,10 @@ test("the config stays offline until a Supabase URL and a browser-safe key are b
   const resolvedShipped = resolveOnlineServiceConfig({ file: shipped, runtime: null });
   assert.equal(resolvedShipped.configured, true);
   assert.equal(resolvedShipped.accountFeaturesEnabled, true);
-  assert.deepEqual([...resolvedShipped.oauthProviders], ["google", "facebook", "line", "discord"]);
+  assert.deepEqual([...resolvedShipped.oauthProviders], ["google", "line", "discord"]);
+  assert.deepEqual([...resolvedShipped.oauthProvidersClosed], ["facebook"], "its key stays and says that it is not open yet");
+  assert.deepEqual([...resolveOnlineServiceConfig({ file: shipped, runtime: { oauthProviders: ["google", "facebook"] } }).oauthProvidersClosed], [], "a page with its own login list brings its own closed list");
+  assert.deepEqual([...resolveOnlineServiceConfig({ file: { ...shipped, oauthProviders: ["google", "facebook"] }, runtime: null }).oauthProvidersClosed], [], "an open login is never closed");
   assert.equal(resolvedShipped.arenaServer, "https://live.cyberpartnergame.com");
   assert.equal(resolvedShipped.emailSignIn, false);
   assert.equal(resolvedShipped.bindReward, false);
@@ -83,7 +86,7 @@ test("the config stays offline until a Supabase URL and a browser-safe key are b
   // The one switch still closes everything: the same file with it off resolves to no account features at all.
   const switchedOff = resolveOnlineServiceConfig({ file: { ...shipped, accountFeaturesEnabled: false }, runtime: null });
   assert.equal(switchedOff.configured, false);
-  assert.deepEqual([...switchedOff.oauthProviders], []);
+  assert.deepEqual([...switchedOff.oauthProviders, ...switchedOff.oauthProvidersClosed], []);
   assert.equal(switchedOff.url, "");
 });
 
