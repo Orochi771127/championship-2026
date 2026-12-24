@@ -214,4 +214,7 @@ test('online 3v3 result on a phone held sideways: the faces take only their own 
   const faces = row.match(/\.da-panel--online \.da-rc-rival \.da-room__faces \{([^}]*)\}/)?.[1] ?? '';
   assert.match(faces, /flex:none/);
   assert.match(faces, /width:auto/);
+  // A longer name ends in dots inside the box; it does not push the keys off the panel.
+  const box = row.match(/\.da-panel--online \.da-rc-rival \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(box, /min-width:0/);
 });
