@@ -60385,7 +60385,7 @@
       },
       {
         "path": "src/championship/app/battleRuntime.js",
-        "sha256": "6fadb602297cebd824073ec429ff98c92d25ffa54f8154213cc7e4722f128bac"
+        "sha256": "3d672edd37300d0b890c813705f1db87d8a28ec634d37f48b0f6705de35b4f9f"
       },
       {
         "path": "src/championship/app/battleSkillHand.js",
@@ -60429,7 +60429,7 @@
       },
       {
         "path": "src/championship/app/championshipStandaloneApp.js",
-        "sha256": "47402384733ac49de391b428c6785f3921a1d4466c5d90a9dc83df82c161c9ad"
+        "sha256": "67bfa2ee1f87798c95b2c819684828bd4b45ce53e0ada6d79be5d4a262e39b58"
       },
       {
         "path": "src/championship/app/championshipStandaloneMessages.js",
@@ -60797,7 +60797,7 @@
       },
       {
         "path": "src/championship/app/styles.css",
-        "sha256": "a2f0f43eb9c5d647da99f521ccab107fe2b9f9e78245aba543cc300cf71ed815"
+        "sha256": "4ed3c87457d79144b8bad0ab6bf1dcf7df3c22415ee4ddc047edea2c56d82c0e"
       },
       {
         "path": "src/championship/app/tamerInfoScreen.js",
@@ -60805,7 +60805,7 @@
       },
       {
         "path": "src/championship/app/tamerTalentPanel.js",
-        "sha256": "e99a8acfc9672758caddb5e7d497386e1736a4a295f13a14aa0dfcd98b624e53"
+        "sha256": "7d392b997d8396bad7dd6da92adae99f291a8306777816ca11c319b2581184a1"
       },
       {
         "path": "src/championship/app/titleParade.js",
@@ -61193,11 +61193,11 @@
       },
       {
         "path": "src/championship/battle/battleSession.js",
-        "sha256": "cde0311a357eae85b1eb24f35076097a8c5cba3e12570cf6ba3f75f03189bea7"
+        "sha256": "486d2969f426eceeaae7806ccd624cc2f52e2da813a5b58d0f2897bc20b8f112"
       },
       {
         "path": "src/championship/battle/battleSkillCards.js",
-        "sha256": "c129deeee31e31ede5f4f2da48c1d2a707d13e91e2067d4a0a73081044213f80"
+        "sha256": "e54404686937c32a893b6cf000e5acd992c000fd3e2e129f440efb23c944a793"
       },
       {
         "path": "src/championship/battle/battleSoundEvents.js",
@@ -61433,11 +61433,11 @@
       },
       {
         "path": "src/championship/contracts/productTamerSkillCards.js",
-        "sha256": "88f6acbb2b8f14ded008a8b22687a03359519cf54f8e3cf1f3d340e7217fe043"
+        "sha256": "46d7ba37e9df629ff6a48435cd96cef66ec97f5ca9977f1294e8ef41226aeee7"
       },
       {
         "path": "src/championship/contracts/productTamerTalents.js",
-        "sha256": "77ad21de430fd6da7f3d5bc2b06bb8330f6212333cbede7780f244ff04016b36"
+        "sha256": "31d78bd3959646a68ec28b7d9cc6e4d256352aaebfb3f6bd64886c69e666a364"
       },
       {
         "path": "src/championship/contracts/productWaveRun.js",
@@ -63189,7 +63189,7 @@
       },
       {
         "path": "src/championship/raising/ranchPartnerLife.js",
-        "sha256": "b6d871995cde52866500e9f6ae0ea18c7d9d1e7ee6f6ca6b4586e61b55cfe6e2"
+        "sha256": "a9ea126fafd95541e1148a3331e7dd6ee4c1a06426b59f044c4bb846e157d169"
       },
       {
         "path": "src/championship/raising/realtimeAwayTime.js",
@@ -63381,7 +63381,7 @@
       },
       {
         "path": "src/championship/text/skillCardText.js",
-        "sha256": "38bff3216815d1f5e294b2465f60c72b26028cf8d8e49520388d6629c73e419c"
+        "sha256": "997507513372ec7865c2bb0332efff513c9acbbadcb3c26f89df8c83d9f490ae"
       },
       {
         "path": "src/championship/text/socialText.js",
@@ -63405,7 +63405,7 @@
       },
       {
         "path": "src/championship/text/tamerTalentText.js",
-        "sha256": "d69f5f7e1de80f7e535d1f042c3729aa108b2f2262ea942dad142fbee5ba0223"
+        "sha256": "4d401d72887970d87dbf9c4c14243372948f272ef920c7b0fda865c2345b309e"
       },
       {
         "path": "src/championship/text/taxonomyText.js",
@@ -63857,7 +63857,7 @@
       },
       {
         "path": "src/championship/worldMap/worldItems.js",
-        "sha256": "72e7001f65564b723dfed3f469f030fad574534f2e4a344241d58e2032cf6761"
+        "sha256": "8d92bb5980624a6453e68e91783a9efe7532a51b11e60f1ee88ac8bf5f30af34"
       },
       {
         "path": "src/championship/worldMap/worldRandom.js",
