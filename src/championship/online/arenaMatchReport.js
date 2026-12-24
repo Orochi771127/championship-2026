@@ -12,7 +12,7 @@ const partners = ids => (Array.isArray(ids) ? ids : []).filter(id => typeof id =
 /**
  * What log_arena_match takes, or null when there is nothing to tell. `result` is the room's: { winner: me | peer | draw,
  * reason }. `began`: the room said "go". A friend who leaves while the match still loads has lost no fight, so that is
- * not written down; a match that could not be loaded is, under its own reason.
+ * not written down. LOAD is, with 0 seconds: the room waited too long for a side to load (a load that breaks off is a LEFT).
  */
 export function arenaMatchReport({ code, seed, match, seat, began = false, result, seconds = 0, team = [], rivalTeam = [], build = "" } = {}) {
   const outcome = OUTCOMES[result?.winner];
