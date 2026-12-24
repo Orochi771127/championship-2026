@@ -35,7 +35,8 @@ jobs:
       - name: Put the page at every address players may have saved
         run: |
           mkdir site
-          for name in index championship privacy 404; do cp github-moved/index.html "site/$name.html"; done
+          for name in index championship 404; do cp github-moved/index.html "site/$name.html"; done
+          cp github-moved/privacy.html site/privacy.html
           cp assets/production/web-app/icon-192.png site/icon-192.png
       - name: Configure Pages
         uses: actions/configure-pages@v5

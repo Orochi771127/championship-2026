@@ -72,9 +72,10 @@ test('assert-public-payload keeps the playtest check and adds the release gate b
 test('the old GitHub address shows only the page that leads to the official site', () => {
   const yml = fs.readFileSync('.github/workflows/github-pages.yml', 'utf8');
   assert.doesNotMatch(yml, /npm |build:playtest|build-github-pages|dist\//, 'the game is not published there any more');
-  assert.match(yml, /for name in index championship privacy 404; do cp github-moved\/index\.html/);
+  assert.match(yml, /for name in index championship 404; do cp github-moved\/index\.html/);
   const page = fs.readFileSync('github-moved/index.html', 'utf8');
   assert.match(page, /<a id="go" href="https:\/\/cyberpartnergame\.com\/"/);
+  assert.match(fs.readFileSync('github-moved/privacy.html', 'utf8'), /url=https:\/\/cyberpartnergame\.com\/privacy\.html/);
   assert.doesNotMatch(page, /localStorage|indexedDB|fetch\(|<script src/, 'the page touches no save and sends nothing');
   const text = new Function(`${page.match(/var TEXT = \{[\s\S]*?\n  \};/)[0]} return TEXT;`)();
   assert.deepEqual(Object.keys(text), ['zh-Hans', 'en', 'ja', 'th', 'vi']);
