@@ -9,6 +9,9 @@
     "line",
     "discord"
   ],
+  "oauthProvidersClosed": [
+    "facebook"
+  ],
   "emailSignIn": false,
   "bindRewardEnabled": false,
   "roomCodeLength": 4,
@@ -22,5 +25,5 @@
       "email": ""
     }
   },
-  "note": "supabaseUrl and supabaseAnonKey are public values (publishable key only; never sb_secret_ or service_role). accountFeaturesEnabled is true since the official site opened (Owner 2026-12-18): accounts, cloud saves, tamer code, friends and room battles are on; false closes them all and leaves only anonymous telemetry and playtest feedback. oauthProviders lists the logins shown to players: only those open to the public. Facebook is on in Supabase Auth but stays out until Meta has verified the business (2026-12-24). emailSignIn needs an own mail sender in Supabase. bindRewardEnabled pays the first-bind gift. arenaServerUrl is the room server of online 3v3 (server/arena-room); empty hides its key. See docs/PLAYTEST_OPS_SETUP_ZH_TW.md and docs/SOCIAL_AND_MULTIPLAYER_SETUP_ZH_TW.md. payments (Owner 2026-12-21): the founder box (NT$199) and the full-land pack (NT$599) through ECPay; it opens only when enabled is true and the seller's name, address and email are filled (消保法 §18), and the checkout function must run the same environment."
+  "note": "supabaseUrl and supabaseAnonKey are public values (publishable key only; never sb_secret_ or service_role). accountFeaturesEnabled is true since the official site opened (Owner 2026-12-18): accounts, cloud saves, tamer code, friends and room battles are on; false closes them all and leaves only anonymous telemetry and playtest feedback. oauthProviders lists the logins shown to players: only those open to the public. oauthProvidersClosed lists logins whose key stays but says it is not open yet: Facebook, until Meta has opened the app to the public (Owner 2026-12-24). emailSignIn needs an own mail sender in Supabase. bindRewardEnabled pays the first-bind gift. arenaServerUrl is the room server of online 3v3 (server/arena-room); empty hides its key. See docs/PLAYTEST_OPS_SETUP_ZH_TW.md and docs/SOCIAL_AND_MULTIPLAYER_SETUP_ZH_TW.md. payments (Owner 2026-12-21): the founder box (NT$199) and the full-land pack (NT$599) through ECPay; it opens only when enabled is true and the seller's name, address and email are filled (消保法 §18), and the checkout function must run the same environment."
 }

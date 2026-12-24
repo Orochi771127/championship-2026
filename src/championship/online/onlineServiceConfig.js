@@ -94,6 +94,9 @@ export function resolveOnlineServiceConfig({ file = fileConfig, runtime = global
     ? [...new Set([...(source.googleSignIn === true ? ["google"] : []), ...(Array.isArray(source.oauthProviders) ? source.oauthProviders : [])])]
       .filter(provider => ONLINE_OAUTH_PROVIDERS.includes(provider))
     : [];
+  // Owner 2026-12-24: a login whose provider has not opened the game's app to the public keeps its key, marked not open. The list belongs to the login list beside it.
+  const closedList = Array.isArray(runtime?.oauthProviders) ? runtime.oauthProvidersClosed : source.oauthProvidersClosed;
+  const oauthProvidersClosed = accountConfigured && Array.isArray(closedList) ? ONLINE_OAUTH_PROVIDERS.filter(provider => closedList.includes(provider) && !oauthProviders.includes(provider)) : [];
   return Object.freeze({
     schemaVersion: ONLINE_CONFIG_SCHEMA_VERSION,
     accountFeaturesEnabled,
@@ -111,6 +114,7 @@ export function resolveOnlineServiceConfig({ file = fileConfig, runtime = global
     rehearsal: !accountConfigured && runtime?.rehearsal === true,
     googleSignIn: oauthProviders.includes("google"),
     oauthProviders: Object.freeze(oauthProviders),
+    oauthProvidersClosed: Object.freeze(oauthProvidersClosed),
     roomCodeLength,
     arenaServer: arenaServerOf(source.arenaServerUrl),
     payments: paymentsOf(source.payments, accountConfigured),

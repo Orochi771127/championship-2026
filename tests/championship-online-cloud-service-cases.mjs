@@ -73,6 +73,9 @@ test("the config stays offline until a Supabase URL and a browser-safe key are b
   assert.equal(resolvedShipped.configured, true);
   assert.equal(resolvedShipped.accountFeaturesEnabled, true);
   assert.deepEqual([...resolvedShipped.oauthProviders], ["google", "line", "discord"]);
+  assert.deepEqual([...resolvedShipped.oauthProvidersClosed], ["facebook"], "its key stays and says that it is not open yet");
+  assert.deepEqual([...resolveOnlineServiceConfig({ file: shipped, runtime: { oauthProviders: ["google", "facebook"] } }).oauthProvidersClosed], [], "a page with its own login list brings its own closed list");
+  assert.deepEqual([...resolveOnlineServiceConfig({ file: { ...shipped, oauthProviders: ["google", "facebook"] }, runtime: null }).oauthProvidersClosed], [], "an open login is never closed");
   assert.equal(resolvedShipped.arenaServer, "https://live.cyberpartnergame.com");
   assert.equal(resolvedShipped.emailSignIn, false);
   assert.equal(resolvedShipped.bindReward, false);
@@ -83,7 +86,7 @@ test("the config stays offline until a Supabase URL and a browser-safe key are b
   // The one switch still closes everything: the same file with it off resolves to no account features at all.
   const switchedOff = resolveOnlineServiceConfig({ file: { ...shipped, accountFeaturesEnabled: false }, runtime: null });
   assert.equal(switchedOff.configured, false);
-  assert.deepEqual([...switchedOff.oauthProviders], []);
+  assert.deepEqual([...switchedOff.oauthProviders, ...switchedOff.oauthProvidersClosed], []);
   assert.equal(switchedOff.url, "");
 });
 

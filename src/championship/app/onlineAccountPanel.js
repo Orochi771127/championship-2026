@@ -76,23 +76,26 @@ function makeHelpers(doc) {
 
 /** The logins of the account this device waits for, when its session ended; empty when any login may be pressed. */
 const awaitedProviders = (identity, account) => (identity == null || identity.error === "SIGNED_OUT") && account?.linked === true && Array.isArray(account.providers) ? account.providers : [];
-function paintProviderKeys(keys, identity, { simulated, oauthProviders, compact = false, awaited = [] }) {
+/** A login the game names but that is not open to players yet: "Facebook 未開放". */
+const closedProviderLabel = provider => `${providerName(provider)} ${onlineText("providerClosed")}`;
+function paintProviderKeys(keys, identity, { simulated, oauthProviders, closedProviders = [], compact = false, awaited = [] }) {
   for (const key of keys) {
     const provider = key.dataset.provider, linked = Boolean(identity?.providers?.includes(provider));
-    const full = onlineText(linked ? "providerLinkedKey" : "bindProviderKey", { provider: providerName(provider) });
-    // With a cloud, a login that is not switched on has no key at all.
+    const closed = !simulated && !linked && closedProviders.includes(provider);
+    const full = closed ? closedProviderLabel(provider) : onlineText(linked ? "providerLinkedKey" : "bindProviderKey", { provider: providerName(provider) });
+    // With a cloud, a login that is not switched on has no key at all, unless the game says that it is not open yet.
     // A device whose session ended shows the logins of its own account only: another one would be another account.
-    key.hidden = (!simulated && !linked && !oauthProviders.includes(provider)) || (awaited.length > 0 && !awaited.includes(provider));
+    key.hidden = (!simulated && !linked && !closed && !oauthProviders.includes(provider)) || (awaited.length > 0 && !awaited.includes(provider));
     key.dataset.linked = String(linked); key.setAttribute("aria-pressed", String(linked));
     key.dataset.state = linked ? "linked" : simulated || oauthProviders.includes(provider) ? "ready" : "off";
     // The menu strip is narrow: the provider's name on the key, the full sentence for assistive tech.
-    key.querySelector(".cm-passport__provider-label").textContent = compact ? `${providerName(provider)}` : full;
+    key.querySelector(".cm-passport__provider-label").textContent = compact ? (closed ? onlineText("providerClosed") : providerName(provider)) : full;
     key.setAttribute("aria-label", full);
   }
 }
 
 export function createOnlineAccountPanel({ service, doc = globalThis.document, getSaveText = () => null, restoreSave = async () => ({ ok: false, reason: "RESTORE_UNAVAILABLE" }),
-  confirm = null, googleSignIn = false, oauthProviders = [], standalone = false, onProviderBound = null, chooseSaveSide = null, downloadBackup = null,
+  confirm = null, googleSignIn = false, oauthProviders = [], closedProviders = [], standalone = false, onProviderBound = null, chooseSaveSide = null, downloadBackup = null,
   fallbackCode = null, emailSignIn = true, available = true, clipboard = globalThis.navigator?.clipboard ?? null } = {}) {
   if (!service) throw new TypeError("ONLINE_SERVICE_REQUIRED");
   const providersOn = [...new Set([...(googleSignIn ? ["google"] : []), ...oauthProviders])];
@@ -153,7 +156,7 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
     sync.hidden = !available; localNote.hidden = state.configured;
     sync.textContent = onlineText(SYNC_KEY[state.syncState] ?? "syncLocalOnly"); sync.dataset.state = state.syncState;
     sync.title = state.lastSync ? onlineText("lastBackup", { at: formatDateTime(state.lastSync.at), rev: state.lastSync.serverRevision }) : onlineText("neverBackedUp");
-    paintProviderKeys(providerKeys, identity, { simulated, oauthProviders: providersOn, awaited: awaitedProviders(identity, service.state.account) });
+    paintProviderKeys(providerKeys, identity, { simulated, oauthProviders: providersOn, closedProviders, awaited: awaitedProviders(identity, service.state.account) });
     bindEmail.hidden = !guest || !(simulated || emailSignIn); signIn.hidden = !(simulated || emailSignIn); signOut.hidden = guest || simulated;
     for (const b of root.querySelectorAll("button")) if (b !== copy) b.disabled = busy;
   }
@@ -292,14 +295,17 @@ export function createOnlineAccountPanel({ service, doc = globalThis.document, g
 /**
  * The title's sign-in keys: one row under the game keys, every login the same size (Owner 2026-12-17).
  * The word Google wears its own colours, letter by letter, so every key also has one plain name.
+ * A login that is not open yet (`closed`) keeps its place, says so and cannot be pressed (Owner 2026-12-24).
  */
-export function createTitleSignInKeys({ providers = [], onProvider, onTransfer = null, doc = globalThis.document } = {}) {
-  const shown = PASSPORT_PROVIDERS.filter(provider => providers.includes(provider.id));
-  if (!shown.length) return null;
+export function createTitleSignInKeys({ providers = [], closed = [], onProvider, onTransfer = null, doc = globalThis.document } = {}) {
+  if (!PASSPORT_PROVIDERS.some(provider => providers.includes(provider.id))) return null;
+  const notOpen = id => closed.includes(id) && !providers.includes(id);
+  const shown = PASSPORT_PROVIDERS.filter(provider => providers.includes(provider.id) || notOpen(provider.id));
   const element = doc.createElement("div"); element.id = "cm-title-account"; element.className = "cm-title__accounts";
   const keys = shown.map(provider => {
     const key = doc.createElement("button"); key.type = "button"; key.className = "cm-title__account"; key.dataset.provider = provider.id;
-    key.addEventListener("click", () => onProvider?.(provider.id)); element.append(key); return key;
+    if (notOpen(provider.id)) key.disabled = true; else key.addEventListener("click", () => onProvider?.(provider.id));
+    element.append(key); return key;
   });
   // A device without a game: the other way to bring one here (a transfer code, a backup file) stands beside the login.
   const transfer = onTransfer ? doc.createElement("button") : null;
@@ -308,21 +314,22 @@ export function createTitleSignInKeys({ providers = [], onProvider, onTransfer =
     if (transfer) transfer.textContent = onlineText("redeemCode");
     shown.forEach((provider, index) => {
       const name = providerName(provider.id), key = keys[index], label = doc.createElement("span");
-      key.setAttribute("aria-label", onlineText("titleSignIn", { provider: name }));
-      if (provider.id === "google") { label.className = "cm-title__google"; for (const letter of name) { const part = doc.createElement("span"); part.textContent = letter; label.append(part); } }
+      key.setAttribute("aria-label", notOpen(provider.id) ? closedProviderLabel(provider.id) : onlineText("titleSignIn", { provider: name }));
+      if (notOpen(provider.id)) label.textContent = onlineText("providerClosed");
+      else if (provider.id === "google") { label.className = "cm-title__google"; for (const letter of name) { const part = doc.createElement("span"); part.textContent = letter; label.append(part); } }
       else label.textContent = name;
       key.replaceChildren(providerGlyph(doc, provider), label);
     });
   }
   paint();
-  return Object.freeze({ element, paint, setDisabled(value) { for (const key of keys) key.disabled = value; }, setHidden(value) { element.hidden = value; }, offerTransfer(value) { if (transfer) transfer.hidden = !value; }, showProviders(value) { for (const key of keys) key.hidden = !value; } });
+  return Object.freeze({ element, paint, setDisabled(value) { for (const key of keys) key.disabled = value || notOpen(key.dataset.provider); }, setHidden(value) { element.hidden = value; }, offerTransfer(value) { if (transfer) transfer.hidden = !value; }, showProviders(value) { for (const key of keys) key.hidden = !value; } });
 }
 
 /**
  * The ranch System menu's compact passport: pass kind, code and the three
  * provider keys; "more" opens the full panel.
  */
-export function createPassportStrip({ service, doc = globalThis.document, onProvider = null, onMore = null, oauthProviders = [], role = null, fallbackCode = null, available = true } = {}) {
+export function createPassportStrip({ service, doc = globalThis.document, onProvider = null, onMore = null, oauthProviders = [], closedProviders = [], role = null, fallbackCode = null, available = true } = {}) {
   const { el, providerKey } = makeHelpers(doc);
   const root = el("section", "cm-passport-strip"); root.dataset.passportStrip = "true";
   const top = el("div", "cm-passport-strip__top");
@@ -339,7 +346,7 @@ export function createPassportStrip({ service, doc = globalThis.document, onProv
     const identity = state.identity, guest = identity ? identity.isAnonymous !== false : state.account?.linked !== true;
     badge.textContent = guest ? onlineText("guestPass") : onlineText("linkedAccount"); badge.dataset.kind = guest ? "guest" : "linked";
     code.textContent = formatTamerCode(identity?.tamerCode ?? state.account?.tamerCode ?? fallbackCode?.() ?? null) ?? onlineText("unknown"); root.dataset.passport = guest ? "guest" : "linked";
-    paintProviderKeys(keys, identity, { simulated: !state.configured, oauthProviders, compact: true, awaited: awaitedProviders(identity, state.account) });
+    paintProviderKeys(keys, identity, { simulated: !state.configured, oauthProviders, closedProviders, compact: true, awaited: awaitedProviders(identity, state.account) });
   };
   for (const key of keys) key.addEventListener("click", () => { onProvider?.(key.dataset.provider, key); });
   more.addEventListener("click", () => { onMore?.(more); });

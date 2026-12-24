@@ -61244,7 +61244,7 @@
       },
       {
         "path": "src/championship/app/main.js",
-        "sha256": "3a5a222482a150b8baf188fda272c443ec7d29d747846b3e0c82e3846ced06ad"
+        "sha256": "2a58ab25029793760fc13c6940b574c2df6c7bda9fce86a3bb82e7df73769c89"
       },
       {
         "path": "src/championship/app/medalCollection.css",
@@ -61288,7 +61288,7 @@
       },
       {
         "path": "src/championship/app/onlineAccountPanel.js",
-        "sha256": "47140d0fd44faaec2c04bc7f488465ceccbd6ef2defdc25b054ad401c7fa02e2"
+        "sha256": "bfd466d98a4672fc834caa75ef73bc07301fc1b779fba5d45ef6f77d0d187293"
       },
       {
         "path": "src/championship/app/onlineBattleLobby.js",
@@ -62564,7 +62564,7 @@
       },
       {
         "path": "src/championship/online/onlineServiceConfig.js",
-        "sha256": "1c895b4daa0b3b7abb801494173c2505e9ed19b6ecd2a49570cd351ee1676cf1"
+        "sha256": "58fcdbe7e6239c29f104fe497961619206274c46eb2b8f50a900347d67ec7b7e"
       },
       {
         "path": "src/championship/online/arenaMatchSync.js",
@@ -63984,7 +63984,7 @@
       },
       {
         "path": "src/championship/text/onlineText.js",
-        "sha256": "bf73dc08122581e44088b2efddf0be5d227c7b802224ee07efafcf40f429e7b8"
+        "sha256": "a8328802147df86a251986adf3ed16f93a6a556742c32d54595718e68237dc09"
       },
       {
         "path": "src/championship/text/openEvolutionText.js",
@@ -64368,7 +64368,7 @@
       },
       {
         "path": "src/data/championship/online-service.v1.json",
-        "sha256": "53c78b337d89357764dc8cb845d3b534d319bb515353d2ccb1168f533d89d52b"
+        "sha256": "335a77e3bdd1c5b2b117939f081effa35494cabe82f4ee651e95205e0bc35281"
       },
       {
         "path": "src/data/championship/product-arena-move-names.v1.json",
