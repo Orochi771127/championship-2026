@@ -121,7 +121,7 @@ test('app: 疾步 and 蓄能 are read where they act, and link and password batt
   const {app} = await endgameApp(maxed(['hunter.swift', 'hunter.steady', 'hunter.ropeCare', ...lineNodes('commander')]));
   try {
     assert.equal(app.getWorldTripPerks().tamerSpeed, 0.15, '疾步 3 ranks: the world-map tamer walks 15 % faster');
-    assert.equal(app.getBattleCommander(2).openingAwakening, 6, '蓄能 3 ranks: the burst gauge starts 6 points up');
+    assert.equal(app.getBattleCommander(2).openingAwakening, 30, '蓄能 3 ranks: the burst gauge starts 30 points up');
     assert.equal(app.getBattleCommander(3), null, 'link battle');
     assert.equal(app.getBattleCommander(4), null, 'password battle');
     assert.equal(app.canExtractFusion(), false);

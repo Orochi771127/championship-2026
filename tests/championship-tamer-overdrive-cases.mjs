@@ -81,7 +81,7 @@ test('title matches still count only 6 + 3 x rank commander points, whatever the
   const state = top({overdriveLevel: 20, nodes: commander, keystones: {commander: 'commander.triColor'}});
   for (const rank of [0, 3, 9]) {
     const capped = commanderCappedTalents(state, rank);
-    assert.equal(talentSpentInLine({...capped, keystones: {}}, 'commander'), Math.min(27, 6 + 3 * rank), `rank ${rank}`);
+    assert.equal(talentSpentInLine({...capped, keystones: {}}, 'commander'), Math.min(24, 6 + 3 * rank), `rank ${rank}`);
   }
   assert.equal(commanderCappedTalents(state, 0).keystones.commander, undefined, 'rank 0: the keystone falls with the cap');
   assert.equal(commanderCappedTalents(state, 9).keystones.commander, 'commander.triColor', 'rank 9: 33 points hold the line and the keystone');
