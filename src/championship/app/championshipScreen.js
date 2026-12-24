@@ -274,7 +274,9 @@ export function createChampionshipView({ root, source }) {
   /** The prize has landed (and is saved): coins, the sum counting up, the tickets. */
   function renderPrize(settled) {
     const panel = element("div", "cm-championship-run"); panel.dataset.phase = "PAID";
-    panel.append(podium({ kind: "PAID", title: uiText("獎金入袋！"), amount: settled.bitsGained ?? settled.prize + (settled.talentBits ?? 0), tickets: settled.gachaTickets ?? 0 }));
+    const landed = settled.bitsGained ?? settled.prize + (settled.talentBits ?? 0);
+    panel.append(podium({ kind: "PAID", title: uiText("獎金入袋！"), amount: landed, tickets: settled.gachaTickets ?? 0,
+      line: landed < settled.prize ? uiText("持有金額已達上限") : null }));
     const done = element("button", "cm-championship-action cm-championship-action--primary", uiText("確定"));
     done.type = "button";
     done.addEventListener("click", () => { prize = null; render(); });
