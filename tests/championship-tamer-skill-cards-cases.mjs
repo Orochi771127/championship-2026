@@ -52,6 +52,10 @@ test('the hand: three in Free and Practice, by title rank in titles and tourname
   assert.equal(new Set(hand).size, 3);
   assert.deepEqual(drawSkillHand(['basic.cheer', 'basic.cheer', 'nope'], 3, () => 0), ['basic.cheer'], 'no duplicates, no unknown cards');
   assert.deepEqual(drawSkillHand([], 3), []);
+  // the burst gauge card is dealt only where a partner can awaken; the hand stays full with another card
+  const few = ['basic.cheer', 'commander.awaken', 'commander.link', 'basic.cover'];
+  assert.deepEqual([...drawSkillHand(few, 3, () => 0, {canBurst: false})].sort(), ['basic.cheer', 'basic.cover', 'commander.link']);
+  assert.ok(drawSkillHand(few, 3, () => 0, {canBurst: true}).includes('commander.awaken'));
   // pacing: nothing for 3 s, then one card, one more every 6 s (a free battle can end in 13 s)
   assert.deepEqual([SKILL_CARD_FIRST_FRAMES, SKILL_CARD_STEP_FRAMES], [180, 360]);
   assert.deepEqual([0, 179, 180, 539, 540, 899, 900, 99999].map(frame => skillCardsAllowedAt(frame, 3)), [0, 0, 1, 1, 2, 2, 3, 3]);

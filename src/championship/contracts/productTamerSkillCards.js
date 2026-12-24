@@ -91,9 +91,10 @@ export function skillCardHandSize(mode, rank = 0) {
   return 0;
 }
 
-/** Draw `size` different cards from `owned` with the product random function (never the battle's own RNG). */
-export function drawSkillHand(owned, size, random = Math.random) {
-  const pool = [...new Set((owned ?? []).filter(id => BY_ID.has(id)))];
+/** Draw `size` different cards from `owned` with the product random function (never the battle's own RNG). `canBurst`: a
+ * partner in this battle can awaken; without one the burst gauge card would do nothing, so it is not dealt (Owner 2026-12-24). */
+export function drawSkillHand(owned, size, random = Math.random, {canBurst = true} = {}) {
+  const pool = [...new Set((owned ?? []).filter(id => BY_ID.has(id) && (canBurst || BY_ID.get(id).kind !== 'BURST_GAUGE')))];
   const hand = [];
   for (let n = Math.min(size, pool.length); n > 0; n -= 1) {
     const index = Math.min(pool.length - 1, Math.floor(Math.max(0, Math.min(0.999999, Number(random()) || 0)) * pool.length));
