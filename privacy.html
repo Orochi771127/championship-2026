@@ -68,7 +68,7 @@
     <tr><td>登入資料</td><td>登入服務（Google、Facebook、LINE、Discord）提供的帳號編號、名稱、頭像網址；有提供時也包含 Email（LINE 不提供）</td><td>認出是你本人</td></tr>
     <tr><td>玩家資料</td><td>馴獸師名字、9 位數代碼、稱號、主力拍檔、隊伍、最後上線時間</td><td>好友與對戰</td></tr>
     <tr><td>雲端存檔</td><td>遊戲進度、存檔時間、裝置種類</td><td>換裝置也能繼續玩</td></tr>
-    <tr><td>好友與對戰</td><td>好友名單、房號、雙方隊伍、勝負</td><td>好友與連線對戰</td></tr>
+    <tr><td>好友與對戰</td><td>好友名單、房號、雙方隊伍、勝負、對戰時間與長度</td><td>好友與連線對戰</td></tr>
     <tr><td>伺服器紀錄</td><td>IP 位址、連線時間</td><td>防止濫用、排除故障</td></tr>
   </tbody>
 </table>
@@ -95,7 +95,7 @@
 
 <h2>6. 保存多久、怎麼刪除</h2>
 <ul>
-  <li><b>帳號與雲端存檔</b>：保存到你要求刪除為止。要刪除請寄信到 <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a>，附上你的 9 位數馴獸師代碼（遊戲裡：<b>設定 → 資料與帳號</b>）。我們確認是本人後，<b>30 天內</b>刪除帳號、雲端存檔、好友和對戰紀錄。你也可以在第三方登入服務移除本遊戲的授權。</li>
+  <li><b>帳號與雲端存檔</b>：保存到你要求刪除為止。為了出錯時能救回進度，另外保留最多 2 份較早的存檔。連線對戰紀錄保存 <b>180 天</b>。要刪除請寄信到 <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a>，附上你的 9 位數馴獸師代碼（遊戲裡：<b>設定 → 資料與帳號</b>）。我們確認是本人後，<b>30 天內</b>刪除帳號、雲端存檔、好友和對戰紀錄。你也可以在第三方登入服務移除本遊戲的授權。</li>
   <li><b>裝置本機進度</b>：不會跟著雲端刪除請求一起移除；清除瀏覽器的網站資料即可刪除。</li>
   <li><b>匿名遊玩分析</b>：Supabase 原始匿名事件保存 <b>180 天</b> 後自動清除（保留去識別化彙總統計）；Google Analytics 保存 <b>14 個月</b> 後自動刪除；本機僅保留同意紀錄、匿名分析 ID 與最多 72 小時離線重試佇列。你可隨時在 <b>設定 → 資料與帳號 → 資料分析</b> 關閉分析（立即停止傳送並清除本機分析 ID 與佇列）或重設匿名 ID，或來信附上分析 ID 前 8 碼申請刪除。</li>
 </ul>
@@ -140,7 +140,7 @@
     <tr><td>登录信息</td><td>登录服务（Google、Facebook、LINE、Discord）提供的账号编号、名称、头像网址；有提供时也包含 Email（LINE 不提供）</td><td>认出是你本人</td></tr>
     <tr><td>玩家资料</td><td>驯兽师名字、9 位数代码、称号、主力拍档、队伍、最后上线时间</td><td>好友与对战</td></tr>
     <tr><td>云端存档</td><td>游戏进度、存档时间、设备种类</td><td>换设备也能继续玩</td></tr>
-    <tr><td>好友与对战</td><td>好友列表、房号、双方队伍、胜负</td><td>好友与联机对战</td></tr>
+    <tr><td>好友与对战</td><td>好友列表、房号、双方队伍、胜负、对战时间与长度</td><td>好友与联机对战</td></tr>
     <tr><td>服务器记录</td><td>IP 地址、连接时间</td><td>防止滥用、排除故障</td></tr>
   </tbody>
 </table>
@@ -167,7 +167,7 @@
 
 <h2>6. 保存多久、怎么删除</h2>
 <ul>
-  <li><b>账号与云端存档</b>：保存到你要求删除为止。要删除请发邮件到 <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a>，附上你的 9 位数驯兽师代码（游戏里：<b>设置 → 数据与账号</b>）。我们确认是本人后，<b>30 天内</b>删除账号、云端存档、好友和对战记录。你也可以在第三方登录服务移除本游戏的授权。</li>
+  <li><b>账号与云端存档</b>：保存到你要求删除为止。为了出错时能救回进度，另外保留最多 2 份较早的存档。联机对战记录保存 <b>180 天</b>。要删除请发邮件到 <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a>，附上你的 9 位数驯兽师代码（游戏里：<b>设置 → 数据与账号</b>）。我们确认是本人后，<b>30 天内</b>删除账号、云端存档、好友和对战记录。你也可以在第三方登录服务移除本游戏的授权。</li>
   <li><b>设备本机进度</b>：不会跟着云端删除请求一起移除；清除浏览器的网站数据即可删除。</li>
   <li><b>匿名游玩分析</b>：Supabase 原始匿名事件保存 <b>180 天</b> 后自动清除（保留去标识化汇总统计）；Google Analytics 保存 <b>14 个月</b> 后自动删除；本机仅保留同意记录、匿名分析 ID 与最多 72 小时离线重试队列。你可随时在 <b>设置 → 数据与账号 → 数据分析</b> 关闭分析（立即停止传送并清除本机分析 ID 与队列）或重置匿名 ID，或来信附上分析 ID 前 8 码申请删除。</li>
 </ul>
@@ -212,7 +212,7 @@
     <tr><td>Sign-in data</td><td>Account ID, display name, and avatar URL from your chosen sign-in provider (Google, Facebook, LINE, Discord); email when provided (LINE does not provide email)</td><td>Recognize your account</td></tr>
     <tr><td>Player profile</td><td>Tamer name, 9-digit tamer code, title, ace partner, team, last online time</td><td>Friends and battles</td></tr>
     <tr><td>Cloud save</td><td>Game progress, save timestamp, device type</td><td>Continue playing across devices</td></tr>
-    <tr><td>Friends &amp; battles</td><td>Friend list, room code, both teams, match outcome</td><td>Friends and online room battles</td></tr>
+    <tr><td>Friends &amp; battles</td><td>Friend list, room code, both teams, match outcome, time and length</td><td>Friends and online room battles</td></tr>
     <tr><td>Server logs</td><td>IP address, connection time</td><td>Abuse prevention and troubleshooting</td></tr>
   </tbody>
 </table>
@@ -239,7 +239,7 @@
 
 <h2>6. Retention &amp; Deletion</h2>
 <ul>
-  <li><b>Account &amp; cloud saves</b>: retained until you request deletion. Email <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a> with your 9-digit tamer code (<b>Settings → Data &amp; Account</b>). After verifying ownership, we will delete your account, cloud saves, friends, and battle records <b>within 30 days</b>. You can also revoke this game's access in your sign-in provider's settings.</li>
+  <li><b>Account &amp; cloud saves</b>: retained until you request deletion. We also keep up to 2 earlier copies of your save, so that lost progress can be restored. Records of online matches are kept for <b>180 days</b>. Email <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a> with your 9-digit tamer code (<b>Settings → Data &amp; Account</b>). After verifying ownership, we will delete your account, cloud saves, friends, and battle records <b>within 30 days</b>. You can also revoke this game's access in your sign-in provider's settings.</li>
   <li><b>Local device save</b>: not removed by a cloud deletion request; clear your browser's site data to remove it locally.</li>
   <li><b>Anonymous analytics</b>: raw Supabase telemetry events are purged after <b>180 days</b> (de-identified aggregates may remain); GA4 retains data for <b>14 months</b>; the local retry queue expires after 72 hours. Turn off analytics or reset your anonymous ID anytime in <b>Settings → Data &amp; Account → Play analytics</b>, or email the first 8 characters of your Analytics ID to request deletion.</li>
 </ul>
@@ -278,7 +278,7 @@
     <tr><td>ログイン情報</td><td>連携サービス（Google、Facebook、LINE、Discord）から提供されるアカウントID、表示名、アイコンURL、および提供される場合のメールアドレス（LINEは非提供）</td><td>本人確認</td></tr>
     <tr><td>プレイヤー情報</td><td>テイマー名、9桁のコード、称号、エースパートナー、チーム、最終オンライン日時</td><td>フレンド・対戦</td></tr>
     <tr><td>クラウドセーブ</td><td>ゲーム進行状況、保存日時、端末種別</td><td>複数端末での引き継ぎ</td></tr>
-    <tr><td>フレンド・対戦</td><td>フレンド一覧、ルーム番号、双方のチーム、勝敗</td><td>フレンド・オンライン対戦</td></tr>
+    <tr><td>フレンド・対戦</td><td>フレンド一覧、ルーム番号、双方のチーム、勝敗、対戦日時と長さ</td><td>フレンド・オンライン対戦</td></tr>
     <tr><td>サーバーログ</td><td>IPアドレス、接続日時</td><td>不正防止・障害対応</td></tr>
   </tbody>
 </table>
@@ -304,7 +304,7 @@
 
 <h2>6. 保存期間と削除方法</h2>
 <ul>
-  <li><b>アカウント・クラウドセーブ</b>：削除請求があるまで保存します。削除を希望する場合は、<a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a> へ 9桁のテイマーコード（<b>設定 → データとアカウント</b>）を添えてご連絡ください。本人確認後、<b>30日以内</b>にアカウント、クラウドセーブ、フレンド、対戦記録を削除します。端末内のセーブはブラウザのサイトデータ削除で消去でき、外部サービス側で連携解除も可能です。</li>
+  <li><b>アカウント・クラウドセーブ</b>：削除請求があるまで保存します。進行状況を復元できるよう、以前のセーブも最大2件まで保存します。オンライン対戦の記録は<b>180日間</b>保存します。削除を希望する場合は、<a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a> へ 9桁のテイマーコード（<b>設定 → データとアカウント</b>）を添えてご連絡ください。本人確認後、<b>30日以内</b>にアカウント、クラウドセーブ、フレンド、対戦記録を削除します。端末内のセーブはブラウザのサイトデータ削除で消去でき、外部サービス側で連携解除も可能です。</li>
   <li><b>匿名プレイ分析</b>：Supabase の生イベントは <b>180日</b>、GA4 は <b>14か月</b> で自動削除されます。設定からいつでも停止・匿名IDリセットができ、先頭8桁を添えてメールで削除請求できます。</li>
 </ul>
 
@@ -339,7 +339,7 @@
     <tr><td>ข้อมูลเข้าสู่ระบบ</td><td>รหัสบัญชี ชื่อ และลิงก์รูปโปรไฟล์จากผู้ให้บริการ (Google, Facebook, LINE, Discord) รวมถึงอีเมลหากมีให้ (LINE ไม่ส่งอีเมล)</td><td>ยืนยันตัวตนบัญชีของคุณ</td></tr>
     <tr><td>ข้อมูลผู้เล่น</td><td>ชื่อเทมเมอร์ รหัส 9 หลัก ฉายา คู่หูหลัก ทีม เวลาออนไลน์ล่าสุด</td><td>ระบบเพื่อนและการต่อสู้</td></tr>
     <tr><td>เซฟคลาวด์</td><td>ความคืบหน้าเกม เวลาที่บันทึก ประเภทอุปกรณ์</td><td>เล่นต่อข้ามอุปกรณ์ได้</td></tr>
-    <tr><td>เพื่อนและการต่อสู้</td><td>รายชื่อเพื่อน หมายเลขห้อง ทีมทั้งสองฝ่าย ผลการแข่ง</td><td>เพื่อนและการต่อสู้ออนไลน์</td></tr>
+    <tr><td>เพื่อนและการต่อสู้</td><td>รายชื่อเพื่อน หมายเลขห้อง ทีมทั้งสองฝ่าย ผลการแข่ง เวลาและความยาวการแข่ง</td><td>เพื่อนและการต่อสู้ออนไลน์</td></tr>
     <tr><td>บันทึกระบบ</td><td>ที่อยู่ IP เวลาเชื่อมต่อ</td><td>ป้องกันการใช้งานผิดวัตถุประสงค์และแก้ไขปัญหา</td></tr>
   </tbody>
 </table>
@@ -359,7 +359,7 @@
 
 <h2>6. ระยะเวลาเก็บและการลบข้อมูล</h2>
 <ul>
-  <li><b>บัญชีและเซฟคลาวด์</b>: เก็บจนกว่าคุณจะขอลบ โดยส่งอีเมลมาที่ <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a> พร้อมรหัสเทมเมอร์ 9 หลัก (<b>ตั้งค่า → ข้อมูลและบัญชี</b>) หลังยืนยันตัวตนแล้ว เราจะลบบัญชี เซฟคลาวด์ เพื่อน และประวัติการต่อสู้ <b>ภายใน 30 วัน</b> ส่วนเซฟในเครื่องลบได้โดยล้างข้อมูลเว็บไซต์ของเบราว์เซอร์ และยกเลิกสิทธิ์ได้ที่ผู้ให้บริการเข้าสู่ระบบ</li>
+  <li><b>บัญชีและเซฟคลาวด์</b>: เก็บจนกว่าคุณจะขอลบ เรายังเก็บเซฟก่อนหน้าไว้สูงสุด 2 ชุดเพื่อกู้คืนความคืบหน้า และเก็บบันทึกการต่อสู้ออนไลน์ <b>180 วัน</b> การขอลบทำได้โดยส่งอีเมลมาที่ <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a> พร้อมรหัสเทมเมอร์ 9 หลัก (<b>ตั้งค่า → ข้อมูลและบัญชี</b>) หลังยืนยันตัวตนแล้ว เราจะลบบัญชี เซฟคลาวด์ เพื่อน และประวัติการต่อสู้ <b>ภายใน 30 วัน</b> ส่วนเซฟในเครื่องลบได้โดยล้างข้อมูลเว็บไซต์ของเบราว์เซอร์ และยกเลิกสิทธิ์ได้ที่ผู้ให้บริการเข้าสู่ระบบ</li>
   <li><b>การวิเคราะห์แบบไม่ระบุตัวตน</b>: ข้อมูลดิบใน Supabase เก็บ <b>180 วัน</b> และ GA4 เก็บ <b>14 เดือน</b> ปิดหรือรีเซ็ตรหัสได้ทุกเมื่อในการตั้งค่า และขอลบทางอีเมลโดยระบุ 8 ตัวแรกของรหัสวิเคราะห์</li>
 </ul>
 
@@ -394,7 +394,7 @@
     <tr><td>Dữ liệu đăng nhập</td><td>Mã tài khoản, tên hiển thị, URL ảnh đại diện từ nhà cung cấp (Google, Facebook, LINE, Discord); và email nếu nhà cung cấp chia sẻ (LINE không cung cấp email)</td><td>Nhận diện tài khoản của bạn</td></tr>
     <tr><td>Hồ sơ người chơi</td><td>Tên Huấn luyện viên, mã 9 chữ số, danh hiệu, bạn đồng hành chủ lực, đội hình, lần trực tuyến gần nhất</td><td>Bạn bè và thi đấu</td></tr>
     <tr><td>Bản lưu đám mây</td><td>Tiến độ trò chơi, thời gian lưu, loại thiết bị</td><td>Tiếp tục chơi trên nhiều thiết bị</td></tr>
-    <tr><td>Bạn bè &amp; trận đấu</td><td>Danh sách bạn bè, mã phòng, đội hình hai bên, kết quả</td><td>Bạn bè và đấu phòng trực tuyến</td></tr>
+    <tr><td>Bạn bè &amp; trận đấu</td><td>Danh sách bạn bè, mã phòng, đội hình hai bên, kết quả, thời gian và độ dài trận</td><td>Bạn bè và đấu phòng trực tuyến</td></tr>
     <tr><td>Nhật ký máy chủ</td><td>Địa chỉ IP, thời gian kết nối</td><td>Chống lạm dụng và xử lý sự cố</td></tr>
   </tbody>
 </table>
@@ -414,7 +414,7 @@
 
 <h2>6. Thời hạn lưu trữ &amp; Xóa dữ liệu</h2>
 <ul>
-  <li><b>Tài khoản &amp; bản lưu đám mây</b>: lưu cho đến khi bạn yêu cầu xóa. Hãy gửi email tới <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a> kèm mã Huấn luyện viên 9 chữ số (<b>Cài đặt → Dữ liệu &amp; Tài khoản</b>). Sau khi xác minh chính chủ, chúng tôi sẽ xóa tài khoản, bản lưu đám mây, bạn bè và lịch sử trận đấu <b>trong vòng 30 ngày</b>. Bản lưu trên thiết bị có thể xóa bằng cách xóa dữ liệu trang web của trình duyệt; bạn cũng có thể thu hồi quyền truy cập tại nhà cung cấp đăng nhập.</li>
+  <li><b>Tài khoản &amp; bản lưu đám mây</b>: lưu cho đến khi bạn yêu cầu xóa. Chúng tôi cũng giữ tối đa 2 bản lưu cũ hơn để khôi phục tiến độ khi có sự cố. Lịch sử đấu trực tuyến được lưu <b>180 ngày</b>. Hãy gửi email tới <a href="mailto:nexuslink1321@gmail.com">nexuslink1321@gmail.com</a> kèm mã Huấn luyện viên 9 chữ số (<b>Cài đặt → Dữ liệu &amp; Tài khoản</b>). Sau khi xác minh chính chủ, chúng tôi sẽ xóa tài khoản, bản lưu đám mây, bạn bè và lịch sử trận đấu <b>trong vòng 30 ngày</b>. Bản lưu trên thiết bị có thể xóa bằng cách xóa dữ liệu trang web của trình duyệt; bạn cũng có thể thu hồi quyền truy cập tại nhà cung cấp đăng nhập.</li>
   <li><b>Phân tích ẩn danh</b>: sự kiện thô trên Supabase lưu tối đa <b>180 ngày</b>; GA4 lưu <b>14 tháng</b>. Bạn có thể tắt hoặc đặt lại mã ẩn danh bất kỳ lúc nào trong Cài đặt, hoặc gửi email kèm 8 ký tự đầu mã phân tích để yêu cầu xóa.</li>
 </ul>
 
