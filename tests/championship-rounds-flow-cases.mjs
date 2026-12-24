@@ -6,6 +6,7 @@ import { CHAMPIONSHIP_MODERN_SAVE_KEY } from "../src/championship/app/championsh
 import { createNativeChampionshipRun, NATIVE_CHAMPIONSHIP_CATEGORIES } from "../src/championship/battle/nativeChampionshipRounds.js";
 import { championshipUnlockProgress, createNativeTitleProgress, openChampionshipByTitles, toggleNativeChampionshipRegistration } from "../src/championship/battle/nativeTitleProgression.js";
 import { titleEventAt } from "../src/championship/battle/titleEventSchedule.js";
+import { projectWeeklyRaisingCalendar, WEEKLY_CHAMPIONSHIP } from "../src/championship/time/weeklyTitleSchedule.js";
 import { BATTLE_OUTCOME_TEAM_ZERO_AHEAD, BATTLE_OUTCOME_TEAM_ONE_AHEAD } from "../src/championship/battle/battleOutcome.js";
 
 // OVL19 0210E280: on the ordinary battle types a round is won on verdict 4.
@@ -324,6 +325,27 @@ test("the Championship can be registered every month, and says what still opens 
   const result = { rank: 2, won: [...tier(0).slice(0, 4), ...tier(1).slice(0, 6)], championship: { stage: 0, entry: 0, worldEntry: 0 }, championshipNotice: 0 };
   assert.deepEqual([openChampionshipByTitles(result).championship.stage, openChampionshipByTitles(result).championshipNotice], [1, 1]);
   const short = { ...result, won: result.won.slice(1) }; assert.equal(openChampionshipByTitles(short), short);
+});
+
+test("a save that already holds the ten titles finds the Championship open, with one letter, and the calendar leaves the World out", async () => {
+  const tier = (n) => Array.from({ length: 61 }, (_, i) => i).filter((i) => titleEventAt(i).unlockThreshold === n);
+  const load = async (badges) => {
+    const storage = memoryStorage(), seed = appFor(storage); await seed.newGame(); seed.save();
+    const save = JSON.parse(storage.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY)); save.progression.battleBadges = [...badges].sort((a, b) => a - b);
+    storage.setItem(CHAMPIONSHIP_MODERN_SAVE_KEY, JSON.stringify(save));
+    const app = appFor(storage); await app.continueGame(); return { app, storage };
+  };
+  const ten = [...tier(0).slice(0, 4), ...tier(1).slice(0, 6)];
+  assert.equal((await load(ten.slice(1))).app.getChampionshipCategories()[0].unlocked, false);
+  const { app, storage } = await load(ten);
+  assert.equal(app.getChampionshipCategories()[0].unlocked, true); assert.equal(app.getChampionshipCategories()[1].unlocked, false);
+  app.save(); const letters = () => JSON.stringify(JSON.parse(storage.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY)).progression.nativeMessages), once = letters();
+  const again = appFor(storage); await again.continueGame(); again.save();
+  assert.equal(JSON.parse(storage.getItem(CHAMPIONSHIP_MODERN_SAVE_KEY)).progression.nativeTitles.championship.stage, 1);
+  assert.equal(letters().match(/"textId":270/g)?.length, once.match(/"textId":270/g)?.length, "loading again sends no second letter");
+
+  const days = (championship) => projectWeeklyRaisingCalendar({ year: 0, season: WEEKLY_CHAMPIONSHIP.season, dayOfSeason: 0, progressCounter: 0, championship }).days[WEEKLY_CHAMPIONSHIP.dayOfSeason].registered;
+  assert.equal(days({ stage: 2, entry: 1, worldEntry: 0 }) - days({ stage: 2, entry: 0, worldEntry: 1 }), 1);
 });
 
 test("the tenth title opens the Championship, says so on that result and leaves a letter", async () => {

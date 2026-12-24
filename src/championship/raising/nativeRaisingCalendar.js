@@ -12,8 +12,7 @@ export function projectNativeRaisingCalendar({year,season,dayOfSeason,progressCo
     else if(!wonSet.has(index))days[record.field18].unwon++;
   }
   const stage=championship?.stage??0;
-  if(stage>=1&&season===2&&championship.entry)days[4].registered++;
-  // The World tournament waits for its multiplayer version, so every year counts down to its own Championship.
+  if(stage>=1&&season===2&&(championship.entry||championship.worldEntry))days[4].registered++;
   let countdown=null;
   if(stage>=1&&Number.isInteger(year)){
     // 0210B904..0210B9C4 uses signed remainder, including controlled out-of-
@@ -23,7 +22,7 @@ export function projectNativeRaisingCalendar({year,season,dayOfSeason,progressCo
     if(s<0){s+=4;if(--cycle<0)cycle+=4;}
     if(d<0){d+=8;if(--s<0){s+=4;if(--cycle<0)cycle+=4;}}
     const distance=(128-(cycle*32+s*8+d))%128;
-    countdown=distance%32||0;
+    countdown=(stage===1?(distance<32?32+distance%32:distance%32):distance)||0;
   }
   return Object.freeze({year,season,dayOfSeason,countdown,days:Object.freeze(days.map(Object.freeze))});
 }

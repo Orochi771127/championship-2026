@@ -313,7 +313,7 @@ test("RANK_UP_CEREMONY_20261216: one ceremony for every rank rise - the result p
   assert.match(main, /rank: pending\.after, from: pending\.before, rungs: RANK_UNLOCKS\.length, level: pending\.level/);
   // The battle result plays it after its card has landed and names the ranks on the card; the Journey plays it when a pour opens a rank.
   assert.match(main, /rankUp: \(\{ host \}\) => presentRankUp\(\{ host \}\),/);
-  assert.match(result, /if \(rankUp \|\| earned\.length\) ceremonyTimer = setTimeout\(present, /);
+  assert.match(result, /if \(rankUp \|\| earned\.length \|\| opened\) ceremonyTimer = setTimeout\(present, /);
   assert.match(result, /rankCeremony = ceremonies\?\.rankUp\?\.\(\{ host: root \}\) \?\? null;/);
   assert.match(result, /progression\.rankBeforeName \?\? progression\.rankBefore\} → \$\{progression\.rankAfterName \?\? progression\.rankAfter\}/);
   assert.doesNotMatch(result, /階級 \{before\}/, "never a bare rank number");

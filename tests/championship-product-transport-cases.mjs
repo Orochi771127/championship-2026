@@ -119,15 +119,16 @@ test('native link fixture bytes and wrappers remain compatible',()=>{
   assert.deepEqual(link.readChampionshipLinkInvite(golden.invite),link.readNativeLinkInvite(golden.invite));
   assert.deepEqual(link.readChampionshipLinkReply(golden.invite,golden.reply),link.readNativeLinkReply(golden.invite,golden.reply));
 });
-test('v2 host and guest agree on version, identity manifest, arena and exact full profiles',()=>{
+test('v2 host and guest agree on version, identity manifest, arena and exact full profiles; typed names stay at home',()=>{
+  const nameless=e=>({...e.nativeProfile,name:''});
   const host=[individual(211,'王猿')],guest=[individual(222,'帝龍')],before=JSON.stringify([host,guest]);
   const invite=link.createChampionshipLinkInvite({individuals:host,arenaIndex:7,transportVersion:2});
   const reply=link.createChampionshipLinkReply({inviteCode:invite.code,individuals:guest});
   const session=link.readChampionshipLinkReply(invite.code,reply.code);
   assert.equal(invite.version,2);assert.equal(reply.version,2);assert.equal(session.catalogRevision,1);
   assert.deepEqual(session.catalog,PRODUCT_BATTLE_CATALOG);assert.equal(session.arenaIndex,7);
-  assert.deepEqual(session.hostIndividuals.map(e=>e.nativeProfile),host.map(e=>e.nativeProfile));
-  assert.deepEqual(session.guestIndividuals.map(e=>e.nativeProfile),guest.map(e=>e.nativeProfile));
+  assert.deepEqual(session.hostIndividuals.map(e=>e.nativeProfile),host.map(nameless));
+  assert.deepEqual(session.guestIndividuals.map(e=>e.nativeProfile),guest.map(nameless));
   assert.notEqual(session.hostIndividuals[0].instanceId,session.guestIndividuals[0].instanceId);
   assert.equal(JSON.stringify([host,guest]),before);assert.equal(Object.isFrozen(session.guestIndividuals[0].nativeProfile.fields),true);
   assert.throws(()=>link.readNativeLinkInvite(invite.code),/CODE_FORMAT/);
@@ -182,7 +183,7 @@ test('extension ancestry alone cannot leak into v1 full link profiles; v2 preser
   const individuals=[{nativeProfile:native}];
   assert.throws(()=>link.createNativeLinkInvite({individuals,arenaIndex:0}),/V2_REQUIRED/);
   const invite=link.createChampionshipLinkInvite({individuals,arenaIndex:0});assert.equal(invite.version,2);
-  assert.deepEqual(link.readChampionshipLinkInvite(invite.code).hostIndividuals[0].nativeProfile,native);
+  assert.deepEqual(link.readChampionshipLinkInvite(invite.code).hostIndividuals[0].nativeProfile,{...native,name:''});
   const old=link.createNativeLinkInvite({individuals:[individual(211)],arenaIndex:0});
   assert.throws(()=>link.createChampionshipLinkReply({inviteCode:old.code,individuals}),/V2_INVITE_REQUIRED/);
   const forged=mutateCode(old.code,p=>p.host[0][0][NATIVE_INDIVIDUAL_WORDS.indexOf('140')]=229);

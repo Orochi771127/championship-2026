@@ -3040,6 +3040,9 @@ export function createChampionshipStandaloneApp({
     championshipRun=saved.progression.championshipRun==null?null
       :normalizeNativeChampionshipRun(saved.progression.championshipRun);
     nativeMessages=normalizeNativeRaisingMessages(saved.progression.nativeMessages)??createNativeRaisingMessages();
+    // CUP_OPENS_20261224: a save that holds all ten titles, won out of order, waited for one more win before the Championship opened.
+    if(nativeTitles.championship.stage===0&&championshipUnlockProgress(battleBadgesValue).left===0){
+      nativeTitles=normalizeNativeTitleProgress({...nativeTitles,championship:{...nativeTitles.championship,stage:1}});nativeMessages=enqueueChampionshipLetter(1);}
     nativeOpening=normalizeNativeOpening(saved.progression.nativeOpening);
     registeredSpeciesValue = Object.freeze([...saved.progression.registeredSpecies]);
     battleEconomy = normalizeBattleEconomyState(saved.battleEconomy);

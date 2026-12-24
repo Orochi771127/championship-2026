@@ -3087,6 +3087,8 @@ async function mountBattleField() {
     if (!state.verdict?.reason || runOutTimer !== null) return;
     runOutTimer = globalThis.setTimeout(function runOut() {
       if (viewDisposed || battleRuntime !== activeRuntime || watchedRoom.fought !== undefined) return;
+      // Nothing moves before the arena is up; working through it earlier would only slow the loading down.
+      if (activeRuntime.getOpening().phase === 'WAITING_ASSETS') { runOutTimer = globalThis.setTimeout(runOut, 500); return; }
       runningOut = true;
       // In slices, so that a slow phone keeps answering while it works.
       try { for (const until = Date.now() + 400; Date.now() < until && !viewDisposed && !source.getFrame().outcome.ended;) source.tick(); }
@@ -5500,7 +5502,12 @@ function onlineLobbies() {
         if (meta?.session) {
           activePvpBattle = { kind: 'ROOM_SYNC', session: meta.session, roomCode: meta.state?.roomCode ?? '—', role: meta.state?.role ?? null, simulated: Boolean(meta.state?.simulated) };
         }
-        return start(prepared);
+        const mine = activePvpBattle;
+        await start(prepared);
+        // The battle did not open here (the graphics are gone, say): the friend is told, instead of fighting on alone.
+        if (mine && activePvpBattle === mine && ![CHAMPIONSHIP_SCREENS.BATTLE_FIELD, CHAMPIONSHIP_SCREENS.BATTLE_RESULT].includes(app.getScreen())) {
+          void mine.session.giveUp()?.catch?.(() => {}); clearActivePvpBattle();
+        }
       },
       onFriendSpar: onlineConfig.configured ? null : startFriendSpar,
       brag: { label: socialText('bragButton'), onOpen: button => openTamerBragCard({ trigger: button }) }, game: {

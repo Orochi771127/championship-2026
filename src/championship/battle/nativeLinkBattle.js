@@ -54,11 +54,12 @@ function assertTransportSpecies(index,version){
   if(getProductExtension(index))throw linkError('V2_REQUIRED');
   if(!Number.isInteger(index)||index<0||index>227)throw linkError('PROFILE_SPECIES');
 }
+// The name a player typed for their first partner is in its profile; a room's code (v2) leaves it empty.
 function compactProfile(profile,version=1){
   assertTransportSpecies(profile?.fields?.['000'],version);
   if(version===1&&hasProductAncestry(profile?.fields))throw linkError('V2_REQUIRED');
   const value=nativeIndividualProfile(profile);
-  return [WORDS.map(key=>value.fields[key]),NARROW.map(key=>value.narrowFields[key]),value.name];
+  return [WORDS.map(key=>value.fields[key]),NARROW.map(key=>value.narrowFields[key]),version===2?'':value.name];
 }
 function expandProfile(value,version=1){
   if(!Array.isArray(value)||value.length!==3||!Array.isArray(value[0])||value[0].length!==WORDS.length

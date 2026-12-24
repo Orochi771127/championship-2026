@@ -145,17 +145,17 @@
 /* ROOM_WATCH_20261224: the friend left the running battle; it stands still and the seconds count down in the middle. */
 .cm-room-watch { position: fixed; z-index: 60; inset: 0; display: grid; place-items: center; padding: 16px; background: radial-gradient(closest-side, rgba(10, 8, 24, 0.62), rgba(10, 8, 24, 0.3)); pointer-events: none; animation: cm-room-watch-in 220ms ease-out; }
 .cm-room-watch__card:not([hidden]) { display: flex; }
-.cm-room-watch__card { position: relative; flex-direction: column; align-items: center; gap: 12px; max-width: min(84vw, 380px); padding: 20px 28px 22px; overflow: hidden;
+.cm-room-watch__card { position: relative; flex-direction: column; align-items: center; gap: 12px; max-width: min(calc(84 * var(--cm-vw, 1vw)), 380px); padding: 20px 28px 22px; overflow: hidden;
   border: 4px solid #16121f; border-radius: 10px 30px 10px 30px; background: linear-gradient(180deg, #fff7d6, #ffd976); box-shadow: 0 7px 0 #16121f, 0 22px 44px rgba(0, 0, 0, 0.45); color: #2a1a00; font-weight: 900; font-size: calc(20px * min(var(--text-scale, 1), 1.15)); line-height: 1.35; text-align: center; }
 .cm-room-watch[hidden], .cm-room-watch__count[hidden] { display: none; }
-.cm-room-watch__count { position: relative; display: grid; place-items: center; width: 92px; height: 92px; border: 4px solid #16121f; border-radius: 50%; background: #ec3f4f; color: #fff; font-size: 46px; font-variant-numeric: tabular-nums; line-height: 1; }
+.cm-room-watch__count { position: relative; display: grid; place-items: center; width: 92px; height: 92px; border: 4px solid #16121f; border-radius: 50%; background: #ec3f4f; color: #fff; font-size: calc(46px * var(--text-scale, 1)); font-variant-numeric: tabular-nums; line-height: 1; }
 .cm-room-watch__count::after { content: ""; position: absolute; inset: -4px; border: 4px solid #ec3f4f; border-radius: 50%; animation: cm-room-watch-ring 1s ease-out infinite; }
 .cm-room-watch[data-tone="won"] .cm-room-watch__card { background: linear-gradient(180deg, #d3ffe6, #67e6a4); color: #06331d; }
 .cm-room-watch[data-tone="lost"] .cm-room-watch__card { background: linear-gradient(180deg, #ffd9dd, #ff9aa5); color: #4c0410; }
 @keyframes cm-room-watch-in { from { opacity: 0; } }
 @keyframes cm-room-watch-ring { from { transform: scale(0.9); opacity: 0.8; } to { transform: scale(1.45); opacity: 0; } }
 @media (orientation: landscape) and (max-height: 500px) {
-  .cm-room-watch__card { flex-direction: row; gap: 18px; max-width: min(80vw, 520px); padding: 14px 24px 16px 18px; }
-  .cm-room-watch__count { flex: none; width: 72px; height: 72px; font-size: 36px; }
+  .cm-room-watch__card { flex-direction: row; gap: 18px; max-width: min(calc(80 * var(--cm-vw, 1vw)), 520px); padding: 14px 24px 16px 18px; }
+  .cm-room-watch__count { flex: none; width: 72px; height: 72px; font-size: calc(36px * var(--text-scale, 1)); }
 }
 @media (prefers-reduced-motion: reduce) { .cm-room-watch, .cm-room-watch__count::after { animation: none; } .cm-room-watch__count::after { opacity: 0; } }

@@ -32,7 +32,7 @@ export function createPvpRoomSession({ adapter, game, codeLength = 4, setTimer =
   const listeners = new Set();
   // peerOnline (Owner 2026-10-29): the other player's Presence in the room channel; null until known.
   let state = Object.freeze({ phase: "idle", role: null, matchId: null, roomCode: null, seed: null, reason: null, prepared: null, opponent: null, hostId: null, guestId: null, simulated: false, countdownEndsAt: null, peerOnline: null, peerGoneSince: null, verdict: null, reportStatus: null, reportedWinnerId: null });
-  let unsubscribe = null, countdown = null, readyRetry = null, exchange = null, invite = null, prepared = null, team = [], started = false, disposed = false, reportPromise = null, reportReceipt = null, reportLimit = null, goneTimer = null, peerSeen = false, peerReported = false;
+  let unsubscribe = null, countdown = null, readyRetry = null, exchange = null, invite = null, prepared = null, team = [], started = false, disposed = false, reportPromise = null, reportReceipt = null, reportLimit = null, goneTimer = null, peerSeen = false, peerReported = false, claiming = false, over = false;
   const waits = new Set();
 
   const emit = patch => { state = Object.freeze({ ...state, ...patch }); for (const fn of listeners) { try { fn(state); } catch { /* listener */ } } };
@@ -55,7 +55,7 @@ export function createPvpRoomSession({ adapter, game, codeLength = 4, setTimer =
     if (!page.hidden && state.peerGoneSince !== null) { emit({ peerGoneSince: now() }); lookAfter(PVP_GONE_MS); }
   }
   function peerHere(here) {
-    if (state.verdict || peerReported) return;
+    if (state.verdict || peerReported || over) return;
     if (here) { clearTimer(goneTimer); goneTimer = null; if (state.peerGoneSince !== null) emit({ peerGoneSince: null }); settleWaits(); return; }
     // Never seen in the room channel (a network that lets only the plain requests through): nothing can be said about it.
     if (!peerSeen || state.peerGoneSince !== null) return;
@@ -63,24 +63,46 @@ export function createPvpRoomSession({ adapter, game, codeLength = 4, setTimer =
   }
   function lookAfter(ms) { clearTimer(goneTimer); goneTimer = setTimer(() => { goneTimer = null; void callGone(); }, ms); }
   async function callGone() {
-    if (disposed || state.verdict || peerReported || state.peerGoneSince === null) return;
+    if (disposed || state.verdict || peerReported || claiming || over || state.peerGoneSince === null) return;
     // This page is off the screen itself, or its own line is down: it is in no place to judge.
     const match = page?.hidden ? null : await readMatch(state.matchId);
-    if (disposed || state.verdict || state.peerGoneSince === null) return;
+    if (disposed || state.verdict || over || state.peerGoneSince === null) return;
     if (!match) { lookAfter(PVP_READY_RETRY_MS); return; }
     heard(match);
     if (peerReported || state.verdict || state.peerGoneSince === null) return;
     if (now() - state.peerGoneSince < PVP_GONE_MS) { lookAfter(PVP_GONE_MS - (now() - state.peerGoneSince)); return; }
+    await claimGone();
+  }
+  /**
+   * The room hears the call before this player does, and takes the first of two: an opponent who comes back finds it there,
+   * so the two pages never both say "you win".
+   */
+  async function claimGone() {
+    claiming = true;
+    const receipt = await reportOnce({ winningTeam: teamOf("me"), outcome: "FORFEIT", reason: "PEER_GONE" }, 1);
+    claiming = false;
+    if (disposed || state.verdict) return;
+    if (!receipt || receipt.ok === false) { if (state.peerGoneSince !== null) lookAfter(PVP_READY_RETRY_MS); return; }
+    if (["finished", "disputed"].includes(receipt.status)) {
+      // The other side had spoken a moment earlier: its word counts.
+      heard(await lastLook());
+      if (disposed || state.verdict || peerReported) return;
+    }
     judge("me", "PEER_GONE");
   }
+  const teamOf = winner => (winner === null ? null : (winner === "me") === (state.role === "host") ? 0 : 1);
+  const lastLook = () => Promise.race([readMatch(state.matchId), new Promise(resolve => setTimer(() => resolve(null), PVP_LAST_LOOK_MS))]);
+  const told = match => (state.role === "host" ? match?.guestResult : match?.hostResult) ?? null;
   function judge(winner, reason) { clearTimer(goneTimer); goneTimer = null; emit({ verdict: Object.freeze({ winner, reason }), peerGoneSince: null }); settleWaits(); }
   /** What the other side has told the room about the battle: it is over there, or it gave up, or it called this side gone. */
   function heard(match) {
-    const told = state.role === "host" ? match?.guestResult : match?.hostResult;
-    if (!told || peerReported) return;
+    const said = told(match);
+    // While this side's own call is on its way, the room's answer to it says which of the two came first.
+    if (!said || peerReported || claiming) return;
     peerReported = true; clearTimer(goneTimer); goneTimer = null;
-    if (!state.verdict && told.reason === "GIVE_UP") { judge("me", "PEER_LEFT"); return; }
-    if (!state.verdict && told.reason === "PEER_GONE") { judge("peer", "SELF_GONE"); return; }
+    // The battle is over on this device: what the other one does from here changes nothing.
+    if (!state.verdict && !over && said.reason === "GIVE_UP") { judge("me", "PEER_LEFT"); return; }
+    if (!state.verdict && !over && said.reason === "PEER_GONE") { judge("peer", "SELF_GONE"); return; }
     if (state.peerGoneSince !== null) emit({ peerGoneSince: null });
     settleWaits();
   }
@@ -141,7 +163,7 @@ export function createPvpRoomSession({ adapter, game, codeLength = 4, setTimer =
   async function onMatch(match) {
     if (disposed) return;
     if (started) { heard(match); called(match); return; }
-    if (["cancelled", "expired"].includes(match.status)) { fail(match.status === "expired" ? "ROOM_EXPIRED" : "ROOM_CANCELLED"); return; }
+    if (["cancelled", "expired"].includes(match.status)) { fail(match.status === "expired" ? "ROOM_EXPIRED" : state.role === "host" ? "ROOM_LEFT" : "ROOM_CANCELLED"); return; }
     const idsPatch = {};
     if (match.hostId && match.hostId !== state.hostId) idsPatch.hostId = match.hostId;
     if (match.guestId && match.guestId !== state.guestId) idsPatch.guestId = match.guestId;
@@ -175,14 +197,18 @@ export function createPvpRoomSession({ adapter, game, codeLength = 4, setTimer =
     clearTimer(reportLimit); reportLimit = null; unsubscribe?.(); unsubscribe = null;
     emit(status === "UNCONFIRMED" ? { reportStatus: status } : { reportStatus: status, reportedWinnerId: match.winnerId ?? null, phase: "finished" });
   }
-  async function reportOnce(result) {
+  async function reportOnce(input, tries = PVP_READY_TRIES) {
     if (!state.matchId) return null;
     if (reportReceipt) return reportReceipt;
     if (reportPromise) return reportPromise;
-    emit({ reportStatus: "PENDING", reportedWinnerId: result?.winnerId ?? null });
+    const team = input?.winningTeam ?? null, idOf = match => (team === null ? null : team === 0 ? match?.hostId : match?.guestId) ?? null;
+    let result = { ...input, winningTeam: team, winnerId: input?.winnerId ?? idOf(state) };
+    emit({ reportStatus: "PENDING", reportedWinnerId: result.winnerId });
     reportPromise = Promise.resolve().then(async () => {
       try {
-        const receipt = await sendReport(result);
+        // A guest that never read the room's row does not know the host yet; a winner without an id would never be agreed on.
+        if (team !== null && !result.winnerId) result = { ...result, winnerId: idOf(await lastLook()) };
+        const receipt = await sendReport(result, tries);
         if (receipt?.ok === false) { emit({ reportStatus: "FAILED" }); reportPromise = null; return receipt; }
         const status = receipt?.status === "finished" ? "AGREED"
           : receipt?.status === "disputed" ? "DISPUTED"
@@ -259,26 +285,39 @@ export function createPvpRoomSession({ adapter, game, codeLength = 4, setTimer =
      */
     async conclude(simulated) {
       if (!state.verdict) {
-        const match = await Promise.race([readMatch(state.matchId), new Promise(resolve => setTimer(() => resolve(null), PVP_LAST_LOOK_MS))]);
+        const match = await lastLook();
         if (match && !disposed) heard(match);
       }
       if (!state.verdict && simulated !== "me" && state.peerGoneSince !== null && !disposed)
-        await new Promise(resolve => { const done = () => { if (!disposed && !state.verdict && state.peerGoneSince !== null) return; waits.delete(done); resolve(); }; waits.add(done); });
-      return state.verdict ?? Object.freeze({ winner: simulated, reason: null });
+        await new Promise(resolve => {
+          const end = () => { waits.delete(done); clearTimer(limit); resolve(); };
+          const done = () => { if (disposed || state.verdict || state.peerGoneSince === null) end(); };
+          // Its own line went down meanwhile: then nobody can say more, and the battle counts as it was fought.
+          const limit = setTimer(end, PVP_GONE_MS * 2);
+          waits.add(done);
+        });
+      const call = state.verdict ?? Object.freeze({ winner: simulated, reason: null });
+      // The room hears it now, not when the result page is up: a friend who leaves in between finds the battle decided.
+      over = true; clearTimer(goneTimer); goneTimer = null;
+      if (!disposed) void reportOnce({ winningTeam: teamOf(call.winner), outcome: call.winner === null ? "DRAW" : "SETTLED", reason: call.reason });
+      return call;
     },
     /** Walks out of the battle: the friend is told at once and wins. */
     async giveUp() {
-      if (!started || state.verdict || reportPromise || reportReceipt) return null;
-      const peer = state.role === "host" ? state.guestId : state.hostId;
-      return reportOnce({ winnerId: peer ?? null, winningTeam: state.role === "host" ? 1 : 0, outcome: "FORFEIT", reason: "GIVE_UP" });
+      if (!started || over || state.verdict || reportPromise || reportReceipt) return null;
+      over = true;
+      // The friend may have fought it to the end already (a faster playback): then its word stands, and nobody disagrees.
+      const said = told(await lastLook());
+      return reportOnce(said ? { winnerId: said.winnerId ?? null, winningTeam: said.winningTeam ?? null, outcome: "FORFEIT", reason: "GIVE_UP" }
+        : { winningTeam: teamOf("peer"), outcome: "FORFEIT", reason: "GIVE_UP" });
     },
     /**
      * Report the settled deterministic link-battle outcome once.
      * In the shared link battle, team 0 is always the host and team 1 is always the guest.
      */
     async reportOutcome({ winningTeam = null, reason = null, verdict = null } = {}) {
-      const winnerId = winningTeam === 0 ? state.hostId : winningTeam === 1 ? state.guestId : null;
-      return reportOnce({ winnerId, winningTeam, outcome: verdict ?? (winningTeam === null ? "DRAW" : "SETTLED"), reason: state.verdict?.reason === "PEER_GONE" ? "PEER_GONE" : reason });
+      over = true;
+      return reportOnce({ winningTeam, outcome: verdict ?? (winningTeam === null ? "DRAW" : "SETTLED"), reason: state.verdict?.reason === "PEER_GONE" ? "PEER_GONE" : reason });
     },
     // Final at once, also while the server's first answer is still on its way: the waiting host() or join() then gives that late room back.
     // Not in the last three seconds: the server has started the battle for both, and the friend would fight on alone.
