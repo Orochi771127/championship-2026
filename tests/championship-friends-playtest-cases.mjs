@@ -70,6 +70,14 @@ test('header always shows the diamond figure, 0 too, in all locales, and a tap o
  }finally{bar?.dispose();setLocale('zh-Hant');globalThis.document=previous;}
 });
 
+// Owner 2026-12-24, on the evening the game opened: 「全部改成鑽石」.
+test('no language calls the diamonds test diamonds, or talks about real payment',async()=>{
+ const {readdirSync,readFileSync}=await import('node:fs');
+ const words=/測試鑽|測試價|真實付款|test diamond|real (?:money|payment)|テスト(?:用)?ダイヤ|実際の支払い|เพชรทดสอบ|จ่ายเงินจริง|ชำระเงินจริง|จ่ายจริง|kim cương thử nghiệm|tiền thật/i;
+ const files=readdirSync('src/championship/text').filter(name=>/^uiText(?:\.\w+)?\.js$/.test(name));assert.ok(files.length>=5);
+ for(const name of files)for(const line of readFileSync(`src/championship/text/${name}`,'utf8').split('\n'))if(/鑽|diamond|ダイヤ|เพชร|kim cương/i.test(line))assert.doesNotMatch(line,words,name);
+});
+
 test('version2 legacy diamond allocation is idempotent and never replenishes initialized wallets',()=>{
  const old=migrateFriendsPlaytestDiamonds(null);assert.equal(old.granted,0);assert.equal(old.state.version,2);
  assert.deepEqual(migrateFriendsPlaytestDiamonds(old.state),{state:old.state,changed:false,granted:0});

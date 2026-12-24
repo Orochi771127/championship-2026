@@ -144,9 +144,9 @@ export function huntFamilyActions(doc, family, { bits = 0, diamonds = null, inte
   const next = family.next;
   if (family.kind === "MEMORY" && next?.unlocked && Number.isSafeInteger(next.diamonds) && diamonds !== null) {
     const dia = key(doc, "cm-shop-family__diamonds",
-      { label: uiText("{n} 測試鑽", { n: num(next.diamonds) }), disabled: diamonds < next.diamonds },
+      { label: uiText("{n} 鑽石", { n: num(next.diamonds) }), disabled: diamonds < next.diamonds },
       () => intents.upgradeHuntTool(family.familyId, "DIAMONDS"));
-    dia.setAttribute("aria-label", uiText("用 {n} 測試鑽升級至 {g} G（測試鑽，沒有真實付款）", { n: num(next.diamonds), g: next.capacityG }));
+    dia.setAttribute("aria-label", uiText("用 {n} 鑽石升級至 {g} G", { n: num(next.diamonds), g: next.capacityG }));
     row.append(dia);
   }
   for (const step of compact ? [FAMILY_REFILL_STEP] : [1, FAMILY_REFILL_STEP]) {

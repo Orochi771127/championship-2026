@@ -60547,7 +60547,7 @@
       },
       {
         "path": "src/championship/app/huntToolFamilyCards.js",
-        "sha256": "44b0a398227aef7717ea9a2f4faec651156415155e88c374bae657b191cc6ff1"
+        "sha256": "e126b8190455dd43ba55469219fdfb8152fa3cb0aeabd6a8e7b34528252146de"
       },
       {
         "path": "src/championship/app/interactiveTutorial.css",
@@ -61015,7 +61015,7 @@
       },
       {
         "path": "src/championship/app/vs4Screens.js",
-        "sha256": "6fbd4045da17b201bd37e6e60b1c560709b86325b83b64b99e0f94f36e939e7e"
+        "sha256": "e104f188e5c43f6318a04628ae9dd29950bfeab8759f4374eccf6fdbe7422ff3"
       },
       {
         "path": "src/championship/app/vs5Screens.js",
@@ -63435,23 +63435,23 @@
       },
       {
         "path": "src/championship/text/uiText.en.js",
-        "sha256": "8e6f3873a9343a936730e3c728291dacdd560d8cdb20c89a2c61145f44dceb30"
+        "sha256": "dd69cbff792156f0e85c766597c9c5be44d5dcb7ab068933dd3d2b09bf8a9999"
       },
       {
         "path": "src/championship/text/uiText.ja.js",
-        "sha256": "d959e5edc171c262187a062b8c5fda4bf45348a13c65edf5ee90b68b5b29f881"
+        "sha256": "22bc9ae873886bb789a7583cba92c058279b340864b10bfd1964d905f837a87d"
       },
       {
         "path": "src/championship/text/uiText.js",
-        "sha256": "b1915b267cce9a3b31579863e2a323f5ad67564a339e2a7a962b9f14df03754a"
+        "sha256": "0e71599bc794c24f8c5188054a80e9a23b49f9718ebb9f1c0a1edf181386be7a"
       },
       {
         "path": "src/championship/text/uiText.th.js",
-        "sha256": "3d50fdd38f33c8399e5d36de061758c89c691ffd2e3c3f7e9a594e7b5fd32c50"
+        "sha256": "e6ae94bd2a69a4eda7008e4cc822d416766da98fb6ae6f3af395de7ae66f6747"
       },
       {
         "path": "src/championship/text/uiText.vi.js",
-        "sha256": "6039742a2d74f38ff0254c6b7e27c8d94a1c0d007fcd4ded858bc1b185a302d2"
+        "sha256": "c2a182c3537d6ddd7787a1204ad455c12320eff020729e247d1dfc1c5a6433de"
       },
       {
         "path": "src/championship/text/waveRunText.js",
