@@ -1030,7 +1030,6 @@ export const TEXT_EN = Object.freeze({
   "圖鑑登錄 {n} 隻": "{n} registered in the Database",
   "在背包選一座已放置的籠舍掛載，可隨時卸下": "Install it on a placed facility from the bag; remove it any time",
   "定向合成（保底）": "Targeted forging (guaranteed)",
-  "還可放 {n} 格": "{n} hexes free",
   "已內建": "Built in",
   "已卸下": "Removed",
   "已掛載 {n}": "Installed {n}",

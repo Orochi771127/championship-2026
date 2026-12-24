@@ -52,7 +52,6 @@ test('new 20-cell ranch shows one land control for the next row, never per-cell 
  assert.ok(view.nodes.some(n=>n.textContent===uiText('可用土地 {n} 格',{n:20})));
  // Owner 2026-12-24: the big figure counts to the land open now (20), not to the final 100.
  const used=view.cage.productGrid.usedCells;assert.equal(view.nodes.find(n=>n.className==='cm-hexworld__count')?.textContent,`${used}／20`);
- assert.ok(view.nodes.some(n=>n.textContent===uiText('還可放 {n} 格',{n:20-used})));
 });
 
 test('old 40-cell QA ranch migrates to 40 cells of land and offers row 5 at the third step price (600 diamonds)',()=>{

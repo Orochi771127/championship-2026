@@ -1189,7 +1189,6 @@ export const TEXT_VI = Object.freeze({
   "圖鑑登錄 {n} 隻": "Ghi nhận {n} loài trong Bách khoa",
   "在背包選一座已放置的籠舍掛載，可隨時卸下": "Trong túi, chọn một công trình đã đặt để gắn, có thể gỡ bất cứ lúc nào",
   "定向合成（保底）": "Hợp thành chỉ định (bảo đảm)",
-  "還可放 {n} 格": "Còn {n} ô",
   "已內建": "Tích hợp sẵn",
   "已卸下": "Đã gỡ",
   "已掛載 {n}": "Đã gắn {n}",

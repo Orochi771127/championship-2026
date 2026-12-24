@@ -575,10 +575,7 @@ export function createHexWorldBoard({ source, openLandPurchase, doc = globalThis
     // Owner 2026-12-24: cells in use over the land open NOW (20 before any expansion), never over the final 100.
     const meter = el(doc, 'span', 'cm-hexworld__land-meter');
     meter.append(el(doc, 'strong', 'cm-hexworld__count', `${used}／${landCap}`), el(doc, 'span', 'cm-hexworld__land-label', uiText('已用土地')));
-    const notes = el(doc, 'span', 'cm-hexworld__notes');
-    notes.append(el(doc, 'span', 'cm-hexworld__land-note', landCap < cap ? uiText('可用土地 {n} 格', { n: landCap }) : uiText('全部土地已開放')),
-      el(doc, 'span', 'cm-hexworld__used-note', uiText('還可放 {n} 格', { n: Math.max(0, landCap - used) })));
-    counter.replaceChildren(meter, notes);
+    counter.replaceChildren(meter, el(doc, 'span', 'cm-hexworld__notes cm-hexworld__land-note', landCap < cap ? uiText('可用土地 {n} 格', { n: landCap }) : uiText('全部土地已開放')));
     counter.dataset.full = used >= landCap ? 'true' : 'false';
   }
 
