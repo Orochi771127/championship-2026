@@ -28,7 +28,7 @@ export const WORLD_ITEM_RULES = Object.freeze({
   cards: Object.freeze({ hand: 3, startCharges: 1, maxCharges: 3, gap: 6, reach: 280, flight: [0.28, 0.6], radius: 72 }),
   // Card kinds that pay only after a won match have no meaning in a field.
   cardKinds: Object.freeze(['TEAM_TP', 'HEAL_LOWEST', 'NEXT_SIGNATURE', 'GUARD', 'FOE_DELAY', 'MARK', 'FOE_TP', 'FOES_DELAY', 'TEAM_HEAL', 'CLEANSE',
-    'REGEN', 'GUTS', 'TEAM_DAMAGE', 'TEAM_CRIT', 'TEAM_HASTE', 'BURST_GAUGE', 'BITS']),
+    'REGEN', 'GUTS', 'TEAM_DAMAGE', 'TEAM_CRIT', 'BURST_GAUGE', 'BITS']),
   defaultHand: Object.freeze(['basic.firstAid', 'basic.cover', 'basic.cheer']),
   drops: Object.freeze({ cap: 36, magnetAfter: 0.45, magnetSpeed: 190, lifetime: 150 }),
   chest: Object.freeze({
@@ -244,19 +244,19 @@ export function createWorldItems(ctx, { rules = WORLD_ITEM_RULES } = {}) {
         case 'HEAL_LOWEST': for (const body of allies) if (inside(body)) heal(body, body.maxHp * amount * 2 / 100, 'CARD'); break;
         case 'TEAM_HEAL': for (const body of allies) heal(body, body.maxHp * amount * 2 / 100, 'CARD'); break;
         case 'REGEN': for (const body of allies) { body.regenUntil = until; body.regenShare = amount * 1.5 / 100; body.regenAt = st.time + 2; } break;
-        case 'CLEANSE': for (const body of allies) if (inside(body)) body.burnUntil = body.poisonUntil = body.slowUntil = body.rootUntil = 0; break;
+        case 'CLEANSE': for (const body of allies) if (inside(body)) body.burnUntil = body.poisonUntil = body.slowUntil = body.rootUntil = 0;
+          for (const body of allies) if (inside(body)) heal(body, body.maxHp * amount * 2 / 100, 'CARD'); break;
         case 'GUARD': state.zones.push({ id: ctx.nextId(), kind: 'COVER', x, y, radius, until, power: Math.min(0.6, amount * 2 / 100), owner: sctx.seat.id }); break;
         case 'FOE_TP': state.zones.push({ id: ctx.nextId(), kind: 'SMOKE', x, y, radius: radius + 12, until: st.time + 6, power: 1 }); break;
         case 'GUTS': tamer.guts = Math.max(tamer.guts, 1); break;
         case 'FOE_DELAY': case 'FOES_DELAY':
           for (const body of foesOf(mate, foes)) if (inside(body)) { body.rootUntil = Math.max(body.rootUntil, st.time + seconds * (body.kind === 'BOSS' ? 0.5 : 1.5)); body.silenceUntil = body.rootUntil; addStatus(body, 'slow', mate); }
           break;
-        case 'MARK': for (const body of foesOf(mate, foes)) if (inside(body)) { body.markUntil = until; emit({ type: 'STATUS', targetId: body.id, status: 'mark', until }); } break;
+        case 'MARK': for (const body of foesOf(mate, foes)) if (inside(body)) { body.markUntil = until; body.mark = amount / 100; emit({ type: 'STATUS', targetId: body.id, status: 'mark', until }); } break;
         case 'TEAM_TP': mate.energy = Math.min(sctx.kitBase.stats.energyMax, mate.energy + amount * 2); break;
         case 'NEXT_SIGNATURE': mate.focusBonus = amount / 100; break;
         case 'TEAM_DAMAGE': mate.might = 1 + amount / 100; mate.mightUntil = until; break;
-        case 'TEAM_CRIT': mate.critBonus = amount / 100; if (!(st.time < mate.mightUntil)) mate.might = 1; mate.mightUntil = Math.max(mate.mightUntil, until); break;
-        case 'TEAM_HASTE': mate.haste = 100 / Math.max(20, 100 - amount); mate.hasteUntil = st.time + 6; break;
+        case 'TEAM_CRIT': mate.critBonus = amount / 100; mate.critUntil = until; break; // its own clock: it neither feeds nor is fed by the charge card
         case 'BURST_GAUGE': sctx.chargeBurst(st.burst.max * amount / 100); break;
         case 'BITS': sctx.systems.extraction.raiseCoinBonus(amount / 100); break;
         default: break;

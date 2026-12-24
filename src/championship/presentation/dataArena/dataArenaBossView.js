@@ -316,7 +316,9 @@ export function tideGesture(state,angle) {
   return {pose:'charge',phase:Math.min(1,Math.max(0,1-left/.84)),angle:facing};
 }
 
-export function bossSound(audio, event, field) {
+/** The gatekeeper's own sound of one beat; what follows below is the older voice, for a file that is not here yet. */
+export function bossSound(audio, event, field, pan=0) {
+  if(audio?.bossBeat?.(event,pan)) return;
   if(field===lampField) return lampSound(audio,event);
   if(field===spearField) return spearSound(audio,event);
   if(field===oathField) return oathSound(audio,event);

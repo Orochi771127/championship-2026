@@ -177,7 +177,7 @@ test("only the 3v3 fight has them", () => {
   // The scene's two sound ports: the new sound first, the older voice when it does not answer.
   assert.match(screen, /cue: \(name, opts\) => \{ const older = .+audio\?\.fight\?\.play\(sceneSoundOf\(name\), .+ !== true\) older\(\); \}/);
   assert.match(screen, /move: spec => \{ const older = .+audio\?\.fight\?\.play\('landin', .+ !== true\) older\(\); \}/);
-  assert.match(screen, /createDataArenaAudio\(\{ bus: audioBus, bossStage, relay: gameMode === "RELAY" \}\)/);
+  assert.match(screen, /createDataArenaAudio\(\{ bus: audioBus, bossStage, relay: gameMode === "RELAY", bossId: campaign\?\.mechanic\?\.id \}\)/);
   // An event that has a new sound must not call the old voice beside it.
   for (const type of ["GUARD_START", "GUARD_BLOCK", "GUARD_PARRY", "DASH", "CLASH", "RIVAL_KO", "RELAY_CHOOSE", "ULT_READY", "WALL_SLAM", "ENERGY_ORB_PICKUP"]) {
     const line = screen.split("\n").find((row) => new RegExp(`case ['"]${type}['"]:`).test(row));

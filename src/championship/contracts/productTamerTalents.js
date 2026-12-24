@@ -6,7 +6,7 @@
 //
 //   points = (level - 1) + 2 x title rank + floor(registered species / 25) + overdrive   (about 76, 96 with overdrive)
 //
-// and the save keeps only where they were spent. A whole tree costs 125, so a tamer has to choose.
+// and the save keeps only where they were spent. A whole tree costs 122, so a tamer has to choose.
 //
 // JOURNEY_MAIN_LINE_TAMER_ENDGAME_20261208 (Owner authorisation 2026-12-08): past Lv.50 crystals pour into the
 // 超載認證 (overdrive, 0..20, each level one more point) and a tamer keeps three talent builds (presets). The build
@@ -30,7 +30,7 @@ export const TALENT_TIER_GATE = deepFreeze({ 1: 0, 2: 6, 3: 14 });
 export const TALENT_KEYSTONE_GATE = 22;
 export const TALENT_KEYSTONE_COST = 4;
 export const TALENT_RESPEC_CRYSTALS = 500;
-export const TALENT_TREE_POINTS = 125;
+export const TALENT_TREE_POINTS = 122;
 const COUNT_MAX = 1e9;
 
 /** EXP needed to go from `level` to `level + 1`. */
@@ -73,11 +73,12 @@ export const TALENT_NODES = deepFreeze([
   node("breeder.lasting", 3, "supplementBattles", 1),
   node("commander.syncTraining", 1, "syncExpPercent", 5),
   node("commander.opening", 1, "openingTpPercent", 5),
-  node("commander.goodMood", 1, "moodCapPercent", 1),
-  node("commander.lumen", 2, "resonanceLumenPercent", 20),
+  // CARD_TALENT_BALANCE_20261224 (Owner approved): 好心情 changed no battle and is gone (a point spent on it comes back by
+  // itself: normalizeTamerTalents drops the id); 心輝 was the strongest node, 裂隙 and 蓄能 among the weakest.
+  node("commander.lumen", 2, "resonanceLumenPercent", 12),
   node("commander.iron", 2, "resonanceIronPercent", 20),
-  node("commander.rift", 2, "resonanceRiftPercent", 20),
-  node("commander.charge", 3, "openingAwakening", 2),
+  node("commander.rift", 2, "resonanceRiftPercent", 30),
+  node("commander.charge", 3, "openingAwakening", 10),
   node("commander.adversity", 3, "lowHpDefensePercent", 5),
   // ENDGAME_BALANCE_20261208: a third-tier key read weaker than the first tier (+3 % a rank); +5 % a rank, 15 % at three.
   node("commander.finisher", 3, "ultimatePercent", 5),
@@ -118,7 +119,7 @@ export const TALENT_WIRED_KEYS = new Set([
   "coreTimePercent", "supplementPercent", "supplementBattles",
   "battleBitsPercent", "patrolPercent", "towerRewardPercent", "firstSupplyDiscountPercent", "supplySlots",
   // T3 (TAMER_TALENTS_T3_20261118): the commander line in the auto battle, and the hunter's elite sense.
-  "openingTpPercent", "moodCapPercent", "resonanceLumenPercent", "resonanceIronPercent", "resonanceRiftPercent",
+  "openingTpPercent", "resonanceLumenPercent", "resonanceIronPercent", "resonanceRiftPercent",
   "lowHpDefensePercent", "ultimatePercent", "elitePercent",
   // T4 (TAMER_TALENTS_T4_20261118): the shop's Bits prices, what a hunt and a stroll bring back.
   "shopBitsPercent", "scavengePercent", "strollBitsPercent", "strollExtraPercent",

@@ -160,8 +160,8 @@ export function createZoneCore({ terrain, zone, seed = 1, world = null, roster =
       hitUntil: 0, flashUntil: 0, attackUntil: 0, attackAngle: 0, castId: 0, alert: false,
       speed: 80, guard: 1, element: null, scale: 1, kbx: 0, kby: 0, cast: null, dash: null, thinkAt: 0, lastHurtBy: 0,
       imode: 'HOLD', ix: x, iy: y, ispeed: 0, istop: 2, targetId: 0,
-      burnUntil: 0, slowUntil: 0, slowMove: 1, rootUntil: 0, poisonUntil: 0, markUntil: 0, coverUntil: 0, cover: 0,
-      shieldUntil: 0, shield: 0, hasteUntil: 0, haste: 1, mightUntil: 0, might: 1, focusBonus: 0, invulnUntil: 0,
+      burnUntil: 0, slowUntil: 0, slowMove: 1, rootUntil: 0, poisonUntil: 0, markUntil: 0, mark: 0, coverUntil: 0, cover: 0,
+      shieldUntil: 0, shield: 0, mightUntil: 0, might: 1, critUntil: 0, critBonus: 0, focusBonus: 0, invulnUntil: 0,
       ...fields
     };
   }
@@ -329,7 +329,7 @@ export function createZoneCore({ terrain, zone, seed = 1, world = null, roster =
       const percent = elementMultiplierPercent(opts.element, target.element);
       weak = percent > 100 ? 1 : percent < 100 ? -1 : 0; amount *= percent / 100;
     }
-    if (state.time < target.markUntil) amount *= 1.15;
+    if (state.time < target.markUntil) amount *= 1 + target.mark;
     // A body standing open after its own attack takes more: the reward for having dodged it.
     if (target.cast && state.time >= target.cast.spentFrom) amount *= rules.spentBonus;
     if (state.time < target.coverUntil) amount *= 1 - target.cover;
@@ -338,7 +338,7 @@ export function createZoneCore({ terrain, zone, seed = 1, world = null, roster =
     if (isTamer && owner.mods.guardAura > 0 && alive(owner.mate) && gap(target, owner.mate) <= WORLD_BOON_RULES.guardRange) amount *= 1 - owner.mods.guardAura;
     if (!opts.bullet) {
       amount *= 1 + (random.next() * 2 - 1) * rules.damage.variance;
-      if ((opts.crit ?? (source ? source.team !== 'W' : false)) && random.chance(rules.damage.critChance + (source && state.time < source.mightUntil ? source.critBonus ?? 0 : 0))) { crit = true; amount *= rules.damage.critMultiplier; }
+      if ((opts.crit ?? (source ? source.team !== 'W' : false)) && random.chance(rules.damage.critChance + (source && state.time < source.critUntil ? source.critBonus : 0))) { crit = true; amount *= rules.damage.critMultiplier; }
     }
     let dealt = Math.max(1, Math.round(amount));
     if (state.time < target.shieldUntil && target.shield > 0) {
@@ -475,11 +475,11 @@ export function createZoneCore({ terrain, zone, seed = 1, world = null, roster =
   function startMove(body, move, target) {
     if (!moveReady(body, move) || !target) return false;
     const seat = seatOf(body), own = seat !== null && body === seat.mate;
-    const angle = Math.atan2(target.y - body.y, target.x - body.x), haste = state.time < body.hasteUntil ? body.haste : 1;
-    body.readyAt[move.id] = state.time + move.cooldown / haste * (!own ? 1 : move.slot === 'BASIC' ? 1 - seat.mods.basicHaste : 1 - seat.mods.cooldown);
+    const angle = Math.atan2(target.y - body.y, target.x - body.x);
+    body.readyAt[move.id] = state.time + move.cooldown * (!own ? 1 : move.slot === 'BASIC' ? 1 - seat.mods.basicHaste : 1 - seat.mods.cooldown);
     body.energy -= move.energy; body.energyAt = state.time + rules.partner.energyDelay;
     if (move.slot === 'BASIC') body.energy = Math.min(kitOf(body).stats?.energyMax ?? seat?.kitBase.stats.energyMax ?? body.kit.stats.energyMax, body.energy + rules.partner.basicEnergy);
-    body.cast = { move, startedAt: state.time, releaseAt: state.time + move.windup / haste, endAt: state.time + (move.windup + move.recovery) / haste,
+    body.cast = { move, startedAt: state.time, releaseAt: state.time + move.windup, endAt: state.time + move.windup + move.recovery,
       tx: target.x, ty: target.y, angle, targetId: target.id ?? 0, released: false };
     body.attackUntil = body.cast.endAt; body.attackAngle = angle; body.castId++;
     if (Math.abs(Math.cos(angle)) > 0.2) body.facing = Math.sign(Math.cos(angle));

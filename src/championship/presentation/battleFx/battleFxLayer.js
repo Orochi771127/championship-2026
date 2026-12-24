@@ -761,10 +761,10 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
           { const s = toScreen(ctx, info.x, info.top + info.height * 0.5); hitFeel?.rush(s.x, s.y); }
           director?.shake(0.18);
           const uPan = info.team === ctx.localTeam ? -0.22 : 0.22;
-          impactAudio?.playUltimate?.({ element: vfx?.element ?? look?.palette ?? null, moveId: event.moveId, pan: uPan });
+          if (!sounded?.has(event)) impactAudio?.playUltimate?.({ element: vfx?.element ?? look?.palette ?? null, moveId: event.moveId, pan: uPan });
         } else {
           const mPan = info.team === ctx.localTeam ? -0.22 : 0.22;
-          impactAudio?.playMove?.({ moveId: event.moveId, element: vfx?.element ?? look?.palette ?? null, ultimate: false, pan: mPan });
+          if (!sounded?.has(event)) impactAudio?.playMove?.({ moveId: event.moveId, element: vfx?.element ?? look?.palette ?? null, ultimate: false, pan: mPan });
         }
         // An ordinary attack does not re-aim the shot (calm shot, Owner 2026-11-11): six fighters
         // launching in turn re-aimed it several times a second. The standing framing shows it.
@@ -811,7 +811,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
           streak.at = elapsed;
         }
         const comboCount = streak?.count ?? 1;
-        if (event.sound !== false) {
+        if (event.sound !== false && !sounded?.has(event)) {
           const soundCritical = event.sound?.critical ?? critical;
           const soundTier = battleFxHitTier({ratio:event.sound?.ratio ?? event.ratio, ultimate:look?.tier === 'ultimate', critical:soundCritical});
           const hitPan = target.team === ctx.localTeam ? -0.24 : 0.24;
@@ -927,7 +927,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         if (event.type === 'HEAL' && ctx.autoMoveAtlas?.ownsHeal(event.slot, event.amount)) continue;
         const info = slot(event.slot);
         if (!info) continue;
-        impactAudio?.playSupport?.(event.type === 'HEAL' ? 'heal' : 'support', { pan: info.team === ctx.localTeam ? -0.2 : 0.2 });
+        if (!sounded?.has(event)) impactAudio?.playSupport?.(event.type === 'HEAL' ? 'heal' : 'support', { pan: info.team === ctx.localTeam ? -0.2 : 0.2 });
         if (event.type === 'SUPPORT') cue({type: 'BUFF', system: supportVfxSystem(event.statusCode), slot: event.slot, x: info.x, y: info.groundY});
         // A heal that no support move cast (a regen, an item) shows the baked heal on the body.
         if (event.type === 'HEAL' && piecesBaked()) {
@@ -959,7 +959,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
         if (event.tauntId && ctx.autoMoveAtlas?.ownsTaunt(event.tauntId)) continue;
         const info = slot(event.slot);
         if (info) {
-          impactAudio?.playStatus?.({ status: event.code ?? event.status ?? event.statusCode ?? null, pan: info.team === ctx.localTeam ? -0.2 : 0.2 });
+          if (!sounded?.has(event)) impactAudio?.playStatus?.({ status: event.code ?? event.status ?? event.statusCode ?? null, pan: info.team === ctx.localTeam ? -0.2 : 0.2 });
           if (event.type === 'STATUS') spawnRing({x: info.x, groundY: info.groundY, radius: info.width * 0.7, tint: BATTLE_FX_PALETTES.dark.main, life: 420});
         }
         continue;
@@ -967,7 +967,7 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
       if (event.type === 'KO') {
         const info = slot(event.slot);
         if (!info) continue;
-        impactAudio?.playKo?.({ pan: info.team === ctx.localTeam ? -0.22 : 0.22 });
+        if (!sounded?.has(event)) impactAudio?.playKo?.({ pan: info.team === ctx.localTeam ? -0.22 : 0.22 });
         // The fall: a dust burst, two rings and debris where it lands.
         dust({x: info.x, groundY: info.groundY, count: rich ? 10 : 5, spread: info.width * 0.7, scale: 1.3, life: 900});
         if (piecesBaked()) setPieces.play('prop-dust', {x: info.x, y: info.groundY, groundY: info.groundY, palette: BATTLE_FX_PALETTES.earth,
@@ -1085,12 +1085,15 @@ export function createBattleFxLayer({PIXI, worldBack, worldFront, screen, qualit
   }
 
   // -------------------------------------------------------------------- update
+  let sounded = null;
   /** Observe the view, handle its events, settle unmatched endings, simulate. */
   function update(view, ctx, dtMs, events = []) {
     lastCtx = ctx;
     elapsed += dtMs;
     observe(view, ctx, dtMs);
     updateStasis(view, ctx, dtMs);
+    // LAYERED_SFX_R3_20261224: the recordings answer first; the calls in `handle` are for what has none.
+    sounded = impactAudio?.observe?.(events, {view, localTeam: ctx.localTeam}) ?? null;
     handle(events, ctx);
     settleEndings();
     drawStreaks();
