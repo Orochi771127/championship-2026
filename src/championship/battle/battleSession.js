@@ -232,6 +232,8 @@ export function createBattleSession(input) {
     onFrameEvents: input.onFrameEvents ?? null,
     notify: input.notify ?? null,
     normalFlow: null,
+    // Product seam (the tamer's stop cards): (slot) => true keeps that slot from choosing an action this frame.
+    holdsAction: null,
     aiPolicy,
     aiPolicyBySlot: Array.from({ length: BATTLE_SESSION_SLOT_COUNT },
       (_, slot) => (aiPolicy === "ORIGINAL" && !baselineSlots.includes(slot) ? "ORIGINAL" : "BASELINE")),
@@ -267,6 +269,7 @@ function runCooldownGate(combatant, slot, events, rng, allocateAction, session) 
 /** State 1's body, then state 2's, as far as both are traced. */
 function runActionGate(combatant, slot, events, rng, allocateAction, session) {
   if(!session.normalFlow && session.waitForNativeAction && combatant.committedAction)return;
+  if(session.holdsAction?.(slot))return;
   if(session.normalFlow?.statusGate(slot))return;
   const gate = negativeStatusActionGate({ runtimeCode: combatant.statusCode });
   events.push({ type: BATTLE_SESSION_EVENT_ACTION_GATE, slot, family: gate.family });

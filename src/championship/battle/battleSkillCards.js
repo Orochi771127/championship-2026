@@ -4,9 +4,11 @@
 //
 // The player throws a card (request); the effect lands on the next battle step, after the native step, where the
 // taxonomy's regeneration and the burst already write HP -- never inside AI dispatch. It writes only fields product
-// rules already write: HP, TP (metricLimit), the decision cooldown (field28) and the status code. Damage and critical
-// changes ride the runtime's existing scaling chain. Reward cards change nothing in the fight; the settlement reads them.
+// rules already write: HP, TP (metricLimit) and the status code. Damage and critical changes ride the runtime's existing
+// scaling chain. A stopped foe is asked for at the session's action gate (holdsAction): written into its cooldown, the stop
+// was lost whenever that foe was mid-attack or was hit (CARD_TALENT_BALANCE_20261224). Reward cards change nothing in the fight; the settlement reads them.
 import {getSkillCard, skillCardsAllowedAt, skillCardNextFrame, SKILL_CARD_FPS, SKILL_CARD_REWARD_KINDS} from '../contracts/productTamerSkillCards.js';
+import {BATTLE_CRIT_RNG_CHANNEL} from './battleDamageResolver.js';
 
 const REGEN_EVERY_FRAMES = 2 * SKILL_CARD_FPS;
 
@@ -25,6 +27,7 @@ export function createBattleSkillCards({hand = [], playedIds = [], team = 0, tea
   const played = new Map([...priorPlayed].map(id => [id, -1])); // id -> frame it landed (-1 = earlier wave)
   const queue = [];
   const effects = []; // {card, until, slot?}
+  const holds = []; // {slot, frames, from}: from = the frame the foe first came to choose an action
   let signatureBoost = 0, guts = false;
   const mine = slot => teamOf(slot) === team;
   const alive = c => c && c.currentHp > 0;
@@ -39,20 +42,21 @@ export function createBattleSkillCards({hand = [], playedIds = [], team = 0, tea
     const foes = slots.map((c, slot) => (c && !mine(slot) && alive(c) ? slot : -1)).filter(slot => slot >= 0);
     const heal = (slot, percent) => { const c = slots[slot]; const before = c.currentHp;
       c.currentHp = Math.min(c.maxHp, c.currentHp + Math.max(1, Math.trunc(c.maxHp * percent / 100))); changed ||= c.currentHp !== before; };
-    // the foe that matters most: the one closest to falling (ties: the lowest slot)
-    const target = () => foes.reduce((best, slot) => (best < 0 || slots[slot].currentHp * slots[best].maxHp < slots[best].currentHp * slots[slot].maxHp ? slot : best), -1);
+    // the foe with the most HP (ties: the lowest slot): on the one closest to falling the effect died with it
+    const target = () => foes.reduce((best, slot) => (best < 0 || slots[slot].currentHp > slots[best].currentHp ? slot : best), -1);
+    const hold = slot => holds.push({slot, frames: card.seconds * SKILL_CARD_FPS, from: null});
     switch (card.kind) {
       case 'FOE_TP': for (const slot of foes) { const c = slots[slot]; c.metricLimit = Math.max(0, c.metricLimit - Math.trunc(c.metricBase * card.amount / 100)); } break;
       case 'TEAM_TP': for (const slot of locals) { const c = slots[slot]; c.metricLimit = Math.min(c.metricBase * 2, c.metricLimit + Math.trunc(c.metricBase * card.amount / 100)); } break;
       case 'HEAL_LOWEST': { const slot = locals.reduce((best, s) => (best < 0 || slots[s].currentHp * slots[best].maxHp < slots[best].currentHp * slots[s].maxHp ? s : best), -1);
         if (slot >= 0) heal(slot, card.amount); break; }
       case 'TEAM_HEAL': for (const slot of locals) heal(slot, card.amount); break;
-      case 'CLEANSE': for (const slot of locals) { const c = slots[slot]; if (!c.statusCode) continue; if (clearStatus) clearStatus(slot); else c.statusCode = c.statusRemaining = 0; } break;
+      case 'CLEANSE': for (const slot of locals) { const c = slots[slot]; if (!c.statusCode) continue; if (clearStatus) clearStatus(slot); else c.statusCode = c.statusRemaining = 0; }
+        for (const slot of locals) heal(slot, card.amount); break;
       case 'NEXT_SIGNATURE': signatureBoost += card.amount; break;
       case 'GUTS': guts = true; break;
-      case 'FOE_DELAY': { const slot = target(); if (slot >= 0) slots[slot].field28 = Math.max(slots[slot].field28 | 0, 0) + card.seconds * SKILL_CARD_FPS; break; }
-      case 'FOES_DELAY': for (const slot of foes) slots[slot].field28 = Math.max(slots[slot].field28 | 0, 0) + card.seconds * SKILL_CARD_FPS; break;
-      case 'TEAM_HASTE': for (const slot of locals) slots[slot].field28 = Math.trunc(Math.max(slots[slot].field28 | 0, 0) * (100 - card.amount) / 100); break;
+      case 'FOE_DELAY': { const slot = target(); if (slot >= 0) hold(slot); break; }
+      case 'FOES_DELAY': for (const slot of foes) hold(slot); break;
       case 'MARK': { const slot = target(); if (slot >= 0) effects.push({card, slot, until: frame + card.seconds * SKILL_CARD_FPS}); break; }
       case 'BURST_GAUGE': break; // the runtime pays it through its burst module (burstGaugePercent)
       default:
@@ -113,9 +117,20 @@ export function createBattleSkillCards({hand = [], playedIds = [], team = 0, tea
       return scaled;
     },
     critBonus(slot) {
-      if (!on) return 0;
-      // never negative: the original resolver takes only a bonus
-      return mine(slot) ? active('TEAM_CRIT', lastFrame).reduce((sum, e) => sum + e.card.amount, 0) : 0;
+      if (!on || !mine(slot)) return 0;
+      // The card counts points of 100; the original critical roll runs 0..215. Never negative: the resolver takes only a bonus.
+      const points = active('TEAM_CRIT', lastFrame).reduce((sum, e) => sum + e.card.amount, 0);
+      return Math.round(points * BATTLE_CRIT_RNG_CHANNEL / 100);
+    },
+    /** Asked each time a partner is about to choose an action. A stop runs from the first time it is asked. */
+    holdsAction(slot) {
+      let held = false;
+      for (const hold of holds) {
+        if (hold.slot !== slot) continue;
+        hold.from ??= lastFrame;
+        held ||= lastFrame - hold.from < hold.frames;
+      }
+      return held;
     },
     /** For the hand on screen: each card's state and when the next one becomes playable. */
     snapshot(frame = lastFrame) {

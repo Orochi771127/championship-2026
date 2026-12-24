@@ -51,7 +51,7 @@ import {normalizeTamerTalents,createTamerTalentState,tamerTalentPoints,talentVal
   switchTalentPreset,talentPresetBuild,talentBuildLine,activeTalentPreset}
   from '../contracts/productTamerTalents.js';
 import {OVERCLOCK_RULES,startOverclock,overclockWinPay,overclockFrame,overclockWorldWon,buyWorkshopOffer,workshopFrame} from '../contracts/productCrystalWorkshop.js';
-import {ownedSkillCards,skillCardHandSize,drawSkillHand} from '../contracts/productTamerSkillCards.js';
+import {ownedSkillCards,nextSkillCard,skillCardHandSize,drawSkillHand} from '../contracts/productTamerSkillCards.js';
 import {createWaveRun,normalizeWaveRun,waveFoes,recordWaveResult,continueWaveRun as continueWaveRunRule,collectWaveDrop as collectWaveDropRule,
   waveLoot,markWaveDropsSettled,finishWaveRun,waveSyncBonusPercent,WAVE_RUN_RULES,WAVE_RUN_FINAL} from '../contracts/productWaveRun.js';
 import {normalizeArenaRecord,normalizeEvolutionPins,pinnedEvolutionBranch,toggleEvolutionPin} from '../contracts/productArenaRecord.js';
@@ -1523,7 +1523,7 @@ export function createChampionshipStandaloneApp({
         ?(passwordMode?JSON.stringify(passwords)!==JSON.stringify(prepared.passwords):linkKey!==prepared.linkKey)
         :JSON.stringify(playerInstanceIds)!==JSON.stringify(prepared.individuals.map(p=>p.instanceId)))
       // A Sync-boosted copy is checked against the same boost of the saved individual.
-      ||(!transientMode&&prepared.individuals.some(p=>JSON.stringify((prepared.freeMatch?.kind==='SPAR'?sparFreshHp:x=>x)(boostBattleProfile(raisingNativeProfile(p.instanceId),p.syncLevel??1,p.moodTier,p.supplyIds??[],p.moodCap??0)))!==JSON.stringify(p.nativeProfile))))
+      ||(!transientMode&&prepared.individuals.some(p=>JSON.stringify((prepared.freeMatch?.kind==='SPAR'?sparFreshHp:x=>x)(boostBattleProfile(raisingNativeProfile(p.instanceId),p.syncLevel??1,p.moodTier,p.supplyIds??[])))!==JSON.stringify(p.nativeProfile))))
       return {ok:false,reason:'BATTLE_PREPARATION_STALE',message:'隊伍或遊戲進度已更新，請重新選擇。'};
     const result=applyBattleTransaction(beginBattleAttempt(battleEconomy,{attemptId,matchIndex:-1,mode,battleType:0,
       entryFee:0,payout:mode===2?prepared.freeMatch.payout:0,expectedRounds:1},requireShop().getBits()),[],prepared.rng,[],
@@ -1584,12 +1584,11 @@ export function createChampionshipStandaloneApp({
     return sync.capped?cappedMoodTier(tier):tier;
   }
   /** The battle copy: Sync first, then mood, both taken back by the result restore. */
-  function boostBattleProfile(profile,syncLevel,moodTier,supplyIds=[],moodCap=0){
+  function boostBattleProfile(profile,syncLevel,moodTier,supplyIds=[]){
     // Pre-battle supplements (SUPPLEMENTS_20261118 S2) add their curve steps last; the result restore puts the curve words back.
-    // `moodCap` is the commander talent 好心情 as this battle counts it (TAMER_TALENTS_T3_20261118).
     // TRAINING_BATTLE_STEP_20261213: a stat trained to its bound stands one step higher first; it is the partner's own, so
     // a capped match reads it too. The result restore puts the saved curve words back like the others.
-    return supplyBattleProfile(moodBattleProfile(boostSyncNativeProfile(trainingBattleProfile(profile),syncLevel),moodTier??'normal',moodCap),supplyIds);
+    return supplyBattleProfile(moodBattleProfile(boostSyncNativeProfile(trainingBattleProfile(profile),syncLevel),moodTier??'normal'),supplyIds);
   }
   /** The commander line as one battle counts it: all of it in open battles, the first 6 + 3 x rank points in title matches and tournaments. */
   function commanderTalentsFor(sync){return sync?.capped?commanderCappedTalents(talentState(),tamerRank()):talentState();}
@@ -6386,7 +6385,7 @@ export function createChampionshipStandaloneApp({
         // The one tamer rank and the next level that lifts it (null at the top). `titleRank` is the original title counter.
         unlock:(()=>{const rank=unlockRank(),next=rank<TAMER_LEVEL_RANK_MAX?rank+1:null;
           return Object.freeze({rank,titleRank:tamerRankValue,levelRank:tamerLevelRank(state.level),nextRank:next,nextLevel:next===null?null:tamerLevelForRank(next)});})(),
-        lines:Object.freeze(TALENT_LINES.map(line=>Object.freeze({line,spent:talentSpentInLine(state,line),keystoneGate:TALENT_KEYSTONE_GATE,
+        lines:Object.freeze(TALENT_LINES.map(line=>Object.freeze({line,spent:talentSpentInLine(state,line),nextCard:nextSkillCard(state,line),keystoneGate:TALENT_KEYSTONE_GATE,
           nodes:Object.freeze(TALENT_NODES.filter(node=>node.line===line).map(node=>Object.freeze({id:node.id,tier:node.tier,key:node.key,per:node.per,
             max:node.max,cost:node.cost,rank:state.nodes[node.id]??0,gate:TALENT_TIER_GATE[node.tier],open:talentOpen(node.id),
             refusal:talentRefusal(state,node.id,points)}))),
@@ -7119,7 +7118,7 @@ export function createChampionshipStandaloneApp({
         if(!prepared||prepared.session!==session||prepared.base!==JSON.stringify(gameplayRngSnapshot())
           ||prepared.championshipRun!==JSON.stringify(championshipRun)
           ||JSON.stringify(playerInstanceIds)!==JSON.stringify(prepared.individuals?.map(p=>p.instanceId))
-          ||prepared.individuals.some(p=>JSON.stringify(boostBattleProfile(raisingNativeProfile(p.instanceId),p.syncLevel??1,p.moodTier,p.supplyIds??[],p.moodCap??0))!==JSON.stringify(p.nativeProfile)))
+          ||prepared.individuals.some(p=>JSON.stringify(boostBattleProfile(raisingNativeProfile(p.instanceId),p.syncLevel??1,p.moodTier,p.supplyIds??[]))!==JSON.stringify(p.nativeProfile)))
           return {ok:false,reason:'BATTLE_PREPARATION_STALE',message:'隊伍或遊戲進度已更新，請重新選擇參賽隊伍。'};
         opponent=prepared.opponent;
       }
@@ -7250,11 +7249,9 @@ export function createChampionshipStandaloneApp({
         const syncLevel=syncBattleLevel(instanceId,sync),moodTier=battleMoodTier(instanceId,sync);
         // Only where Sync applies: password, link and online battles never read a carried supplement.
         const supplyIds=sync?armedSupplies(tamerSupplies,instanceId):[];
-        // 好心情 only where Sync applies, and capped with the commander line in title matches and tournaments.
-        const moodCap=sync?talent('moodCapPercent',commanderTalentsFor(sync)):0;
         // UNIFIED_MOVES_20261118: a learned Data Arena move joins its moves only where Sync applies (local battles).
         const arenaMoveRecord=sync?arenaMoveRecordIndex(learnedArenaMoveOf(syncLevels,instanceId)):null;
-        individuals.push({instanceId,nativeProfile:boostBattleProfile(nativeProfile,syncLevel,moodTier,supplyIds,moodCap),syncLevel,moodTier,supplyIds,moodCap,
+        individuals.push({instanceId,nativeProfile:boostBattleProfile(nativeProfile,syncLevel,moodTier,supplyIds),syncLevel,moodTier,supplyIds,
           ...(arenaMoveRecord!==null?{arenaMoveRecord}:{}),
           ...(fitting!==null?{burst:battleBurstPlanOf(instanceId,Object.freeze({form:fitting,tier:burstFormTier(fitting)}))}:{})});
       }

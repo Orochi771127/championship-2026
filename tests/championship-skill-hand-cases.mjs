@@ -40,7 +40,7 @@ test('three cards in the hand, each drawn with its line, its art and its name; t
   const art = cards()[0].all().find(node => node.tagName === 'img');
   assert.equal(art.src, `${SKILL_CARD_ART_BASE}basic.cheer_128.webp`);
   assert.equal(cards()[0].querySelector('.cm-skill-card__wait').textContent, '3 秒');
-  assert.match(cards()[0].attributes['aria-label'], /^加油聲援，全隊 TP \+20%，3 秒$/);
+  assert.match(cards()[0].attributes['aria-label'], /^加油聲援，全隊 TP \+15%，3 秒$/);
   assert.equal(cards()[0].attributes['aria-disabled'], 'true');
 });
 

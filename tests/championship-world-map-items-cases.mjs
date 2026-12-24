@@ -95,12 +95,20 @@ test('tamer cards: a hand of three, thrown at a point, each doing its own thing 
   const healed = run(battle, 1);
   assert.equal(of(healed, 'CARD_THROWN').length, 1);
   assert.equal(of(healed, 'CARD_LAND')[0].kind, 'HEAL_LOWEST');
-  assert.ok(s.tamer.hp >= 20 + Math.round(s.tamer.maxHp * 0.3) - 1);
+  assert.ok(s.tamer.hp >= 20 + Math.round(s.tamer.maxHp * 0.24) - 1);
   // The snare holds a pack where it stands.
   const pack = s.enemies.filter(body => body.kind === 'MINION');
   assert.equal(battle.throwCard(1, pack[0].x, pack[0].y), true);
   run(battle, 0.8);
   assert.ok(pack.some(body => body.rootUntil > s.time), 'foes in the snare cannot walk');
+  // Calming incense clears what ails the side and heals a little (CARD_TALENT_BALANCE_20261224); link order gives energy.
+  const calm = battleOf({ hand: ['breeder.calm', 'commander.link'] }), c = calm.state;
+  c.tamer.hp = 20; c.tamer.poisonUntil = c.time + 60; c.partner.energy = 0;
+  assert.equal(calm.throwCard(0, c.tamer.x, c.tamer.y), true); assert.equal(calm.throwCard(1, c.tamer.x, c.tamer.y), true);
+  run(calm, 1);
+  assert.equal(c.tamer.poisonUntil, 0);
+  assert.ok(c.tamer.hp >= 20 + Math.round(c.tamer.maxHp * 0.12) - 1);
+  assert.ok(c.partner.energy >= 60);
   // Cover: less damage while standing in it. A throw beyond reach lands at the reach.
   assert.equal(battle.throwCard(2, s.tamer.x + 5000, s.tamer.y), true);
   const thrown = of(run(battle, 1), 'CARD_LAND')[0];

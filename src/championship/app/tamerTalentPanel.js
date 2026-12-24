@@ -18,6 +18,7 @@
 // not wired yet is drawn hatched and never takes a point.
 
 import { talentText, talentEffectText, talentKeystoneText } from "../text/tamerTalentText.js";
+import { skillCardText } from "../text/skillCardText.js";
 import { tamerShownLevel } from "../contracts/productTamerTalents.js";
 import { tamerRankName } from "../text/zhHant.js";
 import { tamerEmblem, tamerLevelBadge } from "../presentation/tamerEmblemArt.js";
@@ -108,7 +109,7 @@ export function createTamerTalentPanel({ frame, learn, respec, partner = null, d
   const root = el(doc, "section", "cm-talents");
   root.dataset.layout = "web";
   root.setAttribute("aria-label", talentText("title"));
-  let message = "", confirming = false, selectedLine = null, justLit = null, reading = null, holdTimer = null, held = false;
+  let message = "", confirming = false, selectedLine = null, justLit = null, gotCard = null, reading = null, holdTimer = null, held = false;
   const setTimer = (run, ms) => globalThis.setTimeout?.(run, ms) ?? null;
   const clearTimer = (id) => { if (id !== null) globalThis.clearTimeout?.(id); };
 
@@ -295,14 +296,24 @@ export function createTamerTalentPanel({ frame, learn, respec, partner = null, d
     const bar = el(doc, "p", "cm-talents__reading");
     bar.setAttribute("role", "status");
     root.append(bar);
+    // Its second line: the skill card this line gives next, or the one a point just gave.
+    const cardLine = (line) => {
+      const next = now.lines.find((entry) => entry.line === line)?.nextCard;
+      const key = gotCard ? "card.got" : "card.next", card = gotCard ?? next?.id;
+      if (!card) return;
+      const node = el(doc, "span", "cm-talents__card", talentText(key, { need: next?.need ?? 0, card: skillCardText(`${card}.name`) }));
+      node.dataset.got = String(Boolean(gotCard));
+      bar.append(node);
+    };
     const read = (node) => {
       reading = node?.id ?? null;
       bar.replaceChildren();
       bar.dataset.empty = String(!node);
-      if (!node) { bar.append(el(doc, "span", "cm-talents__hint", talentText("hint"))); return; }
+      if (!node) { bar.append(el(doc, "span", "cm-talents__hint", talentText("hint"))); cardLine(selectedLine); return; }
       const text = describe(node);
       bar.append(el(doc, "strong", "cm-talents__name", text.name), el(doc, "span", "cm-talents__effect", text.effect));
       if (text.note) bar.append(el(doc, "span", "cm-talents__note", text.note));
+      else cardLine(node.line);
     };
 
     // ---- the web: the partner at the root, the four lines fanning up to their keystones ----
@@ -399,8 +410,10 @@ export function createTamerTalentPanel({ frame, learn, respec, partner = null, d
         const result = learn?.(node.id);
         message = result?.ok ? "" : talentText(result?.reason ?? "SAVE_FAILED");
         if (result?.ok) justLit = node.id;
+        const next = frame?.()?.lines.find((entry) => entry.line === node.line)?.nextCard ?? null;
+        gotCard = result?.ok && line?.nextCard && line.nextCard.id !== next?.id ? line.nextCard.id : null;
         render();
-        justLit = null;
+        justLit = null; gotCard = null;
         if(result?.ok) showNewRoutes(line);
       });
       return key;

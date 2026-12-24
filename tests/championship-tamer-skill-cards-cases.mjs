@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {SKILL_CARDS, SKILL_CARD_IDS, SKILL_CARD_LINE_GATES, SKILL_CARD_FIRST_FRAMES, SKILL_CARD_STEP_FRAMES, skillCardGate, ownedSkillCards,
-  skillCardHandSize, drawSkillHand, skillCardsAllowedAt, getSkillCard} from '../src/championship/contracts/productTamerSkillCards.js';
+  nextSkillCard, skillCardHandSize, drawSkillHand, skillCardsAllowedAt, getSkillCard} from '../src/championship/contracts/productTamerSkillCards.js';
 import {createBattleSkillCards} from '../src/championship/battle/battleSkillCards.js';
 import {TALENT_NODES} from '../src/championship/contracts/productTamerTalents.js';
 import {skillCardText} from '../src/championship/text/skillCardText.js';
@@ -29,6 +29,9 @@ test('twenty cards: four basic and four for each talent line, given at 3, 9, 15 
   assert.deepEqual(ownedSkillCards(null), ['basic.cheer', 'basic.firstAid', 'basic.focus', 'basic.cover']);
   assert.deepEqual(ownedSkillCards(spentIn('breeder', 9)).filter(id => !id.startsWith('basic.')), ['breeder.nutrient', 'breeder.calm']);
   assert.deepEqual(ownedSkillCards(spentIn('trader', 2)).length, 4, 'two points open nothing');
+  // CARD_TALENT_BALANCE_20261224: the talent page names the next card and the points still missing.
+  assert.deepEqual([nextSkillCard(null, 'hunter'), nextSkillCard(spentIn('trader', 2), 'trader'), nextSkillCard(spentIn('breeder', 9), 'breeder'), nextSkillCard(spentIn('commander', 22), 'commander'), nextSkillCard(null, 'basic')],
+    [{id: 'hunter.stunShot', need: 3}, {id: 'trader.bounty', need: 1}, {id: 'breeder.vitality', need: 6}, null, null]);
   for (const card of SKILL_CARDS) for (const locale of ['zh-Hant', 'en', 'ja', 'th', 'vi']) {
     for (const part of ['name', 'effect']) assert.notEqual(skillCardText(`${card.id}.${part}`, null, locale), `${card.id}.${part}`, `${locale} ${card.id} ${part}`);
     assert.ok([...skillCardText(`${card.id}.effect`, null, 'zh-Hant')].length <= 16, card.id);
@@ -63,39 +66,52 @@ test('a thrown card waits its turn, is played once, and lands on the next step',
   assert.equal(slots[0].metricLimit, 100, 'nothing before the step');
   const step = cards.step(201, slots);
   assert.deepEqual(step.landed, ['basic.cheer']);
-  assert.deepEqual(slots.map(c => c?.metricLimit ?? null), [120, 120, null, 100, 100, 100], 'the local team only');
+  assert.deepEqual(slots.map(c => c?.metricLimit ?? null), [115, 115, null, 100, 100, 100], 'the local team only');
   const view = cards.snapshot(201);
   assert.deepEqual([view.used, view.allowed, view.nextFrame, view.cards.map(card => card.state)], [1, 1, 540, ['PLAYED', 'WAIT', 'WAIT']]);
   assert.equal(cards.request('basic.firstAid', 900).ok, true);
   cards.step(901, slots);
-  assert.deepEqual(slots.map(c => c?.currentHp ?? null), [600, 450, null, 900, 200, 1000], 'first aid heals the local partner lowest in HP');
+  assert.deepEqual(slots.map(c => c?.currentHp ?? null), [600, 420, null, 900, 200, 1000], 'first aid heals the local partner lowest in HP');
   assert.equal(cards.request('breeder.nutrient', 1300).ok, true);
   assert.equal(cards.step(1301, slots).changed, true);
-  assert.deepEqual(slots.map(c => c?.currentHp ?? null), [700, 550, null, 900, 200, 1000]);
+  assert.deepEqual(slots.map(c => c?.currentHp ?? null), [680, 500, null, 900, 200, 1000]);
   assert.deepEqual(cards.snapshot(1301).nextFrame, null);
 });
 
 test('every effect touches only what it names, and only for its side', () => {
   const play = (id, slots = field(), frame = 700) => { const cards = createBattleSkillCards({hand: [id], team: 0, teamOf}); assert.equal(cards.request(id, frame).ok, true, id); cards.step(frame + 1, slots); return {cards, slots}; };
-  // timing: delays and haste write the decision cooldown
-  assert.deepEqual(play('hunter.stunShot').slots.map(c => c?.field28 ?? null), [40, 40, null, 40, 160, 40], 'the foe closest to falling waits 2 s');
-  assert.deepEqual(play('hunter.snare').slots.map(c => c?.field28 ?? null), [40, 40, null, 100, 100, 100]);
-  assert.deepEqual(play('commander.link').slots.map(c => c?.field28 ?? null), [20, 20, null, 40, 40, 40]);
-  assert.deepEqual(play('hunter.smoke').slots.map(c => c?.metricLimit ?? null), [100, 100, null, 70, 70, 70]);
+  // the stops: the foe with the most HP (slot 5) for 2 s, every foe for 1 s, and never the cooldown an attack overwrites
+  const held = cards => [0, 1, 2, 3, 4, 5].filter(slot => cards.holdsAction(slot));
+  const stun = play('hunter.stunShot');
+  assert.deepEqual(stun.slots.map(c => c?.field28 ?? null), [40, 40, null, 40, 40, 40]);
+  assert.deepEqual(held(stun.cards), [5]);
+  stun.cards.step(701 + 119, stun.slots); assert.deepEqual(held(stun.cards), [5]);
+  stun.cards.step(701 + 120, stun.slots); assert.deepEqual(held(stun.cards), [], 'two seconds from the first time it wanted to act');
+  const late = play('hunter.stunShot');
+  late.cards.step(1500, late.slots);
+  assert.deepEqual(held(late.cards), [5], 'a foe that was mid-attack is stopped when it next chooses');
+  late.cards.step(1500 + 120, late.slots); assert.deepEqual(held(late.cards), []);
+  const snare = play('hunter.snare');
+  assert.deepEqual(held(snare.cards), [3, 4, 5]);
+  snare.cards.step(701 + 60, snare.slots); assert.deepEqual(held(snare.cards), []);
+  assert.deepEqual(play('commander.link').slots.map(c => c?.metricLimit ?? null), [130, 130, null, 100, 100, 100]);
+  assert.deepEqual(play('hunter.smoke').slots.map(c => c?.metricLimit ?? null), [100, 100, null, 75, 75, 75]);
   const status = field(); status[0].statusCode = 3; status[3].statusCode = 3;
-  assert.deepEqual(play('breeder.calm', status).slots.map(c => c?.statusCode ?? null), [0, 0, null, 3, 0, 0]);
-  // damage: +15 % dealt, -20 % taken, a marked foe +15 %, the next signature +25 % once
+  const calm = play('breeder.calm', status).slots;
+  assert.deepEqual(calm.map(c => c?.statusCode ?? null), [0, 0, null, 3, 0, 0]);
+  assert.deepEqual(calm.map(c => c?.currentHp ?? null), [660, 360, null, 900, 200, 1000], 'and 6 % HP, so it is never an empty card');
+  // damage: +25 % dealt, -15 % taken, the marked foe (the most HP) +30 %, the next signature +25 % once
   const charge = play('commander.charge').cards;
-  assert.deepEqual([charge.scaleDamage({attackerSlot: 0, defenderSlot: 3, damage: 100}), charge.scaleDamage({attackerSlot: 3, defenderSlot: 0, damage: 100})], [115, 100]);
+  assert.deepEqual([charge.scaleDamage({attackerSlot: 0, defenderSlot: 3, damage: 100}), charge.scaleDamage({attackerSlot: 3, defenderSlot: 0, damage: 100})], [125, 100]);
   const cover = play('basic.cover').cards;
-  assert.deepEqual([cover.scaleDamage({attackerSlot: 3, defenderSlot: 0, damage: 100}), cover.scaleDamage({attackerSlot: 0, defenderSlot: 3, damage: 100})], [80, 100]);
+  assert.deepEqual([cover.scaleDamage({attackerSlot: 3, defenderSlot: 0, damage: 100}), cover.scaleDamage({attackerSlot: 0, defenderSlot: 3, damage: 100})], [85, 100]);
   const mark = play('hunter.weakMark').cards;
-  assert.deepEqual([mark.scaleDamage({attackerSlot: 0, defenderSlot: 4, damage: 100}), mark.scaleDamage({attackerSlot: 0, defenderSlot: 3, damage: 100})], [115, 100]);
+  assert.deepEqual([mark.scaleDamage({attackerSlot: 0, defenderSlot: 5, damage: 100}), mark.scaleDamage({attackerSlot: 0, defenderSlot: 4, damage: 100})], [130, 100]);
   const focus = play('basic.focus').cards;
   assert.deepEqual([focus.scaleDamage({attackerSlot: 0, defenderSlot: 3, damage: 100}), focus.scaleDamage({attackerSlot: 0, defenderSlot: 3, damage: 100, signature: true}),
     focus.scaleDamage({attackerSlot: 0, defenderSlot: 3, damage: 100, signature: true})], [100, 125, 100]);
   const crit = play('commander.critDrill').cards;
-  assert.deepEqual([crit.critBonus(0), crit.critBonus(3)], [15, 0], 'never a negative bonus');
+  assert.deepEqual([crit.critBonus(0), crit.critBonus(3)], [60, 0], '28 points of 100 on the original 0..215 roll, never a negative bonus');
   const guts = play('breeder.guts').cards;
   assert.equal(guts.scaleDamage({attackerSlot: 3, defenderSlot: 1, damage: 500, defenderHp: 300}), 299);
   assert.equal(guts.scaleDamage({attackerSlot: 3, defenderSlot: 1, damage: 500, defenderHp: 299}), 500, 'once');
@@ -104,18 +120,18 @@ test('every effect touches only what it names, and only for its side', () => {
   later.request('commander.charge', 700); later.step(701, field());
   later.step(701 + 8 * 60, field());
   assert.equal(later.scaleDamage({attackerSlot: 0, defenderSlot: 3, damage: 100}), 100, 'after 8 s');
-  // regeneration: +2 % every 2 s for 10 s
+  // regeneration: +3 % every 2 s for 10 s
   const regen = createBattleSkillCards({hand: ['breeder.vitality'], team: 0, teamOf}), slots = field();
   regen.request('breeder.vitality', 700); regen.step(700, slots);
   for (let frame = 701; frame <= 700 + 12 * 60; frame += 1) regen.step(frame, slots);
-  assert.deepEqual(slots.map(c => c?.currentHp ?? null), [700, 400, null, 900, 200, 1000], 'five ticks of 20 HP on the local team');
+  assert.deepEqual(slots.map(c => c?.currentHp ?? null), [750, 450, null, 900, 200, 1000], 'five ticks of 30 HP on the local team');
   // the burst gauge card is paid by the runtime's burst module
   const awaken = createBattleSkillCards({hand: ['commander.awaken'], team: 0, teamOf});
   awaken.request('commander.awaken', 700);
   assert.equal(awaken.step(701, field()).burstGaugePercent, 25);
   // no hand: nothing at all
   const off = createBattleSkillCards();
-  assert.deepEqual([off.on, off.request('basic.cheer', 900).reason, off.scaleDamage({attackerSlot: 0, defenderSlot: 3, damage: 100}), off.critBonus(0)], [false, 'NO_HAND', 100, 0]);
+  assert.deepEqual([off.on, off.request('basic.cheer', 900).reason, off.scaleDamage({attackerSlot: 0, defenderSlot: 3, damage: 100}), off.critBonus(0), off.holdsAction(3)], [false, 'NO_HAND', 100, 0, false]);
 });
 
 test('reward cards change nothing in the fight and are read by the settlement of a won match', () => {
@@ -141,6 +157,8 @@ test('the runtime: opt-in per battle, effects after the native step, and the app
   assert.match(runtime, /skillCards=createBattleSkillCards\(\{hand:Array\.isArray\(options\.skillCards\)\?options\.skillCards:\[\],team:localTeamIndex,teamOf:battleTeamOfSlot,\s+clearStatus:/);
   assert.match(runtime, /critBonus: taxonomy\.critBonus\(slot\) \+ skillCards\.critBonus\(slot\)/);
   assert.match(runtime, /const cardStep=skillCards\.step\(liveSession\.frame,liveSession\.slots\);/);
+  assert.match(runtime, /session\.holdsAction=skillCards\.on\?slot=>skillCards\.holdsAction\(slot\):null;/);
+  assert.match(source('src/championship/battle/battleSession.js'), /if\(session\.holdsAction\?\.\(slot\)\)return;\s+if\(session\.normalFlow\?\.statusGate\(slot\)\)return;/, 'asked before an action is chosen');
   assert.match(runtime, /if\(cardStep\.burstGaugePercent\)burst\.boostTeam\(localTeamIndex,cardStep\.burstGaugePercent\);/);
   assert.match(runtime, /getSkillCards\(\) \{ return session&&!session\.ended\?skillCards\.snapshot\(session\.frame\):null; \},/);
   assert.match(runtime, /\.\.\.\(skillCards\.on\?\{skillCards:skillCards\.rewards\(\)\}:\{\}\),/, 'no hand: the settlement is unchanged');

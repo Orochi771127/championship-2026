@@ -16,7 +16,8 @@ const sha = path => createHash('sha256').update(readFileSync(new URL(`../${path}
 
 test('every talent, every keystone and every line has its icon, recorded with its hash, its rights and its inputs', () => {
   const manifest = JSON.parse(source('assets/production/ui/talent-icons-r1/manifest.json'));
-  const wanted = [...TALENT_LINES.map(line => `line-${line}`), ...TALENT_NODES.map(node => node.id), ...TALENT_KEYSTONES.map(key => key.id)];
+  const wanted = [...TALENT_LINES.map(line => `line-${line}`), ...TALENT_NODES.map(node => node.id), ...TALENT_KEYSTONES.map(key => key.id),
+    'commander.goodMood']; // the talent is gone (CARD_TALENT_BALANCE_20261224), its picture stays in the bundle
   assert.equal(wanted.length, 49, '48, and the magnet (WAVE_RUN_20261118)');
   assert.deepEqual(manifest.files.map(file => file.key).sort(), [...wanted].sort());
   assert.equal(manifest.rightsStatus, 'ORIGINAL_GENERATED');

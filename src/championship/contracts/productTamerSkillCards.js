@@ -1,7 +1,8 @@
 // Tamer skill cards (ROADMAP_R4_20261118, OWNER_APPROVED_ADAPTATION). Owner 2026-11-18: 「馴獸師可以有 20 個技能，
 // 自動對戰的時候會從 20 個技能中隨機選三個技能卡來施放…也可以加入到天賦技能樹」 and, on who casts: 「玩家點擊釋放，做成一個
 // 技能卡片三張手牌在手中的樣子，然後玩家可以把它往上提以後丟出去的樣子」. The whole roadmap is Claude's to decide
-// (TAMER_PROGRESSION_ROADMAP_20261118), so the numbers below are Claude's starting values.
+// (TAMER_PROGRESSION_ROADMAP_20261118). CARD_TALENT_BALANCE_20261224 (Owner approved the table on 2026-12-24): the numbers
+// below were measured in mirrored auto battles; a card that changed nothing got a real effect and the strongest came down.
 //
 // Pure rules: the 20 cards, which of them a tamer owns (4 basic, 16 by the talent lines), the hand a battle draws, how
 // many cards each battle mode allows and when each card may be played. The battle effects live in
@@ -21,30 +22,30 @@ export const SKILL_CARD_LINE_GATES = Object.freeze([3, 9, 15, 22]);
 // kind: what the battle module does. Amounts are percents of the maximum unless named otherwise.
 //   TEAM_TP      local team TP +amount% of its base          HEAL_LOWEST  the local partner lowest in HP heals amount%
 //   NEXT_SIGNATURE the local team's next signature hit +amount%  GUARD    local damage taken -amount% for seconds
-//   FOE_DELAY    one foe's next action waits seconds          MARK        one foe takes +amount% for seconds
-//   FOE_TP       foes lose amount% of their base TP           FOES_DELAY  every foe's next action waits seconds
-//   TEAM_HEAL    local team heals amount%                     CLEANSE     local team's status cleared
+//   FOE_DELAY    the foe with the most HP takes no new action for seconds    MARK  that foe takes +amount% for seconds
+//   FOE_TP       foes lose amount% of their base TP           FOES_DELAY  no foe takes a new action for seconds
+//   TEAM_HEAL    local team heals amount%                     CLEANSE     local team's status cleared, team heals amount%
 //   REGEN        local team heals amount% every 2 s for seconds  GUTS     the next fatal hit on the team leaves 1 HP
-//   TEAM_DAMAGE  local damage dealt +amount% for seconds      TEAM_CRIT   local critical chance +amount for seconds
-//   TEAM_HASTE   local cooldowns now x (100-amount)%          BURST_GAUGE local burst gauges +amount%
+//   TEAM_DAMAGE  local damage dealt +amount% for seconds      TEAM_CRIT   local critical chance +amount points of 100 for seconds
+//   BURST_GAUGE  local burst gauges +amount%
 //   BITS / SYNC_EXP / CRYSTALS / TICKET  paid only by a won match: +amount% Bits, +amount% Sync EXP, +amount crystals,
 //                amount% chance of 1 gachapon ticket
 export const SKILL_CARDS = deepFreeze([
-  {id: 'basic.cheer', line: 'basic', kind: 'TEAM_TP', amount: 20},
-  {id: 'basic.firstAid', line: 'basic', kind: 'HEAL_LOWEST', amount: 15},
+  {id: 'basic.cheer', line: 'basic', kind: 'TEAM_TP', amount: 15},
+  {id: 'basic.firstAid', line: 'basic', kind: 'HEAL_LOWEST', amount: 12},
   {id: 'basic.focus', line: 'basic', kind: 'NEXT_SIGNATURE', amount: 25},
-  {id: 'basic.cover', line: 'basic', kind: 'GUARD', amount: 20, seconds: 8},
+  {id: 'basic.cover', line: 'basic', kind: 'GUARD', amount: 15, seconds: 8},
   {id: 'hunter.stunShot', line: 'hunter', kind: 'FOE_DELAY', seconds: 2},
-  {id: 'hunter.weakMark', line: 'hunter', kind: 'MARK', amount: 15, seconds: 10},
-  {id: 'hunter.smoke', line: 'hunter', kind: 'FOE_TP', amount: 30},
+  {id: 'hunter.weakMark', line: 'hunter', kind: 'MARK', amount: 30, seconds: 10},
+  {id: 'hunter.smoke', line: 'hunter', kind: 'FOE_TP', amount: 25},
   {id: 'hunter.snare', line: 'hunter', kind: 'FOES_DELAY', seconds: 1},
-  {id: 'breeder.nutrient', line: 'breeder', kind: 'TEAM_HEAL', amount: 10},
-  {id: 'breeder.calm', line: 'breeder', kind: 'CLEANSE'},
-  {id: 'breeder.vitality', line: 'breeder', kind: 'REGEN', amount: 2, seconds: 10},
+  {id: 'breeder.nutrient', line: 'breeder', kind: 'TEAM_HEAL', amount: 8},
+  {id: 'breeder.calm', line: 'breeder', kind: 'CLEANSE', amount: 6},
+  {id: 'breeder.vitality', line: 'breeder', kind: 'REGEN', amount: 3, seconds: 10},
   {id: 'breeder.guts', line: 'breeder', kind: 'GUTS'},
-  {id: 'commander.charge', line: 'commander', kind: 'TEAM_DAMAGE', amount: 15, seconds: 8},
-  {id: 'commander.critDrill', line: 'commander', kind: 'TEAM_CRIT', amount: 15, seconds: 8},
-  {id: 'commander.link', line: 'commander', kind: 'TEAM_HASTE', amount: 50},
+  {id: 'commander.charge', line: 'commander', kind: 'TEAM_DAMAGE', amount: 25, seconds: 8},
+  {id: 'commander.critDrill', line: 'commander', kind: 'TEAM_CRIT', amount: 28, seconds: 8},
+  {id: 'commander.link', line: 'commander', kind: 'TEAM_TP', amount: 30},
   {id: 'commander.awaken', line: 'commander', kind: 'BURST_GAUGE', amount: 25},
   {id: 'trader.bounty', line: 'trader', kind: 'BITS', amount: 20},
   {id: 'trader.sync', line: 'trader', kind: 'SYNC_EXP', amount: 25},
@@ -70,6 +71,13 @@ export function ownedSkillCards(talents) {
     const card = BY_ID.get(id);
     return card.line === 'basic' || (TALENT_LINES.includes(card.line) && talentSpentInLine(state, card.line) >= skillCardGate(id));
   });
+}
+
+/** The next card a talent line gives and the points still missing: {id, need}, or null when the line has given all four. */
+export function nextSkillCard(talents, line) {
+  const spent = talentSpentInLine(normalizeTamerTalents(talents), line);
+  const card = SKILL_CARDS.find(entry => entry.line === line && line !== 'basic' && skillCardGate(entry.id) > spent);
+  return card ? Object.freeze({id: card.id, need: skillCardGate(card.id) - spent}) : null;
 }
 
 /**

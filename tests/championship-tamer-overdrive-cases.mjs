@@ -66,7 +66,7 @@ test('the overdrive never takes more than it can use, and refuses odd amounts', 
   assert.equal(normalizeTamerTalents(top({overdriveLevel: -3, overdriveExp: 2.5})).overdriveLevel, undefined);
 });
 
-test('points: each overdrive level is one more, 96 at most, and the tree (125) still makes a tamer choose', () => {
+test('points: each overdrive level is one more, 96 at most, and the tree (122) still makes a tamer choose', () => {
   assert.equal(tamerTalentPoints({level: 50, rank: 9, registered: 232}), 76);
   assert.equal(tamerTalentPoints({level: 50, rank: 9, registered: 232, overdrive: 4}), 80);
   assert.equal(tamerTalentPoints({level: 50, rank: 9, registered: 232, overdrive: 20}), 96);
